@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elias Zea, Marco Laudato, Joakim Andén, "A
    boostlet transform for wave-based acoustic signal processing in space-time", arXiv:2403.11362
-   (v1), https://arxiv.org/abs/2403.11362, DOI: https://doi.org/10.1016/j.sigpro.2026.110528.
+   (v2), https://arxiv.org/abs/2403.11362, DOI: https://doi.org/10.1016/j.sigpro.2026.110528.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,34 +12,36 @@ module
 -/
 
 public import Papers.arxiv_2403_11362.Admissibility
-public import Papers.arxiv_2403_11362.MeyerConstruction
+
+import TauCeti.Analysis.Fourier.LpSpace
 
 /-!
 # Boostlet Scaling Multiplier and Scale-Truncated Reproducing Formula
 
 This module formalizes Section 3.3 (Definition 3.5, Theorem 3.2, and Remark 3.2) of Zea, Laudato,
-and Andén (`arXiv:2403.11362v1`):
+and Andén (`arXiv:2403.11362v2`):
 
 * Definition 3.5 (`truncatedConeFreqIntegral`, `IsL2BoostletScalingFunction`,
   `IsBoostletScalingMultiplier`): the scale-truncated directional admissibility integral
   $\Delta^\Omega(\xi) = \int_0^\Omega \int_{\mathbb{R}} (|\hat{\psi}(M_{a,\theta}^\top \xi)|^2 +
-  |\hat{\psi}^*(M_{a,\theta}^\top \xi)|^2)\,a^{-1}\,\mathrm{d}\theta\,\mathrm{d}a$ (Eq. 28) and
-  the scaling-filter condition $|\widehat{\Phi}(\xi)|^2 + \Delta^\Omega(\xi) = 1$ (Eq. 29).
+  |\hat{\psi}^*(M_{a,\theta}^\top \xi)|^2)\,a^{-1}\,\mathrm{d}\theta\,\mathrm{d}a$ (Eq. 30) and
+  the scaling-filter condition $|\widehat{\Phi}(\xi)|^2 + \Delta^\Omega(\xi) = 1$ (Eq. 31).
 * Non-existence of an $L^2(\mathbb{R}^2)$ scaling function
-  (`erratum_no_l2_boostlet_scaling_function`): for any admissible mother boostlet $\psi$ and scale
-  $\Omega > 0$, no $\phi \in L^2(\mathbb{R}^2)$ satisfies
+  (`erratum_no_l2_boostlet_scaling_function`): for any admissible mother boostlet
+  $\psi \in L^2(\mathbb{R}^2)$ and scale $\Omega > 0$, no $\phi \in L^2(\mathbb{R}^2)$ satisfies
   $|\hat{\phi}(\xi)|^2 + \Delta^\Omega(\xi) = 1$ almost everywhere, because $\{0 < a(\xi) < r\}$
   has infinite area in $\mathbb{R}^2$ along the light-cone asymptotes $k = \pm\omega$. Instead, a
   scaling filter defines a bounded $L^\infty(\mathbb{R}^2)$ Fourier multiplier
   (`IsBoostletScalingMultiplier`, `exists_scalingMultiplier_of_admissible`).
 * Space-time translation $\phi_\tau(\varsigma) = \phi(\varsigma - \tau)$ (`translateAtom`,
-  `translateLp`, Eq. 30) and its spatial Plancherel identity
+  `translateLp`, Eq. 32) and its spatial Plancherel identity
   `integrable_and_integral_norm_sq_inner_translateLp`.
 * Remark 3.2 (`scalingEnergyIdentity`): $L^2$-isometry of the scale-truncated continuous boostlet
   transform supplemented by the low-pass scaling multiplier operator `scalingMultiplierOp`.
-* Theorem 3.2 (`thm_scaling_function`): weak $L^2$ reproducing formula (Eq. 31) recovering
+* Theorem 3.2 (`thm_scaling_function`): weak $L^2$ reproducing formula (Eq. 33) recovering
   $\langle f, h\rangle_{L^2(\mathbb{R}^2)}$ from the low-pass scaling multiplier term and the
-  continuous boostlet coefficients at scales $a \in (0, \Omega)$.
+  continuous boostlet coefficients at scales $a \in (0, \Omega)$, together with an unconditional
+  joint non-vacuity witness (`exists_scalingMultiplier_witness`).
 -/
 
 public section
@@ -61,62 +63,121 @@ theorem measurableSet_truncatedBoostletParamSet (Ω : ℝ) :
     MeasurableSet (truncatedBoostletParamSet Ω) :=
   measurableSet_Ioo.prod (MeasurableSet.univ.prod MeasurableSet.univ)
 
-/-- Definition 3.5 (Eq. 28): truncated directional scale-boost integral
+/-- Definition 3.5 (Eq. 30): truncated directional scale-boost integral
 $\Delta^\Omega(\xi) = \int_{(0, \Omega) \times \mathbb{R}}
 \left(|\hat{\psi}(M_{a,\theta}^\top \xi)|^2 + |\hat{\psi}^*(M_{a,\theta}^\top \xi)|^2\right)
 \frac{\mathrm{d}a\,\mathrm{d}\theta}{a}$. -/
-noncomputable def truncatedConeFreqIntegral (ψ : SpaceTime → ℂ) (Ω : ℝ) (ξ : SpaceTime) : ℝ :=
+noncomputable def truncatedConeFreqIntegral (ψ : Lp ℂ 2 (volume : Measure SpaceTime))
+    (Ω : ℝ) (ξ : SpaceTime) : ℝ :=
   ∫ q : ℝ × ℝ in Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ),
-    (‖𝓕 ψ (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
-      ‖𝓕 (farFieldFlip ψ) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) / q.1
+    (‖(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime))
+        (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+      ‖(𝓕 (farFieldFlipLp ψ) : Lp ℂ 2 (volume : Measure SpaceTime))
+        (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) / q.1
 
-/-- Literal $L^2(\mathbb{R}^2)$ scaling-function predicate from Definition 3.5 (Eq. 29):
+/-- Literal $L^2(\mathbb{R}^2)$ scaling-function predicate from Definition 3.5 (Eq. 31):
 $\phi \in L^2(\mathbb{R}^2)$ satisfies $|\hat{\phi}(\xi)|^2 + \Delta^\Omega(\xi) = 1$ a.e.
 As proved in `erratum_no_l2_boostlet_scaling_function`, this $L^2$ requirement has no solutions for
-any admissible mother boostlet $\psi$ and scale $\Omega > 0$. -/
-def IsL2BoostletScalingFunction (ψ_fn φ_fn : SpaceTime → ℂ) (hφ_lp : MemLp φ_fn 2 volume)
-    (Ω : ℝ) : Prop :=
+any admissible mother boostlet $\psi \in L^2(\mathbb{R}^2)$ and scale $\Omega > 0$. -/
+def IsL2BoostletScalingFunction (ψ φ : Lp ℂ 2 (volume : Measure SpaceTime)) (Ω : ℝ) : Prop :=
   0 < Ω ∧
     (∀ᵐ ξ : SpaceTime ∂(volume : Measure SpaceTime),
       IntegrableOn
         (fun q : ℝ × ℝ ↦
-          (‖𝓕 ψ_fn (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
-            ‖𝓕 (farFieldFlip ψ_fn) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) / q.1)
+          (‖(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime))
+              (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+            ‖(𝓕 (farFieldFlipLp ψ) : Lp ℂ 2 (volume : Measure SpaceTime))
+              (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) / q.1)
         (Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ)) (volume.prod volume) ∧
-      ‖(𝓕 (hφ_lp.toLp φ_fn) : Lp ℂ 2 (volume : Measure SpaceTime)) ξ‖ ^ 2 +
-        truncatedConeFreqIntegral ψ_fn Ω ξ = 1)
+      ‖(𝓕 φ : Lp ℂ 2 (volume : Measure SpaceTime)) ξ‖ ^ 2 +
+        truncatedConeFreqIntegral ψ Ω ξ = 1)
 
-/-- Repaired Definition 3.5 (Eq. 29): a bounded Fourier-domain scaling multiplier
-$\widehat{\Phi} \in L^\infty(\mathbb{R}^2)$ associated with $\psi$ at scale $\Omega > 0$ satisfies
-$|\widehat{\Phi}(\xi)|^2 + \Delta^\Omega(\xi) = 1$ for almost every $\xi \in \mathbb{R}^2$. -/
-def IsBoostletScalingMultiplier (ψ_fn Φhat : SpaceTime → ℂ) (Ω : ℝ) : Prop :=
+/-- Repaired Definition 3.5 (Eq. 31): a bounded Fourier-domain scaling multiplier
+$\widehat{\Phi} \in L^\infty(\mathbb{R}^2)$ associated with $\psi \in L^2(\mathbb{R}^2)$ at scale
+$\Omega > 0$ satisfies $|\widehat{\Phi}(\xi)|^2 + \Delta^\Omega(\xi) = 1$ for almost every
+$\xi \in \mathbb{R}^2$. -/
+def IsBoostletScalingMultiplier (ψ : Lp ℂ 2 (volume : Measure SpaceTime))
+    (Φhat : SpaceTime → ℂ) (Ω : ℝ) : Prop :=
   0 < Ω ∧ MemLp Φhat ⊤ volume ∧
     (∀ᵐ ξ : SpaceTime ∂(volume : Measure SpaceTime),
       IntegrableOn
         (fun q : ℝ × ℝ ↦
-          (‖𝓕 ψ_fn (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
-            ‖𝓕 (farFieldFlip ψ_fn) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) / q.1)
+          (‖(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime))
+              (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+            ‖(𝓕 (farFieldFlipLp ψ) : Lp ℂ 2 (volume : Measure SpaceTime))
+              (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) / q.1)
         (Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ)) (volume.prod volume) ∧
-      ‖Φhat ξ‖ ^ 2 + truncatedConeFreqIntegral ψ_fn Ω ξ = 1)
+      ‖Φhat ξ‖ ^ 2 + truncatedConeFreqIntegral ψ Ω ξ = 1)
 
-private lemma continuous_fourier_of_integrable {g : SpaceTime → ℂ} (hg : Integrable g volume) :
-    Continuous (𝓕 g) :=
-  VectorFourier.fourierIntegral_continuous Real.continuous_fourierChar
-    (innerSL ℝ).continuous₂ hg
+theorem IsBoostletScalingMultiplier.memLp
+    {ψ : Lp ℂ 2 (volume : Measure SpaceTime)} {Φhat : SpaceTime → ℂ} {Ω : ℝ}
+    (hscal : IsBoostletScalingMultiplier ψ Φhat Ω) : MemLp Φhat ⊤ volume :=
+  hscal.2.1
 
-private lemma integrable_farFieldFlip_sf {ψ_fn : SpaceTime → ℂ} (hψ_int : Integrable ψ_fn) :
-    Integrable (farFieldFlip ψ_fn) volume := by
-  have hemb : MeasurableEmbedding swapST := swapST.toHomeomorph.measurableEmbedding
-  have hcomp : farFieldFlip ψ_fn = ψ_fn ∘ swapST := by ext ς; rw [farFieldFlip_apply]; rfl
-  rw [hcomp, ← hemb.integrable_map_iff, map_swapST_volume]
-  exact hψ_int
+private lemma map_prodMeasEquivSpaceTime_Ioo (r : ℝ) :
+    Measure.map prodMeasEquivSpaceTime
+        ((volume.prod volume).restrict (Ioo (0 : ℝ) r ×ˢ (univ : Set ℝ))) =
+      (volume : Measure SpaceTime).restrict {η : SpaceTime | 0 < η 0 ∧ η 0 < r} := by
+  have hpre : prodMeasEquivSpaceTime ⁻¹' {η : SpaceTime | 0 < η 0 ∧ η 0 < r} =
+      Ioo (0 : ℝ) r ×ˢ (univ : Set ℝ) := by
+    ext q
+    simp [prodMeasEquivSpaceTime_apply]
+  rw [← hpre, ← prodMeasEquivSpaceTime.measurableEmbedding.restrict_map,
+    measurePreserving_prodMeasEquivSpaceTime.map_eq]
+
+private lemma continuous_matAction_dilationBoostTranspose :
+    Continuous fun p : (ℝ × ℝ) × SpaceTime ↦
+      matAction (dilationBoostMatrix p.1.1 p.1.2)ᵀ p.2 := by
+  have hpair : Continuous fun p : (ℝ × ℝ) × SpaceTime ↦
+      ![p.1.1 * (Real.cosh p.1.2 * p.2 0 - Real.sinh p.1.2 * p.2 1),
+        p.1.1 * (-Real.sinh p.1.2 * p.2 0 + Real.cosh p.1.2 * p.2 1)] := by
+    rw [continuous_pi_iff]
+    intro i
+    fin_cases i <;> dsimp only
+    · exact continuous_fst.fst.mul
+        (((Real.continuous_cosh.comp continuous_fst.snd).mul
+            ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous.comp continuous_snd)).sub
+          ((Real.continuous_sinh.comp continuous_fst.snd).mul
+            ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).continuous.comp continuous_snd)))
+    · exact continuous_fst.fst.mul
+        (((Real.continuous_sinh.comp continuous_fst.snd).neg.mul
+            ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous.comp continuous_snd)).add
+          ((Real.continuous_cosh.comp continuous_fst.snd).mul
+            ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).continuous.comp continuous_snd)))
+  have heq : (fun p : (ℝ × ℝ) × SpaceTime ↦
+      matAction (dilationBoostMatrix p.1.1 p.1.2)ᵀ p.2) =
+      (EuclideanSpace.equiv (Fin 2) ℝ).symm ∘
+        (fun p : (ℝ × ℝ) × SpaceTime ↦
+          ![p.1.1 * (Real.cosh p.1.2 * p.2 0 - Real.sinh p.1.2 * p.2 1),
+            p.1.1 * (-Real.sinh p.1.2 * p.2 0 + Real.cosh p.1.2 * p.2 1)]) := by
+    ext p : 1
+    apply spaceTime_ext <;> simp [matAction_def, dilationBoostMatrix_def] <;> ring
+  rw [heq]
+  exact (EuclideanSpace.equiv (Fin 2) ℝ).symm.continuous.comp hpair
+
+private lemma quasiMeasurePreserving_swapST :
+    QuasiMeasurePreserving swapST (volume : Measure SpaceTime) volume :=
+  ⟨swapST.continuous.measurable.aemeasurable, by rw [map_swapST_volume]⟩
+
+private lemma coeFn_fourier_farFieldFlipLp_ae
+    (ψ : Lp ℂ 2 (volume : Measure SpaceTime)) {ψhat : SpaceTime → ℂ}
+    (hψhat_ae : ⇑(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime)) =ᵐ[volume] ψhat) :
+    ⇑(𝓕 (farFieldFlipLp ψ) : Lp ℂ 2 (volume : Measure SpaceTime)) =ᵐ[volume]
+      fun η : SpaceTime ↦ ψhat (swapST η) := by
+  filter_upwards [coeFn_fourier_farFieldFlipLp ψ,
+    quasiMeasurePreserving_swapST.ae_eq_comp hψhat_ae] with η h1 h2
+  exact h1.trans h2
 
 private lemma truncatedConeFreqIntegral_eq_posNearFieldCone
-    {ψ_fn : SpaceTime → ℂ} (hcone : ∀ η ∈ farFieldCone, 𝓕 ψ_fn η = 0)
-    (Ω : ℝ) {ξ : SpaceTime} (hξ : ξ ∈ posNearFieldCone) :
-    truncatedConeFreqIntegral ψ_fn Ω ξ =
+    {ψ : Lp ℂ 2 (volume : Measure SpaceTime)}
+    (hcone : ∀ᵐ η : SpaceTime ∂volume,
+      η ∈ farFieldCone → (𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime)) η = 0)
+    (Ω : ℝ) {ξ : SpaceTime} (hξ : ξ ∈ posNearFieldCone)
+    {ψhat : SpaceTime → ℂ}
+    (hψhat_ae : ⇑(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime)) =ᵐ[volume] ψhat) :
+    truncatedConeFreqIntegral ψ Ω ξ =
       ∫ q : ℝ × ℝ in Ioo (0 : ℝ) (coneScale ξ * Ω) ×ˢ (univ : Set ℝ),
-        ‖𝓕 ψ_fn (coneInverse q)‖ ^ 2 / q.1 := by
+        ‖ψhat (coneInverse q)‖ ^ 2 / q.1 := by
   have hc_pos : 0 < coneScale ξ := by
     rcases hξ with ⟨hk, hω⟩
     rw [abs_lt] at hω
@@ -125,11 +186,42 @@ private lemma truncatedConeFreqIntegral_eq_posNearFieldCone
     rcases hξ with ⟨hk, hω⟩
     rw [nearFieldCone_def, Set.mem_ofPred_eq, abs_of_pos hk]
     exact hω
-  have hterm_eq : ∀ q ∈ Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ),
-      (‖𝓕 ψ_fn (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
-        ‖𝓕 (farFieldFlip ψ_fn) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) / q.1 =
-      ‖𝓕 ψ_fn (coneInverse (coneScale ξ * q.1, coneBoost ξ - q.2))‖ ^ 2 / q.1 := by
-    intro q hq
+  have hqmp_swap := quasiMeasurePreserving_swapST
+  have hflip_ae := coeFn_fourier_farFieldFlipLp_ae ψ hψhat_ae
+  have hcone_hat : ∀ᵐ η : SpaceTime ∂volume, η ∈ farFieldCone → ψhat η = 0 := by
+    filter_upwards [hcone, hψhat_ae] with η h1 h2 hfar
+    exact h2 ▸ h1 hfar
+  have hae_sub :
+      ∀ᵐ q : ℝ × ℝ ∂((volume.prod volume).restrict (Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ))),
+        (𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime)) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ) =
+            ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ) ∧
+          ((𝓕 (farFieldFlipLp ψ) : Lp ℂ 2 (volume : Measure SpaceTime))
+              (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ) =
+            ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)) ∧
+          (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ) ∈ farFieldCone →
+            ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)) = 0)) := by
+    have hP_swap : ∀ᵐ η : SpaceTime ∂volume,
+        (𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime)) η = ψhat η ∧
+          ((𝓕 (farFieldFlipLp ψ) : Lp ℂ 2 (volume : Measure SpaceTime)) η = ψhat (swapST η) ∧
+          (swapST η ∈ farFieldCone → ψhat (swapST η) = 0)) := by
+      have h3 : ∀ᵐ η : SpaceTime ∂volume, swapST η ∈ farFieldCone → ψhat (swapST η) = 0 :=
+        hqmp_swap.tendsto_ae.eventually hcone_hat
+      filter_upwards [hψhat_ae, hflip_ae, h3] with η h1 h2 h3'
+      exact ⟨h1, h2, h3'⟩
+    have hae_all := ae_comp_dilationBoost_of_cone hP_swap (Or.inl hnear)
+    exact ae_mono (Measure.restrict_mono (Set.prod_mono Ioo_subset_Ioi_self Subset.rfl) le_rfl)
+      hae_all
+  have hterm_ae :
+      (fun q : ℝ × ℝ ↦
+        (‖(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime))
+            (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+          ‖(𝓕 (farFieldFlipLp ψ) : Lp ℂ 2 (volume : Measure SpaceTime))
+            (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) / q.1) =ᵐ[
+          (volume.prod volume).restrict (Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ))]
+      fun q : ℝ × ℝ ↦
+        ‖ψhat (coneInverse (coneScale ξ * q.1, coneBoost ξ - q.2))‖ ^ 2 / q.1 := by
+    filter_upwards [ae_restrict_mem (measurableSet_Ioo.prod MeasurableSet.univ), hae_sub]
+      with q hq ⟨h1, h2, h3⟩
     simp only [mem_prod, mem_Ioo, mem_univ, and_true] at hq
     have ha_pos : 0 < q.1 := hq.1
     have hact_near : matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ ∈ nearFieldCone := by
@@ -137,7 +229,6 @@ private lemma truncatedConeFreqIntegral_eq_posNearFieldCone
       exact dilationBoost_mem_nearFieldCone ha_pos.ne' q.2 hnear
     have hswap_far : swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ) ∈ farFieldCone :=
       swapST_mem_farFieldCone_iff.mpr hact_near
-    rw [fourier_farFieldFlip, hcone _ hswap_far, norm_zero, zero_pow two_ne_zero, add_zero]
     have hact_pos : matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ ∈ posNearFieldCone := by
       rw [dilationBoostMatrix_transpose]
       exact dilationBoost_mem_posNearFieldCone ha_pos q.2 hξ
@@ -150,17 +241,14 @@ private lemma truncatedConeFreqIntegral_eq_posNearFieldCone
         exact coneBoost_dilationBoost ha_pos q.2 hξ
       rw [← hsc, ← hbo]
       exact (coneInverse_coneScale_coneBoost hact_pos).symm
-    rw [hinv]
+    rw [h1, h2, h3 hswap_far, norm_zero, zero_pow two_ne_zero, add_zero, hinv]
   unfold truncatedConeFreqIntegral
-  rw [setIntegral_congr_fun (measurableSet_Ioo.prod MeasurableSet.univ) hterm_eq]
+  rw [← Measure.volume_eq_prod] at hterm_ae
+  rw [setIntegral_congr_ae (measurableSet_Ioo.prod MeasurableSet.univ)
+    ((ae_restrict_iff' (measurableSet_Ioo.prod MeasurableSet.univ)).mp hterm_ae)]
   let S₀ : Set SpaceTime := {η : SpaceTime | 0 < η 0 ∧ η 0 < Ω}
   let S₁ : Set SpaceTime := {η : SpaceTime | 0 < η 0 ∧ η 0 < coneScale ξ * Ω}
   have hS₀_meas : MeasurableSet S₀ :=
-    (measurableSet_lt measurable_const
-      (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous.measurable).inter
-    (measurableSet_lt
-      (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous.measurable measurable_const)
-  have hS₁_meas : MeasurableSet S₁ :=
     (measurableSet_lt measurable_const
       (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous.measurable).inter
     (measurableSet_lt
@@ -186,9 +274,7 @@ private lemma truncatedConeFreqIntegral_eq_posNearFieldCone
           else -EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)) η := by
       rw [hasFDerivAt_pi]
       intro i
-      fin_cases i
-      · exact h0
-      · exact h1
+      fin_cases i <;> [exact h0; exact h1]
     have hcomp :=
       ((WithLp.linearEquiv 2 ℝ (Fin 2 → ℝ)).symm.toContinuousLinearEquiv.hasFDerivAt).comp η hpi
     have hfun_eq :
@@ -201,27 +287,15 @@ private lemma truncatedConeFreqIntegral_eq_posNearFieldCone
     exact hcomp
   have hDΦST_det : DΦST.det = -(coneScale ξ) := by
     let b := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
-    rw [ContinuousLinearMap.det, ← LinearMap.det_toMatrix b]
-    have h00 : LinearMap.toMatrix b b (DΦST : SpaceTime →ₗ[ℝ] SpaceTime) 0 0 = coneScale ξ := by
-      simp [b, LinearMap.toMatrix_apply, DΦST]
-    have h01 : LinearMap.toMatrix b b (DΦST : SpaceTime →ₗ[ℝ] SpaceTime) 0 1 = 0 := by
-      simp [b, LinearMap.toMatrix_apply, DΦST]
-    have h10 : LinearMap.toMatrix b b (DΦST : SpaceTime →ₗ[ℝ] SpaceTime) 1 0 = 0 := by
-      simp [b, LinearMap.toMatrix_apply, DΦST]
-    have h11 : LinearMap.toMatrix b b (DΦST : SpaceTime →ₗ[ℝ] SpaceTime) 1 1 = -1 := by
-      simp [b, LinearMap.toMatrix_apply, DΦST]
-    rw [Matrix.det_fin_two, h00, h01, h10, h11]
-    ring
+    rw [ContinuousLinearMap.det, ← LinearMap.det_toMatrix b, Matrix.det_fin_two]
+    simp [b, LinearMap.toMatrix_apply, DΦST]
   have hΦST_inj : InjOn ΦST S₀ := by
     intro η₁ _ η₂ _ heq
-    have h0 : η₁ 0 = η₂ 0 := by
-      have := congrArg (fun ζ : SpaceTime ↦ ζ 0) heq
-      simp only [ΦST, mkST_zero] at this
-      exact mul_left_cancel₀ hc_pos.ne' this
-    have h1 : η₁ 1 = η₂ 1 := by
-      have := congrArg (fun ζ : SpaceTime ↦ ζ 1) heq
-      simp only [ΦST, mkST_one] at this
-      exact sub_right_injective this
+    have h0 : η₁ 0 = η₂ 0 := mul_left_cancel₀ hc_pos.ne'
+      (by simpa [ΦST, mkST_zero] using congrArg (fun ζ : SpaceTime ↦ ζ 0) heq)
+    have h1' : coneBoost ξ - η₁ 1 = coneBoost ξ - η₂ 1 := by
+      simpa [ΦST, mkST_one] using congrArg (fun ζ : SpaceTime ↦ ζ 1) heq
+    have h1 : η₁ 1 = η₂ 1 := by linarith
     exact spaceTime_ext h0 h1
   have hΦST_img : ΦST '' S₀ = S₁ := by
     ext ζ
@@ -239,36 +313,20 @@ private lemma truncatedConeFreqIntegral_eq_posNearFieldCone
       · apply spaceTime_ext
         · simp [mkST_zero, mul_inv_cancel_left₀ hc_pos.ne']
         · simp [mkST_one]
-  have hpre₀ : prodMeasEquivSpaceTime ⁻¹' S₀ = Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ) := by
-    ext q
-    simp [S₀, prodMeasEquivSpaceTime_apply]
-  have hmap₀ : Measure.map prodMeasEquivSpaceTime
-      ((volume.prod volume).restrict (Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ))) =
-      (volume : Measure SpaceTime).restrict S₀ := by
-    rw [← hpre₀, ← prodMeasEquivSpaceTime.measurableEmbedding.restrict_map,
-      measurePreserving_prodMeasEquivSpaceTime.map_eq]
-  have hpre₁ : prodMeasEquivSpaceTime ⁻¹' S₁ =
-      Ioo (0 : ℝ) (coneScale ξ * Ω) ×ˢ (univ : Set ℝ) := by
-    ext q
-    simp [S₁, prodMeasEquivSpaceTime_apply]
-  have hmap₁ : Measure.map prodMeasEquivSpaceTime
-      ((volume.prod volume).restrict (Ioo (0 : ℝ) (coneScale ξ * Ω) ×ˢ (univ : Set ℝ))) =
-      (volume : Measure SpaceTime).restrict S₁ := by
-    rw [← hpre₁, ← prodMeasEquivSpaceTime.measurableEmbedding.restrict_map,
-      measurePreserving_prodMeasEquivSpaceTime.map_eq]
   have hlhs_ST :
       (∫ q : ℝ × ℝ in Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ),
-        ‖𝓕 ψ_fn (coneInverse (coneScale ξ * q.1, coneBoost ξ - q.2))‖ ^ 2 / q.1) =
+        ‖ψhat (coneInverse (coneScale ξ * q.1, coneBoost ξ - q.2))‖ ^ 2 / q.1) =
       ∫ η : SpaceTime in S₀,
-        ‖𝓕 ψ_fn (coneInverse (coneScale ξ * η 0, coneBoost ξ - η 1))‖ ^ 2 / η 0 := by
-    rw [← hmap₀, prodMeasEquivSpaceTime.measurableEmbedding.integral_map]
+        ‖ψhat (coneInverse (coneScale ξ * η 0, coneBoost ξ - η 1))‖ ^ 2 / η 0 := by
+    rw [← map_prodMeasEquivSpaceTime_Ioo Ω, prodMeasEquivSpaceTime.measurableEmbedding.integral_map]
     refine setIntegral_congr_fun (measurableSet_Ioo.prod MeasurableSet.univ) fun q _ ↦ ?_
     simp [prodMeasEquivSpaceTime_apply]
   have hrhs_ST :
       (∫ u : ℝ × ℝ in Ioo (0 : ℝ) (coneScale ξ * Ω) ×ˢ (univ : Set ℝ),
-        ‖𝓕 ψ_fn (coneInverse u)‖ ^ 2 / u.1) =
-      ∫ ζ : SpaceTime in S₁, ‖𝓕 ψ_fn (coneInverse (ζ 0, ζ 1))‖ ^ 2 / ζ 0 := by
-    rw [← hmap₁, prodMeasEquivSpaceTime.measurableEmbedding.integral_map]
+        ‖ψhat (coneInverse u)‖ ^ 2 / u.1) =
+      ∫ ζ : SpaceTime in S₁, ‖ψhat (coneInverse (ζ 0, ζ 1))‖ ^ 2 / ζ 0 := by
+    rw [← map_prodMeasEquivSpaceTime_Ioo (coneScale ξ * Ω),
+      prodMeasEquivSpaceTime.measurableEmbedding.integral_map]
     refine setIntegral_congr_fun (measurableSet_Ioo.prod MeasurableSet.univ) fun u _ ↦ ?_
     simp [prodMeasEquivSpaceTime_apply]
   rw [hlhs_ST, hrhs_ST, ← hΦST_img,
@@ -280,26 +338,36 @@ private lemma truncatedConeFreqIntegral_eq_posNearFieldCone
   simp only [ΦST, mkST_zero, mkST_one]
   field_simp [hc_pos.ne', hη.1.ne']
 
-/-- Non-existence of an $L^2(\mathbb{R}^2)$ scaling function (`arXiv:2403.11362v1`, Section 3.3,
-Definition 3.5, Eq. 31): for any near-field mother boostlet
-$\psi \in L^1(\mathbb{R}^2) \cap L^2(\mathbb{R}^2)$ with finite admissibility integral and any
-scale $\Omega \in \mathbb{R}$, no $\phi \in L^2(\mathbb{R}^2)$ satisfies
-$|\hat{\phi}(\xi)|^2 + \Delta^\Omega(\xi) = 1$ almost everywhere. Indeed,
-$\Delta^\Omega(\xi) \to 0$ as $a(\xi) = \sqrt{k^2 - \omega^2} \to 0^+$, forcing
-$|\hat{\phi}(\xi)|^2 \ge 1/2$ on $\{0 < a(\xi) < r\}$, which has infinite Lebesgue area in
+/-- Non-existence of an $L^2(\mathbb{R}^2)$ scaling function (`arXiv:2403.11362v2`, Section 3.3,
+Definition 3.5, Eq. 31): for any near-field mother boostlet $\psi \in L^2(\mathbb{R}^2)$ with
+finite admissibility integral and any scale $\Omega \in \mathbb{R}$, no
+$\phi \in L^2(\mathbb{R}^2)$ satisfies $|\hat{\phi}(\xi)|^2 + \Delta^\Omega(\xi) = 1$ almost
+everywhere. Indeed, $\Delta^\Omega(\xi) \to 0$ as $a(\xi) = \sqrt{k^2 - \omega^2} \to 0^+$,
+forcing $|\hat{\phi}(\xi)|^2 \ge 1/2$ on $\{0 < a(\xi) < r\}$, which has infinite Lebesgue area in
 $\mathbb{R}^2$. -/
 theorem erratum_no_l2_boostlet_scaling_function
-    {ψ_fn : SpaceTime → ℂ}
-    (hcone : ∀ η ∈ farFieldCone, 𝓕 ψ_fn η = 0)
-    (hΔ : IntegrableOn (fun ξ : SpaceTime ↦ ‖𝓕 ψ_fn ξ‖ ^ 2 / ((ξ 0) ^ 2 - (ξ 1) ^ 2))
+    {ψ : Lp ℂ 2 (volume : Measure SpaceTime)}
+    (hcone : ∀ᵐ η : SpaceTime ∂volume,
+      η ∈ farFieldCone → (𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime)) η = 0)
+    (hΔ : IntegrableOn
+      (fun ξ : SpaceTime ↦
+        ‖(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime)) ξ‖ ^ 2 / ((ξ 0) ^ 2 - (ξ 1) ^ 2))
       posNearFieldCone volume)
     (Ω : ℝ) :
-    ¬ ∃ (φ_fn : SpaceTime → ℂ) (hφ_lp : MemLp φ_fn 2 volume),
-      IsL2BoostletScalingFunction ψ_fn φ_fn hφ_lp Ω := by
-  rintro ⟨φ_fn, hφ_lp, hΩ, hscal_ae⟩
-  let g : ℝ × ℝ → ℝ := fun q ↦ ‖𝓕 ψ_fn (coneInverse q)‖ ^ 2 / q.1
+    ¬ ∃ φ : Lp ℂ 2 (volume : Measure SpaceTime), IsL2BoostletScalingFunction ψ φ Ω := by
+  rintro ⟨φ, hΩ, hscal_ae⟩
+  let ψhatLp : Lp ℂ 2 (volume : Measure SpaceTime) := 𝓕 ψ
+  let ψhat : SpaceTime → ℂ := (Lp.memLp ψhatLp).aestronglyMeasurable.mk ⇑ψhatLp
+  have hψhat_ae : (⇑ψhatLp : SpaceTime → ℂ) =ᵐ[volume] ψhat :=
+    (Lp.memLp ψhatLp).aestronglyMeasurable.ae_eq_mk
+  have hΔ' : IntegrableOn (fun ξ : SpaceTime ↦ ‖ψhat ξ‖ ^ 2 / ((ξ 0) ^ 2 - (ξ 1) ^ 2))
+      posNearFieldCone volume := by
+    refine hΔ.congr_fun_ae ?_
+    filter_upwards [ae_restrict_of_ae hψhat_ae] with ξ hξ
+    rw [hξ]
+  let g : ℝ × ℝ → ℝ := fun q ↦ ‖ψhat (coneInverse q)‖ ^ 2 / q.1
   have hg_int : IntegrableOn g (Ioi (0 : ℝ) ×ˢ (univ : Set ℝ)) (volume.prod volume) :=
-    integrableOn_scaleBoost_of_cone hΔ
+    integrableOn_scaleBoost_of_cone_fn hΔ'
   have hg_tendsto : Tendsto (fun s : ℝ ↦ ∫ q in Ioo (0 : ℝ) s ×ˢ (univ : Set ℝ), g q)
       (nhdsWithin 0 (Ioi 0)) (nhds 0) := by
     let F : ℝ → ℝ × ℝ → ℝ := fun s q ↦ (Ioo (0 : ℝ) s ×ˢ (univ : Set ℝ)).indicator g q
@@ -368,12 +436,12 @@ theorem erratum_no_l2_boostlet_scaling_function
       (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous.measurable measurable_const)
   have hS_sub : S ⊆ {η : SpaceTime | 0 < η 0} := fun _ hη ↦ hη.1
   let E : Set SpaceTime := coneInverseST '' S
-  have hE_le : ∀ ξ ∈ E, truncatedConeFreqIntegral ψ_fn Ω ξ ≤ 1 / 2 := by
+  have hE_le : ∀ ξ ∈ E, truncatedConeFreqIntegral ψ Ω ξ ≤ 1 / 2 := by
     rintro _ ⟨η, hη, rfl⟩
     have hpos : coneInverseST η ∈ posNearFieldCone := by
       rw [coneInverseST_def]
       exact coneInverse_mem_posNearFieldCone hη.1 (η 1)
-    rw [truncatedConeFreqIntegral_eq_posNearFieldCone hcone Ω hpos]
+    rw [truncatedConeFreqIntegral_eq_posNearFieldCone hcone Ω hpos hψhat_ae]
     have hsc : coneScale (coneInverseST η) = η 0 := by
       rw [coneInverseST_def]
       exact coneScale_coneInverse hη.1 (η 1)
@@ -390,7 +458,7 @@ theorem erratum_no_l2_boostlet_scaling_function
               fun q hq ↦ div_nonneg (sq_nonneg _) hq.1.1.le)
             (Eventually.of_forall fun _ hq ↦ hsub_set hq)
       _ ≤ 1 / 2 := hs₁_le
-  let fhat : Lp ℂ 2 volume := 𝓕 (hφ_lp.toLp φ_fn)
+  let fhat : Lp ℂ 2 volume := 𝓕 φ
   have hE_eq : E = posNearFieldCone ∩ {ξ : SpaceTime | coneScale ξ < r} := by
     ext ξ
     simp only [E, S, mem_image, mem_ofPred_eq, mem_inter_iff]
@@ -430,16 +498,8 @@ theorem erratum_no_l2_boostlet_scaling_function
         ∫⁻ η : SpaceTime in S, ENNReal.ofReal (η 0) := by
       refine setLIntegral_congr_fun hS_meas fun η hη ↦ ?_
       rw [det_coneInverseSTFDeriv, abs_of_pos hη.1, mul_one]
-    rw [h1]
-    have hpre_S : prodMeasEquivSpaceTime ⁻¹' S = Ioo (0 : ℝ) r ×ˢ (univ : Set ℝ) := by
-      ext ⟨a, θ⟩
-      simp [S, prodMeasEquivSpaceTime_apply]
-    have hmap_S : Measure.map prodMeasEquivSpaceTime
-        ((volume.prod volume).restrict (Ioo (0 : ℝ) r ×ˢ (univ : Set ℝ))) =
-        (volume : Measure SpaceTime).restrict S := by
-      rw [← hpre_S, ← prodMeasEquivSpaceTime.measurableEmbedding.restrict_map,
-        measurePreserving_prodMeasEquivSpaceTime.map_eq]
-    rw [← hmap_S, prodMeasEquivSpaceTime.measurableEmbedding.lintegral_map]
+    rw [h1, ← map_prodMeasEquivSpaceTime_Ioo r,
+      prodMeasEquivSpaceTime.measurableEmbedding.lintegral_map]
     have hcomp_S : (fun q : ℝ × ℝ ↦ ENNReal.ofReal ((prodMeasEquivSpaceTime q) 0)) =
         fun q : ℝ × ℝ ↦ ENNReal.ofReal q.1 := by
       ext q
@@ -483,9 +543,9 @@ theorem erratum_no_l2_boostlet_scaling_function
   rw [hE_lhs] at hE_half
   exact not_top_lt (lt_of_le_of_lt hE_half hE_rhs_lt)
 
-/-! ### Space-Time Translation $\phi_\tau$ and Spatial Plancherel (Eq. 30) -/
+/-! ### Space-Time Translation $\phi_\tau$ and Spatial Plancherel (Eq. 32) -/
 
-/-- Space-time translation $\phi_\tau(\varsigma) = \phi(\varsigma - \tau)$ (Eq. 30). -/
+/-- Space-time translation $\phi_\tau(\varsigma) = \phi(\varsigma - \tau)$ (Eq. 32). -/
 def translateAtom (φ : SpaceTime → ℂ) (τ ς : SpaceTime) : ℂ :=
   φ (ς - τ)
 
@@ -504,26 +564,33 @@ $\langle f, \phi_\tau \rangle$:
 $\int_{\mathbb{R}^2} |\langle f, \phi_\tau \rangle|^2\,\mathrm{d}\tau =
 \int_{\mathbb{R}^2} |(\mathcal{F}_{L^2} f)(\xi)|^2 |\hat{\phi}(\xi)|^2\,\mathrm{d}\xi$. -/
 theorem integrable_and_integral_norm_sq_inner_translateLp
-    {φ_fn : SpaceTime → ℂ} (hφ_int : Integrable φ_fn) (hφ_lp : MemLp φ_fn 2)
-    (f : Lp ℂ 2 (volume : Measure SpaceTime)) :
-    Integrable (fun τ : SpaceTime ↦ ‖inner ℂ (translateLp (hφ_lp.toLp φ_fn) τ) f‖ ^ 2) volume ∧
-      ∫ τ : SpaceTime, ‖inner ℂ (translateLp (hφ_lp.toLp φ_fn) τ) f‖ ^ 2 =
+    (φ f : Lp ℂ 2 (volume : Measure SpaceTime))
+    (hfin : (∫⁻ ξ : SpaceTime,
+      ENNReal.ofReal (‖(𝓕 f : Lp ℂ 2 (volume : Measure SpaceTime)) ξ‖ ^ 2 *
+        ‖(𝓕 φ : Lp ℂ 2 (volume : Measure SpaceTime)) ξ‖ ^ 2)) < ⊤) :
+    Integrable (fun τ : SpaceTime ↦ ‖inner ℂ (translateLp φ τ) f‖ ^ 2) volume ∧
+      ∫ τ : SpaceTime, ‖inner ℂ (translateLp φ τ) f‖ ^ 2 =
         ∫ ξ : SpaceTime,
-          ‖(𝓕 f : Lp ℂ 2 (volume : Measure SpaceTime)) ξ‖ ^ 2 * ‖𝓕 φ_fn ξ‖ ^ 2 := by
-  obtain ⟨hint, heq⟩ :=
-    integrable_and_integral_norm_sq_inner_boostletAtom_tau hφ_int hφ_lp f zero_lt_one 0
+          ‖(𝓕 f : Lp ℂ 2 (volume : Measure SpaceTime)) ξ‖ ^ 2 *
+            ‖(𝓕 φ : Lp ℂ 2 (volume : Measure SpaceTime)) ξ‖ ^ 2 := by
   have hmat : ∀ ξ : SpaceTime, matAction (dilationBoostMatrix 1 0)ᵀ ξ = ξ := by
     intro ξ
     rw [dilationBoostMatrix_transpose, dilationBoostMatrix_one_zero, matAction_one_mat]
-  have htr : ∀ τ : SpaceTime,
-      translateLp (hφ_lp.toLp φ_fn) τ = boostletAtomLp (hφ_lp.toLp φ_fn) zero_lt_one 0 τ :=
-    fun τ ↦ translateLp_eq_boostletAtomLp _ τ
+  have hfin' : (∫⁻ ξ : SpaceTime,
+      ENNReal.ofReal (‖(𝓕 f : Lp ℂ 2 (volume : Measure SpaceTime)) ξ‖ ^ 2 *
+        ‖(𝓕 φ : Lp ℂ 2 (volume : Measure SpaceTime))
+          (matAction (dilationBoostMatrix 1 0)ᵀ ξ)‖ ^ 2)) < ⊤ := by
+    simpa only [hmat] using hfin
+  obtain ⟨hint, heq⟩ :=
+    integrable_and_integral_norm_sq_inner_boostletAtom_tau_lp_of_lt_top φ f zero_lt_one 0 hfin'
+  have htr : ∀ τ : SpaceTime, translateLp φ τ = boostletAtomLp φ zero_lt_one 0 τ :=
+    fun τ ↦ translateLp_eq_boostletAtomLp φ τ
   simp_rw [htr]
   simp_rw [hmat, one_pow, one_mul] at heq
   exact ⟨hint, heq⟩
 
 /-- Weak reproducing kernel integrand for a spatial scaling function $\phi_\tau$:
-$\langle f, \phi_\tau \rangle \langle \phi_\tau, h \rangle$ (Eq. 31). -/
+$\langle f, \phi_\tau \rangle \langle \phi_\tau, h \rangle$ (Eq. 33). -/
 noncomputable def scalingKernelIntegrand
     (φ f h : Lp ℂ 2 (volume : Measure SpaceTime)) (τ : SpaceTime) : ℂ :=
   inner ℂ (translateLp φ τ) h * inner ℂ f (translateLp φ τ)
@@ -635,28 +702,14 @@ theorem norm_sq_scalingMultiplierOp (Φhat : SpaceTime → ℂ) (hΦ : MemLp Φh
   let gLp : Lp ℂ 2 volume := hm_f.toLp (Φhat * ⇑(𝓕 f : Lp ℂ 2 volume))
   have hnorm : ‖scalingMultiplierOp Φhat hΦ f‖ = ‖gLp‖ :=
     (Lp.fourierTransformₗᵢ SpaceTime ℂ).symm.norm_map gLp
-  rw [hnorm]
-  have hf2 : Integrable (fun ξ : SpaceTime ↦ ‖gLp ξ‖ ^ 2) volume :=
-    (memLp_two_iff_integrable_sq_norm (Lp.memLp gLp).aestronglyMeasurable).mp (Lp.memLp gLp)
-  have h1 : ((∫ ξ : SpaceTime, ‖gLp ξ‖ ^ 2 : ℝ) : ℂ) =
-      ∫ ξ : SpaceTime, ((‖gLp ξ‖ ^ 2 : ℝ) : ℂ) :=
-    (Complex.ofRealCLM.integral_comp_comm hf2).symm
-  have h2 : (fun ξ : SpaceTime ↦ ((‖gLp ξ‖ ^ 2 : ℝ) : ℂ)) =
-      fun ξ : SpaceTime ↦ inner ℂ (gLp ξ) (gLp ξ) := by
-    ext ξ
-    rw [RCLike.inner_apply (𝕜 := ℂ), RCLike.mul_conj]
-    push_cast
-    rfl
-  rw [h2, ← MeasureTheory.L2.inner_def, inner_self_eq_norm_sq_to_K (𝕜 := ℂ) gLp,
-    sq, ← map_mul (algebraMap ℝ ℂ), ← sq] at h1
-  have hnorm_g : ‖gLp‖ ^ 2 = ∫ ξ : SpaceTime, ‖gLp ξ‖ ^ 2 := (Complex.ofReal_inj.mp h1).symm
-  rw [hnorm_g]
+  rw [hnorm, ← integral_norm_sq_coeFn_lp gLp]
   refine integral_congr_ae ?_
   filter_upwards [hm_f.coeFn_toLp] with ξ hξ
   dsimp only [gLp]
   rw [hξ, Pi.mul_apply, norm_mul, mul_pow, mul_comm]
 
-/-- Remark 3.2 (Eq. 31 in $L^2$ norm): for any $f \in L^2(\mathbb{R}^2)$, $\psi \in L^1 \cap L^2$,
+/-- Remark 3.2 (Eq. 33 in $L^2$ norm): for any $f \in L^2(\mathbb{R}^2)$,
+$\psi \in L^2(\mathbb{R}^2)$,
 and associated low-pass scaling multiplier $\widehat{\Phi} \in L^\infty(\mathbb{R}^2)$ at scale
 $\Omega > 0$,
 $\|\mathcal{F}^{-1}(\widehat{\Phi}\,\mathcal{F} f)\|_{L^2(\mathbb{R}^2)}^2 +
@@ -664,23 +717,31 @@ $\|\mathcal{F}^{-1}(\widehat{\Phi}\,\mathcal{F} f)\|_{L^2(\mathbb{R}^2)}^2 +
 (|\langle f, \psi_{a,\theta,\tau}\rangle|^2 + |\langle f, \psi_{a,\theta,\tau}^*\rangle|^2)
 a^{-3}\,\mathrm{d}a\,\mathrm{d}\theta\,\mathrm{d}\tau = \|f\|_{L^2(\mathbb{R}^2)}^2$. -/
 theorem scalingEnergyIdentity
-    {ψ_fn Φhat : SpaceTime → ℂ} (hψ_int : Integrable ψ_fn) (hψ_lp : MemLp ψ_fn 2)
-    (hΦ_top : MemLp Φhat ⊤ volume)
-    {Ω : ℝ} (hscal : IsBoostletScalingMultiplier ψ_fn Φhat Ω)
+    {ψ : Lp ℂ 2 (volume : Measure SpaceTime)} {Φhat : SpaceTime → ℂ} {Ω : ℝ}
+    (hscal : IsBoostletScalingMultiplier ψ Φhat Ω)
     (f : Lp ℂ 2 (volume : Measure SpaceTime)) :
-    IntegrableOn (boostletEnergyIntegrand (hψ_lp.toLp ψ_fn) f)
-        (truncatedBoostletParamSet Ω) volume ∧
-      ‖scalingMultiplierOp Φhat hΦ_top f‖ ^ 2 +
-        (∫ p in truncatedBoostletParamSet Ω, boostletEnergyIntegrand (hψ_lp.toLp ψ_fn) f p) =
+    IntegrableOn (boostletEnergyIntegrand ψ f) (truncatedBoostletParamSet Ω) volume ∧
+      ‖scalingMultiplierOp Φhat hscal.memLp f‖ ^ 2 +
+        (∫ p in truncatedBoostletParamSet Ω, boostletEnergyIntegrand ψ f p) =
         ‖f‖ ^ 2 := by
-  obtain ⟨_, _, hscal_ae⟩ := hscal
-  let ψ := hψ_lp.toLp ψ_fn
-  let fhat : SpaceTime → ℂ := ⇑(𝓕 f : Lp ℂ 2 (volume : Measure SpaceTime))
+  obtain ⟨_, hΦ_top, hscal_ae⟩ := hscal
+  let fhatLp : Lp ℂ 2 (volume : Measure SpaceTime) := 𝓕 f
+  let fhat : SpaceTime → ℂ := (Lp.memLp fhatLp).aestronglyMeasurable.mk ⇑fhatLp
+  have hfhat_ae : (⇑fhatLp : SpaceTime → ℂ) =ᵐ[volume] fhat :=
+    (Lp.memLp fhatLp).aestronglyMeasurable.ae_eq_mk
+  have hfhat_meas : Measurable fhat :=
+    (Lp.memLp fhatLp).aestronglyMeasurable.stronglyMeasurable_mk.measurable
+  let ψhatLp : Lp ℂ 2 (volume : Measure SpaceTime) := 𝓕 ψ
+  let ψhat : SpaceTime → ℂ := (Lp.memLp ψhatLp).aestronglyMeasurable.mk ⇑ψhatLp
+  have hψhat_ae : (⇑ψhatLp : SpaceTime → ℂ) =ᵐ[volume] ψhat :=
+    (Lp.memLp ψhatLp).aestronglyMeasurable.ae_eq_mk
+  have hψhat_meas : Measurable ψhat :=
+    (Lp.memLp ψhatLp).aestronglyMeasurable.stronglyMeasurable_mk.measurable
   have hf2_int : Integrable (fun ξ : SpaceTime ↦ ‖fhat ξ‖ ^ 2) volume :=
-    (memLp_two_iff_integrable_sq_norm
-      (Lp.memLp (𝓕 f : Lp ℂ 2 volume)).aestronglyMeasurable).mp
-      (Lp.memLp (𝓕 f : Lp ℂ 2 volume))
-  have hΦ_xi_int : Integrable (fun ξ : SpaceTime ↦ ‖fhat ξ‖ ^ 2 * ‖Φhat ξ‖ ^ 2) volume := by
+    ((memLp_two_iff_integrable_sq_norm (Lp.memLp fhatLp).aestronglyMeasurable).mp
+      (Lp.memLp fhatLp)).congr (hfhat_ae.mono fun ξ hξ ↦ by dsimp only; rw [hξ])
+  have hΦ_xi_int : Integrable (fun ξ : SpaceTime ↦ ‖(fhatLp : SpaceTime → ℂ) ξ‖ ^ 2 *
+      ‖Φhat ξ‖ ^ 2) volume := by
     let C : ℝ := (eLpNorm Φhat ⊤ volume).toReal
     have hC_ae : ∀ᵐ ξ : SpaceTime ∂volume, ‖Φhat ξ‖ ≤ C := by
       have hae : ∀ᵐ ξ : SpaceTime ∂volume, ‖Φhat ξ‖ₑ ≤ eLpNormEssSup Φhat volume :=
@@ -688,24 +749,30 @@ theorem scalingEnergyIdentity
       rw [← eLpNorm_exponent_top (hf := hΦ_top.aestronglyMeasurable)] at hae
       filter_upwards [hae] with ξ hξ
       simpa only [toReal_eNorm] using ENNReal.toReal_mono hΦ_top.eLpNorm_ne_top hξ
-    have hb : Integrable (fun ξ : SpaceTime ↦ ‖Φhat ξ‖ ^ 2 * ‖fhat ξ‖ ^ 2) volume := by
-      refine hf2_int.bdd_mul (c := C ^ 2)
-        (hΦ_top.aestronglyMeasurable.norm.pow 2) ?_
+    have hf2_lp_int : Integrable (fun ξ : SpaceTime ↦ ‖(fhatLp : SpaceTime → ℂ) ξ‖ ^ 2) volume :=
+      (memLp_two_iff_integrable_sq_norm (Lp.memLp fhatLp).aestronglyMeasurable).mp
+        (Lp.memLp fhatLp)
+    have hb : Integrable (fun ξ : SpaceTime ↦ ‖Φhat ξ‖ ^ 2 * ‖(fhatLp : SpaceTime → ℂ) ξ‖ ^ 2)
+        volume := by
+      refine hf2_lp_int.bdd_mul (c := C ^ 2) (hΦ_top.aestronglyMeasurable.norm.pow 2) ?_
       filter_upwards [hC_ae] with ξ hξ
       rw [Real.norm_of_nonneg (sq_nonneg _)]
       exact sq_le_sq.mpr
         (by rwa [abs_of_nonneg (norm_nonneg _), abs_of_nonneg ENNReal.toReal_nonneg])
     exact hb.congr (Eventually.of_forall fun ξ ↦ mul_comm _ _)
-  have hΔ_nonneg : ∀ ξ : SpaceTime, 0 ≤ truncatedConeFreqIntegral ψ_fn Ω ξ := by
+  have hΔ_nonneg : ∀ ξ : SpaceTime, 0 ≤ truncatedConeFreqIntegral ψ Ω ξ := by
     intro ξ
     unfold truncatedConeFreqIntegral
     refine setIntegral_nonneg (measurableSet_Ioo.prod MeasurableSet.univ) fun q hq ↦ ?_
     exact div_nonneg (by positivity) hq.1.1.le
   have hΔ_xi_int : Integrable (fun ξ : SpaceTime ↦
-      ‖fhat ξ‖ ^ 2 * truncatedConeFreqIntegral ψ_fn Ω ξ) volume := by
-    refine hf2_int.mono' ?_ ?_
-    · refine ((Lp.memLp (𝓕 f : Lp ℂ 2 volume)).aestronglyMeasurable.norm.pow 2).mul ?_
-      have heq_ae : (fun ξ : SpaceTime ↦ truncatedConeFreqIntegral ψ_fn Ω ξ) =ᵐ[volume]
+      ‖(fhatLp : SpaceTime → ℂ) ξ‖ ^ 2 * truncatedConeFreqIntegral ψ Ω ξ) volume := by
+    have hf2_lp_int : Integrable (fun ξ : SpaceTime ↦ ‖(fhatLp : SpaceTime → ℂ) ξ‖ ^ 2) volume :=
+      (memLp_two_iff_integrable_sq_norm (Lp.memLp fhatLp).aestronglyMeasurable).mp
+        (Lp.memLp fhatLp)
+    refine hf2_lp_int.mono' ?_ ?_
+    · refine ((Lp.memLp fhatLp).aestronglyMeasurable.norm.pow 2).mul ?_
+      have heq_ae : (fun ξ : SpaceTime ↦ truncatedConeFreqIntegral ψ Ω ξ) =ᵐ[volume]
           fun ξ : SpaceTime ↦ 1 - ‖Φhat ξ‖ ^ 2 := by
         filter_upwards [hscal_ae] with ξ ⟨_, h1⟩
         linarith
@@ -714,7 +781,7 @@ theorem scalingEnergyIdentity
       exact hae_rhs.congr heq_ae.symm
     · filter_upwards [hscal_ae] with ξ ⟨_, h1⟩
       rw [Real.norm_of_nonneg (mul_nonneg (sq_nonneg _) (hΔ_nonneg ξ))]
-      have hle : truncatedConeFreqIntegral ψ_fn Ω ξ ≤ 1 := by
+      have hle : truncatedConeFreqIntegral ψ Ω ξ ≤ 1 := by
         linarith [sq_nonneg ‖Φhat ξ‖]
       exact (mul_le_mul_of_nonneg_left hle (sq_nonneg _)).trans_eq (mul_one _)
   let G : BoostletParamSpace → ℝ := boostletEnergyIntegrand ψ f
@@ -725,59 +792,6 @@ theorem scalingEnergyIdentity
     split_ifs with ha
     · positivity
     · exact le_rfl
-  let H : (ℝ × ℝ) → SpaceTime → ℝ := fun q ξ ↦
-    ‖fhat ξ‖ ^ 2 *
-      ((‖𝓕 ψ_fn (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
-          ‖𝓕 (farFieldFlip ψ_fn) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) / q.1)
-  have hH_nonneg : ∀ q ξ, 0 < q.1 → 0 ≤ H q ξ := by
-    intro q ξ hq
-    dsimp only [H]
-    positivity
-  have hH_aem : AEMeasurable (Function.uncurry H) ((volume.prod volume).prod volume) := by
-    have hfhat_aem : AEMeasurable (fun p : (ℝ × ℝ) × SpaceTime ↦ fhat p.2)
-        ((volume.prod volume).prod volume) :=
-      (Lp.memLp (𝓕 f : Lp ℂ 2 volume)).aestronglyMeasurable.aemeasurable.comp_quasiMeasurePreserving
-        Measure.quasiMeasurePreserving_snd
-    have hcont1 : Continuous (𝓕 ψ_fn) := continuous_fourier_of_integrable hψ_int
-    have hcont2 : Continuous (𝓕 (farFieldFlip ψ_fn)) :=
-      continuous_fourier_of_integrable (integrable_farFieldFlip_sf hψ_int)
-    have hact_cont : Continuous fun p : (ℝ × ℝ) × SpaceTime ↦
-        matAction (dilationBoostMatrix p.1.1 p.1.2)ᵀ p.2 := by
-      have hpair : Continuous fun p : (ℝ × ℝ) × SpaceTime ↦
-          ![p.1.1 * (Real.cosh p.1.2 * p.2 0 - Real.sinh p.1.2 * p.2 1),
-            p.1.1 * (-Real.sinh p.1.2 * p.2 0 + Real.cosh p.1.2 * p.2 1)] := by
-        rw [continuous_pi_iff]
-        intro i
-        fin_cases i
-        · simp only
-          refine continuous_fst.fst.mul ?_
-          exact ((Real.continuous_cosh.comp continuous_fst.snd).mul
-              ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous.comp continuous_snd)).sub
-            ((Real.continuous_sinh.comp continuous_fst.snd).mul
-              ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).continuous.comp continuous_snd))
-        · simp only
-          refine continuous_fst.fst.mul ?_
-          exact ((Real.continuous_sinh.comp continuous_fst.snd).neg.mul
-              ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous.comp continuous_snd)).add
-            ((Real.continuous_cosh.comp continuous_fst.snd).mul
-              ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).continuous.comp continuous_snd))
-      have heq : (fun p : (ℝ × ℝ) × SpaceTime ↦
-          matAction (dilationBoostMatrix p.1.1 p.1.2)ᵀ p.2) =
-          (EuclideanSpace.equiv (Fin 2) ℝ).symm ∘
-            (fun p : (ℝ × ℝ) × SpaceTime ↦
-              ![p.1.1 * (Real.cosh p.1.2 * p.2 0 - Real.sinh p.1.2 * p.2 1),
-                p.1.1 * (-Real.sinh p.1.2 * p.2 0 + Real.cosh p.1.2 * p.2 1)]) := by
-        ext p : 1
-        apply spaceTime_ext <;>
-          simp [matAction_def, dilationBoostMatrix_def] <;> ring
-      rw [heq]
-      exact (EuclideanSpace.equiv (Fin 2) ℝ).symm.continuous.comp hpair
-    dsimp only [Function.uncurry, H]
-    refine (hfhat_aem.norm.pow_const 2).mul ?_
-    refine Measurable.aemeasurable ?_
-    refine Measurable.div ?_ measurable_fst.fst
-    exact ((hcont1.comp hact_cont).measurable.norm.pow_const 2).add
-      ((hcont2.comp hact_cont).measurable.norm.pow_const 2)
   have hG_meas : Measurable G := by
     have heqG : G = fun p : BoostletParamSpace ↦
         p.1 ^ (-3 : ℝ) *
@@ -795,57 +809,206 @@ theorem scalingEnergyIdentity
     refine (by fun_prop : Measurable fun p : BoostletParamSpace ↦ p.1 ^ (-3 : ℝ)).mul ?_
     exact ((measurable_boostletUnitary_inner ψ f).norm.pow_const 2).add
       ((measurable_boostletUnitary_inner (farFieldFlipLp ψ) f).norm.pow_const 2)
-  have hC1 : ∀ η : SpaceTime, ‖𝓕 ψ_fn η‖ ≤ ∫ x : SpaceTime, ‖ψ_fn x‖ := by
-    intro η
-    rw [Real.fourier_eq]
-    refine (norm_integral_le_integral_norm _).trans_eq ?_
-    refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
-    exact Circle.norm_smul _ _
-  have hC2 : ∀ η : SpaceTime, ‖𝓕 (farFieldFlip ψ_fn) η‖ ≤ ∫ x : SpaceTime, ‖ψ_fn x‖ := by
-    intro η
-    rw [fourier_farFieldFlip]
-    exact hC1 _
-  have hnonneg_ψ : 0 ≤ ∫ x : SpaceTime, ‖ψ_fn x‖ := integral_nonneg fun _ ↦ norm_nonneg _
-  have hH_xi_int : ∀ q : ℝ × ℝ, 0 < q.1 → Integrable (H q) volume := by
-    intro q hq
-    let B : ℝ := 2 * (∫ x : SpaceTime, ‖ψ_fn x‖) ^ 2 / q.1
-    have hact_cont : Continuous fun ξ : SpaceTime ↦ matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ := by
+  let H : (ℝ × ℝ) → SpaceTime → ℝ := fun q ξ ↦
+    ‖fhat ξ‖ ^ 2 *
+      ((‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+          ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2) / q.1)
+  have hH_nonneg : ∀ q ξ, 0 < q.1 → 0 ≤ H q ξ := by
+    intro q ξ hq
+    dsimp only [H]
+    positivity
+  have hH_meas : Measurable (Function.uncurry H) := by
+    have hact_cont : Continuous fun p : (ℝ × ℝ) × SpaceTime ↦
+        matAction (dilationBoostMatrix p.1.1 p.1.2)ᵀ p.2 :=
+      continuous_matAction_dilationBoostTranspose
+    dsimp only [Function.uncurry, H]
+    refine ((hfhat_meas.comp measurable_snd).norm.pow_const 2).mul ?_
+    refine Measurable.div ?_ measurable_fst.fst
+    exact (((hψhat_meas.comp hact_cont.measurable).norm.pow_const 2).add
+      (((hψhat_meas.comp swapST.continuous.measurable).comp hact_cont.measurable).norm.pow_const
+        2))
+  have hqmp_swap := quasiMeasurePreserving_swapST
+  have hflip_ae := coeFn_fourier_farFieldFlipLp_ae ψ hψhat_ae
+  have hcone_match : ∀ {ξ : SpaceTime}, ξ ∈ nearFieldCone ∪ farFieldCone →
+      ∀ᵐ q : ℝ × ℝ ∂((volume.prod volume).restrict (Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ))),
+        (‖(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime))
+            (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+          ‖(𝓕 (farFieldFlipLp ψ) : Lp ℂ 2 (volume : Measure SpaceTime))
+            (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) / q.1 =
+          (‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+            ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2) / q.1 := by
+    intro ξ hξ
+    have hae := ae_comp_dilationBoost_of_cone (hψhat_ae.and hflip_ae) hξ
+    have hsub : Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ) ⊆ Ioi (0 : ℝ) ×ˢ (univ : Set ℝ) :=
+      Set.prod_mono Ioo_subset_Ioi_self Subset.rfl
+    have hae' := ae_mono (Measure.restrict_mono hsub le_rfl) hae
+    filter_upwards [hae'] with q ⟨h1, h2⟩
+    rw [h1, h2]
+  have hΔ_xi_hat_int : Integrable
+      (fun ξ : SpaceTime ↦ ‖fhat ξ‖ ^ 2 * truncatedConeFreqIntegral ψ Ω ξ) volume := by
+    refine hΔ_xi_int.congr ?_
+    filter_upwards [hfhat_ae] with ξ hξ
+    rw [hξ]
+  have hH_tot_lint :
+      (∫⁻ q : ℝ × ℝ in Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ), ∫⁻ ξ : SpaceTime, ENNReal.ofReal (H q ξ)) =
+        ENNReal.ofReal (∫ ξ : SpaceTime, ‖fhat ξ‖ ^ 2 * truncatedConeFreqIntegral ψ Ω ξ) := by
+    have hswap_lint :
+        (∫⁻ q : ℝ × ℝ in Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ),
+            ∫⁻ ξ : SpaceTime, ENNReal.ofReal (H q ξ)) =
+          ∫⁻ ξ : SpaceTime, ∫⁻ q : ℝ × ℝ in Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ),
+            ENNReal.ofReal (H q ξ) := by
+      let F_H : (ℝ × ℝ) → SpaceTime → ℝ≥0∞ := fun q ξ ↦ ENNReal.ofReal (H q ξ)
+      have hH_enn_aem : AEMeasurable (Function.uncurry F_H)
+          (((volume.prod volume).restrict (Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ))).prod volume) :=
+        (ENNReal.measurable_ofReal.comp hH_meas).aemeasurable.mono_measure
+          (Measure.prod_mono Measure.restrict_le_self le_rfl)
+      exact (lintegral_prod (Function.uncurry F_H) hH_enn_aem).symm.trans
+        (lintegral_prod_symm (Function.uncurry F_H) hH_enn_aem)
+    have hinner_ξ : ∀ᵐ ξ : SpaceTime ∂(volume : Measure SpaceTime),
+        (∫⁻ q : ℝ × ℝ in Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ), ENNReal.ofReal (H q ξ)) =
+          ENNReal.ofReal (‖fhat ξ‖ ^ 2 * truncatedConeFreqIntegral ψ Ω ξ) := by
+      filter_upwards [ae_mem_nearFieldCone_union_farFieldCone, hscal_ae] with ξ hξ_cone ⟨hint_q, _⟩
+      have hint_q_hat : IntegrableOn
+          (fun q : ℝ × ℝ ↦
+            (‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+              ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2) / q.1)
+          (Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ)) (volume.prod volume) :=
+        hint_q.congr_fun_ae (hcone_match hξ_cone)
+      have hint_Hq : IntegrableOn (fun q : ℝ × ℝ ↦ H q ξ)
+          (Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ)) (volume.prod volume) :=
+        hint_q_hat.const_mul (‖fhat ξ‖ ^ 2)
+      rw [Measure.volume_eq_prod,
+        ← ofReal_integral_eq_lintegral_ofReal hint_Hq
+          (ae_restrict_of_forall_mem (measurableSet_Ioo.prod MeasurableSet.univ)
+            fun q hq ↦ hH_nonneg q ξ hq.1.1)]
+      congr 1
+      rw [integral_const_mul]
+      congr 1
+      unfold truncatedConeFreqIntegral
+      have hcm := hcone_match hξ_cone
+      rw [← Measure.volume_eq_prod] at hcm
+      exact (setIntegral_congr_ae (measurableSet_Ioo.prod MeasurableSet.univ)
+        ((ae_restrict_iff' (measurableSet_Ioo.prod MeasurableSet.univ)).mp hcm)).symm
+    rw [hswap_lint, lintegral_congr_ae hinner_ξ,
+      ← ofReal_integral_eq_lintegral_ofReal hΔ_xi_hat_int
+        (Eventually.of_forall fun ξ ↦ mul_nonneg (sq_nonneg _) (hΔ_nonneg ξ))]
+  have hq_lt_top : ∀ᵐ q : ℝ × ℝ ∂((volume.prod volume).restrict (Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ))),
+      (∫⁻ ξ : SpaceTime, ENNReal.ofReal (H q ξ)) < ⊤ := by
+    refine ae_lt_top ?_ ?_
+    · exact (ENNReal.measurable_ofReal.comp hH_meas).lintegral_prod_right'
+    · rw [← Measure.volume_eq_prod, hH_tot_lint]
+      exact ENNReal.ofReal_ne_top
+  have htau_lint_ae :
+      ∀ᵐ q : ℝ × ℝ ∂((volume.prod volume).restrict (Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ))),
+        (∫⁻ τ : SpaceTime, ENNReal.ofReal (G (q.1, q.2, τ))) =
+          ∫⁻ ξ : SpaceTime, ENNReal.ofReal (H q ξ) := by
+    filter_upwards [ae_restrict_mem (measurableSet_Ioo.prod MeasurableSet.univ), hq_lt_top]
+      with q hq_mem hq_fin
+    have hq : 0 < q.1 := hq_mem.1.1
+    let B_cle := dilationBoostCLE q.1 hq.ne' q.2
+    have hB_map : Measure.map B_cle (volume : Measure SpaceTime) =
+        ENNReal.ofReal ((q.1⁻¹) ^ 2) • (volume : Measure SpaceTime) := by
+      have hdet : LinearMap.det (B_cle : SpaceTime →ₗ[ℝ] SpaceTime) ≠ 0 :=
+        (LinearEquiv.isUnit_det' B_cle.toLinearEquiv).ne_zero
+      have hmap := Measure.map_linearMap_addHaar_eq_smul_addHaar (volume : Measure SpaceTime) hdet
+      simp only [LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv] at hmap
+      change Measure.map (⇑B_cle) (volume : Measure SpaceTime) = _
+      rw [hmap]
+      congr 2
+      change |(LinearMap.det B_cle.toLinearEquiv.toLinearMap)⁻¹| = (q.1⁻¹) ^ 2
+      rw [det_dilationBoostCLE, abs_of_pos (inv_pos.mpr (sq_pos_of_pos hq)), inv_pow]
+    have hqmp_B : QuasiMeasurePreserving B_cle volume volume :=
+      ⟨B_cle.continuous.measurable.aemeasurable,
+        by rw [hB_map]; exact Measure.AbsolutelyContinuous.rfl.smul_left _⟩
+    have hact_eq : ∀ ξ : SpaceTime, matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ = B_cle ξ := by
+      intro ξ
       rw [dilationBoostMatrix_transpose]
-      exact (dilationBoostCLE q.1 hq.ne' q.2).continuous
-    have hcont1 : Continuous (𝓕 ψ_fn) := continuous_fourier_of_integrable hψ_int
-    have hcont2 : Continuous (𝓕 (farFieldFlip ψ_fn)) :=
-      continuous_fourier_of_integrable (integrable_farFieldFlip_sf hψ_int)
-    have hHq_aem : AEStronglyMeasurable (H q) volume := by
-      dsimp only [H]
-      exact ((Lp.memLp (𝓕 f : Lp ℂ 2 volume)).aestronglyMeasurable.norm.pow 2).mul (Measurable.div
-        (((hcont1.comp hact_cont).measurable.norm.pow_const 2).add
-          ((hcont2.comp hact_cont).measurable.norm.pow_const 2))
-        measurable_const).aestronglyMeasurable
-    refine (hf2_int.const_mul B).mono' hHq_aem ?_
-    refine Eventually.of_forall fun ξ ↦ ?_
-    rw [Real.norm_of_nonneg (hH_nonneg q ξ hq)]
-    dsimp only [H, B]
-    have hnum : (‖𝓕 ψ_fn (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
-        ‖𝓕 (farFieldFlip ψ_fn) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) / q.1 ≤
-        2 * (∫ x : SpaceTime, ‖ψ_fn x‖) ^ 2 / q.1 := by
-      gcongr
-      have h1 := hC1 (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)
-      have h2 := hC2 (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)
-      nlinarith [norm_nonneg (𝓕 ψ_fn (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)),
-        norm_nonneg (𝓕 (farFieldFlip ψ_fn) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))]
-    calc ‖fhat ξ‖ ^ 2 *
-          ((‖𝓕 ψ_fn (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
-            ‖𝓕 (farFieldFlip ψ_fn) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) / q.1)
-        ≤ ‖fhat ξ‖ ^ 2 * (2 * (∫ x : SpaceTime, ‖ψ_fn x‖) ^ 2 / q.1) := by gcongr
-      _ = (2 * (∫ x : SpaceTime, ‖ψ_fn x‖) ^ 2 / q.1) * ‖fhat ξ‖ ^ 2 := by ring
-  have htau_lint : ∀ q : ℝ × ℝ, 0 < q.1 →
-      (∫⁻ τ : SpaceTime, ENNReal.ofReal (G (q.1, q.2, τ))) =
-        ∫⁻ ξ : SpaceTime, ENNReal.ofReal (H q ξ) := by
-    intro q hq
+      rfl
+    have hψ_comp_ae :
+        (fun ξ : SpaceTime ↦ ψhatLp (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)) =ᵐ[volume]
+          fun ξ : SpaceTime ↦ ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ) := by
+      simp_rw [hact_eq]
+      exact hqmp_B.ae_eq_comp hψhat_ae
+    have hflip_comp_ae :
+        (fun ξ : SpaceTime ↦
+          (𝓕 (farFieldFlipLp ψ) : Lp ℂ 2 (volume : Measure SpaceTime))
+            (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)) =ᵐ[volume]
+          fun ξ : SpaceTime ↦ ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)) := by
+      have hae1 := hqmp_B.ae_eq_comp (coeFn_fourier_farFieldFlipLp ψ)
+      have hae2 := (hqmp_swap.comp hqmp_B).ae_eq_comp hψhat_ae
+      filter_upwards [hae1, hae2] with ξ h1 h2
+      simp only [Function.comp_apply, hact_eq] at h1 h2 ⊢
+      exact h1.trans h2
+    have hfin_near_hat : (∫⁻ ξ : SpaceTime,
+        ENNReal.ofReal (‖fhat ξ‖ ^ 2 *
+          ‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2)) < ⊤ := by
+      have hle : (∫⁻ ξ : SpaceTime,
+          ENNReal.ofReal (‖fhat ξ‖ ^ 2 *
+            ‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2)) ≤
+          ENNReal.ofReal q.1 * ∫⁻ ξ : SpaceTime, ENNReal.ofReal (H q ξ) := by
+        rw [← lintegral_const_mul' (ENNReal.ofReal q.1) (fun ξ ↦ ENNReal.ofReal (H q ξ))
+          ENNReal.ofReal_ne_top]
+        refine lintegral_mono fun ξ ↦ ?_
+        rw [← ENNReal.ofReal_mul hq.le]
+        refine ENNReal.ofReal_le_ofReal ?_
+        dsimp only [H]
+        have heq_mul : q.1 * (‖fhat ξ‖ ^ 2 *
+            ((‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+              ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2) / q.1)) =
+            ‖fhat ξ‖ ^ 2 * (‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+              ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2) := by
+          field_simp [hq.ne']
+        rw [heq_mul]
+        exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (sq_nonneg _)) (sq_nonneg _)
+      exact hle.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hq_fin)
+    have hfin_far_hat : (∫⁻ ξ : SpaceTime,
+        ENNReal.ofReal (‖fhat ξ‖ ^ 2 *
+          ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2)) < ⊤ := by
+      have hle : (∫⁻ ξ : SpaceTime,
+          ENNReal.ofReal (‖fhat ξ‖ ^ 2 *
+            ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2)) ≤
+          ENNReal.ofReal q.1 * ∫⁻ ξ : SpaceTime, ENNReal.ofReal (H q ξ) := by
+        rw [← lintegral_const_mul' (ENNReal.ofReal q.1) (fun ξ ↦ ENNReal.ofReal (H q ξ))
+          ENNReal.ofReal_ne_top]
+        refine lintegral_mono fun ξ ↦ ?_
+        rw [← ENNReal.ofReal_mul hq.le]
+        refine ENNReal.ofReal_le_ofReal ?_
+        dsimp only [H]
+        have heq_mul : q.1 * (‖fhat ξ‖ ^ 2 *
+            ((‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+              ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2) / q.1)) =
+            ‖fhat ξ‖ ^ 2 * (‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+              ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2) := by
+          field_simp [hq.ne']
+        rw [heq_mul]
+        exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (sq_nonneg _)) (sq_nonneg _)
+      exact hle.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hq_fin)
+    have hfin_near : (∫⁻ ξ : SpaceTime,
+        ENNReal.ofReal (‖(𝓕 f : Lp ℂ 2 (volume : Measure SpaceTime)) ξ‖ ^ 2 *
+          ‖(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime))
+            (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2)) < ⊤ := by
+      have hcongr : (∫⁻ ξ : SpaceTime, ENNReal.ofReal (‖(𝓕 f : Lp ℂ 2 volume) ξ‖ ^ 2 *
+          ‖(𝓕 ψ : Lp ℂ 2 volume) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2)) =
+          ∫⁻ ξ : SpaceTime, ENNReal.ofReal (‖fhat ξ‖ ^ 2 *
+            ‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) :=
+        lintegral_congr_ae <| by filter_upwards [hfhat_ae, hψ_comp_ae] with ξ h1 h2; rw [h1, h2]
+      exact hcongr ▸ hfin_near_hat
+    have hfin_far : (∫⁻ ξ : SpaceTime,
+        ENNReal.ofReal (‖(𝓕 f : Lp ℂ 2 (volume : Measure SpaceTime)) ξ‖ ^ 2 *
+          ‖(𝓕 (farFieldFlipLp ψ) : Lp ℂ 2 (volume : Measure SpaceTime))
+            (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2)) < ⊤ := by
+      have hcongr : (∫⁻ ξ : SpaceTime, ENNReal.ofReal (‖(𝓕 f : Lp ℂ 2 volume) ξ‖ ^ 2 *
+          ‖(𝓕 (farFieldFlipLp ψ) : Lp ℂ 2 volume)
+            (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2)) =
+          ∫⁻ ξ : SpaceTime, ENNReal.ofReal (‖fhat ξ‖ ^ 2 *
+            ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2) :=
+        lintegral_congr_ae <| by filter_upwards [hfhat_ae, hflip_comp_ae] with ξ h1 h2; rw [h1, h2]
+      exact hcongr ▸ hfin_far_hat
     obtain ⟨hint1, heq1⟩ :=
-      integrable_and_integral_norm_sq_inner_boostletAtom_tau hψ_int hψ_lp f hq q.2
+      integrable_and_integral_norm_sq_inner_boostletAtom_tau_lp_of_lt_top ψ f hq q.2 hfin_near
     obtain ⟨hint2, heq2⟩ :=
-      integrable_and_integral_norm_sq_inner_farFieldBoostletAtom_tau hψ_int hψ_lp f hq q.2
+      integrable_and_integral_norm_sq_inner_farFieldBoostletAtom_tau_lp_of_lt_top
+        ψ f hq q.2 hfin_far
     have hG_slice : (fun τ : SpaceTime ↦ G (q.1, q.2, τ)) =
         fun τ : SpaceTime ↦ q.1 ^ (-3 : ℝ) *
           (‖inner ℂ (boostletAtomLp ψ hq q.2 τ) f‖ ^ 2 +
@@ -856,50 +1019,68 @@ theorem scalingEnergyIdentity
     have hG_int : Integrable (fun τ : SpaceTime ↦ G (q.1, q.2, τ)) volume := by
       rw [hG_slice]
       exact (hint1.add hint2).const_mul _
+    have hi1_meas : Measurable fun ξ : SpaceTime ↦
+        ‖fhat ξ‖ ^ 2 * ‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 := by
+      simp_rw [hact_eq]
+      exact (hfhat_meas.norm.pow_const 2).mul
+        ((hψhat_meas.comp B_cle.continuous.measurable).norm.pow_const 2)
+    have hi2_meas : Measurable fun ξ : SpaceTime ↦
+        ‖fhat ξ‖ ^ 2 * ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2 := by
+      simp_rw [hact_eq]
+      exact (hfhat_meas.norm.pow_const 2).mul
+        (((hψhat_meas.comp swapST.continuous.measurable).comp
+          B_cle.continuous.measurable).norm.pow_const 2)
+    have hi1 : Integrable (fun ξ : SpaceTime ↦
+        ‖fhat ξ‖ ^ 2 * ‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) volume :=
+      ⟨hi1_meas.aestronglyMeasurable,
+        (hasFiniteIntegral_iff_ofReal
+          (Eventually.of_forall fun _ ↦ mul_nonneg (sq_nonneg _) (sq_nonneg _))).mpr
+          hfin_near_hat⟩
+    have hi2 : Integrable (fun ξ : SpaceTime ↦
+        ‖fhat ξ‖ ^ 2 * ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2) volume :=
+      ⟨hi2_meas.aestronglyMeasurable,
+        (hasFiniteIntegral_iff_ofReal
+          (Eventually.of_forall fun _ ↦ mul_nonneg (sq_nonneg _) (sq_nonneg _))).mpr
+          hfin_far_hat⟩
+    have hH_xi_int : Integrable (H q) volume := by
+      have heq : H q = fun ξ : SpaceTime ↦
+          q.1⁻¹ * (‖fhat ξ‖ ^ 2 * ‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+            ‖fhat ξ‖ ^ 2 * ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2) := by
+        ext ξ
+        dsimp only [H]
+        ring
+      rw [heq]
+      exact (hi1.add hi2).const_mul _
     rw [← ofReal_integral_eq_lintegral_ofReal hG_int
         (Eventually.of_forall fun τ ↦ hG_nonneg (q.1, q.2, τ)),
-      ← ofReal_integral_eq_lintegral_ofReal (hH_xi_int q hq)
+      ← ofReal_integral_eq_lintegral_ofReal hH_xi_int
         (Eventually.of_forall fun ξ ↦ hH_nonneg q ξ hq)]
     congr 1
-    rw [hG_slice, integral_const_mul, integral_add hint1 hint2, heq1, heq2]
+    have heq1' : ∫ τ : SpaceTime, ‖inner ℂ (boostletAtomLp ψ hq q.2 τ) f‖ ^ 2 =
+        q.1 ^ 2 * ∫ ξ : SpaceTime,
+          ‖fhat ξ‖ ^ 2 * ‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 := by
+      rw [heq1]
+      congr 1
+      refine integral_congr_ae ?_
+      filter_upwards [hfhat_ae, hψ_comp_ae] with ξ h1 h2
+      rw [h1, h2]
+    have heq2' : ∫ τ : SpaceTime, ‖inner ℂ (farFieldBoostletAtomLp ψ hq q.2 τ) f‖ ^ 2 =
+        q.1 ^ 2 * ∫ ξ : SpaceTime,
+          ‖fhat ξ‖ ^ 2 * ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2 := by
+      rw [heq2]
+      congr 1
+      refine integral_congr_ae ?_
+      filter_upwards [hfhat_ae, hflip_comp_ae] with ξ h1 h2
+      rw [h1, h2]
+    rw [hG_slice, integral_const_mul, integral_add hint1 hint2, heq1', heq2']
     have hcomb : (fun ξ : SpaceTime ↦
-        ‖fhat ξ‖ ^ 2 * ‖𝓕 ψ_fn (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
-        ‖fhat ξ‖ ^ 2 * ‖𝓕 (farFieldFlip ψ_fn) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) =
+        ‖fhat ξ‖ ^ 2 * ‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+        ‖fhat ξ‖ ^ 2 * ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2) =
         fun ξ : SpaceTime ↦ ‖fhat ξ‖ ^ 2 *
-          (‖𝓕 ψ_fn (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
-            ‖𝓕 (farFieldFlip ψ_fn) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) := by
+          (‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+            ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2) := by
       ext ξ
       ring
-    have hact_cont : Continuous fun ξ : SpaceTime ↦ matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ := by
-      rw [dilationBoostMatrix_transpose]
-      exact (dilationBoostCLE q.1 hq.ne' q.2).continuous
-    have hcont1 : Continuous (𝓕 ψ_fn) := continuous_fourier_of_integrable hψ_int
-    have hcont2 : Continuous (𝓕 (farFieldFlip ψ_fn)) :=
-      continuous_fourier_of_integrable (integrable_farFieldFlip_sf hψ_int)
-    have hi1 : Integrable (fun ξ : SpaceTime ↦
-        ‖fhat ξ‖ ^ 2 * ‖𝓕 ψ_fn (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) volume := by
-      have hb : Integrable (fun ξ : SpaceTime ↦
-          ‖𝓕 ψ_fn (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 * ‖fhat ξ‖ ^ 2) volume := by
-        refine hf2_int.bdd_mul (c := (∫ x : SpaceTime, ‖ψ_fn x‖) ^ 2) ?_
-          (Eventually.of_forall fun ξ ↦ ?_)
-        · exact ((hcont1.comp hact_cont).measurable.norm.pow_const 2).aestronglyMeasurable
-        · rw [Real.norm_of_nonneg (sq_nonneg _)]
-          have h1 := hC1 (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)
-          exact sq_le_sq.mpr (by rwa [abs_of_nonneg (norm_nonneg _), abs_of_nonneg hnonneg_ψ])
-      exact hb.congr (Eventually.of_forall fun ξ ↦ mul_comm _ _)
-    have hi2 : Integrable (fun ξ : SpaceTime ↦
-        ‖fhat ξ‖ ^ 2 *
-          ‖𝓕 (farFieldFlip ψ_fn) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) volume := by
-      have hb : Integrable (fun ξ : SpaceTime ↦
-          ‖𝓕 (farFieldFlip ψ_fn) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 *
-            ‖fhat ξ‖ ^ 2) volume := by
-        refine hf2_int.bdd_mul (c := (∫ x : SpaceTime, ‖ψ_fn x‖) ^ 2) ?_
-          (Eventually.of_forall fun ξ ↦ ?_)
-        · exact ((hcont2.comp hact_cont).measurable.norm.pow_const 2).aestronglyMeasurable
-        · rw [Real.norm_of_nonneg (sq_nonneg _), fourier_farFieldFlip]
-          have h2 := hC1 (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))
-          exact sq_le_sq.mpr (by rwa [abs_of_nonneg (norm_nonneg _), abs_of_nonneg hnonneg_ψ])
-      exact hb.congr (Eventually.of_forall fun ξ ↦ mul_comm _ _)
     rw [← mul_add, ← integral_add hi1 hi2, hcomb, ← integral_const_mul, ← integral_const_mul]
     refine integral_congr_ae (Eventually.of_forall fun ξ ↦ ?_)
     dsimp only [H]
@@ -907,25 +1088,11 @@ theorem scalingEnergyIdentity
       rw [← Real.rpow_natCast, ← Real.rpow_add hq]
       norm_num
       exact Real.rpow_neg_one q.1
-    calc q.1 ^ (-3 : ℝ) * (q.1 ^ 2 * (‖fhat ξ‖ ^ 2 *
-            (‖𝓕 ψ_fn (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
-              ‖𝓕 (farFieldFlip ψ_fn) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2)))
-        = (q.1 ^ (-3 : ℝ) * q.1 ^ 2) * (‖fhat ξ‖ ^ 2 *
-            (‖𝓕 ψ_fn (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
-              ‖𝓕 (farFieldFlip ψ_fn) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2)) := by
-          ring
-      _ = q.1⁻¹ * (‖fhat ξ‖ ^ 2 *
-            (‖𝓕 ψ_fn (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
-              ‖𝓕 (farFieldFlip ψ_fn) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2)) := by
-          rw [hpow]
-      _ = ‖fhat ξ‖ ^ 2 *
-            ((‖𝓕 ψ_fn (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
-              ‖𝓕 (farFieldFlip ψ_fn) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) / q.1) := by
-          rw [div_eq_mul_inv]
-          ring
+    rw [← mul_assoc, ← mul_assoc, hpow, div_eq_mul_inv]
+    ring
   have htrunc_lint :
       (∫⁻ p in truncatedBoostletParamSet Ω, ENNReal.ofReal (G p)) =
-        ENNReal.ofReal (∫ ξ : SpaceTime, ‖fhat ξ‖ ^ 2 * truncatedConeFreqIntegral ψ_fn Ω ξ) := by
+        ENNReal.ofReal (∫ ξ : SpaceTime, ‖fhat ξ‖ ^ 2 * truncatedConeFreqIntegral ψ Ω ξ) := by
     have hG_enn_meas : Measurable fun p : BoostletParamSpace ↦ ENNReal.ofReal (G p) :=
       ENNReal.measurable_ofReal.comp hG_meas
     have h1 : (∫⁻ p in truncatedBoostletParamSet Ω, ENNReal.ofReal (G p)) =
@@ -957,80 +1124,45 @@ theorem scalingEnergyIdentity
             hG2_meas.lintegral_prod_right'.aemeasurable]
         simp_rw [setLIntegral_univ]
       exact hstep1.trans hstep2.symm
-    have h2 : (∫⁻ q : ℝ × ℝ in Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ),
-          ∫⁻ τ : SpaceTime, ENNReal.ofReal (G (q.1, q.2, τ))) =
-        ∫⁻ q : ℝ × ℝ in Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ),
-          ∫⁻ ξ : SpaceTime, ENNReal.ofReal (H q ξ) := by
-      refine setLIntegral_congr_fun (measurableSet_Ioo.prod MeasurableSet.univ) fun q hq ↦ ?_
-      exact htau_lint q hq.1.1
-    have h3 : (∫⁻ q : ℝ × ℝ in Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ),
-          ∫⁻ ξ : SpaceTime, ENNReal.ofReal (H q ξ)) =
-        ∫⁻ ξ : SpaceTime,
-          ∫⁻ q : ℝ × ℝ in Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ), ENNReal.ofReal (H q ξ) := by
-      let F_H : (ℝ × ℝ) → SpaceTime → ℝ≥0∞ := fun q ξ ↦ ENNReal.ofReal (H q ξ)
-      have hH_enn_aem : AEMeasurable (Function.uncurry F_H)
-          (((volume.prod volume).restrict (Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ))).prod volume) :=
-        (ENNReal.measurable_ofReal.comp_aemeasurable hH_aem).mono_measure
-          (Measure.prod_mono Measure.restrict_le_self le_rfl)
-      exact (lintegral_prod (Function.uncurry F_H) hH_enn_aem).symm.trans
-        (lintegral_prod_symm (Function.uncurry F_H) hH_enn_aem)
-    have hinner_ξ : ∀ᵐ ξ : SpaceTime ∂(volume : Measure SpaceTime),
-        (∫⁻ q : ℝ × ℝ in Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ), ENNReal.ofReal (H q ξ)) =
-          ENNReal.ofReal (‖fhat ξ‖ ^ 2 * truncatedConeFreqIntegral ψ_fn Ω ξ) := by
-      filter_upwards [hscal_ae] with ξ ⟨hint_q, _⟩
-      have hint_Hq : IntegrableOn (fun q : ℝ × ℝ ↦ H q ξ)
-          (Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ)) (volume.prod volume) :=
-        hint_q.const_mul (‖fhat ξ‖ ^ 2)
-      rw [Measure.volume_eq_prod,
-        ← ofReal_integral_eq_lintegral_ofReal hint_Hq
-          (ae_restrict_of_forall_mem (measurableSet_Ioo.prod MeasurableSet.univ)
-            fun q hq ↦ hH_nonneg q ξ hq.1.1)]
-      congr 1
-      exact integral_const_mul (‖fhat ξ‖ ^ 2) _
-    rw [h1, h2, h3, lintegral_congr_ae hinner_ξ,
-      ← ofReal_integral_eq_lintegral_ofReal hΔ_xi_int
-        (Eventually.of_forall fun ξ ↦ mul_nonneg (sq_nonneg _) (hΔ_nonneg ξ))]
+    rw [← Measure.volume_eq_prod] at htau_lint_ae
+    rw [h1, lintegral_congr_ae htau_lint_ae, hH_tot_lint]
   have htrunc_int : IntegrableOn G (truncatedBoostletParamSet Ω) volume := by
     refine ⟨hG_meas.aestronglyMeasurable, ?_⟩
     rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall hG_nonneg), htrunc_lint]
     exact ENNReal.ofReal_lt_top
   have htrunc_eq : (∫ p in truncatedBoostletParamSet Ω, G p) =
-      ∫ ξ : SpaceTime, ‖fhat ξ‖ ^ 2 * truncatedConeFreqIntegral ψ_fn Ω ξ := by
+      ∫ ξ : SpaceTime, ‖(fhatLp : SpaceTime → ℂ) ξ‖ ^ 2 * truncatedConeFreqIntegral ψ Ω ξ := by
+    have hcongr : ∫ ξ : SpaceTime, ‖fhat ξ‖ ^ 2 * truncatedConeFreqIntegral ψ Ω ξ =
+        ∫ ξ : SpaceTime, ‖(fhatLp : SpaceTime → ℂ) ξ‖ ^ 2 * truncatedConeFreqIntegral ψ Ω ξ := by
+      refine integral_congr_ae ?_
+      filter_upwards [hfhat_ae] with ξ hξ
+      rw [hξ]
     rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall hG_nonneg)
           hG_meas.aestronglyMeasurable,
         htrunc_lint,
         ENNReal.toReal_ofReal
-          (integral_nonneg fun ξ ↦ mul_nonneg (sq_nonneg _) (hΔ_nonneg ξ))]
-  have hnorm_fhat : ∫ ξ : SpaceTime, ‖fhat ξ‖ ^ 2 = ‖f‖ ^ 2 := by
-    have h1 : ((∫ ξ : SpaceTime, ‖fhat ξ‖ ^ 2 : ℝ) : ℂ) =
-        ∫ ξ : SpaceTime, ((‖fhat ξ‖ ^ 2 : ℝ) : ℂ) :=
-      (Complex.ofRealCLM.integral_comp_comm hf2_int).symm
-    have h2 : (fun ξ : SpaceTime ↦ ((‖fhat ξ‖ ^ 2 : ℝ) : ℂ)) =
-        fun ξ : SpaceTime ↦ inner ℂ ((𝓕 f : Lp ℂ 2 volume) ξ) ((𝓕 f : Lp ℂ 2 volume) ξ) := by
-      ext ξ
-      rw [RCLike.inner_apply (𝕜 := ℂ), RCLike.mul_conj]
-      push_cast
-      rfl
-    rw [h2, ← MeasureTheory.L2.inner_def,
-      inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (𝓕 f : Lp ℂ 2 volume),
-      Lp.norm_fourier_eq, sq, ← map_mul (algebraMap ℝ ℂ), ← sq] at h1
-    exact Complex.ofReal_inj.mp h1
+          (integral_nonneg fun ξ ↦ mul_nonneg (sq_nonneg _) (hΔ_nonneg ξ)),
+        hcongr]
+  have hnorm_fhat : ∫ ξ : SpaceTime, ‖(fhatLp : SpaceTime → ℂ) ξ‖ ^ 2 = ‖f‖ ^ 2 := by
+    rw [integral_norm_sq_coeFn_lp fhatLp, Lp.norm_fourier_eq]
   refine ⟨htrunc_int, ?_⟩
   rw [norm_sq_scalingMultiplierOp, htrunc_eq, ← integral_add hΦ_xi_int hΔ_xi_int]
   have hsum_ae : (fun ξ : SpaceTime ↦
-      ‖fhat ξ‖ ^ 2 * ‖Φhat ξ‖ ^ 2 + ‖fhat ξ‖ ^ 2 * truncatedConeFreqIntegral ψ_fn Ω ξ) =ᵐ[volume]
-      fun ξ : SpaceTime ↦ ‖fhat ξ‖ ^ 2 := by
+      ‖(fhatLp : SpaceTime → ℂ) ξ‖ ^ 2 * ‖Φhat ξ‖ ^ 2 +
+        ‖(fhatLp : SpaceTime → ℂ) ξ‖ ^ 2 * truncatedConeFreqIntegral ψ Ω ξ) =ᵐ[volume]
+      fun ξ : SpaceTime ↦ ‖(fhatLp : SpaceTime → ℂ) ξ‖ ^ 2 := by
     filter_upwards [hscal_ae] with ξ ⟨_, h1⟩
-    calc ‖fhat ξ‖ ^ 2 * ‖Φhat ξ‖ ^ 2 + ‖fhat ξ‖ ^ 2 * truncatedConeFreqIntegral ψ_fn Ω ξ
-        = ‖fhat ξ‖ ^ 2 * (‖Φhat ξ‖ ^ 2 + truncatedConeFreqIntegral ψ_fn Ω ξ) := by ring
-      _ = ‖fhat ξ‖ ^ 2 * 1 := by rw [h1]
-      _ = ‖fhat ξ‖ ^ 2 := mul_one _
+    calc ‖(fhatLp : SpaceTime → ℂ) ξ‖ ^ 2 * ‖Φhat ξ‖ ^ 2 +
+          ‖(fhatLp : SpaceTime → ℂ) ξ‖ ^ 2 * truncatedConeFreqIntegral ψ Ω ξ
+        = ‖(fhatLp : SpaceTime → ℂ) ξ‖ ^ 2 *
+            (‖Φhat ξ‖ ^ 2 + truncatedConeFreqIntegral ψ Ω ξ) := by ring
+      _ = ‖(fhatLp : SpaceTime → ℂ) ξ‖ ^ 2 * 1 := by rw [h1]
+      _ = ‖(fhatLp : SpaceTime → ℂ) ξ‖ ^ 2 := mul_one _
   rw [integral_congr_ae hsum_ae, hnorm_fhat]
 
-/-- Theorem 3.2 (`\label{thm:scaling_function}`, Eq. 31): for any signals
-$f, h \in L^2(\mathbb{R}^2)$, mother boostlet $\psi \in L^1(\mathbb{R}^2) \cap L^2(\mathbb{R}^2)$,
-and associated bounded low-pass scaling multiplier $\widehat{\Phi} \in L^\infty(\mathbb{R}^2)$ at
-scale $\Omega > 0$,
+/-- Theorem 3.2 (Eq. 33): for any signals $f, h \in L^2(\mathbb{R}^2)$, mother boostlet
+$\psi \in L^2(\mathbb{R}^2)$, and associated bounded low-pass scaling multiplier
+$\widehat{\Phi} \in L^\infty(\mathbb{R}^2)$ at scale $\Omega > 0$,
 $\langle \mathcal{F}^{-1}(\widehat{\Phi}\,\mathcal{F} f),\,
 \mathcal{F}^{-1}(\widehat{\Phi}\,\mathcal{F} h)\rangle_{L^2(\mathbb{R}^2)} +
 \int_{(0, \Omega) \times \mathbb{R} \times \mathbb{R}^2}
@@ -1039,24 +1171,18 @@ $\langle \mathcal{F}^{-1}(\widehat{\Phi}\,\mathcal{F} f),\,
 a^{-3}\,\mathrm{d}a\,\mathrm{d}\theta\,\mathrm{d}\tau =
 \langle f, h \rangle_{L^2(\mathbb{R}^2)}$. -/
 theorem thm_scaling_function
-    {ψ_fn Φhat : SpaceTime → ℂ} (hψ_int : Integrable ψ_fn) (hψ_lp : MemLp ψ_fn 2)
-    (hΦ_top : MemLp Φhat ⊤ volume)
-    {Ω : ℝ} (hscal : IsBoostletScalingMultiplier ψ_fn Φhat Ω)
+    {ψ : Lp ℂ 2 (volume : Measure SpaceTime)} {Φhat : SpaceTime → ℂ} {Ω : ℝ}
+    (hscal : IsBoostletScalingMultiplier ψ Φhat Ω)
     (f h : Lp ℂ 2 (volume : Measure SpaceTime)) :
-    IntegrableOn (reproducingKernelIntegrand (hψ_lp.toLp ψ_fn) f h)
-        (truncatedBoostletParamSet Ω) volume ∧
-      inner ℂ (scalingMultiplierOp Φhat hΦ_top f) (scalingMultiplierOp Φhat hΦ_top h) +
-        (∫ p in truncatedBoostletParamSet Ω,
-          reproducingKernelIntegrand (hψ_lp.toLp ψ_fn) f h p) =
+    IntegrableOn (reproducingKernelIntegrand ψ f h) (truncatedBoostletParamSet Ω) volume ∧
+      inner ℂ (scalingMultiplierOp Φhat hscal.memLp f) (scalingMultiplierOp Φhat hscal.memLp h) +
+        (∫ p in truncatedBoostletParamSet Ω, reproducingKernelIntegrand ψ f h p) =
         inner ℂ f h := by
-  let ψ := hψ_lp.toLp ψ_fn
-  let S := scalingMultiplierOp Φhat hΦ_top
-  obtain ⟨hψ_add, heq_add⟩ := scalingEnergyIdentity hψ_int hψ_lp hΦ_top hscal (f + h)
-  obtain ⟨hψ_sub, heq_sub⟩ := scalingEnergyIdentity hψ_int hψ_lp hΦ_top hscal (f - h)
-  obtain ⟨hψ_iadd, heq_iadd⟩ :=
-    scalingEnergyIdentity hψ_int hψ_lp hΦ_top hscal (f + Complex.I • h)
-  obtain ⟨hψ_isub, heq_isub⟩ :=
-    scalingEnergyIdentity hψ_int hψ_lp hΦ_top hscal (f - Complex.I • h)
+  let S := scalingMultiplierOp Φhat hscal.memLp
+  obtain ⟨hψ_add, heq_add⟩ := scalingEnergyIdentity hscal (f + h)
+  obtain ⟨hψ_sub, heq_sub⟩ := scalingEnergyIdentity hscal (f - h)
+  obtain ⟨hψ_iadd, heq_iadd⟩ := scalingEnergyIdentity hscal (f + Complex.I • h)
+  obtain ⟨hψ_isub, heq_isub⟩ := scalingEnergyIdentity hscal (f - Complex.I • h)
   have hψ_ker_int : IntegrableOn (reproducingKernelIntegrand ψ f h)
       (truncatedBoostletParamSet Ω) volume := by
     have h4 : IntegrableOn
@@ -1180,74 +1306,77 @@ theorem thm_scaling_function
   rw [hc_add, hc_sub, hc_iadd, hc_isub]
   ring
 
-/-- Joint non-vacuity witness for `IsBoostletScalingMultiplier`: for every near-field mother
-boostlet $\psi \in L^1(\mathbb{R}^2) \cap L^2(\mathbb{R}^2)$ with $|\hat{\psi}(-\eta)| =
-|\hat{\psi}(\eta)|$ and $\Delta(\psi) \le 1$ (in particular $\Delta(\psi) = 1$), and every scale
-$\Omega > 0$, there exists a bounded scaling multiplier $\widehat{\Phi} \in L^\infty(\mathbb{R}^2)$
-satisfying `IsBoostletScalingMultiplier ψ_fn Φhat Ω`. -/
+/-- Existence of a bounded scaling multiplier for every admissible near-field mother boostlet:
+for every $\psi \in L^2(\mathbb{R}^2)$ supported in the near-field cone a.e., satisfying
+$|(\mathcal{F}_{L^2}\psi)(-\eta)| = |(\mathcal{F}_{L^2}\psi)(\eta)|$ a.e. and
+$\Delta(\psi) \le 1$ (in particular $\Delta(\psi) = 1$), and every scale $\Omega > 0$, there exists
+a bounded scaling multiplier $\widehat{\Phi} \in L^\infty(\mathbb{R}^2)$ satisfying
+`IsBoostletScalingMultiplier ψ Φhat Ω`. -/
 theorem exists_scalingMultiplier_of_admissible
-    {ψ_fn : SpaceTime → ℂ} (hψ_int : Integrable ψ_fn)
-    (hcone : ∀ η ∈ farFieldCone, 𝓕 ψ_fn η = 0)
-    (hsym : ∀ η : SpaceTime, ‖𝓕 ψ_fn (-η)‖ = ‖𝓕 ψ_fn η‖)
-    (hΔ_int : IntegrableOn (fun ξ : SpaceTime ↦ ‖𝓕 ψ_fn ξ‖ ^ 2 / ((ξ 0) ^ 2 - (ξ 1) ^ 2))
+    {ψ : Lp ℂ 2 (volume : Measure SpaceTime)}
+    (hcone : ∀ᵐ η : SpaceTime ∂volume,
+      η ∈ farFieldCone → (𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime)) η = 0)
+    (hsym : ∀ᵐ η : SpaceTime ∂volume,
+      ‖(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime)) (-η)‖ =
+        ‖(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime)) η‖)
+    (hΔ_int : IntegrableOn
+      (fun ξ : SpaceTime ↦
+        ‖(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime)) ξ‖ ^ 2 / ((ξ 0) ^ 2 - (ξ 1) ^ 2))
       posNearFieldCone volume)
-    (hΔ_le : boostletAdmissibilityConst ψ_fn ≤ 1)
+    (hΔ_le : boostletAdmissibilityConstLp ψ ≤ 1)
     {Ω : ℝ} (hΩ : 0 < Ω) :
-    ∃ Φhat : SpaceTime → ℂ, IsBoostletScalingMultiplier ψ_fn Φhat Ω := by
+    ∃ Φhat : SpaceTime → ℂ, IsBoostletScalingMultiplier ψ Φhat Ω := by
+  let ψhatLp : Lp ℂ 2 (volume : Measure SpaceTime) := 𝓕 ψ
+  let ψhat : SpaceTime → ℂ := (Lp.memLp ψhatLp).aestronglyMeasurable.mk ⇑ψhatLp
+  have hψhat_ae : (⇑ψhatLp : SpaceTime → ℂ) =ᵐ[volume] ψhat :=
+    (Lp.memLp ψhatLp).aestronglyMeasurable.ae_eq_mk
+  have hψhat_meas : Measurable ψhat :=
+    (Lp.memLp ψhatLp).aestronglyMeasurable.stronglyMeasurable_mk.measurable
+  have hcone' : ∀ᵐ η : SpaceTime ∂volume, η ∈ farFieldCone → ψhat η = 0 := by
+    filter_upwards [hcone, hψhat_ae] with η h1 h2 hfar
+    exact h2 ▸ h1 hfar
+  have hsym' : ∀ᵐ η : SpaceTime ∂volume, ‖ψhat (-η)‖ = ‖ψhat η‖ := by
+    have hneg : (fun η : SpaceTime ↦ (ψhatLp : SpaceTime → ℂ) (-η)) =ᵐ[volume]
+        fun η : SpaceTime ↦ ψhat (-η) :=
+      (Measure.measurePreserving_neg (volume : Measure SpaceTime)).quasiMeasurePreserving.ae_eq_comp
+        hψhat_ae
+    filter_upwards [hsym, hψhat_ae, hneg] with η h1 h2 h3
+    rw [← h3, ← h2]
+    exact h1
+  have hΔ' : IntegrableOn (fun ξ : SpaceTime ↦ ‖ψhat ξ‖ ^ 2 / ((ξ 0) ^ 2 - (ξ 1) ^ 2))
+      posNearFieldCone volume := by
+    refine hΔ_int.congr_fun_ae ?_
+    filter_upwards [ae_restrict_of_ae hψhat_ae] with ξ hξ
+    rw [hξ]
+  have hΔ_eq_hat : coneAdmissibilityConst ψhat = boostletAdmissibilityConstLp ψ := by
+    rw [boostletAdmissibilityConstLp_def, coneAdmissibilityConst_def]
+    refine setIntegral_congr_ae (measurableSet_lt measurable_const
+        (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous.measurable |>.inter
+      (measurableSet_lt (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).continuous.measurable.norm
+        (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous.measurable)) ?_
+    filter_upwards [hψhat_ae] with ξ hξ _
+    rw [hξ]
   let g_int : SpaceTime → (ℝ × ℝ) → ℝ := fun ξ q ↦
-    (‖𝓕 ψ_fn (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
-      ‖𝓕 (farFieldFlip ψ_fn) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) / q.1
+    (‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+      ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2) / q.1
   have hg_joint_meas : Measurable (Function.uncurry g_int) := by
-    have hcont1 : Continuous (𝓕 ψ_fn) := continuous_fourier_of_integrable hψ_int
-    have hcont2 : Continuous (𝓕 (farFieldFlip ψ_fn)) :=
-      continuous_fourier_of_integrable (integrable_farFieldFlip_sf hψ_int)
     have hact_cont : Continuous fun p : SpaceTime × (ℝ × ℝ) ↦
         matAction (dilationBoostMatrix p.2.1 p.2.2)ᵀ p.1 := by
-      have hpair : Continuous fun p : SpaceTime × (ℝ × ℝ) ↦
-          ![p.2.1 * (Real.cosh p.2.2 * p.1 0 - Real.sinh p.2.2 * p.1 1),
-            p.2.1 * (-Real.sinh p.2.2 * p.1 0 + Real.cosh p.2.2 * p.1 1)] := by
-        rw [continuous_pi_iff]
-        intro i
-        fin_cases i
-        · simp only
-          refine continuous_snd.fst.mul ?_
-          exact ((Real.continuous_cosh.comp continuous_snd.snd).mul
-              ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous.comp continuous_fst)).sub
-            ((Real.continuous_sinh.comp continuous_snd.snd).mul
-              ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).continuous.comp continuous_fst))
-        · simp only
-          refine continuous_snd.fst.mul ?_
-          exact ((Real.continuous_sinh.comp continuous_snd.snd).neg.mul
-              ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous.comp continuous_fst)).add
-            ((Real.continuous_cosh.comp continuous_snd.snd).mul
-              ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).continuous.comp continuous_fst))
-      have heq : (fun p : SpaceTime × (ℝ × ℝ) ↦
-          matAction (dilationBoostMatrix p.2.1 p.2.2)ᵀ p.1) =
-          (EuclideanSpace.equiv (Fin 2) ℝ).symm ∘
-            (fun p : SpaceTime × (ℝ × ℝ) ↦
-              ![p.2.1 * (Real.cosh p.2.2 * p.1 0 - Real.sinh p.2.2 * p.1 1),
-                p.2.1 * (-Real.sinh p.2.2 * p.1 0 + Real.cosh p.2.2 * p.1 1)]) := by
-        ext p : 1
-        apply spaceTime_ext <;>
-          simp [matAction_def, dilationBoostMatrix_def] <;> ring
-      rw [heq]
-      exact (EuclideanSpace.equiv (Fin 2) ℝ).symm.continuous.comp hpair
+      simpa only [Function.comp_def, Prod.fst_swap, Prod.snd_swap] using
+        continuous_matAction_dilationBoostTranspose.comp continuous_swap
     dsimp only [Function.uncurry, g_int]
-    refine Measurable.div ?_ measurable_snd.fst
-    exact ((hcont1.comp hact_cont).measurable.norm.pow_const 2).add
-      ((hcont2.comp hact_cont).measurable.norm.pow_const 2)
-  have htrunc_meas : Measurable (truncatedConeFreqIntegral ψ_fn Ω) := by
-    have heq : truncatedConeFreqIntegral ψ_fn Ω = fun ξ : SpaceTime ↦
-        ∫ q : ℝ × ℝ in Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ), Function.uncurry g_int (ξ, q) := rfl
-    rw [heq]
-    exact hg_joint_meas.stronglyMeasurable.integral_prod_right'.measurable
-  let Φhat : SpaceTime → ℂ := fun ξ ↦
-    Complex.ofReal (Real.sqrt (max 0 (1 - truncatedConeFreqIntegral ψ_fn Ω ξ)))
-  have hΔ_nonneg : ∀ ξ : SpaceTime, 0 ≤ truncatedConeFreqIntegral ψ_fn Ω ξ := by
+    refine Measurable.div ?_ (measurable_fst.comp measurable_snd)
+    exact ((hψhat_meas.comp hact_cont.measurable).norm.pow_const 2).add
+      (((hψhat_meas.comp swapST.continuous.measurable).comp hact_cont.measurable).norm.pow_const 2)
+  let ΔΩ_hat : SpaceTime → ℝ := fun ξ ↦
+    ∫ q : ℝ × ℝ in Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ), Function.uncurry g_int (ξ, q)
+  have htrunc_meas : Measurable ΔΩ_hat :=
+    hg_joint_meas.stronglyMeasurable.integral_prod_right'.measurable
+  have hΔ_nonneg : ∀ ξ : SpaceTime, 0 ≤ ΔΩ_hat ξ := by
     intro ξ
-    unfold truncatedConeFreqIntegral
     refine setIntegral_nonneg (measurableSet_Ioo.prod MeasurableSet.univ) fun q hq ↦ ?_
     exact div_nonneg (by positivity) hq.1.1.le
+  let Φhat : SpaceTime → ℂ := fun ξ ↦ Complex.ofReal (Real.sqrt (max 0 (1 - ΔΩ_hat ξ)))
   have hΦ_meas : Measurable Φhat :=
     Complex.continuous_ofReal.measurable.comp
       (Real.continuous_sqrt.measurable.comp
@@ -1259,38 +1388,63 @@ theorem exists_scalingMultiplier_of_admissible
     exact max_le zero_le_one (by linarith [hΔ_nonneg ξ])
   have hΦ_top : MemLp Φhat ⊤ volume :=
     memLp_top_of_bound hΦ_meas.aestronglyMeasurable 1 (Eventually.of_forall hΦ_bdd)
+  have hflip_ae := coeFn_fourier_farFieldFlipLp_ae ψ hψhat_ae
   refine ⟨Φhat, hΩ, hΦ_top, ?_⟩
   filter_upwards [ae_mem_nearFieldCone_union_farFieldCone] with ξ hξ_cone
   have hswap_cone : swapST ξ ∈ nearFieldCone ∪ farFieldCone :=
     hξ_cone.elim (fun hn ↦ Or.inr (swapST_mem_farFieldCone_iff.mpr hn))
       (fun hf ↦ Or.inl (swapST_mem_nearFieldCone_iff.mpr hf))
   have hint_left : IntegrableOn
-      (fun q : ℝ × ℝ ↦ ‖𝓕 ψ_fn (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 / q.1)
+      (fun q : ℝ × ℝ ↦ ‖ψhat (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 / q.1)
       (Ioi (0 : ℝ) ×ˢ (univ : Set ℝ)) (volume.prod volume) :=
-    integrableOn_coneFreqIntegral hcone hsym hΔ_int hξ_cone
+    integrableOn_coneFreqIntegralFn hcone' hsym' hΔ' hξ_cone
   have hint_right : IntegrableOn
       (fun q : ℝ × ℝ ↦
-        ‖𝓕 (farFieldFlip ψ_fn) (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 / q.1)
+        ‖ψhat (swapST (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ))‖ ^ 2 / q.1)
       (Ioi (0 : ℝ) ×ˢ (univ : Set ℝ)) (volume.prod volume) := by
-    refine (integrableOn_coneFreqIntegral hcone hsym hΔ_int hswap_cone).congr_fun
+    refine (integrableOn_coneFreqIntegralFn hcone' hsym' hΔ' hswap_cone).congr_fun
       (fun q _ ↦ ?_) (measurableSet_Ioi.prod MeasurableSet.univ)
-    simp only
-    rw [fourier_farFieldFlip, matAction_dilationBoostTranspose_swapST]
+    dsimp only
+    rw [matAction_dilationBoostTranspose_swapST]
   have hint_full : IntegrableOn (g_int ξ) (Ioi (0 : ℝ) ×ˢ (univ : Set ℝ)) (volume.prod volume) :=
     (hint_left.add hint_right).congr_fun
       (fun q _ ↦ by simp only [Pi.add_apply, g_int, add_div])
       (measurableSet_Ioi.prod MeasurableSet.univ)
   have hsub : Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ) ⊆ Ioi (0 : ℝ) ×ˢ (univ : Set ℝ) :=
     Set.prod_mono Ioo_subset_Ioi_self Subset.rfl
-  have hint_trunc : IntegrableOn (g_int ξ) (Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ)) (volume.prod volume) :=
-    hint_full.mono_set hsub
+  have hae_match :
+      (fun q : ℝ × ℝ ↦
+        (‖ψhatLp (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+          ‖(𝓕 (farFieldFlipLp ψ) : Lp ℂ 2 (volume : Measure SpaceTime))
+            (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) / q.1) =ᵐ[
+          (volume.prod volume).restrict (Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ))]
+      g_int ξ := by
+    have hae := ae_comp_dilationBoost_of_cone (hψhat_ae.and hflip_ae) hξ_cone
+    have hae' := ae_mono (Measure.restrict_mono hsub le_rfl) hae
+    filter_upwards [hae'] with q ⟨h1, h2⟩
+    dsimp only [g_int]
+    rw [h1, h2]
+  have hint_trunc : IntegrableOn
+      (fun q : ℝ × ℝ ↦
+        (‖(𝓕 ψ : Lp ℂ 2 (volume : Measure SpaceTime))
+            (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2 +
+          ‖(𝓕 (farFieldFlipLp ψ) : Lp ℂ 2 (volume : Measure SpaceTime))
+            (matAction (dilationBoostMatrix q.1 q.2)ᵀ ξ)‖ ^ 2) / q.1)
+      (Ioo (0 : ℝ) Ω ×ˢ (univ : Set ℝ)) (volume.prod volume) :=
+    (hint_full.mono_set hsub).congr_fun_ae hae_match.symm
   refine ⟨hint_trunc, ?_⟩
-  have hle_full : truncatedConeFreqIntegral ψ_fn Ω ξ ≤
-      coneFreqIntegral ψ_fn ξ + coneFreqIntegral (farFieldFlip ψ_fn) ξ := by
-    have hsplit : coneFreqIntegral ψ_fn ξ + coneFreqIntegral (farFieldFlip ψ_fn) ξ =
+  have htrunc_eq : truncatedConeFreqIntegral ψ Ω ξ = ΔΩ_hat ξ := by
+    unfold truncatedConeFreqIntegral
+    have hae_m := hae_match
+    rw [← Measure.volume_eq_prod] at hae_m
+    exact setIntegral_congr_ae (measurableSet_Ioo.prod MeasurableSet.univ)
+      ((ae_restrict_iff' (measurableSet_Ioo.prod MeasurableSet.univ)).mp hae_m)
+  have hle_full : ΔΩ_hat ξ ≤
+      coneFreqIntegralFn ψhat ξ + coneFreqIntegralFn (fun η ↦ ψhat (swapST η)) ξ := by
+    have hsplit : coneFreqIntegralFn ψhat ξ + coneFreqIntegralFn (fun η ↦ ψhat (swapST η)) ξ =
         ∫ q : ℝ × ℝ in Ioi (0 : ℝ) ×ˢ (univ : Set ℝ), g_int ξ q := by
-      rw [coneFreqIntegral_def, coneFreqIntegral_def, Measure.volume_eq_prod,
-        ← integral_add hint_left hint_right]
+      simp_rw [coneFreqIntegralFn_def]
+      rw [Measure.volume_eq_prod, ← integral_add hint_left hint_right]
       refine setIntegral_congr_fun (measurableSet_Ioi.prod MeasurableSet.univ) fun q _ ↦ ?_
       simp only [g_int, add_div]
     rw [hsplit]
@@ -1298,11 +1452,41 @@ theorem exists_scalingMultiplier_of_admissible
       (ae_restrict_of_forall_mem (measurableSet_Ioi.prod MeasurableSet.univ)
         fun q hq ↦ div_nonneg (by positivity) hq.1.le)
       (Eventually.of_forall fun _ hq ↦ hsub hq)
-  rw [coneFreqIntegral_add_farFieldFlip_eq hcone hsym hξ_cone] at hle_full
-  have h1_sub : 0 ≤ 1 - truncatedConeFreqIntegral ψ_fn Ω ξ := by linarith
+  rw [coneFreqIntegralFn_add_swapST_eq hcone' hsym' hξ_cone, hΔ_eq_hat] at hle_full
+  have h1_sub : 0 ≤ 1 - ΔΩ_hat ξ := by linarith
+  rw [htrunc_eq]
   dsimp only [Φhat]
   rw [Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), max_eq_right h1_sub,
     Real.sq_sqrt h1_sub]
   ring
+
+/-- Joint non-vacuity witness for `erratum_no_l2_boostlet_scaling_function`,
+`IsBoostletScalingMultiplier`, `scalingEnergyIdentity`, and `thm_scaling_function`:
+there exist a nonzero admissible near-field mother boostlet $\psi \in L^2(\mathbb{R}^2)$ and a
+bounded scaling multiplier $\widehat{\Phi} \in L^\infty(\mathbb{R}^2)$ at scale $\Omega = 1$
+witnessing the non-existence of any $L^2$ scaling function while simultaneously satisfying both the
+scaling-energy identity and weak reproducing formula for all $f, h \in L^2(\mathbb{R}^2)$. -/
+theorem exists_scalingMultiplier_witness :
+    ∃ (ψ : Lp ℂ 2 (volume : Measure SpaceTime)) (Φhat : SpaceTime → ℂ)
+      (hscal : IsBoostletScalingMultiplier ψ Φhat 1),
+      ψ ≠ 0 ∧
+      (¬ ∃ φ : Lp ℂ 2 (volume : Measure SpaceTime), IsL2BoostletScalingFunction ψ φ 1) ∧
+      ∀ f h : Lp ℂ 2 (volume : Measure SpaceTime),
+        IntegrableOn (boostletEnergyIntegrand ψ f) (truncatedBoostletParamSet 1) volume ∧
+        ‖scalingMultiplierOp Φhat hscal.memLp f‖ ^ 2 +
+          (∫ p in truncatedBoostletParamSet 1, boostletEnergyIntegrand ψ f p) = ‖f‖ ^ 2 ∧
+        IntegrableOn (reproducingKernelIntegrand ψ f h) (truncatedBoostletParamSet 1) volume ∧
+        inner ℂ (scalingMultiplierOp Φhat hscal.memLp f)
+            (scalingMultiplierOp Φhat hscal.memLp h) +
+          (∫ p in truncatedBoostletParamSet 1, reproducingKernelIntegrand ψ f h p) =
+          inner ℂ f h := by
+  obtain ⟨ψ, hψ_ne, hcone, hsym, hΔ_int, hΔ_eq, _⟩ := exists_admissibleBoostlet
+  obtain ⟨Φhat, hscal⟩ :=
+    exists_scalingMultiplier_of_admissible hcone hsym hΔ_int hΔ_eq.le zero_lt_one
+  refine ⟨ψ, Φhat, hscal, hψ_ne, erratum_no_l2_boostlet_scaling_function hcone hΔ_int 1,
+    fun f h ↦ ?_⟩
+  obtain ⟨h1, h2⟩ := scalingEnergyIdentity hscal f
+  obtain ⟨h3, h4⟩ := thm_scaling_function hscal f h
+  exact ⟨h1, h2, h3, h4⟩
 
 end Papers.arxiv_2403_11362

@@ -1,5 +1,7 @@
 # Application of the Inclusion-Exclusion Principle to Prime Number Subsequences (`arXiv:2402.13214v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following discrepancies in compiled intermediate steps of Michael P. May, *Application of the Inclusion-Exclusion Principle to Prime Number Subsequences* (`EJPAM_4979.tex`, `arXiv:2402.13214v1`) were identified during formalization, verified with concrete Lean 4 counterexamples in [`Papers/arxiv_2402_13214/Errata.lean`](Papers/arxiv_2402_13214/Errata.lean), and repaired or documented:

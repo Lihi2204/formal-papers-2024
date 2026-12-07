@@ -1,14 +1,16 @@
-# Analysis of Markovian Arrivals and Service with Applications to Intermittent Overload (`arXiv:2405.04102v1`)
+# Analysis of Markovian Arrivals and Service with Applications to Intermittent Overload (`arXiv:2405.04102v4`)
 
-Lean 4 formalization of *Analysis of Markovian Arrivals and Service with Applications to Intermittent Overload* by Isaac Grosof, Yige Hong, and Mor Harchol-Balter (`arXiv:2405.04102v1`, 2024-05-07), isolated inside `namespace Papers.arxiv_2405_04102` across the six modules under `Papers/arxiv_2405_04102/`.
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Analysis of Markovian Arrivals and Service with Applications to Intermittent Overload* by Isaac Grosof, Yige Hong, and Mor Harchol-Balter (`arXiv:2405.04102v4`, 2024-05-07), isolated inside `namespace Papers.arxiv_2405_04102` across the six modules under `Papers/arxiv_2405_04102/`.
 
 ## Formalization Notes
 
 **Source**: Isaac Grosof, Yige Hong, Mor Harchol-Balter,
 *Analysis of Markovian Arrivals and Service with Applications to Intermittent Overload*,
-`arXiv:2405.04102v1` (2024-05-07), https://arxiv.org/abs/2405.04102.
+`arXiv:2405.04102v4` (2024-05-07), https://arxiv.org/abs/2405.04102.
 
-All headline results of `arXiv:2405.04102v1` — `Theorem 3.1`, `Corollary 3.1`, `Theorem 5.1`,
+All headline results of `arXiv:2405.04102v4` — `Theorem 3.1`, `Corollary 3.1`, `Theorem 5.1`,
 `Corollary 5.1`, `Corollary 5.2`, `Theorem 7.1`, `Corollary 7.1`, and `Lemma C.2` — hold as
 stated. One intermediate auxiliary lemma in Appendix C (`Lemma C.1`, restating Hajek 1982,
 Theorem 2.3) omits the downward jump bound in its displayed jump hypothesis; this does not affect
@@ -17,9 +19,9 @@ directions.
 
 ---
 
-### 1. Lemma C.1 (`appendix_lemmas.tex:243-254`, `arXiv:2405.04102v1`)
+### 1. Lemma C.1 (`appendix_lemmas.tex:243-254`, `arXiv:2405.04102v4`)
 
-#### Statement in `arXiv:2405.04102v1`
+#### Statement in `arXiv:2405.04102v4`
 Consider a Markov chain with uniformly bounded total transition rates and a Lyapunov function
 $V(q, i_A, i_C) \ge 0$ for which there exist $b, \gamma > 0$ such that
 $G \circ V(q, i_A, i_C) \le -\gamma$ whenever $V(q, i_A, i_C) \ge b$, and there exists $d > 0$
@@ -81,7 +83,7 @@ satisfies $|V(s') - V(s)| \le 1 + 4\Delta_{\max}$ (`MamsQueue.abs_lyapunovFunc_s
 - **Title**: *Analysis of Markovian Arrivals and Service with Applications to Intermittent Overload*
 - **Author(s)**: Isaac Grosof, Yige Hong, Mor Harchol-Balter
 - **Copyright**: Copyright © 2024 Isaac Grosof, Yige Hong, Mor Harchol-Balter (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.04102 (`arXiv:2405.04102v1`); arXiv cs.PF (2024)
+- **Source**: https://arxiv.org/abs/2405.04102 (`arXiv:2405.04102v4`); arXiv cs.PF (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -90,7 +92,7 @@ satisfies $|V(s') - V(s)| \le 1 + 4\Delta_{\max}$ (`MamsQueue.abs_lyapunovFunc_s
 
 ## Scope
 
-Every mathematical definition, construction, lemma, proposition, theorem, and corollary in the compiled source (`main.tex` and `appendix_lemmas.tex`, `arXiv:2405.04102v1`) is formalized:
+Every mathematical definition, construction, lemma, proposition, theorem, and corollary in the compiled source (`main.tex` and `appendix_lemmas.tex`, `arXiv:2405.04102v4`) is formalized:
 
 - **Standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)**:
   All declarations across all six paper modules (`Defs.lean`, `DriftAlgebra.lean`, `MamsIrreducibility.lean`, `MamsResults.lean`, `TwoLevelDefs.lean`, and `TwoLevelResults.lean`) and both supporting `PaperLib` modules are proved in full under standard Lean axioms, with zero additional axioms or external conjecture hypotheses. In particular, the cited continuous-time MDP Poisson equation (Puterman 1994, Section 8.2.1), stationary drift identity (Glynn–Zeevi 2008, Proposition 3), exponential Lyapunov moment bound (Hajek 1982, Theorem 2.3), Foster–Lyapunov positive recurrence (Meyn–Tweedie 1993), and Yechiali–Naor (1971) / Gupta et al. (2006) generating-function root characterization are proved from first principles under standard Lean axioms.

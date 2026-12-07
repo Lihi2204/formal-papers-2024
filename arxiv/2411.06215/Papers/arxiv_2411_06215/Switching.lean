@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Peter Grindrod and Ka Man Yim, "Dynamical Systems On Generalised Klein Bottles",
-   arXiv:2411.06215 (v1), https://arxiv.org/abs/2411.06215. Original paper copyright (c) 2024
+   arXiv:2411.06215 (v2), https://arxiv.org/abs/2411.06215. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -63,13 +63,13 @@ reflected when Klein coordinates in `J` are incremented by `1`:
 ## Source correspondence
 
 * Bipartite adjacency matrix, irreducibility, non-isolation, block-diagonal reducibility, and
-  `k₁ = 1` / `k₂ = 1` uniqueness (`\label{bip}`): `bipartiteAdjMatrix`, `bipartiteGraph`,
+  `k₁ = 1` / `k₂ = 1` uniqueness (Figure 1): `bipartiteAdjMatrix`, `bipartiteGraph`,
   `bipartiteGraph_adjMatrix`, `IsIrreducibleCoupling`, `IsIrreducibleCoupling.exists_klein_eq_one`,
   `IsIrreducibleCoupling.exists_toroidal_eq_one`, `IsIrreducibleCoupling.nonisolated`,
   `isIrreducibleCoupling_fin_one_left_iff`, `isIrreducibleCoupling_fin_one_right_iff`,
   `isIrreducibleCoupling_fin_one_one_iff`, `not_isIrreducibleCoupling_fromBlocks_left`.
 * Smooth switching functions `S_i`, `T_{i,1}`, `T_{i,2}`, parity-swap transformation under integer
-  shifts, and 2-periodicity (`\label{ANZ}`): `switchingFactorPos`, `switchingFactorNeg`,
+  shifts, and 2-periodicity (Section 3.2): `switchingFactorPos`, `switchingFactorNeg`,
   `activeKleinCoords`, `switchingDiff`, `switchingDiff_eq_prod_cos`, `switchingEven`,
   `switchingOdd`, `switchingEven_nonneg`, `switchingOdd_nonneg`,
   `switchingEven_add_switchingOdd`, `switchingEven_sub_switchingOdd`, `switchingEven_eq_half`,

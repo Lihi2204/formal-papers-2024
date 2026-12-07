@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Heinz-Jürgen Schmidt, "Species of structure
-   and physical dimensions", arXiv:2404.19305 (v1), https://arxiv.org/abs/2404.19305v1. Original
+   and physical dimensions", arXiv:2404.19305 (v3), https://arxiv.org/abs/2404.19305v3. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ non-vacuous model `canonicalOhmTheory`.
 
 ## Source correspondence
 
-* `SSPDRevision.tex` (`arXiv:2404.19305v1`), Section `sec:Ohm` (lines 328–457) and Figure
+* `SSPDRevision.tex` (`arXiv:2404.19305v3`), Section `sec:Ohm` (lines 328–457) and Figure
   `FIGOHM` (lines 337–343): measurement relation `Gamma`, `Axiom1` (`A11`), `Axiom2` (`axiom2`),
   resistance map `resmp`, and product unit `Ohm = Volt ⊗ Ampère⁻¹`.
 

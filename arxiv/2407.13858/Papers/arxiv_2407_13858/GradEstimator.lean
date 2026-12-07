@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Aamir Sohail, Mohsen Heidari, S.
    Sandeep Pradhan, "Quantum Natural Stochastic Pairwise Coordinate Descent", arXiv:2407.13858
-   (v1), https://arxiv.org/abs/2407.13858v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2407.13858v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -30,7 +30,7 @@ import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 
 This module formalizes the gradient estimation theory and the optimal binary classification loss
 benchmark of Sohail, Heidari, and Pradhan, *Quantum Natural Stochastic Pairwise Coordinate
-Descent* (`arXiv:2407.13858v1`):
+Descent* (`arXiv:2407.13858v2`):
 
 1. **Per-sample and expected loss partial derivatives** (Supplementary Note 10):
    `hasDerivAt_bornProb`, `hasDerivAt_perSampleLoss`, `perSampleLoss_partialDeriv`,
@@ -78,7 +78,7 @@ Descent* (`arXiv:2407.13858v1`):
 None in the results formalized here; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -567,6 +567,7 @@ section CoordGradEstimator
 
 /-- Measurement outcome probability `P(ŷ, b | θ, |φ⟩)` of the ancilla gradient-estimation
 circuit in Algorithm 3 (`alg:gradientEst`) for coordinate `(a, p)`. -/
+@[expose]
 def gradOutcomeProb {d L : ℕ} {γ : Type*} [Fintype γ]
     (C : LayeredPQC d L) (θ : Fin L × Fin d → ℝ)
     (Λ : QuantumInformation.QuantumObservable (QubitIdx d) γ)
@@ -731,6 +732,7 @@ theorem sum_gradOutcomeProb_eq_one {d L : ℕ} {γ : Type*} [Fintype γ]
 
 /-- Single-shot per-coordinate gradient estimator `g_{(a,p)} = (-1)^{1 + b} ℓ(y, ŷ)` from
 Algorithm 3 (`alg:gradientEst`). -/
+@[expose]
 def coordGradEst {γ : Type*} (ℓ : γ → γ → ℝ) (y : γ) (o : γ × Fin 2) : ℝ :=
   (-1 : ℝ) ^ (1 + o.2.1) * ℓ y o.1
 
@@ -980,6 +982,7 @@ end PairwiseGradEstimator
 section HolevoHelstrom
 
 /-- Binary `0-1` classification loss `ℓ(y, ŷ) = 1_{y ≠ ŷ}`. -/
+@[expose]
 def zeroOneLoss : Bool → Bool → ℝ :=
   fun y yhat ↦ if y = yhat then 0 else 1
 
@@ -992,7 +995,7 @@ def helstromOperator {N : ℕ} {ι : Type*} (φ : Fin N → (ι → ℂ)) (y : F
 /-- Definitional unfolding of `helstromOperator`. -/
 lemma helstromOperator_def {N : ℕ} {ι : Type*} (φ : Fin N → (ι → ℂ)) (y : Fin N → Bool) :
     helstromOperator φ y =
-      ((N : ℂ)⁻¹) • ∑ j : Fin N, (if y j then (1 : ℂ) else -1) • pureDensity (φ j) := rfl
+      ((N : ℂ)⁻¹) • ∑ j : Fin N, (if y j then (1 : ℂ) else -1) • pureDensity (φ j) := by rfl
 
 /-- `helstromOperator φ y` is Hermitian for every labeled batch `(φ, y)`. -/
 lemma helstromOperator_isHermitian {N : ℕ} {ι : Type*} (φ : Fin N → (ι → ℂ)) (y : Fin N → Bool) :

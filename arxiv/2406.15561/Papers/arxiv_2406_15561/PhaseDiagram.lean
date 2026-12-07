@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Coghi, "Current fluctuations of a
-   self-interacting diffusion on a ring", arXiv:2406.15561 (v1),
-   https://arxiv.org/abs/2406.15561v1, DOI: https://doi.org/10.1088/1751-8121/ad9788. Original
+   self-interacting diffusion on a ring", arXiv:2406.15561 (v4),
+   https://arxiv.org/abs/2406.15561v4, DOI: https://doi.org/10.1088/1751-8121/ad9788. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Papers.arxiv_2406_15561.FokkerPlanck
 /-!
 # Phase Diagram, Bessel Self-Consistency, and Criticality for the Ring SID
 
-Formalization of §2.2.2 of `arXiv:2406.15561v1`: localization extremum of `gibbsDensity`, `O(2)`
+Formalization of §2.2.2 of `arXiv:2406.15561v4`: localization extremum of `gibbsDensity`, `O(2)`
 polar reduction, modified Bessel ratio equations, criticality at `k_c = 2` (`c / D = 1 / 2`),
 monotone bifurcation branch `orderParam`, and square-root critical scaling.
 
@@ -58,7 +58,7 @@ monotone bifurcation branch `orderParam`, and square-root critical scaling.
 
 ## Source correspondence
 
-* `SIDRing_JPAResub.tex` (`arXiv:2406.15561v1`, §2.2.2,
+* `SIDRing_JPAResub.tex` (`arXiv:2406.15561v4`, §2.2.2,
   `:256–336`):
   - Eq. (21) (`:289`): `gibbsDensity_deriv_eq_zero_iff`, `gibbsDensity_deriv_eq_zero_tan_iff`.
   - Eqs. (22)–(25) (`:291–310`): `gibbsZ_polar`, `alpha1_gibbsDensity_polar`,

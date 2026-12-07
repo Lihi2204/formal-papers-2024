@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ravi Dwivedi, Vivek Sahai, "On the discrete
-   analogues of Appell function $F_4$", arXiv:2402.18931, https://arxiv.org/abs/2402.18931v1.
+   analogues of Appell function $F_4$", arXiv:2402.18931, https://arxiv.org/abs/2402.18931v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,63 +23,71 @@ Core Definitions
 Foundational definitions, parameter-shift identities, special cases, termination bridges,
 finite bivariate calculus helpers, and convergence / divergence results for the discrete Appell
 functions $\mathcal{F}_4^{(1)}$ and $\mathcal{F}_4^{(2)}$ from Dwivedi and Sahai
-(`arXiv:2402.18931v1`).
+(`arXiv:2402.18931v2`).
 
 ## Main declarations
 
-* `Hypergeometric.re_ne_neg_nat_add_ne_zero`,
-  `Hypergeometric.ascPochhammer_eval_ne_zero_of_add_ne_zero`,
-  `Hypergeometric.ascPochhammer_eval_ne_zero_of_re_ne_neg_nat`.
-* `Hypergeometric.discreteAppellF4₁Coeff`, `Hypergeometric.discreteAppellF4₁Coeff_def`,
-  `Hypergeometric.discreteAppellF4₁Coeff_symm`, `Hypergeometric.discreteAppellF4₁Series`,
-  `Hypergeometric.discreteAppellF4₁Series_def`, `Hypergeometric.discreteAppellF4₁`,
-  `Hypergeometric.discreteAppellF4₁_def`, `Hypergeometric.discreteAppellF4₁_symm`,
-  `Hypergeometric.discreteAppellF4₁_swap`.
-* `Hypergeometric.discreteAppellF4₂Coeff`, `Hypergeometric.discreteAppellF4₂Coeff_def`,
-  `Hypergeometric.discreteAppellF4₂Coeff_symm`, `Hypergeometric.discreteAppellF4₂Series`,
-  `Hypergeometric.discreteAppellF4₂Series_def`, `Hypergeometric.discreteAppellF4₂`,
-  `Hypergeometric.discreteAppellF4₂_def`, `Hypergeometric.discreteAppellF4₂_symm`,
-  `Hypergeometric.discreteAppellF4₂_swap`.
-* `Hypergeometric.discreteAppellF4₁_zero_zero_eq_appellF4`,
-  `Hypergeometric.discreteAppellF4₁_one_zero_eq_kampeDeFeriet`,
-  `Hypergeometric.discreteAppellF4₁_zero_one_eq_kampeDeFeriet`,
-  `Hypergeometric.discreteAppellF4₁_one_one_eq_kampeDeFeriet`,
-  `Hypergeometric.discreteAppellF4₁_eq_kampeDeFeriet_split`,
-  `Hypergeometric.discreteAppellF4₂_zero_eq_appellF4`,
-  `Hypergeometric.discreteAppellF4₂_one_eq_kampeDeFeriet`.
-* `Hypergeometric.discreteAppellF4₁Coeff_eq_zero_of_t₁_natCast`,
-  `Hypergeometric.discreteAppellF4₁Coeff_eq_zero_of_t₂_natCast`,
-  `Hypergeometric.discreteAppellF4₁Coeff_eq_zero_of_a_neg_natCast`,
-  `Hypergeometric.discreteAppellF4₁Coeff_eq_zero_of_b_neg_natCast`,
-  `Hypergeometric.discreteAppellF4₂Coeff_eq_zero_of_t_natCast`,
-  `Hypergeometric.discreteAppellF4₂Coeff_eq_zero_of_a_neg_natCast`,
-  `Hypergeometric.discreteAppellF4₂Coeff_eq_zero_of_b_neg_natCast`.
-* `Hypergeometric.bivariateFinsetSum_eq_zero_of_coeff`,
-  `Hypergeometric.bivariateFinsetSum_mul_deriv_fst`,
-  `Hypergeometric.bivariateFinsetSum_mul_deriv_snd`,
-  `Hypergeometric.bivariateFinsetSum_iter_euler_fst`,
-  `Hypergeometric.bivariateFinsetSum_iter_euler_snd`,
-  `Hypergeometric.bivariateFinsetSum_pow_mul_iteratedDeriv_fst`,
-  `Hypergeometric.bivariateFinsetSum_pow_mul_iteratedDeriv_snd`,
-  `Hypergeometric.iteratedDeriv_cpow_const_of_mem_slitPlane`,
-  `Hypergeometric.iteratedDeriv_cpow_mul_bivariateFinsetSum_fst`,
-  `Hypergeometric.iteratedDeriv_cpow_mul_bivariateFinsetSum_snd`,
-  `Hypergeometric.iteratedDeriv_cpow_mul_bivariateFinsetSum_diag_fst`,
-  `Hypergeometric.iteratedDeriv_cpow_mul_bivariateFinsetSum_diag_snd`,
-  `Hypergeometric.discreteTheta_bivariateFinsetSum`.
-* `Hypergeometric.summable_discreteAppellF4₁_zero_zero`,
-  `Hypergeometric.summable_discreteAppellF4₂_zero`,
-  `Hypergeometric.summable_discreteAppellF4₁_of_terminating`,
-  `Hypergeometric.summable_discreteAppellF4₂_of_terminating`,
-  `Hypergeometric.not_tendsto_zero_discreteAppellF4₁_term_at_half`,
-  `Hypergeometric.not_summable_discreteAppellF4₁_at_half`,
-  `Hypergeometric.not_summable_discreteAppellF4₂_at_half`,
-  `Hypergeometric.tenth_zero_mem_hornDomain`,
-  `Hypergeometric.discreteAppellF4₂_one_ne_kampeDeFeriet_at_quarter`.
+* `Papers.arxiv_2402_18931.re_ne_neg_nat_add_ne_zero`,
+  `Papers.arxiv_2402_18931.ascPochhammer_eval_ne_zero_of_add_ne_zero`,
+  `Papers.arxiv_2402_18931.ascPochhammer_eval_ne_zero_of_re_ne_neg_nat`.
+* `Papers.arxiv_2402_18931.discreteAppellF4₁Coeff`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Coeff_def`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Coeff_symm`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Series`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Series_def`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_def`, `Papers.arxiv_2402_18931.discreteAppellF4₁_symm`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_swap`.
+* `Papers.arxiv_2402_18931.discreteAppellF4₂Coeff`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Coeff_def`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Coeff_symm`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Series`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Series_def`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_def`, `Papers.arxiv_2402_18931.discreteAppellF4₂_symm`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_swap`.
+* `Papers.arxiv_2402_18931.discreteAppellF4₁Coeff_zero_zero_eq_appellF4Coeff`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Coeff_zero_eq_appellF4Coeff`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_zero_zero_eq_appellF4`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_one_zero_eq_kampeDeFeriet`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_zero_one_eq_kampeDeFeriet`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_one_one_eq_kampeDeFeriet`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_eq_kampeDeFeriet_split`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_zero_eq_appellF4`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_one_eq_kampeDeFeriet`.
+* `Papers.arxiv_2402_18931.discreteAppellF4₁Coeff_eq_zero_of_t₁_natCast`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Coeff_eq_zero_of_t₂_natCast`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Coeff_eq_zero_of_a_neg_natCast`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Coeff_eq_zero_of_b_neg_natCast`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Coeff_eq_zero_of_t_natCast`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Coeff_eq_zero_of_a_neg_natCast`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Coeff_eq_zero_of_b_neg_natCast`.
+* `Papers.arxiv_2402_18931.bivariateFinsetSum_eq_zero_of_coeff`,
+  `Papers.arxiv_2402_18931.bivariateFinsetSum_mul_deriv_fst`,
+  `Papers.arxiv_2402_18931.bivariateFinsetSum_mul_deriv_snd`,
+  `Papers.arxiv_2402_18931.bivariateFinsetSum_iter_euler_fst`,
+  `Papers.arxiv_2402_18931.bivariateFinsetSum_iter_euler_snd`,
+  `Papers.arxiv_2402_18931.bivariateFinsetSum_pow_mul_iteratedDeriv_fst`,
+  `Papers.arxiv_2402_18931.bivariateFinsetSum_pow_mul_iteratedDeriv_snd`,
+  `Papers.arxiv_2402_18931.iteratedDeriv_cpow_const_of_mem_slitPlane`,
+  `Papers.arxiv_2402_18931.iteratedDeriv_cpow_mul_bivariateFinsetSum_fst`,
+  `Papers.arxiv_2402_18931.iteratedDeriv_cpow_mul_bivariateFinsetSum_snd`,
+  `Papers.arxiv_2402_18931.iteratedDeriv_cpow_mul_bivariateFinsetSum_diag_fst`,
+  `Papers.arxiv_2402_18931.iteratedDeriv_cpow_mul_bivariateFinsetSum_diag_snd`,
+  `Papers.arxiv_2402_18931.discreteTheta_bivariateFinsetSum`.
+* `Papers.arxiv_2402_18931.summable_discreteAppellF4₁_zero_zero`,
+  `Papers.arxiv_2402_18931.summable_discreteAppellF4₂_zero`,
+  `Papers.arxiv_2402_18931.summable_discreteAppellF4₁_of_terminating`,
+  `Papers.arxiv_2402_18931.summable_discreteAppellF4₂_of_terminating`,
+  `Papers.arxiv_2402_18931.not_tendsto_zero_discreteAppellF4₁_term_at_half`,
+  `Papers.arxiv_2402_18931.not_summable_discreteAppellF4₁_at_half`,
+  `Papers.arxiv_2402_18931.not_summable_discreteAppellF4₂_at_half`,
+  `Papers.arxiv_2402_18931.tenth_zero_mem_hornDomain`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_one_ne_kampeDeFeriet_at_quarter`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2402.18931v1`, `namespace Hypergeometric`):
+* `main.tex` (`arXiv:2402.18931v2`, `namespace Papers.arxiv_2402_18931`):
   - Section 1 (`lines 55–63`, , ): `discreteAppellF4₁`,
     `discreteAppellF4₂`, and non-pole bridges.
   - Section 2 (`lines 146–175`): `(0,0)`, `(1,0)`, `(0,1)`, `(1,1)` reductions and splitting.
@@ -89,7 +97,7 @@ functions $\mathcal{F}_4^{(1)}$ and $\mathcal{F}_4^{(2)}$ from Dwivedi and Sahai
 
 ## Formalization Notes
 
-* Section 2 (`lines 186–205`) and Section 6 (`line 632`) of `arXiv:2402.18931v1` claim absolute
+* Section 2 (`lines 186–205`) and Section 6 (`line 632`) of `arXiv:2402.18931v2` claim absolute
   convergence on $\sqrt{|x|} + \sqrt{|y|} < 1$ for all $k, k_1, k_2 \in \mathbb{N}$ and
   $t, t_1, t_2 \in \mathbb{C}$. When $k_1 \ge 1$ and $t_1 \notin \mathbb{N}$ (or $k \ge 1$ and
   $t \notin \mathbb{N}$), $(-t_1)_{mk_1}$ grows super-exponentially, so non-terminating series
@@ -101,11 +109,13 @@ functions $\mathcal{F}_4^{(1)}$ and $\mathcal{F}_4^{(2)}$ from Dwivedi and Sahai
   `discreteAppellF4₂_one_ne_kampeDeFeriet_at_quarter`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
-namespace Hypergeometric
+namespace Papers.arxiv_2402_18931
+
+open Hypergeometric
 
 open Complex Finset Polynomial
 open scoped Nat Topology
@@ -135,13 +145,13 @@ theorem ascPochhammer_eval_ne_zero_of_re_ne_neg_nat {c : ℂ} (hc : ∀ n : ℕ,
 /-! ### 2. Discrete Appell Functions `F₄⁽¹⁾` and `F₄⁽²⁾` -/
 
 /-- Multi-index `(m, n)` coefficient of the first discrete Appell function `F₄⁽¹⁾`. -/
-def discreteAppellF4₁Coeff (a b c₁ c₂ t₁ t₂ : ℂ) (k₁ k₂ m n : ℕ) : ℂ :=
+@[expose] def discreteAppellF4₁Coeff (a b c₁ c₂ t₁ t₂ : ℂ) (k₁ k₂ m n : ℕ) : ℂ :=
   ((ascPochhammer ℂ (m + n)).eval a * (ascPochhammer ℂ (m + n)).eval b *
       ((-1 : ℂ) ^ (m * k₁) * (ascPochhammer ℂ (m * k₁)).eval (-t₁)) *
       ((-1 : ℂ) ^ (n * k₂) * (ascPochhammer ℂ (n * k₂)).eval (-t₂))) /
     ((ascPochhammer ℂ m).eval c₁ * (ascPochhammer ℂ n).eval c₂ * ((m ! : ℂ) * (n ! : ℂ)))
 
-/-- Definitional expansion of `Hypergeometric.discreteAppellF4₁Coeff`. -/
+/-- Definitional expansion of `Papers.arxiv_2402_18931.discreteAppellF4₁Coeff`. -/
 theorem discreteAppellF4₁Coeff_def (a b c₁ c₂ t₁ t₂ : ℂ) (k₁ k₂ m n : ℕ) :
     discreteAppellF4₁Coeff a b c₁ c₂ t₁ t₂ k₁ k₂ m n =
       ((ascPochhammer ℂ (m + n)).eval a * (ascPochhammer ℂ (m + n)).eval b *
@@ -156,46 +166,46 @@ theorem discreteAppellF4₁Coeff_zero_zero (a b c₁ c₂ t₁ t₂ : ℂ) (k₁
     discreteAppellF4₁Coeff a b c₁ c₂ t₁ t₂ k₁ k₂ 0 0 = 1 := by
   simp [discreteAppellF4₁Coeff_def]
 
-/-- Upper-parameter symmetry `a ↔ b` for `Hypergeometric.discreteAppellF4₁Coeff`. -/
+/-- Upper-parameter symmetry `a ↔ b` for `Papers.arxiv_2402_18931.discreteAppellF4₁Coeff`. -/
 theorem discreteAppellF4₁Coeff_symm (a b c₁ c₂ t₁ t₂ : ℂ) (k₁ k₂ m n : ℕ) :
     discreteAppellF4₁Coeff a b c₁ c₂ t₁ t₂ k₁ k₂ m n =
       discreteAppellF4₁Coeff b a c₁ c₂ t₁ t₂ k₁ k₂ m n := by
   simp only [discreteAppellF4₁Coeff_def, mul_comm ((ascPochhammer ℂ (m + n)).eval a)]
 
 /-- Formal bivariate power series in `MvPowerSeries (Fin 2) ℂ` for `F₄⁽¹⁾`. -/
-def discreteAppellF4₁Series (a b c₁ c₂ t₁ t₂ : ℂ) (k₁ k₂ : ℕ) : MvPowerSeries (Fin 2) ℂ :=
+@[expose] def discreteAppellF4₁Series (a b c₁ c₂ t₁ t₂ : ℂ) (k₁ k₂ : ℕ) : MvPowerSeries (Fin 2) ℂ :=
   fun nu ↦ discreteAppellF4₁Coeff a b c₁ c₂ t₁ t₂ k₁ k₂ (nu 0) (nu 1)
 
-/-- Definitional expansion of `Hypergeometric.discreteAppellF4₁Series`. -/
+/-- Definitional expansion of `Papers.arxiv_2402_18931.discreteAppellF4₁Series`. -/
 theorem discreteAppellF4₁Series_def (a b c₁ c₂ t₁ t₂ : ℂ) (k₁ k₂ : ℕ) :
     discreteAppellF4₁Series a b c₁ c₂ t₁ t₂ k₁ k₂ =
       fun nu ↦ discreteAppellF4₁Coeff a b c₁ c₂ t₁ t₂ k₁ k₂ (nu 0) (nu 1) :=
   rfl
 
-/-- Coefficient extraction for `Hypergeometric.discreteAppellF4₁Series`. -/
+/-- Coefficient extraction for `Papers.arxiv_2402_18931.discreteAppellF4₁Series`. -/
 @[simp, grind =]
 theorem coeff_discreteAppellF4₁Series (a b c₁ c₂ t₁ t₂ : ℂ) (k₁ k₂ : ℕ) (nu : Fin 2 →₀ ℕ) :
     MvPowerSeries.coeff nu (discreteAppellF4₁Series a b c₁ c₂ t₁ t₂ k₁ k₂) =
       discreteAppellF4₁Coeff a b c₁ c₂ t₁ t₂ k₁ k₂ (nu 0) (nu 1) :=
   rfl
 
-/-- Constant coefficient of `Hypergeometric.discreteAppellF4₁Series` equals `1`. -/
+/-- Constant coefficient of `Papers.arxiv_2402_18931.discreteAppellF4₁Series` equals `1`. -/
 @[simp, grind =]
 theorem constantCoeff_discreteAppellF4₁Series (a b c₁ c₂ t₁ t₂ : ℂ) (k₁ k₂ : ℕ) :
     MvPowerSeries.constantCoeff (discreteAppellF4₁Series a b c₁ c₂ t₁ t₂ k₁ k₂) = 1 := by
   simp [← MvPowerSeries.coeff_zero_eq_constantCoeff]
 
-/-- Upper-parameter symmetry `a ↔ b` for `Hypergeometric.discreteAppellF4₁Series`. -/
+/-- Upper-parameter symmetry `a ↔ b` for `Papers.arxiv_2402_18931.discreteAppellF4₁Series`. -/
 theorem discreteAppellF4₁Series_symm (a b c₁ c₂ t₁ t₂ : ℂ) (k₁ k₂ : ℕ) :
     discreteAppellF4₁Series a b c₁ c₂ t₁ t₂ k₁ k₂ =
       discreteAppellF4₁Series b a c₁ c₂ t₁ t₂ k₁ k₂ := by
   ext nu; exact discreteAppellF4₁Coeff_symm a b c₁ c₂ t₁ t₂ k₁ k₂ (nu 0) (nu 1)
 
 /-- Complex bivariate series defining the first discrete Appell function `F₄⁽¹⁾`. -/
-def discreteAppellF4₁ (a b c₁ c₂ t₁ t₂ : ℂ) (k₁ k₂ : ℕ) (x y : ℂ) : ℂ :=
+@[expose] def discreteAppellF4₁ (a b c₁ c₂ t₁ t₂ : ℂ) (k₁ k₂ : ℕ) (x y : ℂ) : ℂ :=
   ∑' mn : ℕ × ℕ, discreteAppellF4₁Coeff a b c₁ c₂ t₁ t₂ k₁ k₂ mn.1 mn.2 * x ^ mn.1 * y ^ mn.2
 
-/-- Definitional expansion of `Hypergeometric.discreteAppellF4₁`. -/
+/-- Definitional expansion of `Papers.arxiv_2402_18931.discreteAppellF4₁`. -/
 theorem discreteAppellF4₁_def (a b c₁ c₂ t₁ t₂ : ℂ) (k₁ k₂ : ℕ) (x y : ℂ) :
     discreteAppellF4₁ a b c₁ c₂ t₁ t₂ k₁ k₂ x y =
       ∑' mn : ℕ × ℕ,
@@ -217,7 +227,7 @@ theorem discreteAppellF4₁_zero_zero (a b c₁ c₂ t₁ t₂ : ℂ) (k₁ k₂
     discreteAppellF4₁ a b c₁ c₂ t₁ t₂ k₁ k₂ 0 0 = 1 :=
   tsum_bivariate_zero_zero _ (discreteAppellF4₁Coeff_zero_zero a b c₁ c₂ t₁ t₂ k₁ k₂)
 
-/-- Upper-parameter symmetry `a ↔ b` for `Hypergeometric.discreteAppellF4₁`. -/
+/-- Upper-parameter symmetry `a ↔ b` for `Papers.arxiv_2402_18931.discreteAppellF4₁`. -/
 theorem discreteAppellF4₁_symm (a b c₁ c₂ t₁ t₂ : ℂ) (k₁ k₂ : ℕ) (x y : ℂ) :
     discreteAppellF4₁ a b c₁ c₂ t₁ t₂ k₁ k₂ x y =
       discreteAppellF4₁ b a c₁ c₂ t₁ t₂ k₁ k₂ x y := by
@@ -234,12 +244,12 @@ theorem discreteAppellF4₁_swap (a b c₁ c₂ t₁ t₂ : ℂ) (k₁ k₂ : �
   ring
 
 /-- Multi-index `(m, n)` coefficient of the second discrete Appell function `F₄⁽²⁾`. -/
-def discreteAppellF4₂Coeff (a b c₁ c₂ t : ℂ) (k m n : ℕ) : ℂ :=
+@[expose] def discreteAppellF4₂Coeff (a b c₁ c₂ t : ℂ) (k m n : ℕ) : ℂ :=
   ((ascPochhammer ℂ (m + n)).eval a * (ascPochhammer ℂ (m + n)).eval b *
       ((-1 : ℂ) ^ ((m + n) * k) * (ascPochhammer ℂ ((m + n) * k)).eval (-t))) /
     ((ascPochhammer ℂ m).eval c₁ * (ascPochhammer ℂ n).eval c₂ * ((m ! : ℂ) * (n ! : ℂ)))
 
-/-- Definitional expansion of `Hypergeometric.discreteAppellF4₂Coeff`. -/
+/-- Definitional expansion of `Papers.arxiv_2402_18931.discreteAppellF4₂Coeff`. -/
 theorem discreteAppellF4₂Coeff_def (a b c₁ c₂ t : ℂ) (k m n : ℕ) :
     discreteAppellF4₂Coeff a b c₁ c₂ t k m n =
       ((ascPochhammer ℂ (m + n)).eval a * (ascPochhammer ℂ (m + n)).eval b *
@@ -253,44 +263,44 @@ theorem discreteAppellF4₂Coeff_zero_zero (a b c₁ c₂ t : ℂ) (k : ℕ) :
     discreteAppellF4₂Coeff a b c₁ c₂ t k 0 0 = 1 := by
   simp [discreteAppellF4₂Coeff_def]
 
-/-- Upper-parameter symmetry `a ↔ b` for `Hypergeometric.discreteAppellF4₂Coeff`. -/
+/-- Upper-parameter symmetry `a ↔ b` for `Papers.arxiv_2402_18931.discreteAppellF4₂Coeff`. -/
 theorem discreteAppellF4₂Coeff_symm (a b c₁ c₂ t : ℂ) (k m n : ℕ) :
     discreteAppellF4₂Coeff a b c₁ c₂ t k m n = discreteAppellF4₂Coeff b a c₁ c₂ t k m n := by
   simp only [discreteAppellF4₂Coeff_def, mul_comm ((ascPochhammer ℂ (m + n)).eval a)]
 
 /-- Formal bivariate power series in `MvPowerSeries (Fin 2) ℂ` for `F₄⁽²⁾`. -/
-def discreteAppellF4₂Series (a b c₁ c₂ t : ℂ) (k : ℕ) : MvPowerSeries (Fin 2) ℂ :=
+@[expose] def discreteAppellF4₂Series (a b c₁ c₂ t : ℂ) (k : ℕ) : MvPowerSeries (Fin 2) ℂ :=
   fun nu ↦ discreteAppellF4₂Coeff a b c₁ c₂ t k (nu 0) (nu 1)
 
-/-- Definitional expansion of `Hypergeometric.discreteAppellF4₂Series`. -/
+/-- Definitional expansion of `Papers.arxiv_2402_18931.discreteAppellF4₂Series`. -/
 theorem discreteAppellF4₂Series_def (a b c₁ c₂ t : ℂ) (k : ℕ) :
     discreteAppellF4₂Series a b c₁ c₂ t k =
       fun nu ↦ discreteAppellF4₂Coeff a b c₁ c₂ t k (nu 0) (nu 1) :=
   rfl
 
-/-- Coefficient extraction for `Hypergeometric.discreteAppellF4₂Series`. -/
+/-- Coefficient extraction for `Papers.arxiv_2402_18931.discreteAppellF4₂Series`. -/
 @[simp, grind =]
 theorem coeff_discreteAppellF4₂Series (a b c₁ c₂ t : ℂ) (k : ℕ) (nu : Fin 2 →₀ ℕ) :
     MvPowerSeries.coeff nu (discreteAppellF4₂Series a b c₁ c₂ t k) =
       discreteAppellF4₂Coeff a b c₁ c₂ t k (nu 0) (nu 1) :=
   rfl
 
-/-- Constant coefficient of `Hypergeometric.discreteAppellF4₂Series` equals `1`. -/
+/-- Constant coefficient of `Papers.arxiv_2402_18931.discreteAppellF4₂Series` equals `1`. -/
 @[simp, grind =]
 theorem constantCoeff_discreteAppellF4₂Series (a b c₁ c₂ t : ℂ) (k : ℕ) :
     MvPowerSeries.constantCoeff (discreteAppellF4₂Series a b c₁ c₂ t k) = 1 := by
   simp [← MvPowerSeries.coeff_zero_eq_constantCoeff]
 
-/-- Upper-parameter symmetry `a ↔ b` for `Hypergeometric.discreteAppellF4₂Series`. -/
+/-- Upper-parameter symmetry `a ↔ b` for `Papers.arxiv_2402_18931.discreteAppellF4₂Series`. -/
 theorem discreteAppellF4₂Series_symm (a b c₁ c₂ t : ℂ) (k : ℕ) :
     discreteAppellF4₂Series a b c₁ c₂ t k = discreteAppellF4₂Series b a c₁ c₂ t k := by
   ext nu; exact discreteAppellF4₂Coeff_symm a b c₁ c₂ t k (nu 0) (nu 1)
 
 /-- Complex bivariate series defining the second discrete Appell function `F₄⁽²⁾`. -/
-def discreteAppellF4₂ (a b c₁ c₂ t : ℂ) (k : ℕ) (x y : ℂ) : ℂ :=
+@[expose] def discreteAppellF4₂ (a b c₁ c₂ t : ℂ) (k : ℕ) (x y : ℂ) : ℂ :=
   ∑' mn : ℕ × ℕ, discreteAppellF4₂Coeff a b c₁ c₂ t k mn.1 mn.2 * x ^ mn.1 * y ^ mn.2
 
-/-- Definitional expansion of `Hypergeometric.discreteAppellF4₂`. -/
+/-- Definitional expansion of `Papers.arxiv_2402_18931.discreteAppellF4₂`. -/
 theorem discreteAppellF4₂_def (a b c₁ c₂ t : ℂ) (k : ℕ) (x y : ℂ) :
     discreteAppellF4₂ a b c₁ c₂ t k x y =
       ∑' mn : ℕ × ℕ, discreteAppellF4₂Coeff a b c₁ c₂ t k mn.1 mn.2 * x ^ mn.1 * y ^ mn.2 :=
@@ -302,7 +312,7 @@ theorem discreteAppellF4₂_zero_zero (a b c₁ c₂ t : ℂ) (k : ℕ) :
     discreteAppellF4₂ a b c₁ c₂ t k 0 0 = 1 :=
   tsum_bivariate_zero_zero _ (discreteAppellF4₂Coeff_zero_zero a b c₁ c₂ t k)
 
-/-- Upper-parameter symmetry `a ↔ b` for `Hypergeometric.discreteAppellF4₂`. -/
+/-- Upper-parameter symmetry `a ↔ b` for `Papers.arxiv_2402_18931.discreteAppellF4₂`. -/
 theorem discreteAppellF4₂_symm (a b c₁ c₂ t : ℂ) (k : ℕ) (x y : ℂ) :
     discreteAppellF4₂ a b c₁ c₂ t k x y = discreteAppellF4₂ b a c₁ c₂ t k x y := by
   simp only [discreteAppellF4₂_def, discreteAppellF4₂Coeff_symm a b]
@@ -1360,4 +1370,4 @@ theorem discreteAppellF4₂_one_ne_kampeDeFeriet_at_quarter :
     norm_num [ascPochhammer_succ_right]
   rw [hL, hR]; norm_num
 
-end Hypergeometric
+end Papers.arxiv_2402_18931

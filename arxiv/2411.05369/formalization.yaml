@@ -23,9 +23,9 @@ sources:
     url: "https://arxiv.org/abs/2411.05369"
     source_category: "arxiv"
     arxiv: "2411.05369"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2024-11-08"
-    updated_date: "2024-11-08"
+    updated_date: "2025-02-03"
     venue: "arXiv math.PR (2024)"
 
 classification:

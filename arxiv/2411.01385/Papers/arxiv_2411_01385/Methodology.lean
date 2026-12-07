@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Sheng Tan, "Optimal Cosine Polynomials
-   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v1, https://arxiv.org/abs/2411.01385v1.
+   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v2, https://arxiv.org/abs/2411.01385v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -56,38 +56,38 @@ problem for the Riemann zeta zero-free region into finite-dimensional nonlinear 
 
 ## Source correspondence
 
-* `arXiv:2411.01385v1`, Section 1 (`\label{eq1.1}`, lines 153--165):
+* `arXiv:2411.01385v2`, Section 1 (`\label{eq1.1}`, lines 153--165):
   `cosineCoeff_one_le_fejerBound_mul`, `normalizedCosinePolySet_nonempty`, `VConst_eq_sInf_chi`.
-* `arXiv:2411.01385v1`, Section 3 (`\label{th3.1}`,
+* `arXiv:2411.01385v2`, Section 3 (`\label{th3.1}`,
   lines 707--765):
   `fejerAutocorr`, `fejerCosinePoly`, `exists_fejerRiesz_cosine_factorization`,
   `not_fejerRiesz_unscaled_autocorr`, `fejerObj`, `fejerSubproblem`, `problemP1`,
   `exists_isMinOn_of_isCompact_nonempty`, `isCompact_feasibleSet_fejerSubproblem`,
   `chi_eq_optVal_problemP1`, `optVal_fejerSubproblem_le_chi`,
   `optVal_fejerSubproblem_eq_chi_of_isMinOn`.
-* `arXiv:2411.01385v1`, Section 3.1 (`\label{p3.2}`, lines 767--806):
+* `arXiv:2411.01385v2`, Section 3.1 (`\label{p3.2}`, lines 767--806):
   `paperProgram`, `HasPaperSlater`, `HasPaperSlaterInequalities`,
   `hasLICQ_paperProgram_iff_gradient`, `exists_paper_kkt_of_isLocalMinOn_hasLICQ`,
   `exists_paper_kkt_of_isLocalMinOn_contDiffAt`, `exists_kkt_counterexample_dependent_eqCon`.
-* `arXiv:2411.01385v1`, Section 3.2 (`\label{th3.4}`, lines 807--853):
+* `arXiv:2411.01385v2`, Section 3.2 (`\label{th3.4}`, lines 807--853):
   `quadViolation_paperProgram`, `tendsto_paperPenaltyValOn_of_isCompact`,
   `tendsto_paperPenalty_of_isCompact`, `exists_paperPenalty_noncompact_counterexample`,
   `tendsto_quadPenaltyVal_fejerSubproblem`.
-* `arXiv:2411.01385v1`, Section 3.3 (General Procedure, lines 855--904):
+* `arXiv:2411.01385v2`, Section 3.3 (General Procedure, lines 855--904):
   `mem_feasibleSet_active_fejerSubproblem`, `optVal_fejerSubproblem_eq_sInf_activeSet`,
   `le_optVal_fejerSubproblem_of_forall_powerset`, `stationarity_of_tendsto_penalty_multipliers`.
 
 ## Formalization Notes
 
-* Section 3, `\label{th3.1}` (`arXiv:2411.01385v1`, lines 716--719): the displayed autocorrelation
+* Section 3, `\label{th3.1}` (`arXiv:2411.01385v2`, lines 716--719): the displayed autocorrelation
   formula $b_j = \sum_{k=0}^{n-j} \alpha_k \alpha_{k+j}$ for $1 \le j \le n$ omits the factor of
   $2$ (used with the factor of $2$ on lines 733--735). Refuted at $n = 1$ by
   `not_fejerRiesz_unscaled_autocorr` and repaired in `exists_fejerRiesz_cosine_factorization`.
-* Section 3.1, `\label{th3.3}` (`arXiv:2411.01385v1`, lines 788--797): linear independence is stated
+* Section 3.1, `\label{th3.3}` (`arXiv:2411.01385v2`, lines 788--797): linear independence is stated
   only on $\nabla g_i(\overline{\mathbf{x}})$ rather than jointly on equality and active inequality
   constraint gradients (LICQ). Refuted on `ℝ¹` by `exists_kkt_counterexample_dependent_eqCon` and
   repaired under LICQ in `exists_paper_kkt_of_isLocalMinOn_hasLICQ`.
-* Section 3.2, `\label{th3.4}` (`arXiv:2411.01385v1`, lines 835--853): global penalty convergence
+* Section 3.2, `\label{th3.4}` (`arXiv:2411.01385v2`, lines 835--853): global penalty convergence
   over $\mathbb{R}^n$ is asserted assuming only penalty-subproblem attainment without compactness
   or coercivity. Refuted on `ℝ¹` by `exists_paperPenalty_noncompact_counterexample` and repaired on
   compact domains (`tendsto_paperPenalty_of_isCompact`) and unconditionally on $\mathbb{R}^{n+1}$

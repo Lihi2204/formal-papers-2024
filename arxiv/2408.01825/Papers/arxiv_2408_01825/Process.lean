@@ -78,7 +78,7 @@ Model definitions and pathwise structure for Section 1 of Marchione and Orsinghe
   - Support square `S_{ct}` and boundary `∂S_{ct}` (Section 1, p. 3):
     `supportSquare`, `interiorDiamond`, `boundarySquare`,
     `mem_supportSquare_iff_abs_add_abs_le`, `mem_boundarySquare_iff`.
-  - Decomposition `X(t) = U(t) + V(t)`, `Y(t) = U(t) - V(t)` (Eq. `\label{introdecomp}`) and
+  - Decomposition `X(t) = U(t) + V(t)`, `Y(t) = U(t) - V(t)` (Eq. (1)) and
     vertical occupation time `T(t)` (Section 1, p. 4):
     `posX_eq_telegraphU_add_telegraphV`, `posY_eq_telegraphU_sub_telegraphV`,
     `verticalTime_eq_half_add_telegraph`.
@@ -88,7 +88,7 @@ Model definitions and pathwise structure for Section 1 of Marchione and Orsinghe
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -146,6 +146,16 @@ def directionGenerator (lam p : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
     | 0, 3 | 3, 0 | 1, 2 | 2, 1 => lam * (1 - p)
     | _, _ => 0
 
+/-- Definitional unfolding of `directionGenerator`. -/
+theorem directionGenerator_def (lam p : ℝ) :
+    directionGenerator lam p =
+      Matrix.of fun i j ↦
+        match i.val, j.val with
+        | 0, 0 | 1, 1 | 2, 2 | 3, 3 => -lam
+        | 0, 1 | 1, 0 | 2, 3 | 3, 2 => lam * p
+        | 0, 3 | 3, 0 | 1, 2 | 2, 1 => lam * (1 - p)
+        | _, _ => 0 := by rfl
+
 /-- The generator matrix `G` is symmetric (`Gᵀ = G`). -/
 theorem directionGenerator_transpose (lam p : ℝ) :
     (directionGenerator lam p)ᵀ = directionGenerator lam p := by
@@ -174,21 +184,21 @@ def supportSquare (r : ℝ) : Set (ℝ × ℝ) :=
   {q : ℝ × ℝ | |q.1 + q.2| ≤ r ∧ |q.1 - q.2| ≤ r}
 
 theorem supportSquare_def (r : ℝ) :
-    supportSquare r = {q : ℝ × ℝ | |q.1 + q.2| ≤ r ∧ |q.1 - q.2| ≤ r} := rfl
+    supportSquare r = {q : ℝ × ℝ | |q.1 + q.2| ≤ r ∧ |q.1 - q.2| ≤ r} := by rfl
 
 /-- The open interior diamond `{(x, y) ∈ ℝ² : |x| + |y| < r}` of `S_r`. -/
 def interiorDiamond (r : ℝ) : Set (ℝ × ℝ) :=
   {q : ℝ × ℝ | |q.1| + |q.2| < r}
 
 theorem interiorDiamond_def (r : ℝ) :
-    interiorDiamond r = {q : ℝ × ℝ | |q.1| + |q.2| < r} := rfl
+    interiorDiamond r = {q : ℝ × ℝ | |q.1| + |q.2| < r} := by rfl
 
 /-- The boundary `∂S_r = frontier (supportSquare r)` of the support square. -/
 def boundarySquare (r : ℝ) : Set (ℝ × ℝ) :=
   frontier (supportSquare r)
 
 theorem boundarySquare_def (r : ℝ) :
-    boundarySquare r = frontier (supportSquare r) := rfl
+    boundarySquare r = frontier (supportSquare r) := by rfl
 
 /-- Equivalence `|x + y| ≤ r ∧ |x - y| ≤ r ↔ |x| + |y| ≤ r`. -/
 theorem mem_supportSquare_iff_abs_add_abs_le {r : ℝ} {q : ℝ × ℝ} :
@@ -275,10 +285,10 @@ def signVal (b : Bool) : ℝ :=
   if b then 1 else -1
 
 @[simp]
-theorem signVal_true : signVal true = 1 := rfl
+theorem signVal_true : signVal true = 1 := by rfl
 
 @[simp]
-theorem signVal_false : signVal false = -1 := rfl
+theorem signVal_false : signVal false = -1 := by rfl
 
 @[simp]
 theorem abs_signVal (b : Bool) : |signVal b| = 1 := by
@@ -300,15 +310,15 @@ def dirToSigns : Fin 4 ≃ Bool × Bool where
   left_inv j := by fin_cases j <;> rfl
   right_inv s := by rcases s with ⟨_ | _, _ | _⟩ <;> rfl
 
-@[simp] theorem dirToSigns_zero : dirToSigns 0 = (true, true) := rfl
-@[simp] theorem dirToSigns_one : dirToSigns 1 = (true, false) := rfl
-@[simp] theorem dirToSigns_two : dirToSigns 2 = (false, false) := rfl
-@[simp] theorem dirToSigns_three : dirToSigns 3 = (false, true) := rfl
+@[simp] theorem dirToSigns_zero : dirToSigns 0 = (true, true) := by rfl
+@[simp] theorem dirToSigns_one : dirToSigns 1 = (true, false) := by rfl
+@[simp] theorem dirToSigns_two : dirToSigns 2 = (false, false) := by rfl
+@[simp] theorem dirToSigns_three : dirToSigns 3 = (false, true) := by rfl
 
-@[simp] theorem dirToSigns_symm_tt : dirToSigns.symm (true, true) = 0 := rfl
-@[simp] theorem dirToSigns_symm_tf : dirToSigns.symm (true, false) = 1 := rfl
-@[simp] theorem dirToSigns_symm_ff : dirToSigns.symm (false, false) = 2 := rfl
-@[simp] theorem dirToSigns_symm_ft : dirToSigns.symm (false, true) = 3 := rfl
+@[simp] theorem dirToSigns_symm_tt : dirToSigns.symm (true, true) = 0 := by rfl
+@[simp] theorem dirToSigns_symm_tf : dirToSigns.symm (true, false) = 1 := by rfl
+@[simp] theorem dirToSigns_symm_ff : dirToSigns.symm (false, false) = 2 := by rfl
+@[simp] theorem dirToSigns_symm_ft : dirToSigns.symm (false, true) = 3 := by rfl
 
 /-- Sum of coordinates `(d_j)_1 + (d_j)_2` equals `signVal (dirToSigns j).1`. -/
 theorem direction_fst_add_snd (j : Fin 4) :
@@ -336,7 +346,7 @@ def initDirMeasure : Measure (Fin 4) :=
   (4 : ℝ≥0∞)⁻¹ • Measure.count
 
 /-- Definitional unfolding of `initDirMeasure`. -/
-theorem initDirMeasure_def : initDirMeasure = (4 : ℝ≥0∞)⁻¹ • Measure.count := rfl
+theorem initDirMeasure_def : initDirMeasure = (4 : ℝ≥0∞)⁻¹ • Measure.count := by rfl
 
 instance : IsProbabilityMeasure initDirMeasure where
   measure_univ := by
@@ -353,7 +363,7 @@ def coinMeasure (p : ℝ) : Measure Bool :=
 theorem coinMeasure_def (p : ℝ) :
     coinMeasure p =
       bernoulliMeasure true false
-        ⟨min (max p 0) 1, ⟨le_min (le_max_right _ _) zero_le_one, min_le_right _ _⟩⟩ := rfl
+        ⟨min (max p 0) 1, ⟨le_min (le_max_right _ _) zero_le_one, min_le_right _ _⟩⟩ := by rfl
 
 instance (p : ℝ) : IsProbabilityMeasure (coinMeasure p) := by
   unfold coinMeasure
@@ -372,7 +382,7 @@ theorem motionMeasure_def (lam p t : ℝ) :
       initDirMeasure.prod
         ((poissonMeasure (lam * t).toNNReal).prod
           (Measure.infinitePi fun _ : ℕ ↦
-            (TauCeti.Probability.uniformMeasure 0 t).prod (coinMeasure p))) := rfl
+            (TauCeti.Probability.uniformMeasure 0 t).prod (coinMeasure p))) := by rfl
 
 /-- `motionMeasure lam p t` is a probability measure whenever `0 < t`. -/
 theorem isProbabilityMeasure_motionMeasure (lam p : ℝ) {t : ℝ} (ht : 0 < t) :
@@ -390,7 +400,7 @@ def plusCountAt (s : ℝ) (ω : MotionSampleSpace) : ℕ :=
 
 theorem plusCountAt_def (s : ℝ) (ω : MotionSampleSpace) :
     plusCountAt s ω =
-      ((Finset.range ω.2.1).filter fun k ↦ !(ω.2.2 k).2 ∧ (ω.2.2 k).1 ≤ s).card := rfl
+      ((Finset.range ω.2.1).filter fun k ↦ !(ω.2.2 k).2 ∧ (ω.2.2 k).1 ≤ s).card := by rfl
 
 /-- Number of `-`-channel switches (`B_k = true`, rate `λ p`) up to time `s`. -/
 def minusCountAt (s : ℝ) (ω : MotionSampleSpace) : ℕ :=
@@ -398,29 +408,37 @@ def minusCountAt (s : ℝ) (ω : MotionSampleSpace) : ℕ :=
 
 theorem minusCountAt_def (s : ℝ) (ω : MotionSampleSpace) :
     minusCountAt s ω =
-      ((Finset.range ω.2.1).filter fun k ↦ (ω.2.2 k).2 ∧ (ω.2.2 k).1 ≤ s).card := rfl
+      ((Finset.range ω.2.1).filter fun k ↦ (ω.2.2 k).2 ∧ (ω.2.2 k).1 ≤ s).card := by rfl
 
 /-- Diagonal `+`-velocity sign `σ_+(s) ∈ {-1, +1}` at time `s`. -/
 def plusSign (s : ℝ) (ω : MotionSampleSpace) : ℝ :=
   signVal (dirToSigns ω.1).1 * (-1 : ℝ) ^ plusCountAt s ω
 
 theorem plusSign_def (s : ℝ) (ω : MotionSampleSpace) :
-    plusSign s ω = signVal (dirToSigns ω.1).1 * (-1 : ℝ) ^ plusCountAt s ω := rfl
+    plusSign s ω = signVal (dirToSigns ω.1).1 * (-1 : ℝ) ^ plusCountAt s ω := by rfl
 
 /-- Diagonal `-`-velocity sign `σ_-(s) ∈ {-1, +1}` at time `s`. -/
 def minusSign (s : ℝ) (ω : MotionSampleSpace) : ℝ :=
   signVal (dirToSigns ω.1).2 * (-1 : ℝ) ^ minusCountAt s ω
 
 theorem minusSign_def (s : ℝ) (ω : MotionSampleSpace) :
-    minusSign s ω = signVal (dirToSigns ω.1).2 * (-1 : ℝ) ^ minusCountAt s ω := rfl
+    minusSign s ω = signVal (dirToSigns ω.1).2 * (-1 : ℝ) ^ minusCountAt s ω := by rfl
 
 /-- Boolean state of the `+`-channel at time `s`. -/
 def plusBool (s : ℝ) (ω : MotionSampleSpace) : Bool :=
   xor (dirToSigns ω.1).1 (decide (Odd (plusCountAt s ω)))
 
+/-- Definitional unfolding of `plusBool`. -/
+theorem plusBool_def (s : ℝ) (ω : MotionSampleSpace) :
+    plusBool s ω = xor (dirToSigns ω.1).1 (decide (Odd (plusCountAt s ω))) := by rfl
+
 /-- Boolean state of the `-`-channel at time `s`. -/
 def minusBool (s : ℝ) (ω : MotionSampleSpace) : Bool :=
   xor (dirToSigns ω.1).2 (decide (Odd (minusCountAt s ω)))
+
+/-- Definitional unfolding of `minusBool`. -/
+theorem minusBool_def (s : ℝ) (ω : MotionSampleSpace) :
+    minusBool s ω = xor (dirToSigns ω.1).2 (decide (Odd (minusCountAt s ω))) := by rfl
 
 private lemma signVal_xor_odd (b : Bool) (n : ℕ) :
     signVal (xor b (decide (Odd n))) = signVal b * (-1 : ℝ) ^ n := by
@@ -436,12 +454,12 @@ def directionAt (s : ℝ) (ω : MotionSampleSpace) : Fin 4 :=
   dirToSigns.symm (plusBool s ω, minusBool s ω)
 
 theorem directionAt_def (s : ℝ) (ω : MotionSampleSpace) :
-    directionAt s ω = dirToSigns.symm (plusBool s ω, minusBool s ω) := rfl
+    directionAt s ω = dirToSigns.symm (plusBool s ω, minusBool s ω) := by rfl
 
 @[simp]
 theorem dirToSigns_directionAt (s : ℝ) (ω : MotionSampleSpace) :
-    dirToSigns (directionAt s ω) = (plusBool s ω, minusBool s ω) :=
-  dirToSigns.apply_symm_apply _
+    dirToSigns (directionAt s ω) = (plusBool s ω, minusBool s ω) := by
+  exact dirToSigns.apply_symm_apply _
 
 /-- When no direction switches occur (`N(t) = 0`), `D(s) = D(0)` for all `s`. -/
 theorem directionAt_eq_of_no_switches {ω : MotionSampleSpace} (h0 : ω.2.1 = 0) (s : ℝ) :
@@ -454,7 +472,7 @@ def telegraphU (c t : ℝ) (ω : MotionSampleSpace) : ℝ :=
   (c / 2) * ∫ s in (0 : ℝ)..t, plusSign s ω
 
 theorem telegraphU_def (c t : ℝ) (ω : MotionSampleSpace) :
-    telegraphU c t ω = (c / 2) * ∫ s in (0 : ℝ)..t, plusSign s ω := rfl
+    telegraphU c t ω = (c / 2) * ∫ s in (0 : ℝ)..t, plusSign s ω := by rfl
 
 /-- Second coupled 1D telegraph process `V(t) = (c / 2) ∫_0^t σ_-(s) ds` (intensity `λ p`,
 speed `c / 2`). -/
@@ -462,21 +480,21 @@ def telegraphV (c t : ℝ) (ω : MotionSampleSpace) : ℝ :=
   (c / 2) * ∫ s in (0 : ℝ)..t, minusSign s ω
 
 theorem telegraphV_def (c t : ℝ) (ω : MotionSampleSpace) :
-    telegraphV c t ω = (c / 2) * ∫ s in (0 : ℝ)..t, minusSign s ω := rfl
+    telegraphV c t ω = (c / 2) * ∫ s in (0 : ℝ)..t, minusSign s ω := by rfl
 
 /-- Horizontal coordinate `X(t) = c ∫_0^t (d_{D(s)})_1 ds` of the planar random motion. -/
 def posX (c t : ℝ) (ω : MotionSampleSpace) : ℝ :=
   c * ∫ s in (0 : ℝ)..t, (direction (directionAt s ω)).1
 
 theorem posX_def (c t : ℝ) (ω : MotionSampleSpace) :
-    posX c t ω = c * ∫ s in (0 : ℝ)..t, (direction (directionAt s ω)).1 := rfl
+    posX c t ω = c * ∫ s in (0 : ℝ)..t, (direction (directionAt s ω)).1 := by rfl
 
 /-- Vertical coordinate `Y(t) = c ∫_0^t (d_{D(s)})_2 ds` of the planar random motion. -/
 def posY (c t : ℝ) (ω : MotionSampleSpace) : ℝ :=
   c * ∫ s in (0 : ℝ)..t, (direction (directionAt s ω)).2
 
 theorem posY_def (c t : ℝ) (ω : MotionSampleSpace) :
-    posY c t ω = c * ∫ s in (0 : ℝ)..t, (direction (directionAt s ω)).2 := rfl
+    posY c t ω = c * ∫ s in (0 : ℝ)..t, (direction (directionAt s ω)).2 := by rfl
 
 /-- Time `T(t) = ∫_0^t 1_{D(s) ∈ {d_1, d_3}} ds` spent moving vertically during `[0, t]`. -/
 def verticalTime (t : ℝ) (ω : MotionSampleSpace) : ℝ :=
@@ -484,7 +502,7 @@ def verticalTime (t : ℝ) (ω : MotionSampleSpace) : ℝ :=
 
 theorem verticalTime_def (t : ℝ) (ω : MotionSampleSpace) :
     verticalTime t ω =
-      ∫ s in (0 : ℝ)..t, if directionAt s ω = 1 ∨ directionAt s ω = 3 then (1 : ℝ) else 0 := rfl
+      ∫ s in (0 : ℝ)..t, if directionAt s ω = 1 ∨ directionAt s ω = 3 then (1 : ℝ) else 0 := by rfl
 
 private lemma norm_plusSign (s : ℝ) (ω : MotionSampleSpace) : ‖plusSign s ω‖ = 1 := by
   simp [plusSign]

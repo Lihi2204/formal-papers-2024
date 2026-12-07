@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Emelyanov, Nazife Erkursun-Ozcan,
    Svetlana Gorokhova, "Collective order boundedness of sets of operators between ordered vector
-   spaces", arXiv:2410.17030 (v1), https://arxiv.org/abs/2410.17030v1. Original paper copyright
+   spaces", arXiv:2410.17030 (v4), https://arxiv.org/abs/2410.17030v4. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Calculus.ContinuousMap.Basic
 /-!
 # Collective Order Boundedness and Continuity Between Ordered Vector Spaces
 
-This module formalizes the first half of the main results of `arXiv:2410.17030v1`: the collective
+This module formalizes the first half of the main results of `arXiv:2410.17030v4`: the collective
 Abramovich--Sirotkin theorem (`L_oc ⊆ L_ob`), the coincidence of collectively `ru`-continuous and
 collectively order bounded operator families (`L_ruc = L_ob`), the normality criterion
 (`L_aob ⊆ L_onb`), and the two sharpness counterexamples (`ℝ ×ₗ ℝ → ℝ × ℝ` and `C¹[0, 1]`). All
@@ -58,21 +58,21 @@ results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Q
 
 ## Source correspondence
 
-- `Theorem 2.1` (`arXiv:2410.17030v1`, lines 192–217):
+- `Theorem 2.1` (`arXiv:2410.17030v4`, lines 192–217):
   `isCollOrderBounded_of_isCollOrderContinuous`.
-- `Corollary 2.2` (`arXiv:2410.17030v1`, lines 222–224):
+- `Corollary 2.2` (`arXiv:2410.17030v4`, lines 222–224):
   `isOrderBoundedOp_of_isOrderContinuousOp`.
-- `Example 2.3` (`arXiv:2410.17030v1`, lines 230–243):
+- `Example 2.3` (`arXiv:2410.17030v4`, lines 230–243):
   `lexIdToProd`, `isGeneratingCone_lex`, `not_isArchimedeanOrderedSpace_lex`,
   `not_isOrderBoundedOp_lexIdToProd`, `isOrderContinuousOp_lexIdToProd`.
-- `Theorem 2.4` (`arXiv:2410.17030v1`, lines 253–288):
+- `Theorem 2.4` (`arXiv:2410.17030v4`, lines 253–288):
   `isCollOrderBounded_of_isCollRuContinuous` (part i),
   `isCollRuContinuous_of_isCollOrderBounded` (part ii).
-- `Corollary 2.5` (`arXiv:2410.17030v1`, lines 290–292):
+- `Corollary 2.5` (`arXiv:2410.17030v4`, lines 290–292):
   `isOrderBoundedOp_iff_isRuContinuousOp`.
-- `Proposition 2.6` (`arXiv:2410.17030v1`, lines 298–309):
+- `Proposition 2.6` (`arXiv:2410.17030v4`, lines 298–309):
   `isCollOrderToNormBounded_of_isCollAlmostOrderBounded`.
-- `Example 2.7` (`arXiv:2410.17030v1`, lines 314–318):
+- `Example 2.7` (`arXiv:2410.17030v4`, lines 314–318):
   `C1UnitInterval`, `C1UnitInterval.hasDerivWithinAt`, `isClosed_nonneg_c1UnitInterval`,
   `isGeneratingCone_c1UnitInterval`, `c1Monomial`, `not_isNormalCone_c1UnitInterval`,
   `isOrderBoundedOp_id_c1UnitInterval`, `isCollAlmostOrderBounded_id_c1UnitInterval`,

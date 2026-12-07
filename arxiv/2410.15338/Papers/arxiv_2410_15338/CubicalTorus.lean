@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timoteo Carletti, Lorenzo Giambagli,
    Riccardo Muolo, Ginestra Bianconi, "Global Topological Dirac Synchronization",
-   arXiv:2410.15338 (v1), https://arxiv.org/abs/2410.15338, DOI:
+   arXiv:2410.15338 (v2), https://arxiv.org/abs/2410.15338, DOI:
    https://doi.org/10.1088/2632-072X/add0fe. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import TauCeti.Analysis.SpecialFunctions.Exp.Periodic
 
 This module formalizes the arbitrary-`K` periodic cubical torus complex and discrete `2`-torus
 Fourier eigenbasis machinery for Carletti–Giambagli–Muolo–Bianconi, *Global Topological Dirac
-Synchronization* (`arXiv:2410.15338v1`), under standard Lean axioms.
+Synchronization* (`arXiv:2410.15338v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Synchronization* (`arXiv:2410.15338v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `Global_Dirac_resubmission_final.tex` (`arXiv:2410.15338v1`):
+- `Global_Dirac_resubmission_final.tex` (`arXiv:2410.15338v2`):
   Sec. 1 (`\label{sec:sccomplexes}`, L88–89), Sec. 4.1 (`\label{eq:Bk}`, L148–165),
   Sec. 6.2 (`\label{sec:cond}`, L366–378), Sec. 7.3 (`\label{sec:w2sc}`, L694–696),
   Conclusions (L738–740), and App. E (`k_x, k_y`, L981–999).

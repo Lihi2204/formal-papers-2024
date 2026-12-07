@@ -10,19 +10,21 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2412_10201.AsymptoticNSA
 public import Papers.arxiv_2412_10201.ExpansivitySup
 public import Papers.arxiv_2412_10201.SelfSimilarMetric
-public import Papers.arxiv_2412_10201.UtzSchwartzman
+
+import Papers.arxiv_2412_10201.UtzSchwartzman
 
 /-!
 # Converse Hyperbolic Decay and `λ = 1` Sharpness Witness
 
-This module formalizes Theorem `\ref{Reciproco}` from Section 6 of Alfonso Artigue, Luis Ferrari,
+This module formalizes Theorem 6.4 from Section 6 of Alfonso Artigue, Luis Ferrari,
 and Jorge Groisman, *Nonstandard analysis of asymptotic points of expansive systems*
-(`arXiv:2412.10201`, CC0 1.0), together with the local-Lipschitz converse engine used by the
+(`arXiv:2412.10201v1`, CC0 1.0), together with the local-Lipschitz converse engine used by the
 self-similar main characterization and the `λ = 1` sharpness counterexample:
 
-1. **Local-Lipschitz and bi-Lipschitz converse decay (`Theorem \ref{Reciproco}`)**:
+1. **Local-Lipschitz and bi-Lipschitz converse decay (Theorem 6.4)**:
    on a nontrivial compact metric space, if `f` is two-sided expansive with constant `c`,
    satisfies the local Lipschitz bound `max (dist (f u) (f v)) (dist (f.symm u) (f.symm v)) ≤
    lam * dist u v` on pairs with `dist u v ≤ c` (in particular, if `dist` is globally bi-Lipschitz
@@ -32,7 +34,7 @@ self-similar main characterization and the `λ = 1` sharpness counterexample:
    `hasDoublyAsymptoticPts_of_isBiLipschitzMetric_of_starExpansivitySup_lt`).
 2. **Sharpness of `1 < lam`**:
    `exists_counterexample_reciproco_biLipschitz_one` constructs a discrete two-point identity system
-   satisfying all unrefined hypotheses of Theorem `\ref{Reciproco}` at `lam = 1` without doubly
+   satisfying all unrefined hypotheses of Theorem 6.4 at `lam = 1` without doubly
    asymptotic points.
 
 ## Main declarations
@@ -41,26 +43,26 @@ self-similar main characterization and the `λ = 1` sharpness counterexample:
   converse decay implication under local `lam`-Lipschitz expansion on `dist u v ≤ c`.
 - `hasDoublyAsymptoticPts_of_isBiLipschitzMetric_of_starExpansivitySup_lt`:
   existence of doubly asymptotic points from bi-Lipschitz exponential decay (`1 < lam`) at an
-  infinite nonstandard natural number `N` (`\ref{Reciproco}`).
+  infinite nonstandard natural number `N` (Theorem 6.4).
 - `exists_counterexample_reciproco_biLipschitz_one`:
   sharpness witness on `Fin 2` showing `1 < lam` cannot be weakened to `lam = 1`.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2412.10201v1`):
-- §6 Theorem `\ref{Reciproco}` (lines 833–952):
+- §6 Theorem 6.4 (lines 833–952):
   `hasDoublyAsymptoticPts_of_isBiLipschitzMetric_of_starExpansivitySup_lt` and the `lam = 1`
   counterexample `exists_counterexample_reciproco_biLipschitz_one`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_10201
 
 open Filter Dynamics Hyperreal Metric
 open scoped Topology
 
-/-! ### 1. Converse exponential decay from local Lipschitz growth (`Theorem \ref{Reciproco}`) -/
+/-! ### 1. Converse exponential decay from local Lipschitz growth (Theorem 6.4) -/
 
 section ConverseDecay
 
@@ -517,7 +519,7 @@ theorem hasDoublyAsymptoticPts_of_local_lipschitz_of_starExpansivitySup_lt
     mem_stableSet_and_unstableSet_of_window hf hm_eq hm₁_gt hback hfor
   exact hasDoublyAsymptoticPts_iff.mpr ⟨x', y', hne', hs', hu'⟩
 
-/-- **Converse exponential decay implication (`Theorem \ref{Reciproco}`)**: on a nontrivial
+/-- **Converse exponential decay implication (Theorem 6.4)**: on a nontrivial
 compact metric space, if `f` is two-sided expansive, bi-Lipschitz with constant `lam > 1`, and
 satisfies `starExpansivitySup f N < (C : ℝ*) / starRpow (lam : ℝ*) (starNatToReal N / 2)` for
 some standard `C > 0` and infinite `N : StarNat`, then `f` admits doubly asymptotic points. -/

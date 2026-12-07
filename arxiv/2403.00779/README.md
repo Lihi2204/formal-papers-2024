@@ -1,20 +1,22 @@
 # Mid-Surface Scaling Invariance of Some Bending Strain Measures
 
-Complete Lean 4 formalization (under standard Lean axioms) of Amit Acharya, *Mid-surface scaling invariance of some bending strain measures* (`arXiv:2403.00779v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization (under standard Lean axioms) of Amit Acharya, *Mid-surface scaling invariance of some bending strain measures* (`arXiv:2403.00779v3`).
 
 ## Source & Attribution
 
 - **Title**: *Mid-surface scaling invariance of some bending strain measures*
 - **Author(s)**: Amit Acharya
 - **Copyright**: Copyright © 2024 Amit Acharya (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.00779 (`arXiv:2403.00779v1`); arXiv math.AP (2024)
+- **Source**: https://arxiv.org/abs/2403.00779 (`arXiv:2403.00779v3`); arXiv math.AP (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-Every definition, equation, and invariance claim in `arXiv:2403.00779v1` is formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatic assumptions.
+Every definition, equation, and invariance claim in `arXiv:2403.00779v3` is formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatic assumptions.
 
 Reference and deformed thin-shell mid-surfaces are modeled as parametrized surfaces $\mathbf{X}, \mathbf{x} : \mathbb{R}^2 \to \mathbb{R}^3$ (`EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 3)`) in convected coordinates $(\xi^\alpha)_{\alpha = 1, 2}$:
 
@@ -37,4 +39,4 @@ Reference and deformed thin-shell mid-surfaces are modeled as parametrized surfa
 | §2, Equations `(1a)`–`(1c)` and `(2a)`–`(2b)` | `Papers.arxiv_2403_00779.BendingMeasures` | Symmetrization `symPart`, intrinsic and ambient bending strain measures `K̃`, `Ǩ`, `K̄`, `K̃_mod`, `Ǩ_mod`, convected-dyadic identities, rigid-motion vanishing, and curved-shell benchmarks |
 | §2, Mid-surface scaling kinematics (`x ↦ a x`) | `Papers.arxiv_2403_00779.ScaledKinematics` | `scaleSurface`, tangent-plane isometric transport, scaling of `f`, `U`, `r`, `b`, and `\|U\|`, and curvature pullback scaling laws |
 | §2, Scaling laws & scaling invariance | `Papers.arxiv_2403_00779.ScalingInvariance` | Linear scaling and non-invariance of `K̃` and `Ǩ`, exact scaling invariance of `K̄`, `K̃_mod`, and `Ǩ_mod`, similarity vanishing, and plate/curved-shell/anisotropic-stretch witnesses |
-| Umbrella export | `Papers.arxiv_2403_00779` | Public re-export of all modules for `arXiv:2403.00779v1` |
+| Umbrella export | `Papers.arxiv_2403_00779` | Public re-export of all modules for `arXiv:2403.00779v3` |

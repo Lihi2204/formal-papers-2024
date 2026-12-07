@@ -5,7 +5,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Xiaoyuan Zhang, Liang Zhao,
 Yingying Yu, Xi Lin, Yifan Chen, Han Zhao, and Qingfu Zhang, "LibMOON: A
 Gradient-based MultiObjective OptimizatioN Library in PyTorch",
-arXiv:2409.02969 (v1), https://arxiv.org/abs/2409.02969. Original paper
+arXiv:2409.02969 (v3), https://arxiv.org/abs/2409.02969. Original paper
 copyright (c) 2024 the author(s), licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -26,7 +26,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 This module formalizes the remaining five evaluation metrics from Section 3.1 ("Supported metrics",
 lines 214–216) and Appendix A.3 ("Metrics", Group 1 items 6–7, Group 2
 items 1–3, Equations 14–18, and Table 9 `\label{tab:metrics}`, lines 770–816) of
-`arXiv:2409.02969v1` (*LibMOON: A Gradient-based MultiObjective OptimizatioN Library in PyTorch*):
+`arXiv:2409.02969v3` (*LibMOON: A Gradient-based MultiObjective OptimizatioN Library in PyTorch*):
 
 1. **Spacing (`nearestOtherDist`, `meanNearestOtherDist`, `spacingMetric`, Group 1 item 6,
    Eq. 14, lines 770–772)**: nearest-neighbor distance $d_i = \min_{j \ne i} \rho(y^{(i)},
@@ -80,7 +80,7 @@ items 1–3, Equations 14–18, and Table 9 `\label{tab:metrics}`, lines 770–8
 ## Formalization notes
 
 - **Appendix A.3, Group 2, item 1 (`\label{sec:metrics}`, Equation 16, `main.tex:781-783`,
-  `arXiv:2409.02969v1`)**: Displayed Equation 16 (`main.tex:782`) prints
+  `arXiv:2409.02969v3`)**: Displayed Equation 16 (`main.tex:782`) prints
   $d_2 = \|y - (d_1 \lambda + z)\|_2$ (`Papers.arxiv_2409_02969.pbiMetricD2Raw`) without the
   $1 / \|\lambda\|_2$ normalization factor present in Appendix A.2 item 6 (`main.tex:670-673`).
   While `pbiMetricD2Raw` agrees with the normalized orthogonal distance

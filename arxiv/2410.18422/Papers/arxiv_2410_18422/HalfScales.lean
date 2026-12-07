@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Casey, "Quantitative control on the
-   Carleson $\varepsilon$-function determines regularity", arXiv:2410.18422 (v1),
-   https://arxiv.org/abs/2410.18422v1. Original paper copyright (c) 2024 the author(s), licensed
+   Carleson $\varepsilon$-function determines regularity", arXiv:2410.18422 (v2),
+   https://arxiv.org/abs/2410.18422v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 Dyadic points on segments, the Half-Scales Lemma with its midpoint distance and radius remarks,
 and the recursive construction of iterated isosceles boundary triangles from Section 3 of
 Emily Casey, *"Quantitative control on the Carleson $\varepsilon$-function determines
-regularity"*, `arXiv:2410.18422v1`.
+regularity"*, `arXiv:2410.18422v2`.
 
 ## Main declarations
 - `dyadicSegmentPt`, `dyadicSegmentPt_def`, `dyadicSegmentPt_zero`, `dyadicSegmentPt_two_pow`,

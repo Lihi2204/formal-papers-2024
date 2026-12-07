@@ -83,7 +83,7 @@ varieties"* (`arXiv:2405.06200v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Filter Real Topology
 open scoped BigOperators ComplexConjugate InnerProductSpace Matrix
@@ -101,7 +101,7 @@ def HasL2NormalizedCols (A : Matrix (Fin m) (Fin N) 𝕜) : Prop :=
 
 /-- Definitional equation for `HasL2NormalizedCols`. -/
 lemma hasL2NormalizedCols_def (A : Matrix (Fin m) (Fin N) 𝕜) :
-    HasL2NormalizedCols A = (∀ j : Fin N, ‖Matrix.frameCol A j‖ = 1) := rfl
+    HasL2NormalizedCols A = (∀ j : Fin N, ‖Matrix.frameCol A j‖ = 1) := by rfl
 
 /-- Characterization of `HasL2NormalizedCols`. -/
 @[simp, grind =]
@@ -137,7 +137,7 @@ lemma coherence_def (A : Matrix (Fin m) (Fin N) 𝕜) :
           ⟨(⟨0, by omega⟩, ⟨1, by omega⟩),
             Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp [Fin.ext_iff]⟩⟩
           fun p ↦ ‖⟪Matrix.frameCol A p.1, Matrix.frameCol A p.2⟫_𝕜‖
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- When `N < 2`, `coherence A = 0`. -/
 lemma coherence_eq_zero_of_lt (A : Matrix (Fin m) (Fin N) 𝕜) (hN : N < 2) :
@@ -219,7 +219,7 @@ lemma l1Coherence_def (A : Matrix (Fin m) (Fin N) 𝕜) (s : ℕ) :
           ((Finset.univ.erase i).powersetCard s).sup'
             (Finset.powersetCard_nonempty.mpr (by rw [card_erase_univ]; exact h.2))
             fun S ↦ ∑ j ∈ S, ‖⟪Matrix.frameCol A i, Matrix.frameCol A j⟫_𝕜‖
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- The `ℓ₁`-coherence at sparsity `0` vanishes. -/
 @[simp, grind =]
@@ -423,7 +423,7 @@ def IsEquiangularSystem (a : Fin N → EuclideanSpace 𝕜 (Fin m)) : Prop :=
 lemma isEquiangularSystem_def (a : Fin N → EuclideanSpace 𝕜 (Fin m)) :
     IsEquiangularSystem a =
       ((∀ j : Fin N, ‖a j‖ = 1) ∧
-        ∃ c : ℝ, 0 ≤ c ∧ ∀ i j : Fin N, i ≠ j → ‖⟪a i, a j⟫_𝕜‖ = c) := rfl
+        ∃ c : ℝ, 0 ≤ c ∧ ∀ i j : Fin N, i ≠ j → ‖⟪a i, a j⟫_𝕜‖ = c) := by rfl
 
 /-- Characterization of `IsEquiangularSystem`. -/
 @[simp, grind =]
@@ -454,7 +454,8 @@ def IsTightFrameSystem (a : Fin N → EuclideanSpace 𝕜 (Fin m)) : Prop :=
 lemma isTightFrameSystem_def (a : Fin N → EuclideanSpace 𝕜 (Fin m)) :
     IsTightFrameSystem a =
       (∃ lam : ℝ, 0 < lam ∧
-        ∀ x : EuclideanSpace 𝕜 (Fin m), ‖x‖ ^ 2 = lam * ∑ j : Fin N, ‖⟪x, a j⟫_𝕜‖ ^ 2) := rfl
+        ∀ x : EuclideanSpace 𝕜 (Fin m),
+          ‖x‖ ^ 2 = lam * ∑ j : Fin N, ‖⟪x, a j⟫_𝕜‖ ^ 2) := by rfl
 
 /-- Characterization of `IsTightFrameSystem`. -/
 @[simp, grind =]
@@ -1321,7 +1322,9 @@ theorem hasNullSpaceProperty_of_l1Coherence_lt {s : ℕ} (hs1 : 1 ≤ s) (hsN : 
     (hmu : l1Coherence A s + l1Coherence A (s - 1) < 1) :
     HasNullSpaceProperty A s := by
   rw [hasNullSpaceProperty_def]
-  intro S hScard v hv0 hvne
+  intro S hScard
+  rw [hasNullSpacePropertyRel_def]
+  intro v hv0 hvne
   have hsub_univ : S ⊆ Finset.univ := Finset.subset_univ S
   have hdiff_card : s - S.card ≤ (Finset.univ \ S).card := by
     rw [Finset.card_sdiff_of_subset hsub_univ, Finset.card_univ, Fintype.card_fin]

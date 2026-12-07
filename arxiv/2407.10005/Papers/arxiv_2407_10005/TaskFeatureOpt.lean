@@ -17,7 +17,7 @@ public import Papers.arxiv_2407_10005.TaskFeatureRisk
 # Optimal Predictors and Exact Risk for the Task-Feature Alignment Model
 
 Derives the complete-the-square identity, strong convexity (`0 < n`, `γ ≠ 0`), exact optimal
-predictor and risk (**Theorem 5**, `\eqref{formula task feature app 1}`),
+predictor and risk (**Theorem 5**, Eq. (42)),
 an explicit finite-dimensional counterexample `tfa_paper_counterexample_fin2` to the paper's
 `\Delta_4^{\mathrm{paper}}` formula on `tfaCanonicalMeasure`, and defines the large-dimension
 approximation targets `tfaApproxScalar` and `tfaApproxRisk`.
@@ -39,18 +39,18 @@ approximation targets `tfaApproxScalar` and `tfaApproxRisk`.
 
 ## Source correspondence
 
-* `app/proof_feature.tex`: lines 13–45 (`\label{thm:feature app}`,
-  `\eqref{formula task feature app 1}`), lines 166–205.
+* `app/proof_feature.tex`: lines 13–45 (Theorem 5,
+  Eq. (42)), lines 166–205.
 
 ## Formalization Notes
 
 * `\Delta_4` in Theorem 5 (`app/proof_feature.tex:43,199,200`) equals
   `(d + 2) * (3 * n + d + 5)` (`tfaDelta4True`) rather than
   `(d + 2) * (3 * n + d + 3) + (d + 8)` (`tfaDelta4Paper`), due to the missing `2 N_1 + (d + 2) N_2`
-  terms from `\eqref{cross moment 4}` and the spurious `\alpha^2 n N_4` term.
+  terms from Eq. (28) and the spurious `\alpha^2 n N_4` term.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -66,43 +66,43 @@ section TfaDefinitionsAndTraces
 /-- Dimension constant `\Delta_0 = d + 2` for task-feature alignment. -/
 def tfaDelta0 (d : ℕ) : ℝ := (d + 2 : ℝ)
 
-theorem tfaDelta0_def (d : ℕ) : tfaDelta0 d = (d + 2 : ℝ) := rfl
+theorem tfaDelta0_def (d : ℕ) : tfaDelta0 d = (d + 2 : ℝ) := by rfl
 
 /-- Dimension constant `\Delta_1 = (d + 2)(d + 4)` for task-feature alignment. -/
 def tfaDelta1 (d : ℕ) : ℝ := (d + 2 : ℝ) * (d + 4 : ℝ)
 
-theorem tfaDelta1_def (d : ℕ) : tfaDelta1 d = (d + 2 : ℝ) * (d + 4 : ℝ) := rfl
+theorem tfaDelta1_def (d : ℕ) : tfaDelta1 d = (d + 2 : ℝ) * (d + 4 : ℝ) := by rfl
 
 /-- Polynomial coefficient `\Delta_2 = (d + 2)(d + 4)(d + 6) n` for task-feature alignment. -/
 def tfaDelta2 (n d : ℕ) : ℝ := (d + 2 : ℝ) * (d + 4 : ℝ) * (d + 6 : ℝ) * (n : ℝ)
 
 theorem tfaDelta2_def (n d : ℕ) :
-    tfaDelta2 n d = (d + 2 : ℝ) * (d + 4 : ℝ) * (d + 6 : ℝ) * (n : ℝ) := rfl
+    tfaDelta2 n d = (d + 2 : ℝ) * (d + 4 : ℝ) * (d + 6 : ℝ) * (n : ℝ) := by rfl
 
 /-- Polynomial coefficient `\Delta_3 = (d + 2)(d + 4)(3 n + 4)` for task-feature alignment. -/
 def tfaDelta3 (n d : ℕ) : ℝ := (d + 2 : ℝ) * (d + 4 : ℝ) * (3 * (n : ℝ) + 4)
 
 theorem tfaDelta3_def (n d : ℕ) :
-    tfaDelta3 n d = (d + 2 : ℝ) * (d + 4 : ℝ) * (3 * (n : ℝ) + 4) := rfl
+    tfaDelta3 n d = (d + 2 : ℝ) * (d + 4 : ℝ) * (3 * (n : ℝ) + 4) := by rfl
 
 /-- Exact quadratic-in-`\alpha` denominator coefficient `\Delta_4 = (d + 2)(3 n + d + 5)`. -/
 def tfaDelta4True (n d : ℕ) : ℝ := (d + 2 : ℝ) * (3 * (n : ℝ) + (d : ℝ) + 5)
 
 theorem tfaDelta4True_def (n d : ℕ) :
-    tfaDelta4True n d = (d + 2 : ℝ) * (3 * (n : ℝ) + (d : ℝ) + 5) := rfl
+    tfaDelta4True n d = (d + 2 : ℝ) * (3 * (n : ℝ) + (d : ℝ) + 5) := by rfl
 
 /-- Variant quadratic-in-`\alpha` coefficient `(d + 2)(3 n + d + 3) + (d + 8)`. -/
 def tfaDelta4Paper (n d : ℕ) : ℝ := (d + 2 : ℝ) * (3 * (n : ℝ) + (d : ℝ) + 3) + (d + 8 : ℝ)
 
 theorem tfaDelta4Paper_def (n d : ℕ) :
-    tfaDelta4Paper n d = (d + 2 : ℝ) * (3 * (n : ℝ) + (d : ℝ) + 3) + (d + 8 : ℝ) := rfl
+    tfaDelta4Paper n d = (d + 2 : ℝ) * (3 * (n : ℝ) + (d : ℝ) + 3) + (d + 8 : ℝ) := by rfl
 
 /-- Numerator polynomial `\Delta_1 \alpha^4 + 2 \Delta_0 \alpha^2 + 1` of the optimal TFA weight. -/
 def tfaOptNumer (d : ℕ) (α : ℝ) : ℝ :=
   tfaDelta1 d * α ^ 4 + 2 * tfaDelta0 d * α ^ 2 + 1
 
 theorem tfaOptNumer_def (d : ℕ) (α : ℝ) :
-    tfaOptNumer d α = tfaDelta1 d * α ^ 4 + 2 * tfaDelta0 d * α ^ 2 + 1 := rfl
+    tfaOptNumer d α = tfaDelta1 d * α ^ 4 + 2 * tfaDelta0 d * α ^ 2 + 1 := by rfl
 
 /-- Scaled denominator (free of division by `\gamma^2`) in the exact TFA optimal weight `c`. -/
 def tfaOptDenom (n d : ℕ) (α γ σ : ℝ) : ℝ :=
@@ -114,7 +114,7 @@ theorem tfaOptDenom_def (n d : ℕ) (α γ σ : ℝ) :
     tfaOptDenom n d α γ σ =
       γ ^ 2 * (tfaDelta2 n d * α ^ 6 + tfaDelta3 n d * α ^ 4 +
           tfaDelta4True n d * α ^ 2 + (d + n + 1 : ℝ)) +
-        σ ^ 2 * (tfaDelta0 d * α ^ 4 + 2 * α ^ 2 + 1) := rfl
+        σ ^ 2 * (tfaDelta0 d * α ^ 4 + 2 * α ^ 2 + 1) := by rfl
 
 /-- Unscaled denominator `\Delta_2 \alpha^6 + \Delta_3 \alpha^4 + \Delta_4 \alpha^2
 + (d + n + 1) + \sigma^2 (\Delta_0 \alpha^4 + 2 \alpha^2 + 1) / \gamma^2` of the TFA weight. -/
@@ -125,14 +125,14 @@ def tfaOptDenomDiv (n d : ℕ) (α γ σ : ℝ) : ℝ :=
 theorem tfaOptDenomDiv_def (n d : ℕ) (α γ σ : ℝ) :
     tfaOptDenomDiv n d α γ σ =
       tfaDelta2 n d * α ^ 6 + tfaDelta3 n d * α ^ 4 + tfaDelta4True n d * α ^ 2 + (d + n + 1 : ℝ) +
-        σ ^ 2 * (tfaDelta0 d * α ^ 4 + 2 * α ^ 2 + 1) / γ ^ 2 := rfl
+        σ ^ 2 * (tfaDelta0 d * α ^ 4 + 2 * α ^ 2 + 1) / γ ^ 2 := by rfl
 
 /-- Exact optimal isotropic weight scalar `c` for task-feature alignment PGD. -/
 def tfaOptScalar (n d : ℕ) (α γ σ : ℝ) : ℝ :=
   γ ^ 2 * tfaOptNumer d α / tfaOptDenom n d α γ σ
 
 theorem tfaOptScalar_def (n d : ℕ) (α γ σ : ℝ) :
-    tfaOptScalar n d α γ σ = γ ^ 2 * tfaOptNumer d α / tfaOptDenom n d α γ σ := rfl
+    tfaOptScalar n d α γ σ = γ ^ 2 * tfaOptNumer d α / tfaOptDenom n d α γ σ := by rfl
 
 theorem tfaOptScalar_eq_div {n d : ℕ} {α γ σ : ℝ} (hγ : γ ≠ 0) :
     tfaOptScalar n d α γ σ = tfaOptNumer d α / tfaOptDenomDiv n d α γ σ := by
@@ -149,7 +149,7 @@ def tfaOptRisk (n d : ℕ) (α γ σ : ℝ) : ℝ :=
 theorem tfaOptRisk_def (n d : ℕ) (α γ σ : ℝ) :
     tfaOptRisk n d α γ σ =
       (d : ℝ) * γ ^ 2 * (tfaDelta0 d * α ^ 2 + 1) + σ ^ 2 -
-        tfaOptScalar n d α γ σ * n * d * γ ^ 2 * tfaOptNumer d α := rfl
+        tfaOptScalar n d α γ σ * n * d * γ ^ 2 * tfaOptNumer d α := by rfl
 
 /-- Variant unscaled denominator obtained by substituting `tfaDelta4Paper` for `tfaDelta4True`. -/
 def tfaPaperDenom (n d : ℕ) (α γ σ : ℝ) : ℝ :=
@@ -159,14 +159,14 @@ def tfaPaperDenom (n d : ℕ) (α γ σ : ℝ) : ℝ :=
 theorem tfaPaperDenom_def (n d : ℕ) (α γ σ : ℝ) :
     tfaPaperDenom n d α γ σ =
       tfaDelta2 n d * α ^ 6 + tfaDelta3 n d * α ^ 4 + tfaDelta4Paper n d * α ^ 2 + (d + n + 1 : ℝ) +
-        σ ^ 2 * (tfaDelta0 d * α ^ 4 + 2 * α ^ 2 + 1) / γ ^ 2 := rfl
+        σ ^ 2 * (tfaDelta0 d * α ^ 4 + 2 * α ^ 2 + 1) / γ ^ 2 := by rfl
 
 /-- Variant isotropic weight scalar `tfaOptNumer / tfaPaperDenom` formed with `tfaDelta4Paper`. -/
 def tfaPaperScalar (n d : ℕ) (α γ σ : ℝ) : ℝ :=
   tfaOptNumer d α / tfaPaperDenom n d α γ σ
 
 theorem tfaPaperScalar_def (n d : ℕ) (α γ σ : ℝ) :
-    tfaPaperScalar n d α γ σ = tfaOptNumer d α / tfaPaperDenom n d α γ σ := rfl
+    tfaPaperScalar n d α γ σ = tfaOptNumer d α / tfaPaperDenom n d α γ σ := by rfl
 
 /-- Variant risk expression formed by substituting `tfaPaperScalar` for `tfaOptScalar`. -/
 def tfaPaperRisk (n d : ℕ) (α γ σ : ℝ) : ℝ :=
@@ -176,7 +176,7 @@ def tfaPaperRisk (n d : ℕ) (α γ σ : ℝ) : ℝ :=
 theorem tfaPaperRisk_def (n d : ℕ) (α γ σ : ℝ) :
     tfaPaperRisk n d α γ σ =
       (d : ℝ) * γ ^ 2 * (tfaDelta0 d * α ^ 2 + 1) + σ ^ 2 -
-        tfaPaperScalar n d α γ σ * n * d * γ ^ 2 * tfaOptNumer d α := rfl
+        tfaPaperScalar n d α γ σ * n * d * γ ^ 2 * tfaOptNumer d α := by rfl
 
 /-- High-dimensional approximate weight scalar `1 / (\kappa n + (d + \sigma^2) / \kappa)` with
 `\kappa = \alpha^2 d + 1`. -/
@@ -186,7 +186,7 @@ def tfaApproxScalar (n d : ℕ) (α σ : ℝ) : ℝ :=
 
 theorem tfaApproxScalar_def (n d : ℕ) (α σ : ℝ) :
     tfaApproxScalar n d α σ =
-      1 / ((α ^ 2 * (d : ℝ) + 1) * (n : ℝ) + ((d : ℝ) + σ ^ 2) / (α ^ 2 * (d : ℝ) + 1)) := rfl
+      1 / ((α ^ 2 * (d : ℝ) + 1) * (n : ℝ) + ((d : ℝ) + σ ^ 2) / (α ^ 2 * (d : ℝ) + 1)) := by rfl
 
 /-- High-dimensional approximate risk `d + \sigma^2 - \kappa n d / (\kappa n + (d + \sigma^2) /
 \kappa)` with `\kappa = \alpha^2 d + 1`. -/
@@ -197,7 +197,7 @@ def tfaApproxRisk (n d : ℕ) (α σ : ℝ) : ℝ :=
 theorem tfaApproxRisk_def (n d : ℕ) (α σ : ℝ) :
     tfaApproxRisk n d α σ =
       (d : ℝ) + σ ^ 2 - (α ^ 2 * (d : ℝ) + 1) * (n : ℝ) * (d : ℝ) /
-        ((α ^ 2 * (d : ℝ) + 1) * (n : ℝ) + ((d : ℝ) + σ ^ 2) / (α ^ 2 * (d : ℝ) + 1)) := rfl
+        ((α ^ 2 * (d : ℝ) + 1) * (n : ℝ) + ((d : ℝ) + σ ^ 2) / (α ^ 2 * (d : ℝ) + 1)) := by rfl
 
 private lemma trace_mul_transpose_nonneg_tfa {d : ℕ} (B : Matrix (Fin d) (Fin d) ℝ) :
     0 ≤ (B * Bᵀ).trace := by
@@ -360,7 +360,7 @@ private lemma pgdRisk_tfa_complete_square {Ω : Type*} [MeasurableSpace Ω] {n d
 
 end TfaDefinitionsAndTraces
 
-/-! ### 2. Strong convexity, Theorem 5, and erratum witness -/
+/-! ### 2. Strong convexity, Theorem 5, and counterexample witness -/
 
 section TfaExactTheorems
 

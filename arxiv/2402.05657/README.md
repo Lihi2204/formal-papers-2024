@@ -1,5 +1,7 @@
 # $q$-Parikh Matrices and $q$-Deformed Binomial Coefficients of Words (`arXiv:2402.05657`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of every definition, lemma, proposition, theorem,
 corollary, and worked mathematical example in Antoine Renard, Michel Rigo, and Markus A. Whiteland,
 *$q$-Parikh matrices and $q$-deformed binomial coefficients of words* (`arXiv:2402.05657`), proved
@@ -11,7 +13,7 @@ unproved hypotheses.
 - **Title**: *q-Parikh matrices and q-deformed binomial coefficients of words*
 - **Author(s)**: Antoine Renard, Michel Rigo, Markus A. Whiteland
 - **Copyright**: Copyright © 2025 Antoine Renard, Michel Rigo, Markus A. Whiteland (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.05657 (`arXiv:2402.05657`); DOI: https://doi.org/10.1016/j.disc.2024.114381; Discrete Mathematics (Rank #107)
+- **Source**: https://arxiv.org/abs/2402.05657 (`arXiv:2402.05657v1`); DOI: https://doi.org/10.1016/j.disc.2024.114381; *Discrete Mathematics*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ unproved hypotheses.
 ## Scope
 
 - **Namespace**: All declarations in `Papers/arxiv_2402_05657/` reside inside
-  `namespace Papers.arxiv_2402_05657` and are re-exported by `Papers/arxiv_2402_05657.lean`.
+  `namespace Papers.arxiv_2402_05657`.
 - **Statement adjustments**: Three minor boundary/index adjustments (`z ≠ []` in Proposition 2.16,
   the descending lag $p_{n+s+1-k}$ in Corollary 3.11, and `u ≠ []` in the Section 4.2 morphism
   display formula) are documented with compiling counterexamples in `README.md#formalization-notes`.
@@ -84,14 +86,14 @@ unproved hypotheses.
 
 ## Formalization Notes
 
-This file records minor boundary and indexing discrepancies encountered while formalizing
+This section records minor boundary and indexing discrepancies encountered while formalizing
 Antoine Renard, Michel Rigo, and Markus A. Whiteland,
 *$q$-Parikh matrices and $q$-deformed binomial coefficients of words* (`arXiv:2402.05657`,
 `parikh.tex`). Each item below is accompanied by a compiling
 counterexample on concrete word/polynomial carriers together with the corresponding repaired
 statement in `namespace Papers.arxiv_2402_05657`.
 
-### 1. Empty-Word Boundary in Proposition 2.16 (`\label{pro:general_relation2}`, `parikh.tex` lines 541–548)
+### 1. Empty-Word Boundary in Proposition 2.16 (`parikh.tex` lines 541–548)
 
 - **Source statement**: Let $z = z_1 \cdots z_n$ be a word over $A$ where $z_i \neq z_{i+1}$ for
   all $1 \le i < n$. For all words $u$,
@@ -113,7 +115,7 @@ statement in `namespace Papers.arxiv_2402_05657`.
     `Papers.arxiv_2402_05657.pro_general_relation2_repaired` and
     `Papers.arxiv_2402_05657.pro_general_relation2_splits`.
 
-### 2. Ascending vs. Descending Index in Corollary 3.11 (`\label{cor:rec}`, `parikh.tex` lines 993–1000)
+### 2. Ascending vs. Descending Index in Corollary 3.11 (`parikh.tex` lines 993–1000)
 
 - **Source statement**: For $p_n = \sum_{j=1}^s R_j(q) \sum_{i=0}^n q^{c_j i}$ with pairwise
   distinct non-negative integers $c_j$, lines 997–999 state the order-$(s+1)$ recurrence

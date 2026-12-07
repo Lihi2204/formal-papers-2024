@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muthu Chidambaram, Rong Ge, "Reassessing
    How to Compare and Improve the Calibration of Machine Learning Models", arXiv:2406.04068
-   (v1), https://arxiv.org/abs/2406.04068v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.04068v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.Probability.StrongLaw
 
 This module constructs a compiling counterexample showing that the paraphrased version of Devroye
 (1978) Theorem 2 (`theoremdevroye`) in Appendix C (`sec:calsharpproofs`, lines 514–539) of
-Chidambaram and Ge (2024) (`arXiv:2406.04068v1`) fails in dimension `d = 2` under Assumption
+Chidambaram and Ge (2024) (`arXiv:2406.04068v2`) fails in dimension `d = 2` under Assumption
 `kernelassumpt` (`IsPaperKernel 2 K`, requiring only `u * L(u) → 0` instead of `u^2 * L(u) → 0`),
 even under compact ball support, uniform density bounded away from `0`, zero noise, Ahlfors
 regularity (`IsAhlforsRegularDist 2 P`), and bounded continuous regression function `m(x) = ‖x‖`:
@@ -43,7 +43,7 @@ regularity (`IsAhlforsRegularDist 2 P`), and bounded continuous regression funct
    `closedBall 0 (1 / 8)`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal Topology
@@ -54,7 +54,7 @@ section DimCounterexampleDefs
 
 /-- Radial kernel profile $L(u) = (1 + \max(u, 0))^{-3/2}$ satisfying $u L(u) \to 0$ but failing
 $u^2 L(u) \to 0$. -/
-noncomputable def dimCeL (u : ℝ) : ℝ :=
+@[expose] noncomputable def dimCeL (u : ℝ) : ℝ :=
   (1 + max u 0) ^ (-(3 / 2 : ℝ))
 
 lemma dimCeL_def (u : ℝ) : dimCeL u = (1 + max u 0) ^ (-(3 / 2 : ℝ)) :=
@@ -73,7 +73,7 @@ private lemma dimCeL_le_one (u : ℝ) : dimCeL u ≤ 1 := by
   exact Real.rpow_le_one_of_one_le_of_nonpos (by linarith [le_max_right u 0]) (by norm_num)
 
 /-- Radial `d = 2` counterexample kernel $K(x) = (1 + \|x\|)^{-3/2}$. -/
-noncomputable def dimCeK (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def dimCeK (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   dimCeL ‖x‖
 
 lemma dimCeK_def (x : EuclideanSpace ℝ (Fin 2)) : dimCeK x = dimCeL ‖x‖ :=
@@ -83,14 +83,14 @@ private lemma dimCeK_pos (x : EuclideanSpace ℝ (Fin 2)) : 0 < dimCeK x :=
   dimCeL_pos ‖x‖
 
 /-- Counterexample bandwidth sequence $\sigma_n = (n + 1)^{-1/5}$. -/
-noncomputable def dimCeSigma (n : ℕ) : ℝ :=
+@[expose] noncomputable def dimCeSigma (n : ℕ) : ℝ :=
   ((n : ℝ) + 1) ^ (-(1 / 5 : ℝ))
 
 lemma dimCeSigma_def (n : ℕ) : dimCeSigma n = ((n : ℝ) + 1) ^ (-(1 / 5 : ℝ)) :=
   rfl
 
 /-- Compact Euclidean ball $\overline{B}(0, 2) \subseteq \mathbb{R}^2$ supporting $P_X$. -/
-noncomputable def dimCeBall : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] noncomputable def dimCeBall : Set (EuclideanSpace ℝ (Fin 2)) :=
   Metric.closedBall 0 2
 
 lemma dimCeBall_def : dimCeBall = Metric.closedBall 0 2 :=
@@ -100,7 +100,7 @@ private lemma measurableSet_dimCeBall : MeasurableSet dimCeBall :=
   Metric.isClosed_closedBall.measurableSet
 
 /-- Uniform probability measure on `dimCeBall` in `EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def dimCePX : Measure (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] noncomputable def dimCePX : Measure (EuclideanSpace ℝ (Fin 2)) :=
   volume.withDensity (fun x ↦ let _ := Classical.propDecidable
     ENNReal.ofReal (if x ∈ dimCeBall then (volume.real dimCeBall)⁻¹ else 0))
 
@@ -112,7 +112,7 @@ lemma dimCePX_def :
 
 /-- Joint noiseless counterexample distribution $P = \mathrm{Law}(X, \|X\|)$ with
 $X \sim \mathrm{Unif}(\overline{B}(0, 2))$. -/
-noncomputable def dimCeP : Measure (EuclideanSpace ℝ (Fin 2) × ℝ) :=
+@[expose] noncomputable def dimCeP : Measure (EuclideanSpace ℝ (Fin 2) × ℝ) :=
   dimCePX.map (fun x ↦ (x, ‖x‖))
 
 lemma dimCeP_def : dimCeP = dimCePX.map (fun x ↦ (x, ‖x‖)) :=

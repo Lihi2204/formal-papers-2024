@@ -56,60 +56,60 @@ open scoped NearVectorSpace.CoordinateSpace NearVectorSpace.Decomposition
 
 section Section2
 
-/-- Definition 2.1 (`\label{scalargroup}`): the solution set of `x ^ 2 = 1` in a scalar group
+/-- Definition 2.1: the solution set of `x ^ 2 = 1` in a scalar group
 `F` is `{1, ScalarGroup.signElem}`. -/
 theorem def_2_1_scalarGroup_sq_eq_one_iff {F : Type*} [ScalarGroup F] (x : F) :
     x ^ 2 = 1 ↔ x = 1 ∨ x = ScalarGroup.signElem :=
   ScalarGroup.sq_eq_one_iff x
 
-/-- Definition 2.1 (`\label{scalargroup}`): zero is two-sided absorbing in a scalar group `F`. -/
+/-- Definition 2.1: zero is two-sided absorbing in a scalar group `F`. -/
 theorem def_2_1_scalarGroup_zero_mul {F : Type*} [ScalarGroup F] (α : F) :
     (0 : F) * α = 0 ∧ α * (0 : F) = 0 :=
   ⟨zero_mul α, mul_zero α⟩
 
-/-- Definition 2.1 (`\label{scalargroup}`): sign conjugation in a scalar group `F` is left
+/-- Definition 2.1: sign conjugation in a scalar group `F` is left
 multiplication by the distinguished sign involution `ScalarGroup.signElem`. -/
 theorem def_2_1_neg_eq_signConj {F : Type*} [ScalarGroup F] (α : F) :
     ScalarGroup.signConj α = ScalarGroup.signElem * α :=
   ScalarGroup.signConj_def α
 
-/-- Definition 2.1 (`\label{scalargroup}`): in a left near-field `F`, additive negation agrees
+/-- Definition 2.1: in a left near-field `F`, additive negation agrees
 with `ScalarGroup.signConj` and with left multiplication by `-1`. -/
 theorem def_2_1_leftNearField_signConj {F : Type*} [LeftNearField F] (α : F) :
     (-α) = ScalarGroup.signConj α ∧ ScalarGroup.signConj α = (-1 : F) * α :=
   ⟨(LeftNearField.signConj_eq_neg α).symm,
     (LeftNearField.signConj_eq_neg α).trans (LeftNearField.neg_one_mul α).symm⟩
 
-/-- Definition 2.2 (`\label{NVS2}`): elementwise characterization of the quasi-kernel `Q(V)`. -/
+/-- Definition 2.2: elementwise characterization of the quasi-kernel `Q(V)`. -/
 theorem def_2_2_quasiKernel_iff {F V : Type*} [AddCommGroup V] [SMul F V] (v : V) :
     v ∈ quasiKernel F V ↔ ∀ α β : F, ∃ γ : F, α • v + β • v = γ • v :=
   mem_quasiKernel_iff
 
-/-- Definition 2.2 (`\label{NVS2}`): the quasi-kernel `Q(V)` generates `V` as an additive
+/-- Definition 2.2: the quasi-kernel `Q(V)` generates `V` as an additive
 subgroup. -/
 theorem def_2_2_closure_quasiKernel {F V : Type*} [ScalarGroup F] [AddCommGroup V] [SMul F V]
     [NearVectorSpace F V] : AddSubgroup.closure (quasiKernel F V) = ⊤ :=
   NearVectorSpace.closure_quasiKernel
 
-/-- Definition 2.2 (`\label{NVS2}`): any trivial additive group (`∀ v : V, v = 0`) carries a
+/-- Definition 2.2: any trivial additive group (`∀ v : V, v = 0`) carries a
 near-vector space structure over `F`. -/
 theorem def_2_2_trivial_nearVectorSpace {F V : Type*} [ScalarGroup F] [AddCommGroup V] [SMul F V]
     (h0 : ∀ v : V, v = 0) : NearVectorSpace F V :=
   NearVectorSpace.ofSubsingleton h0
 
-/-- Definition 2.3(1) (`\label{def4}`): characterization of compatibility `u ~ v`. -/
+/-- Definition 2.3(1): characterization of compatibility `u ~ v`. -/
 theorem def_2_3_compatible_iff {F V : Type*} [ScalarGroup F] [AddCommGroup V] [SMul F V]
     (u v : V) :
     Compatible F u v ↔ ∃ lam : F, lam ≠ 0 ∧ u + lam • v ∈ quasiKernel F V :=
   compatible_iff F u v
 
-/-- Definition 2.3(2) (`\label{def4}`): characterization of regularity of `V`. -/
+/-- Definition 2.3(2): characterization of regularity of `V`. -/
 theorem def_2_3_isRegular_iff {F V : Type*} [ScalarGroup F] [AddCommGroup V] [SMul F V] :
     IsRegular F V ↔
       ∀ u ∈ quasiKernel F V, u ≠ 0 → ∀ v ∈ quasiKernel F V, v ≠ 0 → Compatible F u v := by
   rw [isRegular_def]
 
-/-- Definition 2.4(1) (`\label{decompfamily}`): characterization of a regular decomposition
+/-- Definition 2.4(1): characterization of a regular decomposition
 family for `V` over `F`. -/
 theorem def_2_4_isRegularDecompFamily {F V ι : Type*} [ScalarGroup F] [AddCommGroup V] [SMul F V]
     [NearVectorSpace F V] [DecidableEq ι] (W : ι → NearSubspace F V) :
@@ -117,7 +117,7 @@ theorem def_2_4_isRegularDecompFamily {F V ι : Type*} [ScalarGroup F] [AddCommG
       (∀ i, IsMaximalRegular F (W i)) ∧ DirectSum.IsInternal W := by
   rw [isRegularDecompFamily_def]
 
-/-- Definition 2.4(2) (`\label{decompfamily}`): `c : ι → V` is the family of regular components
+/-- Definition 2.4(2): `c : ι → V` is the family of regular components
 of `v : V` with respect to `W : ι → NearSubspace F V` when `W` is a regular decomposition family,
 each `c i ∈ W i`, `{i | c i ≠ 0}` is finite, and `∑ᶠ i, c i = v`. -/
 def IsRegularComponents (F : Type*) {V ι : Type*} [ScalarGroup F] [AddCommGroup V] [SMul F V]
@@ -199,7 +199,7 @@ theorem existsUnique_regularComponents {F V ι : Type*} [ScalarGroup F] [AddComm
     funext j
     rw [← hz'_apply j, hz_eq]
 
-/-- Definition 2.5(1)–(2) (`\label{homo}`): scalar semilinearity for a near-vector space
+/-- Definition 2.5(1)–(2): scalar semilinearity for a near-vector space
 homomorphism `(θ, η)`, specializing to `F`-linearity when `η = MulEquiv.refl F`. -/
 theorem def_2_5_hom_smul {F₁ F₂ : Type*} [ScalarGroup F₁] [ScalarGroup F₂] {η : F₁ ≃* F₂}
     {V₁ V₂ : Type*} [AddCommGroup V₁] [AddCommGroup V₂] [SMul F₁ V₁] [SMul F₂ V₂]
@@ -207,13 +207,13 @@ theorem def_2_5_hom_smul {F₁ F₂ : Type*} [ScalarGroup F₁] [ScalarGroup F�
     θ (α • v) = η α • θ v :=
   θ.map_smul α v
 
-/-- Definition 2.5(2) (`\label{homo}`): scalar linearity for an `F`-linear map. -/
+/-- Definition 2.5(2): scalar linearity for an `F`-linear map. -/
 theorem def_2_5_linearMap_smul {F V₁ V₂ : Type*} [ScalarGroup F] [AddCommGroup V₁]
     [AddCommGroup V₂] [SMul F V₁] [SMul F V₂] (θ : NearVectorSpaceLinearMap F V₁ V₂)
     (α : F) (v : V₁) : θ (α • v) = α • θ v :=
   θ.map_smul α v
 
-/-- Definition 2.5(3)–(4) (`\label{homo}`): inverse properties of a near-vector space
+/-- Definition 2.5(3)–(4): inverse properties of a near-vector space
 isomorphism `(θ, η)`. -/
 theorem def_2_5_equiv_symm {F₁ F₂ : Type*} [ScalarGroup F₁] [ScalarGroup F₂] {η : F₁ ≃* F₂}
     {V₁ V₂ : Type*} [AddCommGroup V₁] [AddCommGroup V₂] [SMul F₁ V₁] [SMul F₂ V₂]
@@ -244,12 +244,12 @@ theorem def_3_1_distributiveSubring_def (F : Type*) [LeftNearField F] :
     DistributiveSubring F = {γ : F // IsDistributiveElem F γ} :=
   distributiveSubring_def F
 
-/-- Definition-Lemma 3.2 (`\label{F^I}`): `ι →₀ F` is a left near-vector space over `F`. -/
+/-- Definition-Lemma 3.2: `ι →₀ F` is a left near-vector space over `F`. -/
 theorem def_lem_3_2_finsupp_nearVectorSpace (F ι : Type*) [LeftNearField F] :
     NearVectorSpace F (ι →₀ F) :=
   NearVectorSpace.finsupp F ι
 
-/-- Definition-Lemma 3.2 (`\label{F^I}`): characterization of `Q(F^{(I)})` as scalar multiples of
+/-- Definition-Lemma 3.2: characterization of `Q(F^{(I)})` as scalar multiples of
 vectors whose coordinates are all distributive. -/
 theorem def_lem_3_2_finsupp_quasiKernel {F ι : Type*} [LeftNearField F] (x : ι →₀ F) :
     x ∈ quasiKernel F (ι →₀ F) ↔
@@ -257,14 +257,14 @@ theorem def_lem_3_2_finsupp_quasiKernel {F ι : Type*} [LeftNearField F] (x : ι
   rw [mem_quasiKernel_finsupp_iff]
   simp only [mem_distributiveFinsupp_iff]
 
-/-- Definition 3.3 (`\label{+u}`): for `u ∈ Q(V)*`, `addAt F u α β` is the unique scalar `γ`
+/-- Definition 3.3: for `u ∈ Q(V)*`, `addAt F u α β` is the unique scalar `γ`
 satisfying `α • u + β • u = γ • u`. -/
 theorem def_3_3_addAt_spec {F V : Type*} [ScalarGroup F] [AddCommGroup V] [SMul F V]
     [NearVectorSpace F V] {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0) (α β γ : F) :
     α • u + β • u = γ • u ↔ addAt F u α β = γ :=
   (addAt_eq_iff hu hu0).symm
 
-/-- Definition 3.3 (`\label{+u}`): finite `+ᵤ`-sum `{}^u ∑_{i=1}^n α_i` of a finite family
+/-- Definition 3.3: finite `+ᵤ`-sum `{}^u ∑_{i=1}^n α_i` of a finite family
 `α : Fin n → F` in the induced near-field `InducedNearField F u hu hu0`. -/
 noncomputable def inducedFinSum {F V : Type*} [ScalarGroup F] [AddCommGroup V] [SMul F V]
     [NearVectorSpace F V] {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)
@@ -529,7 +529,7 @@ theorem lemma_3_6_5_mem_iff {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)
 
 /-- **Lemma 3.6(5) (ring isomorphism)**: conjugation `d ↦ lam * d * lam⁻¹` defines a ring
 isomorphism `(F_u)_d ≃+* (F_{lam u})_d`. -/
-noncomputable def lemma_3_6_5_ringEquiv {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)
+noncomputable def lemma365RingEquiv {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)
     {lam : F} (hlam : lam ≠ 0) :
     DistributiveSubring (InducedNearField F u hu hu0) ≃+*
       DistributiveSubring
@@ -537,11 +537,11 @@ noncomputable def lemma_3_6_5_ringEquiv {u : V} (hu : u ∈ quasiKernel F V) (hu
           (NearVectorSpace.smul_ne_zero hlam hu0)) :=
   inducedNearFieldDistributiveRingEquiv hu hu0 hlam
 
-/-- Evaluation of `lemma_3_6_5_ringEquiv`. -/
+/-- Evaluation of `lemma365RingEquiv`. -/
 @[simp]
 theorem lemma_3_6_5_ringEquiv_apply {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)
     {lam : F} (hlam : lam ≠ 0) (d : DistributiveSubring (InducedNearField F u hu hu0)) :
-    (lemma_3_6_5_ringEquiv hu hu0 hlam d :
+    (lemma365RingEquiv hu hu0 hlam d :
         InducedNearField F (lam • u) (smul_mem_quasiKernel hu lam)
           (NearVectorSpace.smul_ne_zero hlam hu0)) =
       ⟨lam * (d : InducedNearField F u hu hu0).val * lam⁻¹⟩ :=
@@ -672,7 +672,7 @@ theorem def_3_9_mem_distributiveFinsupp_iff {F ι : Type*} [LeftNearField F] (k 
     k ∈ distributiveFinsupp F ι ↔ ∀ i : ι, IsDistributiveElem F (k i) :=
   mem_distributiveFinsupp_iff
 
-/-- **Lemma 3.10(1)** (`\label{Lem1}`): for `u ∈ Q(V)*`, `δ ∈ F*`, and any nonzero
+/-- **Lemma 3.10(1)**: for `u ∈ Q(V)*`, `δ ∈ F*`, and any nonzero
 `k ∈ K(F_u^{(I)})`, we have `+_{δ u} = +_{δ k}`. -/
 theorem lemma_3_10_1 {F V ι : Type*} [ScalarGroup F] [AddCommGroup V] [SMul F V]
     [NearVectorSpace F V] {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)
@@ -682,7 +682,7 @@ theorem lemma_3_10_1 {F V ι : Type*} [ScalarGroup F] [AddCommGroup V] [SMul F V
   funext α β
   rw [addAt_smul hu hu0 hδ, addAt_finsuppInducedNearField_smul_distributive hk hk0 hδ]
 
-/-- **Lemma 3.10(2)** (`\label{Lem1}`): under an `F`-isomorphism `φ : V ≃ F_u^{(I)}`,
+/-- **Lemma 3.10(2)**: under an `F`-isomorphism `φ : V ≃ F_u^{(I)}`,
 `φ '' Q_{δ u}(V) = {v ∈ Q(F_u^{(I)})* | +ᵥ = +_{δ u}} ∪ {0} = {δ • k | k ∈ K(F_u^{(I)})}`. -/
 theorem lemma_3_10_2 {F V ι : Type*} [ScalarGroup F] [AddCommGroup V] [SMul F V]
     [NearVectorSpace F V] {u : V} (hu : u ∈ quasiKernel F V) (hu0 : u ≠ 0)

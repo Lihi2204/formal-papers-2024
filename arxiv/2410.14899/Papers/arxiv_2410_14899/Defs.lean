@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongze Cai, Hansheng Jiang, Xiaocheng Li,
-   "Out-of-distribution Robust Optimization", arXiv:2410.14899v1,
+   "Out-of-distribution Robust Optimization", arXiv:2410.14899v3,
    https://arxiv.org/abs/2410.14899. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,7 +49,7 @@ constructions for out-of-distribution contextual robust linear programming.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2410.14899v1`):
+From `main.tex` (`arXiv:2410.14899v3`):
 - `\label{lp:std}` (`main.tex:161-165`): `stdLPVal`.
 - `\label{lp:condi_exp}` (`main.tex:174-178`): `condExpLPVal`.
 - `\label{lp:condi_var}` (`main.tex:187-193`): `condVaRObj`, `condVaRLPVal`.

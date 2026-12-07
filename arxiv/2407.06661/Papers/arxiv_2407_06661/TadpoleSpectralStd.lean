@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kaïs Ammari, Eric Bonnetier, Alessandro
    Duca, "Networks of sign-changing metamaterials: existence and spectral properties",
-   arXiv:2407.06661 (v1), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
+   arXiv:2407.06661 (v2), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5; see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,12 +24,12 @@ import TauCeti.Analysis.Normed.Lp.Basic
 # Standard Spectral Representation for Two-Phase Tadpole Networks (Section 7.1)
 
 Formalization of Section 7.1 (`\eqref{condis_tad1}`, Proposition 7.3 `\label{base_tad}`) of
-Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`) under standard Lean axioms, building on the
+Ammari--Bonnetier--Duca (`arXiv:2407.06661v2`) under standard Lean axioms, building on the
 operators and antisymmetric eigenpairs in `Papers.arxiv_2407_06661.TadpoleSpectralOp`.
 
 ## Formalization Notes
 
-* In Section 7.1 (`arXiv:2407.06661v1`, L1443--1445 and Proposition 7.3 `\label{base_tad}`),
+* In Section 7.1 (`arXiv:2407.06661v2`, L1443--1445 and Proposition 7.3 `\label{base_tad}`),
   the symmetric spectral characterization retains only positive eigenvalues `θ_j > 0` solving
   `2 tan(√θ L₁/2) + √|k⁻| coth((√θ/√|k⁻|) L₂) = 0`. For every `L₁ > 0`, `L₂ > 0`, and `k⁻ < 0`,
   `tadpoleStdOperator` also possesses infinitely many negative symmetric eigenvalues `θ = -κ² < 0`

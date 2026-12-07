@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Fritz Gesztesy, Michael M. H. Pang, and Jonathan Stanfill,
 "Logarithmic Refinements of a Power Weighted Hardy--Rellich-Type Inequality",
-arXiv:2407.05212 (v1, 2024-07-06 preprint), https://arxiv.org/abs/2407.05212v1.
+arXiv:2407.05212 (v1, 2024-07-06 preprint), https://arxiv.org/abs/2407.05212v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -68,7 +68,7 @@ decompositions on $B_n(0; R)$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2407.05212v1`, Section 2):
+* `main.tex` (`arXiv:2407.05212v2`, Section 2):
   * `(2.5a)`: `Papers.arxiv_2407_05212.gradNormSq_smul_eq`.
   * `\label{l2.2}` / `(2.4a)`, `(2.11b)`, `(2.12b)`, `(2.13b)`:
     `Papers.arxiv_2407_05212.hasSum_integral_ball_gradNormSq`,

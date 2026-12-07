@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Karagodin, Yury Polyanskiy, Philippe
-   Rigollet, "Clustering in Causal Attention Masking", arXiv:2411.04990 (v1),
+   Rigollet, "Clustering in Causal Attention Masking", arXiv:2411.04990 (v2),
    https://arxiv.org/abs/2411.04990. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Dynamics.Flow.Variational
 
 Analytical building blocks for the inductive convergence proof of Lemma 3
 (Section 5.2 and Appendix C.2) in Karagodin, Polyanskiy, and
-Rigollet (`arXiv:2411.04990v1`): exponential convergence near strongly stable equilibria,
+Rigollet (`arXiv:2411.04990v2`): exponential convergence near strongly stable equilibria,
 Barbalat's lemma for Lipschitz square-integrable velocities, finiteness of isolated zeros on
 compact intervals, and one-dimensional trapping for periodic drift fields.
 
@@ -45,7 +45,7 @@ compact intervals, and one-dimensional trapping for periodic drift fields.
 
 ## Source correspondence
 
-Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`),
+Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v2`),
 Appendix C.2 (lines 1618–1679).
 -/
 

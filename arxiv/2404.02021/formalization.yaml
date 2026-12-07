@@ -28,7 +28,7 @@ sources:
     url: "https://arxiv.org/abs/2404.02021"
     source_category: "arxiv"
     arxiv: "2404.02021"
-    arxiv_version: "v2"
+    arxiv_version: "v1"
     submitted_date: "2025-05-23"
     doi: "10.1093/imrn/rnaf122"
     venue: "International Mathematics Research Notices"

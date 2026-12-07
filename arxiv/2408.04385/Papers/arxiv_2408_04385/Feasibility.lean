@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Dima, Simon Fischer, Jobst Heitzig,
    Joss Oliver, "Non-maximizing policies that fulfill multi-criterion aspirations in
-   expectation", arXiv:2408.04385 (v1), https://arxiv.org/abs/2408.04385, DOI:
+   expectation", arXiv:2408.04385 (v2), https://arxiv.org/abs/2408.04385, DOI:
    https://doi.org/10.1007/978-3-031-73903-3_8. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ propagation over general envelopes and reference simplices, Feinberg–Sonin occ
 Markovian reduction, directional pure maximizing policies, **Lemma 1**
 ($\mathcal{V}(s) = \mathrm{conv}\{V^\pi(s) \mid \pi \in \Pi^p\}$), polytope structure, and the
 Carathéodory $(d + 1)$-tuple reference-policy existence corollary, formalizing Section 3
-(lines 201–334) of Dima, Fischer, Heitzig, and Oliver (`arXiv:2408.04385v1`) under standard Lean
+(lines 201–334) of Dima, Fischer, Heitzig, and Oliver (`arXiv:2408.04385v2`) under standard Lean
 axioms.
 
 ## Main declarations
@@ -50,7 +50,7 @@ axioms.
 
 ## Source correspondence
 
-`MAIN.tex` (`arXiv:2408.04385v1`, Section 3, lines 201–334):
+`MAIN.tex` (`arXiv:2408.04385v2`, Section 3, lines 201–334):
 - Feasibility sets & Equations (4)–(5) (`MAIN.tex:201–221`):
   `stateFeasibilitySet`, `actionFeasibilitySet`, `stateFeasibilitySet_of_mem_termStates`,
   `actionFeasibilitySet_eq_pmfSetExpect`, `stateFeasibilitySet_eq_iUnion_pmfSetExpect`,

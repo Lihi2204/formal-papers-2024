@@ -175,6 +175,7 @@ lemma sum_subset_cash (I : IDMInstance) (σ : Schedule) (S : Finset ℕ) (t : �
 
 lemma fin_sum_debts_eq_list_sum (I : IDMInstance) (f : Debt → ℚ) :
     (∑ e : Fin I.debts.length, f I.debts[e]) = (I.debts.map f).sum := by
+  change (∑ e : Fin I.debts.length, f I.debts[e]) = (I.debts.map f).sum
   rw [Fin.sum_univ_def]
   conv_rhs => rw [← List.map_getElem_finRange (l := I.debts), List.map_map]
   rfl

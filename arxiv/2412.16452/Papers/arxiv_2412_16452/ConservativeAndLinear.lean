@@ -133,9 +133,9 @@ theorem jensenRewardUpperBound {Θ : Type u} [MeasurableSpace Θ] {Ω : Type v} 
 envelopes `τ < κ`: given `Q₀(Θ₀) = 1`, `Q₁(Θ₁) = 1`, measurable `X` and `R`,
 `IsSuperUniformNull H P X`, `HasCondIndepEvidenceReward P X R`, concave non-decreasing `U` on
 `[W₀ - C, ∞)`, `0 < denyUtilityLoss U W₀ C`, `τ ∈ [0, 1]`, `τ < κ`, `β̄₁(τ) ≤ κ`, `0 ≤ R` a.e.,
-integrability of `R` and `U (W₀ + R - C)`, `(∫ ω, R ω ∂(P θ)) ≤ Rbar_j` on `Θ_j`,
-`τ * (U (W₀ + Rbar₀ - C) - U (W₀ - C)) ≤ denyUtilityLoss U W₀ C`, and `q₀ ∈ [0, 1]` satisfying
-`OptsIn`, proves `bayesFDR ≤ knownBetaBound τ κ (U (W₀ + Rbar₀ - C) - U (W₀ - C))`
+integrability of `R` and `U (W₀ + R - C)`, `(∫ ω, R ω ∂(P θ)) ≤ Rbar_j` on `Θ_j`, and
+`q₀ ∈ [0, 1]` satisfying `OptsIn`, proves
+`bayesFDR ≤ knownBetaBound τ κ (U (W₀ + Rbar₀ - C) - U (W₀ - C))`
 `(U (W₀ + Rbar₁ - C) - U (W₀ - C)) (denyUtilityLoss U W₀ C)`. -/
 theorem corPosNull {Θ : Type u} [MeasurableSpace Θ] {Ω : Type v} [MeasurableSpace Ω]
     {H : HypothesisPartition Θ} {P : Kernel Θ Ω} [IsMarkovKernel P]
@@ -156,7 +156,6 @@ theorem corPosNull {Θ : Type u} [MeasurableSpace Θ] {Ω : Type v} [MeasurableS
     (hUR_int : ∀ θ, Integrable (fun ω ↦ U (W₀ + R ω - C)) (P θ))
     (hint₀ : Integrable (fun z : Θ × Ω ↦ U (W₀ + R z.2 - C)) (Q₀ ⊗ₘ P))
     (hint₁ : Integrable (fun z : Θ × Ω ↦ U (W₀ + R z.2 - C)) (Q₁ ⊗ₘ P))
-    (hnondeg : τ * (U (W₀ + Rbar₀ - C) - U (W₀ - C)) ≤ denyUtilityLoss U W₀ C)
     {q₀ : ℝ} (hq₀ : q₀ ∈ Icc 0 1) (hopt : OptsIn P (mixturePrior q₀ Q₀ Q₁) U W₀ C X R τ) :
     bayesFDR H P (mixturePrior q₀ Q₀ Q₁) X τ ≤
       knownBetaBound τ κ (U (W₀ + Rbar₀ - C) - U (W₀ - C)) (U (W₀ + Rbar₁ - C) - U (W₀ - C))
@@ -175,120 +174,135 @@ theorem corPosNull {Θ : Type u} [MeasurableSpace Θ] {Ω : Type v} [MeasurableS
     refine sub_nonneg.mpr (hU_mono (by simp) (by simp; linarith) (by linarith))
   have hΔbar_le : Δbar₀ ≤ Δbar₁ :=
     sub_le_sub_right (hU_mono (by simp; linarith) (by simp; linarith) (by linarith)) _
-  rcases eq_or_lt_of_le hnondeg with hEq_nondeg | hlt_nondeg
-  · have hτ_pos : 0 < τ := by
+  by_cases hnondeg : τ * Δbar₀ ≤ Δdeny
+  · rcases eq_or_lt_of_le hnondeg with hEq_nondeg | hlt_nondeg
+    · have hτ_pos : 0 < τ := by
+        rcases eq_or_lt_of_le hτ.1 with rfl | hpos
+        · linarith
+        · exact hpos
+      have hnum_pos : 0 < τ * (κ * Δbar₁ - Δdeny) := by
+        have h1 : τ * Δbar₀ < κ * Δbar₁ := by
+          have hlt1 : τ * Δbar₀ ≤ τ * Δbar₁ := mul_le_mul_of_nonneg_left hΔbar_le hτ.1
+          have hΔbar₁_pos : 0 < Δbar₁ := by
+            have : 0 < τ * Δbar₀ := hEq_nondeg.symm ▸ hΔdeny_pos
+            exact lt_of_lt_of_le (pos_of_mul_pos_right this hτ.1) hΔbar_le
+          have hlt2 : τ * Δbar₁ < κ * Δbar₁ := mul_lt_mul_of_pos_right hτ_lt_κ hΔbar₁_pos
+          linarith
+        exact mul_pos hτ_pos (by linarith)
+      have hden_eq : (κ - τ) * Δdeny + τ * κ * (Δbar₁ - Δbar₀) = τ * (κ * Δbar₁ - Δdeny) := by
+        calc
+          (κ - τ) * Δdeny + τ * κ * (Δbar₁ - Δbar₀)
+              = (κ - τ) * (τ * Δbar₀) + τ * κ * (Δbar₁ - Δbar₀) := by rw [hEq_nondeg]
+          _ = τ * (κ * Δbar₁ - τ * Δbar₀) := by ring
+          _ = τ * (κ * Δbar₁ - Δdeny) := by rw [hEq_nondeg]
+      have hkb_one : knownBetaBound τ κ Δbar₀ Δbar₁ Δdeny = 1 := by
+        rw [knownBetaBound_def, hden_eq, ← mul_div_assoc, div_self (ne_of_gt hnum_pos)]
+      exact (bayesFDR_le_one H P (mixturePrior q₀ Q₀ Q₁) X τ).trans_eq hkb_one.symm
+    · set β₀ : ℝ := compositeApprovalProb P Q₀ X τ
+      set β₁ : ℝ := compositeApprovalProb P Q₁ X τ
+      have hβ₀_nn : 0 ≤ β₀ := compositeApprovalProb_nonneg P Q₀ X τ
+      have hβ₁_nn : 0 ≤ β₁ := compositeApprovalProb_nonneg P Q₁ X τ
+      have hβ₀_le_τ : β₀ ≤ τ := hSU.compositeApprovalProb_le hX Q₀ hQ₀ hτ
+      obtain ⟨_, _, hint_prod₀, _⟩ :=
+        expectedOptInUtility_cond Q₀ hX hR hIndep hU_mono τ hR_nn hint₀
+      obtain ⟨_, _, hint_prod₁, _⟩ :=
+        expectedOptInUtility_cond Q₁ hX hR hIndep hU_mono τ hR_nn hint₁
+      have hγ₀_le : compositeApprovalUtilityGain P Q₀ U W₀ C X R τ ≤ β₀ * Δbar₀ := by
+        have hae₀ : ∀ᵐ θ ∂Q₀, θ ∈ H.nullSet := by
+          rw [ae_iff]
+          change Q₀ H.nullSetᶜ = 0
+          exact (prob_compl_eq_zero_iff H.measurableSet_nullSet).mpr hQ₀
+        rw [compositeApprovalUtilityGain_def]
+        dsimp [β₀]
+        rw [compositeApprovalProb_def, ← integral_mul_const]
+        refine integral_mono_ae hint_prod₀ ((integrable_approvalProb P Q₀ hX τ).mul_const _) ?_
+        filter_upwards [hae₀] with θ hθ
+        exact mul_le_mul_of_nonneg_left
+          (pointwiseUtilityGain_le_of_jensen hU_conc hU_mono θ (hR_nn θ) (hR_int θ)
+            (hR_bound₀ θ hθ) (hUR_int θ))
+          (approvalProb_nonneg P X θ τ)
+      have hγ₁_le : compositeApprovalUtilityGain P Q₁ U W₀ C X R τ ≤ β₁ * Δbar₁ := by
+        have hae₁ : ∀ᵐ θ ∂Q₁, θ ∈ H.altSet := by
+          rw [ae_iff]
+          change Q₁ H.altSetᶜ = 0
+          exact (prob_compl_eq_zero_iff H.measurableSet_altSet).mpr hQ₁
+        rw [compositeApprovalUtilityGain_def]
+        dsimp [β₁]
+        rw [compositeApprovalProb_def, ← integral_mul_const]
+        refine integral_mono_ae hint_prod₁ ((integrable_approvalProb P Q₁ hX τ).mul_const _) ?_
+        filter_upwards [hae₁] with θ hθ
+        exact mul_le_mul_of_nonneg_left
+          (pointwiseUtilityGain_le_of_jensen hU_conc hU_mono θ (hR_nn θ) (hR_int θ)
+            (hR_bound₁ θ hθ) (hUR_int θ))
+          (approvalProb_nonneg P X θ τ)
+      have hpart := optsIn_iff.mp hopt
+      rw [expectedOptInUtility_mixturePrior hq₀ Q₀ Q₁ hX hR hIndep hU_mono τ hR_nn hint₀ hint₁,
+        optInLinearFun_def] at hpart
+      have hopt_ineq : Δdeny ≤ q₀ * (β₀ * Δbar₀) + (1 - q₀) * (β₁ * Δbar₁) := by
+        have h1 : q₀ * compositeApprovalUtilityGain P Q₀ U W₀ C X R τ ≤ q₀ * (β₀ * Δbar₀) :=
+          mul_le_mul_of_nonneg_left hγ₀_le hq₀.1
+        have h2 : (1 - q₀) * compositeApprovalUtilityGain P Q₁ U W₀ C X R τ ≤
+            (1 - q₀) * (β₁ * Δbar₁) :=
+          mul_le_mul_of_nonneg_left hγ₁_le (sub_nonneg.mpr hq₀.2)
+        dsimp [Δdeny]
+        rw [denyUtilityLoss_def]
+        linarith
+      have hnondeg_beta : β₀ * Δbar₀ < Δdeny :=
+        lt_of_le_of_lt (mul_le_mul_of_nonneg_right hβ₀_le_τ hΔbar₀_nn) hlt_nondeg
+      have hq₀_lt_one : q₀ < 1 := by
+        by_contra hge
+        have hq1 : q₀ = 1 := le_antisymm hq₀.2 (not_lt.mp hge)
+        rw [hq1] at hopt_ineq
+        linarith
+      have hideal : Δdeny ≤ β₁ * Δbar₁ := by
+        have h1mq : 0 < 1 - q₀ := sub_pos.mpr hq₀_lt_one
+        have hprod : 0 ≤ q₀ * (Δdeny - β₀ * Δbar₀) := mul_nonneg hq₀.1 (by linarith)
+        exact (mul_le_mul_iff_of_pos_left h1mq).mp (by linarith)
+      have hΔbar₁_nn : 0 ≤ Δbar₁ := le_trans hΔbar₀_nn hΔbar_le
+      have hβ₁_pos : 0 < β₁ := pos_of_mul_pos_left (lt_of_lt_of_le hΔdeny_pos hideal) hΔbar₁_nn
+      have hΔbar₁_pos : 0 < Δbar₁ := pos_of_mul_pos_right (lt_of_lt_of_le hΔdeny_pos hideal) hβ₁_nn
+      have hsub_pos : 0 < β₁ * Δbar₁ - β₀ * Δbar₀ := by linarith
+      have hq_le : q₀ ≤ priorNullBound β₀ β₁ Δbar₀ Δbar₁ Δdeny := by
+        rw [priorNullBound_def, le_div_iff₀ hsub_pos]
+        linarith
+      have hq_star_mem : priorNullBound β₀ β₁ Δbar₀ Δbar₁ Δdeny ∈ Icc 0 1 :=
+        priorNullBound_mem_Icc hsub_pos hideal hnondeg_beta.le
+      have hfdr_le : bayesFDR H P (mixturePrior q₀ Q₀ Q₁) X τ ≤
+          knownBetaBound β₀ β₁ Δbar₀ Δbar₁ Δdeny := by
+        rw [bayesFDR_mixturePrior_eq_fdrCurve H P hq₀ Q₀ Q₁ hQ₀ hQ₁ hX τ,
+          ← fdrCurve_priorNullBound (ne_of_gt hsub_pos)]
+        exact monotoneOn_fdrCurve hβ₀_nn hβ₁_pos hq₀ hq_star_mem hq_le
+      have hideal_κ : Δdeny ≤ κ * Δbar₁ :=
+        le_trans hideal (mul_le_mul_of_nonneg_right hκ hΔbar₁_nn)
+      have hden_01 := knownBetaBound_denom_pos_of_nondeg hβ₀_nn hβ₁_pos hnondeg_beta hideal
+      have hden_mid := knownBetaBound_denom_pos_of_nondeg hβ₀_nn (lt_of_le_of_lt hτ.1 hτ_lt_κ)
+        hnondeg_beta hideal_κ
+      have hden_τκ := knownBetaBound_denom_pos_of_nondeg hτ.1 (lt_of_le_of_lt hτ.1 hτ_lt_κ)
+        hlt_nondeg hideal_κ
+      exact le_trans hfdr_le
+        (knownBetaBound_mono_beta_of_den hβ₀_nn hβ₀_le_τ hβ₁_pos hκ hΔdeny_pos hideal
+          hnondeg_beta.le hden_01 hden_mid hden_τκ)
+  · have hτ_gt : Δdeny < τ * Δbar₀ := not_le.mp hnondeg
+    have hτ_pos : 0 < τ := by
       rcases eq_or_lt_of_le hτ.1 with rfl | hpos
       · linarith
       · exact hpos
-    have hnum_pos : 0 < τ * (κ * Δbar₁ - Δdeny) := by
-      have h1 : τ * Δbar₀ < κ * Δbar₁ := by
-        have hlt1 : τ * Δbar₀ ≤ τ * Δbar₁ := mul_le_mul_of_nonneg_left hΔbar_le hτ.1
-        have hΔbar₁_pos : 0 < Δbar₁ := by
-          have : 0 < τ * Δbar₀ := hEq_nondeg.symm ▸ hΔdeny_pos
-          exact lt_of_lt_of_le (pos_of_mul_pos_right this hτ.1) hΔbar_le
-        have hlt2 : τ * Δbar₁ < κ * Δbar₁ := mul_lt_mul_of_pos_right hτ_lt_κ hΔbar₁_pos
-        linarith
-      exact mul_pos hτ_pos (by linarith)
-    have hden_eq : (κ - τ) * Δdeny + τ * κ * (Δbar₁ - Δbar₀) = τ * (κ * Δbar₁ - Δdeny) := by
-      calc
-        (κ - τ) * Δdeny + τ * κ * (Δbar₁ - Δbar₀)
-            = (κ - τ) * (τ * Δbar₀) + τ * κ * (Δbar₁ - Δbar₀) := by rw [hEq_nondeg]
-        _ = τ * (κ * Δbar₁ - τ * Δbar₀) := by ring
-        _ = τ * (κ * Δbar₁ - Δdeny) := by rw [hEq_nondeg]
-    have hkb_one : knownBetaBound τ κ Δbar₀ Δbar₁ Δdeny = 1 := by
-      rw [knownBetaBound_def, hden_eq, ← mul_div_assoc, div_self (ne_of_gt hnum_pos)]
-    exact (bayesFDR_le_one H P (mixturePrior q₀ Q₀ Q₁) X τ).trans_eq hkb_one.symm
-  · set β₀ : ℝ := compositeApprovalProb P Q₀ X τ
-    set β₁ : ℝ := compositeApprovalProb P Q₁ X τ
-    have hβ₀_nn : 0 ≤ β₀ := compositeApprovalProb_nonneg P Q₀ X τ
-    have hβ₁_nn : 0 ≤ β₁ := compositeApprovalProb_nonneg P Q₁ X τ
-    have hβ₀_le_τ : β₀ ≤ τ := hSU.compositeApprovalProb_le hX Q₀ hQ₀ hτ
-    obtain ⟨_, _, hint_prod₀, _⟩ := expectedOptInUtility_cond Q₀ hX hR hIndep hU_mono τ hR_nn hint₀
-    obtain ⟨_, _, hint_prod₁, _⟩ := expectedOptInUtility_cond Q₁ hX hR hIndep hU_mono τ hR_nn hint₁
-    have hγ₀_le : compositeApprovalUtilityGain P Q₀ U W₀ C X R τ ≤ β₀ * Δbar₀ := by
-      have hae₀ : ∀ᵐ θ ∂Q₀, θ ∈ H.nullSet := by
-        rw [ae_iff]
-        change Q₀ H.nullSetᶜ = 0
-        exact (prob_compl_eq_zero_iff H.measurableSet_nullSet).mpr hQ₀
-      rw [compositeApprovalUtilityGain_def]
-      dsimp [β₀]
-      rw [compositeApprovalProb_def, ← integral_mul_const]
-      refine integral_mono_ae hint_prod₀ ((integrable_approvalProb P Q₀ hX τ).mul_const _) ?_
-      filter_upwards [hae₀] with θ hθ
-      exact mul_le_mul_of_nonneg_left
-        (pointwiseUtilityGain_le_of_jensen hU_conc hU_mono θ (hR_nn θ) (hR_int θ)
-          (hR_bound₀ θ hθ) (hUR_int θ))
-        (approvalProb_nonneg P X θ τ)
-    have hγ₁_le : compositeApprovalUtilityGain P Q₁ U W₀ C X R τ ≤ β₁ * Δbar₁ := by
-      have hae₁ : ∀ᵐ θ ∂Q₁, θ ∈ H.altSet := by
-        rw [ae_iff]
-        change Q₁ H.altSetᶜ = 0
-        exact (prob_compl_eq_zero_iff H.measurableSet_altSet).mpr hQ₁
-      rw [compositeApprovalUtilityGain_def]
-      dsimp [β₁]
-      rw [compositeApprovalProb_def, ← integral_mul_const]
-      refine integral_mono_ae hint_prod₁ ((integrable_approvalProb P Q₁ hX τ).mul_const _) ?_
-      filter_upwards [hae₁] with θ hθ
-      exact mul_le_mul_of_nonneg_left
-        (pointwiseUtilityGain_le_of_jensen hU_conc hU_mono θ (hR_nn θ) (hR_int θ)
-          (hR_bound₁ θ hθ) (hUR_int θ))
-        (approvalProb_nonneg P X θ τ)
-    have hpart := optsIn_iff.mp hopt
-    rw [expectedOptInUtility_mixturePrior hq₀ Q₀ Q₁ hX hR hIndep hU_mono τ hR_nn hint₀ hint₁,
-      optInLinearFun_def] at hpart
-    have hopt_ineq : Δdeny ≤ q₀ * (β₀ * Δbar₀) + (1 - q₀) * (β₁ * Δbar₁) := by
-      have h1 : q₀ * compositeApprovalUtilityGain P Q₀ U W₀ C X R τ ≤ q₀ * (β₀ * Δbar₀) :=
-        mul_le_mul_of_nonneg_left hγ₀_le hq₀.1
-      have h2 : (1 - q₀) * compositeApprovalUtilityGain P Q₁ U W₀ C X R τ ≤
-          (1 - q₀) * (β₁ * Δbar₁) :=
-        mul_le_mul_of_nonneg_left hγ₁_le (sub_nonneg.mpr hq₀.2)
-      dsimp [Δdeny]
-      rw [denyUtilityLoss_def]
+    have hκ_pos : 0 < κ := lt_trans hτ_pos hτ_lt_κ
+    have hden_pos : 0 < (κ - τ) * Δdeny + τ * κ * (Δbar₁ - Δbar₀) :=
+      add_pos_of_pos_of_nonneg (mul_pos (sub_pos.mpr hτ_lt_κ) hΔdeny_pos)
+        (mul_nonneg (mul_nonneg hτ.1 (le_of_lt hκ_pos)) (sub_nonneg.mpr hΔbar_le))
+    have hkb_ge_one : 1 ≤ knownBetaBound τ κ Δbar₀ Δbar₁ Δdeny := by
+      rw [knownBetaBound_def, ← mul_div_assoc, one_le_div hden_pos]
+      have hdiff_pos : 0 < κ * (τ * Δbar₀ - Δdeny) := mul_pos hκ_pos (sub_pos.mpr hτ_gt)
       linarith
-    have hnondeg_beta : β₀ * Δbar₀ < Δdeny :=
-      lt_of_le_of_lt (mul_le_mul_of_nonneg_right hβ₀_le_τ hΔbar₀_nn) hlt_nondeg
-    have hq₀_lt_one : q₀ < 1 := by
-      by_contra hge
-      have hq1 : q₀ = 1 := le_antisymm hq₀.2 (not_lt.mp hge)
-      rw [hq1] at hopt_ineq
-      linarith
-    have hideal : Δdeny ≤ β₁ * Δbar₁ := by
-      have h1mq : 0 < 1 - q₀ := sub_pos.mpr hq₀_lt_one
-      have hprod : 0 ≤ q₀ * (Δdeny - β₀ * Δbar₀) := mul_nonneg hq₀.1 (by linarith)
-      exact (mul_le_mul_iff_of_pos_left h1mq).mp (by linarith)
-    have hΔbar₁_nn : 0 ≤ Δbar₁ := le_trans hΔbar₀_nn hΔbar_le
-    have hβ₁_pos : 0 < β₁ := pos_of_mul_pos_left (lt_of_lt_of_le hΔdeny_pos hideal) hΔbar₁_nn
-    have hΔbar₁_pos : 0 < Δbar₁ := pos_of_mul_pos_right (lt_of_lt_of_le hΔdeny_pos hideal) hβ₁_nn
-    have hsub_pos : 0 < β₁ * Δbar₁ - β₀ * Δbar₀ := by linarith
-    have hq_le : q₀ ≤ priorNullBound β₀ β₁ Δbar₀ Δbar₁ Δdeny := by
-      rw [priorNullBound_def, le_div_iff₀ hsub_pos]
-      linarith
-    have hq_star_mem : priorNullBound β₀ β₁ Δbar₀ Δbar₁ Δdeny ∈ Icc 0 1 :=
-      priorNullBound_mem_Icc hsub_pos hideal hnondeg_beta.le
-    have hfdr_le : bayesFDR H P (mixturePrior q₀ Q₀ Q₁) X τ ≤
-        knownBetaBound β₀ β₁ Δbar₀ Δbar₁ Δdeny := by
-      rw [bayesFDR_mixturePrior_eq_fdrCurve H P hq₀ Q₀ Q₁ hQ₀ hQ₁ hX τ,
-        ← fdrCurve_priorNullBound (ne_of_gt hsub_pos)]
-      exact monotoneOn_fdrCurve hβ₀_nn hβ₁_pos hq₀ hq_star_mem hq_le
-    have hideal_κ : Δdeny ≤ κ * Δbar₁ :=
-      le_trans hideal (mul_le_mul_of_nonneg_right hκ hΔbar₁_nn)
-    have hden_01 := knownBetaBound_denom_pos_of_nondeg hβ₀_nn hβ₁_pos hnondeg_beta hideal
-    have hden_mid := knownBetaBound_denom_pos_of_nondeg hβ₀_nn (lt_of_le_of_lt hτ.1 hτ_lt_κ)
-      hnondeg_beta hideal_κ
-    have hden_τκ := knownBetaBound_denom_pos_of_nondeg hτ.1 (lt_of_le_of_lt hτ.1 hτ_lt_κ)
-      hlt_nondeg hideal_κ
-    exact le_trans hfdr_le
-      (knownBetaBound_mono_beta_of_den hβ₀_nn hβ₀_le_τ hβ₁_pos hκ hΔdeny_pos hideal
-        hnondeg_beta.le hden_01 hden_mid hden_τκ)
+    exact (bayesFDR_le_one H P (mixturePrior q₀ Q₀ Q₁) X τ).trans hkb_ge_one
 
 /-- Conservative Bayes FDR upper bound using regime expected-reward suprema: given `Q₀(Θ₀) = 1`,
 `Q₁(Θ₁) = 1`, measurable `X` and `R`, `IsSuperUniformNull H P X`,
 `IsStochasticallyMonotoneReward H P R`, `HasCondIndepEvidenceReward P X R`, concave non-decreasing
 `U` on `[W₀ - C, ∞)`, `0 < denyUtilityLoss U W₀ C`, `τ ∈ [0, 1]`, `τ < κ`, `β̄₁(τ) ≤ κ`, `0 ≤ R`
 a.e., integrability of `R` and `U (W₀ + R - C)`, `BddAbove` for `(fun θ ↦ ∫ ω, R ω ∂(P θ))` on
-`H.nullSet` and `H.altSet`,
-`τ * (U (W₀ + sSup ((fun θ ↦ ∫ ω, R ω ∂(P θ)) '' H.nullSet) - C) - U (W₀ - C)) ≤`
-`denyUtilityLoss U W₀ C`, and `q₀ ∈ [0, 1]` satisfying `OptsIn`, proves `bayesFDR` is at most
+`H.nullSet` and `H.altSet`, and `q₀ ∈ [0, 1]` satisfying `OptsIn`, proves `bayesFDR` is at most
 `knownBetaBound τ κ` evaluated at those supremum utility gains and `denyUtilityLoss U W₀ C`. -/
 theorem corPosNull_sSup {Θ : Type u} [MeasurableSpace Θ] {Ω : Type v} [MeasurableSpace Ω]
     {H : HypothesisPartition Θ} {P : Kernel Θ Ω} [IsMarkovKernel P]
@@ -309,8 +323,6 @@ theorem corPosNull_sSup {Θ : Type u} [MeasurableSpace Θ] {Ω : Type v} [Measur
     (hUR_int : ∀ θ, Integrable (fun ω ↦ U (W₀ + R ω - C)) (P θ))
     (hint₀ : Integrable (fun z : Θ × Ω ↦ U (W₀ + R z.2 - C)) (Q₀ ⊗ₘ P))
     (hint₁ : Integrable (fun z : Θ × Ω ↦ U (W₀ + R z.2 - C)) (Q₁ ⊗ₘ P))
-    (hnondeg : τ * (U (W₀ + sSup ((fun θ ↦ ∫ ω, R ω ∂(P θ)) '' H.nullSet) - C) -
-      U (W₀ - C)) ≤ denyUtilityLoss U W₀ C)
     {q₀ : ℝ} (hq₀ : q₀ ∈ Icc 0 1) (hopt : OptsIn P (mixturePrior q₀ Q₀ Q₁) U W₀ C X R τ) :
     bayesFDR H P (mixturePrior q₀ Q₀ Q₁) X τ ≤
       knownBetaBound τ κ
@@ -340,8 +352,7 @@ theorem corPosNull_sSup {Θ : Type u} [MeasurableSpace Θ] {Ω : Type v} [Measur
       exact le_trans hle_exp (le_csSup hbdd₁ ⟨θ₁, hθ₁, rfl⟩)
   exact corPosNull hQ₀ hQ₁ hX hR hSU hIndep hU_conc hU_mono hΔdeny_pos hRbar_le
     hτ hτ_lt_κ hκ hR_nn hR_int (fun θ hθ ↦ le_csSup hbdd₀ ⟨θ, hθ, rfl⟩)
-    (fun θ hθ ↦ le_csSup hbdd₁ ⟨θ, hθ, rfl⟩) hUR_int hint₀ hint₁
-    hnondeg hq₀ hopt
+    (fun θ hθ ↦ le_csSup hbdd₁ ⟨θ, hθ, rfl⟩) hUR_int hint₀ hint₁ hq₀ hopt
 
 /-! ### Corollary 1: Risk-Neutral Agents, Refinement Chain, and Gaussian Mean Testing -/
 
@@ -662,7 +673,7 @@ theorem linearPriorElicitation {Θ : Type u} [MeasurableSpace Θ]
   rw [priorNullBound_def, priorNullBound_def, one_mul] at h2
   exact ⟨h1, h2⟩
 
-/-! ### Gaussian mean testing example (`\label{SecGaussMean}`, `main.tex:705-718`) -/
+/-! ### Gaussian mean testing example (Section 3.1.3, `main.tex:705-718`) -/
 
 /-- Standard-normal upper-tail `p`-value `X(z) = 1 - cdf (gaussianReal 0 1) z`. -/
 def gaussianMeanPValue (z : ℝ) : ℝ :=

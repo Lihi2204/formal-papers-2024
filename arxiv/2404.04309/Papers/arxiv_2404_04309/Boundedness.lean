@@ -17,13 +17,13 @@ public import Papers.arxiv_2404_04309.Preliminaries
 # Step Descent Bounds and Sequence Boundedness (Section 3, Lemma 6)
 
 This module proves the per-step squared-norm and norm estimates for Algorithm 1 together with
-Lemma 6 (`\label{lem6}`) of `arXiv:2404.04309v1`:
+Lemma 6 of `arXiv:2404.04309v1`:
 
-- **Step inequalities**: `\eqref{3.5}` (`norm_hybridInertialStepY_sub_sq_le`), `\eqref{3.6}`
-  (`norm_hybridInertialStepY_sub_le`), `\eqref{eq-14}` (`norm_hybridInertialAuxV_sub_sq_le`),
-  `\eqref{3.8}` (`norm_hybridInertialAuxV_sub_le`), and `\eqref{3.21}`
+- **Step inequalities**: Eq. (22) (`norm_hybridInertialStepY_sub_sq_le`), Eq. (23)
+  (`norm_hybridInertialStepY_sub_le`), Eq. (26) (`norm_hybridInertialAuxV_sub_sq_le`),
+  Eq. (27) (`norm_hybridInertialAuxV_sub_le`), and Eq. (43)
   (`norm_inertialExtrapolate_sub_sq_le`).
-- **Boundedness lemma (`\label{lem6}`, `\eqref{3.10}`)**:
+- **Boundedness lemma (Lemma 6, Eq. (30))**:
   `bounded_norm_sub_of_hybridInertialSeq` and `bounded_sequences_of_hybridInertialSeq`, showing
   that $\{\|x_n - x^*\|\}$, $\{\|u_n - x^*\|\}$, $\{\|v_n - x^*\|\}$, and
   $\{\|g(x_n) - x^*\|\}$ are uniformly bounded whenever
@@ -39,10 +39,10 @@ Lemma 6 (`\label{lem6}`) of `arXiv:2404.04309v1`:
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2404.04309v1`):
-- `\eqref{3.3}`–`\eqref{3.10}`, `\label{lem6}`: `norm_hybridInertialStepY_sub_sq_le`,
+- Eq. (20)–Eq. (30), Lemma 6: `norm_hybridInertialStepY_sub_sq_le`,
   `norm_hybridInertialStepY_sub_le`, `norm_hybridInertialAuxV_sub_sq_le`,
   `norm_hybridInertialAuxV_sub_le`, `bounded_norm_sub_of_hybridInertialSeq`
-- `\eqref{3.21}`: `norm_inertialExtrapolate_sub_sq_le`
+- Eq. (43): `norm_inertialExtrapolate_sub_sq_le`
 -/
 
 public section
@@ -71,11 +71,11 @@ private lemma neg_four_mul_stepsize_add_sq_norm_sq_eq (Q : Set H₂) (hneQ : Q.N
   · simp [hgrad]
   · have hnorm : ‖sfpGrad Q hneQ hclQ hconvQ A (u n)‖ ^ 2 ≠ 0 :=
       pow_ne_zero 2 (norm_ne_zero_iff.mpr hgrad)
-    rw [adaptiveStepsize_def]
+    rw [adaptiveStepsize_eq_div]
     field_simp
     ring
 
-/-- **Key squared-norm descent bound \eqref{3.5}** for the intermediate iterate $y_n$:
+/-- **Key squared-norm descent bound (Eq. (22))** for the intermediate iterate $y_n$:
 $$\|y_n - x^*\|^2 \le \|u_n - x^*\|^2 - (1 - \delta_n)\rho_n(4 - \rho_n)
   \frac{f^2(u_n)}{\|\nabla f(u_n)\|^2} - \delta_n(1 - \delta_n)
   \|S_\lambda u_n - u_n + \tau_n \nabla f(u_n)\|^2 - \|z_n - y_n\|^2.$$ -/
@@ -156,7 +156,7 @@ theorem norm_hybridInertialStepY_sub_sq_le {C : Set H₁} (hneC : C.Nonempty) (h
     ring
   nlinarith
 
-/-- **Norm contraction bound \eqref{3.6}**: $\|y_n - x^*\| \le \|u_n - x^*\|$. -/
+/-- **Norm contraction bound (Eq. (23))**: $\|y_n - x^*\| \le \|u_n - x^*\|$. -/
 theorem norm_hybridInertialStepY_sub_le {C : Set H₁} (hneC : C.Nonempty) (hclC : IsClosed C)
     (hconvC : Convex ℝ C) {Q : Set H₂} (hneQ : Q.Nonempty) (hclQ : IsClosed Q)
     (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) {k : ℝ} {S : H₁ → H₁}
@@ -194,7 +194,7 @@ theorem norm_hybridInertialStepY_sub_le {C : Set H₁} (hneC : C.Nonempty) (hclC
     (hybridInertialStepY C hneC hclC hconvC Q hneQ hclQ hconvQ A S lam ρ δ u n - xStar),
     norm_nonneg (u n - xStar)]
 
-/-- **Auxiliary squared-norm descent bound \eqref{eq-14}** for
+/-- **Auxiliary squared-norm descent bound (Eq. (26))** for
 $v_n = \frac{1}{1 - \alpha_n}(\beta_n u_n + \gamma_n y_n)$. -/
 theorem norm_hybridInertialAuxV_sub_sq_le {C : Set H₁} (hneC : C.Nonempty) (hclC : IsClosed C)
     (hconvC : Convex ℝ C) {Q : Set H₂} (hneQ : Q.Nonempty) (hclQ : IsClosed Q)
@@ -278,7 +278,7 @@ theorem norm_hybridInertialAuxV_sub_sq_le {C : Set H₁} (hneC : C.Nonempty) (hc
         δ n * (1 - δ n) * (γ n / (1 - α n)) * ‖T (u n) - u n + τ n • gradF (u n)‖ ^ 2 -
         (γ n / (1 - α n)) * ‖z - y n‖ ^ 2 by ring]
 
-/-- **Auxiliary norm bound \eqref{3.8}**: $\|v_n - x^*\| \le \|u_n - x^*\|$. -/
+/-- **Auxiliary norm bound (Eq. (27))**: $\|v_n - x^*\| \le \|u_n - x^*\|$. -/
 theorem norm_hybridInertialAuxV_sub_le {C : Set H₁} (hneC : C.Nonempty) (hclC : IsClosed C)
     (hconvC : Convex ℝ C) {Q : Set H₂} (hneQ : Q.Nonempty) (hclQ : IsClosed Q)
     (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) {k : ℝ} {S : H₁ → H₁}
@@ -328,7 +328,7 @@ section InertialBound
 
 variable {H₁ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁]
 
-/-- **Inertial squared-norm bound \eqref{3.21}**:
+/-- **Inertial squared-norm bound (Eq. (43))**:
 $\|u_n - p\|^2 \le \|x_n - p\|^2 + 2 \varepsilon_n \|u_n - p\|$. -/
 theorem norm_inertialExtrapolate_sub_sq_le {θ : ℝ} (hθ : 0 ≤ θ) {ε : ℕ → ℝ}
     (hε : ∀ n, 0 ≤ ε n) (x : ℕ → H₁) (p : H₁) (n : ℕ) :
@@ -356,7 +356,7 @@ variable {H₁ H₂ : Type*}
 variable [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁] [CompleteSpace H₁]
 variable [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
 
-/-- **Lemma 6 (`\label{lem6}`, `\eqref{3.10}`)**: If $S : H_1 \to H_1$ is $k$-demicontractive,
+/-- **Lemma 6 (Eq. (30))**: If $S : H_1 \to H_1$ is $k$-demicontractive,
 $g : H_1 \to H_1$ is a $c$-contraction ($0 \le c < 1$), and
 $x^* \in \mathrm{Fix}(S) \cap \mathrm{SFP}(C, Q)$, then the sequence $\{\|x_n - x^*\|\}$
 generated by Algorithm 1 is bounded. -/

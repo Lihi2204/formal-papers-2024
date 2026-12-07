@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuri Ashrafyan, Diogo Gomes, "A
-   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v1),
+   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v2),
    https://arxiv.org/abs/2403.02785. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Topology.MetricSpace.Basic
 # Existence of Continuous Weak MFG Solutions under Standing Assumptions
 
 This module completes the end-to-end existence theorem for Section 7.2 (`Proposition 7.7`
-`\label{prop:convergence}`, lines 1586–1660) of `arXiv:2403.02785v1` under standard Lean axioms,
+`\label{prop:convergence}`, lines 1586–1660) of `arXiv:2403.02785v2` under standard Lean axioms,
 building convergent discrete Semi-Lagrangian solutions on grids `(h_n ^ 2, h_n)` from the six
 standing assumptions and instantiating an explicit non-degenerate intended-domain witness.
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kazuyuki Wada, "Exponential decay property
-   for eigenfunctions of quantum walks", arXiv:2403.04214 (v1),
+   for eigenfunctions of quantum walks", arXiv:2403.04214 (v2),
    https://arxiv.org/abs/2403.04214. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.InnerProductSpace.OperatorIdentities
 
 This module formalizes the abstract spectral mapping principle of Segawa and Suzuki used in
 Section 3 of Kazuyuki Wada, "Exponential decay property for eigenfunctions of quantum walks"
-(`arXiv:2403.04214v1`). Given a self-adjoint involution `S : H →L[ℂ] H` (`S * S = 1`) and a
+(`arXiv:2403.04214v2`). Given a self-adjoint involution `S : H →L[ℂ] H` (`S * S = 1`) and a
 coisometry `d : H →L[ℂ] K` (`d.comp (adjoint d) = 1`), we define `coinReflection d`,
 `walkUnitary S d`, and `reducedOp S d`, and establish unitarity/self-adjointness, the eigenspace
 equivalence
@@ -44,7 +44,7 @@ under standard Lean axioms).
 ## Source correspondence
 
 Corresponds to the Segawa--Suzuki spectral mapping principle cited at
-`ExpdecayQW2.tex` (`arXiv:2403.04214v1`, Section 3, line 417)
+`ExpdecayQW2.tex` (`arXiv:2403.04214v2`, Section 3, line 417)
 and used in `\label{Thm:FFS}`.
 -/
 

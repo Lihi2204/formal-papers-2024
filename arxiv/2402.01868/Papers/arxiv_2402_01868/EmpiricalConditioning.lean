@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pratik Rathore, Weimu Lei, Zachary
    Frangella, Lu Lu, Madeleine Udell, "Challenges in Training PINNs: A Loss Landscape
-   Perspective", arXiv:2402.01868 (v1), https://arxiv.org/abs/2402.01868. Original paper
+   Perspective", arXiv:2402.01868 (v2), https://arxiv.org/abs/2402.01868. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.InnerProductSpace.CourantFischer
 /-!
 # Empirical Gauss-Newton Concentration and Ill-Conditioning of PINN Objectives
 
-Section 7.2 and Appendices F.3-F.4 of `arXiv:2402.01868v1`, plus
+Section 7.2 and Appendices F.3-F.4 of `arXiv:2402.01868v2`, plus
 errata counterexamples for unlogged sample complexity and fixed-target PL*.
 -/
 public section

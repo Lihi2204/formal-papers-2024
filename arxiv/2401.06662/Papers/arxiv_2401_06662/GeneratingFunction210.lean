@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Howard Skogman, Rebecca
-   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v2), https://arxiv.org/abs/2401.06662v2,
+   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v6), https://arxiv.org/abs/2401.06662v6,
    DOI: https://doi.org/10.46298/dmtcs.14010. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -43,7 +43,7 @@ power-series roots `v_1, v_2, v_3, v_4`, proving the sharp repaired generating-f
 
 ## Source correspondence
 
-Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v2):
+Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v6):
 - Section 4.1, lines 813–838 (, Theorem 4.3): `kernelPoly`, `rootV1`, `rootV2`,
   `rootV3`, `rootV4`, `gfA210_one_vanishing_roots_eq`, `gfA210_one_denom_factor`,
   `gfA210_one_laurent_eq`, `gfA210_one_unique_of_vanishing_roots_eq`,

@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gary Shiu, Flavio Tonioni, Hung V. Tran,
-   "Analytic bounds on late-time axion-scalar cosmologies", arXiv:2406.17030 (v1),
+   "Analytic bounds on late-time axion-scalar cosmologies", arXiv:2406.17030 (v2),
    https://arxiv.org/abs/2406.17030. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # Axion-Scalar Alignment Bounds
 
-Formalizes the axion-scalar alignment analysis of Shiu–Tonioni–Tran (`arXiv:2406.17030v1`),
+Formalizes the axion-scalar alignment analysis of Shiu–Tonioni–Tran (`arXiv:2406.17030v2`),
 covering Section 2.2 (`ssec.: axion-scalar alignment`, eqs. 345–395, 435–469, Figures 3–4) and
 Appendix A.2.2 (`Axion-scalar alignment`, eqs. 949–1068):
 
@@ -54,7 +54,7 @@ All theorems hold under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.17030v1`):
+* `main.tex` (`arXiv:2406.17030v2`):
   - Section 2.2.1 (`Minimal setup: 2-dimensional coupling space`, lines 345–395, Figs. 3–4).
   - Section 2.2.2 (`General axion-scalar alignment`, lines 435–469, eqs. 439–464).
   - Appendix A.2.2 (`Axion-scalar alignment`, lines 949–1068, Lemmas 3–4, Theorems 5–6).

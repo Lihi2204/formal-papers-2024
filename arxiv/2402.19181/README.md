@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2402.19181`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Gavin M. Brown, Luke T. Peterson,
 Damennick B. Henry, and Daniel J. Scheeres, *Structure of Periodic Orbit Families in the Hill
 Restricted 4-Body Problem* (`arXiv:2402.19181v1`, DOI `10.1137/24m1637301`).

@@ -1,5 +1,7 @@
 # Beyond Trees: The Metric Geometry of Subsets of Weighted Hamming Cubes
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ian Doust and Anthony Weston, *Beyond trees: the metric geometry of subsets of weighted Hamming cubes*, `arXiv:2404.06684v2` (*Aequationes Math.*, 100 (2026), Paper 11, DOI `10.1007/s00010-025-01254-6`).
 
 ## Formalization Notes

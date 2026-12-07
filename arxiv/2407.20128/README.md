@@ -1,8 +1,10 @@
 # Formalization of *Finite-Sample Guarantees for Learning Dynamics in Zero-Sum Polymatrix Games*
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Fathima Zarin Faizal, Asuman Ozdaglar,
 and Martin J. Wainwright, *Finite-Sample Guarantees for Learning Dynamics in Zero-Sum Polymatrix
-Games*, `arXiv:2407.20128v2` (`PolymatrixArxiv.tex`, 3,808
+Games*, `arXiv:2407.20128v3` (`PolymatrixArxiv.tex`, 3,808
 compiled lines).
 
 **Scope and axioms**: Every compiled mathematical definition, algorithm, lemma, proposition,
@@ -11,7 +13,7 @@ ring graph of Figures 1(a)–1(b)), canonical Ionescu–Tulcea stochastic proces
 hypothesis non-vacuity witness, and minor statement discrepancies and adjusted formulations is formalized and proved
 in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with
 zero external axiom extensions or open-conjecture assumptions. Eleven minor mathematical statement
-discrepancies in `arXiv:2407.20128v2` (covering indexing shifts, constants, sign typos, missing
+discrepancies in `arXiv:2407.20128v3` (covering indexing shifts, constants, sign typos, missing
 `log A_max`, `(max 1 T₁)^{1+ν}`, `(1 + k₀)^{1-η}`, `τ ≤ 1`, and `e` placement) are documented
 with explicit Lean counterexample witnesses and adjusted formulations in
 [Formalization Notes](#formalization-notes).
@@ -20,7 +22,7 @@ with explicit Lean counterexample witnesses and adjusted formulations in
 
 This section records the minor mathematical statement discrepancies identified while formalizing
 Fathima Zarin Faizal, Asuman Ozdaglar, and Martin J. Wainwright, *Finite-Sample Guarantees for
-Learning Dynamics in Zero-Sum Polymatrix Games*, `arXiv:2407.20128v2` (`CC BY 4.0`, compiled TeX
+Learning Dynamics in Zero-Sum Polymatrix Games*, `arXiv:2407.20128v3` (`CC BY 4.0`, compiled TeX
 source `PolymatrixArxiv.tex`, 3,808 lines).
 
 Every discrepancy below is a small indexing, constant, normalization, or missing-side-condition
@@ -258,7 +260,7 @@ formalization provides:
 - **Title**: *Finite-Sample Guarantees for Learning Dynamics in Zero-Sum Polymatrix Games*
 - **Author(s)**: Fathima Zarin Faizal, Asuman Ozdaglar, Martin J. Wainwright
 - **Copyright**: Copyright © 2025 Fathima Zarin Faizal, Asuman Ozdaglar, Martin J. Wainwright (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.20128 (`arXiv:2407.20128v2`); arXiv math.OC
+- **Source**: https://arxiv.org/abs/2407.20128 (`arXiv:2407.20128v3`); arXiv math.OC
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -320,7 +322,7 @@ Shared canonical upstream carriers reused directly:
 - `TauCeti.Analysis.Matrix.L2OpNorm` (`Matrix.l2_opNorm_mulVec`, `Matrix.l2_opNorm_conjTranspose_mul_self`, `Matrix.l2_opNorm_diagonal`, Schur bounds).
 - `Mathlib.Probability.Kernel.IonescuTulcea.Traj` (`ProbabilityTheory.Kernel.traj`, `Filtration.piLE`, `Kernel.condExp_traj`).
 
-## Correspondence with `PolymatrixArxiv.tex` (`arXiv:2407.20128v2`)
+## Correspondence with `PolymatrixArxiv.tex` (`arXiv:2407.20128v3`)
 
 | Source item (`PolymatrixArxiv.tex`) | Lean declaration(s) | Hypotheses: source vs Lean | Conclusion: source vs Lean | Definitions used | Fidelity rules checked | Verdict |
 |:--- |:--- |:--- |:--- |:--- |:--- |:--- |

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Peter Grindrod and Ka Man Yim, "Dynamical Systems On Generalised Klein Bottles",
-   arXiv:2411.06215 (v1), https://arxiv.org/abs/2411.06215. Original paper copyright (c) 2024
+   arXiv:2411.06215 (v2), https://arxiv.org/abs/2411.06215. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -65,8 +65,7 @@ theory on generalised Klein bottles:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2411.06215v1`, Section 3.3 and
-Appendix B `\label{appB}`):
+Anchored to `main.tex` (`arXiv:2411.06215v2`, Section 3.3 and Appendix B):
 * Universal-cover scalar and vector-field pullback equivariance and descent bijection (`lines
   311–317, 397–401`, Eqs. (17), (19)–(20)): `diagDescendScalar_comp_diagQuotientMk`,
   `contMDiff_diagScalar_iff`, `euclidPullbackVectorField`, `diagPullbackVectorField`,
@@ -74,29 +73,28 @@ Appendix B `\label{appB}`):
   `diagPullbackVectorField_fst_coord`, `diagPullbackVectorField_snd_coord`,
   `diagDescendVectorField_diagPullbackVectorField`, `existsUnique_diagPullbackVectorField_eq_iff`,
   `contMDiff_diagPullbackVectorField_iff`.
-* Tangent-bundle equivariance, pullback $q^*$, and pushforward $q_*$ (`\label{eq:vector_symmetry}`,
+* Tangent-bundle equivariance, pullback $q^*$, and pushforward $q_*$ (Eq. (43),
   `lines 688–704`): `IsTorusKleinEquivariantVectorField`, `torusPullbackVectorField`,
   `isTorusKleinEquivariantVectorField_torusPullbackVectorField`, `torusPushforwardVectorField`,
   `torusPullback_torusPushforwardVectorField`, `torusPushforward_torusPullbackVectorField`,
   `contMDiff_torusPushforwardVectorField_iff`, `contMDiff_torusPullbackVectorField_iff`.
 * Vector symmetry operator $\mathcal{L}$, $(X, Y)$ block splitting, and dual Fourier operator
-  $\mathcal{L}_X^\star$ (`\label{eq:vec_torus_klein_operator}`,
-  `\label{eq:vec_torus_klein_operator_fourier}`, `lines 706–718`): `kleinVectorSymmetryOpReal`,
+  $\mathcal{L}_X^\star$ (Eqs. (44), (47), `lines 706–718`): `kleinVectorSymmetryOpReal`,
   `mem_ker_kleinVectorSymmetryOpReal_iff`, `isTorusKleinEquivariantVectorField_sumElim_iff_avg`,
   `kleinDualVectorOpX`, `kleinTorusAction_equivariantX_iff_mFourierCoeff_mem_ker`,
   `kleinVectorSymmetryOpX_invKleinVectorFourierX`.
-* Standard Klein bottle vector Fourier modes (`\label{ex:standard_klein}`, `lines 719–745`):
+* Standard Klein bottle vector Fourier modes (Example B.1, `lines 719–745`):
   `stdKleinDualVectorOpX_apply`, `kleinDualVectorOpX_stdKlein_eq`,
   `mem_ker_stdKleinDualVectorOpX_iff`, `span_stdKleinVectorXModes_eq`,
   `span_stdKleinVectorYModes_eq`, `stdKleinXModeBasis`, `stdKleinYModeBasis`,
   `stdKleinFourierVectorField`, `pullback_stdKleinFourierVectorField`,
-  `contMDiff_stdKleinFourierVectorField`.
+  `contMDiff_stdKleinFourierVectorField`, `exists_stdKleinFourierVectorFieldTorus_eq_of_mem`.
 
 ## Formalization notes
 
 * **Sign factor $(-1)^\zeta$ in $\mathcal{L}_X^\star$ on $\mathbb{K}(1, 1)$
-  (`\label{ex:standard_klein}`, `main.tex`, `line 721`)**: Specializing
-  `\label{eq:vec_torus_klein_operator_fourier}` (`line 717`) to $k_1 = k_2 = 1$ with
+  (Example B.1, `main.tex`, `line 721`)**: Specializing Eq. (47)
+  (`line 717`) to $k_1 = k_2 = 1$ with
   $\varphi(\beta) = (-1)^\beta$ yields
   $(\mathcal{L}_X^\star c)(\lambda, \zeta) = \frac{1}{2}\bigl(c(\lambda, \zeta) +
   (-1)^\zeta c(-\lambda, \zeta)\bigr)$ (`kleinDualVectorOpX_stdKlein_eq`), whereas `line 721` omits
@@ -143,8 +141,7 @@ section UniversalCoverPullback
 @[simp, grind =] theorem diagDescendScalar_comp_diagQuotientMk
     {k₁ k₂ : ℕ} (B : Matrix (Fin k₁) (Fin k₂) (ZMod 2)) (f : DiagonalKleinBottle B → ℝ)
     (hf : ∀ (a : Fin k₁ → ℤ) (b : Fin k₂ → ℤ)
-      (x : EuclideanSpace ℝ (Fin k₁)) (y : EuclideanSpace ℝ (Fin k₂)),
-      (f ∘ diagQuotientMk B)
+      (x : EuclideanSpace ℝ (Fin k₁)) (y : EuclideanSpace ℝ (Fin k₂)), (f ∘ diagQuotientMk B)
         (glIntAction (diagonalKleinTwist B (Multiplicative.ofAdd b)) x + intVec a,
           y + intVec b) = (f ∘ diagQuotientMk B) (x, y)) :
     diagDescendScalar B (f ∘ diagQuotientMk B) hf = f := by
@@ -318,8 +315,7 @@ theorem diagPullbackVectorField_snd_coord {k₁ k₂ : ℕ} (B : Matrix (Fin k�
       EuclideanSpace ℝ (Fin k₁) × EuclideanSpace ℝ (Fin k₂))
     (hV : ∀ (a : Fin k₁ → ℤ) (b : Fin k₂ → ℤ)
       (x : EuclideanSpace ℝ (Fin k₁)) (y : EuclideanSpace ℝ (Fin k₂)),
-      V (glIntAction (diagonalKleinTwist B (Multiplicative.ofAdd b)) x + intVec a,
-        y + intVec b) =
+      V (glIntAction (diagonalKleinTwist B (Multiplicative.ofAdd b)) x + intVec a, y + intVec b) =
         (glIntAction (diagonalKleinTwist B (Multiplicative.ofAdd b)) (V (x, y)).1, (V (x, y)).2)) :
     diagPullbackVectorField B (diagDescendVectorField B V hV) = V := by
   rw [diagPullbackVectorField_def, mpullback_diagDescendVectorField]
@@ -328,8 +324,7 @@ theorem diagPullbackVectorField_snd_coord {k₁ k₂ : ℕ} (B : Matrix (Fin k�
     (B : Matrix (Fin k₁) (Fin k₂) (ZMod 2))
     (W : (q : DiagonalKleinBottle B) → TangentSpace (KleinBottleModel k₁ k₂) q)
     (hW : ∀ (a : Fin k₁ → ℤ) (b : Fin k₂ → ℤ)
-      (x : EuclideanSpace ℝ (Fin k₁)) (y : EuclideanSpace ℝ (Fin k₂)),
-      diagPullbackVectorField B W
+      (x : EuclideanSpace ℝ (Fin k₁)) (y : EuclideanSpace ℝ (Fin k₂)), diagPullbackVectorField B W
         (glIntAction (diagonalKleinTwist B (Multiplicative.ofAdd b)) x + intVec a, y + intVec b) =
         (glIntAction (diagonalKleinTwist B (Multiplicative.ofAdd b))
           (diagPullbackVectorField B W (x, y)).1, (diagPullbackVectorField B W (x, y)).2)) :
@@ -960,9 +955,8 @@ private lemma mem_ker_stdKleinParityDualOp_iff (ε : ℂ) (c : (ℤ × ℤ) → 
     exact ⟨fun h ↦ by rw [h.neg_one_zpow] at h0; linear_combination h0,
       fun h ↦ by rw [h.neg_one_zpow] at h0; linear_combination h0⟩
   · change (2 : ℂ)⁻¹ * (c (lam, zeta) - ε * (-1 : ℂ) ^ zeta * c (-lam, zeta)) = 0
-    rcases Int.even_or_odd zeta with h | h
-    · rw [(hpar lam zeta).1 h, h.neg_one_zpow]; ring
-    · rw [(hpar lam zeta).2 h, h.neg_one_zpow]; ring
+    rcases Int.even_or_odd zeta with h | h <;>
+      [rw [(hpar lam zeta).1 h, h.neg_one_zpow]; rw [(hpar lam zeta).2 h, h.neg_one_zpow]] <;> ring
 /-- Parity characterization of `LinearMap.ker stdKleinDualVectorOpX`. -/
 theorem mem_ker_stdKleinDualVectorOpX_iff (c : (ℤ × ℤ) → ℂ) :
     c ∈ LinearMap.ker stdKleinDualVectorOpX ↔
@@ -1031,9 +1025,8 @@ private lemma mFourier_stdKlein_euclid (m zeta : ℤ) (x y : EuclideanSpace ℝ 
     UnitAddTorus.mFourier (Sum.elim (fun _ ↦ m) (fun _ ↦ zeta)) (euclidToTorus (x, y)) =
       Complex.exp (2 * Real.pi * Complex.I * (m : ℂ) * x 0) *
         Complex.exp (Real.pi * Complex.I * (zeta : ℂ) * y 0) := by
-  rw [mFourier_euclidToTorus, Complex.exp_add]
-  simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
-  congr 1 <;> (congr 1; ring)
+  simp only [mFourier_euclidToTorus, Complex.exp_add, Finset.univ_unique, Fin.default_eq_zero,
+    Finset.sum_singleton]; congr 1 <;> (congr 1; ring)
 /-- Euclidean evaluation of `stdKleinVectorSinMode lam zeta` at `euclidToTorus (x, y)`. -/
 @[simp, grind =] theorem stdKleinVectorSinMode_euclidToTorus (lam : ℕ) (zeta : ℤ)
     (x y : EuclideanSpace ℝ (Fin 1)) :
@@ -1080,11 +1073,8 @@ private lemma stdKleinParitySign_sq (evenSin : Bool) (zeta : ℤ) :
   unfold stdKleinParitySign; split_ifs <;> norm_num
 private lemma stdKleinParitySign_eq_eps_zpow (evenSin : Bool) (zeta : ℤ) :
     (if evenSin then (-1 : ℂ) else 1) * (-1 : ℂ) ^ zeta = stdKleinParitySign evenSin zeta := by
-  unfold stdKleinParitySign; cases evenSin <;> rcases Int.even_or_odd zeta with h | h
-  · simp [Int.not_odd_iff_even.mpr h, h.neg_one_zpow]
-  · simp [h, h.neg_one_zpow]
-  · simp [h, h.neg_one_zpow]
-  · simp [Int.not_even_iff_odd.mpr h, h.neg_one_zpow]
+  unfold stdKleinParitySign; cases evenSin <;> rcases Int.even_or_odd zeta with h | h <;>
+    simp [h, h.neg_one_zpow, Int.not_even_iff_odd, Int.not_odd_iff_even]
 private lemma stdKleinParityScale_ne_zero (evenSin : Bool) (zeta : ℤ) :
     stdKleinParityScale evenSin zeta ≠ 0 := by
   unfold stdKleinParityScale; split_ifs <;> simp [Complex.I_ne_zero]
@@ -1128,19 +1118,14 @@ private lemma stdKleinParityCoeffGen_mem_ker (evenSin : Bool) (lam : ℕ) (zeta 
       split_ifs <;> first | linear_combination -α * hs2 | ring
     rw [hneg, ← mul_assoc, stdKleinParitySign_sq, one_mul, sub_self, mul_zero]
   · simp [stdKleinParityCoeffGen, hzz]
-private lemma finsupp_sum_apply {ι α M : Type*} [AddCommMonoid M]
-    (s : Finset ι) (f : ι → α →₀ M) (a : α) : (∑ i ∈ s, f i) a = ∑ i ∈ s, f i a := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert x s hx ih => rw [Finset.sum_insert hx, Finset.sum_insert hx, Finsupp.add_apply, ih]
 private lemma linearIndependent_stdKleinParityCoeffGen (evenSin : Bool) :
     LinearIndependent ℂ
       (fun idx : {p : ℕ × ℤ // (if evenSin then Odd p.2 else Even p.2) ∨ 0 < p.1} ↦
         stdKleinParityCoeffGen evenSin idx.1.1 idx.1.2) := by
   rw [linearIndependent_iff']; intro s g hg idx hidx
-  have heval := congr_arg (fun c : (ℤ × ℤ) →₀ ℂ ↦ c ((idx.1.1 : ℤ), idx.1.2)) hg
-  rw [Finsupp.zero_apply, finsupp_sum_apply, Finset.sum_eq_single idx] at heval
+  have heval := congr_arg (Finsupp.lapply (R := ℂ) ((idx.1.1 : ℤ), idx.1.2)) hg
+  rw [map_zero, map_sum] at heval; simp only [Finsupp.lapply_apply] at heval
+  rw [Finset.sum_eq_single idx] at heval
   · simp only [Finsupp.smul_apply, smul_eq_mul] at heval
     refine (mul_eq_zero.mp heval).resolve_right ?_
     by_cases hlam : idx.1.1 = 0
@@ -1232,23 +1217,21 @@ private lemma span_stdKleinVectorModes_of_parity (evenSin : Bool) :
           Set C(UnitAddTorus (Fin 1 ⊕ Fin 1), ℂ)) =
       (LinearMap.ker (stdKleinParityDualOpFinsupp (if evenSin then -1 else 1))).map
         stdKleinInvFourier := by
-  let U : Set C(UnitAddTorus (Fin 1 ⊕ Fin 1), ℂ) :=
-    {f | ∃ (lam : ℕ) (zeta : ℤ), (if evenSin then Even zeta else Odd zeta) ∧
-      f = stdKleinVectorSinMode lam zeta} ∪
-    {f | ∃ (lam : ℕ) (zeta : ℤ), (if evenSin then Odd zeta else Even zeta) ∧
-      f = stdKleinVectorCosMode lam zeta}
-  have hrange : U = Set.range (fun p : ℕ × ℤ ↦ stdKleinParityMode evenSin p.1 p.2) := by
-    ext f; simp only [U, Set.mem_union, Set.mem_ofPred_eq, Set.mem_range, Prod.exists,
+  rw [show (({f | ∃ (lam : ℕ) (zeta : ℤ), (if evenSin then Even zeta else Odd zeta) ∧
+        f = stdKleinVectorSinMode lam zeta} ∪
+      {f | ∃ (lam : ℕ) (zeta : ℤ), (if evenSin then Odd zeta else Even zeta) ∧
+        f = stdKleinVectorCosMode lam zeta}) : Set C(UnitAddTorus (Fin 1 ⊕ Fin 1), ℂ)) =
+      Set.range (fun p : ℕ × ℤ ↦ stdKleinParityMode evenSin p.1 p.2) by
+    ext f; simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_range, Prod.exists,
       stdKleinParityMode, stdKleinVectorXMode, stdKleinVectorYMode]
-    refine ⟨?_, fun ⟨lam, zeta, h⟩ ↦ ?_⟩
-    · rintro (⟨lam, zeta, h, rfl⟩ | ⟨lam, zeta, h, rfl⟩) <;>
-        exact ⟨lam, zeta, by cases evenSin <;> simp_all [Int.not_even_iff_odd]⟩
-    · subst h; cases evenSin <;> rcases Int.even_or_odd zeta with h | h
-      · exact Or.inr ⟨lam, zeta, h, by simp [h]⟩
-      · exact Or.inl ⟨lam, zeta, h, by simp [Int.not_even_iff_odd.mpr h]⟩
-      · exact Or.inl ⟨lam, zeta, h, by simp [h]⟩
-      · exact Or.inr ⟨lam, zeta, h, by simp [Int.not_even_iff_odd.mpr h]⟩
-  change Submodule.span ℂ U = _; rw [hrange]; apply le_antisymm
+    refine ⟨fun h ↦ by rcases h with ⟨l, z, _, rfl⟩ | ⟨l, z, _, rfl⟩ <;>
+        exact ⟨l, z, by cases evenSin <;> simp_all [Int.not_even_iff_odd]⟩, fun ⟨l, z, h⟩ ↦ ?_⟩
+    subst h; cases evenSin <;> rcases Int.even_or_odd z with h | h
+    · exact Or.inr ⟨l, z, h, by simp [h]⟩
+    · exact Or.inl ⟨l, z, h, by simp [Int.not_even_iff_odd.mpr h]⟩
+    · exact Or.inl ⟨l, z, h, by simp [h]⟩
+    · exact Or.inr ⟨l, z, h, by simp [Int.not_even_iff_odd.mpr h]⟩]
+  apply le_antisymm
   · rw [Submodule.span_le, Set.range_subset_iff]; intro p
     exact ⟨stdKleinParityCoeffGen evenSin p.1 p.2, stdKleinParityCoeffGen_mem_ker evenSin p.1 p.2,
       stdKleinInvFourier_parityCoeffGen evenSin p.1 p.2⟩
@@ -1258,11 +1241,11 @@ private lemma span_stdKleinVectorModes_of_parity (evenSin : Bool) :
       Submodule.span_mono (by rintro _ ⟨idx, rfl⟩; exact ⟨idx.1, rfl⟩)
         (ker_stdKleinParityDualOpFinsupp_le_span evenSin hc)
     rw [show Submodule.span ℂ (Set.range fun p : ℕ × ℤ ↦ stdKleinParityMode evenSin p.1 p.2) =
-        Submodule.map stdKleinInvFourier
-          (Submodule.span ℂ (Set.range fun p : ℕ × ℤ ↦ stdKleinParityCoeffGen evenSin p.1 p.2)) by
-      rw [Submodule.map_span, ← Set.range_comp]
-      exact congrArg (Submodule.span ℂ) (congrArg Set.range
-        (funext fun p : ℕ × ℤ ↦ (stdKleinInvFourier_parityCoeffGen evenSin p.1 p.2).symm))]
+        Submodule.map stdKleinInvFourier (Submodule.span ℂ
+          (Set.range fun p : ℕ × ℤ ↦ stdKleinParityCoeffGen evenSin p.1 p.2)) by
+      rw [Submodule.map_span, ← Set.range_comp]; exact congrArg (Submodule.span ℂ)
+        (congrArg Set.range
+          (funext fun p ↦ (stdKleinInvFourier_parityCoeffGen evenSin p.1 p.2).symm))]
     exact ⟨c, hc', rfl⟩
 /-- Exact span equality for $X$-component Fourier modes on $\mathbb{K}(1, 1, (1))$. -/
 theorem span_stdKleinVectorXModes_eq :
@@ -1338,9 +1321,8 @@ theorem stdKleinTwoComponentMode_euclidToTorus_of_even (lam : ℕ) {zeta : ℤ} 
         Complex.exp (Real.pi * Complex.I * (zeta : ℂ) * y 0))
       (fun _ ↦ s * Complex.cos (2 * Real.pi * (lam : ℂ) * x 0) *
         Complex.exp (Real.pi * Complex.I * (zeta : ℂ) * y 0)) := by
-  ext t; rcases t with i | j
-  · fin_cases i; simp [stdKleinTwoComponentMode, stdKleinVectorXMode, hzeta, mul_assoc]
-  · fin_cases j; simp [stdKleinTwoComponentMode, stdKleinVectorYMode, hzeta, mul_assoc]
+  ext t; rcases t with i | j <;>
+    simp [stdKleinTwoComponentMode, stdKleinVectorXMode, stdKleinVectorYMode, hzeta, mul_assoc]
 /-- Euclidean evaluation of `stdKleinTwoComponentMode` for odd $\zeta$. -/
 theorem stdKleinTwoComponentMode_euclidToTorus_of_odd (lam : ℕ) {zeta : ℤ} (hzeta : Odd zeta)
     (r s : ℂ) (x y : EuclideanSpace ℝ (Fin 1)) :
@@ -1350,9 +1332,8 @@ theorem stdKleinTwoComponentMode_euclidToTorus_of_odd (lam : ℕ) {zeta : ℤ} (
       (fun _ ↦ s * Complex.sin (2 * Real.pi * (lam : ℂ) * x 0) *
         Complex.exp (Real.pi * Complex.I * (zeta : ℂ) * y 0)) := by
   have hnot : ¬ Even zeta := Int.not_even_iff_odd.mpr hzeta
-  ext t; rcases t with i | j
-  · fin_cases i; simp [stdKleinTwoComponentMode, stdKleinVectorXMode, hnot, mul_assoc]
-  · fin_cases j; simp [stdKleinTwoComponentMode, stdKleinVectorYMode, hnot, mul_assoc]
+  ext t; rcases t with i | j <;>
+    simp [stdKleinTwoComponentMode, stdKleinVectorXMode, stdKleinVectorYMode, hnot, mul_assoc]
 private lemma stdKleinTwoComponentMode_equivariant (lam : ℕ) (zeta : ℤ) (r s : ℂ)
     (β : Multiplicative (Fin 1 → ZMod 2)) (z : UnitAddTorus (Fin 1 ⊕ Fin 1)) :
     stdKleinTwoComponentMode lam zeta r s (kleinTorusAction (diagonalKleinTwist stdKleinMatrix)
@@ -1392,21 +1373,17 @@ private lemma stdKleinTwoComponentMode_equivariant (lam : ℕ) (zeta : ℤ) (r s
   rw [hact, hmat]; rcases Int.even_or_odd zeta with hev | hodd
   · rw [stdKleinTwoComponentMode_euclidToTorus_of_even lam hev,
       stdKleinTwoComponentMode_euclidToTorus_of_even lam hev, hx0, hexp_y, hev.neg_one_zpow]
-    ext t; rcases t with i | j
-    · fin_cases i; simp only [Sum.elim_inl, Complex.ofReal_neg, mul_neg, Complex.sin_neg]; ring
-    · fin_cases j; simp only [Sum.elim_inr, Complex.ofReal_neg, mul_neg, Complex.cos_neg]; ring
+    ext t; rcases t with i | j <;> simp [Complex.sin_neg, Complex.cos_neg]
   · rw [stdKleinTwoComponentMode_euclidToTorus_of_odd lam hodd,
       stdKleinTwoComponentMode_euclidToTorus_of_odd lam hodd, hx0, hexp_y, hodd.neg_one_zpow]
-    ext t; rcases t with i | j
-    · fin_cases i; simp only [Sum.elim_inl, Complex.ofReal_neg, mul_neg, Complex.cos_neg]; ring
-    · fin_cases j; simp only [Sum.elim_inr, Complex.ofReal_neg, mul_neg, Complex.sin_neg]; ring
+    ext t; rcases t with i | j <;> simp [Complex.sin_neg, Complex.cos_neg]
 /-- Real-valued finite Fourier vector field on `UnitAddTorus (Fin 1 ⊕ Fin 1)`. -/
-def stdKleinFourierVectorFieldTorus (S : Finset (ℕ × ℤ)) (r s : ℕ → ℤ → ℝ)
+def stdKleinFourierVectorFieldTorus (S : Finset (ℕ × ℤ)) (r s : ℕ → ℤ → ℂ)
     (z : UnitAddTorus (Fin 1 ⊕ Fin 1)) (t : Fin 1 ⊕ Fin 1) : ℝ :=
   (∑ p ∈ S, stdKleinTwoComponentMode p.1 p.2 (r p.1 p.2) (s p.1 p.2) z t).re
 /-- Any finite Fourier combination `stdKleinFourierVectorFieldTorus S r s` is equivariant. -/
 theorem isTorusKleinEquivariantVectorField_stdKleinFourierVectorFieldTorus
-    (S : Finset (ℕ × ℤ)) (r s : ℕ → ℤ → ℝ) :
+    (S : Finset (ℕ × ℤ)) (r s : ℕ → ℤ → ℂ) :
     IsTorusKleinEquivariantVectorField (diagonalKleinTwist stdKleinMatrix)
       (diagonalKleinTwist_sq stdKleinMatrix) (stdKleinFourierVectorFieldTorus S r s) := by
   intro β z; ext t
@@ -1417,13 +1394,8 @@ theorem isTorusKleinEquivariantVectorField_stdKleinFourierVectorFieldTorus
 private lemma contMDiff_stdKleinInvFourier (c : (ℤ × ℤ) →₀ ℂ) :
     ContMDiff (KleinTorusModel 1 1) 𝓘(ℝ, ℂ) ∞ (stdKleinInvFourier c) := by
   induction c using Finsupp.induction_linear with
-  | zero =>
-    rw [show (⇑(stdKleinInvFourier 0) : UnitAddTorus (Fin 1 ⊕ Fin 1) → ℂ) = fun _ ↦ 0 by
-      ext z; simp]; exact contMDiff_const
-  | add c₁ c₂ ih₁ ih₂ =>
-    rw [show (⇑(stdKleinInvFourier (c₁ + c₂)) : UnitAddTorus (Fin 1 ⊕ Fin 1) → ℂ) =
-      fun z ↦ stdKleinInvFourier c₁ z + stdKleinInvFourier c₂ z by
-        ext z; rw [map_add, ContinuousMap.add_apply]]; exact ih₁.add ih₂
+  | zero => exact (contMDiff_const (c := (0 : ℂ))).congr fun _ ↦ by simp
+  | add c₁ c₂ ih₁ ih₂ => exact (ih₁.add ih₂).congr fun _ ↦ by simp [map_add]
   | single p v =>
     rw [show (⇑(stdKleinInvFourier (Finsupp.single p v)) : UnitAddTorus (Fin 1 ⊕ Fin 1) → ℂ) =
       fun z ↦ (ContinuousLinearMap.mul ℝ ℂ v)
@@ -1441,24 +1413,24 @@ private lemma contMDiff_stdKleinInvFourier (c : (ℤ × ℤ) →₀ ℂ) :
       contDiff_const.mul (Complex.ofRealCLM.contDiff.comp
         (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ⊕ Fin 1 ↦ ℝ) i).contDiff)))
 /-- Smoothness (`ContMDiff ... ∞`) of `stdKleinFourierVectorFieldTorus S r s`. -/
-theorem contMDiff_stdKleinFourierVectorFieldTorus (S : Finset (ℕ × ℤ)) (r s : ℕ → ℤ → ℝ) :
+theorem contMDiff_stdKleinFourierVectorFieldTorus (S : Finset (ℕ × ℤ)) (r s : ℕ → ℤ → ℂ) :
     ContMDiff (KleinTorusModel 1 1) 𝓘(ℝ, Fin 1 ⊕ Fin 1 → ℝ) ∞
       (stdKleinFourierVectorFieldTorus S r s) := by
   rw [contMDiff_pi_module_iff]; rintro (i | j)
   · rw [Subsingleton.elim i 0, show (fun z ↦ stdKleinFourierVectorFieldTorus S r s z (Sum.inl 0)) =
-      Complex.reCLM ∘ ⇑(stdKleinInvFourier (∑ p ∈ S, (r p.1 p.2 : ℂ) •
+      Complex.reCLM ∘ ⇑(stdKleinInvFourier (∑ p ∈ S, r p.1 p.2 •
         stdKleinParityCoeffGen true p.1 p.2)) by
         ext z; simp [stdKleinFourierVectorFieldTorus, stdKleinTwoComponentMode, map_sum,
           stdKleinInvFourier_parityCoeffGen, stdKleinParityMode]]
     exact Complex.reCLM.contDiff.contMDiff.comp (contMDiff_stdKleinInvFourier _)
   · rw [Subsingleton.elim j 0, show (fun z ↦ stdKleinFourierVectorFieldTorus S r s z (Sum.inr 0)) =
-      Complex.reCLM ∘ ⇑(stdKleinInvFourier (∑ p ∈ S, (s p.1 p.2 : ℂ) •
+      Complex.reCLM ∘ ⇑(stdKleinInvFourier (∑ p ∈ S, s p.1 p.2 •
         stdKleinParityCoeffGen false p.1 p.2)) by
         ext z; simp [stdKleinFourierVectorFieldTorus, stdKleinTwoComponentMode, map_sum,
           stdKleinInvFourier_parityCoeffGen, stdKleinParityMode]]
     exact Complex.reCLM.contDiff.contMDiff.comp (contMDiff_stdKleinInvFourier _)
 /-- Pushforward of `stdKleinFourierVectorFieldTorus` to `DiagonalKleinBottle stdKleinMatrix`. -/
-def stdKleinFourierVectorField (S : Finset (ℕ × ℤ)) (r s : ℕ → ℤ → ℝ)
+def stdKleinFourierVectorField (S : Finset (ℕ × ℤ)) (r s : ℕ → ℤ → ℂ)
     (w : GeneralizedKleinBottle (diagonalKleinTwist stdKleinMatrix)) :
     TangentSpace (KleinBottleModel 1 1) w :=
   torusPushforwardVectorField (diagonalKleinTwist stdKleinMatrix)
@@ -1466,22 +1438,61 @@ def stdKleinFourierVectorField (S : Finset (ℕ × ℤ)) (r s : ℕ → ℤ → 
     (isTorusKleinEquivariantVectorField_stdKleinFourierVectorFieldTorus S r s) w
 /-- Pulling back `stdKleinFourierVectorField S r s` recovers `stdKleinFourierVectorFieldTorus`. -/
 @[simp, grind =] theorem pullback_stdKleinFourierVectorField (S : Finset (ℕ × ℤ))
-    (r s : ℕ → ℤ → ℝ) :
+    (r s : ℕ → ℤ → ℂ) :
     torusPullbackVectorField (diagonalKleinTwist stdKleinMatrix)
       (diagonalKleinTwist_sq stdKleinMatrix) (stdKleinFourierVectorField S r s) =
-      stdKleinFourierVectorFieldTorus S r s := by
-  exact torusPullback_torusPushforwardVectorField (diagonalKleinTwist stdKleinMatrix)
-    (diagonalKleinTwist_sq stdKleinMatrix)
+      stdKleinFourierVectorFieldTorus S r s :=
+  torusPullback_torusPushforwardVectorField _ _
     (isTorusKleinEquivariantVectorField_stdKleinFourierVectorFieldTorus S r s)
 /-- `stdKleinFourierVectorField S r s` is $C^\infty$ on `DiagonalKleinBottle stdKleinMatrix`. -/
-theorem contMDiff_stdKleinFourierVectorField (S : Finset (ℕ × ℤ)) (r s : ℕ → ℤ → ℝ) :
+theorem contMDiff_stdKleinFourierVectorField (S : Finset (ℕ × ℤ)) (r s : ℕ → ℤ → ℂ) :
     ContMDiff (KleinBottleModel 1 1) (KleinBottleModel 1 1).tangent ∞
       (fun w ↦ (TotalSpace.mk' (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) w
         (stdKleinFourierVectorField S r s w) :
-        TangentBundle (KleinBottleModel 1 1) (DiagonalKleinBottle stdKleinMatrix))) := by
-  exact (contMDiff_torusPushforwardVectorField_iff (diagonalKleinTwist stdKleinMatrix)
-    (diagonalKleinTwist_sq stdKleinMatrix)
+        TangentBundle (KleinBottleModel 1 1) (DiagonalKleinBottle stdKleinMatrix))) :=
+  (contMDiff_torusPushforwardVectorField_iff _ _
     (isTorusKleinEquivariantVectorField_stdKleinFourierVectorFieldTorus S r s)).mpr
     (contMDiff_stdKleinFourierVectorFieldTorus S r s)
+private lemma stdKlein_coord_re {P : ℕ × ℤ → Prop} [DecidablePred P]
+    {M : Submodule ℂ C(UnitAddTorus (Fin 1 ⊕ Fin 1), ℂ)}
+    (b : Module.Basis {p : ℕ × ℤ // P p} ℂ M)
+    (mode : ℕ → ℤ → C(UnitAddTorus (Fin 1 ⊕ Fin 1), ℂ))
+    (hb : ∀ idx, (b idx : C(UnitAddTorus (Fin 1 ⊕ Fin 1), ℂ)) = mode idx.1.1 idx.1.2)
+    {F : UnitAddTorus (Fin 1 ⊕ Fin 1) → ℝ} (hFc : Continuous fun z ↦ (F z : ℂ))
+    (hF : (⟨_, hFc⟩ : C(UnitAddTorus (Fin 1 ⊕ Fin 1), ℂ)) ∈ M)
+    (U : Finset (ℕ × ℤ)) (hU : (b.repr ⟨⟨_, hFc⟩, hF⟩).support.image Subtype.val ⊆ U)
+    (z : UnitAddTorus (Fin 1 ⊕ Fin 1)) :
+    F z =
+      (∑ p ∈ U, (if h : P p then b.repr ⟨⟨_, hFc⟩, hF⟩ ⟨p, h⟩ else 0) * mode p.1 p.2 z).re := by
+  have hf := congrArg (fun f : M ↦ (f.1 z).re) (b.linearCombination_repr ⟨⟨_, hFc⟩, hF⟩)
+  simp only [Finsupp.linearCombination_apply, Finsupp.sum, Submodule.coe_sum, Submodule.coe_smul,
+    ContinuousMap.coe_sum, ContinuousMap.coe_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
+    hb, ContinuousMap.coe_mk, Complex.ofReal_re] at hf
+  rw [← hf, Complex.re_sum, Complex.re_sum, ← Finset.sum_subset hU (fun p _ hp ↦ by
+    split_ifs with h
+    · rw [Finsupp.notMem_support_iff.mp fun m ↦ hp (Finset.mem_image_of_mem _ m)]; simp
+    · simp), Finset.sum_image Subtype.val_injective.injOn]
+  refine Finset.sum_congr rfl fun x _ ↦ congrArg Complex.re (by simp [x.2])
+/-- Every real-valued `(X, Y)` with complexifications in `stdKleinTrigXSubmodule` and
+`stdKleinTrigYSubmodule` is represented by `stdKleinFourierVectorFieldTorus S r s`. -/
+theorem exists_stdKleinFourierVectorFieldTorus_eq_of_mem {X Y : UnitAddTorus (Fin 1 ⊕ Fin 1) → ℝ}
+    (hXc : Continuous fun z ↦ (X z : ℂ)) (hYc : Continuous fun z ↦ (Y z : ℂ))
+    (hX : (⟨_, hXc⟩ : C(UnitAddTorus (Fin 1 ⊕ Fin 1), ℂ)) ∈ stdKleinTrigXSubmodule)
+    (hY : (⟨_, hYc⟩ : C(UnitAddTorus (Fin 1 ⊕ Fin 1), ℂ)) ∈ stdKleinTrigYSubmodule) :
+    ∃ (S : Finset (ℕ × ℤ)) (r s : ℕ → ℤ → ℂ), ∀ z,
+      Sum.elim (fun _ : Fin 1 ↦ X z) (fun _ : Fin 1 ↦ Y z) =
+        stdKleinFourierVectorFieldTorus S r s z := by
+  let rx := stdKleinXModeBasis.repr ⟨⟨_, hXc⟩, hX⟩
+  let ry := stdKleinYModeBasis.repr ⟨⟨_, hYc⟩, hY⟩
+  refine ⟨rx.support.image Subtype.val ∪ ry.support.image Subtype.val,
+    fun l z ↦ if h : Odd z ∨ 0 < l then rx ⟨(l, z), h⟩ else 0,
+    fun l z ↦ if h : Even z ∨ 0 < l then ry ⟨(l, z), h⟩ else 0, fun z ↦ funext fun t ↦ ?_⟩
+  rcases t with i | j
+  · rw [Sum.elim_inl, stdKleinFourierVectorFieldTorus]; dsimp [stdKleinTwoComponentMode]
+    exact stdKlein_coord_re stdKleinXModeBasis stdKleinVectorXMode stdKleinXModeBasis_apply
+      hXc hX _ Finset.subset_union_left z
+  · rw [Sum.elim_inr, stdKleinFourierVectorFieldTorus]; dsimp [stdKleinTwoComponentMode]
+    exact stdKlein_coord_re stdKleinYModeBasis stdKleinVectorYMode stdKleinYModeBasis_apply
+      hYc hY _ Finset.subset_union_right z
 end StandardKleinBottleVectorModes
 end Papers.arxiv_2411_06215.GeneralizedKleinBottle

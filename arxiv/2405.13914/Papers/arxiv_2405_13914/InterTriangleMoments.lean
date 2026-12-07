@@ -19,7 +19,7 @@ import PaperLib.Probability.Combinatorics.BinomialRandomGraph.Correlation
 # Triangle Central Limit Theorem and Intersecting-Triangle Moment Bounds
 
 This module formalizes the first half of Section 5 (`\label{section*}`) of Zhifei Yan,
-*The chromatic number of very dense random graphs* (`arXiv:2405.13914v1`), under standard Lean
+*The chromatic number of very dense random graphs* (`arXiv:2405.13914v2`), under standard Lean
 axioms:
 
 1. **Triangle central limit theorem (`\label{cor:xnormal}`)**: standardized `cliqueNum 3 G` in
@@ -42,7 +42,7 @@ axioms:
 ## Source correspondence
 
 Corresponds to Section 5 (`\label{section*}`, `\label{cor:xnormal}`,
-`\label{eq:s(G)<x(G)<s(G)+y(G)}`, `\label{lem:y(G)}`, `\label{eq:ExyG}`) of `arXiv:2405.13914v1`.
+`\label{eq:s(G)<x(G)<s(G)+y(G)}`, `\label{lem:y(G)}`, `\label{eq:ExyG}`) of `arXiv:2405.13914v2`.
 -/
 
 public section

@@ -12,18 +12,19 @@ module
 
 public import PaperLib.Combinatorics.Matroid.Paving
 public import PaperLib.Combinatorics.Matroid.Representable
-public import PaperLib.Combinatorics.Matroid.ShiftedDuality
 public import PaperLib.Combinatorics.Matroid.Threshold
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Data.Nat.Choose.Basic
 public import Papers.arxiv_2408_07810.AlgorithmComplexity
 public import Papers.arxiv_2408_07810.IsoAndBlockCounting
-public import Papers.arxiv_2408_07810.MainCharacterization
-public import Papers.arxiv_2408_07810.PavingAndBinaryForm
 public import Papers.arxiv_2408_07810.UniformAsummability
 
 import Mathlib.Combinatorics.Matroid.Map
 import Mathlib.Tactic.NormNum
+import PaperLib.Combinatorics.Matroid.ShiftedDuality
+import Papers.arxiv_2408_07810.MainCharacterization
+import Papers.arxiv_2408_07810.PavingAndBinaryForm
+import Papers.arxiv_2408_07810.ShiftedWords
 
 /-!
 # Consequences: Threshold Enumeration, Asymptotics, Deza–Onn Theorems, and Algorithm Summary
@@ -43,28 +44,28 @@ lines 90–149 and 744–886), proved under standard Lean axioms (`propext`, `Cl
    (`isThreshold_of_isShifted_ncard_le_seven`,
    `eight_le_ncard_and_four_le_rank_of_isShifted_not_isThreshold`,
    `threshold_ratio_n14_approx_half`, `threshold_ratio_n35_lt_one_ten_thousandth`).
-3. **Deza–Onn applications (`\label{thrm:DO}`, Section 6.2, L805–869)**:
+3. **Deza–Onn applications (Theorem 6.2, Section 6.2, L805–869)**:
    `prop_shifted_rank_le_three_isThreshold`, `prop_shifted_isPaving_isThreshold`,
    `prop_shifted_isBinary_isThreshold`, `thrm_dezaOnn_isThreshold`, and unconditional weak
    separability variants `thrm_dezaOnn_isSeparable`.
-4. **End-to-end polynomial-time decision summary (`\label{thrm:polynomial}`, L871–886)**:
+4. **End-to-end polynomial-time decision summary (Theorem 6.8, L871–886)**:
    `thrm_polynomial_threshold_algorithm`.
 
 ## Source correspondence
 
-- `\label{thrm:almost}` & intro bounds (L90–98, L795–801): `thrm_almost`,
+- Theorem A & intro bounds (L90–98, L795–801): `thrm_almost`,
   `thrm_almost_of_ground_family`, `isThreshold_of_isShifted_ncard_le_seven`,
   `eight_le_ncard_and_four_le_rank_of_isShifted_not_isThreshold`,
   `smallest_nonThreshold_shifted_params_achieved`, `threshold_ratio_n14_approx_half`,
   `threshold_ratio_n35_lt_one_ten_thousandth`.
-- `\label{thrm:enumeration}` (L100–105, L757–791): `isThresholdBlockPattern_iff_isThreshold`,
+- Theorem B (L100–105, L757–791): `isThresholdBlockPattern_iff_isThreshold`,
   `thrm_enumeration`.
-- Table 1 `\label{tab:table}` (L135–149): `table_terminology_equivalences`.
-- `\label{thrm:DO}` & Section 6.2 propositions (L805–869):
+- Table 1 (L135–149): `table_terminology_equivalences`.
+- Theorem 6.2 & Section 6.2 propositions (L805–869):
   `prop_shifted_rank_le_three_isThreshold`, `prop_shifted_rank_three_isThreshold`,
   `prop_shifted_isPaving_isThreshold`, `prop_shifted_isBinary_isThreshold`,
   `thrm_dezaOnn_isThreshold`, `thrm_dezaOnn_isSeparable`.
-- `\label{thrm:polynomial}` (L871–886): `thrm_polynomial_threshold_algorithm`.
+- Theorem 6.8 (L871–886): `thrm_polynomial_threshold_algorithm`.
 -/
 
 public section
@@ -105,7 +106,7 @@ theorem isThresholdBlockPattern_iff_isThreshold {n : ℕ} (T : Finset (Fin n)) :
     · exact Or.inl h2
     · exact Or.inr ⟨h3, hmid⟩
 
-/-- Summary of Table 1 (`\label{tab:table}`, `submission.tex`, L135–149) linking Partida's
+/-- Summary of Table 1 (`submission.tex`, L135–149) linking Partida's
 terminology with Deza–Onn's terminology for positive-rank finite matroids: threshold coincides
 with separable, shifted coincides with the mutual basis-swap condition
 ("not exchangeable"), and threshold coincides with `2`-uniform asummable. -/
@@ -401,7 +402,7 @@ theorem card_shiftedIsoClasses_ground {α : Type*} {E : Set α} (hE : E.Finite) 
   rw [Nat.card_congr (equivShiftedFinset hE hn), Nat.card_eq_fintype_card, Fintype.card_finset,
     Fintype.card_fin]
 
-/-- **Theorem `\label{thrm:almost}`** (ground sets `Fin n`): almost all shifted matroids are not
+/-- **Theorem A** (ground sets `Fin n`): almost all shifted matroids are not
 threshold. -/
 theorem thrm_almost :
     Filter.Tendsto
@@ -424,7 +425,7 @@ theorem thrm_almost :
   rw [heq]
   exact tendsto_threshold_div_shifted_atTop
 
-/-- **Theorem `\label{thrm:almost}`** for an arbitrary sequence of finite ground sets `E n` with
+/-- **Theorem A** for an arbitrary sequence of finite ground sets `E n` with
 `(E n).ncard = n`. -/
 theorem thrm_almost_of_ground_family {α : ℕ → Type*} (E : ∀ n, Set (α n))
     (hE : ∀ n, (E n).Finite) (hn : ∀ n, (E n).ncard = n) :
@@ -447,7 +448,7 @@ theorem thrm_almost_of_ground_family {α : ℕ → Type*} (E : ∀ n, Set (α n)
   rw [heq]
   exact thrm_almost
 
-/-- **Theorem `\label{thrm:almost}`** including rank-`0` shifted matroids (`2 ^ n` denominator). -/
+/-- **Theorem A** including rank-`0` shifted matroids (`2 ^ n` denominator). -/
 theorem thrm_almost_all_ranks {α : ℕ → Type*} (E : ∀ n, Set (α n))
     (hE : ∀ n, (E n).Finite) (hn : ∀ n, (E n).ncard = n) :
     Filter.Tendsto
@@ -468,9 +469,9 @@ theorem thrm_almost_all_ranks {α : ℕ → Type*} (E : ∀ n, Set (α n))
     linarith
   · exact Nat.sub_le (2 ^ n) 1
 
-/-! ### Section 3: Deza–Onn Applications (`\label{thrm:DO}` and `\label{prop:easy}`) -/
+/-! ### Section 3: Deza–Onn Applications (Theorem 6.2 and Proposition 6.5) -/
 
-/-- **Theorem `\label{thrm:DO}` item 1 (Deza–Onn Theorem 5.4, L817–822)**: every positive-rank
+/-- **Theorem 6.2 item 1 (Deza–Onn Theorem 5.4, L817–822)**: every positive-rank
 shifted matroid of rank at most `3` is threshold. -/
 theorem prop_shifted_rank_le_three_isThreshold {α : Type*} {M : Matroid α}
     (hM : M.IsShifted) (hk : 0 < M.rank) (hrk : M.rank ≤ 3) : M.IsThreshold := by
@@ -486,12 +487,12 @@ theorem prop_shifted_rank_le_three_isThreshold {α : Type*} {M : Matroid α}
   · have hlen3 : (blocks (FlaggedWeyl.reducedColoopShift T)).length = 3 := by omega
     exact (h3 hlen3).1 (Or.inl (hmid hlen3))
 
-/-- Exact rank-`3` form of `\label{thrm:DO}` item 1 (L817–819). -/
+/-- Exact rank-`3` form of Theorem 6.2 item 1 (L817–819). -/
 theorem prop_shifted_rank_three_isThreshold {α : Type*} {M : Matroid α}
     (hM : M.IsShifted) (hrk : M.rank = 3) : M.IsThreshold :=
   prop_shifted_rank_le_three_isThreshold hM (by omega) hrk.le
 
-/-- Weak separability form of `\label{thrm:DO}` item 1 (all ranks including `0`, matching
+/-- Weak separability form of Theorem 6.2 item 1 (all ranks including `0`, matching
 Deza–Onn's "separable" in Table 1). -/
 theorem prop_shifted_rank_le_three_isSeparable {α : Type*} {M : Matroid α}
     (hM : M.IsShifted) (hrk : M.rank ≤ 3) : M.IsSeparable := by
@@ -501,7 +502,7 @@ theorem prop_shifted_rank_le_three_isSeparable {α : Type*} {M : Matroid α}
   · exact (isThreshold_iff_isSeparable_of_rank_pos hk).mp
       (prop_shifted_rank_le_three_isThreshold hM hk hrk)
 
-/-- **Theorem `\label{thrm:DO}` item 2 (`\label{prop:easy}`, Deza–Onn Theorem 5.1, L838–844)**:
+/-- **Theorem 6.2 item 2 (Proposition 6.5, Deza–Onn Theorem 5.1, L838–844)**:
 every positive-rank paving shifted matroid is threshold. -/
 theorem prop_shifted_isPaving_isThreshold {α : Type*} {M : Matroid α}
     (hM : M.IsShifted) (hk : 0 < M.rank) (hP : M.IsPaving) : M.IsThreshold := by
@@ -517,7 +518,7 @@ theorem prop_shifted_isPaving_isThreshold {α : Type*} {M : Matroid α}
   have hlen2 := paving_implies_reducedColoopShift_le_two hTne hP_T
   exact (main_characterization M hk hM hiso.contract_coloops_lowerSchubertMatroid).2.1 hlen2
 
-/-- Weak separability form of `\label{thrm:DO}` item 2 (all ranks including `0`). -/
+/-- Weak separability form of Theorem 6.2 item 2 (all ranks including `0`). -/
 theorem prop_shifted_isPaving_isSeparable {α : Type*} {M : Matroid α}
     (hM : M.IsShifted) (hP : M.IsPaving) : M.IsSeparable := by
   have : M.Finite := Matroid.finite_of_isShifted hM
@@ -526,7 +527,7 @@ theorem prop_shifted_isPaving_isSeparable {α : Type*} {M : Matroid α}
   · exact (isThreshold_iff_isSeparable_of_rank_pos hk).mp
       (prop_shifted_isPaving_isThreshold hM hk hP)
 
-/-- **Theorem `\label{thrm:DO}` item 3 (Deza–Onn Theorem 5.5, L864–869)**: every positive-rank
+/-- **Theorem 6.2 item 3 (Deza–Onn Theorem 5.5, L864–869)**: every positive-rank
 binary shifted matroid is threshold. -/
 theorem prop_shifted_isBinary_isThreshold {α : Type*} {M : Matroid α}
     (hM : M.IsShifted) (hk : 0 < M.rank) (hB : M.IsBinary) : M.IsThreshold := by
@@ -541,7 +542,7 @@ theorem prop_shifted_isBinary_isThreshold {α : Type*} {M : Matroid α}
   have hlen2 := binary_implies_reducedColoopShift_le_two hTne hB_T
   exact (main_characterization M hk hM hiso.contract_coloops_lowerSchubertMatroid).2.1 hlen2
 
-/-- Weak separability form of `\label{thrm:DO}` item 3 (all ranks including `0`). -/
+/-- Weak separability form of Theorem 6.2 item 3 (all ranks including `0`). -/
 theorem prop_shifted_isBinary_isSeparable {α : Type*} {M : Matroid α}
     (hM : M.IsShifted) (hB : M.IsBinary) : M.IsSeparable := by
   have : M.Finite := Matroid.finite_of_isShifted hM
@@ -550,7 +551,7 @@ theorem prop_shifted_isBinary_isSeparable {α : Type*} {M : Matroid α}
   · exact (isThreshold_iff_isSeparable_of_rank_pos hk).mp
       (prop_shifted_isBinary_isThreshold hM hk hB)
 
-/-- **Combined Deza–Onn theorem (`\label{thrm:DO}`, L805–813)**: every positive-rank shifted
+/-- **Combined Deza–Onn theorem (Theorem 6.2, L805–813)**: every positive-rank shifted
 matroid that has rank at most `3`, is paving, or is binary is threshold. -/
 theorem thrm_dezaOnn_isThreshold {α : Type*} {M : Matroid α}
     (hM : M.IsShifted) (hk : 0 < M.rank) :
@@ -561,7 +562,7 @@ theorem thrm_dezaOnn_isThreshold {α : Type*} {M : Matroid α}
     prop_shifted_isPaving_isThreshold hM hk,
     prop_shifted_isBinary_isThreshold hM hk⟩
 
-/-- Unconditional weak-separability form of `\label{thrm:DO}` (including rank `0`). -/
+/-- Unconditional weak-separability form of Theorem 6.2 (including rank `0`). -/
 theorem thrm_dezaOnn_isSeparable {α : Type*} {M : Matroid α} (hM : M.IsShifted) :
     (M.rank ≤ 3 → M.IsSeparable) ∧
       (M.IsPaving → M.IsSeparable) ∧
@@ -681,7 +682,7 @@ theorem threshold_ratio_n35_lt_one_ten_thousandth :
 
 /-! ### Section 5: End-to-End Polynomial-Time Algorithm -/
 
-/-- **Polynomial-time recognition of threshold matroids (`\label{thrm:polynomial}`,
+/-- **Polynomial-time recognition of threshold matroids (Theorem 6.8,
 `submission.tex`, L871–886)**: combines exact soundness and completeness of
 `thresholdMatroidAlgo`, the `O(m^2 k^2 + n log n)` step bound, and formal `Computability.InP`
 membership for the bit-packed matroid threshold language. -/

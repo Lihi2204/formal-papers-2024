@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniele Lotito, Miriam Aquaro, Chiara
    Marullo, "Learning in Associative Networks through Pavlovian Dynamics", arXiv:2405.03823
-   (v1), https://arxiv.org/abs/2405.03823. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2405.03823. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 /-!
 # Dreaming Prescription, Mixed-Family Kernels, Mattis Magnetization, and Power-Law Patterns
 
-Formalization of Sections `\ref{sec:dreaming}` and `\ref{sec:experiment}` (`arXiv:2405.03823v1`,
+Formalization of Sections `\ref{sec:dreaming}` and `\ref{sec:experiment}` (`arXiv:2405.03823v3`,
 lines 449–630): Kanter–Sompolinsky dreaming kernel, line 503 erratum and strong-field limit,
 two- and multi-family mixtures, Mattis magnetization, power-law patterns, and an `N = 2, K = 2`
 witness.

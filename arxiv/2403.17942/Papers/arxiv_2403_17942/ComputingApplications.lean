@@ -13,8 +13,11 @@ module
 public import CslibFrontier.DataStructure.ListUpdate.Basic
 public import CslibFrontier.DataStructure.ListUpdate.MoveToFront
 public import CslibFrontier.DataStructure.Online.SkiRental
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 public import Papers.arxiv_2403_17942.Taxonomy
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Image
 import Mathlib.Data.Fintype.Card
@@ -23,8 +26,8 @@ import Mathlib.Data.Fintype.Card
 # Computing Applications of Lookahead (`arXiv:2403.17942`)
 
 Formalization of the computing problem models and lookahead variants presented in Sections 3.1,
-3.2, 3.8, and 4.4 of Burle Sharma, Rakesh Mohanty, and Sucheta Panda, *"A Note On Lookahead In
-Real Life And Computing"* (`arXiv:2403.17942`), reusing canonical `CslibFrontier` and `Mathlib`
+3.2, 3.5, 3.8, and 4.4 of Burle Sharma, Rakesh Mohanty, and Sucheta Panda, *"A Note On Lookahead
+In Real Life And Computing"* (`arXiv:2403.17942`), reusing canonical `CslibFrontier` and `Mathlib`
 carriers.
 
 ## Main definitions
@@ -35,9 +38,13 @@ carriers.
 - `skiRentalProblem`, `skiRentalLookahead` (§3.2, `main.tex:224-227`): general `(r, b)` ski-rental
   online problem extending `Cslib.DataStructure.Online.SkiRental.problem` together with a
   weak-lookahead rent-or-buy strategy.
-- `revealedGraph`, `OnlineColoringLookahead`, `BufferedOnlineColoring`, `firstFitOnlineColoring`
-  (§3.8, `main.tex:269-277`): online graph coloring with lookahead `l` and buffer capacity `b` on
-  `SimpleGraph (Fin n)` with `SimpleGraph.chromaticNumber`.
+- `SchedulingJob`, `TwoMachineAssignment`, `TwoMachineAssignment.Valid`,
+  `sptAlternatingAssignment` (§3.5, `main.tex:245-252`): two-machine scheduling with release
+  times, total completion time, even/odd machine alternation, and immediate-vs-wait lookahead.
+- `revealedGraph`, `RevealedPrefixAgree`, `OnlineColoringLookahead`, `BufferedOnlineColoring`,
+  `firstFitOnlineColoring` (§3.8, `main.tex:269-277`): online graph coloring with lookahead `l`
+  and buffer capacity `b` on `SimpleGraph (Fin n)` with `SimpleGraph.chromaticNumber` and
+  cross-size prefix causality.
 
 ## Main results
 
@@ -48,6 +55,9 @@ carriers.
   `skiRentalLookahead_isCompetitive_one`, `skiRental_lookahead_beats_online`: exact offline
   optimality of lookahead ski rental when `b ≤ (l + 1) * r` versus the zero-lookahead lower bound
   for `b ≥ 2`.
+- `twoMachine_totalCompletion_lower_bound`, `sptAlternatingAssignment_valid`,
+  `twoMachineScheduling_lookahead_wait_witness`: completion-time lower bound, even/odd machine
+  schedule validity, and strict lookahead wait-vs-execute separation.
 - `OnlineColoringLookahead.chromaticNumber_le_numColors`, `buffered_simulates_lookahead`,
   `firstFitOnlineColoring_complete3_witness`: chromatic-number lower bound, exact simulation of
   lookahead `l` by buffer capacity `l`, and non-degenerate `K₃` witness.
@@ -303,12 +313,12 @@ while skis have not been bought, inspect the visible future days `win` and buy i
 abbrev skiRentalLookahead (r b l : ℕ) :
     LookaheadStrategy (skiRentalProblem r b) (weakLookahead (skiRentalProblem r b) l) where
   Mem := Bool
-  ValidMem _ := True
+  ValidMem := Set.univ
   project := id
   init := id
   step bought _ win := if bought then true else decide (b ≤ (1 + win.length) * r)
-  valid_init _ := ⟨trivial, rfl⟩
-  valid_step _ _ _ := ⟨trivial, fun hb ↦ by cases hb; simp⟩
+  valid_init _ := ⟨Set.mem_univ _, rfl⟩
+  valid_step _ _ _ := ⟨Set.mem_univ _, fun hb ↦ by cases hb; simp⟩
 
 /-- Projection of `skiRentalLookahead` is the identity on `Bool`. -/
 theorem skiRentalLookahead_project (r b l : ℕ) (m : Bool) :
@@ -425,6 +435,199 @@ theorem skiRental_lookahead_beats_online {b : ℕ} (hb : 2 ≤ b) :
 
 end SkiRentalLookahead
 
+/-! ### Two-machine job scheduling with lookahead (§3.5) -/
+
+section TwoMachineScheduling
+
+/-- A job in the two-machine scheduling problem (§3.5, `main.tex:247`), characterized by its
+arrival (release) time `r_j` and processing time `p_j`. -/
+@[ext]
+structure SchedulingJob where
+  /-- Arrival (release) time `r_j`. -/
+  arrival : ℕ
+  /-- Processing duration `p_j`. -/
+  processing : ℕ
+
+/-- A schedule assigning each job `j : Fin n` to one of the two machines `M₁` (`0`) or `M₂`
+(`1`) and a start time `start j` (§3.5, `main.tex:247-251`). -/
+structure TwoMachineAssignment (n : ℕ) where
+  /-- Machine assigned to job `j` (`0` = `M₁`, `1` = `M₂`). -/
+  machine : Fin n → Fin 2
+  /-- Scheduled start time of job `j`. -/
+  start : Fin n → ℕ
+
+/-- Completion time `c_j = start j + p_j` of job `j` under assignment `S`
+(§3.5, `main.tex:247`). -/
+def TwoMachineAssignment.completion {n : ℕ} (jobs : Fin n → SchedulingJob)
+    (S : TwoMachineAssignment n) (j : Fin n) : ℕ :=
+  S.start j + (jobs j).processing
+
+/-- Total completion time `∑ j, c_j` of assignment `S` on `jobs` (§3.5, `main.tex:247`). -/
+def TwoMachineAssignment.totalCompletion {n : ℕ} (jobs : Fin n → SchedulingJob)
+    (S : TwoMachineAssignment n) : ℕ :=
+  ∑ j : Fin n, S.completion jobs j
+
+/-- Validity of a two-machine schedule: every job starts no earlier than its arrival time
+`r_j ≤ start j`, and distinct jobs assigned to the same machine do not overlap in time
+(§3.5, `main.tex:247`). -/
+def TwoMachineAssignment.Valid {n : ℕ} (jobs : Fin n → SchedulingJob)
+    (S : TwoMachineAssignment n) : Prop :=
+  (∀ j : Fin n, (jobs j).arrival ≤ S.start j) ∧
+  (∀ {j₁ j₂ : Fin n}, j₁ ≠ j₂ → S.machine j₁ = S.machine j₂ →
+    S.completion jobs j₁ ≤ S.start j₂ ∨ S.completion jobs j₂ ≤ S.start j₁)
+
+/-- Every valid two-machine schedule satisfies the release-plus-processing lower bound
+`∑ j, (r_j + p_j) ≤ ∑ j, c_j` (§3.5, `main.tex:247`). -/
+theorem twoMachine_totalCompletion_lower_bound {n : ℕ} (jobs : Fin n → SchedulingJob)
+    {S : TwoMachineAssignment n} (hvalid : S.Valid jobs) :
+    ∑ j : Fin n, ((jobs j).arrival + (jobs j).processing) ≤ S.totalCompletion jobs := by
+  unfold TwoMachineAssignment.totalCompletion TwoMachineAssignment.completion
+  exact Finset.sum_le_sum fun j _ ↦ Nat.add_le_add_right (hvalid.1 j) _
+
+/-- Sequential start times on alternating machines (`M₁` for even indices, `M₂` for odd indices)
+starting at common release bound `r` (§3.5, `main.tex:251`). -/
+def alternatingStart {n : ℕ} (jobs : Fin n → SchedulingJob) (r : ℕ) : ℕ → ℕ
+  | 0 => r
+  | 1 => r
+  | k + 2 =>
+      alternatingStart jobs r k + if hk : k < n then (jobs ⟨k, hk⟩).processing else 0
+
+/-- Helper: `r ≤ alternatingStart jobs r k` for all `k`. -/
+private theorem le_alternatingStart {n : ℕ} (jobs : Fin n → SchedulingJob) (r k : ℕ) :
+    r ≤ alternatingStart jobs r k := by
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
+      rcases k with _ | _ | k
+      · exact le_rfl
+      · exact le_rfl
+      · exact le_trans (ih k (by omega)) (Nat.le_add_right _ _)
+
+/-- Helper: advancing by `2 * (m + 1)` along the alternating-machine schedule advances past the
+completion time of job `k`. -/
+private theorem alternatingStart_completion_le {n : ℕ} (jobs : Fin n → SchedulingJob)
+    (r k m : ℕ) (hk : k < n) :
+    alternatingStart jobs r k + (jobs ⟨k, hk⟩).processing ≤
+      alternatingStart jobs r (k + 2 * (m + 1)) := by
+  induction m with
+  | zero =>
+      simp only [alternatingStart, hk, dite_true, le_refl]
+  | succ m ih =>
+      have hstep : alternatingStart jobs r (k + 2 * (m + 1)) ≤
+          alternatingStart jobs r (k + 2 * (m + 1) + 2) := by
+        simp only [alternatingStart, Nat.le_add_right]
+      have hidx : k + 2 * (m + 1 + 1) = k + 2 * (m + 1) + 2 := by omega
+      rw [hidx]
+      exact le_trans ih hstep
+
+/-- Even/odd alternating two-machine assignment (§3.5, `main.tex:251`): even-indexed jobs run
+sequentially on `M₁` (`0`) and odd-indexed jobs run sequentially on `M₂` (`1`). -/
+def sptAlternatingAssignment {n : ℕ} (jobs : Fin n → SchedulingJob) (r : ℕ) :
+    TwoMachineAssignment n where
+  machine j := ⟨j.val % 2, Nat.mod_lt _ (by decide)⟩
+  start j := alternatingStart jobs r j.val
+
+/-- Whenever every job has arrived by time `r`, the even/odd alternating assignment is valid
+(§3.5, `main.tex:251`). -/
+theorem sptAlternatingAssignment_valid {n : ℕ} (jobs : Fin n → SchedulingJob) {r : ℕ}
+    (harr : ∀ j : Fin n, (jobs j).arrival ≤ r) :
+    (sptAlternatingAssignment jobs r).Valid jobs := by
+  refine ⟨fun j ↦ le_trans (harr j) (le_alternatingStart jobs r j.val), ?_⟩
+  intro j₁ j₂ hne hmach
+  have hmod : j₁.val % 2 = j₂.val % 2 := congrArg Fin.val hmach
+  have hval : j₁.val ≠ j₂.val := fun h ↦ hne (Fin.ext h)
+  rcases lt_or_gt_of_ne hval with hlt | hgt
+  · left
+    have hdiff : ∃ m, j₂.val = j₁.val + 2 * (m + 1) := ⟨(j₂.val - j₁.val) / 2 - 1, by omega⟩
+    obtain ⟨m, hm⟩ := hdiff
+    unfold TwoMachineAssignment.completion sptAlternatingAssignment
+    dsimp only
+    rw [hm]
+    exact alternatingStart_completion_le jobs r j₁.val m j₁.isLt
+  · right
+    have hdiff : ∃ m, j₁.val = j₂.val + 2 * (m + 1) := ⟨(j₁.val - j₂.val) / 2 - 1, by omega⟩
+    obtain ⟨m, hm⟩ := hdiff
+    unfold TwoMachineAssignment.completion sptAlternatingAssignment
+    dsimp only
+    rw [hm]
+    exact alternatingStart_completion_le jobs r j₂.val m j₂.isLt
+
+/-- Concrete lookahead separation witness for two-machine scheduling (§3.5, `main.tex:250`):
+given two long jobs `⟨0, 10⟩` ready at `t = 0` and an upcoming lookahead job `⟨1, 1⟩` arriving at
+`r = 1 > 0`, any valid schedule executing both ready jobs immediately at `t = 0` incurs total
+completion time at least `31`, whereas waiting on one machine until `t = 1` for the lookahead job
+achieves a valid schedule with total completion time `24 < 31`. -/
+theorem twoMachineScheduling_lookahead_wait_witness :
+    let jobs : Fin 3 → SchedulingJob :=
+      fun j ↦ if j.val = 0 then ⟨0, 10⟩ else if j.val = 1 then ⟨0, 10⟩ else ⟨1, 1⟩
+    (∀ S : TwoMachineAssignment 3, S.Valid jobs → S.start 0 = 0 → S.start 1 = 0 →
+      31 ≤ S.totalCompletion jobs) ∧
+    (∃ S : TwoMachineAssignment 3, S.Valid jobs ∧ S.totalCompletion jobs = 24) := by
+  intro jobs
+  have hj0 : jobs 0 = ⟨0, 10⟩ := rfl
+  have hj1 : jobs 1 = ⟨0, 10⟩ := rfl
+  have hj2 : jobs 2 = ⟨1, 1⟩ := rfl
+  constructor
+  · intro S hvalid hs0 hs1
+    have hneq : S.machine 0 ≠ S.machine 1 := by
+      intro heq
+      rcases hvalid.2 (by decide : (0 : Fin 3) ≠ 1) heq with h01 | h10
+      · have hc : S.completion jobs 0 = 10 := by
+          simp [TwoMachineAssignment.completion, hs0, hj0]
+        omega
+      · have hc : S.completion jobs 1 = 10 := by
+          simp [TwoMachineAssignment.completion, hs1, hj1]
+        omega
+    have harr2 : 1 ≤ S.start 2 := by
+      have h := hvalid.1 2
+      simpa [hj2] using h
+    have hstart2 : 10 ≤ S.start 2 := by
+      have hm2 : S.machine 2 = S.machine 0 ∨ S.machine 2 = S.machine 1 := by
+        have h0 := (S.machine 0).isLt
+        have h1 := (S.machine 1).isLt
+        have h2 := (S.machine 2).isLt
+        have hval_ne : (S.machine 0).val ≠ (S.machine 1).val :=
+          fun h ↦ hneq (Fin.ext h)
+        rcases Nat.lt_or_gt_of_ne hval_ne with h01 | h10
+        · have hm0 : (S.machine 0).val = 0 := by omega
+          have hm1 : (S.machine 1).val = 1 := by omega
+          by_cases hm20 : (S.machine 2).val = 0
+          · left; exact Fin.ext (by omega)
+          · right; exact Fin.ext (by omega)
+        · have hm1 : (S.machine 1).val = 0 := by omega
+          have hm0 : (S.machine 0).val = 1 := by omega
+          by_cases hm20 : (S.machine 2).val = 0
+          · right; exact Fin.ext (by omega)
+          · left; exact Fin.ext (by omega)
+      rcases hm2 with hm20 | hm21
+      · rcases hvalid.2 (by decide : (0 : Fin 3) ≠ 2) hm20.symm with h02 | h20
+        · simp only [TwoMachineAssignment.completion, hs0, hj0] at h02
+          omega
+        · simp only [TwoMachineAssignment.completion, hj2] at h20
+          omega
+      · rcases hvalid.2 (by decide : (1 : Fin 3) ≠ 2) hm21.symm with h12 | h21
+        · simp only [TwoMachineAssignment.completion, hs1, hj1] at h12
+          omega
+        · simp only [TwoMachineAssignment.completion, hj2] at h21
+          omega
+    have hsum : S.totalCompletion jobs =
+        S.completion jobs 0 + S.completion jobs 1 + S.completion jobs 2 := by
+      simp [TwoMachineAssignment.totalCompletion, Fin.sum_univ_three, add_assoc]
+    rw [hsum]
+    simp only [TwoMachineAssignment.completion, hs0, hs1, hj0, hj1, hj2]
+    omega
+  · let S : TwoMachineAssignment 3 := {
+      machine := fun j ↦ if j.val = 0 then 1 else 0
+      start := fun j ↦ if j.val = 0 then 0 else if j.val = 1 then 2 else 1
+    }
+    refine ⟨S, ⟨fun j ↦ ?_, fun {j₁ j₂} hne hmach ↦ ?_⟩, ?_⟩
+    · fin_cases j <;> simp [S, jobs]
+    · fin_cases j₁ <;> fin_cases j₂ <;>
+        simp [S, TwoMachineAssignment.completion, jobs] at hne hmach ⊢
+    · simp [S, TwoMachineAssignment.totalCompletion, TwoMachineAssignment.completion,
+        Fin.sum_univ_three, jobs]
+
+end TwoMachineScheduling
+
 /-! ### Online graph coloring with lookahead and buffer (§3.8) -/
 
 section OnlineGraphColoring
@@ -465,22 +668,86 @@ theorem revealedGraph_min_eq {n : ℕ} (G : SimpleGraph (Fin n)) (m : ℕ) :
   have hv : v.val < n := v.isLt
   constructor <;> rintro ⟨h1, h2, hadj⟩ <;> exact ⟨by omega, by omega, hadj⟩
 
+/-- Two graphs `G₁ : SimpleGraph (Fin n₁)` and `G₂ : SimpleGraph (Fin n₂)` agree on their
+revealed prefix of up to `m` vertices (`{0, ..., min m n - 1}`): both reveal the same number of
+vertices `min m n₁ = min m n₂`, and they have identical induced edges on `{0, ..., m - 1}`
+(§3.8, `main.tex:274, 276`). When `m ≤ n₁` and `m ≤ n₂`, this depends only on the first `m`
+vertices and does not expose total graph size `n₁` or `n₂`. -/
+def RevealedPrefixAgree {n₁ n₂ : ℕ} (G₁ : SimpleGraph (Fin n₁)) (G₂ : SimpleGraph (Fin n₂))
+    (m : ℕ) : Prop :=
+  min m n₁ = min m n₂ ∧
+    ∀ ⦃i j : ℕ⦄ (hi₁ : i < n₁) (hj₁ : j < n₁) (hi₂ : i < n₂) (hj₂ : j < n₂),
+      i < m → j < m → (G₁.Adj ⟨i, hi₁⟩ ⟨j, hj₁⟩ ↔ G₂.Adj ⟨i, hi₂⟩ ⟨j, hj₂⟩)
+
+/-- Characterization of `RevealedPrefixAgree` for two graphs on the same vertex set `Fin n`. -/
+theorem revealedPrefixAgree_self_iff {n : ℕ} {G₁ G₂ : SimpleGraph (Fin n)} {m : ℕ} :
+    RevealedPrefixAgree G₁ G₂ m ↔ revealedGraph G₁ m = revealedGraph G₂ m := by
+  constructor
+  · rintro ⟨_, hadj⟩
+    ext u v
+    simp only [revealedGraph_adj_iff]
+    constructor
+    · rintro ⟨hu, hv, h1⟩
+      exact ⟨hu, hv, (hadj u.isLt v.isLt u.isLt v.isLt hu hv).mp h1⟩
+    · rintro ⟨hu, hv, h2⟩
+      exact ⟨hu, hv, (hadj u.isLt v.isLt u.isLt v.isLt hu hv).mpr h2⟩
+  · intro h
+    refine ⟨rfl, fun i j hi₁ hj₁ hi₂ hj₂ him hjm ↦ ?_⟩
+    have hs := congrFun (congrFun (congrArg SimpleGraph.Adj h) ⟨i, hi₁⟩) ⟨j, hj₁⟩
+    simp only [revealedGraph_adj_iff] at hs
+    constructor
+    · intro h1
+      exact (hs.mp ⟨him, hjm, h1⟩).2.2
+    · intro h2
+      exact (hs.mpr ⟨him, hjm, h2⟩).2.2
+
+/-- Symmetry of `RevealedPrefixAgree`. -/
+theorem RevealedPrefixAgree.symm {n₁ n₂ : ℕ} {G₁ : SimpleGraph (Fin n₁)}
+    {G₂ : SimpleGraph (Fin n₂)} {m : ℕ} (h : RevealedPrefixAgree G₁ G₂ m) :
+    RevealedPrefixAgree G₂ G₁ m :=
+  ⟨h.1.symm, fun _ _ hi₂ hj₂ hi₁ hj₁ him hjm ↦ (h.2 hi₁ hj₁ hi₂ hj₂ him hjm).symm⟩
+
+/-- Prefix agreement at `s` restricts to prefix agreement at every earlier step `m ≤ s`. -/
+theorem RevealedPrefixAgree.mono {n₁ n₂ : ℕ} {G₁ : SimpleGraph (Fin n₁)}
+    {G₂ : SimpleGraph (Fin n₂)} {m s : ℕ} (hms : m ≤ s) (h : RevealedPrefixAgree G₁ G₂ s) :
+    RevealedPrefixAgree G₁ G₂ m := by
+  refine ⟨by have h1 := h.1; omega, fun i j hi₁ hj₁ hi₂ hj₂ him hjm ↦ ?_⟩
+  exact h.2 hi₁ hj₁ hi₂ hj₂ (lt_of_lt_of_le him hms) (lt_of_lt_of_le hjm hms)
+
+/-- When both graphs have at least `m` vertices, `RevealedPrefixAgree` reduces purely to edge
+agreement on `{0, ..., m - 1}`. -/
+theorem revealedPrefixAgree_of_le {n₁ n₂ : ℕ} {G₁ : SimpleGraph (Fin n₁)}
+    {G₂ : SimpleGraph (Fin n₂)} {m : ℕ} (hm₁ : m ≤ n₁) (hm₂ : m ≤ n₂)
+    (hadj : ∀ ⦃i j : ℕ⦄ (hi₁ : i < n₁) (hj₁ : j < n₁) (hi₂ : i < n₂) (hj₂ : j < n₂),
+      i < m → j < m → (G₁.Adj ⟨i, hi₁⟩ ⟨j, hj₁⟩ ↔ G₂.Adj ⟨i, hi₂⟩ ⟨j, hj₂⟩)) :
+    RevealedPrefixAgree G₁ G₂ m :=
+  ⟨by omega, hadj⟩
+
 /-- An online graph coloring algorithm with lookahead `l` (§3.8, `main.tex:270-276`):
 when vertex `t` arrives, the algorithm assigns it a valid color using only the edges induced on
-`{0, ..., min(t + l, n - 1)}`. -/
+`{0, ..., min(t + l, n - 1)}` without knowing total graph size `n` beyond the lookahead window. -/
 structure OnlineColoringLookahead (l : ℕ) where
   /-- Color assigned to each vertex `t : Fin n` of graph `G`. -/
   color : ∀ (n : ℕ), SimpleGraph (Fin n) → Fin n → ℕ
   /-- Produces a proper vertex coloring of `G`. -/
   valid : ∀ (n : ℕ) (G : SimpleGraph (Fin n)) {u v : Fin n},
     G.Adj u v → color n G u ≠ color n G v
-  /-- Causality with lookahead `l`: the color of vertex `t` depends only on `revealedGraph G
-  (t.val + l + 1)`. -/
-  causal : ∀ (n : ℕ) (G₁ G₂ : SimpleGraph (Fin n)) (t : Fin n),
-    revealedGraph G₁ (t.val + l + 1) = revealedGraph G₂ (t.val + l + 1) →
-      color n G₁ t = color n G₂ t
+  /-- Causality with lookahead `l`: if two graphs `G₁` (`Fin n₁`) and `G₂` (`Fin n₂`) agree on
+  the revealed lookahead prefix up to `t + l + 1` (without assuming `n₁ = n₂`), both assign the
+  same color to vertex `t`. -/
+  causal : ∀ (n₁ n₂ : ℕ) (G₁ : SimpleGraph (Fin n₁)) (G₂ : SimpleGraph (Fin n₂))
+      (t : ℕ) (ht₁ : t < n₁) (ht₂ : t < n₂),
+    RevealedPrefixAgree G₁ G₂ (t + l + 1) →
+      color n₁ G₁ ⟨t, ht₁⟩ = color n₂ G₂ ⟨t, ht₂⟩
 
 namespace OnlineColoringLookahead
+
+/-- Fixed-`n` specialization of `OnlineColoringLookahead.causal`. -/
+theorem causal_same {l n : ℕ} (A : OnlineColoringLookahead l)
+    (G₁ G₂ : SimpleGraph (Fin n)) (t : Fin n)
+    (hrev : revealedGraph G₁ (t.val + l + 1) = revealedGraph G₂ (t.val + l + 1)) :
+    A.color n G₁ t = A.color n G₂ t :=
+  A.causal n n G₁ G₂ t.val t.isLt t.isLt (revealedPrefixAgree_self_iff.mpr hrev)
 
 /-- View the output of `A` on `G` as a Mathlib `SimpleGraph.Coloring ℕ`. -/
 def toColoring {l n : ℕ} (A : OnlineColoringLookahead l) (G : SimpleGraph (Fin n)) :
@@ -533,12 +800,15 @@ end OnlineColoringLookahead
 
 /-- A buffered online graph coloring algorithm with buffer capacity `b` (§3.8, `main.tex:276`):
 each vertex `v : Fin n` is irrevocably colored at some 1-based step `commitStep n G v ∈
-[v.val + 1, n]` determined causally from the revealed graph at that step, and by the end of every
-1-based step `t ∈ [1, n]`, at least `t - b` vertices have been colored. -/
+[v.val + 1, n + 1]` (where `t ≤ n` commits during online step `t` without knowing total graph
+size `n`, and `n + 1` represents flushing remaining buffered vertices after the stream of `n`
+vertices ends), and by the end of every online step `t ≤ n`, at least `t - b` vertices have been
+colored. -/
 structure BufferedOnlineColoring (b : ℕ) where
   /-- Final color assigned to each vertex `v : Fin n`. -/
   color : ∀ (n : ℕ), SimpleGraph (Fin n) → Fin n → ℕ
-  /-- 1-based step `t ∈ [v.val + 1, n]` at which vertex `v` is permanently colored. -/
+  /-- 1-based step `t ∈ [v.val + 1, n + 1]` at which vertex `v` is permanently colored (`t ≤ n`
+  during the online stream; `n + 1` at end-of-stream flush). -/
   commitStep : ∀ (n : ℕ), SimpleGraph (Fin n) → Fin n → ℕ
   /-- Produces a proper vertex coloring of `G`. -/
   valid : ∀ (n : ℕ) (G : SimpleGraph (Fin n)) {u v : Fin n},
@@ -546,18 +816,29 @@ structure BufferedOnlineColoring (b : ℕ) where
   /-- A vertex cannot be colored before it arrives. -/
   commit_ge_arrival : ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (v : Fin n),
     v.val + 1 ≤ commitStep n G v
-  /-- All vertices are colored by the end of step `n`. -/
-  commit_le_n : ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (v : Fin n),
-    commitStep n G v ≤ n
+  /-- All vertices are colored by the end-of-stream flush `n + 1`. -/
+  commit_le_flush : ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (v : Fin n),
+    commitStep n G v ≤ n + 1
   /-- Buffer invariant (`main.tex:276`): by the end of 1-based step `t ≤ n`, at least `t - b`
   vertices have been colored. -/
   buffer_bound : ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (t : ℕ),
     t ≤ n → t - b ≤ (Finset.univ.filter fun v : Fin n ↦ commitStep n G v ≤ t).card
-  /-- Causality: if two graphs agree on the first `s` revealed vertices and `v` is committed by
-  step `s` in `G₁`, then `v` receives the same commit step and color in `G₂`. -/
-  causal : ∀ (n : ℕ) (G₁ G₂ : SimpleGraph (Fin n)) (v : Fin n) (s : ℕ),
-    commitStep n G₁ v ≤ s → revealedGraph G₁ s = revealedGraph G₂ s →
-      commitStep n G₁ v = commitStep n G₂ v ∧ color n G₁ v = color n G₂ v
+  /-- Causality (independent of unknown total vertex count `n`): if `v` is committed by step `s`
+  in `G₁` and `G₁, G₂` agree on the revealed prefix up to `s`, then `v` receives the same commit
+  step and color in `G₂`. -/
+  causal : ∀ (n₁ n₂ : ℕ) (G₁ : SimpleGraph (Fin n₁)) (G₂ : SimpleGraph (Fin n₂))
+      (v : ℕ) (hv₁ : v < n₁) (hv₂ : v < n₂) (s : ℕ),
+    commitStep n₁ G₁ ⟨v, hv₁⟩ ≤ s → RevealedPrefixAgree G₁ G₂ s →
+      commitStep n₁ G₁ ⟨v, hv₁⟩ = commitStep n₂ G₂ ⟨v, hv₂⟩ ∧
+      color n₁ G₁ ⟨v, hv₁⟩ = color n₂ G₂ ⟨v, hv₂⟩
+
+/-- Fixed-`n` specialization of `BufferedOnlineColoring.causal`. -/
+theorem BufferedOnlineColoring.causal_same {b n : ℕ} (B : BufferedOnlineColoring b)
+    (G₁ G₂ : SimpleGraph (Fin n)) (v : Fin n) (s : ℕ)
+    (hstep : B.commitStep n G₁ v ≤ s)
+    (hrev : revealedGraph G₁ s = revealedGraph G₂ s) :
+    B.commitStep n G₁ v = B.commitStep n G₂ v ∧ B.color n G₁ v = B.color n G₂ v :=
+  B.causal n n G₁ G₂ v.val v.isLt v.isLt s hstep (revealedPrefixAgree_self_iff.mpr hrev)
 
 /-- Number of distinct colors used by a buffered online coloring algorithm on `G`. -/
 def BufferedOnlineColoring.numColors {b n : ℕ} (B : BufferedOnlineColoring b)
@@ -573,49 +854,52 @@ theorem buffered_simulates_lookahead (l : ℕ) (A : OnlineColoringLookahead l) :
       (∀ (n : ℕ) (G : SimpleGraph (Fin n)), B.numColors G = A.numColors G) := by
   let B : BufferedOnlineColoring l := {
     color := A.color
-    commitStep := fun n _ v ↦ min (v.val + l + 1) n
+    commitStep := fun n _ v ↦ min (v.val + l + 1) (n + 1)
     valid := A.valid
     commit_ge_arrival := fun n _ v ↦ by
       have hv : v.val < n := v.isLt
-      exact le_min (by omega) hv
-    commit_le_n := fun n _ v ↦ Nat.min_le_right _ _
+      exact le_min (by omega) (by omega)
+    commit_le_flush := fun n _ v ↦ Nat.min_le_right _ _
     buffer_bound := fun n _ t ht ↦ by
-      by_cases htn : t = n
-      · rw [htn]
-        have hall : (Finset.univ.filter fun v : Fin n ↦ min (v.val + l + 1) n ≤ n) =
-            Finset.univ := by
+      have hsub : (Finset.univ.filter fun v : Fin n ↦ v.val < t - l) ⊆
+          (Finset.univ.filter fun v : Fin n ↦ min (v.val + l + 1) (n + 1) ≤ t) := by
+        intro v hv
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hv ⊢
+        exact le_trans (Nat.min_le_left _ _) (by omega)
+      have hcard_lt : (Finset.univ.filter fun v : Fin n ↦ v.val < t - l).card = t - l := by
+        let emb : Fin (t - l) ↪ Fin n :=
+          ⟨fun i ↦ ⟨i.val, by omega⟩, fun i j h ↦ Fin.ext (by simpa using congrArg Fin.val h)⟩
+        have heq : (Finset.univ.filter fun v : Fin n ↦ v.val < t - l) =
+            Finset.univ.map emb := by
           ext v
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
-          exact Nat.min_le_right _ _
-        rw [hall, Finset.card_univ, Fintype.card_fin]
-        omega
-      · have hsub : (Finset.univ.filter fun v : Fin n ↦ v.val < t - l) ⊆
-            (Finset.univ.filter fun v : Fin n ↦ min (v.val + l + 1) n ≤ t) := by
-          intro v hv
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hv ⊢
-          exact le_trans (Nat.min_le_left _ _) (by omega)
-        have hcard_lt : (Finset.univ.filter fun v : Fin n ↦ v.val < t - l).card = t - l := by
-          let emb : Fin (t - l) ↪ Fin n :=
-            ⟨fun i ↦ ⟨i.val, by omega⟩, fun i j h ↦ Fin.ext (by simpa using congrArg Fin.val h)⟩
-          have heq : (Finset.univ.filter fun v : Fin n ↦ v.val < t - l) =
-              Finset.univ.map emb := by
-            ext v
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map]
-            constructor
-            · intro hv
-              exact ⟨⟨v.val, hv⟩, Fin.ext rfl⟩
-            · rintro ⟨i, rfl⟩
-              exact i.isLt
-          rw [heq, Finset.card_map, Finset.card_univ, Fintype.card_fin]
-        rw [← hcard_lt]
-        exact Finset.card_le_card hsub
-    causal := fun n G₁ G₂ v s hle hrev ↦ by
-      refine ⟨rfl, ?_⟩
-      have hmin : revealedGraph G₁ (min (v.val + l + 1) n) =
-          revealedGraph G₂ (min (v.val + l + 1) n) :=
-        revealedGraph_eq_of_le hle hrev
-      rw [revealedGraph_min_eq, revealedGraph_min_eq] at hmin
-      exact A.causal n G₁ G₂ v hmin
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map]
+          constructor
+          · intro hv
+            exact ⟨⟨v.val, hv⟩, Fin.ext rfl⟩
+          · rintro ⟨i, rfl⟩
+            exact i.isLt
+        rw [heq, Finset.card_map, Finset.card_univ, Fintype.card_fin]
+      rw [← hcard_lt]
+      exact Finset.card_le_card hsub
+    causal := fun n₁ n₂ G₁ G₂ v hv₁ hv₂ s hle hrev ↦ by
+      by_cases hsn₁ : s ≤ n₁
+      · have hsn₂ : s ≤ n₂ := by
+          have hmin := hrev.1
+          omega
+        have hvls : v + l + 1 ≤ s := by
+          have : min (v + l + 1) (n₁ + 1) ≤ s := hle
+          omega
+        have hstep_eq : min (v + l + 1) (n₁ + 1) = min (v + l + 1) (n₂ + 1) := by omega
+        refine ⟨hstep_eq, ?_⟩
+        exact A.causal n₁ n₂ G₁ G₂ v hv₁ hv₂ (hrev.mono hvls)
+      · have hn_eq : n₁ = n₂ := by
+          have hmin := hrev.1
+          omega
+        subst hn_eq
+        refine ⟨rfl, A.causal n₁ n₁ G₁ G₂ v hv₁ hv₂ ⟨rfl, fun i j hi₁ hj₁ hi₂ hj₂ him hjm ↦ ?_⟩⟩
+        have hi_s : i < s := by omega
+        have hj_s : j < s := by omega
+        exact hrev.2 hi₁ hj₁ hi₂ hj₂ hi_s hj_s
   }
   exact ⟨B, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
 
@@ -674,9 +958,11 @@ private theorem firstFitColor_ne_of_adj_lt {n : ℕ} (G : SimpleGraph (Fin n)) {
   intro heq
   exact hnot_used (heq ▸ hmem_used)
 
-/-- Helper: `firstFitColor G t` depends only on `revealedGraph G (t + 1)`. -/
-private theorem firstFitColor_causal {n : ℕ} (G₁ G₂ : SimpleGraph (Fin n)) (t : ℕ)
-    (hrev : revealedGraph G₁ (t + 1) = revealedGraph G₂ (t + 1)) :
+/-- Helper: `firstFitColor G t` depends only on the first `t + 1` vertices and edges, independent
+of total graph size `n₁` vs `n₂`. -/
+private theorem firstFitColor_causal {n₁ n₂ : ℕ} (G₁ : SimpleGraph (Fin n₁))
+    (G₂ : SimpleGraph (Fin n₂)) (t : ℕ) (ht₁ : t < n₁) (ht₂ : t < n₂)
+    (hrev : RevealedPrefixAgree G₁ G₂ (t + 1)) :
     firstFitColor G₁ t = firstFitColor G₂ t := by
   classical
   induction t using Nat.strongRecOn with
@@ -685,52 +971,43 @@ private theorem firstFitColor_causal {n : ℕ} (G₁ G₂ : SimpleGraph (Fin n))
       conv_rhs => rw [firstFitColor]
       have hused :
           (((Finset.range t).attach.filter fun s : { x // x ∈ Finset.range t } ↦
-            if hs : s.val < n then
-              if ht : t < n then
+            if hs : s.val < n₁ then
+              if ht : t < n₁ then
                 @Decidable.decide (G₁.Adj ⟨s.val, hs⟩ ⟨t, ht⟩) (Classical.propDecidable _)
               else false
             else false).image fun s ↦ firstFitColor G₁ s.val) =
           (((Finset.range t).attach.filter fun s : { x // x ∈ Finset.range t } ↦
-            if hs : s.val < n then
-              if ht : t < n then
+            if hs : s.val < n₂ then
+              if ht : t < n₂ then
                 @Decidable.decide (G₂.Adj ⟨s.val, hs⟩ ⟨t, ht⟩) (Classical.propDecidable _)
               else false
             else false).image fun s ↦ firstFitColor G₂ s.val) := by
         have hfilt :
             ((Finset.range t).attach.filter fun s : { x // x ∈ Finset.range t } ↦
-              if hs : s.val < n then
-                if ht : t < n then
+              if hs : s.val < n₁ then
+                if ht : t < n₁ then
                   @Decidable.decide (G₁.Adj ⟨s.val, hs⟩ ⟨t, ht⟩) (Classical.propDecidable _)
                 else false
               else false) =
             ((Finset.range t).attach.filter fun s : { x // x ∈ Finset.range t } ↦
-              if hs : s.val < n then
-                if ht : t < n then
+              if hs : s.val < n₂ then
+                if ht : t < n₂ then
                   @Decidable.decide (G₂.Adj ⟨s.val, hs⟩ ⟨t, ht⟩) (Classical.propDecidable _)
                 else false
               else false) := by
           ext s
           simp only [Finset.mem_filter, Finset.mem_attach, true_and]
-          by_cases hs : s.val < n
-          · by_cases ht : t < n
-            · simp only [hs, ht, dite_true]
-              have hs_lt : s.val < t := Finset.mem_range.mp s.property
-              have hadj_iff : G₁.Adj ⟨s.val, hs⟩ ⟨t, ht⟩ ↔ G₂.Adj ⟨s.val, hs⟩ ⟨t, ht⟩ := by
-                have hadj := congrFun (congrFun (congrArg SimpleGraph.Adj hrev) ⟨s.val, hs⟩)
-                  ⟨t, ht⟩
-                simp only [revealedGraph_adj_iff] at hadj
-                constructor
-                · intro h1
-                  exact (hadj.mp ⟨by omega, by omega, h1⟩).2.2
-                · intro h2
-                  exact (hadj.mpr ⟨by omega, by omega, h2⟩).2.2
-              simp [hadj_iff]
-            · simp [hs, ht]
-          · simp [hs]
+          have hs_lt : s.val < t := Finset.mem_range.mp s.property
+          have hs₁ : s.val < n₁ := lt_trans hs_lt ht₁
+          have hs₂ : s.val < n₂ := lt_trans hs_lt ht₂
+          simp only [hs₁, ht₁, hs₂, ht₂, dite_true]
+          have hadj_iff : G₁.Adj ⟨s.val, hs₁⟩ ⟨t, ht₁⟩ ↔ G₂.Adj ⟨s.val, hs₂⟩ ⟨t, ht₂⟩ :=
+            hrev.2 hs₁ ht₁ hs₂ ht₂ (by omega) (by omega)
+          simp [hadj_iff]
         rw [hfilt]
         refine Finset.image_congr fun s _ ↦ ?_
         have hs_lt : s.val < t := Finset.mem_range.mp s.property
-        exact ih s.val hs_lt (revealedGraph_eq_of_le (by omega) hrev)
+        exact ih s.val hs_lt (lt_trans hs_lt ht₁) (lt_trans hs_lt ht₂) (hrev.mono (by omega))
       simp only [hused]
 
 /-- First-Fit (greedy) pure online graph coloring algorithm (`l = 0`), providing a concrete
@@ -742,10 +1019,10 @@ noncomputable def firstFitOnlineColoring : OnlineColoringLookahead 0 where
     · exact firstFitColor_ne_of_adj_lt G hlt hadj
     · exact absurd (Fin.ext heq) (G.ne_of_adj hadj)
     · exact Ne.symm (firstFitColor_ne_of_adj_lt G hgt hadj.symm)
-  causal _ G₁ G₂ t hrev := by
-    have hrev' : revealedGraph G₁ (t.val + 1) = revealedGraph G₂ (t.val + 1) := by
+  causal _ _ G₁ G₂ t ht₁ ht₂ hrev := by
+    have hrev' : RevealedPrefixAgree G₁ G₂ (t + 1) := by
       simpa using hrev
-    exact firstFitColor_causal G₁ G₂ t.val hrev'
+    exact firstFitColor_causal G₁ G₂ t ht₁ ht₂ hrev'
 
 /-- Concrete non-degenerate intended-domain witness for online graph coloring: on the complete
 graph `K₃ = ⊤ : SimpleGraph (Fin 3)`, `firstFitOnlineColoring` uses exactly `3` colors matching

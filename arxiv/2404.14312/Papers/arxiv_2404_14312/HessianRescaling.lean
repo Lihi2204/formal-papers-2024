@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steffen Schotthöfer, M. Paul Laiu, Martin
    Frank, Cory D. Hauck, "Structure-preserving neural networks for the regularized entropy-based
-   closure of the Boltzmann moment system", arXiv:2404.14312 (v1),
-   https://arxiv.org/abs/2404.14312v1. Original paper copyright (c) 2024 the author(s), licensed
+   closure of the Boltzmann moment system", arXiv:2404.14312 (v3),
+   https://arxiv.org/abs/2404.14312v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -50,7 +50,7 @@ convexity of the partially regularized entropy under standard Lean axioms:
 
 Corresponds to Section 3.2 (Theorem `thm_grad_h`, Lemma `lem_hessian_cond`, Theorem
 `thm_reg_rescale`, and Corollary `corr_h_convexity`) and Appendix B.1, B.5, and B.6 of
-`arXiv:2404.14312v1`.
+`arXiv:2404.14312v3`.
 -/
 
 @[expose] public section

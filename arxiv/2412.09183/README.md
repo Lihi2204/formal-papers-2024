@@ -1,5 +1,7 @@
 # Dimensionality Reduction Techniques for Global Bayesian Optimisation (`arXiv:2412.09183v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms of the mathematical models, covariance kernels,
 variational autoencoder objectives, sequential domain reduction equations, algorithmic step
 invariants, benchmark test problems, and solver evaluation profiles from **Luo Long, Coralia

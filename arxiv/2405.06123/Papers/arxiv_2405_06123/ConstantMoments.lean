@@ -41,12 +41,12 @@ canonical `canonicalMeasure` counterexamples and sharp repairs for Errata #1–#
 ## Source correspondence
 
 * `Paper-MMAS-arXiv.tex`, Section 5.1 (L626–L697):
-  `meanX_const`, `varX_const`, `fanoX_const` (`\label{DispersX}`), `cvX_const`, dispersion
+  `meanX_const`, `varX_const`, `fanoX_const` (Eq. (29)), `cvX_const`, dispersion
   characterizations `isUnderdispersed_X_const_iff`, `isEquidispersed_X_const_iff`,
   `isOverdispersed_X_const_iff`, and asymptotic limits.
 * `Paper-MMAS-arXiv.tex`, Section 5.2 (L699–L809):
   `meanY_const`, `strictMonoOn_meanY_const`, `convexOn_meanY_const_of_gt`,
-  `concaveOn_meanY_const_of_lt`, `tildeTimeConst` (`\label{tildet}`), Table 1 equivalences,
+  `concaveOn_meanY_const_of_lt`, `tildeTimeConst` (Eq. (30)), Table 1 equivalences,
   `secondMomentY_const`, `varY_const`, `fanoY_const`, `cvY_const`, and asymptotic limits.
 
 ## Formalization notes
@@ -343,7 +343,7 @@ theorem tendsto_varX_const_atTop_j (P : ℕ → Measure Ω) [∀ j, IsProbabilit
     exact (tendsto_natCast_atTop_atTop.atTop_mul_const hc).congr fun j ↦ by
       rw [varX_const_ne (P j) (X j) (Y j) hlam hmu hne j ht.le]; ring
 
-/-- **Eq. `\label{DispersX}`** (`λ ≠ μ`): Fano factor of `X(t)` for constant intensities. -/
+/-- **Eq. (29)** (`λ ≠ μ`): Fano factor of `X(t)` for constant intensities. -/
 theorem fanoX_const_ne (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (hne : lam ≠ mu)
     {j : ℕ} (hj : 1 ≤ j) [IsTwoDimBirthDeathProcess P X Y (fun _ ↦ lam) (fun _ ↦ mu) j]
@@ -354,7 +354,7 @@ theorem fanoX_const_ne (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → 
   rw [fanoX_eq, varX_const_ne P X Y hlam hmu hne j ht, meanX_const P X Y hlam hmu j ht]
   field_simp
 
-/-- **Eq. `\label{DispersX}`** (`λ = μ`): Fano factor of `X(t)` for constant intensities. -/
+/-- **Eq. (29)** (`λ = μ`): Fano factor of `X(t)` for constant intensities. -/
 theorem fanoX_const_eq (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (heq : lam = mu)
     {j : ℕ} (hj : 1 ≤ j) [IsTwoDimBirthDeathProcess P X Y (fun _ ↦ lam) (fun _ ↦ mu) j]
@@ -365,7 +365,7 @@ theorem fanoX_const_eq (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → 
     heq, sub_self, zero_mul, Real.exp_zero, mul_one]
   field_simp
 
-/-- **Eq. `\label{DispersX}`**: unified closed form of `fanoX` on `[0, ∞)` when `1 ≤ j`. -/
+/-- **Eq. (29)**: unified closed form of `fanoX` on `[0, ∞)` when `1 ≤ j`. -/
 theorem fanoX_const (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu)
     {j : ℕ} (hj : 1 ≤ j) [IsTwoDimBirthDeathProcess P X Y (fun _ ↦ lam) (fun _ ↦ mu) j]
@@ -842,7 +842,7 @@ theorem tendsto_meanY_const_atTop_j (P : ℕ → Measure Ω) [∀ j, IsProbabili
     exact (tendsto_natCast_atTop_atTop.atTop_mul_const hc).congr fun j ↦ by
       rw [meanY_const_ne (P j) (X j) (Y j) hlam hmu hne j ht.le]; ring
 
-/-- Critical time instant `t̃` (`\label{tildet}`) separating `m_X(t; j) > m_Y(t; j)` and
+/-- Critical time instant `t̃` (Eq. (30)) separating `m_X(t; j) > m_Y(t; j)` and
 `m_X(t; j) < m_Y(t; j)` when `λ < 2 μ`. -/
 noncomputable def tildeTimeConst (lam mu : ℝ) : ℝ :=
   if lam = mu then 1 / mu else (1 / (lam - mu)) * Real.log (mu / (2 * mu - lam))

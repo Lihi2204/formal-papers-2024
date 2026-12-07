@@ -1,18 +1,20 @@
-# Extending the Definition of Single and Set Tolerances (`arXiv:2402.14542v1`)
+# Extending the Definition of Single and Set Tolerances (`arXiv:2402.14542v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Extending the definition of single and set tolerances* (arXiv metadata title: *Extending the definition of set tolerances*)
 - **Author(s)**: Gerold Jäger, Marcel Turkensteen
 - **Copyright**: Copyright © 2024 Gerold Jäger, Marcel Turkensteen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.14542v1 (`arXiv:2402.14542v1`)
+- **Source**: https://arxiv.org/abs/2402.14542v2 (`arXiv:2402.14542v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This package formalizes Gerold Jäger and Marcel Turkensteen's paper *"Extending the definition of single and set tolerances"* (`arXiv:2402.14542v1`; listed on arXiv as *"Extending the definition of set tolerances"*) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This package formalizes Gerold Jäger and Marcel Turkensteen's paper *"Extending the definition of single and set tolerances"* (`arXiv:2402.14542v2`; listed on arXiv as *"Extending the definition of set tolerances"*) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All definitions, examples, observations, remarks, and theorems of the paper—including direct first-principles proofs of all externally cited tolerance theorems invoked in the proofs (`[GJM06b, Theorem 11]`, `[JT18, Theorem 9(b)]`, `[JT24, Theorems 3(b), 4, and 9(b)]`)—are proved unconditionally under standard Lean axioms, with clarified hypotheses and compiling counterexample witnesses documented in `## Formalization Notes` below.
 
@@ -51,7 +53,7 @@ All declarations live in `namespace Papers.arxiv_2402_14542`.
 
 ## Formalization Notes
 
-During formalization of `arXiv:2402.14542v1` (`main.tex`), several minor boundary and notation discrepancies were identified, verified with compiling witnesses under standard Lean axioms, and paired with sharp repaired statements:
+During formalization of `arXiv:2402.14542v2` (`main.tex`), several minor boundary and notation discrepancies were identified, verified with compiling witnesses under standard Lean axioms, and paired with sharp repaired statements:
 
 1. **Product instances with elements absent from all feasible solutions (`D_+(e) = ∅`) in eq. (7) and Theorem 6 (`main.tex:667-675, 1354-1368`).**
    For a combinatorial product problem (CPP), admissible lower perturbations satisfy `0 ≤ α_l < δ(e_l) = c(e_l)` (`main.tex:198-205, 224-228, 629-635, 653-659`). Whenever `D_+(e) ≠ ∅`, the threshold `((f_c(D_+(e)) - f_c(𝒫)) / f_c(D_+(e))) · c(e)` is strictly less than `c(e)` (`CMP.thm_lt_newdef_c`), so the supremum (`l'_𝒫(e)`) and infimum (`l̄'_𝒫({e})`) characterizations agree. However, if `D_+(e) = ∅`, decreasing `c(e)` cannot change any feasible solution cost, so the supremum gives `l'_𝒫(e) = sup [0, c(e)) = c(e)` (`CMP.thm_lt_newdef_c_empty`, not attained as a maximum) whereas the infimum over the empty set gives `l̄'_𝒫({e}) = ∞`. Consequently, the unqualified inequalities in Theorem 6(a)–(b) fail on valid CPP instances with `D_+(e) = ∅`, as witnessed by:

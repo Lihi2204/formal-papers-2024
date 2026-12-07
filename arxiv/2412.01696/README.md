@@ -1,5 +1,7 @@
 # Sample-Efficient Estimation of Nonlinear Quantum State Functions (`arXiv:2412.01696`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Hongshun Yao, Yingjian Liu, Tengxiang Lin, and Xin Wang,
 *Sample-Efficient Estimation of Nonlinear Quantum State Functions* (`arXiv:2412.01696`).
 
@@ -13,42 +15,24 @@ unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot
 - **Title**: *Sample-Efficient Estimation of Nonlinear Quantum State Functions*
 - **Author(s)**: Hongshun Yao, Yingjian Liu, Tengxiang Lin, Xin Wang
 - **Copyright**: Copyright © 2024 Hongshun Yao, Yingjian Liu, Tengxiang Lin, Xin Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.01696 (`arXiv:2412.01696`, pinned to `v1`)
+- **Source**: https://arxiv.org/abs/2412.01696 (`arXiv:2412.01696v3`, pinned to `v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-Two asymptotic sample-complexity claims in Section 3 of `arXiv:2412.01696` do not hold under the
-stated hypotheses (even allowing arbitrary polynomial degree, arbitrary state-preparation unitaries
-covering both Algorithm 1 and the Appendix A variant, arbitrary rotation angles, arbitrary classical
-post-processing, and optimal state recycling). Both claims are formally refuted under standard Lean
-axioms alongside all sound definitions, equations, truncation bounds, and explicit-$\ell_1$ QSF
-guarantees:
-
-- **Proposition 2 (Section 3.1, `main.tex:659-661`, `arXiv:2412.01696`)** — von Neumann
-  entropy sample complexity $\tilde{\mathcal{O}}(1/(\varepsilon^2\kappa))$: refuted by
-  `Papers.arxiv_2412_01696.refute_proposition_entropy_sample_complexity` (via
-  `Papers.arxiv_2412_01696.entropy_qsf_universal_copy_lower_bound`, proving an
-  $\Omega(1/\kappa^2)$ lower bound on both measurement rounds and expected recycled copies) and
-  `Papers.arxiv_2412_01696.entropy_taylor_qsf_exponential_lower_bound` (proving $M \ge
-  \frac{3}{52}((2^N - 1)/N)^2$ for Eq. (5)), with standing-hypothesis non-vacuity witness
-  `Papers.arxiv_2412_01696.proposition_entropy_standing_witness`.
-  Downstream results not formalized (depend on refuted Proposition 2): None (Proposition 2 is a
-  leaf application in Section 3.1).
-- **Proposition 3 (Section 3.2, `main.tex:715-717`, `arXiv:2412.01696`)** — quantum state fidelity
-  sample complexity $\tilde{\mathcal{O}}(1/(\varepsilon^2\kappa))$: refuted by
-  `Papers.arxiv_2412_01696.refute_proposition_fidelity_sample_complexity` (via
-  `Papers.arxiv_2412_01696.fidelity_qsf_universal_copy_lower_bound`, proving an
-  $\Omega(1/\kappa^2)$ lower bound on measurement rounds and copies), with standing-hypothesis
-  non-vacuity witness `Papers.arxiv_2412_01696.proposition_fidelity_standing_witness`.
-  Downstream results not formalized (depend on refuted Proposition 3): None (Proposition 3 is a
-  leaf application in Section 3.2).
-
 ## Formalization Notes
 
 1. **Proposition 2 (Section 3.1, `main.tex:659-670`, `arXiv:2412.01696`):**
+   - The claimed $\tilde{\mathcal{O}}(1/(\varepsilon^2\kappa))$ sample complexity for von Neumann
+     entropy does not hold under the stated hypotheses (even allowing arbitrary polynomial degree,
+     arbitrary state-preparation unitaries covering both Algorithm 1 and the Appendix A variant,
+     arbitrary rotation angles, arbitrary classical post-processing, and optimal state recycling).
+     The literal statement as formalized is negated in
+     `Papers.arxiv_2412_01696.refute_proposition_entropy_sample_complexity`, with
+     standing-hypothesis non-vacuity witness
+     `Papers.arxiv_2412_01696.proposition_entropy_standing_witness`. Downstream results not
+     formalized (depend on Proposition 2): None (Proposition 2 is a leaf application in
+     Section 3.1).
    - In the proof of Theorem 1 (`main.tex:564`), the coefficient $\ell_1$-norm
      $\gamma = \sum_{j=1}^n |\alpha_j|$ is treated as a constant when writing the copy complexity
      as $\mathcal{O}(n/\varepsilon^2)$. In Section 3.1 (`main.tex:667-669`), however, the
@@ -58,8 +42,9 @@ guarantees:
      satisfies $\gamma_N \ge (2^N - 1)/N$ (`coeffL1Norm_entropyTaylorCoeff_ge`). Applying Hoeffding
      with explicit $\gamma_N$ yields a valid QSF estimation theorem
      (`entropy_qsf_estimate_explicit_gamma`) with $M = \lceil \frac{8\gamma_N^2}{\varepsilon^2}
-     \ln\frac{2}{\delta} \rceil$, and `entropy_taylor_qsf_exponential_lower_bound` proves that
-     Algorithm 1 on $S_N$ indeed requires $M \ge \frac{3}{52}\gamma_N^2$ rounds even on 3-level
+     \ln\frac{2}{\delta} \rceil$, and `Papers.arxiv_2412_01696.entropy_taylor_qsf_exponential_lower_bound`
+     proves that Algorithm 1 on $S_N$ (Eq. (5)) indeed requires
+     $M \ge \frac{3}{52}((2^N - 1)/N)^2$ ($M \ge \frac{3}{52}\gamma_N^2$) rounds even on 3-level
      states with exact minimal nonzero eigenvalue $\kappa = 1/4$.
    - More fundamentally, the obstruction is not specific to the Taylor series $S_N$: for any
      integer $r \ge 16$ ($\kappa = 1/r$), comparing two explicit diagonal states $\rho_1, \rho_2$
@@ -68,8 +53,9 @@ guarantees:
      ($m \ge 2$) is at most $2\kappa$. By a variance-aware $\chi^2$ / Le Cam argument
      (`pauliX_leCam_variance_lower_bound`), any QSF circuit $(n, V, \theta)$ and any classical
      post-processing estimator requires both $M \ge \frac{15}{208\kappa^2}$ measurement rounds and
-     $\ge \frac{15}{104\kappa^2}$ expected copies even under optimal state recycling
-     (`entropy_qsf_universal_copy_lower_bound`, `refute_proposition_entropy_sample_complexity`).
+     $\ge \frac{15}{104\kappa^2}$ expected recycled copies ($\Omega(1/\kappa^2)$) even under
+     optimal state recycling (`Papers.arxiv_2412_01696.entropy_qsf_universal_copy_lower_bound`,
+     `Papers.arxiv_2412_01696.refute_proposition_entropy_sample_complexity`).
 2. **Proposition 3 (Section 3.2, `main.tex:715-721`, `arXiv:2412.01696`):**
    - The alternating-product cyclic permutation identity Eq. (6)
      (`trace_cyclicPermMatrix_mul_altTensorPower`), spectral root-fidelity identity
@@ -78,15 +64,24 @@ guarantees:
      (`abs_fidelityPoly_sub_rootFidelity_le`), and explicit-$\gamma_N^2$ QSF estimation guarantee
      with $[0, 1]$-clamped squaring (`fidelity_qsf_estimate_explicit_gamma`, where clamping avoids
      any overshoot when $\hat{f}_N > 1$ at `main.tex:720`) are all formally verified.
-   - However, the claimed $\tilde{\mathcal{O}}(1/(\varepsilon^2\kappa))$ sample complexity does
-     not hold for any QSF polynomial. For every $r \ge 8$ ($\kappa = 1/(4r^2)$), comparing two
-     explicit diagonal pairs $(\rho_1, \rho_1)$ and $(\rho_2, \sigma_2)$ on `Fin (2 * r + 1)` both
-     having exact minimal nonzero eigenvalue $\kappa$ of $\sqrt{\rho}\sigma\sqrt{\rho}$, exact
-     matched first-order overlap $\mathrm{Tr}(\rho_1\rho_1) = \mathrm{Tr}(\rho_2\sigma_2) = 1/(2r)$,
-     higher power traces $\le \kappa$, and fidelity gap $> 7/8$, Le Cam's bound forces
-     $M \ge \frac{3}{13\kappa^2}$ rounds for every bivariate QSF circuit $(n, V, \theta)$ and every
-     classical estimator (`fidelity_qsf_universal_copy_lower_bound`,
-     `refute_proposition_fidelity_sample_complexity`).
+   - However, the claimed $\tilde{\mathcal{O}}(1/(\varepsilon^2\kappa))$ sample complexity for
+     quantum state fidelity does not hold for any QSF polynomial under the stated hypotheses (even
+     allowing arbitrary polynomial degree, arbitrary state-preparation unitaries covering both
+     Algorithm 1 and the Appendix A variant, arbitrary rotation angles, arbitrary classical
+     post-processing, and optimal state recycling). For every $r \ge 8$ ($\kappa = 1/(4r^2)$),
+     comparing two explicit diagonal pairs $(\rho_1, \rho_1)$ and $(\rho_2, \sigma_2)$ on
+     `Fin (2 * r + 1)` both having exact minimal nonzero eigenvalue $\kappa$ of
+     $\sqrt{\rho}\sigma\sqrt{\rho}$, exact matched first-order overlap
+     $\mathrm{Tr}(\rho_1\rho_1) = \mathrm{Tr}(\rho_2\sigma_2) = 1/(2r)$, higher power traces
+     $\le \kappa$, and fidelity gap $> 7/8$, Le Cam's bound forces $M \ge \frac{3}{13\kappa^2}$
+     rounds ($\Omega(1/\kappa^2)$ lower bound on measurement rounds and copies) for every bivariate
+     QSF circuit $(n, V, \theta)$ and every classical estimator
+     (`Papers.arxiv_2412_01696.fidelity_qsf_universal_copy_lower_bound`,
+     `Papers.arxiv_2412_01696.refute_proposition_fidelity_sample_complexity`), with
+     standing-hypothesis non-vacuity witness
+     `Papers.arxiv_2412_01696.proposition_fidelity_standing_witness`. Downstream results not
+     formalized (depend on Proposition 3): None (Proposition 3 is a leaf application in
+     Section 3.2).
 3. **Explicit coefficient-norm dependence in Theorem 1 and Proposition S1 (`main.tex:564`, `840`):**
    - Theorem 1 (`theorem_polynomial_transform_general`, `theorem_polynomial_transform_general_bigO`)
      and Proposition S1 (`proposition_variant_circuit`, `proposition_variant_circuit_bigO`) are

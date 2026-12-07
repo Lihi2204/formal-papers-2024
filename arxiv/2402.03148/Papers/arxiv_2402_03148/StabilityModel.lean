@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. Lyon, Kees van Berkel, "Proof Theory
-   and Decision Procedures for Deontic STIT Logics", arXiv:2402.03148 (v1),
+   and Decision Procedures for Deontic STIT Logics", arXiv:2402.03148 (v2),
    https://arxiv.org/abs/2402.03148. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2402_03148.GenTreeBlocking
 Formalizes stability models (`def:stability-model`), `R^i`-path reachability inside stability
 models (`lem:reacability-is-equiv-rel`), model soundness (`lem:stability-model-is-DSn`), and the
 truth lemma for repaired stability (`thm:correctness-prove` part (ii)) from Section 5 of Lyon and
-van Berkel (`arXiv:2402.03148v1`).
+van Berkel (`arXiv:2402.03148v2`).
 
 ## Main declarations
 - `Papers.arxiv_2402_03148.stabilityWorlds`, `stabilitySRel`, `stabilityRel`, `stabilityIdeal`,

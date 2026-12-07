@@ -1,5 +1,7 @@
 # Overiteration of $d$-Variate Tensor Product Bernstein Operators: A Quantitative Result (`arXiv:2402.16485v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source `Acu_Gonska.tex` of **Ana-Maria Acu and Heiner Gonska**, *Overiteration of $d$-variate tensor product Bernstein operators: a quantitative result*, `arXiv:2402.16485v1` (`2024-02-26`). All main convergence, smoothing, quantitative overiteration, and interior optimality theorems in the paper hold as stated; the items below record localized intermediate or wording discrepancies together with Lean counterexamples on the paper's canonical function spaces and the corresponding sharp formalized statements.

@@ -43,9 +43,9 @@ bounds in the multi-trajectory snake model (`arXiv:2407.14993v1`, Section 4.3 an
 
 ## Source correspondence
 
-* Theorem D.1 (`\label{thm:snake:deterministic:details}`, `sec_app_snake.tex`, lines 6–33) —
+* Theorem D.1 (`sec_app_snake.tex`, lines 6–33) —
   `snake_deterministic_details`.
-* Theorem 4.9 (`\label{thm:snake:deterministic}`, `sec_snake.tex`, lines 233–251) —
+* Theorem 4.9 (`sec_snake.tex`, lines 233–251) —
   `snake_deterministic`.
 
 ## Formalization Notes

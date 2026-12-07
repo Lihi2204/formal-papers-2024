@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youbang Sun, Shixiang Chen, Alfredo Garcia,
    Shahin Shahrampour, "Retraction-Free Decentralized Non-convex Optimization with Orthogonal
-   Constraints", arXiv:2405.11590 (v1), https://arxiv.org/abs/2405.11590. Original paper
+   Constraints", arXiv:2405.11590 (v2), https://arxiv.org/abs/2405.11590. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,10 +21,10 @@ import TauCeti.Analysis.InnerProductSpace.SingularValues
 import TauCeti.LinearAlgebra.Matrix.PerronFrobenius.Nonnegative
 
 /-!
-# Network Mixing Contractions, Tracking Invariants, and Lemma 4.2 (`arXiv:2405.11590v1`)
+# Network Mixing Contractions, Tracking Invariants, and Lemma 4.2 (`arXiv:2405.11590v2`)
 
 Decentralized mixing, gradient-tracking conservation, and LTI consensus stability for DRFGT from
-`arXiv:2405.11590v1` (`root.tex`, Sections 3.1 and 4.1–4.2; `appendix.tex`, Sections A.2–A.3),
+`arXiv:2405.11590v2` (`root.tex`, Sections 3.1 and 4.1–4.2; `appendix.tex`, Sections A.2–A.3),
 proved under standard Lean axioms.
 
 ## Main declarations

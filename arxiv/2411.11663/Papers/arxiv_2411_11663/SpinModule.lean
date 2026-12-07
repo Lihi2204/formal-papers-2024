@@ -58,8 +58,8 @@ enveloping algebra homomorphism `α : U(𝔨) → Cl(𝔭)`, and the identificat
 
 ## Source correspondence
 
-- `arXiv:2411.11663v1`, Section 1 (symmetric pair, Clifford filtration, and `(1.2)` /
-  `\eqref{alpha}`, lines 574–593) and Section 2 (`\label{s:prelims}`, spin module `S = ⋀ 𝔭⁺` and
+- `arXiv:2411.11663v1`, Section 1 (symmetric pair, Clifford filtration, and `(1.2)`,
+  lines 574–593) and Section 2 (spin module `S = ⋀ 𝔭⁺` and
   `Cl(𝔭)^𝔨 = End_𝔨(S)`, lines 677–695).
 
 ## Formalization Notes
@@ -893,7 +893,7 @@ theorem spinModuleEquivExterior_cliffordEquivEndSpin_apply {n k : ℕ} (hk : k �
         (spinModuleEquivExterior hk s) := by
   simp [cliffordEquivEndSpin]
 
-/-! ### Homomorphism `α : U(𝔨) → Cl(𝔭)` and `Cl(𝔭)^𝔨 ≃ₐ[ℂ] End_𝔨(S)` (`(1.2)` `\eqref{alpha}`) -/
+/-! ### Homomorphism `α : U(𝔨) → Cl(𝔭)` and `Cl(𝔭)^𝔨 ≃ₐ[ℂ] End_𝔨(S)` (`(1.2)`) -/
 
 /-- Adjoint action of `X ∈ 𝔨` on `Y ∈ 𝔭` as an element of `𝔭`. -/
 def isotropyBracket {n k : ℕ} (X : leviSubalgebra n k) (Y : isotropySubspace n k) :

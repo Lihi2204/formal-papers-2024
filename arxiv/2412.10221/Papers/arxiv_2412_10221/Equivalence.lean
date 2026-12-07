@@ -21,11 +21,11 @@ public import PaperLib.Analysis.LocallyConvex.Asplund.Defs
 public import PaperLib.Analysis.LocallyConvex.Asplund.OpenSurjectionFactor
 public import PaperLib.Topology.Baire.SigmaProduct
 public import Mathlib.Analysis.Normed.Lp.lpSpace
-public import Papers.arxiv_2412_10221.SeminormCone
 
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.LocallyConvex.SeparatingDual
 import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Papers.arxiv_2412_10221.SeminormCone
 import TauCeti.Analysis.Normed.Lp.Basic
 
 /-!
@@ -33,21 +33,20 @@ import TauCeti.Analysis.Normed.Lp.Basic
 
 This module formalizes Section 1 of Jerzy Kąkol and Arkady Leiderman,
 *"On the product of Weak Asplund locally convex spaces"* (`arXiv:2412.10221v1`):
-- Definitions 1.1–1.4 (`\label{def1}`–`\label{def4}`): Fréchet and Gâteaux differentiability of
+- Definitions 1.1–1.4 (`main.tex` lines 167–196): Fréchet and Gâteaux differentiability of
   convex functions on nonempty open convex subsets of locally convex spaces, and the classes
   $\mathrm{ASP}$, $\mathrm{WASP}$, $\mathrm{FDS}$, and $\mathrm{GDS}$.
-- Theorem 1.5 (`\label{theorem_sharp}`, Sharp 1990): every separable Baire real topological
+- Theorem 1.5 (Sharp 1990): every separable Baire real topological
   linear space (not necessarily locally convex) is $\mathrm{WASP}$.
-- Theorem 1.6 (`\label{theorem_eq1}`, Eyland–Sharp 1992): continuous seminorm characterizations
+- Theorem 1.6 (Eyland–Sharp 1992): continuous seminorm characterizations
   of $\mathrm{GDS}$, $\mathrm{FDS}$, $\mathrm{WASP}$, and $\mathrm{ASP}$, together with the
   $\ell^2(\mathbb{N})$ counterexample (`exists_discontinuous_seminorm_nowhere_gateaux_lp2`)
   showing that continuity of the seminorm cannot be omitted.
 - Proposition 1.7: global continuous convex function characterizations of
   $\mathrm{GDS}$ and $\mathrm{FDS}$.
-- Definition and properties of asymptotic seminorms, Theorem 1.8 (`\label{theorem_eq3}`,
-  Eyland–Sharp 1992), and Proposition 1.9: asymptotic seminorm and global
-  continuous convex function characterizations of $\mathrm{WASP}$ and $\mathrm{ASP}$ on Baire
-  locally convex spaces.
+- Definition and properties of asymptotic seminorms, Theorem 1.8 (Eyland–Sharp 1992), and
+  Proposition 1.9: asymptotic seminorm and global continuous convex function characterizations of
+  $\mathrm{WASP}$ and $\mathrm{ASP}$ on Baire locally convex spaces.
 -/
 
 namespace Papers.arxiv_2412_10221
@@ -112,28 +111,28 @@ theorem IsConvexFrechetDifferentiableAt.isConvexGateauxDifferentiableAt {E : Typ
     IsConvexGateauxDifferentiableAt D f x₀ :=
   ⟨h.1, h.2.1, h.2.2.tvsGateauxDifferentiableAt⟩
 
-/-- **Definition 1.3 (`\label{def3}`, Asplund / $\mathrm{ASP}$)**: A locally convex space $E$ is
+/-- **Definition 1.3 (Asplund / $\mathrm{ASP}$)**: A locally convex space $E$ is
 *Asplund* ($\mathrm{ASP}$) if every continuous convex function $f : D \to \mathbb{R}$ on a
 nonempty open convex set $D \subset E$ is Fréchet differentiable on a dense $G_\delta$ subset
 of $D$. -/
 abbrev IsAsplundLCS (E : Type*) [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] : Prop :=
   IsAsplundTVS E
 
-/-- **Definition 1.3 (`\label{def3}`, Weak Asplund / $\mathrm{WASP}$)**: A locally convex space
+/-- **Definition 1.3 (Weak Asplund / $\mathrm{WASP}$)**: A locally convex space
 $E$ is *Weak Asplund* ($\mathrm{WASP}$) if every continuous convex function $f : D \to \mathbb{R}$
 on a nonempty open convex set $D \subset E$ is Gâteaux differentiable on a dense $G_\delta$ subset
 of $D$. -/
 abbrev IsWeakAsplundLCS (E : Type*) [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] : Prop :=
   IsWeakAsplundTVS E
 
-/-- **Definition 1.4 (`\label{def4}`, Fréchet Differentiability Space / $\mathrm{FDS}$)**: A
+/-- **Definition 1.4 (Fréchet Differentiability Space / $\mathrm{FDS}$)**: A
 locally convex space $E$ is a *Fréchet Differentiability Space* ($\mathrm{FDS}$) if every
 continuous convex function $f : D \to \mathbb{R}$ on a nonempty open convex set $D \subset E$ is
 Fréchet differentiable on a dense subset of $D$. -/
 abbrev IsFrechetDiffLCS (E : Type*) [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] : Prop :=
   IsFrechetDiffTVS E
 
-/-- **Definition 1.4 (`\label{def4}`, Gâteaux Differentiability Space / $\mathrm{GDS}$)**: A
+/-- **Definition 1.4 (Gâteaux Differentiability Space / $\mathrm{GDS}$)**: A
 locally convex space $E$ is a *Gâteaux Differentiability Space* ($\mathrm{GDS}$) if every
 continuous convex function $f : D \to \mathbb{R}$ on a nonempty open convex set $D \subset E$ is
 Gâteaux differentiable on a dense subset of $D$. -/
@@ -154,14 +153,14 @@ end Definitions
 
 section SharpAndSeminormEquivalences
 
-/-- **Theorem 1.5 (`\label{theorem_sharp}`, Sharp 1990 Theorem 2.1)**: Every separable Baire real
+/-- **Theorem 1.5 (Sharp 1990, Theorem 2.1)**: Every separable Baire real
 topological linear space (not necessarily locally convex) is $\mathrm{WASP}$. -/
 theorem theorem_sharp (E : Type*) [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
     [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] [TopologicalSpace.SeparableSpace E]
     [BaireSpace E] : IsWeakAsplundLCS E :=
   IsWeakAsplundTVS.of_separableSpace_baireSpace E
 
-/-- **Theorem 1.6 (`\label{theorem_eq1}`, forward directions (1)–(4), Eyland–Sharp 1992)**:
+/-- **Theorem 1.6 (forward directions (1)–(4), Eyland–Sharp 1992)**:
 (1) If $E$ is $\mathrm{GDS}$, every continuous seminorm on $E$ is Gâteaux differentiable on a
     dense subset of $E$.
 (2) If $E$ is $\mathrm{FDS}$, every continuous seminorm on $E$ is Fréchet differentiable on a
@@ -271,7 +270,7 @@ theorem theorem_eq1_forward (E : Type*) [AddCommGroup E] [Module ℝ E] [Topolog
       · simp
     rwa [hzeq] at h2
 
-/-- **Theorem 1.6 (`\label{theorem_eq1}`, backward cone reduction for (1)–(2))**: If every
+/-- **Theorem 1.6 (backward cone reduction for (1)–(2))**: If every
 continuous seminorm on $E \times \mathbb{R}$ is Gâteaux (resp. Fréchet) differentiable on a dense
 subset of $E \times \mathbb{R}$, then $E$ is $\mathrm{GDS}$ (resp. $\mathrm{FDS}$). -/
 theorem theorem_eq1_gds_fds_of_prod_seminorm (E : Type*) [AddCommGroup E] [Module ℝ E]
@@ -938,7 +937,7 @@ private lemma theorem_eq1_backward34 (E : Type*) [AddCommGroup E] [Module ℝ E]
       congr 2; ring
     exact heq.symm ▸ ht x hx
 
-/-- **Theorem 1.6 (`\label{theorem_eq1}`, Eyland–Sharp 1992)**: Let $E$ be a Hausdorff locally
+/-- **Theorem 1.6 (Eyland–Sharp 1992)**: Let $E$ be a Hausdorff locally
 convex space.
 (1) $E$ is $\mathrm{GDS}$ if and only if every continuous seminorm on $E$ is Gâteaux differentiable
     on a dense subset of $E$.
@@ -1107,11 +1106,16 @@ end SharpAndSeminormEquivalences
 
 section AsymptoticSeminormsAndGlobalConvex
 
-/-- **Asymptotic seminorm (Section 1, Eyland–Sharp 1992)**: A continuous function
-$f : E \to \mathbb{R}$ on a locally convex space $E$ is an *asymptotic seminorm* if there exists
-a seminorm $g$ on $E$ such that:
+/-- **Asymptotic seminorm (Section 1, `main.tex` lines 250–256; Eyland–Sharp 1992)**: A continuous
+convex function $f : E \to \mathbb{R}$ on a locally convex space $E$ is an *asymptotic seminorm*
+if there exists a seminorm $g$ on $E$ such that:
 (a) $\lambda^{-1} f(\lambda x') \to g(x)$ as $x' \to x$ in $E$ and $\lambda \to \infty$; and
-(b) $f(x) = f(-x)$ and $f(x) \ge g(x)$ for all $x \in E$. -/
+(b) $f(x) = f(-x)$ and $f(x) \ge g(x)$ for all $x \in E$.
+
+Note: `main.tex` lines 250–254 omit `ConvexOn ℝ Set.univ f` from the stated definition and line 256
+asserts convexity follows; `PaperAsymptoticSeminorm` restores the convexity requirement from
+Eyland–Sharp (1992) so that Theorem 1.8 holds. See `exists_preAsymptoticSeminorm_not_convexOn` and
+`exists_preAsymptoticSeminorm_nowhere_gateaux_real` for counterexamples without convexity. -/
 def PaperAsymptoticSeminorm {E : Type*} [AddCommGroup E] [Module ℝ E]
     [TopologicalSpace E] (f : E → ℝ) : Prop :=
   IsAsymptoticSeminorm f
@@ -1127,17 +1131,55 @@ theorem paperAsymptoticSeminorm_iff {E : Type*} [AddCommGroup E] [Module ℝ E]
           (∀ x : E, f x = f (-x) ∧ g x ≤ f x) :=
   isAsymptoticSeminorm_iff
 
-/-- Every asymptotic seminorm is convex on $E$ (main.tex, Section 1). -/
+/-- Every `PaperAsymptoticSeminorm` is globally convex on $E$ (by the Eyland–Sharp convexity
+condition included in `PaperAsymptoticSeminorm`; see `exists_preAsymptoticSeminorm_not_convexOn`
+for a non-convex function satisfying the un-convexified conditions of `main.tex` lines 250–254).
+-/
 theorem PaperAsymptoticSeminorm.convexOn {E : Type*} [AddCommGroup E] [Module ℝ E]
     [TopologicalSpace E] {f : E → ℝ} (hf : PaperAsymptoticSeminorm f) :
     ConvexOn ℝ Set.univ f :=
   ((paperAsymptoticSeminorm_iff).mp hf).2.1
 
-/-- Every continuous seminorm on $E$ is an asymptotic seminorm (main.tex, Section 1). -/
+/-- Every continuous seminorm on $E$ is an asymptotic seminorm (`main.tex` line 256, with the
+continuity hypothesis required by the continuity clause in the definition of asymptotic seminorms;
+see `exists_seminorm_not_paperAsymptoticSeminorm_lp2` for a discontinuous seminorm). -/
 theorem seminorm_paperAsymptoticSeminorm {E : Type*} [AddCommGroup E] [Module ℝ E]
     [TopologicalSpace E] (p : Seminorm ℝ E) (hp : Continuous p) :
     PaperAsymptoticSeminorm p :=
   p.isAsymptoticSeminorm hp
+
+/-- **Counterexample to `main.tex` line 256 without convexity**: $f(x) = |x| + \cos x + 1$ on
+$\mathbb{R}$ satisfies continuity and conditions (a)–(b) of `main.tex` lines 250–254
+(`IsPreAsymptoticSeminorm f`, witnessed by $g(x) = |x|$), yet is not convex on $\mathbb{R}$. -/
+theorem exists_preAsymptoticSeminorm_not_convexOn :
+    ∃ f : ℝ → ℝ, IsPreAsymptoticSeminorm f ∧ ¬ ConvexOn ℝ Set.univ f :=
+  ⟨fun x ↦ |x| + Real.cos x + 1,
+    isPreAsymptoticSeminorm_abs_add_cos_add_one,
+    not_convexOn_abs_add_cos_add_one⟩
+
+/-- **Counterexample to Theorem 1.8 without convexity**: On $\mathbb{R}$ (which is $\mathrm{ASP}$,
+hence $\mathrm{WASP}$ and Baire), `takagiPlusAbs` satisfies `IsPreAsymptoticSeminorm` (`main.tex`
+lines 250–254), yet is nowhere Gâteaux differentiable and nowhere bornologically Fréchet
+differentiable on $\mathbb{R}$. -/
+theorem exists_preAsymptoticSeminorm_nowhere_gateaux_real :
+    IsAsplundLCS ℝ ∧
+      ∃ f : ℝ → ℝ, IsPreAsymptoticSeminorm f ∧
+        (∀ x : ℝ, ¬ TVSGateauxDifferentiableAt ℝ f x) ∧
+        (∀ x : ℝ, ¬ BornDifferentiableAt ℝ f x) :=
+  ⟨inferInstance, takagiPlusAbs,
+    isPreAsymptoticSeminorm_takagiPlusAbs,
+    not_tvsGateauxDifferentiableAt_takagiPlusAbs,
+    not_bornDifferentiableAt_takagiPlusAbs⟩
+
+/-- **Counterexample to omitting continuity in `main.tex` line 256**: There exists a discontinuous
+seminorm on $\ell^2(\mathbb{N})$ that is neither an `IsPreAsymptoticSeminorm` nor a
+`PaperAsymptoticSeminorm`. -/
+theorem exists_seminorm_not_paperAsymptoticSeminorm_lp2 :
+    ∃ p : Seminorm ℝ (lp (fun _ : ℕ ↦ ℝ) 2),
+      ¬ Continuous p ∧ ¬ IsPreAsymptoticSeminorm p ∧ ¬ PaperAsymptoticSeminorm p := by
+  obtain ⟨_, ⟨p, _, _, hp_not_cont⟩, _⟩ :=
+    exists_discontinuous_seminorm_nowhere_gateaux_lp2
+  exact ⟨p, hp_not_cont, fun hp ↦ hp_not_cont hp.1, fun hp ↦ hp_not_cont hp.continuous⟩
 
 /-- **Proposition 1.7**: Let $E$ be a locally convex space.
 (1) $E$ is $\mathrm{GDS}$ iff every globally defined continuous convex function
@@ -1154,7 +1196,7 @@ theorem prop_eq2 (E : Type*) [AddCommGroup E] [Module ℝ E] [TopologicalSpace E
         Dense {x : E | BornDifferentiableAt ℝ f x}) :=
   ⟨isGateauxDiffTVS_iff_forall_univ, isFrechetDiffTVS_iff_forall_univ⟩
 
-/-- **Theorem 1.8 (`\label{theorem_eq3}`, Eyland–Sharp 1992)**: Let $E$ be a Hausdorff Baire
+/-- **Theorem 1.8 (Eyland–Sharp 1992)**: Let $E$ be a Hausdorff Baire
 locally convex space.
 (1) $E$ is $\mathrm{WASP}$ iff every asymptotic seminorm on $E$ is Gâteaux differentiable on a
     dense $G_\delta$ subset of $E$.

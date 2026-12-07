@@ -45,13 +45,13 @@ generating series, formalized under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 4, `main.tex` lines 362–414 (`\label{e5.1}`, `\label{e5.2}`, `\label{e43}`):
+- Section 4, `main.tex` lines 362–414 (Theorem 4.1, Eqs. (4.1)–(4.5)):
   `discreteAppellF2₁_sum_shift_b₁`, `discreteAppellF2₁_sum_shift_b₂`,
   `hasSum_discreteAppellF2₁_shift_a`, `tsum_discreteAppellF2₁_shift_a`,
   `hasSum_discreteAppellF2₁_shift_b₁`, `tsum_discreteAppellF2₁_shift_b₁`,
   `hasSum_discreteAppellF2₁_shift_b₂`, `tsum_discreteAppellF2₁_shift_b₂`,
   `not_summable_discreteAppellF2₁_shift_a_at_two`.
-- Section 6.3, `main.tex` lines 719–736 (`\label{5.2}`):
+- Section 6.3, `main.tex` lines 719–736 (Theorem 6.2, Eqs. (6.17)–(6.20)):
   `discreteAppellF2₂_sum_shift_b₁`, `discreteAppellF2₂_sum_shift_b₂`,
   `hasSum_discreteAppellF2₂_shift_a`, `tsum_discreteAppellF2₂_shift_a`,
   `hasSum_discreteAppellF2₂_shift_b₁`, `tsum_discreteAppellF2₂_shift_b₁`,
@@ -72,12 +72,12 @@ generating series, formalized under standard Lean axioms.
    `not_summable_discreteAppellF2₂_shift_a_at_two`, and their $b_1, b_2$ counterparts). Imposing
    `‖z‖ < 1` yields the exact `HasSum` and `tsum` identities.
 2. **Typographical slips in displayed summation formulas**:
-   - In Section 4 `\label{e5.2}` (`main.tex` line 370), the right-hand side prints
+   - In Section 4 Eq. (4.2) (`main.tex` line 370), the right-hand side prints
      $\mathcal{F}_1^{(1)}$ instead of $\mathcal{F}_2^{(1)}$ (`discreteAppellF2₁_sum_shift_b₂`). Also
-     in the proof of `\label{e5.1}`, line 384 prints $(1 - b_1 + s)_{r - s}$ for
+     in Eq. (4.6) (the proof of Eq. (4.1)), line 384 prints $(1 - b_1 + s)_{r - s}$ for
      $(1 - b_1 - r)_{r - s}$ (silently corrected on line 386), and line 411 prints $k$ for
      $k_1, k_2$.
-   - In Section 6.3 (`main.tex` lines 724 and 726, `\label{5.2}`), the two finite sums for
+   - In Section 6.3 (`main.tex` lines 724 and 726, Eq. (6.17)), the two finite sums for
      $\mathcal{F}_2^{(2)}(a, b_1, b_2; c_1, c_2; t, k, x, y)$ retain unbound copy-paste symbols
      $t_1, t_2$ from Section 4: line 724 prints $(-t_1)_{sk}$ and an extra argument
      $(..., t - sk, t_2, k, x, y)$, and line 726 prints $(-t_2)_{sk}$, instead of $(-t)_{sk}$ and

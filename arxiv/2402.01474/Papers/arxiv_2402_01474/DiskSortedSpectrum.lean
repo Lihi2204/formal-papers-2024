@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthias Baur, Timo Weidl, "Eigenvalues of
    the magnetic Dirichlet Laplacian with constant magnetic field on disks in the strong field
-   limit", arXiv:2402.01474, https://arxiv.org/abs/2402.01474v1, DOI:
+   limit", arXiv:2402.01474, https://arxiv.org/abs/2402.01474v3, DOI:
    https://doi.org/10.1007/s13324-024-01008-8. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,9 +21,9 @@ import Mathlib.Analysis.Asymptotics.Lemmas
 
 This module identifies the sorted Courant–Fischer variational spectrum
 `MagneticDirichlet.eigenvalue (diskDomain R) B n` (`n ≥ 1`, `R > 0`, `B > 0`) with the explicit
-Kummer disk branches `diskBranch R m l B` (`arXiv:2402.01474v1`) and derives the sorted spectral
+Kummer disk branches `diskBranch R m l B` (`arXiv:2402.01474v3`) and derives the sorted spectral
 consequences from Matthias Baur and Timo Weidl (*"Eigenvalues of the magnetic Dirichlet Laplacian
-with constant magnetic field on disks in the strong field limit"*, `arXiv:2402.01474v1`,
+with constant magnetic field on disks in the strong field limit"*, `arXiv:2402.01474v3`,
 `sn-article.tex`):
 
 1. **Finite sublevel sets (`finite_setOf_diskBranch_le`)**: every sublevel set
@@ -46,7 +46,7 @@ All declarations are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2402.01474v1` (`2024-02-02`, `sn-article.tex`):
+* `arXiv:2402.01474v3` (`2024-02-02`, `sn-article.tex`):
   - `L285–287`: `helffer_perssonSundqvist_disk_asymptotic`.
   - `\label{cor:magnetic_disk_lambda_lowest}` (`L709–714`): `cor_magnetic_disk_lambda_lowest`.
   - `L803–826`: `exists_eigenvalue_diskDomain_interval_excess_le`, `magnetic_polya_disk`.

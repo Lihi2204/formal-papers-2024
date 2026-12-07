@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaoyang Pang, Wanchun Liu, Dusit Niyato,
    Daniel Quevedo, Branka Vucetic, Yonghui Li, "Wireless Human-Machine Collaboration in Industry
-   5.0", arXiv:2410.14153 (v1), https://arxiv.org/abs/2410.14153. Original paper copyright (c)
+   5.0", arXiv:2410.14153 (v2), https://arxiv.org/abs/2410.14153. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Probability.Independence.InfinitePi
 # Intended-Domain Witnesses and Statement-Errata Counterexamples
 
 Joint non-vacuity witnesses and compiling genuine-carrier disproofs for verified statement
-discrepancies in `Human_Machine_Collaboration.tex` (`arXiv:2410.14153v1`).
+discrepancies in `Human_Machine_Collaboration.tex` (`arXiv:2410.14153v2`).
 
 ## Main declarations
 
@@ -40,26 +40,25 @@ discrepancies in `Human_Machine_Collaboration.tex` (`arXiv:2410.14153v1`).
 
 ### Genuine-carrier errata counterexamples
 * `erratum_eq7_openMachineProb_ne_closed`: refutes the closed-loop vs open-loop first equality
-  in `\label{Pr_OpenMachineLoop}` (eq. 7, lines 260--263).
+  in Eq. (7) (lines 260--263).
 * `erratum_eq17_paperShDelayConv_invalid`: refutes the off-by-one convolution index in
-  `\label{eq:DistriS-H}` (lines 350--358).
+  Eq. (18) (lines 350--358).
 * `erratum_eq19_paperClosedLoopIntervalCondProb_invalid`: refutes the off-by-one conditional
-  interval convolution index in `\label{eq:CondiProb}` (lines 382--390).
-* `erratum_eq38_markov_lag_nonmultiplicative`: refutes Appendix A (`\label{proofThrem1}`, lines
-  731--764) cycle-expectation multiplicativity under `prolongedResponseMatrix` (`\mathbf{M}_h`).
+  interval convolution index in Eq. (20) (lines 382--390).
+* `erratum_eq38_markov_lag_nonmultiplicative`: refutes Appendix A (lines 731--764)
+  cycle-expectation multiplicativity under `prolongedResponseMatrix` (`\mathbf{M}_h`).
 * `erratum_threm1_markov_unbounded`: genuine-carrier counterexample showing Theorem 1
-  (`\label{threm:stability}`, eq. 21) and `\label{eq:Error-Free}` (lines 486--490) fail without
-  inter-cycle independence even under all standing assumptions and `prolongedResponseMatrix`.
-* `erratum_threm1_lt_one_exponent_shift`: counterexample showing literal eq. (21) with exponent `L`
+  (Eq. (22)) and Eq. (25) (lines 486--490) fail without inter-cycle independence even under all
+  standing assumptions and `prolongedResponseMatrix`.
+* `erratum_threm1_lt_one_exponent_shift`: counterexample showing literal eq. (22) with exponent `L`
   fails when `Ω < 1` even for constant i.i.d. `L ≡ 3` (repaired by `L - 1`).
-* `erratum_coro1_eq23_false_boundary`: refutes Corollary 1(ii) (`\label{eq:linearEqual2}`,
-  lines 462--466).
+* `erratum_coro1_eq23_false_boundary`: refutes Corollary 1(ii) (Eq. (24), lines 462--466).
 * `erratum_coro1_part3_boundary_nonconvex`: refutes global convexity of the true boundary curve
   $\Lambda(\Omega) = 1 / \mathbb{E}[\Omega^L]$ (Corollary 1(iii)) on a two-state WHMC law.
 
 ## Source correspondence
 
-* `Human_Machine_Collaboration.tex` (`arXiv:2410.14153v1`), Sections III-A--III-C, IV-C, and
+* `Human_Machine_Collaboration.tex` (`arXiv:2410.14153v2`), Sections III-A--III-C, IV-C, and
   Appendices A--B.
 
 ## Formalization Notes
@@ -162,7 +161,7 @@ noncomputable def witnessMachineBernoulli : Measure Bool :=
   bernoulliMeasure false true ⟨1 / 2, by norm_num⟩
 
 /-- Probability-measure instance for `witnessMachineBernoulli`. -/
-instance instIsProbabilityMeasureWitnessMachineBernoulli :
+scoped instance instIsProbabilityMeasureWitnessMachineBernoulli :
     IsProbabilityMeasure witnessMachineBernoulli := by
   unfold witnessMachineBernoulli
   infer_instance
@@ -176,7 +175,7 @@ noncomputable def whmcWitnessProb : Measure WhmcWitnessSample :=
     (Measure.infinitePi (fun _ : ℕ ↦ witnessCycleSuccPMF.toMeasure))
 
 /-- Probability-measure instance for `whmcWitnessProb`. -/
-instance instIsProbabilityMeasureWhmcWitnessProb : IsProbabilityMeasure whmcWitnessProb := by
+scoped instance instIsProbabilityMeasureWhmcWitnessProb : IsProbabilityMeasure whmcWitnessProb := by
   unfold whmcWitnessProb
   infer_instance
 
@@ -471,14 +470,18 @@ theorem machine_only_stochastic_stability_witness :
     (fun s ↦ (measurable_witnessMachineClosed s).aemeasurable) witnessMachineClosed_law
     hV0_indep hcrit
 
-/-- Section IV-C estimated machine-only gain verification: with estimated gains `αM = 0.7949`
-and `α = 1.0134`, at sample open-loop probability `pBarM = 0.295` we have
-`machineStepFactor 0.7949 1.0134 0.295 = 0.8593575 < 1` (so Proposition 1's criterion in
-`machine_only_criterion_iff` holds strictly; Section IV-C reports `0.8594 < 1` for the left-hand
-side of `\label{SpecialCaseMachineOnly}`). -/
-theorem cartPole_machineStepFactor_lt_one :
-    machineStepFactor 0.7949 1.0134 0.295 < 1 := by
-  rw [machineStepFactor_def]; norm_num
+/-- Section IV-C.3 estimated machine-only gain verification (lines 682--685): with estimated gains
+`αM = 0.7949` and `α = 1.0134`, for any open-loop probability `0 ≤ pBarM ≤ 0.93`, both
+`machineStepFactor 0.7949 1.0134 pBarM < 1` and Proposition 1's criterion (eq. 27)
+`(0.7949 / 1.0134) * ∑' l, 1.0134 ^ l * openHumanCountProb pBarM l < 1` hold strictly. -/
+theorem cartPole_machineStepFactor_lt_one {pBarM : ℝ} (hp0 : 0 ≤ pBarM)
+    (hp_hi : pBarM ≤ 93 / 100) :
+    machineStepFactor 0.7949 1.0134 pBarM < 1 ∧
+      (0.7949 / 1.0134 : ℝ) * (∑' l : ℕ, (1.0134 : ℝ) ^ l * openHumanCountProb pBarM l) < 1 := by
+  have hfac : machineStepFactor 0.7949 1.0134 pBarM < 1 := by
+    rw [machineStepFactor_def]; linarith
+  have hαp : (1.0134 : ℝ) * pBarM < 1 := by linarith
+  exact ⟨hfac, (machine_only_criterion_iff (by norm_num) hp0 hαp).2.mpr hfac⟩
 
 end NonVacuityWitnesses
 
@@ -486,15 +489,15 @@ end NonVacuityWitnesses
 
 section ErrataCounterexamples
 
-/-- (E1) `\label{Pr_OpenMachineLoop}` (eq. 7, lines 260--263): closed-loop probability
-`(1 - εSC) * (1 - εCA)` differs from open-loop `openMachineProb εSC εCA` on genuine links. -/
+/-- (E1) Eq. (7) (lines 260--263): closed-loop probability `(1 - εSC) * (1 - εCA)` differs from
+open-loop `openMachineProb εSC εCA` on genuine links. -/
 theorem erratum_eq7_openMachineProb_ne_closed :
     (1 - (0 : ℝ)) * (1 - 0) ≠ openMachineProb 0 0 ∧
       (1 - (1 / 4 : ℝ)) * (1 - 1 / 4) ≠ openMachineProb (1 / 4) (1 / 4) := by
   simp only [openMachineProb_def]
   constructor <;> norm_num
 
-/-- (E2a) `\label{eq:DistriS-H}` (lines 350--358): verbatim `paperShDelayConv` assigns
+/-- (E2a) Eq. (18) (lines 350--358): verbatim `paperShDelayConv` assigns
 positive mass at `k = 1` for a 2-step sum of positive SH delays (`w = shDelayProb 1 0` and
 `w = shDelayProb 2 witnessHarqTheta`). -/
 theorem erratum_eq17_paperShDelayConv_invalid :
@@ -516,8 +519,8 @@ theorem erratum_eq17_paperShDelayConv_invalid :
   · rw [paperShDelayConv_def]; simp [hθ1]; norm_num
   · exact shDelayConv_zero_of_lt hθ0 (by norm_num)
 
-/-- (E2b) `\label{eq:CondiProb}` (lines 382--390): verbatim `paperClosedLoopIntervalCondProb`
-assigns mass `1` to `L = 2` given `M = 1`, whereas `L = τSH + τH + 1 ≥ 3`. -/
+/-- (E2b) Eq. (20) (lines 382--390): verbatim `paperClosedLoopIntervalCondProb` assigns mass `1`
+to `L = 2` given `M = 1`, whereas `L = τSH + τH + 1 ≥ 3`. -/
 theorem erratum_eq19_paperClosedLoopIntervalCondProb_invalid :
     let w := shDelayConv (shDelayProb 1 (fun _ ↦ 0))
     let v := lagSumProb randomResponseMatrix uniformTwoState ![1, 1]
@@ -551,7 +554,7 @@ noncomputable def prolongedMarkovMeasure : Measure (ℕ → Fin 2) :=
       humanResponseMatrices_isStochasticMatrix.1.2)
 
 /-- Probability-measure instance for `prolongedMarkovMeasure`. -/
-instance instIsProbabilityMeasureProlongedMarkov :
+scoped instance instIsProbabilityMeasureProlongedMarkov :
     IsProbabilityMeasure prolongedMarkovMeasure := by
   unfold prolongedMarkovMeasure
   infer_instance
@@ -736,7 +739,7 @@ private lemma prolongedMarkov_all_slow_prob {n : ℕ} (hn : 1 ≤ n) :
           simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   simpa using hprod
 
-/-- (E3a-1) Appendix A (`\label{proofThrem1}`, lines 731--764) cycle-expectation multiplicativity
+/-- (E3a-1) Appendix A (lines 731--764) cycle-expectation multiplicativity
 fails for the stationary `M_h` chain (`Ω = 5 / 4`, `n = 2`): `E[Ω^{L_0 + L_1}] ≠ E[Ω^{L_0}]^2`. -/
 theorem erratum_eq38_markov_lag_nonmultiplicative :
     (∫ ω : ℕ → Fin 2, (5 / 4 : ℝ) ^ (prolongedCycleLen 0 ω + prolongedCycleLen 1 ω)
@@ -835,11 +838,11 @@ private lemma prolongedErrorFreeCycle_eq (l : ℕ) :
     · subst h25; simp
     · simp [Ne.symm h5, Ne.symm h25, show k + 2 ≠ 7 by omega, show k + 2 ≠ 27 by omega]
 
-/-- (E3a-2) Genuine-carrier counterexample showing Theorem 1 (`\label{threm:stability}`, eq. 21)
-and `\label{eq:Error-Free}` (lines 486--490) fail without inter-cycle independence: under
-stationary `M_h`, `αM = 5 / 4`, and `αHM = (3 / 2) * (4 / 5) ^ 26`, every standing hypothesis
-except inter-cycle independence holds and both `\label{eq:Stability}` and `\label{eq:Error-Free}`
-are `< 1`, yet `E[V(x(27n))] ≥ (5 / 9) * (27 / 20)^n` and `¬ IsStochasticallyStable`. -/
+/-- (E3a-2) Genuine-carrier counterexample showing Theorem 1 (eq. 22) and eq. (25) (lines
+486--490) fail without inter-cycle independence: under stationary `M_h`, `αM = 5 / 4`, and
+`αHM = (3 / 2) * (4 / 5) ^ 26`, every standing hypothesis except inter-cycle independence holds
+and both eq. (22) and eq. (25) are `< 1`, yet `E[V(x(27n))] ≥ (5 / 9) * (27 / 20)^n` and
+`¬ IsStochasticallyStable`. -/
 theorem erratum_threm1_markov_unbounded :
     let αHM : ℝ := (3 / 2) * (4 / 5) ^ 26
     let αM : ℝ := 5 / 4
@@ -956,7 +959,7 @@ theorem erratum_threm1_markov_unbounded :
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (integral_nonneg fun ω ↦ norm_nonneg _)] at hd
   linarith
 
-/-! #### (E3b) Literal Eq. (21) Exponent `L` Failure When `Ω < 1` -/
+/-! #### (E3b) Literal Eq. (22) Exponent `L` Failure When `Ω < 1` -/
 
 private lemma dirac_iIndepFun {ι β : Type*} [MeasurableSpace β] (f : ι → Unit → β) :
     iIndepFun f (Measure.dirac () : Measure Unit) := by
@@ -979,12 +982,12 @@ private lemma dirac_indepFun {β γ : Type*} [MeasurableSpace β] [MeasurableSpa
   intro s t _ _
   by_cases hsf : () ∈ s <;> by_cases htg : () ∈ t <;> simp [hsf, htg]
 
-/-- Deterministic 3-step periodic trajectory for (E3b) literal eq. (21) counterexample. -/
+/-- Deterministic 3-step periodic trajectory for (E3b) literal eq. (22) counterexample. -/
 noncomputable def detThreeTrajectory : ℕ → Unit → EuclideanSpace ℝ (Fin 1)
   | 0, _ => WithLp.toLp 2 ![1]
   | t + 1, ω => (if decide (t % 3 = 0) then (5 : ℝ) else 1 / 2) • detThreeTrajectory t ω
 
-/-- (E3b) Counterexample to literal eq. (21) with exponent `L` when `Ω < 1`: for constant
+/-- (E3b) Counterexample to literal eq. (22) with exponent `L` when `Ω < 1`: for constant
 cycle length `L ≡ 3`, `αM = 1 / 2`, `αHM = 5`, every hypothesis of Theorem 1 (except replacing
 `L - 1` by literal `L`) holds and `E[Ω^L] Λ = 5 / 8 < 1`, whereas the true per-cycle multiplier
 is `5 * (1 / 2) ^ 2 = 5 / 4 > 1` and `¬ IsStochasticallyStable`. -/
@@ -1083,11 +1086,11 @@ theorem erratum_threm1_lt_one_exponent_shift :
   rw [Real.dist_eq, sub_zero, abs_of_nonneg ((by norm_num : (0 : ℝ) ≤ 1).trans (hge N))] at hN'
   linarith [hge N]
 
-/-! #### (E4) Corollary 1(ii) False Linear Boundary Eq. (23) -/
+/-! #### (E4) Corollary 1(ii) False Linear Boundary Eq. (24) -/
 
-/-- (E4) Counterexample to Corollary 1(ii) (`\label{eq:linearEqual2}`, lines 462--466): for
+/-- (E4) Counterexample to Corollary 1(ii) (eq. 24, lines 462--466): for
 `z = (1 / 3) 1_{1,2,3}` (`Lbar = 2`), `pBarM = 1 / 2`, `αHM = αH = 3 / 2` (`Λ = 3 / 2`), and
-`(αM, α) = (1 / 2, 3 / 2)`, `\label{eq:linearEqual2}` holds identically whereas
+`(αM, α) = (1 / 2, 3 / 2)`, eq. (24) holds identically whereas
 `E[Ω^L] Λ = 3 / 2 ≠ 1` and the point lies outside the stability region. -/
 theorem erratum_coro1_eq23_false_boundary :
     let pBarM : ℝ := 1 / 2

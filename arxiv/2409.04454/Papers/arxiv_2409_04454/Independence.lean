@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. K. Kozlov, "A note on Jordan-Kronecker
-   invariants of semi-direct sums of sl(n) with a commutative ideal", arXiv:2409.04454,
-   https://arxiv.org/abs/2409.04454. Original paper copyright (c) 2024 the author(s), licensed
+   invariants of semi-direct sums of sl(n) with a commutative ideal", arXiv:2409.04454v1,
+   https://arxiv.org/abs/2409.04454v1. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -43,7 +43,7 @@ All results in this module are proved unconditionally under standard Lean axioms
 
 ## Source correspondence
 
-* Proof of Theorem 1 (`main.tex`, line 80, sentences 5–6):
+* Proof of Theorem 1.1 (`main.tex`, line 80, sentences 5–6):
   - Choice of $k$ invariants $f_1, \dots, f_k$ of degree $\frac{(d + 1)(n + r)}{2}$ for $r = 1$
     or $r = k - 1$: `kozlovColumnChoice`, `kozlovInvariants`,
     `kozlovInvariants_mem_homogeneousSubmodule`, `kozlovInvariants_mem_lieInvariants`.

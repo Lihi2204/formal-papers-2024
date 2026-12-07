@@ -971,14 +971,14 @@ theorem addFam_computes : addFam.Computes (fun v : Fin 2 → ℕ ↦ v 0 + v 1) 
   have hb := bitOf_le_one (v 0 + v 1) t
   interval_cases bitOf (v 0 + v 1) t <;> simp
 
-/-- Addition `v ↦ v 0 + v 1` is in `FAC⁰`. -/
-theorem inFAC0_add : InFAC0 (fun v : Fin 2 → ℕ ↦ v 0 + v 1) :=
+/-- Addition `v ↦ v 0 + v 1` is in `FO`-uniform `FAC⁰`. -/
+theorem inFOUniformFAC0_add : InFOUniformFAC0 (fun v : Fin 2 → ℕ ↦ v 0 + v 1) :=
   ⟨addFam, addFam_isPureAC, addFam_isFOUniform, addFam_computes⟩
 
-/-- Truncated subtraction `v ↦ v 0 - v 1` is in `FAC⁰`:
+/-- Truncated subtraction `v ↦ v 0 - v 1` is in `FO`-uniform `FAC⁰`:
 apply `flipArg0Fam` to `addFam` (computing `z = (2^n - 1 - x) + y`), dualize via `twinFam`,
 and append one `.and` layer outputting `!bit_n(z) ∧ !bit_t(z)` for `t < n`. -/
-theorem inFAC0_sub : InFAC0 (fun v : Fin 2 → ℕ ↦ v 0 - v 1) := by
+theorem inFOUniformFAC0_sub : InFOUniformFAC0 (fun v : Fin 2 → ℕ ↦ v 0 - v 1) := by
   let B : LayeredCircuitFam 2 := (addFam.flipArg0Fam).twinFam
   have hBAC : B.IsPureAC := (addFam.flipArg0Fam).twinFam_isPureAC
     (addFam.flipArg0Fam_isPureAC addFam_isPureAC)

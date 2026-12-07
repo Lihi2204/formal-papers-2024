@@ -1,5 +1,7 @@
 # Polynomial-Time Algorithms for Weaver's Discrepancy Problem in a Dense Regime (`arXiv:2402.08545`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ben Jourdan, Peter Macgregor, and He Sun, *"Polynomial-Time Algorithms for
 Weaver's Discrepancy Problem in a Dense Regime"* (`arXiv:2402.08545`).
 
@@ -13,7 +15,7 @@ formalized completely and unconditionally under standard Lean axioms.
 - **Title**: *Polynomial-Time Algorithms for Weaver's Discrepancy Problem in a Dense Regime*
 - **Author(s)**: Ben Jourdan, Peter Macgregor, He Sun
 - **Copyright**: Copyright © 2024 Ben Jourdan, Peter Macgregor, He Sun (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.08545 (`arXiv:2402.08545`)
+- **Source**: https://arxiv.org/abs/2402.08545 (`arXiv:2402.08545v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

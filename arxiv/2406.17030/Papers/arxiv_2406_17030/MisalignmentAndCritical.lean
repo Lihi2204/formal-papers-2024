@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gary Shiu, Flavio Tonioni, Hung V. Tran,
-   "Analytic bounds on late-time axion-scalar cosmologies", arXiv:2406.17030 (v1),
+   "Analytic bounds on late-time axion-scalar cosmologies", arXiv:2406.17030 (v2),
    https://arxiv.org/abs/2406.17030. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,12 +41,12 @@ import Mathlib.Tactic.FinCases
 
 Formalizes partial coupling misalignment bounds (Section 2.3, Appendix A.2.3), critical-point
 classification (Appendix A.2.4, repaired Lemma 6 and Remarks 2–3), and exact power-law FLRW
-scaling solutions (Section 4.1) from Shiu–Tonioni–Tran (`arXiv:2406.17030v1`), all verified
+scaling solutions (Section 4.1) from Shiu–Tonioni–Tran (`arXiv:2406.17030v2`), all verified
 under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.17030v1`):
+* `main.tex` (`arXiv:2406.17030v2`):
   - Section 2.3 (eq. 480, lines 472–515), Section 4.1 (eqs. 620–639, lines 616–651).
   - Appendix A.2.3 (lines 1071–1120), Appendix A.2.4 (lines 1123–1160).
 

@@ -86,16 +86,13 @@ differential equations under standard Lean axioms:
 ## Source correspondence
 
 Formalizes `arXiv:2411.17553` (version in `main.tex`), Section 1
-(`\label{eq:pde_general}`) and Sections 3.1--3.2 (`\label{sec:general_framework}`,
-`\label{sec:homogeneous_pde}`):
-* `\label{eq:pde_general}` — `IsLinearInParam`, `isLinearInParam_logistic`.
-* `\label{def:parameters}` — `linearParamEquivEuclidean`, `nonnegDiffDomain`, `posDiffDomain`.
-* `\label{elliptic_operator}`, `\label{eq:degenerate_L}`, `\label{eq:pde_general2}`,
-  `\label{eq:mainPDE}`, `\label{list:boundary_conditions}` — `ellipticOp`, `degenerateEllipticOp`,
-  `principalEllipticOp`, `ellipticOp_oneDim_eq_advDiffOp1D`, `dirichletBC`, `neumannBC`,
-  `robinBC`, `periodicBC`, `IsLinearParabolicSol`, `MemEllipticKer`.
-* `\label{def:distinguish}`, `\label{def:identifiable_3}`, `\label{def:identifiable_1}`,
-  `\label{def:identifiable_2}` — `AreIndistinguishableOn`, `AreDistinguishableOn`,
+(Eq. (1.3)) and Sections 3.1--3.2:
+* Eq. (1.3) — `IsLinearInParam`, `isLinearInParam_logistic`.
+* Definition 3.1 — `linearParamEquivEuclidean`, `nonnegDiffDomain`, `posDiffDomain`.
+* Eqs. (3.5), (3.6), (3.1), (3.7) and boundary conditions (Section 3.2, `main.tex:415--422`) —
+  `ellipticOp`, `degenerateEllipticOp`, `principalEllipticOp`, `ellipticOp_oneDim_eq_advDiffOp1D`,
+  `dirichletBC`, `neumannBC`, `robinBC`, `periodicBC`, `IsLinearParabolicSol`, `MemEllipticKer`.
+* Definitions 3.2, 3.3, 3.4, 3.5 — `AreIndistinguishableOn`, `AreDistinguishableOn`,
   `AreUnconditionallyDistinguishableOn`, `IsNonIdentifiableSolOn`, `IsIdentifiableSomeICOn`,
   `IsIdentifiableFromICOn`, `IsUnconditionallyIdentifiableOn`, `IsPairIdentifiableFromICOn`,
   `IsPairUnconditionallyIdentifiableOn`, `IsPairIdentifiableForICSetOn`.

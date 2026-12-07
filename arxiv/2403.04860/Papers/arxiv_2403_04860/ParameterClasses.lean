@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hedy Attouch, Jalal Fadili, and Vyacheslav
    Kungurtsev, "The stochastic Ravine accelerated gradient method with general extrapolation
-   coefficients", arXiv:2403.04860 (v1), https://arxiv.org/abs/2403.04860. Original paper
+   coefficients", arXiv:2403.04860 (v2), https://arxiv.org/abs/2403.04860. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -29,9 +29,9 @@ import Mathlib.Topology.Order.MonotoneConvergence
 Deterministic parameter-class inequalities, asymptotic equivalences, and weight formulas for
 Section 5 (plus automatic divergence of `∑_k t_{k+1} / t_k^2` under `(K_1)`) of Hedy Attouch,
 Jalal Fadili, and Vyacheslav Kungurtsev, *"The stochastic Ravine accelerated gradient method with
-general extrapolation coefficients"* (`arXiv:2403.04860v1`), under standard Lean axioms.
+general extrapolation coefficients"* (`arXiv:2403.04860v2`), under standard Lean axioms.
 
-## Source correspondence (`main.tex`, `arXiv:2403.04860v1`)
+## Source correspondence (`main.tex`, `arXiv:2403.04860v2`)
 - Divergence `∑_k t_{k+1} / t_k^2 = +∞` (lines 865, 1658): `not_summable_extrapWeight_succ_div_sq`.
 - Special class (`\label{eq.special_class}`, `\label{pr.special_class_ineq}`,
   `\label{pr.special_class_equiv}`, lines 1615–1641): `SatisfiesSpecialClass`,

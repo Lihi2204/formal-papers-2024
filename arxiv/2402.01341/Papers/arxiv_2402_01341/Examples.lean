@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco N. F. Q. Simoes, Mehdi Dastani,
    Thijs van Ommen, "Fundamental Properties of Causal Entropy and Information Gain",
-   arXiv:2402.01341 (v1), https://arxiv.org/abs/2402.01341. Original paper copyright (c) 2024
+   arXiv:2402.01341 (v2), https://arxiv.org/abs/2402.01341. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2402_01341.CausalInfoGain
 
 Explicit finite `DiscreteSCM` constructions and certified entropy/information-gain calculations for
 the stochastic-vs-causal comparison, negative causal information gain, and causal chain
-data-processing counterexample in `arXiv:2402.01341v1`:
+data-processing counterexample in `arXiv:2402.01341v2`:
 - `ex:h_differs_from_hc` and `comp:h-from-table`: `H_c(Y | do(X ~ X')) = 1 < H(Y | do(X = X'))`.
 - `prop:Hc-lessthan-H` and `cor:Ic-can-be-negative`: `H_c(Y | do(X ~ X')) = 1/2 > H(Y)` and
   `I_c(Y | do(X ~ X')) < 0` (exact `H(Y) = h_2(1/20) < 1/2`; see `README.md#formalization-notes`).
@@ -46,7 +46,7 @@ data-processing counterexample in `arXiv:2402.01341v1`:
 - `Papers.arxiv_2402_01341.dpiCounter_chain_ineq`
 
 ## Source correspondence
-`clear24_article.tex` (`arXiv:2402.01341v1`):
+`clear24_article.tex` (`arXiv:2402.01341v2`):
 - `ex:h_differs_from_hc` (L308) & `comp:h-from-table` (L947): `diffStochSCM`,
   `diffStoch_causalEntropy_eq_one`, `diffStoch_stochasticEntropy_eq`,
   `diffStoch_causalEntropy_lt_stochastic`.

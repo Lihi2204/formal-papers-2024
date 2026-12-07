@@ -15,7 +15,7 @@ import CslibFrontier.Foundations.Algebra.Negacyclic
 import Mathlib.Data.ZMod.ValMinAbs
 
 /-!
-# Sections 3.3–3.6: CP-ABE Construction, Decryption, and Case-2 Correctness Refutation
+# Sections 3.3–3.6: CP-ABE Construction, Decryption, and Correctness Refutation
 
 Formalizes the four CP-ABE algorithms (`Setup`, `KeyGen`, `Enc`, `Dec`) from Sections 3.3–3.6 of
 Shida Shamsazad, *Quantum Resistant Ciphertext-Policy Attribute-Based Encryption Scheme with
@@ -39,7 +39,7 @@ polynomial rings `R_q = ℤ_q[X] / (X^n + 1)` and `R_p = ℤ_p[X] / (X^n + 1)`.
 
 ## Main results
 
-* `Papers.arxiv_2401_14076.decryptRq_correctness_refuted`: **Case-2 refutation** of Section 3.6
+* `Papers.arxiv_2401_14076.decryptRq_correctness_refuted`: **Refutation** of Section 3.6
   decryption correctness (`paper.md:191-229`, Eq. (13)–(16)) in `R_q` for **every** valid parameter
   choice (`n > 0`, primes `2 < p < q`, `numAttrs > 0`), even with zero noise, single-leaf access
   tree, and units modulo both `p` and `q`, under both unsigned and centered modulo-`p` lifting.
@@ -121,6 +121,12 @@ end CPABEParams
 def reduceModP {n q p : ℕ} (a : Rq n q) : Rp n p :=
   Negacyclic.ofCoeffs fun i => ((a.coeffs i).val : ZMod p)
 
+/-- Coefficient formula for `reduceModP`. -/
+@[simp]
+theorem reduceModP_coeffs {n q p : ℕ} (a : Rq n q) (i : Fin n) :
+    (reduceModP (p := p) a).coeffs i = ((a.coeffs i).val : ZMod p) := by
+  simp [reduceModP]
+
 /-- Coefficientwise reduction from `R_q` to `R_p` via the centered representative in
 `(-(q - 1) / 2, (q - 1) / 2]`. -/
 def reduceModPCentered {n q p : ℕ} (a : Rq n q) : Rp n p :=
@@ -141,6 +147,11 @@ in `{0, ..., p - 1}` (`paper.md:160`: `[y]_p^{-1}`). Returns `0` when `reduceMod
 in `R_p`. -/
 noncomputable def invModP {n q p : ℕ} (a : Rq n q) : Rq n q :=
   embedMsg (Ring.inverse (reduceModP (p := p) a))
+
+/-- Definitional characterization of `invModP`. -/
+theorem invModP_eq {n q p : ℕ} (a : Rq n q) :
+    invModP (p := p) a = embedMsg (Ring.inverse (reduceModP (p := p) a)) := by
+  rfl
 
 /-- When `p < q`, reducing an embedded `R_p` element back modulo `p` is the identity. -/
 theorem reduceModP_embedMsg {n p q : ℕ} [NeZero p] (hpq : p < q) (m : Rp n p) :
@@ -352,7 +363,7 @@ private theorem isUnit_reduceModP_one (params : CPABEParams) :
   rw [hred1]
   exact isUnit_one
 
-/-- **Case-2 Disproof of Section 3.6 Decryption Correctness (`paper.md:191-229`, Eq. (13)–(16))**:
+/-- **Disproof of Section 3.6 Decryption Correctness (`paper.md:191-229`, Eq. (13)–(16))**:
 For **every** valid parameter choice `params : CPABEParams` (any ring degree `n > 0`, any primes
 `2 < p < q`, any nonempty attribute universe), on the single-leaf access tree `T = leaf 0`
 satisfied by `S = {0}`, with **zero error polynomials** and invertible `a' = 1`, `a_0 = 2`

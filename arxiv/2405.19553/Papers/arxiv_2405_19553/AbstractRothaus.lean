@@ -22,7 +22,7 @@ import Mathlib.Probability.Moments.Variance
 Formalizes the abstract Rothaus linearization (`LSI → Poincaré`, `poincare_of_generator_lsi`)
 for core-based reversible Markov semigroups (`S.InCore`), together with the probability-measure
 and Markov-kernel lemmas for `SoftMixtureSMCAssumptions` (`isProbabilityMeasure_μ`,
-`isMarkovKernel_kernelAt`) in Lee & Santana-Gijzen (`arXiv:2405.19553v1`).
+`isMarkovKernel_kernelAt`) in Lee & Santana-Gijzen (`arXiv:2405.19553v2`).
 
 ## Main declarations
 

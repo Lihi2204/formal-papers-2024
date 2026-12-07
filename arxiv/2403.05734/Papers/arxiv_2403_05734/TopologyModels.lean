@@ -45,7 +45,7 @@ Cassini sets under standard Lean axioms:
 
 ## Source correspondence
 
-* Section `\label{descriptionsec}` of `arXiv:2403.05734v1`.
+* Section `\label{descriptionsec}` of `arXiv:2403.05734v2`.
 -/
 
 public section

@@ -1,5 +1,7 @@
 # The Atmospheric Ekman Spiral for Piecewise-Uniform Eddy Viscosity
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Author:** Eduard Stefanescu
 * **Source:** `arXiv:2409.04052v1` (*Physica Scripta*, DOI: `10.1088/1402-4896/ad6d1b`, 2024)
 * **Umbrella module:** `Papers.arxiv_2409_04052` (`Papers/arxiv_2409_04052.lean`)

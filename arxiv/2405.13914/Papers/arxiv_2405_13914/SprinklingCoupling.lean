@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 This module formalizes the edge-sprinkling coupling connecting `maxTriangleMatchingSize` in
 `G(Fin n', q(n))` and `G(Fin n', q(n'))` (`n' = nextVertCount ε q n`) for smooth probability
-sequences `q` (`arXiv:2405.13914v1`, Section 7.2) under standard Lean axioms.
+sequences `q` (`arXiv:2405.13914v2`, Section 7.2) under standard Lean axioms.
 
 ## Main declarations
 

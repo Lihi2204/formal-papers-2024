@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shubham, "The p-adic valuation of the
-   general degree-2 and degree-3 polynomial in 2 variables", arXiv:2407.07103 (v1),
+   general degree-2 and degree-3 polynomial in 2 variables", arXiv:2407.07103 (v2),
    https://arxiv.org/abs/2407.07103. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Related Work on Univariate and Bivariate $p$-adic Valuation Trees
 
 Formalization of Section 2 of Shubham, *The $p$-adic valuation of the general degree-$2$ and
-degree-$3$ polynomial in $2$ variables* (`arXiv:2407.07103v1`).
+degree-$3$ polynomial in $2$ variables* (`arXiv:2407.07103v2`).
 
 ## Main declarations
 

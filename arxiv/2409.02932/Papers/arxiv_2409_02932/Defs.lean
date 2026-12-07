@@ -30,8 +30,8 @@ blades, common-column detection (`HasCommonColumn`), their exact planar tangle d
 
 ## Source correspondence
 
-* `main.tex`: Section 2 definitions and Figures `\label{a1}`
-  through `\label{e2}` (`A1`–`E2`), plus gluing construction.
+* `main.tex`: Section 2 definitions (Definition 1.1 and Figures 11–26, `A1`–`E2`), plus gluing
+  construction.
 
 ## Formalization Notes
 

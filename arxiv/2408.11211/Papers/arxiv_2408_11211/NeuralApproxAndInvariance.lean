@@ -11,8 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2408_11211.Defs
+public import PaperLib.NumericalAnalysis.NeuralNetwork.Defs
+public import PaperLib.NumericalAnalysis.NeuralNetwork.Operations
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Affine Equivariance, Continuity, Zero-Padding, and Neural Preprocessing
@@ -38,7 +41,8 @@ Formalizes Section 4 and Appendices D–F of `arXiv:2408.11211v1`:
 - Zero-padding invariance: `optTau_zeroPad`, `proxLinfty_zeroPad`.
 - Preprocessing, architectures & metrics: `algFeaturesPre_isNone_iff`,
   `algFeaturesPre_centered_sum_zero`, `algFeaturesPre_recover_tau`, `algFeaturesPre_perm_invariant`,
-  `algFeaturesPre_scale_invariant`, `algVanillaPre_isNone_iff`, `algVanillaPre_zeroPad_invariant`,
+  `algFeaturesPre_scale_invariant`, `algFeaturesPre_zero_moments_log`,
+  `algVanillaPre_isNone_iff`, `algVanillaPre_zeroPad_invariant`,
   `algVanillaPre_recover_tau`, `IsFeatureApproxANN`, `featureNetworkApprox`, `IsVanillaApproxANN`,
   `vanillaNetworkApprox`, `proxRelError_nonneg`, `objRelError_nonneg`.
 
@@ -49,12 +53,13 @@ Formalizes Section 4 and Appendices D–F of `main.tex`
 
 ## Formalization Notes
 
-In `\label{thm:tau_linop}`, the identity requires $|x|/\alpha + \mu$ to have non-negative entries
-(e.g. $\mu \ge 0$), since `optTau` minimizes $\psi$ over $[0, \infty)$ while $\psi$ takes
-coordinatewise absolute values. See `README.md#formalization-notes`.
+In Theorem 4.1 (`main.tex:290–293`), the identity requires $|x|/\alpha + \mu$ to have non-negative
+entries and $0 \le \tau/\alpha + \mu$ (e.g. $\mu \ge 0$), since `optTau` minimizes $\psi$ over
+$[0, \infty)$ while $\psi$ takes coordinatewise absolute values.
+See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2408_11211
@@ -298,7 +303,7 @@ theorem tau_affine_equivariance {α μ : ℝ} (hα : 0 < α) (hμ : 0 ≤ μ)
     (by have := div_nonneg (optTau_nonneg hα.le x) hα.le; linarith)
 
 /-- Positive scaling equivariance of `optTau` (`μ = 0` specialization of
-`\label{thm:tau_linop}`): for `0 < α` and `α < l1Norm x`,
+Theorem 4.1, `main.tex:290–293`): for `0 < α` and `α < l1Norm x`,
 `optTau 1 (|x| / α) = optTau α x / α`. -/
 theorem tau_scale_equivariance {α : ℝ} (hα : 0 < α)
     {x : EuclideanSpace ℝ (Fin m)} (hx : α < l1Norm x) :
@@ -312,7 +317,7 @@ private lemma optTau_fin2_eq {x : EuclideanSpace ℝ (Fin 2)} {t₀ : ℝ} (ht�
   optTau_eq_of_unique ht₀ (fun t ht ↦ hmin t ht) (fun s hs hmins ↦ huniq s hs (hmins ht₀))
 
 /-- Concrete counterexample on `Fin 2` (`α = 1`, `x = (4, 1)`, `μ = -5/2`) showing that
-`\label{thm:tau_linop}` fails when `μ < 0` makes coordinates of `|x| / α + μ` negative. -/
+Theorem 4.1 (`main.tex:290–293`) fails when `μ < 0` makes coordinates of `|x| / α + μ` negative. -/
 theorem tau_linop_counterexample :
     let x : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![4, 1]
     let μ : ℝ := -(5 / 2 : ℝ)
@@ -397,7 +402,8 @@ theorem isProxLinfty_proxLinfty {α : ℝ} (hα : 0 ≤ α) (x : EuclideanSpace 
       rw [proxLinfty_def]; exact linftyNorm_vecSigmaClamp_le (optTau_nonneg hα x) x
     have : α * linftyNorm (proxLinfty α x) ≤ α * t := mul_le_mul_of_nonneg_left hinf hα
     have hsq : ∑ k : Fin m, (proxLinfty α x k - x k) ^ 2 =
-        ∑ k : Fin m, (sigmaClamp t (x k) - x k) ^ 2 := rfl
+        ∑ k : Fin m, (sigmaClamp t (x k) - x k) ^ 2 := by
+      simp [proxLinfty_apply, t]
     linarith
   have h2 : psi α x t ≤ psi α x s := isMinOn_psi_optTau hα x (linftyNorm_nonneg y)
   have h3 : psi α x s ≤ proxObj α x y := by
@@ -424,11 +430,10 @@ private lemma proxLinfty_variational {α : ℝ} (hα : 0 ≤ α)
   have hz_eq : z - x = (p - x) + θ • (v - p) := by
     dsimp [z]; rw [sub_smul, one_smul, smul_sub]; abel
   have hlinf : linftyNorm z ≤ (1 - θ) * linftyNorm p + θ * linftyNorm v := by
-    have h1 : ‖(1 - θ) • p.ofLp‖ = (1 - θ) * ‖p.ofLp‖ :=
-      linftyNorm_smul_of_nonneg (show 0 ≤ 1 - θ by linarith) p
-    have h2 : ‖θ • v.ofLp‖ = θ * ‖v.ofLp‖ := linftyNorm_smul_of_nonneg hθpos.le v
-    change ‖((1 - θ) • p.ofLp + θ • v.ofLp)‖ ≤ (1 - θ) * ‖p.ofLp‖ + θ * ‖v.ofLp‖
-    exact (norm_add_le _ _).trans (by linarith)
+    have h1 := linftyNorm_smul_of_nonneg (show 0 ≤ 1 - θ by linarith) p
+    have h2 := linftyNorm_smul_of_nonneg hθpos.le v
+    simp only [linftyNorm_def] at h1 h2 ⊢
+    exact (norm_add_le ((1 - θ) • p).ofLp (θ • v).ofLp).trans (by linarith)
   have hopt : proxObj α x p ≤ proxObj α x z :=
     (isProxLinfty_iff α x p).mp (isProxLinfty_proxLinfty hα x) z
   rw [proxObj_def, proxObj_def, hz_eq, norm_add_sq_real, norm_smul, Real.norm_eq_abs,
@@ -508,9 +513,6 @@ section Theorem43
 
 variable {m : ℕ}
 
-private lemma zeroPadVec_apply (l : ℕ) (x : EuclideanSpace ℝ (Fin m)) (i : Fin l) :
-    zeroPadVec l x i = if hi : i.1 < m then x ⟨i.1, hi⟩ else 0 := rfl
-
 private lemma psi_zeroPadVec (α : ℝ) {l : ℕ} (hml : m ≤ l) (x : EuclideanSpace ℝ (Fin m))
     {t : ℝ} (ht : 0 ≤ t) :
     psi α (zeroPadVec l x) t = psi α x t := by
@@ -570,15 +572,16 @@ private def featuresOfScaled (k : ℕ) (g : Fin m → ℝ) (q : ℝ) :
     let w : Fin (k + 3) → ℝ := fun idx ↦
       if idx.1 = 0 then Finset.univ.inf' hne xCent
       else if idx.1 = 1 then Finset.univ.sup' hne xCent
+      else if idx.1 = k + 2 then Real.log (m : ℝ)
       else if idx.1 = 2 then ((1 : ℝ) / (m : ℝ)) * ∑ i : Fin m, |xCent i|
-      else if idx.1 < k + 2 then
+      else
         let j := idx.1 - 1
         realNthRoot j (((1 : ℝ) / (m : ℝ)) * ∑ i : Fin m, (xCent i) ^ j)
-      else Real.log (m : ℝ)
     some (w, q - mu)
 
 private lemma algFeaturesPre_eq (α τ : ℝ) (k : ℕ) (x : EuclideanSpace ℝ (Fin m)) :
-    algFeaturesPre α τ k x = featuresOfScaled k (fun i ↦ |x i| / α) (τ / α) := rfl
+    algFeaturesPre α τ k x = featuresOfScaled k (fun i ↦ |x i| / α) (τ / α) := by
+  rw [algFeaturesPre_def]; rfl
 
 /-- Characterization of when feature preprocessing returns `none`. -/
 theorem algFeaturesPre_isNone_iff (α τ : ℝ) (k : ℕ) (x : EuclideanSpace ℝ (Fin m)) :
@@ -608,7 +611,7 @@ theorem algFeaturesPre_centered_sum_zero {α τ : ℝ} (hα : 0 < α) (k : ℕ)
   rw [hsum_eq, sub_self]
 
 /-- Exact threshold and proximal operator recovery from the target output `tauHat` of
-`\label{alg:features_pre}` when `0 < α`. -/
+Algorithm 3 (`main.tex:314–341`) when `0 < α`. -/
 theorem algFeaturesPre_recover_tau {α τ : ℝ} (hα : 0 < α) (k : ℕ)
     {x : EuclideanSpace ℝ (Fin m)} {w : Fin (k + 3) → ℝ} {tauHat : ℝ}
     (h : algFeaturesPre α τ k x = some (w, tauHat)) :
@@ -626,11 +629,24 @@ theorem algFeaturesPre_recover_tau {α τ : ℝ} (hα : 0 < α) (k : ℕ)
   have hrec : α * (tauHat + l1Norm (WithLp.toLp 2 fun i ↦ |x i| / α) / (m : ℝ)) = τ := by
     rw [← htau]; field_simp [hα.ne']; ring
   refine ⟨hrec, ?_⟩
-  change vecSigmaClamp (α * (tauHat + l1Norm (WithLp.toLp 2 fun i ↦ |x i| / α) / (m : ℝ))) x =
-    vecSigmaClamp τ x
-  rw [hrec]
+  rw [approxProxFromTildeTau_def, hrec]
 
-/-- Coordinate permutation invariance of `\label{alg:features_pre}`. -/
+/-- For `k = 0` (`Fin 3`), the last feature entry `w 2` returned by `algFeaturesPre` is
+`Real.log m`, matching Algorithm 3 (`main.tex:328–335`) when the moment loop is empty. -/
+theorem algFeaturesPre_zero_moments_log (α τ : ℝ)
+    {x : EuclideanSpace ℝ (Fin m)} {w : Fin 3 → ℝ} {tauHat : ℝ}
+    (h : algFeaturesPre α τ 0 x = some (w, tauHat)) :
+    w 2 = Real.log (m : ℝ) := by
+  have hnot : ¬ (m = 0 ∨ l1Norm (WithLp.toLp 2 fun i ↦ |x i| / α) ≤ 1) :=
+    mt (algFeaturesPre_isNone_iff α τ 0 x).mpr (by simp [h])
+  push Not at hnot
+  have h0 := h
+  rw [algFeaturesPre_eq, featuresOfScaled] at h0
+  simp only [hnot.1, ↓reduceDIte, not_le.mpr hnot.2, ↓reduceIte, Option.some.injEq] at h0
+  have hw := congrArg (fun p : (Fin 3 → ℝ) × ℝ ↦ p.1 2) h0
+  simpa using hw.symm
+
+/-- Coordinate permutation invariance of Algorithm 3 (`main.tex:314–341`). -/
 theorem algFeaturesPre_perm_invariant (α τ : ℝ) (k : ℕ) (x : EuclideanSpace ℝ (Fin m))
     (e : Equiv.Perm (Fin m)) :
     algFeaturesPre α τ k (WithLp.toLp 2 fun i ↦ x (e i)) = algFeaturesPre α τ k x := by
@@ -646,7 +662,7 @@ theorem algFeaturesPre_perm_invariant (α τ : ℝ) (k : ℕ) (x : EuclideanSpac
     split_ifs with h1
     · rfl
     · congr 2; ext idx
-      split_ifs with h0 h1' h2' hlt
+      split_ifs with h0 h1' hk2 h2'
       · refine le_antisymm
           (Finset.le_inf' _ _ fun i _ ↦ (Finset.inf'_le
             (fun j : Fin m ↦ (g ∘ e) j - l1Norm (WithLp.toLp 2 g) / (m : ℝ))
@@ -659,11 +675,11 @@ theorem algFeaturesPre_perm_invariant (α τ : ℝ) (k : ℕ) (x : EuclideanSpac
           (Finset.sup'_le _ _ fun i _ ↦ (Finset.le_sup'
             (fun j : Fin m ↦ (g ∘ e) j - l1Norm (WithLp.toLp 2 g) / (m : ℝ))
             (Finset.mem_univ (e.symm i))).trans_eq' (by simp [Function.comp]))
+      · rfl
       · congr 1; exact Fintype.sum_equiv e _ _ fun _ ↦ rfl
       · congr 2; exact Fintype.sum_equiv e _ _ fun _ ↦ rfl
-      · rfl
 
-/-- Positive joint scaling invariance of `\label{alg:features_pre}` under
+/-- Positive joint scaling invariance of Algorithm 3 (`main.tex:314–341`) under
 `(α, τ, x) ↦ (c * α, c * τ, c • x)` for `0 < c`. -/
 theorem algFeaturesPre_scale_invariant {c : ℝ} (hc : 0 < c) (α τ : ℝ) (k : ℕ)
     (x : EuclideanSpace ℝ (Fin m)) :
@@ -677,9 +693,11 @@ theorem algFeaturesPre_scale_invariant {c : ℝ} (hc : 0 < c) (α τ : ℝ) (k :
 theorem algVanillaPre_isNone_iff (l : ℕ) (α τ : ℝ) (x : EuclideanSpace ℝ (Fin m)) :
     algVanillaPre l α τ x = none ↔
       l1Norm (WithLp.toLp 2 fun i ↦ |zeroPadVec l x i| / α) ≤ 1 := by
-  change (if l1Norm (WithLp.toLp 2 fun i ↦ |zeroPadVec l x i| / α) ≤ 1 then none else _) =
-    none ↔ _
-  split_ifs with h1 <;> simp [h1]
+  rw [algVanillaPre_def]
+  dsimp only
+  split_ifs with h1
+  · exact iff_of_true rfl h1
+  · exact iff_of_false id h1
 
 /-- Invariance of vanilla preprocessing under prior zero-padding to
 length `l ≥ m`. -/
@@ -688,51 +706,59 @@ theorem algVanillaPre_zeroPad_invariant (l : ℕ) (α τ : ℝ)
     algVanillaPre l α τ (zeroPadVec l x) = algVanillaPre l α τ x := by
   have hpad : zeroPadVec l (zeroPadVec l x) = zeroPadVec l x := by
     ext i; simp [zeroPadVec_apply, i.2]
-  change (let xPad := zeroPadVec l (zeroPadVec l x)
-    let xHat : EuclideanSpace ℝ (Fin l) := WithLp.toLp 2 fun i ↦ |xPad i| / α
-    if l1Norm xHat ≤ 1 then none else some (xHat, τ / α)) = _
-  rw [hpad]; rfl
+  rw [algVanillaPre_def, algVanillaPre_def, hpad]
 
-/-- Threshold and proximal operator recovery from the target output of `\label{alg:vanilla_pre}`
-when `0 < α`. -/
+/-- Threshold and proximal operator recovery from the target output of Algorithm 4
+(`main.tex:420–438`) when `0 < α`. -/
 theorem algVanillaPre_recover_tau {l : ℕ} {α τ : ℝ} (hα : 0 < α)
     {x : EuclideanSpace ℝ (Fin m)} {xHat : EuclideanSpace ℝ (Fin l)} {tauHat : ℝ}
     (h : algVanillaPre l α τ x = some (xHat, tauHat)) :
     α * tauHat = τ ∧ approxProxFromTildeTau α 0 tauHat x = vecSigmaClamp τ x := by
-  have h0 : (if l1Norm (WithLp.toLp 2 fun i ↦ |zeroPadVec l x i| / α) ≤ 1 then none else
-      some (WithLp.toLp 2 fun i ↦ |zeroPadVec l x i| / α, τ / α)) = some (xHat, tauHat) := h
+  have h0 := h
+  rw [algVanillaPre_def] at h0
+  dsimp only at h0
   split_ifs at h0 with h1
   injection h0 with hpair
   have htau : τ / α = tauHat := congrArg Prod.snd hpair
   have hrec : α * tauHat = τ := by rw [← htau]; exact mul_div_cancel₀ τ hα.ne'
   refine ⟨hrec, ?_⟩
-  change vecSigmaClamp (α * (tauHat + 0)) x = vecSigmaClamp τ x
-  rw [add_zero, hrec]
+  rw [approxProxFromTildeTau_def, add_zero, hrec]
 
 /-- Architecture predicate for the features-based feedforward network:
 input dimension `k + 3`, two hidden layers of widths `25` and `10`, and scalar output `1`. -/
 def IsFeatureApproxANN (k : ℕ) (Φ : NeuralNetwork.ANN) : Prop :=
   Φ.dims = [k + 3, 25, 10, 1]
 
+/-- Unfolding characterization of `IsFeatureApproxANN`. -/
+theorem isFeatureApproxANN_iff (k : ℕ) (Φ : NeuralNetwork.ANN) :
+    IsFeatureApproxANN k Φ ↔ Φ.dims = [k + 3, 25, 10, 1] := by rfl
+
 /-- Input dimension of a network satisfying `IsFeatureApproxANN k Φ`. -/
 theorem IsFeatureApproxANN.inDim_eq {k : ℕ} {Φ : NeuralNetwork.ANN}
     (h : IsFeatureApproxANN k Φ) : Φ.inDim = k + 3 := by
-  rw [← Φ.dimAt_zero, Φ.dimAt_def, h]; rfl
+  rw [← Φ.dimAt_zero, Φ.dimAt_def, (isFeatureApproxANN_iff k Φ).mp h]; rfl
 
 /-- Layer depth of a network satisfying `IsFeatureApproxANN k Φ`. -/
 theorem IsFeatureApproxANN.length_eq {k : ℕ} {Φ : NeuralNetwork.ANN}
     (h : IsFeatureApproxANN k Φ) : Φ.length = 3 := by
-  have hlen := congrArg List.length h; rw [Φ.length_dims] at hlen; exact Nat.succ.inj hlen
+  have hlen := congrArg List.length ((isFeatureApproxANN_iff k Φ).mp h)
+  rw [Φ.length_dims] at hlen; exact Nat.succ.inj hlen
 
 /-- Output dimension of a network satisfying `IsFeatureApproxANN k Φ`. -/
 theorem IsFeatureApproxANN.outDim_eq {k : ℕ} {Φ : NeuralNetwork.ANN}
     (h : IsFeatureApproxANN k Φ) : Φ.outDim = 1 := by
-  rw [← Φ.dimAt_length, h.length_eq, Φ.dimAt_def, h]; rfl
+  rw [← Φ.dimAt_length, h.length_eq, Φ.dimAt_def, (isFeatureApproxANN_iff k Φ).mp h]; rfl
 
 /-- Scalar realization of a features-based ReLU network on `w : Fin (k + 3) → ℝ`. -/
 def featureNetworkApprox {k : ℕ} (Φ : NeuralNetwork.ANN)
     (hdims : IsFeatureApproxANN k Φ) (w : Fin (k + 3) → ℝ) : ℝ :=
   Φ.realizeAt NeuralNetwork.relu hdims.inDim_eq hdims.outDim_eq w 0
+
+/-- Unfolding lemma for `featureNetworkApprox`. -/
+theorem featureNetworkApprox_def {k : ℕ} (Φ : NeuralNetwork.ANN)
+    (hdims : IsFeatureApproxANN k Φ) (w : Fin (k + 3) → ℝ) :
+    featureNetworkApprox Φ hdims w =
+      Φ.realizeAt NeuralNetwork.relu hdims.inDim_eq hdims.outDim_eq w 0 := by rfl
 
 /-- Continuity of the features-based ReLU network realization. -/
 theorem continuous_featureNetworkApprox {k : ℕ} (Φ : NeuralNetwork.ANN)
@@ -746,25 +772,36 @@ input dimension `l`, three hidden layers of widths `200`, `100`, `50`, and scala
 def IsVanillaApproxANN (l : ℕ) (Φ : NeuralNetwork.ANN) : Prop :=
   Φ.dims = [l, 200, 100, 50, 1]
 
+/-- Unfolding characterization of `IsVanillaApproxANN`. -/
+theorem isVanillaApproxANN_iff (l : ℕ) (Φ : NeuralNetwork.ANN) :
+    IsVanillaApproxANN l Φ ↔ Φ.dims = [l, 200, 100, 50, 1] := by rfl
+
 /-- Input dimension of a network satisfying `IsVanillaApproxANN l Φ`. -/
 theorem IsVanillaApproxANN.inDim_eq {l : ℕ} {Φ : NeuralNetwork.ANN}
     (h : IsVanillaApproxANN l Φ) : Φ.inDim = l := by
-  rw [← Φ.dimAt_zero, Φ.dimAt_def, h]; rfl
+  rw [← Φ.dimAt_zero, Φ.dimAt_def, (isVanillaApproxANN_iff l Φ).mp h]; rfl
 
 /-- Layer depth of a network satisfying `IsVanillaApproxANN l Φ`. -/
 theorem IsVanillaApproxANN.length_eq {l : ℕ} {Φ : NeuralNetwork.ANN}
     (h : IsVanillaApproxANN l Φ) : Φ.length = 4 := by
-  have hlen := congrArg List.length h; rw [Φ.length_dims] at hlen; exact Nat.succ.inj hlen
+  have hlen := congrArg List.length ((isVanillaApproxANN_iff l Φ).mp h)
+  rw [Φ.length_dims] at hlen; exact Nat.succ.inj hlen
 
 /-- Output dimension of a network satisfying `IsVanillaApproxANN l Φ`. -/
 theorem IsVanillaApproxANN.outDim_eq {l : ℕ} {Φ : NeuralNetwork.ANN}
     (h : IsVanillaApproxANN l Φ) : Φ.outDim = 1 := by
-  rw [← Φ.dimAt_length, h.length_eq, Φ.dimAt_def, h]; rfl
+  rw [← Φ.dimAt_length, h.length_eq, Φ.dimAt_def, (isVanillaApproxANN_iff l Φ).mp h]; rfl
 
 /-- Scalar realization of a vanilla ReLU network on `xHat : Fin l → ℝ`. -/
 def vanillaNetworkApprox {l : ℕ} (Φ : NeuralNetwork.ANN)
     (hdims : IsVanillaApproxANN l Φ) (xHat : Fin l → ℝ) : ℝ :=
   Φ.realizeAt NeuralNetwork.relu hdims.inDim_eq hdims.outDim_eq xHat 0
+
+/-- Unfolding lemma for `vanillaNetworkApprox`. -/
+theorem vanillaNetworkApprox_def {l : ℕ} (Φ : NeuralNetwork.ANN)
+    (hdims : IsVanillaApproxANN l Φ) (xHat : Fin l → ℝ) :
+    vanillaNetworkApprox Φ hdims xHat =
+      Φ.realizeAt NeuralNetwork.relu hdims.inDim_eq hdims.outDim_eq xHat 0 := by rfl
 
 /-- Continuity of the vanilla ReLU network realization. -/
 theorem continuous_vanillaNetworkApprox {l : ℕ} (Φ : NeuralNetwork.ANN)
@@ -775,8 +812,9 @@ theorem continuous_vanillaNetworkApprox {l : ℕ} (Φ : NeuralNetwork.ANN)
 
 /-- Non-negativity of the relative proximal operator error `proxRelError`. -/
 theorem proxRelError_nonneg (pExact pApprox : EuclideanSpace ℝ (Fin m)) :
-    0 ≤ proxRelError pExact pApprox :=
-  div_nonneg (norm_nonneg _) (norm_nonneg _)
+    0 ≤ proxRelError pExact pApprox := by
+  rw [proxRelError_def]
+  exact div_nonneg (norm_nonneg _) (norm_nonneg _)
 
 /-- Non-negativity of the relative objective error `objRelError` whenever `pExact` minimizes
 `proxObj α x` and `0 < proxObj α x pExact`. -/
@@ -785,6 +823,7 @@ theorem objRelError_nonneg {α : ℝ} {x pExact pApprox : EuclideanSpace ℝ (Fi
     0 ≤ objRelError α x pExact pApprox := by
   have hle : proxObj α x pExact ≤ proxObj α x pApprox :=
     (isProxLinfty_iff α x pExact).mp hmin pApprox
+  rw [objRelError_def]
   exact div_nonneg (by linarith) hpos.le
 
 end PreprocessingAndMetrics

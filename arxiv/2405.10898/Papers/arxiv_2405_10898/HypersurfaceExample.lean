@@ -23,14 +23,14 @@ import Mathlib.RingTheory.Ideal.Quotient.Operations
 import Mathlib.RingTheory.MvPowerSeries.NoZeroDivisors
 
 /-!
-# Three-Dimensional Quadric Hypersurface: Blowup Charts and Graded Basis (Example 4.2)
+# Three-Dimensional Quadric Hypersurface: Blowup Charts and Graded Basis (Example 1.2)
 
 This module formalizes the iterated embedded blowup charts $X_m \to \dots \to X_0 \to \mathbb{C}^3$,
 the divisorial $E_m$-valuation $\mathrm{val}_{E_m}(f) = \mathrm{ord}_{u_m}(\varphi_m(f))$, the
 basis of the graded quotients $\mathcal{F}_{I, m}(\ell) / \mathcal{F}_{I, m}(\ell + 1)$, and
 the first proof of the Poincaré series formula
 $$(1 - t)^3 (1 - t^{m+2}) P_{\mathcal{F}_{I, m}}(t) = 1 - t^2$$
-in Section 4, Example 4.2 (`\label{ex:2}`) of Némethi and Veys (`arXiv:2405.10898`).
+in Section 4, Example 1.2 of Némethi and Veys (`arXiv:2405.10898`).
 
 ## Main declarations
 
@@ -48,12 +48,12 @@ in Section 4, Example 4.2 (`\label{ex:2}`) of Némethi and Veys (`arXiv:2405.108
   `Papers.«arxiv-2405.10898».poincareSeriesQuadricLimit`,
   `Papers.«arxiv-2405.10898».poincareSeriesQuadricLimit_formula`,
   `Papers.«arxiv-2405.10898».poincareSeriesQuadric_formula_via_weightedQuotient`: first proof of
-  the Poincaré series formula (`eq:NEW`).
+  the Poincaré series formula (Eq. (1.3)).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.10898`, Section `\label{s:ex}`,
-  Example `\label{ex:2}`, lines 902–948):
+* `main.tex` (`arXiv:2405.10898`, Section 4,
+  Example 1.2, lines 902–948):
   * Iterated blowup chart & $E_m$-valuation: `blowupChartHom`, `blowupChartHom_quadric`,
     `blowupChartHom_normalBasis`, `normalBasis_val`, `quadricFiltrationF`,
     `mem_filtration_iff_normalCoeff_eq_zero`.
@@ -62,7 +62,7 @@ in Section 4, Example 4.2 (`\label{ex:2}`) of Némethi and Veys (`arXiv:2405.108
     `poincareSeriesQuadric_formula_via_weightedQuotient`.
 -/
 
-@[expose] public section
+public section
 
 open scoped MvPowerSeries.WithPiTopology BigOperators
 
@@ -207,6 +207,7 @@ theorem normalBasis_val (m i j l : ℕ) (k : Fin 2) :
 
 /-- The filtration ideal $\mathcal{F}_{I, m}(\ell) \subset \mathbb{C}\llbracket x, y, z \rrbracket$
 defined by $u_m$-vanishing order $\ge \ell$ along $E_m$. -/
+@[expose]
 noncomputable def quadricFiltrationF (m ℓ : ℕ) : Ideal (MvPowerSeries (Fin 3) ℂ) where
   carrier := { f | (ℓ : ℕ∞) ≤ MvPowerSeries.weightedOrder ![1, 0, 0] (blowupChartHom m f) }
   add_mem' ha hb := by
@@ -219,16 +220,19 @@ noncomputable def quadricFiltrationF (m ℓ : ℕ) : Ideal (MvPowerSeries (Fin 3
       (MvPowerSeries.le_weightedOrder_mul ![1, 0, 0])
 
 /-- $\mathbb{C}$-submodule view of $\mathcal{F}_{I, m}(\ell)$. -/
+@[expose]
 noncomputable def quadricFiltrationSubmodule (m ℓ : ℕ) :
     Submodule ℂ (MvPowerSeries (Fin 3) ℂ) :=
   (quadricFiltrationF m ℓ).restrictScalars ℂ
 
 /-- $\mathbb{Z}$-indexed extension $\mathcal{F}_{I, m}(\ell) := \mathcal{F}_{I, m}(\max(0, \ell))$
 (`arXiv:2405.10898`, Section 3 & line 953). -/
+@[expose]
 noncomputable def quadricFiltrationFZ (m : ℕ) (ℓ : ℤ) : Ideal (MvPowerSeries (Fin 3) ℂ) :=
   quadricFiltrationF m ℓ.toNat
 
 /-- $\mathbb{C}$-submodule view of $\mathcal{F}_{I, m}(\ell)$ for $\ell \in \mathbb{Z}$. -/
+@[expose]
 noncomputable def quadricFiltrationSubmoduleZ (m : ℕ) (ℓ : ℤ) :
     Submodule ℂ (MvPowerSeries (Fin 3) ℂ) :=
   (quadricFiltrationFZ m ℓ).restrictScalars ℂ
@@ -712,7 +716,7 @@ noncomputable def quadricGradedPieceEquivWeightedQuotient (m ℓ : ℕ) :
   (quadricQuotientBasis m ℓ).equiv (weightedQuotientBasis m ℓ) (Equiv.refl _)
 
 /-- **Poincaré series $P_{\mathcal{F}_{I, m}}(t)$** of the filtration $\mathcal{F}_{I, m}$
-(`arXiv:2405.10898`, Example 4.2, eq. `eq:NEW`). -/
+(`arXiv:2405.10898`, Example 1.2, Eq. (1.3)). -/
 noncomputable def poincareSeriesQuadric (m : ℕ) : PowerSeries ℚ :=
   PowerSeries.mk fun ℓ ↦ (Module.finrank ℂ (QuadricGradedPiece m ℓ) : ℚ)
 

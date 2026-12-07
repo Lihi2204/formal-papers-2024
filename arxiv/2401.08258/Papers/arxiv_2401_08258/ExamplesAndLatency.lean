@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petar Popovski, "Time, Simultaneity, and
-   Causality in Wireless Networks with Sensing and Communications", arXiv:2401.08258 (v1),
+   Causality in Wireless Networks with Sensing and Communications", arXiv:2401.08258 (v2),
    https://arxiv.org/abs/2401.08258. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ This module formalizes the discrete two-rate exact analysis and i.i.d. TWI pairw
 invariance of Section 5, the communication latency requirements and repaired eq. (34) of
 Section 6.1, and the pairwise exponential-tail lower bound of Appendix D of Petar Popovski,
 *"Time, Simultaneity, and Causality in Wireless Networks with Sensing and Communications"*
-(`arXiv:2401.08258v1`), under standard Lean axioms.
+(`arXiv:2401.08258v2`), under standard Lean axioms.
 
 ## Main declarations
 

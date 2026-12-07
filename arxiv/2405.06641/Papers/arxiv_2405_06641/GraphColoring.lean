@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Srivathsa Acharya, P. Vijay Kumar, and
 Viveck R. Cadambe, "On Existence of Latency Optimal Uncoded Storage Schemes in Geo-Distributed
-Data Storage Systems", arXiv:2405.06641 (v1), https://arxiv.org/abs/2405.06641v1. Original paper
+Data Storage Systems", arXiv:2405.06641 (v2), https://arxiv.org/abs/2405.06641v2. Original paper
 copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ public import PaperLib.Combinatorics.Digraph.Basic
 # Extended Graphs, Vertex Coloring Characterization, and Binary Code Combinatorics
 
 This module formalizes the graph-theoretic core of the latency-optimal geo-distributed data
-storage problem from `arXiv:2405.06641v1` on Mathlib's canonical `Digraph (Fin n)` carrier and
+storage problem from `arXiv:2405.06641v2` on Mathlib's canonical `Digraph (Fin n)` carrier and
 `PaperLib.Combinatorics.Digraph.Basic` API under standard Lean axioms:
 - Incoming neighbor sets (`inNeighbors`), closed in-neighborhoods (`closedInNeighborhood`),
   outgoing receive-node sets (`receiveNodes`), and uncoded file-assignment admissibility

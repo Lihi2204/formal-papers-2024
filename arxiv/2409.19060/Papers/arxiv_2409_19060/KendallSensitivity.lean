@@ -25,7 +25,7 @@ public section
 /-!
 # Sensitivity Analysis of Weighted Kendall's `τ`
 
-Formalizes Appendix B (`\label{appB}`, `main.tex:496–544`) of Bhattacharjee and Tandon (2024),
+Formalizes Appendix B (`main.tex:496–544`) of Bhattacharjee and Tandon (2024),
 *CURATE: Scaling-up Differentially Private Causal Graph Discovery* (`arXiv:2409.19060v1`):
 
 1. **Gaussian CDF Lipschitz Bound (`main.tex:499–505, 516–521`)**:
@@ -89,7 +89,7 @@ theorem abs_stdGaussianCDF_sub_le (x y : ℝ) :
     hderiv hbound (Set.mem_univ y) (Set.mem_univ x)
   simpa only [Real.norm_eq_abs] using hmv
 
-/-- **`p`-value sensitivity propagation (Appendix B, Equation `\eqref{delta}`, main.tex:516–521)**:
+/-- **`p`-value sensitivity propagation (Appendix B, Equation `(14)`, `main.tex:516–521`)**:
 if `τ` has scalar `ℓ₁`-sensitivity `Δτ`, then `D ↦ stdGaussianCDF (τ D)` has scalar
 `ℓ₁`-sensitivity `(2π)⁻¹/² * Δτ`. -/
 theorem stdGaussianCDF_pValue_sensitivity_le {Z : Type*} {n : ℕ}
@@ -424,7 +424,7 @@ theorem kendallBinWeight_succ_sub (m : ℕ) :
   field_simp
   ring
 
-/-- Exact algebraic difference in the numerator of Appendix B, Equation `\eqref{delwi}` and
+/-- Exact algebraic difference in the numerator of Appendix B, Equation `(16)` and
 `main.tex:535–542`, isolating the algebraic mismatch between `w_i' - w_i` and the paper's
 written difference in the Appendix B erratum diagnostic. -/
 theorem paperWeightNumerator_eq (m : ℕ) :

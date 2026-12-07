@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Robert Christian Subroto, "Wedderburn decomposition of commutative semisimple group algebras using
-the Combinatorial Nullstellensatz", arXiv:2406.11436 (v1), https://arxiv.org/abs/2406.11436.
+the Combinatorial Nullstellensatz", arXiv:2406.11436 (v2), https://arxiv.org/abs/2406.11436.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -52,7 +52,7 @@ identity $[k(\mathbf{x}) : k] = \#\mathrm{Orb}(\mathbf{x})$.
 
 ## Source correspondence
 
-- `CiA_paper4_v1.tex` (`arXiv:2406.11436v1`, lines 525–644):
+- `CiA_paper4_v1.tex` (`arXiv:2406.11436v2`, lines 525–644):
   - Section 3.2, Definitions 3.5–3.7, Remark 3.8 (`\label{DEF:k_m}`,
     lines 530–566): `CirculantRing.cyclotomicExt`, `CirculantRing.cyclotomicExt_def`,
     `CirculantRing.subset_cyclotomicExt`, `CirculantRing.finiteDimensional_cyclotomicExt`,

@@ -49,15 +49,17 @@ Source files: `introduction.tex` and
   $\phi_\sigma$, $\phi_{\overline{\sigma}}$, $\phi_S$, $k$-stack-sortability, and the Figure 1
   example `phiAba ['c', 'b', 'a', 'c', 'a'] = ['a', 'b', 'a', 'c', 'c']`.
 - Section 2 (`nutsandbolts.tex:7-9`): preimages and fertility numbers.
-- `\label{Xialemma2.1}` (`nutsandbolts.tex:14-19`): `phiAba_blocks`, `phiAba_block_split`,
+- Lemma 2.1 (`nutsandbolts.tex:14-19`): `phiAba_blocks`, `phiAba_block_split`,
   `phiAba_block_split_tail`, `phiAba_single_block`, and `phiAba_replicate`.
-- `\label{Lemma2.3}` (`nutsandbolts.tex:27-36`): `phiConsAba_eq_sandwich_append_reverse`.
+- Lemma 2.3 (`nutsandbolts.tex:27-36`): `phiConsAba_eq_sandwich_append_reverse`.
 
 ## Formalization Notes
-None.
+See `README.md#formalization-notes`: matching Section 5 (`proofs3.tex:20-39`),
+`IsKStackSortable φ k p` is defined as `IsSortedSockSeq (φ^[k] p)` rather than the informal prose
+"first becomes sorted after $k$ passes" in `introduction.tex:11`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_05377
 
@@ -73,7 +75,7 @@ At each step, while the input `input` is nonempty (`x :: xs`):
 - If `stack` is empty or `forbidden (x :: stack) = false`, push `x` onto `stack` and advance `xs`.
 - Otherwise, pop the top of `stack` into `out` while keeping `x :: xs` at the front of the input.
 When `input` is empty, pop the remaining elements of `stack` from top to bottom onto `out`. -/
-def stackSortStep {α : Type*} (forbidden : List α → Bool) :
+@[expose] def stackSortStep {α : Type*} (forbidden : List α → Bool) :
     List α → List α → List α → List α
   | [], stack, out => out ++ stack
   | x :: xs, [], out => stackSortStep forbidden xs [x] out
@@ -86,40 +88,40 @@ termination_by inp stack _ => 2 * inp.length + stack.length
 
 /-- Execute the deterministic stack-sorting machine starting from an empty stack and empty
 output. -/
-def stackSortRun {α : Type*} (forbidden : List α → Bool) (p : List α) : List α :=
+@[expose] def stackSortRun {α : Type*} (forbidden : List α → Bool) (p : List α) : List α :=
   stackSortStep forbidden p [] []
 
 /-- Deterministic subsequence-pattern-avoiding stack-sorting map $\phi_{\sigma}$: pushing `x` onto
 `stack` is forbidden whenever `x :: stack` (top-to-bottom) contains a subsequence order-isomorphic
 to `σ`. -/
-def phiPattern {α β : Type*} [DecidableEq α] [DecidableEq β]
+@[expose] def phiPattern {α β : Type*} [DecidableEq α] [DecidableEq β]
     (σ : List β) (p : List α) : List α :=
   stackSortRun (fun s ↦ containsSockPatternBool s σ) p
 
 /-- Deterministic consecutive-pattern-avoiding stack-sorting map $\phi_{\overline{\sigma}}$: pushing
 `x` onto `stack` is forbidden whenever `x :: stack` (top-to-bottom) contains a consecutive factor
 order-isomorphic to `σ`. -/
-def phiConsPattern {α β : Type*} [DecidableEq α] [DecidableEq β]
+@[expose] def phiConsPattern {α β : Type*} [DecidableEq α] [DecidableEq β]
     (σ : List β) (p : List α) : List α :=
   stackSortRun (fun s ↦ containsConsSockPatternBool s σ) p
 
 /-- Deterministic multiple-pattern-avoiding stack-sorting map $\phi_S$: pushing `x` onto `stack` is
 forbidden whenever `x :: stack` (top-to-bottom) contains a subsequence order-isomorphic to some
 pattern `σ ∈ S`. -/
-def phiMultiPattern {α β : Type*} [DecidableEq α] [DecidableEq β]
+@[expose] def phiMultiPattern {α β : Type*} [DecidableEq α] [DecidableEq β]
     (S : List (List β)) (p : List α) : List α :=
   stackSortRun (fun s ↦ S.any fun σ ↦ containsSockPatternBool s σ) p
 
 /-- The primary $\phi_{aba}$ stack-sorting map. -/
-def phiAba {α : Type*} [DecidableEq α] (p : List α) : List α :=
+@[expose] def phiAba {α : Type*} [DecidableEq α] (p : List α) : List α :=
   phiPattern patAba p
 
 /-- The consecutive $\phi_{\overline{aba}}$ stack-sorting map. -/
-def phiConsAba {α : Type*} [DecidableEq α] (p : List α) : List α :=
+@[expose] def phiConsAba {α : Type*} [DecidableEq α] (p : List α) : List α :=
   phiConsPattern patAba p
 
 /-- The $\phi_{\{aba, aab\}}$ multiple-pattern-avoiding stack-sorting map. -/
-def phiAbaAab {α : Type*} [DecidableEq α] (p : List α) : List α :=
+@[expose] def phiAbaAab {α : Type*} [DecidableEq α] (p : List α) : List α :=
   phiMultiPattern [patAba, patAab] p
 
 theorem phiPattern_def {α β : Type*} [DecidableEq α] [DecidableEq β]
@@ -503,7 +505,7 @@ theorem standardize_phiAbaAab_standardize {α : Type*} [DecidableEq α] (p : Lis
 
 /-- Standardized deterministic stack-sorting map on `standardizedSeqs`: applies `φ` and
 re-standardizes the output so that set partitions map to set partitions. -/
-def stdMap (φ : List ℕ → List ℕ) (p : List ℕ) : List ℕ :=
+@[expose] def stdMap (φ : List ℕ → List ℕ) (p : List ℕ) : List ℕ :=
   standardize (φ p)
 
 theorem stdMap_def (φ : List ℕ → List ℕ) (p : List ℕ) :
@@ -570,7 +572,7 @@ theorem phiMultiPattern_congr_patterns {α β β' : Type*}
 
 /-- A sock sequence `p` is $k$-stack-sortable under a stack-sorting map `φ` when `φ^[k] p` is
 sorted. Note: for `k = 1`, this is `IsSortedSockSeq (φ p)`. -/
-def IsKStackSortable {α : Type*} (φ : List α → List α) (k : ℕ) (p : List α) : Prop :=
+@[expose] def IsKStackSortable {α : Type*} (φ : List α → List α) (k : ℕ) (p : List α) : Prop :=
   IsSortedSockSeq (φ^[k] p)
 
 theorem isKStackSortable_def {α : Type*} {φ : List α → List α} {k : ℕ} {p : List α} :
@@ -578,7 +580,7 @@ theorem isKStackSortable_def {α : Type*} {φ : List α → List α} {k : ℕ} {
 
 /-- A sock sequence `p` is eventually sortable under `φ` if there exists `k` such that
 `IsKStackSortable φ k p`. -/
-def IsEventuallySortable {α : Type*} (φ : List α → List α) (p : List α) : Prop :=
+@[expose] def IsEventuallySortable {α : Type*} (φ : List α → List α) (p : List α) : Prop :=
   ∃ k : ℕ, IsKStackSortable φ k p
 
 theorem isEventuallySortable_def {α : Type*} {φ : List α → List α} {p : List α} :
@@ -586,7 +588,7 @@ theorem isEventuallySortable_def {α : Type*} {φ : List α → List α} {p : Li
 
 /-- Exact preimage set of a standardized sock sequence `q` under a length-preserving map `φ` on
 standardized sock sequences (equivalently set partitions of `Fin q.length`). -/
-def preimageFinset (φ : List ℕ → List ℕ) (q : List ℕ) : Finset (List ℕ) :=
+@[expose] def preimageFinset (φ : List ℕ → List ℕ) (q : List ℕ) : Finset (List ℕ) :=
   (standardizedSeqs q.length).filter fun p ↦ φ p = q
 
 @[simp, grind =]
@@ -595,7 +597,7 @@ theorem mem_preimageFinset {φ : List ℕ → List ℕ} {q p : List ℕ} :
   simp [preimageFinset, and_assoc]
 
 /-- The image of `standardizedSeqs n` under `φ` (when `φ` preserves length and standardization). -/
-def imageFinset (φ : List ℕ → List ℕ) (n : ℕ) : Finset (List ℕ) :=
+@[expose] def imageFinset (φ : List ℕ → List ℕ) (n : ℕ) : Finset (List ℕ) :=
   (standardizedSeqs n).image φ
 
 @[simp, grind =]
@@ -612,7 +614,7 @@ theorem mem_imageFinset_iff_preimageFinset_nonempty {φ : List ℕ → List ℕ}
       hp_std, hφ⟩, fun ⟨hq_len, p, hp_len, hp_std, hφ⟩ ↦ ⟨p, ⟨hp_len.trans hq_len, hp_std⟩, hφ⟩⟩
 
 /-- Maximum preimage count across all standardized sock sequences (set partitions) of length `n`. -/
-def maxPreimages (φ : List ℕ → List ℕ) (n : ℕ) : ℕ :=
+@[expose] def maxPreimages (φ : List ℕ → List ℕ) (n : ℕ) : ℕ :=
   (standardizedSeqs n).sup fun q ↦ (preimageFinset φ q).card
 
 theorem maxPreimages_def (φ : List ℕ → List ℕ) (n : ℕ) :
@@ -1101,7 +1103,7 @@ theorem isSortedSockSeq_phiAba_of_isSortedSockSeq {α : Type*} [DecidableEq α] 
 
 /-- A position `j + 1` (with `j + 2 < p.length`) is *sandwiched* in `p` when `p[j] = p[j + 2]`
 and `p[j] ≠ p[j + 1]`. Equivalently, `[p[j], p[j+1], p[j+2]]` is order-isomorphic to `aba`. -/
-def IsSandwichedPos {α : Type*} (p : List α) (j : ℕ) : Prop :=
+@[expose] def IsSandwichedPos {α : Type*} (p : List α) (j : ℕ) : Prop :=
   ∃ h : j + 2 < p.length,
     p[j]'(by omega) = p[j + 2]'h ∧ p[j]'(by omega) ≠ p[j + 1]'(by omega)
 
@@ -1122,7 +1124,7 @@ theorem exists_isSandwichedPos_iff {α : Type*} [DecidableEq α] {p : List α} :
 /-- Index `j` of the *premier sandwiched sock* (specifically `j + 1` is the first sandwiched
 position from left to right, i.e., minimal `j` with `p[j] = p[j+2]` and `p[j] ≠ p[j+1]`), or
 `none` if `p` has no sandwiched sock. -/
-def premierSandwichedIdx? {α : Type*} [DecidableEq α] (p : List α) : Option ℕ :=
+@[expose] def premierSandwichedIdx? {α : Type*} [DecidableEq α] (p : List α) : Option ℕ :=
   (List.range p.length).find? fun j ↦ decide (IsSandwichedPos p j)
 
 theorem premierSandwichedIdx?_eq_some_iff {α : Type*} [DecidableEq α]
@@ -1171,7 +1173,7 @@ theorem premierSandwichedIdx?_eq_none_iff {α : Type*} [DecidableEq α] {p : Lis
 /-- One step of the sandwich elimination algorithm: if `p` has premier sandwiched index `j`
 (meaning `p[j+1]` is the premier sandwiched sock), remove `p[j+1]` from `p` and emit `p[j+1]`.
 Returns `(sandwichSet, reducedSeq)` as `(List α × List α)`. -/
-def sandwichRun {α : Type*} [DecidableEq α] : List α → List α × List α
+@[expose] def sandwichRun {α : Type*} [DecidableEq α] : List α → List α × List α
   | p =>
     match h : premierSandwichedIdx? p with
     | none => ([], p)
@@ -1411,13 +1413,13 @@ theorem phiConsAba_eq_sandwich_append_reverse {α : Type*} [DecidableEq α] (p :
 
 /-- The three-sock pattern `baa` (`[1, 0, 0]`, two equal socks followed by a distinct sock on top;
 equivalently `aab` read from bottom to top of the stack). -/
-def patBaa : List ℕ := [1, 0, 0]
+@[expose] def patBaa : List ℕ := [1, 0, 0]
 
 theorem patBaa_def : patBaa = [1, 0, 0] := rfl
 
 /-- Stack-sorting map $\phi_{\{aba, baa\}}$ avoiding `aba` and `baa` read from top to bottom
 (equivalently avoiding `aba` and `aab` when patterns are read from bottom to top of the stack). -/
-def phiAbaBaa {α : Type*} [DecidableEq α] (p : List α) : List α :=
+@[expose] def phiAbaBaa {α : Type*} [DecidableEq α] (p : List α) : List α :=
   phiMultiPattern [patAba, patBaa] p
 
 theorem phiAbaBaa_def {α : Type*} [DecidableEq α] (p : List α) :

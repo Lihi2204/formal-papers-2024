@@ -46,10 +46,10 @@ for smooth constrained minimization problems* (`arXiv:2402.15022`,
 ## Source correspondence
 
 Compiled TeX `ex_article_rev2.tex` (`arXiv:2402.15022`):
-- Section 3 and Section 4 (`\label{lem:3}`, lines 459–466):
+- Section 3 and Section 4 (Lemma 4.2, lines 459–466):
   `gradient_mtaConModel`, `gradient_mtaObjModel`, `continuous_gradient_mtaConModel`,
   `continuous_gradient_mtaObjModel`, `continuous_mtaConModel`.
-- Section 4 Slater-condition derivation under `\label{ass:3}` (lines 356–370):
+- Section 4 Slater-condition derivation under Assumption 3 (lines 356–370):
   `exists_strict_mtaConModel_of_hasMFCQ`.
 
 ## Formalization Notes

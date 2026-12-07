@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
   Title: Deep Koopman-layered Model with Universal Property Based on Toeplitz Matrices
   Authors: Yuka Hashimoto, Tomoharu Iwata
-  Source: https://arxiv.org/abs/2410.02199 (arXiv:2410.02199v1)
+  Source: https://arxiv.org/abs/2410.02199 (arXiv:2410.02199v3)
   Copyright: Copyright (c) 2025 Yuka Hashimoto, Tomoharu Iwata (retained under CC BY 4.0)
   Source license: CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)
   Disclaimer: Provided without warranties (https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -29,7 +29,7 @@ Koopman-layered flow composition, vector embedding, smooth bump extension reduct
 Proposition 3 (representation matrix of factored Fourier generators) and its truncation to Toeplitz
 matrix products, real-valued conjugate-symmetry reductions, measure-preserving unitarity and
 Jacobian boundedness properties, and the backward training recursion (Algorithm 1) from
-Hashimoto–Iwata (`arXiv:2410.02199v1`), strictly inside `namespace Papers.«arxiv-2410.02199»`.
+Hashimoto–Iwata (`arXiv:2410.02199v3`), strictly inside `namespace Papers.«arxiv-2410.02199»`.
 
 ## Main declarations
 

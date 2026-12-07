@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Travis E. Gibson, Sawal Acharya, Anjali Parashar, Joseph E. Gaudio, and Anuradha M. Annaswamy,
 "On the stability of gradient descent with second order dynamics for time-varying cost
-functions", arXiv:2405.13765 (v1), https://arxiv.org/abs/2405.13765. Original paper copyright
+functions", arXiv:2405.13765 (v3), https://arxiv.org/abs/2405.13765. Original paper copyright
 (c) 2024-2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,8 +19,8 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 Genuine one-dimensional (`E = ℝ`) counterexamples satisfying all standing assumptions of Gibson,
 Acharya, Parashar, Gaudio, and Annaswamy (*On the stability of gradient descent with second order
-dynamics for time-varying cost functions*, `arXiv:2405.13765v1`) that witness five statement
-discrepancies in Theorem 2 and Proposition 2 of `main.tex`.
+dynamics for time-varying cost functions*, `arXiv:2405.13765v3`) that witness five statement
+discrepancies in Theorem 1 and Proposition 2 of `main.tex`.
 
 ## Main declarations
 
@@ -32,22 +32,21 @@ discrepancies in Theorem 2 and Proposition 2 of `main.tex`.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2405.13765v1`):
+From `main.tex` (`arXiv:2405.13765v3`):
 
-- Section 2.2, Theorem 1 (`\label{thm:2}`, line 333 vs. proof line 380):
+- Section 2.2, Theorem 1 (line 333 vs. proof line 380):
   `Papers.arxiv_2405_13765.thm2_next_iterate_counterexample`.
-- Section 2.2, Theorem 1 (`\label{thm:2}`, lines 314–328):
+- Section 2.2, Theorem 1 (lines 314–328):
   `Papers.arxiv_2405_13765.thm2_vanishing_gamma_counterexample`.
-- Section 2.3, Proposition 2 (`\label{prop:2}`, `\eqref{eq:exp}`, lines 431 and 444):
+- Section 2.3, Proposition 2 (Eq. (24), lines 431 and 444):
   `Papers.arxiv_2405_13765.prop2_equality_counterexample`.
-- Section 2.3, Proposition 2 (`\label{prop:2}`, line 429):
+- Section 2.3, Proposition 2 (line 429):
   `Papers.arxiv_2405_13765.prop2_zero_beta_counterexample`.
-- Section 2, Definition (`\label{strongly_convex_defi}`, line 161) and Section 2.3, Proposition 2
-  (`\label{prop:2}`, line 429):
+- Section 2, Definition 3 (line 161) and Section 2.3, Proposition 2 (line 429):
   `Papers.arxiv_2405_13765.prop2_zero_sigma_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -134,7 +133,7 @@ private lemma not_tendsto_zero_of_ge {u : ℕ → ℝ} {c : ℝ} (hc : 0 < c)
 end Helpers
 
 /-- Counterexample to the next-iterate convergence claim `lim_{t → ∞} [f_t(x_{t+1}) - f_t(x*)] = 0`
-in Theorem 2 (`main.tex` line 333 vs. proof line 380): on `E = ℝ`, a period-2 smooth convex
+in Theorem 1 (`main.tex` line 333 vs. proof line 380): on `E = ℝ`, a period-2 smooth convex
 system with common minimizer `x* = 0`, `ε = 1 / 2`, `λ_t = 0`, `γ_t ≥ 1 / 4`, and `thm2QuadCond`
 has constant weighted Lyapunov function `W_t = 32` and `f_t(x_t) - f_t(0) = 0`, while
 `f_{2k}(x_{2k+1}) - f_{2k}(0) = 9 / 2` for every `k : ℕ`. -/
@@ -244,7 +243,7 @@ theorem thm2_next_iterate_counterexample :
     exact ⟨hW, ⟨32, by rintro val ⟨t, rfl⟩; exact (hW t).le⟩, hfx, htend, hnext,
       not_tendsto_zero_of_even_eq (by norm_num) hnext⟩
 
-/-- Counterexample showing that Theorem 2 (`main.tex` lines 314–328) fails without a positive lower
+/-- Counterexample showing that Theorem 1 (`main.tex` lines 314–328) fails without a positive lower
 bound on `\gamma_t`: on `E = ℝ` with `f_t(x) = (1 / 2) * (x - 1) ^ 2` (`x* = 1`), `N_t = L_t = 1`,
 `\beta_t = \xi_t = \epsilon = 1 / 2`, `\lambda_t = 0`, and summable step rates
 `\gamma_t = \mu_t = 1 / (4 * 2 ^ t)`, all quadratic stability conditions hold and `W_t` is
@@ -398,8 +397,8 @@ theorem thm2_vanishing_gamma_counterexample :
       nlinarith
     exact ⟨hsub, not_tendsto_zero_of_ge (by norm_num) hsub⟩
 
-/-- Counterexample to the equality `V_{t+1} = (1 - \omega_t) V_t` in Proposition 2 (`main.tex` eq.
-`\eqref{eq:exp}` line 431 and line 444): on `E = ℝ` with `f_t(x) = x ^ 2 / 2`
+/-- Counterexample to the equality `V_{t+1} = (1 - \omega_t) V_t` in Proposition 2 (`main.tex`
+Eq. (24), line 431 and line 444): on `E = ℝ` with `f_t(x) = x ^ 2 / 2`
 (`\sigma_t = L_t = 1`), `N_t = 1`, `\epsilon = \beta_t = \mu_t = \nu_t = 1 / 2`, `\gamma_t = 1 / 4`,
 and `(y_0, z_0) = (2, 0)`, all hypotheses of Proposition 2 hold, while
 `V_1 = 5 / 8 ≠ 22 / 7 = (1 - \omega_0) V_0`. -/

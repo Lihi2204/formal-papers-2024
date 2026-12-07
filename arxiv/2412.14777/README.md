@@ -1,6 +1,8 @@
 # Narayana Numbers in "Explicit Sufficient Invariants for an Interacting Particle System (by Itoh, Mallows, and Shepp)"
 
-Lean 4 formalization of `arXiv:2412.14777v1` under standard Lean axioms (`propext`,
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2412.14777v2` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -8,14 +10,14 @@ Lean 4 formalization of `arXiv:2412.14777v1` under standard Lean axioms (`propex
 - **Title**: *Narayana numbers in "explicit sufficient invariants for an interacting particle system ( by Itoh, Mallows, and Shepp)"*
 - **Author(s)**: Yoshiaki Itoh
 - **Copyright**: Copyright © 2024 Yoshiaki Itoh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.14777 (`arXiv:2412.14777v1`); arXiv nlin.SI (2024)
+- **Source**: https://arxiv.org/abs/2412.14777 (`arXiv:2412.14777v2`); arXiv nlin.SI (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This directory formalizes the results of `arXiv:2412.14777v1` in `namespace Papers.arxiv_2412_14777`
+This directory formalizes the results of `arXiv:2412.14777v2` in `namespace Papers.arxiv_2412_14777`
 under standard Lean axioms:
 
 1. **Interacting particle system on graphs and Narayana martingale invariants on $S_2$ (Sections 1 & 2, `Papers/arxiv_2412_14777/GraphDiffusion.lean`)**:
@@ -143,4 +145,4 @@ under standard Lean axioms:
 
 ## Formalization Notes
 
-None. All compiled claims in `arXiv:2412.14777v1` are formalized faithfully on standard Lean axioms.
+None. All compiled claims in `arXiv:2412.14777v2` are formalized faithfully on standard Lean axioms.

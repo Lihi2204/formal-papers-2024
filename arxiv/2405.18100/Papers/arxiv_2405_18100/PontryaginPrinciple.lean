@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Onno Eberhard, Claire Vernade, Michael
-   Muehlebach, "A Pontryagin Perspective on Reinforcement Learning", arXiv:2405.18100 (v1),
-   https://arxiv.org/abs/2405.18100v1. Original paper copyright (c) 2025 the author(s), licensed
+   Muehlebach, "A Pontryagin Perspective on Reinforcement Learning", arXiv:2405.18100 (v3),
+   https://arxiv.org/abs/2405.18100v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -46,7 +46,7 @@ invertibility, proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2405.18100v1`).
+- `main.tex` (`arXiv:2405.18100v3`).
 
 ## Formalization Notes
 

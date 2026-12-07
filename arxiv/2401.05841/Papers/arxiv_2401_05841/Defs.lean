@@ -237,7 +237,7 @@ def WarpingPath.toFinset {m₁ m₂ : ℕ} (w : WarpingPath m₁ m₂) : Finset 
 @[simp]
 theorem WarpingPath.mem_toFinset {m₁ m₂ : ℕ} (w : WarpingPath m₁ m₂) (p : Fin m₁ × Fin m₂) :
     p ∈ w.toFinset ↔ p ∈ w.toList :=
-  List.mem_toFinset
+  List.mem_toFinset (a := p) (l := w.toList)
 
 /-- Cardinality of `w.toFinset` equals `w.toList.length`. -/
 theorem WarpingPath.card_toFinset {m₁ m₂ : ℕ} (w : WarpingPath m₁ m₂) :
@@ -488,7 +488,7 @@ noncomputable def warpingCost {d m₁ m₂ : ℕ} (γ₁ : PointSeq d m₁) (γ�
 /-- Warping cost is nonnegative. -/
 theorem warpingCost_nonneg {d m₁ m₂ : ℕ} (γ₁ : PointSeq d m₁) (γ₂ : PointSeq d m₂)
     (w : WarpingPath m₁ m₂) : 0 ≤ warpingCost γ₁ γ₂ w :=
-  Finset.sum_nonneg fun _ _ ↦ sqEuclidDist_nonneg _ _
+  Finset.sum_nonneg (s := w.toFinset) fun _ _ ↦ sqEuclidDist_nonneg _ _
 
 /-- Warping cost can also be written as a sum along `w.toList`. -/
 theorem warpingCost_eq_list_sum {d m₁ m₂ : ℕ} (γ₁ : PointSeq d m₁) (γ₂ : PointSeq d m₂)
@@ -872,16 +872,17 @@ structure DBARun {d n m : ℕ} (X : PointSeqInstance d n m) (k T : ℕ) where
     totalWarpingDist X (assign j.succ) (meanSeq X (assign j.castSucc)) <
       totalWarpingDist X (assign j.castSucc) (meanSeq X (assign j.castSucc))
 
-/-- A DBA run is irredundant if every assignment map it uses consists of irredundant
-(L-turn-free) warping paths. -/
+/-- A DBA run is irredundant if every optimal assignment map computed at steps `j = 1, ..., T`
+consists of irredundant (L-turn-free) warping paths (the initial assignment `π₀` may be
+arbitrary). -/
 def DBARun.IsIrredundant {d n m k T : ℕ} {X : PointSeqInstance d n m}
     (run : DBARun X k T) : Prop :=
-  ∀ j : Fin (T + 1), (run.assign j).IsIrredundant
+  ∀ j : Fin T, (run.assign j.succ).IsIrredundant
 
 /-- Characterization of irredundant DBA runs. -/
 theorem DBARun.isIrredundant_iff {d n m k T : ℕ} {X : PointSeqInstance d n m}
     {run : DBARun X k T} :
-    run.IsIrredundant ↔ ∀ j : Fin (T + 1), (run.assign j).IsIrredundant :=
+    run.IsIrredundant ↔ ∀ j : Fin T, (run.assign j.succ).IsIrredundant :=
   Iff.rfl
 
 /-- A DBA run has converged at step `T` if no valid assignment map strictly improves the total
@@ -1142,8 +1143,11 @@ noncomputable def warpingCostPoly {d m k : ℕ} (γ : PointSeq d m) (w : Warping
 theorem eval_warpingCostPoly {d m k : ℕ} (γ : PointSeq d m) (w : WarpingPath m k)
     (x : PointSeq d k) :
     MvPolynomial.eval (flattenSeq x) (warpingCostPoly γ w) = warpingCost γ x w := by
-  simp only [warpingCostPoly, warpingCost, map_sum, map_pow, map_sub, MvPolynomial.eval_C,
-    MvPolynomial.eval_X, flattenSeq, sqEuclidDist_eq_sum]
+  dsimp only [warpingCostPoly, warpingCost]
+  rw [map_sum]
+  refine Finset.sum_congr (rfl : w.toFinset = w.toFinset) fun p _ ↦ ?_
+  simp only [map_sum, map_pow, map_sub, MvPolynomial.eval_C, MvPolynomial.eval_X,
+    flattenSeq, sqEuclidDist_eq_sum]
 
 private theorem mvPoly_totalDegree_sub_le {σ : Type*} (p q : MvPolynomial σ ℝ) :
     (p - q).totalDegree ≤ max p.totalDegree q.totalDegree := by
@@ -1156,7 +1160,7 @@ private theorem mvPoly_totalDegree_sub_le {σ : Type*} (p q : MvPolynomial σ �
 /-- `warpingCostPoly γ w` has total degree at most `2`. -/
 theorem totalDegree_warpingCostPoly_le {d m k : ℕ} (γ : PointSeq d m) (w : WarpingPath m k) :
     (warpingCostPoly γ w).totalDegree ≤ 2 := by
-  refine MvPolynomial.totalDegree_finsetSum_le fun p _ ↦
+  refine MvPolynomial.totalDegree_finsetSum_le (s := w.toFinset) fun p _ ↦
     MvPolynomial.totalDegree_finsetSum_le fun r _ ↦ ?_
   have hsub : (MvPolynomial.C (γ p.1 r) - MvPolynomial.X (p.2, r) :
       MvPolynomial (Fin k × Fin d) ℝ).totalDegree ≤ 1 := by

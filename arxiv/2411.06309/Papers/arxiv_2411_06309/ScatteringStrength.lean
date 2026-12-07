@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Gabriele Gradoni, Bruno
    Clerckx, "Physics-Compliant Modeling and Scaling Laws of Multi-RIS Aided MIMO Systems",
-   arXiv:2411.06309 (v1), https://arxiv.org/abs/2411.06309v1. Original paper copyright (c) 2025
+   arXiv:2411.06309 (v2), https://arxiv.org/abs/2411.06309v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,7 +35,7 @@ import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.EckartYoung
 /-!
 # Structural Scattering Strength in Two-RIS SISO Channels and Non-Vacuity
 
-This module formalizes Section VIII-B of Nerini–Gradoni–Clerckx (`arXiv:2411.06309v1`) under
+This module formalizes Section VIII-B of Nerini–Gradoni–Clerckx (`arXiv:2411.06309v2`) under
 standard Lean axioms: the squared Frobenius norm, spectral norm, and singular-value decomposition
 for `N_I × N_I` complex matrices; the `L = 2` SISO cascaded structural-scattering reduction from
 `channelPhysics`; the normalized average structural scattering strength `s` across equations

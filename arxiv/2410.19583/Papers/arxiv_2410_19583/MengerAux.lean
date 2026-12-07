@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Attila Joó, "Hindrance from a wasteful
-   partial linkage", arXiv:2410.19583v1, https://arxiv.org/abs/2410.19583. Original paper
+   partial linkage", arXiv:2410.19583v2, https://arxiv.org/abs/2410.19583. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Combinatorics.Network.Menger.SetToSet
 
 Self-contained proofs under standard Lean axioms of the two directed augmenting-trail lemmas
 (`lem: no aug hind` and `lem: augmenting mass`) of Attila Joó,
-*Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v1`, Section 3.1):
+*Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v2`, Section 3.1):
 
 1. **Alternating-trail extensions (`snoc_forward`, `snoc_backward`)**: extending an
    `L`-alternating trail forward to a new vertex or backward along a path `P ∈ L.P`.
@@ -42,8 +42,8 @@ Self-contained proofs under standard Lean axioms of the two directed augmenting-
 
 ## Source correspondence
 
-- Section 3.1 (`arXiv:2410.19583v1`, `lem: no aug hind`): `isHindered_of_no_augmentingTrail`.
-- Section 3.1 (`arXiv:2410.19583v1`, `lem: augmenting mass`): `exists_partialLinkage_augmenting`.
+- Section 3.1 (`arXiv:2410.19583v2`, `lem: no aug hind`): `isHindered_of_no_augmentingTrail`.
+- Section 3.1 (`arXiv:2410.19583v2`, `lem: augmenting mass`): `exists_partialLinkage_augmenting`.
 
 ## Formalization Notes
 
@@ -605,7 +605,7 @@ private lemma canExitForward_lt_lastReachIdx {L : PartiallyLinkedWeb V} {P : Tra
   simpa [heq] using hres
 
 /-- If `L.hatA.Nonempty` and `L` admits no augmenting trail, then `L.toWeb` is hindered
-(`arXiv:2410.19583v1`, Section 3.1, `lem: no aug hind`). -/
+(`arXiv:2410.19583v2`, Section 3.1, `lem: no aug hind`). -/
 theorem isHindered_of_no_augmentingTrail (L : PartiallyLinkedWeb V) (hne : L.hatA.Nonempty)
     (hno : ¬ ∃ T : Trail V, IsAugmentingTrail L T) :
     IsHindered L.toWeb := by
@@ -1351,7 +1351,7 @@ private lemma single_trail_augmenting_local (L : PartiallyLinkedWeb V) {T : Trai
 
 /-- If `𝒯` is a set of strongly disjoint `L`-augmenting trails, then there exists a partial
 linkage `Q` in `L.toWeb` with `inSet Q = inSet L.P ∪ inSet 𝒯` and
-`terSet Q = terSet L.P ∪ terSet 𝒯` (`arXiv:2410.19583v1`, Section 3.1, `lem: augmenting mass`). -/
+`terSet Q = terSet L.P ∪ terSet 𝒯` (`arXiv:2410.19583v2`, Section 3.1, `lem: augmenting mass`). -/
 theorem exists_partialLinkage_augmenting (L : PartiallyLinkedWeb V) {𝒯 : Set (Trail V)}
     (hstrong : AreStronglyDisjoint L 𝒯) (h𝒯 : ∀ T ∈ 𝒯, IsAugmentingTrail L T) :
     ∃ Q : Set (Trail V), IsPartialLinkage L.toWeb Q ∧

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jon Harrison, Clare Pruss, "Circulant
-   graphs as an example of discrete quantum unique ergodicity", arXiv:2411.09028 (v1),
+   graphs as an example of discrete quantum unique ergodicity", arXiv:2411.09028 (v2),
    https://arxiv.org/abs/2411.09028. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 # Non-DQUE Bounds and Real Eigenbasis Classification for Circulant Graphs
 
 This module proves the non-equidistribution results and real orthonormal eigenbasis
-classification in Section 4 of Harrison and Pruss (`arXiv:2411.09028v1`):
+classification in Section 4 of Harrison and Pruss (`arXiv:2411.09028v2`):
 
 1. **Proposition 4 (`prop_ndque`, `prop_ndque_of_lt`)**: For any infinite family of odd
    graph orders `n ≥ 3`, the standard real Fourier orthonormal basis
@@ -44,7 +44,7 @@ classification in Section 4 of Harrison and Pruss (`arXiv:2411.09028v1`):
 
 ## Source correspondence
 
-- `LMPdraft1.tex` (`arXiv:2411.09028v1`, Section 4):
+- `LMPdraft1.tex` (`arXiv:2411.09028v2`, Section 4):
   - Proposition 4 (`\label{lem: NDQUE}`, lines 403-427): `prop_ndque`, `prop_ndque_of_lt`.
   - Proposition 5 (unlabelled proposition, lines 446-459):
     `exists_rotatedFourierBasis_of_sector_decomposition`,

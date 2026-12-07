@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgios Grekas, Charalambos G. Makridakis,
    "Deep Ritz-Finite Element methods: Neural Network Methods trained with Finite Elements",
-   arXiv:2409.08362 (v1), https://arxiv.org/abs/2409.08362, DOI:
+   arXiv:2409.08362 (v4), https://arxiv.org/abs/2409.08362, DOI:
    https://doi.org/10.1016/j.cma.2025.117798. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Sobolev.Poincare.W1p0
 Formalization of Proposition 2.1 (`\label{Prop:EquicoercivityofE(2)}`), `[S1]`/`[S2]` stability of
 the finite-element Deep Ritz functional `\mathcal{E}_\ell`, and the nodal-to-`L^2` stability and
 product quadrature convergence estimate `\eqref{Th_eq1}` (Section 2.2, lines 1015–1130) from
-`DeepRitz_FE.tex` (`arXiv:2409.08362v1`):
+`DeepRitz_FE.tex` (`arXiv:2409.08362v4`):
 
 - Nodal `L^1`-to-`L^2` stability `HasNodalL1ToL2Bound` (`L1100–L1121`) and nodal support patches
   `NodalSupportFamily`.

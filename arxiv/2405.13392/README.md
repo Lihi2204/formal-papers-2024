@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2405.13392v1`
+# Formalization of `arXiv:2405.13392v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Sixin Zhang's *Local convergence of simultaneous min-max algorithms to
-differential equilibrium on Riemannian manifold* (`arXiv:2405.13392v1`).
+differential equilibrium on Riemannian manifold* (`arXiv:2405.13392v3`).
 
 ## Source & Attribution
 
 - **Title**: *Local convergence of simultaneous min-max algorithms to differential equilibrium on Riemannian manifold*
 - **Author(s)**: Sixin Zhang
 - **Copyright**: Copyright © 2025 Sixin Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.13392 (`arXiv:2405.13392v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2405.13392 (`arXiv:2405.13392v3`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -63,13 +65,13 @@ All formalized definitions, propositions, lemmas, and theorems are placed strict
 ## Formalization Notes
 
 Discrepancies identified while formalizing Sixin Zhang, *Local convergence of simultaneous
-min-max algorithms to differential equilibrium on Riemannian manifold* (`arXiv:2405.13392v1`,
+min-max algorithms to differential equilibrium on Riemannian manifold* (`arXiv:2405.13392v3`,
 source file `iclr2025_conference.tex`).
 
 ### 1. Second Derivative of the Smooth Absolute Value (Appendix M.2, line 2967)
 
 - **Source location**: `iclr2025_conference.tex`, Appendix M.2
-  (*Choice of smooth non-linearity*, line 2967, `arXiv:2405.13392v1`).
+  (*Choice of smooth non-linearity*, line 2967, `arXiv:2405.13392v3`).
 - **Discrepancy**: For the smooth approximation of the absolute value $\sigma(a) = \sqrt{a^2 + \varepsilon^2}$ ($\varepsilon \neq 0$), line 2967 states
   $$\sigma''(a) = \frac{\varepsilon^2}{2 (a^2 + \varepsilon^2)^{3/2}}.$$
   Differentiating $\sigma'(a) = a / \sqrt{a^2 + \varepsilon^2}$ yields

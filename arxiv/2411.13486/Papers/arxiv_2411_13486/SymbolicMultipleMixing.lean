@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Valery V. Ryzhikov,
 "Around Krygin-Atkinson, Shneiberg theorems, the recurrence with zero integrals",
-arXiv:2411.13486 (v1), https://arxiv.org/abs/2411.13486.
+arXiv:2411.13486 (v2), https://arxiv.org/abs/2411.13486.
 Original paper copyright (c) 2024 Valery V. Ryzhikov, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Constructions.Pi
 This module provides the compact symbolic Cantor factor coding and clopen cylinder uniqueness
 machinery used in `MultipleMixingLifting` to prove the multiple-mixing inheritance theorem of
 Section 3, Theorem (\cite{97},\cite{23}) of Valery V. Ryzhikov, *Around Krygin-Atkinson,
-Shneiberg theorems, the recurrence with zero integrals* (`arXiv:2411.13486v1`).
+Shneiberg theorems, the recurrence with zero integrals* (`arXiv:2411.13486v2`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Shneiberg theorems, the recurrence with zero integrals* (`arXiv:2411.13486v1`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2411.13486v1`), Section 3:
+Corresponds to `main.tex` (`arXiv:2411.13486v2`), Section 3:
 - Compact symbolic coding and finite-cocycle approximation for Theorem (\cite{97},\cite{23})
   (`main.tex` lines 175–179; Russian lines 392–396).
 

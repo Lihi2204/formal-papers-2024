@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Estevão F. Borel, Aldo Procacci, Rémy
    Sanchis, Roger W. C. Silva, "Anisotropic Ising model in d+s dimensions", arXiv:2404.07079
-   (v1), https://arxiv.org/abs/2404.07079v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2404.07079v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -34,7 +34,7 @@ $$\chi_{\Lambda_N}(J_d, J_s) \le \sum_{n=0}^{|E_N|} (2s \tanh J_s)^n
   `Papers.arxiv_2404_07079.finiteSusceptibility_le_sum`.
 
 ## Source correspondence
-In `BPSS-07-04-2024.tex` (`arXiv:2404.07079v1`):
+In `BPSS-07-04-2024.tex` (`arXiv:2404.07079v2`):
 - Section 4 (`\label{ospli}`–`\label{eq:boundchi1}`): decomposition of $\omega$ into planar
   pieces $\omega_k \in C_k$ and $2s$-valued vertical jumps $s_k$, factorized weight bound, GKS
   bound on planar pieces $S_k$, and finite-volume susceptibility

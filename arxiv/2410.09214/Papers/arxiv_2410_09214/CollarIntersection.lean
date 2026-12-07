@@ -29,8 +29,8 @@ Monica Torres, *Extended Divergence-Measure Fields, the Gauss-Green Formula and 
 
 ## Source correspondence
 
-- Lines 2602–2668, Lemma 7.3 (`\label{lem:eta_intersection}`, items
-  `\label{item:upperbound_intersection}` and `\label{item:upperbound_union}`):
+- Lines 2602–2668, Lemma 7.3 (items
+  ):
   `collarWeakStarLimit_biInter_le_sum`, `collarWeakStarLimit_biUnion_le_sum`,
   `collarWeakStarLimit_iInter_le_sum_of_nhdsWithin`,
   `collarWeakStarLimit_iUnion_le_sum_of_nhdsWithin`, and
@@ -38,11 +38,11 @@ Monica Torres, *Extended Divergence-Measure Fields, the Gauss-Green Formula and 
 
 ## Formalization notes
 
-- In Lemma 7.3 (`arXiv:2410.09214v1`, Section 7.1, lines 2602–2668, `\label{lem:eta_intersection}`),
+- In Lemma 7.3 (`arXiv:2410.09214v1`, Section 7.1, lines 2602–2668),
   the proof at line 2640 invokes the pointwise closed-collar inclusion
   $(U_1 \cap \dots \cap U_N) \setminus \overline{(U_1 \cap \dots \cap U_N)^\varepsilon} \subseteq
   \bigcup_{i=1}^N (U_i \setminus \overline{U_i^\varepsilon})$. Because $\overline{U^\varepsilon}$
-  can be strictly smaller than $\{x \in \overline{U} : \mathrm{dist}(x, \partial U) \ge
+  can be strictly smaller than $\{x \in \overline{U}: \mathrm{dist}(x, \partial U) \ge
   \varepsilon\}$ at interior local maxima of the boundary distance, this inclusion can fail at
   points of $\partial(U_i^\varepsilon)$. Along a sparse sequence $\varepsilon_k \to 0^+$ where
   $\mu$ places atoms on $\partial(U_1^{\varepsilon_k}) \cap \partial(U_2^{\varepsilon_k})$, the

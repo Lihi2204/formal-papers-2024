@@ -23,8 +23,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Section 3: Interval Dynamical Systems, Chaos, and Stream-Cipher Carriers
 
-Defines the shared real-interval and discretized dyadic carriers for Section 3 (,
-`main.tex:259-390`) of *On the use of dynamical systems in cryptography* (`arXiv:2405.03038`):
+Defines the shared real-interval and discretized dyadic carriers for Section 3
+(`main.tex:259-390`) of *On the use of dynamical systems in cryptography* (`arXiv:2405.03038`):
 
 - `unitIcc`: the closed unit interval `[0, 1] ⊆ ℝ` (`main.tex:272`).
 - `dyadicPoint`, `dyadicGrid`: the discretized dyadic grid `I_n = {i / 2^n | 0 ≤ i ≤ 2^n}`

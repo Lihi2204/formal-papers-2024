@@ -1,5 +1,7 @@
 # First steps towards Computational Polynomials in Lean
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of James Harold Davenport, *First steps towards Computational Polynomials in Lean* (`arXiv:2408.04564`), covering all algebraic foundations, dense/sparse distributed and recursive polynomial representations, sparse merge-addition complexity and non-associativity, Yan's geobuckets, decreasing-order term-reading bounds, Johnson's heap-based sparse polynomial multiplication, two-level heap ideal-membership verification without product construction (both leading-term max-heap and trailing-term min-heap variants), and geobucket-heap interaction Routes 1–3.
 
 ## Source & Attribution

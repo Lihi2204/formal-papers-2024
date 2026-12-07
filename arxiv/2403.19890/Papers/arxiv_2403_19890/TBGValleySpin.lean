@@ -41,10 +41,9 @@ Formalizes Section 5.2 (`thm:tbg-2-valley-spin` and the `U(4) × U(4)` part of R
 
 ## Formalization Notes
 
-Theorem 3 (`thm:tbg-2-valley-spin`) requires the non-degenerate momentum-grid condition
-`∃ k₀ : KGrid nkx nky, k₀ ≠ -k₀` (equivalently `3 ≤ max nkx nky`); see
-`README.md#formalization-notes` and `tbg2_valley_spin_counterexample_1x1` in
-`Papers/arxiv_2403_19890/BoundaryAndErrata.lean`.
+Theorem 3 (`thm:tbg-2-valley-spin`) requires the sharp non-degenerate momentum-grid condition
+`1 < nkx * nky` (`¬(nkx = 1 ∧ nky = 1)`); see `README.md#formalization-notes` and
+`tbg2_valley_spin_counterexample_1x1` in `Papers/arxiv_2403_19890/BoundaryAndErrata.lean`.
 -/
 
 public section
@@ -339,15 +338,16 @@ section ValleySpinTheorem
 variable {nkx nky : ℕ} [NeZero nkx] [NeZero nky]
 
 /-- Classification of valleyful and spinful chiral TBG-2 Hartree-Fock ground states at
-half-filling: under `GridAssumption` and `∃ k₀ : KGrid nkx nky, k₀ ≠ -k₀`, the Hartree-Fock
-ground states are precisely the translation-invariant states with constant diagonal block
-`U P₀ U†`, where `U ∈ U(4) × U(4)` (`valleySpinSymGroup U₁ U₂`) and `P₀` is one of the five
-canonical diagonal generators `diag(1,0,0,1,1,0,0,1)`, `diag(1,1,0,1,1,0,0,0)`,
-`diag(1,1,1,1,0,0,0,0)`, `diag(0,0,1,0,0,1,1,1)`, or `diag(0,1,1,0,0,1,1,0)`. -/
+half-filling: under `GridAssumption` and the sharp non-degenerate grid condition `1 < nkx * nky`
+(`¬(nkx = 1 ∧ nky = 1)`), the Hartree-Fock ground states are precisely the translation-invariant
+states with constant diagonal block `U P₀ U†`, where `U ∈ U(4) × U(4)` (`valleySpinSymGroup U₁ U₂`)
+and `P₀` is one of the five canonical diagonal generators `diag(1,0,0,1,1,0,0,1)`,
+`diag(1,1,0,1,1,0,0,0)`, `diag(1,1,1,1,0,0,0,0)`, `diag(0,0,1,0,0,1,1,1)`, or
+`diag(0,1,1,0,0,1,1,0)`. -/
 theorem tbg2_valley_spin_ground_states (Z : TBG2ZeroMode)
     (V : CoulombPotential (tbgValleySpinBloch Z nkx nky).toFlatBandSystem)
     (hGrid : (tbgValleySpinBloch Z nkx nky).toFlatBandSystem.GridAssumption)
-    (hk0 : ∃ k₀ : KGrid nkx nky, k₀ ≠ -k₀)
+    (hnt : 1 < nkx * nky)
     (P : Matrix (ModeIndex 4 nkx nky) (ModeIndex 4 nkx nky) ℂ) :
     IsHFGroundState (tbgValleySpinBloch Z nkx nky).toFlatBandSystem V P ↔
       IsTranslationInvariant P ∧
@@ -365,11 +365,18 @@ theorem tbg2_valley_spin_ground_states (Z : TBG2ZeroMode)
         sqNormC(tbgBlochGrid Z nkx nky k r)
       else sqNormC(tbgBlochGrid Z nkx nky k (-r)) := by
     intro k r; rw [tbgValleySpinBloch_pairProduct]; congr 1; ext m; fin_cases m <;> rfl
+  have hff (k' : KGrid nkx nky) (q' : ℤ × ℤ) :
+      S.formFactorGrid k' q' = Matrix.diagonal fun m ↦
+        if (![true, false, false, true, true, false, false, true] : Fin 8 → Bool) m then
+          (tbgSpinlessBloch Z nkx nky).toFlatBandSystem.formFactorGrid k' q' 0 0
+        else (tbgSpinlessBloch Z nkx nky).toFlatBandSystem.formFactorGrid k' q' 1 1 := by
+    rw [show S.formFactorGrid k' q' = _ from tbgValleySpinBloch_formFactor_eq Z nkx nky k' q']
+    congr 1; ext m; fin_cases m <;> rfl
   constructor
   · intro hP
     obtain ⟨htrans, kstar, hchern⟩ :=
-      tbg_translation_invariant_and_chern_comm Z (tbgValleySpinBloch Z nkx nky)
-        ![true, false, false, true, true, false, false, true] hpair hP hGrid hk0
+      tbg_translation_invariant_and_chern_comm_of_nontrivial Z (tbgValleySpinBloch Z nkx nky)
+        ![true, false, false, true, true, false, false, true] hpair hff hP hGrid hnt
     obtain ⟨P₁₁, P₂₂, hblk⟩ := valleySpin_blockDiag_of_chern (block P kstar kstar) hchern
     have hPstar_eq : block P kstar kstar =
         valleySpinPermᴴ *

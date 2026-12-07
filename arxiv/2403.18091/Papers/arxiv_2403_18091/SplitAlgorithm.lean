@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Sarah K. Schaumann, Abhishake Kundu, Juan
    C. Pina-Pardo, Matthias Winkenbach, Ricardo A. Gatica, Stephan M. Wagner, Timothy I. Matis,
    "The flying sidekick traveling salesman problem with multiple drops: A simple and effective
-   heuristic approach", arXiv:2403.18091 (v1), https://arxiv.org/abs/2403.18091. Original paper
+   heuristic approach", arXiv:2403.18091 (v4), https://arxiv.org/abs/2403.18091. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Formalization of the $\mathcal{O}(n^3)$ nested-loop dynamic-programming split pr
 incremental arc-time accumulators $(a_i, \alpha_{\mathrm{D}}, \alpha_{\mathrm{T}})$, segment
 relaxation traces, upper-bound and stability invariants, sequential shortest-path relaxations,
 exact optimality, and cubic operation-count bounds for the Multi-Drop Shortest Path Problem
-(MD-SPP), from Schaumann et al. (`arXiv:2403.18091v1`).
+(MD-SPP), from Schaumann et al. (`arXiv:2403.18091v4`).
 
 ## Main declarations
 

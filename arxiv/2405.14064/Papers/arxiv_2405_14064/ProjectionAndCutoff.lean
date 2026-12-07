@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jake A. Soloff, Rina Foygel Barber, Rebecca Willett, "Building a stable classifier with the
-inflated argmax", arXiv:2405.14064 (v1), https://arxiv.org/abs/2405.14064. Original paper
+inflated argmax", arXiv:2405.14064 (v2), https://arxiv.org/abs/2405.14064. Original paper
 copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Formalizes the Euclidean projection onto margin cones, the order-statistic prefix-sum
 characterization, and the closed-form cutoff and threshold for the inflated argmax from
-Soloff, Barber, and Willett (`arXiv:2405.14064v1`).
+Soloff, Barber, and Willett (`arXiv:2405.14064v2`).
 
 ## Main declarations
 
@@ -39,34 +39,34 @@ Soloff, Barber, and Willett (`arXiv:2405.14064v1`).
 
 ## Source correspondence
 
-Source: `arXiv:2405.14064v1` (`src/body.tex`, `src/appendix.tex`).
+Source: `arXiv:2405.14064v2` (`src/body.tex`, `src/appendix.tex`).
 
-- Lemma 15 (`\label{lem:projection}`, Appendix A.5 & A.6.3): `projGapFn`,
+- Lemma 16 (`lem:projection`, Appendix A.5 & A.6.3): `projGapFn`,
   `existsUnique_projGapFn_eq`, `projThreshold`, `projThreshold_spec`, `projThreshold_eq`,
   `projVec`, `projVec_mem_marginRegion`, `norm_sq_sub_projVec_add_le`, `dist_projVec_le`,
   `infDist_marginRegion_eq_dist_projVec`.
-- Proposition 10 (`\label{prop:computing-stable-argmax}`, Section 3.2.2 & Appendix A.3):
+- Proposition 11 (`prop:computing-stable-argmax`, Section 3.2.2 & Appendix A.3):
   `tailMassFn`, `orderStat`, `tailMassFn_orderStat_eq_prefix_sum`,
   `activeTopIdx`, `activeTopIdx_eq_max_prefix`, `activeTopCount`, `topMean`, `topSqMean`,
   `inflationCutoff`, `tailMassFn_inflationCutoff`, `sum_posPart_sub_inflationCutoff`,
   `inflationThreshold_eq_closedForm`.
-- Theorem 12, Step 1 (`\label{thm:characterize_sargmax}`, Appendix A & A.5): `inflationThreshold`,
+- Theorem 13, Step 1 (`thm:characterize_sargmax`, Appendix A & A.5): `inflationThreshold`,
   `inflationCutoff_unique`.
 
 ## Formalization Notes
 
 None in this module (see `InflatedArgmaxProperties.lean` and `README.md#formalization-notes` for
-Step 3 of Theorem 12).
+Step 3 of Theorem 13).
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped BigOperators
 
 namespace Papers.arxiv_2405_14064
 
-/-! ### Euclidean projection onto margin cones (Lemma 15, Appendix A.6.3) -/
+/-! ### Euclidean projection onto margin cones (Lemma 16, Appendix A.6.3) -/
 
 section MarginProjection
 
@@ -75,7 +75,7 @@ variable {L : ℕ}
 /-- Monotone decreasing gap function
 $g_{w,j}(a) = w_j - a + \sum_{k \neq j} (w_k - a)_+$ used to locate the KKT dual scalar for
 projecting $w \in \mathbb{R}^L$ onto the margin cone $R_j^\varepsilon$. -/
-def projGapFn (w : EuclideanSpace ℝ (Fin L)) (j : Fin L) (a : ℝ) : ℝ :=
+@[expose] def projGapFn (w : EuclideanSpace ℝ (Fin L)) (j : Fin L) (a : ℝ) : ℝ :=
   w j - a + ∑ k ∈ Finset.univ.erase j, max (w k - a) 0
 
 /-- Unfolding formula for `projGapFn`. -/
@@ -158,7 +158,7 @@ theorem projThreshold_eq (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) (j : Fin L)
 /-- Candidate Euclidean projection `v` of $w$ onto the margin cone $R_j^\varepsilon$:
 $v_j = a + \varepsilon/\sqrt{2}$ and $v_k = \min(a, w_k)$ for $k \neq j$, where
 $a = \mathrm{projThreshold}\, \varepsilon\, w\, j$. -/
-noncomputable def projVec (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) (j : Fin L) :
+@[expose] noncomputable def projVec (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) (j : Fin L) :
     EuclideanSpace ℝ (Fin L) :=
   WithLp.toLp 2 fun k ↦
     if k = j then projThreshold ε w j + ε / Real.sqrt 2 else min (projThreshold ε w j) (w k)
@@ -274,7 +274,7 @@ theorem infDist_marginRegion_eq_dist_projVec (ε : ℝ) (w : EuclideanSpace ℝ 
 end MarginProjection
 
 /-! ### Tail mass function, order statistics, and closed-form cutoff
-(Proposition 10 & Theorem 12) -/
+(Proposition 11 & Theorem 13) -/
 
 section TailMassAndCutoff
 
@@ -282,7 +282,7 @@ variable {L : ℕ}
 
 /-- Tail mass function $f_w(c) = \big(\sum_{j \in [L]} (w_j - c)_+\big)^2 +
 \sum_{j \in [L]} (w_j - c)_+^2$. -/
-def tailMassFn (w : EuclideanSpace ℝ (Fin L)) (c : ℝ) : ℝ :=
+@[expose] def tailMassFn (w : EuclideanSpace ℝ (Fin L)) (c : ℝ) : ℝ :=
   (∑ j : Fin L, max (w j - c) 0) ^ 2 + ∑ j : Fin L, (max (w j - c) 0) ^ 2
 
 /-- Unfolding formula for `tailMassFn`. -/
@@ -372,7 +372,7 @@ theorem tailMassFn_permuteEuclidean (σ : Equiv.Perm (Fin L))
 
 /-- Order statistics $w_{[0]} \ge w_{[1]} \ge \dots \ge w_{[L-1]}$ of $w \in \mathbb{R}^L$
 (0-indexed so `orderStat w i` is the `(i + 1)`-th largest coordinate). -/
-noncomputable def orderStat (w : EuclideanSpace ℝ (Fin L)) (i : Fin L) : ℝ :=
+@[expose] noncomputable def orderStat (w : EuclideanSpace ℝ (Fin L)) (i : Fin L) : ℝ :=
   w (Tuple.sortDesc (w : Fin L → ℝ) i)
 
 /-- Unfolding formula for `orderStat`. -/
@@ -507,7 +507,7 @@ private lemma tailMassFn_orderStat_zero (w : EuclideanSpace ℝ (Fin L)) :
 
 /-- Active 0-indexed cutoff position $\hat{k}_{\mathrm{idx}}(w) \in \mathrm{Fin}\, L$ maximizing
 $k$ subject to $f_w(w_{[k]}) \le \varepsilon^2$. -/
-noncomputable def activeTopIdx (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) : Fin L :=
+@[expose] noncomputable def activeTopIdx (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) : Fin L :=
   (Finset.univ.filter fun k : Fin L ↦ tailMassFn w (orderStat w k) ≤ ε ^ 2).max'
     ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_univ 0, by
       rw [tailMassFn_orderStat_zero]
@@ -544,7 +544,7 @@ theorem activeTopIdx_eq_max_prefix (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) :
 
 /-- Active top-index count $\hat{k}(w) \in \{1, \dots, L\}$, equal to the number of top
 coordinates exceeding $c_\varepsilon(w)$. -/
-noncomputable def activeTopCount (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) : ℕ :=
+@[expose] noncomputable def activeTopCount (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) : ℕ :=
   (activeTopIdx ε w).val + 1
 
 /-- Unfolding formula for `activeTopCount`. -/
@@ -564,7 +564,7 @@ theorem activeTopCount_le (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) :
 
 /-- Mean $\hat{A}_1(w) = \frac{1}{\hat{k}(w)} \sum_{\ell=1}^{\hat{k}(w)} w_{[\ell]}$ of the top
 $\hat{k}(w)$ coordinates of $w$. -/
-noncomputable def topMean (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) : ℝ :=
+@[expose] noncomputable def topMean (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) : ℝ :=
   (activeTopCount ε w : ℝ)⁻¹ * ∑ i ∈ Finset.Iic (activeTopIdx ε w), orderStat w i
 
 /-- Unfolding formula for `topMean`. -/
@@ -575,7 +575,7 @@ theorem topMean_def (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) :
 
 /-- Second moment $\hat{A}_2(w) = \frac{1}{\hat{k}(w)} \sum_{\ell=1}^{\hat{k}(w)} w_{[\ell]}^2$ of
 the top $\hat{k}(w)$ coordinates of $w$. -/
-noncomputable def topSqMean (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) : ℝ :=
+@[expose] noncomputable def topSqMean (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) : ℝ :=
   (activeTopCount ε w : ℝ)⁻¹ * ∑ i ∈ Finset.Iic (activeTopIdx ε w), (orderStat w i) ^ 2
 
 /-- Unfolding formula for `topSqMean`. -/
@@ -587,7 +587,7 @@ theorem topSqMean_def (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) :
 /-- Unique cutoff scalar $c_\varepsilon(w)$ solving
 $\big(\sum_{j \in [L]} (w_j - c)_+\big)^2 + \sum_{j \in [L]} (w_j - c)_+^2 = \varepsilon^2$,
 defined via the closed-form quadratic formula over the top $\hat{k}(w)$ order statistics. -/
-noncomputable def inflationCutoff (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) : ℝ :=
+@[expose] noncomputable def inflationCutoff (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) : ℝ :=
   topMean ε w -
     Real.sqrt
       ((ε ^ 2 / (activeTopCount ε w : ℝ) + (topMean ε w) ^ 2 - topSqMean ε w) /
@@ -604,7 +604,7 @@ theorem inflationCutoff_def (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) :
 
 /-- Cutoff threshold $t_\varepsilon(w) = c_\varepsilon(w) + \varepsilon/\sqrt{2} -
 \sum_{j \in [L]} (w_j - c_\varepsilon(w))_+$. -/
-noncomputable def inflationThreshold (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) : ℝ :=
+@[expose] noncomputable def inflationThreshold (ε : ℝ) (w : EuclideanSpace ℝ (Fin L)) : ℝ :=
   inflationCutoff ε w + ε / Real.sqrt 2 - ∑ j : Fin L, max (w j - inflationCutoff ε w) 0
 
 /-- Unfolding formula for `inflationThreshold`. -/

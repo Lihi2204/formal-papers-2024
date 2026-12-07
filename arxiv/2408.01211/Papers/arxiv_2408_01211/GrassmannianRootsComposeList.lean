@@ -21,7 +21,7 @@ import TauCeti.GroupTheory.Perm.SumCongr
 This module defines the iterative Grassmannian cycle-composition map `solToRoot` and proves
 `rootToSol_solToRoot : rootToSol hk (solToRoot x) = x`, establishing surjectivity of `rootToSol`
 in Theorem 1.4 (`\label{thr:Grassmanianqthpower}`, lines 535–536) of Stijn Cambie and Jun Yan,
-*"Descents and inversions in powers of permutations"* (`arXiv:2408.01211v1`).
+*"Descents and inversions in powers of permutations"* (`arXiv:2408.01211v2`).
 -/
 
 @[expose] public section

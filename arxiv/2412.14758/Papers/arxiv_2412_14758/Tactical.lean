@@ -60,19 +60,19 @@ compiled source); in the Alice–Bob wait-procedure illustration, waiting for ar
   `ListRedOp`, `RedOpComposition`, `RedOpComposition.IsValid`, `listRedOpSeq`, `tacticThen`,
   `tacticThen_isValid`, `listRedOpSeq_isValid`, `seqComposition`, `seqComposition_isValid`,
   `exists_not_isValid_redOpComposition`.
-- `main.tex` (`\label{sec:inferentialism}`, Definitions of Tactic,
+- `main.tex` (Section 4.2, Definitions of Tactic,
   Validity for Tactics, and Validity for Reduction Operators):
   `Procedure`, `Tactic`, `Tactic.toListRedOp`, `Tactic.IsValid`, `ListRedOp.IsValid`,
   `Tactic.IsValid.toListRedOp_isValid`, `exists_isValid_listRedOp_not_liftable_to_validTactic`,
   `ListRedOp.IsValid.exists_valid_tactic_univ`.
-- `main.tex` (`\label{ex:event}` and Section 4.2 wait-procedure
+- `main.tex` (Examples 14–15 and Section 4.2 wait-procedure
   and evening-deadline examples):
   `AliceBobEvent`, `AliceBobAchievesAt`, `AliceBobAchieves`, `waitProcedure`,
   `aliceBobListRedOp`, `aliceBobTactic`, `aliceBob_event_1153_achieves`,
   `aliceBob_wait_1157_1153`, `aliceBobTactic_isValidAt_iff`, `aliceBobTactic_isValid`,
   `aliceBobListRedOp_isValid`, `aliceBobEvening_not_isValid_causal`,
   `aliceBobEvening_not_isValid`.
-- `main.tex` (`\label{ex:tacticsofcalculus}`, Milner's
+- `main.tex` (Example 19, Milner's
   Proof-search Machine):
   `TarskianConsequence`, `GenSequent`, `genSequentPropFormEquiv`, `MilnerEvent`, `MilnerAchieves`,
   `IsAdmissibleRule`, `milnerProcedureOfAdmissible`, `milnerAdmissibleProcedures`,
@@ -86,7 +86,7 @@ compiled source); in the Alice–Bob wait-procedure illustration, waiting for ar
 None.
 -/
 
-@[expose] public section
+public section
 
 universe u v
 
@@ -113,6 +113,7 @@ abbrev Tactic (Goals : Type u) (Events : Type v) (P : Set (Procedure Events)) :
 variable {Goals : Type u} {Events : Type v} {P : Set (Procedure Events)}
 
 /-- Domain of applicability of a list-valued reduction operator `ρ`. -/
+@[expose]
 def ListRedOp.dom (ρ : ListRedOp Goals) : Set Goals := {G | (ρ G).isSome}
 
 /-- Definitional expansion of `ListRedOp.dom`. -/
@@ -124,6 +125,7 @@ lemma ListRedOp.dom_def (ρ : ListRedOp Goals) : ρ.dom = {G | (ρ G).isSome} :=
   simp [ListRedOp.dom, Option.isSome_iff_exists]
 
 /-- Domain of applicability of a procedure `π`. -/
+@[expose]
 def Procedure.dom (π : Procedure Events) : Set (List Events) := {es | (π es).isSome}
 
 /-- Definitional expansion of `Procedure.dom`. -/
@@ -136,6 +138,7 @@ lemma Procedure.dom_def (π : Procedure Events) : π.dom = {es | (π es).isSome}
 
 /-- Underlying list-valued reduction operator obtained by forgetting the justifying procedure
 of a tactic `τ`. -/
+@[expose]
 def Tactic.toListRedOp (τ : Tactic Goals Events P) : ListRedOp Goals :=
   fun G ↦ (τ G).map Prod.fst
 
@@ -166,6 +169,7 @@ theorem Tactic.toListRedOp_eq_none_iff {τ : Tactic Goals Events P} {G : Goals} 
 
 /-- Validity for tactics (Milner): whenever `τ G = some (subgoals, π)` and `es` achieves
 `subgoals` elementwise, the chosen procedure `π.1` produces an event `e` achieving `G`. -/
+@[expose]
 def Tactic.IsValid (Achieves : Goals → Events → Prop) (τ : Tactic Goals Events P) : Prop :=
   ∀ G subgoals π, τ G = some (subgoals, π) →
     ∀ es : List Events, List.Forall₂ Achieves subgoals es →
@@ -188,6 +192,7 @@ lemma Tactic.isValid_def (Achieves : Goals → Events → Prop) (τ : Tactic Goa
 
 /-- Validity for list-valued reduction operators: whenever `ρ G = some subgoals` and `es` achieves
 `subgoals` elementwise, there exists a procedure `π ∈ P` producing an event `e` achieving `G`. -/
+@[expose]
 def ListRedOp.IsValid (Achieves : Goals → Events → Prop) (P : Set (Procedure Events))
     (ρ : ListRedOp Goals) : Prop :=
   ∀ G subgoals, ρ G = some subgoals →
@@ -310,6 +315,7 @@ variable {Goals : Type u} {Events : Type v} {P : Set (Procedure Events)}
 /-- Validity of an `n`-ary reduction-operator composition with respect to `Achieves` and `P`:
 whenever all `n` input reduction operators are valid and the composition yields `some ρ`, the
 output reduction operator `ρ` is valid. -/
+@[expose]
 def RedOpComposition.IsValid {n : ℕ} (Achieves : Goals → Events → Prop)
     (P : Set (Procedure Events)) (comp : RedOpComposition Goals n) : Prop :=
   ∀ (ρs : Fin n → ListRedOp Goals) (ρ : ListRedOp Goals),
@@ -337,6 +343,7 @@ lemma RedOpComposition.isValid_def {n : ℕ} (Achieves : Goals → Events → Pr
 
 /-- Traversal of a list under a partial map `f : α → Option β`, succeeding precisely when `f`
 succeeds on every element of the list. -/
+@[expose]
 def listMapOption {α : Type u} {β : Type v} (f : α → Option β) : List α → Option (List β)
   | [] => some []
   | a :: as =>
@@ -391,6 +398,7 @@ private theorem listMapOption_map_fst (τ : Tactic Goals Events P) (gs : List Go
 /-- Applies a list of `(arity, procedure)` chunks to consecutive slices of an event list,
 returning `some` iff every slice matches its arity, every procedure succeeds, and no trailing
 events remain. -/
+@[expose]
 def evalProcedureChunks : List (ℕ × Procedure Events) → List Events → Option (List Events)
   | [], [] => some []
   | [], _ :: _ => none
@@ -422,6 +430,7 @@ lemma evalProcedureChunks_cons (n : ℕ) (π : Procedure Events)
 /-- Sequential composition of an outer procedure `π₁` with a list of `(arity, inner procedure)`
 chunks: partitions the input events according to the chunk arities, runs each inner procedure on
 its slice, and feeds the resulting events to `π₁`. -/
+@[expose]
 def procedureCompose (π₁ : Procedure Events) (chunks : List (ℕ × Procedure Events)) :
     Procedure Events :=
   fun es ↦ (evalProcedureChunks chunks es).bind π₁
@@ -436,6 +445,7 @@ lemma procedureCompose_def (π₁ : Procedure Events) (chunks : List (ℕ × Pro
     procedureCompose π₁ chunks es = (evalProcedureChunks chunks es).bind π₁ := rfl
 
 /-- Closure of a procedure set `P` under sequential composition `procedureCompose`. -/
+@[expose]
 def IsClosedUnderCompose (P : Set (Procedure Events)) : Prop :=
   ∀ π₁ ∈ P, ∀ chunks : List (ℕ × Procedure Events),
     (∀ c ∈ chunks, c.2 ∈ P) → procedureCompose π₁ chunks ∈ P
@@ -472,6 +482,7 @@ private theorem forall₂_append_split {α : Type u} {β : Type v} {R : α → �
 
 /-- Sequential composition of two list-valued reduction operators: applies `ρ₁` to `G` and then
 applies `ρ₂` to every resulting subgoal, flattening all generated subgoal lists. -/
+@[expose]
 def listRedOpSeq (ρ₁ ρ₂ : ListRedOp Goals) : ListRedOp Goals :=
   fun G ↦
     match ρ₁ G with
@@ -493,6 +504,7 @@ lemma listRedOpSeq_def (ρ₁ ρ₂ : ListRedOp Goals) (G : Goals) :
 
 /-- Sequential composition (`then` tactical) of two tactics `τ₁` and `τ₂` over a procedure set `P`
 closed under `procedureCompose`. -/
+@[expose]
 def tacticThen (hP : IsClosedUnderCompose P) (τ₁ τ₂ : Tactic Goals Events P) :
     Tactic Goals Events P :=
   fun G ↦
@@ -635,6 +647,7 @@ theorem listRedOpSeq_isValid {Achieves : Goals → Events → Prop} (hP : IsClos
         by simp [heval, hπ₁e], hGe⟩
 
 /-- Binary sequential composition packaged as a `RedOpComposition Goals 2`. -/
+@[expose]
 def seqComposition (Goals : Type u) : RedOpComposition Goals 2 :=
   fun ρs ↦ some (listRedOpSeq (ρs 0) (ρs 1))
 
@@ -690,6 +703,7 @@ instance : Inhabited AliceBobEvent := ⟨.met 0⟩
 /-- Deadline-parameterized achievement relation on `AliceBobGoal`: meeting must happen strictly
 before `meetBefore` minutes, while Alice's and Bob's arrivals must happen strictly before
 `arriveBefore` minutes. -/
+@[expose]
 def AliceBobAchievesAt (meetBefore arriveBefore : ℕ) : AliceBobGoal → AliceBobEvent → Prop
   | .meet, .met t => t < meetBefore
   | .aliceArrives, .aliceArrived t => t < arriveBefore
@@ -713,6 +727,7 @@ def AliceBobAchievesAt (meetBefore arriveBefore : ℕ) : AliceBobGoal → AliceB
 
 /-- Achievement relation for the Alice–Bob before-noon scenario (noon = `720` minutes after
 midnight). -/
+@[expose]
 def AliceBobAchieves (g : AliceBobGoal) (e : AliceBobEvent) : Prop :=
   AliceBobAchievesAt 720 720 g e
 
@@ -737,6 +752,7 @@ lemma aliceBobAchieves_def (g : AliceBobGoal) (e : AliceBobEvent) :
 
 /-- The *wait* procedure: given Alice arriving at minute `t₁` and Bob arriving at minute `t₂`,
 they wait for each other and meet at minute `max t₁ t₂`. -/
+@[expose]
 def waitProcedure : Procedure AliceBobEvent
   | [.aliceArrived t₁, .bobArrived t₂] => some (.met (max t₁ t₂))
   | _ => none
@@ -747,6 +763,7 @@ def waitProcedure : Procedure AliceBobEvent
 
 /-- List-valued reduction operator for the Alice–Bob meeting plan:
 `meet ↦ [aliceArrives, bobArrives]`. -/
+@[expose]
 def aliceBobListRedOp : ListRedOp AliceBobGoal
   | .meet => some [.aliceArrives, .bobArrives]
   | .aliceArrives | .bobArrives => none
@@ -764,6 +781,7 @@ def aliceBobListRedOp : ListRedOp AliceBobGoal
     aliceBobListRedOp .bobArrives = none := rfl
 
 /-- Tactic pairing `aliceBobListRedOp` with the justifying `waitProcedure`. -/
+@[expose]
 def aliceBobTactic : Tactic AliceBobGoal AliceBobEvent {waitProcedure}
   | .meet => some ([.aliceArrives, .bobArrives], ⟨waitProcedure, Set.mem_singleton _⟩)
   | .aliceArrives | .bobArrives => none
@@ -898,6 +916,7 @@ structure TarskianConsequence (Form : Type u) : Type u where
     (Γ, φ) ∈ consequence → (φ :: Γ, ψ) ∈ consequence → (Γ, ψ) ∈ consequence
 
 /-- Consequence relation `C.proves Γ φ` ($\Gamma \vdash \varphi$). -/
+@[expose]
 def TarskianConsequence.proves {Form : Type u} (C : TarskianConsequence Form)
     (Γ : List Form) (φ : Form) : Prop :=
   (Γ, φ) ∈ C.consequence
@@ -926,6 +945,7 @@ structure GenSequent (Form : Type u) : Type u where
 instance {Form : Type u} [Inhabited Form] : Inhabited (GenSequent Form) := ⟨⟨[], default⟩⟩
 
 /-- Canonical equivalence between `GenSequent (PropForm α)` and `LJSequent α`. -/
+@[expose]
 def genSequentPropFormEquiv (α : Type u) : GenSequent (PropForm α) ≃ LJSequent α where
   toFun s := ⟨s.antecedent, s.succedent⟩
   invFun s := ⟨s.antecedent, s.succedent⟩
@@ -968,6 +988,7 @@ abbrev MilnerEvent (C : TarskianConsequence Form) : Type u :=
 
 /-- Achievement relation in Milner's proof-search machine: a provable sequent `e = (Δ ⊢ ψ)`
 achieves a goal sequent `g = (Γ ⊢ φ)` iff `φ = ψ` and every formula of `Δ` occurs in `Γ`. -/
+@[expose]
 def MilnerAchieves (C : TarskianConsequence Form) (g : GenSequent Form)
     (e : MilnerEvent C) : Prop :=
   g.succedent = e.1.succedent ∧ ∀ x ∈ e.1.antecedent, x ∈ g.antecedent
@@ -999,6 +1020,7 @@ theorem milnerAchieves_self {C : TarskianConsequence Form} {g : GenSequent Form}
 
 /-- Admissibility of a rule with premises `subgoals` and conclusion `goal` in `C`: provability of
 all premises implies provability of the conclusion. -/
+@[expose]
 def IsAdmissibleRule (C : TarskianConsequence Form) (subgoals : List (GenSequent Form))
     (goal : GenSequent Form) : Prop :=
   (∀ g ∈ subgoals, C.proves g.antecedent g.succedent) → C.proves goal.antecedent goal.succedent
@@ -1034,6 +1056,7 @@ theorem proves_of_forall₂_milnerAchieves {C : TarskianConsequence Form}
 /-- Procedure on `MilnerEvent C` justifying an admissible rule `subgoals / goal`: whenever the
 input events `es` achieve `subgoals` elementwise, uses monotonicity of `C` and admissibility to
 produce the provable conclusion event `⟨goal, _⟩`. -/
+@[expose]
 noncomputable def milnerProcedureOfAdmissible (C : TarskianConsequence Form)
     (subgoals : List (GenSequent Form)) (goal : GenSequent Form)
     (hadm : IsAdmissibleRule C subgoals goal) : Procedure (MilnerEvent C) :=
@@ -1063,6 +1086,7 @@ theorem milnerProcedureOfAdmissible_of_not_forall₂ {C : TarskianConsequence Fo
   simp [milnerProcedureOfAdmissible, h]
 
 /-- Set of all Milner procedures realized by admissible rules of `C`. -/
+@[expose]
 def milnerAdmissibleProcedures (C : TarskianConsequence Form) :
     Set (Procedure (MilnerEvent C)) :=
   {π | ∃ (subgoals : List (GenSequent Form)) (goal : GenSequent Form)
@@ -1192,6 +1216,7 @@ variable {α : Type u}
 
 /-- Tarskian consequence relation on propositional formulas `PropForm α` given by provability in
 Gentzen's classical sequent calculus $\mathfrak{LK}$ (`PropForm.LKProves Γ [φ]`). -/
+@[expose]
 def lkConsequence (α : Type u) : TarskianConsequence (PropForm α) where
   consequence := { p | PropForm.LKProves p.1 [p.2] }
   refl h := (PropForm.lkProves_iff_g3Proves _ _).2 ⟨G3Deriv.id _ h List.mem_cons_self⟩
@@ -1228,6 +1253,7 @@ theorem isAdmissibleRule_impRight (Γ : List (PropForm α)) (φ ψ : PropForm α
 
 /-- List-valued reduction operator for right-implication introduction on `GenSequent (PropForm α)`:
 reduces `Γ ⊢ φ ⊃ ψ` to `[(φ :: Γ) ⊢ ψ]`. -/
+@[expose]
 def impRightListRedOp (α : Type u) : ListRedOp (GenSequent (PropForm α))
   | ⟨Γ, .imp φ ψ⟩ => some [⟨φ :: Γ, ψ⟩]
   | ⟨_, .var _⟩ | ⟨_, .bot⟩ => none
@@ -1245,6 +1271,7 @@ def impRightListRedOp (α : Type u) : ListRedOp (GenSequent (PropForm α))
     impRightListRedOp α ⟨Γ, .bot⟩ = none := rfl
 
 /-- Milner tactic implementing right-implication introduction on `lkConsequence α`. -/
+@[expose]
 noncomputable def impRightTactic (α : Type u) :
     Tactic (GenSequent (PropForm α)) (MilnerEvent (lkConsequence α))
       (milnerAdmissibleProcedures (lkConsequence α))
@@ -1278,6 +1305,7 @@ theorem impRightTactic_isValid (α : Type u) :
 
 /-- List-valued head-identity reduction operator on `GenSequent (PropForm α)`: closes
 `(φ :: Γ) ⊢ φ` to `[]`. -/
+@[expose]
 def axHeadListRedOp (α : Type u) [DecidableEq α] : ListRedOp (GenSequent (PropForm α))
   | ⟨φ :: _, ψ⟩ => if φ = ψ then some [] else none
   | ⟨[], _⟩ => none
@@ -1324,12 +1352,14 @@ theorem impRight_seq_axHead_closes_refl [DecidableEq α] (φ : PropForm α) :
 
 /-- Concrete unsound reduction operator on `GenSequent (PropForm ℕ)`: reduces the unprovable
 sequent `[p₀] ⊢ p₁` to the tautologous sequent `[p₀] ⊢ p₀`. -/
+@[expose]
 def unsoundDropPremiseOp : ListRedOp (GenSequent (PropForm ℕ)) :=
   fun s ↦ if s = ⟨[.var 0], .var 1⟩ then some [⟨[.var 0], .var 0⟩] else none
 
 /-- Evaluation of `unsoundDropPremiseOp` on `[p₀] ⊢ p₁`. -/
 @[simp, grind =] theorem unsoundDropPremiseOp_var0_var1 :
-    unsoundDropPremiseOp ⟨[.var 0], .var 1⟩ = some [⟨[.var 0], .var 0⟩] := rfl
+    unsoundDropPremiseOp ⟨[.var 0], .var 1⟩ = some [⟨[.var 0], .var 0⟩] := by
+  simp [unsoundDropPremiseOp]
 
 /-- Negative intended-domain witness: `unsoundDropPremiseOp` is invalid in Milner's proof-search
 machine for `lkConsequence ℕ` over *every* procedure set `P` (even `Set.univ`), because

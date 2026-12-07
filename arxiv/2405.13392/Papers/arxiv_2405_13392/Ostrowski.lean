@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sixin Zhang, "Local convergence of
    simultaneous min-max algorithms to differential equilibrium on Riemannian manifold",
-   arXiv:2405.13392 (v1), https://arxiv.org/abs/2405.13392v1. Original paper copyright (c) 2025
+   arXiv:2405.13392 (v3), https://arxiv.org/abs/2405.13392v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 # Manifold Retractions, Intrinsic Jacobian `DT*`, and the Manifold Ostrowski Theorem
 
 Formalizes Section 3.1 (`subs:spJac`, `eq:intrinsicJac`, `thm:localcvg`) and Appendix G
-(`app:proofoflocalcvg`, `eq:localattraction`, `eqs. (1980), (2007)–(2015)`) of `arXiv:2405.13392v1`:
+(`app:proofoflocalcvg`, `eq:localattraction`, `eqs. (1980), (2007)–(2015)`) of `arXiv:2405.13392v3`:
 
 * `IsManifoldRetraction`: smooth manifold retractions (`Absil–Mahony–Sepulchre Sec. 4.1`),
   concrete instantiations `isManifoldRetraction_add` and `isManifoldRetraction_riemannianExp`,
@@ -77,7 +77,7 @@ variable
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
 
-/-- A **manifold retraction** (`Absil–Mahony–Sepulchre Sec. 4.1`, `arXiv:2405.13392v1` line 472)
+/-- A **manifold retraction** (`Absil–Mahony–Sepulchre Sec. 4.1`, `arXiv:2405.13392v3` line 472)
 assigns to each `x : M` a map `R x : TangentSpace I x → M` satisfying:
 1. `R x 0 = x` (`center`),
 2. `(z : TangentBundle I M) ↦ R z.1 z.2` is `C¹` at `zeroSection E (TangentSpace I) x`,
@@ -294,7 +294,7 @@ theorem differentiableAt_chartRetract_zero [I.Boundaryless]
     DifferentiableAt ℝ (chartRetract I R x₀) (extChartAt I x₀ x₀, 0) :=
   (contDiffAt_chartRetract_zero I hR x₀).differentiableAt one_ne_zero
 
-/-- Equation (2015) of `arXiv:2405.13392v1`: the Fréchet derivative of `chartRetract I R x₀` at
+/-- Equation (2015) of `arXiv:2405.13392v3`: the Fréchet derivative of `chartRetract I R x₀` at
 `(extChartAt I x₀ x₀, 0)` equals `ContinuousLinearMap.fst ℝ E E + ContinuousLinearMap.snd ℝ E E`,
 i.e., `∂R̄/∂u = I` and `∂R̄/∂ξ = I`. -/
 theorem hasFDerivAt_chartRetract_zero [I.Boundaryless]
@@ -434,7 +434,7 @@ variable
   {M₂ : Type*} [TopologicalSpace M₂] [ChartedSpace H₂ M₂]
 
 /-- Simultaneous update rule `T(x, y) = (R₁_x(v₁(x, y)), R₂_y(v₂(x, y)))` on `M₁ × M₂`
-(`arXiv:2405.13392v1` lines 476–478). -/
+(`arXiv:2405.13392v3` lines 476–478). -/
 def simultaneousUpdate
     (R₁ : (x : M₁) → TangentSpace I₁ x → M₁)
     (R₂ : (y : M₂) → TangentSpace I₂ y → M₂)
@@ -1222,7 +1222,7 @@ variable
   [RiemannianBundle (fun y : M₂ ↦ TangentSpace I₂ y)]
   [IsContMDiffRiemannianBundle I₂ 1 E₂ (fun y : M₂ ↦ TangentSpace I₂ y)]
 
-/-- Definition of **local linear convergence** (`arXiv:2405.13392v1`, Section 3.1, lines
+/-- Definition of **local linear convergence** (`arXiv:2405.13392v3`, Section 3.1, lines
 498–506): an update map `T : M₁ × M₂ → M₁ × M₂` with fixed point `zStar` is locally convergent
 with rate `ρ ∈ [0, 1)` if for every `ε ∈ (0, 1 - ρ)` there exist open sets `S'_δ ⊆ S_δ` around
 `zStar` with `S'_δ` geodesically convex and homeomorphic to a ball, `T(S_δ) ⊆ S_δ`, finite
@@ -1316,7 +1316,7 @@ variable
   [RiemannianBundle (fun y : M₂ ↦ TangentSpace I₂ y)]
   [IsContMDiffRiemannianBundle I₂ ∞ E₂ (fun y : M₂ ↦ TangentSpace I₂ y)]
 
-/-- **Manifold Ostrowski Theorem (`thm:localcvg`, `arXiv:2405.13392v1` lines 524–532,
+/-- **Manifold Ostrowski Theorem (`thm:localcvg`, `arXiv:2405.13392v3` lines 524–532,
 Appendix G)**: if `(xStar, yStar)` is a critical point of vector fields `v₁`, `v₂` that are
 continuous on `M₁ × M₂` and differentiable at `(xStar, yStar)`, and the intrinsic Jacobian satisfies
 `opSpectralRadius (dtStar I₁ I₂ v₁ v₂ xStar yStar) < 1`, then for any manifold retractions

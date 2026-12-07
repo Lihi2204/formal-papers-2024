@@ -37,7 +37,7 @@ Grid vertices, valid dynamic-programming subsets `R`, strictly monotone piecewis
 
 * `paperesdistd.tex` (arXiv:2409.19380v1):
   - Section 2, lines 257–301: `N × M` grid vertices `(t_i, z_j)`, piecewise-linear positive-slope
-    homeomorphisms `Γ` on `[0, 1]`, trapezoidal segment energy `\label{E:energy6}`, and total path
+    homeomorphisms `Γ` on `[0, 1]`, trapezoidal segment energy Equation (3), and total path
     energy `E_0(γ)`.
   - Section 2, lines 328–388: valid grid subsets `R` containing corners `(1, 1)` and `(N, M)`,
     restricted chain space `Γ(R)`, active first-coordinate index set `M`, and `R`-adjusted segment
@@ -959,8 +959,9 @@ theorem fullPathEnergy_nonneg {d N M : ℕ} (P₁ : UnitPartition N) (P₂ : Uni
     {R : Finset (Fin N × Fin M)}
     (q₁ : Fin N → EuclideanSpace ℝ (Fin d)) (q₂Interp : ℝ → EuclideanSpace ℝ (Fin d))
     (c : GridChain P₁.hN P₂.hN R) :
-    0 ≤ fullPathEnergy P₁ P₂ q₁ q₂Interp c :=
-  Finset.sum_nonneg fun _ _ ↦ fullSegmentEnergy_nonneg _ _ _ _ _ _
+    0 ≤ fullPathEnergy P₁ P₂ q₁ q₂Interp c := by
+  rw [fullPathEnergy_def P₁ P₂ q₁ q₂Interp c]
+  exact Finset.sum_nonneg fun _ _ ↦ fullSegmentEnergy_nonneg _ _ _ _ _ _
 
 /-- `R`-adjusted total path energy `E_0(γ)` summing `adjSegmentEnergy` across all linear segments
 of `c : GridChain P₁.hN P₂.hN R`. -/
@@ -985,8 +986,9 @@ theorem adjPathEnergy_nonneg {d N M : ℕ} (P₁ : UnitPartition N) (P₂ : Unit
     {R : Finset (Fin N × Fin M)}
     (q₁ : Fin N → EuclideanSpace ℝ (Fin d)) (q₂Interp : ℝ → EuclideanSpace ℝ (Fin d))
     (c : GridChain P₁.hN P₂.hN R) :
-    0 ≤ adjPathEnergy P₁ P₂ q₁ q₂Interp c :=
-  Finset.sum_nonneg fun _ _ ↦ adjSegmentEnergy_nonneg _ _ _ _ _ _ _
+    0 ≤ adjPathEnergy P₁ P₂ q₁ q₂Interp c := by
+  rw [adjPathEnergy_def P₁ P₂ q₁ q₂Interp c]
+  exact Finset.sum_nonneg fun _ _ ↦ adjSegmentEnergy_nonneg _ _ _ _ _ _ _
 
 /-- Whenever every first coordinate `m : Fin N` occurs in `R`, `adjPathEnergy` coincides with
 `fullPathEnergy` on every `c : GridChain P₁.hN P₂.hN R`. -/

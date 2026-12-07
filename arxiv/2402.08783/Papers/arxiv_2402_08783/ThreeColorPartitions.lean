@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ken Ono and Ajit Singh, "Remarks on
-   MacMahon's q-series", arXiv:2402.08783 (v1), https://arxiv.org/abs/2402.08783. Original paper
+   MacMahon's q-series", arXiv:2402.08783 (v2), https://arxiv.org/abs/2402.08783. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ import PaperLib.Combinatorics.Enumerative.PartMultiplicity.DivisorSums
 
 Lean 4 formalization of the part-multiplicity generating function $A_k(q)$ and three-colored
 partition results of Ken Ono and Ajit Singh, *Remarks on MacMahon's $q$-series*
-(`main.tex`, `arXiv:2402.08783v1`), built over `Mathlib`,
+(`main.tex`, `arXiv:2402.08783v2`), built over `Mathlib`,
 `TauCeti`, and `PaperLib`.
 
 ## Main declarations

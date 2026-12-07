@@ -22,13 +22,13 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- Section 4.1 (`\label{sec-2.2.3}`, Eq. 4.2, Eq. `\label{iQMC}`): affine change-of-variables
+- Section 4.1 (Eq. (4.2), Eq. (4.3)): affine change-of-variables
   `affineMap`, `transformedDomain`, `pullbackIntegrand`, `cubeIntegral_eq_transformed_integral`,
   `cubeIntegral_eq_coordTransform_integral`, weighted tensor-product multi-sum `weightedTensorSum`,
   1D Korobov rectangle weights `korobovDirWeight`, repaired tensor-product identity
   `improvedKorobovRule_eq_weightedTensorSum_div_det`, and disproof of the unweighted formulation
   `counterexample_unweighted_iQMC`.
-- Algorithm 4.1 (`\label{alg:3}`, Eq. `\label{eq2.14c}`, Remark 4.1): coordinate projection
+- Algorithm 4.1 (Eq. (4.4), Remark 4.1): coordinate projection
   `dropFirstCoords`, concatenation `prependCoords`, single `m`-step dimension-reduction operator
   `mdiStep`, layer-peeling theorem `weightedTensorSum_append_eq_mdiStep`, low-dimensional base
   routines `mdi1D`, `mdi2D`, `mdi3D`, recursive multilevel algorithm `mdiAlg`, exact correctness
@@ -46,13 +46,13 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-1. In Eq. `\label{iQMC}` (`\widehat{Q}_{n,d}(f) = |A|^{-1} J(g, \Omega)` with unweighted sum
-   `J(g, \Omega)`), omitting the directional 1D quadrature weights `w_{i_r}` of Eq.
-   `\label{eq2.14c}` yields `|A|^{-1} ∑ g(y_s) = (n + n^*) |A|^{-1}` rather than `1` on constant
-   integrands `f = 1` (witnessed by `d = 2, n = 81, a = 4` giving `84 ≠ 1`, and by `d = 3,
-   n = 64, a = 4` with `n^* = 0` giving `256 ≠ 1`). With canonical rectangle weights
-   `korobovDirWeight` (`w_r = L_r / n_r`), `|A|^{-1} ∏ w_r = (∏ n_r)⁻¹ = (n + n^*)⁻¹` holds
-   identically and repairs Eq. `\label{iQMC}`.
+1. In Eq. (4.3) (`\widehat{Q}_{n,d}(f) = |A|^{-1} J(g, \Omega)` with unweighted sum
+   `J(g, \Omega)`), omitting the directional 1D quadrature weights `w_{i_r}` of Eq. (4.4)
+   yields `|A|^{-1} ∑ g(y_s) = (n + n^*) |A|^{-1}` rather than `1` on constant integrands
+   `f = 1` (witnessed by `d = 2, n = 81, a = 4` giving `84 ≠ 1`, and by `d = 3, n = 64, a = 4`
+   with `n^* = 0` giving `256 ≠ 1`). With canonical rectangle weights `korobovDirWeight`
+   (`w_r = L_r / n_r`), `|A|^{-1} ∏ w_r = (∏ n_r)⁻¹ = (n + n^*)⁻¹` holds identically and repairs
+   Eq. (4.3).
 2. In Section 6.1, the narrative states that optimal efficiency occurs at `a = [n^{1/d}]` (the
    integer part of `n^{1/d}`), whereas minimizing the continuous directional iteration count
    `(d - 1) a + n / a^{d-1}` yields `a = n^{1/d}` whenever `n^{1/d}` is an integer (as in Figure 8
@@ -353,7 +353,7 @@ theorem improvedKorobovRule_eq_weightedTensorSum_div_det {d : ℕ} (n : ℕ) {a 
   refine Finset.sum_congr rfl fun s _ ↦ ?_
   rw [← mul_assoc, prod_korobovDirWeight_div_det n ha s, ← korobovTensorGridPoint_eq_gridCoord]
 
-/-- Compiling counterexample disproving the unweighted Eq. `\label{iQMC}` on constant integrand
+/-- Compiling counterexample disproving the unweighted Eq. (4.3) on constant integrand
 `f = fun _ ↦ 1` (at `d = 2, n = 81, a = 4` giving `84 ≠ 1`, and at `d = 3, n = 64, a = 4` with
 `n* = 0` giving `256 ≠ 1`). -/
 theorem counterexample_unweighted_iQMC :
@@ -954,7 +954,7 @@ theorem korobov_continuous_dirIters_eq_iff {d : ℕ} (hd : 2 ≤ d) {n a : ℝ} 
       rw [div_eq_iff hpos.ne', mul_comm, ← hpow', hpow]
     rw [hdiv]; ring
 
-/-- Concrete Figure 8 verification (`\label{fig.8}`, Section 6.1) for `d = 2, n = 100`:
+/-- Concrete Figure 8 verification (Section 6.1) for `d = 2, n = 100`:
 axis counts and totals for `a = 2, 20, 10`, plus unique discrete optimality at `a = 10`. -/
 theorem fig8_iteration_counts_and_unique_min :
     gridCount 100 (korobovVec 2 2) 0 = 2 ∧

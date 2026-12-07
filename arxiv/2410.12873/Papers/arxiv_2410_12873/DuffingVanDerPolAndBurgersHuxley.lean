@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eugene Kogan, "The exact travelling wave
-   solutions of a KPP equation", arXiv:2410.12873 (v1), https://arxiv.org/abs/2410.12873, DOI:
+   solutions of a KPP equation", arXiv:2410.12873 (v8), https://arxiv.org/abs/2410.12873, DOI:
    https://doi.org/10.3390/sym1010000. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,58 +31,58 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 # Generalized Duffing–Van der Pol and Burgers–Huxley Equations
 
 Formalizes Appendices A and B of Eugene Kogan, "The exact travelling wave solutions of a KPP
-equation" (`arXiv:2410.12873v1`):
+equation" (`arXiv:2410.12873v8`):
 
-1. **Appendix A (`\label{kudr}`, `\ref{xxx}`–`\ref{xx}`)**:
-   - First-order phase-plane reduction (`\ref{px}`, `\ref{yyy}`) of the generalized
-     Duffing–Van der Pol equation `X_{tt} + (a - b F_X) X_t = F(X)` (`\ref{xxx}`), showing that
-     `p(X) = b F(X)` (`\ref{zzz}`) solves `p p_X + (a - b F_X) p = F(X)` under `a b = 1`
-     (`\ref{ab}`), and that any trajectory solving `X_t = b F(X)` satisfies `\ref{xxx}`.
-   - Implicit quadrature formula `\ref{i}` (`∫_{X(t₁)}^{X(t₂)} dX / (b F(X)) = t₂ - t₁`) along
+1. **Appendix A (Eqs. (46)–(56))**:
+   - First-order phase-plane reduction (`Eq. (47)`, `Eq. (48)`) of the generalized
+     Duffing–Van der Pol equation `X_{tt} + (a - b F_X) X_t = F(X)` (`Eq. (46)`), showing that
+     `p(X) = b F(X)` (`Eq. (49)`) solves `p p_X + (a - b F_X) p = F(X)` under `a b = 1`
+     (`Eq. (50)`), and that any trajectory solving `X_t = b F(X)` satisfies `Eq. (46)`.
+   - Implicit quadrature formula `Eq. (52)` (`∫_{X(t₁)}^{X(t₂)} dX / (b F(X)) = t₂ - t₁`) along
      non-equilibrium segments.
-   - Kudryashov's specialization (`\ref{xx}`) `X_{tt} + (α + β X^2) X_t = g X - X^3` under the
+   - Kudryashov's specialization (`Eq. (53)`) `X_{tt} + (α + β X^2) X_t = g X - X^3` under the
      fine-tuned friction relation `α = 3 / β - β g / 3`, proving that the exact closed-form
      trajectory `kudryashovSol β g t = √g / √(1 - exp(-2 β g t / 3))` satisfies both the
-     first-order ODE `X' = (β / 3)(g X - X^3)` and the second-order ODE `\ref{xx}` for `t > 0`.
+     first-order ODE `X' = (β / 3)(g X - X^3)` and the second-order ODE `Eq. (53)` for `t > 0`.
 
-2. **Appendix B (`\label{bh}`, `\ref{866c}`–`\ref{8}`)**:
+2. **Appendix B (Eqs. (57)–(60))**:
    - Exact traveling-wave parameters `bhSlope`, `bhWaveSpeed`, phase profile `bhPhase`, and wave
      profile `bhWave` for the generalized Burgers–Huxley PDE
-     `u_t - λ u^n u_x - u_{xx} = u (1 - u^n) (u^n + a)` (`\ref{866c}`).
-   - Verification of the Abel equation of the second kind `\ref{ppc}` on `(0, ∞)`, smoothness,
+     `u_t - λ u^n u_x - u_{xx} = u (1 - u^n) (u^n + a)` (`Eq. (57)`).
+   - Verification of the Abel equation of the second kind `Eq. (58)` on `(0, ∞)`, smoothness,
      strict monotonicity, `(0, 1)` range bounds, boundary limits at `±∞`, first- and second-order
-     traveling-wave ODEs, and the full Burgers–Huxley PDE `\ref{866c}` for
+     traveling-wave ODEs, and the full Burgers–Huxley PDE `Eq. (57)` for
      `TauCeti.PDE.travelingWaveSol (bhWave lam n) (bhWaveSpeed lam n a)`.
    - Specialization at `a = 0` to the generalized Huxley PDE
-     `u_t - λ u^n u_x - u_{xx} = u^{n+1} (1 - u^n)` (`\ref{8}`).
+     `u_t - λ u^n u_x - u_{xx} = u^{n+1} (1 - u^n)` (`Eq. (60)`).
 
 ## Main declarations
 
 * `Papers.arxiv_2410_12873.duffingFirstOrder_of_mul_eq_one`: first-order phase-plane identity
-  (`\ref{yyy}`, `\ref{zzz}`, `\ref{ab}`).
+  (`Eq. (48)`, `Eq. (49)`, `Eq. (50)`).
 * `Papers.arxiv_2410_12873.duffingSecondOrder_of_hasDerivAt`: second-order generalized
-  Duffing–Van der Pol ODE (`\ref{xxx}`).
-* `Papers.arxiv_2410_12873.duffing_quadrature`: quadrature relation (`\ref{i}`).
+  Duffing–Van der Pol ODE (`Eq. (46)`).
+* `Papers.arxiv_2410_12873.duffing_quadrature`: quadrature relation (`Eq. (52)`).
 * `Papers.arxiv_2410_12873.kudryashovSol`,
   `Papers.arxiv_2410_12873.deriv_kudryashovSol`,
   `Papers.arxiv_2410_12873.kudryashovSol_second_order_ode`: Kudryashov's closed-form solution
-  and ODE verifications (`\ref{xx}`).
+  and ODE verifications (`Eq. (53)`).
 * `Papers.arxiv_2410_12873.bhSlope`, `Papers.arxiv_2410_12873.bhWaveSpeed`,
   `Papers.arxiv_2410_12873.bhPhase`, `Papers.arxiv_2410_12873.bhWave`: Burgers–Huxley
-  traveling-wave carriers (`\ref{kkkc}`, `\ref{kkk}`, `\ref{pmx}`, `\ref{mm}`).
+  traveling-wave carriers (`Eq. (59)`, `Eq. (26)`, `Eq. (24)`, `Eq. (27)`).
 * `Papers.arxiv_2410_12873.bhPhase_abel_ode`,
   `Papers.arxiv_2410_12873.bhWave_second_order_ode`,
   `Papers.arxiv_2410_12873.bhWave_burgersHuxley_pde`,
   `Papers.arxiv_2410_12873.bhWave_huxley_pde`: Abel ODE, traveling-wave ODE, generalized
-  Burgers–Huxley PDE (`\ref{866c}`), and generalized Huxley PDE (`\ref{8}`).
+  Burgers–Huxley PDE (`Eq. (57)`), and generalized Huxley PDE (`Eq. (60)`).
 
 ## Source correspondence
 
-* Appendix A (`\label{kudr}`, `\ref{xxx}`–`\ref{xx}`, lines 414–485):
+* Appendix A (Eqs. (46)–(56), lines 414–485):
   `duffingFirstOrder_of_mul_eq_one`, `duffingSecondOrder_of_hasDerivAt`, `duffing_quadrature`,
   `kudryashovSol`, `deriv_kudryashovSol`, `kudryashovSol_second_order_ode`,
   `tendsto_kudryashovSol_atTop`.
-* Appendix B (`\label{bh}`, `\ref{866c}`–`\ref{8}`, lines 490–524):
+* Appendix B (Eqs. (57)–(60), lines 490–524):
   `bhSlope`, `bhWaveSpeed`, `bhPhase`, `bhPhase_zero`, `bhPhase_one`, `bhWave`, `bhSlope_pos`,
   `bhSlope_quad`, `bhPhase_abel_ode`, `contDiff_bhWave`, `bhWave_mem_Ioo`, `strictAnti_bhWave`,
   `tendsto_bhWave_atBot`, `tendsto_bhWave_atTop`, `deriv_bhWave`, `bhWave_second_order_ode`,
@@ -100,7 +100,7 @@ noncomputable section
 
 /-! ### Appendix A: Generalized Duffing–Van der Pol equation -/
 
-/-- First-order reduction (`\ref{px}`, `\ref{yyy}`, `\ref{zzz}`, `\ref{ab}`): if `p = b • F` and
+/-- First-order reduction (`Eq. (47)`, `Eq. (48)`, `Eq. (49)`, `Eq. (50)`): if `p = b • F` and
 `a * b = 1`, then `p(X) p'(X) + (a - b F'(X)) p(X) = F(X)` at every point where `F` is
 differentiable. -/
 theorem duffingFirstOrder_of_mul_eq_one {F p : ℝ → ℝ} {a b X : ℝ}
@@ -114,7 +114,7 @@ theorem duffingFirstOrder_of_mul_eq_one {F p : ℝ → ℝ} {a b X : ℝ}
       = (a * b) * F X := by ring
     _ = F X := by rw [hab, one_mul]
 
-/-- Second-order generalized Duffing–Van der Pol trajectory (`\ref{xxx}`): if `a * b = 1` and
+/-- Second-order generalized Duffing–Van der Pol trajectory (`Eq. (46)`): if `a * b = 1` and
 `X'(t) = b F(X(t))` everywhere with `F` differentiable along `X`, then `X` satisfies
 `X''(t) + (a - b F'(X(t))) X'(t) = F(X(t))` for all `t`. -/
 theorem duffingSecondOrder_of_hasDerivAt {F X : ℝ → ℝ} {a b : ℝ} (hab : a * b = 1)
@@ -131,7 +131,7 @@ theorem duffingSecondOrder_of_hasDerivAt {F X : ℝ → ℝ} {a b : ℝ} (hab : 
       = (a * b) * F (X t) := by ring
     _ = F (X t) := by rw [hab, one_mul]
 
-/-- Quadrature formula (`\ref{i}`) for a trajectory satisfying `X'(t) = b F(X(t)) ≠ 0` on
+/-- Quadrature formula (`Eq. (52)`) for a trajectory satisfying `X'(t) = b F(X(t)) ≠ 0` on
 `[[t₁, t₂]]`: integrating `(b F(X))⁻¹` from `X(t₁)` to `X(t₂)` recovers the elapsed time
 `t₂ - t₁`. -/
 theorem duffing_quadrature {F X : ℝ → ℝ} {b t₁ t₂ : ℝ}
@@ -152,7 +152,7 @@ theorem duffing_quadrature {F X : ℝ → ℝ} {b t₁ t₂ : ℝ}
   rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_const,
     smul_eq_mul, mul_one]
 
-/-- Kudryashov's exact trajectory (`\ref{xx}`, line 484) for the Duffing–Van der Pol equation
+/-- Kudryashov's exact trajectory (`Eq. (53)`, line 484) for the Duffing–Van der Pol equation
 `X_{tt} + (α + β X^2) X_t = g X - X^3` at `α = 3 / β - β g / 3`. -/
 def kudryashovSol (β g t : ℝ) : ℝ :=
   Real.sqrt g / Real.sqrt (1 - Real.exp (-2 * β * g * t / 3))
@@ -220,7 +220,7 @@ theorem deriv_kudryashovSol {β g t : ℝ} (hβ : 0 < β) (hg : 0 < g) (ht : 0 <
       (β / 3) * (g * kudryashovSol β g t - kudryashovSol β g t ^ 3) :=
   (hasDerivAt_kudryashovSol hβ hg ht).deriv
 
-/-- Second-order Duffing–Van der Pol ODE (`\ref{xx}`, lines 468–485): for `β > 0`, `g > 0`, and
+/-- Second-order Duffing–Van der Pol ODE (`Eq. (53)`, lines 468–485): for `β > 0`, `g > 0`, and
 `α = 3 / β - β * g / 3`, `kudryashovSol β g` satisfies
 `X''(t) + (α + β X(t)^2) X'(t) = g X(t) - X(t)^3` for all `t > 0`. -/
 theorem kudryashovSol_second_order_ode {α β g t : ℝ} (hβ : 0 < β) (hg : 0 < g)
@@ -250,7 +250,7 @@ theorem kudryashovSol_second_order_ode {α β g t : ℝ} (hβ : 0 < β) (hg : 0 
   field_simp [hβ_ne]
   ring
 
-/-- Infinite-future limit (`t → +∞`) of Kudryashov's trajectory (`\ref{xx}`, lines 463 & 484):
+/-- Infinite-future limit (`t → +∞`) of Kudryashov's trajectory (`Eq. (53)`, lines 463 & 484):
 `kudryashovSol β g t → √g`, the positive potential minimum of `F(X) = g X - X^3`. -/
 theorem tendsto_kudryashovSol_atTop {β g : ℝ} (hβ : 0 < β) (hg : 0 < g) :
     Tendsto (kudryashovSol β g) atTop (𝓝 (Real.sqrt g)) := by
@@ -275,7 +275,7 @@ theorem tendsto_kudryashovSol_atTop {β g : ℝ} (hβ : 0 < β) (hg : 0 < g) :
 
 /-! ### Appendix B: Generalized Burgers–Huxley and Huxley equations -/
 
-/-- Positive root `P` (`\ref{kkkc}`, line 516) of `(n + 1) P^2 + λ P = 1` governing the phase
+/-- Positive root `P` (`Eq. (59)`, line 516) of `(n + 1) P^2 + λ P = 1` governing the phase
 profile of the generalized Burgers–Huxley traveling wave. -/
 def bhSlope (lam n : ℝ) : ℝ :=
   (Real.sqrt (lam ^ 2 + 4 * (n + 1)) - lam) / (2 * (n + 1))
@@ -285,7 +285,7 @@ theorem bhSlope_def (lam n : ℝ) :
     bhSlope lam n = (Real.sqrt (lam ^ 2 + 4 * (n + 1)) - lam) / (2 * (n + 1)) := by
   rfl
 
-/-- Wave speed `c = P + a / P` (`\ref{kkk}`, line 230 & 512) of the generalized Burgers–Huxley
+/-- Wave speed `c = P + a / P` (`Eq. (26)`, line 230 & 512) of the generalized Burgers–Huxley
 traveling wave. -/
 def bhWaveSpeed (lam n a : ℝ) : ℝ :=
   bhSlope lam n + a / bhSlope lam n
@@ -295,7 +295,7 @@ theorem bhWaveSpeed_def (lam n a : ℝ) :
     bhWaveSpeed lam n a = bhSlope lam n + a / bhSlope lam n := by
   rfl
 
-/-- Phase-plane profile `p(u) = P u (u^n - 1)` (`\ref{pmx}`, line 220 & 511) for the generalized
+/-- Phase-plane profile `p(u) = P u (u^n - 1)` (`Eq. (24)`, line 220 & 511) for the generalized
 Burgers–Huxley Abel equation. -/
 def bhPhase (lam n u : ℝ) : ℝ :=
   bhSlope lam n * u * (u ^ n - 1)
@@ -311,17 +311,17 @@ theorem bhPhase_apply (lam n u : ℝ) :
     bhPhase lam n u = bhSlope lam n * u * (u ^ n - 1) := by
   rfl
 
-/-- Right equilibrium boundary condition `p(0) = 0` (`\ref{bmp}`) for `bhPhase`. -/
+/-- Right equilibrium boundary condition `p(0) = 0` (`Eq. (11)`) for `bhPhase`. -/
 theorem bhPhase_zero (lam n : ℝ) : bhPhase lam n 0 = 0 := by
   rw [bhPhase_apply]
   ring
 
-/-- Left equilibrium boundary condition `p(1) = 0` (`\ref{bmp}`) for `bhPhase`. -/
+/-- Left equilibrium boundary condition `p(1) = 0` (`Eq. (11)`) for `bhPhase`. -/
 theorem bhPhase_one (lam n : ℝ) : bhPhase lam n 1 = 0 := by
   rw [bhPhase_apply, Real.one_rpow]
   ring
 
-/-- Exact traveling-wave profile `u(ξ) = (exp(n P ξ) + 1)^{-1/n}` (`\ref{mm}`, line 235 & 512) for
+/-- Exact traveling-wave profile `u(ξ) = (exp(n P ξ) + 1)^{-1/n}` (`Eq. (27)`, line 235 & 512) for
 the generalized Burgers–Huxley equation. -/
 def bhWave (lam n ξ : ℝ) : ℝ :=
   (Real.exp (n * bhSlope lam n * ξ) + 1) ^ (-(1 / n))
@@ -374,7 +374,7 @@ private lemma hasDerivAt_bhPhase (lam n : ℝ) {u : ℝ} (hu : 0 < u) :
     (hrpow.sub (hasDerivAt_id u)).const_mul (bhSlope lam n)
   exact hdiff.congr_of_eventuallyEq heq
 
-/-- Abel equation of the second kind (`\ref{ppc}`, line 509): for `n > 0` and `u > 0`,
+/-- Abel equation of the second kind (`Eq. (58)`, line 509): for `n > 0` and `u > 0`,
 `p(u) = bhPhase lam n u` solves `p p_u + λ u^n p + c p = u (u^n - 1) (u^n + a)` with
 `c = bhWaveSpeed lam n a`. -/
 theorem bhPhase_abel_ode (lam : ℝ) {n u : ℝ} (a : ℝ) (hn : 0 < n) (hu : 0 < u) :
@@ -519,7 +519,7 @@ theorem bhWave_second_order_ode (lam : ℝ) {n : ℝ} (a : ℝ) (hn : 0 < n) (ξ
     _ = bhWave lam n ξ * (bhWave lam n ξ ^ n - 1) * (bhWave lam n ξ ^ n + a) :=
           bhPhase_abel_ode lam a hn hu_pos
 
-/-- Exact traveling-wave solution of the generalized Burgers–Huxley PDE (`\ref{866c}`, line 497):
+/-- Exact traveling-wave solution of the generalized Burgers–Huxley PDE (`Eq. (57)`, line 497):
 for `n > 0` and any `a ∈ ℝ` (in particular `a ≥ 0`),
 `U(t, x) = TauCeti.PDE.travelingWaveSol (bhWave lam n) (bhWaveSpeed lam n a) t x`
 satisfies `U_t - λ U^n U_x - U_{xx} = U (1 - U^n) (U^n + a)` for all `t, x ∈ ℝ`. -/
@@ -553,7 +553,7 @@ theorem bhWave_burgersHuxley_pde (lam : ℝ) {n : ℝ} (a : ℝ) (hn : 0 < n) (t
   have hode := bhWave_second_order_ode lam a hn ξ
   linarith
 
-/-- Specialization at `a = 0` to the generalized Huxley PDE (`\ref{8}`, line 522): for `n > 0`,
+/-- Specialization at `a = 0` to the generalized Huxley PDE (`Eq. (60)`, line 522): for `n > 0`,
 `U(t, x) = TauCeti.PDE.travelingWaveSol (bhWave lam n) (bhSlope lam n) t x` satisfies
 `U_t - λ U^n U_x - U_{xx} = U^{n+1} (1 - U^n)` for all `t, x ∈ ℝ`. -/
 theorem bhWave_huxley_pde (lam : ℝ) {n : ℝ} (hn : 0 < n) (t x : ℝ) :

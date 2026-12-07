@@ -107,7 +107,7 @@ $\mathrm{diag}(\widetilde{\beta}_t(x))^{-1}\widetilde{\beta}_k(x) = \mathrm{diag
     `Papers.arxiv_2405_08635.tendsto_dpaIter_snd_of_sol_fst`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_08635
 
@@ -120,6 +120,7 @@ noncomputable section
 
 /-- The subset $\mathbb{R}_{\neq 0}^M$ of `EuclideanSpace ℝ (Fin M)` consisting of vectors whose
 coordinates are all nonzero. -/
+@[expose]
 def nonzeroVec (M : ℕ) : Set (EuclideanSpace ℝ (Fin M)) :=
   {x | ∀ j, x j ≠ 0}
 
@@ -132,6 +133,7 @@ theorem mem_nonzeroVec_iff {M : ℕ} {x : EuclideanSpace ℝ (Fin M)} :
 
 /-- The linear endomorphism of `EuclideanSpace ℝ (Fin M)` given by multiplication by the diagonal
 matrix $\mathrm{diag}(u)$. -/
+@[expose]
 def diagLin {M : ℕ} (u : EuclideanSpace ℝ (Fin M)) :
     EuclideanSpace ℝ (Fin M) →ₗ[ℝ] EuclideanSpace ℝ (Fin M) :=
   Matrix.toEuclideanLin (Matrix.diagonal u.ofLp)
@@ -142,6 +144,7 @@ theorem diagLin_def {M : ℕ} (u : EuclideanSpace ℝ (Fin M)) :
 
 /-- The linear endomorphism of `EuclideanSpace ℝ (Fin M)` given by multiplication by the matrix
 inverse $\mathrm{diag}(u)^{-1}$. -/
+@[expose]
 def diagInvLin {M : ℕ} (u : EuclideanSpace ℝ (Fin M)) :
     EuclideanSpace ℝ (Fin M) →ₗ[ℝ] EuclideanSpace ℝ (Fin M) :=
   Matrix.toEuclideanLin (Matrix.diagonal u.ofLp)⁻¹
@@ -199,6 +202,7 @@ theorem diagInvLin_self_apply {M : ℕ} {u : EuclideanSpace ℝ (Fin M)}
 /-- Structural condition stating that each operator $\beta_k(x, y)$ ($k \in \{1, \dots, W\}$) acts
 linearly on $y$ via multiplication by the nonsingular diagonal matrix
 $\mathrm{diag}(\widetilde{\beta}_k(x))$ with $\widetilde{\beta}_k(x) \in \mathbb{R}_{\neq 0}^M$. -/
+@[expose]
 def IsDiagLinearSecond {M W : ℕ}
     (β : Fin W → EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (βTilde : Fin W → EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M)) : Prop :=
@@ -223,6 +227,7 @@ theorem isDiagLinearSecond_iff {M W : ℕ}
 /-- A vector $v \in \mathbb{R}^M$ is a descent direction for $g : \mathbb{R}^M \to \mathbb{R}$ at
 $x \in \mathbb{R}^M$ if $g$ is Fréchet differentiable at $x$ and $\langle \nabla g(x), v \rangle
 < 0$. -/
+@[expose]
 def IsDescentDirection {M : ℕ} (g : EuclideanSpace ℝ (Fin M) → ℝ)
     (x v : EuclideanSpace ℝ (Fin M)) : Prop :=
   DifferentiableAt ℝ g x ∧ inner ℝ (gradient g x) v < 0
@@ -290,6 +295,7 @@ theorem not_isDescentDirection_zero {M : ℕ} (g : EuclideanSpace ℝ (Fin M) �
 
 /-- The half-squared Euclidean residual objective $g(x) = \frac{1}{2}\|u - f(x)\|^2$ associated
 with an operator $f : \mathbb{R}^M \to \mathbb{R}^N$ and target vector $u \in \mathbb{R}^N$. -/
+@[expose]
 def residualLeastSquares {M N : ℕ}
     (f : EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin N))
     (u : EuclideanSpace ℝ (Fin N)) (x : EuclideanSpace ℝ (Fin M)) : ℝ :=
@@ -332,6 +338,7 @@ theorem residualLeastSquares_eq_zero_iff {M N : ℕ}
 /-- Literal everywhere descent-pair predicate requiring $u - f(x)$ to be a descent direction for
 $\frac{1}{2}\|u - f(\cdot)\|^2$ at every $x \in \mathbb{R}^M$ without excluding solutions of
 $f(x) = u$. -/
+@[expose]
 def IsEverywhereDescentPair {M : ℕ} (f : EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (u : EuclideanSpace ℝ (Fin M)) : Prop :=
   ∀ x, IsDescentDirection (residualLeastSquares f u) x (u - f x)
@@ -363,6 +370,7 @@ theorem not_isEverywhereDescentPair_of_eq {M : ℕ}
 /-- A self-map $f : \mathbb{R}^M \to \mathbb{R}^M$ and target $u \in \mathbb{R}^M$ form a descent
 pair on $\mathbb{R}^M$ if $\frac{1}{2}\|u - f(\cdot)\|^2$ is differentiable everywhere and
 $u - f(x)$ is a descent direction at every non-solution $x$ ($f(x) \neq u$). -/
+@[expose]
 def IsDescentPair {M : ℕ} (f : EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (u : EuclideanSpace ℝ (Fin M)) : Prop :=
   (∀ x, DifferentiableAt ℝ (residualLeastSquares f u) x) ∧
@@ -385,6 +393,7 @@ theorem isDescentPair_iff {M : ℕ}
 /-- Domain-localized descent-pair predicate on $U \subseteq \mathbb{R}^M$: the residual objective
 $\frac{1}{2}\|u - f(\cdot)\|^2$ is differentiable at every $x \in U$, and $u - f(x)$ is a descent
 direction at every $x \in U$ with $f(x) \neq u$. -/
+@[expose]
 def IsDescentPairOn {M : ℕ} (U : Set (EuclideanSpace ℝ (Fin M)))
     (f : EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (u : EuclideanSpace ℝ (Fin M)) : Prop :=
@@ -413,6 +422,7 @@ theorem isDescentPairOn_univ_iff {M : ℕ}
 /-- Pivot-normalized ratio operator
 $f_k(x) = \mathrm{diag}(\widetilde{\beta}_t(x))^{-1}\widetilde{\beta}_k(x)$ for pivot index $t$ and
 equation index $k$. -/
+@[expose]
 def ratioOp {M W : ℕ} (βTilde : Fin W → EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (t k : Fin W) (x : EuclideanSpace ℝ (Fin M)) : EuclideanSpace ℝ (Fin M) :=
   diagInvLin (βTilde t x) (βTilde k x)
@@ -439,6 +449,7 @@ theorem ratioOp_apply_of_mem_nonzeroVec {M W : ℕ}
 
 /-- Pivot-normalized target vector $u^k = \mathrm{diag}(b^t)^{-1} b^k$ for pivot index $t$ and
 equation index $k$. -/
+@[expose]
 def ratioTarget {M W : ℕ} (b : Fin W → EuclideanSpace ℝ (Fin M)) (t k : Fin W) :
     EuclideanSpace ℝ (Fin M) :=
   diagInvLin (b t) (b k)
@@ -474,6 +485,7 @@ theorem ratioOp_self_eq_ratioTarget_self {M W : ℕ}
 $b^t \in \mathbb{R}_{\neq 0}^M$, each non-pivot ratio pair $(f_k, u^k)$ ($k \neq t$) is a descent
 pair on $U$, and for every $x \in U$ and every $k$, $(\beta_k(x, \cdot), b^k)$ is a descent pair on
 $U$. -/
+@[expose]
 def IsRatioDescentFamilyOn {M W : ℕ} (U : Set (EuclideanSpace ℝ (Fin M)))
     (β : Fin W → EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (βTilde : Fin W → EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
@@ -600,6 +612,7 @@ theorem exists_nonzeroVec_sol_iff_forall_ratioOp_eq {M W : ℕ}
 /-- Summed least-squares objective
 $\sum_{k \neq t} \frac{1}{2}\|\mathrm{diag}(\widetilde{\beta}_t(x))^{-1}\widetilde{\beta}_k(x) -
 \mathrm{diag}(b^t)^{-1}b^k\|^2$ associated with the reduced $x$-system. -/
+@[expose]
 def ratioLeastSquaresSum {M W : ℕ}
     (βTilde : Fin W → EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (b : Fin W → EuclideanSpace ℝ (Fin M)) (t : Fin W)
@@ -664,6 +677,7 @@ theorem isMinOn_ratioLeastSquaresSum_iff {M W : ℕ} {U : Set (EuclideanSpace �
 
 /-- Single inner $x$-update of the Descent Pairs Algorithm at equation index $q \in \{1, \dots, W\}$
 with relaxation parameter $\lambda_x \in \mathbb{R}$. -/
+@[expose]
 def dpaXInnerStep {M W : ℕ} (βTilde : Fin W → EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (b : Fin W → EuclideanSpace ℝ (Fin M)) (t : Fin W) (lamX : ℝ) (q : Fin W)
     (x : EuclideanSpace ℝ (Fin M)) : EuclideanSpace ℝ (Fin M) :=
@@ -685,6 +699,7 @@ theorem dpaXInnerStep_apply {M W : ℕ}
       x j + lamX * (ratioTarget b t q j - ratioOp βTilde t q x j) := by simp [dpaXInnerStep]
 
 /-- Full sequential inner $x$-sweep of the Descent Pairs Algorithm over $q = 0, \dots, W - 1$. -/
+@[expose]
 def dpaXSweep {M W : ℕ} (βTilde : Fin W → EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (b : Fin W → EuclideanSpace ℝ (Fin M)) (t : Fin W) (lamX : ℝ)
     (x : EuclideanSpace ℝ (Fin M)) : EuclideanSpace ℝ (Fin M) :=
@@ -713,6 +728,7 @@ theorem dpaXSweep_zero_lamX {M W : ℕ}
 
 /-- Single inner $y$-update of the Descent Pairs Algorithm at equation index $q \in \{1, \dots, W\}$
 given the updated vector $x^{\ell + 1}$ and relaxation parameter $\lambda_y \in \mathbb{R}$. -/
+@[expose]
 def dpaYInnerStep {M W : ℕ}
     (β : Fin W → EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (xNext : EuclideanSpace ℝ (Fin M)) (b : Fin W → EuclideanSpace ℝ (Fin M))
@@ -735,6 +751,7 @@ theorem dpaYInnerStep_apply {M W : ℕ}
   simp [dpaYInnerStep]
 
 /-- Full sequential inner $y$-sweep of the Descent Pairs Algorithm over $q = 0, \dots, W - 1$. -/
+@[expose]
 def dpaYSweep {M W : ℕ}
     (β : Fin W → EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (xNext : EuclideanSpace ℝ (Fin M)) (b : Fin W → EuclideanSpace ℝ (Fin M))
@@ -777,6 +794,7 @@ theorem dpaYSweep_zero_lamY {M W : ℕ}
 
 /-- One full outer iteration $(x^\ell, y^\ell) \mapsto (x^{\ell + 1}, y^{\ell + 1})$ of the Descent
 Pairs Algorithm. -/
+@[expose]
 def dpaStep {M W : ℕ}
     (β : Fin W → EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (βTilde : Fin W → EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
@@ -814,6 +832,7 @@ theorem dpaStep_snd {M W : ℕ}
 
 /-- Sequence of iterates $(x^\ell, y^\ell)_{\ell \in \mathbb{N}}$ generated by the Descent Pairs
 Algorithm starting from $p_0 = (x^0, y^0)$. -/
+@[expose]
 def dpaIter {M W : ℕ}
     (β : Fin W → EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (βTilde : Fin W → EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))

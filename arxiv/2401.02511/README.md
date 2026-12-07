@@ -1,5 +1,7 @@
 # Gain Scheduling with a Neural Operator for a Transport PDE with Nonlinear Recirculation (`arXiv:2401.02511v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Maxence Lamarque, Luke Bhan, Rafael Vazquez, and Miroslav Krstic, *Gain Scheduling with a Neural Operator for a Transport PDE with Nonlinear Recirculation* (`arXiv:2401.02511v1`), inside `namespace Papers.arxiv_2401_02511`.
 
 ## Source & Attribution

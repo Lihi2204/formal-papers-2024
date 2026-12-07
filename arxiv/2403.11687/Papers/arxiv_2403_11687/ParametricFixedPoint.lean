@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Riccardo Grazzi, Massimiliano Pontil, and Saverio Salzo, "Nonsmooth Implicit Differentiation:
-Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v1),
-https://arxiv.org/abs/2403.11687v1. Original paper copyright (c) 2024 the authors, licensed under
+Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v3),
+https://arxiv.org/abs/2403.11687v3. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -19,7 +19,7 @@ the implicit and fixed-point conservative derivatives $\D{w}^{\imp}(\lambda)$ \e
 $\D{w}^{\fix}(\lambda)$ \eqref{eq:Jfix}, their inclusion and path differentiability, the global
 piecewise Lipschitz excess bound at $w(\lambda)$ (`lm:glolipphi`), finite-sum conservative
 derivative preservation (`rm:sumphi`), and the sup-norm bounds (`lm:Jimpfixbound`) for
-`arXiv:2403.11687v1` (Section 3 and Appendix B).
+`arXiv:2403.11687v3` (Section 3 and Appendix B).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ derivative preservation (`rm:sumphi`), and the sup-norm bounds (`lm:Jimpfixbound
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.11687v1`):
+- `main.tex` (`arXiv:2403.11687v3`):
   - Assumption `ass:lipsel` (lines 330–343): `Papers.arxiv_2403_11687.AssLipsel`.
   - Equations \eqref{eq:Jimp}--\eqref{eq:Jfix} (lines 352–364):
     `Papers.arxiv_2403_11687.AssLipsel.impConservativeDeriv`,

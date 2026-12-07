@@ -1,14 +1,16 @@
 # Half-Space Separation in Monophonic Convexity
 
-Lean 4 formalization of Mohammed Elaroussi, Lhouari Nourine, and Simon Vilmin, *"Half-space separation in monophonic convexity"* (`arXiv:2404.17564v1`, submitted 2024-04-26).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mohammed Elaroussi, Lhouari Nourine, and Simon Vilmin, *"Half-space separation in monophonic convexity"* (`arXiv:2404.17564v3`, submitted 2024-04-26).
 
 ## Formalization Notes
 
-The notes below record verified mathematical discrepancies found in the compiled LaTeX source `content.tex` (`arXiv:2404.17564v1`, submitted 2024-04-26) under the paper's standing assumptions, together with compiling counterexamples and amended statements in Lean 4.
+The notes below record verified mathematical discrepancies found in the compiled LaTeX source `content.tex` (`arXiv:2404.17564v3`, submitted 2024-04-26) under the paper's standing assumptions, together with compiling counterexamples and amended statements in Lean 4.
 
 ### 1. Empty-Boundary Edge Case in Lemma 5(2)
 
-- **Source location**: `content.tex` (`arXiv:2404.17564v1`), §3.3, Lemma 5, line 453 and proof lines 473–476.
+- **Source location**: `content.tex` (`arXiv:2404.17564v3`), §3.3, Lemma 5, line 453 and proof lines 473–476.
 - **Original claim**: For a connected graph $G$ and disjoint, linked, saturated subsets $A, B \subseteq V(G)$, item (2) states unconditionally that
   $$F(A, \overline{A}) = F(A, N(A \cup B)) \text{ is a clique.}$$
 - **Note**: When $A \cup B = V(G)$ (so $N(A \cup B) = \emptyset$), one has $F(A, N(A \cup B)) = A \cap N[\emptyset] = \emptyset$, whereas $A$ and $B$ are linked, so there exist $a \in A$ and $b \in B \subseteq \overline{A}$ with $ab \in E(G)$, giving $a \in F(A, \overline{A}) \neq \emptyset$. In general, $\overline{A} = B \cup \overline{A \cup B}$ gives $F(A, \overline{A}) = F(A, B) \cup F(A, N(A \cup B))$, and the inclusion $F(A, B) \subseteq F(A, N(A \cup B))$ relies on choosing at least one vertex $v \in N(A \cup B)$ adjacent to all of $F(A, B)$ by the first part of Lemma 5. The clique conclusion $F(A, \overline{A})$ being a clique remains true unconditionally, because $B \cup N(A \cup B)$ is nonempty and connected in $G - A$ even when $N(A \cup B) = \emptyset$.
@@ -22,7 +24,7 @@ The notes below record verified mathematical discrepancies found in the compiled
 - **Title**: *Half-space separation in monophonic convexity*
 - **Author(s)**: Mohammed Elaroussi, Lhouari Nourine, Simon Vilmin
 - **Copyright**: Copyright © 2024 Mohammed Elaroussi, Lhouari Nourine, Simon Vilmin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.17564 (`arXiv:2404.17564v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2404.17564 (`arXiv:2404.17564v3`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

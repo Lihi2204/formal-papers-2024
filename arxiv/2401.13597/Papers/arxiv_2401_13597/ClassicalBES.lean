@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timo Eckhardt, David J. Pym,
-   "Base-extension Semantics for Modal Logic", arXiv:2401.13597 (v1),
+   "Base-extension Semantics for Modal Logic", arXiv:2401.13597 (v2),
    https://arxiv.org/abs/2401.13597. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Tauto
 
 Formalization of classical propositional base-extension semantics under standard Lean axioms,
 following Sandqvist and Makinson as presented in Section 2 of Eckhardt and Pym,
-*Base-extension Semantics for Modal Logic* (`arXiv:2401.13597v1`).
+*Base-extension Semantics for Modal Logic* (`arXiv:2401.13597v2`).
 
 Propositional formulas reuse `PropForm At` (`var`, `bot`, `imp`), on which validity at a base
 (`ClassicalValidAt`), consequence (`ClassicalEntailsAt`), global validity (`ClassicalValid`),

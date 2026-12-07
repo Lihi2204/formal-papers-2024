@@ -23,7 +23,7 @@ import TauCeti.RingTheory.KrullDimension.Regular
 /-!
 # Multi-Index Filtrations and Limit Stabilization Along Iterated Embedded Blowups
 
-This module formalizes Section 2 (`\label{result}`) of Némethi and Veys on multi-index filtrations
+This module formalizes Section 2 of Némethi and Veys on multi-index filtrations
 associated with a reduced Weil divisor $(S, o) \subset (X, o)$ on a normal singularity of
 dimension $\ge 2$, the iterated blowup tower $X_m \to \dots \to X_0 \to X$ along the centers
 $C_i = E_{i, m} \cap \widetilde{S_{j(i)}}$, and the stabilization theorem
@@ -49,34 +49,33 @@ $\lim_{m \to \infty} \mathcal{F}_{I, m} = \mathcal{G}_I$.
   $\lim_m \mathcal{F}_{I, m}$, together with their $\mathbb{Z}^I$-indexed extensions.
 * `Papers.«arxiv-2405.10898».EmbeddedResolutionTower.centerVal_eq_intersectionMult`,
   `Papers.«arxiv-2405.10898».EmbeddedResolutionTower.intersectionMult_pullback_independent`:
-  Lemma 2.4 (`\label{lemma}`), identifying $\mathrm{val}_{C_i}(\bar{f})$ with
+  Lemma 3.2, identifying $\mathrm{val}_{C_i}(\bar{f})$ with
   $\mathrm{mult}_{C_i}(\mathrm{div}(\pi_m^* f), \widetilde{S_{j(i)}})$ independently of $m$.
 * `Papers.«arxiv-2405.10898».EmbeddedResolutionTower.filtrationF_le_filtrationG`: the inclusion
   $\mathcal{F}_{I, m}(\ell) \subseteq \mathcal{G}_I(\ell)$ for every $m$ and $\ell$.
-* `Papers.«arxiv-2405.10898».EmbeddedResolutionTower.filtrationG_le_filtrationF_sup`: Claim 2.5
-  (`\label{claim}`), proving $\mathcal{G}_I(\ell) \subseteq \mathcal{F}_{I, M}(\ell)$ for
-  $M = \max_{i \in I} \ell_i$.
+* `Papers.«arxiv-2405.10898».EmbeddedResolutionTower.filtrationG_le_filtrationF_sup`: Claim 3.3,
+  proving $\mathcal{G}_I(\ell) \subseteq \mathcal{F}_{I, M}(\ell)$ for $M = \max_{i \in I} \ell_i$.
 * `Papers.«arxiv-2405.10898».EmbeddedResolutionTower.filtrationF_stabilizes`,
-  `Papers.«arxiv-2405.10898».EmbeddedResolutionTower.limitFiltration_eq_filtrationG`: Theorem 2.3
-  (`\label{th:1}`), proving $\mathcal{F}_{I, m}(\ell) = \mathcal{F}_{I, M}(\ell)$ for all
-  $m \ge M$ and $\lim_m \mathcal{F}_{I, m} = \mathcal{G}_I$.
+  `Papers.«arxiv-2405.10898».EmbeddedResolutionTower.limitFiltration_eq_filtrationG`: Theorem 3.1,
+  proving $\mathcal{F}_{I, m}(\ell) = \mathcal{F}_{I, M}(\ell)$ for all $m \ge M$ and
+  $\lim_m \mathcal{F}_{I, m} = \mathcal{G}_I$.
 * `Papers.«arxiv-2405.10898».affinePlaneTower`: concrete scheme-theoretic instantiation on
   $\mathbb{A}^2_{\mathbb{Q}}$ with a coordinate axis divisor and its iterated blowups,
   establishing joint non-vacuity of `EmbeddedResolutionTower`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.10898`, Section `\label{result}`):
+* `main.tex` (`arXiv:2405.10898`, Section 2):
   * Subsection 2.1 (Setup): `EmbeddedResolutionTower`, `affinePlaneTower`.
   * Subsection 2.2 (The filtrations): `excVal`, `centerVal`, `filtrationGBar`, `filtrationG`,
     `filtrationF`, `filtrationF_mono`.
-  * Subsection 2.3 (Limit filtrations): `centerVal_eq_intersectionMult` (`\label{lemma}`),
-    `filtrationF_le_filtrationG`, `filtrationG_le_filtrationF_sup` (`\label{claim}`),
-    `filtrationF_stabilizes` (`\label{th:1}` (1)), `limitFiltration_eq_filtrationG`
-    (`\label{th:1}` (2)).
+  * Subsection 2.3 (Limit filtrations): `centerVal_eq_intersectionMult` (Lemma 3.2),
+    `filtrationF_le_filtrationG`, `filtrationG_le_filtrationF_sup` (Claim 3.3),
+    `filtrationF_stabilizes` (Theorem 3.1 (1)), `limitFiltration_eq_filtrationG`
+    (Theorem 3.1 (2)).
 -/
 
-@[expose] public section
+public section
 
 open AlgebraicGeometry CategoryTheory IsLocalRing Order TopologicalSpace
 open TauCeti TauCeti.AlgebraicGeometry
@@ -172,8 +171,9 @@ structure EmbeddedResolutionTower {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoet
   proj : ∀ m, model m ⟶ X
   /-- Generic point $\eta_{C_i}(m) \in X_m$ of $C_i = E_{i, m} \cap \widetilde{S_{j(i)}}$. -/
   centerPoint : ∀ (m : ℕ), I → model m
-  /-- Each $\eta_{C_i}(m)$ lies over the base point $o \in X$. -/
-  proj_centerPoint : ∀ (m : ℕ) (i : I), proj m (centerPoint m i) = o
+  /-- Each $\eta_{C_i}(m)$ maps to a point specializing to the base point $o \in X$,
+  i.e., $o \in \overline{\{\pi_m(\eta_{C_i}(m))\}}$. -/
+  proj_centerPoint : ∀ (m : ℕ) (i : I), proj m (centerPoint m i) ⤳ o
   /-- Exceptional prime divisor $E_{i, m} \in \mathrm{CodimensionOnePoint}(X_m)$ at step $m$. -/
   excDivisor : ∀ (m : ℕ), I → CodimensionOnePoint (model m)
   /-- $C_i$ is contained in $E_{i, m}$, i.e. $\eta_{E_{i, m}} \rightsquigarrow \eta_{C_i}(m)$. -/
@@ -206,22 +206,22 @@ structure EmbeddedResolutionTower {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoet
       Ideal.span {excParam m i}
   /-- Pullbacks of elements in $I_S$ vanish along $\widetilde{S_{j(i)}}$. -/
   pullback_ideal_le : ∀ (m : ℕ) (i : I),
-    I_S.map (((X.presheaf.stalkCongr (Inseparable.of_eq (proj_centerPoint m i).symm)).hom ≫
+    I_S.map ((X.presheaf.stalkSpecializes (proj_centerPoint m i) ≫
       (proj m).stalkMap (centerPoint m i)).hom) ≤
       Ideal.span {strictParam m i}
   /-- Blowing up $C_i \subset \widetilde{S_{j(i)}}$ preserves $\widetilde{S_{j(i)}}$ at $C_i$. -/
-  strictTransform_res_equiv : ∀ (m : ℕ) (i : I),
+  strictTransformResEquiv : ∀ (m : ℕ) (i : I),
     (((model 0).presheaf.stalk (centerPoint 0 i)) ⧸ Ideal.span {strictParam 0 i}) ≃+*
       (((model m).presheaf.stalk (centerPoint m i)) ⧸ Ideal.span {strictParam m i})
-  /-- Compatibility of `strictTransform_res_equiv` with the pullback from $\mathcal{O}_{S, o}$. -/
+  /-- Compatibility of `strictTransformResEquiv` with the pullback from $\mathcal{O}_{S, o}$. -/
   strictTransform_res_equiv_comp : ∀ (m : ℕ) (i : I),
-    (strictTransform_res_equiv m i).toRingHom.comp
+    (strictTransformResEquiv m i).toRingHom.comp
       (Ideal.quotientMap (Ideal.span {strictParam 0 i})
-        ((X.presheaf.stalkCongr (Inseparable.of_eq (proj_centerPoint 0 i).symm)).hom ≫
+        (X.presheaf.stalkSpecializes (proj_centerPoint 0 i) ≫
           (proj 0).stalkMap (centerPoint 0 i)).hom
         (Ideal.map_le_iff_le_comap.mp (pullback_ideal_le 0 i))) =
       Ideal.quotientMap (Ideal.span {strictParam m i})
-        ((X.presheaf.stalkCongr (Inseparable.of_eq (proj_centerPoint m i).symm)).hom ≫
+        (X.presheaf.stalkSpecializes (proj_centerPoint m i) ≫
           (proj m).stalkMap (centerPoint m i)).hom
         (Ideal.map_le_iff_le_comap.mp (pullback_ideal_le m i))
   /-- Local blowup transition map
@@ -233,9 +233,9 @@ structure EmbeddedResolutionTower {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoet
   /-- Commutativity of `blowupTransition` with the pullbacks from $\mathcal{O}_{X, o}$. -/
   blowupTransition_comp : ∀ (k : ℕ) (i : I),
     (blowupTransition k i).comp
-      (((X.presheaf.stalkCongr (Inseparable.of_eq (proj_centerPoint k i).symm)).hom ≫
+      ((X.presheaf.stalkSpecializes (proj_centerPoint k i) ≫
         (proj k).stalkMap (centerPoint k i)).hom) =
-      (((X.presheaf.stalkCongr (Inseparable.of_eq (proj_centerPoint (k + 1) i).symm)).hom ≫
+      ((X.presheaf.stalkSpecializes (proj_centerPoint (k + 1) i) ≫
         (proj (k + 1)).stalkMap (centerPoint (k + 1) i)).hom)
   /-- Under blowing up $C_i$, $x_{k, i}$ maps to the new exceptional parameter $x_{k+1, i}$. -/
   blowupTransition_excParam : ∀ (k : ℕ) (i : I),
@@ -255,9 +255,10 @@ variable {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
 
 /-- The pullback ring homomorphism
 $\pi_m^\# : \mathcal{O}_{X, o} \to \mathcal{O}_{X_m, \eta_{C_i}(m)}$. -/
+@[expose]
 noncomputable def pullbackHom (m : ℕ) (i : I) :
     X.presheaf.stalk o →+* (T.model m).presheaf.stalk (T.centerPoint m i) :=
-  ((X.presheaf.stalkCongr (Inseparable.of_eq (T.proj_centerPoint m i).symm)).hom ≫
+  (X.presheaf.stalkSpecializes (T.proj_centerPoint m i) ≫
     (T.proj m).stalkMap (T.centerPoint m i)).hom
 
 /-- The induced pullback ring homomorphism
@@ -371,6 +372,7 @@ theorem centerVal_add_ge (i : I) (a b : X.presheaf.stalk o ⧸ I_S) (n : ℕ)
 
 /-- The decreasing multi-index filtration $\overline{\mathcal{G}_I}(\ell)$ on
 $\mathcal{O}_{S, o} = \mathcal{O}_{X, o} / I_S$ for $\ell : I \to \mathbb{N}$. -/
+@[expose]
 noncomputable def filtrationGBar (ℓ : I → ℕ) : Ideal (X.presheaf.stalk o ⧸ I_S) where
   carrier := { fbar | ∀ i : I, (ℓ i : ℕ∞) ≤ T.centerVal i fbar }
   add_mem' ha hb i := T.centerVal_add_ge i _ _ (ℓ i) (ha i) (hb i)
@@ -398,6 +400,7 @@ noncomputable def filtrationGBar (ℓ : I → ℕ) : Ideal (X.presheaf.stalk o �
 
 /-- The lifted decreasing multi-index filtration $\mathcal{G}_I(\ell)$ on $\mathcal{O}_{X, o}$
 for $\ell : I \to \mathbb{N}$. -/
+@[expose]
 noncomputable def filtrationG (ℓ : I → ℕ) : Ideal (X.presheaf.stalk o) :=
   (T.filtrationGBar ℓ).comap (Ideal.Quotient.mk I_S)
 
@@ -452,13 +455,13 @@ noncomputable def filtrationF (m : ℕ) (ℓ : I → ℕ) : Ideal (X.presheaf.st
 
 /-- The **limit filtration**
 $(\lim_m \mathcal{F}_{I, m})(\ell) := \bigcup_{m \ge 0} \mathcal{F}_{I, m}(\ell)$
-on $\mathcal{O}_{X, o}$ (`arXiv:2405.10898`, Theorem 2.3). -/
+on $\mathcal{O}_{X, o}$ (`arXiv:2405.10898`, Theorem 3.1). -/
 noncomputable def limitFiltration (ℓ : I → ℕ) : Ideal (X.presheaf.stalk o) :=
   ⨆ m : ℕ, T.filtrationF m ℓ
 
-/-! ### 2.3 Lemma 2.4, Claim 2.5, and Theorem 2.3 -/
+/-! ### 2.3 Lemma 3.2, Claim 3.3, and Theorem 3.1 -/
 
-/-- **Lemma 2.4** (`\label{lemma}` of `arXiv:2405.10898`): for every $m \in \mathbb{N}$, $i \in I$,
+/-- **Lemma 3.2** (`arXiv:2405.10898`): for every $m \in \mathbb{N}$, $i \in I$,
 and $f \in \mathcal{O}_{X, o}$,
 $$\mathrm{val}_{C_i}(\bar{f}) =
   \mathrm{mult}_{C_i}(\mathrm{div}(\pi_m^* f), \widetilde{S_{j(i)}}).$$
@@ -467,7 +470,7 @@ theorem centerVal_eq_intersectionMult (m : ℕ) (i : I) (f : X.presheaf.stalk o)
     T.centerVal i (Ideal.Quotient.mk I_S f) =
       intersectionMult (T.pullbackHom m i f) (T.strictParam m i) := by
   rw [centerVal]
-  set e := T.strictTransform_res_equiv m i
+  set e := T.strictTransformResEquiv m i
   set u₀ := T.quotientPullbackHom 0 i (Ideal.Quotient.mk I_S f)
   set uₘ := T.quotientPullbackHom m i (Ideal.Quotient.mk I_S f)
   have heq_quot : uₘ = e u₀ :=
@@ -518,7 +521,7 @@ theorem centerVal_eq_intersectionMult (m : ℕ) (i : I) (f : X.presheaf.stalk o)
     intersectionMult_comm]
 
 /-- Independence of $\mathrm{mult}_{C_i}(\mathrm{div}(\pi_m^* f), \widetilde{S_{j(i)}})$ from the
-resolution stage $m \in \mathbb{N}$ (`\label{lemma}`). -/
+resolution stage $m \in \mathbb{N}$ (Lemma 3.2). -/
 theorem intersectionMult_pullback_independent (m₁ m₂ : ℕ) (i : I) (f : X.presheaf.stalk o) :
     intersectionMult (T.pullbackHom m₁ i f) (T.strictParam m₁ i) =
       intersectionMult (T.pullbackHom m₂ i f) (T.strictParam m₂ i) := by
@@ -642,7 +645,7 @@ theorem filtrationF_mono {m₁ m₂ : ℕ} (hm : m₁ ≤ m₂) (ℓ : I → ℕ
     intro f hf i
     exact le_trans (ih hf i) (T.excVal_succ_ge m i f)
 
-/-- **Claim 2.5** (`\label{claim}` of `arXiv:2405.10898`): for each $\ell : I \to \mathbb{N}$,
+/-- **Claim 3.3** (`arXiv:2405.10898`): for each $\ell : I \to \mathbb{N}$,
 setting $M := \max_{i \in I} \ell_i$ (`Finset.univ.sup ℓ`), we have
 $$\mathcal{G}_I(\ell) \subseteq \mathcal{F}_{I, M}(\ell).$$ -/
 theorem filtrationG_le_filtrationF_sup (ℓ : I → ℕ) :
@@ -768,7 +771,7 @@ theorem filtrationG_le_filtrationF_sup (ℓ : I → ℕ) :
     rw [← heq]
     exact hf i
 
-/-- **Theorem 2.3 (1)** (`\label{th:1}` of `arXiv:2405.10898`): for each $\ell : I \to \mathbb{N}$,
+/-- **Theorem 3.1 (1)** (`arXiv:2405.10898`): for each $\ell : I \to \mathbb{N}$,
 setting $M := \max_{i \in I} \ell_i$ (`Finset.univ.sup ℓ`), we have
 $$\mathcal{F}_{I, m}(\ell) = \mathcal{F}_{I, M}(\ell) \quad \text{for all } m \ge M.$$ -/
 theorem filtrationF_stabilizes (ℓ : I → ℕ) {m : ℕ} (hm : Finset.univ.sup ℓ ≤ m) :
@@ -777,7 +780,7 @@ theorem filtrationF_stabilizes (ℓ : I → ℕ) {m : ℕ} (hm : Finset.univ.sup
   · exact le_trans (T.filtrationF_le_filtrationG m ℓ) (T.filtrationG_le_filtrationF_sup ℓ)
   · exact T.filtrationF_mono hm ℓ
 
-/-- **Theorem 2.3 (2)** (`\label{th:1}` of `arXiv:2405.10898`): the limit filtration
+/-- **Theorem 3.1 (2)** (`arXiv:2405.10898`): the limit filtration
 $\lim_{m \to \infty} \mathcal{F}_{I, m}$ coincides with $\mathcal{G}_I$:
 $$\lim_m \mathcal{F}_{I, m} = \mathcal{G}_I.$$ -/
 theorem limitFiltration_eq_filtrationG :

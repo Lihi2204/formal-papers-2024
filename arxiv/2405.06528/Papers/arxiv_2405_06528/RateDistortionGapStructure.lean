@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vikrant Malik, Taylan Kargin, Victoria
    Kostina, Babak Hassibi, "A Distributionally Robust Approach to Shannon Limits using the
-   Wasserstein Distance", arXiv:2405.06528 (v1), https://arxiv.org/abs/2405.06528. Original
+   Wasserstein Distance", arXiv:2405.06528 (v2), https://arxiv.org/abs/2405.06528. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 
 This module establishes the two-dimensional (`Fin 2`) Bures–Wasserstein dual maximizer
 structure, eigenvalue bounds, interior witness, and standing-hypothesis non-vacuity for the
-$S_0 = \mathrm{diag}(4, 1)$, $r = 1$, $D = 1$ counterexample in `arXiv:2405.06528v1`:
+$S_0 = \mathrm{diag}(4, 1)$, $r = 1$, $D = 1$ counterexample in `arXiv:2405.06528v2`:
 
 - `S0_posDef`, `S0_trace`, `integral_norm_sq_le_of_wassersteinEDist_le`: basic properties of
   $S_0 = \mathrm{diag}(4, 1)$ and second-moment bounds on the 2-Wasserstein ball.

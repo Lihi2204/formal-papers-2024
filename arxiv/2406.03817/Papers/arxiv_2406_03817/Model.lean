@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziluo Zhang, Shurui Yuan, Shigeyuki Komura,
-   "Field Theory of Active Brownian Particles with Dry Friction", arXiv:2406.03817 (v1),
+   "Field Theory of Active Brownian Particles with Dry Friction", arXiv:2406.03817 (v2),
    https://arxiv.org/abs/2406.03817, DOI: https://doi.org/10.1088/1367-2630/ad748e. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,6 +20,7 @@ public import Mathlib.RingTheory.Polynomial.Hermite.Basic
 public import PaperLib.Probability.Diffusion.OrnsteinUhlenbeck
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import TauCeti.Analysis.SpecialFunctions.Hermite.Orthogonality
 import TauCeti.RingTheory.Polynomial.Hermite.Derivative
@@ -30,14 +31,15 @@ import TauCeti.RingTheory.Polynomial.Hermite.Derivative
 Formalizes the mathematical model, Green–Kubo effective diffusion integral, Fokker–Planck
 operators, and rescaled probabilists' Hermite eigenfunction basis from Section 2 (`sec:math`) of
 Ziluo Zhang, Shurui Yuan, and Shigeyuki Komura, *Field Theory of Active Brownian Particles with
-Dry Friction* (`arXiv:2406.03817v1`).
+Dry Friction* (`arXiv:2406.03817v2`).
 
 ## Main declarations
 
-- `regularizedDir` and `tendsto_regularizedDir`: the regularized dry-friction unit direction
-  $\mathbf{v}/\|\mathbf{v}\| =
-  \lim_{\epsilon \to 0^+} \mathbf{v}/\|\mathbf{v} + \epsilon\mathbf{u}\|$
-  on $\mathbb{R}^2$ and its 1D counterpart `regularizedSign`.
+- `regularizedDir`, `tendsto_regularizedDir`, and `tendsto_regularizedDir_nhdsNE`: the regularized
+  dry-friction unit direction $\mathbf{v}/\|\mathbf{v}\| =
+  \lim_{\boldsymbol{\epsilon} \to \mathbf{0}} \mathbf{v}/\|\mathbf{v} + \boldsymbol{\epsilon}\|$
+  on $\mathbb{R}^2$ and its 1D counterparts `regularizedSign`, `tendsto_regularizedSign`, and
+  `tendsto_regularizedSign_nhdsNE`.
 - `selfPropulsionVec`, `abpFokkerPlanckOp`, and `freeVelocityFokkerPlanckOp1D`: the self-propulsion
   velocity $\mathbf{w}_\theta = w[\cos\theta, \sin\theta]^{\mathsf{T}}$, the 2D active Brownian
   particle Fokker–Planck operator, and the 1D free velocity Fokker–Planck operator $\mathcal{L}_0$.
@@ -56,7 +58,7 @@ Dry Friction* (`arXiv:2406.03817v1`).
 
 - `eq:Green_Kubo` (`main.tex:583`): `greenKuboDiffusion`
 - `eq:Langevin_general` (`main.tex:604`): `regularizedDir`, `selfPropulsionVec`,
-  `tendsto_regularizedDir`
+  `tendsto_regularizedDir`, `tendsto_regularizedDir_nhdsNE`
 - `eq:FPE_1` (`main.tex:614`) and `eq:ABP_fpe` (`main.tex:1012`): `abpFokkerPlanckOp`
 - `eq:effe_D_iso_ABP` (`main.tex:619`): `isolatedAbpDiffusion`
 - `eq:hermite_def` (`main.tex:634`): `hermiteRightEigenfn`, `hermiteLeftEigenfn`
@@ -68,9 +70,11 @@ Dry Friction* (`arXiv:2406.03817v1`).
 
 - In `main.tex:615` (`eq:FPE_1`), the self-propulsion drift term is written
   $-\mathbf{w}_\theta \cdot \nabla_{\mathbf{v}}$ without the factor $\gamma$ from
-  `eq:Langevin_general` (`main.tex:606`); `main.tex:1013` (`eq:ABP_fpe`) and `main.tex:1027`
-  (`eq:ABP_operator`) restore $-\gamma \mathbf{w}_\theta \cdot \nabla_{\mathbf{v}}$, which
-  `abpFokkerPlanckOp` uses.
+  `eq:Langevin_general` (`main.tex:606`), while `main.tex:1013` (`eq:ABP_fpe`) prints the
+  velocity diffusion term as $D\gamma^2\nabla_{\mathbf{v}}$ without the Laplacian exponent `^2`;
+  `main.tex:1013` and `main.tex:1027` (`eq:ABP_operator`) include $-\gamma \mathbf{w}_\theta
+  \cdot \nabla_{\mathbf{v}}$, and `main.tex:615` and `main.tex:1025` have
+  $D\gamma^2\Delta_{\mathbf{v}}$, both of which `abpFokkerPlanckOp` uses.
 - In `main.tex:650`, the eigenfunction equation writes $\Omega \partial_v^2 u_n(v) +
   \partial_v[v u_n(v)] = -n u_n(v)$ with $\Omega$ rather than $\Omega^2$; `hermite_eigen_eq`
   states the identity with $\Omega^2$, and `source_eq8_counterexample` exhibits $\Omega = 2,
@@ -108,15 +112,23 @@ theorem norm_regularizedDir_le_one (v : EuclideanSpace ℝ (Fin 2)) : ‖regular
   · subst hv; simp
   · rw [norm_regularizedDir_of_ne_zero hv]
 
-/-- Radial regularization limit: for every direction $\mathbf{u}$ on $\mathbb{R}^2$,
-$\lim_{\epsilon \to 0^+} \mathbf{v} / \|\mathbf{v} + \epsilon\mathbf{u}\| =
+/-- Radial regularization limit: for every nonzero direction $\mathbf{u} \ne \mathbf{0}$ on
+$\mathbb{R}^2$, $\lim_{\epsilon \to 0^+} \mathbf{v} / \|\mathbf{v} + \epsilon\mathbf{u}\| =
 \mathrm{regularizedDir}(\mathbf{v})$. -/
-theorem tendsto_regularizedDir (v u : EuclideanSpace ℝ (Fin 2)) :
+theorem tendsto_regularizedDir (v u : EuclideanSpace ℝ (Fin 2)) (hu : u ≠ 0) :
     Tendsto (fun ε : ℝ => (‖v + ε • u‖)⁻¹ • v) (𝓝[>] 0) (𝓝 (regularizedDir v)) := by
   by_cases hv : v = 0
   · subst hv
-    simp only [smul_zero, regularizedDir_zero]
-    exact tendsto_const_nhds
+    have hcongr :
+        (fun ε : ℝ => (‖(0 : EuclideanSpace ℝ (Fin 2)) + ε • u‖)⁻¹ •
+          (0 : EuclideanSpace ℝ (Fin 2))) =ᶠ[𝓝[>] 0] fun _ => 0 := by
+      filter_upwards [self_mem_nhdsWithin] with ε hε
+      have _ : ‖(0 : EuclideanSpace ℝ (Fin 2)) + ε • u‖ ≠ 0 := by
+        rw [zero_add, norm_smul, Real.norm_eq_abs, abs_of_pos hε]
+        exact mul_ne_zero (ne_of_gt hε) (norm_ne_zero_iff.mpr hu)
+      simp
+    rw [regularizedDir_zero]
+    exact tendsto_const_nhds.congr' hcongr.symm
   · rw [regularizedDir_of_ne_zero hv]
     have h0 : v + (0 : ℝ) • u ≠ 0 := by simpa using hv
     have hcont_norm : Continuous (fun ε : ℝ => ‖v + ε • u‖) :=
@@ -124,6 +136,28 @@ theorem tendsto_regularizedDir (v u : EuclideanSpace ℝ (Fin 2)) :
     have hat : ContinuousAt (fun ε : ℝ => (‖v + ε • u‖)⁻¹ • v) 0 :=
       (hcont_norm.continuousAt.inv₀ (norm_ne_zero_iff.mpr h0)).smul continuousAt_const
     have hlim : Tendsto (fun ε : ℝ => (‖v + ε • u‖)⁻¹ • v) (𝓝 (0 : ℝ)) (𝓝 ((‖v‖)⁻¹ • v)) := by
+      simpa using hat.tendsto
+    exact hlim.mono_left nhdsWithin_le_nhds
+
+/-- Full multivariate punctured regularization limit (`main.tex:600`):
+$\lim_{\boldsymbol{\epsilon} \to \mathbf{0}} \mathbf{v} / \|\mathbf{v} + \boldsymbol{\epsilon}\| =
+\mathrm{regularizedDir}(\mathbf{v})$ on $\mathbb{R}^2$. -/
+theorem tendsto_regularizedDir_nhdsNE (v : EuclideanSpace ℝ (Fin 2)) :
+    Tendsto (fun ε : EuclideanSpace ℝ (Fin 2) => (‖v + ε‖)⁻¹ • v)
+      (𝓝[≠] 0) (𝓝 (regularizedDir v)) := by
+  by_cases hv : v = 0
+  · subst hv
+    simp only [smul_zero, regularizedDir_zero]
+    exact tendsto_const_nhds
+  · rw [regularizedDir_of_ne_zero hv]
+    have h0 : v + (0 : EuclideanSpace ℝ (Fin 2)) ≠ 0 := by simpa using hv
+    have hcont_norm : Continuous (fun ε : EuclideanSpace ℝ (Fin 2) => ‖v + ε‖) :=
+      (continuous_const.add continuous_id).norm
+    have hat : ContinuousAt (fun ε : EuclideanSpace ℝ (Fin 2) => (‖v + ε‖)⁻¹ • v) 0 :=
+      (hcont_norm.continuousAt.inv₀ (norm_ne_zero_iff.mpr h0)).smul continuousAt_const
+    have hlim :
+        Tendsto (fun ε : EuclideanSpace ℝ (Fin 2) => (‖v + ε‖)⁻¹ • v)
+          (𝓝 (0 : EuclideanSpace ℝ (Fin 2))) (𝓝 ((‖v‖)⁻¹ • v)) := by
       simpa using hat.tendsto
     exact hlim.mono_left nhdsWithin_le_nhds
 
@@ -154,6 +188,23 @@ theorem regularizedSign_eq_ite (v : ℝ) :
 \mathrm{regularizedSign}(v)$. -/
 theorem tendsto_regularizedSign (v : ℝ) :
     Tendsto (fun ε : ℝ => v / |v + ε|) (𝓝[>] 0) (𝓝 (regularizedSign v)) := by
+  by_cases hv : v = 0
+  · subst hv
+    simp only [zero_div, regularizedSign_zero]
+    exact tendsto_const_nhds
+  · simp only [regularizedSign, hv, ↓reduceIte]
+    have hcont_abs : Continuous (fun ε : ℝ => |v + ε|) :=
+      (continuous_const.add continuous_id).abs
+    have hat : ContinuousAt (fun ε : ℝ => v / |v + ε|) 0 :=
+      continuousAt_const.div hcont_abs.continuousAt (by simp [hv])
+    have hlim : Tendsto (fun ε : ℝ => v / |v + ε|) (𝓝 (0 : ℝ)) (𝓝 (v / |v|)) := by
+      simpa using hat.tendsto
+    exact hlim.mono_left nhdsWithin_le_nhds
+
+/-- Two-sided punctured regularization limit (`main.tex:697`):
+$\lim_{\epsilon \to 0} v / |v + \epsilon| = \mathrm{regularizedSign}(v)$. -/
+theorem tendsto_regularizedSign_nhdsNE (v : ℝ) :
+    Tendsto (fun ε : ℝ => v / |v + ε|) (𝓝[≠] 0) (𝓝 (regularizedSign v)) := by
   by_cases hv : v = 0
   · subst hv
     simp only [zero_div, regularizedSign_zero]
@@ -242,8 +293,31 @@ noncomputable def abpFokkerPlanckOp (D γ μ w Dr : ℝ)
   let driftActive :=
     selfPropulsionVec w θ (0 : Fin 2) * deriv (fun t : ℝ => P (v + t • e0) θ) 0 +
       selfPropulsionVec w θ (1 : Fin 2) * deriv (fun t : ℝ => P (v + t • e1) θ) 0
-  let rotDiff := deriv (fun φ : ℝ => deriv (fun ψ : ℝ => P v (ψ + φ)) 0) 0
+  let rotDiff := deriv (deriv (fun φ : ℝ => P v φ)) θ
   D * γ ^ 2 * lapV + γ * divLinear + μ * divDry - γ * driftActive + Dr * rotDiff
+
+theorem abpFokkerPlanckOp_def (D γ μ w Dr : ℝ)
+    (P : EuclideanSpace ℝ (Fin 2) → ℝ → ℝ)
+    (v : EuclideanSpace ℝ (Fin 2)) (θ : ℝ) :
+    abpFokkerPlanckOp D γ μ w Dr P v θ =
+      D * γ ^ 2 *
+          (deriv (fun s : ℝ => deriv (fun t : ℝ => P (v + (t + s) • !₂[1, 0]) θ) 0) 0 +
+            deriv (fun s : ℝ => deriv (fun t : ℝ => P (v + (t + s) • !₂[0, 1]) θ) 0) 0) +
+        γ *
+          (deriv (fun t : ℝ => (v (0 : Fin 2) + t) * P (v + t • !₂[1, 0]) θ) 0 +
+            deriv (fun t : ℝ => (v (1 : Fin 2) + t) * P (v + t • !₂[0, 1]) θ) 0) +
+        μ *
+          (deriv (fun t : ℝ => regularizedDir (v + t • !₂[1, 0]) (0 : Fin 2) *
+              P (v + t • !₂[1, 0]) θ) 0 +
+            deriv (fun t : ℝ => regularizedDir (v + t • !₂[0, 1]) (1 : Fin 2) *
+              P (v + t • !₂[0, 1]) θ) 0) -
+        γ *
+          (selfPropulsionVec w θ (0 : Fin 2) *
+              deriv (fun t : ℝ => P (v + t • !₂[1, 0]) θ) 0 +
+            selfPropulsionVec w θ (1 : Fin 2) *
+              deriv (fun t : ℝ => P (v + t • !₂[0, 1]) θ) 0) +
+        Dr * deriv (deriv (fun φ : ℝ => P v φ)) θ := by
+  rfl
 
 /-- Green–Kubo effective diffusion coefficient $D_{\mathrm{eff}} = \frac{1}{d} \int_0^\infty
 \langle \mathbf{v}(t) \cdot \mathbf{v}(0) \rangle \, \mathrm{d}t$. -/
@@ -486,6 +560,413 @@ theorem source_eq8_counterexample :
     norm_num
   rw [he2, he4]
   norm_num [Ω]
+
+private theorem abpFokkerPlanckOp_zero_friction_hermite_sep {D γ w Dr Ω : ℝ} (hΩ : Ω ≠ 0)
+    (hΩsq : Ω ^ 2 = D * γ) (n m : ℕ) {h : ℝ → ℝ}
+    (hh1 : Differentiable ℝ h) (θ : ℝ) (hh2 : DifferentiableAt ℝ (deriv h) θ)
+    (v : EuclideanSpace ℝ (Fin 2)) :
+    abpFokkerPlanckOp D γ 0 w Dr
+        (fun u φ => hermiteRightEigenfn Ω n (u 0) * hermiteRightEigenfn Ω m (u 1) * h φ) v θ =
+      -(γ * ((n : ℝ) + m)) *
+          (hermiteRightEigenfn Ω n (v 0) * hermiteRightEigenfn Ω m (v 1) * h θ) +
+        (γ * w / Ω) *
+          (Real.cos θ * hermiteRightEigenfn Ω (n + 1) (v 0) * hermiteRightEigenfn Ω m (v 1) +
+            Real.sin θ * hermiteRightEigenfn Ω n (v 0) * hermiteRightEigenfn Ω (m + 1) (v 1)) *
+          h θ +
+        Dr * (hermiteRightEigenfn Ω n (v 0) * hermiteRightEigenfn Ω m (v 1)) *
+          deriv (deriv h) θ := by
+  have h1 : D * γ ^ 2 = γ * Ω ^ 2 := by
+    calc D * γ ^ 2 = γ * (D * γ) := by ring
+      _ = γ * Ω ^ 2 := by rw [hΩsq]
+  have hd2_n : deriv (deriv (hermiteRightEigenfn Ω n)) (v 0) =
+      Ω⁻¹ ^ 2 * hermiteRightEigenfn Ω (n + 2) (v 0) := by
+    have hd1 : deriv (hermiteRightEigenfn Ω n) =
+        fun x => -Ω⁻¹ * hermiteRightEigenfn Ω (n + 1) x := by
+      ext x; exact deriv_hermiteRightEigenfn hΩ n x
+    rw [hd1, deriv_const_mul _ (differentiable_hermiteRightEigenfn hΩ (n + 1) (v 0)),
+      deriv_hermiteRightEigenfn hΩ (n + 1) (v 0)]
+    ring
+  have hd2_m : deriv (deriv (hermiteRightEigenfn Ω m)) (v 1) =
+      Ω⁻¹ ^ 2 * hermiteRightEigenfn Ω (m + 2) (v 1) := by
+    have hd1 : deriv (hermiteRightEigenfn Ω m) =
+        fun x => -Ω⁻¹ * hermiteRightEigenfn Ω (m + 1) x := by
+      ext x; exact deriv_hermiteRightEigenfn hΩ m x
+    rw [hd1, deriv_const_mul _ (differentiable_hermiteRightEigenfn hΩ (m + 1) (v 1)),
+      deriv_hermiteRightEigenfn hΩ (m + 1) (v 1)]
+    ring
+  have hlap0 :
+      deriv (fun s : ℝ => deriv (fun t : ℝ =>
+        hermiteRightEigenfn Ω n ((v + (t + s) • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) 0) *
+          hermiteRightEigenfn Ω m ((v + (t + s) • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) 1) *
+          h θ) 0) 0 =
+        deriv (deriv (hermiteRightEigenfn Ω n)) (v 0) *
+          (hermiteRightEigenfn Ω m (v 1) * h θ) := by
+    have hinner : ∀ s : ℝ,
+        deriv (fun t : ℝ =>
+          hermiteRightEigenfn Ω n ((v + (t + s) • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) 0) *
+            hermiteRightEigenfn Ω m ((v + (t + s) • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) 1) *
+            h θ) 0 =
+          (-Ω⁻¹ * hermiteRightEigenfn Ω (n + 1) (v 0 + s)) *
+            (hermiteRightEigenfn Ω m (v 1) * h θ) := by
+      intro s
+      have hcoord :
+          (fun t : ℝ =>
+            hermiteRightEigenfn Ω n ((v + (t + s) • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) 0) *
+              hermiteRightEigenfn Ω m ((v + (t + s) • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) 1) *
+              h θ) =
+          fun t : ℝ =>
+            hermiteRightEigenfn Ω n (v 0 + s + t) *
+              (hermiteRightEigenfn Ω m (v 1) * h θ) := by
+        ext t
+        simp [add_assoc]
+        ring_nf
+      rw [hcoord]
+      have harg : HasDerivAt (fun t : ℝ => v 0 + s + t) 1 0 :=
+        (hasDerivAt_id (0 : ℝ)).const_add (v 0 + s)
+      have hcomp := (hasDerivAt_hermiteRightEigenfn hΩ n (v 0 + s + 0)).comp 0 harg
+      simpa using (hcomp.mul_const (hermiteRightEigenfn Ω m (v 1) * h θ)).deriv
+    simp_rw [hinner]
+    have harg : HasDerivAt (fun s : ℝ => v 0 + s) 1 0 := (hasDerivAt_id (0 : ℝ)).const_add (v 0)
+    have hcomp := (hasDerivAt_hermiteRightEigenfn hΩ (n + 1) (v 0 + 0)).comp 0 harg
+    have hfull :
+        deriv (fun s : ℝ => -Ω⁻¹ * hermiteRightEigenfn Ω (n + 1) (v 0 + s) *
+            (hermiteRightEigenfn Ω m (v 1) * h θ)) 0 =
+          -Ω⁻¹ * (-Ω⁻¹ * hermiteRightEigenfn Ω (n + 1 + 1) (v 0 + 0) * 1) *
+            (hermiteRightEigenfn Ω m (v 1) * h θ) := by
+      simpa [Function.comp_def] using
+        ((hcomp.const_mul (-Ω⁻¹)).mul_const (hermiteRightEigenfn Ω m (v 1) * h θ)).deriv
+    rw [add_zero] at hfull
+    rw [hfull, hd2_n]
+    ring
+  have hlap1 :
+      deriv (fun s : ℝ => deriv (fun t : ℝ =>
+        hermiteRightEigenfn Ω n ((v + (t + s) • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) 0) *
+          hermiteRightEigenfn Ω m ((v + (t + s) • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) 1) *
+          h θ) 0) 0 =
+        deriv (deriv (hermiteRightEigenfn Ω m)) (v 1) *
+          (hermiteRightEigenfn Ω n (v 0) * h θ) := by
+    have hinner : ∀ s : ℝ,
+        deriv (fun t : ℝ =>
+          hermiteRightEigenfn Ω n ((v + (t + s) • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) 0) *
+            hermiteRightEigenfn Ω m ((v + (t + s) • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) 1) *
+            h θ) 0 =
+          (-Ω⁻¹ * hermiteRightEigenfn Ω (m + 1) (v 1 + s)) *
+            (hermiteRightEigenfn Ω n (v 0) * h θ) := by
+      intro s
+      have hcoord :
+          (fun t : ℝ =>
+            hermiteRightEigenfn Ω n ((v + (t + s) • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) 0) *
+              hermiteRightEigenfn Ω m ((v + (t + s) • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) 1) *
+              h θ) =
+          fun t : ℝ =>
+            hermiteRightEigenfn Ω m (v 1 + s + t) *
+              (hermiteRightEigenfn Ω n (v 0) * h θ) := by
+        ext t
+        simp [add_assoc]
+        ring_nf
+      rw [hcoord]
+      have harg : HasDerivAt (fun t : ℝ => v 1 + s + t) 1 0 :=
+        (hasDerivAt_id (0 : ℝ)).const_add (v 1 + s)
+      have hcomp := (hasDerivAt_hermiteRightEigenfn hΩ m (v 1 + s + 0)).comp 0 harg
+      simpa using (hcomp.mul_const (hermiteRightEigenfn Ω n (v 0) * h θ)).deriv
+    simp_rw [hinner]
+    have harg : HasDerivAt (fun s : ℝ => v 1 + s) 1 0 := (hasDerivAt_id (0 : ℝ)).const_add (v 1)
+    have hcomp := (hasDerivAt_hermiteRightEigenfn hΩ (m + 1) (v 1 + 0)).comp 0 harg
+    have hfull :
+        deriv (fun s : ℝ => -Ω⁻¹ * hermiteRightEigenfn Ω (m + 1) (v 1 + s) *
+            (hermiteRightEigenfn Ω n (v 0) * h θ)) 0 =
+          -Ω⁻¹ * (-Ω⁻¹ * hermiteRightEigenfn Ω (m + 1 + 1) (v 1 + 0) * 1) *
+            (hermiteRightEigenfn Ω n (v 0) * h θ) := by
+      simpa [Function.comp_def] using
+        ((hcomp.const_mul (-Ω⁻¹)).mul_const (hermiteRightEigenfn Ω n (v 0) * h θ)).deriv
+    rw [add_zero] at hfull
+    rw [hfull, hd2_m]
+    ring
+  have hdiv0 :
+      deriv (fun t : ℝ => (v 0 + t) *
+        (hermiteRightEigenfn Ω n ((v + t • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) 0) *
+          hermiteRightEigenfn Ω m ((v + t • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) 1) *
+          h θ)) 0 =
+        deriv (fun x => x * hermiteRightEigenfn Ω n x) (v 0) *
+          (hermiteRightEigenfn Ω m (v 1) * h θ) := by
+    have hcoord :
+        (fun t : ℝ => (v 0 + t) *
+          (hermiteRightEigenfn Ω n ((v + t • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) 0) *
+            hermiteRightEigenfn Ω m ((v + t • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) 1) *
+            h θ)) =
+        fun t : ℝ => ((v 0 + t) * hermiteRightEigenfn Ω n (v 0 + t)) *
+          (hermiteRightEigenfn Ω m (v 1) * h θ) := by
+      ext t
+      simp
+      ring
+    rw [hcoord]
+    have harg : HasDerivAt (fun t : ℝ => v 0 + t) 1 0 := (hasDerivAt_id (0 : ℝ)).const_add (v 0)
+    have hf : HasDerivAt (fun t : ℝ => hermiteRightEigenfn Ω n (v 0 + t))
+        (-Ω⁻¹ * hermiteRightEigenfn Ω (n + 1) (v 0)) 0 := by
+      simpa [Function.comp_def] using
+        (hasDerivAt_hermiteRightEigenfn hΩ n (v 0 + 0)).comp 0 harg
+    have hprod :
+        deriv (fun t : ℝ => ((v 0 + t) * hermiteRightEigenfn Ω n (v 0 + t)) *
+          (hermiteRightEigenfn Ω m (v 1) * h θ)) 0 =
+          (1 * hermiteRightEigenfn Ω n (v 0 + 0) +
+            (v 0 + 0) * (-Ω⁻¹ * hermiteRightEigenfn Ω (n + 1) (v 0))) *
+            (hermiteRightEigenfn Ω m (v 1) * h θ) := by
+      simpa using ((harg.mul hf).mul_const (hermiteRightEigenfn Ω m (v 1) * h θ)).deriv
+    have hmul : HasDerivAt (fun x : ℝ => x * hermiteRightEigenfn Ω n x)
+        (1 * hermiteRightEigenfn Ω n (v 0) +
+          v 0 * (-Ω⁻¹ * hermiteRightEigenfn Ω (n + 1) (v 0))) (v 0) :=
+      (hasDerivAt_id (v 0)).mul (hasDerivAt_hermiteRightEigenfn hΩ n (v 0))
+    rw [hprod, hmul.deriv]
+    simp
+  have hdiv1 :
+      deriv (fun t : ℝ => (v 1 + t) *
+        (hermiteRightEigenfn Ω n ((v + t • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) 0) *
+          hermiteRightEigenfn Ω m ((v + t • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) 1) *
+          h θ)) 0 =
+        deriv (fun y => y * hermiteRightEigenfn Ω m y) (v 1) *
+          (hermiteRightEigenfn Ω n (v 0) * h θ) := by
+    have hcoord :
+        (fun t : ℝ => (v 1 + t) *
+          (hermiteRightEigenfn Ω n ((v + t • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) 0) *
+            hermiteRightEigenfn Ω m ((v + t • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) 1) *
+            h θ)) =
+        fun t : ℝ => ((v 1 + t) * hermiteRightEigenfn Ω m (v 1 + t)) *
+          (hermiteRightEigenfn Ω n (v 0) * h θ) := by
+      ext t
+      simp
+      ring
+    rw [hcoord]
+    have harg : HasDerivAt (fun t : ℝ => v 1 + t) 1 0 := (hasDerivAt_id (0 : ℝ)).const_add (v 1)
+    have hf : HasDerivAt (fun t : ℝ => hermiteRightEigenfn Ω m (v 1 + t))
+        (-Ω⁻¹ * hermiteRightEigenfn Ω (m + 1) (v 1)) 0 := by
+      simpa [Function.comp_def] using
+        (hasDerivAt_hermiteRightEigenfn hΩ m (v 1 + 0)).comp 0 harg
+    have hprod :
+        deriv (fun t : ℝ => ((v 1 + t) * hermiteRightEigenfn Ω m (v 1 + t)) *
+          (hermiteRightEigenfn Ω n (v 0) * h θ)) 0 =
+          (1 * hermiteRightEigenfn Ω m (v 1 + 0) +
+            (v 1 + 0) * (-Ω⁻¹ * hermiteRightEigenfn Ω (m + 1) (v 1))) *
+            (hermiteRightEigenfn Ω n (v 0) * h θ) := by
+      simpa using ((harg.mul hf).mul_const (hermiteRightEigenfn Ω n (v 0) * h θ)).deriv
+    have hmul : HasDerivAt (fun y : ℝ => y * hermiteRightEigenfn Ω m y)
+        (1 * hermiteRightEigenfn Ω m (v 1) +
+          v 1 * (-Ω⁻¹ * hermiteRightEigenfn Ω (m + 1) (v 1))) (v 1) :=
+      (hasDerivAt_id (v 1)).mul (hasDerivAt_hermiteRightEigenfn hΩ m (v 1))
+    rw [hprod, hmul.deriv]
+    simp
+  have hd0 :
+      deriv (fun t : ℝ =>
+        hermiteRightEigenfn Ω n ((v + t • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) 0) *
+          hermiteRightEigenfn Ω m ((v + t • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) 1) *
+          h θ) 0 =
+        (-Ω⁻¹ * hermiteRightEigenfn Ω (n + 1) (v 0)) *
+          (hermiteRightEigenfn Ω m (v 1) * h θ) := by
+    have hcoord :
+        (fun t : ℝ =>
+          hermiteRightEigenfn Ω n ((v + t • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) 0) *
+            hermiteRightEigenfn Ω m ((v + t • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) 1) *
+            h θ) =
+        fun t : ℝ =>
+          hermiteRightEigenfn Ω n (v 0 + t) * (hermiteRightEigenfn Ω m (v 1) * h θ) := by
+      ext t
+      simp
+      ring
+    rw [hcoord]
+    have harg : HasDerivAt (fun t : ℝ => v 0 + t) 1 0 := (hasDerivAt_id (0 : ℝ)).const_add (v 0)
+    have hcomp := (hasDerivAt_hermiteRightEigenfn hΩ n (v 0 + 0)).comp 0 harg
+    simpa using (hcomp.mul_const (hermiteRightEigenfn Ω m (v 1) * h θ)).deriv
+  have hd1 :
+      deriv (fun t : ℝ =>
+        hermiteRightEigenfn Ω n ((v + t • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) 0) *
+          hermiteRightEigenfn Ω m ((v + t • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) 1) *
+          h θ) 0 =
+        (-Ω⁻¹ * hermiteRightEigenfn Ω (m + 1) (v 1)) *
+          (hermiteRightEigenfn Ω n (v 0) * h θ) := by
+    have hcoord :
+        (fun t : ℝ =>
+          hermiteRightEigenfn Ω n ((v + t • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) 0) *
+            hermiteRightEigenfn Ω m ((v + t • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) 1) *
+            h θ) =
+        fun t : ℝ =>
+          hermiteRightEigenfn Ω m (v 1 + t) * (hermiteRightEigenfn Ω n (v 0) * h θ) := by
+      ext t
+      simp
+      ring
+    rw [hcoord]
+    have harg : HasDerivAt (fun t : ℝ => v 1 + t) 1 0 := (hasDerivAt_id (0 : ℝ)).const_add (v 1)
+    have hcomp := (hasDerivAt_hermiteRightEigenfn hΩ m (v 1 + 0)).comp 0 harg
+    simpa using (hcomp.mul_const (hermiteRightEigenfn Ω n (v 0) * h θ)).deriv
+  have hrot :
+      deriv (deriv (fun φ : ℝ =>
+        hermiteRightEigenfn Ω n (v 0) * hermiteRightEigenfn Ω m (v 1) * h φ)) θ =
+        (hermiteRightEigenfn Ω n (v 0) * hermiteRightEigenfn Ω m (v 1)) * deriv (deriv h) θ := by
+    have hfn :
+        (fun φ : ℝ => hermiteRightEigenfn Ω n (v 0) * hermiteRightEigenfn Ω m (v 1) * h φ) =
+        fun φ : ℝ => (hermiteRightEigenfn Ω n (v 0) * hermiteRightEigenfn Ω m (v 1)) * h φ := by
+      ext φ; ring
+    have hd_const :
+        deriv (fun φ : ℝ =>
+          (hermiteRightEigenfn Ω n (v 0) * hermiteRightEigenfn Ω m (v 1)) * h φ) =
+        fun φ : ℝ =>
+          (hermiteRightEigenfn Ω n (v 0) * hermiteRightEigenfn Ω m (v 1)) * deriv h φ := by
+      ext φ
+      exact deriv_const_mul _ (hh1 φ)
+    rw [hfn, hd_const, deriv_const_mul _ hh2]
+  rw [abpFokkerPlanckOp_def, hlap0, hlap1, hdiv0, hdiv1, hd0, hd1, hrot]
+  have heig_n := hermite_eigen_eq hΩ n (v 0)
+  have heig_m := hermite_eigen_eq hΩ m (v 1)
+  have hcomb :
+      D * γ ^ 2 *
+          (deriv (deriv (hermiteRightEigenfn Ω n)) (v 0) *
+            (hermiteRightEigenfn Ω m (v 1) * h θ) +
+            deriv (deriv (hermiteRightEigenfn Ω m)) (v 1) *
+              (hermiteRightEigenfn Ω n (v 0) * h θ)) +
+        γ *
+          (deriv (fun x => x * hermiteRightEigenfn Ω n x) (v 0) *
+            (hermiteRightEigenfn Ω m (v 1) * h θ) +
+            deriv (fun y => y * hermiteRightEigenfn Ω m y) (v 1) *
+              (hermiteRightEigenfn Ω n (v 0) * h θ)) =
+        γ * ((Ω ^ 2 * deriv (deriv (hermiteRightEigenfn Ω n)) (v 0) +
+            deriv (fun x => x * hermiteRightEigenfn Ω n x) (v 0)) *
+              (hermiteRightEigenfn Ω m (v 1) * h θ) +
+          (Ω ^ 2 * deriv (deriv (hermiteRightEigenfn Ω m)) (v 1) +
+            deriv (fun y => y * hermiteRightEigenfn Ω m y) (v 1)) *
+              (hermiteRightEigenfn Ω n (v 0) * h θ)) := by
+    rw [h1]; ring
+  have hsplit :
+      D * γ ^ 2 *
+          (deriv (deriv (hermiteRightEigenfn Ω n)) (v 0) *
+            (hermiteRightEigenfn Ω m (v 1) * h θ) +
+            deriv (deriv (hermiteRightEigenfn Ω m)) (v 1) *
+              (hermiteRightEigenfn Ω n (v 0) * h θ)) +
+        γ *
+          (deriv (fun x => x * hermiteRightEigenfn Ω n x) (v 0) *
+            (hermiteRightEigenfn Ω m (v 1) * h θ) +
+            deriv (fun y => y * hermiteRightEigenfn Ω m y) (v 1) *
+              (hermiteRightEigenfn Ω n (v 0) * h θ)) +
+        0 *
+          (deriv (fun t : ℝ =>
+              regularizedDir (v + t • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) (0 : Fin 2) *
+                (hermiteRightEigenfn Ω n
+                    ((v + t • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) 0) *
+                  hermiteRightEigenfn Ω m
+                    ((v + t • (!₂[1, 0] : EuclideanSpace ℝ (Fin 2))) 1) * h θ)) 0 +
+            deriv (fun t : ℝ =>
+              regularizedDir (v + t • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) (1 : Fin 2) *
+                (hermiteRightEigenfn Ω n
+                    ((v + t • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) 0) *
+                  hermiteRightEigenfn Ω m
+                    ((v + t • (!₂[0, 1] : EuclideanSpace ℝ (Fin 2))) 1) * h θ)) 0) -
+        γ *
+          (selfPropulsionVec w θ (0 : Fin 2) *
+              ((-Ω⁻¹ * hermiteRightEigenfn Ω (n + 1) (v 0)) *
+                (hermiteRightEigenfn Ω m (v 1) * h θ)) +
+            selfPropulsionVec w θ (1 : Fin 2) *
+              ((-Ω⁻¹ * hermiteRightEigenfn Ω (m + 1) (v 1)) *
+                (hermiteRightEigenfn Ω n (v 0) * h θ))) +
+        Dr * ((hermiteRightEigenfn Ω n (v 0) * hermiteRightEigenfn Ω m (v 1)) *
+          deriv (deriv h) θ) =
+      γ * ((Ω ^ 2 * deriv (deriv (hermiteRightEigenfn Ω n)) (v 0) +
+            deriv (fun x => x * hermiteRightEigenfn Ω n x) (v 0)) *
+              (hermiteRightEigenfn Ω m (v 1) * h θ) +
+          (Ω ^ 2 * deriv (deriv (hermiteRightEigenfn Ω m)) (v 1) +
+            deriv (fun y => y * hermiteRightEigenfn Ω m y) (v 1)) *
+              (hermiteRightEigenfn Ω n (v 0) * h θ)) -
+        γ *
+          (selfPropulsionVec w θ (0 : Fin 2) *
+              ((-Ω⁻¹ * hermiteRightEigenfn Ω (n + 1) (v 0)) *
+                (hermiteRightEigenfn Ω m (v 1) * h θ)) +
+            selfPropulsionVec w θ (1 : Fin 2) *
+              ((-Ω⁻¹ * hermiteRightEigenfn Ω (m + 1) (v 1)) *
+                (hermiteRightEigenfn Ω n (v 0) * h θ))) +
+        Dr * ((hermiteRightEigenfn Ω n (v 0) * hermiteRightEigenfn Ω m (v 1)) *
+          deriv (deriv h) θ) := by
+    rw [zero_mul, add_zero, hcomb]
+  rw [hsplit, heig_n, heig_m]
+  simp only [selfPropulsionVec_apply_zero, selfPropulsionVec_apply_one]
+  field_simp [hΩ]
+  ring
+
+/-- Evaluation of the zero-dry-friction 2D ABP Fokker–Planck operator `abpFokkerPlanckOp` on a
+separable Hermite–cosine mode $u_n(v_1) u_m(v_2) \cos(\alpha\theta)$ when $\Omega^2 = D\gamma$
+and $\Omega \ne 0$. -/
+theorem abpFokkerPlanckOp_hermite_cos {D γ w Dr Ω : ℝ} (hΩ : Ω ≠ 0) (hΩsq : Ω ^ 2 = D * γ)
+    (n m : ℕ) (α : ℝ) (v : EuclideanSpace ℝ (Fin 2)) (θ : ℝ) :
+    abpFokkerPlanckOp D γ 0 w Dr
+        (fun u φ => hermiteRightEigenfn Ω n (u 0) * hermiteRightEigenfn Ω m (u 1) *
+          Real.cos (α * φ)) v θ =
+      -(γ * ((n : ℝ) + m) + Dr * α ^ 2) *
+          (hermiteRightEigenfn Ω n (v 0) * hermiteRightEigenfn Ω m (v 1) * Real.cos (α * θ)) +
+        (γ * w / Ω) *
+          (Real.cos θ * hermiteRightEigenfn Ω (n + 1) (v 0) * hermiteRightEigenfn Ω m (v 1) +
+            Real.sin θ * hermiteRightEigenfn Ω n (v 0) * hermiteRightEigenfn Ω (m + 1) (v 1)) *
+          Real.cos (α * θ) := by
+  have hh1 : Differentiable ℝ (fun φ : ℝ => Real.cos (α * φ)) :=
+    Real.differentiable_cos.comp (differentiable_id.const_mul α)
+  have hd1 : deriv (fun φ : ℝ => Real.cos (α * φ)) = fun φ : ℝ => -α * Real.sin (α * φ) := by
+    ext φ
+    have hd : HasDerivAt (fun φ : ℝ => Real.cos (α * φ)) (-Real.sin (α * φ) * α) φ :=
+      (Real.hasDerivAt_cos (α * φ)).comp φ (by simpa using (hasDerivAt_id φ).const_mul α)
+    rw [hd.deriv]; ring
+  have hd2 : deriv (deriv (fun φ : ℝ => Real.cos (α * φ))) θ = -α ^ 2 * Real.cos (α * θ) := by
+    rw [hd1]
+    have hd : HasDerivAt (fun φ : ℝ => -α * Real.sin (α * φ))
+        (-α * (Real.cos (α * θ) * α)) θ :=
+      ((Real.hasDerivAt_sin (α * θ)).comp θ (by
+        simpa using (hasDerivAt_id θ).const_mul α)).const_mul (-α)
+    rw [hd.deriv]; ring
+  have hh2 : DifferentiableAt ℝ (deriv (fun φ : ℝ => Real.cos (α * φ))) θ := by
+    rw [hd1]
+    exact (Real.differentiable_sin.comp (differentiable_id.const_mul α) θ).const_mul (-α)
+  rw [abpFokkerPlanckOp_zero_friction_hermite_sep hΩ hΩsq n m hh1 θ hh2 v, hd2]
+  ring
+
+/-- Eigenmode identity for the zero-dry-friction, zero-propulsion 2D ABP Fokker–Planck operator
+`abpFokkerPlanckOp`:
+$\mathcal{L}\bigl(u_n(v_1) u_m(v_2) \cos(\alpha\theta)\bigr) =
+-(\gamma(n + m) + D_{\mathrm{r}}\alpha^2)\,u_n(v_1) u_m(v_2) \cos(\alpha\theta)$
+for $\Omega^2 = D\gamma$ and $\Omega \ne 0$. -/
+theorem abpFokkerPlanckOp_free_hermite_cos {D γ Dr Ω : ℝ} (hΩ : Ω ≠ 0) (hΩsq : Ω ^ 2 = D * γ)
+    (n m : ℕ) (α : ℝ) (v : EuclideanSpace ℝ (Fin 2)) (θ : ℝ) :
+    abpFokkerPlanckOp D γ 0 0 Dr
+        (fun u φ => hermiteRightEigenfn Ω n (u 0) * hermiteRightEigenfn Ω m (u 1) *
+          Real.cos (α * φ)) v θ =
+      -(γ * ((n : ℝ) + m) + Dr * α ^ 2) *
+        (hermiteRightEigenfn Ω n (v 0) * hermiteRightEigenfn Ω m (v 1) * Real.cos (α * θ)) := by
+  rw [abpFokkerPlanckOp_hermite_cos hΩ hΩsq n m α v θ]
+  ring
+
+/-- Eigenmode identity for the zero-dry-friction, zero-propulsion 2D ABP Fokker–Planck operator
+`abpFokkerPlanckOp` on sine angular modes:
+$\mathcal{L}\bigl(u_n(v_1) u_m(v_2) \sin(\alpha\theta)\bigr) =
+-(\gamma(n + m) + D_{\mathrm{r}}\alpha^2)\,u_n(v_1) u_m(v_2) \sin(\alpha\theta)$
+for $\Omega^2 = D\gamma$ and $\Omega \ne 0$. -/
+theorem abpFokkerPlanckOp_free_hermite_sin {D γ Dr Ω : ℝ} (hΩ : Ω ≠ 0) (hΩsq : Ω ^ 2 = D * γ)
+    (n m : ℕ) (α : ℝ) (v : EuclideanSpace ℝ (Fin 2)) (θ : ℝ) :
+    abpFokkerPlanckOp D γ 0 0 Dr
+        (fun u φ => hermiteRightEigenfn Ω n (u 0) * hermiteRightEigenfn Ω m (u 1) *
+          Real.sin (α * φ)) v θ =
+      -(γ * ((n : ℝ) + m) + Dr * α ^ 2) *
+        (hermiteRightEigenfn Ω n (v 0) * hermiteRightEigenfn Ω m (v 1) * Real.sin (α * θ)) := by
+  have hh1 : Differentiable ℝ (fun φ : ℝ => Real.sin (α * φ)) :=
+    Real.differentiable_sin.comp (differentiable_id.const_mul α)
+  have hd1 : deriv (fun φ : ℝ => Real.sin (α * φ)) = fun φ : ℝ => α * Real.cos (α * φ) := by
+    ext φ
+    have hd : HasDerivAt (fun φ : ℝ => Real.sin (α * φ)) (Real.cos (α * φ) * α) φ :=
+      (Real.hasDerivAt_sin (α * φ)).comp φ (by simpa using (hasDerivAt_id φ).const_mul α)
+    rw [hd.deriv]; ring
+  have hd2 : deriv (deriv (fun φ : ℝ => Real.sin (α * φ))) θ = -α ^ 2 * Real.sin (α * θ) := by
+    rw [hd1]
+    have hd : HasDerivAt (fun φ : ℝ => α * Real.cos (α * φ))
+        (α * (-Real.sin (α * θ) * α)) θ :=
+      ((Real.hasDerivAt_cos (α * θ)).comp θ (by
+        simpa using (hasDerivAt_id θ).const_mul α)).const_mul α
+    rw [hd.deriv]; ring
+  have hh2 : DifferentiableAt ℝ (deriv (fun φ : ℝ => Real.sin (α * φ))) θ := by
+    rw [hd1]
+    exact (Real.differentiable_cos.comp (differentiable_id.const_mul α) θ).const_mul α
+  rw [abpFokkerPlanckOp_zero_friction_hermite_sep hΩ hΩsq n m hh1 θ hh2 v, hd2]
+  ring
 
 end Papers.arxiv_2406_03817
 

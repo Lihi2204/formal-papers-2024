@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgios Bakirtzis, Michail Savvas, Ruihan
    Zhao, Sandeep Chinchali, Ufuk Topcu, "Reduce, Reuse, Recycle: Categories for Compositional
-   Reinforcement Learning", arXiv:2408.13376 (v1), https://arxiv.org/abs/2408.13376, DOI:
+   Reinforcement Learning", arXiv:2408.13376 (v3), https://arxiv.org/abs/2408.13376, DOI:
    https://doi.org/10.3233/faia240797. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -21,7 +21,7 @@ public import Mathlib.CategoryTheory.Limits.Types.Pushouts
 Formalizes Theorem 1 (`\label{theorem:pushout}`), Proposition 2 (`\label{prop:gluing}`),
 forward-preserving fullness of pushouts, finiteness/measurability helpers, and functorial pushout
 comparison for sequential task truncation in `manuscript.tex`
-(`arXiv:2408.13376v1`).
+(`arXiv:2408.13376v3`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ comparison for sequential task truncation in `manuscript.tex`
 
 ## Source correspondence
 
-Corresponds to `manuscript.tex` (`arXiv:2408.13376v1`):
+Corresponds to `manuscript.tex` (`arXiv:2408.13376v3`):
 - Theorem 1 (`\label{theorem:pushout}`, L293-301): `pushoutMDP`, `pushoutMDP.isPushout`,
   `instHasPushoutsMDP`.
 - Proposition 2 (`\label{prop:gluing}`, L308-310): `isSubprocessMor_pushoutMDP_inl`,

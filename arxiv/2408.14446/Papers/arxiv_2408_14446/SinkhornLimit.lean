@@ -55,7 +55,7 @@ of Gorin–Kenyon (`arXiv:2408.14446`):
 
 ## Source correspondence
 
-Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v1`):
+Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v2`):
 * `\label{Theorem_r_0}`,
   `\label{eq_stochasticity_condition_2}` (`6v_perm4.tex:923-955`): `theorem_r_0`,
   `tendsto_sinkhornLam_sinkhornMu`.

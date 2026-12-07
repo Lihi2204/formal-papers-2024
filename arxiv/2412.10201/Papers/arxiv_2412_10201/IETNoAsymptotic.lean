@@ -17,23 +17,23 @@ public import PaperLib.Dynamics.TopologicalAnosovRigidity.Shadowing.Basic
 # Absence of Doubly-Asymptotic Pairs in the 3-IET Subshift
 
 This module proves that when `{1, a, b}` is rationally independent over `ℤ`, the 3-interval
-exchange coding subshift `ietSubshift` from Example `\ref{exampleIET}` of
+exchange coding subshift `ietSubshift` from Example 4.2 of
 `main.tex` (`arXiv:2412.10201v1`) admits no distinct doubly
 asymptotic pairs (`no_doublyAsymptotic_ietSubshift`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2412.10201».no_doublyAsymptotic_ietSubshift`:
+- `Papers.arxiv_2412_10201.no_doublyAsymptotic_ietSubshift`:
   when `{1, a, b}` is rationally independent over `ℤ`, `ietShift` has no distinct
   doubly-asymptotic pairs.
 
 ## Source correspondence
 
-- `main.tex`, `\label{exampleIET}` (lines 724–750):
+- `main.tex`, Example 4.2 (lines 724–750):
   `no_doublyAsymptotic_ietSubshift`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_10201
 

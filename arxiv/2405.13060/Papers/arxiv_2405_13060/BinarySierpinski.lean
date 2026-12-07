@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chaim Goodman-Strauss, "Remark on Pascal's
-   Triangle", arXiv:2405.13060 (v1), https://arxiv.org/abs/2405.13060. Original paper copyright
+   Triangle", arXiv:2405.13060 (v2), https://arxiv.org/abs/2405.13060. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Binary Stopping Carries and the Sierpiński Structure of Pascal's Triangle Modulo 2
 
 This module formalizes the final section ("Carries in Pascal's Triangle") of Chaim Goodman-Strauss,
-*Remark on Pascal's Triangle* (`arXiv:2405.13060v1`, `remarkonpascalstriangle.tex`, lines 279–372):
+*Remark on Pascal's Triangle* (`arXiv:2405.13060v2`, `remarkonpascalstriangle.tex`, lines 279–372):
 stopping carries in binary addition (`IsStoppingCarry`), special place positions (`IsSpecialPlace`,
 where `i` and `j` have bit `0` and `n` has bit `1`), the Stopping Carry Lemma proving that at
 every stopping carry the binary column sum is `0 + 0 = 1` with incoming carry `1`, the impossibility

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthias Baur, Timo Weidl, "Eigenvalues of
    the magnetic Dirichlet Laplacian with constant magnetic field on disks in the strong field
-   limit", arXiv:2402.01474, https://arxiv.org/abs/2402.01474v1, DOI:
+   limit", arXiv:2402.01474, https://arxiv.org/abs/2402.01474v3, DOI:
    https://doi.org/10.1007/s13324-024-01008-8. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

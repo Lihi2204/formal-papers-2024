@@ -1,27 +1,27 @@
-# Formalization of *On minimizers in the liquid drop model* (`arXiv:2401.04822`)
+# Formalization of *On minimizers in the liquid drop model* (`arXiv:2401.04822v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Otis Chodosh and Ian Ruohoniemi,
-*On minimizers in the liquid drop model* (`arXiv:2401.04822`), organized under
+*On minimizers in the liquid drop model* (`arXiv:2401.04822v2`), organized under
 `Papers/arxiv_2401_04822/` (`Papers.arxiv_2401_04822`). All declarations in
 `OuterMinimizing.lean`, `SantaloEstimates.lean`, `CoulombVariation.lean`, and
 `FirstVariation.lean` depend only on Lean's standard axioms (`propext`, `Classical.choice`,
 `Quot.sound`), while the regularity, continuation, and Minkowski-rigidity results in
-`Roundness.lean` and `BindingEnergy.lean` additionally rely on three allowlisted published
-`PaperLib` megatheorems (detailed in `## Axioms` below).
+`Roundness.lean` and `BindingEnergy.lean` additionally rely on three published external theorems
+axiomatized in `PaperLib` (detailed in `## Axioms` below).
 
 ## Formalization Notes
 
-Every entry below follows the 4-point Formalization notes: exact source location,
-mathematical explanation of the counterexample, compiling Lean counterexample satisfying all
-remaining original hypotheses, and sharp amended Lean theorem(s).
+Each note below records the exact source location, mathematical explanation, compiling Lean
+witnesses (where applicable), and the corresponding formalized Lean theorems.
 
 ---
 
 ### 1. Missing Finite-Excess Hypothesis `$|\hat{\Omega} \setminus \Omega| < \infty$` in Outer-Minimality
 
 1. **Source location**: `Chodosh_Ruohoniemi_-_Liquid_Drop.tex`,
-   Section 3, line 357 (and Proposition `\label{prop:outer-min}`,
-   lines 360–364).
+   Section 3, line 357 (and Proposition 4, lines 360–364).
 2. **Mathematical explanation**: Line 357 defines a measurable Caccioppoli set
    $\Omega \subseteq \mathbb{R}^3$ to be *outer-minimizing* if every measurable
    $\hat{\Omega} \supseteq \Omega$ satisfies $P(\Omega) \le P(\hat{\Omega})$, and *strictly
@@ -49,11 +49,11 @@ remaining original hypotheses, and sharp amended Lean theorem(s).
 
 ---
 
-### 2. Boundary Connectedness Without Domain Connectedness in Proposition `\ref{prop:mean-convex}`
+### 2. Boundary Connectedness Without Domain Connectedness in Proposition 14
 
 1. **Source location**: `Chodosh_Ruohoniemi_-_Liquid_Drop.tex`,
-   Section 5, Proposition `\label{prop:mean-convex}`, lines 590–602.
-2. **Mathematical explanation**: Proposition `\ref{prop:mean-convex}` states that if
+   Section 5, Proposition 14, lines 590–602.
+2. **Mathematical explanation**: Proposition 14 states that if
    $\Omega \subseteq \mathbb{R}^3$ is a compact set with smooth boundary stationary with respect to
    $\mathcal{E}(\cdot)$ for variations fixing $|\Omega| = V \le \frac{4}{3}(10/3)^{1/2} \approx 2.43$,
    then $\partial\Omega$ is connected and has positive mean curvature $H_{\partial\Omega} > 0$.
@@ -61,8 +61,8 @@ remaining original hypotheses, and sharp amended Lean theorem(s).
      exterior connectedness $\mathbb{R}^3 \setminus \Omega$ connected (ruling out bounded open
      cavities $\Gamma \subseteq \mathbb{R}^3 \setminus \Omega$) hold **unconditionally** for all
      such stationary $\Omega$.
-   - At $V = 0$, however, $\Omega = \emptyset$ satisfies every literal hypothesis of Proposition
-     `\ref{prop:mean-convex}` ($\emptyset$ is compact with smooth boundary, stationary under smooth
+   - At $V = 0$, however, $\Omega = \emptyset$ satisfies every literal hypothesis of Proposition 14
+     ($\emptyset$ is compact with smooth boundary, stationary under smooth
      ambient variations, and has $|\emptyset| = 0 \le \frac{4}{3}(10/3)^{1/2}$), yet
      $\partial\emptyset = \emptyset$ is not connected (`IsConnected` requires nonemptiness).
    - Furthermore, line 601 asserts purely topologically that if $\partial\Omega$ has more than one
@@ -75,7 +75,7 @@ remaining original hypotheses, and sharp amended Lean theorem(s).
 3. **Compiling Lean counterexamples** (`Papers/arxiv_2401_04822/FirstVariation.lean` &
    `PaperLib/Geometry/SmoothBoundary/BoundaryConnected.lean`):
    - `Papers.arxiv_2401_04822.not_isConnected_frontier_empty_stationary` (satisfies all literal hypotheses of
-     Proposition `\ref{prop:mean-convex}` at $\Omega = \emptyset$, $V = 0$, and refutes
+     Proposition 14 at $\Omega = \emptyset$, $V = 0$, and refutes
      `IsConnected (frontier ∅)`)
    - `Papers.arxiv_2401_04822.exists_disconnected_frontier_of_strictlyMeanConvex_small_volume` and
      `TauCeti.PDE.not_isConnected_frontier_union_closedBalls` (refute the line 601 topological
@@ -87,21 +87,20 @@ remaining original hypotheses, and sharp amended Lean theorem(s).
    - `Papers.arxiv_2401_04822.isConnected_frontier_iff_isConnected_of_stationary_le` (unconditional
      equivalence `IsConnected (frontier Ω) ↔ IsConnected Ω`)
    - `Papers.arxiv_2401_04822.isConnected_frontier_and_isStrictlyMeanConvex_of_stationary_le` (sharp
-     connected-droplet Proposition `\ref{prop:mean-convex}` under `IsConnected Ω`)
+     connected-droplet Proposition 14 under `IsConnected Ω`)
 
 ---
 
-### 3. Degenerate Empty-Set Boundary Case (`$\Omega = \emptyset$`, `$V = 0$`) in Theorem `\ref{theo:huisken-mink}` and Proposition `\ref{prop:mink-implies-roundness-min}`
+### 3. Degenerate Empty-Set Boundary Case (`$\Omega = \emptyset$`, `$V = 0$`) in Theorem 15 and Proposition 16
 
 1. **Source location**: `Chodosh_Ruohoniemi_-_Liquid_Drop.tex`,
-   Section 6, Theorem `\label{theo:huisken-mink}` (line 611) and Proposition
-   `\ref{prop:mink-implies-roundness-min}` (line 616).
+   Section 6, Theorem 15 (line 611) and Proposition 16 (line 616).
 2. **Mathematical explanation**: In $\mathbb{R}^3$, $\Omega = \emptyset$ is compact,
    outer-minimizing, and has smooth empty boundary, attaining $0 = 0$ in the Minkowski inequality
    $(16\pi P(\Omega))^{1/2} \le \int_{\partial\Omega} H_{\partial\Omega}\,d\sigma$; however, every
    nonnegative-radius closed ball $\overline{B(c, R)}$ ($R \ge 0$) contains its center $c$ and is
-   therefore nonempty ($\emptyset \neq \overline{B(c, R)}$). Similarly, in Proposition
-   `\ref{prop:mink-implies-roundness-min}`, at $V = 0$ the unique compact smooth-boundary minimizer
+   therefore nonempty ($\emptyset \neq \overline{B(c, R)}$). Similarly, in Proposition 16,
+   at $V = 0$ the unique compact smooth-boundary minimizer
    is $\Omega = \emptyset$, which coincides up to null sets with the open radius-$0$ ball
    $B(c, 0) = \emptyset$ (and lines 621–629 divide by $|\Omega|$ and $P(\Omega)$, requiring
    $V > 0$).
@@ -122,10 +121,10 @@ remaining original hypotheses, and sharp amended Lean theorem(s).
 
 ---
 
-### 4. Missing Finite-Volume Hypothesis and Dilation Scale-Invariance Failure in Lemma `\ref{lem:estar-ineq}`
+### 4. Missing Finite-Volume Hypothesis and Dilation Scale-Invariance Failure in Lemma 18
 
 1. **Source location**: `Chodosh_Ruohoniemi_-_Liquid_Drop.tex`,
-   Appendix B, Lemma `\label{lem:estar-ineq}`, lines 730 and 734.
+   Appendix B, Lemma 18, lines 730 and 734.
 2. **Mathematical explanation**:
    - **Infinite-volume failure (line 730)**: Line 730 states
      $|\Omega|^3 \le \frac{27}{4 e_*^3} P(\Omega)^2 D(\Omega)$ for arbitrary measurable
@@ -165,7 +164,7 @@ remaining original hypotheses, and sharp amended Lean theorem(s).
    - Section 1, line 299: writes $V_N \le 8 \approx 2.38 V_*$. Since
      $V_* = 5 \frac{2 - 2^{2/3}}{2^{2/3} - 1} \in (3.51, 3.52)$, the true ratio is
      $8 / V_* \in (2.272, 2.280) \approx 2.28$ (not $2.38$).
-   - Appendix B, Corollary `\label{coro:binding-est}`, line 739: writes
+   - Appendix B, Corollary 19, line 739: writes
      $e_* > (36\pi)^{1/3} \approx 3.836$, dropping $1$ in the units digit; in fact
      $(36\pi)^{1/3} = 4.83597586\ldots \approx 4.836$.
 2. **Verified Lean bounds** (`Papers/arxiv_2401_04822/Roundness.lean` &
@@ -180,7 +179,7 @@ remaining original hypotheses, and sharp amended Lean theorem(s).
 - **Title**: *On minimizers in the liquid drop model*
 - **Author(s)**: Otis Chodosh, Ian Ruohoniemi
 - **Copyright**: Copyright © 2024 Otis Chodosh, Ian Ruohoniemi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.04822 (`arXiv:2401.04822`)
+- **Source**: https://arxiv.org/abs/2401.04822 (`arXiv:2401.04822v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -212,12 +211,12 @@ The formalization builds directly on canonical `Mathlib` and `TauCeti` carriers
    - `RegularityExistence.lean`: continuity of `newtonianPotential` and `liquidDropGroundState`,
      `PaperLib.LiquidDrop.sphericalOptimalityThreshold`, virial equipartition on
      `(0, sphericalOptimalityThreshold)`, `V = 0` and super-fission sharpness witnesses, proved
-     existence/compactness wrappers (`frankNam_exists_isLiquidDropMinimizer`,
+     existence/compactness theorems (`frankNam_exists_isLiquidDropMinimizer`,
      `frankLieb_exists_specificBindingEnergy_minimizer`,
-     `frankLieb_subfission_compactness_mod_translation`), and allowlisted `megatheorem`s for
-     Bonacini–Cristoferi `C^∞` regularity and uniform quantitative ball stability under small
-     isoperimetric deficit (yielding Knüpfer–Muratov small-volume uniqueness and Bonacini–Cristoferi
-     local `L¹` ball uniqueness as `@[megatheorem_corollary]` theorems).
+     `frankLieb_subfission_compactness_mod_translation`), and axiomatized published literature
+     theorems for Bonacini–Cristoferi `C^∞` regularity and uniform quantitative ball stability under
+     small isoperimetric deficit (yielding Knüpfer–Muratov small-volume uniqueness and
+     Bonacini–Cristoferi local `L¹` ball uniqueness as derived corollaries).
 2. **`PaperLib/Geometry/SmoothBoundary/` & `PaperLib/Geometry/Euclidean/SmoothBoundary/`**:
    - `Basic.lean`, `OuterMinimizing.lean`, `MeanCurvature.lean`, `Comparison.lean`,
      `BoundaryConnected.lean`, `FirstVariation.lean`, `Stationarity.lean`, `Santalo.lean`,
@@ -233,21 +232,21 @@ The formalization builds directly on canonical `Mathlib` and `TauCeti` carriers
 
 ### `Papers/arxiv_2401_04822/` Paper Modules
 
-| Module | Paper Sections & Labels | Highlights |
+| Module | Paper Sections & Results | Highlights |
 |:--- |:--- |:--- |
-| `OuterMinimizing.lean` | §2 (`\ref{sec:newt-pot}`), §3 (`\ref{sec:outer-min}`): `\eqref{eq:Newtonian-potential}`, `\ref{lemm:NewtonianBall}`, `\ref{lemm:riesz-Talenti}`, `\ref{prop:outer-min}` | Piecewise Newtonian ball potential, Riesz–Talenti bound, finite-excess sharpness counterexamples, derivative-free proof of conditional strict outer-minimality for `V ≤ 1` |
-| `SantaloEstimates.lean` | §4 (`\ref{sec:santalo}`), App. A (`\ref{proof:stantalo}`): `\eqref{eq:D-partial}`, `\ref{theo:est-for-R3-LD}` (`\eqref{eq:P-D-main-ineq}`, `\eqref{eq:P-bdry-D-main-ineq}`), `\ref{theo:santalo}`, `\ref{prop:santalo-ell}`, `\ref{coro:volume-santalo}`, `\ref{lemm:D-est}` | Standard Lean axioms Santaló kinematic pushforward, power-chord moments, strict bulk Coulomb bound, and sharp boundary Coulomb bound with `↔` closed-ball equality rigidity |
-| `CoulombVariation.lean` | §5 (`\ref{sec:first-var}`) Coulomb variation | Standard Lean axioms `C¹` first variation of `coulombEnergyReal` via smoothed-kernel Gauss–Green and Pohozaev–Coulomb identity `∫_{∂Ω} v_Ω ⟪x, ν_out⟫ dσ = 5 D(Ω)` |
-| `FirstVariation.lean` | §5 (`\ref{sec:first-var}`): `\ref{lemm:first-var}`, `\ref{prop:mean-convex}` | Standard Lean axioms Euler–Lagrange equation `H_{∂Ω} + v_Ω = 2 P / (3 |Ω|) + 5 D / (3 |Ω|)` (`↔`), integrated boundary identity, unconditional `H_{∂Ω} > 0` & `IsConnected Ωᶜ`, and connected-droplet boundary connectedness + formalization notes counterexamples |
-| `Roundness.lean` | §1, §6 (`\ref{sec:Mink}`), §7 (`\ref{sec:roundness}`): `\eqref{eq:defn-E}`–`\eqref{eq:mass-to-split}`, `\ref{conj:min-LD}`, `\ref{theo:roundness}`, `\ref{theo:huisken-mink}`, `\ref{prop:mink-implies-roundness-min}`, `\ref{lemm:cont-method}` | Standard Lean axioms polynomial proof of conditional Minkowski roundness for `V ≤ 1`, `1 < sphericalOptimalityThreshold`, Theorem `\ref{theo:roundness}` (`0 ≤ V ≤ 1` and `0 ≤ V ≤ 1 + ε`), and joint `V = 1 / 2` non-vacuity witness |
-| `BindingEnergy.lean` | App. B (`\ref{sec:binding}`): `\eqref{eq:min-binding}`, `\ref{lem:estar-ineq}`, `\ref{coro:binding-est}` | `IsLeast` characterization of `specificBindingEnergy`, repaired `↔` cubic equality characterizations + counterexamples, `(36 * π) ^ (1 / 3) < e_*` (`4.835 < e_*`), KMN comparison, and spherical optimization |
+| `OuterMinimizing.lean` | §2, §3: Eq. (6), Lemma 2, Lemma 3, Proposition 4 | Piecewise Newtonian ball potential, Riesz–Talenti bound, finite-excess sharpness counterexamples, derivative-free proof of conditional strict outer-minimality for `V ≤ 1` |
+| `SantaloEstimates.lean` | §4, App. A: Eq. (10), Theorem 6 (Eqs. (11)–(12)), Theorem 8, Proposition 9, Corollary 10, Lemma 11, Lemma 12 | Standard Lean axioms Santaló kinematic pushforward, power-chord moments, strict bulk Coulomb bound, and sharp boundary Coulomb bound with `↔` closed-ball equality rigidity |
+| `CoulombVariation.lean` | §5 Coulomb variation (Lemma 13) | Standard Lean axioms `C¹` first variation of `coulombEnergyReal` via smoothed-kernel Gauss–Green and Pohozaev–Coulomb identity `∫_{∂Ω} v_Ω ⟪x, ν_out⟫ dσ = 5 D(Ω)` |
+| `FirstVariation.lean` | §5: Lemma 13, Proposition 14 | Standard Lean axioms Euler–Lagrange equation `H_{∂Ω} + v_Ω = 2 P / (3 |Ω|) + 5 D / (3 |Ω|)` (`↔`), integrated boundary identity, unconditional `H_{∂Ω} > 0` & `IsConnected Ωᶜ`, and connected-droplet boundary connectedness + formalization notes counterexamples |
+| `Roundness.lean` | §1, §6, §7: Eqs. (1)–(4), Conjecture 1, Theorem 1, Eq. (13), Theorem 15, Proposition 16, Eq. (14), Eq. (15), Lemma 17 | Standard Lean axioms polynomial proof of conditional Minkowski roundness for `V ≤ 1`, `1 < sphericalOptimalityThreshold`, Theorem 1 (`0 ≤ V ≤ 1` and `0 ≤ V ≤ 1 + ε`), and joint `V = 1 / 2` non-vacuity witness |
+| `BindingEnergy.lean` | App. B: Eq. (16), Lemma 18, Corollary 19, Remark 20 | `IsLeast` characterization of `specificBindingEnergy`, repaired `↔` cubic equality characterizations + counterexamples, `(36 * π) ^ (1 / 3) < e_*` (`4.835 < e_*`), KMN comparison, and spherical optimization |
 
 ## Axioms
 
 Verified by `lake exe axioms --root Papers` across all 373 declarations in `Papers.arxiv_2401_04822`:
 
 - Lean standard foundational axioms: `propext`, `Classical.choice`, `Quot.sound`.
-- Three allowlisted published `PaperLib` megatheorems:
+- Three published external theorems axiomatized in `PaperLib`:
   1. `PaperLib.LiquidDrop.bonaciniCristoferi_smoothRegularity_of_isLiquidDropMinimizer`
      (Knüpfer–Muratov 2014; Bonacini–Cristoferi 2014, Theorem 2.7: smooth regularity of
      positive-volume liquid-drop minimizers).

@@ -23,7 +23,7 @@ This module formalizes the first part of Section 10 ("Extension of the Normal Tr
 
 ## Main declarations & source correspondence
 
-- **Lines 4450–4471, Definition 10.1 & Extended Balance Law (`\label{eq:extended_balance_law}`)**:
+- **Lines 4450–4471, Definition 10.1 & Extended Balance Law **:
   `normalTraceW1Infty` (from `ProductRule.lean`) already implements Definition 10.1 on arbitrary
   Borel sets $E \subseteq \Omega$. Here we prove `normalTraceW1Infty_inter_self`,
   `normalTraceW1Infty_eq_of_eqOn_open`, `normalTraceW1Infty_w1pTopOfBoundedLipschitz_const`,
@@ -38,7 +38,7 @@ This module formalizes the first part of Section 10 ("Extension of the Normal Tr
   `normalTraceW1Infty_eq_zero_of_abs_le_on_frontier_parallelSet`,
   `normalTraceW1Infty_eq_zero_of_frontierDist_lt`, and
   `normalTraceW1Infty_eq_zero_of_eqOn_zero_sdiff_parallelSet`.
-- **Lines 4474–4535, Lemma 10.2 (`\label{lem:extended_flux_support}`) & $\overline{\Omega}$
+- **Lines 4474–4535, Lemma 10.2 & $\overline{\Omega}$
   extension**: `uniformContinuousOn_of_isBoundedLipschitzOn`, `closureExtendBoundedLipschitz`,
   `existsUnique_continuousOn_closure_of_isBoundedLipschitzOn`,
   `tendsto_nhdsWithin_iff_closureExtendBoundedLipschitz_eq`,
@@ -54,11 +54,11 @@ This module formalizes the first part of Section 10 ("Extension of the Normal Tr
 
 ## Formalization notes
 
-- **Equation (10.2) (`\label{eq:extended_balance_law}`, `main.tex` line 4468 of
+- **Equation (10.2) (`main.tex` line 4468 of
   `arXiv:2410.09214v1`)**: Definition 10.1 (`main.tex` lines 4453–4456) defines
-  $\langle \mathbf{F} \cdot \nu, \phi \rangle_{\partial E} := -\int_E \mathrm{d}\overline{\nabla\phi
+  $\langle \mathbf{F} \cdot \nu, \phi \rangle_{\partial E}:= -\int_E \mathrm{d}\overline{\nabla\phi
   \cdot \mathbf{F}} - \int_E \phi\,\mathrm{d}(\mathrm{div}\,\mathbf{F})$ (interior unit normal,
-  matching Eq. (2.22) `\label{eq:trace_balance_law}`). Since $\overline{\nabla\mathbf{1}_\Omega
+  matching Eq. (2.22)). Since $\overline{\nabla\mathbf{1}_\Omega
   \cdot \mathbf{F}} = 0$, Definition 10.1 at $\phi = \mathbf{1}_\Omega$ gives $\langle \mathbf{F}
   \cdot \nu, \mathbf{1}_\Omega \rangle_{\partial U} = -(\mathrm{div}\,\mathbf{F})(U)$ for every
   $U \subseteq \Omega$ (`normalTraceW1Infty_w1pTopOne`,
@@ -153,7 +153,7 @@ theorem normalTraceW1Infty_w1pTopOfBoundedLipschitz_const (Ω : Opens (Euc (Fin 
     w1pTop_ext_w1pTopRep fun _ hx ↦ by simp [hx]
   rw [heq, normalTraceW1Infty_w1pTopConst Ω hF U c]
 
-/-- **Corrected Extended Balance Law (`\label{eq:extended_balance_law}`, `main.tex` line 4468)**:
+/-- **Corrected Extended Balance Law (`main.tex` line 4468)**:
 for any $U \subseteq \Omega$, testing Definition 10.1 against $\mathbf{1}_\Omega \in
 \mathrm{Lip}_{\mathrm{b}}(\Omega)$ yields $-(\mathrm{div}\,\mathbf{F})(U)$. -/
 theorem normalTraceW1Infty_w1pTopOfBoundedLipschitz_one (Ω : Opens (Euc (Fin n))) {F : VecM n}
@@ -262,7 +262,7 @@ theorem divMeasure_withDensityᵥ_id {Ω : Set (Euc (Fin n))} (hΩ : IsOpen Ω)
   (isExtendedDivMeasure_and_divMeasure_withDensityᵥ_id hΩ hbdd).2
 
 /-- **Counterexample to the un-negated formula printed in Eq. (10.2)
-(`\label{eq:extended_balance_law}`, `main.tex` line 4468)**: in every dimension $n \ge 1$, on
+(`main.tex` line 4468)**: in every dimension $n \ge 1$, on
 $\Omega = B_1(0) \subset \mathbb{R}^n$ with $U = \Omega$ and $\mathbf{F}(x) = x$,
 $\mathbf{F} \in \mathcal{DM}^{\mathrm{ext}}(\Omega)$ satisfies $(\mathrm{div}\,\mathbf{F})(U) > 0$
 and $\langle \mathbf{F} \cdot \nu, \mathbf{1}_\Omega \rangle_{\partial U} =
@@ -973,7 +973,7 @@ theorem tendsto_nhdsWithin_iff_closureExtendBoundedLipschitz_eq {S : Set (Euc (F
       (eventually_nhdsWithin_of_forall fun z hz ↦ closureExtendBoundedLipschitz_of_mem hφ hz)
   exact ⟨fun ht ↦ tendsto_nhds_unique ht_ext ht, fun h ↦ h ▸ ht_ext⟩
 
-/-- **Lemma 10.2 (`\label{lem:extended_flux_support}`, intrinsic form, `main.tex` lines
+/-- **Lemma 10.2 (intrinsic form, `main.tex` lines
 4474–4535)**: if $U \subseteq \Omega$ is open and $\phi \in \mathrm{Lip}_{\mathrm{b}}(\Omega)$
 satisfies $\lim_{y \to x,\, y \in \Omega} \phi(y) = 0$ for every $x \in \partial U$, then
 $\langle \mathbf{F} \cdot \nu, \phi \rangle_{\partial U} = 0$. -/
@@ -998,7 +998,7 @@ theorem normalTraceW1Infty_w1pTopOfBoundedLipschitz_eq_zero_of_tendsto_frontier
   have hd := (lipschitzWith_closureExtendBoundedLipschitz hφ).dist_le_mul x y
   rwa [Real.dist_eq, hψ0 y hy_fr, sub_zero, ← hdist_eq, ← frontierDist_def] at hd
 
-/-- **Lemma 10.2 (`\label{lem:extended_flux_support}`, continuous-on-$\overline{\Omega}$ form)**:
+/-- **Lemma 10.2 (continuous-on-$\overline{\Omega}$ form)**:
 if $U \subseteq \Omega$ is open and $\phi \in \mathrm{Lip}_{\mathrm{b}}(\Omega)$ is continuous on
 $\overline{\Omega}$ and vanishes on $\partial U$, then $\langle \mathbf{F} \cdot \nu, \phi
 \rangle_{\partial U} = 0$. -/
@@ -1014,7 +1014,7 @@ theorem normalTraceW1Infty_w1pTopOfBoundedLipschitz_eq_zero_of_continuousOn_clos
       rw [← h0 x hx]
       exact (hcont x ((frontier_subset_closure.trans (closure_mono hUΩ)) hx)).mono subset_closure
 
-/-- **Lemma 10.2 (`\label{lem:extended_flux_support}`, bounded-Lipschitz-on-$\overline{\Omega}$
+/-- **Lemma 10.2 (bounded-Lipschitz-on-$\overline{\Omega}$
 form)**: if $U \subseteq \Omega$ is open and $\phi \in \mathrm{Lip}_{\mathrm{b}}(\overline{\Omega})$
 vanishes on $\partial U$, then $\langle \mathbf{F} \cdot \nu, \phi \rangle_{\partial U} = 0$. -/
 theorem normalTraceW1Infty_w1pTopOfBoundedLipschitz_eq_zero_of_eq_zero_on_frontier

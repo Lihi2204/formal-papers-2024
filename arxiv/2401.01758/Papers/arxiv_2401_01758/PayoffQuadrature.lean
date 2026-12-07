@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabien Le Floc'h, "Notes on the SWIFT
-   method based on Shannon Wavelets for Option Pricing -- Revisited", arXiv:2401.01758 (v1),
+   method based on Shannon Wavelets for Option Pricing -- Revisited", arXiv:2401.01758 (v3),
    https://arxiv.org/abs/2401.01758. Original paper copyright (c) 2023 Fabien Le Floc'h, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 Formalizes Section 4.1 ("Vieta, Mid-points or Trapezoidal? — For the payoff") of Fabien Le Floc'h,
 *Notes on the SWIFT method based on Shannon Wavelets for Option Pricing -- Revisited*,
-`arXiv:2401.01758v1`, under standard Lean axioms.
+`arXiv:2401.01758v3`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ Formalizes Section 4.1 ("Vieta, Mid-points or Trapezoidal? — For the payoff") 
 
 ## Source correspondence
 
-- `swift_notes_revisited.tex` (`arXiv:2401.01758v1`, Section 4.1,
+- `swift_notes_revisited.tex` (`arXiv:2401.01758v3`, Section 4.1,
   lines 188–209):
   - `\label{eqn:swift_payoff_new}` (line 191): `centeredSwiftPayoffCoeff`,
     `centeredSwiftPayoffCoeff_eq_swiftPayoffCoeff_centeredPut`,
@@ -84,7 +84,7 @@ Formalizes Section 4.1 ("Vieta, Mid-points or Trapezoidal? — For the payoff") 
 
 ## Formalization Notes
 
-- Section 4.1, line 208 (`arXiv:2401.01758v1`): for $j = 0$, the source writes
+- Section 4.1, line 208 (`arXiv:2401.01758v3`): for $j = 0$, the source writes
   $g_0(z) = z - e^z$ instead of $g_0(z) = e^{-x} z - e^z$; see
   `centeredPayoffFirstEM_ne_printed_closedForm` and `README.md#formalization-notes` Item 3.
 -/

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georg A. Gottwald, Sebastian Reich,
-   "Localized Schr\"odinger Bridge Sampler", arXiv:2409.07968 (v1),
-   https://arxiv.org/abs/2409.07968v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Localized Schr\"odinger Bridge Sampler", arXiv:2409.07968 (v3),
+   https://arxiv.org/abs/2409.07968v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Unlocalized Schrödinger Bridge Sampler and Kernel Denoising
 
-Formalizes Section 2 of Gottwald and Reich (`arXiv:2409.07968v1`):
+Formalizes Section 2 of Gottwald and Reich (`arXiv:2409.07968v3`):
 1. **Schrödinger bridge sampler**: the symmetric unnormalized
    transition matrix $T_{jk} = \exp(-\|x^{(k)} - x^{(j)}\|^2 / (4\epsilon))$,
    existence of strictly positive Sinkhorn diagonal scaling weights $v$ such that

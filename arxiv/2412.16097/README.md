@@ -1,20 +1,22 @@
-# Dual-Polarized Beyond Diagonal RIS (`arXiv:2412.16097v1`)
+# Dual-Polarized Beyond Diagonal RIS (`arXiv:2412.16097v2`)
 
-Lean 4 formalization of *Dual-Polarized Beyond Diagonal RIS* by Matteo Nerini and Bruno Clerckx (`arXiv:2412.16097v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Dual-Polarized Beyond Diagonal RIS* by Matteo Nerini and Bruno Clerckx (`arXiv:2412.16097v2`).
 
 ## Source & Attribution
 
 - **Title**: *Dual-Polarized Beyond Diagonal RIS*
 - **Author(s)**: Matteo Nerini, Bruno Clerckx
 - **Copyright**: Copyright © 2024 Matteo Nerini, Bruno Clerckx (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.16097 (`arXiv:2412.16097v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2412.16097 (`arXiv:2412.16097v2`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all definitions, channel models, received-power scaling laws, asymptotic BD-RIS gain limits, and performance-complexity Pareto-frontier propositions of `arXiv:2412.16097v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), building on canonical Mathlib (`Matrix.unitaryGroup`, `Finpartition`, `SimpleGraph`), TauCeti (`TauCeti.Probability.properComplexGaussianMeasure`), and PaperLib (`PaperLib.LinearAlgebra.Matrix.UnitaryBilinearExtremum`, `PaperLib.Probability.Gaussian.ProperComplexIndependence`) foundations:
+This formalization covers all definitions, channel models, received-power scaling laws, asymptotic BD-RIS gain limits, and performance-complexity Pareto-frontier propositions of `arXiv:2412.16097v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), building on canonical Mathlib (`Matrix.unitaryGroup`, `Finpartition`, `SimpleGraph`), TauCeti (`TauCeti.Probability.properComplexGaussianMeasure`), and PaperLib (`PaperLib.LinearAlgebra.Matrix.UnitaryBilinearExtremum`, `PaperLib.Probability.Gaussian.ProperComplexIndependence`) foundations:
 
 1. **Dual-Polarized RIS-Aided System Model (Section II, Section III intro, & Fig. 1)**:
    - Cascaded wireless channel $h = \mathbf{h}_R \boldsymbol{\Theta} \mathbf{h}_T$ (`cascadedChannel`), received signal $y = h x + n$ (`receivedSignal`), and received power $P_R = P_T \lvert \mathbf{h}_R \boldsymbol{\Theta} \mathbf{h}_T \rvert^2$ (`cascadedReceivedPower`).
@@ -51,12 +53,12 @@ This formalization covers all definitions, channel models, received-power scalin
 
 ## Formalization Notes
 
-1. **Intermediate quadratic expansion in Proposition 2 (Section IV, Eq. (27), `main.tex:420`, `arXiv:2412.16097v1`)**:
+1. **Intermediate quadratic expansion in Proposition 2 (Section IV, Eq. (27), `main.tex:420`, `arXiv:2412.16097v2`)**:
    In the proof of Proposition 2 (`main.tex:419–421`), Eqs. (26)–(27) write
    $$Q \le \sqrt{(n_v \chi + n_h)(n_v + n_h \chi)} = \sqrt{-(1 - \chi)^2 n_h^2 + 2n(1 - \chi)n_h + 4n^2 \chi}$$
    under the constraint $n_v + n_h = 2n$. Substituting $n_v = 2n - n_h$ yields
    $$(n_v \chi + n_h)(n_v + n_h \chi) = -(1 - \chi)^2 n_h^2 + 2n(1 - \chi)^2 n_h + 4n^2 \chi,$$
    where the printed middle term in Eq. (27) omits the exponent $2$ on $(1 - \chi)$ (differing by $2 n n_h \chi(1-\chi) > 0$ for $n, n_h > 0$ and $0 < \chi < 1$, e.g. $9/4 \ne 11/4$ at $n = n_v = n_h = 1, \chi = 1/2$). Both the repaired identity (`Papers.arxiv_2412_16097.polar_count_prod_eq_sub_sq`), the quadratic upper bound (`Papers.arxiv_2412_16097.polar_count_prod_le`), and the disproof of the un-squared linear middle term (`Papers.arxiv_2412_16097.polar_count_prod_ne_uncorrected_linear_term`, `Papers.arxiv_2412_16097.polar_count_prod_uncorrected_counterexample`) are proved in `Papers/arxiv_2412_16097/OptimalPareto.lean`. The paper's immediately following step (`main.tex:423–425`) uses the squared factor $(1 - \chi)^2$, obtaining the exact maximizer $n_h = n$ and bound $n(1 + \chi)$, so Proposition 2 holds as stated.
 
-2. **Numerical rounding in Section III-D (`main.tex:300`, `arXiv:2412.16097v1`)**:
+2. **Numerical rounding in Section III-D (`main.tex:300`, `arXiv:2412.16097v2`)**:
    The prose at `main.tex:300` states $G = 3$ for $\chi = 0.1$ under opposite-polarization LoS channels; the exact formula in Eq. (15) evaluates to $G(1/10) = (1 + 1/10)^2 / (4 \cdot 1/10) = 121/40 = 3.025$ (`Papers.arxiv_2412_16097.losOppositeGain_one_tenth`), so $3$ is a rounded numerical value in prose.

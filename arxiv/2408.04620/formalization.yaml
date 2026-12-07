@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_2408_04620"
-  description: "Lean 4 formalization of \"Regularized Unconstrained Weakly Submodular Maximization\" (arXiv:2408.04620v1)."
+  description: "Lean 4 formalization of \"Regularized Unconstrained Weakly Submodular Maximization\" (arXiv:2408.04620v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,10 +22,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2024
-    url: "https://arxiv.org/abs/2408.04620v1"
+    url: "https://arxiv.org/abs/2408.04620v2"
     source_category: "arxiv"
     arxiv: "2408.04620"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1145/3627673.3679651"
     language: "en"
     note: "Formalization targets the staged arXiv:2408.04620v1 TMLR-style preprint TeX (open-access under CC-BY-4.0, http://creativecommons.org/licenses/by/4.0/); DOI 10.1145/3627673.3679651 is the related CIKM 2024 proceedings version listed on arXiv and does not appear in the staged preprint TeX"

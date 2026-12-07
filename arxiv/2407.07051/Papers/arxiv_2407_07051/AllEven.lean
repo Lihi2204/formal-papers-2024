@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,14 +20,14 @@ import Mathlib.Tactic.Ring
 /-!
 # The All-Even Property and Hardness Lifting via Pointwise Products (Section 5)
 
-This module formalizes Section 5 of Curticapean and Neuen (`arXiv:2407.07051`):
+This module formalizes Section 5 of Curticapean and Neuen (`arXiv:2407.07051v3`):
 
 * **Theorem 5.1 (`thm:alternating-enumerator-alleven`)**: `(Φ_even)↓(H) = 0` for non-bipartite `H`
   over any commutative ring, and `(Φ_even)↓(H) ≠ 0 ↔ H.IsBipartite` in characteristic `0`.
-* **Lemma 5.3 (`lem:alternating-enumerator-intersection`)**: Alternating enumerator convolution
+* **Lemma 5.6 (`lem:alternating-enumerator-intersection`)**: Alternating enumerator convolution
   for pointwise products `Φ · Γ`.
-* **Theorem 5.4 (`thm:alternating-enumerator-alleven-bipartite`)** and
-  **Theorem 5.5 (`thm:alternating-enumerator-alleven-small`)**: Hardness lifting via `Φ · Φ_even`.
+* **Theorem 5.7 (`thm:alternating-enumerator-alleven-bipartite`)** and
+  **Theorem 5.8 (`thm:alternating-enumerator-alleven-small`)**: Hardness lifting via `Φ · Φ_even`.
 -/
 
 public section
@@ -404,7 +404,7 @@ theorem alternating_enumerator_alleven_ne_zero_iff {R : Type*} [CommRing R] [Cha
     rw [← hmap]
     exact fun h0 => hZ (Int.cast_injective (α := R) (by simpa using h0))
 
-/-- **Lemma 5.3 (`lem:alternating-enumerator-intersection`)**:
+/-- **Lemma 5.6 (`lem:alternating-enumerator-intersection`)**:
 For any graph invariants `Φ, Γ` over a commutative ring `R` and any finite graph `H`,
 `(Φ · Γ)↓(H) = ∑_{S₁, S₂ ⊆ E(H), S₁ ∪ S₂ = E(H)} Φ↓(H[S₁]) · Γ↓(H[S₂])`. -/
 theorem alternating_enumerator_mul {R : Type*} [CommRing R] {V : Type*} [Fintype V] [DecidableEq V]
@@ -544,7 +544,7 @@ theorem alternating_enumerator_mul {R : Type*} [CommRing R] {V : Type*} [Fintype
   · rw [Φ.altEnum_congr (edgeSubgraphIsoEquiv e S₁), Γ.altEnum_congr (edgeSubgraphIsoEquiv e S₂)]
   · rfl
 
-/-- **Theorem 5.4 (`thm:alternating-enumerator-alleven-bipartite`)**:
+/-- **Theorem 5.7 (`thm:alternating-enumerator-alleven-bipartite`)**:
 If `Φ` is a graph property over a characteristic-`0` commutative ring `R` whose intersection
 `Φ · Φ_even` on `k`-vertex graphs is nonempty and contains only bipartite graphs, then there exist
 a `k`-vertex graph `H` and `ℓ ≥ k / 2` with `Φ↓(H) ≠ 0` and `K_ℓ ⊆ H`. -/
@@ -808,7 +808,7 @@ private theorem card_edgeFinset_le_of_isBipartite {k : ℕ} {G : SimpleGraph (Fi
     rwa [hsum] at this
   exact hle_prod.trans ((Nat.le_div_iff_mul_le (by norm_num)).mpr (by linarith))
 
-/-- **Theorem 5.5 (`thm:alternating-enumerator-alleven-small`)**:
+/-- **Theorem 5.8 (`thm:alternating-enumerator-alleven-small`)**:
 Let `R` be a characteristic-`0` commutative ring, `k ≥ 1`, `ℓ + k^2 / 4 ≤ k.choose 2`, and `Φ` a
 graph invariant over `R` such that
 `1 ≤ |supp_k(Φ · Φ_even)| ≤ 2^(k.choose 2 - k^2 / 4 - ℓ)`.

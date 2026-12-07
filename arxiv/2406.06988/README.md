@@ -1,5 +1,7 @@
 # AC False Data Injection Attacks in Power Systems: Design and Optimization
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *AC False Data Injection Attacks in Power Systems: Design and Optimization* (`arXiv:2406.06988v2`, submitted `2024-06-11`, updated `2024-08-24`).
 
 ## Formalization Notes

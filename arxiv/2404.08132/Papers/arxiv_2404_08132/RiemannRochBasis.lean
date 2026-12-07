@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Behrooz Mosallaei, Farzaneh Ghanbari,
    Sepideh Farivar, Vahid Nourozi, "Goppa Codes: Key to High Efficiency and Reliability in
-   Communications", arXiv:2404.08132 (v1), https://arxiv.org/abs/2404.08132. Public domain
+   Communications", arXiv:2404.08132 (v3), https://arxiv.org/abs/2404.08132. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -24,7 +24,7 @@ import TauCeti.FieldTheory.FunctionField.RiemannRoch.Principal
 /-!
 # AG Codes, Riemann–Roch Bases, and Dimension Formulas on `y ^ q + y = x ^ ((q + 1) / 2)`
 
-Section 2.1 and non-refuted / Case-1-repaired Section 3 of `arXiv:2404.08132v1` on
+Section 2.1 and non-refuted / Case-1-repaired Section 3 of `arXiv:2404.08132v3` on
 `𝒳 : y ^ q + y = x ^ ((q + 1) / 2)` (`Nat.card k = q ^ 2`, `q` odd;
 `access.tex:125-158, 161-173, 191-200, 206-212`): `agCode`, duals, `hermitianInnerT`, `Lemma 3.1`
 disproof + `trueRiemannRochBasis` / `symRiemannRochBasis`, `H(P_∞) = ⟨q, (q + 1) / 2⟩`, Dimension

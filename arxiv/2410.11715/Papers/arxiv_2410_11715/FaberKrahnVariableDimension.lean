@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rose, "Gaussian upper heat kernel
    bounds and Faber-Krahn inequalities on graphs", arXiv:2410.11715,
-   https://arxiv.org/abs/2410.11715v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2410.11715v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2410_11715.FaberKrahnConverse
 
 This module formalizes the variable-dimension and local-regularity converse Faber-Krahn
 theorems from Section 7 of Christian Rose's characterization of Gaussian upper heat kernel bounds
-and relative Faber-Krahn inequalities on weighted graphs (`arXiv:2410.11715v1`), under standard
+and relative Faber-Krahn inequalities on weighted graphs (`arXiv:2410.11715v2`), under standard
 Lean axioms. Building on `FaberKrahnConverse`, we introduce the repaired crossover scale
 `varScaleThreshold`, inner scale `innerScale`, and logarithmic decay rate `iotaScale`, prove
 uniform space-time cylinder bounds on degree-dependent correction terms, and establish the
@@ -40,7 +40,7 @@ counterexample refuting the un-repaired crossover threshold.
   `Papers.arxiv_2410_11715.psiTerm_diag_le_on_spaceTimeCyl`,
   `Papers.arxiv_2410_11715.faberKrahn_of_onDiagonal_volumeDoubling_localRegularity`.
 
-## Source correspondence & errata (`arXiv:2410.11715v1`, `main.tex:2651–2863`)
+## Source correspondence & errata (`arXiv:2410.11715v2`, `main.tex:2651–2863`)
 
 - Theorems 7.7–7.8.
 - **Errata**: (1) `main.tex:2690` claims $(\ln r)^p \le r$, failing at $r = e^2, p = 4$

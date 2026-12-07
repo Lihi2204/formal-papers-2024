@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rodrigo Santos Monteiro, "Algebraic
    Topology Without Open Sets: A Net Approach to Homotopy Theory in Limit Spaces",
-   arXiv:2412.11011 (v1), https://arxiv.org/abs/2412.11011v1. Original paper copyright (c) 2024
+   arXiv:2412.11011 (v2), https://arxiv.org/abs/2412.11011v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2412_11011.HomotopyDefs
 
 Continuous convergence, evaluation universal property and isotonicity sharpness witness on `Bool`,
 exponential currying and composition continuity, and topological notions (adherence, closed sets,
-convergence covers, and compactness) for Sections 2.3--2.4 of `arXiv:2412.11011v1` (Rodrigo Santos
+convergence covers, and compactness) for Sections 2.3--2.4 of `arXiv:2412.11011v2` (Rodrigo Santos
 Monteiro).
 
 ## Main declarations
@@ -37,7 +37,7 @@ Monteiro).
 
 ## Source correspondence
 
-- Preprint: Rodrigo Santos Monteiro, `arXiv:2412.11011v1` (`TCC-Arxiv.tex`, Sections 2.3--2.4):
+- Preprint: Rodrigo Santos Monteiro, `arXiv:2412.11011v2` (`TCC-Arxiv.tex`, Sections 2.3--2.4):
   `\label{sec2.4}`, `\label{reclosed}`.
 
 ## Formalization Notes

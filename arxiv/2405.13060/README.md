@@ -1,8 +1,10 @@
-# Remark on Pascal's Triangle (`arXiv:2405.13060v1`)
+# Remark on Pascal's Triangle (`arXiv:2405.13060v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The items below record minor boundary-hypothesis clarifications needed when translating statements from `remarkonpascalstriangle.tex` (`arXiv:2405.13060v1`) into Lean 4.
+The items below record minor boundary-hypothesis clarifications needed when translating statements from `remarkonpascalstriangle.tex` (`arXiv:2405.13060v2`) into Lean 4.
 
 ### 1. Boundary Coordinates `i = 0` or `j = 0` in Theorem 1 (`remarkonpascalstriangle.tex:102-106`)
 
@@ -22,14 +24,14 @@ The items below record minor boundary-hypothesis clarifications needed when tran
 - **Title**: *Remark on Pascal's Triangle*
 - **Author(s)**: Chaim Goodman-Strauss
 - **Copyright**: Copyright © 2024 Chaim Goodman-Strauss (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.13060 (`arXiv:2405.13060v1`); arXiv math.HO (2024)
+- **Source**: https://arxiv.org/abs/2405.13060 (`arXiv:2405.13060v2`); arXiv math.HO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This formalization covers all definitions, lemmas, and theorems in the compiled source `remarkonpascalstriangle.tex` (`arXiv:2405.13060v1`) unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all definitions, lemmas, and theorems in the compiled source `remarkonpascalstriangle.tex` (`arXiv:2405.13060v2`) unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Pascal's Triangle & Factorial Coordinates** (`Papers/arxiv-2405.13060/PascalTriangle.lean`):
    - Defines the rational factorial coordinate entry `factorialEntry n i j = (n! : ℚ) / (i! * j!)` for `n = i + j`.
@@ -58,4 +60,4 @@ This formalization covers all definitions, lemmas, and theorems in the compiled 
 - `Papers/arxiv-2405.13060/BaseDigitsLegendre.lean` — base-`b` digit floor lemma, Legendre's formula, and Theorem 3.
 - `Papers/arxiv-2405.13060/CarriesKummer.lean` — base-`b` carries, Theorem 4, and Kummer's theorem (1852).
 - `Papers/arxiv-2405.13060/BinarySierpinski.lean` — binary stopping carries, special positions, and evenness in Pascal's triangle.
-- `## Formalization Notes` — formalization notes on boundary hypotheses in `arXiv:2405.13060v1`.
+- `## Formalization Notes` — formalization notes on boundary hypotheses in `arXiv:2405.13060v2`.

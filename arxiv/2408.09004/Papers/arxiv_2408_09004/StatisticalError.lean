@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Unique Subedi, Ambuj Tewari, "Controlling
    Statistical, Discretization, and Truncation Errors in Learning Fourier Linear Operators",
-   arXiv:2408.09004 (v1), https://arxiv.org/abs/2408.09004v1. Original paper copyright (c) 2024
+   arXiv:2408.09004 (v2), https://arxiv.org/abs/2408.09004v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # Truncation-Free Rademacher Symmetrization and Statistical Error Bounds
 
-Appendix D.3 of `arXiv:2408.09004v1`: Borel integrability and truncation-free $O(n^{-1/2})$ upper
+Appendix D.3 of `arXiv:2408.09004v2`: Borel integrability and truncation-free $O(n^{-1/2})$ upper
 bounds for empirical supremum statistical errors over the full Fourier operator class $\mathcal{T}$
 (`fourierOpClass d C`) and the truncated class $\mathcal{T}_K$ (`truncatedFourierOpClass d K C`),
 via countable rational-mode approximation, Gini--Vapnik--Chervonenkis Rademacher symmetrization,
@@ -46,11 +46,11 @@ Parseval modewise expansion, Khintchine's inequality, and the repaired lattice s
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09004v1`), Appendix D.3 (`1011-1086`).
+* `main.tex` (`arXiv:2408.09004v2`), Appendix D.3 (`1011-1086`).
 
 ## Formalization Notes
 
-In `arXiv:2408.09004v1`, Appendix D.3 (`main.tex:1066-1085`), substituting the repaired lattice
+In `arXiv:2408.09004v2`, Appendix D.3 (`main.tex:1066-1085`), substituting the repaired lattice
 sum bound $(3^d - 1)\pi^2 / 6$ from `lemma7_lattice_sum_repaired` in place of $\pi^2 \cdot 3^{d-2}$
 yields $(3^d - 1)\pi^2 / (6 (2\pi)^{2s}) \le \pi / 12 < 1 / 3$ for all $d, s \in \mathbb{N}$ with
 $d / 2 < s$ (`stat_lattice_ratio_le_one_third`). Since $3 \cdot 2 \cdot (1 + 1 / 3) = 8$, the

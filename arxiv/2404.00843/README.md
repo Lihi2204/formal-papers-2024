@@ -1,5 +1,7 @@
 # Formalization of *Landau's converse to Hölder's inequality* (`arXiv:2404.00843`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record the five statement and proof discrepancies identified while formalizing
@@ -89,7 +91,7 @@ carriers in [Errata.lean](Papers/arxiv_2404_00843/Errata.lean).
 - **Title**: *Landau's converse to H\" older's inequality*
 - **Author(s)**: Melvyn B. Nathanson
 - **Copyright**: Copyright © 2024 Melvyn B. Nathanson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.00843 (`arXiv:2404.00843`); arXiv math.CA (2024), staged
+- **Source**: https://arxiv.org/abs/2404.00843 (`arXiv:2404.00843v1`); arXiv math.CA (2024), staged
   TeX source dated 2024-03-31
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

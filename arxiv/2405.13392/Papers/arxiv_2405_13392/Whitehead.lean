@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sixin Zhang, "Local convergence of
    simultaneous min-max algorithms to differential equilibrium on Riemannian manifold",
-   arXiv:2405.13392 (v1), https://arxiv.org/abs/2405.13392v1. Original paper copyright (c) 2025
+   arXiv:2405.13392 (v3), https://arxiv.org/abs/2405.13392v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -34,7 +34,7 @@ import TauCeti.Topology.VectorBundle.Riemannian.Basic
 # Whitehead Geodesically Convex Normal Balls and Local Bi-Lipschitz Equivalence
 
 Formalizes the two local Riemannian-geometry ingredients used in the manifold Ostrowski theorem
-(Section 3.1, lines 501–505, and Appendix G, lines 1875–1936, of `arXiv:2405.13392v1`):
+(Section 3.1, lines 501–505, and Appendix G, lines 1875–1936, of `arXiv:2405.13392v3`):
 
 * `riemannianDist`: the real-valued Riemannian distance `(Manifold.riemannianEDist I x y).toReal`,
   along with guarded triangle and zero-separation properties.

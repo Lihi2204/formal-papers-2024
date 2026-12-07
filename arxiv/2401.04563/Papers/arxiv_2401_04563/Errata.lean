@@ -31,13 +31,12 @@ single-item volume bounds):
 2. **Complexity tightness lower bounds**: `gridCounterexample n` gives `Ω(n^4)` distance
    evaluations for DGA (confirming Lemma 4.1's `O(n^4)` bound is tight) and `Ω(n^3)` for
    `rdgaGreedy` (confirming Section 4's `O(|I|^3)` bound for RDGA is tight), alongside the
-   `O(|I|^2)`
-   depot-nearest variant `rdgaFast`.
-3. **Illustrative comparisons**: `erratum1_*` contrasts the paper's same-zone picklist
-constraint (5)
-   (`PicklistSameZone`) with a stricter same-location condition (`PicklistSameLocLiteral`), and
-   `erratum2b_*` illustrates why `bestItemForArticle` filters candidate locations to the item's zone
-   (matching Table 1's `d(x, y) = +∞` for distinct zones).
+   `O(|I|^2)` depot-nearest variant `rdgaFast`.
+3. **Illustrative comparisons**: `erratum1_*` contrasts the paper's same-zone picklist constraint
+   (6) (`PicklistSameZone`) with a stricter same-location condition (`PicklistSameLocLiteral`), and
+   `erratum2b_*` verifies that under Table 1's `d(x, y) = +∞` (`⊤ : WithTop ℝ`) for distinct zones,
+   `bestItemForArticleLiteral` rejects cross-zone candidate locations (`walkDist = none`) and
+   selects the same-zone conveyor (`bestItemForArticleLiteral_eq_bestItemForArticle`).
 
 ## Main declarations
 
@@ -56,10 +55,11 @@ constraint (5)
   `Papers.arxiv_2401_04563.erratum1_no_singlePicklist_literalLoc`,
   `Papers.arxiv_2401_04563.erratum2bWarehouse`,
   `Papers.arxiv_2401_04563.erratum2b_crossZone_walkDist_none`,
-  `Papers.arxiv_2401_04563.erratum2b_bestItem_repaired`.
+  `Papers.arxiv_2401_04563.erratum2b_bestItem_repaired`,
+  `Papers.arxiv_2401_04563.bestItemForArticleLiteral_eq_bestItemForArticle`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_04563
 
@@ -506,20 +506,25 @@ private lemma erratum2a_bestItem_step1 :
     List.cons_append, List.nil_append]
   set p0 : Fin 2 × WarehouseLocation (Fin 1) := (0, erratum2aWarehouse.conveyor 0)
   set p1 : Fin 2 × WarehouseLocation (Fin 1) := (1, erratum2aWarehouse.conveyor 0)
-  set score : Fin 2 × WarehouseLocation (Fin 1) → ℝ ×ₗ Fin 2 := fun p ↦
-    toLex ((erratum2aWarehouse.walkDist (erratum2aWarehouse.loc p.1) p.2).getD 0, p.1)
+  set score : Fin 2 × WarehouseLocation (Fin 1) → WithTop ℝ ×ₗ Fin 2 := fun p ↦
+    toLex (Option.elim (erratum2aWarehouse.walkDist (erratum2aWarehouse.loc p.1) p.2) ⊤
+      WithTop.some, p.1)
   have harg : [p0, p1].argmin score = some p0 := by
     rw [List.argmin_cons, List.argmin_singleton]
     dsimp only
     have hlt : ¬ score p1 < score p0 := by
-      have hs0 : score p0 = toLex ((1 : ℝ), (0 : Fin 2)) := by
+      have hs0 : score p0 = toLex (WithTop.some (1 : ℝ), (0 : Fin 2)) := by
         simp [score, p0, hd0]
-      have hs1 : score p1 = toLex ((2 : ℝ), (1 : Fin 2)) := by
+      have hs1 : score p1 = toLex (WithTop.some (2 : ℝ), (1 : Fin 2)) := by
         simp [score, p1, hd1]
       rw [hs0, hs1]
       intro h
       rw [Prod.Lex.lt_iff] at h
-      rcases h with h21 | ⟨h21, _⟩ <;> norm_num at h21
+      rcases h with h21 | ⟨h21, _⟩
+      · have h21' : (2 : ℝ) < 1 := WithTop.coe_lt_coe.mp h21
+        norm_num at h21'
+      · have h21' : (2 : ℝ) = 1 := WithTop.coe_eq_coe.mp h21
+        norm_num at h21'
     simp only [hlt, ↓reduceIte]
   rw [harg]
   simp [p0, hd0]
@@ -543,8 +548,9 @@ private lemma erratum2a_bestItem_step2 :
   rw [hcands]
   set candLocs := (candLocsLiteral erratum2aWarehouse ∅ {0}).toList
   set pairs := ([0, 1] : List (Fin 2)).flatMap (fun i ↦ candLocs.map (fun l ↦ (i, l)))
-  set score : Fin 2 × WarehouseLocation (Fin 1) → ℝ ×ₗ Fin 2 := fun p ↦
-    toLex ((erratum2aWarehouse.walkDist (erratum2aWarehouse.loc p.1) p.2).getD 0, p.1)
+  set score : Fin 2 × WarehouseLocation (Fin 1) → WithTop ℝ ×ₗ Fin 2 := fun p ↦
+    toLex (Option.elim (erratum2aWarehouse.walkDist (erratum2aWarehouse.loc p.1) p.2) ⊤
+      WithTop.some, p.1)
   have hloc0_mem : erratum2aWarehouse.loc 0 ∈ candLocs := by
     rw [Finset.mem_toList, candLocsLiteral_def]
     exact Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_union_left _
@@ -593,7 +599,7 @@ private lemma erratum2a_bestItem_step2 :
     rw [threeCrossAisleWarehouse_loc, threeCrossAisleWarehouse_depot, threeCrossAisleWarehouse_dist,
       WarehouseLocation.coords_mk, threeCrossAisleDist_of_eq (by decide)]
     norm_num
-  have hs00 : score (0, erratum2aWarehouse.loc 0) = toLex ((0 : ℝ), (0 : Fin 2)) := by
+  have hs00 : score (0, erratum2aWarehouse.loc 0) = toLex (WithTop.some (0 : ℝ), (0 : Fin 2)) := by
     dsimp only [score]
     rw [hd00]
     rfl
@@ -619,18 +625,33 @@ private lemma erratum2a_bestItem_step2 :
     have hqi : qi = 0 ∨ qi = 1 := by fin_cases qi <;> simp
     rcases hqi with rfl | rfl <;> rcases hq2_cases with rfl | rfl
     · rfl
-    · have hs : score (0, erratum2aWarehouse.conveyor 0) = toLex ((1 : ℝ), (0 : Fin 2)) := by
+    · have hs : score (0, erratum2aWarehouse.conveyor 0) =
+          toLex (WithTop.some (1 : ℝ), (0 : Fin 2)) := by
         simp [score, hd0c]
       rw [hs, Prod.Lex.le_iff] at hq_le
-      rcases hq_le with hlt | ⟨heq, _⟩ <;> first | norm_num at hlt | norm_num at heq
-    · have hs : score (1, erratum2aWarehouse.loc 0) = toLex ((1 : ℝ), (1 : Fin 2)) := by
+      rcases hq_le with hlt | ⟨heq, _⟩
+      · have hlt' : (1 : ℝ) < 0 := WithTop.coe_lt_coe.mp hlt
+        norm_num at hlt'
+      · have heq' : (1 : ℝ) = 0 := WithTop.coe_eq_coe.mp heq
+        norm_num at heq'
+    · have hs : score (1, erratum2aWarehouse.loc 0) =
+          toLex (WithTop.some (1 : ℝ), (1 : Fin 2)) := by
         simp [score, hd10]
       rw [hs, Prod.Lex.le_iff] at hq_le
-      rcases hq_le with hlt | ⟨heq, _⟩ <;> first | norm_num at hlt | norm_num at heq
-    · have hs : score (1, erratum2aWarehouse.conveyor 0) = toLex ((2 : ℝ), (1 : Fin 2)) := by
+      rcases hq_le with hlt | ⟨heq, _⟩
+      · have hlt' : (1 : ℝ) < 0 := WithTop.coe_lt_coe.mp hlt
+        norm_num at hlt'
+      · have heq' : (1 : ℝ) = 0 := WithTop.coe_eq_coe.mp heq
+        norm_num at heq'
+    · have hs : score (1, erratum2aWarehouse.conveyor 0) =
+          toLex (WithTop.some (2 : ℝ), (1 : Fin 2)) := by
         simp [score, hd1c]
       rw [hs, Prod.Lex.le_iff] at hq_le
-      rcases hq_le with hlt | ⟨heq, _⟩ <;> first | norm_num at hlt | norm_num at heq
+      rcases hq_le with hlt | ⟨heq, _⟩
+      · have hlt' : (2 : ℝ) < 0 := WithTop.coe_lt_coe.mp hlt
+        norm_num at hlt'
+      · have heq' : (2 : ℝ) = 0 := WithTop.coe_eq_coe.mp heq
+        norm_num at heq'
   rw [hq_eq] at hq
   rw [hq]
   simp only [Option.map_some, hd00]
@@ -645,15 +666,18 @@ theorem erratum2a_bestOrderLiteral_card_one :
   have halloc :
       allocOrderItemsLiteral erratum2aWarehouse ∅ {0, 1}
           ((erratum2aWarehouse.orderArticles 0).sort (· ≤ ·)) ∅ 0 =
-        some ({0}, 1) := by
+        some ({0}, (1 : WithTop ℝ)) := by
     rw [erratum2a_order_sort_eq, allocOrderItemsLiteral_cons, erratum2a_bestItem_step1]
     dsimp only
     have hins : insert (0 : Fin 2) (∅ : Finset (Fin 2)) = {0} := by simp
-    rw [hins, Option.getD_some, zero_add, allocOrderItemsLiteral_cons, erratum2a_bestItem_step2]
+    rw [hins, Option.elim_some, zero_add, allocOrderItemsLiteral_cons, erratum2a_bestItem_step2]
     dsimp only
     have hins2 : insert (0 : Fin 2) ({0} : Finset (Fin 2)) = {0} :=
       Finset.insert_eq_self.mpr (Finset.mem_singleton_self (0 : Fin 2))
-    rw [hins2, Option.getD_some, add_zero, allocOrderItemsLiteral_nil]
+    rw [hins2, Option.elim_some]
+    change allocOrderItemsLiteral erratum2aWarehouse ∅ {0, 1} [] {0}
+      ((1 : WithTop ℝ) + 0) = some ({0}, (1 : WithTop ℝ))
+    rw [add_zero, allocOrderItemsLiteral_nil]
   have hbo : bestOrderLiteral erratum2aWarehouse {0} ∅ {0, 1} = some (0, {0}) := by
     rw [bestOrderLiteral_def]
     dsimp only
@@ -727,8 +751,9 @@ theorem erratum2bWarehouse_isMetricZoneDist :
   exact threeCrossAisleWarehouse_isMetricZoneDist 0 50 100 _ _ _ _
 
 /-- On `erratum2bWarehouse` with `S = {0}` and `s = ∅`, `candLocsLiteral` admits zone-`0` target
-locations `loc 0` and `conveyor 0` whose `walkDist` from zone-`1` item `1` is `none`, causing
-`bestItemForArticleLiteral` to return `some (none, 1)`. -/
+locations `loc 0` and `conveyor 0` whose `walkDist` from zone-`1` item `1` is `none` (`+∞` per
+Table 1). Scoring `none` as `⊤ : WithTop ℝ`, `bestItemForArticleLiteral` rejects those cross-zone
+pairs and selects same-zone `conveyor 1` at distance `1`, returning `some (some 1, 1)`. -/
 theorem erratum2b_crossZone_walkDist_none :
     erratum2bWarehouse.loc 0 ∈ candLocsLiteral erratum2bWarehouse {0} ∅ ∧
       erratum2bWarehouse.conveyor 0 ∈ candLocsLiteral erratum2bWarehouse {0} ∅ ∧
@@ -736,13 +761,17 @@ theorem erratum2b_crossZone_walkDist_none :
         none ∧
       erratum2bWarehouse.walkDist (erratum2bWarehouse.loc 1) (erratum2bWarehouse.conveyor 0) =
         none ∧
-      bestItemForArticleLiteral erratum2bWarehouse {0} ∅ {1} 0 = some (none, 1) := by
+      bestItemForArticleLiteral erratum2bWarehouse {0} ∅ {1} 0 = some (some 1, 1) := by
   have hloc0_mem : erratum2bWarehouse.loc 0 ∈ candLocsLiteral erratum2bWarehouse {0} ∅ := by
     rw [candLocsLiteral_def]
     exact Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_union_right _
       (Finset.mem_singleton_self _)))
   have hconv0_mem :
       erratum2bWarehouse.conveyor 0 ∈ candLocsLiteral erratum2bWarehouse {0} ∅ := by
+    rw [candLocsLiteral_def]
+    exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _))
+  have hconv1_mem :
+      erratum2bWarehouse.conveyor 1 ∈ candLocsLiteral erratum2bWarehouse {0} ∅ := by
     rw [candLocsLiteral_def]
     exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _))
   have hnone_loc0 :
@@ -759,6 +788,21 @@ theorem erratum2b_crossZone_walkDist_none :
     dsimp only [erratum2bWarehouse]
     rw [threeCrossAisleWarehouse_loc]
     decide
+  have hd1c :
+      erratum2bWarehouse.walkDist (erratum2bWarehouse.loc 1) (erratum2bWarehouse.conveyor 1) =
+        some 1 := by
+    have hzeq : (erratum2bWarehouse.loc 1).zone = (erratum2bWarehouse.conveyor 1).zone := by
+      rw [Warehouse.conveyor_zone]
+      dsimp only [erratum2bWarehouse]
+      rw [threeCrossAisleWarehouse_loc]
+      rfl
+    rw [Warehouse.walkDist_of_eq erratum2bWarehouse hzeq, Warehouse.distVal_def,
+      Warehouse.conveyor_coords]
+    dsimp only [erratum2bWarehouse]
+    rw [threeCrossAisleWarehouse_loc, threeCrossAisleWarehouse_depot,
+      threeCrossAisleWarehouse_dist, WarehouseLocation.coords_mk,
+      threeCrossAisleDist_of_eq (by decide)]
+    norm_num
   refine ⟨hloc0_mem, hconv0_mem, hnone_loc0, hnone_conv0, ?_⟩
   rw [bestItemForArticleLiteral_def]
   dsimp only
@@ -774,20 +818,21 @@ theorem erratum2b_crossZone_walkDist_none :
   rw [hcands]
   set candLocs := (candLocsLiteral erratum2bWarehouse {0} ∅).toList
   set pairs := ([1] : List (Fin 2)).flatMap (fun i ↦ candLocs.map (fun l ↦ (i, l)))
-  set score : Fin 2 × WarehouseLocation (Fin 2) → ℝ ×ₗ Fin 2 := fun p ↦
-    toLex ((erratum2bWarehouse.walkDist (erratum2bWarehouse.loc p.1) p.2).getD 0, p.1)
-  have hp10_mem : (1, erratum2bWarehouse.loc 0) ∈ pairs :=
+  set score : Fin 2 × WarehouseLocation (Fin 2) → WithTop ℝ ×ₗ Fin 2 := fun p ↦
+    toLex (Option.elim (erratum2bWarehouse.walkDist (erratum2bWarehouse.loc p.1) p.2) ⊤
+      WithTop.some, p.1)
+  have hp1c_mem : (1, erratum2bWarehouse.conveyor 1) ∈ pairs :=
     List.mem_flatMap.mpr ⟨1, List.mem_cons_self,
-      List.mem_map.mpr ⟨_, Finset.mem_toList.mpr hloc0_mem, rfl⟩⟩
-  have hpairs_ne : pairs ≠ [] := List.ne_nil_of_mem hp10_mem
+      List.mem_map.mpr ⟨_, Finset.mem_toList.mpr hconv1_mem, rfl⟩⟩
+  have hpairs_ne : pairs ≠ [] := List.ne_nil_of_mem hp1c_mem
   have harg_ne : pairs.argmin score ≠ none := by
     intro h
     rw [List.argmin_eq_none] at h
     exact hpairs_ne h
   obtain ⟨q, hq⟩ := Option.ne_none_iff_exists'.mp harg_ne
   have hq_mem : q ∈ pairs := List.argmin_mem hq
-  have hq_le : score q ≤ score (1, erratum2bWarehouse.loc 0) :=
-    (List.argmin_eq_some_iff.mp hq).2.1 (1, erratum2bWarehouse.loc 0) hp10_mem
+  have hq_le : score q ≤ score (1, erratum2bWarehouse.conveyor 1) :=
+    (List.argmin_eq_some_iff.mp hq).2.1 (1, erratum2bWarehouse.conveyor 1) hp1c_mem
   have hq1_eq : q.1 = 1 := by
     obtain ⟨i', hi', hl'⟩ := List.mem_flatMap.mp hq_mem
     obtain ⟨l', _, hql⟩ := List.mem_map.mp hl'
@@ -813,34 +858,26 @@ theorem erratum2b_crossZone_walkDist_none :
       fin_cases z
       · exact Or.inr (Or.inl rfl)
       · exact Or.inr (Or.inr rfl)
-  have hq_none :
-      erratum2bWarehouse.walkDist (erratum2bWarehouse.loc 1) q.2 = none := by
+  have hq2_eq : q.2 = erratum2bWarehouse.conveyor 1 := by
+    have hs_1c : score (1, erratum2bWarehouse.conveyor 1) =
+        toLex (WithTop.some (1 : ℝ), (1 : Fin 2)) := by
+      simp [score, hd1c]
     rcases hq2_cases with h | h | h
-    · rw [h]; exact hnone_loc0
-    · rw [h]; exact hnone_conv0
-    · have hd1c :
-          erratum2bWarehouse.walkDist (erratum2bWarehouse.loc 1) (erratum2bWarehouse.conveyor 1) =
-            some 1 := by
-        have hzeq : (erratum2bWarehouse.loc 1).zone = (erratum2bWarehouse.conveyor 1).zone := by
-          rw [Warehouse.conveyor_zone]
-          dsimp only [erratum2bWarehouse]
-          rw [threeCrossAisleWarehouse_loc]
-          rfl
-        rw [Warehouse.walkDist_of_eq erratum2bWarehouse hzeq, Warehouse.distVal_def,
-          Warehouse.conveyor_coords]
-        dsimp only [erratum2bWarehouse]
-        rw [threeCrossAisleWarehouse_loc, threeCrossAisleWarehouse_depot,
-          threeCrossAisleWarehouse_dist, WarehouseLocation.coords_mk,
-          threeCrossAisleDist_of_eq (by decide)]
-        norm_num
-      have hs_q : score q = toLex ((1 : ℝ), (1 : Fin 2)) := by
-        simp [score, hq1_eq, h, hd1c]
-      have hs_10 : score (1, erratum2bWarehouse.loc 0) = toLex ((0 : ℝ), (1 : Fin 2)) := by
-        simp [score, hnone_loc0]
-      rw [hs_q, hs_10, Prod.Lex.le_iff] at hq_le
-      rcases hq_le with hlt | ⟨heq, _⟩ <;> first | norm_num at hlt | norm_num at heq
+    · have hs_q : score q = toLex ((⊤ : WithTop ℝ), (1 : Fin 2)) := by
+        simp [score, hq1_eq, h, hnone_loc0]
+      rw [hs_q, hs_1c, Prod.Lex.le_iff] at hq_le
+      rcases hq_le with hlt | ⟨heq, _⟩
+      · exact False.elim (not_lt_of_ge le_top hlt)
+      · exact False.elim (WithTop.top_ne_coe heq)
+    · have hs_q : score q = toLex ((⊤ : WithTop ℝ), (1 : Fin 2)) := by
+        simp [score, hq1_eq, h, hnone_conv0]
+      rw [hs_q, hs_1c, Prod.Lex.le_iff] at hq_le
+      rcases hq_le with hlt | ⟨heq, _⟩
+      · exact False.elim (not_lt_of_ge le_top hlt)
+      · exact False.elim (WithTop.top_ne_coe heq)
+    · exact h
   rw [hq]
-  simp only [Option.map_some, hq1_eq, hq_none]
+  simp only [Option.map_some, hq1_eq, hq2_eq, hd1c]
 
 /-- On `erratum2bWarehouse`, every candidate coordinate in `candLocsSameZone` for item `1` has a
 defined `walkDist` from `loc 1`, and repaired `bestItemForArticle` returns `some (1, 1)`. -/
@@ -890,6 +927,147 @@ theorem erratum2b_bestItem_repaired :
         threeCrossAisleWarehouse_dist, threeCrossAisleDist_of_eq (by decide)]
       norm_num
     rw [hd]
+
+/-- Under Table 1's cross-zone distance `d(x, y) = +∞` (`⊤ : WithTop ℝ`), restricting candidate
+locations to the item's own zone (`bestItemForArticle`) produces the exact same result as
+searching all locations in `candLocsLiteral` once `s` is excluded from `avail`. -/
+theorem bestItemForArticleLiteral_eq_bestItemForArticle
+    {Article Zone Order Item : Type*} (W : Warehouse Article Zone Order Item)
+    [Fintype Zone] [DecidableEq Zone] [DecidableEq Article] [LinearOrder Item]
+    (S s avail : Finset Item) (a : Article) :
+    bestItemForArticleLiteral W S s (avail \ s) a =
+      (bestItemForArticle W S s avail a).1.map fun p ↦ (some p.1, p.2) := by
+  rw [bestItemForArticleLiteral_def, bestItemForArticle_def]
+  dsimp only
+  set candItems := ((avail \ s).filter (fun i ↦ W.art i = a)).sort (· ≤ ·)
+  set candLocs := (candLocsLiteral W S s).toList
+  set pairs₁ := candItems.flatMap (fun i ↦ (candLocsSameZone W S s i).map (fun j ↦ (i, j)))
+  set pairs₂ := candItems.flatMap (fun i ↦ candLocs.map (fun l ↦ (i, l)))
+  set score₁ : Item × (ℤ × ℤ) → ℝ ×ₗ Item := fun p ↦
+    toLex (W.distVal (W.zoneOf p.1) (W.coords p.1) p.2, p.1)
+  set score₂ : Item × WarehouseLocation Zone → WithTop ℝ ×ₗ Item := fun p ↦
+    toLex (Option.elim (W.walkDist (W.loc p.1) p.2) ⊤ WithTop.some, p.1)
+  by_cases hcand : candItems = []
+  · simp [pairs₁, pairs₂, hcand]
+  · obtain ⟨i₀, hi₀⟩ := List.exists_mem_of_ne_nil candItems hcand
+    have hp₁_ne : pairs₁ ≠ [] := by
+      intro h
+      have hmem : (i₀, W.depot (W.zoneOf i₀)) ∈ pairs₁ := by
+        refine List.mem_flatMap.mpr
+          ⟨i₀, hi₀, List.mem_map.mpr ⟨W.depot (W.zoneOf i₀), ?_, rfl⟩⟩
+        rw [candLocsSameZone_def, Finset.mem_sort]
+        exact Finset.mem_union_right _ (Finset.mem_singleton_self _)
+      rw [h] at hmem
+      simp at hmem
+    have hp₂_ne : pairs₂ ≠ [] := by
+      intro h
+      have hmem : (i₀, W.conveyor (W.zoneOf i₀)) ∈ pairs₂ := by
+        refine List.mem_flatMap.mpr
+          ⟨i₀, hi₀, List.mem_map.mpr ⟨W.conveyor (W.zoneOf i₀), ?_, rfl⟩⟩
+        rw [Finset.mem_toList, candLocsLiteral_def]
+        exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _))
+      rw [h] at hmem
+      simp at hmem
+    have harg₁_ne : pairs₁.argmin score₁ ≠ none := by
+      intro h; rw [List.argmin_eq_none] at h; exact hp₁_ne h
+    have harg₂_ne : pairs₂.argmin score₂ ≠ none := by
+      intro h; rw [List.argmin_eq_none] at h; exact hp₂_ne h
+    obtain ⟨p₁, hp₁⟩ := Option.ne_none_iff_exists'.mp harg₁_ne
+    obtain ⟨p₂, hp₂⟩ := Option.ne_none_iff_exists'.mp harg₂_ne
+    have hp₁_mem : p₁ ∈ pairs₁ := List.argmin_mem hp₁
+    have hp₂_mem : p₂ ∈ pairs₂ := List.argmin_mem hp₂
+    have hp₁_le : ∀ q ∈ pairs₁, score₁ p₁ ≤ score₁ q := (List.argmin_eq_some_iff.mp hp₁).2.1
+    have hp₂_le : ∀ q ∈ pairs₂, score₂ p₂ ≤ score₂ q := (List.argmin_eq_some_iff.mp hp₂).2.1
+    obtain ⟨i₁, hi₁, hj₁⟩ := List.mem_flatMap.mp hp₁_mem
+    obtain ⟨j₁, hj₁_mem, rfl⟩ := List.mem_map.mp hj₁
+    have hl₁_ex : ∃ l₁ ∈ candLocs, l₁.zone = W.zoneOf i₁ ∧ l₁.coords = j₁ := by
+      rw [candLocsSameZone_def, Finset.mem_sort, Finset.mem_union] at hj₁_mem
+      rcases hj₁_mem with himg | hdep
+      · rw [Finset.mem_image] at himg
+        obtain ⟨k, hk, rfl⟩ := himg
+        rw [Finset.mem_filter] at hk
+        refine ⟨W.loc k, ?_, hk.2, rfl⟩
+        rw [Finset.mem_toList, candLocsLiteral_def]
+        exact Finset.mem_union_left _ (Finset.mem_image_of_mem _ hk.1)
+      · rw [Finset.mem_singleton] at hdep
+        subst hdep
+        refine ⟨W.conveyor (W.zoneOf i₁), ?_, W.conveyor_zone _, W.conveyor_coords _⟩
+        rw [Finset.mem_toList, candLocsLiteral_def]
+        exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ _))
+    obtain ⟨l₁, hl₁_mem, hl₁_zone, hl₁_coords⟩ := hl₁_ex
+    have hp₁'_mem : (i₁, l₁) ∈ pairs₂ :=
+      List.mem_flatMap.mpr ⟨i₁, hi₁, List.mem_map.mpr ⟨l₁, hl₁_mem, rfl⟩⟩
+    have hwd₁ : W.walkDist (W.loc i₁) l₁ =
+        some (W.distVal (W.zoneOf i₁) (W.coords i₁) j₁) := by
+      rw [Warehouse.walkDist_of_eq W (by rw [← Warehouse.zoneOf_def, hl₁_zone]),
+        Warehouse.zoneOf_def, Warehouse.coords_def, hl₁_coords]
+    have hle₂ : score₂ p₂ ≤ score₂ (i₁, l₁) := hp₂_le (i₁, l₁) hp₁'_mem
+    have hs₁' : score₂ (i₁, l₁) =
+        toLex (WithTop.some (W.distVal (W.zoneOf i₁) (W.coords i₁) j₁), i₁) := by
+      simp [score₂, hwd₁]
+    rw [hs₁'] at hle₂
+    have hp₂_zone : (W.loc p₂.1).zone = p₂.2.zone := by
+      by_contra hne
+      have hnone : W.walkDist (W.loc p₂.1) p₂.2 = none := Warehouse.walkDist_of_ne W hne
+      have htop : score₂ p₂ = toLex ((⊤ : WithTop ℝ), p₂.1) := by simp [score₂, hnone]
+      rw [htop, Prod.Lex.le_iff] at hle₂
+      rcases hle₂ with hlt | ⟨heq, _⟩
+      · exact not_lt_of_ge le_top hlt
+      · exact WithTop.top_ne_coe heq
+    have hp₂_sameZone : p₂.2.coords ∈ candLocsSameZone W S s p₂.1 := by
+      obtain ⟨i₂, hi₂, hl₂⟩ := List.mem_flatMap.mp hp₂_mem
+      obtain ⟨l₂, hl₂_mem, hpl₂⟩ := List.mem_map.mp hl₂
+      have hp₂_fst : p₂.1 = i₂ := by rw [← hpl₂]
+      have hp₂_snd : p₂.2 = l₂ := by rw [← hpl₂]
+      rw [hp₂_fst, hp₂_snd]
+      rw [hp₂_fst, hp₂_snd] at hp₂_zone
+      rw [Finset.mem_toList, candLocsLiteral_def, Finset.mem_union] at hl₂_mem
+      rw [candLocsSameZone_def, Finset.mem_sort, Finset.mem_union]
+      rcases hl₂_mem with hl_img | hl_conv
+      · rw [Finset.mem_image] at hl_img
+        obtain ⟨k, hk, rfl⟩ := hl_img
+        refine Or.inl (Finset.mem_image.mpr ⟨k, Finset.mem_filter.mpr ⟨hk, ?_⟩, rfl⟩)
+        rw [Warehouse.zoneOf_def, Warehouse.zoneOf_def, ← hp₂_zone]
+      · rw [Finset.mem_image] at hl_conv
+        obtain ⟨z, _, rfl⟩ := hl_conv
+        rw [Warehouse.conveyor_zone] at hp₂_zone
+        rw [← Warehouse.zoneOf_def] at hp₂_zone
+        rw [← hp₂_zone, Warehouse.conveyor_coords]
+        exact Or.inr (Finset.mem_singleton_self _)
+    have hp₂'_mem : (p₂.1, p₂.2.coords) ∈ pairs₁ := by
+      obtain ⟨i₂, hi₂, hl₂⟩ := List.mem_flatMap.mp hp₂_mem
+      obtain ⟨_, _, hpl₂⟩ := List.mem_map.mp hl₂
+      have hp₂_fst : p₂.1 = i₂ := by rw [← hpl₂]
+      rw [hp₂_fst]
+      exact List.mem_flatMap.mpr
+        ⟨i₂, hi₂, List.mem_map.mpr ⟨p₂.2.coords, by rwa [← hp₂_fst], rfl⟩⟩
+    have hle₁ : score₁ (i₁, j₁) ≤ score₁ (p₂.1, p₂.2.coords) := hp₁_le (p₂.1, p₂.2.coords) hp₂'_mem
+    have hwd₂ : W.walkDist (W.loc p₂.1) p₂.2 =
+        some (W.distVal (W.zoneOf p₂.1) (W.coords p₂.1) p₂.2.coords) := by
+      rw [Warehouse.walkDist_of_eq W hp₂_zone, Warehouse.zoneOf_def, Warehouse.coords_def]
+    have hs₂ : score₂ p₂ =
+        toLex (WithTop.some (W.distVal (W.zoneOf p₂.1) (W.coords p₂.1) p₂.2.coords), p₂.1) := by
+      simp [score₂, hwd₂]
+    have hle₂' : toLex (WithTop.some (W.distVal (W.zoneOf i₁) (W.coords i₁) j₁), i₁) ≤
+        score₂ p₂ := by
+      rw [hs₂]
+      rw [Prod.Lex.le_iff] at hle₁ ⊢
+      rcases hle₁ with hlt | ⟨heq, hle⟩
+      · exact Or.inl (WithTop.coe_lt_coe.mpr hlt)
+      · exact Or.inr ⟨congrArg WithTop.some heq, hle⟩
+    have heq_score : score₂ p₂ =
+        toLex (WithTop.some (W.distVal (W.zoneOf i₁) (W.coords i₁) j₁), i₁) :=
+      le_antisymm hle₂ hle₂'
+    rw [hs₂] at heq_score
+    have hd_eq : W.distVal (W.zoneOf p₂.1) (W.coords p₂.1) p₂.2.coords =
+        W.distVal (W.zoneOf i₁) (W.coords i₁) j₁ := by
+      have h1 := congrArg (fun x : WithTop ℝ ×ₗ Item ↦ (ofLex x).1) heq_score
+      exact WithTop.coe_inj.mp h1
+    have hi_eq : p₂.1 = i₁ := congrArg (fun x : WithTop ℝ ×ₗ Item ↦ (ofLex x).2) heq_score
+    rw [hp₁, hp₂]
+    simp only [Option.map_some]
+    rw [hwd₂, hd_eq, hi_eq]
+
 
 /-! ### Tightness lower bound for DGA (`O(n^4)`) -/
 

@@ -21,7 +21,7 @@ public import Papers.arxiv_2405_04927.Defs
 /-!
 # Symbol-Level Schur Upper-Triangularization and Transformed Matrices
 
-Formalizes Proposition `Prop_Schur_decomposition` (Section 2) and the Proposition of Section 3.1
+Formalizes Proposition 2.1 (Section 2.1) and Proposition 3.1 (Section 3.1)
 of Garetto and Sabitbek (`arXiv:2405.04927v1`):
 - pointwise matrix evaluation `evalSymMatrix` of `A(t, ξ)`, `T(t, ξ)`, `T⁻¹(t, ξ)`, and
   `P(t, ξ) = (T⁻¹ A T)(t, ξ)`;
@@ -33,7 +33,7 @@ of Garetto and Sabitbek (`arXiv:2405.04927v1`):
   `e_{i, j}` (using `coefficient_japaneseBracket_one` for Japanese-bracket scalar evaluation).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -56,7 +56,7 @@ def evalSymMatrix {ord : ℝ} (M : Fin m → Fin m → ℝ → Symbol n ℂ ℂ 
 @[simp]
 theorem evalSymMatrix_apply {ord : ℝ} (M : Fin m → Fin m → ℝ → Symbol n ℂ ℂ ord) (t : ℝ)
     (x ξ : CoordinateSpace n) (i j : Fin m) :
-    evalSymMatrix M t x ξ i j = ((M i j t).coefficient (x, ξ)) 1 :=
+    evalSymMatrix M t x ξ i j = ((M i j t).coefficient (x, ξ)) 1 := by
   rfl
 
 /-- Scalar Japanese bracket value `⟨ξ⟩ = (1 + ‖ξ‖²)^{1/2}` in `ℂ`. -/
@@ -68,11 +68,11 @@ def jbInvScalar (ξ : CoordinateSpace n) : ℂ :=
   (((1 + ‖ξ‖ ^ 2) ^ ((-1 : ℝ) / 2) : ℝ) : ℂ)
 
 theorem jbScalar_def (ξ : CoordinateSpace n) :
-    jbScalar ξ = (((1 + ‖ξ‖ ^ 2) ^ ((1 : ℝ) / 2) : ℝ) : ℂ) :=
+    jbScalar ξ = (((1 + ‖ξ‖ ^ 2) ^ ((1 : ℝ) / 2) : ℝ) : ℂ) := by
   rfl
 
 theorem jbInvScalar_def (ξ : CoordinateSpace n) :
-    jbInvScalar ξ = (((1 + ‖ξ‖ ^ 2) ^ ((-1 : ℝ) / 2) : ℝ) : ℂ) :=
+    jbInvScalar ξ = (((1 + ‖ξ‖ ^ 2) ^ ((-1 : ℝ) / 2) : ℝ) : ℂ) := by
   rfl
 
 @[simp]
@@ -271,8 +271,8 @@ theorem sum_schurMatrixSym_mul_schurInvSym (lam : ℕ → ℝ → Symbol n ℂ �
   rw [hmat]
   split_ifs <;> simp
 
-/-- Recursive symbol-level formula for `(T⁻¹)_{i, j}` (`j < i`), matching Proposition
-`Prop_Schur_decomposition` (eq. `(557)`):
+/-- Recursive symbol-level formula for `(T⁻¹)_{i, j}` (`j < i`), matching Proposition 2.1
+(lines 451 and 579):
 `(T⁻¹)_{i, j} = - ω_{i, j} - ∑_{j < k < i} ω_{i, k} (T⁻¹)_{k, j}`. -/
 theorem schurInvSym_eq_rec (lam : ℕ → ℝ → Symbol n ℂ ℂ 1) {i j : Fin m} (hij : j.1 < i.1)
     (t : ℝ) :
@@ -288,7 +288,7 @@ theorem schurInvSym_eq_rec (lam : ℕ → ℝ → Symbol n ℂ ℂ 1) {i j : Fin
     (evalSymMatrix_schurInvSym (m := m) lam t x ξ)
   have h2 := congrArg (fun M : Matrix (Fin m) (Fin m) ℂ ↦ M i j)
     (evalSymMatrix_schurMatrixSym (m := m) lam t x ξ)
-  dsimp only [evalSymMatrix_apply] at h1 h2
+  simp only [evalSymMatrix_apply] at h1 h2
   rw [h1, hrec, ← schurCompanionTransform_apply, ← h2]
   simp only [Symbol.coefficient_sub, Symbol.coefficient_neg, Symbol.coefficient_sum,
     Pi.sub_apply, Pi.neg_apply, Finset.sum_apply, sub_apply, neg_apply, FunLike.coe_sum]
@@ -300,11 +300,11 @@ theorem schurInvSym_eq_rec (lam : ℕ → ℝ → Symbol n ℂ ℂ 1) {i j : Fin
       (evalSymMatrix_schurMatrixSym (m := m) lam t x ξ)
     have h4 := congrArg (fun M : Matrix (Fin m) (Fin m) ℂ ↦ M k j)
       (evalSymMatrix_schurInvSym (m := m) lam t x ξ)
-    dsimp only [evalSymMatrix_apply] at h3 h4
+    simp only [evalSymMatrix_apply] at h3 h4
     rw [h3, h4, schurCompanionTransform_apply]
   · simp
 
-/-- **Proposition `Prop_Schur_decomposition` (Symbol-level Schur upper-triangularization)**:
+/-- **Proposition 2.1 (Symbol-level Schur upper-triangularization)**:
 under `IsHigherOrderHyperbolicOp T A Aprin Bdiff lam dlam`, for every `t ∈ [0, T]` and `(x, ξ)`:
 1. `det T(t, ξ) = 1`;
 2. `A(t, ξ) * T(t, ξ) = T(t, ξ) * P(t, ξ)` and `T⁻¹(t, ξ) * A(t, ξ) * T(t, ξ) = P(t, ξ)`;
@@ -447,14 +447,23 @@ theorem prop_schur_decomposition {T : ℝ}
     rw [h1, h2]
     ring
 
-/-- **Symbol-level non-unitarity of `T` (Remark after `Prop_Schur_decomposition`)**:
+/-- Constant characteristic root family `λ_r(t, ξ) = ⟨ξ⟩` used for the `m = 2` non-unitarity
+witness. -/
+abbrev constBracketLam (n : ℕ) : ℕ → ℝ → Symbol n ℂ ℂ 1 :=
+  fun _ _ ↦ japaneseBracket n ℂ 1
+
+/-- Evaluation formula for `constBracketLam`. -/
+theorem constBracketLam_apply (n r : ℕ) (t : ℝ) :
+    constBracketLam n r t = japaneseBracket n ℂ 1 := rfl
+
+/-- **Symbol-level non-unitarity of `T` (Remark after Proposition 2.1)**:
 for `m = 2` and repeated real root `λ_0 = λ_1 = ⟨ξ⟩`, `T(t, ξ)` is not unitary (`Tᴴ T ≠ I`) at
 `ξ = 0`, and no unitary matrix `U` conjugates `A(t, 0)` to `P(t, 0)`. -/
 theorem schurMatrixSym_not_unitary_two (t : ℝ) (x : CoordinateSpace n) :
-    let lam : ℕ → ℝ → Symbol n ℂ ℂ 1 := fun _ _ ↦ japaneseBracket n ℂ 1
-    let T0 : Matrix (Fin 2) (Fin 2) ℂ := evalSymMatrix (m := 2) (schurMatrixSym lam) t x 0
-    T0.conjTranspose * T0 ≠ 1 := by
-  intro lam T0
+    (evalSymMatrix (m := 2) (schurMatrixSym (constBracketLam n)) t x 0).conjTranspose *
+      evalSymMatrix (m := 2) (schurMatrixSym (constBracketLam n)) t x 0 ≠ 1 := by
+  let lam := constBracketLam n
+  let T0 : Matrix (Fin 2) (Fin 2) ℂ := evalSymMatrix (m := 2) (schurMatrixSym lam) t x 0
   have heq : T0 = schurCompanionTransform (1 : ℂ) (fun _ ↦ (1 : ℂ)) := by
     dsimp only [T0]
     rw [evalSymMatrix_schurMatrixSym]
@@ -462,8 +471,9 @@ theorem schurMatrixSym_not_unitary_two (t : ℝ) (x : CoordinateSpace n) :
       simp [jbInvScalar]
     have hlam : (fun r ↦ ((lam r t).coefficient (x, 0)) 1) = fun _ ↦ (1 : ℂ) := by
       funext r
-      simp [lam]
+      simp [lam, constBracketLam]
     rw [hjb, hlam]
+  change T0.conjTranspose * T0 ≠ 1
   rw [heq]
   exact not_unitary_schurCompanionTransform_two
 

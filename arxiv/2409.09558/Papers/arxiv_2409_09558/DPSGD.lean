@@ -24,7 +24,7 @@ private convex optimization results of Sections 4.1 and 4.2 of Weijie J. Su (202
 *A Statistical Viewpoint on Differential Privacy: Hypothesis Testing, Representation and Blackwell's
 Theorem* (`arXiv:2409.09558v2`), under standard Lean axioms:
 
-1. **Privacy Central Limit Theorem asymptotics for DP-SGD (Section 4.1, Eq. (11))**:
+1. **Privacy Central Limit Theorem asymptotics for DP-SGD (Section 4.1)**:
    - Asymptotic Gaussian privacy parameter $\mu = \nu \sqrt{e^{1/\sigma^2} - 1}$ (`dpSgdCltMu`),
      finite-horizon parameter $\frac{B}{n}\sqrt{T(e^{1/\sigma^2} - 1)}$ (`dpSgdFiniteCltMu`),
      and convergence `tendsto_cltGaussianParam_dpSgd` under $p_T \sqrt{T} \to \nu > 0$.
@@ -32,22 +32,22 @@ Theorem* (`arXiv:2409.09558v2`), under standard Lean axioms:
      and variables $X_i^{(1)}, Y_i^{(1)}, X_i^{(2)}, Y_i^{(2)}$ (`dpSgdLLRNull₁`, `dpSgdLLRAlt₁`,
      `dpSgdLLRNull₂`, `dpSgdLLRAlt₂`), together with the mixture trade-off correspondence
      `tradeOff_gaussianReal_subsampleMixture`.
-2. **Private convex optimization and shifted last-iterate contraction (Section 4.2)**:
+2. **Private convex optimization and finite-window shifted composition (Section 4.2)**:
    - Divergence $\frac{B}{n}\sqrt{T(e^{1/\sigma^2} - 1)} \to +\infty$ and privacy vacuity
      $G_{(B/n)\sqrt{T(e^{1/\sigma^2}-1)}}(\alpha) \to 0$ as $T \to \infty$ for all
      $\alpha \in (0, 1]$ (`tendsto_dpSgdFiniteCltMu_atTop`,
      `tendsto_gaussianTradeOff_dpSgdFiniteCltMu_zero`).
    - Shifted interpolation trajectory $\{\widetilde{\theta}_t\}_{t=0}^T$ matching $\theta'_t$ for
      $t \le \tau$ and landing at $\widetilde{\theta}_T = \theta_T$, replacing $T$ by $T - \tau$
-     (`shiftedNoisyIterates_eq_of_le`, `shiftedNoisyIterates_last`,
-     `lastIterate_shifted_gaussianTradeOff_le`).
+     in the Gaussian composition bound (`shiftedNoisyIterates_eq_of_le`,
+     `shiftedNoisyIterates_last`, `lastIterate_shifted_gaussianTradeOff_le`).
 
 ## Main declarations
 
 - `Papers.«arxiv-2409.09558».dpSgdCltMu`, `Papers.«arxiv-2409.09558».dpSgdFiniteCltMu`,
   `Papers.«arxiv-2409.09558».dpSgdFiniteCltMu_eq_dpSgdCltMu`,
   `Papers.«arxiv-2409.09558».tendsto_cltGaussianParam_dpSgd`.
-- `Papers.«arxiv-2409.09558».dpSgdLLR₁`, `Papers.«arxiv-2409.09558».dpSgdLLR₂`,
+- `Papers.«arxiv-2409.09558».dpSgdLLR₁` (`dpSgdLLR₁_def`), `Papers.«arxiv-2409.09558».dpSgdLLR₂`,
   `Papers.«arxiv-2409.09558».dpSgdLLRNull₁`, `Papers.«arxiv-2409.09558».dpSgdLLRAlt₁`,
   `Papers.«arxiv-2409.09558».dpSgdLLRNull₂`, `Papers.«arxiv-2409.09558».dpSgdLLRAlt₂`,
   `Papers.«arxiv-2409.09558».tradeOff_gaussianReal_subsampleMixture`.
@@ -71,7 +71,7 @@ public section
 section DPSGDCLTAndLLR
 
 /-- Asymptotic DP-SGD Gaussian privacy parameter $\mu = \nu \sqrt{e^{1/\sigma^2} - 1}$ in the
-scaling regime $p \sqrt{T} \to \nu$ (Section 4.1, Eq. (11)). -/
+scaling regime $p \sqrt{T} \to \nu$ (Section 4.1). -/
 noncomputable def dpSgdCltMu (ν σ : ℝ) : ℝ :=
   ν * √(Real.exp (1 / σ ^ 2) - 1)
 
@@ -320,7 +320,7 @@ private lemma abs_sq_log_one_add_sub_sq_le {u : ℝ} (hu : -(1 / 2 : ℝ) ≤ u)
     _ = 6 * |u| ^ 3 := by
         rw [← sq_abs u]; ring
 
-/-- **DP-SGD Privacy Central Limit Theorem Asymptotics (Section 4.1, Eq. (11))**: for any
+/-- **DP-SGD Privacy Central Limit Theorem Asymptotics (Section 4.1)**: for any
 $\sigma > 0$, $\nu > 0$, and sequence of subsampling probabilities $p_T \in (0, 1)$ satisfying
 $p_T \sqrt{T} \to \nu$ as $T \to \infty$, the privacy-CLT effective Gaussian parameter of
 $(p_T G_{1/\sigma} + (1 - p_T)\mathrm{id})^{\otimes T}$ converges to
@@ -811,11 +811,12 @@ theorem tendsto_cltGaussianParam_dpSgd {σ ν : ℝ} (hσ : 0 < σ) (hν : 0 < �
 
 /-- Single-step DP-SGD privacy-loss log-likelihood ratio function
 $\ell_{p, \sigma}^{(1)}(x) = \log(1 - p + p e^{x / \sigma - 1 / (2 \sigma^2)})$
-(Section 4.1, Eq. (12)). -/
+(Section 4.1). -/
 noncomputable def dpSgdLLR₁ (p σ x : ℝ) : ℝ :=
   Real.log (1 - p + p * Real.exp (x / σ - 1 / (2 * σ ^ 2)))
 
-private lemma dpSgdLLR₁_def (p σ x : ℝ) :
+/-- Definitional unfolding of `dpSgdLLR₁`. -/
+lemma dpSgdLLR₁_def (p σ x : ℝ) :
     dpSgdLLR₁ p σ x = Real.log (1 - p + p * Real.exp (x / σ - 1 / (2 * σ ^ 2))) := by rfl
 
 /-- Swapped DP-SGD privacy-loss log-likelihood ratio function $\ell_{p, \sigma}^{(2)}(x) =
@@ -863,7 +864,7 @@ $X_i^{(2)} = -Y_i^{(1)}$. -/
 
 end DPSGDCLTAndLLR
 
-/-! ### Section 4.2: Private Convex Optimization and Shifted Last-Iterate Contraction -/
+/-! ### Section 4.2: Private Convex Optimization and Finite-Window Shifted Composition -/
 
 section PrivateConvexOptimization
 

@@ -38,7 +38,8 @@ non-vacuity witnesses, under standard Lean axioms.
   $\Lambda \subset \{x \mid x_1 \ne 0 \land x_2 \ne 0\}$.
 * `meridional_gradient_equilibrium_instability_eq_one_iff`,
   `isAxialHyperbolicHarmonicPotential_meridional_instability_eq_one_iff`,
-  `isAlphaMeridionalSecondKind_zero_eigenvalues_and_instability_iff`: sharp characterizations
+  `isAlphaMeridionalSecondKind_zero_eigenvalues_and_instability_iff`,
+  `isHarmonicMeridionalSecondKind_zero_eigenvalues_and_instability_iff`: sharp characterizations
   showing that Kozlov's degree of instability `instabilityDegree` equals $1$ if and only if
   $(\partial_{x_0} V_\rho)^2 + (\partial_\rho V_\rho)^2 \ne 0$ (and otherwise equals $0$).
 * `exists_meridional_equilibrium_instability_zero`,
@@ -311,6 +312,31 @@ theorem meridional_gradient_hessian_eq_meridionalJacobianMatrix {α : ℝ} {h : 
     first | exact h00 | exact h11 | exact h22 | exact h01 | exact h02 | exact h12 |
       (rw [← hsymm01]; exact h01) | (rw [← hsymm02]; exact h02) | (rw [← hsymm12]; exact h12)
 
+private theorem meridional_grad_eq_congr {V : Vec3 → Vec3} {h : Vec3 → ℝ} {Λ : Set Vec3}
+    (hΛ : IsOpen Λ) (hgrad : ∀ y ∈ Λ, gradient h y = V y) {x : Vec3} (hxΛ : x ∈ Λ) :
+    jacobianMatrix V x = hessianMatrix h x ∧
+      radialGradComp h x = (x 1 * V x 1 + x 2 * V x 2) / cylRho x ∧
+      radialDeriv0GradComp h x =
+        (x 1 * partialDeriv 0 (fun y ↦ V y 1) x +
+          x 2 * partialDeriv 0 (fun y ↦ V y 2) x) / cylRho x ∧
+      radialDerivRhoGradComp h x =
+        (x 1 ^ 2 * partialDeriv 1 (fun y ↦ V y 1) x +
+            2 * x 1 * x 2 * partialDeriv 1 (fun y ↦ V y 2) x +
+            x 2 ^ 2 * partialDeriv 2 (fun y ↦ V y 2) x) / cylRho x ^ 2 := by
+  have hcomp_ev : ∀ l : Fin 3, (fun y ↦ V y l) =ᶠ[𝓝 x] partialDeriv l h := fun l ↦ by
+    filter_upwards [hΛ.mem_nhds hxΛ] with y hy
+    rw [← gradient_apply_eq_partialDeriv, hgrad y hy]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · ext l m
+    rw [jacobianMatrix_apply, hessianMatrix_apply]
+    exact partialDeriv_congr_nhds m (hcomp_ev l)
+  · simp only [radialGradComp, ← gradient_apply_eq_partialDeriv, hgrad x hxΛ]
+  · simp only [radialDeriv0GradComp,
+      ← partialDeriv_congr_nhds 0 (hcomp_ev 1), ← partialDeriv_congr_nhds 0 (hcomp_ev 2)]
+  · simp only [radialDerivRhoGradComp,
+      ← partialDeriv_congr_nhds 1 (hcomp_ev 1), ← partialDeriv_congr_nhds 1 (hcomp_ev 2),
+      ← partialDeriv_congr_nhds 2 (hcomp_ev 2)]
+
 /-- Remark 12 (`Bryukhov-arXiv-15Sep26-3D.tex:1444-1451`): for any $\alpha$-meridional mapping of
 the second kind $\vec V : \Lambda \to \mathbb{R}^3$ (`IsAlphaMeridionalSecondKind α V Λ`), its
 Jacobian matrix $\mathbf{J}(\vec V)(x)$ at every $x \in \Lambda$ coincides with
@@ -332,23 +358,7 @@ theorem isAlphaMeridionalSecondKind_jacobian_eq_meridionalJacobianMatrix {α : �
   intro vr d₀vr d₁vr
   obtain ⟨h, hh, hgrad, hpde, hmer⟩ := exists_potential_of_isAlphaMeridionalSecondKind hV
   obtain ⟨_, hΛ, _, hnz, _, _, _⟩ := hV
-  have hnhds : Λ ∈ 𝓝 x := hΛ.mem_nhds hx
-  have hcomp_ev : ∀ l : Fin 3, (fun y ↦ V y l) =ᶠ[𝓝 x] partialDeriv l h := fun l ↦ by
-    filter_upwards [hnhds] with y hy
-    rw [← gradient_apply_eq_partialDeriv, hgrad y hy]
-  have hjac : jacobianMatrix V x = hessianMatrix h x := by
-    ext l m
-    rw [jacobianMatrix_apply, hessianMatrix_apply]
-    exact partialDeriv_congr_nhds m (hcomp_ev l)
-  have hvr : radialGradComp h x = vr := by
-    simp only [radialGradComp, vr, ← gradient_apply_eq_partialDeriv, hgrad x hx]
-  have hd₀vr : radialDeriv0GradComp h x = d₀vr := by
-    simp only [radialDeriv0GradComp, d₀vr,
-      ← partialDeriv_congr_nhds 0 (hcomp_ev 1), ← partialDeriv_congr_nhds 0 (hcomp_ev 2)]
-  have hd₁vr : radialDerivRhoGradComp h x = d₁vr := by
-    simp only [radialDerivRhoGradComp, d₁vr,
-      ← partialDeriv_congr_nhds 1 (hcomp_ev 1), ← partialDeriv_congr_nhds 1 (hcomp_ev 2),
-      ← partialDeriv_congr_nhds 2 (hcomp_ev 2)]
+  obtain ⟨hjac, hvr, hd₀vr, hd₁vr⟩ := meridional_grad_eq_congr hΛ hgrad hx
   rw [hjac, meridional_gradient_hessian_eq_meridionalJacobianMatrix hΛ hnz hh hpde hmer hx,
     hvr, hd₀vr, hd₁vr]
 
@@ -377,7 +387,11 @@ theorem meridional_gradient_equilibrium_isDegenerate {α : ℝ} {h : Vec3 → �
     exact (meridionalJacobianMatrix_det_eq_zero_iff (α := α) (x₁ := x 1) (x₂ := x 2)
       (vr := radialGradComp h x) (d₀vr := radialDeriv0GradComp h x)
       (d₁vr := radialDerivRhoGradComp h x) hρ_sq_pos).mpr (Or.inl hvr0)
-  exact ⟨⟨hxΛ, hgrad0⟩, hdet0⟩
+  have hgrad_cd : ContDiffAt ℝ 1 (gradient h) x :=
+    (InnerProductSpace.toDual ℝ Vec3).symm.contDiff.contDiffAt.comp x
+      ((hcd.contDiffAt (hΛ.mem_nhds hxΛ)).fderiv_right (le_refl (1 + 1 : WithTop ℕ∞)))
+  have hgrad_diff : DifferentiableAt ℝ (gradient h) x := hgrad_cd.differentiableAt one_ne_zero
+  exact ⟨⟨hxΛ, hgrad0⟩, hgrad_diff, hdet0⟩
 
 /-! ### 2. Sharp Instability-Degree Characterization -/
 
@@ -481,6 +495,58 @@ theorem isAxialHyperbolicHarmonicPotential_meridional_instability_eq_one_iff
   meridional_gradient_equilibrium_instability_eq_one_iff hh.2.1 h_nz hh.2.2.2.2.1
     hh.2.2.2.2.2 hmer hx
 
+private theorem meridional_zero_eigenvalues_and_instability_of_potential {α : ℝ}
+    {V : Vec3 → Vec3} {h : Vec3 → ℝ} {Λ : Set Vec3} (hΛ : IsOpen Λ)
+    (h_nz : ∀ x ∈ Λ, x 1 ≠ 0 ∧ x 2 ≠ 0) (hh : ContDiffOn ℝ 2 h Λ)
+    (hgrad : ∀ y ∈ Λ, gradient h y = V y) (hpde : IsAxialHyperbolicPotentialOn α h Λ)
+    (hmer : IsMeridionalPotentialOn h Λ) {x : Vec3} (hx : x ∈ equilibriaSetOn V Λ)
+    {d₀vr d₁vr : ℝ}
+    (hd₀ : d₀vr =
+      (x 1 * partialDeriv 0 (fun y ↦ V y 1) x +
+        x 2 * partialDeriv 0 (fun y ↦ V y 2) x) / cylRho x)
+    (hd₁ : d₁vr =
+      (x 1 ^ 2 * partialDeriv 1 (fun y ↦ V y 1) x +
+          2 * x 1 * x 2 * partialDeriv 1 (fun y ↦ V y 2) x +
+          x 2 ^ 2 * partialDeriv 2 (fun y ↦ V y 2) x) / cylRho x ^ 2) :
+    IsDegenerateEquilibriumOn V Λ x ∧
+      (jacobianMatrix V x).charpoly.roots =
+        {0, Real.sqrt (d₀vr ^ 2 + d₁vr ^ 2), -Real.sqrt (d₀vr ^ 2 + d₁vr ^ 2)} ∧
+      ((jacobianMatrix V x).map (algebraMap ℝ ℂ)).charpoly.roots =
+        {(0 : ℂ), (Real.sqrt (d₀vr ^ 2 + d₁vr ^ 2) : ℂ),
+          (-Real.sqrt (d₀vr ^ 2 + d₁vr ^ 2) : ℂ)} ∧
+      (instabilityDegree V x = 1 ↔ d₀vr ^ 2 + d₁vr ^ 2 ≠ 0) := by
+  have hxΛ : x ∈ Λ := hx.1
+  obtain ⟨hjac_hess, hvr, hd₀vr, hd₁vr⟩ := meridional_grad_eq_congr hΛ hgrad hxΛ
+  have hjac : jacobianMatrix V x = jacobianMatrix (gradient h) x := hjac_hess
+  have hx_grad : x ∈ equilibriaSetOn (gradient h) Λ := ⟨hxΛ, (hgrad x hxΛ).trans hx.2⟩
+  have hvr0 : radialGradComp h x = 0 := by rw [hvr]; simp [hx.2]
+  have hρ_sq_pos : 0 < x 1 ^ 2 + x 2 ^ 2 := by
+    have hx1 : x 1 ≠ 0 := (h_nz x hxΛ).1
+    positivity
+  have hdet0 : (jacobianMatrix V x).det = 0 := by
+    rw [hjac_hess, meridional_gradient_hessian_eq_meridionalJacobianMatrix hΛ h_nz hh hpde hmer hxΛ,
+      hvr0]
+    exact (meridionalJacobianMatrix_det_eq_zero_iff (α := α) (x₁ := x 1) (x₂ := x 2)
+      (vr := 0) (d₀vr := radialDeriv0GradComp h x)
+      (d₁vr := radialDerivRhoGradComp h x) hρ_sq_pos).mpr (Or.inl rfl)
+  have hgrad_cd : ContDiffAt ℝ 1 (gradient h) x :=
+    (InnerProductSpace.toDual ℝ Vec3).symm.contDiff.contDiffAt.comp x
+      ((hh.contDiffAt (hΛ.mem_nhds hxΛ)).fderiv_right (le_refl (1 + 1 : WithTop ℕ∞)))
+  have hV_diff : DifferentiableAt ℝ V x :=
+    (hgrad_cd.differentiableAt one_ne_zero).congr_of_eventuallyEq
+      (Filter.Eventually.mono (hΛ.mem_nhds hxΛ) fun y hy ↦ (hgrad y hy).symm)
+  obtain ⟨hrr, hcr, hz, hnz_eig⟩ :=
+    meridional_equilibrium_eigenvalues_and_counts hΛ h_nz hh hpde hmer hx_grad
+  have hinst_eq : instabilityDegree V x = instabilityDegree (gradient h) x := by
+    simp only [instabilityDegree_def, hjac]
+  refine ⟨⟨hx, hV_diff, hdet0⟩, ?_, ?_, ?_⟩
+  · rw [hjac, hrr, hd₀vr, hd₁vr, hd₀, hd₁]
+  · rw [hjac, hcr, hd₀vr, hd₁vr, hd₀, hd₁]
+  · rw [hinst_eq, hd₀, hd₁, ← hd₀vr, ← hd₁vr]
+    refine ⟨fun hdeg h0 ↦ ?_, hnz_eig⟩
+    have hzero := hz h0
+    omega
+
 /-- Remark 12 zero-locus spectrum and instability characterization
 (`Bryukhov-arXiv-15Sep26-3D.tex:1444-1451`): at any zero $x$ of an $\alpha$-meridional mapping of
 the second kind $\vec V$ on $\Lambda$, $x$ is a degenerate equilibrium with characteristic roots
@@ -504,47 +570,38 @@ theorem isAlphaMeridionalSecondKind_zero_eigenvalues_and_instability_iff {α : �
       ((jacobianMatrix V x).map (algebraMap ℝ ℂ)).charpoly.roots =
         {(0 : ℂ), (r : ℂ), (-r : ℂ)} ∧
       (instabilityDegree V x = 1 ↔ d₀vr ^ 2 + d₁vr ^ 2 ≠ 0) := by
-  intro d₀vr d₁vr r
   obtain ⟨h, hh, hgrad, hpde, hmer⟩ := exists_potential_of_isAlphaMeridionalSecondKind hV
-  have hxΛ : x ∈ Λ := hx.1
-  have hjac_mat := isAlphaMeridionalSecondKind_jacobian_eq_meridionalJacobianMatrix hV hxΛ
   obtain ⟨_, hΛ, _, hnz, _, _, _⟩ := hV
-  have hnhds : Λ ∈ 𝓝 x := hΛ.mem_nhds hxΛ
-  have hcomp_ev : ∀ l : Fin 3, (fun y ↦ V y l) =ᶠ[𝓝 x] partialDeriv l h := fun l ↦ by
-    filter_upwards [hnhds] with y hy
-    rw [← gradient_apply_eq_partialDeriv, hgrad y hy]
-  have hjac : jacobianMatrix V x = jacobianMatrix (gradient h) x := by
-    ext l m
-    rw [jacobianMatrix_apply, jacobianMatrix_apply]
-    simp only [gradient_apply_eq_partialDeriv]
-    exact partialDeriv_congr_nhds m (hcomp_ev l)
-  have hx_grad : x ∈ equilibriaSetOn (gradient h) Λ := ⟨hxΛ, (hgrad x hxΛ).trans hx.2⟩
-  have hρ_sq_pos : 0 < x 1 ^ 2 + x 2 ^ 2 := by
-    have hx1 : x 1 ≠ 0 := (hnz x hxΛ).1
-    positivity
-  have hdet0 : (jacobianMatrix V x).det = 0 := by
-    have hvr0 : (x 1 * V x 1 + x 2 * V x 2) / cylRho x = 0 := by simp [hx.2]
-    rw [hjac_mat, hvr0]
-    exact (meridionalJacobianMatrix_det_eq_zero_iff (α := α) (x₁ := x 1) (x₂ := x 2)
-      (vr := 0) (d₀vr := d₀vr) (d₁vr := d₁vr) hρ_sq_pos).mpr (Or.inl rfl)
-  have hd₀vr : radialDeriv0GradComp h x = d₀vr := by
-    simp only [radialDeriv0GradComp, d₀vr,
-      ← partialDeriv_congr_nhds 0 (hcomp_ev 1), ← partialDeriv_congr_nhds 0 (hcomp_ev 2)]
-  have hd₁vr : radialDerivRhoGradComp h x = d₁vr := by
-    simp only [radialDerivRhoGradComp, d₁vr,
-      ← partialDeriv_congr_nhds 1 (hcomp_ev 1), ← partialDeriv_congr_nhds 1 (hcomp_ev 2),
-      ← partialDeriv_congr_nhds 2 (hcomp_ev 2)]
-  obtain ⟨hrr, hcr, hz, hnz_eig⟩ :=
-    meridional_equilibrium_eigenvalues_and_counts hΛ hnz hh hpde hmer hx_grad
-  have hinst_eq : instabilityDegree V x = instabilityDegree (gradient h) x := by
-    simp only [instabilityDegree_def, hjac]
-  refine ⟨⟨hx, hdet0⟩, ?_, ?_, ?_⟩
-  · rw [hjac, hrr, hd₀vr, hd₁vr]
-  · rw [hjac, hcr, hd₀vr, hd₁vr]
-  · rw [hinst_eq, ← hd₀vr, ← hd₁vr]
-    refine ⟨fun hdeg h0 ↦ ?_, hnz_eig⟩
-    have hzero := hz h0
-    omega
+  exact meridional_zero_eigenvalues_and_instability_of_potential hΛ hnz hh hgrad hpde hmer hx
+    rfl rfl
+
+/-- Zero-locus degeneracy, spectrum, and instability characterization for $\alpha = 0$ harmonic
+meridional mappings of the second kind (`Bryukhov-arXiv-15Sep26-3D.tex:1455-1463,1568-1570`): at
+any equilibrium $x$ of `IsHarmonicMeridionalSecondKind V Λ`, $x$ is degenerate with characteristic
+roots $\{0, r, -r\}$ where $r = \sqrt{(\partial_{x_0} V_\rho)^2 + (\partial_\rho V_\rho)^2}$, and
+`instabilityDegree` equals $1$ iff $(\partial_{x_0} V_\rho)^2 + (\partial_\rho V_\rho)^2 \ne 0$.
+-/
+theorem isHarmonicMeridionalSecondKind_zero_eigenvalues_and_instability_iff {V : Vec3 → Vec3}
+    {Λ : Set Vec3} (hV : IsHarmonicMeridionalSecondKind V Λ) {x : Vec3}
+    (hx : x ∈ equilibriaSetOn V Λ) :
+    let d₀vr : ℝ :=
+      (x 1 * partialDeriv 0 (fun y ↦ V y 1) x + x 2 * partialDeriv 0 (fun y ↦ V y 2) x) / cylRho x
+    let d₁vr : ℝ :=
+      (x 1 ^ 2 * partialDeriv 1 (fun y ↦ V y 1) x +
+          2 * x 1 * x 2 * partialDeriv 1 (fun y ↦ V y 2) x +
+          x 2 ^ 2 * partialDeriv 2 (fun y ↦ V y 2) x) / cylRho x ^ 2
+    let r := Real.sqrt (d₀vr ^ 2 + d₁vr ^ 2)
+    IsDegenerateEquilibriumOn V Λ x ∧
+      (jacobianMatrix V x).charpoly.roots = {0, r, -r} ∧
+      ((jacobianMatrix V x).map (algebraMap ℝ ℂ)).charpoly.roots =
+        {(0 : ℂ), (r : ℂ), (-r : ℂ)} ∧
+      (instabilityDegree V x = 1 ↔ d₀vr ^ 2 + d₁vr ^ 2 ≠ 0) := by
+  obtain ⟨h, hh, hgrad, hlap, hmer, _⟩ :=
+    exists_harmonic_potential_of_isHarmonicMeridionalSecondKind hV
+  obtain ⟨hΛ, _, hnz, _, _, _⟩ := hV
+  have hpde : IsAxialHyperbolicPotentialOn 0 h Λ := fun y hy ↦ by rw [hlap y hy]; ring
+  exact meridional_zero_eigenvalues_and_instability_of_potential hΛ hnz hh hgrad hpde hmer hx
+    rfl rfl
 
 /-! ### 3. Counterexample, Positive Witness, and Meridional Mapping Non-Vacuity Witnesses -/
 

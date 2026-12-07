@@ -1,10 +1,12 @@
 # Formalization of "Permanental Inequalities for Totally Positive Matrices"
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement and display discrepancies identified while formalizing
 Mark Skandera and Daniel Soskin, *"Permanental Inequalities for Totally Positive Matrices"*
-(`main.tex`, `arXiv:2406.00963v2`, 2025-01-31). Routine minor
+(`main.tex`, `arXiv:2406.00963v1`, 2025-01-31). Routine minor
 typos fixed directly in signatures (for instance, writing `q` in place of `r` in the second
 multinomial denominator `(n; \mu_1, \dots, \mu_r)` in Problem 4.3, `main.tex` line 2082, and
 clarifying "sum of products of `1 × 1` and `2 × 2` matrix minors" for homogeneous degree-`3`
@@ -13,7 +15,7 @@ expressions at `main.tex` line 2118) are also noted here for completeness.
 ### 1. Bijectivity of `M \mapsto \iota(M)` without surjectivity (`main.tex` line 1188)
 
 - **Source location**: `main.tex`, Section 2, line 1188
-  (`arXiv:2406.00963v2`): *"Clearly the map $M \mapsto \iota(M)$ is bijective, with inverse given
+  (`arXiv:2406.00963v1`): *"Clearly the map $M \mapsto \iota(M)$ is bijective, with inverse given
   by $(\alpha_1, \dots, \alpha_n)$."*
 - **Note**: Earlier in Section 2 (`\label{eq:MO}`, `main.tex` line 1021),
   $r$-element multisets of $[n]$ are defined with multiplicities $\alpha_i \ge 0$ (allowing zero
@@ -37,7 +39,7 @@ expressions at `main.tex` line 2118) are also noted here for completeness.
 ### 2. Extra nonvanishing summand in the `\mathcal{A}_{1123, 1222}` minor decomposition (`main.tex` line 1594)
 
 - **Source location**: `main.tex`, Section 2, line 1594
-  (`arXiv:2406.00963v2`), in the worked decomposition of
+  (`arXiv:2406.00963v1`), in the worked decomposition of
   `(x_{1123, 1222})^{1234, 1234} - (x_{1123, 1222})^{1234, 2314}` following Theorem 2.6:
   `= \det [x_{1,1} x_{1,2}; x_{1,1} x_{2,2}] x_{2,2} x_{3,2} + x_{1,2} \det [x_{1,1} x_{1,2}; x_{2,1} x_{2,2}] x_{3,2}`.
 - **Note**: In the Bruhat covering chain `1234 < 2134 < 2314`, the first step
@@ -59,7 +61,7 @@ expressions at `main.tex` line 2118) are also noted here for completeness.
 ### 3. Reversed inequality direction in the proof of Proposition 3.2 (`main.tex` lines 1707–1708)
 
 - **Source location**: `main.tex`, Section 3, proof of
-  Proposition 3.2, lines 1707–1708 (`arXiv:2406.00963v2`): *"The first
+  Proposition 3.2, lines 1707–1708 (`arXiv:2406.00963v1`): *"The first
   inequality follows from the fact that $a_{1,w_1} \cdots a_{n,w_n} > 0$ for all $w \in \sn$.
   The second inequality follows from the fact (Theorem \ref{t:DGS}) that
   $a_{1,1} \cdots a_{n,n} \leq a_{1,w_1} \cdots a_{n,w_n}$ for all $w \in \sn$."*
@@ -82,7 +84,7 @@ expressions at `main.tex` line 2118) are also noted here for completeness.
 ### 4. Determinant vs. permanent evaluation on `A(\epsilon)` (`main.tex` line 1899)
 
 - **Source location**: `main.tex`, Section 3, lines
-  1898–1900 (`arXiv:2406.00963v2`):
+  1898–1900 (`arXiv:2406.00963v1`):
   `\lim_{\epsilon \to 0^+} R(A) = \lim_{\epsilon \to 0^+} \frac{(\epsilon^2 - \epsilon^3)^2}{\epsilon^4} = \lim_{\epsilon \to 0^+} 1 - 2\epsilon + \epsilon^2 = 1`.
 - **Note**: For the `4 × 4` symmetric matrix `A(ε)` in lines 1864–1869,
   the `2 × 2` submatrix `A(ε)_{12, 34} = [[ε, ε^3], [1, ε]]` has determinant `ε^2 - ε^3` (line 1885),
@@ -112,7 +114,7 @@ expressions at `main.tex` line 2118) are also noted here for completeness.
 - **Title**: *Permanental Inequalities for Totally Positive Matrices*
 - **Author(s)**: Mark Skandera, Daniel Soskin
 - **Copyright**: Copyright © 2025 Mark Skandera, Daniel Soskin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.00963 (`arXiv:2406.00963v2`, 2025-01-31); DOI: https://doi.org/10.37236/13098; *The Electronic Journal of Combinatorics* **32**(1) (2025), Paper P1.28.
+- **Source**: https://arxiv.org/abs/2406.00963 (`arXiv:2406.00963v1`, 2025-01-31); DOI: https://doi.org/10.37236/13098; *The Electronic Journal of Combinatorics* **32**(1) (2025), Paper P1.28.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -121,7 +123,7 @@ expressions at `main.tex` line 2118) are also noted here for completeness.
 
 This Lean 4 formalization covers every compiled mathematical definition, algorithm, lemma,
 proposition, theorem, corollary, conjecture equivalence, open-problem formulation, and worked
-example in `main.tex` (`arXiv:2406.00963v2`) up to
+example in `main.tex` (`arXiv:2406.00963v1`) up to
 `\end{document}`, working entirely inside `namespace Papers.arxiv_2406_00963` on top of shared
 total-positivity, permanent, Coxeter, and Bruhat infrastructure in `Mathlib`, `TauCeti`, and
 `PaperLib`. All results verify cleanly under standard Lean axioms (`propext`, `Classical.choice`,
@@ -141,7 +143,7 @@ total-positivity, permanent, Coxeter, and Bruhat infrastructure in `Mathlib`, `T
 - **Non-formalized prose boundaries**: Informal historical remarks and unproved numerical/belief
   observations in prose (such as the remark following Proposition 3.6 mentioning sample extreme
   values `2/3` and `121/114`) are outside the formal theorem scope. Four minor statement/display
-  discrepancies in `arXiv:2406.00963v2` are documented with compiling counterexamples and exact
+  discrepancies in `arXiv:2406.00963v1` are documented with compiling counterexamples and exact
   repairs in `## Formalization Notes`.
 
 ## Module Map

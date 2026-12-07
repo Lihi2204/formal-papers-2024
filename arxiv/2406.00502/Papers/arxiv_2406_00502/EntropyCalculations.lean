@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Phuc Hau Luu, Hanlin Yu, Bernardo
    Williams, Petrus Mikkola, Marcelo Hartmann, Kai Puolamäki, Arto Klami,
-   "Non-geodesically-convex optimization in the Wasserstein space", arXiv:2406.00502v1,
+   "Non-geodesically-convex optimization in the Wasserstein space", arXiv:2406.00502v3,
    https://arxiv.org/abs/2406.00502. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Analysis.InnerProductSpace.Spectrum
 # Entropy Calculus, ICNN/Monge JKO Objective, Gibbs KL Free Energy, and Log-Sobolev Convergence
 
 This module formalizes the entropy, Monge-parameterized JKO, Gibbs free-energy, log-Sobolev
-inequality, and KL convergence calculations from `arXiv:2406.00502v1`:
+inequality, and KL convergence calculations from `arXiv:2406.00502v3`:
 
 1. **Diffeomorphic change of negative entropy and ICNN/Monge JKO objective (Section 5,
    `eq:noideaever`)**: proving `boltzmannEntropy_map_diffeo` for any $C^1$ diffeomorphism $T$ on
@@ -59,7 +59,7 @@ inequality, and KL convergence calculations from `arXiv:2406.00502v1`:
 
 ## Source correspondence
 
-* `arXiv:2406.00502v1` (`plain.tex`): `\label{rmk:connectionLojaLSI}` (lines 417–427),
+* `arXiv:2406.00502v3` (`plain.tex`): `\label{rmk:connectionLojaLSI}` (lines 417–427),
   `\label{thm:objKL}` remark (lines 438–440), `\label{sect:implementation}` and
   `\label{eq:noideaever}` (lines 461–473).
 -/

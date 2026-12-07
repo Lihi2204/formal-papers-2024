@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clotilde Djuikem, Julien Arino,
-   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v1),
+   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v2),
    https://arxiv.org/abs/2405.20264, DOI: https://doi.org/10.1007/s11538-025-01469-3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Positivity
 
 /-!
-# Wild-to-Farm and VHS Regimes (`arXiv:2405.20264v1`, Sections 3.3–3.4)
+# Wild-to-Farm and VHS Regimes (`arXiv:2405.20264v2`, Sections 3.3–3.4)
 
 This module formalizes Sections 3.3–3.4 (`main.tex:806-1085`) for `P = 2` species and `V = 1`
 pathogen:

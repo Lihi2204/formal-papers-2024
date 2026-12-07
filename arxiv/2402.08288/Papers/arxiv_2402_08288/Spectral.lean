@@ -47,12 +47,12 @@ in the formalization of `arXiv:2402.08288`.
   properties.
 * `marginalStd_add_le`, `supportNorm_unitBall`: triangle inequality for `σ` and Euclidean support
   functional.
-* `trace_proj_cov_le`: trace projection estimate (`main.tex:910-924`, `\label{ineq:trace_Eperp}`).
+* `trace_proj_cov_le`: trace projection estimate (`main.tex:910-924`, `ineq:trace_Eperp`).
 * `satisfiesBasicAssumption_stdGaussian`: intended-domain Gaussian witness for
   `SatisfiesBasicAssumption`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Matrix
 open scoped RealInnerProductSpace MatrixOrder
@@ -423,7 +423,7 @@ private lemma trace_eq_sum_inner_orthonormalBasis {d : ℕ} (M : Matrix (Fin d) 
   rw [Matrix.diag_apply, LinearMap.toMatrix_apply, OrthonormalBasis.coe_toBasis_repr_apply,
     b.repr_apply_apply, OrthonormalBasis.coe_toBasis]
 
-/-- Trace projection inequality (`main.tex:919-924`, `\label{ineq:trace_Eperp}`): for any
+/-- Trace projection inequality (`main.tex:919-924`, `ineq:trace_Eperp`): for any
 positive semi-definite matrix `S`, subspace `E`, and `r`,
 `Tr(P_{E^⊥} S P_{E^⊥}) ≤ r · ‖P_{E^⊥} S P_{E^⊥}‖_{2→2} + ∑_{i > r} λ_i(S)`. -/
 theorem trace_proj_cov_le {d : ℕ} {S : Matrix (Fin d) (Fin d) ℝ} (hS : S.PosSemidef)

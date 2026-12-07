@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Li-Chen Zhao, "Note on Dirac monopole
-   theory and Berry geometric phase", arXiv:2409.02144 (v1), https://arxiv.org/abs/2409.02144.
+   theory and Berry geometric phase", arXiv:2409.02144 (v2), https://arxiv.org/abs/2409.02144.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.Analysis.InnerProductSpace.NormPow
 /-!
 # Berry Curvature, Non-Integrability, and Gauge Freedom
 
-Formalization of the second half of Section 3 of `arXiv:2409.02144v1`, under standard Lean
+Formalization of the second half of Section 3 of `arXiv:2409.02144v2`, under standard Lean
 axioms.
 
 ## Main results
@@ -70,7 +70,7 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v1`):
+Corresponds to `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v2`):
 * Sec. 3, L88, L106, Eq. (8) (L108): non-integrability of both real and complex potentials
   (`not_exists_c2_potential_berryConnPos/Neg`,
   `not_exists_c2_complex_potential_eigenStatePos/Neg`), showing literal Eq. (8)

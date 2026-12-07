@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pablo Rocha, "A note about the discrete
-   Riesz potential on $\mathbb{Z}^n$", arXiv:2407.15262, https://arxiv.org/abs/2407.15262.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Riesz potential on $\mathbb{Z}^n$", arXiv:2407.15262v2, https://arxiv.org/abs/2407.15262v2.
+   Original paper copyright (c) 2024-2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -77,11 +77,11 @@ and $q^{-1} = p^{-1} - \alpha / n$:
 
 ## Source correspondence
 
-* Pablo Rocha, *A note about the discrete Riesz potential on $\mathbb{Z}^n$*, `arXiv:2407.15262`,
+* Pablo Rocha, *A note about the discrete Riesz potential on $\mathbb{Z}^n$*, `arXiv:2407.15262v2`,
   `A_note_Riesz_pot_on_Zn.tex`, Section 3, lines 379–443:
-  - `\label{sum2}` (lines 384–389): `atomDilatedRadius`, `atomDilatedCube`,
+  - Eq. `(14)` (lines 384–389): `atomDilatedRadius`, `atomDilatedCube`,
     `tsum_rieszPotential_atom_eq_near_add_far`, `tsum_norm_rieszPotential_rpow_eq_near_add_far`.
-  - `\label{estim C}` (lines 390–405): `card_atomDilatedCube_le`,
+  - Eq. `(15)` (lines 390–405): `card_atomDilatedCube_le`,
     `sum_nearField_rieszPotential_holder_le`, `sum_nearField_rieszPotential_atom_le`.
   - Multivariate Taylor polynomial and moment cancellation (lines 407–412):
     `rieszKernelTaylorPoly`, `rieszKernelTaylorPoly_isLatticePolyOfDeg`,
@@ -89,12 +89,12 @@ and $q^{-1} = p^{-1} - \alpha / n$:
     `rieszPotential_atom_eq_sum_sub_taylorPoly_of_notMem_dilated`.
   - Taylor remainder and segment estimates (lines 413–420): `norm_sub_segment_ge_half`,
     `exists_segment_taylor_remainder_bound`, `abs_rieszKernel_sub_taylorPoly_le`.
-  - Fractional maximal domination and `\label{cota afuera}`–`\label{cota afuera 3}` (lines
-    421–441): `norm_rieszPotential_atom_farField_le_pow`,
+  - Fractional maximal domination and Eqs. `(16)`–`(18)` (lines 421–441):
+    `norm_rieszPotential_atom_farField_le_pow`,
     `norm_rieszPotential_atom_farField_le_fractionalMaximal`,
     `tsum_farField_rieszPotential_atom_le_fractionalMaximal`,
     `tsum_fractionalMaximal_indCube_rpow_le`, `sum_farField_rieszPotential_atom_le`.
-  - `\label{uniform estimate}` (lines 379–382, 442–443):
+  - Eq. `(13)` (lines 379–382, 442–443):
     `summable_norm_rieszPotential_atom_rpow`, `eLpNorm_discreteRieszPotential_atom_le`.
 
 ## Formalization Notes

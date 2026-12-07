@@ -1,10 +1,12 @@
-# Decoding Game: On Minimax Optimality of Heuristic Text Generation Strategies (`arXiv:2410.03968v1`)
+# Decoding Game: On Minimax Optimality of Heuristic Text Generation Strategies (`arXiv:2410.03968v3`)
 
-Lean 4 formalization of *Decoding Game: On Minimax Optimality of Heuristic Text Generation Strategies* by Sijin Chen, Omar Hagrass, and Jason M. Klusowski (`arXiv:2410.03968v1`). All formalized definitions, lemmas, propositions, theorems, corollaries, and algorithmic formulas are proved in `namespace Papers.arxiv_2410_03968` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Decoding Game: On Minimax Optimality of Heuristic Text Generation Strategies* by Sijin Chen, Omar Hagrass, and Jason M. Klusowski (`arXiv:2410.03968v3`). All formalized definitions, lemmas, propositions, theorems, corollaries, and algorithmic formulas are proved in `namespace Papers.arxiv_2410_03968` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Statement discrepancies identified while formalizing *Decoding Game: On Minimax Optimality of Heuristic Text Generation Strategies* by Sijin Chen, Omar Hagrass, and Jason M. Klusowski (`arXiv:2410.03968v1`), together with compiling counterexamples on `Convexity.StdSimplex ℝ (Fin 3)` in [`ConsequencesAndExamples.lean`](Papers/arxiv_2410_03968/ConsequencesAndExamples.lean) and the sharp amended hypotheses used in the formalization.
+Statement discrepancies identified while formalizing *Decoding Game: On Minimax Optimality of Heuristic Text Generation Strategies* by Sijin Chen, Omar Hagrass, and Jason M. Klusowski (`arXiv:2410.03968v3`), together with compiling counterexamples on `Convexity.StdSimplex ℝ (Fin 3)` in [`ConsequencesAndExamples.lean`](Papers/arxiv_2410_03968/ConsequencesAndExamples.lean) and the sharp amended hypotheses used in the formalization.
 
 1. **Inverted probability ratio in Algorithm 1 (`experiments.tex:12`)**
    - **Note**: In the $\tau \neq 1$ branch of Algorithm 1, the printed threshold sum is
@@ -30,14 +32,14 @@ Statement discrepancies identified while formalizing *Decoding Game: On Minimax 
 - **Title**: *Decoding Game: On Minimax Optimality of Heuristic Text Generation Strategies*
 - **Author(s)**: Sijin Chen, Omar Hagrass, Jason M. Klusowski
 - **Copyright**: Copyright © 2025 Sijin Chen, Omar Hagrass, Jason M. Klusowski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.03968 (`arXiv:2410.03968v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2410.03968 (`arXiv:2410.03968v3`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Scope**: Formalizes all mathematical definitions, assumptions, constructions, and theoretical results from Sections 3–5 and Appendix A of `arXiv:2410.03968v1` (the $T$-step autoregressive Decoding Game, no-foresight reduction, inner minimization over the total-variation polytope, general $f$-Decoding Game KKT optimality, log-likelihood specialization, surprisal-entropy equivalence, exclusive log characterization, temperature-scaling family, and Algorithm 1). Empirical language-model benchmarks (GPT-2, GPT-J-6B, Llama-2-7B perplexity, repetition, MAUVE tables, and Figure 1 plots in Section 5 and Appendix B) lie outside the mathematical theorem scope. Three minor statement clarifications required for exact division-by-zero avoidance and Algorithm 1 sign consistency are documented with compiling counterexamples in `## Formalization Notes`.
+- **Scope**: Formalizes all mathematical definitions, assumptions, constructions, and theoretical results from Sections 3–5 and Appendix A of `arXiv:2410.03968v3` (the $T$-step autoregressive Decoding Game, no-foresight reduction, inner minimization over the total-variation polytope, general $f$-Decoding Game KKT optimality, log-likelihood specialization, surprisal-entropy equivalence, exclusive log characterization, temperature-scaling family, and Algorithm 1). Empirical language-model benchmarks (GPT-2, GPT-J-6B, Llama-2-7B perplexity, repetition, MAUVE tables, and Figure 1 plots in Section 5 and Appendix B) lie outside the mathematical theorem scope. Three minor statement clarifications required for exact division-by-zero avoidance and Algorithm 1 sign consistency are documented with compiling counterexamples in `## Formalization Notes`.
 
 ## Module Map
 
@@ -55,7 +57,7 @@ Statement discrepancies identified while formalizing *Decoding Game: On Minimax 
 
 ## Main Source-to-Lean Correspondence
 
-| Source item (`arXiv:2410.03968v1`) | Lean declaration(s) |
+| Source item (`arXiv:2410.03968v3`) | Lean declaration(s) |
 |:--- |:--- |
 | Section 3.1–3.2 `(MDG)`, `(ODG)` | `MultiStepModel`, `multiStepCriterion`, `multiStepNeighborhood`, `oneStepLogPayoff`, `oneStepWorstCase` |
 | Eq. `(eq:multi-step-2)` | `multiStepCriterion_eq_sum_step`, `inf_multiStepNeighborhood_eq_sum_worstCase` |

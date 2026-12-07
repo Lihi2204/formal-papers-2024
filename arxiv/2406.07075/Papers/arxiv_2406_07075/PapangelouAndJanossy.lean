@@ -17,6 +17,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import PaperLib.Probability.PointProcess.SpecificEntropy
+import Papers.arxiv_2406_07075.PolishPointConfig
 
 /-!
 # Papangelou Conditional Intensities, Local Janossy Densities, and Likelihoods
@@ -36,7 +37,12 @@ processes*, arXiv:2406.07075v1, under standard Lean axioms.
   `Papers.arxiv_2406_07075.productDensity`,
   `Papers.arxiv_2406_07075.intensityFun`,
   `Papers.arxiv_2406_07075.productDensity_one_eq_intensityFun`,
+  `satisfiesGeneralGNZ_poissonConfigMeasure_withDensity_of_isBounded_lt_top`,
   `Papers.arxiv_2406_07075.satisfiesGeneralGNZ_poissonConfigMeasure_withDensity`,
+  `Papers.arxiv_2406_07075.satisfiesGeneralGNZ_poissonConfigMeasure_of_isBounded_lt_top`,
+  `Papers.arxiv_2406_07075.satisfiesGeneralGNZ_poissonConfigMeasure`,
+  `Papers.arxiv_2406_07075.satisfiesGeneralGNZ_windowPoissonConfigMeasure_of_isBounded_lt_top`,
+  `Papers.arxiv_2406_07075.satisfiesGeneralGNZ_windowPoissonConfigMeasure`,
   `Papers.arxiv_2406_07075.higherPapangelou_const_config`,
   `Papers.arxiv_2406_07075.productDensity_const_config`,
   `Papers.arxiv_2406_07075.IsLocallyStable`,
@@ -45,8 +51,11 @@ processes*, arXiv:2406.07075v1, under standard Lean axioms.
 - Local Janossy densities, Poisson-reference densities, and log-(pseudo)likelihood (§2.1.3 & §2.2):
   `Papers.arxiv_2406_07075.configOfTuple`,
   `Papers.arxiv_2406_07075.HasLocalJanossyDensity`,
+  `Papers.arxiv_2406_07075.map_window_eq_withDensity_windowPoisson_of_isBounded_lt_top`,
   `Papers.arxiv_2406_07075.map_window_eq_withDensity_windowPoisson`,
+  `Papers.arxiv_2406_07075.map_window_eq_withDensity_windowPoisson_withDensity_of_isBounded_lt_top`,
   `Papers.arxiv_2406_07075.map_window_eq_withDensity_windowPoisson_withDensity`,
+  `Papers.arxiv_2406_07075.hasLocalJanossyDensity_poisson_withDensity_of_isBounded_lt_top`,
   `Papers.arxiv_2406_07075.hasLocalJanossyDensity_poisson_withDensity`,
   `Papers.arxiv_2406_07075.energyJanossy`,
   `Papers.arxiv_2406_07075.papangelouRatio_energy`,
@@ -74,16 +83,16 @@ processes*, arXiv:2406.07075v1, under standard Lean axioms.
 
 ## Formalization Notes
 
-- In `main.tex` (arXiv:2406.07075v1, §2.1.3, Eq.
-  `\label{e:PoissonDensity}`), the density $f(\mathbf{x} \mid B)$ with respect to a Poisson
-  process $\Pi$ on $B$ with integrable intensity $\pi(u)$ is stated as
+- In `main.tex` (arXiv:2406.07075v1, §2.1.3, Eq. (2.2), lines 375–378), the density
+  $f(\mathbf{x} \mid B)$ with respect to a Poisson process $\Pi$ on $B$ with integrable
+  intensity $\pi(u)$ is stated as
   $f(\mathbf{x} \mid B) = j(\mathbf{x} \mid B)\exp\{\int_B \pi(u)\,\mathrm{d}u\}$, omitting the
   Radon–Nikodym product factor $\prod_{x \in \mathbf{x}} \pi(x)^{-1}$ when $\pi \not\equiv 1$
-  (and similarly in the first equality of `\label{e:PapangelouFinite}`). When $\pi \equiv 1$,
+  (and similarly in the first equality of Eq. (2.3), lines 392–399). When $\pi \equiv 1$,
   the formula holds verbatim; we prove the unit-intensity identity, the general $\pi$-intensity
   identity with $\prod_{x \in \mathbf{x}} \pi(x)^{-1}$, and counterexamples on $[0, 1]$ at
   $\pi \equiv 2$.
-- In `\label{e:PapangelouFinite}` (line 403), the energy-difference expression is written
+- In Eq. (2.3) (line 403), the energy-difference expression is written
   $\exp\{-E_\theta(\mathbf{x} \cup \{u\} \mid B) + E_\theta(\mathbf{x} \mid B)\}$ without
   removing $u$ from $\mathbf{x}$ in the second term; when $u \in \mathbf{x}$, that expression
   evaluates identically to $1$. We prove the repaired identity with $\mathbf{x} \setminus \{u\}$
@@ -131,22 +140,24 @@ theorem configOfTuple_window_of_subset {S : Type*} [Bornology S] {B : Set S} {m 
   exact fun hx ↦ (mem_distinctTuples_iff.mp ht).2 hx
 
 /-- Measurability of `configOfTuple : (Fin m → S) → PointConfig S`. -/
-theorem measurable_configOfTuple {S : Type*} [MetricSpace S] [ProperSpace S] [MeasurableSpace S]
-    [BorelSpace S] : ∀ m : ℕ, Measurable (configOfTuple : (Fin m → S) → PointConfig S)
+theorem measurable_configOfTuple {S : Type*} [MetricSpace S] [SecondCountableTopology S]
+    [MeasurableSpace S] [BorelSpace S] :
+    ∀ m : ℕ, Measurable (configOfTuple : (Fin m → S) → PointConfig S)
   | 0 => by
     convert (measurable_const (a := (PointConfig.empty : PointConfig S))) using 1
     exact funext configOfTuple_zero
   | m + 1 => by
     have hinit : Measurable (Fin.init : (Fin (m + 1) → S) → Fin m → S) :=
       Measurable.of_eval fun i ↦ measurable_pi_apply i.castSucc
-    convert measurable_insertPt_pair.comp ((measurable_pi_apply (Fin.last m)).prodMk
-      ((measurable_configOfTuple m).comp hinit)) using 1
+    convert measurable_insertPt_pair_of_secondCountable.comp
+      ((measurable_pi_apply (Fin.last m)).prodMk
+        ((measurable_configOfTuple m).comp hinit)) using 1
     ext u y; have hrange : range u = insert (u (Fin.last m)) (range (Fin.init u)) := by
       conv_lhs => rw [← Fin.snoc_init_self u]; exact Fin.range_snoc _ _
     simp [pts_configOfTuple, hrange]
 
 /-- Measurability of `distinctTuples m B` for any measurable set `B ⊆ S`. -/
-theorem measurableSet_distinctTuples {S : Type*} [MetricSpace S] [ProperSpace S]
+theorem measurableSet_distinctTuples {S : Type*} [MetricSpace S] [SecondCountableTopology S]
     [MeasurableSpace S] [BorelSpace S] (m : ℕ) {B : Set S} (hB : MeasurableSet B) :
     MeasurableSet (distinctTuples m B) := by
   have heq : distinctTuples m B =
@@ -188,7 +199,7 @@ private lemma measurable_init_fst {S α : Type*} [MeasurableSpace S] [Measurable
   Measurable.of_eval fun i ↦ (measurable_pi_apply i.castSucc).comp measurable_fst
 
 /-- Joint measurability of `(t, ω) ↦ ω.union (configOfTuple t)`. -/
-theorem measurable_union_configOfTuple {S : Type*} [MetricSpace S] [ProperSpace S]
+theorem measurable_union_configOfTuple {S : Type*} [MetricSpace S] [SecondCountableTopology S]
     [MeasurableSpace S] [BorelSpace S] (m : ℕ) :
     Measurable fun p : (Fin m → S) × PointConfig S ↦ p.2.union (configOfTuple p.1) := by
   induction m with
@@ -196,8 +207,9 @@ theorem measurable_union_configOfTuple {S : Type*} [MetricSpace S] [ProperSpace 
     convert (measurable_snd : Measurable (Prod.snd : (Fin 0 → S) × PointConfig S → _)) using 1
     ext ⟨u, ω⟩ y; simp
   | succ m ih =>
-    convert measurable_insertPt_pair.comp (((measurable_pi_apply (Fin.last m)).comp
-      measurable_fst).prodMk (ih.comp ((measurable_init_fst m).prodMk measurable_snd))) using 1
+    convert measurable_insertPt_pair_of_secondCountable.comp
+      (((measurable_pi_apply (Fin.last m)).comp measurable_fst).prodMk
+        (ih.comp ((measurable_init_fst m).prodMk measurable_snd))) using 1
     ext ⟨u, ω⟩ y; have hrange : range u = insert (u (Fin.last m)) (range (Fin.init u)) := by
       conv_lhs => rw [← Fin.snoc_init_self u]; exact Fin.range_snoc _ _
     simp [pts_configOfTuple, hrange]
@@ -336,23 +348,25 @@ private lemma lintegral_pi_fin_snoc {X : Type*} [MeasurableSpace X] (μ : Measur
   rcases Fin.eq_castSucc_or_eq_last j with ⟨i, rfl⟩ | rfl <;>
     simp [e, MeasurableEquiv.piFinSuccAbove, Fin.insertNthEquiv]
 
-private lemma lintegral_windowPoisson_eq_tsum_pi {S : Type*} [MetricSpace S] [ProperSpace S]
-    [MeasurableSpace S] [BorelSpace S] (μ : Measure S) [IsLocallyFiniteMeasure μ]
-    [NullSingletonClass μ] {B : Set S} (hBb : IsBounded B) (hBm : MeasurableSet B)
-    {H : PointConfig S → ℝ≥0∞} (hH : Measurable H) :
+private lemma lintegral_windowPoisson_eq_tsum_pi {S : Type*} [MetricSpace S] [PolishSpace S]
+    [MeasurableSpace S] [BorelSpace S] (μ : Measure S) [SigmaFinite μ]
+    (hμ_bdd : ∀ Λ, IsBounded Λ → μ Λ < ⊤) [NullSingletonClass μ] {B : Set S}
+    (hBb : IsBounded B) (hBm : MeasurableSet B) {H : PointConfig S → ℝ≥0∞} (hH : Measurable H) :
     ∫⁻ ω, H (ω.window B) ∂windowPoissonConfigMeasure 1 μ B =
       ∑' m : ℕ, (m.factorial : ℝ≥0∞)⁻¹ * expNegENNReal (μ B) *
         ∫⁻ t : Fin m → S in distinctTuples m B, H (configOfTuple t) ∂Measure.pi (fun _ ↦ μ) := by
   have : NullSingletonClass (μ.restrict B) := nullSingletonClass_restrict μ B
+  have hμ_res_bdd : ∀ Λ, IsBounded Λ → (μ.restrict B) Λ < ⊤ := fun Λ hΛb ↦
+    (Measure.restrict_apply_le B Λ).trans_lt (hμ_bdd Λ hΛb)
   let π_win := windowPoissonConfigMeasure 1 μ B
   let E : Set (PointConfig S) := {η : PointConfig S | η.pts ∩ B = ∅}
   have hEm : MeasurableSet E := measurableSet_pts_inter_eq_empty hBm
   let N (m : ℕ) : Set (PointConfig S) := {η : PointConfig S | (η.pts ∩ B).ncard = m}
   have hπ_eq : π_win = poissonConfigMeasure 1 (μ.restrict B) :=
-    windowPoissonConfigMeasure_eq_poissonConfigMeasure_restrict 1 μ hBm
+    windowPoissonConfigMeasure_eq_poissonConfigMeasure_restrict_of_isBounded_lt_top 1 μ hμ_bdd hBm
   have hπE : π_win E = expNegENNReal (μ B) := by
-    rw [hπ_eq, poissonConfigMeasure_inter_eq_empty 1 (μ.restrict B) hBm,
-      ENNReal.coe_one, one_mul, Measure.restrict_apply_self, expNegENNReal_def]
+    rw [hπ_eq, poissonConfigMeasure_inter_eq_empty_of_isBounded_lt_top 1 (μ.restrict B)
+        hμ_res_bdd hBm, ENNReal.coe_one, one_mul, Measure.restrict_apply_self, expNegENNReal_def]
   have hH_win : Measurable fun ω : PointConfig S ↦ H (ω.window B) :=
     hH.comp (measurable_window_of_measurableSet hBm)
   rw [show ∫⁻ ω, H (ω.window B) ∂π_win =
@@ -369,7 +383,8 @@ private lemma lintegral_windowPoisson_eq_tsum_pi {S : Type*} [MetricSpace S] [Pr
     (measurableSet_distinctTuples m hBm)).comp measurable_fst)).mul
       ((measurable_one.indicator hEm).comp measurable_snd)).mul
       (hH_win.comp ((measurable_configOfTuple m).comp measurable_fst)))
-  have hpois := lintegral_tsum_distinctTuples_poissonConfigMeasure 1 (μ.restrict B) m hKm
+  have hpois := lintegral_tsum_distinctTuples_poissonConfigMeasure_of_isBounded_lt_top 1
+    (μ.restrict B) hμ_res_bdd m hKm
   rw [← hπ_eq, ENNReal.coe_one, one_pow, one_mul] at hpois
   rw [show ∫⁻ ω, (N m).indicator (fun η ↦ H (η.window B)) ω ∂π_win =
       ∫⁻ ω, (∑' t : distinctTuples m ω.pts, K_m (t.1, ω.eraseSet (range t.1))) ∂π_win from
@@ -542,7 +557,7 @@ theorem higherPapangelou_succ_left {S : Type*} [Bornology S] (lam : S → PointC
     rw [Fin.succ_last, hunion]
 
 /-- Joint measurability of `higherPapangelou` when `lam` is jointly measurable. -/
-theorem measurable_higherPapangelou {S : Type*} [MetricSpace S] [ProperSpace S]
+theorem measurable_higherPapangelou {S : Type*} [MetricSpace S] [SecondCountableTopology S]
     [MeasurableSpace S] [BorelSpace S] {lam : S → PointConfig S → ℝ≥0∞}
     (hlam : Measurable (Function.uncurry lam)) :
     ∀ n : ℕ, Measurable fun p : (Fin n → S) × PointConfig S ↦ higherPapangelou lam n p.1 p.2
@@ -689,19 +704,48 @@ theorem productDensity_one_apply {S : Type*} [Bornology S] [MeasurableSpace S]
     productDensity lam P 1 x = intensityFun lam P (x 0) := by
   simp [productDensity_def, intensityFun_def]
 
+/-- A Poisson process with measurable intensity density `ρ` on a Polish metric Borel space with
+boundedly finite `ν.withDensity ρ` satisfies `SatisfiesGeneralGNZ` with configuration-independent
+Papangelou conditional intensity `lam u ω = ρ u`. -/
+theorem satisfiesGeneralGNZ_poissonConfigMeasure_withDensity_of_isBounded_lt_top {S : Type*}
+    [MetricSpace S] [PolishSpace S] [MeasurableSpace S] [BorelSpace S] (ν : Measure S)
+    [NullSingletonClass ν] {ρ : S → ℝ≥0∞} (hρ : Measurable ρ) [SigmaFinite (ν.withDensity ρ)]
+    (hνρ_bdd : ∀ Λ, IsBounded Λ → (ν.withDensity ρ) Λ < ⊤) :
+    SatisfiesGeneralGNZ ν (fun u _ ↦ ρ u) (poissonConfigMeasure 1 (ν.withDensity ρ)) := by
+  have : NullSingletonClass (ν.withDensity ρ) := nullSingletonClass_withDensity ν ρ
+  have : IsProbabilityMeasure (poissonConfigMeasure 1 (ν.withDensity ρ)) :=
+    isProbabilityMeasure_poissonConfigMeasure_of_isBounded_lt_top 1 (ν.withDensity ρ)
+  refine ⟨this, fun h hh ↦ ?_⟩
+  rw [lintegral_tsum_erasePt_poissonConfigMeasure_of_isBounded_lt_top 1 (ν.withDensity ρ)
+      hνρ_bdd hh, ENNReal.coe_one, one_mul,
+    lintegral_withDensity_eq_lintegral_mul ν hρ hh.lintegral_prod_right']
+  refine lintegral_congr fun u ↦ ?_
+  have hm : Measurable fun ω ↦ h (u, ω) := hh.comp (measurable_const.prodMk measurable_id)
+  rw [Pi.mul_apply, ← lintegral_const_mul (ρ u) hm]
+  exact lintegral_congr fun ω ↦ mul_comm _ _
+
 /-- A Poisson process with measurable intensity density `ρ` satisfies `SatisfiesGeneralGNZ` with
 configuration-independent Papangelou conditional intensity `lam u ω = ρ u`. -/
 theorem satisfiesGeneralGNZ_poissonConfigMeasure_withDensity {S : Type*} [MetricSpace S]
     [ProperSpace S] [MeasurableSpace S] [BorelSpace S] (ν : Measure S) [NullSingletonClass ν]
     {ρ : S → ℝ≥0∞} (hρ : Measurable ρ) [IsLocallyFiniteMeasure (ν.withDensity ρ)] :
-    SatisfiesGeneralGNZ ν (fun u _ ↦ ρ u) (poissonConfigMeasure 1 (ν.withDensity ρ)) := by
-  have : NullSingletonClass (ν.withDensity ρ) := nullSingletonClass_withDensity ν ρ
-  refine ⟨inferInstance, fun h hh ↦ ?_⟩
-  rw [lintegral_tsum_erasePt_poissonConfigMeasure 1 (ν.withDensity ρ) hh, ENNReal.coe_one,
-    one_mul, lintegral_withDensity_eq_lintegral_mul ν hρ hh.lintegral_prod_right']
+    SatisfiesGeneralGNZ ν (fun u _ ↦ ρ u) (poissonConfigMeasure 1 (ν.withDensity ρ)) :=
+  satisfiesGeneralGNZ_poissonConfigMeasure_withDensity_of_isBounded_lt_top ν hρ
+    (isBounded_lt_top_of_isLocallyFinite (ν.withDensity ρ))
+
+/-- A homogeneous Poisson process `poissonConfigMeasure z ν` on a Polish metric Borel space with
+boundedly finite `ν` satisfies `SatisfiesGeneralGNZ` with constant conditional intensity `z`. -/
+theorem satisfiesGeneralGNZ_poissonConfigMeasure_of_isBounded_lt_top {S : Type*} [MetricSpace S]
+    [PolishSpace S] [MeasurableSpace S] [BorelSpace S] (ν : Measure S) [SigmaFinite ν]
+    (hν_bdd : ∀ Λ, IsBounded Λ → ν Λ < ⊤) [NullSingletonClass ν] (z : ℝ≥0) :
+    SatisfiesGeneralGNZ ν (fun _ _ ↦ (z : ℝ≥0∞)) (poissonConfigMeasure z ν) := by
+  have : IsProbabilityMeasure (poissonConfigMeasure z ν) :=
+    isProbabilityMeasure_poissonConfigMeasure_of_isBounded_lt_top z ν
+  refine ⟨this, fun h hh ↦ ?_⟩
+  rw [lintegral_tsum_erasePt_poissonConfigMeasure_of_isBounded_lt_top z ν hν_bdd hh,
+    ← lintegral_const_mul' (z : ℝ≥0∞) _ ENNReal.coe_ne_top]
   refine lintegral_congr fun u ↦ ?_
-  have hm : Measurable fun ω ↦ h (u, ω) := hh.comp (measurable_const.prodMk measurable_id)
-  rw [Pi.mul_apply, ← lintegral_const_mul (ρ u) hm]
+  rw [← lintegral_const_mul' (z : ℝ≥0∞) _ ENNReal.coe_ne_top]
   exact lintegral_congr fun ω ↦ mul_comm _ _
 
 /-- A homogeneous Poisson process `poissonConfigMeasure z ν` satisfies `SatisfiesGeneralGNZ` with
@@ -709,22 +753,27 @@ constant conditional intensity `z`. -/
 theorem satisfiesGeneralGNZ_poissonConfigMeasure {S : Type*} [MetricSpace S] [ProperSpace S]
     [MeasurableSpace S] [BorelSpace S] (ν : Measure S) [IsLocallyFiniteMeasure ν]
     [NullSingletonClass ν] (z : ℝ≥0) :
-    SatisfiesGeneralGNZ ν (fun _ _ ↦ (z : ℝ≥0∞)) (poissonConfigMeasure z ν) := by
-  have hgnz := satisfiesGNZ_iff_satisfiesGeneralGNZ.mp
-    (satisfiesGNZ_poissonConfigMeasure_of_zero_beta ν (fun _ _ ↦ 0) z)
-  simpa only [insertionBoltzmannFactor_zero_beta, mul_one] using hgnz
+    SatisfiesGeneralGNZ ν (fun _ _ ↦ (z : ℝ≥0∞)) (poissonConfigMeasure z ν) :=
+  satisfiesGeneralGNZ_poissonConfigMeasure_of_isBounded_lt_top ν
+    (isBounded_lt_top_of_isLocallyFinite ν) z
 
-/-- A window Poisson process `windowPoissonConfigMeasure z ν B` satisfies `SatisfiesGeneralGNZ`
-with conditional intensity `u ↦ B.indicator (fun _ ↦ z) u`. -/
-theorem satisfiesGeneralGNZ_windowPoissonConfigMeasure {S : Type*} [MetricSpace S]
-    [ProperSpace S] [MeasurableSpace S] [BorelSpace S] (ν : Measure S) [IsLocallyFiniteMeasure ν]
-    [NullSingletonClass ν] (z : ℝ≥0) {B : Set S} (hB : MeasurableSet B) :
+/-- A window Poisson process `windowPoissonConfigMeasure z ν B` on a Polish metric Borel space
+with boundedly finite `ν` satisfies `SatisfiesGeneralGNZ` with conditional intensity
+`u ↦ B.indicator (fun _ ↦ z) u`. -/
+theorem satisfiesGeneralGNZ_windowPoissonConfigMeasure_of_isBounded_lt_top {S : Type*}
+    [MetricSpace S] [PolishSpace S] [MeasurableSpace S] [BorelSpace S] (ν : Measure S)
+    [SigmaFinite ν] (hν_bdd : ∀ Λ, IsBounded Λ → ν Λ < ⊤) [NullSingletonClass ν] (z : ℝ≥0)
+    {B : Set S} (hB : MeasurableSet B) :
     SatisfiesGeneralGNZ ν (fun u _ ↦ B.indicator (fun _ ↦ (z : ℝ≥0∞)) u)
       (windowPoissonConfigMeasure z ν B) := by
   have : NullSingletonClass (ν.restrict B) := nullSingletonClass_restrict ν B
-  rw [windowPoissonConfigMeasure_eq_poissonConfigMeasure_restrict z ν hB]
-  refine ⟨inferInstance, fun h hh ↦ ?_⟩
-  rw [lintegral_tsum_erasePt_poissonConfigMeasure z (ν.restrict B) hh,
+  have hνB_bdd : ∀ Λ, IsBounded Λ → (ν.restrict B) Λ < ⊤ := fun Λ hΛb ↦
+    (Measure.restrict_apply_le B Λ).trans_lt (hν_bdd Λ hΛb)
+  rw [windowPoissonConfigMeasure_eq_poissonConfigMeasure_restrict_of_isBounded_lt_top z ν hν_bdd hB]
+  have : IsProbabilityMeasure (poissonConfigMeasure z (ν.restrict B)) :=
+    isProbabilityMeasure_poissonConfigMeasure_of_isBounded_lt_top z (ν.restrict B)
+  refine ⟨this, fun h hh ↦ ?_⟩
+  rw [lintegral_tsum_erasePt_poissonConfigMeasure_of_isBounded_lt_top z (ν.restrict B) hνB_bdd hh,
     ← lintegral_indicator hB, ← lintegral_const_mul' (z : ℝ≥0∞) _ ENNReal.coe_ne_top]
   refine lintegral_congr fun u ↦ ?_; by_cases huB : u ∈ B
   · rw [indicator_of_mem huB, ← lintegral_const_mul' (z : ℝ≥0∞) _ ENNReal.coe_ne_top]
@@ -732,6 +781,16 @@ theorem satisfiesGeneralGNZ_windowPoissonConfigMeasure {S : Type*} [MetricSpace 
   · rw [indicator_of_notMem huB, mul_zero]
     exact (lintegral_eq_zero_of_ae_eq_zero (Filter.Eventually.of_forall fun ω ↦ by
       simp [huB])).symm
+
+/-- A window Poisson process `windowPoissonConfigMeasure z ν B` satisfies `SatisfiesGeneralGNZ`
+with conditional intensity `u ↦ B.indicator (fun _ ↦ z) u`. -/
+theorem satisfiesGeneralGNZ_windowPoissonConfigMeasure {S : Type*} [MetricSpace S]
+    [ProperSpace S] [MeasurableSpace S] [BorelSpace S] (ν : Measure S) [IsLocallyFiniteMeasure ν]
+    [NullSingletonClass ν] (z : ℝ≥0) {B : Set S} (hB : MeasurableSet B) :
+    SatisfiesGeneralGNZ ν (fun u _ ↦ B.indicator (fun _ ↦ (z : ℝ≥0∞)) u)
+      (windowPoissonConfigMeasure z ν B) :=
+  satisfiesGeneralGNZ_windowPoissonConfigMeasure_of_isBounded_lt_top ν
+    (isBounded_lt_top_of_isLocallyFinite ν) z hB
 
 /-- For configuration-independent conditional intensity `lam u _ = ρ u`, the higher-order
 Papangelou intensity factors as `∏ i, ρ (x i)`. -/
@@ -851,95 +910,6 @@ theorem hasLocalJanossyDensity_iff {S : Type*} [Bornology S] [MeasurableSpace S]
           ∫⁻ t : Fin m → S in distinctTuples m B,
             j (configOfTuple t) * G (configOfTuple t) ∂Measure.pi (fun _ ↦ ν) := Iff.rfl
 
-private lemma measurable_tprod_subset {S : Type*} [MetricSpace S] [MeasurableSpace S] [BorelSpace S]
-    {B : Set S} (hBb : IsBounded B) (hBm : MeasurableSet B) {g : S → ℝ≥0∞} (hg : Measurable g) :
-    Measurable fun ω : PointConfig S ↦
-      {η : PointConfig S | η.pts ⊆ B}.indicator (fun η ↦ ∏' x : η.pts, g x.1) ω := by
-  classical
-  let S_sub : Set (PointConfig S) := {η : PointConfig S | η.pts ⊆ B}
-  let mkSum (f : S → ℝ≥0∞) : PointConfig S → ℝ≥0∞ := fun η ↦ ∑' x : ↑(η.pts ∩ B), f x.1
-  have hmk {f : S → ℝ≥0∞} (hf : Measurable f) : Measurable (mkSum f) :=
-    (measurable_tsum_window_prod hBb hBm (hf.comp measurable_snd)).comp
-      ((measurable_const (a := ())).prodMk measurable_id)
-  let sum0 := mkSum ({u | g u = (0 : ℝ≥0∞)}.indicator 1)
-  let sumTop := mkSum ({u | g u = (⊤ : ℝ≥0∞)}.indicator 1)
-  let posFn : S → ℝ≥0∞ := fun u ↦ ENNReal.ofReal (max (Real.log (g u).toReal) 0)
-  let negFn : S → ℝ≥0∞ := fun u ↦ ENNReal.ofReal (max (-Real.log (g u).toReal) 0)
-  let sumPos := mkSum posFn; let sumNeg := mkSum negFn
-  have hsum0 := hmk (measurable_one.indicator
-    (measurableSet_eq_fun hg (measurable_const (a := (0 : ℝ≥0∞)))))
-  have hsumTop := hmk (measurable_one.indicator
-    (measurableSet_eq_fun hg (measurable_const (a := (⊤ : ℝ≥0∞)))))
-  have hsumPos : Measurable sumPos := hmk (ENNReal.measurable_ofReal.comp
-    ((Real.measurable_log.comp hg.ennreal_toReal).max (measurable_const (a := (0 : ℝ)))))
-  have hsumNeg : Measurable sumNeg := hmk (ENNReal.measurable_ofReal.comp
-    ((Real.measurable_log.comp hg.ennreal_toReal).neg.max (measurable_const (a := (0 : ℝ)))))
-  let E0 : Set (PointConfig S) := {η | 1 ≤ sum0 η}
-  let ETop : Set (PointConfig S) := {η | 1 ≤ sumTop η}
-  let finExpr : PointConfig S → ℝ≥0∞ :=
-    fun η ↦ ENNReal.ofReal (Real.exp ((sumPos η).toReal - (sumNeg η).toReal))
-  let F : PointConfig S → ℝ≥0∞ := S_sub.indicator
-    (E0ᶜ.indicator (ETopᶜ.indicator finExpr + ETop.indicator (fun _ ↦ ⊤)))
-  have hF_meas : Measurable F := ((((ENNReal.measurable_ofReal.comp
-    (Real.continuous_exp.measurable.comp (hsumPos.ennreal_toReal.sub
-      hsumNeg.ennreal_toReal))).indicator (measurableSet_le measurable_const hsumTop).compl).add
-    (measurable_const.indicator (measurableSet_le measurable_const hsumTop))).indicator
-      (measurableSet_le measurable_const hsum0).compl).indicator (measurableSet_pts_subset hBm)
-  convert hF_meas using 1; ext η; by_cases hη : η ∈ S_sub
-  · have hsub : η.pts ⊆ B := hη
-    have : Finite η.pts := (η.finite_inter hBb).subset (subset_inter Subset.rfl hsub)
-    let : Fintype η.pts := Fintype.ofFinite η.pts
-    have hE_iff (p : S → Prop) : η ∈ {η' | 1 ≤ mkSum ((Set.ofPred p).indicator 1) η'} ↔
-        ∃ x : η.pts, p x.1 := by
-      simp only [mem_ofPred_eq, mkSum]; constructor
-      · intro h1; by_contra hnone; push Not at hnone
-        exact absurd ((tsum_eq_zero_iff.mpr fun (x : ↑(η.pts ∩ B)) ↦
-          indicator_of_notMem (hnone ⟨x.1, x.2.1⟩) (1 : S → ℝ≥0∞)) ▸ h1) (by norm_num)
-      · rintro ⟨x, hx⟩
-        exact (by rw [indicator_of_mem (show x.1 ∈ Set.ofPred p from hx)]; exact le_rfl :
-            (1 : ℝ≥0∞) ≤ (Set.ofPred p).indicator 1 x.1).trans
-          ((CompleteLattice.summable (f := fun y : ↑(η.pts ∩ B) ↦
-            (Set.ofPred p).indicator 1 y.1)).le_tsum ⟨x.1, x.2, hsub x.2⟩ (fun _ _ ↦ bot_le))
-    rw [indicator_of_mem hη, tprod_fintype]; dsimp only [F]; rw [indicator_of_mem hη]
-    by_cases h0 : η ∈ E0
-    · rw [indicator_of_notMem (notMem_compl_iff.mpr h0)]
-      obtain ⟨x, hx0⟩ := (hE_iff (fun u ↦ g u = 0)).mp h0
-      exact Finset.prod_eq_zero (Finset.mem_univ x) hx0
-    · rw [indicator_of_mem (mem_compl h0), Pi.add_apply]
-      have hne0 : ∀ x : η.pts, g x.1 ≠ 0 :=
-        fun x hx ↦ h0 ((hE_iff (fun u ↦ g u = 0)).mpr ⟨x, hx⟩)
-      by_cases hT : η ∈ ETop
-      · rw [indicator_of_notMem (notMem_compl_iff.mpr hT), zero_add, indicator_of_mem hT]
-        obtain ⟨x, hxT⟩ := (hE_iff (fun u ↦ g u = ⊤)).mp hT
-        exact top_unique <| by
-          rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ x), hxT,
-            ENNReal.top_mul (Finset.prod_ne_zero_iff.mpr fun y _ ↦ hne0 y)]
-      · rw [indicator_of_mem (mem_compl hT), indicator_of_notMem hT, add_zero]
-        have hneT : ∀ x : η.pts, g x.1 ≠ ⊤ :=
-          fun x hx ↦ hT ((hE_iff (fun u ↦ g u = ⊤)).mpr ⟨x, hx⟩)
-        let e : ↑(η.pts ∩ B) ≃ η.pts :=
-          ⟨fun x ↦ ⟨x.1, x.2.1⟩, fun x ↦ ⟨x.1, x.2, hsub x.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
-        have hsum_eq (fn : S → ℝ≥0∞) : mkSum fn η = ∑ x : η.pts, fn x.1 := by
-          change (∑' c : ↑(η.pts ∩ B), fn (e c).1) = _
-          rw [Equiv.tsum_eq e (fun x : η.pts ↦ fn x.1), tsum_fintype]
-        have hdiff : (sumPos η).toReal - (sumNeg η).toReal =
-            ∑ x : η.pts, Real.log (g x.1).toReal := by
-          rw [show sumPos η = ENNReal.ofReal (∑ x : η.pts, max (Real.log (g x.1).toReal) 0) by
-              dsimp only [sumPos]; rw [hsum_eq,
-                ← ENNReal.ofReal_sum_of_nonneg (fun _ _ ↦ le_max_right _ _)],
-            show sumNeg η = ENNReal.ofReal (∑ x : η.pts, max (-Real.log (g x.1).toReal) 0) by
-              dsimp only [sumNeg]; rw [hsum_eq,
-                ← ENNReal.ofReal_sum_of_nonneg (fun _ _ ↦ le_max_right _ _)],
-            ENNReal.toReal_ofReal (Finset.sum_nonneg fun _ _ ↦ le_max_right _ _),
-            ENNReal.toReal_ofReal (Finset.sum_nonneg fun _ _ ↦ le_max_right _ _),
-            ← Finset.sum_sub_distrib]
-          exact Finset.sum_congr rfl fun x _ ↦ max_zero_sub_max_neg_zero_eq_self _
-        dsimp only [finExpr]; rw [hdiff, Real.exp_sum,
-          ENNReal.ofReal_prod_of_nonneg fun _ _ ↦ (Real.exp_pos _).le]
-        exact Finset.prod_congr rfl fun x _ ↦ by
-          rw [Real.exp_log (ENNReal.toReal_pos (hne0 x) (hneT x)), ENNReal.ofReal_toReal (hneT x)]
-  · dsimp only [F]; rw [indicator_of_notMem (show η ∉ S_sub from hη), indicator_of_notMem hη]
-
 private lemma lintegral_pi_withDensity_eq {S : Type*} [MeasurableSpace S] (ν : Measure S)
     [SigmaFinite ν] {π : S → ℝ≥0∞} (hπ_meas : Measurable π) [SigmaFinite (ν.withDensity π)] :
     ∀ (m : ℕ) {F : (Fin m → S) → ℝ≥0∞}, Measurable F →
@@ -1000,17 +970,18 @@ private lemma lintegral_pi_withDensity_cancel {S : Type*} [MeasurableSpace S] (�
         one_mul]
     · push Not at ht; rw [hF_supp t ht, mul_zero, mul_zero]
 
-/-- General `π`-intensity Poisson-reference density representation: if `P` has local Janossy
-density `j` on bounded measurable `B` with respect to `ν`, then `P.map (PointConfig.window B)`
-has density `ω ↦ j ω * (∏' x : ω.pts, (π x.1)⁻¹) * (expNegENNReal (∫⁻ u in B, π u ∂ν))⁻¹`
+/-- General `π`-intensity Poisson-reference density representation on a Polish metric Borel space
+with boundedly finite `ν.withDensity π`: if `P` has local Janossy density `j` on bounded
+measurable `B` with respect to `ν`, then `P.map (PointConfig.window B)` has density
+`ω ↦ j ω * (∏' x : ω.pts, (π x.1)⁻¹) * (expNegENNReal (∫⁻ u in B, π u ∂ν))⁻¹`
 with respect to `windowPoissonConfigMeasure 1 (ν.withDensity π) B`. -/
-theorem map_window_eq_withDensity_windowPoisson_withDensity {S : Type*} [MetricSpace S]
-    [ProperSpace S] [MeasurableSpace S] [BorelSpace S] (ν : Measure S)
-    [IsLocallyFiniteMeasure ν] [NullSingletonClass ν] {B : Set S} (hBb : Bornology.IsBounded B)
+theorem map_window_eq_withDensity_windowPoisson_withDensity_of_isBounded_lt_top {S : Type*}
+    [MetricSpace S] [PolishSpace S] [MeasurableSpace S] [BorelSpace S] (ν : Measure S)
+    [SigmaFinite ν] [NullSingletonClass ν] {B : Set S} (hBb : Bornology.IsBounded B)
     (hBm : MeasurableSet B) {π : S → ℝ≥0∞} (hπ_meas : Measurable π)
-    [IsLocallyFiniteMeasure (ν.withDensity π)] (hπ_pos : ∀ x ∈ B, π x ≠ 0)
-    (hπ_top : ∀ x ∈ B, π x ≠ ⊤) {P : Measure (PointConfig S)} {j : PointConfig S → ℝ≥0∞}
-    (hj : HasLocalJanossyDensity ν P B j) :
+    [SigmaFinite (ν.withDensity π)] (hνπ_bdd : ∀ Λ, IsBounded Λ → (ν.withDensity π) Λ < ⊤)
+    (hπ_pos : ∀ x ∈ B, π x ≠ 0) (hπ_top : ∀ x ∈ B, π x ≠ ⊤)
+    {P : Measure (PointConfig S)} {j : PointConfig S → ℝ≥0∞} (hj : HasLocalJanossyDensity ν P B j) :
     P.map (PointConfig.window B) =
       (windowPoissonConfigMeasure 1 (ν.withDensity π) B).withDensity
         (fun ω ↦ j ω * (∏' x : ω.pts, (π x.1)⁻¹) *
@@ -1020,11 +991,7 @@ theorem map_window_eq_withDensity_windowPoisson_withDensity {S : Type*} [MetricS
   let ν' : Measure S := ν.withDensity π
   let c : ℝ≥0∞ := expNegENNReal (∫⁻ u in B, π u ∂ν)
   have hB_int_ne_top : ∫⁻ u in B, π u ∂ν ≠ ⊤ := by
-    rw [← withDensity_apply π hBm]
-    by_cases hne : Nonempty S
-    · obtain ⟨x₀⟩ := hne; obtain ⟨r, hr⟩ := hBb.subset_closedBall x₀
-      exact ((measure_mono hr).trans_lt (isCompact_closedBall x₀ r).measure_lt_top).ne
-    · have : IsEmpty S := not_nonempty_iff.mp hne; simp [eq_empty_of_isEmpty B]
+    rw [← withDensity_apply π hBm]; exact (hνπ_bdd B hBb).ne
   have hc0 : c ≠ 0 := (expNegENNReal_pos_iff.mpr hB_int_ne_top).ne'
   have hc_top : c ≠ ⊤ := expNegENNReal_ne_top _
   let dens : PointConfig S → ℝ≥0∞ := fun ω ↦ j ω * (∏' x : ω.pts, (π x.1)⁻¹) * c⁻¹
@@ -1038,13 +1005,11 @@ theorem map_window_eq_withDensity_windowPoisson_withDensity {S : Type*} [MetricS
     lintegral_withDensity_eq_lintegral_mul _ hdens_meas hG]
   let H : PointConfig S → ℝ≥0∞ := fun ω ↦ dens ω * G ω
   have hH_meas : Measurable H := hdens_meas.mul hG
-  have hwin_ae : ∀ᵐ ω ∂windowPoissonConfigMeasure 1 ν' B, ω.window B = ω := by
-    rw [ae_iff, ← compl_ofPred]
-    exact (prob_compl_eq_zero_iff (measurableSet_eq_fun (measurable_window_of_measurableSet hBm)
-      measurable_id)).mpr (windowPoissonConfigMeasure_window_eq_self 1 ν' hBm)
+  have hwin_ae : ∀ᵐ ω ∂windowPoissonConfigMeasure 1 ν' B, ω.window B = ω :=
+    ae_window_eq_self_windowPoissonConfigMeasure_of_isBounded_lt_top 1 ν' hBm
   rw [show (dens * G : PointConfig S → ℝ≥0∞) = H from rfl,
     lintegral_congr_ae (hwin_ae.mono fun ω hω ↦ show H ω = H (ω.window B) by rw [hω]),
-    lintegral_windowPoisson_eq_tsum_pi ν' hBb hBm hH_meas]
+    lintegral_windowPoisson_eq_tsum_pi ν' hνπ_bdd hBb hBm hH_meas]
   refine tsum_congr fun m ↦ ?_
   let F_m : (Fin m → S) → ℝ≥0∞ :=
     (distinctTuples m B).indicator (fun t ↦ j (configOfTuple t) * G (configOfTuple t))
@@ -1084,6 +1049,43 @@ theorem map_window_eq_withDensity_windowPoisson_withDensity {S : Type*} [MetricS
             lintegral_indicator (measurableSet_distinctTuples m hBm)
               (fun t ↦ H (configOfTuple t))]
 
+/-- General `π`-intensity Poisson-reference density representation: if `P` has local Janossy
+density `j` on bounded measurable `B` with respect to `ν`, then `P.map (PointConfig.window B)`
+has density `ω ↦ j ω * (∏' x : ω.pts, (π x.1)⁻¹) * (expNegENNReal (∫⁻ u in B, π u ∂ν))⁻¹`
+with respect to `windowPoissonConfigMeasure 1 (ν.withDensity π) B`. -/
+theorem map_window_eq_withDensity_windowPoisson_withDensity {S : Type*} [MetricSpace S]
+    [ProperSpace S] [MeasurableSpace S] [BorelSpace S] (ν : Measure S)
+    [IsLocallyFiniteMeasure ν] [NullSingletonClass ν] {B : Set S} (hBb : Bornology.IsBounded B)
+    (hBm : MeasurableSet B) {π : S → ℝ≥0∞} (hπ_meas : Measurable π)
+    [IsLocallyFiniteMeasure (ν.withDensity π)] (hπ_pos : ∀ x ∈ B, π x ≠ 0)
+    (hπ_top : ∀ x ∈ B, π x ≠ ⊤) {P : Measure (PointConfig S)} {j : PointConfig S → ℝ≥0∞}
+    (hj : HasLocalJanossyDensity ν P B j) :
+    P.map (PointConfig.window B) =
+      (windowPoissonConfigMeasure 1 (ν.withDensity π) B).withDensity
+        (fun ω ↦ j ω * (∏' x : ω.pts, (π x.1)⁻¹) *
+          (expNegENNReal (∫⁻ u in B, π u ∂ν))⁻¹) :=
+  map_window_eq_withDensity_windowPoisson_withDensity_of_isBounded_lt_top ν hBb hBm hπ_meas
+    (isBounded_lt_top_of_isLocallyFinite (ν.withDensity π)) hπ_pos hπ_top hj
+
+/-- Unit-rate Poisson-reference density representation on a Polish metric Borel space with
+boundedly finite `ν`. -/
+theorem map_window_eq_withDensity_windowPoisson_of_isBounded_lt_top {S : Type*} [MetricSpace S]
+    [PolishSpace S] [MeasurableSpace S] [BorelSpace S] (ν : Measure S) [SigmaFinite ν]
+    (hν_bdd : ∀ Λ, IsBounded Λ → ν Λ < ⊤) [NullSingletonClass ν] {B : Set S}
+    (hBb : Bornology.IsBounded B) (hBm : MeasurableSet B) {P : Measure (PointConfig S)}
+    {j : PointConfig S → ℝ≥0∞} (hj : HasLocalJanossyDensity ν P B j) :
+    P.map (PointConfig.window B) =
+      (windowPoissonConfigMeasure 1 ν B).withDensity
+        (fun ω ↦ j ω * (expNegENNReal (ν B))⁻¹) := by
+  have h1 : ν.withDensity (fun _ : S ↦ (1 : ℝ≥0∞)) = ν := withDensity_one
+  have : SigmaFinite (ν.withDensity (fun _ : S ↦ (1 : ℝ≥0∞))) := by rw [h1]; infer_instance
+  have hν1_bdd : ∀ Λ, IsBounded Λ → (ν.withDensity (fun _ : S ↦ (1 : ℝ≥0∞))) Λ < ⊤ := by
+    simpa [h1] using hν_bdd
+  have hgen := map_window_eq_withDensity_windowPoisson_withDensity_of_isBounded_lt_top ν hBb hBm
+    (π := fun _ ↦ (1 : ℝ≥0∞)) measurable_const hν1_bdd (fun _ _ ↦ one_ne_zero)
+    (fun _ _ ↦ ENNReal.one_ne_top) hj
+  rw [hgen, windowPoissonConfigMeasure_congr 1 h1 B]; congr 1; ext ω; simp
+
 /-- Unit-rate Poisson-reference density representation: if `P` has local Janossy density `j` on
 bounded measurable `B` with respect to `ν`, then `P.map (PointConfig.window B)` has density
 `ω ↦ j ω * (expNegENNReal (ν B))⁻¹` with respect to `windowPoissonConfigMeasure 1 ν B`. -/
@@ -1094,21 +1096,17 @@ theorem map_window_eq_withDensity_windowPoisson {S : Type*} [MetricSpace S] [Pro
     (hj : HasLocalJanossyDensity ν P B j) :
     P.map (PointConfig.window B) =
       (windowPoissonConfigMeasure 1 ν B).withDensity
-        (fun ω ↦ j ω * (expNegENNReal (ν B))⁻¹) := by
-  have h1 : ν.withDensity (fun _ : S ↦ (1 : ℝ≥0∞)) = ν := withDensity_one
-  have : IsLocallyFiniteMeasure (ν.withDensity (fun _ : S ↦ (1 : ℝ≥0∞))) := by
-    rw [h1]; infer_instance
-  have hgen := map_window_eq_withDensity_windowPoisson_withDensity ν hBb hBm
-    (π := fun _ ↦ (1 : ℝ≥0∞)) measurable_const (fun _ _ ↦ one_ne_zero)
-    (fun _ _ ↦ ENNReal.one_ne_top) hj
-  rw [hgen, windowPoissonConfigMeasure_congr 1 h1 B]; congr 1; ext ω; simp
+        (fun ω ↦ j ω * (expNegENNReal (ν B))⁻¹) :=
+  map_window_eq_withDensity_windowPoisson_of_isBounded_lt_top ν
+    (isBounded_lt_top_of_isLocallyFinite ν) hBb hBm hj
 
 /-- Local Janossy density of a Poisson process with intensity `ν.withDensity ρ` on bounded
-measurable `B`. -/
-theorem hasLocalJanossyDensity_poisson_withDensity {S : Type*} [MetricSpace S] [ProperSpace S]
-    [MeasurableSpace S] [BorelSpace S] (ν : Measure S) [IsLocallyFiniteMeasure ν]
+measurable `B` in a Polish metric Borel space with boundedly finite `ν.withDensity ρ`. -/
+theorem hasLocalJanossyDensity_poisson_withDensity_of_isBounded_lt_top {S : Type*} [MetricSpace S]
+    [PolishSpace S] [MeasurableSpace S] [BorelSpace S] (ν : Measure S) [SigmaFinite ν]
     [NullSingletonClass ν] {B : Set S} (hBb : Bornology.IsBounded B) (hBm : MeasurableSet B)
-    {ρ : S → ℝ≥0∞} (hρ_meas : Measurable ρ) [IsLocallyFiniteMeasure (ν.withDensity ρ)] :
+    {ρ : S → ℝ≥0∞} (hρ_meas : Measurable ρ) [SigmaFinite (ν.withDensity ρ)]
+    (hνρ_bdd : ∀ Λ, IsBounded Λ → (ν.withDensity ρ) Λ < ⊤) :
     HasLocalJanossyDensity ν (windowPoissonConfigMeasure 1 (ν.withDensity ρ) B) B
       (fun η ↦ {η' : PointConfig S | η'.pts ⊆ B}.indicator
         (fun η' ↦ expNegENNReal (∫⁻ u in B, ρ u ∂ν) * ∏' x : η'.pts, ρ x.1) η) := by
@@ -1122,7 +1120,7 @@ theorem hasLocalJanossyDensity_poisson_withDensity {S : Type*} [MetricSpace S] [
       funext fun η ↦ by by_cases hη : η ∈ S_sub <;> simp [j, hη]]
     exact measurable_const.mul (measurable_tprod_subset hBb hBm hρ_meas)
   refine ⟨hj_meas, fun ω hω ↦ indicator_of_notMem hω _, fun G hG ↦ ?_⟩
-  rw [lintegral_windowPoisson_eq_tsum_pi ν' hBb hBm hG,
+  rw [lintegral_windowPoisson_eq_tsum_pi ν' hνρ_bdd hBb hBm hG,
     show ν' B = ∫⁻ u in B, ρ u ∂ν from withDensity_apply ρ hBm]
   refine tsum_congr fun m ↦ ?_; rw [mul_assoc]; congr 1
   let g_m : (Fin m → S) → ℝ≥0∞ :=
@@ -1151,6 +1149,18 @@ theorem hasLocalJanossyDensity_poisson_withDensity {S : Type*} [MetricSpace S] [
             indicator_of_mem (show configOfTuple t ∈ S_sub from (mem_distinctTuples_iff.mp ht).2),
             htprod]; ring
         · simp [g_m, indicator_of_notMem ht]
+
+/-- Local Janossy density of a Poisson process with intensity `ν.withDensity ρ` on bounded
+measurable `B`. -/
+theorem hasLocalJanossyDensity_poisson_withDensity {S : Type*} [MetricSpace S] [ProperSpace S]
+    [MeasurableSpace S] [BorelSpace S] (ν : Measure S) [IsLocallyFiniteMeasure ν]
+    [NullSingletonClass ν] {B : Set S} (hBb : Bornology.IsBounded B) (hBm : MeasurableSet B)
+    {ρ : S → ℝ≥0∞} (hρ_meas : Measurable ρ) [IsLocallyFiniteMeasure (ν.withDensity ρ)] :
+    HasLocalJanossyDensity ν (windowPoissonConfigMeasure 1 (ν.withDensity ρ) B) B
+      (fun η ↦ {η' : PointConfig S | η'.pts ⊆ B}.indicator
+        (fun η' ↦ expNegENNReal (∫⁻ u in B, ρ u ∂ν) * ∏' x : η'.pts, ρ x.1) η) :=
+  hasLocalJanossyDensity_poisson_withDensity_of_isBounded_lt_top ν hBb hBm hρ_meas
+    (isBounded_lt_top_of_isLocallyFinite (ν.withDensity ρ))
 
 /-- Counterexample showing that the unweighted Poisson-reference density formula requires the
 Radon–Nikodym product factor `∏' x : ω.pts, (π x.1)⁻¹` whenever `π ≢ 1`: for unit-rate Poisson

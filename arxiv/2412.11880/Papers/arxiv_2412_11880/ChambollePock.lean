@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Heinz H. Bauschke, Walaa M. Moursi, and Shambhavi Singh,
 "Eckstein-Ferris-Pennanen-Robinson duality revisited: paramonotonicity, total Fenchel-Rockafellar
-duality, and the Chambolle-Pock operator", arXiv:2412.11880v2 (arxivFinal.tex, Oct 28, 2025;
+duality, and the Chambolle-Pock operator", arXiv:2412.11880v3 (arxivFinal.tex, Oct 28, 2025;
 Optimization, 1-23 (2025), DOI 10.1080/02331934.2025.2577413), https://arxiv.org/abs/2412.11880.
 Original paper copyright (c) 2025 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 and
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 /-!
 # The Chambolle–Pock Operator in the Bredies–Chenchene–Lorenz–Naldi Framework
 
-Formalization of Section 7 of `arXiv:2412.11880v2` (`arxivFinal.tex`, October 28, 2025): the
+Formalization of Section 7 of `arXiv:2412.11880v3` (`arxivFinal.tex`, October 28, 2025): the
 Chambolle–Pock (Primal-Dual Hybrid Gradient) operator for composite monotone inclusions on real
 Hilbert spaces, its fixed-point identification with the saddle-point set, its representation and
 metric firm nonexpansiveness inside the Bredies–Chenchene–Lorenz–Naldi (BCLN) block-preconditioned
@@ -72,7 +72,7 @@ All declarations live in `Papers.arxiv_2412_11880`:
 
 ## Source correspondence
 
-Formalizes Section 7 (`\label{s:CP}`, lines 1514–1789) of `arXiv:2412.11880v2` (`arxivFinal.tex`,
+Formalizes Section 7 (`\label{s:CP}`, lines 1514–1789) of `arXiv:2412.11880v3` (`arxivFinal.tex`,
 October 28, 2025):
 - `\label{e:T}` & `\label{p:CPpd}`: `chambollePockOp`, `bclnT`, `fixedPoints_chambollePockOp`,
   `isClosed_fixedPoints_chambollePockOp`, `convex_fixedPoints_chambollePockOp`, `fixedPoints_bclnT`,
@@ -108,7 +108,7 @@ October 28, 2025):
 
 ## Formalization Notes
 
-Two formula discrepancies in Section 7 of `arXiv:2412.11880v2` (`arxivFinal.tex`) are repaired and
+Two formula discrepancies in Section 7 of `arXiv:2412.11880v3` (`arxivFinal.tex`) are repaired and
 accompanied by explicit counterexamples satisfying all standing assumptions:
 
 1. **Omitted operator $L$ in `\label{e:inv(A+M)}` (`arxivFinal.tex`, line 1595)**:

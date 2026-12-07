@@ -1,13 +1,15 @@
-# Perfect Hermitian Rank-Metric Codes (`arXiv:2409.16753v1`)
+# Perfect Hermitian Rank-Metric Codes (`arXiv:2409.16753v2`)
 
-Lean 4 formalization of Usman Mushrraf, *"Perfect Hermitian rank-metric codes"* (`arXiv:2409.16753v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Usman Mushrraf, *"Perfect Hermitian rank-metric codes"* (`arXiv:2409.16753v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 * **Title**: *Perfect Hermitian rank-metric codes*
 * **Author**: Usman Mushrraf
 * **Copyright**: Copyright © 2025 Usman Mushrraf (retained by the author under the license)
-* **Source**: [arXiv:2409.16753v1](https://arxiv.org/abs/2409.16753) (`arXiv:2409.16753v1`, submitted 2025-08-06, updated 2025-08-07)
+* **Source**: [arXiv:2409.16753v2](https://arxiv.org/abs/2409.16753) (`arXiv:2409.16753v2`, submitted 2025-08-06, updated 2025-08-07)
 * **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 * **Disclaimer of Warranties**: The source work is provided without warranties of any kind (see Section 5 of the CC BY 4.0 license at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 * **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2409_16753.lean` and `Papers/arxiv_2409_16753/*.lean`) and accompanying documentation (`README.md`, `## Formalization Notes`) are an AI-generated Lean 4 formalization adapted from the source preprint, translating and formalizing its mathematical definitions, theorems, and proofs.
@@ -17,7 +19,7 @@ Lean 4 formalization of Usman Mushrraf, *"Perfect Hermitian rank-metric codes"* 
 
 Let $E / K$ be a quadratic extension of finite fields, realized by a finite field `E` equipped with an involutive ring automorphism `σ : E →+* E` (`FiniteField.IsQuadraticInvolution σ`), fixed subfield `K := σ.eqLocusField (RingHom.id E)` of cardinality `q := Matrix.fixedFieldCard σ` ($q \ge 2$), and $|E| = q^2$ (`Papers.arxiv_2409_16753.natCard_field_eq_fixedFieldCard_sq`). The space $\mathrm{H}_n(q^2)$ of $n \times n$ $\sigma$-Hermitian matrices over $E$ (`Matrix.hermitianSubmodule σ (Fin n)`, characterized via the $q$-power Frobenius conjugate transpose by `Papers.arxiv_2409_16753.mem_hermitianSubmodule_iff_frobenius`) is a $K$-vector space of dimension $n^2$ and cardinality $q^{n^2}$ endowed with the rank metric $d(A, B) = \mathrm{rk}(A - B)$.
 
-This formalization covers all definitions and results of Sections 1–4 of `main.tex` (`arXiv:2409.16753v1`), with all declarations inside `namespace Papers.arxiv_2409_16753`:
+This formalization covers all definitions and results of Sections 1–4 of `main.tex` (`arXiv:2409.16753v2`), with all declarations inside `namespace Papers.arxiv_2409_16753`:
 
 1. **Ambient Hermitian space and Singleton-like bound** ([`Defs.lean`](Papers/arxiv_2409_16753/Defs.lean)):
    * Field cardinality $|E| = q^2$ (`Papers.arxiv_2409_16753.natCard_field_eq_fixedFieldCard_sq`), Frobenius conjugate-transpose characterization $A^* = A$ (`Papers.arxiv_2409_16753.mem_hermitianSubmodule_iff_frobenius`), $K$-dimension $n^2$ (`Papers.arxiv_2409_16753.finrank_hermitianSubmodule`), and cardinality $q^{n^2}$ (`Papers.arxiv_2409_16753.natCard_hermitianSubmodule`) of $\mathrm{H}_n(q^2)$.

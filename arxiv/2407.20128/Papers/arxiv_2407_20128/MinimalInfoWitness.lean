@@ -27,7 +27,7 @@ import Mathlib.Tactic.Linarith
 # Stochastic Trajectory Realization, Joint Non-Vacuity, and Minimal-Information Errata Witnesses
 
 Formalizes four capstone components for the minimal-information analysis of Faizal, Ozdaglar, and
-Wainwright (`arXiv:2407.20128v2`):
+Wainwright (`arXiv:2407.20128v3`):
 
 1. `exists_isAlgPartialProcess`: canonical Ionescu–Tulcea realization
    (`ProbabilityTheory.Kernel.traj` on `MeasureTheory.Filtration.piLE`) of `IsAlgPartialProcess`

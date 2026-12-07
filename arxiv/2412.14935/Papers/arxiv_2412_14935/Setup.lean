@@ -319,30 +319,30 @@ with stepsize `γ`, client operators `F`, compressor `C`, and per-client randomn
 @[expose]
 noncomputable def marinaStep (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (ξ : Fin n → Ξ)
     (st : H × H) : H × H :=
-  let zNext := st.1 - γ • st.2
-  (zNext, st.2 + (n : ℝ)⁻¹ • ∑ i : Fin n, C (ξ i) (F i zNext - F i st.1))
+  let zNext := st.fst - γ • st.snd
+  (zNext, st.snd + (n : ℝ)⁻¹ • ∑ i : Fin n, C (ξ i) (F i zNext - F i st.fst))
 
 /-- Definitional unfolding of `Papers.arxiv_2412_14935.marinaStep`. -/
 theorem marinaStep_def (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (ξ : Fin n → Ξ)
     (st : H × H) :
     marinaStep F C γ ξ st =
-      let zNext := st.1 - γ • st.2
-      (zNext, st.2 + (n : ℝ)⁻¹ • ∑ i : Fin n, C (ξ i) (F i zNext - F i st.1)) :=
+      let zNext := st.fst - γ • st.snd
+      (zNext, st.snd + (n : ℝ)⁻¹ • ∑ i : Fin n, C (ξ i) (F i zNext - F i st.fst)) :=
   rfl
 
 /-- First coordinate (iterate update) of `Papers.arxiv_2412_14935.marinaStep`. -/
 @[simp, grind =]
 theorem marinaStep_fst (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (ξ : Fin n → Ξ)
     (st : H × H) :
-    (marinaStep F C γ ξ st).1 = st.1 - γ • st.2 :=
+    (marinaStep F C γ ξ st).fst = st.fst - γ • st.snd :=
   rfl
 
 /-- Second coordinate (compressed estimator update) of `Papers.arxiv_2412_14935.marinaStep`. -/
 @[simp, grind =]
 theorem marinaStep_snd (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (ξ : Fin n → Ξ)
     (st : H × H) :
-    (marinaStep F C γ ξ st).2 =
-      st.2 + (n : ℝ)⁻¹ • ∑ i : Fin n, C (ξ i) (F i (st.1 - γ • st.2) - F i st.1) :=
+    (marinaStep F C γ ξ st).snd =
+      st.snd + (n : ℝ)⁻¹ • ∑ i : Fin n, C (ξ i) (F i (st.fst - γ • st.snd) - F i st.fst) :=
   rfl
 
 /-- Inner epoch of MARINA starting from `z₀` with exact operator evaluation `g⁰ = F(z⁰)` and
@@ -381,39 +381,39 @@ theorem marinaEpoch_succ (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ)
 /-- Initial iterate `z⁰ = z₀` of `Papers.arxiv_2412_14935.marinaEpoch`. -/
 theorem marinaEpoch_fst_zero (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H)
     (ξ : ℕ → Fin n → Ξ) :
-    (marinaEpoch F C γ z₀ ξ 0).1 = z₀ :=
+    (marinaEpoch F C γ z₀ ξ 0).fst = z₀ :=
   rfl
 
 /-- Initial estimator `g⁰ = finiteSumOp F z₀` of `Papers.arxiv_2412_14935.marinaEpoch`. -/
 theorem marinaEpoch_snd_zero (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H)
     (ξ : ℕ → Fin n → Ξ) :
-    (marinaEpoch F C γ z₀ ξ 0).2 = finiteSumOp F z₀ :=
+    (marinaEpoch F C γ z₀ ξ 0).snd = finiteSumOp F z₀ :=
   rfl
 
 /-- Iterate recurrence `z^{k+1} = z^k - γ • g^k` of `Papers.arxiv_2412_14935.marinaEpoch`. -/
 theorem marinaEpoch_fst_succ (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H)
     (ξ : ℕ → Fin n → Ξ) (k : ℕ) :
-    (marinaEpoch F C γ z₀ ξ (k + 1)).1 =
-      (marinaEpoch F C γ z₀ ξ k).1 - γ • (marinaEpoch F C γ z₀ ξ k).2 :=
+    (marinaEpoch F C γ z₀ ξ (k + 1)).fst =
+      (marinaEpoch F C γ z₀ ξ k).fst - γ • (marinaEpoch F C γ z₀ ξ k).snd :=
   rfl
 
 /-- Estimator recurrence
 `g^{k+1} = g^k + n⁻¹ • ∑ i, C (ξ k i) (F i z^{k+1} - F i z^k)` of `marinaEpoch`. -/
 theorem marinaEpoch_snd_succ (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H)
     (ξ : ℕ → Fin n → Ξ) (k : ℕ) :
-    (marinaEpoch F C γ z₀ ξ (k + 1)).2 =
-      (marinaEpoch F C γ z₀ ξ k).2 +
+    (marinaEpoch F C γ z₀ ξ (k + 1)).snd =
+      (marinaEpoch F C γ z₀ ξ k).snd +
         (n : ℝ)⁻¹ •
           ∑ i : Fin n,
             C (ξ k i)
-              (F i (marinaEpoch F C γ z₀ ξ (k + 1)).1 - F i (marinaEpoch F C γ z₀ ξ k).1) :=
+              (F i (marinaEpoch F C γ z₀ ξ (k + 1)).fst - F i (marinaEpoch F C γ z₀ ξ k).fst) :=
   rfl
 
 /-- First inner iterate `z¹ = z₀ - γ • finiteSumOp F z₀` of
 `Papers.arxiv_2412_14935.marinaEpoch`. -/
 theorem marinaEpoch_fst_one (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H)
     (ξ : ℕ → Fin n → Ξ) :
-    (marinaEpoch F C γ z₀ ξ 1).1 = z₀ - γ • finiteSumOp F z₀ :=
+    (marinaEpoch F C γ z₀ ξ 1).fst = z₀ - γ • finiteSumOp F z₀ :=
   rfl
 
 /-- Outer epoch sequence `z̃^s` of MARINA with epoch length `K`, initial point `zInit`, and
@@ -422,7 +422,7 @@ per-epoch noise arrays `ω s`. -/
 noncomputable def marinaOuter (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (K : ℕ)
     (zInit : H) (ω : ℕ → ℕ → Fin n → Ξ) : ℕ → H
   | 0 => zInit
-  | s + 1 => (marinaEpoch F C γ (marinaOuter F C γ K zInit ω s) (ω s) K).1
+  | s + 1 => (marinaEpoch F C γ (marinaOuter F C γ K zInit ω s) (ω s) K).fst
 
 /-- Stepwise definitional equation for `Papers.arxiv_2412_14935.marinaOuter`. -/
 theorem marinaOuter_def (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (K : ℕ) (zInit : H)
@@ -431,7 +431,7 @@ theorem marinaOuter_def (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) 
       marinaOuter F C γ K zInit ω s =
         match s with
         | 0 => zInit
-        | j + 1 => (marinaEpoch F C γ (marinaOuter F C γ K zInit ω j) (ω j) K).1
+        | j + 1 => (marinaEpoch F C γ (marinaOuter F C γ K zInit ω j) (ω j) K).fst
   | 0 => rfl
   | _ + 1 => rfl
 
@@ -442,13 +442,13 @@ theorem marinaOuter_zero (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ)
     marinaOuter F C γ K zInit ω 0 = zInit :=
   rfl
 
-/-- Recursive outer epoch step `z̃^{s+1} = (marinaEpoch ... (z̃^s) (ω s) K).1` of
+/-- Recursive outer epoch step `z̃^{s+1} = (marinaEpoch ... (z̃^s) (ω s) K).fst` of
 `Papers.arxiv_2412_14935.marinaOuter`. -/
 @[simp, grind =]
 theorem marinaOuter_succ (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (K : ℕ) (zInit : H)
     (ω : ℕ → ℕ → Fin n → Ξ) (s : ℕ) :
     marinaOuter F C γ K zInit ω (s + 1) =
-      (marinaEpoch F C γ (marinaOuter F C γ K zInit ω s) (ω s) K).1 :=
+      (marinaEpoch F C γ (marinaOuter F C γ K zInit ω s) (ω s) K).fst :=
   rfl
 
 end AlgorithmDefs
@@ -503,24 +503,24 @@ section EpochSplitting
 noise sample. -/
 @[expose]
 def epochPrefixProj {Ξ : Type*} (k n : ℕ) (ξ : (ℕ × Fin n) → Ξ) : Fin k × Fin n → Ξ :=
-  fun p ↦ ξ (p.1.1, p.2)
+  fun p ↦ ξ (p.fst.val, p.snd)
 
 /-- Definitional unfolding of `Papers.arxiv_2412_14935.epochPrefixProj`. -/
 theorem epochPrefixProj_def {Ξ : Type*} (k n : ℕ) (ξ : (ℕ × Fin n) → Ξ) :
-    epochPrefixProj k n ξ = fun p ↦ ξ (p.1.1, p.2) :=
+    epochPrefixProj k n ξ = fun p ↦ ξ (p.fst.val, p.snd) :=
   rfl
 
 /-- Coordinate evaluation of `Papers.arxiv_2412_14935.epochPrefixProj`. -/
 @[simp, grind =]
 theorem epochPrefixProj_apply {Ξ : Type*} (k n : ℕ) (ξ : (ℕ × Fin n) → Ξ) (p : Fin k × Fin n) :
-    epochPrefixProj k n ξ p = ξ (p.1.1, p.2) :=
+    epochPrefixProj k n ξ p = ξ (p.fst.val, p.snd) :=
   rfl
 
 /-- Measurability of `Papers.arxiv_2412_14935.epochPrefixProj`. -/
 @[fun_prop]
 theorem measurable_epochPrefixProj {Ξ : Type*} [MeasurableSpace Ξ] (k n : ℕ) :
     Measurable (epochPrefixProj (Ξ := Ξ) k n) :=
-  Measurable.of_eval fun p ↦ measurable_pi_apply (p.1.1, p.2)
+  Measurable.of_eval fun p ↦ measurable_pi_apply (p.fst.val, p.snd)
 
 /-- Step coordinate projection reading step `k`'s `Fin n` client noise values from an epoch noise
 sample. -/
@@ -550,12 +550,12 @@ theorem measurable_epochStepProj {Ξ : Type*} [MeasurableSpace Ξ] (k n : ℕ) :
 @[expose]
 def epochStepSplit (Ω₀ : Type*) {Ξ : Type*} (k n : ℕ)
     (p : Ω₀ × ((ℕ × Fin n) → Ξ)) : (Ω₀ × (Fin k × Fin n → Ξ)) × (Fin n → Ξ) :=
-  ((p.1, epochPrefixProj k n p.2), epochStepProj k n p.2)
+  ((p.fst, epochPrefixProj k n p.snd), epochStepProj k n p.snd)
 
 /-- Definitional unfolding of `Papers.arxiv_2412_14935.epochStepSplit`. -/
 theorem epochStepSplit_def (Ω₀ : Type*) {Ξ : Type*} (k n : ℕ)
     (p : Ω₀ × ((ℕ × Fin n) → Ξ)) :
-    epochStepSplit Ω₀ k n p = ((p.1, epochPrefixProj k n p.2), epochStepProj k n p.2) :=
+    epochStepSplit Ω₀ k n p = ((p.fst, epochPrefixProj k n p.snd), epochStepProj k n p.snd) :=
   rfl
 
 /-- Evaluation of `Papers.arxiv_2412_14935.epochStepSplit`. -/
@@ -582,7 +582,7 @@ noncomputable def marinaEpochPrefix {H Ξ : Type*} [AddCommGroup H] [Module ℝ 
   | 0, _ => (z₀, finiteSumOp F z₀)
   | k + 1, η =>
       marinaStep F C γ (fun i ↦ η (Fin.last k, i))
-        (marinaEpochPrefix F C γ z₀ k fun p ↦ η (p.1.castSucc, p.2))
+        (marinaEpochPrefix F C γ z₀ k fun p ↦ η (p.fst.castSucc, p.snd))
 
 /-- Stepwise definitional equation for `Papers.arxiv_2412_14935.marinaEpochPrefix`. -/
 theorem marinaEpochPrefix_def {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n : ℕ}
@@ -593,7 +593,7 @@ theorem marinaEpochPrefix_def {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n 
         | 0 => fun _ ↦ (z₀, finiteSumOp F z₀)
         | j + 1 => fun η ↦
             marinaStep F C γ (fun i ↦ η (Fin.last j, i))
-              (marinaEpochPrefix F C γ z₀ j fun p ↦ η (p.1.castSucc, p.2))
+              (marinaEpochPrefix F C γ z₀ j fun p ↦ η (p.fst.castSucc, p.snd))
   | 0 => rfl
   | _ + 1 => rfl
 
@@ -611,7 +611,7 @@ theorem marinaEpochPrefix_succ {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n
     (η : Fin (k + 1) × Fin n → Ξ) :
     marinaEpochPrefix F C γ z₀ (k + 1) η =
       marinaStep F C γ (fun i ↦ η (Fin.last k, i))
-        (marinaEpochPrefix F C γ z₀ k fun p ↦ η (p.1.castSucc, p.2)) :=
+        (marinaEpochPrefix F C γ z₀ k fun p ↦ η (p.fst.castSucc, p.snd)) :=
   rfl
 
 /-- Agreement between `Papers.arxiv_2412_14935.marinaEpoch` and
@@ -652,14 +652,14 @@ theorem measurePreserving_epochStepSplit (Ω₀ : Type*) {Ξ : Type*}
         (((marinaEpochMeasure μ n).map (epochPrefixProj k n)).prod
           (Measure.pi fun _ : Fin n ↦ μ)) := by
     refine ⟨(measurable_epochPrefixProj k n).prodMk (measurable_epochStepProj k n), ?_⟩
-    let e : Fin k × Fin n → ℕ × Fin n := fun p ↦ (p.1.1, p.2)
+    let e : Fin k × Fin n → ℕ × Fin n := fun p ↦ (p.fst.val, p.snd)
     let g : Fin n → ℕ × Fin n := fun i ↦ (k, i)
-    have hg : Function.Injective g := fun i₁ i₂ h ↦ (Prod.mk.inj h).2
+    have hg : Function.Injective g := fun i₁ i₂ h ↦ (Prod.mk.inj h).right
     have heg : Disjoint (Set.range e) (Set.range g) := by
       rw [Set.disjoint_left]
       rintro x ⟨p, rfl⟩ ⟨i, hi⟩
-      have hfst : p.1.1 = k := (Prod.mk.inj hi).1.symm
-      exact absurd hfst p.1.isLt.ne
+      have hfst : p.fst.val = k := (Prod.mk.inj hi).left.symm
+      exact absurd hfst p.fst.isLt.ne
     have hpair := TauCeti.Probability.infinitePi_map_pair_comp (fun _ : ℕ × Fin n ↦ μ) hg heg
     rw [marinaEpochMeasure_def, ← Measure.infinitePi_eq_pi (fun _ : Fin n ↦ μ)]
     exact hpair
@@ -689,48 +689,48 @@ full MARINA noise sample. -/
 @[expose]
 def outerPrefixProj {Ξ : Type*} (s n : ℕ) (ω : (ℕ × ℕ × Fin n) → Ξ) :
     Fin s × ℕ × Fin n → Ξ :=
-  fun p ↦ ω (p.1.1, p.2.1, p.2.2)
+  fun p ↦ ω (p.fst.val, p.snd.fst, p.snd.snd)
 
 /-- Definitional unfolding of `Papers.arxiv_2412_14935.outerPrefixProj`. -/
 theorem outerPrefixProj_def {Ξ : Type*} (s n : ℕ) (ω : (ℕ × ℕ × Fin n) → Ξ) :
-    outerPrefixProj s n ω = fun p ↦ ω (p.1.1, p.2.1, p.2.2) :=
+    outerPrefixProj s n ω = fun p ↦ ω (p.fst.val, p.snd.fst, p.snd.snd) :=
   rfl
 
 /-- Coordinate evaluation of `Papers.arxiv_2412_14935.outerPrefixProj`. -/
 @[simp, grind =]
 theorem outerPrefixProj_apply {Ξ : Type*} (s n : ℕ) (ω : (ℕ × ℕ × Fin n) → Ξ)
     (p : Fin s × ℕ × Fin n) :
-    outerPrefixProj s n ω p = ω (p.1.1, p.2.1, p.2.2) :=
+    outerPrefixProj s n ω p = ω (p.fst.val, p.snd.fst, p.snd.snd) :=
   rfl
 
 /-- Measurability of `Papers.arxiv_2412_14935.outerPrefixProj`. -/
 @[fun_prop]
 theorem measurable_outerPrefixProj {Ξ : Type*} [MeasurableSpace Ξ] (s n : ℕ) :
     Measurable (outerPrefixProj (Ξ := Ξ) s n) :=
-  Measurable.of_eval fun p ↦ measurable_pi_apply (p.1.1, p.2.1, p.2.2)
+  Measurable.of_eval fun p ↦ measurable_pi_apply (p.fst.val, p.snd.fst, p.snd.snd)
 
 /-- Epoch coordinate projection reading the `s`-th inner epoch `(ℕ × Fin n) → Ξ` from a full
 MARINA noise sample. -/
 @[expose]
 def outerEpochProj {Ξ : Type*} (s n : ℕ) (ω : (ℕ × ℕ × Fin n) → Ξ) : (ℕ × Fin n) → Ξ :=
-  fun p ↦ ω (s, p.1, p.2)
+  fun p ↦ ω (s, p.fst, p.snd)
 
 /-- Definitional unfolding of `Papers.arxiv_2412_14935.outerEpochProj`. -/
 theorem outerEpochProj_def {Ξ : Type*} (s n : ℕ) (ω : (ℕ × ℕ × Fin n) → Ξ) :
-    outerEpochProj s n ω = fun p ↦ ω (s, p.1, p.2) :=
+    outerEpochProj s n ω = fun p ↦ ω (s, p.fst, p.snd) :=
   rfl
 
 /-- Coordinate evaluation of `Papers.arxiv_2412_14935.outerEpochProj`. -/
 @[simp, grind =]
 theorem outerEpochProj_apply {Ξ : Type*} (s n : ℕ) (ω : (ℕ × ℕ × Fin n) → Ξ) (p : ℕ × Fin n) :
-    outerEpochProj s n ω p = ω (s, p.1, p.2) :=
+    outerEpochProj s n ω p = ω (s, p.fst, p.snd) :=
   rfl
 
 /-- Measurability of `Papers.arxiv_2412_14935.outerEpochProj`. -/
 @[fun_prop]
 theorem measurable_outerEpochProj {Ξ : Type*} [MeasurableSpace Ξ] (s n : ℕ) :
     Measurable (outerEpochProj (Ξ := Ξ) s n) :=
-  Measurable.of_eval fun p ↦ measurable_pi_apply (s, p.1, p.2)
+  Measurable.of_eval fun p ↦ measurable_pi_apply (s, p.fst, p.snd)
 
 /-- Splitting map separating a full MARINA noise sample into the prefix over the first `s` epochs
 `outerPrefixProj s n ω` and the `s`-th epoch noise `outerEpochProj s n ω`. -/
@@ -764,8 +764,8 @@ noncomputable def marinaOuterPrefix {H Ξ : Type*} [AddCommGroup H] [Module ℝ 
     ∀ s : ℕ, (Fin s × ℕ × Fin n → Ξ) → H
   | 0, _ => zInit
   | s + 1, η =>
-      (marinaEpoch F C γ (marinaOuterPrefix F C γ K zInit s fun p ↦ η (p.1.castSucc, p.2))
-        (fun k i ↦ η (Fin.last s, k, i)) K).1
+      (marinaEpoch F C γ (marinaOuterPrefix F C γ K zInit s fun p ↦ η (p.fst.castSucc, p.snd))
+        (fun k i ↦ η (Fin.last s, k, i)) K).fst
 
 /-- Stepwise definitional equation for `Papers.arxiv_2412_14935.marinaOuterPrefix`. -/
 theorem marinaOuterPrefix_def {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n : ℕ}
@@ -776,8 +776,8 @@ theorem marinaOuterPrefix_def {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n 
         | 0 => fun _ ↦ zInit
         | j + 1 => fun η ↦
             (marinaEpoch F C γ
-              (marinaOuterPrefix F C γ K zInit j fun p ↦ η (p.1.castSucc, p.2))
-              (fun k i ↦ η (Fin.last j, k, i)) K).1
+              (marinaOuterPrefix F C γ K zInit j fun p ↦ η (p.fst.castSucc, p.snd))
+              (fun k i ↦ η (Fin.last j, k, i)) K).fst
   | 0 => rfl
   | _ + 1 => rfl
 
@@ -795,8 +795,8 @@ theorem marinaOuterPrefix_succ {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n
     (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (K : ℕ) (zInit : H) (s : ℕ)
     (η : Fin (s + 1) × ℕ × Fin n → Ξ) :
     marinaOuterPrefix F C γ K zInit (s + 1) η =
-      (marinaEpoch F C γ (marinaOuterPrefix F C γ K zInit s fun p ↦ η (p.1.castSucc, p.2))
-        (fun k i ↦ η (Fin.last s, k, i)) K).1 :=
+      (marinaEpoch F C γ (marinaOuterPrefix F C γ K zInit s fun p ↦ η (p.fst.castSucc, p.snd))
+        (fun k i ↦ η (Fin.last s, k, i)) K).fst :=
   rfl
 
 /-- Agreement between `Papers.arxiv_2412_14935.marinaOuter` and
@@ -820,7 +820,7 @@ theorem marinaOuter_succ_eq_outerEpochSplit {H Ξ : Type*} [AddCommGroup H] [Mod
     (ω : (ℕ × ℕ × Fin n) → Ξ) (s : ℕ) :
     marinaOuter F C γ K zInit (fun s' k i ↦ ω (s', k, i)) (s + 1) =
       (marinaEpoch F C γ (marinaOuterPrefix F C γ K zInit s (outerPrefixProj s n ω))
-        (Function.curry (outerEpochProj s n ω)) K).1 := by
+        (Function.curry (outerEpochProj s n ω)) K).fst := by
   rw [marinaOuter_succ, marinaOuter_eq_marinaOuterPrefix]
   rfl
 
@@ -833,8 +833,8 @@ theorem measurePreserving_outerEpochSplit {Ξ : Type*} [MeasurableSpace Ξ] (μ 
     MeasurePreserving (outerEpochSplit s n) (marinaMeasure μ n)
       (((marinaMeasure μ n).map (outerPrefixProj s n)).prod (marinaEpochMeasure μ n)) := by
   refine ⟨measurable_outerEpochSplit s n, ?_⟩
-  let e : Fin s × ℕ × Fin n → ℕ × ℕ × Fin n := fun p ↦ (p.1.1, p.2.1, p.2.2)
-  let g : ℕ × Fin n → ℕ × ℕ × Fin n := fun p ↦ (s, p.1, p.2)
+  let e : Fin s × ℕ × Fin n → ℕ × ℕ × Fin n := fun p ↦ (p.fst.val, p.snd.fst, p.snd.snd)
+  let g : ℕ × Fin n → ℕ × ℕ × Fin n := fun p ↦ (s, p.fst, p.snd)
   have hg : Function.Injective g := by
     rintro ⟨k₁, i₁⟩ ⟨k₂, i₂⟩ h
     cases h
@@ -842,8 +842,8 @@ theorem measurePreserving_outerEpochSplit {Ξ : Type*} [MeasurableSpace Ξ] (μ 
   have heg : Disjoint (Set.range e) (Set.range g) := by
     rw [Set.disjoint_left]
     rintro x ⟨p, rfl⟩ ⟨q, hq⟩
-    have hfst : p.1.1 = s := (Prod.mk.inj hq).1.symm
-    exact absurd hfst p.1.isLt.ne
+    have hfst : p.fst.val = s := (Prod.mk.inj hq).left.symm
+    exact absurd hfst p.fst.isLt.ne
   have hpair := TauCeti.Probability.infinitePi_map_pair_comp (fun _ : ℕ × ℕ × Fin n ↦ μ) hg heg
   rw [marinaMeasure_def, marinaEpochMeasure_def]
   exact hpair
@@ -896,15 +896,15 @@ private lemma measurePreserving_lastStepProj {Ξ Ω₀ : Type*} [MeasurableSpace
     [IsProbabilityMeasure μ] (k n : ℕ) :
     MeasurePreserving
       (fun p : Ω₀ × (Fin (k + 1) × Fin n → Ξ) ↦
-        ((p.1, fun q : Fin k × Fin n ↦ p.2 (q.1.castSucc, q.2)),
-          fun i : Fin n ↦ p.2 (Fin.last k, i)))
+        ((p.fst, fun q : Fin k × Fin n ↦ p.snd (q.fst.castSucc, q.snd)),
+          fun i : Fin n ↦ p.snd (Fin.last k, i)))
       (P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj (k + 1) n)))
       ((P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj k n))).prod
         (Measure.pi fun _ : Fin n ↦ μ)) := by
   let lastStep :
       Ω₀ × (Fin (k + 1) × Fin n → Ξ) → (Ω₀ × (Fin k × Fin n → Ξ)) × (Fin n → Ξ) :=
-    fun p ↦ ((p.1, fun q : Fin k × Fin n ↦ p.2 (q.1.castSucc, q.2)),
-      fun i : Fin n ↦ p.2 (Fin.last k, i))
+    fun p ↦ ((p.fst, fun q : Fin k × Fin n ↦ p.snd (q.fst.castSucc, q.snd)),
+      fun i : Fin n ↦ p.snd (Fin.last k, i))
   have hlast_meas : Measurable lastStep :=
     (measurable_fst.prodMk
       (Measurable.of_eval fun q ↦ (measurable_pi_apply _).comp measurable_snd)).prodMk
@@ -929,16 +929,16 @@ private lemma measurePreserving_lastEpochProj {Ξ : Type*} [MeasurableSpace Ξ] 
     [IsProbabilityMeasure μ] (s n : ℕ) :
     MeasurePreserving
       (fun η : Fin (s + 1) × ℕ × Fin n → Ξ ↦
-        ((fun p : Fin s × ℕ × Fin n ↦ η (p.1.castSucc, p.2)),
-          fun p : ℕ × Fin n ↦ η (Fin.last s, p.1, p.2)))
+        ((fun p : Fin s × ℕ × Fin n ↦ η (p.fst.castSucc, p.snd)),
+          fun p : ℕ × Fin n ↦ η (Fin.last s, p.fst, p.snd)))
       ((marinaMeasure μ n).map (outerPrefixProj (s + 1) n))
       (((marinaMeasure μ n).map (outerPrefixProj s n)).prod (marinaEpochMeasure μ n)) := by
   let lastEpoch :
       (Fin (s + 1) × ℕ × Fin n → Ξ) → (Fin s × ℕ × Fin n → Ξ) × ((ℕ × Fin n) → Ξ) :=
-    fun η ↦ (fun p ↦ η (p.1.castSucc, p.2), fun p ↦ η (Fin.last s, p.1, p.2))
+    fun η ↦ (fun p ↦ η (p.fst.castSucc, p.snd), fun p ↦ η (Fin.last s, p.fst, p.snd))
   have hlast_meas : Measurable lastEpoch :=
-    (Measurable.of_eval fun p ↦ measurable_pi_apply (p.1.castSucc, p.2)).prodMk
-      (Measurable.of_eval fun p ↦ measurable_pi_apply (Fin.last s, p.1, p.2))
+    (Measurable.of_eval fun p ↦ measurable_pi_apply (p.fst.castSucc, p.snd)).prodMk
+      (Measurable.of_eval fun p ↦ measurable_pi_apply (Fin.last s, p.fst, p.snd))
   refine ⟨hlast_meas, ?_⟩
   have hcomp : lastEpoch ∘ outerPrefixProj (s + 1) n = outerEpochSplit s n := by
     funext ω
@@ -958,12 +958,13 @@ private lemma memLp_marinaEpochPrefix_pair [IsFiniteMeasure P₀] [IsProbability
     (hC : IsUnbiasedCompressor C μ α) (hC_meas : StronglyMeasurable (Function.uncurry C))
     (γ : ℝ) {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) :
     ∀ k : ℕ,
-      MemLp (fun q : Ω₀ × (Fin k × Fin n → Ξ) ↦ (marinaEpochPrefix F C γ (z₀ q.1) k q.2).1) 2
+      MemLp (fun q : Ω₀ × (Fin k × Fin n → Ξ) ↦ (marinaEpochPrefix F C γ (z₀ q.fst) k q.snd).fst) 2
           (P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj k n))) ∧
-        MemLp (fun q : Ω₀ × (Fin k × Fin n → Ξ) ↦ (marinaEpochPrefix F C γ (z₀ q.1) k q.2).2) 2
+        MemLp (fun q : Ω₀ × (Fin k × Fin n → Ξ) ↦
+            (marinaEpochPrefix F C γ (z₀ q.fst) k q.snd).snd) 2
           (P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj k n)))
   | 0 => by
-      have hfst : MemLp (fun q : Ω₀ × (Fin 0 × Fin n → Ξ) ↦ z₀ q.1) 2
+      have hfst : MemLp (fun q : Ω₀ × (Fin 0 × Fin n → Ξ) ↦ z₀ q.fst) 2
           (P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj 0 n))) :=
         hz₀.comp_fst _
       exact ⟨hfst, memLp_comp_lipschitz (lipschitzWith_finiteSumOp_of_isCocoercive hℓ hF) hfst⟩
@@ -971,27 +972,27 @@ private lemma memLp_marinaEpochPrefix_pair [IsFiniteMeasure P₀] [IsProbability
       obtain ⟨hz_pref, hg_pref⟩ :=
         memLp_marinaEpochPrefix_pair hℓ hF hC hC_meas γ hz₀ k
       let zNext : Ω₀ × (Fin k × Fin n → Ξ) → H := fun q ↦
-        (marinaEpochPrefix F C γ (z₀ q.1) k q.2).1 -
-          γ • (marinaEpochPrefix F C γ (z₀ q.1) k q.2).2
+        (marinaEpochPrefix F C γ (z₀ q.fst) k q.snd).fst -
+          γ • (marinaEpochPrefix F C γ (z₀ q.fst) k q.snd).snd
       have hzNext : MemLp zNext 2 (P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj k n))) :=
         hz_pref.sub (hg_pref.const_smul γ)
       have hv : ∀ i : Fin n,
           MemLp (fun q ↦
-              F i (zNext q) - F i (marinaEpochPrefix F C γ (z₀ q.1) k q.2).1) 2
+              F i (zNext q) - F i (marinaEpochPrefix F C γ (z₀ q.fst) k q.snd).fst) 2
             (P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj k n))) :=
         fun i ↦ memLp_sub_comp_lipschitz (lipschitzWith_of_isCocoercive_inv hℓ (hF i))
           hzNext hz_pref
       have hz_split :
-          MemLp (fun r : (Ω₀ × (Fin k × Fin n → Ξ)) × (Fin n → Ξ) ↦ zNext r.1) 2
+          MemLp (fun r : (Ω₀ × (Fin k × Fin n → Ξ)) × (Fin n → Ξ) ↦ zNext r.fst) 2
             ((P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj k n))).prod
               (Measure.pi fun _ : Fin n ↦ μ)) :=
         hzNext.comp_fst _
       have hg_split :
           MemLp (fun r : (Ω₀ × (Fin k × Fin n → Ξ)) × (Fin n → Ξ) ↦
-              (marinaEpochPrefix F C γ (z₀ r.1.1) k r.1.2).2 +
+              (marinaEpochPrefix F C γ (z₀ r.fst.fst) k r.fst.snd).snd +
                 (n : ℝ)⁻¹ • ∑ i : Fin n,
-                  C (r.2 i) (F i (zNext r.1) -
-                    F i (marinaEpochPrefix F C γ (z₀ r.1.1) k r.1.2).1)) 2
+                  C (r.snd i) (F i (zNext r.fst) -
+                    F i (marinaEpochPrefix F C γ (z₀ r.fst.fst) k r.fst.snd).fst)) 2
             ((P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj k n))).prod
               (Measure.pi fun _ : Fin n ↦ μ)) :=
         hC.memLp_prod_pi_add_avg hC_meas hg_pref hv
@@ -1000,46 +1001,47 @@ private lemma memLp_marinaEpochPrefix_pair [IsFiniteMeasure P₀] [IsProbability
       · exact hz_split.comp_measurePreserving hmp
       · exact hg_split.comp_measurePreserving hmp
 
-/-- Prefix-indexed $L^2$ membership of the inner iterate `(marinaEpochPrefix ... k q.2).1` on
+/-- Prefix-indexed $L^2$ membership of the inner iterate `(marinaEpochPrefix ... k q.snd).fst` on
 `P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj k n))`. -/
 theorem memLp_marinaEpochPrefix_fst [IsFiniteMeasure P₀] [IsProbabilityMeasure μ]
     (hℓ : 0 < ℓ) (hF : ∀ i : Fin n, IsCocoercive (1 / ℓ) (F i))
     (hC : IsUnbiasedCompressor C μ α) (hC_meas : StronglyMeasurable (Function.uncurry C))
     (γ : ℝ) {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) (k : ℕ) :
-    MemLp (fun q : Ω₀ × (Fin k × Fin n → Ξ) ↦ (marinaEpochPrefix F C γ (z₀ q.1) k q.2).1) 2
+    MemLp (fun q : Ω₀ × (Fin k × Fin n → Ξ) ↦ (marinaEpochPrefix F C γ (z₀ q.fst) k q.snd).fst) 2
       (P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj k n))) :=
-  (memLp_marinaEpochPrefix_pair hℓ hF hC hC_meas γ hz₀ k).1
+  (memLp_marinaEpochPrefix_pair hℓ hF hC hC_meas γ hz₀ k).left
 
-/-- Prefix-indexed $L^2$ membership of the compressed estimator `(marinaEpochPrefix ... k q.2).2`
-on `P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj k n))`. -/
+/-- Prefix-indexed $L^2$ membership of the compressed estimator
+`(marinaEpochPrefix ... k q.snd).snd` on
+`P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj k n))`. -/
 theorem memLp_marinaEpochPrefix_snd [IsFiniteMeasure P₀] [IsProbabilityMeasure μ]
     (hℓ : 0 < ℓ) (hF : ∀ i : Fin n, IsCocoercive (1 / ℓ) (F i))
     (hC : IsUnbiasedCompressor C μ α) (hC_meas : StronglyMeasurable (Function.uncurry C))
     (γ : ℝ) {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) (k : ℕ) :
-    MemLp (fun q : Ω₀ × (Fin k × Fin n → Ξ) ↦ (marinaEpochPrefix F C γ (z₀ q.1) k q.2).2) 2
+    MemLp (fun q : Ω₀ × (Fin k × Fin n → Ξ) ↦ (marinaEpochPrefix F C γ (z₀ q.fst) k q.snd).snd) 2
       (P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj k n))) :=
-  (memLp_marinaEpochPrefix_pair hℓ hF hC hC_meas γ hz₀ k).2
+  (memLp_marinaEpochPrefix_pair hℓ hF hC hC_meas γ hz₀ k).right
 
-/-- Prefix-indexed $L^2$ membership of each local operator `F i (marinaEpochPrefix ... k q.2).1`
+/-- Prefix-indexed $L^2$ membership of each local operator `F i (marinaEpochPrefix ... k q.snd).fst`
 on `P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj k n))`. -/
 theorem memLp_marinaEpochPrefix_apply [IsFiniteMeasure P₀] [IsProbabilityMeasure μ]
     (hℓ : 0 < ℓ) (hF : ∀ i : Fin n, IsCocoercive (1 / ℓ) (F i))
     (hC : IsUnbiasedCompressor C μ α) (hC_meas : StronglyMeasurable (Function.uncurry C))
     (γ : ℝ) {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) (k : ℕ) (i : Fin n) :
     MemLp (fun q : Ω₀ × (Fin k × Fin n → Ξ) ↦
-        F i (marinaEpochPrefix F C γ (z₀ q.1) k q.2).1) 2
+        F i (marinaEpochPrefix F C γ (z₀ q.fst) k q.snd).fst) 2
       (P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj k n))) :=
   memLp_comp_lipschitz (lipschitzWith_of_isCocoercive_inv hℓ (hF i))
     (memLp_marinaEpochPrefix_fst hℓ hF hC hC_meas γ hz₀ k)
 
-/-- Prefix-indexed $L^2$ membership of `finiteSumOp F (marinaEpochPrefix ... k q.2).1` on
+/-- Prefix-indexed $L^2$ membership of `finiteSumOp F (marinaEpochPrefix ... k q.snd).fst` on
 `P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj k n))`. -/
 theorem memLp_marinaEpochPrefix_finiteSumOp [IsFiniteMeasure P₀] [IsProbabilityMeasure μ]
     (hℓ : 0 < ℓ) (hF : ∀ i : Fin n, IsCocoercive (1 / ℓ) (F i))
     (hC : IsUnbiasedCompressor C μ α) (hC_meas : StronglyMeasurable (Function.uncurry C))
     (γ : ℝ) {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) (k : ℕ) :
     MemLp (fun q : Ω₀ × (Fin k × Fin n → Ξ) ↦
-        finiteSumOp F (marinaEpochPrefix F C γ (z₀ q.1) k q.2).1) 2
+        finiteSumOp F (marinaEpochPrefix F C γ (z₀ q.fst) k q.snd).fst) 2
       (P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj k n))) :=
   memLp_comp_lipschitz (lipschitzWith_finiteSumOp_of_isCocoercive hℓ hF)
     (memLp_marinaEpochPrefix_fst hℓ hF hC hC_meas γ hz₀ k)
@@ -1051,54 +1053,54 @@ private lemma measurePreserving_prodMap_epochPrefixProj [SFinite P₀] [IsProbab
       (P₀.prod ((marinaEpochMeasure μ n).map (epochPrefixProj k n))) :=
   (MeasurePreserving.id P₀).prod ⟨measurable_epochPrefixProj k n, rfl⟩
 
-/-- $L^2$ membership of the inner MARINA iterate `(marinaEpoch ... k).1` on
+/-- $L^2$ membership of the inner MARINA iterate `(marinaEpoch ... k).fst` on
 `P₀.prod (marinaEpochMeasure μ n)`. -/
 theorem memLp_marinaEpoch_fst [IsFiniteMeasure P₀] [IsProbabilityMeasure μ]
     (hℓ : 0 < ℓ) (hF : ∀ i : Fin n, IsCocoercive (1 / ℓ) (F i))
     (hC : IsUnbiasedCompressor C μ α) (hC_meas : StronglyMeasurable (Function.uncurry C))
     (γ : ℝ) {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) (k : ℕ) :
     MemLp (fun p : Ω₀ × ((ℕ × Fin n) → Ξ) ↦
-        (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1) 2
+        (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst) 2
       (P₀.prod (marinaEpochMeasure μ n)) := by
   have hmp := measurePreserving_prodMap_epochPrefixProj (P₀ := P₀) (μ := μ) k n
   have hmem := (memLp_marinaEpochPrefix_fst hℓ hF hC hC_meas γ hz₀ k).comp_measurePreserving hmp
   simpa only [Function.comp_def, Prod.map_fst, Prod.map_snd, id_eq,
     ← marinaEpoch_eq_marinaEpochPrefix] using hmem
 
-/-- $L^2$ membership of the inner MARINA estimator `(marinaEpoch ... k).2` on
+/-- $L^2$ membership of the inner MARINA estimator `(marinaEpoch ... k).snd` on
 `P₀.prod (marinaEpochMeasure μ n)`. -/
 theorem memLp_marinaEpoch_snd [IsFiniteMeasure P₀] [IsProbabilityMeasure μ]
     (hℓ : 0 < ℓ) (hF : ∀ i : Fin n, IsCocoercive (1 / ℓ) (F i))
     (hC : IsUnbiasedCompressor C μ α) (hC_meas : StronglyMeasurable (Function.uncurry C))
     (γ : ℝ) {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) (k : ℕ) :
     MemLp (fun p : Ω₀ × ((ℕ × Fin n) → Ξ) ↦
-        (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).2) 2
+        (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).snd) 2
       (P₀.prod (marinaEpochMeasure μ n)) := by
   have hmp := measurePreserving_prodMap_epochPrefixProj (P₀ := P₀) (μ := μ) k n
   have hmem := (memLp_marinaEpochPrefix_snd hℓ hF hC hC_meas γ hz₀ k).comp_measurePreserving hmp
   simpa only [Function.comp_def, Prod.map_fst, Prod.map_snd, id_eq,
     ← marinaEpoch_eq_marinaEpochPrefix] using hmem
 
-/-- $L^2$ membership of the full operator `finiteSumOp F (marinaEpoch ... k).1` on
+/-- $L^2$ membership of the full operator `finiteSumOp F (marinaEpoch ... k).fst` on
 `P₀.prod (marinaEpochMeasure μ n)`. -/
 theorem memLp_marinaEpoch_finiteSumOp [IsFiniteMeasure P₀] [IsProbabilityMeasure μ]
     (hℓ : 0 < ℓ) (hF : ∀ i : Fin n, IsCocoercive (1 / ℓ) (F i))
     (hC : IsUnbiasedCompressor C μ α) (hC_meas : StronglyMeasurable (Function.uncurry C))
     (γ : ℝ) {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) (k : ℕ) :
     MemLp (fun p : Ω₀ × ((ℕ × Fin n) → Ξ) ↦
-        finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1) 2
+        finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst) 2
       (P₀.prod (marinaEpochMeasure μ n)) :=
   memLp_comp_lipschitz (lipschitzWith_finiteSumOp_of_isCocoercive hℓ hF)
     (memLp_marinaEpoch_fst hℓ hF hC hC_meas γ hz₀ k)
 
-/-- $L^2$ membership of each local operator `F i (marinaEpoch ... k).1` on
+/-- $L^2$ membership of each local operator `F i (marinaEpoch ... k).fst` on
 `P₀.prod (marinaEpochMeasure μ n)`. -/
 theorem memLp_marinaEpoch_apply [IsFiniteMeasure P₀] [IsProbabilityMeasure μ]
     (hℓ : 0 < ℓ) (hF : ∀ i : Fin n, IsCocoercive (1 / ℓ) (F i))
     (hC : IsUnbiasedCompressor C μ α) (hC_meas : StronglyMeasurable (Function.uncurry C))
     (γ : ℝ) {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) (k : ℕ) (i : Fin n) :
     MemLp (fun p : Ω₀ × ((ℕ × Fin n) → Ξ) ↦
-        F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1) 2
+        F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst) 2
       (P₀.prod (marinaEpochMeasure μ n)) :=
   memLp_comp_lipschitz (lipschitzWith_of_isCocoercive_inv hℓ (hF i))
     (memLp_marinaEpoch_fst hℓ hF hC hC_meas γ hz₀ k)
@@ -1111,17 +1113,17 @@ theorem memLp_marinaEpoch [IsFiniteMeasure P₀] [IsProbabilityMeasure μ]
     (hC : IsUnbiasedCompressor C μ α) (hC_meas : StronglyMeasurable (Function.uncurry C))
     (γ : ℝ) {z₀ : Ω₀ → H} (hz₀ : MemLp z₀ 2 P₀) (k : ℕ) :
     MemLp (fun p : Ω₀ × ((ℕ × Fin n) → Ξ) ↦
-        (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1) 2
+        (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst) 2
         (P₀.prod (marinaEpochMeasure μ n)) ∧
       MemLp (fun p : Ω₀ × ((ℕ × Fin n) → Ξ) ↦
-          (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).2) 2
+          (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).snd) 2
         (P₀.prod (marinaEpochMeasure μ n)) ∧
       MemLp (fun p : Ω₀ × ((ℕ × Fin n) → Ξ) ↦
-          finiteSumOp F (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1) 2
+          finiteSumOp F (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst) 2
         (P₀.prod (marinaEpochMeasure μ n)) ∧
       ∀ i : Fin n,
         MemLp (fun p : Ω₀ × ((ℕ × Fin n) → Ξ) ↦
-            F i (marinaEpoch F C γ (z₀ p.1) (Function.curry p.2) k).1) 2
+            F i (marinaEpoch F C γ (z₀ p.fst) (Function.curry p.snd) k).fst) 2
           (P₀.prod (marinaEpochMeasure μ n)) :=
   ⟨memLp_marinaEpoch_fst hℓ hF hC hC_meas γ hz₀ k,
     memLp_marinaEpoch_snd hℓ hF hC hC_meas γ hz₀ k,

@@ -29,7 +29,7 @@ shared Fubini/product-measure step (`branch_error_succ_generic`) over `OneStepEr
 
 ## Source correspondence
 
-From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v3`):
+From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v4`):
 - `\label{lem:2}` (L563--575, proof L859--967): `lem2_proximal_error_phi_succ`,
   `lem2_proximal_error_phi`.
 - `\label{lem:5}` (L844--855): `lem5_proximal_error_psi_succ`, `lem5_proximal_error_psi`.

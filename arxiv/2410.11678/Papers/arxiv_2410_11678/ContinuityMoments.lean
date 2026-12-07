@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Erica Bertolini, Hyungrok Kim, "Strings as
-   Hyper-Fractons", arXiv:2410.11678 (v1), https://arxiv.org/abs/2410.11678, DOI:
+   Hyper-Fractons", arXiv:2410.11678 (v3), https://arxiv.org/abs/2410.11678, DOI:
    https://doi.org/10.1007/JHEP10(2025)058. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,13 +18,14 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Generalized Continuity Equations and Time-Constancy of Multipole Moments
 
 This module formalizes the generalized matter-source continuity equations and multipole conservation
-laws of Section 5 (`eq. (44)` / `\label{cont}`) of Erica Bertolini and Hyungrok Kim, *"Strings as
-Hyper-Fractons"* (`arXiv:2410.11678v1`), proved under standard Lean axioms:
+laws of Section 5 (`Eq. (66)`) of Erica Bertolini and Hyungrok Kim, *"Strings as
+Hyper-Fractons"* (`arXiv:2410.11678v3`), proved under standard Lean axioms:
 
-* `Papers.arxiv_2410_11678.IsDipoleContinuity` and `continuity_charge_and_dipole_conserved`:
-  instantaneous scalar-charge dipole continuity equation
-  $\partial_0 \rho + \partial_i \partial_j J^{ij} = 0$ and vanishing of both the monopole charge
-  rate $\int \partial_0 \rho = 0$ and the dipole moment rate $\int x^k \partial_0 \rho = 0$.
+* `Papers.arxiv_2410_11678.IsDipoleContinuity`, `continuity_charge_and_dipole_conserved`, and
+  `dipole_continuity_domain_conserved`: instantaneous scalar-charge dipole continuity equation
+  $\partial_0 \rho + \partial_i \partial_j J^{ij} = 0$, both globally for compactly supported $J$
+  and locally on arbitrary bounded Lipschitz domains $U \subseteq \mathbb{R}^d$ up to boundary
+  surface-flux integrals.
 * `Papers.arxiv_2410_11678.IsSpacetimeDipoleContinuity`,
   `isDipoleContinuity_deriv_of_spacetime`, and `spacetime_continuity_charge_and_dipole_const`:
   genuine spacetime continuity equation $\partial_t \rho(t,x) + \partial_i \partial_j J^{ij}(t,x)
@@ -32,10 +33,12 @@ Hyper-Fractons"* (`arXiv:2410.11678v1`), proved under standard Lean axioms:
   $\int \rho(t_2, x)\,dx = \int \rho(t_1, x)\,dx$ and
   $\int x^k \rho(t_2, x)\,dx = \int x^k \rho(t_1, x)\,dx$ across any time interval $[t_1, t_2]$.
 * `Papers.arxiv_2410_11678.IsGeneralGaussContinuity`,
-  `general_continuity_conserved_moment_rate`, and `general_continuity_conserved_moment_const`:
-  generalized continuity equation $\partial_t \rho^a + (D_Y J)^a = 0$ associated to any
-  `GaussKernel` $Y$, proving both instantaneous rate vanishing and integrated time-constancy for
-  every conserved multipole projector `IsConservedMomentProjector Y P`.
+  `general_continuity_conserved_moment_rate`, `general_continuity_domain_moment_rate`,
+  `general_continuity_domain_moment_rate_of_conserved`, and
+  `general_continuity_conserved_moment_const`: generalized continuity equation
+  $\partial_t \rho^a + (D_Y J)^a = 0$ associated to any `GaussKernel` $Y$, proving both
+  bounded-domain surface-flux rate laws and global integrated time-constancy for every conserved
+  multipole projector `IsConservedMomentProjector Y P`.
 
 ## Source correspondence
 
@@ -54,7 +57,7 @@ open scoped TensorProduct BigOperators
 
 namespace Papers.arxiv_2410_11678
 
-/-! ### 1. Instantaneous scalar-charge dipole continuity equation (`eq. (44)`) -/
+/-! ### 1. Instantaneous scalar-charge dipole continuity equation (`eq. (66)`) -/
 
 /-- Instantaneous scalar-charge dipole continuity relation
 $\dot{\rho}(x) = -\sum_{i,j} \partial_i \partial_j J^{ij}(x)$. -/
@@ -63,7 +66,6 @@ def IsDipoleContinuity {d : ℕ} (dtRho : Space d → ℝ) (J : Space d → Tens
     dtRho x =
       -(∑ i : Fin d, ∑ j : Fin d, partialDeriv d i (partialDeriv d j (fun y ↦ J y ![i, j])) x)
 
-@[simp]
 theorem isDipoleContinuity_iff {d : ℕ} {dtRho : Space d → ℝ} {J : Space d → Tensor d 2} :
     IsDipoleContinuity dtRho J ↔
       ∀ x : Space d,
@@ -149,7 +151,79 @@ theorem continuity_charge_and_dipole_conserved {d : ℕ}
     rw [iteratedPartial_fin2_apply, hproj]
     simp [partialDeriv_apply]
 
-/-! ### 2. Spacetime continuity equation and integrated time-constancy (`Section 5`, `eq. (44)`) -/
+/-- **Bounded-domain dipole continuity (`Section 5`, `eq. (66)`)**: if
+$\dot{\rho} + \partial_i \partial_j J^{ij} = 0$ with $J^{ij} \in C^2(\mathbb{R}^d)$ (without
+compact support), then on any bounded Lipschitz domain $U \subseteq \mathbb{R}^d$, both the
+regional monopole charge rate $\int_U \dot{\rho}$ and the regional dipole moment rate
+$\int_U x^k \dot{\rho}$ equal boundary surface-flux integrals over $\partial U$. -/
+theorem dipole_continuity_domain_conserved {d : ℕ}
+    {U : Set (Space d)} (hU : MeasureTheory.IsBoundedLipschitzDomain U)
+    (dtRho : Space d → ℝ) (J : Space d → Tensor d 2)
+    (hcont : IsDipoleContinuity dtRho J)
+    (hJ_smooth : ∀ i j : Fin d, ContDiff ℝ 2 (fun x ↦ J x ![i, j])) :
+    ((∫ x in U, dtRho x) =
+      -(∑ i : Fin d, ∑ j : Fin d,
+        domainBoundaryFlux U
+          (ibpFluxVectorField d ![i, j] (fun _ ↦ 1) (fun y ↦ J y ![i, j])))) ∧
+    (∀ k : Fin d, (∫ x in U, x.ofLp k * dtRho x) =
+      -(∑ i : Fin d, ∑ j : Fin d,
+        domainBoundaryFlux U
+          (ibpFluxVectorField d ![i, j] (fun z ↦ z.ofLp k) (fun y ↦ J y ![i, j])))) := by
+  rw [isDipoleContinuity_iff] at hcont
+  have hU_bdd : Bornology.IsBounded U := (MeasureTheory.isBoundedLipschitzDomain_iff.1 hU).1
+  have hflux : ∀ (g : Space d → ℝ), ContDiff ℝ 3 g →
+      (∀ i j : Fin d, iteratedPartial d ![i, j] g = 0) →
+      (∫ x in U, g x * dtRho x) =
+        -(∑ i : Fin d, ∑ j : Fin d,
+          domainBoundaryFlux U
+            (ibpFluxVectorField d ![i, j] g (fun y ↦ J y ![i, j]))) := by
+    intro g hg_cd hg_zero
+    have hint_ij : ∀ i j : Fin d,
+        MeasureTheory.IntegrableOn (fun x : Space d ↦
+          g x * partialDeriv d i (partialDeriv d j (fun y ↦ J y ![i, j])) x) U := by
+      intro i j
+      have hij_eq : iteratedPartial d ![i, j] (fun y ↦ J y ![i, j]) =
+          fun x ↦ partialDeriv d i (partialDeriv d j (fun y ↦ J y ![i, j])) x :=
+        funext fun x ↦ iteratedPartial_fin2_apply i j _ x
+      have h2_cont : Continuous
+          (fun x ↦ partialDeriv d i (partialDeriv d j (fun y ↦ J y ![i, j])) x) := by
+        rw [← hij_eq]
+        exact (contDiff_iteratedPartial (r := 0) ![i, j] (by simpa using hJ_smooth i j)).continuous
+      exact integrableOn_of_continuous_isBounded hU_bdd (hg_cd.continuous.mul h2_cont)
+    have hpw : ∀ x : Space d, g x * dtRho x =
+        -(∑ i : Fin d, ∑ j : Fin d,
+          g x * partialDeriv d i (partialDeriv d j (fun y ↦ J y ![i, j])) x) := fun x ↦ by
+      rw [hcont x, mul_neg]; congr 1; simp only [Finset.mul_sum]
+    simp_rw [hpw]
+    rw [MeasureTheory.integral_neg,
+      MeasureTheory.integral_finsetSum Finset.univ fun i _ ↦
+        MeasureTheory.integrable_finsetSum Finset.univ fun j _ ↦ hint_ij i j]
+    congr 1
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [MeasureTheory.integral_finsetSum Finset.univ fun j _ ↦ hint_ij i j]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    have hibp := setIntegral_domain_mul_iteratedPartial_eq hU ![i, j] hg_cd (hJ_smooth i j)
+    rw [hg_zero i j] at hibp
+    simp_rw [iteratedPartial_fin2_apply] at hibp
+    simpa using hibp
+  refine ⟨?_, fun k ↦ ?_⟩
+  · have h1 := hflux (fun _ ↦ 1) contDiff_const fun i j ↦ by
+      have hinner1 : partialDeriv d j (fun _ : Space d ↦ (1 : ℝ)) = 0 := by
+        ext y; simp [partialDeriv_apply]
+      ext x; rw [iteratedPartial_fin2_apply, hinner1]; simp [partialDeriv_apply]
+    simpa using h1
+  · refine hflux (fun x ↦ x.ofLp k)
+      ((EuclideanSpace.proj (𝕜 := ℝ) k).contDiff.of_le le_top) fun i j ↦ ?_
+    have hproj : partialDeriv d j (fun z : Space d ↦ z.ofLp k) =
+        fun _ : Space d ↦ if k = j then (1 : ℝ) else 0 := by
+      ext y
+      have hf : (fun z : Space d ↦ z.ofLp k) =
+          (EuclideanSpace.proj (𝕜 := ℝ) k : Space d → ℝ) := rfl
+      rw [partialDeriv_apply, hf, ContinuousLinearMap.fderiv]
+      simp [EuclideanSpace.single, PiLp.single_apply]
+    ext x; rw [iteratedPartial_fin2_apply, hproj]; simp [partialDeriv_apply]
+
+/-! ### 2. Spacetime continuity equation and integrated time-constancy (`Section 5`, `eq. (66)`) -/
 
 /-- Spacetime scalar-charge dipole continuity equation
 $\partial_t \rho(t,x) + \sum_{i,j} \partial_i \partial_j J^{ij}(t,x) = 0$ with `deriv` in the time
@@ -161,7 +235,6 @@ def IsSpacetimeDipoleContinuity {d : ℕ} (ρ : ℝ → Space d → ℝ)
       ∑ i : Fin d, ∑ j : Fin d,
         partialDeriv d i (partialDeriv d j (fun y ↦ J t y ![i, j])) x = 0
 
-@[simp]
 theorem isSpacetimeDipoleContinuity_iff {d : ℕ} {ρ : ℝ → Space d → ℝ}
     {J : ℝ → Space d → Tensor d 2} :
     IsSpacetimeDipoleContinuity ρ J ↔
@@ -334,7 +407,6 @@ def IsGeneralGaussContinuity {d k nR nS : ℕ} (Y : GaussKernel d k nR nS)
   ∀ (t : ℝ) (x : Space d) (a : Fin nS),
     deriv (fun s ↦ ρ s x a) t + gaussLawOp Y (J t) x a = 0
 
-@[simp]
 theorem isGeneralGaussContinuity_iff {d k nR nS : ℕ} {Y : GaussKernel d k nR nS}
     {ρ : ℝ → Space d → Fin nS → ℝ} {J : ℝ → Space d → Fin nR → ℝ} :
     IsGeneralGaussContinuity Y ρ J ↔
@@ -424,5 +496,44 @@ theorem general_continuity_conserved_moment_const {d k l nR nS : ℕ}
       general_continuity_conserved_moment_rate hP hcont t (hJ_smooth t ht) (hJ_supp t ht)
   rw [intervalIntegral.integral_congr hcongr]
   simp
+
+/-- **Bounded-domain rate law for general Gauss-law continuity equations**: under
+`IsGeneralGaussContinuity Y ρ J`, on any bounded Lipschitz domain $U \subseteq \mathbb{R}^d$,
+the rate of change of any locally conserved multipole moment `IsLocallyConservedMomentProjector Y P`
+equals minus the boundary surface-flux integral of $J(t)$. -/
+theorem general_continuity_domain_moment_rate {d k l nR nS : ℕ}
+    {U : Set (Space d)} (hU : MeasureTheory.IsBoundedLipschitzDomain U)
+    {Y : GaussKernel d k nR nS} {P : (Fin l → Fin d) → Fin nS → ℝ}
+    (hP : IsLocallyConservedMomentProjector Y P)
+    {ρ : ℝ → Space d → Fin nS → ℝ} {J : ℝ → Space d → Fin nR → ℝ}
+    (hcont : IsGeneralGaussContinuity Y ρ J) (t : ℝ)
+    (hJ_smooth : ∀ A : Fin nR, ContDiff ℝ k (fun x ↦ J t x A)) :
+    chargeMoment U P (fun x a ↦ deriv (fun s ↦ ρ s x a) t) =
+      -domainBoundaryFlux U (gaussLawMomentFluxField Y P (J t)) := by
+  have hpt : ∀ (x : Space d) (a : Fin nS),
+      deriv (fun s ↦ ρ s x a) t = -gaussLawOp Y (J t) x a :=
+    fun x a ↦ by linarith [isGeneralGaussContinuity_iff.1 hcont t x a]
+  have hmoment := (isLocallyConservedMomentProjector_iff.1 hP).2.2 U hU (J t) hJ_smooth
+  have heq : chargeMoment U P (fun x a ↦ deriv (fun s ↦ ρ s x a) t) =
+      -chargeMoment U P (gaussLawOp Y (J t)) := by
+    simp only [chargeMoment_apply, hpt, mul_neg, MeasureTheory.integral_neg,
+      Finset.sum_neg_distrib]
+  rw [heq, hmoment]
+
+/-- In positive spatial dimension $d > 0$, any conserved multipole projector
+`IsConservedMomentProjector Y P` satisfies the bounded-domain surface-flux rate law under
+`IsGeneralGaussContinuity Y ρ J`. -/
+theorem general_continuity_domain_moment_rate_of_conserved {d k l nR nS : ℕ} (hd : 0 < d)
+    {U : Set (Space d)} (hU : MeasureTheory.IsBoundedLipschitzDomain U)
+    {Y : GaussKernel d k nR nS} {P : (Fin l → Fin d) → Fin nS → ℝ}
+    (hP : IsConservedMomentProjector Y P)
+    {ρ : ℝ → Space d → Fin nS → ℝ} {J : ℝ → Space d → Fin nR → ℝ}
+    (hcont : IsGeneralGaussContinuity Y ρ J) (t : ℝ)
+    (hJ_smooth : ∀ A : Fin nR, ContDiff ℝ k (fun x ↦ J t x A)) :
+    chargeMoment U P (fun x a ↦ deriv (fun s ↦ ρ s x a) t) =
+      -domainBoundaryFlux U (gaussLawMomentFluxField Y P (J t)) :=
+  general_continuity_domain_moment_rate hU
+    ((isLocallyConservedMomentProjector_iff_isConservedMomentProjector hd Y P).2 hP)
+    hcont t hJ_smooth
 
 end Papers.arxiv_2410_11678

@@ -121,9 +121,10 @@ polynomial evaluations. -/
 theorem foldl_rawPolyAdd_spec {n : ℕ} (init : RawPoly) (ls : List RawPoly)
     (P : RawMonom → Prop) (hiw : RawPoly.WF n init) (hiP : ∀ t ∈ init, P t.1)
     (hls : ∀ p ∈ ls, RawPoly.WF n p ∧ ∀ t ∈ p, P t.1) :
-    let out := ls.foldl rawPolyAdd init
-    RawPoly.WF n out ∧ (∀ t ∈ out, P t.1) ∧
-    rawToMvPoly n out = rawToMvPoly n init + (ls.map (rawToMvPoly n)).sum := by
+    RawPoly.WF n (ls.foldl rawPolyAdd init) ∧
+    (∀ t ∈ ls.foldl rawPolyAdd init, P t.1) ∧
+    rawToMvPoly n (ls.foldl rawPolyAdd init) =
+      rawToMvPoly n init + (ls.map (rawToMvPoly n)).sum := by
   have hadd2 : ∀ p₁ p₂ : RawPoly, RawPoly.WF n p₁ → RawPoly.WF n p₂ →
       (∀ t ∈ p₁, P t.1) → (∀ t ∈ p₂, P t.1) →
       RawPoly.WF n (rawPolyAdd p₁ p₂) ∧ (∀ t ∈ rawPolyAdd p₁ p₂, P t.1) ∧
@@ -190,12 +191,11 @@ theorem buildRawAllGB_wf_and_eq {D : Finset ℚ} {Γ : Language D}
     (hΓ : Γ.IsDualDiscriminatorClosed) (C : Instance Γ)
     (hno_emp : rawHasEmptyRel (langProjTable Γ) (instanceToRaw Γ C) = false)
     (hn0 : C.numVars ≠ 0) (hm0 : D.card ≠ 0)
-    (hne_b : netHasEmptyDom C.numVars D.card
-      (stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C)) = false) :
-    let n := C.numVars
-    let net := stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C)
-    dualDiscGB Γ C = ((buildRawAllGB D n net).map (rawToMvPoly n)).toFinset ∧
-    ∀ g ∈ buildRawAllGB D n net, RawPoly.WF n g ∧ rawToMvPoly n g ∈ dualDiscGB Γ C := by
+    (hne_b : netHasEmptyDom C.numVars D.card (pcNet D C) = false) :
+    dualDiscGB Γ C =
+      ((buildRawAllGB D C.numVars (pcNet D C)).map (rawToMvPoly C.numVars)).toFinset ∧
+    ∀ g ∈ buildRawAllGB D C.numVars (pcNet D C),
+      RawPoly.WF C.numVars g ∧ rawToMvPoly C.numVars g ∈ dualDiscGB Γ C := by
   classical
   set n := C.numVars; set m := D.card; set dl := domList D
   set net := stabilizePC m (langProjTable Γ) (instanceToRaw Γ C)
@@ -304,8 +304,9 @@ theorem buildRawAllGB_wf_and_eq {D : Finset ℚ} {Γ : Language D}
       simp [buildCPCBlks_eq_map, List.map_map, Function.comp_def]
     rw [dualDiscGB_eq_toFinset, dualDiscRawGB_eq_ite]
     have hri1 : (instanceToRaw Γ C).1 = n := rfl
+    have hne_b' : netHasEmptyDom n m net = false := hne_b
     simp only [hno_emp, hri1, hn0, show D.card = m from rfl, hm0,
-      show stabilizePC m (langProjTable Γ) (instanceToRaw Γ C) = net from rfl, hne_b,
+      show stabilizePC m (langProjTable Γ) (instanceToRaw Γ C) = net from rfl, hne_b',
       Bool.false_eq_true, ↓reduceIte]
     simpa [buildRawAllGB, hreps_eq, m, dl] using canonRawBasis_toFinset_eq hall_wf
   exact ⟨hGe, fun g hg ↦ ⟨hall_wf g hg, hGe ▸ List.mem_toFinset.2 (List.mem_map_of_mem hg)⟩⟩
@@ -315,21 +316,20 @@ theorem buildLinSubTable_spec {D : Finset ℚ} {Γ : Language D}
     (hΓ : Γ.IsDualDiscriminatorClosed) (C : Instance Γ)
     (hno_emp : rawHasEmptyRel (langProjTable Γ) (instanceToRaw Γ C) = false)
     (hn0 : C.numVars ≠ 0) (hm0 : D.card ≠ 0)
-    (hne_b : netHasEmptyDom C.numVars D.card
-      (stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C)) = false) :
-    let n := C.numVars; let m := D.card
-    let net := stabilizePC m (langProjTable Γ) (instanceToRaw Γ C)
-    let linTbl := buildLinSubTable (domList D) n m net
-    let repVars := repVarSet n m net
-    (∀ e ∈ linTbl, ∃ hjn : e.1 < n,
-      RawPoly.WF n e.2.1 ∧ RawPoly.WF n e.2.2 ∧
-      rawToMvPoly n e.2.1 ∈ dualDiscGB Γ C ∧ rawToMvPoly n e.2.1 ≠ 0 ∧
-      _root_.MonomialOrder.degLex.degree (rawToMvPoly n e.2.1) = Finsupp.single ⟨e.1, hjn⟩ 1 ∧
-      monomial (rawToMonom n [e.1]) (1 : ℚ) = rawToMvPoly n e.2.1 + rawToMvPoly n e.2.2 ∧
-      (∀ s ∈ e.2.2, s.1.length ≤ 1 ∧ (∀ u ∈ s.1, u ∈ repVars) ∧
-        _root_.MonomialOrder.degLex.toSyn (rawToMonom n s.1) ≤
-          _root_.MonomialOrder.degLex.toSyn (rawToMonom n [e.1]))) ∧
-    (∀ v < n, (linTbl.find? fun e ↦ e.1 == v) = none → v ∈ repVars) := by
+    (hne_b : netHasEmptyDom C.numVars D.card (pcNet D C) = false) :
+    (∀ e ∈ buildLinSubTable (domList D) C.numVars D.card (pcNet D C), ∃ hjn : e.1 < C.numVars,
+      RawPoly.WF C.numVars e.2.1 ∧ RawPoly.WF C.numVars e.2.2 ∧
+      rawToMvPoly C.numVars e.2.1 ∈ dualDiscGB Γ C ∧ rawToMvPoly C.numVars e.2.1 ≠ 0 ∧
+      _root_.MonomialOrder.degLex.degree (rawToMvPoly C.numVars e.2.1) =
+        Finsupp.single ⟨e.1, hjn⟩ 1 ∧
+      monomial (rawToMonom C.numVars [e.1]) (1 : ℚ) =
+        rawToMvPoly C.numVars e.2.1 + rawToMvPoly C.numVars e.2.2 ∧
+      (∀ s ∈ e.2.2, s.1.length ≤ 1 ∧ (∀ u ∈ s.1, u ∈ repVarSet C.numVars D.card (pcNet D C)) ∧
+        _root_.MonomialOrder.degLex.toSyn (rawToMonom C.numVars s.1) ≤
+          _root_.MonomialOrder.degLex.toSyn (rawToMonom C.numVars [e.1]))) ∧
+    (∀ v < C.numVars,
+      ((buildLinSubTable (domList D) C.numVars D.card (pcNet D C)).find? fun e ↦ e.1 == v) =
+        none → v ∈ repVarSet C.numVars D.card (pcNet D C)) := by
   set n := C.numVars; set m := D.card; set dl := domList D
   set net := stabilizePC m (langProjTable Γ) (instanceToRaw Γ C)
   obtain ⟨_, hraw_mem⟩ := buildRawAllGB_wf_and_eq hΓ C hno_emp hn0 hm0 hne_b
@@ -561,24 +561,29 @@ theorem buildLinSubTable_spec {D : Finset ℚ} {Γ : Language D}
         · exfalso; exact hmiss (v, _) (List.mem_append_right _
             (List.mem_flatMap.2 ⟨xi, hxi, List.mem_map.2 ⟨(v, r), hjr, rfl⟩⟩)) rfl
 
+/-- Term-elimination pairs `(residual, cert)` produced by Stage 1 on `inp`. -/
+noncomputable abbrev stage1ElimPairs {D : Finset ℚ} {Γ : Language D} (d : ℕ) (inp : IMPdInput Γ d) :
+    List (RawPoly × RawCert) :=
+  (mvPolyToRaw inp.poly).map
+    (elimLinTerm d (buildLinSubTable (domList D) inp.inst.numVars D.card (pcNet D inp.inst)))
+
 /-- Exact soundness, representative-support, degree, and certificate validity of Stage 1. -/
 theorem stage1_elim_spec {D : Finset ℚ} {Γ : Language D}
     (hΓ : Γ.IsDualDiscriminatorClosed) (d : ℕ) (inp : IMPdInput Γ d)
     (hno_emp : rawHasEmptyRel (langProjTable Γ) (instanceToRaw Γ inp.inst) = false)
     (hn0 : inp.inst.numVars ≠ 0) (hm0 : D.card ≠ 0)
-    (hne_b : netHasEmptyDom inp.inst.numVars D.card
-      (stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ inp.inst)) = false) :
-    let C := inp.inst; let n := C.numVars; let f := inp.poly
-    let net := stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C)
-    let s1 := (mvPolyToRaw f).map (elimLinTerm d (buildLinSubTable (domList D) n D.card net))
-    let cur0 := (s1.map Prod.fst).foldl rawPolyAdd []
-    let cert0 := (s1.map Prod.snd).flatten
-    RawPoly.WF n cur0 ∧
-    (∀ t ∈ cur0, t.1.length ≤ d ∧ (∀ u ∈ t.1, u ∈ repVarSet n D.card net) ∧
-      (f ≠ 0 → _root_.MonomialOrder.degLex.toSyn (rawToMonom n t.1) ≤
-        _root_.MonomialOrder.degLex.toSyn (_root_.MonomialOrder.degLex.degree f))) ∧
-    (f = 0 → cert0 = []) ∧ RawCertValid (dualDiscGB Γ C) f cert0 ∧
-    f = rawToMvPoly n cur0 + rawCertEval n cert0 := by
+    (hne_b : netHasEmptyDom inp.inst.numVars D.card (pcNet D inp.inst) = false) :
+    RawPoly.WF inp.inst.numVars (((stage1ElimPairs d inp).map Prod.fst).foldl rawPolyAdd []) ∧
+    (∀ t ∈ ((stage1ElimPairs d inp).map Prod.fst).foldl rawPolyAdd [],
+      t.1.length ≤ d ∧
+      (∀ u ∈ t.1, u ∈ repVarSet inp.inst.numVars D.card (pcNet D inp.inst)) ∧
+      (inp.poly ≠ 0 → _root_.MonomialOrder.degLex.toSyn (rawToMonom inp.inst.numVars t.1) ≤
+        _root_.MonomialOrder.degLex.toSyn (_root_.MonomialOrder.degLex.degree inp.poly))) ∧
+    (inp.poly = 0 → ((stage1ElimPairs d inp).map Prod.snd).flatten = []) ∧
+    RawCertValid (dualDiscGB Γ inp.inst) inp.poly ((stage1ElimPairs d inp).map Prod.snd).flatten ∧
+    inp.poly =
+      rawToMvPoly inp.inst.numVars (((stage1ElimPairs d inp).map Prod.fst).foldl rawPolyAdd []) +
+        rawCertEval inp.inst.numVars ((stage1ElimPairs d inp).map Prod.snd).flatten := by
   set C := inp.inst; set n := C.numVars; set f := inp.poly; set G := dualDiscGB Γ C
   set net := stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C)
   set linTbl := buildLinSubTable (domList D) n D.card net
@@ -813,11 +818,12 @@ theorem stage1_elim_spec {D : Finset ℚ} {Γ : Language D}
 /-- Exact decomposition specification of `splitMonomOnY Y τ`. -/
 theorem splitMonomOnY_spec {n : ℕ} {Y : List ℕ} (hYs : Y.Pairwise (· < ·))
     (hYn : ∀ y ∈ Y, y < n) {τ : RawMonom} (hτ : RawMonom.WF n τ) :
-    let sp := splitMonomOnY Y τ
-    RawMonom.WF Y.length sp.1 ∧ RawMonom.WF n sp.2 ∧ (∀ u ∈ sp.2, u ∈ τ ∧ u ∉ Y) ∧
-    sp.1.length + sp.2.length = τ.length ∧
-    rawToMonom n (embedRawMonom Y sp.1) + rawToMonom n sp.2 = rawToMonom n τ ∧
-    rawToMonom Y.length sp.1 = restrictMonom Y (rawToMonom n τ) := by
+    RawMonom.WF Y.length (splitMonomOnY Y τ).1 ∧ RawMonom.WF n (splitMonomOnY Y τ).2 ∧
+    (∀ u ∈ (splitMonomOnY Y τ).2, u ∈ τ ∧ u ∉ Y) ∧
+    (splitMonomOnY Y τ).1.length + (splitMonomOnY Y τ).2.length = τ.length ∧
+    rawToMonom n (embedRawMonom Y (splitMonomOnY Y τ).1) + rawToMonom n (splitMonomOnY Y τ).2 =
+      rawToMonom n τ ∧
+    rawToMonom Y.length (splitMonomOnY Y τ).1 = restrictMonom Y (rawToMonom n τ) := by
   have hget : ∀ (i : ℕ) (hi : i < Y.length), Y.getD i 0 = Y[i] := fun i hi ↦ by
     simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]
   have hfindY : ∀ v, (v ∈ Y → ∃ i, ∃ hi : i < Y.length,
@@ -924,27 +930,33 @@ theorem reduceTermAllCPC_spec {D : Finset ℚ} {Γ : Language D}
     (f : MvPolynomial (Fin C.numVars) ℚ)
     (hno_emp : rawHasEmptyRel (langProjTable Γ) (instanceToRaw Γ C) = false)
     (hn0 : C.numVars ≠ 0) (hm0 : D.card ≠ 0)
-    (hne_b : netHasEmptyDom C.numVars D.card
-      (stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C)) = false)
+    (hne_b : netHasEmptyDom C.numVars D.card (pcNet D C) = false)
     (t : RawTerm) (htw : RawMonom.WF C.numVars t.1) (htnz : t.2 ≠ 0) (htd : t.1.length ≤ d)
-    (htrep : ∀ u ∈ t.1, u ∈ repVarSet C.numVars D.card
-      (stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C)))
+    (htrep : ∀ u ∈ t.1, u ∈ repVarSet C.numVars D.card (pcNet D C))
     (htsyn : f ≠ 0 → _root_.MonomialOrder.degLex.toSyn (rawToMonom C.numVars t.1) ≤
       _root_.MonomialOrder.degLex.toSyn (_root_.MonomialOrder.degLex.degree f)) :
-    let n := C.numVars; let m := D.card
-    let net := stabilizePC m (langProjTable Γ) (instanceToRaw Γ C)
-    let res := reduceTermAllCPC D d (buildCPCBlks n m net) t
-    RawPoly.WF n res.1 ∧
-    (∀ s ∈ res.1, s.1.length ≤ t.1.length ∧ (∀ u ∈ s.1, u ∈ repVarSet n m net) ∧
-      (f ≠ 0 → _root_.MonomialOrder.degLex.toSyn (rawToMonom n s.1) ≤
+    RawPoly.WF C.numVars
+        (reduceTermAllCPC D d (buildCPCBlks C.numVars D.card (pcNet D C)) t).1 ∧
+    (∀ s ∈ (reduceTermAllCPC D d (buildCPCBlks C.numVars D.card (pcNet D C)) t).1,
+      s.1.length ≤ t.1.length ∧
+      (∀ u ∈ s.1, u ∈ repVarSet C.numVars D.card (pcNet D C)) ∧
+      (f ≠ 0 → _root_.MonomialOrder.degLex.toSyn (rawToMonom C.numVars s.1) ≤
         _root_.MonomialOrder.degLex.toSyn (_root_.MonomialOrder.degLex.degree f)) ∧
-      (∀ xi ∈ cpcRawClasses n m net,
-        ∀ gl ∈ cpcFGLMLookup D ((cpcColumnSplit n m net xi).2.length,
-            cpcIdxPts n m net xi (cpcColumnSplit n m net xi).2),
-          ¬ rawToMonom n (embedRawMonom (cpcColumnSplit n m net xi).2 (gl.headD ([], 0)).1) ≤
-            rawToMonom n s.1)) ∧
-    RawCertValid (dualDiscGB Γ C) f res.2 ∧
-    monomial (rawToMonom n t.1) t.2 = rawToMvPoly n res.1 + rawCertEval n res.2 := by
+      (∀ xi ∈ cpcRawClasses C.numVars D.card (pcNet D C),
+        ∀ gl ∈ cpcFGLMLookup D ((cpcColumnSplit C.numVars D.card (pcNet D C) xi).2.length,
+            cpcIdxPts C.numVars D.card (pcNet D C) xi
+              (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2),
+          ¬ rawToMonom C.numVars
+              (embedRawMonom (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2
+                (gl.headD ([], 0)).1) ≤
+            rawToMonom C.numVars s.1)) ∧
+    RawCertValid (dualDiscGB Γ C) f
+      (reduceTermAllCPC D d (buildCPCBlks C.numVars D.card (pcNet D C)) t).2 ∧
+    monomial (rawToMonom C.numVars t.1) t.2 =
+      rawToMvPoly C.numVars
+          (reduceTermAllCPC D d (buildCPCBlks C.numVars D.card (pcNet D C)) t).1 +
+        rawCertEval C.numVars
+          (reduceTermAllCPC D d (buildCPCBlks C.numVars D.card (pcNet D C)) t).2 := by
   classical
   let n := C.numVars; let m := D.card; set dl := domList D; set G := dualDiscGB Γ C
   set net := stabilizePC m (langProjTable Γ) (instanceToRaw Γ C)
@@ -995,7 +1007,7 @@ theorem reduceTermAllCPC_spec {D : Finset ℚ} {Γ : Language D}
     obtain ⟨v, hv, hy⟩ := List.any_eq_true.1 (List.mem_filter.1 hblk).2
     obtain ⟨y, hyb, he⟩ := List.any_eq_true.1 hy
     exact ⟨v, List.mem_toFinset.2 hv, (beq_iff_eq.1 he) ▸ hyb⟩
-  dsimp only; rw [reduceTermAllCPC_eq_foldl]
+  rw [reduceTermAllCPC_eq_foldl]
   rw [show cpcBlks.filter (fun blk ↦ t.1.any fun v ↦ blk.1.any fun y ↦ y == v) = flt from rfl,
     List.take_of_length_le hflt_le]
   have hidx_facts : ∀ xi ∈ cpcCls,

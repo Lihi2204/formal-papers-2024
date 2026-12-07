@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2408.15883"
     source_category: "arxiv"
     arxiv: "2408.15883"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     doi: "10.4171/AIHPD/215"
 
 related_formalizations:

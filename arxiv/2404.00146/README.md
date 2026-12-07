@@ -1,8 +1,10 @@
-# Fast Orthogonal Matching Pursuit through Successive Regression (`arXiv:2404.00146v1`)
+# Fast Orthogonal Matching Pursuit through Successive Regression (`arXiv:2404.00146v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All notes below refer to the compiled LaTeX source of Huiyuan Yu, Jia He, and Maggie Cheng, *Fast Orthogonal Matching Pursuit through Successive Regression* (`arXiv:2404.00146v1`, ICPR 2024).
+All notes below refer to the compiled LaTeX source of Huiyuan Yu, Jia He, and Maggie Cheng, *Fast Orthogonal Matching Pursuit through Successive Regression* (`arXiv:2404.00146v3`, ICPR 2024).
 
 ### 1. Intercept Initialization $\boldsymbol{z}_0 = \mathbf{1}$ in Algorithm 1 (`alg:omp-sr`) and Algorithm 2 (`alg:bsr`)
 
@@ -16,7 +18,7 @@ All notes below refer to the compiled LaTeX source of Huiyuan Yu, Jia He, and Ma
     - For $c = 2$ and $\boldsymbol{x}_2 = (17/25, 31/25, 0, 0)$, repaired `bsrRun` and `gompRun` recover $\boldsymbol{x}_2$ in $1$ step (`literalAlgCe_c2_repaired_recovers`), whereas closed-loop `literalBsrRun` selects `{0, 1}` yet `literalBsrInterceptProj` collapses rank from $2$ to $1$, yielding $\boldsymbol{r}^1 = (1/2, 1/2, 1/2, 1/2) \ne 0$ and failing recovery (`literalAlgCe_bsr_c2_fails_recovery`).
     - `literalAlgCe_bsr_two_step_collapse` additionally exhibits complete collapse of `literalBsrBlockDir` to $0$ at step $1$ while repaired `bsrBlockDir` remains nonzero.
 - **Repairs (`Algorithms.lean`, `BsrAlgorithm.lean`)**:
-  - Omitting the $\boldsymbol{z}_0 = \mathbf{1}$ intercept and regressing successively onto the previous direction vectors/blocks yields `ompSrRun` and `bsrRun`, proved unconditionally equal in residuals to `OMP` / `gOMP` and equal in coefficients and reconstructed signals (`ompSrRun_eq_bsrEstimate_and_ompRun`, `bsrRun_eq_gompRun`).
+  - Omitting the $\boldsymbol{z}_0 = \mathbf{1}$ intercept and regressing successively onto the previous direction vectors/blocks yields `ompSrRun` and `bsrRun`, proved unconditionally equal in residuals to `OMP` / `gOMP` (`ompSrAtomSeq_support_and_residual_eq`, `bsrBlocksWithTol_support_and_residual_eq`, `norm_sub_toEuclideanLin_bsrRun_eq_gompRun`, `norm_sub_toEuclideanLin_ompSrRun_eq_ompRun`) and equal in coefficients and reconstructed signals under full column rank of the selected submatrix (`ompSrRun_eq_bsrEstimate_and_ompRun`, `bsrRun_eq_gompRun`).
 
 ### 2. Unrestricted Strong Greedy Ratio $\rho_c(\boldsymbol{r}) < 1$ When $c \nmid k$ (Theorem 1)
 
@@ -30,9 +32,9 @@ All notes below refer to the compiled LaTeX source of Huiyuan Yu, Jia He, and Ma
 ### 3. Intermediate Neumann Subblock Inequality in the Proof of Lemma 2 (`eq:lm-mu`)
 
 - **Source location**: Appendix D (`appendix.tex:114, 131-139`), proof of Lemma 2 (`eq:lm-mu`).
-- **Note**: In item `2).` of Appendix D, the proof claims $\|( (X^\top X)^{-1} )_{\Pi, :}\|_1 \le (1 - \mu_1(l))^{-1}$, passing from $\|(-A)^k\|_1 \le \|A\|_1^k$ to $\sum_{k=0}^\infty \|A_{\Pi, :}\|_1^k$ on row subblocks. Because $(A^2)_{\Pi, :} = A_{\Pi, :} A$ pairs a row slice of $A$ with the full matrix $A$ (bounded by $\mu_1(n - 1)$ rather than $\mu_1(l)$), the subblock bound $(1 - \mu_1(l))^{-1}$ fails in general even when $\mu_1(l) + \mu_1(n) < 1$ holds.
+- **Note**: In item `2).` of Appendix D, the proof writes $X^\top X = I_n + A$ and claims $\|( (X^\top X)^{-1} )_{\Pi, :}\|_1 \le (1 - \mu_1(l))^{-1}$ via the chain $\|( \sum_{m=0}^\infty (-A)^m )_{\Pi, :}\|_1 \le^{(a)} \sum_{m=0}^\infty \|A_{\Pi, :}\|_1^m =^{(b)} (1 - \|A_{\Pi, :}\|_1)^{-1} \le^{(c)} (1 - \mu_1(l))^{-1}$. While steps `(b)` and `(c)` hold under the standing trajectory invariant ($n = k$ before iteration 1, or $|\Pi| \le k - 1$ after iteration 1, giving $\|A_{\Pi, :}\|_1 \le \mu_1(l)$), step `(a)` fails because $(A^2)_{\Pi, :} = A_{\Pi, :} A$ pairs the row slice $A_{\Pi, :}$ with the full matrix $A$ (governed by $\|A\|_1 \le \mu_1(n - 1)$ rather than $\mu_1(l)$). Consequently item `2).` itself fails in general even when $|\Pi| \le k - 1$, $\|A_{\Pi, :}\|_1 \le \mu_1(l)$, and $\mu_1(l) + \mu_1(n) < 1$ all hold.
 - **Counterexample (`Errata.lean`)**:
-  - Concrete $5 \times 4$ rational unit-column dictionary `neumannSubblockCeDict` ($\mu = 19 / 81$), $X_{\mathrm{set}} = \{0, 1, 2\}$ ($n = 3$), $\Pi = \{0, 1\}$, $k = 2$, $l = \min(|\Pi|, k - 1) = 1$: $\mu_1(1) + \mu_1(3) = 57 / 81 < 1$ and $X^\top X$ is invertible (`neumannSubblockCe_cumulativeCoherence`, `neumannSubblockCe_gram_inv`), yet $(1 - \mu_1(1))^{-1} = 81 / 62 < 6561 / 4300 = \|((X^\top X)^{-1})_{\Pi, :}\|_1$ (`neumannSubblockCe_subblock_norm_gt`).
+  - Concrete $5 \times 5$ rational unit-column dictionary `neumannSubblockCeDict` ($\mu = 455 / 1849$), $2$-sparse signal `neumannSubblockCeSignal` $= (10, 1, 0, 0, 0)$ ($\Lambda_{\mathrm{opt}} = \{0, 1\}$), and $c = 3$: BSR uniquely selects $\Gamma_1 = \{0, 2, 3\}$ at step 1 (`neumannSubblockCe_bsr_stepOne`), yielding $X_{\mathrm{set}} = \{0, 1, 2, 3\}$ ($n = 4$), $\Pi = \{1\}$ ($|\Pi| = 1 \le k - 1$), and $l = \min(|\Pi|, k - 1) = 1$. Here $\mu_1(1) + \mu_1(4) = 1820 / 1849 < 1$, $X^\top X = I_4 + A$ is invertible with $\|A\|_1 = 1365 / 1849 < 1$, and step `(c)` holds with equality $\|A_{\Pi, :}\|_1 = 455 / 1849 = \mu_1(1)$ (`neumannSubblockCe_cumulativeCoherence`, `neumannSubblockCe_gram_inv`), yet step `(a)` fails and $\sum_{m=0}^\infty \|A_{\Pi, :}\|_1^m = (1 - \mu_1(1))^{-1} = 1849 / 1394 < 1736211 / 1115136 = \|((X^\top X)^{-1})_{\Pi, :}\|_1$ (`neumannSubblockCe_subblock_norm_gt`).
 - **Repair (`WeakRecovery.lean`)**:
   - Lemma 2 (`eq:lm-mu`) itself ($\max_{\boldsymbol{\psi} \in \Psi_{\bar{J}}} \|(X^+)_{\Pi, :} \boldsymbol{\psi}\|_1 < 1$ whenever $\mu_1(l) + \mu_1(n) < 1$) remains true and is proved directly from normal equations and extremal $k$-subset partitioning (`pinvSubblockColL1_lt_one_of_cumulativeCoherence`, `l1OpNorm_pinvRowBlock_lt_one_of_cumulativeCoherence`).
 
@@ -46,21 +48,21 @@ All notes below refer to the compiled LaTeX source of Huiyuan Yu, Jia He, and Ma
     - greedy selection uniquely picks $\{0, 2\}$ instead of $\{0, 1\}$, leaving nonzero residual $(0, 1, 0, 0)$ and failing $\lceil 2 / 2 \rceil = 1$-step recovery (`strongCoherenceCe_unique_max_block`, `strongCoherenceCe_oneStep_failure`).
   - On the $4 \times 3$ sub-dictionary `strongCoherenceCeSubDict` omitting the unused fourth column, both $1 < \rho_2(\boldsymbol{y}_3)$ and $1 < \rho_2^{\mathrm{step}}(\boldsymbol{y}_3, \emptyset)$ hold strictly (`strongCoherenceCeSub_greedyRatios_gt_one`).
 - **Repairs (`StrongCoherence.lean`, `WeakRecovery.lean`)**:
-  - For $c = 1$ (OMP-SR / single-atom BSR), Lemma 3 (`lm-strong-mu`) and Theorem 3 (`eq:thm-strong-mu`) hold verbatim and are proved in `StrongCoherence.lean` (`weakGreedyRatio_lt_one_of_cumulativeCoherence_subset`, `bsr_strong_coherence_recovery_c_one`). For general $c \ge 1$, recovery within $k$ steps holds under `weakGreedyRatio_lt_one` (`bsr_weak_exact_recovery`) and $\mu(2k - 1) < 1$ / $\mu_1(l) + \mu_1(n) < 1$ (`WeakRecovery.lean`).
+  - For $c = 1$ (OMP-SR / single-atom BSR), Lemma 3 (`lm-strong-mu`) and Theorem 3 (`eq:thm-strong-mu`) hold verbatim and are proved in `StrongCoherence.lean` (`weakGreedyRatio_lt_one_of_cumulativeCoherence_subset`, `bsr_strong_coherence_recovery_c_one`), with corresponding single-atom recovery corollaries under $\mu_1(k - 1) + \mu_1(k) < 1$ and $(2k - 1)\mu < 1$ in `WeakRecovery.lean` (`bsr_weak_coherence_recovery_c_one_of_cumulativeCoherence`, `bsr_weak_coherence_recovery_c_one_of_mutualCoherence`). For general $c \ge 1$, multi-step recovery within $k$ iterations holds under per-step $\rho(\boldsymbol{r}_t) < 1$ (`weakGreedyRatio Φ (signalSupport x) r < 1` in `bsr_weak_exact_recovery`), and the single-step implication $\mu_1(l) + \mu_1(n) < 1 \implies \rho(\boldsymbol{r}) < 1$ (`weakGreedyRatio_lt_one_of_cumulativeCoherence`, matching `shorttheory.tex:121-125`) holds for arbitrary $\Gamma$; multi-step $k$-iteration recovery directly from $\mu_1(k - 1) + \mu_1(k) < 1$ or $(2k - 1)\mu < 1$ is restricted to $c = 1$, since for $c \ge 2$ weak steps can select non-optimal atoms and break $n + l \le 2k - 1$.
 
 ## Source & Attribution
 
 - **Title**: *Fast Orthogonal Matching Pursuit through Successive Regression*
 - **Author(s)**: Huiyuan Yu, Jia He, Maggie Cheng
 - **Copyright**: Copyright © 2025 Huiyuan Yu, Jia He, Maggie Cheng (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.00146 (`arXiv:2404.00146v1`); ICPR 2024
+- **Source**: https://arxiv.org/abs/2404.00146 (`arXiv:2404.00146v3`); ICPR 2024
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of the mathematical definitions, algorithms, operation-count comparisons, exact recovery theorems, and noisy sparse-approximation properties in *Fast Orthogonal Matching Pursuit through Successive Regression* (`arXiv:2404.00146v1`, ICPR 2024), formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) strictly inside `namespace Papers.arxiv_2404_00146`.
+This directory contains a complete, `sorry`-free Lean 4 formalization of the mathematical definitions, algorithms, operation-count comparisons, exact recovery theorems, and noisy sparse-approximation properties in *Fast Orthogonal Matching Pursuit through Successive Regression* (`arXiv:2404.00146v3`, ICPR 2024), formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) strictly inside `namespace Papers.arxiv_2404_00146`.
 
 - All mathematical theorems, lemmas, algorithmic equivalences, and complexity bounds from `introduction.tex`, `model.tex`, `shorttheory.tex`, and `appendix.tex` are proved under standard Lean axioms, built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`Matrix.pinv`, `Matrix.colEuclidean`, `Matrix.mutualCoherence`, `Matrix.toEuclideanLin`, `EuclideanSpace`).
 - Discrepancies identified in the literal `z_0 = 1` pseudocode, remainder-step ratio (`c ∤ k`), intermediate Neumann subblock inequality, and `c ≥ 2` strong coherence sufficiency are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`, `Errata.lean`, and `AlgorithmErrata.lean`.
@@ -68,7 +70,6 @@ This directory contains a complete, `sorry`-free Lean 4 formalization of the mat
 
 ## Module Map
 
-- [`Papers/arxiv_2404_00146.lean`](Papers/arxiv_2404_00146/): root export module importing all submodules in `Papers/arxiv_2404_00146/` below.
 - [`Defs.lean`](Papers/arxiv_2404_00146/Defs.lean): dictionary setup (`IsUnitColumnDictionary`), signal support on canonical `EuclideanSpace.l0Norm` / `EuclideanSpace.l1Norm` and `LinearIsometry.piLpExtendByZero`, `(BP)` / `(MOF)` / `(OMP)` / `(Sparse Approximation)` problem formulations, Moore–Penrose least squares (`pinvLeastSquares`), matrix operator norms (`Matrix.l1OpNorm`, `Matrix.linftyOpNorm`), greedy ratios (`strongGreedyRatio`, `stepGreedyRatio`, `weakGreedyRatio`), cumulative coherence (`cumulativeCoherence`), and per-iteration flop bounds (`qrOmpTotalFlops`, `ompSrTotalFlops`).
 - [`Algorithms.lean`](Papers/arxiv_2404_00146/Algorithms.lean): subspace residuals (`bsrResidual`), greedy selectors (`IsOmpGreedyChoice`, `IsBsrGreedyBlock`, `chooseOmpAtom`, `chooseBsrBlock`), trajectory predicates and runners (`ompRun`, `gompRun`), and repaired `OMP-SR` (`ompSrRun`) with equivalence `ompSrRun = ompRun`.
 - [`BsrAlgorithm.lean`](Papers/arxiv_2404_00146/BsrAlgorithm.lean): repaired `BSR` (`bsrRun`) with equivalence `bsrRun = gompRun`, noisy sparse-approximation residual bounds, and literal $\boldsymbol{z}_0 = \mathbf{1}$ pseudocode models (`literalOmpSrRun`, `literalBsrRun`).

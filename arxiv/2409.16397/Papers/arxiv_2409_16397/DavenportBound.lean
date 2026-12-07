@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Wright, "Carmichael numbers and
-   least common multiples of $p-1$", arXiv:2409.16397 (v1), https://arxiv.org/abs/2409.16397.
+   least common multiples of $p-1$", arXiv:2409.16397 (v2), https://arxiv.org/abs/2409.16397.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Papers.arxiv_2409_16397.SmoothConstruction
 (Lemma `\ref{sbounds}`)
 
 This module formalizes Lemma `\ref{sbounds}` of Thomas Wright, *Carmichael numbers and least
-common multiples of $p-1$* (`arXiv:2409.16397v1`, Section 7, lines 325--335):
+common multiples of $p-1$* (`arXiv:2409.16397v2`, Section 7, lines 325--335):
 
 - `davenportConstant_units_modulus_lt_exp`: for sufficiently large $z$,
   $D\bigl((\mathbb{Z}/(L_1 L_2 k_1 k_2)\mathbb{Z})^\times\bigr) < e^z$, combining

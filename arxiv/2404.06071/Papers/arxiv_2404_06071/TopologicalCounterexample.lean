@@ -64,8 +64,7 @@ Specifically, we construct:
 
 ## Source correspondence
 
-- `subfit.tex` (Section 5, `\hypertarget{CompBasedCounterExample}`,
-  lines 1027–1081, and Section 3, lines 466–752):
+- `subfit.tex` (Section 5, lines 1027–1081, and Section 3, lines 466–752):
   - Subspace $X = Y \setminus \{\omega\}$, $P = \{p_0, p_1, \dots\}$, and compactness of $U \cap X$
     for $U \in \mathcal{K}(Y)$ iff $U \neq P_0 \cup \{\omega\}$ for all cofinite $P_0 \subseteq P$
     (lines 1074–1075): `CounterexampleSpaceX`,
@@ -93,7 +92,7 @@ Specifically, we construct:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Topology
 
@@ -114,19 +113,19 @@ abbrev CounterexampleSpaceX : Type := {q : AuxPointY // q ≠ AuxPointY.omega}
 namespace CounterexampleSpaceX
 
 /-- The sequence point `p_n` in `CounterexampleSpaceX`. -/
-def ptP (n : ℕ) : CounterexampleSpaceX := ⟨AuxPointY.p n, nofun⟩
+@[expose] def ptP (n : ℕ) : CounterexampleSpaceX := ⟨AuxPointY.p n, nofun⟩
 
 /-- The point `x` in `CounterexampleSpaceX`. -/
-def ptX : CounterexampleSpaceX := ⟨AuxPointY.x, nofun⟩
+@[expose] def ptX : CounterexampleSpaceX := ⟨AuxPointY.x, nofun⟩
 
 /-- The point `z` in `CounterexampleSpaceX`. -/
-def ptZ : CounterexampleSpaceX := ⟨AuxPointY.z, nofun⟩
+@[expose] def ptZ : CounterexampleSpaceX := ⟨AuxPointY.z, nofun⟩
 
 /-- The point `y` in `CounterexampleSpaceX`. -/
-def ptY : CounterexampleSpaceX := ⟨AuxPointY.y, nofun⟩
+@[expose] def ptY : CounterexampleSpaceX := ⟨AuxPointY.y, nofun⟩
 
 /-- The subset `P = {p_0, p_1, p_2, ...}` of `CounterexampleSpaceX` (`subfit.tex:1074`). -/
-def setP : Set CounterexampleSpaceX := Set.range ptP
+@[expose] def setP : Set CounterexampleSpaceX := Set.range ptP
 
 /-- Unfolding equation for `CounterexampleSpaceX.setP`. -/
 theorem setP_def : setP = Set.range ptP := rfl
@@ -360,7 +359,7 @@ instance instPrespectralSpace : PrespectralSpace CounterexampleSpaceX :=
 
 /-- Explicit bijection `CounterexampleSpaceX ≃ ℕ` sending `ptX ↦ 0`, `ptY ↦ 1`, `ptZ ↦ 2`, and
 `ptP n ↦ n + 3`. -/
-def equivNat : CounterexampleSpaceX ≃ ℕ where
+@[expose] def equivNat : CounterexampleSpaceX ≃ ℕ where
   toFun q := match q.1 with
     | AuxPointY.x => 0
     | AuxPointY.y => 1
@@ -526,21 +525,21 @@ theorem ptZ_notMem_closedPoints : ptZ ∉ closedPoints CounterexampleSpaceX := b
   simp [setP]
 
 /-- The compact open subset `P ∪ {x}` of `CounterexampleSpaceX` (`subfit.tex:1077, 1079`). -/
-def compactOpenPUnionX : TopologicalSpace.CompactOpens CounterexampleSpaceX :=
+@[expose] def compactOpenPUnionX : TopologicalSpace.CompactOpens CounterexampleSpaceX :=
   ⟨⟨setP ∪ {ptX}, isCompact_iff.mpr (Or.inr (Or.inl (Or.inr rfl)))⟩,
     isOpen_iff.mpr ⟨by simp [setP], fun _ ↦ by
       have hemp : {n : ℕ | ptP n ∉ setP ∪ {ptX}} = ∅ := by ext n; simp [setP]
       rw [hemp]; exact Set.finite_empty⟩⟩
 
 /-- The compact open subset `P ∪ {z}` of `CounterexampleSpaceX` (`subfit.tex:1077`). -/
-def compactOpenPUnionZ : TopologicalSpace.CompactOpens CounterexampleSpaceX :=
+@[expose] def compactOpenPUnionZ : TopologicalSpace.CompactOpens CounterexampleSpaceX :=
   ⟨⟨setP ∪ {ptZ}, isCompact_iff.mpr (Or.inr (Or.inr (Or.inl (Or.inr rfl))))⟩,
     isOpen_iff.mpr ⟨by simp [setP], fun _ ↦ by
       have hemp : {n : ℕ | ptP n ∉ setP ∪ {ptZ}} = ∅ := by ext n; simp [setP]
       rw [hemp]; exact Set.finite_empty⟩⟩
 
 /-- The compact open subset `P ∪ {y, z}` of `CounterexampleSpaceX` (`subfit.tex:1079`). -/
-def compactOpenPUnionYZ : TopologicalSpace.CompactOpens CounterexampleSpaceX :=
+@[expose] def compactOpenPUnionYZ : TopologicalSpace.CompactOpens CounterexampleSpaceX :=
   ⟨⟨setP ∪ {ptY, ptZ}, isCompact_iff.mpr (Or.inr (Or.inr (Or.inl (Or.inr (Or.inr rfl)))))⟩,
     isOpen_iff.mpr ⟨fun _ ↦ Or.inr (Or.inr rfl), fun _ ↦ by
       have hemp : {n : ℕ | ptP n ∉ setP ∪ {ptY, ptZ}} = ∅ := by ext n; simp [setP]
@@ -814,8 +813,8 @@ theorem closedPoints_openW_eq :
     rcases r.2 with ⟨n, hn⟩ | h1
     · exact ptP_ne_ptX n (hn.trans hrx)
     · rcases h1 with h1 | h2
-      · rw [hrx] at h1; exact absurd h1 (by decide)
-      · rw [hrx] at h2; exact absurd h2 (by decide)
+      · rw [hrx] at h1; exact absurd h1 ptX_ne_ptY
+      · rw [hrx] at h2; exact absurd h2 (by simp)
   · rw [(Subtype.ext hrz : r = ⟨ptZ, Or.inr (Or.inr rfl)⟩)]
     have hnot : ¬ IsOpen ({(⟨ptZ, Or.inr (Or.inr rfl)⟩ : openW)} : Set openW)ᶜ := by
       intro hopen
@@ -910,7 +909,7 @@ theorem dense_patchTopology_closedPoints_openW :
 end CounterexampleSpaceX
 end SubfitCounterexample
 
-/-- Summary theorem from Section 5 of `arXiv:2404.06071` (`\hypertarget{CompBasedCounterExample}`):
+/-- Summary theorem from Section 5 of `arXiv:2404.06071` (`subfit.tex:1027–1081`):
 there exists a compact, $T_0$, compactly based space `X` covered by two compact open subsets
 `V, W` whose compact-open join-semilattices are join-subfit, whereas `CompactOpens X` is not
 join-subfit and its join-subfit elements do not form an order ideal. -/

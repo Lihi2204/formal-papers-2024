@@ -20,7 +20,7 @@ import PaperLib.Optimization.VariationalAnalysis.ProximalRescaling
 # Unconditional Convergence of PnP-ISTA and PnP-FISTA (Symmetric Denoisers)
 
 This module formalizes the scaled proximal bridge and unconditional objective and iterate
-convergence rates for symmetric PnP-ISTA (`\eqref{eq:pnp-ista}`) and PnP-FISTA from Sections 2,
+convergence rates for symmetric PnP-ISTA (Eq. (3)) and PnP-FISTA from Sections 2,
 4, and 5 of Arghya Sinha and Kunal N. Chaudhury, *"On the Strong Convexity
 of PnP Regularization Using Linear Denoisers"* (`arXiv:2411.01027v1`) using canonical
 `PaperLib` carriers (`Optimization.leastSquaresObj`, `Optimization.convexOn_leastSquaresObj`,
@@ -36,7 +36,7 @@ of PnP Regularization Using Linear Denoisers"* (`arXiv:2411.01027v1`) using cano
   `Papers.arxiv_2411_01027.lowerSemicontinuous_inv_smul_symmDenoiserReg`,
   `Papers.arxiv_2411_01027.convex_epigraph_inv_smul_symmDenoiserReg`,
   `Papers.arxiv_2411_01027.proximalMap_inv_smul_symmDenoiserReg`.
-- Symmetric PnP-ISTA (`\eqref{eq:pnp-ista}`): `Papers.arxiv_2411_01027.pnpIstaStep`,
+- Symmetric PnP-ISTA (Eq. (3)): `Papers.arxiv_2411_01027.pnpIstaStep`,
   `Papers.arxiv_2411_01027.pnpIstaIter`, `Papers.arxiv_2411_01027.pnpIstaIter_eq_proxGradIter`,
   `Papers.arxiv_2411_01027.pnpIsta_suboptimality_le` (`O(1 / k)`),
   `Papers.arxiv_2411_01027.pnpIsta_tendsto_obj`, and
@@ -50,9 +50,9 @@ of PnP Regularization Using Linear Denoisers"* (`arXiv:2411.01027v1`) using cano
 
 ## Source correspondence
 
-- `mansucript.tex`, `\eqref{eq:pnp-ista}` (line 190) and Section 4 (lines 428–438):
+- `mansucript.tex`, Eq. (3) (line 190) and Section 4 (lines 428–438):
   `pnpIstaStep`, `pnpIstaIter`, `pnpFistaState`, `pnpFistaX`, `pnpFistaY`.
-- `mansucript.tex`, Theorem 4.1 (`\label{thm:convg}`, lines 430–433) and Conclusion (line 473):
+- `mansucript.tex`, Theorem 4.1 (lines 430–433) and Conclusion (line 473):
   `pnpIsta_tendsto`, `pnpFista_tendsto`, and inpainting, deblurring, and superresolution
   specializations.
 
@@ -168,7 +168,7 @@ section SymmetricAlgorithms
 
 variable {m n : ℕ}
 
-/-- One PnP-ISTA update step (`\eqref{eq:pnp-ista}`):
+/-- One PnP-ISTA update step (Eq. (3)):
 `x ↦ W (x - γ ∇ℓ_A(x)) = W (x - γ Aᵀ (A x - b))`. -/
 noncomputable def pnpIstaStep (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (W : Matrix (Fin n) (Fin n) ℝ) (γ : ℝ≥0)
@@ -193,7 +193,7 @@ theorem pnpIstaStep_eq_proxGradStep (A : Matrix (Fin m) (Fin n) ℝ)
         (fun z ↦ (((γ : ℝ)⁻¹ : ℝ) : EReal) * symmDenoiserReg W z) γ x := by
   rw [TauCeti.proxGradStep_def, proximalMap_inv_smul_symmDenoiserReg hW hγ, pnpIstaStep_def]
 
-/-- PnP-ISTA iterate sequence (`\eqref{eq:pnp-ista}`): `x_{k+1} = W (x_k - γ ∇ℓ_A(x_k))`. -/
+/-- PnP-ISTA iterate sequence (Eq. (3)): `x_{k+1} = W (x_k - γ ∇ℓ_A(x_k))`. -/
 noncomputable def pnpIstaIter (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (W : Matrix (Fin n) (Fin n) ℝ) (γ : ℝ≥0)
     (x₀ : EuclideanSpace ℝ (Fin n)) : ℕ → EuclideanSpace ℝ (Fin n)
@@ -284,7 +284,7 @@ theorem pnpIsta_tendsto_obj (A : Matrix (Fin m) (Fin n) ℝ)
   have hobj_eq : ∀ u, symmPnPObj A b W (γ : ℝ)⁻¹ u =
       TauCeti.erealCompositeObj
         (Optimization.leastSquaresObj A.toEuclideanLin.toContinuousLinearMap b) ψ u :=
-    fun _ ↦ rfl
+    fun u ↦ by rw [symmPnPObj_def]; rfl
   simp only [hobj_eq]
   have hxStar_dom_W : symmDenoiserReg W xStar ≠ ⊤ := by
     have h0 : symmPnPObj A b W (γ : ℝ)⁻¹ xStar ≤ symmPnPObj A b W (γ : ℝ)⁻¹ 0 := hmin (mem_univ 0)
@@ -580,7 +580,7 @@ theorem pnpFista_tendsto_obj (A : Matrix (Fin m) (Fin n) ℝ)
   have hobj_eq : ∀ u, symmPnPObj A b W (γ : ℝ)⁻¹ u =
       TauCeti.erealCompositeObj
         (Optimization.leastSquaresObj A.toEuclideanLin.toContinuousLinearMap b) ψ u :=
-    fun _ ↦ rfl
+    fun u ↦ by rw [symmPnPObj_def]; rfl
   simp only [hobj_eq]
   have hxStar_dom_W : symmDenoiserReg W xStar ≠ ⊤ := by
     have h0 : symmPnPObj A b W (γ : ℝ)⁻¹ xStar ≤ symmPnPObj A b W (γ : ℝ)⁻¹ 0 := hmin (mem_univ 0)

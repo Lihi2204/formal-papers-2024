@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikola B. Kovachki, Samuel Lanthaler,
-   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v1),
+   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v2),
    https://arxiv.org/abs/2405.15992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ public import Papers.arxiv_2405_15992.FourierModes
 public import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 /-!
-# Fourier Neural Operator Architecture and Layer Bounds for `arXiv:2405.15992v1`
+# Fourier Neural Operator Architecture and Layer Bounds for `arXiv:2405.15992v2`
 
 This module constructs the complex Hermitian-symmetric Fourier Neural Operator (FNO) architecture
 over $L^2((0, 1)^d; \mathbb{R}^{d_c})$ and proves all hidden-layer, recursion, input-Lipschitz,
@@ -56,7 +56,7 @@ and 2207–2502):
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2405.15992v1`):
+* `paper.tex` (`arXiv:2405.15992v2`):
   - Section 3.0.1 (lines 455–537): FNO architecture (`eq:FNO`) and parameter bound (`eq:dtheta`).
   - Appendix E.2 (lines 1732–1746): `lem:fno-Lip`.
   - Appendix E.4 (lines 2207–2502): `lem:fno-hidden` (eqs. `eq:estW`, `eq:estK`, `eq:estSigma`,

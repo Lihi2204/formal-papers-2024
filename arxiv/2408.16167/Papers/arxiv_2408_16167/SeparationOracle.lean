@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youssouf Emine, Alexandre Forel, Idriss
    Malek, Thibaut Vidal, "Free Lunch in the Forest: Functionally-Identical Pruning of Boosted
-   Tree Ensembles", arXiv:2408.16167 (v1), https://arxiv.org/abs/2408.16167. Original paper
+   Tree Ensembles", arXiv:2408.16167 (v2), https://arxiv.org/abs/2408.16167. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 
 Formalizes the separation oracle and its mixed-integer linear programming formulation for additive
 tree ensembles from Section 3.2 and Appendix A.2
-(`sections/a-method.tex`) of Emine, Forel, Malek, and Vidal (`arXiv:2408.16167v1`):
+(`sections/a-method.tex`) of Emine, Forel, Malek, and Vidal (`arXiv:2408.16167v2`):
 
 - Pairwise separation problem, strict-margin original-class formulation, and
   $\varepsilon$-margin formulation, proving certification of global functional identity when no
@@ -68,7 +68,7 @@ tree ensembles from Section 3.2 and Appendix A.2
 ## Source correspondence
 
 Corresponds to `sections/4-oracle.tex` and
-`sections/a-method.tex` (`arXiv:2408.16167v1`):
+`sections/a-method.tex` (`arXiv:2408.16167v2`):
 
 - `\label{subsec:separation-oracle}`, `\label{eq:sep-pair}`: `IsSeparationOracle`,
   `pairSeparationObjective`, `ensemblePredict_ne_of_pairSeparation_pos`,

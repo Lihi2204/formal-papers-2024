@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashok Vardhan Makkuva, Marco Bondaschi,
    Chanakya Ekbote, Adway Girish, Alliot Nagle, Hyeji Kim, Michael Gastpar, "Local to Global:
-   Learning Dynamics and Effect of Initialization for Transformers", arXiv:2406.03072 (v1),
-   https://arxiv.org/abs/2406.03072v1. Original paper copyright (c) 2024 the author(s), licensed
+   Learning Dynamics and Effect of Initialization for Transformers", arXiv:2406.03072 (v2),
+   https://arxiv.org/abs/2406.03072v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -55,10 +55,10 @@ isotropic Gaussian initializations `N(0, σ ^ 2 I_n)` on `EuclideanSpace ℝ (Fi
 
 ## Source correspondence
 
-- `arXiv:2406.03072v1`, `learning_dynamics.tex` (`\label{eq:energy}`, line 17): 2D and 3D
+- `arXiv:2406.03072v2`, `learning_dynamics.tex` (`\label{eq:energy}`, line 17): 2D and 3D
   gradient-flow energy functions, `w = 0` barrier
   limits, saddle energy `E_sad`, and saddle asymptote `g(w)`.
-- `arXiv:2406.03072v1`, `gf_analysis.tex` (`\label{eq:energy1}`, line 162) and
+- `arXiv:2406.03072v2`, `gf_analysis.tex` (`\label{eq:energy1}`, line 162) and
   `proofs_gf_analysis.tex`
   (`\label{app:proofs_gf_analysis}`, lines 17 and 108-117): derivative of `w^2 + sign(w) log |w|`,
   four-part analysis of `f(w) = E(0, w)`, and small-variance Gaussian initialization concentration.

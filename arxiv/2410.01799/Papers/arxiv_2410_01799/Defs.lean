@@ -17,6 +17,7 @@ public import Mathlib.Analysis.Normed.Operator.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.LinearAlgebra.Matrix.Trace
+public import PaperLib.Probability.MatrixSampling.CutNorm
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -535,48 +536,102 @@ theorem frobeniusNorm_sq_rectIndicator {m n : ℕ} (S : Finset (Fin m)) (T : Fin
   rw [frobeniusNorm_sq_eq_frobeniusInner, frobeniusInner_rectIndicator_rectIndicator,
     Finset.inter_self, Finset.inter_self]
 
-/-- The unsigned cut norm `‖A‖_□ = max_{S, T} |∑_{i ∈ S, j ∈ T} A_{i j}|` (Section 2.1). -/
-noncomputable def unsignedCutNorm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
-  Finset.univ.sup' Finset.univ_nonempty fun p : Finset (Fin m) × Finset (Fin n) ↦
-    |∑ i ∈ p.1, ∑ j ∈ p.2, A i j|
+/-- The unsigned cut norm `‖A‖_□ = max_{S, T} |∑_{i ∈ S, j ∈ T} A_{i j}|` (Section 2.1),
+reusing `Matrix.cutNorm` from `PaperLib.Probability.MatrixSampling.CutNorm`. -/
+public abbrev unsignedCutNorm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
+  Matrix.cutNorm A
 
 /-- Every rectangle submatrix sum is bounded in absolute value by `unsignedCutNorm A`. -/
 theorem abs_sum_le_unsignedCutNorm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (S : Finset (Fin m)) (T : Finset (Fin n)) :
     |∑ i ∈ S, ∑ j ∈ T, A i j| ≤ unsignedCutNorm A :=
-  Finset.le_sup' (f := fun p : Finset (Fin m) × Finset (Fin n) ↦
-    |∑ i ∈ p.1, ∑ j ∈ p.2, A i j|) (Finset.mem_univ (S, T))
+  Matrix.abs_sum_submatrix_le_cutNorm A S T
 
 /-- There exists a rectangle `(S, T)` attaining `unsignedCutNorm A`. -/
 theorem exists_eq_unsignedCutNorm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
     ∃ (S : Finset (Fin m)) (T : Finset (Fin n)),
       |∑ i ∈ S, ∑ j ∈ T, A i j| = unsignedCutNorm A := by
+  rw [unsignedCutNorm, Matrix.cutNorm_def]
   obtain ⟨⟨S, T⟩, _, hST⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty
     (fun p : Finset (Fin m) × Finset (Fin n) ↦ |∑ i ∈ p.1, ∑ j ∈ p.2, A i j|)
   exact ⟨S, T, hST.symm⟩
 
 /-- `unsignedCutNorm A` is nonnegative. -/
 theorem unsignedCutNorm_nonneg {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
-    0 ≤ unsignedCutNorm A := by
-  have h := abs_sum_le_unsignedCutNorm A ∅ ∅
-  simpa using h
+    0 ≤ unsignedCutNorm A :=
+  Matrix.cutNorm_nonneg A
 
-/-- The signed cut norm `‖A‖_■ = max_{s ∈ σ(m), t ∈ σ(n)} ⟨s, A t⟩` (Section 2.2). -/
-noncomputable def signedCutNorm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
-  Finset.univ.sup' Finset.univ_nonempty fun p : SignBitset m × SignBitset n ↦
-    signVecToReal p.1 ⬝ᵥ (A *ᵥ signVecToReal p.2)
+/-- Convert a sign bit (`true` for `-1`, `false` for `1`) to `ℤˣ`. -/
+def signBitToUnit (b : Bool) : ℤˣ := if b then -1 else 1
+
+/-- Real coercion of `signBitToUnit` equals `signBitToReal`. -/
+@[simp]
+theorem signBitToUnit_coe (b : Bool) : (signBitToUnit b : ℝ) = signBitToReal b := by
+  cases b <;> simp [signBitToUnit, signBitToReal]
+
+/-- Equivalence between `SignBitset n` (`Fin n → Bool`) and `Fin n → ℤˣ`. -/
+def signBitsetEquivUnits (n : ℕ) : SignBitset n ≃ (Fin n → ℤˣ) where
+  toFun s i := signBitToUnit (s i)
+  invFun u i := decide (u i = -1)
+  left_inv s := by
+    ext i
+    cases h : s i <;> simp [h, signBitToUnit]
+  right_inv u := by
+    ext i
+    rcases Int.units_eq_one_or (u i) with h | h <;> simp [h, signBitToUnit]
+
+/-- Entrywise real coercion of `signBitsetEquivUnits` equals `signVecToReal`. -/
+@[simp]
+theorem signBitsetEquivUnits_apply_coe {n : ℕ} (s : SignBitset n) (i : Fin n) :
+    ((signBitsetEquivUnits n s i : ℤ) : ℝ) = signVecToReal s i := by
+  simp [signBitsetEquivUnits, signBitToUnit_coe, signVecToReal_apply]
+
+/-- The signed cut norm `‖A‖_■ = max_{s ∈ σ(m), t ∈ σ(n)} ⟨s, A t⟩` (Section 2.2),
+reusing `Matrix.linfToL1Norm` from `PaperLib.Probability.MatrixSampling.CutNorm`. -/
+public abbrev signedCutNorm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
+  Matrix.linfToL1Norm A
+
+/-- Characterization of `signedCutNorm A` as a supremum over `SignBitset m × SignBitset n`. -/
+theorem signedCutNorm_eq_sup' {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
+    signedCutNorm A =
+      Finset.univ.sup' Finset.univ_nonempty fun p : SignBitset m × SignBitset n ↦
+        signVecToReal p.1 ⬝ᵥ (A *ᵥ signVecToReal p.2) := by
+  rw [signedCutNorm, Matrix.linfToL1Norm_def]
+  let e : SignBitset m × SignBitset n ≃ (Fin m → ℤˣ) × (Fin n → ℤˣ) :=
+    Equiv.prodCongr (signBitsetEquivUnits m) (signBitsetEquivUnits n)
+  have hval : ∀ p : SignBitset m × SignBitset n,
+      ∑ i : Fin m, ∑ j : Fin n, ((e p).1 i : ℝ) * A i j * ((e p).2 j : ℝ) =
+        signVecToReal p.1 ⬝ᵥ (A *ᵥ signVecToReal p.2) := by
+    intro p
+    simp only [e, Equiv.prodCongr_apply, Prod.map_fst, Prod.map_snd,
+      signBitsetEquivUnits_apply_coe, dotProduct, Matrix.mulVec, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+    ring
+  apply le_antisymm
+  · refine Finset.sup'_le Finset.univ_nonempty _ fun q _ ↦ ?_
+    have hq := Finset.le_sup' (f := fun p : SignBitset m × SignBitset n ↦
+      signVecToReal p.1 ⬝ᵥ (A *ᵥ signVecToReal p.2)) (Finset.mem_univ (e.symm q))
+    have hrew := hval (e.symm q)
+    rw [e.apply_symm_apply] at hrew
+    linarith
+  · refine Finset.sup'_le Finset.univ_nonempty _ fun p _ ↦ ?_
+    have hp := Finset.le_sup' (f := fun q : (Fin m → ℤˣ) × (Fin n → ℤˣ) ↦
+      ∑ i : Fin m, ∑ j : Fin n, (q.1 i : ℝ) * A i j * (q.2 j : ℝ)) (Finset.mem_univ (e p))
+    linarith [hval p]
 
 /-- For all sign bitsets `s, t`, `⟨s, A t⟩ ≤ ‖A‖_■`. -/
 theorem dotProduct_mulVec_le_signedCutNorm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (s : SignBitset m) (t : SignBitset n) :
-    signVecToReal s ⬝ᵥ (A *ᵥ signVecToReal t) ≤ signedCutNorm A :=
-  Finset.le_sup' (f := fun p : SignBitset m × SignBitset n ↦
+    signVecToReal s ⬝ᵥ (A *ᵥ signVecToReal t) ≤ signedCutNorm A := by
+  rw [signedCutNorm_eq_sup']
+  exact Finset.le_sup' (f := fun p : SignBitset m × SignBitset n ↦
     signVecToReal p.1 ⬝ᵥ (A *ᵥ signVecToReal p.2)) (Finset.mem_univ (s, t))
 
 /-- There exist sign bitsets `(s, t)` attaining `signedCutNorm A`. -/
 theorem exists_eq_signedCutNorm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
     ∃ (s : SignBitset m) (t : SignBitset n),
       signVecToReal s ⬝ᵥ (A *ᵥ signVecToReal t) = signedCutNorm A := by
+  rw [signedCutNorm_eq_sup']
   obtain ⟨⟨s, t⟩, _, hst⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty
     (fun p : SignBitset m × SignBitset n ↦ signVecToReal p.1 ⬝ᵥ (A *ᵥ signVecToReal p.2))
   exact ⟨s, t, hst.symm⟩
@@ -596,14 +651,14 @@ theorem abs_dotProduct_mulVec_le_signedCutNorm {m n : ℕ} (A : Matrix (Fin m) (
 theorem signedCutNorm_le_of_forall {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) {C : ℝ}
     (h : ∀ (s : SignBitset m) (t : SignBitset n),
       signVecToReal s ⬝ᵥ (A *ᵥ signVecToReal t) ≤ C) :
-    signedCutNorm A ≤ C :=
-  Finset.sup'_le Finset.univ_nonempty _ fun p _ ↦ h p.1 p.2
+    signedCutNorm A ≤ C := by
+  rw [signedCutNorm_eq_sup']
+  exact Finset.sup'_le Finset.univ_nonempty _ fun p _ ↦ h p.1 p.2
 
 /-- `signedCutNorm A` is always nonnegative. -/
 theorem signedCutNorm_nonneg {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
-    0 ≤ signedCutNorm A := by
-  have h := abs_dotProduct_mulVec_le_signedCutNorm A (fun _ ↦ false) (fun _ ↦ false)
-  exact le_trans (abs_nonneg _) h
+    0 ≤ signedCutNorm A :=
+  Matrix.linfToL1Norm_nonneg A
 
 /-- A width-`w` Frieze–Kannan decomposition `∑ j, d_j · 1_{S_j × T_j}` (Section 2.1). -/
 @[ext]
@@ -676,10 +731,10 @@ theorem SignedCutDecomp.residual_eq_sub {m n w : ℕ} (D : SignedCutDecomp m n w
 `∑ j, c_j · s_j t_jᵀ` (Abstract and Section 2.2). -/
 theorem SignedCutDecomp.matrixForm_eq_approxMatrix {m n w : ℕ} (D : SignedCutDecomp m n w) :
     D.leftMatrix * D.diagMatrix * D.rightMatrixᵀ = D.approxMatrix := by
+  rw [D.approxMatrix_eq_sum]
   ext i k
   simp only [SignedCutDecomp.leftMatrix, SignedCutDecomp.diagMatrix,
-    SignedCutDecomp.rightMatrix, SignedCutDecomp.approxMatrix,
-    Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply,
+    SignedCutDecomp.rightMatrix, Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply,
     Matrix.sum_apply, Matrix.smul_apply, Matrix.vecMulVec_apply, smul_eq_mul,
     Matrix.diagonal_apply, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -886,8 +941,7 @@ def TensorSignedCutDecomp.approxTensor {k : ℕ} {n : Fin k → ℕ} {w : ℕ}
 /-- Explicit sum formula for `TensorSignedCutDecomp.approxTensor`. -/
 theorem TensorSignedCutDecomp.approxTensor_eq_sum {k : ℕ} {n : Fin k → ℕ} {w : ℕ}
     (D : TensorSignedCutDecomp n w) :
-    D.approxTensor = ∑ j : Fin w, D.coeffs j • rankOneSignTensor (D.factors j) := by
-  rw [TensorSignedCutDecomp.approxTensor, tensorDesignOp_apply]
+    D.approxTensor = ∑ j : Fin w, D.coeffs j • rankOneSignTensor (D.factors j) := by rfl
 
 /-- The remainder tensor `r_w = a - ∑ j, c_j · s_j`. -/
 def TensorSignedCutDecomp.residual {k : ℕ} {n : Fin k → ℕ} {w : ℕ}
@@ -903,8 +957,7 @@ theorem TensorSignedCutDecomp.residual_eq_sub {k : ℕ} {n : Fin k → ℕ} {w :
 theorem TensorSignedCutDecomp.sub_residual_eq_sum {k : ℕ} {n : Fin k → ℕ} {w : ℕ}
     (D : TensorSignedCutDecomp n w) (a : Tensor n) :
     a - D.residual a = ∑ j : Fin w, D.coeffs j • rankOneSignTensor (D.factors j) := by
-  rw [TensorSignedCutDecomp.residual, sub_sub_cancel, TensorSignedCutDecomp.approxTensor,
-    tensorDesignOp_apply]
+  rw [D.residual_eq_sub, sub_sub_cancel, D.approxTensor_eq_sum]
 
 /-- The shape `(m, n, 3)` of an `m × n × 3` RGB image tensor (Section 5). -/
 public abbrev RgbShape (m n : ℕ) : Fin 3 → ℕ := ![m, n, 3]

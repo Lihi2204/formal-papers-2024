@@ -38,9 +38,9 @@ public section
 
 section EndToEnd
 
-/-- **Case 1 (diagonal) solves unextended D\Delta^2 pKP (`\eqref{2pKP-1}`), D\Delta^2 pmKP
-(`\eqref{2pmKP-1}`), D\Delta^2 SKP (`\eqref{2SKP}`), and Bilinear D\Delta^2 KP
-(`\eqref{B-DKP-1}`)**. -/
+/-- **Case 1 (diagonal) solves unextended D\Delta^2 pKP (Eq. (2.9)), D\Delta^2 pmKP
+(Eq. (2.11)), D\Delta^2 SKP (Eq. (2.12)), and Bilinear D\Delta^2 KP
+(Eq. (2.13))**. -/
 theorem diag_solves_semiDiscreteKP_and_bilinear {N : ℕ} (p q h₀ r₀ : ℂ)
     (k l eta0 zeta0 : Fin N → ℂ)
     (hp : p ≠ 0) (hq : q ≠ 0)
@@ -125,9 +125,9 @@ theorem diag_solves_semiDiscreteKP_and_bilinear {N : ℕ} (p q h₀ r₀ : ℂ)
       hM hMn hMm hMnm hvn hvnm hw0 hwn,
     bilinearSemiDiscreteKP_eq hcop hsylv hsn hsm hdxr htn htm hdxs hM hMn hMm⟩
 
-/-- **Case 1 (diagonal) solves first-type extended D\Delta^2 pKP (`\eqref{2pKP+SCS1}`),
-D\Delta^2 pmKP (`\eqref{2pmKP-1+scs}`), D\Delta^2 SKP (`\eqref{2SKP+scs=1}`), and Extended Bilinear
-D\Delta^2 KP (`\eqref{2dkpscs}`)**. -/
+/-- **Case 1 (diagonal) solves first-type extended D\Delta^2 pKP (Eq. (2.17)),
+D\Delta^2 pmKP (Eq. (2.19)), D\Delta^2 SKP (Eq. (2.20)), and Extended Bilinear
+D\Delta^2 KP (Eq. (2.24))**. -/
 theorem diag_solves_extFirst_systems {N : ℕ} (p q h₀ r₀ : ℂ)
     (k l eta0 zeta0 : Fin N → ℂ) (CInt c : ℝ → Fin N → ℂ)
     (hC : ∀ i x, HasDerivAt (fun t ↦ CInt t i) (c x i) x)
@@ -311,7 +311,7 @@ theorem diag_solves_extFirst_systems {N : ℕ} (p q h₀ r₀ : ℂ)
     extFirst_bilinear_gaugeNormalized_eq (c := fun a t ↦ c t a) hpq hcop hsylv hCK hCL
       hsn hsm hdxr' htn' htm' hdxs' hM hMn hMm hMnm⟩
 
-/-- **Case 1 (diagonal) solves second-type dressed D\Delta^2 pKP (`\eqref{2pKP+SCS2}`)**. -/
+/-- **Case 1 (diagonal) solves second-type dressed D\Delta^2 pKP (Eq. (2.27))**. -/
 theorem diag_solves_extSecond_pKP {N : ℕ} (p q : ℂ)
     (k l eta0 zeta0 : Fin N → ℂ) (c : Fin N → ℤ → ℂ)
     (hpK : ∀ i, p + k i ≠ 0) (hqK : ∀ i, q + k i ≠ 0)
@@ -362,8 +362,8 @@ theorem diag_solves_extSecond_pKP {N : ℕ} (p q : ℂ)
     diag_dispersion_base p q k l eta0 zeta0 hpK hqK hpL hqL hkl
   exact extSecond_pKP_eq (c := c) hcop hsylv hsn hsm hdxr htn htm hdxs hM hMn hMm hMnm
 
-/-- **Case 2 (Jordan) solves unextended D\Delta^2 pKP (`\eqref{2pKP-1}`) and Bilinear
-D\Delta^2 KP (`\eqref{B-DKP-1}`)**. -/
+/-- **Case 2 (Jordan) solves unextended D\Delta^2 pKP (Eq. (2.9)) and Bilinear
+D\Delta^2 KP (Eq. (2.13))**. -/
 theorem jordan_solves_semiDiscreteKP_and_bilinear (N : ℕ) (p q k₁ l₁ eta0 zeta0 : ℂ)
     (hpK : p + k₁ ≠ 0) (hqK : q + k₁ ≠ 0)
     (hpL : p - l₁ ≠ 0) (hqL : q - l₁ ≠ 0)
@@ -401,7 +401,7 @@ theorem jordan_solves_semiDiscreteKP_and_bilinear (N : ℕ) (p q k₁ l₁ eta0 
     bilinearSemiDiscreteKP_eq hcop hsylv hsn hsm hdxr htn htm hdxs hM hMn hMm⟩
 
 /-- **Case 3 (mixed diagonal + multiple Jordan blocks) solves unextended D\Delta^2 pKP
-(`\eqref{2pKP-1}`) and Bilinear D\Delta^2 KP (`\eqref{B-DKP-1}`)**. -/
+(Eq. (2.9)) and Bilinear D\Delta^2 KP (Eq. (2.13))**. -/
 theorem mixed_solves_semiDiscreteKP_and_bilinear {N : ℕ} (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ)
     (p q : ℂ) (kD lD eta0D zeta0D : Fin N₁ → ℂ) (kJ lJ eta0J zeta0J : Fin S → ℂ)
     (hpKD : ∀ i, p + kD i ≠ 0) (hqKD : ∀ i, q + kD i ≠ 0)

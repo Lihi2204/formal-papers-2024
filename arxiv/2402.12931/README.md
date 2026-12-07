@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2402.12931`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Paper**: Krzysztof A. Krawczyk, *Epstein Semantics: Characterization, Interpolation,
 Undefinability, and (In)Completeness*, Journal of Logic and Computation (2024), DOI:
 `10.1093/logcom/exae027` (`arXiv:2402.12931`, CC BY 4.0).

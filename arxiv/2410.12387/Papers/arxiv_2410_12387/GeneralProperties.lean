@@ -35,7 +35,7 @@ orthogonal exponential sets into maximal orthogonal exponential sets.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.12387v1`): §6 (`\label{thm:coordinate}`,
+* `main.tex` (`arXiv:2410.12387v2`): §6 (`\label{thm:coordinate}`,
   `\label{cor:infinite}`, `\label{eq:axisslab}`, `\label{cor:slab}`, and Zorn's lemma embedding
   on line 915).
 -/

@@ -35,10 +35,10 @@ Formalizes Sections 5.1.1 and 5.2 of Anil Damle, Silke Glas, Alex Townsend, and 
    the factor `1/6` equals `∑_{j=1}^k (m-j+1)(n-j+1)`, so with factor `3` the right-hand side
    coefficient is `1/2`.
 3. Section 5.2 (`§5.2`) similarly omits the exponent `k` on `1 / (2^k √(n - k))` in the CPQR
-   volume lower bound (and the additional `2^{k+1} √(k+1)` constant in the proved bound).
+   volume lower bound.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -456,68 +456,22 @@ structure IsCPQRPivot {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : Partia
     (∑ t ∈ Finset.univ.filter (fun t : Fin k ↦ r.1 ≤ t.1), F.R12 t j' ^ 2) +
       (∑ i : Fin (min m n - k), F.R22 i j' ^ 2) ≤ F.R11 r r ^ 2
 
-private lemma upperTriangular_diag_ne_zero {k : ℕ} {T : Matrix (Fin k) (Fin k) ℝ}
-    (hT : T.IsUpperTriangular) (hdet : IsUnit T.det) (r : Fin k) : T r r ≠ 0 := by
-  rw [Matrix.det_of_isUpperTriangular hT] at hdet
-  exact (Finset.prod_ne_zero_iff.mp hdet.ne_zero) r (Finset.mem_univ r)
-
-private lemma cpqr_block_decomp {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : PartialQR A k) :
-    packBlocks F.hk_min F.hk_n F.R11 F.R12 0 F.R22 =
-      mergeRows F.hk_min (1 : Matrix (Fin k) (Fin k) ℝ) 0 * F.R11 *
-        mergeCols F.hk_n 1 (F.R11⁻¹ * F.R12) +
-        packBlocks F.hk_min F.hk_n 0 0 0 F.R22 := by
-  have hL : mergeRows F.hk_min (1 : Matrix (Fin k) (Fin k) ℝ) 0 * F.R11 =
-      mergeRows F.hk_min F.R11 0 := by
-    ext a b
-    rcases (splitEquiv F.hk_min).symm.surjective a with ⟨a', rfl⟩
-    rw [Matrix.mul_apply]
-    cases a' with
-    | inl a1 =>
-      rw [splitEquiv_symm_inl]
-      have hrow : ∀ s, mergeRows F.hk_min (1 : Matrix (Fin k) (Fin k) ℝ) 0
-          (headEmb F.hk_min a1) s = (1 : Matrix (Fin k) (Fin k) ℝ) a1 s := fun s ↦
-        congrFun (congrFun (mergeRows_submatrix_headEmb F.hk_min _ _) a1) s
-      have hrhs : mergeRows F.hk_min F.R11 0 (headEmb F.hk_min a1) b = F.R11 a1 b :=
-        congrFun (congrFun (mergeRows_submatrix_headEmb F.hk_min F.R11 _) a1) b
-      simp_rw [hrow]; rw [hrhs, ← Matrix.mul_apply, Matrix.one_mul]
-    | inr a2 =>
-      rw [splitEquiv_symm_inr]
-      have hrow : ∀ s, mergeRows F.hk_min (1 : Matrix (Fin k) (Fin k) ℝ) 0
-          (tailEmb F.hk_min a2) s = 0 := fun s ↦
-        congrFun (congrFun (mergeRows_submatrix_tailEmb F.hk_min _ _) a2) s
-      have hrhs : mergeRows F.hk_min F.R11 0 (tailEmb F.hk_min a2) b = 0 :=
-        congrFun (congrFun (mergeRows_submatrix_tailEmb F.hk_min F.R11 _) a2) b
-      simp_rw [hrow, hrhs, zero_mul, Finset.sum_const_zero]
-  rw [hL, mergeRows_mul_mergeCols, Matrix.mul_one, ← Matrix.mul_assoc F.R11,
-    Matrix.mul_nonsing_inv F.R11 F.hR11_det, Matrix.one_mul, Matrix.zero_mul, Matrix.zero_mul]
-  ext a b
-  rcases (splitEquiv F.hk_min).symm.surjective a with ⟨a', rfl⟩
-  rcases (splitEquiv F.hk_n).symm.surjective b with ⟨b', rfl⟩
-  simp only [Matrix.add_apply, packBlocks_def, Matrix.submatrix_apply, Equiv.apply_symm_apply]
-  cases a' <;> cases b' <;> simp
-
-private lemma l2OpNorm_diagonal_inv_le {k : ℕ} (d : Fin k → ℝ) (B : ℝ)
-    (hB : ∀ i, |d i| ≤ B) (hB0 : 0 ≤ B) : l2OpNorm (Matrix.diagonal d) ≤ B := by
-  rw [l2OpNorm_def]
-  refine ContinuousLinearMap.opNorm_le_bound _ hB0 fun x ↦ ?_
-  have hsq : ‖(Matrix.toEuclideanLin (Matrix.diagonal d)) x‖ ^ 2 ≤ (B * ‖x‖) ^ 2 := by
-    rw [mul_pow, PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2, Finset.mul_sum]
-    refine Finset.sum_le_sum fun i _ ↦ ?_
-    have happ : ((Matrix.toEuclideanLin (Matrix.diagonal d)) x).ofLp i = d i * x.ofLp i := by
-      simp [Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec_diagonal]
-    rw [Real.norm_eq_abs, Real.norm_eq_abs, happ, sq_abs, sq_abs, mul_pow]
-    exact mul_le_mul_of_nonneg_right (sq_le_sq' (abs_le.mp (hB i)).1 (abs_le.mp (hB i)).2)
-      (sq_nonneg _)
-  exact (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hB0 (norm_nonneg x))).mp hsq
+private lemma nat_succ_le_four_pow (k : ℕ) : k + 1 ≤ 4 ^ k := by
+  induction k with
+  | zero => decide
+  | succ k ih =>
+    have h4 : 1 ≤ 4 ^ k := Nat.one_le_pow k 4 (by decide)
+    rw [pow_succ]
+    omega
 
 /-- **Repaired CPQR volume lower bound (`§5.2`)**: for `k < n` and any `F : PartialQR A k`
 satisfying `IsCPQRPivot F`,
-`1 / (2^(k + 1) * √((k + 1)(n - k)))^k * ∏ j < k, σ_j(A) ≤ vol(F.selectedCols)`. -/
+`1 / (2^k * √(n - k))^k * ∏ j < k, σ_j(A) ≤ vol(F.selectedCols)`. -/
 theorem cpqr_volume_lower_bound_repaired {m n k : ℕ} (hk_n : k < n)
     {A : Matrix (Fin m) (Fin n) ℝ} (F : PartialQR A k) (hC : IsCPQRPivot F) :
-    (1 / ((2 : ℝ) ^ (k + 1) * Real.sqrt (((k + 1 : ℕ) : ℝ) * ((n - k : ℕ) : ℝ))) ^ k) *
+    (1 / ((2 : ℝ) ^ k * Real.sqrt ((n - k : ℕ) : ℝ)) ^ k) *
       (∏ j : Fin k, Matrix.matrixSingularValue A j.1) ≤ Matrix.matrixVolume F.selectedCols := by
-  have hvol_sel : Matrix.matrixVolume F.selectedCols = Matrix.matrixVolume F.R11 := by
+  have hvol_sel : Matrix.matrixVolume F.selectedCols = |F.R11.det| := by
     have hsq : Matrix.matrixVolume F.selectedCols ^ 2 = F.R11.det ^ 2 := by
       rw [F.selectedCols_eq, Matrix.matrixVolume_sq_eq_det_transpose_mul_self F.hk_m]
       have hQ1 : F.Q1ᵀ * F.Q1 = 1 := by
@@ -529,186 +483,186 @@ theorem cpqr_volume_lower_bound_repaired {m n k : ℕ} (hk_n : k < n)
               simp only [Matrix.transpose_mul, Matrix.mul_assoc]
           _ = F.R11ᵀ * F.R11 := by rw [hQ1, Matrix.mul_one]
       rw [hgr, Matrix.det_mul, Matrix.det_transpose, sq]
-    rw [← Real.sqrt_sq (Matrix.matrixVolume_nonneg _), hsq, Real.sqrt_sq_eq_abs,
-      Matrix.matrixVolume_eq_abs_det]
+    rw [← Real.sqrt_sq (Matrix.matrixVolume_nonneg _), hsq, Real.sqrt_sq_eq_abs]
   by_cases hk0 : k = 0
   · subst hk0
     rw [hvol_sel]
-    simp [Matrix.matrixVolume_eq_one_of_min_eq_zero (min_self 0)]
-  · have hk1 : 1 ≤ k := Nat.pos_of_ne_zero hk0
-    have hnk_pos : 0 < n - k := by omega
-    let d : Fin k → ℝ := fun t ↦ F.R11 t t
-    have hd_ne0 : ∀ t : Fin k, d t ≠ 0 :=
-      fun t ↦ upperTriangular_diag_ne_zero F.hR11_tri F.hR11_det t
-    let Dinv : Matrix (Fin k) (Fin k) ℝ := Matrix.diagonal fun t ↦ (d t)⁻¹
-    let U : Matrix (Fin k) (Fin k) ℝ := Dinv * F.R11
-    let U12 : Matrix (Fin k) (Fin (n - k)) ℝ := Dinv * F.R12
-    have hDinv_diag : Matrix.diagonal d * Dinv = 1 := by
-      dsimp only [Dinv]
-      rw [Matrix.diagonal_mul_diagonal]
-      ext a b
-      by_cases hab : a = b
-      · subst hab; simp [mul_inv_cancel₀ (hd_ne0 _)]
-      · simp [hab]
-    have hU_tri : U.IsUpperUnitriangular := by
-      rw [Matrix.isUpperUnitriangular_def]
-      refine ⟨fun i j hij ↦ ?_, fun i ↦ ?_⟩
-      · have h0 : F.R11 i j = 0 := F.hR11_tri hij
-        simp [U, Dinv, h0]
-      · simp [U, Dinv, d, inv_mul_cancel₀ (hd_ne0 i)]
-    have hU_bd : ∀ i j : Fin k, |U i j| ≤ 1 := fun i j ↦ by
-      simp only [U, Dinv, Matrix.diagonal_mul]
-      by_cases hij : i.1 ≤ j.1
-      · have hsum := hC.hcol_R11 i j hij
-        have hsq : F.R11 i j ^ 2 ≤ d i ^ 2 :=
-          (Finset.single_le_sum (fun t _ ↦ sq_nonneg (F.R11 t j))
-            (Finset.mem_filter.mpr ⟨Finset.mem_univ i, le_rfl⟩)).trans hsum
-        rw [abs_mul, abs_inv]
-        have hle : |F.R11 i j| ≤ |d i| := (sq_le_sq₀ (abs_nonneg _) (abs_nonneg _)).mp
-          (by simpa [sq_abs] using hsq)
-        rw [inv_mul_eq_div]
-        exact div_le_one_of_le₀ hle (abs_nonneg _)
-      · have hlt : j < i := Fin.lt_def.mpr (not_le.mp hij)
-        simp [F.hR11_tri hlt]
-    have hU12_bd : Matrix.entryMaxNorm U12 ≤ 1 := by
-      rw [Matrix.entryMaxNorm_le_iff]
-      refine ⟨zero_le_one, fun i j' ↦ ?_⟩
-      simp only [U12, Dinv, Matrix.diagonal_mul]
-      have hsum := hC.hcol_R12 i j'
-      have hsq : F.R12 i j' ^ 2 ≤ d i ^ 2 := by
-        have h1 : F.R12 i j' ^ 2 ≤
-            ∑ t ∈ Finset.univ.filter (fun t : Fin k ↦ i.1 ≤ t.1), F.R12 t j' ^ 2 :=
-          Finset.single_le_sum (fun t _ ↦ sq_nonneg (F.R12 t j'))
-            (Finset.mem_filter.mpr ⟨Finset.mem_univ i, le_rfl⟩)
-        have h2 : 0 ≤ ∑ r : Fin (min m n - k), F.R22 r j' ^ 2 :=
-          Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-        linarith
-      rw [abs_mul, abs_inv]
-      have hle : |F.R12 i j'| ≤ |d i| := (sq_le_sq₀ (abs_nonneg _) (abs_nonneg _)).mp
-        (by simpa [sq_abs] using hsq)
-      rw [inv_mul_eq_div]
-      exact div_le_one_of_le₀ hle (abs_nonneg _)
-    have hR11_eq : F.R11 = Matrix.diagonal d * U := by
-      dsimp only [U]
-      rw [← Matrix.mul_assoc, hDinv_diag, Matrix.one_mul]
-    have hR11_inv : F.R11⁻¹ = U⁻¹ * Dinv := by
-      refine Matrix.inv_eq_left_inv ?_
-      rw [hR11_eq]
-      calc (U⁻¹ * Dinv) * (Matrix.diagonal d * U)
-          = U⁻¹ * (Dinv * Matrix.diagonal d) * U := by simp only [Matrix.mul_assoc]
-        _ = U⁻¹ * U := by
-            have hinvD : Dinv * Matrix.diagonal d = 1 := by
-              dsimp only [Dinv]
-              rw [Matrix.diagonal_mul_diagonal]
-              ext a b
-              by_cases hab : a = b
-              · subst hab; simp [inv_mul_cancel₀ (hd_ne0 _)]
-              · simp [hab]
-            rw [hinvD, Matrix.mul_one]
-        _ = 1 := Matrix.nonsing_inv_mul U hU_tri.isUnit_det
-    have hR11R12 : F.R11⁻¹ * F.R12 = U⁻¹ * U12 := by
-      rw [hR11_inv, Matrix.mul_assoc]
-    have hfrob_Uinv : frobNorm U⁻¹ ≤ 2 ^ k := by
-      refine (sq_le_sq₀ (frobNorm_nonneg _) (by positivity)).mp ?_
-      rw [frobNorm_sq,
-        show ((2 : ℝ) ^ k) ^ 2 = (4 : ℝ) ^ k by rw [← pow_mul, mul_comm, pow_mul]; norm_num]
-      exact Matrix.sum_sq_inv_le_four_pow_of_isUpperUnitriangular hU_tri hU_bd
-    have hUinv_l2 : l2OpNorm U⁻¹ ≤ 2 ^ k := (l2OpNorm_le_frobNorm _).trans hfrob_Uinv
-    let M_C := 2 ^ k * Real.sqrt ((k : ℝ) * ((n - k : ℕ) : ℝ))
-    have hC_l2 : l2OpNorm (F.R11⁻¹ * F.R12) ≤ M_C := by
-      rw [hR11R12]
-      have hU12_f : frobNorm U12 ≤ Real.sqrt ((k : ℝ) * ((n - k : ℕ) : ℝ)) :=
-        (frobNorm_le_sqrt_mul_entryMaxNorm U12).trans
-          (mul_le_of_le_one_right (Real.sqrt_nonneg _) hU12_bd)
-      exact (l2OpNorm_le_frobNorm _).trans ((frobNorm_mul_le U⁻¹ U12).trans
-        (mul_le_mul hfrob_Uinv hU12_f (frobNorm_nonneg _) (by positivity)))
-    have : Nonempty (Fin k) := ⟨⟨0, hk1⟩⟩
-    obtain ⟨t0, _, ht0⟩ := Finset.exists_min_image Finset.univ (fun t : Fin k ↦ |d t|)
-      Finset.univ_nonempty
-    have ht0_pos : 0 < |d t0| := abs_pos.mpr (hd_ne0 t0)
-    have hR22_l2 : l2OpNorm F.R22 ≤ Real.sqrt ((n - k : ℕ) : ℝ) * |d t0| := by
-      refine (l2OpNorm_le_frobNorm F.R22).trans ?_
-      refine (sq_le_sq₀ (frobNorm_nonneg _) (by positivity)).mp ?_
-      rw [frobNorm_sq, Finset.sum_comm, mul_pow, Real.sq_sqrt (Nat.cast_nonneg _), sq_abs]
-      calc ∑ j' : Fin (n - k), ∑ i : Fin (min m n - k), F.R22 i j' ^ 2
-          ≤ ∑ _ : Fin (n - k), d t0 ^ 2 := Finset.sum_le_sum fun j' _ ↦ by
-            have h1 := hC.hcol_R12 t0 j'
-            have h2 : 0 ≤ ∑ t ∈ Finset.univ.filter (fun t : Fin k ↦ t0.1 ≤ t.1),
-                F.R12 t j' ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-            linarith
-        _ = ((n - k : ℕ) : ℝ) * d t0 ^ 2 := by
-            simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    have hR11_l2 : l2OpNorm F.R11⁻¹ ≤ 2 ^ k / |d t0| := by
-      rw [hR11_inv]
-      have hD_norm : l2OpNorm Dinv ≤ 1 / |d t0| := by
-        refine l2OpNorm_diagonal_inv_le _ (1 / |d t0|) (fun t ↦ ?_) (by positivity)
-        rw [abs_inv, one_div]
-        exact inv_anti₀ ht0_pos (ht0 t (Finset.mem_univ t))
-      calc l2OpNorm (U⁻¹ * Dinv) ≤ l2OpNorm U⁻¹ * l2OpNorm Dinv := l2OpNorm_mul_le _ _
-        _ ≤ 2 ^ k * (1 / |d t0|) :=
-            mul_le_mul hUinv_l2 hD_norm (l2OpNorm_nonneg _) (by positivity)
-        _ = 2 ^ k / |d t0| := by ring
-    let M_gap := 2 ^ k * Real.sqrt ((n - k : ℕ) : ℝ)
-    have hgap : l2OpNorm F.R22 * l2OpNorm F.R11⁻¹ ≤ M_gap := by
-      calc l2OpNorm F.R22 * l2OpNorm F.R11⁻¹
-          ≤ (Real.sqrt ((n - k : ℕ) : ℝ) * |d t0|) * (2 ^ k / |d t0|) :=
-            mul_le_mul hR22_l2 hR11_l2 (l2OpNorm_nonneg _) (by positivity)
-        _ = M_gap := by dsimp [M_gap]; field_simp [ht0_pos.ne']
-    let C := (2 : ℝ) ^ (k + 1) * Real.sqrt (((k + 1 : ℕ) : ℝ) * ((n - k : ℕ) : ℝ))
-    have hC_pos : 0 < C := by positivity
-    have hfac_le : M_gap + Real.sqrt ((1 + (0 : ℝ) ^ 2) * (1 + M_C ^ 2)) ≤ C := by
-      rw [zero_pow two_ne_zero, add_zero, one_mul]
-      have hnk_r : (1 : ℝ) ≤ ((n - k : ℕ) : ℝ) := by exact_mod_cast hnk_pos
-      have h2k_ge : (1 : ℝ) ≤ (2 : ℝ) ^ k := one_le_pow₀ (by norm_num)
-      have hMC2 : M_C ^ 2 = (4 : ℝ) ^ k * (k : ℝ) * ((n - k : ℕ) : ℝ) := by
-        dsimp [M_C]
-        rw [mul_pow, Real.sq_sqrt (by positivity), ← pow_mul, mul_comm k 2, pow_mul]
-        norm_num; ring
-      have h1MC : 1 + M_C ^ 2 ≤ (4 : ℝ) ^ k * (((k + 1 : ℕ) : ℝ) * ((n - k : ℕ) : ℝ)) := by
-        rw [hMC2]
-        have h4k : (1 : ℝ) ≤ (4 : ℝ) ^ k := one_le_pow₀ (by norm_num)
-        have hmul : (1 : ℝ) ≤ (4 : ℝ) ^ k * ((n - k : ℕ) : ℝ) := by nlinarith
-        push_cast; nlinarith
-      have hsqrt_MC : Real.sqrt (1 + M_C ^ 2) ≤
-          (2 : ℝ) ^ k * Real.sqrt (((k + 1 : ℕ) : ℝ) * ((n - k : ℕ) : ℝ)) := by
-        have hre : (4 : ℝ) ^ k * (((k + 1 : ℕ) : ℝ) * ((n - k : ℕ) : ℝ)) =
-            ((2 : ℝ) ^ k) ^ 2 * (((k + 1 : ℕ) : ℝ) * ((n - k : ℕ) : ℝ)) := by
-          rw [← pow_mul, mul_comm k 2, pow_mul]; norm_num
-        rw [hre] at h1MC
-        refine (Real.sqrt_le_sqrt h1MC).trans_eq ?_
-        rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity)]
-      have hgap_le : M_gap ≤
-          (2 : ℝ) ^ k * Real.sqrt (((k + 1 : ℕ) : ℝ) * ((n - k : ℕ) : ℝ)) := by
-        dsimp [M_gap]
-        refine mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt ?_) (by positivity)
-        have h1k : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos k
-        nlinarith
-      calc M_gap + Real.sqrt (1 + M_C ^ 2)
-          ≤ (2 : ℝ) ^ k * Real.sqrt (((k + 1 : ℕ) : ℝ) * ((n - k : ℕ) : ℝ)) +
-              (2 : ℝ) ^ k * Real.sqrt (((k + 1 : ℕ) : ℝ) * ((n - k : ℕ) : ℝ)) :=
-            add_le_add hgap_le hsqrt_MC
-        _ = C := by dsimp [C]; rw [pow_succ]; ring
-    let R := packBlocks F.hk_min F.hk_n F.R11 F.R12 0 F.R22
-    have hB0 : l2OpNorm (0 : Matrix (Fin (min m n - k)) (Fin k) ℝ) ≤ 0 := by simp
+    simp
+  · have hnk_pos : 0 < n - k := by omega
+    let R : Matrix (Fin (min m n)) (Fin n) ℝ :=
+      packBlocks F.hk_min F.hk_n F.R11 F.R12 0 F.R22
     obtain ⟨_, _, _, hR_sv, _, _⟩ := F.partialCholesky_eq
-    have hsv_le : ∀ j : Fin k,
-        Matrix.matrixSingularValue A j.1 ≤ C * Matrix.matrixSingularValue F.R11 j.1 := fun j ↦ by
-      rw [← hR_sv j.1]
-      have hup := leading_sv_upper_of_blockSchur F.hk_min F.hk_n R F.R11 F.hR11_det 0
-        (F.R11⁻¹ * F.R12) F.R22 (cpqr_block_decomp F) hgap hB0 hC_l2 j.2
-      exact hup.trans (mul_le_mul_of_nonneg_right hfac_le (Matrix.matrixSingularValue_nonneg _ _))
+    let C : ℝ := (2 : ℝ) ^ k * Real.sqrt ((n - k : ℕ) : ℝ)
+    have hC_pos : 0 < C := by positivity
+    have hsv_le : ∀ r : Fin k,
+        Matrix.matrixSingularValue A r.1 ≤ C * |F.R11 r r| := fun r ↦ by
+      have hr : r.1 ≤ min m n := r.2.le.trans F.hk_min
+      let E : Matrix (Fin (min m n)) (Fin r.1) ℝ :=
+        Matrix.of fun i t ↦ if i.1 = t.1 then 1 else 0
+      let R_sub : Matrix (Fin r.1) (Fin n) ℝ :=
+        Matrix.of fun t j ↦ R ⟨t.1, t.2.trans_le hr⟩ j
+      let R_top : Matrix (Fin (min m n)) (Fin n) ℝ := E * R_sub
+      have hrank : R_top.rank ≤ r.1 :=
+        (Matrix.rank_mul_le_left E R_sub).trans (by simpa using E.rank_le_card_width)
+      have hsub_eq : ∀ i : Fin (min m n), ∀ j : Fin n,
+          (R - R_top) i j = if r.1 ≤ i.1 then R i j else 0 := fun i j ↦ by
+        rw [Matrix.sub_apply]
+        have htop : R_top i j = if i.1 < r.1 then R i j else 0 := by
+          simp only [R_top, Matrix.mul_apply, E, R_sub, Matrix.of_apply]
+          by_cases hi : i.1 < r.1
+          · rw [ite_eq_left_iff.mpr fun h ↦ absurd hi h]
+            have hsingle : ∀ t ∈ (Finset.univ : Finset (Fin r.1)), t ≠ ⟨i.1, hi⟩ →
+                (if i.1 = t.1 then (1 : ℝ) else 0) * R ⟨t.1, t.2.trans_le hr⟩ j = 0 := by
+              intro t _ ht
+              have hne : i.1 ≠ t.1 := fun h ↦ ht (Fin.ext h.symm)
+              simp [hne]
+            rw [Finset.sum_eq_single ⟨i.1, hi⟩ hsingle (by simp)]
+            simp
+          · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hi]
+            refine Finset.sum_eq_zero fun t _ ↦ ?_
+            have hne : i.1 ≠ t.1 := by have := t.2; omega
+            simp [hne]
+        rw [htop]
+        split_ifs with h1 h2 <;> [omega; simp; simp; omega]
+      have hfrob_sq : frobNorm (R - R_top) ^ 2 ≤ ((n - r.1 : ℕ) : ℝ) * F.R11 r r ^ 2 := by
+        rw [frobNorm_sq, Finset.sum_comm]
+        have hsplit_j : (∑ j : Fin n, ∑ i : Fin (min m n), (R - R_top) i j ^ 2) =
+            (∑ j1 : Fin k, ∑ i : Fin (min m n), (R - R_top) i (headEmb F.hk_n j1) ^ 2) +
+              (∑ j2 : Fin (n - k), ∑ i : Fin (min m n),
+                (R - R_top) i (tailEmb F.hk_n j2) ^ 2) := by
+          rw [← ((splitEquiv F.hk_n).symm.sum_comp fun j ↦
+            ∑ i : Fin (min m n), (R - R_top) i j ^ 2)]
+          simp only [Fintype.sum_sum_type, splitEquiv_symm_inl, splitEquiv_symm_inr]
+        rw [hsplit_j]
+        have hpart1 : (∑ j1 : Fin k, ∑ i : Fin (min m n),
+            (R - R_top) i (headEmb F.hk_n j1) ^ 2) ≤
+            ((k - r.1 : ℕ) : ℝ) * F.R11 r r ^ 2 := by
+          have hcol : ∀ j1 : Fin k,
+              (∑ i : Fin (min m n), (R - R_top) i (headEmb F.hk_n j1) ^ 2) ≤
+                if r.1 ≤ j1.1 then F.R11 r r ^ 2 else 0 := fun j1 ↦ by
+            rw [← ((splitEquiv F.hk_min).symm.sum_comp fun i ↦
+              (R - R_top) i (headEmb F.hk_n j1) ^ 2), Fintype.sum_sum_type]
+            simp only [splitEquiv_symm_inl, splitEquiv_symm_inr]
+            have hbot : ∑ i2 : Fin (min m n - k),
+                (R - R_top) (tailEmb F.hk_min i2) (headEmb F.hk_n j1) ^ 2 = 0 := by
+              refine Finset.sum_eq_zero fun i2 _ ↦ ?_
+              have h0 : R (tailEmb F.hk_min i2) (headEmb F.hk_n j1) = 0 :=
+                congrFun (congrFun (packBlocks_submatrix_tail_head F.hk_min F.hk_n
+                  F.R11 F.R12 0 F.R22) i2) j1
+              rw [hsub_eq, h0]
+              split_ifs <;> norm_num
+            rw [hbot, add_zero]
+            have htop_eq : ∀ i1 : Fin k,
+                (R - R_top) (headEmb F.hk_min i1) (headEmb F.hk_n j1) ^ 2 =
+                  if r.1 ≤ i1.1 then F.R11 i1 j1 ^ 2 else 0 := fun i1 ↦ by
+              have h11 : R (headEmb F.hk_min i1) (headEmb F.hk_n j1) = F.R11 i1 j1 :=
+                congrFun (congrFun (packBlocks_submatrix_head_head F.hk_min F.hk_n
+                  F.R11 F.R12 0 F.R22) i1) j1
+              rw [hsub_eq, h11]
+              simp [headEmb_apply]
+            simp_rw [htop_eq, ← Finset.sum_filter]
+            by_cases hrj : r.1 ≤ j1.1
+            · rw [ite_eq_left_iff.mpr fun h ↦ absurd hrj h]
+              exact hC.hcol_R11 r j1 hrj
+            · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hrj]
+              refine le_of_eq (Finset.sum_eq_zero fun i1 hi1 ↦ ?_)
+              have hri : r.1 ≤ i1.1 := (Finset.mem_filter.mp hi1).2
+              have hlt : j1 < i1 := Fin.lt_def.mpr (by omega)
+              simp [F.hR11_tri hlt]
+          refine (Finset.sum_le_sum fun j1 _ ↦ hcol j1).trans_eq ?_
+          rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+          congr 1
+          have hcard : (Finset.univ.filter fun j1 : Fin k ↦ r.1 ≤ j1.1).card = k - r.1 := by
+            let emb : Fin (k - r.1) ↪ Fin k :=
+              ⟨fun t ↦ ⟨r.1 + t.1, by omega⟩, fun a b h ↦ by
+                have := congrArg Fin.val h
+                exact Fin.ext (by dsimp at this; omega)⟩
+            have himg : (Finset.univ.filter fun j1 : Fin k ↦ r.1 ≤ j1.1) =
+                Finset.univ.image emb := by
+              ext j1
+              simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+              constructor
+              · intro hj1
+                exact ⟨⟨j1.1 - r.1, by omega⟩,
+                  Fin.ext (by change r.1 + (j1.1 - r.1) = j1.1; omega)⟩
+              · rintro ⟨t, rfl⟩
+                change r.1 ≤ r.1 + t.1
+                omega
+            rw [himg, Finset.card_image_of_injective _ emb.injective, Finset.card_fin]
+          rw [hcard]
+        have hpart2 : (∑ j2 : Fin (n - k), ∑ i : Fin (min m n),
+            (R - R_top) i (tailEmb F.hk_n j2) ^ 2) ≤
+            ((n - k : ℕ) : ℝ) * F.R11 r r ^ 2 := by
+          have hcol : ∀ j2 : Fin (n - k),
+              (∑ i : Fin (min m n), (R - R_top) i (tailEmb F.hk_n j2) ^ 2) ≤
+                F.R11 r r ^ 2 := fun j2 ↦ by
+            rw [← ((splitEquiv F.hk_min).symm.sum_comp fun i ↦
+              (R - R_top) i (tailEmb F.hk_n j2) ^ 2), Fintype.sum_sum_type]
+            simp only [splitEquiv_symm_inl, splitEquiv_symm_inr]
+            have htop_eq : ∀ i1 : Fin k,
+                (R - R_top) (headEmb F.hk_min i1) (tailEmb F.hk_n j2) ^ 2 =
+                  if r.1 ≤ i1.1 then F.R12 i1 j2 ^ 2 else 0 := fun i1 ↦ by
+              have h12 : R (headEmb F.hk_min i1) (tailEmb F.hk_n j2) = F.R12 i1 j2 :=
+                congrFun (congrFun (packBlocks_submatrix_head_tail F.hk_min F.hk_n
+                  F.R11 F.R12 0 F.R22) i1) j2
+              rw [hsub_eq, h12]
+              simp [headEmb_apply]
+            have hbot_eq : ∀ i2 : Fin (min m n - k),
+                (R - R_top) (tailEmb F.hk_min i2) (tailEmb F.hk_n j2) ^ 2 =
+                  F.R22 i2 j2 ^ 2 := fun i2 ↦ by
+              have h22 : R (tailEmb F.hk_min i2) (tailEmb F.hk_n j2) = F.R22 i2 j2 :=
+                congrFun (congrFun (packBlocks_submatrix_tail_tail F.hk_min F.hk_n
+                  F.R11 F.R12 0 F.R22) i2) j2
+              rw [hsub_eq, tailEmb_apply, h22]
+              rw [ite_eq_left_iff.mpr fun h ↦ absurd (by omega) h]
+            simp_rw [htop_eq, hbot_eq, ← Finset.sum_filter]
+            exact hC.hcol_R12 r j2
+          refine (Finset.sum_le_sum fun j2 _ ↦ hcol j2).trans_eq ?_
+          simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+        have hsum_nat : ((k - r.1 : ℕ) : ℝ) + ((n - k : ℕ) : ℝ) = ((n - r.1 : ℕ) : ℝ) := by
+          have : k - r.1 + (n - k) = n - r.1 := by have := r.2; omega
+          exact_mod_cast this
+        calc (∑ j1 : Fin k, ∑ i : Fin (min m n), (R - R_top) i (headEmb F.hk_n j1) ^ 2) +
+              (∑ j2 : Fin (n - k), ∑ i : Fin (min m n), (R - R_top) i (tailEmb F.hk_n j2) ^ 2)
+            ≤ ((k - r.1 : ℕ) : ℝ) * F.R11 r r ^ 2 + ((n - k : ℕ) : ℝ) * F.R11 r r ^ 2 :=
+              add_le_add hpart1 hpart2
+          _ = ((n - r.1 : ℕ) : ℝ) * F.R11 r r ^ 2 := by rw [← add_mul, hsum_nat]
+      have hfrob : frobNorm (R - R_top) ≤ Real.sqrt ((n - r.1 : ℕ) : ℝ) * |F.R11 r r| := by
+        refine (sq_le_sq₀ (frobNorm_nonneg _) (by positivity)).mp ?_
+        rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _), sq_abs]
+        exact hfrob_sq
+      have hsqrt_le : Real.sqrt ((n - r.1 : ℕ) : ℝ) ≤ C := by
+        have hnat : n - r.1 ≤ 4 ^ k * (n - k) := by
+          have h1 : n - r.1 ≤ (n - k) + k := by omega
+          have h2 : (n - k) + k ≤ (k + 1) * (n - k) := by
+            nlinarith [hnk_pos]
+          have h3 : (k + 1) * (n - k) ≤ 4 ^ k * (n - k) :=
+            Nat.mul_le_mul_right (n - k) (nat_succ_le_four_pow k)
+          exact h1.trans (h2.trans h3)
+        have hreal : ((n - r.1 : ℕ) : ℝ) ≤ ((2 : ℝ) ^ k) ^ 2 * ((n - k : ℕ) : ℝ) := by
+          have hreal' : ((n - r.1 : ℕ) : ℝ) ≤ (4 : ℝ) ^ k * ((n - k : ℕ) : ℝ) := by
+            exact_mod_cast hnat
+          simpa [show ((2 : ℝ) ^ k) ^ 2 = (4 : ℝ) ^ k by
+            rw [← pow_mul, mul_comm, pow_mul]; norm_num] using hreal'
+        refine (Real.sqrt_le_sqrt hreal).trans_eq ?_
+        rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity)]
+      calc Matrix.matrixSingularValue A r.1
+          = Matrix.matrixSingularValue R r.1 := (hR_sv r.1).symm
+        _ ≤ Matrix.matrixSingularValue (R - R_top) 0 := by
+            simpa using Matrix.matrixSingularValue_le_matrixSingularValue_sub_of_rank_le R hrank 0
+        _ = l2OpNorm (R - R_top) := (l2OpNorm_eq_matrixSingularValue_zero _).symm
+        _ ≤ frobNorm (R - R_top) := l2OpNorm_le_frobNorm _
+        _ ≤ Real.sqrt ((n - r.1 : ℕ) : ℝ) * |F.R11 r r| := hfrob
+        _ ≤ C * |F.R11 r r| := mul_le_mul_of_nonneg_right hsqrt_le (abs_nonneg _)
     have hprod : ∏ j : Fin k, Matrix.matrixSingularValue A j.1 ≤
-        C ^ k * Matrix.matrixVolume F.R11 := by
+        C ^ k * |F.R11.det| := by
       have h1 : ∏ j : Fin k, Matrix.matrixSingularValue A j.1 ≤
-          ∏ j : Fin k, (C * Matrix.matrixSingularValue F.R11 j.1) :=
+          ∏ j : Fin k, (C * |F.R11 j j|) :=
         Finset.prod_le_prod₀ (fun j _ ↦ Matrix.matrixSingularValue_nonneg _ _) fun j _ ↦ hsv_le j
       rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at h1
-      have hvol : Matrix.matrixVolume F.R11 =
-          ∏ j : Fin k, Matrix.matrixSingularValue F.R11 j.1 := by
-        rw [Matrix.matrixVolume_def, ← (finCongr (min_self k)).prod_comp]
-        refine Finset.prod_congr rfl fun j _ ↦ ?_
-        rfl
-      rwa [← hvol] at h1
+      have hdet : |F.R11.det| = ∏ j : Fin k, |F.R11 j j| := by
+        rw [Matrix.det_of_isUpperTriangular F.hR11_tri, Finset.abs_prod]
+      rwa [← hdet] at h1
     have hCk_pos : 0 < C ^ k := pow_pos hC_pos k
     rw [hvol_sel, one_div_mul_eq_div, div_le_iff₀ hCk_pos, mul_comm]
     exact hprod

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhengtang Tan, Shouchuan Zhang,
-   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank $3$ and Rank $2$",
+   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank 3 and Rank 2",
    arXiv:2406.12867 (v1), https://arxiv.org/abs/2406.12867. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,22 +16,22 @@ public import Papers.arxiv_2406_12867.Part3_Rank2AndAppendix
 /-!
 # Cross-Section Synthesis for `arXiv:2406.12867`
 
-Connects Sections 0–4 of Zhengtang Tan and Shouchuan Zhang, *"Classification of quasi-affine
-Generalized Dynkin Diagrams with Rank $3$ and Rank $2$"* (`arXiv:2406.12867v1`):
+Connects Sections 1–5 of Zhengtang Tan and Shouchuan Zhang, *"Classification of quasi-affine
+Generalized Dynkin Diagrams with Rank 3 and Rank 2"* (`arXiv:2406.12867v1`):
 
-1. **Appendix-to-Section-2 seed bridge (`isSection2Rank2Seed_of_classical_or_row6_or_row11`,
+1. **Appendix-to-Section-3 seed bridge (`isSection2Rank2Seed_of_classical_or_row6_or_row11`,
    `appendix_omitted_rank2_isSection2Rank2Seed_examples`)**: shows under standard Lean axioms alone
-   that every rank-2 target class appearing in Section 4 (`Part3_Appendix.lean`)—Classical Types
-   1–7, `GDD 1` of Row 6, and `GDD 1` of Row 11—embeds into Section 2's 39 rank-2 seed families
-   (`IsSection2Rank2Seed`) and, for Classical Types 1–7, into `IsClassicalGDD` via Section 1
+   that every rank-2 target class appearing in Section 5 (`Part3_Appendix.lean`)—Classical Types
+   1–7, `GDD 1` of Row 6, and `GDD 1` of Row 11—embeds into Section 3's 39 rank-2 seed families
+   (`IsSection2Rank2Seed`) and, for Classical Types 1–7, into `IsClassicalGDD` via Section 2
    (`Part1_ClassicalGDD.lean`).
 2. **Unified rank-2 and rank-3 classification (`quasiAffine_rank2_and_rank3_classification`)**:
-   packages the paper's main classification (`main.tex` L45, `\label{Mainrank3}`,
-   `\label{Mainrank2}`) for both quasi-affine generalized Dynkin diagrams and quasi-affine Nichols
-   and braided Lie algebras of rank 2 and rank 3.
-3. **Unconditional non-vacuity and `#8` disproof bundles (`paper_nonvacuity_witnesses`,
-   `paper_source_disproof_summary`)**: packages the standard-Lean-axioms witnesses and all source
-   discrepancy disproofs across Sections 0–3.
+   packages the paper's main classification (Abstract `main.tex` L45, Theorem 3.1, Theorem 4.3)
+   for both quasi-affine generalized Dynkin diagrams and quasi-affine Nichols and braided Lie
+   algebras of rank 2 and rank 3.
+3. **Unconditional non-vacuity and source-discrepancy disproof bundles
+   (`paper_nonvacuity_witnesses`, `paper_source_disproof_summary`)**: packages the
+   standard-Lean-axioms witnesses and all source discrepancy disproofs across Sections 1–4.
 -/
 
 public section
@@ -45,7 +45,7 @@ open PaperLib.NicholsAlgebra.GeneralizedDynkinDiagram
 namespace Papers.arxiv_2406_12867
 
 /-- Every rank-2 GDD in Classical Types 1–7, `GDD 1` of Row 6, or `GDD 1` of Row 11 belongs to
-Heckenberger's Table 1 (`IsRankTwoTableA1GDD`) and hence to Section 2's 39 seed families
+Heckenberger's Table 1 (`IsRankTwoTableA1GDD`) and hence to Section 3's 39 seed families
 (`IsSection2Rank2Seed`), proved under standard Lean axioms alone (`0` megatheorems). -/
 theorem isSection2Rank2Seed_of_classical_or_row6_or_row11 {K : Type*} [Field K] [CharZero K]
     {D : GDD 2 K} (h : IsClassicalType1To7GDD D ∨ IsRow6GDD1 D ∨ IsRow11GDD1 D) :
@@ -57,8 +57,8 @@ theorem isSection2Rank2Seed_of_classical_or_row6_or_row11 {K : Type*} [Field K] 
   · exact Or.inr (Or.inl (isRow6GDD1_iff.mp h6))
   · exact Or.inr (Or.inr (Or.inl (isRow11GDD1_iff.mp h11)))
 
-/-- Cross-section bridge from Section 4 (`Appendix`, `Part3_Appendix.lean`) to Section 1
-(`Lemma 1.1`, `Part1_ClassicalGDD.lean`) and Section 2 (`IsSection2Rank2Seed`,
+/-- Cross-section bridge from Section 5 (`Appendix`, `Part3_Appendix.lean`) to Section 2
+(`Lemma 2.1`, `Part1_ClassicalGDD.lean`) and Section 3 (`IsSection2Rank2Seed`,
 `Part2_Rank3.lean`), proved under standard Lean axioms alone (`0` megatheorems). -/
 theorem appendix_omitted_rank2_isSection2Rank2Seed_examples {K : Type*} [Field K] [CharZero K] :
     (∀ {q : Kˣ}, (q : K) ^ 2 ≠ 1 → (q : K) ^ 3 ≠ 1 →
@@ -99,8 +99,8 @@ theorem appendix_omitted_rank2_isSection2Rank2Seed_examples {K : Type*} [Field K
   · obtain ⟨_, h6⟩ := appendix_cycle_row17_gdd3_omit hζ3
     exact isSection2Rank2Seed_of_classical_or_row6_or_row11 (Or.inr (Or.inl h6))
 
-/-- **Unified Paper Headline Classification (`main.tex` L45, `\label{Mainrank3}`,
-`\label{Mainrank2}`)**: over any characteristic-zero field `K`, packages the complete repaired
+/-- **Unified Paper Headline Classification (Abstract `main.tex` L45, Theorem 3.1,
+Theorem 4.3)**: over any characteristic-zero field `K`, packages the complete repaired
 classifications of quasi-affine rank-2 and rank-3 generalized Dynkin diagrams, Nichols algebras
 `𝔅(V)`, and Nichols braided Lie algebras `𝔏(V)` of diagonal type. -/
 theorem quasiAffine_rank2_and_rank3_classification {K : Type*} [Field K] [CharZero K] :
@@ -145,7 +145,7 @@ theorem quasiAffine_rank2_and_rank3_classification {K : Type*} [Field K] [CharZe
     fun D hc h0 h1 ↦ theorem_3_3_mainrank2_repaired hc h0 h1,
     mainrank2_nichols_and_braidedLie_classification⟩
 
-/-- Unconditional joint non-vacuity witness across Sections 0, 1, 2, and 3 (proved under standard
+/-- Unconditional joint non-vacuity witness across Sections 1, 2, 3, and 4 (proved under standard
 Lean axioms alone, `0` megatheorems). -/
 theorem paper_nonvacuity_witnesses :
     (let u : ℚˣ := Units.mk0 2 (by decide)
@@ -167,7 +167,7 @@ theorem paper_nonvacuity_witnesses :
   exact ⟨h1.1, h1.2.2.2.2.2.2⟩
 
 /-- Consolidated standard-Lean-axioms (`0` megatheorems) witness package of all compiled source
-discrepancy refutations across Sections 1, 2, and 3. -/
+discrepancy refutations across Sections 2, 3, and 4. -/
 theorem paper_source_disproof_summary :
     ((chainAttachRightGDD 2 (-1 : ℚˣ) ∅ (-1) 1).IsConnected ∧
       ¬ IsClassicalGDD (chainAttachRightGDD 2 (-1 : ℚˣ) ∅ (-1) 1) ∧

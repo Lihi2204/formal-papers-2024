@@ -91,7 +91,7 @@ All declarations below live in `namespace Papers.arxiv_2409_06866`.
   `counterexampleCor36Basepoint`, `counterexampleCor36ProperSubset`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory MvPolynomial
 open scoped ENNReal Papers.arxiv_2409_06866
@@ -118,8 +118,8 @@ theorem finrank_restrictDegree_card_sub_one (F : Type*) [Field F] [Fintype F] (n
 
 /-- Over a finite field `F`, polynomial evaluation induces an `F`-linear equivalence between
 `restrictDegree (Fin n) F (Fintype.card F - 1)` and `((Fin n → F) → F)`. -/
-noncomputable def restrictDegreeEvalLinearEquiv (F : Type*) [Field F] [Fintype F] (n : ℕ) :
-    restrictDegree (Fin n) F (Fintype.card F - 1) ≃ₗ[F] ((Fin n → F) → F) := by
+@[expose] noncomputable def restrictDegreeEvalLinearEquiv (F : Type*) [Field F] [Fintype F]
+    (n : ℕ) : restrictDegree (Fin n) F (Fintype.card F - 1) ≃ₗ[F] ((Fin n → F) → F) := by
   let ψ := (evalₗ F (Fin n)).comp (restrictDegree (Fin n) F (Fintype.card F - 1)).subtype
   have hrng : LinearMap.range ψ = ⊤ := by
     rw [LinearMap.range_comp, Submodule.range_subtype]; exact map_restrict_dom_evalₗ F (Fin n)
@@ -183,7 +183,7 @@ end RestrictDegreeEquiv
 section FieldVanishingIdeal
 
 /-- The ideal `(X 0 ^ |F| - X 0, …, X (n - 1) ^ |F| - X (n - 1))` over a finite field `F`. -/
-noncomputable def fieldVanishingIdeal (F : Type*) [Field F] [Fintype F] (n : ℕ) :
+@[expose] noncomputable def fieldVanishingIdeal (F : Type*) [Field F] [Fintype F] (n : ℕ) :
     Ideal (MvPolynomial (Fin n) F) :=
   Ideal.span (Set.range fun i : Fin n ↦ X i ^ Fintype.card F - X i)
 
@@ -270,7 +270,7 @@ end FieldVanishingIdeal
 section MultiEval
 
 /-- Multi-point evaluation `R`-linear map `V →ₗ[R] (Fin r → R)` sending `f` to `eval (p ·) f.1`. -/
-noncomputable def multiEvalLinearMap {R : Type*} [CommSemiring R] {n : ℕ}
+@[expose] noncomputable def multiEvalLinearMap {R : Type*} [CommSemiring R] {n : ℕ}
     (V : Submodule R (MvPolynomial (Fin n) R)) {r : ℕ} (p : Fin r → (Fin n → R)) :
     V →ₗ[R] (Fin r → R) where
   toFun f i := eval (p i) f.1
@@ -563,7 +563,7 @@ section CounterexamplesZMod3
 private instance : Fact (Nat.Prime 3) := ⟨by decide⟩
 
 /-- The `2`-dimensional subspace `{f ∈ (ZMod 3)[X₀]_{≤ 2} | f(0) = 0}` over `ZMod 3`. -/
-noncomputable def basepointCounterexampleSubspace :
+@[expose] noncomputable def basepointCounterexampleSubspace :
     Submodule (ZMod 3) (MvPolynomial (Fin 1) (ZMod 3)) :=
   restrictDegree (Fin 1) (ZMod 3) 2 ⊓ LinearMap.ker (aeval (0 : Fin 1 → ZMod 3)).toLinearMap
 

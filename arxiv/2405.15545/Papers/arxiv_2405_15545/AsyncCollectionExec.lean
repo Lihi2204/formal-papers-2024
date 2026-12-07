@@ -43,7 +43,7 @@ coupon-collector supermartingale and expected wall-clock completion-time theorem
 
 ## Source correspondence
 
-From `neurips_2024.tex` (`arXiv:2405.15545v1`):
+From `neurips_2024.tex` (`arXiv:2405.15545v2`):
 * `\label{algorithm:ga_asynch_main_new}`,
   `\label{algorithm:ga_asynch_main_new_full_diff}`: `BatchCtrlState`, `BatchExecState`,
   `batchCtrlStep`, `batchCtrlPMF`, `batchExecStep`, `batchExecPMF`, `computeBatchAnyExec`,

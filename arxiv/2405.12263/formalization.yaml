@@ -24,7 +24,8 @@ sources:
     year: 2024
     url: "https://arxiv.org/abs/2405.12263v1"
     source_category: "arxiv"
-    arxiv: "2405.12263v1"
+    arxiv: "2405.12263"
+    arxiv_version: "v1"
     submitted_date: "2024-05-20"
     venue: "Proyecciones Journal of Mathematics, Vol. 43, No. 3, pp. 725-741, June 2024"
 

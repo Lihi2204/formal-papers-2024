@@ -27,7 +27,7 @@ and `1 < q`), together with reusable second-moment shift helpers.
 
 ## Source correspondence
 
-From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v3`):
+From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v4`):
 - Proof of Lemma 2 (`\label{lem:2}`, `SLDC_arxiv_v3.tex` L878--964):
   `oneStep_branch_error_bound`.
 

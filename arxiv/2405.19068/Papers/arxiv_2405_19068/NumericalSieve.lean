@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shikhamoni Nath, Arpan Chandra Mazumder,
    Dhiren Kumar Basnet, "Primitive normal pairs with prescribed traces over finite fields",
-   arXiv:2405.19068 (v1), https://arxiv.org/abs/2405.19068. Original paper copyright (c) 2024 the
+   arXiv:2405.19068 (v4), https://arxiv.org/abs/2405.19068. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Section 5 Sieve Estimates and Refutations of the Main Theorem
 
 This module formalizes the remaining Section 5 sieve lemmas and the main-theorem analysis of
-*Primitive normal pairs with prescribed traces over finite fields* (`arXiv:2405.19068v1`), under
+*Primitive normal pairs with prescribed traces over finite fields* (`arXiv:2405.19068v4`), under
 standard Lean axioms:
 
 1. **Refutations of the $\delta = M' / e$ bound**: `not_lemma_delbound` (at $q = 5, m' = 6$) and
@@ -58,7 +58,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.19068v1`):
+* `main.tex` (`arXiv:2405.19068v4`):
   * Theorem `\label{main}` (`main.tex:108-110`): `mainExceptionalPairs`, `not_mainTheorem`,
     `not_mainTheorem_degSum_four`, `standingHypotheses_nonvacuous`.
   * Lemma `\label{kg3}` (`main.tex:408-410`): `not_lemma_kg3`, `lemma_kg3_hypotheses_nonvacuous`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michele Benzi, Daniele La Pegna, Paolo
    Maria Mariano, "Spectra and pseudospectra in the evaluation of material stability in phase
-   field schemes", arXiv:2410.20570 (v1), https://arxiv.org/abs/2410.20570. Original paper
+   field schemes", arXiv:2410.20570 (v3), https://arxiv.org/abs/2410.20570. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `MB_DLP_PMM.tex` (`arXiv:2410.20570v1`), Sections 2–7:
+- `MB_DLP_PMM.tex` (`arXiv:2410.20570v3`), Sections 2–7:
   - Section 2 (`\label{Se2}`, lines 174–216): basic displacement and phase-field kinematics.
   - Section 3 (lines 218–336, Eqs. `\label{IBF}`): observer transformations and
     external/internal power.

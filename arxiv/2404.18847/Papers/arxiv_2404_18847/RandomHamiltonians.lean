@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Gonzalez Avella, Jakub Czartowski,
    Dardo Goyeneche, Karol Życzkowski, "Cyclic measurements and simplified quantum state
-   tomography", arXiv:2404.18847 (v1), https://arxiv.org/abs/2404.18847, DOI:
+   tomography", arXiv:2404.18847 (v4), https://arxiv.org/abs/2404.18847, DOI:
    https://doi.org/10.22331/q-2025-06-04-1763. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -33,7 +33,7 @@ import Papers.arxiv_2404_18847.WelchBound
 
 This module formalizes Section 3.2 (Theorem 26, Eq. (24)) and Appendix F (Eqs. (F1)–(F8)) of
 Gonzalez Avella, Czartowski, Goyeneche, and Życzkowski, *"Cyclic measurements and simplified
-quantum state tomography"* (`arXiv:2404.18847v1`), under standard Lean axioms:
+quantum state tomography"* (`arXiv:2404.18847v4`), under standard Lean axioms:
 
 1. **Random-phase unitary ensemble and normalized $[0, 2\pi)^d$ Lebesgue average**:
    `randomPhaseUnitary`, `randomPhaseUnitary_mem_unitaryGroup`, `randomPhaseUnitary_pow`,
@@ -64,7 +64,7 @@ In `Papers.arxiv_2404_18847`: `randomPhaseUnitary`, `randomPhaseUnitary_mem_unit
 
 ## Source correspondence
 
-- `Paper.tex` (`arXiv:2404.18847v1`), Section 3.2 (`\label{res2}`,
+- `Paper.tex` (`arXiv:2404.18847v4`), Section 3.2 (`\label{res2}`,
   Theorem 26, Eq. (24)) and Appendix F (`\label{app:randH_anyD_proof}`, Eqs. (F1)–(F8)).
 
 ## Formalization Notes
@@ -181,7 +181,7 @@ lemma phaseAvg_def {d : ℕ} (f : (Fin d → ℝ) → ℝ) :
     phaseAvg f = ((2 * Real.pi) ^ d)⁻¹ * ∫ μ in phaseCube d, f μ := by rfl
 
 /-- True average approximation error $\langle\varepsilon\rangle = \frac{d - 1}{2(k + 1)}$
-matching Eq. (F6) and Definition 24 of `arXiv:2404.18847v1`. -/
+matching Eq. (F6) and Definition 24 of `arXiv:2404.18847v4`. -/
 noncomputable def randomPhaseDesignEps (d k : ℕ) : ℝ :=
   ((d : ℝ) - 1) / (2 * ((k : ℝ) + 1))
 
@@ -190,7 +190,7 @@ lemma randomPhaseDesignEps_def (d k : ℕ) :
     randomPhaseDesignEps d k = ((d : ℝ) - 1) / (2 * ((k : ℝ) + 1)) := by rfl
 
 /-- Printed average approximation error $\langle\varepsilon\rangle = \frac{2(d - 1)}{k + 1}$ from
-Eq. (24) and `Paper.tex:1721` of `arXiv:2404.18847v1`. -/
+Eq. (24) and `Paper.tex:1721` of `arXiv:2404.18847v4`. -/
 noncomputable def printedRandomPhaseDesignEps (d k : ℕ) : ℝ :=
   2 * ((d : ℝ) - 1) / ((k : ℝ) + 1)
 

@@ -49,15 +49,14 @@ prisms belongs to `Computability.InP` under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `prisma_polinimial-dmtcs.tex` (`arXiv:2402.06068v1`,
-Section , lines 882–910: Theorem
- and Theorem ).
+Section 7: Theorem 7.1 and Theorem 7.2).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_06068
 
@@ -78,7 +77,7 @@ complements):
 4. star forests with no isolated vertices, at least one vertex of degree at least `2`, and at
    least `3` connected components;
 5. `K_{1,m₁} ⊕g K_{1,m₂}` with `m₁, m₂ ≥ 2` (`IsTwoStarsGeTwo G`). -/
-def IsForbiddenPrismStructure {V : Type*} [Fintype V] (G : SimpleGraph V) : Prop :=
+@[expose] def IsForbiddenPrismStructure {V : Type*} [Fintype V] (G : SimpleGraph V) : Prop :=
   (2 ≤ Fintype.card V ∧ G = ⊤) ∨
   (2 ≤ Fintype.card V ∧ G.IsBipartite ∧ (∃ a : V, G.IsIsolated a) ∧
     EveryNontrivialComponentCompleteBipartite G ∧ ¬ IsIsolatedPlusStar G) ∨
@@ -1156,7 +1155,7 @@ section ComplexityTheorem
 
 /-- Decision language of all finite simple graphs `I : SimpleGraph.FinGraph` whose complementary
 prism `complementaryPrism I.2` admits a `3`-role assignment. -/
-def threeRoleComplementaryPrismFinGraphLanguage : Set SimpleGraph.FinGraph :=
+@[expose] def threeRoleComplementaryPrismFinGraphLanguage : Set SimpleGraph.FinGraph :=
   {I : SimpleGraph.FinGraph | HasKRoleAssignment (complementaryPrism I.2) 3}
 
 theorem threeRoleComplementaryPrismFinGraphLanguage_def :

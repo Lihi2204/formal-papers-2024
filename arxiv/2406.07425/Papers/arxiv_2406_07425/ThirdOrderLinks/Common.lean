@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marianna Euler, Norbert Euler, "On
    2nd-order fully-nonlinear equations with links to 3rd-order fully-nonlinear equations",
-   arXiv:2406.07425 (v1), https://arxiv.org/abs/2406.07425v1, DOI:
+   arXiv:2406.07425 (v2), https://arxiv.org/abs/2406.07425v2, DOI:
    https://doi.org/10.46298/ocnmp.13765. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2406_07425.Defs
 
 This module provides the shared equation templates, recursion-operator templates, linear
 potentialisation link, and second-order jet calculus lemmas used across the Section 3 subcases of
-`arXiv:2406.07425v1` under standard Lean axioms:
+`arXiv:2406.07425v2` under standard Lean axioms:
 
 - `fnThirdOrderG1RHS`: the general Case 1 third-order fully-nonlinear equation (3.1);
 - `negPowVxxRHS`, `powerDiffOp`, and `genThirdOrder`: shared second-order, first-order
@@ -42,7 +42,7 @@ potentialisation link, and second-order jet calculus lemmas used across the Sect
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.07425v1`), Section 3 (lines 719–1035):
+- `main.tex` (`arXiv:2406.07425v2`), Section 3 (lines 719–1035):
   Case 1 (`\label{FN-3rd-order-G1}`, eq. (3.1)) and the common `-v_x^p / v_{xx}` second-order
   and third-order symmetry reduction machinery for Subcases 1.2, 1.3a–c, and Case 2.
 

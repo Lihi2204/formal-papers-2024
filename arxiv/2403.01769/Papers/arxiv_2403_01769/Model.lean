@@ -18,7 +18,7 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 /-!
 # Homogeneous $\nu$-Support Vector Machine: Primal/Dual Models, KKT, Sparsity, and $\nu$-Property
 
-This module formalizes Section 2 (`Preliminaries`) and Lemma 2 (`\label{lemmaNu}`, the
+This module formalizes Section 2 (`Preliminaries`) and Lemma 2 (the
 $\nu$-property of Schölkopf et al. 2000) of Zhiji Yang et al., *A Safe Screening Rule with
 Bi-level Optimization of $\nu$ Support Vector Machine* (`arXiv:2403.01769v1`):
 
@@ -40,7 +40,7 @@ Bi-level Optimization of $\nu$ Support Vector Machine* (`arXiv:2403.01769v1`):
    (including the boundary case $\rho^* = 0$).
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped BigOperators InnerProductSpace
@@ -58,16 +58,16 @@ noncomputable def signedFeature (Φ : X → H) (x : ι → X) (y : ι → ℝ) (
   y i • Φ (x i)
 
 lemma signedFeature_def (Φ : X → H) (x : ι → X) (y : ι → ℝ) (i : ι) :
-    signedFeature Φ x y i = y i • Φ (x i) := rfl
+    signedFeature Φ x y i = y i • Φ (x i) := by rfl
 
 /-- Primal weight vector $w(\alpha) = \sum_{i \in \iota} \alpha_i y_i \Phi(x_i) = Z^\top \alpha$
 recovered from dual variables $\alpha$. -/
-noncomputable def nuSVMPrimalWeight [Fintype ι] (Φ : X → H) (x : ι → X) (y : ι → ℝ)
+@[expose] noncomputable def nuSVMPrimalWeight [Fintype ι] (Φ : X → H) (x : ι → X) (y : ι → ℝ)
     (α : ι → ℝ) : H :=
   ∑ i : ι, α i • signedFeature Φ x y i
 
 lemma nuSVMPrimalWeight_def [Fintype ι] (Φ : X → H) (x : ι → X) (y : ι → ℝ) (α : ι → ℝ) :
-    nuSVMPrimalWeight Φ x y α = ∑ i : ι, α i • signedFeature Φ x y i := rfl
+    nuSVMPrimalWeight Φ x y α = ∑ i : ι, α i • signedFeature Φ x y i := by rfl
 
 lemma nuSVMPrimalWeight_eq_svrDualWeight {H' : Type*} [NormedAddCommGroup H']
     [InnerProductSpace ℝ H'] [Fintype ι] (Φ : X → H') (x : ι → X) (y : ι → ℝ) (α : ι → ℝ) :
@@ -100,7 +100,7 @@ noncomputable def nuSVMGramMatrix (Φ : X → H) (x : ι → X) (y : ι → ℝ)
 
 lemma nuSVMGramMatrix_def (Φ : X → H) (x : ι → X) (y : ι → ℝ) :
     nuSVMGramMatrix Φ x y =
-      Matrix.of fun i j ↦ ⟪signedFeature Φ x y i, signedFeature Φ x y j⟫_ℝ := rfl
+      Matrix.of fun i j ↦ ⟪signedFeature Φ x y i, signedFeature Φ x y j⟫_ℝ := by rfl
 
 @[simp] lemma nuSVMGramMatrix_apply (Φ : X → H) (x : ι → X) (y : ι → ℝ) (i j : ι) :
     nuSVMGramMatrix Φ x y i j = y i * ⟪Φ (x i), Φ (x j)⟫_ℝ * y j := by
@@ -151,19 +151,19 @@ variable {X H ι : Type*} [SeminormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Primal feasibility of $(w, \xi, \rho)$ for the homogeneous $\nu$-SVM problem `(2)`:
 $y_i \langle w, \Phi(x_i) \rangle \ge \rho - \xi_i$, $\rho \ge 0$, and $\xi_i \ge 0$. -/
-def IsNuSVMPrimalFeasible (Φ : X → H) (x : ι → X) (y : ι → ℝ)
+@[expose] def IsNuSVMPrimalFeasible (Φ : X → H) (x : ι → X) (y : ι → ℝ)
     (w : H) (ξ : ι → ℝ) (ρ : ℝ) : Prop :=
   (∀ i : ι, ρ - ξ i ≤ y i * ⟪w, Φ (x i)⟫_ℝ) ∧ 0 ≤ ρ ∧ ∀ i : ι, 0 ≤ ξ i
 
 lemma isNuSVMPrimalFeasible_def (Φ : X → H) (x : ι → X) (y : ι → ℝ)
     (w : H) (ξ : ι → ℝ) (ρ : ℝ) :
     IsNuSVMPrimalFeasible Φ x y w ξ ρ =
-      ((∀ i : ι, ρ - ξ i ≤ y i * ⟪w, Φ (x i)⟫_ℝ) ∧ 0 ≤ ρ ∧ ∀ i : ι, 0 ≤ ξ i) := rfl
+      ((∀ i : ι, ρ - ξ i ≤ y i * ⟪w, Φ (x i)⟫_ℝ) ∧ 0 ≤ ρ ∧ ∀ i : ι, 0 ≤ ξ i) := by rfl
 
 lemma isNuSVMPrimalFeasible_iff {Φ : X → H} {x : ι → X} {y : ι → ℝ}
     {w : H} {ξ : ι → ℝ} {ρ : ℝ} :
     IsNuSVMPrimalFeasible Φ x y w ξ ρ ↔
-      (∀ i : ι, ρ - ξ i ≤ y i * ⟪w, Φ (x i)⟫_ℝ) ∧ 0 ≤ ρ ∧ ∀ i : ι, 0 ≤ ξ i := Iff.rfl
+      (∀ i : ι, ρ - ξ i ≤ y i * ⟪w, Φ (x i)⟫_ℝ) ∧ 0 ≤ ρ ∧ ∀ i : ι, 0 ≤ ξ i := by rfl
 
 /-- The zero triple $(0, 0, 0)$ is always primal feasible for the homogeneous $\nu$-SVM. -/
 theorem isNuSVMPrimalFeasible_zero (Φ : X → H) (x : ι → X) (y : ι → ℝ) :
@@ -179,7 +179,7 @@ noncomputable def nuSVMPrimalObj [Fintype ι] (ν : ℝ) (w : H) (ξ : ι → �
 omit [InnerProductSpace ℝ H] in
 lemma nuSVMPrimalObj_def [Fintype ι] (ν : ℝ) (w : H) (ξ : ι → ℝ) (ρ : ℝ) :
     nuSVMPrimalObj ν w ξ ρ =
-      (1 / 2 : ℝ) * ‖w‖ ^ 2 - ν * ρ + (1 / (Fintype.card ι : ℝ)) * ∑ i : ι, ξ i := rfl
+      (1 / 2 : ℝ) * ‖w‖ ^ 2 - ν * ρ + (1 / (Fintype.card ι : ℝ)) * ∑ i : ι, ξ i := by rfl
 
 omit [InnerProductSpace ℝ H] in
 @[simp] lemma nuSVMPrimalObj_zero [Fintype ι] (ν : ℝ) :
@@ -214,27 +214,27 @@ theorem nuSVMDecisionScore_primalWeight_eq_dual [Fintype ι] (Φ : X → H) (x :
 
 /-- Dual feasibility predicate $\alpha \in \mathcal{A}_\nu$ for $\nu$-SVM `(4)`:
 $\sum_{i=1}^l \alpha_i \ge \nu$ and $0 \le \alpha_i \le 1/l$ for all $i$. -/
-def IsNuSVMDualFeasible [Fintype ι] (ν : ℝ) (α : ι → ℝ) : Prop :=
+@[expose] def IsNuSVMDualFeasible [Fintype ι] (ν : ℝ) (α : ι → ℝ) : Prop :=
   ν ≤ ∑ i : ι, α i ∧ ∀ i : ι, 0 ≤ α i ∧ α i ≤ 1 / (Fintype.card ι : ℝ)
 
 lemma isNuSVMDualFeasible_def [Fintype ι] (ν : ℝ) (α : ι → ℝ) :
     IsNuSVMDualFeasible ν α =
-      (ν ≤ ∑ i : ι, α i ∧ ∀ i : ι, 0 ≤ α i ∧ α i ≤ 1 / (Fintype.card ι : ℝ)) := rfl
+      (ν ≤ ∑ i : ι, α i ∧ ∀ i : ι, 0 ≤ α i ∧ α i ≤ 1 / (Fintype.card ι : ℝ)) := by rfl
 
 lemma isNuSVMDualFeasible_iff [Fintype ι] {ν : ℝ} {α : ι → ℝ} :
     IsNuSVMDualFeasible ν α ↔
-      ν ≤ ∑ i : ι, α i ∧ ∀ i : ι, 0 ≤ α i ∧ α i ≤ 1 / (Fintype.card ι : ℝ) := Iff.rfl
+      ν ≤ ∑ i : ι, α i ∧ ∀ i : ι, 0 ≤ α i ∧ α i ≤ 1 / (Fintype.card ι : ℝ) := by rfl
 
 /-- Dual feasible region $\mathcal{A}_\nu = \{\alpha \mid \mathbf{e}^\top \alpha \ge \nu,
 0 \le \alpha \le 1/l\}$. -/
-def nuSVMDualFeasibleSet (ι : Type*) [Fintype ι] (ν : ℝ) : Set (ι → ℝ) :=
+@[expose] def nuSVMDualFeasibleSet (ι : Type*) [Fintype ι] (ν : ℝ) : Set (ι → ℝ) :=
   {α | IsNuSVMDualFeasible ν α}
 
 lemma nuSVMDualFeasibleSet_def (ι : Type*) [Fintype ι] (ν : ℝ) :
-    nuSVMDualFeasibleSet ι ν = {α | IsNuSVMDualFeasible ν α} := rfl
+    nuSVMDualFeasibleSet ι ν = {α | IsNuSVMDualFeasible ν α} := by rfl
 
 @[simp] lemma mem_nuSVMDualFeasibleSet_iff [Fintype ι] {ν : ℝ} {α : ι → ℝ} :
-    α ∈ nuSVMDualFeasibleSet ι ν ↔ IsNuSVMDualFeasible ν α := Iff.rfl
+    α ∈ nuSVMDualFeasibleSet ι ν ↔ IsNuSVMDualFeasible ν α := by rfl
 
 /-- Monotonicity of $\mathcal{A}_\nu$: when $\nu_0 \le \nu_1$, $\mathcal{A}_{\nu_1} \subseteq
 \mathcal{A}_{\nu_0}$. -/
@@ -288,7 +288,7 @@ noncomputable def nuSVMDualObj [Fintype ι] (Φ : X → H) (x : ι → X) (y : �
   (1 / 2 : ℝ) * (α ⬝ᵥ ((nuSVMGramMatrix Φ x y) *ᵥ α))
 
 lemma nuSVMDualObj_def [Fintype ι] (Φ : X → H) (x : ι → X) (y : ι → ℝ) (α : ι → ℝ) :
-    nuSVMDualObj Φ x y α = (1 / 2 : ℝ) * (α ⬝ᵥ ((nuSVMGramMatrix Φ x y) *ᵥ α)) := rfl
+    nuSVMDualObj Φ x y α = (1 / 2 : ℝ) * (α ⬝ᵥ ((nuSVMGramMatrix Φ x y) *ᵥ α)) := by rfl
 
 lemma nuSVMDualObj_eq_qpObj [Fintype ι] (Φ : X → H) (x : ι → X) (y : ι → ℝ) (α : ι → ℝ) :
     nuSVMDualObj Φ x y α = Optimization.qpObj (nuSVMGramMatrix Φ x y) 0 α := by
@@ -302,7 +302,7 @@ theorem nuSVMDualObj_eq_half_norm_sq [Fintype ι] (Φ : X → H) (x : ι → X) 
 
 /-- Global dual optimality $\alpha^* \in \arg\min_{\alpha \in \mathcal{A}_\nu} F(\alpha)$
 `(4)`. -/
-def IsNuSVMDualOpt [Fintype ι] (Φ : X → H) (x : ι → X) (y : ι → ℝ) (ν : ℝ)
+@[expose] def IsNuSVMDualOpt [Fintype ι] (Φ : X → H) (x : ι → X) (y : ι → ℝ) (ν : ℝ)
     (αStar : ι → ℝ) : Prop :=
   IsNuSVMDualFeasible ν αStar ∧
     ∀ α, IsNuSVMDualFeasible ν α → nuSVMDualObj Φ x y αStar ≤ nuSVMDualObj Φ x y α
@@ -507,7 +507,7 @@ noncomputable def supportVectorIndexSet (αStar : ι → ℝ) : Finset ι :=
     i ∈ supportVectorIndexSet αStar ↔ αStar i ≠ 0 := by
   simp [supportVectorIndexSet]
 
-/-- Lemma 2 (`\label{lemmaNu}`, $\nu$-property, Schölkopf et al. 2000, Eq. `(19)`):
+/-- Lemma 2 ($\nu$-property, Schölkopf et al. 2000, Eq. `(19)`):
 for any KKT optimal solution of $\nu$-SVM with $\nu \ge 0$,
 $$\frac{|\mathcal{M}|}{l} \le \nu \le \frac{|\mathcal{S}|}{l},$$
 where $\mathcal{S} = \{i \mid \alpha_i^* \ne 0\}$ and $\mathcal{M} = \{i \mid y_i \langle w^*,

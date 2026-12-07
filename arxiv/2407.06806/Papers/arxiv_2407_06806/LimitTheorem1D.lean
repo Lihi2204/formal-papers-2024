@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
 # One-Dimensional Fubini-Type Limit Theorem and Applications
 
-Formalization of `\label{thm:LTMA}` (`main.tex` L218–222) and Section 3 Parts (2), (4) for
+Formalization of Theorem 1 (`main.tex` L218–222) and Section 3 Parts (2), (4) for
 `arXiv:2407.06806`: arbitrary-process FDD transfer (`identDistrib_samplePathIntegralReal_of_fdd`),
 canonical Poisson-integral Fubini (`samplePathIntegralReal_idMovingAverageRealJoint_ae_eq`),
 weak convergence (`tendstoInDistribution_samplePathIntegralReal`), and applications to the
@@ -561,7 +561,7 @@ theorem charFun_samplePathIntegralReal_idMovingAverageRealJoint
 
 end CanonicalFubini
 
-/-! ### 3. One-dimensional Fubini-type limit theorem (`\label{thm:LTMA}`) -/
+/-! ### 3. One-dimensional Fubini-type limit theorem (Theorem 1) -/
 
 section LimitTheorem1D
 
@@ -691,7 +691,7 @@ private lemma tendsto_charFun_samplePathIntegralReal {ν : Measure ℝ} [SigmaFi
   rw [hsplit, integral_add (f := fun p ↦ u₁ T p + u₂ p) ((hu₁_int T).add hu₂_int)
     (hcross_int T), integral_add (hu₁_int T) hu₂_int, hshift_eq T]
 
-/-- **Repaired Theorem 1 (`\label{thm:LTMA}`, `main.tex` L218–222)**: for `g ∈ W^{1,1}(ℝ)`,
+/-- **Repaired Theorem 1 (`main.tex` L218–222)**: for `g ∈ W^{1,1}(ℝ)`,
 `f =ᵐ g'`, `∫ |y| ν(dy) < ∞`, and `X` matching FDDs of `idMovingAverageReal`, `S_{T, l}`
 converges weakly as `T → +∞` to `cornerLimitFieldReal ν g l` on `twoEndpointLimitMeasure ν`. -/
 theorem tendstoInDistribution_samplePathIntegralReal {ν : Measure ℝ} [SigmaFinite ν]

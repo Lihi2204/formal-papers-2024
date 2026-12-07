@@ -56,7 +56,7 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-- Section IV-B (`arXiv:2409.05025v1`, line 594, after Eq. (16) `\label{eq:longterm_cost_maql}`)
+- Section IV-B (`arXiv:2409.05025v1`, line 594, after Eq. (16))
   computes the period-reduced slot index as
   $\zeta = t\,\mathbf{1}\{t < T\} + \mathrm{mod}(t, T)\,\mathbf{1}\{t \ge T\}$, while
   simultaneously requiring $1 \le \zeta \le T$. Whenever $t \ge T$ is a multiple of $T$, that
@@ -66,7 +66,7 @@ standard Lean axioms.
   (`islActive_periodSlot`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_05025
 
@@ -106,19 +106,20 @@ def islIndicator (L : PeriodicLink) (t : ℕ) : ℕ :=
 
 /-- Unfolding formula for `islIndicator`. -/
 lemma islIndicator_def (L : PeriodicLink) (t : ℕ) :
-    islIndicator L t = if L.active t then 1 else 0 :=
-  rfl
+    islIndicator L t = if L.active t then 1 else 0 := by rfl
 
 /-- Every value of `islIndicator` is at most $1$. -/
 @[simp]
 lemma islIndicator_le_one (L : PeriodicLink) (t : ℕ) : islIndicator L t ≤ 1 := by
   unfold islIndicator
+  have _ := L.active t
   split_ifs <;> omega
 
 /-- Every value of `islIndicator` belongs to $\{0, 1\}$. -/
 lemma islIndicator_eq_zero_or_one (L : PeriodicLink) (t : ℕ) :
     islIndicator L t = 0 ∨ islIndicator L t = 1 := by
   unfold islIndicator
+  have _ := L.active t
   split_ifs <;> simp
 
 /-- `islIndicator L t` equals $1$ if and only if the link is active at slot $t$. -/
@@ -126,21 +127,21 @@ lemma islIndicator_eq_zero_or_one (L : PeriodicLink) (t : ℕ) :
 lemma islIndicator_eq_one_iff (L : PeriodicLink) (t : ℕ) :
     islIndicator L t = 1 ↔ L.active t := by
   unfold islIndicator
-  split_ifs with h <;> simp [h]
+  cases L.active t <;> simp
 
 /-- `islIndicator L t` equals $0$ if and only if the link is inactive at slot $t$. -/
 @[simp, grind =]
 lemma islIndicator_eq_zero_iff (L : PeriodicLink) (t : ℕ) :
     islIndicator L t = 0 ↔ ¬ L.active t := by
   unfold islIndicator
-  split_ifs with h <;> simp [h]
+  cases L.active t <;> simp
 
 /-- `islIndicator L t` is strictly positive if and only if the link is active at slot $t$. -/
 @[simp]
 lemma islIndicator_pos_iff (L : PeriodicLink) (t : ℕ) :
     0 < islIndicator L t ↔ L.active t := by
   unfold islIndicator
-  split_ifs with h <;> simp [h]
+  cases L.active t <;> simp
 
 /-- Periodicity of `islIndicator` from time slot $1$ onward. -/
 lemma islIndicator_add_period (L : PeriodicLink) {t : ℕ} (ht : 1 ≤ t) :
@@ -149,7 +150,7 @@ lemma islIndicator_add_period (L : PeriodicLink) {t : ℕ} (ht : 1 ≤ t) :
 
 /-- Canonical square-wave periodic link activity that is active for `activeDur` consecutive
 slots every `period` slots starting at `startSlot`. -/
-def periodicWindowActive (startSlot activeDur period t : ℕ) : Bool :=
+@[expose] def periodicWindowActive (startSlot activeDur period t : ℕ) : Bool :=
   decide ((t + period - startSlot % period) % period < activeDur)
 
 /-- Unfolding formula for `periodicWindowActive`. -/
@@ -243,7 +244,7 @@ lemma card_active_in_period (startSlot activeDur period a : ℕ)
 
 /-- Bundle `periodicWindowActive` into a `PeriodicLink` given `activeDur ≤ period` and
 `0 < period`. -/
-def periodicWindowLink (startSlot activeDur period : ℕ) (hactive : activeDur ≤ period)
+@[expose] def periodicWindowLink (startSlot activeDur period : ℕ) (hactive : activeDur ≤ period)
     (hperiod : 0 < period) : PeriodicLink where
   activeDur := activeDur
   period := period
@@ -280,7 +281,7 @@ lemma fig1Link_active_seven : fig1Link.active 7 = true := by decide
 
 /-- Two-slot periodic ISL schedule with active duration $1$, period $2$, and initial inactive
 slot $1$. -/
-def ex2Link : PeriodicLink :=
+@[expose] def ex2Link : PeriodicLink :=
   periodicWindowLink 2 1 2 (by decide) (by decide)
 
 /-- Slot $1$ is inactive in `ex2Link`. -/
@@ -296,7 +297,7 @@ lemma ex2Link_active_three : ex2Link.active 3 = false := by decide
 lemma ex2Link_active_four : ex2Link.active 4 = true := by decide
 
 /-- Always-active self-link schedule with active duration $1$ and period $1$. -/
-def selfLink : PeriodicLink where
+@[expose] def selfLink : PeriodicLink where
   activeDur := 1
   period := 1
   active := fun _ ↦ true
@@ -335,7 +336,7 @@ lemma LSNLinkGraph.active_symm {V : ℕ} (G : LSNLinkGraph V) (u v : Fin V) (t :
   G.symm_active u v t
 
 /-- Global system connectivity period $T = \mathrm{lcm}_{u,v} T_{u,v}$. -/
-def networkPeriod {V : ℕ} (G : LSNLinkGraph V) : ℕ :=
+@[expose] def networkPeriod {V : ℕ} (G : LSNLinkGraph V) : ℕ :=
   Finset.univ.lcm (fun p : Fin V × Fin V ↦ (G.links p.1 p.2).period)
 
 /-- Unfolding formula for `networkPeriod`. -/
@@ -345,8 +346,9 @@ lemma networkPeriod_def {V : ℕ} (G : LSNLinkGraph V) :
 
 /-- Every pairwise link period divides `networkPeriod G`. -/
 lemma period_dvd_networkPeriod {V : ℕ} (G : LSNLinkGraph V) (u v : Fin V) :
-    (G.links u v).period ∣ networkPeriod G :=
-  Finset.dvd_lcm (Finset.mem_univ (u, v))
+    (G.links u v).period ∣ networkPeriod G := by
+  rw [networkPeriod_def G]
+  exact Finset.dvd_lcm (Finset.mem_univ (u, v))
 
 /-- `networkPeriod G` is strictly positive for every `LSNLinkGraph G`. -/
 lemma networkPeriod_pos {V : ℕ} (G : LSNLinkGraph V) :
@@ -387,7 +389,7 @@ lemma islIndicator_add_networkPeriod {V : ℕ} (G : LSNLinkGraph V) (u v : Fin V
 
 /-- One-based slot index $\zeta \in \{1, \ldots, T\}$ corresponding to time slot $t \ge 1$ modulo
 period $T > 0$ (returning $0$ when $T = 0$). -/
-def periodSlot (T t : ℕ) : ℕ :=
+@[expose] def periodSlot (T t : ℕ) : ℕ :=
   if T = 0 then 0 else ((t - 1) % T) + 1
 
 /-- Unfolding formula for `periodSlot`. -/
@@ -473,7 +475,8 @@ lemma ServiceChain.length_pos {V F_cnt : ℕ} (chain : ServiceChain V F_cnt) :
   List.length_pos_of_ne_nil chain.vnfs_nonempty
 
 /-- The finite set $\mathbb{S}_h$ of VNF types occurring in `chain`. -/
-def ServiceChain.vnfSet {V F_cnt : ℕ} (chain : ServiceChain V F_cnt) : Finset (Fin F_cnt) :=
+@[expose] def ServiceChain.vnfSet {V F_cnt : ℕ} (chain : ServiceChain V F_cnt) :
+    Finset (Fin F_cnt) :=
   chain.vnfs.toFinset
 
 /-- Unfolding formula for `ServiceChain.vnfSet`. -/
@@ -484,8 +487,9 @@ lemma ServiceChain.vnfSet_def {V F_cnt : ℕ} (chain : ServiceChain V F_cnt) :
 /-- Membership characterization for `ServiceChain.vnfSet`. -/
 @[simp, grind =]
 lemma ServiceChain.mem_vnfSet_iff {V F_cnt : ℕ} (chain : ServiceChain V F_cnt) (F : Fin F_cnt) :
-    F ∈ chain.vnfSet ↔ F ∈ chain.vnfs :=
-  List.mem_toFinset
+    F ∈ chain.vnfSet ↔ F ∈ chain.vnfs := by
+  rw [ServiceChain.vnfSet_def chain]
+  exact List.mem_toFinset
 
 /-- Every `ServiceChain` has a nonempty VNF set $\mathbb{S}_h$. -/
 lemma ServiceChain.vnfSet_nonempty {V F_cnt : ℕ} (chain : ServiceChain V F_cnt) :
@@ -544,7 +548,7 @@ instance (spec : LSNSpec) : NeZero spec.sfcCount := ⟨spec.sfcCount_pos.ne'⟩
 
 /-- Largest end-to-end delay tolerance $K = \max_{h \in \mathbb{H}} D_h$ across all supported
 SFCs in `spec`. -/
-def LSNSpec.maxDelayTol (spec : LSNSpec) : ℕ :=
+@[expose] def LSNSpec.maxDelayTol (spec : LSNSpec) : ℕ :=
   Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, spec.sfcCount_pos⟩⟩)
     (fun h ↦ (spec.chains h).delayTol)
 
@@ -577,18 +581,16 @@ lemma isArrivalDist_def (spec : LSNSpec) :
     IsArrivalDist spec =
       (spec.reqProb ∈ Set.Icc 0 1 ∧
         ProbabilityTheory.IsProbDist spec.requesterProb ∧
-        ProbabilityTheory.IsProbDist spec.sfcProb) :=
-  rfl
+        ProbabilityTheory.IsProbDist spec.sfcProb) := by rfl
 
 /-- Characterization of `IsArrivalDist` in terms of $\mu \in [0, 1]$ and finite probability
 distributions $\mu^r$ and $\mu^s$. -/
-@[simp, grind =]
+@[grind =]
 lemma isArrivalDist_iff (spec : LSNSpec) :
     IsArrivalDist spec ↔
       spec.reqProb ∈ Set.Icc 0 1 ∧
         ProbabilityTheory.IsProbDist spec.requesterProb ∧
-        ProbabilityTheory.IsProbDist spec.sfcProb :=
-  Iff.rfl
+        ProbabilityTheory.IsProbDist spec.sfcProb := by rfl
 
 /-- Under `IsArrivalDist spec`, the arrival probability $\mu$ is nonnegative. -/
 lemma IsArrivalDist.reqProb_nonneg {spec : LSNSpec} (h : IsArrivalDist spec) :
@@ -616,7 +618,7 @@ section Examples
 
 /-- Two-satellite LSN specification with $V = 2$, $F = 2$, $H = 1$, always-active links, and
 disjoint cached VNFs $\{0\}$ on satellite $0$ and $\{1\}$ on satellite $1$. -/
-noncomputable def ex1LSNSpec : LSNSpec where
+@[expose] noncomputable def ex1LSNSpec : LSNSpec where
   satCount := 2
   satCount_pos := by decide
   vnfCount := 2
@@ -645,74 +647,74 @@ noncomputable def ex1LSNSpec : LSNSpec where
   penaltyCost := 100
 
 /-- Satellite $0$ caches `{0}` in `ex1LSNSpec`. -/
-lemma ex1LSNSpec_cached_zero : ex1LSNSpec.cached 0 = {0} := rfl
+lemma ex1LSNSpec_cached_zero : ex1LSNSpec.cached 0 = {0} := by rfl
 
 /-- Satellite $1$ caches `{1}` in `ex1LSNSpec`. -/
-lemma ex1LSNSpec_cached_one : ex1LSNSpec.cached 1 = {1} := rfl
+lemma ex1LSNSpec_cached_one : ex1LSNSpec.cached 1 = {1} := by rfl
 
 /-- `ex1LSNSpec` has $2$ satellites. -/
-lemma ex1LSNSpec_satCount : ex1LSNSpec.satCount = 2 := rfl
+lemma ex1LSNSpec_satCount : ex1LSNSpec.satCount = 2 := by rfl
 
 /-- `ex1LSNSpec` has $2$ VNF types. -/
-lemma ex1LSNSpec_vnfCount : ex1LSNSpec.vnfCount = 2 := rfl
+lemma ex1LSNSpec_vnfCount : ex1LSNSpec.vnfCount = 2 := by rfl
 
 /-- `ex1LSNSpec` has $1$ SFC type. -/
-lemma ex1LSNSpec_sfcCount : ex1LSNSpec.sfcCount = 1 := rfl
+lemma ex1LSNSpec_sfcCount : ex1LSNSpec.sfcCount = 1 := by rfl
 
 /-- Every satellite in `ex1LSNSpec` has computational capacity $2$. -/
-lemma ex1LSNSpec_compCap (v : Fin ex1LSNSpec.satCount) : ex1LSNSpec.compCap v = 2 := rfl
+lemma ex1LSNSpec_compCap (v : Fin ex1LSNSpec.satCount) : ex1LSNSpec.compCap v = 2 := by rfl
 
 /-- Every satellite in `ex1LSNSpec` has storage capacity $2$. -/
-lemma ex1LSNSpec_storCap (v : Fin ex1LSNSpec.satCount) : ex1LSNSpec.storCap v = 2 := rfl
+lemma ex1LSNSpec_storCap (v : Fin ex1LSNSpec.satCount) : ex1LSNSpec.storCap v = 2 := by rfl
 
 /-- Every ISL in `ex1LSNSpec` is `selfLink`. -/
 lemma ex1LSNSpec_graph_links (u v : Fin ex1LSNSpec.satCount) :
-    ex1LSNSpec.graph.links u v = selfLink := rfl
+    ex1LSNSpec.graph.links u v = selfLink := by rfl
 
 /-- The SFC in `ex1LSNSpec` has length $2$. -/
 lemma ex1LSNSpec_chains_length (h : Fin ex1LSNSpec.sfcCount) :
-    (ex1LSNSpec.chains h).vnfs.length = 2 := rfl
+    (ex1LSNSpec.chains h).vnfs.length = 2 := by rfl
 
 /-- The VNF type indices of the SFC in `ex1LSNSpec` are `[0, 1]`. -/
 lemma ex1LSNSpec_chains_vnfs_val (h : Fin ex1LSNSpec.sfcCount) :
-    (ex1LSNSpec.chains h).vnfs.map Fin.val = [0, 1] := rfl
+    (ex1LSNSpec.chains h).vnfs.map Fin.val = [0, 1] := by rfl
 
 /-- The delay tolerance of the SFC in `ex1LSNSpec` is $4$. -/
 lemma ex1LSNSpec_chains_delayTol (h : Fin ex1LSNSpec.sfcCount) :
-    (ex1LSNSpec.chains h).delayTol = 4 := rfl
+    (ex1LSNSpec.chains h).delayTol = 4 := by rfl
 
 /-- Each VNF of `ex1LSNSpec` has unit computational demand. -/
 lemma ex1LSNSpec_chains_compReq (h : Fin ex1LSNSpec.sfcCount)
     (f : Fin (ex1LSNSpec.chains h).vnfs.length) :
-    (ex1LSNSpec.chains h).compReq f = 1 := rfl
+    (ex1LSNSpec.chains h).compReq f = 1 := by rfl
 
 /-- Each VNF of `ex1LSNSpec` has unit storage demand. -/
 lemma ex1LSNSpec_chains_storReq (h : Fin ex1LSNSpec.sfcCount)
     (f : Fin (ex1LSNSpec.chains h).vnfs.length) :
-    (ex1LSNSpec.chains h).storReq f = 1 := rfl
+    (ex1LSNSpec.chains h).storReq f = 1 := by rfl
 
 /-- Each VNF of `ex1LSNSpec` takes $1$ slot on every satellite. -/
 lemma ex1LSNSpec_chains_execTime (h : Fin ex1LSNSpec.sfcCount)
     (f : Fin (ex1LSNSpec.chains h).vnfs.length) (v : Fin ex1LSNSpec.satCount) :
-    (ex1LSNSpec.chains h).execTime f v = 1 := rfl
+    (ex1LSNSpec.chains h).execTime f v = 1 := by rfl
 
 /-- Cached VNFs on satellite `v` in `ex1LSNSpec`. -/
 lemma ex1LSNSpec_cached (v : Fin ex1LSNSpec.satCount) :
-    ex1LSNSpec.cached v = if v = 0 then {0} else {1} := rfl
+    ex1LSNSpec.cached v = if v = 0 then {0} else {1} := by rfl
 
 /-- Rejection penalty cost in `ex1LSNSpec`. -/
-lemma ex1LSNSpec_penaltyCost : ex1LSNSpec.penaltyCost = 100 := rfl
+lemma ex1LSNSpec_penaltyCost : ex1LSNSpec.penaltyCost = 100 := by rfl
 
 /-- Arrival probability in `ex1LSNSpec`. -/
-lemma ex1LSNSpec_reqProb : ex1LSNSpec.reqProb = 9 / 10 := rfl
+lemma ex1LSNSpec_reqProb : ex1LSNSpec.reqProb = 9 / 10 := by rfl
 
 /-- Requester distribution in `ex1LSNSpec`. -/
 lemma ex1LSNSpec_requesterProb (v : Fin ex1LSNSpec.satCount) :
-    ex1LSNSpec.requesterProb v = 1 / 2 := rfl
+    ex1LSNSpec.requesterProb v = 1 / 2 := by rfl
 
 /-- SFC distribution in `ex1LSNSpec`. -/
 lemma ex1LSNSpec_sfcProb (h : Fin ex1LSNSpec.sfcCount) :
-    ex1LSNSpec.sfcProb h = 1 := rfl
+    ex1LSNSpec.sfcProb h = 1 := by rfl
 
 /-- `ex1LSNSpec` satisfies `IsArrivalDist`. -/
 lemma isArrivalDist_ex1LSNSpec : IsArrivalDist ex1LSNSpec := by
@@ -732,7 +734,7 @@ lemma isArrivalDist_ex1LSNSpec : IsArrivalDist ex1LSNSpec := by
 /-- Two-satellite LSN specification with $V = 2$, $F = 4$, $H = 2$, capacities $R = 2, Z = 3$,
 delay tolerances $D_1 = 6, D_2 = 7$, unit demands and execution times, two-slot periodic ISL
 (`ex2Link`), and complementary cached VNFs `{1}` on satellite $0$ and `{0}` on satellite $1$. -/
-noncomputable def ex2LSNSpec : LSNSpec where
+@[expose] noncomputable def ex2LSNSpec : LSNSpec where
   satCount := 2
   satCount_pos := by decide
   vnfCount := 4
@@ -775,25 +777,25 @@ noncomputable def ex2LSNSpec : LSNSpec where
   penaltyCost := 100
 
 /-- Satellite $0$ caches `{1}` in `ex2LSNSpec`. -/
-lemma ex2LSNSpec_cached_zero : ex2LSNSpec.cached 0 = {1} := rfl
+lemma ex2LSNSpec_cached_zero : ex2LSNSpec.cached 0 = {1} := by rfl
 
 /-- Satellite $1$ caches `{0}` in `ex2LSNSpec`. -/
-lemma ex2LSNSpec_cached_one : ex2LSNSpec.cached 1 = {0} := rfl
+lemma ex2LSNSpec_cached_one : ex2LSNSpec.cached 1 = {0} := by rfl
 
 /-- `ex2LSNSpec` has $2$ satellites. -/
-lemma ex2LSNSpec_satCount : ex2LSNSpec.satCount = 2 := rfl
+lemma ex2LSNSpec_satCount : ex2LSNSpec.satCount = 2 := by rfl
 
 /-- `ex2LSNSpec` has $4$ VNF types. -/
-lemma ex2LSNSpec_vnfCount : ex2LSNSpec.vnfCount = 4 := rfl
+lemma ex2LSNSpec_vnfCount : ex2LSNSpec.vnfCount = 4 := by rfl
 
 /-- `ex2LSNSpec` has $2$ SFC types. -/
-lemma ex2LSNSpec_sfcCount : ex2LSNSpec.sfcCount = 2 := rfl
+lemma ex2LSNSpec_sfcCount : ex2LSNSpec.sfcCount = 2 := by rfl
 
 /-- Every satellite in `ex2LSNSpec` has computational capacity $2$. -/
-lemma ex2LSNSpec_compCap (v : Fin ex2LSNSpec.satCount) : ex2LSNSpec.compCap v = 2 := rfl
+lemma ex2LSNSpec_compCap (v : Fin ex2LSNSpec.satCount) : ex2LSNSpec.compCap v = 2 := by rfl
 
 /-- Every satellite in `ex2LSNSpec` has storage capacity $3$. -/
-lemma ex2LSNSpec_storCap (v : Fin ex2LSNSpec.satCount) : ex2LSNSpec.storCap v = 3 := rfl
+lemma ex2LSNSpec_storCap (v : Fin ex2LSNSpec.satCount) : ex2LSNSpec.storCap v = 3 := by rfl
 
 /-- Self-links in `ex2LSNSpec` equal `selfLink`. -/
 lemma ex2LSNSpec_graph_links_eq (u v : Fin ex2LSNSpec.satCount) (h : u = v) :
@@ -808,44 +810,44 @@ lemma ex2LSNSpec_graph_links_ne (u v : Fin ex2LSNSpec.satCount) (h : u ≠ v) :
   exact ite_eq_right h
 
 /-- SFC `0` in `ex2LSNSpec` has length $2$. -/
-lemma ex2LSNSpec_chains_zero_length : (ex2LSNSpec.chains 0).vnfs.length = 2 := rfl
+lemma ex2LSNSpec_chains_zero_length : (ex2LSNSpec.chains 0).vnfs.length = 2 := by rfl
 
 /-- SFC `0` in `ex2LSNSpec` has VNF index list `[0, 1]`. -/
 lemma ex2LSNSpec_chains_zero_vnfs_val :
-    (ex2LSNSpec.chains 0).vnfs.map Fin.val = [0, 1] := rfl
+    (ex2LSNSpec.chains 0).vnfs.map Fin.val = [0, 1] := by rfl
 
 /-- SFC `0` in `ex2LSNSpec` has delay tolerance $6$. -/
-lemma ex2LSNSpec_chains_zero_delayTol : (ex2LSNSpec.chains 0).delayTol = 6 := rfl
+lemma ex2LSNSpec_chains_zero_delayTol : (ex2LSNSpec.chains 0).delayTol = 6 := by rfl
 
 /-- Each VNF of SFC `0` in `ex2LSNSpec` has unit computational demand. -/
 lemma ex2LSNSpec_chains_zero_compReq (f : Fin (ex2LSNSpec.chains 0).vnfs.length) :
-    (ex2LSNSpec.chains 0).compReq f = 1 := rfl
+    (ex2LSNSpec.chains 0).compReq f = 1 := by rfl
 
 /-- Each VNF of SFC `0` in `ex2LSNSpec` has unit storage demand. -/
 lemma ex2LSNSpec_chains_zero_storReq (f : Fin (ex2LSNSpec.chains 0).vnfs.length) :
-    (ex2LSNSpec.chains 0).storReq f = 1 := rfl
+    (ex2LSNSpec.chains 0).storReq f = 1 := by rfl
 
 /-- Each VNF of SFC `0` in `ex2LSNSpec` takes $1$ slot on every satellite. -/
 lemma ex2LSNSpec_chains_zero_execTime (f : Fin (ex2LSNSpec.chains 0).vnfs.length)
-    (v : Fin ex2LSNSpec.satCount) : (ex2LSNSpec.chains 0).execTime f v = 1 := rfl
+    (v : Fin ex2LSNSpec.satCount) : (ex2LSNSpec.chains 0).execTime f v = 1 := by rfl
 
 /-- Cached VNFs on satellite `v` in `ex2LSNSpec`. -/
 lemma ex2LSNSpec_cached (v : Fin ex2LSNSpec.satCount) :
-    ex2LSNSpec.cached v = if v = 0 then {1} else {0} := rfl
+    ex2LSNSpec.cached v = if v = 0 then {1} else {0} := by rfl
 
 /-- Rejection penalty cost in `ex2LSNSpec`. -/
-lemma ex2LSNSpec_penaltyCost : ex2LSNSpec.penaltyCost = 100 := rfl
+lemma ex2LSNSpec_penaltyCost : ex2LSNSpec.penaltyCost = 100 := by rfl
 
 /-- Arrival probability in `ex2LSNSpec`. -/
-lemma ex2LSNSpec_reqProb : ex2LSNSpec.reqProb = 9 / 10 := rfl
+lemma ex2LSNSpec_reqProb : ex2LSNSpec.reqProb = 9 / 10 := by rfl
 
 /-- Requester distribution in `ex2LSNSpec`. -/
 lemma ex2LSNSpec_requesterProb (v : Fin ex2LSNSpec.satCount) :
-    ex2LSNSpec.requesterProb v = 1 / 2 := rfl
+    ex2LSNSpec.requesterProb v = 1 / 2 := by rfl
 
 /-- SFC distribution in `ex2LSNSpec`. -/
 lemma ex2LSNSpec_sfcProb (h : Fin ex2LSNSpec.sfcCount) :
-    ex2LSNSpec.sfcProb h = 1 / 2 := rfl
+    ex2LSNSpec.sfcProb h = 1 / 2 := by rfl
 
 /-- `ex2LSNSpec` satisfies `IsArrivalDist`. -/
 lemma isArrivalDist_ex2LSNSpec : IsArrivalDist ex2LSNSpec := by

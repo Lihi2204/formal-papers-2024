@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2407.13788"
     source_category: "arxiv"
     arxiv: "2407.13788"
+    arxiv_version: "v3"
     updated_date: "2025-05-06"
     doi: "10.1080/10586458.2025.2471935"
     venue: "Experimental Mathematics (2025)"

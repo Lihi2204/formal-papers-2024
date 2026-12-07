@@ -252,28 +252,22 @@ noncomputable def eval {n : ℕ} (C : LayeredCircuit n) : Qubits n ≃ₗᵢ[ℂ
 theorem norm_eval {n : ℕ} (C : LayeredCircuit n) (ψ : Qubits n) : ‖C.eval ψ‖ = ‖ψ‖ :=
   (C.eval).norm_map ψ
 
-theorem depth_eq {n : ℕ} (C : LayeredCircuit n) : C.depth = C.layers.length :=
-  by simp [depth]
+theorem depth_eq {n : ℕ} (C : LayeredCircuit n) : C.depth = C.layers.length := by rfl
 
 theorem size_eq {n : ℕ} (C : LayeredCircuit n) :
-    C.size = (C.layers.map fun L => L.multis.length).sum :=
-  by simp [size]
+    C.size = (C.layers.map fun L => L.multis.length).sum := by rfl
 
 theorem toCircuit_eq {n : ℕ} (C : LayeredCircuit n) :
-    C.toCircuit = C.layers.flatMap (fun L => L.singles ++ L.multis) ++ C.finalSingles :=
-  by simp [toCircuit]
+    C.toCircuit = C.layers.flatMap (fun L => L.singles ++ L.multis) ++ C.finalSingles := by rfl
 
 theorem matrix_eq {n : ℕ} (C : LayeredCircuit n) :
-    C.matrix = Circuit.matrix C.toCircuit :=
-  by simp [matrix]
+    C.matrix = Circuit.matrix C.toCircuit := by rfl
 
 theorem eval_eq {n : ℕ} (C : LayeredCircuit n) (ψ : Qubits n) :
-    C.eval ψ = Circuit.eval C.toCircuit ψ :=
-  by simp [eval]
+    C.eval ψ = Circuit.eval C.toCircuit ψ := by rfl
 
 theorem eval_eq_unitaryEquiv {n : ℕ} (C : LayeredCircuit n) (ψ : Qubits n) :
-    C.eval ψ = unitaryEquiv C.matrix ψ :=
-  by simp [eval, matrix, Circuit.eval]
+    C.eval ψ = unitaryEquiv C.matrix ψ := by rfl
 
 theorem eval_ket_apply {n : ℕ} (C : LayeredCircuit n) (x y : Fin n → Bool) :
     (C.eval (ket x)).ofLp y = (C.matrix : Matrix _ _ ℂ) y x := by
@@ -516,7 +510,7 @@ theorem eval_seq_nil {n : ℕ} (ψ : Qubits n) : (seq []).eval ψ = ψ := by
 @[simp]
 theorem eval_seq_cons {n : ℕ} (C : LayeredCircuit n) (Cs : List (LayeredCircuit n)) (ψ : Qubits n) :
     (seq (C :: Cs)).eval ψ = (seq Cs).eval (C.eval ψ) := by
-  rw [seq, eval_append]
+  rw [seq, eval_append C]
 
 /-- Structural recursion helper for `LayeredCircuit.dagger`. -/
 private noncomputable def daggerLayers {n : ℕ} :
@@ -590,7 +584,7 @@ theorem toCircuit_dagger {n : ℕ} (C : LayeredCircuit n) :
 
 theorem matrix_dagger {n : ℕ} (C : LayeredCircuit n) :
     C.dagger.matrix = star C.matrix := by
-  rw [matrix, toCircuit_dagger, circuitDagger_matrix]
+  rw [matrix, toCircuit_dagger C, circuitDagger_matrix]
   rfl
 
 @[simp]
@@ -647,17 +641,21 @@ def mapWires {m N : ℕ} (e : Fin m ↪ Fin N) (C : LayeredCircuit m) : LayeredC
 @[simp]
 theorem depth_mapWires {m N : ℕ} (e : Fin m ↪ Fin N) (C : LayeredCircuit m) :
     (C.mapWires e).depth = C.depth := by
-  simp [mapWires, depth]
+  calc
+    (C.mapWires e).depth = (C.layers.map _).length := rfl
+    _ = C.layers.length := List.length_map _
+    _ = C.depth := rfl
 
 @[simp]
 theorem size_mapWires {m N : ℕ} (e : Fin m ↪ Fin N) (C : LayeredCircuit m) :
     (C.mapWires e).size = C.size := by
-  simp [mapWires, size, Function.comp_def]
+  rw [size_eq (C.mapWires e), size_eq C]
+  simp [mapWires, Function.comp_def]
 
 theorem toCircuit_mapWires {m N : ℕ} (e : Fin m ↪ Fin N) (C : LayeredCircuit m) :
     (C.mapWires e).toCircuit = Circuit.mapWires e C.toCircuit := by
-  simp [mapWires, toCircuit, Circuit.mapWires, List.map_append, List.map_flatMap,
-    List.flatMap_map]
+  rw [toCircuit_eq (C.mapWires e), toCircuit_eq C]
+  simp [mapWires, Circuit.mapWires, List.map_append, List.map_flatMap, List.flatMap_map]
 
 theorem matrix_mapWires {m N : ℕ} (e : Fin m ↪ Fin N) (C : LayeredCircuit m)
     (y x : Fin N → Bool) :
@@ -839,13 +837,12 @@ theorem lastQubitAcceptProb_eq {n a : ℕ} (hpos : 0 < n + a)
     lastQubitAcceptProb hpos C x =
       measureProb (C.eval (ket (inputPad n a x)))
         (Finset.univ.filter fun y : Fin (n + a) → Bool =>
-          y ⟨n + a - 1, Nat.sub_lt hpos one_pos⟩ = true) := by
-  simp [lastQubitAcceptProb]
+          y ⟨n + a - 1, Nat.sub_lt hpos one_pos⟩ = true) := by rfl
 
 theorem lastQubitAcceptProb_nonneg {n a : ℕ} (hpos : 0 < n + a)
     (C : LayeredCircuit (n + a)) (x : Fin n → Bool) :
     0 ≤ lastQubitAcceptProb hpos C x :=
-  measureProb_nonneg _ _
+  measureProb_nonneg (C.eval (ket (inputPad n a x))) _
 
 theorem lastQubitAcceptProb_le_one {n a : ℕ} (hpos : 0 < n + a)
     (C : LayeredCircuit (n + a)) (x : Fin n → Bool) :

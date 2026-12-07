@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Man-Chung Yue, Yves Rychener, Daniel Kuhn,
    Viet Anh Nguyen, "A Geometric Unification of Distributionally Robust Covariance Estimators:
-   Shrinking the Spectrum by Inflating the Ambiguity Set", arXiv:2405.20124 (v1),
+   Shrinking the Spectrum by Inflating the Ambiguity Set", arXiv:2405.20124 (v3),
    https://arxiv.org/abs/2405.20124. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import TauCeti.Topology.Instances.Matrix
 
 This module formalizes the Riemannian geometry, geodesic convexity, and Hadamard Sion minimax
 results together with the compactness, convexity, and minimax bridge theorems for the structured
-covariance ambiguity sets of `arXiv:2405.20124v1` under standard Lean axioms.
+covariance ambiguity sets of `arXiv:2405.20124v3` under standard Lean axioms.
 
 ## Main declarations
 

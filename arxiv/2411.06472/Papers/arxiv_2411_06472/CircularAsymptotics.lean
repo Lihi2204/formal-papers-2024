@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saori Morimoto, Makoto Katori, Tomoyuki
    Shirai, "Generalized Eigenspaces and Pseudospectra of Nonnormal and Defective Matrix-Valued
-   Dynamical Systems", arXiv:2411.06472 (v1), https://arxiv.org/abs/2411.06472. Original paper
+   Dynamical Systems", arXiv:2411.06472 (v3), https://arxiv.org/abs/2411.06472. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -58,7 +58,7 @@ $S^{(b)}(t, \delta J) = S^{t+1} + b S^{t+2} + \delta J$:
 
 ## Source correspondence
 
-- `arXiv:2411.06472v1` (`MKS_KIAS_2024_e3a_submit.tex`), Section 2:
+- `arXiv:2411.06472v3` (`MKS_KIAS_2024_e3a_submit.tex`), Section 2:
   - Proposition 2.4 (`thm:ev3`): `eigenPoly_mul_one_sub_sq_eq`,
     `proposition_nonoutlier_circle_config`, `proposition_nonoutlier_circle_config_b_zero`,
     `counterexample_prop_ev3_constant_p1`, `counterexample_prop_ev3_nondiv_interior`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,8 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2405_16319.Caratheodory.MasterCert
-public import Papers.arxiv_2405_16319.DirectPassage.Projections
+public import Papers.arxiv_2405_16319.Caratheodory.FeatureSpace
+public import Papers.arxiv_2405_16319.Defs
+public import Papers.arxiv_2405_16319.DirectPassage.GradedLex
+
+import Papers.arxiv_2405_16319.DirectPassage.Projections
+import Papers.arxiv_2405_16319.NecessaryConditions
 
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import TauCeti.Analysis.Matrix.PosSemidef.Basic
@@ -24,15 +28,19 @@ import TauCeti.Analysis.SpecificLimits.Normed
 Positive constant rescaling of diagonal holomorphic pairs, curve-limit monomial defect positivity,
 coefficient dominance `kc a ≤ M * ℓc (a + b)`, and boundedness of matrix-valued polynomial
 multipliers on `H_k ⊗ ℂ^J → H_ℓ ⊗ ℂ^J` for Section 5.4
-(`arXiv:2405.16319v2`), proved under standard Lean axioms.
+(`arXiv:2405.16319v3`), proved under standard Lean axioms.
 
 ## Source correspondence
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\label{autopolyn}` (lines 1956–1976): `posSemidef_monomial_defect_of_isCompletePickPair`,
+* Proposition 5.17 (autopolyn) (lines 1956–1976):
+  `posSemidef_monomial_defect_of_isCompletePickPair`,
+  `posSemidef_inv_coeff_monomial_defect_of_normalized`,
   `monomial_coeff_le_of_isCompletePickPair`, `monomialShiftAdjoint`, `polyMultAdjoint`,
   `exists_posSemidef_polynomial_matrixMultiplier`,
-  `exists_polynomial_multCLM_of_isCompletePickPair`.
+  `exists_polynomial_multCLM_of_isCompletePickPair`,
+  `exists_monomial_multCLM_norm_eq_of_normalized`,
+  `opNorm_monomial_multCLM_eq_norm_of_normalized`.
 
 ## Formalization Notes
 None.
@@ -288,9 +296,9 @@ private lemma posSemidef_monomial_defect_normalized {Ω : Set (Fin g → ℂ)}
     (hk : IsNormalizedDiagHolomorphicKernelOn Ω k kc)
     (hℓ : IsNormalizedDiagHolomorphicKernelOn Ω ℓ ℓc)
     (hcp : IsCompletePickPair (fun z w : Ω ↦ k z.1 w.1) (fun z w : Ω ↦ ℓ z.1 w.1))
-    (b : Fin g → ℕ) : ∃ M : ℝ, 0 < M ∧
-      Matrix.PosSemidef fun z w : Ω ↦ (M : ℂ) * ℓ z.1 w.1 -
-        (∏ j : Fin g, (z.1 j * starRingEnd ℂ (w.1 j)) ^ b j) * k z.1 w.1 := by
+    (b : Fin g → ℕ) :
+    Matrix.PosSemidef fun z w : Ω ↦ ((ℓc b)⁻¹ : ℂ) * ℓ z.1 w.1 -
+      (∏ j : Fin g, (z.1 j * starRingEnd ℂ (w.1 j)) ^ b j) * k z.1 w.1 := by
   have hkd := hk.isDiagHolomorphicKernelOn; have hℓd := hℓ.isDiagHolomorphicKernelOn
   by_cases hb0 : b = 0
   · subst hb0; obtain ⟨gK, hgK_psd, hgK_eq⟩ :=
@@ -300,14 +308,14 @@ private lemma posSemidef_monomial_defect_normalized {Ω : Set (Fin g → ℂ)}
       have eq := hgK_eq z w; rcases h with rfl | rfl <;>
         [rwa [hk.eval_zero_left w.2, hℓ.eval_zero_left w.2, one_mul, eq_comm] at eq;
          rwa [hk.eval_zero_right z.2, hℓ.eval_zero_right z.2, one_mul, eq_comm] at eq]
-    refine ⟨1, one_pos, (show (fun z w : Ω ↦ ((1 : ℝ) : ℂ) * ℓ z.1 w.1 -
+    exact (show (fun z w : Ω ↦ ((ℓc 0)⁻¹ : ℂ) * ℓ z.1 w.1 -
         (∏ j : Fin g, (z.1 j * starRingEnd ℂ (w.1 j)) ^ (0 : Fin g → ℕ) j) * k z.1 w.1) =
         fun z w : Ω ↦ schurKernel gK z₀ z w * k z.1 w.1 by
       ext z w; simp only [Pi.zero_apply, pow_zero, Finset.prod_const_one, one_mul,
-        Complex.ofReal_one, schurKernel_apply, hg0 z z₀ (.inr rfl), hg0 z₀ w (.inl rfl),
-        hg0 z₀ z₀ (.inl rfl), div_one, sub_mul, hgK_eq, mul_comm (gK z w)]) ▸
+        hℓ.coeff_zero, inv_one, Complex.ofReal_one, schurKernel_apply, hg0 z z₀ (.inr rfl),
+        hg0 z₀ w (.inl rfl), hg0 z₀ z₀ (.inl rfl), div_one, sub_mul, hgK_eq, mul_comm (gK z w)]) ▸
       RKHS.posSemidef_mul' (RKHS.posSemidef_schurKernel hgK_psd (z₀ := z₀)
-        (by rw [hg0 z₀ z₀ (.inl rfl)]; exact one_ne_zero)) hkd.posSemidef⟩
+        (by rw [hg0 z₀ z₀ (.inl rfl)]; exact one_ne_zero)) hkd.posSemidef
   · have : NeZero g := ⟨fun hg0 ↦ hb0 (by subst hg0; exact Subsingleton.elim b 0)⟩
     let p := (gradedLexEnum g).symm b
     have hp_pos : 0 < p := Nat.pos_of_ne_zero fun hp0 ↦ hb0 <| by
@@ -441,15 +449,38 @@ private lemma posSemidef_monomial_defect_normalized {Ω : Set (Fin g → ℂ)}
         exact Finset.prod_congr rfl fun j _ ↦ by
           rw [star_pow, Complex.star_def, starRingEnd_self_apply, mul_pow]) ▸
         posSemidef_const_mul (hℓd.coeff_pos a).le (TauCeti.posSemidef_rankOne _)
-    refine ⟨(ℓc b)⁻¹, inv_pos.mpr (hℓd.coeff_pos b), ?_⟩
-    exact (show (fun z w : Ω ↦ (((ℓc b)⁻¹ : ℝ) : ℂ) * ℓ z.1 w.1 -
+    rw [show (fun z w : Ω ↦ ((ℓc b)⁻¹ : ℂ) * ℓ z.1 w.1 -
         (∏ j : Fin g, (z.1 j * starRingEnd ℂ (w.1 j)) ^ b j) * k z.1 w.1) = fun z w : Ω ↦
         (((ℓc b)⁻¹ : ℝ) : ℂ) * ((ℓ z.1 w.1 - gradedLexTailKernel ℓc n z.1 w.1) +
           (gradedLexTailKernel ℓc n z.1 w.1 -
             (ℓc b : ℂ) * (∏ j : Fin g, (z.1 j * starRingEnd ℂ (w.1 j)) ^ b j) * k z.1 w.1)) by
-      ext z w; rw [sub_add_sub_cancel, mul_sub, ← mul_assoc, ← mul_assoc, ← Complex.ofReal_mul,
-        inv_mul_cancel₀ (hℓd.coeff_pos b).ne', Complex.ofReal_one, one_mul]) ▸
-      posSemidef_const_mul (inv_nonneg.mpr (hℓd.coeff_pos b).le) (hhead.add htail_sub)
+      ext z w; rw [sub_add_sub_cancel, mul_sub, ← mul_assoc, ← mul_assoc, ← Complex.ofReal_inv,
+        ← Complex.ofReal_mul, inv_mul_cancel₀ (hℓd.coeff_pos b).ne', Complex.ofReal_one, one_mul]]
+    exact posSemidef_const_mul (inv_nonneg.mpr (hℓd.coeff_pos b).le) (hhead.add htail_sub)
+
+/-- Exact monomial defect positivity for normalized `k`: if `(k, ℓ)` is a complete Pick pair of
+diagonal holomorphic kernels on `Ω` with `k` normalized (`kc 0 = 1`), then for every multi-index
+`b : Fin g → ℕ`, `(ℓc b)⁻¹ * ℓ(z, w) - (z conj w)^b * k(z, w)` is positive semidefinite on `Ω`. -/
+theorem posSemidef_inv_coeff_monomial_defect_of_normalized {Ω : Set (Fin g → ℂ)}
+    {k ℓ : (Fin g → ℂ) → (Fin g → ℂ) → ℂ} {kc ℓc : (Fin g → ℕ) → ℝ}
+    (hk : IsNormalizedDiagHolomorphicKernelOn Ω k kc) (hℓ : IsDiagHolomorphicKernelOn Ω ℓ ℓc)
+    (hcp : IsCompletePickPair (fun z w : Ω ↦ k z.1 w.1) (fun z w : Ω ↦ ℓ z.1 w.1))
+    (b : Fin g → ℕ) :
+    Matrix.PosSemidef fun z w : Ω ↦ ((ℓc b)⁻¹ : ℂ) * ℓ z.1 w.1 -
+      (∏ j : Fin g, (z.1 j * starRingEnd ℂ (w.1 j)) ^ b j) * k z.1 w.1 := by
+  have hcp' : IsCompletePickPair (fun z w : Ω ↦ k z.1 w.1)
+      (fun z w : Ω ↦ ((ℓc 0)⁻¹ : ℂ) * ℓ z.1 w.1) := by
+    simpa only [hk.coeff_zero, inv_one, Complex.ofReal_one, one_mul] using
+      isCompletePickPair_normalize hk.isDiagHolomorphicKernelOn hℓ hcp
+  have hpsd := posSemidef_monomial_defect_normalized hk hℓ.normalize hcp' b
+  rw [show (fun z w : Ω ↦ ((ℓc b)⁻¹ : ℂ) * ℓ z.1 w.1 -
+      (∏ j : Fin g, (z.1 j * starRingEnd ℂ (w.1 j)) ^ b j) * k z.1 w.1) =
+      fun z w : Ω ↦ (((ℓc 0)⁻¹ * ℓc b : ℝ) : ℂ)⁻¹ * (((ℓc 0)⁻¹ : ℂ) * ℓ z.1 w.1) -
+        (∏ j : Fin g, (z.1 j * starRingEnd ℂ (w.1 j)) ^ b j) * k z.1 w.1 by
+    ext z w; push_cast
+    field_simp [Complex.ofReal_ne_zero.mpr (hℓ.coeff_pos 0).ne',
+      Complex.ofReal_ne_zero.mpr (hℓ.coeff_pos b).ne']]
+  exact hpsd
 
 /-- Monomial defect positivity: for any complete Pick pair `(k, ℓ)` of
 diagonal holomorphic kernels on `Ω` and any multi-index `b : Fin g → ℕ`, there exists `M > 0`
@@ -460,16 +491,18 @@ theorem posSemidef_monomial_defect_of_isCompletePickPair {Ω : Set (Fin g → �
     (hcp : IsCompletePickPair (fun z w : Ω ↦ k z.1 w.1) (fun z w : Ω ↦ ℓ z.1 w.1))
     (b : Fin g → ℕ) : ∃ M : ℝ, 0 < M ∧ Matrix.PosSemidef fun z w : Ω ↦ (M : ℂ) * ℓ z.1 w.1 -
       (∏ j : Fin g, (z.1 j * starRingEnd ℂ (w.1 j)) ^ b j) * k z.1 w.1 := by
-  obtain ⟨M₀, hM₀, hpsd₀⟩ := posSemidef_monomial_defect_normalized hk.normalize hℓ.normalize
+  have hpsd₀ := posSemidef_monomial_defect_normalized hk.normalize hℓ.normalize
     (isCompletePickPair_normalize hk hℓ hcp) b
-  refine ⟨M₀ * kc 0 / ℓc 0, div_pos (mul_pos hM₀ (hk.coeff_pos 0)) (hℓ.coeff_pos 0), ?_⟩
-  exact (show (fun z w : Ω ↦ ((M₀ * kc 0 / ℓc 0 : ℝ) : ℂ) * ℓ z.1 w.1 -
+  refine ⟨kc 0 / ℓc b, div_pos (hk.coeff_pos 0) (hℓ.coeff_pos b), ?_⟩
+  rw [show (fun z w : Ω ↦ ((kc 0 / ℓc b : ℝ) : ℂ) * ℓ z.1 w.1 -
       (∏ j : Fin g, (z.1 j * starRingEnd ℂ (w.1 j)) ^ b j) * k z.1 w.1) =
-      fun z w : Ω ↦ (kc 0 : ℂ) * ((M₀ : ℂ) * (((ℓc 0)⁻¹ : ℂ) * ℓ z.1 w.1) -
-        (∏ j : Fin g, (z.1 j * starRingEnd ℂ (w.1 j)) ^ b j) * (((kc 0)⁻¹ : ℂ) * k z.1 w.1)) by
+      fun z w : Ω ↦ (kc 0 : ℂ) * ((((ℓc 0)⁻¹ * ℓc b : ℝ) : ℂ)⁻¹ *
+        (((ℓc 0)⁻¹ : ℂ) * ℓ z.1 w.1) - (∏ j : Fin g, (z.1 j * starRingEnd ℂ (w.1 j)) ^ b j) *
+          (((kc 0)⁻¹ : ℂ) * k z.1 w.1)) by
     ext z w; push_cast; field_simp [Complex.ofReal_ne_zero.mpr (hk.coeff_pos 0).ne',
-      Complex.ofReal_ne_zero.mpr (hℓ.coeff_pos 0).ne']) ▸
-    posSemidef_const_mul (hk.coeff_pos 0).le hpsd₀
+      Complex.ofReal_ne_zero.mpr (hℓ.coeff_pos 0).ne',
+      Complex.ofReal_ne_zero.mpr (hℓ.coeff_pos b).ne']]
+  exact posSemidef_const_mul (hk.coeff_pos 0).le hpsd₀
 
 /-- Coefficient dominance for complete Pick pairs: for every `b : Fin g → ℕ`,
 there exists `M > 0` such that `kc a ≤ M * ℓc (a + b)` for all `a : Fin g → ℕ`. -/
@@ -842,6 +875,212 @@ theorem exists_polynomial_multCLM_of_isCompletePickPair {Ω : Set (Fin g → ℂ
     (fun z : Ω ↦ (Φ z.1).toEuclideanLin.toContinuousLinearMap) (Real.sqrt_nonneg M)).out 1 2).mpr
     hpsd
   exact ⟨M_op, hM_op⟩
+
+private lemma inv_coeff_le_norm_sq_of_rkhs {Ω : Set (Fin g → ℂ)}
+    {ℓ : (Fin g → ℂ) → (Fin g → ℂ) → ℂ} {ℓc : (Fin g → ℕ) → ℝ}
+    (hℓ : IsDiagHolomorphicKernelOn Ω ℓ ℓc)
+    {Hℓ : Type*} [NormedAddCommGroup Hℓ] [InnerProductSpace ℂ Hℓ] [CompleteSpace Hℓ]
+    [RKHS ℂ Hℓ Ω ℂ]
+    (hℓK : RKHS.kernel Hℓ = RKHS.scalarOpKernel (fun z w : Ω ↦ ℓ z.1 w.1) ℂ)
+    (b : Fin g → ℕ) (zb : Hℓ) (hzb : ∀ z : Ω, zb z = ∏ j : Fin g, z.1 j ^ b j) :
+    (ℓc b)⁻¹ ≤ ‖zb‖ ^ 2 := by
+  classical
+  let D : Matrix Ω Ω ℂ :=
+    Matrix.of fun z w ↦ ((‖zb‖ ^ 2 : ℝ) : ℂ) * ℓ z.1 w.1 - zb z * starRingEnd ℂ (zb w)
+  have hD_herm : D.IsHermitian := by
+    ext z w
+    simp only [D, Matrix.conjTranspose_apply, Matrix.of_apply, star_sub, star_mul,
+      hℓ.posSemidef.isHermitian.apply z w, Complex.star_def, Complex.conj_ofReal,
+      starRingEnd_self_apply]
+    ring
+  have hD_psd : D.PosSemidef := by
+    refine TauCeti.posSemidef_of_support_posSemidef _ hD_herm fun S ↦
+      Matrix.PosSemidef.of_dotProduct_mulVec_nonneg (hD_herm.submatrix Subtype.val) fun v ↦ ?_
+    let u : Hℓ := ∑ p : S.support, v p • RKHS.kerFun Hℓ p.1 (1 : ℂ)
+    have hu_sq : ((‖u‖ ^ 2 : ℝ) : ℂ) =
+        ∑ p : S.support, ∑ q : S.support, star (v p) * ℓ p.1.1 q.1.1 * v q := by
+      rw [Complex.ofReal_pow, ← RCLike.ofReal_eq_complex_ofReal,
+        ← inner_self_eq_norm_sq_to_K (𝕜 := ℂ) u, sum_inner]
+      refine Finset.sum_congr rfl fun p _ ↦ ?_; rw [inner_sum]
+      refine Finset.sum_congr rfl fun q _ ↦ ?_
+      rw [inner_smul_left, inner_smul_right, ← RKHS.kernel_inner, hℓK, RKHS.scalarOpKernel_apply,
+        smul_eq_mul, mul_one, RCLike.inner_apply, one_mul, ← Complex.star_def,
+        hℓ.posSemidef.isHermitian.apply p.1 q.1, RCLike.star_def]
+      ring
+    have huz_eq : ⟪u, zb⟫_ℂ = ∑ p : S.support, star (v p) * zb p.1 := by
+      rw [sum_inner]
+      refine Finset.sum_congr rfl fun p _ ↦ ?_
+      rw [inner_smul_left, RKHS.kerFun_inner, RCLike.inner_apply, map_one, mul_one,
+        RCLike.star_def]
+    have huz_sq : ((‖⟪u, zb⟫_ℂ‖ ^ 2 : ℝ) : ℂ) =
+        ∑ p : S.support, ∑ q : S.support, star (v p) * (zb p.1 * starRingEnd ℂ (zb q.1)) * v q := by
+      rw [← Complex.normSq_eq_norm_sq, Complex.normSq_eq_conj_mul_self,
+        huz_eq, map_sum, Finset.sum_mul]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun p _ ↦ ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun q _ ↦ ?_
+      rw [map_mul, Complex.star_def, starRingEnd_self_apply]
+      ring
+    have hquad : star v ⬝ᵥ (Matrix.of fun i j : S.support ↦ D i.1 j.1).mulVec v =
+        (((‖zb‖ ^ 2 * ‖u‖ ^ 2 - ‖⟪u, zb⟫_ℂ‖ ^ 2 : ℝ)) : ℂ) := by
+      rw [Complex.ofReal_sub, Complex.ofReal_mul, hu_sq, huz_sq, Finset.mul_sum,
+        ← Finset.sum_sub_distrib]
+      simp only [dotProduct, Matrix.mulVec, Matrix.of_apply, Pi.star_apply]
+      refine Finset.sum_congr rfl fun p _ ↦ ?_
+      rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl fun q _ ↦ by dsimp only [D]; rw [Matrix.of_apply]; ring
+    have hcs : ‖⟪u, zb⟫_ℂ‖ ^ 2 ≤ ‖zb‖ ^ 2 * ‖u‖ ^ 2 := by
+      calc ‖⟪u, zb⟫_ℂ‖ ^ 2 ≤ (‖u‖ * ‖zb‖) ^ 2 :=
+            pow_le_pow_left₀ (norm_nonneg _) (norm_inner_le_norm u zb) 2
+        _ = ‖zb‖ ^ 2 * ‖u‖ ^ 2 := by ring
+    change 0 ≤ star v ⬝ᵥ (Matrix.of fun i j : S.support ↦ D i.1 j.1).mulVec v
+    rw [hquad, RCLike.nonneg_iff, RCLike.re_eq_complex_re, RCLike.im_eq_complex_im,
+      Complex.ofReal_re, Complex.ofReal_im]
+    exact ⟨sub_nonneg.mpr hcs, rfl⟩
+  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hℓ.isOpen 0 hℓ.zero_mem
+  let fc : (Fin g → ℕ) → ℝ := fun a ↦ ‖zb‖ ^ 2 * ℓc a - if a = b then 1 else 0
+  have hfc_sub : ball (0 : Fin g → ℂ) r ⊆ Complex.diagConvDomain fc := fun x hx ↦ by
+    rw [Complex.diagConvDomain_eq_setOf_exists_ball_summable]
+    obtain ⟨r₁, hr₁, hb₁⟩ := Complex.diagConvDomain_eq_setOf_exists_ball_summable ℓc ▸
+      hℓ.subset_diagConvDomain (hball hx)
+    refine ⟨r₁, hr₁, fun y hy ↦ ?_⟩
+    have hsm1 : Summable fun a ↦ ‖zb‖ ^ 2 * ℓc a * ∏ j : Fin g, ‖y j‖ ^ (2 * a j) :=
+      ((hb₁ y hy).mul_left (‖zb‖ ^ 2)).congr fun a ↦ by
+        rw [abs_of_pos (hℓ.coeff_pos a), mul_assoc]
+    have hsm2 : Summable fun a : Fin g → ℕ ↦
+        (if a = b then (1 : ℝ) else 0) * ∏ j : Fin g, ‖y j‖ ^ (2 * a j) :=
+      summable_of_ne_finset_zero (s := {b}) fun a ha ↦ by
+        simp [Finset.mem_singleton.not.mp ha]
+    refine Summable.of_nonneg_of_le (fun _ ↦ by positivity) (fun a ↦ ?_) (hsm1.add hsm2)
+    refine (mul_le_mul_of_nonneg_right ((abs_sub _ _).trans (add_le_add ?_ ?_))
+      (by positivity)).trans_eq (add_mul _ _ _)
+    · rw [abs_of_nonneg (mul_nonneg (sq_nonneg _) (hℓ.coeff_pos a).le)]
+    · split_ifs <;> simp
+  have hker_psd : Matrix.PosSemidef fun z w : ball (0 : Fin g → ℂ) r ↦
+      Complex.diagSeriesKernel fc z.1 w.1 := by
+    have hsum_b (z w : ball (0 : Fin g → ℂ) r) :
+        HasSum (fun a : Fin g → ℕ ↦ (if a = b then (1 : ℂ) else 0) *
+            ∏ j : Fin g, (z.1 j * starRingEnd ℂ (w.1 j)) ^ a j)
+          (zb ⟨z.1, hball z.2⟩ * starRingEnd ℂ (zb ⟨w.1, hball w.2⟩)) := by
+      rw [hzb, hzb, map_prod]
+      simp_rw [map_pow, ← Finset.prod_mul_distrib, ← mul_pow]
+      have hsingle := hasSum_ite_eq b (∏ j : Fin g, (z.1 j * starRingEnd ℂ (w.1 j)) ^ b j)
+      exact hsingle.congr_fun fun a ↦ by split_ifs with hab <;> simp [hab]
+    rw [show (fun z w : ball (0 : Fin g → ℂ) r ↦ Complex.diagSeriesKernel fc z.1 w.1) =
+        fun z w : ball (0 : Fin g → ℂ) r ↦ D ⟨z.1, hball z.2⟩ ⟨w.1, hball w.2⟩ by
+      ext z w
+      rw [Complex.diagSeriesKernel_def,
+        (((hℓ.hasSum (hball z.2) (hball w.2)).mul_left ((‖zb‖ ^ 2 : ℝ) : ℂ)).sub
+          (hsum_b z w)).congr_fun (fun a ↦ by
+            dsimp [fc]; split_ifs <;> simp <;> ring) |>.tsum_eq]
+      dsimp only [D]; rw [Matrix.of_apply]]
+    exact hD_psd.submatrix fun z : ball (0 : Fin g → ℂ) r ↦ (⟨z.1, hball z.2⟩ : Ω)
+  have hb_nn := nonneg_coeff_of_posSemidef_diagSeries hr hfc_sub hker_psd b
+  simp only [fc, ↓reduceIte] at hb_nn
+  calc (ℓc b)⁻¹ = 1 * (ℓc b)⁻¹ := (one_mul _).symm
+    _ ≤ (‖zb‖ ^ 2 * ℓc b) * (ℓc b)⁻¹ :=
+      mul_le_mul_of_nonneg_right (by linarith) (inv_nonneg.mpr (hℓ.coeff_pos b).le)
+    _ = ‖zb‖ ^ 2 := mul_inv_cancel_right₀ (hℓ.coeff_pos b).ne' _
+
+/-- Scalar monomial multiplier norm equality: if `(k, ℓ)` is a complete Pick pair of diagonal
+holomorphic kernels on `Ω` with `k` normalized (`kc 0 = 1`), then for every multi-index `b`,
+the monomial `z^b` belongs to `H_ℓ`, defines a bounded multiplier `M_op : H_k →L[ℂ] H_ℓ`, and
+satisfies `‖M_op‖ = ‖z^b‖_{H_ℓ} = (ℓc b)⁻¹/²`. -/
+theorem exists_monomial_multCLM_norm_eq_of_normalized {Ω : Set (Fin g → ℂ)}
+    {k ℓ : (Fin g → ℂ) → (Fin g → ℂ) → ℂ} {kc ℓc : (Fin g → ℕ) → ℝ}
+    (hk : IsNormalizedDiagHolomorphicKernelOn Ω k kc) (hℓ : IsDiagHolomorphicKernelOn Ω ℓ ℓc)
+    (hcp : IsCompletePickPair (fun z w : Ω ↦ k z.1 w.1) (fun z w : Ω ↦ ℓ z.1 w.1))
+    (b : Fin g → ℕ)
+    {Hk Hℓ : Type*} [NormedAddCommGroup Hk] [InnerProductSpace ℂ Hk] [CompleteSpace Hk]
+    [RKHS ℂ Hk Ω ℂ] [NormedAddCommGroup Hℓ] [InnerProductSpace ℂ Hℓ] [CompleteSpace Hℓ]
+    [RKHS ℂ Hℓ Ω ℂ]
+    (hkK : RKHS.kernel Hk = RKHS.scalarOpKernel (fun z w : Ω ↦ k z.1 w.1) ℂ)
+    (hℓK : RKHS.kernel Hℓ = RKHS.scalarOpKernel (fun z w : Ω ↦ ℓ z.1 w.1) ℂ) :
+    ∃ (M_op : Hk →L[ℂ] Hℓ) (zb : Hℓ),
+      (∀ (f : Hk) (z : Ω), M_op f z = (∏ j : Fin g, z.1 j ^ b j) * f z) ∧
+      (∀ z : Ω, zb z = ∏ j : Fin g, z.1 j ^ b j) ∧
+      ‖M_op‖ = ‖zb‖ ∧ ‖zb‖ = Real.sqrt (ℓc b)⁻¹ := by
+  have hpsd := posSemidef_inv_coeff_monomial_defect_of_normalized hk hℓ hcp b
+  let c : ℝ := Real.sqrt (ℓc b)⁻¹
+  have hc_nn : 0 ≤ c := Real.sqrt_nonneg _
+  have hc_sq : (c : ℂ) ^ 2 = ((ℓc b)⁻¹ : ℂ) := by
+    rw [← Complex.ofReal_pow, Real.sq_sqrt (inv_nonneg.mpr (hℓ.coeff_pos b).le),
+      Complex.ofReal_inv]
+  let Φ : Ω → (ℂ →L[ℂ] ℂ) :=
+    fun z ↦ (∏ j : Fin g, z.1 j ^ b j) • ContinuousLinearMap.id ℂ ℂ
+  have hΦ_psd :
+      (RKHS.multiplierDefectKernel (fun z w : Ω ↦ k z.1 w.1)
+        (fun z w : Ω ↦ (c : ℂ) ^ 2 * ℓ z.1 w.1) Φ).PosSemidef := by
+    have h1 : RKHS.multiplierDefectKernel (fun z w : Ω ↦ k z.1 w.1)
+        (fun z w : Ω ↦ (c : ℂ) ^ 2 * ℓ z.1 w.1) Φ =
+        RKHS.scalarOpKernel (fun z w : Ω ↦ ((ℓc b)⁻¹ : ℂ) * ℓ z.1 w.1 -
+          (∏ j : Fin g, (z.1 j * starRingEnd ℂ (w.1 j)) ^ b j) * k z.1 w.1) ℂ := by
+      ext z w
+      simp only [RKHS.multiplierDefectKernel_apply, RKHS.scalarOpKernel_apply, Φ,
+        smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul, map_smulₛₗ,
+        ContinuousLinearMap.adjoint_id, map_prod, map_pow, hc_sq, mul_one]
+      simp_rw [← Finset.prod_mul_distrib, ← mul_pow]
+      ring
+    rw [h1]
+    exact RKHS.posSemidef_scalarOpKernel hpsd
+  obtain ⟨M_op, hM_norm, hM_op⟩ :=
+    ((RKHS.exists_multCLM_norm_le_tfae hkK hℓK Φ hc_nn).out 1 2).mpr hΦ_psd
+  have hM_mul : ∀ (f : Hk) (z : Ω), M_op f z = (∏ j : Fin g, z.1 j ^ b j) * f z := by
+    intro f z; simpa [Φ, smul_eq_mul] using hM_op f z
+  let z₀ : Ω := ⟨0, hk.isDiagHolomorphicKernelOn.zero_mem⟩
+  let k₀ : Hk := RKHS.kerFun Hk z₀ (1 : ℂ)
+  have hk₀_apply (z : Ω) : k₀ z = 1 := by
+    dsimp [k₀]
+    rw [RKHS.kerFun_apply, hkK, RKHS.scalarOpKernel_apply, smul_eq_mul, mul_one,
+      hk.eval_zero_right z.2]
+  have hk₀_norm : ‖k₀‖ = 1 := by
+    have hsq : ‖k₀‖ ^ 2 = 1 := by
+      have hc_eq : ((‖k₀‖ ^ 2 : ℝ) : ℂ) = ⟪k₀, k₀⟫_ℂ := by
+        rw [Complex.ofReal_pow, ← RCLike.ofReal_eq_complex_ofReal,
+          ← inner_self_eq_norm_sq_to_K (𝕜 := ℂ) k₀]
+      have hinner : ⟪k₀, k₀⟫_ℂ = 1 := by
+        dsimp [k₀]
+        rw [← RKHS.kernel_inner, hkK, RKHS.scalarOpKernel_apply, smul_eq_mul, mul_one,
+          hk.eval_zero_right z₀.2, RCLike.inner_apply, map_one, mul_one]
+      exact_mod_cast hc_eq.trans hinner
+    nlinarith [norm_nonneg k₀]
+  let zb : Hℓ := M_op k₀
+  have hzb : ∀ z : Ω, zb z = ∏ j : Fin g, z.1 j ^ b j := by
+    intro z; dsimp [zb]; rw [hM_mul k₀ z, hk₀_apply z, mul_one]
+  have hzb_ge : c ≤ ‖zb‖ :=
+    Real.sqrt_le_iff.mpr ⟨norm_nonneg zb, inv_coeff_le_norm_sq_of_rkhs hℓ hℓK b zb hzb⟩
+  have hzb_le_M : ‖zb‖ ≤ ‖M_op‖ := by
+    calc ‖zb‖ = ‖M_op k₀‖ := rfl
+      _ ≤ ‖M_op‖ * ‖k₀‖ := M_op.le_opNorm k₀
+      _ = ‖M_op‖ := by rw [hk₀_norm, mul_one]
+  exact ⟨M_op, zb, hM_mul, hzb, le_antisymm (hM_norm.trans hzb_ge) hzb_le_M,
+    le_antisymm (hzb_le_M.trans hM_norm) hzb_ge⟩
+
+/-- Norm equality for scalar monomial multipliers: if `k` is normalized, `(k, ℓ)` is a complete
+Pick pair of diagonal holomorphic kernels on `Ω`, `M_op : H_k →L[ℂ] H_ℓ` is multiplication by
+`z^b`, and `zb : H_ℓ` represents `z^b`, then `‖M_op‖ = ‖zb‖`. -/
+theorem opNorm_monomial_multCLM_eq_norm_of_normalized {Ω : Set (Fin g → ℂ)}
+    {k ℓ : (Fin g → ℂ) → (Fin g → ℂ) → ℂ} {kc ℓc : (Fin g → ℕ) → ℝ}
+    (hk : IsNormalizedDiagHolomorphicKernelOn Ω k kc) (hℓ : IsDiagHolomorphicKernelOn Ω ℓ ℓc)
+    (hcp : IsCompletePickPair (fun z w : Ω ↦ k z.1 w.1) (fun z w : Ω ↦ ℓ z.1 w.1))
+    (b : Fin g → ℕ)
+    {Hk Hℓ : Type*} [NormedAddCommGroup Hk] [InnerProductSpace ℂ Hk] [CompleteSpace Hk]
+    [RKHS ℂ Hk Ω ℂ] [NormedAddCommGroup Hℓ] [InnerProductSpace ℂ Hℓ] [CompleteSpace Hℓ]
+    [RKHS ℂ Hℓ Ω ℂ]
+    (hkK : RKHS.kernel Hk = RKHS.scalarOpKernel (fun z w : Ω ↦ k z.1 w.1) ℂ)
+    (hℓK : RKHS.kernel Hℓ = RKHS.scalarOpKernel (fun z w : Ω ↦ ℓ z.1 w.1) ℂ)
+    {M_op : Hk →L[ℂ] Hℓ} (hM : ∀ (f : Hk) (z : Ω), M_op f z = (∏ j : Fin g, z.1 j ^ b j) * f z)
+    {zb : Hℓ} (hzb : ∀ z : Ω, zb z = ∏ j : Fin g, z.1 j ^ b j) :
+    ‖M_op‖ = ‖zb‖ := by
+  obtain ⟨M_op', zb', hM', hzb', hnorm, _⟩ :=
+    exists_monomial_multCLM_norm_eq_of_normalized hk hℓ hcp b hkK hℓK
+  have hMeq : M_op = M_op' := RKHS.multCLM_unique
+    (Φ := fun z : Ω ↦ (∏ j : Fin g, z.1 j ^ b j) • ContinuousLinearMap.id ℂ ℂ)
+    (fun f z ↦ by simpa [smul_eq_mul] using hM f z)
+    (fun f z ↦ by simpa [smul_eq_mul] using hM' f z)
+  have hzeq : zb = zb' := RKHS.ext fun z ↦ (hzb z).trans (hzb' z).symm
+  rw [hMeq, hzeq, hnorm]
 
 end PolynomialMultiplierOperators
 end Papers.arxiv_2405_16319

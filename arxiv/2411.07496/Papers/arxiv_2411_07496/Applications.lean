@@ -11,16 +11,17 @@ module
 
 public import Papers.arxiv_2411_07496.Defs
 public import PaperLib.Optimization.FirstOrder.SemismoothSimplex
-public import PaperLib.Optimization.VariationalAnalysis.OrderStatisticSubdiff
+
 import Mathlib.LinearAlgebra.Matrix.Trace
+import PaperLib.Optimization.VariationalAnalysis.OrderStatisticSubdiff
 
 /-!
-# Motivating Applications and Proximal Operators for `arXiv:2411.07496`
+# Motivating Applications and Proximal Operators for `arXiv:2411.07496v2`
 
 Top-`k` magnitude `ℓ₁` norm (`‖x‖_{[k]}`), motivating structured fractional programs (Sparse Fisher
 Discriminant Analysis, Robust Sharpe Ratio Maximization, and Robust Sparse Recovery), and Appendix G
 proximal operators in Ganzhao Yuan, *ADMM for Structured Fractional Minimization*
-(`arXiv:2411.07496`, `main.tex:177-182, 796, 1113-1130, 2045-2104`).
+(`arXiv:2411.07496v2`, `main.tex:177–182, 841, 1166–1187, 2114–2173`).
 -/
 
 public section
@@ -36,7 +37,7 @@ private lemma sum_abs_le_sqrt_mul_norm {ι : Type*} [Fintype ι] (x : EuclideanS
       (Finset.sum_congr rfl fun i _ ↦ (sq_abs (x i)).symm.trans (by simp [Real.norm_eq_abs]))
   rw [← h]; simpa using Real.sum_mul_le_sqrt_mul_sqrt Finset.univ (fun _ : ι ↦ (1 : ℝ)) (|x ·|)
 
-/-- Top-`k` magnitude `ℓ₁` norm `‖x‖_{[k]}` on `EuclideanSpace ℝ (Fin n)` (`main.tex:181, 796`). -/
+/-- Top-`k` magnitude `ℓ₁` norm `‖x‖_{[k]}` on `EuclideanSpace ℝ (Fin n)` (`main.tex:181, 841`). -/
 def topKL1Norm {n : ℕ} (k : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   sSup ((fun S : Finset (Fin n) ↦ ∑ i ∈ S, |x i|) '' {S : Finset (Fin n) | S.card ≤ k})
 theorem topKL1Norm_def {n : ℕ} (k : ℕ) (x : EuclideanSpace ℝ (Fin n)) : topKL1Norm k x =
@@ -73,7 +74,7 @@ theorem convexOn_topKL1Norm {n : ℕ} (k : ℕ) : ConvexOn ℝ Set.univ (topKL1N
   refine Finset.sum_le_sum fun i _ ↦ ?_; simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   exact (abs_add_le _ _).trans_eq (by rw [abs_mul, abs_mul, abs_of_nonneg ha, abs_of_nonneg hb])
 
-/-- `0`-weak convexity of `topKL1Norm k` (`main.tex:1130`). -/
+/-- `0`-weak convexity of `topKL1Norm k` (`main.tex:1186`). -/
 theorem isWeaklyConvex_zero_topKL1Norm {n : ℕ} (k : ℕ) :
     NonsmoothOptimization.IsWeaklyConvex 0 (topKL1Norm (n := n) k) :=
   (convexOn_topKL1Norm k).isWeaklyConvexOn le_rfl
@@ -176,7 +177,7 @@ theorem norm_sq_eq_trace_transpose_mul {n r : ℕ} (X : EuclideanSpace ℝ (Fin 
     ‖X‖ ^ 2 = ((toMatrix X)ᵀ * toMatrix X).trace := by
   rw [← real_inner_self_eq_norm_sq, inner_toMatrix_eq_trace]
 
-/-- Stiefel manifold `Ω = {X ∈ ℝ^{n × r} | Xᵀ X = I_r}` (`main.tex:177, 2059`). -/
+/-- Stiefel manifold `Ω = {X ∈ ℝ^{n × r} | Xᵀ X = I_r}` (`main.tex:177, 2128`). -/
 def stiefelSet (n r : ℕ) : Set (EuclideanSpace ℝ (Fin n × Fin r)) :=
   {X | (toMatrix X)ᵀ * toMatrix X = 1}
 theorem stiefelSet_def (n r : ℕ) : stiefelSet n r = {X | (toMatrix X)ᵀ * toMatrix X = 1} := by rfl
@@ -257,7 +258,7 @@ theorem sparseFDAObj_def {n r : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (μ₁ μ�
           (WithLp.toLp 2 (Z.ofLp ∘ (finProdFinEquiv (m := n) (n := r)).symm))) : ℝ) : EReal))
       (sparseFDADenom μ₁ μ₂) X := by rfl
 
-/-- Exact correspondence between `\label{eq:FDA}` and `fractionalObj` (`main.tex:181`). -/
+/-- Exact correspondence between Problem (2) and `fractionalObj` (`main.tex:178–181`). -/
 theorem sparseFDAObj_eq_fractionalObj {n r : ℕ} (C : Matrix (Fin n) (Fin n) ℝ)
     (μ₁ μ₂ : Fin n → ℝ) (ρ : ℝ) (k : ℕ) :
     sparseFDAObj (r := r) C μ₁ μ₂ ρ k = fractionalObj
@@ -309,7 +310,7 @@ private lemma convexOn_finset_sup' {E ι : Type*} [AddCommMonoid E] [Module ℝ 
   have hy := Finset.le_sup' (fun j ↦ f j y) (Finset.mem_univ i)
   simp only [smul_eq_mul] at hi ⊢; nlinarith
 
-/-- `0`-weak convexity of `d` in Robust SRM (`main.tex:1117`). -/
+/-- `0`-weak convexity of `d` in Robust SRM (`main.tex:1173`). -/
 theorem isWeaklyConvex_zero_maxQuadDenom {p q n : ℕ} (B : Fin p → Matrix (Fin q) (Fin n) ℝ) :
     NonsmoothOptimization.IsWeaklyConvex 0 (maxQuadDenom B) := by
   by_cases h : (Finset.univ : Finset (Fin p)).Nonempty
@@ -322,7 +323,7 @@ theorem isWeaklyConvex_zero_maxQuadDenom {p q n : ℕ} (B : Fin p → Matrix (Fi
       funext fun x ↦ by rw [maxQuadDenom_def]; split_ifs; rfl]
     exact (convexOn_const 0 convex_univ).isWeaklyConvexOn le_rfl
 
-/-- `0`-weak convexity of `√d` in Robust SRM (`main.tex:1117`). -/
+/-- `0`-weak convexity of `√d` in Robust SRM (`main.tex:1173`). -/
 theorem isWeaklyConvex_zero_sqrt_maxQuadDenom {p q n : ℕ} (B : Fin p → Matrix (Fin q) (Fin n) ℝ) :
     NonsmoothOptimization.IsWeaklyConvex 0 (fun x ↦ Real.sqrt (maxQuadDenom B x)) := by
   by_cases h : (Finset.univ : Finset (Fin p)).Nonempty
@@ -353,7 +354,7 @@ theorem robustSRMObj_def {p q m n : ℕ} (D : EuclideanSpace ℝ (Fin n) →L[�
       extQuotient (fun x ↦ VariationalAnalysis.charIndicator (Optimization.stdSimplex (Fin n)) x +
         ((genMaxFun b (-(D x)) : ℝ) : EReal)) (maxQuadDenom B) := by rfl
 
-/-- Exact correspondence between `\label{eq:app:sharp}` and `fractionalObj` (`main.tex:1117`). -/
+/-- Exact correspondence between Appendix B Robust SRM and `fractionalObj` (`main.tex:1170`). -/
 theorem robustSRMObj_eq_fractionalObj {p q m n : ℕ}
     (D : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (b : EuclideanSpace ℝ (Fin m)) (B : Fin p → Matrix (Fin q) (Fin n) ℝ) :
@@ -362,7 +363,7 @@ theorem robustSRMObj_eq_fractionalObj {p q m n : ℕ}
       (fun _ ↦ 0) (-D) (genMaxFun b) (maxQuadDenom B) := by
   funext x; rw [robustSRMObj_def, fractionalObj_def]; congr 1; funext z; rw [numerator_def]; simp
 
-/-- `ℓ_∞` box `{x ∈ ℝ^n | ∀ i, |x_i| ≤ ρ₀}` (`main.tex:1130, 2065`). -/
+/-- `ℓ_∞` box `{x ∈ ℝ^n | ∀ i, |x_i| ≤ ρ₀}` (`main.tex:1186, 2134`). -/
 def linfBox (n : ℕ) (ρ₀ : ℝ) : Set (EuclideanSpace ℝ (Fin n)) := {x | ∀ i : Fin n, |x i| ≤ ρ₀}
 theorem linfBox_def (n : ℕ) (ρ₀ : ℝ) : linfBox n ρ₀ = {x | ∀ i : Fin n, |x i| ≤ ρ₀} := by rfl
 @[simp] theorem mem_linfBox_iff {n : ℕ} {ρ₀ : ℝ} {x : EuclideanSpace ℝ (Fin n)} :
@@ -380,7 +381,8 @@ theorem robustSparseRecoveryObj_def {m n : ℕ}
         ((ρ₁ * (∑ j : Fin m, |(A x - b) j|) + ρ₂ * (∑ i : Fin n, |x i|) : ℝ) : EReal))
       (topKL1Norm k) := by rfl
 
-/-- Exact correspondence between `\label{eq:app:L11}` and `fractionalObj` (`main.tex:1130`). -/
+/-- Exact correspondence between Appendix B Robust Sparse Recovery and `fractionalObj`
+(`main.tex:1183`). -/
 theorem robustSparseRecoveryObj_eq_fractionalObj {m n : ℕ}
     (A : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (b : EuclideanSpace ℝ (Fin m)) (ρ₀ ρ₁ ρ₂ : ℝ) (k : ℕ) :
@@ -436,7 +438,7 @@ private lemma trace_mul_le_sum_diag_of_orth {n r : ℕ} {U X : Matrix (Fin n) (F
           rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ by rw [Finset.mul_sum]] at hcs
   nlinarith [hs j]
 
-/-- Appendix G.1 (`main.tex:2054-2061`): given a thin SVD `toMatrix X' = U * diagonal s * Vᵀ` with
+/-- Appendix G.1 (`main.tex:2123–2130`): given a thin SVD `toMatrix X' = U * diagonal s * Vᵀ` with
 `Uᵀ U = I_r`, `Vᵀ V = I_r`, and `s ≥ 0`, `ofMatrix (U * Vᵀ)` globally minimizes the Stiefel
 proximal subproblem. -/
 theorem isMinOn_prox_stiefel_of_svd {n r : ℕ} {μ : ℝ} (hμ : 0 < μ)
@@ -462,7 +464,7 @@ theorem isMinOn_prox_stiefel_of_svd {n r : ℕ} {μ : ℝ} (hμ : 0 < μ)
     ← Matrix.mul_assoc, hV, Matrix.one_mul, Matrix.trace_diagonal]
   linarith [trace_mul_le_sum_diag_of_orth hU (mem_stiefelSet_iff.1 hX) hV hs]
 
-/-- Scalar clamping operator `P_{[l, u]}(x) = max l (min u x)` (`main.tex:2073`). -/
+/-- Scalar clamping operator `P_{[l, u]}(x) = max l (min u x)` (`main.tex:2142`). -/
 def clampIcc (l u x : ℝ) : ℝ := max l (min u x)
 theorem clampIcc_def (l u x : ℝ) : clampIcc l u x = max l (min u x) := by rfl
 
@@ -537,7 +539,7 @@ theorem exists_mem_boxedL1Candidates_isMinOn {ρ₀ ρ₂ μ : ℝ}
     fun y hy heq ↦ sub_eq_zero.1 (sq_eq_zero_iff.1 (le_antisymm (nonpos_of_mul_nonpos_right
       (by linarith [hgap y hy]) (by positivity : (0 : ℝ) < 1 / (2 * μ))) (sq_nonneg _)))⟩
 
-/-- Appendix G.2 (`\label{eq:one:dim:q_i}`, `main.tex:2075`): any minimizer over the 5-element
+/-- Appendix G.2 (`main.tex:2140`): any minimizer over the 5-element
 candidate set `boxedL1Candidates ρ₀ ρ₂ μ x'` is the unique global minimizer on `[-ρ₀, ρ₀]`. -/
 theorem isMinOn_boxedL1_oneDim_of_min_candidates {ρ₀ ρ₂ μ : ℝ}
     (hρ₀ : 0 ≤ ρ₀) (hρ₂ : 0 ≤ ρ₂) (hμ : 0 < μ) (x' x_bar : ℝ)
@@ -586,7 +588,7 @@ theorem isMinOn_prox_boxedL1_of_coord_min {r : ℕ} {ρ₀ ρ₂ μ : ℝ}
   refine Finset.sum_le_sum fun i _ ↦ ?_
   simp only [PiLp.sub_apply, Real.norm_eq_abs, sq_abs]; exact (h1d i).2 (abs_le.1 (hx i))
 
-/-- Appendix G.3 (`main.tex:2079-2085`): for `[Nonempty (Fin r)]` and `μ > 0`,
+/-- Appendix G.3 (`main.tex:2148–2154`): for `[Nonempty (Fin r)]` and `μ > 0`,
 `Optimization.projSimplex x'` uniquely minimizes the simplex proximal subproblem. -/
 theorem isMinOn_prox_simplex {r : ℕ} [Nonempty (Fin r)] {μ : ℝ} (hμ : 0 < μ)
     (x' : EuclideanSpace ℝ (Fin r)) :
@@ -752,7 +754,7 @@ private lemma prox_min_and_unique_of_fenchel {r : ℕ} {μ : ℝ} (hμ : 0 < μ)
     ((1 / (2 * μ)) * ‖v - v'‖ ^ 2 + ψ v) - ((1 / (2 * μ)) * ‖v_bar - v'‖ ^ 2 + ψ v_bar)
   rw [htight] at h2; linarith [hle v]
 
-/-- Appendix G.4 Case (i) (`main.tex:2095`): if `∀ i, v' i ≤ 0`, then `v'` uniquely minimizes
+/-- Appendix G.4 Case (i) (`main.tex:2164`): if `∀ i, v' i ≤ 0`, then `v'` uniquely minimizes
 `v ↦ (1 / (2 μ)) ‖v - v'‖² + max(0, max_i v_i)` with optimal value `0`. -/
 theorem genMax_prox_case_nonpos {r : ℕ} (hne : (Finset.univ : Finset (Fin r)).Nonempty)
     {μ : ℝ} (hμ : 0 < μ) {v' : EuclideanSpace ℝ (Fin r)} (hv' : ∀ i : Fin r, v' i ≤ 0) :
@@ -852,10 +854,10 @@ theorem genMax_dual_mem_stdSimplex_of_le_sum_pos {r : ℕ}
   rw [inner_sub_right, EuclideanSpace.inner_single_right, one_mul, real_inner_comm] at hei
   simp only [conj_trivial] at hei; linarith
 
-/-- Counterexample for Appendix G.4 (`\label{eq:gen:max:prob:reduce}`, `main.tex:2097-2103`):
+/-- Counterexample for Appendix G.4 (`main.tex:2156–2173`):
 for `r = 1`, `μ = 1`, and
-`v' = single 0 (1 / 2)`, `0` uniquely minimizes `\label{eq:gen:max:prob}` whereas
-`single 0 (-1 / 2) ≠ 0` minimizes `\label{eq:gen:max:prob:reduce}` and simplex recovery. -/
+`v' = single 0 (1 / 2)`, `0` uniquely minimizes `q(v)` (`main.tex:2160`) whereas
+`single 0 (-1 / 2) ≠ 0` minimizes the reduced problem (`main.tex:2165`) and simplex recovery. -/
 theorem gen_max_prob_reduce_counterexample :
     let hne : (Finset.univ : Finset (Fin 1)).Nonempty := Finset.univ_nonempty
     let v' : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single 0 (1 / 2 : ℝ)

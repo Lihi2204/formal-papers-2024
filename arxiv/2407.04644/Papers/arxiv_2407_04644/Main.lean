@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Amartya Goswami, "Spectrality and monoids", arXiv:2407.04644v2 (published in Palest. J. Math.,
-14(1), (2025), pp. 423-426), https://arxiv.org/abs/2407.04644v2. Original paper copyright (c) 2024
+Amartya Goswami, "Spectrality and monoids", arXiv:2407.04644v1 (published in Palest. J. Math.,
+14(1), (2025), pp. 423-426), https://arxiv.org/abs/2407.04644v1. Original paper copyright (c) 2024
 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -14,7 +14,7 @@ public import Papers.arxiv_2407_04644.Defs
 /-!
 # Spectrality of Ideal Spaces of Monoids
 
-Formalization of Section 3 of Amartya Goswami, *Spectrality and monoids* (`arXiv:2407.04644v2`,
+Formalization of Section 3 of Amartya Goswami, *Spectrality and monoids* (`arXiv:2407.04644v1`,
 published in *Palest. J. Math.*, 14(1), (2025), pp. 423–426), including the general open-subspace
 criterion, the complete spectrality proof when the empty ideal is admitted (`ProperIdeal M`), the
 sharp necessary-and-sufficient characterization for strictly nonempty proper ideals

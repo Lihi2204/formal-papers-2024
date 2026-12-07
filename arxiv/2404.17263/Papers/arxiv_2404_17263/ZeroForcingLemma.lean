@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Elfiatoure, Mohammadali Mohammadi,
    Hien Quoc Ngo, Hyundong Shin, Michail Matthaiou, "Multiple-Target Detection in Cell-Free
-   Massive MIMO-Assisted ISAC", arXiv:2404.17263 (v1), https://arxiv.org/abs/2404.17263.
+   Massive MIMO-Assisted ISAC", arXiv:2404.17263 (v2), https://arxiv.org/abs/2404.17263.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,7 +43,7 @@ explicit counterexample to Appendix A `L1547` / `L1613` when `γ_{mk}` varies ac
 
 ## Source correspondence
 
-- `Final.tex` (`arXiv:2404.17263v1`): Section II-C (`L573–588`),
+- `Final.tex` (`arXiv:2404.17263v2`): Section II-C (`L573–588`),
   Appendix A Lemma 1 (`L1530–1614`, Eqs. `(8)`–`(10)`, `(57)`).
 
 ## Formalization Notes

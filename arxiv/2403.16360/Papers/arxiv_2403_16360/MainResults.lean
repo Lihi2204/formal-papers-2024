@@ -25,7 +25,7 @@ import TauCeti.GroupTheory.Amenable.Finite
 /-!
 # Main Results for Fernós (arXiv:2403.16360v1)
 
-Headline results and Case-2 refutations for Talia Fernós, *Le Conte de la Mesure sur les
+Headline results and counterexample refutations for Talia Fernós, *Le Conte de la Mesure sur les
 Complexes Cubiques CAT(0)* (`arXiv:2403.16360v1`), under standard Lean axioms:
 
 1. **Section 2.2 Forgetful Projection Corollary (`LeConte.tex:239-241`)**:
@@ -40,29 +40,30 @@ Complexes Cubiques CAT(0)* (`arXiv:2403.16360v1`), under standard Lean axioms:
    (`TauCeti.Amenable.exists_isProbabilityMeasure_regular_smulInvariantMeasure`), the lifting
    decomposition (`range_rollerLift`, `rollerSMul_rollerLift`), and the direct proof of
    Caprace–Fernós–Iozzi Lemma 4.7 (`cfi_lemma_4_7`) to construct a `Γ`-invariant Roller interval.
-3. **Non-vacuity witnesses and Case-2 refutations (`LeConte.tex:147-149, 156-159`)**:
+3. **Non-vacuity witnesses and refutations (`LeConte.tex:147-149, 156-159`)**:
    `main_theorem_part2_nonvacuous` and `main_theorem_part2_not_finiteDim_nonvacuous` exhibit
    concrete nontrivial finite- and infinite-dimensional witnesses for `main_theorem_part2` and
    `main_theorem_part2_not_finiteDim`, while `standing_hypotheses_nonvacuous_a5`,
    `refute_main_theorem_part1`, `refute_tits_alternative_cor`, and
    `refute_tits_alternative_cor_freely_acting` (re-exported from `FiniteOrbitCounterexample.lean`)
-   record the Case-2 refutations of Main Theorem Part 1 and Tits' Alternative under all stated
-   hypotheses (with no conditional wrappers for the refuted claims).
+   record the counterexample refutations of Main Theorem Part 1 and Tits' Alternative under all
+   stated hypotheses (with no conditional wrappers for the refuted claims).
 
 ## Source correspondence (`LeConte.tex`)
 
 - Section 2.2 (`LeConte.tex:239-241`): `cor_roller_projection_of_involutionInvariant`.
-- Section 1 & Section 5 (`LeConte.tex:150, 413`): `exists_smulInvariant_probMeasure_roller`,
-  `main_theorem_part2_of_continuousSMul`, `main_theorem_part2`, `main_theorem_part2_not_finiteDim`,
-  `main_theorem_part2_lift_equiv`, `main_theorem_part2_nonvacuous`,
-  `main_theorem_part2_not_finiteDim_nonvacuous`.
-- Section 1 & Section 5 (`LeConte.tex:147-149, 156-159`): `standing_hypotheses_nonvacuous_a5`,
+- Introduction & unnumbered 4th section *Proof of the Main Theorem* (`LeConte.tex:150, 411-413`):
+  `exists_smulInvariant_probMeasure_roller`, `main_theorem_part2_of_continuousSMul`,
+  `main_theorem_part2`, `main_theorem_part2_not_finiteDim`, `main_theorem_part2_lift_equiv`,
+  `main_theorem_part2_nonvacuous`, `main_theorem_part2_not_finiteDim_nonvacuous`.
+- Introduction & unnumbered 4th section *Proof of the Main Theorem*
+  (`LeConte.tex:147-149, 156-159, 411-422`): `standing_hypotheses_nonvacuous_a5`,
   `refute_main_theorem_part1`, `refute_tits_alternative_cor`,
   `refute_tits_alternative_cor_freely_acting`.
 
 ## Formalization notes
 
-Case-2 refutations of Main Theorem Part 1 (`LeConte.tex:147-149`) and the Tits' Alternative
+Counterexample refutations of Main Theorem Part 1 (`LeConte.tex:147-149`) and the Tits' Alternative
 Corollary (`LeConte.tex:156-159`), together with the concrete `A₅` counterexample in dimension `6`,
 are established in `FiniteOrbitCounterexample.lean` and re-exported below; no conditional wrappers
 are provided for those refuted statements. See `README.md`.
@@ -223,9 +224,9 @@ theorem main_theorem_part2_lift_equiv {H : Type*} {V : Set (H → Bool)}
 
 end MainTheoremPart2
 
-/-! ### Non-vacuity witness and Case-2 refutations (`LeConte.tex:147-149, 156-159`) -/
+/-! ### Non-vacuity witnesses and refutations (`LeConte.tex:147-149, 156-159`) -/
 
-section NonVacuityAndCase2
+section NonVacuityAndRefutations
 
 private def cube2 : Set (Fin 2 → Bool) := Set.univ
 
@@ -365,7 +366,7 @@ theorem main_results_standing_hypotheses_nonvacuous :
           ∀ (g : Γ) (x : Roller V), x ∈ I → rollerSMul hact g x ∈ I :=
   standing_hypotheses_nonvacuous_a5
 
-/-- Summary export of the Case-2 disproof of Main Theorem Part 1 (`LeConte.tex:147-149`), proved
+/-- Summary export of the disproof of Main Theorem Part 1 (`LeConte.tex:147-149`), proved
 under standard Lean axioms in `FiniteOrbitCounterexample.lean`. -/
 theorem main_results_refute_part1 :
     ¬ ∀ (H : Type) (V : Set (H → Bool)) [CubicalComplex.IsMedianCubeSet V]
@@ -380,7 +381,7 @@ theorem main_results_refute_part1 :
             N ≤ D ∧ (MulAction.orbit Γ x).Finite ∧ (MulAction.orbit Γ x).ncard = 2 ^ N :=
   refute_main_theorem_part1
 
-/-- Summary export of the stronger Case-2 disproof of the Tits' Alternative Corollary
+/-- Summary export of the stronger disproof of the Tits' Alternative Corollary
 (`LeConte.tex:156-159`), proved under standard Lean axioms in
 `FiniteOrbitCounterexample.lean`. -/
 theorem main_results_refute_tits_alternative :
@@ -395,7 +396,7 @@ theorem main_results_refute_tits_alternative :
              N ≤ D ∧ (MulAction.orbit Γ x).Finite ∧ (MulAction.orbit Γ x).ncard = 2 ^ N) :=
   refute_tits_alternative_cor
 
-/-- Summary export of the exact-wording Case-2 disproof of the Tits' Alternative Corollary
+/-- Summary export of the exact-wording disproof of the Tits' Alternative Corollary
 (`LeConte.tex:156-159`) with free action on `V` inside the disjunction, proved under standard
 Lean axioms in `FiniteOrbitCounterexample.lean`. -/
 theorem main_results_refute_tits_alternative_freely_acting :
@@ -411,6 +412,6 @@ theorem main_results_refute_tits_alternative_freely_acting :
              N ≤ D ∧ (MulAction.orbit Γ x).Finite ∧ (MulAction.orbit Γ x).ncard = 2 ^ N) :=
   refute_tits_alternative_cor_freely_acting
 
-end NonVacuityAndCase2
+end NonVacuityAndRefutations
 
 end Papers.arxiv_2403_16360

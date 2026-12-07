@@ -19,7 +19,7 @@ import TauCeti.MeasureTheory.VectorMeasure.WithDensity
 /-!
 # Physical Balance Laws, Production Functionals, and Divergence-Form PDE Systems
 
-This module formalizes Sections 12.1 and 12.2 (`\label{sec:conversionlaws}`, Equations 12.1–12.12
+This module formalizes Sections 12.1 and 12.2 (Equations 12.1–12.12
 and Theorem 12.1, `main.tex` lines 4891–5031) of Gui-Qiang G. Chen, Christopher Irving, and Monica
 Torres, *Extended Divergence-Measure Fields, the Gauss-Green Formula and Cauchy Fluxes*
 (`arXiv:2410.09214v1`), under standard Lean axioms (Section 12.3 on entropy solutions is formalized
@@ -47,7 +47,7 @@ in `Papers.arxiv_2410_09214.ConservationLaws`).
   \widetilde{\mu}(U)$ (12.2) alone do not force $\mathcal{P}$ to extend to a measure $\sigma \in
   \mathcal{M}(\Omega; \mathbb{R}^N)$ satisfying $\mathcal{P}(U) = \sigma(U)$ on open $U \Subset
   \Omega$: on $\Omega = (0, 1)^2 \subset \mathbb{R}^2$ ($n = 2 \ge 2$) with $\widetilde{\mu} =
-  \delta_{(1/3, 1/2)} + \delta_{(2/3, 1/2)}$, the connected-component indicator $\mathcal{P}(U) :=
+  \delta_{(1/3, 1/2)} + \delta_{(2/3, 1/2)}$, the connected-component indicator $\mathcal{P}(U):=
   1$ when $(1/3, 1/2), (2/3, 1/2)$ lie in the same connected component of $U$ (and $0$ otherwise)
   satisfies (12.1)–(12.2) yet admits no representing signed measure
   (`exists_isProductionFunctionalLiteral_no_measure_dim_two`). Adding $\widetilde{\mu}$-null

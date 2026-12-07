@@ -30,7 +30,7 @@ rank-revealer proofs in Anil Damle, Silke Glas, Alex Townsend, and Annan Yu,
 None for the declarations in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

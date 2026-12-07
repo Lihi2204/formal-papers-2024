@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lili Mu, Volkmar Welker, "Total positivity
-   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v1),
+   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v2),
    https://arxiv.org/abs/2404.03500. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import TauCeti.LinearAlgebra.Matrix.Minor
 Formalization under standard Lean axioms of the total positivity terminology, the consecutive
 `2 × 2` minor criterion via three-term condensation, standing-assumption counterexamples, and
 Cauchy–Binet multiplicative and power closure from Lili Mu and Volkmar Welker, *Total positivity
-and two inequalities by Athanasiadis and Tzanaki* (`arXiv:2404.03500v1`).
+and two inequalities by Athanasiadis and Tzanaki* (`arXiv:2404.03500v2`).
 
 In the paper's terminology (`main.tex` lines 197–201), a real matrix is called *totally positive*
 (`TP`) when all of its minors are nonnegative (`Matrix.IsTotallyNonnegRect`, agreeing on square
@@ -61,7 +61,7 @@ minors for `1 ≤ k ≤ r` are nonnegative (`Matrix.IsTotallyNonnegOfOrder r`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2404.03500v1`):
+* `main.tex` (`arXiv:2404.03500v2`):
   - Lines 197–201 (`TP` and `TP_r` definitions) ->
     `isTotallyNonnegRect_iff_pos_minors`, `isTotallyNonnegOfOrder_iff_pos_minors`,
     `isTotallyNonnegOfOrder_one_iff`, `isTotallyNonnegOfOrder_two_iff_entry_and_pairMinor`
@@ -79,7 +79,7 @@ minors for `1 ≤ k ≤ r` are nonnegative (`Matrix.IsTotallyNonnegOfOrder r`).
 
 ## Formalization notes
 
-* Statement discrepancy in Appendix `\label{lem:consecutive}` (`arXiv:2404.03500v1`, `main.tex`
+* Statement discrepancy in Appendix `\label{lem:consecutive}` (`arXiv:2404.03500v2`, `main.tex`
   lines 1069–1073): the literal statement assumes only `a_{ij} > 0` for `1 < i < n` and `1 < j < m`
   and asserts that `A ∈ ℝ^{n × m}` is `TP_2` if and only if all consecutive `2 × 2` minors are
   nonnegative. Two boundary hypotheses used tacitly in the condensation argument are needed:

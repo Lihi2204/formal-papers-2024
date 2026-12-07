@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Younes Belkouchi, Jean-Christophe Pesquet,
    Audrey Repetti, Hugues Talbot, "Learning truly monotone operators with applications to
-   nonlinear inverse problems", arXiv:2404.00390 (v1), https://arxiv.org/abs/2404.00390v1.
+   nonlinear inverse problems", arXiv:2404.00390 (v2), https://arxiv.org/abs/2404.00390v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 Formalization of Section 2 (Tseng's algorithms for monotone inclusion problems) and Section 1
 variational-analysis bridges for Belkouchi, Pesquet, Repetti, and Talbot, *Learning truly monotone
-operators with applications to nonlinear inverse problems* (`arXiv:2404.00390v1`), under standard
+operators with applications to nonlinear inverse problems* (`arXiv:2404.00390v2`), under standard
 Lean axioms.
 
 ## Main declarations
@@ -51,7 +51,7 @@ Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2404.00390v1` (`main_learning_monotone.tex`):
+Corresponds to `arXiv:2404.00390v2` (`main_learning_monotone.tex`):
 - Section 1 Notation (lines 443–455): `subdifferential_charIndicator_eq_convexNormalCone`,
   `proximalOp_charIndicator_eq_nearestPointProj`, `subdifferential_coe_eq_singleton_gradient`,
   `isMonotoneOperatorOn_gradient`.

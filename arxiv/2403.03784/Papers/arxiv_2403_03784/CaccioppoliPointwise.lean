@@ -15,17 +15,18 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Analysis.PDE.NormalizedPLaplace.Defs
 public import PaperLib.Analysis.PDE.NormalizedPLaplace.Viscosity
-public import Papers.arxiv_2403_03784.Defs
 
 import PaperLib.Analysis.PDE.NormalizedPLaplace.HessianAlgebra
+import Papers.arxiv_2403_03784.Defs
 
 /-!
 # Section 3 (Part 1): Structural Constants and Pointwise $\sigma_2$-Estimate
 
 Establishes the explicit structural constants (`caccioppoliEta`, `caccioppoliSigma2Const`,
 `caccioppoliRhsConst`, `caccioppoliConst`) and the 5-step pointwise Jacobian Frobenius–$\sigma_2$
-inequality (`frobeniusNorm_sq_jacobianMatrix_powerGradient_le_sigma2_add_rhs`, `\eqref{neq3.1}`)
+inequality (`frobeniusNorm_sq_jacobianMatrix_powerGradient_le_sigma2_add_rhs`, eq. (3.2))
 of Lemma 3.1 in Wang–Zhou (`arXiv:2403.03784v1`) for classical $C^2$ solutions to the regularized
 normalized $p(\cdot)$-Laplace equation across $\beta > \beta_\star(n, t_+)$.
 
@@ -37,7 +38,7 @@ normalized $p(\cdot)$-Laplace equation across $\beta > \beta_\star(n, t_+)$.
 
 ## Source correspondence
 
-* Section 3, Proof of `\eqref{neq3.1}` in Lemma 3.1 (`\label{lem3-1}`, `main.tex` L1182–1499) of
+* Section 3, Proof of eq. (3.2) in Lemma 3.1 (`main.tex` L1182–1499) of
   `arXiv:2403.03784v1`.
 
 ## Formalization notes
@@ -220,7 +221,7 @@ theorem caccioppoliConst_pos (t_minus t_plus : ℝ) (n : ℕ) (β : ℝ) :
 
 end Constants
 
-/-! ### Section 2: Pointwise $\sigma_2$ Estimate (`\eqref{neq3.1}`) -/
+/-! ### Section 2: Pointwise $\sigma_2$ Estimate (eq. (3.2)) -/
 
 section PointwiseEstimate
 

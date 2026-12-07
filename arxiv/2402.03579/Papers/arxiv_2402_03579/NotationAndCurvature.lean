@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artem Vysogorets, Anna Dawid, Julia Kempe,
-   "Deconstructing the Goldilocks Zone of Neural Network Initialization", arXiv:2402.03579 (v1),
+   "Deconstructing the Goldilocks Zone of Neural Network Initialization", arXiv:2402.03579 (v2),
    https://arxiv.org/abs/2402.03579. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Algebra.Order.Chebyshev
 
 This module formalizes the foundational definitions and basic spectral inequalities from
 Section `\ref{Sec:Notation}`, Section `\ref{Sec:Features}`, and Appendix `\ref{App:Limit}` of
-Vysogorets, Dawid, and Kempe (`arXiv:2402.03579v1`):
+Vysogorets, Dawid, and Kempe (`arXiv:2402.03579v2`):
 
 1. **Temperature-scaled softmax and cross-entropy** (`\eqref{eq:p-logits}`): `softmaxTemp`,
    `crossEntropyLoss`, `logitsCrossEntropy`, positivity, normalization, and scaling invariance.
@@ -48,7 +48,7 @@ Vysogorets, Dawid, and Kempe (`arXiv:2402.03579v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2402.03579v1`):
+* `main.tex` (`arXiv:2402.03579v2`):
   Section `\ref{Sec:Notation}` (`\eqref{eq:p-logits}`, `\eqref{Eq:positive-curvature}`),
   Section `\ref{Sec:Features}` (PSD rank bound, $\Gamma_p \in [1, \sqrt{K-1}]$),
   Appendix `\ref{App:Limit}` (`\eqref{Eq:Gamma_sq}`).

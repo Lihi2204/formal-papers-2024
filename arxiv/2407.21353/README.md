@@ -1,9 +1,11 @@
-# Infinitely Many New Renormalization Group Flows between Virasoro Minimal Models from Non-Invertible Symmetries (`arXiv:2407.21353v1`)
+# Infinitely Many New Renormalization Group Flows between Virasoro Minimal Models from Non-Invertible Symmetries (`arXiv:2407.21353v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 All items below concern minor local statement discrepancies in the compiled source
-(`minimalmodelRGflow.tex`, `arXiv:2407.21353v1`) that admit
+(`minimalmodelRGflow.tex`, `arXiv:2407.21353v3`) that admit
 direct counterexamples on genuine minimal-model primaries and adjusted formulations supporting 100% of
 the paper's downstream theorems under standard Lean axioms (`Papers/arxiv_2407_21353/Errata.lean`).
 
@@ -63,7 +65,7 @@ the paper's downstream theorems under standard Lean axioms (`Papers/arxiv_2407_2
 - **Title**: *Infinitely many new renormalization group flows between Virasoro minimal models from non-invertible symmetries*
 - **Author(s)**: Takahilo Tanaka, Yu Nakayama
 - **Copyright**: Copyright © 2025 Takahilo Tanaka, Yu Nakayama (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.21353 (`arXiv:2407.21353v1`); arXiv hep-th (2025)
+- **Source**: https://arxiv.org/abs/2407.21353 (`arXiv:2407.21353v3`); arXiv hep-th (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -71,7 +73,7 @@ the paper's downstream theorems under standard Lean axioms (`Papers/arxiv_2407_2
 ## Overview & Verification Scope
 
 This directory formalizes the compiled mathematical results of Tanaka and Nakayama
-(`minimalmodelRGflow.tex`, `arXiv:2407.21353v1`, compiled lines
+(`minimalmodelRGflow.tex`, `arXiv:2407.21353v3`, compiled lines
 1–663; post-`\end{document}` draft notes at lines 664–878 are excluded) inside
 `namespace Papers.arxiv_2407_21353`.
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marianna Euler, Norbert Euler, "On
    2nd-order fully-nonlinear equations with links to 3rd-order fully-nonlinear equations",
-   arXiv:2406.07425 (v1), https://arxiv.org/abs/2406.07425v1, DOI:
+   arXiv:2406.07425 (v2), https://arxiv.org/abs/2406.07425v2, DOI:
    https://doi.org/10.46298/ocnmp.13765. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Proposition 2, Cases 1 and 2: Classification of Integro-Differential Recursion Operators
 
 This module formalizes Proposition 2, Cases 1 and 2, of
-`arXiv:2406.07425v1` under standard Lean axioms:
+`arXiv:2406.07425v2` under standard Lean axioms:
 
 - **Case 1** (`\label{Prop-R-Diff-2}`, item 1): for the $B = 0$, $A = F_1(u_x)$ family
   `case1RHS`, `case1RecursionOp` is an integro-differential recursion operator on an open jet
@@ -48,7 +48,7 @@ This module formalizes Proposition 2, Cases 1 and 2, of
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.07425v1`), Section 2, Proposition 2: item 1 (lines 541–592) and item 2
+- `main.tex` (`arXiv:2406.07425v2`), Section 2, Proposition 2: item 1 (lines 541–592) and item 2
   (lines 594–615).
 
 ## Formalization Notes

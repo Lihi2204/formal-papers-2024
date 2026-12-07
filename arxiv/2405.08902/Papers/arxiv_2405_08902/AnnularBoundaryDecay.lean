@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Kalaj, "Minimization of Dirichlet
    energy of j−degree mappings between annuli", arXiv:2405.08902,
-   https://arxiv.org/abs/2405.08902v1, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
+   https://arxiv.org/abs/2405.08902v2, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ boundaries of the logarithmic strip $(\log r_1, \log r_2) \times (0, 2\pi)$ for 
 $W^{1,2}_0(\mathbb{A}(r_1, r_2))$, together with radial projection distance, Cauchy–Schwarz,
 and exponential Jacobian determinant identities used in the boundary limit of the Piola identity
 for David Kalaj, *Minimization of Dirichlet energy of $j$-degree mappings between annuli*
-(`arXiv:2405.08902v1`, Section 3).
+(`arXiv:2405.08902v2`, Section 3).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ for David Kalaj, *Minimization of Dirichlet energy of $j$-degree mappings betwee
 
 ## Source correspondence
 
-Corresponds to `arXiv:2405.08902v1` (`DegreeJEnergy.tex`), Section 3 (boundary slice limits
+Corresponds to `arXiv:2405.08902v2` (`DegreeJEnergy.tex`), Section 3 (boundary slice limits
 leading to `\eqref{easi0}`).
 
 ## Formalization Notes

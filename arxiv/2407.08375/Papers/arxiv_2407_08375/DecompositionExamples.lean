@@ -77,7 +77,7 @@ Formalization of the two concrete examples accompanying Section 3 of João Dias 
   `mem_example311IdealJ_iff` include them.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_08375
 
@@ -452,15 +452,17 @@ noncomputable def intRealMixedDecompEquivConstantSystem :
       change Ideal.Quotient.mk (IdemMonoidWithZeroOrder.constIdeal ℤ _)
         (Quotient.liftOn' x' id _) = x'
       exact Quotient.inductionOn' x' fun _ ↦ rfl
-  map_zero' :=
-    DirectedRingLattice.Meadow.ext
+  map_zero' := by
+    rw [MonoidProductMeadow.zero_def]
+    exact DirectedRingLattice.Meadow.ext
       (by change intRealMixedEZero ⊤ = .top; exact map_top intRealMixedEZero)
       (heq_of_eq (by
         change Ideal.Quotient.mk (IdemMonoidWithZeroOrder.constIdeal ℤ (intRealMixedEZero ⊤))
           (intRealMixedETop 0) = 0
         rw [map_zero]; rfl))
-  map_one' :=
-    DirectedRingLattice.Meadow.ext
+  map_one' := by
+    rw [MonoidProductMeadow.one_def]
+    exact DirectedRingLattice.Meadow.ext
       (by change intRealMixedEZero ⊤ = .top; exact map_top intRealMixedEZero)
       (heq_of_eq (by
         change Ideal.Quotient.mk (IdemMonoidWithZeroOrder.constIdeal ℤ (intRealMixedEZero ⊤))
@@ -677,8 +679,8 @@ def example311HomIToFun : Example311AmbientMeadow → fourNodeZmod2Pi1Pi1System.
 first coordinate on both branches `x` and `y` (`Example 3.11`, ideal `I`). -/
 def example311HomI : PreMeadowHom Example311AmbientMeadow fourNodeZmod2Pi1Pi1System.Meadow where
   toFun := example311HomIToFun
-  map_zero' := rfl
-  map_one' := rfl
+  map_zero' := by simp [example311HomIToFun]; rfl
+  map_one' := by simp [example311HomIToFun]; rfl
   map_add' u v := by
     classical
     cases u with
@@ -875,8 +877,8 @@ def example311HomJToFun : Example311AmbientMeadow → fourNodeZmod2Pi1Pi2System.
 first coordinate on `x` and second coordinate on `y` (`Example 3.11`, ideal `J`). -/
 def example311HomJ : PreMeadowHom Example311AmbientMeadow fourNodeZmod2Pi1Pi2System.Meadow where
   toFun := example311HomJToFun
-  map_zero' := rfl
-  map_one' := rfl
+  map_zero' := by simp [example311HomJToFun]; rfl
+  map_one' := by simp [example311HomJToFun]; rfl
   map_add' u v := by
     cases u with
     | none => cases v with

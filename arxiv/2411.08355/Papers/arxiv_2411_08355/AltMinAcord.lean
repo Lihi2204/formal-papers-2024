@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Debankur Mukherjee, Adam
-   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v1),
+   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v2),
    https://arxiv.org/abs/2411.08355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 This module formalizes the per-round block-alternating minimization analysis for ACORD on the
 edge-decoupled objective `decoupledF` without smoothness assumptions on the hitting costs `f i`,
 from Neelkamal Bhuyan, Debankur Mukherjee, and Adam Wierman, *Optimal Decentralized Smoothed
-Online Convex Optimization*, arXiv:2411.08355v1.
+Online Convex Optimization*, arXiv:2411.08355v2.
 
 ## Main declarations
 
@@ -47,19 +47,17 @@ Online Convex Optimization*, arXiv:2411.08355v1.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2411.08355v1`):
-* Section `\ref{subsec:acord}` (`\eqref{eqn20}`–`\eqref{eqn23}`, `\eqref{eqn: z-block_obj}`,
-  `main.tex:709-729`): `isMinOn_fst_decoupledF_iff_forall_localAgentObj`,
+From `main.tex` (`arXiv:2411.08355v2`):
+* Appendix B.2 (`main.tex:709-729`): `isMinOn_fst_decoupledF_iff_forall_localAgentObj`,
   `decoupledF_sub_midpoint_eq`, `isMinOn_snd_decoupledF_iff_eq_midpoint`,
   `snd_eq_midpoint_of_isAcordRoundIteratesFrom`.
-* Proposition `\ref{prop: alt_min_covergence}` (`main.tex:734-746`), Proposition
-  `\ref{thm: alt_min_conv_l2}` (`\eqref{eqn: exponential_convergence}`, `main.tex:1124-1179`), and
-  Appendix `\ref{appendix_sec: approx_robd}` (`\eqref{eqn12}`, `main.tex:1635-1647`):
+* Proposition B.2 (`main.tex:734-746`), Proposition D.3 (`main.tex:1124-1179`), and
+  Appendix E.2 (`main.tex:1635-1647`):
   `existsUnique_isMinOn_decoupledF`, `exists_isAcordRoundIteratesFrom`,
   `decoupledF_acord_sub_le_pow_pred`, `norm_acord_fst_sub_le`, `tendsto_acord_fst`.
-* Lemma `\ref{main_lemma: smoothness}` (`main.tex:748-750`) and Lemma `\ref{lemma: smoothness}`
-  (`main.tex:1105-1122`): `decoupledFGradZ`, `hasLipschitzGrad_snd_decoupledF`.
-* Lemma `\ref{lemma: strong-convexity}` (`main.tex:985-1103`):
+* Lemma B.3 (`main.tex:748-750`) and Lemma D.2 (`main.tex:1105-1122`):
+  `decoupledFGradZ`, `hasLipschitzGrad_snd_decoupledF`.
+* Lemma D.1 (`main.tex:985-1103`):
   `strongConvexOn_decoupledF_acordSigma`, `strongConvexOn_decoupledF_acordMaxDegSigma`.
 
 ## Formalization Notes

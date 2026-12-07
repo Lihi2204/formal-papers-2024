@@ -826,32 +826,34 @@ def hamChannelCircuitCount (Ng Nγ : ℕ) : ℕ :=
 noncomputable def hamChannelShotCount (Ng : ℕ) (Λ ε : ℝ) : ℝ :=
   ((Ng * (Ng + 1) : ℕ) : ℝ) / 2 * (81 * Λ ^ 2 / ε ^ 2)
 
-/-- Structural LUCJ gate-count bound (`main.tex:232`): when `|S| ≤ N`, `|S'| ≤ N`, `1 ≤ L`,
-`1 ≤ N`, the elementary gate count satisfies `N_g ≤ 7 L N²`. -/
-theorem lucjGateCount_le {L N cardS cardS' : ℕ} (hL : 1 ≤ L) (hN : 1 ≤ N)
-    (hS : cardS ≤ N) (hS' : cardS' ≤ N) :
-    (lucjGateCount L N cardS cardS' : ℝ) ≤ 7 * (L : ℝ) * (N : ℝ) ^ 2 := by
-  have hnat : lucjGateCount L N cardS cardS' ≤ 7 * L * N ^ 2 := by
+/-- Structural LUCJ gate-count bound (`main.tex:232`): when `|S| ≤ N`, `|S'| ≤ C' * N`, `1 ≤ L`,
+`1 ≤ N`, the elementary gate count satisfies `N_g ≤ (5 + 2 * C') L N²`. -/
+theorem lucjGateCount_le {L N cardS cardS' C' : ℕ} (hL : 1 ≤ L) (hN : 1 ≤ N)
+    (hS : cardS ≤ N) (hS' : cardS' ≤ C' * N) :
+    (lucjGateCount L N cardS cardS' : ℝ) ≤ (5 + 2 * (C' : ℝ)) * (L : ℝ) * (N : ℝ) ^ 2 := by
+  have hnat : lucjGateCount L N cardS cardS' ≤ (5 + 2 * C') * L * N ^ 2 := by
     rw [lucjGateCount_eq]
     have hL1 : L + 1 ≤ 2 * L := by omega
     have hN2 : N ≤ N ^ 2 := by nlinarith
     have h1 : (L + 1) * (2 * N ^ 2) ≤ (2 * L) * (2 * N ^ 2) := Nat.mul_le_mul_right _ hL1
-    have h2 : L * (cardS + 2 * cardS') ≤ L * (3 * N) := Nat.mul_le_mul_left L (by omega)
-    have h3 : L * (3 * N) ≤ L * (3 * N ^ 2) := Nat.mul_le_mul_left L (by nlinarith)
-    linarith
+    have h2 : L * (cardS + 2 * cardS') ≤ L * ((1 + 2 * C') * N) :=
+      Nat.mul_le_mul_left L (by nlinarith)
+    have h3 : L * ((1 + 2 * C') * N) ≤ L * ((1 + 2 * C') * N ^ 2) :=
+      Nat.mul_le_mul_left L (Nat.mul_le_mul_left _ hN2)
+    nlinarith
   exact_mod_cast hnat
 
 /-- Parameter tuple for Tables I & II asymptotic scaling (`main.tex:598–633`), storing
 `(L, N, cardS, cardS', Nγ, Λ, ε)` together with the paper's structural regime bounds
-`1 ≤ L`, `1 ≤ N`, `|S| ≤ N`, `|S'| ≤ N`, `N_γ ≤ C_γ * N`, `0 ≤ Λ`, `0 < ε`. -/
-structure ScalingInstance (Cγ : ℕ) where
+`1 ≤ L`, `1 ≤ N`, `|S| ≤ N`, `|S'| ≤ C' * N`, `N_γ ≤ C_γ * N`, `0 ≤ Λ`, `0 < ε`. -/
+structure ScalingInstance (C' Cγ : ℕ) where
   /-- Number of LUCJ layers `L ≥ 1`. -/
   L : ℕ
   /-- Number of spatial orbitals `N ≥ 1`. -/
   N : ℕ
-  /-- Number of same-spin density-density pairs `|S| ≤ N`. -/
+  /-- Number of opposite-spin (on-site) density-density pairs `|S| ≤ N`. -/
   cardS : ℕ
-  /-- Number of opposite-spin density-density pairs `|S'| ≤ N`. -/
+  /-- Number of same-spin density-density pairs `|S'| ≤ C' * N`. -/
   cardS' : ℕ
   /-- Number of low-rank Cholesky vectors `N_γ ≤ C_γ * N`. -/
   Nγ : ℕ
@@ -863,10 +865,10 @@ structure ScalingInstance (Cγ : ℕ) where
   hL : 1 ≤ L
   /-- At least one spatial orbital. -/
   hN : 1 ≤ N
-  /-- Linear sparsity of same-spin Jastrow pairs. -/
+  /-- Sparsity of opposite-spin on-site Jastrow pairs (`S ⊆ Fin N`). -/
   hS : cardS ≤ N
-  /-- Linear sparsity of opposite-spin Jastrow pairs. -/
-  hS' : cardS' ≤ N
+  /-- Linear sparsity `|S'| = O(N)` (`|S'| ≤ C' * N`, `main.tex:184`) of same-spin Jastrow pairs. -/
+  hS' : cardS' ≤ C' * N
   /-- Linear Cholesky rank `N_γ = O(N)` (`main.tex:337`). -/
   hNγ : Nγ ≤ Cγ * N
   /-- Nonnegativity of `Λ`. -/
@@ -875,11 +877,11 @@ structure ScalingInstance (Cγ : ℕ) where
   hε : 0 < ε
 
 /-- Helper bound on `Ng * (Ng + 1) / 2` in terms of `L² N⁴`. -/
-private lemma half_ng_succ_le {Cγ : ℕ} (x : ScalingInstance Cγ) :
+private lemma half_ng_succ_le {C' Cγ : ℕ} (x : ScalingInstance C' Cγ) :
     let Ng := lucjGateCount x.L x.N x.cardS x.cardS'
-    ((Ng * (Ng + 1) : ℕ) : ℝ) / 2 ≤ 49 * (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4 := by
+    ((Ng * (Ng + 1) : ℕ) : ℝ) / 2 ≤ (5 + 2 * (C' : ℝ)) ^ 2 * (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4 := by
   intro Ng
-  have hNg : (Ng : ℝ) ≤ 7 * (x.L : ℝ) * (x.N : ℝ) ^ 2 :=
+  have hNg : (Ng : ℝ) ≤ (5 + 2 * (C' : ℝ)) * (x.L : ℝ) * (x.N : ℝ) ^ 2 :=
     lucjGateCount_le x.hL x.hN x.hS x.hS'
   have hNg1 : (1 : ℝ) ≤ (Ng : ℝ) := by
     have hL1 : 1 ≤ x.L := x.hL
@@ -892,20 +894,21 @@ private lemma half_ng_succ_le {Cγ : ℕ} (x : ScalingInstance Cγ) :
     exact_mod_cast hpos
   have hNg_nn : (0 : ℝ) ≤ (Ng : ℝ) := by linarith
   have hprod : (Ng : ℝ) * ((Ng : ℝ) + 1) ≤ 2 * (Ng : ℝ) ^ 2 := by nlinarith
-  have hsq : (Ng : ℝ) ^ 2 ≤ (7 * (x.L : ℝ) * (x.N : ℝ) ^ 2) ^ 2 :=
+  have hsq : (Ng : ℝ) ^ 2 ≤ ((5 + 2 * (C' : ℝ)) * (x.L : ℝ) * (x.N : ℝ) ^ 2) ^ 2 :=
     pow_le_pow_left₀ hNg_nn hNg 2
   push_cast
   nlinarith
 
 /-- Table I (`main.tex:395, 604`): gradient circuits scale as `O(L N³)` uniformly over all
-`ScalingInstance Cγ`. -/
-theorem gradCircuitCount_isBigO (Cγ : ℕ) :
-    (fun x : ScalingInstance Cγ ↦
+`ScalingInstance C' Cγ`. -/
+theorem gradCircuitCount_isBigO (C' Cγ : ℕ) :
+    (fun x : ScalingInstance C' Cγ ↦
       (gradCircuitCount (lucjGateCount x.L x.N x.cardS x.cardS') x.Nγ : ℝ)) =O[⊤]
-    (fun x : ScalingInstance Cγ ↦ (x.L : ℝ) * (x.N : ℝ) ^ 3) := by
+    (fun x : ScalingInstance C' Cγ ↦ (x.L : ℝ) * (x.N : ℝ) ^ 3) := by
   rw [Asymptotics.isBigO_iff]
-  refine ⟨28 * ((Cγ : ℝ) + 1), Filter.Eventually.of_forall fun x ↦ ?_⟩
-  have hNg : (lucjGateCount x.L x.N x.cardS x.cardS' : ℝ) ≤ 7 * (x.L : ℝ) * (x.N : ℝ) ^ 2 :=
+  refine ⟨4 * (5 + 2 * (C' : ℝ)) * ((Cγ : ℝ) + 1), Filter.Eventually.of_forall fun x ↦ ?_⟩
+  have hNg : (lucjGateCount x.L x.N x.cardS x.cardS' : ℝ) ≤
+      (5 + 2 * (C' : ℝ)) * (x.L : ℝ) * (x.N : ℝ) ^ 2 :=
     lucjGateCount_le x.hL x.hN x.hS x.hS'
   have hN1 : (1 : ℝ) ≤ (x.N : ℝ) := by exact_mod_cast x.hN
   have hNγ : (1 : ℝ) + (x.Nγ : ℝ) ≤ ((Cγ : ℝ) + 1) * (x.N : ℝ) := by
@@ -917,18 +920,19 @@ theorem gradCircuitCount_isBigO (Cγ : ℕ) :
     simp [gradCircuitCount]
   rw [hval]
   have h1 : (lucjGateCount x.L x.N x.cardS x.cardS' : ℝ) * (1 + (x.Nγ : ℝ)) ≤
-      (7 * (x.L : ℝ) * (x.N : ℝ) ^ 2) * (((Cγ : ℝ) + 1) * (x.N : ℝ)) :=
+      ((5 + 2 * (C' : ℝ)) * (x.L : ℝ) * (x.N : ℝ) ^ 2) * (((Cγ : ℝ) + 1) * (x.N : ℝ)) :=
     mul_le_mul hNg hNγ (by positivity) (by positivity)
   nlinarith
 
 /-- Table II (`main.tex:397, 622`): gradient shots scale as `O(L N² Λ² ε⁻²)`. -/
-theorem gradShotCount_isBigO (Cγ : ℕ) :
-    (fun x : ScalingInstance Cγ ↦
+theorem gradShotCount_isBigO (C' Cγ : ℕ) :
+    (fun x : ScalingInstance C' Cγ ↦
       gradShotCount (lucjGateCount x.L x.N x.cardS x.cardS') x.Λ x.ε) =O[⊤]
-    (fun x : ScalingInstance Cγ ↦ (x.L : ℝ) * (x.N : ℝ) ^ 2 * x.Λ ^ 2 / x.ε ^ 2) := by
+    (fun x : ScalingInstance C' Cγ ↦ (x.L : ℝ) * (x.N : ℝ) ^ 2 * x.Λ ^ 2 / x.ε ^ 2) := by
   rw [Asymptotics.isBigO_iff]
-  refine ⟨7 * (1 + Real.sqrt 2) ^ 2, Filter.Eventually.of_forall fun x ↦ ?_⟩
-  have hNg : (lucjGateCount x.L x.N x.cardS x.cardS' : ℝ) ≤ 7 * (x.L : ℝ) * (x.N : ℝ) ^ 2 :=
+  refine ⟨(5 + 2 * (C' : ℝ)) * (1 + Real.sqrt 2) ^ 2, Filter.Eventually.of_forall fun x ↦ ?_⟩
+  have hNg : (lucjGateCount x.L x.N x.cardS x.cardS' : ℝ) ≤
+      (5 + 2 * (C' : ℝ)) * (x.L : ℝ) * (x.N : ℝ) ^ 2 :=
     lucjGateCount_le x.hL x.hN x.hS x.hS'
   have hε : 0 < x.ε := x.hε
   rw [Real.norm_of_nonneg (by unfold gradShotCount; positivity),
@@ -938,18 +942,19 @@ theorem gradShotCount_isBigO (Cγ : ℕ) :
   calc (lucjGateCount x.L x.N x.cardS x.cardS' : ℝ) * (1 + Real.sqrt 2) ^ 2 * x.Λ ^ 2 / x.ε ^ 2
       = (lucjGateCount x.L x.N x.cardS x.cardS' : ℝ) *
           ((1 + Real.sqrt 2) ^ 2 * x.Λ ^ 2 / x.ε ^ 2) := by ring
-    _ ≤ (7 * (x.L : ℝ) * (x.N : ℝ) ^ 2) *
+    _ ≤ ((5 + 2 * (C' : ℝ)) * (x.L : ℝ) * (x.N : ℝ) ^ 2) *
           ((1 + Real.sqrt 2) ^ 2 * x.Λ ^ 2 / x.ε ^ 2) :=
         mul_le_mul_of_nonneg_right hNg hfac
-    _ = 7 * (1 + Real.sqrt 2) ^ 2 * ((x.L : ℝ) * (x.N : ℝ) ^ 2 * x.Λ ^ 2 / x.ε ^ 2) := by ring
+    _ = (5 + 2 * (C' : ℝ)) * (1 + Real.sqrt 2) ^ 2 *
+          ((x.L : ℝ) * (x.N : ℝ) ^ 2 * x.Λ ^ 2 / x.ε ^ 2) := by ring
 
 /-- Table I (`main.tex:429, 605`): shift-rule overlap circuits scale as `O(L² N⁴)`. -/
-theorem overlapShiftCircuitCount_isBigO (Cγ : ℕ) :
-    (fun x : ScalingInstance Cγ ↦
+theorem overlapShiftCircuitCount_isBigO (C' Cγ : ℕ) :
+    (fun x : ScalingInstance C' Cγ ↦
       (overlapShiftCircuitCount (lucjGateCount x.L x.N x.cardS x.cardS') : ℝ)) =O[⊤]
-    (fun x : ScalingInstance Cγ ↦ (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4) := by
+    (fun x : ScalingInstance C' Cγ ↦ (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4) := by
   rw [Asymptotics.isBigO_iff]
-  refine ⟨16 * 49, Filter.Eventually.of_forall fun x ↦ ?_⟩
+  refine ⟨16 * (5 + 2 * (C' : ℝ)) ^ 2, Filter.Eventually.of_forall fun x ↦ ?_⟩
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
   have hhalf := half_ng_succ_le x
   have hdiv : (((lucjGateCount x.L x.N x.cardS x.cardS' *
@@ -966,12 +971,12 @@ theorem overlapShiftCircuitCount_isBigO (Cγ : ℕ) :
   nlinarith
 
 /-- Table II (`main.tex:431, 623`): shift-rule overlap shots scale as `O(L² N⁴ ε⁻²)`. -/
-theorem overlapShiftShotCount_isBigO (Cγ : ℕ) :
-    (fun x : ScalingInstance Cγ ↦
+theorem overlapShiftShotCount_isBigO (C' Cγ : ℕ) :
+    (fun x : ScalingInstance C' Cγ ↦
       overlapShiftShotCount (lucjGateCount x.L x.N x.cardS x.cardS') x.ε) =O[⊤]
-    (fun x : ScalingInstance Cγ ↦ (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4 / x.ε ^ 2) := by
+    (fun x : ScalingInstance C' Cγ ↦ (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4 / x.ε ^ 2) := by
   rw [Asymptotics.isBigO_iff]
-  refine ⟨49 * (1 + Real.sqrt 2) ^ 4, Filter.Eventually.of_forall fun x ↦ ?_⟩
+  refine ⟨(5 + 2 * (C' : ℝ)) ^ 2 * (1 + Real.sqrt 2) ^ 4, Filter.Eventually.of_forall fun x ↦ ?_⟩
   have hε : 0 < x.ε := x.hε
   rw [Real.norm_of_nonneg (by unfold overlapShiftShotCount; positivity),
     Real.norm_of_nonneg (by positivity)]
@@ -984,20 +989,23 @@ theorem overlapShiftShotCount_isBigO (Cγ : ℕ) :
       = ((lucjGateCount x.L x.N x.cardS x.cardS' *
           (lucjGateCount x.L x.N x.cardS x.cardS' + 1) : ℕ) : ℝ) / 2 *
           ((1 + Real.sqrt 2) ^ 4 / x.ε ^ 2) := by ring
-    _ ≤ (49 * (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4) * ((1 + Real.sqrt 2) ^ 4 / x.ε ^ 2) :=
+    _ ≤ ((5 + 2 * (C' : ℝ)) ^ 2 * (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4) *
+          ((1 + Real.sqrt 2) ^ 4 / x.ε ^ 2) :=
         mul_le_mul_of_nonneg_right hhalf hfac
-    _ = 49 * (1 + Real.sqrt 2) ^ 4 * ((x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4 / x.ε ^ 2) := by ring
+    _ = (5 + 2 * (C' : ℝ)) ^ 2 * (1 + Real.sqrt 2) ^ 4 *
+          ((x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4 / x.ε ^ 2) := by ring
 
 /-- Table I (`main.tex:477, 605`): channel-based overlap circuits scale as `O(L² N⁴)`. -/
-theorem overlapChannelCircuitCount_isBigO (Cγ : ℕ) :
-    (fun x : ScalingInstance Cγ ↦
+theorem overlapChannelCircuitCount_isBigO (C' Cγ : ℕ) :
+    (fun x : ScalingInstance C' Cγ ↦
       (overlapChannelCircuitCount (lucjGateCount x.L x.N x.cardS x.cardS') : ℝ)) =O[⊤]
-    (fun x : ScalingInstance Cγ ↦ (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4) := by
+    (fun x : ScalingInstance C' Cγ ↦ (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4) := by
   rw [Asymptotics.isBigO_iff]
-  refine ⟨20 * 7 + 64 * 49, Filter.Eventually.of_forall fun x ↦ ?_⟩
+  refine ⟨20 * (5 + 2 * (C' : ℝ)) + 64 * (5 + 2 * (C' : ℝ)) ^ 2,
+    Filter.Eventually.of_forall fun x ↦ ?_⟩
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
   set Ng := lucjGateCount x.L x.N x.cardS x.cardS'
-  have hNg : (Ng : ℝ) ≤ 7 * (x.L : ℝ) * (x.N : ℝ) ^ 2 :=
+  have hNg : (Ng : ℝ) ≤ (5 + 2 * (C' : ℝ)) * (x.L : ℝ) * (x.N : ℝ) ^ 2 :=
     lucjGateCount_le x.hL x.hN x.hS x.hS'
   have hL1 : (1 : ℝ) ≤ (x.L : ℝ) := by exact_mod_cast x.hL
   have hN1 : (1 : ℝ) ≤ (x.N : ℝ) := by exact_mod_cast x.hN
@@ -1015,20 +1023,25 @@ theorem overlapChannelCircuitCount_isBigO (Cγ : ℕ) :
       4 * (Ng : ℝ) + 16 * (Ng : ℝ) + ((Ng * (Ng - 1) / 2 : ℕ) : ℝ) * 64 := by
     simp [overlapChannelCircuitCount]
   rw [hval]
+  have hNg' : (Ng : ℝ) ≤ (5 + 2 * (C' : ℝ)) * ((x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4) :=
+    hNg.trans (by
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left hLN (by positivity))
   nlinarith
 
 /-- Table II (`main.tex:479, 623`): channel-based overlap shots scale as `O(L² N⁴ ε⁻²)`. -/
-theorem overlapChannelShotCount_isBigO (Cγ : ℕ) :
-    (fun x : ScalingInstance Cγ ↦
+theorem overlapChannelShotCount_isBigO (C' Cγ : ℕ) :
+    (fun x : ScalingInstance C' Cγ ↦
       overlapChannelShotCount (lucjGateCount x.L x.N x.cardS x.cardS') x.ε) =O[⊤]
-    (fun x : ScalingInstance Cγ ↦ (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4 / x.ε ^ 2) := by
+    (fun x : ScalingInstance C' Cγ ↦ (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4 / x.ε ^ 2) := by
   rw [Asymptotics.isBigO_iff]
-  refine ⟨2 * 7 + 9 * 49, Filter.Eventually.of_forall fun x ↦ ?_⟩
+  refine ⟨2 * (5 + 2 * (C' : ℝ)) + 9 * (5 + 2 * (C' : ℝ)) ^ 2,
+    Filter.Eventually.of_forall fun x ↦ ?_⟩
   have hε : 0 < x.ε := x.hε
   rw [Real.norm_of_nonneg (by unfold overlapChannelShotCount; positivity),
     Real.norm_of_nonneg (by positivity)]
   set Ng := lucjGateCount x.L x.N x.cardS x.cardS'
-  have hNg : (Ng : ℝ) ≤ 7 * (x.L : ℝ) * (x.N : ℝ) ^ 2 :=
+  have hNg : (Ng : ℝ) ≤ (5 + 2 * (C' : ℝ)) * (x.L : ℝ) * (x.N : ℝ) ^ 2 :=
     lucjGateCount_le x.hL x.hN x.hS x.hS'
   have hL1 : (1 : ℝ) ≤ (x.L : ℝ) := by exact_mod_cast x.hL
   have hN1 : (1 : ℝ) ≤ (x.N : ℝ) := by exact_mod_cast x.hN
@@ -1039,21 +1052,28 @@ theorem overlapChannelShotCount_isBigO (Cγ : ℕ) :
     exact_mod_cast Nat.mul_le_mul_left Ng (by omega : Ng - 1 ≤ Ng + 1)
   have hhalf := half_ng_succ_le x
   unfold overlapChannelShotCount
+  have hNg' : (Ng : ℝ) ≤ (5 + 2 * (C' : ℝ)) * ((x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4) :=
+    hNg.trans (by
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left hLN (by positivity))
   have hnum : 2 * (Ng : ℝ) + ((Ng * (Ng - 1) : ℕ) : ℝ) / 2 * 9 ≤
-      (2 * 7 + 9 * 49) * ((x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4) := by
+      (2 * (5 + 2 * (C' : ℝ)) + 9 * (5 + 2 * (C' : ℝ)) ^ 2) *
+        ((x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4) := by
     nlinarith
   calc (2 * (Ng : ℝ) + ((Ng * (Ng - 1) : ℕ) : ℝ) / 2 * 9) / x.ε ^ 2
-      ≤ ((2 * 7 + 9 * 49) * ((x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4)) / x.ε ^ 2 :=
+      ≤ ((2 * (5 + 2 * (C' : ℝ)) + 9 * (5 + 2 * (C' : ℝ)) ^ 2) *
+          ((x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4)) / x.ε ^ 2 :=
         div_le_div_of_nonneg_right hnum (by positivity)
-    _ = (2 * 7 + 9 * 49) * ((x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4 / x.ε ^ 2) := by ring
+    _ = (2 * (5 + 2 * (C' : ℝ)) + 9 * (5 + 2 * (C' : ℝ)) ^ 2) *
+          ((x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4 / x.ε ^ 2) := by ring
 
 /-- Table I (`main.tex:538, 606`): channel-based Hamiltonian circuits scale as `O(L² N⁵)`. -/
-theorem hamChannelCircuitCount_isBigO (Cγ : ℕ) :
-    (fun x : ScalingInstance Cγ ↦
+theorem hamChannelCircuitCount_isBigO (C' Cγ : ℕ) :
+    (fun x : ScalingInstance C' Cγ ↦
       (hamChannelCircuitCount (lucjGateCount x.L x.N x.cardS x.cardS') x.Nγ : ℝ)) =O[⊤]
-    (fun x : ScalingInstance Cγ ↦ (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 5) := by
+    (fun x : ScalingInstance C' Cγ ↦ (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 5) := by
   rw [Asymptotics.isBigO_iff]
-  refine ⟨256 * ((Cγ : ℝ) + 1) * 49, Filter.Eventually.of_forall fun x ↦ ?_⟩
+  refine ⟨256 * ((Cγ : ℝ) + 1) * (5 + 2 * (C' : ℝ)) ^ 2, Filter.Eventually.of_forall fun x ↦ ?_⟩
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
   set Ng := lucjGateCount x.L x.N x.cardS x.cardS'
   have hN1 : (1 : ℝ) ≤ (x.N : ℝ) := by exact_mod_cast x.hN
@@ -1068,18 +1088,18 @@ theorem hamChannelCircuitCount_isBigO (Cγ : ℕ) :
     simp [hamChannelCircuitCount]
   rw [hval]
   have hprod : (1 + (x.Nγ : ℝ)) * ((Ng * (Ng + 1) / 2 : ℕ) : ℝ) ≤
-      (((Cγ : ℝ) + 1) * (x.N : ℝ)) * (49 * (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4) :=
+      (((Cγ : ℝ) + 1) * (x.N : ℝ)) * ((5 + 2 * (C' : ℝ)) ^ 2 * (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4) :=
     mul_le_mul hNγ (hdiv.trans hhalf) (Nat.cast_nonneg _) (by positivity)
   nlinarith
 
 /-- Table II (`main.tex:540, 624`): channel-based Hamiltonian shots scale as
 `O(L² N⁴ Λ² ε⁻²)`. -/
-theorem hamChannelShotCount_isBigO (Cγ : ℕ) :
-    (fun x : ScalingInstance Cγ ↦
+theorem hamChannelShotCount_isBigO (C' Cγ : ℕ) :
+    (fun x : ScalingInstance C' Cγ ↦
       hamChannelShotCount (lucjGateCount x.L x.N x.cardS x.cardS') x.Λ x.ε) =O[⊤]
-    (fun x : ScalingInstance Cγ ↦ (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4 * x.Λ ^ 2 / x.ε ^ 2) := by
+    (fun x : ScalingInstance C' Cγ ↦ (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4 * x.Λ ^ 2 / x.ε ^ 2) := by
   rw [Asymptotics.isBigO_iff]
-  refine ⟨49 * 81, Filter.Eventually.of_forall fun x ↦ ?_⟩
+  refine ⟨(5 + 2 * (C' : ℝ)) ^ 2 * 81, Filter.Eventually.of_forall fun x ↦ ?_⟩
   have hε : 0 < x.ε := x.hε
   rw [Real.norm_of_nonneg (by unfold hamChannelShotCount; positivity),
     Real.norm_of_nonneg (by positivity)]
@@ -1089,9 +1109,11 @@ theorem hamChannelShotCount_isBigO (Cγ : ℕ) :
   calc ((lucjGateCount x.L x.N x.cardS x.cardS' *
         (lucjGateCount x.L x.N x.cardS x.cardS' + 1) : ℕ) : ℝ) / 2 *
         (81 * x.Λ ^ 2 / x.ε ^ 2)
-      ≤ (49 * (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4) * (81 * x.Λ ^ 2 / x.ε ^ 2) :=
+      ≤ ((5 + 2 * (C' : ℝ)) ^ 2 * (x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4) *
+          (81 * x.Λ ^ 2 / x.ε ^ 2) :=
         mul_le_mul_of_nonneg_right hhalf hfac
-    _ = 49 * 81 * ((x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4 * x.Λ ^ 2 / x.ε ^ 2) := by ring
+    _ = (5 + 2 * (C' : ℝ)) ^ 2 * 81 *
+          ((x.L : ℝ) ^ 2 * (x.N : ℝ) ^ 4 * x.Λ ^ 2 / x.ε ^ 2) := by ring
 
 end ComplexityScaling
 
@@ -1279,13 +1301,14 @@ theorem nonvacuity_channel_and_shift :
 
 /-- Unconditional non-degenerate joint-hypothesis witness for `lowRankHamiltonian_variance_bound`
 and `ScalingInstance`: `N = 2` spatial orbitals, `N_γ = 1` Cholesky vector, nonzero `η = (1, 1/2)`,
-`ξ = (1, 1)`, positive shots `S₀ = 4, S₁ = 4`, and concrete `ScalingInstance 1`. -/
+`ξ = (1, 1)`, positive shots `S₀ = 4, S₁ = 4`, and concrete `ScalingInstance 1 1`. -/
 theorem nonvacuity_lowRank_variance :
     let N := 2
     let η : Fin N → ℝ := ![1, 1 / 2]
     let ξ : Fin 1 → Fin N → ℝ := fun _ ↦ ![1, 1]
     hamiltonianLambda η ξ = 11 ∧
-    ∃ x : ScalingInstance 1, x.L = 2 ∧ x.N = 2 ∧ x.Λ = hamiltonianLambda η ξ ∧ x.ε = 1 / 10 := by
+    ∃ x : ScalingInstance 1 1,
+      x.L = 2 ∧ x.N = 2 ∧ x.Λ = hamiltonianLambda η ξ ∧ x.ε = 1 / 10 := by
   intro N η ξ
   have hΛ : hamiltonianLambda η ξ = 11 := by
     dsimp only [hamiltonianLambda, η, ξ, N]
@@ -1294,6 +1317,12 @@ theorem nonvacuity_lowRank_variance :
   refine ⟨hΛ, ⟨2, 2, 2, 2, 2, hamiltonianLambda η ξ, 1 / 10,
     by omega, by omega, by omega, by omega, by omega,
     hamiltonianLambda_nonneg η ξ, by norm_num⟩, rfl, rfl, rfl, rfl⟩
+
+/-- Concrete 2D square-lattice witness (`N = 8` spatial orbitals, `|S'| = 10` nearest-neighbor
+edges on a `2 × 4` grid) admitted by `ScalingInstance 2 1`. -/
+example : ∃ x : ScalingInstance 2 1, x.N = 8 ∧ x.cardS' = 10 :=
+  ⟨⟨2, 8, 8, 10, 8, 1, 1 / 10,
+    by omega, by omega, by omega, by omega, by omega, by norm_num, by norm_num⟩, rfl, rfl⟩
 
 end NonVacuityWitnesses
 

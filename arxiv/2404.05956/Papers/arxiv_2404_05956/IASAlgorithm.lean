@@ -33,17 +33,17 @@ Formalization of Section 3 of D. Calvetti and E. Somersalo,
 "Distributed Tikhonov regularization for ill-posed inverse problems from a Bayesian perspective"
 (`arXiv:2404.05956`):
 
-1. **Phase I — Updating `z` (`\label{sec:update z}`, `\eqref{get xi}`)**:
+1. **Phase I — Updating `z` (`Section 3.1`, `Eq. (9)`)**:
    - Block-diagonal variance scaling `blockDiagScale`, inverse square root `blockDiagInvSqrt`,
      and whitened regularization operator `scaledRegMatrix M p θ = D_θ⁻¹/² M`.
    - Quadratic penalty equivalence `∑ ℓ, ‖z_ℓ‖₂² / θ_ℓ = ‖D_θ⁻¹/² z‖₂²`, full-column-rank
      preservation, variable change `ξ = L_θ x`, range-subspace orthogonality proving that any
      unconstrained minimizer `ξ*` of `phaseOneObj` automatically lies in `range(L_θ)`, and
-     equivalence with the augmented least-squares objective (`\eqref{get xi}`).
+     equivalence with the augmented least-squares objective (`Eq. (9)`).
    - Unique `x`-space Phase I update `phaseOneXUpdate` via `Matrix.genTikhonovSol`.
-2. **Phase II — Updating the variances (`\eqref{gprime}`)**:
+2. **Phase II — Updating the variances (`Eq. (10)`)**:
    - Non-dimensionalized scalar objective `phaseTwoScalarObj t η r lam`, derivative identity
-     (`\eqref{gprime}`), closed-form unique global minimizers `gammaPhaseTwoSol` (`r = 1`, `η > 0`)
+     (`Eq. (10)`), closed-form unique global minimizers `gammaPhaseTwoSol` (`r = 1`, `η > 0`)
      and `invGammaPhaseTwoSol` (`r = -1`, `η < 0`), and implicit differentiation ODE (`line 365`)
      for general `r ≠ 0`.
 3. **IAS Sequence and Monotone Objective Descent**:
@@ -68,8 +68,8 @@ Formalization of Section 3 of D. Calvetti and E. Somersalo,
 
 ## Source correspondence
 
-- `Napoli_2024_Article_4.tex`, Section 3 (`\label{sec:update z}`,
-  `\eqref{get xi}`, `\eqref{gprime}`, lines 277–368).
+- `Napoli_2024_Article_4.tex`, Section 3 (`Section 3.1`,
+  `Eqs. (9)–(10)`, lines 277–368).
 
 ## Formalization Notes
 
@@ -78,7 +78,7 @@ Formalization of Section 3 of D. Calvetti and E. Somersalo,
   `\theta = \theta^t` being held fixed during Phase I.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory PaperLib Real Set
 open scoped Matrix Topology
@@ -92,7 +92,7 @@ section PhaseOne
 variable {m k L n : Type*}
 
 /-- Block-diagonal covariance matrix `D_θ` with diagonal entries `θ (p i)` (`line 317`). -/
-def blockDiagScale [DecidableEq k] (p : k → L) (θ : L → ℝ) : Matrix k k ℝ :=
+@[expose] def blockDiagScale [DecidableEq k] (p : k → L) (θ : L → ℝ) : Matrix k k ℝ :=
   Matrix.diagonal fun i ↦ θ (p i)
 
 /-- Definitional expansion of `blockDiagScale`. -/
@@ -100,7 +100,8 @@ theorem blockDiagScale_def [DecidableEq k] (p : k → L) (θ : L → ℝ) :
     blockDiagScale p θ = Matrix.diagonal fun i ↦ θ (p i) := rfl
 
 /-- Inverse square root `D_θ⁻¹/²` of the block-diagonal covariance matrix (`line 321`). -/
-noncomputable def blockDiagInvSqrt [DecidableEq k] (p : k → L) (θ : L → ℝ) : Matrix k k ℝ :=
+@[expose] noncomputable def blockDiagInvSqrt [DecidableEq k] (p : k → L) (θ : L → ℝ) :
+    Matrix k k ℝ :=
   Matrix.diagonal fun i ↦ (Real.sqrt (θ (p i)))⁻¹
 
 /-- Definitional expansion of `blockDiagInvSqrt`. -/
@@ -108,8 +109,8 @@ theorem blockDiagInvSqrt_def [DecidableEq k] (p : k → L) (θ : L → ℝ) :
     blockDiagInvSqrt p θ = Matrix.diagonal fun i ↦ (Real.sqrt (θ (p i)))⁻¹ := rfl
 
 /-- Variance-whitened regularization operator `L_θ = D_θ⁻¹/² M` (`line 325`). -/
-noncomputable def scaledRegMatrix [Fintype k] [DecidableEq k] (M : Matrix k n ℝ) (p : k → L)
-    (θ : L → ℝ) : Matrix k n ℝ :=
+@[expose] noncomputable def scaledRegMatrix [Fintype k] [DecidableEq k] (M : Matrix k n ℝ)
+    (p : k → L) (θ : L → ℝ) : Matrix k n ℝ :=
   blockDiagInvSqrt p θ * M
 
 /-- Definitional expansion of `scaledRegMatrix`. -/
@@ -151,7 +152,7 @@ theorem injective_scaledRegMatrix_mulVec [Fintype k] [Fintype n] [DecidableEq k]
   exact mul_left_cancel₀ hne hi
 
 /-- Transformed Phase I objective `G̃_θ(ξ) = (1/2) ‖b - A L_θ† ξ‖₂² + (1/2) ‖ξ‖₂²` (`line 329`). -/
-noncomputable def phaseOneObj [Fintype m] [Fintype k] [Fintype n] [DecidableEq k]
+@[expose] noncomputable def phaseOneObj [Fintype m] [Fintype k] [Fintype n] [DecidableEq k]
     (A : Matrix m n ℝ) (b : m → ℝ) (M : Matrix k n ℝ) (p : k → L) (θ : L → ℝ) (ξ : k → ℝ) : ℝ :=
   (1 / 2) * Matrix.vecL2NormSq (b - (A * (scaledRegMatrix M p θ).pinv) *ᵥ ξ) +
     (1 / 2) * Matrix.vecL2NormSq ξ
@@ -224,7 +225,7 @@ theorem mem_range_of_isMinOn_phaseOneObj [Fintype m] [Fintype k] [Fintype n] [De
   rw [Matrix.mulVec_mulVec]
   exact hPξ
 
-/-- Augmented least-squares equivalence (`\eqref{get xi}`, line 332):
+/-- Augmented least-squares equivalence (`Eq. (9)`, line 332):
 `‖b - A L_θ† ξ‖₂² + ‖ξ‖₂² = ‖[A L_θ†; I] ξ - [b; 0]‖₂²`. -/
 theorem phaseOneObj_eq_augmented_leastSquares [Fintype m] [Fintype k] [Fintype n] [DecidableEq k]
     (A : Matrix m n ℝ) (b : m → ℝ) (M : Matrix k n ℝ) (p : k → L) (θ : L → ℝ) (ξ : k → ℝ) :
@@ -255,7 +256,7 @@ theorem phaseOneObj_eq_augmented_leastSquares [Fintype m] [Fintype k] [Fintype n
 
 /-- Exact `x`-space Phase I update `x^{t+1}` minimizing `x ↦ reducedMapObjective A b M p r β ϑ x θ`
 via `Matrix.genTikhonovSol`. -/
-noncomputable def phaseOneXUpdate [Fintype m] [Fintype k] [Fintype n] [DecidableEq k]
+@[expose] noncomputable def phaseOneXUpdate [Fintype m] [Fintype k] [Fintype n] [DecidableEq k]
     [DecidableEq n] (A : Matrix m n ℝ) (b : m → ℝ) (M : Matrix k n ℝ) (p : k → L) (θ : L → ℝ) :
     n → ℝ :=
   Matrix.genTikhonovSol A (scaledRegMatrix M p θ) b 0 1
@@ -309,14 +310,14 @@ end PhaseOne
 section PhaseTwo
 
 /-- Non-dimensionalized scalar objective `g̃(λ) = t² / (2λ) + λ^r - η log λ` (`line 349`). -/
-noncomputable def phaseTwoScalarObj (t η r lam : ℝ) : ℝ :=
+@[expose] noncomputable def phaseTwoScalarObj (t η r lam : ℝ) : ℝ :=
   t ^ 2 / (2 * lam) + lam ^ r - η * Real.log lam
 
 /-- Definitional expansion of `phaseTwoScalarObj`. -/
 theorem phaseTwoScalarObj_def (t η r lam : ℝ) :
     phaseTwoScalarObj t η r lam = t ^ 2 / (2 * lam) + lam ^ r - η * Real.log lam := rfl
 
-/-- First-order derivative identity (`\eqref{gprime}`, line 353):
+/-- First-order derivative identity (`Eq. (10)`, line 353):
 `g̃'(λ) = -t² / (2λ²) + r λ^(r - 1) - η / λ` for `λ > 0`. -/
 theorem hasDerivAt_phaseTwoScalarObj (t η r : ℝ) {lam : ℝ} (hlam : 0 < lam) :
     HasDerivAt (phaseTwoScalarObj t η r)
@@ -337,7 +338,7 @@ theorem hasDerivAt_phaseTwoScalarObj (t η r : ℝ) {lam : ℝ} (hlam : 0 < lam)
 
 /-- Closed-form Phase II minimizer for the gamma hyperprior (`r = 1`, `η > 0`, `line 357`):
 `λ* = (1/2) (η + √(η² + 2t²))`. -/
-noncomputable def gammaPhaseTwoSol (t η : ℝ) : ℝ :=
+@[expose] noncomputable def gammaPhaseTwoSol (t η : ℝ) : ℝ :=
   (1 / 2) * (η + Real.sqrt (η ^ 2 + 2 * t ^ 2))
 
 /-- Definitional expansion of `gammaPhaseTwoSol`. -/
@@ -401,7 +402,7 @@ theorem isMinOn_phaseTwoScalarObj_gamma (t : ℝ) {η : ℝ} (hη : 0 < η) {lam
 
 /-- Closed-form Phase II minimizer for the inverse gamma hyperprior (`r = -1`, `η < 0`, `line 361`):
 `λ* = (1 / |η|) (t² / 2 + 1)`. -/
-noncomputable def invGammaPhaseTwoSol (t η : ℝ) : ℝ :=
+@[expose] noncomputable def invGammaPhaseTwoSol (t η : ℝ) : ℝ :=
   (1 / |η|) * (t ^ 2 / 2 + 1)
 
 /-- Definitional expansion of `invGammaPhaseTwoSol`. -/
@@ -451,7 +452,7 @@ theorem isMinOn_phaseTwoScalarObj_invGamma (t : ℝ) {η : ℝ} (hη : η < 0) {
   exact ((div_eq_one_iff_eq hlam.ne').mp hratio).symm
 
 /-- Initial condition at `t = 0` (`line 365`): for `r ≠ 0` and `β - (k_ℓ + 2) / (2r) > 0`,
-`φ(0) = (β - (k_ℓ + 2) / (2r)) ^ (1 / r)` solves the stationarity equation `\eqref{gprime}`. -/
+`φ(0) = (β - (k_ℓ + 2) / (2r)) ^ (1 / r)` solves the stationarity equation `Eq. (10)`. -/
 theorem phaseTwo_initial_stationarity {r β kReal : ℝ} (hr : r ≠ 0)
     (hpos : 0 < β - (kReal + 2) / (2 * r)) :
     let φ₀ := (β - (kReal + 2) / (2 * r)) ^ (1 / r)
@@ -529,6 +530,7 @@ section IASSequence
 variable {m k L n : Type*}
 
 /-- Phase II block variance update for the gamma hyperprior (`r = 1`) given `z : k → ℝ`. -/
+@[expose]
 noncomputable def phaseTwoGammaUpdate [Fintype k] [DecidableEq L] (p : k → L) (β ϑ : L → ℝ)
     (z : k → ℝ) (ℓ : L) : ℝ :=
   ϑ ℓ * gammaPhaseTwoSol
@@ -586,6 +588,7 @@ theorem isMinOn_reducedMapObjective_right_gamma [Fintype m] [Fintype k] [Fintype
 
 /-- Iterative Alternating Sequential (IAS) sequence `(x^t, θ^t)` for the gamma hyperprior (`r = 1`),
 initialized at `θ^0 = ϑ` and `x^0 = phaseOneXUpdate A b M p ϑ` (`lines 290–305`). -/
+@[expose]
 noncomputable def iasGammaSeq [Fintype m] [Fintype k] [Fintype n] [DecidableEq k] [DecidableEq L]
     [DecidableEq n] (A : Matrix m n ℝ) (b : m → ℝ) (M : Matrix k n ℝ) (p : k → L)
     (β ϑ : L → ℝ) : ℕ → (n → ℝ) × (L → ℝ)

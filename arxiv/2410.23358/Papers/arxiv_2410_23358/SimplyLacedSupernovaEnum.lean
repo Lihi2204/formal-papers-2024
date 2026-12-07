@@ -18,7 +18,7 @@ public import Papers.arxiv_2410_23358.SimplyLacedStarSupernova
 
 This module completes the formalization of §4 (`\label{sn: counting supernovas}`,
 `lines 1197–1372`) of Philip Boalch, *Counting the fission trees and nonabelian Hodge graphs*
-(`arXiv:2410.23358v1`):
+(`arXiv:2410.23358v3`):
 
 1. **Star-shaped simply-laced supernova graphs (`N2`) & Lemma 9 (`lemma9_N2_star_shaped_count`)**:
    proves that for every $n \ge 2$, the number $N_2(n)$ of isomorphism classes of star-shaped

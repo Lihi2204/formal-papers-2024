@@ -1,5 +1,7 @@
 # Formalization of *The pseudometric topology induced by upper asymptotic density* (`arXiv:2410.06559v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Jonathan M. Keith, *The pseudometric topology induced by upper asymptotic density* (`arXiv:2410.06559v1`, 2024), staged in `Keith_2024.tex` and exported via `Papers/arxiv_2410_06559.lean`.
 
 ## Source & Attribution

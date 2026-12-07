@@ -47,7 +47,7 @@ $\mathfrak{C} \in \mathrm{Met}(A) / {\sim}$.
 
 ## Source correspondence
 
-- Source preprint: Yoshito Ishiki, *An isometric extensor of metrics*, `arXiv:2407.03030v1`.
+- Source preprint: Yoshito Ishiki, *An isometric extensor of metrics*, `arXiv:2407.03030v4`.
 - Subsection 2.4.2, Lemma 2.3:
   `wasserstein1Dist_convexComb_weights_le`, `wasserstein1Dist_convexCombFin_weights_le`
   (weight-perturbation bound at common support points).
@@ -64,7 +64,7 @@ $\mathfrak{C} \in \mathrm{Met}(A) / {\sim}$.
 
 ## Formalization Notes
 
-- In Lemma 4.4 of `arXiv:2407.03030v1`, the final sentence states that if
+- In Lemma 4.4 of `arXiv:2407.03030v4`, the final sentence states that if
   $w$ is bounded, then $\mathrm{L}\$\mathrm{W}_1[m]$ is bounded. On the full ambient space
   $\mathrm{L}\$\mathrm{W}_1(A)$, $\mathrm{L}\$\mathrm{W}_1[m]$ is unbounded whenever $A \neq X$
   because its second factor $S = \mathbf{L}_{\mathrm{fin}}^\infty(\coprod_{s \in \mathbb{N}} E_s)$

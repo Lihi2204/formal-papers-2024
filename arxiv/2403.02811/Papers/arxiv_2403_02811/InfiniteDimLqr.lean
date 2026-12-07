@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Edoardo Caldarelli, Antoine Chatalic, Adrià
    Colomé, Cesare Molinari, Carlos Ocampo-Martinez, Carme Torras, Lorenzo Rosasco, "Linear
    quadratic control of nonlinear systems with Koopman operator learning and the Nyström
-   method", arXiv:2403.02811, https://arxiv.org/abs/2403.02811v1, DOI:
+   method", arXiv:2403.02811, https://arxiv.org/abs/2403.02811v4, DOI:
    https://doi.org/10.1016/j.automatica.2025.112302. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).

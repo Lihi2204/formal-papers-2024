@@ -1,6 +1,8 @@
-# Non-Equilibrium Steady States with a Spatial Markov Structure (`arXiv:2411.11425v1`)
+# Non-Equilibrium Steady States with a Spatial Markov Structure (`arXiv:2411.11425v2`)
 
-Lean 4 formalization of Frank Redig and Berend van Tol, *"Non-equilibrium steady states with a spatial Markov structure"* (`arXiv:2411.11425v1`, `main.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Frank Redig and Berend van Tol, *"Non-equilibrium steady states with a spatial Markov structure"* (`arXiv:2411.11425v2`, `main.tex`).
 
 Every definition, lemma, proposition, theorem, example, remark, sharp repair, and counterexample in the paper is formalized inside `namespace Papers.arxiv_2411_11425` and proved completely under standard Lean axioms.
 
@@ -34,7 +36,7 @@ Every definition, lemma, proposition, theorem, example, remark, sharp repair, an
 | [`DirichletCharacterization.lean`](Papers/arxiv_2411_11425/DirichletCharacterization.lean) | Definition 5.1 (`IsScaleInvariant`, `IsShiftInvariant`) and Theorem 5.3 (`only_dirichlet_of_scale_shift_invariant_one`, `only_dirichlet_of_scale_shift_invariant`, `dirichlet_kernel_eq_rpow_of_scale_shift`, `exists_non_rpow_generating_kernel_of_scale_shift_invariant`) |
 | [`ScaleAndShiftFamilies.lean`](Papers/arxiv_2411_11425/ScaleAndShiftFamilies.lean) | Section 5 scale-only (`scaleKernel`) and shift-only (`shiftKernel`) invariant families, negative-exponent witness ($-1 < \sigma < 0$), and unconditional joint-hypothesis witnesses |
 
-## Correspondence with `arXiv:2411.11425v1`
+## Correspondence with `arXiv:2411.11425v2`
 
 | Source Item | Location (`main.tex`) | Formalized Declarations (`Papers.arxiv_2411_11425.*`) |
 | --- | --- | --- |
@@ -66,7 +68,7 @@ Every definition, lemma, proposition, theorem, example, remark, sharp repair, an
 
 ## Formalization Notes
 
-During formalization of `arXiv:2411.11425v1` (`main.tex`), several minor mathematical and typographical discrepancies in the source text were identified, proved false as literally printed via concrete counterexamples on $\mathbb{R}$, and repaired in the main statements while preserving all downstream theorems:
+During formalization of `arXiv:2411.11425v2` (`main.tex`), several minor mathematical and typographical discrepancies in the source text were identified, proved false as literally printed via concrete counterexamples on $\mathbb{R}$, and repaired in the main statements while preserving all downstream theorems:
 
 1. **Proposition 2.4 (`main.tex:290–315`) — Support condition in item 1:**
    Item 1 cites Definition 2.1, which requires $\mathrm{supp}(\Lambda^1_{a,b}) = I_{a,b}$ in addition to the two-sided Markov factorization, whereas items 2 and 3 (end-Markov and telescoping product forms) constrain only the factorization equations on $I_{a,b}^n$. Removing a single point from a two-sided Markov family (e.g. setting $\Lambda^n_{a,b}(\theta) = 0$ whenever $\theta_i = 1$) preserves `IsSiteDensityFamily`, `HasTwoSidedMarkovEq`, `HasEndMarkovEq`, and `HasProductForm` while breaking $\mathrm{supp}(\Lambda^1_{a,b}) = I_{a,b}$ (`puncturedUniformOrderStatFamily` and `not_isTwoSidedMarkov_puncturedUniformOrderStatFamily` in [`OrderStatisticExamples.lean`](Papers/arxiv_2411_11425/OrderStatisticExamples.lean)). Both the 3-way factorization equivalence (`IsSiteDensityFamily.hasTwoSidedMarkovEq_tfae`) and the full `IsTwoSidedMarkov` equivalence with the explicit 1-site support clause (`isTwoSidedMarkov_tfae`) are formalized in [`ProductForm.lean`](Papers/arxiv_2411_11425/ProductForm.lean).

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-François Marckert, Ludovic Morin, "The
-   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v1),
+   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v2),
    https://arxiv.org/abs/2411.08456, DOI: https://doi.org/10.1214/YY-TN. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2411_08456.TwoDimShapesComb
 # Exact 2D Computations: Triangle, Square, and Parabola (Section 3.2)
 
 This module proves the exact closed-form formulas for `Q^G_n` in dimension 2 from Section 3.2
-of Marckert and Morin (`arXiv:2411.08456v1`, `arkiv_version.tex:715-793`), applying the general
+of Marckert and Morin (`arXiv:2411.08456v2`, `arkiv_version.tex:715-793`), applying the general
 2D decomposition formula (`theo_peigne` in `TwoDimDecomp.lean`) together with the Beta-integral,
 Vandermonde, and Cycle-Lemma recurrences from `TwoDimShapesComb.lean`:
 

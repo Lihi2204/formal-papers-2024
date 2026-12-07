@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucky Li, "Reinforcement Learning for a
-   Discrete-Time Linear-Quadratic Control Problem with an Application", arXiv:2412.05906 (v1),
-   https://arxiv.org/abs/2412.05906v1. Original paper copyright (c) 2024 the author(s), licensed
+   Discrete-Time Linear-Quadratic Control Problem with an Application", arXiv:2412.05906 (v2),
+   https://arxiv.org/abs/2412.05906v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ This module formalizes the actor--critic parameterization, the rearranged Bellma
 identity, the parameterized Bellman temporal-difference loss, the stochastic
 gradient descent update, and the Lagrange multiplier stochastic approximation rule of Section 4.2
 (`Algorithm Design`) and Section 5 (`Numerical Result`) in
-`LQMVL20250202.tex` (`arXiv:2412.05906v1`):
+`LQMVL20250202.tex` (`arXiv:2412.05906v2`):
 
 1. **Actor--critic parameterization**: both the
    paper's printed parameterization (`paperParamValueMatrix`, `paperParamValueFunction`,
@@ -76,11 +76,11 @@ gradient descent update, and the Lagrange multiplier stochastic approximation ru
 ## Source correspondence
 
 * Section 4.2 of `LQMVL20250202.tex`
-  (`arXiv:2412.05906v1`).
+  (`arXiv:2412.05906v2`).
 
 ## Formalization Notes
 
-* In Section 4.2 of `arXiv:2412.05906v1`: (i) `\label{eq:j_theta}` writes `+\sum` instead of
+* In Section 4.2 of `arXiv:2412.05906v2`: (i) `\label{eq:j_theta}` writes `+\sum` instead of
   `-\sum` in `P_{t,22}`; (ii) `\label{eq:pi_theta}` writes `+\sqrt{(A^2 - \theta_1)\theta_4} x_t`
   (wrong sign when `A B > 0`), `-(\theta_1/\theta_2)^{T-t-1}` instead of
   `+(\theta_2/\theta_1)^{T-t-1}`, and variance exponent `1 - t - T` instead of

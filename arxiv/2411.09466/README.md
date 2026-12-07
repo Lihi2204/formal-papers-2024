@@ -1,5 +1,7 @@
 # Universal Nonmonotone Line Search Method for Nonconvex Multiobjective Optimization (`arXiv:2411.09466`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Section 5, logarithmic cooling schedule $\tau_k = 1 / \ln(k + 1)$ (`arXiv:2411.09466`, 2024-11-14, lines 757, 824, 863)**: Step 0 of Algorithm 2 (line 757) specifies $\{\tau_k\}_{k \ge 0} \subset \mathbb{R}_{++}$ (strictly positive for every $k \ge 0$), while line 824 (and solver N2 on line 863) uses $\tau_k = 1 / \ln(k + 1)$. At $k = 0$, $\ln(0 + 1) = 0$, so $1 / \ln(k + 1)$ is undefined over $\mathbb{R}$ and fails strict positivity (`Papers.arxiv_2411_09466.tau_log_add_one_not_pos` and the division-free disproof `Papers.arxiv_2411_09466.not_exists_tau_mul_log_add_one` in `Papers/arxiv_2411_09466/MetropolisMethod.lean`). Shifting to `tauLogAddTwo k = 1 / Real.log ((k : ℝ) + 2)` yields $\tau_k > 0$ for all $k \ge 0$ (`tauLogAddTwo_pos`) and $\tau_k \to 0$ (`tendsto_tauLogAddTwo_zero`), and the Section 5 decay and complexity bounds (`steps_bound_gamma_pos` and `exists_eps_critical_gamma_pos` for $\gamma > 0$, `steps_bound_of_one_lt_gamma` and `exists_eps_critical_of_one_lt_gamma` for $\gamma > 1$) hold verbatim under $\tau_k \le 1 / \ln(k + 2)$.
@@ -14,7 +16,7 @@
 - **Title**: *Universal nonmonotone line search method for nonconvex multiobjective optimization problems with convex constraints*
 - **Author(s)**: Maria Eduarda Pinheiro, Geovani Nunes Grapiglia
 - **Copyright**: Copyright © 2024 Maria Eduarda Pinheiro, Geovani Nunes Grapiglia (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.09466 (`arXiv:2411.09466`, 2024-11-14); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2411.09466 (`arXiv:2411.09466v1`, 2024-11-14); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

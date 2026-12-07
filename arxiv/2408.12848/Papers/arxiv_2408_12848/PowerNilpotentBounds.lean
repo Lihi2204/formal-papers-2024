@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pintu Bhunia, Raj Kumar Nayak, "Numerical
-   Radius Inequalities via Orlicz function", arXiv:2408.12848, https://arxiv.org/abs/2408.12848.
+   Radius Inequalities via Orlicz function", arXiv:2408.12848v1, https://arxiv.org/abs/2408.12848.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -12,14 +12,16 @@ module
 
 public import Papers.arxiv_2408_12848.OrliczPrelims
 
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+
 /-!
 # Power and Nilpotent Numerical Radius Bounds via Orlicz Functions
 
 This module formalizes the multi-vector Buzano extension, the Orlicz power numerical radius
 inequalities, the exponential/logarithmic power and nilpotent numerical radius bounds, a
-non-vacuous two-dimensional nilpotent sharpness witness, and compiling errata counterexamples
+non-vacuous two-dimensional nilpotent sharpness witness, and compiling discrepancy counterexamples
 for Pintu Bhunia and Raj Kumar Nayak, *Numerical Radius Inequalities via Orlicz function*
-(`arXiv:2408.12848`).
+(`arXiv:2408.12848v1`).
 
 ## Main declarations
 
@@ -35,21 +37,22 @@ for Pintu Bhunia and Raj Kumar Nayak, *Numerical Radius Inequalities via Orlicz 
 - `Papers.arxiv_2408_12848.exists_nilpotent_strict_bound_finTwo`: non-vacuity and strict
   improvement over $w(T) \le \|T\|$ witnessed by the $2 \times 2$ Jordan shift.
 - `Papers.arxiv_2408_12848.errata_th3_stray_w_counterexample`,
-  `Papers.arxiv_2408_12848.errata_ex12_rpowMulLogOneAdd_not_convex_half`: counterexamples
-  documenting typographical and convexity boundary errata in the source preprint.
+  `Papers.arxiv_2408_12848.errata_ex12_rpowMulLogOneAdd_not_convex_half`,
+  `Papers.arxiv_2408_12848.errata_ex12_rpowMulLogOneAdd_not_convex_of_Ioo`: counterexamples
+  documenting typographical and convexity boundary discrepancies in the source preprint.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2408.12848`):
+Read against `main.tex` (`arXiv:2408.12848v1`):
 - Lemma 2.27: `extended_buzano`.
 - Theorem 2.28: `orlicz_numericalRadius_pow_le`.
 - Corollary 2.29: `exp_numericalRadius_le_rpow_log`, `exp_numericalRadius_le_sqrt_log`.
 - Corollary 2.30: `nilpotent_numericalRadius_le`.
 - Example 1.2(iii) & Theorem 2.17: `errata_ex12_rpowMulLogOneAdd_not_convex_half`,
-  `errata_th3_stray_w_counterexample`.
+  `errata_ex12_rpowMulLogOneAdd_not_convex_of_Ioo`, `errata_th3_stray_w_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology Set
 open scoped InnerProduct InnerProductSpace ComplexConjugate ComplexStarModule NNReal
@@ -232,13 +235,13 @@ private lemma phi_norm_inner_pow_le_unit [CompleteSpace E] (T : E →L[ℂ] E) (
       (ContinuousLinearMap.opNorm_nonneg _)
   linarith
 
-/-- **Theorem 2.28**: for every bounded operator `T : E →L[ℂ] E`, Orlicz function `φ`, and integer
-`n ≥ 2`,
+/-- **Theorem 2.28**: for every bounded operator `T : E →L[ℂ] E`, Orlicz function `φ`, and
+positive integer `n ≥ 1`,
 `φ (w(T) ^ n) ≤ (1 / 2 ^ (n - 1)) * φ (w(T ^ n)) +`
 `∑ k ∈ Icc 1 (n - 1), (1 / 2 ^ k) * φ (‖T ^ k‖ * ‖T‖ ^ (n - k))` and this sum is at most
 `(1 / 2 ^ (n - 1)) * φ (w(T ^ n)) + (1 - 1 / 2 ^ (n - 1)) * φ (‖T‖ ^ n)`. -/
 theorem orlicz_numericalRadius_pow_le [CompleteSpace E] (T : E →L[ℂ] E) (φ : OrliczFunction)
-    {n : ℕ} (hn : 2 ≤ n) :
+    {n : ℕ} (hn : 1 ≤ n) :
     φ (T.numericalRadius ^ n) ≤
       (1 / (2 : ℝ) ^ (n - 1)) * φ ((T ^ n).numericalRadius) +
         ∑ k ∈ Finset.Icc 1 (n - 1), (1 / (2 : ℝ) ^ k) * φ (‖T ^ k‖ * ‖T‖ ^ (n - k)) ∧
@@ -246,6 +249,8 @@ theorem orlicz_numericalRadius_pow_le [CompleteSpace E] (T : E →L[ℂ] E) (φ 
         ∑ k ∈ Finset.Icc 1 (n - 1), (1 / (2 : ℝ) ^ k) * φ (‖T ^ k‖ * ‖T‖ ^ (n - k)) ≤
       (1 / (2 : ℝ) ^ (n - 1)) * φ ((T ^ n).numericalRadius) +
         (1 - 1 / (2 : ℝ) ^ (n - 1)) * φ (‖T‖ ^ n) := by
+  rcases eq_or_lt_of_le hn with rfl | hn2
+  · simp
   constructor
   · have hC : 0 ≤ (1 / (2 : ℝ) ^ (n - 1)) * φ ((T ^ n).numericalRadius) +
         ∑ k ∈ Finset.Icc 1 (n - 1), (1 / (2 : ℝ) ^ k) * φ (‖T ^ k‖ * ‖T‖ ^ (n - k)) := by
@@ -253,7 +258,7 @@ theorem orlicz_numericalRadius_pow_le [CompleteSpace E] (T : E →L[ℂ] E) (φ 
         (mul_nonneg (by positivity) (φ.nonneg (T ^ n).numericalRadius_nonneg))
         (Finset.sum_nonneg fun k _ ↦ mul_nonneg (by positivity) (φ.nonneg (by positivity)))
     exact phi_numericalRadius_pow_le_of_forall φ T (by omega) hC fun x hx ↦
-      phi_norm_inner_pow_le_unit T φ hn hx
+      phi_norm_inner_pow_le_unit T φ (by omega) hx
   · refine add_le_add (le_refl _) ?_
     calc ∑ k ∈ Finset.Icc 1 (n - 1), (1 / (2 : ℝ) ^ k) * φ (‖T ^ k‖ * ‖T‖ ^ (n - k))
         ≤ ∑ k ∈ Finset.Icc 1 (n - 1), (1 / (2 : ℝ) ^ k) * φ (‖T‖ ^ n) := by
@@ -281,7 +286,7 @@ theorem exp_numericalRadius_le_rpow_log [CompleteSpace E] (T : E →L[ℂ] E) {n
         (1 - 1 / (2 : ℝ) ^ (n - 1)) * Real.exp (‖T‖ ^ n))) ^ ((1 : ℝ) / n) ∧
     (Real.log ((1 / (2 : ℝ) ^ (n - 1)) * Real.exp ((T ^ n).numericalRadius) +
         (1 - 1 / (2 : ℝ) ^ (n - 1)) * Real.exp (‖T‖ ^ n))) ^ ((1 : ℝ) / n) ≤ ‖T‖ := by
-  have h12 := orlicz_numericalRadius_pow_le T OrliczFunction.expSubOne hn
+  have h12 := orlicz_numericalRadius_pow_le T OrliczFunction.expSubOne (Nat.one_le_of_lt hn)
   have htr : Real.exp (T.numericalRadius ^ n) - 1 ≤
       (1 / (2 : ℝ) ^ (n - 1)) * (Real.exp ((T ^ n).numericalRadius) - 1) +
         (1 - 1 / (2 : ℝ) ^ (n - 1)) * (Real.exp (‖T‖ ^ n) - 1) := by
@@ -437,8 +442,9 @@ theorem errata_th3_stray_w_counterexample :
     rw [ContinuousLinearMap.numericalRadius_smul, Complex.norm_real, Real.norm_eq_abs,
       abs_of_pos (by norm_num), ContinuousLinearMap.numericalRadius_one, mul_one]
   have hTmod_sq_sa : IsSelfAdjoint (T.modulus ^ 2) := T.isSelfAdjoint_modulus.pow 2
-  have hcfc_id : cfc OrliczFunction.id (T.modulus ^ 2) = T.modulus ^ 2 :=
-    cfc_id' ℝ (T.modulus ^ 2) hTmod_sq_sa
+  have hcfc_id : cfc OrliczFunction.id (T.modulus ^ 2) = T.modulus ^ 2 := by
+    rw [OrliczFunction.coe_id]
+    exact cfc_id' ℝ (T.modulus ^ 2) hTmod_sq_sa
   have hTmod_norm : ‖T.modulus ^ 2‖ = 1 / 4 := by
     rw [← hTmod_sq_sa.numericalRadius_eq_opNorm]
     refine le_antisymm ?_ ?_
@@ -472,8 +478,9 @@ theorem errata_th3_stray_w_counterexample :
           _ ≤ ‖⟪e₀, (T.modulus ^ 2) e₀⟫_ℂ‖ := RCLike.re_le_norm _
       linarith
   refine ⟨T, OrliczFunction.id, 0, ⟨le_rfl, zero_le_one⟩, ?_⟩
+  rw [hcfc_id, hTw]
   simp only [OrliczFunction.id_apply, zero_div, zero_mul, zero_add, zero_smul]
-  rw [hTw, hcfc_id, show (1 - 3 * (0 : ℝ) / 4) = 1 by norm_num, one_smul, hTmod_norm]
+  rw [show (1 - 3 * (0 : ℝ) / 4) = 1 by norm_num, one_smul, hTmod_norm]
   norm_num
 
 /-- **Erratum counterexample for Example 1.2(iii)**: the function
@@ -511,6 +518,65 @@ theorem errata_ex12_rpowMulLogOneAdd_not_convex_half :
   have h2 : (1 / 2 : ℝ) * (2 * √5 * Real.log 21) ≤ (14 / 10 : ℝ) * (√5 * Real.log 11) := by
     nlinarith [hlog, hsqrt5]
   linarith
+
+/-- **General counterexample for Example 1.2(iii)**: for every `p ∈ (0, 1)`, the function
+`t ↦ t ^ p * Real.log (1 + t)` is not convex on `[0, ∞)` (since convexity with `φ(0) = 0` would
+force `log 2 = φ(1) ≤ φ(t) / t = t ^ (p - 1) * log (1 + t) → 0` as `t → ∞`). -/
+theorem errata_ex12_rpowMulLogOneAdd_not_convex_of_Ioo {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1) :
+    ¬ConvexOn ℝ (Ici (0 : ℝ)) (fun t : ℝ ↦ t ^ p * Real.log (1 + t)) := by
+  intro hconv
+  have hp_pos : 0 < p := hp.1
+  have hp_lt : p < 1 := hp.2
+  have hbound : ∀ t : ℝ, 1 ≤ t → Real.log 2 ≤ t ^ (p - 1) * Real.log (1 + t) := by
+    intro t ht
+    have ht_pos : 0 < t := lt_of_lt_of_le zero_lt_one ht
+    have hmid := hconv.2 (mem_Ici.mpr (le_rfl : (0 : ℝ) ≤ 0))
+      (mem_Ici.mpr ht_pos.le) (sub_nonneg.mpr (div_le_one_of_le₀ ht ht_pos.le))
+      (div_nonneg zero_le_one ht_pos.le) (by ring)
+    have hpt : (1 - 1 / t) • (0 : ℝ) + (1 / t) • t = 1 := by
+      simp only [smul_eq_mul, mul_zero, zero_add]
+      exact div_mul_cancel₀ 1 ht_pos.ne'
+    rw [hpt] at hmid
+    simp only [smul_eq_mul, Real.zero_rpow hp_pos.ne', zero_mul, mul_zero, zero_add,
+      Real.one_rpow, one_mul, one_add_one_eq_two] at hmid
+    have hpow : (1 / t) * t ^ p = t ^ (p - 1) := by
+      rw [one_div, ← Real.rpow_neg_one t, ← Real.rpow_add ht_pos, neg_add_eq_sub]
+    rwa [← mul_assoc, hpow] at hmid
+  have h1p : 0 < 1 - p := by linarith
+  have hlo := (isLittleO_log_rpow_atTop h1p).comp_tendsto
+    (Filter.Tendsto.add_atTop (tendsto_const_nhds (x := (1 : ℝ))) tendsto_id)
+  have hratio_zero : Tendsto (fun t : ℝ ↦ Real.log (1 + t) / (1 + t) ^ (1 - p)) atTop
+      (nhds 0) := by
+    simpa [Function.comp_def] using hlo.tendsto_div_nhds_zero
+  have hprod_zero : Tendsto (fun t : ℝ ↦ t ^ (p - 1) * Real.log (1 + t)) atTop (nhds 0) := by
+    have hmul := hratio_zero.const_mul ((2 : ℝ) ^ (1 - p))
+    rw [mul_zero] at hmul
+    have hle_ev : ∀ᶠ t : ℝ in atTop,
+        0 ≤ t ^ (p - 1) * Real.log (1 + t) ∧
+          t ^ (p - 1) * Real.log (1 + t) ≤
+            (2 : ℝ) ^ (1 - p) * (Real.log (1 + t) / (1 + t) ^ (1 - p)) := by
+      filter_upwards [eventually_ge_atTop (1 : ℝ)] with t ht
+      have ht_pos : 0 < t := lt_of_lt_of_le zero_lt_one ht
+      have hlog_nn : 0 ≤ Real.log (1 + t) := Real.log_nonneg (by linarith)
+      refine ⟨mul_nonneg (Real.rpow_nonneg ht_pos.le _) hlog_nn, ?_⟩
+      have hpow_le : (1 + t) ^ (1 - p) ≤ (2 : ℝ) ^ (1 - p) * t ^ (1 - p) := by
+        rw [← Real.mul_rpow (by norm_num) ht_pos.le]
+        exact Real.rpow_le_rpow (by positivity) (by linarith) h1p.le
+      have hdiv_le : t ^ (p - 1) ≤ (2 : ℝ) ^ (1 - p) / (1 + t) ^ (1 - p) := by
+        rw [show p - 1 = -(1 - p) by ring, Real.rpow_neg ht_pos.le]
+        rw [le_div_iff₀ (Real.rpow_pos_of_pos (by linarith) _),
+          inv_mul_le_iff₀ (Real.rpow_pos_of_pos ht_pos _)]
+        exact hpow_le.trans_eq (mul_comm _ _)
+      calc t ^ (p - 1) * Real.log (1 + t)
+          ≤ ((2 : ℝ) ^ (1 - p) / (1 + t) ^ (1 - p)) * Real.log (1 + t) :=
+            mul_le_mul_of_nonneg_right hdiv_le hlog_nn
+        _ = (2 : ℝ) ^ (1 - p) * (Real.log (1 + t) / (1 + t) ^ (1 - p)) := by ring
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hmul
+      (hle_ev.mono fun _ h ↦ h.1) (hle_ev.mono fun _ h ↦ h.2)
+  have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  obtain ⟨t, ht1, ht_lt⟩ :=
+    ((eventually_ge_atTop (1 : ℝ)).and (hprod_zero (Iio_mem_nhds hlog2_pos))).exists
+  exact (not_lt_of_ge (hbound t ht1)) ht_lt
 
 end WitnessesAndErrata
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tianming Wang, Ke Wei, "Leave-One-Out
    Analysis for Nonconvex Robust Matrix Completion with General Thresholding Functions",
-   arXiv:2407.19446 (v1), https://arxiv.org/abs/2407.19446v1. Original paper copyright (c) 2025
+   arXiv:2407.19446 (v2), https://arxiv.org/abs/2407.19446v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_2407_19446.ProximityBounds
 
 /-!
-# Section 4 Initialization and Induction Base Case (`arXiv:2407.19446v1`)
+# Section 4 Initialization and Induction Base Case (`arXiv:2407.19446v2`)
 
 Base case (`t = 1`) of the leave-one-out induction hypothesis (`rmc_induction_base_case`)
-establishing Steps 1–3 of Section 4 in Wang & Wei (`arXiv:2407.19446v1`):
+establishing Steps 1–3 of Section 4 in Wang & Wei (`arXiv:2407.19446v2`):
 
 1. Step 1 (`\eqref{eq:base_op}`): spectral norm bound on $E^{0,i} = E_2^{0,i} - E_1^{0,i}$.
 2. Step 2 (`\eqref{eq:2_infty}`): coupled row-$\ell_2$ bound for $\Delta^{1,i}$.
@@ -29,7 +29,7 @@ establishing Steps 1–3 of Section 4 in Wang & Wei (`arXiv:2407.19446v1`):
 
 ## Source correspondence
 
-Compiled source `main.tex` (`arXiv:2407.19446v1`):
+Compiled source `main.tex` (`arXiv:2407.19446v2`):
 * Section 4 (`\label{sec:base}`, `main.tex:389–660`).
 
 ## Formalization Notes

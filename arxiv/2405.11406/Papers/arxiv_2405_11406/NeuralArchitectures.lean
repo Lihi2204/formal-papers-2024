@@ -14,8 +14,8 @@ public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Papers.arxiv_2405_11406.Defs
 public import Papers.arxiv_2405_11406.ModelsDefs
+import Papers.arxiv_2405_11406.Defs
 
 /-!
 # Canonical Neural Architecture Guarantees and Counterexamples (`arXiv:2405.11406`)
@@ -30,7 +30,8 @@ Safe Neural Controller"*), under standard Lean axioms.
 - **Activations**: `continuous_eluActivation`, `strictMono_eluActivation`,
   `gt_neg_one_eluActivation`, `eluActivation_add_one_pos`, `lipschitzWith_relu`,
   `lipschitzWith_eluActivation`.
-- **ICNN potentials**: `icnnPotential_zero`, `icnnPotential_lower_bound`, `icnnPotential_nonneg`,
+- **ICNN potentials**: `icnnPotential_zero`, `icnnPotential_eq_last_hidden`,
+  `icnnPotential_lower_bound`, `icnnPotential_nonneg`,
   `convexOn_icnnPotential_coord`, `convexOn_icnnPotential`, `contDiff_icnnPotential`.
 - **Monotonic integral class-`K` architectures**: `hasStrictDerivAt_monotonicIntegralClassK`,
   `isClassK_monotonicIntegralClassK`, `isClassK_umnnClassK`, `mlpClassK_zero_param`,
@@ -41,11 +42,13 @@ Safe Neural Controller"*), under standard Lean axioms.
 
 ## Source correspondence & formalization notes
 
-Anchored to `main.tex` (`arXiv:2405.11406`): Section 4.1
-(`\label{step1 safe}`) and Appendix B.1 (`\label{appen_details}`). `mlpClassK_zero_param` and
-`mlpClassK_neg_bias_not_isClassK` certify that Appendix B.1 (`main.tex:989`) omits the `+ 1` shift
-on `ELU` needed for `ODE.IsClassK` (`isClassK_umnnClassK` verifies the positive integrand of
-Section 4.1 `main.tex:434`); see `README.md#formalization-notes`.
+Anchored to `main.tex` (`arXiv:2405.11406`): Section 4.1 and Appendix B.1. `icnnPotential` uses the
+canonical `Optimization.Ficnn` carrier (whose affine output layer strictly generalizes
+`main.tex:978`'s `p(x) ≡ z_k`, specialized verbatim in `icnnPotential_eq_last_hidden`).
+`mlpClassK_zero_param` and `mlpClassK_neg_bias_not_isClassK` certify that Appendix B.1
+(`main.tex:989`) omits the `+ 1` shift on `ELU` needed for `ODE.IsClassK` (`isClassK_umnnClassK`
+verifies the positive integrand of Section 4.1 `main.tex:434`); see
+`README.md#formalization-notes`.
 -/
 
 public section
@@ -126,6 +129,27 @@ theorem icnnPotential_zero {k d : ℕ} {width : Fin (k + 1) → ℕ} {σ : ℝ �
     (ε : ℝ) (net : Optimization.Ficnn d 1 width) : icnnPotential σ ε net 0 = 0 := by
   rw [icnnPotential_apply, show (0 : EuclideanSpace ℝ (Fin d)).ofLp = 0 from rfl, sub_self, hσ0,
     norm_zero]; ring
+
+/-- Exact specialization of `icnnPotential` to `main.tex:978`'s `p(x) ≡ z_k` when the affine output
+layer of `Optimization.Ficnn` has unit weight, zero skip matrix, and zero bias. -/
+theorem icnnPotential_eq_last_hidden {k d : ℕ} {width : Fin (k + 1) → ℕ}
+    (hlast : width (Fin.last k) = 1) (σ : ℝ → ℝ) (ε : ℝ) (net : Optimization.Ficnn d 1 width)
+    (houtW : net.outWeight = fun _ _ ↦ 1) (houtS : net.outSkip = 0) (houtB : net.outBias = 0)
+    (x : EuclideanSpace ℝ (Fin d)) :
+    icnnPotential σ ε net x =
+      σ (net.evalHidden σ x.ofLp (Fin.last k) (Fin.cast hlast.symm 0) -
+        net.evalHidden σ 0 (Fin.last k) (Fin.cast hlast.symm 0)) + ε * ‖x‖ ^ 2 := by
+  have heval : ∀ y : Fin d → ℝ, net.evalScalar σ y =
+      net.evalHidden σ y (Fin.last k) (Fin.cast hlast.symm 0) := fun y ↦ by
+    rw [Optimization.Ficnn.evalScalar_def, Optimization.Ficnn.eval_apply, houtW, houtS, houtB]
+    simp only [Matrix.zero_mulVec, add_zero, Pi.add_apply, Pi.zero_apply, Matrix.mulVec,
+      dotProduct]
+    have hsum : ∀ f : Fin (width (Fin.last k)) → ℝ,
+        (∑ j, 1 * f j) = f (Fin.cast hlast.symm 0) := fun f ↦ by
+      rw [← Equiv.sum_comp (finCongr hlast).symm]
+      simp [finCongr]
+    exact hsum _
+  rw [icnnPotential_apply, heval, heval]
 
 /-- Quadratic lower bound `ε * ‖x‖ ^ 2 ≤ icnnPotential σ ε net x` when `σ` is nonnegative. -/
 theorem icnnPotential_lower_bound {k d : ℕ} {width : Fin (k + 1) → ℕ} {σ : ℝ → ℝ}

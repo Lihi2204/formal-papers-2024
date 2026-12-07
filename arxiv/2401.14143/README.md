@@ -1,5 +1,7 @@
 # Generalized (Co)homology of Symmetric Quandles over Homogeneous Beck Modules
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Biswadeep Karmakar, Deepanshi Saraf, and Mahender Singh**,
 *Generalized (co)homology of symmetric quandles over homogeneous Beck modules*,
 `arXiv:2401.14143v1` (DOI: `10.1016/j.jpaa.2025.107956`, Journal of Pure and Applied Algebra).

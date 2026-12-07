@@ -425,11 +425,13 @@ theorem continuous_toLp_tbgBloch : Continuous (fun κ : ℝ × ℝ ↦ toLp2 (tb
 
 end NormalizedTBGBloch
 
-/-- Reduced reciprocal-lattice coordinates `(i / nkx, j / nky) ∈ [0, 1)²` of `k ∈ KGrid nkx nky`. -/
+/-- Reduced reciprocal-lattice coordinates `(-j / nky, i / nkx) ∈ (-1, 0] × [0, 1)` of
+`k = (i / nkx) g₁ + (j / nky) g₂ ∈ KGrid nkx nky` in the dual reciprocal basis `g₁ = √3 ω²`,
+`g₂ = -√3 ω` satisfying `gᵢ · aⱼ = 2π δᵢⱼ`. -/
 noncomputable def gridKappa (nkx nky : ℕ) (k : KGrid nkx nky) : ℝ × ℝ :=
-  ((k.1.val : ℝ) / nkx, (k.2.val : ℝ) / nky)
+  (-((k.2.val : ℝ) / nky), (k.1.val : ℝ) / nkx)
 lemma gridKappa_def (nkx nky : ℕ) (k : KGrid nkx nky) :
-    gridKappa nkx nky k = ((k.1.val : ℝ) / nkx, (k.2.val : ℝ) / nky) := by rfl
+    gridKappa nkx nky k = (-((k.2.val : ℝ) / nky), (k.1.val : ℝ) / nkx) := by rfl
 /-- Normalized continuous TBG-2 Bloch spinor evaluated at grid momentum `k ∈ KGrid nkx nky`. -/
 noncomputable def tbgBlochGrid (Z : TBG2ZeroMode) (nkx nky : ℕ) (k : KGrid nkx nky) : CSpinor :=
   tbgBloch Z (gridKappa nkx nky k).1 (gridKappa nkx nky k).2
@@ -438,15 +440,16 @@ lemma tbgBlochGrid_def (Z : TBG2ZeroMode) (nkx nky : ℕ) (k : KGrid nkx nky) :
 local notation "uG(" Z ", " a ", " b ", " k ")" => tbgBlochGrid Z a b k
 /-- Unique real-space zero `r_*(k) ∈ Torus2` of `tbgBlochGrid Z nkx nky k`. -/
 noncomputable def gridZeroPoint (nkx nky : ℕ) (k : KGrid nkx nky) : Torus2 :=
-  (-(((k.1.val : ℝ) / (nkx : ℝ)) : AC1), -(((k.2.val : ℝ) / (nky : ℝ)) : AC1))
+  ((((k.2.val : ℝ) / (nky : ℝ)) : AC1), -(((k.1.val : ℝ) / (nkx : ℝ)) : AC1))
 lemma gridZeroPoint_def (nkx nky : ℕ) (k : KGrid nkx nky) : gridZeroPoint nkx nky k =
-    (-(((k.1.val : ℝ) / (nkx : ℝ)) : AC1), -(((k.2.val : ℝ) / (nky : ℝ)) : AC1)) := by rfl
+    ((((k.2.val : ℝ) / (nky : ℝ)) : AC1), -(((k.1.val : ℝ) / (nkx : ℝ)) : AC1)) := by rfl
 @[simp] lemma gridZeroPoint_zero (nkx nky : ℕ) : gridZeroPoint nkx nky 0 = 0 := by
   rw [gridZeroPoint_def]; ext <;> simp
 /-- Exact zero locus of `tbgBlochGrid` on `Torus2`. -/
 theorem tbgBlochGrid_zero_iff (Z : TBG2ZeroMode) (nkx nky : ℕ) (k : KGrid nkx nky) (r : Torus2) :
     tbgBlochGrid Z nkx nky k r = 0 ↔ r = gridZeroPoint nkx nky k := by
-  rw [tbgBlochGrid_def, tbgBloch_eq_zero_iff, gridKappa_def, gridZeroPoint_def]
+  rw [tbgBlochGrid_def, tbgBloch_eq_zero_iff Z, gridKappa_def, gridZeroPoint_def]
+  simp only [AddCircle.coe_neg, neg_neg]
 private lemma zmod_div_coe_injective (n : ℕ) [NeZero n] :
     Function.Injective (fun a : ZMod n ↦ (((a.val : ℝ) / (n : ℝ)) : AC1)) := by
   intro a b h; dsimp only at h; obtain ⟨m, hm⟩ := (AddCircle.coe_eq_zero_iff (1 : ℝ)).mp
@@ -464,8 +467,8 @@ private lemma zmod_div_coe_injective (n : ℕ) [NeZero n] :
 /-- Distinct grid momenta in `KGrid nkx nky` produce distinct zeros in `Torus2`. -/
 theorem gridZeroPoint_injective (nkx nky : ℕ) [NeZero nkx] [NeZero nky] :
     Function.Injective (gridZeroPoint nkx nky) := fun _ _ h ↦
-  Prod.ext (zmod_div_coe_injective nkx (neg_injective (congrArg Prod.fst h)))
-    (zmod_div_coe_injective nky (neg_injective (congrArg Prod.snd h)))
+  Prod.ext (zmod_div_coe_injective nkx (neg_injective (congrArg Prod.snd h)))
+    (zmod_div_coe_injective nky (congrArg Prod.fst h))
 private lemma exists_int_neg_val_div (n : ℕ) [NeZero n] (a : ZMod n) :
     ∃ m : ℤ, (((-a).val : ℝ) / n) = -((a.val : ℝ) / n) + (m : ℝ) := by
   by_cases ha : a = 0
@@ -480,10 +483,10 @@ theorem gridZeroPoint_neg (nkx nky : ℕ) [NeZero nkx] [NeZero nky] (k : KGrid n
   obtain ⟨m₂, hm₂⟩ := exists_int_neg_val_div nky k.2
   have hc (m : ℤ) : ((m : ℝ) : AC1) = 0 := (AddCircle.coe_eq_zero_iff 1).mpr ⟨m, by simp⟩
   rw [gridZeroPoint_def, gridZeroPoint_def]; ext
+  · change ((((-k.2).val : ℝ) / (nky : ℝ)) : AC1) = -(((k.2.val : ℝ) / (nky : ℝ)) : AC1)
+    rw [hm₂, AddCircle.coe_add, hc m₂, add_zero, AddCircle.coe_neg]
   · change -((((-k.1).val : ℝ) / (nkx : ℝ)) : AC1) = -(-(((k.1.val : ℝ) / (nkx : ℝ)) : AC1))
     rw [hm₁, AddCircle.coe_add, AddCircle.coe_neg, hc m₁, add_zero]
-  · change -((((-k.2).val : ℝ) / (nky : ℝ)) : AC1) = -(-(((k.2.val : ℝ) / (nky : ℝ)) : AC1))
-    rw [hm₂, AddCircle.coe_add, AddCircle.coe_neg, hc m₂, add_zero]
 /-- Reflection-norm symmetry `‖u_{-k}(-r)‖ = ‖u_k(r)‖` on `KGrid nkx nky` (including `k = 0`). -/
 theorem tbgBlochGrid_norm_neg (Z : TBG2ZeroMode) (nkx nky : ℕ) [NeZero nkx] [NeZero nky]
     (k : KGrid nkx nky) (r : Torus2) :
@@ -491,7 +494,10 @@ theorem tbgBlochGrid_norm_neg (Z : TBG2ZeroMode) (nkx nky : ℕ) [NeZero nkx] [N
   obtain ⟨m₁, hm₁⟩ := exists_int_neg_val_div nkx k.1
   obtain ⟨m₂, hm₂⟩ := exists_int_neg_val_div nky k.2
   simp only [tbgBlochGrid_def, gridKappa_def, Prod.fst_neg, Prod.snd_neg, hm₁, hm₂]
-  rw [tbgBloch_norm_shift_k, tbgBloch_norm_neg]
+  have hfst : -(-((k.2.val : ℝ) / nky) + (m₂ : ℝ)) =
+      -(-((k.2.val : ℝ) / nky)) + ((-m₂ : ℤ) : ℝ) := by push_cast; ring
+  have hsnd : -((k.1.val : ℝ) / nkx) + (m₁ : ℝ) = -((k.1.val : ℝ) / nkx) + (m₁ : ℝ) := rfl
+  rw [hfst, hsnd, tbgBloch_norm_shift_k, tbgBloch_norm_neg]
 
 private noncomputable def conjNegSpinor (f : CSpinor) : CSpinor where
   toFun r := WithLp.toLp 2 ![starRingEnd ℂ (f (-r) 0), starRingEnd ℂ (f (-r) 1)]
@@ -651,6 +657,300 @@ theorem tbgSpinlessBloch_sum_rule [NeZero nkx] [NeZero nky] (G : ℤ × ℤ) : �
   rw [Fintype.sum_equiv (Equiv.neg (KGrid nkx nky))
     (fun x ↦ fourierCoeff2 (fun r ↦ sqNormC(uG(Z, nkx, nky, -x) r)) G)
     (fun x ↦ fourierCoeff2 (fun r ↦ sqNormC(uG(Z, nkx, nky, x) r)) G) (fun _ ↦ rfl), sub_self]
+/-- For any nonzero grid momentum `k₁ ≠ 0`, the off-diagonal spinless form factors
+`a_G = Λ_0(k₁ + G)_{00}` and `b_G = Λ_0(k₁ + G)_{11}` cannot satisfy `α * b_G = a_G * β` for all
+`G ∈ Γ*` unless `α = 0` and `β = 0`. -/
+theorem tbgSpinlessBloch_formFactor_offdiag_kill [NeZero nkx] [NeZero nky]
+    {k₁ : KGrid nkx nky} (hk₁ : k₁ ≠ 0) {α β : ℂ}
+    (h : ∀ G : ℤ × ℤ,
+      α * spFF(Z, nkx, nky) 0 (liftKGrid nkx nky k₁ + recipLift nkx nky G) 1 1 =
+        spFF(Z, nkx, nky) 0 (liftKGrid nkx nky k₁ + recipLift nkx nky G) 0 0 * β) :
+    α = 0 ∧ β = 0 := by
+  let f : Torus2 → ℂ := fun r ↦ ⟪uG(Z, nkx, nky, 0) r, uG(Z, nkx, nky, k₁) r⟫_ℂ
+  have hf_cont : Continuous f :=
+    (uG(Z, nkx, nky, 0)).continuous.inner (uG(Z, nkx, nky, k₁)).continuous
+  have hf_neg_cont : Continuous fun r : Torus2 ↦ starRingEnd ℂ (f (-r)) :=
+    Complex.continuous_conj.comp (hf_cont.comp continuous_neg)
+  have hF_eq : ∀ r : Torus2, α * starRingEnd ℂ (f (-r)) - β * f r = 0 := by
+    let F : C(Torus2, ℂ) :=
+      ⟨fun r ↦ α * starRingEnd ℂ (f (-r)) - β * f r,
+        (continuous_const.mul hf_neg_cont).sub (continuous_const.mul hf_cont)⟩
+    have hFC : ∀ G : ℤ × ℤ, fourierCoeff2 F G = 0 := by
+      intro G
+      let q' : ℤ × ℤ := liftKGrid nkx nky k₁ + recipLift nkx nky G
+      have h0_lift : liftKGrid nkx nky (0 : KGrid nkx nky) = 0 := by
+        simp [liftKGrid_def]
+      have hto : toKGrid nkx nky (liftKGrid nkx nky 0 + q') = k₁ := by
+        simp [q', h0_lift]
+      have hrec : recipCoord nkx nky (liftKGrid nkx nky 0 + q') = G := by
+        simp [q', h0_lift, recipCoord_add_recipLift]
+      have ha : spFF(Z, nkx, nky) 0 q' 0 0 = fourierCoeff2 f G := by
+        rw [formFactorGrid_eq_fourierCoeff2_pairProduct, hto, hrec]
+        congr 1; funext r
+        simp [tbgSpinlessBloch_u_zero, lowerSpinor_def, PiLp.inner_apply, Fin.sum_univ_four,
+          Fin.sum_univ_two, f]
+      have hb : spFF(Z, nkx, nky) 0 q' 1 1 =
+          fourierCoeff2 (fun r ↦ starRingEnd ℂ (f (-r))) G := by
+        rw [formFactorGrid_eq_fourierCoeff2_pairProduct, hto, hrec]
+        congr 1; funext r
+        simp [tbgSpinlessBloch_u_one, symQ_def, lowerSpinor_def, PiLp.inner_apply,
+          Fin.sum_univ_four, Fin.sum_univ_two, f, mul_comm]
+      have hi1 : Integrable (fun r ↦ α * starRingEnd ℂ (f (-r))) torus2Measure :=
+        (continuous_const.mul hf_neg_cont).integrable_of_hasCompactSupport
+          (HasCompactSupport.of_compactSpace _)
+      have hi2 : Integrable (fun r ↦ β * f r) torus2Measure :=
+        (continuous_const.mul hf_cont).integrable_of_hasCompactSupport
+          (HasCompactSupport.of_compactSpace _)
+      have hF_sub : fourierCoeff2 F G =
+          α * fourierCoeff2 (fun r ↦ starRingEnd ℂ (f (-r))) G - β * fourierCoeff2 f G := by
+        change fourierCoeff2 ((fun r ↦ α * starRingEnd ℂ (f (-r))) - (fun r ↦ β * f r)) G = _
+        rw [fourierCoeff2_sub hi1 hi2]
+        change fourierCoeff2 (α • fun r ↦ starRingEnd ℂ (f (-r))) G -
+            fourierCoeff2 (β • f) G = _
+        rw [fourierCoeff2_smul, fourierCoeff2_smul]
+      rw [hF_sub, ← ha, ← hb, h G, mul_comm β, sub_self]
+    have hFz := eq_zero_of_forall_fourierCoeff2_eq_zero F hFC
+    intro r; exact congrFun (congrArg DFunLike.coe hFz) r
+  let κ := gridKappa nkx nky k₁
+  let c₀ : ℝ := ‖toLp2 (tbgBlochUnnorm Z 0 0)‖⁻¹
+  let c₁ : ℝ := ‖toLp2 (tbgBlochUnnorm Z κ.1 κ.2)‖⁻¹
+  have hc₀ : 0 < c₀ := inv_pos.mpr (tbgBlochUnnorm_L2_norm_pos Z 0 0)
+  have hc₁ : 0 < c₁ := inv_pos.mpr (tbgBlochUnnorm_L2_norm_pos Z κ.1 κ.2)
+  have hf_coe (t₁ t₂ : ℝ) (ht : ¬∃ m n : ℤ, t₁ = m ∧ t₂ = n) :
+      f τ₂(t₁, t₂) =
+        ((c₀ * c₁ * ‖Z.u0 τ₂(t₁, t₂)‖ ^ 2 : ℝ) : ℂ) * tbgFactor κ.1 κ.2 t₁ t₂ := by
+    have h0_kap : gridKappa nkx nky (0 : KGrid nkx nky) = (0, 0) := by
+      simp [gridKappa_def]
+    have hc₀_eq : ((‖toLp2 (tbgBlochUnnorm Z 0 0)‖ : ℂ)⁻¹) = (c₀ : ℂ) := by
+      simp [c₀]
+    have hc₁_eq : ((‖toLp2 (tbgBlochUnnorm Z κ.1 κ.2)‖ : ℂ)⁻¹) = (c₁ : ℂ) := by
+      simp [c₁]
+    have hu0 : uG(Z, nkx, nky, 0) τ₂(t₁, t₂) = (c₀ : ℂ) • Z.u0 τ₂(t₁, t₂) := by
+      rw [tbgBlochGrid_def, h0_kap, tbgBloch_def]
+      change ((‖toLp2 (tbgBlochUnnorm Z 0 0)‖ : ℂ)⁻¹) • tbgBlochUnnorm Z 0 0 τ₂(t₁, t₂) = _
+      rw [hc₀_eq, tbgBlochUnnorm_coe_of_ne Z 0 0 ht, tbgFactor_zero_k ht, one_smul]
+    have hu1 : uG(Z, nkx, nky, k₁) τ₂(t₁, t₂) =
+        ((c₁ : ℂ) * tbgFactor κ.1 κ.2 t₁ t₂) • Z.u0 τ₂(t₁, t₂) := by
+      rw [tbgBlochGrid_def, tbgBloch_def]
+      change ((‖toLp2 (tbgBlochUnnorm Z κ.1 κ.2)‖ : ℂ)⁻¹) •
+        tbgBlochUnnorm Z κ.1 κ.2 τ₂(t₁, t₂) = _
+      rw [hc₁_eq, tbgBlochUnnorm_coe_of_ne Z κ.1 κ.2 ht, smul_smul]
+    have hn : ⟪Z.u0 τ₂(t₁, t₂), Z.u0 τ₂(t₁, t₂)⟫_ℂ =
+        ((‖Z.u0 τ₂(t₁, t₂)‖ ^ 2 : ℝ) : ℂ) := by
+      rw [inner_self_eq_norm_sq_to_K]; push_cast; rfl
+    simp only [f, hu0, hu1, inner_smul_left, inner_smul_right, hn, Complex.conj_ofReal,
+      Complex.ofReal_mul]
+    ring
+  have hfac (t₁ t₂ : ℝ) (ht : ¬∃ m n : ℤ, t₁ = m ∧ t₂ = n) :
+      α * starRingEnd ℂ (tbgFactor κ.1 κ.2 (-t₁) (-t₂)) = β * tbgFactor κ.1 κ.2 t₁ t₂ := by
+    have ht_neg : ¬∃ m n : ℤ, -t₁ = m ∧ -t₂ = n := fun ⟨m, n, hm, hn⟩ ↦
+      ht ⟨-m, -n, by push_cast; linarith, by push_cast; linarith⟩
+    have hr_ne : τ₂(t₁, t₂) ≠ 0 := by rwa [ne_eq, torus2_coe_eq_zero_iff]
+    have hu_ne : ‖Z.u0 τ₂(t₁, t₂)‖ ≠ 0 :=
+      norm_ne_zero_iff.mpr ((Z.u0_zero_iff τ₂(t₁, t₂)).not.mpr hr_ne)
+    have hnorm_neg : ‖Z.u0 (-τ₂(t₁, t₂))‖ = ‖Z.u0 τ₂(t₁, t₂)‖ := Z.u0_norm_neg _
+    have hs_ne : ((c₀ * c₁ * ‖Z.u0 τ₂(t₁, t₂)‖ ^ 2 : ℝ) : ℂ) ≠ 0 := by
+      exact_mod_cast (mul_ne_zero (mul_ne_zero hc₀.ne' hc₁.ne') (pow_ne_zero 2 hu_ne))
+    have hF0 := sub_eq_zero.mp (hF_eq τ₂(t₁, t₂))
+    have hfneg : f (-τ₂(t₁, t₂)) =
+        ((c₀ * c₁ * ‖Z.u0 τ₂(t₁, t₂)‖ ^ 2 : ℝ) : ℂ) * tbgFactor κ.1 κ.2 (-t₁) (-t₂) := by
+      have hcoe : (-τ₂(t₁, t₂) : Torus2) = τ₂(-t₁, -t₂) := by ext <;> simp
+      rw [hcoe, hf_coe (-t₁) (-t₂) ht_neg, ← hcoe, hnorm_neg]
+    rw [hfneg, hf_coe t₁ t₂ ht, map_mul, Complex.conj_ofReal] at hF0
+    have hF1 : ((c₀ * c₁ * ‖Z.u0 τ₂(t₁, t₂)‖ ^ 2 : ℝ) : ℂ) *
+        (α * starRingEnd ℂ (tbgFactor κ.1 κ.2 (-t₁) (-t₂))) =
+        ((c₀ * c₁ * ‖Z.u0 τ₂(t₁, t₂)‖ ^ 2 : ℝ) : ℂ) * (β * tbgFactor κ.1 κ.2 t₁ t₂) := by
+      linear_combination hF0
+    exact mul_left_cancel₀ hs_ne hF1
+  have htheta_ne : theta1 ζω(κ.1, κ.2) ≠ 0 := by
+    intro h0
+    obtain ⟨m, n, hm, hn⟩ := (theta1_real_eq_zero_iff κ.1 κ.2).mp h0
+    dsimp only [κ] at hm hn
+    rw [gridKappa_def] at hm hn
+    have h1_lt : (k₁.1.val : ℝ) / nkx < 1 :=
+      (div_lt_one (Nat.cast_pos.mpr (NeZero.pos nkx))).mpr (by exact_mod_cast ZMod.val_lt k₁.1)
+    have h1_nn : 0 ≤ (k₁.1.val : ℝ) / nkx := by positivity
+    have h2_lt : (k₁.2.val : ℝ) / nky < 1 :=
+      (div_lt_one (Nat.cast_pos.mpr (NeZero.pos nky))).mpr (by exact_mod_cast ZMod.val_lt k₁.2)
+    have h2_nn : 0 ≤ (k₁.2.val : ℝ) / nky := by positivity
+    have hm0 : m = 0 := by
+      have hgt : (-1 : ℝ) < m := by linarith
+      have hle : (m : ℝ) ≤ 0 := by linarith
+      have hgtz : (-1 : ℤ) < m := by exact_mod_cast hgt
+      have hlez : m ≤ 0 := by exact_mod_cast hle
+      omega
+    have hn0 : n = 0 := by
+      have hlt : (n : ℝ) < 1 := hn ▸ h1_lt
+      have hle : (0 : ℝ) ≤ n := hn ▸ h1_nn
+      have hltz : n < 1 := by exact_mod_cast hlt
+      have hlez : 0 ≤ n := by exact_mod_cast hle
+      omega
+    have hk1_1 : k₁.1 = 0 := by
+      rw [hn0, Int.cast_zero, div_eq_zero_iff] at hn
+      rcases hn with hnum | hden
+      · exact ZMod.val_injective nkx (by simp [show k₁.1.val = 0 by exact_mod_cast hnum])
+      · exact absurd (by exact_mod_cast hden) (NeZero.ne nkx)
+    have hk1_2 : k₁.2 = 0 := by
+      rw [hm0, Int.cast_zero, neg_eq_zero, div_eq_zero_iff] at hm
+      rcases hm with hnum | hden
+      · exact ZMod.val_injective nky (by simp [show k₁.2.val = 0 by exact_mod_cast hnum])
+      · exact absurd (by exact_mod_cast hden) (NeZero.ne nky)
+    exact hk₁ (Prod.ext hk1_1 hk1_2)
+  let C : ℂ := theta1 ζω(κ.1, κ.2) * (deriv theta1 0)⁻¹
+  have hC : C ≠ 0 := mul_ne_zero htheta_ne (inv_ne_zero deriv_theta1_zero_ne_zero)
+  have hcont (g : ℝ → ℂ) (hg : Continuous g) :
+      Filter.Tendsto g (nhdsWithin 0 (Set.Ioi 0)) (nhds (g 0)) :=
+    hg.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+  have hIoo_ev : ∀ᶠ ε : ℝ in nhdsWithin 0 (Set.Ioi 0), ε ∈ Set.Ioo (0 : ℝ) 1 := by
+    filter_upwards [eventually_nhdsWithin_of_forall (fun _ hx ↦ hx),
+      nhdsWithin_le_nhds (Iio_mem_nhds one_pos)] with ε h0 h1
+    exact ⟨h0, h1⟩
+  have hz1_pos : Filter.Tendsto (fun ε : ℝ ↦ (ε : ℂ))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhdsWithin 0 {0}ᶜ) :=
+    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+      (by simpa using hcont (fun ε : ℝ ↦ (ε : ℂ)) Complex.continuous_ofReal)
+      (eventually_nhdsWithin_of_forall fun _ hε ↦ Complex.ofReal_ne_zero.mpr (ne_of_gt hε))
+  have hz1_neg : Filter.Tendsto (fun ε : ℝ ↦ (-ε : ℂ))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhdsWithin 0 {0}ᶜ) :=
+    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+      (by simpa using hcont (fun ε : ℝ ↦ (-ε : ℂ)) (by fun_prop))
+      (eventually_nhdsWithin_of_forall fun _ hε ↦
+        neg_ne_zero.mpr (Complex.ofReal_ne_zero.mpr (ne_of_gt hε)))
+  have hz2_pos : Filter.Tendsto (fun ε : ℝ ↦ (ε : ℂ) * omega)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhdsWithin 0 {0}ᶜ) :=
+    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+      (by simpa using hcont (fun ε : ℝ ↦ (ε : ℂ) * omega) (by fun_prop))
+      (eventually_nhdsWithin_of_forall fun _ hε ↦
+        mul_ne_zero (Complex.ofReal_ne_zero.mpr (ne_of_gt hε)) omega_ne_zero)
+  have hz2_neg : Filter.Tendsto (fun ε : ℝ ↦ (-ε : ℂ) * omega)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhdsWithin 0 {0}ᶜ) :=
+    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+      (by simpa using hcont (fun ε : ℝ ↦ (-ε : ℂ) * omega) (by fun_prop))
+      (eventually_nhdsWithin_of_forall fun _ hε ↦
+        mul_ne_zero (neg_ne_zero.mpr (Complex.ofReal_ne_zero.mpr (ne_of_gt hε))) omega_ne_zero)
+  have heq1 : -(α * starRingEnd ℂ C) = β * C := by
+    have hR : Filter.Tendsto (fun ε : ℝ ↦ β * ((ε : ℂ) * tbgFactor κ.1 κ.2 ε 0))
+        (nhdsWithin 0 (Set.Ioi 0)) (nhds (β * C)) := by
+      have hth1 : Filter.Tendsto (fun ε : ℝ ↦ theta1 ((ε : ℂ) + ζω(κ.1, κ.2)))
+          (nhdsWithin 0 (Set.Ioi 0)) (nhds (theta1 ζω(κ.1, κ.2))) := by
+        simpa using hcont (fun ε : ℝ ↦ theta1 ((ε : ℂ) + ζω(κ.1, κ.2)))
+          (continuous_theta1.comp (by fun_prop))
+      have hdiv1 := tendsto_id_div_theta1.comp hz1_pos
+      refine (tendsto_const_nhds.mul (hth1.mul hdiv1)).congr' ?_
+      filter_upwards [eventually_nhdsWithin_of_forall fun _ hx ↦ hx] with ε _
+      simp only [Function.comp_apply, tbgFactor_def, Complex.ofReal_zero, zero_mul, mul_zero,
+        Complex.exp_zero, one_mul, add_zero]
+      ring
+    have hL : Filter.Tendsto (fun ε : ℝ ↦ α * starRingEnd ℂ ((ε : ℂ) * tbgFactor κ.1 κ.2 (-ε) 0))
+        (nhdsWithin 0 (Set.Ioi 0)) (nhds (-(α * starRingEnd ℂ C))) := by
+      have hth1 : Filter.Tendsto (fun ε : ℝ ↦ theta1 ((-ε : ℂ) + ζω(κ.1, κ.2)))
+          (nhdsWithin 0 (Set.Ioi 0)) (nhds (theta1 ζω(κ.1, κ.2))) := by
+        simpa using hcont (fun ε : ℝ ↦ theta1 ((-ε : ℂ) + ζω(κ.1, κ.2)))
+          (continuous_theta1.comp (by fun_prop))
+      have hdiv1 := tendsto_id_div_theta1.comp hz1_neg
+      have hprod := (tendsto_const_nhds (x := α)).mul
+        (Complex.continuous_conj.continuousAt.tendsto.comp ((hth1.mul hdiv1).neg))
+      rw [show α * starRingEnd ℂ (-(theta1 ζω(κ.1, κ.2) * (deriv theta1 0)⁻¹)) =
+          -(α * starRingEnd ℂ C) by simp [C]] at hprod
+      refine hprod.congr' ?_
+      filter_upwards [eventually_nhdsWithin_of_forall fun _ hx ↦ hx] with ε _
+      simp only [Function.comp_apply, tbgFactor_def, Complex.ofReal_zero, Complex.ofReal_neg,
+        zero_mul, mul_zero, Complex.exp_zero, one_mul, add_zero]
+      congr 2; ring
+    refine tendsto_nhds_unique (hL.congr' ?_) hR
+    filter_upwards [hIoo_ev] with ε ⟨h0, h1⟩
+    have hnot : ¬∃ m n : ℤ, ε = m ∧ (0 : ℝ) = n := fun ⟨m, _, hm, _⟩ ↦ by
+      have h0m : 0 < m := by exact_mod_cast (h0.trans_eq hm)
+      have hm1 : m < 1 := by exact_mod_cast (hm.symm.trans_lt h1)
+      omega
+    have hEq := congrArg ((ε : ℂ) * ·) (hfac ε 0 hnot)
+    simp only [neg_zero] at hEq
+    calc α * starRingEnd ℂ ((ε : ℂ) * tbgFactor κ.1 κ.2 (-ε) 0)
+        = (ε : ℂ) * (α * starRingEnd ℂ (tbgFactor κ.1 κ.2 (-ε) 0)) := by
+          rw [map_mul, Complex.conj_ofReal]; ring
+      _ = (ε : ℂ) * (β * tbgFactor κ.1 κ.2 ε 0) := hEq
+      _ = β * ((ε : ℂ) * tbgFactor κ.1 κ.2 ε 0) := by ring
+  have heq2 : -(α * starRingEnd ℂ C) * (starRingEnd ℂ omega)⁻¹ = β * (omega⁻¹ * C) := by
+    have hR : Filter.Tendsto (fun ε : ℝ ↦ β * ((ε : ℂ) * tbgFactor κ.1 κ.2 0 ε))
+        (nhdsWithin 0 (Set.Ioi 0)) (nhds (β * (omega⁻¹ * C))) := by
+      have hexp : Filter.Tendsto
+          (fun ε : ℝ ↦ Complex.exp (2 * Real.pi * Complex.I * ζω(κ.1, κ.2) * (ε : ℂ)))
+          (nhdsWithin 0 (Set.Ioi 0)) (nhds 1) := by
+        simpa using hcont
+          (fun ε : ℝ ↦ Complex.exp (2 * Real.pi * Complex.I * ζω(κ.1, κ.2) * (ε : ℂ)))
+          (Complex.continuous_exp.comp (by fun_prop))
+      have hth : Filter.Tendsto (fun ε : ℝ ↦ theta1 ((ε : ℂ) * omega + ζω(κ.1, κ.2)))
+          (nhdsWithin 0 (Set.Ioi 0)) (nhds (theta1 ζω(κ.1, κ.2))) := by
+        simpa using hcont (fun ε : ℝ ↦ theta1 ((ε : ℂ) * omega + ζω(κ.1, κ.2)))
+          (continuous_theta1.comp (by fun_prop))
+      have hdiv := tendsto_id_div_theta1.comp hz2_pos
+      have hlim := (tendsto_const_nhds (x := β)).mul
+        ((tendsto_const_nhds (x := omega⁻¹)).mul (hexp.mul (hth.mul hdiv)))
+      rw [show β * (omega⁻¹ * (1 * (theta1 ζω(κ.1, κ.2) * (deriv theta1 0)⁻¹))) =
+          β * (omega⁻¹ * C) by simp [C]] at hlim
+      refine hlim.congr' ?_
+      filter_upwards [eventually_nhdsWithin_of_forall fun _ hx ↦ hx] with ε hε
+      have hεo : (ε : ℂ) * omega ≠ 0 :=
+        mul_ne_zero (Complex.ofReal_ne_zero.mpr (ne_of_gt hε)) omega_ne_zero
+      simp only [Function.comp_apply, tbgFactor_def, Complex.ofReal_zero, zero_add]
+      rw [show (ε : ℂ) = omega⁻¹ * ((ε : ℂ) * omega) by
+        rw [mul_comm (ε : ℂ) omega, ← mul_assoc, inv_mul_cancel₀ omega_ne_zero, one_mul]]
+      field_simp [hεo, omega_ne_zero]
+    have hL : Filter.Tendsto (fun ε : ℝ ↦ α * starRingEnd ℂ ((ε : ℂ) * tbgFactor κ.1 κ.2 0 (-ε)))
+        (nhdsWithin 0 (Set.Ioi 0)) (nhds (-(α * starRingEnd ℂ C) * (starRingEnd ℂ omega)⁻¹)) := by
+      have hexp : Filter.Tendsto
+          (fun ε : ℝ ↦ Complex.exp (2 * Real.pi * Complex.I * ζω(κ.1, κ.2) * (-ε : ℂ)))
+          (nhdsWithin 0 (Set.Ioi 0)) (nhds 1) := by
+        simpa using hcont
+          (fun ε : ℝ ↦ Complex.exp (2 * Real.pi * Complex.I * ζω(κ.1, κ.2) * (-ε : ℂ)))
+          (Complex.continuous_exp.comp (by fun_prop))
+      have hth : Filter.Tendsto (fun ε : ℝ ↦ theta1 ((-ε : ℂ) * omega + ζω(κ.1, κ.2)))
+          (nhdsWithin 0 (Set.Ioi 0)) (nhds (theta1 ζω(κ.1, κ.2))) := by
+        simpa using hcont (fun ε : ℝ ↦ theta1 ((-ε : ℂ) * omega + ζω(κ.1, κ.2)))
+          (continuous_theta1.comp (by fun_prop))
+      have hdiv := tendsto_id_div_theta1.comp hz2_neg
+      have hlim := (tendsto_const_nhds (x := α)).mul
+        (Complex.continuous_conj.continuousAt.tendsto.comp
+          ((tendsto_const_nhds (x := -omega⁻¹)).mul (hexp.mul (hth.mul hdiv))))
+      rw [show α * starRingEnd ℂ (-omega⁻¹ * (1 * (theta1 ζω(κ.1, κ.2) * (deriv theta1 0)⁻¹))) =
+          -(α * starRingEnd ℂ C) * (starRingEnd ℂ omega)⁻¹ by simp [C]; ring] at hlim
+      refine hlim.congr' ?_
+      filter_upwards [eventually_nhdsWithin_of_forall fun _ hx ↦ hx] with ε hε
+      have hεo : (-ε : ℂ) * omega ≠ 0 :=
+        mul_ne_zero (neg_ne_zero.mpr (Complex.ofReal_ne_zero.mpr (ne_of_gt hε))) omega_ne_zero
+      simp only [Function.comp_apply, tbgFactor_def, Complex.ofReal_zero, Complex.ofReal_neg,
+        zero_add]
+      congr 2
+      rw [show (ε : ℂ) = -omega⁻¹ * ((-ε : ℂ) * omega) by
+        rw [mul_comm (-ε : ℂ) omega, ← mul_assoc, neg_mul, inv_mul_cancel₀ omega_ne_zero]; ring]
+      field_simp [hεo, omega_ne_zero]
+    refine tendsto_nhds_unique (hL.congr' ?_) hR
+    filter_upwards [hIoo_ev] with ε ⟨h0, h1⟩
+    have hnot : ¬∃ m n : ℤ, (0 : ℝ) = m ∧ ε = n := fun ⟨_, n, _, hn⟩ ↦ by
+      have h0n : 0 < n := by exact_mod_cast (h0.trans_eq hn)
+      have hn1 : n < 1 := by exact_mod_cast (hn.symm.trans_lt h1)
+      omega
+    have hEq := congrArg ((ε : ℂ) * ·) (hfac 0 ε hnot)
+    simp only [neg_zero] at hEq
+    calc α * starRingEnd ℂ ((ε : ℂ) * tbgFactor κ.1 κ.2 0 (-ε))
+        = (ε : ℂ) * (α * starRingEnd ℂ (tbgFactor κ.1 κ.2 0 (-ε))) := by
+          rw [map_mul, Complex.conj_ofReal]; ring
+      _ = (ε : ℂ) * (β * tbgFactor κ.1 κ.2 0 ε) := hEq
+      _ = β * ((ε : ℂ) * tbgFactor κ.1 κ.2 0 ε) := by ring
+  rw [heq1] at heq2
+  have hβC : β * C = 0 := by
+    by_contra hnz
+    have hinv : (starRingEnd ℂ omega)⁻¹ = omega⁻¹ :=
+      mul_left_cancel₀ hnz (heq2.trans (by ring))
+    have hconj : starRingEnd ℂ omega = omega := inv_injective hinv
+    have him := congrArg Complex.im hconj
+    rw [Complex.conj_im, omega_im] at him
+    have hsq : Real.sqrt 3 ≠ 0 := Real.sqrt_ne_zero'.mpr (by norm_num)
+    exact hsq (by linarith)
+  have hβ : β = 0 := (mul_eq_zero.mp hβC).resolve_right hC
+  rw [hβ, zero_mul, neg_eq_zero, mul_eq_zero] at heq1
+  exact ⟨heq1.resolve_right (star_ne_zero.mpr hC), hβ⟩
+
 /-- Valleyful chiral TBG-2 `ContinuousBlochSystem` (`M = 2`, `d = 8`). -/
 noncomputable def tbgValleyBloch : ContinuousBlochSystem 2 nkx nky 8 :=
   tbgBlockBloch 2 8 Z nkx nky Fin.val Fin.val_injective (by omega) ![true, false, false, true]
@@ -757,7 +1057,7 @@ theorem exists_gridAssumption_tbg (Z : TBG2ZeroMode) :
       (tbgSpinlessBloch Z nkx nky).toFlatBandSystem.GridAssumption ∧
       (tbgValleyBloch Z nkx nky).toFlatBandSystem.GridAssumption ∧
       (tbgValleySpinBloch Z nkx nky).toFlatBandSystem.GridAssumption := by
-  let box : Set (ℝ × ℝ) := Set.Icc 0 1 ×ˢ Set.Icc 0 1
+  let box : Set (ℝ × ℝ) := Set.Icc (-1) 0 ×ˢ Set.Icc 0 1
   obtain ⟨δ, hδ, hdist⟩ := Metric.uniformContinuousOn_iff.mp
     ((isCompact_Icc.prod isCompact_Icc).uniformContinuousOn_of_continuous
       (continuous_toLp_tbgBloch Z).continuousOn) (1 / 17 : ℝ) (by norm_num)
@@ -768,10 +1068,10 @@ theorem exists_gridAssumption_tbg (Z : TBG2ZeroMode) :
   have hstep_y : (1 : ℝ) / nky < δ :=
     (one_div_le_one_div_of_le (by positivity) (by exact_mod_cast hnky)).trans_lt hN₀'
   have hmem (k : KGrid nkx nky) : gridKappa nkx nky k ∈ box :=
-    ⟨⟨div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _),
-      div_le_one_of_le₀ (Nat.cast_le.mpr (ZMod.val_lt k.1).le) (Nat.cast_nonneg _)⟩,
+    ⟨⟨neg_le_neg (div_le_one_of_le₀ (Nat.cast_le.mpr (ZMod.val_lt k.2).le) (Nat.cast_nonneg _)),
+      neg_nonpos.mpr (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))⟩,
      ⟨div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _),
-      div_le_one_of_le₀ (Nat.cast_le.mpr (ZMod.val_lt k.2).le) (Nat.cast_nonneg _)⟩⟩
+      div_le_one_of_le₀ (Nat.cast_le.mpr (ZMod.val_lt k.1).le) (Nat.cast_nonneg _)⟩⟩
   have hclose {M d : ℕ} (hM : (M : ℝ) ≤ 4) (blk : Fin (2 * M) → ℕ)
       (hblk : Function.Injective blk) (hbd : ∀ m, 2 * blk m + 1 < d) (sign : Fin (2 * M) → Bool)
       {q₁ q₂ : KGrid nkx nky} (hd : dist (gridKappa nkx nky q₁) (gridKappa nkx nky q₂) < δ) :
@@ -827,7 +1127,7 @@ theorem exists_gridAssumption_tbg (Z : TBG2ZeroMode) :
     | zero => simpa using h0
     | succ m ih =>
       refine conn_cons ?_ (ih (by omega))
-      rw [gridKappa_def, gridKappa_def, Prod.dist_eq, dist_self, max_eq_left dist_nonneg,
+      rw [gridKappa_def, gridKappa_def, Prod.dist_eq, dist_self, max_eq_right dist_nonneg,
         step_dist hm]; exact hstep_x
   have prep_y (m : ℕ) (hm : m < nky) {z : KGrid nkx nky} (h0 : Conn (0, 0) z) :
       Conn (0, (m : ZMod nky)) z := by
@@ -835,8 +1135,8 @@ theorem exists_gridAssumption_tbg (Z : TBG2ZeroMode) :
     | zero => simpa using h0
     | succ m ih =>
       refine conn_cons ?_ (ih (by omega))
-      rw [gridKappa_def, gridKappa_def, Prod.dist_eq, dist_self, max_eq_right dist_nonneg,
-        step_dist hm]; exact hstep_y
+      rw [gridKappa_def, gridKappa_def, Prod.dist_eq, dist_self, max_eq_left dist_nonneg,
+        dist_neg_neg, step_dist hm]; exact hstep_y
   have prep_xy (k z : KGrid nkx nky) (h0 : Conn (0, 0) z) : Conn k z := by
     rw [← Prod.eta k, ← ZMod.natCast_zmod_val k.1, ← ZMod.natCast_zmod_val k.2]
     exact prep_x k.1.val (ZMod.val_lt k.1) (prep_y k.2.val (ZMod.val_lt k.2) h0)
@@ -850,54 +1150,128 @@ theorem exists_gridAssumption_tbg (Z : TBG2ZeroMode) :
       ⟨L, p, h0, hL, fun i ↦ hclose hM blk hblk hbd sign (hd i)⟩
   exact ⟨hgrid (by norm_num) _ _ _ _, hgrid (by norm_num) _ _ _ _, hgrid (by norm_num) _ _ _ _⟩
 
-private lemma summable_two_zpow_neg_abs :
-    Summable fun q' : ℤ × ℤ ↦ (2 : ℝ) ^ (-(|q'.1| + |q'.2|)) := by
-  have h1D : Summable fun n : ℤ ↦ (2 : ℝ) ^ (-|n|) := by
-    have hgeom : Summable fun k : ℕ ↦ ((1 / 2 : ℝ) ^ k) :=
-      summable_geometric_of_lt_one (by norm_num) (by norm_num)
-    rw [show (fun n : ℤ ↦ (2 : ℝ) ^ (-|n|)) = fun n : ℤ ↦ (1 / 2 : ℝ) ^ n.natAbs from
-      funext fun n ↦ by rw [Int.abs_eq_natAbs, zpow_neg, zpow_natCast, one_div, inv_pow],
-      summable_int_iff_summable_nat_and_neg]
+private lemma summable_exp_neg_mul_abs {c : ℝ} (hc : 0 < c) :
+    Summable fun q' : ℤ × ℤ ↦ Real.exp (-c * ((|q'.1| : ℝ) + (|q'.2| : ℝ))) := by
+  have h1D : Summable fun n : ℤ ↦ Real.exp (-c * (|n| : ℝ)) := by
+    have hgeom : Summable fun k : ℕ ↦ (Real.exp (-c)) ^ k :=
+      summable_geometric_of_lt_one (Real.exp_pos _).le (Real.exp_lt_one_iff.mpr (by linarith))
+    have hfun : (fun n : ℤ ↦ Real.exp (-c * (|n| : ℝ))) =
+        fun n : ℤ ↦ (Real.exp (-c)) ^ n.natAbs := by
+      ext n
+      rw [← Real.exp_nat_mul]
+      congr 1
+      rw [← Int.cast_abs, Int.abs_eq_natAbs, Int.cast_natCast]
+      ring
+    rw [hfun, summable_int_iff_summable_nat_and_neg]
     exact ⟨by simpa using hgeom, by simpa using hgeom⟩
-  exact (Summable.mul_of_nonneg h1D h1D (fun _ ↦ (zpow_pos (by norm_num : (0 : ℝ) < 2) _).le)
-    (fun _ ↦ (zpow_pos (by norm_num : (0 : ℝ) < 2) _).le)).congr fun q' ↦ by
-      rw [neg_add, zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0)]
+  refine (Summable.mul_of_nonneg h1D h1D (fun _ ↦ (Real.exp_pos _).le)
+    (fun _ ↦ (Real.exp_pos _).le)).congr fun q' ↦ ?_
+  rw [← Real.exp_add]; congr 1; ring
+
+private lemma norm_kCoord_sq (a b : ℝ) :
+    ‖kCoord a b‖ ^ 2 = 3 * (a ^ 2 - a * b + b ^ 2) := by
+  rw [kCoord_def, norm_mul, mul_pow]
+  have hpref : ‖(Real.sqrt 3 : ℂ) * omega‖ ^ 2 = 3 := by
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg 3), norm_omega,
+      mul_one, Real.sq_sqrt (by norm_num)]
+  have hlat : ‖(a : ℂ) + (b : ℂ) * omega‖ ^ 2 = a ^ 2 - a * b + b ^ 2 := by
+    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+    simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+      Complex.ofReal_re, Complex.ofReal_im, omega_re, omega_im, zero_mul, sub_zero, add_zero]
+    have hsq : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
+    nlinarith
+  rw [hpref, hlat]
 
 section CoulombWitness
 variable {M nkx nky : ℕ} [NeZero nkx] [NeZero nky] {ℋ : Type*} [NormedAddCommGroup ℋ]
   [InnerProductSpace ℂ ℋ] [CompleteSpace ℋ] (S : FlatBandSystem M nkx nky ℋ)
 
-/-- Explicit positive radially symmetric `CoulombPotential` with `|Ω| = 1` and
-`V̂(q') = 2^{-(|q'₁| + |q'₂|)}` on any `FlatBandSystem`. -/
+/-- Explicit positive radially symmetric Gaussian `CoulombPotential` with `|Ω| = 1` and
+`V̂(q') = exp(-‖k(q')‖²)` on the physical 2D momentum `k(q') = (q'₁/nkx) g₁ + (q'₂/nky) g₂`. -/
 noncomputable def exampleCoulombPotential : CoulombPotential S where
   omegaArea := 1
   omegaArea_pos := zero_lt_one
-  hatV q' := (2 : ℝ) ^ (-(|q'.1| + |q'.2|))
-  hatV_pos _ := zpow_pos (by norm_num : (0 : ℝ) < 2) _
-  hatV_even _ := by simp
+  hatV q' := Real.exp (-‖kCoord (-((q'.2 : ℝ) / nky)) ((q'.1 : ℝ) / nkx)‖ ^ 2)
+  hatV_pos _ := Real.exp_pos _
+  hatV_even q' := by
+    have hk : kCoord (-(((-q').2 : ℝ) / nky)) (((-q').1 : ℝ) / nkx) =
+        -kCoord (-((q'.2 : ℝ) / nky)) ((q'.1 : ℝ) / nkx) := by
+      simp only [kCoord_def, Prod.snd_neg, Prod.fst_neg, Int.cast_neg, neg_div, neg_neg]
+      push_cast; ring
+    rw [hk, norm_neg]
   summable_weighted_normSq := by
+    let N : ℝ := max (nkx : ℝ) (nky : ℝ)
+    have hN_pos : 0 < N := lt_max_of_lt_left (Nat.cast_pos.mpr (NeZero.pos nkx))
+    let c : ℝ := 3 / (2 * N ^ 2)
+    have hc : 0 < c := by positivity
     let C : ℝ := (Fintype.card (ModeIndex M nkx nky) : ℝ) ^ 2
     refine Summable.of_nonneg_of_le
-      (fun _ ↦ mul_nonneg (zpow_pos (by norm_num : (0 : ℝ) < 2) _).le
+      (fun _ ↦ mul_nonneg (Real.exp_pos _).le
         (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Complex.normSq_nonneg _))
-      (fun q' ↦ mul_le_mul_of_nonneg_left ?_ (zpow_pos (by norm_num : (0 : ℝ) < 2) _).le)
-      (summable_two_zpow_neg_abs.mul_right C)
-    have hentry (a b : ModeIndex M nkx nky) : Complex.normSq (shiftedFormFactor S q' a b) ≤ 1 := by
-      rw [Complex.normSq_eq_norm_sq, shiftedFormFactor_apply]; split_ifs
-      · rw [FlatBandSystem.formFactorGrid_def, FlatBandSystem.formFactor_apply]
-        have hle : ‖⟪S.bloch a.band (liftKGrid nkx nky a.mom),
-            S.bloch b.band (liftKGrid nkx nky a.mom + q')⟫_ℂ‖ ≤ 1 :=
-          (norm_inner_le_norm _ _).trans_eq <| by
-            rw [(S.bloch_orthonormal _).1 a.band, (S.bloch_orthonormal _).1 b.band, one_mul]
-        nlinarith [norm_nonneg ⟪S.bloch a.band (liftKGrid nkx nky a.mom),
-          S.bloch b.band (liftKGrid nkx nky a.mom + q')⟫_ℂ]
-      · simp
-    exact (Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦ hentry a b).trans_eq
-      (by simp [C, sq])
+      (fun q' ↦ ?_)
+      ((summable_exp_neg_mul_abs hc).mul_right C)
+    have hbd_sum : (∑ a : ModeIndex M nkx nky, ∑ b : ModeIndex M nkx nky,
+        Complex.normSq (shiftedFormFactor S q' a b)) ≤ C := by
+      have hentry (a b : ModeIndex M nkx nky) :
+          Complex.normSq (shiftedFormFactor S q' a b) ≤ 1 := by
+        rw [Complex.normSq_eq_norm_sq, shiftedFormFactor_apply]; split_ifs
+        · rw [FlatBandSystem.formFactorGrid_def, FlatBandSystem.formFactor_apply]
+          have hle : ‖⟪S.bloch a.band (liftKGrid nkx nky a.mom),
+              S.bloch b.band (liftKGrid nkx nky a.mom + q')⟫_ℂ‖ ≤ 1 :=
+            (norm_inner_le_norm _ _).trans_eq <| by
+              rw [(S.bloch_orthonormal _).1 a.band, (S.bloch_orthonormal _).1 b.band, one_mul]
+          nlinarith [norm_nonneg ⟪S.bloch a.band (liftKGrid nkx nky a.mom),
+            S.bloch b.band (liftKGrid nkx nky a.mom + q')⟫_ℂ]
+        · simp
+      exact (Finset.sum_le_sum fun a _ ↦ Finset.sum_le_sum fun b _ ↦ hentry a b).trans_eq
+        (by simp [C, sq])
+    have habs_le_sq (m : ℤ) : (|m| : ℝ) ≤ (m : ℝ) ^ 2 := by
+      rw [← Int.cast_abs]
+      exact_mod_cast (by
+        by_cases hm : m = 0
+        · simp [hm]
+        · have h1 : 1 ≤ |m| := Int.one_le_abs hm
+          nlinarith [sq_abs m] : |m| ≤ m ^ 2)
+    have hnx_le : (nkx : ℝ) ^ 2 ≤ N ^ 2 :=
+      pow_le_pow_left₀ (Nat.cast_nonneg _) (le_max_left _ _) 2
+    have hny_le : (nky : ℝ) ^ 2 ≤ N ^ 2 :=
+      pow_le_pow_left₀ (Nat.cast_nonneg _) (le_max_right _ _) 2
+    have hnx_pos : (0 : ℝ) < (nkx : ℝ) ^ 2 := pow_pos (Nat.cast_pos.mpr (NeZero.pos nkx)) 2
+    have hny_pos : (0 : ℝ) < (nky : ℝ) ^ 2 := pow_pos (Nat.cast_pos.mpr (NeZero.pos nky)) 2
+    have hq1 : c * (|q'.1| : ℝ) ≤ (3 / 2 : ℝ) * ((q'.1 : ℝ) / nkx) ^ 2 := by
+      rw [div_pow, show c * (|q'.1| : ℝ) = (3 / 2 : ℝ) * ((|q'.1| : ℝ) / N ^ 2) by dsimp [c]; ring]
+      refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+      exact (div_le_div_of_nonneg_right (habs_le_sq q'.1) (sq_nonneg N)).trans
+        (div_le_div_of_nonneg_left (sq_nonneg (q'.1 : ℝ)) hnx_pos hnx_le)
+    have hq2 : c * (|q'.2| : ℝ) ≤ (3 / 2 : ℝ) * (-((q'.2 : ℝ) / nky)) ^ 2 := by
+      rw [neg_sq, div_pow,
+        show c * (|q'.2| : ℝ) = (3 / 2 : ℝ) * ((|q'.2| : ℝ) / N ^ 2) by dsimp [c]; ring]
+      refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+      exact (div_le_div_of_nonneg_right (habs_le_sq q'.2) (sq_nonneg N)).trans
+        (div_le_div_of_nonneg_left (sq_nonneg (q'.2 : ℝ)) hny_pos hny_le)
+    have hquad : (3 / 2 : ℝ) * ((-((q'.2 : ℝ) / nky)) ^ 2 + ((q'.1 : ℝ) / nkx) ^ 2) ≤
+        ‖kCoord (-((q'.2 : ℝ) / nky)) ((q'.1 : ℝ) / nkx)‖ ^ 2 := by
+      rw [norm_kCoord_sq]
+      nlinarith [sq_nonneg (-((q'.2 : ℝ) / nky) - (q'.1 : ℝ) / nkx)]
+    have hexp_le : Real.exp (-‖kCoord (-((q'.2 : ℝ) / nky)) ((q'.1 : ℝ) / nkx)‖ ^ 2) ≤
+        Real.exp (-c * ((|q'.1| : ℝ) + (|q'.2| : ℝ))) :=
+      Real.exp_le_exp.mpr (by linarith)
+    exact (mul_le_mul_of_nonneg_left hbd_sum (Real.exp_pos _).le).trans
+      (mul_le_mul_of_nonneg_right hexp_le (by positivity))
+
 @[simp] lemma exampleCoulombPotential_omegaArea :
     (exampleCoulombPotential S).omegaArea = 1 := by rfl
+
 @[simp] lemma exampleCoulombPotential_hatV (q' : ℤ × ℤ) :
-    (exampleCoulombPotential S).hatV q' = (2 : ℝ) ^ (-(|q'.1| + |q'.2|)) := by rfl
+    (exampleCoulombPotential S).hatV q' =
+      Real.exp (-‖kCoord (-((q'.2 : ℝ) / nky)) ((q'.1 : ℝ) / nkx)‖ ^ 2) := by rfl
+
+/-- Radial symmetry of `exampleCoulombPotential` on physical 2D momentum vectors. -/
+lemma exampleCoulombPotential_radial {p q : ℤ × ℤ}
+    (h : ‖kCoord (-((p.2 : ℝ) / nky)) ((p.1 : ℝ) / nkx)‖ =
+      ‖kCoord (-((q.2 : ℝ) / nky)) ((q.1 : ℝ) / nkx)‖) :
+    (exampleCoulombPotential S).hatV p = (exampleCoulombPotential S).hatV q := by
+  simp [exampleCoulombPotential_hatV, h]
 
 end CoulombWitness
 

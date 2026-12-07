@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kunle Adegoke and Robert Frontczak,
-   "Some notes on an identity of Frisch", arXiv:2405.10978v1, https://arxiv.org/abs/2405.10978v1.
+   "Some notes on an identity of Frisch", arXiv:2405.10978v3, https://arxiv.org/abs/2405.10978v3.
    Original paper copyright (c) 2024 Kunle Adegoke and Robert Frontczak, licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import Papers.arxiv_2405_10978.HarmonicIdentities
 import PaperLib.Combinatorics.Enumerative.BinomialTransform
 
 /-!
-# Linear Odd-Harmonic Binomial Identities (`arXiv:2405.10978v1`)
+# Linear Odd-Harmonic Binomial Identities (`arXiv:2405.10978v3`)
 
 This module formalizes the first part of Section 3 ("Some identities involving odd harmonic
 numbers") of Kunle Adegoke and Robert Frontczak, "Some notes on an identity of Frisch"

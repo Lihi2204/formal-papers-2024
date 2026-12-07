@@ -16,8 +16,8 @@ public import Papers.arxiv_2408_12066.RacetrackLoops
 # Two-Edge Blowup Swaps and Edge White-Endpoint Crossing Resolution
 
 Extracts the two-edge replacement combinatorics, inversion-count invariance lemmas, single-swap
-`CrossingResolutionStep` criterion, and adjacent edge white-endpoint swap of Section IV
-(`\label{sec:proof_main_thm}`, Lemma `\ref{lem:resolving_intersection}`) in Sri Tata,
+`CrossingResolutionStep` criterion, and adjacent edge white-endpoint swap of Section IV.B
+(`main.tex:791–958`) and Lemma 10 (`main.tex:1158–1160`) in Sri Tata,
 *Rank-$N$ Dimer Models on Surfaces* (`arXiv:2408.12066v1`):
 
 1. **Two-edge replacement (`replaceTwoEdges`)**: replaces two matched blowup edges `x₁, x₂`
@@ -144,8 +144,7 @@ theorem replaceTwoEdges_edges {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
     (hw₁ : (Γ.whiteEnd y₁.1, y₁.2.2) = (Γ.whiteEnd x₂.1, x₂.2.2))
     (hw₂ : (Γ.whiteEnd y₂.1, y₂.2.2) = (Γ.whiteEnd x₁.1, x₁.2.2)) :
     (replaceTwoEdges M x₁ x₂ y₁ y₂ hx₁ hx₂ hx₁₂ hb₁ hb₂ hw₁ hw₂).edges =
-      insert y₁ (insert y₂ ((M.edges.erase x₁).erase x₂)) := by
-  rfl
+      insert y₁ (insert y₂ ((M.edges.erase x₁).erase x₂)) := by rfl
 
 /-- Membership characterization for `(replaceTwoEdges ...).edges`. -/
 @[simp]
@@ -436,8 +435,7 @@ theorem loopPointWeight_def {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}
     (p : Γ.B × Fin N) :
     loopPointWeight ε M R p =
       1 - (if ε.sign (M.blackEdge p.1 p.2).1 = -1 then 1 else 0) -
-        (if ε.sign (R.blackEdge p.1).1 = -1 then 1 else 0) := by
-  rfl
+        (if ε.sign (R.blackEdge p.1).1 = -1 then 1 else 0) := by rfl
 
 /-- Expresses `racetrackLoopWinding ε M R C` as `∑ p ∈ C, loopPointWeight ε M R p`. -/
 theorem racetrackLoopWinding_eq_sum {Γ : BipartiteRibbonGraph.{u}} {N : ℕ}

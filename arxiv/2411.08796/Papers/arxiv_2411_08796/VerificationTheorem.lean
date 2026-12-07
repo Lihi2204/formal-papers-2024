@@ -22,11 +22,11 @@ Section 3 proofs (lines 560–732), and the formal counterexample to the literal
 Theorem 2.2(iv) of Fabián Crocce and Ernesto Mordecki, *"Optimal stopping for Markov processes with
 positive jumps"* (`arXiv:2411.08796v1`):
 
-* **Theorem 2.2 (`\label{teo:huntVerif}`, repaired `(iv)`: `x ≤ x*`)**:
+* **Theorem 2.2** (repaired `(iv)`: `x ≤ x*`):
   `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.optimalStopping_of_greenKernel_threshold`.
 * **Counterexample to literal printed Theorem 2.2(iv) (`x ≥ x*` at line 502)**:
   `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.counterexample_literal_huntVerif_iv`.
-* **Corollary 2.3 (`\label{corollary}` / `\label{cor:mainHuntVerif}`, lines 524–545)**:
+* **Corollary 2.3** (lines 524–545):
   `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.optimalStopping_of_killedExtendedDomain` and
   `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.optimalStopping_of_extendedDomain`.
 
@@ -44,7 +44,7 @@ positive jumps"* (`arXiv:2411.08796v1`):
   printed statement fails for every standard Markov process without negative jumps.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology
@@ -230,12 +230,12 @@ private lemma stoppedDiscountedReward_le_of_majorant (hM : IsStandardMarkovProce
         (fun ω' ↦ expNegDiscount α (τ ω') * g (stoppedValue X τ ω'))).symm
   exact le_of_tendsto hlim (Eventually.of_forall hstep)
 
-/-- **Theorem 2.2 (`\label{teo:huntVerif}`, repaired `(iv)`: `x ≤ xStar`)**:
+/-- **Theorem 2.2 (repaired `(iv)`: `x ≤ xStar`)**:
 for a standard Markov process without negative jumps, non-negative continuous reward `g`, Borel
 `f`, auxiliary function `gTilde`, and threshold `xStar` satisfying `(i)`–`(v)` (with repaired
 `(iv)`: `g x ≤ ∫ y in Ici xStar, f y ∂(greenMeasure P X α x)` for `x ≤ xStar`), the hitting time
 `τStar := hittingAfter X (Ici xStar) 0` is optimal and
-`Vα x := ∫ y in Ici xStar, f y ∂(greenMeasure P X α x)` is the value function of `\eqref{eq:osp}`,
+`Vα x := ∫ y in Ici xStar, f y ∂(greenMeasure P X α x)` is the value function of `Eq. (1)`,
 characterized as the least α-excessive majorant of `g` (satisfying the stopping-time
 supermartingale inequality). -/
 theorem optimalStopping_of_greenKernel_threshold (hM : IsStandardMarkovProcess ℱ P X)
@@ -298,11 +298,13 @@ theorem optimalStopping_of_greenKernel_threshold (hM : IsStandardMarkovProcess �
   have h_upper (x : ℝ) {τ : Ω → WithTop ℝ≥0} (hτ : IsStoppingTime ℱ τ) :
       stoppedDiscountedReward P X α g τ x ≤ Vα x := by
     have hle : stoppedDiscountedReward P X α g τ x ≤ stoppedDiscountedReward P X α Vα τ x := by
+      rw [stoppedDiscountedReward_def, stoppedDiscountedReward_def]
       refine integral_mono (hg_int x τ hτ) (hV_int τ hτ x) fun ω ↦ ?_
       exact mul_le_mul_of_nonneg_left (hg_le_V _) (expNegDiscount_nonneg α _)
     exact hle.trans (hV_super τ hτ x)
-  have h_bdd (x : ℝ) : BddAbove (stoppedDiscountedRewardSet ℱ P X α g x) :=
-    ⟨Vα x, fun r ⟨τ, hτ, hr⟩ ↦ hr ▸ h_upper x hτ⟩
+  have h_bdd (x : ℝ) : BddAbove (stoppedDiscountedRewardSet ℱ P X α g x) := by
+    rw [stoppedDiscountedRewardSet_def]
+    exact ⟨Vα x, fun r ⟨τ, hτ, hr⟩ ↦ hr ▸ h_upper x hτ⟩
   have hτ_stop : IsStoppingTime ℱ τStar := hM.isStoppingTime_hittingAfter measurableSet_Ici 0
   have hV_attained (x : ℝ) :
       stoppedDiscountedReward P X α g τStar x = Vα x := by
@@ -325,9 +327,11 @@ theorem optimalStopping_of_greenKernel_threshold (hM : IsStandardMarkovProcess �
       optimalStoppingValue ℱ P X α g x = Vα x ∧
         stoppedDiscountedReward P X α g τStar x = Vα x := by
     refine ⟨le_antisymm ?_ ?_, hV_attained x⟩
-    · refine csSup_le (stoppedDiscountedRewardSet_nonempty ℱ P X α g x) ?_
+    · rw [optimalStoppingValue_def]
+      refine csSup_le (stoppedDiscountedRewardSet_nonempty ℱ P X α g x) ?_
+      rw [stoppedDiscountedRewardSet_def]
       rintro r ⟨τ, hτ, rfl⟩; exact h_upper x hτ
-    · rw [← hV_attained x]
+    · rw [← hV_attained x, optimalStoppingValue_def]
       exact stoppedDiscountedReward_le_optimalStoppingValue (h_bdd x) hτ_stop
   have h_least (u : ℝ → ℝ) (hu_m : Measurable u) (hgu : ∀ x, g x ≤ u x)
       (hsup : ∀ (τ : Ω → WithTop ℝ≥0), IsStoppingTime ℱ τ → ∀ x,
@@ -399,12 +403,14 @@ theorem counterexample_literal_huntVerif_iv (hM : IsStandardMarkovProcess ℱ P 
       expNegDiscount α (τ ω) * g (stoppedValue X τ ω)
         ≤ 1 * 1 := mul_le_mul (expNegDiscount_le_one hα.le _) (hg_le1 _) (hg_nn _) zero_le_one
       _ = 1 := one_mul 1
-  have hbdd : BddAbove (stoppedDiscountedRewardSet ℱ P X α g (-1)) :=
-    ⟨1, fun r ⟨τ, hτ, hr⟩ ↦ hr ▸ h_reward_le_one hτ⟩
+  have hbdd : BddAbove (stoppedDiscountedRewardSet ℱ P X α g (-1)) := by
+    rw [stoppedDiscountedRewardSet_def]
+    exact ⟨1, fun r ⟨τ, hτ, hr⟩ ↦ hr ▸ h_reward_le_one hτ⟩
   have hval : optimalStoppingValue ℱ P X α g (-1) = 1 := by
     rw [optimalStoppingValue_def]
     refine le_antisymm ?_ ?_
     · refine csSup_le (stoppedDiscountedRewardSet_nonempty ℱ P X α g (-1)) ?_
+      rw [stoppedDiscountedRewardSet_def]
       rintro r ⟨τ, hτ, rfl⟩; exact h_reward_le_one hτ
     · have hτ0 : IsStoppingTime ℱ (fun _ : Ω ↦ (0 : WithTop ℝ≥0)) := isStoppingTime_const ℱ 0
       have h0 := stoppedDiscountedReward_le_optimalStoppingValue hbdd hτ0
@@ -416,15 +422,15 @@ theorem counterexample_literal_huntVerif_iv (hM : IsStandardMarkovProcess ℱ P 
     hbdd, hval, hint0, ?_⟩
   rw [hval, hint0]; exact one_ne_zero
 
-/-! ### 3. Corollary 2.3 (`\label{corollary}` / `\label{cor:mainHuntVerif}`, lines 524–545) -/
+/-! ### 3. Corollary 2.3 (lines 524–545) -/
 
-/-- **Corollary 2.3 (`\label{cor:mainHuntVerif}`, killed extended domain `𝒟_α` form)**:
+/-- **Corollary 2.3 (killed extended domain `𝒟_α` form)**:
 if `g` is non-negative, continuous, and belongs to `InKilledExtendedDomain ℱ P X α g Aαg` (`𝒟_α`)
 satisfying `(i)` `lim_{t → ∞} E_x[e^{-α t} g(X_t)] = 0` and
 `(ii)` `∫_0^∞ e^{-α s} E_x[|Aαg(X_s)|] ds < ∞`, and `xStar` solves
 `g(xStar) = ∫_{xStar}^∞ (-Aαg)(y) G_α(xStar, dy)` with `-Aαg ≥ 0` on `[xStar, ∞)` and
 `Vα(x) ≥ g(x)` for `x ≤ xStar`, then `τStar = hittingAfter X (Ici xStar) 0` and
-`Vα(x) = ∫_{xStar}^∞ (-Aαg)(y) G_α(x, dy)` solve `\eqref{eq:osp}`. -/
+`Vα(x) = ∫_{xStar}^∞ (-Aαg)(y) G_α(x, dy)` solve `Eq. (1)`. -/
 theorem optimalStopping_of_killedExtendedDomain (hM : IsStandardMarkovProcess ℱ P X)
     (hJ : HasNoNegativeJumps X) {α : ℝ} (hα : 0 < α)
     {g Aαg : ℝ → ℝ} {xStar : ℝ}
@@ -454,7 +460,7 @@ theorem optimalStopping_of_killedExtendedDomain (hM : IsStandardMarkovProcess �
     hdom.measurable_Aαf.neg (fun x ↦ (hinv x).1) (fun x ↦ (hinv x).2.1)
     hroot hpos hdom_le (fun _ _ ↦ rfl)
 
-/-- **Corollary 2.3 (`\label{cor:mainHuntVerif}`, unkilled extended domain `𝒟` form)**:
+/-- **Corollary 2.3 (unkilled extended domain `𝒟` form)**:
 specialization to `InExtendedDomain ℱ P X g Ag` (`𝒟 ⊆ 𝒟_α` with `-A_α g = α g - Ag`, matching
 `(\alpha - A)g` on lines 526, 535–540). -/
 theorem optimalStopping_of_extendedDomain (hM : IsStandardMarkovProcess ℱ P X)

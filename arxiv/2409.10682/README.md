@@ -1,5 +1,7 @@
 # Density-One Local–Global Theorem for Combinatorial Period Lengths on the Regular Pentagon
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Alex Kontorovich and Xin Zhang, *On the Local–Global Conjecture for Combinatorial Period Lengths of Closed Billiards on the Regular Pentagon* (`arXiv:2409.10682`). Every section of the paper—the Davis–Fuchs–Tabachnikov Golden L billiard correspondence, explicit strong approximation and local admissibility, bilinear form sieve estimates, the density-one theorem for asymmetric combinatorial period lengths on `Polygon.regular 5`, the $z = 1, 2, 3$ slice asymptotics for $F(x, y, z) = x y z + x + y + z$, and the quadratic reciprocity obstructions to full local–global principles—is formalized unconditionally under standard Lean axioms.
 
 ## Formalization Notes
@@ -36,7 +38,7 @@ The notes below record five printed formula discrepancies in the compiled source
 - **Title**: *On the Local–Global Conjecture for Combinatorial Period Lengths of Closed Billiards on the Regular Pentagon*
 - **Author(s)**: Alex Kontorovich, Xin Zhang
 - **Copyright**: Copyright © 2025 Alex Kontorovich, Xin Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.10682 (`arXiv:2409.10682`); DOI: https://doi.org/10.1093/imrn/rnaf227; International Mathematics Research Notices (Rank #36)
+- **Source**: https://arxiv.org/abs/2409.10682 (`arXiv:2409.10682v1`); DOI: https://doi.org/10.1093/imrn/rnaf227; International Mathematics Research Notices (Rank #36)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

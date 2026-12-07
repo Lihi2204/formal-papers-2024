@@ -155,7 +155,8 @@ def zmodSmul (params : ECDSAParams p n) (a : ZMod n) : params.curve.toAffine.Poi
 
 /-- Scalar multiplication by `0 : ZMod n` yields the point at infinity `0`. -/
 @[simp] theorem zmodSmul_zero (params : ECDSAParams p n) : params.zmodSmul 0 = 0 := by
-  simp [zmodSmul]
+  change (0 : ZMod n).val • params.G = 0
+  simp
 
 /-- Scalar multiplication by `1 : ZMod n` yields the base point `G`. -/
 @[simp] theorem zmodSmul_one (params : ECDSAParams p n) : params.zmodSmul 1 = params.G := by
@@ -359,7 +360,9 @@ def pointXModN (params : ECDSAParams p n) (P : params.curve.toAffine.Point) : Op
 /-- Negation preserves `pointXModN`. -/
 @[simp] theorem pointXModN_neg (params : ECDSAParams p n) (P : params.curve.toAffine.Point) :
     params.pointXModN (-P) = params.pointXModN P := by
-  simp [pointXModN]
+  change (pointX (-P)).map (fun x => (x.val : ZMod n)) = params.pointXModN P
+  rw [pointX_neg]
+  rfl
 
 /-- The `r`-component `x₁ mod n` associated with a nonzero ephemeral nonce `k : (ZMod n)ˣ`
 (Section 4.2.2, `paper.md:218-220`). -/
@@ -602,7 +605,8 @@ theorem ecdsa_nonce_reuse_recover_privateKey (params : ECDSAParams p n) (d k : (
 theorem ecdsa_nonce_reuse_hash_collision_eq (params : ECDSAParams p n) (d k : (ZMod n)ˣ)
     {h₁ h₂ : ZMod n} (hh : h₁ = h₂) :
     params.ecdsaSign d h₁ k = params.ecdsaSign d h₂ k := by
-  subst hh; rfl
+  subst hh
+  exact Eq.refl (params.ecdsaSign d h₁ k)
 
 /-- **Generalized Same-Point Forging Key Extraction**: given ANY two verifying ECDSA signatures
 `(r, s₁)` for `h₁` and `(r, s₂)` for `h₂` (`h₁ ≠ h₂`) under `Q = publicKey d` whose verification
@@ -758,8 +762,7 @@ theorem toROMScheme_verify (params : ECDSAParams p n) (Msg : Type)
     (params.toROMScheme Msg coinDist).verify Q m σ =
       (do
         let h ← Cslib.OracleComp.query m
-        return params.ecdsaVerify Q h σ) := by
-  rfl
+        return params.ecdsaVerify Q h σ) := by rfl
 
 /-- **ROM Completeness of ECDSA**: `params.toROMScheme Msg coinDist` satisfies
 `Cslib.Crypto.Protocols.ROMSignature.Scheme.Correct` for every message space and coin

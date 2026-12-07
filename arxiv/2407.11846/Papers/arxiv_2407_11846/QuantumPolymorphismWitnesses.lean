@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Palle E. T. Jorgensen, James Tian, "From
-   Classical to Quantum: Polymorphisms in Non-Commutative Probability", arXiv:2407.11846 (v1),
+   Classical to Quantum: Polymorphisms in Non-Commutative Probability", arXiv:2407.11846 (v2),
    https://arxiv.org/abs/2407.11846. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,12 +17,12 @@ public import Papers.arxiv_2407_11846.QuantumPolymorphisms
 import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-!
-# Quantum Polymorphism Witnesses and Radon–Nikodym Counterexamples (`arXiv:2407.11846v1`)
+# Quantum Polymorphism Witnesses and Radon–Nikodym Counterexamples (`arXiv:2407.11846v2`)
 
 Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 intended-domain witnesses and compiling source-errata counterexamples for Section 4 of Palle E. T.
 Jorgensen and James Tian, *"From Classical to Quantum: Polymorphisms in Non-Commutative
-Probability"* (`arXiv:2407.11846v1`, `qpoly.tex`).
+Probability"* (`arXiv:2407.11846v2`, `qpoly.tex`).
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ Probability"* (`arXiv:2407.11846v1`, `qpoly.tex`).
 
 Corresponds to Section 4 (`\label{sec:4}`, Definition 4.1, Lemma 4.2, Theorem 4.3 `\label{thm:4-2}`,
 Corollary 4.4, Corollary 4.5, and Theorem 4.6 `\label{thm:4-5}`, lines 448–628) of
-`qpoly.tex` (`arXiv:2407.11846v1`).
+`qpoly.tex` (`arXiv:2407.11846v2`).
 
 ## Formalization Notes
 

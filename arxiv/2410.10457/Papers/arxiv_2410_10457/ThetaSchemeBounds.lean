@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Minh-Thang Do, Hoang-Long Ngo, Dai Taguchi,
    "Strong solution and approximation of time-dependent radial Dunkl processes with
-   multiplicative noise", arXiv:2410.10457, https://arxiv.org/abs/2410.10457. Original paper
+   multiplicative noise", arXiv:2410.10457 (v1), https://arxiv.org/abs/2410.10457. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,10 +21,10 @@ import TauCeti.Probability.Finance.SimpleStrategy.Approximation
 /-!
 # Pointwise $L^2$ Error Bounds for the General $\theta$-Scheme (`arXiv:2410.10457`)
 
-This module formalizes the pointwise $L^2$ error analysis (\eqref{main_3_0}, lines 1468–1809) of
+This module formalizes the pointwise $L^2$ error analysis (Eq. (25), lines 1468–1809) of
 Section 3 of Do, Ngo, and Taguchi, *Strong solution and approximation of time-dependent radial
 Dunkl processes with multiplicative noise* (`arXiv:2410.10457`). The uniform $L^2$-supremum BDG
-bounds and Theorem `main_3` are completed in `Papers.«arxiv-2410.10457».ThetaSchemeTheorem`.
+bounds and Theorem `main_3` are completed in `Papers.arxiv_2410_10457.ThetaSchemeTheorem`.
 -/
 
 namespace Papers.arxiv_2410_10457
@@ -1312,7 +1312,7 @@ lemma integral_thetaStepNonnegRem_le (hc : ∀ j, ∀ᵐ ω ∂P, Continuous (fu
     dsimp only [gronwallRate, stepForcingFactor]; ring
   linarith [hint_eq, h5_mul, hinv_le, h5_sub, halg]
 
-/-- Uniform pointwise $L^2(P)$ squared error bound for the general $\theta$-scheme \eqref{main_3_0}:
+/-- Uniform pointwise $L^2(P)$ squared error bound for the general $\theta$-scheme Eq. (25):
 `E[‖V(t_ℓ) - V^{(n,θ)}(t_ℓ)‖²] ≤ thetaSchemePointwiseSqFactor T Lbs C θ₀ * gridStep T n`
 for all `ℓ ≤ n` and `θ ∈ [0, θ₀]`. -/
 theorem thetaScheme_pointwise_sq_error_uniform (hc : ∀ j, ∀ᵐ ω ∂P, Continuous (fun t ↦ B j t ω))
@@ -1412,7 +1412,7 @@ theorem thetaScheme_pointwise_L2_error_uniform (hc : ∀ j, ∀ᵐ ω ∂P, Cont
   Real.sqrt_le_sqrt
     (thetaScheme_pointwise_sq_error_uniform hc hA hn hh hθ0 hθ hθ₀_1 hC hrg hVdiff hℓ)
 
-/-- Uniform pointwise $L^2(P)$ error bound in `1 / √n` form \eqref{main_3_0}. -/
+/-- Uniform pointwise $L^2(P)$ error bound in `1 / √n` form Eq. (25). -/
 theorem thetaScheme_pointwise_L2_error_uniform_div
     (hc : ∀ j, ∀ᵐ ω ∂P, Continuous (fun t ↦ B j t ω))
     (hA : Assump2 hB T D b σ g ξ V Lbs h₀) {n : ℕ} (hn : 1 ≤ n) (hh : gridStep T n < h₀)

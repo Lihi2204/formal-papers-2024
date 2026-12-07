@@ -48,7 +48,7 @@ uniform ball inner-consensus error estimates needed for mean-field convergence.
   `norm_yStar_sub_innerConsensus_le_on_ball`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter Topology
 open scoped BigOperators ENNReal NNReal
@@ -326,7 +326,7 @@ section OuterPerturbation
 /-- Explicit `β`-independent perturbation constant bounding
 `‖exactOuterConsensus E yBar α ρX - outerConsensus E α β ρX ρY‖` in terms of the $L^2(\rho_X)$
 inner-consensus error and the fourth-moment bound `M4`. -/
-noncomputable def outerPerturbConst (α cLow cHigh L cBar2 M4 : ℝ) : ℝ :=
+@[expose] noncomputable def outerPerturbConst (α cLow cHigh L cBar2 M4 : ℝ) : ℝ :=
   let K0 := L * (2 + 2 * cBar2) + (cHigh - cLow)
   let K1 := 2 * L
   α * Real.exp (2 * α * (cHigh - cLow)) * Real.sqrt (1 + M4) *

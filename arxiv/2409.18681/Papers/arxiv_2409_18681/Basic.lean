@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bryan Glaz, "Efficient pseudometrics for
-   data-driven comparisons of nonlinear dynamical systems", arXiv:2409.18681,
+   data-driven comparisons of nonlinear dynamical systems", arXiv:2409.18681v6,
    https://arxiv.org/abs/2409.18681, DOI: https://doi.org/10.1007/s11071-025-11085-4. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 This module formalizes the foundational definitions and Proposition 1 of
 Bryan Glaz, *Efficient pseudometrics for data-driven comparisons of nonlinear dynamical systems*
-(`arXiv:2409.18681`).
+(`arXiv:2409.18681v6`).
 
 ## Main declarations
 
@@ -40,12 +40,11 @@ Bryan Glaz, *Efficient pseudometrics for data-driven comparisons of nonlinear dy
 ## Source correspondence
 
 - `metrics_paper_arxiv.tex`:
-  - Eq. `\label{koop_exact}`, `\label{koop_approx_efs}` (lines 191–206)
-  - Definition `\label{conj}` and Eq. `\label{eig_conj}` (lines 238–253)
-  - Eqs. `\label{sys_conj}`, `\label{traj_conj}` (lines 258–265)
-  - Proposition `\label{psi_vs_phi}` (`\label{sys_conj_eig}`,
-    lines 269–307)
-  - Eqs. `\label{r1scaled}`, `\label{r2scaled}` (lines 346–355)
+  - Eqs. (2) and (4) (lines 191–206)
+  - Definition 1 and Eq. (8) (lines 238–253)
+  - Eqs. (9)–(10) (lines 258–265)
+  - Proposition 1 (Eqs. (11)–(12), lines 269–307)
+  - Eqs. (19)–(20) (lines 346–355)
 -/
 
 public section

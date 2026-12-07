@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Albert C. Soewongsono, Michael J. Landis,
    "A Diffusion-Based Approach for Simulating Forward-in-Time State-Dependent Speciation and
-   Extinction Dynamics", arXiv:2402.00246 (v1), https://arxiv.org/abs/2402.00246. Original paper
+   Extinction Dynamics", arXiv:2402.00246 (v2), https://arxiv.org/abs/2402.00246. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2402_00246.Defs
 Explicit event-rate identities, conservation laws, errata counterexamples, Euler–Maruyama step
 distributions, three-region simulation parameter regimes, and discrete single-event reaction
 semantics for the geographic-state speciation and extinction (GeoSSE) diffusion framework of
-`arXiv:2402.00246v1` (Sections 2.4–2.5 and Appendices 7.4–7.6), proved under standard Lean axioms.
+`arXiv:2402.00246v2` (Sections 2.4–2.5 and Appendices 7.4–7.6), proved under standard Lean axioms.
 
 ## Main declarations
 

@@ -1,10 +1,12 @@
 # Efficient Algorithms for the Sensitivities of the Pearson Correlation Coefficient and Its Statistical Significance to Online Data
 
-Lean 4 formalization of Marc Harary, *Efficient algorithms for the sensitivities of the Pearson correlation coefficient and its statistical significance to online data* (`arXiv:2405.14686v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Marc Harary, *Efficient algorithms for the sensitivities of the Pearson correlation coefficient and its statistical significance to online data* (`arXiv:2405.14686v3`).
 
 ## Formalization Notes
 
-The following discrepancies in compiled `main.tex` (`arXiv:2405.14686v1`) affect mathematical claims under the paper's standing assumptions and are accompanied by compiling counterexamples on genuine carriers in `Papers/arxiv-2405.14686/AlgorithmCorrectness.lean`:
+The following discrepancies in compiled `main.tex` (`arXiv:2405.14686v3`) affect mathematical claims under the paper's standing assumptions and are accompanied by compiling counterexamples on genuine carriers in `Papers/arxiv-2405.14686/AlgorithmCorrectness.lean`:
 
 1. **Lower-left vertical intersection coordinate in Definition 2.11 (Eq. (17), `main.tex` line 286) and Lemma 3.3 (`main.tex` line 483)**.
    - *Source text*: Definition 2.11 defines the intersection of $\mathcal{G}_{y,n-1}$ with the left vertical boundary line $x = \ell_x$ as
@@ -33,14 +35,14 @@ The following discrepancies in compiled `main.tex` (`arXiv:2405.14686v1`) affect
 - **Title**: *Efficient algorithms for the sensitivities of the Pearson correlation coefficient and its statistical significance to online data*
 - **Author(s)**: Marc Harary
 - **Copyright**: Copyright © 2024 Marc Harary (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.14686 (`arXiv:2405.14686v1`); arXiv stat.ME (2024)
+- **Source**: https://arxiv.org/abs/2405.14686 (`arXiv:2405.14686v3`); arXiv stat.ME (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-Every mathematical definition, proposition, lemma, theorem, corollary, and algorithm analysis in Sections 2–4 of `arXiv:2405.14686v1` is formalized inside `namespace Papers.arxiv_2405_14686` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero unproved conjecture or preprint hypotheses. Section 5 (Experiments) consists solely of empirical synthetic-grid and financial time-series experiments (Figure 3 and Table 2) and states no additional mathematical claims. Statement and pseudocode discrepancies repaired during formalization are documented with compiling counterexamples in `## Formalization Notes`.
+Every mathematical definition, proposition, lemma, theorem, corollary, and algorithm analysis in Sections 2–4 of `arXiv:2405.14686v3` is formalized inside `namespace Papers.arxiv_2405_14686` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero unproved conjecture or preprint hypotheses. Section 5 (Experiments) consists solely of empirical synthetic-grid and financial time-series experiments (Figure 3 and Table 2) and states no additional mathematical claims. Statement and pseudocode discrepancies repaired during formalization are documented with compiling counterexamples in `## Formalization Notes`.
 
 ## Module Map
 

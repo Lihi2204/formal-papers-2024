@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luka Milićević, "Good bounds for sets
-   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v1. Original paper
+   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Data.Nat.Log
 
 This module assembles the constructive six-step density-increment proposition
 (`density_increment_sub`, `exists_density_increment_sub_const`, Proposition 11) for Luka
-Milićević's paper *Good bounds for sets lacking skew corners* (`arXiv:2404.07180v1`) under
+Milićević's paper *Good bounds for sets lacking skew corners* (`arXiv:2404.07180v2`) under
 standard Lean axioms, together with its density-cap corollary and the sharpness counterexample for
 unbounded Bohr radius (the exact `main.tex:437–446` conclusion with `/ d ^ 3` and
 `X ∩ ({x₀} + B'.carrier)` is proved in `DensityIncrementExact.lean` as `densincprop` using

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Attila Joó, "Hindrance from a wasteful
-   partial linkage", arXiv:2410.19583v1, https://arxiv.org/abs/2410.19583. Original paper
+   partial linkage", arXiv:2410.19583v2, https://arxiv.org/abs/2410.19583. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.SetTheory.Ordinal.FixedPoint
 # Section 3.1 Completion: Popular-Set Linkage and Countable / Regular Reductions
 
 Completes the Section 3.1 ("Preparations") formalization of Attila Joó,
-*Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v1`), and provides the
+*Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v2`), and provides the
 regular-cardinal reduction used at the start of Section 3.2, under standard Lean axioms:
 
 1. **Popular-set linkage (`isHindered_of_everybody_popular`)**: if `#↥L.hatB < #↥L.hatA`,
@@ -40,10 +40,10 @@ regular-cardinal reduction used at the start of Section 3.2, under standard Lean
 
 ## Source correspondence
 
-- Section 3.1 (`arXiv:2410.19583v1`, `lem: everybody popular`): `isHindered_of_everybody_popular`.
-- Section 3.1 (`arXiv:2410.19583v1`, countable $|\widehat{A}| \le \aleph_0$ induction):
+- Section 3.1 (`arXiv:2410.19583v2`, `lem: everybody popular`): `isHindered_of_everybody_popular`.
+- Section 3.1 (`arXiv:2410.19583v2`, countable $|\widehat{A}| \le \aleph_0$ induction):
   `isHindered_of_wasteful_countable`.
-- Section 3.2 (`arXiv:2410.19583v1`, reduction to regular uncountable $\kappa$): `deleteHatAWeb`,
+- Section 3.2 (`arXiv:2410.19583v2`, reduction to regular uncountable $\kappa$): `deleteHatAWeb`,
   `isHindered_of_wasteful_of_regular_above`.
 
 ## Formalization Notes
@@ -119,7 +119,7 @@ private lemma mk_sdiff_singleton_add_one {α : Type u} {s : Set α} {a : α} (ha
 
 /-- If `#↥L.hatB < #↥L.hatA`, `ℵ₀ ≤ #↥L.hatA`, and `L.popularSet = L.hatB \ L.hatA`, then a proper
 subset of `L.A` can be linked onto `L.B` (in particular, `IsHindered L.toWeb`;
-`arXiv:2410.19583v1`, Section 3.1, `lem: everybody popular`). -/
+`arXiv:2410.19583v2`, Section 3.1, `lem: everybody popular`). -/
 theorem isHindered_of_everybody_popular (L : PartiallyLinkedWeb V)
     (hBA : #↥L.hatB < #↥L.hatA) (hinf : ℵ₀ ≤ #↥L.hatA)
     (hpop : L.popularSet = L.hatB \ L.hatA) :

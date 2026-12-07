@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lili Mu, Volkmar Welker, "Total positivity
-   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v1),
+   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v2),
    https://arxiv.org/abs/2404.03500. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization under standard Lean axioms of the local tail-swap conditions and parallel-segment
 lemmas (`main.tex` lines 555–654) from Section 3 of Lili Mu and Volkmar Welker, *Total positivity
-and two inequalities by Athanasiadis and Tzanaki* (`arXiv:2404.03500v1`), together with re-exports
+and two inequalities by Athanasiadis and Tzanaki* (`arXiv:2404.03500v2`), together with re-exports
 of `BarycentricHVector` and `BonaEhrenborgPaths`.
 
 ## Main declarations

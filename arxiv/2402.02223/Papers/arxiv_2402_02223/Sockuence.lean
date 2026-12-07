@@ -20,7 +20,7 @@ sock number `sockNumber`, bipartite sub-matchings, pairwise edge pattern trichot
 nesting, crossing), alignment-freeness equivalence, and equality of `sockNumber` with the maximum
 bipartite sub-matching size for Andrzej Dudek, Jarosław Grytczuk, and Andrzej Ruciński,
 *Largest bipartite sub-matchings of a random ordered matching or a problem with socks*
-(`arXiv:2402.02223v1`, `main.tex`).
+(`arXiv:2402.02223v2`, `main.tex`).
 
 ## Main declarations
 

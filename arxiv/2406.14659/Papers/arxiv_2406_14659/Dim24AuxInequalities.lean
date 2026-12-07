@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seewoo Lee, "Algebraic proof of modular
    form inequalities for optimal sphere packings", arXiv:2406.14659,
-   https://arxiv.org/abs/2406.14659v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2406.14659v4. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # Auxiliary Quasimodular Inequalities and Positivity of `h(t)` in Dimension `24`
 
 Formalizes the auxiliary quasimodular and trigonometric estimates of Section 6.3 of
-`arXiv:2406.14659v1` under standard Lean axioms: Remark 6.10
+`arXiv:2406.14659v4` under standard Lean axioms: Remark 6.10
 (`tan (π / 8) = √2 - 1` and `π < 8 tan (π / 8) = 8 (√2 - 1) < 10 / 3`), Lemma 6.9
 (Fourier expansions and positivity of `J₁` and `J₂`), monotonicity of
 `t ↦ e^{2πt} J₃(it)` and positivity `J₃(it) > 0` for `t ≥ 1`, and the `S`-inversion formula
@@ -37,7 +37,7 @@ Eq. (71) and inhomogeneous inequality Eq. (72) yielding `h(t) > 0` on `(0, 3π /
   `strictMonoOn_exp_two_pi_mul_J3_d24_re`, `J3_d24_I_re`, `J3_d24_re_pos_of_one_le`,
   `J3_d24_re_pos_of_ten_div_three_pi_le`.
 - `h_d24`, `htinv`, `d24hardernonhomo2`, `d24hardernonhomo`, `h_d24_pos_on_Ioc`.
-- Source: `main.tex` (`arXiv:2406.14659v1`), §6.3.
+- Source: `main.tex` (`arXiv:2406.14659v4`), §6.3.
 -/
 
 public section

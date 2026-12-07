@@ -1,5 +1,7 @@
 # On Continuum Real Trees of Circle Maps and Their Graphs (`arXiv:2401.08479`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On continuum real trees of circle maps and their graphs* by Maik Gröger
 and Sascha Troscheit (`arXiv:2401.08479`), linking the fractal box-counting geometry of the
 continuum real tree $\mathcal{T}(f)$ of a continuous circle map $f \in C(\mathbb{S}^1)$ to the

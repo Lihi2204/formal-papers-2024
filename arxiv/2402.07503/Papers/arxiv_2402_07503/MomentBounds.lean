@@ -19,10 +19,10 @@ import TauCeti.Analysis.ODE.ScalarComparison
 # Fractional-Moment Polynomial Growth Majorant and Ergodic Limit
 
 This module establishes under standard Lean axioms the long-time asymptotic estimates from
-Remark `\label{moments_r1}` and Proposition `\label{moments_r}` of Barski–Łochowski
+Remark 3.7 and Proposition 3.6 of Barski–Łochowski
 (`arXiv:2402.07503`):
 
-1. **Growth majorant for $a \ge 0$ (`\eqref{bound_growth_of_ep}`, Remark `\label{moments_r1}`)**:
+1. **Growth majorant for $a \ge 0$ (Eq. (3.44), Remark 3.7)**:
    `AgParams.momentMajorant`, `AgParams.momentODESolution_le_momentMajorant`, and
    `AgParams.momentMajorant_le_const_of_pos`, proving the exact two-branch closed-form majorant
    solving $I'(t) = M e^{\beta t} I(t)^\gamma$ with $I(0) = \max(r_0^p, 1)$,
@@ -44,8 +44,8 @@ Remark `\label{moments_r1}` and Proposition `\label{moments_r}` of Barski–Łoc
 
 ## Source correspondence
 
-Corresponds to Remark `\label{moments_r1}` (equation `\eqref{bound_growth_of_ep}`) and the
-ergodic moment limit in Proposition `\label{moments_r}` (`\eqref{pthmoment}`) in Section 3.2 of
+Corresponds to Remark 3.7 (Eqs. (3.44)–(3.45)) and the
+ergodic moment limit in Proposition 3.6 in Section 3.2 of
 `CIR_independent_new12022024.tex` (`arXiv:2402.07503`).
 
 ## Formalization notes
@@ -53,7 +53,7 @@ ergodic moment limit in Proposition `\label{moments_r}` (`\eqref{pthmoment}`) in
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Function intervalIntegral MeasureTheory Set
@@ -63,12 +63,12 @@ namespace Papers.arxiv_2402_07503
 
 namespace AgParams
 
-/-- Explicit majorant $I(t)$ for $I_p(t)$ from Remark 3.7 (`\label{moments_r1}`) when $a \ge 0$
+/-- Explicit majorant $I(t)$ for $I_p(t)$ from Remark 3.7 when $a \ge 0$
 and $p \in (1, \alpha_g)$, solving $I'(t) = h e^{\beta t} I(t)^\gamma$ with
 $I(0) = \max(r_0^p, 1)$, $\beta = a(1 - \alpha_g)$, and $1 - \gamma = (\alpha_g - 1)/p$:
 uniformly bounded in $t \ge 0$ when $a > 0$ ($\beta < 0$), and polynomial of order
 $t^{p / (\alpha_g - 1)}$ when $a = 0$ ($\beta = 0$). -/
-def momentMajorant (P : AgParams) (r₀ p t : ℝ) : ℝ :=
+@[expose] def momentMajorant (P : AgParams) (r₀ p t : ℝ) : ℝ :=
   let θ_gap := (P.α P.lastIdx - 1) / p
   let M := (P.diffCoeff * (p - 1) + P.b) * p +
     ∑ k ∈ Finset.univ.filter (fun k : Fin P.g ↦ P.α k < 2), P.momentCoeff p k

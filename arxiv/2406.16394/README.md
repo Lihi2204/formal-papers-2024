@@ -1,5 +1,7 @@
 # Dyck Paths Enumerated by the $\mathbb{Q}$-bonacci Numbers
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Elena Barcucci, Antonio Bernini, Stefano Bilotta, and Renzo Pinzani**, *"Dyck Paths Enumerated by the $\mathbb{Q}$-bonacci Numbers"*, `arXiv:2406.16394v1` (published in *Electronic Proceedings in Theoretical Computer Science* (EPTCS) 403, 2024, pp. 49–53, DOI: `10.4204/EPTCS.403.13`).
 
 ## Source & Attribution

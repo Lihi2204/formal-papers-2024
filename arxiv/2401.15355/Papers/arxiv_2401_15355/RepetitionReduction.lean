@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mudit Aggarwal, Manuj Mukherjee, "Improved
-   bounds on the interactive capacity via error pattern analysis", arXiv:2401.15355 (v1),
+   bounds on the interactive capacity via error pattern analysis", arXiv:2401.15355 (v2),
    https://arxiv.org/abs/2401.15355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2401_15355.InteractiveCapacity
 # Repetition Channel Reduction over the Binary Erasure Channel (arXiv:2401.15355)
 
 Formalization of the $\rho$-fold repetition coding reduction (`Lemma \ref{lem:repeat}`) from
-Mudit Aggarwal and Manuj Mukherjee (`arXiv:2401.15355v1`, Section 5): repeating each channel use
+Mudit Aggarwal and Manuj Mukherjee (`arXiv:2401.15355v2`, Section 5): repeating each channel use
 of an $m$-use non-adaptive simulation $\rho = \lceil \ln \varepsilon' / \ln \varepsilon \rceil$
 times over $\mathrm{BEC}(\varepsilon)$ induces an effective memoryless channel
 $\mathrm{BEC}(\varepsilon^\rho)$ with $\varepsilon^\rho \le \varepsilon'$, dividing the
@@ -48,7 +48,7 @@ $$C_{\mathrm{int}}(\varepsilon) > \frac{r}{1 - \ln \varepsilon'} C_{\mathrm{Sh}}
 
 Corresponds to Section `\label{sec:repeat}` (`Lemma \ref{lem:repeat}`) of Mudit Aggarwal and
 Manuj Mukherjee, *Improved bounds on the interactive capacity via error pattern analysis*
-(`arXiv:2401.15355v1`).
+(`arXiv:2401.15355v2`).
 -/
 
 public section

@@ -47,13 +47,13 @@ invalidity ratio clusters and the plurality rule, and Andrews's identification c
 
 Compiled source: `Revision_vFinal.tex` (`arXiv:2407.19558v1`).
 
-- Equations `\ref{eq:DLinModel}` and `\ref{eq:YLinModel}` (lines 126–135): `LinearIVModel`.
-- Definition 1 (`\label{def:validIV}`, lines 140–142): `IsValidInstrument`, `validInstruments`.
-- Equation `\ref{eq:ALICE}` (lines 145–150): `AlicePotentialOutcomeModel`.
-- Equation `\ref{eq:Yreduced}` (lines 166–175): `IsReducedFormDecomposition`, `ReducedFormModel`.
-- Equation `\ref{eq: majority}` (lines 178–185): `SatisfiesMajorityRule`,
+- Equations (1) and (2) (lines 126–135): `LinearIVModel`.
+- Definition 1 (lines 140–142): `IsValidInstrument`, `validInstruments`.
+- Equation (3) (lines 145–150): `AlicePotentialOutcomeModel`.
+- Equation (4) (lines 166–175): `IsReducedFormDecomposition`, `ReducedFormModel`.
+- Equation (5) (lines 178–185): `SatisfiesMajorityRule`,
   `exists_isValidInstrument_of_majority`.
-- Equation `\ref{eq: plurality}` (lines 190–196): `invalidityCluster`, `SatisfiesPluralityRule`.
+- Equation (6) (lines 190–196): `invalidityCluster`, `SatisfiesPluralityRule`.
 - Andrews's identification condition (lines 198–204): `SatisfiesAndrewsCondition`.
 
 ## Formalization Notes
@@ -70,7 +70,7 @@ open MeasureTheory ProbabilityTheory
 section LinearModels
 
 /-- Linear instrumental-variable model with potentially invalid instruments (Equations
-`\ref{eq:DLinModel}` and `\ref{eq:YLinModel}`):
+(1) and (2)):
 `D = ∑ j, Z_j γ_j + δ` with `𝔼[δ | Z] = 0` and `Y = D β + ∑ j, Z_j π_j + ε` with `𝔼[ε | Z] = 0`,
 where `Y`, `D`, and `Z` are centered to mean zero and every instrument is relevant (`γ_j ≠ 0`). -/
 structure LinearIVModel (Ω : Type*) (ι : Type*) [MeasurableSpace Ω] [Fintype ι] where
@@ -166,7 +166,7 @@ theorem card_validInstruments_le {ι : Type*} [Fintype ι] (π : ι → ℝ) :
   simpa using (validInstruments π).card_le_univ
 
 /-- Additive, linear, constant effects (ALICE) potential outcomes model with linear baseline
-confounding and causal consistency / SUTVA (Equation `\ref{eq:ALICE}`). -/
+confounding and causal consistency / SUTVA (Equation (3)). -/
 structure AlicePotentialOutcomeModel (Ω : Type*) (ι : Type*) [MeasurableSpace Ω] [Fintype ι] where
   /-- Underlying probability measure. -/
   μ : Measure Ω
@@ -205,7 +205,7 @@ structure AlicePotentialOutcomeModel (Ω : Type*) (ι : Type*) [MeasurableSpace 
 attribute [instance] AlicePotentialOutcomeModel.isProbabilityMeasure
 
 /-- Algebraic reduced-form relation `Γ = β • γ + π` linking reduced-form slopes `Γ` to first-stage
-slopes `γ`, causal effect `β`, and direct invalidity vector `π` (Equation `\ref{eq:Yreduced}`). -/
+slopes `γ`, causal effect `β`, and direct invalidity vector `π` (Equation (4)). -/
 def IsReducedFormDecomposition {ι : Type*} (γ Γ : ι → ℝ) (β : ℝ) (π : ι → ℝ) : Prop :=
   Γ = β • γ + π
 
@@ -224,7 +224,7 @@ theorem isReducedFormDecomposition_apply {ι : Type*} {γ Γ : ι → ℝ} {β :
   simpa [Pi.add_apply, Pi.smul_apply, smul_eq_mul] using hj
 
 /-- Reduced-form linear model `Y = Zᵀ Γ + e` with `Γ = β • γ + π` and `𝔼[e | Z] = 0`
-(Equation `\ref{eq:Yreduced}`). -/
+(Equation (4)). -/
 structure ReducedFormModel (Ω : Type*) (ι : Type*) [MeasurableSpace Ω] [Fintype ι] where
   /-- Underlying probability measure. -/
   μ : Measure Ω
@@ -260,7 +260,7 @@ structure ReducedFormModel (Ω : Type*) (ι : Type*) [MeasurableSpace Ω] [Finty
 attribute [instance] ReducedFormModel.isProbabilityMeasure
 
 /-- The majority rule holds for invalidity vector `π` when strictly more than half of the `p`
-candidate instruments are valid, i.e., `p < 2 * #𝒱(π)` (Equation `\ref{eq: majority}`). -/
+candidate instruments are valid, i.e., `p < 2 * #𝒱(π)` (Equation (5)). -/
 def SatisfiesMajorityRule {ι : Type*} [Fintype ι] (π : ι → ℝ) : Prop :=
   Fintype.card ι < 2 * (validInstruments π).card
 
@@ -293,7 +293,7 @@ theorem exists_isValidInstrument_of_majority {ι : Type*} [Fintype ι] {π₁ π
   omega
 
 /-- Cluster `ℐ_c = {j : π_j / γ_j = c}` of instruments sharing invalidity-to-relevance ratio `c`
-(Equation `\ref{eq: plurality}`). -/
+(Equation (6)). -/
 noncomputable def invalidityCluster {ι : Type*} [Fintype ι] (π γ : ι → ℝ) (c : ℝ) : Finset ι := by
   classical
   exact Finset.univ.filter fun j ↦ π j / γ j = c
@@ -320,7 +320,7 @@ theorem invalidityCluster_zero_eq_validInstruments {ι : Type*} [Fintype ι] {π
   simp [div_eq_zero_iff, hγ j]
 
 /-- The plurality rule holds when the valid instrument set `𝒱(π)` is strictly larger than every
-non-zero invalidity ratio cluster `ℐ_c(π, γ)` (`c ≠ 0`) (Equation `\ref{eq: plurality}`). -/
+non-zero invalidity ratio cluster `ℐ_c(π, γ)` (`c ≠ 0`) (Equation (6)). -/
 def SatisfiesPluralityRule {ι : Type*} [Fintype ι] (π γ : ι → ℝ) : Prop :=
   ∀ c : ℝ, c ≠ 0 → (invalidityCluster π γ c).card < (validInstruments π).card
 

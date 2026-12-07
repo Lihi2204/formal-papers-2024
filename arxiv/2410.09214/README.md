@@ -1,8 +1,10 @@
 # Extended Divergence-Measure Fields, the Gauss-Green Formula and Cauchy Fluxes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Gui-Qiang G. Chen, Christopher Irving, and Monica Torres**, *Extended Divergence-Measure Fields, the Gauss-Green Formula and Cauchy Fluxes* (`arXiv:2410.09214v1`).
 
-All definitions, lemmas, propositions, theorems, corollaries, examples, and counterexamples across Sections 2–12 of `arXiv:2410.09214v1` are formalized in `namespace Papers.arxiv_2410_09214` across 41 leaf modules exported by `Papers/arxiv_2410_09214.lean`, and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All definitions, lemmas, propositions, theorems, corollaries, examples, and counterexamples across Sections 2–12 of `arXiv:2410.09214v1` are formalized in `namespace Papers.arxiv_2410_09214` across 41 leaf modules in `Papers/arxiv_2410_09214/`, and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
@@ -33,7 +35,7 @@ The paper establishes a one-to-one correspondence between extended divergence-me
 
 ## Formalization Notes
 
-During formalization of `arXiv:2410.09214v1`, several minor statement discrepancies and technical hypotheses were identified (including interior vs. exterior normal sign conventions in explicit examples, countable-exhaustion / non-critical-level / endpoint-exclusion hypotheses, the exterior-complement collar inequality in Lemma 7.4, Euclidean vs. $\ell^\infty$ parallel-set cube coverings, boundary production vanishing $|\sigma|(\partial U) = 0$ in Theorem 9.5, ambient vs. interior open localization sets for extended Cauchy fluxes on $\overline{\mathcal{O}}_\mu$, $\widetilde{\mu}$-null boundary excision in Fuglede's open-set measure extension, and space-time sign conventions for Cauchy entropy fluxes). Each item below documents the adjustment alongside its repaired Lean statement and, where applicable, a compiling counterexample theorem proved under standard Lean axioms.
+During formalization of `arXiv:2410.09214v1`, several minor statement discrepancies and technical hypotheses were identified (including interior vs. exterior normal sign conventions in explicit examples, countable-exhaustion / non-critical-level / endpoint-exclusion hypotheses, the exterior-complement collar inequality in Lemma 7.4, Euclidean vs. $\ell^\infty$ parallel-set cube coverings, ambient vs. interior open localization sets for extended Cauchy fluxes on $\overline{\mathcal{O}}_\mu$, the $n \ge 1$ (`[NeZero n]`) dimension hypothesis in Theorem 11.1, $\widetilde{\mu}$-null boundary excision in Fuglede's open-set measure extension, and space-time sign conventions for Cauchy entropy fluxes). Each item below documents the adjustment alongside its repaired Lean statement and, where applicable, a compiling counterexample theorem proved under standard Lean axioms.
 
 ---
 
@@ -50,7 +52,7 @@ During formalization of `arXiv:2410.09214v1`, several minor statement discrepanc
 ### 2. Example 2.13 (Section 2.2): Interior vs. Exterior Normal Sign on $\partial\overline{Q}$
 
 - **Source statement**: For the divergence-free line-concentration field $\mathbf{F} = e_1\,\mathcal{H}^1 \mathbin{\llcorner} \{x_2 = 0\}$ on $\mathbb{R}^2$ and the closed unit square $\overline{Q} = [0, 1]^2$, Example 2.13 writes $(\mathbf{F} \cdot \nu)_{\partial\overline{Q}} = \delta_{(1, 0)} - \delta_{(0, 0)}$.
-- **Formalization note**: Definition 2.4 (Eq. 2.11) defines $\langle \mathbf{F} \cdot \nu, \phi \rangle_{\partial E} := -\int_E \nabla\phi \cdot \mathrm{d}\mathbf{F} - \int_E \phi\,\mathrm{d}(\mathrm{div}\,\mathbf{F})$, which corresponds to the *interior* unit normal $\nu$ (Remark 2.5). Evaluating $-\int_0^1 \partial_1\phi(t, 0)\,\mathrm{d}t = \phi(0, 0) - \phi(1, 0)$ gives $(\mathbf{F} \cdot \nu)_{\partial\overline{Q}} = \delta_{(0, 0)} - \delta_{(1, 0)}$, while the jump conclusion $(\mathbf{F} \cdot \nu)_{\partial\overline{Q}} \neq (\mathbf{F} \cdot \nu)_{\partial Q} = 0$ holds unchanged.
+- **Formalization note**: Definition 2.4 (Eq. 2.13) defines $\langle \mathbf{F} \cdot \nu, \phi \rangle_{\partial E} := -\int_E \nabla\phi \cdot \mathrm{d}\mathbf{F} - \int_E \phi\,\mathrm{d}(\mathrm{div}\,\mathbf{F})$, which corresponds to the *interior* unit normal $\nu$ (Remark 2.5). Evaluating $-\int_0^1 \partial_1\phi(t, 0)\,\mathrm{d}t = \phi(0, 0) - \phi(1, 0)$ gives $(\mathbf{F} \cdot \nu)_{\partial\overline{Q}} = \delta_{(0, 0)} - \delta_{(1, 0)}$, while the jump conclusion $(\mathbf{F} \cdot \nu)_{\partial\overline{Q}} \neq (\mathbf{F} \cdot \nu)_{\partial Q} = 0$ holds unchanged.
 - **Counterexample & repair**:
   - Disproof of exterior sign under Definition 2.4 (`n = 2`): `Papers.arxiv_2410_09214.not_hasNormalTraceMeasure_closure_unitSquare_exteriorSign` (`GlobalExistence.lean`).
   - Interior-normal trace & jump theorems: `Papers.arxiv_2410_09214.hasNormalTraceMeasure_closure_unitSquare` and `Papers.arxiv_2410_09214.concentrationJumpMeasure_ne_zero` (`GlobalExistence.lean`).
@@ -70,7 +72,7 @@ During formalization of `arXiv:2410.09214v1`, several minor statement discrepanc
 ### 4. Example 5.1 (Section 5, Eqs. 5.5–5.7 & 5.18–5.19): Interior vs. Exterior Normal Signs at the Corner Singularity
 
 - **Source statement**: For the Whitney radial singular field $\mathbf{F}(x_1, x_2) = (x_1, x_2)/(x_1^2 + x_2^2)$ (with $\mathrm{div}\,\mathbf{F} = 2\pi\delta_0$) on the half-space $H = \{x_1 > 0\} = (0, \infty) \times \mathbb{R}$ and $Q = (0, 1)^2$ inside $\Omega = B_4(0) \subseteq \mathbb{R}^2$, Eqs. (5.5)–(5.7) and (5.18)–(5.19) write $(\mathbf{F} \cdot \nu)_{\partial H} = -\pi\delta_0$ and $(\mathbf{F} \cdot \nu)_{\partial Q} = -\frac{\pi}{2}\delta_0 + (\mathbf{F} \cdot \nu_{\partial Q})\,\mathcal{H}^1 \mathbin{\llcorner} \partial Q$.
-- **Formalization note**: Under Definition 2.4's interior normal convention (Eq. 2.11), integration by parts on $H$ and $Q$ yields $+\pi\delta_0$ and $+\frac{\pi}{2}\delta_0 + (\mathbf{F} \cdot \nu_{\partial Q})\,\mathcal{H}^1 \mathbin{\llcorner} \partial Q$, preserving Example 5.1's central conclusion that $(\mathbf{F} \cdot \nu)_{\partial Q} \mathbin{\llcorner} (A \cap \partial Q \cap \partial H) \neq (\mathbf{F} \cdot \nu)_{\partial H} \mathbin{\llcorner} (A \cap \partial Q \cap \partial H)$ on $\partial Q \cap \partial H$ and on $B_r(0) \cap \partial Q \cap \partial H$ for every $r > 0$ because $\frac{\pi}{2}\delta_0 \neq \pi\delta_0$.
+- **Formalization note**: Under Definition 2.4's interior normal convention (Eq. 2.13), integration by parts on $H$ and $Q$ yields $+\pi\delta_0$ and $+\frac{\pi}{2}\delta_0 + (\mathbf{F} \cdot \nu_{\partial Q})\,\mathcal{H}^1 \mathbin{\llcorner} \partial Q$, preserving Example 5.1's central conclusion that $(\mathbf{F} \cdot \nu)_{\partial Q} \mathbin{\llcorner} (A \cap \partial Q \cap \partial H) \neq (\mathbf{F} \cdot \nu)_{\partial H} \mathbin{\llcorner} (A \cap \partial Q \cap \partial H)$ on $\partial Q \cap \partial H$ and on $B_r(0) \cap \partial Q \cap \partial H$ for every $r > 0$ because $\frac{\pi}{2}\delta_0 \neq \pi\delta_0$.
 - **Counterexample & repair**:
   - Disproofs of exterior signs (`n = 2`): `Papers.arxiv_2410_09214.not_hasNormalTraceMeasure_whitneyMeasure_coordHalfSpacePos_neg`, `Papers.arxiv_2410_09214.not_hasNormalTraceMeasure_whitneyMeasure_unitSquare_negCorner`, and `Papers.arxiv_2410_09214.not_hasNormalTraceMeasure_whitneyMeasure_unitSquare_exteriorSign` (`LocalizationExamples.lean`).
   - Interior-normal traces & localization failure: `Papers.arxiv_2410_09214.hasNormalTraceMeasure_whitneyMeasure_coordHalfSpacePos`, `Papers.arxiv_2410_09214.hasNormalTraceMeasure_whitneyMeasure_unitSquare`, and `Papers.arxiv_2410_09214.whitneyCubeTraceMeasure_restrict_ne_halfSpace` (`LocalizationExamples.lean`).
@@ -117,22 +119,13 @@ During formalization of `arXiv:2410.09214v1`, several minor statement discrepanc
 
 ---
 
-### 9. Theorem 9.5 (Section 9.2): Vanishing Production Variation on $\partial U$
-
-- **Source statement**: Theorem 9.5 states that if $\mathcal{F}$ is a Cauchy flux with production measure $\sigma$ and dominating measure $\mu$, $U \in \mathcal{O}_\mu$, $\overline{U}^{\mathrm{c}} \in \mathcal{O}_\mu$, and $\mu(\partial U) = 0$, then $\mathcal{F}_U = -\mathcal{F}_{\overline{U}^{\mathrm{c}}}$ as signed measures on $\partial U$.
-- **Formalization note**: By the interior–exterior normal-trace jump formula (Remark 2.12, Eq. 2.28), the representing field $\mathbf{F} \in \mathcal{DM}^{\mathrm{ext}}(\Omega)$ satisfying $-\mathrm{div}\,\mathbf{F} = \sigma$ and $|\mathbf{F}| \le n\mu$ obeys $\langle \mathbf{F} \cdot \nu, \phi \rangle_{\partial U} - \langle \mathbf{F} \cdot \nu, \phi \rangle_{\partial \overline{U}} = \int_{\partial U} \mathrm{d}\overline{\nabla\phi \cdot \mathbf{F}} - \int_{\partial U} \phi\,\mathrm{d}\sigma$. While $\mu(\partial U) = 0$ eliminates the pairing term, ruling out a divergence-measure boundary jump requires the additional hypothesis $|\sigma|(\partial U) = 0$ (`σ.variation (frontier U) = 0`), matching Remark 2.12.
-- **Repair**:
-  - Repaired theorem: `Papers.arxiv_2410_09214.cauchyFlux_eq_neg_complementCauchyFluxMeasure` (`CauchyFluxConsequences.lean`), which includes `hσ_fr : σ.variation (frontier U) = 0` alongside `hμ_fr : μ (frontier U) = 0`.
-
----
-
-### 10. Section 10.1 Equation (10.2) & Section 10.2 Ambient Boundary Concentration
+### 9. Section 10.1 Equation (10.2) & Section 10.2 Ambient Boundary Concentration
 
 - **Source statement**:
   1. Equation (10.2) writes $\langle \mathbf{F} \cdot \nu, \mathbf{1}_\Omega \rangle_{\partial U} = (\mathrm{div}\,\mathbf{F})(U)$ for measurable $U \subseteq \Omega$.
   2. Section 10.2 represents $(\mathbf{F} \cdot \nu)_{\partial U}$ as a Radon measure on $\partial U$ for $U \in \overline{\mathcal{O}}_\mu$ (where $U \subseteq \Omega$ is no longer required to satisfy $U \Subset \Omega$).
 - **Formalization note**:
-  1. Definition 10.1 defines $\langle \mathbf{F} \cdot \nu, \phi \rangle_{\partial E} := -\int_E \mathrm{d}\overline{\nabla\phi \cdot \mathbf{F}} - \int_E \phi\,\mathrm{d}(\mathrm{div}\,\mathbf{F})$ (interior unit normal, matching Eq. 2.22). Since $\overline{\nabla\mathbf{1}_\Omega \cdot \mathbf{F}} = 0$, Definition 10.1 gives $\langle \mathbf{F} \cdot \nu, \mathbf{1}_\Omega \rangle_{\partial U} = -(\mathrm{div}\,\mathbf{F})(U)$, with a minus sign.
+  1. Definition 10.1 defines $\langle \mathbf{F} \cdot \nu, \phi \rangle_{\partial E} := -\int_E \mathrm{d}\overline{\nabla\phi \cdot \mathbf{F}} - \int_E \phi\,\mathrm{d}(\mathrm{div}\,\mathbf{F})$ (interior unit normal, matching Corollary 2.9, Eq. 2.31). Since $\overline{\nabla\mathbf{1}_\Omega \cdot \mathbf{F}} = 0$, Definition 10.1 gives $\langle \mathbf{F} \cdot \nu, \mathbf{1}_\Omega \rangle_{\partial U} = -(\mathrm{div}\,\mathbf{F})(U)$, with a minus sign.
   2. When $\partial U$ meets $\partial\Omega$ (e.g. $U = \Omega = B_1(0) \subset \mathbb{R}^2$), testing only against interior test functions $\phi \in C_{\mathrm{c}}^1(\Omega)$ as in Definition 2.4 forces the zero measure to represent the interior functional on $U = \Omega$, whereas testing against ambient $\phi \in C_{\mathrm{c}}^1(\mathbb{R}^n)$ (`HasExtendedNormalTraceMeasure`) captures boundary mass on $\partial\Omega$ and agrees with `HasNormalTraceMeasure` whenever $U \Subset \Omega$.
 - **Counterexample & repair**:
   - Counterexamples (`n = 2`): `Papers.arxiv_2410_09214.exists_extended_balance_law_missing_minus_counterexample_dim_two` and `Papers.arxiv_2410_09214.exists_hasNormalTraceMeasure_zero_not_hasExtendedNormalTraceMeasure_self` (`ExtendedLocalization.lean`; general-$n$ witness `Papers.arxiv_2410_09214.exists_extended_balance_law_missing_minus_counterexample` in `ExtendedTraceSupport.lean`).
@@ -140,13 +133,23 @@ During formalization of `arXiv:2410.09214v1`, several minor statement discrepanc
 
 ---
 
-### 11. Definition 10.6 & Theorem 10.7 (Section 10.2): Ambient Open Localization Sets $A \subseteq \mathbb{R}^n$
+### 10. Definition 10.6 & Theorem 10.7 (Section 10.2): Ambient Open Localization Sets $A \subseteq \mathbb{R}^n$
 
 - **Source statement**: Definition 10.6 defines an extended Cauchy flux by requiring (i) balance on all open $U \subseteq \Omega$ and (ii) properties (i)–(iii) of Definition 6.4 with $\mathcal{O}_\mu$ replaced by $\overline{\mathcal{O}}_\mu$. In Definition 6.4(ii), the localization open set satisfies $A \subset \Omega$.
-- **Formalization note**: When $U \in \overline{\mathcal{O}}_\mu$ reaches $\partial\Omega$ (for instance $U = \Omega = (0, 1)^2 \subset \mathbb{R}^2$), $A \cap \partial\Omega = \emptyset$ for every open $A \subseteq \Omega$, so restricting localization to $A \subseteq \Omega$ leaves zero-sum dipole measures on $\partial\Omega$ unconstrained and allows distinct extended Cauchy fluxes to restrict to the same interior Cauchy flux. Quantifying localization over all open $A \subseteq \mathbb{R}^n$ (matching Theorem 10.5 and the proof of Theorem 10.7) yields both local recovery (Eq. 10.11) and unique extension in Theorem 10.7 (Eq. 10.10).
+- **Formalization note**: When $U \in \overline{\mathcal{O}}_\mu$ reaches $\partial\Omega$ (for instance $U = \Omega = (0, 1)^2 \subset \mathbb{R}^2$), $A \cap \partial\Omega = \emptyset$ for every open $A \subseteq \Omega$, so restricting localization to $A \subseteq \Omega$ leaves zero-sum dipole measures on $\partial\Omega$ unconstrained and allows distinct extended Cauchy fluxes to restrict to the same interior Cauchy flux. Quantifying localization over all open $A \subseteq \mathbb{R}^n$ (matching Theorem 10.5 and the proof of Theorem 10.7) yields both local recovery (Eq. 10.19) and unique extension in Theorem 10.7 (Eq. 10.18).
 - **Counterexample & repair**:
   - Counterexample (`n = 2`): `Papers.arxiv_2410_09214.exists_two_literal_extendedCauchyFluxes_same_cauchyFlux_dim_two` (`ExtendedCauchyFlux.lean`).
   - Repaired carrier & Theorem 10.7: `Papers.arxiv_2410_09214.IsExtendedCauchyFlux` (`ExtendedCauchyFlux.lean`), `Papers.arxiv_2410_09214.existsUnique_representing_divMeasureField_of_isExtendedCauchyFlux`, and `Papers.arxiv_2410_09214.existsUnique_extension_isCauchyFlux_to_isExtendedCauchyFlux` (`ExtendedCauchyFluxRecovery.lean`).
+
+---
+
+### 11. Theorem 11.1 (Section 11): Positive Dimension $n \ge 1$ for $-\mathrm{div}\,\mathbf{F} = \sigma$
+
+- **Source statement**: Theorem 11.1 states that for any finite signed Radon measure $\sigma$ in a bounded open set $\Omega \subset \mathbb{R}^n$, there exists $\mathbf{F} = (F_1, \dots, F_n) \in \mathcal{M}(\Omega; \mathbb{R}^n)$ satisfying $-\mathrm{div}\,\mathbf{F} = \sigma$ in $\mathcal{D}'(\Omega)$.
+- **Formalization note**: Writing $\mathbf{F} = (F_1, \dots, F_n)$ implicitly assumes $n \ge 1$. In dimension $n = 0$ ($\mathbb{R}^0 = \{0\}$), the only vector-valued measure is $\mathbf{F} = 0$, whose distributional divergence vanishes, whereas $\Omega = \mathbb{R}^0$ is bounded and open and supports $\sigma = \delta_0 \neq 0$. The formalization makes this implicit assumption explicit via `[NeZero n]`.
+- **Counterexample & theorem**:
+  - Sharpness witness (`n = 0`): `Papers.arxiv_2410_09214.not_exists_neg_divMeasure_eq_dirac_fin_zero` (`GlobalExistence.lean`).
+  - Theorem 11.1 (`n ≥ 1`): `Papers.arxiv_2410_09214.exists_isExtendedDivMeasure_neg_divMeasure_eq` and `Papers.arxiv_2410_09214.exists_isExtendedDivMeasure_integral_gradient_eq` (`GlobalExistence.lean`).
 
 ---
 

@@ -76,7 +76,7 @@ Proposition 3.4, and Proposition 3.5) of Garge and Sharma (`arXiv:2410.12282`):
 
 * `main.tex` (`arXiv:2410.12282`):
   * Section 3, Lemma 3.1 (`lines 192–202`): `commutatorProb_conj`, `commutatorProb_eq_of_isConj`.
-  * Section 3, Proposition 3.2 (`lines 207–221`, `\label{PropNonCent}`):
+  * Section 3, Proposition 3.2 (`lines 207–221`):
     `commutatorProb_eq_zero_of_not_mem_center`.
   * Section 3, Remark 3.3 (`lines 223–230`): `finite_conjugatesOf_circle_prod_perm3`,
     `center_circle_prod_perm3_ne_top`, `exists_not_mem_center_commutatorProb_pos_circle_prod`,

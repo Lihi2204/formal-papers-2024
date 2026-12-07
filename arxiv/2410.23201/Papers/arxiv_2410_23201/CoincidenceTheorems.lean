@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Monteverdi, Elizabeth
    Winstanley, "Some addition theorems for spin-weighted spherical harmonics", arXiv:2410.23201
-   (v1), https://arxiv.org/abs/2410.23201v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2410.23201v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Papers.arxiv_2410_23201.AdditionTheorems
 
 Formalizes the coincidence limits (`(θ', φ') = (θ, φ)`) and equal-spin reductions (`s' = s`) of
 the generalized addition theorems for spin-weighted spherical harmonics (`swsh`,
-${}_s Y_\ell^m(\theta, \phi)$) in Corollaries 10 and 11 of `arXiv:2410.23201v1`, together with
+${}_s Y_\ell^m(\theta, \phi)$) in Corollaries 10 and 11 of `arXiv:2410.23201v2`, together with
 concrete integer-spin and half-integer-spin non-vacuity witnesses, under standard Lean axioms.
 
 ## Main declarations
@@ -41,7 +41,7 @@ concrete integer-spin and half-integer-spin non-vacuity witnesses, under standar
 
 ## Source correspondence
 
-* `swsh.tex` (`arXiv:2410.23201v1`, Section IV, lines 431–554):
+* `swsh.tex` (`arXiv:2410.23201v2`, Section IV, lines 431–554):
   - `\label{coincidence}` (Corollary 10, `\label{eq:coincidence1}`–`\label{eq:coincidence5}`,
     eqs. `(4.3a)`–`(4.3e)`): obtained by setting $(\theta', \phi') = (\theta, \phi)$ in
     Proposition 9 via `eulerAngles_self` and `swsh_zero_zero`.

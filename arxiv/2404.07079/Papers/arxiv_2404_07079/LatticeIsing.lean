@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Estevão F. Borel, Aldo Procacci, Rémy
    Sanchis, Roger W. C. Silva, "Anisotropic Ising model in d+s dimensions", arXiv:2404.07079
-   (v1), https://arxiv.org/abs/2404.07079v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2404.07079v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -45,7 +45,7 @@ $\chi_{d+s}(J_d, J_s)$ and $\chi_d(J_d)$.
   `Papers.arxiv_2404_07079.planarSusceptibility`.
 
 ## Source correspondence
-In `BPSS-07-04-2024.tex` (`arXiv:2404.07079v1`):
+In `BPSS-07-04-2024.tex` (`arXiv:2404.07079v2`):
 - Section 2: lattice $\mathbb{Z}^{d+s} = \mathbb{Z}^d \times \mathbb{Z}^s$,
   boxes $\Lambda_N = \bar{\Lambda}_N \times \hat{\Lambda}_N$, slices $\Lambda_N^w$, planar and
   vertical couplings $J_d, J_s$, Hamiltonian $H_{\Lambda_N}$, partition function

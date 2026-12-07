@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yichen Zhou, Yanglei Song, Serdar Yüksel,
    "Robustness to Model Approximation, Model Learning From Data, and Sample Complexity in
-   Wasserstein Regular MDPs", arXiv:2410.14116 (v1), https://arxiv.org/abs/2410.14116v1. Original
+   Wasserstein Regular MDPs", arXiv:2410.14116 (v6), https://arxiv.org/abs/2410.14116v6. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,7 +49,7 @@ subsets, and a sub-Gaussian finite-maximum expectation inequality.
 
 ## Source correspondence
 
-Corresponds to `ZSYModelApproximation.tex` (`arXiv:2410.14116v1`):
+Corresponds to `ZSYModelApproximation.tex` (`arXiv:2410.14116v6`):
 - Appendix B.1:
   - `\label{app:empirical_proc}`: `HasPolyCovering`, `empiricalProcConst`,
     `integrable_sSup_empirical_discrepancy_pi`, `integral_sSup_empirical_discrepancy_pi_le`,

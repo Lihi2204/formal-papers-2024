@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Riemannian Laplace–Beltrami and gradient calculus on the mass-shell hyperboloid fibers
 `(U^m_x M, σ^m_x)` (`g_x(v, v) = -m²`, curvature `-1 / m²`) for Sections 3.2–3.3 of
-`arXiv:2403.12270v1`:
+`arXiv:2403.12270v2`:
 
 1. Spray derivative `massShellGeodesicSprayDeriv`, vertical Laplacian `massShellVerticalLaplacian`,
    fiber gradient `massShellFiberGradNormSq`, `massShellVerticalLaplacian_mul_log`, and
@@ -53,7 +53,7 @@ Riemannian Laplace–Beltrami and gradient calculus on the mass-shell hyperboloi
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2403.12270v1`, Sections 3.2–3.3, lines 739–849). See
+* `main.tex` (`arXiv:2403.12270v2`, Sections 3.2–3.3, lines 739–849). See
   `README.md#formalization-notes` (`integral_massShellVerticalLaplacian_selfAdjoint` is
   unweighted on `L²(U^m_x M, σ^m_x)`).
 -/
@@ -79,7 +79,7 @@ variable {n : ℕ}
   {g : ContMDiffNondegenerateMetric (I := I) (M := M)}
 
 /-- Directional derivative `(𝓛_{L_m} f)(v) = L_m(f)(v)` of `f : TM → ℝ` along the geodesic spray
-`geodesicSprayVec v = (v, 0)` on `U^m M` (`\label{tube}`, `\label{FPecuacion}`). -/
+`geodesicSprayVec v = (v, 0)` on `U^m M` (Eqs. (13) and (17)). -/
 @[expose] def massShellGeodesicSprayDeriv
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (f : TotalSpace E (TangentSpace I (M := M)) → ℝ)
@@ -96,7 +96,7 @@ theorem massShellGeodesicSprayDeriv_def
 
 /-- The vertical Laplace–Beltrami operator `(Δ^{\mathrm{ver}}_m f)(v)` on the mass-shell
 hyperboloid `U^m_x M` (`g(v, v) = -m²`, curvature `-1 / m²`), evaluated at `v = m · u(e_0)`
-in a restricted Lorentzian frame `u ∈ SO⁺(M)` (Section 3.2, eq. `\label{FPecuacion}`, line 739):
+in a restricted Lorentzian frame `u ∈ SO⁺(M)` (Section 3.2, Eq. (17), line 739):
 `(Δ^{\mathrm{ver}}_m f)(v) = ∑_{i=1}^n d^2_v f(u(e_i), u(e_i)) + (n / m²) d_v f(v)`. -/
 @[expose] def massShellVerticalLaplacian
     {hg : IsLorentzianMetric n g} {τ_or : TimeOrientation g}
@@ -265,7 +265,7 @@ theorem massShellVerticalLaplacian_mul_log
   ring
 
 /-- Mass-shell Fokker–Planck equation `𝓛_{L_m} f = (σ² / 2) Δ^{\mathrm{ver}}_m f`
-(`(L_m - (σ² / 2) Δ^{\mathrm{ver}}_m) f = 0`, Section 3.2, eq. `\label{FPecuacion}`, line 739). -/
+(`(L_m - (σ² / 2) Δ^{\mathrm{ver}}_m) f = 0`, Section 3.2, Eq. (17), line 739). -/
 @[expose] def SatisfiesMassShellFokkerPlanck
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     {hg : IsLorentzianMetric n g} {τ_or : TimeOrientation g}

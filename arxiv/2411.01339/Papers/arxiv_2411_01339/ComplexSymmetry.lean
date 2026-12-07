@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pham Viet Hai, Waleed Noor, Osmar Reis
    Severiano, "Cyclicity of composition operators on the Paley-Wiener spaces", arXiv:2411.01339,
-   https://arxiv.org/abs/2411.01339v1, DOI: https://doi.org/10.5802/crmath.765. Original paper
+   https://arxiv.org/abs/2411.01339v4, DOI: https://doi.org/10.5802/crmath.765. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 # Complex Symmetry, Normality, and Strict-Contraction Cyclicity of Composition Operators
 
 This module formalizes Propositions 3.1 and 3.2 (together with Table 1 Rows 4–5 and the non-normal
-complex-symmetric witness from Section 1) of `arXiv:2411.01339v1` on the Paley–Wiener spaces
+complex-symmetric witness from Section 1) of `arXiv:2411.01339v4` on the Paley–Wiener spaces
 $B^2_\sigma$ (`MeasureTheory.PaleyWienerSpace`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ $B^2_\sigma$ (`MeasureTheory.PaleyWienerSpace`), proved under standard Lean axio
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2411.01339v1`), Sections 1 & 3:
+Corresponds to `main.tex` (`arXiv:2411.01339v4`), Sections 1 & 3:
 - Table 1 Rows 4–5 and Section 1 non-normal complex-symmetric remark (`main.tex:141, 156–159`):
   `isComplexSymmetric_compOp_iff`, `isStarNormal_compOp_iff`,
   `exists_isComplexSymmetric_not_isStarNormal_compOp`.

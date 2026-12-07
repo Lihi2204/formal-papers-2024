@@ -1,5 +1,7 @@
 # Formalization of Bagarello–Kużel (`arXiv:2411.04247v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Fabio Bagarello and Sergiusz Kużel,
 *"On Positive Vectors in Indefinite Inner Product Spaces"* (`arXiv:2411.04247v1`,
 `main.tex`), inside `namespace Papers.arxiv_2411_04247`.

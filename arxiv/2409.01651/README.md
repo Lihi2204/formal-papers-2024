@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2409.01651v1`: Improved Fewnomial Upper Bounds from Wronskians and Dessins d'Enfant
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Boulos El Hilany and Sébastien Tavenas, *"Improved fewnomial upper bounds
 from Wronskians and dessins d'enfant"* (`arXiv:2409.01651v1`, compiled English LaTeX source
 `trinomial_t-nomial.tex` with figures `Fleches_cropped.pdf`,

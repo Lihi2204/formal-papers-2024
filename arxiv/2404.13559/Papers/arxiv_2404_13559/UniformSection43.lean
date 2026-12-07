@@ -25,7 +25,7 @@ import Mathlib.RingTheory.Coprime.Lemmas
 This module formalizes the Section 4.3 deduction (`main.tex:648-679`) of Lior Bary-Soroker and
 Noam Goldgraber, *Full Galois groups of polynomials with slowly growing coefficients*
 (`arXiv:2404.13559`), verifying all three hypotheses `(2.1.1)`–`(2.1.3)` and bounding both analytic
-terms of `\label{eq:bounddisc}` uniformly in `n > 8` under standard Lean axioms:
+terms of Eq. (24) uniformly in `n > 8` under standard Lean axioms:
 
 1. **Logarithmic-scale dyadic prime asymptotics**:
    for `0 < δ < 1` and `z = ((1 - δ) / 2) * log L`, proves `P^2 ≤ L`, `P(P - 1) ≤ L`, and the
@@ -43,14 +43,13 @@ terms of `\label{eq:bounddisc}` uniformly in `n > 8` under standard Lean axioms:
    - `section43_cond3_eventually`: congruence hypothesis `ℙ(ζ_k ≡ u [ZMOD d]) ≤ ∏_{p ∣ d} (p/2)⁻¹`
      (treating `d = 1` separately and `1 < d` via `1/d + 1/L ≤ 2/d ≤ 2^r / d`) and alternating
      square-divisor bound via `abs_nonSqFreeAlternatingSum_le_of_modEq_bound`.
-4. **Uniform analytic tail bounds (`\label{eq:bounddisc}`, `main.tex:669-679`)**:
+4. **Uniform analytic tail bounds (Eq. (24), `main.tex:669-679`)**:
    - `section43_term2_bound_eventually`:
      `2^{-#P} ∏_{p ∈ P} (1 + ω(p)⁻¹) ≤ exp(20) · 2^{-(1/2 - δ) log L / log log L}`.
    - `section43_term1_bound_eventually`: uniformly over all `n > 8`,
      `∏_{p ∈ P} (1 + 2⁻¹ p^{-(1/4 - ε) n}) - 1 ≤`
      `(2 exp(2) log 4) · (log L / log log L) · (2 / ((1 - δ) log L))^((1/4 - ε) n)`.
-   - `section43_eq_bounddisc_rhs_eventually`: combined uniform bound on the RHS of
-     `\label{eq:bounddisc}`.
+   - `section43_eq_bounddisc_rhs_eventually`: combined uniform bound on the RHS of Eq. (24).
 
 ## Main declarations
 
@@ -218,7 +217,7 @@ theorem eventually_card_primesInRealIoc_ge {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ
   rwa [heq] at hL
 
 /-- Specialized uniform dyadic convergent Euler-product tail bound at `C = 1 / 2`
-(`\label{eq:bounddisc}` first product): for every `z ≥ 2` and `α ≥ 1`,
+(Eq. (24) first product): for every `z ≥ 2` and `α ≥ 1`,
 `∏ p ∈ primesInRealIoc z (2 * z), (1 + (1 / 2) * p ^ (-α)) - 1` is at most
 `exp 2 * log 4 * (z / (z ^ α * log z))`. -/
 theorem prod_one_add_half_rpow_sub_one_le {z α : ℝ} (hz : 2 ≤ z) (hα : 1 ≤ α) :
@@ -699,9 +698,9 @@ theorem section43_term1_bound_eventually {δ ε : ℝ} (hδ0 : 0 < δ) (hδ1 : �
     positivity
   simpa only [mul_assoc] using hbound.trans (mul_le_mul_of_nonneg_left hquot_le hconst_nn)
 
-/-- **Combined Section 4.3 uniform analytic bound on `\label{eq:bounddisc}` (`main.tex:667-679`)**:
+/-- **Combined Section 4.3 uniform analytic bound on Eq. (24) (`main.tex:667-679`)**:
 for `0 < δ < 1 / 2` and `0 < ε < 1 / 8`, eventually as `L → ∞`, uniformly for all `n > 8`, the
-right-hand side of `\label{eq:bounddisc}` is bounded by
+right-hand side of Eq. (24) is bounded by
 `exp 20 · 2^{-(1/2 - δ) log L / log log L} +`
 `(exp 2 · log 4) · (log L / log log L) · (2 / ((1 - δ) log L))^((1/4 - ε) n)`. -/
 theorem section43_eq_bounddisc_rhs_eventually {δ ε : ℝ} (hδ0 : 0 < δ) (hδ2 : δ < 1 / 2)

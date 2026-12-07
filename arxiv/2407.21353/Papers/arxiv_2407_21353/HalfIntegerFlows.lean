@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takahilo Tanaka, Yu Nakayama, "Infinitely
    many new renormalization group flows between Virasoro minimal models from non-invertible
-   symmetries", arXiv:2407.21353 (v1), https://arxiv.org/abs/2407.21353. Original paper
+   symmetries", arXiv:2407.21353 (v3), https://arxiv.org/abs/2407.21353. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic
 # Half-Integer-$k$ Renormalization Group Flows and Emergent $\mathbb{Z}_2$ Symmetry
 
 Formalizes Section 3.2 (`\label{halfk}`, `minimalmodelRGflow.tex:354-370`) of Tanaka--Nakayama
-(`arXiv:2407.21353v1`): half-integer-$k$ minimal model flows
+(`arXiv:2407.21353v3`): half-integer-$k$ minimal model flows
 $\mathcal{M}(kq + I, q) \to \mathcal{M}(kq - I, q)$ induced by $\phi_{(1, 2k+1)}$ ($k = K/2$,
 $I = J/2$ with `Odd K`), exact preservation of the odd-$r$ subring $SO(3)_{\lfloor q/2 \rfloor - 1}$
 (matching `CategoryTheory.sl2AdjointSet` for odd $q$), the quantum-dimension ratio $(-1)^{r+1}$,
@@ -47,7 +47,7 @@ $(p, q)$-swap relation, and anomaly-flipping emergent $\mathbb{Z}_2$ symmetry fo
 
 ## Source correspondence
 
-- `minimalmodelRGflow.tex` (`arXiv:2407.21353v1`, §3.2):
+- `minimalmodelRGflow.tex` (`arXiv:2407.21353v3`, §3.2):
   - Half-integer parameterization $k = K/2$, $I = J/2$: `halfInt_I_parity`,
     `coprime_half_add_iff_sub`, `effCentralCharge_halfInt_uv_gt_ir`.
   - Even-index fusion & $SO(3)_{\lfloor q/2 \rfloor - 1}$ preservation: `halfIntLambdaRange`,

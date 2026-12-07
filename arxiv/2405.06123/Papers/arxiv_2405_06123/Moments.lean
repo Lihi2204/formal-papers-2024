@@ -31,16 +31,16 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 This module formalizes Section 4 of Di Crescenzo and Paraggio (`arXiv:2405.06123v1`) under
 standard Lean axioms: closed-form conditional moments (`meanX_eq`, `secondMomentX_eq`, `varX_eq`,
 `meanY_eq`, `mixedMoment_eq`, `secondMomentY_eq`), Fano and CV identities, and the adimensional
-correlation index `corrIndex` (`\label{coeffr}`, `\label{corr-index}`).
+correlation index `corrIndex` (Definition 4.1, Eq. (21)).
 
 ## Source correspondence
 
-* `Paper-MMAS-arXiv.tex`, Section 4 (`\label{Section4}`):
-  - Eqs. `\label{mX}`, `\label{VarX}`: `meanX_eq`, `secondMomentX_eq`, `varX_eq`.
-  - Proposition (`\label{mY}`): `meanY_eq`.
-  - Proposition (`\label{mom2Y}`): `secondMomentY_eq`.
-  - Proposition (`\label{mXY}`): `mixedMoment_eq`.
-  - Definition `\label{coeffr}` (`\label{corr-index}`): `corrIndex_eq_gammaFun_div`,
+* `Paper-MMAS-arXiv.tex`, Section 4:
+  - Eqs. (10), (11): `meanX_eq`, `secondMomentX_eq`, `varX_eq`.
+  - Proposition 4.1 (Eq. (13)): `meanY_eq`.
+  - Proposition 4.2 (Eq. (15)): `secondMomentY_eq`.
+  - Proposition 4.3 (Eq. (19)): `mixedMoment_eq`.
+  - Definition 4.1 (Eq. (21)): `corrIndex_eq_gammaFun_div`,
     `corrIndex_lt_one_iff_covXY_neg`, `corrIndex_eq_one_iff_covXY_zero`,
     `one_lt_corrIndex_iff_covXY_pos`, and `corrXY` equivalences.
 -/
@@ -80,7 +80,7 @@ theorem hasDerivWithinAt_meanX (P : Measure Ω) [IsProbabilityMeasure P] (X Y : 
       push_cast; ring
   rw [heq, tsum_mul_left, ← meanX_eq_tsum P X Y hlam hmu hlam_nn hmu_nn j ht]
 
-/-- **Eq. `\label{mX}`**: `m_X(t; j) = j η(t)` for all `t ≥ 0`. -/
+/-- **Eq. (10)**: `m_X(t; j) = j η(t)` for all `t ≥ 0`. -/
 theorem meanX_eq (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {lam mu : ℝ → ℝ} (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
     (hlam_nn : ∀ t ≥ 0, 0 ≤ lam t) (hmu_nn : ∀ t ≥ 0, 0 ≤ mu t)
@@ -210,7 +210,7 @@ theorem varX_eq_secondMoment_sub (P : Measure Ω) [IsProbabilityMeasure P] (X Y 
     (memLp_spreaders P X Y hlam hmu hlam_nn hmu_nn j 2 ht), secondMomentX_def, meanX_def]
   rfl
 
-/-- **Eq. `\label{VarX}`**: `Var_X(t; j) = j η(t)² (1 / η(t) + 2 φ_X(t) - 1)` for `t ≥ 0`. -/
+/-- **Eq. (11)**: `Var_X(t; j) = j η(t)² (1 / η(t) + 2 φ_X(t) - 1)` for `t ≥ 0`. -/
 theorem varX_eq (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {lam mu : ℝ → ℝ} (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
     (hlam_nn : ∀ t ≥ 0, 0 ≤ lam t) (hmu_nn : ∀ t ≥ 0, 0 ≤ mu t)
@@ -243,7 +243,7 @@ theorem hasDerivWithinAt_meanY (P : Measure Ω) [IsProbabilityMeasure P] (X Y : 
     tsum_congr fun q ↦ by push_cast; ring
   rw [heq, tsum_mul_left, ← meanX_eq_tsum P X Y hlam hmu hlam_nn hmu_nn j ht]
 
-/-- **Eq. `\label{mY}`**: `m_Y(t; j) = j (φ_Y(t) - η(t) + 1)` for all `t ≥ 0`. -/
+/-- **Eq. (13)**: `m_Y(t; j) = j (φ_Y(t) - η(t) + 1)` for all `t ≥ 0`. -/
 theorem meanY_eq (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {lam mu : ℝ → ℝ} (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
     (hlam_nn : ∀ t ≥ 0, 0 ≤ lam t) (hmu_nn : ∀ t ≥ 0, 0 ≤ mu t)
@@ -323,7 +323,7 @@ theorem hasDerivWithinAt_mixedMoment (P : Measure Ω) [IsProbabilityMeasure P] (
     ← meanX_eq_tsum P X Y hlam hmu hlam_nn hmu_nn j ht]
   ring
 
-/-- **Eq. `\label{mXY}`**: `m_{X·Y}(t; j) = m_X(t; j) γ(t)` for all `t ≥ 0`. -/
+/-- **Eq. (19)**: `m_{X·Y}(t; j) = m_X(t; j) γ(t)` for all `t ≥ 0`. -/
 theorem mixedMoment_eq (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {lam mu : ℝ → ℝ} (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
     (hlam_nn : ∀ t ≥ 0, 0 ≤ lam t) (hmu_nn : ∀ t ≥ 0, 0 ≤ mu t)
@@ -396,7 +396,7 @@ theorem hasDerivWithinAt_secondMomentY (P : Measure Ω) [IsProbabilityMeasure P]
     ← meanX_eq_tsum P X Y hlam hmu hlam_nn hmu_nn j ht,
     ← mixedMoment_eq_tsum P X Y hlam hmu hlam_nn hmu_nn j ht]
 
-/-- **Eq. `\label{mom2Y}`**: `m_{2,Y}(t; j) = ∫_0^t μ(τ) m_X(τ; j) (1 + 2 γ(τ)) dτ` for `t ≥ 0`. -/
+/-- **Eq. (15)**: `m_{2,Y}(t; j) = ∫_0^t μ(τ) m_X(τ; j) (1 + 2 γ(τ)) dτ` for `t ≥ 0`. -/
 theorem secondMomentY_eq (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {lam mu : ℝ → ℝ} (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))
     (hlam_nn : ∀ t ≥ 0, 0 ≤ lam t) (hmu_nn : ∀ t ≥ 0, 0 ≤ mu t)
@@ -465,7 +465,7 @@ theorem cvY_eq (P : Measure Ω) (Y : ℝ → Ω → ℕ) (t : ℝ) :
     cvY P Y t = Real.sqrt (varY P Y t) / meanY P Y t := by
   rw [cvY_def]
 
-/-- **Definition 4.1 (`\label{coeffr}`, `\label{corr-index}`)**:
+/-- **Definition 4.1 (Eq. (21))**:
 `r(t; j) = γ(t) / m_Y(t; j)` whenever `1 ≤ j` (valid even when `m_Y(t; j) = 0`). -/
 theorem corrIndex_eq_gammaFun_div (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {lam mu : ℝ → ℝ} (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))

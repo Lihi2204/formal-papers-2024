@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jelena Diakonikolas, "A Block Coordinate
    and Variance-Reduced Method for Generalized Variational Inequalities of Minty Type",
-   arXiv:2411.00979v1, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
+   arXiv:2411.00979v2, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ and formalizes random-index output results (`remWeightedGap`, `supRemWeightedGap
   `integrable_supRemWeightedGap`, `integral_supGmviGap_randIndex_le`: Theorem 1 Case 1 and Case 2
   random-index output bounds.
 
-## Source correspondence (`arXiv:2411.00979v1`)
+## Source correspondence (`arXiv:2411.00979v2`)
 
 - Random-index output (`main.tex:558–566`): `remWeightedGap`, `supRemWeightedGap`,
   `gmviGap_remAvgXDet_le_remWeightedGap`, `integral_remWeightedGap_le`,

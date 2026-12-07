@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zejun Huang and Zhenhua Lyu, "Extremal
    digraphs containing at most $t$ paths of length 2 with the same endpoints", arXiv:2406.16101
-   (v1), https://arxiv.org/abs/2406.16101v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.16101v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4 (licensed under
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Extremal Number and Structural Characterization for Parallel Two-Path-Free Digraphs
 
 This module completes the formalization of Zejun Huang and Zhenhua Lyu, *Extremal digraphs
-containing at most $t$ paths of length 2 with the same endpoints* (`arXiv:2406.16101v1`), combining
+containing at most $t$ paths of length 2 with the same endpoints* (`arXiv:2406.16101v2`), combining
 the constructive lower-bound families of `Papers.arxiv_2406_16101.LowerBound` with the structural
 bootstrap analysis of `Papers.arxiv_2406_16101.CrucialLemma` to establish the exact extremal
 structural lemma and the main Turán theorem for `Digraph.multiTwoPath (t + 1)` ($P_{t+1, 2}$):
@@ -83,7 +83,7 @@ structural lemma and the main Turán theorem for `Digraph.multiTwoPath (t + 1)` 
 
 ## Source correspondence
 
-- `pk20240623.tex` (`arXiv:2406.16101v1`):
+- `pk20240623.tex` (`arXiv:2406.16101v2`):
   - Section 1, Theorem 2 (`\label{th1}`, lines 120–126) and Section 2, Proof of Theorem 2
     (lines 580–589):
     `Papers.arxiv_2406_16101.isStrictFreeExtremal_multiTwoPath_reverse_iff`,

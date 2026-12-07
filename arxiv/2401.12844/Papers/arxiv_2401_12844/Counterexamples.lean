@@ -15,12 +15,16 @@ public import Mathlib.Analysis.Convex.Function
 public import PaperLib.LinearAlgebra.Matrix.PerronSpectralBounds
 public import PaperLib.Probability.BranchingProcess.MultitypeProgeny
 public import Papers.arxiv_2401_12844.Defs
-public import Papers.arxiv_2401_12844.LagrangeFormula
 public import Papers.arxiv_2401_12844.LocalizationDuality
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.FinCases
+import Papers.arxiv_2401_12844.BranchingSolution
+import Papers.arxiv_2401_12844.GelationCorollaries
 import Papers.arxiv_2401_12844.GeneratingPDEConverse
+import Papers.arxiv_2401_12844.LagrangeFormula
+import Papers.arxiv_2401_12844.ProgenyClosedForm
+import Papers.arxiv_2401_12844.ProgenySymmetry
 
 /-!
 # Counterexamples and Symmetric Special Cases for Multicomponent Coagulation
@@ -52,9 +56,11 @@ cases in which the literal formulas hold without modification.
   logarithmic divergence to $+\infty$ / impossibility of a finite convex extension onto the closed
   simplex $\Delta_2$.
 * `Papers.«arxiv-2401.12844».coagGFVec_pde_converse_zero_mode_counterexample`:
-  for $m = 1$, $A = (1)$, and $w_0 \equiv 0$, $w_{\mathbf{n}}(t) = t \mathbf{1}_{\{\mathbf{n} =
-  \mathbf{0}\}}$ satisfies `coagGFVec w = 0`, the Burgers PDE, and all local/boundary majorant
-  hypotheses on $(0, 1) \times (0, \infty)$ while failing `IsReducedSmoluchowskiSolution`.
+  for $m = 1$, $A = (1)$, and monodisperse initial data $w_0 = \mathbf{1}_{\{\mathbf{e}_1\}}$
+  satisfying all Section 2 standing assumptions, perturbing the unique reduced solution at mode
+  $\mathbf{0}$ by $t \mathbf{1}_{\{\mathbf{n} = \mathbf{0}\}}$ yields a nonzero Burgers PDE
+  solution satisfying all local Weierstrass M-test majorant hypotheses on
+  $(0, 1) \times (0, \infty)$ while failing `IsReducedSmoluchowskiSolution`.
 * `Papers.«arxiv-2401.12844».criticalGelationTime_eq_inv_l2OpNorm_of_isSymm`,
   `Papers.«arxiv-2401.12844».localizationRate_eq_rowFormula_of_isSymm`,
   `Papers.«arxiv-2401.12844».isSymm_mul_diagonal_const`,
@@ -67,10 +73,8 @@ cases in which the literal formulas hold without modification.
 ## Source correspondence
 
 Corresponds to `multicomponent_smoluchowski_through_pde.tex`
-(`arXiv:2401.12844v1`), Section 2 (`\label{sec:mult_comp_smol}`,
-`\label{thm:gf_transform}`, `\label{thm:multitype_branching_process}`,
-`\label{cor:gelation_time}`, `\label{cor:localization}`) and Section 3
-(`\label{sec:proof_thm_gf_transform}`, `\label{sec:proof_of_corollaries}`).
+(`arXiv:2401.12844v1`), Section 2 (Theorem 2.2, Theorem 2.3, Corollary 2.4, Corollary 2.6)
+and Section 3 (Sections 3.2 and 3.4).
 -/
 
 public section
@@ -450,7 +454,7 @@ theorem boundary_monodisperse_no_gelation_counterexample :
   have hno_gel : ∀ T : ℝ, ¬ IsGelationTime (reducedSmoluchowskiSol A w₀) T := by
     intro T hgel
     rw [isGelationTime_def] at hgel
-    obtain ⟨hT_pos, _, hdrop⟩ := hgel
+    obtain ⟨hT_pos, _, _, hdrop⟩ := hgel
     obtain ⟨i, hi⟩ := hdrop (T + 1) (lt_add_one T)
     have ht1 : 0 ≤ T + 1 := by linarith
     rw [hmass_t (T + 1) ht1, hmass_t 0 le_rfl] at hi
@@ -836,150 +840,289 @@ end LocalizationCounterexamples
 
 section ZeroModeCounterexample
 
-/-- In dimension $m = 1$ with symmetric positive irreducible kernel $A = (1)$, initial data
-$w_0 \equiv 0$, and $w_{\mathbf{n}}(t) = t \mathbf{1}_{\{\mathbf{n} = \mathbf{0}\}}$, the vector
-generating function $\mathbf{u} = \mathrm{coagGFVec}\, w$ vanishes identically and satisfies the
-inviscid Burgers PDE and all local/boundary Weierstrass M-test majorant hypotheses of
+/-- In dimension $m = 1$ with symmetric positive irreducible kernel $A = (1)$, monodisperse
+initial data $w_0 = \mathrm{monodisperseInit}\,(1)$ satisfying all Section 2 standing assumptions
+(nonnegativity, unit total mass, finite nonempty support), and $w_{\mathbf{n}}(t) =
+w^{\mathrm{red}}_{\mathbf{n}}(t) + t \mathbf{1}_{\{\mathbf{n} = \mathbf{0}\}}$, the vector
+generating function $\mathbf{u} = \mathrm{coagGFVec}\, w$ is nonzero and satisfies the inviscid
+Burgers PDE and all local Weierstrass M-test majorant hypotheses of
 `isReducedSmoluchowskiSolution_of_coagGFVec_solvesCoagulationPDE` on $(0, 1) \times (0, \infty)$,
 yet $w(1/2, \mathbf{0}) = 1/2 \neq w_0(\mathbf{0})$ and $w$ fails `IsReducedSmoluchowskiSolution`
 when the $\mathbf{n} = \mathbf{0}$ boundary hypothesis `hw_zero` is omitted. -/
 theorem coagGFVec_pde_converse_zero_mode_counterexample :
     let A : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of ![![(1 : ℝ)]]
-    let w₀ : (Fin 1 → ℕ) → ℝ := fun _ ↦ 0
-    let w : ℝ → (Fin 1 → ℕ) → ℝ := fun t n ↦ if n = 0 then t else 0
-    let w' : ℝ → (Fin 1 → ℕ) → ℝ := fun _ n ↦ if n = 0 then 1 else 0
+    let p : Fin 1 → ℝ := ![(1 : ℝ)]
+    let w₀ : (Fin 1 → ℕ) → ℝ := monodisperseInit p
+    let w : ℝ → (Fin 1 → ℕ) → ℝ := fun t n ↦
+      reducedSmoluchowskiSol A w₀ t n + if n = 0 then t else 0
+    let w' : ℝ → (Fin 1 → ℕ) → ℝ := fun t n ↦
+      ((1 / 2 : ℝ) * (∑ k ∈ clusterBox n,
+        coagKernel A k (n - k) * reducedSmoluchowskiSol A w₀ t k *
+          reducedSmoluchowskiSol A w₀ t (n - k)) -
+        dotProduct (fun i ↦ (n i : ℝ)) (A *ᵥ totalMassVec w₀) *
+          reducedSmoluchowskiSol A w₀ t n) +
+      if n = 0 then 1 else 0
     A.IsSymm ∧ A.IsIrreducible ∧ (∀ i j : Fin 1, 0 < A i j) ∧
+      (∀ n : Fin 1 → ℕ, 0 ≤ w₀ n) ∧
+      (∑' n : Fin 1 → ℕ, (clusterSize n : ℝ) * w₀ n) = 1 ∧
+      (Function.support w₀).Finite ∧ (Function.support w₀).Nonempty ∧
       (∀ t ∈ Set.Ico (0 : ℝ) 1, ∀ n : Fin 1 → ℕ, 0 ≤ w t n) ∧
       (∀ n : Fin 1 → ℕ, w 0 n = w₀ n) ∧
       (∀ n : Fin 1 → ℕ, ∀ t ∈ Set.Ico (0 : ℝ) 1,
         HasDerivWithinAt (fun s ↦ w s n) (w' t n) (Set.Ico 0 1) t) ∧
-      coagGFVec w = 0 ∧
+      coagGFVec w (1 / 2) ![1] 0 ≠ 0 ∧
       SolvesCoagulationPDE A (fun _ ↦ totalMassVec w₀) (coagGFVec w)
-        {p : ℝ × (Fin 1 → ℝ) | p.1 ∈ Set.Ioo 0 1 ∧ ∀ j : Fin 1, 0 < p.2 j} ∧
+        {q : ℝ × (Fin 1 → ℝ) | q.1 ∈ Set.Ioo 0 1 ∧ ∀ j : Fin 1, 0 < q.2 j} ∧
       (∀ t ∈ Set.Ioo (0 : ℝ) 1, ∀ x : Fin 1 → ℝ, (∀ j : Fin 1, 0 < x j) →
         ∃ (I : Set ℝ) (U : Set (Fin 1 → ℝ)) (M : (Fin 1 → ℕ) → ℝ),
           IsOpen I ∧ IsOpen U ∧ t ∈ I ∧ x ∈ U ∧ I ⊆ Set.Ioo 0 1 ∧ Summable M ∧
           (∀ n, ∀ s ∈ I, ∀ y ∈ U,
-            (clusterSize n : ℝ) * |w' s n| * Real.exp (-dotProduct y fun j ↦ (n j : ℝ)) ≤ M n) ∧
+            |w' s n| * Real.exp (-dotProduct y fun j ↦ (n j : ℝ)) ≤ M n) ∧
           (∀ n, ∀ s ∈ I, ∀ y ∈ U,
-            (clusterSize n : ℝ) ^ 2 * |w s n| *
-              Real.exp (-dotProduct y fun j ↦ (n j : ℝ)) ≤ M n)) ∧
-      (∀ t ∈ Set.Ioo (0 : ℝ) 1,
-        Summable (fun n : Fin 1 → ℕ ↦
-          (clusterSize n : ℝ) *
-            (|w' t n| +
-              |(1 / 2 : ℝ) * (∑ k ∈ clusterBox n, coagKernel A k (n - k) * w t k * w t (n - k)) -
-                dotProduct (fun r ↦ (n r : ℝ)) (A *ᵥ totalMassVec w₀) * w t n|) *
-            Real.exp (-dotProduct (fun _ ↦ (1 : ℝ)) fun j ↦ (n j : ℝ)))) ∧
+            |w s n| * Real.exp (-dotProduct y fun j ↦ (n j : ℝ)) ≤ M n)) ∧
       w (1 / 2) 0 ≠ w₀ 0 ∧
       ¬ IsReducedSmoluchowskiSolution A w₀ w 1 := by
-  intro A w₀ w w'
+  intro A p w₀ w w'
   have hAs : A.IsSymm := by ext i j; fin_cases i; fin_cases j; norm_num [A]
   have hA_pos : ∀ i j : Fin 1, 0 < A i j := fun i j ↦ by
     fin_cases i; fin_cases j; norm_num [A]
+  have hA_nn : ∀ i j : Fin 1, 0 ≤ A i j := fun i j ↦ (hA_pos i j).le
   have hAi : A.IsIrreducible :=
-    (Matrix.isIrreducible_iff_forall_hasAccess fun i j ↦ (hA_pos i j).le).mpr fun i j ↦
+    (Matrix.isIrreducible_iff_forall_hasAccess hA_nn).mpr fun i j ↦
       ⟨1, le_rfl, by simpa using hA_pos i j⟩
+  have hp_pos : ∀ i : Fin 1, 0 < p i := fun i ↦ by fin_cases i; norm_num [p]
+  have hp_nn : ∀ i : Fin 1, 0 ≤ p i := fun i ↦ (hp_pos i).le
+  have hAP : A * Matrix.diagonal p = (1 : Matrix (Fin 1) (Fin 1) ℝ) := by
+    ext i j; fin_cases i; fin_cases j; simp [Matrix.mul_apply, A, p]
+  have hTc : criticalGelationTime A p = 1 := by
+    have hsym : (A * Matrix.diagonal p).IsSymm := by rw [hAP]; exact Matrix.isSymm_one
+    rw [criticalGelationTime_def, hsym.perronRoot_eq_l2OpNorm, hAP]
+    open scoped Matrix.Norms.L2Operator in
+    have h1 : ‖(1 : Matrix (Fin 1) (Fin 1) ℝ)‖ = 1 := by
+      rw [Matrix.l2_opNorm_def]
+      have : (Matrix.toEuclideanLin ≪≫ₗ LinearMap.toContinuousLinearMap)
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) =
+          ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 1)) := by
+        ext x i; simp
+      rw [this, ContinuousLinearMap.norm_id]
+    rw [h1, inv_one]
+  have hw0_nn : ∀ n : Fin 1 → ℕ, 0 ≤ w₀ n := monodisperseInit_nonneg hp_nn
+  have hw0_mass : (∑' n : Fin 1 → ℕ, (clusterSize n : ℝ) * w₀ n) = 1 := by
+    rw [tsum_clusterSize_mul_monodisperseInit]
+    simp [p]
+  have hw0_fin : (Function.support w₀).Finite := finite_support_monodisperseInit p
+  have hw0_ne : (Function.support w₀).Nonempty :=
+    nonempty_support_monodisperseInit (i := 0) (by norm_num [p])
   have hw_nn : ∀ t ∈ Set.Ico (0 : ℝ) 1, ∀ n : Fin 1 → ℕ, 0 ≤ w t n := by
     intro t ht n
     dsimp only [w]
-    split_ifs
-    · exact ht.1
-    · exact le_rfl
-  have hw0 : ∀ n : Fin 1 → ℕ, w 0 n = w₀ n := fun n ↦ by
-    dsimp only [w, w₀]
-    split_ifs <;> rfl
+    have h1 := reducedSmoluchowskiSol_nonneg hA_nn hw0_nn ht.1 n
+    split_ifs <;> linarith [ht.1]
+  have hw0 : ∀ n : Fin 1 → ℕ, w 0 n = w₀ n := fun n ↦ by simp [w]
   have hw_deriv : ∀ n : Fin 1 → ℕ, ∀ t ∈ Set.Ico (0 : ℝ) 1,
       HasDerivWithinAt (fun s ↦ w s n) (w' t n) (Set.Ico 0 1) t := by
     intro n t _
-    dsimp only [w, w']
-    split_ifs
-    · exact (hasDerivAt_id t).hasDerivWithinAt
-    · exact (hasDerivAt_const t (0 : ℝ)).hasDerivWithinAt
-  have hcoagGFVec0 : coagGFVec w = 0 := by
+    have hred := hasDerivAt_reducedSmoluchowskiSol A w₀ n t
+    have hadd : HasDerivAt (fun s : ℝ ↦ if n = 0 then s else 0)
+        (if n = 0 then (1 : ℝ) else 0) t := by
+      by_cases hn0 : n = 0
+      · simp only [hn0, ↓reduceIte]; exact hasDerivAt_id t
+      · simp only [hn0, ↓reduceIte]; exact hasDerivAt_const t (0 : ℝ)
+    exact (hred.add hadd).hasDerivWithinAt
+  have hcoagGFVec_eq : coagGFVec w = coagGFVec (reducedSmoluchowskiSol A w₀) := by
     ext t x i
-    rw [coagGFVec_apply]
-    have hterm0 : ∀ n : Fin 1 → ℕ,
-        (n i : ℝ) * w t n * Real.exp (-dotProduct x fun j ↦ (n j : ℝ)) = 0 := by
-      intro n
-      dsimp only [w]
-      split_ifs with hn0
-      · subst hn0; simp
-      · simp
-    simp_rw [hterm0, tsum_zero]
-    rfl
-  have hmass0 : totalMassVec w₀ = 0 := by
-    ext i
-    simp [totalMassVec_apply, w₀]
+    rw [coagGFVec_apply, coagGFVec_apply]
+    congr 1; ext n
+    by_cases hn0 : n = 0
+    · subst hn0; simp [w]
+    · simp [w, hn0]
+  have hgf_branch : ∀ t ≥ 0, ∀ x i,
+      coagGFVec (reducedSmoluchowskiSol A w₀) t x i = coagBranchingGF A p t x i := by
+    intro t ht x i
+    rw [coagGFVec_apply, coagBranchingGF_apply, coagProgenyPGF_def,
+      ProbabilityTheory.multitypeProgenyPGF_def, ← tsum_mul_left]
+    congr 1; ext n
+    have hmul := mul_reducedSmoluchowskiSol_monodisperse_eq hAs hA_nn hp_nn ht i n
+    rw [hmul, coagProgenyProb_def]
+    have hexp : Real.exp (-dotProduct x fun j ↦ (n j : ℝ)) =
+        ∏ j : Fin 1, Real.exp (-x j) ^ n j := by
+      simp [dotProduct, ← Real.exp_nat_mul]; ring_nf
+    rw [hexp]
+    ring
+  have hcoagGFVec_ne : coagGFVec w (1 / 2) ![1] 0 ≠ 0 := by
+    rw [hcoagGFVec_eq, hgf_branch (1 / 2) (by norm_num), coagBranchingGF_apply]
+    simp only [p, Matrix.cons_val_zero, one_mul, coagProgenyPGF_def,
+      ProbabilityTheory.multitypeProgenyPGF_def]
+    have hterm_pos : 0 < coagProgenyProb A p (1 / 2) 0 ![1] *
+        ∏ j : Fin 1, Real.exp (-(![(1 : ℝ)] j)) ^ (![(1 : ℕ)] j) := by
+      refine mul_pos (coagProgenyProb_pos_of_pos (by norm_num) hAi hp_pos 0
+        (fun l ↦ by fin_cases l; norm_num)) ?_
+      simp [Real.exp_pos]
+    have hsum : Summable (fun n : Fin 1 → ℕ ↦
+        ProbabilityTheory.multitypeProgenyProb (coagOffspringPMF A p (1 / 2)) 0 n *
+          ∏ j : Fin 1, Real.exp (-(![(1 : ℝ)] j)) ^ n j) := by
+      refine ProbabilityTheory.summable_multitypeProgenyPGF _ 0 fun j ↦ ?_
+      fin_cases j
+      rw [abs_of_pos (Real.exp_pos _)]
+      simp [Real.exp_le_one_iff]
+    have hle := hsum.le_tsum (![(1 : ℕ)] : Fin 1 → ℕ) fun n _ ↦ by
+      have hnn := coagProgenyProb_nonneg A p (1 / 2) 0 n
+      rw [coagProgenyProb_def] at hnn
+      exact mul_nonneg hnn
+        (Finset.prod_nonneg fun j _ ↦ pow_nonneg (le_of_lt (Real.exp_pos _)) _)
+    rw [coagProgenyProb_def] at hterm_pos
+    exact ne_of_gt (lt_of_lt_of_le hterm_pos hle)
   have hpde : SolvesCoagulationPDE A (fun _ ↦ totalMassVec w₀) (coagGFVec w)
-      {p : ℝ × (Fin 1 → ℝ) | p.1 ∈ Set.Ioo 0 1 ∧ ∀ j : Fin 1, 0 < p.2 j} := by
-    rw [solvesCoagulationPDE_iff]
-    intro p _
-    refine ⟨0, fun _ ↦ 0, fun i ↦ ?_, fun i ↦ ?_, fun i ↦ ?_⟩
-    · rw [hcoagGFVec0]
-      exact hasDerivAt_const p.1 (0 : ℝ)
-    · rw [hcoagGFVec0]
-      exact hasFDerivAt_const (0 : ℝ) p.2
-    · rw [hcoagGFVec0, hmass0]
-      simp
+      {q : ℝ × (Fin 1 → ℝ) | q.1 ∈ Set.Ioo 0 1 ∧ ∀ j : Fin 1, 0 < q.2 j} := by
+    have hbranch_pde := solvesCoagulationPDE_coagBranchingGF hA_nn hp_nn
+    rw [hTc] at hbranch_pde
+    have hm0 : totalMassVec w₀ = p := by ext i; exact totalMassVec_monodisperseInit p i
+    rw [hm0, hcoagGFVec_eq, solvesCoagulationPDE_iff]
+    rw [solvesCoagulationPDE_iff] at hbranch_pde
+    intro q hq
+    have hq_mem : q ∈ Set.Ioo (0 : ℝ) 1 ×ˢ Set.pi Set.univ fun _ : Fin 1 ↦ Set.Ici 0 :=
+      ⟨hq.1, fun j _ ↦ (hq.2 j).le⟩
+    rcases hbranch_pde q hq_mem with ⟨du_dt, du_dx, hdt, hdx, heq⟩
+    refine ⟨du_dt, du_dx, ?_, ?_, ?_⟩
+    · intro i
+      have hev : (fun s ↦ coagGFVec (reducedSmoluchowskiSol A w₀) s q.2 i) =ᶠ[𝓝 q.1]
+          (fun s ↦ coagBranchingGF A p s q.2 i) := by
+        filter_upwards [isOpen_Ioo.mem_nhds hq.1] with s hs
+        exact hgf_branch s hs.1.le q.2 i
+      exact (hdt i).congr_of_eventuallyEq hev
+    · intro i
+      have hfun : (fun y ↦ coagGFVec (reducedSmoluchowskiSol A w₀) q.1 y i) =
+          (fun y ↦ coagBranchingGF A p q.1 y i) := by
+        ext y; exact hgf_branch q.1 hq.1.1.le y i
+      rw [hfun]; exact hdx i
+    · intro i
+      simpa only [hgf_branch q.1 hq.1.1.le q.2] using heq i
   have hmaj : ∀ t ∈ Set.Ioo (0 : ℝ) 1, ∀ x : Fin 1 → ℝ, (∀ j : Fin 1, 0 < x j) →
       ∃ (I : Set ℝ) (U : Set (Fin 1 → ℝ)) (M : (Fin 1 → ℕ) → ℝ),
         IsOpen I ∧ IsOpen U ∧ t ∈ I ∧ x ∈ U ∧ I ⊆ Set.Ioo 0 1 ∧ Summable M ∧
         (∀ n, ∀ s ∈ I, ∀ y ∈ U,
-          (clusterSize n : ℝ) * |w' s n| * Real.exp (-dotProduct y fun j ↦ (n j : ℝ)) ≤ M n) ∧
+          |w' s n| * Real.exp (-dotProduct y fun j ↦ (n j : ℝ)) ≤ M n) ∧
         (∀ n, ∀ s ∈ I, ∀ y ∈ U,
-          (clusterSize n : ℝ) ^ 2 * |w s n| *
-            Real.exp (-dotProduct y fun j ↦ (n j : ℝ)) ≤ M n) := by
-    intro t ht x _
-    refine ⟨Set.Ioo 0 1, Set.univ, fun _ ↦ 0, isOpen_Ioo, isOpen_univ, ht,
-      Set.mem_univ x, Set.Subset.rfl, summable_zero, fun n s _ y _ ↦ ?_, fun n s _ y _ ↦ ?_⟩
-    · by_cases hn0 : n = 0
-      · subst hn0; simp [clusterSize_zero]
-      · simp [w', hn0]
-    · by_cases hn0 : n = 0
-      · subst hn0; simp [clusterSize_zero]
-      · simp [w, hn0]
-  have hmaj_one : ∀ t ∈ Set.Ioo (0 : ℝ) 1,
-      Summable (fun n : Fin 1 → ℕ ↦
-        (clusterSize n : ℝ) *
-          (|w' t n| +
-            |(1 / 2 : ℝ) * (∑ k ∈ clusterBox n, coagKernel A k (n - k) * w t k * w t (n - k)) -
-              dotProduct (fun r ↦ (n r : ℝ)) (A *ᵥ totalMassVec w₀) * w t n|) *
-          Real.exp (-dotProduct (fun _ ↦ (1 : ℝ)) fun j ↦ (n j : ℝ))) := by
-    intro t _
-    have hzero : ∀ n : Fin 1 → ℕ,
-        (clusterSize n : ℝ) *
-          (|w' t n| +
-            |(1 / 2 : ℝ) * (∑ k ∈ clusterBox n, coagKernel A k (n - k) * w t k * w t (n - k)) -
-              dotProduct (fun r ↦ (n r : ℝ)) (A *ᵥ totalMassVec w₀) * w t n|) *
-          Real.exp (-dotProduct (fun _ ↦ (1 : ℝ)) fun j ↦ (n j : ℝ)) = 0 := by
-      intro n
-      by_cases hn0 : n = 0
-      · subst hn0; simp [clusterSize_zero]
-      · have hgain0 : (∑ k ∈ clusterBox n, coagKernel A k (n - k) * w t k * w t (n - k)) = 0 := by
-          refine Finset.sum_eq_zero fun k _ ↦ ?_
-          by_cases hk0 : k = 0
-          · subst hk0; simp
-          · simp [w, hk0]
-        rw [hgain0]
-        simp [w, w', hn0]
-    simp_rw [hzero]
-    exact summable_zero
-  have hne : w (1 / 2) 0 ≠ w₀ 0 := by norm_num [w, w₀]
+          |w s n| * Real.exp (-dotProduct y fun j ↦ (n j : ℝ)) ≤ M n) := by
+    intro t ht x hx
+    let t₁ : ℝ := (t + 1) / 2
+    let I : Set ℝ := Set.Ioo 0 t₁
+    let ε : ℝ := x 0 / 2
+    have hε : 0 < ε := half_pos (hx 0)
+    let U : Set (Fin 1 → ℝ) := Set.pi Set.univ fun _ : Fin 1 ↦ Set.Ioi ε
+    have hU_open : IsOpen U := isOpen_set_pi Set.finite_univ fun _ _ ↦ isOpen_Ioi
+    have htI : t ∈ I := ⟨ht.1, by dsimp only [t₁]; linarith [ht.2]⟩
+    have hxU : x ∈ U := fun j _ ↦ by
+      fin_cases j
+      exact half_lt_self (hx 0)
+    have hI_sub : I ⊆ Set.Ioo 0 1 := fun s hs ↦
+      ⟨hs.1, lt_trans hs.2 (show t₁ < 1 by dsimp only [t₁]; linarith [ht.2])⟩
+    have ht₁_nn : 0 ≤ t₁ := by dsimp only [t₁]; linarith [ht.1]
+    obtain ⟨C, hC_nn, hC⟩ := abs_deriv_coagProgenyClosedForm_le hA_nn hp_nn ht₁_nn
+    let M : (Fin 1 → ℕ) → ℝ := fun n ↦
+      (C + 1) * ((clusterSize n : ℝ) + 1) * Real.exp (-ε * (clusterSize n : ℝ))
+    have hM : Summable M :=
+      (((summable_clusterSize_pow_mul_exp_neg (m := 1) 1 hε).add
+        (summable_clusterSize_pow_mul_exp_neg (m := 1) 0 hε)).mul_left (C + 1)).congr
+        fun n ↦ by dsimp only [M]; ring
+    have hexp_le : ∀ y ∈ U, ∀ n : Fin 1 → ℕ,
+        Real.exp (-dotProduct y fun j ↦ (n j : ℝ)) ≤ Real.exp (-ε * (clusterSize n : ℝ)) := by
+      intro y hy n
+      refine Real.exp_le_exp.mpr ?_
+      have hdot : ε * (clusterSize n : ℝ) ≤ dotProduct y fun j ↦ (n j : ℝ) := by
+        rw [clusterSize_apply, dotProduct, Nat.cast_sum, Finset.mul_sum]
+        refine Finset.sum_le_sum fun j _ ↦ ?_
+        have hyj : ε ≤ y j := (hy j (Set.mem_univ j)).le
+        exact mul_le_mul_of_nonneg_right hyj (Nat.cast_nonneg _)
+      linarith
+    refine ⟨I, U, M, isOpen_Ioo, hU_open, htI, hxU, hI_sub, hM, fun n s hs y hy ↦ ?_,
+        fun n s hs y hy ↦ ?_⟩
+    · have hw'_le : |w' s n| ≤ (C + 1) * ((clusterSize n : ℝ) + 1) := by
+        by_cases hn0 : n = 0
+        · subst hn0
+          have hbox0 : (∑ k ∈ clusterBox (0 : Fin 1 → ℕ),
+              coagKernel A k (0 - k) * reducedSmoluchowskiSol A w₀ s k *
+                reducedSmoluchowskiSol A w₀ s (0 - k)) = 0 := by
+            refine Finset.sum_eq_zero fun k hk ↦ ?_
+            have hk0 : k = 0 := funext fun j ↦ Nat.eq_zero_of_le_zero (mem_clusterBox_iff.mp hk j)
+            simp [hk0]
+          have hw'0 : w' s 0 = 1 := by simp [w', hbox0]
+          rw [hw'0, abs_one, clusterSize_zero, Nat.cast_zero, zero_add, mul_one]
+          linarith
+        · have hn_pos : 0 < n 0 :=
+            Nat.pos_of_ne_zero fun h0 ↦ hn0 (funext fun j ↦ by fin_cases j; exact h0)
+          have hred_eq : ∀ τ ∈ I, reducedSmoluchowskiSol A w₀ τ n =
+              (p 0 / (n 0 : ℝ)) * coagProgenyClosedForm A p τ 0 n := by
+            intro τ hτ
+            rw [reducedSmoluchowskiSol_monodisperse_eq_coagProgenyProb_of_nonneg
+              hAs hA_nn hp_nn hτ.1.le hn_pos,
+              coagProgenyProb_eq_closedForm hτ.1.le hA_nn hp_nn]
+          have hd_closed : HasDerivAt
+              (fun τ ↦ (p 0 / (n 0 : ℝ)) * coagProgenyClosedForm A p τ 0 n)
+              ((p 0 / (n 0 : ℝ)) * deriv (fun τ ↦ coagProgenyClosedForm A p τ 0 n) s) s :=
+            ((analyticOnNhd_coagProgenyClosedForm A p 0 n s
+              (Set.mem_univ s)).differentiableAt.hasDerivAt).const_mul _
+          have hd_red : HasDerivAt (fun τ ↦ reducedSmoluchowskiSol A w₀ τ n) (w' s n) s := by
+            simpa [w', hn0] using hasDerivAt_reducedSmoluchowskiSol A w₀ n s
+          have hd_eq : HasDerivAt (fun τ ↦ reducedSmoluchowskiSol A w₀ τ n)
+              ((p 0 / (n 0 : ℝ)) * deriv (fun τ ↦ coagProgenyClosedForm A p τ 0 n) s) s :=
+            hd_closed.congr_of_eventuallyEq
+              (Filter.eventually_of_mem (isOpen_Ioo.mem_nhds hs) hred_eq)
+          have hw'eq : w' s n =
+              (p 0 / (n 0 : ℝ)) * deriv (fun τ ↦ coagProgenyClosedForm A p τ 0 n) s :=
+            hd_red.unique hd_eq
+          rw [hw'eq, abs_mul, abs_of_nonneg (div_nonneg (hp_nn 0) (Nat.cast_nonneg _))]
+          have hn1 : (1 : ℝ) ≤ (n 0 : ℝ) := by exact_mod_cast hn_pos
+          have hp_le : p 0 / (n 0 : ℝ) ≤ 1 := by
+            rw [div_le_one (by positivity)]; simp only [p, Matrix.cons_val_zero]; exact hn1
+          have hder := hC 0 n s ⟨hs.1.le, hs.2.le⟩
+          calc
+            p 0 / (n 0 : ℝ) * |deriv (fun τ ↦ coagProgenyClosedForm A p τ 0 n) s|
+              ≤ 1 * (C * (clusterSize n : ℝ)) :=
+                mul_le_mul hp_le hder (abs_nonneg _) zero_le_one
+            _ ≤ (C + 1) * ((clusterSize n : ℝ) + 1) := by
+                nlinarith [Nat.cast_nonneg (α := ℝ) (clusterSize n)]
+      calc
+        |w' s n| * Real.exp (-dotProduct y fun j ↦ (n j : ℝ))
+          ≤ ((C + 1) * ((clusterSize n : ℝ) + 1)) * Real.exp (-ε * (clusterSize n : ℝ)) :=
+            mul_le_mul hw'_le (hexp_le y hy n) (Real.exp_pos _).le (by positivity)
+        _ = M n := rfl
+    · have hw_le : |w s n| ≤ (C + 1) * ((clusterSize n : ℝ) + 1) := by
+        have hw_le_one : |w s n| ≤ 1 := by
+          by_cases hn0 : n = 0
+          · subst hn0
+            have hw0_eq : w s 0 = s := by simp [w, w₀]
+            rw [hw0_eq, abs_of_pos hs.1]
+            exact (hI_sub hs).2.le
+          · have hn_pos : 0 < n 0 :=
+              Nat.pos_of_ne_zero fun h0 ↦ hn0 (funext fun j ↦ by fin_cases j; exact h0)
+            have hwnn : 0 ≤ w s n := hw_nn s ⟨hs.1.le, (hI_sub hs).2⟩ n
+            have hw_eq : w s n = (p 0 / (n 0 : ℝ)) * coagProgenyProb A p s 0 n := by
+              simp only [w, hn0, ↓reduceIte, add_zero]
+              exact reducedSmoluchowskiSol_monodisperse_eq_coagProgenyProb_of_nonneg
+                hAs hA_nn hp_nn hs.1.le hn_pos
+            rw [abs_of_nonneg hwnn, hw_eq]
+            have hn1 : (1 : ℝ) ≤ (n 0 : ℝ) := by exact_mod_cast hn_pos
+            have hp_le : p 0 / (n 0 : ℝ) ≤ 1 := by
+              rw [div_le_one (by positivity)]; simp only [p, Matrix.cons_val_zero]; exact hn1
+            exact (mul_le_mul hp_le (coagProgenyProb_le_one A p s 0 n)
+              (coagProgenyProb_nonneg A p s 0 n) zero_le_one).trans_eq (mul_one _)
+        have hge1 : 1 ≤ (C + 1) * ((clusterSize n : ℝ) + 1) := by
+          nlinarith [Nat.cast_nonneg (α := ℝ) (clusterSize n)]
+        exact hw_le_one.trans hge1
+      calc
+        |w s n| * Real.exp (-dotProduct y fun j ↦ (n j : ℝ))
+          ≤ ((C + 1) * ((clusterSize n : ℝ) + 1)) * Real.exp (-ε * (clusterSize n : ℝ)) :=
+            mul_le_mul hw_le (hexp_le y hy n) (Real.exp_pos _).le (by positivity)
+        _ = M n := rfl
+  have hne : w (1 / 2) 0 ≠ w₀ 0 := by
+    simp [w, w₀]
   have hnot_red : ¬ IsReducedSmoluchowskiSolution A w₀ w 1 := by
     intro hred
-    have hd_sol := (((isReducedSmoluchowskiSolution_iff A w₀ w 1).mp hred).2 0 (1 / 2)
-      (by constructor <;> norm_num)).hasDerivAt (Ico_mem_nhds (by norm_num) (by norm_num))
-    have hsum0 : (∑ k ∈ clusterBox (0 : Fin 1 → ℕ),
-        coagKernel A k (0 - k) * w (1 / 2) k * w (1 / 2) (0 - k)) = 0 := by
-      refine Finset.sum_eq_zero fun k hk ↦ ?_
-      have hk0 : k = 0 := funext fun j ↦ Nat.eq_zero_of_le_zero (mem_clusterBox_iff.mp hk j)
-      simp [hk0]
-    simp only [w, ↓reduceIte, hsum0, mul_zero, hmass0, Matrix.mulVec_zero,
-      dotProduct_zero, zero_mul, sub_self] at hd_sol
-    exact one_ne_zero ((hasDerivAt_id (1 / 2 : ℝ)).unique hd_sol)
-  exact ⟨hAs, hAi, hA_pos, hw_nn, hw0, hw_deriv, hcoagGFVec0, hpde, hmaj, hmaj_one,
-    hne, hnot_red⟩
+    have heq := eq_reducedSmoluchowskiSol_of_Ico hred 0 (t := 1 / 2) (by norm_num)
+    simp [w] at heq
+  exact ⟨hAs, hAi, hA_pos, hw0_nn, hw0_mass, hw0_fin, hw0_ne, hw_nn, hw0, hw_deriv,
+    hcoagGFVec_ne, hpde, hmaj, hne, hnot_red⟩
 
 end ZeroModeCounterexample
 

@@ -11,8 +11,6 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.Benders.Basic
-public import PaperLib.Optimization.PiecewiseLinear.BoxMinCost
 public import Papers.arxiv_2407_14124.DCPowerFlow
 
 import Mathlib.Tactic.FinCases
@@ -47,18 +45,17 @@ concrete radial-separation feasibility witnesses under standard Lean axioms.
 
 ## Source correspondence
 
-Formalizes Section II, Subsection III-A (`\label{ssec:SCOPF}`,
-Eqs. (1a)--(1f) and (2a)--(2e)), radial separation load shedding in Subsection III-C (p. 4), and
-the three-variant SCOPF/P-SCOPF/C-SCOPF definitions in Section IV (p. 4) of Matias Vistnes,
-Vijay Venu Vadlamudi, and Oddbjørn Gjerde, `arXiv:2407.14124v1`.
+Formalizes Section II, Subsection III-A (Eqs. (1a)--(1f) and (2)--(6)), radial separation load
+shedding in Subsection III-C (p. 4), and the three-variant SCOPF/P-SCOPF/C-SCOPF definitions in
+Section IV (p. 4) of Matias Vistnes, Vijay Venu Vadlamudi, and Oddbjørn Gjerde,
+`arXiv:2407.14124v1`.
 
 ## Formalization Notes
 
-- In `arXiv:2407.14124v1`, Eq. (2a) expresses net nodal injection as
+- In `arXiv:2407.14124v1`, Eq. (2) expresses net nodal injection as
   $\bm{u}_g - (\bm{\overline{h}}_d - \bm{u}_d)$, where $\bm{\overline{h}}_d$ is nominal demand and
   $\bm{u}_d$ is load shedding (so served demand is $\bm{\overline{h}}_d - \bm{u}_d$). Immediately
-  below, the scalar power-balance equation (unnumbered second line of `\eqref{eq:SCOPF_phi}`,
-  referred to as Eq. (2b)) writes $\sum_{g \in \mathcal{G}} u_g - \sum_{d \in \mathcal{D}} u_d = 0$,
+  below, Eq. (3) writes $\sum_{g \in \mathcal{G}} u_g - \sum_{d \in \mathcal{D}} u_d = 0$,
   omitting $\bm{\overline{h}}_d$. On `twoBusGrid` with positive nominal demand and zero load
   shedding (`u_d = 0`), literal $\sum_g u_g - \sum_d u_d = 0$ forces $u_g = 0$, giving nonzero
   total nodal injection $-\sum_d \overline{h}_d < 0$ for which no DC voltage angle vector exists
@@ -68,7 +65,7 @@ Vijay Venu Vadlamudi, and Oddbjørn Gjerde, `arXiv:2407.14124v1`.
   reference-connected grid (`exists_dcAngles_iff_isPowerBalanced`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -82,7 +79,7 @@ variable {V E Gen Dem : Type*}
 
 /-- Policy load-shedding cap $\Gamma = \gamma \sum_{d \in \mathcal{D}} \overline{h}_d^0$ defined as
 a fraction `γ` of total system nominal demand. -/
-def fractionalLoadShedCap [Fintype Dem] (γ : ℝ) (demand : Dem → ℝ) : ℝ :=
+@[expose] def fractionalLoadShedCap [Fintype Dem] (γ : ℝ) (demand : Dem → ℝ) : ℝ :=
   γ * ∑ d : Dem, demand d
 theorem fractionalLoadShedCap_def [Fintype Dem] (γ : ℝ) (demand : Dem → ℝ) :
     fractionalLoadShedCap γ demand = γ * ∑ d : Dem, demand d := rfl
@@ -103,7 +100,7 @@ theorem fractionalLoadShedCap_le_sum_demand [Fintype Dem] {γ : ℝ} {demand : D
 /-- Net nodal active power injection vector $\bm{P} = C_{\mathcal{G}} \bm{u}_g -
 C_{\mathcal{D}} (\bm{\overline{h}}_d - \bm{u}_d)$ mapping unit generation `u_g` and load shedding
 `u_d` to buses `V`. -/
-def nodalInjection [Fintype Gen] [Fintype Dem] [DecidableEq V] (genBus : Gen → V)
+@[expose] def nodalInjection [Fintype Gen] [Fintype Dem] [DecidableEq V] (genBus : Gen → V)
     (demBus : Dem → V) (demand : Dem → ℝ) (u_g : Gen → ℝ) (u_d : Dem → ℝ) : V → ℝ :=
   ElectricalNetwork.assignmentMatrix genBus *ᵥ u_g -
     ElectricalNetwork.assignmentMatrix demBus *ᵥ (demand - u_d)
@@ -140,7 +137,7 @@ theorem sum_nodalInjection [Fintype V] [Fintype Gen] [Fintype Dem] [DecidableEq 
 
 /-- System-wide active power balance: total generation equals total served load
 $\sum_{g \in \mathcal{G}} u_g = \sum_{d \in \mathcal{D}} (\overline{h}_d - u_d)$. -/
-def IsPowerBalanced [Fintype Gen] [Fintype Dem] (demand : Dem → ℝ) (u_g : Gen → ℝ)
+@[expose] def IsPowerBalanced [Fintype Gen] [Fintype Dem] (demand : Dem → ℝ) (u_g : Gen → ℝ)
     (u_d : Dem → ℝ) : Prop :=
   ∑ g : Gen, u_g g = ∑ d : Dem, (demand d - u_d d)
 theorem IsPowerBalanced_def [Fintype Gen] [Fintype Dem] (demand : Dem → ℝ) (u_g : Gen → ℝ)
@@ -220,6 +217,7 @@ theorem literalEq2b_not_solvable_twoBusGrid :
 /-- Unified post-contingency effective PTDF matrix on `E × V`: uses `G.contPTDFMatrix l` when the
 post-contingency network remains connected to `G.refBus`, and `G.contLineSusceptance l *
 G.liftedInvSusceptanceMatrix` under single-outage radial separation. -/
+@[expose]
 noncomputable def effectivePostPTDFMatrix [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (G : PowerGrid V E) (l : E) : Matrix E V ℝ :=
   @ite _ (G.IsPostRefConnected l) (Classical.propDecidable _) (G.contPTDFMatrix l)
@@ -249,7 +247,7 @@ theorem effectivePostPTDFMatrix_of_not_isPostRefConnected [Fintype V] [Fintype E
     fun hp ↦ absurd hp h
 
 /-- Unified linear post-contingency branch-flow map `effectivePostPTDFMatrix G l *ᵥ P_inj`. -/
-noncomputable def postBranchFlows [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+@[expose] noncomputable def postBranchFlows [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (G : PowerGrid V E) (l : E) (P_inj : V → ℝ) : E → ℝ :=
   effectivePostPTDFMatrix G l *ᵥ P_inj
 theorem postBranchFlows_def [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
@@ -278,13 +276,13 @@ theorem postBranchFlows_of_not_isPostRefConnected [Fintype V] [Fintype E] [Decid
 theorem postBranchFlows_add [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (G : PowerGrid V E) (l : E) (P₁ P₂ : V → ℝ) :
     postBranchFlows G l (P₁ + P₂) = postBranchFlows G l P₁ + postBranchFlows G l P₂ := by
-  rw [postBranchFlows_def, Matrix.mulVec_add]; rfl
+  rw [postBranchFlows_def G, Matrix.mulVec_add]; rfl
 
 /-- Linearity of `postBranchFlows` under scalar multiplication. -/
 theorem postBranchFlows_smul [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (G : PowerGrid V E) (l : E) (c : ℝ) (P_inj : V → ℝ) :
     postBranchFlows G l (c • P_inj) = c • postBranchFlows G l P_inj := by
-  rw [postBranchFlows_def, Matrix.mulVec_smul]; rfl
+  rw [postBranchFlows_def G, Matrix.mulVec_smul]; rfl
 
 /-- Unified post-contingency DC solvability theorem: on any reference-connected grid `G`, if
 `P_inj` is balanced (`∑ v, P_inj v = 0`) and vanishes on every bus disconnected from `G.refBus`
@@ -386,7 +384,7 @@ structure CSCOPFParams (V E Gen Dem K : Type*) where
 /-- Physical well-formedness of `CSCOPFParams`: reference-bus connectivity of `P.grid` together
 with nonnegativity of probabilities, costs, capacities, demands, thermal limits, ramping bounds,
 and load-shedding caps. -/
-def IsWellFormedParams {V E Gen Dem K : Type*} (P : CSCOPFParams V E Gen Dem K) : Prop :=
+@[expose] def IsWellFormedParams {V E Gen Dem K : Type*} (P : CSCOPFParams V E Gen Dem K) : Prop :=
   P.grid.IsRefConnected ∧
     (∀ g, 0 ≤ P.genCost g) ∧ (∀ d, 0 ≤ P.vollPre d) ∧ (∀ k, 0 ≤ P.prob k) ∧
     (∀ k g, 0 ≤ P.redispatchCostShort k g) ∧ (∀ k g, 0 ≤ P.redispatchCostLong k g) ∧
@@ -408,7 +406,7 @@ theorem IsWellFormedParams_def {V E Gen Dem K : Type*} (P : CSCOPFParams V E Gen
         (∀ k g, 0 ≤ P.rampLimitShort k g) ∧ (∀ k g, 0 ≤ P.rampLimitLong k g) ∧
         0 ≤ P.maxLoadShedBase ∧
         (∀ k, 0 ≤ P.maxLoadShedShort k) ∧ (∀ k, 0 ≤ P.maxLoadShedLong k)) := rfl
-@[simp, grind =] theorem isWellFormedParams_iff {V E Gen Dem K : Type*}
+@[grind =] theorem isWellFormedParams_iff {V E Gen Dem K : Type*}
     (P : CSCOPFParams V E Gen Dem K) :
     IsWellFormedParams P ↔
       P.grid.IsRefConnected ∧
@@ -446,7 +444,7 @@ section AlgebraAndTopology
 variable {Gen Dem K : Type*}
 
 /-- Canonical 6-tuple product projection of `CSCOPFSchedule`. -/
-def toTuple (s : CSCOPFSchedule Gen Dem K) :
+@[expose] def toTuple (s : CSCOPFSchedule Gen Dem K) :
     (Gen → ℝ) × (Dem → ℝ) × (K → Gen → ℝ) × (K → Dem → ℝ) × (K → Gen → ℝ) × (K → Dem → ℝ) :=
   (s.genBase, s.shedBase, s.genDeltaShort, s.shedShort, s.genDeltaLong, s.shedLong)
 theorem toTuple_def (s : CSCOPFSchedule Gen Dem K) :
@@ -457,7 +455,7 @@ theorem toTuple_def (s : CSCOPFSchedule Gen Dem K) :
       (s.genBase, s.shedBase, s.genDeltaShort, s.shedShort, s.genDeltaLong, s.shedLong) := rfl
 
 /-- Inverse constructor from a 6-tuple of component functions to `CSCOPFSchedule`. -/
-def ofTuple
+@[expose] def ofTuple
     (t : (Gen → ℝ) × (Dem → ℝ) × (K → Gen → ℝ) × (K → Dem → ℝ) × (K → Gen → ℝ) × (K → Dem → ℝ)) :
     CSCOPFSchedule Gen Dem K :=
   ⟨t.1, t.2.1, t.2.2.1, t.2.2.2.1, t.2.2.2.2.1, t.2.2.2.2.2⟩
@@ -472,7 +470,7 @@ theorem ofTuple_toTuple (s : CSCOPFSchedule Gen Dem K) :
 
 /-- Injectivity of `toTuple`. -/
 theorem toTuple_injective : Function.Injective (toTuple : CSCOPFSchedule Gen Dem K → _) :=
-  fun a b h ↦ by cases a; cases b; cases h; rfl
+  fun a b (h : toTuple a = toTuple b) ↦ by cases a; cases b; cases h; rfl
 
 instance : Zero (CSCOPFSchedule Gen Dem K) := ⟨⟨0, 0, 0, 0, 0, 0⟩⟩
 instance : Add (CSCOPFSchedule Gen Dem K) :=
@@ -532,7 +530,7 @@ instance : TopologicalSpace (CSCOPFSchedule Gen Dem K) :=
 
 /-- Continuous linear equivalence between `CSCOPFSchedule Gen Dem K` and the 6-fold product of
 component function spaces. -/
-def tupleCLE :
+@[expose] def tupleCLE :
     CSCOPFSchedule Gen Dem K ≃L[ℝ]
       (Gen → ℝ) × (Dem → ℝ) × (K → Gen → ℝ) × (K → Dem → ℝ) × (K → Gen → ℝ) × (K → Dem → ℝ) where
   toFun := toTuple
@@ -551,31 +549,37 @@ instance : T2Space (CSCOPFSchedule Gen Dem K) :=
 /-- Continuity of `genBase`. -/
 @[fun_prop] theorem continuous_genBase :
     Continuous (genBase : CSCOPFSchedule Gen Dem K → Gen → ℝ) :=
-  continuous_fst.comp (continuous_induced_dom (f := toTuple))
+  show Continuous (genBase : CSCOPFSchedule Gen Dem K → Gen → ℝ) from
+    continuous_fst.comp (continuous_induced_dom (f := toTuple))
 /-- Continuity of `shedBase`. -/
 @[fun_prop] theorem continuous_shedBase :
     Continuous (shedBase : CSCOPFSchedule Gen Dem K → Dem → ℝ) :=
-  continuous_fst.comp (continuous_snd.comp (continuous_induced_dom (f := toTuple)))
+  show Continuous (shedBase : CSCOPFSchedule Gen Dem K → Dem → ℝ) from
+    continuous_fst.comp (continuous_snd.comp (continuous_induced_dom (f := toTuple)))
 /-- Continuity of `genDeltaShort`. -/
 @[fun_prop] theorem continuous_genDeltaShort :
     Continuous (genDeltaShort : CSCOPFSchedule Gen Dem K → K → Gen → ℝ) :=
-  continuous_fst.comp
-    (continuous_snd.comp (continuous_snd.comp (continuous_induced_dom (f := toTuple))))
+  show Continuous (genDeltaShort : CSCOPFSchedule Gen Dem K → K → Gen → ℝ) from
+    continuous_fst.comp
+      (continuous_snd.comp (continuous_snd.comp (continuous_induced_dom (f := toTuple))))
 /-- Continuity of `shedShort`. -/
 @[fun_prop] theorem continuous_shedShort :
     Continuous (shedShort : CSCOPFSchedule Gen Dem K → K → Dem → ℝ) :=
-  continuous_fst.comp (continuous_snd.comp
-    (continuous_snd.comp (continuous_snd.comp (continuous_induced_dom (f := toTuple)))))
+  show Continuous (shedShort : CSCOPFSchedule Gen Dem K → K → Dem → ℝ) from
+    continuous_fst.comp (continuous_snd.comp
+      (continuous_snd.comp (continuous_snd.comp (continuous_induced_dom (f := toTuple)))))
 /-- Continuity of `genDeltaLong`. -/
 @[fun_prop] theorem continuous_genDeltaLong :
     Continuous (genDeltaLong : CSCOPFSchedule Gen Dem K → K → Gen → ℝ) :=
-  continuous_fst.comp (continuous_snd.comp (continuous_snd.comp
-    (continuous_snd.comp (continuous_snd.comp (continuous_induced_dom (f := toTuple))))))
+  show Continuous (genDeltaLong : CSCOPFSchedule Gen Dem K → K → Gen → ℝ) from
+    continuous_fst.comp (continuous_snd.comp (continuous_snd.comp
+      (continuous_snd.comp (continuous_snd.comp (continuous_induced_dom (f := toTuple))))))
 /-- Continuity of `shedLong`. -/
 @[fun_prop] theorem continuous_shedLong :
     Continuous (shedLong : CSCOPFSchedule Gen Dem K → K → Dem → ℝ) :=
-  continuous_snd.comp (continuous_snd.comp (continuous_snd.comp
-    (continuous_snd.comp (continuous_snd.comp (continuous_induced_dom (f := toTuple))))))
+  show Continuous (shedLong : CSCOPFSchedule Gen Dem K → K → Dem → ℝ) from
+    continuous_snd.comp (continuous_snd.comp (continuous_snd.comp
+      (continuous_snd.comp (continuous_snd.comp (continuous_induced_dom (f := toTuple))))))
 
 end AlgebraAndTopology
 
@@ -586,7 +590,7 @@ section FormulationDefs
 variable {V E Gen Dem K : Type*}
 
 /-- Projection of `s` onto its pre-contingency dispatch with zero post-contingency adjustments. -/
-def zeroRecourseSchedule (s : CSCOPFSchedule Gen Dem K) : CSCOPFSchedule Gen Dem K :=
+@[expose] def zeroRecourseSchedule (s : CSCOPFSchedule Gen Dem K) : CSCOPFSchedule Gen Dem K :=
   ⟨s.genBase, s.shedBase, 0, 0, 0, 0⟩
 theorem zeroRecourseSchedule_def (s : CSCOPFSchedule Gen Dem K) :
     zeroRecourseSchedule s = ⟨s.genBase, s.shedBase, 0, 0, 0, 0⟩ := rfl
@@ -604,12 +608,12 @@ theorem zeroRecourseSchedule_def (s : CSCOPFSchedule Gen Dem K) :
     (zeroRecourseSchedule s).shedLong = 0 := rfl
 
 /-- Predicate stating that all post-contingency adjustments of `s` vanish identically. -/
-def IsZeroRecourse (s : CSCOPFSchedule Gen Dem K) : Prop :=
+@[expose] def IsZeroRecourse (s : CSCOPFSchedule Gen Dem K) : Prop :=
   s.genDeltaShort = 0 ∧ s.shedShort = 0 ∧ s.genDeltaLong = 0 ∧ s.shedLong = 0
 theorem IsZeroRecourse_def (s : CSCOPFSchedule Gen Dem K) :
     IsZeroRecourse s =
       (s.genDeltaShort = 0 ∧ s.shedShort = 0 ∧ s.genDeltaLong = 0 ∧ s.shedLong = 0) := rfl
-@[simp, grind =] theorem isZeroRecourse_iff (s : CSCOPFSchedule Gen Dem K) :
+@[grind =] theorem isZeroRecourse_iff (s : CSCOPFSchedule Gen Dem K) :
     IsZeroRecourse s ↔
       s.genDeltaShort = 0 ∧ s.shedShort = 0 ∧ s.genDeltaLong = 0 ∧ s.shedLong = 0 := Iff.rfl
 
@@ -618,7 +622,7 @@ theorem isZeroRecourse_zeroRecourseSchedule (s : CSCOPFSchedule Gen Dem K) :
     IsZeroRecourse (zeroRecourseSchedule s) := ⟨rfl, rfl, rfl, rfl⟩
 
 /-- Pre-contingency nodal active power injection vector of schedule `s`. -/
-def baseNodalInjection [Fintype Gen] [Fintype Dem] [DecidableEq V]
+@[expose] def baseNodalInjection [Fintype Gen] [Fintype Dem] [DecidableEq V]
     (P : CSCOPFParams V E Gen Dem K) (s : CSCOPFSchedule Gen Dem K) : V → ℝ :=
   nodalInjection P.genBus P.demBus P.demand s.genBase s.shedBase
 theorem baseNodalInjection_def [Fintype Gen] [Fintype Dem] [DecidableEq V]
@@ -630,7 +634,7 @@ theorem baseNodalInjection_def [Fintype Gen] [Fintype Dem] [DecidableEq V]
   rfl
 
 /-- Short-term post-contingency nodal active power injection vector in contingency `k`. -/
-def shortNodalInjection [Fintype Gen] [Fintype Dem] [DecidableEq V]
+@[expose] def shortNodalInjection [Fintype Gen] [Fintype Dem] [DecidableEq V]
     (P : CSCOPFParams V E Gen Dem K) (s : CSCOPFSchedule Gen Dem K) (k : K) : V → ℝ :=
   nodalInjection P.genBus P.demBus P.demand (s.genBase + s.genDeltaShort k)
     (s.shedBase + s.shedShort k)
@@ -646,7 +650,7 @@ theorem shortNodalInjection_def [Fintype Gen] [Fintype Dem] [DecidableEq V]
         (s.shedBase + s.shedShort k) v := rfl
 
 /-- Long-term post-contingency nodal active power injection vector in contingency `k`. -/
-def longNodalInjection [Fintype Gen] [Fintype Dem] [DecidableEq V]
+@[expose] def longNodalInjection [Fintype Gen] [Fintype Dem] [DecidableEq V]
     (P : CSCOPFParams V E Gen Dem K) (s : CSCOPFSchedule Gen Dem K) (k : K) : V → ℝ :=
   nodalInjection P.genBus P.demBus P.demand (s.genBase + s.genDeltaLong k)
     (s.shedBase + s.shedLong k)
@@ -662,7 +666,7 @@ theorem longNodalInjection_def [Fintype Gen] [Fintype Dem] [DecidableEq V]
         (s.shedBase + s.shedLong k) v := rfl
 
 /-- Pre-contingency branch active power flows `P.grid.ptdfMatrix *ᵥ baseNodalInjection P s`. -/
-noncomputable def baseBranchFlows [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
+@[expose] noncomputable def baseBranchFlows [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
     [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K)
     (s : CSCOPFSchedule Gen Dem K) : E → ℝ :=
   P.grid.ptdfMatrix *ᵥ baseNodalInjection P s
@@ -675,7 +679,7 @@ theorem baseBranchFlows_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] 
     baseBranchFlows P s l = (P.grid.ptdfMatrix *ᵥ baseNodalInjection P s) l := rfl
 
 /-- Short-term post-contingency branch active power flows in contingency `k`. -/
-noncomputable def shortBranchFlows [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
+@[expose] noncomputable def shortBranchFlows [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
     [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K)
     (s : CSCOPFSchedule Gen Dem K) (k : K) : E → ℝ :=
   postBranchFlows P.grid (P.outageBranch k) (shortNodalInjection P s k)
@@ -690,7 +694,7 @@ theorem shortBranchFlows_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
       postBranchFlows P.grid (P.outageBranch k) (shortNodalInjection P s k) l := rfl
 
 /-- Long-term post-contingency branch active power flows in contingency `k`. -/
-noncomputable def longBranchFlows [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
+@[expose] noncomputable def longBranchFlows [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
     [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K)
     (s : CSCOPFSchedule Gen Dem K) (k : K) : E → ℝ :=
   postBranchFlows P.grid (P.outageBranch k) (longNodalInjection P s k)
@@ -706,7 +710,7 @@ theorem longBranchFlows_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] 
 
 /-- Pre-contingency operational cost (generation cost plus pre-contingency cost of energy not
 served). -/
-def baseCost [Fintype Gen] [Fintype Dem] (P : CSCOPFParams V E Gen Dem K)
+@[expose] def baseCost [Fintype Gen] [Fintype Dem] (P : CSCOPFParams V E Gen Dem K)
     (s : CSCOPFSchedule Gen Dem K) : ℝ :=
   ∑ g : Gen, P.genCost g * s.genBase g + ∑ d : Dem, P.vollPre d * s.shedBase d
 theorem baseCost_def [Fintype Gen] [Fintype Dem] (P : CSCOPFParams V E Gen Dem K)
@@ -719,7 +723,7 @@ theorem baseCost_def [Fintype Gen] [Fintype Dem] (P : CSCOPFParams V E Gen Dem K
   rfl
 
 /-- Short-term post-contingency energy not served (ENS) in contingency `k`. -/
-def shortTermENS [Fintype Dem] (s : CSCOPFSchedule Gen Dem K) (k : K) : ℝ :=
+@[expose] def shortTermENS [Fintype Dem] (s : CSCOPFSchedule Gen Dem K) (k : K) : ℝ :=
   ∑ d : Dem, s.shedShort k d
 theorem shortTermENS_def [Fintype Dem] (s : CSCOPFSchedule Gen Dem K) (k : K) :
     shortTermENS s k = ∑ d : Dem, s.shedShort k d := rfl
@@ -727,7 +731,7 @@ theorem shortTermENS_def [Fintype Dem] (s : CSCOPFSchedule Gen Dem K) (k : K) :
     shortTermENS s k = ∑ d : Dem, s.shedShort k d := rfl
 
 /-- Long-term post-contingency energy not served (ENS) in contingency `k`. -/
-def longTermENS [Fintype Dem] (s : CSCOPFSchedule Gen Dem K) (k : K) : ℝ :=
+@[expose] def longTermENS [Fintype Dem] (s : CSCOPFSchedule Gen Dem K) (k : K) : ℝ :=
   ∑ d : Dem, s.shedLong k d
 theorem longTermENS_def [Fintype Dem] (s : CSCOPFSchedule Gen Dem K) (k : K) :
     longTermENS s k = ∑ d : Dem, s.shedLong k d := rfl
@@ -735,7 +739,7 @@ theorem longTermENS_def [Fintype Dem] (s : CSCOPFSchedule Gen Dem K) (k : K) :
     longTermENS s k = ∑ d : Dem, s.shedLong k d := rfl
 
 /-- Short-term post-contingency corrective cost in contingency `k`. -/
-def stageCorrectiveCostShort [Fintype Gen] [Fintype Dem] (P : CSCOPFParams V E Gen Dem K)
+@[expose] def stageCorrectiveCostShort [Fintype Gen] [Fintype Dem] (P : CSCOPFParams V E Gen Dem K)
     (s : CSCOPFSchedule Gen Dem K) (k : K) : ℝ :=
   ∑ g : Gen, P.redispatchCostShort k g * |s.genDeltaShort k g| +
     ∑ d : Dem, P.vollShort k d * s.shedShort k d
@@ -751,7 +755,7 @@ theorem stageCorrectiveCostShort_def [Fintype Gen] [Fintype Dem] (P : CSCOPFPara
         ∑ d : Dem, P.vollShort k d * s.shedShort k d := rfl
 
 /-- Long-term post-contingency corrective cost in contingency `k`. -/
-def stageCorrectiveCostLong [Fintype Gen] [Fintype Dem] (P : CSCOPFParams V E Gen Dem K)
+@[expose] def stageCorrectiveCostLong [Fintype Gen] [Fintype Dem] (P : CSCOPFParams V E Gen Dem K)
     (s : CSCOPFSchedule Gen Dem K) (k : K) : ℝ :=
   ∑ g : Gen, P.redispatchCostLong k g * |s.genDeltaLong k g| +
     ∑ d : Dem, P.vollLong k d * s.shedLong k d
@@ -767,6 +771,7 @@ theorem stageCorrectiveCostLong_def [Fintype Gen] [Fintype Dem] (P : CSCOPFParam
         ∑ d : Dem, P.vollLong k d * s.shedLong k d := rfl
 
 /-- Probability-weighted expected post-contingency recourse cost across all contingencies `K`. -/
+@[expose]
 def expectedRecourseCost [Fintype Gen] [Fintype Dem] [Fintype K] (P : CSCOPFParams V E Gen Dem K)
     (s : CSCOPFSchedule Gen Dem K) : ℝ :=
   ∑ k : K, P.prob k * (stageCorrectiveCostShort P s k + stageCorrectiveCostLong P s k)
@@ -781,7 +786,7 @@ theorem expectedRecourseCost_def [Fintype Gen] [Fintype Dem] [Fintype K]
 
 /-- Expected Operational Cost (EOC) objective combining pre-contingency base cost and expected
 two-stage post-contingency corrective cost. -/
-def eocObjective [Fintype Gen] [Fintype Dem] [Fintype K] (P : CSCOPFParams V E Gen Dem K)
+@[expose] def eocObjective [Fintype Gen] [Fintype Dem] [Fintype K] (P : CSCOPFParams V E Gen Dem K)
     (s : CSCOPFSchedule Gen Dem K) : ℝ :=
   baseCost P s + expectedRecourseCost P s
 theorem eocObjective_def [Fintype Gen] [Fintype Dem] [Fintype K] (P : CSCOPFParams V E Gen Dem K)
@@ -800,6 +805,7 @@ theorem eocObjective_eq_baseCost_of_isZeroRecourse [Fintype Gen] [Fintype Dem] [
 
 /-- Pre-contingency state feasibility: system power balance, generator capacity bounds, demand
 load-shedding bounds, pre-contingency load-shedding cap, and normal branch thermal limits. -/
+@[expose]
 def IsBaseStateFeasible [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
     [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) (s : CSCOPFSchedule Gen Dem K) : Prop :=
   IsPowerBalanced P.demand s.genBase s.shedBase ∧
@@ -817,7 +823,7 @@ theorem IsBaseStateFeasible_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype D
         ∑ d : Dem, s.shedBase d ≤ P.maxLoadShedBase ∧
         (∀ l : E, -P.branchLimitBase l ≤ baseBranchFlows P s l ∧
           baseBranchFlows P s l ≤ P.branchLimitBase l)) := rfl
-@[simp, grind =] theorem isBaseStateFeasible_iff [Fintype V] [Fintype E] [Fintype Gen]
+@[grind =] theorem isBaseStateFeasible_iff [Fintype V] [Fintype E] [Fintype Gen]
     [Fintype Dem] [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K)
     (s : CSCOPFSchedule Gen Dem K) :
     IsBaseStateFeasible P s ↔
@@ -831,7 +837,7 @@ theorem IsBaseStateFeasible_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype D
 /-- Parameterized post-contingency stage feasibility in contingency `k` for branch emergency limits
 `branchLim`, ramping limits `rampLim`, policy load-shedding cap `shedCap`, base dispatch
 `(u_g0, u_d0)`, and corrective controls `(Δu_g, u_d)`. -/
-def IsStageFeasible [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
+@[expose] def IsStageFeasible [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
     [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) (k : K) (branchLim : E → ℝ)
     (rampLim : Gen → ℝ) (shedCap : ℝ) (u_g0 : Gen → ℝ) (u_d0 : Dem → ℝ) (Δu_g : Gen → ℝ)
     (u_d : Dem → ℝ) : Prop :=
@@ -858,7 +864,7 @@ theorem IsStageFeasible_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] 
         (∀ d : Dem, 0 ≤ u_d d ∧ u_d0 d + u_d d ≤ P.demand d) ∧
         ∑ d : Dem, u_d d ≤ shedCap ∧
         (∀ l : E, -branchLim l ≤ flows l ∧ flows l ≤ branchLim l)) := rfl
-@[simp, grind =] theorem isStageFeasible_iff [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
+@[grind =] theorem isStageFeasible_iff [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
     [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) (k : K) (branchLim : E → ℝ)
     (rampLim : Gen → ℝ) (shedCap : ℝ) (u_g0 : Gen → ℝ) (u_d0 : Dem → ℝ) (Δu_g : Gen → ℝ)
     (u_d : Dem → ℝ) :
@@ -877,6 +883,7 @@ theorem IsStageFeasible_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] 
             branchLim l) := Iff.rfl
 
 /-- Short-term post-contingency stage feasibility in contingency `k`. -/
+@[expose]
 def IsShortStageFeasible [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
     [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) (s : CSCOPFSchedule Gen Dem K) (k : K) :
     Prop :=
@@ -896,6 +903,7 @@ theorem IsShortStageFeasible_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype 
         s.genBase s.shedBase (s.genDeltaShort k) (s.shedShort k) := Iff.rfl
 
 /-- Long-term post-contingency stage feasibility in contingency `k`. -/
+@[expose]
 def IsLongStageFeasible [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
     [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) (s : CSCOPFSchedule Gen Dem K) (k : K) :
     Prop :=
@@ -915,7 +923,7 @@ theorem IsLongStageFeasible_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype D
 
 /-- Full two-stage Corrective SCOPF (C-SCOPF) feasibility across the pre-contingency state and both
 short- and long-term post-contingency stages for every contingency `k : K`. -/
-def IsCSCOPFFeasible [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
+@[expose] def IsCSCOPFFeasible [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
     [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) (s : CSCOPFSchedule Gen Dem K) : Prop :=
   IsBaseStateFeasible P s ∧ (∀ k : K, IsShortStageFeasible P s k) ∧
     (∀ k : K, IsLongStageFeasible P s k)
@@ -924,7 +932,7 @@ theorem IsCSCOPFFeasible_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
     IsCSCOPFFeasible P s =
       (IsBaseStateFeasible P s ∧ (∀ k : K, IsShortStageFeasible P s k) ∧
         (∀ k : K, IsLongStageFeasible P s k)) := rfl
-@[simp, grind =] theorem isCSCOPFFeasible_iff [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
+@[grind =] theorem isCSCOPFFeasible_iff [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
     [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K)
     (s : CSCOPFSchedule Gen Dem K) :
     IsCSCOPFFeasible P s ↔
@@ -933,13 +941,14 @@ theorem IsCSCOPFFeasible_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
 
 /-- Pre-contingency-only SCOPF feasibility: enforces `IsBaseStateFeasible P s` with zero
 post-contingency corrective adjustments. -/
+@[expose]
 def IsBaseSCOPFFeasible [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
     [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) (s : CSCOPFSchedule Gen Dem K) : Prop :=
   IsBaseStateFeasible P s ∧ IsZeroRecourse s
 theorem IsBaseSCOPFFeasible_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
     [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) (s : CSCOPFSchedule Gen Dem K) :
     IsBaseSCOPFFeasible P s = (IsBaseStateFeasible P s ∧ IsZeroRecourse s) := rfl
-@[simp, grind =] theorem isBaseSCOPFFeasible_iff [Fintype V] [Fintype E] [Fintype Gen]
+@[grind =] theorem isBaseSCOPFFeasible_iff [Fintype V] [Fintype E] [Fintype Gen]
     [Fintype Dem] [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K)
     (s : CSCOPFSchedule Gen Dem K) :
     IsBaseSCOPFFeasible P s ↔ IsBaseStateFeasible P s ∧ IsZeroRecourse s := Iff.rfl
@@ -947,7 +956,7 @@ theorem IsBaseSCOPFFeasible_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype D
 /-- Preventive SCOPF (P-SCOPF) feasibility: zero post-contingency corrective adjustments, enforcing
 pre-contingency feasibility together with post-contingency island balance and long-term branch
 thermal limits under the unchanged pre-contingency nodal injections. -/
-def IsPSCOPFFeasible [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
+@[expose] def IsPSCOPFFeasible [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem] [DecidableEq V]
     [DecidableEq E] (P : CSCOPFParams V E Gen Dem K) (s : CSCOPFSchedule Gen Dem K) : Prop :=
   IsBaseStateFeasible P s ∧ IsZeroRecourse s ∧
     ∀ k : K,
@@ -967,7 +976,7 @@ theorem IsPSCOPFFeasible_def [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
               postBranchFlows P.grid (P.outageBranch k) (baseNodalInjection P s) l ∧
             postBranchFlows P.grid (P.outageBranch k) (baseNodalInjection P s) l ≤
               P.branchLimitLong k l)) := rfl
-@[simp, grind =] theorem isPSCOPFFeasible_iff [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
+@[grind =] theorem isPSCOPFFeasible_iff [Fintype V] [Fintype E] [Fintype Gen] [Fintype Dem]
     [DecidableEq V] [DecidableEq E] (P : CSCOPFParams V E Gen Dem K)
     (s : CSCOPFSchedule Gen Dem K) :
     IsPSCOPFFeasible P s ↔
@@ -1001,7 +1010,7 @@ theorem baseCost_and_recourse_nonneg_of_isCSCOPFFeasible [Fintype V] [Fintype E]
 
 /-- Benchmark radial-separation C-SCOPF parameters on `fourBusLoopRadialGrid` where contingency `0`
 outages radial spur `3 : 2 → 3`, isolating demand bus `3` from `refBus = 0`. -/
-noncomputable def fourBusRadialSeparationParams :
+@[expose] noncomputable def fourBusRadialSeparationParams :
     CSCOPFParams (Fin 4) (Fin 4) (Fin 1) (Fin 1) (Fin 1) where
   grid := fourBusLoopRadialGrid
   genBus := fun _ ↦ 1

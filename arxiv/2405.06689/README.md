@@ -1,13 +1,15 @@
 # Policy Iteration for Two-Player General-Sum Stochastic Stackelberg Games
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mikoto Kudo and Youhei Akimoto,
-*Policy Iteration for Two-Player General-Sum Stochastic Stackelberg Games* (`arXiv:2405.06689v1`).
+*Policy Iteration for Two-Player General-Sum Stochastic Stackelberg Games* (`arXiv:2405.06689v2`).
 
 ## Scope
 
-- Every compiled definition, example, proposition, theorem, and algorithm specification in `arvix_submission.tex` (`arXiv:2405.06689v1`) is formalized inside `namespace Papers.arxiv_2405_06689` and exported via `Papers/arxiv_2405_06689.lean`.
+- Every compiled definition, example, proposition, theorem, and algorithm specification in `arvix_submission.tex` (`arXiv:2405.06689v2`) is formalized inside `namespace Papers.arxiv_2405_06689` and exported via `Papers/arxiv_2405_06689.lean`.
 - All proofs depend strictly on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or `sorry`s.
-- Three source-paper statements in `arXiv:2405.06689v1` require mild corrections documented with compiling counterexamples and sharp amended theorems in `## Formalization Notes`: Table 1 (`\label{tbl:sevalues}`, rows 1–2), the sufficient condition for Pareto-optimal policies, and the myopic part of the convergence theorem (`\label{thrm:thrm_algo}` (d), together with Algorithm 3 line `\label{algo:l9}` which invokes `\label{thrm:lemma_impliesPO}`).
+- Three source-paper statements in `arXiv:2405.06689v2` require mild corrections documented with compiling counterexamples and sharp amended theorems in `## Formalization Notes`: Table 1 (`\label{tbl:sevalues}`, rows 1–2), the sufficient condition for Pareto-optimal policies, and the myopic part of the convergence theorem (`\label{thrm:thrm_algo}` (d), together with Algorithm 3 line `\label{algo:l9}` which invokes `\label{thrm:lemma_impliesPO}`).
 - Non-theorem illustrative figures (`figures/paretoOptimality.pdf`, `figures/theorem6_6.pdf`) and qualitative discussion in Section 7 are outside theorem scope; Figure 1, which defines Jean-Marie's game, is fully formalized in `NoSSEExample.lean`.
 
 ## Module Map
@@ -33,7 +35,7 @@ Lean 4 formalization of Mikoto Kudo and Youhei Akimoto,
 
 ## Formalization Notes
 
-This document records mathematical discrepancies identified in the compiled LaTeX source `arvix_submission.tex` (`arXiv:2405.06689v1`, Mikoto Kudo and Youhei Akimoto, *Policy Iteration for Two-Player General-Sum Stochastic Stackelberg Games*) under the paper's standing Section 3 assumptions, together with compiling counterexamples and amended statements in Lean 4.
+This document records mathematical discrepancies identified in the compiled LaTeX source `arvix_submission.tex` (`arXiv:2405.06689v2`, Mikoto Kudo and Youhei Akimoto, *Policy Iteration for Two-Player General-Sum Stochastic Stackelberg Games*) under the paper's standing Section 3 assumptions, together with compiling counterexamples and amended statements in Lean 4.
 
 ### 1. Table 1 (`\label{tbl:sevalues}`, lines 503–504): Missing Two-Step Return Factor in Rows 1–2
 
@@ -75,7 +77,7 @@ This document records mathematical discrepancies identified in the compiled LaTe
 - **Title**: *Policy Iteration for Two-Player General-Sum Stochastic Stackelberg Games*
 - **Author(s)**: Mikoto Kudo, Youhei Akimoto
 - **Copyright**: Copyright © 2026 Mikoto Kudo, Youhei Akimoto (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.06689 (`arXiv:2405.06689v1`); arXiv cs.GT (2026)
+- **Source**: https://arxiv.org/abs/2405.06689 (`arXiv:2405.06689v2`); arXiv cs.GT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

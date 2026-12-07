@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pablo Diaz, Esmeralda Mainar, "Cauchy-type
-   identities through collocation matrices", arXiv:2412.19889, https://arxiv.org/abs/2412.19889.
+   identities through collocation matrices", arXiv:2412.19889v1, https://arxiv.org/abs/2412.19889.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,14 +46,14 @@ power-series, and parity helpers used across the paper.
 ## Source correspondence
 
 * Collocation matrix `M_G(X)`, `G_λ`, `C_λ`, and Schur conventions:
-  `main.tex`, Section 2 (`\label{Theorem}`, `\label{Cor}`).
+  `main.tex`, Section 2 (Theorem 1, Equation (1), lines 102–115).
 * Partition parity classes `P_{n,even}` and `P_{n,odd}`:
   `main.tex`, lines 241–246.
 
 ## Formalization notes
 
-* None in these base definitions (see `Papers/arxiv-2412.19889/Errata.lean` and
-  `Papers/arxiv-2412.19889/README.md`).
+* None in these base definitions (see `Papers/arxiv_2412_19889/Errata.lean` and
+  `README.md`).
 -/
 
 public section

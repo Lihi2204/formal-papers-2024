@@ -20,11 +20,11 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
-# Spectral and Bounded-Term Rate Counterexamples (`arXiv:2412.05918v1`, Section 6 part 1)
+# Spectral and Bounded-Term Rate Counterexamples (`arXiv:2412.05918v2`, Section 6 part 1)
 
 This module formalizes standard-Lean-axioms disproofs of `\label{lemma:iequality}`,
 `\label{theo:dec:x:f}` (i), and `\label{theo:dec:x:f2}` (i) from
-Section 6 and Appendix B of Yuan–Yuan–Sun (`arXiv:2412.05918v1`, L622–680, L1792–1814), retaining
+Section 6 and Appendix B of Yuan–Yuan–Sun (`arXiv:2412.05918v2`, L622–680, L1792–1814), retaining
 all Section 1–2 standing and local hypotheses (`1 < k`, convex `Ω`, `IsStructuredProblem`,
 `HasGlobalLipGrad`, `IsGloballyRhoEpsBounded`, `0 < β₁`, `IsCWSPoint`, `IsCriticalPoint`, and
 global BCD-g / BCD-l-`k` minimizers).

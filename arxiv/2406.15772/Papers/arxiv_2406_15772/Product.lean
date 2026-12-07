@@ -16,7 +16,7 @@ public import Papers.arxiv_2406_15772.Basic
 # Center and Radius of Binary and Finite Products of Subsets
 
 This module formalizes Section 4 of Badra and Singh, *Center and radius of a subset of metric
-space* (`arXiv:2406.15772v1`), characterizing `subsetCenter`, `subsetRadius`, and
+space* (`arXiv:2406.15772v2`), characterizing `subsetCenter`, `subsetRadius`, and
 `subsetSemiRadius` for binary Cartesian products `A ×ˢ B` (under the standard supremum product
 metric on `X × Y`) and finite `Fintype`-indexed products `Set.univ.pi A` (under the supremum
 metric on `∀ i, X i`), proved under standard Lean axioms.
@@ -52,7 +52,7 @@ metric on `∀ i, X i`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2406.15772v1`, Section 4 (`\label{3.45}`, remark at line 479,
+- `arXiv:2406.15772v2`, Section 4 (`\label{3.45}`, remark at line 479,
   corollary at line 489, continuation at line 493, finite-product theorem at line 544).
 
 ## Formalization Notes

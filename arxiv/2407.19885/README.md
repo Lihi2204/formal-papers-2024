@@ -1,5 +1,7 @@
 # Explicit Formulas Related to Euler's Product Expansion for the Cosine Function
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement discrepancies encountered while formalizing Taekyun Kim and Dae San Kim, *Explicit formulas related to Euler's product expansion for cosine function* (`arXiv:2407.19885v1`, `main.tex`).

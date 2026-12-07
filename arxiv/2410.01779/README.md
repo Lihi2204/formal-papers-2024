@@ -1,11 +1,13 @@
 # Composing Global Solutions to Reasoning Tasks via Algebraic Objects in Neural Nets
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Composing Global Solutions to Reasoning Tasks via Algebraic Objects in Neural Nets*
 - **Author(s)**: Yuandong Tian
 - **Copyright**: Copyright © 2025 Yuandong Tian (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.01779 (`arXiv:2410.01779v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2410.01779 (`arXiv:2410.01779v4`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,7 +15,7 @@
 ## Overview & Mathematical Scope
 
 This directory contains a Lean 4 formalization of the mathematical theory developed in
-`arXiv:2410.01779v1` (*Composing Global Solutions to Reasoning Tasks via Algebraic Objects in
+`arXiv:2410.01779v4` (*Composing Global Solutions to Reasoning Tasks via Algebraic Objects in
 Neural Nets* by Yuandong Tian). The paper introduces the **CoGS** (*Composing Global Solutions*)
 framework for two-layer neural networks with quadratic activation $\sigma(x) = x^2$ and projected
 $L_2$ loss trained on group multiplication in a finite Abelian group $G$ (and more general group
@@ -26,7 +28,7 @@ sections and appendices (Sections 3–6, Appendices B–H, and the Appendix I ps
 tables, and numerical plots (Section 7 and Appendix I) are empirical evaluations rather than formal
 mathematical statements.
 
-Eight mathematical statement discrepancies in `arXiv:2410.01779v1`—conjugation bars in Table 1 row
+Eight mathematical statement discrepancies in `arXiv:2410.01779v4`—conjugation bars in Table 1 row
 $\mathbf{u}_\nu$, degree of $\mathbf{u}_{3\mathrm{c}} * \mathbf{u}_{4\mathrm{a}}$ (`neurips2025.tex:448`),
 the non-sufficient-condition scope of Corollary 1 (`co:algebraoptimizer`), bank-$c$ bias scaling in
 Appendix D.2 (`proofs2.tex:289`) relative to Corollary 5 (`co:foursixsol`), the even-$d$
@@ -53,47 +55,47 @@ counterexamples and sharp repaired statements in [Formalization Notes](#formaliz
 
 - **Title**: *Composing Global Solutions to Reasoning Tasks via Algebraic Objects in Neural Nets*
 - **Author**: Yuandong Tian
-- **Version**: `arXiv:2410.01779v1`
+- **Version**: `arXiv:2410.01779v4`
 
 ### Statement Discrepancies and Repairs
 
 ### 1. Conjugation Bars in Table 1 (`tab:poly-construction`) Row $\mathbf{u}_\nu$
-- **Source location**: Section 5, Table 1 (`neurips2025.tex`, line 440, `arXiv:2410.01779v1`).
+- **Source location**: Section 5, Table 1 (`neurips2025.tex`, line 440, `arXiv:2410.01779v4`).
 - **Discrepancy**: For the parameterized generator $\mathbf{u}_\nu^{(k)}$ with $[a, b, c] = [\nu, -\nu, -\bar{\nu}^2]$ and $|\nu| = 1$, Table 1 lists $\nu^2$ in columns 1–2 ($\bar{a}bc = r_{-k,k,k}$ and $a\bar{b}c = r_{k,-k,k}$) and $-\nu^4$ in columns 8–9 ($\bar{a}\bar{a}c = r_{a,-k,-k,k}$ and $\bar{b}\bar{b}c = r_{b,-k,-k,k}$). Direct evaluation gives
   $$\bar{a}bc = a\bar{b}c = \bar{\nu}^2, \qquad \bar{a}\bar{a}c = \bar{b}\bar{b}c = -\bar{\nu}^4.$$
 - **Counterexample & Repair**: `genUNu_table1_unconjugated_counterexample` in `Papers/arxiv_2410_01779/PartialSolutions.lean` proves on $K = \mathbb{Z}/3\mathbb{Z}$ ($k = 1$, $\nu = e^{i\pi/6}$, $|\nu| = 1$) that $r_{-1,1,1}(\mathbf{u}_\nu) \neq \nu^2$ and $r_{a,-1,-1,1}(\mathbf{u}_\nu) \neq -\nu^4$. The exact evaluation with conjugation bars is proved in `genUNu_table1_eval` (matching columns 3 and 4–5 of Table 1 and leaving the polynomial construction unaffected).
 
 ### 2. Bank-$c$ Bias Scaling in Mixed Order-4/6 Solutions (`co:foursixsol`)
-- **Source location**: Appendix D.2 (`proofs2.tex`, line 289) relative to Section 5, Corollary 5 (`co:foursixsol`, `neurips2025.tex`, line 503, `arXiv:2410.01779v1`).
+- **Source location**: Appendix D.2 (`proofs2.tex`, line 289) relative to Section 5, Corollary 5 (`co:foursixsol`, `neurips2025.tex`, line 503, `arXiv:2410.01779v4`).
 - **Discrepancy**: Appendix D.2 (`proofs2.tex:289`) chooses the off-frequency bank-$c$ bias $[\hat{\mathbf{z}}^{(k_0)}_{F6}]_{cmj} = -\frac{1}{3}(1 + i)$ to cancel the unscaled sum $\sum_{k'} r_{p,k',-k',m}(\mathbf{z}_{F4}^{(m)}) = 4(1 + i)$ against the 6 nodes of $\hat{\mathbf{z}}_{F6}^{(k_0)}$ (`solF6PerturbedWith_unscaled_sum_rn_eq_zero`). In the scaled mixed solution of `co:foursixsol` (`neurips2025.tex:503`), $\mathbf{z}_{F4/6} = 6^{-1/3} \hat{\mathbf{z}}_{F6}^{(k_0)} + 4^{-1/3} \sum_{k \neq k_0} \mathbf{z}_{F4}^{(k)}$, the cubic homogeneity of $r_{p,k',-k',m}$ introduces the scaling factors $(6^{-1/3})^3 = 1/6$ and $(4^{-1/3})^3 = 1/4$, so the unscaled bias yields $\frac{1}{6} \cdot 12 \cdot \bigl(-\frac{1}{3}(1+i)\bigr) + \frac{1}{4} \cdot 4(1+i) = \frac{1}{3}(1+i) \neq 0$.
 - **Counterexample & Repair**: `solF46_unscaled_bias_counterexample` in `Papers/arxiv_2410_01779/GlobalSolutions.lean` proves on $\mathbb{Z}/5\mathbb{Z}$ ($k_0 = 1$, $\xi = 1$) that substituting $\gamma = -\frac{1}{3}(1 + i)$ into `co:foursixsol` yields $\sum_{k'} r_{a,k',-k',2} = \frac{1 + i}{3} \neq 0$ and strictly positive spectral loss. Using the rescaled bias $\gamma = -\frac{1}{2}(1 + i)$ (`solF6Perturbed`) gives exact cancellation $\sum_{k'} r_{p,k',-k',m}(\mathbf{z}_{F4/6}) = 0$ (`solF46_sum_rn_eq_zero`) and zero spatial and spectral loss (`solF46_spectralLoss_eq_zero`, `solF46Real_spatialLoss_eq_zero`).
 
 ### 3. Self-Conjugate Nyquist Frequencies ($k = -k$) in Lemma 4 (`lemma:order12-necessary`)
-- **Source location**: Appendix D.3, Lemma 4 (`proofs2.tex`, line 336, `arXiv:2410.01779v1`).
+- **Source location**: Appendix D.3, Lemma 4 (`proofs2.tex`, line 336, `arXiv:2410.01779v4`).
 - **Discrepancy**: Lemma 4 states that every order-1 or order-2 solution satisfying $R_{\mathrm{c}}$ has $r_{kkk} = 0$ "for all $k$", using the off-diagonal constraint $(k, -k, k) \in R_{\mathrm{c}}$ in the proof (`proofs2.tex`, line 340). When the group order $d$ is even and $k = d/2$ is the self-conjugate Nyquist frequency ($k = -k$), $(k, -k, k) = (k, k, k) \notin R_{\mathrm{c}}$, so no off-diagonal $R_{\mathrm{c}}$ constraint restricts the triple $(k, k, k)$.
 - **Counterexample & Repair**: `ord_one_two_nyquist_counterexample` in `Papers/arxiv_2410_01779/CanonicalForms.lean` proves on $\mathbb{Z}/4\mathbb{Z}$ at $k = 2$ that both $\mathbf{1}_2$ (order 1) and $\mathbf{z}_{\mathbf{1}}^{(2)}$ (order 2) are Hermitian, have zero DC, and satisfy $R_{\mathrm{c}}$, yet satisfy $r_{222}(\mathbf{1}_2) = 1 \neq 0$ and $r_{222}(\mathbf{z}_{\mathbf{1}}^{(2)}) = 2 \neq 0$. Under the sharp hypothesis $k \neq -k$, the vanishing conclusion holds for all Hermitian weights of order $\le 2$ (`order_le_two_spCross_eq_zero_of_hasZeroSet_setRc`); when $d$ is odd and $\mathbf{z}$ has zero DC, it holds unconditionally for all $k \in \mathbb{Z}/d\mathbb{Z}$ (`order_le_two_spCross_eq_zero_of_odd`).
 
 ### 4. Polynomial Degree of $\mathbf{u}_{3\mathrm{c}} * \mathbf{u}_{4\mathrm{a}}$ (`neurips2025.tex:448`)
-- **Source location**: Section 5, Remark (`neurips2025.tex`, line 448, `arXiv:2410.01779v1`).
+- **Source location**: Section 5, Remark (`neurips2025.tex`, line 448, `arXiv:2410.01779v4`).
 - **Discrepancy**: Section 5 states that $\mathbf{u}_{3\mathrm{c}} * \mathbf{u}_{4\mathrm{a}}$ yields a 10th-degree polynomial. Direct evaluation of $\mathbf{u}_{3\mathrm{c}}^{(k)} * \mathbf{u}_{4\mathrm{a}}^{(k)} = \mathbf{u}^{(k)}_{[\omega_3, \bar{\omega}_3 i, -i]}$ ($k \neq -k$) across all 18 non-diagonal single-frequency sum potentials `table1NonDiagSPs k` produces every non-trivial 12th root of unity $\{\zeta^1, \dots, \zeta^{11}\}$ ($\zeta = e^{i\pi/6}$, with $1 \notin \Omega_R$), yielding a polynomial of degree **11** (and expanded order **12**). Even restricting to the 9 un-conjugated Table 1 columns yields 8 distinct values, never 10.
 - **Counterexample & Repair**: `genU3c_mul_genU4a_table1_eval` and `genU3c_mul_genU4a_degree_eleven` in `Papers/arxiv_2410_01779/PartialSolutions.lean` compute the exact Table 1 evaluations, prove `(evalOmega (table1NonDiagSPs k) (genU3c k * genU4a k)).card = 11`, `(1 : ℂ) ∉ evalOmega ...`, card `8` on the 9 Table 1 column values, and expanded order `12`.
 
 ### 5. Non-Sufficient Global Solutions in Corollary 1 (`co:algebraoptimizer`)
-- **Source location**: Section 4, Corollary 1 (`co:algebraoptimizer`, `neurips2025.tex`, lines 341–344, `arXiv:2410.01779v1`).
+- **Source location**: Section 4, Corollary 1 (`co:algebraoptimizer`, `neurips2025.tex`, lines 341–344, `arXiv:2410.01779v4`).
 - **Discrepancy**: Corollary 1 states unconditionally that if $\mathbf{z}$ is a global solution (`spectralLossReal z = 0`) and $\mathbf{y}$ is a unit weight (`IsUnitWeight y`), then $\mathbf{z} * \mathbf{y}$ is also a global solution. While the proof (`proofs2.tex:199-203`) relies on the 0/1-set characterization of Lemma 1 (`SatisfiesSufficientGlobalCond`), Corollary 5's mixed order-4/6 global solution $\mathbf{z}_{F4/6}$ achieves $\ell = 0$ by cross-frequency cancellation $\sum_{k'} r_{p, k', -k', m} = 0$ with $r_{p, k', -k', m} \neq 0$. Multiplying $\mathbf{z}_{F4/6}$ by a frequency-varying unit weight breaks that cancellation and yields positive loss.
 - **Counterexample & Repair**: `cor1_non_sufficient_mul_unit_counterexample` in `Papers/arxiv_2410_01779/GlobalSolutions.lean` proves on $\mathbb{Z}/5\mathbb{Z}$ that `z := solF46Real (1 : ZMod 5) 1` and the Hermitian zero-DC unit weight `y := genOne 1 + singleFreqGen 2 2 2 (1 / 4)` satisfy `spatialLoss = 0` (`spectralLossReal z = 0`) and `IsUnitWeight y`, yet $\sum_{k'} r_{p, k', -k', 2}(\mathbf{z} * \mathbf{y}) = 1 + i$ ($p \in \{a, b\}$), giving `0 < spectralLossReal (z * y)` and `spatialLoss ≠ 0`. The sharp repair under `SatisfiesSufficientGlobalCond z` is proved in `satisfiesSufficientGlobalCond_mul_unit` (`Papers/arxiv_2410_01779/WeightSemiring.lean`).
 
 ### 6. Regularized Objective and Frobenius Norm Bound in Lemma 5 (`lemma:order3-necessary`)
-- **Source location**: Appendix D.3, Lemma 5 (`lemma:order3-necessary`, `proofs2.tex`, lines 442–466, `arXiv:2410.01779v1`).
+- **Source location**: Appendix D.3, Lemma 5 (`lemma:order3-necessary`, `proofs2.tex`, lines 442–466, `arXiv:2410.01779v4`).
 - **Discrepancy**: To deduce $z_{p, k_0, \cdot} = [1, \alpha_p \omega_3, \beta_p \bar{\omega}_3]$ ($\alpha_p, \beta_p \in \{\pm 1\}$, $\prod_p \alpha_p = \prod_p \beta_p = 1$) for a canonical weight at $k_0$, `proofs2.tex:442-458` maximizes $\sum_j m_j (e^{3i\theta_j} + e^{-3i\theta_j}) - \epsilon \sum_j m_j^2$ ($m_j = |z_{a k_0 j}||z_{b k_0 j}||z_{c k_0 j}|$) and claims the optimum $m_j = 1/\epsilon$. First, canonicality $z_{p, k_0, 0} = 1$ forces $m_0 = 1$, contradicting $m_0 = 1/\epsilon$ for any $\epsilon \neq 1$. Second, even at $\epsilon = 1$, the regularized objective depends only on node products $m_j$ and leaves bank-imbalanced scalings unconstrained: rescaling node $j = 1$ by $(2, 1/2, 1)$ keeps $m_1 = 1$, $r_{111} = 3$, canonicality, Hermiticity, and $R_{\mathrm{c}}$ invariant while violating $z_{p, k_0, 1} = \alpha_p \omega_3$ and inflating the Frobenius squared norm from $9$ to $45/4$.
 - **Counterexample & Repair**: In `Papers/arxiv_2410_01779/CanonicalForms.lean`, `order3_l2_reg_max_eps_ne_one_incompatible` proves $m_0 = 1 \neq \epsilon^{-1}$ for every canonical weight and $\epsilon \neq 1$, and `order3_canonical_of_l2_reg_max_unbounded_counterexample` constructs the $(2, 1/2, 1)$ node-1 scaling on $\mathbb{Z}/3\mathbb{Z}$ achieving the $\epsilon = 1$ objective maximum $3$ while differing from every `order3CanonicalRaw 1 α β`. The sharp repairs bound the full weight norm (`order3_canonical_min_norm_iff`, `order3_canonical_full_norm_iff`, and `order3_canonical_of_l2_reg_max`).
 
 ### 7. Multiplicative Zero-Loss Path Scope in Theorem 5 Part 1 (`thm:loworderfirst`)
-- **Source location**: Section 6, Theorem 5 (`thm:loworderfirst`, `proofs2.tex`, lines 510–526, `arXiv:2410.01779v1`).
+- **Source location**: Section 6, Theorem 5 (`thm:loworderfirst`, `proofs2.tex`, lines 510–526, `arXiv:2410.01779v4`).
 - **Discrepancy**: Theorem 5 states that whenever both $\mathbf{z} = \mathbf{y} * \mathbf{z}'$ and $\mathbf{z}'$ are global optimal solutions, $\tilde{\mathbf{z}}(t) = \tilde{\mathbf{y}}(t) * \mathbf{z}'$ is a continuous zero-loss path connecting $\mathbf{e} * \mathbf{z}'$ to $\mathbf{y} * \mathbf{z}'$, invoking $r(\mathbf{z}') = 0$ for all $r \neq r_{kkk}$ (`proofs2.tex:520`). When $\mathbf{z}'$ is a non-sufficient global minimizer (such as $\mathbf{z}_{F4/6}$ in Corollary 5) and $\mathbf{y}$ varies across frequencies, the path $\tilde{\mathbf{y}}(t) * \mathbf{z}'$ can break cross-frequency $R_{\mathrm{n}}$ cancellation at intermediate $t \in (0, 1)$ even though both endpoints have zero loss.
 - **Counterexample & Repair**: `unitWeightPath_solF46_counterexample` in `Papers/arxiv_2410_01779/GradientDynamics.lean` constructs on $\mathbb{Z}/5\mathbb{Z}$ a Hermitian zero-DC frequency-varying unit weight $\mathbf{y}$ such that $\mathbf{z}' = \mathbf{z}_{F4/6}$ and $\mathbf{y} * \mathbf{z}'$ both have `spatialLoss = 0`, whereas at $t = 1/4$ the path `unitWeightPath y (1/4) * z'` gives $\sum_{k'} \sum_{p \in \{a,b\}} r_{p,k',-k',2} = -\frac{6}{35}(1 + i) \neq 0$ and strictly positive spectral and spatial loss. Sharp repaired theorems are proved both under `SatisfiesSufficientGlobalCond z'` (`exists_zero_loss_continuous_path`) and for arbitrary zero-DC global minimizers when $\mathbf{y}$ is frequency-uniform on banks $a, b$ (`exists_zero_loss_continuous_path_of_freqUniform`).
 
 ### 8. Bank-Norm Balance Hypothesis in Theorem 5 Part 2 (`thm:loworderfirst`)
-- **Source location**: Section 6, Theorem 5 (`thm:loworderfirst`, `neurips2025.tex`, line 567, and `proofs2.tex`, lines 529–548, `arXiv:2410.01779v1`).
+- **Source location**: Section 6, Theorem 5 (`thm:loworderfirst`, `neurips2025.tex`, line 567, and `proofs2.tex`, lines 529–548, `arXiv:2410.01779v4`).
 - **Discrepancy**: The proof in `proofs2.tex:529-548` argues $\|\mathbf{e} * \mathbf{z}'\|_2^2 \le \|\mathbf{y} * \mathbf{z}'\|_2^2$ by bounding $\sum_j (|y_{akj}|^2 + |y_{bkj}|^2 + |y_{ckj}|^2) \ge 3$ per frequency $k$, which treats $\|\mathbf{y} * \mathbf{z}'\|_2^2$ as though $\|\mathbf{z}'_{ak}\|_2^2 = \|\mathbf{z}'_{bk}\|_2^2 = \|\mathbf{z}'_{ck}\|_2^2$. For a Hermitian zero-DC global minimizer satisfying `SatisfiesSufficientGlobalCond` whose parameter banks have unequal norms (e.g., obtained by bank rescaling $(s_a, s_b, s_c)$ with $s_a s_b s_c = 1$), a compensating unit weight $\mathbf{y}$ can make $\|\mathbf{y} * \mathbf{z}'\|_2^2$ strictly smaller than $\|\mathbf{e} * \mathbf{z}'\|_2^2$.
 - **Counterexample & Repair**: `normSq_augmentedIdentity_mul_le_unbalanced_counterexample` in `Papers/arxiv_2410_01779/GradientDynamics.lean` rescales `solF6Real` on $\mathbb{Z}/3\mathbb{Z}$ by $(2, 1/2, 1)$ across $(a, b, c)$ (`SatisfiesSufficientGlobalCond`, `spatialLoss = 0`, $\|\mathbf{e} * \mathbf{z}'\|_2^2 = 63 c$) and pairs it with the order-2 Hermitian zero-DC unit weight $\mathbf{y}$ having node 0 $= (1/2, 2, 1)$ and node 1 $= (1/10, 1/10, 0)$, keeping $\mathbf{y} * \mathbf{z}'$ globally optimal while reducing its squared norm to $\frac{3651}{100} c < 63 c$. Adding the per-frequency bank-norm balance condition gives the sharp theorem (`normSq_augmentedIdentity_mul_le`, alongside the general lower bound `freqNormSq_mul_unit_ge`).

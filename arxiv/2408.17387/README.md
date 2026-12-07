@@ -1,7 +1,9 @@
-# Formalization of `arXiv:2408.17387v1`
+# Formalization of `arXiv:2408.17387v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 (`v4.36.0`) of Jack M. Buckingham, Ivo Couckuyt, and Juergen Branke,
-*Bayesian Optimization for Non-Convex Two-Stage Stochastic Optimization Problems* (`arXiv:2408.17387v1`),
+*Bayesian Optimization for Non-Convex Two-Stage Stochastic Optimization Problems* (`arXiv:2408.17387v2`),
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -9,7 +11,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 All notes below concern the compiled LaTeX source `main.tex` of
 Jack M. Buckingham, Ivo Couckuyt, and Juergen Branke,
 *Bayesian Optimization for Non-Convex Two-Stage Stochastic Optimization Problems*
-(`arXiv:2408.17387v1`, 2024).
+(`arXiv:2408.17387v2`, 2024).
 
 ### 1. Statement Discrepancies in Appendix E.2 (Optical Table ODE Solution)
 
@@ -99,7 +101,7 @@ under simple harmonic floor forcing $y_f(t) = A \cos(\omega t + \phi_f)$ (Eq. 39
 - **Title**: *Bayesian Optimization for Non-Convex Two-Stage Stochastic Optimization Problems*
 - **Author(s)**: Jack M. Buckingham, Ivo Couckuyt, Juergen Branke
 - **Copyright**: Copyright © 2024 Jack M. Buckingham, Ivo Couckuyt, Juergen Branke (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.17387 (`arXiv:2408.17387v1`); arXiv stat.ML (2024)
+- **Source**: https://arxiv.org/abs/2408.17387 (`arXiv:2408.17387v2`); arXiv stat.ML (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

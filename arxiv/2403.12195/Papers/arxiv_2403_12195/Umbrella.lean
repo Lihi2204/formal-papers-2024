@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Garrison, Marijn J. H. Heule,
-   Bernardo Subercaseaux, "PackIt! Gamified Rectangle Packing", arXiv:2403.12195 (v1),
-   https://arxiv.org/abs/2403.12195v1. Original paper copyright (c) 2024 the author(s), licensed
+   Bernardo Subercaseaux, "PackIt! Gamified Rectangle Packing", arXiv:2403.12195 (v2),
+   https://arxiv.org/abs/2403.12195v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,10 +21,10 @@ public import Papers.arxiv_2403_12195.ComplexityBackward
 public import Papers.arxiv_2403_12195.Complexity
 
 /-!
-# PackIt! Gamified Rectangle Packing (`arXiv:2403.12195v1`)
+# PackIt! Gamified Rectangle Packing (`arXiv:2403.12195v2`)
 
 Lean 4 formalization of *PackIt! Gamified Rectangle Packing* by Thomas Garrison,
-Marijn J. H. Heule, and Bernardo Subercaseaux (`arXiv:2403.12195v1`). All core modules
+Marijn J. H. Heule, and Bernardo Subercaseaux (`arXiv:2403.12195v2`). All core modules
 (`Defs`, `Arithmetic`, `TwoRowPacking`, `Witnesses`, `SatEncoding`, `ComplexityNP`,
 `ComplexityBackward`, `Complexity`) are proved strictly under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`); `Dusart` additionally formalizes the paper's alternative proof

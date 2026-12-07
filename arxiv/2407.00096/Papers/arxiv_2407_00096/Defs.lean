@@ -54,12 +54,11 @@ wave packets, perturbative expansion kernels, and exponential integrals.
 ## Source correspondence
 
 In `arXiv:2407.00096v1`:
-* `src/03_Salpeter_Hamiltonian.tex`: Eqs. `\label{eq:propagator_simple}`,
-  `\label{eq:propagator_pm}`, `\label{eq:G}`, `\label{eq:Salpeter}`, `\label{eq:Salpeter_approx}`,
-  `\label{eq:Salpeter_a}`, `\label{eq:xlowert}`, `\label{eq:Salpeter_outer}`,
-  `\label{eq:sal_ana_summary}`, `\label{eq:wave_initial}`.
-* `src/05_Baeumer_Hamiltonian.tex`: Eqs. `\label{eq:Baeumer_H}`,
-  `\label{eq:propagator_RDE}`, `\label{eq:Baeumer_inner}`, `\label{eq:Baeumer_outer}`.
+* `src/03_Salpeter_Hamiltonian.tex`: Eqs. (2)–(6), (10), (18), (22), (33), (37)
+  (`eq:propagator_simple`, `eq:propagator_pm`, `eq:G`, `eq:Salpeter`, `eq:Salpeter_approx`,
+  `eq:Salpeter_a`, `eq:xlowert`, `eq:Salpeter_outer`, `eq:sal_ana_summary`, `eq:wave_initial`).
+* `src/05_Baeumer_Hamiltonian.tex`: Eqs. (38), (40), (45), (47) (`eq:Baeumer_H`,
+  `eq:propagator_RDE`, `eq:Baeumer_inner`, `eq:Baeumer_outer`).
 * `src/appx3_pertubative_expan.tex`: cutoff weight, $g_1$, $g_2$, $f_n$, and
   $\mathrm{Ei}_n$.
 

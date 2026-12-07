@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2409.09060v1` — *Noncommutative Donoho-Elad-Gribonval-Nielsen-Fuchs Sparsity Theorem*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: K. Mahesh Krishna, *Noncommutative Donoho-Elad-Gribonval-Nielsen-Fuchs Sparsity Theorem* ([`arXiv:2409.09060v1`](https://arxiv.org/abs/2409.09060); *Mathematical Inequalities and Applications*, Vol. 28, No. 3 (2025), 531–539, DOI: [`10.7153/mia-2025-28-33`](https://doi.org/10.7153/mia-2025-28-33))
 - **Source**: `DONOHOELAD.tex`
 - **Root module**: [`Papers/arxiv_2409_09060.lean`](Papers/arxiv_2409_09060/) (`Papers.arxiv_2409_09060`)

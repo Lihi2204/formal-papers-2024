@@ -1,4 +1,6 @@
-# Kon'kov–Shishkov (`arXiv:2401.07095v1`): On Global Solutions of Quasilinear Second-Order Elliptic Inequalities
+# Kon'kov–Shishkov (`arXiv:2401.07095v4`): On Global Solutions of Quasilinear Second-Order Elliptic Inequalities
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of every definition, lemma, corollary, theorem, and example in A. A. Kon'kov and A. E. Shishkov, *"On global solutions of quasilinear second-order elliptic inequalities"*, `arXiv:2401.07095` (`v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -7,7 +9,7 @@ Lean 4 formalization of every definition, lemma, corollary, theorem, and example
 - **Title**: *On global solutions of quasilinear second-order elliptic inequalities*
 - **Author(s)**: A. A. Kon'kov, A. E. Shishkov
 - **Copyright**: Copyright © 2024 A. A. Kon'kov, A. E. Shishkov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.07095 (`arXiv:2401.07095v1`); arXiv math.AP (2024)
+- **Source**: https://arxiv.org/abs/2401.07095 (`arXiv:2401.07095v4`); arXiv math.AP (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

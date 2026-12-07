@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2409.11109"
     source_category: "arxiv"
     arxiv: "2409.11109"
-    arxiv_version: "v2"
+    arxiv_version: "v4"
     submitted_date: "2024-09-17"
     doi: "10.1016/j.geomphys.2024.105406"
     venue: "Journal of Geometry and Physics, Volume 209, March 2025, 105406 (Rank #180)"

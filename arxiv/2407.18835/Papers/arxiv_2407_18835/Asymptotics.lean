@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Welz, Patrick Mair, Andreas Alfons,
-   "Robust Estimation of Polychoric Correlation", arXiv:2407.18835 (v1),
+   "Robust Estimation of Polychoric Correlation", arXiv:2407.18835 (v5),
    https://arxiv.org/abs/2407.18835, DOI: https://doi.org/10.1017/psy.2025.10066. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.Compact
 # Sandwich Asymptotic Normality, Zero-Contamination Efficiency, and `3 × 3` Non-Vacuity
 
 Establishes the asymptotic normality and Bahadur linearization theory for the finite-sample robust
-polychoric correlation estimator `polychoricSampleEstimator` (`arXiv:2407.18835v1`):
+polychoric correlation estimator `polychoricSampleEstimator` (`arXiv:2407.18835v5`):
 
 1. **Empirical loss-gradient central limit theorem and Bahadur conditions**: proves the
    multivariate Gaussian limit `√N • (∇_θ L_c(θ₀, f̂_N) - ∇_θ L_c(θ₀, f)) →ᵈ N_d(0, U(θ₀))`
@@ -56,7 +56,7 @@ polychoric correlation estimator `polychoricSampleEstimator` (`arXiv:2407.18835v
 
 ## Source correspondence
 
-Formalizes `robpolycor.tex` (`arXiv:2407.18835v1`) under standard
+Formalizes `robpolycor.tex` (`arXiv:2407.18835v5`) under standard
 Lean axioms: Section 5.2.2 (`\subsubsection{Asymptotic analysis}`, lines 553–589, Footnote 6 on
 line 581, and Footnote 7 on line 588), Section 5.3 (default tuning constant `c = 0.6` on line
 599), and Appendix A.1 (`\label{sec:asymptotics}`, lines 1093–1138, including `\label{thm:main}`

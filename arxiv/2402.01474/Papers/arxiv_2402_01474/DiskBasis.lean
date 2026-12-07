@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthias Baur, Timo Weidl, "Eigenvalues of
    the magnetic Dirichlet Laplacian with constant magnetic field on disks in the strong field
-   limit", arXiv:2402.01474, https://arxiv.org/abs/2402.01474v1, DOI:
+   limit", arXiv:2402.01474, https://arxiv.org/abs/2402.01474v3, DOI:
    https://doi.org/10.1007/s13324-024-01008-8. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.Analysis.InnerProductSpace.Spectrum
 /-!
 # Explicit Eigenfunctions and `L²` Hilbert Basis of the Magnetic Dirichlet Disk
 
-This module formalizes Section 2.1 of Matthias Baur and Timo Weidl (`arXiv:2402.01474v1`) on the
+This module formalizes Section 2.1 of Matthias Baur and Timo Weidl (`arXiv:2402.01474v3`) on the
 explicit solution of the constant-field magnetic Dirichlet eigenvalue problem on the open disk
 `D_R = B(0, R) ⊆ ℝ²` (`R > 0`, `B > 0`):
 
@@ -68,7 +68,7 @@ All declarations are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2402.01474v1` (`2024-02-02`), Section 2.1 (`sn-article.tex`, L212–275):
+* `arXiv:2402.01474v3` (`2024-02-02`), Section 2.1 (`sn-article.tex`, L212–275):
   - `\label{eq:magnetic_disk_radial_diffeq}`: `magLaplaceSmooth_diskEigenfunRaw`,
     `energyForm_diskEigenfunForm`.
   - `\label{eq:magnetic_disk_radial_diffeq_bndcond}`: `diskEigenfunRaw_eq_zero_of_norm_eq`,

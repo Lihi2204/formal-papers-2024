@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2410.00671"
-  description: "Lean 4 formalization of \"New Lyapunov functions for systems with source terms\" (arXiv:2410.00671)."
+  description: "Lean 4 formalization of \"New Lyapunov functions for systems with source terms\" (arXiv:2410.00671v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -44,9 +44,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

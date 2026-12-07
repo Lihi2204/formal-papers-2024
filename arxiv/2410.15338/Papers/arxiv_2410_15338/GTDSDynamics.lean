@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timoteo Carletti, Lorenzo Giambagli,
    Riccardo Muolo, Ginestra Bianconi, "Global Topological Dirac Synchronization",
-   arXiv:2410.15338 (v1), https://arxiv.org/abs/2410.15338, DOI:
+   arXiv:2410.15338 (v2), https://arxiv.org/abs/2410.15338, DOI:
    https://doi.org/10.1088/2632-072X/add0fe. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ This module formalizes the gamma-coupled topological Dirac operator, the nonline
 Topological Dirac Synchronization (GTDS) dynamical system, isolated simplex reduction,
 orientation-gauge equivariance, and the topological kernel conditions for GTDS existence from
 Sections 6.1 and 6.2 of Carletti–Giambagli–Muolo–Bianconi, *Global Topological Dirac
-Synchronization* (`arXiv:2410.15338v1`), under standard Lean axioms.
+Synchronization* (`arXiv:2410.15338v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,13 +46,13 @@ Synchronization* (`arXiv:2410.15338v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 6.1 (`arXiv:2410.15338v1`): gamma matrices (`gammaMatrixOne`, `gammaMatrixTwo`),
+- Section 6.1 (`arXiv:2410.15338v2`): gamma matrices (`gammaMatrixOne`, `gammaMatrixTwo`),
   gamma-coupled Dirac operator (`coupledDiracOp`), nonlinear GTDS dynamical system
   (`gtdsRHS`, `IsGTDSTrajectory`, `isGTDSTrajectory_componentwise_iff`,
   `isGTDSTrajectory_K1_iff`, `isGTDSTrajectory_K2_signals_iff`), isolated simplex reduction
   (`isGTDSTrajectory_zero_gamma_iff`), and orientation-gauge equivariance (`gtdsGaugeMatrix`,
   `isGTDSTrajectory_gauge_iff`).
-- Section 6.2 (`arXiv:2410.15338v1`): GTDS ansatz `\hat{U} ⊗ s(t)` (`IsGTDSSignVec`,
+- Section 6.2 (`arXiv:2410.15338v2`): GTDS ansatz `\hat{U} ⊗ s(t)` (`IsGTDSSignVec`,
   `isGTDSTrajectory_tensorVec_iff`) and topological kernel equivalence
   (`gtdsDiracOp_spinorVec_eq_zero_iff_four_conditions`,
   `coupledDiracOp_mulVec_tensorVec_eq_zero_of_diracOp_eq_zero`,

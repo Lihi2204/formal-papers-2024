@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Casey, "Quantitative control on the
-   Carleson $\varepsilon$-function determines regularity", arXiv:2410.18422 (v1),
-   https://arxiv.org/abs/2410.18422v1. Original paper copyright (c) 2024 the author(s), licensed
+   Carleson $\varepsilon$-function determines regularity", arXiv:2410.18422 (v2),
+   https://arxiv.org/abs/2410.18422v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ Strip containment around good approximating lines, Main Lemma 2 (Jones $\beta$-n
 decay), vanishing Reifenberg-flatness, and the Main Regularity Theorem ($C^{1,\alpha/16}$ boundary
 regularity of planar Jordan domains under Hölder Carleson $\varepsilon$-decay) from Section 1 and
 Section 4 of Emily Casey, *"Quantitative control on the Carleson $\varepsilon$-function determines
-regularity"*, `arXiv:2410.18422v1`.
+regularity"*, `arXiv:2410.18422v2`.
 
 ## Main declarations
 - `frontier_infDist_goodApproxLine_le`: uniform $C_0 s_0^{\alpha/16 + 1}$ strip containment around

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Ao Chen, Chenghong Zhu, Keming He,
    Yingjian Liu, Xin Wang, "Hypothesis testing of symmetry in quantum dynamics",
-   arXiv:2411.14292 (v1), https://arxiv.org/abs/2411.14292. Original paper copyright (c) 2025
+   arXiv:2411.14292 (v2), https://arxiv.org/abs/2411.14292. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ Constructs the `(n + 1)`-dimensional irreducible unitary symmetric-power represe
 of `SU(2)` via the Dicke isometry into `(ℂ²)^⊗n`, together with the inductive Clebsch–Gordan
 decomposition of `M^⊗m` on `(ℂ²)^⊗m` with `U(2)` determinant twists, the multiplicity-summed block
 entries `blockAt`, and the combinatorial dimension sums used for the Z- and T-symmetry lower bounds
-in `arXiv:2411.14292v1` (`PRA_v2.tex`, Sections III–IV and
+in `arXiv:2411.14292v2` (`PRA_v2.tex`, Sections III–IV and
 Appendix).
 
 ## Main declarations

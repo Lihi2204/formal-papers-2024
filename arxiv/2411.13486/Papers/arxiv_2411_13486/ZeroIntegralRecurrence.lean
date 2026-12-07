@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Valery V. Ryzhikov,
 "Around Krygin-Atkinson, Shneiberg theorems, the recurrence with zero integrals",
-arXiv:2411.13486 (v1), https://arxiv.org/abs/2411.13486.
+arXiv:2411.13486 (v2), https://arxiv.org/abs/2411.13486.
 Original paper copyright (c) 2024 Valery V. Ryzhikov, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import Papers.arxiv_2411_13486.CylindricalFlow
 
 This module formalizes the continuous-time zero-integral recurrence results from Valery V.
 Ryzhikov, *Around Krygin-Atkinson, Shneiberg theorems, the recurrence with zero integrals*
-(`arXiv:2411.13486v1`). For a finite-measure-preserving ergodic flow $T_t : X \to X$ and an
+(`arXiv:2411.13486v2`). For a finite-measure-preserving ergodic flow $T_t : X \to X$ and an
 integrable zero-mean observable $f : X \to \mathbb{R}$ with orbital integral
 $\sigma(t, x) = \int_0^t f(T_s x)\,\mathrm{d}s$, we prove the local positive-measure zero-integral
 return lemma, topological zero-integral recurrence $T_{t_k} x \to x$ for locally continuous flows,
@@ -63,7 +63,7 @@ measurable-flow and special-flow set-return theorems $T_{t_k} x \in E$ with $\si
 
 ## Source correspondence
 
-Corresponds to `arXiv:2411.13486v1` (`main.tex`):
+Corresponds to `arXiv:2411.13486v2` (`main.tex`):
 
 - Abstract, line 39: general ergodic-flow set return with zero orbital integrals
   (`ae_exists_strictMono_mem_and_flowOrbitalIntegral_eq_zero`,

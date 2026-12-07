@@ -1,5 +1,7 @@
 # Quantum Evolutionary Algorithm for TSP Combinatorial Optimisation Problem (`arXiv:2409.13788v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical model, quantum gates, combinatorial TSP
 formulation, evolutionary operators, and geometric optimality criteria in *"Quantum evolutionary
 algorithm for TSP combinatorial optimisation problem"* by Yijiang Ma and Tan Chye Cheah

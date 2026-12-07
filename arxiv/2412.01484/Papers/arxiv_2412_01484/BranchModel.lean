@@ -32,15 +32,15 @@ over an open Hintikka branch `B` and proves the Branch Model Lemma.
 
 ## Source correspondence
 
-- `main.tex`: canonical model
-  construction and `\label{lem::BranchModel}`.
+- `main.tex:576-704`: canonical model
+  construction and Lemma 6 (`main.tex:631`).
 
 ## Formalization Notes
 
 - In `main.tex` (Section 4.2, definition of `I_B(P, t)`), `n ∈ ℕ⁺` omits `0`-ary predicates
-  (such as `B ∈ PRED^0` in `\label{ex::Wedding}`); `branchModel` defines `interpPred` uniformly
-  for all `n : ℕ`.
-- `\label{lem::BranchModel}` uses `IsHintikkaBranch` for $\mathscr{TC}'$ with `@_j ⊥ / ⊥` rather
+  (such as `B ∈ PRED^0` in Example 2, `main.tex:495`); `branchModel` defines `interpPred`
+  uniformly for all `n : ℕ`.
+- Lemma 6 (`main.tex:631`) uses `IsHintikkaBranch` for $\mathscr{TC}'$ with `@_j ⊥ / ⊥` rather
   than cut-free $\mathscr{TC}$, which is incomplete even with `@_j ⊥ / ⊥` (see
   `Incompleteness.lean`).
 -/
@@ -109,6 +109,7 @@ lemma branchModel_interpNom_of_mem {B : Set (Form Pred Cons Nom)} (hB : IsHintik
     {j : Nom} (hj : j ∈ BranchNoms B) :
     (branchModel hB).interpNom j = Quotient.mk (approxSetoid hB) ⟨j, hj⟩ := by
   classical
+  show (branchModel hB).interpNom j = Quotient.mk (approxSetoid hB) ⟨j, hj⟩
   dsimp [branchModel]
   simp [hj]
   rfl
@@ -648,7 +649,7 @@ private lemma branchModel_sat_aux {B : Set (Form Pred Cons Nom)} (hB : IsHintikk
       · rw [sat_down, ← sat_substTVar_nom]
         exact (hih j).2 j (hB.negDown hm)
 
-/-- Branch Model Lemma (`\label{lem::BranchModel}`, part 1): if $@_{\bm{j}} \psi \in \mathfrak{B}$
+/-- Branch Model Lemma (Lemma 6, `main.tex:631`, part 1): if $@_{\bm{j}} \psi \in \mathfrak{B}$
 for a `NoFreeBinders` formula $\psi$, then $\mathcal{M}_{\mathfrak{B}}, \I_{\mathfrak{B}}(\bm{j}),
 \mathcal{v}_{\mathfrak{B}} \models \psi$. -/
 theorem branchModel_sat_of_mem {B : Set (Form Pred Cons Nom)} (hB : IsHintikkaBranch B)
@@ -656,7 +657,7 @@ theorem branchModel_sat_of_mem {B : Set (Form Pred Cons Nom)} (hB : IsHintikkaBr
     Sat (branchModel hB) ((branchModel hB).interpNom j) (branchAssign hB) ψ :=
   (branchModel_sat_aux hB ψ.size ψ le_rfl hnfb).1 j hm
 
-/-- Branch Model Lemma (`\label{lem::BranchModel}`, part 2): if $\neg @_{\bm{j}} \psi \in
+/-- Branch Model Lemma (Lemma 6, `main.tex:631`, part 2): if $\neg @_{\bm{j}} \psi \in
 \mathfrak{B}$ for a `NoFreeBinders` formula $\psi$, then $\mathcal{M}_{\mathfrak{B}},
 \I_{\mathfrak{B}}(\bm{j}), \mathcal{v}_{\mathfrak{B}} \not\models \psi$. -/
 theorem branchModel_not_sat_of_neg_mem {B : Set (Form Pred Cons Nom)} (hB : IsHintikkaBranch B)

@@ -32,11 +32,11 @@ dual objectives from Mihailo Stojnic, *"Deep ReLU networks -- injectivity capaci
   Equations `(eq:ex1a3)`, `(eq:ex1a3a0)`, and Section 3 (L1112).
 - `phiRp2`, `fRp2`, `fRp2Ball`, `phiRp3`, `fRp3`, `fRp3Ball`, `phiRpMulti`, `fRpMulti`:
   Equations `(eq:ex3)`, `(eq:ta11)`, `(eq:3layex3)`, `(eq:3layta11)`, and Section 3.2.
-- `GaussianDual2`, `phiRd2`, `fRd2`, `fRd2Ball`, `phi0_2`, `phi0_2Ball`,
-  `GaussianDual3`, `phiRd3`, `fRd3`, `fRd3Ball`, `phi0_3`, `phi0_3Ball`:
+- `GaussianDual2`, `phiRd2`, `fRd2`, `fRd2Ball`, `phi0_2`, `phi0TwoBall`,
+  `GaussianDual3`, `phiRd3`, `fRd3`, `fRd3Ball`, `phi0Three`, `phi0ThreeBall`:
   Equations `(eq:ta16)` and `(eq:3layta16)` (along with operator-norm ball regularizations).
 - `fRdLifted2AtR`, `fRdLifted2`, `phiBar0_2`, `fRdLifted2AtRBall`, `liftedDualPot2`,
-  `phiBar0_2ScaledBall`, `phiRd2Unscaled`: Equation `(eq:plta16)` and `(eq:plhrd5)`–`(eq:plhrd6)`.
+  `phiBar0TwoScaledBall`, `phiRd2Unscaled`: Equation `(eq:plta16)` and `(eq:plhrd5)`–`(eq:plhrd6)`.
 -/
 
 open Filter MeasureTheory ProbabilityTheory TauCeti.Probability
@@ -185,7 +185,7 @@ theorem isTypicallyWeaklyInjective_iff {L : ℕ} (m : ℕ → Fin (L + 1) → �
 
 /-- Mode-indexed typical injectivity (`IsTypicallyWeaklyInjective` for `.weak`,
 `IsTypicallyInjective` for `.strong`), matching the mode dispatch in Theorem 1 (`(eq:ta17)`),
-Theorem 2 (`(eq:plta17)`), and Theorem 3 (`(eq:3layta17)`). -/
+Theorem 2 (`(eq:3layta17)`), and Theorem 3 (`(eq:plta17)`). -/
 noncomputable def IsTypicallyInjectiveByMode (mode : InjectivityMode) {L : ℕ}
     (m : ℕ → Fin (L + 1) → ℕ) : Prop :=
   match mode with
@@ -475,7 +475,7 @@ noncomputable def fRd3 (mode : InjectivityMode) {m₀ m₁ m₂ m₃ : ℕ}
 
 /-- Asymptotic expected 3-layer random dual value `ϕ₀ = lim_{n → ∞} 𝔼[f_{rd}(𝒢_{(3)})]`
 from `(eq:3layta16)`. -/
-noncomputable def phi0_3 (mode : InjectivityMode) (m : ℕ → Fin 4 → ℕ) : ℝ :=
+noncomputable def phi0Three (mode : InjectivityMode) (m : ℕ → Fin 4 → ℕ) : ℝ :=
   limUnder atTop fun n : ℕ ↦
     ∫ G, fRd3 mode G ∂(gaussianDual3Measure (m n 0) (m n 1) (m n 2) (m n 3))
 
@@ -545,7 +545,7 @@ noncomputable def fRd2Ball (mode : InjectivityMode) (R₁ R₂ : ℝ) {m₀ m₁
 
 /-- Asymptotic expected ball-regularized 2-layer random dual value
 `ϕ₀^{ball} = lim_{n → ∞} 𝔼[f_{rd}^{ball}(𝒢_{(2)})]`. -/
-noncomputable def phi0_2Ball (mode : InjectivityMode) (R₁ R₂ : ℝ) (m : ℕ → Fin 3 → ℕ) : ℝ :=
+noncomputable def phi0TwoBall (mode : InjectivityMode) (R₁ R₂ : ℝ) (m : ℕ → Fin 3 → ℕ) : ℝ :=
   limUnder atTop fun n : ℕ ↦
     ∫ G, fRd2Ball mode R₁ R₂ G ∂(gaussianDual2Measure (m n 0) (m n 1) (m n 2))
 
@@ -575,7 +575,8 @@ noncomputable def fRd3Ball (mode : InjectivityMode) (R₁ R₂ R₃ : ℝ) {m₀
 
 /-- Asymptotic expected ball-regularized 3-layer random dual value
 `ϕ₀^{ball} = lim_{n → ∞} 𝔼[f_{rd}^{ball}(𝒢_{(3)})]`. -/
-noncomputable def phi0_3Ball (mode : InjectivityMode) (R₁ R₂ R₃ : ℝ) (m : ℕ → Fin 4 → ℕ) : ℝ :=
+noncomputable def phi0ThreeBall (mode : InjectivityMode) (R₁ R₂ R₃ : ℝ)
+    (m : ℕ → Fin 4 → ℕ) : ℝ :=
   limUnder atTop fun n : ℕ ↦
     ∫ G, fRd3Ball mode R₁ R₂ R₃ G ∂(gaussianDual3Measure (m n 0) (m n 1) (m n 2) (m n 3))
 
@@ -601,7 +602,7 @@ noncomputable def liftedDualPot2 (mode : InjectivityMode) (R₁ R₂ c₃ r : �
 
 /-- Asymptotic partially lifted random dual potential `φ̄₀(c₃)` under proportional scaling
 `c₃ ↦ c₃ √n`, `r ↦ r √n` over normalized radii `0 < r ≤ R₁` (`(eq:plta16)`, `(eq:plhrd6)`). -/
-noncomputable def phiBar0_2ScaledBall (mode : InjectivityMode) (R₁ R₂ : ℝ)
+noncomputable def phiBar0TwoScaledBall (mode : InjectivityMode) (R₁ R₂ : ℝ)
     (m : ℕ → Fin 3 → ℕ) (c₃ : ℝ) : ℝ :=
   sInf {val : ℝ | ∃ r : ℝ, 0 < r ∧ r ≤ R₁ ∧
     val = limUnder atTop (liftedDualPot2 mode R₁ R₂ c₃ r m)}
@@ -629,9 +630,9 @@ theorem fRd2Ball_def (mode : InjectivityMode) (R₁ R₂ : ℝ) {m₀ m₁ m₂ 
   unfold fRd2Ball; rfl
 
 theorem phi0_2Ball_def (mode : InjectivityMode) (R₁ R₂ : ℝ) (m : ℕ → Fin 3 → ℕ) :
-    phi0_2Ball mode R₁ R₂ m = limUnder atTop fun n : ℕ ↦
+    phi0TwoBall mode R₁ R₂ m = limUnder atTop fun n : ℕ ↦
       ∫ G, fRd2Ball mode R₁ R₂ G ∂(gaussianDual2Measure (m n 0) (m n 1) (m n 2)) := by
-  unfold phi0_2Ball; rfl
+  unfold phi0TwoBall; rfl
 
 theorem fRp3Ball_def (mode : InjectivityMode) (R₁ R₂ R₃ : ℝ) {n m₁ m₂ m₃ : ℕ}
     (A₁ : Matrix (Fin m₁) (Fin n) ℝ) (A₂ : Matrix (Fin m₂) (Fin m₁) ℝ)
@@ -657,9 +658,9 @@ theorem fRd3Ball_def (mode : InjectivityMode) (R₁ R₂ R₃ : ℝ) {m₀ m₁ 
   unfold fRd3Ball; rfl
 
 theorem phi0_3Ball_def (mode : InjectivityMode) (R₁ R₂ R₃ : ℝ) (m : ℕ → Fin 4 → ℕ) :
-    phi0_3Ball mode R₁ R₂ R₃ m = limUnder atTop fun n : ℕ ↦
+    phi0ThreeBall mode R₁ R₂ R₃ m = limUnder atTop fun n : ℕ ↦
       ∫ G, fRd3Ball mode R₁ R₂ R₃ G ∂(gaussianDual3Measure (m n 0) (m n 1) (m n 2) (m n 3)) := by
-  unfold phi0_3Ball; rfl
+  unfold phi0ThreeBall; rfl
 
 theorem fRdLifted2AtRBall_def (mode : InjectivityMode) (R₁ R₂ : ℝ) {m₀ m₁ m₂ : ℕ}
     (G : GaussianDual2 m₀ m₁ m₂) (R : ℝ) :
@@ -683,10 +684,10 @@ theorem liftedDualPot2_def (mode : InjectivityMode) (R₁ R₂ c₃ r : ℝ)
 
 theorem phiBar0_2ScaledBall_def (mode : InjectivityMode) (R₁ R₂ : ℝ)
     (m : ℕ → Fin 3 → ℕ) (c₃ : ℝ) :
-    phiBar0_2ScaledBall mode R₁ R₂ m c₃ =
+    phiBar0TwoScaledBall mode R₁ R₂ m c₃ =
       sInf {val : ℝ | ∃ r : ℝ, 0 < r ∧ r ≤ R₁ ∧
         val = limUnder atTop (liftedDualPot2 mode R₁ R₂ c₃ r m)} := by
-  unfold phiBar0_2ScaledBall; rfl
+  unfold phiBar0TwoScaledBall; rfl
 
 theorem fRp2_def (mode : InjectivityMode) {n m₁ m₂ : ℕ}
     (A₁ : Matrix (Fin m₁) (Fin n) ℝ) (A₂ : Matrix (Fin m₂) (Fin m₁) ℝ) :
@@ -752,9 +753,9 @@ theorem fRd3_def (mode : InjectivityMode) {m₀ m₁ m₂ m₃ : ℕ} (G : Gauss
   unfold fRd3; rfl
 
 theorem phi0_3_def (mode : InjectivityMode) (m : ℕ → Fin 4 → ℕ) :
-    phi0_3 mode m = limUnder atTop fun n : ℕ ↦
+    phi0Three mode m = limUnder atTop fun n : ℕ ↦
       ∫ G, fRd3 mode G ∂(gaussianDual3Measure (m n 0) (m n 1) (m n 2) (m n 3)) := by
-  unfold phi0_3; rfl
+  unfold phi0Three; rfl
 
 theorem fRdLifted2AtR_def (mode : InjectivityMode) {m₀ m₁ m₂ : ℕ}
     (G : GaussianDual2 m₀ m₁ m₂) (r : ℝ) :

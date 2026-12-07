@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ha Pham, Florian Faucher, Damien Fournier,
    Hélène Barucq, Laurent Gizon, "Assembling algorithm for Green's tensors and absorbing
-   boundary conditions for Galbrun's equation in radial symmetry", arXiv:2401.17080 (v1),
+   boundary conditions for Galbrun's equation in radial symmetry", arXiv:2401.17080 (v2),
    https://arxiv.org/abs/2401.17080. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ auxiliary kernels $\mathsf{G}_\ell^+$, $\mathsf{T}_\ell^+$, $\mathsf{Q}_\ell^+$,
 independence of $\mathfrak{p}(s)/s^2$, and the distributional radial Euler derivatives of
 $\mathsf{G}_\ell^+$ and $G_\ell^{\mathrm{PP}}$ from Ha Pham, Florian Faucher, Damien Fournier,
 Hélène Barucq, and Laurent Gizon, *Assembling algorithm for Green's tensors and absorbing
-boundary conditions for Galbrun's equation in radial symmetry* (`arXiv:2401.17080v1`), under
+boundary conditions for Galbrun's equation in radial symmetry* (`arXiv:2401.17080v2`), under
 standard Lean axioms.
 
 ## Main declarations

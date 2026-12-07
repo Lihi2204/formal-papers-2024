@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Combinatorial Tubing Specializations: Odd-Insertion and Chord / Leaf-Tubing Approximations
 
 Formalizes the combinatorial tree-tubing interpretations of the two intermediate approximations in
-Section 3.1.3 of `arXiv:2408.15883v1` (`resurgent_tubings.tex`, lines 616–656) under standard Lean
+Section 3.1.3 of `arXiv:2408.15883v3` (`resurgent_tubings.tex`, lines 616–656) under standard Lean
 axioms:
 
 1. **Odd-insertion / even-level combinatorics (lines 620–625)**:
@@ -47,7 +47,7 @@ axioms:
 
 ## Source correspondence
 
-- `resurgent_tubings.tex` (`arXiv:2408.15883v1`, Section 3.1.3):
+- `resurgent_tubings.tex` (`arXiv:2408.15883v3`, Section 3.1.3):
   - Lines 620–625: `slotParentDepth`, `vertexDepth`, `odd_iff_even_slotParentDepth`,
     `vertexDepth_parentAtSlot`, `IsOddInsertionTubing`, `isOddInsertionTubing_graftEquiv_iff`,
     `oddTubingGamma`, `oddTubingOuter`, `isOddSolution_oddTubing`,

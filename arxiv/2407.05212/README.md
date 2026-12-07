@@ -1,7 +1,9 @@
-# Logarithmic Refinements of a Power Weighted Hardy--Rellich-Type Inequality (`arXiv:2407.05212v1`)
+# Logarithmic Refinements of a Power Weighted Hardy--Rellich-Type Inequality (`arXiv:2407.05212v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Fritz Gesztesy, Michael M. H. Pang, and Jonathan Stanfill,
-*Logarithmic Refinements of a Power Weighted Hardy--Rellich-Type Inequality* (`arXiv:2407.05212v1`),
+*Logarithmic Refinements of a Power Weighted Hardy--Rellich-Type Inequality* (`arXiv:2407.05212v2`),
 carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -9,14 +11,14 @@ carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sou
 - **Title**: *Logarithmic Refinements of a Power Weighted Hardy--Rellich-Type Inequality*
 - **Author(s)**: Fritz Gesztesy, Michael M. H. Pang, Jonathan Stanfill
 - **Copyright**: Copyright © 2024 Fritz Gesztesy, Michael M. H. Pang, Jonathan Stanfill (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.05212 (`arXiv:2407.05212v1`); arXiv math.AP (2024)
+- **Source**: https://arxiv.org/abs/2407.05212 (`arXiv:2407.05212v2`); arXiv math.AP (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Content
 
-All results in Sections 1 and 2 of `arXiv:2407.05212v1` (before `\end{document}`) are formalized
+All results in Sections 1 and 2 of `arXiv:2407.05212v2` (before `\end{document}`) are formalized
 unconditionally under standard Lean axioms for both real-valued and complex-valued (more generally,
 `RCLike`-valued) test functions on Euclidean balls $B_n(0; R) \subset \mathbb{R}^n$ ($n \ge 2$,
 $R > 0$), arbitrary weight exponents $\gamma \in \mathbb{R}$, iterated-logarithm depth

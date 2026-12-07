@@ -65,30 +65,30 @@ All declarations live in the namespace `Papers.arxiv_2409_16489`:
 
 ## Source correspondence
 
-- `arXiv:2409.16489v1`, Section 2 (`\label{n-and-d}`):
-  - Definition 2.1 (`\label{FOM}`) and properties (i)–(v): `IsStrictCommMonoid`,
+- `arXiv:2409.16489v1`, Section 2:
+  - Definition 2.1 and properties (i)–(v): `IsStrictCommMonoid`,
     `IsForwardOperatorMonoid`, `isForwardOperatorMonoid_iff`, `IsForwardOperatorMonoid.one_mem`,
     `IsForwardOperatorMonoid.mul_mem`, `IsForwardOperatorMonoid.mul_comm`,
     `IsForwardOperatorMonoid.mul_eq_one_iff`, `IsForwardOperatorMonoid.mul_eq_right_iff`,
     `IsForwardOperatorMonoid.eq_singleton_one_of_finite_mulClosed`, `iterateSet`,
     `isForwardOperatorMonoid_iterateSet_iff`, `isForwardOperatorMonoid_range_pnat`.
-  - Definition 2.2 (`\label{main-def}`): `invariantSubspace`, `nonIdOrbitSubspace`, `IsCyclicFor`,
+  - Definition 2.2: `invariantSubspace`, `nonIdOrbitSubspace`, `IsCyclicFor`,
     `IsInnerFor`, `IsAlephFor`, `IsForwardOperatorMonoid.map_mem_invariantSubspace`,
     `invariantSubspace_minimal`.
   - Remark 2.3: `hardyShiftMonoid`, `isForwardOperatorMonoid_hardyShiftMonoid`,
     `isAlephFor_hardyShiftMonoid_hardyBasis_zero`,
     `exists_ne_zero_smul_eq_of_isAlephFor_hardyShiftMonoid`,
     `isCyclicFor_hardyShiftMonoid_sub_hardyBasis_zero_one`.
-- `arXiv:2409.16489v1`, Section 3 (`\label{aleph}`):
+- `arXiv:2409.16489v1`, Section 3:
   - Example 3.1: `isForwardOperatorMonoid_iterateSet_smul_id`,
     `invariantSubspace_iterateSet_smul_id`, `not_isInnerFor_iterateSet_smul_id`,
     `not_isCyclicFor_iterateSet_smul_id`, `not_isAlephFor_iterateSet_smul_id`.
-  - Lemma 3.2 (`\label{unit_ortho}`):
+  - Lemma 3.2:
     `IsForwardOperatorMonoid.mem_orthogonal_nonIdOrbitSubspace_of_isAlephFor`,
     `IsForwardOperatorMonoid.inner_apply_eq_zero_of_isAlephFor`.
-  - Theorem 3.3 (`\label{uniqueness}`): `IsForwardOperatorMonoid.eq_smul_of_isAlephFor`,
+  - Theorem 3.3: `IsForwardOperatorMonoid.eq_smul_of_isAlephFor`,
     `IsForwardOperatorMonoid.exists_ne_zero_smul_eq_of_isAlephFor`.
-  - Proposition 3.4 (`\label{cheng-inner}`):
+  - Proposition 3.4:
     `IsForwardOperatorMonoid.sub_starProjection_nonIdOrbitSubspace`,
     `IsInnerFor.sub_starProjection_nonIdOrbitSubspace_eq_self`,
     `IsForwardOperatorMonoid.isInnerFor_iff_exists_sub_starProjection`.

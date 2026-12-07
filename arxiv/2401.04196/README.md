@@ -1,5 +1,7 @@
 # Symmetric-Conjugate Splitting Methods for Evolution Equations of Parabolic Type
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2401.04196v1`, verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero additional axioms or conditional conjecture assumptions.
 All declarations reside in `namespace Papers.arxiv_2401_04196` and are exported through

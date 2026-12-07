@@ -25,7 +25,7 @@ This module formalizes the parameterized edge-cut branch construction `Decorated
 the Eisenbud–Neumann splitting (`ENSpl`) of a decorated tree along an edge, together with its
 degree, type, and the behavior of cell multiplicities $N_x$, arrow GCD invariants $F(\alpha)$,
 global multiplicity $M(\mathcal{T})$, and $F(\mathcal{T})$ under standard Lean axioms, following
-Cassou-Noguès and Daigle (`arXiv:2409.11559v1`).
+Cassou-Noguès and Daigle (`arXiv:2409.11559v3`).
 
 ## Main declarations
 

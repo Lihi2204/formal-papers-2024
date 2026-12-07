@@ -25,7 +25,7 @@ Lean axioms, both in general-$w(0)$ $C^2([0, 1])$ form and for $w(0) = 1$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.00278v1`), Section 2, Proposition 2.6 (`\label{prop:var_standard_HE}`,
+* `main.tex` (`arXiv:2410.00278v2`), Section 2, Proposition 2.6 (`\label{prop:var_standard_HE}`,
   `\eqref{eq:HE_var_prop_statement_unif}`, `\eqref{eq:HE_var_prop_statement_asym}`,
   `\eqref{eq:Eterm_eq1}`, lines 800–821 and 1053–1137).
 -/

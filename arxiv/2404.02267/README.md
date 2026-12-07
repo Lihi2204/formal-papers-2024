@@ -1,12 +1,14 @@
 # Dirac-type Theorems for Inhomogenous Random Graphs (`arXiv:2404.02267`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of *Dirac-type Theorems for Inhomogenous Random Graphs* by
 Ghurumuruhan Ganesan (`arXiv:2404.02267`), proved under standard Lean axioms.
 
 ## Formalization Notes
 
 - **Author**: Ghurumuruhan Ganesan
-- **Preprint**: https://arxiv.org/abs/2404.02267 (`arXiv:2404.02267`)
+- **Preprint**: https://arxiv.org/abs/2404.02267 (`arXiv:2404.02267v1`)
 
 ## Source & Attribution
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yumeng Zhang, Xiaodan Shao, Hongyu Li,
    Bruno Clerckx, Rui Zhang, "Full-Space Wireless Sensing Enabled by Multi-Sector Intelligent
-   Surfaces", arXiv:2406.15945 (v1), https://arxiv.org/abs/2406.15945. Original paper copyright
+   Surfaces", arXiv:2406.15945 (v2), https://arxiv.org/abs/2406.15945. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,7 +43,7 @@ supporting complex polarization and finite Cauchy-Schwarz inequalities.
 
 ## Formalization Notes
 
-* In Section III.A `\label{eq_LogL}` (arXiv:2406.15945v1, line 276), the normalization factor of
+* In Section III.A `\label{eq_LogL}` (arXiv:2406.15945v2, line 276), the normalization factor of
   the $N_{\mathrm{I}} N_{\mathrm{S}}$-dimensional complex Gaussian log-likelihood prints
   $-(N_{\mathrm{I}} N_{\mathrm{S}})^2 \log(\pi \sigma^2)$ (`printedLogLikelihoodSqTypo`) instead
   of $-N_{\mathrm{I}} N_{\mathrm{S}} \log(\pi \sigma^2)$ (`logLikelihood`). The repaired

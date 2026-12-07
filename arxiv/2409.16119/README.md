@@ -1,5 +1,7 @@
 # Stochastic Minimum Spanning Trees with a Single Sample (`arXiv:2409.16119`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Stochastic Minimum Spanning Trees with a Single Sample* by Ruben Hoeksma, Gavin Speek, and Marc Uetz (`arXiv:2409.16119`), proving all preparatory lemmas, main approximation and tightness theorems for multigraphs and matroids, and appendix results unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of *Stochastic Minimum Spanning Trees with a Single Sample*
 - **Title**: *Stochastic Minimum Spanning Trees with a Single Sample*
 - **Author(s)**: Ruben Hoeksma, Gavin Speek, Marc Uetz
 - **Copyright**: Copyright © 2024 Ruben Hoeksma, Gavin Speek, Marc Uetz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.16119 (`arXiv:2409.16119`)
+- **Source**: https://arxiv.org/abs/2409.16119 (`arXiv:2409.16119v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

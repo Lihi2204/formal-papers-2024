@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2409_10432.Defs
-public import Papers.arxiv_2409_10432.FullOrderModel
-public import Papers.arxiv_2409_10432.KahanHelpers
+import Papers.arxiv_2409_10432.FullOrderModel
+import Papers.arxiv_2409_10432.KahanHelpers
 
 /-!
 # Case Study I: Linear Wave Equation
@@ -40,7 +40,14 @@ schemes, exact conservation of the polarized discrete energy (`eqn:wave-fom-pol-
 
 ## Source correspondence
 
-- `num.tex` (`\label{subsec:wave}`, lines 14–97).
+- `num.tex` (Section 4.1, lines 14–97).
+
+## Formalization Notes
+
+- In `num.tex` (line 91), the auxiliary lifted velocity for Eq. (4.8) is
+  printed as `δ_t ûⁿ - (Δt / 2) μ_t ((V D̃ₓ)² ũⁿ)`, where `(V D̃ₓ)²` is non-square for `N ≠ r`;
+  `wave_rom_lifted_polarized_energy_conserved` uses the well-typed lifted velocity
+  `V (δ_t ũⁿ - (Δt / 2) μ_t (D̃ₓ² ũⁿ))`.
 -/
 
 public section
@@ -134,7 +141,7 @@ theorem wave_second_order_of_multisymplectic {z zt zx : ℝ → ℝ → Fin 3 �
   linarith
 
 /-- Elimination of auxiliary variables `(v, w)` in the full-order LIGEP wave scheme
-(`num.tex`, `\label{eqn:wave-LIGEP-couple}` to `\label{eqn:wave_LIGEP}`). -/
+(`num.tex`, Eq. (4.3) to Eq. (4.4)). -/
 theorem wave_ligep_eliminate_aux (dt dx : ℝ) (u v w : ℤ → ℤ → ℝ)
     (h1 : ∀ j n, -deltaT dt v j n + deltaXHalf dx (muT w) j n = 0)
     (h2 : ∀ j n, deltaT dt u j n = muT v j n)
@@ -175,7 +182,7 @@ theorem wave_ligep_eliminate_aux (dt dx : ℝ) (u v w : ℤ → ℤ → ℝ)
   linarith [hd2u, hdt_mut, hmut_dtv, muT_deltaXHalf_comm dx (muT w) j n, hdx_mut2, hcomm2]
 
 /-- Elimination of auxiliary variables `(ṽ, w̃)` in the reduced-order LIGEP wave model
-(`num.tex`, `\label{eqn:wave_LIGEP_ROM_el}` to `\label{eqn:wave_LIGEP_ROM}`). -/
+(`num.tex`, Eq. (4.6) to Eq. (4.7)). -/
 theorem wave_rom_eliminate_aux {r : ℕ} (dt : ℝ) (Dtilde : Matrix (Fin r) (Fin r) ℝ)
     (u v w : ℕ → Fin r → ℝ)
     (h1 : ∀ n, -seqDeltaT dt v n + seqMuT (fun k ↦ Dtilde *ᵥ w k) n = 0)

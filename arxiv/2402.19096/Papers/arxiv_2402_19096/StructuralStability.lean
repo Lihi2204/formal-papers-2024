@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathon Riddell, Curt von Keyserlingk,
    Tomaž Prosen, Bruno Bertini, "Structural Stability Hypothesis of Dual Unitary Quantum Chaos",
-   arXiv:2402.19096 (v1), https://arxiv.org/abs/2402.19096, DOI:
+   arXiv:2402.19096 (v2), https://arxiv.org/abs/2402.19096, DOI:
    https://doi.org/10.1103/PhysRevResearch.6.033226. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -30,7 +30,7 @@ import Mathlib.Tactic.FinCases
 
 Formalizes the complete Sec. 4 structural stability theorem, the Sec. 5 biorthogonal resolvent
 decomposition and space-time folded decay synthesis, and the localization breakdown at
-`ε₁ = ε₂ = π / 4` for `arXiv:2402.19096v1` under standard Lean axioms.
+`ε₁ = ε₂ = π / 4` for `arXiv:2402.19096v2` under standard Lean axioms.
 
 ## Main declarations
 - `unitDoubleMomentumState`, `sffTransferMatrix_dualUnitary_adj_mulVec_doubleMomentumProj`,
@@ -50,7 +50,7 @@ decomposition and space-time folded decay synthesis, and the localization breakd
   deterministic `cellSpaceTransfer`, plus localization breakdown at `ε₁ = ε₂ = π / 4`.
 
 ## Source correspondence
-- `arxiv_draft_1.tex` (`arXiv:2402.19096v1`), Sec. 4
+- `arxiv_draft_1.tex` (`arXiv:2402.19096v2`), Sec. 4
   (`sec:pertubationtheory`, Assumption `asmp:asmp1`, Assumption `asmp:asmp2`, Eqs.
   `eq:eigenvalueapprox`, `eq:K_approx`, `eq:CUEform`, lines 920–1092) and Sec. 5
   (`sec:discussion`, Eqs. `eq:spectraldecG`–`eq:estimates`, lines 1171–1523).

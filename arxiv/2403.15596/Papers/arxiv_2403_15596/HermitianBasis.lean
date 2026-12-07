@@ -28,7 +28,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of Section 4.4 (Definition 7 `Hbasis`, Lemma 1 `HermLem`, Propositions 3–5
 `Hermitian`, `traceconstr`, `identzero`, and Appendix A.3 proofs) of
-`mainREVISED.tex` (`arXiv:2403.15596v2`), proved under standard
+`mainREVISED.tex` (`arXiv:2403.15596v4`), proved under standard
 Lean axioms, together with erratum counterexamples for Proposition 5 (`identzero`).
 
 ## Main declarations

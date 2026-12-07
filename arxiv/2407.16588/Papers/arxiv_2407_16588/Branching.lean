@@ -1168,6 +1168,127 @@ theorem literal_branching_counterexample (mc : MaxCliqueSubroutine.{0}) :
     rw [hchoose3]
     exact le_trans hstep2 (le_max_left _ _)
 
+/-- Polynomial-per-node costed version of Algorithm 1 (`branchingAux`), charging
+`((Fintype.card V : ℝ) + 1) ^ 2` per recursive call to account for all polynomial per-node
+operations (universal-vertex checks, $r(P)$ evaluation, $k$-defective set check, `commonNeighbors`,
+and max-weight branching vertex selection). -/
+noncomputable def branchingPolyTimed (checkDefSet : Bool) (mc : MaxCliqueSubroutine)
+    (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) (P R : Finset V) :
+    TimeM ℝ (Option (Finset V)) :=
+  let nodeCost : ℝ := ((Fintype.card V : ℝ) + 1) ^ 2
+  if (∃ u ∈ P, ∀ w ∈ P ∪ R, w ≠ u → G.Adj u w) ∨ residualGap G k P < 0 then
+    ⟨none, nodeCost⟩
+  else if hbase : residualGap G k P = 0 ∨ R = ∅ then
+    if checkDefSet ∧ ¬ IsKDefectiveSet G k P then
+      ⟨none, nodeCost⟩
+    else
+      let C := commonNeighbors G P
+      let res := mc.run G C
+      ⟨some (res.ret ∪ P), nodeCost + res.time⟩
+  else if hred : ∃ v ∈ R, ∀ w ∈ P ∪ R, w ≠ v → G.Adj v w then
+    let v := Classical.choose hred
+    let r := branchingPolyTimed checkDefSet mc G k P (R.erase v)
+    ⟨r.ret, nodeCost + r.time⟩
+  else
+    have hRne : R.Nonempty := by
+      rw [Finset.nonempty_iff_ne_empty]
+      exact fun h ↦ hbase (Or.inr h)
+    have hex : ∃ v ∈ R, vertexWeight G P v = R.sup (vertexWeight G P) := by
+      obtain ⟨v, hvR, hvmax⟩ := Finset.exists_mem_eq_sup R hRne (vertexWeight G P)
+      exact ⟨v, hvR, hvmax.symm⟩
+    let v := Classical.choose hex
+    let r1 := branchingPolyTimed checkDefSet mc G k (insert v P) (R.erase v)
+    let r2 := branchingPolyTimed checkDefSet mc G k P (R.erase v)
+    ⟨pickLarger r1.ret r2.ret, nodeCost + r1.time + r2.time⟩
+termination_by R.card
+decreasing_by
+  · exact Finset.card_erase_lt_of_mem (Classical.choose_spec hred).1
+  · exact Finset.card_erase_lt_of_mem (Classical.choose_spec hex).1
+  · exact Finset.card_erase_lt_of_mem (Classical.choose_spec hex).1
+
+/-- `branchingPolyTimed` returns the exact same candidate set as `branchingAux`, and its total
+running time is at most `((Fintype.card V : ℝ) + 1) ^ 2 * (branchingAux ...).time`. -/
+theorem branchingPolyTimed_spec (checkDefSet : Bool) (mc : MaxCliqueSubroutine)
+    (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) (P R : Finset V) :
+    (branchingPolyTimed checkDefSet mc G k P R).ret =
+        (branchingAux checkDefSet mc G k P R).ret ∧
+      (branchingPolyTimed checkDefSet mc G k P R).time ≤
+        ((Fintype.card V : ℝ) + 1) ^ 2 * (branchingAux checkDefSet mc G k P R).time := by
+  induction hn : R.card using Nat.strong_induction_on generalizing P R with
+  | ind n ih =>
+    rw [branchingPolyTimed, branchingAux]
+    set nodeCost : ℝ := ((Fintype.card V : ℝ) + 1) ^ 2
+    have hcost_ge1 : 1 ≤ nodeCost := by
+      have hV : (0 : ℝ) ≤ Fintype.card V := Nat.cast_nonneg _
+      dsimp [nodeCost]
+      nlinarith
+    split_ifs with hprune hbase hguard hred
+    · exact ⟨rfl, by dsimp only; linarith⟩
+    · exact ⟨rfl, by dsimp only; linarith⟩
+    · dsimp only
+      refine ⟨rfl, ?_⟩
+      have hres_nn := mc.time_nonneg G (commonNeighbors G P)
+      nlinarith
+    · let v := Classical.choose hred
+      have hvR : v ∈ R := (Classical.choose_spec hred).1
+      have hlt : (R.erase v).card < n := hn ▸ Finset.card_erase_lt_of_mem hvR
+      obtain ⟨hret, htime⟩ := ih (R.erase v).card hlt P (R.erase v) rfl
+      refine ⟨hret, ?_⟩
+      dsimp only
+      linarith
+    · have hex := exists_max_weight_of_not_base (G := G) (k := k) hbase
+      let v := Classical.choose hex
+      have hvR : v ∈ R := (Classical.choose_spec hex).1
+      have hlt : (R.erase v).card < n := hn ▸ Finset.card_erase_lt_of_mem hvR
+      obtain ⟨hret1, htime1⟩ := ih (R.erase v).card hlt (insert v P) (R.erase v) rfl
+      obtain ⟨hret2, htime2⟩ := ih (R.erase v).card hlt P (R.erase v) rfl
+      refine ⟨by dsimp only; rw [hret1, hret2], ?_⟩
+      dsimp only
+      linarith
+
+/-- Running-time bound for `branchingPolyTimed`, explicitly including polynomial per-node
+overhead alongside the exponential search tree and maximum-clique subroutine costs. -/
+theorem branchingPolyTimed_time_le (checkDefSet : Bool) (mc : MaxCliqueSubroutine)
+    (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) (P R : Finset V)
+    (hdisj : Disjoint P R) :
+    (branchingPolyTimed checkDefSet mc G k P R).time ≤
+      ((Fintype.card V : ℝ) + 1) ^ 2 * ((R.card : ℝ) + 1) ^ (2 * k) *
+        (1 + mc.const * (((commonNeighbors G P).card : ℝ) + 1) ^ mc.polyDeg *
+          mc.gamma ^ (commonNeighbors G P).card) := by
+  have hmul := (branchingPolyTimed_spec checkDefSet mc G k P R).2
+  have haux := branchingAux_time_le checkDefSet mc G k P R hdisj
+  have h1 := mul_le_mul_of_nonneg_left haux
+    (by positivity : (0 : ℝ) ≤ ((Fintype.card V : ℝ) + 1) ^ 2)
+  linarith [le_trans hmul h1]
+
+/-- Nonnegativity of `(branchingAux checkDefSet mc G k P R).time`. -/
+theorem branchingAux_time_nonneg (checkDefSet : Bool) (mc : MaxCliqueSubroutine)
+    (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) (P R : Finset V) :
+    0 ≤ (branchingAux checkDefSet mc G k P R).time := by
+  induction hn : R.card using Nat.strong_induction_on generalizing P R with
+  | ind n ih =>
+    rw [branchingAux]
+    split_ifs with hprune hbase hguard hred
+    · norm_num
+    · norm_num
+    · have := mc.time_nonneg G (commonNeighbors G P)
+      dsimp only
+      linarith
+    · let v := Classical.choose hred
+      have hvR : v ∈ R := (Classical.choose_spec hred).1
+      have hlt : (R.erase v).card < n := hn ▸ Finset.card_erase_lt_of_mem hvR
+      have := ih (R.erase v).card hlt P (R.erase v) rfl
+      dsimp only
+      linarith
+    · have hex := exists_max_weight_of_not_base (G := G) (k := k) hbase
+      let v := Classical.choose hex
+      have hvR : v ∈ R := (Classical.choose_spec hex).1
+      have hlt : (R.erase v).card < n := hn ▸ Finset.card_erase_lt_of_mem hvR
+      have h1 := ih (R.erase v).card hlt (insert v P) (R.erase v) rfl
+      have h2 := ih (R.erase v).card hlt P (R.erase v) rfl
+      dsimp only
+      linarith
+
 end BranchingAlgorithm
 
 end Papers.arxiv_2407_16588

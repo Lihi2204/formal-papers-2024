@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Rainbow Approximation to Resurgent Dyson-Schwinger Systems
 
-Formalizes the rainbow approximation of Section 3.1.1 of `arXiv:2408.15883v1` under standard Lean
+Formalizes the rainbow approximation of Section 3.1.1 of `arXiv:2408.15883v3` under standard Lean
 axioms: the $m$-parameter purely algebraic triangular system (`IsRainbowSolution`), recursive
 coefficients and unique zero-constant-term formal power series solution (`rainbowAnomalousDim`,
 `rainbowOuterSeries`, `existsUnique_rainbowSolution`), the combined product equation
@@ -50,7 +50,7 @@ $|x| > \frac{1}{4}$ (`not_summable_rainbowCatalan`).
 
 ## Source correspondence
 
-- `resurgent_tubings.tex` (`arXiv:2408.15883v1`):
+- `resurgent_tubings.tex` (`arXiv:2408.15883v3`):
   - Section 3.1.1 (lines 574–587): `IsRainbowSolution`, `rainbowProduct_eq_X`,
     `rainbowAnomalousDim_one_eq_catalan`, `coeff_succ_rainbowAnomalousDim_one`,
     `hasSum_rainbowCatalan`, `not_summable_rainbowCatalan`.

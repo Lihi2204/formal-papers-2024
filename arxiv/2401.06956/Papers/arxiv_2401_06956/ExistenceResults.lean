@@ -50,7 +50,7 @@ realizable and exceptional sphere branching data.
 
 ## Source correspondence
 
-Corresponds to Section 3 of `arXiv:2401.06956v1` (`main.tex`,
+Corresponds to Section 3 of `arXiv:2401.06956v9` (`main.tex`,
 lines 359–446).
 -/
 

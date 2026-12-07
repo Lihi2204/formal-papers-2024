@@ -1,12 +1,14 @@
 # Parallel Execution Fee Mechanisms
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Abdoulaye Ndiaye, *Parallel Execution Fee Mechanisms*,
-`arXiv:2410.09555v1` (2024).
+`arXiv:2410.09555v2` (2024).
 
 ## Formalization Notes
 
 The following discrepancies between intermediate expressions and stated formulas were identified
-while formalizing `FCW_25.tex` (`arXiv:2410.09555v1`):
+while formalizing `FCW_25.tex` (`arXiv:2410.09555v2`):
 
 1. **Sojourn-Time Exponential Rate in Appendix A (eqs. (15), (20), (25))**:
    - *Source proof*: Appendix A (`FCW_25.tex`, lines 396, 406, 416) writes the stationary sojourn
@@ -85,7 +87,7 @@ while formalizing `FCW_25.tex` (`arXiv:2410.09555v1`):
 - **Title**: *Parallel Execution Fee Mechanisms*
 - **Author(s)**: Abdoulaye Ndiaye
 - **Copyright**: Copyright © 2024 Abdoulaye Ndiaye (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.09555 (`arXiv:2410.09555v1`); arXiv econ.GN (2024)
+- **Source**: https://arxiv.org/abs/2410.09555 (`arXiv:2410.09555v2`); arXiv econ.GN (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -93,7 +95,7 @@ while formalizing `FCW_25.tex` (`arXiv:2410.09555v1`):
 ## Scope
 
 All mathematical models, examples, propositions, corollaries, and proofs in Sections 2–4 and
-Appendix A of `arXiv:2410.09555v1` (`FCW_25.tex`) are formalized
+Appendix A of `arXiv:2410.09555v2` (`FCW_25.tex`) are formalized
 inside `namespace Papers.arxiv_2410_09555` and proved under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` placeholders:
 

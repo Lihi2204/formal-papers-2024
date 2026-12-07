@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paula Belzig, Li Gao, Graeme Smith, Peixue
-   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890,
+   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890v3,
    https://arxiv.org/abs/2411.19890, DOI: https://doi.org/10.1007/s00220-025-05474-4. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ import PaperLib.InformationTheory.QuantumEntropy.Bipartite
 /-!
 # Application: Less Noisy but Non-Degradable Channels (Section 6 & Theorem 1.3)
 
-Formalizes Section 6 and Theorem 1.3 of `arXiv:2411.19890`:
+Formalizes Section 6 and Theorem 1.3 of `arXiv:2411.19890v3`:
 - **Proposition 6.1** (`Final.tex:1529-1565`): `isLessNoisy_flaggedSum` and
   `isLessNoisy_flaggedMixture`.
 - **Non-degradability of $\Psi_{p, \gamma_1, \gamma_2}$** (`Final.tex:1574-1586, 1665`):
@@ -29,7 +29,7 @@ Formalizes Section 6 and Theorem 1.3 of `arXiv:2411.19890`:
 - **Corollary 6.5** (`Final.tex:1667-1669`): `corollary_six_five` and the concrete witness
   `flaggedAmpDamp_concrete_lessNoisy_not_degradable` at $(p, \gamma_1, \gamma_2) =
   (3/4, 1/5, 81/100)$ (`Final.tex:231, 1670`).
-- **Case-1 Erratum counterexample for the literal $p_{\min}$ formula** (`Final.tex:1670`):
+- **Counterexample to the literal $p_{\min}$ formula** (`Final.tex:1670`):
   `pmin_literal_counterexample`.
 -/
 
@@ -526,7 +526,7 @@ theorem not_isDegradable_flaggedAmpDamp {p γ₁ γ₂ : ℝ}
   · nlinarith [ha_nn 0 0]
   · nlinarith [ha01_le1]
 
-/-- **Proposition 6.4 (Case 1) / Theorem 1.3 (Item 1)** (`Final.tex:221-224, 1652-1658`). -/
+/-- **Proposition 6.4 (Item 1) / Theorem 1.3 (Item 1)** (`Final.tex:221-224, 1652-1658`). -/
 theorem isLessNoisy_flaggedAmpDamp_case1 {p γ₁ γ₂ : ℝ}
     (hp : p ∈ Set.Icc (0 : ℝ) 1) (hγ₁ : γ₁ ∈ Set.Ioo (0 : ℝ) (1 / 2))
     (hγ₂ : γ₂ ∈ Set.Ioo (0 : ℝ) 1) (hsum : 1 < γ₁ + γ₂)
@@ -692,7 +692,7 @@ private theorem isLessNoisy_flaggedMixture_swap {m n : Type}
   rw [isLessNoisyFor_def] at hln
   exact hln χ q σ hq hqsum hσ
 
-/-- **Proposition 6.4 (Case 2) / Theorem 1.3 (Item 2)** (`Final.tex:225-228, 1659-1662`). -/
+/-- **Proposition 6.4 (Item 2) / Theorem 1.3 (Item 2)** (`Final.tex:225-228, 1659-1662`). -/
 theorem isLessNoisy_flaggedAmpDamp_case2 {p γ₁ γ₂ : ℝ}
     (hp : p ∈ Set.Icc (0 : ℝ) 1) (hγ₁ : γ₁ ∈ Set.Ioo (0 : ℝ) 1)
     (hγ₂ : γ₂ ∈ Set.Ioo (0 : ℝ) (1 / 2)) (hsum : 1 < γ₁ + γ₂)
@@ -843,7 +843,7 @@ theorem corollary_six_five {γ₁ γ₂ : ℝ} (hγ₁ : γ₁ ∈ Set.Ioo (0 : 
   exact ⟨isLessNoisy_flaggedAmpDamp_case1 hp_cc hγ₁ hγ₂ hsum hp_lb,
     not_isDegradable_flaggedAmpDamp ⟨hp0, hp.2⟩ ⟨hγ₁.1, by linarith [hγ₁.2]⟩ hγ₂ hsum⟩
 
-/-- **Case-1 Erratum counterexample for the literal $p_{\min}$ formula** (`Final.tex:1670`):
+/-- **Counterexample to the literal $p_{\min}$ formula** (`Final.tex:1670`):
 the printed expression has a minus sign in the denominator and evaluates to $81/43 > 1$ at
 $(\gamma_1, \gamma_2) = (1/5, 81/100)$. -/
 theorem pmin_literal_counterexample :

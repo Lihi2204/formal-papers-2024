@@ -80,15 +80,15 @@ curves in `d`-dimensional Euclidean space `EuclideanSpace ℝ (Fin d)` under sta
   - Section 3, lines 606–628: trapezoidal reorganization into nodal weights `h_l'`.
   - Section 4, lines 997–1005, 1131–1146, 1203–1205, and Section 5, lines 1288–1294: shift
     characterization of uniform partitions, discrete mismatch energies
-    (`\label{E:discr-energy}`, Procedure 2), and closed-curve uniform trapezoidal reduction.
+    (Equation (10), Procedure 2), and closed-curve uniform trapezoidal reduction.
   - Section 6, lines 1478–1490: polygonal chord-length normalization of discretized curves and
     scaling `[0, T]` partitions (`T > 0`) to partitions of `[0, 1]`.
 
 ## Formalization Notes
 
-* Display equation `\label{E:discr2-energy}` (Section 4, line 1136 of arXiv:2409.19380v1) writes
+* Display equation (11) (Section 4, line 1136 of arXiv:2409.19380v1) writes
   `∑_{l=1}^N h_l' ‖R q_1(t_0 + t_l) - √(γ̇_l) R q_2(γ_l)‖^2` with an extra factor of `R` on the
-  second term, whereas `\label{E:dist2-energy}` (line 966) and Procedure 2 (line 1204) omit the
+  second term, whereas Equation (9) (line 966) and Procedure 2 (line 1204) omit the
   second `R`. Formalized literally as `discrMismatchEnergy₂LiteralEq9` alongside
   `discrMismatchEnergy₂`; for orthogonal `R`, `discrMismatchEnergy₂LiteralEq9` is independent of
   `R` (`discrMismatchEnergy₂LiteralEq9_eq_one_of_orthogonal`), as witnessed on injective
@@ -701,7 +701,8 @@ theorem discrMismatchEnergy₂_zero_one_eq_discrDiffeoEnergy {d N : ℕ} (P : Un
     (q₁ q₂Interp : ℝ → EuclideanSpace ℝ (Fin d)) (γ : Fin N → ℝ) :
     discrMismatchEnergy₂ P q₁ q₂Interp 0 1 γ =
       discrDiffeoEnergy P (fun l ↦ q₁ (P.pts l)) q₂Interp γ := by
-  simp [discrMismatchEnergy₂_def, discrDiffeoEnergy_def]
+  rw [discrMismatchEnergy₂_def P, discrDiffeoEnergy_def P]
+  simp
 
 /-- Literal display formula of the second discrete mismatch energy with `R` applied to both terms:
 `∑_{l=0}^{N-1} h_l' ‖R q₁(t₀ + t_l) - √(γ̇_l) • R q₂Interp(γ_l)‖^2`. -/

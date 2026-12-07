@@ -7,7 +7,7 @@ import Mathlib.Analysis.Analytic.Constructions
 /-!
 # Base-Step Spectral Root Selection and `0`-Sobolev Green's Function Bounds
 
-Completes Step 1 (`s = 0 → 1`) of the multiscale base step in `arXiv:2408.01913v1`, constructing
+Completes Step 1 (`s = 0 → 1`) of the multiscale base step in `arXiv:2408.01913v2`, constructing
 `θ₁` and proving `ScalePropD` and `ScalePropF` at scale `1` (plus the `δ₀⁻²` Green's function
 estimate on `Ω̃_k¹`) uniformly for `0 < ε₀ ≤ ε_bound`, `‖ε‖ ≤ ε₀`, `θ₀ ∈ complexStrip (R / 2)`,
 and `E = v θ₀` (`ShiWen-manuscript.tex`, Section 4.2 Step 1, `\eqref{-+1}`–`\eqref{to1-1}`, lines

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinyi Wei, Yangshuai Wang, Kai Jiang, Lei
    Zhang, "Amplitude Expansion Phase Field Crystal (APFC) Modeling based Efficient Dislocation
-   Simulations using Fourier Pseudospectral Method", arXiv:2410.22720 (v1),
+   Simulations using Fourier Pseudospectral Method", arXiv:2410.22720 (v3),
    https://arxiv.org/abs/2410.22720, DOI: https://doi.org/10.1007/s10915-026-03376-8. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 Displacement-modulated APFC density identities, Moore-Penrose least-squares displacement
 reconstruction for 2D triangular and 3D BCC lattices, phase-gradient and linearized strain
 formulas, and core-regularized continuum dislocation elasticity with sharp `O(r⁻¹)` far-field
-decay for `arXiv:2410.22720v1`.
+decay for `arXiv:2410.22720v3`.
 
 ## Main declarations
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Connor W. Magoon, Fengyu Yang, Noam
    Aigerman, Shahar Z. Kovalsky, "Differentiation Through Black-Box Quadratic Programming
-   Solvers", arXiv:2410.06324 (v1), https://arxiv.org/abs/2410.06324. Original paper copyright
+   Solvers", arXiv:2410.06324 (v4), https://arxiv.org/abs/2410.06324. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Algebra.Order.Star.Real
 Worked examples, experimental QP formulations (`eqn:proj_simplex`, `eqn:proj_chain`, `eqn:geo`),
 source-discrepancy counterexamples with sharp repairs (`sections/preliminaries.tex:41`,
 `sections/appendix.tex:204`), and a weakly-active non-differentiability witness
-(`sections/preliminaries.tex:69`) for `arXiv:2410.06324v1`.
+(`sections/preliminaries.tex:69`) for `arXiv:2410.06324v4`.
 -/
 
 public section

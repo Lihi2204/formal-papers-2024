@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philipp J. di Dio, "Absolutely Continuous
    Representing Measures of Moment Sequences with an Emphasis on the Regularity of the
-   Densities", arXiv:2411.03145v1, https://arxiv.org/abs/2411.03145. Original paper copyright (c)
+   Densities", arXiv:2411.03145v2, https://arxiv.org/abs/2411.03145. Original paper copyright (c)
    2024 Philipp J. di Dio, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode, Sec. 5).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ import TauCeti.Analysis.Sobolev.BesselPotential.Basic
 
 Formalizes the remainder of Section 4 (`\label{sec:fullR}`, ll. 1074–1243) of Philipp J. di Dio,
 *"Absolutely Continuous Representing Measures of Moment Sequences with an Emphasis on the Regularity
-of the Densities"* (`arXiv:2411.03145v1`), proved under standard Lean axioms:
+of the Densities"* (`arXiv:2411.03145v2`), proved under standard Lean axioms:
 
 1. **Compactly supported $H^d(\mathbb{R}^n)$ densities** (`ll. 1074–1156`): multi-index
    distributional derivatives `iteratedCoordLineDerivOp`, characterization of `MemSobolev d 2` via

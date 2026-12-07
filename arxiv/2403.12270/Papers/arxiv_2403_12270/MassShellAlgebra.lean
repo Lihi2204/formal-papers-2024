@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,10 +23,11 @@ import Mathlib.Data.Nat.Choose.Basic
 
 This module develops the exterior algebra helpers (`interiorAlternating`, `wedgeOne`, `wedgeTwo`,
 `interleavePair`, `blockPair`), mass-shell geometry (`oneParticlePhaseSpace_iff_exists_massShell`,
-`IsMassShellTangent`), Lemma 8 fiber volume form (`massShellFiberVolumeForm`), and the tautological,
-symplectic, Sasaki, and Cartan forms (`tautologicalOneForm`, `canonicalSymplecticTwoForm`,
-`symplecticPowForm`, `sasakiVolumeForm`, `massShellVolumeForm`, `massShellCartanForm`) for Section
-3.1 of Basquens, Lasanta, Mompó, Varo, and Villaseñor (`arXiv:2403.12270v1`).
+`IsMassShellTangent`), Lemma 10 fiber volume form (`massShellFiberVolumeForm`), and the
+tautological, symplectic, Sasaki, and Cartan forms (`tautologicalOneForm`,
+`canonicalSymplecticTwoForm`, `symplecticPowForm`, `sasakiVolumeForm`, `massShellVolumeForm`,
+`massShellCartanForm`) for Section 3.1 of Basquens, Lasanta, Mompó, Varo, and Villaseñor
+(`arXiv:2403.12270v2`).
 -/
 
 public section
@@ -585,7 +586,7 @@ theorem sasakiMetric_liouville_on_massShell {m : ℝ}
     sasakiMetric g v.1.1 (liouvilleVec v.1) (liouvilleVec v.1) = -(m ^ 2) := by
   rw [sasakiMetric_liouville_self, v.2.1]
 
-/-! ### 2. Lemma 8: Hyperbolic Fiber Volume Form `σ^m_x` -/
+/-! ### 2. Lemma 10: Hyperbolic Fiber Volume Form `σ^m_x` -/
 
 /-- Prepend a transverse vector `w ∈ T_x M` to an `n`-tuple `b : Fin n → T_x M` to obtain a
 `(1 + n)`-tuple in `T_x M`. -/
@@ -605,7 +606,7 @@ theorem prependFrameVec_coord_eq {x : M} (e : Fin (1 + n) → TangentSpace I x) 
     simp only [prependFrameVec, hcong, Fin.cases_succ]
     congr 1; ext; simp [Nat.add_comm]
 
-/-- **Lemma 8 (fiber volume form `σ^m_x`, Section 3.1, eq. on line 582)**:
+/-- **Lemma 10 (fiber volume form `σ^m_x`, Section 3.1, eq. on line 582)**:
 Given the Lorentzian volume `(1 + n)`-form `volForm` on `T_x M`, a point `v ∈ U^m_x M`, and any
 transverse vector `w ∈ T_x M` with `g_x(w, v) ≠ 0`, the fiber volume `n`-form on `U^m_x M` is
 `σ^m_x(v)(b_1, ..., b_n) = -m · volForm(w, b_1, ..., b_n) / g_x(w, v)`. -/
@@ -616,7 +617,7 @@ transverse vector `w ∈ T_x M` with `g_x(w, v) ≠ 0`, the fiber volume `n`-for
     (b : Fin n → TangentSpace I x) : ℝ :=
   -m * volForm (prependFrameVec w b) / g x w v
 
-/-- **Lemma 8 (coordinate specialization `w = ∂/∂v^0`, line 586)**:
+/-- **Lemma 10 (coordinate specialization `w = ∂/∂v^0`, line 586)**:
 Evaluating `σ^m_x(v)` on the spatial legs `(e_1, ..., e_n)` of a coordinate frame
 `e = (e_0, e_1, ..., e_n)` with transverse vector `w = e_0` yields
 `σ^m_x(v)(e_1, ..., e_n) = -m · volForm(e) / g_x(e_0, v)`. -/
@@ -628,7 +629,7 @@ theorem massShellFiberVolumeForm_coord_apply
       -m * volForm e / g x (e 0) v := by
   rw [massShellFiberVolumeForm, prependFrameVec_coord_eq]
 
-/-- **Lemma 8 (independence of the transverse vector `w`, lines 596–600)**:
+/-- **Lemma 10 (independence of the transverse vector `w`, lines 596–600)**:
 If `volForm` is an alternating `(1 + n)`-form on `T_x M` and `b_1, ..., b_n ∈ v^{⊥_{g_x}}` span a
 hyperplane with `T_x M = ℝ · v ⊕ span(b_1, ..., b_n)`, then
 `-m · volForm(w, b_1, ..., b_n) / g_x(w, v)` is independent of `w` whenever `g_x(w, v) ≠ 0`. -/
@@ -886,7 +887,7 @@ private theorem symplecticPowForm_congr_idx
   subst hab; ext w; rfl
 
 /-- Interior-product power rule `X ⌟ (dα)^{k+1} = (k + 1) (X ⌟ dα) ∧ (dα)^k`
-(Proposition 9, line 646). -/
+(Proposition 11, line 646). -/
 theorem interiorAlternating_symplecticPowForm
     (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (x : M)
     (X : DoubleTangentVec (I := I) x) (k : ℕ) :
@@ -957,10 +958,10 @@ theorem symplecticPowForm_interleavePair_darboux
       Nat.cast_one]
     ring
 
-/-! ### 4. Proposition 9 (`\label{teorema_integralesUM}`), Metric Determinants & Corollary 10 -/
+/-! ### 4. Proposition 11 (`main.tex:624–640`), Metric Determinants & Corollary 12 -/
 
 /-- Normalization constant `c = (-1)^{\binom{1+n}{2}} / (1 + n)!` in
-`vol_{\mathsf{g}} = c (dα)^{1+n}` (Proposition 9, line 633). -/
+`vol_{\mathsf{g}} = c (dα)^{1+n}` (Proposition 11, line 633). -/
 @[expose] def sasakiVolumeConst (n : ℕ) : ℝ :=
   (-1 : ℝ) ^ (Nat.choose (1 + n) 2) / (Nat.factorial (1 + n) : ℝ)
 
@@ -980,7 +981,7 @@ theorem massShellVolumeConst_eq (n : ℕ) {m : ℝ} (hm : m ≠ 0) :
   simp only [massShellVolumeConst_def, sasakiVolumeConst, hfac]
   field_simp [hm, hne1, hne2]
 
-/-- **Corollary 10 (`ω_m = L_m ⌟ vol_m = -m² c_m (dα_m)^n`, line 670)**:
+/-- **Corollary 12 (`ω_m = L_m ⌟ vol_m = -m² c_m (dα_m)^n`, line 670)**:
 Since `vol_m = c_m α_m ∧ (dα_m)^n`, `α_m(L_m) = -m²`, and `L_m ⌟ dα_m = -dE|_{U^m M} = 0`, the
 coefficient of `(dα_m)^n` in `ω_m = L_m ⌟ vol_m` is `-m² c_m = (-1)^{\binom{1+n}{2} + 1} m / n!`. -/
 theorem massShellCartanCoeff_eq (n : ℕ) {m : ℝ} (hm : m ≠ 0) :
@@ -991,7 +992,7 @@ theorem massShellCartanCoeff_eq (n : ℕ) {m : ℝ} (hm : m ≠ 0) :
   field_simp [hm, hne]
 
 /-- The Sasaki volume `(2 + 2n)`-form `vol_{\mathsf{g}} = c (dα)^{1+n}` on `TTM`
-(Proposition 9, line 627). -/
+(Proposition 11, line 627). -/
 @[expose] def sasakiVolumeForm (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (x : M) :
     DoubleTangentVec (I := I) x [⋀^Fin (2 * (1 + n))]→ₗ[ℝ] ℝ :=
   sasakiVolumeConst n • symplecticPowForm g x (1 + n)
@@ -1000,7 +1001,7 @@ theorem sasakiVolumeForm_def (g : ContMDiffNondegenerateMetric (I := I) (M := M)
     sasakiVolumeForm (n := n) g x = sasakiVolumeConst n • symplecticPowForm g x (1 + n) := rfl
 
 /-- The mass-shell volume `(2n + 1)`-form `vol_m = c_m α_m ∧ (dα_m)^n` on `U^m M`
-(Proposition 9, line 629). -/
+(Proposition 11, line 629). -/
 @[expose] def massShellVolumeForm (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (m : ℝ) (v : TotalSpace E (TangentSpace I (M := M))) :
     DoubleTangentVec (I := I) v.1 [⋀^Fin (2 * n + 1)]→ₗ[ℝ] ℝ :=
@@ -1019,7 +1020,7 @@ theorem massShellVolumeForm_def (g : ContMDiffNondegenerateMetric (I := I) (M :=
     DoubleTangentVec (I := I) v.1 [⋀^Fin (2 * n)]→ₗ[ℝ] ℝ :=
   interiorAlternating (geodesicSprayVec v) (massShellVolumeForm g m v)
 
-/-- **Proposition 9 (`m⁻¹ A ⌟ vol_{\mathsf{g}} = (c (1 + n) / m) α ∧ (dα)^n = vol_m`,
+/-- **Proposition 11 (`m⁻¹ A ⌟ vol_{\mathsf{g}} = (c (1 + n) / m) α ∧ (dα)^n = vol_m`,
 lines 645–655)**:
 Contracting the Sasaki volume form `vol_{\mathsf{g}} = c (dα)^{1+n}` with the unit normal
 `m⁻¹ A` yields `vol_m = c_m α ∧ (dα)^n`. -/
@@ -1041,7 +1042,7 @@ theorem interior_unitLiouville_sasakiVolumeForm
   have hcast : ((1 + n : ℕ) : ℝ) = (n : ℝ) + 1 := by rw [h1n, Nat.cast_add, Nat.cast_one]
   rw [hcast]; ring
 
-/-- **Corollary 10 (`ω_m = L_m ⌟ vol_m = -m² c_m (dα_m)^n`, line 670)**:
+/-- **Corollary 12 (`ω_m = L_m ⌟ vol_m = -m² c_m (dα_m)^n`, line 670)**:
 When `v` lies on the `m`-mass shell (`g(v, v) = -m²`) and `W_0, ..., W_{2n-1}` are tangent to
 `U^m M`, `ω_m(W) = (-m² c_m) (dα_m)^n(W)`. -/
 theorem massShellCartanForm_eq_on_massShell
@@ -1107,7 +1108,7 @@ theorem massShellCartanForm_eq_on_massShell
       rw [hinner0, mul_zero]
     rw [hL_alpha, hvanish, sub_zero]; ring
 
-/-- **Corollary 10 (`L_m ⌟ ω_m = L_m ⌟ (L_m ⌟ vol_m) = 0`, line 673)**:
+/-- **Corollary 12 (`L_m ⌟ ω_m = L_m ⌟ (L_m ⌟ vol_m) = 0`, line 673)**:
 Contracting the mass-shell Cartan `2(k + 1)`-form `ω_m = L_m ⌟ vol_m` a second time with `L_m`
 vanishes identically by skew-symmetry (`AlternatingMap.curryLeft_same`). -/
 theorem interior_geodesicSpray_massShellCartanForm
@@ -1188,7 +1189,7 @@ theorem interior_geodesicSpray_symplecticMassShellTwoFormField
     kineticEnergyDiff_eq_zero_of_isMassShellTangent g (W 0).2, neg_zero]
 
 /-- The mass-shell volume `(2n + 1)`-form field `vol_m = c_m α_m ∧ (dα_m)^n` on `U^m M`
-(Proposition 9, line 629). -/
+(Proposition 11, line 629). -/
 @[expose] def massShellVolumeFormField
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (τ_or : TimeOrientation g) (m : ℝ) : MassShellFormField g τ_or m (2 * n + 1) :=

@@ -58,9 +58,9 @@ Encryption Scheme with Flexible Access Structure* (`arXiv:2401.14076`, `paper.md
 ## Main results
 
 * `Papers.arxiv_2401_14076.theorem_5_concrete_bound`: concrete adaptive semantic security bound
-  `Pr[Succeed(A)] ≤ 1 / 2 + Adv_RLWE(A₁') + Adv_RLWE(A₂')`.
-* `Papers.arxiv_2401_14076.theorem_5_adaptive_semantic_security`: asymptotic Theorem 5
-  (`Pr[Succeed(A)] ≤ 1 / 2 + negl(κ)`).
+  `Pr[Succeed(A)] ≤ 1 / 2 + Adv_RLWE(A₁') + Adv_RLWE(A₂')` (the asymptotic PPT version
+  `theorem_5_adaptive_semantic_security` and its joint non-vacuity witness are proved in
+  `Papers.arxiv_2401_14076.NativeSecurity` via Turing-machine reduction certificates).
 * `Papers.arxiv_2401_14076.authorized_decryption_impossible_in_Rq`: even an authorized user
   holding all attribute keys has winning probability at most
   `1 / 2 + Adv_RLWE(A₁') + Adv_RLWE(A₂')` in `R_q`.
@@ -436,6 +436,213 @@ noncomputable def unscaledCtHopReduction (params : CPABEParams)
     (D : Fin (2 + params.numAttrs) → Fin params.n → ZMod params.q) : ProbComp Bool :=
   ctHopReduction params noiseSampler Q admPred adv C (((params.p : ℕ) : ZMod params.q) • D)
 
+/-- Equation lemma for `isLogAdmissible`. -/
+theorem isLogAdmissible_eq {Q : ℕ} (params : CPABEParams)
+    (T : AccessTree (Fin params.numAttrs)) (log : OracleLog Q params.numAttrs) :
+    isLogAdmissible params T log = (List.finRange Q).all fun id => !T.evalSat (log id) := by
+  unfold isLogAdmissible; rfl
+
+/-- Equation lemma for `keyGenOracle`. -/
+theorem keyGenOracle_eq (params : CPABEParams)
+    (noiseSampler : ProbComp (Fin params.n → ZMod params.q))
+    {Q : ℕ} (aAttr : Fin params.numAttrs → Rq params.n params.q)
+    (uVec skUVec : Fin Q → Rq params.n params.q)
+    (query : KeyGenQuery Q params.numAttrs) (log : OracleLog Q params.numAttrs) :
+    keyGenOracle params noiseSampler aAttr uVec skUVec query log = (do
+      let e ← noiseSampler
+      let pMod : ZMod params.q := (params.p : ℕ)
+      let skAttr := invModP (p := params.p) (aAttr query.2) * uVec query.1 +
+        pMod • Negacyclic.ofCoeffs e
+      let log' := Function.update log query.1 (insert query.2 (log query.1))
+      return ((skUVec query.1, skAttr), log')) := by
+  unfold keyGenOracle; rfl
+
+/-- Equation lemma for `runWithKeyGen`. -/
+theorem runWithKeyGen_eq {α : Type} (params : CPABEParams)
+    (noiseSampler : ProbComp (Fin params.n → ZMod params.q))
+    {Q : ℕ} (aAttr : Fin params.numAttrs → Rq params.n params.q)
+    (uVec skUVec : Fin Q → Rq params.n params.q)
+    (log : OracleLog Q params.numAttrs)
+    (prog : ProbOracleComp (KeyGenSpec Q params.numAttrs params.n params.q) α) :
+    runWithKeyGen params noiseSampler aAttr uVec skUVec log prog =
+      (OracleComp.interpret
+        (OracleComp.sumHandler (fun n => StateT.lift (ProbComp.unifFin n))
+          (keyGenOracle params noiseSampler aAttr uVec skUVec))
+        prog).run log := by
+  unfold runWithKeyGen; rfl
+
+/-- Equation lemma for `encryptSample`. -/
+theorem encryptSample_eq (params : CPABEParams)
+    (noiseSampler : ProbComp (Fin params.n → ZMod params.q))
+    (pk : PublicKey params.n params.q params.numAttrs)
+    (T : AccessTree (Fin params.numAttrs))
+    (msg : Rq params.n params.q) :
+    encryptSample params noiseSampler pk T msg = (do
+      let r ← ProbComp.uniform (Rq params.n params.q)
+      let rand ← sampleTreeRandomness T
+      let e'' ← noiseSampler
+      let e''' ← noiseSampler
+      let eLeaf ← OracleComp.replicateFin params.numAttrs noiseSampler
+      return encryptWithCoins params.p pk T msg r rand
+        (fun i => Negacyclic.ofCoeffs (eLeaf i))
+        (Negacyclic.ofCoeffs e'') (Negacyclic.ofCoeffs e''')) := by rfl
+
+/-- Equation lemma for `playAfterSetup`. -/
+theorem playAfterSetup_eq (params : CPABEParams)
+    (noiseSampler : ProbComp (Fin params.n → ZMod params.q))
+    (Q : ℕ) {σ : Type}
+    (admPred : AccessTree (Fin params.numAttrs) → OracleLog Q params.numAttrs → Bool)
+    (A : AdaptiveAdversary params Q σ)
+    (pk : PublicKey params.n params.q params.numAttrs)
+    (aAttr : Fin params.numAttrs → Rq params.n params.q)
+    (uVec skUVec : Fin Q → Rq params.n params.q) :
+    playAfterSetup params noiseSampler Q admPred A pk aAttr uVec skUVec = (do
+      let ((ch, st), log₁) ← runWithKeyGen params noiseSampler aAttr uVec skUVec (fun _ => ∅)
+        (A.phase1 pk)
+      if isTreeValid params ch.tree && admPred ch.tree log₁ then
+        let bit ← ProbComp.uniform Bool
+        let ct ← encryptSample params noiseSampler pk ch.tree (if bit then ch.msg₁ else ch.msg₀)
+        let (guess, log₂) ← runWithKeyGen params noiseSampler aAttr uVec skUVec log₁
+          (A.phase2 st ct)
+        if admPred ch.tree log₂ then
+          return guess == bit
+        else
+          return false
+      else
+        return false) := by rfl
+
+/-- Value of `keySlotEquiv U Q (Sum.inl (Sum.inl ()))`. -/
+theorem keySlotEquiv_inl_inl_val (U Q : ℕ) :
+    (keySlotEquiv U Q (Sum.inl (Sum.inl ()))).val = 0 := by
+  simp [keySlotEquiv, unitEquivFinOne]
+
+/-- Value of `keySlotEquiv U Q (Sum.inl (Sum.inr i))`. -/
+theorem keySlotEquiv_inl_inr_val (U Q : ℕ) (i : Fin U) :
+    (keySlotEquiv U Q (Sum.inl (Sum.inr i))).val = 1 + i.val := by
+  simp [keySlotEquiv]
+
+/-- Value of `keySlotEquiv U Q (Sum.inr u)`. -/
+theorem keySlotEquiv_inr_val (U Q : ℕ) (u : Fin Q) :
+    (keySlotEquiv U Q (Sum.inr u)).val = 1 + U + u.val := by
+  simp [keySlotEquiv]
+
+/-- Value of `ctSlotEquiv U (Sum.inl (Sum.inl ()))`. -/
+theorem ctSlotEquiv_inl_inl_val (U : ℕ) :
+    (ctSlotEquiv U (Sum.inl (Sum.inl ()))).val = 0 := by
+  change (finSumFinEquiv (m := 2) (n := U)
+    (Sum.inl (finSumFinEquiv (m := 1) (n := 1) (Sum.inl (0 : Fin 1))))).val = 0
+  rw [finSumFinEquiv_apply_left, Fin.val_castAdd]
+  decide
+
+/-- Value of `ctSlotEquiv U (Sum.inl (Sum.inr ()))`. -/
+theorem ctSlotEquiv_inl_inr_val (U : ℕ) :
+    (ctSlotEquiv U (Sum.inl (Sum.inr ()))).val = 1 := by
+  change (finSumFinEquiv (m := 2) (n := U)
+    (Sum.inl (finSumFinEquiv (m := 1) (n := 1) (Sum.inr (0 : Fin 1))))).val = 1
+  rw [finSumFinEquiv_apply_left, Fin.val_castAdd]
+  decide
+
+/-- Value of `ctSlotEquiv U (Sum.inr i)`. -/
+theorem ctSlotEquiv_inr_val (U : ℕ) (i : Fin U) :
+    (ctSlotEquiv U (Sum.inr i)).val = 2 + i.val := by
+  simp [ctSlotEquiv]
+
+/-- Equation lemma for `unpackKeyVec`. -/
+theorem unpackKeyVec_eq {U Q : ℕ} {α : Type*} (f : Fin (1 + U + Q) → α) :
+    unpackKeyVec f =
+      (f (keySlotEquiv U Q (Sum.inl (Sum.inl ()))),
+       fun i => f (keySlotEquiv U Q (Sum.inl (Sum.inr i))),
+       fun u => f (keySlotEquiv U Q (Sum.inr u))) := by
+  unfold unpackKeyVec; rfl
+
+/-- Equation lemma for `unpackCtVec`. -/
+theorem unpackCtVec_eq {U : ℕ} {α : Type*} (f : Fin (2 + U) → α) :
+    unpackCtVec f =
+      (f (ctSlotEquiv U (Sum.inl (Sum.inl ()))),
+       f (ctSlotEquiv U (Sum.inl (Sum.inr ()))),
+       fun i => f (ctSlotEquiv U (Sum.inr i))) := by
+  unfold unpackCtVec; rfl
+
+/-- Equation lemma for `keyHopReduction`. -/
+theorem keyHopReduction_eq (params : CPABEParams)
+    (noiseSampler : ProbComp (Fin params.n → ZMod params.q))
+    (Q : ℕ) {σ : Type}
+    (admPred : AccessTree (Fin params.numAttrs) → OracleLog Q params.numAttrs → Bool)
+    (adv : AdaptiveAdversary params Q σ)
+    (A : Matrix (Fin (1 + params.numAttrs + Q)) (Fin 1) (Fin params.n → ZMod params.q))
+    (b : Fin (1 + params.numAttrs + Q) → Fin params.n → ZMod params.q) :
+    keyHopReduction params noiseSampler Q admPred adv A b = (do
+      let a' ← ProbComp.uniform (Rq params.n params.q)
+      let aUnpack := unpackKeyVec (fun j => Negacyclic.ofCoeffs (A j 0))
+      let bUnpack := unpackKeyVec (fun j => Negacyclic.ofCoeffs (b j))
+      let pk : PublicKey params.n params.q params.numAttrs :=
+        { a' := a', pk0 := bUnpack.1, pkAttr := bUnpack.2.1 }
+      playAfterSetup params noiseSampler Q admPred adv pk aUnpack.2.1 aUnpack.2.2
+        bUnpack.2.2) := by
+  unfold keyHopReduction; rfl
+
+/-- Equation lemma for `ctHopReduction`. -/
+theorem ctHopReduction_eq (params : CPABEParams)
+    (noiseSampler : ProbComp (Fin params.n → ZMod params.q))
+    (Q : ℕ) {σ : Type}
+    (admPred : AccessTree (Fin params.numAttrs) → OracleLog Q params.numAttrs → Bool)
+    (adv : AdaptiveAdversary params Q σ)
+    (C : Matrix (Fin (2 + params.numAttrs)) (Fin 1) (Fin params.n → ZMod params.q))
+    (D : Fin (2 + params.numAttrs) → Fin params.n → ZMod params.q) :
+    ctHopReduction params noiseSampler Q admPred adv C D = (do
+      let cUnpack := unpackCtVec (fun j => Negacyclic.ofCoeffs (C j 0))
+      let dUnpack := unpackCtVec (fun j => Negacyclic.ofCoeffs (D j))
+      let pk : PublicKey params.n params.q params.numAttrs :=
+        { a' := cUnpack.1, pk0 := cUnpack.2.1, pkAttr := cUnpack.2.2 }
+      let aAttr ← ProbComp.uniform (Fin params.numAttrs → Rq params.n params.q)
+      let uVec ← ProbComp.uniform (Fin Q → Rq params.n params.q)
+      let skUVec ← ProbComp.uniform (Fin Q → Rq params.n params.q)
+      let ((ch, st), log₁) ← runWithKeyGen params noiseSampler aAttr uVec skUVec (fun _ => ∅)
+        (adv.phase1 pk)
+      if isTreeValid params ch.tree && admPred ch.tree log₁ then
+        let bit ← ProbComp.uniform Bool
+        let rand ← sampleTreeRandomness ch.tree
+        let delta := shareMap ch.tree 0 rand
+        let ct : Ciphertext params.n params.q params.numAttrs :=
+          { tree := ch.tree
+            cLeaf := fun i =>
+              if i ∈ ch.tree.leafAttrs then dUnpack.2.2 i + pk.pkAttr i * delta i else 0
+            cPrime := dUnpack.1
+            cMain := dUnpack.2.1 + (if bit then ch.msg₁ else ch.msg₀) }
+        let (guess, log₂) ← runWithKeyGen params noiseSampler aAttr uVec skUVec log₁
+          (adv.phase2 st ct)
+        if admPred ch.tree log₂ then
+          return guess == bit
+        else
+          return false
+      else
+        return false) := by
+  unfold ctHopReduction; rfl
+
+/-- Equation lemma for `unscaledKeyHopReduction`. -/
+theorem unscaledKeyHopReduction_eq (params : CPABEParams)
+    (noiseSampler : ProbComp (Fin params.n → ZMod params.q))
+    (Q : ℕ) {σ : Type}
+    (admPred : AccessTree (Fin params.numAttrs) → OracleLog Q params.numAttrs → Bool)
+    (adv : AdaptiveAdversary params Q σ)
+    (A : Matrix (Fin (1 + params.numAttrs + Q)) (Fin 1) (Fin params.n → ZMod params.q))
+    (b : Fin (1 + params.numAttrs + Q) → Fin params.n → ZMod params.q) :
+    unscaledKeyHopReduction params noiseSampler Q admPred adv A b =
+      keyHopReduction params noiseSampler Q admPred adv A
+        (((params.p : ℕ) : ZMod params.q) • b) := by rfl
+
+/-- Equation lemma for `unscaledCtHopReduction`. -/
+theorem unscaledCtHopReduction_eq (params : CPABEParams)
+    (noiseSampler : ProbComp (Fin params.n → ZMod params.q))
+    (Q : ℕ) {σ : Type}
+    (admPred : AccessTree (Fin params.numAttrs) → OracleLog Q params.numAttrs → Bool)
+    (adv : AdaptiveAdversary params Q σ)
+    (C : Matrix (Fin (2 + params.numAttrs)) (Fin 1) (Fin params.n → ZMod params.q))
+    (D : Fin (2 + params.numAttrs) → Fin params.n → ZMod params.q) :
+    unscaledCtHopReduction params noiseSampler Q admPred adv C D =
+      ctHopReduction params noiseSampler Q admPred adv C
+        (((params.p : ℕ) : ZMod params.q) • D) := by rfl
+
 /-! ### Private Distributional Helper Lemmas -/
 
 private theorem map_apply_equiv {α β : Type*} (p : PMF α) (e : α ≃ β) (y : β) :
@@ -713,7 +920,8 @@ theorem cpabeGameWithAdm_eq_keyHop_realGame (params : CPABEParams)
   unfold ModuleLWE.realGame cpabeGameWithAdm cpabeExperimentWithAdm
   rw [hpi_scale, hs_eq, he_eq, pi_map_keyVecEquiv]
   simp only [ModuleLWE.eval_realExperiment, uniform_matKey_eq, ProbComp.eval_bind,
-    ProbComp.eval_uniform, ProbComp.eval_replicateFin, keyHopReduction, pmf_norm]
+    ProbComp.eval_uniform, ProbComp.eval_replicateFin,
+    keyHopReduction_eq params noiseSampler Q admPred adv, pmf_norm]
   have hA_unp : ∀ (a : Rq params.n params.q)
       (aAttr : Fin params.numAttrs → Rq params.n params.q) (uVec : Fin Q → Rq params.n params.q),
       unpackKeyVec (fun j => Negacyclic.ofCoeffs
@@ -770,7 +978,8 @@ theorem keyHop_randomGame_eq (params : CPABEParams)
           ⟨a', pk0, pkAttr⟩ aAttr uVec skUVec) := by
   rw [ModuleLWE.randomGame, ModuleLWE.eval_randomExperiment, uniform_matKey_eq,
     uniform_vecKey_eq]
-  simp only [keyHopReduction, ProbComp.eval_bind, ProbComp.eval_uniform, pmf_norm]
+  simp only [keyHopReduction_eq params noiseSampler Q admPred adv, ProbComp.eval_bind,
+    ProbComp.eval_uniform, pmf_norm]
   have hA_unp : ∀ (a0 : Rq params.n params.q)
       (aAttr : Fin params.numAttrs → Rq params.n params.q) (uVec : Fin Q → Rq params.n params.q),
       unpackKeyVec (fun j => Negacyclic.ofCoeffs
@@ -1220,51 +1429,6 @@ theorem theorem_5_concrete_bound (params : CPABEParams)
           (unscaledCtHopReduction params noiseSampler Q (isLogAdmissible params) adv) : ℝ) :=
   cpabeGameWithAdm_succProbability_le params noiseSampler Q (isLogAdmissible params) adv
 
-/-- **Theorem 5 — Asymptotic Adaptive Semantic Security (`paper.md:245-303`, Eq. (17) & (24))**:
-for a family of CP-ABE parameters `P κ`, noise samplers `noiseSampler κ`, user-ID budgets `Q κ`,
-and an adaptive adversary family `adv κ`, if `DecisionRLWE` holds and the two explicit Ring-LWE
-reductions are PPT, then there exists a `Negligible` function `negl` such that
-`Pr(Succeed(adv κ)) ≤ 1 / 2 + negl κ` for every security parameter `κ`. -/
-theorem theorem_5_adaptive_semantic_security
-    (P : ℕ → CPABEParams)
-    (noiseSampler : (κ : ℕ) → ProbComp (Fin (P κ).n → ZMod (P κ).q))
-    (Q : ℕ → ℕ) (σ : ℕ → Type)
-    (adv : (κ : ℕ) → AdaptiveAdversary (P κ) (Q κ) (σ κ))
-    (hRLWE_key :
-      DecisionRLWE (fun κ => 1 + (P κ).numAttrs + Q κ) (fun κ => (P κ).n) (fun κ => (P κ).q)
-        (fun κ => ProbComp.eval (noiseSampler κ)))
-    (hRLWE_ct :
-      DecisionRLWE (fun κ => 2 + (P κ).numAttrs) (fun κ => (P κ).n) (fun κ => (P κ).q)
-        (fun κ => ProbComp.eval (noiseSampler κ)))
-    (hPPT_key :
-      ModuleLWE.Distinguisher.IsPPT (m := fun κ => 1 + (P κ).numAttrs + Q κ) (d := fun _ => 1)
-        (n := fun κ => (P κ).n) (q := fun κ => (P κ).q)
-        (fun κ => unscaledKeyHopReduction (P κ) (noiseSampler κ) (Q κ)
-          (isLogAdmissible (P κ)) (adv κ)))
-    (hPPT_ct :
-      ModuleLWE.Distinguisher.IsPPT (m := fun κ => 2 + (P κ).numAttrs) (d := fun _ => 1)
-        (n := fun κ => (P κ).n) (q := fun κ => (P κ).q)
-        (fun κ => unscaledCtHopReduction (P κ) (noiseSampler κ) (Q κ)
-          (isLogAdmissible (P κ)) (adv κ))) :
-    ∃ negl : ℕ → ℝ≥0, Negligible negl ∧ ∀ κ,
-      (Game.succProbability (cpabeGame (P κ) (noiseSampler κ) (Q κ) (adv κ)) : ℝ) ≤
-        1 / 2 + negl κ := by
-  let ε₁ : ℕ → ℝ≥0 := fun κ =>
-    ModuleLWE.advantage
-      (PMF.uniformOfFintype (Fin 1 → Fin (P κ).n → ZMod (P κ).q))
-      (PMF.pi fun _ : Fin (1 + (P κ).numAttrs + Q κ) => ProbComp.eval (noiseSampler κ))
-      (unscaledKeyHopReduction (P κ) (noiseSampler κ) (Q κ) (isLogAdmissible (P κ)) (adv κ))
-  let ε₂ : ℕ → ℝ≥0 := fun κ =>
-    ModuleLWE.advantage
-      (PMF.uniformOfFintype (Fin 1 → Fin (P κ).n → ZMod (P κ).q))
-      (PMF.pi fun _ : Fin (2 + (P κ).numAttrs) => ProbComp.eval (noiseSampler κ))
-      (unscaledCtHopReduction (P κ) (noiseSampler κ) (Q κ) (isLogAdmissible (P κ)) (adv κ))
-  have hneg₁ : Negligible ε₁ := hRLWE_key _ hPPT_key
-  have hneg₂ : Negligible ε₂ := hRLWE_ct _ hPPT_ct
-  refine ⟨ε₁ + ε₂, hneg₁.add hneg₂, fun κ => ?_⟩
-  have hb := theorem_5_concrete_bound (P κ) (noiseSampler κ) (Q κ) (adv κ)
-  simpa only [Pi.add_apply, NNReal.coe_add, add_assoc] using hb
-
 private def queryAllAttributes {n q U : ℕ} (hU : 0 < U) :
     (k : ℕ) → (hk : k ≤ U) →
       ProbOracleComp (KeyGenSpec 1 U n q) (Rq n q × (Fin k → Rq n q))
@@ -1327,163 +1491,5 @@ theorem authorized_decryption_impossible_in_Rq (params : CPABEParams)
             (authorizedDecryptAdversary params decCand)) : ℝ) :=
   cpabeGameWithAdm_succProbability_le params noiseSampler 1 (fun _ _ => true)
     (authorizedDecryptAdversary params decCand)
-
-private theorem pi_uniform_eq {ι α : Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype α] [Nonempty α] :
-    (PMF.pi fun _ : ι => PMF.uniformOfFintype α) = PMF.uniformOfFintype (ι → α) := by
-  ext f
-  simp [PMF.pi_apply, PMF.uniformOfFintype_apply, Fintype.card_pi, ENNReal.inv_pow]
-
-private theorem decisionRLWE_of_uniform (m n q : ℕ → ℕ) [∀ κ, NeZero (q κ)] :
-    DecisionRLWE m n q (fun κ => PMF.uniformOfFintype (Fin (n κ) → ZMod (q κ))) := by
-  intro D _
-  have hadv : ∀ κ,
-      ModuleLWE.advantage
-        (PMF.uniformOfFintype (Fin 1 → Fin (n κ) → ZMod (q κ)))
-        (PMF.pi fun _ : Fin (m κ) => PMF.uniformOfFintype (Fin (n κ) → ZMod (q κ)))
-        (D κ) = 0 := by
-    intro κ
-    have hreal :
-        ModuleLWE.realGame
-          (PMF.uniformOfFintype (Fin 1 → Fin (n κ) → ZMod (q κ)))
-          (PMF.pi fun _ : Fin (m κ) => PMF.uniformOfFintype (Fin (n κ) → ZMod (q κ)))
-          (D κ) = ModuleLWE.randomGame (D κ) := by
-      rw [ModuleLWE.realGame_eq_uniform_bind, ModuleLWE.randomGame, ModuleLWE.eval_randomExperiment]
-      refine congrArg _ (funext fun A => ?_)
-      rw [pi_uniform_eq]
-      have hshift : ∀ s : Fin 1 → Fin (n κ) → ZMod (q κ),
-          (PMF.uniformOfFintype (Fin (m κ) → Fin (n κ) → ZMod (q κ))).bind
-            (fun e => ProbComp.eval (D κ A (ModuleLWE.sample A s e))) =
-          (PMF.uniformOfFintype (Fin (m κ) → Fin (n κ) → ZMod (q κ))).bind
-            (fun b => ProbComp.eval (D κ A b)) := by
-        intro s
-        have hbij := PMF.uniformOfFintype_map_equiv
-          (Equiv.addLeft (ModuleLWE.sample A s 0))
-        conv_rhs => rw [← hbij, PMF.bind_map]
-        refine congrArg _ (funext fun e => ?_)
-        have hadd : ModuleLWE.sample A s 0 + e = ModuleLWE.sample A s e := by
-          funext i j
-          simp [ModuleLWE.sample]
-        simp [hadd]
-      simp_rw [hshift, PMF.bind_const]
-    change Game.advantage (ModuleLWE.realGame _ _ (D κ)) (ModuleLWE.randomGame (D κ)) = 0
-    rw [hreal, Game.advantage_self]
-  have hfn :
-      (fun κ => ModuleLWE.advantage
-        (PMF.uniformOfFintype (Fin 1 → Fin (n κ) → ZMod (q κ)))
-        (PMF.pi fun _ : Fin (m κ) => PMF.uniformOfFintype (Fin (n κ) → ZMod (q κ)))
-        (D κ)) = 0 := funext hadv
-  change Negligible _
-  rw [show (fun κ => Game.advantage
-        (ModuleLWE.realGame (PMF.uniformOfFintype (Fin 1 → Fin (n κ) → ZMod (q κ)))
-          (PMF.pi fun _ : Fin (m κ) => PMF.uniformOfFintype (Fin (n κ) → ZMod (q κ))) (D κ))
-        (ModuleLWE.randomGame (D κ))) = 0 from hfn]
-  exact Cslib.Crypto.negligible_zero
-
-/-- Joint non-vacuity witness for `theorem_5_adaptive_semantic_security`: on the non-degenerate
-parameter family `n = 2`, `p = 3`, `q = 7`, `U = 2`, `Q = 1`, uniform noise, and an adaptive
-adversary that queries `O_KeyGen` on attribute `0` for user `0` and submits a 2-of-2 AND access
-tree `[leaf 0, leaf 1]` with distinct messages `0 ≠ 1`, all four hypotheses (`hRLWE_key`,
-`hRLWE_ct`, `hPPT_key`, `hPPT_ct`) hold simultaneously. -/
-theorem theorem_5_hypotheses_nonvacuous :
-    ∃ (P : ℕ → CPABEParams)
-      (noiseSampler : (κ : ℕ) → ProbComp (Fin (P κ).n → ZMod (P κ).q))
-      (Q : ℕ → ℕ) (σ : ℕ → Type)
-      (adv : (κ : ℕ) → AdaptiveAdversary (P κ) (Q κ) (σ κ)),
-      (∀ κ, 2 ≤ (P κ).n ∧ 2 ≤ (P κ).numAttrs ∧ 1 ≤ Q κ) ∧
-      DecisionRLWE (fun κ => 1 + (P κ).numAttrs + Q κ) (fun κ => (P κ).n) (fun κ => (P κ).q)
-        (fun κ => ProbComp.eval (noiseSampler κ)) ∧
-      DecisionRLWE (fun κ => 2 + (P κ).numAttrs) (fun κ => (P κ).n) (fun κ => (P κ).q)
-        (fun κ => ProbComp.eval (noiseSampler κ)) ∧
-      ModuleLWE.Distinguisher.IsPPT (m := fun κ => 1 + (P κ).numAttrs + Q κ) (d := fun _ => 1)
-        (n := fun κ => (P κ).n) (q := fun κ => (P κ).q)
-        (fun κ => unscaledKeyHopReduction (P κ) (noiseSampler κ) (Q κ)
-          (isLogAdmissible (P κ)) (adv κ)) ∧
-      ModuleLWE.Distinguisher.IsPPT (m := fun κ => 2 + (P κ).numAttrs) (d := fun _ => 1)
-        (n := fun κ => (P κ).n) (q := fun κ => (P κ).q)
-        (fun κ => unscaledCtHopReduction (P κ) (noiseSampler κ) (Q κ)
-          (isLogAdmissible (P κ)) (adv κ)) := by
-  let params0 : CPABEParams :=
-    { n := 2, p := 3, q := 7, numAttrs := 2
-      hn := by decide, hp := by decide, hq := by decide
-      hp_gt_two := by decide, hp_lt_q := by decide, hU := by decide }
-  let tree0 : AccessTree (Fin params0.numAttrs) :=
-    .node 2 [.leaf ⟨0, by decide⟩, .leaf ⟨1, by decide⟩]
-  let ch0 : Challenge params0.n params0.q params0.numAttrs :=
-    { tree := tree0
-      msg₀ := embedMsg (0 : Rp params0.n params0.p)
-      msg₁ := embedMsg (1 : Rp params0.n params0.p) }
-  let adv0 : AdaptiveAdversary params0 1 Unit :=
-    { phase1 := fun _ => do
-        let _ ← ProbOracleComp.query ((0 : Fin 1), (⟨0, by decide⟩ : Fin params0.numAttrs))
-        return (ch0, ())
-      phase2 := fun _ _ => pure true }
-  have hvalid : isTreeValid params0 tree0 = true := by
-    rw [isTreeValid_eq_true_iff]
-    refine ⟨?_, ?_⟩
-    · rw [AccessTree.isWellFormed_node]
-      refine ⟨by decide, by decide, by decide, fun i => ?_⟩
-      fin_cases i <;> exact AccessTree.isWellFormed_leaf _ _
-    · rw [AccessTree.hasDistinctLeaves_node]
-      simp [AccessTree.leafList_leaf]
-  have hadm :
-      isLogAdmissible params0 tree0
-        (Function.update (fun _ : Fin 1 => (∅ : Finset (Fin params0.numAttrs))) 0
-          (insert (⟨0, by decide⟩ : Fin params0.numAttrs) ∅)) = true := by
-    rw [isLogAdmissible_eq_true_iff]
-    intro id
-    have hid : id = 0 := Subsingleton.elim id 0
-    subst hid
-    rw [Function.update_self, AccessTree.satisfies_node]
-    rintro ⟨S, hcard, hsat⟩
-    have h1mem : (⟨1, by decide⟩ : Fin 2) ∈ S := by
-      have hsub : S = Finset.univ := Finset.eq_univ_of_card S (by simpa using hcard)
-      simp [hsub]
-    have h1sat := hsat ⟨1, by decide⟩ h1mem
-    simp [AccessTree.satisfies_leaf] at h1sat
-  have hfair : (PMF.uniformOfFintype Bool).bind (fun bit => PMF.pure (true == bit)) =
-      PMF.uniformOfFintype Bool := by
-    have hmap : (PMF.uniformOfFintype Bool).bind (fun bit => PMF.pure (true == bit)) =
-        (PMF.uniformOfFintype Bool).map (fun bit => true == bit) := rfl
-    rw [hmap]
-    exact PMF.uniformOfFintype_map_equiv
-      (Equiv.ofBijective (fun bit => true == bit) (by decide))
-  have hrun1 : ∀ (aAttr : Fin params0.numAttrs → Rq params0.n params0.q)
-      (uVec skUVec : Fin 1 → Rq params0.n params0.q)
-      (pk : PublicKey params0.n params0.q params0.numAttrs),
-      ProbComp.eval (runWithKeyGen params0 (ProbComp.uniform (Fin params0.n → ZMod params0.q))
-        aAttr uVec skUVec (fun _ => ∅) (adv0.phase1 pk)) =
-        PMF.pure ((ch0, ()),
-          Function.update (fun _ : Fin 1 => (∅ : Finset (Fin params0.numAttrs))) 0
-            (insert (⟨0, by decide⟩ : Fin params0.numAttrs) ∅)) := by
-    intro aAttr uVec skUVec pk
-    simp only [runWithKeyGen, adv0, ProbOracleComp.query, OracleComp.interpret_bind,
-      OracleComp.interpret_query, OracleComp.interpret_pure, OracleComp.sumHandler]
-    change ProbComp.eval
-      ((keyGenOracle params0 (ProbComp.uniform (Fin params0.n → ZMod params0.q))
-        aAttr uVec skUVec ((0 : Fin 1), (⟨0, by decide⟩ : Fin params0.numAttrs)) (fun _ => ∅)) >>=
-        fun x => pure ((ch0, ()), x.2)) = _
-    simp only [keyGenOracle, ProbComp.eval_bind, ProbComp.eval_pure, PMF.bind_bind, PMF.pure_bind,
-      PMF.bind_const]
-  refine ⟨fun _ => params0, fun _ => ProbComp.uniform (Fin params0.n → ZMod params0.q),
-    fun _ => 1, fun _ => Unit, fun _ => adv0, fun _ => ⟨le_rfl, le_rfl, le_rfl⟩, ?_, ?_, ?_, ?_⟩
-  · simpa only [ProbComp.eval_uniform] using
-      decisionRLWE_of_uniform (fun _ => 1 + params0.numAttrs + 1) (fun _ => params0.n)
-        (fun _ => params0.q)
-  · simpa only [ProbComp.eval_uniform] using
-      decisionRLWE_of_uniform (fun _ => 2 + params0.numAttrs) (fun _ => params0.n)
-        (fun _ => params0.q)
-  · refine Cslib.Probability.IsPPTOn.congr (Cslib.Probability.isPPTOn_uniform_bool _) fun x => ?_
-    symm
-    simp only [unscaledKeyHopReduction, keyHopReduction, playAfterSetup, ProbComp.eval_bind,
-      ProbComp.eval_uniform, hrun1, PMF.pure_bind, ch0, hvalid, hadm, Bool.and_self, ite_true]
-    simp only [adv0, runWithKeyGen_pure, ProbComp.eval_pure, PMF.pure_bind, hadm, ite_true,
-      PMF.bind_const, hfair]
-  · refine Cslib.Probability.IsPPTOn.congr (Cslib.Probability.isPPTOn_uniform_bool _) fun x => ?_
-    symm
-    simp only [unscaledCtHopReduction, ctHopReduction, ProbComp.eval_bind,
-      ProbComp.eval_uniform, hrun1, PMF.pure_bind, ch0, hvalid, hadm, Bool.and_self, ite_true]
-    simp only [adv0, runWithKeyGen_pure, ProbComp.eval_pure, PMF.pure_bind, hadm, ite_true,
-      PMF.bind_const, hfair]
 
 end Papers.arxiv_2401_14076

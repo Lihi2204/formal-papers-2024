@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,10 +17,10 @@ public import TauCeti.Probability.Distributions.Poisson.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
-# Explicit Phase Transitions for $\kappa = 2$ (`Theorem~\ref{thm:kappa=2}`)
+# Explicit Phase Transitions for $\kappa = 2$ (Theorem 4.4)
 
-This module proves parts `(1)`, `(2)`, and `(4)` of `Theorem~\ref{thm:kappa=2}` of
-`arXiv:2406.00831v1` (Binomial$(d, \pi)$, Poisson$(\lambda)$, and two-point $\{0, d\}$) and combines
+This module proves parts `(1)`, `(2)`, and `(4)` of Theorem 4.4 of
+`arXiv:2406.00831v2` (Binomial$(d, \pi)$, Poisson$(\lambda)$, and two-point $\{0, d\}$) and combines
 them with `thm_kappa2_negBinomial` into the unified `thm_kappa2`.
 
 ## Main declarations
@@ -32,14 +32,14 @@ them with `thm_kappa2_negBinomial` into the unified `thm_kappa2`.
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §4 (`Theorem~\ref{thm:kappa=2}`) and §6.6.1, §6.6.2, §6.6.4.
+- `arXiv:2406.00831v2` §4 (Theorem 4.4) and §6.6.1, §6.6.2, §6.6.4.
 
 ## Formalization Notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -210,11 +210,11 @@ private lemma power_point_ineq {d : ℕ} (hd : 2 ≤ d) {α q : ℝ} (hα : 0 < 
 
 end Helpers
 
-/-! ### 2. `Theorem~\ref{thm:kappa=2}` parts `(1)`, `(2)`, `(4)` and combined theorem -/
+/-! ### 2. Theorem 4.4 parts `(1)`, `(2)`, `(4)` and combined theorem -/
 
 section TheoremKappa2
 
-/-- **`Theorem~\ref{thm:kappa=2}` part (1)** (`Binomial(d, \pi)`): for $d \ge 2$ and
+/-- **Theorem 4.4 part (1)** (`Binomial(d, \pi)`): for $d \ge 2$ and
 $0 < \pi \le 1$, $d_{1,1} = 0$ if and only if
 $(1 - p_{-1} - p_1)\pi(1 - \pi p_1)^{d - 1} \le (d + 1)^{d - 1} d^{-d}$. -/
 theorem thm_kappa2_binomial {pm1 p0 p1 : ℝ}
@@ -375,7 +375,7 @@ theorem thm_kappa2_binomial {pm1 p0 p1 : ℝ}
               (((1 - (π : ℝ) * p1) - ((π : ℝ) * p0) * s ^ d) * s) ^ (d - 1) := by
             rw [← mul_pow _ s (d - 1)]
 
-/-- **`Theorem~\ref{thm:kappa=2}` part (2)** (`Poisson(\lambda)`): for $\lambda > 0$,
+/-- **Theorem 4.4 part (2)** (`Poisson(\lambda)`): for $\lambda > 0$,
 $d_{1,1} = 0$ if and only if $(1 - p_{-1} - p_1)\lambda e^{-\lambda p_1} \le e$. -/
 theorem thm_kappa2_poisson {pm1 p0 p1 : ℝ}
     (hpm1 : 0 ≤ pm1) (hp0 : 0 ≤ p0) (hp1 : 0 ≤ p1) (hsum : pm1 + p0 + p1 = 1)
@@ -505,7 +505,7 @@ theorem thm_kappa2_poisson {pm1 p0 p1 : ℝ}
             (Real.exp_pos 1).le
       _ = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
 
-/-- **`Theorem~\ref{thm:kappa=2}` part (4)** (`twoPointOffspringMeasure π d` supported on
+/-- **Theorem 4.4 part (4)** (`twoPointOffspringMeasure π d` supported on
 $\{0, d\}$): for $d \ge 2$ and $0 < \pi < 1$, $d_{1,1} = 0$ if and only if
 $(1 - p_{-1} - p_1)\pi\{\pi(1 - p_1) + p_{-1}(1 - \pi)\}^{d - 1} \le (d + 1)^{d - 1} d^{-d}$. -/
 theorem thm_kappa2_zeroD {pm1 p0 p1 : ℝ}
@@ -604,7 +604,7 @@ theorem thm_kappa2_zeroD {pm1 p0 p1 : ℝ}
         _ = (p0 * π) ^ 2 * (d : ℝ) ^ 2 * ((q - α * x ^ d) * x) ^ (d - 1) := by
             rw [← mul_pow _ x (d - 1)]
 
-/-- **`Theorem~\ref{thm:kappa=2}`** of `arXiv:2406.00831v1`: combined characterization of
+/-- **Theorem 4.4** of `arXiv:2406.00831v2`: combined characterization of
 $d_{1,1} = 0$ at $\kappa = 2$ for Binomial, Poisson, Negative Binomial, and two-point $\{0, d\}$
 offspring distributions. -/
 theorem thm_kappa2 {pm1 p0 p1 : ℝ}

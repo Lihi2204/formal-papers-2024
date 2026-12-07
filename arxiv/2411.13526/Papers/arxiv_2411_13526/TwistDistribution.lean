@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Barquero-Sanchez, Jimmy Calvo-Monge,
-   "The density and distribution of CM elliptic curves over Q", arXiv:2411.13526,
-   https://arxiv.org/abs/2411.13526, DOI: https://doi.org/10.1016/j.jmaa.2024.129192. Original
-   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   "The density and distribution of CM elliptic curves over Q", arXiv:2411.13526v1,
+   https://arxiv.org/abs/2411.13526v1, DOI: https://doi.org/10.1016/j.jmaa.2024.129192. Original
+   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import TauCeti.NumberTheory.LSeries.RiemannZeta
 # Twist Families $\mathcal{ET}_j$, $\mathcal{ET}^{\mathrm{cm}}$, Asymptotics, and Enumeration
 
 Formalizes Sections 3–5 of Adrian Barquero-Sanchez and Jimmy Calvo-Monge, *The density and
-distribution of CM elliptic curves over $\mathbb{Q}$* (`arXiv:2411.13526`,
+distribution of CM elliptic curves over $\mathbb{Q}$* (`arXiv:2411.13526v1`,
 `Densities.tex`, lines 940–1284).
 
 ## Main declarations
@@ -42,13 +42,11 @@ distribution of CM elliptic curves over $\mathbb{Q}$* (`arXiv:2411.13526`,
   `getDistributionFamilyET`, `getDistributionFamilyET_eq_ncard`.
 
 ## Source correspondence
-Proposition 3.1 (`\label{prop:twist-equations}`), Corollary 3.2 (`\label{cor:corollary_silverman}`),
-Lemma 3.3 (`\label{lem:quotient_to_integers_lemma}`, `\label{eqn:n-th-power-quotient-bijection}`),
-Lemma 3.4 (`\label{lem:naive_height_twist}`), $\mathcal{ET}_j$ & $\mathcal{ET}^{\mathrm{cm}}$
-(`\label{eq:e_dk_f_family_definition}`), Theorem 4.4
-(`\label{thm:cm-elliptic-curves-asymptotic-twist-count}`), Theorem 4.7
-(`\label{theo:distribution_of_cm_elliptic_curves_with_twists}`), Algorithms 1 & 2
-(`\label{algo:get_dist_E}`, `\label{algo:get_dist_ET}`).
+Proposition 3.1, Corollary 3.2,
+Lemma 3.3 (Eq. `(3.2)`),
+Lemma 3.4, $\mathcal{ET}_j$ & $\mathcal{ET}^{\mathrm{cm}}$
+(Eq. `(4.1)`), Theorem 4.4 (Eqs. `(4.4)` and `(4.6)`),
+Theorem 4.7, Algorithms 1 & 2.
 
 ## Formalization notes
 None.

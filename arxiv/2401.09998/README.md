@@ -1,5 +1,7 @@
 # On the Anti-Concentration Functions of Some Familiar Families of Distributions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the standardized anti-concentration functions for thirteen classical probability distribution families, proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -13,7 +15,7 @@ All compiled mathematical statements in Ze-Chun Hu, Renming Song, and Yuan Tan, 
 - **Title**: *On the anti-concentration functions of some familiar families of distributions*
 - **Authors**: Ze-Chun Hu, Renming Song, and Yuan Tan
 - **Copyright**: Copyright © 2024 Ze-Chun Hu, Renming Song, and Yuan Tan (retained under the Creative Commons Attribution 4.0 International license)
-- **Source**: [https://arxiv.org/abs/2401.09998](https://arxiv.org/abs/2401.09998) (`arXiv:2401.09998`, dated `2024-01-18`; staged source at `main.tex`)
+- **Source**: [https://arxiv.org/abs/2401.09998](https://arxiv.org/abs/2401.09998) (`arXiv:2401.09998v2`, dated `2024-01-18`; staged source at `main.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) ([legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided without warranties of any kind under Section 5 of CC BY 4.0 (see [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2401_09998/` and `Papers/arxiv_2401_09998.lean`, together with this `README.md`, are an AI-generated Lean 4 formalization adapted from the source preprint, translating its definitions, theorems, propositions, remarks, and proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

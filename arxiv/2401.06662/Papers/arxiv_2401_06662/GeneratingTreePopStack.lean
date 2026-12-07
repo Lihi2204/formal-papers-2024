@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Howard Skogman, Rebecca
-   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v2), https://arxiv.org/abs/2401.06662v2,
+   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v6), https://arxiv.org/abs/2401.06662v6,
    DOI: https://doi.org/10.46298/dmtcs.14010. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2401_06662.PopStack
 
 Formalizes the generating trees and succession rules in Subsections 4.2 and
 4.3 of Mansour, Skogman, and Smith, *Sorting inversion sequences*
-(`arXiv:2401.06662v2`), under standard Lean axioms:
+(`arXiv:2401.06662v6`), under standard Lean axioms:
 1. Subsection 4.2: the three-label generating tree (root `a_1 = 0`, `a_m = 0^m`, `b_{m,j} = 0^m j`,
    `c_{m,j} = 0^m j(j-1)`) and succession rules for pop-stack sortable inversion sequences
    `𝐈_n(120, 201, 1010)`.
@@ -45,7 +45,7 @@ The corresponding catalytic power-series equations and initial enumeration table
 
 ## Source correspondence
 
-Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v2):
+Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v6):
 - Section 4.2, lines 840–858: `patPop`, `gtC`, `succession_rule_pop_gtA`,
   `succession_rule_pop_gtB`, `succession_rule_pop_gtC`.
 - Section 4.3, lines 872–889: `patPopD2`, `gtCD2`,

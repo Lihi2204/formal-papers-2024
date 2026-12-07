@@ -1,5 +1,7 @@
 # Binary Triorthogonal and CSS-T Codes for Quantum Error Correction
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2408.02916v1` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with all paper-specific declarations placed in
 `namespace Papers.arxiv_2408_02916`.
@@ -13,16 +15,6 @@ Lean 4 formalization of `arXiv:2408.02916v1` under standard Lean axioms (`propex
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-The following compiled statements in `Allerton.tex` (`arXiv:2408.02916v1`) are false as literally stated on well-posed binary coding-theoretic definitions and are formally refuted under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv_2408_02916/PropagationPoset.lean`:
-
-- **Theorem 3.18(1) (`Allerton.tex:511`)** — `Papers.arxiv_2408_02916.not_isMin_of_finrank_eq_one_of_isEven` and `Papers.arxiv_2408_02916.not_isEven_of_isMin_pos_triorthogonalCode` (with concrete finite witnesses `Papers.arxiv_2408_02916.counterexample_minimal_even_not_min` and `Papers.arxiv_2408_02916.counterexample_minimal_odd_in_pos`).
-- **Theorem 3.18(2) (`Allerton.tex:512-513`)** — `Papers.arxiv_2408_02916.not_isMax_of_euclideanDual_schurSquare_eq_hull` (with `[11, 5]_2` witness `Papers.arxiv_2408_02916.counterexample_max_triorthogonal_not_sufficient`).
-- **Corollary 3.19 (`Allerton.tex:532-534`)** — `Papers.arxiv_2408_02916.not_isMax_of_euclideanDual_schurSquare_eq_hull` (with `[11, 5]_2` witness `Papers.arxiv_2408_02916.counterexample_max_triorthogonal_not_sufficient`, showing $\mathbf{1} \in C^{\star 2}$ does not rule out $C < \mathbb{F}_2^{11}$ with $\mathrm{Hull}(C) = \mathrm{Hull}(\mathbb{F}_2^{11}) = \{0\}$).
-
-All other compiled results in Section 3—including the concluding CSS-T second-component maximality Corollary 3.20 (`Allerton.tex:542-544`, formalized in full as `Papers.arxiv_2408_02916.triorthogonalCSSTPair_isMaxSecond`)—are logically independent of the refuted claims and are formalized in full, alongside the sharp characterizations `isMin_triorthogonalCode_iff`, `isMin_pos_triorthogonalCode_iff`, `euclideanDual_schurSquare_eq_hull_of_isMax`, `rowExtension_maximal_iff_euclideanDual_schurSquare_eq_hull`, `rowExtension_strict_hull_of_one_mem_schurSquare`, and `no_single_step_extension_without_hull_change_of_one_mem_schurSquare`.
 
 ## Formalization Notes
 
@@ -44,15 +36,17 @@ The following discrepancies between literal compiled statements in `Allerton.tex
    - **Compiled statements**: Theorem 3.18(2) states that $C$ is a maximal element of $\mathcal{T}$ if and only if $(C^{\star 2})^\perp = \mathrm{Hull}(C)$; Corollary 3.19 states that if $\mathbf{1} \in C^{\star 2}$, then $C$ cannot be extended to another triorthogonal code without modifying the hull.
    - **Discrepancy & formalized resolution**: Both arguments characterize single-row extensions $\binom{G}{v}$ of a triorthogonal generator matrix $G$ of $C$ ($v \in (C^{\star 2})^\perp$), whereas in $\mathcal{T}$ an inclusion $C \subsetneq D$ with $\mathrm{Hull}(C) \subseteq \mathrm{Hull}(D)$ need not extend a fixed triorthogonal basis of $C$. In `Papers/arxiv_2408_02916/PropagationPoset.lean`, `Papers.arxiv_2408_02916.counterexample_max_triorthogonal_not_sufficient` and `Papers.arxiv_2408_02916.not_isMax_of_euclideanDual_schurSquare_eq_hull` prove the `[11, 5]_2` disproof $C < \mathbb{F}_2^{11}$ with $\mathrm{Hull}(C) = \{0\} = \mathrm{Hull}(\mathbb{F}_2^{11})$ and $C^{\star 2} = \mathbb{F}_2^{11}$ (so $\mathbf{1} \in C^{\star 2}$ and $(C^{\star 2})^\perp = \mathrm{Hull}(C)$), alongside the forward poset implication `Papers.arxiv_2408_02916.euclideanDual_schurSquare_eq_hull_of_isMax` and exact single-row extension characterizations `Papers.arxiv_2408_02916.rowExtension_maximal_iff_euclideanDual_schurSquare_eq_hull`, `Papers.arxiv_2408_02916.rowExtension_strict_hull_of_one_mem_schurSquare`, and `Papers.arxiv_2408_02916.no_single_step_extension_without_hull_change_of_one_mem_schurSquare`.
 
+All other compiled results in Section 3—including the concluding CSS-T second-component maximality Corollary 3.20 (`Allerton.tex:542-544`, formalized in full as `Papers.arxiv_2408_02916.triorthogonalCSSTPair_isMaxSecond`)—are logically independent of these literal discrepancies and are formalized in full.
+
 ## Mathematical Scope
 
 All sound definitions, lemmas, propositions, examples, remarks, and theorems (and the sharp
 versions of repaired claims) in compiled `Allerton.tex`
 (`arXiv:2408.02916v1`) are formalized and proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with zero external axioms or unproved hypotheses, while the
-literal false statements listed under `## Refuted Key Results` above are explicitly refuted under
+literal false statements detailed under `## Formalization Notes` above are explicitly refuted under
 all standing hypotheses. Where compiled statements in `arXiv:2408.02916v1` admit edge-case or
-formulation discrepancies (detailed under `## Formalization Notes` above), both the sharp
+formulation discrepancies (also detailed under `## Formalization Notes` above), both the sharp
 mathematical statements intended by the proofs and concrete counterexamples / disproofs to the
 unqualified literal readings are formalized on the same shared coding-theoretic carriers.
 

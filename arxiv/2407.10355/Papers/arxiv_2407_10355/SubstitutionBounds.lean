@@ -42,7 +42,7 @@ subword-closed languages* (`arXiv:2407.10355`).
 - `quotientComplexity_subst_le_of_pairwiseDisjoint`: Corollary (`main.tex:923`)
 - `exists_psi_pair_of_atomProduct`: Lemma `psi for products` (`main.tex:950`)
 - `quotientComplexity_singleSubst_atomProduct_le`: sharp Theorem `thm_productstate` (`main.tex:975`,
-  with Case-1 empty-`K` counterexample `upperbound_replace_diff_empty_counterexample`)
+  with empty-`K` counterexample `upperbound_replace_diff_empty_counterexample`)
 -/
 
 public section
@@ -810,7 +810,7 @@ theorem quotientComplexity_singleSubst_le_of_disjoint [DecidableEq α] {L K : La
         (exists_psi_pair_of_disjoint hL hK hdisj a)
       exact hbound.1.trans hbound.2
 
-/-- Case-1 counterexample to `upperbound_replace_diff` (`main.tex:883-887`),
+/-- Counterexample to `upperbound_replace_diff` (`main.tex:883-887`),
 Corollary (`main.tex:923-929`), and `thm_productstate` (`main.tex:975-980`) when `K = ∅`
 and `L = Σ^*`: `κ(L) = 1`, `κ(K) = 1`, yet `κ(L^{a ← ∅}) = 2 > 1 * 1`. -/
 theorem upperbound_replace_diff_empty_counterexample :
@@ -858,22 +858,25 @@ theorem upperbound_replace_diff_empty_counterexample :
     by rw [hKalph]; exact disjoint_bot_right,
     by rw [hLtop]; exact quotientComplexity_top, hQ0, by rw [hsubst]; exact hQ1⟩
 
-/-- Corollary (`main.tex:923-937`): for downward-closed `L` and nonempty downward-closed `K_a`
-with pairwise disjoint alphabets on a finite alphabet `α`,
-`κ(subst K L) ≤ κ(L) * ∏ a, κ(K a)`. -/
-theorem quotientComplexity_subst_le_of_pairwiseDisjoint [Fintype α]
+/-- Corollary (`main.tex:923-937`): for downward-closed `L` and downward-closed `K_a`
+with pairwise disjoint alphabets on a finite alphabet `α` (where `K_a ≠ 0` for `a ∈ Σ(L)`, or
+`L ≠ ⊤`), `κ(subst K L) ≤ κ(L) * ∏ a ∈ Σ(L), κ(K a)`. -/
+theorem quotientComplexity_subst_le_of_pairwiseDisjoint [Finite α]
     {L : Language α} {K : α → Language α}
-    (hL : IsDownwardClosed L) (hK : ∀ a, IsDownwardClosed (K a))
-    (hKne : ∀ a, ∃ w, w ∈ K a)
-    (hdisjL : ∀ a, Disjoint (langAlphabet L) (langAlphabet (K a)))
-    (hdisjK : ∀ a b, a ≠ b → Disjoint (langAlphabet (K a)) (langAlphabet (K b))) :
+    (hL : IsDownwardClosed L) (hK : ∀ a ∈ langAlphabet L, IsDownwardClosed (K a))
+    (hKne : (∀ a ∈ langAlphabet L, ∃ w, w ∈ K a) ∨ L ≠ ⊤)
+    (hdisjL : ∀ a ∈ langAlphabet L, Disjoint (langAlphabet L) (langAlphabet (K a)))
+    (hdisjK : ∀ a ∈ langAlphabet L, ∀ b ∈ langAlphabet L, a ≠ b →
+      Disjoint (langAlphabet (K a)) (langAlphabet (K b))) :
     quotientComplexity (subst K L) ≤
-      quotientComplexity L * ∏ a : α, quotientComplexity (K a) := by
+      quotientComplexity L *
+        ∏ a ∈ (Set.toFinite (langAlphabet L)).toFinset, quotientComplexity (K a) := by
   classical
+  let S₀ : Finset α := (Set.toFinite (langAlphabet L)).toFinset
   let substOn (S : Finset α) : Language α :=
     subst (fun c ↦ if c ∈ S then K c else {[c]}) L
-  have hdc : ∀ S : Finset α, IsDownwardClosed (substOn S) := by
-    intro S
+  have hdc : ∀ S : Finset α, S ⊆ S₀ → IsDownwardClosed (substOn S) := by
+    intro S hS
     have hstep : ∀ (u : List α) {x y : List α}, x <+ y →
         y ∈ substWord (fun c ↦ if c ∈ S then K c else {[c]}) u →
         ∃ u', u' <+ u ∧ x ∈ substWord (fun c ↦ if c ∈ S then K c else {[c]}) u' := by
@@ -891,10 +894,12 @@ theorem quotientComplexity_subst_le_of_pairwiseDisjoint [Fintype α]
         rcases List.sublist_append_iff.mp hxy with ⟨x₁, x₂, rfl, hx₁, hx₂⟩
         rcases ih hx₂ hy₂ with ⟨u', hu'u, hx₂'⟩
         by_cases hcS : c ∈ S
-        · refine ⟨c :: u', hu'u.cons_cons c, ?_⟩
+        · have hcL : c ∈ langAlphabet L := (Set.toFinite (langAlphabet L)).mem_toFinset.mp (hS hcS)
+          refine ⟨c :: u', hu'u.cons_cons c, ?_⟩
           rw [substWord_cons, Language.mem_mul]
           have hy₁K : y₁ ∈ K c := by simpa [hcS] using hy₁
-          exact ⟨x₁, by simpa [hcS] using isDownwardClosed_iff.mp (hK c) hx₁ hy₁K, x₂, hx₂', rfl⟩
+          exact ⟨x₁, by simpa [hcS] using isDownwardClosed_iff.mp (hK c hcL) hx₁ hy₁K, x₂, hx₂',
+            rfl⟩
         · simp only [hcS, ↓reduceIte] at hy₁
           have hy₁' : y₁ = [c] := hy₁
           subst hy₁'
@@ -940,10 +945,62 @@ theorem quotientComplexity_subst_le_of_pairwiseDisjoint [Fintype α]
     rcases hrec w z hzw hbz with hbw | ⟨c, hcS, hbc⟩
     · exact Or.inl (mem_langAlphabet.mpr ⟨w, hw, hbw⟩)
     · exact Or.inr (Set.mem_biUnion hcS hbc)
+  have hne_top : ∀ S : Finset α, S ⊆ S₀ → L ≠ ⊤ → substOn S ≠ ⊤ := by
+    intro S hS hLtop
+    by_cases hSne : S = ∅
+    · subst hSne
+      intro htop
+      apply hLtop
+      ext z
+      have hz : z ∈ substOn ∅ := htop ▸ trivial
+      rcases mem_subst.mp hz with ⟨w, hw, hzw⟩
+      have hword : ∀ u : List α, substWord (fun c ↦ if c ∈ (∅ : Finset α) then K c else {[c]}) u =
+          {u} := by
+        intro u; induction u with
+        | nil => ext y; simp [Language.mem_one]
+        | cons c us ih =>
+          rw [substWord_cons, ih]; ext y; rw [Language.mem_mul]
+          constructor
+          · rintro ⟨x, hx, t, ht, rfl⟩
+            have hx' : x = [c] := by simpa using hx
+            have ht' : t = us := ht
+            subst hx' ht'; rfl
+          · intro hy; have hy' : y = c :: us := hy; exact ⟨[c], by simp, us, rfl, hy'.symm⟩
+      rw [hword w] at hzw
+      have hzw' : z = w := hzw
+      exact iff_of_true (hzw' ▸ hw) trivial
+    · obtain ⟨c, hcS⟩ := Finset.nonempty_iff_ne_empty.mpr hSne
+      have hcL : c ∈ langAlphabet L := (Set.toFinite (langAlphabet L)).mem_toFinset.mp (hS hcS)
+      have hc_not : ∀ z ∈ substOn S, c ∉ z := by
+        rintro z hz hcz
+        rcases mem_subst.mp hz with ⟨w, -, hzw⟩
+        have hrec : ∀ u : List α, ∀ y ∈ substWord (fun d ↦ if d ∈ S then K d else {[d]}) u,
+            c ∈ y → ∃ d ∈ S, c ∈ langAlphabet (K d) := by
+          intro u
+          induction u with
+          | nil => intro y hy hcy; rw [substWord_nil, Language.mem_one] at hy; simp [hy] at hcy
+          | cons d us ih =>
+            intro y hy hcy
+            rw [substWord_cons, Language.mem_mul] at hy
+            rcases hy with ⟨y₁, hy₁, y₂, hy₂, rfl⟩
+            rcases List.mem_append.mp hcy with hc1 | hc2
+            · by_cases hdS : d ∈ S
+              · exact ⟨d, hdS, mem_langAlphabet.mpr ⟨y₁, by simpa [hdS] using hy₁, hc1⟩⟩
+              · simp only [hdS, ↓reduceIte] at hy₁
+                have hy₁' : y₁ = [d] := hy₁
+                subst hy₁'
+                rw [List.mem_singleton.mp hc1] at hcS
+                exact absurd hcS hdS
+            · exact ih y₂ hy₂ hc2
+        rcases hrec w z hzw hcz with ⟨d, hdS, hcd⟩
+        have hdL : d ∈ langAlphabet L := (Set.toFinite (langAlphabet L)).mem_toFinset.mp (hS hdS)
+        exact Set.disjoint_left.mp (hdisjL d hdL) hcL hcd
+      intro htop
+      exact hc_not [c] (htop ▸ trivial) List.mem_cons_self
   -- For `a ∈ langAlphabet L` and `a ∉ S`, `substOn (insert a S) = singleSubst a (K a) (substOn S)`.
-  have hinsert : ∀ (S : Finset α) (a : α), a ∈ langAlphabet L → a ∉ S →
+  have hinsert : ∀ (S : Finset α) (a : α), S ⊆ S₀ → a ∈ langAlphabet L → a ∉ S →
       substOn (insert a S) = singleSubst a (K a) (substOn S) := by
-    intro S a haL haS
+    intro S a hS haL haS
     have hword : ∀ w : List α,
         substWord (fun c ↦ if c ∈ insert a S then K c else {[c]}) w =
           singleSubst a (K a) (substWord (fun c ↦ if c ∈ S then K c else {[c]}) w) := by
@@ -961,7 +1018,9 @@ theorem quotientComplexity_subst_le_of_pairwiseDisjoint [Fintype α]
           simp only [hmem]
           by_cases hcS : c ∈ S
           · simp only [hcS, ↓reduceIte]
-            have haKc : a ∉ langAlphabet (K c) := Set.disjoint_left.mp (hdisjL c) haL
+            have hcL : c ∈ langAlphabet L :=
+              (Set.toFinite (langAlphabet L)).mem_toFinset.mp (hS hcS)
+            have haKc : a ∉ langAlphabet (K c) := Set.disjoint_left.mp (hdisjL c hcL) haL
             exact (singleSubst_eq_self_of_not_mem_langAlphabet haKc (K a)).symm
           · simp only [hcS, ↓reduceIte, singleSubst_singleton, substWord_singleton, hca]
     ext z
@@ -975,8 +1034,7 @@ theorem quotientComplexity_subst_le_of_pairwiseDisjoint [Fintype α]
       refine ⟨w, hw, ?_⟩
       rw [hword w, mem_singleSubst]
       exact ⟨y, hy, hzy⟩
-  -- Prove by induction on `S ⊆ S₀` where `S₀ = (langAlphabet L).toFinset`!
-  let S₀ : Finset α := (langAlphabet L).toFinset
+  -- Prove by induction on `S ⊆ S₀` where `S₀ = (Set.toFinite (langAlphabet L)).toFinset`!
   have hbound_S : ∀ S : Finset α, S ⊆ S₀ →
       quotientComplexity (substOn S) ≤
         quotientComplexity L * ∏ a ∈ S, quotientComplexity (K a) := by
@@ -1000,20 +1058,27 @@ theorem quotientComplexity_subst_le_of_pairwiseDisjoint [Fintype α]
       rw [h0, Finset.prod_empty, mul_one]
     | @insert a S haS ih =>
       intro hsub
-      have haL : a ∈ langAlphabet L := Set.mem_toFinset.mp (hsub (Finset.mem_insert_self a S))
+      have haL : a ∈ langAlphabet L :=
+        (Set.toFinite (langAlphabet L)).mem_toFinset.mp (hsub (Finset.mem_insert_self a S))
       have hSsub : S ⊆ S₀ := (Finset.subset_insert a S).trans hsub
-      rw [hinsert S a haL haS, Finset.prod_insert haS]
+      rw [hinsert S a hSsub haL haS, Finset.prod_insert haS]
       have hdisj_step : Disjoint (langAlphabet (substOn S)) (langAlphabet (K a)) := by
         refine Set.disjoint_left.mpr fun b hb1 hb2 ↦ ?_
         rcases halph S hb1 with hbL | hbU
-        · exact Set.disjoint_left.mp (hdisjL a) hbL hb2
+        · exact Set.disjoint_left.mp (hdisjL a haL) hbL hb2
         · rcases Set.mem_iUnion₂.mp hbU with ⟨c, hcS, hbc⟩
+          have hcL : c ∈ langAlphabet L :=
+            (Set.toFinite (langAlphabet L)).mem_toFinset.mp (hSsub hcS)
           have hca : c ≠ a := fun h ↦ haS (h ▸ hcS)
-          exact Set.disjoint_left.mp (hdisjK c a hca) hbc hb2
-      have hstep := quotientComplexity_singleSubst_le_of_disjoint (hdc S) (hK a)
-        (finite_quotientSet_of_isRegular (isRegular_of_isDownwardClosed (hdc S)))
-        (finite_quotientSet_of_isRegular (isRegular_of_isDownwardClosed (hK a)))
-        hdisj_step a (Or.inl (hKne a))
+          exact Set.disjoint_left.mp (hdisjK c hcL a haL hca) hbc hb2
+      have hKne_step : (∃ w, w ∈ K a) ∨ substOn S ≠ ⊤ := by
+        rcases hKne with hne | hLtop
+        · exact Or.inl (hne a haL)
+        · exact Or.inr (hne_top S hSsub hLtop)
+      have hstep := quotientComplexity_singleSubst_le_of_disjoint (hdc S hSsub) (hK a haL)
+        (finite_quotientSet_of_isRegular (isRegular_of_isDownwardClosed (hdc S hSsub)))
+        (finite_quotientSet_of_isRegular (isRegular_of_isDownwardClosed (hK a haL)))
+        hdisj_step a hKne_step
       calc
         quotientComplexity (singleSubst a (K a) (substOn S))
             ≤ quotientComplexity (substOn S) * quotientComplexity (K a) := hstep
@@ -1031,7 +1096,8 @@ theorem quotientComplexity_subst_le_of_pairwiseDisjoint [Fintype α]
         | nil => rw [substWord_nil, substWord_nil]
         | cons c ws ih =>
           have hcS₀ : c ∈ S₀ :=
-            Set.mem_toFinset.mpr (mem_langAlphabet.mpr ⟨c :: ws, hw, List.mem_cons_self⟩)
+            (Set.toFinite (langAlphabet L)).mem_toFinset.mpr
+              (mem_langAlphabet.mpr ⟨c :: ws, hw, List.mem_cons_self⟩)
           have hws : ws ∈ L := isDownwardClosed_iff.mp hL (List.sublist_cons_self c ws) hw
           rw [substWord_cons, substWord_cons, ih hws]
           simp only [hcS₀, ↓reduceIte]
@@ -1042,28 +1108,14 @@ theorem quotientComplexity_subst_le_of_pairwiseDisjoint [Fintype α]
         | nil => rw [substWord_nil, substWord_nil]
         | cons c ws ih =>
           have hcS₀ : c ∈ S₀ :=
-            Set.mem_toFinset.mpr (mem_langAlphabet.mpr ⟨c :: ws, hw, List.mem_cons_self⟩)
+            (Set.toFinite (langAlphabet L)).mem_toFinset.mpr
+              (mem_langAlphabet.mpr ⟨c :: ws, hw, List.mem_cons_self⟩)
           have hws : ws ∈ L := isDownwardClosed_iff.mp hL (List.sublist_cons_self c ws) hw
           rw [substWord_cons, substWord_cons, ih hws]
           simp only [hcS₀, ↓reduceIte]
       rwa [hweq]
   rw [hS₀_eq]
-  calc
-    quotientComplexity (substOn S₀)
-        ≤ quotientComplexity L * ∏ a ∈ S₀, quotientComplexity (K a) := hbound_S S₀ le_rfl
-    _ ≤ quotientComplexity L * ∏ a : α, quotientComplexity (K a) := by
-      refine Nat.mul_le_mul_left _ ?_
-      have hpos : ∀ a : α, 1 ≤ quotientComplexity (K a) := fun a ↦
-        one_le_quotientComplexity_of_isRegular (isRegular_of_isDownwardClosed (hK a))
-      have hsplit : ∏ a : α, quotientComplexity (K a) =
-          (∏ a ∈ S₀, quotientComplexity (K a)) *
-            ∏ a ∈ Finset.univ \ S₀, quotientComplexity (K a) := by
-        rw [← Finset.prod_union Finset.disjoint_sdiff]
-        congr 1; ext a; simp
-      rw [hsplit]
-      have hge1 : 1 ≤ ∏ a ∈ Finset.univ \ S₀, quotientComplexity (K a) :=
-        Finset.one_le_prod fun a _ ↦ hpos a
-      exact Nat.le_mul_of_pos_right _ hge1
+  exact hbound_S S₀ le_rfl
 
 /-- Open Conjecture `conjecture_finale` (`main.tex:944-946`), stated purely as a `Prop` with the
 necessary `K ≠ 0` hypothesis: for downward-closed `L` and nonempty downward-closed `K` over a

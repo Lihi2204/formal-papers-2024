@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2406.04884v1`
+# Formalization of `arXiv:2406.04884v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the analytical results in Benedetta Bertoli, Benjamin D. Goddard, and
 Grigorios A. Pavliotis, *Stability of stationary states for mean field models with multichromatic
-interaction potentials* (`arXiv:2406.04884v1`).
+interaction potentials* (`arXiv:2406.04884v3`).
 
 All declarations reside in `namespace Papers.arxiv_2406_04884` and are proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -10,7 +12,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Formalization Notes
 
 All entries below refer strictly to the compiled LaTeX source `main.tex`
-of `arXiv:2406.04884v1` (excluding commented lines and `\begin{comment}` blocks). Each discrepancy
+of `arXiv:2406.04884v3` (excluding commented lines and `\begin{comment}` blocks). Each discrepancy
 is accompanied by a verified Lean counterexample and the corresponding amended theorem in
 `namespace Papers.arxiv_2406_04884`.
 
@@ -18,7 +20,7 @@ is accompanied by a verified Lean counterexample and the corresponding amended t
 
 ### 1. Proposition 2.1 (`prop:kura`, Section 2.1, line 215): $\mathcal{F}(\rho, \beta, \kappa) = 0$ vs. Stationary Equation
 
-- **Source statement (`arXiv:2406.04884v1`, Section 2.1, line 215)**:
+- **Source statement (`arXiv:2406.04884v3`, Section 2.1, line 215)**:
   Proposition 2.1 states that for $\beta > \beta_c$, "the equation $\mathcal{F}(\rho, \beta, \kappa) = 0$ has only two solutions in $L^2([0, 2\pi])$ (up to translations)", where $\mathcal{F}$ is the free energy functional defined in Eq. `(e:free_en)` (line 125).
 - **Note**:
   The free energy $\mathcal{F}(\rho, \beta, 1)$ does not vanish at stationary states: for every $\beta > 0$ and $k \ge 1$, the uniform stationary state has $\mathcal{F}(\rho_0, \beta, 1) = -\log(2\pi)/\beta < 0$, and for $\beta > 2$ the nontrivial stationary state $\rho_\beta$ has strictly smaller (hence also strictly negative) free energy. The intended equation is the stationarity condition (Kirkwood–Monroe fixed-point equation `(e:lane_emden)` / stationary McKean–Vlasov PDE `(e:mckean_external)` / criticality $\frac{\delta \mathcal{F}}{\delta \rho} = \text{const}$).
@@ -31,7 +33,7 @@ is accompanied by a verified Lean counterexample and the corresponding amended t
 
 ### 2. Section 2.1, Eq. `(e:stationary_state)` (lines 234–238) and Section 2.2, Eq. `(stationaryrho)` (lines 291–303): Missing Evenness / Sine-Moment Terms and Missing Minus Sign in $Z$
 
-- **Source statement (`arXiv:2406.04884v1`, Section 2.1, lines 234–238 and Section 2.2, lines 291–303)**:
+- **Source statement (`arXiv:2406.04884v3`, Section 2.1, lines 234–238 and Section 2.2, lines 291–303)**:
   Lines 234–238 state that if $W(x) = \sum_{k=1}^n a_k \cos(kx)$ and $V(x) = \sum_{k=1}^{n'} v_k \cos(kx)$, then "every stationary state can be written as"
   $$\rho_\infty(x) = \frac{1}{Z} \exp\!\left(-\beta \sum_{k=1}^{\max\{n, n'\}} (v_k + r_k a_k) \cos(kx)\right),$$
   with
@@ -49,7 +51,7 @@ is accompanied by a verified Lean counterexample and the corresponding amended t
 
 ### 3. Section 2.1, Lemma 2.2 (lines 249–259): Non-Negativity vs. Strict Positivity, and Sign in Proof Formula for $V$
 
-- **Source statement (`arXiv:2406.04884v1`, Section 2.1, lines 249–259)**:
+- **Source statement (`arXiv:2406.04884v3`, Section 2.1, lines 249–259)**:
   Lemma 2.2 states that for any smooth, non-negative, $2\pi$-periodic function $\hat\rho$ and fixed interaction kernel $W$, there exists an external potential $V$ making $\hat\rho$ an equilibrium of `(e:mckean_external)`. In the proof (line 258), $V$ is written as $V(x) = f(x) + (W \star \hat\rho)(x) - c$ where $\hat\rho(x) = \exp(-\beta f(x))$.
 - **Note**:
   1. **Strict positivity required**: Any smooth equilibrium of the Kirkwood–Monroe equation with continuous $V$ (or $C^2$ stationary PDE solution with $C^2$ potentials $V, W$ and $\beta > 0$) cannot vanish anywhere; in particular, the smooth non-negative $2\pi$-periodic probability density $\hat\rho(x) = (1 + \cos x)/(2\pi)$ vanishes at $x = \pi$ with $\hat\rho'(\pi) = 0$ and $\hat\rho''(\pi) = 1/(2\pi) > 0$, making the stationary PDE operator equal to $(2\pi\beta)^{-1} \ne 0$ at $x = \pi$ for every $C^2$ potential $V$.
@@ -63,7 +65,7 @@ is accompanied by a verified Lean counterexample and the corresponding amended t
 
 ### 4. Section 2.1, Fourier-Mode Count Remark (line 261): Modes of $\rho$ vs. Modes of $\log \rho$
 
-- **Source statement (`arXiv:2406.04884v1`, Section 2.1, line 261)**:
+- **Source statement (`arXiv:2406.04884v3`, Section 2.1, line 261)**:
   Line 261 remarks that "the maximum number of non-zero Fourier modes required to produce an equilibrium distribution with $M$ non-zero Fourier modes under a kernel with $n$ non-zero Fourier modes is $\max\{n, M\}$."
 - **Note**:
   Because $V = -\beta^{-1}\log \rho - \kappa (W \star \rho) + c$, the Fourier support of $V$ is controlled by the Fourier modes of $\log \rho$ and $W$, not those of $\rho$ itself. For the smooth, strictly positive, $2\pi$-periodic probability density $\rho(x) = (2 + \cos x)/(4\pi)$ ($M = 1$ non-zero Fourier mode) and $W(x) = -\cos x$ ($n = 1$ non-zero Fourier mode) at $\beta = \kappa = 1$, any 1-mode trigonometric confining potential $V(x) = c + d_1 \cos x + e_1 \sin x$ would yield a Gibbs density satisfying $\rho(0)\rho(\pi) = \rho(\pi/2)\rho(3\pi/2)$, whereas $\frac{3}{16\pi^2} \ne \frac{4}{16\pi^2}$.
@@ -76,7 +78,7 @@ is accompanied by a verified Lean counterexample and the corresponding amended t
 
 ### 5. Section 2.2, Eq. `(e:self_consist_single)` (lines 268–273): Sign in Exponent of Kuramoto Self-Consistency Equation
 
-- **Source statement (`arXiv:2406.04884v1`, Section 2.2, lines 268–273)**:
+- **Source statement (`arXiv:2406.04884v3`, Section 2.2, lines 268–273)**:
   For the Kuramoto interaction $W(x) = -\cos x$ ($a_1 = -1$), lines 268–273 write $\rho(x) = Z^{-1} \exp(-\beta r \cos x)$ and
   $$r = \frac{\int_0^{2\pi} \cos(x) \exp(-\beta r \cos(x)) \, \mathrm{d}x}{\int_0^{2\pi} \exp(-\beta r \cos(x)) \, \mathrm{d}x}.$$
 - **Note**:
@@ -90,7 +92,7 @@ is accompanied by a verified Lean counterexample and the corresponding amended t
 
 ### 6. Section 2.2, Eqs. `(e:inv_meas_magnetic)`–`(e:inv_meas_magnetic_beta)` (lines 276–289): Field-Strength Condition $\eta < a$ for the Secondary Stationary State
 
-- **Source statement (`arXiv:2406.04884v1`, Section 2.2, lines 276–289)**:
+- **Source statement (`arXiv:2406.04884v3`, Section 2.2, lines 276–289)**:
   For the magnetic Kuramoto model with $V(x) = -\eta \cos x$ and $W(x) = -a \cos x$, lines 280–289 state without restricting the ratio $\eta / a$ that there is a critical $\beta_c$ above which a second stationary state $\rho_*$ with $a^* < 0 < a^{\min}$ exists. (Eqs. `(e:inv_meas_magnetic)`–`(e:inv_meas_magnetic_beta)` also retain $\cos(2\pi x)$ from the $[0, 1]$-periodic convention of the cited reference and print $1/Z_{\min}$ alongside $Z_*$ in Eq. `(e:inv_meas_magnetic_beta)`.)
 - **Note**:
   Because $|I_1(z)/I_0(z)| < 1$ for all $z \in \mathbb{R}$, the scalar self-consistency equation $c - \beta a \, I_1(c)/I_0(c) = \beta \eta$ has no negative solution $c < 0$ whenever $a \le \eta$: in that regime $\rho_{\min}$ is the unique stationary state for every $\beta > 0$, and no second branch $\rho_*$ bifurcates at any finite $\beta$. A finite critical threshold $\beta_c(a, \eta) > 2/a$ with a negative branch exists precisely when $0 < \eta < a$.
@@ -103,7 +105,7 @@ is accompanied by a verified Lean counterexample and the corresponding amended t
 
 ### 7. Section 3.1, Eq. `(evalue)` (line 598): Sign of the Integral Term
 
-- **Source statement (`arXiv:2406.04884v1`, Section 3.1, line 598)**:
+- **Source statement (`arXiv:2406.04884v3`, Section 3.1, line 598)**:
   Eq. `(evalue)` writes the eigenvalue problem for the second variation of the free energy at $\rho_0 = 1/(2\pi)$ as
   $$2\pi \frac{\mathrm{d}^2 q}{\mathrm{d}x^2} + \beta \int_0^{2\pi} q(y) \left(\sum_{k=1}^n k^2 a_k \cos(k(x-y))\right) \mathrm{d}y = -2\lambda q.$$
 - **Note**:
@@ -119,7 +121,7 @@ is accompanied by a verified Lean counterexample and the corresponding amended t
 
 ### 8. Section 3.1 (line 612): Positivity Inequalities for $\lambda_s$
 
-- **Source statement (`arXiv:2406.04884v1`, Section 3.1, line 612)**:
+- **Source statement (`arXiv:2406.04884v3`, Section 3.1, line 612)**:
   Immediately after $\lambda_s = \frac{\pi s^2}{2}(2 + \beta a_s)$, line 612 states: "This is positive for $\beta a_s < -2$, so $\beta < -\frac{a_s}{2}$."
 - **Note**:
   For $s \ge 1$ and $a_s < 0$, $\lambda_s > 0$ holds if and only if $2 + \beta a_s > 0$, i.e., $\beta a_s > -2$ and $\beta < -2 / a_s$ (not $\beta a_s < -2$ and not $\beta < -a_s / 2$, which inverts $a_s$). Note that the very next sentence on line 612 uses the correct threshold $\beta_c = \min_k \{ -2/a_k : 1 \le k \le n \}$. For $a_1 = -1$ and $\beta = 1$, $\lambda_1 = \pi/2 > 0$, while both $\beta a_1 < -2$ and $\beta < -a_1/2$ are false.
@@ -132,7 +134,7 @@ is accompanied by a verified Lean counterexample and the corresponding amended t
 
 ### 9. Section 3.2 (line 690): Missing Factor of $j$ in Growth Rate $\gamma_j$ for $j \le n$
 
-- **Source statement (`arXiv:2406.04884v1`, Section 3.2, line 690)**:
+- **Source statement (`arXiv:2406.04884v3`, Section 3.2, line 690)**:
   From $\gamma_j = -\frac{j}{2\pi} \int_0^{2\pi} \sin(jy) \sum_{k=1}^n k a_k \sin(ky) \, \mathrm{d}y - \beta^{-1} j^2$ (line 682), line 690 evaluates the case $j \le n$ as
   $$\gamma_j = -\frac{1}{2\pi} \int_0^{2\pi} \sin(jy) \sum_{k=1}^n k a_k \sin(ky) \, \mathrm{d}y - \beta^{-1} j = -\frac{j a_j}{2} - \beta^{-1} j.$$
 - **Note**:
@@ -148,7 +150,7 @@ is accompanied by a verified Lean counterexample and the corresponding amended t
 
 ### 10. Section 4.2 (lines 1016 and 1106): Second-Order Harmonic Eigenvalue Correction for $m = n$
 
-- **Source statement (`arXiv:2406.04884v1`, Section 4.2, lines 1016 and 1106)**:
+- **Source statement (`arXiv:2406.04884v3`, Section 4.2, lines 1016 and 1106)**:
   For the higher harmonic potential $W(x) = -\cos(nx)$ and mode $m = n$, line 1016 writes
   $$E_2 = -\frac{5 n^2}{12} - \frac{n^2}{4} = \frac{2 n^2}{3},$$
   and the third bullet on line 1106 writes
@@ -164,7 +166,7 @@ is accompanied by a verified Lean counterexample and the corresponding amended t
 
 ### 11. Section 4.3 (line 1327): Sign of $U''$ in the Bichromatic Schrödinger Operator
 
-- **Source statement (`arXiv:2406.04884v1`, Section 4.3, lines 1320–1328)**:
+- **Source statement (`arXiv:2406.04884v3`, Section 4.3, lines 1320–1328)**:
   For $W(x) = -\cos x - \frac{1}{2} \cos(2x)$, line 1321 defines $U(x) := \frac{\beta}{2} (W \star \rho_\infty)(x) = -\frac{\beta}{2} r_1 \cos x - \frac{\beta}{4} r_2 \cos(2x)$, and lines 1326–1327 write
   $$H f = f'' - \left(\frac{(U')^2}{4} + \frac{U''}{2}\right) f = f'' - \left(\frac{\beta^2}{4}(r_1 \sin x + r_2 \sin(2x))^2 + \frac{\beta}{2}(r_1 \cos x + 2 r_2 \cos(2x))\right) f.$$
 - **Note**:
@@ -181,7 +183,7 @@ is accompanied by a verified Lean counterexample and the corresponding amended t
 - **Title**: *Stability of stationary states for mean field models with multichromatic interaction potentials*
 - **Author(s)**: Benedetta Bertoli, Benjamin D. Goddard, Grigorios A. Pavliotis
 - **Copyright**: Copyright © 2025 Benedetta Bertoli, Benjamin D. Goddard, Grigorios A. Pavliotis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.04884 (`arXiv:2406.04884v1`); arXiv math-ph (2025)
+- **Source**: https://arxiv.org/abs/2406.04884 (`arXiv:2406.04884v3`); arXiv math-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -189,7 +191,7 @@ is accompanied by a verified Lean counterexample and the corresponding amended t
 ## Scope
 
 This formalization proves all analytical definitions, lemmas, propositions, and perturbative
-calculations in Sections 1–4 of `arXiv:2406.04884v1`, as well as the analytical critical inverse
+calculations in Sections 1–4 of `arXiv:2406.04884v3`, as well as the analytical critical inverse
 temperatures $\beta_c$ stated for the interaction potentials in Section 5, under standard Lean
 axioms.
 
@@ -205,13 +207,13 @@ axioms.
   `bichromaticTrueOp_asymp`, `bichromaticTrueOp_shift_asymp`), and computes the exact
   Rayleigh–Schrödinger eigenvalues.
 
-Algebraic, sign, and hypothesis discrepancies found in the compiled text of `arXiv:2406.04884v1`
+Algebraic, sign, and hypothesis discrepancies found in the compiled text of `arXiv:2406.04884v3`
 are documented with compiling Lean counterexamples and proved amended statements in
 `## Formalization Notes`.
 
 ## Module Overview
 
-| Source Section (`arXiv:2406.04884v1`) | Lean Module | Contents |
+| Source Section (`arXiv:2406.04884v3`) | Lean Module | Contents |
 |:--- |:--- |:--- |
 | Sections 1–4 (trigonometric identities) | `Papers/arxiv_2406_04884/TrigIntegrals.lean` | Orthogonality and product integrals of $\cos(mx), \sin(nx)$ on $[0, 2\pi]$. |
 | Sections 1, 2.1, 3, 4 (core setup) | `Papers/arxiv_2406_04884/Defs.lean` | Periodic convolution, free energy $\mathcal{F}$, stationary McKean–Vlasov PDE, Kirkwood–Monroe map and equivalence (`isStationaryPDE_of_isKirkwoodMonroe`, `isKirkwoodMonroe_of_isStationaryPDE`), cosine-polynomial potentials, critical threshold $\beta_c$, probability measures on `AddCircle (2 * π)`, rescaled Fokker–Planck and Schrödinger operators. |

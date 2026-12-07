@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -105,7 +105,7 @@ theorem squareGridGraph_adj_iff {k : ℕ} (u v : Fin k × Fin k) :
       (u.2 = v.2 ∧ (u.1.1 + 1 = v.1.1 ∨ v.1.1 + 1 = u.1.1)) := by rfl
 
 /-- Isomorphism between `(rectGridEnc k).toSimpleGraph` and `squareGridGraph k`. -/
-def rectGridEnc_iso (k : ℕ) :
+def rectGridEncIso (k : ℕ) :
     (rectGridEnc k).toSimpleGraph ≃g squareGridGraph k where
   toFun v :=
     have hk : 0 < k := by
@@ -538,7 +538,7 @@ theorem encColSubCount_gridCliqueGadget (k : ℕ) (G : Cslib.Complexity.Graph) :
                fun heq => by exact congrArg (fun x => (r.1 x).1) (Fin.ext heq),
                fun hlt => ⟨r.2.1 hlt, r.2.2 ⟨u.1 / k, hui⟩ ⟨u.1 % k, huj⟩ hlt⟩, rfl, hu_eq.symm⟩
            exact EncColoredGraph.colorOf_eq_of_nodup hnd hmem
-         · have huv' := (rectGridEnc_iso k).map_rel_iff.mpr huv
+         · have huv' := (rectGridEncIso k).map_rel_iff.mpr huv
            rw [squareGridGraph_adj_iff] at huv'
            rw [Cslib.Complexity.Graph.toSimpleGraph_adj]
            have hui : u.1 / k < k := Nat.div_lt_of_lt_mul u.2

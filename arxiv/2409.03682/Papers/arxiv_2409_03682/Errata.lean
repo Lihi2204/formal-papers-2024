@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: El Mahdi Chayti, Martin Jaggi, "A New
-   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v1),
+   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v2),
    https://arxiv.org/abs/2409.03682. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -57,18 +57,18 @@ negation of the literal unadjusted formula.
 
 ## Source correspondence
 
-* `arXiv:2409.03682v1`, `prop:smooth` (`main.tex:419-420, 821-825`):
+* `arXiv:2409.03682v2`, `prop:smooth` (`main.tex:419-420, 821-825`):
   `errata_smoothness_quarter_factor_counterexample`.
-* `arXiv:2409.03682v1`, `prop:smooth` to `Th1` multi-task reduction (`main.tex:418-435`):
+* `arXiv:2409.03682v2`, `prop:smooth` to `Th1` multi-task reduction (`main.tex:418-435`):
   `errata_multitask_zero_L1_smoothness_counterexample`.
-* `arXiv:2409.03682v1`, `prop:refined_bias` (`main.tex:393, 397`):
+* `arXiv:2409.03682v2`, `prop:refined_bias` (`main.tex:393, 397`):
   `errata_forward_bias_missing_L0_div_mu_counterexample`,
   `errata_symmetric_bias_missing_L0_div_mu_sq_counterexample`.
-* `arXiv:2409.03682v1`, `eq:AppOVB` (`main.tex:749`):
+* `arXiv:2409.03682v2`, `eq:AppOVB` (`main.tex:749`):
   `errata_app_ovb_missing_lambda_counterexample`.
-* `arXiv:2409.03682v1`, `Th1` stochastic case (`main.tex:432`):
+* `arXiv:2409.03682v2`, `Th1` stochastic case (`main.tex:432`):
   `errata_thm1_stochastic_missing_det_term_counterexample`.
-* `arXiv:2409.03682v1`, `prop:1` (`main.tex:269-272`) and `assumption3` (`main.tex:367-369`):
+* `arXiv:2409.03682v2`, `prop:1` (`main.tex:269-272`) and `assumption3` (`main.tex:367-369`):
   `prop1_requires_nondegenerate_inner_curvature`.
 
 ## Formalization Notes

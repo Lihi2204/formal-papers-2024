@@ -53,23 +53,23 @@ Section 2).
 
 ## Source correspondence
 
-- **Section 1, line 108 & Corollary `\ref{optchrombd}` (line 137)**:
+- **Section 1, line 108 & Corollary 2 (line 137)**:
   `colorable_four_of_p2PlusP3_free_cliqueFree_three`,
   `chromaticNumber_le_four_of_p2PlusP3_free_cliqueFree_three`,
   `chromaticNumber_le_four_of_isP2P3GemFree_cliqueNum_le_two`.
-- **Section 2 (`\label{sec:K4}`, lines 203–206)**:
+- **Section 2 (Proof of Theorem 1, lines 203–206)**:
   `diamondCore`, `diamondRest`, `mem_diamondRest_iff_neighborSet_inter`,
   `diamondPartOne`, `diamondPartTwo`, `diamondPartThree`,
   `isInducedSubgraphFree_pathThree_induce_diamondRest`,
   `chromaticNumber_induce_diamondRest_le_three`.
-- **Section 2, Claim 1 (`\label{K4freeVpart}`, lines 207–211)**:
+- **Section 2, Claim 1 (lines 207–211)**:
   `compl_diamondRest_union_diamondCore_eq`.
-- **Section 2, Claim 2 (`\label{K4freest12}`, lines 212–216)**:
+- **Section 2, Claim 2 (lines 212–216)**:
   `isIndepSet_diamondPartOne`, `isIndepSet_diamondPartTwo`,
   `isIndepSet_diamondPartOne_and_diamondPartTwo`.
-- **Section 2, Claim 3 (`\label{K4freest3}`, lines 218–222)**:
+- **Section 2, Claim 3 (lines 218–222)**:
   `isIndepSet_diamondPartThree`.
-- **Section 2, conclusion of `\ref{thm:p2p3K4-bnd}` in the diamond case (lines 225–226)**:
+- **Section 2, conclusion of Theorem 1 in the diamond case (lines 225–226)**:
   `isIndepSet_diamondPartOne_union_singleton`, `isIndepSet_diamondPartTwo_union_singleton`,
   `isIndepSet_diamondPartThree_union_singleton`,
   `chromaticNumber_induce_compl_diamondRest_eq_three`,
@@ -81,7 +81,7 @@ Section 2).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_17819
 
@@ -306,7 +306,7 @@ private lemma diamond_not_adj_three_zero (e : diamondGraph ↪g G) : ¬ G.Adj (e
 /-- Given an induced diamond `e : diamondGraph ↪g G` (with triangle `v₁ = e 0`, `v₂ = e 1`,
 `v₃ = e 2` and fourth vertex `x = e 3` adjacent to `v₂, v₃` and nonadjacent to `v₁`),
 `diamondCore e` is the triangle vertex set `C = {v₁, v₂, v₃}`. -/
-def diamondCore (e : diamondGraph ↪g G) : Set V :=
+@[expose] def diamondCore (e : diamondGraph ↪g G) : Set V :=
   {e 0, e 1, e 2}
 
 lemma diamondCore_def (e : diamondGraph ↪g G) :
@@ -319,7 +319,7 @@ theorem mem_diamondCore_iff {e : diamondGraph ↪g G} {v : V} :
 
 /-- Given an induced diamond `e : diamondGraph ↪g G`, `diamondRest e` is the subset `R` of vertices
 outside `C = {e 0, e 1, e 2}` whose neighborhood in `C` is either `{e 0}` or `∅`. -/
-def diamondRest (e : diamondGraph ↪g G) : Set V :=
+@[expose] def diamondRest (e : diamondGraph ↪g G) : Set V :=
   {v ∈ (diamondCore e)ᶜ |
     (G.Adj v (e 0) ∧ ¬ G.Adj v (e 1) ∧ ¬ G.Adj v (e 2)) ∨
     (¬ G.Adj v (e 0) ∧ ¬ G.Adj v (e 1) ∧ ¬ G.Adj v (e 2))}
@@ -396,7 +396,7 @@ theorem mem_diamondRest_iff_neighborSet_inter {e : diamondGraph ↪g G} {v : V} 
 
 /-- The part `S₁ = {u ∈ (R ∪ C)ᶜ | ¬ G.Adj u v₁ ∧ G.Adj u v₂}` associated with an induced
 diamond `e : diamondGraph ↪g G`. -/
-def diamondPartOne (e : diamondGraph ↪g G) : Set V :=
+@[expose] def diamondPartOne (e : diamondGraph ↪g G) : Set V :=
   {u ∈ (diamondRest e ∪ diamondCore e)ᶜ | ¬ G.Adj u (e 0) ∧ G.Adj u (e 1)}
 
 lemma diamondPartOne_def (e : diamondGraph ↪g G) :
@@ -410,7 +410,7 @@ theorem mem_diamondPartOne_iff {e : diamondGraph ↪g G} {u : V} :
 
 /-- The part `S₂ = {u ∈ (R ∪ C)ᶜ | ¬ G.Adj u v₂ ∧ G.Adj u v₃}` associated with an induced
 diamond `e : diamondGraph ↪g G`. -/
-def diamondPartTwo (e : diamondGraph ↪g G) : Set V :=
+@[expose] def diamondPartTwo (e : diamondGraph ↪g G) : Set V :=
   {u ∈ (diamondRest e ∪ diamondCore e)ᶜ | ¬ G.Adj u (e 1) ∧ G.Adj u (e 2)}
 
 lemma diamondPartTwo_def (e : diamondGraph ↪g G) :
@@ -424,7 +424,7 @@ theorem mem_diamondPartTwo_iff {e : diamondGraph ↪g G} {u : V} :
 
 /-- The part `S₃ = {u ∈ (R ∪ C)ᶜ | ¬ G.Adj u v₃ ∧ G.Adj u v₁}` associated with an induced
 diamond `e : diamondGraph ↪g G`. -/
-def diamondPartThree (e : diamondGraph ↪g G) : Set V :=
+@[expose] def diamondPartThree (e : diamondGraph ↪g G) : Set V :=
   {u ∈ (diamondRest e ∪ diamondCore e)ᶜ | ¬ G.Adj u (e 2) ∧ G.Adj u (e 0)}
 
 lemma diamondPartThree_def (e : diamondGraph ↪g G) :

@@ -57,7 +57,7 @@ into low-dimensional varieties"* (`arXiv:2405.06200v1`).
   `Papers.arxiv_2405_06200.not_exists_riemannianIsometry_euclideanSpace_dilatedSphere`,
   `Papers.arxiv_2405_06200.hyperbolicSpace_satisfies_extendedRIP`,
   `Papers.arxiv_2405_06200.not_exists_riemannianIsometry_hyperbolicSpace_dilatedSphere`,
-  `Papers.arxiv_2405_06200.Theorem2_3_Claim`, `Papers.arxiv_2405_06200.not_theorem2_3_claim`:
+  `Papers.arxiv_2405_06200.Theorem23Claim`, `Papers.arxiv_2405_06200.not_theorem2_3_claim`:
   flat Euclidean (`K = 0`) and hyperbolic upper half-space (`K = -1`) counterexamples refuting the
   spherical rigidity claim of Theorem 2.3 even for complete, connected, simply connected manifolds
   (see `Papers.arxiv_2405_06200.spaceForm_classification_of_simplyConnected` in
@@ -74,7 +74,7 @@ into low-dimensional varieties"* (`arXiv:2405.06200v1`).
     `hasExtendedRestrictedIsometricProperty_iff_of_isometry`,
     `hasExtendedRestrictedIsometricProperty_rescale_iff`.
   - Remark 2.2 (`main.tex:660–662`): `HasExtendedRestrictedIsometricProperty`.
-  - Theorem 2.3 (`main.tex:664–710`): `Theorem2_3_Claim`, `not_theorem2_3_claim`,
+  - Theorem 2.3 (`main.tex:664–710`): `Theorem23Claim`, `not_theorem2_3_claim`,
     `euclideanSpace_satisfies_extendedRIP`,
     `not_exists_riemannianIsometry_euclideanSpace_dilatedSphere`,
     `hyperbolicSpace_satisfies_extendedRIP`,
@@ -93,7 +93,7 @@ fail to be isometric to any positive dilation of `S^m`. See `README.md#formaliza
 `Papers.arxiv_2405_06200.RiemannianClassification` for the sharp three-geometry classification.
 -/
 
-@[expose] public section
+public section
 
 open Bundle CovariantDerivative Function Manifold MeasureTheory Metric Set
 open scoped BigOperators ContDiff ENNReal EuclideanSpace InnerProductSpace Manifold
@@ -176,7 +176,7 @@ theorem hasRestrictedIsometricProjection_def {n N : ℕ} (m : ℕ)
     HasRestrictedIsometricProjection m pts H proj δ =
       (Module.finrank ℝ H = m ∧ 0 < δ ∧ δ < 1 ∧ ∀ i j : Fin n,
         (1 - δ) * dist (pts i) (pts j) ≤ dist (proj (pts i)) (proj (pts j)) ∧
-        dist (proj (pts i)) (proj (pts j)) ≤ (1 + δ) * dist (pts i) (pts j)) := rfl
+        dist (proj (pts i)) (proj (pts j)) ≤ (1 + δ) * dist (pts i) (pts j)) := by rfl
 
 /-- Characterization of `HasRestrictedIsometricProjection`. -/
 @[simp, grind =]
@@ -220,18 +220,18 @@ structure ExtendedRestrictedIsometricEmbedding
   zero_mem_U : (0 : TangentSpace I P) ∈ U
   proj_mem_U : ∀ i : Fin n, ι (proj (pts i)) ∈ U
   /-- Local inverse chart mapping `T_P M` to `M`. -/
-  φ_P : TangentSpace I P → M
-  isLocalDiffeomorphOn : IsLocalDiffeomorphOn 𝓘(ℝ, TangentSpace I P) I ∞ φ_P U
-  injOn : Set.InjOn φ_P U
-  map_zero : φ_P 0 = P
-  mfderiv_zero : mfderiv 𝓘(ℝ, TangentSpace I P) I φ_P 0 =
-    (tangentSpaceCast I P (φ_P 0)).toContinuousLinearMap
+  φP : TangentSpace I P → M
+  isLocalDiffeomorphOn : IsLocalDiffeomorphOn 𝓘(ℝ, TangentSpace I P) I ∞ φP U
+  injOn : Set.InjOn φP U
+  map_zero : φP 0 = P
+  mfderiv_zero : mfderiv 𝓘(ℝ, TangentSpace I P) I φP 0 =
+    (tangentSpaceCast I P (φP 0)).toContinuousLinearMap
   /-- Nonnegativity of the distortion multiplier `C`. -/
   C_nonneg : 0 ≤ C
   dist_bounds : ∀ i j : Fin n,
     (1 - C * δ) * dist (pts i) (pts j) ≤
-      dist (φ_P (ι (proj (pts i)))) (φ_P (ι (proj (pts j)))) ∧
-    dist (φ_P (ι (proj (pts i)))) (φ_P (ι (proj (pts j)))) ≤
+      dist (φP (ι (proj (pts i)))) (φP (ι (proj (pts j)))) ∧
+    dist (φP (ι (proj (pts i)))) (φP (ι (proj (pts j)))) ≤
       (1 + C * δ) * dist (pts i) (pts j)
 
 /-- A dataset `pts` with projection `proj` and distortion `δ` has the **extended restricted
@@ -257,7 +257,7 @@ theorem hasExtendedRestrictedIsometricProperty_def
     (H : Submodule ℝ (EuclideanSpace ℝ (Fin N)))
     (proj : EuclideanSpace ℝ (Fin N) →L[ℝ] H) (C δ : ℝ) :
     HasExtendedRestrictedIsometricProperty I M pts H proj C δ =
-      Nonempty (ExtendedRestrictedIsometricEmbedding I M pts H proj C δ) := rfl
+      Nonempty (ExtendedRestrictedIsometricEmbedding I M pts H proj C δ) := by rfl
 
 /-- Characterization of `HasExtendedRestrictedIsometricProperty`. -/
 @[simp, grind =]
@@ -294,7 +294,7 @@ noncomputable def IsNormalDomain.toExtendedRestrictedIsometricEmbedding
         (1 + C * δ) * dist (pts i) (pts j)) :
     ExtendedRestrictedIsometricEmbedding I M pts H proj C δ where
   P := P; ι := ι; U := U; isOpen_U := hU.isOpen; zero_mem_U := hU.zero_mem
-  proj_mem_U := hproj; φ_P := TauCeti.Manifold.riemannianExp I M P
+  proj_mem_U := hproj; φP := TauCeti.Manifold.riemannianExp I M P
   isLocalDiffeomorphOn := hU.isLocalDiffeomorphOn; injOn := hU.injOn
   map_zero := TauCeti.Manifold.riemannianExp_zero P
   mfderiv_zero := mfderiv_riemannianExp_zero_eq_tangentSpaceCast P
@@ -325,14 +325,14 @@ noncomputable def ExtendedRestrictedIsometricEmbedding.mapIsometry
       isOpen_U := dΦ.toHomeomorph.isOpenMap emb.U emb.isOpen_U
       zero_mem_U := ⟨0, emb.zero_mem_U, _root_.map_zero dΦ⟩
       proj_mem_U := fun i ↦ ⟨emb.ι (proj (pts i)), emb.proj_mem_U i, rfl⟩
-      φ_P := Φ ∘ emb.φ_P ∘ dΦ.symm, isLocalDiffeomorphOn := ?_
+      φP := Φ ∘ emb.φP ∘ dΦ.symm, isLocalDiffeomorphOn := ?_
       injOn := (Φ.injective.injOn (s := Set.univ)).comp
         (emb.injOn.comp dΦ.symm.injective.injOn hmaps) (mapsTo_univ _ _)
       map_zero := by simp [_root_.map_zero dΦ.symm, emb.map_zero]
       mfderiv_zero := ?_, C_nonneg := emb.C_nonneg, dist_bounds := fun i j ↦ ?_ }
   · have h1 :=
       dΦ.symm.toContinuousLinearEquiv.toDiffeomorph.isLocalDiffeomorph.isLocalDiffeomorphOn U'
-    have h3 := Φ.toDiffeomorph.isLocalDiffeomorph.isLocalDiffeomorphOn (emb.φ_P '' emb.U)
+    have h3 := Φ.toDiffeomorph.isLocalDiffeomorph.isLocalDiffeomorphOn (emb.φP '' emb.U)
     rintro ⟨x, hx⟩
     exact IsLocalDiffeomorphAt.comp
       (hf := IsLocalDiffeomorphAt.comp
@@ -340,20 +340,20 @@ noncomputable def ExtendedRestrictedIsometricEmbedding.mapIsometry
       (hg := h3 ⟨_, ⟨_, hmaps hx, rfl⟩⟩)
   · have hd_symm := ContinuousLinearEquiv.mdifferentiableAt (x := 0)
       (dΦ.symm : TangentSpace J (Φ emb.P) ≃L[ℝ] TangentSpace I emb.P)
-    have hd_phi : MDifferentiableAt 𝓘(ℝ, TangentSpace I emb.P) I emb.φ_P (dΦ.symm 0) := by
+    have hd_phi : MDifferentiableAt 𝓘(ℝ, TangentSpace I emb.P) I emb.φP (dΦ.symm 0) := by
       rw [_root_.map_zero dΦ.symm]
       exact (emb.isLocalDiffeomorphOn ⟨0, emb.zero_mem_U⟩).mdifferentiableAt (by simp)
-    have hd_Phi := Φ.mdifferentiableAt (emb.φ_P (dΦ.symm 0))
-    change mfderiv 𝓘(ℝ, TangentSpace J (Φ emb.P)) J (Φ ∘ (emb.φ_P ∘ dΦ.symm)) 0 =
-      (tangentSpaceCast J (Φ emb.P) (Φ (emb.φ_P (dΦ.symm 0)))).toContinuousLinearMap
+    have hd_Phi := Φ.mdifferentiableAt (emb.φP (dΦ.symm 0))
+    change mfderiv 𝓘(ℝ, TangentSpace J (Φ emb.P)) J (Φ ∘ (emb.φP ∘ dΦ.symm)) 0 =
+      (tangentSpaceCast J (Φ emb.P) (Φ (emb.φP (dΦ.symm 0)))).toContinuousLinearMap
     rw [mfderiv_comp 0 hd_Phi (hd_phi.comp 0 hd_symm), mfderiv_comp 0 hd_phi hd_symm]
-    have hmap0 : (emb.φ_P ∘ dΦ.symm) 0 = emb.P := by simp [_root_.map_zero dΦ.symm, emb.map_zero]
+    have hmap0 : (emb.φP ∘ dΦ.symm) 0 = emb.P := by simp [_root_.map_zero dΦ.symm, emb.map_zero]
     generalize hv₀ : dΦ.symm 0 = v₀
     have hv₀' : v₀ = 0 := _root_.map_zero dΦ.symm ▸ hv₀.symm
     subst hv₀'; rw [emb.mfderiv_zero]; exact mfderiv_comp_tangentSpaceCast_comp_symm Φ emb.P hmap0
   · have himg (k : Fin n) :
-        (Φ ∘ emb.φ_P ∘ dΦ.symm) ((emb.ι.trans dΦ) (proj (pts k))) =
-          Φ (emb.φ_P (emb.ι (proj (pts k)))) := by
+        (Φ ∘ emb.φP ∘ dΦ.symm) ((emb.ι.trans dΦ) (proj (pts k))) =
+          Φ (emb.φP (emb.ι (proj (pts k)))) := by
       simp only [Function.comp_apply, LinearIsometryEquiv.trans_apply, dΦ.symm_apply_apply]
     rw [himg i, himg j, IsometryClass.dist_eq Φ]; exact emb.dist_bounds i j
 
@@ -579,13 +579,13 @@ private lemma hasExtendedRestrictedIsometricProperty_rescale_forward
       TauCeti.WithMetric.mfderiv_ofWithMetric P_c]
     exact id_cle.toDiffeomorph.isLocalDiffeomorph.isLocalDiffeomorphOn U_c
   have hld_to : IsLocalDiffeomorphOn I I ∞ (TauCeti.WithMetric.toWithMetric g_c)
-      (emb.φ_P '' emb.U) := by
+      (emb.φP '' emb.U) := by
     rw [← TauCeti.WithMetric.coe_diffeomorph_symm (g := g_c) ∞]
     exact (TauCeti.WithMetric.diffeomorph g_c ∞).symm.isLocalDiffeomorph.isLocalDiffeomorphOn
-      (emb.φ_P '' emb.U)
+      (emb.φP '' emb.U)
   refine ⟨⟨P_c, emb.ι.trans S_c, U_c, emb.isOpen_U.preimage dOf.continuous,
     by simp [U_c, emb.zero_mem_U], fun i ↦ ?_,
-    TauCeti.WithMetric.toWithMetric g_c ∘ emb.φ_P ∘ dOf, ?_, ?_,
+    TauCeti.WithMetric.toWithMetric g_c ∘ emb.φP ∘ dOf, ?_, ?_,
     by simp [dOf, emb.map_zero]; rfl, ?_, emb.C_nonneg, fun i j ↦ ?_⟩⟩
   · simpa only [U_c, mem_preimage, LinearIsometryEquiv.trans_apply, map_smul, hpull] using
       emb.proj_mem_U i
@@ -600,15 +600,15 @@ private lemma hasExtendedRestrictedIsometricProperty_rescale_forward
         rwa [TauCeti.WithMetric.mfderiv_ofWithMetric_apply P_c x,
           TauCeti.WithMetric.mfderiv_ofWithMetric_apply P_c y] at hxy) hmaps) (mapsTo_univ _ _)
   · have hd1 := (dOf.contMDiff (n := 1)).mdifferentiableAt (x := 0) one_ne_zero
-    have hd2 : MDifferentiableAt 𝓘(ℝ, TangentSpace I emb.P) I emb.φ_P (dOf 0) := by
+    have hd2 : MDifferentiableAt 𝓘(ℝ, TangentSpace I emb.P) I emb.φP (dOf 0) := by
       rw [_root_.map_zero dOf]
       exact (emb.isLocalDiffeomorphOn ⟨0, emb.zero_mem_U⟩).mdifferentiableAt (by norm_num)
     have hd3 := (TauCeti.WithMetric.contMDiff_toWithMetric (g := g_c) (k := 1)).mdifferentiableAt
-      (x := emb.φ_P (dOf 0)) one_ne_zero
+      (x := emb.φP (dOf 0)) one_ne_zero
     change mfderiv 𝓘(ℝ, TangentSpace I P_c) I
-        (TauCeti.WithMetric.toWithMetric g_c ∘ (emb.φ_P ∘ dOf)) 0 =
+        (TauCeti.WithMetric.toWithMetric g_c ∘ (emb.φP ∘ dOf)) 0 =
       (tangentSpaceCast I P_c
-        (TauCeti.WithMetric.toWithMetric g_c (emb.φ_P (dOf 0)))).toContinuousLinearMap
+        (TauCeti.WithMetric.toWithMetric g_c (emb.φP (dOf 0)))).toContinuousLinearMap
     rw [mfderiv_comp 0 hd3 (hd2.comp 0 hd1), mfderiv_comp 0 hd2 hd1]
     ext v
     have h0 : dOf 0 = 0 := map_zero dOf
@@ -622,9 +622,9 @@ private lemma hasExtendedRestrictedIsometricProperty_rescale_forward
     rw [hcast, show dOf v' = v' from TauCeti.WithMetric.mfderiv_ofWithMetric_apply P_c v',
       TauCeti.WithMetric.mfderiv_toWithMetric_apply emb.P v']; rfl
   · have himg (k : Fin n) :
-        (TauCeti.WithMetric.toWithMetric g_c ∘ emb.φ_P ∘ dOf)
+        (TauCeti.WithMetric.toWithMetric g_c ∘ emb.φP ∘ dOf)
           ((emb.ι.trans S_c) (proj (Real.sqrt c • pts k))) =
-          TauCeti.WithMetric.toWithMetric g_c (emb.φ_P (emb.ι (proj (pts k)))) := by
+          TauCeti.WithMetric.toWithMetric g_c (emb.φP (emb.ι (proj (pts k)))) := by
       simp only [Function.comp_apply, LinearIsometryEquiv.trans_apply, map_smul, hpull]
     rw [himg i, himg j, dist_toWithMetric_rescale hc, dist_smul₀, Real.norm_of_nonneg hsc.le]
     constructor <;> nlinarith [(emb.dist_bounds i j).1, (emb.dist_bounds i j).2]
@@ -954,16 +954,17 @@ theorem hyperbolicSpace_satisfies_extendedRIP {m : ℕ} (hm : 1 ≤ m) (n N : �
           have hsq : (1 + δ) * (1 + δ) ≤ 1 + 3 * δ := by nlinarith [hRIP.2.1, hRIP.2.2.1]
           rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hsq dist_nonneg
 
-/-- Hyperbolic upper half-space is not globally `RiemannianIsometry` to any positive dilation
-`c > 0` of the unit round sphere `S^m`. -/
+/-- Hyperbolic upper half-space (`m ≥ 1`) is not globally `RiemannianIsometry` to any positive
+dilation `c > 0` of the unit round sphere `S^m`. -/
 theorem not_exists_riemannianIsometry_hyperbolicSpace_dilatedSphere
-    (m : ℕ) {c : ℝ} (hc : 0 < c) :
+    {m : ℕ} (hm : 1 ≤ m) {c : ℝ} (hc : 0 < c) :
     let E_hyp := EuclideanSpace ℝ (Fin (m - 1))
     let J_hyp := 𝓘(ℝ, WithLp 2 (E_hyp × ℝ))
     let gS := TauCeti.sphereRoundMetricOfRadius
       (E := EuclideanSpace ℝ (Fin (m + 1))) (n := m) (Real.sqrt c) (Real.sqrt_pos.mpr hc)
     IsEmpty (TauCeti.RiemannianIsometry J_hyp (𝓡 m)
       (TauCeti.UpperHalfSpace E_hyp) (TauCeti.WithMetric gS)) := by
+  have _ := hm
   intro E_hyp J_hyp gS; refine ⟨fun Φ ↦ ?_⟩
   have _ : CompactSpace (Metric.sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1) :=
     isCompact_iff_compactSpace.mp (isCompact_sphere 0 1)
@@ -1037,7 +1038,7 @@ theorem exists_restrictedIsometricProjection_witness {m N : ℕ} (hm : 1 ≤ m) 
 Riemannian manifold (`m ≥ 2`) admitting extended restricted isometric embeddings with a uniform
 distortion multiplier `C ≥ 0` across all `δ ∈ (0, 1)` for finite datasets whose projections lie in
 the `√δ`-ball must be globally isometric to a positive dilation of the round `m`-sphere `S^m`. -/
-def Theorem2_3_Claim : Prop :=
+@[expose] def Theorem23Claim : Prop :=
   ∀ (m : ℕ), 2 ≤ m →
     ∀ (M : Type) [MetricSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin m)) M]
       [SimplyConnectedSpace M] [CompleteSpace M]
@@ -1045,7 +1046,7 @@ def Theorem2_3_Claim : Prop :=
       [IsContMDiffRiemannianBundle (𝓡 m) ∞ (EuclideanSpace ℝ (Fin m))
         (fun x : M ↦ TangentSpace (𝓡 m) x)] [IsRiemannianManifold (𝓡 m) M],
       (∃ C : ℝ, 0 ≤ C ∧
-        ∀ (n N : ℕ), m < N →
+        ∀ (n N : ℕ), 1 ≤ n → n < N → m < N →
           ∀ (pts : Fin n → EuclideanSpace ℝ (Fin N))
             (H : Submodule ℝ (EuclideanSpace ℝ (Fin N)))
             (proj : EuclideanSpace ℝ (Fin N) →L[ℝ] H) (δ : ℝ),
@@ -1057,14 +1058,14 @@ def Theorem2_3_Claim : Prop :=
           (E := EuclideanSpace ℝ (Fin (m + 1))) (n := m) (Real.sqrt c) (Real.sqrt_pos.mpr hc)
         Nonempty (TauCeti.RiemannianIsometry (𝓡 m) (𝓡 m) M (TauCeti.WithMetric gS))
 
-/-- Refutation of `Theorem2_3_Claim`: flat Euclidean space `ℝ^2` is complete and simply connected
+/-- Refutation of `Theorem23Claim`: flat Euclidean space `ℝ^2` is complete and simply connected
 and satisfies the extended restricted isometric property with uniform multiplier `C = 1` for every
 finite dataset, yet is not isometric to any dilated sphere `S^2` (and similarly `ℍ^m` satisfies
 the uniform hypothesis with `C = 3` by `hyperbolicSpace_satisfies_extendedRIP`). -/
-theorem not_theorem2_3_claim : ¬ Theorem2_3_Claim := by
+theorem not_theorem2_3_claim : ¬ Theorem23Claim := by
   intro hClaim
   obtain ⟨c, hc, ⟨Φ⟩⟩ := hClaim 2 le_rfl (EuclideanSpace ℝ (Fin 2))
-    ⟨1, zero_le_one, fun n N _ pts H proj δ hRIP _ ↦
+    ⟨1, zero_le_one, fun n N _ _ _ pts H proj δ hRIP _ ↦
       euclideanSpace_satisfies_extendedRIP 2 n N pts H proj δ hRIP⟩
   exact (not_exists_riemannianIsometry_euclideanSpace_dilatedSphere (m := 2) (by omega) hc).false Φ
 

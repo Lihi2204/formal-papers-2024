@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Suruga, "Direct sum theorems beyond
-   query complexity", arXiv:2408.15570, https://arxiv.org/abs/2408.15570, DOI:
+   query complexity", arXiv:2408.15570v1, https://arxiv.org/abs/2408.15570, DOI:
    https://doi.org/10.1109/ISIT63088.2025.11195428. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,11 +16,12 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Classical Zero-Error Continuity and Finite-Support Elimination
 
-Section 5 (zero error `ε = 0`) of `arXiv:2408.15570` for classical distributional (`D`) and
+Section 5 (zero error `ε = 0`) of `arXiv:2408.15570v1` for classical distributional (`D`) and
 randomized (`R`) oracle problems on finite parameter spaces `Θ`: sharp deterministic bounds
-`lem_conti_0_cd_deterministic` and `lem_conti_0_cr_deterministic`, unconditional stochastic
-right-continuity `lem_conti_0_cd` and `lem_conti_0_cr`, and finite-support elimination bounds
-`worst_zero_le_card_support_sub_one` and `one_sub_div_minSupportProb_le_exp`.
+`lem_conti_0_cd_deterministic`, `lem_conti_0_cr_deterministic_general`, and
+`lem_conti_0_cr_deterministic`, unconditional stochastic right-continuity `lem_conti_0_cd` and
+`lem_conti_0_cr`, and finite-support elimination bounds `worst_zero_le_card_support_sub_one` and
+`one_sub_div_minSupportProb_le_exp`.
 -/
 
 public section
@@ -375,86 +376,217 @@ private theorem feasible_zero_mixUniform_eq {Θ X Y : Type u} {d : ℕ}
   push Not at hlt
   linarith [mul_pos hpos hlt]
 
-/-- **Lemma `Lem_conti_0_CR` (sharp deterministic form)** (`Proof_continuity.tex:116–126`):
-For a classical randomized problem `P_R` on a nonempty finite space `Θ` with `[P_R, 0] ≠ ∅` whose
-oracle `N_Θ` is deterministic, for every `δ ∈ (0, 1)` and every `ε ∈ (0, (δ / (4 |Θ|))^2)`,
-`(1 - δ) · R̄([P_R, 0]) ≤ R̄([P_R, ε])`. -/
+private theorem feasible_zero_nonempty_of_isDeterministic_aux {Θ X Y : Type u} {d : ℕ}
+    [MetricSpace Θ] [Finite Θ] [Nonempty Θ] [MeasurableSpace Θ] [BorelSpace Θ]
+    [Fintype X] [Fintype Y] [NeZero d]
+    (P : RandProblem Θ X Y d) (hdet : P.oracle.IsDeterministic) :
+    (P.feasible 0).Nonempty := by
+  let _ : Fintype Θ := Fintype.ofFinite Θ
+  have hcard_pos : (0 : ℝ) < Fintype.card Θ := Nat.cast_pos.mpr Fintype.card_pos
+  let ε : ℝ := 1 / (2 * (Fintype.card Θ : ℝ))
+  have hε_pos : 0 < ε := by dsimp only [ε]; positivity
+  obtain ⟨π, hπ⟩ := P.feasible_pos ε hε_pos
+  let g : π.Seed → ℝ := fun r ↦ ∑ θ : Θ, (π.tree r).errorProb P.oracle P.target θ
+  have hg_int : Integrable g (π.law : Measure π.Seed) :=
+    integrable_finsetSum _ fun θ _ ↦
+      π.integrable_tree_errorProb_seed P.oracle P.measurableSet_target θ
+  have hint_lt1 : ∫ r, g r ∂(π.law : Measure π.Seed) < 1 := by
+    dsimp only [g]
+    rw [integral_finsetSum _ fun θ _ ↦
+      π.integrable_tree_errorProb_seed P.oracle P.measurableSet_target θ]
+    calc ∑ θ : Θ, π.errorProbAt P.oracle P.target θ
+        ≤ ∑ _θ : Θ, ε := sum_le_sum fun θ _ ↦ hπ θ
+      _ = (Fintype.card Θ : ℝ) * (1 / (2 * (Fintype.card Θ : ℝ))) := by simp [ε]
+      _ = 1 / 2 := by field_simp [hcard_pos.ne']
+      _ < 1 := by norm_num
+  have hex : ∃ r : π.Seed, g r < 1 := by
+    by_contra hall
+    push Not at hall
+    have h1 : (1 : ℝ) ≤ ∫ r, g r ∂(π.law : Measure π.Seed) := by
+      calc (1 : ℝ) = ∫ _r, (1 : ℝ) ∂(π.law : Measure π.Seed) := by simp
+        _ ≤ ∫ r, g r ∂(π.law : Measure π.Seed) :=
+            integral_mono (integrable_const 1) hg_int hall
+    linarith
+  obtain ⟨r, hr⟩ := hex
+  refine ⟨ClassicalAlg.ofTree (π.tree r), fun θ ↦ ?_⟩
+  rw [errorProbAt_ofTree]
+  rcases errorProb_eq_zero_or_one_of_isDeterministic hdet P.target θ (π.tree r) with h0 | h1
+  · exact h0.le
+  · exfalso
+    have hge : (1 : ℝ) ≤ g r := by
+      rw [← h1]
+      exact single_le_sum (fun θ' _ ↦ (π.tree r).errorProb_nonneg P.oracle P.target θ')
+        (mem_univ θ)
+    linarith
+
+private theorem distExp_toDist_le_randExp {Θ X Y : Type u} {d : ℕ}
+    [MetricSpace Θ] [CompactSpace Θ] [Nonempty Θ] [MeasurableSpace Θ] [BorelSpace Θ]
+    [Fintype X] [Fintype Y] [NeZero d]
+    (P : RandProblem Θ X Y d) (μ : ProbabilityMeasure Θ) {ε : ℝ}
+    (hfeas : (P.feasible ε).Nonempty) :
+    (P.toDist μ).exp ε ≤ P.exp ε := by
+  have : Nonempty (P.feasible ε) := hfeas.to_subtype
+  have : Nonempty (ProbabilityMeasure Θ) := ⟨μ⟩
+  refine le_ciInf fun ⟨π, hπ⟩ ↦ ?_
+  have hπD : π ∈ (P.toDist μ).feasible ε := P.feasible_subset_dist μ ε hπ
+  exact (ciInf_le ⟨(0 : ℝ), by rintro _ ⟨σ, rfl⟩; exact σ.1.expectedCost_nonneg _ _⟩
+    (⟨π, hπD⟩ : (P.toDist μ).feasible ε)).trans
+    (le_ciSup ⟨(π.worstCost : ℝ), by rintro _ ⟨ν, rfl⟩; exact π.expectedCost_le_worstCost _ _⟩ μ)
+
+private theorem lem_conti_0_cr_deterministic_tight {Θ X Y : Type u} {d : ℕ}
+    [MetricSpace Θ] [Fintype Θ] [Nonempty Θ] [MeasurableSpace Θ] [BorelSpace Θ]
+    [Fintype X] [Fintype Y] [NeZero d]
+    (P : RandProblem Θ X Y d) (hdet : P.oracle.IsDeterministic)
+    {δ α : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) (hα0 : 0 ≤ α) :
+    (1 - δ / 2 - δ / (4 * (Fintype.card Θ : ℝ))) *
+        P.exp (2 * α * (Fintype.card Θ : ℝ) / δ) ≤
+      P.exp ((δ / (4 * (Fintype.card Θ : ℝ))) ^ 2) := by
+  have hcard : (1 : ℝ) ≤ Fintype.card Θ := by exact_mod_cast Fintype.card_pos (α := Θ)
+  have hcard_pos : (0 : ℝ) < Fintype.card Θ := by linarith
+  let td : ℝ := δ / (4 * (Fintype.card Θ : ℝ))
+  have htd_pos : 0 < td := div_pos hδ0 (by positivity)
+  let eps : ℝ := td ^ 2
+  have heps_pos : 0 < eps := sq_pos_of_pos htd_pos
+  let eps' : ℝ := 2 * α * (Fintype.card Θ : ℝ) / δ
+  have heps'_nn : 0 ≤ eps' := by dsimp only [eps']; positivity
+  have hfeas0 : (P.feasible 0).Nonempty := feasible_zero_nonempty_of_isDeterministic_aux P hdet
+  have hfeas_eps' : (P.feasible eps').Nonempty := hfeas0.mono (P.feasible_mono heps'_nn)
+  have hfeas_div : (P.feasible (α / td)).Nonempty :=
+    hfeas0.mono (P.feasible_mono (div_nonneg hα0 htd_pos.le))
+  have hfeas_eps : (P.feasible eps).Nonempty := P.feasible_pos eps heps_pos
+  have hdual : P.exp eps' = P.expDual eps' := (randExp_eq_randExpDual P hfeas_eps').1
+  have hpt : ∀ μ : ProbabilityMeasure Θ,
+      (1 - δ / 2) * (⨅ σ : P.feasible eps', σ.1.expectedCost P.oracle μ) ≤
+        P.exp eps + td * P.exp (α / td) := by
+    intro μ
+    have ht0 : 0 < δ / 2 := half_pos hδ0
+    have ht1 : δ / 2 ≤ 1 := by linarith
+    let μbar := mixProbTwo μ (uniformProb Θ) ht0.le ht1
+    let PD := P.toDist μbar
+    have hsqrt_eq : Real.sqrt eps = td := Real.sqrt_sq htd_pos.le
+    have hsqrt_min : Real.sqrt eps < minSupportProb PD.dist := by
+      rw [hsqrt_eq]
+      refine lt_of_lt_of_le ?_ (minSupportProb_mixProbTwo_uniform_ge μ ht0 ht1)
+      have h2td : (δ / 2) / (Fintype.card Θ : ℝ) = 2 * td := by dsimp only [td]; ring
+      rw [h2td]
+      linarith
+    have hPD_feas_div : (PD.feasible (α / td)).Nonempty :=
+      hfeas_div.mono (P.feasible_subset_dist μbar (α / td))
+    have hPD_feas_α : (PD.feasible α).Nonempty :=
+      (hfeas0.mono (P.feasible_mono hα0)).mono (P.feasible_subset_dist μbar α)
+    have hcd := lem_conti_0_cd_deterministic PD hdet hα0 heps_pos hsqrt_min
+      (by rwa [hsqrt_eq])
+    rw [hsqrt_eq] at hcd
+    have hPD_sub : PD.feasible α ⊆ P.feasible eps' := by
+      intro π hπ θ
+      have hsum : ∑ θ' : Θ, (μbar : Measure Θ).real {θ'} *
+          π.errorProbAt P.oracle P.target θ' ≤ α := by
+        rw [← integral_fintype_prob μbar]; exact hπ
+      have hmin_ge : 2 * td ≤ (μbar : Measure Θ).real {θ} := by
+        rw [mixProbTwo_real_apply, uniformProb_real_singleton]
+        have h1 : 0 ≤ (1 - δ / 2) * (μ : Measure Θ).real {θ} :=
+          mul_nonneg (sub_nonneg.mpr ht1) measureReal_nonneg
+        have h2 : 2 * td = (δ / 2) * (1 / (Fintype.card Θ : ℝ)) := by dsimp only [td]; ring
+        linarith
+      have hterm : 2 * td * π.errorProbAt P.oracle P.target θ ≤ α :=
+        calc 2 * td * π.errorProbAt P.oracle P.target θ
+            ≤ (μbar : Measure Θ).real {θ} * π.errorProbAt P.oracle P.target θ :=
+              mul_le_mul_of_nonneg_right hmin_ge (π.errorProbAt_nonneg P.oracle P.target θ)
+          _ ≤ ∑ θ' : Θ, (μbar : Measure Θ).real {θ'} * π.errorProbAt P.oracle P.target θ' :=
+              single_le_sum (fun θ' _ ↦ mul_nonneg measureReal_nonneg
+                (π.errorProbAt_nonneg P.oracle P.target θ')) (mem_univ θ)
+          _ ≤ α := hsum
+      have heps'_eq : α / (2 * td) = eps' := by
+        dsimp only [eps', td]; field_simp [hδ0.ne', hcard_pos.ne']; ring
+      rw [← heps'_eq, le_div_iff₀ (by positivity)]
+      linarith
+    have hPD_ge : (1 - δ / 2) * (⨅ σ : P.feasible eps', σ.1.expectedCost P.oracle μ) ≤
+        PD.exp α := by
+      have : Nonempty (PD.feasible α) := hPD_feas_α.to_subtype
+      refine le_ciInf fun ⟨π, hπ⟩ ↦ ?_
+      have hmix : π.expectedCost P.oracle μbar =
+          (1 - δ / 2) * π.expectedCost P.oracle μ +
+            (δ / 2) * π.expectedCost P.oracle (uniformProb Θ) :=
+        integral_mixProbTwo μ (uniformProb Θ) ht0.le ht1 (π.continuous_expectedCostAt P.oracle)
+      have hle0 : (⨅ σ : P.feasible eps', σ.1.expectedCost P.oracle μ) ≤
+          π.expectedCost P.oracle μ :=
+        ciInf_le ⟨(0 : ℝ), by rintro _ ⟨σ, rfl⟩; exact σ.1.expectedCost_nonneg P.oracle μ⟩
+          (⟨π, hPD_sub hπ⟩ : P.feasible eps')
+      have hnnU : 0 ≤ (δ / 2) * π.expectedCost P.oracle (uniformProb Θ) :=
+        mul_nonneg ht0.le (π.expectedCost_nonneg P.oracle (uniformProb Θ))
+      calc (1 - δ / 2) * (⨅ σ : P.feasible eps', σ.1.expectedCost P.oracle μ)
+          ≤ (1 - δ / 2) * π.expectedCost P.oracle μ :=
+            mul_le_mul_of_nonneg_left hle0 (by linarith)
+        _ ≤ π.expectedCost P.oracle μbar := by linarith
+    have h1 := distExp_toDist_le_randExp P μbar hfeas_eps
+    have h2 := distExp_toDist_le_randExp P μbar hfeas_div
+    linarith [mul_le_mul_of_nonneg_left h2 htd_pos.le]
+  have hsup : (1 - δ / 2) * P.exp eps' ≤ P.exp eps + td * P.exp (α / td) := by
+    obtain ⟨θ₀⟩ := ‹Nonempty Θ›
+    have : Nonempty (ProbabilityMeasure Θ) := ⟨diracProb θ₀⟩
+    rw [hdual, ← le_div_iff₀' (by linarith)]
+    refine ciSup_le fun μ ↦ ?_
+    rw [le_div_iff₀ (by linarith)]
+    linarith [hpt μ]
+  have heps'_le : eps' ≤ α / td := by
+    have h2 : eps' = (1 / 2) * (α / td) := by
+      dsimp only [eps', td]; field_simp [hδ0.ne', hcard_pos.ne']; ring
+    rw [h2]
+    linarith [div_nonneg hα0 htd_pos.le]
+  have hexp_mono : P.exp (α / td) ≤ P.exp eps' := P.exp_anti heps'_le hfeas_eps'
+  have hmul := mul_le_mul_of_nonneg_left hexp_mono htd_pos.le
+  linarith
+
+/-- **Lemma `Lem_conti_0_CR` (full general-`α` deterministic form)**
+(`Proof_continuity.tex:118–126`): for a classical randomized problem `P_R` on a nonempty finite
+space `Θ` whose oracle `N_Θ` is deterministic, for every `δ ∈ (0, 1)` and every `α ≥ 0` (in
+particular for `α ∈ [0, (δ / (4 |Θ|))^3)` as in `Proof_continuity.tex:120`),
+`(1 - 3δ / (4 - 2δ)) · R̄([P_R, 2α|Θ|/δ]) ≤ R̄([P_R, (δ / (4 |Θ|))^2])`. -/
+theorem lem_conti_0_cr_deterministic_general {Θ X Y : Type u} {d : ℕ}
+    [MetricSpace Θ] [Fintype Θ] [Nonempty Θ] [MeasurableSpace Θ] [BorelSpace Θ]
+    [Fintype X] [Fintype Y] [NeZero d]
+    (P : RandProblem Θ X Y d) (hdet : P.oracle.IsDeterministic)
+    {δ α : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) (hα0 : 0 ≤ α) :
+    (1 - 3 * δ / (4 - 2 * δ)) * P.exp (2 * α * (Fintype.card Θ : ℝ) / δ) ≤
+      P.exp ((δ / (4 * (Fintype.card Θ : ℝ))) ^ 2) := by
+  have hcard : (1 : ℝ) ≤ Fintype.card Θ := by exact_mod_cast Fintype.card_pos (α := Θ)
+  have htd_le : δ / (4 * (Fintype.card Θ : ℝ)) ≤ δ / 4 :=
+    div_le_div_of_nonneg_left hδ0.le (by positivity) (by linarith)
+  have h34 : 3 * δ / 4 ≤ 3 * δ / (4 - 2 * δ) :=
+    div_le_div_of_nonneg_left (by positivity) (by linarith) (by linarith)
+  have hcoef : 1 - 3 * δ / (4 - 2 * δ) ≤ 1 - δ / 2 - δ / (4 * (Fintype.card Θ : ℝ)) := by linarith
+  calc (1 - 3 * δ / (4 - 2 * δ)) * P.exp (2 * α * (Fintype.card Θ : ℝ) / δ)
+      ≤ (1 - δ / 2 - δ / (4 * (Fintype.card Θ : ℝ))) *
+          P.exp (2 * α * (Fintype.card Θ : ℝ) / δ) :=
+        mul_le_mul_of_nonneg_right hcoef (P.exp_nonneg _)
+    _ ≤ P.exp ((δ / (4 * (Fintype.card Θ : ℝ))) ^ 2) :=
+        lem_conti_0_cr_deterministic_tight P hdet hδ0 hδ1 hα0
+
+/-- **Lemma `Lem_conti_0_CR` (`α = 0` specialization with `1 - δ` prefactor)**
+(`Proof_continuity.tex:118–126`): for a classical randomized problem `P_R` on a nonempty finite
+space `Θ` with `[P_R, 0] ≠ ∅` whose oracle `N_Θ` is deterministic, for every `δ ∈ (0, 1)` and
+every `ε ∈ (0, (δ / (4 |Θ|))^2)`, `(1 - δ) · R̄([P_R, 0]) ≤ R̄([P_R, ε])`. See also
+`lem_conti_0_cr_deterministic_general` for the full `α ≥ 0` inequality with prefactor
+`1 - 3δ / (4 - 2δ)`. -/
 theorem lem_conti_0_cr_deterministic {Θ X Y : Type u} {d : ℕ}
     [MetricSpace Θ] [Fintype Θ] [Nonempty Θ] [MeasurableSpace Θ] [BorelSpace Θ]
     [Fintype X] [Fintype Y] [NeZero d]
     (P : RandProblem Θ X Y d) (hdet : P.oracle.IsDeterministic)
-    (hfeas0 : (P.feasible 0).Nonempty)
+    (_hfeas0 : (P.feasible 0).Nonempty)
     {δ ε : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1)
     (hε0 : 0 < ε) (hε_lt : ε < (δ / (4 * (Fintype.card Θ : ℝ))) ^ 2) :
     (1 - δ) * P.exp 0 ≤ P.exp ε := by
-  obtain ⟨hdual0, μ₀, hμ₀⟩ := randExp_eq_randExpDual P hfeas0
-  have ht0 : 0 < δ / 2 := half_pos hδ0
-  have ht1 : δ / 2 ≤ 1 := by linarith
-  let μbar := mixProbTwo μ₀ (uniformProb Θ) ht0.le ht1
-  let PD := P.toDist μbar
   have hcard : (1 : ℝ) ≤ Fintype.card Θ := by exact_mod_cast Fintype.card_pos (α := Θ)
-  have hcard_pos : (0 : ℝ) < Fintype.card Θ := by linarith
-  have hbound_pos : 0 < δ / (4 * (Fintype.card Θ : ℝ)) := div_pos hδ0 (by positivity)
-  have hsqrt_lt : Real.sqrt ε < δ / (4 * (Fintype.card Θ : ℝ)) :=
-    (Real.sqrt_lt' hbound_pos).mpr hε_lt
-  have hsqrt_min : Real.sqrt ε < minSupportProb PD.dist := by
-    refine hsqrt_lt.trans (lt_of_lt_of_le ?_ (minSupportProb_mixProbTwo_uniform_ge μ₀ ht0 ht1))
-    have : δ / (2 * (Fintype.card Θ : ℝ)) = (δ / 2) / (Fintype.card Θ : ℝ) := by ring
-    rw [← this]
-    exact div_lt_div_of_pos_left hδ0 (by positivity) (by linarith)
-  have hPD_feas0 : (PD.feasible 0).Nonempty := by
-    rwa [feasible_zero_mixUniform_eq P μ₀ ht0 ht1]
-  have hcd := lem_conti_0_cd_deterministic PD hdet le_rfl hε0 hsqrt_min (by simpa using hPD_feas0)
-  simp only [zero_div] at hcd
-  have h1 : (1 - Real.sqrt ε) * PD.exp 0 ≤ PD.exp ε := by linarith
-  have hPD_ge : (1 - δ / 2) * P.exp 0 ≤ PD.exp 0 := by
-    rw [hdual0, ← hμ₀]
-    have : Nonempty (PD.feasible 0) := hPD_feas0.to_subtype
-    refine le_ciInf fun ⟨π, hπ⟩ ↦ ?_
-    have hπR : π ∈ P.feasible 0 := by
-      rwa [← feasible_zero_mixUniform_eq P μ₀ ht0 ht1]
-    have hmix : π.expectedCost P.oracle μbar =
-        (1 - δ / 2) * π.expectedCost P.oracle μ₀ +
-          (δ / 2) * π.expectedCost P.oracle (uniformProb Θ) :=
-      integral_mixProbTwo μ₀ (uniformProb Θ) ht0.le ht1 (π.continuous_expectedCostAt P.oracle)
-    have hle0 : (⨅ σ : P.feasible 0, σ.1.expectedCost P.oracle μ₀) ≤
-        π.expectedCost P.oracle μ₀ :=
-      ciInf_le ⟨(0 : ℝ), by rintro _ ⟨σ, rfl⟩; exact σ.1.expectedCost_nonneg P.oracle μ₀⟩ (⟨π,
-        hπR⟩ : P.feasible 0)
-    have hnnU : 0 ≤ (δ / 2) * π.expectedCost P.oracle (uniformProb Θ) :=
-      mul_nonneg ht0.le (π.expectedCost_nonneg P.oracle (uniformProb Θ))
-    calc (1 - δ / 2) * (⨅ σ : P.feasible 0, σ.1.expectedCost P.oracle μ₀)
-        ≤ (1 - δ / 2) * π.expectedCost P.oracle μ₀ :=
-          mul_le_mul_of_nonneg_left hle0 (by linarith)
-      _ ≤ π.expectedCost P.oracle μbar := by linarith
-  have hPD_le_PR : PD.exp ε ≤ P.exp ε := by
-    have : Nonempty (P.feasible ε) := Set.Nonempty.to_subtype (P.feasible_pos ε hε0)
-    have : Nonempty (ProbabilityMeasure Θ) := ⟨μbar⟩
-    refine le_ciInf fun ⟨π, hπ⟩ ↦ ?_
-    have hπD : π ∈ PD.feasible ε := P.feasible_subset_dist μbar ε hπ
-    exact (ciInf_le ⟨(0 : ℝ), by rintro _ ⟨σ, rfl⟩; exact σ.1.expectedCost_nonneg _ _⟩
-      (⟨π, hπD⟩ : PD.feasible ε)).trans
-      (le_ciSup ⟨(π.worstCost : ℝ), by rintro _ ⟨ν, rfl⟩; exact π.expectedCost_le_worstCost _ _⟩
-        μbar)
-  have hsqrt_le : Real.sqrt ε ≤ δ / 2 := by
-    refine hsqrt_lt.le.trans ?_
-    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-    nlinarith
-  have hcoef : 1 - δ ≤ (1 - Real.sqrt ε) * (1 - δ / 2) := by
-    have hstep : (1 - δ / 2) * (1 - δ / 2) ≤ (1 - Real.sqrt ε) * (1 - δ / 2) :=
-      mul_le_mul_of_nonneg_right (by linarith) (by linarith)
-    nlinarith
+  have htd_le : δ / (4 * (Fintype.card Θ : ℝ)) ≤ δ / 4 :=
+    div_le_div_of_nonneg_left hδ0.le (by positivity) (by linarith)
+  have hcoef : 1 - δ ≤ 1 - δ / 2 - δ / (4 * (Fintype.card Θ : ℝ)) := by linarith
+  have htight := lem_conti_0_cr_deterministic_tight P hdet hδ0 hδ1 le_rfl
+  simp only [mul_zero, zero_mul, zero_div] at htight
   calc (1 - δ) * P.exp 0
-      ≤ (1 - Real.sqrt ε) * ((1 - δ / 2) * P.exp 0) := by
-        have h0nn := P.exp_nonneg 0
-        have : ((1 - Real.sqrt ε) * (1 - δ / 2)) * P.exp 0 =
-            (1 - Real.sqrt ε) * ((1 - δ / 2) * P.exp 0) := by ring
-        rw [← this]
-        exact mul_le_mul_of_nonneg_right hcoef h0nn
-    _ ≤ (1 - Real.sqrt ε) * PD.exp 0 :=
-        mul_le_mul_of_nonneg_left hPD_ge (by linarith)
-    _ ≤ PD.exp ε := h1
-    _ ≤ P.exp ε := hPD_le_PR
+      ≤ (1 - δ / 2 - δ / (4 * (Fintype.card Θ : ℝ))) * P.exp 0 :=
+        mul_le_mul_of_nonneg_right hcoef (P.exp_nonneg 0)
+    _ ≤ P.exp ((δ / (4 * (Fintype.card Θ : ℝ))) ^ 2) := htight
+    _ ≤ P.exp ε := P.exp_anti hε_lt.le (P.feasible_pos ε hε0)
 
 /-! #### Unconditional Stochastic Continuity at `ε = 0` (`lim_{ε →
   0+} C̄([P_C, ε]) = C̄([P_C, 0])`) -/

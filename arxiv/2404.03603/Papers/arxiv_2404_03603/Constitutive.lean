@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nour-eddine Toutlini, Abdelaziz Beljadid, and
-   Azzeddine Soulaïmani, "Analysis of second-order temporal schemes for modeling flow-solute
-   transport in unsaturated porous media", arXiv:2404.03603 (v3), https://arxiv.org/abs/2404.03603.
-   Dedicated to the public domain (2024) under CC0 1.0
+   Azzeddine Soulaïmani, "A semi-implicit second-order temporal scheme for solving the pressure
+   head-based form of Richards' and advection-dispersion equations", arXiv:2404.03603 (v3),
+   https://arxiv.org/abs/2404.03603. Dedicated to the public domain (2024) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -50,25 +50,25 @@ parameterizations from Toutlini, Beljadid, and Soulaïmani (`arXiv:2404.03603v3`
 
 ## Source correspondence
 
-- `Docts/ARichards_equation.tex` (`\label{equ21}`–`\label{equ23}`), `Docts/weak_form.tex` (line 21),
-  `Docts/Ph.RHC.tex` (`\label{equS}`, `\label{equK}`, `\label{equkr}`, `\label{equ24}`),
-  `Docts/ADE.tex` (`\label{ADE}`, lines 7–19), `Docts/timediscrete.tex` (`\label{remark3.2}`),
-  `Docts/numerical_tests.tex` (line 10, `\label{tab:3}`, `\label{tab:free_parameter}`),
-  `Docts/Vaclintest.tex` (`\label{tab:Vauclin}`), `Docts/Heter.tex` (`\label{equJ}`,
-  `\label{tab:6}`), `Docts/SolutePENNS.tex` (`\label{tab:pinns}`), and `Docts/Nitrate.tex`
-  (lines 8, 15, `\label{tab:nitrate}`).
+- `Docts/ARichards_equation.tex` (Eqs. (2.1)–(2.3)), `Docts/weak_form.tex` (line 19),
+  `Docts/Ph.RHC.tex` (Gardner and van Genuchten–Mualem retention, conductivity, and Leverett
+  $J$-function laws), `Docts/ADE.tex` (Eq. (2.4), lines 7–19), `Docts/timediscrete.tex`
+  (Remark 3.1), `Docts/numerical_tests.tex` (line 10, Table 1, line 108), `Docts/Vaclintest.tex`
+  (Table 5), `Docts/Heter.tex` (Eq. (4.11), Table 3), `Docts/SolutePENNS.tex` (Table 6), and
+  `Docts/Nitrate.tex` (lines 8, 15, Table 7).
 
 ## Formalization notes
 
-- Statement notes: `vgSaturation` clamps $S(\Psi) = 1$ on $\Psi > 0$ per `\label{remark3.2}` and
-  `Nitrate.tex` (line 8), preserving $C^1(\mathbb{R})$ regularity for $n_v > 1$. Bear's
-  hydrodynamic dispersion (`ADE.tex` lines 10–12) is set to $0$ when $|\mathbf{v}| = 0$ (and
-  $\mathbf{v} = 0$ when $\theta = 0$). In `\label{tab:nitrate}`, line 72 prints `$\lambda_L$` for
-  $\lambda_T = 0.0032$, and $\lambda_m = 0.0015$ is listed in $\mathrm{cm}^2/\mathrm{min}$ next to
-  $K_s$ in $\mathrm{cm}/\mathrm{hour}$ (both raw and $\times 60$ hour-consistent forms are given).
+- Statement notes: `vgSaturation` clamps $S(\Psi) = 1$ on $\Psi > 0$ per Remark 3.1
+  (`Docts/timediscrete.tex:105`) and `Docts/Nitrate.tex:8`, preserving $C^1(\mathbb{R})$ regularity
+  for $n_v > 1$. Bear's hydrodynamic dispersion (`Docts/ADE.tex:10-12`) is set to $0$ when
+  $|\mathbf{v}| = 0$ (and $\mathbf{v} = 0$ when $\theta = 0$). In Table 7
+  (`Docts/Nitrate.tex:61-63`), line 63 prints `$\lambda_L$` for $\lambda_T = 0.0032$, and
+  $\lambda_m = 0.0015$ is listed in $\mathrm{cm}^2/\mathrm{min}$ next to $K_s$ in
+  $\mathrm{cm}/\mathrm{hour}$ (both raw and $\times 60$ hour-consistent forms are given).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_03603
 
@@ -92,19 +92,19 @@ def PorousMediumSoil.IsPhysical (p : PorousMediumSoil) : Prop :=
   0 ≤ p.thetaR ∧ p.thetaR < p.thetaS ∧ p.thetaS ≤ 1 ∧ 0 < p.kS ∧ 0 < p.alphaV
 theorem PorousMediumSoil.isPhysical_def (p : PorousMediumSoil) :
     p.IsPhysical = (0 ≤ p.thetaR ∧ p.thetaR < p.thetaS ∧ p.thetaS ≤ 1 ∧ 0 < p.kS ∧ 0 < p.alphaV) :=
-  rfl
+  by rfl
 @[grind =]
 theorem PorousMediumSoil.isPhysical_iff (p : PorousMediumSoil) :
-    p.IsPhysical ↔ 0 ≤ p.thetaR ∧ p.thetaR < p.thetaS ∧ p.thetaS ≤ 1 ∧ 0 < p.kS ∧ 0 < p.alphaV :=
-  Iff.rfl
+    p.IsPhysical ↔ 0 ≤ p.thetaR ∧ p.thetaR < p.thetaS ∧ p.thetaS ≤ 1 ∧ 0 < p.kS ∧ 0 < p.alphaV := by
+  rw [PorousMediumSoil.isPhysical_def p]
 
 /-- Effective porosity $\phi = \theta_s - \theta_r$ of a porous medium. -/
 def PorousMediumSoil.porosity (p : PorousMediumSoil) : ℝ := p.thetaS - p.thetaR
 theorem PorousMediumSoil.porosity_def (p : PorousMediumSoil) : p.porosity = p.thetaS - p.thetaR :=
-  rfl
+  by rfl
 @[simp, grind =]
 theorem PorousMediumSoil.porosity_mk (thetaR thetaS kS alphaV : ℝ) :
-    (PorousMediumSoil.mk thetaR thetaS kS alphaV).porosity = thetaS - thetaR := rfl
+    (PorousMediumSoil.mk thetaR thetaS kS alphaV).porosity = thetaS - thetaR := by rfl
 
 /-- Effective porosity $\phi = \theta_s - \theta_r$ is strictly positive for physical soils. -/
 theorem PorousMediumSoil.porosity_pos {p : PorousMediumSoil} (hp : p.IsPhysical) :
@@ -118,19 +118,19 @@ theorem PorousMediumSoil.porosity_ne_zero {p : PorousMediumSoil} (hp : p.IsPhysi
 noncomputable def PorousMediumSoil.saturationOfWaterContent (p : PorousMediumSoil) (θ : ℝ) : ℝ :=
   (θ - p.thetaR) / p.porosity
 theorem PorousMediumSoil.saturationOfWaterContent_def (p : PorousMediumSoil) (θ : ℝ) :
-    p.saturationOfWaterContent θ = (θ - p.thetaR) / p.porosity := rfl
+    p.saturationOfWaterContent θ = (θ - p.thetaR) / p.porosity := by rfl
 @[grind =]
 theorem PorousMediumSoil.saturationOfWaterContent_apply (p : PorousMediumSoil) (θ : ℝ) :
-    p.saturationOfWaterContent θ = (θ - p.thetaR) / p.porosity := rfl
+    p.saturationOfWaterContent θ = (θ - p.thetaR) / p.porosity := by rfl
 
 /-- Volumetric water content $\theta(S) = \theta_r + (\theta_s - \theta_r) S$. -/
 def PorousMediumSoil.waterContentOfSaturation (p : PorousMediumSoil) (S : ℝ) : ℝ :=
   p.thetaR + p.porosity * S
 theorem PorousMediumSoil.waterContentOfSaturation_def (p : PorousMediumSoil) (S : ℝ) :
-    p.waterContentOfSaturation S = p.thetaR + p.porosity * S := rfl
+    p.waterContentOfSaturation S = p.thetaR + p.porosity * S := by rfl
 @[grind =]
 theorem PorousMediumSoil.waterContentOfSaturation_apply (p : PorousMediumSoil) (S : ℝ) :
-    p.waterContentOfSaturation S = p.thetaR + p.porosity * S := rfl
+    p.waterContentOfSaturation S = p.thetaR + p.porosity * S := by rfl
 
 /-- Left inverse identity $S(\theta(S)) = S$ for physical soils. -/
 @[simp, grind =]
@@ -150,33 +150,33 @@ theorem PorousMediumSoil.waterContentOfSaturation_saturationOfWaterContent {p : 
 
 /-- Gardner effective saturation $S(\Psi) = \exp(\alpha_v \Psi)$. -/
 noncomputable def gardnerSaturation (αv ψ : ℝ) : ℝ := Real.exp (αv * ψ)
-theorem gardnerSaturation_def (αv ψ : ℝ) : gardnerSaturation αv ψ = Real.exp (αv * ψ) := rfl
+theorem gardnerSaturation_def (αv ψ : ℝ) : gardnerSaturation αv ψ = Real.exp (αv * ψ) := by rfl
 
 /-- Gardner relative hydraulic conductivity $K_r(\Psi) = \exp(\alpha_v \Psi)$. -/
 noncomputable def gardnerRelCond (αv ψ : ℝ) : ℝ := Real.exp (αv * ψ)
-theorem gardnerRelCond_def (αv ψ : ℝ) : gardnerRelCond αv ψ = Real.exp (αv * ψ) := rfl
+theorem gardnerRelCond_def (αv ψ : ℝ) : gardnerRelCond αv ψ = Real.exp (αv * ψ) := by rfl
 
 /-- Equality of relative hydraulic conductivity and effective saturation in the Gardner law. -/
 theorem gardnerRelCond_eq_gardnerSaturation (αv ψ : ℝ) :
-    gardnerRelCond αv ψ = gardnerSaturation αv ψ := rfl
+    gardnerRelCond αv ψ = gardnerSaturation αv ψ := by rfl
 
 /-- Gardner unsaturated hydraulic conductivity $K(\Psi) = K_s K_r(\Psi)$. -/
 noncomputable def gardnerUnsatCond (kS αv ψ : ℝ) : ℝ := kS * gardnerRelCond αv ψ
 theorem gardnerUnsatCond_def (kS αv ψ : ℝ) :
-    gardnerUnsatCond kS αv ψ = kS * gardnerRelCond αv ψ := rfl
+    gardnerUnsatCond kS αv ψ = kS * gardnerRelCond αv ψ := by rfl
 
 /-- Specific saturation derivative $\dot{S}(\Psi) = \alpha_v \exp(\alpha_v \Psi)$ for Gardner. -/
 noncomputable def gardnerSpecificSatDeriv (αv ψ : ℝ) : ℝ := αv * Real.exp (αv * ψ)
 theorem gardnerSpecificSatDeriv_def (αv ψ : ℝ) :
-    gardnerSpecificSatDeriv αv ψ = αv * Real.exp (αv * ψ) := rfl
+    gardnerSpecificSatDeriv αv ψ = αv * Real.exp (αv * ψ) := by rfl
 
 /-- Gardner capillary rise length $\psi_c = 1 / \alpha_v$. -/
 noncomputable def gardnerCapillaryRise (αv : ℝ) : ℝ := 1 / αv
-theorem gardnerCapillaryRise_def (αv : ℝ) : gardnerCapillaryRise αv = 1 / αv := rfl
+theorem gardnerCapillaryRise_def (αv : ℝ) : gardnerCapillaryRise αv = 1 / αv := by rfl
 
 /-- Gardner Leverett $J$-function $J(S) = \log S$. -/
 noncomputable def gardnerLeverettJ (S : ℝ) : ℝ := Real.log S
-theorem gardnerLeverettJ_def (S : ℝ) : gardnerLeverettJ S = Real.log S := rfl
+theorem gardnerLeverettJ_def (S : ℝ) : gardnerLeverettJ S = Real.log S := by rfl
 
 /-- Gardner saturation is strictly positive for all pressure heads. -/
 theorem gardnerSaturation_pos (αv ψ : ℝ) : 0 < gardnerSaturation αv ψ := Real.exp_pos (αv * ψ)
@@ -231,19 +231,21 @@ structure VanGenuchtenParams where
 def VanGenuchtenParams.IsPhysical (p : VanGenuchtenParams) : Prop :=
   p.soil.IsPhysical ∧ 1 < p.nV ∧ 0 < p.mV ∧ p.mV < 1
 theorem VanGenuchtenParams.isPhysical_def (p : VanGenuchtenParams) :
-    p.IsPhysical = (p.soil.IsPhysical ∧ 1 < p.nV ∧ 0 < p.mV ∧ p.mV < 1) := rfl
+    p.IsPhysical = (p.soil.IsPhysical ∧ 1 < p.nV ∧ 0 < p.mV ∧ p.mV < 1) := by rfl
 @[grind =]
 theorem VanGenuchtenParams.isPhysical_iff (p : VanGenuchtenParams) :
-    p.IsPhysical ↔ p.soil.IsPhysical ∧ 1 < p.nV ∧ 0 < p.mV ∧ p.mV < 1 := Iff.rfl
+    p.IsPhysical ↔ p.soil.IsPhysical ∧ 1 < p.nV ∧ 0 < p.mV ∧ p.mV < 1 := by
+  rw [VanGenuchtenParams.isPhysical_def p]
 
 /-- Mualem coupling condition $m_v = 1 - 1 / n_v$ combined with physical admissibility. -/
 def VanGenuchtenParams.IsMualem (p : VanGenuchtenParams) : Prop :=
   p.IsPhysical ∧ p.mV = 1 - 1 / p.nV
 theorem VanGenuchtenParams.isMualem_def (p : VanGenuchtenParams) :
-    p.IsMualem = (p.IsPhysical ∧ p.mV = 1 - 1 / p.nV) := rfl
-@[simp, grind =]
+    p.IsMualem = (p.IsPhysical ∧ p.mV = 1 - 1 / p.nV) := by rfl
+@[grind =]
 theorem VanGenuchtenParams.isMualem_iff (p : VanGenuchtenParams) :
-    p.IsMualem ↔ p.IsPhysical ∧ p.mV = 1 - 1 / p.nV := Iff.rfl
+    p.IsMualem ↔ p.IsPhysical ∧ p.mV = 1 - 1 / p.nV := by
+  rw [VanGenuchtenParams.isMualem_def p]
 
 /-- Mualem parameter sets are physically admissible. -/
 theorem VanGenuchtenParams.IsMualem.isPhysical {p : VanGenuchtenParams} (hp : p.IsMualem) :
@@ -254,13 +256,13 @@ $1$ on $\Psi > 0$. -/
 noncomputable def vgSaturation (p : VanGenuchtenParams) (ψ : ℝ) : ℝ :=
   if ψ ≤ 0 then (1 + (p.soil.alphaV * |ψ|) ^ p.nV) ^ (-p.mV) else 1
 theorem vgSaturation_def (p : VanGenuchtenParams) (ψ : ℝ) :
-    vgSaturation p ψ = if ψ ≤ 0 then (1 + (p.soil.alphaV * |ψ|) ^ p.nV) ^ (-p.mV) else 1 := rfl
+    vgSaturation p ψ = if ψ ≤ 0 then (1 + (p.soil.alphaV * |ψ|) ^ p.nV) ^ (-p.mV) else 1 := by rfl
 
 /-- van Genuchten volumetric water content $\theta(\Psi) = \theta_r + \phi S(\Psi)$. -/
 noncomputable def vgWaterContent (p : VanGenuchtenParams) (ψ : ℝ) : ℝ :=
   p.soil.waterContentOfSaturation (vgSaturation p ψ)
 theorem vgWaterContent_def (p : VanGenuchtenParams) (ψ : ℝ) :
-    vgWaterContent p ψ = p.soil.waterContentOfSaturation (vgSaturation p ψ) := rfl
+    vgWaterContent p ψ = p.soil.waterContentOfSaturation (vgSaturation p ψ) := by rfl
 
 /-- Specific saturation derivative $\dot{S}(\Psi) = dS/d\Psi$ for the van Genuchten law. -/
 noncomputable def vgSpecificSatDeriv (p : VanGenuchtenParams) (ψ : ℝ) : ℝ :=
@@ -273,13 +275,13 @@ theorem vgSpecificSatDeriv_def (p : VanGenuchtenParams) (ψ : ℝ) :
       if ψ < 0 then
         p.mV * p.nV * p.soil.alphaV * (p.soil.alphaV * |ψ|) ^ (p.nV - 1) *
           (1 + (p.soil.alphaV * |ψ|) ^ p.nV) ^ (-p.mV - 1)
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Specific moisture capacity $C(\Psi) = d\theta/d\Psi = \phi \dot{S}(\Psi)$. -/
 noncomputable def vgMoistureCapacity (p : VanGenuchtenParams) (ψ : ℝ) : ℝ :=
   p.soil.porosity * vgSpecificSatDeriv p ψ
 theorem vgMoistureCapacity_def (p : VanGenuchtenParams) (ψ : ℝ) :
-    vgMoistureCapacity p ψ = p.soil.porosity * vgSpecificSatDeriv p ψ := rfl
+    vgMoistureCapacity p ψ = p.soil.porosity * vgSpecificSatDeriv p ψ := by rfl
 
 /-- On the saturated regime $\Psi \ge 0$, van Genuchten saturation equals $1$. -/
 theorem vgSaturation_of_nonneg {p : VanGenuchtenParams} (hp : p.IsPhysical) {ψ : ℝ} (hψ : 0 ≤ ψ) :
@@ -321,7 +323,8 @@ theorem strictMonoOn_vgSaturation_Iic {p : VanGenuchtenParams} (hp : p.IsPhysica
 
 /-- On $\Psi \ge 0$, the specific saturation derivative vanishes. -/
 theorem vgSpecificSatDeriv_of_nonneg (p : VanGenuchtenParams) {ψ : ℝ} (hψ : 0 ≤ ψ) :
-    vgSpecificSatDeriv p ψ = 0 := by simp [vgSpecificSatDeriv, not_lt.mpr hψ]
+    vgSpecificSatDeriv p ψ = 0 := by
+  rw [vgSpecificSatDeriv_def p ψ]; simp [not_lt.mpr hψ]
 @[simp, grind =]
 theorem vgSpecificSatDeriv_zero (p : VanGenuchtenParams) : vgSpecificSatDeriv p 0 = 0 :=
   vgSpecificSatDeriv_of_nonneg p le_rfl
@@ -437,7 +440,7 @@ noncomputable def vgRelCond (p : VanGenuchtenParams) (ψ : ℝ) : ℝ :=
   (vgSaturation p ψ) ^ (1 / 2 : ℝ) * (1 - (1 - (vgSaturation p ψ) ^ (1 / p.mV)) ^ p.mV) ^ 2
 theorem vgRelCond_def (p : VanGenuchtenParams) (ψ : ℝ) :
     vgRelCond p ψ = (vgSaturation p ψ) ^ (1 / 2 : ℝ) *
-      (1 - (1 - (vgSaturation p ψ) ^ (1 / p.mV)) ^ p.mV) ^ 2 := rfl
+      (1 - (1 - (vgSaturation p ψ) ^ (1 / p.mV)) ^ p.mV) ^ 2 := by rfl
 
 /-- Expanded pressure-head expression for Mualem relative hydraulic conductivity on $\Psi \le 0$. -/
 noncomputable def vgRelCondExpanded (p : VanGenuchtenParams) (ψ : ℝ) : ℝ :=
@@ -446,7 +449,7 @@ noncomputable def vgRelCondExpanded (p : VanGenuchtenParams) (ψ : ℝ) : ℝ :=
 theorem vgRelCondExpanded_def (p : VanGenuchtenParams) (ψ : ℝ) :
     vgRelCondExpanded p ψ = (1 - (p.soil.alphaV * |ψ|) ^ (p.nV - 1) *
         (1 + (p.soil.alphaV * |ψ|) ^ p.nV) ^ (-p.mV)) ^ 2 /
-      (1 + (p.soil.alphaV * |ψ|) ^ p.nV) ^ (p.mV / 2) := rfl
+      (1 + (p.soil.alphaV * |ψ|) ^ p.nV) ^ (p.mV / 2) := by rfl
 
 /-- Under Mualem's relation $m_v = 1 - 1 / n_v$ and $\Psi \le 0$, `vgRelCond` coincides identically
 with `vgRelCondExpanded`. -/
@@ -502,7 +505,7 @@ theorem vgRelCond_bounds {p : VanGenuchtenParams} (hp : p.IsPhysical) (ψ : ℝ)
 /-- van Genuchten unsaturated hydraulic conductivity $K(\Psi) = K_s K_r(\Psi)$. -/
 noncomputable def vgUnsatCond (p : VanGenuchtenParams) (ψ : ℝ) : ℝ := p.soil.kS * vgRelCond p ψ
 theorem vgUnsatCond_def (p : VanGenuchtenParams) (ψ : ℝ) :
-    vgUnsatCond p ψ = p.soil.kS * vgRelCond p ψ := rfl
+    vgUnsatCond p ψ = p.soil.kS * vgRelCond p ψ := by rfl
 
 /-- On $\Psi \ge 0$, unsaturated hydraulic conductivity equals $K_s$. -/
 theorem vgUnsatCond_of_nonneg {p : VanGenuchtenParams} (hp : p.IsPhysical) {ψ : ℝ} (hψ : 0 ≤ ψ) :
@@ -518,7 +521,7 @@ theorem vgUnsatCond_bounds {p : VanGenuchtenParams} (hp : p.IsPhysical) (ψ : �
 noncomputable def vgLeverettJ (p : VanGenuchtenParams) (S : ℝ) : ℝ :=
   -((S ^ (-1 / p.mV) - 1) ^ (1 / p.nV))
 theorem vgLeverettJ_def (p : VanGenuchtenParams) (S : ℝ) :
-    vgLeverettJ p S = -((S ^ (-1 / p.mV) - 1) ^ (1 / p.nV)) := rfl
+    vgLeverettJ p S = -((S ^ (-1 / p.mV) - 1) ^ (1 / p.nV)) := by rfl
 
 /-- For physical van Genuchten parameters and $S \in (0, 1]$, $J(S) \le 0$. -/
 theorem vgLeverettJ_nonpos {p : VanGenuchtenParams} (hp : p.IsPhysical) {S : ℝ} (hS₀ : 0 < S)
@@ -551,7 +554,7 @@ noncomputable def vgInverseHead (p : VanGenuchtenParams) (θ : ℝ) : ℝ :=
   (1 / p.soil.alphaV) * vgLeverettJ p (p.soil.saturationOfWaterContent θ)
 theorem vgInverseHead_def (p : VanGenuchtenParams) (θ : ℝ) :
     vgInverseHead p θ = (1 / p.soil.alphaV) * vgLeverettJ p (p.soil.saturationOfWaterContent θ) :=
-  rfl
+  by rfl
 
 /-- Applying `vgInverseHead` to `vgWaterContent p ψ` recovers $\Psi$ for all $\Psi \le 0$. -/
 @[simp, grind =]
@@ -566,7 +569,7 @@ noncomputable def vgUnsatDiffusivity (p : VanGenuchtenParams) (θ : ℝ) : ℝ :
   vgUnsatCond p (vgInverseHead p θ) / vgMoistureCapacity p (vgInverseHead p θ)
 theorem vgUnsatDiffusivity_def (p : VanGenuchtenParams) (θ : ℝ) :
     vgUnsatDiffusivity p θ =
-      vgUnsatCond p (vgInverseHead p θ) / vgMoistureCapacity p (vgInverseHead p θ) := rfl
+      vgUnsatCond p (vgInverseHead p θ) / vgMoistureCapacity p (vgInverseHead p θ) := by rfl
 
 /-- Compatibility identity $D(\theta(\Psi)) C(\Psi) = K(\Psi)$ on $\Psi < 0$. -/
 theorem vgUnsatDiffusivity_mul_vgMoistureCapacity_eq {p : VanGenuchtenParams} (hp : p.IsPhysical)
@@ -593,16 +596,17 @@ def DispersionTensorParams.IsPhysical (d : DispersionTensorParams) : Prop :=
   0 ≤ d.lambdaT ∧ d.lambdaT ≤ d.lambdaL ∧ 0 ≤ d.lambdaM ∧ 0 < d.thetaS ∧ d.thetaS ≤ 1
 theorem DispersionTensorParams.isPhysical_def (d : DispersionTensorParams) :
     d.IsPhysical = (0 ≤ d.lambdaT ∧ d.lambdaT ≤ d.lambdaL ∧ 0 ≤ d.lambdaM ∧ 0 < d.thetaS ∧
-      d.thetaS ≤ 1) := rfl
-@[simp, grind =]
+      d.thetaS ≤ 1) := by rfl
+@[grind =]
 theorem DispersionTensorParams.isPhysical_iff (d : DispersionTensorParams) :
     d.IsPhysical ↔ 0 ≤ d.lambdaT ∧ d.lambdaT ≤ d.lambdaL ∧ 0 ≤ d.lambdaM ∧ 0 < d.thetaS ∧
-      d.thetaS ≤ 1 := Iff.rfl
+      d.thetaS ≤ 1 := by
+  rw [DispersionTensorParams.isPhysical_def d]
 
 /-- Millington–Quirk liquid-phase tortuosity factor $\tau(\theta) = \theta^{7/3} / \theta_s^2$. -/
 noncomputable def millingtonQuirkTortuosity (θs θ : ℝ) : ℝ := θ ^ (7 / 3 : ℝ) / θs ^ 2
 theorem millingtonQuirkTortuosity_def (θs θ : ℝ) :
-    millingtonQuirkTortuosity θs θ = θ ^ (7 / 3 : ℝ) / θs ^ 2 := rfl
+    millingtonQuirkTortuosity θs θ = θ ^ (7 / 3 : ℝ) / θs ^ 2 := by rfl
 
 @[simp, grind =]
 theorem millingtonQuirkTortuosity_zero (θs : ℝ) : millingtonQuirkTortuosity θs 0 = 0 := by
@@ -623,7 +627,7 @@ theorem monotoneOn_millingtonQuirkTortuosity {θs : ℝ} (hθs : 0 < θs) :
 noncomputable def fluidVelocityVec {n : ℕ} (θ : ℝ) (q : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) := if θ = 0 then 0 else θ⁻¹ • q
 theorem fluidVelocityVec_def {n : ℕ} (θ : ℝ) (q : EuclideanSpace ℝ (Fin n)) :
-    fluidVelocityVec θ q = if θ = 0 then 0 else θ⁻¹ • q := rfl
+    fluidVelocityVec θ q = if θ = 0 then 0 else θ⁻¹ • q := by rfl
 @[simp, grind =]
 theorem fluidVelocityVec_zero_left {n : ℕ} (q : EuclideanSpace ℝ (Fin n)) :
     fluidVelocityVec 0 q = 0 := by simp [fluidVelocityVec]
@@ -654,7 +658,7 @@ theorem bearDispersionTensor2D_def (d : DispersionTensorParams) (θ : ℝ)
         else (d.lambdaT * s) • (1 : Matrix (Fin 2) (Fin 2) ℝ) +
           ((d.lambdaL - d.lambdaT) / s) • Matrix.of (fun i j ↦ v i * v j)) +
          (millingtonQuirkTortuosity d.thetaS θ * d.lambdaM) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) :=
-  rfl
+  by rfl
 
 /-- Horizontal normal component $D_{xx}$ of Bear's 2D dispersion tensor when
 $|\mathbf{v}| \ne 0$. -/
@@ -664,7 +668,8 @@ theorem bearDispersionTensor2D_apply_zero_zero (d : DispersionTensorParams) (θ 
       d.lambdaT * ‖fluidVelocityVec θ q‖ +
         (d.lambdaL - d.lambdaT) * (fluidVelocityVec θ q 0 ^ 2 / ‖fluidVelocityVec θ q‖) +
         millingtonQuirkTortuosity d.thetaS θ * d.lambdaM := by
-  simp only [bearDispersionTensor2D, hs, ↓reduceIte, Matrix.add_apply, Matrix.smul_apply,
+  rw [bearDispersionTensor2D_def d θ q]
+  simp only [hs, ↓reduceIte, Matrix.add_apply, Matrix.smul_apply,
     Matrix.one_apply_eq, Matrix.of_apply, smul_eq_mul]; ring
 
 /-- Off-diagonal shear component $D_{xz}$ of Bear's 2D dispersion tensor when
@@ -675,7 +680,8 @@ theorem bearDispersionTensor2D_apply_zero_one (d : DispersionTensorParams) (θ :
       (d.lambdaL - d.lambdaT) *
         (fluidVelocityVec θ q 0 * fluidVelocityVec θ q 1 / ‖fluidVelocityVec θ q‖) := by
   have h01 : (0 : Fin 2) ≠ 1 := by decide
-  simp only [bearDispersionTensor2D, hs, ↓reduceIte, Matrix.add_apply, Matrix.smul_apply,
+  rw [bearDispersionTensor2D_def d θ q]
+  simp only [hs, ↓reduceIte, Matrix.add_apply, Matrix.smul_apply,
     Matrix.one_apply_ne h01, Matrix.of_apply, smul_eq_mul]; ring
 
 /-- Vertical normal component $D_{zz}$ of Bear's 2D dispersion tensor when $|\mathbf{v}| \ne 0$. -/
@@ -685,13 +691,14 @@ theorem bearDispersionTensor2D_apply_one_one (d : DispersionTensorParams) (θ : 
       d.lambdaT * ‖fluidVelocityVec θ q‖ +
         (d.lambdaL - d.lambdaT) * (fluidVelocityVec θ q 1 ^ 2 / ‖fluidVelocityVec θ q‖) +
         millingtonQuirkTortuosity d.thetaS θ * d.lambdaM := by
-  simp only [bearDispersionTensor2D, hs, ↓reduceIte, Matrix.add_apply, Matrix.smul_apply,
+  rw [bearDispersionTensor2D_def d θ q]
+  simp only [hs, ↓reduceIte, Matrix.add_apply, Matrix.smul_apply,
     Matrix.one_apply_eq, Matrix.of_apply, smul_eq_mul]; ring
 
 /-- Symmetry $D^T = D$ of the Bear 2D dispersion tensor. -/
 theorem isSymm_bearDispersionTensor2D (d : DispersionTensorParams) (θ : ℝ)
     (q : EuclideanSpace ℝ (Fin 2)) : (bearDispersionTensor2D d θ q).IsSymm := by
-  ext i j; simp only [bearDispersionTensor2D, Matrix.transpose_apply]
+  ext i j; simp only [bearDispersionTensor2D_def d θ q, Matrix.transpose_apply]
   split_ifs <;> simp [Matrix.one_apply, eq_comm, mul_comm (fluidVelocityVec θ q j)]
 
 private lemma norm_sq_fin2 (u : EuclideanSpace ℝ (Fin 2)) : ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 := by
@@ -748,27 +755,30 @@ theorem bearDispersionTensor2D_quadratic_bounds {d : DispersionTensorParams} {θ
 
 /-- Square domain side length $L = 15.24\;\mathrm{m}$ for the 2D Green–Ampt infiltration tests. -/
 noncomputable def table1DomainLength : ℝ := 15.24
-theorem table1DomainLength_def : table1DomainLength = 15.24 := rfl
+theorem table1DomainLength_def : table1DomainLength = 15.24 := by rfl
 
 /-- Gardner soil parameters for the 2D Green–Ampt tests. -/
 noncomputable def table1GardnerSoil : PorousMediumSoil :=
   { thetaR := 0.150, thetaS := 0.450, kS := 0.10, alphaV := 0.164 }
+theorem table1GardnerSoil_def :
+    table1GardnerSoil = { thetaR := 0.150, thetaS := 0.450, kS := 0.10, alphaV := 0.164 } := by
+  rfl
 
 /-- Initial dry pressure head $\Psi_d = -15.24\;\mathrm{m}$ for the 2D Green–Ampt tests. -/
 noncomputable def table1InitialHead : ℝ := -15.24
-theorem table1InitialHead_def : table1InitialHead = -15.24 := rfl
+theorem table1InitialHead_def : table1InitialHead = -15.24 := by rfl
 
 /-- Nonlinear iteration stopping tolerance $\epsilon = 10^{-6}$ for the 2D infiltration tests. -/
 noncomputable def table1Tolerance : ℝ := 1e-6
-theorem table1Tolerance_def : table1Tolerance = 1e-6 := rfl
+theorem table1Tolerance_def : table1Tolerance = 1e-6 := by rfl
 
 /-- Analytical Fourier-series truncation count $nt = 200$ for the 2D Green–Ampt solutions. -/
 def table1SeriesTerms : ℕ := 200
-theorem table1SeriesTerms_def : table1SeriesTerms = 200 := rfl
+theorem table1SeriesTerms_def : table1SeriesTerms = 200 := by rfl
 
 /-- Grid of stabilization parameters $\nu \in \{0.6, 0.7, 0.8, 0.9, 1.0\}$ for SILF2. -/
 noncomputable def table1NuGrid : List ℝ := [0.6, 0.7, 0.8, 0.9, 1.0]
-theorem table1NuGrid_def : table1NuGrid = [0.6, 0.7, 0.8, 0.9, 1.0] := rfl
+theorem table1NuGrid_def : table1NuGrid = [0.6, 0.7, 0.8, 0.9, 1.0] := by rfl
 
 /-- Physical admissibility of the 2D Green–Ampt Gardner soil parameters. -/
 theorem isPhysical_table1GardnerSoil : table1GardnerSoil.IsPhysical := by
@@ -786,9 +796,11 @@ theorem table1Benchmark_bounds :
   · rw [gardnerSaturation, Real.exp_lt_one_iff]; norm_num [table1GardnerSoil, table1InitialHead]
 
 /-- van Genuchten–Mualem sandy soil parameters for the 2D Vauclin water table recharge
-benchmark (`\label{tab:Vauclin}`). -/
+benchmark (Table 5, `Docts/Vaclintest.tex`). -/
 noncomputable def table2VauclinSoil : VanGenuchtenParams :=
   ⟨⟨0.01, 0.3, 840, 0.033⟩, 4, 1 - 1 / 4⟩
+lemma table2VauclinSoil_def :
+    table2VauclinSoil = ⟨⟨0.01, 0.3, 840, 0.033⟩, 4, 1 - 1 / 4⟩ := by rfl
 
 /-- Physical and Mualem admissibility of the Vauclin water table recharge benchmark soil. -/
 theorem isMualem_table2VauclinSoil : table2VauclinSoil.IsMualem := by
@@ -798,6 +810,8 @@ theorem isMualem_table2VauclinSoil : table2VauclinSoil.IsMualem := by
 /-- van Genuchten–Mualem base soil parameters for the heterogeneous L-shaped benchmark. -/
 noncomputable def table3HeterogeneousSoil : VanGenuchtenParams :=
   ⟨⟨0.12, 0.5, 6.944e-5, 0.02⟩, 3, 1 - 1 / 3⟩
+lemma table3HeterogeneousSoil_def :
+    table3HeterogeneousSoil = ⟨⟨0.12, 0.5, 6.944e-5, 0.02⟩, 3, 1 - 1 / 3⟩ := by rfl
 
 /-- Physical and Mualem admissibility of the heterogeneous L-shaped benchmark soil. -/
 theorem isMualem_table3HeterogeneousSoil : table3HeterogeneousSoil.IsMualem := by
@@ -807,10 +821,15 @@ theorem isMualem_table3HeterogeneousSoil : table3HeterogeneousSoil.IsMualem := b
 /-- van Genuchten–Mualem loamy soil parameters for the 2D salt transport benchmark. -/
 noncomputable def table4SaltSoil : VanGenuchtenParams :=
   ⟨⟨0.078, 0.43, 0.25, 3.6⟩, 1.56, 1 - 1 / 1.56⟩
+lemma table4SaltSoil_def :
+    table4SaltSoil = ⟨⟨0.078, 0.43, 0.25, 3.6⟩, 1.56, 1 - 1 / 1.56⟩ := by rfl
 
 /-- Dispersion parameters for the 2D salt transport benchmark. -/
 noncomputable def table4SaltDispersion : DispersionTensorParams :=
   { lambdaL := 0.5, lambdaT := 0.1, lambdaM := 0.0, thetaS := 0.43 }
+lemma table4SaltDispersion_def :
+    table4SaltDispersion = { lambdaL := 0.5, lambdaT := 0.1, lambdaM := 0.0, thetaS := 0.43 } := by
+  rfl
 
 /-- Physical and Mualem admissibility of the loamy soil salt-transport retention parameters. -/
 theorem isMualem_table4SaltSoil : table4SaltSoil.IsMualem := by
@@ -824,15 +843,23 @@ theorem isPhysical_table4SaltDispersion : table4SaltDispersion.IsPhysical := by
 /-- van Genuchten–Mualem soil parameters for the surface drip-fertigation nitrate benchmark. -/
 noncomputable def table5NitrateSoil : VanGenuchtenParams :=
   ⟨⟨0.047, 0.41, 1.96, 0.015⟩, 1.48, 1 - 1 / 1.48⟩
+lemma table5NitrateSoil_def :
+    table5NitrateSoil = ⟨⟨0.047, 0.41, 1.96, 0.015⟩, 1.48, 1 - 1 / 1.48⟩ := by rfl
 
 /-- Tabulated dispersion parameters for the nitrate benchmark
 ($\lambda_m = 0.0015\;\mathrm{cm}^2/\mathrm{min}$). -/
 noncomputable def table5NitrateDispersion : DispersionTensorParams :=
   { lambdaL := 0.32, lambdaT := 0.0032, lambdaM := 0.0015, thetaS := 0.41 }
+lemma table5NitrateDispersion_def :
+    table5NitrateDispersion =
+      { lambdaL := 0.32, lambdaT := 0.0032, lambdaM := 0.0015, thetaS := 0.41 } := by rfl
 
 /-- Hour-consistent dispersion parameters for the nitrate benchmark ($\lambda_m \times 60$). -/
 noncomputable def table5NitrateDispersionHour : DispersionTensorParams :=
   { lambdaL := 0.32, lambdaT := 0.0032, lambdaM := 0.0015 * 60, thetaS := 0.41 }
+lemma table5NitrateDispersionHour_def :
+    table5NitrateDispersionHour =
+      { lambdaL := 0.32, lambdaT := 0.0032, lambdaM := 0.0015 * 60, thetaS := 0.41 } := by rfl
 
 /-- Physical and Mualem admissibility of the nitrate transport soil parameters. -/
 theorem isMualem_table5NitrateSoil : table5NitrateSoil.IsMualem := by

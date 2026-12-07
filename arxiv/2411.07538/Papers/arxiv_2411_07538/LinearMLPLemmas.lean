@@ -30,7 +30,7 @@ import Papers.arxiv_2411_07538.SoftmaxGradients
 
 This module provides the structural, drift-invariance, gradient-bound, and exact Fréchet
 gradient lemmas for Softmax Transformers equipped with a downstream `L`-layer linear MLP
-(`arXiv:2411.07538v1`, Section 3.1, `\label{eq:MLP}`).
+(`arXiv:2411.07538v1`, Section 4.1, Eq. (12)).
 
 ## Main declarations
 
@@ -41,13 +41,14 @@ gradient lemmas for Softmax Transformers equipped with a downstream `L`-layer li
   `opNorm_mlpProdRange_sub_le`, `mlpOutMat_bounds_of_drift`, `frobNorm_mlpGradLayer_le`,
   `exists_surj_V_star`.
 - Joint Hilbert-space packing and exact differentiability/gradient of `mlpLoss`: `IdxMLP`,
-  `packMLP`, `packMLP_def`, `unpackQKV_MLP`, `unpackQKV_MLP_def`, `unpackLayers_MLP`,
-  `unpackLayers_MLP_def`, `unpackQKV_MLP_packMLP`, `unpackLayers_MLP_packMLP`, `packMLP_sub`,
-  `packMLP_smul`, `norm_packMLP_sq`, `contDiff_mlpLoss`, `gradient_mlpLoss`.
+  `packMLP`, `packMLP_def`, `unpackMLPQKV`, `unpackMLPQKV_def`, `unpackQKV_MLP_def`,
+  `unpackMLPLayers`, `unpackMLPLayers_def`, `unpackLayers_MLP_def`, `unpackQKV_MLP_packMLP`,
+  `unpackLayers_MLP_packMLP`, `packMLP_sub`, `packMLP_smul`, `norm_packMLP_sq`,
+  `contDiff_mlpLoss`, `gradient_mlpLoss`.
 
 ## Source correspondence
 
-- Section 3.1 (`\label{eq:MLP}`): exact gradient computation, perturbation stability around
+- Section 4.1 (Eq. (12)): exact gradient computation, perturbation stability around
   `initMLP`, and value-space interpolation `exists_surj_V_star` supporting the linear-MLP
   convergence corollary.
 
@@ -526,28 +527,40 @@ theorem packMLP_def {L H D d : ℕ} {dims : Fin (L + 1) → ℕ}
 
 /-- Extracts the attention-weight slice `(W^Q, W^K, W^V)` from a packed `EuclideanSpace`
 point. -/
-def unpackQKV_MLP {L H D d : ℕ} {dims : Fin (L + 1) → ℕ}
+def unpackMLPQKV {L H D d : ℕ} {dims : Fin (L + 1) → ℕ}
     (z : EuclideanSpace ℝ (IdxMLP dims H D d)) :
     EuclideanSpace ℝ (Fin 3 × Fin H × Fin D × Fin d) :=
   WithLp.toLp 2 fun qkv ↦ z.ofLp (Sum.inl qkv)
 
-/-- Definitional expansion of `unpackQKV_MLP`. -/
+/-- Definitional expansion of `unpackMLPQKV`. -/
+theorem unpackMLPQKV_def {L H D d : ℕ} {dims : Fin (L + 1) → ℕ}
+    (z : EuclideanSpace ℝ (IdxMLP dims H D d)) :
+    unpackMLPQKV z = WithLp.toLp 2 fun qkv ↦ z.ofLp (Sum.inl qkv) := by
+  rfl
+
+/-- Legacy-named definitional expansion of `unpackMLPQKV`. -/
 theorem unpackQKV_MLP_def {L H D d : ℕ} {dims : Fin (L + 1) → ℕ}
     (z : EuclideanSpace ℝ (IdxMLP dims H D d)) :
-    unpackQKV_MLP z = WithLp.toLp 2 fun qkv ↦ z.ofLp (Sum.inl qkv) := by
+    unpackMLPQKV z = WithLp.toLp 2 fun qkv ↦ z.ofLp (Sum.inl qkv) := by
   rfl
 
 /-- Extracts the linear MLP layer family `W^1, ..., W^L` from a packed `EuclideanSpace`
 point. -/
-def unpackLayers_MLP {L H D d : ℕ} {dims : Fin (L + 1) → ℕ}
+def unpackMLPLayers {L H D d : ℕ} {dims : Fin (L + 1) → ℕ}
     (z : EuclideanSpace ℝ (IdxMLP dims H D d)) (l : Fin L) :
     Matrix (Fin (dims l.castSucc)) (Fin (dims l.succ)) ℝ :=
   Matrix.of fun r s ↦ z.ofLp (Sum.inr ⟨l, r, s⟩)
 
-/-- Definitional expansion of `unpackLayers_MLP`. -/
+/-- Definitional expansion of `unpackMLPLayers`. -/
+theorem unpackMLPLayers_def {L H D d : ℕ} {dims : Fin (L + 1) → ℕ}
+    (z : EuclideanSpace ℝ (IdxMLP dims H D d)) (l : Fin L) :
+    unpackMLPLayers z l = Matrix.of fun r s ↦ z.ofLp (Sum.inr ⟨l, r, s⟩) := by
+  rfl
+
+/-- Legacy-named definitional expansion of `unpackMLPLayers`. -/
 theorem unpackLayers_MLP_def {L H D d : ℕ} {dims : Fin (L + 1) → ℕ}
     (z : EuclideanSpace ℝ (IdxMLP dims H D d)) (l : Fin L) :
-    unpackLayers_MLP z l = Matrix.of fun r s ↦ z.ofLp (Sum.inr ⟨l, r, s⟩) := by
+    unpackMLPLayers z l = Matrix.of fun r s ↦ z.ofLp (Sum.inr ⟨l, r, s⟩) := by
   rfl
 
 /-- Round-trip unpacking of the attention slice from `packMLP`. -/
@@ -555,7 +568,7 @@ theorem unpackLayers_MLP_def {L H D d : ℕ} {dims : Fin (L + 1) → ℕ}
 theorem unpackQKV_MLP_packMLP {L H D d : ℕ} {dims : Fin (L + 1) → ℕ}
     (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_mlp : ∀ l : Fin L, Matrix (Fin (dims l.castSucc)) (Fin (dims l.succ)) ℝ) :
-    unpackQKV_MLP (packMLP W_Q W_K W_V W_mlp) = packParam W_Q W_K W_V := by
+    unpackMLPQKV (packMLP W_Q W_K W_V W_mlp) = packParam W_Q W_K W_V := by
   ext j; rfl
 
 /-- Round-trip unpacking of the MLP layer family from `packMLP`. -/
@@ -563,7 +576,7 @@ theorem unpackQKV_MLP_packMLP {L H D d : ℕ} {dims : Fin (L + 1) → ℕ}
 theorem unpackLayers_MLP_packMLP {L H D d : ℕ} {dims : Fin (L + 1) → ℕ}
     (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_mlp : ∀ l : Fin L, Matrix (Fin (dims l.castSucc)) (Fin (dims l.succ)) ℝ) :
-    unpackLayers_MLP (packMLP W_Q W_K W_V W_mlp) = W_mlp := by
+    unpackMLPLayers (packMLP W_Q W_K W_V W_mlp) = W_mlp := by
   ext l r s; rfl
 
 /-- Subtraction distributes across `packMLP`. -/
@@ -605,73 +618,73 @@ theorem contDiff_mlpLoss {N n H D d L : ℕ} (dims : Fin (L + 1) → ℕ)
     (X : Fin N → Matrix (Fin n) (Fin D) ℝ) (y : Fin N → Matrix (Fin n) (Fin 1) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) :
     ContDiff ℝ 2 (fun z : EuclideanSpace ℝ (IdxMLP dims H D d) ↦
-      mlpLoss dims h0 hL X y (unpackQ (unpackQKV_MLP z)) (unpackK (unpackQKV_MLP z))
-        (unpackV (unpackQKV_MLP z)) W_O (unpackLayers_MLP z)) := by
+      mlpLoss dims h0 hL X y (unpackQ (unpackMLPQKV z)) (unpackK (unpackMLPQKV z))
+        (unpackV (unpackMLPQKV z)) W_O (unpackMLPLayers z)) := by
   let E := EuclideanSpace ℝ (IdxMLP dims H D d)
   have hproj : ∀ idx : IdxMLP dims H D d, ContDiff ℝ 2 (fun z : E ↦ z.ofLp idx) := fun idx ↦
     (PiLp.proj (𝕜 := ℝ) 2 (fun _ : IdxMLP dims H D d ↦ ℝ) idx).contDiff
-  have hQ : ∀ h r s, ContDiff ℝ 2 (fun z : E ↦ unpackQ (unpackQKV_MLP z) h r s) := fun h r s ↦ by
-    simpa [unpackQ_def, unpackQKV_MLP] using hproj (Sum.inl (0, h, r, s))
-  have hK : ∀ h r s, ContDiff ℝ 2 (fun z : E ↦ unpackK (unpackQKV_MLP z) h r s) := fun h r s ↦ by
-    simpa [unpackK_def, unpackQKV_MLP] using hproj (Sum.inl (1, h, r, s))
-  have hV : ∀ h r s, ContDiff ℝ 2 (fun z : E ↦ unpackV (unpackQKV_MLP z) h r s) := fun h r s ↦ by
-    simpa [unpackV_def, unpackQKV_MLP] using hproj (Sum.inl (2, h, r, s))
+  have hQ : ∀ h r s, ContDiff ℝ 2 (fun z : E ↦ unpackQ (unpackMLPQKV z) h r s) := fun h r s ↦ by
+    simpa [unpackQ_def, unpackMLPQKV] using hproj (Sum.inl (0, h, r, s))
+  have hK : ∀ h r s, ContDiff ℝ 2 (fun z : E ↦ unpackK (unpackMLPQKV z) h r s) := fun h r s ↦ by
+    simpa [unpackK_def, unpackMLPQKV] using hproj (Sum.inl (1, h, r, s))
+  have hV : ∀ h r s, ContDiff ℝ 2 (fun z : E ↦ unpackV (unpackMLPQKV z) h r s) := fun h r s ↦ by
+    simpa [unpackV_def, unpackMLPQKV] using hproj (Sum.inl (2, h, r, s))
   have hprod : ∀ (b : ℕ) (hb : b ≤ L) i j,
       ContDiff ℝ 2 (fun z : E ↦
-        mlpProdRange dims (unpackLayers_MLP z) 0 b (Nat.zero_le b) hb i j) := by
+        mlpProdRange dims (unpackMLPLayers z) 0 b (Nat.zero_le b) hb i j) := by
     intro b; induction b with
     | zero =>
         intro hb i j
-        rw [show (fun z : E ↦ mlpProdRange dims (unpackLayers_MLP z) 0 0 (Nat.zero_le 0) hb i j) =
+        rw [show (fun z : E ↦ mlpProdRange dims (unpackMLPLayers z) 0 0 (Nat.zero_le 0) hb i j) =
           fun _ ↦ (1 : Matrix (Fin (dims ⟨0, Nat.zero_lt_succ L⟩))
             (Fin (dims ⟨0, Nat.zero_lt_succ L⟩)) ℝ) i j from
-          funext fun z ↦ congrArg (· i j) (mlpProdRange_self dims (unpackLayers_MLP z) 0 hb)]
+          funext fun z ↦ congrArg (· i j) (mlpProdRange_self dims (unpackMLPLayers z) 0 hb)]
         exact contDiff_const
     | succ k ih =>
         intro hb i j
         have hfun : (fun z : E ↦
-            mlpProdRange dims (unpackLayers_MLP z) 0 (k + 1) (Nat.zero_le _) hb i j) =
-          fun z : E ↦ ∑ r, mlpProdRange dims (unpackLayers_MLP z) 0 k (Nat.zero_le _) (by omega)
-            i r * unpackLayers_MLP z ⟨k, hb⟩ r j := by
+            mlpProdRange dims (unpackMLPLayers z) 0 (k + 1) (Nat.zero_le _) hb i j) =
+          fun z : E ↦ ∑ r, mlpProdRange dims (unpackMLPLayers z) 0 k (Nat.zero_le _) (by omega)
+            i r * unpackMLPLayers z ⟨k, hb⟩ r j := by
           ext z; rw [mlpProdRange_succ _ _ 0 k (Nat.zero_le k) hb, Matrix.mul_apply, mlpLayer_def]
           rfl
         rw [hfun]
         exact ContDiff.sum fun r _ ↦ (ih (by omega) i r).mul (hproj (Sum.inr ⟨⟨k, hb⟩, r, j⟩))
-  have hp : ContDiff ℝ 2 (fun z : E ↦ mlpOutMat dims h0 hL (unpackLayers_MLP z) 0 0) :=
+  have hp : ContDiff ℝ 2 (fun z : E ↦ mlpOutMat dims h0 hL (unpackMLPLayers z) 0 0) :=
     hprod L le_rfl (finCongr h0.symm 0) (finCongr hL.symm 0)
   have hsc : ∀ i h k j, ContDiff ℝ 2 (fun z : E ↦
-      softmaxScore (X i) (unpackQ (unpackQKV_MLP z) h) (unpackK (unpackQKV_MLP z) h) k j) :=
+      softmaxScore (X i) (unpackQ (unpackMLPQKV z) h) (unpackK (unpackMLPQKV z) h) k j) :=
     fun i h k j ↦ by
-      rw [show (fun z : E ↦ softmaxScore (X i) (unpackQ (unpackQKV_MLP z) h)
-          (unpackK (unpackQKV_MLP z) h) k j) = fun z : E ↦ (1 / Real.sqrt d) * ∑ s : Fin d,
-          (∑ r : Fin D, X i k r * unpackQ (unpackQKV_MLP z) h r s) *
-          (∑ r : Fin D, X i j r * unpackK (unpackQKV_MLP z) h r s) from funext fun z ↦ by
+      rw [show (fun z : E ↦ softmaxScore (X i) (unpackQ (unpackMLPQKV z) h)
+          (unpackK (unpackMLPQKV z) h) k j) = fun z : E ↦ (1 / Real.sqrt d) * ∑ s : Fin d,
+          (∑ r : Fin D, X i k r * unpackQ (unpackMLPQKV z) h r s) *
+          (∑ r : Fin D, X i j r * unpackK (unpackMLPQKV z) h r s) from funext fun z ↦ by
         simp only [softmaxScore_apply, Matrix.mul_apply, Matrix.transpose_apply]]
       exact contDiff_const.mul (ContDiff.sum fun s _ ↦
         (ContDiff.sum fun r _ ↦ contDiff_const.mul (hQ h r s)).mul
           (ContDiff.sum fun r _ ↦ contDiff_const.mul (hK h r s)))
   have hker : ∀ i h k j, ContDiff ℝ 2 (fun z : E ↦
-      softmaxKernel (X i) (unpackQ (unpackQKV_MLP z) h) (unpackK (unpackQKV_MLP z) h) k j) :=
+      softmaxKernel (X i) (unpackQ (unpackMLPQKV z) h) (unpackK (unpackMLPQKV z) h) k j) :=
     fun i h k j ↦ by
-      rw [show (fun z : E ↦ softmaxKernel (X i) (unpackQ (unpackQKV_MLP z) h)
-          (unpackK (unpackQKV_MLP z) h) k j) =
-        ((fun z : E ↦ Real.exp (softmaxScore (X i) (unpackQ (unpackQKV_MLP z) h)
-            (unpackK (unpackQKV_MLP z) h) k j)) /
-          (fun z : E ↦ ∑ q : Fin n, Real.exp (softmaxScore (X i) (unpackQ (unpackQKV_MLP z) h)
-            (unpackK (unpackQKV_MLP z) h) k q))) from
+      rw [show (fun z : E ↦ softmaxKernel (X i) (unpackQ (unpackMLPQKV z) h)
+          (unpackK (unpackMLPQKV z) h) k j) =
+        ((fun z : E ↦ Real.exp (softmaxScore (X i) (unpackQ (unpackMLPQKV z) h)
+            (unpackK (unpackMLPQKV z) h) k j)) /
+          (fun z : E ↦ ∑ q : Fin n, Real.exp (softmaxScore (X i) (unpackQ (unpackMLPQKV z) h)
+            (unpackK (unpackMLPQKV z) h) k q))) from
         funext fun z ↦ by rw [Pi.div_apply, softmaxKernel_apply, softmaxMatrix_apply]]
       exact ContDiff.div (Real.contDiff_exp.comp (hsc i h k j))
         (ContDiff.sum fun q _ ↦ Real.contDiff_exp.comp (hsc i h k q))
         fun z ↦ (Finset.sum_pos (fun q _ ↦ Real.exp_pos _) ⟨k, Finset.mem_univ k⟩).ne'
   have hmh : ∀ i k, ContDiff ℝ 2 (fun z : E ↦ softmaxMH (X i)
-      (unpackQ (unpackQKV_MLP z)) (unpackK (unpackQKV_MLP z))
-      (unpackV (unpackQKV_MLP z)) W_O k 0) := fun i k ↦ by
-    have hfun : (fun z : E ↦ softmaxMH (X i) (unpackQ (unpackQKV_MLP z))
-        (unpackK (unpackQKV_MLP z)) (unpackV (unpackQKV_MLP z)) W_O k 0) =
+      (unpackQ (unpackMLPQKV z)) (unpackK (unpackMLPQKV z))
+      (unpackV (unpackMLPQKV z)) W_O k 0) := fun i k ↦ by
+    have hfun : (fun z : E ↦ softmaxMH (X i) (unpackQ (unpackMLPQKV z))
+        (unpackK (unpackMLPQKV z)) (unpackV (unpackMLPQKV z)) W_O k 0) =
       fun z : E ↦ ∑ h : Fin H, ∑ s : Fin d,
         (∑ j : Fin n, ∑ r : Fin D,
-          softmaxKernel (X i) (unpackQ (unpackQKV_MLP z) h) (unpackK (unpackQKV_MLP z) h) k j *
-            X i j r * unpackV (unpackQKV_MLP z) h r s) * headOutput W_O h s 0 := by
+          softmaxKernel (X i) (unpackQ (unpackMLPQKV z) h) (unpackK (unpackMLPQKV z) h) k j *
+            X i j r * unpackV (unpackMLPQKV z) h r s) * headOutput W_O h s 0 := by
       ext z; rw [softmaxMH_def, mhSample_eq_sum_heads, Matrix.sum_apply]
       refine Finset.sum_congr rfl fun h _ ↦ ?_; simp only [Matrix.mul_apply]
       refine Finset.sum_congr rfl fun s _ ↦ congrArg (· * headOutput W_O h s 0) ?_
@@ -679,12 +692,12 @@ theorem contDiff_mlpLoss {N n H D d L : ℕ} (dims : Fin (L + 1) → ℕ)
     rw [hfun]; exact ContDiff.sum fun h _ ↦ ContDiff.sum fun s _ ↦
       (ContDiff.sum fun j _ ↦ ContDiff.sum fun r _ ↦
         ((hker i h k j).mul contDiff_const).mul (hV h r s)).mul contDiff_const
-  have hloss_eq : (fun z : E ↦ mlpLoss dims h0 hL X y (unpackQ (unpackQKV_MLP z))
-      (unpackK (unpackQKV_MLP z)) (unpackV (unpackQKV_MLP z)) W_O (unpackLayers_MLP z)) =
+  have hloss_eq : (fun z : E ↦ mlpLoss dims h0 hL X y (unpackQ (unpackMLPQKV z))
+      (unpackK (unpackMLPQKV z)) (unpackV (unpackMLPQKV z)) W_O (unpackMLPLayers z)) =
     fun z : E ↦ (1 / 2 : ℝ) * ∑ i : Fin N, ∑ k : Fin n,
-      (mlpOutMat dims h0 hL (unpackLayers_MLP z) 0 0 *
-        softmaxMH (X i) (unpackQ (unpackQKV_MLP z)) (unpackK (unpackQKV_MLP z))
-          (unpackV (unpackQKV_MLP z)) W_O k 0 - y i k 0) ^ 2 := by
+      (mlpOutMat dims h0 hL (unpackMLPLayers z) 0 0 *
+        softmaxMH (X i) (unpackQ (unpackMLPQKV z)) (unpackK (unpackMLPQKV z))
+          (unpackV (unpackMLPQKV z)) W_O k 0 - y i k 0) ^ 2 := by
     ext z; rw [mlpLoss_def, softmaxLoss_def]; congr 1
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [softmaxMH_mul_one_by_one, frobNorm_sq]; simp [mlpOutMat]
@@ -697,21 +710,21 @@ theorem gradient_mlpLoss {N n H D d L : ℕ} (dims : Fin (L + 1) → ℕ)
     (h0 : dims 0 = 1) (hL : dims (Fin.last L) = 1)
     (X : Fin N → Matrix (Fin n) (Fin D) ℝ) (y : Fin N → Matrix (Fin n) (Fin 1) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (z : EuclideanSpace ℝ (IdxMLP dims H D d)) :
-    let Q := unpackQ (unpackQKV_MLP z); let K := unpackK (unpackQKV_MLP z)
-    let V := unpackV (unpackQKV_MLP z); let W := unpackLayers_MLP z
+    let Q := unpackQ (unpackMLPQKV z); let K := unpackK (unpackMLPQKV z)
+    let V := unpackV (unpackMLPQKV z); let W := unpackMLPLayers z
     let P := mlpOutMat dims h0 hL W
-    gradient (fun z' ↦ mlpLoss dims h0 hL X y (unpackQ (unpackQKV_MLP z'))
-        (unpackK (unpackQKV_MLP z')) (unpackV (unpackQKV_MLP z')) W_O (unpackLayers_MLP z')) z =
+    gradient (fun z' ↦ mlpLoss dims h0 hL X y (unpackQ (unpackMLPQKV z'))
+        (unpackK (unpackMLPQKV z')) (unpackV (unpackMLPQKV z')) W_O (unpackMLPLayers z')) z =
       packMLP (softmaxGradWQ X y Q K V (W_O * P)) (softmaxGradWK X y Q K V (W_O * P))
         (gradWVBlock (softmaxAttentionKernels X Q K) X y V (W_O * P))
         (mlpGradLayer dims h0 hL X y Q K V W_O W) := by
   classical
   dsimp only
   let F := fun z' : EuclideanSpace ℝ (IdxMLP dims H D d) ↦
-    mlpLoss dims h0 hL X y (unpackQ (unpackQKV_MLP z')) (unpackK (unpackQKV_MLP z'))
-      (unpackV (unpackQKV_MLP z')) W_O (unpackLayers_MLP z')
-  let Q := unpackQ (unpackQKV_MLP z); let K := unpackK (unpackQKV_MLP z)
-  let V := unpackV (unpackQKV_MLP z); let W := unpackLayers_MLP z
+    mlpLoss dims h0 hL X y (unpackQ (unpackMLPQKV z')) (unpackK (unpackMLPQKV z'))
+      (unpackV (unpackMLPQKV z')) W_O (unpackMLPLayers z')
+  let Q := unpackQ (unpackMLPQKV z); let K := unpackK (unpackMLPQKV z)
+  let V := unpackV (unpackMLPQKV z); let W := unpackMLPLayers z
   let P := mlpOutMat dims h0 hL W
   have hdiff : DifferentiableAt ℝ F z :=
     (contDiff_mlpLoss dims h0 hL X y W_O).contDiffAt.differentiableAt (by norm_num)
@@ -735,25 +748,25 @@ theorem gradient_mlpLoss {N n H D d L : ℕ} (dims : Fin (L + 1) → ℕ)
       let Eqkv := EuclideanSpace ℝ (Fin 3 × Fin H × Fin D × Fin d)
       let e_q : Eqkv := EuclideanSpace.single qkv 1
       have hfun : (fun t : ℝ ↦ F (z + t • e)) =
-          fun t : ℝ ↦ softmaxLoss X y (unpackQ (unpackQKV_MLP z + t • e_q))
-            (unpackK (unpackQKV_MLP z + t • e_q)) (unpackV (unpackQKV_MLP z + t • e_q))
+          fun t : ℝ ↦ softmaxLoss X y (unpackQ (unpackMLPQKV z + t • e_q))
+            (unpackK (unpackMLPQKV z + t • e_q)) (unpackV (unpackMLPQKV z + t • e_q))
             (W_O * P) := by
         ext t
-        have hW_eq : unpackLayers_MLP (z + t • e) = W := by
-          ext l r s; simp [unpackLayers_MLP, W, e]
-        have hQKV_eq : unpackQKV_MLP (z + t • e) = unpackQKV_MLP z + t • e_q := by
-          ext j; rw [PiLp.add_apply, PiLp.smul_apply]; simp [unpackQKV_MLP, e, e_q]
+        have hW_eq : unpackMLPLayers (z + t • e) = W := by
+          ext l r s; simp [unpackMLPLayers, W, e]
+        have hQKV_eq : unpackMLPQKV (z + t • e) = unpackMLPQKV z + t • e_q := by
+          ext j; rw [PiLp.add_apply, PiLp.smul_apply]; simp [unpackMLPQKV, e, e_q]
         dsimp only [F]; rw [mlpLoss_def, hW_eq, hQKV_eq]; rfl
       rw [hfun]
-      have hγ : HasDerivAt (fun t : ℝ ↦ unpackQKV_MLP z + t • e_q) e_q 0 := by
-        simpa using ((hasDerivAt_id (0 : ℝ)).smul_const e_q).const_add (unpackQKV_MLP z)
+      have hγ : HasDerivAt (fun t : ℝ ↦ unpackMLPQKV z + t • e_q) e_q 0 := by
+        simpa using ((hasDerivAt_id (0 : ℝ)).smul_const e_q).const_add (unpackMLPQKV z)
       have hdf : HasFDerivAt (fun q' : Eqkv ↦ softmaxLoss X y (unpackQ q') (unpackK q')
           (unpackV q') (W_O * P))
           (InnerProductSpace.toDual ℝ Eqkv
             (packParam (softmaxGradWQ X y Q K V (W_O * P)) (softmaxGradWK X y Q K V (W_O * P))
               (gradWVBlock (softmaxAttentionKernels X Q K) X y V (W_O * P))))
-          (unpackQKV_MLP z + (0 : ℝ) • e_q) := by
-        simpa using (hasGradientAt_softmaxLoss_QKV X y (W_O * P) (unpackQKV_MLP z)).hasFDerivAt
+          (unpackMLPQKV z + (0 : ℝ) • e_q) := by
+        simpa using (hasGradientAt_softmaxLoss_QKV X y (W_O * P) (unpackMLPQKV z)).hasFDerivAt
       have hq := hdf.comp_hasDerivAt 0 hγ
       have hin : (InnerProductSpace.toDual ℝ Eqkv
           (packParam (softmaxGradWQ X y Q K V (W_O * P)) (softmaxGradWK X y Q K V (W_O * P))
@@ -774,11 +787,11 @@ theorem gradient_mlpLoss {N n H D d L : ℕ} (dims : Fin (L + 1) → ℕ)
         id (finCongr hL.symm)
       let p₀ := P 0 0; let c_lrs := A_left 0 r * A_right s 0
       let m := fun i k ↦ softmaxMH (X i) Q K V W_O k 0
-      have hP_t : ∀ t : ℝ, mlpOutMat dims h0 hL (unpackLayers_MLP (z + t • e)) 0 0 =
+      have hP_t : ∀ t : ℝ, mlpOutMat dims h0 hL (unpackMLPLayers (z + t • e)) 0 0 =
           p₀ + t * c_lrs := fun t ↦ by
-        let W_t := unpackLayers_MLP (z + t • e)
+        let W_t := unpackMLPLayers (z + t • e)
         have hW_ne : ∀ l' : Fin L, l' ≠ l → W_t l' = W l' := fun l' hne ↦ by
-          ext r' s'; simp [W_t, W, unpackLayers_MLP, e, hne]
+          ext r' s'; simp [W_t, W, unpackMLPLayers, e, hne]
         have hleft := mlpProdRange_congr dims (W₁ := W_t) (W₂ := W) 0 l.1 (Nat.zero_le _)
           l.isLt.le fun k hk _ hkl ↦ hW_ne ⟨k, hk⟩
             (fun heq ↦ by have : k = l.1 := congrArg Fin.val heq; omega)
@@ -799,9 +812,9 @@ theorem gradient_mlpLoss {N n H D d L : ℕ} (dims : Fin (L + 1) → ℕ)
         have hΔ : ∀ r' s', Δ r' s' = if r' = r₀ ∧ s' = s₀ then t else 0 := fun r' s' ↦ by
           by_cases hr' : r' = r₀
           · subst hr'; by_cases hs' : s' = s₀
-            · subst hs'; simp [Δ, mlpLayer_def, W_t, W, unpackLayers_MLP, e, r₀, s₀]
-            · simp [Δ, mlpLayer_def, W_t, W, unpackLayers_MLP, e, r₀, s₀, hs']
-          · simp [Δ, mlpLayer_def, W_t, W, unpackLayers_MLP, e, r₀, s₀, hr']
+            · subst hs'; simp [Δ, mlpLayer_def, W_t, W, unpackMLPLayers, e, r₀, s₀]
+            · simp [Δ, mlpLayer_def, W_t, W, unpackMLPLayers, e, r₀, s₀, hs']
+          · simp [Δ, mlpLayer_def, W_t, W, unpackMLPLayers, e, r₀, s₀, hr']
         have hsub_val : mlpOutMat dims h0 hL W_t 0 0 - p₀ = t * c_lrs := by
           have h0_eq : mlpOutMat dims h0 hL W_t 0 0 - p₀ = (M_l * Δ * M_r) i₀ j_L := by
             rw [← hsub_mat]; rfl
@@ -824,14 +837,14 @@ theorem gradient_mlpLoss {N n H D d L : ℕ} (dims : Fin (L + 1) → ℕ)
       have hfun : (fun t : ℝ ↦ F (z + t • e)) = fun t : ℝ ↦
           (1 / 2 : ℝ) * ∑ i : Fin N, ∑ k : Fin n, ((p₀ + t * c_lrs) * m i k - y i k 0) ^ 2 := by
         ext t
-        have hQKV_eq : unpackQKV_MLP (z + t • e) = unpackQKV_MLP z := by
-          ext j; simp [unpackQKV_MLP, e]
+        have hQKV_eq : unpackMLPQKV (z + t • e) = unpackMLPQKV z := by
+          ext j; simp [unpackMLPQKV, e]
         dsimp only [F]; rw [mlpLoss_def, hQKV_eq, softmaxLoss_def]
         congr 1; refine Finset.sum_congr rfl fun i _ ↦ ?_
         rw [softmaxMH_mul_one_by_one, frobNorm_sq]
         simp only [Fin.sum_univ_one, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
         refine Finset.sum_congr rfl fun k _ ↦ ?_
-        change (mlpOutMat dims h0 hL (unpackLayers_MLP (z + t • e)) 0 0 * m i k - y i k 0) ^ 2 =
+        change (mlpOutMat dims h0 hL (unpackMLPLayers (z + t • e)) 0 0 * m i k - y i k 0) ^ 2 =
           ((p₀ + t * c_lrs) * m i k - y i k 0) ^ 2
         rw [hP_t t]
       rw [hfun]

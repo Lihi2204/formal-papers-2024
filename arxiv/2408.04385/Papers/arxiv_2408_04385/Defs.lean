@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Dima, Simon Fischer, Jobst Heitzig,
    Joss Oliver, "Non-maximizing policies that fulfill multi-criterion aspirations in
-   expectation", arXiv:2408.04385 (v1), https://arxiv.org/abs/2408.04385, DOI:
+   expectation", arXiv:2408.04385 (v2), https://arxiv.org/abs/2408.04385, DOI:
    https://doi.org/10.1007/978-3-031-73903-3_8. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Data.Fintype.Pigeonhole
 Foundational discrete PMF expectation operators, finite acyclic Markov Decision Process
 environments without scalar rewards, step-bound functions $\ell(s)$ and $\rho(s)$, and
 memory-based, Markovian, and pure Markovian policy carriers, formalizing the first half of
-Section 2 of Dima, Fischer, Heitzig, and Oliver (`arXiv:2408.04385v1`) under standard Lean axioms.
+Section 2 of Dima, Fischer, Heitzig, and Oliver (`arXiv:2408.04385v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Section 2 of Dima, Fischer, Heitzig, and Oliver (`arXiv:2408.04385v1`) under sta
 
 ## Source correspondence
 
-`MAIN.tex` (`arXiv:2408.04385v1`, Section 2, lines 109–160, and
+`MAIN.tex` (`arXiv:2408.04385v2`, Section 2, lines 109–160, and
 Section 5 step-count definitions, line 548):
 - Environment & acyclicity (lines 112–125): `Environment`, `Environment.Step`,
   `Environment.wellFounded_inv_step`, `Environment.wellFounded_step`.

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Justin Lidard, Haimin Hu, Asher Hancock,
    Zixu Zhang, Albert Gimó Contreras, Vikash Modi, Jonathan DeCastro, Deepak Gopinath, Guy
    Rosman, Naomi Ehrich Leonard, María Santos, Jaime Fernández Fisac, "Blending Data-Driven
-   Priors in Dynamic Games", arXiv:2402.14174 (v1), https://arxiv.org/abs/2402.14174. Original
+   Priors in Dynamic Games", arXiv:2402.14174 (v3), https://arxiv.org/abs/2402.14174. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ KL-to-differential-entropy decomposition, coupled Maximum-Entropy / Exploratory 
 Equilibrium (*MaxEnt / ECE*) Riccati recursion, positive-semidefinite/definite invariants, and the
 infinite-covariance singular-value limit $\sigma_{\min}(\tilde{\Sigma}_t^i) \to \infty$
 (Corollary 1, `subtex/formulation.tex`, lines 522–530) for Lidard et al., *Blending Data-Driven
-Priors in Dynamic Games* (`arXiv:2402.14174v1`).
+Priors in Dynamic Games* (`arXiv:2402.14174v3`).
 
 ## Main declarations
 
@@ -44,7 +44,10 @@ Priors in Dynamic Games* (`arXiv:2402.14174v1`).
   `Papers.arxiv_2402_14174.posDef_maxEntRiccatiCov`: PSD and PD invariants along the recursion.
 * `Papers.arxiv_2402_14174.closedLoopGameWithRef`,
   `Papers.arxiv_2402_14174.closedLoop_tendsto_maxEnt_of_tendsto_minSingularValue`,
-  `Papers.arxiv_2402_14174.openLoop_tendsto_maxEnt_of_tendsto_minSingularValue`: Corollary 1.
+  `Papers.arxiv_2402_14174.openLoop_tendsto_maxEnt_of_tendsto_minSingularValue`,
+  `Papers.arxiv_2402_14174.closedLoop_tendsto_maxEnt_fixedRef_of_tendsto_minSingularValue`,
+  `Papers.arxiv_2402_14174.openLoop_tendsto_maxEnt_fixedRef_of_tendsto_minSingularValue`:
+  Corollary 1 (both varying-reference and fixed-reference formulations).
 
 ## Source correspondence
 
@@ -52,13 +55,20 @@ Priors in Dynamic Games* (`arXiv:2402.14174v1`).
   * Lines 522–530 (Corollary 1, Reduction to the MaxEnt Game):
     `klDiv_gaussian_eq_neg_multivariateDiffEntropy_add`,
     `closedLoop_tendsto_maxEnt_of_tendsto_minSingularValue`,
-    `openLoop_tendsto_maxEnt_of_tendsto_minSingularValue`.
+    `openLoop_tendsto_maxEnt_of_tendsto_minSingularValue`,
+    `closedLoop_tendsto_maxEnt_fixedRef_of_tendsto_minSingularValue`,
+    `openLoop_tendsto_maxEnt_fixedRef_of_tendsto_minSingularValue`.
 
 ## Formalization Notes
 
-None in this module (the stagewise coupled MaxEnt Riccati unique-solvability assumption is made
-explicit via `ClosedLoopKLLQGGame.HasUniqueMaxEntRiccatiSolution`, mirroring
-`ClosedLoopKLLQGGame.HasUniqueRiccatiSolution` for Theorem 1).
+* The stagewise coupled MaxEnt Riccati unique-solvability assumption is made explicit via
+  `ClosedLoopKLLQGGame.HasUniqueMaxEntRiccatiSolution`, mirroring
+  `ClosedLoopKLLQGGame.HasUniqueRiccatiSolution` for Theorem 1.
+* When the reference mean/gain/offset are fixed while $\sigma_{\min}(\tilde{\Sigma}_t^i) \to \infty$
+  (`closedLoop_tendsto_maxEnt_fixedRef_of_tendsto_minSingularValue` and
+  `openLoop_tendsto_maxEnt_fixedRef_of_tendsto_minSingularValue`), only `PosDef` and
+  `σ_min(refCov) → ∞` are needed; when the reference mean/gain/offset also vary along the filter,
+  vanishing precision-weighted drift is mathematically required.
 -/
 
 public section
@@ -795,6 +805,77 @@ theorem openLoop_tendsto_maxEnt_of_tendsto_minSingularValue
     (fun _ _ ↦ by simpa using tendsto_const_nhds)
     (fun i t ↦ by simpa using (hOff i t).neg)
     (fun _ _ ↦ by simpa using tendsto_const_nhds)
+
+/-- **Corollary 1 (Closed-loop MaxEnt / ECE limit with fixed reference gains/offsets)**:
+specializes `closedLoop_tendsto_maxEnt_of_tendsto_minSingularValue` to fixed `(Glim.refGain,
+Glim.refOffset)` as $\sigma_{\min}(\tilde{\Sigma}_t^i) \to \infty$, discharging all
+precision-weighted drift limits automatically via
+`inv_tendsto_zero_of_tendsto_minSingularValue`. -/
+theorem closedLoop_tendsto_maxEnt_fixedRef_of_tendsto_minSingularValue
+    {F : Filter α} {Glim : ClosedLoopKLLQGGame ι T nx m} (hGlim : Glim.WellPosed)
+    (hME : Glim.HasUniqueMaxEntRiccatiSolution)
+    (refCov : α → ∀ i, Fin (T + 1) → Matrix (m i) (m i) ℝ)
+    (hcov_pd : ∀ k i t, (refCov k i t).PosDef)
+    (hσ : ∀ i t, Tendsto (fun k ↦ (refCov k i t).minSingularValue) F atTop) :
+    let Gseq := fun k ↦ closedLoopGameWithRef Glim Glim.refGain Glim.refOffset (refCov k)
+    (∀ᶠ k in F, (Gseq k).HasUniqueRiccatiSolution) ∧
+    (∀ s i, Tendsto (fun k ↦ riccatiZ (Gseq k) s i) F (𝓝 (maxEntRiccatiZ Glim s i))) ∧
+    (∀ s i, Tendsto (fun k ↦ riccatiz (Gseq k) s i) F (𝓝 (maxEntRiccatiz Glim s i))) ∧
+    (∀ t i, Tendsto (fun k ↦ riccatiGain (Gseq k) t i) F (𝓝 (maxEntRiccatiGain Glim t i))) ∧
+    (∀ t i, Tendsto (fun k ↦ riccatiOffset (Gseq k) t i) F (𝓝 (maxEntRiccatiOffset Glim t i))) ∧
+    (∀ t i, Tendsto (fun k ↦ riccatiCov (Gseq k) t i) F (𝓝 (maxEntRiccatiCov Glim t i))) ∧
+    (∀ i t x, Tendsto (fun k ↦ (riccatiPolicy (Gseq k) i t x).toProbabilityMeasure) F
+      (𝓝 ((maxEntRiccatiPolicy Glim i t x).toProbabilityMeasure))) := by
+  have hGseq : ∀ k, (closedLoopGameWithRef Glim Glim.refGain Glim.refOffset
+      (refCov k)).WellPosed := fun k ↦ { hGlim with refCov_pd := hcov_pd k }
+  have hInv : ∀ i t, Tendsto (fun k ↦ (refCov k i t)⁻¹) F (𝓝 0) :=
+    fun i t ↦ inv_tendsto_zero_of_tendsto_minSingularValue (hσ i t)
+  exact closedLoop_tendsto_maxEnt_of_tendsto_minSingularValue hGlim hME
+    (fun _ ↦ Glim.refGain) (fun _ ↦ Glim.refOffset) refCov hGseq hσ
+    (fun i t ↦ by
+      simpa only [Matrix.zero_mul] using tendsto_matrix_mul (hInv i t)
+        (tendsto_const_nhds (x := Glim.refGain i t)))
+    (fun i t ↦ by
+      simpa only [Matrix.mul_zero, Matrix.zero_mul] using
+        tendsto_matrix_mul (tendsto_matrix_mul (tendsto_const_nhds (x := (Glim.refGain i t)ᵀ))
+          (hInv i t)) (tendsto_const_nhds (x := Glim.refGain i t)))
+    (fun i t ↦ by
+      simpa only [map_zero, LinearMap.zero_apply] using
+        tendsto_toEuclideanLin_apply (x := Glim.refOffset i t) (hInv i t))
+    (fun i t ↦ by
+      simpa only [Matrix.mul_zero, map_zero, LinearMap.zero_apply] using
+        tendsto_toEuclideanLin_apply (x := Glim.refOffset i t)
+          (tendsto_matrix_mul (tendsto_const_nhds (x := (Glim.refGain i t)ᵀ)) (hInv i t)))
+
+/-- **Corollary 1 (Open-loop MaxEnt / ECE limit with fixed reference means)**: specializes
+`openLoop_tendsto_maxEnt_of_tendsto_minSingularValue` to fixed `Glim.refMean` as
+$\sigma_{\min}(\tilde{\Sigma}_t^i) \to \infty$. -/
+theorem openLoop_tendsto_maxEnt_fixedRef_of_tendsto_minSingularValue
+    {F : Filter α} {Glim : KLLQGGame ι T nx m} (hGlim : Glim.WellPosed)
+    (hME : Glim.toClosedLoop.HasUniqueMaxEntRiccatiSolution)
+    (refCov : α → ∀ i, Fin (T + 1) → Matrix (m i) (m i) ℝ)
+    (hcov_pd : ∀ k i t, (refCov k i t).PosDef)
+    (hσ : ∀ i t, Tendsto (fun k ↦ (refCov k i t).minSingularValue) F atTop) :
+    let Gseq := fun k ↦ closedLoopGameWithRef Glim.toClosedLoop (fun _ _ ↦ 0)
+      (fun i t ↦ -Glim.refMean i t) (refCov k)
+    (∀ᶠ k in F, (Gseq k).HasUniqueRiccatiSolution) ∧
+    (∀ s i, Tendsto (fun k ↦ riccatiZ (Gseq k) s i) F
+      (𝓝 (maxEntRiccatiZ Glim.toClosedLoop s i))) ∧
+    (∀ s i, Tendsto (fun k ↦ riccatiz (Gseq k) s i) F
+      (𝓝 (maxEntRiccatiz Glim.toClosedLoop s i))) ∧
+    (∀ t i, Tendsto (fun k ↦ riccatiGain (Gseq k) t i) F
+      (𝓝 (maxEntRiccatiGain Glim.toClosedLoop t i))) ∧
+    (∀ t i, Tendsto (fun k ↦ riccatiOffset (Gseq k) t i) F
+      (𝓝 (maxEntRiccatiOffset Glim.toClosedLoop t i))) ∧
+    (∀ t i, Tendsto (fun k ↦ riccatiCov (Gseq k) t i) F
+      (𝓝 (maxEntRiccatiCov Glim.toClosedLoop t i))) ∧
+    (∀ i t x, Tendsto (fun k ↦ (riccatiPolicy (Gseq k) i t x).toProbabilityMeasure) F
+      (𝓝 ((maxEntRiccatiPolicy Glim.toClosedLoop i t x).toProbabilityMeasure))) :=
+  openLoop_tendsto_maxEnt_of_tendsto_minSingularValue hGlim hME (fun _ ↦ Glim.refMean) refCov
+    (fun k ↦ { hGlim.toClosedLoop with refCov_pd := hcov_pd k }) hσ
+    (fun i t ↦ by
+      simpa using tendsto_toEuclideanLin_apply (x := Glim.refMean i t)
+        (inv_tendsto_zero_of_tendsto_minSingularValue (hσ i t)))
 
 end MaxEntLimit
 

@@ -36,9 +36,8 @@ standard Lean axioms.
 ## Source correspondence
 
 - `PNMLB.tex` (`arXiv:2404.17250v1`):
-  - Theorem 1.1 (`\label{thm1}`, lines 187–193) and Section 3 (`\label{proofthm1}`, lines
-    313–461, equations `\eqref{final1}`, `\eqref{meas bad set}`, `\eqref{Rt}`, `\eqref{kappa1}`,
-    `\eqref{M2M1I2I1}`, `\eqref{final4}`, `\eqref{final6}`, `\eqref{kappa2}`).
+  - Theorem 1.1 (lines 187–193) and Section 3 (lines 313–461, Eqs. (3.1), (3.2), (3.4), (3.9),
+    (3.10), (3.11), (3.13), and (3.14)).
 
 ## Formalization Notes
 
@@ -338,7 +337,7 @@ theorem isZeroFreeRectZeta_of_not_mem_badSetZeta {A β T t : ℝ} (_hβ0 : 0 < �
     exact ⟨by linarith, by linarith⟩
   exact ht_good (Set.mem_iUnion₂.mpr ⟨s, hs_mem, ht_icc⟩)
 
-/-- Measure bound `\label{meas bad set}` via Huxley's zero-density estimate: for fixed `A > 0`
+/-- Measure bound (Eq. (3.2)) via Huxley's zero-density estimate: for fixed `A > 0`
 and all sufficiently large `T`, `volume (badSetZeta A T) ≤ ENNReal.ofReal (T ^ (2/5))`. -/
 theorem exists_volume_badSetZeta_le {A : ℝ} (hA : 0 < A) :
     ∃ T₀ : ℝ, Real.exp (Real.exp (Real.exp 1)) ≤ T₀ ∧
@@ -541,7 +540,7 @@ theorem div_sub_div_ge_of_perturbation
     nlinarith
   exact hstep2.trans hstep1
 
-/-- **Theorem 1.1 (`\label{thm1}`, existential form)**: for every `A > 0` and `β ∈ (0, 1)`, there
+/-- **Theorem 1.1 (existential form)**: for every `A > 0` and `β ∈ (0, 1)`, there
 exist `C > 0` and `T₀` such that for all `T ≥ T₀`, there exists `t ∈ [T^β, T]` satisfying
 `-Re(ζ'/ζ(σ_A(T) + it)) ≥ ((e^A - 1)/A) log_2 T - C * (log_2 T / log_3 T)`. -/
 theorem exists_neg_re_logDeriv_riemannZeta_ge_near_one
@@ -1142,7 +1141,7 @@ theorem exists_neg_re_logDeriv_riemannZeta_ge_near_one
           linarith only [h1]
   exact ⟨t, ht_icc, hfinal⟩
 
-/-- **Theorem 1.1 (`\label{thm1}`, `sSup` real-part form)**: for every `A > 0` and `β ∈ (0, 1)`,
+/-- **Theorem 1.1 (`sSup` real-part form)**: for every `A > 0` and `β ∈ (0, 1)`,
 there exist `C > 0` and `T₀` such that for all `T ≥ T₀`,
 `sSup { -Re(ζ'/ζ(σ_A(T) + it)) | t ∈ [T^β, T] } ≥ ((e^A - 1)/A) log_2 T - C * (log_2 T / log_3 T)`.
 -/
@@ -1163,7 +1162,7 @@ theorem sSup_neg_re_logDeriv_riemannZeta_ge_near_one
     (sigmaNearOneZeta A T) hTβ_pos (ht.1.trans ht.2)
   exact hbound.trans (le_csSup hbdd ⟨t, ht, rfl⟩)
 
-/-- **Theorem 1.1 (`\label{thm1}`, modulus existential form)**: for every `A > 0` and `β ∈ (0, 1)`,
+/-- **Theorem 1.1 (modulus existential form)**: for every `A > 0` and `β ∈ (0, 1)`,
 there exist `C > 0` and `T₀` such that for all `T ≥ T₀`, there exists `t ∈ [T^β, T]` with
 `‖ζ'/ζ(σ_A(T) + it)‖ ≥ ((e^A - 1)/A) log_2 T - C * (log_2 T / log_3 T)`. -/
 theorem exists_norm_logDeriv_riemannZeta_ge_near_one

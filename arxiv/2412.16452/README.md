@@ -1,5 +1,7 @@
 # Sharp Results for Hypothesis Testing with Risk-Sensitive Agents (`arXiv:2412.16452v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Sharp Results for Hypothesis Testing with Risk-Sensitive Agents* by Flora
 C. Shi, Stephen Bates, and Martin J. Wainwright (`arXiv:2412.16452v1`), proved entirely **under
 standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
@@ -59,7 +61,6 @@ formalisms:
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers/arxiv_2412_16452.lean` | Umbrella module re-exporting all paper modules |
 | `Papers/arxiv_2412_16452/Defs.lean` | Section 2 partitions, mixture priors, CRRA utilities, opt-in, Bayes FDR |
 | `Papers/arxiv_2412_16452/StochasticAndComposite.lean` | FSD monotonicity, composite gains, linear decomposition, `fdrCurve` |
 | `Papers/arxiv_2412_16452/PriorElicitationAndFDR.lean` | `priorNullBound`, `logBoundPhi`, Proposition 1, Theorem 1 |
@@ -71,11 +72,14 @@ formalisms:
 
 ## Formalization Notes
 
-The following four statement refinements were identified when formalizing `arXiv:2412.16452v1`
-(`main.tex`). Each item is verified by a counterexample theorem
+The following statement refinements were identified when formalizing `arXiv:2412.16452v1`
+(`main.tex`). The four counterexample-backed items below are verified by theorems
 proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on genuine
 models satisfying all standing Section 2–3 hypotheses in `Papers/arxiv_2412_16452/Errata.lean`,
-together with the corresponding sharp theorem and all downstream results.
+together with the corresponding sharp theorem and all downstream results. In addition, the main
+utility-based results assume almost-surely non-negative rewards (`0 ≤ R` a.e.) in place of
+`HasNonDominatingCost` alone so that `W₀ + R - C ≥ W₀ - C` stays within the utility domain
+`[W₀ - C, ∞)` (required for CRRA positivity and `Δ_j ≥ 0`).
 
 1. **Composite prior-regime factorization in Proposition 1 and Theorem 1 (Appendix A.1,
    Proposition 1, and Theorem 1; `arXiv:2412.16452v1`)**:
@@ -100,10 +104,9 @@ together with the corresponding sharp theorem and all downstream results.
      include `HasUncorrelatedRegimeGain` on $\mathbb{Q}_0$ and $\mathbb{Q}_1$ (which holds
      automatically on singleton or constant-gain regimes, such as simple-vs.-simple tests or
      risk-neutral constant-reward models). By contrast, Corollary 2 holds
-     without `HasUncorrelatedRegimeGain` whenever $\tau < \kappa$ and $\tau \bar\Delta_0 \le
-     \Delta^{\mathrm{deny}}$ because pointwise Jensen bounds $\Delta_\theta \le \bar\Delta_j$ yield
-     $\bar\gamma_j(\tau) \le \bar\beta_j(\tau)\bar\Delta_j$, so `corPosNull` and
-     `corPosNull_sSup` do not assume `HasUncorrelatedRegimeGain`.
+     without `HasUncorrelatedRegimeGain` whenever $\tau < \kappa$ because pointwise Jensen bounds
+     $\Delta_\theta \le \bar\Delta_j$ yield $\bar\gamma_j(\tau) \le \bar\beta_j(\tau)\bar\Delta_j$,
+     so `corPosNull` and `corPosNull_sSup` do not assume `HasUncorrelatedRegimeGain`.
 
 2. **Threshold range for Bound `(II)` in Corollary 1 (Corollary 1 and Equation (8);
    `arXiv:2412.16452v1`)**:
@@ -135,17 +138,20 @@ together with the corresponding sharp theorem and all downstream results.
      `thmStaircase` / `thmStaircase_strictMono` include `hideal` at $\tau_0$ (which propagates by
      monotonicity to all $\tau_i$).
 
-4. **Envelope separation and truncation boundary in Corollary 2 and Proposition 1(II)
-   (Corollary 2 and Proposition 1(II); `arXiv:2412.16452v1`)**:
+4. **Envelope separation in Corollary 2 and Proposition 1(II) (Corollary 2 and Proposition 1(II);
+   `arXiv:2412.16452v1`)**:
    Corollary 2 and Proposition 1(II) retain the assumption $\bar\beta_0(\tau) <
-   \Delta^{\mathrm{deny}} / \Delta_0$ rather than the conservative hypotheses $\tau < \kappa(\tau)$
-   and $\tau \bar\Delta_0 \le \Delta^{\mathrm{deny}}$. When $\bar\beta_0(\tau)\Delta_0 <
-   \Delta^{\mathrm{deny}}$ holds alongside $\kappa(\tau) < \tau$ and $\tau \bar\Delta_0 >
-   \Delta^{\mathrm{deny}}$, both `knownBetaBound τ κ Δ̄₀ Δ̄₁ Δ^deny` and
-   `priorNullBound τ κ Δ₀ Δ₁ Δ^deny` become negative while `bayesFDR > 0` and $q_0 > 0$.
+   \Delta^{\mathrm{deny}} / \Delta_0$ without requiring the envelope separation $\tau <
+   \kappa(\tau)$ (respectively $\tau \Delta_0 < \kappa(\tau) \Delta_1$). When
+   $\bar\beta_0(\tau)\Delta_0 < \Delta^{\mathrm{deny}}$ holds alongside $\kappa(\tau) < \tau$,
+   both `knownBetaBound τ κ Δ̄₀ Δ̄₁ Δ^deny` and `priorNullBound τ κ Δ₀ Δ₁ Δ^deny` become
+   negative while `bayesFDR > 0` and $q_0 > 0$.
    - *Counterexample*: `Papers.arxiv_2412_16452.erratum_corPosNull_kappa_lt_tau_counterexample`
      gives a simple-vs.-simple model with $C = 1$, $R = 2$, $\tau = 4/5$, $\kappa = 3/5$,
      $\beta_0 = 1/10$, $\beta_1 = 3/5$, and $q_0 = 1/10$ where `OptsIn` holds, yet
      `knownBetaBound` $= -4/5 < 1/55 =$ `bayesFDR` and `priorNullBound` $= -1/2 < 1/10 = q_0$.
-   - *Sharp formalization*: `corPosNull`, `corPosNull_sSup`, and `propPriorElicit_partTwo`
-     explicitly require $\tau < \kappa$ and $\tau \bar\Delta_0 \le \Delta^{\mathrm{deny}}$.
+   - *Sharp formalization*: `corPosNull` and `corPosNull_sSup` require only $\tau < \kappa$, and
+     `propPriorElicit_partTwo` requires $\tau \Delta_0 < \kappa \Delta_1$ together with
+     $\bar\beta_0(\tau) \Delta_0 \le \Delta^{\mathrm{deny}}$ to chain `q₀ ≤ (I) ≤ (II)` (when
+     $\tau \Delta_0 > \Delta^{\mathrm{deny}}$ under envelope separation, both conservative bounds
+     exceed $1$ and hold automatically).

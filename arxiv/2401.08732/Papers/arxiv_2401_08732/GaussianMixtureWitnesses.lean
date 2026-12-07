@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Linfeng Ye, Shayan Mohajer Hamidi, Renhao
    Tan, En-Hui Yang, "Bayes Conditional Distribution Estimation for Knowledge Distillation Based
-   on Conditional Mutual Information", arXiv:2401.08732 (v1), https://arxiv.org/abs/2401.08732v1.
+   on Conditional Mutual Information", arXiv:2401.08732 (v2), https://arxiv.org/abs/2401.08732v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 # Non-Vacuity and Strictness Witnesses for Feature Data Processing
 
 Explicit finite and continuous Euclidean Gaussian-mixture witnesses demonstrating non-vacuity and
-strict data-processing gap in `arXiv:2401.08732v1`, formalized under standard Lean axioms.
+strict data-processing gap in `arXiv:2401.08732v2`, formalized under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ strict data-processing gap in `arXiv:2401.08732v1`, formalized under standard Le
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2401.08732v1`): Section 3.2
+In `main.tex` (`arXiv:2401.08732v2`): Section 3.2
 (`main.tex:161-165`), Section 5, `\label{eq:prop}` (`main.tex:358-360`), Appendix A.5
 (`\label{app:prop}`, `main.tex:677-696`), and Appendix A.6 (`\label{app:synthetic}`,
 `main.tex:710-713`).

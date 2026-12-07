@@ -22,7 +22,7 @@ import PaperLib.Analysis.AnalyticOMinimality.DefinableCalculus
 # Continuous Semialgebraic Functions, Radical Reduction, and Łojasiewicz Divisibility
 
 This module formalizes the real-algebraic theory of the ring $R$ of continuous semialgebraic
-functions $f : \mathbb{R}^n \to \mathbb{R}$ required in Section 4 of Guram Bezhanishvili, James
+functions $f : \mathbb{R}^n \to \mathbb{R}$ required in Section 5 of Guram Bezhanishvili, James
 Madden, M. Andrew Moshier, Marcus Tressl, and Joanne Walters-Wayland, *Subfitness in distributive
 (semi)lattices* (`subfit.tex`, `arXiv:2404.06071`).
 
@@ -86,25 +86,25 @@ maximal-ideal points in `PrimeSpectrum`.
 ## Source correspondence
 
 - `subfit.tex`:
-  - Section 4 (`subfit.tex:979–980`): the ring $R$ of continuous semialgebraic functions
+  - Section 5 (`subfit.tex:979–980`): the ring $R$ of continuous semialgebraic functions
     $f : \mathbb{R}^n \to \mathbb{R}$ whose graphs are first-order definable in the field
     $\mathbb{R}$ corresponds to `ContinuousMap.IsSemialgebraicFun`,
     `ContinuousMap.isSemialgebraicFun_iff_isSemialgebraic_graph`,
     `ContinuousMap.isSemialgebraicFun_iff_definable_ring_graph`,
     `ContinuousMap.semialgebraicSubring`, `ContinuousMap.semialgebraicEuclideanSubring`, and
     `ContinuousMap.semialgebraicEuclideanRingEquiv`.
-  - Section 4 (`subfit.tex:982–983`): continuous extension of $f_i^3 / (f_1^2 + \dots + f_k^2)$
+  - Section 5 (`subfit.tex:982–983`): continuous extension of $f_i^3 / (f_1^2 + \dots + f_k^2)$
     through $0$ and reduction of the radical of $(f_1, \dots, f_k)$ to the radical ideal generated
     by $f_1^2 + \dots + f_k^2$ correspond to `ContinuousMap.cubeDivSumSq`,
     `ContinuousMap.pow_three_eq_cubeDivSumSq_mul_sum_sq`,
     `ContinuousMap.exists_cube_eq_mul_sum_sq`,
     `ContinuousMap.radical_span_range_eq_radical_span_sum_sq`, and
     `ContinuousMap.exists_radical_eq_radical_span_singleton`.
-  - Section 4 (`subfit.tex:984–985`): Łojasiewicz inequality and divisibility contrapositive in $R$
+  - Section 5 (`subfit.tex:984–985`): Łojasiewicz inequality and divisibility contrapositive in $R$
     correspond to `ContinuousMap.exists_pos_pow_eq_mul_of_setOf_eq_zero_subset`,
     `ContinuousMap.exists_pow_eq_mul_of_setOf_eq_zero_subset`, and
     `ContinuousMap.exists_lojasiewicz_inequality_of_isCompact`.
-  - Section 4 (`subfit.tex:985–987`): evaluation homomorphism $e : R \to \mathbb{R}$ at
+  - Section 5 (`subfit.tex:985–987`): evaluation homomorphism $e : R \to \mathbb{R}$ at
     $a \in \mathbb{R}^n$ with image $\mathbb{R}$, maximal kernel $\mathfrak{m}$, and membership in
     $C = \{\mathfrak{p} \in \mathrm{Spec}(R) \mid f \in \mathfrak{p},\ g \notin \mathfrak{p}\}$
     correspond to `ContinuousMap.semialgebraicEvalRingHom`,
@@ -120,7 +120,7 @@ maximal-ideal points in `PrimeSpectrum`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_06071
 
@@ -133,7 +133,7 @@ open Real (OMinimalStructure semialgebraicOMinimalStructure)
 
 /-- A continuous function `f : C(Fin n → ℝ, ℝ)` is *semialgebraic* if it is globally definable on
 `Set.univ` in `Real.semialgebraicOMinimalStructure`. -/
-def IsSemialgebraicFun {n : ℕ} (f : C(Fin n → ℝ, ℝ)) : Prop :=
+@[expose] def IsSemialgebraicFun {n : ℕ} (f : C(Fin n → ℝ, ℝ)) : Prop :=
   semialgebraicOMinimalStructure.IsDefinableFun Set.univ f
 
 /-- Definitional unfolding of `ContinuousMap.IsSemialgebraicFun`. -/
@@ -215,7 +215,7 @@ theorem abs {n : ℕ} {f : C(Fin n → ℝ, ℝ)} (hf : IsSemialgebraicFun f) :
 end IsSemialgebraicFun
 
 /-- The subring of continuous semialgebraic functions inside `C(Fin n → ℝ, ℝ)`. -/
-def semialgebraicSubring (n : ℕ) : Subring C(Fin n → ℝ, ℝ) where
+@[expose] def semialgebraicSubring (n : ℕ) : Subring C(Fin n → ℝ, ℝ) where
   carrier := {f : C(Fin n → ℝ, ℝ) | IsSemialgebraicFun f}
   mul_mem' hf hg := hf.mul hg
   one_mem' := IsSemialgebraicFun.one n
@@ -249,7 +249,7 @@ theorem coord_mem_semialgebraicSubring {n : ℕ} (i : Fin n) :
 
 /-- The canonical ring homomorphism evaluating each polynomial `P : MvPolynomial (Fin n) ℝ` as a
 continuous semialgebraic function in `ContinuousMap.semialgebraicSubring n`. -/
-def mvPolynomialToSemialgebraicSubring (n : ℕ) :
+@[expose] def mvPolynomialToSemialgebraicSubring (n : ℕ) :
     MvPolynomial (Fin n) ℝ →+* ↥(semialgebraicSubring n) :=
   MvPolynomial.eval₂Hom
     { toFun := fun r ↦ ⟨ContinuousMap.const (Fin n → ℝ) r, const_mem_semialgebraicSubring n r⟩
@@ -296,7 +296,7 @@ theorem semialgebraicSubring_one_lt_top :
 
 /-- The subring of continuous semialgebraic functions on `EuclideanSpace ℝ (Fin n)`, defined by
 pulling back along `(EuclideanSpace.equiv (Fin n) ℝ).symm`. -/
-def semialgebraicEuclideanSubring (n : ℕ) : Subring C(EuclideanSpace ℝ (Fin n), ℝ) where
+@[expose] def semialgebraicEuclideanSubring (n : ℕ) : Subring C(EuclideanSpace ℝ (Fin n), ℝ) where
   carrier := {g : C(EuclideanSpace ℝ (Fin n), ℝ) |
     IsSemialgebraicFun
       (g.comp ⟨(EuclideanSpace.equiv (Fin n) ℝ).symm,
@@ -322,7 +322,7 @@ lemma mem_semialgebraicEuclideanSubring_iff {n : ℕ} {g : C(EuclideanSpace ℝ 
 /-- Canonical ring isomorphism between `ContinuousMap.semialgebraicSubring n` and
 `ContinuousMap.semialgebraicEuclideanSubring n` induced by
 `EuclideanSpace.equiv (Fin n) ℝ : EuclideanSpace ℝ (Fin n) ≃L[ℝ] (Fin n → ℝ)`. -/
-noncomputable def semialgebraicEuclideanRingEquiv (n : ℕ) :
+@[expose] noncomputable def semialgebraicEuclideanRingEquiv (n : ℕ) :
     ↥(semialgebraicSubring n) ≃+* ↥(semialgebraicEuclideanSubring n) where
   toFun f := ⟨(f : C(Fin n → ℝ, ℝ)).comp
       ⟨EuclideanSpace.equiv (Fin n) ℝ, (EuclideanSpace.equiv (Fin n) ℝ).continuous⟩, by
@@ -370,7 +370,8 @@ lemma semialgebraicEuclideanRingEquiv_symm_apply {n : ℕ}
 
 /-- The evaluation ring homomorphism `f ↦ f a` on `ContinuousMap.semialgebraicSubring n` at a point
 `a : Fin n → ℝ`. -/
-def semialgebraicEvalRingHom {n : ℕ} (a : Fin n → ℝ) : ↥(semialgebraicSubring n) →+* ℝ where
+@[expose] def semialgebraicEvalRingHom {n : ℕ} (a : Fin n → ℝ) :
+    ↥(semialgebraicSubring n) →+* ℝ where
   toFun f := (f : C(Fin n → ℝ, ℝ)) a
   map_one' := rfl
   map_mul' _ _ := rfl
@@ -400,7 +401,7 @@ theorem isMaximal_ker_semialgebraicEvalRingHom {n : ℕ} (a : Fin n → ℝ) :
 
 /-- The point-evaluation maximal ideal `ker (semialgebraicEvalRingHom a)` packaged as an element of
 `PrimeSpectrum ↥(ContinuousMap.semialgebraicSubring n)`. -/
-def semialgebraicPointPrime {n : ℕ} (a : Fin n → ℝ) :
+@[expose] def semialgebraicPointPrime {n : ℕ} (a : Fin n → ℝ) :
     PrimeSpectrum ↥(semialgebraicSubring n) :=
   ⟨RingHom.ker (semialgebraicEvalRingHom a), (isMaximal_ker_semialgebraicEvalRingHom a).isPrime⟩
 

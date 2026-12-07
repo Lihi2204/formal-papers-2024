@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2406.14260v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of **On exact systems $\{t^{\alpha}\cdot e^{2\pi i nt}\}_{n\in\mathbb{Z}\setminus A}$ in $L^2 (0,1)$ which are not Schauder Bases and their generalizations** by Elias Zikkos (`arXiv:2406.14260v1`).
 
 ## Formalization Notes

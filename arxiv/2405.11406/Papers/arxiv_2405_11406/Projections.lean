@@ -33,27 +33,33 @@ Neural Controller"*), under standard Lean axioms.
   `derivativeOperator_approxExpStableProj_le`, `derivativeOperator_approxSafetyProj_ge`,
   `approxExpStableProj_isUniformProjMinimizer`, `approxSafetyProj_isUniformProjMinimizer`,
   `approxExpStableProj_zero_eq_zero`, `approxSafetyProj_zero_eq_zero`,
-  `safetyResidual_neg_at_equilibrium_on`, `safetyResidual_neg_at_equilibrium`.
+  `safetyResidual_neg_at_equilibrium_on`, `safetyResidual_neg_at_equilibrium`,
+  `itoApproxSafetyProj_eq_approxSafetyProj_of_tangent`,
+  `itoSafetyResidual_itoApproxSafetyProj_le`, `itoApproxSafetyProj_zero_eq_zero`.
 - **Sharp compact-set controller membership**: `approxExpStableProj_mem_expStableControllers`,
+  `approxExpStableProj_mem_expStableControllers_of_c2_lipHess`,
   `approxExpStableProj_mem_expStableControllers_of_active_grad_ne_zero`,
-  `approxSafetyProj_mem_safeControllerSet`.
+  `approxSafetyProj_mem_safeControllerSet_of_nhds`,
+  `approxSafetyProj_mem_safeControllerSet_of_c2_lipHess`,
+  `approxSafetyProj_mem_safeControllerSet`,
+  `itoApproxSafetyProj_lipschitzOnWith_of_c2_lipHess`, `itoApproxSafetyProj_lipschitzOnWith`.
 
 ## Source correspondence
 Anchored to `main.tex` (`arXiv:2405.11406v1`): Sections 3.2 and 4.2
-(`\label{st proj}`, `\label{thm2}`, `\label{sa proj}`, `\label{thm4}`) and Appendices A.2 and A.5
-(`\label{proof thm2}`, `\label{proof thm4}`).
+(Eq. (6), Theorem 3.1, Eq. (9), Theorem 4.2) and Appendices A.1.2 and A.1.5
+(Proofs of Theorems 3.1 and 4.2).
 
 ## Formalization notes
-In `arXiv:2405.11406v1`, the bounded-state equivalence in `\label{thm2}` and unconditional safety
-projection membership in `\label{thm4}` omit critical-point / active-locus regularity conditions
-on `∇ V` and `∇ h`, and the reverse implication of `\label{thm2}` does not hold on unbounded
-quadratic-potential systems. Sharp repaired compact-domain theorems are proved here, and explicit
+In `arXiv:2405.11406v1`, the bounded-state equivalence in Theorem 3.1 and unconditional safety
+projection membership in Theorem 4.2 omit critical-point / active-locus regularity conditions
+on `∇ V` and `∇ h`, and the reverse implication of Theorem 3.1 does not hold on unbounded
+quadratic-potential systems. Sharp repaired compact-domain theorems are proved here under both
+`C^{2,1}` (`ContDiff ℝ 2` with locally Lipschitz Hessian) and `C³` (`ContDiff ℝ 3`), and explicit
 counterexamples on `EuclideanSpace ℝ (Fin 1)` and `EuclideanSpace ℝ (Fin 2)` are proved in
-`Papers.«arxiv-2405.11406».ProjectionCounterexamples`. Note also that `approxSafetyProj` targets
-the unadjusted ZBF inequality (`safeControllerSet`), which guarantees trajectory safety under the
-tangent- or quadratic-diffusion hypotheses of `SafetyBarrier.lean`; for non-tangent diffusion,
-alignment with `stochastic_zbf_safety_ito_corrected` requires subtracting the Itô log-barrier
-correction `(1 / (2 * h x)) * ∑ k, (∑ i, ∇ h x i * g x i k) ^ 2` from `ℒ_u h(x)` on
+`Papers.arxiv_2405_11406.ProjectionCounterexamples`. While `approxSafetyProj` targets the paper's
+unadjusted ZBF inequality (`safeControllerSet`, guaranteeing trajectory safety under the tangent- or
+quadratic-diffusion hypotheses of `SafetyBarrier.lean`), `itoApproxSafetyProj` implements the
+Itô-corrected safety projection aligned directly with `stochastic_zbf_safety_ito_corrected` on
 `safeStrictRegion h`. See `README.md#formalization-notes`.
 -/
 
@@ -370,6 +376,46 @@ theorem approxSafetyProj_zero_eq_zero {h : EuclideanSpace ℝ (Fin d) → ℝ} {
     rw [approxSafetyProj_apply, hu0, max_eq_left hle, zero_div, zero_smul, add_zero]
   · simp [approxSafetyProj_apply, hu0, hgrad0]
 
+/-- When diffusion columns are orthogonal to `∇ h(x)`, the Itô-corrected safety projection
+`itoApproxSafetyProj` coincides pointwise with the paper's unadjusted `approxSafetyProj`. -/
+theorem itoApproxSafetyProj_eq_approxSafetyProj_of_tangent
+    {h : EuclideanSpace ℝ (Fin d) → ℝ} {α : ℝ → ℝ}
+    {u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} {x : EuclideanSpace ℝ (Fin d)}
+    (htan : ∀ k : Fin r, ∑ i : Fin d, ∇ h x i * g x i k = 0) :
+    itoApproxSafetyProj f g h α u x = approxSafetyProj f g h α u x := by
+  simp [itoApproxSafetyProj_apply, itoSafetyResidual_apply, approxSafetyProj_apply, htan]
+
+/-- Pointwise Itô-corrected zeroing-barrier safety inequality
+`ℒ_{π̂_sf^Itô(u)} h(x) - (1 / (2 h(x))) ∑_k (∑_i ∂_i h(x) g_{ik}(x))² ≥ -α(h(x))` whenever
+`∇ h x ≠ 0` or `itoSafetyResidual f g h α u x ≤ 0`. -/
+theorem itoSafetyResidual_itoApproxSafetyProj_le {h : EuclideanSpace ℝ (Fin d) → ℝ} {α : ℝ → ℝ}
+    {u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} {x : EuclideanSpace ℝ (Fin d)}
+    (hx : ∇ h x ≠ 0 ∨ itoSafetyResidual f g h α u x ≤ 0) :
+    itoSafetyResidual f g h α (itoApproxSafetyProj f g h α u) x ≤ 0 := by
+  rw [itoSafetyResidual_apply, itoApproxSafetyProj_def, derivativeOperator_add_right]
+  simp only [inner_smul_right, real_inner_self_eq_norm_sq]
+  rcases hx with hnz | hle
+  · have hsq : ‖∇ h x‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hnz)
+    rw [div_mul_cancel₀ _ hsq]
+    have hle_max : itoSafetyResidual f g h α u x ≤ max 0 (itoSafetyResidual f g h α u x) :=
+      le_max_right _ _
+    simp only [itoSafetyResidual_apply] at hle_max ⊢
+    linarith
+  · rw [max_eq_left hle, zero_div, zero_mul]
+    rw [itoSafetyResidual_apply] at hle
+    linarith
+
+/-- Equilibrium preservation `π̂_sf^Itô(u)(0) = 0` when `0` is an equilibrium, `u 0 = 0`, and either
+`0 ≤ α (h 0)` or `∇ h 0 = 0` (the Itô diffusion term vanishes at `0` since `g 0 = 0`). -/
+theorem itoApproxSafetyProj_zero_eq_zero {h : EuclideanSpace ℝ (Fin d) → ℝ} {α : ℝ → ℝ}
+    {u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    (hEq : IsEquilibrium f g 0) (hu0 : u 0 = 0) (h0 : 0 ≤ α (h 0) ∨ ∇ h 0 = 0) :
+    itoApproxSafetyProj f g h α u 0 = 0 := by
+  have htan0 : ∀ k : Fin r, ∑ i : Fin d, ∇ h 0 i * g 0 i k = 0 := fun k ↦ by
+    simp [hEq.diff_eq_zero]
+  rw [itoApproxSafetyProj_eq_approxSafetyProj_of_tangent f g htan0]
+  exact approxSafetyProj_zero_eq_zero f g hEq hu0 h0
+
 end PointwiseProjection
 
 /-! ### 2. Compact-domain Lipschitz combinators and repaired projection membership -/
@@ -413,37 +459,59 @@ private lemma locallyLipschitzOn_sum {α : Type*} [PseudoEMetricSpace α] {ι : 
       (ih fun i hi ↦ hφ i (Finset.mem_insert_of_mem hi))
     simpa [Finset.sum_insert ha] using hstep
 
-private lemma locallyLipschitzOn_derivativeOperator {d r : ℕ}
+private lemma locallyLipschitzOn_hessianMatrix_of_contDiff3 {d : ℕ}
+    {V : EuclideanSpace ℝ (Fin d) → ℝ} (hV : ContDiff ℝ 3 V)
+    (s : Set (EuclideanSpace ℝ (Fin d))) :
+    LocallyLipschitzOn s (hessianMatrix V) := by
+  have hf2 : ContDiff ℝ 1 (fderiv ℝ (fderiv ℝ V)) :=
+    (hV.fderiv_right (m := 2) (by norm_num)).fderiv_right (m := 1) (by norm_num)
+  have hc1 : ContDiff ℝ 1 (fun x (j k : Fin d) ↦ hessianMatrix V x j k) :=
+    contDiff_pi.mpr fun j ↦ contDiff_pi.mpr fun k ↦ by
+      simpa [hessianMatrix_apply] using ((hf2.clm_apply contDiff_const).clm_apply contDiff_const)
+  intro x₀ hx₀
+  obtain ⟨K, t, ht, hL⟩ := hc1.locallyLipschitz.locallyLipschitzOn hx₀
+  refine ⟨K, t, ht, ?_⟩
+  rw [lipschitzOnWith_iff_dist_le_mul] at hL ⊢
+  intro x hx y hy
+  exact hL x hx y hy
+
+private lemma locallyLipschitzOn_matrix_entry {d r : ℕ}
+    {s : Set (EuclideanSpace ℝ (Fin d))}
+    {g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ} {Kg : NNReal}
+    (hg : LipschitzOnWith Kg g s) (j : Fin d) (i : Fin r) :
+    LocallyLipschitzOn s (fun x ↦ g x j i) := by
+  refine locallyLipschitzOn_of_lipschitzOnWith (K := Kg) ?_
+  rw [lipschitzOnWith_iff_dist_le_mul] at hg ⊢
+  intro x hx y hy
+  exact ((dist_le_pi_dist (g x j) (g y j) i).trans (dist_le_pi_dist (g x) (g y) j)).trans
+    (hg x hx y hy)
+
+private lemma locallyLipschitzOn_derivativeOperator_of_c2_lipHess {d r : ℕ}
     {f u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
     {g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
     {V : EuclideanSpace ℝ (Fin d) → ℝ} {s : Set (EuclideanSpace ℝ (Fin d))}
-    (hV : ContDiff ℝ 3 V) {Kf Kg Ku : NNReal}
-    (hf : LipschitzOnWith Kf f s) (hg : LipschitzOnWith Kg g s) (hu : LipschitzOnWith Ku u s) :
+    (hV : ContDiff ℝ 2 V) (hHV : LocallyLipschitzOn s (hessianMatrix V))
+    {Kf Kg Ku : NNReal} (hf : LipschitzOnWith Kf f s)
+    (hg : LipschitzOnWith Kg g s) (hu : LipschitzOnWith Ku u s) :
     LocallyLipschitzOn s (derivativeOperator f g u V) := by
   have hgradV : LocallyLipschitzOn s (∇ V) :=
-    ((hV.gradient_right (m := 2) (by norm_num)).of_le
-      (by norm_num)).locallyLipschitz.locallyLipschitzOn
+    (hV.gradient_right (m := 1) (by norm_num)).locallyLipschitz.locallyLipschitzOn
   have hfu : LocallyLipschitzOn s (controlledDrift f u) := by
     simpa [controlledDrift_def] using
       (locallyLipschitzOn_of_lipschitzOnWith hf).add (locallyLipschitzOn_of_lipschitzOnWith hu)
   have hdrift : LocallyLipschitzOn s (fun x ↦ ⟪∇ V x, controlledDrift f u x⟫) :=
     locallyLipschitzOn_comp_contDiffAt (locallyLipschitzOn_prodMk hgradV hfu)
       fun _ _ ↦ contDiffAt_inner (𝕜 := ℝ)
-  have hg_entry : ∀ (j : Fin d) (i : Fin r), LocallyLipschitzOn s (fun x ↦ g x j i) := by
-    intro j i
-    refine locallyLipschitzOn_of_lipschitzOnWith (K := Kg) ?_
-    rw [lipschitzOnWith_iff_dist_le_mul] at hg ⊢
-    intro x hx y hy
-    exact ((dist_le_pi_dist (g x j) (g y j) i).trans (dist_le_pi_dist (g x) (g y) j)).trans
-      (hg x hx y hy)
+  have hg_entry : ∀ (j : Fin d) (i : Fin r), LocallyLipschitzOn s (fun x ↦ g x j i) :=
+    locallyLipschitzOn_matrix_entry hg
   have hH_entry : ∀ j k : Fin d, LocallyLipschitzOn s (fun x ↦ hessianMatrix V x j k) := by
-    intro j k
-    have hf2 : ContDiff ℝ 1 (fderiv ℝ (fderiv ℝ V)) :=
-      (hV.fderiv_right (m := 2) (by norm_num)).fderiv_right (m := 1) (by norm_num)
-    have hc1 : ContDiff ℝ 1 (fun x ↦ hessianMatrix V x j k) := by
-      simpa [hessianMatrix_apply] using
-        ((hf2.clm_apply contDiff_const).clm_apply contDiff_const)
-    exact hc1.locallyLipschitz.locallyLipschitzOn
+    intro j k x₀ hx₀
+    obtain ⟨KH, t, ht, hLH⟩ := hHV hx₀
+    refine ⟨KH, t, ht, ?_⟩
+    rw [lipschitzOnWith_iff_dist_le_mul] at hLH ⊢
+    intro x hx y hy
+    exact ((dist_le_pi_dist (hessianMatrix V x j) (hessianMatrix V y j) k).trans
+      (dist_le_pi_dist (hessianMatrix V x) (hessianMatrix V y) j)).trans (hLH x hx y hy)
   have hmul : ∀ {a b : EuclideanSpace ℝ (Fin d) → ℝ},
       LocallyLipschitzOn s a → LocallyLipschitzOn s b →
         LocallyLipschitzOn s (fun x ↦ a x * b x) := fun ha hb ↦
@@ -465,6 +533,67 @@ private lemma locallyLipschitzOn_derivativeOperator {d r : ℕ}
           hmul (hmul (hg_entry j i) (hH_entry j k)) (hg_entry k i)
   have hhalf := hmul (LocallyLipschitz.const (1 / 2 : ℝ)).locallyLipschitzOn htrace
   simpa [derivativeOperator_def] using hdrift.add hhalf
+
+private lemma locallyLipschitzOn_derivativeOperator {d r : ℕ}
+    {f u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    {g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
+    {V : EuclideanSpace ℝ (Fin d) → ℝ} {s : Set (EuclideanSpace ℝ (Fin d))}
+    (hV : ContDiff ℝ 3 V) {Kf Kg Ku : NNReal}
+    (hf : LipschitzOnWith Kf f s) (hg : LipschitzOnWith Kg g s) (hu : LipschitzOnWith Ku u s) :
+    LocallyLipschitzOn s (derivativeOperator f g u V) :=
+  locallyLipschitzOn_derivativeOperator_of_c2_lipHess (hV.of_le (by norm_num))
+    (locallyLipschitzOn_hessianMatrix_of_contDiff3 hV s) hf hg hu
+
+private lemma locallyLipschitzOn_itoSafetyResidual {d r : ℕ}
+    {f u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    {g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
+    {h : EuclideanSpace ℝ (Fin d) → ℝ} {α : ℝ → ℝ} {Kset : Set (EuclideanSpace ℝ (Fin d))}
+    (hKset : IsCompact Kset) (hpos : Kset ⊆ safeStrictRegion h) (hh : ContDiff ℝ 2 h)
+    (hLh : LocallyLipschitzOn Kset (derivativeOperator f g u h))
+    {Kg Kα : NNReal} (hg : LipschitzOnWith Kg g Kset) (hα : LipschitzOnWith Kα α (h '' Kset)) :
+    LocallyLipschitzOn Kset (itoSafetyResidual f g h α u) := by
+  have h_loc : LocallyLipschitzOn Kset h :=
+    (hh.of_le (by norm_num)).locallyLipschitz.locallyLipschitzOn
+  obtain ⟨Kh, hKh⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact hKset h_loc
+  have hαh : LocallyLipschitzOn Kset (fun x ↦ α (h x)) :=
+    locallyLipschitzOn_of_lipschitzOnWith (hα.comp hKh (mapsTo_image h Kset))
+  have hv : LocallyLipschitzOn Kset (∇ h) :=
+    (hh.gradient_right (m := 1) (by norm_num)).locallyLipschitz.locallyLipschitzOn
+  have hv_coord : ∀ i : Fin d, LocallyLipschitzOn Kset (fun x ↦ ∇ h x i) := by
+    intro i x₀ hx₀
+    obtain ⟨Kv, t, ht, hLv⟩ := hv hx₀
+    refine ⟨Kv, t, ht, ?_⟩
+    rw [lipschitzOnWith_iff_dist_le_mul] at hLv ⊢
+    intro x hx y hy
+    have hcoord : dist (∇ h x i) (∇ h y i) ≤ dist (∇ h x) (∇ h y) := by
+      simpa only [dist_eq_norm, PiLp.sub_apply] using PiLp.norm_apply_le (∇ h x - ∇ h y) i
+    exact hcoord.trans (hLv x hx y hy)
+  have hg_entry : ∀ (j : Fin d) (i : Fin r), LocallyLipschitzOn Kset (fun x ↦ g x j i) :=
+    locallyLipschitzOn_matrix_entry hg
+  have hmul : ∀ {a b : EuclideanSpace ℝ (Fin d) → ℝ},
+      LocallyLipschitzOn Kset a → LocallyLipschitzOn Kset b →
+        LocallyLipschitzOn Kset (fun x ↦ a x * b x) := fun ha hb ↦
+    locallyLipschitzOn_comp_contDiffAt (locallyLipschitzOn_prodMk ha hb)
+      fun _ _ ↦ contDiff_mul.contDiffAt
+  have hdiff_norm : LocallyLipschitzOn Kset
+      (fun x ↦ ∑ k : Fin r, (∑ i : Fin d, ∇ h x i * g x i k) ^ 2) := by
+    refine locallyLipschitzOn_sum Finset.univ fun k _ ↦ ?_
+    have hinner : LocallyLipschitzOn Kset (fun x ↦ ∑ i : Fin d, ∇ h x i * g x i k) :=
+      locallyLipschitzOn_sum Finset.univ fun i _ ↦ hmul (hv_coord i) (hg_entry i k)
+    have hsq : (fun x ↦ (∑ i : Fin d, ∇ h x i * g x i k) ^ 2) =
+        fun x ↦ (∑ i : Fin d, ∇ h x i * g x i k) * (∑ i : Fin d, ∇ h x i * g x i k) := by
+      ext x; ring
+    rw [hsq]
+    exact hmul hinner hinner
+  have hinv : LocallyLipschitzOn Kset (fun x ↦ (1 : ℝ) / (2 * h x)) := by
+    have h2h : LocallyLipschitzOn Kset (fun x ↦ 2 * h x) :=
+      hmul (LocallyLipschitz.const (2 : ℝ)).locallyLipschitzOn h_loc
+    have heq : (fun x ↦ (1 : ℝ) / (2 * h x)) = fun x ↦ (2 * h x)⁻¹ := by ext x; simp
+    rw [heq]
+    refine locallyLipschitzOn_comp_contDiffAt h2h fun x hx ↦ ?_
+    have hne : h x ≠ 0 := ((mem_safeStrictRegion_iff h x).mp (hpos hx)).ne'
+    exact contDiffAt_inv ℝ (mul_ne_zero two_ne_zero hne)
+  simpa [itoSafetyResidual_def] using (hLh.neg.add (hmul hinv hdiff_norm)).sub hαh
 
 private lemma exists_lipschitzOnWith_max_div_norm_sq_smul {d : ℕ}
     {s : Set (EuclideanSpace ℝ (Fin d))} (hs : IsCompact s)
@@ -498,28 +627,27 @@ private lemma exists_lipschitzOnWith_max_div_norm_sq_smul {d : ℕ}
     refine ⟨KG * Kp, nb, inter_mem htp hpre, ?_⟩
     simpa only [Function.comp_def, φ, real_inner_self_eq_norm_sq] using hcomp
 
-/-- Compact-domain membership `π̂_es(u) ∈ U_es(V, Xset)` when `V` is `C³`, `f, g, u` are Lipschitz
-on `Xset`, and every point of `Xset` either has a neighborhood in `Xset` where `ℒ_u V ≤ c V` or
-has `∇ V x ≠ 0`. -/
-theorem approxExpStableProj_mem_expStableControllers {d r : ℕ}
+/-- Sharp `C^{2,1}` compact-domain membership `π̂_es(u) ∈ U_es(V, Xset)` when `V` is `C²` with
+locally Lipschitz Hessian on compact `Xset`, `f, g, u` are Lipschitz on `Xset`, and every point
+of `Xset` either has a neighborhood in `Xset` where `ℒ_u V ≤ c V` or has `∇ V x ≠ 0`. -/
+theorem approxExpStableProj_mem_expStableControllers_of_c2_lipHess {d r : ℕ}
     {f u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
     {g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
     {V : EuclideanSpace ℝ (Fin d) → ℝ} {c : ℝ} {Xset : Set (EuclideanSpace ℝ (Fin d))}
-    (hXset : IsCompact Xset) (hV : ContDiff ℝ 3 V) {Kf Kg Ku : NNReal}
-    (hf : LipschitzOnWith Kf f Xset) (hg : LipschitzOnWith Kg g Xset)
+    (hXset : IsCompact Xset) (hV : ContDiff ℝ 2 V) (hHV : LocallyLipschitzOn Xset (hessianMatrix V))
+    {Kf Kg Ku : NNReal} (hf : LipschitzOnWith Kf f Xset) (hg : LipschitzOnWith Kg g Xset)
     (hu : LipschitzOnWith Ku u Xset)
     (hreg : ∀ x ∈ Xset,
       (∀ᶠ y in 𝓝[Xset] x, derivativeOperator f g u V y ≤ c * V y) ∨ ∇ V x ≠ 0) :
     approxExpStableProj f g V c u ∈ expStableControllers f g V c Xset := by
   rw [mem_expStableControllers_iff, isExpStableController_iff]
-  have hLV := locallyLipschitzOn_derivativeOperator hV hf hg hu
+  have hLV := locallyLipschitzOn_derivativeOperator_of_c2_lipHess hV hHV hf hg hu
   have hcV : LocallyLipschitzOn Xset (fun x ↦ c * V x) :=
     (contDiff_const.mul (hV.of_le (by norm_num))).locallyLipschitz.locallyLipschitzOn
   have hr : LocallyLipschitzOn Xset (fun x ↦ derivativeOperator f g u V x - c * V x) :=
     hLV.sub hcV
   have hv : LocallyLipschitzOn Xset (∇ V) :=
-    ((hV.gradient_right (m := 2) (by norm_num)).of_le
-      (by norm_num)).locallyLipschitz.locallyLipschitzOn
+    (hV.gradient_right (m := 1) (by norm_num)).locallyLipschitz.locallyLipschitzOn
   have hloc : ∀ x ∈ Xset,
       (∀ᶠ y in 𝓝[Xset] x, derivativeOperator f g u V y - c * V y ≤ 0) ∨ ∇ V x ≠ 0 := by
     intro x hx
@@ -533,6 +661,22 @@ theorem approxExpStableProj_mem_expStableControllers {d r : ℕ}
     rcases hreg x hx with hle | hnz
     · exact Or.inr (hle.self_of_nhdsWithin hx)
     · exact Or.inl hnz
+
+/-- Compact-domain membership `π̂_es(u) ∈ U_es(V, Xset)` when `V` is `C³`, `f, g, u` are Lipschitz
+on `Xset`, and every point of `Xset` either has a neighborhood in `Xset` where `ℒ_u V ≤ c V` or
+has `∇ V x ≠ 0`. -/
+theorem approxExpStableProj_mem_expStableControllers {d r : ℕ}
+    {f u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    {g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
+    {V : EuclideanSpace ℝ (Fin d) → ℝ} {c : ℝ} {Xset : Set (EuclideanSpace ℝ (Fin d))}
+    (hXset : IsCompact Xset) (hV : ContDiff ℝ 3 V) {Kf Kg Ku : NNReal}
+    (hf : LipschitzOnWith Kf f Xset) (hg : LipschitzOnWith Kg g Xset)
+    (hu : LipschitzOnWith Ku u Xset)
+    (hreg : ∀ x ∈ Xset,
+      (∀ᶠ y in 𝓝[Xset] x, derivativeOperator f g u V y ≤ c * V y) ∨ ∇ V x ≠ 0) :
+    approxExpStableProj f g V c u ∈ expStableControllers f g V c Xset :=
+  approxExpStableProj_mem_expStableControllers_of_c2_lipHess hXset (hV.of_le (by norm_num))
+    (locallyLipschitzOn_hessianMatrix_of_contDiff3 hV Xset) hf hg hu hreg
 
 /-- Active-locus specialization of `approxExpStableProj_mem_expStableControllers` when `∇ V x ≠ 0`
 wherever `0 ≤ ℒ_u V(x) - c V(x)` on compact `Xset`. -/
@@ -555,6 +699,54 @@ theorem approxExpStableProj_mem_expStableControllers_of_active_grad_ne_zero {d r
     have hev := ((hLV.sub hcV).continuousOn x hx).eventually (Iio_mem_nhds (lt_of_not_ge h0))
     filter_upwards [hev] with y hy using le_of_lt (sub_neg.mp hy)
 
+/-- Sharp `C^{2,1}` compact-domain membership `π̂_sf(u) ∈ U_sf(α, Cset)` when `h` is `C²` with
+locally Lipschitz Hessian on compact `Cset`, `f, g, u` are Lipschitz on `Cset`, `α` is Lipschitz on
+`h '' Cset`, and every point of `Cset` either has a neighborhood in `Cset` where
+`-ℒ_u h(y) - α(h(y)) ≤ 0` or has `∇ h x ≠ 0`. -/
+theorem approxSafetyProj_mem_safeControllerSet_of_c2_lipHess {d r : ℕ}
+    {f u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    {g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
+    {h : EuclideanSpace ℝ (Fin d) → ℝ} {α : ℝ → ℝ} {Cset : Set (EuclideanSpace ℝ (Fin d))}
+    (hCset : IsCompact Cset) (hh : ContDiff ℝ 2 h) (hHh : LocallyLipschitzOn Cset (hessianMatrix h))
+    {Kf Kg Ku Kα : NNReal} (hf : LipschitzOnWith Kf f Cset) (hg : LipschitzOnWith Kg g Cset)
+    (hu : LipschitzOnWith Ku u Cset) (hα : LipschitzOnWith Kα α (h '' Cset))
+    (hreg : ∀ x ∈ Cset,
+      (∀ᶠ y in 𝓝[Cset] x, -derivativeOperator f g u h y - α (h y) ≤ 0) ∨ ∇ h x ≠ 0) :
+    approxSafetyProj f g h α u ∈ safeControllerSet f g h α Cset := by
+  rw [mem_safeControllerSet_iff, isSafeController_iff]
+  have hLh := locallyLipschitzOn_derivativeOperator_of_c2_lipHess hh hHh hf hg hu
+  obtain ⟨Kh, hKh⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact hCset
+    (hh.of_le (by norm_num)).locallyLipschitz.locallyLipschitzOn
+  have hαh : LocallyLipschitzOn Cset (fun x ↦ α (h x)) :=
+    locallyLipschitzOn_of_lipschitzOnWith (hα.comp hKh (mapsTo_image h Cset))
+  have hr : LocallyLipschitzOn Cset (fun x ↦ -derivativeOperator f g u h x - α (h x)) :=
+    hLh.neg.sub hαh
+  have hv : LocallyLipschitzOn Cset (∇ h) :=
+    (hh.gradient_right (m := 1) (by norm_num)).locallyLipschitz.locallyLipschitzOn
+  obtain ⟨Kcorr, hcorr⟩ := exists_lipschitzOnWith_max_div_norm_sq_smul hCset hr hv hreg
+  refine ⟨⟨Ku + Kcorr, ?_⟩, fun x hx ↦ ?_⟩
+  · simpa [approxSafetyProj_def] using hu.add hcorr
+  · refine derivativeOperator_approxSafetyProj_ge f g ?_
+    rcases hreg x hx with hle | hnz
+    · exact Or.inr (hle.self_of_nhdsWithin hx)
+    · exact Or.inl hnz
+
+/-- Compact-domain membership `π̂_sf(u) ∈ U_sf(α, Cset)` when `h` is `C³`, `f, g, u` are Lipschitz
+on `Cset`, `α` is Lipschitz on `h '' Cset`, and every point of `Cset` either has a neighborhood in
+`Cset` where `-ℒ_u h(y) - α(h(y)) ≤ 0` or has `∇ h x ≠ 0`. -/
+theorem approxSafetyProj_mem_safeControllerSet_of_nhds {d r : ℕ}
+    {f u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    {g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
+    {h : EuclideanSpace ℝ (Fin d) → ℝ} {α : ℝ → ℝ} {Cset : Set (EuclideanSpace ℝ (Fin d))}
+    (hCset : IsCompact Cset) (hh : ContDiff ℝ 3 h) {Kf Kg Ku Kα : NNReal}
+    (hf : LipschitzOnWith Kf f Cset) (hg : LipschitzOnWith Kg g Cset)
+    (hu : LipschitzOnWith Ku u Cset) (hα : LipschitzOnWith Kα α (h '' Cset))
+    (hreg : ∀ x ∈ Cset,
+      (∀ᶠ y in 𝓝[Cset] x, -derivativeOperator f g u h y - α (h y) ≤ 0) ∨ ∇ h x ≠ 0) :
+    approxSafetyProj f g h α u ∈ safeControllerSet f g h α Cset :=
+  approxSafetyProj_mem_safeControllerSet_of_c2_lipHess hCset (hh.of_le (by norm_num))
+    (locallyLipschitzOn_hessianMatrix_of_contDiff3 hh Cset) hf hg hu hα hreg
+
 /-- Compact-domain membership `π̂_sf(u) ∈ U_sf(α, Cset)` when `h` is `C³`, `f, g, u` are Lipschitz
 on `Cset`, `α` is Lipschitz on `h '' Cset`, and `∇ h x ≠ 0` wherever the safety constraint is
 active (`0 ≤ -ℒ_u h(x) - α(h(x))`). -/
@@ -567,32 +759,61 @@ theorem approxSafetyProj_mem_safeControllerSet {d r : ℕ}
     (hu : LipschitzOnWith Ku u Cset) (hα : LipschitzOnWith Kα α (h '' Cset))
     (hgrad : ∀ x ∈ Cset, 0 ≤ -derivativeOperator f g u h x - α (h x) → ∇ h x ≠ 0) :
     approxSafetyProj f g h α u ∈ safeControllerSet f g h α Cset := by
-  rw [mem_safeControllerSet_iff, isSafeController_iff]
-  have hLh := locallyLipschitzOn_derivativeOperator hh hf hg hu
-  obtain ⟨Kh, hKh⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact hCset
-    (hh.of_le (by norm_num)).locallyLipschitz.locallyLipschitzOn
-  have hαh : LocallyLipschitzOn Cset (fun x ↦ α (h x)) :=
-    locallyLipschitzOn_of_lipschitzOnWith (hα.comp hKh (mapsTo_image h Cset))
-  have hr : LocallyLipschitzOn Cset (fun x ↦ -derivativeOperator f g u h x - α (h x)) :=
-    hLh.neg.sub hαh
-  have hv : LocallyLipschitzOn Cset (∇ h) :=
-    ((hh.gradient_right (m := 2) (by norm_num)).of_le
-      (by norm_num)).locallyLipschitz.locallyLipschitzOn
-  have hloc : ∀ x ∈ Cset,
-      (∀ᶠ y in 𝓝[Cset] x, -derivativeOperator f g u h y - α (h y) ≤ 0) ∨ ∇ h x ≠ 0 := by
-    intro x hx
-    by_cases h0 : 0 ≤ -derivativeOperator f g u h x - α (h x)
-    · exact Or.inr (hgrad x hx h0)
-    · left
-      have hev := (hr.continuousOn x hx).eventually (Iio_mem_nhds (lt_of_not_ge h0))
-      filter_upwards [hev] with y hy using le_of_lt hy
-  obtain ⟨Kcorr, hcorr⟩ := exists_lipschitzOnWith_max_div_norm_sq_smul hCset hr hv hloc
-  refine ⟨⟨Ku + Kcorr, ?_⟩, fun x hx ↦ ?_⟩
-  · simpa [approxSafetyProj_def] using hu.add hcorr
-  · refine derivativeOperator_approxSafetyProj_ge f g ?_
-    by_cases h0 : 0 ≤ -derivativeOperator f g u h x - α (h x)
-    · exact Or.inl (hgrad x hx h0)
-    · exact Or.inr (le_of_not_ge h0)
+  refine approxSafetyProj_mem_safeControllerSet_of_nhds hCset hh hf hg hu hα fun x hx ↦ ?_
+  by_cases h0 : 0 ≤ -derivativeOperator f g u h x - α (h x)
+  · exact Or.inr (hgrad x hx h0)
+  · left
+    have hLh := locallyLipschitzOn_derivativeOperator hh hf hg hu
+    obtain ⟨Kh, hKh⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact hCset
+      (hh.of_le (by norm_num)).locallyLipschitz.locallyLipschitzOn
+    have hαh : LocallyLipschitzOn Cset (fun x ↦ α (h x)) :=
+      locallyLipschitzOn_of_lipschitzOnWith (hα.comp hKh (mapsTo_image h Cset))
+    have hev := ((hLh.neg.sub hαh).continuousOn x hx).eventually
+      (Iio_mem_nhds (lt_of_not_ge h0))
+    filter_upwards [hev] with y hy using le_of_lt hy
+
+/-- Sharp `C^{2,1}` compact interior-domain Lipschitz continuity of `itoApproxSafetyProj` on any
+compact `K ⊆ safeStrictRegion h` (`0 < h x` on `K`). -/
+theorem itoApproxSafetyProj_lipschitzOnWith_of_c2_lipHess {d r : ℕ}
+    {f u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    {g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
+    {h : EuclideanSpace ℝ (Fin d) → ℝ} {α : ℝ → ℝ} {Kset : Set (EuclideanSpace ℝ (Fin d))}
+    (hKset : IsCompact Kset) (hpos : Kset ⊆ safeStrictRegion h)
+    (hh : ContDiff ℝ 2 h) (hHh : LocallyLipschitzOn Kset (hessianMatrix h))
+    {Kf Kg Ku Kα : NNReal} (hf : LipschitzOnWith Kf f Kset) (hg : LipschitzOnWith Kg g Kset)
+    (hu : LipschitzOnWith Ku u Kset) (hα : LipschitzOnWith Kα α (h '' Kset))
+    (hreg : ∀ x ∈ Kset,
+      (∀ᶠ y in 𝓝[Kset] x, itoSafetyResidual f g h α u y ≤ 0) ∨ ∇ h x ≠ 0) :
+    ∃ K : NNReal, LipschitzOnWith K (itoApproxSafetyProj f g h α u) Kset := by
+  have hr := locallyLipschitzOn_itoSafetyResidual hKset hpos hh
+    (locallyLipschitzOn_derivativeOperator_of_c2_lipHess hh hHh hf hg hu) hg hα
+  have hv : LocallyLipschitzOn Kset (∇ h) :=
+    (hh.gradient_right (m := 1) (by norm_num)).locallyLipschitz.locallyLipschitzOn
+  obtain ⟨Kcorr, hcorr⟩ := exists_lipschitzOnWith_max_div_norm_sq_smul hKset hr hv hreg
+  refine ⟨Ku + Kcorr, ?_⟩
+  simpa [itoApproxSafetyProj_def] using hu.add hcorr
+
+/-- Compact interior-domain Lipschitz continuity of `itoApproxSafetyProj` on
+`Kset ⊆ safeStrictRegion h` when `h` is `C³`, `f, g, u` are Lipschitz on `Kset`, `α` is Lipschitz
+on `h '' Kset`, and `∇ h x ≠ 0` on the active locus. -/
+theorem itoApproxSafetyProj_lipschitzOnWith {d r : ℕ}
+    {f u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    {g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
+    {h : EuclideanSpace ℝ (Fin d) → ℝ} {α : ℝ → ℝ} {Kset : Set (EuclideanSpace ℝ (Fin d))}
+    (hKset : IsCompact Kset) (hpos : Kset ⊆ safeStrictRegion h) (hh : ContDiff ℝ 3 h)
+    {Kf Kg Ku Kα : NNReal} (hf : LipschitzOnWith Kf f Kset) (hg : LipschitzOnWith Kg g Kset)
+    (hu : LipschitzOnWith Ku u Kset) (hα : LipschitzOnWith Kα α (h '' Kset))
+    (hgrad : ∀ x ∈ Kset, 0 ≤ itoSafetyResidual f g h α u x → ∇ h x ≠ 0) :
+    ∃ K : NNReal, LipschitzOnWith K (itoApproxSafetyProj f g h α u) Kset := by
+  refine itoApproxSafetyProj_lipschitzOnWith_of_c2_lipHess hKset hpos (hh.of_le (by norm_num))
+    (locallyLipschitzOn_hessianMatrix_of_contDiff3 hh Kset) hf hg hu hα fun x hx ↦ ?_
+  by_cases h0 : 0 ≤ itoSafetyResidual f g h α u x
+  · exact Or.inr (hgrad x hx h0)
+  · left
+    have hr := locallyLipschitzOn_itoSafetyResidual hKset hpos (hh.of_le (by norm_num))
+      (locallyLipschitzOn_derivativeOperator hh hf hg hu) hg hα
+    have hev := (hr.continuousOn x hx).eventually (Iio_mem_nhds (lt_of_not_ge h0))
+    filter_upwards [hev] with y hy using le_of_lt hy
 
 end CompactProjectionMembership
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sixin Zhang, "Local convergence of
    simultaneous min-max algorithms to differential equilibrium on Riemannian manifold",
-   arXiv:2405.13392 (v1), https://arxiv.org/abs/2405.13392v1. Original paper copyright (c) 2025
+   arXiv:2405.13392 (v3), https://arxiv.org/abs/2405.13392v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!; # Hurwitz Stability and Spectral Convergence Rates for `τ`-GDA
 
 Finite-dimensional spectral radius (`gammaDot`, Hurwitz stability, similarity invariance) and
-`τ`-GDA spectral analysis (Sec. 2.3, Apps. H, J of `arXiv:2405.13392v1`): `matSpectralRadius`,
+`τ`-GDA spectral analysis (Sec. 2.3, Apps. H, J of `arXiv:2405.13392v3`): `matSpectralRadius`,
 `IsHurwitzStable`, `gammaDot`, `AssumptionWorking`, `gdaMatrix`, `gdaL`, `gdaMu`, `dneMuBar`,
 `re_lt_zero_of_assumptionWorking`, `spectralRadius_gda_rate_dse` (`Li et al. 2022, Lem 5.3`),
 `re_le_eigenvalues₀_zero_symmPart`, `dneMatrix_similar`, `re_lt_zero_of_dne`, and

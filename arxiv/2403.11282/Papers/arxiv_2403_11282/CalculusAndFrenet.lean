@@ -51,7 +51,7 @@ and the multiplicative Frenet-Serret apparatus $\{\mathbf{t}, \mathbf{n}, \mathb
 
 ## Source correspondence
 
-- Section 2 and Section 3 (`\label{sec2}`, Eqs. `\eqref{a}`, `\eqref{cur}`) of
+- Section 2 and Section 3 (including the multiplicative arc length formula) of
   Has & Yılmaz, *On non-Newtonian Helices in Multiplicative Euclidean Space*, `arXiv:2403.11282v1`.
 
 ## Formalization Notes

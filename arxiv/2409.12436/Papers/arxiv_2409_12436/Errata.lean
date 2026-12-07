@@ -58,11 +58,10 @@ Section 3.2.2 and Appendix A.1.3–A.1.4 of Jiajie Zhang, Yun Hui Lin, and Gerar
 ## Source correspondence
 
 Corresponds to `Manuscript.tex` (`arXiv:2409.12436`):
-- Section 3.2.2, Proposition 3 (`\label{prop:frac1}`, Eqs. `(28)`–`(29)`, lines 508–516) and
+- Section 3.2.2, Proposition 3 (Eqs. `(28)`–`(29)`, lines 508–516) and
   Appendix A.1.3.
-- Section 3.2.2, Cut `(30)`, Proposition 4 (`\label{prop:frac2}`,
-  Eqs. `(31)`–`(33)`, lines 522–546), and Appendix A.1.4
-  (Eqs. `(A.13)`–`(A.17)`).
+- Section 3.2.2, Cut `(30)`, Proposition 4 (Eqs. `(31)`–`(33)`, lines 522–546), and
+  Appendix A.1.4 (Eqs. `(A.13)`–`(A.17)`).
 
 ## Formalization Notes
 
@@ -481,7 +480,7 @@ theorem prop4_index_swap_invalid_cut_counterexample :
     hnsp_xbar, hcut_xbar, hcut_xStar⟩
 
 /-- Counterexample to non-mutually-exclusive branch selection in Proposition 4
-(`\label{prop:frac2}`, Eqs. `(31)`–`(32)` and `(A.14)`): on a genuine 3-option CAOP instance
+(Eqs. `(31)`–`(32)` and `(A.14)`): on a genuine 3-option CAOP instance
 (`Option (Fin 2)`, `τ = 2`) at fractional `xbar = (1, 1 / 2, 1 / 2) ∈ caopRelaxSpace 2`, both
 branches tie at option `some 0`
 (`nspBeta u xbar (some 0) = xbar (some 0) = 1 - xbar (some 1) = 1 / 2`) with unique argmin

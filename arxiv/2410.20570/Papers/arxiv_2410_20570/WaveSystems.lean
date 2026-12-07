@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michele Benzi, Daniele La Pegna, Paolo
    Maria Mariano, "Spectra and pseudospectra in the evaluation of material stability in phase
-   field schemes", arXiv:2410.20570 (v1), https://arxiv.org/abs/2410.20570. Original paper
+   field schemes", arXiv:2410.20570 (v3), https://arxiv.org/abs/2410.20570. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 /-!
 # Plane-Wave Amplitude Systems, Spectral Dichotomy, and Non-Normality
 
-Section 5 of Benzi, La Pegna, and Mariano (`arXiv:2410.20570v1`, `MB_DLP_PMM.tex` lines 465–714):
+Section 5 of Benzi, La Pegna, and Mariano (`arXiv:2410.20570v3`, `MB_DLP_PMM.tex` lines 465–714):
 plane-wave reduction of the Navier–phason PDEs, projector algebra of `dirProj`, the
 $6 \times 6$ systems of Sections 5.1–5.2 with Weyl bounds, Errata Note 3 (`MB_DLP_PMM.tex` line
 592), and

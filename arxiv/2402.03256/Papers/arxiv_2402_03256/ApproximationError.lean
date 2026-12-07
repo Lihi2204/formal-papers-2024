@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Huang, Vishal Gupta,
-   "Decision-Focused Learning with Directional Gradients", arXiv:2402.03256 (v1),
+   "Decision-Focused Learning with Directional Gradients", arXiv:2402.03256 (v4),
    https://arxiv.org/abs/2402.03256. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ univariate functions, solution-stability upper bound for PGB loss, Lipschitz log
 density assumptions via `ProbabilityTheory.condDistrib` and `Measure.withDensity`, density-ratio
 estimate, expected approximation error bound, and pointwise Hoeffding generalization bound for
 Michael Huang and Vishal Gupta, *Decision-Focused Learning with Directional Gradients*
-(`arXiv:2402.03256v1`).
+(`arXiv:2402.03256v4`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ Michael Huang and Vishal Gupta, *Decision-Focused Learning with Directional Grad
 
 ## Source correspondence
 
-Read against `1_Main.tex` (`arXiv:2402.03256v1`):
+Read against `1_Main.tex` (`arXiv:2402.03256v4`):
 
 * `\label{lem:DifferentialH}` (`1_Main.tex:1192-1208`): `hasDerivAt_valueObj_line_at`,
   `hasDerivAt_expectedValueObj`, `expected_pgbLoss_sub_trueDecisionLoss_eq`.

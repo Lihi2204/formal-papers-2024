@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artem Vysogorets, Anna Dawid, Julia Kempe,
-   "Deconstructing the Goldilocks Zone of Neural Network Initialization", arXiv:2402.03579 (v1),
+   "Deconstructing the Goldilocks Zone of Neural Network Initialization", arXiv:2402.03579 (v2),
    https://arxiv.org/abs/2402.03579. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Probability.Distributions.Gaussian.Fernique
 # Random Logit Gradient Model, Expected G-Term, Vanishing Gradients, and Loss Bounds
 
 This module formalizes Section `\ref{Sec:Features}` of Vysogorets, Dawid, and Kempe
-(`arXiv:2402.03579v1`):
+(`arXiv:2402.03579v2`):
 
 1. **Random logit gradient model and expected G-term** (`\eqref{Eq:EG}`): `meanMatrix`,
    `expectedG`, expectation derivation over any probability space with zero-mean uncorrelated
@@ -66,7 +66,7 @@ This module formalizes Section `\ref{Sec:Features}` of Vysogorets, Dawid, and Ke
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2402.03579v1`):
+* `main.tex` (`arXiv:2402.03579v2`):
   Section `\ref{Sec:Features}` (`\eqref{Eq:EG}`, `\eqref{Eq:trace-over-norm}`, dimension
   monotonicity, expected batch cross-entropy gradient, and expected initial cross-entropy loss).
 

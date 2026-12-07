@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georg A. Gottwald, Sebastian Reich,
-   "Localized Schr\"odinger Bridge Sampler", arXiv:2409.07968 (v1),
-   https://arxiv.org/abs/2409.07968v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Localized Schr\"odinger Bridge Sampler", arXiv:2409.07968 (v3),
+   https://arxiv.org/abs/2409.07968v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Localized Schrödinger Bridge Sampler and Localized KDE Denoiser
 
 Formalizes Sections 3.2 and 3.4 of Gottwald and
-Reich (`arXiv:2409.07968v1`):
+Reich (`arXiv:2409.07968v3`):
 1. **Localization neighborhoods and coordinate restriction**: neighborhood families
    $\Lambda(\alpha) \subseteq \{1, \dots, d\}$ (`LocalizationFamily`) and restriction maps
    $x \mapsto x_{[\alpha]} \in \mathbb{R}^{d_\alpha}$ (`restrictCoord`, `restrictSamples`).

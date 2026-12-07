@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. Arvind Rameshwar, Anshoo Tandon,
    Prajjwal Gupta, Aditya Vikram Singh, Novoneel Chakraborty, Abhay Sharma, "Mean Estimation
-   with User-Level Privacy for Spatio-Temporal IoT Datasets", arXiv:2401.15906 (v1),
+   with User-Level Privacy for Spatio-Temporal IoT Datasets", arXiv:2401.15906 (v7),
    https://arxiv.org/abs/2401.15906. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 This module formalizes the problem setup, database model, sample average query, user-level
 differential privacy, user-level sensitivity, and Laplace mechanism guarantees from Section II
 (`prelim.tex`) of *Mean Estimation with User-Level Privacy for Spatio-Temporal IoT Datasets*
-(`arXiv:2401.15906v1`).
+(`arXiv:2401.15906v7`).
 
 ## Main declarations
 

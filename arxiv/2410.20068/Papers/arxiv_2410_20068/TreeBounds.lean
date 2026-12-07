@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juntong Chen, Johannes Schmidt-Hieber,
    Claire Donnat, Olga Klopp, "Understanding the Effect of GCN Convolutions in Regression
-   Tasks", arXiv:2410.20068 (v1), https://arxiv.org/abs/2410.20068v1. Original paper copyright (c)
+   Tasks", arXiv:2410.20068 (v2), https://arxiv.org/abs/2410.20068v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2410_20068.WalkAnalysis
 # Locally Rooted Tree Variance Upper Bounds (Propositions 1 and 1')
 
 This module formalizes the locally rooted tree variance upper bounds of Section 4.1 and Appendices
-C.1 and D of Chen, Schmidt-Hieber, Donnat, and Klopp (`arXiv:2410.20068v1`): when the subgraph
+C.1 and D of Chen, Schmidt-Hieber, Donnat, and Klopp (`arXiv:2410.20068v2`): when the subgraph
 `G.closedBallGraph i L` induced on the $L$-hop closed ball $\mathcal{N}^L(i)$ is a tree and every
 vertex in $\mathcal{N}^L(i)$ has degree $d$ in $G$, both $\mathbb{E}[(S^L \bm{\varepsilon})_i^2]$
 and $\mathbb{E}[(T^L \bm{\varepsilon})_i^2]$ satisfy the exponential upper bound

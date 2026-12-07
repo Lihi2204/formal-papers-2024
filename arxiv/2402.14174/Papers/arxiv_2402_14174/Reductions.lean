@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Justin Lidard, Haimin Hu, Asher Hancock,
    Zixu Zhang, Albert Gimó Contreras, Vikash Modi, Jonathan DeCastro, Deepak Gopinath, Guy
    Rosman, Naomi Ehrich Leonard, María Santos, Jaime Fernández Fisac, "Blending Data-Driven
-   Priors in Dynamic Games", arXiv:2402.14174 (v1), https://arxiv.org/abs/2402.14174. Original
+   Priors in Dynamic Games", arXiv:2402.14174 (v3), https://arxiv.org/abs/2402.14174. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,12 +23,16 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # Asymptotic Equilibrium Reductions (Corollaries 1–3)
 
 Formalization of `subtex/formulation.tex` (lines 522–540) for Lidard et al., *Blending
-Data-Driven Priors in Dynamic Games* (`arXiv:2402.14174v1`):
+Data-Driven Priors in Dynamic Games* (`arXiv:2402.14174v3`):
 * **Corollary 1 (lines 522–530)**: Exploratory Entropic Cost Equilibrium (*ECE*) equivalence.
 * **Corollary 2 (lines 533–535)**: large-regularization reduction $\lambda^i \to \infty$.
 * **Corollary 3 (lines 538–540)**: zero-regularization reduction $\lambda^i \to 0^+$ to LQ FNE.
 * **Witness**: joint non-vacuity instantiation on coupled `reductionsWitnessGame`.
-Errata: none in this module (see `README.md#formalization-notes`).
+## Formalization Notes
+
+Stagewise unique solvability of the unregularized / MaxEnt coupled Riccati operator is stated
+explicitly via `ClosedLoopKLLQGGame.HasUniqueMaxEntRiccatiSolution` in Corollaries 1 and 3,
+mirroring `HasUniqueRiccatiSolution` in Theorem 1 (see `README.md#formalization-notes`).
 -/
 
 public section
@@ -444,8 +448,13 @@ theorem maxEntStageStep_congr_stage (G : KLGame ι T X (fun i ↦ 𝔼 (m i)) D)
     {pol₁ pol₂ : ∀ j, Fin (T + 1) → Kernel X (𝔼 (m j))} {t : Fin (T + 1)}
     (ht : ∀ j, pol₁ j t = pol₂ j t) {V₁ V₂ : X → EReal} (hV : V₁ = V₂) (x : X) :
     maxEntStageStep G i pol₁ t V₁ x = maxEntStageStep G i pol₂ t V₂ x := by
-  subst hV; rw [maxEntStageStep_def, maxEntStageStep_def,
-    show (fun j ↦ pol₁ j t) = fun j ↦ pol₂ j t from funext ht, ht i]
+  have hfun : (fun j ↦ pol₁ j t) = fun j ↦ pol₂ j t := funext ht
+  have hent :
+      entropyPenalty (G.regWeight i) (pol₁ i t x) =
+        entropyPenalty (G.regWeight i) (pol₂ i t x) := by
+    rw [ht i]
+  subst hV
+  rw [maxEntStageStep_def, maxEntStageStep_def, hfun, hent]
 
 /-- Backward dynamic-programming ECE cost-to-go $V_t^{i,\mathrm{ECE}}(\pi, x)$ in `EReal`. -/
 noncomputable def maxEntPolicyValue (G : KLGame ι T X (fun i ↦ 𝔼 (m i)) D) (i : ι)
@@ -453,12 +462,15 @@ noncomputable def maxEntPolicyValue (G : KLGame ι T X (fun i ↦ 𝔼 (m i)) D)
   Fin.reverseInduction (fun _ ↦ 0) (fun t Vnext x ↦ maxEntStageStep G i pol t Vnext x)
 @[simp] lemma maxEntPolicyValue_last (G : KLGame ι T X (fun i ↦ 𝔼 (m i)) D) (i : ι) (pol : ∀ j,
     Fin (T + 1) → Kernel X (𝔼 (m j))) (x : X) :
-    maxEntPolicyValue G i pol (Fin.last (T + 1)) x = 0 := by simp [maxEntPolicyValue]
+    maxEntPolicyValue G i pol (Fin.last (T + 1)) x = 0 :=
+  congr_fun (@Fin.reverseInduction_last _ (fun _ ↦ X → EReal) (fun _ ↦ 0)
+    (fun t Vnext y ↦ maxEntStageStep G i pol t Vnext y)) x
 @[simp] lemma maxEntPolicyValue_castSucc (G : KLGame ι T X (fun i ↦ 𝔼 (m i)) D) (i : ι)
     (pol : ∀ j, Fin (T + 1) → Kernel X (𝔼 (m j))) (t : Fin (T + 1)) (x : X) :
     maxEntPolicyValue G i pol t.castSucc x =
-      maxEntStageStep G i pol t (maxEntPolicyValue G i pol t.succ) x := by
-  simp [maxEntPolicyValue]
+      maxEntStageStep G i pol t (maxEntPolicyValue G i pol t.succ) x :=
+  congr_fun (@Fin.reverseInduction_castSucc _ (fun _ ↦ X → EReal) (fun _ ↦ 0)
+    (fun s Vnext y ↦ maxEntStageStep G i pol s Vnext y) t) x
 
 /-- If two policy profiles agree at all stages `≥ s`, then their ECE cost-to-go functions agree
 at index `s`. -/
@@ -529,11 +541,16 @@ noncomputable def maxEntEta (G : ClosedLoopKLLQGGame ι T nx m) : Fin (T + 2) �
   Fin.reverseInduction 0 fun t ηnext i ↦ maxEntStepEta G i t (maxEntRiccatiZ G t.succ i)
     (maxEntRiccatiz G t.succ i) (ηnext i) (maxEntRiccatiOffset G t) (maxEntRiccatiCov G t)
 @[simp] lemma maxEntEta_last (G : ClosedLoopKLLQGGame ι T nx m) (i : ι) :
-    maxEntEta G (Fin.last (T + 1)) i = 0 := by simp [maxEntEta]
+    maxEntEta G (Fin.last (T + 1)) i = 0 :=
+  congr_fun (@Fin.reverseInduction_last _ (fun _ ↦ ι → ℝ) 0 fun t ηnext j ↦
+    maxEntStepEta G j t (maxEntRiccatiZ G t.succ j) (maxEntRiccatiz G t.succ j)
+      (ηnext j) (maxEntRiccatiOffset G t) (maxEntRiccatiCov G t)) i
 @[simp] lemma maxEntEta_castSucc (G : ClosedLoopKLLQGGame ι T nx m) (t : Fin (T + 1)) (i : ι) :
     maxEntEta G t.castSucc i = maxEntStepEta G i t (maxEntRiccatiZ G t.succ i) (maxEntRiccatiz G
-      t.succ i) (maxEntEta G t.succ i) (maxEntRiccatiOffset G t) (maxEntRiccatiCov G t) := by
-  simp [maxEntEta]
+      t.succ i) (maxEntEta G t.succ i) (maxEntRiccatiOffset G t) (maxEntRiccatiCov G t) :=
+  congr_fun (@Fin.reverseInduction_castSucc _ (fun _ ↦ ι → ℝ) 0 (fun s ηnext j ↦
+    maxEntStepEta G j s (maxEntRiccatiZ G s.succ j) (maxEntRiccatiz G s.succ j)
+      (ηnext j) (maxEntRiccatiOffset G s) (maxEntRiccatiCov G s)) t) i
 
 /-- Under `G.WellPosed`, `maxEntRiccatiPolicy G i` belongs to `IsAdmissibleLQGPolicy`. -/
 theorem isAdmissibleLQGPolicy_maxEntRiccatiPolicy {G : ClosedLoopKLLQGGame ι T nx m}
@@ -1020,11 +1037,16 @@ noncomputable def detEta (G : ClosedLoopKLLQGGame ι T nx m) : Fin (T + 2) → �
   Fin.reverseInduction 0 fun t ηnext i ↦ detStepEta G i t (maxEntRiccatiZ G t.succ i)
     (maxEntRiccatiz G t.succ i) (ηnext i) (maxEntRiccatiOffset G t)
 @[simp] lemma detEta_last (G : ClosedLoopKLLQGGame ι T nx m) (i : ι) :
-    detEta G (Fin.last (T + 1)) i = 0 := by simp [detEta]
+    detEta G (Fin.last (T + 1)) i = 0 :=
+  congr_fun (@Fin.reverseInduction_last _ (fun _ ↦ ι → ℝ) 0 fun t ηnext j ↦
+    detStepEta G j t (maxEntRiccatiZ G t.succ j) (maxEntRiccatiz G t.succ j)
+      (ηnext j) (maxEntRiccatiOffset G t)) i
 @[simp] lemma detEta_castSucc (G : ClosedLoopKLLQGGame ι T nx m) (t : Fin (T + 1)) (i : ι) :
     detEta G t.castSucc i = detStepEta G i t (maxEntRiccatiZ G t.succ i)
-      (maxEntRiccatiz G t.succ i) (detEta G t.succ i) (maxEntRiccatiOffset G t) := by
-  simp [detEta]
+      (maxEntRiccatiz G t.succ i) (detEta G t.succ i) (maxEntRiccatiOffset G t) :=
+  congr_fun (@Fin.reverseInduction_castSucc _ (fun _ ↦ ι → ℝ) 0 (fun s ηnext j ↦
+    detStepEta G j s (maxEntRiccatiZ G s.succ j) (maxEntRiccatiz G s.succ j)
+      (ηnext j) (maxEntRiccatiOffset G s)) t) i
 
 omit [DecidableEq ι] in
 private lemma stagePolicyStep_zeroReg_coe (G : ClosedLoopKLLQGGame ι T nx m) (i : ι) (t : Fin
@@ -1199,6 +1221,15 @@ theorem detRiccatiPolicy_existsUnique_feedbackNashEquilibrium {G : ClosedLoopKLL
       IsFeedbackNashEquilibrium (closedLoopGameWithReg G 0).toKLGame
         (fun i ↦ admissibleLQGPolicies T nx (m i)) polStar :=
   let h := detRiccati_eq_and_unique hG hME; ⟨detRiccatiPolicy G, h.1, h.2⟩
+
+/-- Open-loop specialization of `detRiccatiPolicy_existsUnique_feedbackNashEquilibrium` for
+Corollary 3. -/
+theorem openLoop_detRiccatiPolicy_existsUnique_feedbackNashEquilibrium {G₀ : KLLQGGame ι T nx m}
+    (hG₀ : G₀.WellPosed) (hME : G₀.toClosedLoop.HasUniqueMaxEntRiccatiSolution) :
+    ∃! polStar : ∀ i, Fin (T + 1) → Kernel (𝔼 nx) (𝔼 (m i)),
+      IsFeedbackNashEquilibrium (closedLoopGameWithReg G₀.toClosedLoop 0).toKLGame
+        (fun i ↦ admissibleLQGPolicies T nx (m i)) polStar :=
+  detRiccatiPolicy_existsUnique_feedbackNashEquilibrium hG₀.toClosedLoop hME
 
 end DeterministicLQEquivalence
 

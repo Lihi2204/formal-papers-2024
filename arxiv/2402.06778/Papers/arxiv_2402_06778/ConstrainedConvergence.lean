@@ -20,7 +20,7 @@ import Mathlib.Topology.Sequences
 /-!
 # Global Convergence of Equality-Constrained Distributed Quasi-Newton (EC-DQN)
 
-Formalizes Theorem 3 of `arXiv:2402.06778v1` (*Distributed Quasi-Newton Method for Multi-Agent
+Formalizes Theorem 3 of `arXiv:2402.06778v2` (*Distributed Quasi-Newton Method for Multi-Agent
 Optimization*, Ola Shorinwa & Mac Schwager) for general smooth convex coercive multi-agent
 objectives (`IsSmoothConvexCoercive`) from arbitrary (possibly infeasible) initialization under
 heterogeneous bounded step-size schedules (`IsBoundedStepSchedule`), under standard Lean axioms.
@@ -40,7 +40,7 @@ heterogeneous bounded step-size schedules (`IsBoundedStepSchedule`), under stand
 
 ## Source correspondence
 
-* `sections/distributed_constrained_optimization.tex` (`arXiv:2402.06778v1`, `L149–154`,
+* `sections/distributed_constrained_optimization.tex` (`arXiv:2402.06778v2`, `L149–154`,
   Theorem 3).
 
 ## Formalization notes

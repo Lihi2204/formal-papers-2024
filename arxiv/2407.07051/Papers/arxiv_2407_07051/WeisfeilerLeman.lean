@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,8 +22,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Weisfeiler-Leman Dimension of Induced Subgraph Counts (Section 6)
 
-This module formalizes the main theorems of Section 6 of Curticapean and Neuen (`arXiv:2407.07051`)
-unconditionally under standard Lean axioms:
+This module formalizes the main theorems of Section 6 of Curticapean and Neuen
+(`arXiv:2407.07051v3`) unconditionally under standard Lean axioms:
 
 * **Independent-set quotients, partition-lattice Möbius inversion, and Lovász linear independence**
   of `#Hom(F → ⋆)` (`linear_independent_homCount`).
@@ -33,10 +33,10 @@ unconditionally under standard Lean axioms:
 * **Lemma 6.3 (`lem:ind-to-hom-basis`, Curticapean–Dell–Marx 2017)**: Exact conversion of
   `#IndSub(Φ → ⋆)` to a homomorphism basis preserving nonzero alternating enumerators and quotient
   support (`indSubCount_hom_basis`).
-* **Lemma 6.4 (`lem:wl-lower-bound-from-alternating-enumerator`)** and **Monotone WL Corollary**:
+* **Lemma 6.4 (`lem:wl-lower-bound-from-alternating-enumerator`)** and **Corollary 6.5**:
   `wlDim (#IndSub(Φ → ⋆)) > k / 4` for monotone non-`k`-trivial properties `Φ`
   (`wlDim_ge_of_altEnum_ne_zero`, `wlDim_monotone_gt_div_four`).
-* **Lemma 6.6 (`lem:vertex-cover-quotient`)** and **Theorem 6.5 (`thm:wl-alleven`)**:
+* **Lemma 6.7 (`lem:vertex-cover-quotient`)** and **Theorem 6.6 (`thm:wl-alleven`)**:
   `tw(F) ≤ vc(F) ≤ vc(H)` for quotients `F ⪯ H`, and `wlDim (#IndSub(Φ_even^{(k)} → ⋆)) = ⌊k / 2⌋`
   for all `k ≥ 2` (`treewidth_le_vertexCoverNum_of_isQuotient`, `wlDim_allEven`).
 -/
@@ -1399,7 +1399,7 @@ theorem vertexCoverNum_quotientGraph_le {V : Type*} (H : SimpleGraph V) (ρ : Se
     · exact Or.inr ⟨v, hv, rfl⟩
   exact hvc'.vertexCoverNum_le.trans ((Set.encard_image_le _ C).trans hCcard.le)
 
-/-- **Lemma 6.6 (`lem:vertex-cover-quotient`)**:
+/-- **Lemma 6.7 (`lem:vertex-cover-quotient`)**:
 If `F` is a quotient of `H` (`F ⪯ H`), then `tw(F) ≤ vc(F) ≤ vc(H)`. -/
 theorem treewidth_le_vertexCoverNum_of_isQuotient {W V : Type*} [Finite W]
     {F : SimpleGraph W} {H : SimpleGraph V} (hq : IsQuotient F H) :
@@ -1438,7 +1438,7 @@ theorem vertexCoverNum_le_half_of_isBipartite {k : ℕ} {H : SimpleGraph (Fin k)
     exact ENat.toNat_le_of_le_natCast h1
   omega
 
-/-- **Theorem 6.5 (`thm:wl-alleven`)**:
+/-- **Theorem 6.6 (`thm:wl-alleven`)**:
 For every `k ≥ 2`, the Weisfeiler-Leman dimension of `#IndSub(Φ_even^{(k)} → ⋆)` is equal to
 `⌊k / 2⌋`. -/
 theorem wlDim_allEven {k : ℕ} (hk : 2 ≤ k) :

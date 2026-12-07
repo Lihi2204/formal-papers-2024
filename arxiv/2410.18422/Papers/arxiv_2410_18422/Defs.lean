@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Casey, "Quantitative control on the
-   Carleson $\varepsilon$-function determines regularity", arXiv:2410.18422 (v1),
-   https://arxiv.org/abs/2410.18422v1. Original paper copyright (c) 2024 the author(s), licensed
+   Carleson $\varepsilon$-function determines regularity", arXiv:2410.18422 (v2),
+   https://arxiv.org/abs/2410.18422v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import Mathlib.Topology.Connected.LocallyConnected
 Planar Jordan domains, circular parametrizations, Carleson's $\varepsilon$-function and
 $\varepsilon^2$-conjecture, Jones and bilateral $\beta$-numbers, Reifenberg-flatness, and
 $C^{1,\gamma}$ 1-dimensional submanifolds from Section 1 of Emily Casey, *"Quantitative control
-on the Carleson $\varepsilon$-function determines regularity"*, `arXiv:2410.18422v1`.
+on the Carleson $\varepsilon$-function determines regularity"*, `arXiv:2410.18422v2`.
 
 ## Main declarations
 - `Plane`, `complexPlaneEquiv`, `IsPlanarJordanDomain`, `exteriorDomain`, `circlePt`,

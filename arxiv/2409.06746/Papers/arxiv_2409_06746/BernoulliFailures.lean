@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "Decentralized Neural
-   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v1),
+   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v2),
    https://arxiv.org/abs/2409.06746. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,12 +17,12 @@ public import Mathlib.Probability.Process.Adapted
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 /-!
-# Infinite-Product Bernoulli Link Failures & Conditional Expectation (`arXiv:2409.06746v1`, §4.4)
+# Infinite-Product Bernoulli Link Failures & Conditional Expectation (`arXiv:2409.06746v2`, §4.4)
 
 This module formalizes the stochastic link-failure probability model, history filtration, adapted
 consensus process, and conditional/total expectation identities (`lines 347–365`) from Section 4.4
 of Ronald Katende, *"Decentralized Neural Networks for Robust and Scalable Eigenvalue Computation"*
-(`arXiv:2409.06746v1`).
+(`arXiv:2409.06746v2`).
 
 All probabilistic constructions reuse canonical `Mathlib` and `PaperLib` carriers:
 - `ProbabilityTheory.bernoulliProdMeasure` / `Measure.infinitePi`
@@ -50,7 +50,7 @@ All probabilistic constructions reuse canonical `Mathlib` and `PaperLib` carrier
 ## Source correspondence
 
 Corresponds to `Distributed_NN_Eigen_Paper.tex`
-(`arXiv:2409.06746v1`):
+(`arXiv:2409.06746v2`):
 - §4.4 (`lines 347–364`): random graphs $\mathcal{G}_t$, adapted doubly stochastic weights $W_t$,
   conditional expectation $\mathbb{E}[\boldsymbol{\lambda}^{(k+1)} \mid \mathcal{F}_k]$ (`eq. 361`),
   and expected state recurrence $\mathbb{E}[\boldsymbol{\lambda}^{(k+1)}]$ (`eq. 364`).
@@ -85,7 +85,7 @@ theorem linkFailureMeasure_def {V : Type*} (q : ℕ → Sym2 V → unitInterval)
   rfl
 
 /-- Every `linkFailureMeasure q` is a probability measure. -/
-noncomputable instance instIsProbabilityMeasure_linkFailureMeasure {V : Type*}
+noncomputable scoped instance instIsProbabilityMeasure_linkFailureMeasure {V : Type*}
     (q : ℕ → Sym2 V → unitInterval) : IsProbabilityMeasure (linkFailureMeasure q) := by
   rw [linkFailureMeasure_def]
   infer_instance

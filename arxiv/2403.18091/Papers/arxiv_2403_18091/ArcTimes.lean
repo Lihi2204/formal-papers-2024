@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Sarah K. Schaumann, Abhishake Kundu, Juan
    C. Pina-Pardo, Matthias Winkenbach, Ricardo A. Gatica, Stephan M. Wagner, Timothy I. Matis,
    "The flying sidekick traveling salesman problem with multiple drops: A simple and effective
-   heuristic approach", arXiv:2403.18091 (v1), https://arxiv.org/abs/2403.18091. Original paper
+   heuristic approach", arXiv:2403.18091 (v4), https://arxiv.org/abs/2403.18091. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2403_18091.ProblemDef
 
 Formalization of subsequence edge sums, coordinated truck-and-drone arc times $c_{i,j}^k$,
 partition nodes, optimal partition nodes, and minimum arc times $c_{i,j}$ along a re-indexed
-TSP tour, from Schaumann et al. (`arXiv:2403.18091v1`).
+TSP tour, from Schaumann et al. (`arXiv:2403.18091v4`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ TSP tour, from Schaumann et al. (`arXiv:2403.18091v1`).
 ## Formalization notes
 
 - **Equation (2) (`\label{c_ij}`) vs. Section 3 / Algorithm 1 (`\label{alg:1}`) at $k = i$**
-  (`02_Mainmatter/3_Heuristic.tex`, lines 183–200 and 214–215; `arXiv:2403.18091v1`): When
+  (`02_Mainmatter/3_Heuristic.tex`, lines 183–200 and 214–215; `arXiv:2403.18091v4`): When
   $k = i$, the drone is carried by the truck throughout $(i, \dots, j)$ with zero drone flight
   time, and Algorithm 1 executes its carried-transit relaxation (`Step 5`) unconditionally without
   checking $c_{i,i+1}^i \le E$. Equation (2) literally writes $c_{i,j}^k \le E$ inside the set

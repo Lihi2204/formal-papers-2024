@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdessalam Ed-dib, Zhanibek Datbayev, Amine
    Mohamed Aboussalah, "GeLoRA: Geometric Adaptive Ranks For Efficient LoRA Fine-tuning",
-   arXiv:2412.09250 (v1), https://arxiv.org/abs/2412.09250v1. Original paper copyright (c) 2024
+   arXiv:2412.09250 (v3), https://arxiv.org/abs/2412.09250v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ This module formalizes Appendix A.2 (Definitions A.2 and A.3,
 (`Project/Experiments/glue.tex`, lines 13–16), and Appendix B.1
 (`Project/Appendix/pseudo_code_proofs.tex`, lines 5–65) of *GeLoRA: Geometric Adaptive Ranks For
 Efficient LoRA Fine-tuning* by Abdessalam Ed-dib, Zhanibek Datbayev, and Amine Mohamed Aboussalah
-(`arXiv:2412.09250v1`), and connects them to the geometric parameter lower bound of Section 3.2.
+(`arXiv:2412.09250v3`), and connects them to the geometric parameter lower bound of Section 3.2.
 
 Single-head and multi-head scaled dot-product self-attention are defined directly on canonical
 `Finset.softmax` probability weights and proved equal to evaluation of canonical
@@ -88,7 +88,7 @@ total rank across transformer stacks, and the direct bridge from Corollary 3.2.1
 
 ## Source correspondence
 
-* Formalized version: `arXiv:2412.09250v1` (`template.tex`).
+* Formalized version: `arXiv:2412.09250v3` (`template.tex`).
 * Definition A.2 (`Project/Appendix/mathematical_formalism.tex`, lines 117–123):
   `singleHeadAttention`, `singleHeadAttention_zero_value`,
   `dotProduct_transpose_mul_div_sqrt_eq_attentionScore`,

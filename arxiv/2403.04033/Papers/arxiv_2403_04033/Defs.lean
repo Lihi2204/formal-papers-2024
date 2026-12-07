@@ -57,24 +57,21 @@ of Karthik Sridharan and Seung Won Wilson Yoo, *"Online Learning with Unknown Co
 
 ## Source correspondence
 
-- `sec_setup.tex` (`\label{sec:setup}`, Section 3, Additional Notation, Assumptions 3.1
-  `\label{as:su:oraclesq}` and 3.2 `\label{as:su:oracleol}`): `IsSafeAction`, `safeSet`,
-  `hindsightSafeSet`, `cumLoss`, `fixedActionLoss`, `bestSafeLoss`, `constrainedRegret`,
-  `matrixNorm`, `IsBigOOn`, `IsLittleOAtTop`, `IsSupportedProbMeasure`,
+- `sec_setup.tex` (Section 3, Additional Notation, Assumptions 3.1 and 3.2): `IsSafeAction`,
+  `safeSet`, `hindsightSafeSet`, `cumLoss`, `fixedActionLoss`, `bestSafeLoss`,
+  `constrainedRegret`, `matrixNorm`, `IsBigOOn`, `IsLittleOAtTop`, `IsSupportedProbMeasure`,
   `SatisfiesOnlineRegressionOracle`, `SatisfiesOnlineLearningOracle`.
-- `sec_main_results.tex` (`\label{sec:main_results}`, Section 4, Algorithm 1 `\label{alg:su:gen}`,
-  Propositions 4.1 `\label{prop:mr:optimism}` and 4.2 `\label{prop:mr:pessimism}`, Theorem 4.3
-  `\label{thm:main:maintheorem}`, Lemma 4.4 `\label{lem:mr:longterm}`): `initialSafeClass`,
-  `versionSpace`, `pessimisticSet`, `optimisticSet`, `stepTradeoff`, `optimalKappaOn`,
-  `optimalKappa`, `literalPessimisticKappa`, `eluderComplexityTerm`, `eluderComplexityBound`,
-  `eluderComplexityTermBounded`, `eluderComplexityBoundBounded`.
+- `sec_main_results.tex` (Section 4, Algorithm 1, Propositions 4.1 and 4.2, Theorem 4.3, Lemma
+  4.4): `initialSafeClass`, `versionSpace`, `pessimisticSet`, `optimisticSet`, `stepTradeoff`,
+  `optimalKappaOn`, `optimalKappa`, `literalPessimisticKappa`, `eluderComplexityTerm`,
+  `eluderComplexityBound`, `eluderComplexityTermBounded`, `eluderComplexityBoundBounded`.
 -/
 
 public section
 
 namespace Papers.arxiv_2403_04033
 
-open scoped Matrix
+open scoped Matrix ENNReal
 
 /-! ### Safety, Cumulative Loss, and Hindsight Constrained Regret -/
 
@@ -730,118 +727,118 @@ theorem loss_diff_le_stepTradeoff_add_mul_width_of_abs_le {A X Y : Type*} [Measu
       stepTradeoff ℓ κ pTilde p G x + κ * (∫ a, ProbabilityTheory.classWidth G (a, x) ∂p) :=
   loss_diff_le_stepTradeoff_add_mul_width y (bddAbove_range_integral_sub_of_abs_le hB)
 
-/-- Supremum loss-to-width ratio over rounds `t < T`, contexts `x`, distributions `pTilde`
-supported on `S_dom t x`, and outcomes `y`, floored at `0`. -/
+/-- Supremum loss-to-width ratio in `ℝ≥0∞` over rounds `t < T`, contexts `x`, distributions
+`pTilde` supported on `S_dom t x`, and outcomes `y` (mapping positive numerator with zero width
+or unbounded ratios to `⊤`). -/
 noncomputable def optimalKappaOn {A X Y : Type*} [MeasurableSpace A] (ℓ : A → X → Y → ℝ)
     (T : ℕ) (S_dom P_seq : ℕ → X → Set A) (F_seq : ℕ → Set (A × X → ℝ))
     (M : ℕ → MeasureTheory.Measure A → Set A → Set (A × X → ℝ) → X → MeasureTheory.Measure A) :
-    ℝ :=
-  sSup {r : ℝ | r = 0 ∨ ∃ t < T, ∃ x : X, ∃ pTilde : MeasureTheory.Measure A,
+    ℝ≥0∞ :=
+  sSup {r : ℝ≥0∞ | ∃ t < T, ∃ x : X, ∃ pTilde : MeasureTheory.Measure A,
     IsSupportedProbMeasure pTilde (S_dom t x) ∧
     ∃ y : Y, r =
-      ((∫ a, ℓ a x y ∂(M t pTilde (P_seq t x) (F_seq t) x)) - (∫ a, ℓ a x y ∂pTilde)) /
-        (∫ a, ProbabilityTheory.classWidth (F_seq t) (a, x)
-          ∂(M t pTilde (P_seq t x) (F_seq t) x))}
+      ENNReal.ofReal ((∫ a, ℓ a x y ∂(M t pTilde (P_seq t x) (F_seq t) x)) -
+        (∫ a, ℓ a x y ∂pTilde)) /
+      ENNReal.ofReal (∫ a, ProbabilityTheory.classWidth (F_seq t) (a, x)
+        ∂(M t pTilde (P_seq t x) (F_seq t) x))}
 
 /-- Definitional expansion of `optimalKappaOn`. -/
 theorem optimalKappaOn_def {A X Y : Type*} [MeasurableSpace A] (ℓ : A → X → Y → ℝ)
     (T : ℕ) (S_dom P_seq : ℕ → X → Set A) (F_seq : ℕ → Set (A × X → ℝ))
     (M : ℕ → MeasureTheory.Measure A → Set A → Set (A × X → ℝ) → X → MeasureTheory.Measure A) :
     optimalKappaOn ℓ T S_dom P_seq F_seq M =
-      sSup {r : ℝ | r = 0 ∨ ∃ t < T, ∃ x : X, ∃ pTilde : MeasureTheory.Measure A,
+      sSup {r : ℝ≥0∞ | ∃ t < T, ∃ x : X, ∃ pTilde : MeasureTheory.Measure A,
         IsSupportedProbMeasure pTilde (S_dom t x) ∧
         ∃ y : Y, r =
-          ((∫ a, ℓ a x y ∂(M t pTilde (P_seq t x) (F_seq t) x)) - (∫ a, ℓ a x y ∂pTilde)) /
-            (∫ a, ProbabilityTheory.classWidth (F_seq t) (a, x)
-              ∂(M t pTilde (P_seq t x) (F_seq t) x))} := by rfl
+          ENNReal.ofReal ((∫ a, ℓ a x y ∂(M t pTilde (P_seq t x) (F_seq t) x)) -
+            (∫ a, ℓ a x y ∂pTilde)) /
+          ENNReal.ofReal (∫ a, ProbabilityTheory.classWidth (F_seq t) (a, x)
+            ∂(M t pTilde (P_seq t x) (F_seq t) x))} := by rfl
 
 /-- `optimalKappaOn` is always nonnegative. -/
 theorem optimalKappaOn_nonneg {A X Y : Type*} [MeasurableSpace A] (ℓ : A → X → Y → ℝ)
     (T : ℕ) (S_dom P_seq : ℕ → X → Set A) (F_seq : ℕ → Set (A × X → ℝ))
     (M : ℕ → MeasureTheory.Measure A → Set A → Set (A × X → ℝ) → X → MeasureTheory.Measure A) :
-    0 ≤ optimalKappaOn ℓ T S_dom P_seq F_seq M := by
-  rw [optimalKappaOn_def]
-  set S : Set ℝ := {r : ℝ | r = 0 ∨ ∃ t < T, ∃ x : X, ∃ pTilde : MeasureTheory.Measure A,
-    IsSupportedProbMeasure pTilde (S_dom t x) ∧
-    ∃ y : Y, r =
-      ((∫ a, ℓ a x y ∂(M t pTilde (P_seq t x) (F_seq t) x)) - (∫ a, ℓ a x y ∂pTilde)) /
-        (∫ a, ProbabilityTheory.classWidth (F_seq t) (a, x)
-          ∂(M t pTilde (P_seq t x) (F_seq t) x))}
-  by_cases hbdd : BddAbove S
-  · exact le_csSup hbdd (Or.inl rfl)
-  · rw [Real.sSup_of_not_bddAbove hbdd]
+    0 ≤ optimalKappaOn ℓ T S_dom P_seq F_seq M :=
+  zero_le
 
-/-- Upper-bound criterion for `optimalKappaOn`. -/
+/-- Upper-bound criterion for `optimalKappaOn` from multiplicative loss-to-width inequalities
+(automatically covering zero-width steps). -/
 theorem optimalKappaOn_le {A X Y : Type*} [MeasurableSpace A] {ℓ : A → X → Y → ℝ}
     {T : ℕ} {S_dom P_seq : ℕ → X → Set A} {F_seq : ℕ → Set (A × X → ℝ)}
     {M : ℕ → MeasureTheory.Measure A → Set A → Set (A × X → ℝ) → X → MeasureTheory.Measure A}
     {K : ℝ} (hK : 0 ≤ K)
     (h : ∀ t < T, ∀ (x : X) (pTilde : MeasureTheory.Measure A),
       IsSupportedProbMeasure pTilde (S_dom t x) → ∀ y : Y,
-        ((∫ a, ℓ a x y ∂(M t pTilde (P_seq t x) (F_seq t) x)) - (∫ a, ℓ a x y ∂pTilde)) /
-          (∫ a, ProbabilityTheory.classWidth (F_seq t) (a, x)
-            ∂(M t pTilde (P_seq t x) (F_seq t) x)) ≤ K) :
-    optimalKappaOn ℓ T S_dom P_seq F_seq M ≤ K := by
+        (∫ a, ℓ a x y ∂(M t pTilde (P_seq t x) (F_seq t) x)) - (∫ a, ℓ a x y ∂pTilde) ≤
+          K * ∫ a, ProbabilityTheory.classWidth (F_seq t) (a, x)
+            ∂(M t pTilde (P_seq t x) (F_seq t) x)) :
+    optimalKappaOn ℓ T S_dom P_seq F_seq M ≤ ENNReal.ofReal K := by
   rw [optimalKappaOn_def]
-  refine Real.sSup_le ?_ hK
-  rintro r (rfl | ⟨t, ht, x, pTilde, hp, y, rfl⟩)
-  · exact hK
-  · exact h t ht x pTilde hp y
+  refine sSup_le ?_
+  rintro r ⟨t, ht, x, pTilde, hp, y, rfl⟩
+  have hmul : (∫ a, ℓ a x y ∂(M t pTilde (P_seq t x) (F_seq t) x)) - (∫ a, ℓ a x y ∂pTilde) ≤
+      K * ∫ a, ProbabilityTheory.classWidth (F_seq t) (a, x)
+        ∂(M t pTilde (P_seq t x) (F_seq t) x) := h t ht x pTilde hp y
+  set num := (∫ a, ℓ a x y ∂(M t pTilde (P_seq t x) (F_seq t) x)) - (∫ a, ℓ a x y ∂pTilde)
+  set den := ∫ a, ProbabilityTheory.classWidth (F_seq t) (a, x)
+    ∂(M t pTilde (P_seq t x) (F_seq t) x)
+  have hden0 : 0 ≤ den :=
+    MeasureTheory.integral_nonneg fun a ↦ ProbabilityTheory.classWidth_nonneg (F_seq t) (a, x)
+  rcases eq_or_lt_of_le hden0 with hden_eq | hden_pos
+  · have hnum0 : num ≤ 0 := by rwa [← hden_eq, mul_zero] at hmul
+    rw [ENNReal.ofReal_eq_zero.mpr hnum0, ENNReal.zero_div]
+    exact zero_le
+  · exact ENNReal.div_le_of_le_mul <| by
+      rw [← ENNReal.ofReal_mul hK]
+      exact ENNReal.ofReal_le_ofReal hmul
 
-/-- When all realized loss-to-width ratios are bounded above and zero-width maps do not increase
-expected loss, `stepTradeoff` at `κ = optimalKappaOn ...` is nonpositive. -/
+/-- When `optimalKappaOn` is finite (`≠ ⊤`), `stepTradeoff` at `(optimalKappaOn ...).toReal`
+is nonpositive. -/
 theorem stepTradeoff_optimalKappaOn_le_zero {A X Y : Type*} [MeasurableSpace A]
     {ℓ : A → X → Y → ℝ} {T : ℕ} {S_dom P_seq : ℕ → X → Set A} {F_seq : ℕ → Set (A × X → ℝ)}
     {M : ℕ → MeasureTheory.Measure A → Set A → Set (A × X → ℝ) → X → MeasureTheory.Measure A}
-    {K : ℝ}
-    (hK : ∀ s < T, ∀ (x' : X) (q : MeasureTheory.Measure A),
-      IsSupportedProbMeasure q (S_dom s x') → ∀ y : Y,
-        ((∫ a, ℓ a x' y ∂(M s q (P_seq s x') (F_seq s) x')) - (∫ a, ℓ a x' y ∂q)) /
-          (∫ a, ProbabilityTheory.classWidth (F_seq s) (a, x')
-            ∂(M s q (P_seq s x') (F_seq s) x')) ≤ K)
+    (hfin : optimalKappaOn ℓ T S_dom P_seq F_seq M ≠ ⊤)
     {t : ℕ} (ht : t < T) {x : X} {pTilde : MeasureTheory.Measure A}
-    (hp : IsSupportedProbMeasure pTilde (S_dom t x))
-    (hzero : ∫ a, ProbabilityTheory.classWidth (F_seq t) (a, x)
-        ∂(M t pTilde (P_seq t x) (F_seq t) x) = 0 →
-      ∀ y : Y, (∫ a, ℓ a x y ∂(M t pTilde (P_seq t x) (F_seq t) x)) - (∫ a, ℓ a x y ∂pTilde) ≤ 0) :
-    stepTradeoff ℓ (optimalKappaOn ℓ T S_dom P_seq F_seq M) pTilde
+    (hp : IsSupportedProbMeasure pTilde (S_dom t x)) :
+    stepTradeoff ℓ (optimalKappaOn ℓ T S_dom P_seq F_seq M).toReal pTilde
       (M t pTilde (P_seq t x) (F_seq t) x) (F_seq t) x ≤ 0 := by
   rw [stepTradeoff_def]
   set κStar := optimalKappaOn ℓ T S_dom P_seq F_seq M
   set p := M t pTilde (P_seq t x) (F_seq t) x
   set den := ∫ a, ProbabilityTheory.classWidth (F_seq t) (a, x) ∂p
-  have hκ0 : 0 ≤ κStar := optimalKappaOn_nonneg ℓ T S_dom P_seq F_seq M
   have hden0 : 0 ≤ den :=
     MeasureTheory.integral_nonneg fun a ↦ ProbabilityTheory.classWidth_nonneg (F_seq t) (a, x)
-  have hbdd : BddAbove {r : ℝ | r = 0 ∨ ∃ s < T, ∃ x' : X, ∃ q : MeasureTheory.Measure A,
-      IsSupportedProbMeasure q (S_dom s x') ∧
-      ∃ y : Y, r =
-        ((∫ a, ℓ a x' y ∂(M s q (P_seq s x') (F_seq s) x')) - (∫ a, ℓ a x' y ∂q)) /
-          (∫ a, ProbabilityTheory.classWidth (F_seq s) (a, x')
-            ∂(M s q (P_seq s x') (F_seq s) x'))} := by
-    refine ⟨max 0 K, ?_⟩
-    rintro r (rfl | ⟨s, hs, x', q, hq, y, rfl⟩)
-    · exact le_max_left 0 K
-    · exact (hK s hs x' q hq y).trans (le_max_right 0 K)
   have hsup : sSup (Set.range fun y : Y ↦ (∫ a, ℓ a x y ∂p) - (∫ a, ℓ a x y ∂pTilde)) ≤
-      κStar * den := by
-    refine Real.sSup_le ?_ (mul_nonneg hκ0 hden0)
+      κStar.toReal * den := by
+    refine Real.sSup_le ?_ (mul_nonneg ENNReal.toReal_nonneg hden0)
     rintro _ ⟨y, rfl⟩
+    set num := (∫ a, ℓ a x y ∂p) - (∫ a, ℓ a x y ∂pTilde)
+    have hmem : ENNReal.ofReal num / ENNReal.ofReal den ≤ κStar := by
+      rw [show κStar = optimalKappaOn ℓ T S_dom P_seq F_seq M from rfl, optimalKappaOn_def]
+      exact le_sSup ⟨t, ht, x, pTilde, hp, y, rfl⟩
     rcases eq_or_lt_of_le hden0 with hden_eq | hden_pos
     · rw [← hden_eq, mul_zero]
-      exact hzero hden_eq.symm y
-    · have hmem : ((∫ a, ℓ a x y ∂p) - (∫ a, ℓ a x y ∂pTilde)) / den ≤ κStar := by
-        rw [show κStar = optimalKappaOn ℓ T S_dom P_seq F_seq M from rfl, optimalKappaOn_def]
-        exact le_csSup hbdd (Or.inr ⟨t, ht, x, pTilde, hp, y, rfl⟩)
-      exact (div_le_iff₀ hden_pos).mp hmem
+      by_contra hpos
+      push Not at hpos
+      have hnum_ne : ENNReal.ofReal num ≠ 0 := (ENNReal.ofReal_pos.mpr hpos).ne'
+      have hdiv_top : ENNReal.ofReal num / ENNReal.ofReal den = ⊤ := by
+        rw [← hden_eq, ENNReal.ofReal_zero, ENNReal.div_zero hnum_ne]
+      rw [hdiv_top] at hmem
+      exact hfin (top_unique hmem)
+    · have hden_ne0 : ENNReal.ofReal den ≠ 0 := (ENNReal.ofReal_pos.mpr hden_pos).ne'
+      have hmul_enn : ENNReal.ofReal num ≤ κStar * ENNReal.ofReal den :=
+        (ENNReal.div_le_iff hden_ne0 ENNReal.ofReal_ne_top).mp hmem
+      rw [← ENNReal.ofReal_toReal hfin, ← ENNReal.ofReal_mul ENNReal.toReal_nonneg] at hmul_enn
+      exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg ENNReal.toReal_nonneg hden0)).mp hmul_enn
   linarith
 
-/-- Optimal tradeoff ratio `κ*` evaluated over optimistic action distributions
+/-- Optimal tradeoff ratio `κ*` in `ℝ≥0∞` evaluated over optimistic action distributions
 `pTilde ∈ Δ(O_t(x))`. -/
 noncomputable def optimalKappa {A X Y : Type*} [MeasurableSpace A] (A_set : Set A)
     (ℓ : A → X → Y → ℝ) (T : ℕ) (F_seq : ℕ → Set (A × X → ℝ))
     (M : ℕ → MeasureTheory.Measure A → Set A → Set (A × X → ℝ) → X → MeasureTheory.Measure A) :
-    ℝ :=
+    ℝ≥0∞ :=
   optimalKappaOn ℓ T (fun t x ↦ optimisticSet A_set (F_seq t) x)
     (fun t x ↦ pessimisticSet A_set (F_seq t) x) F_seq M
 
@@ -857,14 +854,14 @@ theorem optimalKappa_def {A X Y : Type*} [MeasurableSpace A] (A_set : Set A)
 theorem optimalKappa_nonneg {A X Y : Type*} [MeasurableSpace A] (A_set : Set A)
     (ℓ : A → X → Y → ℝ) (T : ℕ) (F_seq : ℕ → Set (A × X → ℝ))
     (M : ℕ → MeasureTheory.Measure A → Set A → Set (A × X → ℝ) → X → MeasureTheory.Measure A) :
-    0 ≤ optimalKappa A_set ℓ T F_seq M := by
-  rw [optimalKappa_def]; exact optimalKappaOn_nonneg _ _ _ _ _ _
+    0 ≤ optimalKappa A_set ℓ T F_seq M :=
+  zero_le
 
-/-- Literal pessimistic-domain ratio taking `pTilde ∈ Δ(P_t(x))`. -/
+/-- Literal pessimistic-domain ratio in `ℝ≥0∞` taking `pTilde ∈ Δ(P_t(x))`. -/
 noncomputable def literalPessimisticKappa {A X Y : Type*} [MeasurableSpace A] (A_set : Set A)
     (ℓ : A → X → Y → ℝ) (T : ℕ) (F_seq : ℕ → Set (A × X → ℝ))
     (M : ℕ → MeasureTheory.Measure A → Set A → Set (A × X → ℝ) → X → MeasureTheory.Measure A) :
-    ℝ :=
+    ℝ≥0∞ :=
   optimalKappaOn ℓ T (fun t x ↦ pessimisticSet A_set (F_seq t) x)
     (fun t x ↦ pessimisticSet A_set (F_seq t) x) F_seq M
 
@@ -880,8 +877,8 @@ theorem literalPessimisticKappa_def {A X Y : Type*} [MeasurableSpace A] (A_set :
 theorem literalPessimisticKappa_nonneg {A X Y : Type*} [MeasurableSpace A] (A_set : Set A)
     (ℓ : A → X → Y → ℝ) (T : ℕ) (F_seq : ℕ → Set (A × X → ℝ))
     (M : ℕ → MeasureTheory.Measure A → Set A → Set (A × X → ℝ) → X → MeasureTheory.Measure A) :
-    0 ≤ literalPessimisticKappa A_set ℓ T F_seq M := by
-  rw [literalPessimisticKappa_def]; exact optimalKappaOn_nonneg _ _ _ _ _ _
+    0 ≤ literalPessimisticKappa A_set ℓ T F_seq M :=
+  zero_le
 
 /-! ### Eluder Complexity Terms and Infimum Bounds -/
 

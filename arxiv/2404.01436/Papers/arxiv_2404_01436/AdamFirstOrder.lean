@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Qi Zhang, Yi Zhou, Shaofeng Zou,
 "Convergence Guarantees for RMSProp and Adam in Generalized-smooth Non-convex Optimization
-with Affine Noise Variance", arXiv:2404.01436 (v1), https://arxiv.org/abs/2404.01436v1.
+with Affine Noise Variance", arXiv:2404.01436 (v3), https://arxiv.org/abs/2404.01436v3.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ import Mathlib.Tactic
 This module formalizes the Adam momentum constants `C₁`, `C₂` and Lemma 9 (`\label{formal:lemma3}`,
 Appendix F `\label{proof:lemma3}`, Equations `\label{eq:6eq8}`–`\label{eq:6eq15}`) of Qi Zhang,
 Yi Zhou, and Shaofeng Zou, *"Convergence Guarantees for RMSProp and Adam in Generalized-smooth
-Non-convex Optimization with Affine Noise Variance"*, arXiv:2404.01436 (v1).
+Non-convex Optimization with Affine Noise Variance"*, arXiv:2404.01436 (v3).
 
 Using the auxiliary potential sequence `u_t = (x_t - (β₁ / √β₂) x_{t-1}) / (1 - β₁ / √β₂)`
 (`adamAuxIter`) and its three-term update decomposition (`adamAuxIter_succ_sub_apply`, Equation

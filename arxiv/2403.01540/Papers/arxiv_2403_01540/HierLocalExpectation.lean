@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Viktoria
    Fodor, "A Hierarchical Federated Learning Approach for the Internet of Things",
-   arXiv:2403.01540 (v1), https://arxiv.org/abs/2403.01540. Public domain dedication under CC0
+   arXiv:2403.01540 (v2), https://arxiv.org/abs/2403.01540. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -37,7 +37,7 @@ stage-local trajectories, gradients, stochastic gradients, and quantized updates
 `Hier-Local-QSGD`, together with stage-level unbiasedness, conditional zero-mean residuals,
 and the exact one-round expected update `integral_hierLocalRoundAt_sub`.
 
-From `IEEEIoTJournal_QHetFed.tex` (`arXiv:2403.01540v1`),
+From `IEEEIoTJournal_QHetFed.tex` (`arXiv:2403.01540v2`),
 Section III (`Algorithm 2`, `Lemma 1`).
 -/
 

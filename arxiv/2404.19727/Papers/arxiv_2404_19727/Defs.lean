@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jorge M. Ramirez, Elaine Wong, Caio Alves,
    Sarah Chehade, Ryan Bennink, "Expressiveness of Commutative Quantum Circuits: A Probabilistic
-   Approach", arXiv:2404.19727, https://arxiv.org/abs/2404.19727, DOI:
+   Approach", arXiv:2404.19727v2, https://arxiv.org/abs/2404.19727, DOI:
    https://doi.org/10.1109/TQE.2024.3488518. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -215,13 +215,13 @@ noncomputable def basisWeight (C : CommCircuit n N) (x : QubitBasis n) : ℝ :=
 
 /-- Formula for `basisWeight` in terms of `psi0`. -/
 theorem basisWeight_eq (C : CommCircuit n N) (x : QubitBasis n) :
-    C.basisWeight x = ‖C.psi0 x‖ ^ 2 := by
-  rfl
+    C.basisWeight x = ‖C.psi0 x‖ ^ 2 := by rfl
 
 /-- Entrywise diagonal formula for `CommCircuit.hamiltonian`. -/
 theorem hamiltonian_apply (C : CommCircuit n N) (j : Fin N) (x y : QubitBasis n) :
     C.hamiltonian j x y = if x = y then (C.eigval x j : ℂ) else 0 := by
-  simp [hamiltonian, Matrix.diagonal_apply]
+  change Matrix.diagonal (fun z ↦ (C.eigval z j : ℂ)) x y = _
+  exact Matrix.diagonal_apply _ x y
 
 /-- Pairwise commutativity of the diagonal Hamiltonians `H_i H_j = H_j H_i`. -/
 theorem hamiltonian_comm (C : CommCircuit n N) (i j : Fin N) :
@@ -229,7 +229,7 @@ theorem hamiltonian_comm (C : CommCircuit n N) (i j : Fin N) :
   simp only [hamiltonian, Matrix.diagonal_mul_diagonal]
   congr 1
   ext x
-  ring
+  exact mul_comm (C.eigval x i : ℂ) (C.eigval x j : ℂ)
 
 /-- Every Hamiltonian `H_j` in a commutative circuit is Hermitian. -/
 theorem hamiltonian_isHermitian (C : CommCircuit n N) (j : Fin N) :
@@ -237,7 +237,8 @@ theorem hamiltonian_isHermitian (C : CommCircuit n N) (j : Fin N) :
   simp only [hamiltonian, Matrix.IsHermitian, Matrix.diagonal_conjTranspose]
   congr 1
   ext x
-  simp
+  have hst : star (C.eigval x j : ℂ) = (C.eigval x j : ℂ) := by simp
+  exact hst
 
 /-- Group composition identity `U(θ)† U(θ') = U(θ' - θ)` for commutative circuits. -/
 theorem unitary_conjTranspose_mul (C : CommCircuit n N) (θ θ' : Fin N → ℝ) :
@@ -298,7 +299,7 @@ theorem unitary_eq_list_prod (C : CommCircuit n N) (θ : Fin N → ℝ) :
 /-- Nonnegativity of each basis probability weight `|⟨ψ₀ | x⟩|^2`. -/
 theorem basisWeight_nonneg (C : CommCircuit n N) (x : QubitBasis n) :
     0 ≤ C.basisWeight x :=
-  sq_nonneg _
+  sq_nonneg ‖C.psi0 x‖
 
 /-- Normalization `∑_x |⟨ψ₀ | x⟩|^2 = 1` of the basis probability weights. -/
 theorem sum_basisWeight (C : CommCircuit n N) :
@@ -312,9 +313,9 @@ theorem quantumExpectation_eq_sum (C : CommCircuit n N) (θ : Fin N → ℝ) :
     quantumExpectation C.unitary C.psi0 θ =
       ∑ x : QubitBasis n, (C.basisWeight x : ℂ) *
         Complex.exp (Complex.I * ∑ j : Fin N, (θ j : ℂ) * (C.eigval x j : ℂ)) := by
-  simp only [quantumExpectation, unitary, basisWeight, PiLp.inner_apply]
+  simp only [quantumExpectation, unitary, PiLp.inner_apply]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
-  rw [toEuclideanLin_diagonal_apply, inner_complex_mul_left]
+  rw [toEuclideanLin_diagonal_apply, inner_complex_mul_left, C.basisWeight_eq]
 
 /-- Translation invariance `F_U(θ, θ') = |f_U(θ' - θ)|^2` (Equation `eq_FU2Dto1D`). -/
 theorem fidelity_eq_norm_sq_sub (C : CommCircuit n N) (θ θ' : Fin N → ℝ) :
@@ -333,7 +334,7 @@ noncomputable def basisPMF (C : CommCircuit n N) : PMF (QubitBasis n) :=
 @[simp]
 theorem basisPMF_apply (C : CommCircuit n N) (x : QubitBasis n) :
     C.basisPMF x = ENNReal.ofReal (C.basisWeight x) := by
-  simp [basisPMF]
+  exact PMF.ofFintype_apply (f := fun y ↦ ENNReal.ofReal (C.basisWeight y)) _ x
 
 /-- Real-valued probability `P(X = x) = |⟨ψ₀ | x⟩|^2`. -/
 theorem basisPMF_toReal (C : CommCircuit n N) (x : QubitBasis n) :
@@ -346,8 +347,7 @@ noncomputable def wavePMF (C : CommCircuit n N) : PMF (Fin N → ℤ) :=
   C.basisPMF.map C.eigval
 
 /-- Pushforward characterization of `wavePMF`. -/
-theorem wavePMF_eq_map (C : CommCircuit n N) : C.wavePMF = C.basisPMF.map C.eigval := by
-  rfl
+theorem wavePMF_eq_map (C : CommCircuit n N) : C.wavePMF = C.basisPMF.map C.eigval := by rfl
 
 /-- Probability mass function of the symmetrized difference `D = K - K'` of two i.i.d. copies of `K`
 (Equation `eq_FUExp` of `arXiv:2404.19727`). -/
@@ -356,8 +356,7 @@ noncomputable def diffPMF (C : CommCircuit n N) : PMF (Fin N → ℤ) :=
 
 /-- Difference-convolution characterization of `diffPMF`. -/
 theorem diffPMF_eq_bind (C : CommCircuit n N) :
-    C.diffPMF = C.wavePMF.bind fun k ↦ C.wavePMF.map fun k' ↦ k - k' := by
-  rfl
+    C.diffPMF = C.wavePMF.bind fun k ↦ C.wavePMF.map fun k' ↦ k - k' := by rfl
 
 /-- Probability mass function of the partial sum `S_t = K_1 + ... + K_t` of `t` i.i.d. copies of
 `K` (used in `eq_compFUP2` and `thm:FUExpMultinomial`). -/
@@ -367,13 +366,20 @@ noncomputable def sumPMF (C : CommCircuit n N) : ℕ → PMF (Fin N → ℤ)
 
 /-- Base case `S_0 = 0` for `sumPMF`. -/
 @[simp]
-theorem sumPMF_zero (C : CommCircuit n N) : C.sumPMF 0 = PMF.pure 0 := by
-  rfl
+theorem sumPMF_zero (C : CommCircuit n N) : C.sumPMF 0 = PMF.pure 0 := by rfl
 
 /-- Step recurrence `S_{t+1} = S_t + K_{t+1}` for `sumPMF`. -/
 theorem sumPMF_succ (C : CommCircuit n N) (t : ℕ) :
-    C.sumPMF (t + 1) = (C.sumPMF t).bind fun s ↦ C.wavePMF.map fun k ↦ s + k := by
-  rfl
+    C.sumPMF (t + 1) = (C.sumPMF t).bind fun s ↦ C.wavePMF.map fun k ↦ s + k := by rfl
+
+/-- Equation characterization of `sumPMF`. -/
+theorem sumPMF_eq (C : CommCircuit n N) (t : ℕ) :
+    C.sumPMF t = match t with
+      | 0 => PMF.pure 0
+      | s + 1 => (C.sumPMF s).bind fun x ↦ C.wavePMF.map fun k ↦ x + k := by
+  cases t
+  · exact C.sumPMF_zero
+  · exact C.sumPMF_succ _
 
 /-- Probability mass function of the random walk `W_t = D_1 + ... + D_t`
 (Equation `def_WD` of `arXiv:2404.19727`). -/
@@ -383,18 +389,16 @@ noncomputable def walkPMF (C : CommCircuit n N) : ℕ → PMF (Fin N → ℤ)
 
 /-- Base case `W_0 = 0` for `walkPMF`. -/
 @[simp]
-theorem walkPMF_zero (C : CommCircuit n N) : C.walkPMF 0 = PMF.pure 0 := by
-  rfl
+theorem walkPMF_zero (C : CommCircuit n N) : C.walkPMF 0 = PMF.pure 0 := by rfl
 
 /-- Step recurrence `W_{t+1} = W_t + D_{t+1}` for `walkPMF`. -/
 theorem walkPMF_succ (C : CommCircuit n N) (t : ℕ) :
-    C.walkPMF (t + 1) = (C.walkPMF t).bind fun w ↦ C.diffPMF.map fun d ↦ w + d := by
-  rfl
+    C.walkPMF (t + 1) = (C.walkPMF t).bind fun w ↦ C.diffPMF.map fun d ↦ w + d := by rfl
 
 /-- Finite-sum formula for `wavePMF` over basis indices. -/
 theorem wavePMF_apply (C : CommCircuit n N) (k : Fin N → ℤ) :
     C.wavePMF k = ∑ x : QubitBasis n, if k = C.eigval x then C.basisPMF x else 0 := by
-  simp only [wavePMF, PMF.map_apply, tsum_fintype]
+  rw [C.wavePMF_eq_map, PMF.map_apply, tsum_fintype]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   split_ifs <;> rfl
 
@@ -427,7 +431,8 @@ theorem diffPMF_apply (C : CommCircuit n N) (d : Fin N → ℤ) :
     C.diffPMF d =
       ∑ x : QubitBasis n, ∑ y : QubitBasis n,
         if d = C.eigval x - C.eigval y then C.basisPMF x * C.basisPMF y else 0 := by
-  simp only [diffPMF, wavePMF, PMF.bind_map, PMF.bind_apply, tsum_fintype]
+  rw [C.diffPMF_eq_bind, C.wavePMF_eq_map]
+  simp only [PMF.bind_map, PMF.bind_apply, tsum_fintype]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   simp only [Function.comp_apply, PMF.map_comp, PMF.map_apply, tsum_fintype, Finset.mul_sum]
   refine Finset.sum_congr rfl fun y _ ↦ ?_
@@ -604,7 +609,7 @@ theorem walkPMF_eq_sumPMF_diff (C : CommCircuit n N) (t : ℕ) :
   induction t with
   | zero =>
     ext x
-    simp only [walkPMF, sumPMF, PMF.pure_bind, PMF.pure_apply, PMF.map_apply]
+    simp only [C.walkPMF_zero, C.sumPMF_zero, PMF.pure_bind, PMF.pure_apply, PMF.map_apply]
     rw [tsum_eq_single (0 : Fin N → ℤ)]
     · simp
     · intro a ha
@@ -904,8 +909,7 @@ noncomputable def meanK (C : CommCircuit n N) (j : Fin N) : ℝ :=
 
 /-- Explicit sum formula for `meanK`. -/
 theorem meanK_eq (C : CommCircuit n N) (j : Fin N) :
-    C.meanK j = ∑ x : QubitBasis n, C.basisWeight x * (C.eigval x j : ℝ) := by
-  rfl
+    C.meanK j = ∑ x : QubitBasis n, C.basisWeight x * (C.eigval x j : ℝ) := by rfl
 
 /-- Covariance matrix `Var(K)` of `K` (Section 2.1 of `arXiv:2404.19727`). -/
 noncomputable def covMatrixK (C : CommCircuit n N) : Matrix (Fin N) (Fin N) ℝ :=
@@ -917,8 +921,7 @@ noncomputable def covMatrixK (C : CommCircuit n N) : Matrix (Fin N) (Fin N) ℝ 
 theorem covMatrixK_apply (C : CommCircuit n N) (i j : Fin N) :
     C.covMatrixK i j =
       (∑ x : QubitBasis n, C.basisWeight x * (C.eigval x i : ℝ) * (C.eigval x j : ℝ)) -
-        C.meanK i * C.meanK j := by
-  rfl
+        C.meanK i * C.meanK j := by rfl
 
 /-- Covariance matrix `Var(D)` of the symmetrized increment `D = K - K'`. -/
 noncomputable def covMatrixD (C : CommCircuit n N) : Matrix (Fin N) (Fin N) ℝ :=
@@ -926,13 +929,13 @@ noncomputable def covMatrixD (C : CommCircuit n N) : Matrix (Fin N) (Fin N) ℝ 
 
 /-- Entrywise formula for `covMatrixD`. -/
 theorem covMatrixD_apply (C : CommCircuit n N) (i j : Fin N) :
-    C.covMatrixD i j = ∑' d : Fin N → ℤ, (C.diffPMF d).toReal * (d i : ℝ) * (d j : ℝ) := by
-  rfl
+    C.covMatrixD i j = ∑' d : Fin N → ℤ, (C.diffPMF d).toReal * (d i : ℝ) * (d j : ℝ) := by rfl
 
 /-- Quantum expectation formula `𝔼[K^(j)] = ⟨ψ₀ | H_j | ψ₀⟩`. -/
 theorem meanK_eq_quantumExpectation (C : CommCircuit n N) (j : Fin N) :
     (C.meanK j : ℂ) = inner ℂ C.psi0 (Matrix.toEuclideanLin (C.hamiltonian j) C.psi0) := by
-  simp only [meanK, hamiltonian, basisWeight, PiLp.inner_apply, Complex.ofReal_sum,
+  rw [C.meanK_eq]
+  simp only [hamiltonian, basisWeight, PiLp.inner_apply, Complex.ofReal_sum,
     Complex.ofReal_mul, Complex.ofReal_intCast]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   rw [toEuclideanLin_diagonal_apply, inner_complex_mul_left]
@@ -956,7 +959,7 @@ theorem covMatrixK_eq_quantum (C : CommCircuit n N) (i j : Fin N) :
 /-- Symmetry (Hermitianness) of `Var(K)`. -/
 theorem covMatrixK_isHermitian (C : CommCircuit n N) : C.covMatrixK.IsHermitian := by
   ext i j
-  simp only [Matrix.conjTranspose_apply, star_trivial, covMatrixK, Matrix.of_apply]
+  simp only [Matrix.conjTranspose_apply, star_trivial, C.covMatrixK_apply]
   congr 1
   · refine Finset.sum_congr rfl fun x _ ↦ by ring
   · ring
@@ -1149,8 +1152,7 @@ noncomputable def supportDiff (C : CommCircuit n N) : Set (Fin N → ℤ) :=
   C.diffPMF.support
 
 /-- Equality identifying `supportDiff` with `diffPMF.support`. -/
-theorem supportDiff_eq (C : CommCircuit n N) : C.supportDiff = C.diffPMF.support := by
-  rfl
+theorem supportDiff_eq (C : CommCircuit n N) : C.supportDiff = C.diffPMF.support := by rfl
 
 /-- Membership characterization for `supportDiff`. -/
 theorem mem_supportDiff_iff (C : CommCircuit n N) (d : Fin N → ℤ) :
@@ -1176,13 +1178,12 @@ noncomputable def walkLattice (C : CommCircuit n N) : AddSubgroup (Fin N → ℤ
 
 /-- Closure characterization of `walkLattice`. -/
 theorem walkLattice_eq_closure (C : CommCircuit n N) :
-    C.walkLattice = AddSubgroup.closure C.supportDiff := by
-  rfl
+    C.walkLattice = AddSubgroup.closure C.supportDiff := by rfl
 
 /-- Every increment in `supportDiff` belongs to `walkLattice`. -/
 theorem mem_walkLattice_of_mem_supportDiff (C : CommCircuit n N) {d : Fin N → ℤ}
     (hd : d ∈ C.supportDiff) : d ∈ C.walkLattice := by
-  exact AddSubgroup.subset_closure hd
+  exact C.walkLattice_eq_closure ▸ AddSubgroup.subset_closure hd
 
 /-- Equation `eq_latWspan`: `lat(W) = span_ℕ(Δ) = span_ℤ(Δ)` by symmetry of `D`. -/
 theorem walkLattice_eq_natSpan (C : CommCircuit n N) :
@@ -1216,8 +1217,7 @@ noncomputable def latticeVolume (C : CommCircuit n N) : ℕ :=
 
 /-- Index characterization of `latticeVolume`. -/
 theorem latticeVolume_eq_index (C : CommCircuit n N) :
-    C.latticeVolume = C.walkLattice.index := by
-  rfl
+    C.latticeVolume = C.walkLattice.index := by rfl
 
 /-- Equivalence between positive definiteness of `Var(K)`, full `ℝ`-span of `supportDiff`,
 and non-degeneracy of the symmetrized increment distribution. -/
@@ -1303,8 +1303,7 @@ noncomputable def approxFramePotential (C : CommCircuit n N) (t : ℕ) : ℝ :=
 /-- Closed-form equation for `approxFramePotential`. -/
 theorem approxFramePotential_eq (C : CommCircuit n N) (t : ℕ) :
     C.approxFramePotential t = (C.latticeVolume : ℝ) /
-      ((4 * Real.pi * (t : ℝ)) ^ ((N : ℝ) / 2) * Real.sqrt C.covMatrixK.det) := by
-  rfl
+      ((4 * Real.pi * (t : ℝ)) ^ ((N : ℝ) / 2) * Real.sqrt C.covMatrixK.det) := by rfl
 
 /-- Approximate expressiveness `ℰ̃_U(t) = (√det(Var(K)) / V_U) (4πt)^(N/2) ℱ_Haar(t)`
 (Corollary 2, `cor_exp` of `arXiv:2404.19727`). -/
@@ -1315,14 +1314,12 @@ noncomputable def approxExpressiveness (C : CommCircuit n N) (t : ℕ) : ℝ :=
 /-- Closed-form equation for `approxExpressiveness`. -/
 theorem approxExpressiveness_eq (C : CommCircuit n N) (t : ℕ) :
     C.approxExpressiveness t = Real.sqrt C.covMatrixK.det / (C.latticeVolume : ℝ) *
-      (4 * Real.pi * (t : ℝ)) ^ ((N : ℝ) / 2) * haarFramePotential n t := by
-  rfl
+      (4 * Real.pi * (t : ℝ)) ^ ((N : ℝ) / 2) * haarFramePotential n t := by rfl
 
 /-- Ratio identity `ℰ̃_U(t) = ℱ_Haar(t) / ℱ̃_U(t)`. -/
 theorem approxExpressiveness_eq_haar_div_approxFramePotential (C : CommCircuit n N) (t : ℕ) :
     C.approxExpressiveness t = haarFramePotential n t / C.approxFramePotential t := by
-  unfold approxExpressiveness approxFramePotential
-  rw [div_div_eq_mul_div, div_mul_eq_mul_div]
+  rw [C.approxExpressiveness_eq, C.approxFramePotential_eq, div_div_eq_mul_div, div_mul_eq_mul_div]
   ring
 
 end CommCircuit

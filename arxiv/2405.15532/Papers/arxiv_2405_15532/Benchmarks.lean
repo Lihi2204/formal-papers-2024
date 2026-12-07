@@ -49,8 +49,7 @@ Lean axioms.
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2405.15532v1`): Section 8 (`\label{S8}`,
-  Tables 3 and 4, `\label{Tab3}`–`\label{Tab4}`).
+- `paper.tex` (`arXiv:2405.15532v1`): Section 8 (Tables 3 and 4).
 -/
 
 public section
@@ -82,13 +81,26 @@ private lemma wkpConst_nonneg_ae {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
       (Wkp.value 2 (wkpConst hBdd 2 c) : EuclideanSpace ℝ (Fin 2) → ℝ) :=
   (wkpConst_value_ae hBdd 2 c).mono fun _ hx ↦ by rw [hx]; exact hc
 
-private lemma wkpConst_ge_ae {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
-    (hBdd : Bornology.IsBounded (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
-    (c : ℝ) :
-    (fun _ : EuclideanSpace ℝ (Fin 2) ↦ c)
-      ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
-      (Wkp.value 2 (wkpConst hBdd 2 c) : EuclideanSpace ℝ (Fin 2) → ℝ) :=
-  (wkpConst_value_ae hBdd 2 c).mono fun _ hx ↦ by rw [hx]
+private lemma wkpConst_ne_ae_zero {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
+    (h𝒰 : IsSmoothConnectedDomain (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
+    {c : ℝ} (hc : c ≠ 0) :
+    ¬ ((Wkp.value 2 (wkpConst h𝒰.isBounded 2 c) : EuclideanSpace ℝ (Fin 2) → ℝ)
+      =ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))] 0) := by
+  let _ : IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) :=
+    h𝒰.isFiniteMeasure_restrict
+  let μ := volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))
+  intro hzero
+  have hint0 : ∫ x in (𝒰 : Set (EuclideanSpace ℝ (Fin 2))),
+      (Wkp.value 2 (wkpConst h𝒰.isBounded 2 c) : EuclideanSpace ℝ (Fin 2) → ℝ) x = 0 :=
+    (integral_congr_ae hzero).trans (by simp)
+  have hintc : ∫ x in (𝒰 : Set (EuclideanSpace ℝ (Fin 2))),
+      (Wkp.value 2 (wkpConst h𝒰.isBounded 2 c) : EuclideanSpace ℝ (Fin 2) → ℝ) x =
+      c * volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2))) := by
+    rw [integral_congr_ae (wkpConst_value_ae h𝒰.isBounded 2 c), setIntegral_const, smul_eq_mul,
+      mul_comm]
+  have hvol : 0 < volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2))) := by
+    rw [Measure.real]; exact ENNReal.toReal_pos h𝒰.measure_pos.ne' h𝒰.measure_lt_top.ne
+  exact (mul_ne_zero hc hvol.ne') (hintc.symm.trans hint0)
 
 /-- **Table 3 Subcritical Benchmark (`R₀ = 215/243 < 1`) on `B₁`**: verifies the full local and
 global stability dichotomy together with an explicit positive Neumann-compatible `(H²(B₁))⁴`
@@ -157,12 +169,11 @@ theorem table3Endemic_benchmark_convergence :
     wkpConst_nonneg_ae h𝒰.isBounded (by fin_cases i <;> simp [y₀])
   obtain ⟨u, hu, _⟩ :=
     existsUnique_globalStrongSCHRSolution r h𝒰.isSmoothBoundedDomain ψ₀ hψ₀_nn
-  have hc₀ : ∃ c₀ : ℝ, 0 < c₀ ∧ (fun _ : EuclideanSpace ℝ (Fin 2) ↦ c₀)
-      ≤ᵐ[volume.restrict (unitBall2D : Set (EuclideanSpace ℝ (Fin 2)))]
-      (Wkp.value 2 (ψ₀ 1) : EuclideanSpace ℝ (Fin 2) → ℝ) :=
-    ⟨10, by norm_num, wkpConst_ge_ae h𝒰.isBounded 10⟩
-  have htend := (isEndemicGloballyAsymptoticallyStableL2_iff.mp hglob.2.2.2).2 ψ₀ u hψ₀_nn hc₀
-    (isGlobalStrongSCHRSolution_iff.mp hu)
+  have hψ₀_ne : ¬ ((Wkp.value 2 (ψ₀ 1) : EuclideanSpace ℝ (Fin 2) → ℝ)
+      =ᵐ[volume.restrict (unitBall2D : Set (EuclideanSpace ℝ (Fin 2)))] 0) :=
+    wkpConst_ne_ae_zero h𝒰 (by norm_num [y₀])
+  have htend := (isEndemicGloballyAsymptoticallyStableL2_iff.mp hglob.2.2.2).2 ψ₀ u hψ₀_nn
+    hψ₀_ne (isGlobalStrongSCHRSolution_iff.mp hu)
   exact ⟨hR0, hloc.1, hglob.2.2.1, hloc.2.2, hglob.2.2.2, ψ₀, u,
     isInNeumannDomain_iff.mpr fun i ↦ isNeumannCompatibleW2p_const h𝒰.isBounded 2 (y₀ i),
     hu, htend⟩
@@ -229,11 +240,10 @@ theorem table4Endemic_benchmark_convergence :
     wkpConst_nonneg_ae h𝒰.isBounded (by fin_cases i <;> simp [y₀])
   obtain ⟨u, hu, _⟩ :=
     existsUnique_globalStrongExtSCHRSolution r h𝒰.isSmoothBoundedDomain ϑ₀ hϑ₀_nn
-  have hc₀ : ∃ c₀ : ℝ, 0 < c₀ ∧ (fun _ : EuclideanSpace ℝ (Fin 2) ↦ c₀)
-      ≤ᵐ[volume.restrict (unitBall2D : Set (EuclideanSpace ℝ (Fin 2)))]
-      (Wkp.value 2 (ϑ₀ 1) : EuclideanSpace ℝ (Fin 2) → ℝ) :=
-    ⟨10, by norm_num, wkpConst_ge_ae h𝒰.isBounded 10⟩
-  have htend := (isEndemicGloballyAsymptoticallyStableL2_iff.mp hegas).2 ϑ₀ u hϑ₀_nn hc₀
+  have hϑ₀_ne : ¬ ((Wkp.value 2 (ϑ₀ 1) : EuclideanSpace ℝ (Fin 2) → ℝ)
+      =ᵐ[volume.restrict (unitBall2D : Set (EuclideanSpace ℝ (Fin 2)))] 0) :=
+    wkpConst_ne_ae_zero h𝒰 (by norm_num [y₀])
+  have htend := (isEndemicGloballyAsymptoticallyStableL2_iff.mp hegas).2 ϑ₀ u hϑ₀_nn hϑ₀_ne
     (isGlobalStrongExtSCHRSolution_iff.mp hu)
   exact ⟨hR0, hlas, hnot_gas, hegas, ϑ₀, u,
     isInNeumannDomain_iff.mpr fun i ↦ isNeumannCompatibleW2p_const h𝒰.isBounded 2 (y₀ i),

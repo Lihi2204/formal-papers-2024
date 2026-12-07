@@ -22,7 +22,8 @@ sources:
     year: 2024
     url: "https://arxiv.org/abs/2404.08283v1"
     source_category: "arxiv"
-    arxiv: "2404.08283v1"
+    arxiv: "2404.08283"
+    arxiv_version: "v1"
     submitted_date: "2024-04-12"
     doi: "10.5281/zenodo.12685697"
     venue: "Integers, 24, 2024. https://math.colgate.edu/~integers/y63/y63.pdf"

@@ -15,14 +15,14 @@ public import Papers.arxiv_2411_08796.MarkovPreliminaries.Dynkin
 /-!
 # Discounted Optimal Stopping Problem and α-Excessive Functions
 
-This module formalizes the discounted optimal stopping setup (`\eqref{eq:osp}`, lines 180–183) and
+This module formalizes the discounted optimal stopping setup (`Eq. (1)`, lines 180–183) and
 α-excessive functions and Green potentials (lines 250–266) of Fabián Crocce and Ernesto Mordecki,
 *"Optimal stopping for Markov processes with positive jumps"* (`arXiv:2411.08796v1`):
 
 * `Papers.«arxiv-2411.08796».stoppedDiscountedReward`,
   `Papers.«arxiv-2411.08796».stoppedDiscountedRewardENNReal`,
   `Papers.«arxiv-2411.08796».stoppedDiscountedRewardSet`, and
-  `Papers.«arxiv-2411.08796».optimalStoppingValue` (`\eqref{eq:osp}`, lines 180–183).
+  `Papers.«arxiv-2411.08796».optimalStoppingValue` (`Eq. (1)`, lines 180–183).
 * `Papers.«arxiv-2411.08796».IsAlphaExcessive` (lines 250–266),
   `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.stoppedDiscountedReward_greenPotential_le`,
   and `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.isAlphaExcessive_greenPotential`:
@@ -35,7 +35,7 @@ This module formalizes the discounted optimal stopping setup (`\eqref{eq:osp}`, 
   180–183, 250–266).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology
@@ -49,7 +49,7 @@ section OptimalStoppingAndExcessive
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-- Discounted stopped reward `E_x[e^{-α τ} g(X_τ)]` for a stopping time `τ : Ω → WithTop ℝ≥0`
-(`expNegDiscount α ⊤ = 0`, matching `e^{-α ∞} g(X_∞) = 0` in `\eqref{eq:osp}`). Note: for
+(`expNegDiscount α ⊤ = 0`, matching `e^{-α ∞} g(X_∞) = 0` in `Eq. (1)`). Note: for
 nonnegative measurable `u : ℝ → ℝ` that is not `P x`-integrable at `τ`, the Bochner integral
 defaults to `0`, whereas the extended `ℝ≥0∞` expectation `stoppedDiscountedRewardENNReal` is `∞`. -/
 noncomputable def stoppedDiscountedReward (P : ℝ → Measure Ω) (X : ℝ≥0 → Ω → ℝ) (α : ℝ)
@@ -65,12 +65,14 @@ noncomputable def stoppedDiscountedRewardENNReal (P : ℝ → Measure Ω) (X : �
 theorem stoppedDiscountedReward_def (P : ℝ → Measure Ω) (X : ℝ≥0 → Ω → ℝ) (α : ℝ) (g : ℝ → ℝ)
     (τ : Ω → WithTop ℝ≥0) (x : ℝ) :
     stoppedDiscountedReward P X α g τ x =
-      ∫ ω, expNegDiscount α (τ ω) * g (stoppedValue X τ ω) ∂(P x) := rfl
+      ∫ ω, expNegDiscount α (τ ω) * g (stoppedValue X τ ω) ∂(P x) := by
+  rw [stoppedDiscountedReward]
 
 theorem stoppedDiscountedRewardENNReal_def (P : ℝ → Measure Ω) (X : ℝ≥0 → Ω → ℝ) (α : ℝ)
     (g : ℝ → ℝ) (τ : Ω → WithTop ℝ≥0) (x : ℝ) :
     stoppedDiscountedRewardENNReal P X α g τ x =
-      ∫⁻ ω, ENNReal.ofReal (expNegDiscount α (τ ω) * g (stoppedValue X τ ω)) ∂(P x) := rfl
+      ∫⁻ ω, ENNReal.ofReal (expNegDiscount α (τ ω) * g (stoppedValue X τ ω)) ∂(P x) := by
+  rw [stoppedDiscountedRewardENNReal]
 
 theorem stoppedDiscountedReward_le_of_ennreal {P : ℝ → Measure Ω}
     {X : ℝ≥0 → Ω → ℝ} (α : ℝ) {g u : ℝ → ℝ}
@@ -116,7 +118,7 @@ theorem IsStandardMarkovProcess.stoppedDiscountedReward_zero {ℱ : Filtration �
   rw [integral_congr_ae hae, integral_const, probReal_univ, one_smul]
 
 /-- Achievable discounted expected rewards `{E_x[e^{-α τ} g(X_τ)] : τ stopping time}`
-(`\eqref{eq:osp}`). -/
+(`Eq. (1)`). -/
 def stoppedDiscountedRewardSet (ℱ : Filtration ℝ≥0 mΩ) (P : ℝ → Measure Ω)
     (X : ℝ≥0 → Ω → ℝ) (α : ℝ) (g : ℝ → ℝ) (x : ℝ) : Set ℝ :=
   {r : ℝ | ∃ τ : Ω → WithTop ℝ≥0, IsStoppingTime ℱ τ ∧
@@ -126,9 +128,10 @@ theorem stoppedDiscountedRewardSet_def (ℱ : Filtration ℝ≥0 mΩ) (P : ℝ �
     (X : ℝ≥0 → Ω → ℝ) (α : ℝ) (g : ℝ → ℝ) (x : ℝ) :
     stoppedDiscountedRewardSet ℱ P X α g x =
       {r : ℝ | ∃ τ : Ω → WithTop ℝ≥0, IsStoppingTime ℱ τ ∧
-        r = stoppedDiscountedReward P X α g τ x} := rfl
+        r = stoppedDiscountedReward P X α g τ x} := by
+  rw [stoppedDiscountedRewardSet]
 
-@[simp, grind =] theorem mem_stoppedDiscountedRewardSet_iff {ℱ : Filtration ℝ≥0 mΩ}
+@[grind =] theorem mem_stoppedDiscountedRewardSet_iff {ℱ : Filtration ℝ≥0 mΩ}
     {P : ℝ → Measure Ω} {X : ℝ≥0 → Ω → ℝ} {α : ℝ} {g : ℝ → ℝ} {x r : ℝ} :
     r ∈ stoppedDiscountedRewardSet ℱ P X α g x ↔
       ∃ τ : Ω → WithTop ℝ≥0, IsStoppingTime ℱ τ ∧
@@ -148,21 +151,23 @@ theorem stoppedDiscountedReward_le_optimalStoppingValue {ℱ : Filtration ℝ≥
   le_csSup hbdd ⟨τ, hτ, rfl⟩
 
 /-- Value function `V_α(x) = sup_τ E_x[e^{-α τ} g(X_τ)]` of the discounted optimal stopping
-problem (`\eqref{eq:osp}`, lines 180–183). -/
+problem (`Eq. (1)`, lines 180–183). -/
 noncomputable def optimalStoppingValue (ℱ : Filtration ℝ≥0 mΩ) (P : ℝ → Measure Ω)
     (X : ℝ≥0 → Ω → ℝ) (α : ℝ) (g : ℝ → ℝ) (x : ℝ) : ℝ :=
   sSup (stoppedDiscountedRewardSet ℱ P X α g x)
 
 theorem optimalStoppingValue_def (ℱ : Filtration ℝ≥0 mΩ) (P : ℝ → Measure Ω)
     (X : ℝ≥0 → Ω → ℝ) (α : ℝ) (g : ℝ → ℝ) (x : ℝ) :
-    optimalStoppingValue ℱ P X α g x = sSup (stoppedDiscountedRewardSet ℱ P X α g x) := rfl
+    optimalStoppingValue ℱ P X α g x = sSup (stoppedDiscountedRewardSet ℱ P X α g x) := by
+  rw [optimalStoppingValue]
 
-/-- **α-excessive function** (lines 250–266): Borel measurable `u ≥ 0` with
-`e^{-α t} E_x[u(X_t)] ≤ u(x)` for all `t ≥ 0, x ∈ ℝ` and `e^{-α t} E_x[u(X_t)] → u(x)` as
-`t ↓ 0`. -/
+/-- **α-excessive function** (lines 250–266): Borel measurable `u ≥ 0` with `P x`-integrable
+`u (X t ·)`, `e^{-α t} E_x[u(X_t)] ≤ u(x)` for all `t ≥ 0, x ∈ ℝ`, and
+`e^{-α t} E_x[u(X_t)] → u(x)` as `t ↓ 0`. -/
 def IsAlphaExcessive (_ℱ : Filtration ℝ≥0 mΩ) (P : ℝ → Measure Ω) (X : ℝ≥0 → Ω → ℝ)
     (α : ℝ) (u : ℝ → ℝ) : Prop :=
   Measurable u ∧ (∀ x : ℝ, 0 ≤ u x) ∧
+    (∀ (t : ℝ≥0) (x : ℝ), Integrable (fun ω ↦ u (X t ω)) (P x)) ∧
     (∀ (t : ℝ≥0) (x : ℝ), Real.exp (-α * (t : ℝ)) * (∫ ω, u (X t ω) ∂(P x)) ≤ u x) ∧
     ∀ x : ℝ, Tendsto (fun t : ℝ≥0 ↦ Real.exp (-α * (t : ℝ)) * (∫ ω, u (X t ω) ∂(P x)))
       (𝓝[>] 0) (𝓝 (u x))
@@ -171,14 +176,16 @@ theorem isAlphaExcessive_def (ℱ : Filtration ℝ≥0 mΩ) (P : ℝ → Measure
     (α : ℝ) (u : ℝ → ℝ) :
     IsAlphaExcessive ℱ P X α u ↔
       Measurable u ∧ (∀ x : ℝ, 0 ≤ u x) ∧
+      (∀ (t : ℝ≥0) (x : ℝ), Integrable (fun ω ↦ u (X t ω)) (P x)) ∧
       (∀ (t : ℝ≥0) (x : ℝ), Real.exp (-α * (t : ℝ)) * (∫ ω, u (X t ω) ∂(P x)) ≤ u x) ∧
       ∀ x : ℝ, Tendsto (fun t : ℝ≥0 ↦ Real.exp (-α * (t : ℝ)) * (∫ ω, u (X t ω) ∂(P x)))
         (𝓝[>] 0) (𝓝 (u x)) := Iff.rfl
 
-@[simp, grind =] theorem isAlphaExcessive_iff {ℱ : Filtration ℝ≥0 mΩ} {P : ℝ → Measure Ω}
+@[grind =] theorem isAlphaExcessive_iff {ℱ : Filtration ℝ≥0 mΩ} {P : ℝ → Measure Ω}
     {X : ℝ≥0 → Ω → ℝ} {α : ℝ} {u : ℝ → ℝ} :
     IsAlphaExcessive ℱ P X α u ↔
       Measurable u ∧ (∀ x : ℝ, 0 ≤ u x) ∧
+      (∀ (t : ℝ≥0) (x : ℝ), Integrable (fun ω ↦ u (X t ω)) (P x)) ∧
       (∀ (t : ℝ≥0) (x : ℝ), Real.exp (-α * (t : ℝ)) * (∫ ω, u (X t ω) ∂(P x)) ≤ u x) ∧
       ∀ x : ℝ, Tendsto (fun t : ℝ≥0 ↦ Real.exp (-α * (t : ℝ)) * (∫ ω, u (X t ω) ∂(P x)))
         (𝓝[>] 0) (𝓝 (u x)) := Iff.rfl
@@ -213,8 +220,38 @@ theorem isAlphaExcessive_greenPotential (hM : IsStandardMarkovProcess ℱ P X)
     (hint : ∀ x : ℝ, Integrable h (greenMeasure P X α x)) :
     IsAlphaExcessive ℱ P X α (fun x ↦ ∫ y, h y ∂(greenMeasure P X α x)) := by
   let u : ℝ → ℝ := fun x ↦ ∫ y, h y ∂(greenMeasure P X α x)
+  have hu_int (t : ℝ≥0) (x : ℝ) : Integrable (fun ω ↦ u (X t ω)) (P x) := by
+    have := hM.isProbabilityMeasure x
+    have hu_m : Measurable u := hM.measurable_integral_greenMeasure hα hh
+    have hu_nn (y : ℝ) : 0 ≤ u y := integral_nonneg hh_nn
+    have hsplit := hM.lintegral_greenMeasure_eq_preTau_add_postTau α (isStoppingTime_const ℱ t)
+      (ENNReal.measurable_ofReal.comp hh) x
+    have hl_fin : (∫⁻ z, ENNReal.ofReal (h z) ∂(greenMeasure P X α x)) < ⊤ := by
+      have hi := (hint x).2
+      rw [hasFiniteIntegral_iff_eNorm] at hi
+      simpa only [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (hh_nn _)] using hi
+    have hpost_fin : (∫⁻ ω, ENNReal.ofReal (Real.exp (-α * (t : ℝ))) *
+        (∫⁻ z, ENNReal.ofReal (h z) ∂(greenMeasure P X α (X t ω))) ∂(P x)) < ⊤ := by
+      have hsub := (le_add_left le_rfl |>.trans_eq hsplit.symm).trans_lt hl_fin
+      simpa only [expNegDiscount_coe, stoppedValue_const, Function.comp_apply] using hsub
+    have h_mul_int : Integrable (fun ω ↦ Real.exp (-α * (t : ℝ)) * u (X t ω)) (P x) := by
+      refine ⟨(measurable_const.mul (hu_m.comp (hM.measurable_eval t))).aestronglyMeasurable, ?_⟩
+      rw [hasFiniteIntegral_iff_eNorm]
+      refine lt_of_le_of_lt (lintegral_mono fun ω ↦ ?_) hpost_fin
+      rw [Real.eNorm_eq_ofReal_abs,
+        abs_of_nonneg (mul_nonneg (Real.exp_pos _).le (hu_nn _)),
+        ENNReal.ofReal_mul (Real.exp_pos _).le]
+      refine mul_le_mul_of_nonneg_left ?_ bot_le
+      have hgu : u (X t ω) =
+          (∫⁻ z, ENNReal.ofReal (h z) ∂(greenMeasure P X α (X t ω))).toReal :=
+        integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hh_nn) hh.aestronglyMeasurable
+      rw [hgu]; exact ENNReal.ofReal_toReal_le
+    have h_eq : (fun ω ↦ Real.exp (α * (t : ℝ)) * (Real.exp (-α * (t : ℝ)) * u (X t ω))) =
+        fun ω ↦ u (X t ω) := by
+      ext ω; rw [← mul_assoc, ← Real.exp_add, neg_mul, add_neg_cancel, Real.exp_zero, one_mul]
+    exact h_eq ▸ h_mul_int.const_mul (Real.exp (α * (t : ℝ)))
   refine ⟨hM.measurable_integral_greenMeasure hα hh, fun x ↦ integral_nonneg hh_nn,
-    fun t x ↦ ?_, fun x ↦ ?_⟩
+    hu_int, fun t x ↦ ?_, fun x ↦ ?_⟩
   · have hτ : IsStoppingTime ℱ (fun _ : Ω ↦ (t : WithTop ℝ≥0)) := isStoppingTime_const ℱ t
     have hle := hM.stoppedDiscountedReward_greenPotential_le hα hh hh_nn hint hτ x
     simpa only [stoppedDiscountedReward_def, expNegDiscount_coe, stoppedValue_const,

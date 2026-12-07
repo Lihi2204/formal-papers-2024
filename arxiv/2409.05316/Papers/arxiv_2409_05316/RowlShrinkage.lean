@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahiro Yukawa, "Continuous Relaxation of
-   Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion", arXiv:2409.05316 (v1),
+   Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion", arXiv:2409.05316 (v4),
    https://arxiv.org/abs/2409.05316, DOI: https://doi.org/10.1109/OJSP.2025.3579646. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,9 +18,10 @@ public import Papers.arxiv_2409_05316.RowlEnvelope
 # Extended ROWL Shrinkage Operator and Closed-Form Planar Geometry
 
 This module formalizes the extended ROWL (eROWL) shrinkage construction and closed-form planar
-geometry of Section IV-B and the Supplementary Material of Masahiro Yukawa, *"Continuous
-Relaxation of Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion"*,
-arXiv:2409.05316v1, under standard Lean axioms:
+geometry of Section IV-B and Appendix A of Masahiro Yukawa, *"Continuous Relaxation of
+Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion"*, `arXiv:2409.05316v4`
+(`paper_ojsp_accept.tex`, *IEEE Open Journal of Signal Processing*, 2025), under standard Lean
+axioms:
 
 - **eROWL shrinkage and proximal conversion**: `erowlShrinkage`,
   `erowlShrinkage_double_inv_set_eq`, `eq_erowlShrinkage_iff_mem_opAdd`,
@@ -42,8 +43,8 @@ arXiv:2409.05316v1, under standard Lean axioms:
 
 ## Source correspondence
 
-`weaklyconvex.tex` (arXiv:2409.05316v1, lines 1615–1720 and
-2357–2567): `\label{subsec:ordered_weighted_L1}`, `\label{eq:omega}`.
+Read against `paper_ojsp_accept.tex` (`arXiv:2409.05316v4`, Section IV-B, lines 2027–2147, and
+Appendix A, lines 3427–3606): Eq. (31), Eq. (34), Eq. (35), and the planar derivation of $\omega$.
 
 ## Formalization Notes
 
@@ -221,7 +222,7 @@ theorem erowlRegionC2_def (w : Fin 2 → ℝ) (δ : ℝ) :
     x ∈ erowlRegionC2 w δ ↔ x ∈ erowlHalfspaceBackslashPlus w δ ∧ x ∈ erowlSlab w δ := Iff.rfl
 
 /-- Classical decidability of membership in $\mathcal{C}_1$. -/
-noncomputable instance instDecidableMemErowlRegionC1 (w : Fin 2 → ℝ) (δ : ℝ)
+noncomputable local instance instDecidableMemErowlRegionC1 (w : Fin 2 → ℝ) (δ : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : Decidable (x ∈ erowlRegionC1 w δ) :=
   inferInstanceAs (Decidable
     ((x 0 + x 1 ≤ (w 0 + w 1) / (δ + 1) + w 1 - w 0 ∧
@@ -229,13 +230,13 @@ noncomputable instance instDecidableMemErowlRegionC1 (w : Fin 2 → ℝ) (δ : �
       δ * w 0 / (δ + 1) < (δ + 1) * x 0 - x 1))
 
 /-- Classical decidability of membership in $\mathcal{C}_2$. -/
-noncomputable instance instDecidableMemErowlRegionC2 (w : Fin 2 → ℝ) (δ : ℝ)
+noncomputable local instance instDecidableMemErowlRegionC2 (w : Fin 2 → ℝ) (δ : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : Decidable (x ∈ erowlRegionC2 w δ) :=
   inferInstanceAs (Decidable
     ((w 0 + w 1) / (δ + 1) + w 1 - w 0 < x 0 + x 1 ∧ |x 0 - x 1| < δ * (w 1 - w 0) / (δ + 1)))
 
 /-- Classical decidability of membership in $\mathcal{C}_1 \cup \mathcal{C}_2$. -/
-noncomputable instance instDecidableMemErowlRegionUnion (w : Fin 2 → ℝ) (δ : ℝ)
+noncomputable local instance instDecidableMemErowlRegionUnion (w : Fin 2 → ℝ) (δ : ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : Decidable (x ∈ erowlRegionC1 w δ ∪ erowlRegionC2 w δ) :=
   inferInstanceAs (Decidable (x ∈ erowlRegionC1 w δ ∨ x ∈ erowlRegionC2 w δ))
 

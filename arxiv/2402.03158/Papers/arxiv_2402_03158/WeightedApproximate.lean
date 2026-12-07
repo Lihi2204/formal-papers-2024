@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ran Ben-Basat, Yaniv Ben-Itzhak, Michael
    Mitzenmacher, Shay Vargaftik, "Optimal and Near-Optimal Adaptive Vector Quantization",
-   arXiv:2402.03158 (v1), https://arxiv.org/abs/2402.03158v1. Original paper copyright (c) 2025
+   arXiv:2402.03158 (v2), https://arxiv.org/abs/2402.03158v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ unsorted) input vectors `X : EuclideanSpace ℝ (Fin d)` with nonnegative coordi
 ceiling-bucket preprocessing, the constant-time prefix-sum formula and quadrangle inequality for
 `wGridCost`, `O(s * m)` SMAWK dynamic programming, unsorted additive approximation guarantees, and
 unit-weight specialization, from `neurips_2024.tex`
-(`arXiv:2402.03158v1`), under standard Lean axioms.
+(`arXiv:2402.03158v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ unit-weight specialization, from `neurips_2024.tex`
 
 ## Source correspondence
 
-Corresponds to `neurips_2024.tex` (`arXiv:2402.03158v1`), §8
+Corresponds to `neurips_2024.tex` (`arXiv:2402.03158v2`), §8
 (lines 1155–1156, 1169–1172) and Appendix K (`\label{app:weighted}`, lines 1865–1898), combining
 Appendix K's weighted moment preprocessing with the uniform grid discretization and `ApxQUIVER`
 dynamic program of §6 and Appendix E; the uncompiled `\ifalse ... \fi`

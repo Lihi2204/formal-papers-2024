@@ -44,8 +44,7 @@ for `arXiv:2412.15142v1` under standard Lean axioms.
 
 ## Source correspondence
 
-- `SSP_MDRKreview.tex` (`arXiv:2412.15142v1`, Appendix A
-  `\label{OC-MDRK}`, lines 1552–1655).
+- `SSP_MDRKreview.tex` (`arXiv:2412.15142v1`, Appendix A, lines 1552–1655).
 
 ## Formalization Notes
 
@@ -189,13 +188,13 @@ noncomputable def appendixAOrderFiveWitness : MDRKMethod 4 where
   bdot := ![(1 / 120 : ℝ), 0, (-9 / 40 : ℝ), (-1 / 12 : ℝ)]
 
 /-- `appendixAOrderFiveWitness` is explicit, satisfies all 17 fifth-order B-series conditions
-(`IsOrderFive`), has elementary weight `treeWeight t5_4 = 1 / 30`, and achieves fifth-order
+(`IsOrderFive`), has elementary weight `treeWeight t54 = 1 / 30`, and achieves fifth-order
 accuracy `(explicitStep ... dt 0) 3 = dt^5 / 30` on `appendixAOrderFiveODEF`, whereas
 `printedOrderFiveTree4` evaluates to `-41 / 720 ≠ 1 / 30`. -/
 theorem appendixAOrderFiveWitness_erratum :
     appendixAOrderFiveWitness.IsExplicit ∧
       appendixAOrderFiveWitness.IsOrderFive ∧
-      appendixAOrderFiveWitness.treeWeight MDRKMethod.t5_4 = 1 / 30 ∧
+      appendixAOrderFiveWitness.treeWeight MDRKMethod.t54 = 1 / 30 ∧
       appendixAOrderFiveWitness.trueOrderFiveTree4 = 1 / 30 ∧
       appendixAOrderFiveWitness.printedOrderFiveTree4 = -41 / 720 ∧
       appendixAOrderFiveWitness.printedOrderFiveTree4 ≠ 1 / 30 ∧
@@ -275,7 +274,7 @@ theorem appendixAOrderFiveWitness_erratum :
       hAdotAc, hAAc2, hAcc, hAccd, hAAc, hAc3, hAc2, hAc, hAcd, hAdotc, hAdotc2, hAdotcd, hc, hcd]
     simp [M, appendixAOrderFiveWitness, dotProduct, Fin.sum_univ_four]
     norm_num
-  have ht54 : M.treeWeight MDRKMethod.t5_4 = 1 / 30 :=
+  have ht54 : M.treeWeight MDRKMethod.t54 = 1 / 30 :=
     (MDRKMethod.treeWeight_t5_4 M).trans htrue
   refine ⟨hExp, ho5, ht54, htrue, hprint,
     by change M.printedOrderFiveTree4 ≠ 1 / 30; rw [hprint]; norm_num, fun dt ↦ ?_⟩
@@ -554,7 +553,7 @@ theorem hermiteLobatto3s6p_eq_hermiteBirkhoff :
     hermiteLobatto3s6p_stageOrder_six hermiteLobatto3s6p_quadOrder_six
 
 /-- Algebraic expression for the `1 / 72` sixth-order equation (corresponding to `[τ, [[τ, τ]]] =
-.node [t1, t4_3]`) with `Adot^2` in place of `A^2` in its first two terms. -/
+.node [t1, t43]`) with `Adot^2` in place of `A^2` in its first two terms. -/
 def printedOrderSixRow7 {s : ℕ} (M : MDRKMethod s) : ℝ :=
   M.b ⬝ᵥ (M.c * (M.Adot *ᵥ (M.Adot *ᵥ (M.c ^ 2)))) +
     M.bdot ⬝ᵥ (M.Adot *ᵥ (M.Adot *ᵥ (M.c ^ 2))) +
@@ -615,19 +614,19 @@ def printedOrderSixRow13 {s : ℕ} (M : MDRKMethod s) : ℝ :=
     M.bdot ⬝ᵥ (M.c * (M.Adot *ᵥ M.c))
 
 /-- `hermiteLobatto3s6p` satisfies all B-series order conditions through order 6
-(`HasBSeriesOrder 6`), so its true elementary weight on `.node [t1, t4_3]` is `1 / 72`, whereas
+(`HasBSeriesOrder 6`), so its true elementary weight on `.node [t1, t43]` is `1 / 72`, whereas
 `printedOrderSixRow7 hermiteLobatto3s6p` evaluates to `-10103 / 432000 ≠ 1 / 72`. -/
 theorem hermiteLobatto3s6p_erratum :
     hermiteLobatto3s6p.HasBSeriesOrder 6 ∧
-      hermiteLobatto3s6p.treeWeight (.node [MDRKMethod.t1, MDRKMethod.t4_3]) = 1 / 72 ∧
+      hermiteLobatto3s6p.treeWeight (.node [MDRKMethod.t1, MDRKMethod.t43]) = 1 / 72 ∧
       printedOrderSixRow7 hermiteLobatto3s6p = -10103 / 432000 ∧
       printedOrderSixRow7 hermiteLobatto3s6p ≠ 1 / 72 := by
   have hb6 : hermiteLobatto3s6p.HasBSeriesOrder 6 :=
     hasBSeriesOrder_of_stageOrder hermiteLobatto3s6p 6
       hermiteLobatto3s6p_stageOrder_six hermiteLobatto3s6p_quadOrder_six
-  have htw : hermiteLobatto3s6p.treeWeight (.node [MDRKMethod.t1, MDRKMethod.t4_3]) = 1 / 72 := by
+  have htw : hermiteLobatto3s6p.treeWeight (.node [MDRKMethod.t1, MDRKMethod.t43]) = 1 / 72 := by
     have h := MDRKMethod.hasBSeriesOrder_iff.mp hb6
-      (.node [MDRKMethod.t1, MDRKMethod.t4_3]) (by simp)
+      (.node [MDRKMethod.t1, MDRKMethod.t43]) (by simp)
     simpa using h
   have hpr : printedOrderSixRow7 hermiteLobatto3s6p = -10103 / 432000 := by
     simp only [printedOrderSixRow7, hermiteLobatto3s6p_A_mulVec, hermiteLobatto3s6p_Adot_mulVec,
@@ -719,8 +718,8 @@ def orderSixRootedTrees : List ButcherTree :=
   let t3_2 : ButcherTree := .node [t2]
   let t4_1 : ButcherTree := .node [t1, t1, t1]
   let t4_2 : ButcherTree := .node [t1, t2]
-  let t4_3 : ButcherTree := .node [t3_1]
-  let t4_4 : ButcherTree := .node [t3_2]
+  let t43 : ButcherTree := .node [t3_1]
+  let t44 : ButcherTree := .node [t3_2]
   [ .node [t1, t1, t1, t1, t1],
     .node [t1, t1, t1, t2],
     .node [t1, t1, t3_1],
@@ -728,8 +727,8 @@ def orderSixRootedTrees : List ButcherTree :=
     .node [t1, t2, t2],
     .node [t1, t4_1],
     .node [t1, t4_2],
-    .node [t1, t4_3],
-    .node [t1, t4_4],
+    .node [t1, t43],
+    .node [t1, t44],
     .node [t2, t3_1],
     .node [t2, t3_2],
     .node [.node [t1, t1, t1, t1]],
@@ -739,8 +738,8 @@ def orderSixRootedTrees : List ButcherTree :=
     .node [.node [t2, t2]],
     .node [.node [t4_1]],
     .node [.node [t4_2]],
-    .node [.node [t4_3]],
-    .node [.node [t4_4]] ]
+    .node [.node [t43]],
+    .node [.node [t44]] ]
 
 /-- `orderSixRootedTrees` contains 20 `ButcherTree`s, every one in `ButcherTree.treesOfOrder 6`
 of order 6, and no two are isomorphic under `ButcherTree.IsTreeIso`. -/

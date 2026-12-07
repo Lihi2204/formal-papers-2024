@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ravi Dwivedi, Vivek Sahai, "On the discrete
-   analogues of Appell function $F_4$", arXiv:2402.18931, https://arxiv.org/abs/2402.18931v1.
+   analogues of Appell function $F_4$", arXiv:2402.18931, https://arxiv.org/abs/2402.18931v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,38 +20,42 @@ import Mathlib.Order.Interval.Finset.Nat
 Parameter-Shift Recursion Relations
 
 Formalizes the finite-sum parameter-shift recursion formulas for $\mathcal{F}_4^{(1)}$ and
-$\mathcal{F}_4^{(2)}$ from Dwivedi and Sahai (`arXiv:2402.18931v1`), both in
+$\mathcal{F}_4^{(2)}$ from Dwivedi and Sahai (`arXiv:2402.18931v2`), both in
 `MvPowerSeries (Fin 2) ℂ` away from poles and for analytic terminating `discreteAppellF4₁` and
 `discreteAppellF4₂`, together with compiling counterexamples for the source discrepancies.
 
 ## Main declarations
 
-* `Hypergeometric.discreteAppellF4₁Series_a_add`,
-  `Hypergeometric.discreteAppellF4₁Series_a_sub`,
-  `Hypergeometric.discreteAppellF4₁Series_b_add`,
-  `Hypergeometric.discreteAppellF4₁Series_b_sub`,
-  `Hypergeometric.discreteAppellF4₁Series_c₁_sub`.
-* `Hypergeometric.discreteAppellF4₁_a_add`, `Hypergeometric.discreteAppellF4₁_a_sub`,
-  `Hypergeometric.discreteAppellF4₁_b_add`, `Hypergeometric.discreteAppellF4₁_b_sub`,
-  `Hypergeometric.discreteAppellF4₁_c₁_sub`.
-* `Hypergeometric.discreteAppellF4₂Series_a_add`,
-  `Hypergeometric.discreteAppellF4₂Series_a_sub`,
-  `Hypergeometric.discreteAppellF4₂Series_b_add`,
-  `Hypergeometric.discreteAppellF4₂Series_b_sub`,
-  `Hypergeometric.discreteAppellF4₂Series_c₁_sub`.
-* `Hypergeometric.discreteAppellF4₂_a_add`, `Hypergeometric.discreteAppellF4₂_a_sub`,
-  `Hypergeometric.discreteAppellF4₂_b_add`, `Hypergeometric.discreteAppellF4₂_b_sub`,
-  `Hypergeometric.discreteAppellF4₂_c₁_sub`.
-* `Hypergeometric.discreteAppellF4₁_b_sub_one_unrepaired_ne`,
-  `Hypergeometric.discreteAppellF4₁_c₁_sub_one_with_y_sum_ne`,
-  `Hypergeometric.discreteAppellF4₂_c₁_sub_one_with_y_sum_ne`,
-  `Hypergeometric.discreteAppellF4₁_recursion_witness`,
-  `Hypergeometric.discreteAppellF4₂_recursion_witness`,
-  `Hypergeometric.discreteAppellF4₁_c₁_sub_witness`.
+* `Papers.arxiv_2402_18931.discreteAppellF4₁Series_a_add`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Series_a_sub`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Series_b_add`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Series_b_sub`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁Series_c₁_sub`.
+* `Papers.arxiv_2402_18931.discreteAppellF4₁_a_add`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_a_sub`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_b_add`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_b_sub`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_c₁_sub`.
+* `Papers.arxiv_2402_18931.discreteAppellF4₂Series_a_add`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Series_a_sub`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Series_b_add`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Series_b_sub`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂Series_c₁_sub`.
+* `Papers.arxiv_2402_18931.discreteAppellF4₂_a_add`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_a_sub`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_b_add`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_b_sub`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_c₁_sub`.
+* `Papers.arxiv_2402_18931.discreteAppellF4₁_b_sub_one_unrepaired_ne`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_c₁_sub_one_with_y_sum_ne`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_c₁_sub_one_with_y_sum_ne`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_recursion_witness`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₂_recursion_witness`,
+  `Papers.arxiv_2402_18931.discreteAppellF4₁_c₁_sub_witness`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2402.18931v1`, `namespace Hypergeometric`):
+* `main.tex` (`arXiv:2402.18931v2`, `namespace Papers.arxiv_2402_18931`):
   - Section 5 (`lines 478–502`, ): `discreteAppellF4₁Series_a_add`,
     `discreteAppellF4₁Series_a_sub`, `discreteAppellF4₁Series_b_add`,
     `discreteAppellF4₁Series_b_sub`, `discreteAppellF4₁Series_c₁_sub`, and analytic terminating
@@ -79,11 +83,13 @@ $\mathcal{F}_4^{(2)}$ from Dwivedi and Sahai (`arXiv:2402.18931v1`), both in
   `discreteAppellF4₂_b_sub`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
-namespace Hypergeometric
+namespace Papers.arxiv_2402_18931
+
+open Hypergeometric
 
 open Complex Finset Polynomial
 open scoped Nat
@@ -1319,4 +1325,4 @@ theorem discreteAppellF4₁_c₁_sub_witness :
     eval_mul, eval_add, eval_natCast, Nat.factorial_zero, Nat.factorial_one, Nat.factorial_two]
   norm_num
 
-end Hypergeometric
+end Papers.arxiv_2402_18931

@@ -1,5 +1,7 @@
 # Formalization of arXiv:2403.04495: High order congruences for $M$-ary partitions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Błażej Żmija, *High order congruences for $M$-ary partitions*
 (`arXiv:2403.04495`, submitted 2024-03-07).
 
@@ -13,7 +15,7 @@ downstream dependents) in `main.tex` is formalized.
 
 **Upfront Refutation & Formalization Notes Notice**: Literally as printed in
 `main.tex`, Corollary 1.5 (lines 274–276) is refuted under standard
-Lean axioms (see [`## Refuted Key Results`](#refuted-key-results) below; zero subsequent paper
+Lean axioms (see [`## Formalization Notes`](#formalization-notes) below; zero subsequent paper
 results depend on it, and the valid Theorem-1.3 consequences intended in lines 264–272 are
 proved alongside the refutations), while typographical/index discrepancies in Corollary 1.4 (lines
 254–259) and Lemma 2.5 (lines 396–404) are refuted literally and repaired with all
@@ -54,7 +56,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
     $r = 3, \sigma = 0$, Conjecture 1.2 fails modulo $3!/D_3 = 6$ at both $c = 1$
     ($n = 1$, $6 \nmid p_M(5) = 3$) and $c = 2$ ($n = 1$, $6 \nmid p_M(4) = 3$).
 - **Valid Theorem-1.3 consequences & downstream impact**:
-  - Zero subsequent results in `main.tex` depend on Corollary 1.5.
+  - Zero subsequent results in `main.tex` depend on Corollary 1.5 (the final corollary of Section 1).
   - At $r = 1$, $1!/D_1 = 1$ holds trivially (`Papers.arxiv_2403_04495.factorial_modEq_zero_r_one`).
   - Removing $\mu_1$ and fixing $c = 0$ (resp. $c = 2$) yields the valid Theorem-1.3 weakenings for
     $r \le 4$: `Papers.arxiv_2403_04495.prod_folsomMu_Icc_two_dvd_maryPartitionCount`,
@@ -117,39 +119,10 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *High order congruences for $M$-ary partitions*
 - **Author(s)**: Błażej Żmija
 - **Copyright**: Copyright © 2024 Błażej Żmija (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.04495 (`arXiv:2403.04495`); arXiv math.NT (2024)
+- **Source**: https://arxiv.org/abs/2403.04495 (`arXiv:2403.04495v1`); arXiv math.NT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Corollary 1.5 (`main.tex:274-276`, `arXiv:2403.04495`)**: Literally
-  asserts that Conjectures 1.1 and 1.2 hold when $r \in \{1, 2, 3\}$
-  and $\sigma = 0$. As detailed in `## Formalization Notes`, Theorem 1.3 omits the first-factor
-  modulus $\mu_1 = m_1$ and fixes the partition shift to $-1 \equiv -m_1 \pmod{m_1}$ ($c = 0$ in
-  Conjecture 1.1 and $c = 2$ in Conjecture 1.2). Conjecture 1.1 at $\sigma = 0$ is refuted for
-  every $r \in \{1, 2, 3\}$ (even at $c = 0$, via `constMarySeq 5`) by
-  `Papers.arxiv_2403_04495.not_folsom_mary_conjecture_sigma_zero_c_zero` and
-  `Papers.arxiv_2403_04495.not_folsom_mary_conjecture_sigma_zero_of_mem`; Conjecture 1.2 at
-  $\sigma = 0$ is refuted at $r = 2$ and $r = 3$ (for both $c = 1$ and $c = 2$) by
-  `Papers.arxiv_2403_04495.not_folsom_factorial_conjecture_two` and
-  `Papers.arxiv_2403_04495.not_folsom_factorial_conjecture_three` (while at $r = 1$,
-  $1!/D_1 = 1$ gives `Papers.arxiv_2403_04495.factorial_modEq_zero_r_one`).
-  Standing-hypothesis non-vacuity and the true Theorem-1.3 weakenings (omitting $\mu_1 = m_1$ and
-  fixing $c = 0$, resp. $c = 2$, valid for $r \le 4$) are proved in
-  `Papers.arxiv_2403_04495.corollaries_nonvacuity_witness`,
-  `Papers.arxiv_2403_04495.prod_folsomMu_Icc_two_dvd_maryPartitionCount`,
-  `Papers.arxiv_2403_04495.maryPartitionCount_sub_first_modEq_zero_of_le_four`,
-  `Papers.arxiv_2403_04495.factorial_div_two_mul_denom_dvd`, and
-  `Papers.arxiv_2403_04495.factorial_modEq_zero_div_two`.
-  Downstream results not formalized (depend on refuted Corollary 1.5): None — Corollary 1.5 is the
-  final corollary of Section 1 and no subsequent results in `main.tex`
-  depend on it.
-
-Two further typographical/index discrepancies in Corollary 1.4 (`main.tex:254-259`) and Lemma 2.5
-(`main.tex:396-404`) are refuted literally and repaired cleanly with all downstream
-theorems proved in full; see `## Formalization Notes`.
 
 ## Scope Notes
 

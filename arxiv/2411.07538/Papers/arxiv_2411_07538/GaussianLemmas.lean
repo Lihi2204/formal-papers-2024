@@ -42,13 +42,13 @@ on bounded balls are split into `GaussianLipschitz`.
 
 ## Source correspondence
 
-- Section 3.2 (`\label{eq:gaussian}`, `\label{thm:Q}`): Gaussian kernel lower bound
+- Section 4.2 (Eq. (13), Theorem 3): Gaussian kernel lower bound
   `gaussianKernel_ge_exp_neg_frobNorm_sq` and PL inequality `gaussianGradWQ_pl_bound`.
-- Appendix 1.4 (`\label{lemma:gaussian}`, `\label{lemma:gaussianattention}`): exact gradients,
+- Appendix 1.4 (Lemma 6, Lemma 7): exact gradients,
   score-Jacobian factorization, score and Jacobian perturbation bounds, and gradient norm bounds.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -366,12 +366,13 @@ theorem gaussianScoreGradCol_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n)
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (h : Fin H) :
     gaussianScoreGradCol X y W_Q W_K W_V W_O h =
-      Matrix.of fun (i, (k, j)) _ ↦ gaussianScoreGradSample (X i) (y i) W_Q W_K W_V W_O h k j := rfl
+      Matrix.of fun (i, (k, j)) _ ↦ gaussianScoreGradSample (X i) (y i) W_Q W_K W_V W_O h k j := by
+  rfl
 @[simp] theorem gaussianScoreGradCol_apply {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (h : Fin H) (i : Fin N) (k j : Fin n) (c : Fin 1) :
     gaussianScoreGradCol X y W_Q W_K W_V W_O h (i, (k, j)) c =
-      gaussianScoreGradSample (X i) (y i) W_Q W_K W_V W_O h k j := rfl
+      gaussianScoreGradSample (X i) (y i) W_Q W_K W_V W_O h k j := by rfl
 /-- Squared Frobenius norm of `gaussianScoreGradCol` equals the sum of sample squared norms. -/
 theorem frobNorm_gaussianScoreGradCol_sq {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
@@ -394,13 +395,13 @@ theorem gaussianGradWQSample_def {n H D d : ℕ} (X_i : Matrix (Fin n) (Fin D) �
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (h : Fin H) :
     gaussianGradWQSample X_i y_i W_Q W_K W_V W_O h = Matrix.of fun r s ↦ ∑ k : Fin n, ∑ j : Fin n,
       gaussianScoreGradSample X_i y_i W_Q W_K W_V W_O h k j *
-        gaussianScoreJacWQSample X_i (W_Q h) (W_K h) (k, j) (r, s) := rfl
+        gaussianScoreJacWQSample X_i (W_Q h) (W_K h) (k, j) (r, s) := by rfl
 @[simp] theorem gaussianGradWQSample_apply {n H D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
     (y_i : Matrix (Fin n) (Fin 1) ℝ) (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (h : Fin H) (r : Fin D) (s : Fin d) :
     gaussianGradWQSample X_i y_i W_Q W_K W_V W_O h r s = ∑ k : Fin n, ∑ j : Fin n,
       gaussianScoreGradSample X_i y_i W_Q W_K W_V W_O h k j *
-        gaussianScoreJacWQSample X_i (W_Q h) (W_K h) (k, j) (r, s) := rfl
+        gaussianScoreJacWQSample X_i (W_Q h) (W_K h) (k, j) (r, s) := by rfl
 /-- Decomposition of `gaussianGradWQ` as the sum over samples of `gaussianGradWQSample`. -/
 theorem gaussianGradWQ_eq_sum_sample {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)

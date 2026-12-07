@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Khoa D. Nguyen, Anwesh Ray, "Counting
    rational maps on $\mathbb{P}^1$ with prescribed local conditions", arXiv:2408.15648 (v5,
-   arXiv:2408.15648v5), https://arxiv.org/abs/2408.15648,
+   arXiv:2408.15648v3), https://arxiv.org/abs/2408.15648,
    DOI: https://doi.org/10.1007/s40993-026-00703-8. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 # Box Sieve Tail Bound for Coprime Integer Polynomials
 
 Formalizes Poonen's tail sieve estimate (`\cite[Lemma~5.1]{Poonensquarefree}`, invoked in Section
-4.3 of `arXiv:2408.15648v5`) for integer multivariate polynomials `f, g ∈ ℤ[X_0, …, X_{m-1}]`
+4.3 of `arXiv:2408.15648v3`) for integer multivariate polynomials `f, g ∈ ℤ[X_0, …, X_{m-1}]`
 that are relatively prime in `ℚ[X_0, …, X_{m-1}]`: as `Z → ∞`, the upper box density along
 `Filter.pi fun _ : Fin m ↦ Filter.atTop` of integer tuples `C ∈ ℤ^m` at which some prime `p > Z`
 simultaneously divides `f(C)` and `g(C)` tends to `0` under standard Lean axioms.
@@ -38,7 +38,7 @@ simultaneously divides `f(C)` and `g(C)` tends to `0` under standard Lean axioms
 
 ## Source correspondence
 
-* `arXiv:2408.15648v5`, Section 4.3 (`v5_Submitted.tex:920-923, 965-968`, citing Poonen,
+* `arXiv:2408.15648v3`, Section 4.3 (`v5_Submitted.tex:920-923, 965-968`, citing Poonen,
   *Squarefree values of multivariable polynomials*, Lemma 5.1).
 
 ## Formalization Notes

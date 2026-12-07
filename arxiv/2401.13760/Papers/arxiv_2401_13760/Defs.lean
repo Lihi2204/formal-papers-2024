@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiayue Wang, Ben Boukai, "Early Detection
-   of Treatment's Side Effect: A Sequential Approach", arXiv:2401.13760 (v1),
+   of Treatment's Side Effect: A Sequential Approach", arXiv:2401.13760 (v2),
    https://arxiv.org/abs/2401.13760. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ axioms, normal-approximation sample-size and critical-value formulas, curtailed 
 sequential stopping rule, Average Sample Number ($\mathrm{ASN}$) and coefficient of variation,
 post-test proportion estimator, standardized asymptotic pivot, Wald-type confidence interval, and
 COVID-19 case-study decision checks from Jiayue Wang and Ben Boukai, *Early Detection of Treatment's
-Side Effect: A Sequential Approach* (`arXiv:2401.13760v1`).
+Side Effect: A Sequential Approach* (`arXiv:2401.13760v2`).
 
 ## Main declarations
 

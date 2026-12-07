@@ -31,11 +31,12 @@ Machine Learning* (`arXiv:2401.02012v1`):
    `SatisfiesIndependence`, `SatisfiesSeparation`, and `SatisfiesSufficiency`.
 3. **Fairness difference metrics (`main.tex` §4, line 95)**: `independenceGap`, `separationGap`,
    and `sufficiencyGap` measuring absolute group disparities.
-4. **Law of total probability & probabilistic equivalences (`\cite{barocas-hardt-narayanan}`)**:
-   `prob_eq_weighted_condProbReal`, `satisfiesIndependence_iff_rate_eq`,
-   `satisfiesIndependence_iff_indepFun`, zero-gap equivalences, `satisfiesSeparation_iff_condIndep`,
-   and `satisfiesSufficiency_iff_condIndep`.
-5. **Fundamental impossibility & trade-off theorems (`\cite{barocas-hardt-narayanan}`)**:
+4. **Law of total probability & probabilistic equivalences** (`02_03_fairness.tex` prose and
+   `\cite{barocas-hardt-narayanan}`): `prob_eq_weighted_condProbReal`,
+   `satisfiesIndependence_iff_rate_eq`, `satisfiesIndependence_iff_indepFun`, zero-gap
+   equivalences, `satisfiesSeparation_iff_condIndep`, and `satisfiesSufficiency_iff_condIndep`.
+5. **Supplementary impossibility & trade-off theorems** (from cited reference
+   `\cite{barocas-hardt-narayanan}`, not stated directly in `02_03_fairness.tex`):
    `independence_and_sufficiency_implies_equal_base_rates`, `chouldechova_group_identity`, and
    `separation_and_sufficiency_tradeoff`.
 6. **Concrete `PMF.toMeasure` witnesses on `Bool × Bool × Bool`**:
@@ -66,15 +67,16 @@ Machine Learning* (`arXiv:2401.02012v1`):
 ## Source correspondence
 
 - `02_03_fairness.tex` (Section 2.3): Independence
-  (`\label{eq:bg-indepedence}`), Separation (`\label{eq:bg-separation}`), Sufficiency
-  (`\label{eq:bg-sufficiency}`), and probabilistic equivalences and trade-offs
-  (`\cite{barocas-hardt-narayanan}`).
+  (Eq. (2.6)), Separation (Eq. (2.7)), Sufficiency
+  (Eq. (2.8)), and uncorrelatedness / conditional-independence characterizations;
+  impossibility/trade-off identities are supplementary background from cited
+  `\cite{barocas-hardt-narayanan}`.
 - `main.tex` (Section 4, line 95) and
   `04_01_synthetic_redone.tex` (Section 4.1): absolute fairness
   difference metrics and score-shift threshold witness.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set ProbabilityTheory
 open scoped ENNReal NNReal
@@ -90,7 +92,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Real-valued conditional probability `P(A ∣ B) := P.real (B ∩ A) / P.real B` on a measurable
 space `(Ω, P)` (totalized to `0` when `P.real B = 0`). -/
-noncomputable def condProbReal (P : Measure Ω) (A B : Set Ω) : ℝ :=
+@[expose] noncomputable def condProbReal (P : Measure Ω) (A B : Set Ω) : ℝ :=
   P.real (B ∩ A) / P.real B
 
 /-- Definitional expansion of `ProbabilityTheory.condProbReal`. -/
@@ -176,7 +178,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 /-- A binary predictor `Yhat : Ω → Bool` satisfies **Independence** with respect to a binary
 sensitive attribute `s : Ω → Bool` under `P` when
 `P(Ŷ = 1 ∣ s = 0) = P(Ŷ = 1 ∣ s = 1) = P(Ŷ = 1)` (`02_03_fairness.tex`, eq. (2.6)). -/
-def SatisfiesIndependence (P : Measure Ω) (s Yhat : Ω → Bool) : Prop :=
+@[expose] def SatisfiesIndependence (P : Measure Ω) (s Yhat : Ω → Bool) : Prop :=
   condProbReal P {ω | Yhat ω = true} {ω | s ω = false} =
     condProbReal P {ω | Yhat ω = true} {ω | s ω = true} ∧
   condProbReal P {ω | Yhat ω = true} {ω | s ω = true} =
@@ -191,7 +193,7 @@ theorem satisfiesIndependence_def (P : Measure Ω) (s Yhat : Ω → Bool) :
         P.real {ω | Yhat ω = true}) := rfl
 
 /-- Characterization of `ProbabilityTheory.SatisfiesIndependence`. -/
-@[simp, grind =]
+@[grind =]
 theorem satisfiesIndependence_iff (P : Measure Ω) (s Yhat : Ω → Bool) :
     SatisfiesIndependence P s Yhat ↔
       condProbReal P {ω | Yhat ω = true} {ω | s ω = false} =
@@ -203,7 +205,7 @@ theorem satisfiesIndependence_iff (P : Measure Ω) (s Yhat : Ω → Bool) :
 attribute `s` and true label `Y` under `P` when
 `P(Ŷ = 1 ∣ Y = y, s = 0) = P(Ŷ = 1 ∣ Y = y, s = 1)` for all `y : Bool`
 (`02_03_fairness.tex`, eq. (2.7)). -/
-def SatisfiesSeparation (P : Measure Ω) (s Y Yhat : Ω → Bool) : Prop :=
+@[expose] def SatisfiesSeparation (P : Measure Ω) (s Y Yhat : Ω → Bool) : Prop :=
   ∀ y : Bool,
     condProbReal P {ω | Yhat ω = true} ({ω | Y ω = y} ∩ {ω | s ω = false}) =
       condProbReal P {ω | Yhat ω = true} ({ω | Y ω = y} ∩ {ω | s ω = true})
@@ -227,7 +229,7 @@ theorem satisfiesSeparation_iff (P : Measure Ω) (s Y Yhat : Ω → Bool) :
 attribute `s` and true label `Y` under `P` when
 `P(Y = 1 ∣ Ŷ = ŷ, s = 0) = P(Y = 1 ∣ Ŷ = ŷ, s = 1)` for all `ŷ : Bool`
 (`02_03_fairness.tex`, eq. (2.8)). -/
-def SatisfiesSufficiency (P : Measure Ω) (s Y Yhat : Ω → Bool) : Prop :=
+@[expose] def SatisfiesSufficiency (P : Measure Ω) (s Y Yhat : Ω → Bool) : Prop :=
   ∀ yhat : Bool,
     condProbReal P {ω | Y ω = true} ({ω | Yhat ω = yhat} ∩ {ω | s ω = false}) =
       condProbReal P {ω | Y ω = true} ({ω | Yhat ω = yhat} ∩ {ω | s ω = true})
@@ -249,7 +251,7 @@ theorem satisfiesSufficiency_iff (P : Measure Ω) (s Y Yhat : Ω → Bool) :
 
 /-- Absolute Independence difference `|P(Ŷ = 1 ∣ s = 0) - P(Ŷ = 1 ∣ s = 1)|`
 (`main.tex` §4, line 95). -/
-noncomputable def independenceGap (P : Measure Ω) (s Yhat : Ω → Bool) : ℝ :=
+@[expose] noncomputable def independenceGap (P : Measure Ω) (s Yhat : Ω → Bool) : ℝ :=
   |condProbReal P {ω | Yhat ω = true} {ω | s ω = false} -
     condProbReal P {ω | Yhat ω = true} {ω | s ω = true}|
 
@@ -267,7 +269,7 @@ theorem independenceGap_nonneg (P : Measure Ω) (s Yhat : Ω → Bool) :
 
 /-- Absolute Separation difference `|P(Ŷ = 1 ∣ Y = y, s = 0) - P(Ŷ = 1 ∣ Y = y, s = 1)|` at
 true label `y : Bool` (`main.tex` §4, line 95; `04_01_synthetic_redone.tex`, Table in Fig. 2). -/
-noncomputable def separationGap (P : Measure Ω) (s Y Yhat : Ω → Bool) (y : Bool) : ℝ :=
+@[expose] noncomputable def separationGap (P : Measure Ω) (s Y Yhat : Ω → Bool) (y : Bool) : ℝ :=
   |condProbReal P {ω | Yhat ω = true} ({ω | Y ω = y} ∩ {ω | s ω = false}) -
     condProbReal P {ω | Yhat ω = true} ({ω | Y ω = y} ∩ {ω | s ω = true})|
 
@@ -285,6 +287,7 @@ theorem separationGap_nonneg (P : Measure Ω) (s Y Yhat : Ω → Bool) (y : Bool
 
 /-- Absolute Sufficiency difference `|P(Y = 1 ∣ Ŷ = ŷ, s = 0) - P(Y = 1 ∣ Ŷ = ŷ, s = 1)|` at
 predicted label `yhat : Bool` (`main.tex` §4, line 95). -/
+@[expose]
 noncomputable def sufficiencyGap (P : Measure Ω) (s Y Yhat : Ω → Bool) (yhat : Bool) : ℝ :=
   |condProbReal P {ω | Y ω = true} ({ω | Yhat ω = yhat} ∩ {ω | s ω = false}) -
     condProbReal P {ω | Y ω = true} ({ω | Yhat ω = yhat} ∩ {ω | s ω = true})|

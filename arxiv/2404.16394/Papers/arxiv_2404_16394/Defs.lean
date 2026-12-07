@@ -40,13 +40,11 @@ system of Papazafeiropoulos, Kourtessis, and Chatzinotas (`arXiv:2404.16394v1`).
 
 ## Source correspondence
 
-- Section II (`\label{System}`, `\label{ChannelModel}`): ES/MS protocols, probing pulse, correlated
-  Rayleigh channels (`\label{eq2}`–`\label{eq4}`), and spatial correlation models.
-- Section III (`\label{PerformanceAnalysis}`): `\label{echo}`, `\label{interference}`,
-  `\label{received1}`, `\label{SINR1}`, `\label{SINR2}`, `\label{normalization1}`,
-  `\label{Theorem1}`, `\label{SINR10}`, `\label{Theorem2}`, `\label{SINR4}`, `\label{Sk}`,
-  `\label{Ik}`, and `\label{LowerBound}`.
-- Section IV.B (`\label{ProblemFormulation3}`): radar-free communication SINR (`\label{maxsinr1}`).
+- Section II and II.C: ES/MS protocols, probing pulse, correlated Rayleigh channels
+  (eqs. (3)–(5)), and spatial correlation models.
+- Section III: eqs. (8)–(11), (14), (16), Theorem 1 (eq. (15)), Theorem 2 (eqs. (17)–(19)), and
+  sum SE (eq. (20)).
+- Section IV.B: radar-free communication SINR (eq. (38)).
 -/
 
 public section
@@ -58,18 +56,33 @@ open scoped Matrix ComplexOrder MatrixOrder BigOperators
 /-! ### Section II.A: STAR-RIS Regions, Protocols, and Passive Beamforming -/
 
 /-- Operating region of a UE relative to the STAR-RIS: transmission (`t`) or reflection (`r`). -/
-inductive RisRegion where
-  | trans
-  | refl
+structure RisRegion where
+  /-- `true` for the transmission region (`t`), `false` for the reflection region (`r`). -/
+  isTrans : Bool
   deriving DecidableEq, Repr
+
+/-- Transmission region (`t`) of the STAR-RIS. -/
+@[expose] def RisRegion.trans : RisRegion := ⟨true⟩
+
+/-- Reflection region (`r`) of the STAR-RIS. -/
+@[expose] def RisRegion.refl : RisRegion := ⟨false⟩
+
+@[simp] theorem RisRegion.trans_eq_refl_iff : (RisRegion.trans = RisRegion.refl) ↔ False := by
+  simp [RisRegion.trans, RisRegion.refl]
+
+@[simp] theorem RisRegion.refl_eq_trans_iff : (RisRegion.refl = RisRegion.trans) ↔ False := by
+  simp [RisRegion.trans, RisRegion.refl]
+
+/-- Every `RisRegion` is either `.trans` or `.refl`. -/
+theorem risRegion_eq_trans_or_refl (u : RisRegion) : u = .trans ∨ u = .refl := by
+  cases u with
+  | mk b => cases b <;> simp [RisRegion.trans, RisRegion.refl]
 
 /-- Explicit `Fintype` instance for `RisRegion` enumerating `.trans` and `.refl`. -/
 instance instFintypeRisRegion : Fintype RisRegion where
   elems := {.trans, .refl}
-  complete x := by cases x <;> simp
-
-/-- Every `RisRegion` is either `.trans` or `.refl`. -/
-theorem risRegion_eq_trans_or_refl (u : RisRegion) : u = .trans ∨ u = .refl := by cases u <;> simp
+  complete x := by
+    rcases risRegion_eq_trans_or_refl x with rfl | rfl <;> simp
 
 /-- Subset of user indices `{0, ..., K - 1}` in region `u` under `w : Fin K → RisRegion`. -/
 def regionUsers {K : ℕ} (w : Fin K → RisRegion) (u : RisRegion) : Finset (Fin K) :=
@@ -84,15 +97,14 @@ theorem card_regionUsers_trans_add_refl {K : ℕ} (w : Fin K → RisRegion) :
     (regionUsers w .trans).card + (regionUsers w .refl).card = K := by
   have hcompl : Finset.univ.filter (fun k : Fin K ↦ ¬w k = .trans) = regionUsers w .refl := by
     ext k
-    cases h : w k <;> simp [h]
+    rcases risRegion_eq_trans_or_refl (w k) with h | h <;> simp [h]
   have hpart := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin K)))
     (fun k ↦ w k = .trans)
   rwa [hcompl, Finset.card_fin] at hpart
 
 /-- Region-dependent selector returning `xt` for `.trans` and `xr` for `.refl`. -/
-def modeSelect {α : Type*} (xt xr : α) : RisRegion → α
-  | .trans => xt
-  | .refl => xr
+def modeSelect {α : Type*} (xt xr : α) (u : RisRegion) : α :=
+  if u.isTrans then xt else xr
 @[simp] theorem modeSelect_trans {α : Type*} (xt xr : α) : modeSelect xt xr .trans = xt := by rfl
 @[simp] theorem modeSelect_refl {α : Type*} (xt xr : α) : modeSelect xt xr .refl = xr := by rfl
 
@@ -247,16 +259,15 @@ theorem posSemidef_hoydisCorrMatrix (M P : ℕ) (ω : ℝ) (φ : Fin P → ℝ) 
     (hoydisCorrMatrix M P ω φ).PosSemidef :=
   Matrix.posSemidef_self_mul_conjTranspose (hoydisSteeringMatrix M P ω φ)
 
-/-- Isotropic `sinc` spatial correlation matrix `\mathbf{R}_{\mathrm{RIS}}` for positions `pos`,
-using Mathlib's unnormalized `Real.sinc x = sin x / x` (so `2 * ‖pos l - pos m‖ / wavelength`
-corresponds to `2π * ‖pos l - pos m‖ / wavelength` under the normalized `sin(π x) / (π x)`
-convention). -/
+/-- Isotropic `sinc` spatial correlation matrix `\mathbf{R}_{\mathrm{RIS}}` (eq. (7) /
+Björnson & Sanguinetti 2020) for positions `pos` and wavelength `\lambda`, using the normalized
+sinc function `\mathrm{sinc}(x) = \sin(\pi x)/(\pi x) = \mathrm{Real.sinc}(\pi x)`. -/
 def sincRisCorrMatrix {N : ℕ} (pos : Fin N → EuclideanSpace ℝ (Fin 3)) (wavelength : ℝ) :
     Matrix (Fin N) (Fin N) ℂ :=
-  Matrix.of fun l m ↦ (Real.sinc (2 * ‖pos l - pos m‖ / wavelength) : ℂ)
+  Matrix.of fun l m ↦ (Real.sinc (Real.pi * (2 * ‖pos l - pos m‖ / wavelength)) : ℂ)
 theorem sincRisCorrMatrix_def {N : ℕ} (pos : Fin N → EuclideanSpace ℝ (Fin 3)) (wavelength : ℝ) :
     sincRisCorrMatrix pos wavelength =
-      Matrix.of fun l m ↦ (Real.sinc (2 * ‖pos l - pos m‖ / wavelength) : ℂ) := by rfl
+      Matrix.of fun l m ↦ (Real.sinc (Real.pi * (2 * ‖pos l - pos m‖ / wavelength)) : ℂ) := by rfl
 
 /-- The isotropic `sinc` spatial correlation matrix is Hermitian. -/
 theorem isHermitian_sincRisCorrMatrix {N : ℕ} (pos : Fin N → EuclideanSpace ℝ (Fin 3))
@@ -271,7 +282,7 @@ theorem isHermitian_sincRisCorrMatrix {N : ℕ} (pos : Fin N → EuclideanSpace 
 /-! ### Sections II.C and III: Correlated Rayleigh Channels and Statistical Covariances -/
 
 /-- Correlated Rayleigh channel matrix `\sqrt{\tilde{\beta}}\mathbf{R}_{\mathrm{left}}^{1/2}
-\mathbf{Z}\mathbf{R}_{\mathrm{right}}^{1/2}` (`\label{eq2}`–`\label{eq3}`). -/
+\mathbf{Z}\mathbf{R}_{\mathrm{right}}^{1/2}` (eqs. (3)–(4)). -/
 def corrRayleighMatrix {m n : ℕ} (βTilde : ℝ) (Rleft : Matrix (Fin m) (Fin m) ℂ)
     (Z : Matrix (Fin m) (Fin n) ℂ) (Rright : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin m) (Fin n) ℂ :=
   (Real.sqrt βTilde : ℂ) • (CFC.sqrt Rleft * Z * CFC.sqrt Rright)
@@ -409,7 +420,7 @@ theorem posSemidef_covRSk {N Q : ℕ} {βRk βRSk : ℝ} (hRk : 0 ≤ βRk) (hRS
   have hc := add_nonneg hRk (mul_nonneg hRSk (risQuadTrace_nonneg hRris Φ))
   exact hRr.smul (Complex.nonneg_iff.mpr ⟨hc, rfl⟩)
 
-/-- MRT precoding power normalization `\bar{\lambda}` (`\label{normalization1}`). -/
+/-- MRT precoding power normalization `\bar{\lambda}` (eq. (16)). -/
 def normFactor {K M : ℕ} (Rbsi : Fin K → Matrix (Fin M) (Fin M) ℂ) : ℝ :=
   (∑ i : Fin K, ((Rbsi i).trace).re)⁻¹
 theorem normFactor_def {K M : ℕ} (Rbsi : Fin K → Matrix (Fin M) (Fin M) ℂ) :
@@ -455,13 +466,13 @@ theorem radarTargetMatrix_mulVec {Q : ℕ} (a u : Fin Q → ℂ) :
     smul_eq_mul, Finset.sum_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
-/-- Radar target echo `\bar{\mathbf{y}}_z[l]` (`\label{echo}`). -/
+/-- Radar target echo `\bar{\mathbf{y}}_z[l]` (eq. (8)). -/
 def radarEcho {Q : ℕ} (αz : ℂ) (az xBarDelayed : Fin Q → ℂ) : Fin Q → ℂ :=
   αz • (radarTargetMatrix az *ᵥ xBarDelayed)
 theorem radarEcho_def {Q : ℕ} (αz : ℂ) (az xBarDelayed : Fin Q → ℂ) :
     radarEcho αz az xBarDelayed = αz • (radarTargetMatrix az *ᵥ xBarDelayed) := by rfl
 
-/-- BS-to-radar mutual interference `\tilde{\mathbf{y}}_z[l]` (`\label{interference}`). -/
+/-- BS-to-radar mutual interference `\tilde{\mathbf{y}}_z[l]` (eq. (9)). -/
 def radarBSInterference {M N Q : ℕ} (HBR : Matrix (Fin M) (Fin Q) ℂ)
     (HSR : Matrix (Fin N) (Fin Q) ℂ) (HBS : Matrix (Fin M) (Fin N) ℂ)
     (Φ : Matrix (Fin N) (Fin N) ℂ) (s : Fin M → ℂ) : Fin Q → ℂ :=
@@ -471,7 +482,7 @@ theorem radarBSInterference_def {M N Q : ℕ} (HBR : Matrix (Fin M) (Fin Q) ℂ)
     (Φ : Matrix (Fin N) (Fin N) ℂ) (s : Fin M → ℂ) :
     radarBSInterference HBR HSR HBS Φ s = (HBRᴴ + HSRᴴ * Φᴴ * HBSᴴ) *ᵥ s := by rfl
 
-/-- Total received signal `\mathbf{y}_z[l]` at the radar receiver (`\label{received1}`). -/
+/-- Total received signal `\mathbf{y}_z[l]` at the radar receiver (eq. (10)). -/
 def radarReceivedSignal {M N Q : ℕ} (αz : ℂ) (az xBarDelayed : Fin Q → ℂ)
     (HBR : Matrix (Fin M) (Fin Q) ℂ) (HSR : Matrix (Fin N) (Fin Q) ℂ)
     (HBS : Matrix (Fin M) (Fin N) ℂ) (Φ : Matrix (Fin N) (Fin N) ℂ)
@@ -496,7 +507,7 @@ theorem ueReceivedSignal_def {M N Q : ℕ} (hBk : Fin M → ℂ) (HBS : Matrix (
       star (effChannelBS hBk HBS Φ hSk) ⬝ᵥ s + star (effChannelRS hRk HSR Φ hSk) ⬝ᵥ xBar + nc := by
   rfl
 
-/-- Stochastic radar SINR `\gamma_z` under receive combiner `\mathbf{w}_z` (`\label{SINR1}`). -/
+/-- Stochastic radar SINR `\gamma_z` under receive combiner `\mathbf{w}_z` (eq. (11)). -/
 def stochRadarSINR {Ω : Type*} [MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) {M N Q K : ℕ}
     (wz uBarz az : Fin Q → ℂ) (αz : ℂ) (lamBar ρ σrSq : ℝ) (HBR : Ω → Matrix (Fin M) (Fin Q) ℂ)
     (HSR : Ω → Matrix (Fin N) (Fin Q) ℂ) (HBS : Ω → Matrix (Fin M) (Fin N) ℂ)
@@ -516,7 +527,7 @@ theorem stochRadarSINR_def {Ω : Type*} [MeasurableSpace Ω] (P : MeasureTheory.
             (((HBR ω)ᴴ + (HSR ω)ᴴ * Φradᴴ * (HBS ω)ᴴ) *ᵥ (∑ i : Fin K, f i ω))‖ ^ 2 ∂P) +
           σrSq * vecNormSq wz) := by rfl
 
-/-- Stochastic downlink communication SINR `\gamma_k` at UE `k` (`\label{SINR2}`). -/
+/-- Stochastic downlink communication SINR `\gamma_k` at UE `k` (eq. (14)). -/
 def stochCommSINR {Ω : Type*} [MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) {M Q K Z : ℕ}
     (k : Fin K) (hBSk : Ω → Fin M → ℂ) (f : Fin K → Ω → Fin M → ℂ) (hRSk : Ω → Fin Q → ℂ)
     (uBar : Fin Z → Fin Q → ℂ) (lamBar ρ σcSq : ℝ) (L : ℕ) : ℝ :=
@@ -557,7 +568,7 @@ theorem radarInterfScale_nonneg {K M N : ℕ} {lamBar ρ βBR βBSR : ℝ}
   · exact Finset.sum_nonneg fun i _ ↦ re_trace_mul_nonneg_of_posSemidef (hRbsi i) hRbs
   · exact add_nonneg hBR (mul_nonneg hBSR (risQuadTrace_nonneg hRris Φrad))
 
-/-- BS-to-radar interference covariance matrix `\mathbf{A}` (`\label{SINR10}`). -/
+/-- BS-to-radar interference covariance matrix `\mathbf{A}` (eq. (15)). -/
 def radarInterfMatrix {K M N Q : ℕ} (lamBar ρ : ℝ) (Rbsi : Fin K → Matrix (Fin M) (Fin M) ℂ)
     (Rbs : Matrix (Fin M) (Fin M) ℂ) (βBR βBSR : ℝ) (Rris Φrad : Matrix (Fin N) (Fin N) ℂ)
     (Rr : Matrix (Fin Q) (Fin Q) ℂ) : Matrix (Fin Q) (Fin Q) ℂ :=
@@ -605,7 +616,7 @@ theorem radarInterfScaleCascaded_def {K M N : ℕ} (lamBar ρ : ℝ)
           (((Rris * Φrad * Rris * Φradᴴ) * (Rris * Φ (w i) * Rris * (Φ (w i))ᴴ)).trace).re) := by
   rfl
 
-/-- Closed-form radar SINR `\gamma_z` for interference matrix `Arad` (`\label{SINR10}`). -/
+/-- Closed-form radar SINR `\gamma_z` for interference matrix `Arad` (eq. (15)). -/
 def closedFormRadarSINR {Q : ℕ} (wz uBarz az : Fin Q → ℂ) (αz : ℂ) (σrSq : ℝ)
     (Arad : Matrix (Fin Q) (Fin Q) ℂ) : ℝ :=
   ‖star wz ⬝ᵥ (αz • (radarTargetMatrix az *ᵥ uBarz))‖ ^ 2 /
@@ -660,7 +671,7 @@ theorem interfPowerGauss_def {K M Q Z : ℕ} (Rbsi : Fin K → Matrix (Fin M) (F
         ((K : ℝ) / (lamBar * ρ * (Z : ℝ) * (L : ℝ))) * radarInterfTerm uBar Rrsk +
         σcSq * (K : ℝ) / (lamBar * ρ) := by rfl
 
-/-- Literal interference-plus-noise expression `I_k` printed in `\label{Ik}` for UE `k`. -/
+/-- Literal interference-plus-noise expression `I_k` printed in eq. (19) for UE `k`. -/
 def interfPowerLiteral {K M Q Z : ℕ} (Rbsi : Fin K → Matrix (Fin M) (Fin M) ℂ)
     (Rrsk : Matrix (Fin Q) (Fin Q) ℂ) (uBar : Fin Z → Fin Q → ℂ)
     (lamBar ρ σcSq : ℝ) (L : ℕ) (k : Fin K) : ℝ :=
@@ -705,7 +716,7 @@ theorem commSINRGauss_def {K M Q Z : ℕ} (Rbsi : Fin K → Matrix (Fin M) (Fin 
     commSINRGauss Rbsi Rrsk uBar lamBar ρ σcSq L k =
       sigPower (Rbsi k) / interfPowerGauss Rbsi Rrsk uBar lamBar ρ σcSq L k := by rfl
 
-/-- Literal closed-form communication SINR `S_k / I_k` printed in `\label{SINR4}` for UE `k`. -/
+/-- Literal closed-form communication SINR `S_k / I_k` printed in eq. (17) for UE `k`. -/
 def commSINRLiteral {K M Q Z : ℕ} (Rbsi : Fin K → Matrix (Fin M) (Fin M) ℂ)
     (Rrsk : Matrix (Fin Q) (Fin Q) ℂ) (uBar : Fin Z → Fin Q → ℂ)
     (lamBar ρ σcSq : ℝ) (L : ℕ) (k : Fin K) : ℝ :=
@@ -744,7 +755,7 @@ theorem commSINRNoRadarGauss_def {K M : ℕ} (Rbsi : Fin K → Matrix (Fin M) (F
         (∑ i ∈ Finset.univ.erase k, ((Rbsi k * Rbsi i).trace).re) +
           σcSq * (K : ℝ) / (lamBar * ρ)) := by rfl
 
-/-- Literal radar-interference-free communication SINR printed in `\label{maxsinr1}` for UE `k`. -/
+/-- Literal radar-interference-free communication SINR printed in eq. (38) for UE `k`. -/
 def commSINRNoRadarLiteral {K M : ℕ} (Rbsi : Fin K → Matrix (Fin M) (Fin M) ℂ)
     (lamBar ρ σcSq : ℝ) (k : Fin K) : ℝ :=
   sigPower (Rbsi k) / (((Rbsi k * Rbsi k).trace).re - sigPower (Rbsi k) +
@@ -756,7 +767,7 @@ theorem commSINRNoRadarLiteral_def {K M : ℕ} (Rbsi : Fin K → Matrix (Fin M) 
         (∑ i ∈ Finset.univ.erase k, ((Rbsi k * Rbsi i).trace).re) +
           σcSq * (K : ℝ) / (lamBar * ρ)) := by rfl
 
-/-- Downlink achievable sum spectral efficiency `\mathrm{SE}` (`\label{LowerBound}`). -/
+/-- Downlink achievable sum spectral efficiency `\mathrm{SE}` (eq. (20)). -/
 def sumSE {K : ℕ} (τc : ℝ) (γ : Fin K → ℝ) : ℝ := (1 / τc) * ∑ k : Fin K, Real.logb 2 (1 + γ k)
 theorem sumSE_def {K : ℕ} (τc : ℝ) (γ : Fin K → ℝ) :
     sumSE τc γ = (1 / τc) * ∑ k : Fin K, Real.logb 2 (1 + γ k) := by rfl

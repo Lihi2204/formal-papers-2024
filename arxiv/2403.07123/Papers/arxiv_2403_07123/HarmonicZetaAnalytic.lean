@@ -28,25 +28,26 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 /-!
 # Analytic Continuation, Laurent Series, and Special Values of $\zeta_H(s, a, b)$ and $\zeta_H$
 
-Formalizes $M$-independence, Dirichlet series, meromorphicity, shift relation `(16)`, Laurent
-expansion at $s = 1$, poles/residues at $s = 0$ and $s = 1 - 2j$, and negative-even evaluations
-of $\zeta_H(s, a, b)$, $\zeta_H(s, a)$, and $S_{1,s}^{++}(a, b)$ from
-`C_H_Zeta.tex` (§1, §6).
+Formalizes $M$-independence, Dirichlet series, meromorphicity, shift relation Eq. (33), Laurent
+expansion Eq. (3) at $s = 1$, poles/residues at $s = 0$ and $s = 1 - 2j$, and negative-even
+evaluations of $\zeta_H(s, a, b)$, $\zeta_H(s, a)$, and $S_{1,s}^{++}(a, b)$ from
+`C_H_Zeta.tex` (§1, §4–§5).
 
 ## Main declarations
 
 - `zetaH3With_eq_of_le`, `zetaH3_eq_zetaH3With`, `zetaH3_eq_gamma_inv_integral`,
   `zetaH3_eq_gamma_inv_integral_hurwitzLerchPhi`, `hasSum_zetaH3`, `hasSum_zetaH`,
   `hasSum_paramEulerSumPP`: $M$-independence, Mellin representations on $\mathrm{Re}(s) > 1$,
-  and Dirichlet series (`C_H_Zeta.tex`, Eq. `hhz`, `17`, `[KDCC, Eq. (14)]`).
+  and Dirichlet series (`C_H_Zeta.tex`, Eqs. (2), (37), `[KDCC, Eq. (14)]`).
 - `analyticOnNhd_zetaH3`, `analyticOnNhd_zetaH`, `analyticOnNhd_paramEulerSumPP_half`:
   meromorphic analyticity resolving removable singularities at $-n$ where $B_{n+1}(1+a-b) = 0$.
 - `zetaH_add_one`, `exists_analyticAt_zetaH_one`, `hasSum_zetaH_laurent_at_one`,
   `exists_analyticAt_zetaH_zero`, `tendsto_zetaH_zero_residue`, `tendsto_zetaH_sub_half_div_zero`,
   `tendsto_zetaH_residue_one_sub_two_mul`, `zetaH_neg_two_mul`, `zetaH_neg_two_mul_one`,
   `zetaH_neg_two_mul_half`, `paramEulerSumPP_zero_zero_half`,
-  `paramEulerSumPP_neg_two_mul_zero_half`: shift `(16)`, Laurent expansion `(hzetaL)` at $1$,
-  residues at $0$ and $1 - 2j$, and negative-even values (`C_H_Zeta.tex` L1738–1740, `cor0`).
+  `paramEulerSumPP_neg_two_mul_zero_half`: shift Eq. (33), Laurent expansion Eq. (3) at $1$,
+  residues at $0$ and $1 - 2j$, and negative-even values (`C_H_Zeta.tex` L1738–1740,
+  Corollaries 5.3–5.4).
 -/
 
 public section
@@ -533,13 +534,13 @@ theorem hasSum_zetaH3 {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {s : ℂ} (hs : 1 < 
   rw [htsum_eq]
   exact ((summable_norm_shiftedHarmonic_div_cpow ha hb hs).of_norm).hasSum
 
-/-- Dirichlet series representation of `zetaH s a` (`[C_H_Zeta.tex, Eq. (hhz)]`) for `a > 0` and
+/-- Dirichlet series representation of `zetaH s a` (`C_H_Zeta.tex`, Eq. (2)) for `a > 0` and
 `1 < s.re`: $\zeta_H(s, a) = \sum_{n=0}^\infty \frac{H_n(a)}{(n + a)^s}$. -/
 theorem hasSum_zetaH {a : ℝ} (ha : 0 < a) {s : ℂ} (hs : 1 < s.re) :
     HasSum (fun n : ℕ ↦ shiftedHarmonic n (a : ℂ) / ((n : ℂ) + (a : ℂ)) ^ s) (zetaH s a) := by
   rw [zetaH_def]; exact hasSum_zetaH3 ha ha hs
 
-/-- Dirichlet series representation of `paramEulerSumPP s a b` (`[C_H_Zeta.tex, Eq. (17)]`) for
+/-- Dirichlet series representation of `paramEulerSumPP s a b` (`C_H_Zeta.tex`, Eq. (37)) for
 `a > -1`, `b > -1`, and `1 < s.re`:
 $$S_{1,s}^{++}(a, b) = \sum_{n=1}^\infty \frac{\mathcal{H}_n^{(1)}(a)}{(n + b)^s}.$$ -/
 theorem hasSum_paramEulerSumPP {a b : ℝ} (ha : -1 < a) (hb : -1 < b) {s : ℂ} (hs : 1 < s.re) :
@@ -730,9 +731,9 @@ theorem analyticOnNhd_paramEulerSumPP_half :
     exact hB (realBernoulliEval_two_mul_add_one_half m)
   · exact hs.2 m (by rw [hn]; push_cast; ring)
 
-/-! ### 5. Shift Relation `(16)`, Laurent Series at `1`, Residues, and `-2m` Values -/
+/-! ### 5. Shift Relation Eq. (33), Laurent Series at `1`, Residues, and `-2m` Values -/
 
-/-- Shift relation (`C_H_Zeta.tex`, Eq. `(16)`): for $a > 0$ and
+/-- Shift relation (`C_H_Zeta.tex`, Eq. (33)): for $a > 0$ and
 $s \notin \{1, 0\} \cup \{1 - 2j : j \ge 1\}$,
 $$\zeta_H(s, a + 1) = \zeta_H(s, a) - \frac{1}{a} \zeta(s, a).$$ -/
 theorem zetaH_add_one {a : ℝ} (ha : 0 < a) {s : ℂ}
@@ -789,7 +790,7 @@ theorem zetaH_add_one {a : ℝ} (ha : 0 < a) {s : ℂ}
   have hs_mem : s ∈ U := ⟨by dsimp [α]; linarith [min_le_right (0 : ℝ) (s.re - 1)], hs⟩
   exact hLHS.eqOn_of_preconnected_of_eventuallyEq hRHS hpre h2_mem hev hs_mem
 
-/-- Shift relation `(16)` specialized to negative even integers $-2m$ ($m \ge 1$). -/
+/-- Shift relation Eq. (33) specialized to negative even integers $-2m$ ($m \ge 1$). -/
 theorem zetaH_add_one_neg_two_mul {a : ℝ} (ha : 0 < a) {m : ℕ} (hm : 1 ≤ m) :
     zetaH (-2 * (m : ℂ)) (a + 1) =
       zetaH (-2 * (m : ℂ)) a - (a : ℂ)⁻¹ * hurwitzZetaPos a (-2 * (m : ℂ)) := by
@@ -881,7 +882,7 @@ private lemma zetaH_one_decomp {a : ℝ} (ha : 0 < a) :
     zetaH3RationalReg 1 a a 0 s)) - 1 / (s - 1) ^ 2 - stieltjesConst 0 a / (s - 1) = h s
   dsimp only [h, zetaH3RegCore]; linear_combination hsing
 
-/-- Regularity decomposition of `zetaH · a` at $s = 1$ (`C_H_Zeta.tex`, Eq. `hzetaL`)
+/-- Regularity decomposition of `zetaH · a` at $s = 1$ (`C_H_Zeta.tex`, Eq. (3))
 for `a > 0`. -/
 theorem exists_analyticAt_zetaH_one {a : ℝ} (ha : 0 < a) :
     ∃ h : ℂ → ℂ, AnalyticAt ℂ h 1 ∧
@@ -899,7 +900,7 @@ theorem laurentCoeffAtOne_zetaH {a : ℝ} (_ha : 0 < a) (m : ℕ) :
   (gammaH_def m a).symm
 
 /-- Local Laurent series expansion of $\zeta_H(s, a)$ around $s = 1$
-(`C_H_Zeta.tex`, Eq. `hzetaL`):
+(`C_H_Zeta.tex`, Eq. (3)):
 for $a > 0$ and $0 < \|s - 1\| < 1$,
 $$\zeta_H(s, a) - \frac{1}{(s - 1)^2} - \frac{\gamma(0, a)}{s - 1}
   = \sum_{m=0}^\infty (-1)^m \frac{\gamma_H(m, a)}{m!} (s - 1)^m.$$ -/
@@ -1017,7 +1018,7 @@ theorem tendsto_zetaH_zero_residue {a : ℝ} (ha : 0 < a) :
   have hs_eq : zetaH s a = h s + (1 / 2 : ℂ) / s := by linear_combination hzs
   rw [hs_eq]; field_simp [hs0]; ring
 
-/-- Punctured limit of $\zeta_H(s, a) - \frac{1}{2s}$ at $s = 0$ (`C_H_Zeta.tex`, Eq. `zhL`):
+/-- Punctured limit of $\zeta_H(s, a) - \frac{1}{2s}$ at $s = 0$ (`C_H_Zeta.tex`, Eq. (1)):
 $-\frac{1}{2}\psi(a) + a - \frac{1}{2}$. -/
 theorem tendsto_zetaH_sub_half_div_zero {a : ℝ} (ha : 0 < a) :
     Tendsto (fun s : ℂ ↦ zetaH s a - (1 / 2 : ℂ) / s) (𝓝[≠] (0 : ℂ))
@@ -1251,7 +1252,8 @@ theorem zetaH_neg_two_mul_half {m : ℕ} (hm : 1 ≤ m) :
     simp
   rw [hsum, sub_zero, realBernoulliEval_two_mul_half m]; ring
 
-/-- Value $S_{1,0}^{++}(0, 1/2) = \frac{1}{2}$ (correcting printed `cor0` in `C_H_Zeta.tex`). -/
+/-- Value $S_{1,0}^{++}(0, 1/2) = \frac{1}{2}$ (correcting printed Corollary 5.3 in
+`C_H_Zeta.tex`). -/
 theorem paramEulerSumPP_zero_zero_half : paramEulerSumPP 0 0 (1 / 2) = 1 / 2 := by
   rw [paramEulerSumPP_def, zetaH3_eq_zetaH3With (by norm_num) (by norm_num) 1 (by simp)]
   have hB : realBernoulliEval (0 + 1) (1 + (0 + 1) - (1 / 2 + 1)) = 0 := by

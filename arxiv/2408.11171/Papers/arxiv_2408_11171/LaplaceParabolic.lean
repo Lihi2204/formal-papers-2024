@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Deeksha Tomer, Bankim Chandra Mandal,
    "Dirichlet-Neumann and Neumann-Neumann Waveform Relaxation Methods for PDEs with Time Delay",
-   arXiv:2408.11171 (v1), https://arxiv.org/abs/2408.11171v1. Original paper copyright (c) 2024 the
+   arXiv:2408.11171 (v2), https://arxiv.org/abs/2408.11171v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Laplace-Transform PDE-to-ODE Proofs for Parabolic DNWR and NNWR
 
-Authentic Laplace-transform derivation of Section 2 (Theorems 1 and 2) of `arXiv:2408.11171v1`
+Authentic Laplace-transform derivation of Section 2 (Theorems 1 and 2) of `arXiv:2408.11171v2`
 for Dirichlet-Neumann and Neumann-Neumann waveform relaxation (DNWR and NNWR) applied to the
 homogeneous parabolic reaction-diffusion delay PDE on `(-∞, L)` and `(L, ∞)`, proved in Lean with
 standard axioms:

@@ -32,9 +32,9 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 # Generating Function, Mellin Continuation, Poles, and Laurent Series of $\zeta_{A(k)}(s)$
 
 Formalizes the Dirichlet-series convergence, Mellin integral split, analytic continuation
-(`Theorem mteo1`), meromorphicity away from $\{1, 0\} \cup \{1 - 2j : j \ge 1\}$, residues at
+(Theorem 1.2 / Eq. (7)), meromorphicity away from $\{1, 0\} \cup \{1 - 2j : j \ge 1\}$, residues at
 $s = 1, 0, 1 - 2j$, and local Laurent series expansion at $s = 1$ of $\zeta_{A(k)}(s)$ from
-`C_H_Zeta.tex` (§2.2, §3).
+`C_H_Zeta.tex` (§1, §2.2, §3).
 
 ## Main declarations
 
@@ -48,8 +48,8 @@ $s = 1, 0, 1 - 2j$, and local Laurent series expansion at $s = 1$ of $\zeta_{A(k
   `zetaA_one_hasSum_harmonic`: Mellin integral split and Dirichlet-series representation
   `HasSum (fun n ↦ A_{n+1}(k) / (n + 1)^s) (zetaA k s)` for $\mathrm{Re}(s) > 1$.
 - `theorem_mteo1`, `tendsto_Gamma_one_sub_mul_hankelIntegral`,
-  `zetaA_eq_hankelIntegral_of_re_nonpos`: analytic continuation formula (`mteo1`), limit of
-  $\Gamma(1 - z) I(z, k)$ at positive integers, and half-plane representation for
+  `zetaA_eq_hankelIntegral_of_re_nonpos`: analytic continuation formula (Theorem 1.2 / Eq. (7)),
+  limit of $\Gamma(1 - z) I(z, k)$ at positive integers, and half-plane representation for
   $\mathrm{Re}(s) \le 0$.
 - `analyticOnNhd_zetaA`, `exists_analyticAt_zetaA_one`, `tendsto_zetaA_residue_one`,
   `tendsto_zetaA_residue_zero`, `tendsto_zetaA_residue_zero_eq_half`,
@@ -59,16 +59,16 @@ $s = 1, 0, 1 - 2j$, and local Laurent series expansion at $s = 1$ of $\zeta_{A(k
 
 ## Source correspondence (`C_H_Zeta.tex`)
 
-- Eq. `gAnk` (L332), L714–753: `hasSum_periodicHarmonic_pow`, `periodicHarmonic_nonneg`,
+- Eq. (5) (L332), L714–753: `hasSum_periodicHarmonic_pow`, `periodicHarmonic_nonneg`,
   `periodicHarmonic_le_genHarmonic`, `summable_periodicHarmonic_div_cpow`.
 - L697–776: `integrableOn_mellin_periodicHarmonic`, `integral_mellin_periodicHarmonic`,
   `integrableOn_mellin_bose_log`, `integral_mellin_bose_log`, `hasSum_zetaA`.
-- Theorem `mteo1` (Eq. `2`, L353–362): `theorem_mteo1`,
+- Theorem 1.2 (Eq. (7), L353–362): `theorem_mteo1`,
   `tendsto_Gamma_one_sub_mul_hankelIntegral`, `zetaA_eq_hankelIntegral_of_re_nonpos`.
-- Eq. `res1` (L785–789) & simple poles (L793–800): `analyticOnNhd_zetaA`,
+- Eq. (16) (L785–789) & simple poles (L793–800): `analyticOnNhd_zetaA`,
   `exists_analyticAt_zetaA_one`, `tendsto_zetaA_residue_one`, `tendsto_zetaA_residue_zero`,
   `tendsto_zetaA_residue_one_sub_two_mul`.
-- Eq. `azetaL` (L814–818): `hasSum_zetaA_laurent_at_one`.
+- Eq. (17) (L814–818): `hasSum_zetaA_laurent_at_one`.
 
 ## Formalization notes
 
@@ -786,9 +786,9 @@ theorem zetaA_one_hasSum_harmonic {s : ℂ} (hs : 1 < s.re) :
       (zetaA 1 s) :=
   (hasSum_zetaA le_rfl hs).congr_fun fun n ↦ by rw [periodicHarmonic_one_eq_harmonic (n + 1)]
 
-/-! ### 3. Analytic Continuation Theorem `mteo1` and Boundary Forms -/
+/-! ### 3. Analytic Continuation (Theorem 1.2) and Boundary Forms -/
 
-/-- Theorem `mteo1` (`C_H_Zeta.tex`, Eq. `2`): for $k \ge 1$ and
+/-- Theorem 1.2 (`C_H_Zeta.tex`, Eq. (7)): for $k \ge 1$ and
 $s \in \mathbb{C} \setminus (\{1\} \cup \mathbb{Z}_{\le 0} \cup \mathbb{Z}_{\ge 1})$,
 $$\zeta_{A(k)}(s) = \Gamma(1 - s) I(s, k) + \zeta(s + 1) -
   k^{-s}\bigl(\psi(s)\zeta(s) + \zeta'(s) - \zeta(s)\log k\bigr).$$ -/
@@ -929,7 +929,7 @@ theorem exists_analyticAt_zetaA_one {k : ℕ} (hk : 1 ≤ k) :
   field_simp [hk_ne]
   ring
 
-/-- Residue at the double pole $s = 1$ (`C_H_Zeta.tex`, Eq. `res1`):
+/-- Residue at the double pole $s = 1$ (`C_H_Zeta.tex`, Eq. (16)):
 $$\lim_{s \to 1} \frac{d}{ds}\bigl((s - 1)^2 \zeta_{A(k)}(s)\bigr) = \frac{\gamma}{k}.$$ -/
 theorem tendsto_zetaA_residue_one {k : ℕ} (hk : 1 ≤ k) :
     Tendsto (deriv (fun s : ℂ ↦ (s - 1) ^ 2 * zetaA k s)) (𝓝[≠] 1)
@@ -1108,7 +1108,7 @@ theorem tendsto_zetaA_residue_one_sub_two_mul_eq_bernoulli {k j : ℕ} (hk : 1 �
   ring
 
 /-- Local Laurent series expansion of $\zeta_{A(k)}(s)$ around $s = 1$ (`C_H_Zeta.tex`,
-Eq. `azetaL`): for $k \ge 1$ and $0 < \|s - 1\| < 1$,
+Eq. (17)): for $k \ge 1$ and $0 < \|s - 1\| < 1$,
 $$\zeta_{A(k)}(s) - \frac{1}{k(s - 1)^2} - \frac{\gamma}{k(s - 1)}
   = \sum_{m=0}^\infty (-1)^m \frac{\gamma_{A(k)}(m)}{m!} (s - 1)^m.$$ -/
 theorem hasSum_zetaA_laurent_at_one {k : ℕ} (hk : 1 ≤ k) {s : ℂ}

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,8 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.ReproducingKernel.Leech
 public import Papers.arxiv_2405_16319.Defs
+
+import PaperLib.Analysis.ReproducingKernel.Leech
 
 import TauCeti.Analysis.Matrix.PosSemidef.Basic
 
@@ -61,9 +62,9 @@ and `HasShimorinCertificate` from `Papers.arxiv_2405_16319.Defs`:
 
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\label{anykernel}`: `isShimorinCertificate_diag_of_posSemidef`,
+* Example 3.3 (anykernel): `isShimorinCertificate_diag_of_posSemidef`,
   `exists_hasShimorinCertificate_not_hasStrongShimorinCertificate`.
-* `\label{l:zeroslemma}`: `posSemidef_schur_sub_mul_diag_le_one`,
+* Lemma 3.5 (l:zeroslemma): `posSemidef_schur_sub_mul_diag_le_one`,
   `eq_zero_of_posSemidef_schur_sub_mul_of_diag_eq_one`,
   `eq_zero_or_eq_one_of_posSemidef_schur_sub_mul`,
   `one_le_re_diag_of_posSemidef_mul_sub_schur_of_eq_zero`,
@@ -71,7 +72,7 @@ Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
   `eq_zero_or_eq_one_of_posSemidef_mul_sub_schur`,
   `eq_zero_right_of_shimorin_ineq_of_eq_zero_left`,
   `zero_dichotomy_of_hasShimorinCertificate`.
-* `\label{shim=cert}`: `isStrongShimorinCertificate_of_single_point_lt_one`.
+* Proposition 3.4 (shim=cert): `isStrongShimorinCertificate_of_single_point_lt_one`.
 -/
 
 public section

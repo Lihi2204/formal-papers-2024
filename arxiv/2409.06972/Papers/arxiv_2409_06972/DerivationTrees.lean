@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Havel, Zbyněk Křivka, Alexander
    Meduna, "How to Demonstrate Metalinearness and Regularity by Tree-Restricted General
-   Grammars", arXiv:2409.06972, https://arxiv.org/abs/2409.06972, DOI:
+   Grammars", arXiv:2409.06972v1, https://arxiv.org/abs/2409.06972, DOI:
    https://doi.org/10.4204/EPTCS.407.7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,8 +17,8 @@ public import Papers.arxiv_2409_06972.OrderedTrees
 /-!
 # Derivation Trees, Neighboring Paths, and Slow-Branching Trees
 
-This module formalizes grammar-labeled derivation trees (Definitions 1, 4, 5, and 6 of
-`arXiv:2409.06972`), nonterminal neighboring paths, slow-branching trees and their
+This module formalizes grammar-labeled derivation trees (Definitions 1, 4, 5, 6, and 7 of
+`arXiv:2409.06972v1`), nonterminal neighboring paths, slow-branching trees and their
 relaxed variant, context-dependent node pair restrictions (Conditions 1–2 of
 Theorem 1), and the exact equivalence between derivations in linear core general grammars and their
 derivation trees.
@@ -30,8 +30,8 @@ derivation trees.
 * `LabeledOrderedTree.IsNonterminalNeighboringPaths`: Definition 1 items 1–4.
 * `LabeledOrderedTree.IsBranchingNonterminal`, `LabeledOrderedTree.branchingDegree`,
   `LabeledOrderedTree.IsSlowBranching`, `LabeledOrderedTree.IsSlowBranchingOfDegree`,
-  `LabeledOrderedTree.IsAltSlowBranching`: Definitions 5 and 6.
-* `ruleTree`, `DerivationTree`, `IsDerivationTree`: Definition 4.
+  `LabeledOrderedTree.IsAltSlowBranching`: Definitions 6 and 7.
+* `ruleTree`, `DerivationTree`, `IsDerivationTree`: Definition 5 (cf. Definition 4).
 * `DerivationTree.CtxBoundOnNeighboring`, `DerivationTree.CtxOnlyOnNeighboring`.
 
 ## Main results
@@ -55,7 +55,7 @@ def IsNonterminalNode (t : LabeledOrderedTree (Option (Symbol T N))) (v : TreeAd
   ∃ A : N, t.labelAt v = some (some (.nonterminal A))
 
 /-- `t.IsTerminalNode v` holds when `v` is a node of `t` labeled with a terminal or `ε` (`none`).
-Matches Example 2 of `arXiv:2409.06972`, where `ε`-leaves are square terminal nodes. -/
+Matches Example 2 of `arXiv:2409.06972v1`, where `ε`-leaves are square terminal nodes. -/
 def IsTerminalNode (t : LabeledOrderedTree (Option (Symbol T N))) (v : TreeAddr) : Prop :=
   (∃ a : T, t.labelAt v = some (some (.terminal a))) ∨ t.labelAt v = some none
 
@@ -550,7 +550,7 @@ theorem nonEpsLeaves_replaceAt_nonEpsLeaf (t sub : LabeledOrderedTree (Option (S
 
 /-! ### Nonterminal neighboring paths (Definition 1 items 1–4) -/
 
-/-- **Definition 1 (`\label{Tree}`, items 1–4):** `α` and `β` are *nonterminal neighboring paths*
+/-- **Definition 1 (items 1–4):** `α` and `β` are *nonterminal neighboring paths*
 in `t` (`α` left neighboring to `β`). -/
 def IsNonterminalNeighboringPaths (t : LabeledOrderedTree (Option (Symbol T N)))
     (α β : List TreeAddr) : Prop :=
@@ -595,9 +595,9 @@ theorem isNonterminalNeighboringPaths_iff (t : LabeledOrderedTree (Option (Symbo
         (¬ t.IsTerminalNode β[β.length - 1] →
           ∀ w, t.IsLeftSibling w β[β.length - 1] → t.IsTerminalNode w)) := Iff.rfl
 
-/-! ### Branching nodes and slow-branching trees (Definitions 5 and 6) -/
+/-! ### Branching nodes and slow-branching trees (Definitions 6 and 7) -/
 
-/-- A node `v` is a *branching nonterminal node* (Definition 4, L446) if it is labeled with a
+/-- A node `v` is a *branching nonterminal node* (Definition 5, L446) if it is labeled with a
 nonterminal and has two nonterminal children. -/
 def IsBranchingNonterminal (t : LabeledOrderedTree (Option (Symbol T N))) (v : TreeAddr) : Prop :=
   t.IsNonterminalNode v ∧
@@ -734,7 +734,7 @@ theorem branchingNodes_nodup (t : LabeledOrderedTree (Option (Symbol T N))) :
     t.branchingNodes.Nodup :=
   (allNodes_nodup t).filter _
 
-/-- **Definition 6 (`\label{def:alt}`, relaxed slow-branching):** every pair of nonterminal
+/-- **Definition 7 (relaxed slow-branching):** every pair of nonterminal
 neighboring paths contains at most two branching nonterminal nodes. -/
 def IsAltSlowBranching (t : LabeledOrderedTree (Option (Symbol T N))) : Prop :=
   ∀ α β, t.IsNonterminalNeighboringPaths α β →
@@ -746,7 +746,7 @@ theorem isAltSlowBranching_iff (t : LabeledOrderedTree (Option (Symbol T N))) :
       ∀ α β, t.IsNonterminalNeighboringPaths α β →
         (t.branchingNodes.filter fun v => v ∈ α ∨ v ∈ β).length ≤ 2 := Iff.rfl
 
-/-- **Definition 5 (slow-branching):** `t` is slow-branching if every pair of nonterminal
+/-- **Definition 6 (slow-branching):** `t` is slow-branching if every pair of nonterminal
 neighboring paths contains at most two branching nonterminal nodes, and no node on the path from
 the root to any branching nonterminal node has a terminal child. -/
 def IsSlowBranching (t : LabeledOrderedTree (Option (Symbol T N))) : Prop :=
@@ -761,7 +761,7 @@ theorem isSlowBranching_iff (t : LabeledOrderedTree (Option (Symbol T N))) :
         ∀ b, t.IsBranchingNonterminal b →
           ∀ u, u <+: b → ∀ c, t.IsParentOf u c → ¬ t.IsTerminalNode c := Iff.rfl
 
-/-- Slow-branching tree of exact degree `k` (Definition 5, `k` branching nonterminal nodes). -/
+/-- Slow-branching tree of exact degree `k` (Definition 6, `k` branching nonterminal nodes). -/
 def IsSlowBranchingOfDegree (t : LabeledOrderedTree (Option (Symbol T N))) (k : ℕ) : Prop :=
   t.IsSlowBranching ∧ t.branchingDegree = k
 
@@ -777,7 +777,7 @@ def IsSlowBranchingOfDegreeLe (t : LabeledOrderedTree (Option (Symbol T N))) (k 
 theorem isSlowBranchingOfDegreeLe_iff (t : LabeledOrderedTree (Option (Symbol T N))) (k : ℕ) :
     t.IsSlowBranchingOfDegreeLe k ↔ t.IsSlowBranching ∧ t.branchingDegree ≤ k := Iff.rfl
 
-/-- Relaxed slow-branching tree (Definition 6) of exact degree `k`. -/
+/-- Relaxed slow-branching tree (Definition 7) of exact degree `k`. -/
 def IsAltSlowBranchingOfDegree (t : LabeledOrderedTree (Option (Symbol T N))) (k : ℕ) : Prop :=
   t.IsAltSlowBranching ∧ t.branchingDegree = k
 
@@ -787,11 +787,11 @@ theorem isAltSlowBranchingOfDegree_iff (t : LabeledOrderedTree (Option (Symbol T
 
 end LabeledOrderedTree
 
-/-! ### Rule trees and derivation trees for linear core general grammars (Definition 4) -/
+/-! ### Rule trees and derivation trees for linear core general grammars (Definition 5) -/
 
 variable {T : Type u} {N : Type v}
 
-/-- Rule tree `A⟨x⟩` representing a context-free rule `A → x` (Definition 4 item 1).
+/-- Rule tree `A⟨x⟩` representing a context-free rule `A → x` (Definition 5 item 1).
 When `x = []` (`A → ε`), the root `A` has a single `ε`-leaf (`none`). -/
 def ruleTree (A : N) (rhs : List (Symbol T N)) : LabeledOrderedTree (Option (Symbol T N)) :=
   match rhs with
@@ -852,7 +852,7 @@ theorem ruleTree_nonEpsLeaves_cons (A : N) (s : Symbol T N) (rest : List (Symbol
 
 /-- A derivation tree for a linear core general grammar consists of a labeled ordered tree together
 with the chronological list of context-dependent node pairs `(u, v)` introduced by `AB → CD`
-steps (Definition 4). -/
+steps (Definition 5). -/
 @[ext]
 structure DerivationTree (T : Type u) (N : Type v) where
   /-- The underlying labeled ordered tree of optional grammar symbols (`none` represents `ε`). -/
@@ -876,14 +876,14 @@ def nonEpsLeaves (d : DerivationTree T N) : List TreeAddr :=
 /-- Equation lemma for `DerivationTree.nonEpsLeaves`. -/
 theorem nonEpsLeaves_eq (d : DerivationTree T N) : d.nonEpsLeaves = d.tree.nonEpsLeaves := by rfl
 
-/-- Two nodes `u, v` are *context-dependent* in `d` (Definition 4, L428) if `(u, v)` is recorded
+/-- Two nodes `u, v` are *context-dependent* in `d` (Definition 5, L428) if `(u, v)` is recorded
 as a context-dependent pair from an `AB → CD` derivation step. -/
 def IsContextDependent (d : DerivationTree T N) (u v : TreeAddr) : Prop :=
   (u, v) ∈ d.ctxPairs
 
 /-- Unfolding characterization of `DerivationTree.IsContextDependent`. -/
 theorem isContextDependent_iff (d : DerivationTree T N) (u v : TreeAddr) :
-    d.IsContextDependent u v ↔ (u, v) ∈ d.ctxPairs := Iff.rfl
+    d.IsContextDependent u v ↔ (u, v) ∈ d.ctxPairs := by rfl
 
 /-- **Condition 1 of Theorem 1:** any pair of nonterminal neighboring paths
 in `d` contains at most `u` context-dependent pairs of nodes. -/
@@ -895,7 +895,7 @@ def CtxBoundOnNeighboring (d : DerivationTree T N) (u : ℕ) : Prop :=
 theorem ctxBoundOnNeighboring_iff (d : DerivationTree T N) (u : ℕ) :
     d.CtxBoundOnNeighboring u ↔
       ∀ α β, d.tree.IsNonterminalNeighboringPaths α β →
-        (d.ctxPairs.filter fun p => decide (p.1 ∈ α ∧ p.2 ∈ β)).length ≤ u := Iff.rfl
+        (d.ctxPairs.filter fun p => decide (p.1 ∈ α ∧ p.2 ∈ β)).length ≤ u := by rfl
 
 /-- **Condition 2 of Theorem 1:** every context-dependent pair of nodes
 occurs on some pair of nonterminal neighboring paths (i.e., pairs not occurring on neighboring
@@ -907,11 +907,11 @@ def CtxOnlyOnNeighboring (d : DerivationTree T N) : Prop :=
 theorem ctxOnlyOnNeighboring_iff (d : DerivationTree T N) :
     d.CtxOnlyOnNeighboring ↔
       ∀ p ∈ d.ctxPairs, ∃ α β, d.tree.IsNonterminalNeighboringPaths α β ∧ p.1 ∈ α ∧ p.2 ∈ β :=
-  Iff.rfl
+  by rfl
 
 end DerivationTree
 
-/-- **Definition 4:** recursive definition of the derivation
+/-- **Definition 5:** recursive definition of the derivation
 trees representing derivations `X ⇒* frontier(d)` in a linear core general grammar `G`. -/
 inductive IsDerivationTree (G : GeneralGrammar T N) (X : Symbol T N) :
     DerivationTree T N → Prop where

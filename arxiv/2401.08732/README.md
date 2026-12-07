@@ -1,15 +1,17 @@
 # Bayes Conditional Distribution Estimation for Knowledge Distillation Based on Conditional Mutual Information
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, risk and conditional mutual information (CMI)
 identities, error-rate bounds, feature-space data-processing theorem, temperature-scaling
-asymptotics, and frozen-centroid fine-tuning theory from `arXiv:2401.08732v1` under standard
+asymptotics, and frozen-centroid fine-tuning theory from `arXiv:2401.08732v2` under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 Reference: Linfeng Ye, Shayan Mohajer Hamidi, Renhao Tan, En-Hui Yang, *Bayes Conditional
 Distribution Estimation for Knowledge Distillation Based on Conditional Mutual Information*,
-`arXiv:2401.08732v1` (ICLR 2024).
+`arXiv:2401.08732v2` (ICLR 2024).
 
 None.
 
@@ -18,7 +20,7 @@ None.
 - **Title**: *Bayes Conditional Distribution Estimation for Knowledge Distillation Based on Conditional Mutual Information*
 - **Author(s)**: Linfeng Ye, Shayan Mohajer Hamidi, Renhao Tan, En-Hui Yang
 - **Copyright**: Copyright © 2024 Linfeng Ye, Shayan Mohajer Hamidi, Renhao Tan, En-Hui Yang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.08732 (`arXiv:2401.08732v1`); International Conference on Learning Representations 2024 (ICLR)
+- **Source**: https://arxiv.org/abs/2401.08732 (`arXiv:2401.08732v2`); International Conference on Learning Representations 2024 (ICLR)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -26,7 +28,7 @@ None.
 ## Scope & Mathematical Coverage
 
 Every formalizable mathematical definition, identity, proposition, bound, and proof argument in
-`main.tex` (`arXiv:2401.08732v1`) is formalized under standard Lean
+`main.tex` (`arXiv:2401.08732v2`) is formalized under standard Lean
 axioms on canonical shared carriers (`Convexity.StdSimplex`, `InformationTheory.discreteKLDiv`,
 `InformationTheory.condEntropyRVReal`, `InformationTheory.condMutualInfoRVReal`,
 `InformationTheory.condMutualInfoRV`, `MeasureTheory.Measure.condKernel`, and

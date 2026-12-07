@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steffen Schotthöfer, M. Paul Laiu, Martin
    Frank, Cory D. Hauck, "Structure-preserving neural networks for the regularized entropy-based
-   closure of the Boltzmann moment system", arXiv:2404.14312 (v1),
-   https://arxiv.org/abs/2404.14312v1. Original paper copyright (c) 2024 the author(s), licensed
+   closure of the Boltzmann moment system", arXiv:2404.14312 (v3),
+   https://arxiv.org/abs/2404.14312v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -56,7 +56,7 @@ are proved unconditionally under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to Section 2.3 (Theorem `theo_diverging_entropy`, lines 349–351) and Appendix A
-(lines 1494–1544) of `arXiv:2404.14312v1`.
+(lines 1494–1544) of `arXiv:2404.14312v3`.
 -/
 
 @[expose] public section

@@ -65,7 +65,7 @@ cumulative distributions and quantile pseudo-inverses, and exact total variation
 
 ## Formalization Notes
 
-* In `\label{pushfwd eul to lag}`, the identities
+* In Eq. (3.10) (`main.tex:1267`), the identities
   $\rho^{L,N}(t, F_{\rho^{E,N}}(t, \xi)) = \rho^{E,N}(t, \xi)$ and
   $y^{L,N}(t, F_{\rho^{E,N}}(t, \xi)) = y^{E,N}(t, \xi)$ require $\xi \ge x_0^N(t)$: for
   $\xi < x_0^N(t)$, $F_{\rho^{E,N}}(t, \xi) = 0 \in [0, 1 / N)$ yields

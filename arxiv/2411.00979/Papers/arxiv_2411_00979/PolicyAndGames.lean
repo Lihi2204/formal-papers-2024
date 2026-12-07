@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jelena Diakonikolas, "A Block Coordinate
    and Variance-Reduced Method for Generalized Variational Inequalities of Minty Type",
-   arXiv:2411.00979v1, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
+   arXiv:2411.00979v2, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Data.Fintype.EquivFin
 /-!
 # Reinforcement Learning Policy Evaluation and Simplex–Simplex Matrix Games (`arXiv:2411.00979`)
 
-Formalizes Sections 4.1 and 4.2 of compiled `arXiv:2411.00979v1` under standard Lean axioms:
+Formalizes Sections 4.1 and 4.2 of compiled `arXiv:2411.00979v2` under standard Lean axioms:
 1. **Policy evaluation in reinforcement learning (Section 4.1)**: induced policy Markov matrix
    `rlTransMatrix`, expected reward vector `rlRewardVec` bridged to
    `ProbabilityTheory.randPolicyBellmanOp` and `ProbabilityTheory.randPolicyValue`, joint
@@ -56,12 +56,12 @@ Formalizes Sections 4.1 and 4.2 of compiled `arXiv:2411.00979v1` under standard 
 
 ## Source correspondence
 
-Read against `main.tex` (lines 679–812, `arXiv:2411.00979v1`;
+Read against `main.tex` (lines 679–812, `arXiv:2411.00979v2`;
 `\eqref{eq:RL-op}`, `\eqref{eq:RL-finite-sum}`, `\eqref{eq:matrix-games}`).
 
 ## Formalization notes
 
-Two statement discrepancies in Section 4.1 (`arXiv:2411.00979v1`): `main.tex:687` writes `π = P π`
+Two statement discrepancies in Section 4.1 (`arXiv:2411.00979v2`): `main.tex:687` writes `π = P π`
 instead of `π = Pᵀ π` (`π ᵥ* P = π`) for row-stochastic `P`
 (`exists_rowStochastic_stationary_ne_mulVec`), and `main.tex:707` states
 `L_{s,s^+,a} = Π(s,s^+,a) (‖Φ(s)‖₂ ‖Φ(s) - β Φ(s^+)‖₂ - μ)` with `- μ` instead of `+ μ`

@@ -42,7 +42,7 @@ Arnab Char and T. Karthick, *An optimal chromatic bound for ($P_2+P_3$, gem)-fre
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_17819
 
@@ -53,7 +53,7 @@ open SimpleGraph Function
 section SpecialGraphs
 
 /-- Rotation automorphism `i ↦ i + k` of `cycleGraph 5`. -/
-def cycleFiveRotate (k : Fin 5) : cycleGraph 5 ≃g cycleGraph 5 where
+@[expose] def cycleFiveRotate (k : Fin 5) : cycleGraph 5 ≃g cycleGraph 5 where
   toEquiv := Equiv.addRight k
   map_rel_iff' {u v} := by
     simp only [Equiv.coe_addRight, cycleGraph_adj]
@@ -67,7 +67,7 @@ lemma cycleFiveRotate_symm_apply (k i : Fin 5) : (cycleFiveRotate k).symm i = i 
   simp [cycleFiveRotate, sub_eq_add_neg]
 
 /-- Reflection automorphism `i ↦ -i` of `cycleGraph 5`. -/
-def cycleFiveReflect : cycleGraph 5 ≃g cycleGraph 5 where
+@[expose] def cycleFiveReflect : cycleGraph 5 ≃g cycleGraph 5 where
   toEquiv := Equiv.neg (Fin 5)
   map_rel_iff' {u v} := by
     simp only [Equiv.neg_apply, cycleGraph_adj]
@@ -81,7 +81,7 @@ lemma cycleFiveReflect_symm_apply (i : Fin 5) : cycleFiveReflect.symm i = -i := 
 
 /-- Construct an induced `C₅` embedding from 5 vertices `v₀, v₁, v₂, v₃, v₄` with cycle edges
 `v₀v₁, v₁v₂, v₂v₃, v₃v₄, v₄v₀` and non-edges on the 5 chords. -/
-def cycleFiveEmbeddingOfVertices {V : Type*} {G : SimpleGraph V}
+@[expose] def cycleFiveEmbeddingOfVertices {V : Type*} {G : SimpleGraph V}
     (v₀ v₁ v₂ v₃ v₄ : V)
     (h01 : G.Adj v₀ v₁) (h12 : G.Adj v₁ v₂) (h23 : G.Adj v₂ v₃)
     (h34 : G.Adj v₃ v₄) (h40 : G.Adj v₄ v₀)
@@ -176,7 +176,7 @@ lemma cycleFiveEmbeddingOfVertices_four {V : Type*} {G : SimpleGraph V}
 
 /-- The special graph `F₁`: a `C₅` on `inl 0..4` plus one vertex `inr ()` adjacent to
 `inl 4`, `inl 0`, and `inl 1` (`Y₁`). -/
-def specialF1 : SimpleGraph (Fin 5 ⊕ Unit) where
+@[expose] def specialF1 : SimpleGraph (Fin 5 ⊕ Unit) where
   Adj
     | .inl i, .inl j => (cycleGraph 5).Adj i j
     | .inl i, .inr () => i = 4 ∨ i = 0 ∨ i = 1
@@ -226,7 +226,7 @@ lemma not_specialF1_adj_inr_inr :
 
 /-- Construct `specialF1 ↪g G` from an induced `C₅` and a vertex `y` with neighborhood
 `{c 4, c 0, c 1}` on `c`. -/
-def specialF1Embedding {V : Type*} {G : SimpleGraph V}
+@[expose] def specialF1Embedding {V : Type*} {G : SimpleGraph V}
     (c : cycleGraph 5 ↪g G) (y : V)
     (h4 : G.Adj y (c 4)) (h0 : G.Adj y (c 0)) (h1 : G.Adj y (c 1))
     (hn2 : ¬ G.Adj y (c 2)) (hn3 : ¬ G.Adj y (c 3)) :
@@ -287,7 +287,7 @@ lemma exists_of_specialF1_embedding {V : Type*} {G : SimpleGraph V} (e : special
 
 /-- The special graph `F₁'`: `C₅` on `inl 0..4`, `inr 0` adjacent to `{4, 0, 1}` (`Y₁`),
 `inr 1` adjacent to `{0, 1, 2}` (`Y₂`), and `inr 0` adjacent to `inr 1`. -/
-def specialF1Prime : SimpleGraph (Fin 5 ⊕ Fin 2) where
+@[expose] def specialF1Prime : SimpleGraph (Fin 5 ⊕ Fin 2) where
   Adj
     | .inl i, .inl j => (cycleGraph 5).Adj i j
     | .inl i, .inr a => if a = 0 then i = 4 ∨ i = 0 ∨ i = 1 else i = 0 ∨ i = 1 ∨ i = 2
@@ -356,7 +356,7 @@ lemma specialF1Prime_adj_inr_inr {a b : Fin 2} :
 
 /-- Construct `specialF1Prime ↪g G` from an induced `C₅`, a `Y₁`-vertex `y₁`, and an adjacent
 `Y₂`-vertex `y₂`. -/
-def specialF1PrimeEmbedding {V : Type*} {G : SimpleGraph V}
+@[expose] def specialF1PrimeEmbedding {V : Type*} {G : SimpleGraph V}
     (c : cycleGraph 5 ↪g G) (y₁ y₂ : V)
     (hy₁₄ : G.Adj y₁ (c 4)) (hy₁₀ : G.Adj y₁ (c 0)) (hy₁₁ : G.Adj y₁ (c 1))
     (hny₁₂ : ¬ G.Adj y₁ (c 2)) (hny₁₃ : ¬ G.Adj y₁ (c 3))
@@ -436,7 +436,7 @@ lemma exists_of_specialF1Prime_embedding {V : Type*} {G : SimpleGraph V}
 
 /-- The special graph `F₁''`: `C₅` on `inl 0..4`, `inr 0` adjacent to `{4, 0, 1}` (`Y₁`),
 `inr 1` adjacent to `{1, 2, 3}` (`Y₃`), and `inr 0` NOT adjacent to `inr 1`. -/
-def specialF1DoublePrime : SimpleGraph (Fin 5 ⊕ Fin 2) where
+@[expose] def specialF1DoublePrime : SimpleGraph (Fin 5 ⊕ Fin 2) where
   Adj
     | .inl i, .inl j => (cycleGraph 5).Adj i j
     | .inl i, .inr a => if a = 0 then i = 4 ∨ i = 0 ∨ i = 1 else i = 1 ∨ i = 2 ∨ i = 3
@@ -505,7 +505,7 @@ lemma not_specialF1DoublePrime_adj_inr_inr (a b : Fin 2) :
 
 /-- Construct `specialF1DoublePrime ↪g G` from an induced `C₅`, a `Y₁`-vertex `y₁`, and a
 nonadjacent `Y₃`-vertex `y₃`. -/
-def specialF1DoublePrimeEmbedding {V : Type*} {G : SimpleGraph V}
+@[expose] def specialF1DoublePrimeEmbedding {V : Type*} {G : SimpleGraph V}
     (c : cycleGraph 5 ↪g G) (y₁ y₃ : V)
     (hy₁₄ : G.Adj y₁ (c 4)) (hy₁₀ : G.Adj y₁ (c 0)) (hy₁₁ : G.Adj y₁ (c 1))
     (hny₁₂ : ¬ G.Adj y₁ (c 2)) (hny₁₃ : ¬ G.Adj y₁ (c 3))
@@ -587,7 +587,7 @@ lemma exists_of_specialF1DoublePrime_embedding {V : Type*} {G : SimpleGraph V}
 
 /-- The special graph `F₂`: `C₅` on `inl 0..4`, two adjacent vertices `inr 0, inr 1` both
 adjacent to `{3, 0, 2}` (`Z₁`). -/
-def specialF2 : SimpleGraph (Fin 5 ⊕ Fin 2) where
+@[expose] def specialF2 : SimpleGraph (Fin 5 ⊕ Fin 2) where
   Adj
     | .inl i, .inl j => (cycleGraph 5).Adj i j
     | .inl i, .inr _ => i = 3 ∨ i = 0 ∨ i = 2
@@ -637,7 +637,7 @@ lemma specialF2_adj_inr_inr {a b : Fin 2} :
     specialF2.Adj (.inr a) (.inr b) ↔ a ≠ b := Iff.rfl
 
 /-- Construct `specialF2 ↪g G` from an induced `C₅` and two adjacent `Z₁`-vertices `z₁, z₂`. -/
-def specialF2Embedding {V : Type*} {G : SimpleGraph V}
+@[expose] def specialF2Embedding {V : Type*} {G : SimpleGraph V}
     (c : cycleGraph 5 ↪g G) (z₁ z₂ : V)
     (hz₁₀ : G.Adj z₁ (c 0)) (hnz₁₁ : ¬ G.Adj z₁ (c 1)) (hz₁₂ : G.Adj z₁ (c 2))
     (hz₁₃ : G.Adj z₁ (c 3)) (hnz₁₄ : ¬ G.Adj z₁ (c 4))
@@ -713,7 +713,7 @@ lemma exists_of_specialF2_embedding {V : Type*} {G : SimpleGraph V} (e : special
 
 /-- The special graph `F₃`: `C₅` on `inl 0..4`, `inr 0` adjacent to `{3, 0, 2}` (`Z₁`),
 `inr 1` adjacent to `{2, 3}` (`B₃`), and `inr 0` adjacent to `inr 1`. -/
-def specialF3 : SimpleGraph (Fin 5 ⊕ Fin 2) where
+@[expose] def specialF3 : SimpleGraph (Fin 5 ⊕ Fin 2) where
   Adj
     | .inl i, .inl j => (cycleGraph 5).Adj i j
     | .inl i, .inr a => if a = 0 then i = 3 ∨ i = 0 ∨ i = 2 else i = 2 ∨ i = 3
@@ -782,7 +782,7 @@ lemma specialF3_adj_inr_inr {a b : Fin 2} :
 
 /-- Construct `specialF3 ↪g G` from an induced `C₅`, a `Z₁`-vertex `z`, and an adjacent
 `B₃`-vertex `b`. -/
-def specialF3Embedding {V : Type*} {G : SimpleGraph V}
+@[expose] def specialF3Embedding {V : Type*} {G : SimpleGraph V}
     (c : cycleGraph 5 ↪g G) (z b : V)
     (hz₀ : G.Adj z (c 0)) (hnz₁ : ¬ G.Adj z (c 1)) (hz₂ : G.Adj z (c 2))
     (hz₃ : G.Adj z (c 3)) (hnz₄ : ¬ G.Adj z (c 4))

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nataliya A. Balabanova, Manh Hong Duong,
    Christian Hilbe, "Adaptive dynamics of direct reciprocity with N rounds of memory",
-   arXiv:2411.09535 (v1), https://arxiv.org/abs/2411.09535v1. Original paper copyright (c) 2024
+   arXiv:2411.09535 (v2), https://arxiv.org/abs/2411.09535v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 # Core Definitions for Memory-$N$ Repeated Prisoner's Dilemma and Adaptive Dynamics
 
 This module defines the canonical mathematical carriers and core constructions for
-`arXiv:2411.09535v1` (*Adaptive dynamics of direct reciprocity with $N$ rounds of memory*):
+`arXiv:2411.09535v2` (*Adaptive dynamics of direct reciprocity with $N$ rounds of memory*):
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ This module defines the canonical mathematical carriers and core constructions f
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2411.09535v1`), Sections 2-5, lines 106-1745.
+* `main.tex` (`arXiv:2411.09535v2`), Sections 2-5, lines 106-1745.
 
 ## Formalization notes
 

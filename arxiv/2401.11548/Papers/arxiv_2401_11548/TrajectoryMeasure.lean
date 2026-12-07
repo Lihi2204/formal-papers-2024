@@ -48,15 +48,15 @@ Probability infrastructure for the clustering attachment (CA) process on finite 
 
 ## Source correspondence
 
-Formalizes `arXiv:2401.11548v1`: Section 1 (`\label{sec0}`, `\label{a02}`--`\label{a04}`),
-Section 2, and Section 3.
+Formalizes `arXiv:2401.11548v1`: Section 1 (Definition 1, Eqs. (1)–(5)),
+Section 2, and Section 4.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_11548
 
@@ -69,7 +69,7 @@ section NodeWeights
 variable {V₀ : Type*} [Fintype V₀] [DecidableEq V₀]
 
 /-- Attachment selection weight `p_{i,n}` of vertex `i` at time `n`. -/
-noncomputable def caNodeWeight (f : ℝ → ℝ) (ε : ℝ) (n : ℕ) (G : SimpleGraph (V₀ ⊕ ℕ))
+@[expose] noncomputable def caNodeWeight (f : ℝ → ℝ) (ε : ℝ) (n : ℕ) (G : SimpleGraph (V₀ ⊕ ℕ))
     [DecidableRel G.Adj] (i : V₀ ⊕ ℕ) : ℝ :=
   if hi : i ∈ caVertexFinset V₀ n then
     let H := induceFinset G (caVertexFinset V₀ n)
@@ -329,6 +329,7 @@ private lemma exists_injective_pos_successiveSamplingWeight {α : Type*} [Fintyp
   exact one_sub_sum_lt_pos p hp_nonneg hp_sum hm ht _ hcard
 
 /-- Sequential renormalization probability weight of an `m`-tuple `t : Fin m → V₀ ⊕ ℕ`. -/
+@[expose]
 noncomputable def successiveSampleWeight (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (f : ℝ → ℝ)
     (ε : ℝ) (n : ℕ) (G : SimpleGraph (V₀ ⊕ ℕ)) [DecidableRel G.Adj] {m : ℕ}
     (t : Fin m → V₀ ⊕ ℕ) : ℝ := by
@@ -415,7 +416,7 @@ theorem exists_injective_pos_successiveSampleWeight {f : ℝ → ℝ}
   exact ⟨t, ht, by rwa [successiveSampleWeight_coe_eq]⟩
 
 /-- The `PMF` on `Fin m → ↥(caVertexFinset V₀ n)` induced by `successiveSampleWeight`. -/
-noncomputable def successiveSamplePMF {f : ℝ → ℝ} (hf : ∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ f x)
+@[expose] noncomputable def successiveSamplePMF {f : ℝ → ℝ} (hf : ∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ f x)
     {ε : ℝ} (hε : 0 ≤ ε) (n : ℕ) (G : SimpleGraph (V₀ ⊕ ℕ)) [DecidableRel G.Adj] {m : ℕ}
     (hm0 : 0 < m)
     (hm : m ≤ ((caVertexFinset V₀ n).filter fun i ↦
@@ -499,13 +500,13 @@ instance instDiscreteMeasurableSpaceCAGraphState (V₀ : Type*) [Fintype V₀] [
     (k : ℕ) : DiscreteMeasurableSpace (CAGraphState V₀ k) := inferInstance
 
 /-- Initial state `caInitState G₁` at `k = 0` (`n = 1`). -/
-def caInitState {V₀ : Type*} [Fintype V₀] [DecidableEq V₀] (G₁ : SimpleGraph V₀) :
+@[expose] def caInitState {V₀ : Type*} [Fintype V₀] [DecidableEq V₀] (G₁ : SimpleGraph V₀) :
     CAGraphState V₀ 0 := ⟨liftInitialGraph G₁, isSupportedOn_liftInitialGraph G₁⟩
 theorem caInitState_def {V₀ : Type*} [Fintype V₀] [DecidableEq V₀] (G₁ : SimpleGraph V₀) :
     caInitState G₁ = ⟨liftInitialGraph G₁, isSupportedOn_liftInitialGraph G₁⟩ := rfl
 
 /-- Deterministic graph transition induced by a sampled `m`-tuple `t`. -/
-noncomputable def caStepOfSample {V₀ : Type*} [Fintype V₀] [DecidableEq V₀]
+@[expose] noncomputable def caStepOfSample {V₀ : Type*} [Fintype V₀] [DecidableEq V₀]
     (k : ℕ) (g : CAGraphState V₀ k) {m : ℕ} (t : Fin m → ↥(caVertexFinset V₀ (k + 1))) :
     CAGraphState V₀ (k + 1) := by
   classical
@@ -519,7 +520,7 @@ theorem caStepOfSample_coe {V₀ : Type*} [Fintype V₀] [DecidableEq V₀] (k :
   classical rfl
 
 /-- One-step transition `PMF` from `CAGraphState V₀ k` to `CAGraphState V₀ (k + 1)`. -/
-noncomputable def caStepPMF (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (f : ℝ → ℝ) (ε : ℝ)
+@[expose] noncomputable def caStepPMF (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (f : ℝ → ℝ) (ε : ℝ)
     (m k : ℕ) (g : CAGraphState V₀ k) : PMF (CAGraphState V₀ (k + 1)) := by
   classical
   exact if h : (∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ f x) ∧ 0 ≤ ε ∧ 0 < m ∧
@@ -539,8 +540,8 @@ theorem caStepPMF_def (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (f : ℝ 
       isSupportedOn_caAppendStep (Nat.succ_pos k) g.2 (Finset.empty_subset _)⟩ := rfl
 
 /-- One-step Markov kernel at time `k` for the clustering attachment process. -/
-noncomputable def caTransitionKernel (V₀ : Type*) [Fintype V₀] [DecidableEq V₀] (f : ℝ → ℝ)
-    (ε : ℝ) (m k : ℕ) :
+@[expose] noncomputable def caTransitionKernel (V₀ : Type*) [Fintype V₀] [DecidableEq V₀]
+    (f : ℝ → ℝ) (ε : ℝ) (m k : ℕ) :
     Kernel (Π i : Finset.Iic k, CAGraphState V₀ i) (CAGraphState V₀ (k + 1)) where
   toFun hist := (caStepPMF V₀ f ε m k (hist ⟨k, Finset.mem_Iic.2 le_rfl⟩)).toMeasure
   measurable' := (measurable_of_countable fun g : CAGraphState V₀ k ↦
@@ -559,7 +560,7 @@ section TrajProps
 variable {V₀ : Type*} [Fintype V₀] [DecidableEq V₀]
 
 /-- Canonical Ionescu--Tulcea trajectory probability measure for the CA process. -/
-noncomputable def caTrajMeasure (G₁ : SimpleGraph V₀) (f : ℝ → ℝ) (ε : ℝ) (m : ℕ) :
+@[expose] noncomputable def caTrajMeasure (G₁ : SimpleGraph V₀) (f : ℝ → ℝ) (ε : ℝ) (m : ℕ) :
     Measure (Π k : ℕ, CAGraphState V₀ k) :=
   Kernel.trajMeasure (Measure.dirac (caInitState G₁)) (caTransitionKernel V₀ f ε m)
 theorem caTrajMeasure_def (G₁ : SimpleGraph V₀) (f : ℝ → ℝ) (ε : ℝ) (m : ℕ) :

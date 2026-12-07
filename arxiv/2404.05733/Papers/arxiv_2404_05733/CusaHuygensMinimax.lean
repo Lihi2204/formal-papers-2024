@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bojan Banjac, Branko Malesevic, Milos
    Micovic, Bojana Mihailovic, Milica Savatovic, "The best possible constants approach for
-   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v1),
-   https://arxiv.org/abs/2404.05733v1, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
+   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v2),
+   https://arxiv.org/abs/2404.05733v2, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,10 +30,10 @@ import Mathlib.Tactic.Ring
 import Papers.arxiv_2404_05733.Errata
 
 /-!
-# Cusa–Huygens Minimax & Proposition 2 (`arXiv:2404.05733v1`, Statement 2(iv)–(v) & Theorem 2)
+# Cusa–Huygens Minimax & Proposition 2 (`arXiv:2404.05733v2`, Statement 2(iv)–(v) & Theorem 2)
 
 This module completes the formalization of Part 2 (`Improvement of Theorem 2`) from Banjac,
-Malešević, Mićović, Mihailović, and Savatović (`arXiv:2404.05733v1`), proved entirely under
+Malešević, Mićović, Mihailović, and Savatović (`arXiv:2404.05733v2`), proved entirely under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Minimax existence, uniqueness, and optimality (`statement2_iv_v`)**: combining
@@ -47,7 +47,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
    inequality on `(0, π / 2)` with best-possible constants `A2`, `B2`, and Mortici's
    Theorem 2.
 
-## Source correspondence (`arXiv.TeX`, `arXiv:2404.05733v1`)
+## Source correspondence (`arXiv.TeX`, `arXiv:2404.05733v2`)
 * Theorem 2 (lines 121–130): `theorem2_mortici`.
 * Statement 2 `(iv)`–`(v)` (lines 1231–1267, 1353–1491): `statement2_iv_v`,
   `statement2_p0_bounds`, `statement2_d0_bounds`.

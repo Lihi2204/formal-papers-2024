@@ -76,15 +76,15 @@ examples and counterexamples of Section 3.
 `main.tex` (`arXiv:2407.08375v1`, Section 3, lines 367–664):
 - Lines 368–372 (flasque pre-meadow definition and quotient-kernel isomorphism):
   `PreMeadow.IsFlasque`, `PreMeadow.IsFlasque.quotientKerTransitionEquiv`.
-- Lines 476–482 (`\label{P:M(R)isflasque}`): `RingIdealMeadow.isFlasque`.
-- Lines 493–504 (`\label{L:Surjectiveequiva}`):
+- Lines 476–482 (Proposition 3.5): `RingIdealMeadow.isFlasque`.
+- Lines 493–504 (Proposition 3.6):
   `PreMeadow.forall_transitionMap_surjective_iff_from_top`,
   `PreMeadow.isFlasque_iff_surjective_from_top`.
-- Lines 508–515 (`\label{P:Determined}` and field-fiber corollary):
+- Lines 508–515 (Proposition 3.7 and field-fiber corollary):
   `PreMeadow.IsFlasque.exists_zero_mul_eq_zero_add`,
   `PreMeadow.IsFlasque.univ_eq_fiberTop_add_zeroMul`,
   `PreMeadow.IsFlasque.isCommonMeadow_of_isField_fiberTop`.
-- Lines 629–634 (`\label{T:flasqueequiva}`):
+- Lines 629–634 (Theorem 3.12):
   `PreMeadow.unitZeros_eq_of_eq_add_zero_mul`,
   `PreMeadow.IsFlasque.forall_exists_isGreatest_unitZeros_iff`,
   `PreMeadow.IsFlasque.isCommonMeadow_iff_forall_fiberTop_unitZeros_greatest`.
@@ -96,7 +96,7 @@ examples and counterexamples of Section 3.
   `RingIdealMeadow.exists_not_isArtinianRing_isCommonMeadow`.
 -/
 
-@[expose] public section
+public section
 
 universe u v
 
@@ -112,7 +112,7 @@ namespace PreMeadow
 /-- A pre-meadow `P` with absorbent element `abf` is *flasque* if every transition ring
 homomorphism `transitionMap h : Fiber P e₂ →+* Fiber P e₁` (`e₁ ≤ e₂` in `ZeroMul P`) is
 surjective. -/
-def IsFlasque (P : Type u) [PreMeadowWithA P] : Prop :=
+@[expose] def IsFlasque (P : Type u) [PreMeadowWithA P] : Prop :=
   ∀ ⦃e₁ e₂ : ZeroMul P⦄ (h : e₁ ≤ e₂), Function.Surjective (transitionMap h)
 
 /-- Definitional unfolding of `PreMeadow.IsFlasque`. -/
@@ -133,7 +133,7 @@ theorem IsFlasque.transitionMap_surjective {P : Type u} [PreMeadowWithA P] (hF :
 
 /-- In a flasque pre-meadow with `abf`, each target fiber `Fiber P e₁` (`e₁ ≤ e₂`) is canonically
 ring-isomorphic to the quotient of `Fiber P e₂` by the kernel of `transitionMap h`. -/
-noncomputable def IsFlasque.quotientKerTransitionEquiv {P : Type u} [PreMeadowWithA P]
+@[expose] noncomputable def IsFlasque.quotientKerTransitionEquiv {P : Type u} [PreMeadowWithA P]
     (hF : IsFlasque P) {e₁ e₂ : ZeroMul P} (h : e₁ ≤ e₂) :
     (Fiber P e₂ ⧸ RingHom.ker (transitionMap h)) ≃+* Fiber P e₁ :=
   RingHom.quotientKerEquivOfSurjective (hF.transitionMap_surjective h)
@@ -245,7 +245,7 @@ instance instFintype : Fintype Diamond5 where
   complete x := by cases x <;> decide
 
 /-- Partial order predicate on `Diamond5` (`bot < left, right < mid < top`). -/
-protected def le : Diamond5 → Diamond5 → Prop
+@[expose] protected def le : Diamond5 → Diamond5 → Prop
   | .bot, _ => True
   | .left, .left | .left, .mid | .left, .top => True
   | .right, .right | .right, .mid | .right, .top => True
@@ -254,7 +254,7 @@ protected def le : Diamond5 → Diamond5 → Prop
   | _, _ => False
 
 /-- Join operation on `Diamond5` (`left ⊔ right = mid`). -/
-protected def sup : Diamond5 → Diamond5 → Diamond5
+@[expose] protected def sup : Diamond5 → Diamond5 → Diamond5
   | .top, _ => .top
   | .mid, .top => .top
   | .mid, _ => .mid
@@ -267,7 +267,7 @@ protected def sup : Diamond5 → Diamond5 → Diamond5
   | .bot, x => x
 
 /-- Meet operation on `Diamond5` (`left ⊓ right = bot`). -/
-protected def inf : Diamond5 → Diamond5 → Diamond5
+@[expose] protected def inf : Diamond5 → Diamond5 → Diamond5
   | .bot, _ => .bot
   | .left, .top | .left, .mid | .left, .left => .left
   | .left, .right | .left, .bot => .bot
@@ -381,7 +381,7 @@ theorem le_mid_iff {x : Diamond5} : x ≤ .mid ↔ x ≠ .top := by
 section DirectedRingLattice
 
 /-- Unique ring homomorphism into the trivial bottom ring `ULift PUnit`. -/
-def toBotRingHom (R : Type u) [CommRing R] : R →+* ULift.{u} PUnit where
+@[expose] def toBotRingHom (R : Type u) [CommRing R] : R →+* ULift.{u} PUnit where
   toFun _ := ⟨PUnit.unit⟩
   map_one' := rfl
   map_mul' _ _ := rfl
@@ -391,7 +391,7 @@ def toBotRingHom (R : Type u) [CommRing R] : R →+* ULift.{u} PUnit where
 /-- Assembles four nontrivial commutative rings `(Rtop, Rmid, Rleft, Rright)` and three unital ring
 homomorphisms `ftop : Rtop →+* Rmid`, `fleft : Rmid →+* Rleft`, `fright : Rmid →+* Rright` (with
 `ULift PUnit` at `.bot`) into a `DirectedRingLattice Diamond5`. -/
-def directedRingLattice {Rtop Rmid Rleft Rright : Type u}
+@[expose] def directedRingLattice {Rtop Rmid Rleft Rright : Type u}
     [CommRing Rtop] [Nontrivial Rtop]
     [CommRing Rmid] [Nontrivial Rmid]
     [CommRing Rleft] [Nontrivial Rleft]
@@ -641,7 +641,7 @@ theorem IsFlasque.bijective_transitionMap_of_isField_fiberTop (hF : IsFlasque P)
 
 /-- Canonical ring isomorphism `Fiber P ⊤ ≃+* Fiber P e` (`e ≠ ⊥`) induced by `transitionMap` when
 `P` is flasque and `Fiber P ⊤` is a field. -/
-noncomputable def IsFlasque.transitionRingEquivOfIsFieldFiberTop (hF : IsFlasque P)
+@[expose] noncomputable def IsFlasque.transitionRingEquivOfIsFieldFiberTop (hF : IsFlasque P)
     (hField : IsField (Fiber P ⊤)) {e : ZeroMul P} (he : e ≠ ⊥) :
     Fiber P ⊤ ≃+* Fiber P e :=
   RingEquiv.ofBijective (transitionMap (le_top : e ≤ ⊤))
@@ -855,7 +855,7 @@ theorem not_isArtinianRing_countableBoolRing : ¬ IsArtinianRing CountableBoolRi
 
 /-- Indicator-complement sequence `b` of `a : CountableBoolRing`, defined coordinatewise by
 `b n = 0` if `a n ≠ 0` and `b n = 1` if `a n = 0`. -/
-def complementSeq (a : CountableBoolRing) : CountableBoolRing :=
+@[expose] def complementSeq (a : CountableBoolRing) : CountableBoolRing :=
   fun n ↦ if a n ≠ 0 then 0 else 1
 
 /-- Definitional unfolding of `PreMeadow.complementSeq`. -/

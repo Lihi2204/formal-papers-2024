@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sijin Chen, Omar Hagrass, Jason M.
    Klusowski, "Decoding Game: On Minimax Optimality of Heuristic Text Generation Strategies",
-   arXiv:2410.03968 (v1), https://arxiv.org/abs/2410.03968. Original paper copyright (c) 2025
+   arXiv:2410.03968 (v3), https://arxiv.org/abs/2410.03968. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,7 +12,7 @@ public import Mathlib.Analysis.Convex.Function
 public import Papers.arxiv_2410_03968.Defs
 
 /-!
-# Multi-Step and One-Step Decoding Game Formulation (`arXiv:2410.03968v1`)
+# Multi-Step and One-Step Decoding Game Formulation (`arXiv:2410.03968v3`)
 
 This module defines the one-step optimality predicates, the $T$-step autoregressive Decoding
 Game `(MDG)`, no-foresight and locally optimal strategies, and the standing assumptions,

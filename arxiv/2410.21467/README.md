@@ -1,5 +1,7 @@
 # Generator Subadditive Functions for Mixed-Integer Programs (`arXiv:2410.21467`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following discrepancies were identified between compiled statements in `main.tex` (`arXiv:2410.21467`) and their exact mathematical formulations:
@@ -32,7 +34,7 @@ The following discrepancies were identified between compiled statements in `main
 - **Title**: *Generator Subadditive Functions for Mixed-Integer Programs*
 - **Author(s)**: Gustavo Ivan Angulo Olivares, Burak Kocuk, Diego Moran Ramirez
 - **Copyright**: Copyright © 2024 Gustavo Ivan Angulo Olivares, Burak Kocuk, Diego Moran Ramirez (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.21467 (`arXiv:2410.21467`); DOI: https://doi.org/10.1007/s11590-025-02211-7; Springer Mathematics Journals (Rank #176)
+- **Source**: https://arxiv.org/abs/2410.21467 (`arXiv:2410.21467v2`); DOI: https://doi.org/10.1007/s11590-025-02211-7; Springer Mathematics Journals (Rank #176)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

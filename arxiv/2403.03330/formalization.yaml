@@ -23,7 +23,8 @@ sources:
     year: 2024
     url: "https://arxiv.org/abs/2403.03330v1"
     source_category: "arxiv"
-    arxiv: "2403.03330v1"
+    arxiv: "2403.03330"
+    arxiv_version: "v1"
     submitted_date: "2024-03-05"
 
 classification:

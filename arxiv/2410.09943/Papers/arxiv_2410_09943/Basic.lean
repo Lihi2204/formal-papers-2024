@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ramin Okhrati, "Dynamic Estimation of
-   Learning Rates Using a Non-Linear Autoregressive Model", arXiv:2410.09943 (v1),
+   Learning Rates Using a Non-Linear Autoregressive Model", arXiv:2410.09943 (v2),
    https://arxiv.org/abs/2410.09943. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 Core definitions, measurability lemmas, bounds, and algebraic estimator decompositions for
 Ramin Okhrati's *Dynamic Estimation of Learning Rates Using a Non-Linear Autoregressive Model*
-(`arXiv:2410.09943v1`), matching Sections 2 and 3 (`sections/notation.tex`,
+(`arXiv:2410.09943v2`), matching Sections 2 and 3 (`sections/notation.tex`,
 `sections/nlar_aglorithms.tex`).
 
 ## Main declarations

@@ -42,25 +42,25 @@ $f(x) = \mathbf{1}_{x > 0}$):
 
 ## Source correspondence (`CA-08.tex`, `arXiv:2401.11548v1`)
 
-- `\label{c03-n1}`, `\label{lem0}`: `caStepProb`,
+- Eq. (13), Lemma 1: `caStepProb`,
   `caStepProb_eq`, `caStepProb_pos`, `caStepProb_le_one`, `caStepProb_succ_lt`.
-- `\label{borel}`: `measureReal_limsup_eq_one_of_pairwise_neg_corr`,
+- Lemma 3: `measureReal_limsup_eq_one_of_pairwise_neg_corr`,
   `measure_limsup_eq_one_of_pairwise_neg_corr`,
   `measure_limsup_eq_one_of_pairwise_neg_corr_of_tsum_eq_top`,
   `measureReal_limsup_eq_one_of_pairwise_neg_corr_of_tsum_eq_top`,
   `measure_limsup_eq_one_of_pairwise_neg_corr_one_based`,
   `ae_frequently_mem_of_pairwise_neg_corr_one_based`.
-- `\label{c11-a}`, `\label{20}`: `log_lt_sum_Icc_one_div`,
+- Eq. (26), Eq. (11): `log_lt_sum_Icc_one_div`,
   `lt_caStepProb_sub_one`, `sum_caStepProb_gt_log`, `not_summable_caStepProb`,
   `half_one_add_sqrt_active_edges`.
 
 ## Formalization Notes
 
-- Eq.: equality holds when $\#\tilde V_1 = 3$; the strict bound for $n \ge 3$
+- Eq. (26): equality holds when $\#\tilde V_1 = 3$; the strict bound for $n \ge 3$
   holds unconditionally (`lt_caStepProb_sub_one`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_11548
 
@@ -241,7 +241,7 @@ section StepProbability
 
 /-- Conditional birth probability `p_n(G_k)` after `s = n - k` successful triangle attachments
 starting from `v₁` active vertices and `e₁` active edges. -/
-noncomputable def caStepProb (v₁ e₁ s : ℕ) : ℝ := ((e₁ : ℝ) + 2 * (s : ℝ)) /
+@[expose] noncomputable def caStepProb (v₁ e₁ s : ℕ) : ℝ := ((e₁ : ℝ) + 2 * (s : ℝ)) /
     (((v₁ * (v₁ - 1) / 2 : ℕ) : ℝ) + (s : ℝ) * (v₁ : ℝ) + (s : ℝ) * ((s : ℝ) - 1) / 2)
 
 /-- Definitional unfolding of `caStepProb`. -/

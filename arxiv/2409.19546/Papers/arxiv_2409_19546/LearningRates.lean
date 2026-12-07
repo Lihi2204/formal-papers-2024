@@ -27,7 +27,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Learning-Rate Estimates and Moment Summability
 
 Deterministic step-size estimates and additive-noise summability lemmas for the Markovian
-stochastic Krasnoselskii–Mann iteration in Blaser–Zhang (`arXiv:2409.19546v1`).
+stochastic Krasnoselskii–Mann iteration in Blaser–Zhang (`arXiv:2409.19546v5`).
 
 ## Main results
 

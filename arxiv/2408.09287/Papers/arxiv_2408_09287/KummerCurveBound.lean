@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Tasbihi, Frank R. Kschischang, "On
-   Binary Shadow Codes", arXiv:2408.09287 (v1), https://arxiv.org/abs/2408.09287. Original paper
+   Binary Shadow Codes", arXiv:2408.09287 (v3), https://arxiv.org/abs/2408.09287. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.RingTheory.Polynomial.GaussLemma
 # Kummer Curve Point-Count Bounds (Theorem 2 and Corollary 1)
 
 This module formalizes Theorem 2 and Corollary 1 of Amir Tasbihi and Frank R. Kschischang,
-*"On Binary Shadow Codes"* (`arXiv:2408.09287v1`), proved under standard Lean axioms from
+*"On Binary Shadow Codes"* (`arXiv:2408.09287v3`), proved under standard Lean axioms from
 `TauCeti`'s radical function-field genus formula (`TauCeti.genus_formula_of_pow_eq`) and the
 function-field Hasse--Weil theorem
 (`TauCeti.abs_natCard_rationalPlaces_sub_le_two_mul_genus_mul_sqrt`).
@@ -47,7 +47,7 @@ function-field Hasse--Weil theorem
 
 ## Source correspondence
 - Subsection 2.1, Theorem 2 (`main.tex` lines 178–193) and Corollary 1 (`main.tex` lines 194–209),
-  `arXiv:2408.09287v1`.
+  `arXiv:2408.09287v3`.
 
 ## Formalization Notes
 None.

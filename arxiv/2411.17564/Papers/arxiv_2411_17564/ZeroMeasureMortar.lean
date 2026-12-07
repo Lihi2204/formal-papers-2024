@@ -26,7 +26,7 @@ import Mathlib.Analysis.InnerProductSpace.Orthogonal
 
 This module formalizes the geometric and functional setup of zero-measure degenerate bands and
 staggered non-conforming mortar `P^1` finite element spaces in Section 3.2 and Appendix B of
-`arXiv:2411.17564v1` under standard Lean axioms:
+`arXiv:2411.17564v2` under standard Lean axioms:
 
 1. **Orthogonal gradient decomposition and interface jump**: `perpGrad`, `tangGrad`,
    `inner_eq_inner_perpGrad_add_inner_tangGrad`, `eq_inner_smul_add_inner_smul_of_orthonormal`,
@@ -41,7 +41,7 @@ staggered non-conforming mortar `P^1` finite element spaces in Section 3.2 and A
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2411.17564v1`):
+* `main.tex` (`arXiv:2411.17564v2`):
   Section 3.2 (`\label{fig:Band_zero_measure}`, `\eqref{eq:FEM_zero:2}`, `\eqref{eq:FEM_zero}`)
   and Appendix B (`\label{apx:zero_tfem}`).
 

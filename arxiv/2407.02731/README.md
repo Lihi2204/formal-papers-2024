@@ -1,5 +1,7 @@
 # Artificial Intelligence and Machine Learning Generated Conjectures with TxGraffiti
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Randy Davila, *Artificial intelligence and machine learning generated conjectures with TxGraffiti* (`arXiv:2407.02731v1`).
 
 ## Source & Attribution

@@ -22,7 +22,7 @@ Representation Problem* (`arXiv:2410.00146v1`) by Peter F. Faul, Zurab Janelidze
 Gideo Joubert.
 
 ## Source correspondence
-- **Theorem 4.7** (`\label{ThmB}`, `ReverseRepresentation.tex`, L449–456):
+- **Theorem 4.7** (`ReverseRepresentation.tex`, L449–456):
   `inverseSemigroup_actionIso_symm_apply`,
   `inverseSemigroup_actionIso_symm_apply_star_mul_self`,
   `inverseSemigroup_actionIso_ext_of_idempotents`.
@@ -32,18 +32,18 @@ Gideo Joubert.
   `Underrepresentation.isActionSurjectiveOn_of_exists_left_unit`.
 - **Definition 4.9** (`ReverseRepresentation.tex`, L477–481):
   `restrictToSubset`, `restrictToSubset_mul`, `deflationHom`, `deflationSubsemigroup`.
-- **Lemma 4.10** (`\label{LemB}`, `ReverseRepresentation.tex`, L485–498):
+- **Lemma 4.10** (`ReverseRepresentation.tex`, L485–498):
   `restrictEquivOfEquiv`, `isActionInvariant_preimageSubset`,
   `underrepresentationOfClosedSubset`, `underrepresentationOfSubsemigroup`.
-- **Theorem 4.11** (`\label{ThmC}`, `ReverseRepresentation.tex`, L502–565):
+- **Theorem 4.11** (`ReverseRepresentation.tex`, L502–565):
   `cliffordComponent`, `cliffordPreimage`,
   `clifford_unrepresentation_iff_component_underrepresentations`.
 - **Lemma 4.12** (`ReverseRepresentation.tex`, L569–590):
   counterexample on `Fin 4` (`cliffordMonoid_component_underrep_not_unrep_counterexample`,
   `counterexamplePartition_partition_and_singleCycle`) and sharp repaired theorem
-  (`cliffordMonoid_eval_is_unrepresentation`, `cliffordMonoid_has_unrepresentation_iff`).
+  (`cliffordMonoidEvalIsUnrepresentation`, `cliffordMonoid_has_unrepresentation_iff`).
 - **Corollary 4.13** (`ReverseRepresentation.tex`, L592–594):
-  `IsSingleCycleComponentOn`, `underrepresentationOfSingleCycleComponent`,
+  `IsSingleCycleComponentOn`, `underrepresentationOfRegularOrbit`,
   `cliffordMonoid_unrepresentation_of_singleCycle_components`,
   `twoIdemCliffordMonoid_nonvacuity`.
 -/
@@ -68,7 +68,8 @@ class IsInverseSemigroup (S : Type u) [Semigroup S] extends StarMul S where
   /-- Any two idempotents in $S$ commute. -/
   comm_of_idempotent : ∀ {e f : S}, e * e = e → f * f = f → e * f = f * e
 
-instance instInverseSemigroupOfIsInverseSemigroup (S : Type u) [Semigroup S]
+/-- An `IsInverseSemigroup` structure induces a `PaperLib` `InverseSemigroup` instance. -/
+scoped instance instInverseSemigroupOfIsInverseSemigroup (S : Type u) [Semigroup S]
     [IsInverseSemigroup S] : InverseSemigroup S where
   mul_star_mul_self := IsInverseSemigroup.mul_star_mul_self
   comm_of_idempotent := IsInverseSemigroup.comm_of_idempotent
@@ -113,7 +114,7 @@ theorem inverseSemigroup_mul_eq_self_of_star_mul_self_le {S : Type u} [InverseSe
     _ = f * star f * f := by simp only [mul_assoc]
     _ = f := InverseSemigroup.mul_star_mul_self f
 
-/-- **Theorem 4.7** (`\label{ThmB}`, `ReverseRepresentation.tex`, L449–456):
+/-- **Theorem 4.7** (`ReverseRepresentation.tex`, L449–456):
 For any unrepresentation $\varphi$ of an inverse semigroup of transformations $\mathbf{S}$ over
 $X$, any $f \in \mathbf{S}$, and any idempotent $e \ge f^{-1} f$,
 $\varphi^{-1}(f) = f(\varphi^{-1}(e))$. -/
@@ -355,7 +356,7 @@ theorem mem_preimageSubset_iff {S : Subsemigroup (Function.End X)} {φ : X → S
     {T : Set S} {x : X} :
     x ∈ preimageSubset φ T ↔ φ x ∈ T := Iff.rfl
 
-/-- **Lemma 4.10**, Step (1) (`\label{LemB}`, `ReverseRepresentation.tex`, L491):
+/-- **Lemma 4.10**, Step (1) (`ReverseRepresentation.tex`, L491):
 If $\varphi : X \simeq \mathbf{S}$ is a bijection and $Y = \varphi^{-1}(T)$, then the domain
 restriction $\varphi_Y : Y \to T$ is a bijection. -/
 def restrictEquivOfEquiv {S : Subsemigroup (Function.End X)} (φ : X ≃ S) (T : Set S) :
@@ -381,7 +382,7 @@ theorem restrictEquivOfEquiv_apply_coe {S : Subsemigroup (Function.End X)} (φ :
     (T : Set S) (y : preimageSubset φ T) :
     (restrictEquivOfEquiv φ T y : Function.End X) = (φ y.1).1 := by rfl
 
-/-- **Lemma 4.10**, Step (2) (`\label{LemB}`, `ReverseRepresentation.tex`, L492, L495–497):
+/-- **Lemma 4.10**, Step (2) (`ReverseRepresentation.tex`, L492, L495–497):
 If $\varphi$ is an unrepresentation of $\mathbf{S}$ and $T \subseteq \mathbf{S}$ is closed under
 multiplication, then $Y = \varphi^{-1}(T)$ is invariant under $T$ (i.e.
 $\varepsilon_Y : T \times Y \to Y$ is well-defined). -/
@@ -392,7 +393,7 @@ theorem isActionInvariant_preimageSubset {S : Subsemigroup (Function.End X)}
   rw [mem_preimageSubset_iff, φ.map_eval]
   exact hMul s₁ hs₁ (φ y) hy
 
-/-- **Lemma 4.10** (`\label{LemB}`, `ReverseRepresentation.tex`, L485–498):
+/-- **Lemma 4.10** (`ReverseRepresentation.tex`, L485–498):
 If $\varphi$ is an unrepresentation of $\mathbf{S}$ and $T \subseteq \mathbf{S}$ is closed under
 multiplication, then the domain restriction $\varphi_Y : Y \to T$ on $Y = \varphi^{-1}(T)$ is an
 underrepresentation of $T$. -/
@@ -557,7 +558,7 @@ def IsCliffordComponentUnderrepFamily.underrepresentation {S : Subsemigroup (Fun
     rw [h.component_map_eval e g hg y.1 y.2]
     rfl
 
-/-- **Theorem 4.11** (`\label{ThmC}`, `ReverseRepresentation.tex`, L502–565):
+/-- **Theorem 4.11** (`ReverseRepresentation.tex`, L502–565):
 Let $\mathbf{S}$ be a transformation Clifford semigroup over $X$ and $\varphi : X \simeq \mathbf{S}$
 a bijection. Then $\varphi$ defines an unrepresentation of $\mathbf{S}$ (`ActionIso S`) if and only
 if for every idempotent $e \in E(\mathbf{S})$, the restriction $\varphi_e : Y_e \to F(e)$ on
@@ -919,7 +920,7 @@ Given `CliffordComponentPartition M one` on a Clifford monoid $\mathbf{M}$ of tr
 $X$, for every $y \in Y_1$, the evaluation map $\varepsilon_y : \mathbf{M} \to X$,
 $g \mapsto g(y)$ is bijective and its inverse $\varepsilon_y^{-1} : X \simeq \mathbf{M}$ is an
 unrepresentation (`ActionIso M`) of $\mathbf{M}$. -/
-noncomputable def cliffordMonoid_eval_is_unrepresentation
+noncomputable def cliffordMonoidEvalIsUnrepresentation
     {M : Subsemigroup (Function.End X)} [IsInverseSemigroup M]
     (hC : IsCliffordSemigroup M) {one : IdempotentPoset M}
     (D : CliffordComponentPartition M one) (y : X) (hy : y ∈ D.Y one) :
@@ -1047,25 +1048,25 @@ theorem cliffordMonoid_actionIso_symm_one_mem
 For any `CliffordComponentPartition M one` (with `one.val.1 = id`), assigning $y \in Y_{1_X}$ to
 $\varepsilon_y^{-1} \in \mathrm{Iso}(\varepsilon_{\mathbf{M}}, \circ_{\mathbf{M}})$ gives a
 bijection `D.Y one ≃ ActionIso M` with inverse $\varphi \mapsto \varphi^{-1}(1_X)$. -/
-noncomputable def cliffordMonoid_actionIso_equiv_one_component
+noncomputable def cliffordMonoidActionIsoEquivOneComponent
     {M : Subsemigroup (Function.End X)} [IsInverseSemigroup M]
     (hC : IsCliffordSemigroup M) {one : IdempotentPoset M} (hone : one.val.1 = id)
     (D : CliffordComponentPartition M one) : D.Y one ≃ ActionIso M where
-  toFun y := (cliffordMonoid_eval_is_unrepresentation hC D y.1 y.2).1
+  toFun y := (cliffordMonoidEvalIsUnrepresentation hC D y.1 y.2).1
   invFun φ := ⟨φ.toEquiv.symm one.val,
     (cliffordMonoid_actionIso_symm_one_mem hC hone D φ).1⟩
   left_inv y := by
     apply Subtype.ext
-    change (cliffordMonoid_eval_is_unrepresentation hC D y.1 y.2).1.toEquiv.symm one.val = y.1
-    rw [(cliffordMonoid_eval_is_unrepresentation hC D y.1 y.2).2 one.val, hone]
+    change (cliffordMonoidEvalIsUnrepresentation hC D y.1 y.2).1.toEquiv.symm one.val = y.1
+    rw [(cliffordMonoidEvalIsUnrepresentation hC D y.1 y.2).2 one.val, hone]
     rfl
   right_inv φ := by
     let y : D.Y one := ⟨φ.toEquiv.symm one.val,
       (cliffordMonoid_actionIso_symm_one_mem hC hone D φ).1⟩
-    let ψ := (cliffordMonoid_eval_is_unrepresentation hC D y.1 y.2).1
+    let ψ := (cliffordMonoidEvalIsUnrepresentation hC D y.1 y.2).1
     have hSymm : ∀ g : M, ψ.toEquiv.symm g = φ.toEquiv.symm g := by
       intro g
-      rw [(cliffordMonoid_eval_is_unrepresentation hC D y.1 y.2).2 g]
+      rw [(cliffordMonoidEvalIsUnrepresentation hC D y.1 y.2).2 g]
       exact ((cliffordMonoid_actionIso_symm_one_mem hC hone D φ).2 g).symm
     apply ActionIso.ext
     intro x
@@ -1104,7 +1105,7 @@ theorem cliffordMonoid_has_unrepresentation_iff
   · rintro ⟨D⟩
     have hOneMem : one.val ∈ cliffordComponent M one := mem_cliffordComponent_self one
     let y₁ : D.Y one := (D.underrep one).toEquiv.symm ⟨one.val.1, ⟨one.val, hOneMem, rfl⟩⟩
-    exact ⟨actionIsoToUnrep (cliffordMonoid_eval_is_unrepresentation hC D y₁.1 y₁.2).1⟩
+    exact ⟨actionIsoToUnrep (cliffordMonoidEvalIsUnrepresentation hC D y₁.1 y₁.2).1⟩
 
 /-- If a multiplicatively closed set of transformations $T \subseteq \mathrm{End}(X)$ leaves
 $Y \subseteq X$ invariant and acts sharply transitively on $Y$ from a basepoint $y_0 \in Y$

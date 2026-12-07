@@ -66,7 +66,7 @@ inverse kernel $l(x, y) = \mathrm{scalarVolterraResolvent}\ k\ x\ y$.
 
 ## Source correspondence
 
-* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v1`, Section III):
+* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v2`, Section III):
   * Goursat PDE `\label{eq:parabolicKernelCond1}`--`\label{eq:parabolicKernelCond3}`,
     Theorem 4 (`\label{eq:parabolicKernelBound}`, L389-395).
   * Inverse kernel and bound (`\label{eq:parabolicInvKernelBound}`, L398-405).

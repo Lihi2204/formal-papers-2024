@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taichiro Takagi, "A polynomial bosonic form
    of statistical configuration sums and the odd/even minimal excludant in integer partitions",
-   arXiv:2412.19503 (v2), https://arxiv.org/abs/2412.19503, DOI:
+   arXiv:2412.19503 (v4), https://arxiv.org/abs/2412.19503, DOI:
    https://doi.org/10.1007/s00026-025-00792-9. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ $\mathfrak{sl}_2$ characters, summation-by-parts identities, branching functions
 degree-$n$ multiplicity identifications with $p^{(r)}_{2, 1}(n)$ and $p^{(r)}_{2, 2}(n)$ from
 Appendix B (`\label{secB}`, lines 1759–1816) of Taichiro Takagi, *A polynomial bosonic form of
 statistical configuration sums and the odd/even minimal excludant in integer partitions*
-(`arXiv:2412.19503v2`, `takagi2024_2_revised_eps.tex`), under standard Lean axioms.
+(`arXiv:2412.19503v4`, `takagi2024_2_revised_eps.tex`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ statistical configuration sums and the odd/even minimal excludant in integer par
 
 ## Source correspondence
 
-- `takagi2024_2_revised_eps.tex` (`arXiv:2412.19503v2`,
+- `takagi2024_2_revised_eps.tex` (`arXiv:2412.19503v4`,
   Appendix B `\label{secB}`, lines 1759–1816):
   - Degree-$n$ $\mathfrak{sl}_2$ multiplicity interpretation (`lines 1764–1780`):
     `coeff_branchingLambda0_eq_countMexOdd`, `coeff_branchingLambda1_eq_countMexEven`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuri Ashrafyan, Diogo Gomes, "A
-   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v1),
+   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v2),
    https://arxiv.org/abs/2403.02785. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 This module formalizes the discrete multivalued operator $A_{\rho, h}$ and its monotonicity in
 Section 7.1 (`\label{monotonicity}`, subsection *Multivalued map*, lines 1134–1315) of
-`arXiv:2403.02785v1`, proved in Lean under standard Lean axioms:
+`arXiv:2403.02785v2`, proved in Lean under standard Lean axioms:
 
 1. **Relaxed optimal controls and discrete multivalued operator $A_{\rho, h}$
    (`IsCompactGridDensity`, `IsRelaxedControlSelection`, `diracControlSelection`, `discreteHJRes`,
@@ -66,7 +66,7 @@ Section 7.1 (`\label{monotonicity}`, subsection *Multivalued map*, lines 1134–
 
 ## Formalization Notes
 
-* In `arXiv:2403.02785v1`, Lemma 7.2 (`\label{lem:monotonicity}`, lines 1171–1175) states
+* In `arXiv:2403.02785v2`, Lemma 7.2 (`\label{lem:monotonicity}`, lines 1171–1175) states
   monotonicity of $A_{\rho, h}$ for arbitrary nonnegative triples $w, \tilde{w}$ without writing
   the boundary conditions $m_{i,0} = \tilde{m}_{i,0}$ and $u_{i,N} = \tilde{u}_{i,N}$ (which are
   imposed on $D_+^b$ in line 1050 and on test triples in line 1338). Summation by parts produces

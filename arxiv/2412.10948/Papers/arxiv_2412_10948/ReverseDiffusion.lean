@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Le,
-   "Generative Modeling with Diffusion", arXiv:2412.10948 (v1),
+   "Generative Modeling with Diffusion", arXiv:2412.10948 (v2),
    https://arxiv.org/abs/2412.10948. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Gaussian.Sum
 This module formalizes Section 2.3 (`\label{prop:reverse_prop}`, `\eqref{density_equation}`,
 `\eqref{true_mu_equation}`, `\eqref{std_equation}`, `\label{fig:reverse_sketch}`) and Appendix C
 (`\label{sec:reverse_proof}`) of Justin Le, *"Generative Modeling with Diffusion"*,
-`arXiv:2412.10948v1`.
+`arXiv:2412.10948v2`.
 
 ## Main declarations
 
@@ -72,7 +72,7 @@ This module formalizes Section 2.3 (`\label{prop:reverse_prop}`, `\eqref{density
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2412.10948v1`):
+Corresponds to `main.tex` (`arXiv:2412.10948v2`):
 * Section 2.3 (`\label{prop:reverse_prop}`, `\eqref{density_equation}`,
   `\eqref{true_mu_equation}`, `\eqref{std_equation}`, `\label{fig:reverse_sketch}`):
   posterior mean $\overline{\mu}$, posterior variance $\overline{\sigma}_n^2$, conditional Gaussian

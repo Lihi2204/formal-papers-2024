@@ -15,6 +15,7 @@ public import CslibFrontier.Computability.QueryComplexity.Quantum.Adversary
 import CslibFrontier.Computability.QueryComplexity.NisanSzegedy
 import Mathlib.Topology.Compactness.Compact
 import Mathlib.Topology.Order.Compact
+import Papers.arxiv_2407_08385.DualityAndErrorReduction
 
 /-!
 # Spectral Sensitivity Composition and Lower Bounds (Section 3.1)
@@ -25,8 +26,9 @@ values for `Maj_3`, `AND_2`, `OR_2`, `AND_2 ∘ OR_2`, **Lemma 3.3** (`λ(Maj_3^
 
 It also provides the unconditional quantum query lower bounds `2^d ≤ 36 * T` via the true
 [Aaronson–Ben-David–Kothari–Rao–Tal 2021] theorem
-(`Cslib.Quantum.spectralSensitivity_le_thirty_six_mul`), Huang degree upper bounds, and conditional
-approximate-degree lower bounds for Corollaries 3.4 & 3.6 under the explicit open conjecture
+(`Cslib.Quantum.spectralSensitivity_le_thirty_six_mul`), the unconditional
+`2^d ≤ adeg_{1/3}((AND_2 ∘ OR_2)^d)` lower bound (`corollary_3_6_andOr_adeg_lb`), Huang degree
+upper bounds, and conditional approximate-degree lower bounds under the explicit open conjecture
 `SpectralSensitivityLinearInApproxDegree` (documenting the source paper's misattribution in
 Theorem 3.2).
 -/
@@ -1347,6 +1349,13 @@ theorem corollary_3_6_andOr_quantum_lb {W : Type*} [Fintype W] (d : ℕ)
     (2 : ℝ) ^ d ≤ 36 * (T : ℝ) := by
   rw [← lemma_3_5_lambda_andOr d]
   exact Cslib.Quantum.spectralSensitivity_le_thirty_six_mul U hψ₀ T S h
+
+/-- Unconditional lower bound for Corollary 3.6 (`lem: approximate degree of and-or formula`):
+`2^d ≤ adeg_{1/3}((AND_2 ∘ OR_2)^d)` for every depth `d`, proved directly by inductive
+composition of a zero-error dual witness without assuming Theorem 3.2. -/
+theorem corollary_3_6_andOr_adeg_lb (d : ℕ) :
+    2 ^ d ≤ approxDegree (1 / 3) (recBool andOr2 d) :=
+  recBool_andOr2_approxDegree_ge d (by norm_num)
 
 /-- Unconditional exact-degree upper bound `deg(Maj_3^d) ≤ 4^d` via Huang's spectral theorem
 (`deg(f) ≤ λ(f)^2`). -/

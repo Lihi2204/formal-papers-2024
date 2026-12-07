@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Santiago Fernández,
    J. Alfonso Bailón-Martínez, Juan E. Galeote-Cazorla, and F. Javier López-Martínez,
    "Analytical Characterization of the Operational Diversity Order in Fading Channels",
-   arXiv:2405.09336 (v1), https://arxiv.org/abs/2405.09336. Original paper copyright (c) 2024
+   arXiv:2405.09336 (v3), https://arxiv.org/abs/2405.09336. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Operational Diversity Order in Two-Wave with Diffuse Power (TWDP) Fading Channels
 
 Formalization of Section IV-C and Abstract item (ii) from
-Fernández, Bailón-Martínez, Galeote-Cazorla, and López-Martínez (`arXiv:2405.09336v1`), proved
+Fernández, Bailón-Martínez, Galeote-Cazorla, and López-Martínez (`arXiv:2405.09336v3`), proved
 under standard Lean axioms using `Real.besselI` and `ProbabilityTheory.marcumQ 1`.
 
 ## Main declarations (in `Papers.arxiv_2405_09336`)

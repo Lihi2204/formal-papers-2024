@@ -1,5 +1,7 @@
 # Revisiting Fixed-Point Quantum Search: Proof of the Quasi-Chebyshev Lemma
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Guanzhong Li, Shiguang Feng, and Lvzhou Li,
 *Revisiting fixed-point quantum search: proof of the quasi-Chebyshev lemma* (`arXiv:2403.02057`).
 
@@ -11,7 +13,7 @@ unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot
 
 - **Title**: *Revisiting fixed-point quantum search: proof of the quasi-Chebyshev lemma*
 - **Author(s)**: Guanzhong Li, Shiguang Feng, Lvzhou Li
-- **Publication / Preprint History**: Original preprint posted to arXiv in 2024 (`arXiv:2403.02057`); accepted revision published in *Frontiers of Computer Science* in 2025 (DOI: https://doi.org/10.1007/s11704-025-50626-3). This formalization corresponds to the 2025 accepted arXiv revision (`arXiv:2403.02057v2`).
+- **Publication / Preprint History**: Original preprint posted to arXiv in 2024 (`arXiv:2403.02057`); accepted revision published in *Frontiers of Computer Science* in 2025 (DOI: https://doi.org/10.1007/s11704-025-50626-3). This formalization corresponds to the 2025 accepted arXiv revision (`arXiv:2403.02057v3`).
 - **Copyright**: Copyright © 2024–2025 Guanzhong Li, Shiguang Feng, Lvzhou Li (2024 arXiv preprint copyright; 2025 journal publication; retained under CC BY 4.0).
 - **Source**: https://arxiv.org/abs/2403.02057 (`arXiv:2403.02057`); DOI: https://doi.org/10.1007/s11704-025-50626-3
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)

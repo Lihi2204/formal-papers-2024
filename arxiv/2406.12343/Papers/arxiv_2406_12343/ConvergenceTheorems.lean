@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gobinda Rakshit, Shashank K. Shukla, Akshay
    S. Rane, "A note on improvement by iteration for the approximate solutions of second kind
-   Fredholm integral equations with Green's kernels", arXiv:2406.12343v1,
+   Fredholm integral equations with Green's kernels", arXiv:2406.12343v2,
    https://arxiv.org/abs/2406.12343, DOI: https://doi.org/10.1007/s41478-025-00882-0. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ public import Papers.arxiv_2406_12343.ZeroDegreeSuperconvergence
 # Superconvergence Theorems for Collocation and Modified Collocation Methods
 
 This module formalizes the main convergence theorems of Section 3 (`\label{t4}` and `\label{t5}`,
-lines 762--848) of Rakshit, Shukla, and Rane (`arXiv:2406.12343v1`) for second-kind Fredholm
+lines 762--848) of Rakshit, Shukla, and Rane (`arXiv:2406.12343v2`) for second-kind Fredholm
 integral equations $\phi - K \phi = f$ on $[0, 1]$ with a Green's function type kernel
 $(\kappa_1, \kappa_2)$ and piecewise polynomial interpolatory projection $P_n$ at $2r + 1$
 symmetric collocation points:
@@ -73,7 +73,7 @@ symmetric collocation points:
 
 ## Source correspondence
 
-* `GR-AR-SS_F.tex` (`arXiv:2406.12343v1`), Section 3:
+* `GR-AR-SS_F.tex` (`arXiv:2406.12343v2`), Section 3:
   - `\label{Eq: 18}`--`\label{Eq: 21}` (lines 583--607): collocation, Sloan iterated, Kulkarni
     modified, and iterated modified projection equations.
   - `\label{t4}` (lines 762--783): convergence rates $O(h^{2r+1})$ for $\phi_n^C$ and

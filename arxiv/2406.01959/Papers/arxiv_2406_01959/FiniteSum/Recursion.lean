@@ -31,7 +31,7 @@ import Mathlib.Probability.Process.Filtration
 Lean 4 formalization under standard Lean axioms of Lemma `SAG` and the weighted and unweighted STORM
 variance-reduction error bounds from Section 5 and Appendix D of Wei Jiang, Sifan Yang, Yibo Wang,
 and Lijun Zhang, *Adaptive Variance Reduction for Stochastic Optimization under Weaker Assumptions*
-(`arXiv:2406.01959v1`).
+(`arXiv:2406.01959v2`).
 
 ## Main declarations
 

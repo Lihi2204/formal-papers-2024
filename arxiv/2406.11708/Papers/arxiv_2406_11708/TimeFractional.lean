@@ -67,23 +67,23 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{eq:def_tempered_fractional_time_derivative}` (`0_main_tfPINN.tex`, lines 173–178, 343):
+- Eq. (4) (`0_main_tfPINN.tex`, lines 173–178, 343):
   `temperedCaputoIntegral`, `temperedCaputoConj`, `ofReal_temperedCaputoConj`,
   `temperedCaputoIntegral_lam_zero`, `temperedCaputoConj_lam_zero`,
   `temperedCaputoConj_eq_temperedCaputoIntegral_add`,
   `temperedCaputoIntegral_ne_temperedCaputoConj`.
-- `\label{eq:time-fractional-derivative-as-expecation}` (`0_main_tfPINN.tex`, lines 297–307):
+- Eq. (17) (`0_main_tfPINN.tex`, lines 297–307):
   `one_lt_gamma_of_mem_Ioo`, `unnormalizedCaputoExpectation`,
   `caputoDeriv_ne_unnormalizedCaputoExpectation`, `caputoDeriv_eq_betaMeasure_expectation`.
-- `\label{eq:time-fractional-derivative-equiv}` (`0_main_tfPINN.tex`, lines 377–382):
+- Eq. (24) (`0_main_tfPINN.tex`, lines 377–382):
   `unnormalizedCaputoIntegral`, `caputoDeriv_ne_unnormalizedCaputoIntegral`,
   `caputoDeriv_eq_div_gamma_mul_integral_Ioo`, `caputoDeriv_eq_div_gamma_mul_unit_integral`.
-- `\label{eq:time-fractional-derivative-quad}` (`0_main_tfPINN.tex`, lines 383–385):
+- Eq. (25) (`0_main_tfPINN.tex`, lines 383–385):
   `caputoQuadNode`, `caputoQuadWeight`, `caputoGaussJacobiApprox`, `caputoQuadNode_mem_Ioo`,
   `caputoQuadWeight_pos`, `sum_caputoQuadWeight`,
   `integral_Ioo_rpow_neg_mul_poly_eq_sum_caputoQuad`,
   `caputoGaussJacobiApprox_poly_eq_caputoDeriv`.
-- `\label{sec:time-fractional-represenation}` (`0_main_tfPINN.tex`, lines 691–719):
+- Appendix B.1 (`0_main_tfPINN.tex`, lines 691–719):
   `caputoDeriv_eq_importanceSampling_betaMeasure`, `logisticSigmoid`, `sigmoidOrderParam`,
   `sigmoidOrderParam_mem_Ioo`, `strictMono_sigmoidOrderParam`, `bijOn_sigmoidOrderParam`,
   `contDiff_sigmoidOrderParam`, `sigmoidOrderParam_zero`,
@@ -94,7 +94,7 @@ standard Lean axioms.
 Two statement discrepancies in `arXiv:2406.11708v1` (`0_main_tfPINN.tex`) are documented with
 compiling counterexamples and repaired identities:
 
-1. **Missing $\lambda$-shift term in `\label{eq:def_tempered_fractional_time_derivative}` (lines 175
+1. **Missing $\lambda$-shift term in Eq. (4) (lines 175
    and 343)**: differentiating $\tau \mapsto \mathrm{e}^{\lambda \tau} f(\tau)$ inside
    $\mathrm{e}^{-\lambda t} \, {}^C D_{0^+}^\gamma(\mathrm{e}^{\lambda \cdot} f)(t)$ adds
    $\frac{\lambda}{\Gamma(1 - \gamma)} \int_0^t \mathrm{e}^{-\lambda(t - \tau)}
@@ -102,9 +102,8 @@ compiling counterexamples and repaired identities:
    (`temperedCaputoConj_eq_temperedCaputoIntegral_add`), which is nonzero on $f = \mathrm{id}$
    ($f(0) = 0$) for $\gamma < 1$, $\lambda > 0$, $t > 0$
    (`temperedCaputoIntegral_ne_temperedCaputoConj`).
-2. **Omitted $\Gamma(1 - \gamma)^{-1}$ normalization in
-   `\label{eq:time-fractional-derivative-as-expecation}`,
-   and `\label{sec:time-fractional-represenation}` (lines 300, 380–383, 700–712)**: since
+2. **Omitted $\Gamma(1 - \gamma)^{-1}$ normalization in Eq. (17), Eqs. (24)–(25),
+   and Appendix B.1 (lines 300, 380–383, 700–712)**: since
    $1 < \Gamma(1 - \gamma)$ for $0 < \gamma < 1$ (`one_lt_gamma_of_mem_Ioo`), the unnormalized
    expressions disagree with `MeasureTheory.caputoDeriv` on $f = \mathrm{id}$
    (`caputoDeriv_ne_unnormalizedCaputoExpectation`, `caputoDeriv_ne_unnormalizedCaputoIntegral`);
@@ -113,7 +112,7 @@ compiling counterexamples and repaired identities:
    and `caputoDeriv_eq_importanceSampling_betaMeasure`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Polynomial ProbabilityTheory Set
 open scoped ContDiff ENNReal Topology
@@ -130,7 +129,8 @@ noncomputable def temperedCaputoIntegral (γ lam : ℝ) (f : ℝ → ℝ) (t : �
     ∫ τ in Ioo 0 t, Real.exp (-lam * (t - τ)) * (t - τ) ^ (-γ) * deriv f τ
 lemma temperedCaputoIntegral_def (γ lam : ℝ) (f : ℝ → ℝ) (t : ℝ) :
     temperedCaputoIntegral γ lam f t = (Real.Gamma (1 - γ))⁻¹ *
-      ∫ τ in Ioo 0 t, Real.exp (-lam * (t - τ)) * (t - τ) ^ (-γ) * deriv f τ := rfl
+      ∫ τ in Ioo 0 t, Real.exp (-lam * (t - τ)) * (t - τ) ^ (-γ) * deriv f τ := by
+  unfold temperedCaputoIntegral; rfl
 
 /-- Exponentially conjugated Caputo substantial derivative
 $\mathrm{e}^{-\lambda t} \, ({}^C D_{0^+}^\gamma (\tau \mapsto
@@ -139,7 +139,8 @@ noncomputable def temperedCaputoConj (γ lam : ℝ) (f : ℝ → ℝ) (t : ℝ) 
   Real.exp (-lam * t) * caputoDeriv γ 0 (fun τ ↦ Real.exp (lam * τ) * f τ) t
 lemma temperedCaputoConj_def (γ lam : ℝ) (f : ℝ → ℝ) (t : ℝ) :
     temperedCaputoConj γ lam f t =
-      Real.exp (-lam * t) * caputoDeriv γ 0 (fun τ ↦ Real.exp (lam * τ) * f τ) t := rfl
+      Real.exp (-lam * t) * caputoDeriv γ 0 (fun τ ↦ Real.exp (lam * τ) * f τ) t := by
+  unfold temperedCaputoConj; rfl
 
 @[grind =] theorem temperedCaputoIntegral_of_le {γ lam t : ℝ} (ht : t ≤ 0) (f : ℝ → ℝ) :
     temperedCaputoIntegral γ lam f t = 0 := by
@@ -354,7 +355,8 @@ noncomputable def unnormalizedCaputoExpectation (γ : ℝ) (f : ℝ → ℝ) (t 
     (∫ τ, (f t - f (t - t * τ)) / (t * τ) ∂betaMeasure (1 - γ) 1) + (f t - f 0) / t ^ γ
 lemma unnormalizedCaputoExpectation_def (γ : ℝ) (f : ℝ → ℝ) (t : ℝ) :
     unnormalizedCaputoExpectation γ f t = γ / (1 - γ) * t ^ (1 - γ) *
-      (∫ τ, (f t - f (t - t * τ)) / (t * τ) ∂betaMeasure (1 - γ) 1) + (f t - f 0) / t ^ γ := rfl
+      (∫ τ, (f t - f (t - t * τ)) / (t * τ) ∂betaMeasure (1 - γ) 1) + (f t - f 0) / t ^ γ := by
+  unfold unnormalizedCaputoExpectation; rfl
 
 /-- Literal unnormalized unit-interval integral expression
 $\gamma t^{1 - \gamma} \int_{(0, 1)} \tau^{-\gamma} \frac{f(t) - f(t - t\tau)}{t\tau}\,
@@ -364,7 +366,8 @@ noncomputable def unnormalizedCaputoIntegral (γ : ℝ) (f : ℝ → ℝ) (t : �
     (∫ τ in Ioo 0 1, τ ^ (-γ) * ((f t - f (t - t * τ)) / (t * τ))) + (f t - f 0) / t ^ γ
 lemma unnormalizedCaputoIntegral_def (γ : ℝ) (f : ℝ → ℝ) (t : ℝ) :
     unnormalizedCaputoIntegral γ f t = γ * t ^ (1 - γ) *
-      (∫ τ in Ioo 0 1, τ ^ (-γ) * ((f t - f (t - t * τ)) / (t * τ))) + (f t - f 0) / t ^ γ := rfl
+      (∫ τ in Ioo 0 1, τ ^ (-γ) * ((f t - f (t - t * τ)) / (t * τ))) + (f t - f 0) / t ^ γ := by
+  unfold unnormalizedCaputoIntegral; rfl
 
 @[simp] theorem unnormalizedCaputoExpectation_const (γ c t : ℝ) :
     unnormalizedCaputoExpectation γ (fun _ ↦ c) t = 0 := by simp [unnormalizedCaputoExpectation_def]
@@ -689,13 +692,15 @@ $\tau_i = \frac{1}{2}(x_i^{(0, -\gamma)} + 1) \in (0, 1)$ for $\tau^{-\gamma}$. 
 noncomputable def caputoQuadNode (γ : ℝ) (N : ℕ) (i : Fin N) : ℝ :=
   (jacobiZero 0 (-γ) N i + 1) / 2
 lemma caputoQuadNode_def (γ : ℝ) (N : ℕ) (i : Fin N) :
-    caputoQuadNode γ N i = (jacobiZero 0 (-γ) N i + 1) / 2 := rfl
+    caputoQuadNode γ N i = (jacobiZero 0 (-γ) N i + 1) / 2 := by
+  unfold caputoQuadNode; rfl
 /-- The $i$-th rescaled Gauss–Jacobi quadrature weight
 $w_i = (1 / 2)^{1 - \gamma} W_i^{(0, -\gamma)}$ on $(0, 1)$. -/
 noncomputable def caputoQuadWeight (γ : ℝ) (N : ℕ) (i : Fin N) : ℝ :=
   (1 / 2 : ℝ) ^ (1 - γ) * gaussJacobiWeight 0 (-γ) N i
 lemma caputoQuadWeight_def (γ : ℝ) (N : ℕ) (i : Fin N) :
-    caputoQuadWeight γ N i = (1 / 2 : ℝ) ^ (1 - γ) * gaussJacobiWeight 0 (-γ) N i := rfl
+    caputoQuadWeight γ N i = (1 / 2 : ℝ) ^ (1 - γ) * gaussJacobiWeight 0 (-γ) N i := by
+  unfold caputoQuadWeight; rfl
 /-- $N$-node Gauss–Jacobi quadrature approximation of ${}^C D_{0^+}^\gamma f(t)$ with repaired
 $\Gamma(1 - \gamma)^{-1}$ normalization. -/
 noncomputable def caputoGaussJacobiApprox (γ : ℝ) (N : ℕ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
@@ -705,7 +710,8 @@ lemma caputoGaussJacobiApprox_def (γ : ℝ) (N : ℕ) (f : ℝ → ℝ) (t : �
     caputoGaussJacobiApprox γ N f t = (Real.Gamma (1 - γ))⁻¹ *
       (γ * t ^ (1 - γ) * (∑ i : Fin N, caputoQuadWeight γ N i *
         ((f t - f (t - t * caputoQuadNode γ N i)) / (t * caputoQuadNode γ N i))) +
-        (f t - f 0) / t ^ γ) := rfl
+        (f t - f 0) / t ^ γ) := by
+  unfold caputoGaussJacobiApprox; rfl
 
 @[simp] theorem caputoGaussJacobiApprox_const (γ : ℝ) (N : ℕ) (c t : ℝ) :
     caputoGaussJacobiApprox γ N (fun _ ↦ c) t = 0 := by simp [caputoGaussJacobiApprox_def]
@@ -916,32 +922,40 @@ theorem caputoDeriv_eq_importanceSampling_betaMeasure {γ_L γ_H γ t : ℝ} {f 
 
 /-- Standard logistic sigmoid $\sigma(x) = (1 + \mathrm{e}^{-x})^{-1}$. -/
 noncomputable def logisticSigmoid (x : ℝ) : ℝ := (1 + Real.exp (-x))⁻¹
-lemma logisticSigmoid_def (x : ℝ) : logisticSigmoid x = (1 + Real.exp (-x))⁻¹ := rfl
-lemma logisticSigmoid_eq_sigmoid (x : ℝ) : logisticSigmoid x = Real.sigmoid x := rfl
+lemma logisticSigmoid_def (x : ℝ) : logisticSigmoid x = (1 + Real.exp (-x))⁻¹ := by
+  unfold logisticSigmoid; rfl
+lemma logisticSigmoid_eq_sigmoid (x : ℝ) : logisticSigmoid x = Real.sigmoid x := by
+  unfold logisticSigmoid Real.sigmoid; rfl
 @[simp, grind =] theorem logisticSigmoid_zero : logisticSigmoid 0 = 1 / 2 := by
   norm_num [logisticSigmoid_def]
 /-- Strict positivity $0 < \sigma(x)$ for all $x \in \mathbb{R}$. -/
-theorem logisticSigmoid_pos (x : ℝ) : 0 < logisticSigmoid x := Real.sigmoid_pos x
+theorem logisticSigmoid_pos (x : ℝ) : 0 < logisticSigmoid x := by
+  rw [logisticSigmoid_eq_sigmoid]; exact Real.sigmoid_pos x
 /-- Upper bound $\sigma(x) < 1$ for all $x \in \mathbb{R}$. -/
-theorem logisticSigmoid_lt_one (x : ℝ) : logisticSigmoid x < 1 := Real.sigmoid_lt_one x
+theorem logisticSigmoid_lt_one (x : ℝ) : logisticSigmoid x < 1 := by
+  rw [logisticSigmoid_eq_sigmoid]; exact Real.sigmoid_lt_one x
 /-- Membership $\sigma(x) \in (0, 1)$ for all $x \in \mathbb{R}$. -/
 theorem logisticSigmoid_mem_Ioo (x : ℝ) : logisticSigmoid x ∈ Ioo (0 : ℝ) 1 :=
   ⟨logisticSigmoid_pos x, logisticSigmoid_lt_one x⟩
 @[simp, grind =] theorem logisticSigmoid_neg (x : ℝ) :
-    logisticSigmoid (-x) = 1 - logisticSigmoid x := Real.sigmoid_neg x
+    logisticSigmoid (-x) = 1 - logisticSigmoid x := by
+  simp only [logisticSigmoid_eq_sigmoid, Real.sigmoid_neg]
 /-- Strict monotonicity of `logisticSigmoid` on $\mathbb{R}$. -/
-theorem strictMono_logisticSigmoid : StrictMono logisticSigmoid := Real.sigmoid_strictMono
+theorem strictMono_logisticSigmoid : StrictMono logisticSigmoid := by
+  intro a b hab
+  simp only [logisticSigmoid_eq_sigmoid]
+  exact Real.sigmoid_strictMono hab
 
 /-- `logisticSigmoid` is a bijection from $\mathbb{R}$ onto $(0, 1)$. -/
 theorem bijOn_logisticSigmoid : BijOn logisticSigmoid univ (Ioo (0 : ℝ) 1) := by
   refine ⟨fun x _ ↦ logisticSigmoid_mem_Ioo x, strictMono_logisticSigmoid.injective.injOn, ?_⟩
   intro y hy
   rcases (by rwa [Real.range_sigmoid] : y ∈ range Real.sigmoid) with ⟨x, rfl⟩
-  exact ⟨x, mem_univ x, rfl⟩
+  exact ⟨x, mem_univ x, logisticSigmoid_eq_sigmoid x⟩
 
 /-- Arbitrary-order smoothness (`ContDiff ℝ n`) of `logisticSigmoid` on $\mathbb{R}$. -/
 theorem contDiff_logisticSigmoid {n : WithTop ℕ∞} : ContDiff ℝ n logisticSigmoid := by
-  rw [show logisticSigmoid = fun x : ℝ ↦ (1 + Real.exp (-x))⁻¹ from rfl]
+  rw [show logisticSigmoid = fun x : ℝ ↦ (1 + Real.exp (-x))⁻¹ from funext logisticSigmoid_def]
   exact (contDiff_const.add (Real.contDiff_exp.comp contDiff_neg)).inv fun x ↦
     (by positivity : 0 < 1 + Real.exp (-x)).ne'
 
@@ -951,7 +965,8 @@ $(\gamma_L, \gamma_H)$. -/
 noncomputable def sigmoidOrderParam (γ_L γ_H x : ℝ) : ℝ :=
   logisticSigmoid x * (γ_H - γ_L) + γ_L
 lemma sigmoidOrderParam_def (γ_L γ_H x : ℝ) :
-    sigmoidOrderParam γ_L γ_H x = logisticSigmoid x * (γ_H - γ_L) + γ_L := rfl
+    sigmoidOrderParam γ_L γ_H x = logisticSigmoid x * (γ_H - γ_L) + γ_L := by
+  unfold sigmoidOrderParam; rfl
 /-- At $x = 0$, `sigmoidOrderParam` initializes at the midpoint $(\gamma_H + \gamma_L) / 2$. -/
 @[simp, grind =] theorem sigmoidOrderParam_zero (γ_L γ_H : ℝ) :
     sigmoidOrderParam γ_L γ_H 0 = (γ_H + γ_L) / 2 := by

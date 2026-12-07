@@ -1,18 +1,19 @@
 # Algebraic Representations of Entropy and Fixed-Parity Information Quantities
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Keenan J. A. Down and Pedro A. M. Mediano, *Algebraic Representations of Entropy and Fixed-Parity Information Quantities* (`arXiv:2409.04845v1`), carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2409_04845`.
 
 ## Scope
 
 - Every compiled definition, proposition, lemma, theorem, corollary, and worked example in `main.tex` (`arXiv:2409.04845v1`) is formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero `sorry` placeholders.
-- Minor statement-level discrepancies and implicit domain conventions in `arXiv:2409.04845v1` (Appendix A element count prose, alternating derivative sign exponent for $m \ge 1$, strict magnitude decrease at zero boundary weights, the $n \ge 3$ restriction in Lemma 36, and the $M \ge 2$ boundary in Theorem 24) are documented with compiling counterexamples and sharp amended statements; see `## Formalization Notes`.
+- Minor statement-level discrepancies and implicit domain conventions in `arXiv:2409.04845v1` (Appendix A element count prose, alternating derivative sign exponent for $m \ge 1$, strict magnitude decrease at zero boundary weights, the $n \ge 3$ restriction in Lemma 36, the $M \ge 2$ boundary in Theorem 24, and empty-ideal allowance in Definition 6) are documented with compiling counterexamples and sharp amended statements; see `## Formalization Notes`.
 
 ## Module Map
 
-- [`Papers/arxiv_2409_04845.lean`](Papers/arxiv_2409_04845/): Root umbrella importing all submodules.
 - [`Papers/arxiv_2409_04845/Defs.lean`](Papers/arxiv_2409_04845/Defs.lean): Decomposition complex $\Delta\Omega$, atom degree and multiplication, restriction, order ideals (upper-sets) and minimal generators, variable contents $\Delta X$, interior-loss signed measure $\mu_w$, and multivariate Shannon co-information `pmfCoInfoReal`.
 - [`Papers/arxiv_2409_04845/LogMeasure.lean`](Papers/arxiv_2409_04845/LogMeasure.lean): Appendix A analytical properties of $\mu_w$ (Lemma 35, Lemma 36, Theorem 37, Corollary 38, and Lemma 26) proved via an exact 1D Laplace integral representation and Möbius inversion.
-- [`Papers/arxiv_2409_04845/IdealAlgebra.lean`](Papers/arxiv_2409_04845/IdealAlgebra.lean): Section 2 ideal algebra (Proposition 10), Yeung correspondence (Theorem 4), co-information realization (Lemma 13, Theorem 15), singleton-atom basis and counting (Corollary 16, Corollary 17), and degree-2 generation of variable contents (Theorem 18, Corollary 20).
+- [`Papers/arxiv_2409_04845/IdealAlgebra.lean`](Papers/arxiv_2409_04845/IdealAlgebra.lean): Section 2 ideal algebra (Proposition 10), inductive $I$-diagram Yeung correspondence and uniqueness (`IDiagramExpr`, `yeungCorrespondence`, `yeungIMeasure_unique`, Theorem 4), co-information realization (Lemma 13), linear independence and functional distinctness of $\mu_p$ on `PMF Ω` (`interiorLoss_linearIndependent`, `atomSetMeasure_eq_on_pmf_iff`), one-to-one `Equiv` correspondences for co-information functionals (`idealEquivCoInfoFunction`, Theorem 15) and multiplicity-free entropy expressions (`powersetDeltaOmegaEquivMultFreeEntropyExpr`, Corollary 16), cardinality `natCard_multFreeEntropyExpr` (Corollary 17), and degree-2 generation of variable contents (Theorem 18, Corollary 20).
 - [`Papers/arxiv_2409_04845/DegreeBounds.lean`](Papers/arxiv_2409_04845/DegreeBounds.lean): Section 3 generator degree bounds for mutual information (Theorem 22), Gács–Körner common information (Corollary 23), and $M$-variable co-information (Theorem 24).
 - [`Papers/arxiv_2409_04845/FixedParityXOR.lean`](Papers/arxiv_2409_04845/FixedParityXOR.lean): Section 3 strong parity theorems (Lemma 26 on $\Delta\Omega$, Theorem 29) and Section 4 fixed-parity systems and XOR gate uniqueness (Theorem 31, Theorem 32).
 - [`Papers/arxiv_2409_04845/ExamplesAndErrata.lean`](Papers/arxiv_2409_04845/ExamplesAndErrata.lean): All worked examples from Sections 1–3 (binary OR gate mixed parity, $\Delta\Omega$ on four outcomes, triangle partition non-representability, OR-gate $I$-diagram ideal $\langle 14, 123\rangle$, and $\langle 12, 23\rangle$), additional Section 2 identities, and compiling counterexamples for the Appendix A formalization notes.
@@ -45,6 +46,10 @@ The notes below record mathematical discrepancies and implicit domain convention
 
 5. **Boundary case $M = 1$ in Theorem 24 (`main.tex`, Section 3)**:
    - **Formalized statement**: Because every atom in $\Delta\Omega$ has degree at least $2$, the generator degree bound $\le M$ for $M$-variable co-information holds for $M \ge 2$ (`Papers.arxiv_2409_04845.coInfo_ideal_generated_by_deg_le`, matching the paper's induction base $M = 2$), while for all $M \ge 1$ the sharp bound is $\max(M, 2)$ (`Papers.arxiv_2409_04845.coInfo_ideal_generated_by_deg_le_max` in `Papers/arxiv_2409_04845/DegreeBounds.lean`).
+
+6. **Empty ideal allowance in `IsAtomIdeal` (`main.tex`, lines 201–207, Definition 6)**:
+   - **Compiled prose**: Definition 6 specifies that an order ideal $J \subseteq \Delta\Omega$ is nonempty ($J \neq \varnothing$) and closed under ascending order.
+   - **Formalized statement**: `Papers.arxiv_2409_04845.IsAtomIdeal` (`Papers/arxiv_2409_04845/Defs.lean`) omits the nonemptiness side condition $J \neq \varnothing$ so that the empty ideal $\varnothing$ uniformly represents constant random variables ($\Delta X = \varnothing$, $H(X) = 0$), variable families containing a constant variable, and outcome spaces with $|\Omega| \le 1$, whose co-information vanishes identically across all distributions $p \in \mathrm{PMF}(\Omega)$, in Lemma 13 and Theorem 15 (`Papers.arxiv_2409_04845.idealEquivCoInfoFunction`).
 
 ## Source & Attribution
 

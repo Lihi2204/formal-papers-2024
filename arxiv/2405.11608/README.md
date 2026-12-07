@@ -1,14 +1,16 @@
-# Full private delegated quantum computing tailored from user to industry (`arXiv:2405.11608v1`)
+# Full private delegated quantum computing tailored from user to industry (`arXiv:2405.11608v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of Alejandro Mata Ali, Adriano Mauricio Lusso, and Edgar Mencia,
-*Full private delegated quantum computing tailored from user to industry* (`arXiv:2405.11608v1`).
+*Full private delegated quantum computing tailored from user to industry* (`arXiv:2405.11608v2`).
 
 ## Source & Attribution
 
 - **Title**: *Full private delegated quantum computing tailored from user to industry*
 - **Author(s)**: Alejandro Mata Ali, Adriano Mauricio Lusso, Edgar Mencia
 - **Copyright**: Copyright © 2024 Alejandro Mata Ali, Adriano Mauricio Lusso, Edgar Mencia (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.11608v1 (`arXiv:2405.11608v1`)
+- **Source**: https://arxiv.org/abs/2405.11608v2 (`arXiv:2405.11608v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -60,16 +62,16 @@ upstream definitions from `Mathlib`, `Cslib`, and `CslibFrontier`:
 
 ## Formalization Notes
 
-1. **Equation (1) (`main.tex:153-158`, `arXiv:2405.11608v1`)**:
+1. **Equation (1) (`main.tex:153-158`, `arXiv:2405.11608v2`)**:
    The matrix printed in Equation (1),
    $$J_{\text{printed}}(\theta) = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & e^{i\theta} \\ 1 & e^{-i\theta} \end{pmatrix},$$
    has Gram matrix $J_{\text{printed}}(\theta)^\dagger J_{\text{printed}}(\theta) = \begin{pmatrix} 1 & \cos\theta \\ \cos\theta & 1 \end{pmatrix}$ (`printedJMatrix_conjTranspose_mul`), and is therefore unitary if and only if $\cos\theta = 0$ (`printedJMatrix_mem_unitaryGroup_iff`), failing unitarity at $\theta = 0$ (`printedJMatrix_zero_not_unitary`). Adopting the standard Danos–Kashefi–Panangaden measurement-calculus gate
    $$J(\theta) = \frac{1}{\sqrt{2}}\begin{pmatrix} 1 & e^{i\theta} \\ 1 & -e^{i\theta} \end{pmatrix} = H P(\theta)$$
    (`mbqcJ`) restores unitarity for every $\theta \in \mathbb{R}$ (`mbqcJMatrix_mem_unitaryGroup`) and satisfies the universal-set identities $J(0) = H$ (`mbqcJ_zero_eq_hadamard`), $J(0) J(\theta) = P(\theta)$ (`mbqcJ_zero_mul_mbqcJ`), $J(0) J(\pi/4) = T$ (`mbqcJ_zero_mul_mbqcJ_pi_div_four`), $J(0) J(\theta) = e^{i\theta/2} RZ(\theta)$ (`mbqcJ_zero_mul_mbqcJ_eq_rz`), and $J(\theta) J(0) = e^{i\theta/2} RX(\theta)$ (`mbqcJ_mul_mbqcJ_zero_eq_rx`).
 
-2. **Grover's Algorithm Example (Section 6.1, Fig. 4, `main.tex:382-425`, `arXiv:2405.11608v1`)**:
+2. **Grover's Algorithm Example (Section 6.1, Fig. 4, `main.tex:382-425`, `arXiv:2405.11608v2`)**:
    - The two client wire exchanges (`SWAP(1, 2)` in Step 6 and `SWAP(0, 1)` in Step 10) leave the physical register cyclically permuted by `groverCycPerm` (`0 ↦ 1, 1 ↦ 2, 2 ↦ 0`), so the applied oracle of Fig. 4 equals `wirePerm groverCycPerm * U_ω` identically (`groverAppliedOracle_eq_cycPerm_mul_oracle`). Because Grover's diffusion operator `U_s` commutes with every wire permutation (`groverDiffusion_comm_wirePerm`), the full applied circuit satisfies `U_applied = wirePerm groverCycPerm * U_target` (`groverApplied_matrix_eq`), and unpermuting the physical measurement outcomes recovers `{|101⟩, |110⟩}` with exact probability `1` (`groverApplied_one_iter_prob`).
    - Steps 5 and 11 (`main.tex:414, 420`) delegate the non-Clifford `CCZ` gate to the server. Under `Z`-only encryption (`a = 0`, noted at `main.tex:82, 185`), `CCZ` commutes identically with every Pauli `Z`-string (`ccz_comm_pauliZPow`). Under full Pauli `X^a Z^b` one-time pad encryption, `CCZ` is in the third level of the Clifford hierarchy: conjugating `X₀` by `CCZ` produces the entangling Clifford correction `CZ₁₂ · X₀` (`ccz_conj_pauliX_zero_eq`), which is not a scalar multiple of any Pauli string (`ccz_conj_pauliX_zero_not_pauliString`), and for general `X^a Z^b` yields the full Clifford byproduct `cczCliffordCorrection a` (`ccz_conj_pauliString`), so full-OTP server execution of `CCZ` requires Clifford key-correction gates beyond a pure Pauli key update.
 
-3. **QAOA Step 3 Prose Label (`main.tex:448-449`, `arXiv:2405.11608v1`)**:
+3. **QAOA Step 3 Prose Label (`main.tex:448-449`, `arXiv:2405.11608v2`)**:
    In Section 6.2, Step 2 (`main.tex:448`) requests the second qubit (`wire 1`), and Figures 6–7 (`main.tex:464, 479`) apply `RZ(θ₄)` to the second qubit (`wire 1`), whereas the prose of Step 3 (`main.tex:449`) writes "third qubit". The formalization (`qaoaAppliedCircuit`, `qaoaOptimizedCircuit`, `qaoaProtocol2Schedule`) follows Step 2 and Figures 6–7, establishing exact unitary equality with the target QAOA circuit of Figure 5 (`qaoaApplied_matrix_eq_target`, `qaoaOptimized_matrix_eq_target`, `qaoa_protocol2_witness`).

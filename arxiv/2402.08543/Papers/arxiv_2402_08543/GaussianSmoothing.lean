@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Haolin Zou, Arnab Auddy, Kamiar Rahnama Rad, Arian Maleki, "Theoretical Analysis of Leave-one-out
 Cross Validation for Non-differentiable Penalties under High-dimensional Settings",
-arXiv:2402.08543 (v1), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
+arXiv:2402.08543 (v2), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,13 +25,13 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 import TauCeti.Probability.Distributions.Gaussian.Density
 
 /-!
-# Multivariate Gaussian Smoothing of Non-Smooth Regularizers (`arXiv:2402.08543v1`)
+# Multivariate Gaussian Smoothing of Non-Smooth Regularizers (`arXiv:2402.08543v2`)
 
 Formalization of the multivariate Gaussian smoothing construction, regularity and uniform
 approximation properties, remarks, and counterexamples from Section 3.1 and Appendix D.1 of Haolin
 Zou, Arnab Auddy, Kamiar Rahnama Rad, and Arian Maleki, *Theoretical Analysis of Leave-one-out
 Cross Validation for Non-differentiable Penalties under High-dimensional Settings*
-(`arXiv:2402.08543v1`), built on `Mathlib`, `TauCeti`, and `Optimization`:
+(`arXiv:2402.08543v2`), built on `Mathlib`, `TauCeti`, and `Optimization`:
 
 1. **Expectation and Lebesgue-kernel representations (`eq:gaussian_ralpha`)**:
    - Standard $p$-dimensional Gaussian density `stdGaussianDensity` with unit integral
@@ -95,7 +95,7 @@ Cross Validation for Non-differentiable Penalties under High-dimensional Setting
 
 ## Source correspondence
 
-Anchored to `Consistency_LO.tex` (`arXiv:2402.08543v1`):
+Anchored to `Consistency_LO.tex` (`arXiv:2402.08543v2`):
 - Eq. (3) (`\label{eq:gaussian_ralpha}`), `\label{lem:gaussian_smooth}` (lines 422–443), and
   Appendix `\label{subsec: approx_r}` (lines 1206–1267).
 - Appendix D.1 remark on convex $(L, k)$-Hölder functions with $k \in (0, 1)$ (lines 1270–1278)
@@ -103,7 +103,7 @@ Anchored to `Consistency_LO.tex` (`arXiv:2402.08543v1`):
 
 ## Formalization notes
 
-Statement discrepancies in `arXiv:2402.08543v1` repaired and witnessed here:
+Statement discrepancies in `arXiv:2402.08543v2` repaired and witnessed here:
 - **Multivariate Jacobian $\alpha^p$, $\mathbb{R}^p$ vs. $\Theta$ domain, and global vs.
   $\Theta$-restricted Hölder continuity**: Eq. (3) writes $\int_\Theta r_0(\beta - z) \alpha
   \phi(\alpha z)\,dz$, Appendix D.1 (line 1216) extends $r_0$ by $0$ outside $\Theta$, and

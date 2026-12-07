@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandr B. Plachenov, Aleksei. P. Kiselev,
    "Unidirectional pulses: relatively undistorted quasi-spherical waves, Fourier-Bessel
-   integrals, and plane-waves decompositions", arXiv:2403.09694 (v1),
-   https://arxiv.org/abs/2403.09694v1. Original paper copyright (c) 2024 the author(s), licensed
+   integrals, and plane-waves decompositions", arXiv:2403.09694 (v3),
+   https://arxiv.org/abs/2403.09694v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Fourier–Bessel Representation of Quasi-Spherical Waves (Section 3.3)
 
 This module formalizes Section 3.3 and `\eqref{FouBess}` of Plachenov and Kiselev
-(`arXiv:2403.09694v1`):
+(`arXiv:2403.09694v3`):
 
 * **Azimuthal Bessel $J_0$ integral (`integral_cexp_neg_I_mul_cos_sub_eq_besselJ0`)**:
   For every $m, \varphi_0 \in \mathbb{R}$,

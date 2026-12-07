@@ -10,9 +10,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2404_03970.PowerfulNumbers
 public import Papers.arxiv_2404_03970.WeierstrassDenominators
 
+import Papers.arxiv_2404_03970.TwoAdicKernel
 import Mathlib.Data.Nat.Squarefree
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -29,25 +29,25 @@ Ankeny-Artin-Chowla conjecture* (`arXiv:2404.03970`):
 1. **Cast identification (`walshCurve2_nat_eq`)**: identifies `walshCurve2 (m : ℚ)` with
    `shortWeierstrassCurve ((-432 * (m : ℤ) ^ 2 : ℤ) : ℚ)`.
 2. **Exact $p$-adic reduction order (`inKernelOfReduction_three_mul_squarefree_smul`,
-   `inKernelOfReduction_three_mul_prime_smul`)**: for any odd squarefree integer $m > 1$
+   `inKernelOfReduction_three_mul_prime_smul`)**: for any squarefree positive integer $m$
    (and in particular for any odd prime $m = p$), every rational point $P$ on
    $E_{m,2} : Y^2 = X^3 - 432 m^2$ satisfies $(3p) P \in E_1(\mathbb{Q}, p)$ for every prime
    $p \mid m$.
 3. **Glued squarefree denominator divisibility (`squarefree_dvd_pointDenom_three_mul_smul`)**:
-   when $m$ is odd and squarefree and $Q = (3m) P \ne 0$, its lowest-terms denominator
-   `pointDenom Q` is divisible by $m$.
+   when $m$ is squarefree and $Q = (3m) P \ne 0$, its lowest-terms denominator `pointDenom Q`
+   is divisible by $m$.
 
 ## Main declarations
 
 - `Papers.arxiv_2404_03970.walshCurve2_nat_eq`: identification of `walshCurve2 (m : ℚ)` with
   `shortWeierstrassCurve ((-432 * (m : ℤ) ^ 2 : ℤ) : ℚ)`.
-- `Papers.arxiv_2404_03970.inKernelOfReduction_three_mul_squarefree_smul`: for odd squarefree
-  `m`, every prime `p ∣ m`, and every `P` on `Y ^ 2 = X ^ 3 - 432 * m ^ 2`, `(3 * (p : ℤ)) • P`
-  lies in `E₁(ℚ, p)`.
+- `Papers.arxiv_2404_03970.inKernelOfReduction_three_mul_squarefree_smul`: for squarefree `m`,
+  every prime `p ∣ m`, and every `P` on `Y ^ 2 = X ^ 3 - 432 * m ^ 2`, `(3 * (p : ℤ)) • P` lies
+  in `E₁(ℚ, p)`.
 - `Papers.arxiv_2404_03970.inKernelOfReduction_three_mul_prime_smul`: specialization to prime
   `m = p` showing `(3 * (p : ℤ)) • P` lies in `E₁(ℚ, p)`.
 - `Papers.arxiv_2404_03970.squarefree_dvd_pointDenom_three_mul_smul`: glued divisibility
-  `m ∣ pointDenom ((3 * (m : ℤ)) • P)` for odd squarefree `m`.
+  `m ∣ pointDenom ((3 * (m : ℤ)) • P)` for squarefree `m`.
 
 ## Source correspondence
 
@@ -62,7 +62,7 @@ Ankeny-Artin-Chowla conjecture* (`arXiv:2404.03970`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_03970
 
@@ -129,15 +129,11 @@ private lemma padicValRat_sub_eq_min {p : ℕ} (hp : p.Prime) {a b : ℚ}
   have hlt' : padicValRat p a < padicValRat p (-b) := by rwa [padicValRat.neg]
   rw [sub_eq_add_neg, padicValRat_add_eq_min hp ha hb' hab' hlt', padicValRat.neg]
 
-private lemma padicValRat_walshB_of_squarefree {m p : ℕ} (hm_odd : Odd m) (hm_sq : Squarefree m)
-    (hp : p.Prime) (hpm : p ∣ m) :
+private lemma padicValRat_walshB_of_squarefree {m p : ℕ} (hm_sq : Squarefree m)
+    (hp : p.Prime) (hp_odd : p ≠ 2) (hpm : p ∣ m) :
     p ≠ 2 ∧ ((p = 3 ∧ padicValRat p ((-432 * (m : ℤ) ^ 2 : ℤ) : ℚ) = 5) ∨
       (p ≠ 3 ∧ padicValRat p ((-432 * (m : ℤ) ^ 2 : ℤ) : ℚ) = 2)) := by
   have inst : Fact p.Prime := ⟨hp⟩
-  have hp_odd : p ≠ 2 := by
-    intro h2
-    subst h2
-    exact Nat.not_even_iff_odd.mpr hm_odd (even_iff_two_dvd.mpr hpm)
   have hm_ne : m ≠ 0 := hm_sq.ne_zero
   have hm_val : padicValRat p (m : ℚ) = 1 := by
     rw [padicValRat.of_nat]
@@ -1355,30 +1351,37 @@ private lemma three_mul_prime_smul_inKernel_of_val {B : ℤ} {p : ℕ} (hp : p.P
             exact cuspidal_p_smul_inKernel hp hp_odd hp3 hBp hx3P_ne_and_le.1 hx3P_eq0
 
 /-- **Section 2 squarefree reduction-order theorem** (`arXiv:2404.03970`, Section 2):
-for any odd squarefree positive integer `m`, every prime `p ∣ m`, and every rational point `P` on
+for any squarefree positive integer `m`, every prime `p ∣ m`, and every rational point `P` on
 `Y ^ 2 = X ^ 3 - 432 * m ^ 2`, the multiple `(3 * (p : ℤ)) • P` (and hence `(3 * (m : ℤ)) • P`)
 lies in `E₁(ℚ, p)`. -/
 theorem inKernelOfReduction_three_mul_squarefree_smul {m p : ℕ}
-    (hm_odd : Odd m) (hm_sq : Squarefree m) (hp : p.Prime) (hpm : p ∣ m)
+    (hm_sq : Squarefree m) (hp : p.Prime) (hpm : p ∣ m)
     (P : (shortWeierstrassCurve ((-432 * (m : ℤ) ^ 2 : ℤ) : ℚ)).toAffine.Point) :
     inKernelOfReduction (-432 * (m : ℤ) ^ 2) p ((3 * (p : ℤ)) • P) := by
-  obtain ⟨hp_odd, hB⟩ := padicValRat_walshB_of_squarefree hm_odd hm_sq hp hpm
-  exact three_mul_prime_smul_inKernel_of_val hp hp_odd hB P
+  by_cases hp2 : p = 2
+  · subst hp2
+    have h2P := two_smul_inKernel_of_two_dvd_squarefree hm_sq hpm P
+    have hcomm : (3 * ((2 : ℕ) : ℤ)) • P = (3 : ℤ) • ((2 : ℤ) • P) := by
+      rw [Nat.cast_ofNat]
+      exact mul_smul (3 : ℤ) (2 : ℤ) P
+    rw [hcomm]
+    exact inKernelOfReduction_zsmul_of_prime Nat.prime_two h2P 3
+  · obtain ⟨hp_odd, hB⟩ := padicValRat_walshB_of_squarefree hm_sq hp hp2 hpm
+    exact three_mul_prime_smul_inKernel_of_val hp hp_odd hB P
 
 /-- **Section 2 prime reduction-order theorem** (`arXiv:2404.03970`, Section 2):
 for every odd prime `p` and every rational point `P` on `Y ^ 2 = X ^ 3 - 432 * p ^ 2`,
 the multiple `(3 * (p : ℤ)) • P` lies in `E₁(ℚ, p)`. -/
-theorem inKernelOfReduction_three_mul_prime_smul {p : ℕ} (hp : p.Prime) (hp_odd : p ≠ 2)
+theorem inKernelOfReduction_three_mul_prime_smul {p : ℕ} (hp : p.Prime) (_hp_odd : p ≠ 2)
     (P : (shortWeierstrassCurve ((-432 * (p : ℤ) ^ 2 : ℤ) : ℚ)).toAffine.Point) :
-    inKernelOfReduction (-432 * (p : ℤ) ^ 2) p ((3 * (p : ℤ)) • P) := by
-  have hp_odd' : Odd p := hp.odd_of_ne_two hp_odd
-  exact inKernelOfReduction_three_mul_squarefree_smul hp_odd' hp.squarefree hp dvd_rfl P
+    inKernelOfReduction (-432 * (p : ℤ) ^ 2) p ((3 * (p : ℤ)) • P) :=
+  inKernelOfReduction_three_mul_squarefree_smul hp.squarefree hp dvd_rfl P
 
 /-- Glued squarefree denominator divisibility (`arXiv:2404.03970`, Section 2):
-if `m` is odd and squarefree and `Q = (3 * (m : ℤ)) • P ≠ 0` on `Y ^ 2 = X ^ 3 - 432 * m ^ 2`,
+if `m` is squarefree and `Q = (3 * (m : ℤ)) • P ≠ 0` on `Y ^ 2 = X ^ 3 - 432 * m ^ 2`,
 then `m ∣ pointDenom Q`. -/
 theorem squarefree_dvd_pointDenom_three_mul_smul {m : ℕ}
-    (hm_odd : Odd m) (hm_sq : Squarefree m)
+    (hm_sq : Squarefree m)
     (P : (shortWeierstrassCurve ((-432 * (m : ℤ) ^ 2 : ℤ) : ℚ)).toAffine.Point)
     (hQ : (3 * (m : ℤ)) • P ≠ 0) :
     m ∣ pointDenom ((3 * (m : ℤ)) • P) := by
@@ -1389,9 +1392,8 @@ theorem squarefree_dvd_pointDenom_three_mul_smul {m : ℕ}
   · intro p hp_mem
     have hp : p.Prime := Nat.prime_of_mem_primeFactors hp_mem
     have hpm : p ∣ m := Nat.dvd_of_mem_primeFactors hp_mem
-    obtain ⟨hp_odd, _⟩ := padicValRat_walshB_of_squarefree hm_odd hm_sq hp hpm
     have h3p : inKernelOfReduction (-432 * (m : ℤ) ^ 2) p ((3 * (p : ℤ)) • P) :=
-      inKernelOfReduction_three_mul_squarefree_smul hm_odd hm_sq hp hpm P
+      inKernelOfReduction_three_mul_squarefree_smul hm_sq hp hpm P
     obtain ⟨r, hr⟩ := hpm
     have hcomm : (3 * (m : ℤ)) • P = (r : ℤ) • ((3 * (p : ℤ)) • P) := by
       have hm_eq : 3 * (m : ℤ) = (r : ℤ) * (3 * (p : ℤ)) := by
@@ -1400,7 +1402,7 @@ theorem squarefree_dvd_pointDenom_three_mul_smul {m : ℕ}
       rw [hm_eq, mul_smul]
     have hker : inKernelOfReduction (-432 * (m : ℤ) ^ 2) p ((3 * (m : ℤ)) • P) := by
       rw [hcomm]
-      exact inKernelOfReduction_zsmul hp hp_odd h3p (r : ℤ)
+      exact inKernelOfReduction_zsmul_of_prime hp h3p (r : ℤ)
     exact ((inKernelOfReduction_iff_dvd_pointDenom hp ((3 * (m : ℤ)) • P)).mp hker).resolve_left hQ
 
 end ReductionOrder

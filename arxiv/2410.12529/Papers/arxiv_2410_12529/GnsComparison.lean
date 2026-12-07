@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Ferko, Eashan Iyer, Kasra
-   Mossayebi, Gregor Sanfey, "Hodge Theory for Entanglement Cohomology", arXiv:2410.12529 (v1),
-   https://arxiv.org/abs/2410.12529v1. Original paper copyright (c) 2025 the author(s), licensed
+   Mossayebi, Gregor Sanfey, "Hodge Theory for Entanglement Cohomology", arXiv:2410.12529 (v4),
+   https://arxiv.org/abs/2410.12529v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2410_12529.HodgeInnerProduct
 This module formalizes the comparison between the two-sided support-sandwich restriction
 $\mathcal{O}|_{\rho} = s_\rho \mathcal{O} s_\rho$ and the GNS right-restriction
 $\mathcal{O}\|_{\rho} = \mathcal{O} s_\rho$ from Section 3 and Section 3.3 (Further remarks) of
-*Hodge Theory for Entanglement Cohomology* (`arXiv:2410.12529v1`) under standard Lean axioms:
+*Hodge Theory for Entanglement Cohomology* (`arXiv:2410.12529v4`) under standard Lean axioms:
 
 - Definition and algebraic properties of `gnsRestrictOp ρ O := O * supportProj ρ` (right support
   absorption `gnsRestrictOp_mul_supportProj`, idempotency `gnsRestrictOp_idem`, trace equality
@@ -142,7 +142,7 @@ variable {n : ℕ} {α : Fin n → Type*} [∀ i, Fintype (α i)] [∀ i, Decida
 /-- The $\mathbb{C}$-submodule $\Omega_{\mathrm{GNS}}^k(\rho) = \bigtimes_{|I| = k}
 \Omega_{\mathrm{GNS}}^k(\rho_I)$ of GNS right-restricted $k$-forms satisfying
 $\omega_I s_I = \omega_I$ for all $|I| = k$ (Section 3, Eq. (68) and Section 3.3, Eq. (122) of
-`arXiv:2410.12529v1`). -/
+`arXiv:2410.12529v4`). -/
 def GnsFormSubmodule (ρ : FullOp α) (k : ℕ) : Submodule ℂ (RawFormTuple α k) where
   carrier := {ω | ∀ I : {I : Finset (Fin n) // I.card = k},
     gnsRestrictOp (reducedDensity ρ I.1) (ω I) = ω I}

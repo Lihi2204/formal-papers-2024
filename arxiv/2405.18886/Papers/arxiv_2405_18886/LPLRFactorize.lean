@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rajarshi Saha, Naomi Sagan, Varun
    Srivastava, Andrea J. Goldsmith, Mert Pilanci, "Compressing Large Language Models using Low
-   Rank and Low Precision Decomposition", arXiv:2405.18886 (v1),
+   Rank and Low Precision Decomposition", arXiv:2405.18886 (v2),
    https://arxiv.org/abs/2405.18886. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.SingularValues
 Formalizes the calibration-aware low-precision low-rank factorization submodule (`LPLRFactorize`),
 quantizer dynamic-range unsaturation bounds (Lemmas C.1–C.2), expected approximation error upper
 bounds across arbitrary inner alternating least-squares iterations (Lemma C.3), and a `2 × 2`
-counterexample to the literal un-transposed initialization in `arXiv:2405.18886v1`
+counterexample to the literal un-transposed initialization in `arXiv:2405.18886v2`
 (`main.tex:519-553, 676, 1359-1665`).
 -/
 

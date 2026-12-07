@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Naudts, "Duality of quantum
-   geometries", arXiv:2401.17908 (v1), https://arxiv.org/abs/2401.17908. Original paper
+   geometries", arXiv:2401.17908 (v3), https://arxiv.org/abs/2401.17908. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ This module formalizes composed infinitesimal coordinate parallel transport, hol
 covariant derivatives of the vector potential, vanishing holonomy for product-form connections,
 second-order Peano expansions of open-rectangle and closed-loop holonomy, the curvature
 commutator relation, and the dual vector potential and dual holonomy conjugation formulas from
-Jan Naudts, *Duality of quantum geometries* (`arXiv:2401.17908v1`). All results are proved under
+Jan Naudts, *Duality of quantum geometries* (`arXiv:2401.17908v3`). All results are proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `alpha_arxiv_v3.tex` (`arXiv:2401.17908v1`):
+Corresponds to `alpha_arxiv_v3.tex` (`arXiv:2401.17908v3`):
 - Force field and holonomy operators: `sect:forcefield`, `field:force:twopaths`, `qg:H:def`,
   `field:aft:gap`, `field:force:antisymm`, `field:qvp:nablaAp`, `force:prop:prodvan`.
 - Infinitesimal holonomy expansion: `sect:infhol`, `infhol:prop:exp`, `qg:H:exp`, `infholclosloop`.

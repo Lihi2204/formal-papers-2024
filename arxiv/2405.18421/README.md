@@ -1,5 +1,7 @@
 # Bifurcations in Latch-Mediated Spring Actuation (LaMSA) Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vittal Srinivasan and Nak-seung Patrick Hyun,
 *"Bifurcations in Latch-Mediated Spring Actuation (LaMSA) Systems"*, `arXiv:2405.18421v1` (2024).
 
@@ -9,10 +11,9 @@ This document records statement discrepancies and algebraic formalization notes 
 formalizing Vittal Srinivasan and Nak-seung Patrick Hyun, *"Bifurcations in Latch-Mediated Spring
 Actuation (LaMSA) Systems"*, `arXiv:2405.18421v1` (`initial_submission.tex`).
 
-### 1. Section 2 (`initial_submission.tex:124`) & Propositions 3.1–3.2 (`\label{prop:FL}`, `initial_submission.tex:208-358`): Contact-Force Term $g_2$ and Stationary Boundary Root vs. Moving Branch
+### 1. Section 2 (`initial_submission.tex:124`) & Propositions 3.1–3.2 (`initial_submission.tex:208-358`): Contact-Force Term $g_2$ and Stationary Boundary Root vs. Moving Branch
 
-- **Source location**: Section 2, `initial_submission.tex:124`, and Section 3.2, Propositions 3.1–3.2, Equations (3)–(6) (`\label{eq:fp}`,
-  $E_{F_L^*}$), `initial_submission.tex:208-358` (`arXiv:2405.18421v1`).
+- **Source location**: Section 2, `initial_submission.tex:124`, and Section 3.2, Propositions 3.1–3.2, Equations (3)–(6) ($E_{F_L^*}$), `initial_submission.tex:208-358` (`arXiv:2405.18421v1`).
 - **Note**:
   1. In Section 2, line 124 displays
      $g_2(q, R) = -\left(\frac{(R - p)^2}{m} + \frac{l^2}{M}\right)^{-1}\frac{l}{m}$ with mass
@@ -62,7 +63,7 @@ Actuation (LaMSA) Systems"*, `arXiv:2405.18421v1` (`initial_submission.tex`).
     `latchedVectorFieldLagrangian_eq_zero_of_balance` record both the stationary boundary state and
     the fourth-component behavior.
 
-### 2. Equation (7) (`\label{eq:jacobian}`, `initial_submission.tex:377-409`): Displayed Jacobian Entries vs. True Fréchet Derivative
+### 2. Equation (7) (`initial_submission.tex:377-409`): Displayed Jacobian Entries vs. True Fréchet Derivative
 
 - **Source location**: Section 3.3, Equation (7),
   `initial_submission.tex:377-409` (`arXiv:2405.18421v1`).
@@ -82,10 +83,10 @@ Actuation (LaMSA) Systems"*, `arXiv:2405.18421v1` (`initial_submission.tex`).
   - `hasFDerivAt_latchedVectorField` and `fderiv_latchedVectorField_eq_latchedJacobian` prove the
     exact Fréchet derivative of `latchedVectorField` in terms of `trueJacobianA`, `trueJacobianB`,
     `trueJacobianGamma`, and `trueJacobianDelta`.
-  - `displayed_jacobian_ne_true_jacobian` witnesses on the Section 5 parameters
+  - `Papers.arxiv_2405_18421.displayed_jacobian_ne_true_jacobian` witnesses on the Section 5 parameters
     $(m, M, R, k, p_0) = (1, 5, 5, 1, 10)$ at $(p^*, l^*, F_L^*) = (0, 0, 0)$ that the displayed
     Equation (7) entry `jacobianDelta` disagrees with `trueJacobianDelta`, and
-    `displayed_jacobian_ne_true_jacobian_interior` shows that the displayed Equation (7)
+    `Papers.arxiv_2405_18421.displayed_jacobian_ne_true_jacobian_interior` shows that the displayed Equation (7)
     invariants also disagree with `trueSaddleH1 = 0` on the interior moving equilibrium
     $(p^*, l^*, F_L^*) = (1/8, 3/8, -9/4)$.
   - `trueSaddleH1_eq_zero_of_movingLatchedEquilibrium`,
@@ -94,7 +95,7 @@ Actuation (LaMSA) Systems"*, `arXiv:2405.18421v1` (`initial_submission.tex`).
     latched equilibrium $p^* \in [0, R)$ lies in the saddle set and has genuine real saddle
     eigenvalues under the true Fréchet Jacobian.
 
-### 3. Lemma 3.3 (`\label{lem:saddles}`, `initial_submission.tex:428-483`): Quadratic Discriminant in Case 2 (`h_1 > 0 ∧ h_2 > 0`)
+### 3. Lemma 3.3 (`initial_submission.tex:428-483`): Quadratic Discriminant in Case 2 (`h_1 > 0 ∧ h_2 > 0`)
 
 - **Source location**: Section 3.3, Lemma 3.3,
   `initial_submission.tex:428-483` (`arXiv:2405.18421v1`).
@@ -110,22 +111,27 @@ Actuation (LaMSA) Systems"*, `arXiv:2405.18421v1` (`initial_submission.tex`).
   roots up to an even deficit (2 or 0), real roots in Case 2 exist if and only if the quadratic
   discriminant $h_2^2 - 4h_1$ is non-negative (so that the factorization
   $(\lambda^2 - r_1)(\lambda^2 - r_2) = 0$ in line 461 has real roots $r_1, r_2 \in \mathbb{R}$).
+  As stated without the quadratic discriminant condition $h_2^2 - 4h_1 \ge 0$, the literal
+  biconditional admits counterexamples in Lean. No downstream results were left unformalized due
+  to Lemma 3.3: under the true Fréchet Jacobian, every moving equilibrium satisfies $h_1 = 0$ and
+  $h_2 > 0$ (so $h_2^2 - 4h_1 = h_2^2 > 0$ holds automatically), and Corollary 4.1.1 holds
+  unconditionally for all physical parameters (`Papers.arxiv_2405_18421.corollary_bifurcation_trueJacobian`).
 - **Counterexamples & amended theorems** (`Papers.arxiv_2405_18421.Linearization`):
-  - `lemma_saddles_counterexample` exhibits positive physical parameters
+  - `Papers.arxiv_2405_18421.lemma_saddles_counterexample` exhibits positive physical parameters
     $(m, M, R, k, p_0) = (2, 2, 5/8, 1, 25/8)$ (with $p_0 > R$) and the genuine latched fixed point
     $p^* = 1/8 \in (0, R)$, $l^* = 3/8 \in (0, R)$, $F_L^* = -9/4 < 0$ satisfying Equations (1)–(4)
     and (6) and $(p^*, 0, l^*, 0)^\top \in \mathrm{M}$ for which $(p^*, F_L^*) \in S$
     ($h_1 = \frac{142863}{2500000} > 0$, $h_2 = \frac{1723}{40000} > 0$), yet
     $h_2^2 - 4h_1 = -\frac{362760551}{1600000000} < 0$, so $\lambda^4 - h_2\lambda^2 + h_1 = 0$ has
     no real roots.
-  - `lemma_saddles_counterexample_alt` provides the analogous counterexample
+  - `Papers.arxiv_2405_18421.lemma_saddles_counterexample_alt` provides the analogous counterexample
     $(m, M, R, k, p_0) = (1, 1, 5, 1, 25)$, $p^* = 1$, $l^* = 3$, $F_L^* = -18$ when both terms of
     $\Delta$ in lines 397–398 are placed over $(l^{*2}m + M(p^* - R)^2)^2$.
-  - `hasRealSaddleEigenvalues_iff_isInSaddleSet_of_disc_nonneg` proves the exact biconditional of
+  - `Papers.arxiv_2405_18421.hasRealSaddleEigenvalues_iff_isInSaddleSet_of_disc_nonneg` proves the exact biconditional of
     Lemma 3.3 under the real-factorization condition $h_2^2 - 4h_1 \ge 0$, and
-    `hasRealSaddleEigenvalues_iff` proves the unconditional characterization over $\mathbb{R}$.
+    `Papers.arxiv_2405_18421.hasRealSaddleEigenvalues_iff` proves the unconditional characterization over $\mathbb{R}$.
 
-### 4. Equation (9) (`\label{eq:nominal}`, `initial_submission.tex:537-548`), Equation (10) (`initial_submission.tex:581-583`), and Corollary 4.1.1 (`initial_submission.tex:572-589`)
+### 4. Equation (9) (`initial_submission.tex:537-548`), Equation (10) (`initial_submission.tex:581-583`), and Corollary 4.1.1 (`initial_submission.tex:572-589`)
 
 - **Source location**: Section 4, Equation (9),
   `initial_submission.tex:537-548`, and Corollary 4.1.1 / Equations (10)–(11),
@@ -152,21 +158,36 @@ Actuation (LaMSA) Systems"*, `arXiv:2405.18421v1` (`initial_submission.tex`).
      In particular, at the Section 5 parameters $(1, 5, 5, 1, 10)$, $(0, 0) \notin S$ under the
      displayed Equation (7) entries (`sim_not_mem_planarSaddleSet_origin`), whereas $(0, 0) \in
      S_{\mathrm{true}}$ under the true Fréchet Jacobian.
+  3. Because the circular latch profile $l^* = \sqrt{R^2 - (R - p^*)^2}$ is real-valued only for
+     $p^* \in [0, 2R]$ (and physically latched for $p^* \in [0, R)$), the planar saddle sets
+     `truePlanarSaddleSet` and `planarSaddleSet` enforce $0 \le p^* \le 2R$, and the Corollary
+     4.1.1 neighborhood inclusions are stated on the physical restriction
+     $V \cap ([0, R) \times \mathbb{R}) \subseteq U \cap S$. Likewise, at $F_L = 0$ where the
+     moving fixed point coalesces to $0$ and vanishes for $F_L > 0$, `movingFixedPointPos` has
+     derivative $0$ (`hasDerivAt_movingFixedPointPos_zero` and left derivative
+     `hasDerivWithinAt_movingFixedPointPos_zero`), and `Bifurcation.IsBifurcationPoint` is proved
+     both for the reduced moving-equilibrium residual `movingEquilibriumResidual`
+     (`isBifurcationPoint_movingEquilibriumResidual_zero`, under all physical parameters
+     $m, M, R, k > 0$, $p_0 > R$ via the physical moving branch) and for the full 1-DoF
+     projectile equilibrium residual `projectileEquilibriumResidual`
+     (`isBifurcationPoint_projectileEquilibriumResidual_zero`), for which $p^* = 0$ is a genuine
+     global trivial branch (`isTrivialBranch_projectileEquilibriumResidual`).
 - **Counterexamples & amended theorems** (`Papers.arxiv_2405_18421.Bifurcation`):
   - `implicit_deriv_quotient_eq_nominal` and `hasDerivAt_movingFixedPointPos` prove that the
     moving fixed-point trajectory genuinely satisfies $\frac{dp^*}{dF_L} = \frac{\Lambda}
     {\Sigma + \Pi}$ with the exact denominator term `nominalPi`.
-  - `corollary_bifurcation_paper_denom_pos_of_Ioo` proves that for $p_0 \in (R, 4R)$,
+  - `Papers.arxiv_2405_18421.corollary_bifurcation_paper_denom_pos_of_Ioo` proves that for $p_0 \in (R, 4R)$,
     $\Sigma(0, 0) + \Pi_{\mathrm{paper}}(0) = m^2(4R - p_0)p_0 R k^2 > 0$, so
     $(0, 0) \notin U_{\mathrm{paper}}$.
-  - `eq10_ne_truePlanarSaddleH1_origin` proves at the Section 5 parameters $(1, 5, 5, 1, 10)$ that
+  - `Papers.arxiv_2405_18421.eq10_ne_truePlanarSaddleH1_origin` proves at the Section 5 parameters $(1, 5, 5, 1, 10)$ that
     `saddleH1OriginFormula` disagrees with both `truePlanarSaddleH1` and `planarSaddleH1` at
     $(0, 0)$, and `sim_not_mem_planarSaddleSet_origin` confirms $(0, 0) \notin S$ for the
     displayed Equation (7) entries while $(0, 0) \in S_{\mathrm{true}}$.
-  - `corollary_bifurcation_trueJacobian` proves Corollary 4.1.1 unconditionally for **all**
+  - `Papers.arxiv_2405_18421.corollary_bifurcation_trueJacobian` proves Corollary 4.1.1 unconditionally for **all**
     physical parameters $m, M, R, k > 0$ and $p_0 > R$ under the true Fréchet Jacobian (producing
-    an open neighborhood $V \subseteq U \cap S_{\mathrm{true}}$ of $(0, 0)$ on which every point
-    has genuine real saddle eigenvalues), while
+    an open neighborhood $V \subseteq \mathbb{R}^2$ of $(0, 0)$ whose physical restriction
+    $V \cap ([0, R) \times \mathbb{R}) \subseteq U \cap S_{\mathrm{true}}$ consists of points
+    with genuine real saddle eigenvalues), while
     `exists_open_nhds_zero_subset_nominalNegDenomSet_inter_saddleSet` and
     `exists_open_nhds_zero_subset_nominalNegDenomSetPaper_inter_saddleSet` record the displayed
     Equation (7) / $\Pi_{\mathrm{paper}}$ versions.
@@ -191,42 +212,16 @@ empirical simulation figures, while the corresponding analytical fixed-point ben
 $(p^*(-15) \approx 4.64383)$, saddle eigenvalue verification, and boundary sensitivity
 characterization ($\Lambda = 0$ at $p^* = R$ or $F_L^* = 0$) are formally proved. Statement
 discrepancies in `arXiv:2405.18421v1` (in Equation (2)/Propositions 3.1–3.2, Equation (7), Lemma
-3.3, Equation (9), Equation (10), and Corollary 4.1.1) are documented below and in
+3.3, Equation (9), Equation (10), and Corollary 4.1.1) are documented in
 `## Formalization Notes` together with compiling counterexamples on genuine LaMSA
 parameters and sharp amended statements.
-
-## Refuted Key Results
-
-- **Lemma 3.3 (`\label{lem:saddles}`, `initial_submission.tex:428-439`, `arXiv:2405.18421v1`)**:
-  As stated without the quadratic discriminant condition $h_2^2 - 4h_1 \ge 0$, the biconditional
-  characterizing saddle equilibria via $S = \{(p^*, F_L^*) \mid h_1 < 0 \vee (h_1 \ge 0 \wedge
-  h_2 > 0)\}$ is refuted by `Papers.arxiv_2405_18421.lemma_saddles_counterexample` and
-  `Papers.arxiv_2405_18421.lemma_saddles_counterexample_alt` (where $h_1 > 0$, $h_2 > 0$, and
-  $h_2^2 - 4h_1 < 0$, so the characteristic polynomial $\lambda^4 - h_2\lambda^2 + h_1 = 0$ has no
-  real roots). See `## Formalization Notes` Section 3 for details and the sharp
-  repaired characterization (`Papers.arxiv_2405_18421.hasRealSaddleEigenvalues_iff` and
-  `Papers.arxiv_2405_18421.hasRealSaddleEigenvalues_iff_isInSaddleSet_of_disc_nonneg`).
-  - *Downstream results not formalized (depend on refuted Lemma 3.3)*: None — under the true
-    Fréchet Jacobian, every moving equilibrium satisfies $h_1 = 0$ and $h_2 > 0$ (so
-    $h_2^2 - 4h_1 = h_2^2 > 0$ holds automatically), and Corollary 4.1.1 holds unconditionally for
-    all physical parameters (`Papers.arxiv_2405_18421.corollary_bifurcation_trueJacobian`).
-- **Displayed algebraic formulas in Equation (7) (`\label{eq:jacobian}`,
-  `initial_submission.tex:389-408`), Equation (9) (`\label{eq:nominal}`,
-  `initial_submission.tex:547`), Corollary 4.1.1 proof sign (`initial_submission.tex:579`), and
-  Equation (10) (`initial_submission.tex:582`, `arXiv:2405.18421v1`)**:
-  Refuted as displayed by `Papers.arxiv_2405_18421.displayed_jacobian_ne_true_jacobian`,
-  `Papers.arxiv_2405_18421.displayed_jacobian_ne_true_jacobian_interior`,
-  `Papers.arxiv_2405_18421.corollary_bifurcation_paper_denom_pos_of_Ioo`, and
-  `Papers.arxiv_2405_18421.eq10_ne_truePlanarSaddleH1_origin`. See
-  `## Formalization Notes` Sections 2 and 4 for the exact Fréchet derivative and
-  amended theorems.
 
 ## Section-to-Module Mapping
 
 | Paper Section (`arXiv:2405.18421v1`) | Lean Module | Main Formalized Results |
 |:--- |:--- |:--- |
 | Section 2: Mathematical Model Description | `Papers.arxiv_2405_18421.Model` | 4D state vector $x = (p, \dot{p}, l, \dot{l}) \in \mathbb{R}^4$ (`mkState`, `projPos`, `projVel`, `latchPos`, `latchVel`), holonomic contact constraint $h(q) = l^2 + (R - p)^2 - R^2$ (Equation (1), `holonomicConstraint`), circular latch profile $l = \sqrt{R^2 - (R - p)^2}$ (`latchPosOfProjPos`), Hookean spring force $F_s = -k(p - p_0)$ (`springForce`), constrained Lagrangian contact force $\tau = n_1 + g_1 F_s + g_2 F_L$ (`activeContactForce` for the displayed formula and `activeContactForceLagrangian` / `latchedVectorFieldLagrangian` for the exact Lagrangian $g_2 = -l/M$ form), latched manifold $\mathrm{M}$ and switching manifold $\partial \mathrm{M}$ (`latchedManifold`, `switchingManifold`), Definitions 1–2 (`IsLatchedMode`, `IsUnlatchedMode`), switched vector field $f(x, F_L)$ (Equation (2), `vectorField`), Remark 1 (`latchPos_bounds_of_holonomicConstraint_eq_zero`, `vectorField_projAccel_at_takeoff`), qualitative design/switching Remarks 2–3, and Remark 5 (`unlatchedVectorField_eq_zero_iff`). |
-| Sections 3.1–3.2: Fixed Points in Latched Mode | `Papers.arxiv_2405_18421.FixedPoints` | Derivation of Equation (3) (`\label{eq:fp}`, `projectile_equilibrium_iff`, `IsMovingLatchedEquilibrium`), Proposition 3.1 and Equation (4) (`latchForce_nonpos_of_movingLatchedEquilibrium`, `latchForce_neg_of_pos_movingLatchedEquilibrium`, `latchForce_nonpos_of_vectorField_eq_zero`, `origin_vectorField_ne_zero_of_ne_zero`, `latchedVectorFieldLagrangian_eq_zero_of_balance`), Corollary 3.1.1 (`\label{col:fp}`, `projPos_eq_zero_of_latchForce_eq_zero`, `projPos_eq_zero_of_isProjectileLatchedEquilibrium_zero`), two-point equilibrium set $E_{F_L^*}$ (Equation (5), `latchedEquilibriumPair`), 4th-degree equilibrium polynomial $D(p^*)$ (Equation (6), `fixedPointQuartic`), and Proposition 3.2 (`\label{prop:fixed}`, `existsUnique_movingLatchedEquilibrium_Ioo`, `latchedEquilibriumPair_subset_latchedManifold`, `projectileLatchedEquilibrium_set_eq_pair`). |
-| Section 3.3: Linearization & Saddle Eigenvalues | `Papers.arxiv_2405_18421.Linearization` | True Fréchet derivatives of `latchedVectorField` and `unlatchedVectorField` (`hasFDerivAt_latchedVectorField`, `fderiv_latchedVectorField_eq_latchedJacobian`, `hasFDerivAt_unlatchedVectorField`), $4 \times 4$ linearized Jacobian matrix $J$ (Equation (7), `latchedJacobian`, `trueJacobianA`/`B`/`Gamma`/`Delta` vs. displayed `jacobianA`/`B`/`Gamma`/`Delta`, `displayed_jacobian_ne_true_jacobian`, `displayed_jacobian_ne_true_jacobian_interior`), biquadratic characteristic polynomial $\lambda^4 - (A + \Delta)\lambda^2 + (A\Delta - B\Gamma)$ (Equation (8), `det_sub_latchedJacobian`, `latchedCharPoly_eq_zero_iff_exists_eigenvector`), Lemma 3.3 (`\label{lem:saddles}`, `hasRealSaddleEigenvalues_iff_isInSaddleSet_of_disc_nonneg`, `hasRealSaddleEigenvalues_iff`, `hasRealSaddleEigenvalues_iff_exists_opposite_eigenvectors`, `trueJacobian_hasRealSaddleEigenvalues_of_movingLatchedEquilibrium`, `lemma_saddles_counterexample`), Remark 4 (`not_hasFourNegEigenvalues`), and Remark 5 (`unlatchedCharPoly_no_real_saddle`). |
-| Section 4: Bifurcations in Contact Latch Model | `Papers.arxiv_2405_18421.Bifurcation` | Definition 3 (`HasBifurcation`, `HasFixedPointVanishingBifurcation`, and canonical `Bifurcation.IsBifurcationPoint` via `isBifurcationPoint_movingEquilibriumResidual_zero`), implicit differentiation of $D(p^*, F_L) = 0$ and genuine differentiability of $p^*(F_L)$ solving the nominal ODE $\frac{dp^*}{dF_L} = \frac{\Lambda}{\Sigma + \Pi}$ (Equation (9), `implicit_deriv_quotient_eq_nominal`, `hasDerivAt_movingFixedPointPos`, `hasDerivAt_movingFixedPointPos_zero`, `continuousOn_movingFixedPointPos`), Proposition 4.1 (`\label{prop:bifurcation}`, `movingFixedPoint_bifurcation`, `movingFixedPointPos_strictAntiOn`, `not_exists_movingLatchedEquilibrium_of_pos`), and Corollary 4.1.1 with Equations (10)–(11) and Remark 6 (`corollary_bifurcation_trueJacobian` unconditionally for all $m, M, R, k > 0$ and $p_0 > R$, plus displayed-entry variants `exists_open_nhds_zero_subset_nominalNegDenomSet_inter_saddleSet`, `exists_open_nhds_zero_subset_nominalNegDenomSetPaper_inter_saddleSet`, `eq10_ne_truePlanarSaddleH1_origin`, `sim_not_mem_planarSaddleSet_origin`, `sim_params_satisfy_eq10_eq11`). |
+| Sections 3.1–3.2: Fixed Points in Latched Mode | `Papers.arxiv_2405_18421.FixedPoints` | Derivation of Equation (3) (`projectile_equilibrium_iff`, `IsMovingLatchedEquilibrium`), Proposition 3.1 and Equation (4) (`latchForce_nonpos_of_movingLatchedEquilibrium`, `latchForce_neg_of_pos_movingLatchedEquilibrium`, `latchForce_nonpos_of_vectorField_eq_zero`, `origin_vectorField_ne_zero_of_ne_zero`, `latchedVectorFieldLagrangian_eq_zero_of_balance`), Corollary 3.1.1 (`projPos_eq_zero_of_latchForce_eq_zero`, `projPos_eq_zero_of_isProjectileLatchedEquilibrium_zero`), two-point equilibrium set $E_{F_L^*}$ (Equation (5), `latchedEquilibriumPair`), 4th-degree equilibrium polynomial $D(p^*)$ (Equation (6), `fixedPointQuartic`), and Proposition 3.2 (`existsUnique_movingLatchedEquilibrium_Ioo`, `latchedEquilibriumPair_subset_latchedManifold`, `projectileLatchedEquilibrium_set_eq_pair`). |
+| Section 3.3: Linearization & Saddle Eigenvalues | `Papers.arxiv_2405_18421.Linearization` | True Fréchet derivatives of `latchedVectorField` and `unlatchedVectorField` (`hasFDerivAt_latchedVectorField`, `fderiv_latchedVectorField_eq_latchedJacobian`, `hasFDerivAt_unlatchedVectorField`), $4 \times 4$ linearized Jacobian matrix $J$ (Equation (7), `latchedJacobian`, `trueJacobianA`/`B`/`Gamma`/`Delta` vs. displayed `jacobianA`/`B`/`Gamma`/`Delta`, `displayed_jacobian_ne_true_jacobian`, `displayed_jacobian_ne_true_jacobian_interior`), biquadratic characteristic polynomial $\lambda^4 - (A + \Delta)\lambda^2 + (A\Delta - B\Gamma)$ (Equation (8), `det_sub_latchedJacobian`, `latchedCharPoly_eq_zero_iff_exists_eigenvector`), Lemma 3.3 (`hasRealSaddleEigenvalues_iff_isInSaddleSet_of_disc_nonneg`, `hasRealSaddleEigenvalues_iff`, `hasRealSaddleEigenvalues_iff_exists_opposite_eigenvectors`, `trueJacobian_hasRealSaddleEigenvalues_of_movingLatchedEquilibrium`, `lemma_saddles_counterexample`), Remark 4 (`not_hasFourNegEigenvalues`), and Remark 5 (`unlatchedCharPoly_no_real_saddle`). |
+| Section 4: Bifurcations in Contact Latch Model | `Papers.arxiv_2405_18421.Bifurcation` | Definition 3 (`HasBifurcation`, `HasFixedPointVanishingBifurcation`, and canonical `Bifurcation.IsBifurcationPoint` via `isBifurcationPoint_movingEquilibriumResidual_zero` and `isBifurcationPoint_projectileEquilibriumResidual_zero`), implicit differentiation of $D(p^*, F_L) = 0$ and genuine differentiability of $p^*(F_L)$ solving the nominal ODE $\frac{dp^*}{dF_L} = \frac{\Lambda}{\Sigma + \Pi}$ (Equation (9), `implicit_deriv_quotient_eq_nominal`, `hasDerivAt_movingFixedPointPos`, `hasDerivAt_movingFixedPointPos_zero`, `hasDerivWithinAt_movingFixedPointPos_zero`, `continuousOn_movingFixedPointPos`), Proposition 4.1 (`movingFixedPoint_bifurcation`, `movingFixedPointPos_strictAntiOn`, `not_exists_movingLatchedEquilibrium_of_pos`), and Corollary 4.1.1 with Equations (10)–(11) and Remark 6 (`corollary_bifurcation_trueJacobian` unconditionally for all $m, M, R, k > 0$ and $p_0 > R$, plus displayed-entry variants `exists_open_nhds_zero_subset_nominalNegDenomSet_inter_saddleSet`, `exists_open_nhds_zero_subset_nominalNegDenomSetPaper_inter_saddleSet`, `eq10_ne_truePlanarSaddleH1_origin`, `sim_not_mem_planarSaddleSet_origin`, `sim_params_satisfy_eq10_eq11`). |
 | Section 5: Numerical Simulations | `Papers.arxiv_2405_18421.Bifurcation` | Verification of the benchmark parameters $(m, M, R, k, p_0) = (1, 5, 5, 1, 10)$ at $F_L = -15$, establishing $4.64382 < p^*(-15) < 4.64384$ (`sim_movingFixedPointPos_at_neg15_bounds`, matching $(p^*, F_L^*) = (4.64383, -15)$ in Figures 2–4), confirming genuine real saddle eigenvalues under both the true Fréchet Jacobian at the exact root $p^*(-15)$ (`sim_trueSaddle_at_neg15`) and the displayed Equation (7) entries at $(4.64383, -15)$ (`sim_saddle_at_neg15`), and verifying minimal sensitivity ($\Lambda = 0$) at the boundary conditions $p^* = R$ and $F_L^* = 0$ (`nominalLambda_eq_zero_iff`). |

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Coghi, "Current fluctuations of a
-   self-interacting diffusion on a ring", arXiv:2406.15561 (v1),
-   https://arxiv.org/abs/2406.15561v1, DOI: https://doi.org/10.1088/1751-8121/ad9788. Original
+   self-interacting diffusion on a ring", arXiv:2406.15561 (v4),
+   https://arxiv.org/abs/2406.15561v4, DOI: https://doi.org/10.1088/1751-8121/ad9788. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Papers.arxiv_2406_15561.FokkerPlanck
 /-!
 # Extended Level 2.5 Large Deviations and Girsanov/Radon–Nikodym Collapse
 
-Formalization of §3.2.1–§3.2.2 (`:439–541`) of `arXiv:2406.15561v1`: multidimensional Markov/SID
+Formalization of §3.2.1–§3.2.2 (`:439–541`) of `arXiv:2406.15561v4`: multidimensional Markov/SID
 level-2.5 current and rate integrand, Onsager–Machlup bridge, Girsanov/Radon–Nikodym algebraic
 collapse, periodic 1D integration by parts, and sign/factor discrepancy disproofs.
 
@@ -52,7 +52,7 @@ collapse, periodic 1D integration by parts, and sign/factor discrepancy disproof
 
 ## Source correspondence & errata
 
-* `SIDRing_JPAResub.tex` (`arXiv:2406.15561v1`):
+* `SIDRing_JPAResub.tex` (`arXiv:2406.15561v4`):
   §3.2.1–§3.2.2 Eqs. (41)–(52) (`:439–541`).
 * Eq. (50) (`:515`): writes `+(1/2) ∇ · F` inside `(1/2)[...]` (coefficient `1/4` vs `1/2`).
 * Eqs. (51)–(52) (`:520`, `:528`): reverse sign on `(F - F̃)·D⁻¹(F + F̃)` and the `:528` analogue.

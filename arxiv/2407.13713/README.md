@@ -1,5 +1,7 @@
 # `arxiv-2407.13713`: Orthogonality of Bilinear Forms and Application to Matrices
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **Saikat Roy, Tanusri Senapati, and Debmalya Sain**, *Orthogonality of bilinear forms and application to matrices* (`main.tex`).
 
 ## Formalization Notes

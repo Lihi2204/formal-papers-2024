@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hans Harder, Feliks Nüske, Friedrich M.
    Philipp, Manuel Schaller, Karl Worthmann, Sebastian Peitz, "Group-Convolutional Extended
-   Dynamic Mode Decomposition", arXiv:2411.00905v2, https://arxiv.org/abs/2411.00905, DOI:
+   Dynamic Mode Decomposition", arXiv:2411.00905v3, https://arxiv.org/abs/2411.00905, DOI:
    https://doi.org/10.1016/j.physd.2025.134725. Original paper copyright (c) 2024-2025 the authors,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ eigenvector construction (`\label{sec:convolutions-and-fourier-transform}`), the
 symmetric spring system and its eight closed-form eigenvalues, and the block-decoupled Fourier
 training problem (`\eqref{eq:convolution-separated-optimization-problem}` in
 `\label{sec:equivariance-edmd}`) of Harder, Nüske, Philipp, Schaller, Worthmann, and Peitz,
-*Group-Convolutional Extended Dynamic Mode Decomposition* (`arXiv:2411.00905v2`).
+*Group-Convolutional Extended Dynamic Mode Decomposition* (`arXiv:2411.00905v3`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ training problem (`\eqref{eq:convolution-separated-optimization-problem}` in
 
 ## Source correspondence
 
-- `convolutional_edmd.tex` (`arXiv:2411.00905v2`):
+- `convolutional_edmd.tex` (`arXiv:2411.00905v3`):
   - `\label{thr:eigenvalues}` & eigenvector construction in
     `\label{sec:convolutions-and-fourier-transform}`: `igftVec`, `gftVecEquiv`,
     `convKernelActLinearMap`, `fourierPadMat`, `fourierPadVec`, `convKernelAct_fourierPadVec`,

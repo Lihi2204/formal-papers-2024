@@ -1,5 +1,7 @@
 # Even Quantum Advice Is Unlikely to Solve `PP` (`arXiv:2403.09994v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete unconditional Lean 4 formalization of **"Even quantum advice is unlikely to solve PP"** by **Justin Yirka** (`arXiv:2403.09994v2`; *Theory of Computing*, Vol. 21 (2025), Article 7, pp. 1–13).
 
 Every definition, lemma, corollary, and theorem of the paper — **Definition 2.1** (`YQP`, `YQP*`), **Definition 2.2** (`APP`), **Lemma 2.3** (acceptance probabilities of uniform quantum circuits as `GapP` ratios), **Lemma 3.1** (`YQP* ⊆ APP` via Marriott–Watrous strong in-place amplification on the maximally mixed state), **Corollary 3.2** (`PP^{YQP*} = PP`), **Theorem 3.3** (conditional Counting Hierarchy collapse `PP ⊆ BQP/qpoly → CH = QMA = YQP* = PP`), and **Theorem 3.4** (unconditional fixed-polynomial quantum-advice circuit lower bound `PP ⊈ QuantumAdviceSIZE(n^k)`) — is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.

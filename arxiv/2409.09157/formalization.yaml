@@ -24,7 +24,8 @@ sources:
     year: 2024
     url: "https://arxiv.org/abs/2409.09157v1"
     source_category: "arxiv"
-    arxiv: "2409.09157v1"
+    arxiv: "2409.09157"
+    arxiv_version: "v1"
     submitted_date: "2024-09-13"
     doi: "10.1016/j.apnum.2024.09.014"
     venue: "Appl. Numer. Math. 207 (2025) 339--347"

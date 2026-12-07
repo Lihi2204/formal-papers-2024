@@ -17,6 +17,10 @@ public import PaperLib.NumberTheory.AlgebraicIntegers.TotallyPositive
 import PaperLib.Algebra.Polynomial.JoukowskyLift
 import PaperLib.NumberTheory.AlgebraicIntegers.PisotSalem
 import PaperLib.NumberTheory.AlgebraicIntegers.SalemTrace
+import Papers.arxiv_2404_03288.FlammangCert17Part2
+import Papers.arxiv_2404_03288.FlammangCert18Part2
+import Papers.arxiv_2404_03288.FlammangCert19Part2
+import Papers.arxiv_2404_03288.FlammangCert20Part2
 
 /-!
 # Theory and Computable Row Certification for Trace `-3` Salem Numbers
@@ -33,12 +37,12 @@ Jean-Marc Sac-Épée, *"Small degree Salem numbers with trace $-3$"*, under stan
    `quarticSalemPoly_isSalem` ($X^4 - n X^3 - (2n+1) X^2 - n X + 1$, $n \ge 1$), and
    `sexticZeroTracePoly_isSalem` ($X^6 - X^4 - 2 X^3 - X^2 + 1$).
 4. **Sections 2.1–2.2 correspondence and root bounds**: `salem_trace_neg_three_forward`,
-   `salem_trace_neg_three_converse`, Table 1 conditional root bounds from
-   `Polynomial.FlammangAuxFunctionHypothesis`, the unconditional Smyth bound
+   `salem_trace_neg_three_converse`, unconditional Table 1 root bounds
+   `table1_deg17_root_interval`–`table1_deg20_root_interval`, the unconditional Smyth bound
    `table1_unconditional_smyth_bound`, and `alternatingSigns_linear_feasibility`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_03288
 
@@ -48,14 +52,14 @@ open Polynomial
 
 /-- Pointwise addition of lowest-to-highest integer coefficient lists without extra trailing
 zeros. -/
-def listAddZ : List ℤ → List ℤ → List ℤ
+@[expose] def listAddZ : List ℤ → List ℤ → List ℤ
   | [], ys => ys
   | xs, [] => xs
   | x :: xs, y :: ys => (x + y) :: listAddZ xs ys
 
 /-- Convolution product of lowest-to-highest integer coefficient lists, returning `[]` whenever
 either factor is empty so list lengths remain tight. -/
-def mulZ : List ℤ → List ℤ → List ℤ
+@[expose] def mulZ : List ℤ → List ℤ → List ℤ
   | [], _ => []
   | _, [] => []
   | x :: xs, y :: ys =>
@@ -63,12 +67,12 @@ def mulZ : List ℤ → List ℤ → List ℤ
     else listAddZ ((y :: ys).map (x * ·)) (0 :: mulZ xs (y :: ys))
 
 /-- Compute the lowest-to-highest coefficient list of `Q.comp (X + C 2)` from `q`. -/
-def shiftPlusTwoZ (q : List ℤ) : List ℤ :=
+@[expose] def shiftPlusTwoZ (q : List ℤ) : List ℤ :=
   q.foldr (fun c acc ↦ listAddZ [c] (mulZ [2, 1] acc)) []
 
 /-- Compute the lowest-to-highest coefficient list of `shiftedReciprocalLift (q.length - 1) Q`
 directly from `q : List ℤ`. -/
-def shiftedLiftList (q : List ℤ) : List ℤ :=
+@[expose] def shiftedLiftList (q : List ℤ) : List ℤ :=
   match shiftPlusTwoZ q with
   | [] => []
   | c₀ :: rest => go [c₀] [1, 0, 1] rest
@@ -80,13 +84,13 @@ where
 
 /-- Reconstruct the full lowest-to-highest palindrome from the descending top half
 `[a_{2d}, ..., a_d]`. -/
-def selfRecipFromDescHalf (half : List ℤ) : List ℤ :=
+@[expose] def selfRecipFromDescHalf (half : List ℤ) : List ℤ :=
   half.dropLast ++ half.reverse
 
 /-- Base computable certification check for a candidate totally positive polynomial `q` of degree
 `d ≥ 2`, rational root separators `seps`, descending half `pHalf`, root upper bound
 `bNum / bDen`, and Salem root approximation `aNum / 10 ^ 10`. -/
-def salemRowCheckBase (q : List ℤ) (seps : List (ℤ × ℤ)) (pHalf : List ℤ)
+@[expose] def salemRowCheckBase (q : List ℤ) (seps : List (ℤ × ℤ)) (pHalf : List ℤ)
     (bNum bDen aNum : ℤ) : Bool :=
   let d := q.length - 1
   let pList := selfRecipFromDescHalf pHalf
@@ -103,13 +107,13 @@ def salemRowCheckBase (q : List ℤ) (seps : List (ℤ × ℤ)) (pHalf : List �
 
 /-- Single-prime computable certification check combining Rabin irreducibility modulo `p` with
 `salemRowCheckBase`. -/
-def salemRowSingleBool (p : ℕ) (q : List ℤ) (seps : List (ℤ × ℤ)) (pHalf : List ℤ)
+@[expose] def salemRowSingleBool (p : ℕ) (q : List ℤ) (seps : List (ℤ × ℤ)) (pHalf : List ℤ)
     (bNum bDen aNum : ℤ) : Bool :=
   rabinIrredBool p (intListMod p q) && salemRowCheckBase q seps pHalf bNum bDen aNum
 
 /-- Two-prime computable certification check combining disjoint factor-degree certificates modulo
 `p₁` and `p₂` with `salemRowCheckBase`. -/
-def salemRowPairBool (p₁ p₂ : ℕ) (q : List ℤ) (seps : List (ℤ × ℤ)) (pHalf : List ℤ)
+@[expose] def salemRowPairBool (p₁ p₂ : ℕ) (q : List ℤ) (seps : List (ℤ × ℤ)) (pHalf : List ℤ)
     (L₁ L₂ : List (List ℕ)) (bNum bDen aNum : ℤ) : Bool :=
   twoPrimeDisjointDegsBool p₁ p₂ q L₁ L₂ && salemRowCheckBase q seps pHalf bNum bDen aNum
 
@@ -791,49 +795,45 @@ private lemma table1_root_interval_aux {d : ℕ} {B : ℝ}
   refine isTotallyPositive_roots_lt_of_flammang hF hQ_mon hQ_deg hQ_tp hQ_irr ?_
   exact (by exact_mod_cast htrace : -(Q.coeff (d - 1) : ℝ) = 2 * (d : ℝ) - 3).le
 
-/-- Table 1 (`d = 17`, trace `31`, interval `(0, 6.69)`): conditional root upper bound from
-V. Flammang's 2016 auxiliary function hypothesis. -/
+/-- Table 1 (`d = 17`, trace `31`, interval `(0, 6.69)`): unconditional root upper bound for
+any monic $\mathbb{Q}$-irreducible totally positive polynomial of degree `17` and trace `31`. -/
 theorem table1_deg17_root_interval
-    (hF : FlammangAuxFunctionHypothesis 17 (2 * (17 : ℝ) - 3) (6.69 : ℝ))
     {Q : ℤ[X]} (hQ_mon : Q.Monic) (hQ_deg : Q.natDegree = 17)
     (htrace : -(Q.coeff 16) = 31)
     (hQ_tp : (Q.map (algebraMap ℤ ℝ)).IsTotallyPositive)
     (hQ_irr : Irreducible (Q.map (Int.castRingHom ℚ))) :
     ∀ r ∈ (Q.map (algebraMap ℤ ℝ)).roots, 0 < r ∧ r < (6.69 : ℝ) :=
-  table1_root_interval_aux hF hQ_mon hQ_deg (by simpa using htrace) hQ_tp hQ_irr
+  table1_root_interval_aux flammang_deg17_hyp hQ_mon hQ_deg (by simpa using htrace) hQ_tp hQ_irr
 
-/-- Table 1 (`d = 18`, trace `33`, interval `(0, 7.11)`): conditional root upper bound from
-V. Flammang's 2016 auxiliary function hypothesis. -/
+/-- Table 1 (`d = 18`, trace `33`, interval `(0, 7.11)`): unconditional root upper bound for
+any monic $\mathbb{Q}$-irreducible totally positive polynomial of degree `18` and trace `33`. -/
 theorem table1_deg18_root_interval
-    (hF : FlammangAuxFunctionHypothesis 18 (2 * (18 : ℝ) - 3) (7.11 : ℝ))
     {Q : ℤ[X]} (hQ_mon : Q.Monic) (hQ_deg : Q.natDegree = 18)
     (htrace : -(Q.coeff 17) = 33)
     (hQ_tp : (Q.map (algebraMap ℤ ℝ)).IsTotallyPositive)
     (hQ_irr : Irreducible (Q.map (Int.castRingHom ℚ))) :
     ∀ r ∈ (Q.map (algebraMap ℤ ℝ)).roots, 0 < r ∧ r < (7.11 : ℝ) :=
-  table1_root_interval_aux hF hQ_mon hQ_deg (by simpa using htrace) hQ_tp hQ_irr
+  table1_root_interval_aux flammang_deg18_hyp hQ_mon hQ_deg (by simpa using htrace) hQ_tp hQ_irr
 
-/-- Table 1 (`d = 19`, trace `35`, interval `(0, 7.50)`): conditional root upper bound from
-V. Flammang's 2016 auxiliary function hypothesis. -/
+/-- Table 1 (`d = 19`, trace `35`, interval `(0, 7.50)`): unconditional root upper bound for
+any monic $\mathbb{Q}$-irreducible totally positive polynomial of degree `19` and trace `35`. -/
 theorem table1_deg19_root_interval
-    (hF : FlammangAuxFunctionHypothesis 19 (2 * (19 : ℝ) - 3) (7.50 : ℝ))
     {Q : ℤ[X]} (hQ_mon : Q.Monic) (hQ_deg : Q.natDegree = 19)
     (htrace : -(Q.coeff 18) = 35)
     (hQ_tp : (Q.map (algebraMap ℤ ℝ)).IsTotallyPositive)
     (hQ_irr : Irreducible (Q.map (Int.castRingHom ℚ))) :
     ∀ r ∈ (Q.map (algebraMap ℤ ℝ)).roots, 0 < r ∧ r < (7.50 : ℝ) :=
-  table1_root_interval_aux hF hQ_mon hQ_deg (by simpa using htrace) hQ_tp hQ_irr
+  table1_root_interval_aux flammang_deg19_hyp hQ_mon hQ_deg (by simpa using htrace) hQ_tp hQ_irr
 
-/-- Table 1 (`d = 20`, trace `37`, interval `(0, 7.86)`): conditional root upper bound from
-V. Flammang's 2016 auxiliary function hypothesis. -/
+/-- Table 1 (`d = 20`, trace `37`, interval `(0, 7.86)`): unconditional root upper bound for
+any monic $\mathbb{Q}$-irreducible totally positive polynomial of degree `20` and trace `37`. -/
 theorem table1_deg20_root_interval
-    (hF : FlammangAuxFunctionHypothesis 20 (2 * (20 : ℝ) - 3) (7.86 : ℝ))
     {Q : ℤ[X]} (hQ_mon : Q.Monic) (hQ_deg : Q.natDegree = 20)
     (htrace : -(Q.coeff 19) = 37)
     (hQ_tp : (Q.map (algebraMap ℤ ℝ)).IsTotallyPositive)
     (hQ_irr : Irreducible (Q.map (Int.castRingHom ℚ))) :
     ∀ r ∈ (Q.map (algebraMap ℤ ℝ)).roots, 0 < r ∧ r < (7.86 : ℝ) :=
-  table1_root_interval_aux hF hQ_mon hQ_deg (by simpa using htrace) hQ_tp hQ_irr
+  table1_root_interval_aux flammang_deg20_hyp hQ_mon hQ_deg (by simpa using htrace) hQ_tp hQ_irr
 
 /-- Unconditional Smyth two-polynomial root upper bound for any monic $\mathbb{Q}$-irreducible
 totally positive polynomial `Q` of degree `d ≥ 2` and trace `2 * d - 3`: every root `r` lies in

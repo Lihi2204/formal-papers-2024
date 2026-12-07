@@ -60,10 +60,10 @@ Whiteland (*$q$-Parikh matrices and $q$-deformed binomial coefficients of words*
   - Monomial lemma for $\sigma_z(z_i \cdots z_j)$ (lines 1175–1187):
     `exists_pow_qBinomial_sigmaZWord_slice`, `qBinomialEval_one_sigmaZWord_slice`,
     `card_subwordEmbedding_sigmaZWord_slice`.
-  - Proposition `\label{prop:extraProperty}` (`\label{eq:extraProperty1}`, lines 1188–1261):
+  - Proposition 4.8 (lines 1188–1261):
     `eq_extraProperty1`, `eq_extraProperty2`,
     `eq_extraProperty1_fintype`, `eq_extraProperty2_fintype`, `not_eq_extraProperty1_without_mem`.
-  - Corollary `\label{cor:new_expression}` (lines 1263–1298): `zSliceMonomialMatrix`,
+  - Corollary 4.9 (lines 1263–1298): `zSliceMonomialMatrix`,
     `zSliceMonomialMatrixInt`, `zSliceMonomialMatrix_diag`, `zSliceMonomialMatrix_of_lt`,
     `zSliceMonomialMatrix_of_lt_idx`, `zSliceMonomialMatrixInt_diag`,
     `zSliceMonomialMatrixInt_of_lt`, `zSliceMonomialMatrixInt_of_lt_idx`,
@@ -79,7 +79,7 @@ Whiteland (*$q$-Parikh matrices and $q$-deformed binomial coefficients of words*
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_05657
 
@@ -127,14 +127,14 @@ def sigmaZ (z : List α) (a : α) : List (Fin z.length) :=
 
 /-- Definitional unfolding of `sigmaZ`. -/
 lemma sigmaZ_def (z : List α) (a : α) :
-    sigmaZ z a = (List.finRange z.length).filter fun i ↦ z[i] = a := rfl
+    sigmaZ z a = (List.finRange z.length).filter fun i ↦ z[i] = a := by rfl
 
 /-- Word extension $\sigma_z(u) = u.\mathrm{flatMap}\ (\sigma_z\ z)$ of the position-encoding
 morphism $\sigma_z$. -/
 def sigmaZWord (z u : List α) : List (Fin z.length) := u.flatMap (sigmaZ z)
 
 /-- Definitional unfolding of `sigmaZWord`. -/
-lemma sigmaZWord_def (z u : List α) : sigmaZWord z u = u.flatMap (sigmaZ z) := rfl
+lemma sigmaZWord_def (z u : List α) : sigmaZWord z u = u.flatMap (sigmaZ z) := by rfl
 
 @[simp, grind =] lemma mem_sigmaZ {z : List α} {a : α} {i : Fin z.length} :
     i ∈ sigmaZ z a ↔ z[i] = a := by simp [sigmaZ_def]
@@ -170,9 +170,9 @@ lemma count_sigmaZ (z : List α) (a : α) (i : Fin z.length) :
     _ = (z.filter (fun b ↦ decide (b = a))).length := by rw [hmap]
     _ = z.count a := by rw [List.count_eq_countP, List.countP_eq_length_filter]; congr 2
 
-@[simp, grind =] lemma sigmaZWord_nil (z : List α) : sigmaZWord z [] = [] := rfl
+@[simp, grind =] lemma sigmaZWord_nil (z : List α) : sigmaZWord z [] = [] := by rfl
 @[simp, grind =] lemma sigmaZWord_cons (z : List α) (a : α) (u : List α) :
-    sigmaZWord z (a :: u) = sigmaZ z a ++ sigmaZWord z u := rfl
+    sigmaZWord z (a :: u) = sigmaZ z a ++ sigmaZWord z u := by rfl
 @[simp, grind =] lemma sigmaZWord_append (z u v : List α) :
     sigmaZWord z (u ++ v) = sigmaZWord z u ++ sigmaZWord z v := by
   simp [sigmaZWord_def, List.flatMap_append]
@@ -714,13 +714,13 @@ lemma zSliceMonomialMatrix_def (z : List α) :
     zSliceMonomialMatrix z = Matrix.of fun i j : Fin (z.length + 1) ↦
       if j < i then 0 else if i = j then 1
       else qBinomial (sigmaZWord z ((z.drop (i : ℕ)).take ((j : ℕ) - (i : ℕ))))
-        (((List.finRange z.length).drop (i : ℕ)).take ((j : ℕ) - (i : ℕ))) := rfl
+        (((List.finRange z.length).drop (i : ℕ)).take ((j : ℕ) - (i : ℕ))) := by rfl
 
 /-- Entrywise formula for `zSliceMonomialMatrix`. -/
 lemma zSliceMonomialMatrix_apply (z : List α) (i j : Fin (z.length + 1)) :
     zSliceMonomialMatrix z i j = if j < i then 0 else if i = j then 1
       else qBinomial (sigmaZWord z ((z.drop (i : ℕ)).take ((j : ℕ) - (i : ℕ))))
-        (((List.finRange z.length).drop (i : ℕ)).take ((j : ℕ) - (i : ℕ))) := rfl
+        (((List.finRange z.length).drop (i : ℕ)).take ((j : ℕ) - (i : ℕ))) := by rfl
 
 @[simp, grind =] lemma zSliceMonomialMatrix_diag (z : List α) (i : Fin (z.length + 1)) :
     zSliceMonomialMatrix z i i = 1 := by simp [zSliceMonomialMatrix_apply]
@@ -740,11 +740,11 @@ noncomputable def zSliceMonomialMatrixInt (z : List α) :
 
 /-- Definitional unfolding of `zSliceMonomialMatrixInt`. -/
 lemma zSliceMonomialMatrixInt_def (z : List α) : zSliceMonomialMatrixInt z =
-    (zSliceMonomialMatrix z).map (Polynomial.mapRingHom (Nat.castRingHom ℤ)) := rfl
+    (zSliceMonomialMatrix z).map (Polynomial.mapRingHom (Nat.castRingHom ℤ)) := by rfl
 
 /-- Entrywise formula for `zSliceMonomialMatrixInt`. -/
 lemma zSliceMonomialMatrixInt_apply (z : List α) (i j : Fin (z.length + 1)) :
-    zSliceMonomialMatrixInt z i j = (zSliceMonomialMatrix z i j).map (Nat.castRingHom ℤ) := rfl
+    zSliceMonomialMatrixInt z i j = (zSliceMonomialMatrix z i j).map (Nat.castRingHom ℤ) := by rfl
 
 @[simp, grind =] lemma zSliceMonomialMatrixInt_diag (z : List α) (i : Fin (z.length + 1)) :
     zSliceMonomialMatrixInt z i i = 1 := by simp [zSliceMonomialMatrixInt_apply]
@@ -946,7 +946,7 @@ theorem cor_new_expression_snd {z u : List α} {r : ℕ}
       have hint : qBinomialInt w.reverse I = qBinomialInt (sigmaZWord z v).reverse I.reverse *
           (qBinomialInt u.reverse v).comp (Polynomial.X ^ r) := by
         simpa only [Polynomial.map_mul, ← qBinomialInt_def, hcm, w, v, I] using h2
-      rw [hint, Polynomial.eval₂_mul]; rfl
+      rw [hint, Polynomial.eval₂_mul, ← qBinomialInvEval_def]
     have hrev_Z : qBinomialInvEval (sigmaZWord z v).reverse I.reverse =
         LaurentPolynomial.T (-(((r : ℤ) - 1) * (len : ℤ) ^ 2)) *
           Polynomial.toLaurent (qBinomialInt (sigmaZWord z v) I) := by
@@ -1183,11 +1183,12 @@ theorem egeciogluMatrix_example_new_expression :
     change qWeightMatrix Polynomial.X 6 i7 j7 * egeciogluMatrix 6 (sigmaZWord benchZ benchU) i j =
       _ at hhad
     have hrhs (f : Fin 7 → Fin 7 → Polynomial ℕ) :
-        (Matrix.of f : Matrix (Fin 7) (Fin 7) (Polynomial ℕ)) i7 j7 = f i7 j7 := rfl
+        (Matrix.of f : Matrix (Fin 7) (Fin 7) (Polynomial ℕ)) i7 j7 = f i7 j7 := by rfl
     rw [hhad, zSliceMonomialMatrix_example, parikhMatrix_example_new_expression, hqW]
     change _ = Polynomial.X ^ triNat ((j : ℕ) - (i : ℕ) - 1) * (Matrix.of _ : Matrix _ _ _) i7 j7
     rw [hrhs]; fin_cases i <;> fin_cases j <;> first | exact absurd hij (by decide) |
-      (dsimp [i7, j7, triNat_def]; simp only []; (repeat rw [two_mul]);
+      (dsimp [i7, j7]; simp only [triNat_def, Nat.reduceAdd, Nat.reduceMul, Nat.reduceDiv];
+       (repeat rw [two_mul]);
        (repeat rw [Polynomial.add_comp]); (repeat rw [Polynomial.pow_comp]);
        (repeat rw [Polynomial.X_comp]); (repeat rw [Polynomial.one_comp]);
        (repeat rw [← pow_mul]); ring)

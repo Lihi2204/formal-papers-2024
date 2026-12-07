@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philippe Malbos, Tanguy Massacrier, Georg
    Struth, "Single-set cubical categories and their formalisation with a proof assistant
-   (extended version)", arXiv:2401.10553 (v1), https://arxiv.org/abs/2401.10553. Original paper
+   (extended version)", arXiv:2401.10553 (v3), https://arxiv.org/abs/2401.10553. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2401_10553.SingleSetCubical
 
 This module proves the structural properties of symmetries, reverse symmetries, iterated
 symmetries, and the fixed-point lattice for single-set cubical categories from Malbos,
-Massacrier, and Struth (`arXiv:2401.10553v1`, Sections 2.2, 4.3, and 4.4):
+Massacrier, and Struth (`arXiv:2401.10553v3`, Sections 2.2, 4.3, and 4.4):
 
 1. **Lattice of Fixed Points** (`SSS:Lattice`): `IsFixedSet`, `HasDimAtMost`, contravariant
    inclusion $\Scal^I \subseteq \Scal^J$ ($I \supseteq J$), and
@@ -42,7 +42,7 @@ Massacrier, and Struth (`arXiv:2401.10553v1`, Sections 2.2, 4.3, and 4.4):
 ## Source correspondence
 
 Compiled source `formal_arXiv_ExtendedVersion_V1.tex`
-(`arXiv:2401.10553v1`, Section 2.2 `\label{SS:SingleSetCubicalCategories}`):
+(`arXiv:2401.10553v3`, Section 2.2 `\label{SS:SingleSetCubicalCategories}`):
 
 - `\label{SSS:Lattice}`: `IsFixedSet`, `isFixedSet_mono`, `HasDimAtMost`, `finite_dim_union`.
 - `\label{L:LemmaInvSymProp0}` (and Section 4.4 `sym_func1`): `face_sym_succ`, `sym_comp_self`,

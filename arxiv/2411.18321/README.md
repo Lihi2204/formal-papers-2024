@@ -1,5 +1,7 @@
 # Learning Optimal Objective Values for MILP (`arXiv:2411.18321`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms of the mathematical models, Branch-and-Bound
 invariants, phase-transition classifiers, bipartite Graph Neural Network (GNN) architecture,
 dynamic solver features, and evaluation metrics from *Learning Optimal Objective Values for MILP*
@@ -31,7 +33,7 @@ by Lara Scavuzzo, Karen Aardal, and Neil Yorke-Smith (`arXiv:2411.18321`).
 - **Title**: *Learning optimal objective values for MILP*
 - **Author(s)**: Lara Scavuzzo, Karen Aardal, Neil Yorke-Smith
 - **Copyright**: Copyright © 2024 Lara Scavuzzo, Karen Aardal, Neil Yorke-Smith (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.18321 (`arXiv:2411.18321`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2411.18321 (`arXiv:2411.18321v1`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

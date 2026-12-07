@@ -55,8 +55,8 @@ private def depth0Fam (p deg : ℕ) (outW : ℕ → ℕ) (hout : ∀ n, outW n �
   hdepth _ := rfl
   hwidth _ := rfl
 
-/-- `0 : (Fin p → ℕ) → ℕ` is in `FAC⁰`. -/
-theorem inFAC0_constZero (p : ℕ) : InFAC0 (fun (_ : Fin p → ℕ) ↦ 0) := by
+/-- `0 : (Fin p → ℕ) → ℕ` is in `FO`-uniform `FAC⁰`. -/
+theorem inFOUniformFAC0_constZero (p : ℕ) : InFOUniformFAC0 (fun (_ : Fin p → ℕ) ↦ 0) := by
   let F : LayeredCircuitFam p :=
     depth0Fam p 0 (fun _ ↦ 0) (fun _ ↦ Nat.zero_le _)
       (fun _ _ ↦ .const false) (fun _ _ ↦ Or.inr ⟨false, rfl⟩)
@@ -70,8 +70,8 @@ theorem inFAC0_constZero (p : ℕ) : InFAC0 (fun (_ : Fin p → ℕ) ↦ 0) := b
       gateLayerIsOr := fun e ↦ e.elim0
       edgeFormula := fun e ↦ e.elim0 }
 
-/-- `1 : (Fin p → ℕ) → ℕ` is in `FAC⁰`. -/
-theorem inFAC0_constOne (p : ℕ) : InFAC0 (fun (_ : Fin p → ℕ) ↦ 1) := by
+/-- `1 : (Fin p → ℕ) → ℕ` is in `FO`-uniform `FAC⁰`. -/
+theorem inFOUniformFAC0_constOne (p : ℕ) : InFOUniformFAC0 (fun (_ : Fin p → ℕ) ↦ 1) := by
   let F : LayeredCircuitFam p :=
     depth0Fam p 0 (fun _ ↦ 1) (fun _ ↦ le_rfl)
       (fun _ _ ↦ .const true) (fun _ _ ↦ Or.inr ⟨true, rfl⟩)
@@ -123,8 +123,8 @@ private theorem eval_not_band (n a pos : ℕ) (g : LayeredGateKind) (hg : ∀ p,
     · simp only [h1, h2, ↓reduceIte, and_false, false_and, false_iff]
       exact hg pos
 
-/-- Projection `v ↦ v i` is in `FAC⁰`. -/
-theorem inFAC0_proj (p : ℕ) (i : Fin p) : InFAC0 (fun v : Fin p → ℕ ↦ v i) := by
+/-- Projection `v ↦ v i` is in `FO`-uniform `FAC⁰`. -/
+theorem inFOUniformFAC0_proj (p : ℕ) (i : Fin p) : InFOUniformFAC0 (fun v : Fin p → ℕ ↦ v i) := by
   let F : LayeredCircuitFam p :=
     depth0Fam p 1 (fun n ↦ n) (fun _ ↦ by simp)
       (fun n a ↦ if a.1 < n then .input (i.1 * n + a.1) else .const false)
@@ -169,8 +169,8 @@ theorem inFAC0_proj (p : ℕ) (i : Fin p) : InFAC0 (fun v : Fin p → ℕ ↦ v 
     have hb := bitOf_le_one (v i) t
     interval_cases bitOf (v i) t <;> simp
 
-/-- `div2 : v ↦ v 0 / 2` is in `FAC⁰`. -/
-theorem inFAC0_div2 : InFAC0 (fun v : Fin 1 → ℕ ↦ div2 (v 0)) := by
+/-- `div2 : v ↦ v 0 / 2` is in `FO`-uniform `FAC⁰`. -/
+theorem inFOUniformFAC0_div2 : InFOUniformFAC0 (fun v : Fin 1 → ℕ ↦ div2 (v 0)) := by
   let F : LayeredCircuitFam 1 :=
     depth0Fam 1 1 (fun n ↦ n) (fun _ ↦ by simp)
       (fun n a ↦ if a.1 + 1 < n then .input (a.1 + 1) else .const false)
@@ -225,8 +225,8 @@ theorem inFAC0_div2 : InFAC0 (fun v : Fin 1 → ℕ ↦ div2 (v 0)) := by
       rw [bitOf_eq_zero_of_ge (by have := hv 0; omega)]
       simp
 
-/-- `sg : v ↦ sgNat (v 0)` is in `FAC⁰`. -/
-theorem inFAC0_sg : InFAC0 (fun v : Fin 1 → ℕ ↦ sgNat (v 0)) := by
+/-- `sg : v ↦ sgNat (v 0)` is in `FO`-uniform `FAC⁰`. -/
+theorem inFOUniformFAC0_sg : InFOUniformFAC0 (fun v : Fin 1 → ℕ ↦ sgNat (v 0)) := by
   let F : LayeredCircuitFam 1 :=
     { depth := 1
       deg := 1
@@ -308,8 +308,8 @@ theorem inFAC0_sg : InFAC0 (fun v : Fin 1 → ℕ ↦ sgNat (v 0)) := by
         simp only [Fin.val_zero, zero_mul, zero_add] at he
         rw [he, bitOf_top_eq_one hpos]; decide
 
-/-- `binLen : v ↦ binLen (v 0)` is in `FAC⁰` (depth 2, width `(n + 2)^2`). -/
-theorem inFAC0_binLen : InFAC0 (fun v : Fin 1 → ℕ ↦ binLen (v 0)) := by
+/-- `binLen : v ↦ binLen (v 0)` is in `FO`-uniform `FAC⁰` (depth 2, width `(n + 2)^2`). -/
+theorem inFOUniformFAC0_binLen : InFOUniformFAC0 (fun v : Fin 1 → ℕ ↦ binLen (v 0)) := by
   let F : LayeredCircuitFam 1 :=
     { depth := 2
       deg := 2
@@ -507,8 +507,9 @@ theorem inFAC0_binLen : InFAC0 (fun v : Fin 1 → ℕ ↦ binLen (v 0)) := by
     simp only [F, htn, ↓reduceDIte] at hout ⊢
     rw [hout, bitOf]
 
-/-- Conditional `v ↦ if v 0 = 0 then v 1 else v 2` is in `FAC⁰` (depth 3, width `(n + 2)^2`). -/
-theorem inFAC0_ifFn : InFAC0 (fun v : Fin 3 → ℕ ↦ if v 0 = 0 then v 1 else v 2) := by
+/-- Conditional `v ↦ if v 0 = 0 then v 1 else v 2` is in `FO`-uniform `FAC⁰`. -/
+theorem inFOUniformFAC0_ifFn :
+    InFOUniformFAC0 (fun v : Fin 3 → ℕ ↦ if v 0 = 0 then v 1 else v 2) := by
   let F : LayeredCircuitFam 3 :=
     { depth := 3
       deg := 2
@@ -928,8 +929,8 @@ theorem inFAC0_ifFn : InFAC0 (fun v : Fin 3 → ℕ ↦ if v 0 = 0 then v 1 else
 
 /-! ### Part 3: Uniform Depth-3 Threshold Circuit for `bcount` in `FTC⁰` -/
 
-/-- `bcount : v ↦ bcount (v 0)` is in `FTC⁰` (depth 3, width `(n + 2)^2`). -/
-theorem inFTC0_bcount : InFTC0 (fun v : Fin 1 → ℕ ↦ bcount (v 0)) := by
+/-- `bcount : v ↦ bcount (v 0)` is in `FO`-uniform `FTC⁰` (depth 3, width `(n + 2)^2`). -/
+theorem inFOUniformFTC0_bcount : InFOUniformFTC0 (fun v : Fin 1 → ℕ ↦ bcount (v 0)) := by
   let F : LayeredCircuitFam 1 :=
     { depth := 3
       deg := 2

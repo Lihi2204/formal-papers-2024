@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Towards verifications of
-   Krylov complexity", arXiv:2403.06391 (v1), https://arxiv.org/abs/2403.06391v1, DOI:
+   Krylov complexity", arXiv:2403.06391 (v2), https://arxiv.org/abs/2403.06391v2, DOI:
    https://doi.org/10.1093/ptep/ptae073. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import PaperLib.RingTheory.HabiroRing.QAnalogue
 # Section 5.2: Affine `q`-Krawtchouk and Dual `q`-Hahn Krylov Moments
 
 Formalizes Section 5.2 (`\label{sec:qKrdHn}`, `main.tex:962-1012`) of Ryu Sasaki, *Towards
-verifications of Krylov complexity* (`arXiv:2403.06391v1`), under standard Lean axioms:
+verifications of Krylov complexity* (`arXiv:2403.06391v2`), under standard Lean axioms:
 
 1. Exact evaluation and positivity of `\norm{\eta}^2 = \sum_{x=0}^N (q^{-x} - 1)^2` and the
    sign erratum in `\eqref{aqK2}` (`main.tex:990`, repeated at `1048` and `1091`).
@@ -41,7 +41,7 @@ verifications of Krylov complexity* (`arXiv:2403.06391v1`), under standard Lean 
 ## Source correspondence
 
 - `main.tex` `\label{sec:qKrdHn}` (`main.tex:962-1012`), equations `\eqref{aqK1}`, `\eqref{aqK2}`,
-  and `\eqref{dqH1}` (`arXiv:2403.06391v1`), plus repeated `\norm{\eta}^2` formulas at
+  and `\eqref{dqH1}` (`arXiv:2403.06391v2`), plus repeated `\norm{\eta}^2` formulas at
   `main.tex:1048` and `main.tex:1091`.
 
 ## Formalization Notes

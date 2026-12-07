@@ -25,7 +25,7 @@ import Mathlib.RingTheory.Polynomial.GaussLemma
 # Quartic Signature `(0, 2)` Bound, Theorem 1.3, and Non-Vacuity Checks
 
 Formalization of Proposition 3.3, Theorem 1.3, and joint intended-domain non-vacuity checks for
-`arXiv:2410.01126v1` (Knapp and Yip, *Upper Bounds on Polynomial Root Separation*).
+`arXiv:2410.01126v2` (Knapp and Yip, *Upper Bounds on Polynomial Root Separation*).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Formalization of Proposition 3.3, Theorem 1.3, and joint intended-domain non-vac
 ## Source correspondence
 
 * `upper_bounds_on_polynomial_root_separation.tex`
-  (`arXiv:2410.01126v1`):
+  (`arXiv:2410.01126v2`):
   - Proposition 3.3 (`\label{quarticSig02Prop}`, lines 237-239, proof lines 355-377):
     `quarticSig02Separation_of_sig_zero_two`, `quarticSig02Separation_of_no_real_roots`,
     `quarticSig02SharpPoly`, `quarticSig02Separation_sharp`.
@@ -266,7 +266,7 @@ theorem quarticSig02Separation_of_no_real_roots {f : ℝ[X]} (hf : f.Monic) (hse
     ((hasSignature_iff f 0 2).mpr ⟨hf.ne_zero, h0, hs2⟩)
 
 /-- The sharp quartic polynomial family `f_t(X) = X^4 + 4 t^4 ∈ ℝ[X]` from Proposition 3.3
-(`arXiv:2410.01126v1`, line 376). -/
+(`arXiv:2410.01126v2`, line 376). -/
 @[expose]
 def quarticSig02SharpPoly (t : ℝ) : ℝ[X] :=
   X ^ 4 + C (4 * t ^ 4)

@@ -1,14 +1,16 @@
-# An Implicit Staggered Algorithm for CPFEM-Based Analysis of Aluminum (`arXiv:2401.15962v1`)
+# An Implicit Staggered Algorithm for CPFEM-Based Analysis of Aluminum (`arXiv:2401.15962v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory, constitutive equations, $[2/2]$ Padé logarithmic
 strain analysis, 3D enhanced assumed strain (EAS) hexahedral patch-test formulation, and Aitken
 dynamic relaxation algorithm from Pedro Areias, Charles dos Santos, Rui Melicio, and Nuno
 Silvestre, *An implicit staggered algorithm for CPFEM-based analysis of aluminum*
-(`arXiv:2401.15962v1`).
+(`arXiv:2401.15962v2`).
 
 ## Formalization Notes
 
-Anchored to `main_preprint.tex` (`arXiv:2401.15962v1`, dated
+Anchored to `main_preprint.tex` (`arXiv:2401.15962v2`, dated
 2024-01-29). All items below refer exclusively to compiled text before `\end{document}` and are
 backed by compiling Lean 4 results and counterexamples in
 `Papers/arxiv_2401_15962/ErrataCounterexamples.lean`,
@@ -17,7 +19,7 @@ backed by compiling Lean 4 results and counterexamples in
 
 ### 1. Per-system trial shear stress sign under multi-slip interaction (Section 3, below Eq. (17))
 
-- **Source location (`arXiv:2401.15962v1`)**: `main_preprint.tex`, Section 3, line 412,
+- **Source location (`arXiv:2401.15962v2`)**: `main_preprint.tex`, Section 3, line 412,
   immediately below Eq. (17):
   *"Trial $\tau_\alpha^\star$ is such that $\tau_\alpha^\star \Delta\gamma_{s+1}^\alpha \ge 0$,
   without sum on $\alpha$."*
@@ -59,7 +61,7 @@ backed by compiling Lean 4 results and counterexamples in
 
 ### 2. Sign typo in the 1D closed-form Padé error formula (Section 3, Eq. (35))
 
-- **Source location (`arXiv:2401.15962v1`)**: `main_preprint.tex`, Section 3, Eq. (35),
+- **Source location (`arXiv:2401.15962v2`)**: `main_preprint.tex`, Section 3, Eq. (35),
   line 544:
   $$E_{[m,n]\log}^{1D} = \frac{1}{2}\left|[m/n]_{\log}(2\boldsymbol{E}) - \log[1 + 2\boldsymbol{E}]\right|.$$
 - **Note**: In Eq. (30) and Eq. (34),
@@ -87,7 +89,7 @@ backed by compiling Lean 4 results and counterexamples in
 
 ### 3. Left-hand side print typo in the incompressible Hencky strain identity (Section 3, Eq. (36))
 
-- **Source location (`arXiv:2401.15962v1`)**: `main_preprint.tex`, Section 3, Eq. (36):
+- **Source location (`arXiv:2401.15962v2`)**: `main_preprint.tex`, Section 3, Eq. (36):
   the left-hand side is printed as $\frac{1}{2}\log[-2\boldsymbol{E}]$, while the right-hand side is
   $\frac{1}{2}\operatorname{diag}(\log[2E_1 + 1], \log[2E_2 + 1], -\log[1 + 2E_1 + 2E_2 + 4E_1 E_2])$.
 - **Note**: By Eq. (2) and the incompressibility relation Eq. (37), the Hencky strain is
@@ -106,7 +108,7 @@ backed by compiling Lean 4 results and counterexamples in
 
 ### 4. Unclipped Aitken weight range and Algorithm 1 stopping index (Section 5, Eqs. (48)–(50), Algorithm 1)
 
-- **Source location (`arXiv:2401.15962v1`)**: `main_preprint.tex`, Section 5, text below Eq. (48)
+- **Source location (`arXiv:2401.15962v2`)**: `main_preprint.tex`, Section 5, text below Eq. (48)
   states $\omega_i \in ]0, 2[$, while Eq. (50) and Algorithm 1 step 7.4 define the unclipped Aitken
   update $\omega_i = \omega_{i-1}\bigl[1 + \frac{(\boldsymbol{r}_{i-1}-\boldsymbol{r}_i)\cdot\boldsymbol{r}_i}{(\boldsymbol{r}_{i-1}-\boldsymbol{r}_i)\cdot(\boldsymbol{r}_{i-1}-\boldsymbol{r}_i)}\bigr]$.
   Additionally, the loop header at Algorithm 1 step 7 (line 860) writes
@@ -135,7 +137,7 @@ backed by compiling Lean 4 results and counterexamples in
 - **Copyright**: Copyright © 2024 Pedro Areias, Charles dos Santos, Rui Melicio, and Nuno
   Silvestre (retained under the Creative Commons Attribution 4.0 International License)
 - **Source**: [https://arxiv.org/abs/2401.15962](https://arxiv.org/abs/2401.15962)
-  (`arXiv:2401.15962v1`, dated 2024-01-29; compiled LaTeX source
+  (`arXiv:2401.15962v2`, dated 2024-01-29; compiled LaTeX source
   `main_preprint.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
@@ -155,7 +157,7 @@ backed by compiling Lean 4 results and counterexamples in
 ## Scope
 
 - **Formalized scope**: Covers the mathematical formulation and analytical properties in
-  Sections 2–5 of `arXiv:2401.15962v1`:
+  Sections 2–5 of `arXiv:2401.15962v2`:
   1. FCC single-crystal slip geometry, Voigt stress/strain isomorphism, $\mathrm{SO}(3)$
      orientation rotations, cubic elasticity positive definiteness (Born criteria) and compliance
      inverse, visco-plastic flow law, and Kröner–Lee elastic update (Section 2 and Section 3).

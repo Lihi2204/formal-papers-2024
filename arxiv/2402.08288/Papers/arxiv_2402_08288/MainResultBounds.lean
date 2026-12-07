@@ -33,7 +33,7 @@ and cross-correlation chaining) and the weighted PSD projection for Theorem `thm
 (`main.tex:212-222`) of `arXiv:2402.08288`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_08288
 

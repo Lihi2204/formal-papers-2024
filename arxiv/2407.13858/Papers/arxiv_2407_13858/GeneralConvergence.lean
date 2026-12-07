@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Aamir Sohail, Mohsen Heidari, S.
    Sandeep Pradhan, "Quantum Natural Stochastic Pairwise Coordinate Descent", arXiv:2407.13858
-   (v1), https://arxiv.org/abs/2407.13858v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2407.13858v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -34,7 +34,7 @@ import Mathlib.Topology.Order.Compact
 
 This module formalizes the general-loss convergence theory and global Assumption 2 obstruction for
 Theorem 3 (`thm:2QNCDconv`) of Sohail, Heidari, and Pradhan, *Quantum Natural Stochastic Pairwise
-Coordinate Descent* (`arXiv:2407.13858v1`):
+Coordinate Descent* (`arXiv:2407.13858v2`):
 
 1. **General-loss Theorem 3 (`general_twoQnscd_convergence_on` and
    `general_twoQnscd_convergence`)**: formalizes the stochastic 2-QNSCD trajectory process for an
@@ -106,8 +106,7 @@ lemma genStepSampleProb_apply {d L : ℕ} {χ Ωg : Type*} [Fintype χ]
         ((Fintype.card (Coord d L) : ℝ) * ((Fintype.card (Coord d L) : ℝ) - 1))⁻¹ *
           qfimSampleProb C θ E (orderedPair i j).1 (orderedPair i j).2 xs ω *
           Pg θ i g₁ * Pg θ j g₂
-      else 0 := by
-  unfold genStepSampleProb; rfl
+      else 0 := by rfl
 
 lemma genStepSampleProb_nonneg {d L : ℕ} {χ Ωg : Type*} [Fintype χ]
     (C : LayeredPQC d L) (E : PureEnsemble χ (QubitIdx d))
@@ -252,8 +251,7 @@ lemma genQnscdPathProb_zero {d L : ℕ} {χ Ωg : Type*} [Fintype χ]
     (Gg : (Coord d L → ℝ) → Coord d L → Ωg → ℝ)
     (β η : ℝ) (θ₀ : Coord d L → ℝ)
     (path : Fin 0 → GenStepSample d L χ Ωg) :
-    genQnscdPathProb C E Pg Gg β η θ₀ path = 1 := by
-  simp only [genQnscdPathProb]
+    genQnscdPathProb C E Pg Gg β η θ₀ path = 1 := by rfl
 
 lemma genQnscdPathProb_succ {d L : ℕ} {χ Ωg : Type*} [Fintype χ]
     (C : LayeredPQC d L) (E : PureEnsemble χ (QubitIdx d))
@@ -264,8 +262,7 @@ lemma genQnscdPathProb_succ {d L : ℕ} {χ Ωg : Type*} [Fintype χ]
     genQnscdPathProb C E Pg Gg β η θ₀ path =
       genQnscdPathProb C E Pg Gg β η θ₀ (Fin.init path) *
         genStepSampleProb C E Pg (genQnscdPathState Gg β η θ₀ (Fin.init path))
-          (path (Fin.last t)) := by
-  simp only [genQnscdPathProb]
+          (path (Fin.last t)) := by rfl
 
 lemma genQnscdPathProb_nonneg {d L : ℕ} {χ Ωg : Type*} [Fintype χ]
     (C : LayeredPQC d L) (E : PureEnsemble χ (QubitIdx d))
@@ -296,8 +293,7 @@ lemma genQnscdExpectation_def {d L : ℕ} {χ Ωg : Type*} [Fintype χ] [Fintype
     (f : (Coord d L → ℝ) → ℝ) :
     genQnscdExpectation C E Pg Gg β η θ₀ t f =
       ∑ path : Fin t → GenStepSample d L χ Ωg,
-        genQnscdPathProb C E Pg Gg β η θ₀ path * f (genQnscdPathState Gg β η θ₀ path) := by
-  unfold genQnscdExpectation; rfl
+        genQnscdPathProb C E Pg Gg β η θ₀ path * f (genQnscdPathState Gg β η θ₀ path) := by rfl
 
 @[simp]
 lemma genQnscdExpectation_zero {d L : ℕ} {χ Ωg : Type*} [Fintype χ] [Fintype Ωg]
@@ -306,7 +302,7 @@ lemma genQnscdExpectation_zero {d L : ℕ} {χ Ωg : Type*} [Fintype χ] [Fintyp
     (Gg : (Coord d L → ℝ) → Coord d L → Ωg → ℝ)
     (β η : ℝ) (θ₀ : Coord d L → ℝ) (f : (Coord d L → ℝ) → ℝ) :
     genQnscdExpectation C E Pg Gg β η θ₀ 0 f = f θ₀ := by
-  simp [genQnscdExpectation, genQnscdPathProb, genQnscdPathState]
+  simp [genQnscdExpectation_def C E, genQnscdPathProb_zero C E, genQnscdPathState]
 
 private lemma sum_pi_fin_succ_gen {α : Type*} [Fintype α] (k : ℕ) (F : (Fin (k + 1) → α) → ℝ) :
     ∑ path : Fin (k + 1) → α, F path =
@@ -329,7 +325,7 @@ theorem genQnscdExpectation_succ {d L : ℕ} {χ Ωg : Type*} [Fintype χ] [Fint
       genQnscdExpectation C E Pg Gg β η θ₀ t
         (fun θ ↦ ∑ s : GenStepSample d L χ Ωg,
           genStepSampleProb C E Pg θ s * f (genQnscdStep Gg β η θ s)) := by
-  rw [genQnscdExpectation, genQnscdExpectation, sum_pi_fin_succ_gen]
+  rw [genQnscdExpectation_def C E, genQnscdExpectation_def C E, sum_pi_fin_succ_gen]
   refine Finset.sum_congr rfl fun prev _ ↦ ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun last _ ↦ ?_
@@ -388,7 +384,7 @@ lemma genQnscdExpectation_add {d L : ℕ} {χ Ωg : Type*} [Fintype χ] [Fintype
     genQnscdExpectation C E Pg Gg β η θ₀ t (fun θ ↦ f θ + g θ) =
       genQnscdExpectation C E Pg Gg β η θ₀ t f +
         genQnscdExpectation C E Pg Gg β η θ₀ t g := by
-  simp only [genQnscdExpectation, mul_add, Finset.sum_add_distrib]
+  simp only [genQnscdExpectation_def C E, mul_add, Finset.sum_add_distrib]
 
 lemma genQnscdExpectation_const_mul {d L : ℕ} {χ Ωg : Type*} [Fintype χ] [Fintype Ωg]
     (C : LayeredPQC d L) (E : PureEnsemble χ (QubitIdx d))
@@ -397,7 +393,7 @@ lemma genQnscdExpectation_const_mul {d L : ℕ} {χ Ωg : Type*} [Fintype χ] [F
     (β η : ℝ) (θ₀ : Coord d L → ℝ) (t : ℕ) (a : ℝ) (f : (Coord d L → ℝ) → ℝ) :
     genQnscdExpectation C E Pg Gg β η θ₀ t (fun θ ↦ a * f θ) =
       a * genQnscdExpectation C E Pg Gg β η θ₀ t f := by
-  simp only [genQnscdExpectation, Finset.mul_sum]
+  simp only [genQnscdExpectation_def C E, Finset.mul_sum]
   refine Finset.sum_congr rfl fun _ _ ↦ by ring
 
 lemma genQnscdExpectation_const {d L : ℕ} {χ Ωg : Type*} [Fintype χ] [Fintype Ωg]
@@ -470,8 +466,7 @@ lemma genReachable_mem_iff {d L : ℕ} {χ Ωg : Type*} [Fintype χ]
     θ ∈ genReachable C E Pg Gg β η θ₀ ↔
       ∃ (t : ℕ) (path : Fin t → GenStepSample d L χ Ωg),
         0 < genQnscdPathProb C E Pg Gg β η θ₀ path ∧
-          θ = genQnscdPathState Gg β η θ₀ path := by
-  unfold genReachable; rfl
+          θ = genQnscdPathState Gg β η θ₀ path := by rfl
 
 lemma genAlphaSqOn_nonneg {d L : ℕ} {χ Ωg : Type*} [Fintype χ] [Fintype Ωg]
     (hc : 2 < Fintype.card (Coord d L))

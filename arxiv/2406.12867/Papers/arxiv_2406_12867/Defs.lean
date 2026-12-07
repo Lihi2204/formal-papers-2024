@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhengtang Tan, Shouchuan Zhang,
-   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank $3$ and Rank $2$",
+   "Classification of quasi-affine Generalized Dynkin Diagrams with Rank 3 and Rank 2",
    arXiv:2406.12867 (v1), https://arxiv.org/abs/2406.12867. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,9 +17,8 @@ public import PaperLib.RepresentationTheory.NicholsAlgebra.HeckenbergerClassific
 Shared canonical carriers, diagram constructors, simple-chain notions, classical/exceptional/
 quasi-affine predicates, rank-2 order triples, and Heckenberger Table A1/A2/C predicates for
 Zhengtang Tan and Shouchuan Zhang, *"Classification of quasi-affine Generalized Dynkin Diagrams
-with Rank $3$ and Rank $2$"* (`arXiv:2406.12867v1`), Section 0 (`Introduction and Preliminaries`,
-`main.tex` L54–190) and downstream shards `p1` (Section 1), `p2` (Section 2), and `p3`
-(Sections 3–4).
+with Rank 3 and Rank 2"* (`arXiv:2406.12867v1`), Section 1 (`Introduction and Preliminaries`,
+`main.tex` L54–190) and Sections 2–5.
 -/
 
 public section
@@ -155,7 +154,7 @@ theorem isLabelledChainGDD_iff {K : Type*} [CommRing K] {n : ℕ} {D : GDD n K} 
   rfl
 
 /-- Local simple-chain condition at vertex `k : Fin n` (`n ≥ 2`), formalizing equations `(1)`,
-`(2)`, and `(3)` (`\label{ppe1}`, `\label{ppe2}`, `\label{ppe3}`) of `main.tex` L81–89. -/
+`(2)`, and `(3)` of Section 1 (`main.tex` L81–89). -/
 def SimpleChainCondAt {K : Type*} [CommRing K] {n : ℕ} (hn : 2 ≤ n)
     (D : GDD n K) (k : Fin n) : Prop :=
   SimpleChainVertexCond hn D k
@@ -227,8 +226,8 @@ theorem simpleChainFailsAt1_def {K : Type*} [CommRing K] (D : GDD 2 K) :
     SimpleChainFailsAt1 D = ¬ SimpleChainCondAt (by decide : 2 ≤ 2) D 1 := by
   rfl
 
-/-- Rank-2 GDD having two places where simple chain conditions fail (`Lemma 3.2` and
-`Mainrank2 (ii)`, `main.tex` L166891, L167764). -/
+/-- Rank-2 GDD having two places where simple chain conditions fail (Section 4, Lemma 4.2 and
+Theorem 4.3 `(ii)`). -/
 def HasTwoSimpleChainFailures {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
   SimpleChainFailsAt0 D ∧ SimpleChainFailsAt1 D
 
@@ -237,8 +236,8 @@ theorem hasTwoSimpleChainFailures_iff {K : Type*} [CommRing K] {D : GDD 2 K} :
     HasTwoSimpleChainFailures D ↔ SimpleChainFailsAt0 D ∧ SimpleChainFailsAt1 D := by
   rfl
 
-/-- Rank-2 GDD having exactly one place where the simple chain condition fails (`Mainrank2 (iii)`
-and `Remark`, `main.tex` L167767, L167783). -/
+/-- Rank-2 GDD having exactly one place where the simple chain condition fails (Section 4,
+Theorem 4.3 `(iii)` and Remark). -/
 def HasOneSimpleChainFailure {K : Type*} [CommRing K] (D : GDD 2 K) : Prop :=
   (SimpleChainFailsAt0 D ∧ ¬ SimpleChainFailsAt1 D) ∨
     (¬ SimpleChainFailsAt0 D ∧ SimpleChainFailsAt1 D)
@@ -273,7 +272,7 @@ theorem isTableCGDD_iff {K : Type*} [CommRing K] {m : ℕ} {E : GDD m K} :
 
 /-- Classical GDD (`main.tex` L164–165): `D` is connected and isomorphic to an induced sub-GDD of
 an arithmetic GDD in Rows 1–10 of Heckenberger's Table C. (Defined directly from Table C without
-referencing Types 1–7, so `Lemma 1.1` / `mainlemma` in Section 1 is a genuine theorem.) -/
+referencing Types 1–7, so Lemma 2.1 in Section 2 is a genuine theorem.) -/
 def IsClassicalGDD {K : Type*} [CommRing K] {n : ℕ} (D : GDD n K) : Prop :=
   IsHeckenbergerClassical D
 
@@ -291,9 +290,9 @@ theorem isExceptionalGDD_iff {K : Type*} [CommRing K] {n : ℕ} {D : GDD n K} :
     IsExceptionalGDD D ↔ D.IsConnected ∧ ¬ IsClassicalGDD D := by
   rfl
 
-/-- Classical Type 1–7 predicates (`main.tex` L195–413, Section 1 `Lemma 1.1`). Note that in
+/-- Classical Type 1–7 predicates (`main.tex` L195–413, Section 2, Lemma 2.1). Note that in
 Type 4 (`main.tex` L320), `q` must be a primitive cube root of unity (`IsPrimRoot 3 q`, i.e.,
-`q^3 = 1 ∧ q ≠ 1`, matching Rows 5–6 of Heckenberger's Table C and `main.tex` L183, L167768). -/
+`q^3 = 1 ∧ q ≠ 1`, matching Rows 5–6 of Heckenberger's Table C and `main.tex` L183). -/
 def IsClassicalType1GDD {K : Type*} [CommRing K] {n : ℕ} (D : GDD n K) : Prop :=
   IsClassicalType1 D
 
@@ -301,7 +300,7 @@ def IsClassicalType1GDD {K : Type*} [CommRing K] {n : ℕ} (D : GDD n K) : Prop 
 theorem isClassicalType1GDD_iff {K : Type*} [CommRing K] {n : ℕ} {D : GDD n K} :
     IsClassicalType1GDD D ↔ IsClassicalType1 D := by rfl
 
-/-- Classical rank-`n` GDD of Type 2 in Lemma 1.1 (`main.tex` L306–310). -/
+/-- Classical rank-`n` GDD of Type 2 in Lemma 2.1 (`main.tex` L306–310). -/
 def IsClassicalType2GDD {K : Type*} [CommRing K] {n : ℕ} (D : GDD n K) : Prop :=
   IsClassicalType2 D
 
@@ -309,7 +308,7 @@ def IsClassicalType2GDD {K : Type*} [CommRing K] {n : ℕ} (D : GDD n K) : Prop 
 theorem isClassicalType2GDD_iff {K : Type*} [CommRing K] {n : ℕ} {D : GDD n K} :
     IsClassicalType2GDD D ↔ IsClassicalType2 D := by rfl
 
-/-- Classical rank-`n` GDD of Type 3 in Lemma 1.1 (`main.tex` L311–315). -/
+/-- Classical rank-`n` GDD of Type 3 in Lemma 2.1 (`main.tex` L311–315). -/
 def IsClassicalType3GDD {K : Type*} [CommRing K] {n : ℕ} (D : GDD n K) : Prop :=
   IsClassicalType3 D
 
@@ -317,7 +316,7 @@ def IsClassicalType3GDD {K : Type*} [CommRing K] {n : ℕ} (D : GDD n K) : Prop 
 theorem isClassicalType3GDD_iff {K : Type*} [CommRing K] {n : ℕ} {D : GDD n K} :
     IsClassicalType3GDD D ↔ IsClassicalType3 D := by rfl
 
-/-- Classical rank-`n` GDD of Type 4 in Lemma 1.1 (`main.tex` L316–321). -/
+/-- Classical rank-`n` GDD of Type 4 in Lemma 2.1 (`main.tex` L316–321). -/
 def IsClassicalType4GDD {K : Type*} [CommRing K] {n : ℕ} (D : GDD n K) : Prop :=
   IsClassicalType4 D
 
@@ -325,7 +324,7 @@ def IsClassicalType4GDD {K : Type*} [CommRing K] {n : ℕ} (D : GDD n K) : Prop 
 theorem isClassicalType4GDD_iff {K : Type*} [CommRing K] {n : ℕ} {D : GDD n K} :
     IsClassicalType4GDD D ↔ IsClassicalType4 D := by rfl
 
-/-- Classical rank-`n` GDD of Type 5 in Lemma 1.1 (`main.tex` L322–329). -/
+/-- Classical rank-`n` GDD of Type 5 in Lemma 2.1 (`main.tex` L322–329). -/
 def IsClassicalType5GDD {K : Type*} [CommRing K] {n : ℕ} (D : GDD n K) : Prop :=
   IsClassicalType5 D
 
@@ -333,7 +332,7 @@ def IsClassicalType5GDD {K : Type*} [CommRing K] {n : ℕ} (D : GDD n K) : Prop 
 theorem isClassicalType5GDD_iff {K : Type*} [CommRing K] {n : ℕ} {D : GDD n K} :
     IsClassicalType5GDD D ↔ IsClassicalType5 D := by rfl
 
-/-- Classical rank-`n` GDD of Type 6 in Lemma 1.1 (`main.tex` L330–337). -/
+/-- Classical rank-`n` GDD of Type 6 in Lemma 2.1 (`main.tex` L330–337). -/
 def IsClassicalType6GDD {K : Type*} [CommRing K] {n : ℕ} (D : GDD n K) : Prop :=
   IsClassicalType6 D
 
@@ -341,7 +340,7 @@ def IsClassicalType6GDD {K : Type*} [CommRing K] {n : ℕ} (D : GDD n K) : Prop 
 theorem isClassicalType6GDD_iff {K : Type*} [CommRing K] {n : ℕ} {D : GDD n K} :
     IsClassicalType6GDD D ↔ IsClassicalType6 D := by rfl
 
-/-- Classical rank-`n` GDD of Type 7 in Lemma 1.1 (`main.tex` L338–345). -/
+/-- Classical rank-`n` GDD of Type 7 in Lemma 2.1 (`main.tex` L338–345). -/
 def IsClassicalType7GDD {K : Type*} [CommRing K] {n : ℕ} (D : GDD n K) : Prop :=
   IsClassicalType7 D
 
@@ -349,7 +348,7 @@ def IsClassicalType7GDD {K : Type*} [CommRing K] {n : ℕ} (D : GDD n K) : Prop 
 theorem isClassicalType7GDD_iff {K : Type*} [CommRing K] {n : ℕ} {D : GDD n K} :
     IsClassicalType7GDD D ↔ IsClassicalType7 D := by rfl
 
-/-- Disjunction of Classical Types 1 through 7 in Lemma 1.1 (`main.tex` L297–345). -/
+/-- Disjunction of Classical Types 1 through 7 in Lemma 2.1 (`main.tex` L297–345). -/
 def IsClassicalType1To7GDD {K : Type*} [CommRing K] {n : ℕ} (D : GDD n K) : Prop :=
   IsClassicalType1To7 D
 

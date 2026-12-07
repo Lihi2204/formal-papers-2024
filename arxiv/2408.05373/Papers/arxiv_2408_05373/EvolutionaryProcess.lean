@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: The Anh Han, Manh Hong Duong, and Matjaz Perc,
 "Evolutionary mechanisms that promote cooperation may not promote social welfare",
-arXiv:2408.05373 (v1), https://arxiv.org/abs/2408.05373 (J. R. Soc. Interface 21, 20240547, 2024,
+arXiv:2408.05373 (v2), https://arxiv.org/abs/2408.05373 (J. R. Soc. Interface 21, 20240547, 2024,
 DOI 10.1098/rsif.2024.0547). Original paper copyright (c) 2024 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5
 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical models,
@@ -20,7 +20,7 @@ public import Mathlib.Data.Sym.Card
 This module formalizes the finite-population state space $\Delta^m_N$, stars-and-bars state count,
 Fermi imitation probability $P_{A,B}$, well-mixed pairwise fitness $f_i(\mathbf{n})$, state total
 payoff $SW(\mathbf{n})$, and evolutionary Markov chain transition matrix
-$\omega_{\mathbf{n}, \mathbf{n}'}$ from Section 2.2 of Han, Duong, and Perc (`arXiv:2408.05373v1`):
+$\omega_{\mathbf{n}, \mathbf{n}'}$ from Section 2.2 of Han, Duong, and Perc (`arXiv:2408.05373v2`):
 
 - **Population state space (`PopulationState m N`)**: configurations
   $\mathbf{n} = (n_0, \dots, n_{m-1}) \in (\mathrm{Fin}\,(N + 1))^m$ with $\sum_i n_i = N$,
@@ -56,11 +56,11 @@ $\omega_{\mathbf{n}, \mathbf{n}'}$ from Section 2.2 of Han, Duong, and Perc (`ar
 
 ## Source correspondence
 
-Anchored to `revised1_-_clean.tex` (`arXiv:2408.05373v1`),
+Anchored to `revised1_-_clean.tex` (`arXiv:2408.05373v2`),
 Section 2.2 (*Evolutionary processes*, Equations (1)–(4), lines 203–238).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_05373
 
@@ -220,7 +220,7 @@ lemma popStep_sum_eq {m N : ℕ} (n : PopulationState m N) (i j : Fin m) (hij : 
 
 /-- Single-individual transition replacing one `i`-strategist by one `j`-strategist (`i ≠ j`) in
 population state `n`. -/
-def popStep {m N : ℕ} (n : PopulationState m N) (i j : Fin m) (hij : i ≠ j)
+@[expose] def popStep {m N : ℕ} (n : PopulationState m N) (i j : Fin m) (hij : i ≠ j)
     (hi : 1 ≤ (n.1 i : ℕ)) : PopulationState m N :=
   Subtype.mk
     (fun k ↦ ⟨if k = i then (n.1 i : ℕ) - 1 else if k = j then (n.1 j : ℕ) + 1 else (n.1 k : ℕ),
@@ -293,7 +293,7 @@ noncomputable def fermiProb (β fA fB : ℝ) : ℝ :=
 
 /-- Definitional equality for `fermiProb`. -/
 theorem fermiProb_def (β fA fB : ℝ) :
-    fermiProb β fA fB = (1 + Real.exp (β * (fA - fB)))⁻¹ :=
+    fermiProb β fA fB = (1 + Real.exp (β * (fA - fB)))⁻¹ := by
   rfl
 
 /-- `fermiProb β fA fB` is strictly positive for all real parameters. -/
@@ -398,7 +398,7 @@ theorem pairwiseFitness_def {m N : ℕ} (A : Matrix (Fin m) (Fin m) ℝ)
     (n : PopulationState m N) (i : Fin m) :
     pairwiseFitness A n i =
       ((((n.1 i : ℕ) - 1 : ℕ) : ℝ) * A i i +
-        ∑ k ∈ Finset.univ.erase i, ((n.1 k : ℕ) : ℝ) * A i k) / ((N : ℝ) - 1) :=
+        ∑ k ∈ Finset.univ.erase i, ((n.1 k : ℕ) : ℝ) * A i k) / ((N : ℝ) - 1) := by
   rfl
 
 /-- Total population payoff $SW(\mathbf{n}) = \sum_{i=1}^m n_i f_i(\mathbf{n})$ in state
@@ -410,7 +410,7 @@ noncomputable def stateTotalPayoff {m N : ℕ} (f : PopulationState m N → Fin 
 /-- Definitional equality for `stateTotalPayoff`. -/
 theorem stateTotalPayoff_def {m N : ℕ} (f : PopulationState m N → Fin m → ℝ)
     (n : PopulationState m N) :
-    stateTotalPayoff f n = ∑ i : Fin m, ((n.1 i : ℕ) : ℝ) * f n i :=
+    stateTotalPayoff f n = ∑ i : Fin m, ((n.1 i : ℕ) : ℝ) * f n i := by
   rfl
 
 /-- Total population payoff $SW(\mathbf{n})$ induced by a pairwise payoff matrix `A`. -/
@@ -421,7 +421,7 @@ noncomputable def matrixStateTotalPayoff {m N : ℕ} (A : Matrix (Fin m) (Fin m)
 /-- Definitional equality for `matrixStateTotalPayoff`. -/
 theorem matrixStateTotalPayoff_def {m N : ℕ} (A : Matrix (Fin m) (Fin m) ℝ)
     (n : PopulationState m N) :
-    matrixStateTotalPayoff A n = stateTotalPayoff (pairwiseFitness A) n :=
+    matrixStateTotalPayoff A n = stateTotalPayoff (pairwiseFitness A) n := by
   rfl
 
 /-- When $1 \le n_i$, the opponent counts around an $i$-strategist sum to $N - 1$. -/
@@ -507,7 +507,7 @@ theorem stepTransitionProb_def {m N : ℕ} (μ β : ℝ) (f : PopulationState m 
     stepTransitionProb μ β f n i j =
       (((n.1 i : ℕ) : ℝ) / (N : ℝ)) *
         (μ / ((m : ℝ) - 1) +
-          (1 - μ) * (((n.1 j : ℕ) : ℝ) / (N : ℝ)) * fermiProb β (f n i) (f n j)) :=
+          (1 - μ) * (((n.1 j : ℕ) : ℝ) / (N : ℝ)) * fermiProb β (f n i) (f n j)) := by
   rfl
 
 /-- `stepTransitionProb` vanishes whenever `(n.1 i : ℕ) = 0`. -/

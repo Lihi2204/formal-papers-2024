@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marianna Euler, Norbert Euler, "On
    2nd-order fully-nonlinear equations with links to 3rd-order fully-nonlinear equations",
-   arXiv:2406.07425 (v1), https://arxiv.org/abs/2406.07425v1, DOI:
+   arXiv:2406.07425 (v2), https://arxiv.org/abs/2406.07425v2, DOI:
    https://doi.org/10.46298/ocnmp.13765. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 
 This module defines the canonical rational-in-$u_{xx}$ (`ratJet`) and affine-in-$u_{xx}$
 (`affJet`) second-order jet templates used across the classification in Proposition 2 of
-`arXiv:2406.07425v1` under standard Lean axioms, together with
+`arXiv:2406.07425v2` under standard Lean axioms, together with
 their smoothness, partial-derivative, and first- and second-order flow-derivative formulas:
 
 - `ratJet P B Q₀ Q₁ u₀ u₁ u₂ := P u₁ / (u₂ + B u₁) + Q₀ u₁ + u₀ * Q₁ u₁`
@@ -56,7 +56,7 @@ their smoothness, partial-derivative, and first- and second-order flow-derivativ
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.07425v1`), Section 2,
+- `main.tex` (`arXiv:2406.07425v2`), Section 2,
   Proposition 2 (`\label{Prop-R-Diff-2}`, lines 531–717): shared jet calculus primitives for
   the Möbius-rational evolution equations and their differential/nonlocal operator factors.
 

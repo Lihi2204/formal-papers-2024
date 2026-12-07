@@ -47,7 +47,7 @@ This module combines the irreducibility, distinctness, and Weyl dimension of `sp
 
 ## Source correspondence
 
-- `arXiv:2411.11663v1`, Section 2 (`\label{s:prelims}`, lines 677–695: multiplicity-free spin
+- `arXiv:2411.11663v1`, Section 2 (lines 677–695: multiplicity-free spin
   decomposition `S = ⨁ E_{σρ - ρ_k}` and `Cl(𝔭)^𝔨 = Pr(S)`).
 
 ## Formalization Notes

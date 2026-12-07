@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siki Wang, Helen Wong, "Fast Algorithm for
-   Multiplication on the Skein Algebra of One-hole Torus", arXiv:2405.20159v1,
+   Multiplication on the Skein Algebra of One-hole Torus", arXiv:2405.20159v2,
    https://arxiv.org/abs/2405.20159, DOI: https://doi.org/10.1080/10586458.2025.2483946.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,13 +19,13 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Euclidean Preprocessing Bound and Complexity of Discrepancy Algorithms (`\label{complexity}`)
+# Euclidean Preprocessing Bound and Complexity of Discrepancy Algorithms (Proposition 5.5)
 
 This module formalizes the logarithmic Euclidean $\mathrm{SL}(2, \mathbb{Z})$ preprocessing bound,
 slope-grouped execution `slopeFastAlg1Discrepancy` on `SlopeCoords`, explicit operation-count and
 space-count models mirroring `slopeAlg2Table`, `slopeAlg3Run`, `slopeFastAlg1Discrepancy`, and
 `slopeToMTCoords`, and Proposition 5.5 of Siki Wang and Helen Wong, *Fast Algorithm for
-Multiplication on the Skein Algebra of One-hole Torus* (`arXiv:2405.20159v1`).
+Multiplication on the Skein Algebra of One-hole Torus* (`arXiv:2405.20159v2`).
 
 ## Main declarations
 
@@ -291,6 +291,28 @@ private lemma posEuclidSL2Steps_le (a b : ℕ) :
               exact Nat.log_mono_right (by omega)
             rw [h1]; omega
   exact hmain (min a b) a b rfl
+
+/-- Positive-quadrant Euclidean GCD returning `(Nat.gcd a b, steps)` computed via
+`posEuclidSL2WithSteps a b`. -/
+def posEuclidGCDWithSteps (a b : ℕ) : ℕ × ℕ :=
+  let res := posEuclidSL2WithSteps a b
+  (((res.1 : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * (a : ℤ) +
+    (res.1 : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * (b : ℤ)).natAbs, res.2)
+
+/-- Correctness of `posEuclidGCDWithSteps`: first component equals `Nat.gcd a b`. -/
+theorem posEuclidGCDWithSteps_fst (a b : ℕ) :
+    (posEuclidGCDWithSteps a b).1 = Nat.gcd a b := by
+  have h := congr_arg Prod.snd (posEuclidSL2_apply a b)
+  change ((posEuclidSL2WithSteps a b).1 : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * (a : ℤ) +
+    ((posEuclidSL2WithSteps a b).1 : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * (b : ℤ) =
+    (Nat.gcd a b : ℤ) at h
+  rw [posEuclidGCDWithSteps]; dsimp only; rw [h, Int.natAbs_natCast]
+
+/-- Logarithmic step bound for `posEuclidGCDWithSteps`:
+`(posEuclidGCDWithSteps a b).2 ≤ 2 * Nat.log 2 (min a b + 1) + 2`. -/
+theorem posEuclidGCDWithSteps_snd_le (a b : ℕ) :
+    (posEuclidGCDWithSteps a b).2 ≤ 2 * Nat.log 2 (min a b + 1) + 2 :=
+  posEuclidSL2Steps_le a b
 
 /-- Logarithmic step bound for Euclidean $\mathrm{SL}(2, \mathbb{Z})$ reduction:
 `fastEuclidSL2Steps r s ≤ 2 * Nat.log 2 (min r.natAbs s.natAbs + 1) + 4` for all `r s : ℤ`. -/

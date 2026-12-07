@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Kalaj, "Minimization of Dirichlet
    energy of j−degree mappings between annuli", arXiv:2405.08902,
-   https://arxiv.org/abs/2405.08902v1, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
+   https://arxiv.org/abs/2405.08902v2, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ This helper module establishes the weak Piola divergence identity on almost ever
 $(a_1, b_1) \times (0, 2\pi) \subset (\log r_1, \log r_2) \times (0, 2\pi)$ for $W^{1,2}$
 annular mappings $h \in W^{1,2}(\mathbb{A}(r_1, r_2), \mathbb{C})$ via interior convolution
 mollification on the $2\pi i$-periodic logarithmic strip in David Kalaj,
-*Minimization of Dirichlet energy of $j$-degree mappings between annuli* (`arXiv:2405.08902v1`,
+*Minimization of Dirichlet energy of $j$-degree mappings between annuli* (`arXiv:2405.08902v2`,
 Section 3).
 
 ## Main declarations
@@ -46,7 +46,7 @@ Section 3).
 
 ## Source correspondence
 
-Corresponds to `arXiv:2405.08902v1` (`DegreeJEnergy.tex`), Section 3.
+Corresponds to `arXiv:2405.08902v2` (`DegreeJEnergy.tex`), Section 3.
 
 ## Formalization Notes
 

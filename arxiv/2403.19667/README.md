@@ -1,24 +1,26 @@
-# The Camel-Banana Problem (`arXiv:2403.19667v1`)
+# The Camel-Banana Problem (`arXiv:2403.19667v2`)
 
-Lean 4 formalization of Michiel de Bondt's paper *The Camel-Banana Problem* (`arXiv:2403.19667v1`, originally published in *Nieuw Archief voor Wiskunde*, Vierde serie, Deel 14, No. 3, November 1996, pp. 415–426, with the revised February 10, 2024 proof of Lemma B).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Michiel de Bondt's paper *The Camel-Banana Problem* (`arXiv:2403.19667v2`, originally published in *Nieuw Archief voor Wiskunde*, Vierde serie, Deel 14, No. 3, November 1996, pp. 415–426, with the revised February 10, 2024 proof of Lemma B).
 
 ## Formalization Notes
 
-None. All active compiled definitions, formulas, lemmas, and theorems in `arXiv:2403.19667v1` (`cbt.tex`) hold as stated.
+None. All active compiled definitions, formulas, lemmas, and theorems in `arXiv:2403.19667v2` (`cbt.tex`) hold as stated.
 
 ## Source & Attribution
 
 - **Title**: *The Camel-Banana Problem*
 - **Author(s)**: Michiel de Bondt
 - **Copyright**: Copyright © 2024 Michiel de Bondt (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.19667 (`arXiv:2403.19667v1`); *Nieuw Archief voor Wiskunde*, Vierde serie, Deel 14, No. 3, November 1996, pp. 415–426
+- **Source**: https://arxiv.org/abs/2403.19667 (`arXiv:2403.19667v2`); *Nieuw Archief voor Wiskunde*, Vierde serie, Deel 14, No. 3, November 1996, pp. 415–426
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- All active compiled definitions, properties `(a)`–`(c)`, recurrences, closed-form identities, lemmas, constructive strict executions, theorems (**Theorem I**, **Theorem II**, **Lemma A**, **Lemma B**, and **Theorem III**), numerical evaluations (`N = 1, ..., 7` and `N = 73083734`), and the `N = 7` first-two-steps interchange (`uwcStrategy_seven_interchange`) in `arXiv:2403.19667v1` (`cbt.tex`) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- All active compiled definitions, properties `(a)`–`(c)`, recurrences, closed-form identities, lemmas, constructive strict executions, theorems (**Theorem I**, **Theorem II**, **Lemma A**, **Lemma B**, and **Theorem III**), numerical evaluations (`N = 1, ..., 7` and `N = 73083734`), and the `N = 7` first-two-steps interchange (`uwcStrategy_seven_interchange`) in `arXiv:2403.19667v2` (`cbt.tex`) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Map
 

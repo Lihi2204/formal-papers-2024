@@ -41,7 +41,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Time-Bounded Kolmogorov Complexity Average-Case Hardness (Section 2.1.2, Section 4.1)
 
-This module formalizes Definitions 6 and 27, the Case-1 counterexamples against literal
+This module formalizes Definitions 6 and 27, counterexamples against literal
 Definition 27(vi) and literal Theorem 28, and the sharp repair of Theorem 28 (via `No`-side
 zero-error average-case hardness against `NP/poly`) from Sections 2.1.2 and 4.1 of Iddo Tzameret
 and Lu-Ming Zhang, *"Stretching Demi-Bits and Nondeterministic-Secure Pseudorandomness"* (LIPIcs
@@ -69,12 +69,13 @@ and `IsIOHSGAgainstNPPoly`).
 * `isZeroErrorNoSideEasy_iff_exists_NPPoly`: equivalence between `No`-side zero-error easiness of
   `L` and a dense `NP/poly` subset of `Lᶜ`.
 * `counterexample_literal_def27_sparse`, `counterexample_kpoly_const_easy_literal`,
-  `counterexample_kpoly_const_easy_onAll`, `refutation_literal_theorem28`: Case-1 counterexamples
+  `counterexample_kpoly_const_easy_onAll`, `refutation_literal_theorem28`: counterexamples
   showing literal Definition 27(vi) makes `K^{poly}[n - c]` easy for every constant `c` and
   `K^{poly}[n - √n]` hard.
-* `theorem28_sharp_repair`, `theorem28_sharp_repair_iff_ioDemiBit`: sharp repair of Theorem 28 for
-  `IsZeroErrorNoSideHard`, and its equivalence with uniform polytime i.o. super-polynomial
-  demi-bits.
+* `theorem28_sharp_repair`, `theorem28_sharp_repair_iff_ioDemiBit`,
+  `theorem28_sharp_repair_forall_const`: sharp repair of Theorem 28 for `IsZeroErrorNoSideHard`,
+  its equivalence with uniform polytime i.o. super-polynomial demi-bits, and its universal-constant
+  and `K^{poly}`-RHS consequences.
 -/
 
 public section
@@ -257,7 +258,7 @@ theorem isZeroErrorNoSideEasy_iff_exists_NPPoly (L : Language Bool) :
     filter_upwards [hdense] with n hn
     convert hn using 3; ext x; simp [hNo_iff]
 
-/-! ### Case-1 Counterexamples against literal Definition 27(vi) and literal Theorem 28 -/
+/-! ### Counterexamples against literal Definition 27(vi) and literal Theorem 28 -/
 
 /-- Under literal Definition 27(vi), `K^{poly}[n - √n]` is unconditionally hard against `NP/poly`
 simply because `|K^{poly}[n - √n] ∩ {0,1}^n| < 2^{n - √n + 1} < 2^n / (n + 1)^c` for large `n`. -/
@@ -1406,6 +1407,54 @@ theorem theorem28_sharp_repair :
       ∃ k₀ : ℕ, ∀ k ≥ k₀,
         IsZeroErrorNoSideHard (KTimeLang (fun n => n ^ k) (fun n => n - f n))) :=
   theorem28_sharp_repair_iff_ioDemiBit.1.trans theorem28_sharp_repair_iff_ioDemiBit.2.symm
+
+/-- Universal-constant and `K^{poly}`-RHS corollary of `theorem28_sharp_repair`: `K^{n^k}[n - c]`
+is `No`-side hard for every constant `c` and all sufficiently large `k` iff there exists an
+unbounded sublinear `f = o(n)` making `K^{n^k}[n - f(n)]` `No`-side hard for all sufficiently large
+`k`; moreover, this implies `No`-side hardness of `K^{poly}[n - f(n)]` and `K^{poly}[n - c]`. -/
+theorem theorem28_sharp_repair_forall_const :
+    ((∃ k₀ : ℕ, ∀ c : ℕ, ∀ k ≥ k₀,
+        IsZeroErrorNoSideHard (KTimeLang (fun n => n ^ k) (fun n => n - c))) ↔
+      (∃ f : ℕ → ℕ,
+        Tendsto (fun n => (f n : ℝ) / (n : ℝ)) atTop (nhds 0) ∧
+        Tendsto f atTop atTop ∧
+        ∃ k₀ : ℕ, ∀ k ≥ k₀,
+          IsZeroErrorNoSideHard (KTimeLang (fun n => n ^ k) (fun n => n - f n)))) ∧
+    ((∃ f : ℕ → ℕ,
+        Tendsto (fun n => (f n : ℝ) / (n : ℝ)) atTop (nhds 0) ∧
+        Tendsto f atTop atTop ∧
+        ∃ k₀ : ℕ, ∀ k ≥ k₀,
+          IsZeroErrorNoSideHard (KTimeLang (fun n => n ^ k) (fun n => n - f n))) →
+      ∃ f : ℕ → ℕ,
+        Tendsto (fun n => (f n : ℝ) / (n : ℝ)) atTop (nhds 0) ∧
+        Tendsto f atTop atTop ∧
+        IsZeroErrorNoSideHard (KPolyLang (fun n => n - f n)) ∧
+        ∀ c : ℕ, IsZeroErrorNoSideHard (KPolyLang (fun n => n - c))) := by
+  refine ⟨⟨?_, ?_⟩, ?_⟩
+  · rintro ⟨k₀, hk₀⟩
+    exact theorem28_sharp_repair.mp ⟨2, le_rfl, max k₀ 1, le_max_right _ _,
+      hk₀ 2 (max k₀ 1) (le_max_left _ _)⟩
+  · rintro ⟨f, _, hftop, k₀, hk₀⟩
+    refine ⟨k₀, fun c k hk => ?_⟩
+    have hcf : ∀ᶠ n : ℕ in atTop, c ≤ f n :=
+      eventually_atTop.mpr (tendsto_atTop_atTop.mp hftop c)
+    refine isZeroErrorNoSideHard_mono_eventually ?_ (hk₀ k hk)
+    filter_upwards [hcf] with n hn x hx
+    rw [mem_KTimeLang_iff, List.length_ofFn] at hx ⊢
+    exact le_trans hx (ENat.natCast_le_natCast.mpr (by omega))
+  · rintro ⟨f, hf0, hftop, k₀, hk₀⟩
+    refine ⟨f, hf0, hftop,
+      isZeroErrorNoSideHard_mono
+        (fun x hx => mem_KPolyLang_iff.mpr ⟨k₀, hx⟩) (hk₀ k₀ le_rfl),
+      fun c => ?_⟩
+    have hcf : ∀ᶠ n : ℕ in atTop, c ≤ f n :=
+      eventually_atTop.mpr (tendsto_atTop_atTop.mp hftop c)
+    refine isZeroErrorNoSideHard_mono_eventually ?_ (hk₀ k₀ le_rfl)
+    filter_upwards [hcf] with n hn x hx
+    rw [mem_KPolyLang_iff]
+    refine ⟨k₀, ?_⟩
+    rw [mem_KTimeLang_iff, List.length_ofFn] at hx ⊢
+    exact le_trans hx (ENat.natCast_le_natCast.mpr (by omega))
 
 end Papers.lipics_itcs_2024_95
 

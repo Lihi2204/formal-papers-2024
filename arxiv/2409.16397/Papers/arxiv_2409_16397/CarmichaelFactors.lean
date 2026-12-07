@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Wright, "Carmichael numbers and
-   least common multiples of $p-1$", arXiv:2409.16397 (v1), https://arxiv.org/abs/2409.16397.
+   least common multiples of $p-1$", arXiv:2409.16397 (v2), https://arxiv.org/abs/2409.16397.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Papers.arxiv_2409_16397.SmoothConstruction
 # Cardinality Lower Bound for Carmichael Factor Sets $F_i(z, Y)$ (Lemma 7.3)
 
 This module formalizes Lemma 7.3 of Thomas Wright, *Carmichael numbers and least common
-multiples of $p-1$* (`arXiv:2409.16397v1`, Section 7, lines 337--382), together with its
+multiples of $p-1$* (`arXiv:2409.16397v2`, Section 7, lines 337--382), together with its
 variable-subsequence-length form used to cover all sufficiently large real thresholds $X$:
 
 - `card_carmichaelFactorSet_lower_bound_of_subseq_len`: for $i \in \{1, 2\}$, any $\delta > 0$,

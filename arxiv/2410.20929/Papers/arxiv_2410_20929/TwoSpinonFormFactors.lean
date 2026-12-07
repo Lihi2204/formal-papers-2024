@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felipe Taha Sant'Ana, Hui Liu, "Two-spinon
-   effects on the thermal Tonks-Girardeau gas", arXiv:2410.20929 (v1),
+   effects on the thermal Tonks-Girardeau gas", arXiv:2410.20929 (v4),
    https://arxiv.org/abs/2410.20929, DOI: https://doi.org/10.1088/1402-4896/ae24c1. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,13 +23,13 @@ import Mathlib.Topology.Algebra.Order.Field
 /-!
 # Two-Spinon Dressed Form Factors and Decreasing Monotonicity Theorem
 
-Formalization of Section 5 (`The two-spinon program`) and Subsection 5.1
-(`Decreasing form factors`, Eqs. 512–625) of Sant'Ana and Liu (`arXiv:2410.20929v1`):
+Formalization of Section 4 (`The two-spinon program`) and Subsection 4.1
+(`Decreasing form factors`, `main.tex:311–430`) of Sant'Ana and Liu (`arXiv:2410.20929v4`):
 
 - Two-spinon dressed form factor $F_m$ (`twoSpinonDressedFormFactor`), prefactor $\Omega(N, L)$
-  (`twoSpinonPrefactor` and unadjusted Eq. (521) `twoSpinonPrefactorPaper`), and the `m = 0`
+  (`twoSpinonPrefactor` and unadjusted `main.tex:325` `twoSpinonPrefactorPaper`), and the `m = 0`
   equivalence with `tonksGirardeauFormFactorSq`.
-- Exact form-factor recurrence $F_{m+1}$ and ratio $F_{m+1} / F_m$ (Eqs. 548–549).
+- Exact form-factor recurrence $F_{m+1}$ and ratio $F_{m+1} / F_m$ (`main.tex:346–354`).
 - Repaired symmetric discretization hole-product bound (`holeMidpointRatio` $\le 1/2$, and
   $\le 1/4$ at interior holes) for strictly increasing $\boldsymbol{\bar{\mu}}$, plus its uniform
   grid closed form.
@@ -51,7 +51,8 @@ open scoped BigOperators
 
 /-! ### 1. Dot-Product Denominators, Prefactor, and Two-Spinon Dressed Form Factors -/
 
-/-- Squared dot product $\Dprod_j (a_j - h)^2$, omitting indices where $a_j = h$ (Eq. 517). -/
+/-- Squared dot product $\Dprod_j (a_j - h)^2$, omitting indices where $a_j = h$
+(`main.tex:321`). -/
 def dotProdDiff {n : ℕ} (a : Fin n → ℝ) (h : ℝ) : ℝ :=
   ∏ j ∈ Finset.univ.filter (fun j ↦ a j ≠ h), (a j - h) ^ 2
 
@@ -134,7 +135,8 @@ theorem twoSpinonPrefactor_apply {N : ℕ} (barmu : Fin (N + 1) → ℝ) (lam : 
           (∏ j : Fin N, ∏ k : Fin (N + 1), (lam j - barmu k) ^ 2)) := by
   simp [twoSpinonPrefactor]
 
-/-- Unadjusted prefactor written in Eq. (521) of the source paper with $(2/L)^{2N-1}$. -/
+/-- Unadjusted prefactor written in `main.tex:325` of `arXiv:2410.20929v4` with
+$(2/L)^{2N-1}$. -/
 def twoSpinonPrefactorPaper {N : ℕ} (barmu : Fin (N + 1) → ℝ) (lam : Fin N → ℝ) (L : ℝ) : ℝ :=
   (2 / L) ^ (2 * N - 1) *
     ((∏ j : Fin N, ∏ k ∈ Finset.Iio j, (lam j - lam k) ^ 2) *
@@ -161,7 +163,7 @@ theorem twoSpinonPrefactorPaper_apply {N : ℕ} (barmu : Fin (N + 1) → ℝ) (l
           (∏ j : Fin N, ∏ k : Fin (N + 1), (lam j - barmu k) ^ 2)) := by
   simp [twoSpinonPrefactorPaper]
 
-/-- For `1 ≤ N`, the unadjusted Eq. (521) expression equals `2 * twoSpinonPrefactor`. -/
+/-- For `1 ≤ N`, the unadjusted `main.tex:325` expression equals `2 * twoSpinonPrefactor`. -/
 theorem twoSpinonPrefactorPaper_eq_two_mul {N : ℕ} (hN : 1 ≤ N)
     (barmu : Fin (N + 1) → ℝ) (lam : Fin N → ℝ) (L : ℝ) :
     twoSpinonPrefactorPaper barmu lam L = 2 * twoSpinonPrefactor barmu lam L := by
@@ -182,7 +184,7 @@ theorem twoSpinonPrefactor_pos {N : ℕ} (barmu : Fin (N + 1) → ℝ) (lam : Fi
   · exact Finset.prod_pos fun j _ ↦ Finset.prod_pos fun k _ ↦
       sq_pos_of_ne_zero (sub_ne_zero.mpr (hdisj j k))
 
-/-- Two-spinon form factor $F_m$ dressed with `m` particle-hole excitations (Eqs. 512, 532),
+/-- Two-spinon form factor $F_m$ dressed with `m` particle-hole excitations (`main.tex:316, 336`),
 parametrized by $m + 2$ holes `h` and $m$ particles `p` on top of `barmu`. -/
 def twoSpinonDressedFormFactor {N m : ℕ} (barmu : Fin (N + 1) → ℝ) (lam : Fin N → ℝ)
     (h : Fin (m + 2) → ℝ) (p : Fin m → ℝ) (L : ℝ) : ℝ :=
@@ -464,7 +466,7 @@ private lemma prod_Iio_snoc {k : ℕ} (v : Fin k → ℝ) (x : ℝ) :
     rw [hlast, Finset.prod_map]; exact Finset.prod_congr rfl fun l _ ↦ by
       simp only [Fin.castSuccEmb_apply, Fin.snoc_last, Fin.snoc_castSucc]; ring
 
-/-- Unconditional recurrence expressing $F_{m+1}$ in terms of $F_m$ (Eqs. 548–549). -/
+/-- Unconditional recurrence expressing $F_{m+1}$ in terms of $F_m$ (`main.tex:352–353`). -/
 theorem twoSpinonDressedFormFactor_succ {N m : ℕ} (barmu : Fin (N + 1) → ℝ) (lam : Fin N → ℝ)
     (h : Fin (m + 2) → ℝ) (p : Fin m → ℝ) (hNew pNew L : ℝ) :
     twoSpinonDressedFormFactor barmu lam (Fin.snoc h hNew) (Fin.snoc p pNew) L =
@@ -501,7 +503,7 @@ theorem twoSpinonDressedFormFactor_succ {N m : ℕ} (barmu : Fin (N + 1) → ℝ
   rw [hh_prod, hp_prod, prod_Iio_snoc h hNew, prod_Iio_snoc p pNew, hmix_den]
   dsimp only [p']; simp only [div_eq_mul_inv, mul_inv]; ring
 
-/-- Exact form-factor ratio $F_{m+1} / F_m$ (Eqs. 548–549) whenever $F_m \ne 0$. -/
+/-- Exact form-factor ratio $F_{m+1} / F_m$ (`main.tex:352–353`) whenever $F_m \ne 0$. -/
 theorem twoSpinonDressedFormFactor_succ_div_of_ne_zero {N m : ℕ} (barmu : Fin (N + 1) → ℝ)
     (lam : Fin N → ℝ) (h : Fin (m + 2) → ℝ) (p : Fin m → ℝ) (hNew pNew L : ℝ)
     (hFm : twoSpinonDressedFormFactor barmu lam h p L ≠ 0) :
@@ -514,8 +516,8 @@ theorem twoSpinonDressedFormFactor_succ_div_of_ne_zero {N m : ℕ} (barmu : Fin 
           ∏ l : Fin (m + 1), (hNew - (Fin.snoc p pNew : Fin (m + 1) → ℝ) l) ^ 2)) := by
   rw [twoSpinonDressedFormFactor_succ, mul_assoc, mul_div_cancel_left₀ _ hFm]
 
-/-- Exact form-factor ratio $F_{m+1} / F_m$ (Eqs. 548–549) under distinctness and positivity
-hypotheses on the length and rapidities. -/
+/-- Exact form-factor ratio $F_{m+1} / F_m$ (`main.tex:352–353`) under distinctness and
+positivity hypotheses on the length and rapidities. -/
 theorem twoSpinonDressedFormFactor_succ_div {N m : ℕ} (barmu : Fin (N + 1) → ℝ)
     (lam : Fin N → ℝ) (h : Fin (m + 2) → ℝ) (p : Fin m → ℝ) (hNew pNew : ℝ)
     {L : ℝ} (hL : 0 < L) (hbarmu : Function.Injective barmu) (hlam : Function.Injective lam)
@@ -532,7 +534,7 @@ theorem twoSpinonDressedFormFactor_succ_div {N m : ℕ} (barmu : Fin (N + 1) →
   twoSpinonDressedFormFactor_succ_div_of_ne_zero barmu lam h p hNew pNew L
     (twoSpinonDressedFormFactor_pos barmu lam h p hL hbarmu hlam hh hp hlb hlh hlp hbp hhp).ne'
 
-/-! ### 3. General Symmetric Discretization Hole-Product Bound (Eq. 559, Repaired) -/
+/-! ### 3. General Symmetric Discretization Hole-Product Bound (`main.tex:373, 404`, Repaired) -/
 
 /-- Signed hole-product ratio
 $\frac{\prod_{j=1}^N (\lambda_j - \bar{\mu}_{\mathrm{idx}})}{\Dprod_{j \ne \mathrm{idx}}
@@ -555,7 +557,7 @@ theorem holeMidpointRatio_apply {N : ℕ} (barmu : Fin (N + 1) → ℝ) (idx : F
   simp [holeMidpointRatio]
 
 /-- For injective `barmu`, `(holeMidpointRatio barmu idx) ^ 2` equals the squared hole ratio in
-Eq. (554). -/
+`main.tex:363`. -/
 theorem holeMidpointRatio_sq_eq {N : ℕ} {barmu : Fin (N + 1) → ℝ}
     (hb : Function.Injective barmu) (idx : Fin (N + 1)) :
     holeMidpointRatio barmu idx ^ 2 =
@@ -668,7 +670,7 @@ private lemma holeFactor_half_of_self {N : ℕ} {barmu : Fin (N + 1) → ℝ} (h
     sub_self, zero_add]
   field_simp [hd1]; exact div_self hd1
 
-/-- Sharp repaired Eq. (559) bound: for every `1 ≤ N` and `StrictMono barmu`,
+/-- Sharp repaired `main.tex:373, 404` bound: for every `1 ≤ N` and `StrictMono barmu`,
 `holeMidpointRatio barmu idx ≤ 1 / 2`. -/
 theorem holeMidpointRatio_le_half {N : ℕ} (hN : 1 ≤ N) {barmu : Fin (N + 1) → ℝ}
     (hb : StrictMono barmu) (idx : Fin (N + 1)) : holeMidpointRatio barmu idx ≤ 1 / 2 := by
@@ -688,7 +690,8 @@ theorem holeMidpointRatio_le_half {N : ℕ} (hN : 1 ≤ N) {barmu : Fin (N + 1) 
       (fun j _ ↦ (holeFactor_bounds hb idx j).2.le)
     nlinarith
 
-/-- Squared hole-product bound `(holeMidpointRatio barmu idx) ^ 2 ≤ 1 / 4` (sharpening Eq. 559). -/
+/-- Squared hole-product bound `(holeMidpointRatio barmu idx) ^ 2 ≤ 1 / 4` (sharpening
+`main.tex:373, 404`). -/
 theorem holeMidpointRatio_sq_le_quarter {N : ℕ} (hN : 1 ≤ N) {barmu : Fin (N + 1) → ℝ}
     (hb : StrictMono barmu) (idx : Fin (N + 1)) : holeMidpointRatio barmu idx ^ 2 ≤ 1 / 4 := by
   have hpos := (holeMidpointRatio_pos hb idx).le
@@ -763,7 +766,7 @@ theorem holeMidpointRatio_uniform_eq {N : ℕ} (c : ℝ) {δ : ℝ} (hδ : 0 < �
         δ * (((j.1 : ℝ) + 1) - (idx.1 : ℝ)) := by ring
     rw [hnum, hden]; field_simp [hδ0, hr0]
 
-/-! ### 4. Repaired Monotonicity Theorem $F_{m+1} < F_m$ (Sec. 5.1, Eq. 625) -/
+/-! ### 4. Repaired Monotonicity Theorem $F_{m+1} < F_m$ (Sec. 4.1, `main.tex:429`) -/
 
 private lemma twoSpinonMidpoints_mem_Ioo {N : ℕ} {barmu : Fin (N + 1) → ℝ} (hb : StrictMono barmu)
     (j : Fin N) :
@@ -822,7 +825,7 @@ private lemma particleWithHNew_lt_four {N : ℕ} (hN : 1 ≤ N) {barmu : Fin (N 
       simp only [div_eq_mul_inv, mul_inv]; ring
     rw [Fin.prod_univ_castSucc, hsplit]; nlinarith
 
-/-- Sharp sufficient condition for $F_{m+1} < F_m$ (repaired Eq. 625) given `0 < F_m`:
+/-- Sharp sufficient condition for $F_{m+1} < F_m$ (repaired `main.tex:429`) given `0 < F_m`:
 when `1 ≤ N`, `barmu` is strictly increasing, `lam = twoSpinonMidpoints barmu`, all holes lie in
 `range barmu`, and `pNew` lies in the sharp one-sided excitation regime (either
 $2\bar{\mu}_N - \bar{\mu}_0 < p_{\mathrm{new}}$ with $p_{\mathrm{new}} \le p_j$ for all `j`, or
@@ -906,8 +909,9 @@ theorem twoSpinonDressedFormFactor_succ_lt_of_pos {N m : ℕ} (hN : 1 ≤ N)
     rw [hp_last]; dsimp only [R₁, R₂, R₃, R₄]; simp only [div_eq_mul_inv, mul_inv]; ring
   rw [mul_assoc, hratio_eq]; exact mul_lt_of_lt_one_right hFm (by linarith)
 
-/-- Sharp sufficient condition for $F_{m+1} < F_m$ (repaired Eq. 625) under explicit distinctness
-hypotheses on the holes and particles, with `pNew` in the sharp one-sided excitation regime. -/
+/-- Sharp sufficient condition for $F_{m+1} < F_m$ (repaired `main.tex:429`) under explicit
+distinctness hypotheses on the holes and particles, with `pNew` in the sharp one-sided excitation
+regime. -/
 theorem twoSpinonDressedFormFactor_succ_lt {N m : ℕ} (hN : 1 ≤ N)
     {barmu : Fin (N + 1) → ℝ} (hb : StrictMono barmu)
     (h : Fin (m + 2) → ℝ) (p : Fin m → ℝ) (hNew pNew : ℝ) {L : ℝ} (hL : 0 < L)
@@ -1172,7 +1176,7 @@ theorem tendsto_twoSpinonDressedFormFactor_succ_atBot {N m : ℕ}
   tendsto_twoSpinonDressedFormFactor_succ_of_inv barmu lam h p hNew L
     (eventually_ne_atBot 0) tendsto_inv_atBot_zero
 
-/-- General $p_{m+3} \to \pm\infty$ decreasing monotonicity theorem (repaired Sec. 5.1):
+/-- General $p_{m+3} \to \pm\infty$ decreasing monotonicity theorem (repaired Sec. 4.1):
 whenever $0 < F_m$, there exists a threshold $R \in \mathbb{R}$ such that $F_{m+1}(p_{m+3}) < F_m$
 for all $|p_{m+3}| \ge R$. -/
 theorem twoSpinonDressedFormFactor_succ_lt_eventually {N m : ℕ}

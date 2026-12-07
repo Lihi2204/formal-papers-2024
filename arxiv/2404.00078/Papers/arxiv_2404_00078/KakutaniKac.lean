@@ -36,7 +36,7 @@ from `arXiv:2404.00078`:
   pairwise disjoint Kakutani skyscraper partition `S_{n,k} = e^[k] '' S_n` (eqs. (5.6)–(5.11)).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_00078
 
@@ -48,6 +48,7 @@ section FirstReturn
 variable {X : Type*}
 
 /-- First return time `n_S(x) = inf { n ≥ 1 | T^[n] x ∈ S }` (`0` if `x` never returns). -/
+@[expose]
 noncomputable def firstReturnTime (T : X → X) (S : Set X) (x : X) : ℕ :=
   sInf { n : ℕ | 1 ≤ n ∧ T^[n] x ∈ S }
 
@@ -55,6 +56,7 @@ lemma firstReturnTime_def (T : X → X) (S : Set X) (x : X) :
     firstReturnTime T S x = sInf { n : ℕ | 1 ≤ n ∧ T^[n] x ∈ S } := rfl
 
 /-- Induced transformation `T|_S(x) = T^{n_S(x)}(x)` (identity on points that never return). -/
+@[expose]
 noncomputable def inducedMap (T : X → X) (S : Set X) (x : X) : X :=
   T^[firstReturnTime T S x] x
 
@@ -62,6 +64,7 @@ lemma inducedMap_def (T : X → X) (S : Set X) (x : X) :
     inducedMap T S x = T^[firstReturnTime T S x] x := rfl
 
 /-- Subtype-valued induced transformation `T|_S : S → S` (`x` on the null non-returning set). -/
+@[expose]
 noncomputable def inducedMapSubtype (T : X → X) (S : Set X) (x : S) : S :=
   by classical
      exact if h : ∃ n : ℕ, 1 ≤ n ∧ T^[n] x.1 ∈ S then
@@ -69,6 +72,7 @@ noncomputable def inducedMapSubtype (T : X → X) (S : Set X) (x : S) : S :=
      else x
 
 /-- Equation (5.2) level set `S_n = { x ∈ S | n_S(x) = n }` for `n ≥ 1` (`∅` for `n = 0`). -/
+@[expose]
 def returnLevelSet (T : X → X) (S : Set X) : ℕ → Set X
   | 0 => ∅
   | n + 1 => (S ∩ T^[n + 1] ⁻¹' S) \ ⋃ m ∈ Ico 1 (n + 1), (S ∩ T^[m] ⁻¹' S)
@@ -392,6 +396,7 @@ theorem lem51_comap (e : X ≃ᵐ X) {μ : Measure X} [IsFiniteMeasure μ]
   exact ((measurableSet_returnLevelSet hmp_symm.measurable hSm _).inter hAm_val).nullMeasurableSet
 
 /-- Normalized induced probability measure `μ_S(A) = μ(A) / μ(S)` on `S`. -/
+@[expose]
 noncomputable def inducedProbMeasure (μ : Measure X) (S : Set X) : Measure S :=
   (μ S)⁻¹ • μ.comap Subtype.val
 
@@ -602,6 +607,7 @@ theorem lem52 [MeasurableSpace X] {T : X → X} {μ : Measure X} [IsProbabilityM
   exact lem52_tsum hmp herg hSm hS0
 
 /-- Equation (5.6) skyscraper level `S_{n,k} = e^[k] '' S_n` for `0 ≤ k < n`. -/
+@[expose]
 def skyscraperPiece [MeasurableSpace X] (e : X ≃ᵐ X) (S : Set X) (n k : ℕ) : Set X :=
   e^[k] '' returnLevelSet e S n
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiaqi Leng, Joseph Li, Yuxiang Peng, Xiaodi
    Wu, "Expanding Hardware-Efficiently Manipulable Hilbert Space via Hamiltonian Embedding",
-   arXiv:2401.08550 (v1), https://arxiv.org/abs/2401.08550, DOI:
+   arXiv:2401.08550 (v2), https://arxiv.org/abs/2401.08550, DOI:
    https://doi.org/10.22331/q-2025-09-11-1857. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 # Sparse Matrix Hamiltonian Embeddings (`sec:sparse-ham`, `append:sparse_matrix`)
 
 Umbrella module and top-level synthesis for the six sparse-matrix Hamiltonian embedding schemes of
-`arXiv:2401.08550v1`: defines band, banded-circulant, and `s`-sparse matrices (`main.tex:377-381`,
+`arXiv:2401.08550v2`: defines band, banded-circulant, and `s`-sparse matrices (`main.tex:377-381`,
 `appendix.tex:319`), proves `IsBandMatrix.isSparse` and `IsBandedCirculant.isSparse`, establishes
 full `IsEmbeddingWith` and Pauli-locality bounds for Propositions 12-16 and `tab:sparse-embedding`,
 and verifies all four rows of the 5-node chain-graph Laplacian embedding table (`eqn:5-node-chain`,
@@ -54,7 +54,7 @@ and verifies all four rows of the 5-node chain-graph Laplacian embedding table (
 
 ## Source correspondence
 
-Corresponds to `arXiv:2401.08550v1`:
+Corresponds to `arXiv:2401.08550v2`:
 - `main.tex:374-414` (`\label{sec:sparse-ham}`, `\label{tab:sparse-embedding}`),
   `appendix.tex:377-827`: sparse matrix classes and full six-scheme embedding theorems.
 - `main.tex:415-450` (`\label{eqn:5-node-chain}`, `\label{tab:embedding_tridiagonal}`) and

@@ -67,7 +67,7 @@ positive `k`.
 
 ## Source correspondence
 
-* Section 5 (`\label{asf}`, lines 694–763 of `main.tex` in `arXiv:2409.07954v1`):
+* Section 5 (`\label{asf}`, lines 694–763 of `main.tex` in `arXiv:2409.07954v2`):
   polar Airy potential `(5.9)` (`\eqref{airypol}`), polar stress components `(5.10)`–`(5.12)`
   (`\eqref{str11}`–`\eqref{str12}`), nonhomogeneous Lamé parameters `(5.16)`–`(5.17)`
   (`\eqref{muexp}`–`\eqref{lambexp}`), longitudinal modulus `(5.18)` (`\eqref{lambmugen}`), `k = 0`

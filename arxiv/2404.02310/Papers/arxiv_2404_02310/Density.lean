@@ -24,18 +24,18 @@ This module formalizes Sections 3 and 4 of `arXiv:2404.02310v1`:
    `paper.tex:L182`): for irrational $\alpha$, real $\beta$, $\varepsilon' > 0$, and $N_0 \in
    \mathbb{N}$, there exist arbitrarily large $N \ge N_0$ and $z' \in \mathbb{Z}$ with
    $|N \alpha + \beta - z'| < \varepsilon'$.
-2. **Proposition 1 (`\label{denselow}`, `paper.tex:L174-L176`)**: if $t \in (1, \infty)$ and
+2. **Proposition 1 (`paper.tex:L174-L176`)**: if $t \in (1, \infty)$ and
    $r_0(t)$ is irrational, then $\Delta_t(S)$ is dense in $[0, |a_1 a_2 P(t)|]$.
-3. **Proposition 2 (`\label{densehigh}`, `paper.tex:L211-L213`)**: for all $t \in (1, \infty)$,
+3. **Proposition 2 (`paper.tex:L211-L213`)**: for all $t \in (1, \infty)$,
    $\Delta_t(S)$ is dense in $[|a_1 a_2 P(t)|, a_2]$.
 
 ## Source correspondence
 
-- Proposition 1 (`\label{denselow}`, `paper.tex:L174-L176`): `proposition_1_denselow`.
-- Proposition 2 (`\label{densehigh}`, `paper.tex:L211-L213`): `proposition_2_densehigh`.
+- Proposition 1 (`paper.tex:L174-L176`): `proposition_1_denselow`.
+- Proposition 2 (`paper.tex:L211-L213`): `proposition_2_densehigh`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_02310
 
@@ -199,9 +199,9 @@ private lemma dvd_snd_of_mem_pairFactorizations_mul {a₁ a₂ N m n : ℕ}
   have hdvd_mul : a₁ ∣ n * a₂ := (Nat.dvd_add_right ⟨m, mul_comm m a₁⟩).mp hdvd_sum
   exact hcop.dvd_of_dvd_mul_right hdvd_mul
 
-/-! ### 2. Proposition 1 (`\label{denselow}`, `paper.tex:L174-L176`) -/
+/-! ### 2. Proposition 1 (`paper.tex:L174-L176`) -/
 
-/-- **Proposition 1** (`\label{denselow}`, `paper.tex:L174-L176`): for coprime $1 < a_1 < a_2$ and
+/-- **Proposition 1** (`paper.tex:L174-L176`): for coprime $1 < a_1 < a_2$ and
 $t \in (1, \infty)$, if $r_0(t)$ is irrational, then $\Delta_t(S)$ is dense in
 $[0, |a_1 a_2 P(t)|]$. -/
 theorem proposition_1_denselow {a₁ a₂ : ℕ} (ha₁ : 1 < a₁) (ha : a₁ < a₂)
@@ -554,9 +554,9 @@ theorem proposition_1_denselow {a₁ a₂ : ℕ} (ha₁ : 1 < a₁) (ha : a₁ <
     exact abs_sub_le (l₂ - l₁) (δ * P) d
   linarith
 
-/-! ### 3. Proposition 2 (`\label{densehigh}`, `paper.tex:L211-L213`) -/
+/-! ### 3. Proposition 2 (`paper.tex:L211-L213`) -/
 
-/-- **Proposition 2** (`\label{densehigh}`, `paper.tex:L211-L213`): for coprime $1 < a_1 < a_2$ and
+/-- **Proposition 2** (`paper.tex:L211-L213`): for coprime $1 < a_1 < a_2$ and
 all $t \in (1, \infty)$, $\Delta_t(S)$ is dense in $[|a_1 a_2 P(t)|, a_2]$. -/
 theorem proposition_2_densehigh {a₁ a₂ : ℕ} (ha₁ : 1 < a₁) (ha : a₁ < a₂)
     (hcop : a₁.Coprime a₂) {t : ℝ} (ht : 1 < t) :

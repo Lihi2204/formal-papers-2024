@@ -66,7 +66,7 @@ In `maing.tex`:
 
 ## Formalization Notes
 
-In `maing.tex` (`arXiv:2406.13328v1`, proof of Theorem 3.4):
+In `maing.tex` (`arXiv:2406.13328v2`, proof of Theorem 3.4):
 - At `maing.tex:435`, the expansion of $z/f(z) = 1 + b_1 z + b_2 z^2 + \dots$ prints
   $b_2 = a_2^2 + a_3$ instead of $b_2 = a_2^2 - a_3$.
 - At `maing.tex:461`, `\eqref{2.20}` prints $|e_n| = (n+1)|a_{n+1}|$ instead of

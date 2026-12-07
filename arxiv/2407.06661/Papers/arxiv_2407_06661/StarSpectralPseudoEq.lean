@@ -32,7 +32,7 @@ import TauCeti.Analysis.InnerProductSpace.Parseval
 # Pseudo-Eigenfunction Spectral Representation on Equilateral Star Networks
 
 This module formalizes Section 5.3 (equations `\eqref{eig}`--`\eqref{bf_e}` and Proposition
-`\label{prop-Riesz}`) of Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`) under standard Lean
+`\label{prop-Riesz}`) of Ammari--Bonnetier--Duca (`arXiv:2407.06661v2`) under standard Lean
 axioms, together with the refutation of the L1178 orthogonality claim and its repair. Remarks
 `\label{evolsyst2}` and `\label{evolsyst2_bis}` (plus L1202 unitarity counterexample and Riesz
 bounds) are formalized in `Papers.arxiv_2407_06661.StarSpectralPseudoEqEvolution`.

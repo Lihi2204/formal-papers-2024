@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Deeksha Tomer, Bankim Chandra Mandal,
    "Dirichlet-Neumann and Neumann-Neumann Waveform Relaxation Methods for PDEs with Time Delay",
-   arXiv:2408.11171 (v1), https://arxiv.org/abs/2408.11171v1. Original paper copyright (c) 2024 the
+   arXiv:2408.11171 (v2), https://arxiv.org/abs/2408.11171v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,9 +29,9 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Neutral Delay PDE Waveform Relaxation Convergence (`arXiv:2408.11171v1`, Section 4)
+# Neutral Delay PDE Waveform Relaxation Convergence (`arXiv:2408.11171v2`, Section 4)
 
-Formalizes Section 4 and Section 5.3 of `arXiv:2408.11171v1` under standard Lean axioms:
+Formalizes Section 4 and Section 5.3 of `arXiv:2408.11171v2` under standard Lean axioms:
 unconditional barrier uniqueness on `[0, b] × [-τ, T)` and `[-a, 0] × [-τ, T)`, equal-subdomain
 DNWR (`(1 - 2θ)^k`) and NNWR (`(1 - 4θ)^k`) linear and two-iteration convergence, inhomogeneous
 error reduction, Laplace-domain amplification, Bromwich classical existence, benchmark

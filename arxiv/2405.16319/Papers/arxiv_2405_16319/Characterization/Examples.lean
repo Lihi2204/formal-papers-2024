@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,11 +11,14 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2405_16319.Bergman.MaxDisc
+public import Papers.arxiv_2405_16319.Bergman.MaxDiscPrelim
 public import Papers.arxiv_2405_16319.Characterization.BergmanLike
-public import Papers.arxiv_2405_16319.Characterization.DiagonalPairs
-public import Papers.arxiv_2405_16319.NecessaryConditions
 public import Papers.arxiv_2405_16319.Reformulation.CoeffIdentity
+
+import Papers.arxiv_2405_16319.Characterization.DiagonalPairs
+import Papers.arxiv_2405_16319.DirectPassage.PolynomialMultipliers
+import Papers.arxiv_2405_16319.HolomorphicDomains
+import Papers.arxiv_2405_16319.NecessaryConditions
 
 import TauCeti.Analysis.Matrix.PosSemidef.Basic
 import TauCeti.LinearAlgebra.Matrix.PosSemidef
@@ -25,7 +28,7 @@ import TauCeti.LinearAlgebra.Matrix.PosSemidef
 
 This module formalizes the concrete Bergman-like characterizations, counterexamples, and diagonal
 Schur-tail equivalence from McCullough and Tsikalas, *"The complete Pick property for pairs of
-kernels and Shimorin's factorization"* (`arXiv:2405.16319v2`), proved under standard Lean axioms:
+kernels and Shimorin's factorization"* (`arXiv:2405.16319v3`), proved under standard Lean axioms:
 
 1. **Product Bergman-like characterization**:
    `prodBergmanKernel_isCompletePickPair_tfae` and
@@ -33,8 +36,8 @@ kernels and Shimorin's factorization"* (`arXiv:2405.16319v2`), proved under stan
 2. **Ball Bergman-like characterization**:
    `ballBergmanKernel_isCompletePickPair_tfae` and
    `ballBergmanKernel_isCompletePickPair_iff_isContractiveMultiplier`.
-3. **Positivity conditions are necessary but not sufficient** (`\label{necbutnotsuf}`,
-   `\eqref{somewhatbetternec}`):
+3. **Positivity conditions are necessary but not sufficient** (Proposition 7.4 (necbutnotsuf),
+   Eq. (7.3) (somewhatbetternec)):
    `not_isCompletePickPair_cubicCounterKernel_szegoThreeFinOne`,
    `exists_diagHolomorphic_posSemidef_quotients_not_isCompletePickPair`, and
    `posSemidef_div_of_isMultInvariant_cubicCounterKernel_szegoThreeFinOne`.
@@ -47,15 +50,15 @@ kernels and Shimorin's factorization"* (`arXiv:2405.16319v2`), proved under stan
 
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\label{finallyanex}` (lines 2279–2337): `prodBergmanKernel_isCompletePickPair_tfae`,
+* Example 6.6 (finallyanex) (lines 2279–2337): `prodBergmanKernel_isCompletePickPair_tfae`,
   `prodBergmanKernel_isCompletePickPair_iff_isContractiveMultiplier`.
-* `\label{finallyanex2}` (lines 2338–2368): `ballBergmanKernel_isCompletePickPair_tfae`,
+* Example 6.8 (finallyanex2) (lines 2338–2368): `ballBergmanKernel_isCompletePickPair_tfae`,
   `ballBergmanKernel_isCompletePickPair_iff_isContractiveMultiplier`.
-* `\label{necbutnotsuf}`, `\eqref{somewhatbetternec}` (lines 2477–2514):
+* Proposition 7.4 (necbutnotsuf), Eq. (7.3) (somewhatbetternec) (lines 2477–2514):
   `not_isCompletePickPair_cubicCounterKernel_szegoThreeFinOne`,
   `exists_diagHolomorphic_posSemidef_quotients_not_isCompletePickPair`,
   `posSemidef_div_of_isMultInvariant_cubicCounterKernel_szegoThreeFinOne`.
-* `\label{twokeys}` (lines 2820–2826): `iterCoeffSchur_diag_eq`,
+* Remark 8.11 (twokeys) (lines 2820–2826): `iterCoeffSchur_diag_eq`,
   `iterCoeffKernel_diag_eq_sub_sum`, `iterCoeffKernel_diag_eq_iterSubSeqKernel_id`,
   `bergman_isCompletePickPair_iff_forall_tail_div_posSemidef`.
 -/

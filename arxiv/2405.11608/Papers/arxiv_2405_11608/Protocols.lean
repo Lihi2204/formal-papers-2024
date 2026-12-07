@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro Mata Ali, Adriano Mauricio Lusso,
    Edgar Mencia, "Full private delegated quantum computing tailored from user to industry",
-   arXiv:2405.11608v1, https://arxiv.org/abs/2405.11608v1. Original paper copyright (c) 2024 the
+   arXiv:2405.11608v2, https://arxiv.org/abs/2405.11608v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,11 +20,11 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Private Delegated Quantum Computing Protocols 1–4 (`arXiv:2405.11608v1`)
+# Private Delegated Quantum Computing Protocols 1–4 (`arXiv:2405.11608v2`)
 
 This module formalizes Protocols 1–4 and the client-resource regimes of Sections 3 and 4 of
 Alejandro Mata Ali, Adriano Mauricio Lusso, and Edgar Mencia, *Full private delegated quantum
-computing tailored from user to industry* (`arXiv:2405.11608v1`):
+computing tailored from user to industry* (`arXiv:2405.11608v2`):
 
 * **Protocol 1** (Protocol 1, `main.tex:186-194`): quantum random key generation by
   preparing `|+⟩ = H|0⟩` in each free slot and measuring in the computational basis

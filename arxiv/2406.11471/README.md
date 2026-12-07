@@ -1,5 +1,7 @@
 # Non-Negative Einstein Tensor Factorization for Unmixing Hyperspectral Images
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, algorithms, and evaluation metrics of Anas El
 Hachimi, Khalide Jbilou, and Ahmed Ratnani, *"Non-negative Einstein tensor factorization for
 unmixing hyperspectral images"* (`arXiv:2406.11471v1`), proved under standard Lean axioms inside

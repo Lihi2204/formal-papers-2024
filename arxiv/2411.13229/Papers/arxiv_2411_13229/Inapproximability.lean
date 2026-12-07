@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Hladký, Daniel Iľkovič, Jared León,
-   Xichao Shu, "On Cospectral Graphons", arXiv:2411.13229v2, https://arxiv.org/abs/2411.13229v2,
+   Xichao Shu, "On Cospectral Graphons", arXiv:2411.13229v1, https://arxiv.org/abs/2411.13229v1,
    DOI: https://doi.org/10.37236/13768. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

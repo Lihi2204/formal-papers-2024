@@ -2,28 +2,29 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Viktor Mirjanić and Challenger Mishra, "Symbolic Approximations to Ricci-flat Metrics Via Extrinsic
-Symmetries of Calabi-Yau Hypersurfaces", arXiv:2412.19778 (v1), https://arxiv.org/abs/2412.19778.
+Symmetries of Calabi-Yau Hypersurfaces", arXiv:2412.19778 (v2), https://arxiv.org/abs/2412.19778.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Papers.arxiv_2412_19778.DeterminantAndWirtinger
-public import Papers.arxiv_2412_19778.EquimodularMetrics
 public import Papers.arxiv_2412_19778.FermatHypersurfaces
-public import Papers.arxiv_2412_19778.FubiniStudyPullback
 public import Papers.arxiv_2412_19778.PseudoOriginMetrics
+
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Papers.arxiv_2412_19778.DeterminantAndWirtinger
+import Papers.arxiv_2412_19778.EquimodularMetrics
+import Papers.arxiv_2412_19778.FubiniStudyPullback
 
 /-!
 # Non-Exactness of Constant-Multiple `c s₂` Metric Ansatz on the Fermat Torus
 
 Formalization of the analytical refutation supporting Section 5 (`body.tex:521`) of Viktor
 Mirjanić and Challenger Mishra, *"Symbolic Approximations to Ricci-flat Metrics Via Extrinsic
-Symmetries of Calabi-Yau Hypersurfaces"* (`arXiv:2412.19778v1`):
+Symmetries of Calabi-Yau Hypersurfaces"* (`arXiv:2412.19778v2`):
 
-## Source correspondence (`arXiv:2412.19778v1`)
+## Source correspondence (`arXiv:2412.19778v2`)
 
 - `not_torus_const_mul_s2_flat`: on the Fermat torus (`d = 1`, `n = 2`, `Q₂ = Z₀³ + Z₁³ + Z₂³`),
   no real constant `c` and Monge–Ampère normalization `κ` make `ι* (g_FS^{(π)} + ∂∂̄ (c s₂))`

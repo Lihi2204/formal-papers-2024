@@ -1,20 +1,22 @@
 # PAC Learnability for Reliable Communication over Discrete Memoryless Channels
 
-Lean 4 formalization of **Jiakun Liu, Wenyi Zhang, and H. Vincent Poor**, *"PAC Learnability for Reliable Communication over Discrete Memoryless Channels"* (`arXiv:2401.13202v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All declarations live in `namespace Papers.arxiv_2401_13202`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Jiakun Liu, Wenyi Zhang, and H. Vincent Poor**, *"PAC Learnability for Reliable Communication over Discrete Memoryless Channels"* (`arXiv:2401.13202v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All declarations live in `namespace Papers.arxiv_2401_13202`.
 
 ## Source & Attribution
 
 - **Title**: PAC Learnability for Reliable Communication over Discrete Memoryless Channels
 - **Authors**: Jiakun Liu, Wenyi Zhang, and H. Vincent Poor
 - **Copyright**: Copyright © 2024 Jiakun Liu, Wenyi Zhang, and H. Vincent Poor (retained under the Creative Commons Attribution 4.0 International license)
-- **Source**: https://arxiv.org/abs/2401.13202 (`arXiv:2401.13202v1`)
+- **Source**: https://arxiv.org/abs/2401.13202 (`arXiv:2401.13202v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/, full legal code at https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is provided by the copyright holders without warranties of any kind, as described in Section 5 of the Creative Commons Attribution 4.0 International Public License (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 source files under `Papers/arxiv-2401.13202/`, `Papers/arxiv-2401.13202.lean`, and `Papers/arxiv-2401.13202/README.md` constitute an AI-generated formalization adapted from the `arXiv:2401.13202v1` preprint, translating the mathematical definitions, lemmas, and theorems into formally verified Lean 4 code. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 source files under `Papers/arxiv-2401.13202/`, `Papers/arxiv-2401.13202.lean`, and `Papers/arxiv-2401.13202/README.md` constitute an AI-generated formalization adapted from the `arXiv:2401.13202v2` preprint, translating the mathematical definitions, lemmas, and theorems into formally verified Lean 4 code. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all mathematical definitions, lemmas, theorems, and algorithmic techniques from Sections I–V and Appendices A–C of `arXiv:2401.13202v1` under standard Lean axioms (the empirical numerical plots in Figures 2–4 of Section IV are simulation figures; the evaluation DMC, hyperparameter selection formulas, and theoretical guarantees for those experiments are formalized):
+This formalization covers all mathematical definitions, lemmas, theorems, and algorithmic techniques from Sections I–V and Appendices A–C of `arXiv:2401.13202v2` under standard Lean axioms (the empirical numerical plots in Figures 2–4 of Section IV are simulation figures; the evaluation DMC, hyperparameter selection formulas, and theoretical guarantees for those experiments are formalized):
 
 1. **Notation, Communication Model, and LM Rate (`Papers/arxiv-2401.13202/Formulation.lean`)**:
    - Symbol occurrence counts $N(x \mid \mathbf{x})$ (`Papers.arxiv_2401_13202.occurrenceNumber`), total conservation, support criteria, and marginalization identities on product alphabets.
@@ -52,7 +54,7 @@ This formalization covers all mathematical definitions, lemmas, theorems, and al
 
 ## Section-to-Module Mapping
 
-| Source Section (`arXiv:2401.13202v1`) | Lean Module | Key Declarations |
+| Source Section (`arXiv:2401.13202v2`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section I-A (Notation) & Section I-B (Communication Model) | `Papers.arxiv_2401_13202.Formulation` | `occurrenceNumber`, `codebookRate`, `IsDecodingMetric`, `codewordMetricProd`, `IsMetricDecodedMessage`, `mlDecodingMetric`, `IsMatchedMetric`, `IsMismatchedMetric` |
 | Section II (Problem Formulation) | `Papers.arxiv_2401_13202.Formulation` | `expectedLogMetric`, `lmConstraintSet`, `lmRate`, `exists_mem_lmConstraintSet_channelMutualInfo_eq_lmRate`, `lmRate_nonneg`, `lmRate_le_channelMutualInfo`, `lmRate_mlDecodingMetric` |

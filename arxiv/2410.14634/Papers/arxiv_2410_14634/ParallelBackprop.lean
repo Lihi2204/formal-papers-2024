@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sandeep Nagar, Girish Varma, "Parallel
    Backpropagation for Inverse of a Convolution with Application to Normalizing Flows",
-   arXiv:2410.14634 (v1), https://arxiv.org/abs/2410.14634. Original paper copyright (c) 2025
+   arXiv:2410.14634 (v3), https://arxiv.org/abs/2410.14634. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,10 +29,10 @@ import Mathlib.Data.Matrix.Mul
 /-!
 # Parallel Backpropagation for Inverse 2D Convolution
 
-Formalizes Section 3.3 (`\label{algo:bp_cuda}`, Algorithm 1, Table `\ref{tab:run_time}`),
+Formalizes Section 3.3 (Algorithm 1, Table 1),
 multi-channel causal convolution and inverse, adjoint/VJP equivalence with Theorems 1–2,
 anti-diagonal parallel complexity bounds, and the literal un-repaired Algorithm 1 loop
-expressions from Nagar and Varma (`arXiv:2410.14634v1`).
+expressions from Nagar and Varma (`arXiv:2410.14634v3`).
 
 ## Main declarations
 
@@ -66,12 +66,12 @@ expressions from Nagar and Varma (`arXiv:2410.14634v1`).
 
 ## Source correspondence
 
-* `sections/3_inv_bpp.tex` (Section 3, Table `\ref{tab:run_time}`, Section 3.3, complexity
-  paragraph line 144, Algorithm `\ref{algo:bp_cuda}`) in `arXiv:2410.14634v1`.
+* `sections/3_inv_bpp.tex` (Section 3, Table 1, Section 3.3, complexity
+  paragraph line 144, Algorithm 1) in `arXiv:2410.14634v3`.
 
 ## Formalization Notes
 
-* Algorithm `\ref{algo:bp_cuda}` (`sections/3_inv_bpp.tex` lines 158–179) iterates diagonals
+* Algorithm 1 (`sections/3_inv_bpp.tex` lines 158–179) iterates diagonals
   forward (`d = 0 .. H + W - 1`), accumulates `∂L/∂X[c,h,w] · K[c,k_c,...]` positively into
   `∂L/∂Y[c,h,w]` instead of recursively propagating `∂L/∂Y` backward along anti-diagonals with
   transposed channels `(k_c, c)` and subtraction, and accumulates `+ ∂L/∂X · X` into

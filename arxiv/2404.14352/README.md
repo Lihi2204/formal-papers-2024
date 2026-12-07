@@ -1,6 +1,8 @@
 # Integration of First-Order ODEs by Jacobi Fields (`arXiv:2404.14352`)
 
-Complete Lean 4 formalization of A. J. Pan-Collantes and J. A. Alvarez-Garcia, *Integration of first-order ODEs by Jacobi fields* (`arXiv:2404.14352v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of A. J. Pan-Collantes and J. A. Alvarez-Garcia, *Integration of first-order ODEs by Jacobi fields* (`arXiv:2404.14352v2`).
 
 All definitions, propositions, integration procedures, constant-curvature and Schrödinger-type reductions, and illustrative examples from the compiled paper (`01_original.tex`) are proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` Riemannian geometry, differential-form, and ODE carriers. Three local discrepancies in the source text are documented with counterexamples and repairs in [Formalization Notes](#formalization-notes).
 
@@ -37,14 +39,14 @@ All definitions, propositions, integration procedures, constant-curvature and Sc
 - **Title**: *Integration of first-order ODEs by Jacobi fields*
 - **Author(s)**: A. J. Pan-Collantes, J. A. Alvarez-Garcia
 - **Copyright**: Copyright © 2024 A. J. Pan-Collantes, J. A. Alvarez-Garcia (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.14352 (`arXiv:2404.14352v1`); arXiv math.CA (2024)
+- **Source**: https://arxiv.org/abs/2404.14352 (`arXiv:2404.14352v2`); arXiv math.CA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-The following local discrepancies in A. J. Pan-Collantes and J. A. Alvarez-Garcia, *Integration of first-order ODEs by Jacobi fields* (`arXiv:2404.14352v1`, `01_original.tex`), were identified during formalization. Each discrepancy is accompanied by a formally verified counterexample under standard Lean axioms and a repaired formalization of the intended result.
+The following local discrepancies in A. J. Pan-Collantes and J. A. Alvarez-Garcia, *Integration of first-order ODEs by Jacobi fields* (`arXiv:2404.14352v2`, `01_original.tex`), were identified during formalization. Each discrepancy is accompanied by a formally verified counterexample under standard Lean axioms and a repaired formalization of the intended result.
 
 ### 1. Operator name in Section 3.2 (`01_original.tex`, line 400)
 

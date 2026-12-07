@@ -1,7 +1,9 @@
-# Formalization of *A note on faces of convex sets* (`arXiv:2404.00832v1`)
+# Formalization of *A note on faces of convex sets* (`arXiv:2404.00832v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete Lean 4 formalization of Stephan Weis, *A note on faces of convex sets*
-(`arXiv:2404.00832v1`; *Journal of Convex Analysis* 32:3, 901–919, 2025; special issue
+(`arXiv:2404.00832v3`; *Journal of Convex Analysis* 32:3, 901–919, 2025; special issue
 dedicated to R. Tyrrell Rockafellar on his 90th birthday), compiled from
 `2024-09-29-JOCA-2620.tex`.
 
@@ -68,7 +70,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *A note on faces of convex sets*
 - **Author(s)**: Stephan Weis
 - **Copyright**: Copyright © 2024 Stephan Weis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.00832 (`arXiv:2404.00832v1`); Journal of Convex Analysis 32:3, 901-919 (2025); special issue dedicated to R. Tyrrell Rockafellar on his 90th birthday
+- **Source**: https://arxiv.org/abs/2404.00832 (`arXiv:2404.00832v3`); Journal of Convex Analysis 32:3, 901-919 (2025); special issue dedicated to R. Tyrrell Rockafellar on his 90th birthday
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -46,8 +46,8 @@ the two-point complex de Casteljau IFS at $t = \frac{1}{2} + i\beta$, in Lean wi
   `Papers.arxiv_2401_16178.bezierVectorField_eq`.
 
 ## Source correspondence
-Section 4 (`\label{sec:Takagi}`, up to `\label{thm:Takagi}`) of Lenka Ptáčková and Franco Vivaldi,
-*Bézier curves and the Takagi function* (`arXiv:2401.16178`):
+Section 4 (up to Theorem 4.1) of Lenka Ptáčková and Franco Vivaldi,
+*Bézier curves and the Takagi function* (`arXiv:2401.16178v2`):
 * Binary coding & curve:
   `Papers.arxiv_2401_16178.takagi`, `Papers.arxiv_2401_16178.takagi_eq_distToInt_add_half`,
   `Papers.arxiv_2401_16178.takagiCurve`, `Papers.arxiv_2401_16178.binVal`,
@@ -70,14 +70,15 @@ Section 4 (`\label{sec:Takagi}`, up to `\label{thm:Takagi}`) of Lenka Ptáčkov�
 ## Formalization Notes
 None.
 -/
-@[expose] public section
+public section
 namespace Papers.arxiv_2401_16178
 open Filter Set
 open scoped BigOperators Matrix Topology
 /-- Takagi function $\mathrm{T}(x) = \sum_{n=0}^{\infty} 2^{-n} d_{\mathbb{Z}}(2^n x)$. -/
 noncomputable def takagi (x : ℝ) : ℝ := ∑' n : ℕ, Real.distToInt ((2 : ℝ) ^ n * x) / (2 : ℝ) ^ n
 theorem takagi_def (x : ℝ) :
-    takagi x = ∑' n : ℕ, Real.distToInt ((2 : ℝ) ^ n * x) / (2 : ℝ) ^ n := rfl
+    takagi x = ∑' n : ℕ, Real.distToInt ((2 : ℝ) ^ n * x) / (2 : ℝ) ^ n := by
+  unfold takagi; rfl
 /-- Summability of the defining series of `takagi x` at every real point `x`. -/
 theorem summable_takagi_term (x : ℝ) :
     Summable fun n : ℕ ↦ Real.distToInt ((2 : ℝ) ^ n * x) / (2 : ℝ) ^ n := by
@@ -137,7 +138,8 @@ private lemma fin_two_eq_zero_or_one (b : Fin 2) : b = 0 ∨ b = 1 :=
 private lemma fin_two_coe_le_one (b : Fin 2) : (b : ℕ) ≤ 1 := by have := b.isLt; omega
 /-- Real value $\pi(d) = \sum_{k=0}^{\infty} d_k / 2^{k + 1} \in [0, 1]$ of a binary sequence. -/
 noncomputable def binVal (d : BinSeq) : ℝ := ∑' k : ℕ, ((d k : ℕ) : ℝ) / (2 : ℝ) ^ (k + 1)
-theorem binVal_def (d : BinSeq) : binVal d = ∑' k : ℕ, ((d k : ℕ) : ℝ) / (2 : ℝ) ^ (k + 1) := rfl
+theorem binVal_def (d : BinSeq) :
+    binVal d = ∑' k : ℕ, ((d k : ℕ) : ℝ) / (2 : ℝ) ^ (k + 1) := by unfold binVal; rfl
 private lemma summable_one_div_two_pow_succ : Summable fun k : ℕ ↦ (1 : ℝ) / (2 : ℝ) ^ (k + 1) :=
   (funext fun k : ℕ ↦ by rw [one_div, one_div, inv_pow, pow_succ', mul_inv] :
     (fun k : ℕ ↦ (1 : ℝ) / (2 : ℝ) ^ (k + 1)) = fun k ↦ (1 / 2 : ℝ) * (1 / 2 : ℝ) ^ k) ▸
@@ -171,7 +173,8 @@ theorem binVal_shift (d : BinSeq) : binVal (fun k ↦ d (k + 1)) = 2 * binVal d 
 noncomputable def binPrefixVal (d : BinSeq) (n : ℕ) : ℝ :=
   ∑ k ∈ Finset.range n, ((d k : ℕ) : ℝ) / (2 : ℝ) ^ (k + 1)
 theorem binPrefixVal_def (d : BinSeq) (n : ℕ) :
-    binPrefixVal d n = ∑ k ∈ Finset.range n, ((d k : ℕ) : ℝ) / (2 : ℝ) ^ (k + 1) := rfl
+    binPrefixVal d n = ∑ k ∈ Finset.range n, ((d k : ℕ) : ℝ) / (2 : ℝ) ^ (k + 1) := by
+  unfold binPrefixVal; rfl
 @[simp] theorem binPrefixVal_zero (d : BinSeq) : binPrefixVal d 0 = 0 := by simp [binPrefixVal]
 theorem binPrefixVal_succ (d : BinSeq) (n : ℕ) :
     binPrefixVal d (n + 1) = binPrefixVal d n + ((d n : ℕ) : ℝ) / (2 : ℝ) ^ (n + 1) :=
@@ -179,7 +182,7 @@ theorem binPrefixVal_succ (d : BinSeq) (n : ℕ) :
 /-- Number of ones $u_n^{(d)} = \sum_{k=0}^{n - 1} d_k$ among the first `n` digits of `d`. -/
 def binOnesCount (d : BinSeq) (n : ℕ) : ℕ := ∑ k ∈ Finset.range n, (d k : ℕ)
 theorem binOnesCount_def (d : BinSeq) (n : ℕ) :
-    binOnesCount d n = ∑ k ∈ Finset.range n, (d k : ℕ) := rfl
+    binOnesCount d n = ∑ k ∈ Finset.range n, (d k : ℕ) := by unfold binOnesCount; rfl
 @[simp] theorem binOnesCount_zero (d : BinSeq) : binOnesCount d 0 = 0 := by simp [binOnesCount]
 theorem binOnesCount_succ (d : BinSeq) (n : ℕ) :
     binOnesCount d (n + 1) = binOnesCount d n + (d n : ℕ) := Finset.sum_range_succ _ n
@@ -212,8 +215,9 @@ noncomputable def binDigits (α : ℝ) : BinSeq :=
     (Int.toNat_lt (Int.emod_nonneg _ (by norm_num))).mpr (Int.emod_lt_of_pos _ (by norm_num))⟩
 theorem binDigits_def (α : ℝ) : binDigits α = if α = 1 then fun _ ↦ 1 else fun k ↦
     ⟨(Int.emod ⌊(2 : ℝ) ^ (k + 1) * α⌋ 2).toNat,
-      (Int.toNat_lt (Int.emod_nonneg _ (by norm_num))).mpr (Int.emod_lt_of_pos _ (by norm_num))⟩ :=
-  rfl
+      (Int.toNat_lt (Int.emod_nonneg _ (by norm_num))).mpr
+        (Int.emod_lt_of_pos _ (by norm_num))⟩ := by
+  unfold binDigits; rfl
 private lemma two_pow_mul_binPrefixVal_binDigits {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) (n : ℕ) :
     (2 : ℝ) ^ n * binPrefixVal (binDigits α) n = (⌊(2 : ℝ) ^ n * α⌋ : ℝ) := by
   have hne : α ≠ 1 := hα1.ne; induction n with
@@ -297,15 +301,15 @@ noncomputable def canonicalBinEquiv : {d : BinSeq // IsCanonicalBinSeq d} ≃ Ic
   left_inv d := Subtype.ext (binDigits_binVal d.2)
   right_inv α := Subtype.ext (binVal_binDigits α.2)
 @[simp] theorem canonicalBinEquiv_apply_coe (d : {d : BinSeq // IsCanonicalBinSeq d}) :
-    (canonicalBinEquiv d : ℝ) = binVal d.1 := rfl
+    (canonicalBinEquiv d : ℝ) = binVal d.1 := by unfold canonicalBinEquiv; rfl
 @[simp] theorem canonicalBinEquiv_symm_apply_coe (α : Icc (0 : ℝ) 1) :
-    (canonicalBinEquiv.symm α).1 = binDigits α.1 := rfl
+    (canonicalBinEquiv.symm α).1 = binDigits α.1 := by unfold canonicalBinEquiv; rfl
 /-- Reversal operator $\overleftarrow{d}(n) = (d_{n-1}, \dots, d_0, 0^{\infty})$. -/
 def revPrefix (d : BinSeq) (n : ℕ) : BinSeq := fun k ↦ if k < n then d (n - 1 - k) else 0
 theorem revPrefix_def (d : BinSeq) (n : ℕ) :
-    revPrefix d n = fun k ↦ if k < n then d (n - 1 - k) else 0 := rfl
+    revPrefix d n = fun k ↦ if k < n then d (n - 1 - k) else 0 := by unfold revPrefix; rfl
 @[simp] theorem revPrefix_apply (d : BinSeq) (n k : ℕ) :
-    revPrefix d n k = if k < n then d (n - 1 - k) else 0 := rfl
+    revPrefix d n k = if k < n then d (n - 1 - k) else 0 := by unfold revPrefix; rfl
 /-- Prefix-reversal criterion: $\pi(\overleftarrow{d}(n)) \to 0$ iff `d` is eventually zero. -/
 theorem tendsto_binVal_revPrefix_zero_iff {d : BinSeq} :
     Tendsto (fun n ↦ binVal (revPrefix d n)) atTop (nhds 0) ↔ ∃ N, ∀ k ≥ N, d k = 0 := by
@@ -399,9 +403,12 @@ def linearBezierHomogMat (t : ℂ) (i : Fin 2) : Matrix (Fin 2) (Fin 2) ℂ := M
 /-- Affine complex map $f^{(i)}$ of the two-point Bézier IFS ($t z$ or $(1 - t) z + t$). -/
 def linearBezierMap (t : ℂ) (i : Fin 2) (z : ℂ) : ℂ := if i = 0 then t * z else (1 - t) * z + t
 theorem linearBezierMap_def (t : ℂ) (i : Fin 2) (z : ℂ) :
-    linearBezierMap t i z = if i = 0 then t * z else (1 - t) * z + t := rfl
-@[simp] theorem linearBezierMap_zero (t z : ℂ) : linearBezierMap t 0 z = t * z := rfl
-@[simp] theorem linearBezierMap_one (t z : ℂ) : linearBezierMap t 1 z = (1 - t) * z + t := rfl
+    linearBezierMap t i z = if i = 0 then t * z else (1 - t) * z + t := by
+  unfold linearBezierMap; rfl
+@[simp] theorem linearBezierMap_zero (t z : ℂ) : linearBezierMap t 0 z = t * z := by
+  unfold linearBezierMap; rfl
+@[simp] theorem linearBezierMap_one (t z : ℂ) : linearBezierMap t 1 z = (1 - t) * z + t := by
+  unfold linearBezierMap; rfl
 /-- Action of $\mathbf{M}^{(i)}$ on homogeneous coordinates $(z, 1)^{\top}$ matches $f^{(i)}$. -/
 theorem linearBezierHomogMat_mulVec (t : ℂ) (i : Fin 2) (z : ℂ) :
     linearBezierHomogMat t i *ᵥ ![z, 1] = ![linearBezierMap t i z, 1] := by
@@ -415,9 +422,10 @@ def iteratedBezierHomogMat (t : ℂ) (d : BinSeq) : ℕ → Matrix (Fin 2) (Fin 
 def iteratedBezierMap (t : ℂ) (d : BinSeq) : ℕ → ℂ → ℂ
   | 0 => id | n + 1 => fun z ↦ iteratedBezierMap t d n (linearBezierMap t (d n) z)
 @[simp] theorem iteratedBezierMap_zero (t : ℂ) (d : BinSeq) (z : ℂ) :
-    iteratedBezierMap t d 0 z = z := rfl
+    iteratedBezierMap t d 0 z = z := by unfold iteratedBezierMap; rfl
 theorem iteratedBezierMap_succ (t : ℂ) (d : BinSeq) (n : ℕ) (z : ℂ) :
-    iteratedBezierMap t d (n + 1) z = iteratedBezierMap t d n (linearBezierMap t (d n) z) := rfl
+    iteratedBezierMap t d (n + 1) z = iteratedBezierMap t d n (linearBezierMap t (d n) z) := by
+  conv_lhs => unfold iteratedBezierMap
 /-- Homogeneous matrix-product and affine-composition correspondence. -/
 theorem iteratedBezierHomogMat_mulVec (t : ℂ) (d : BinSeq) (n : ℕ) (z : ℂ) :
     iteratedBezierHomogMat t d n *ᵥ ![z, 1] = ![iteratedBezierMap t d n z, 1] := by
@@ -428,12 +436,14 @@ theorem iteratedBezierHomogMat_mulVec (t : ℂ) (d : BinSeq) (n : ℕ) (z : ℂ)
 def bezierSlopeFactor (t : ℂ) (d : BinSeq) (n : ℕ) : ℂ :=
   (1 - t) ^ binOnesCount d n * t ^ (n - binOnesCount d n)
 theorem bezierSlopeFactor_def (t : ℂ) (d : BinSeq) (n : ℕ) :
-    bezierSlopeFactor t d n = (1 - t) ^ binOnesCount d n * t ^ (n - binOnesCount d n) := rfl
+    bezierSlopeFactor t d n = (1 - t) ^ binOnesCount d n * t ^ (n - binOnesCount d n) := by
+  unfold bezierSlopeFactor; rfl
 /-- Symbolic $n$-step orbit value $Z_n^{(d)} = f_n^{(d)}(0)$ starting from $0$. -/
 def bezierOrbitAt (t : ℂ) (d : BinSeq) (n : ℕ) : ℂ := iteratedBezierMap t d n 0
 theorem bezierOrbitAt_def (t : ℂ) (d : BinSeq) (n : ℕ) :
-    bezierOrbitAt t d n = iteratedBezierMap t d n 0 := rfl
-@[simp] theorem bezierOrbitAt_zero (t : ℂ) (d : BinSeq) : bezierOrbitAt t d 0 = 0 := rfl
+    bezierOrbitAt t d n = iteratedBezierMap t d n 0 := by unfold bezierOrbitAt; rfl
+@[simp] theorem bezierOrbitAt_zero (t : ℂ) (d : BinSeq) : bezierOrbitAt t d 0 = 0 := by
+  unfold bezierOrbitAt; simp
 /-- Closed affine form $f_n^{(d)}(z) = U_n^{(d)} z + Z_n^{(d)}$. -/
 theorem iteratedBezierMap_eq (t : ℂ) (d : BinSeq) (n : ℕ) (z : ℂ) :
     iteratedBezierMap t d n z = bezierSlopeFactor t d n * z + bezierOrbitAt t d n := by
@@ -451,13 +461,15 @@ theorem iteratedBezierMap_eq (t : ℂ) (d : BinSeq) (n : ℕ) (z : ℂ) :
         pow_succ]; ring
 /-- Complexified midpoint subdivision parameter $t(\beta) = \frac{1}{2} + i\beta$. -/
 noncomputable def halfPlusIBeta (β : ℝ) : ℂ := (1 / 2 : ℂ) + Complex.I * (β : ℂ)
-theorem halfPlusIBeta_def (β : ℝ) : halfPlusIBeta β = (1 / 2 : ℂ) + Complex.I * (β : ℂ) := rfl
+theorem halfPlusIBeta_def (β : ℝ) : halfPlusIBeta β = (1 / 2 : ℂ) + Complex.I * (β : ℂ) := by
+  unfold halfPlusIBeta; rfl
 /-- Orbit polynomial $Z_n^{(d)}(\beta) = f_n^{(d)}(0)$ at $t = \frac{1}{2} + i\beta$. -/
 noncomputable def orbitPolyBeta (d : BinSeq) (n : ℕ) (β : ℝ) : ℂ :=
   bezierOrbitAt (halfPlusIBeta β) d n
 theorem orbitPolyBeta_def (d : BinSeq) (n : ℕ) (β : ℝ) :
-    orbitPolyBeta d n β = bezierOrbitAt (halfPlusIBeta β) d n := rfl
-@[simp] theorem orbitPolyBeta_zero (d : BinSeq) (β : ℝ) : orbitPolyBeta d 0 β = 0 := rfl
+    orbitPolyBeta d n β = bezierOrbitAt (halfPlusIBeta β) d n := by unfold orbitPolyBeta; rfl
+@[simp] theorem orbitPolyBeta_zero (d : BinSeq) (β : ℝ) : orbitPolyBeta d 0 β = 0 := by
+  unfold orbitPolyBeta; simp
 /-- Real signed-binomial step coefficient for $W_n^{(d)}(\beta)$. -/
 noncomputable def stepCoeffReal (d : BinSeq) (m n : ℕ) : ℝ :=
   ((2 : ℝ) ^ m / (2 : ℝ) ^ (n + 1)) * ∑ k ∈ Finset.range (m + 1),
@@ -559,9 +571,11 @@ theorem orbitPolyBeta_succ (d : BinSeq) (n : ℕ) (β : ℝ) : orbitPolyBeta d (
 noncomputable def orbitCoeffSeq (d : BinSeq) (k : ℕ) : ℕ → ℝ
   | 0 => 0
   | n + 1 => if d n = 0 then orbitCoeffSeq d k n else orbitCoeffSeq d k n + stepCoeffReal d k n
-@[simp] theorem orbitCoeffSeq_at_zero (d : BinSeq) (k : ℕ) : orbitCoeffSeq d k 0 = 0 := rfl
+@[simp] theorem orbitCoeffSeq_at_zero (d : BinSeq) (k : ℕ) : orbitCoeffSeq d k 0 = 0 := by
+  unfold orbitCoeffSeq; rfl
 theorem orbitCoeffSeq_succ (d : BinSeq) (k n : ℕ) : orbitCoeffSeq d k (n + 1) =
-    if d n = 0 then orbitCoeffSeq d k n else orbitCoeffSeq d k n + stepCoeffReal d k n := rfl
+    if d n = 0 then orbitCoeffSeq d k n else orbitCoeffSeq d k n + stepCoeffReal d k n := by
+  conv_lhs => unfold orbitCoeffSeq
 /-- `orbitCoeffSeq d k n` vanishes whenever `k > n`. -/
 theorem orbitCoeffSeq_eq_zero_of_gt (d : BinSeq) {k n : ℕ} (hnk : n < k) :
     orbitCoeffSeq d k n = 0 := by
@@ -690,7 +704,8 @@ theorem summable_abs_orbitCoeffSeq_sub (d : BinSeq) (k : ℕ) :
 noncomputable def orbitCoeff (d : BinSeq) (k : ℕ) : ℝ :=
   ∑' j : ℕ, (orbitCoeffSeq d k (j + 1) - orbitCoeffSeq d k j)
 theorem orbitCoeff_def (d : BinSeq) (k : ℕ) :
-    orbitCoeff d k = ∑' j : ℕ, (orbitCoeffSeq d k (j + 1) - orbitCoeffSeq d k j) := rfl
+    orbitCoeff d k = ∑' j : ℕ, (orbitCoeffSeq d k (j + 1) - orbitCoeffSeq d k j) := by
+  unfold orbitCoeff; rfl
 /-- Coefficientwise convergence $a_{k,n}^{(d)} \to a_k^{(d)}$ as $n \to \infty$. -/
 theorem tendsto_orbitCoeffSeq (d : BinSeq) (k : ℕ) :
     Tendsto (orbitCoeffSeq d k) atTop (nhds (orbitCoeff d k)) := by
@@ -770,7 +785,8 @@ theorem abs_orbitCoeff_lt (d : BinSeq) (k : ℕ) : |orbitCoeff d k| < (2 : ℝ) 
 noncomputable def limitOrbit (d : BinSeq) (β : ℝ) : ℂ :=
   ∑' k : ℕ, (orbitCoeff d k : ℂ) * (Complex.I * (β : ℂ)) ^ k
 theorem limitOrbit_def (d : BinSeq) (β : ℝ) :
-    limitOrbit d β = ∑' k : ℕ, (orbitCoeff d k : ℂ) * (Complex.I * (β : ℂ)) ^ k := rfl
+    limitOrbit d β = ∑' k : ℕ, (orbitCoeff d k : ℂ) * (Complex.I * (β : ℂ)) ^ k := by
+  unfold limitOrbit; rfl
 @[simp] theorem limitOrbit_zero (d : BinSeq) : limitOrbit d 0 = (orbitCoeff d 0 : ℂ) :=
   (tsum_eq_single 0 fun k hk ↦ by simp [zero_pow hk]).trans (by simp)
 private lemma norm_I_mul_ofReal_pow (β : ℝ) (k : ℕ) : ‖(Complex.I * (β : ℂ)) ^ k‖ = |β| ^ k := by
@@ -903,7 +919,8 @@ theorem orbitCoeff_one (d : BinSeq) : orbitCoeff d 1 = 2 * takagi (binVal d) := 
     (((continuous_const.mul continuous_takagi).continuousAt.tendsto).comp (tendsto_binPrefixVal d))
 /-- Real coefficient function $a_k(\alpha) = a_k^{(\pi^{-1}(\alpha))}$. -/
 noncomputable def coeffFn (k : ℕ) (α : ℝ) : ℝ := orbitCoeff (binDigits α) k
-theorem coeffFn_def (k : ℕ) (α : ℝ) : coeffFn k α = orbitCoeff (binDigits α) k := rfl
+theorem coeffFn_def (k : ℕ) (α : ℝ) : coeffFn k α = orbitCoeff (binDigits α) k := by
+  unfold coeffFn; rfl
 /-- On `[0, 1]`, the zeroth coefficient function is $a_0(\alpha) = \alpha$. -/
 theorem coeffFn_zero {α : ℝ} (hα : α ∈ Icc (0 : ℝ) 1) : coeffFn 0 α = α := by
   rw [coeffFn_def, orbitCoeff_zero, binVal_binDigits hα]
@@ -937,7 +954,8 @@ theorem norm_limitOrbit_sub_linear_le {β : ℝ} (hβ : |β| < 1 / 2) (d : BinSe
 Z^{(\pi^{-1}(\alpha))}(\beta)|_{\beta = 0}$ along the linear Bézier segment. -/
 noncomputable def bezierVectorField (α : ℝ) : ℂ := deriv (fun β : ℝ ↦ limitOrbit (binDigits α) β) 0
 theorem bezierVectorField_def (α : ℝ) :
-    bezierVectorField α = deriv (fun β : ℝ ↦ limitOrbit (binDigits α) β) 0 := rfl
+    bezierVectorField α = deriv (fun β : ℝ ↦ limitOrbit (binDigits α) β) 0 := by
+  unfold bezierVectorField; rfl
 /-- At $\beta = 0$, $\beta \mapsto Z^{(\pi^{-1}(\alpha))}(\beta)$ has derivative
 $2 i\,\mathrm{T}(\alpha)$ for every $\alpha \in [0, 1]$. -/
 theorem hasDerivAt_limitOrbit_zero {α : ℝ} (hα : α ∈ Icc (0 : ℝ) 1) :

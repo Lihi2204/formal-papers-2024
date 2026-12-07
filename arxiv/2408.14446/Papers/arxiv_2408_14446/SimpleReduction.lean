@@ -37,7 +37,7 @@ reduction lemmas of Section 4.5 (`6v_perm4.tex:1051-1115`) of Gorin–Kenyon (`a
 
 ## Source correspondence
 
-Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v1`):
+Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v2`):
 * `6v_perm4.tex:1051-1060` (Definition 4.13): `IsSimpleConvexArray`.
 * `\label{eq_x31}`–`\label{eq_x36}` (`6v_perm4.tex:1068-1115`):
   `unique_single_crossRatio`, `step_removeLastCol`, `step_mergeFullCols`.

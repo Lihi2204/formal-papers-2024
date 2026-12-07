@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Berk Bozkurt, Aditya Mahajan, Ashutosh
    Nayyar, Yi Ouyang, "Model approximation in MDPs with unbounded per-step cost",
-   arXiv:2402.08813, https://arxiv.org/abs/2402.08813. Original paper copyright (c) 2024 the
+   arXiv:2402.08813v1, https://arxiv.org/abs/2402.08813v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -44,16 +44,16 @@ All declarations use only standard Lean axioms (`propext`, `Classical.choice`, `
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.08813`, Section 3.3):
-* `Assumption \ref{assm:openloop}` (`main.tex:508-511`): `AssmOpenloop`.
-* `Lemma \ref{lem:assm_5_4}` (`main.tex:515-517`, `app:assm_5_4`):
+Corresponds to `main.tex` (`arXiv:2402.08813v1`, Section 3.4):
+* `Assumption 5` (`main.tex:508-511`): `AssmOpenloop`.
+* `Lemma 4` (`main.tex:515-517`, Appendix E):
   `isPolicyStable_of_greedy_of_openLoop`, `assmOpenloop_implies_assmN1`,
   `assmOpenloop_implies_assmN2`.
-* `Definition \ref{def:openloop}` (`main.tex:520-527`): `bellmanMaxMismatch`.
-* `Lemma \ref{lem:mismatch}` (`main.tex:530-537`, `app:mismatch`):
+* `Definition 8` (`main.tex:520-527`): `bellmanMaxMismatch`.
+* `Lemma 5` (`main.tex:530-537`, Appendix F):
   `iSup_bellmanMismatchPolicy_eq_bellmanMaxMismatch`,
   `bellmanOptMismatchEReal_le_bellmanMaxMismatch`.
-* `Theorem \ref{thm:openloop bound}` (`main.tex:540-557`): `thm_openloop_bound_hat`,
+* `Theorem 2` (`main.tex:540-557`): `thm_openloop_bound_hat`,
   `thm_openloop_bound_hat_of_ne_top`, `thm_openloop_bound_orig`,
   `thm_openloop_bound_orig_of_ne_top`.
 
@@ -75,7 +75,7 @@ section OpenLoopBounds
 
 variable {S A : Type*} [MeasurableSpace S] [MeasurableSpace A]
 
-/-- `Assumption \ref{assm:openloop}` (`main.tex:508-511`): for the stability tuple `(κ, w)` with
+/-- `Assumption 5` (`main.tex:508-511`): for the stability tuple `(κ, w)` with
 `0 < κ` and `γ * κ < 1`, every deterministic open-loop policy `openLoopPolicy a` belongs to
 `Π_S(κ, w) ∩ \hat Π_S(κ, w)`, and both `G(\hat V^\star)` and `\hat G(V^\star)` are nonempty. -/
 structure AssmOpenloop (M Mhat : MDP S A) (κ : ℝ) (w : S → ℝ)
@@ -116,7 +116,7 @@ private lemma coe_pos_mul_ne_bot {c : ℝ} (hc : 0 < c) {y : EReal} (hy : y ≠ 
     rw [EReal.mul_top_of_pos (EReal.coe_pos.mpr hc)]
     exact top_ne_bot
 
-/-- Core step of `Lemma \ref{lem:assm_5_4}` (`app:assm_5_4`): if every deterministic open-loop
+/-- Core step of `Lemma 4` (`app:assm_5_4`): if every deterministic open-loop
 policy `openLoopPolicy a` is `(κ, w)`-stable in `M` (with `0 < κ`, `γ * κ < 1`, and `w ≥ 1`
 measurable), then any one-step greedy policy `π ∈ greedySet M v` with respect to a measurable
 `v : WeightedSupFun S w` bounded below by `b` is `(κ, w)`-stable in `M`. -/
@@ -279,7 +279,7 @@ theorem isPolicyStable_of_greedy_of_openLoop {M : MDP S A} {κ : ℝ} {w : S →
       exact hc_upper.trans (mul_le_mul_of_nonneg_right hm2 hws)
   exact ⟨hκ, hγκ, hcost_int, ⟨_, le_max_of_le_right (abs_nonneg _), hc_bdd⟩, hw_int, hdrift⟩
 
-/-- `Lemma \ref{lem:assm_5_4}` (part 1): `AssmDPSolvable` and `AssmOpenloop` imply `AssmN1`. -/
+/-- `Lemma 4` (part 1): `AssmDPSolvable` and `AssmOpenloop` imply `AssmN1`. -/
 theorem assmOpenloop_implies_assmN1 {M Mhat : MDP S A} {κ : ℝ} {w : S → ℝ}
     (hw : ∀ s, 1 ≤ w s) (hw_m : Measurable w) (hDP : AssmDPSolvable M Mhat w)
     (hopen : AssmOpenloop M Mhat κ w hDP) :
@@ -290,7 +290,7 @@ theorem assmOpenloop_implies_assmN1 {M Mhat : MDP S A} {κ : ℝ} {w : S → ℝ
     (mem_valueSet_iff.mp hDP.hatOptVal_mem).2 hπ
   exact (assmN1_iff hDP).mpr ⟨π, hπ, hst⟩
 
-/-- `Lemma \ref{lem:assm_5_4}` (part 2): `AssmDPSolvable` and `AssmOpenloop` imply `AssmN2`. -/
+/-- `Lemma 4` (part 2): `AssmDPSolvable` and `AssmOpenloop` imply `AssmN2`. -/
 theorem assmOpenloop_implies_assmN2 {M Mhat : MDP S A} {κ : ℝ} {w : S → ℝ}
     (hw : ∀ s, 1 ≤ w s) (hw_m : Measurable w) (hDP : AssmDPSolvable M Mhat w)
     (hopen : AssmOpenloop M Mhat κ w hDP) :
@@ -302,7 +302,7 @@ theorem assmOpenloop_implies_assmN2 {M Mhat : MDP S A} {κ : ℝ} {w : S → ℝ
     (mem_valueSet_iff.mp hDP.origOptVal_mem).2 hπhat
   exact (assmN2_iff hDP).mpr ⟨πhat, hπhat, hst⟩
 
-/-- `Definition \ref{def:openloop}` (`main.tex:520-527`): Bellman maximum mismatch functional
+/-- `Definition 8` (`main.tex:520-527`): Bellman maximum mismatch functional
 `D_w^{max} v = sup_{a ∈ A} ‖B^{π_a} v - \hat B^{π_a} v‖_w` in `ℝ≥0∞`, guarded against `⊤`, `⊥`,
 and nonpositive weights. -/
 def bellmanMaxMismatch (M Mhat : MDP S A) (w : S → ℝ) (v : S → ℝ) : ℝ≥0∞ :=
@@ -513,7 +513,7 @@ theorem ofReal_bellmanMismatchPolicy_le_bellmanMaxMismatch (M Mhat : MDP S A) {w
     exact (ENNReal.ofReal_le_iff_le_toReal hR).mpr ((div_le_iff₀ hws).mpr hpi_abs)
   exact hdiv
 
-/-- `Lemma \ref{lem:mismatch}`, part 1 (`eq:mismatch-reln`): under `AssmOpenloop`, the supremum of
+/-- `Lemma 5`, part 1 (`eq:mismatch-reln`): under `AssmOpenloop`, the supremum of
 `D^π v` over jointly `(κ, w)`-stable policies equals `D^{max} v`. -/
 theorem iSup_bellmanMismatchPolicy_eq_bellmanMaxMismatch {M Mhat : MDP S A} {w : S → ℝ}
     (hw : ∀ s, 1 ≤ w s) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
@@ -522,6 +522,7 @@ theorem iSup_bellmanMismatchPolicy_eq_bellmanMaxMismatch {M Mhat : MDP S A} {w :
         (hπ2 : IsPolicyStable Mhat κ w π),
       ENNReal.ofReal (bellmanMismatchPolicy M Mhat hw hπ1 hπ2 v hv) =
       bellmanMaxMismatch M Mhat w v := by
+  let _ := hDP.origDP
   refine le_antisymm ?_ ?_
   · refine iSup_le fun π ↦ iSup_le fun _ ↦ iSup_le fun hπ1 ↦ iSup_le fun hπ2 ↦ ?_
     exact ofReal_bellmanMismatchPolicy_le_bellmanMaxMismatch M Mhat hw hπ1 hπ2
@@ -531,7 +532,7 @@ theorem iSup_bellmanMismatchPolicy_eq_bellmanMaxMismatch {M Mhat : MDP S A} {w :
     exact le_iSup₂_of_le (openLoopPolicy a) (inferInstance : IsMarkovKernel (openLoopPolicy a))
       (le_iSup₂_of_le (hopen.openLoop_orig a) (hopen.openLoop_hat a) le_rfl)
 
-/-- Helper for `Lemma \ref{lem:mismatch}`, part 2: `D^\star v ≤ D^{max} v` whenever `A` is
+/-- Helper for `Lemma 5`, part 2: `D^\star v ≤ D^{max} v` whenever `A` is
 nonempty (or `S` is empty), every open-loop policy is stable in `M` and `Mhat`, and `v` is
 bounded below. -/
 theorem bellmanOptMismatchEReal_le_bellmanMaxMismatch_of_openLoop {M Mhat : MDP S A} {w : S → ℝ}
@@ -615,7 +616,7 @@ theorem bellmanOptMismatchEReal_le_bellmanMaxMismatch_of_openLoop {M Mhat : MDP 
     abs_le.mpr ⟨by linarith, by linarith⟩
   exact (ENNReal.ofReal_le_iff_le_toReal hR).mpr ((div_le_iff₀ hws).mpr habs)
 
-/-- `Lemma \ref{lem:mismatch}`, part 2 (`eq:mismatch-reln`): under `AssmDPSolvable` and
+/-- `Lemma 5`, part 2 (`eq:mismatch-reln`): under `AssmDPSolvable` and
 `AssmOpenloop`, `bellmanOptMismatchEReal M Mhat w v ≤ bellmanMaxMismatch M Mhat w v` for any
 measurable `v : WeightedSupFun S w` bounded below by `b`. -/
 theorem bellmanOptMismatchEReal_le_bellmanMaxMismatch {M Mhat : MDP S A} {w : S → ℝ}
@@ -635,11 +636,252 @@ theorem bellmanOptMismatchEReal_le_bellmanMaxMismatch {M Mhat : MDP S A} {w : S 
   exact bellmanOptMismatchEReal_le_bellmanMaxMismatch_of_openLoop hw
     hopen.openLoop_orig hopen.openLoop_hat hA hv hb
 
-/-- `Theorem \ref{thm:openloop bound}`, part 1 (in `ℝ≥0∞`, valid even if `D^{max} \hat V^\star`
+private lemma nonempty_action_of_markovKernel {π : Kernel S A} [IsMarkovKernel π] (s : S) :
+    Nonempty A := by
+  by_contra hno
+  have hAe : IsEmpty A := not_nonempty_iff.mp hno
+  have hu : (univ : Set A) = ∅ := univ_eq_empty_iff.mpr hAe
+  have h1 : (π s) univ = 1 := measure_univ
+  rw [hu, measure_empty] at h1
+  exact zero_ne_one h1
+
+private lemma openLoop_eps_action {M : MDP S A} {w : S → ℝ} {κ : ℝ}
+    (h1 : ∀ a : A, IsPolicyStable M κ w (openLoopPolicy a))
+    {v : WeightedSupFun S w} (hv : Measurable v) {b : ℝ} (hb : ∀ s', b ≤ v s')
+    (s : S) (htop : bellmanOptOpEReal M v s ≠ ⊤) {ε : ℝ} (hε : 0 < ε) :
+    ∃ a : A, bellmanOpReal M (openLoopPolicy a) v s < bellmanOptOpReal M v s + ε := by
+  set r : ℝ := bellmanOptOpReal M v s
+  have hbot : bellmanOptOpEReal M v s ≠ ⊥ := bellmanOptOpEReal_ne_bot_of_bddBelow M hb s
+  have hcoe : (r : EReal) = bellmanOptOpEReal M v s := coe_bellmanOptOpReal_eq_of_ne_top M hb htop
+  have hlt : bellmanOptOpEReal M v s < ((r + ε : ℝ) : EReal) := by
+    rw [← hcoe, EReal.coe_lt_coe_iff]
+    linarith
+  rw [bellmanOptOpEReal_def] at hlt
+  have hex : ∃ a : A, bellmanActionEReal M v s a < ((r + ε : ℝ) : EReal) := by
+    by_contra hno
+    push Not at hno
+    exact (not_le_of_gt hlt) (le_iInf hno)
+  obtain ⟨a, ha⟩ := hex
+  refine ⟨a, ?_⟩
+  have hint : Integrable v (M.kernel (s, a)) := by
+    simpa only [policyNextKernel_openLoopPolicy] using
+      integrable_of_measurable_weightedSupFun ((h1 a).integrable_weight s) hv
+  have hact : bellmanActionEReal M v s a = (bellmanOpReal M (openLoopPolicy a) v s : EReal) := by
+    rw [bellmanActionEReal_def, bellmanOpReal_def, policyCost_openLoopPolicy,
+      policyNextKernel_openLoopPolicy, extIntegral_eq_coe_integral hint,
+      ← EReal.coe_mul, ← EReal.coe_add]
+  rw [hact, EReal.coe_lt_coe_iff] at ha
+  exact ha
+
+/-- Direct `ε`-greedy open-loop bound on `‖V^\star - \hat V^\star‖_w` in terms of
+`bellmanMaxMismatch M Mhat w \hat V^\star` without assuming `Measurable w`. -/
+theorem norm_optVal_sub_hatOptVal_le_maxMismatch_hat_of_openLoop {M Mhat : MDP S A}
+    {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
+    (hStab : AssmStability M Mhat κ w hDP)
+    (h1 : ∀ a : A, IsPolicyStable M κ w (openLoopPolicy a))
+    (h2 : ∀ a : A, IsPolicyStable Mhat κ w (openLoopPolicy a))
+    (hfin : bellmanMaxMismatch M Mhat w hDP.hatOptVal ≠ ⊤) :
+    ‖hDP.origOptVal - hDP.hatOptVal‖ ≤
+      (1 / (1 - M.γ * κ)) * (bellmanMaxMismatch M Mhat w hDP.hatOptVal).toReal := by
+  obtain ⟨πstar, hπstar_gr, hπstar_st_mem⟩ := hStab.orig_nonempty
+  obtain ⟨hπstar_mk, hπstar_st⟩ := mem_policyStableSet_iff.mp hπstar_st_mem
+  obtain ⟨πhatstar, ⟨hπhat_gr, _⟩, hπhat_st_mem⟩ := hStab.hat_nonempty
+  obtain ⟨hπhat_mk, hπhat_st⟩ := mem_policyStableSet_iff.mp hπhat_st_mem
+  have hA : S → Nonempty A := fun s ↦ nonempty_action_of_markovKernel (π := πhatstar) s
+  set Vstar := hDP.origOptVal
+  set Vhat := hDP.hatOptVal
+  have hVstar_mem := hDP.origOptVal_mem
+  have hVhat_mem := hDP.hatOptVal_mem
+  have hVstar_m : Measurable Vstar := (mem_valueSet_iff.mp hVstar_mem).1
+  have hVhat_m : Measurable Vhat := (mem_valueSet_iff.mp hVhat_mem).1
+  have hVhat_lb : ∀ s', Mhat.cMinDiv ≤ Vhat s' := (mem_valueSet_iff.mp hVhat_mem).2
+  have hm_le := bellmanOptMismatchEReal_le_bellmanMaxMismatch_of_openLoop hw h1 h2 hA
+    hVhat_m hVhat_lb
+  have hm_fin : bellmanOptMismatchEReal M Mhat w Vhat ≠ ⊤ :=
+    ne_top_of_le_ne_top hfin hm_le
+  set d : ℝ := (bellmanMaxMismatch M Mhat w Vhat).toReal
+  have hd_nn : 0 ≤ d := ENNReal.toReal_nonneg
+  have hm_real : (bellmanOptMismatchEReal M Mhat w Vhat).toReal ≤ d :=
+    ENNReal.toReal_mono hfin hm_le
+  have hr0 : 0 ≤ M.γ * κ := mul_nonneg M.γ_nonneg hπstar_st.κ_pos.le
+  have hbound : ‖Vstar - Vhat‖ ≤ d / (1 - M.γ * κ) := by
+    refine norm_sub_le_div_of_abs_le hw hr0 hπstar_st.γ_mul_κ_lt_one hd_nn fun ε hε s ↦ ?_
+    have hVstar_eq : Vstar s = bellmanOptOpReal M Vstar s := by
+      change hDP.origOptVal s = bellmanOptOpReal M hDP.origOptVal s
+      rw [hDP.origOptVal_def]
+      exact (bellmanOptOpReal_optValueFun hDP.origDP s).symm
+    have hVhat_eq : Vhat s = bellmanOptOpReal Mhat Vhat s := by
+      change hDP.hatOptVal s = bellmanOptOpReal Mhat hDP.hatOptVal s
+      rw [hDP.hatOptVal_def]
+      exact (bellmanOptOpReal_optValueFun hDP.hatDP s).symm
+    have hopt_nt : bellmanOptOpEReal M Vhat s ≠ ⊤ := by
+      have hle_s := le_iSup (fun s' ↦
+        if bellmanOptOpEReal M Vhat s' = ⊤ ∨ bellmanOptOpEReal M Vhat s' = ⊥ ∨
+            bellmanOptOpEReal Mhat Vhat s' = ⊤ ∨ bellmanOptOpEReal Mhat Vhat s' = ⊥ ∨ w s' ≤ 0
+        then ⊤
+        else ENNReal.ofReal (|bellmanOptOpReal M Vhat s' - bellmanOptOpReal Mhat Vhat s'| / w s'))
+        s
+      rw [← bellmanOptMismatchEReal_def] at hle_s
+      intro htop
+      simp only [htop, true_or, ↓reduceIte] at hle_s
+      exact hm_fin (top_unique hle_s)
+    obtain ⟨a, ha⟩ := openLoop_eps_action h1 hVhat_m hVhat_lb s hopt_nt hε
+    have ha_le_opt : Vstar s ≤ bellmanOpReal M (openLoopPolicy a) Vstar s := by
+      rw [hVstar_eq]
+      exact bellmanOptOpReal_le_bellmanOpReal M (openLoopPolicy a) hVstar_m
+        (mem_valueSet_iff.mp hVstar_mem).2 ((h1 a).integrable_cost s)
+        (integrable_of_measurable_weightedSupFun ((h1 a).integrable_weight s) hVstar_m)
+    have hopt_le_π : bellmanOptOpReal M Vhat s ≤ bellmanOpReal M πstar Vhat s :=
+      bellmanOptOpReal_le_bellmanOpReal M πstar hVhat_m hVhat_lb (hπstar_st.integrable_cost s)
+        (integrable_of_measurable_weightedSupFun (hπstar_st.integrable_weight s) hVhat_m)
+    have hπ_eq : Vstar s = bellmanOpReal M πstar Vstar s := by
+      have hint := integrable_of_measurable_weightedSupFun (hπstar_st.integrable_weight s) hVstar_m
+      have hg := (mem_greedySet_iff.mp hπstar_gr).2 s
+      rw [bellmanOpEReal_eq_coe_real M πstar (hπstar_st.integrable_cost s) hint] at hg
+      rw [hVstar_eq, bellmanOptOpReal_def, ← hg, EReal.toReal_coe]
+    have hcontr_a :
+        |bellmanOpReal M (openLoopPolicy a) Vstar s - bellmanOpReal M (openLoopPolicy a) Vhat s| ≤
+          M.γ * κ * ‖Vstar - Vhat‖ * w s :=
+      abs_bellmanOpReal_sub_le M hw (h1 a) hVstar_m hVhat_m s
+    have hcontr_π : |bellmanOpReal M πstar Vhat s - bellmanOpReal M πstar Vstar s| ≤
+        M.γ * κ * ‖Vstar - Vhat‖ * w s := by
+      have : IsPosWeight w := isPosWeight_of_one_le hw
+      simpa only [norm_sub_rev Vhat Vstar] using
+        abs_bellmanOpReal_sub_le M hw hπstar_st hVhat_m hVstar_m s
+    have hmis0 := abs_bellmanOptOpReal_sub_le_bellmanOptMismatchEReal_mul M Mhat hw hm_fin s
+    have hmis : |bellmanOptOpReal M Vhat s - bellmanOptOpReal Mhat Vhat s| ≤ d * w s :=
+      hmis0.trans (mul_le_mul_of_nonneg_right hm_real (zero_le_one.trans (hw s)))
+    have hpos_dir : Vstar s - Vhat s ≤ (M.γ * κ * ‖Vstar - Vhat‖ + d) * w s + ε := by
+      have h1' : Vstar s - bellmanOptOpReal M Vhat s ≤
+          bellmanOpReal M (openLoopPolicy a) Vstar s -
+            bellmanOpReal M (openLoopPolicy a) Vhat s + ε := by linarith
+      have h2' : bellmanOpReal M (openLoopPolicy a) Vstar s -
+          bellmanOpReal M (openLoopPolicy a) Vhat s ≤ M.γ * κ * ‖Vstar - Vhat‖ * w s :=
+        (le_abs_self _).trans hcontr_a
+      have h3' : bellmanOptOpReal M Vhat s - Vhat s ≤ d * w s := by
+        rw [hVhat_eq]; exact (le_abs_self _).trans hmis
+      linarith
+    have hneg_dir : Vhat s - Vstar s ≤ (M.γ * κ * ‖Vstar - Vhat‖ + d) * w s + ε := by
+      have h1' : bellmanOptOpReal M Vhat s - Vstar s ≤
+          bellmanOpReal M πstar Vhat s - bellmanOpReal M πstar Vstar s := by linarith
+      have h2' : bellmanOpReal M πstar Vhat s - bellmanOpReal M πstar Vstar s ≤
+          M.γ * κ * ‖Vstar - Vhat‖ * w s := (le_abs_self _).trans hcontr_π
+      have h3' : Vhat s - bellmanOptOpReal M Vhat s ≤ d * w s := by
+        rw [hVhat_eq]; exact (le_abs_self _).trans (by rw [abs_sub_comm]; exact hmis)
+      linarith
+    exact abs_le.mpr ⟨by linarith, hpos_dir⟩
+  rw [div_eq_mul_inv, mul_comm, ← one_div] at hbound
+  exact hbound
+
+/-- Direct `ε`-greedy open-loop bound on `‖V^\star - \hat V^\star‖_w` in terms of
+`bellmanMaxMismatch M Mhat w V^\star` without assuming `Measurable w`. -/
+theorem norm_optVal_sub_hatOptVal_le_maxMismatch_orig_of_openLoop {M Mhat : MDP S A}
+    {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
+    (hStab : AssmStability M Mhat κ w hDP)
+    (h1 : ∀ a : A, IsPolicyStable M κ w (openLoopPolicy a))
+    (h2 : ∀ a : A, IsPolicyStable Mhat κ w (openLoopPolicy a))
+    (hfin : bellmanMaxMismatch M Mhat w hDP.origOptVal ≠ ⊤) :
+    ‖hDP.origOptVal - hDP.hatOptVal‖ ≤
+      (1 / (1 - M.γ * κ)) * (bellmanMaxMismatch M Mhat w hDP.origOptVal).toReal := by
+  obtain ⟨πstar, hπstar_gr, hπstar_st_mem⟩ := hStab.orig_nonempty
+  obtain ⟨hπstar_mk, hπstar_st⟩ := mem_policyStableSet_iff.mp hπstar_st_mem
+  obtain ⟨πhatstar, ⟨hπhat_gr, _⟩, hπhat_st_mem⟩ := hStab.hat_nonempty
+  obtain ⟨hπhat_mk, hπhat_st⟩ := mem_policyStableSet_iff.mp hπhat_st_mem
+  have hA : S → Nonempty A := fun s ↦ nonempty_action_of_markovKernel (π := πstar) s
+  set Vstar := hDP.origOptVal
+  set Vhat := hDP.hatOptVal
+  have hVstar_mem := hDP.origOptVal_mem
+  have hVhat_mem := hDP.hatOptVal_mem
+  have hVstar_m : Measurable Vstar := (mem_valueSet_iff.mp hVstar_mem).1
+  have hVhat_m : Measurable Vhat := (mem_valueSet_iff.mp hVhat_mem).1
+  have hVstar_lb : ∀ s', M.cMinDiv ≤ Vstar s' := (mem_valueSet_iff.mp hVstar_mem).2
+  have hm_le := bellmanOptMismatchEReal_le_bellmanMaxMismatch_of_openLoop hw h1 h2 hA
+    hVstar_m hVstar_lb
+  have hm_fin : bellmanOptMismatchEReal M Mhat w Vstar ≠ ⊤ :=
+    ne_top_of_le_ne_top hfin hm_le
+  set d : ℝ := (bellmanMaxMismatch M Mhat w Vstar).toReal
+  have hd_nn : 0 ≤ d := ENNReal.toReal_nonneg
+  have hm_real : (bellmanOptMismatchEReal M Mhat w Vstar).toReal ≤ d :=
+    ENNReal.toReal_mono hfin hm_le
+  have hr0 : 0 ≤ M.γ * κ := mul_nonneg M.γ_nonneg hπstar_st.κ_pos.le
+  have hbound : ‖Vstar - Vhat‖ ≤ d / (1 - M.γ * κ) := by
+    refine norm_sub_le_div_of_abs_le hw hr0 hπstar_st.γ_mul_κ_lt_one hd_nn fun ε hε s ↦ ?_
+    have hVstar_eq : Vstar s = bellmanOptOpReal M Vstar s := by
+      change hDP.origOptVal s = bellmanOptOpReal M hDP.origOptVal s
+      rw [hDP.origOptVal_def]
+      exact (bellmanOptOpReal_optValueFun hDP.origDP s).symm
+    have hVhat_eq : Vhat s = bellmanOptOpReal Mhat Vhat s := by
+      change hDP.hatOptVal s = bellmanOptOpReal Mhat hDP.hatOptVal s
+      rw [hDP.hatOptVal_def]
+      exact (bellmanOptOpReal_optValueFun hDP.hatDP s).symm
+    have hopt_nt : bellmanOptOpEReal Mhat Vstar s ≠ ⊤ := by
+      have hle_s := le_iSup (fun s' ↦
+        if bellmanOptOpEReal M Vstar s' = ⊤ ∨ bellmanOptOpEReal M Vstar s' = ⊥ ∨
+            bellmanOptOpEReal Mhat Vstar s' = ⊤ ∨ bellmanOptOpEReal Mhat Vstar s' = ⊥ ∨ w s' ≤ 0
+        then ⊤
+        else ENNReal.ofReal
+          (|bellmanOptOpReal M Vstar s' - bellmanOptOpReal Mhat Vstar s'| / w s'))
+        s
+      rw [← bellmanOptMismatchEReal_def] at hle_s
+      intro htop
+      simp only [htop, true_or, or_true, ↓reduceIte] at hle_s
+      exact hm_fin (top_unique hle_s)
+    obtain ⟨a, ha⟩ := openLoop_eps_action h2 hVstar_m hVstar_lb s hopt_nt hε
+    have ha_le_opt : Vhat s ≤ bellmanOpReal Mhat (openLoopPolicy a) Vhat s := by
+      rw [hVhat_eq]
+      exact bellmanOptOpReal_le_bellmanOpReal Mhat (openLoopPolicy a) hVhat_m
+        (mem_valueSet_iff.mp hVhat_mem).2 ((h2 a).integrable_cost s)
+        (integrable_of_measurable_weightedSupFun ((h2 a).integrable_weight s) hVhat_m)
+    have hopt_le_πhat :
+        bellmanOptOpReal Mhat Vstar s ≤ bellmanOpReal Mhat πhatstar Vstar s :=
+      bellmanOptOpReal_le_bellmanOpReal Mhat πhatstar hVstar_m hVstar_lb
+        (hπhat_st.integrable_cost s)
+        (integrable_of_measurable_weightedSupFun (hπhat_st.integrable_weight s) hVstar_m)
+    have hπhat_eq : Vhat s = bellmanOpReal Mhat πhatstar Vhat s := by
+      have hint := integrable_of_measurable_weightedSupFun (hπhat_st.integrable_weight s) hVhat_m
+      have hg := (mem_greedySet_iff.mp hπhat_gr).2 s
+      rw [bellmanOpEReal_eq_coe_real Mhat πhatstar (hπhat_st.integrable_cost s) hint] at hg
+      rw [hVhat_eq, bellmanOptOpReal_def, ← hg, EReal.toReal_coe]
+    have hcontr_πhat : |bellmanOpReal Mhat πhatstar Vstar s - bellmanOpReal Mhat πhatstar Vhat s| ≤
+        M.γ * κ * ‖Vstar - Vhat‖ * w s := by
+      simpa only [hDP.γ_eq] using abs_bellmanOpReal_sub_le Mhat hw hπhat_st hVstar_m hVhat_m s
+    have hcontr_a :
+        |bellmanOpReal Mhat (openLoopPolicy a) Vhat s -
+            bellmanOpReal Mhat (openLoopPolicy a) Vstar s| ≤
+          M.γ * κ * ‖Vstar - Vhat‖ * w s := by
+      have : IsPosWeight w := isPosWeight_of_one_le hw
+      simpa only [hDP.γ_eq, norm_sub_rev Vhat Vstar] using
+        abs_bellmanOpReal_sub_le Mhat hw (h2 a) hVhat_m hVstar_m s
+    have hmis0 := abs_bellmanOptOpReal_sub_le_bellmanOptMismatchEReal_mul M Mhat hw hm_fin s
+    have hmis : |bellmanOptOpReal M Vstar s - bellmanOptOpReal Mhat Vstar s| ≤ d * w s :=
+      hmis0.trans (mul_le_mul_of_nonneg_right hm_real (zero_le_one.trans (hw s)))
+    have hpos_dir : Vstar s - Vhat s ≤ (M.γ * κ * ‖Vstar - Vhat‖ + d) * w s + ε := by
+      have h1' : Vstar s - bellmanOptOpReal Mhat Vstar s ≤ d * w s := by
+        rw [hVstar_eq]; exact (le_abs_self _).trans hmis
+      have h2' : bellmanOptOpReal Mhat Vstar s - Vhat s ≤
+          bellmanOpReal Mhat πhatstar Vstar s - bellmanOpReal Mhat πhatstar Vhat s := by linarith
+      have h3' : bellmanOpReal Mhat πhatstar Vstar s - bellmanOpReal Mhat πhatstar Vhat s ≤
+          M.γ * κ * ‖Vstar - Vhat‖ * w s := (le_abs_self _).trans hcontr_πhat
+      linarith
+    have hneg_dir : Vhat s - Vstar s ≤ (M.γ * κ * ‖Vstar - Vhat‖ + d) * w s + ε := by
+      have h1' : Vhat s - bellmanOptOpReal Mhat Vstar s ≤
+          bellmanOpReal Mhat (openLoopPolicy a) Vhat s -
+            bellmanOpReal Mhat (openLoopPolicy a) Vstar s + ε := by linarith
+      have h2' : bellmanOpReal Mhat (openLoopPolicy a) Vhat s -
+          bellmanOpReal Mhat (openLoopPolicy a) Vstar s ≤ M.γ * κ * ‖Vstar - Vhat‖ * w s :=
+        (le_abs_self _).trans hcontr_a
+      have h3' : bellmanOptOpReal Mhat Vstar s - Vstar s ≤ d * w s := by
+        rw [hVstar_eq]; exact (le_abs_self _).trans (by rw [abs_sub_comm]; exact hmis)
+      linarith
+    exact abs_le.mpr ⟨by linarith, hpos_dir⟩
+  rw [div_eq_mul_inv, mul_comm, ← one_div] at hbound
+  exact hbound
+
+/-- `Theorem 2`, part 1 (in `ℝ≥0∞`, valid even if `D^{max} \hat V^\star`
 is infinite): under `AssmDPSolvable`, `AssmStability`, and `AssmOpenloop`,
 `‖V^{\hat π^\star} - V^\star‖_w ≤ (2 / (1 - γ κ)) D^{max} \hat V^\star`. -/
 theorem thm_openloop_bound_hat {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s)
-    (hw_m : Measurable w) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
+    {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
     (hStab : AssmStability M Mhat κ w hDP) (hopen : AssmOpenloop M Mhat κ w hDP)
     {πhatstar : Kernel S A} [IsMarkovKernel πhatstar]
     (hπhat_gr : πhatstar ∈ greedySet Mhat hDP.hatOptVal)
@@ -647,14 +889,6 @@ theorem thm_openloop_bound_hat {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1
     (hπhat_stH : IsPolicyStable Mhat κ w πhatstar) :
     ENNReal.ofReal ‖policyValueFun M hw hπhat_stM - hDP.origOptVal‖ ≤
       ENNReal.ofReal (2 / (1 - M.γ * κ)) * bellmanMaxMismatch M Mhat w hDP.hatOptVal := by
-  have hN1 := assmOpenloop_implies_assmN1 hw hw_m hDP hopen
-  have hbound := thm_bound_part2 hw hDP hStab hN1 hπhat_gr hπhat_stM hπhat_stH
-  have hVhat_m : Measurable hDP.hatOptVal := (mem_valueSet_iff.mp hDP.hatOptVal_mem).1
-  have hVhat_lb : ∀ s', Mhat.cMinDiv ≤ hDP.hatOptVal s' :=
-    (mem_valueSet_iff.mp hDP.hatOptVal_mem).2
-  have hpol := ofReal_bellmanMismatchPolicy_le_bellmanMaxMismatch M Mhat hw hπhat_stM hπhat_stH
-    hopen.openLoop_orig hopen.openLoop_hat hVhat_m
-  have hopt := bellmanOptMismatchEReal_le_bellmanMaxMismatch hw hDP hopen hVhat_m hVhat_lb
   have h1γ_pos : 0 < 1 - M.γ * κ := sub_pos.mpr hπhat_stM.γ_mul_κ_lt_one
   have h2_pos : 0 < 2 / (1 - M.γ * κ) := div_pos two_pos h1γ_pos
   set c : ℝ := 1 / (1 - M.γ * κ)
@@ -662,31 +896,54 @@ theorem thm_openloop_bound_hat {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1
   by_cases hmax : bellmanMaxMismatch M Mhat w hDP.hatOptVal = ⊤
   · rw [hmax, ENNReal.mul_top (ENNReal.ofReal_pos.mpr h2_pos).ne']
     exact le_top
-  · have hpol_r : bellmanMismatchPolicy M Mhat hw hπhat_stM hπhat_stH hDP.hatOptVal hVhat_m ≤
+  · have : IsPosWeight w := isPosWeight_of_one_le hw
+    have hVhat_m : Measurable hDP.hatOptVal := (mem_valueSet_iff.mp hDP.hatOptVal_mem).1
+    have hπhat_gr' : πhatstar ∈ greedySet Mhat (optValueFun hDP.hatDP) := by
+      simpa only [← hDP.hatOptVal_def] using hπhat_gr
+    have hVhat_eq : policyValueFun Mhat hw hπhat_stH = hDP.hatOptVal := by
+      rw [hDP.hatOptVal_def]
+      exact policyValueFun_eq_optValueFun_of_greedy hw hDP.hatDP hπhat_gr' hπhat_stH
+    have hpol := norm_policyValueFun_sub_le_right M Mhat hw hπhat_stM hπhat_stH
+    have hpol_pair : bellmanMismatchPair M Mhat hw hπhat_stM hπhat_stH
+        (policyValueFun Mhat hw hπhat_stH) (measurable_policyValueFun Mhat hw hπhat_stH) =
+        bellmanMismatchPolicy M Mhat hw hπhat_stM hπhat_stH hDP.hatOptVal hVhat_m := by
+      have hcongr : ∀ {v₁ v₂ : WeightedSupFun S w} (hv₁ : Measurable v₁) (hv₂ : Measurable v₂),
+          v₁ = v₂ → bellmanMismatchPair M Mhat hw hπhat_stM hπhat_stH v₁ hv₁ =
+            bellmanMismatchPair M Mhat hw hπhat_stM hπhat_stH v₂ hv₂ := by
+        rintro v₁ v₂ hv₁ hv₂ rfl; rfl
+      rw [hcongr _ hVhat_m hVhat_eq, ← bellmanMismatchPolicy_eq_pair]
+    have hpol_max := ofReal_bellmanMismatchPolicy_le_bellmanMaxMismatch M Mhat hw hπhat_stM
+      hπhat_stH hopen.openLoop_orig hopen.openLoop_hat hVhat_m
+    have hpol_r : bellmanMismatchPolicy M Mhat hw hπhat_stM hπhat_stH hDP.hatOptVal hVhat_m ≤
         (bellmanMaxMismatch M Mhat w hDP.hatOptVal).toReal :=
-      (ENNReal.ofReal_le_iff_le_toReal hmax).mp hpol
-    have hopt_r : (bellmanOptMismatchEReal M Mhat w hDP.hatOptVal).toReal ≤
-        (bellmanMaxMismatch M Mhat w hDP.hatOptVal).toReal :=
-      ENNReal.toReal_mono hmax hopt
+      (ENNReal.ofReal_le_iff_le_toReal hmax).mp hpol_max
+    have hpol_le : ‖policyValueFun M hw hπhat_stM - hDP.hatOptVal‖ ≤
+        c * (bellmanMaxMismatch M Mhat w hDP.hatOptVal).toReal := by
+      rw [hpol_pair] at hpol
+      have hpol' : ‖policyValueFun M hw hπhat_stM - hDP.hatOptVal‖ ≤
+          c * bellmanMismatchPolicy M Mhat hw hπhat_stM hπhat_stH hDP.hatOptVal hVhat_m := by
+        simpa only [hVhat_eq] using hpol
+      exact hpol'.trans (mul_le_mul_of_nonneg_left hpol_r hc_pos.le)
+    have hval := norm_optVal_sub_hatOptVal_le_maxMismatch_hat_of_openLoop hw hDP hStab
+      hopen.openLoop_orig hopen.openLoop_hat hmax
+    have htri : ‖policyValueFun M hw hπhat_stM - hDP.origOptVal‖ ≤
+        ‖policyValueFun M hw hπhat_stM - hDP.hatOptVal‖ + ‖hDP.origOptVal - hDP.hatOptVal‖ := by
+      rw [norm_sub_rev hDP.origOptVal hDP.hatOptVal]
+      exact norm_sub_le_norm_sub_add_norm_sub _ _ _
+    have hsum : c * (bellmanMaxMismatch M Mhat w hDP.hatOptVal).toReal +
+        c * (bellmanMaxMismatch M Mhat w hDP.hatOptVal).toReal =
+        (2 / (1 - M.γ * κ)) * (bellmanMaxMismatch M Mhat w hDP.hatOptVal).toReal := by
+      dsimp only [c]; ring
     have hreal : ‖policyValueFun M hw hπhat_stM - hDP.origOptVal‖ ≤
         (2 / (1 - M.γ * κ)) * (bellmanMaxMismatch M Mhat w hDP.hatOptVal).toReal := by
-      have h1 : c * (bellmanMismatchPolicy M Mhat hw hπhat_stM hπhat_stH hDP.hatOptVal hVhat_m +
-          (bellmanOptMismatchEReal M Mhat w hDP.hatOptVal).toReal) ≤
-          c * ((bellmanMaxMismatch M Mhat w hDP.hatOptVal).toReal +
-            (bellmanMaxMismatch M Mhat w hDP.hatOptVal).toReal) :=
-        mul_le_mul_of_nonneg_left (add_le_add hpol_r hopt_r) hc_pos.le
-      have h2 : c * ((bellmanMaxMismatch M Mhat w hDP.hatOptVal).toReal +
-            (bellmanMaxMismatch M Mhat w hDP.hatOptVal).toReal) =
-          (2 / (1 - M.γ * κ)) * (bellmanMaxMismatch M Mhat w hDP.hatOptVal).toReal := by
-        dsimp only [c]; ring
       linarith
     rw [ENNReal.ofReal_le_iff_le_toReal (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hmax),
       ENNReal.toReal_mul, ENNReal.toReal_ofReal h2_pos.le]
     exact hreal
 
-/-- `Theorem \ref{thm:openloop bound}`, part 1 in `ℝ` when `bellmanMaxMismatch ≠ ⊤`. -/
+/-- `Theorem 2`, part 1 in `ℝ` when `bellmanMaxMismatch ≠ ⊤`. -/
 theorem thm_openloop_bound_hat_of_ne_top {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s)
-    (hw_m : Measurable w) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
+    {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
     (hStab : AssmStability M Mhat κ w hDP) (hopen : AssmOpenloop M Mhat κ w hDP)
     {πhatstar : Kernel S A} [IsMarkovKernel πhatstar]
     (hπhat_gr : πhatstar ∈ greedySet Mhat hDP.hatOptVal)
@@ -695,18 +952,18 @@ theorem thm_openloop_bound_hat_of_ne_top {M Mhat : MDP S A} {w : S → ℝ} (hw 
     (hfin : bellmanMaxMismatch M Mhat w hDP.hatOptVal ≠ ⊤) :
     ‖policyValueFun M hw hπhat_stM - hDP.origOptVal‖ ≤
       (2 / (1 - M.γ * κ)) * (bellmanMaxMismatch M Mhat w hDP.hatOptVal).toReal := by
-  have h := thm_openloop_bound_hat hw hw_m hDP hStab hopen hπhat_gr hπhat_stM hπhat_stH
+  have h := thm_openloop_bound_hat hw hDP hStab hopen hπhat_gr hπhat_stM hπhat_stH
   have h1γ_pos : 0 < 1 - M.γ * κ := sub_pos.mpr hπhat_stM.γ_mul_κ_lt_one
   have h2_nn : 0 ≤ 2 / (1 - M.γ * κ) := div_nonneg zero_le_two h1γ_pos.le
   rw [ENNReal.ofReal_le_iff_le_toReal (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin),
     ENNReal.toReal_mul, ENNReal.toReal_ofReal h2_nn] at h
   exact h
 
-/-- `Theorem \ref{thm:openloop bound}`, part 2 (in `ℝ≥0∞`, valid even if `D^{max} V^\star` is
+/-- `Theorem 2`, part 2 (in `ℝ≥0∞`, valid even if `D^{max} V^\star` is
 infinite): under `AssmDPSolvable`, `AssmStability`, and `AssmOpenloop`,
 `‖V^{\hat π^\star} - V^\star‖_w ≤ (2 / (1 - γ κ)^2) D^{max} V^\star`. -/
 theorem thm_openloop_bound_orig {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s)
-    (hw_m : Measurable w) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
+    {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
     (hStab : AssmStability M Mhat κ w hDP) (hopen : AssmOpenloop M Mhat κ w hDP)
     {πhatstar : Kernel S A} [IsMarkovKernel πhatstar]
     (hπhat_gr : πhatstar ∈ greedySet Mhat hDP.hatOptVal)
@@ -714,46 +971,58 @@ theorem thm_openloop_bound_orig {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 
     (hπhat_stH : IsPolicyStable Mhat κ w πhatstar) :
     ENNReal.ofReal ‖policyValueFun M hw hπhat_stM - hDP.origOptVal‖ ≤
       ENNReal.ofReal (2 / (1 - M.γ * κ) ^ 2) * bellmanMaxMismatch M Mhat w hDP.origOptVal := by
-  have hN2 := assmOpenloop_implies_assmN2 hw hw_m hDP hopen
-  have hbound := thm_bound_part3 hw hDP hStab hN2 hπhat_gr hπhat_stM hπhat_stH
-  have hV_m : Measurable hDP.origOptVal := (mem_valueSet_iff.mp hDP.origOptVal_mem).1
-  have hV_lb : ∀ s', M.cMinDiv ≤ hDP.origOptVal s' := (mem_valueSet_iff.mp hDP.origOptVal_mem).2
-  have hpol := ofReal_bellmanMismatchPolicy_le_bellmanMaxMismatch M Mhat hw hπhat_stM hπhat_stH
-    hopen.openLoop_orig hopen.openLoop_hat hV_m
-  have hopt := bellmanOptMismatchEReal_le_bellmanMaxMismatch hw hDP hopen hV_m hV_lb
   have h1γ_pos : 0 < 1 - M.γ * κ := sub_pos.mpr hπhat_stM.γ_mul_κ_lt_one
   have h1γ_ne : 1 - M.γ * κ ≠ 0 := h1γ_pos.ne'
   have hc1_nn : 0 ≤ 1 / (1 - M.γ * κ) := (div_pos zero_lt_one h1γ_pos).le
-  have hc2_nn : 0 ≤ (1 + M.γ * κ) / (1 - M.γ * κ) ^ 2 :=
-    div_nonneg (by linarith [mul_nonneg M.γ_nonneg hπhat_stM.κ_pos.le]) (sq_nonneg _)
+  have hmul_c : 0 ≤ (1 + M.γ * κ) / (1 - M.γ * κ) :=
+    div_nonneg (by linarith [mul_nonneg M.γ_nonneg hπhat_stM.κ_pos.le]) h1γ_pos.le
   have h2sq_pos : 0 < 2 / (1 - M.γ * κ) ^ 2 := div_pos two_pos (sq_pos_of_pos h1γ_pos)
   by_cases hmax : bellmanMaxMismatch M Mhat w hDP.origOptVal = ⊤
   · rw [hmax, ENNReal.mul_top (ENNReal.ofReal_pos.mpr h2sq_pos).ne']
     exact le_top
-  · have hpol_r : bellmanMismatchPolicy M Mhat hw hπhat_stM hπhat_stH hDP.origOptVal hV_m ≤
+  · have : IsPosWeight w := isPosWeight_of_one_le hw
+    have hV_m : Measurable hDP.origOptVal := (mem_valueSet_iff.mp hDP.origOptVal_mem).1
+    have h1 := norm_policySub_optVal_le_add_norm_optVal_sub hw hDP hπhat_gr hπhat_stM hπhat_stH
+    have h2 := norm_optVal_sub_hatOptVal_le_maxMismatch_orig_of_openLoop hw hDP hStab
+      hopen.openLoop_orig hopen.openLoop_hat hmax
+    rw [norm_sub_rev hDP.origOptVal hDP.hatOptVal] at h2
+    have hpol := ofReal_bellmanMismatchPolicy_le_bellmanMaxMismatch M Mhat hw hπhat_stM hπhat_stH
+      hopen.openLoop_orig hopen.openLoop_hat hV_m
+    have hpol_r : bellmanMismatchPolicy M Mhat hw hπhat_stM hπhat_stH hDP.origOptVal hV_m ≤
         (bellmanMaxMismatch M Mhat w hDP.origOptVal).toReal :=
       (ENNReal.ofReal_le_iff_le_toReal hmax).mp hpol
-    have hopt_r : (bellmanOptMismatchEReal M Mhat w hDP.origOptVal).toReal ≤
-        (bellmanMaxMismatch M Mhat w hDP.origOptVal).toReal :=
-      ENNReal.toReal_mono hmax hopt
-    have halg : (1 / (1 - M.γ * κ)) * (bellmanMaxMismatch M Mhat w hDP.origOptVal).toReal +
+    have hmul2 : (1 + M.γ * κ) / (1 - M.γ * κ) * ‖hDP.hatOptVal - hDP.origOptVal‖ ≤
+        ((1 + M.γ * κ) / (1 - M.γ * κ) ^ 2) *
+          (bellmanMaxMismatch M Mhat w hDP.origOptVal).toReal := by
+      have ha := mul_le_mul_of_nonneg_left h2 hmul_c
+      have halg : (1 + M.γ * κ) / (1 - M.γ * κ) *
+            (1 / (1 - M.γ * κ) * (bellmanMaxMismatch M Mhat w hDP.origOptVal).toReal) =
+          ((1 + M.γ * κ) / (1 - M.γ * κ) ^ 2) *
+            (bellmanMaxMismatch M Mhat w hDP.origOptVal).toReal := by
+        field_simp [h1γ_ne]
+      rwa [halg] at ha
+    have halg1 : 1 / (1 - M.γ * κ) *
+          (bellmanMismatchPolicy M Mhat hw hπhat_stM hπhat_stH hDP.origOptVal hV_m +
+            (1 + M.γ * κ) * ‖hDP.hatOptVal - hDP.origOptVal‖) =
+        1 / (1 - M.γ * κ) *
+            bellmanMismatchPolicy M Mhat hw hπhat_stM hπhat_stH hDP.origOptVal hV_m +
+          (1 + M.γ * κ) / (1 - M.γ * κ) * ‖hDP.hatOptVal - hDP.origOptVal‖ := by ring
+    have ha1 := mul_le_mul_of_nonneg_left hpol_r hc1_nn
+    have halg2 : 1 / (1 - M.γ * κ) * (bellmanMaxMismatch M Mhat w hDP.origOptVal).toReal +
         ((1 + M.γ * κ) / (1 - M.γ * κ) ^ 2) *
           (bellmanMaxMismatch M Mhat w hDP.origOptVal).toReal =
         (2 / (1 - M.γ * κ) ^ 2) * (bellmanMaxMismatch M Mhat w hDP.origOptVal).toReal := by
-      field_simp [h1γ_ne]
-      ring
+      field_simp [h1γ_ne]; ring
     have hreal : ‖policyValueFun M hw hπhat_stM - hDP.origOptVal‖ ≤
         (2 / (1 - M.γ * κ) ^ 2) * (bellmanMaxMismatch M Mhat w hDP.origOptVal).toReal := by
-      have h1 := mul_le_mul_of_nonneg_left hpol_r hc1_nn
-      have h2 := mul_le_mul_of_nonneg_left hopt_r hc2_nn
       linarith
     rw [ENNReal.ofReal_le_iff_le_toReal (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hmax),
       ENNReal.toReal_mul, ENNReal.toReal_ofReal (div_nonneg zero_le_two (sq_nonneg _))]
     exact hreal
 
-/-- `Theorem \ref{thm:openloop bound}`, part 2 in `ℝ` when `bellmanMaxMismatch ≠ ⊤`. -/
+/-- `Theorem 2`, part 2 in `ℝ` when `bellmanMaxMismatch ≠ ⊤`. -/
 theorem thm_openloop_bound_orig_of_ne_top {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s)
-    (hw_m : Measurable w) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
+    {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
     (hStab : AssmStability M Mhat κ w hDP) (hopen : AssmOpenloop M Mhat κ w hDP)
     {πhatstar : Kernel S A} [IsMarkovKernel πhatstar]
     (hπhat_gr : πhatstar ∈ greedySet Mhat hDP.hatOptVal)
@@ -762,7 +1031,7 @@ theorem thm_openloop_bound_orig_of_ne_top {M Mhat : MDP S A} {w : S → ℝ} (hw
     (hfin : bellmanMaxMismatch M Mhat w hDP.origOptVal ≠ ⊤) :
     ‖policyValueFun M hw hπhat_stM - hDP.origOptVal‖ ≤
       (2 / (1 - M.γ * κ) ^ 2) * (bellmanMaxMismatch M Mhat w hDP.origOptVal).toReal := by
-  have h := thm_openloop_bound_orig hw hw_m hDP hStab hopen hπhat_gr hπhat_stM hπhat_stH
+  have h := thm_openloop_bound_orig hw hDP hStab hopen hπhat_gr hπhat_stM hπhat_stH
   rw [ENNReal.ofReal_le_iff_le_toReal (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin),
     ENNReal.toReal_mul, ENNReal.toReal_ofReal (div_nonneg zero_le_two (sq_nonneg _))] at h
   exact h

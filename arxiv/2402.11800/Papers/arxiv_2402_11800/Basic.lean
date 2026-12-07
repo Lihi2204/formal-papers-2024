@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Arman Adibi, Nicolo Dal Fabbro, Luca
    Schenato, Sanjeev Kulkarni, H. Vincent Poor, George J. Pappas, Hamed Hassani, Aritra Mitra,
    "Stochastic Approximation with Delayed Updates: Finite-Time Rates under Markovian Sampling",
-   arXiv:2402.11800 (v1), https://arxiv.org/abs/2402.11800v1. Original paper copyright (c) 2024
+   arXiv:2402.11800 (v3), https://arxiv.org/abs/2402.11800v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 # Stochastic Approximation Formulation, Markov Mixing, and Exemplar Applications
 
 Shared foundations for finite-time analysis of stochastic approximation (SA) with delayed updates
-under Markovian sampling (`arXiv:2402.11800v1`, Section 2 and Appendix A):
+under Markovian sampling (`arXiv:2402.11800v3`, Section 2 and Appendix A):
 
 1. **Problem formulation, Assumptions 1–4, and mixing time (Definition 1)**:
    mean SA operator `meanOp`, kernel conditional-expectation operator `condExpKernelOp`, root and
@@ -59,7 +59,7 @@ under Markovian sampling (`arXiv:2402.11800v1`, Section 2 and Appendix A):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2402.11800v1`):
+* `main.tex` (`arXiv:2402.11800v3`):
   * `\label{eq:SA_problem}`, Section 2.1: `meanOp`, `IsSARoot`.
   * `\label{sec:applications}`, `\label{eq:Qlearnig}`: `tdOperator`,
     `qLearningOperator`, `sgdOperator`.

@@ -1,5 +1,7 @@
 # Report on the 50th Annual USA Mathematical Olympiad (`arXiv:2406.09518v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of all six problems and solutions (including both solutions to Problem 5 and the auxiliary two-variable polynomial lemma in Problem 3) from Bela Bajnok's report on the 50th Annual USA Mathematical Olympiad (2021 USAMO), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

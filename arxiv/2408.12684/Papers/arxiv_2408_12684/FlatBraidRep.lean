@@ -39,13 +39,13 @@ axioms.
 ## Source correspondence
 
 - Section 5 (`arXiv:2408.12684v1`, lines 678–751): $R_i$ (`opR`), $\Omega_n$ (`OmegaGroup`),
-  Lemma 5.1 (`\label{l2}`, `mapsPoint_fbRepHom_negOne`, `fbRepHom_coord_ne_zero_and_regular`),
-  Theorem 5.1 (`\label{th3}`, `opR_mul_self`, `opR_braid`, `opR_comm`, `fbOmegaHom`), and
+  Lemma 5.1 (`mapsPoint_fbRepHom_negOne`, `fbRepHom_coord_ne_zero_and_regular`),
+  Theorem 5.1 (`opR_mul_self`, `opR_braid`, `opR_comm`, `fbOmegaHom`), and
   Example 5.1 (`exampleFlatBraidW4`, `mapsPoint_fbRepHom_exampleFlatBraidW4`,
   `exampleFlatBraidW4_ne_one`).
 - Section 6 (`arXiv:2408.12684v1`, lines 759–841): $V_i$ (`opV`), $\Delta_n$ (`DeltaGroup`),
-  Lemma 6.1 (`\label{l3}`, `mapsPoint_fvbRepHom_negOne`, `fvbRepHom_coord_ne_zero_and_regular`),
-  Theorem 6.1 (`\label{th4}`, `opV_braid`, `opV_comm`, `opV_mul_self`, `opV_opR_mixed`,
+  Lemma 6.1 (`mapsPoint_fvbRepHom_negOne`, `fvbRepHom_coord_ne_zero_and_regular`),
+  Theorem 6.1 (`opV_braid`, `opV_comm`, `opV_mul_self`, `opV_opR_mixed`,
   `opR_opV_comm`, `fvbDeltaHom`), and Example 6.1 (`exampleFlatVirtualBraidW5`,
   `mapsPoint_fvbRepHom_exampleFlatVirtualBraidW5`, `exampleFlatVirtualBraidW5_ne_one`).
 

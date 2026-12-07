@@ -22,7 +22,7 @@ import Papers.arxiv_2405_11084.OscillatorySeriesBound
 /-!
 # Reflected Contour Integral Estimate `contourJ1_bound`
 
-This module formalizes the conditional upper bound (`\eqref{eq:J1bound}`) for the reflected
+This module formalizes the conditional upper bound (eq. (3.13)) for the reflected
 logarithmic-derivative integral $J_1$ from Section 3.3 of W. D. Banks,
 *Shifting the ordinates of zeros of the Riemann zeta function* (`arXiv:2405.11084v2`) under
 standard Lean axioms (assuming `RiemannHypothesis` explicitly as a hypothesis):
@@ -41,7 +41,7 @@ $$
 ## Source correspondence
 
 * `shiftzeta_v2.tex` (`arXiv:2405.11084v2`, Section 3.3):
-  - `\eqref{eq:J1bound}`: `contourJ1_bound`.
+  - Eq. (3.13): `contourJ1_bound`.
 
 ## Formalization Notes
 
@@ -1285,7 +1285,7 @@ private lemma contourJ1_cgg_error_sum_bound {y Theta : ℝ} (hTheta : 2 ≤ Thet
     _ = C_cgg * K_err * (Tbf * L_scale ^ (-Theta / 4)) := by dsimp [K_err]; ring
 
 /-- Conditional upper bound on the reflected logarithmic-derivative contour integral
-`contourJ1` (`\eqref{eq:J1bound}`). -/
+`contourJ1` (eq. (3.13)). -/
 theorem contourJ1_bound (hRH : RiemannHypothesis) (y Theta : ℝ) (hy : y ≠ 0)
     (hTheta : 2 ≤ Theta) :
     ∃ C > 0, ∃ T₀ > 0, ∀ (T₁ T₂ : ℝ) (p : ℕ),

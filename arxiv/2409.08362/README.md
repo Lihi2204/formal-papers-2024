@@ -1,10 +1,12 @@
-# Deep Ritz–Finite Element Methods (`arXiv:2409.08362v1`)
+# Deep Ritz–Finite Element Methods (`arXiv:2409.08362v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the variational formulations, finite-element Deep Ritz training energies, stability (`[S1]`/`[S2]`), Γ-convergence, discrete minimizer convergence, variable-coefficient elliptic extensions, 2D model setup, and concrete 1D joint non-vacuity witnesses for *Deep Ritz - Finite Element methods: Neural Network Methods trained with Finite Elements*.
 
 ## Formalization Notes
 
-The notes below record mathematical inaccuracies identified in the compiled LaTeX source `DeepRitz_FE.tex` (`arXiv:2409.08362v1`, Georgios Grekas and Charalambos G. Makridakis, *Deep Ritz - Finite Element methods: Neural Network Methods trained with Finite Elements*) together with machine-checked counterexamples and adjusted formulations in [Errata.lean](Papers/arxiv_2409_08362/Errata.lean) and [ClementAndRecovery.lean](Papers/arxiv_2409_08362/ClementAndRecovery.lean).
+The notes below record mathematical inaccuracies identified in the compiled LaTeX source `DeepRitz_FE.tex` (`arXiv:2409.08362v4`, Georgios Grekas and Charalambos G. Makridakis, *Deep Ritz - Finite Element methods: Neural Network Methods trained with Finite Elements*) together with machine-checked counterexamples and adjusted formulations in [Errata.lean](Papers/arxiv_2409_08362/Errata.lean) and [ClementAndRecovery.lean](Papers/arxiv_2409_08362/ClementAndRecovery.lean).
 
 1. **Section 1.2 (lines 505–518), parameter-to-function correspondence $\theta \mapsto u_\theta$**:
    The text asserts a one-to-one correspondence $\theta \mapsto u_\theta \in V_{\mathcal{N}}$ identifying $V_{\mathcal{N}}$ with a linear parameter subspace $\Theta \subset \mathbb{R}^{\dim \mathcal{N}}$. This parameterization is not injective in general for any activation $\sigma : \mathbb{R} \to \mathbb{R}$ (for instance, zero output weights annihilate distinct hidden weights) and fails even on strictly positive ReLU parameters due to positive homogeneity.
@@ -31,7 +33,7 @@ The notes below record mathematical inaccuracies identified in the compiled LaTe
 - **Title**: *Deep Ritz-Finite Element methods: Neural Network Methods trained with Finite Elements*
 - **Author(s)**: Georgios Grekas, Charalambos G. Makridakis
 - **Copyright**: Copyright © 2024 Georgios Grekas, Charalambos G. Makridakis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.08362 (`arXiv:2409.08362v1`); DOI: https://doi.org/10.1016/j.cma.2025.117798; Elsevier Mathematics Journals
+- **Source**: https://arxiv.org/abs/2409.08362 (`arXiv:2409.08362v4`); DOI: https://doi.org/10.1016/j.cma.2025.117798; Elsevier Mathematics Journals
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -61,4 +63,4 @@ The notes below record mathematical inaccuracies identified in the compiled LaTe
 - [JointNonVacuityWitnesses.lean](Papers/arxiv_2409_08362/JointNonVacuityWitnesses.lean) — Explicit `H²(0, 1) \to H¹(0, 1)` FE interpolation bound (`C_FE = 2`) and parameter-free 1D joint non-vacuity witness for Theorem 2.1 Case 1 (`V_\ell \subset H²`).
 - [UnitIntervalEllipticWitness.lean](Papers/arxiv_2409_08362/UnitIntervalEllipticWitness.lean) — Parameter-free 1D joint non-vacuity witness for variable-coefficient ReLU/midpoint-quadrature elliptic convergence (Remark 2.3).
 - [ModelExample2D.lean](Papers/arxiv_2409_08362/ModelExample2D.lean) — Section 3 2D unit-square Poisson model problem (`u_e(x₁, x₂) = sin(2π x₁) sin(2π x₂)`), uniform `2 M²` triangulation, boundary penalties (`c = α = 40`), and `tanh` `ResidualNet 2 64 1` parameter count and smoothness.
-- [Errata.lean](Papers/arxiv_2409_08362/Errata.lean) & `## Formalization Notes` — Machine-checked counterexamples and adjusted formulations for three source discrepancies in `arXiv:2409.08362v1`.
+- [Errata.lean](Papers/arxiv_2409_08362/Errata.lean) & `## Formalization Notes` — Machine-checked counterexamples and adjusted formulations for three source discrepancies in `arXiv:2409.08362v4`.

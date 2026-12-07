@@ -1,5 +1,7 @@
 # `arxiv-2403.14901`: Functions on a Convex Set Which Are Both $\omega$-Semiconvex and $\omega$-Semiconcave II
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Václav Kryštof,
 *Functions on a convex set which are both $\omega$-semiconvex and $\omega$-semiconcave II*
 (`arXiv:2403.14901v1`, `main.tex`).

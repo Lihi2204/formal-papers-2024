@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. B. Wiegmann, "Multivalued
-   Wess-Zumino-Novikov Functional and Chiral Anomaly in Hydrodynamics", arXiv:2403.19909 (v1),
+   Wess-Zumino-Novikov Functional and Chiral Anomaly in Hydrodynamics", arXiv:2403.19909 (v4),
    https://arxiv.org/abs/2403.19909. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 /-!
-# Diffeomorphism Variations, Carter's Principle, and Perfect Fluid Action (`arXiv:2403.19909v1`)
+# Diffeomorphism Variations, Carter's Principle, and Perfect Fluid Action (`arXiv:2403.19909v4`)
 
 Cartan calculus formulation of spacetime diffeomorphism variations, Carter's canonical variational
 derivation of hydrodynamic Euler and Noether equations, and specialization to the perfect-fluid

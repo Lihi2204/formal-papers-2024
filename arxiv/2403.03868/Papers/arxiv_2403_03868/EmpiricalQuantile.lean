@@ -48,12 +48,12 @@ Coverage* (`arXiv:2403.03868v3`), under standard Lean axioms:
 
 ## Source correspondence
 
-- `\label{eq:vanilla_conformal}`, `\label{eq:proof_vanilla_CP}` (`general.tex:29-49`):
+- Section 3.1, split conformal prediction (`general.tex:29-49`):
   `augmentedQuantile`, `coe_le_augmentedQuantile_erase_iff`.
-- `\label{eq:PI_cond}` (`general.tex:213-216`, `appendix.tex:865-868, 910, 933`):
-  `empiricalQuantileEReal`, `card_le_empiricalQuantileEReal_ge`,
-  `card_le_empiricalQuantileEReal_le_add_one`.
-- `\label{lem:fixed_pval}`, `\label{lem:bf_ref}` (`appendix.tex:2586-2618`):
+- Section 3.2, deterministic JOMI quantile (`general.tex:213-216`,
+  `appendix.tex:865-868, 910, 933`): `empiricalQuantileEReal`,
+  `card_le_empiricalQuantileEReal_ge`, `card_le_empiricalQuantileEReal_le_add_one`.
+- Appendix E.3, **Lemma 3** and **Lemma 4** (`appendix.tex:2586-2618`):
   `finiteThresholdInf`.
 -/
 

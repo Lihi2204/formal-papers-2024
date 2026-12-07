@@ -87,16 +87,16 @@ João Dias and Bruno Dinis, *Flasque Meadows* (`arXiv:2407.08375v1`):
   `PreMeadow.z2z3z5IdealOrderIso`, `PreMeadow.z2z3z5ZeroMulOrderIso`, `PreMeadow.card_ideal_z2z3z5`,
   `PreMeadow.card_zeroMul_ringIdealMeadow_z2z3z5`, `PreMeadow.z2z3z5QuotEquivTTT`–`FFF`,
   `PreMeadow.z2z3z5FiberEquivTTT`–`FFF`.
-- Lines 445–458 (`\label{CE:Notallareflasque}` (1)): `PreMeadow.zmod2PairPi1Pi1System`,
+- Lines 445–458 (Counterexample 3.4 (1)): `PreMeadow.zmod2PairPi1Pi1System`,
   `PreMeadow.isFlasque_zmod2PairPi1Pi1System`,
   `PreMeadow.unitIndices_zmod2PairPi1Pi1System_one_zero`,
   `PreMeadow.not_isCommonMeadow_zmod2PairPi1Pi1System`,
   `PreMeadow.exists_isFlasque_not_isCommonMeadow`.
-- Lines 459–474 (`\label{CE:Notallareflasque}` (2)): `PreMeadow.intRealPairDiamondSystem`,
+- Lines 459–474 (Counterexample 3.4 (2)): `PreMeadow.intRealPairDiamondSystem`,
   `PreMeadow.not_mem_range_diagIntReal`, `PreMeadow.not_isFlasque_intRealPairDiamondSystem`,
   `PreMeadow.isCommonMeadow_intRealPairDiamondSystem`, `PreMeadow.commonMeadowIntRealPairDiamond`,
   `PreMeadow.exists_commonMeadow_not_isFlasque`.
-- Lines 635–649 (sharpness in `\label{T:flasqueequiva}`): `PreMeadow.zmod2DiagPi1Pi1System`,
+- Lines 635–649 (Counterexample 3.13, sharpness in Theorem 3.12): `PreMeadow.zmod2DiagPi1Pi1System`,
   `PreMeadow.not_isFlasque_zmod2DiagPi1Pi1System`,
   `PreMeadow.forall_fiberTop_exists_isGreatest_unitZeros_zmod2DiagPi1Pi1System`,
   `PreMeadow.unitIndices_zmod2DiagPi1Pi1System_mid_one_zero`,
@@ -106,7 +106,7 @@ João Dias and Bruno Dinis, *Flasque Meadows* (`arXiv:2407.08375v1`):
   `PreMeadow.exists_not_isFlasque_fiberTop_unitZeros_greatest_not_isCommonMeadow`.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -202,7 +202,7 @@ theorem not_exists_isGreatest_left_right_bot :
 /-- Five-vertex diamond directed lattice of rings with `ZMod 2 × ZMod 2` at `.top` and `.mid`,
 first and second coordinate projections `fst`, `snd` into `ZMod 2` at `.left` and `.right`, and
 `ULift PUnit` at `.bot`. -/
-@[reducible]
+@[expose, reducible]
 def zmod2PairPi1Pi2System : DirectedRingLattice Diamond5 :=
   Diamond5.directedRingLattice (RingHom.id (ZMod 2 × ZMod 2))
     (RingHom.fst (ZMod 2) (ZMod 2)) (RingHom.snd (ZMod 2) (ZMod 2))
@@ -290,7 +290,7 @@ noncomputable def commonMeadowRingIdealZ2Z3Z5 : CommonMeadow (RingIdealMeadow Z2
 `b : Bool × Bool × Bool`, where `b_k = true` requires the `k`-th coordinate to vanish (so the
 `k`-th factor survives in `Z2Z3Z5 ⧸ z2z3z5Ideal b`) and `b_k = false` leaves the `k`-th coordinate
 unconstrained. -/
-def z2z3z5Ideal (b : Bool × Bool × Bool) : _root_.Ideal Z2Z3Z5 where
+@[expose] def z2z3z5Ideal (b : Bool × Bool × Bool) : _root_.Ideal Z2Z3Z5 where
   carrier :=
     {x : Z2Z3Z5 | (b.1 = true → x.1 = 0) ∧ (b.2.1 = true → x.2.1 = 0) ∧
       (b.2.2 = true → x.2.2 = 0)}
@@ -395,7 +395,8 @@ theorem exists_z2z3z5Ideal_eq (I : _root_.Ideal Z2Z3Z5) :
 
 /-- Order isomorphism between the 8-element Boolean cube `Bool × Bool × Bool` and the opposite
 ideal lattice `(_root_.Ideal Z2Z3Z5)ᵒᵈ`, sending `b ↦ OrderDual.toDual (z2z3z5Ideal b)`. -/
-noncomputable def z2z3z5IdealOrderIso : (Bool × Bool × Bool) ≃o (_root_.Ideal Z2Z3Z5)ᵒᵈ :=
+@[expose] noncomputable def z2z3z5IdealOrderIso :
+    (Bool × Bool × Bool) ≃o (_root_.Ideal Z2Z3Z5)ᵒᵈ :=
   OrderIso.ofRelIsoLT
     { toEquiv := Equiv.ofBijective (fun b ↦ OrderDual.toDual (z2z3z5Ideal b))
         ⟨fun _ _ hbc ↦ le_antisymm
@@ -415,7 +416,7 @@ theorem z2z3z5IdealOrderIso_apply (b : Bool × Bool × Bool) :
 
 /-- Order isomorphism identifying the zero-multiple lattice `ZeroMul (RingIdealMeadow Z2Z3Z5)` with
 the 8-element Boolean cube `Bool × Bool × Bool`. -/
-noncomputable def z2z3z5ZeroMulOrderIso :
+@[expose] noncomputable def z2z3z5ZeroMulOrderIso :
     ZeroMul (RingIdealMeadow Z2Z3Z5) ≃o Bool × Bool × Bool :=
   (RingIdealMeadow.zeroMulOrderIso Z2Z3Z5).trans z2z3z5IdealOrderIso.symm
 
@@ -437,7 +438,7 @@ theorem card_zeroMul_ringIdealMeadow_z2z3z5 :
 /-- Assembles a computable quotient ring isomorphism `(R ⧸ I) ≃+* S` from a ring homomorphism
 `π : R →+* S` equipped with a right-inverse section `σ : S → R` and kernel characterization
 `r ∈ I ↔ π r = 0`. -/
-def quotRingEquivOfSection {R S : Type*} [CommRing R] [CommRing S] (I : _root_.Ideal R)
+@[expose] def quotRingEquivOfSection {R S : Type*} [CommRing R] [CommRing S] (I : _root_.Ideal R)
     (π : R →+* S) (σ : S → R) (hsec : ∀ s : S, π (σ s) = s) (hker : ∀ r : R, r ∈ I ↔ π r = 0) :
     (R ⧸ I) ≃+* S where
   toFun := _root_.Ideal.Quotient.lift I π fun r hr ↦ (hker r).mp hr
@@ -449,33 +450,37 @@ def quotRingEquivOfSection {R S : Type*} [CommRing R] [CommRing S] (I : _root_.I
   map_add' := map_add _
 
 /-- Quotient ring isomorphism `(Z2Z3Z5 ⧸ (0 × 0 × 0)) ≃+* ZMod 2 × ZMod 3 × ZMod 5`. -/
-def z2z3z5QuotEquivTTT : (Z2Z3Z5 ⧸ z2z3z5Ideal (true, true, true)) ≃+* ZMod 2 × ZMod 3 × ZMod 5 :=
+@[expose] def z2z3z5QuotEquivTTT :
+    (Z2Z3Z5 ⧸ z2z3z5Ideal (true, true, true)) ≃+* ZMod 2 × ZMod 3 × ZMod 5 :=
   quotRingEquivOfSection _ (RingHom.id Z2Z3Z5) id (fun _ ↦ rfl)
     fun ⟨_, _, _⟩ ↦ by simp [Prod.ext_iff]
 /-- Quotient ring isomorphism `(Z2Z3Z5 ⧸ (0 × 0 × ZMod 5)) ≃+* ZMod 2 × ZMod 3`. -/
-def z2z3z5QuotEquivTTF : (Z2Z3Z5 ⧸ z2z3z5Ideal (true, true, false)) ≃+* ZMod 2 × ZMod 3 :=
+@[expose] def z2z3z5QuotEquivTTF :
+    (Z2Z3Z5 ⧸ z2z3z5Ideal (true, true, false)) ≃+* ZMod 2 × ZMod 3 :=
   quotRingEquivOfSection _
     (RingHom.prod (RingHom.fst _ _) ((RingHom.fst _ _).comp (RingHom.snd _ _)))
     (fun p ↦ (p.1, p.2, 0)) (fun ⟨_, _⟩ ↦ rfl) fun ⟨_, _, _⟩ ↦ by simp [Prod.ext_iff]
 /-- Quotient ring isomorphism `(Z2Z3Z5 ⧸ (0 × ZMod 3 × 0)) ≃+* ZMod 2 × ZMod 5`. -/
-def z2z3z5QuotEquivTFT : (Z2Z3Z5 ⧸ z2z3z5Ideal (true, false, true)) ≃+* ZMod 2 × ZMod 5 :=
+@[expose] def z2z3z5QuotEquivTFT :
+    (Z2Z3Z5 ⧸ z2z3z5Ideal (true, false, true)) ≃+* ZMod 2 × ZMod 5 :=
   quotRingEquivOfSection _
     (RingHom.prod (RingHom.fst _ _) ((RingHom.snd _ _).comp (RingHom.snd _ _)))
     (fun p ↦ (p.1, 0, p.2)) (fun ⟨_, _⟩ ↦ rfl) fun ⟨_, _, _⟩ ↦ by simp [Prod.ext_iff]
 /-- Quotient ring isomorphism `(Z2Z3Z5 ⧸ (ZMod 2 × 0 × 0)) ≃+* ZMod 3 × ZMod 5`. -/
-def z2z3z5QuotEquivFTT : (Z2Z3Z5 ⧸ z2z3z5Ideal (false, true, true)) ≃+* ZMod 3 × ZMod 5 :=
+@[expose] def z2z3z5QuotEquivFTT :
+    (Z2Z3Z5 ⧸ z2z3z5Ideal (false, true, true)) ≃+* ZMod 3 × ZMod 5 :=
   quotRingEquivOfSection _ (RingHom.snd _ _) (fun p ↦ (0, p.1, p.2)) (fun ⟨_, _⟩ ↦ rfl)
     fun ⟨_, _, _⟩ ↦ by simp [Prod.ext_iff]
 /-- Quotient ring isomorphism `(Z2Z3Z5 ⧸ (0 × ZMod 3 × ZMod 5)) ≃+* ZMod 2`. -/
-def z2z3z5QuotEquivTFF : (Z2Z3Z5 ⧸ z2z3z5Ideal (true, false, false)) ≃+* ZMod 2 :=
+@[expose] def z2z3z5QuotEquivTFF : (Z2Z3Z5 ⧸ z2z3z5Ideal (true, false, false)) ≃+* ZMod 2 :=
   quotRingEquivOfSection _ (RingHom.fst _ _) (fun a ↦ (a, 0, 0)) (fun _ ↦ rfl)
     fun ⟨_, _, _⟩ ↦ by simp
 /-- Quotient ring isomorphism `(Z2Z3Z5 ⧸ (ZMod 2 × 0 × ZMod 5)) ≃+* ZMod 3`. -/
-def z2z3z5QuotEquivFTF : (Z2Z3Z5 ⧸ z2z3z5Ideal (false, true, false)) ≃+* ZMod 3 :=
+@[expose] def z2z3z5QuotEquivFTF : (Z2Z3Z5 ⧸ z2z3z5Ideal (false, true, false)) ≃+* ZMod 3 :=
   quotRingEquivOfSection _ ((RingHom.fst _ _).comp (RingHom.snd _ _)) (fun b ↦ (0, b, 0))
     (fun _ ↦ rfl) fun ⟨_, _, _⟩ ↦ by simp
 /-- Quotient ring isomorphism `(Z2Z3Z5 ⧸ (ZMod 2 × ZMod 3 × 0)) ≃+* ZMod 5`. -/
-def z2z3z5QuotEquivFFT : (Z2Z3Z5 ⧸ z2z3z5Ideal (false, false, true)) ≃+* ZMod 5 :=
+@[expose] def z2z3z5QuotEquivFFT : (Z2Z3Z5 ⧸ z2z3z5Ideal (false, false, true)) ≃+* ZMod 5 :=
   quotRingEquivOfSection _ ((RingHom.snd _ _).comp (RingHom.snd _ _)) (fun c ↦ (0, 0, c))
     (fun _ ↦ rfl) fun ⟨_, _, _⟩ ↦ by simp
 /-- Quotient ring isomorphism `(Z2Z3Z5 ⧸ (ZMod 2 × ZMod 3 × ZMod 5)) ≃+* PUnit`. -/
@@ -555,7 +560,7 @@ noncomputable def z2z3z5FiberEquivFFF :
 
 /-- Five-vertex diamond directed lattice of rings with `ZMod 2 × ZMod 2` at `.top` and `.mid` and
 the first projection `RingHom.fst (ZMod 2) (ZMod 2)` on both lower branches `.left` and `.right`. -/
-@[reducible]
+@[expose, reducible]
 def zmod2PairPi1Pi1System : DirectedRingLattice Diamond5 :=
   Diamond5.directedRingLattice (RingHom.id (ZMod 2 × ZMod 2))
     (RingHom.fst (ZMod 2) (ZMod 2)) (RingHom.fst (ZMod 2) (ZMod 2))
@@ -600,7 +605,7 @@ theorem exists_isFlasque_not_isCommonMeadow :
 /-- Five-vertex diamond directed lattice of rings with `ℤ` at `.top`, `ℝ × ℝ` at `.mid` linked via
 the diagonal integer cast `n ↦ ((n : ℝ), (n : ℝ))`, and coordinate projections `fst`, `snd` onto
 `ℝ` at `.left` and `.right`. -/
-@[reducible]
+@[expose, reducible]
 noncomputable def intRealPairDiamondSystem : DirectedRingLattice Diamond5 :=
   Diamond5.directedRingLattice (RingHom.prod (Int.castRingHom ℝ) (Int.castRingHom ℝ))
     (RingHom.fst ℝ ℝ) (RingHom.snd ℝ ℝ)
@@ -695,7 +700,7 @@ theorem exists_commonMeadow_not_isFlasque :
 /-- Five-vertex diamond directed lattice of rings with `ZMod 2` at `.top`, `ZMod 2 × ZMod 2` at
 `.mid` via the diagonal map `a ↦ (a, a)`, and `RingHom.fst (ZMod 2) (ZMod 2)` into `ZMod 2` on both
 branches `.left` and `.right`. -/
-@[reducible]
+@[expose, reducible]
 def zmod2DiagPi1Pi1System : DirectedRingLattice Diamond5 :=
   Diamond5.directedRingLattice (RingHom.prod (RingHom.id (ZMod 2)) (RingHom.id (ZMod 2)))
     (RingHom.fst (ZMod 2) (ZMod 2)) (RingHom.fst (ZMod 2) (ZMod 2))

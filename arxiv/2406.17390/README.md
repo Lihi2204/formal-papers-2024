@@ -1,5 +1,7 @@
 # Tame Sparse Exponential Random Graphs (`arXiv:2406.17390`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Suman Chakraborty, Remco van der Hofstad, and Frank den Hollander,
 *Tame sparse exponential random graphs* (`arXiv:2406.17390` v2, DOI `10.3150/25-bej1926`, *Bernoulli*, 2026).
 
@@ -159,7 +161,7 @@ the paper hold with these repairs.
 - **Title**: *Tame sparse exponential random graphs*
 - **Author(s)**: Suman Chakraborty, Remco van der Hofstad, Frank den Hollander
 - **Copyright**: Copyright © 2026 Suman Chakraborty, Remco van der Hofstad, Frank den Hollander (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.17390 (`arXiv:2406.17390` v2); DOI: https://doi.org/10.3150/25-bej1926 (*Bernoulli*, 2026)
+- **Source**: https://arxiv.org/abs/2406.17390 (`arXiv:2406.17390v3` v2); DOI: https://doi.org/10.3150/25-bej1926 (*Bernoulli*, 2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

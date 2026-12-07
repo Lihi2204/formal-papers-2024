@@ -11,13 +11,14 @@ module
 -/
 
 public import Papers.arxiv_2411_03756.Applications
-public import Papers.arxiv_2411_03756.Background
 public import Papers.arxiv_2411_03756.MCatalanBijection
 public import Papers.arxiv_2411_03756.MCatalanEnumeration
 public import Papers.arxiv_2411_03756.MCatalanLevels
 public import Papers.arxiv_2411_03756.TypeA
 public import Papers.arxiv_2411_03756.TypeB
 public import Papers.arxiv_2411_03756.TypeBExamples
+
+import Papers.arxiv_2411_03756.Background
 
 /-!
 # Characteristic Polynomials of Deformations of Coxeter Arrangements Via Levels of Regions

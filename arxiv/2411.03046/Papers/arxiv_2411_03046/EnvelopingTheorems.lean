@@ -31,7 +31,7 @@ Section 3 of `arXiv:2411.03046v1`, proved under standard Lean axioms:
   - `(BA.tensorPoisson (-BA)).PoissonEnveloping ≃ₐ[R] (BA.PoissonEnveloping ⊗[R]
     (BA.PoissonEnveloping)ᵐᵒᵖ)` (`envelopingTensorNegEquiv`).
 - Joint intended-domain non-vacuity witnesses on the infinite-dimensional symplectic polynomial
-  algebra `MvPolynomial (Unit ⊕ Unit) K` over any field `K` with nonzero weight `lam ≠ 0`,
+  algebra `MvPolynomial (Fin 1 ⊕ Fin 1) K` over any field `K` with nonzero weight `lam ≠ 0`,
   nonzero Darboux bracket, and non-scalar differential.
 
 ## Main declarations
@@ -50,9 +50,9 @@ Section 3 of `arXiv:2411.03046v1`, proved under standard Lean axioms:
 ## Source correspondence
 
 From `main.tex` (`arXiv:2411.03046v1`):
-- `\label{lem:AtensorB}` (`main.tex:1506-1562`): `tensorPTripleF`, `tensorPTripleG`,
+- Lemma 3.6 (`main.tex:1506-1562`): `tensorPTripleF`, `tensorPTripleG`,
   `IsLambdaPTriple.tensor`, `IsModLambdaPTriple.tensor`.
-- `\label{thm:oppo-tensorpro}` (`main.tex:1564-1637`):
+- Theorem 3.7 (`main.tex:1564-1637`):
   - Part (i): `envelopingNegEquivOp`, `envelopingNegEquivOp_isLambdaDiffAlgHom`,
     `envelopingNegEquivOp_isModLambdaDiffAlgHom`.
   - Part (ii): `envelopingTensorEquiv`, `envelopingTensorEquiv_isLambdaDiffAlgHom`,
@@ -809,23 +809,23 @@ end TensorEnveloping
 
 section NonVacuity
 
-private lemma darbouxBracket_unit_ne_zero (K : Type*) [Field K] :
-    MvPolynomial.darbouxBracket K Unit ≠ 0 := fun hB0 ↦ by
+private lemma darbouxBracket_fin1_ne_zero (K : Type*) [Field K] :
+    MvPolynomial.darbouxBracket K (Fin 1) ≠ 0 := fun hB0 ↦ by
   have h1 := LinearMap.congr_fun
-    (LinearMap.congr_fun hB0 (MvPolynomial.X (Sum.inl ()))) (MvPolynomial.X (Sum.inr ()))
+    (LinearMap.congr_fun hB0 (MvPolynomial.X (Sum.inl 0))) (MvPolynomial.X (Sum.inr 0))
   simp only [MvPolynomial.darbouxBracket_X_inl_X_inr_self, LinearMap.zero_apply] at h1
   exact one_ne_zero h1
 
 /-- Symplectic Fourier finite-difference operator `lam⁻¹ • (F - id)` on the Darboux polynomial
-algebra `MvPolynomial (Unit ⊕ Unit) K`. -/
+algebra `MvPolynomial (Fin 1 ⊕ Fin 1) K`. -/
 noncomputable def darbouxFourierDiff (K : Type*) [Field K] (lam : K) :
-    MvPolynomial (Unit ⊕ Unit) K →ₗ[K] MvPolynomial (Unit ⊕ Unit) K :=
-  lam⁻¹ • ((MvPolynomial.darbouxFourierEquiv K Unit).toLinearMap - LinearMap.id)
+    MvPolynomial (Fin 1 ⊕ Fin 1) K →ₗ[K] MvPolynomial (Fin 1 ⊕ Fin 1) K :=
+  lam⁻¹ • ((MvPolynomial.darbouxFourierEquiv K (Fin 1)).toLinearMap - LinearMap.id)
 
 /-- Definitional unfolding of `darbouxFourierDiff`. -/
 theorem darbouxFourierDiff_def (K : Type*) [Field K] (lam : K) :
     darbouxFourierDiff K lam =
-      lam⁻¹ • ((MvPolynomial.darbouxFourierEquiv K Unit).toLinearMap - LinearMap.id) := by rfl
+      lam⁻¹ • ((MvPolynomial.darbouxFourierEquiv K (Fin 1)).toLinearMap - LinearMap.id) := by rfl
 
 /-- Joint non-vacuity witness for `λ`-DP algebras and their universal enveloping algebras over any
 field `K` and nonzero weight `lam ≠ 0`: `(K[q, p], darbouxBracket, darbouxFourierDiff)` is a
@@ -833,20 +833,20 @@ genuine `λ`-DP algebra with `lam ≠ 0`, nonzero bracket, and nonzero different
 standard Lean axioms. -/
 theorem nonvacuity_darboux_isLambdaDP (K : Type*) [Field K] {lam : K}
     (hlam : lam ≠ 0) :
-    let B := MvPolynomial.darbouxBracket K Unit
+    let B := MvPolynomial.darbouxBracket K (Fin 1)
     let d := darbouxFourierDiff K lam
     IsLambdaDP lam B d ∧ lam ≠ 0 ∧ B ≠ 0 ∧ d ≠ 0 := by
   dsimp only
-  let B := MvPolynomial.darbouxBracket K Unit
+  let B := MvPolynomial.darbouxBracket K (Fin 1)
   let d := darbouxFourierDiff K lam
-  let F := MvPolynomial.darbouxFourierEquiv K Unit
-  have hF : ∀ x : MvPolynomial (Unit ⊕ Unit) K, x + lam • d x = F x := fun x ↦ by
+  let F := MvPolynomial.darbouxFourierEquiv K (Fin 1)
+  have hF : ∀ x : MvPolynomial (Fin 1 ⊕ Fin 1) K, x + lam • d x = F x := fun x ↦ by
     simp only [d, darbouxFourierDiff_def, LinearMap.smul_apply, LinearMap.sub_apply,
       AlgEquiv.toLinearMap_apply, LinearMap.id_apply, smul_smul, mul_inv_cancel₀ hlam, one_smul,
       add_sub_cancel]; rfl
-  refine ⟨?_, hlam, darbouxBracket_unit_ne_zero K, fun hd0 ↦ ?_⟩
+  refine ⟨?_, hlam, darbouxBracket_fin1_ne_zero K, fun hd0 ↦ ?_⟩
   · rw [isLambdaDP_iff]
-    refine ⟨MvPolynomial.isPoissonBracket_darbouxBracket K Unit, ?_, ?_⟩
+    refine ⟨MvPolynomial.isPoissonBracket_darbouxBracket K (Fin 1), ?_, ?_⟩
     · rw [isLambdaDiffOp_iff]
       refine ⟨by simp [darbouxFourierDiff_def], fun x y ↦ ?_⟩
       have hm : (x + lam • d x) * (y + lam • d y) = x * y + lam • d (x * y) := by
@@ -860,7 +860,7 @@ theorem nonvacuity_darboux_isLambdaDP (K : Type*) [Field K] {lam : K}
     · rw [isLambdaDiffBracket_iff]
       intro x y
       have hFB := (LinearMap.isPoissonAlgHom_iff B B F.toAlgHom).mp
-        (MvPolynomial.isPoissonAlgHom_darbouxFourierEquiv K Unit) x y
+        (MvPolynomial.isPoissonAlgHom_darbouxFourierEquiv K (Fin 1)) x y
       have hb : B (x + lam • d x) (y + lam • d y) = B x y + lam • d (B x y) := by
         rw [hF x, hF y, hF (B x y)]; exact hFB.symm
       have hsub : lam • (B (d x) y + B x (d y) + lam • B (d x) (d y)) = lam • d (B x y) := by
@@ -870,26 +870,26 @@ theorem nonvacuity_darboux_isLambdaDP (K : Type*) [Field K] {lam : K}
                 smul_add, smul_smul]; abel
           _ = lam • d (B x y) := by rw [hb, add_sub_cancel_left]
       simpa only [inv_smul_smul₀ hlam] using congrArg (lam⁻¹ • ·) hsub.symm
-  · have hq := LinearMap.congr_fun hd0 (MvPolynomial.X (Sum.inl ()))
-    have hev := congrArg (MvPolynomial.aeval (Sum.elim (fun _ : Unit ↦ (0 : K)) fun _ ↦ 1)) hq
+  · have hq := LinearMap.congr_fun hd0 (MvPolynomial.X (Sum.inl 0))
+    have hev := congrArg (MvPolynomial.aeval (Sum.elim (fun _ : Fin 1 ↦ (0 : K)) fun _ ↦ 1)) hq
     simp only [darbouxFourierDiff_def, LinearMap.smul_apply, LinearMap.sub_apply,
       AlgEquiv.toLinearMap_apply, MvPolynomial.darbouxFourierEquiv_X_inl, LinearMap.id_apply,
       LinearMap.zero_apply, AlgHom.map_smul_of_tower, map_sub, map_zero,
       MvPolynomial.aeval_X, Sum.elim_inr, Sum.elim_inl, sub_zero, smul_eq_mul, mul_one] at hev
     exact inv_ne_zero hlam hev
 
-/-- Shifted Hamiltonian derivation `{q, ·} - lam • id` on `MvPolynomial (Unit ⊕ Unit) K`. -/
+/-- Shifted Hamiltonian derivation `{q, ·} - lam • id` on `MvPolynomial (Fin 1 ⊕ Fin 1) K`. -/
 noncomputable def darbouxModHamiltonianDiff (K : Type*) [CommRing K] (lam : K) :
-    MvPolynomial (Unit ⊕ Unit) K →ₗ[K] MvPolynomial (Unit ⊕ Unit) K :=
-  ((MvPolynomial.isPoissonBracket_darbouxBracket K Unit).hamiltonianDerivation
-      (MvPolynomial.X (Sum.inl ()))).toLinearMap -
+    MvPolynomial (Fin 1 ⊕ Fin 1) K →ₗ[K] MvPolynomial (Fin 1 ⊕ Fin 1) K :=
+  ((MvPolynomial.isPoissonBracket_darbouxBracket K (Fin 1)).hamiltonianDerivation
+      (MvPolynomial.X (Sum.inl 0))).toLinearMap -
     lam • LinearMap.id
 
 /-- Definitional unfolding of `darbouxModHamiltonianDiff`. -/
 theorem darbouxModHamiltonianDiff_def (K : Type*) [CommRing K] (lam : K) :
     darbouxModHamiltonianDiff K lam =
-      ((MvPolynomial.isPoissonBracket_darbouxBracket K Unit).hamiltonianDerivation
-          (MvPolynomial.X (Sum.inl ()))).toLinearMap -
+      ((MvPolynomial.isPoissonBracket_darbouxBracket K (Fin 1)).hamiltonianDerivation
+          (MvPolynomial.X (Sum.inl 0))).toLinearMap -
         lam • LinearMap.id := by rfl
 
 /-- Joint non-vacuity witness for `λ`-mDP algebras and their universal enveloping algebras over
@@ -898,13 +898,13 @@ is a genuine `λ`-mDP algebra with `lam ≠ 0`, nonzero bracket, and non-scalar 
 `d ≠ -(lam • id)`, proved under standard Lean axioms. -/
 theorem nonvacuity_darboux_isModLambdaDP (K : Type*) [Field K] {lam : K}
     (hlam : lam ≠ 0) :
-    let B := MvPolynomial.darbouxBracket K Unit
+    let B := MvPolynomial.darbouxBracket K (Fin 1)
     let d := darbouxModHamiltonianDiff K lam
     IsModLambdaDP lam B d ∧ lam ≠ 0 ∧ B ≠ 0 ∧ d ≠ -(lam • LinearMap.id) := by
   dsimp only
-  let hB := MvPolynomial.isPoissonBracket_darbouxBracket K Unit
-  let q : MvPolynomial (Unit ⊕ Unit) K := MvPolynomial.X (Sum.inl ())
-  refine ⟨?_, hlam, darbouxBracket_unit_ne_zero K, fun hd_scal ↦ ?_⟩
+  let hB := MvPolynomial.isPoissonBracket_darbouxBracket K (Fin 1)
+  let q : MvPolynomial (Fin 1 ⊕ Fin 1) K := MvPolynomial.X (Sum.inl 0)
+  refine ⟨?_, hlam, darbouxBracket_fin1_ne_zero K, fun hd_scal ↦ ?_⟩
   · rw [isModLambdaDP_iff_add_smul_id, darbouxModHamiltonianDiff_def, sub_add_cancel,
       isLambdaDP_iff]
     refine ⟨hB, ?_, ?_⟩
@@ -917,10 +917,10 @@ theorem nonvacuity_darboux_isModLambdaDP (K : Type*) [Field K] {lam : K}
       simp only [zero_smul, add_zero, LinearMap.IsPoissonBracket.hamiltonianDerivation_def]
       exact hB.leibniz_bracket q x y
   · have hp := LinearMap.congr_fun (congrArg (· + lam • LinearMap.id) hd_scal)
-      (MvPolynomial.X (Sum.inr ()))
+      (MvPolynomial.X (Sum.inr 0))
     simp only [darbouxModHamiltonianDiff_def, sub_add_cancel, neg_add_cancel,
       LinearMap.IsPoissonBracket.hamiltonianDerivation_def, LinearMap.zero_apply] at hp
-    change MvPolynomial.darbouxBracket K Unit q (MvPolynomial.X (Sum.inr ())) = 0 at hp
+    change MvPolynomial.darbouxBracket K (Fin 1) q (MvPolynomial.X (Sum.inr 0)) = 0 at hp
     rw [MvPolynomial.darbouxBracket_X_inl_X_inr_self] at hp
     exact one_ne_zero hp
 

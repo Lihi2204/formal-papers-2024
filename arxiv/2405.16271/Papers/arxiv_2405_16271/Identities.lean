@@ -25,7 +25,8 @@ identities and closed products for multiple complexes* (`arXiv:2405.16271`, Sect
 
 * `Papers.arxiv_2405_16271.add_deriv_eq_zero_of_vanishesPair`, `transfer_deriv_of_vanishesPair`,
   `transfer_two_deriv_of_vanishesPair`, `two_nsmul_multiProd_eq_zero_of_vanishesPair_deriv`,
-  `vanishesPair_deriv`, `vanishesPair_deriv_of_isUnit_two`, `iterated_deriv_of_vanishesPair`:
+  `vanishesPair_deriv`, `vanishesPair_deriv_of_isUnit_two`, `isDistributedIdeal_deriv_pair`,
+  `iterated_deriv_of_vanishesPair`:
   transfer of differentials and pair-vanishing identities for `\mathcal{I}(2)` pairs.
 * `Papers.arxiv_2405_16271.two_elements_single_deriv_of_closedCompletion`,
   `two_elements_single_deriv_of_totalMaxPower`, `two_elements_single_deriv_of_separateMaxPower`:
@@ -45,32 +46,36 @@ identities and closed products for multiple complexes* (`arXiv:2405.16271`, Sect
 ## Source correspondence
 
 * `identZ.tex` (Section 3, lines 2101–2710):
-  - Section 3.1 (`\eqref{perdozo}`, `\eqref{pozor}`, lines 2119–2228):
+  - Section 3.1 (Eqs. (3.1), (3.2), lines 2119–2228):
     `add_deriv_eq_zero_of_vanishesPair`, `transfer_deriv_of_vanishesPair`,
     `transfer_two_deriv_of_vanishesPair`, `two_nsmul_multiProd_eq_zero_of_vanishesPair_deriv`,
-    `vanishesPair_deriv`, `vanishesPair_deriv_of_isUnit_two`, `iterated_deriv_of_vanishesPair`.
+    `vanishesPair_deriv`, `vanishesPair_deriv_of_isUnit_two`, `isDistributedIdeal_deriv_pair`,
+    `iterated_deriv_of_vanishesPair`.
   - Section 3.2 (lines 2231–2282): `two_elements_single_deriv_of_closedCompletion`,
     `two_elements_single_deriv_of_totalMaxPower`, `two_elements_single_deriv_of_separateMaxPower`.
-  - Section 3.3 (`\eqref{normak}`, `\eqref{normak1}`, lines 2285–2391):
+  - Section 3.3 (Eqs. (3.3), (3.4), lines 2285–2391):
     `second_identity_of_maxPower`, `second_identity_summand_eq_zero_of_vanishesPair`,
     `iterated_identity_of_maxPower`, `iterated_identity_of_maxPower_of_zero_comp` (together with
     `first_hierarchy_identity` from `Hierarchy`).
-  - Section 3.4 (`\eqref{porox}`, lines 2393–2460): `single_element_higher_order_identity`.
-  - Section 3.5 (eq. (3.6), lines 2463–2573): `multi_element_single_deriv_identity`.
-  - Section 3.6 (`\eqref{corex}`, lines 2575–2710): `general_poly_deriv_sum_eq`,
+  - Section 3.4 (Eq. (3.5), lines 2393–2460): `single_element_higher_order_identity`.
+  - Section 3.5 (Eq. (3.6), lines 2463–2573): `multi_element_single_deriv_identity`.
+  - Section 3.6 (Eq. (3.7), lines 2575–2710): `general_poly_deriv_sum_eq`,
     `general_poly_identity`, `general_poly_second_deriv_identity`,
     `multiProd_applyWordTuple_eq_zero_of_hasMaxDiffOrder`, `multiProd_eq_zero_of_totalMaxPower`,
     `totalMaxPower_single_deriv_identity`, `multiProd_eq_zero_of_totalMaxOrder`.
 
-## Formalization notes
+## Formalization Notes
 
-Four routine formalization choices arise relative to the printed notation in Section 3 of
+Five routine formalization choices arise relative to the printed notation in Section 3 of
 `identZ.tex`:
 1. In Section 3.1 (lines 2205–2207), inferring `d_a \phi, d_a \psi \in \mathcal{I}(2)` from
-   `\eqref{pozor}` at `a = b` uses `2`-torsion-freeness (automatic over `\mathbb{C}` as used in
-   the paper, but failing in characteristic `2`); we state both the unconditional `2 • x = 0`
-   identity and the `2`-torsion-free / `IsUnit (2 : R)` deductions.
-2. In `\eqref{normak1}` (line 2333), the inner summation upper limit printed as `q(\phi) - 1`
+   Eq. (3.2) at `a = b` uses `2`-torsion-freeness (automatic over `\mathbb{C}` as used in
+   the paper, but failing in characteristic `2`, as proved by
+   `exists_counterexample_vanishesPair_deriv_charTwo` in `Counterexamples.lean`); we state the
+   unconditional `2 • x = 0` identity (`two_nsmul_multiProd_eq_zero_of_vanishesPair_deriv`) and the
+   `2`-torsion-free / `IsUnit (2 : R)` deductions (`vanishesPair_deriv`,
+   `vanishesPair_deriv_of_isUnit_two`, `isDistributedIdeal_deriv_pair`).
+2. In Eq. (3.4) (line 2333), the inner summation upper limit printed as `q(\phi) - 1`
    represents the `q(\phi) - 1` indices `j \ne i` in `\{1, \ldots, q(\phi)\}`; here we sum over
    `j \in T.erase i`.
 3. In the schematic `n`-fold display of Section 3.3 (lines 2369–2385), applying `n` differentials
@@ -80,10 +85,9 @@ Four routine formalization choices arise relative to the printed notation in Sec
    distinct-slot specialization when pairwise compositions vanish.
 4. In the second line of eq. (3.6) (line 2545), the untouched factors carry their original
    sub-maximal powers `r_{\hat{i}}` from line 2537 rather than `q(\phi_{\hat{i}})`.
-
-## Formalization Notes
-
-None.
+5. In Section 3.6 (lines 2683–2698), the heuristic total-maximal-differentiation-order remark
+   `\sum_{i=1}^t p_i(\phi_i) = p` is modeled in `multiProd_eq_zero_of_totalMaxOrder` via a
+   `ℤ`-graded algebra cutoff (`𝒜 k = ⊥` for `k ≥ p`) with a homogeneous degree-`1` derivation.
 -/
 
 public section
@@ -230,6 +234,30 @@ theorem vanishesPair_deriv_of_isUnit_two {D : TauCeti.derivationLieAlgebra R A} 
     x = (1 : R) • x := (one_smul R x).symm
     _ = ((u⁻¹ : Rˣ) : R) • ((u : R) • x) := by rw [← mul_smul, Units.inv_mul]
     _ = 0 := by rw [hsmul, smul_zero]
+
+/-- If `{φ, ψ}` lies in the order-`2` distributed ideal `I(2)`, `D (D φ) = 0`, `D (D ψ) = 0`, and
+`A` has no `2`-torsion, then `{D φ, D ψ}` also lies in `I(2)`. -/
+theorem isDistributedIdeal_deriv_pair {D : TauCeti.derivationLieAlgebra R A} {φ ψ : A}
+    (hideal : IsDistributedIdeal R 2 {φ, ψ})
+    (hφ : (D : Module.End R A) ((D : Module.End R A) φ) = 0)
+    (hψ : (D : Module.End R A) ((D : Module.End R A) ψ) = 0)
+    (h2 : ∀ x : A, 2 • x = 0 → x = 0) :
+    IsDistributedIdeal R 2 {(D : Module.End R A) φ, (D : Module.End R A) ψ} := by
+  rw [isDistributedIdeal_iff]
+  intro l f s hs hfs
+  rw [Finset.card_eq_two] at hs
+  rcases hs with ⟨i, j, hij, rfl⟩
+  have hi : f i = (D : Module.End R A) φ ∨ f i = (D : Module.End R A) ψ := hfs i (by simp)
+  have hj : f j = (D : Module.End R A) φ ∨ f j = (D : Module.End R A) ψ := hfs j (by simp)
+  rcases hi with hi | hi <;> rcases hj with hj | hj
+  · exact (vanishesPair_deriv (hideal.vanishesPair (by simp) (by simp)) hφ hφ h2).apply
+      l f i j hij hi hj
+  · exact (vanishesPair_deriv (hideal.vanishesPair (by simp) (by simp)) hφ hψ h2).apply
+      l f i j hij hi hj
+  · exact (vanishesPair_deriv (hideal.vanishesPair (by simp) (by simp)) hψ hφ h2).apply
+      l f i j hij hi hj
+  · exact (vanishesPair_deriv (hideal.vanishesPair (by simp) (by simp)) hψ hψ h2).apply
+      l f i j hij hi hj
 
 /-- Higher iterated differential identities obtained by applying an arbitrary sequence `dirs` of
 directional differentials to a vanishing pair at slots `{i, j}`. -/

@@ -22,6 +22,7 @@ public import PaperLib.Analysis.PDE.NormalizedPLaplace.Viscosity
 public import TauCeti.Analysis.Sobolev.W1p.Basic
 
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import TauCeti.Analysis.Calculus.Gradient
 
 /-!
 # Domain Setup and Section 2 Preliminaries for Normalized $p(\cdot)$-Laplace Equations
@@ -43,9 +44,8 @@ Paper-level domain and variable-exponent predicates (`IsDomain`, `IsSubdomain`,
 
 ## Source correspondence
 
-* Section 1 (`\label{loclip}`, `main.tex` L289–403) and Section 2 (`\label{def2-1}`,
-  `\label{lem2.1}`, `\label{lem2.2}`, `\label{lem2.3}`, `\label{id2.4-1}`, `\label{lem4}`,
-  `main.tex` L717–934) of `arXiv:2403.03784v1`.
+* Section 1 (eq. (1.3), `main.tex` L289–403) and Section 2 (Definition 2.1 and Lemmas 2.1–2.5,
+  eqs. (2.1)–(2.5), `main.tex` L717–934) of `arXiv:2403.03784v1`.
 
 ## Formalization notes
 
@@ -345,7 +345,7 @@ theorem def2_1_viscositySubsolution_iff {n : ℕ}
               -(Δ φ x₀) -
                 (p x₀ - 2) * symmMinEigenvalue (TauCeti.hessianOperator φ x₀) ≤ f x₀)) := by
   have hgrad_neg : ∀ (ψ : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)),
-      ∇ (-ψ) x = -∇ ψ x := fun ψ x ↦ by simp [gradient, fderiv_neg]
+      ∇ (-ψ) x = -∇ ψ x := fun _ _ ↦ TauCeti.gradient_neg
   have hhess_neg : ∀ (ψ : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)),
       TauCeti.hessianOperator (-ψ) x = -TauCeti.hessianOperator ψ x := fun ψ x ↦ by
     rw [← TauCeti.fderiv_gradient, ← TauCeti.fderiv_gradient,
@@ -579,7 +579,7 @@ theorem lem2_3_sigma2_ibp_smooth {n : ℕ} (β : ℝ) {ε : ℝ} (hε : 0 < ε)
   setIntegral_sigma2Matrix_powerGradient_mul_eq β hε hU.isOpen (hv.of_le (by simp))
     (hψ.of_le (by simp)) hψc hψU c
 
-/-- Lemma 2.4 (`\label{id2.4-1}`): weak $W^{1,2}(U)$ integration-by-parts identity for
+/-- Lemma 2.4 (eq. (2.5)): weak $W^{1,2}(U)$ integration-by-parts identity for
 $\sigma_2(D[\|\nabla v\|^\beta \nabla v])$ when $v \in W^{1,2}(U)$ has power-weighted gradient
 components in $W^{1,2}(U)$ and $\psi \in C^\infty_c(U)$. -/
 theorem lem2_4_sigma2_ibp_weak {n : ℕ} (β : ℝ)

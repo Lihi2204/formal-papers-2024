@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Viktoria
    Fodor, "A Hierarchical Federated Learning Approach for the Internet of Things",
-   arXiv:2403.01540 (v1), https://arxiv.org/abs/2403.01540. Public domain dedication under CC0
+   arXiv:2403.01540 (v2), https://arxiv.org/abs/2403.01540. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -35,7 +35,7 @@ import Papers.arxiv_2403_01540.QHetFedSeqRegularity
 /-!
 # One-Round Descent and Multi-Round Convergence for `Hier-Local-QSGD`
 
-Formalizes Lemma 1 of `arXiv:2403.01540v1`: one-round expected objective descent
+Formalizes Lemma 1 of `arXiv:2403.01540v2`: one-round expected objective descent
 (`hierLocal_oneRound_descent_general`, `hierLocal_oneRound_descent`), Polyak–Łojasiewicz
 optimality gap contraction (`hierLocal_oneRound_pl_descent`), and multi-round convergence bounds
 (`hierLocal_convergence_sum`, `hierLocal_convergence`, `hierLocal_convergence_of_isMin`,
@@ -43,7 +43,7 @@ optimality gap contraction (`hierLocal_oneRound_pl_descent`), and multi-round co
 condition `hierLocalStepCondRepaired` and repaired steady-state error `hierLocalErrorRepaired`,
 verified under standard Lean axioms.
 
-From `IEEEIoTJournal_QHetFed.tex` (`arXiv:2403.01540v1`),
+From `IEEEIoTJournal_QHetFed.tex` (`arXiv:2403.01540v2`),
 Section III (`Algorithm 2`, `Lemma 1`).
 -/
 
@@ -598,7 +598,7 @@ theorem hierLocal_convergence_sum {d C : ℕ} {N : Fin C → ℕ} {Ωξ ΩQ₁ �
     rw [hxm, hx0] at hrec
     exact hrec
 
-/-- Lemma 1 of `arXiv:2403.01540v1`: closed-form `T`-round optimality gap bound for
+/-- Lemma 1 of `arXiv:2403.01540v2`: closed-form `T`-round optimality gap bound for
 `Hier-Local-QSGD` under the repaired learning-rate condition `hierLocalStepCondRepaired`:
 `E[F(w_T)] - F* ≤ c̄^T (F(w_0) - F*) + ((1 - c̄^T) / (1 - c̄)) ē_rep`. -/
 theorem hierLocal_convergence {d C : ℕ} {N : Fin C → ℕ} {Ωξ ΩQ₁ ΩQ₂ : Type*}
@@ -640,7 +640,7 @@ theorem hierLocal_convergence {d C : ℕ} {N : Fin C → ℕ} {Ωξ ΩQ₁ ΩQ�
     hhet hpl hδL hμ τ γ T hcond w₀
   rwa [sum_range_pow_eq_div hc_lt T] at hsum
 
-/-- Lemma 1 of `arXiv:2403.01540v1` for any non-constant `L`-smooth objective `F` attaining a
+/-- Lemma 1 of `arXiv:2403.01540v2` for any non-constant `L`-smooth objective `F` attaining a
 global minimum `F* = F(w*)`: derives `δ ≤ L` automatically via `pl_const_le_smoothness`. -/
 theorem hierLocal_convergence_of_isMin {d C : ℕ} {N : Fin C → ℕ} {Ωξ ΩQ₁ ΩQ₂ : Type*}
     [MeasurableSpace Ωξ] [MeasurableSpace ΩQ₁] [MeasurableSpace ΩQ₂]
@@ -682,7 +682,7 @@ theorem hierLocal_convergence_of_isMin {d C : ℕ} {N : Fin C → ℕ} {Ωξ ΩQ
     (pl_const_le_smoothness hsmoothF hmin hpl.two_mul_sub_le_norm_sq hnonconst)
     hμ τ γ T hc_lt hcond w₀
 
-/-- Lemma 1 of `arXiv:2403.01540v1` with a random initial model `W₀ : Ω₀ → ℝ^d` (`MemLp 2 P₀`):
+/-- Lemma 1 of `arXiv:2403.01540v2` with a random initial model `W₀ : Ω₀ → ℝ^d` (`MemLp 2 P₀`):
 `E[F(w_T)] - F* ≤ c̄^T (E[F(w_0)] - F*) + ((1 - c̄^T) / (1 - c̄)) ē_rep`. -/
 theorem hierLocal_convergence_randomInit {d C : ℕ} {N : Fin C → ℕ} {Ω₀ Ωξ ΩQ₁ ΩQ₂ : Type*}
     [MeasurableSpace Ω₀] [MeasurableSpace Ωξ] [MeasurableSpace ΩQ₁] [MeasurableSpace ΩQ₂]
@@ -859,7 +859,7 @@ theorem hierLocal_convergence_randomInit {d C : ℕ} {N : Fin C → ℕ} {Ω₀ 
   rw [integral_add (hint_W0.const_mul _) (integrable_const _), integral_const_mul,
     integral_const, probReal_univ, smul_eq_mul, one_mul]
 
-/-- Lemma 1 of `arXiv:2403.01540v1` for the infinite-horizon `Hier-Local-QSGD` trajectory
+/-- Lemma 1 of `arXiv:2403.01540v2` for the infinite-horizon `Hier-Local-QSGD` trajectory
 `hierLocalIter` under the canonical infinite product measure `Measure.infinitePi`. -/
 theorem hierLocal_convergence_iter {d C : ℕ} {N : Fin C → ℕ} {Ωξ ΩQ₁ ΩQ₂ : Type*}
     [MeasurableSpace Ωξ] [MeasurableSpace ΩQ₁] [MeasurableSpace ΩQ₂]

@@ -24,7 +24,7 @@ generalized Littlewood identities under boundary projections
 `poset_littlewood_of_commutation_and_projection`,
 `poset_littlewood_of_commutation_and_powerSeries_projection`) for Florian Schreier-Aigner,
 *Growth diagram proofs for the Littlewood identities*, `arXiv:2404.04014v1`
-(`Littlewood_revisited.tex`, Section 4, `\label{sec:vier}`), under
+(`Littlewood_revisited.tex`, Section 4), under
 standard Lean axioms.
 -/
 

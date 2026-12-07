@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Frank Redig and Berend van Tol,
-"Non-equilibrium steady states with a spatial Markov structure", arXiv:2411.11425 (v1),
+"Non-equilibrium steady states with a spatial Markov structure", arXiv:2411.11425 (v2),
 https://arxiv.org/abs/2411.11425. Original paper copyright (c) 2025 Frank Redig and
 Berend van Tol, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalization of Examples 2.3, 4.8, and 4.9, canonical `TauCeti.Probability` order-statistic
 laws, and source-gap counterexamples from Sections 2 and 4 of Frank Redig and Berend van Tol,
-*"Non-equilibrium steady states with a spatial Markov structure"* (`arXiv:2411.11425v1`), under
+*"Non-equilibrium steady states with a spatial Markov structure"* (`arXiv:2411.11425v2`), under
 standard Lean axioms.
 
 ## Main declarations
@@ -75,10 +75,10 @@ standard Lean axioms.
 
 ## Source notes
 
-* Proposition 2.4 (`\label{prop:characterization_prod}`, `arXiv:2411.11425v1`, lines 290–315):
+* Proposition 2.4 (`\label{prop:characterization_prod}`, `arXiv:2411.11425v2`, lines 290–315):
   `Papers.arxiv_2411_11425.puncturedUniformOrderStatFamily` satisfies
   `HasTwoSidedMarkovEq`, `HasEndMarkovEq`, and `HasProductForm`, yet fails `IsTwoSidedMarkov`.
-* Examples 4.9 and 4.10 (`arXiv:2411.11425v1`, lines 1098, 1104, 1130): literal normalization
+* Examples 4.9 and 4.10 (`arXiv:2411.11425v2`, lines 1098, 1104, 1130): literal normalization
   typos integrate to `4` and `2` rather than `1` (`literal_gappedJoint_integral_eq_four`,
   `literal_dirichletJoint_integral_eq_four`, `literal_gappedFirstMarginal_integral_eq_two`).
 -/

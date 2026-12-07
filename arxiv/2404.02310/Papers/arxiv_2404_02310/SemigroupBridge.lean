@@ -37,7 +37,7 @@ $S = \langle a_1, a_2 \rangle$ of embedding dimension $2$. It also establishes:
 - Section 2 (`paper.tex:L61`): `pairLpNorm_eq_mul_muAt`, `image_Icc_mul_muAt_eq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_02310
 
@@ -47,7 +47,7 @@ open scoped ENNReal NNReal
 
 /-- The 2D pair $t$-length set $\{\|(m, n)\|_t : (m, n) \in Z(x)\}$ of $x$ in
 $\langle a_1, a_2 \rangle$. -/
-noncomputable def pairLengthSet (t : ℝ≥0∞) (a₁ a₂ x : ℕ) : Set ℝ :=
+@[expose] noncomputable def pairLengthSet (t : ℝ≥0∞) (a₁ a₂ x : ℕ) : Set ℝ :=
   (fun p : ℕ × ℕ ↦ pairLpNorm t p.1 p.2) '' pairFactorizations a₁ a₂ x
 
 /-- Membership characterization for `pairLengthSet`. -/
@@ -57,7 +57,7 @@ theorem mem_pairLengthSet_iff {t : ℝ≥0∞} {a₁ a₂ x : ℕ} {l : ℝ} :
       ∃ p ∈ pairFactorizations a₁ a₂ x, pairLpNorm t p.1 p.2 = l := Iff.rfl
 
 /-- The 2D pair $t$-Delta set of consecutive differences in `pairLengthSet t a₁ a₂ x`. -/
-noncomputable def pairDeltaSetAt (t : ℝ≥0∞) (a₁ a₂ x : ℕ) : Set ℝ :=
+@[expose] noncomputable def pairDeltaSetAt (t : ℝ≥0∞) (a₁ a₂ x : ℕ) : Set ℝ :=
   {d : ℝ | ∃ l₁ ∈ pairLengthSet t a₁ a₂ x, ∃ l₂ ∈ pairLengthSet t a₁ a₂ x,
     l₁ < l₂ ∧ (∀ l ∈ pairLengthSet t a₁ a₂ x, l ≤ l₁ ∨ l₂ ≤ l) ∧ d = l₂ - l₁}
 

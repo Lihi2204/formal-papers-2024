@@ -11,10 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2404_17250.ApproxLogDerivDirichlet
-public import Papers.arxiv_2404_17250.DirichletPolylogZeroDensity
 public import Papers.arxiv_2404_17250.DirichletResonatorMoments
 public import Papers.arxiv_2404_17250.ZetaNearOneOmega
 
+import Papers.arxiv_2404_17250.DirichletPolylogZeroDensity
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
@@ -40,10 +40,8 @@ standard Lean axioms.
 ## Source correspondence
 
 - `PNMLB.tex` (`arXiv:2404.17250v1`):
-  - Theorem 1.3 (`\label{thm3}`, lines 206–213) and Section 5 (`\label{proofthm3}`, lines
-    536–642, equations `\eqref{finalq1}`, `\eqref{meas bad setq}`, `\eqref{Rchi}`,
-    `\eqref{finalq2}`, `\eqref{S2S1starS2S1}`, `\eqref{kappa3}`, `\eqref{finalq4}`,
-    `\eqref{finalq5}`, `\eqref{finalq6}`).
+  - Theorem 1.3 (lines 206–213) and Section 5 (lines 536–642, Eqs. (5.1), (5.2), (5.3), (5.4),
+    (5.6), (5.7), (5.8), (5.9), and (5.10)).
 
 ## Formalization Notes
 
@@ -231,7 +229,7 @@ theorem exists_approx_err_le_of_isZeroFreeRectDirichlet
 
 /-! ### 2. Theorem 1.3: Unconditional Omega Theorem for Dirichlet `L`-Functions -/
 
-/-- **Theorem 1.3 (`\label{thm3}`, existential form)**: for every `A > 0`, there exist `C > 0`
+/-- **Theorem 1.3 (existential form)**: for every `A > 0`, there exist `C > 0`
 and `q₀ ≥ 3` such that for every prime `q ≥ q₀`, there exists a nonprincipal Dirichlet character
 `χ` modulo `q` satisfying
 `-Re(L'/L(σ_A(q), χ)) ≥ ((e^A - 1)/A) log_2 q - C * (log_2 q / log_3 q)`. -/
@@ -637,7 +635,7 @@ theorem exists_neg_re_logDeriv_LFunction_ge_near_one {A : ℝ} (hA : 0 < A) :
     _ ≤ (truncVonMangoldtTwistSum χ Y σ 0).re - 1 := by linarith only [hχ_ge]
     _ ≤ -(logDeriv χ.LFunction (σ : ℂ)).re := by linarith only [h1]
 
-/-- **Theorem 1.3 (`\label{thm3}`, `sup'` real-part form)**: for every `A > 0` and all
+/-- **Theorem 1.3 (`sup'` real-part form)**: for every `A > 0` and all
 sufficiently large primes `q`,
 `(nonprincipalFinset q).sup' _ (fun χ ↦ -Re(L'/L(σ_A(q), χ))) ≥
 ((e^A - 1)/A) log_2 q - C * (log_2 q / log_3 q)`. -/
@@ -657,7 +655,7 @@ theorem sup'_neg_re_logDeriv_LFunction_ge_near_one {A : ℝ} (hA : 0 < A) :
       -(logDeriv χ.LFunction (sigmaNearOneDirichlet A q : ℂ)).re)
     (mem_nonprincipalFinset.mpr hχ))
 
-/-- **Theorem 1.3 (`\label{thm3}`, `sup'` modulus form)**: for every `A > 0` and all sufficiently
+/-- **Theorem 1.3 (`sup'` modulus form)**: for every `A > 0` and all sufficiently
 large primes `q`,
 `(nonprincipalFinset q).sup' _ (fun χ ↦ ‖L'/L(σ_A(q), χ)‖) ≥
 ((e^A - 1)/A) log_2 q - C * (log_2 q / log_3 q)`. -/

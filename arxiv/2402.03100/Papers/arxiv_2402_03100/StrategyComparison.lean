@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viktor Bezborodov, Tyll Krueger, Cornelia
    Pokalyuk, Piotr Szymański, Aurélien Velleret, "Inter-city infections and the role of size
-   heterogeneity in containment strategies", arXiv:2402.03100 (v1),
-   https://arxiv.org/abs/2402.03100v1. Original paper copyright (c) 2025 the author(s), licensed
+   heterogeneity in containment strategies", arXiv:2402.03100 (v4),
+   https://arxiv.org/abs/2402.03100v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Strategy Efficiency and Basic Reproduction Threshold Comparisons
 
-Comparisons between `(U)` and `(P)` in `arXiv:2402.03100v1`: non-Dirac measures, covariance,
+Comparisons between `(U)` and `(P)` in `arXiv:2402.03100v4`: non-Dirac measures, covariance,
 rank-one profiles (`a = b + 1`), monotonicity, `γ > 0` existence, efficiency, and `R_0` bounds.
 
 ## Main declarations
@@ -43,7 +43,7 @@ rank-one profiles (`a = b + 1`), monotonicity, `γ > 0` existence, efficiency, a
 
 ## Source correspondence & errata
 
-* `arXiv:2402.03100v1`, `JTB_ELS_Main_content.tex`: `\label{sec_comp}`;
+* `arXiv:2402.03100v4`, `JTB_ELS_Main_content.tex`: `\label{sec_comp}`;
   `JTB_Supplementary_material.tex`:
   `\label{sec_ineq}`,
   `\label{morass2}`. Errata: none in this module.

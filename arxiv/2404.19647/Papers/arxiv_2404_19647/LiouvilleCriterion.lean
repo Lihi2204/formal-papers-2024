@@ -28,7 +28,7 @@ import Papers.arxiv_2404_19647.MellinLemmas
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Conrey, "Character Sums and the
-   Riemann Hypothesis", arXiv:2404.19647, https://arxiv.org/abs/2404.19647. Original paper
+   Riemann Hypothesis", arXiv:2404.19647v1, https://arxiv.org/abs/2404.19647v1. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,12 +37,12 @@ import Papers.arxiv_2404_19647.MellinLemmas
 -/
 
 /-!
-# Liouville Nonnegativity Criterion and Theorems 1 and 3 for `arXiv:2404.19647`
+# Liouville Nonnegativity Criterion and Theorems 1 and 3 for `arXiv:2404.19647v1`
 
 Formalization of Conrey's Liouville nonnegativity criterion (Theorem 1 and its general-interval
 extension), character nonnegativity criterion (Theorem 3, the `q ≡ 3 [MOD 4]` variant, and the
 implication from Conjecture 1) for Brian Conrey's paper *"Character Sums and the Riemann
-Hypothesis"* (`arXiv:2404.19647`, compiled lines 55–69, 120–129, 259–285):
+Hypothesis"* (`arXiv:2404.19647v1`, compiled lines 55–69, 120–129, 259–285):
 
 - `conreyF_mellin_eq_conreyZetaIntegrand`: Mellin transform representation
   $\int_0^\infty f(y) y^{s-2}\,dy = \pi X(1-s)\zeta(2s+2)/((1-s)\zeta(s+1))$ on

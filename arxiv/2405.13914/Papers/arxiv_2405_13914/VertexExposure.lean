@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 This module constructs the edge-region splice algebra, vertex-exposure filtration, conditional
 fiber-splice expectation, vertex-exposure martingale `X_i = 𝔼[s(G) | G_i]`, and uniform
 step-Lipschitz difference bound for the binomial random graph `G(Fin n, q)`
-(`arXiv:2405.13914v1`, Section 6):
+(`arXiv:2405.13914v2`, Section 6):
 
 1. **Edge-region splicing and product-measure laws on `G(V, q)`**:
    edge-region splicing `spliceGraphEdges`, product-measure invariance `map_spliceGraphEdges_prod`,

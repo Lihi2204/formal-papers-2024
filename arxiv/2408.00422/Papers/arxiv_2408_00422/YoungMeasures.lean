@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Edith J. Zhang, James Scott, Qiang Du, Mason A. Porter,
-"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v8),
+"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v2),
 https://arxiv.org/abs/2408.00422. Original paper copyright (c) 2025 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -25,7 +25,7 @@ import Mathlib.Probability.Kernel.Composition.ParallelComp
 This module develops continuous test-function extensions on bounded Young measures, product
 Young measures `(x, y) ↦ ν₁ x ⊗ ν₂ y`, shared `L^1`-truncation and plateau tail convergence
 lemmas, and weak-$*$ convergence from rectangle indicators for *Ginzburg--Landau Functionals in the
-Large-Graph Limit* (`arXiv:2408.00422v8`).
+Large-Graph Limit* (`arXiv:2408.00422v2`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Large-Graph Limit* (`arXiv:2408.00422v8`).
 ## Source correspondence
 
 Corresponds to `GL-reformatted-v8-clean-arXiv.tex`
-(`arXiv:2408.00422v8`), Section 4.4 (`\label{definition narrow convergence}` and setup for
+(`arXiv:2408.00422v2`), Section 4.4 (`\label{definition narrow convergence}` and setup for
 `\label{lem: narrow convergence of products}`).
 
 ## Formalization Notes

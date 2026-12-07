@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shikhamoni Nath, Arpan Chandra Mazumder,
    Dhiren Kumar Basnet, "Primitive normal pairs with prescribed traces over finite fields",
-   arXiv:2405.19068 (v1), https://arxiv.org/abs/2405.19068. Original paper copyright (c) 2024 the
+   arXiv:2405.19068 (v4), https://arxiv.org/abs/2405.19068. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.FieldTheory.FunctionField.Place.RatFunc.Basic
 # Section 3 Character Expansion, Case Analysis, and Sufficient-Condition Refutations
 
 This module formalizes Section 3 of *Primitive normal pairs with prescribed traces over finite
-fields* (`arXiv:2405.19068v1`), under standard Lean axioms:
+fields* (`arXiv:2405.19068v4`), under standard Lean axioms:
 
 1. **Exact pair-counting and character-expansion identities**:
    `countPairs_pos_iff_hasPrescribedTracePair`, `countPairs_eq_sum_indicators`,
@@ -67,7 +67,7 @@ fields* (`arXiv:2405.19068v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.19068v1`):
+* `main.tex` (`arXiv:2405.19068v4`):
   * Section 3 indicator and character expansion (`main.tex:199-226`):
     `countPairs_eq_sum_indicators`, `countPairs_eq_charExpansion`,
     `canonAddChar_trace_eq_canonExtAddChar`, `charSum_eq_traceShift`.

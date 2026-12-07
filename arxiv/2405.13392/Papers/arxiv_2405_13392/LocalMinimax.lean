@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sixin Zhang, "Local convergence of
    simultaneous min-max algorithms to differential equilibrium on Riemannian manifold",
-   arXiv:2405.13392 (v1), https://arxiv.org/abs/2405.13392v1. Original paper copyright (c) 2025
+   arXiv:2405.13392 (v3), https://arxiv.org/abs/2405.13392v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 # Riemannian Implicit Function Theorem and Local Minimax Ridge
 
 Formalizes Appendix C (`thm:imp`) and the local minimax ridge theorem of Section 2.1 of
-`arXiv:2405.13392v1`:
+`arXiv:2405.13392v3`:
 
 * `riemannianImplicitFunction`: Implicit Function Theorem for a `C¹` parameterized vector field
   `ξ(x, y) ∈ T_y M₂` on a product `M₁ × M₂` of boundaryless finite-dimensional Riemannian

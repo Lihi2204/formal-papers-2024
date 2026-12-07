@@ -1,5 +1,7 @@
 # A Penalty-Based Guardrail Algorithm for Non-Decreasing Optimization with Inequality Constraints
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of all mathematical definitions, algorithms, propositions, proofs, and
 application models from **arXiv:2405.01984v1**, verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
@@ -27,8 +29,6 @@ application models from **arXiv:2405.01984v1**, verified under standard Lean axi
 
 ## Module Structure
 
-- [`Papers/arxiv_2405_01984.lean`](Papers/arxiv_2405_01984/): Top-level module exporting all
-  formalized declarations.
 - [`Papers/arxiv_2405_01984/Problem.lean`](Papers/arxiv_2405_01984/Problem.lean): Moving time-window extraction
   `windowVec`, constrained monotone optimization problem `MonotoneTimeProblem`, feasible-set
   bridge to `Optimization.penaltyFeasibleSet`, penalty and guardrail objectives `penaltyObj` and
@@ -59,7 +59,7 @@ application models from **arXiv:2405.01984v1**, verified under standard Lean axi
 | Definition 1 (Section 4, guardrail-shifted penalty function $\hat{J}'$) | `MonotoneTimeProblem.guardrailPenaltyObj`, `MonotoneTimeProblem.guardrailPenaltyObj_eq_penaltyObj_shifted` |
 | Proposition 3 & outer-loop remark (Section 4) | `MonotoneTimeProblem.guardrailPenaltyObj_expansion`, `MonotoneTimeProblem.guardrailPenaltyGrad_nonpos_of_isLocalMin`, `MonotoneTimeProblem.first_gd_step_unprojected_ge`, `MonotoneTimeProblem.first_gd_step_projected_ge`, `MonotoneTimeProblem.pgaInnerSeq_one_ge`, `MonotoneTimeProblem.evalConstraint_first_gd_step_ge`, `MonotoneTimeProblem.guardrailUpdate_le_of_margin_nonneg` |
 | District heating system & simplified model (Appendices A & B) | `DHSParams`, `benchmarkDHSParams`, `chpOperationalRegion`, `convex_chpOperationalRegion`, `isCompact_chpOperationalRegion`, `dhsOperationalCost`, `strictMono_dhsOperationalCost`, `producedHeat`, `deliveredHeat`, `pipeOutTempBeforeLoss`, `pipeOutTemp`, `simplifiedDeliveredHeat`, `simplifiedDeliveredHeat_eq_deliveredHeat` |
-| DNN surrogate optimization model (Appendix C) | `dnnStepState`, `dnnUnrollState`, `dnnUnrollOutput`, `monotone_dnnUnrollState`, `monotone_dnnUnrollOutput`, `monotone_dnnUnrollOutput_relu`, `dnnWindowProblem`, `dnnWindowProblem_isValid` |
+| DNN surrogate optimization model (Appendix C) | `dnnStepState`, `dnnUnrollState`, `dnnUnrollOutput`, `dnnUnrollState_eq_of_eq_lt`, `dnnUnrollOutput_eq_of_eq_le`, `monotone_dnnUnrollState`, `monotone_dnnUnrollOutput`, `monotone_dnnUnrollOutput_relu`, `prefixFromWindow`, `dnnWindowProblem`, `dnnWindowProblem_evalConstraint_eq`, `dnnWindowProblem_monotoneOn_penaltyObj_feasible`, `dnnWindowProblem_relu_monotoneOn_penaltyObj_feasible`, `dnnWindowProblem_isValid` |
 | Three-variable exponential benchmark & Table 5 (Appendices D & E) | `expBenchmarkProblem`, `expBenchmarkProblem_isValid`, `expBenchmarkProblem_joint_certificate`, `table5InitialSolutions`, `expBenchmarkProblem_table5_all_feasible` |
 
 ## Formalization Notes
@@ -68,4 +68,4 @@ application models from **arXiv:2405.01984v1**, verified under standard Lean axi
 - **Unconstrained / interior local minima in Propositions 2 and 3**: The paper's proofs of Propositions 2 and 3 rely on the first-order stationarity condition $\nabla \hat{J}(\mathbf{u}^*) = \mathbf{0}$. Accordingly, the Lean theorems formalize $\mathbf{u}^*$ as an unconstrained (or interior) local minimum `IsLocalMin (P.penaltyObj C) uStar`. On a constrained box $U = \prod_i U_i$ with active boundary constraints (e.g., $U = [0, \infty)$ where a minimum occurs at the boundary $u^* = 0$ with $\nabla \hat{J}(u^*) > 0$), $\nabla \hat{J}(\mathbf{u}^*) = \mathbf{0}$ need not hold and the conclusion of Proposition 2 can fail. Proposition 3's formalization additionally extends the paper's unprojected gradient step analysis to cover the Euclidean box-projected step `boxProj` (`first_gd_step_projected_ge`, `pgaInnerSeq_one_ge`).
 - **Appendix B and Appendix C conventions**:
   - In Appendix B, `simplifiedDeliveredHeat_eq_deliveredHeat` proves the exact algebraic equivalence with the node-method delivered heat formula under the unit time-step convention `Δt = 1` from Table 4 (together with zero ambient and return temperatures).
-  - In Appendix C, monotonicity of the unrolled neural network surrogate (`monotone_dnnUnrollState`, `monotone_dnnUnrollOutput`, `monotone_dnnUnrollOutput_relu`) is proved for any non-decreasing activation function including `Real.relu`, while `dnnWindowProblem_isValid` assumes a differentiable activation `Differentiable ℝ σ` to satisfy the global differentiability field of `MonotoneTimeProblem.IsValid`.
+  - In Appendix C, `dnnUnrollState` and `dnnUnrollOutput` implement the unrolled recurrent composition $s_{t+1} = g(s_t, \mathbf{u}_{t+1})$ and $y_{t+1} = f(s_{t+1}, \mathbf{u}_{t+1})$ (so at 0-indexed step $t$, `gNet` is applied $t + 1$ times and the outermost `gNet` and `fNet` share the same control window `uSeq t`). `dnnWindowProblem` instantiates `MonotoneTimeProblem T (T - 1)` directly via this unrolled recurrent composition over moving windows of width `n_w` (using outer window width `T - 1` and `prefixFromWindow` so all causal decisions $u_0, \dots, u_i$ needed by the unrolled state recursion are available at step $i$, proven equivalent to the moving-window unrolling by `dnnWindowProblem_evalConstraint_eq`), establishing Proposition 1 for any non-decreasing activation including `Real.relu` (`dnnWindowProblem_monotoneOn_penaltyObj_feasible`, `dnnWindowProblem_relu_monotoneOn_penaltyObj_feasible`), while `dnnWindowProblem_isValid` assumes a differentiable monotone activation `Differentiable ℝ σ` to satisfy the global differentiability field of `MonotoneTimeProblem.IsValid`.

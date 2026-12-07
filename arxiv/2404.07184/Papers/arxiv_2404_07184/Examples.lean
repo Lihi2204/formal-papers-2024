@@ -50,14 +50,14 @@ of Cooperband, McRobie, Millar, and Schulze, *Homology of Moment Frames* (`arXiv
   `Papers.arxiv_2404_07184.boxShearCycleChain`,
   `Papers.arxiv_2404_07184.boxShearAnchoredCycle`,
   `Papers.arxiv_2404_07184.box_shear_mechanism_from_anchored`: unit square box frame homology
-  dimensions and parallelogram mechanism (Example 8, Figure 3).
+  dimensions and parallelogram mechanism (Example 10, Figure 3).
 
 ## Source correspondence
 
 * `main2.tex` (`arXiv:2404.07184v1`):
   - Section 3, Example 4, Equation (6):
     `horizontalEdgeFramework`, `horizontalEdge_momentBoundary_endpoints`.
-  - Section 5, Example 8, Figure 3:
+  - Section 5, Example 10, Figure 3:
     `boxGraph`, `boxFramework`, `box_homology_dimensions`, `boxMomentH1_injective_to_anchored`,
     `boxShearAnchoredCycle`, `box_shear_mechanism_from_anchored`.
 
@@ -66,11 +66,11 @@ of Cooperband, McRobie, Millar, and Schulze, *Homology of Moment Frames* (`arXiv
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_07184
 
-open SimpleGraph
+open SimpleGraph PaperLib.SimpleGraph
 
 /-! ### Helper Constructors for `ℝ^2` Coordinates -/
 
@@ -81,10 +81,10 @@ noncomputable def vec2 (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![x, y]
 
 @[simp]
-theorem vec2_zero (x y : ℝ) : vec2 x y 0 = x := rfl
+theorem vec2_zero (x y : ℝ) : vec2 x y 0 = x := by rfl
 
 @[simp]
-theorem vec2_one (x y : ℝ) : vec2 x y 1 = y := rfl
+theorem vec2_one (x y : ℝ) : vec2 x y 1 = y := by rfl
 
 /-- The engineering clockwise basis bivector `e_1 ∧ e_0 ∈ ⋀^2 ℝ^2` used in Equation (6). -/
 noncomputable def clockBivector2 : Bivector 2 :=
@@ -132,11 +132,11 @@ noncomputable def horizontalEdgeFramework (a : ℝ) (ha : 0 < a) :
 
 @[simp]
 theorem horizontalEdgeFramework_pos_zero (a : ℝ) (ha : 0 < a) :
-    (horizontalEdgeFramework a ha).pos 0 = vec2 a 0 := rfl
+    (horizontalEdgeFramework a ha).pos 0 = vec2 a 0 := by rfl
 
 @[simp]
 theorem horizontalEdgeFramework_pos_one (a : ℝ) (ha : 0 < a) :
-    (horizontalEdgeFramework a ha).pos 1 = vec2 (-a) 0 := rfl
+    (horizontalEdgeFramework a ha).pos 1 = vec2 (-a) 0 := by rfl
 
 /-- Orientation directing the single edge of `K_2` from vertex `1` (`v`) towards
 vertex `0` (`u`). -/
@@ -213,7 +213,7 @@ theorem horizontalEdge_momentBoundary_endpoints (a : ℝ) (ha : 0 < a) (M fx fy 
 
 end HorizontalBeam
 
-/-! ### Example 8 (Figure 3): 2D Unit Square Box Frame -/
+/-! ### Example 10 (Figure 3): 2D Unit Square Box Frame -/
 
 section BoxFrame
 
@@ -222,7 +222,7 @@ private lemma box_vec2_eq_iff {u v : EuclideanSpace ℝ (Fin 2)} :
   ⟨fun h ↦ h ▸ ⟨rfl, rfl⟩, fun ⟨h0, h1⟩ ↦ by ext i; fin_cases i <;> assumption⟩
 
 private lemma box_edgeContribution_dst {V : Type*} {G : SimpleGraph V} {R : Type*} [CommRing R]
-    (K : G.CellularCosheaf R) (orient : G.EdgeOrientation)
+    (K : CellularCosheaf G R) (orient : G.EdgeOrientation)
     (e : G.edgeSet) {v : V} (hv : orient.dst e = v) (x : K.edgeStalk e) :
     K.edgeContribution orient e x v =
       K.extendMap e v (hv ▸ orient.dst_mem e) x := by
@@ -230,7 +230,7 @@ private lemma box_edgeContribution_dst {V : Type*} {G : SimpleGraph V} {R : Type
   exact K.edgeContribution_dst orient e x
 
 private lemma box_edgeContribution_src {V : Type*} {G : SimpleGraph V} {R : Type*} [CommRing R]
-    (K : G.CellularCosheaf R) (orient : G.EdgeOrientation)
+    (K : CellularCosheaf G R) (orient : G.EdgeOrientation)
     (e : G.edgeSet) {v : V} (hv : orient.src e = v) (x : K.edgeStalk e) :
     K.edgeContribution orient e x v =
       - K.extendMap e v (hv ▸ orient.src_mem e) x := by
@@ -238,7 +238,7 @@ private lemma box_edgeContribution_src {V : Type*} {G : SimpleGraph V} {R : Type
   exact K.edgeContribution_src orient e x
 
 /-- The `4`-cycle graph `C_4` on `Fin 4` (`0 - 1 - 2 - 3 - 0`). -/
-def boxGraph : SimpleGraph (Fin 4) :=
+@[expose] def boxGraph : SimpleGraph (Fin 4) :=
   SimpleGraph.fromRel fun i j : Fin 4 ↦
     (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 3) ∨ (i = 3 ∧ j = 0)
 
@@ -397,7 +397,7 @@ private lemma boxFramework_forceH1_subsingleton :
   · exact hw23
   · exact hw30
 
-/-- **Example 8 (Figure 3(c))**: exact homology dimensions of `(F, M, N)` over the unit square
+/-- **Example 10 (Figure 3(c))**: exact homology dimensions of `(F, M, N)` over the unit square
 box frame (`dim H_1(F) = 0, dim H_0(F) = 4, dim H_1(M) = 3, dim H_0(M) = 3, dim H_1(N) = 4,
 dim H_0(N) = 0`). -/
 theorem box_homology_dimensions :
@@ -440,7 +440,7 @@ theorem box_homology_dimensions :
     omega
   exact ⟨hf1, hf0, hm1, hm0, hn1, hn0⟩
 
-/-- **Example 8 (Figure 3(a))**: since `H_1(F) = 0` on the box frame, `π_* : H_1(M) → H_1(N)` is
+/-- **Example 10 (Figure 3(a))**: since `H_1(F) = 0` on the box frame, `π_* : H_1(M) → H_1(N)` is
 injective, so any three basis cycles of `H_1(M)` pass to linearly independent cycles in `H_1(N)`. -/
 theorem boxMomentH1_injective_to_anchored :
     Function.Injective ((momentToAnchoredCosheafMap boxFramework).h1Map boxOrient) := by
@@ -593,7 +593,7 @@ noncomputable def boxShearAnchoredCycle : (anchoredCosheaf boxFramework).H1 boxO
       convert zero_smul ℝ clockBivector2 using 2
       ring⟩
 
-/-- **Example 8 (Figure 3(b))**: the connecting homomorphism `ϑ : H_1(N) → M(F)` maps
+/-- **Example 10 (Figure 3(b))**: the connecting homomorphism `ϑ : H_1(N) → M(F)` maps
 `boxShearAnchoredCycle` to the nonzero parallelogram shear mechanism `(-1, -1), (-1, 1), (1, 1),
 (1, -1)` on the unit square frame. -/
 theorem box_shear_mechanism_from_anchored :
@@ -620,11 +620,13 @@ theorem box_shear_mechanism_from_anchored :
   have hy : (momentToAnchoredCosheafMap boxFramework).chain1Map y =
       boxShearAnchoredCycle.1 := by
     funext e
+    rw [CellularCosheaf.Hom.chain1Map_apply]
     dsimp [y, boxShearAnchoredCycle, boxShearCycleChain]
-    split_ifs <;> rfl
+    split_ifs <;> rw [momentToAnchoredCosheafMap_onEdge_apply]
   have hx : (forceToMomentCosheafMap boxFramework boxOrient).chain0Map x =
       (momentCosheaf boxFramework).boundary boxOrient y := by
     funext v
+    rw [CellularCosheaf.Hom.chain0Map_apply]
     fin_cases v
     · change (forceToMomentCosheafMap boxFramework boxOrient).onVertex 0 (x 0) =
         (momentCosheaf boxFramework).boundary boxOrient y 0
@@ -682,8 +684,10 @@ theorem box_shear_mechanism_from_anchored :
         rw [smul_sub_vec2, smul_sub_vec2, wedge2_vec2_eq_clock, wedge2_vec2_eq_clock]
         module
       · ext i; fin_cases i <;> simp [x, vec2]
-  refine ⟨(forceMomentAnchoredShortExact boxFramework boxOrient).connectingHom_apply_of_lift
-    boxOrient hy hx, ?_⟩
+  refine ⟨by
+    rw [coe_connectingToMechanism_apply]
+    exact (forceMomentAnchoredShortExact boxFramework boxOrient).connectingHom_apply_of_lift
+      boxOrient hy hx, ?_⟩
   intro hzero
   rw [Submodule.Quotient.mk_eq_zero, LinearMap.mem_range] at hzero
   rcases hzero with ⟨w, hw⟩

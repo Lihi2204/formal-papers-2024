@@ -68,12 +68,12 @@ singularity exponents of peaked Stokes waves in the deep-water limit.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2410.20452v1`):
-  - `\label{operator-K}`: `Papers.arxiv_2410_20452.babenkoSymbol` and its properties.
-  - `\label{exp-4}`: `Papers.arxiv_2410_20452.tan_pi_mul_add_tan_pi_half_mul_eq_zero_iff`,
+  - Eq. (5): `Papers.arxiv_2410_20452.babenkoSymbol` and its properties.
+  - Eq. (20): `Papers.arxiv_2410_20452.tan_pi_mul_add_tan_pi_half_mul_eq_zero_iff`,
     `Papers.arxiv_2410_20452.tan_pi_mul_add_tan_pi_half_mul_ne_zero_of_lt_half`,
     `Papers.arxiv_2410_20452.eq_two_thirds_of_tan_pi_mul_add_tan_pi_half_mul_eq_zero`,
     `Papers.arxiv_2410_20452.tan_pi_mul_add_tan_pi_half_mul_two_thirds`.
-  - `\label{Grant-eq}`: `Papers.arxiv_2410_20452.grantFn`,
+  - Eq. (11): `Papers.arxiv_2410_20452.grantFn`,
     `Papers.arxiv_2410_20452.grantFn_two_thirds`,
     `Papers.arxiv_2410_20452.existsUnique_grantRoot_Ioo_one_two`,
     `Papers.arxiv_2410_20452.grantSecondRoot`,
@@ -86,7 +86,7 @@ singularity exponents of peaked Stokes waves in the deep-water limit.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology
@@ -97,7 +97,7 @@ namespace Papers.arxiv_2410_20452
 
 /-- The finite-depth Babenko Fourier symbol at depth `h` and frequency `n : ℤ`, equal to
 `n * Real.coth (h * n)` for `n ≠ 0` and `0` at `n = 0`. -/
-noncomputable def babenkoSymbol (h : ℝ) (n : ℤ) : ℝ :=
+@[expose] noncomputable def babenkoSymbol (h : ℝ) (n : ℤ) : ℝ :=
   if n = 0 then 0 else (n : ℝ) * Real.coth (h * n)
 
 /-- Definitional unfolding of `Papers.arxiv_2410_20452.babenkoSymbol`. -/
@@ -268,7 +268,7 @@ theorem two_thirds_mul_tan_pi_div_three :
 
 /-- Grant's transcendental function for the subleading exponent `μ`:
 `(μ + 2 / 3) * tan (π * μ / 2 + π / 3) + μ * tan (π * μ / 2) + 2 / √3`. -/
-noncomputable def grantFn (μ : ℝ) : ℝ :=
+@[expose] noncomputable def grantFn (μ : ℝ) : ℝ :=
   (μ + 2 / 3) * Real.tan (Real.pi * μ / 2 + Real.pi / 3) +
     μ * Real.tan (Real.pi * μ / 2) + 2 / Real.sqrt 3
 

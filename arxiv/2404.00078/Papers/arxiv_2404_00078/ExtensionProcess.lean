@@ -415,10 +415,10 @@ lemma disjoint_edgeSetA_edgeSetB {Sq : Type*} (P : DissipativeSystem Sq) :
     ((mem_edgeSetA_iff.mp hA).1.symm.trans (mem_edgeSetB_iff.mp hB).1)
 
 lemma edgeSetA_subset_edgeSetAB {Sq : Type*} (P : DissipativeSystem Sq) :
-    edgeSetA P ⊆ edgeSetAB P := subset_union_left
+    edgeSetA P ⊆ edgeSetAB P := subset_union_left (s := edgeSetA P)
 
 lemma edgeSetB_subset_edgeSetAB {Sq : Type*} (P : DissipativeSystem Sq) :
-    edgeSetB P ⊆ edgeSetAB P := subset_union_right
+    edgeSetB P ⊆ edgeSetAB P := subset_union_right (t := edgeSetB P)
 
 lemma edgeSetA_subset_Ico {Sq : Type*} (P : DissipativeSystem Sq) :
     edgeSetA P ⊆ univ ×ˢ Ico 0 1 :=
@@ -822,7 +822,7 @@ lemma measurable_flowUnstraighten {Sq : Type*} [MeasurableSpace Sq] [MeasurableS
 lemma flowUnstraighten_eq_flowWithHoriz {Sq : Type*} (P : DissipativeSystem Sq) (α : ℝ)
     (edgeTarget : Sq → ℝ → Sq) {q : (Sq × ℝ) × ℝ} (hx : q.2 ∈ Ico 0 1) :
     flowUnstraighten P α q = flowWithHoriz P.origami edgeTarget α q.2 (q.1.1, 0, q.1.2) := by
-  rw [flowWithHoriz_def, ite_eq_left_iff.mpr (fun hn ↦ (hn (by linarith [hx.2])).elim)]
+  rw [flowWithHoriz_def P.origami, ite_eq_left_iff.mpr (fun hn ↦ (hn (by linarith [hx.2])).elim)]
   simp [flowUnstraighten]
 
 lemma flowUnstraighten_flowCoord {Sq : Type*} (P : DissipativeSystem Sq) (α : ℝ)
@@ -1324,7 +1324,7 @@ lemma mem_extInfSet_iff {Sq : Type*} {P : DissipativeSystem Sq} {α : ℝ} {y : 
 
 lemma extStepSet_succ_subset {Sq : Type*} (P : DissipativeSystem Sq) (α : ℝ) (i : ℕ) :
     extStepSet P α (i + 1) ⊆ extStepSet P α i :=
-  fun _ h ↦ (mem_extStepSet_succ_iff.mp h).1
+  fun _ h ↦ (mem_extStepSet_succ_iff (P := P).mp h).1
 
 lemma extStepSet_antitone {Sq : Type*} (P : DissipativeSystem Sq) (α : ℝ) :
     Antitone (extStepSet P α) :=

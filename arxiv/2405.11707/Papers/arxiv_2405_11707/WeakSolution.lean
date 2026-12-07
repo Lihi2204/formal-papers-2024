@@ -46,11 +46,10 @@ $u(\cdot, 0) = u_0 \in H_0^1(\Omega)$, and proves the two fundamental energy ide
 
 ## Source correspondence
 
-* `main.tex`: Definition 2.1 (`\label{weaksolution}`),
-  Lemma 2.1 (`\label{le1}`).
+* `main.tex`: Definition 2.1, Lemma 2.1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -71,20 +70,20 @@ local instance instInnerProductSpaceH10' : InnerProductSpace ℝ (H10 Ω) := inf
 
 /-- The Dirichlet gradient inner product $(\nabla \varphi, \nabla \psi) =
 \int_\Omega \langle \nabla\varphi, \nabla\psi \rangle\,dx$ on $H_0^1(\Omega)$. -/
-def gradPairing (φ ψ : H10 Ω) : ℝ :=
+@[expose] def gradPairing (φ ψ : H10 Ω) : ℝ :=
   ⟪TauCeti.W1p.gradient (φ : TauCeti.W1p volume Ω 2),
     TauCeti.W1p.gradient (ψ : TauCeti.W1p volume Ω 2)⟫_ℝ
 
 /-- The singular-weight pairing $(|x|^{-s} \varphi, \psi) =
 \int_\Omega \|x\|^{-s} \varphi(x) \psi(x)\,dx$ on $H_0^1(\Omega)$. -/
-def weightedL2Pairing (s : ℝ) (φ ψ : H10 Ω) : ℝ :=
+@[expose] def weightedL2Pairing (s : ℝ) (φ ψ : H10 Ω) : ℝ :=
   ∫ x in Ω, (‖x‖ ^ s)⁻¹ *
     TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) x *
     TauCeti.W1p.value (ψ : TauCeti.W1p volume Ω 2) x
 
 /-- The semilinear source pairing $(|\varphi|^{p-2}\varphi, \psi) =
 \int_\Omega |\varphi(x)|^{p-2}\varphi(x)\psi(x)\,dx$ on $H_0^1(\Omega)$. -/
-def nonlinearPairing (p : ℝ) (φ ψ : H10 Ω) : ℝ :=
+@[expose] def nonlinearPairing (p : ℝ) (φ ψ : H10 Ω) : ℝ :=
   ∫ x in Ω, |TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) x| ^ (p - 2) *
     TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) x *
     TauCeti.W1p.value (ψ : TauCeti.W1p volume Ω 2) x
@@ -109,8 +108,9 @@ theorem weightedL2Pairing_symm (s : ℝ) (φ ψ : H10 Ω) :
   refine setIntegral_congr_ae Ω.isOpen.measurableSet (Eventually.of_forall fun x _ ↦ ?_)
   ring
 
-@[simp]
-theorem nonlinearPairing_self {p : ℝ} (hp : 2 < p) (φ : H10 Ω) :
+theorem nonlinearPairing_self (hn : 2 < n)
+    (hΩ_bdd : Bornology.IsBounded (Ω : Set (Space n)))
+    {p : ℝ} (hp_gt : 2 < p) (hp_lt : p < 2 * (n : ℝ) / ((n : ℝ) - 2)) (φ : H10 Ω) :
     nonlinearPairing p φ φ = lpNorm p φ ^ p := by
   have hp0 : 0 < p := by linarith
   have hpt : ∀ x : Space n,
@@ -148,39 +148,46 @@ theorem nonlinearPairing_self {p : ℝ} (hp : 2 < p) (φ : H10 Ω) :
     refine lintegral_congr_ae (Eventually.of_forall fun x ↦ ?_)
     dsimp only
     rw [Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp0.le]
-  by_cases htop : eLpNorm (TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) : Space n → ℝ)
-      (ENNReal.ofReal p) (volume.restrict Ω) = ∞
-  · rw [htop, ENNReal.toReal_top, Real.zero_rpow hp0.ne']
-    rw [htop, ENNReal.top_rpow_of_pos hp0] at hlint
-    refine integral_undef ?_
-    intro hint
-    have hfin : ∫⁻ x in Ω, ‖|TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) x| ^ p‖ₑ < ∞ := hint.2
+  have htop : eLpNorm (TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) : Space n → ℝ)
+      (ENNReal.ofReal p) (volume.restrict Ω) ≠ ∞ := by
+    have hn2 : (0 : ℝ) < (n : ℝ) - 2 := by
+      have : (2 : ℝ) < (n : ℝ) := Nat.cast_lt.2 hn; linarith
+    have hfin : (2 : ℝ≥0∞) < (Module.finrank ℝ (Space n) : ℝ≥0∞) := by
+      rw [finrank_euclideanSpace_fin]; exact_mod_cast hn
+    let q : ℝ≥0 := ⟨p, hp0.le⟩
+    have hpq : ((2 : ℝ≥0∞).toReal)⁻¹ - (Module.finrank ℝ (Space n) : ℝ)⁻¹ ≤ (q : ℝ)⁻¹ := by
+      rw [finrank_euclideanSpace_fin, ENNReal.toReal_ofNat]
+      have h1 : p * ((n : ℝ) - 2) ≤ 2 * (n : ℝ) := ((lt_div_iff₀ hn2).1 hp_lt).le
+      have hn0 : (0 : ℝ) < (n : ℝ) := by linarith
+      have hq_eq : (q : ℝ) = p := rfl
+      rw [inv_sub_inv two_ne_zero hn0.ne', hq_eq, ← one_div, div_le_div_iff₀ (by positivity) hp0]
+      nlinarith
+    have hest := TauCeti.W1p.eLpNorm_value_le_mul_enorm_gradient_of_isBounded
+      (mu := volume) (Omega := Ω) (p := 2) hfin hpq hΩ_bdd φ.property
+    have hofReal : ENNReal.ofReal p = (q : ℝ≥0∞) := by
+      rw [← ENNReal.ofReal_coe_nnreal]; rfl
+    rw [hofReal]
+    exact (lt_of_le_of_lt hest (by finiteness)).ne
+  have hint : IntegrableOn (fun x ↦ |TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) x| ^ p)
+      Ω volume := by
+    refine ⟨(haes.aemeasurable.norm.pow_const p).aestronglyMeasurable, ?_⟩
+    change ∫⁻ x in Ω, ‖|TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) x| ^ p‖ₑ < ∞
     have heq2 : ∀ x, ‖|TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) x| ^ p‖ₑ =
         ENNReal.ofReal (|TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) x| ^ p) := fun x ↦
       Real.eNorm_eq_ofReal (Real.rpow_nonneg (abs_nonneg _) _)
-    simp_rw [heq2] at hfin
-    rw [hlint] at hfin
-    exact lt_irrefl ∞ hfin
-  · have hint : IntegrableOn (fun x ↦ |TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) x| ^ p)
-        Ω volume := by
-      refine ⟨(haes.aemeasurable.norm.pow_const p).aestronglyMeasurable, ?_⟩
-      change ∫⁻ x in Ω, ‖|TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) x| ^ p‖ₑ < ∞
-      have heq2 : ∀ x, ‖|TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) x| ^ p‖ₑ =
-          ENNReal.ofReal (|TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) x| ^ p) := fun x ↦
-        Real.eNorm_eq_ofReal (Real.rpow_nonneg (abs_nonneg _) _)
-      simp_rw [heq2]
-      rw [hlint]
-      exact ENNReal.rpow_lt_top_of_nonneg hp0.le htop
-    have htoReal : (eLpNorm (TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) : Space n → ℝ)
-        (ENNReal.ofReal p) (volume.restrict Ω)).toReal ^ p =
-        ((eLpNorm (TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) : Space n → ℝ)
-          (ENNReal.ofReal p) (volume.restrict Ω)) ^ p).toReal := by
-      simp [ENNReal.toReal_rpow]
-    rw [htoReal, ← hlint,
-      ← ofReal_integral_eq_lintegral_ofReal hint
-        (Eventually.of_forall fun x ↦ Real.rpow_nonneg (abs_nonneg _) _),
-      ENNReal.toReal_ofReal (setIntegral_nonneg Ω.isOpen.measurableSet
-        fun x _ ↦ Real.rpow_nonneg (abs_nonneg _) _)]
+    simp_rw [heq2]
+    rw [hlint]
+    exact ENNReal.rpow_lt_top_of_nonneg hp0.le htop
+  have htoReal : (eLpNorm (TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) : Space n → ℝ)
+      (ENNReal.ofReal p) (volume.restrict Ω)).toReal ^ p =
+      ((eLpNorm (TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) : Space n → ℝ)
+        (ENNReal.ofReal p) (volume.restrict Ω)) ^ p).toReal := by
+    simp [ENNReal.toReal_rpow]
+  rw [htoReal, ← hlint,
+    ← ofReal_integral_eq_lintegral_ofReal hint
+      (Eventually.of_forall fun x ↦ Real.rpow_nonneg (abs_nonneg _) _),
+    ENNReal.toReal_ofReal (setIntegral_nonneg Ω.isOpen.measurableSet
+      fun x _ ↦ Real.rpow_nonneg (abs_nonneg _) _)]
 
 end Pairings
 
@@ -190,8 +197,8 @@ variable {n : ℕ} {Ω : Opens (Space n)}
 
 /-- Weak solution of the pseudo-parabolic initial-boundary value problem
 $|x|^{-s} u_t - \Delta u - \Delta u_t = |u|^{p-2}u$ over $\Omega \times [0, T)$ with initial
-datum $u_0 \in H_0^1(\Omega)$ (`\label{weaksolution}`). -/
-def IsWeakSolution (s p T : ℝ) (u₀ : H10 Ω) (u u_t : ℝ → H10 Ω) : Prop :=
+datum $u_0 \in H_0^1(\Omega)$ (Definition 2.1). -/
+@[expose] def IsWeakSolution (s p T : ℝ) (u₀ : H10 Ω) (u u_t : ℝ → H10 Ω) : Prop :=
   0 < T ∧
   u 0 = u₀ ∧
   (∀ b ∈ Ioo 0 T, MemLp u_t 2 (volume.restrict (Ioo 0 b))) ∧
@@ -200,17 +207,117 @@ def IsWeakSolution (s p T : ℝ) (u₀ : H10 Ω) (u u_t : ℝ → H10 Ω) : Prop
     weightedL2Pairing s (u_t t) φ + gradPairing (u t) φ + gradPairing (u_t t) φ =
       nonlinearPairing p (u t) φ)
 
-/-- A weak solution on its maximal existence interval $[0, T)$: if $T$ is finite, the
-energy norm $\int_\Omega |x|^{-s} u(t)^2\,dx + \|\nabla u(t)\|_2^2$ cannot remain bounded on
-$[0, T)$. -/
-def IsMaximalWeakSolution (s p T : ℝ) (u₀ : H10 Ω) (u u_t : ℝ → H10 Ω) : Prop :=
-  IsWeakSolution s p T u₀ u u_t ∧
-  ¬ BddAbove ((fun t ↦ weightedL2Integral s (u t) + gradNorm (u t) ^ 2) '' Ico 0 T)
+/-- A weak solution on its maximal existence interval $[0, T)$ with $T \in (0, \infty]$
+(`WithTop ℝ`): $(u, u_t)$ is a weak solution on $[0, b)$ for every finite $b \in (0, T)$, and
+satisfies the blowup alternative—either $T = \infty$ (global existence) or the energy norm
+$\int_\Omega |x|^{-s} u(t)^2\,dx + \|\nabla u(t)\|_2^2$ cannot remain bounded on $[0, T)$. -/
+@[expose] def IsMaximalWeakSolution (s p : ℝ) (T : WithTop ℝ)
+    (u₀ : H10 Ω) (u u_t : ℝ → H10 Ω) : Prop :=
+  (0 : WithTop ℝ) < T ∧
+  (∀ b : ℝ, 0 < b → (b : WithTop ℝ) < T → IsWeakSolution s p b u₀ u u_t) ∧
+  (T = ⊤ ∨
+    ¬ BddAbove ((fun t ↦ weightedL2Integral s (u t) + gradNorm (u t) ^ 2) ''
+      {t : ℝ | 0 ≤ t ∧ (t : WithTop ℝ) < T}))
+
+/-- A maximal weak solution with finite maximal time `T₀ : ℝ` is a weak solution on `[0, T₀)`. -/
+theorem IsMaximalWeakSolution.isWeakSolution_of_eq_coe
+    {s p T₀ : ℝ} {u₀ : H10 Ω} {u u_t : ℝ → H10 Ω}
+    (hu : IsMaximalWeakSolution s p (T₀ : WithTop ℝ) u₀ u u_t) :
+    IsWeakSolution s p T₀ u₀ u u_t := by
+  have hT₀ : 0 < T₀ := WithTop.coe_lt_coe.mp hu.1
+  have hhalf : IsWeakSolution s p (T₀ / 2) u₀ u u_t :=
+    hu.2.1 (T₀ / 2) (by linarith) (WithTop.coe_lt_coe.mpr (by linarith))
+  refine ⟨hT₀, hhalf.2.1, fun b hb ↦ ?_, fun t ht ↦ ?_, ?_⟩
+  · let b' : ℝ := (b + T₀) / 2
+    have hb'_pos : 0 < b' := by dsimp [b']; linarith [hb.1, hb.2]
+    have hb'_lt : (b' : WithTop ℝ) < (T₀ : WithTop ℝ) :=
+      WithTop.coe_lt_coe.mpr (by dsimp [b']; linarith [hb.2])
+    exact (hu.2.1 b' hb'_pos hb'_lt).2.2.1 b ⟨hb.1, by dsimp [b']; linarith [hb.2]⟩
+  · let b' : ℝ := (t + T₀) / 2
+    have hb'_pos : 0 < b' := by dsimp [b']; linarith [ht.1, ht.2]
+    have hb'_lt : (b' : WithTop ℝ) < (T₀ : WithTop ℝ) :=
+      WithTop.coe_lt_coe.mpr (by dsimp [b']; linarith [ht.2])
+    exact (hu.2.1 b' hb'_pos hb'_lt).2.2.2.1 t ⟨ht.1, by dsimp [b']; linarith [ht.2]⟩
+  · let bSeq : ℕ → ℝ := fun k ↦ T₀ * ((k + 1 : ℝ) / (k + 2 : ℝ))
+    have hbSeq_pos : ∀ k : ℕ, 0 < bSeq k := fun k ↦ by
+      dsimp [bSeq]; positivity
+    have hbSeq_lt : ∀ k : ℕ, bSeq k < T₀ := fun k ↦ by
+      dsimp [bSeq]
+      have hk1 : (k + 1 : ℝ) < (k + 2 : ℝ) := by linarith
+      have hk2 : (0 : ℝ) < (k + 2 : ℝ) := by positivity
+      calc T₀ * ((k + 1 : ℝ) / (k + 2 : ℝ)) < T₀ * 1 :=
+            mul_lt_mul_of_pos_left ((div_lt_one hk2).mpr hk1) hT₀
+        _ = T₀ := mul_one T₀
+    have hae_k : ∀ k : ℕ, ∀ᵐ t ∂volume, t ∈ Ioo 0 (bSeq k) →
+        ∀ φ : H10 Ω, weightedL2Pairing s (u_t t) φ + gradPairing (u t) φ +
+          gradPairing (u_t t) φ = nonlinearPairing p (u t) φ := fun k ↦ by
+      have hw_k := (hu.2.1 (bSeq k) (hbSeq_pos k) (WithTop.coe_lt_coe.mpr (hbSeq_lt k))).2.2.2.2
+      rwa [ae_restrict_iff' measurableSet_Ioo] at hw_k
+    rw [ae_restrict_iff' measurableSet_Ioo]
+    filter_upwards [ae_all_iff.mpr hae_k] with t ht_all ht_mem φ
+    have hrem : 0 < (T₀ - t) / T₀ := div_pos (by linarith [ht_mem.2]) hT₀
+    obtain ⟨k, hk⟩ := exists_nat_one_div_lt hrem
+    have ht_lt_b : t < bSeq k := by
+      dsimp [bSeq]
+      have hk2 : (0 : ℝ) < (k + 2 : ℝ) := by positivity
+      have hk12 : 1 / ((k : ℝ) + 2) < 1 / ((k : ℝ) + 1) :=
+        one_div_lt_one_div_of_lt (by positivity) (by linarith)
+      have hdiv : 1 / ((k : ℝ) + 2) < (T₀ - t) / T₀ := lt_trans hk12 hk
+      have hmul : T₀ / ((k : ℝ) + 2) < T₀ - t := by
+        rw [lt_div_iff₀ hT₀] at hdiv
+        linarith [show T₀ * (1 / ((k : ℝ) + 2)) = T₀ / ((k : ℝ) + 2) by ring]
+      linarith [show T₀ * ((k + 1 : ℝ) / (k + 2 : ℝ)) = T₀ - T₀ / ((k : ℝ) + 2) by
+        field_simp [hk2.ne']; ring]
+    exact ht_all k ⟨ht_mem.1, ht_lt_b⟩ φ
+
+/-- A maximal weak solution with finite maximal time `T₀ : ℝ` has unbounded energy norm on
+`[0, T₀)`. -/
+theorem IsMaximalWeakSolution.not_bddAbove_of_eq_coe
+    {s p T₀ : ℝ} {u₀ : H10 Ω} {u u_t : ℝ → H10 Ω}
+    (hu : IsMaximalWeakSolution s p (T₀ : WithTop ℝ) u₀ u u_t) :
+    ¬ BddAbove ((fun t ↦ weightedL2Integral s (u t) + gradNorm (u t) ^ 2) '' Ico 0 T₀) := by
+  rcases hu.2.2 with htop | hnbdd
+  · exact absurd htop WithTop.coe_ne_top
+  · convert hnbdd using 2
+    ext t
+    simp [WithTop.coe_lt_coe]
+
+/-- Unconditional global non-vacuity witness for `IsMaximalWeakSolution`: the zero curve on
+`[0, ∞)` (`T = ⊤`) is a maximal weak solution for `u₀ = 0` whenever `2 < p`. -/
+theorem isMaximalWeakSolution_zero_top {s p : ℝ} (hp : 2 < p) :
+    IsMaximalWeakSolution s p (⊤ : WithTop ℝ)
+      (0 : H10 Ω) (fun _ ↦ 0) (fun _ ↦ 0) := by
+  have hp2 : p - 2 ≠ 0 := by linarith
+  refine ⟨WithTop.coe_lt_top 0, fun b hb _ ↦ ?_, Or.inl rfl⟩
+  refine ⟨hb, rfl, fun b' _ ↦ MemLp.zero, fun t _ ↦ ?_, ?_⟩
+  · simp
+  · refine Eventually.of_forall fun _ φ ↦ ?_
+    have hval : (TauCeti.W1p.value ((0 : H10 Ω) : TauCeti.W1p volume Ω 2) : Space n → ℝ) =ᵐ[
+        volume.restrict (Ω : Set (Space n))] 0 := by
+      rw [Submodule.coe_zero, ← TauCeti.W1p.valueL_apply, map_zero]
+      exact Lp.coeFn_zero ℝ 2 (volume.restrict (Ω : Set (Space n)))
+    have hgrad : gradPairing (0 : H10 Ω) φ = 0 := by
+      rw [gradPairing, Submodule.coe_zero, ← TauCeti.W1p.gradientL_apply, map_zero,
+        inner_zero_left]
+    have hw0 : weightedL2Pairing s (0 : H10 Ω) φ = 0 := by
+      rw [weightedL2Pairing]
+      refine MeasureTheory.integral_eq_zero_of_ae ?_
+      filter_upwards [hval] with x hx
+      rw [hx, Pi.zero_apply]
+      simp
+    have hnl0 : nonlinearPairing p (0 : H10 Ω) φ = 0 := by
+      rw [nonlinearPairing]
+      refine MeasureTheory.integral_eq_zero_of_ae ?_
+      filter_upwards [hval] with x hx
+      rw [hx, Pi.zero_apply]
+      simp [Real.zero_rpow hp2]
+    rw [hw0, hgrad, hnl0]
+    ring
 
 /-- Combined energy functional
 $\mathcal{H}(t) = \frac{1}{2}\left(\int_\Omega \frac{u(t)^2}{\|x\|^s}\,dx +
-\|\nabla u(t)\|_2^2\right)$ (`\label{H}`). -/
-def halfEnergyNorm (s : ℝ) (φ : H10 Ω) : ℝ :=
+\|\nabla u(t)\|_2^2\right)$ (Eq. (3.6)). -/
+@[expose] def halfEnergyNorm (s : ℝ) (φ : H10 Ω) : ℝ :=
   (1 / 2 : ℝ) * (weightedL2Integral s φ + gradNorm φ ^ 2)
 
 @[simp]

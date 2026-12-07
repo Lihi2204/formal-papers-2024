@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jelena Diakonikolas, "A Block Coordinate
    and Variance-Reduced Method for Generalized Variational Inequalities of Minty Type",
-   arXiv:2411.00979v1, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
+   arXiv:2411.00979v2, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 /-!
 # Sampling Distributions, Norm Hierarchies, and Combined Variance Reduction (`arXiv:2411.00979`)
 
-Formalizes Sections 3.2–3.3 of compiled `arXiv:2411.00979v1` under standard Lean axioms:
+Formalizes Sections 3.2–3.3 of compiled `arXiv:2411.00979v2` under standard Lean axioms:
 finite-dimensional `ℓ_r` quasi-norm functionals (`lpQuasiNormVec`, `lhalfNormVec`, `l2NormVec`) and
 the sharp `ℓ_∞`–`ℓ_2`–`ℓ_1`–`ℓ_{1/2}` norm comparison hierarchies, uniform sampling (`unifProb`),
 floored square-root importance sampling (`impWeightQ`, `impProbQ`, `impProbP`) achieving
@@ -42,7 +42,7 @@ decomposition (`vrBlockComp`).
 
 ## Source correspondence
 
-Read against `main.tex` (lines 581–647, `arXiv:2411.00979v1`):
+Read against `main.tex` (lines 581–647, `arXiv:2411.00979v2`):
 - `main.tex:585–591`, `\eqref{eq:it-complexity-unif}`: `unifProb`, `Lpq_unifProb`,
   `isLpqBound_and_Lpq_le_unifProb_of_isCompLipschitz`, `linftyNormVec_le_l2NormVec`,
   `l2NormVec_le_sqrt_mul_linftyNormVec`, `exists_eq_linftyNormVec_l2NormVec_left`,
@@ -59,7 +59,7 @@ Read against `main.tex` (lines 581–647, `arXiv:2411.00979v1`):
 
 ## Formalization notes
 
-Minor prose shorthands in Section 3.2 (`arXiv:2411.00979v1`): `main.tex:585` writes
+Minor prose shorthands in Section 3.2 (`arXiv:2411.00979v2`): `main.tex:585` writes
 `L_{p,q} = m^{3/2} ‖λ‖_2` under `\eqref{eq:block-Lip-assmpt}` for `L_{p,q} ≤ m^{3/2} ‖λ‖_2`;
 `main.tex:611` states `q_j` can be "as high as `1/2`", whereas for finite `m ≥ 2` a single
 dominant component achieves `m / (2 m - 1) > 1/2` (`→ 1/2` as `m → ∞`); `main.tex:620` writes

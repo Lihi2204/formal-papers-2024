@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arian L. von Blanckenburg, Philip K.
    Schwartz, "On gauge transformations in twistless-torsional Newton--Cartan geometry",
-   arXiv:2402.05105 (v1), https://arxiv.org/abs/2402.05105v1, DOI:
+   arXiv:2402.05105 (v3), https://arxiv.org/abs/2402.05105v3, DOI:
    https://doi.org/10.1088/1361-6382/ae1801. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -952,7 +952,7 @@ theorem exists_contDiffAt_contactHamiltonJacobi {n : ℕ} {r : ℕ∞} (hr : 1 �
   exact ⟨hmem, heq⟩
 
 /-- **Local method-of-characteristics solver for first-order time-dependent Hamilton--Jacobi PDEs**
-(Eq. 3.4 of `arXiv:2402.05105v1`). Given a `C^{r+1}` Hamiltonian `H(t, x, p)` (`1 ≤ r`, finite or
+(Eq. 3.4 of `arXiv:2402.05105v3`). Given a `C^{r+1}` Hamiltonian `H(t, x, p)` (`1 ≤ r`, finite or
 `r = ∞`) on an open neighborhood `U` of `(t₀, x₀, 0)`, there exist an open neighborhood `W` of
 `(t₀, x₀)` and a `C^r` solution `χ` (with `C^r` spatial gradient) solving
 `∂_t χ(t, x) + H(t, x, ∂_x χ(t, x)) = 0` on `W` with `χ(t₀, x) = 0`. -/

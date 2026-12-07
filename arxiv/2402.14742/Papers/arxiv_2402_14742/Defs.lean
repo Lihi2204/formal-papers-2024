@@ -19,7 +19,7 @@ public import Mathlib.FieldTheory.Finite.GaloisField
 
 This module formalizes Section 1 and the foundational setup of Section 2 (through Lemma 2.1) of
 Smaldore, Zanella, and Zullo, *"New scattered linearized quadrinomials"*
-(`arXiv:2402.14742v1`).
+(`arXiv:2402.14742v5`).
 
 ## Main definitions and results
 

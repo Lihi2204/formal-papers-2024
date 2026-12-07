@@ -1,10 +1,12 @@
-# A Systematic LMI Approach to Design Multivariable Sliding Mode Controllers (`arXiv:2411.10592v1`)
+# A Systematic LMI Approach to Design Multivariable Sliding Mode Controllers (`arXiv:2411.10592v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete Lean 4 formalization under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical definitions, lemmas, propositions, theorems, and benchmark polytopic models in:
 
 > Pedro Henrique Silva Coutinho, Iury Bessa, Victor Hugo Pereira Rodrigues, Tiago Roux Oliveira,
 > *A Systematic LMI Approach to Design Multivariable Sliding Mode Controllers*,
-> [`arXiv:2411.10592v1`](https://arxiv.org/abs/2411.10592).
+> [`arXiv:2411.10592v2`](https://arxiv.org/abs/2411.10592).
 
 ## Scope
 
@@ -34,15 +36,15 @@ This formalization covers all mathematical definitions, stability theorems, reac
 | [`Papers/arxiv_2411_10592/VSCDesign.lean`](Papers/arxiv_2411_10592/VSCDesign.lean) | VSC synthesis LMI (Theorem 1), algebraic Lyapunov inequality, global finite-time/asymptotic stability, reaching-time LMIs, and VSC SDP convexity |
 | [`Papers/arxiv_2411_10592/UVCDesign.lean`](Papers/arxiv_2411_10592/UVCDesign.lean) | UVC synthesis LMI (Theorem 2), Schur complement & projection Young inequality, global finite-time/asymptotic stability, initial-condition LMIs, and UVC SDP convexity |
 | [`Papers/arxiv_2411_10592/Examples.lean`](Papers/arxiv_2411_10592/Examples.lean) | Example 1 (visual servo manipulator) and Example 2 (underwater ROV) polytopic models, exact vertex enclosures, and feasibility witnesses |
-| `## Formalization Notes` | Record of formalization notes checked against `arXiv:2411.10592v1` |
+| `## Formalization Notes` | Record of formalization notes checked against `arXiv:2411.10592v2` |
 
 ## Source & Attribution
 
 - **Title**: *A Systematic LMI Approach to Design Multivariable Sliding Mode Controllers*
 - **Authors / Creators**: Pedro Henrique Silva Coutinho, Iury Bessa, Victor Hugo Pereira Rodrigues, Tiago Roux Oliveira
 - **Copyright Notice**: Copyright © 2024 Pedro Henrique Silva Coutinho, Iury Bessa, Victor Hugo Pereira Rodrigues, Tiago Roux Oliveira
-- **Source E-Print**: `arXiv:2411.10592v1` (<https://arxiv.org/abs/2411.10592>)
+- **Source E-Print**: `arXiv:2411.10592v2` (<https://arxiv.org/abs/2411.10592>)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — canonical license deed: <https://creativecommons.org/licenses/by/4.0/>; full legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>
 - **Disclaimer of Warranties**: The original work and this adaptation are provided as-is without warranties of any kind, express or implied, pursuant to Section 5 of the CC BY 4.0 Public License (<https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Adaptation & Modification Notice**: This repository directory contains an AI-generated Lean 4 formalization and accompanying documentation adapted from `arXiv:2411.10592v1`. All mathematical definitions, lemmas, theorems, and proofs were translated and formalized in Lean 4 on top of Mathlib, TauCeti, and PaperLib.
+- **Adaptation & Modification Notice**: This repository directory contains an AI-generated Lean 4 formalization and accompanying documentation adapted from `arXiv:2411.10592v2`. All mathematical definitions, lemmas, theorems, and proofs were translated and formalized in Lean 4 on top of Mathlib, TauCeti, and PaperLib.
 - **Non-Endorsement Notice**: No endorsement of this Lean 4 formalization or its authors by the original paper authors or licensors is implied.

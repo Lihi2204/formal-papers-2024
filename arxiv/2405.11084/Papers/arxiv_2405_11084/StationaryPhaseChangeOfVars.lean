@@ -47,7 +47,7 @@ profile derivative estimates needed for Lemma 2.8 of
 
 All references are to `arXiv:2405.11084v2`:
 
-* `\label{lem:gonekLem8}`: amplitude perturbation and profile quotient derivative bounds.
+* Lemma 2.8: amplitude perturbation and profile quotient derivative bounds.
 
 ## Formalization Notes
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Fanchen Bu, Hyeonsoo Jo, Soo Yong Lee, Sungsoo Ahn, and Kijung Shin, "Tackling Prevalent
 Conditions in Unsupervised Combinatorial Optimization: Cardinality, Minimum, Covering, and More",
-arXiv:2405.08424 (v1), https://arxiv.org/abs/2405.08424. Original paper copyright (c) 2024 the
+arXiv:2405.08424 (v2), https://arxiv.org/abs/2405.08424. Original paper copyright (c) 2024 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -17,7 +17,7 @@ public import Papers.arxiv_2405_08424.Defs
 /-!
 # Tight Upper Bounds, Probabilistic Objectives, and Incremental Differences for Prevalent Conditions
 
-Formalization of Section 4 and Appendices A, B.3, and C.1 of `arXiv:2405.08424v1`, constructing
+Formalization of Section 4 and Appendices A, B.3, and C.1 of `arXiv:2405.08424v2`, constructing
 tight upper bounds (TUBs), closed-form independent Bernoulli expectations, and single-coordinate
 incremental differences (IDs) for four combinatorial condition families:
 

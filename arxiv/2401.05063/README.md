@@ -1,19 +1,21 @@
 # Higher-Order Tensor Methods for Minimizing Difference of Convex Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Ion Necoara
 - **Title**: *Higher-order tensor methods for minimizing difference of convex functions*
 - **Source**: `arXiv:2401.05063v1` (`higherorderDC_0.tex`; arXiv math.OC, 2024)
-- **Top-level Lean module**: `Papers.arxiv_2401_05063` (`Papers/arxiv_2401_05063.lean`)
+- **Lean module namespace**: `Papers.arxiv_2401_05063` (`Papers/arxiv_2401_05063/`)
 
 ## Formalization Notes
 
-The notes below record three minor statement discrepancies observed while formalizing the compiled LaTeX source `higherorderDC_0.tex` (`arXiv:2401.05063v1`) of Ion Necoara, *Higher-order tensor methods for minimizing difference of convex functions*, together with one explicit hypothesis carried forward from Lemma 1 and Definition 2 in Theorem 5.1. Each of the three discrepancies has a machine-checked counterexample on genuine Euclidean/real carriers satisfying all standing assumptions of the paper, together with the sharp amended statement formalized in `Papers/arxiv_2401_05063/Errata.lean` and `Papers/arxiv_2401_05063/Theorem4Erratum.lean`.
+The notes below record three minor statement discrepancies observed while formalizing the compiled LaTeX source `higherorderDC_0.tex` (`arXiv:2401.05063v1`) of Ion Necoara, *Higher-order tensor methods for minimizing difference of convex functions*, together with the global smoothness convention in Assumption 3.1 (`Assumption1`) and the Definition 2 constant-level hypothesis in Theorems 5.1–5.2. Each of the three discrepancies has a machine-checked counterexample on genuine Euclidean/real carriers satisfying all standing assumptions of the paper, together with the sharp amended statement formalized in `Papers/arxiv_2401_05063/Errata.lean` and `Papers/arxiv_2401_05063/Theorem4Erratum.lean`.
 
 ---
 
 ### 1. Iteration Index Range in Theorem 4.2 (Section 4, Theorem 4.2, Eq. (17))
 
-- **Compiled source location (`arXiv:2401.05063v1`)**: `higherorderDC_0.tex`, Section 4, Theorem 4.2, Eq. (17) (line 367).
+- **Compiled source location (`arXiv:2401_05063v1`)**: `higherorderDC_0.tex`, Section 4, Theorem 4.2, Eq. (17) (line 367).
 - **Note**:
   Eq. (17) states the global sublinear rate bound over the index range $i = 0, \dots, k - 1$:
   $$\min_{i = 0 : k - 1} S_F(x_i) \le \frac{C_p^q}{\left(2^2 \frac{M_p - L_p^f}{(p+1)!} \cdot \frac{M_q - L_q^g}{(q+1)!}\right)^{\frac{\min(p,q)}{p+q+2}}} \cdot \frac{(F(x_0) - F^*)^{\frac{2\min(p,q)}{p+q+2}}}{k^{\frac{2\min(p,q)}{p+q+2}}}.$$
@@ -23,28 +25,28 @@ The notes below record three minor statement discrepancies observed while formal
 
 ---
 
-### 2. Explicit Lemma 1 and Definition 2 Hypotheses in Theorem 5.1 (Section 5, Theorem 5.1)
+### 2. Global Smoothness in Assumption 3.1 (`Assumption1`) and Constant-Level Hypothesis in Theorem 5.1
 
-- **Compiled source location (`arXiv:2401.05063v1`)**: `higherorderDC_0.tex`, Section 5, Theorem 5.1 (line 450).
+- **Compiled source location (`arXiv:2401_05063v1`)**: `higherorderDC_0.tex`, Section 3, Assumption 3.1 (lines 215–225) and Eqs. (9)–(10) (lines 228–232); Section 2, Definition 2 (lines 194–201); Section 5, Theorem 5.1 (line 450).
 - **Note**:
-  The proof of Theorem 5.1 invokes Lemma 1 and the KL property on $\Omega(x_0)$ (Definition 2, Eq. (7)), which require that the objective $F$ take a constant finite value $F_*$ on the cluster-point set $\Omega(x_0)$. Because `IsHODCSequence` requires only subproblem stationarity (Eq. (12)) and descent (Eq. (13)) rather than global optimality of each subproblem iterate, constancy of $F$ on $\Omega(x_0)$ relies on the additional hypothesis stated in Lemma 1 (that either $F$ is continuous on $\mathrm{dom}\,\psi$ or each step $x_{k+1}$ is a global minimizer of the surrogate model).
-- **Formalized statement**: `theorem3_finite_length_and_convergence` (`Papers/arxiv_2401_05063/KLConvergence.lean`) explicitly assumes Lemma 1's continuity-on-$\mathrm{dom}\,\psi$ or global-subproblem-minimizer hypothesis (`hlim_cond`) together with Definition 2's constant-level hypothesis (`hconst`) on $\Omega(x_0)$.
+  1. Assumption 3.1 states convexity, $p$-/$q$-times differentiability, and Lipschitz continuity of the $p$-th/$q$-th derivatives of $f$ and $g$ on $\mathrm{dom}\,\psi$, whereas Eqs. (9)–(10) state the Taylor remainder bounds for all $x, y \in \mathbb{R}^n$ and Sections 1–4 apply the unrestricted $C^1$ sum rule $\partial(f - g + \psi)(x) = \nabla f(x) - \nabla g(x) + \partial\psi(x)$ at arbitrary points of $\mathrm{dom}\,\psi$ (including boundary points). `Assumption1` (`Papers/arxiv_2401_05063/ModelSubproblem.lean`) formalizes convexity, $C^p$/$C^q$ smoothness, and Lipschitz continuity of the $p$-th/$q$-th derivatives globally on $E$, matching Eqs. (9)–(10) and the unrestricted subdifferential calculus.
+  2. In Theorem 5.1 (`theorem3_finite_length_and_convergence` in `Papers/arxiv_2401_05063/KLConvergence.lean`), the constant-level condition $F(\Omega(x_0)) = \{F_*\}$ (`hconst`) binds the parameter $F_*$ of Definition 2 (`SatisfiesPaperKLOn`). Lemma 1's auxiliary disjunction (continuity of $F$ on $\mathrm{dom}\,\psi$ or global subproblem minimality) is not needed: convexity of $\psi$ together with joint continuity of $\nabla T_{p,q}(\cdot;\cdot)$ yields $\lim_{k\to\infty} F(x_k) = F(y)$ for every $y \in \Omega(x_0)$ unconditionally under `Assumption1` and `IsHODCSequence`.
 
 ---
 
 ### 3. Missing Boundedness Hypothesis in Theorem 5.2 (Section 5, Theorem 5.2)
 
-- **Compiled source location (`arXiv:2401.05063v1`)**: `higherorderDC_0.tex`, Section 5, Theorem 5.2 (lines 501–506).
+- **Compiled source location (`arXiv:2401_05063v1`)**: `higherorderDC_0.tex`, Section 5, Theorem 5.2 (lines 501–506).
 - **Note**:
-  Unlike Lemma 1 (line 435) and Theorem 5.1 (line 450), Theorem 5.2 omits the hypothesis that the sequence $(x_k)_{k \ge 0}$ generated by Algorithm HO-DC is bounded (as well as the Lemma 1 hypothesis ensuring that $F$ takes a constant finite value on $\Omega(x_0)$). Even when $F$ is smooth, semi-algebraic, coercive on no unbounded ray, and satisfies Assumption 1 with a unique global minimizer at $0$, an HO-DC sequence started on an asymptotically flat tail can diverge monotonically to $+\infty$.
+  Unlike Lemma 1 (line 435) and Theorem 5.1 (line 450), Theorem 5.2 omits the hypothesis that the sequence $(x_k)_{k \ge 0}$ generated by Algorithm HO-DC is bounded. Even when $F$ is smooth, semi-algebraic, coercive on no unbounded ray, and satisfies Assumption 3.1 with a unique global minimizer at $0$, an HO-DC sequence started on an asymptotically flat tail can diverge monotonically to $+\infty$.
 - **Lean counterexample**: `erratum2_theorem4_counterexample` (`Papers/arxiv_2401_05063/Theorem4Erratum.lean`), constructed on $E = \mathbb{R}$ with $p = q = 1$, $f(x) = \frac{x^2}{(1 + x^2)^2} + 2 x^2$, $g(x) = 2 x^2$, $\psi(x) = 0$ (so $F(x) = \frac{x^2}{(1 + x^2)^2}$ is semi-algebraic with $L_p = 10$, $L_q = 4$, and global minimizer $0$), $M_p = 11$, $M_q = 5$, and $x_0 = 2$, whose exact HO-DC iterates satisfy $2 \le x_k < x_{k+1}$ and $x_k \to +\infty$, admitting no limit in $\mathbb{R}$.
-- **Formalized statement**: Adding boundedness of $(x_k)_{k \ge 0}$ (`Bornology.IsBounded (Set.range x)`) and constant finite objective value on $\Omega(x_0)$ (guaranteed by Lemma 1 when $F$ is continuous on $\mathrm{dom}\,\psi$ or when each subproblem step is a global minimizer) restores whole-sequence convergence to a stationary point $x^*$ together with the sublinear rate for $(r - 1)\min(p, q) < 1$ and linear rate for $(r - 1)\min(p, q) \ge 1$ (`erratum2_theorem4_repair` in `Papers/arxiv_2401_05063/Theorem4Erratum.lean` and `theorem4_convergence_and_rates` in `Papers/arxiv_2401_05063/KLConvergence.lean`).
+- **Formalized statement**: Adding boundedness of $(x_k)_{k \ge 0}$ (`Bornology.IsBounded (Set.range x)`) restores whole-sequence convergence to a stationary point $x^*$ together with the sublinear rate for $(r - 1)\min(p, q) < 1$ and linear rate for $(r - 1)\min(p, q) \ge 1$ (`erratum2_theorem4_repair` in `Papers/arxiv_2401_05063/Theorem4Erratum.lean`, and `theorem4_convergence_and_rates` / `theorem4_of_isSemialgebraicEReal` in `Papers/arxiv_2401_05063/KLConvergence.lean`).
 
 ---
 
 ### 4. Sufficient Regularization Threshold in Section 6 Line Search (Section 6, Algorithm AHO-DC)
 
-- **Compiled source location (`arXiv:2401.05063v1`)**: `higherorderDC_0.tex`, Section 6, discussion following Algorithm AHO-DC (line 577).
+- **Compiled source location (`arXiv:2401_05063v1`)**: `higherorderDC_0.tex`, Section 6, discussion following Algorithm AHO-DC (line 577).
 - **Note**:
   Line 577 states that if $M_p^k \ge \gamma + L_p^f$ and $M_q^k \ge \gamma + L_q^g$, then Theorem 4.1 (Eq. (15)) implies the adaptive descent condition Eq. (30):
   $$F(x_{k+1}) \le F(x_k) - \gamma \|x_{k+1} - x_k\|^{\frac{p+q+2}{2}}.$$
@@ -66,7 +68,7 @@ The notes below record three minor statement discrepancies observed while formal
 
 ## Mathematical Scope
 
-This directory contains a complete, `sorry`-free formalization in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of `arXiv:2401.05063v1` (Sections 1–6). No `megatheorem`s or open-conjecture hypotheses are used; every result in the paper—including higher-order smoothness of the log-sum-exp and logistic regression objectives, Nesterov convexity of regularized Taylor approximations, the one-dimensional convex reformulation of the cubic regularized Newton subproblem, two-term and geometric objective descent, global sublinear stationarity residual bounds, cluster-set properties via Ostrowski's theorem, finite-length whole-sequence convergence under the Kurdyka–Łojasiewicz (KL) property, sublinear and linear convergence rates for semi-algebraic objectives, and finite line-search termination with uniform parameter bounds for the adaptive AHO-DC variant—is proved unconditionally under standard Lean axioms. Three minor statement discrepancies in the compiled source and the explicit Lemma 1 / Definition 2 hypotheses in Theorem 5.1 are documented in `## Formalization Notes`.
+This directory contains a complete, `sorry`-free formalization in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of `arXiv:2401.05063v1` (Sections 1–6). No `megatheorem`s or open-conjecture hypotheses are used; every result in the paper—including higher-order smoothness of the log-sum-exp and logistic regression objectives, Nesterov convexity of regularized Taylor approximations, the one-dimensional convex reformulation of the cubic regularized Newton subproblem, two-term and geometric objective descent, global sublinear stationarity residual bounds, cluster-set properties via Ostrowski's theorem, finite-length whole-sequence convergence under the Kurdyka–Łojasiewicz (KL) property, sublinear and linear convergence rates for semi-algebraic objectives, and finite line-search termination with uniform parameter bounds for the adaptive AHO-DC variant—is proved unconditionally under standard Lean axioms. Three minor statement discrepancies in the compiled source and the global smoothness convention in `Assumption1` are documented in `## Formalization Notes`.
 
 ## Main Results
 
@@ -75,7 +77,7 @@ This directory contains a complete, `sorry`-free formalization in Lean under sta
    - Proves $C^\infty$ smoothness, global convexity, directional cumulant identities of orders $1, 2, 3, 4$, unit-ball diagonal bounds, and Lipschitz continuity of the $p$-th derivative for $p \in \{1, 2, 3\}$ for the log-sum-exp functional $\phi(x) = \log(\sum_{i=1}^m e^{\langle a_i, x\rangle})$ and binary logistic regression loss (`exists_hasLipschitzIteratedDeriv_logSumExpLinear`, `exists_hasLipschitzIteratedDeriv_logisticLoss`, Example 1).
 
 2. **DC Objective, Surrogate Model & Subproblem Reformulations (`ModelSubproblem.lean`, `SubproblemConvexity.lean`)**:
-   - Formalizes the extended-real composite DC objective $F(x) = f(x) + \psi(x) - g(x)$ (`dcObj`, Eq. (1)), limiting-subdifferential stationarity $0 \in \partial F(x)$ (`IsStationaryPoint`, Eq. (2)), standing assumptions (`Assumption1`, Assumption 1), the surrogate model $m_p^q(y; x)$ (`hoDcModel`, Eq. (11)), fixed-point stationarity equivalence (`isStationaryPoint_hoDcModel_self_iff`), and Algorithm HO-DC (`IsHODCSequence`, Eqs. (12)–(13)).
+   - Formalizes the extended-real composite DC objective $F(x) = f(x) + \psi(x) - g(x)$ (`dcObj`, Eq. (1)), limiting-subdifferential stationarity $0 \in \partial F(x)$ (`IsStationaryPoint`, Eq. (2)), standing assumptions (`Assumption1`, Assumption 3.1), the surrogate model $m_p^q(y; x)$ (`hoDcModel`, Eq. (11)), fixed-point stationarity equivalence (`isStationaryPoint_hoDcModel_self_iff`), and Algorithm HO-DC (`IsHODCSequence`, Eqs. (12)–(13)).
    - Proves Nesterov convexity of $y \mapsto T_p^f(y; x) + \frac{M_p}{(p+1)!}\|y - x\|^{p+1}$ for $M_p \ge p L_p^f$ (`convexOn_regularizedTaylorPoly_of_ge_mul`) and epigraph convexity of $m_p^1(\cdot; x)$ (`convex_epigraph_hoDcModel_of_one`).
    - Proves convexity, weak duality, secular optimality (`isMinOn_cubicSubproblem_of_secular`), and existence of secular roots in positive-definite and nondegenerate spectral regimes (`exists_secular_root_of_posDef`, `exists_secular_root_of_nondegenerate`) for the cubic regularized Newton subproblem (Eq. (14)).
 
@@ -86,7 +88,7 @@ This directory contains a complete, `sorry`-free formalization in Lean under sta
 4. **Kurdyka–Łojasiewicz Convergence & Explicit Rates (`KLConvergence.lean`)**:
    - Formalizes Definition 2 (`SatisfiesPaperKLOn`, Eq. (7)) and the semi-algebraic KL exponent inequality (`SatisfiesSemiAlgebraicKLOn`, Eq. (8)).
    - Proves Lemma 1 (`lemma1_clusterSet_properties`): nonemptiness, compactness, Ostrowski connectedness, stationarity, and constant finite objective value $F_*$ on the cluster-point set $\Omega(x_0)$.
-   - Proves Theorem 5.1 (`theorem3_finite_length_and_convergence`): finite step length $\sum_{k=0}^\infty \|x_{k+1} - x_k\| < \infty$ and whole-sequence convergence to a stationary point $x^*$ for both $p \le q$ and $p > q$ (under the explicit Lemma 1 and Definition 2 hypotheses noted in `## Formalization Notes`).
+   - Proves Theorem 5.1 (`theorem3_finite_length_and_convergence`): finite step length $\sum_{k=0}^\infty \|x_{k+1} - x_k\| < \infty$ and whole-sequence convergence to a stationary point $x^*$ for both $p \le q$ and $p > q$.
    - Proves Theorem 5.2 (`theorem4_convergence_and_rates`, `theorem4_of_isSemialgebraicEReal`): sublinear rate $\mathcal{O}(k^{-\frac{(r-1)\min(p,q)}{1 - (r-1)\min(p,q)}})$ when $(r-1)\min(p,q) < 1$ and linear rate $\mathcal{O}(\rho^k)$ when $(r-1)\min(p,q) \ge 1$, plus unconditional derivation for semi-algebraic composite objectives on Euclidean space.
 
 5. **Adaptive HO-DC Line Search & Intended-Domain Witness (`AdaptiveHODC.lean`)**:
@@ -99,7 +101,7 @@ This directory contains a complete, `sorry`-free formalization in Lean under sta
 |:--- |:--- |:--- |
 | Section 1 (Eqs. (1)–(2)) | Composite DC minimization problem and first-order stationarity | `Papers/arxiv_2401_05063/ModelSubproblem.lean` |
 | Section 2 (Example 1, Eq. (6), Definition 2, Eqs. (7)–(8)) | Log-sum-exp smoothness, Hessian Taylor bound, subdifferential, and KL property | `Papers/arxiv_2401_05063/LogSumExpSmooth.lean`, `Papers/arxiv_2401_05063/KLConvergence.lean` |
-| Section 3 (Assumption 1, Eqs. (11)–(14)) | Assumptions, surrogate model, Algorithm HO-DC, Nesterov convexity, and cubic Newton 1D reformulation | `Papers/arxiv_2401_05063/ModelSubproblem.lean`, `Papers/arxiv_2401_05063/SubproblemConvexity.lean` |
+| Section 3 (Assumption 3.1, Eqs. (11)–(14)) | Assumptions, surrogate model, Algorithm HO-DC, Nesterov convexity, and cubic Newton 1D reformulation | `Papers/arxiv_2401_05063/ModelSubproblem.lean`, `Papers/arxiv_2401_05063/SubproblemConvexity.lean` |
 | Section 4 (Theorem 4.1, Eq. (15), Theorem 4.2, Eqs. (17), (21)) | Objective descent, step summability, global sublinear stationarity rate, and cluster-point stationarity | `Papers/arxiv_2401_05063/GlobalConvergence.lean` |
 | Section 5 (Lemma 1, Theorem 5.1, Theorem 5.2) | Cluster-set properties, finite-length convergence under KL, and sublinear/linear rates | `Papers/arxiv_2401_05063/KLConvergence.lean` |
 | Section 6 (Eqs. (29)–(30)) | Adaptive Algorithm AHO-DC, finite line-search termination, uniform parameter bounds, and convergence | `Papers/arxiv_2401_05063/AdaptiveHODC.lean` |

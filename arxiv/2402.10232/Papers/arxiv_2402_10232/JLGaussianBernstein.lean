@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yingru Li, "Simple, unified analysis of
-   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v1),
+   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v4),
    https://arxiv.org/abs/2402.10232. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 import TauCeti.Analysis.Matrix.EuclideanLin
 
 /-!
-# Gaussian and Bernstein Sub-Gaussian JL Constructions for `arXiv:2402.10232v1`
+# Gaussian and Bernstein Sub-Gaussian JL Constructions for `arXiv:2402.10232v4`
 
 Formalizes the Gaussian Johnson–Lindenstrauss construction, Bernstein and sub-exponential
 sub-Gaussian JL conditions and theorem, and Gaussian/non-tautology witnesses in Yingru Li,
-*"Simple, unified analysis of Johnson-Lindenstrauss with applications"* (`arXiv:2402.10232v1`):
+*"Simple, unified analysis of Johnson-Lindenstrauss with applications"* (`arXiv:2402.10232v4`):
 
 1. **Gaussian JL (`prop:djl-gaussian`)**: `gaussianJLMatrixMeasure_diag_tail_le` and
    `gaussianJLMatrixMeasure_isGeometryPreserving` with literal `m ≥ 8 (1 + 2 √2)² ε⁻² log(2 / δ)`.

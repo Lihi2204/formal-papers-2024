@@ -41,7 +41,7 @@ Selberg integrand $-(\zeta'/\zeta)(s + w) K_X(w)$ at $w = 0$, $w = 1 - s$, and $
 ## Source correspondence
 
 - `shiftzeta_v2.tex` (`arXiv:2405.11084v2`, Lemma 2.6):
-  - Weight, Mellin kernel, and pole residues supporting `\label{lem:MV2}`.
+  - Weight, Mellin kernel, and pole residues supporting Lemma 2.6.
 
 ## Formalization Notes
 

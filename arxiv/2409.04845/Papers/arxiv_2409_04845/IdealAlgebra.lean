@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2409_04845.Defs
 
+import Papers.arxiv_2409_04845.LogMeasure
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -28,38 +29,47 @@ Formalization of Section 2 and Appendix B of Keenan J. A. Down and Pedro A. M. M
 - `Papers.arxiv_2409_04845.idealGen_union`, `Papers.arxiv_2409_04845.idealGen_inter`,
   `Papers.arxiv_2409_04845.idealGen_biUnion`,
   `Papers.arxiv_2409_04845.idealGen_minGenerators`:
-  `\label{PROPOSITION_IdealAlgebra}` — union and intersection formulas for generated ideals in
+  Proposition 10 — union and intersection formulas for generated ideals in
   $\Delta\Omega$, and minimal-generator recovery $\langle \min(J) \rangle = J$.
 - `Papers.arxiv_2409_04845.isAtomIdeal_varContent`,
   `Papers.arxiv_2409_04845.isAtomIdeal_coInfoContent`,
   `Papers.arxiv_2409_04845.tupleVarContent_eq_biUnion`:
-  `\label{LEMMA_co-informationContentIsIdeal}` — variable contents $\Delta X$ and
+  Lemma 13 — variable contents $\Delta X$ and
   co-information contents $\bigcap_{i \in s} \Delta X_i$ are order ideals in $\Delta\Omega$, and
   joint-variable content equals the union of marginal contents.
-- `Papers.arxiv_2409_04845.atomSetMeasure_varContent_eq_pmfShannonEntropyReal`,
+- `Papers.arxiv_2409_04845.IDiagramExpr`, `Papers.arxiv_2409_04845.evalContent`,
+  `Papers.arxiv_2409_04845.evalIDiagram`, `Papers.arxiv_2409_04845.yeungIMeasure`,
+  `Papers.arxiv_2409_04845.yeungCorrespondence`, `Papers.arxiv_2409_04845.yeungIMeasure_unique`,
+  `Papers.arxiv_2409_04845.atomSetMeasure_varContent_eq_pmfShannonEntropyReal`,
   `Papers.arxiv_2409_04845.atomSetMeasure_coInfoContent_eq_pmfCoInfoReal`:
-  `\label{THEOREM_YeungCorrespondence}` — interior-loss signed measure $\mu_p(\Delta X) = H_p(X)$
-  and $\mu_p(\bigcap_{i \in s} \Delta X_i) = I_p((X_i)_{i \in s})$.
-- `Papers.arxiv_2409_04845.exists_rv_coInfoContent_eq_ideal`:
-  `\label{THEOREM_co-informationExpressions}` — every order ideal $J \subseteq \Delta\Omega$ is
-  realized as the co-information content of an explicit finite family of binary-tuple variables.
+  Theorem 4 — consistency of $\mu_p$ with Yeung's $I$-measure for
+  arbitrary Boolean set-theoretic expressions on $I$-diagrams, as well as single-variable entropy
+  and multivariate co-information.
+- `Papers.arxiv_2409_04845.exists_rv_coInfoContent_eq_ideal`,
+  `Papers.arxiv_2409_04845.interiorLoss_linearIndependent`,
+  `Papers.arxiv_2409_04845.atomSetMeasure_eq_on_pmf_iff`,
+  `Papers.arxiv_2409_04845.idealEquivCoInfoFunction`:
+  Theorem 15 — realization and formal `Equiv` between order
+  ideals $J \subseteq \Delta\Omega$ and co-information functionals on `PMF Ω`.
 - `Papers.arxiv_2409_04845.singleton_atom_eq_sdiff_ideals`,
   `Papers.arxiv_2409_04845.subset_atoms_eq_biUnion_sdiff_ideals`,
   `Papers.arxiv_2409_04845.interiorLoss_eq_sub_ideals`,
-  `Papers.arxiv_2409_04845.card_powerset_deltaOmega`:
-  `\label{COROLLARY_EntropyExpressions}` and `\label{COROLLARY_CountingEntropyExpressions}` —
-  singleton-atom extraction as a difference of ideals and count $2^{2^{|\Omega|} - |\Omega| - 1}$
-  of multiplicity-free entropy expressions.
+  `Papers.arxiv_2409_04845.powersetDeltaOmegaEquivMultFreeEntropyExpr`,
+  `Papers.arxiv_2409_04845.card_powerset_deltaOmega`,
+  `Papers.arxiv_2409_04845.natCard_multFreeEntropyExpr`:
+  Corollaries 16 and 17 —
+  singleton-atom extraction as ideal differences, formal `Equiv` with multiplicity-free entropy
+  expressions, and count $2^{2^{|\Omega|} - |\Omega| - 1}$.
 - `Papers.arxiv_2409_04845.varContent_eq_biUnion_fiber_pairs`,
   `Papers.arxiv_2409_04845.varContent_eq_deg2_idealGen`,
   `Papers.arxiv_2409_04845.varContent_generated_by_deg2`:
-  `\label{THEOREM_VariableIdealRepresentation}` and `\label{COROLLARY_Degree2GivesStructure}` —
+  Theorem 18 and Corollary 20 —
   fiber-pair ideal decomposition and degree-2 generation of variable contents.
 -/
 
 namespace Papers.arxiv_2409_04845
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -414,6 +424,365 @@ theorem atomSetMeasure_coInfoContent_eq_pmfCoInfoReal {Ω ι α : Type*} [Fintyp
   · rintro ⟨⟨i, _, hiS⟩, hall⟩
     exact ⟨(isAtomIdeal_varContent (X i)).1 hiS, hall⟩
 
+/-- Formal Boolean set-theoretic expression on an $I$-diagram of variables indexed by `ι`, built
+from variable regions `var i` using unions, intersections, and set differences
+(Theorem 4, `main.tex:174-184`). -/
+inductive IDiagramExpr (ι : Type*) : Type _
+  | var (i : ι) : IDiagramExpr ι
+  | union (e₁ e₂ : IDiagramExpr ι) : IDiagramExpr ι
+  | inter (e₁ e₂ : IDiagramExpr ι) : IDiagramExpr ι
+  | sdiff (e₁ e₂ : IDiagramExpr ι) : IDiagramExpr ι
+  deriving DecidableEq
+
+/-- Formal substitution $\tilde{X}_i \mapsto \Delta X_i$ mapping a Boolean $I$-diagram expression
+`e : IDiagramExpr ι` to a subset $\Delta R \subseteq \Delta\Omega$. -/
+@[expose] def evalContent {Ω ι α : Type*} [Fintype Ω] [DecidableEq Ω] [DecidableEq α]
+    (X : ι → Ω → α) : IDiagramExpr ι → Finset (Finset Ω)
+  | .var i => varContent (X i)
+  | .union e₁ e₂ => evalContent X e₁ ∪ evalContent X e₂
+  | .inter e₁ e₂ => evalContent X e₁ ∩ evalContent X e₂
+  | .sdiff e₁ e₂ => evalContent X e₁ \ evalContent X e₂
+
+@[simp] lemma evalContent_var {Ω ι α : Type*} [Fintype Ω] [DecidableEq Ω] [DecidableEq α]
+    (X : ι → Ω → α) (i : ι) : evalContent X (.var i) = varContent (X i) := rfl
+
+@[simp] lemma evalContent_union {Ω ι α : Type*} [Fintype Ω] [DecidableEq Ω] [DecidableEq α]
+    (X : ι → Ω → α) (e₁ e₂ : IDiagramExpr ι) :
+    evalContent X (.union e₁ e₂) = evalContent X e₁ ∪ evalContent X e₂ := rfl
+
+@[simp] lemma evalContent_inter {Ω ι α : Type*} [Fintype Ω] [DecidableEq Ω] [DecidableEq α]
+    (X : ι → Ω → α) (e₁ e₂ : IDiagramExpr ι) :
+    evalContent X (.inter e₁ e₂) = evalContent X e₁ ∩ evalContent X e₂ := rfl
+
+@[simp] lemma evalContent_sdiff {Ω ι α : Type*} [Fintype Ω] [DecidableEq Ω] [DecidableEq α]
+    (X : ι → Ω → α) (e₁ e₂ : IDiagramExpr ι) :
+    evalContent X (.sdiff e₁ e₂) = evalContent X e₁ \ evalContent X e₂ := rfl
+
+lemma evalContent_subset_deltaOmega {Ω ι α : Type*} [Fintype Ω] [DecidableEq Ω] [DecidableEq α]
+    (X : ι → Ω → α) : ∀ e : IDiagramExpr ι, evalContent X e ⊆ deltaOmega Ω
+  | .var i => (isAtomIdeal_varContent (X i)).1
+  | .union e₁ e₂ => union_subset (evalContent_subset_deltaOmega X e₁)
+      (evalContent_subset_deltaOmega X e₂)
+  | .inter e₁ _ => inter_subset_left.trans (evalContent_subset_deltaOmega X e₁)
+  | .sdiff e₁ _ => sdiff_subset.trans (evalContent_subset_deltaOmega X e₁)
+
+/-- The $2^{|\iota|}-1$ atomic regions of the universal $I$-diagram on index type `ι`,
+represented by nonempty subsets $B \subseteq \iota$. -/
+@[expose] def iDiagramAtoms (ι : Type*) [Fintype ι] : Finset (Finset ι) :=
+  Finset.univ.filter Finset.Nonempty
+
+lemma iDiagramAtoms_def (ι : Type*) [Fintype ι] :
+    iDiagramAtoms ι = Finset.univ.filter Finset.Nonempty := rfl
+
+@[simp, grind =] lemma mem_iDiagramAtoms {ι : Type*} [Fintype ι] {B : Finset ι} :
+    B ∈ iDiagramAtoms ι ↔ B.Nonempty := by
+  simp [iDiagramAtoms_def]
+
+/-- Region on the universal $I$-diagram corresponding to `e : IDiagramExpr ι`. -/
+@[expose] def evalIDiagram {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    IDiagramExpr ι → Finset (Finset ι)
+  | .var i => (iDiagramAtoms ι).filter fun B ↦ i ∈ B
+  | .union e₁ e₂ => evalIDiagram e₁ ∪ evalIDiagram e₂
+  | .inter e₁ e₂ => evalIDiagram e₁ ∩ evalIDiagram e₂
+  | .sdiff e₁ e₂ => evalIDiagram e₁ \ evalIDiagram e₂
+
+@[simp] lemma evalIDiagram_var {ι : Type*} [Fintype ι] [DecidableEq ι] (i : ι) :
+    evalIDiagram (.var i) = (iDiagramAtoms ι).filter fun B ↦ i ∈ B := rfl
+
+@[simp] lemma evalIDiagram_union {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (e₁ e₂ : IDiagramExpr ι) :
+    evalIDiagram (.union e₁ e₂) = evalIDiagram e₁ ∪ evalIDiagram e₂ := rfl
+
+@[simp] lemma evalIDiagram_inter {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (e₁ e₂ : IDiagramExpr ι) :
+    evalIDiagram (.inter e₁ e₂) = evalIDiagram e₁ ∩ evalIDiagram e₂ := rfl
+
+@[simp] lemma evalIDiagram_sdiff {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (e₁ e₂ : IDiagramExpr ι) :
+    evalIDiagram (.sdiff e₁ e₂) = evalIDiagram e₁ \ evalIDiagram e₂ := rfl
+
+lemma evalIDiagram_subset_iDiagramAtoms {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    ∀ e : IDiagramExpr ι, evalIDiagram e ⊆ iDiagramAtoms ι
+  | .var _ => filter_subset _ _
+  | .union e₁ e₂ => union_subset (evalIDiagram_subset_iDiagramAtoms e₁)
+      (evalIDiagram_subset_iDiagramAtoms e₂)
+  | .inter e₁ _ => inter_subset_left.trans (evalIDiagram_subset_iDiagramAtoms e₁)
+  | .sdiff e₁ _ => sdiff_subset.trans (evalIDiagram_subset_iDiagramAtoms e₁)
+
+/-- Yeung's $I$-measure of a single atomic region $B \subseteq \iota$ ($B \neq \emptyset$) on the
+universal $I$-diagram of $(X_i)_{i \in \iota}$ under `p : PMF Ω`, given by
+$I_p(B) = \sum_{T \subseteq B} (-1)^{|T|+1} H_p(X_{(\iota \setminus B) \cup T})$. -/
+@[expose] def yeungAtomMeasure {Ω ι α : Type*} [Fintype ι] [DecidableEq ι] [Fintype α]
+    (p : PMF Ω) (X : ι → Ω → α) (B : Finset ι) : ℝ :=
+  ∑ T ∈ B.powerset, (-1 : ℝ) ^ (T.card + 1) *
+    pmfShannonEntropyReal (p.map fun ω (j : ((Finset.univ \ B) ∪ T : Finset ι)) ↦ X j.1 ω)
+
+lemma yeungAtomMeasure_def {Ω ι α : Type*} [Fintype ι] [DecidableEq ι] [Fintype α]
+    (p : PMF Ω) (X : ι → Ω → α) (B : Finset ι) :
+    yeungAtomMeasure p X B =
+      ∑ T ∈ B.powerset, (-1 : ℝ) ^ (T.card + 1) *
+        pmfShannonEntropyReal
+          (p.map fun ω (j : ((Finset.univ \ B) ∪ T : Finset ι)) ↦ X j.1 ω) := rfl
+
+/-- Yeung's $I$-measure $I_p(R) = \sum_{B \in R} I_p(B)$ of a region `R` in the universal
+$I$-diagram on `ι`. -/
+@[expose] def yeungIMeasure {Ω ι α : Type*} [Fintype ι] [DecidableEq ι] [Fintype α]
+    (p : PMF Ω) (X : ι → Ω → α) (R : Finset (Finset ι)) : ℝ :=
+  ∑ B ∈ R, yeungAtomMeasure p X B
+
+lemma yeungIMeasure_def {Ω ι α : Type*} [Fintype ι] [DecidableEq ι] [Fintype α]
+    (p : PMF Ω) (X : ι → Ω → α) (R : Finset (Finset ι)) :
+    yeungIMeasure p X R = ∑ B ∈ R, yeungAtomMeasure p X B := rfl
+
+private lemma sum_subset_eq_sum_ite_mul {γ : Type*} [DecidableEq γ] {W U : Finset γ}
+    (hWU : W ⊆ U) (f : γ → ℝ) :
+    ∑ x ∈ W, f x = ∑ x ∈ U, (if x ∈ W then (1 : ℝ) else 0) * f x := by
+  have hfilt : U.filter (· ∈ W) = W := by
+    ext x; simp only [mem_filter, and_iff_right_iff_imp]; exact fun hx ↦ hWU hx
+  conv_lhs => rw [← hfilt, sum_filter]
+  refine sum_congr rfl fun x _ ↦ by split_ifs <;> simp
+
+private lemma sum_powerset_neg_one_pow_succ_real {ι : Type*} {B : Finset ι} (hB : B.Nonempty) :
+    ∑ T ∈ B.powerset, (-1 : ℝ) ^ (T.card + 1) = 0 := by
+  have h : (∑ T ∈ B.powerset, (-1 : ℝ) ^ (T.card + 1)) =
+      -∑ T ∈ B.powerset, (-1 : ℝ) ^ T.card := by
+    rw [← sum_neg_distrib]
+    refine sum_congr rfl fun T _ ↦ by rw [pow_succ, mul_neg_one]
+  rw [h, sum_powerset_neg_one_pow_card_real hB, neg_zero]
+
+private lemma inclusion_exclusion_atom_cell {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {B C : Finset ι} (hB : B.Nonempty) :
+    (∑ T ∈ B.powerset, (-1 : ℝ) ^ (T.card + 1) *
+        if (C ∩ ((Finset.univ \ B) ∪ T)).Nonempty then (1 : ℝ) else 0) =
+      if C = B then 1 else 0 := by
+  by_cases hCext : (C ∩ (Finset.univ \ B)).Nonempty
+  · have hCB : C ≠ B := by
+      intro heq; subst heq; obtain ⟨x, hx⟩ := hCext
+      exact (mem_sdiff.mp (mem_inter.mp hx).2).2 (mem_inter.mp hx).1
+    have hconst : ∀ T ∈ B.powerset, (C ∩ ((Finset.univ \ B) ∪ T)).Nonempty := fun T _ ↦ by
+      obtain ⟨x, hx⟩ := hCext
+      exact ⟨x, mem_inter.mpr ⟨(mem_inter.mp hx).1, mem_union_left _ (mem_inter.mp hx).2⟩⟩
+    simp only [hCB, ↓reduceIte]
+    calc (∑ T ∈ B.powerset, (-1 : ℝ) ^ (T.card + 1) *
+            if (C ∩ ((Finset.univ \ B) ∪ T)).Nonempty then (1 : ℝ) else 0)
+        = ∑ T ∈ B.powerset, (-1 : ℝ) ^ (T.card + 1) :=
+          sum_congr rfl fun T hT ↦ by simp [hconst T hT]
+      _ = 0 := sum_powerset_neg_one_pow_succ_real hB
+  · have hCsub : C ⊆ B := fun x hxC ↦ by
+      by_contra hxB
+      exact hCext ⟨x, mem_inter.mpr ⟨hxC, mem_sdiff.mpr ⟨mem_univ x, hxB⟩⟩⟩
+    have hiff : ∀ T ∈ B.powerset,
+        (C ∩ ((Finset.univ \ B) ∪ T)).Nonempty ↔ (C ∩ T).Nonempty := fun T _ ↦ by
+      constructor
+      · rintro ⟨x, hx⟩
+        rcases mem_union.mp (mem_inter.mp hx).2 with hxD | hxT
+        · exact False.elim (hCext ⟨x, mem_inter.mpr ⟨(mem_inter.mp hx).1, hxD⟩⟩)
+        · exact ⟨x, mem_inter.mpr ⟨(mem_inter.mp hx).1, hxT⟩⟩
+      · rintro ⟨x, hx⟩
+        exact ⟨x, mem_inter.mpr ⟨(mem_inter.mp hx).1, mem_union_right _ (mem_inter.mp hx).2⟩⟩
+    have hsplit :
+        (∑ T ∈ B.powerset, (-1 : ℝ) ^ (T.card + 1) *
+            if (C ∩ ((Finset.univ \ B) ∪ T)).Nonempty then (1 : ℝ) else 0) =
+          (∑ T ∈ B.powerset, (-1 : ℝ) ^ (T.card + 1)) -
+            ∑ T ∈ (B \ C).powerset, (-1 : ℝ) ^ (T.card + 1) := by
+      have hrew :
+          (∑ T ∈ B.powerset, (-1 : ℝ) ^ (T.card + 1) *
+              if (C ∩ ((Finset.univ \ B) ∪ T)).Nonempty then (1 : ℝ) else 0) =
+            (∑ T ∈ B.powerset, (-1 : ℝ) ^ (T.card + 1)) -
+              ∑ T ∈ B.powerset.filter (fun T ↦ ¬ (C ∩ T).Nonempty), (-1 : ℝ) ^ (T.card + 1) := by
+        rw [sum_filter, ← sum_sub_distrib]
+        refine sum_congr rfl fun T hT ↦ ?_
+        rw [if_congr (hiff T hT) rfl rfl]; split_ifs <;> ring
+      rw [hrew]; congr 2; ext T
+      simp only [mem_filter, mem_powerset, subset_sdiff, disjoint_left,
+        not_nonempty_iff_eq_empty, eq_empty_iff_forall_notMem, mem_inter, not_and]
+      exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, fun x hxT hxC ↦ h2 x hxC hxT⟩,
+        fun ⟨h1, h2⟩ ↦ ⟨h1, fun x hxC hxT ↦ h2 hxT hxC⟩⟩
+    have hneg : -(∑ T ∈ (B \ C).powerset, (-1 : ℝ) ^ (T.card + 1)) =
+        ∑ T ∈ (B \ C).powerset, (-1 : ℝ) ^ T.card := by
+      rw [← sum_neg_distrib]
+      refine sum_congr rfl fun T _ ↦ by rw [pow_succ, mul_neg_one, neg_neg]
+    rw [hsplit, sum_powerset_neg_one_pow_succ_real hB, zero_sub, hneg]
+    by_cases hBC : (B \ C).Nonempty
+    · have hne : C ≠ B := fun heq ↦ Finset.not_nonempty_empty (by rwa [heq, sdiff_self] at hBC)
+      simp [hne, sum_powerset_neg_one_pow_card_real hBC]
+    · rw [not_nonempty_iff_eq_empty, sdiff_eq_empty_iff_subset] at hBC
+      simp [Subset.antisymm hCsub hBC]
+
+private def atomSig {Ω ι α : Type*} [Fintype Ω] [DecidableEq Ω] [Fintype ι] [DecidableEq α]
+    (X : ι → Ω → α) (S : Finset Ω) : Finset ι :=
+  Finset.univ.filter fun i ↦ S ∈ varContent (X i)
+
+private lemma mem_atomSig {Ω ι α : Type*} [Fintype Ω] [DecidableEq Ω] [Fintype ι] [DecidableEq α]
+    {X : ι → Ω → α} {S : Finset Ω} {i : ι} :
+    i ∈ atomSig X S ↔ S ∈ varContent (X i) := by
+  simp [atomSig]
+
+private lemma mem_evalContent_iff_atomSig {Ω ι α : Type*} [Fintype Ω] [DecidableEq Ω]
+    [Fintype ι] [DecidableEq ι] [DecidableEq α] (X : ι → Ω → α) :
+    ∀ (e : IDiagramExpr ι) {S : Finset Ω}, S ∈ deltaOmega Ω →
+      (S ∈ evalContent X e ↔ atomSig X S ∈ evalIDiagram e)
+  | .var i, _, _ => by
+      simp only [evalContent_var, evalIDiagram_var, mem_filter, mem_iDiagramAtoms]
+      exact ⟨fun hS ↦ ⟨⟨i, mem_atomSig.mpr hS⟩, mem_atomSig.mpr hS⟩,
+        fun ⟨_, hi⟩ ↦ mem_atomSig.mp hi⟩
+  | .union e₁ e₂, S, hS => by
+      simp only [evalContent_union, evalIDiagram_union, mem_union,
+        mem_evalContent_iff_atomSig X e₁ hS, mem_evalContent_iff_atomSig X e₂ hS]
+  | .inter e₁ e₂, S, hS => by
+      simp only [evalContent_inter, evalIDiagram_inter, mem_inter,
+        mem_evalContent_iff_atomSig X e₁ hS, mem_evalContent_iff_atomSig X e₂ hS]
+  | .sdiff e₁ e₂, S, hS => by
+      simp only [evalContent_sdiff, evalIDiagram_sdiff, mem_sdiff,
+        mem_evalContent_iff_atomSig X e₁ hS, mem_evalContent_iff_atomSig X e₂ hS]
+
+private lemma atomSetMeasure_atomSig_eq_yeungAtomMeasure {Ω ι α : Type*} [Fintype Ω]
+    [DecidableEq Ω] [Fintype ι] [DecidableEq ι] [Fintype α] [DecidableEq α]
+    (p : PMF Ω) (X : ι → Ω → α) {B : Finset ι} (hB : B.Nonempty) :
+    atomSetMeasure (pmfWeight p) ((deltaOmega Ω).filter fun S ↦ atomSig X S = B) =
+      yeungAtomMeasure p X B := by
+  rw [yeungAtomMeasure_def]
+  have hterm : ∀ T : Finset ι,
+      pmfShannonEntropyReal
+          (p.map fun ω (j : ((Finset.univ \ B) ∪ T : Finset ι)) ↦ X j.1 ω) =
+        ∑ S ∈ deltaOmega Ω,
+          (if S ∈ ((Finset.univ \ B) ∪ T).biUnion (fun j ↦ varContent (X j)) then
+            (1 : ℝ) else 0) * interiorLoss (pmfWeight p) S := by
+    intro T
+    rw [← atomSetMeasure_varContent_eq_pmfShannonEntropyReal, tupleVarContent_eq_biUnion,
+      atomSetMeasure_def]
+    refine sum_subset_eq_sum_ite_mul (fun S hS ↦ ?_) _
+    rcases mem_biUnion.mp hS with ⟨j, _, hSj⟩
+    exact (isAtomIdeal_varContent (X j)).1 hSj
+  calc
+    atomSetMeasure (pmfWeight p) ((deltaOmega Ω).filter fun S ↦ atomSig X S = B)
+      = ∑ S ∈ deltaOmega Ω,
+          (if S ∈ (deltaOmega Ω).filter (fun S ↦ atomSig X S = B) then (1 : ℝ) else 0) *
+            interiorLoss (pmfWeight p) S := by
+        rw [atomSetMeasure_def]
+        exact sum_subset_eq_sum_ite_mul (filter_subset _ _) _
+    _ = ∑ S ∈ deltaOmega Ω,
+          (∑ T ∈ B.powerset, (-1 : ℝ) ^ (T.card + 1) *
+            if S ∈ ((Finset.univ \ B) ∪ T).biUnion (fun j ↦ varContent (X j)) then
+              (1 : ℝ) else 0) * interiorLoss (pmfWeight p) S := by
+        refine sum_congr rfl fun S hS ↦ ?_
+        congr 1
+        simp only [mem_filter, hS, true_and]
+        rw [← inclusion_exclusion_atom_cell (C := atomSig X S) hB]
+        refine sum_congr rfl fun T _ ↦ ?_
+        have hiff : (S ∈ ((Finset.univ \ B) ∪ T).biUnion (fun j ↦ varContent (X j))) ↔
+            ((atomSig X S) ∩ ((Finset.univ \ B) ∪ T)).Nonempty := by
+          simp only [mem_biUnion, Finset.Nonempty, mem_inter, mem_atomSig]; tauto
+        rw [if_congr hiff rfl rfl]
+    _ = ∑ T ∈ B.powerset, (-1 : ℝ) ^ (T.card + 1) *
+          ∑ S ∈ deltaOmega Ω,
+            (if S ∈ ((Finset.univ \ B) ∪ T).biUnion (fun j ↦ varContent (X j)) then
+              (1 : ℝ) else 0) * interiorLoss (pmfWeight p) S := by
+        simp_rw [sum_mul]; rw [sum_comm]
+        refine sum_congr rfl fun T _ ↦ ?_
+        rw [mul_sum]; refine sum_congr rfl fun S _ ↦ by ring
+    _ = ∑ T ∈ B.powerset, (-1 : ℝ) ^ (T.card + 1) *
+          pmfShannonEntropyReal
+            (p.map fun ω (j : ((Finset.univ \ B) ∪ T : Finset ι)) ↦ X j.1 ω) :=
+        sum_congr rfl fun T _ ↦ by rw [hterm T]
+
+private lemma atomSetMeasure_biUnion_atomSig_eq_yeungIMeasure {Ω ι α : Type*} [Fintype Ω]
+    [DecidableEq Ω] [Fintype ι] [DecidableEq ι] [Fintype α] [DecidableEq α]
+    (p : PMF Ω) (X : ι → Ω → α) {R : Finset (Finset ι)} (hR : R ⊆ iDiagramAtoms ι) :
+    atomSetMeasure (pmfWeight p)
+        (R.biUnion fun B ↦ (deltaOmega Ω).filter fun S ↦ atomSig X S = B) =
+      yeungIMeasure p X R := by
+  rw [atomSetMeasure_def, yeungIMeasure_def, sum_biUnion]
+  · exact sum_congr rfl fun B hB ↦
+      atomSetMeasure_atomSig_eq_yeungAtomMeasure p X (mem_iDiagramAtoms.mp (hR hB))
+  · intro B₁ _ B₂ _ hne
+    change Disjoint ((deltaOmega Ω).filter fun S ↦ atomSig X S = B₁)
+      ((deltaOmega Ω).filter fun S ↦ atomSig X S = B₂)
+    rw [Finset.disjoint_left]
+    intro S hS₁ hS₂
+    exact hne (((mem_filter.mp hS₁).2.symm).trans (mem_filter.mp hS₂).2)
+
+/-- **Theorem 4** (`main.tex:172-185`): for every Boolean $I$-diagram
+expression `e : IDiagramExpr ι` built from variable regions $\tilde{X}_i$ using unions,
+intersections, and set differences, substituting $\tilde{X}_i \mapsto \Delta X_i$ yields
+$I_p(R) = \sum_{S \in \Delta R} \mu_p(S)$. -/
+theorem yeungCorrespondence {Ω ι α : Type*} [Fintype Ω] [DecidableEq Ω] [Fintype ι]
+    [DecidableEq ι] [Fintype α] [DecidableEq α] (p : PMF Ω) (X : ι → Ω → α)
+    (e : IDiagramExpr ι) :
+    yeungIMeasure p X (evalIDiagram e) = atomSetMeasure (pmfWeight p) (evalContent X e) := by
+  rw [← atomSetMeasure_biUnion_atomSig_eq_yeungIMeasure p X (evalIDiagram_subset_iDiagramAtoms e)]
+  congr 1; ext S; simp only [mem_biUnion, mem_filter]
+  constructor
+  · rintro ⟨B, hB, hSd, rfl⟩; exact (mem_evalContent_iff_atomSig X e hSd).mpr hB
+  · intro hSe
+    have hSd : S ∈ deltaOmega Ω := evalContent_subset_deltaOmega X e hSe
+    exact ⟨atomSig X S, (mem_evalContent_iff_atomSig X e hSd).mp hSe, hSd, rfl⟩
+
+/-- Consistency of `yeungIMeasure` with joint Shannon entropies: for any `J : Finset ι`,
+$I_p(\bigcup_{j \in J} \tilde{X}_j) = H_p(X_J)$. -/
+theorem yeungIMeasure_biUnion_var {Ω ι α : Type*} [Finite Ω] [Fintype ι] [DecidableEq ι]
+    [Fintype α] (p : PMF Ω) (X : ι → Ω → α) (J : Finset ι) :
+    yeungIMeasure p X (J.biUnion fun j ↦ evalIDiagram (.var j)) =
+      pmfShannonEntropyReal (p.map fun ω (j : J) ↦ X j.1 ω) := by
+  classical
+  have : Fintype Ω := Fintype.ofFinite Ω
+  have hsub : (J.biUnion fun j ↦ evalIDiagram (.var j)) ⊆ iDiagramAtoms ι := fun B hB ↦ by
+    rcases mem_biUnion.mp hB with ⟨j, _, hj⟩
+    exact evalIDiagram_subset_iDiagramAtoms (.var j) hj
+  rw [← atomSetMeasure_biUnion_atomSig_eq_yeungIMeasure p X hsub,
+    ← atomSetMeasure_varContent_eq_pmfShannonEntropyReal, tupleVarContent_eq_biUnion]
+  congr 1; ext S; simp only [mem_biUnion, mem_filter, evalIDiagram_var, mem_iDiagramAtoms]
+  constructor
+  · rintro ⟨B, ⟨j, hj, ⟨_, hjB⟩⟩, _, rfl⟩; exact ⟨j, hj, mem_atomSig.mp hjB⟩
+  · rintro ⟨j, hj, hSj⟩
+    have hj_sig : j ∈ atomSig X S := mem_atomSig.mpr hSj
+    exact ⟨atomSig X S, ⟨j, hj, ⟨⟨j, hj_sig⟩, hj_sig⟩⟩,
+      (isAtomIdeal_varContent (X j)).1 hSj, rfl⟩
+
+/-- Uniqueness of Yeung's $I$-measure: any additive set function $\nu$ on $I$-diagram regions
+that evaluates $\bigcup_{j \in J} \tilde{X}_j$ to $H_p(X_J)$ for all $J \subseteq \iota$ coincides
+with `yeungIMeasure p X` on every region $R \subseteq \mathrm{iDiagramAtoms}\,\iota$. -/
+theorem yeungIMeasure_unique {Ω ι α : Type*} [Fintype ι] [DecidableEq ι] [Fintype α]
+    (p : PMF Ω) (X : ι → Ω → α) (ν : Finset (Finset ι) → ℝ)
+    (hadd : ∀ R ⊆ iDiagramAtoms ι, ν R = ∑ B ∈ R, ν {B})
+    (hmarg : ∀ J : Finset ι,
+      ν (J.biUnion fun j ↦ evalIDiagram (.var j)) =
+        pmfShannonEntropyReal (p.map fun ω (j : J) ↦ X j.1 ω))
+    {R : Finset (Finset ι)} (hR : R ⊆ iDiagramAtoms ι) :
+    ν R = yeungIMeasure p X R := by
+  rw [hadd R hR, yeungIMeasure_def]
+  refine sum_congr rfl fun B hBR ↦ ?_
+  have hB : B.Nonempty := mem_iDiagramAtoms.mp (hR hBR)
+  rw [yeungAtomMeasure_def]
+  have hsingle :
+      ν {B} = ∑ C ∈ iDiagramAtoms ι, (if C = B then (1 : ℝ) else 0) * ν {C} := by
+    have hsub : ({B} : Finset (Finset ι)) ⊆ iDiagramAtoms ι := singleton_subset_iff.mpr (hR hBR)
+    simpa only [sum_singleton, mem_singleton] using sum_subset_eq_sum_ite_mul hsub fun C ↦ ν {C}
+  rw [hsingle]
+  have hcell :
+      (∑ C ∈ iDiagramAtoms ι, (if C = B then (1 : ℝ) else 0) * ν {C}) =
+        ∑ C ∈ iDiagramAtoms ι,
+          (∑ T ∈ B.powerset, (-1 : ℝ) ^ (T.card + 1) *
+            if (C ∩ ((Finset.univ \ B) ∪ T)).Nonempty then (1 : ℝ) else 0) * ν {C} :=
+    sum_congr rfl fun C _ ↦ by rw [inclusion_exclusion_atom_cell hB]
+  rw [hcell]; simp_rw [sum_mul]; rw [sum_comm]
+  refine sum_congr rfl fun T _ ↦ ?_
+  have hsubT : (((Finset.univ \ B) ∪ T).biUnion fun j ↦ evalIDiagram (.var j)) ⊆
+      iDiagramAtoms ι := fun C hC ↦ by
+    rcases mem_biUnion.mp hC with ⟨j, _, hj⟩
+    exact evalIDiagram_subset_iDiagramAtoms (.var j) hj
+  rw [← hmarg ((Finset.univ \ B) ∪ T), hadd _ hsubT, mul_sum,
+    sum_subset_eq_sum_ite_mul hsubT fun C ↦ (-1 : ℝ) ^ (T.card + 1) * ν {C}]
+  refine sum_congr rfl fun C hC ↦ ?_
+  have hiff :
+      (C ∩ ((Finset.univ \ B) ∪ T)).Nonempty ↔
+        C ∈ (((Finset.univ \ B) ∪ T).biUnion fun j ↦ evalIDiagram (.var j)) := by
+    simp only [Finset.Nonempty, mem_inter, mem_biUnion, evalIDiagram_var, mem_filter,
+      mem_iDiagramAtoms]
+    exact ⟨fun ⟨j, hjC, hjU⟩ ↦ ⟨j, hjU, mem_iDiagramAtoms.mp hC, hjC⟩,
+      fun ⟨j, hjU, _, hjC⟩ ↦ ⟨j, hjC, hjU⟩⟩
+  rw [if_congr hiff rfl rfl]; split_ifs <;> ring
+
 end YeungCorrespondence
 
 section CoInfoRealizationAndBasis
@@ -572,6 +941,479 @@ multiplicity-free classical entropy expressions. -/
 theorem card_powerset_deltaOmega [Nonempty Ω] :
     (deltaOmega Ω).powerset.card = 2 ^ (2 ^ Fintype.card Ω - Fintype.card Ω - 1) := by
   rw [Finset.card_powerset, card_deltaOmega]
+
+private noncomputable def uniformOnSubsetPMF {S : Finset Ω} (hS : S.Nonempty) : PMF Ω where
+  val ω := if ω ∈ S then (S.card : ENNReal)⁻¹ else 0
+  property := by
+    have hcard_ne : (S.card : ENNReal) ≠ 0 := Nat.cast_ne_zero.mpr (card_ne_zero.mpr hS)
+    have hcard_top : (S.card : ENNReal) ≠ ⊤ := ENNReal.natCast_ne_top S.card
+    have hsum : (∑ ω : Ω, if ω ∈ S then (S.card : ENNReal)⁻¹ else 0) = 1 := by
+      rw [← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.univ_inter,
+        Finset.sum_const, nsmul_eq_mul, ENNReal.mul_inv_cancel hcard_ne hcard_top]
+    rw [← hsum]; exact hasSum_fintype _
+
+@[simp] private lemma uniformOnSubsetPMF_apply {S : Finset Ω} (hS : S.Nonempty) (ω : Ω) :
+    uniformOnSubsetPMF hS ω = if ω ∈ S then (S.card : ENNReal)⁻¹ else 0 := rfl
+
+omit [DecidableEq Ω] in
+/-- Linear independence of atom functionals $\{p \mapsto \mu_p(S) \mid S \in \Delta\Omega\}$ on
+`PMF Ω` (Theorem 15 / Corollary 17, `main.tex:375`). -/
+theorem interiorLoss_linearIndependent (c : Finset Ω → ℝ)
+    (hc : ∀ p : PMF Ω, ∑ S ∈ deltaOmega Ω, c S * interiorLoss (pmfWeight p) S = 0) :
+    ∀ S ∈ deltaOmega Ω, c S = 0 := by
+  classical
+  have hstrong : ∀ n : ℕ, ∀ S ∈ deltaOmega Ω, S.card = n → c S = 0 := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | ind n ih =>
+      intro S hS hScard
+      have hS2 : 2 ≤ S.card := mem_deltaOmega.mp hS
+      have hSne : S.Nonempty := card_pos.mp (by omega)
+      let p : PMF Ω := uniformOnSubsetPMF hSne
+      have hp_zero : ∀ T ∈ deltaOmega Ω, ¬ T ⊆ S → interiorLoss (pmfWeight p) T = 0 := by
+        intro T hT hnsub
+        obtain ⟨ω₀, hω₀T, hω₀S⟩ := not_subset.mp hnsub
+        apply interiorLoss_eq_zero_of_mem_eq_zero (mem_deltaOmega.mp hT) hω₀T
+        simp [p, pmfWeight_def, hω₀S]
+      have hsum : ∑ T ∈ deltaOmega Ω, c T * interiorLoss (pmfWeight p) T =
+          c S * interiorLoss (pmfWeight p) S := by
+        rw [← Finset.add_sum_erase (deltaOmega Ω) (fun T ↦ c T * interiorLoss (pmfWeight p) T) hS]
+        have hrest : ∑ T ∈ (deltaOmega Ω).erase S, c T * interiorLoss (pmfWeight p) T = 0 := by
+          refine sum_eq_zero fun T hT ↦ ?_
+          have hTne : T ≠ S := (mem_erase.mp hT).1
+          have hTd : T ∈ deltaOmega Ω := (mem_erase.mp hT).2
+          by_cases hTS : T ⊆ S
+          · have hlt : T.card < n :=
+              hScard ▸ card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨hTS, hTne⟩)
+            rw [ih T.card hlt T hTd rfl, zero_mul]
+          · rw [hp_zero T hTd hTS, mul_zero]
+        rw [hrest, add_zero]
+      have hmul0 : c S * interiorLoss (pmfWeight p) S = 0 := hsum ▸ hc p
+      have hpos : 0 < ((-1 : ℝ) ^ S.card) * interiorLoss (pmfWeight p) S := by
+        refine interiorLoss_pos hS2 fun ω hω ↦ ?_
+        simp only [p, pmfWeight_def, uniformOnSubsetPMF_apply, hω, ↓reduceIte,
+          ENNReal.toReal_inv, ENNReal.toReal_natCast]
+        exact inv_pos.mpr (Nat.cast_pos.mpr (card_pos.mpr hSne))
+      have hne0 : interiorLoss (pmfWeight p) S ≠ 0 := fun hz ↦
+        lt_irrefl (0 : ℝ) (by simp [hz] at hpos)
+      exact (mul_eq_zero.mp hmul0).resolve_right hne0
+  intro S hS; exact hstrong S.card S hS rfl
+
+omit [DecidableEq Ω] in
+/-- Functional distinctness on `PMF Ω`: two subsets $W_1, W_2 \subseteq \Delta\Omega$ define the
+same signed-measure functional $p \mapsto \mu_p(W)$ on `PMF Ω` if and only if $W_1 = W_2$. -/
+theorem atomSetMeasure_eq_on_pmf_iff {W₁ W₂ : Finset (Finset Ω)}
+    (hW₁ : W₁ ⊆ deltaOmega Ω) (hW₂ : W₂ ⊆ deltaOmega Ω) :
+    (∀ p : PMF Ω, atomSetMeasure (pmfWeight p) W₁ = atomSetMeasure (pmfWeight p) W₂) ↔
+      W₁ = W₂ := by
+  classical
+  constructor
+  · intro heq
+    let c : Finset Ω → ℝ := fun S ↦ (if S ∈ W₁ then (1 : ℝ) else 0) - if S ∈ W₂ then 1 else 0
+    have hc : ∀ p : PMF Ω, ∑ S ∈ deltaOmega Ω, c S * interiorLoss (pmfWeight p) S = 0 := fun p ↦ by
+      calc ∑ S ∈ deltaOmega Ω, c S * interiorLoss (pmfWeight p) S
+          = (∑ S ∈ deltaOmega Ω,
+              (if S ∈ W₁ then (1 : ℝ) else 0) * interiorLoss (pmfWeight p) S) -
+            (∑ S ∈ deltaOmega Ω,
+              (if S ∈ W₂ then (1 : ℝ) else 0) * interiorLoss (pmfWeight p) S) := by
+            simp_rw [c, sub_mul, sum_sub_distrib]
+        _ = atomSetMeasure (pmfWeight p) W₁ - atomSetMeasure (pmfWeight p) W₂ := by
+            rw [atomSetMeasure_def, atomSetMeasure_def,
+              ← sum_subset_eq_sum_ite_mul hW₁ _, ← sum_subset_eq_sum_ite_mul hW₂ _]
+        _ = 0 := sub_eq_zero.mpr (heq p)
+    have hzero := interiorLoss_linearIndependent c hc
+    ext S; constructor
+    · intro hS₁; have hS := hzero S (hW₁ hS₁); by_contra hS₂; simp [c, hS₁, hS₂] at hS
+    · intro hS₂; have hS := hzero S (hW₂ hS₂); by_contra hS₁; simp [c, hS₁, hS₂] at hS
+  · rintro rfl _; rfl
+
+omit [DecidableEq Ω] in
+/-- Canonical partition-fiber variable `ω ↦ {ω' | X ω' = X ω}` of a discrete variable
+`X : Ω → α` into `Finset Ω`. -/
+@[expose] def fiberVar {α : Type*} [DecidableEq α] (X : Ω → α) (ω : Ω) : Finset Ω :=
+  Finset.univ.filter fun ω' ↦ X ω' = X ω
+
+omit [DecidableEq Ω] in
+lemma fiberVar_def {α : Type*} [DecidableEq α] (X : Ω → α) (ω : Ω) :
+    fiberVar X ω = Finset.univ.filter fun ω' ↦ X ω' = X ω := rfl
+
+omit [DecidableEq Ω] in
+lemma fiberVar_eq_iff {α : Type*} [DecidableEq α] (X : Ω → α) {ω₁ ω₂ : Ω} :
+    fiberVar X ω₁ = fiberVar X ω₂ ↔ X ω₁ = X ω₂ := by
+  constructor
+  · intro heq
+    have hmem : ω₁ ∈ fiberVar X ω₁ := mem_filter.mpr ⟨mem_univ _, rfl⟩
+    rw [heq] at hmem; exact (mem_filter.mp hmem).2
+  · intro heq; ext ω'; simp only [fiberVar_def, mem_filter, mem_univ, true_and, heq]
+
+lemma varContent_fiberVar {α : Type*} [DecidableEq α] (X : Ω → α) :
+    varContent (fiberVar X) = varContent X := by
+  ext S; simp only [mem_varContent_iff, ne_eq, fiberVar_eq_iff]
+
+lemma coInfoContent_fiberVar {ι α : Type*} [DecidableEq α] (s : Finset ι) (X : ι → Ω → α) :
+    coInfoContent s (fun i ↦ fiberVar (X i)) = coInfoContent s X := by
+  ext S; simp only [mem_coInfoContent, varContent_fiberVar]
+
+omit [DecidableEq Ω] in
+lemma pmfShannonEntropyReal_map_fiberVar {α : Type*} [Fintype α] [DecidableEq α]
+    (p : PMF Ω) (X : Ω → α) :
+    pmfShannonEntropyReal (p.map (fiberVar X)) = pmfShannonEntropyReal (p.map X) := by
+  classical
+  rw [← atomSetMeasure_varContent_eq_pmfShannonEntropyReal, varContent_fiberVar,
+    atomSetMeasure_varContent_eq_pmfShannonEntropyReal]
+
+omit [DecidableEq Ω] in
+lemma pmfCoInfoReal_fiberVar {ι α : Type*} [DecidableEq ι] [Fintype α] [DecidableEq α]
+    (p : PMF Ω) {s : Finset ι} (hs : s.Nonempty) (X : ι → Ω → α) :
+    pmfCoInfoReal p s (fun i ↦ fiberVar (X i)) = pmfCoInfoReal p s X := by
+  classical
+  rw [← atomSetMeasure_coInfoContent_eq_pmfCoInfoReal p hs, coInfoContent_fiberVar,
+    atomSetMeasure_coInfoContent_eq_pmfCoInfoReal p hs]
+
+omit [DecidableEq Ω] in
+/-- Predicate asserting that `f : PMF Ω → ℝ` is the co-information functional
+$p \mapsto I_p(X_1; \dots; X_m)$ of a nonempty finite family of discrete random variables on
+$\Omega$. -/
+@[expose] def IsCoInfoFunction (f : PMF Ω → ℝ) : Prop :=
+  ∃ (m : ℕ) (X : Fin m → Ω → Finset Ω),
+    1 ≤ m ∧ f = fun p ↦ pmfCoInfoReal p Finset.univ X
+
+omit [DecidableEq Ω] in
+lemma isCoInfoFunction_def (f : PMF Ω → ℝ) :
+    IsCoInfoFunction f =
+      ∃ (m : ℕ) (X : Fin m → Ω → Finset Ω),
+        1 ≤ m ∧ f = fun p ↦ pmfCoInfoReal p Finset.univ X := rfl
+
+omit [DecidableEq Ω] in
+/-- Any multivariate co-information $p \mapsto I_p((X_i)_{i \in s})$ for a nonempty finite index
+set `s` and arbitrary discrete target type `α` satisfies `IsCoInfoFunction`. -/
+theorem isCoInfoFunction_pmfCoInfoReal {ι α : Type*} [DecidableEq ι] [Fintype α]
+    {s : Finset ι} (hs : s.Nonempty) (X : ι → Ω → α) :
+    IsCoInfoFunction (fun p : PMF Ω ↦ pmfCoInfoReal p s X) := by
+  classical
+  obtain ⟨m, Y, hm, _, hpmf⟩ := exists_rv_coInfoContent_eq_ideal (isAtomIdeal_coInfoContent s X)
+  refine ⟨m, fun i ↦ fiberVar (Y i), hm, ?_⟩
+  ext p
+  have huniv_ne : (Finset.univ : Finset (Fin m)).Nonempty :=
+    Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hm)
+  rw [pmfCoInfoReal_fiberVar p huniv_ne Y, hpmf p,
+    atomSetMeasure_coInfoContent_eq_pmfCoInfoReal p hs X]
+
+omit [DecidableEq Ω] in
+lemma isCoInfoFunction_atomSetMeasure_ideal {J : Finset (Finset Ω)} (hJ : IsAtomIdeal J) :
+    IsCoInfoFunction (fun p : PMF Ω ↦ atomSetMeasure (pmfWeight p) J) := by
+  classical
+  obtain ⟨m, Y, hm, _, hpmf⟩ := exists_rv_coInfoContent_eq_ideal hJ
+  refine ⟨m, fun i ↦ fiberVar (Y i), hm, ?_⟩
+  ext p
+  have huniv_ne : (Finset.univ : Finset (Fin m)).Nonempty :=
+    Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hm)
+  rw [pmfCoInfoReal_fiberVar p huniv_ne Y, hpmf p]
+
+/-- **Theorem 15** (`main.tex:340-347`): one-to-one correspondence
+between order ideals in $\Delta\Omega$ and co-information functionals on `PMF Ω`, mapping an
+ideal $J$ to $p \mapsto \mu_p(J)$. -/
+@[expose] noncomputable def idealEquivCoInfoFunction :
+    { J : Finset (Finset Ω) // IsAtomIdeal J } ≃ { f : PMF Ω → ℝ // IsCoInfoFunction f } where
+  toFun J := ⟨fun p ↦ atomSetMeasure (pmfWeight p) J.1,
+    isCoInfoFunction_atomSetMeasure_ideal J.2⟩
+  invFun f := by
+    classical
+    exact ⟨coInfoContent Finset.univ f.2.choose_spec.choose,
+      isAtomIdeal_coInfoContent Finset.univ f.2.choose_spec.choose⟩
+  left_inv J := by
+    classical
+    ext1
+    have hco := isCoInfoFunction_atomSetMeasure_ideal J.2
+    have hm := hco.choose_spec.choose_spec.1
+    have hfun := hco.choose_spec.choose_spec.2
+    have huniv_ne : (Finset.univ : Finset (Fin hco.choose)).Nonempty :=
+      Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hm)
+    refine (atomSetMeasure_eq_on_pmf_iff (isAtomIdeal_coInfoContent _ _).1 J.2.1).mp fun p ↦ ?_
+    rw [atomSetMeasure_coInfoContent_eq_pmfCoInfoReal p huniv_ne]
+    exact (congrFun hfun p).symm
+  right_inv f := by
+    classical
+    ext1; ext p; dsimp only
+    have hm := f.2.choose_spec.choose_spec.1
+    have hfun := f.2.choose_spec.choose_spec.2
+    have huniv_ne : (Finset.univ : Finset (Fin f.2.choose)).Nonempty :=
+      Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hm)
+    rw [atomSetMeasure_coInfoContent_eq_pmfCoInfoReal p huniv_ne]
+    exact (congrFun hfun p).symm
+
+@[simp] theorem idealEquivCoInfoFunction_apply
+    (J : { J : Finset (Finset Ω) // IsAtomIdeal J }) (p : PMF Ω) :
+    (idealEquivCoInfoFunction J : PMF Ω → ℝ) p = atomSetMeasure (pmfWeight p) J.1 := rfl
+
+/-- Predicate asserting that `f : PMF Ω → ℝ` is a **classical entropy expression without
+multiplicity** on $\Omega$: a $\mathbb{Z}$-linear combination $\sum_{j=1}^k c_j H_p(P_j)$ of
+partition entropies in which every atom $b \in \Delta\Omega$ has total multiplicity $0$ or $1$. -/
+@[expose] def IsMultFreeEntropyExpr (f : PMF Ω → ℝ) : Prop :=
+  ∃ (k : ℕ) (c : Fin k → ℤ) (P : Fin k → Ω → Finset Ω),
+    (∀ b ∈ deltaOmega Ω,
+      (∑ j : Fin k, if b ∈ varContent (P j) then c j else 0) = 0 ∨
+      (∑ j : Fin k, if b ∈ varContent (P j) then c j else 0) = 1) ∧
+    f = fun p ↦ ∑ j : Fin k, (c j : ℝ) * pmfShannonEntropyReal (p.map (P j))
+
+lemma isMultFreeEntropyExpr_def (f : PMF Ω → ℝ) :
+    IsMultFreeEntropyExpr f =
+      ∃ (k : ℕ) (c : Fin k → ℤ) (P : Fin k → Ω → Finset Ω),
+        (∀ b ∈ deltaOmega Ω,
+          (∑ j : Fin k, if b ∈ varContent (P j) then c j else 0) = 0 ∨
+          (∑ j : Fin k, if b ∈ varContent (P j) then c j else 0) = 1) ∧
+        f = fun p ↦ ∑ j : Fin k, (c j : ℝ) * pmfShannonEntropyReal (p.map (P j)) := rfl
+
+/-- Any $\mathbb{Z}$-linear combination of entropies of discrete variables `X j : Ω → α j`
+whose atom multiplicity on $\Delta\Omega$ lies in $\{0, 1\}$ satisfies `IsMultFreeEntropyExpr`. -/
+theorem isMultFreeEntropyExpr_of_vars {k : ℕ} {α : Fin k → Type*}
+    [∀ j, Fintype (α j)] [∀ j, DecidableEq (α j)]
+    (c : Fin k → ℤ) (X : ∀ j, Ω → α j)
+    (hmul : ∀ b ∈ deltaOmega Ω,
+      (∑ j : Fin k, if b ∈ varContent (X j) then c j else 0) = 0 ∨
+      (∑ j : Fin k, if b ∈ varContent (X j) then c j else 0) = 1) :
+    IsMultFreeEntropyExpr (fun p : PMF Ω ↦
+      ∑ j : Fin k, (c j : ℝ) * pmfShannonEntropyReal (p.map (X j))) := by
+  refine ⟨k, c, fun j ↦ fiberVar (X j), ?_, ?_⟩
+  · intro b hb; simpa only [varContent_fiberVar] using hmul b hb
+  · ext p; exact sum_congr rfl fun j _ ↦ by rw [pmfShannonEntropyReal_map_fiberVar]
+
+private def IsZLinCombContent (g : Finset Ω → ℤ) : Prop :=
+  ∃ (k : ℕ) (c : Fin k → ℤ) (P : Fin k → Ω → Finset Ω),
+    ∀ S ∈ deltaOmega Ω, g S = ∑ j : Fin k, if S ∈ varContent (P j) then c j else 0
+
+private lemma isZLinCombContent_sub {g₁ g₂ : Finset Ω → ℤ}
+    (h₁ : IsZLinCombContent g₁) (h₂ : IsZLinCombContent g₂) :
+    IsZLinCombContent (fun S ↦ g₁ S - g₂ S) := by
+  rcases h₁ with ⟨k₁, c₁, P₁, hg₁⟩; rcases h₂ with ⟨k₂, c₂, P₂, hg₂⟩
+  refine ⟨k₁ + k₂, Fin.addCases c₁ (fun j ↦ -c₂ j), Fin.addCases P₁ P₂, fun S hS ↦ ?_⟩
+  dsimp only; rw [Fin.sum_univ_add, hg₁ S hS, hg₂ S hS, sub_eq_add_neg, ← sum_neg_distrib]
+  congr 1
+  · exact sum_congr rfl fun j _ ↦ by simp [Fin.addCases_left]
+  · exact sum_congr rfl fun j _ ↦ by simp [Fin.addCases_right]; split_ifs <;> ring
+
+private lemma isZLinCombContent_add {g₁ g₂ : Finset Ω → ℤ}
+    (h₁ : IsZLinCombContent g₁) (h₂ : IsZLinCombContent g₂) :
+    IsZLinCombContent (fun S ↦ g₁ S + g₂ S) := by
+  rcases h₁ with ⟨k₁, c₁, P₁, hg₁⟩; rcases h₂ with ⟨k₂, c₂, P₂, hg₂⟩
+  refine ⟨k₁ + k₂, Fin.addCases c₁ c₂, Fin.addCases P₁ P₂, fun S hS ↦ ?_⟩
+  dsimp only; rw [Fin.sum_univ_add, hg₁ S hS, hg₂ S hS]
+  congr 1
+  · exact sum_congr rfl fun j _ ↦ by simp [Fin.addCases_left]
+  · exact sum_congr rfl fun j _ ↦ by simp [Fin.addCases_right]
+
+private lemma isZLinCombContent_zero : IsZLinCombContent (fun _ : Finset Ω ↦ (0 : ℤ)) :=
+  ⟨0, (Fin.elim0 : Fin 0 → ℤ), (Fin.elim0 : Fin 0 → Ω → Finset Ω), fun _ _ ↦ by simp⟩
+
+private lemma sum_powerset_neg_one_pow_card_int {ι : Type*} {t : Finset ι} (ht : t.Nonempty) :
+    ∑ T ∈ t.powerset, (-1 : ℤ) ^ T.card = 0 := by
+  rw [← Int.cast_inj (α := ℝ)]; push_cast; exact sum_powerset_neg_one_pow_card_real ht
+
+private lemma isZLinCombContent_ideal {J : Finset (Finset Ω)} (hJ : IsAtomIdeal J) :
+    IsZLinCombContent (fun S ↦ if S ∈ J then (1 : ℤ) else 0) := by
+  classical
+  obtain ⟨m, X, hm, hco, _⟩ := exists_rv_coInfoContent_eq_ideal hJ
+  let Tfin : Finset (Finset (Fin m)) :=
+    (Finset.univ : Finset (Fin m)).powerset.filter Finset.Nonempty
+  let e : Fin Tfin.card ≃ Tfin := (Fintype.equivFinOfCardEq (Fintype.card_coe Tfin)).symm
+  let c : Fin Tfin.card → ℤ := fun k ↦ (-1 : ℤ) ^ ((e k).1.card + 1)
+  let P : Fin Tfin.card → Ω → Finset Ω := fun k ↦ fiberVar (fun ω (j : (e k).1) ↦ X j.1 ω)
+  refine ⟨Tfin.card, c, P, fun S hS ↦ ?_⟩
+  have hsum : (∑ k : Fin Tfin.card, if S ∈ varContent (P k) then c k else 0) =
+      ∑ K ∈ Tfin, if S ∈ K.biUnion (fun j ↦ varContent (X j)) then
+        (-1 : ℤ) ^ (K.card + 1) else 0 := by
+    rw [← Finset.sum_coe_sort Tfin fun K ↦
+        if S ∈ K.biUnion (fun j ↦ varContent (X j)) then (-1 : ℤ) ^ (K.card + 1) else 0]
+    refine Fintype.sum_equiv e _ _ fun k ↦ ?_
+    simp only [c, P, varContent_fiberVar, tupleVarContent_eq_biUnion]
+  let A : Finset (Fin m) := Finset.univ.filter fun j ↦ S ∈ varContent (X j)
+  have hiff_K : ∀ K : Finset (Fin m),
+      (S ∈ K.biUnion fun j ↦ varContent (X j)) ↔ (K ∩ A).Nonempty := fun K ↦ by
+    simp only [mem_biUnion, Finset.Nonempty, mem_inter, A, mem_filter, mem_univ, true_and]
+  have hpow : (∑ K ∈ Tfin, if S ∈ K.biUnion (fun j ↦ varContent (X j)) then
+        (-1 : ℤ) ^ (K.card + 1) else 0) =
+      ∑ K ∈ (Finset.univ : Finset (Fin m)).powerset,
+        if (K ∩ A).Nonempty then (-1 : ℤ) ^ (K.card + 1) else 0 := by
+    rw [← sum_filter, ← sum_filter]; congr 1; ext K
+    simp only [Tfin, mem_filter, mem_powerset, subset_univ, true_and, hiff_K]
+    exact ⟨fun ⟨_, h⟩ ↦ h, fun ⟨j, hj⟩ ↦ ⟨⟨j, (mem_inter.mp hj).1⟩, ⟨j, hj⟩⟩⟩
+  have hsplit : (∑ K ∈ (Finset.univ : Finset (Fin m)).powerset,
+        if (K ∩ A).Nonempty then (-1 : ℤ) ^ (K.card + 1) else 0) =
+      (∑ K ∈ (Finset.univ : Finset (Fin m)).powerset, (-1 : ℤ) ^ (K.card + 1)) -
+        ∑ K ∈ (Finset.univ \ A).powerset, (-1 : ℤ) ^ (K.card + 1) := by
+    have hrew : (∑ K ∈ (Finset.univ : Finset (Fin m)).powerset,
+          if (K ∩ A).Nonempty then (-1 : ℤ) ^ (K.card + 1) else 0) =
+        (∑ K ∈ (Finset.univ : Finset (Fin m)).powerset, (-1 : ℤ) ^ (K.card + 1)) -
+          ∑ K ∈ (Finset.univ : Finset (Fin m)).powerset.filter (fun K ↦ ¬ (K ∩ A).Nonempty),
+            (-1 : ℤ) ^ (K.card + 1) := by
+      rw [sum_filter, ← sum_sub_distrib]
+      exact sum_congr rfl fun K _ ↦ by split_ifs <;> ring
+    rw [hrew]; congr 2; ext K
+    simp only [mem_filter, mem_powerset, subset_univ, true_and, subset_sdiff, disjoint_left,
+      not_nonempty_iff_eq_empty, eq_empty_iff_forall_notMem, mem_inter, not_and]
+  have huniv_ne : (Finset.univ : Finset (Fin m)).Nonempty :=
+    Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hm)
+  have hzero_all :
+      (∑ K ∈ (Finset.univ : Finset (Fin m)).powerset, (-1 : ℤ) ^ (K.card + 1)) = 0 := by
+    have h1 : (∑ K ∈ (Finset.univ : Finset (Fin m)).powerset, (-1 : ℤ) ^ (K.card + 1)) =
+        -∑ K ∈ (Finset.univ : Finset (Fin m)).powerset, (-1 : ℤ) ^ K.card := by
+      rw [← sum_neg_distrib]
+      exact sum_congr rfl fun K _ ↦ by rw [pow_succ, mul_neg_one]
+    rw [h1, sum_powerset_neg_one_pow_card_int huniv_ne, neg_zero]
+  have hneg : -(∑ K ∈ (Finset.univ \ A).powerset, (-1 : ℤ) ^ (K.card + 1)) =
+      ∑ K ∈ (Finset.univ \ A).powerset, (-1 : ℤ) ^ K.card := by
+    rw [← sum_neg_distrib]
+    exact sum_congr rfl fun K _ ↦ by rw [pow_succ, mul_neg_one, neg_neg]
+  rw [hsum, hpow, hsplit, hzero_all, zero_sub, hneg]
+  have hJ_iff : S ∈ J ↔ (Finset.univ \ A) = ∅ := by
+    rw [← hco, mem_coInfoContent, sdiff_eq_empty_iff_subset]
+    simp only [hS, true_and, subset_iff, mem_univ, forall_true_left, A, mem_filter]
+  by_cases hRem : (Finset.univ \ A).Nonempty
+  · have hnJ : S ∉ J := fun h ↦ hRem.ne_empty (hJ_iff.mp h)
+    simp [hnJ, sum_powerset_neg_one_pow_card_int hRem]
+  · rw [not_nonempty_iff_eq_empty] at hRem
+    simp [hJ_iff.mpr hRem, hRem]
+
+private lemma isZLinCombContent_singleton {b : Finset Ω} (hb : b ∈ deltaOmega Ω) :
+    IsZLinCombContent (fun S ↦ if S ∈ ({b} : Finset (Finset Ω)) then (1 : ℤ) else 0) := by
+  let upper := (Finset.univ.filter (· ∉ b)).biUnion fun ω ↦ idealGen {insert ω b}
+  have hupper_eq : upper = idealGen ((Finset.univ.filter (· ∉ b)).image fun ω ↦ insert ω b) := by
+    ext T
+    simp only [upper, mem_biUnion, mem_image, mem_filter, mem_univ, true_and, mem_idealGen,
+      mem_singleton]
+    exact ⟨fun ⟨ω, hω, hTd, g, hgb, hgT⟩ ↦ ⟨hTd, insert ω b, ⟨ω, hω, rfl⟩, hgb ▸ hgT⟩,
+      fun ⟨hTd, _, ⟨ω, hω, rfl⟩, hgT⟩ ↦ ⟨ω, hω, hTd, insert ω b, rfl, hgT⟩⟩
+  have hsub : upper ⊆ idealGen {b} := by
+    intro T hT; rcases mem_biUnion.mp hT with ⟨ω, _, hTω⟩
+    rcases mem_idealGen.mp hTω with ⟨hTd, g, hg, hgT⟩; rw [mem_singleton] at hg; subst hg
+    exact mem_idealGen.mpr ⟨hTd, b, mem_singleton_self b, (subset_insert ω b).trans hgT⟩
+  obtain ⟨k, c, P, hg⟩ := isZLinCombContent_sub (isZLinCombContent_ideal (isAtomIdeal_idealGen {b}))
+    (isZLinCombContent_ideal (hupper_eq ▸ isAtomIdeal_idealGen _))
+  refine ⟨k, c, P, fun S hS ↦ ?_⟩
+  rw [← hg S hS]
+  have hmem : S ∈ ({b} : Finset (Finset Ω)) ↔ S ∈ idealGen {b} ∧ S ∉ upper := by
+    conv_lhs => rw [← singleton_atom_eq_sdiff_ideals hb]
+    rw [mem_sdiff]
+  by_cases hS2 : S ∈ upper
+  · have hS1 : S ∈ idealGen {b} := hsub hS2
+    simp [hmem, hS1, hS2]
+  · by_cases hS1 : S ∈ idealGen {b} <;> simp [hmem, hS1, hS2]
+
+private lemma isZLinCombContent_subset {W : Finset (Finset Ω)} (hW : W ⊆ deltaOmega Ω) :
+    IsZLinCombContent (fun S ↦ if S ∈ W then (1 : ℤ) else 0) := by
+  classical
+  induction W using Finset.induction_on with
+  | empty => simpa only [Finset.notMem_empty, ite_false] using isZLinCombContent_zero
+  | @insert b W hbW ih =>
+      have hb : b ∈ deltaOmega Ω := hW (mem_insert_self b W)
+      have hW' : W ⊆ deltaOmega Ω := (subset_insert b W).trans hW
+      obtain ⟨k, c, P, hg⟩ := isZLinCombContent_add (isZLinCombContent_singleton hb) (ih hW')
+      refine ⟨k, c, P, fun S hS ↦ ?_⟩
+      rw [← hg S hS]
+      by_cases hSb : S = b
+      · subst hSb; simp [hbW]
+      · simp [hSb]
+
+private lemma atomSetMeasure_eq_zLinComb_entropy {W : Finset (Finset Ω)} (hW : W ⊆ deltaOmega Ω)
+    {k : ℕ} {c : Fin k → ℤ} {P : Fin k → Ω → Finset Ω}
+    (hc : ∀ b ∈ deltaOmega Ω,
+      (if b ∈ W then (1 : ℤ) else 0) = ∑ j : Fin k, if b ∈ varContent (P j) then c j else 0)
+    (p : PMF Ω) :
+    atomSetMeasure (pmfWeight p) W =
+      ∑ j : Fin k, (c j : ℝ) * pmfShannonEntropyReal (p.map (P j)) := by
+  calc atomSetMeasure (pmfWeight p) W
+      = ∑ b ∈ deltaOmega Ω, (if b ∈ W then (1 : ℝ) else 0) * interiorLoss (pmfWeight p) b := by
+        rw [atomSetMeasure_def]; exact sum_subset_eq_sum_ite_mul hW _
+    _ = ∑ b ∈ deltaOmega Ω,
+          ((∑ j : Fin k, if b ∈ varContent (P j) then c j else 0 : ℤ) : ℝ) *
+            interiorLoss (pmfWeight p) b := by
+        refine sum_congr rfl fun b hb ↦ ?_
+        have hcb := congrArg (Int.cast (R := ℝ)) (hc b hb)
+        rw [← hcb]; by_cases hbW : b ∈ W <;> simp [hbW]
+    _ = ∑ j : Fin k, (c j : ℝ) *
+          ∑ b ∈ deltaOmega Ω,
+            (if b ∈ varContent (P j) then (1 : ℝ) else 0) * interiorLoss (pmfWeight p) b := by
+        push_cast; simp_rw [sum_mul]; rw [sum_comm]
+        refine sum_congr rfl fun j _ ↦ ?_
+        rw [mul_sum]; exact sum_congr rfl fun b _ ↦ by split_ifs <;> ring
+    _ = ∑ j : Fin k, (c j : ℝ) * pmfShannonEntropyReal (p.map (P j)) :=
+        sum_congr rfl fun j _ ↦ by
+          rw [← atomSetMeasure_varContent_eq_pmfShannonEntropyReal p (P j), atomSetMeasure_def,
+            sum_subset_eq_sum_ite_mul (isAtomIdeal_varContent (P j)).1]
+
+lemma atomSetMeasure_filter_eq_zLinComb_entropy {k : ℕ} {c : Fin k → ℤ}
+    {P : Fin k → Ω → Finset Ω}
+    (hmul : ∀ b ∈ deltaOmega Ω,
+      (∑ j : Fin k, if b ∈ varContent (P j) then c j else 0) = 0 ∨
+      (∑ j : Fin k, if b ∈ varContent (P j) then c j else 0) = 1)
+    (p : PMF Ω) :
+    atomSetMeasure (pmfWeight p)
+        ((deltaOmega Ω).filter fun b ↦
+          (∑ j : Fin k, if b ∈ varContent (P j) then c j else 0) = 1) =
+      ∑ j : Fin k, (c j : ℝ) * pmfShannonEntropyReal (p.map (P j)) := by
+  refine atomSetMeasure_eq_zLinComb_entropy (filter_subset _ _) (fun b hb ↦ ?_) p
+  rcases hmul b hb with h0 | h1
+  · simp only [mem_filter, hb, true_and, h0]; decide
+  · simp only [mem_filter, hb, true_and, h1]; decide
+
+lemma isMultFreeEntropyExpr_atomSetMeasure {W : Finset (Finset Ω)} (hW : W ⊆ deltaOmega Ω) :
+    IsMultFreeEntropyExpr (fun p : PMF Ω ↦ atomSetMeasure (pmfWeight p) W) := by
+  obtain ⟨k, c, P, hc⟩ := isZLinCombContent_subset hW
+  refine ⟨k, c, P, fun b hb ↦ ?_, ?_⟩
+  · rw [← hc b hb]; by_cases hbW : b ∈ W <;> simp [hbW]
+  · ext p; exact atomSetMeasure_eq_zLinComb_entropy hW hc p
+
+/-- **Corollary 16** (`main.tex:351-362`): one-to-one correspondence
+between subsets $W \subseteq \Delta\Omega$ and classical entropy expressions without multiplicity
+on $\Omega$, mapping $W$ to $p \mapsto \mu_p(W)$. -/
+@[expose] noncomputable def powersetDeltaOmegaEquivMultFreeEntropyExpr :
+    { W : Finset (Finset Ω) // W ⊆ deltaOmega Ω } ≃
+      { f : PMF Ω → ℝ // IsMultFreeEntropyExpr f } where
+  toFun W := ⟨fun p ↦ atomSetMeasure (pmfWeight p) W.1, isMultFreeEntropyExpr_atomSetMeasure W.2⟩
+  invFun f := by
+    classical
+    let k := f.2.choose
+    let c := f.2.choose_spec.choose
+    let P := f.2.choose_spec.choose_spec.choose
+    exact ⟨(deltaOmega Ω).filter fun b ↦
+        (∑ j : Fin k, if b ∈ varContent (P j) then c j else 0) = 1,
+      filter_subset _ _⟩
+  left_inv W := by
+    classical
+    ext1
+    have hmf := isMultFreeEntropyExpr_atomSetMeasure W.2
+    have hmul := hmf.choose_spec.choose_spec.choose_spec.1
+    have hfun := hmf.choose_spec.choose_spec.choose_spec.2
+    refine (atomSetMeasure_eq_on_pmf_iff (filter_subset _ _) W.2).mp fun p ↦ ?_
+    rw [atomSetMeasure_filter_eq_zLinComb_entropy hmul p]
+    exact (congrFun hfun p).symm
+  right_inv f := by
+    classical
+    ext1; ext p
+    have hmul := f.2.choose_spec.choose_spec.choose_spec.1
+    have hfun := f.2.choose_spec.choose_spec.choose_spec.2
+    rw [congrFun hfun p]
+    exact atomSetMeasure_filter_eq_zLinComb_entropy hmul p
+
+@[simp] theorem powersetDeltaOmegaEquivMultFreeEntropyExpr_apply
+    (W : { W : Finset (Finset Ω) // W ⊆ deltaOmega Ω }) (p : PMF Ω) :
+    (powersetDeltaOmegaEquivMultFreeEntropyExpr W : PMF Ω → ℝ) p =
+      atomSetMeasure (pmfWeight p) W.1 := rfl
+
+/-- **Corollary 17** (`main.tex:370-373`): for a nonempty finite
+outcome space $\Omega$, the cardinality of the set of multiplicity-free classical entropy
+expressions on $\Omega$ is $2^{2^{|\Omega|} - |\Omega| - 1}$. -/
+theorem natCard_multFreeEntropyExpr [Nonempty Ω] :
+    Nat.card { f : PMF Ω → ℝ // IsMultFreeEntropyExpr f } =
+      2 ^ (2 ^ Fintype.card Ω - Fintype.card Ω - 1) := by
+  classical
+  let eSub : { W : Finset (Finset Ω) // W ⊆ deltaOmega Ω } ≃ (deltaOmega Ω).powerset :=
+    { toFun := fun W ↦ ⟨W.1, mem_powerset.mpr W.2⟩
+      invFun := fun W ↦ ⟨W.1, mem_powerset.mp W.2⟩
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl }
+  rw [Nat.card_congr powersetDeltaOmegaEquivMultFreeEntropyExpr.symm, Nat.card_congr eSub,
+    Nat.card_eq_fintype_card, Fintype.card_coe, card_powerset_deltaOmega]
 
 end CoInfoRealizationAndBasis
 

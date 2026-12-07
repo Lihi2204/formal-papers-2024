@@ -1,5 +1,7 @@
 # An information-geometric approach for network decomposition using the q-state Potts model
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Alexandre L. M. Levada, *An information-geometric approach for network decomposition using the q-state Potts model* (`arXiv:2406.17144v1`).
 
 ## Formalization Notes

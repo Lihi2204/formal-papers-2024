@@ -1,5 +1,7 @@
 # Functional Tilings and the Coven–Meyerowitz Tiling Conditions (`arXiv:2411.03854`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gergely Kiss, Itay Londner, Máté Matolcsi, and Gábor Somlai,
 *Functional Tilings and the Coven-Meyerowitz Tiling Conditions* (`arXiv:2411.03854`,
 *Discrete Analysis* 2025:18, DOI: `10.19086/da.144131`, published 15 September 2025).
@@ -13,7 +15,7 @@ infrastructure from `Mathlib`, `TauCeti`, and `PaperLib`.
 - **Title**: *Functional tilings and the Coven-Meyerowitz tiling conditions*
 - **Author(s)**: Gergely Kiss, Itay Londner, Máté Matolcsi, Gábor Somlai
 - **Copyright**: Copyright © 2025 Gergely Kiss, Itay Londner, Máté Matolcsi, Gábor Somlai (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.03854 (`arXiv:2411.03854`, *Discrete Analysis* 2025:18, DOI: `10.19086/da.144131`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2411.03854 (`arXiv:2411.03854v3`, *Discrete Analysis* 2025:18, DOI: `10.19086/da.144131`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

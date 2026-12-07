@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hristina Topalova and Nadia Zlateva, "Generic continuity of the perturbed minima of certain
-parametric optimization problems", arXiv:2410.09526 (v1), https://arxiv.org/abs/2410.09526v1.
+parametric optimization problems", arXiv:2410.09526 (v2), https://arxiv.org/abs/2410.09526v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ Epi-continuity diameter control, $G_\delta$ structure of the strong-minimum atta
 continuity of the parametric value function, sequential characterization of uniform epi-continuity,
 and stability of uniform epi-continuity under bounded uniformly continuous perturbations following
 Hristina Topalova and Nadia Zlateva, *Generic continuity of the perturbed minima of certain
-parametric optimization problems* (`arXiv:2410.09526v1`):
+parametric optimization problems* (`arXiv:2410.09526v2`):
 
 - Closed-ball localization and factor-of-five extended-diameter and metric-diameter stability of
   `ε`-argmin sets `Ω_{h_q}(δ)` for uniformly epi-continuous proper bounded-below families.

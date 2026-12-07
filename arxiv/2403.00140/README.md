@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2403.00140v1`
+# Formalization of `arXiv:2403.00140v4`
 
-Lean 4 formalization of Polina Arsenteva, Mohamed Amine Benadjaoud, and Hervé Cardot, *"Bootstrap inference for linear regression between variables that are never jointly observed: application in in vivo experiments"*, `arXiv:2403.00140v1` (`Vivo_LR_11-24.tex`), checked under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Polina Arsenteva, Mohamed Amine Benadjaoud, and Hervé Cardot, *"Bootstrap inference for linear regression between variables that are never jointly observed: application in in vivo experiments"*, `arXiv:2403.00140v4` (`Vivo_LR_11-24.tex`), checked under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
 ## Scope & Formalized Results
 
-All mathematical definitions, constructions, lemmas, propositions, theorems, and proofs from Sections 2–6 and Appendix A of `arXiv:2403.00140v1` are formalized inside `namespace Papers.arxiv_2403_00140`:
+All mathematical definitions, constructions, lemmas, propositions, theorems, and proofs from Sections 2–6 and Appendix A of `arXiv:2403.00140v4` are formalized inside `namespace Papers.arxiv_2403_00140`:
 
 - **Section 2 (Grouped Linear Model & Identification)**: `IsGroupedLinearModel`, augmented design rank condition $\mathbf{H}_1$ (`HasFullDesignRank`), unconditional and weighted moment identification (Lemma 2.1), and exact total-covariance decomposition across groups.
 - **Section 3 (Estimators & Optimal-Transport Objective)**: Bures–Wasserstein derivation of `otLoss`, optimal-transport identifiability over $\{\boldsymbol{\theta} \mid \sigma^2 \ge 0\}$ (Lemma 2.2), weighted least-squares moment maps (Equations (5) and (6)), uniform-weights reduction, and existence of independent two-cohort probability spaces (`exists_isTwoCohortSample`).
@@ -63,7 +65,7 @@ For statement-level discrepancies identified in the preprint together with prove
 - **Title**: Bootstrap inference for linear regression between variables that are never jointly observed: application in in vivo experiments
 - **Authors / Creators**: Polina Arsenteva, Mohamed Amine Benadjaoud, Hervé Cardot
 - **Retained Copyright**: Original paper copyright (c) 2025 the author(s)
-- **Source Preprint**: `arXiv:2403.00140v1` (<https://arxiv.org/abs/2403.00140>)
+- **Source Preprint**: `arXiv:2403.00140v4` (<https://arxiv.org/abs/2403.00140>)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Warranty Disclaimer**: Provided as-is without warranties of any kind (see CC BY 4.0 Section 5 at <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Adaptation Notice**: This Lean 4 formalization and accompanying documentation constitute an adapted work (AI-generated Lean 4 translation) based on the original arXiv preprint; mathematical definitions, theorem statements, and proofs have been formalized in Lean 4, with statement-level hypothesis repairs and counterexamples documented in [Formalization Notes](#formalization-notes).
@@ -71,32 +73,32 @@ For statement-level discrepancies identified in the preprint together with prove
 
 ## Formalization Notes
 
-This section records statement-level discrepancies identified in Polina Arsenteva, Mohamed Amine Benadjaoud, and Hervé Cardot, *"Bootstrap inference for linear regression between variables that are never jointly observed: application in in vivo experiments"*, `arXiv:2403.00140v1` (`Vivo_LR_11-24.tex`), together with genuine-carrier counterexamples and sharp repaired theorems proved in `Papers/arxiv_2403_00140/` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This section records statement-level discrepancies identified in Polina Arsenteva, Mohamed Amine Benadjaoud, and Hervé Cardot, *"Bootstrap inference for linear regression between variables that are never jointly observed: application in in vivo experiments"*, `arXiv:2403.00140v4` (`Vivo_LR_11-24.tex`), together with genuine-carrier counterexamples and sharp repaired theorems proved in `Papers/arxiv_2403_00140/` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Unconditional vs. Within-Group Covariate Covariance in Lemma 2.1
 
-- **Source reference**: `Vivo_LR_11-24.tex:147-153` (`arXiv:2403.00140v1`).
+- **Source reference**: `Vivo_LR_11-24.tex:147-153` (`arXiv:2403.00140v4`).
 - **Discrepancy**: The residual variance identification identity $\sigma_\epsilon^2 = \sigma_Y^2 - \boldsymbol{\beta}_{-0}^\top \boldsymbol{\Gamma}_X \boldsymbol{\beta}_{-0}$ requires the unconditional covariance matrix $\boldsymbol{\Gamma}_X = \mathrm{Cov}(\mathbf{X})$, which decomposes as the weighted within-group covariance sum $\sum_{k=1}^K p_k \mathrm{Cov}(\mathbf{X} \mid G = k)$ plus the between-group covariance of the conditional means $\boldsymbol{\mu}_X^k$. Substituting the within-group average alone omits the between-group variance contribution whenever the group means differ.
 - **Counterexample**: `Papers.arxiv_2403_00140.exists_mm_ident_withinGroupCov_counterexample` (`Papers/arxiv_2403_00140/MomentCounterexamples.lean`) constructs a two-group model (`X | G = k` constant at `![0, 1]`, `β = (1, 2)`, Rademacher `ε`) satisfying all standing model, second-moment, and full-rank assumptions where `Var[ε; P] = 1` agrees with `sigmaSqFromMoments (Var[Y; P]) (TauCeti.covMatrix (P.map X)) β` while the within-group average gives `Var[Y; P] = 2 ≠ 1`.
 - **Repaired theorems**: `Papers.arxiv_2403_00140.mm_ident_sigmaSq` and `Papers.arxiv_2403_00140.covMatrix_eq_sum_groupProb_condCovX_add_between` (`Papers/arxiv_2403_00140/Identification.lean`).
 
 ### 2. Asymptotically Matched Cohort Shares in Lemma 4.1
 
-- **Source reference**: `Vivo_LR_11-24.tex:238-241, 571-573` (`arXiv:2403.00140v1`).
+- **Source reference**: `Vivo_LR_11-24.tex:238-241, 571-573` (`arXiv:2403.00140v4`).
 - **Discrepancy**: While the regression coefficient estimator `momentBetaEst` is consistent whenever `Integrable X P` and `minSampleSize (nx m) (ny m) → ∞`, the pooled estimators `pooledSampleVarY` and `pooledSampleCovX` weight the group means and covariances by the cohort empirical weights `cohortWeights (ny m)` and `cohortWeights (nx m)` respectively. Consequently, consistency in probability of `momentSigmaSqEst` fails unless the empirical cohort proportions agree asymptotically across the two cohorts.
 - **Counterexample**: `Papers.arxiv_2403_00140.exists_mm_consist_mismatched_proportions_counterexample` (`Papers/arxiv_2403_00140/MomentCounterexamples.lean`) takes `nx m = ![3 * (m + 1), m + 1]` and `ny m = ![m + 1, m + 1]` with `minSampleSize → ∞`, where `momentSigmaSqEst` converges a.s. to `2 ≠ 1 = Var[ε; P]`.
 - **Repaired theorems**: `Papers.arxiv_2403_00140.mm_consist_beta` (without matched cohort shares), `Papers.arxiv_2403_00140.mm_consist_sigmaSq`, `Papers.arxiv_2403_00140.mm_consist` (requiring `∀ k, Tendsto (fun m ↦ cohortWeights (nx m) k - cohortWeights (ny m) k) atTop (𝓝 0)`), and `Papers.arxiv_2403_00140.mm_consist_equal` (`Papers/arxiv_2403_00140/MomentAsymptotics.lean`).
 
 ### 3. Converging Asymptotic Proportions vs. Bounded Ratios in Remark 4.1 (Equation (8))
 
-- **Source reference**: `Vivo_LR_11-24.tex:261-268` (`arXiv:2403.00140v1`).
+- **Source reference**: `Vivo_LR_11-24.tex:261-268` (`arXiv:2403.00140v4`).
 - **Discrepancy**: Requiring only that sample-size ratios to `minSampleSize` stay uniformly bounded (`c ≤ nx m k / minSampleSize ≤ C` and `c ≤ ny m k / minSampleSize ≤ C`) permits sample-size sequences whose relative group or cohort shares oscillate indefinitely between two distinct regimes, preventing convergence to a single Gaussian limit distribution.
 - **Counterexample**: `Papers.arxiv_2403_00140.exists_sampling_rate_oscillating_counterexample` (`Papers/arxiv_2403_00140/MomentCounterexamples.lean`) sets `nx m = ![m + 1, m + 1]` and `ny m = if Even m then ![m + 1, m + 1] else ![2 * (m + 1), 2 * (m + 1)]`, keeping all ratios in `[1, 2]` while the normalized slope converges to $\mathcal{N}(0, 2)$ along even indices and $\mathcal{N}(0, 1)$ along odd indices.
 - **Repaired theorems**: Under converging asymptotic rates `nx m k / (m + 1) → rx k > 0` and `ny m k / (m + 1) → ry k > 0`, `Papers.arxiv_2403_00140.sampling_rate_bounds_of_samplingRates` recovers the bounded-ratio condition and `Papers.arxiv_2403_00140.momentBetaEst_tendstoInDistribution_of_samplingRates` establishes multivariate Gaussian asymptotic normality (`Papers/arxiv_2403_00140/MomentAsymptotics.lean`).
 
 ### 4. Finite Fourth Moment of $Y$ and Interiority of $\boldsymbol{\theta}_0$ in Proposition 4.2
 
-- **Source reference**: `Vivo_LR_11-24.tex:272-282, 660-762` (`arXiv:2403.00140v1`).
+- **Source reference**: `Vivo_LR_11-24.tex:272-282, 660-762` (`arXiv:2403.00140v4`).
 - **Discrepancies**:
   1. **Missing response fourth moment (`MemLp Y 4 P`)**: Assuming finite fourth moments of $\mathbf{X}$ (`MemLp X 4 P`) together with `MemLp Y 2 P` does not ensure finite fourth moments of $Y$ or $\epsilon$, which are required for the score CLT on `sampleGroupVarY` and `sampleGroupStdY`.
   2. **Missing parameter interiority (`joinParam β (Var[ε; P]) ∈ interior Θ`)**: Minimizing `otEmpiricalLoss` over a compact set $\Theta \subseteq \{\boldsymbol{\theta} \mid \sigma^2 \ge 0\}$ when $(\boldsymbol{\beta}, \sigma_\epsilon^2)$ lies on $\partial\Theta$ produces truncated/half-normal boundary behavior rather than an unconstrained interior Gaussian expansion (and when $\sigma_\epsilon^2 = 0$, interiority fails inside $\{\boldsymbol{\theta} \mid \sigma^2 \ge 0\}$).
@@ -107,7 +109,7 @@ This section records statement-level discrepancies identified in Polina Arsentev
 
 ### 5. Variance Non-Degeneracy and Conditional Fourth-Moment Variation in Propositions 6.1 and 6.2
 
-- **Source reference**: `Vivo_LR_11-24.tex:317-338, 805-893` (`arXiv:2403.00140v1`).
+- **Source reference**: `Vivo_LR_11-24.tex:317-338, 805-893` (`arXiv:2403.00140v4`).
 - **Discrepancies**:
   1. **Noise variance non-degeneracy (`0 < Var[ε; P]`)**: Both multivariate Kolmogorov consistency (comparing to a non-degenerate continuous Gaussian limit CDF) and $(1 - \alpha)$ percentile confidence interval coverage require `0 < Var[ε; P]`. When `Var[ε; P] = 0` and `slopeVec β = 0`, all standing moment, rank, and sampling assumptions can hold while percentile intervals collapse to degenerate point masses with coverage probability `1 ≠ 1 - α`.
   2. **Conditional fourth-moment variation for $\sigma_\epsilon^2$ in Proposition 6.2**: Under the standing hypotheses of `prop_ot_asympt_norm` (`MemLp X 4 P`, `MemLp Y 4 P`, `0 < Var[ε; P]`, `joinParam β (Var[ε; P]) ∈ interior Θ`), the $(d + 1)$-dimensional regression block `β` always has strictly positive asymptotic diagonal variances (`otAsympCov_castSucc_pos`), yielding $(d + 1)$-dimensional Kolmogorov consistency and $(1 - \alpha)$ percentile CIs for all coordinates of `β`. However, the `(Fin.last (d + 1), Fin.last (d + 1))` entry of `otAsympCov` vanishes whenever `(Y - condMeanY P Y G k)^2` has zero conditional variance in every group `k` (e.g., two-point symmetric errors with zero within-group covariate variation along `slopeVec β`), causing discrete bootstrap fluctuations that break joint $(d + 2)$-dimensional Kolmogorov consistency.

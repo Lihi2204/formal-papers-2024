@@ -1,5 +1,7 @@
 # Convergence of Splitting Methods on Rotating Grids for the Magnetized Vlasov Equation (`arXiv:2406.09941`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization under standard Lean axioms of the mathematical
 definitions, coordinate transformations, splitting propagators, local and global convergence bounds,
 semi-Lagrangian solver algorithms, interpolation formulas, and analytical benchmark solutions of
@@ -128,7 +130,7 @@ intended Euclidean phase-space carriers, and all four have corresponding amended
 - **Title**: *Convergence of Splitting Methods on Rotating Grids for the Magnetized Vlasov Equation*
 - **Author(s)**: Nils Schild, Mario Räth, Klaus Hallatschek, Katharina Kormann
 - **Copyright**: Copyright © 2025 Nils Schild, Mario Räth, Klaus Hallatschek, Katharina Kormann (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.09941 (`arXiv:2406.09941`); DOI: https://doi.org/10.1137/24m1659327; *SIAM Journal on Scientific Computing*
+- **Source**: https://arxiv.org/abs/2406.09941 (`arXiv:2406.09941v1`); DOI: https://doi.org/10.1137/24m1659327; *SIAM Journal on Scientific Computing*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

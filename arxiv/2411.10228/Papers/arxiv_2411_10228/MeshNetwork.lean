@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siddhartha Kumar, Mohammad Hossein
    Moghaddam, Andreas Wolfgang, Tommy Svensson, "Path Assignment in Mesh Networks at the Edge of
-   Wireless Networks", arXiv:2411.10228 (v1), https://arxiv.org/abs/2411.10228v1. Original paper
+   Wireless Networks", arXiv:2411.10228 (v2), https://arxiv.org/abs/2411.10228v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ bounded-hop core-reaching paths, directional millimeter-wave propagation and co-
 interference on `EuclideanSpace ℝ (Fin 2)`, link SNIR (Equation (1)), bottleneck path cost
 (Equation (2)), optimal user path selection (Equation (3)), and the concrete Figure 1 mesh network
 from Sections II, II-A, and II-B of Kumar, Moghaddam, Wolfgang, and Svensson,
-*Path Assignment in Mesh Networks at the Edge of Wireless Networks* (`arXiv:2411.10228v1`).
+*Path Assignment in Mesh Networks at the Edge of Wireless Networks* (`arXiv:2411.10228v2`).
 
 ## Main declarations
 

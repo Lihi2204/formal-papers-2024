@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin A. Rybakov, "Spectral
-   Representation and Simulation of Fractional Brownian Motion", arXiv:2412.12207 (v1),
+   Representation and Simulation of Fractional Brownian Motion", arXiv:2412.12207 (v2),
    https://arxiv.org/abs/2412.12207, DOI: https://doi.org/10.3390/computation13010019. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ Formalizes the general-basis Hilbert-space spectral calculus of Section 3 (`\lab
 Propositions 4 and 6 and Remark 3 of Section 6 (`\label{secSpOper}`), and the Appendix closed-form
 $L^2(\mathbb{T}^2)$ norm formula for the fractional Brownian motion covariance kernel $R_H$ in
 Konstantin A. Rybakov, *Spectral Representation and Simulation of Fractional Brownian Motion*
-(`arXiv:2412.12207v1`, *Computation* 2025, 13(1), 19). All results are proved under standard Lean
+(`arXiv:2412.12207v2`, *Computation* 2025, 13(1), 19). All results are proved under standard Lean
 axioms.
 
 ## Main declarations
@@ -45,7 +45,7 @@ axioms.
 
 ## Source correspondence
 
-`Rybakov_arXiv_v2.tex` (`arXiv:2412.12207v1`):
+`Rybakov_arXiv_v2.tex` (`arXiv:2412.12207v2`):
 * Section 3 (`\label{secSpBasic}`): `\label{eqDefOperHS}`, `\label{eqSpOper1}`,
   `\label{eqSpOper2}`.
 * Section 6 (`\label{secSpOper}`): Remark 3 (`\label{remSpAOper1}`), Proposition 4

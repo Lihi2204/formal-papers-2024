@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Golsa Ghiaasi, Bruno
    Clerckx, "Localized and Distributed Beyond Diagonal Reconfigurable Intelligent Surfaces with
-   Lossy Interconnections: Modeling and Optimization", arXiv:2402.05881 (v1),
-   https://arxiv.org/abs/2402.05881v1. Original paper copyright (c) 2024 the author(s), licensed
+   Lossy Interconnections: Modeling and Optimization", arXiv:2402.05881 (v2),
+   https://arxiv.org/abs/2402.05881v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Topology.Algebra.Order.Field
 This module formalizes the auxiliary-variable reformulation, circle-semicircle locus, passivity
 contraction, tunable-reactance recovery, and lossless limits of Section VI-B
 (`\label{sec:optimization}`, `\eqref{eq:Anm}`–`\eqref{eq:p3-lossy-c}`) of Nerini, Ghiaasi, and
-Clerckx (`arXiv:2402.05881v1`) under standard Lean axioms.
+Clerckx (`arXiv:2402.05881v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ Clerckx (`arXiv:2402.05881v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2402.05881v1`):
+- `main.tex` (`arXiv:2402.05881v2`):
   - Section VI-B lossy reformulation (`\eqref{eq:Anm}`–`\eqref{eq:p3-lossy-c}`):
     `auxiliaryOffDiagAdmittance`, `exists_auxiliary_im_eq`, `auxiliaryBranchAdmittance`,
     `auxiliaryAdmittance`, `auxiliaryOffDiagAdmittance_circle`, `auxiliaryOffDiagAdmittance_bounds`,

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haim Bar, Vladimir Pozdnyakov, "High
-   Dimensional Space Oddity", arXiv:2409.13046 (v1), https://arxiv.org/abs/2409.13046. Original
+   Dimensional Space Oddity", arXiv:2409.13046 (v2), https://arxiv.org/abs/2409.13046. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,12 +24,12 @@ import TauCeti.Probability.Distributions.Chi.Gaussian
 import TauCeti.Probability.Distributions.Chi.Moments
 
 /-!
-# Asymptotic Normality of Sample-Sum Ratios and Half-Normal Moments for `arXiv:2409.13046v1`
+# Asymptotic Normality of Sample-Sum Ratios and Half-Normal Moments for `arXiv:2409.13046v2`
 
 This module formalizes the probabilistic limit theory for the ratio $s^2 / (n t)$ where
 $s = \sum_{i=1}^n X_i$ and $t = \sum_{i=1}^n X_i^2$, together with the moments and limit laws of
 i.i.d. half-normal sequences, from Section 5 of Bar and Pozdnyakov, *High Dimensional Space
-Oddity* (`arXiv:2409.13046v1`), under standard Lean axioms.
+Oddity* (`arXiv:2409.13046v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -79,7 +79,7 @@ Oddity* (`arXiv:2409.13046v1`), under standard Lean axioms.
 
 ## Formalization Notes
 
-* In `SpaceOddity.tex` line 312 (`arXiv:2409.13046v1`), the parenthetical remark states
+* In `SpaceOddity.tex` line 312 (`arXiv:2409.13046v2`), the parenthetical remark states
   $s \le n t$ for $s = \sum_{i=1}^n X_i$ and $t = \sum_{i=1}^n X_i^2$. The universally valid
   Cauchy–Schwarz inequality used for $n - s^2/t \ge 0$ is $s^2 \le n t$
   (`sq_sum_range_le_mul_sum_sq`), whereas the unsquared inequality $s \le n t$ fails for positive

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qian Zhang, Mingjie Shao, Tong Zhang,
    Gaojie Chen, Ju Liu, P. C. Ching, "An Efficient Sum-Rate Maximization Algorithm for Fluid
-   Antenna-Assisted ISAC System", arXiv:2405.06516 (v1), https://arxiv.org/abs/2405.06516.
+   Antenna-Assisted ISAC System", arXiv:2405.06516 (v3), https://arxiv.org/abs/2405.06516.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -28,34 +28,36 @@ import Mathlib.Tactic.Ring
 Formalization of Section III, Section III-A, and Appendix A from
 Qian Zhang, Mingjie Shao, Tong Zhang, Gaojie Chen, Ju Liu, and P. C. Ching,
 *An Efficient Sum-Rate Maximization Algorithm for Fluid Antenna-Assisted ISAC System*,
-`arXiv:2405.06516v1`.
+`arXiv:2405.06516v3`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2405.06516».wmmseObj`, `Papers.«arxiv-2405.06516».wmmseOptU`, and
-  `Papers.«arxiv-2405.06516».wmmseOptRho`: WMMSE surrogate objective and closed-form updates
+- `Papers.arxiv_2405_06516.wmmseObj`, `Papers.arxiv_2405_06516.wmmseOptU`, and
+  `Papers.arxiv_2405_06516.wmmseOptRho`: WMMSE surrogate objective and closed-form updates
   (Eqs. (6)–(7d) and unnumbered closed-form updates at `CL2024_FA.tex:195-200`).
-- `Papers.«arxiv-2405.06516».wmmseObj_le_of_wmmseOptU`,
-  `Papers.«arxiv-2405.06516».wmmseObj_le_of_wmmseOptRho`, and
-  `Papers.«arxiv-2405.06516».wmmseObj_opt_eq_sumRate`: global block optimality of
+- `Papers.arxiv_2405_06516.wmmseObj_le_of_wmmseOptU`,
+  `Papers.arxiv_2405_06516.wmmseObj_le_of_wmmseOptRho`, and
+  `Papers.arxiv_2405_06516.wmmseObj_opt_eq_sumRate`: global block optimality of
   $(u^{\ell+1}, \rho^{\ell+1})$ and exact equivalence with multiuser sum rate.
-- `Papers.«arxiv-2405.06516».projBsPower` and `Papers.«arxiv-2405.06516».projBsPower_isBestApprox`:
+- `Papers.arxiv_2405_06516.projBsPower` and `Papers.arxiv_2405_06516.projBsPower_isBestApprox`:
   closed-form Euclidean projection onto $\mathcal{C}_{\mathsf{BS}}$ and its optimality.
-- `Papers.«arxiv-2405.06516».woodburyRankOneInv`,
-  `Papers.«arxiv-2405.06516».woodbury_rankOne_mul`,
-  `Papers.«arxiv-2405.06516».projProbingRankOne`,
-  `Papers.«arxiv-2405.06516».projProbingRankOne_kkt`,
-  and `Papers.«arxiv-2405.06516».projProbingRankOne_isBestApprox`: Appendix A closed-form
-  Euclidean projection onto the non-convex probing power set $\mathcal{C}_t$ via KKT conditions
-  and the Woodbury matrix identity, together with global optimality over $\mathcal{C}_t$.
-- `Papers.«arxiv-2405.06516».pdaSurrogateObj`, `Papers.«arxiv-2405.06516».pdaClosedFormUpdate`,
-  `Papers.«arxiv-2405.06516».pdaClosedFormUpdate_isGlobalMin`,
-  `Papers.«arxiv-2405.06516».pdaStep`,
-  `Papers.«arxiv-2405.06516».wmmseObj_eq_quadForm`,
-  `Papers.«arxiv-2405.06516».pdaPenalizedObj_le_pdaSurrogateUpperBound`, and
-  `Papers.«arxiv-2405.06516».pda_bsum_block_descent`: PDA quadratic surrogate, closed-form
-  global minimizer (Eq. (11)), Algorithm 1 iteration, exact quadratic-form bridge, distance
-  majorization (Eq. (9)), and monotone 3-block BSUM descent.
+- `Papers.arxiv_2405_06516.woodburyRankOneInv`,
+  `Papers.arxiv_2405_06516.woodbury_rankOne_mul`,
+  `Papers.arxiv_2405_06516.projProbingRankOne`,
+  `Papers.arxiv_2405_06516.projProbingRankOne_kkt`,
+  `Papers.arxiv_2405_06516.projProbingRankOne_isBestApprox`, and
+  `Papers.arxiv_2405_06516.projProbingRankOne_orthogonal_singular`: Appendix A closed-form
+  Euclidean projection onto $\mathcal{C}_t$ and KKT singularity at $S(\boldsymbol{\xi}) = 0$.
+- `Papers.arxiv_2405_06516.pdaSurrogateObj`, `Papers.arxiv_2405_06516.pdaClosedFormUpdate`,
+  `Papers.arxiv_2405_06516.pdaClosedFormUpdate_isGlobalMin`,
+  `Papers.arxiv_2405_06516.pdaStep`,
+  `Papers.arxiv_2405_06516.wmmseObj_eq_quadForm`,
+  `Papers.arxiv_2405_06516.pdaPenalizedObj_le_pdaSurrogateUpperBound`, and
+  `Papers.arxiv_2405_06516.pda_bsum_block_descent`: PDA quadratic surrogate,
+  closed-form global minimizer (Eq. (11)), Algorithm 1 iteration (`pdaStep`), exact
+  quadratic-form bridge, distance majorization (Eq. (9)), and monotone 3-block BSUM descent
+  (see `BsumAlgorithm.lean` for `probingDistSq`, extrapolated `pdaStep` theorems,
+  `pdaExactPenalizedObj`, and the 4-block BSUM–EPG outer cycle).
 
 ## Source correspondence
 
@@ -81,9 +83,12 @@ Qian Zhang, Mingjie Shao, Tong Zhang, Gaojie Chen, Ju Liu, and P. C. Ching,
 - `CL2024_FA.tex:244-248` and `496-507` (Eqs. (17)–(18)): when
   $S(\boldsymbol{\xi}) = \sum_{k=1}^K |\mathbf{a}^{\mathrm{H}} \boldsymbol{\xi}_k|^2 = 0$,
   Eq. (18) gives $\mu = 1/\|\mathbf{a}\|_2^2$, making
-  $\mathbf{I} - \mu \mathbf{a}\mathbf{a}^{\mathrm{H}}$ singular ($1 - \mu \|\mathbf{a}\|_2^2 = 0$);
-  `projProbingRankOne_kkt` and `projProbingRankOne_isBestApprox` record the sharp
-  $S(\boldsymbol{\xi}) > 0$ hypothesis.
+  $\mathbf{I} - \mu \mathbf{a}\mathbf{a}^{\mathrm{H}}$ singular ($1 - \mu \|\mathbf{a}\|_2^2 = 0$,
+  proved in `projProbingRankOne_orthogonal_singular`); `projProbingRankOne_kkt` and
+  `projProbingRankOne_isBestApprox` record the sharp $S(\boldsymbol{\xi}) > 0$ hypothesis, while
+  `probingDistSq` and `pdaExactPenalizedObj` (in `BsumAlgorithm.lean`) capture the exact geometric
+  squared distance $\mathrm{dist}^2(\mathbf{w}, \mathcal{C}_t)$ for all $\mathbf{w}$ including
+  $S(\mathbf{w}) = 0$.
 -/
 
 public section
@@ -495,6 +500,11 @@ theorem projBsPower_isBestApprox {M K : ℕ} {P_max : ℝ} (hP : 0 ≤ P_max)
     (xi : Fin K → EuclideanSpace ℂ (Fin M)) : ℝ :=
   ∑ k : Fin K, ‖inner ℂ a (xi k)‖ ^ 2
 
+/-- Definitional equation for `probingEnergy`. -/
+theorem probingEnergy_def {M K : ℕ} (a : EuclideanSpace ℂ (Fin M))
+    (xi : Fin K → EuclideanSpace ℂ (Fin M)) :
+    probingEnergy a xi = ∑ k : Fin K, ‖inner ℂ a (xi k)‖ ^ 2 := rfl
+
 /-- KKT dual multiplier $\mu$ in Appendix A (Eq. (18)):
 $\mu = \frac{1}{\|\mathbf{a}\|_2^2} -
 \sqrt{\frac{\sum_{k=1}^K |\mathbf{a}^{\mathrm{H}} \boldsymbol{\xi}_k|^2}
@@ -563,6 +573,14 @@ $\mathcal{C}_t = \{\mathbf{w} : \sum_{k=1}^K |\mathbf{a}^{\mathrm{H}} \mathbf{w}
   else fun k ↦
     (WithLp.equiv 2 (Fin M → ℂ)).symm
       (woodburyRankOneInv a (probingDualVar a P_t xi) *ᵥ (xi k : Fin M → ℂ))
+
+/-- When `P_t ≤ probingEnergy a xi`, `projProbingRankOne` returns `xi` unchanged. -/
+theorem projProbingRankOne_of_le {M K : ℕ} (a : EuclideanSpace ℂ (Fin M))
+    {P_t : ℝ} {xi : Fin K → EuclideanSpace ℂ (Fin M)} (h : P_t ≤ probingEnergy a xi) :
+    projProbingRankOne a P_t xi = xi := by
+  dsimp [projProbingRankOne]
+  split_ifs
+  rfl
 
 /-- Helper formula for the projected vector in the active case $0 < S(\boldsymbol{\xi}) < P_t$:
 $\mathbf{w}_k^\star = \boldsymbol{\xi}_k +
@@ -814,6 +832,18 @@ theorem projProbingRankOne_isBestApprox {M K : ℕ} {a : EuclideanSpace ℂ (Fin
     rw [hsum_expand]
     linarith
 
+/-- Singularity of Appendix A Eqs. (17)–(18) in the orthogonal case $S(\boldsymbol{\xi}) = 0$:
+when $\mathbf{a} \ne \mathbf{0}$ and $\sum_{k=1}^K |\mathbf{a}^{\mathrm{H}} \boldsymbol{\xi}_k|^2
+= 0$, Eq. (18) gives $\mu = 1 / \|\mathbf{a}\|_2^2$, making $1 - \mu \|\mathbf{a}\|_2^2 = 0$ and
+$\mathbf{I} - \mu \mathbf{a}\mathbf{a}^{\mathrm{H}}$ singular. -/
+theorem projProbingRankOne_orthogonal_singular {M K : ℕ} {a : EuclideanSpace ℂ (Fin M)}
+    (ha : a ≠ 0) (P_t : ℝ) {xi : Fin K → EuclideanSpace ℂ (Fin M)}
+    (hS_zero : probingEnergy a xi = 0) :
+    1 - probingDualVar a P_t xi * ‖a‖ ^ 2 = 0 := by
+  have ha_sq_ne : ‖a‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr ha)
+  dsimp [probingDualVar]
+  rw [hS_zero, zero_div, Real.sqrt_zero, sub_zero, div_mul_cancel₀ 1 ha_sq_ne, sub_self]
+
 /-- Unconstrained PDA quadratic surrogate objective (Eq. (10)):
 $$\mathcal{L}_{\mathrm{PDA}}(\mathbf{w}) =
 \sum_{k=1}^K \left[ \mathbf{w}_k^{\mathrm{H}} \mathbf{A} \mathbf{w}_k -
@@ -984,6 +1014,17 @@ theorem pdaClosedFormUpdate_isGlobalMin {M K : ℕ} {A : Matrix (Fin M) (Fin M) 
   let wT := projProbingRankOne (steeringVec lam theta t) P_t z
   pdaClosedFormUpdate A b wBs wT rhoBar
 
+/-- Definitional equation for `pdaStep`. -/
+theorem pdaStep_def {M K : ℕ} (A : Matrix (Fin M) (Fin M) ℂ)
+    (b : Fin K → EuclideanSpace ℂ (Fin M)) (lam theta P_max P_t rhoBar : ℝ)
+    (t : Fin M → ℝ) (i : ℕ) (wPrev wCurr : Fin K → EuclideanSpace ℂ (Fin M)) :
+    pdaStep A b lam theta P_max P_t rhoBar t i wPrev wCurr =
+      let beta := (((i : ℝ) - 1) / ((i : ℝ) + 2) : ℝ)
+      let z : Fin K → EuclideanSpace ℂ (Fin M) :=
+        fun k ↦ wCurr k + ((beta : ℝ) : ℂ) • (wCurr k - wPrev k)
+      pdaClosedFormUpdate A b (projBsPower P_max z)
+        (projProbingRankOne (steeringVec lam theta t) P_t z) rhoBar := rfl
+
 /-! ### WMMSE quadratic-form equivalence, PDA distance majorization, and BSUM block descent -/
 
 /-- WMMSE quadratic coefficient matrix
@@ -994,11 +1035,23 @@ $\mathbf{A}_0(\mathbf{t}) = \sum_{j=1}^K \rho_j |u_j|^2 \mathbf{h}_j \mathbf{h}_
   ∑ j : Fin K, ((rho j * Complex.normSq (u j) : ℝ) : ℂ) •
     (Matrix.of fun m n ↦ h j m * star (h j n))
 
+/-- Definitional equation for `wmmseMatrixA`. -/
+theorem wmmseMatrixA_def {M K : ℕ} (h : Fin K → EuclideanSpace ℂ (Fin M))
+    (u : Fin K → ℂ) (rho : Fin K → ℝ) :
+    wmmseMatrixA h u rho =
+      ∑ j : Fin K, ((rho j * Complex.normSq (u j) : ℝ) : ℂ) •
+        (Matrix.of fun m n ↦ h j m * star (h j n)) := rfl
+
 /-- WMMSE linear coefficient vector $\mathbf{b}_k(\mathbf{t}) = \rho_k u_k \mathbf{h}_k(\mathbf{t})$
 (`CL2024_FA.tex:184`). -/
 @[expose] noncomputable def wmmseVecB {M K : ℕ} (h : Fin K → EuclideanSpace ℂ (Fin M))
     (u : Fin K → ℂ) (rho : Fin K → ℝ) (k : Fin K) : EuclideanSpace ℂ (Fin M) :=
   ((rho k : ℝ) : ℂ) • (u k • h k)
+
+/-- Definitional equation for `wmmseVecB`. -/
+theorem wmmseVecB_def {M K : ℕ} (h : Fin K → EuclideanSpace ℂ (Fin M))
+    (u : Fin K → ℂ) (rho : Fin K → ℝ) (k : Fin K) :
+    wmmseVecB h u rho k = ((rho k : ℝ) : ℂ) • (u k • h k) := rfl
 
 /-- For $\boldsymbol{\rho} \ge 0$, $\mathbf{A}_0(\mathbf{t})$ is Hermitian. -/
 theorem wmmseMatrixA_isHermitian {M K : ℕ} (h : Fin K → EuclideanSpace ℂ (Fin M))
@@ -1131,6 +1184,18 @@ $\Pi_{\mathcal{C}_t}(\mathbf{w})$. -/
       ((∑ k : Fin K, ‖w k - projBsPower P_max w k‖ ^ 2) +
         (∑ k : Fin K, ‖w k - projProbingRankOne (steeringVec lam theta t) P_t w k‖ ^ 2))
 
+/-- Definitional equation for `pdaPenalizedObj`. -/
+theorem pdaPenalizedObj_def {M K : ℕ}
+    (h : Fin K → EuclideanSpace ℂ (Fin M)) (sigmaSq : Fin K → ℝ)
+    (lam theta P_max P_t rhoBar : ℝ) (t : Fin M → ℝ)
+    (w : Fin K → EuclideanSpace ℂ (Fin M)) (u : Fin K → ℂ) (rho : Fin K → ℝ) :
+    pdaPenalizedObj h sigmaSq lam theta P_max P_t rhoBar t w u rho =
+      wmmseObj h sigmaSq w u rho +
+        rhoBar *
+          ((∑ k : Fin K, ‖w k - projBsPower P_max w k‖ ^ 2) +
+            (∑ k : Fin K,
+              ‖w k - projProbingRankOne (steeringVec lam theta t) P_t w k‖ ^ 2)) := rfl
+
 /-- Distance-majorized PDA upper bound at anchor $\tilde{\mathbf{w}}$ (`CL2024_FA.tex:260`,
 `op:pda`):
 $\mathcal{F}(\mathbf{w}, \mathbf{t}, \mathbf{u}, \boldsymbol{\rho}) +
@@ -1144,6 +1209,18 @@ $\mathcal{F}(\mathbf{w}, \mathbf{t}, \mathbf{u}, \boldsymbol{\rho}) +
     rhoBar *
       ((∑ k : Fin K, ‖w k - projBsPower P_max wTilde k‖ ^ 2) +
         (∑ k : Fin K, ‖w k - projProbingRankOne (steeringVec lam theta t) P_t wTilde k‖ ^ 2))
+
+/-- Definitional equation for `pdaSurrogateUpperBound`. -/
+theorem pdaSurrogateUpperBound_def {M K : ℕ}
+    (h : Fin K → EuclideanSpace ℂ (Fin M)) (sigmaSq : Fin K → ℝ)
+    (lam theta P_max P_t rhoBar : ℝ) (t : Fin M → ℝ)
+    (wTilde w : Fin K → EuclideanSpace ℂ (Fin M)) (u : Fin K → ℂ) (rho : Fin K → ℝ) :
+    pdaSurrogateUpperBound h sigmaSq lam theta P_max P_t rhoBar t wTilde w u rho =
+      wmmseObj h sigmaSq w u rho +
+        rhoBar *
+          ((∑ k : Fin K, ‖w k - projBsPower P_max wTilde k‖ ^ 2) +
+            (∑ k : Fin K,
+              ‖w k - projProbingRankOne (steeringVec lam theta t) P_t wTilde k‖ ^ 2)) := rfl
 
 /-- Tightness of the PDA distance-majorized surrogate at $\mathbf{w} = \tilde{\mathbf{w}}$. -/
 theorem pdaSurrogateUpperBound_self_eq {M K : ℕ}

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, Martín Hötzel Escardó,
-   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956,
+   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956v5,
    https://arxiv.org/abs/2407.06956, DOI: https://doi.org/10.1016/j.jpaa.2025.108072. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,14 +18,14 @@ public import Papers.arxiv_2407_06956.BasicDomainTheory
 
 Formalization of the ind-completion of a preorder, directed completeness of the ind-completion,
 monotonicity of the directed supremum map, left-adjunct families, and left adjoints to `⊔` from
-Section 5 (`\label{sec:ind-completion}`) of Tom de Jong and Martín Hötzel Escardó,
+Section 5 of Tom de Jong and Martín Hötzel Escardó,
 *Continuous and algebraic domains in univalent foundations*
 (`submission.tex`, lines 2008–2124).
 
 The definition of approximating families, the coincidence lemma
-(`\label{approximate-adjunct-coincidence}`), and the characterization of left adjoints via
-approximating families (`\label{left-adjoint-characterisation}`, lines 2092–2163) rely on the
-way-below relation from Section 4 (`\label{def:way-below}`) and are left to a downstream module
+(Lemma 5.7), and the characterization of left adjoints via
+approximating families (Proposition 5.8, lines 2092–2163) rely on the
+way-below relation from Section 4 (Definition 4.1) and are left to a downstream module
 importing both Section 4 and this module.
 
 ## Main declarations
@@ -37,50 +37,52 @@ importing both Section 4 and this module.
   `isSemidirectedPreorder_toPreorder_iff`, `isDirectedPreorder_toPreorder_iff`,
   `IsDirectedCompletePreorder`, `IsMonotonePreorder`, `IsOrderReflectingPreorder`.
 - **The `v`-ind-completion and `Exceeds`** (Sec. 5, ll. 2022–2067): `IndFam`
-  (`\label{def:exceeds}`), `IndFam.isDirectedPreorder`, `IndFam.isDirected`, `IndFam.ofDirected`,
+  (Definition 5.1), `IndFam.isDirectedPreorder`, `IndFam.isDirected`, `IndFam.ofDirected`,
   `IndFam.singleton`, `Exceeds`, `exceeds_refl`, `exceeds_trans`, `indPreorder`
-  (`\label{ind-completion-is-directed-complete}` (i)), `indPreorder_le_iff`, `indSup`,
+  (Lemma 5.2 (i)), `indPreorder_le_iff`, `indSup`,
   `indSup_isDirected`, `indSup_isSupremum`, `indCompletion_isDirectedComplete`
-  (`\label{ind-completion-is-directed-complete}` (ii)).
+  (Lemma 5.2 (ii)).
 - **The supremum map and left adjoints** (Sec. 5, ll. 2069–2124): `indSupMap`,
   `indSupMap_isSupremum`, `le_indSupMap`, `indSupMap_le`, `indSupMap_singleton`,
-  `indSupMap_monotone` (`\label{sup-map-is-monotone}`), `IsLeftAdjunct`, `IsLeftAdjunct.sup_eq`,
+  `indSupMap_monotone` (Lemma 5.3), `IsLeftAdjunct`, `IsLeftAdjunct.sup_eq`,
   `IsLeftAdjointPreorder`, `isLeftAdjointPreorder_of_iff`, `IsLeftAdjointToSup`,
   `isLeftAdjointToSup_isProp`, `leftAdjoint_exceeds_iff`, `leftAdjoint_monotone`
-  (`\label{left-adjoint-monotone}`), `isLeftAdjointToSup_iff_isLeftAdjunct`
-  (`\label{left-adjoint-in-terms-of-left-adjunct-to}`), `IsLeftAdjointToSup.monotone`,
+  (Lemma 5.6), `isLeftAdjointToSup_iff_isLeftAdjunct`
+  (Remark 5.5), `IsLeftAdjointToSup.monotone`,
   `IsLeftAdjointToSup.orderReflecting`, `IsLeftAdjointToSup.sup_eq`.
-- **Concrete domain witnesses**: `omegaDCPO_leftAdjoint`,
+- **Concrete domain witnesses**: `omegaDCPOLeftAdjoint`,
   `omegaDCPO_leftAdjoint_isLeftAdjointToSup`, `indPreorder_not_antisymmetric`.
 
 ## Source correspondence
 
-- Section 5 (`\label{sec:ind-completion}`, lines 2008–2124):
-  - `\label{def:exceeds}` (ll. 2022–2030) -> `IndFam`, `Exceeds`.
-  - `\label{ind-completion-is-directed-complete}` (i) (ll. 2032–2034) -> `indPreorder`.
-  - `\label{ind-completion-is-directed-complete}` (ii) (ll. 2035–2067) ->
+- Section 5 (lines 2008–2124):
+  - Definition 5.1 (ll. 2022–2030) -> `IndFam`, `Exceeds`.
+  - Lemma 5.2 (i) (ll. 2032–2034) -> `indPreorder`.
+  - Lemma 5.2 (ii) (ll. 2035–2067) ->
     `IsDirectedCompletePreorder`, `indSup`, `indSup_isSupremum`, `indCompletion_isDirectedComplete`.
-  - `\label{sup-map-is-monotone}` (ll. 2069–2081) -> `indSupMap`, `indSupMap_monotone`.
+  - Lemma 5.3 (ll. 2069–2081) -> `indSupMap`, `indSupMap_monotone`.
   - Left-adjunct definition (ii) (ll. 2098–2100) -> `IsLeftAdjunct`.
-  - `\label{left-adjoint-in-terms-of-left-adjunct-to}` (ll. 2106–2113) ->
+  - Remark 5.5 (ll. 2106–2113) ->
     `IsLeftAdjointPreorder`, `IsLeftAdjointToSup`, `isLeftAdjointToSup_iff_isLeftAdjunct`.
-  - `\label{left-adjoint-monotone}` (ll. 2115–2124) -> `leftAdjoint_monotone`.
+  - Lemma 5.6 (ll. 2115–2124) -> `leftAdjoint_monotone`.
 -/
 
 namespace Papers.arxiv_2407_06956
 
-@[expose] public section
+public section
 
 universe v u t u' t'
 
 /-! ### Directedness, suprema, and monotonicity on preorders -/
 
 /-- Upper bound predicate for a family `α : I → P.carrier` in a preorder `P`. -/
+@[expose]
 def IsUpperBoundPreorder (P : Preorder.{u, t}) {I : Type*} (α : I → P.carrier)
     (x : P.carrier) : Prop :=
   ∀ i : I, P.Le (α i) x
 
 /-- Supremum (least upper bound) predicate for a family `α : I → P.carrier` in a preorder `P`. -/
+@[expose]
 def IsSupremumPreorder (P : Preorder.{u, t}) {I : Type*} (α : I → P.carrier)
     (x : P.carrier) : Prop :=
   IsUpperBoundPreorder P α x ∧ ∀ y : P.carrier, IsUpperBoundPreorder P α y → P.Le x y
@@ -88,7 +90,7 @@ def IsSupremumPreorder (P : Preorder.{u, t}) {I : Type*} (α : I → P.carrier)
 /-- Being a supremum in a preorder is a proposition. -/
 theorem isSupremumPreorder_isProp (P : Preorder.{u, t}) {I : Type*} (α : I → P.carrier)
     (x : P.carrier) : IsProp (IsSupremumPreorder P α x) :=
-  isProp_of_prop _
+  isProp_of_prop (IsSupremumPreorder P α x)
 
 /-- Any two suprema of a family in a preorder are mutually order-equivalent. -/
 theorem isSupremumPreorder_equiv (P : Preorder.{u, t}) {I : Type*} {α : I → P.carrier}
@@ -98,11 +100,13 @@ theorem isSupremumPreorder_equiv (P : Preorder.{u, t}) {I : Type*} {α : I → P
 
 /-- A family `α : I → P.carrier` in a preorder `P` is semidirected if any two indices admit a
 common upper bound in the family. -/
+@[expose]
 def IsSemidirectedPreorder (P : Preorder.{u, t}) {I : Type*} (α : I → P.carrier) : Prop :=
   ∀ i j : I, ∃ k : I, P.Le (α i) (α k) ∧ P.Le (α j) (α k)
 
 /-- A family `α : I → P.carrier` in a preorder `P` is directed if it is semidirected and its
 index type is inhabited (`PropTrunc I`). -/
+@[expose]
 def IsDirectedPreorder (P : Preorder.{u, t}) {I : Type*} (α : I → P.carrier) : Prop :=
   Nonempty (PropTrunc I) ∧ IsSemidirectedPreorder P α
 
@@ -110,54 +114,59 @@ def IsDirectedPreorder (P : Preorder.{u, t}) {I : Type*} (α : I → P.carrier) 
 `IsSemidirectedPreorder`. -/
 theorem isDirectedPreorder_iff (P : Preorder.{u, t}) {I : Type*} {α : I → P.carrier} :
     IsDirectedPreorder P α ↔ Nonempty I ∧ IsSemidirectedPreorder P α := by
-  rw [IsDirectedPreorder, propTrunc_iff_nonempty]
+  constructor
+  · rintro ⟨hi, hs⟩; exact ⟨propTrunc_iff_nonempty.mp hi, (hs : IsSemidirectedPreorder P α)⟩
+  · rintro ⟨hi, hs⟩; exact ⟨propTrunc_iff_nonempty.mpr hi, (hs : IsSemidirectedPreorder P α)⟩
 
 /-- Equivalence between `IsUpperBoundPreorder P.toPreorder` and `IsUpperBound P` for a poset. -/
 theorem isUpperBoundPreorder_toPreorder_iff (P : Poset.{u, t}) {I : Type*}
     {α : I → P.carrier} {x : P.carrier} :
     IsUpperBoundPreorder P.toPreorder α x ↔ IsUpperBound P α x :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
 /-- Equivalence between `IsSupremumPreorder P.toPreorder` and `IsSupremum P` for a poset. -/
 theorem isSupremumPreorder_toPreorder_iff (P : Poset.{u, t}) {I : Type*}
     {α : I → P.carrier} {x : P.carrier} :
     IsSupremumPreorder P.toPreorder α x ↔ IsSupremum P α x :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
 /-- Equivalence between `IsSemidirectedPreorder P.toPreorder` and `IsSemidirected P` for a
 poset. -/
 theorem isSemidirectedPreorder_toPreorder_iff (P : Poset.{u, t}) {I : Type*}
     {α : I → P.carrier} :
     IsSemidirectedPreorder P.toPreorder α ↔ IsSemidirected P α :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
 /-- Equivalence between `IsDirectedPreorder P.toPreorder` and `IsDirected P` for a poset. -/
 theorem isDirectedPreorder_toPreorder_iff (P : Poset.{u, t}) {I : Type*} {α : I → P.carrier} :
     IsDirectedPreorder P.toPreorder α ↔ IsDirected P α := by
-  rw [isDirectedPreorder_iff, isDirected_iff]
-  exact Iff.rfl
+  rw [isDirectedPreorder_iff P.toPreorder, isDirected_iff P]
+  exact ⟨fun h ↦ h, fun h ↦ h⟩
 
 /-- A preorder `P` is `v`-directed complete if every `Type v`-indexed directed family in `P`
 admits a supremum in `P`. -/
+@[expose]
 def IsDirectedCompletePreorder.{lv, lu, lt} (P : Preorder.{lu, lt}) : Prop :=
   ∀ {I : Type lv} (α : I → P.carrier), IsDirectedPreorder P α →
     ∃ x : P.carrier, IsSupremumPreorder P α x
 
 /-- A function `f : P.carrier → Q.carrier` between preorders is monotone if it preserves the
 order. -/
+@[expose]
 def IsMonotonePreorder (P : Preorder.{u, t}) (Q : Preorder.{u', t'})
     (f : P.carrier → Q.carrier) : Prop :=
   ∀ x y : P.carrier, P.Le x y → Q.Le (f x) (f y)
 
 /-- A function `f : P.carrier → Q.carrier` between preorders is order-reflecting if
 `Q.Le (f x) (f y)` implies `P.Le x y`. -/
+@[expose]
 def IsOrderReflectingPreorder (P : Preorder.{u, t}) (Q : Preorder.{u', t'})
     (f : P.carrier → Q.carrier) : Prop :=
   ∀ x y : P.carrier, Q.Le (f x) (f y) → P.Le x y
 
 /-! ### The `v`-ind-completion and `Exceeds` (Sec. 5, ll. 2022–2067) -/
 
-/-- Definition `\label{def:exceeds}` (Sec. 5, ll. 2022–2026): the `v`-ind-completion `Ind_v(X)`
+/-- Definition 5.1 (Sec. 5, ll. 2022–2026): the `v`-ind-completion `Ind_v(X)`
 of a preorder `X`, consisting of `Type v`-indexed directed families in `X`. -/
 structure IndFam.{lv, lu, lt} (X : Preorder.{lu, lt}) : Type (max (lv + 1) lu) where
   /-- Indexing type in universe `lv`. -/
@@ -178,6 +187,7 @@ theorem IndFam.isDirected {P : Poset.{u, t}} (α : IndFam.{v} P.toPreorder) :
   (isDirectedPreorder_toPreorder_iff P).mp α.directed.down
 
 /-- Package a `Type v`-indexed directed family in a poset `P` as an element of `IndFam`. -/
+@[expose]
 def IndFam.ofDirected {P : Poset.{u, t}} {I : Type v} (α : I → P.carrier)
     (h : IsDirected P α) : IndFam.{v} P.toPreorder where
   idx := I
@@ -193,6 +203,7 @@ def IndFam.ofDirected {P : Poset.{u, t}} {I : Type v} (α : I → P.carrier)
   rfl
 
 /-- The constant singleton directed family `OneU.{v} → X.carrier` at `x : X.carrier`. -/
+@[expose]
 def IndFam.singleton.{lv, lu, lt} (X : Preorder.{lu, lt}) (x : X.carrier) : IndFam.{lv} X where
   idx := OneU.{lv}
   family := fun _ ↦ x
@@ -207,8 +218,9 @@ def IndFam.singleton.{lv, lu, lt} (X : Preorder.{lu, lt}) (x : X.carrier) : IndF
     (IndFam.singleton.{v} X x).family u = x :=
   rfl
 
-/-- Definition `\label{def:exceeds}` (Sec. 5, ll. 2027–2030): `β` exceeds `α` (`α ≲ β`) if
+/-- Definition 5.1 (Sec. 5, ll. 2027–2030): `β` exceeds `α` (`α ≲ β`) if
 every member of `α` is bounded above by some member of `β`. -/
+@[expose]
 def Exceeds {X : Preorder.{u, t}} (α β : IndFam.{v, u, t} X) : Prop :=
   ∀ i : α.idx, ∃ j : β.idx, X.Le (α.family i) (β.family j)
 
@@ -217,11 +229,11 @@ theorem exceeds_iff {X : Preorder.{u, t}} {α β : IndFam.{v, u, t} X} :
     Exceeds α β ↔ ∀ i : α.idx, ∃ j : β.idx, X.Le (α.family i) (β.family j) :=
   Iff.rfl
 
-/-- Reflexivity of `Exceeds` (`\label{ind-completion-is-directed-complete}` (i)). -/
+/-- Reflexivity of `Exceeds` (Lemma 5.2 (i)). -/
 theorem exceeds_refl {X : Preorder.{u, t}} (α : IndFam.{v, u, t} X) : Exceeds α α :=
   fun i ↦ ⟨i, X.le_refl (α.family i)⟩
 
-/-- Transitivity of `Exceeds` (`\label{ind-completion-is-directed-complete}` (i)). -/
+/-- Transitivity of `Exceeds` (Lemma 5.2 (i)). -/
 theorem exceeds_trans {X : Preorder.{u, t}} {α β γ : IndFam.{v, u, t} X}
     (hab : Exceeds α β) (hbc : Exceeds β γ) : Exceeds α γ := by
   intro i
@@ -229,8 +241,9 @@ theorem exceeds_trans {X : Preorder.{u, t}} {α β γ : IndFam.{v, u, t} X}
   rcases hbc j with ⟨k, hjk⟩
   exact ⟨k, X.le_trans hij hjk⟩
 
-/-- Lemma `\label{ind-completion-is-directed-complete}` (i) (Sec. 5, l. 2034): the `Exceeds`
+/-- Lemma 5.2 (i) (Sec. 5, l. 2034): the `Exceeds`
 relation makes the `v`-ind-completion of a preorder `X` into a preorder. -/
+@[expose]
 def indPreorder.{lv, lu, lt} (X : Preorder.{lu, lt}) :
     Preorder.{max (lv + 1) lu, max lv lt} where
   carrier := IndFam.{lv, lu, lt} X
@@ -246,7 +259,7 @@ def indPreorder.{lv, lu, lt} (X : Preorder.{lu, lt}) :
   Omega.holds_ofProp _
 
 /-- Directedness of the flattened family `(i, j) ↦ (α i).family j` for a directed family `α`
-in `indPreorder.{v} X` (`\label{ind-completion-is-directed-complete}` (ii), ll. 2049–2066). -/
+in `indPreorder.{v} X` (Lemma 5.2 (ii), ll. 2049–2066). -/
 theorem indSup_isDirected {X : Preorder.{u, t}} {I : Type v} (α : I → IndFam.{v, u, t} X)
     (h : IsDirectedPreorder (indPreorder.{v} X) α) :
     IsDirectedPreorder X (fun (p : Σ i : I, (α i).idx) ↦ (α p.1).family p.2) := by
@@ -265,6 +278,7 @@ theorem indSup_isDirected {X : Preorder.{u, t}} {I : Type v} (α : I → IndFam.
 
 /-- Concrete supremum `α̂ : (Σ i : I, (α i).idx) → X` of a `Type v`-indexed directed family
 `α` in `indPreorder.{v} X` (Sec. 5, ll. 2045–2047). -/
+@[expose]
 def indSup {X : Preorder.{u, t}} {I : Type v} (α : I → IndFam.{v, u, t} X)
     (h : IsDirectedPreorder (indPreorder.{v} X) α) : IndFam.{v, u, t} X where
   idx := Σ i : I, (α i).idx
@@ -282,7 +296,7 @@ def indSup {X : Preorder.{u, t}} {I : Type v} (α : I → IndFam.{v, u, t} X)
   rfl
 
 /-- `indSup α h` is a supremum of `α` in `indPreorder.{v} X`
-(`\label{ind-completion-is-directed-complete}` (ii), ll. 2047–2049). -/
+(Lemma 5.2 (ii), ll. 2047–2049). -/
 theorem indSup_isSupremum {X : Preorder.{u, t}} {I : Type v} (α : I → IndFam.{v, u, t} X)
     (h : IsDirectedPreorder (indPreorder.{v} X) α) :
     IsSupremumPreorder (indPreorder.{v} X) α (indSup α h) := by
@@ -292,7 +306,7 @@ theorem indSup_isSupremum {X : Preorder.{u, t}} {I : Type v} (α : I → IndFam.
   · rintro ⟨i, j⟩
     exact (indPreorder_le_iff (α i) β).mp (hβ i) j
 
-/-- Lemma `\label{ind-completion-is-directed-complete}` (ii) (Sec. 5, ll. 2035–2036):
+/-- Lemma 5.2 (ii) (Sec. 5, ll. 2035–2036):
 the `v`-ind-completion `indPreorder.{v} X` of any preorder `X` is `v`-directed complete. -/
 theorem indCompletion_isDirectedComplete.{lv, lu, lt} (X : Preorder.{lu, lt}) :
     IsDirectedCompletePreorder.{lv} (indPreorder.{lv} X) :=
@@ -301,7 +315,8 @@ theorem indCompletion_isDirectedComplete.{lv, lu, lt} (X : Preorder.{lu, lt}) :
 /-! ### The supremum map `⊔ : Ind(D) → D` and left adjoints (Sec. 5, ll. 2069–2124) -/
 
 /-- Directed supremum map `⊔ : Ind_v(D) → D` on the `v`-ind-completion of a `v`-dcpo `D`
-(`\label{sup-map-is-monotone}`, ll. 2070–2071). -/
+(Lemma 5.3, ll. 2070–2071). -/
+@[expose]
 def indSupMap (D : DCPO.{v, u, t}) (α : IndFam.{v} D.toPoset.toPreorder) : D.carrier :=
   D.sup α.family α.isDirected
 
@@ -329,7 +344,7 @@ theorem indSupMap_le (D : DCPO.{v, u, t}) {α : IndFam.{v} D.toPoset.toPreorder}
   · intro y hy
     exact hy OneU.star
 
-/-- Lemma `\label{sup-map-is-monotone}` (Sec. 5, ll. 2069–2081): taking directed suprema defines
+/-- Lemma 5.3 (Sec. 5, ll. 2069–2081): taking directed suprema defines
 a monotone map `indSupMap D : Ind_v(D) → D`. -/
 theorem indSupMap_monotone (D : DCPO.{v, u, t}) :
     IsMonotonePreorder (indPreorder.{v} D.toPoset.toPreorder) D.toPoset.toPreorder
@@ -343,6 +358,7 @@ theorem indSupMap_monotone (D : DCPO.{v, u, t}) :
 /-- Left-adjunct relation (Sec. 5, ll. 2098–2100): a `Type v`-indexed directed family `α` in
 a `v`-dcpo `D` is left adjunct to `x : D.carrier` if `Exceeds α β ↔ D.Le x (indSupMap D β)`
 for every `β : IndFam.{v} D.toPoset.toPreorder`. -/
+@[expose]
 def IsLeftAdjunct (D : DCPO.{v, u, t}) (x : D.carrier)
     (α : IndFam.{v} D.toPoset.toPreorder) : Prop :=
   ∀ β : IndFam.{v} D.toPoset.toPreorder, Exceeds α β ↔ D.Le x (indSupMap D β)
@@ -365,6 +381,7 @@ theorem IsLeftAdjunct.sup_eq {D : DCPO.{v, u, t}} {x : D.carrier}
 /-- A map `L : P.carrier → Q.carrier` between preorders is a left adjoint to
 `R : Q.carrier → P.carrier` if `L` and `R` are monotone and `Q.Le (L x) y ↔ P.Le x (R y)` for all
 `x : P.carrier` and `y : Q.carrier`. -/
+@[expose]
 def IsLeftAdjointPreorder (P : Preorder.{u, t}) (Q : Preorder.{u', t'})
     (L : P.carrier → Q.carrier) (R : Q.carrier → P.carrier) : Prop :=
   IsMonotonePreorder P Q L ∧ IsMonotonePreorder Q P R ∧
@@ -382,6 +399,7 @@ theorem isLeftAdjointPreorder_of_iff {P : Preorder.{u, t}} {Q : Preorder.{u', t'
 
 /-- Predicate expressing that `L : D.carrier → IndFam.{v} D.toPoset.toPreorder` is a left
 adjoint to `indSupMap D : Ind_v(D) → D`. -/
+@[expose]
 def IsLeftAdjointToSup (D : DCPO.{v, u, t})
     (L : D.carrier → IndFam.{v} D.toPoset.toPreorder) : Prop :=
   IsLeftAdjointPreorder D.toPoset.toPreorder (indPreorder.{v} D.toPoset.toPreorder)
@@ -391,7 +409,7 @@ def IsLeftAdjointToSup (D : DCPO.{v, u, t})
 theorem isLeftAdjointToSup_isProp (D : DCPO.{v, u, t})
     (L : D.carrier → IndFam.{v} D.toPoset.toPreorder) :
     IsProp (IsLeftAdjointToSup D L) :=
-  isProp_of_prop _
+  isProp_of_prop (IsLeftAdjointToSup D L)
 
 /-- If `L x` is left adjunct to `x` for all `x`, then `Exceeds (L x) (L y) ↔ D.Le x y`. -/
 theorem leftAdjoint_exceeds_iff {D : DCPO.{v, u, t}}
@@ -400,7 +418,7 @@ theorem leftAdjoint_exceeds_iff {D : DCPO.{v, u, t}}
     Exceeds (L x) (L y) ↔ D.Le x y := by
   rw [hL x (L y), (hL y).sup_eq]
 
-/-- Lemma `\label{left-adjoint-monotone}` (Sec. 5, ll. 2115–2124): if `L x` is left adjunct to
+/-- Lemma 5.6 (Sec. 5, ll. 2115–2124): if `L x` is left adjunct to
 `x` for every `x : D.carrier`, then `L` is monotone and order-reflecting. -/
 theorem leftAdjoint_monotone {D : DCPO.{v, u, t}}
     {L : D.carrier → IndFam.{v} D.toPoset.toPreorder}
@@ -410,7 +428,7 @@ theorem leftAdjoint_monotone {D : DCPO.{v, u, t}}
   ⟨fun x y hxy ↦ (indPreorder_le_iff _ _).mpr ((leftAdjoint_exceeds_iff hL x y).mpr hxy),
    fun x y hxy ↦ (leftAdjoint_exceeds_iff hL x y).mp ((indPreorder_le_iff _ _).mp hxy)⟩
 
-/-- Remark `\label{left-adjoint-in-terms-of-left-adjunct-to}` (Sec. 5, ll. 2106–2113):
+/-- Remark 5.5 (Sec. 5, ll. 2106–2113):
 a function `L : D.carrier → IndFam.{v} D.toPoset.toPreorder` is a left adjoint to `indSupMap D`
 precisely when `L x` is left adjunct to `x` for every `x : D.carrier`. -/
 theorem isLeftAdjointToSup_iff_isLeftAdjunct {D : DCPO.{v, u, t}}
@@ -446,7 +464,8 @@ theorem IsLeftAdjointToSup.sup_eq {D : DCPO.{v, u, t}}
 /-- Constructive left adjoint `Ω_v → Ind_v(Ω_v)` to `indSupMap omegaDCPO.{v}.toDCPO`, mapping
 `P` to the directed family indexed by `P.Witness ⊕ OneU.{v}` (`Sum.inl _ ↦ 1`, `Sum.inr _ ↦ 0`).
 -/
-def omegaDCPO_leftAdjoint (P : omegaDCPO.{v}.toDCPO.carrier) :
+@[expose]
+def omegaDCPOLeftAdjoint (P : omegaDCPO.{v}.toDCPO.carrier) :
     IndFam.{v} omegaDCPO.{v}.toDCPO.toPoset.toPreorder where
   idx := P.Witness ⊕ OneU.{v}
   family s :=
@@ -466,24 +485,24 @@ def omegaDCPO_leftAdjoint (P : omegaDCPO.{v}.toDCPO.carrier) :
         omegaDCPO.{v}.toDCPO.le_refl _⟩))
 
 @[simp] theorem omegaDCPO_leftAdjoint_idx (P : omegaDCPO.{v}.toDCPO.carrier) :
-    (omegaDCPO_leftAdjoint P).idx = (P.Witness ⊕ OneU.{v}) :=
+    (omegaDCPOLeftAdjoint P).idx = (P.Witness ⊕ OneU.{v}) :=
   rfl
 
 @[simp] theorem omegaDCPO_leftAdjoint_family_inl (P : omegaDCPO.{v}.toDCPO.carrier)
     (w : P.Witness) :
-    (omegaDCPO_leftAdjoint P).family (Sum.inl w) = Omega.one.{v} :=
+    (omegaDCPOLeftAdjoint P).family (Sum.inl w) = Omega.one.{v} :=
   rfl
 
 @[simp] theorem omegaDCPO_leftAdjoint_family_inr (P : omegaDCPO.{v}.toDCPO.carrier)
     (u : OneU.{v}) :
-    (omegaDCPO_leftAdjoint P).family (Sum.inr u) = Omega.zero.{v} :=
+    (omegaDCPOLeftAdjoint P).family (Sum.inr u) = Omega.zero.{v} :=
   rfl
 
-/-- Verification that `omegaDCPO_leftAdjoint` is a left adjoint to `indSupMap` on `omegaDCPO`,
+/-- Verification that `omegaDCPOLeftAdjoint` is a left adjoint to `indSupMap` on `omegaDCPO`,
 establishing non-vacuity of `IsLeftAdjunct` and `IsLeftAdjointToSup` on a non-degenerate dcpo
 with carrier in `Type (v + 1)` and order in `Omega.{v}`. -/
 theorem omegaDCPO_leftAdjoint_isLeftAdjointToSup :
-    IsLeftAdjointToSup omegaDCPO.{v}.toDCPO omegaDCPO_leftAdjoint.{v} := by
+    IsLeftAdjointToSup omegaDCPO.{v}.toDCPO omegaDCPOLeftAdjoint.{v} := by
   rw [isLeftAdjointToSup_iff_isLeftAdjunct]
   intro P β
   let fam : β.idx → Omega.{v} := β.family
@@ -515,7 +534,7 @@ theorem indPreorder_not_antisymmetric :
       (indPreorder.{0} omegaDCPO.{0}.toDCPO.toPoset.toPreorder).Le α β ∧
       (indPreorder.{0} omegaDCPO.{0}.toDCPO.toPoset.toPreorder).Le β α ∧
       α ≠ β := by
-  refine ⟨IndFam.singleton.{0} _ Omega.one.{0}, omegaDCPO_leftAdjoint.{0} Omega.one.{0},
+  refine ⟨IndFam.singleton.{0} _ Omega.one.{0}, omegaDCPOLeftAdjoint.{0} Omega.one.{0},
     (indPreorder_le_iff _ _).mpr ?_, (indPreorder_le_iff _ _).mpr ?_, ?_⟩
   · intro _
     exact ⟨Sum.inl (Omega.witnessOfHolds Omega.holds_one_intro),

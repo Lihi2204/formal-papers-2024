@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mithilesh Kumar, "On properties of Schmidt
-   Decomposition", arXiv:2411.05703 (v1), https://arxiv.org/abs/2411.05703. Original paper
+   Decomposition", arXiv:2411.05703 (v2), https://arxiv.org/abs/2411.05703. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.FinCases
 
 Formalizes the `SCHMIDT-PARTITION` decision problem (`main.tex`, lines 287–290) under canonical
 prefix-free binary encoding (`Computability.encodeBinaryNatList`) for Mithilesh Kumar,
-*"On properties of Schmidt Decomposition"*, `arXiv:2411.05703v1`, establishes the exact three-way
+*"On properties of Schmidt Decomposition"*, `arXiv:2411.05703v2`, establishes the exact three-way
 equivalence between genuine quantum bipartitions on `PartFiber`, combinatorial subset products,
 and the `Real.log` additive criterion (`main.tex`, line 295), and proves unconditional membership
 in `Computability.InNP` together with concrete yes- and no-instance witnesses.

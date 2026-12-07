@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the Lie-algebraic and semi-Riemannian structures on the restricted Lorentz
 group `SO⁺(1, n)` and its Lie algebra `𝔰𝔬(1, n)` from Section 2.1 of Basquens, Lasanta, Mompó,
-Varo, and Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and geometric diffusion*):
+Varo, and Villaseñor (`arXiv:2403.12270v2`, *Spacetime symmetries and geometric diffusion*):
 
 1. **Minkowski metric matrix `η` and restricted Lorentz group `SO⁺(1, n)`**:
    Signature weights `minkowskiSign n`, diagonal matrix
@@ -57,7 +57,7 @@ Varo, and Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and geometric
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2403.12270v1`, Section 2.1):
+* `main.tex` (`arXiv:2403.12270v2`, Section 2.1):
   - Minkowski metric `η_{IJ}` and `SO⁺(1, n)`: `minkowskiSign`, `minkowskiMetricMatrix`,
     `LorentzGroup`, `RestrictedLorentzGroup`.
   - Trace form `B(X, Y) = -(1/2) tr(XY)`, generators `X_{IJ}`, `B`-orthonormality, and

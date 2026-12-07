@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Levin, José M. Ramón, Juan
    Ruiz-Alvarez, Dionisio F. Yáñez, "Weighted Essentially Non-Oscillatory Shepard method",
-   arXiv:2412.02286, https://arxiv.org/abs/2412.02286v3. Original paper copyright (c) 2024 the
+   arXiv:2412.02286, https://arxiv.org/abs/2412.02286v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -59,7 +59,7 @@ $O(h)$ first-order accuracy estimate in smooth regions for the WENO-Shepard oper
 
 ## Source correspondence
 
-`nonlinearshepard_v3.tex` (`arXiv:2412.02286v3`):
+`nonlinearshepard_v3.tex` (`arXiv:2412.02286v1`):
 * Theorem 3.1: `sum_shiftedWeight_div_pos`, `contDiffOn_wenoWeight`,
   `contDiffOn_wenoShepardInterp`, `contDiffOn_wenoShepardInterp_of_fillDistance`,
   `contDiffOn_wenoShepardInterp_of_radial`, `contDiffOn_shiftedWeight_wendlandW2`,
@@ -72,7 +72,7 @@ $O(h)$ first-order accuracy estimate in smooth regions for the WENO-Shepard oper
 
 ## Formalization Notes
 
-Statement discrepancies in `arXiv:2412.02286v3` are documented with standing-assumption
+Statement discrepancies in `arXiv:2412.02286v1` are documented with standing-assumption
 counterexamples and sharp repairs in `README.md#formalization-notes`. In particular,
 $C^\nu(\Omega)$ regularity requires the radial kernel $x \mapsto \omega(\|x\|)$
 to be $C^\nu(\mathbb{R}^n)$ (since a univariate $C^\infty$ profile with $\omega'(0) \ne 0$

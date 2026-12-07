@@ -17,14 +17,13 @@ import TauCeti.Analysis.Distribution.TestFunction.PartitionOfUnity
 /-!
 # Extended Parallel-Set Trace Approximation and Averaged Collar Limits
 
-This module formalizes Theorem 10.4(i)–(iii) (`\label{thm:extend_traceapprox}`,
-`\label{item:extended_averaged_limit}`, `main.tex` lines 4557–4616) of Gui-Qiang G. Chen,
+This module formalizes Theorem 10.4(i)–(iii) (`main.tex` lines 4557–4616) of Gui-Qiang G. Chen,
 Christopher Irving, and Monica Torres, *Extended Divergence-Measure Fields, the Gauss-Green Formula
 and Cauchy Fluxes* (`arXiv:2410.09214v1`), under standard Lean axioms.
 
 ## Main declarations & source correspondence
 
-- **Theorem 10.4(i)–(iii) (`\label{thm:extend_traceapprox}`, `main.tex` lines 4557–4616)**:
+- **Theorem 10.4(i)–(iii) (`main.tex` lines 4557–4616)**:
   `integral_trapezoidCutoff_divMeasure_smul_extended`, `exists_null_extendedParallelTraceMeasure`,
   `exists_extendedNormalTraceMeasure_parallelSet`,
   `setIntegral_collar_extendedFrontierDistPairing_eq`,
@@ -49,7 +48,7 @@ local notation "VecM" n => VectorMeasure (EuclideanSpace ℝ (Fin n)) (Euclidean
 local notation "SignM" n => SignedMeasure (EuclideanSpace ℝ (Fin n))
 local notation "mulRR" => ContinuousLinearMap.mul ℝ ℝ
 
-/-! ### 1. Theorem 10.4(i)–(iii) (`\label{thm:extend_traceapprox}`): Extended parallel-set trace
+/-! ### 1. Theorem 10.4(i)–(iii): Extended parallel-set trace
 approximation and averaged collar limit -/
 
 section ExtendedTraceApproxMain
@@ -270,7 +269,7 @@ theorem integral_trapezoidCutoff_divMeasure_smul_extended (Ω : Opens (Euc (Fin 
     exact tendsto_nhds_unique ht_l (ht_r.congr fun m ↦ (hball_m m).symm)
   linarith [htr0, hdiv_U, hσw_U, hanz_V]
 
-/-- **Theorem 10.4(i)–(ii) (`\label{thm:extend_traceapprox}`, `main.tex` lines 4557–4572)**:
+/-- **Theorem 10.4(i)–(ii) (`main.tex` lines 4557–4572)**:
 for any open $U \subseteq \Omega$ (not necessarily bounded or compactly contained in $\Omega$) and
 $\mathbf{F} \in \mathcal{DM}^{\mathrm{ext}}(\Omega)$, there exists a Borel $\mathcal{L}^1$-null set
 $N \subseteq (0, \infty)$ such that for every $\varepsilon \in (0, \infty) \setminus N$:
@@ -911,7 +910,7 @@ theorem exists_null_extendedParallelTraceMeasure (Ω : Opens (Euc (Fin n))) {F :
       (tendsto_normalTraceW1Infty_parallelSet Ω F hU u |>.comp hεs_lim).congr
         fun k ↦ (hmain (εs k) (hεs_mem k)).2.2 u⟩
 
-/-- Existential packaging of Theorem 10.4(i)–(ii) (`\label{thm:extend_traceapprox}`). -/
+/-- Existential packaging of Theorem 10.4(i)–(ii). -/
 theorem exists_extendedNormalTraceMeasure_parallelSet (Ω : Opens (Euc (Fin n))) {F : VecM n}
     (hF : IsExtendedDivMeasure (Ω : Set (Euc (Fin n))) F) {U : Set (Euc (Fin n))} (hU : IsOpen U)
     (hUΩ : U ⊆ (Ω : Set (Euc (Fin n)))) :
@@ -1017,7 +1016,7 @@ theorem setIntegral_collar_extendedFrontierDistPairing_eq (Ω : Opens (Euc (Fin 
     · rw [indicator_of_notMem (show t ∉ Ioi 0 from ht_pos),
         indicator_of_notMem (fun (hI : t ∈ Ioo 0 ε) ↦ ht_pos hI.1)]
 
-/-- **Theorem 10.4(iii) (`\label{item:extended_averaged_limit}`, `main.tex` lines 4573–4578)**:
+/-- **Theorem 10.4(iii) (`main.tex` lines 4573–4578)**:
 for any open $U \subseteq \Omega$, $\mathbf{F} \in \mathcal{DM}^{\mathrm{ext}}(\Omega)$, and
 $u \in W^{1,\infty}(\Omega)$, $\varepsilon^{-1} \int_{U \setminus \overline{U^\varepsilon}} u\,
 \mathrm{d}(\overline{\nabla d_U \cdot \mathbf{F}} \mathbin{\llcorner} U) \to

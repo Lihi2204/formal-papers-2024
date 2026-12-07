@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei Vasin, "Characterization of weakly
-   porous sets via dyadic coverings", arXiv:2407.03675v1, https://arxiv.org/abs/2407.03675.
+   porous sets via dyadic coverings", arXiv:2407.03675v2, https://arxiv.org/abs/2407.03675.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 This module formalizes Vasin's dyadic definition of weakly porous sets in `EuclideanSpace ℝ (Fin d)`
 ($d \ge 1$) and proves the fundamental properties W1–W4 from Section 1.3 of
-`main.tex` (`arXiv:2407.03675v1`), together with the equivalence
+`main.tex` (`arXiv:2407.03675v2`), together with the equivalence
 between uniform metric porosity (`Metric.IsUniformlyPorous`) and the dyadic largest-free-cube
 volume bound, proved under standard Lean axioms.
 
@@ -45,7 +45,7 @@ volume bound, proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.03675v1`, Section 1.3: Definition 2 /
+- `main.tex` (`arXiv:2407.03675v2`, Section 1.3: Definition 2 /
   `e_wpde`, Properties W1–W4; Section 1.5: porosity characterization before Theorem 7).
 
 ## Formalization notes

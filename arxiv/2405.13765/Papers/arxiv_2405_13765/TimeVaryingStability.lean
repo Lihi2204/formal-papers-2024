@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Travis E. Gibson, Sawal Acharya, Anjali Parashar, Joseph E. Gaudio, and Anuradha M. Annaswamy,
 "On the stability of gradient descent with second order dynamics for time-varying cost
-functions", arXiv:2405.13765 (v1), https://arxiv.org/abs/2405.13765. Original paper copyright
+functions", arXiv:2405.13765 (v3), https://arxiv.org/abs/2405.13765. Original paper copyright
 (c) 2024-2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -11,14 +11,15 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import Papers.arxiv_2405_13765.ConvexStability
-public import Papers.arxiv_2405_13765.StrongConvexStability
+
+import Papers.arxiv_2405_13765.StrongConvexStability
 
 /-!
 # Stability Under Time-Varying Optimal Points
 
-Formalization of Section 2.4 (`\label{sec:tv}`, `\label{thm:time_varying}`) of Gibson, Acharya,
+Formalization of Section 2.4 (Theorem 2) of Gibson, Acharya,
 Parashar, Gaudio, and Annaswamy (*On the stability of gradient descent with second order dynamics
-for time-varying cost functions*, `arXiv:2405.13765v1`): piecewise-constant optimal point
+for time-varying cost functions*, `arXiv:2405.13765v3`): piecewise-constant optimal point
 sequences with finitely many changes (`HasFiniteChanges`), per-regime Lyapunov decrease and
 geometric contraction on constant-minimizer windows `Set.Ico a b` / `Set.Icc a b`, and global
 uniform boundedness and asymptotic/exponential convergence across all three stability regimes
@@ -43,33 +44,33 @@ uniform boundedness and asymptotic/exponential convergence across all three stab
   `Papers.arxiv_2405_13765.thm3_thm2`,
   `Papers.arxiv_2405_13765.thm3_thm2_convergent_cleared`,
   `Papers.arxiv_2405_13765.thm3_thm2_convergent`,
-  `Papers.arxiv_2405_13765.thm3_prop2`.
+  `Papers.arxiv_2405_13765.thm3_prop2`,
+  `Papers.arxiv_2405_13765.thm3_prop2_of_sigma_lb`.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2405.13765v1`), Section 2.4
-(`\label{sec:tv}`):
+From `main.tex` (`arXiv:2405.13765v3`), Section 2.4:
 
-- `\label{thm:time_varying}` (compiled Theorem 2, piecewise-constant optimal points with
-  finitely many changes):
+- Theorem 2 (piecewise-constant optimal points with finitely many changes):
   `Papers.arxiv_2405_13765.HasFiniteChanges`,
   `Papers.arxiv_2405_13765.HasFiniteChanges.exists_eventually_const`,
   `Papers.arxiv_2405_13765.hasFiniteChanges_iff_exists_eventually_const`,
   `Papers.arxiv_2405_13765.HasFiniteChanges.shift`.
-- `\label{thm:time_varying}` (per-regime window Lyapunov decrease and contraction):
+- Theorem 2 (per-regime window Lyapunov decrease and contraction):
   `Papers.arxiv_2405_13765.thm3_window_lyap_prop1`,
   `Papers.arxiv_2405_13765.thm3_window_lyap_thm2`,
   `Papers.arxiv_2405_13765.thm3_window_lyap_prop2`.
-- `\label{thm:time_varying}` (global boundedness and tail convergence across all three regimes):
+- Theorem 2 (global boundedness and tail convergence across all three regimes):
   `Papers.arxiv_2405_13765.thm3_prop1`,
   `Papers.arxiv_2405_13765.thm3_thm2_cleared`,
   `Papers.arxiv_2405_13765.thm3_thm2`,
   `Papers.arxiv_2405_13765.thm3_thm2_convergent_cleared`,
   `Papers.arxiv_2405_13765.thm3_thm2_convergent`,
-  `Papers.arxiv_2405_13765.thm3_prop2`.
+  `Papers.arxiv_2405_13765.thm3_prop2`,
+  `Papers.arxiv_2405_13765.thm3_prop2_of_sigma_lb`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -87,12 +88,12 @@ jump indices `{t : ℕ | xStar (t + 1) ≠ xStar t}` is finite. -/
 def HasFiniteChanges {α : Type*} (xStar : ℕ → α) : Prop :=
   {t : ℕ | xStar (t + 1) ≠ xStar t}.Finite
 
-/-- Defining predicate for `Optimization.HighOrderTuner.HasFiniteChanges`. -/
+/-- Defining predicate for `Papers.arxiv_2405_13765.HasFiniteChanges`. -/
 theorem hasFiniteChanges_def {α : Type*} (xStar : ℕ → α) :
-    HasFiniteChanges xStar = {t : ℕ | xStar (t + 1) ≠ xStar t}.Finite := rfl
+    HasFiniteChanges xStar = {t : ℕ | xStar (t + 1) ≠ xStar t}.Finite := by rfl
 
-/-- Characterization of `Optimization.HighOrderTuner.HasFiniteChanges`. -/
-@[simp, grind =]
+/-- Characterization of `Papers.arxiv_2405_13765.HasFiniteChanges`. -/
+@[grind =]
 theorem hasFiniteChanges_iff {α : Type*} {xStar : ℕ → α} :
     HasFiniteChanges xStar ↔ {t : ℕ | xStar (t + 1) ≠ xStar t}.Finite := Iff.rfl
 
@@ -179,16 +180,16 @@ theorem thm3_window_lyap_thm2 {f : ℕ → E → ℝ} {g : ℕ → E → E}
     (hε.le.trans (hξ (t + 1))) (hquad t) (hht.x_eq t) (hht.y_succ t) (hht.z_succ t)
 
 /-- Per-regime Lyapunov contraction on a constant-minimizer window `Set.Ico a b` and geometric
-decay on `Set.Icc a b` under uniform strong convexity with contraction rate lower bound `ωMin`:
-if `xSeg` minimizes `f t` on `Set.univ` for all `t ∈ Set.Ico a b`, then
+decay on `Set.Icc a b` under strong convexity (`0 ≤ σ_t`) with contraction rate lower bound
+`ωMin`: if `xSeg` minimizes `f t` on `Set.univ` for all `t ∈ Set.Ico a b`, then
 `lyapV xSeg y z (t + 1) ≤ (1 - ωMin) * lyapV xSeg y z t` on `Set.Ico a b` and
 `lyapV xSeg y z t ≤ (1 - ωMin) ^ (t - a) * lyapV xSeg y z a` on `Set.Icc a b`. -/
 theorem thm3_window_lyap_prop2 {f : ℕ → E → ℝ} {g : ℕ → E → E}
     {L σ γ μ β normP ν : ℕ → ℝ} {x y z : ℕ → E} {xSeg : E} {a b : ℕ}
-    {σMin ε βMin ωMin : ℝ}
+    {ε βMin ωMin : ℝ}
     (hf : IsSmoothConvexBounded f g L)
     (hsc : ∀ t : ℕ, StrongConvexOn Set.univ (σ t) (f t))
-    (hσMin : 0 < σMin) (hσ : ∀ t : ℕ, σMin ≤ σ t)
+    (hσ : ∀ t : ℕ, 0 ≤ σ t)
     (hmin : ∀ t ∈ Set.Ico a b, IsMinOn (f t) Set.univ xSeg)
     (hN : IsSmoothnessUpperBound L normP) (hN_pos : ∀ t : ℕ, 0 < normP t)
     (hht : IsHighOrderTuner g γ μ β normP x y z)
@@ -205,7 +206,7 @@ theorem thm3_window_lyap_prop2 {f : ℕ → E → ℝ} {g : ℕ → E → E}
   have hstep : ∀ t ∈ Set.Ico a b,
       lyapV xSeg y z (t + 1) ≤ (1 - ωMin) * lyapV xSeg y z t := by
     intro t ht
-    have h1 := prop2_lyap_step_le_at (hsc t) (hσMin.le.trans (hσ t)) (hf.hasLipschitzGrad t)
+    have h1 := prop2_lyap_step_le_at (hsc t) (hσ t) (hf.hasLipschitzGrad t)
       (hmin t ht) (hN.le t) (hN_pos t) ⟨hβMin.le.trans (hβ t).1, (hβ t).2⟩
       ⟨hε.le.trans (hμ t).1, (hμ t).2⟩ (hγ t)
       ⟨hε.trans_le (hν t).1, (hν t).2.trans_lt (sub_lt_self 1 hε)⟩
@@ -511,17 +512,17 @@ theorem thm3_thm2_convergent {f : ℕ → E → ℝ} {g : ℕ → E → E}
     fun t ↦ (hquad t).to_cleared (hε.trans_le (hξ (t + 1)))
 
 /-- Time-varying optimal point uniform boundedness and tail exponential convergence under
-uniform strong convexity: if `xStar : ℕ → E` is a global minimizer sequence with finitely many
-changes (`HasFiniteChanges`), then all trajectories, gradients, and suboptimality gaps remain
-uniformly bounded over all `t : ℕ`, and there exist a final change time `T : ℕ` and contraction
-rate `ωMin ∈ (0, 1]` such that `xStar t = xStar T` for all `t ≥ T`, `lyapV (xStar T) y z t` and
-`‖x t - xStar T‖ ^ 2` decay geometrically with factor `1 - ωMin` for `t ≥ T`,
-`‖x t - xStar t‖ → 0`, and `x t → xStar T`. -/
+strong convexity with uniform ratio lower bound `0 < rMin ≤ σ_t / normP_t`: if `xStar : ℕ → E`
+is a global minimizer sequence with finitely many changes (`HasFiniteChanges`), then all
+trajectories, gradients, and suboptimality gaps remain uniformly bounded over all `t : ℕ`, and
+there exist a final change time `T : ℕ` and contraction rate `ωMin ∈ (0, 1]` such that
+`xStar t = xStar T` for all `t ≥ T`, `lyapV (xStar T) y z t` and `‖x t - xStar T‖ ^ 2` decay
+geometrically with factor `1 - ωMin` for `t ≥ T`, `‖x t - xStar t‖ → 0`, and `x t → xStar T`. -/
 theorem thm3_prop2 {f : ℕ → E → ℝ} {g : ℕ → E → E}
-    {L σ γ μ β normP ν : ℕ → ℝ} {x y z xStar : ℕ → E} {σMin ε βMin : ℝ}
+    {L σ γ μ β normP ν : ℕ → ℝ} {x y z xStar : ℕ → E} {rMin ε βMin : ℝ}
     (hf : IsSmoothConvexBounded f g L)
     (hsc : ∀ t : ℕ, StrongConvexOn Set.univ (σ t) (f t))
-    (hσMin : 0 < σMin) (hσ : ∀ t : ℕ, σMin ≤ σ t)
+    (hrMin : 0 < rMin) (hr : ∀ t : ℕ, rMin ≤ σ t / normP t)
     (hN : IsSmoothnessUpperBound L normP) (hNpos : ∀ t : ℕ, 0 < normP t)
     (hht : IsHighOrderTuner g γ μ β normP x y z)
     (hxStar : HasFiniteChanges xStar)
@@ -548,7 +549,7 @@ theorem thm3_prop2 {f : ℕ → E → ℝ} {g : ℕ → E → E}
   have hminT := hasCommonMinimizer_shift_of_eventually_const hmin hT
   obtain ⟨_, ⟨ωMin, hω_pos, hω_le, _, hdecay', hx_decay'⟩, _, hx_lim', _, _, hz', _, hy',
       hxS', hx', hg', hfS'⟩ :=
-    prop2 (hf.shift T) (fun s ↦ hsc (s + T)) hσMin (fun s ↦ hσ (s + T)) hminT (hN.shift T)
+    prop2 (hf.shift T) (fun s ↦ hsc (s + T)) hrMin (fun s ↦ hr (s + T)) hminT (hN.shift T)
       (fun s ↦ hNpos (s + T)) (hht.shift T) hε hβMin (fun s ↦ hβ (s + T))
       (fun s ↦ hμ (s + T)) (fun s ↦ hγ (s + T)) (fun s ↦ hν (s + T))
   obtain ⟨hz, hy, hx, hg, hxS, hfS⟩ :=
@@ -575,6 +576,41 @@ theorem thm3_prop2 {f : ℕ → E → ℝ} {g : ℕ → E → E}
     exact (Filter.tendsto_add_atTop_iff_nat T).1 h2
   exact ⟨hz, hy, hx, hg, hxS, hfS,
     ⟨T, ωMin, hω_pos, hω_le, hT, hV_decay, hx_decay, hx_norm_lim, hx_lim⟩⟩
+
+/-- Specialization of `thm3_prop2` under a uniform strong-convexity lower bound
+`0 < σMin ≤ σ_t`. -/
+theorem thm3_prop2_of_sigma_lb {f : ℕ → E → ℝ} {g : ℕ → E → E}
+    {L σ γ μ β normP ν : ℕ → ℝ} {x y z xStar : ℕ → E} {σMin ε βMin : ℝ}
+    (hf : IsSmoothConvexBounded f g L)
+    (hsc : ∀ t : ℕ, StrongConvexOn Set.univ (σ t) (f t))
+    (hσMin : 0 < σMin) (hσ : ∀ t : ℕ, σMin ≤ σ t)
+    (hN : IsSmoothnessUpperBound L normP) (hNpos : ∀ t : ℕ, 0 < normP t)
+    (hht : IsHighOrderTuner g γ μ β normP x y z)
+    (hxStar : HasFiniteChanges xStar)
+    (hmin : ∀ t : ℕ, IsMinOn (f t) Set.univ (xStar t))
+    (hε : 0 < ε) (hβMin : 0 < βMin)
+    (hβ : ∀ t : ℕ, β t ∈ Set.Icc βMin 1)
+    (hμ : ∀ t : ℕ, μ t ∈ Set.Icc ε 1)
+    (hγ : ∀ t : ℕ, γ t = μ t / 2)
+    (hν : ∀ t : ℕ, ν t ∈ Set.Icc ε (1 - ε)) :
+    BddAbove (Set.range fun t ↦ ‖z t‖) ∧
+      BddAbove (Set.range fun t ↦ ‖y t‖) ∧
+      BddAbove (Set.range fun t ↦ ‖x t‖) ∧
+      BddAbove (Set.range fun t ↦ ‖g t (x t)‖) ∧
+      BddAbove (Set.range fun t ↦ ‖x t - xStar t‖) ∧
+      BddAbove (Set.range fun t ↦ f t (x t) - f t (xStar t)) ∧
+      (∃ T : ℕ, ∃ ωMin : ℝ, 0 < ωMin ∧ ωMin ≤ 1 ∧
+        (∀ t ≥ T, xStar t = xStar T) ∧
+        (∀ t ≥ T, lyapV (xStar T) y z t ≤ (1 - ωMin) ^ (t - T) * lyapV (xStar T) y z T) ∧
+        (∀ t ≥ T,
+          ‖x t - xStar T‖ ^ 2 ≤ 2 * (1 - ωMin) ^ (t - T) * lyapV (xStar T) y z T) ∧
+        Filter.Tendsto (fun t ↦ ‖x t - xStar t‖) Filter.atTop (𝓝 0) ∧
+        Filter.Tendsto x Filter.atTop (𝓝 (xStar T))) := by
+  obtain ⟨normPMax, hN_le⟩ := hN.exists_upperBound
+  have hNMax : 0 < normPMax := (hNpos 0).trans_le (hN_le 0)
+  exact thm3_prop2 hf hsc (div_pos hσMin hNMax)
+    (fun t ↦ div_le_div₀ (hσMin.le.trans (hσ t)) (hσ t) (hNpos t) (hN_le t))
+    hN hNpos hht hxStar hmin hε hβMin hβ hμ hγ hν
 
 end TimeVaryingStability
 

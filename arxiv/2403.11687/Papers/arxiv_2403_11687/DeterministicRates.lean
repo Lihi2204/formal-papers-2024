@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Riccardo Grazzi, Massimiliano Pontil, and Saverio Salzo, "Nonsmooth Implicit Differentiation:
-Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v1),
-https://arxiv.org/abs/2403.11687v1. Original paper copyright (c) 2024 the authors, licensed under
+Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v3),
+https://arxiv.org/abs/2403.11687v3. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -17,7 +17,7 @@ public import Papers.arxiv_2403_11687.ParametricFixedPoint
 Formalizes the deterministic Iterative Differentiation (ITD, \eqref{eq:ITD}) and Approximate
 Implicit Differentiation with Fixed Point (AID-FP, \eqref{eq:aidfp}) set-valued iterations,
 together with their non-asymptotic linear convergence rates and support-identification indicator
-properties (`th:itdaidrates`) for `arXiv:2403.11687v1` (Section 4 and Appendix C).
+properties (`th:itdaidrates`) for `arXiv:2403.11687v3` (Section 4 and Appendix C).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ properties (`th:itdaidrates`) for `arXiv:2403.11687v1` (Section 4 and Appendix C
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.11687v1`):
+- `main.tex` (`arXiv:2403.11687v3`):
   - Equations \eqref{eq:ITD}--\eqref{eq:aidfp} (lines 399–428):
     `Papers.arxiv_2403_11687.AssLipsel.itdIterate`,
     `Papers.arxiv_2403_11687.AssLipsel.itdDeriv`, and

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Tyler Bell, Avinash Mudireddy, Ivan
    Johnson-Eversoll, Soura Dasgupta, Raghu Mudumbai, "Slaves to the Law of Large Numbers: An
    Asymptotic Equipartition Property for Perplexity in Generative Language Models",
-   arXiv:2405.13798 (v1), https://arxiv.org/abs/2405.13798. Original paper copyright (c) 2025
+   arXiv:2405.13798 (v4), https://arxiv.org/abs/2405.13798. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -34,7 +34,7 @@ Formalization of the infinite-horizon Bayes factorization, the IID empirical-dis
 cross-entropy identities, the Simple Cross-AEP, the Generalized AEP for non-stationary independent
 token models, and the exact equality of expected log-perplexity, expected empirical entropy, and
 per-token prefix entropy in *Slaves to the Law of Large Numbers: An Asymptotic Equipartition
-Property for Perplexity in Generative Language Models* (`arXiv:2405.13798v1`,
+Property for Perplexity in Generative Language Models* (`arXiv:2405.13798v4`,
 `theory.tex`), verified under standard Lean axioms.
 
 ## Main declarations
@@ -65,13 +65,13 @@ Property for Perplexity in Generative Language Models* (`arXiv:2405.13798v1`,
     `toMeasure_empiricalPMF_eq_empiricalMeasureOfFintype`,
     `logPerplexity_iid_eq_crossEntropyBase2`, `entropy_empiricalPMF_le_logPerplexity_iid`,
     `entropy_empiricalPMF_eq_logPerplexity_iid_iff`.
-  - Proposition 1.1:
+  - Proposition 2.1:
     `ae_tendsto_tokenCount_div`, `prop_classical_aep1`, `iid_logPerplexity_tendsto_ae`,
     `cross_aep_limit_le`, `eventually_logPerplexity_iid_lt_of_ne`.
-  - Proposition 1.2 (`\label{prop_classical_aep2}`, lines 73–79): `indepAvgEntropy`,
+  - Proposition 2.2 (`theory.tex:73-79`): `indepAvgEntropy`,
     `indep_entropy_bdd_automatic`, `prop_classical_aep2`, `prop_classical_aep2_prefixPMF`,
     `prop_classical_aep2_tendstoInMeasure`.
-  - Expected log-perplexity and empirical entropy (`\label{eq:ehm}`, lines 115–118):
+  - Expected log-perplexity and empirical entropy (Equation (11), lines 115–118):
     `expect_logPerplexity_eq_inv_mul_entropy`, `expect_empiricalEntropy_eq_inv_mul_entropy`,
     `expect_logPerplexity_eq_expect_empiricalEntropy`.
 

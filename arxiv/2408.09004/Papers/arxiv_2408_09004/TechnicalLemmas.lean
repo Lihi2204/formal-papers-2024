@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Unique Subedi, Ambuj Tewari, "Controlling
    Statistical, Discretization, and Truncation Errors in Learning Fourier Linear Operators",
-   arXiv:2408.09004 (v1), https://arxiv.org/abs/2408.09004v1. Original paper copyright (c) 2024
+   arXiv:2408.09004 (v2), https://arxiv.org/abs/2408.09004v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Fourier.Monomial
 /-!
 # Sobolev Fourier Decay, Lattice Shell Sums, and Discrete Fourier Aliasing
 
-This module formalizes Appendix C of `arXiv:2408.09004v1`: pure-axis Sobolev multiplier bounds,
+This module formalizes Appendix C of `arXiv:2408.09004v2`: pure-axis Sobolev multiplier bounds,
 pointwise Fourier decay, weighted $\ell^2$ mode sums and high-frequency $\ell^2$ / $\ell^1$ tails,
 $\ell^\infty$ shell cardinalities, the repaired lattice sum bound and $d = 3, s = 2$ counterexample,
 continuous linear pointwise evaluation `SobolevTorus.evalCLM`, Borel measurability of the empirical
@@ -47,13 +47,13 @@ DFT estimator, grid character orthogonality, and discrete Fourier aliasing.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09004v1`), Appendix C (`main.tex:660-821`):
+* `main.tex` (`arXiv:2408.09004v2`), Appendix C (`main.tex:660-821`):
   `\label{lem:Fouriercoeff}`, and
   `\label{lem:lattice_sum}`.
 
 ## Formalization Notes
 
-In `arXiv:2408.09004v1`, Appendix C, `\label{lem:lattice_sum}` (`main.tex:815-821`), the shell
+In `arXiv:2408.09004v2`, Appendix C, `\label{lem:lattice_sum}` (`main.tex:815-821`), the shell
 cardinality $|\{m \in \mathbb{Z}^d : |m|_\infty = j\}| = (2j + 1)^d - (2j - 1)^d$ is written as
 $2(2j + 1)^{d - 1}$, yielding $\sum_{k \in \mathbb{Z}^d \setminus \{0\}} |k|_\infty^{-2s} \le
 \pi^2 \cdot 3^{d - 2}$. At $d = 3, s = 2$ (satisfying $s > d / 2$), the shells $j = 1$ ($26$ modes)

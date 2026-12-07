@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Donghoon Kim, Tomotaka Kuwahara, Keiji
-   Saito, "Thermal Area Law in Long-Range Interacting Systems", arXiv:2404.04172 (v1),
+   Saito, "Thermal Area Law in Long-Range Interacting Systems", arXiv:2404.04172 (v3),
    https://arxiv.org/abs/2404.04172, DOI: https://doi.org/10.1103/PhysRevLett.134.020402.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,11 +20,11 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
-# Shapourian–Shiozaki–Ryu Fermionic Negativity Block Calculus (`SSR,44`–`SSR,61`, L1146–1294)
+# Shapourian–Shiozaki–Ryu Fermionic Negativity Block Calculus (`SSR,44`–`SSR,61`, L1192–1341)
 
 This module formalizes the Grassmann covariance block calculus for Shapourian–Shiozaki–Ryu (SSR)
-fermionic logarithmic negativity in Supplementary Material Section V (`Thermal_area_main.tex`,
-lines 1146–1294): the partial time-reversal permutation matrix `T` (`SSR,44`), transformed
+fermionic logarithmic negativity in Supplementary Material Section VI (`Thermal_area_main.tex`,
+lines 1192–1341): the partial time-reversal permutation matrix `T` (`SSR,44`), transformed
 skew-symmetric matrices `S'`, `S''`, Schur-complement matrix `B` (`SSR,52`), output covariance
 inverse `Γ'` (`SSR,51`), covariance matrix `C`, occupation log-sum identity (`SSR,60`–`SSR,61`),
 and explicit `n_A = 1, n_B = 0` single-mode Pfaffian evaluation, using only standard Lean axioms.
@@ -46,14 +46,14 @@ and explicit `n_A = 1, n_B = 0` single-mode Pfaffian evaluation, using only stan
 
 ## Source correspondence
 
-`Thermal_area_main.tex`:
-- SM Section V (`SSR,44`–`SSR,61`, lines 1146–1294): `ssrT`, `ssrSPrime`, `ssrSDoublePrime`,
+`Thermal_area_main.tex` (`v3`):
+- SM Section VI (`SSR,44`–`SSR,61`, lines 1192–1341): `ssrT`, `ssrSPrime`, `ssrSDoublePrime`,
   `ssrB`, `ssrGammaPrime`, `ssrCovC`, `isAlternating_ssr*`, `ssr_occupation_log_sum_eq`,
   `ssr_single_mode_pfaffian_identity`.
 
 ## Formalization notes
 
-- At `Thermal_area_main.tex:1286`, the second equality drops `(-1)^{n^2}` under the radical;
+- At `Thermal_area_main.tex:1333`, the second equality drops `(-1)^{n^2}` under the radical;
   the exact `1/2`-mode sign cancellation is proved in `ssr_single_mode_pfaffian_identity` and
   refuted without the sign in `ErrataWitnesses.lean` (`l1286_missing_sign_counterexample`).
 -/
@@ -88,19 +88,19 @@ private lemma isAlternating_blockJ (n : ℕ) : (blockJ n).IsAlternating := by
     · rintro (i | i) <;> simp
   exact hJ.reindex (ssrSplitEquiv n)
 
-/-- Block extraction `(1,1)` of a `2n × 2n` matrix `Z` (`L1157`). -/
+/-- Block extraction `(1,1)` of a `2n × 2n` matrix `Z` (`L1204`). -/
 def ssrBlock11 {n : ℕ} (Z : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ) : Matrix (Fin n) (Fin n) ℂ :=
   (Z.reindex (ssrSplitEquiv n).symm (ssrSplitEquiv n).symm).toBlocks₁₁
 
-/-- Block extraction `(1,2)` of a `2n × 2n` matrix `Z` (`L1157`). -/
+/-- Block extraction `(1,2)` of a `2n × 2n` matrix `Z` (`L1204`). -/
 def ssrBlock12 {n : ℕ} (Z : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ) : Matrix (Fin n) (Fin n) ℂ :=
   (Z.reindex (ssrSplitEquiv n).symm (ssrSplitEquiv n).symm).toBlocks₁₂
 
-/-- Block extraction `(2,1)` of a `2n × 2n` matrix `Z` (`L1157`). -/
+/-- Block extraction `(2,1)` of a `2n × 2n` matrix `Z` (`L1204`). -/
 def ssrBlock21 {n : ℕ} (Z : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ) : Matrix (Fin n) (Fin n) ℂ :=
   (Z.reindex (ssrSplitEquiv n).symm (ssrSplitEquiv n).symm).toBlocks₂₁
 
-/-- Block extraction `(2,2)` of a `2n × 2n` matrix `Z` (`L1157`). -/
+/-- Block extraction `(2,2)` of a `2n × 2n` matrix `Z` (`L1204`). -/
 def ssrBlock22 {n : ℕ} (Z : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ) : Matrix (Fin n) (Fin n) ℂ :=
   (Z.reindex (ssrSplitEquiv n).symm (ssrSplitEquiv n).symm).toBlocks₂₂
 
@@ -126,7 +126,7 @@ private lemma isAlternating_blocks {n : ℕ} {Z : Matrix (Fin (2 * n)) (Fin (2 *
   · ext i j; exact hR.apply_symm (Sum.inr i) (Sum.inr j)
   · ext i j; exact hR.apply_symm (Sum.inl j) (Sum.inr i)
 
-/-- Partial time-reversal Grassmann rearrangement matrix `T` (`SSR,44`, L1209). -/
+/-- Partial time-reversal Grassmann rearrangement matrix `T` (`SSR,44`, L1256). -/
 def ssrT (nA nB : ℕ) : Matrix (Fin (2 * (nA + nB))) (Fin (2 * (nA + nB))) ℂ :=
   (Matrix.fromBlocks
     (Matrix.fromBlocks (0 : Matrix (Fin nA) (Fin nA) ℂ) 0 0 1)
@@ -192,12 +192,12 @@ theorem det_ssrT (nA nB : ℕ) : (ssrT nA nB).det = 1 := by
   rw [det_fin_two]
   simp
 
-/-- Transformed partial time-reversal matrix `S'` (`SSR,46`, L1218). -/
+/-- Transformed partial time-reversal matrix `S'` (`SSR,46`, L1265). -/
 def ssrSPrime (nA nB : ℕ) (Γ : Matrix (Fin (2 * (nA + nB))) (Fin (2 * (nA + nB))) ℂ) :
     Matrix (Fin (2 * (nA + nB))) (Fin (2 * (nA + nB))) ℂ :=
   ssrT nA nB * (Γ + blockJ (nA + nB)) * ssrT nA nB
 
-/-- Adjoint partial time-reversal matrix `S''` (`SSR,47`, L1222). -/
+/-- Adjoint partial time-reversal matrix `S''` (`SSR,47`, L1269). -/
 def ssrSDoublePrime (nA nB : ℕ)
     (Γ : Matrix (Fin (2 * (nA + nB))) (Fin (2 * (nA + nB))) ℂ) :
     Matrix (Fin (2 * (nA + nB))) (Fin (2 * (nA + nB))) ℂ :=
@@ -205,7 +205,7 @@ def ssrSDoublePrime (nA nB : ℕ)
   (Matrix.fromBlocks (ssrBlock22 S')ᴴ (ssrBlock12 S')ᴴ (ssrBlock21 S')ᴴ (ssrBlock11 S')ᴴ).reindex
     (ssrSplitEquiv (nA + nB)) (ssrSplitEquiv (nA + nB))
 
-/-- Schur-complement matrix `B` (`SSR,52`, L1234). -/
+/-- Schur-complement matrix `B` (`SSR,52`, L1281). -/
 def ssrB (nA nB : ℕ) (Γ : Matrix (Fin (2 * (nA + nB))) (Fin (2 * (nA + nB))) ℂ) :
     Matrix (Fin (2 * (nA + nB))) (Fin (2 * (nA + nB))) ℂ :=
   let S' := ssrSPrime nA nB Γ
@@ -213,7 +213,7 @@ def ssrB (nA nB : ℕ) (Γ : Matrix (Fin (2 * (nA + nB))) (Fin (2 * (nA + nB))) 
   (Matrix.fromBlocks (ssrBlock11 S') (-1) 1 (ssrBlock22 S'')).reindex
     (ssrSplitEquiv (nA + nB)) (ssrSplitEquiv (nA + nB))
 
-/-- Output covariance-inverse matrix `Γ'` (`SSR,51`, L1235–1243). -/
+/-- Output covariance-inverse matrix `Γ'` (`SSR,51`, L1282–1291). -/
 def ssrGammaPrime (nA nB : ℕ) (Γ : Matrix (Fin (2 * (nA + nB))) (Fin (2 * (nA + nB))) ℂ) :
     Matrix (Fin (2 * (nA + nB))) (Fin (2 * (nA + nB))) ℂ :=
   let S' := ssrSPrime nA nB Γ
@@ -227,7 +227,7 @@ def ssrGammaPrime (nA nB : ℕ) (Γ : Matrix (Fin (2 * (nA + nB))) (Fin (2 * (nA
     (ssrSplitEquiv (nA + nB)) (ssrSplitEquiv (nA + nB))
   (-(K₁ * B⁻¹ * K₂)) + D₀ - blockJ (nA + nB)
 
-/-- Covariance matrix `C` of `ρ''` (`L1263`). -/
+/-- Covariance matrix `C` of `ρ''` (`L1310`). -/
 def ssrCovC (n : ℕ) (Γ' : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ) :
     Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ :=
   let G := Γ'⁻¹
@@ -315,7 +315,7 @@ theorem isAlternating_ssrGammaPrime {nA nB : ℕ}
 
 /-- Algebraic and log-sum equivalence between the fermionic occupation numbers
 `n_i = (exp(ε_i) + 1)⁻¹`, `1 - n_i = exp(ε_i) / (exp(ε_i) + 1)`, and the SSR negativity
-expression (`L1286`, `SSR,60` L1291, `SSR,61` L1292). -/
+expression (`L1333`, `SSR,60` L1338, `SSR,61` L1339). -/
 theorem ssr_occupation_log_sum_eq {n : ℕ} {prefactor : ℝ} (hp : 0 < prefactor)
     (ε : Fin n → ℝ) :
     (∀ i : Fin n,

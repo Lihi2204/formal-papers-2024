@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 Formalizes the all-orders binary-tubing Dyson--Schwinger identities (Eqs. (2)--(3)), the Yukawa
 Example 3.1 / Remark 3.12 rescaling, the combinatorial grafting proof of Theorem 3.5, the
 Section 3.2 signed-root bridge, and the Remark 3.8 (`anc/gamma.py`)
-coefficient check from `arXiv:2408.15883v1` (`resurgent_tubings.tex`), under standard Lean axioms:
+coefficient check from `arXiv:2408.15883v3` (`resurgent_tubings.tex`), under standard Lean axioms:
 
 1. **Binary-tubing Mellin tower & Eqs. (2)--(3)**: `mellinMonomialTower`,
    `anomalousDimTubingSeries`, `mellinMonomialTower_succ`,
@@ -49,7 +49,7 @@ coefficient check from `arXiv:2408.15883v1` (`resurgent_tubings.tex`), under sta
 
 ## Source correspondence
 
-- `resurgent_tubings.tex` (`arXiv:2408.15883v1`):
+- `resurgent_tubings.tex` (`arXiv:2408.15883v3`):
   - Section 2, Eqs. (2)--(3):
     `mellinMonomialTower`, `anomalousDimTubingSeries`, `tubingBivariateSeries`,
     `one_sub_tubingBivariateSeries_eq_dseSolution_neg`, `neg_coeff_one_dseSolution_neg`.

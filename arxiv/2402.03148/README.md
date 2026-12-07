@@ -1,20 +1,22 @@
-# Proof Theory and Decision Procedures for Deontic STIT Logics (`arXiv:2402.03148v1`)
+# Proof Theory and Decision Procedures for Deontic STIT Logics (`arXiv:2402.03148v2`)
 
-Machine-checked Lean 4 formalization of Tim S. Lyon and Kees van Berkel, *Proof Theory and Decision Procedures for Deontic STIT Logics* (`arXiv:2402.03148v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Machine-checked Lean 4 formalization of Tim S. Lyon and Kees van Berkel, *Proof Theory and Decision Procedures for Deontic STIT Logics* (`arXiv:2402.03148v2`).
 
 ## Source & Attribution
 
 - **Title**: *Proof Theory and Decision Procedures for Deontic STIT Logics*
 - **Author(s)**: Tim S. Lyon, Kees van Berkel
 - **Copyright**: Copyright © 2024 Tim S. Lyon, Kees van Berkel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.03148 (`arXiv:2402.03148v1`); arXiv cs.LO (2024)
+- **Source**: https://arxiv.org/abs/2402.03148 (`arXiv:2402.03148v2`); arXiv cs.LO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Summary
 
-Every compiled definition, lemma, theorem, corollary, algorithm, example, and diagrammed construction in `arXiv:2402.03148v1` (`main.tex` including `logical-preliminaries.tex`, `calculi.tex`, `proofsearch_new.tex`, and `application.tex`) is formalized inside `namespace Papers.arxiv_2402_03148` and exported via `Papers/arxiv_2402_03148.lean`.
+Every compiled definition, lemma, theorem, corollary, algorithm, example, and diagrammed construction in `arXiv:2402.03148v2` (`main.tex` including `logical-preliminaries.tex`, `calculi.tex`, `proofsearch_new.tex`, and `application.tex`) is formalized inside `namespace Papers.arxiv_2402_03148` and exported via `Papers/arxiv_2402_03148.lean`.
 
 Two local discrepancies in the literal formulation of `alg:ProveDSk-logical` and the saturation conditions (`proofsearch_new.tex:435–470, 607–626, 749–756, 782–808`) are refuted via explicit counterexamples (`litProve_nonterminating` and `litCounter_falsifies_truth_lemma`) and resolved via sharp active-unblocked saturation repairs (`IsRepStable` and `proveRepaired`), preserving all main results (Theorem 23 / `thm:correctness-prove`, Lemma 25 / `lem:termination-label-intro`, Theorem 26 / `thm:termination-prove`, Corollary 27 / `cor:fmp`, and Theorem 7 / `thm:completness-gtdsn`); see [Formalization Notes](#formalization-notes).
 
@@ -79,7 +81,7 @@ Two local discrepancies in the literal formulation of `alg:ProveDSk-logical` and
 
 ## Formalization Notes
 
-This section records two local statement discrepancies and two minor source-text conventions/typos identified while formalizing Tim S. Lyon and Kees van Berkel, *Proof Theory and Decision Procedures for Deontic STIT Logics* (`arXiv:2402.03148v1`), together with machine-checked counterexamples and sharp repairs that preserve all main theorems (Theorem 23 / `thm:correctness-prove`, Lemma 25 / `lem:termination-label-intro`, Theorem 26 / `thm:termination-prove`, Corollary 27 / `cor:fmp`, and Theorem 7 / `thm:completness-gtdsn`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This section records two local statement discrepancies and two minor source-text conventions/typos identified while formalizing Tim S. Lyon and Kees van Berkel, *Proof Theory and Decision Procedures for Deontic STIT Logics* (`arXiv:2402.03148v2`), together with machine-checked counterexamples and sharp repairs that preserve all main theorems (Theorem 23 / `thm:correctness-prove`, Lemma 25 / `lem:termination-label-intro`, Theorem 26 / `thm:termination-prove`, Corollary 27 / `cor:fmp`, and Theorem 7 / `thm:completness-gtdsn`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 

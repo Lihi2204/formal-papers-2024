@@ -23,7 +23,7 @@ $S_q^B(n, k)$ and $S_q^B(n, k, r)$, their combinatorial recurrences and boundary
 specialization $q = 1$ recovering the recurrences for $S^B(n, k)$ and $S^B(n, k, r)$, the
 equality with `Nat.stirlingSecondB`, and the falling type $B$ Pochhammer expansion for $X^n$,
 following Eli Bagno and David Garber, *Combinatorics of $q,r$-analogues of Stirling numbers of
-type $B$* (`arXiv:2401.08365v2`), proved under standard Lean axioms.
+type $B$* (`arXiv:2401.08365v1`), proved under standard Lean axioms.
 
 ## Main declarations
 

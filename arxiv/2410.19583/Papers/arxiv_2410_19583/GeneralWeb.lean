@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Attila Joó, "Hindrance from a wasteful
-   partial linkage", arXiv:2410.19583v1, https://arxiv.org/abs/2410.19583. Original paper
+   partial linkage", arXiv:2410.19583v2, https://arxiv.org/abs/2410.19583. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ Formalizes Section 2, Footnote 1 (invariance of wasteful partial linkages and hi
 single-vertex arc subdivision of loopless digraphs, plus loop-stripping invariance) and deduces
 the main web hindrance theorem (`thm: main`) for arbitrary directed graphs allowing self-loops and
 antiparallel arcs for Attila Joó, *Hindrance from a wasteful partial linkage*
-(`arXiv:2410.19583v1`), under standard Lean axioms.
+(`arXiv:2410.19583v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ antiparallel arcs for Attila Joó, *Hindrance from a wasteful partial linkage*
 
 ## Source correspondence
 
-- Section 2, Footnote 1 (`arXiv:2410.19583v1`, lines 169–173) and Section 1 (`thm: main`).
+- Section 2, Footnote 1 (`arXiv:2410.19583v2`, lines 169–173) and Section 1 (`thm: main`).
 
 ## Formalization Notes
 

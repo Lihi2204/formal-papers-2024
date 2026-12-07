@@ -9,12 +9,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2410_21082.Defs
 public import Papers.arxiv_2410_21082.MetricGraphs
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Angle
 public import Mathlib.Topology.MetricSpace.Isometry
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Mathlib.MeasureTheory.Measure.Dirac.Def
+import Papers.arxiv_2410_21082.Defs
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
 import Mathlib.Topology.MetricSpace.Bounded
@@ -53,7 +53,7 @@ R. Arnau, E. A. Sánchez Pérez, and S. Sanjuan,
   $\delta_{v_0}$.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal
 open MeasureTheory
@@ -68,6 +68,7 @@ abbrev ConvergentSeqVertex : Type := ℕ ⊕ Unit
 
 /-- Real-line embedding of `ConvergentSeqVertex` sending `Sum.inl i ↦ 1 - (1 / 2)^i` and
 `Sum.inr () ↦ 1`. -/
+@[expose]
 noncomputable def convergentSeqCoord : ConvergentSeqVertex → ℝ
   | Sum.inl i => 1 - (1 / 2 : ℝ) ^ i
   | Sum.inr () => 1
@@ -106,6 +107,7 @@ lemma convergentSeqCoord_injective : Function.Injective convergentSeqCoord := by
 
 /-- Adjacency relation for `convergentSeqGraph`: consecutive sequence vertices `v_i, v_{i+1}` are
 adjacent, and the limit vertex `s = Sum.inr ()` is adjacent to every `v_i`. -/
+@[expose]
 def convergentSeqAdj : ConvergentSeqVertex → ConvergentSeqVertex → Prop
   | Sum.inl i, Sum.inl j => i + 1 = j ∨ j + 1 = i
   | Sum.inl _, Sum.inr () => True
@@ -113,6 +115,7 @@ def convergentSeqAdj : ConvergentSeqVertex → ConvergentSeqVertex → Prop
   | Sum.inr (), Sum.inr () => False
 
 /-- The graph of Example `exfin1` / Figure `fig:grfini1`. -/
+@[expose]
 def convergentSeqGraph : SimpleGraph ConvergentSeqVertex where
   Adj := convergentSeqAdj
   symm := ⟨by
@@ -142,6 +145,7 @@ theorem convergentSeqGraph_connected : convergentSeqGraph.Connected := by
 
 /-- Edge weight `w(u, v) = |convergentSeqCoord u - convergentSeqCoord v|` on
 `convergentSeqGraph`. -/
+@[expose]
 noncomputable def convergentSeqWeight (u v : ConvergentSeqVertex) : ℝ :=
   |convergentSeqCoord u - convergentSeqCoord v|
 
@@ -236,7 +240,7 @@ theorem weightedPShortestPathDist_convergentSeqGraph_eq (u v : ConvergentSeqVert
     exact convergentSeq_abs_sub_le_walkLpCost γ
 
 /-- `MetricSpace` structure on `ConvergentSeqVertex` induced by `convergentSeqCoord`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def convergentSeqMetricSpace : MetricSpace ConvergentSeqVertex :=
   MetricSpace.induced convergentSeqCoord convergentSeqCoord_injective inferInstance
 
@@ -338,6 +342,7 @@ section TwoWingExample
 abbrev TwoWingVertex : Type := Bool ⊕ (ℕ ⊕ Unit)
 
 /-- Planar coordinates in $\mathbb{R} \times \mathbb{R}$ for `TwoWingVertex`. -/
+@[expose]
 noncomputable def twoWingCoord : TwoWingVertex → ℝ × ℝ
   | Sum.inl false => (-1, 0)
   | Sum.inl true => (1, 0)
@@ -361,6 +366,7 @@ lemma twoWingCoord_spine_inr :
 /-- Adjacency relation for `twoWingGraph`: the spine `ℕ ⊕ Unit` carries `convergentSeqGraph`,
 and each wing `Sum.inl b` is adjacent to every spine vertex `Sum.inr x` (with `v₁` and `v₂`
 not directly adjacent). -/
+@[expose]
 def twoWingAdj : TwoWingVertex → TwoWingVertex → Prop
   | Sum.inl _, Sum.inr _ => True
   | Sum.inr _, Sum.inl _ => True
@@ -368,6 +374,7 @@ def twoWingAdj : TwoWingVertex → TwoWingVertex → Prop
   | Sum.inl _, Sum.inl _ => False
 
 /-- The two-wing graph of Example `fig:grfini2`. -/
+@[expose]
 def twoWingGraph : SimpleGraph TwoWingVertex where
   Adj := twoWingAdj
   symm := ⟨by
@@ -401,21 +408,28 @@ theorem twoWingGraph_connected : twoWingGraph.Connected := by
     nonempty := ⟨Sum.inr (Sum.inr ())⟩
   }
 
-/-- Euclidean edge weight `w(u, v) = dist (twoWingCoord u) (twoWingCoord v)` on `twoWingGraph`. -/
+/-- Euclidean edge weight
+$w(u, v) = \sqrt{(x_u - x_v)^2 + (y_u - y_v)^2}$ on `twoWingGraph`. -/
+@[expose]
 noncomputable def twoWingWeight (u v : TwoWingVertex) : ℝ :=
-  dist (twoWingCoord u) (twoWingCoord v)
+  Real.sqrt (((twoWingCoord u).1 - (twoWingCoord v).1) ^ 2 +
+    ((twoWingCoord u).2 - (twoWingCoord v).2) ^ 2)
 
 lemma twoWingWeight_def (u v : TwoWingVertex) :
-    twoWingWeight u v = dist (twoWingCoord u) (twoWingCoord v) := rfl
+    twoWingWeight u v = Real.sqrt (((twoWingCoord u).1 - (twoWingCoord v).1) ^ 2 +
+      ((twoWingCoord u).2 - (twoWingCoord v).2) ^ 2) := rfl
 
 lemma twoWingWeight_nonneg (u v : TwoWingVertex) : 0 ≤ twoWingWeight u v :=
-  dist_nonneg
+  Real.sqrt_nonneg _
 
-lemma twoWingWeight_symm (u v : TwoWingVertex) : twoWingWeight u v = twoWingWeight v u :=
-  dist_comm _ _
+lemma twoWingWeight_symm (u v : TwoWingVertex) : twoWingWeight u v = twoWingWeight v u := by
+  simp only [twoWingWeight]
+  congr 1
+  ring
 
 /-- Reflection automorphism of `TwoWingVertex` swapping `v₁ = Sum.inl false` and
 `v₂ = Sum.inl true` while fixing every spine vertex `Sum.inr x`. -/
+@[expose]
 def twoWingSwap : TwoWingVertex ≃ TwoWingVertex where
   toFun
     | Sum.inl b => Sum.inl (!b)
@@ -447,16 +461,12 @@ private lemma twoWingCoord_twoWingSwap (u : TwoWingVertex) :
   · simp [reflectX]
   · cases a; simp [reflectX]
 
-private lemma dist_reflectX (p q : ℝ × ℝ) : dist (reflectX p) (reflectX q) = dist p q := by
-  simp only [Prod.dist_eq, reflectX, Real.dist_eq]
-  congr 1
-  rw [← abs_neg]
-  ring_nf
-
 /-- `twoWingSwap` preserves the edge weights `twoWingWeight`. -/
 theorem twoWingSwap_weight (u v : TwoWingVertex) :
     twoWingWeight (twoWingSwap u) (twoWingSwap v) = twoWingWeight u v := by
-  simp only [twoWingWeight_def, twoWingCoord_twoWingSwap, dist_reflectX]
+  simp only [twoWingWeight_def, twoWingCoord_twoWingSwap, reflectX]
+  congr 1
+  ring
 
 private lemma twoWingSwap_involutive (u : TwoWingVertex) : twoWingSwap (twoWingSwap u) = u := by
   rcases u with b | x <;> simp
@@ -506,7 +516,7 @@ theorem weightedPShortestPathDist_twoWing_wing_spine (p : ℝ) (x : ℕ ⊕ Unit
   simpa using (weightedPShortestPathDist_twoWingSwap p (Sum.inl false) (Sum.inr x)).symm
 
 /-- `PseudoMetricSpace` structure on `TwoWingVertex` given by `q_1` on `twoWingGraph`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def twoWingPseudoMetricSpace : PseudoMetricSpace TwoWingVertex :=
   weightedPShortestPathPseudoMetric twoWingGraph twoWingWeight 1 twoWingGraph_connected
     le_rfl twoWingWeight_nonneg twoWingWeight_symm
@@ -595,6 +605,7 @@ abbrev CircleCenterVertex : Type := Real.Angle ⊕ Unit
 
 /-- Complete simple graph on `CircleCenterVertex` (`⊤`, every pair of distinct vertices is
 adjacent). -/
+@[expose]
 def circleCenterGraph : SimpleGraph CircleCenterVertex := ⊤
 
 /-- Connectedness of `circleCenterGraph`. -/
@@ -603,6 +614,7 @@ theorem circleCenterGraph_connected : circleCenterGraph.Connected :=
 
 /-- Edge weights on `circleCenterGraph`: geodesic arc distance `dist θ₁ θ₂` between circle
 vertices and `1` between the center `Sum.inr ()` and any circle vertex. -/
+@[expose]
 noncomputable def circleCenterWeight : CircleCenterVertex → CircleCenterVertex → ℝ
   | Sum.inl θ₁, Sum.inl θ₂ => dist θ₁ θ₂
   | Sum.inl _, Sum.inr () => 1
@@ -643,6 +655,7 @@ lemma circleCenterWeight_symm (u v : CircleCenterVertex) :
 /-- Exact `1`-shortest-path distance on `circleCenterGraph`: `min (dist θ₁ θ₂) 2` between circle
 vertices (taking the 2-edge shortcut via the center when the arc length exceeds `2`), `1`
 between the center and any circle vertex, and `0` on the diagonal. -/
+@[expose]
 noncomputable def circleCenterShortestDist : CircleCenterVertex → CircleCenterVertex → ℝ
   | Sum.inl θ₁, Sum.inl θ₂ => min (dist θ₁ θ₂) 2
   | Sum.inl _, Sum.inr () => 1
@@ -795,7 +808,7 @@ theorem weightedPShortestPathDist_circleCenterGraph_eq_weight_of_dist_le_two
 
 /-- `PseudoMetricSpace` structure on `CircleCenterVertex` given by `q_1` on
 `circleCenterGraph`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def circleCenterPseudoMetricSpace : PseudoMetricSpace CircleCenterVertex :=
   weightedPShortestPathPseudoMetric circleCenterGraph circleCenterWeight 1
     circleCenterGraph_connected le_rfl circleCenterWeight_nonneg circleCenterWeight_symm

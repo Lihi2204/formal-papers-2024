@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco J. Perez-Reche, "Impact of
    heterogeneity on infection probability: Insights from single-hit dose-response models",
-   arXiv:2404.00822 (v1), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
+   arXiv:2404.00822 (v2), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ of the between-host Beta dose-response model `P^{(C₁)}` (`betaModelInfectionPr
 small-infectivity, small-relative-variance (`μ_x = ε * m`, `v_x = ε ^ 2 * v`, `ε → 0⁺`) asymptotic
 limits, and deduces Proposition `pro:slope_C1` directly on the exact Beta model `P^{(C₁)}` in
 Section 4.4 of Francisco J. Perez-Reche, *Impact of heterogeneity on infection probability:
-Insights from single-hit dose-response models* (`arXiv:2404.00822v1`), proved entirely under
+Insights from single-hit dose-response models* (`arXiv:2404.00822v2`), proved entirely under
 standard Lean axioms.
 
 ## Main declarations
@@ -55,8 +55,8 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section 4.4 (`\label{sec:C1}`), Proposition `pro:slope_C1` and Eq. `eq:Pinf_C1` of
-  `arXiv:2404.00822v1`.
+* Section 4.4 (`sec:C1`), Proposition `pro:slope_C1` and Eq. `eq:Pinf_C1` of
+  `arXiv:2404.00822v2`.
 -/
 
 public section

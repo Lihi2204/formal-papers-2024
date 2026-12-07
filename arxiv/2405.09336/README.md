@@ -1,6 +1,8 @@
 # Analytical Characterization of the Operational Diversity Order in Fading Channels
 
-Lean 4 formalization of the paper *Analytical Characterization of the Operational Diversity Order in Fading Channels* (`arXiv:2405.09336v1`) by Santiago Fernández, J. Alfonso Bailón-Martínez, Juan E. Galeote-Cazorla, and F. Javier López-Martínez, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the paper *Analytical Characterization of the Operational Diversity Order in Fading Channels* (`arXiv:2405.09336v3`) by Santiago Fernández, J. Alfonso Bailón-Martínez, Juan E. Galeote-Cazorla, and F. Javier López-Martínez, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
@@ -8,7 +10,7 @@ This document records a statement discrepancy identified in the compiled LaTeX s
 
 - **Authors**: Santiago Fernández, J. Alfonso Bailón-Martínez, Juan E. Galeote-Cazorla, and F. Javier López-Martínez
 - **Title**: *Analytical Characterization of the Operational Diversity Order in Fading Channels*
-- **Version**: `arXiv:2405.09336v1` (`main.tex`)
+- **Version**: `arXiv:2405.09336v3` (`main.tex`)
 
 ---
 
@@ -71,16 +73,16 @@ In `Papers/arxiv_2405_09336/MultiAntennaChannels.lean`:
 - **Title**: *Analytical Characterization of the Operational Diversity Order in Fading Channels*
 - **Author(s)**: Santiago Fernández, J. Alfonso Bailón-Martínez, Juan E. Galeote-Cazorla, and F. Javier López-Martínez (Department of Signal Theory, Networking and Communications, Research Centre for Information and Communication Technologies (CITIC-UGR), University of Granada, Granada, Spain)
 - **Copyright**: Copyright © 2024 Santiago Fernández, J. Alfonso Bailón-Martínez, Juan E. Galeote-Cazorla, and F. Javier López-Martínez. Retained under the Creative Commons Attribution 4.0 International license.
-- **Source**: [https://arxiv.org/abs/2405.09336](https://arxiv.org/abs/2405.09336) (formalized version: `arXiv:2405.09336v1`)
+- **Source**: [https://arxiv.org/abs/2405.09336](https://arxiv.org/abs/2405.09336) (formalized version: `arXiv:2405.09336v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — canonical summary at [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) and full legal code at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Pursuant to Section 5 of the Creative Commons Attribution 4.0 International Public License ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)), the original work is provided "as-is" and "as-available", without representations or warranties of any kind.
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2405_09336.lean` and `Papers/arxiv_2405_09336/*.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization adapted from `arXiv:2405.09336v1`, translating the mathematical definitions, analytical models, lemmas, remarks, and proofs into machine-checked Lean 4 theorems. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2405_09336.lean` and `Papers/arxiv_2405_09336/*.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization adapted from `arXiv:2405.09336v3`, translating the mathematical definitions, analytical models, lemmas, remarks, and proofs into machine-checked Lean 4 theorems. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ---
 
 ## Scope & Mathematical Overview
 
-This formalization covers all analytical sections and appendices of `arXiv:2405.09336v1` under standard Lean axioms:
+This formalization covers all analytical sections and appendices of `arXiv:2405.09336v3` under standard Lean axioms:
 
 1. **System Model and Outage Probability (Section II, Eqs. (1)–(4))**:
    - Instantaneous SNR $\gamma = g \overline{\gamma}$, average SNR $\overline{\gamma} = \Omega / N_0$, threshold SNR $\gamma_{\mathrm{th}} = 2^R - 1$, instantaneous received power $W = g \Omega$, and threshold power $W_{\mathrm{th}} = \gamma_{\mathrm{th}} N_0$.

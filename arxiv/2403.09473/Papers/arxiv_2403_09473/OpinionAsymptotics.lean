@@ -4,7 +4,7 @@ module
    Vineeth S. Varma, Samson Lasaulce, Irinel-Constantin Morărescu, "Analysis of a continuous
    opinion and discrete action dynamics model coupled with an external dynamics" (compiled title:
    "Analysis of a continuous opinion and discrete action dynamics model coupled with an external
-   observation dynamics"), arXiv:2403.09473v1, https://arxiv.org/abs/2403.09473, DOI:
+   observation dynamics"), arXiv:2403.09473v3, https://arxiv.org/abs/2403.09473, DOI:
    https://doi.org/10.23919/ECC64448.2024.10591291. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Topology.Order.MonotoneConvergence
 # Coupled CODA and External Observation Dynamics: Opinion Asymptotics
 
 Monotonicity trichotomies and stationary-signal convergence theorems for Section 3.1 of
-`arXiv:2403.09473v1` (`main_arxiv.tex`), under standard Lean axioms.
+`arXiv:2403.09473v3` (`main_arxiv.tex`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Monotonicity trichotomies and stationary-signal convergence theorems for Section
 
 ## Source correspondence
 
-- `main_arxiv.tex` (`arXiv:2403.09473v1`), Section 3.1:
+- `main_arxiv.tex` (`arXiv:2403.09473v3`), Section 3.1:
   - Monotonicity trichotomy (`\label{lemma:monotonicity}`, lines 151–176):
     `Dynamics.cubicOpinionMap_trichotomy`, `Dynamics.cubicOpinionMap_strict_trichotomy`,
     `Dynamics.decoupledOpinion_trichotomy`, `Dynamics.coupledOpinion_trichotomy`,

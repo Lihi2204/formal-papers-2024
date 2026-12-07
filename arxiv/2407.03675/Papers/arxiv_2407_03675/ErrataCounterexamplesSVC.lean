@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei Vasin, "Characterization of weakly
-   porous sets via dyadic coverings", arXiv:2407.03675v1, https://arxiv.org/abs/2407.03675.
+   porous sets via dyadic coverings", arXiv:2407.03675v2, https://arxiv.org/abs/2407.03675.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 Formal `sorry`-free counterexample in `EuclideanSpace ℝ (Fin 1)`, proved under standard Lean
 axioms, witnessing the third erratum in `README.md#formalization-notes` for
-`main.tex` (`arXiv:2407.03675v1`):
+`main.tex` (`arXiv:2407.03675v2`):
 
 - **Omitted null-closure assumption in converses**: `svcSet` (Smith--Volterra--Cantor fat Cantor
   set) is nonempty, closed, nowhere dense, and has measure `1 / 2`; it fails uniform porosity
@@ -32,7 +32,7 @@ axioms, witnessing the third erratum in `README.md#formalization-notes` for
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.03675v1`, Theorem 6 / `t_main` and
+- `main.tex` (`arXiv:2407.03675v2`, Theorem 6 / `t_main` and
   Theorem 7 / `cor3`); see `README.md#formalization-notes`.
 
 ## Formalization notes

@@ -21,7 +21,7 @@ import TauCeti.GroupTheory.Perm.SumCongr
 
 Formalization of Lemmas `lem:Np` and `lem:existence_composition`, together with the composition
 example in Section 3.2 of Stijn Cambie and Jun Yan, *Descents and inversions in powers of
-permutations* (`arXiv:2408.01211v1`, lines 423–456).
+permutations* (`arXiv:2408.01211v2`, lines 423–456).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ permutations* (`arXiv:2408.01211v1`, lines 423–456).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.01211v1`, lines 423–456):
+- `main.tex` (`arXiv:2408.01211v2`, lines 423–456):
   - `\label{lem:Np}` (lines 423–427): `grassmannianCycleCount_eq_rat`,
     `grassmannianCycleCount_prime_eq`, `grassmannianCycleCount_prime_rat_eq`.
   - `\label{lem:existence_composition}` (lines 440–452): `IsOrderShuffle`,
@@ -631,9 +631,9 @@ theorem exists_grassmannian_partition {r s : ℕ} (α : Perm (Fin r)) (β : Perm
   · change e (Perm.sumCongr α β (e.symm (e (Sum.inr j)))) = e (Sum.inr (β j))
     simp
 
-/-! ### Concrete composition example (`arXiv:2408.01211v1`, lines 454–456) -/
+/-! ### Concrete composition example (`arXiv:2408.01211v2`, lines 454–456) -/
 
-/-- Concrete example from Section 3.2 (`arXiv:2408.01211v1`, lines 454–456): composing
+/-- Concrete example from Section 3.2 (`arXiv:2408.01211v2`, lines 454–456): composing
 $\alpha = 231 \in \mathfrak{S}_3$ (`finRotate 3`) and $\beta = 25134 \in \mathfrak{S}_5$ via the
 order-preserving shuffle $0 \prec \overline{0} \prec 1 \prec \overline{1} \prec 2 \prec
 \overline{2} \prec \overline{3} \prec \overline{4}$ produces $\pi = 34581267 \in \mathfrak{S}_8$

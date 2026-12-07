@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaoyang Pang, Wanchun Liu, Dusit Niyato,
    Daniel Quevedo, Branka Vucetic, Yonghui Li, "Wireless Human-Machine Collaboration in Industry
-   5.0", arXiv:2410.14153 (v1), https://arxiv.org/abs/2410.14153. Original paper copyright (c)
+   5.0", arXiv:2410.14153 (v2), https://arxiv.org/abs/2410.14153. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -58,22 +58,22 @@ stochastic stability definitions for Wireless Human-Machine Collaboration (WHMC)
 
 ## Source correspondence
 
-* `Human_Machine_Collaboration.tex` (`arXiv:2410.14153v1`), Section II:
-  plant dynamics `\label{NLTI}`, machine control `\label{eq:MachineControl}`, human control
-  `\label{eq:HumanControl}`, and loop duration `\label{eq:DuraH}`.
-* Section III-A: finite-blocklength error rate `\label{BLER:NoHARQ}`,
-  open-loop probabilities `\label{Pr_OpenMachineLoop}`--`\label{ExPr_OpenHumanLoop}`, and HARQ
-  error probabilities `\label{EqBLERinSHchannel}`.
+* `Human_Machine_Collaboration.tex` (`arXiv:2410.14153v2`), Section II:
+  plant dynamics (Eq. (1)), machine control (Eq. (3)), human control
+  (Eq. (4)), and loop duration (Eq. (5)).
+* Section III-A: finite-blocklength error rate (Eq. (6)),
+  open-loop probabilities (Eqs. (7)--(10)), and HARQ
+  error probabilities (Eq. (12)).
 * Section III-B: Definition 1 and Assumption 1.
 * Section IV-B: Definition 2 (Collaborative Control Performance).
 
 ## Formalization Notes
 
-* In `\label{Pr_OpenMachineLoop}` (lines 260--263 of `Human_Machine_Collaboration.tex`), the first
+* In Eq. (7) (lines 260--263 of `Human_Machine_Collaboration.tex`), the first
   equality writes $p_M(t) = \mathbb{P}[\zeta_{SC}(t) = \zeta_{CA}(t) = 1]$ (the closed-loop
   probability) before immediately evaluating it on the next line as the open-loop probability
   $1 - (1 - \varepsilon(\gamma_{SC}(t)))(1 - \varepsilon(\gamma_{CA}(t)))$, which is used
-  throughout `\label{ExPr_OpenMachineLoop}` and Section III-B. `openMachineProb` formalizes the
+  throughout Eq. (8) and Section III-B. `openMachineProb` formalizes the
   open-loop probability $1 - (1 - \varepsilon_{SC})(1 - \varepsilon_{CA})$.
 -/
 
@@ -247,11 +247,6 @@ lemma fblBlockErrorRate_def (lp b γ : ℝ) :
         ((shannonCapacityBits γ - b / lp) / Real.sqrt (channelDispersionBits γ / lp)) := by
   rfl
 
-/-- `fblBlockErrorRate` always lies strictly in $(0, 1)$. -/
-theorem fblBlockErrorRate_mem_Ioo (lp b γ : ℝ) :
-    fblBlockErrorRate lp b γ ∈ Set.Ioo 0 1 :=
-  ⟨ProbabilityTheory.gaussianQ_pos _, ProbabilityTheory.gaussianQ_lt_one _⟩
-
 /-- Equivalence between `fblBlockErrorRate` in base-2 capacity/dispersion conventions and
 `InformationTheory.fblDecodingError` on a single channel (`Fin 1`) for $l_p > 0$, $\gamma > 0$. -/
 theorem fblBlockErrorRate_eq_fblDecodingError {lp b γ : ℝ} (hlp : 0 < lp) (hγ : 0 < γ) :
@@ -287,6 +282,12 @@ theorem fblBlockErrorRate_eq_fblDecodingError {lp b γ : ℝ} (hlp : 0 < lp) (h�
     Real.sqrt_pos.mpr (InformationTheory.channelDispersion_pos hγ)
   have hlp_sqrt_ne : Real.sqrt lp ≠ 0 := (Real.sqrt_pos.mpr hlp).ne'
   field_simp [hlog2_ne, hV_pos.ne', hlp_sqrt_ne]
+
+/-- For `0 < lp` and `0 < γ`, `fblBlockErrorRate lp b γ` lies strictly in $(0, 1)$. -/
+theorem fblBlockErrorRate_mem_Ioo (lp b γ : ℝ) (hlp : 0 < lp) (hγ : 0 < γ) :
+    fblBlockErrorRate lp b γ ∈ Set.Ioo 0 1 := by
+  rw [fblBlockErrorRate_eq_fblDecodingError hlp hγ, InformationTheory.fblDecodingError_def]
+  exact ⟨ProbabilityTheory.gaussianQ_pos _, ProbabilityTheory.gaussianQ_lt_one _⟩
 
 /-- Type-I HARQ (TI-HARQ) decoding error probability across `r` independent packet transmissions
 with experienced SNRs `γ : Fin r → ℝ`. -/
@@ -541,13 +542,13 @@ structure IsLyapunovGainBound {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω
     (αHM αM αH α : ℝ) : Prop where
   /-- `V` is a Lyapunov-like function. -/
   lyapunovLike : IsLyapunovLike V
-  /-- Nonnegativity of Case-1 gain $\alpha_{HM}$. -/
+  /-- Nonnegativity of Case 1 gain $\alpha_{HM}$. -/
   αHM_nonneg : 0 ≤ αHM
-  /-- Nonnegativity of Case-2 gain $\alpha_M$. -/
+  /-- Nonnegativity of Case 2 gain $\alpha_M$. -/
   αM_nonneg : 0 ≤ αM
-  /-- Nonnegativity of Case-3 gain $\alpha_H$. -/
+  /-- Nonnegativity of Case 3 gain $\alpha_H$. -/
   αH_nonneg : 0 ≤ αH
-  /-- Strict positivity of Case-4 open-loop gain $\alpha$. -/
+  /-- Strict positivity of Case 4 open-loop gain $\alpha$. -/
   α_pos : 0 < α
   /-- Integrability (finite expectation) of the initial Lyapunov cost $V(\mathbf{x}(0))$. -/
   integrable_init : Integrable (fun ω ↦ V (x 0 ω)) μ

@@ -18,10 +18,10 @@ import Papers.arxiv_2405_10146.EstimatorVerification
 /-!
 # Multilevel Computational Cost Regimes, Theorem 1 Combined Statement, and $\beta = \gamma$ Erratum
 
-Formalization of the three computational-cost regimes in `\label{eq:thm:frame:ml:cost}`, the
+Formalization of the three computational-cost regimes in Equation (18) (`ms.tex:282–288`), the
 combined Theorem 1 statement, and the $\beta = \gamma$ erratum in
-Equation (12) of Arne Bouillon, Toon Ingelaere, and Giovanni Samaey, *Single-ensemble multilevel
-Monte Carlo for discrete ensemble Kalman methods* (`arXiv:2405.10146v1`,
+Equation (18) of Arne Bouillon, Toon Ingelaere, and Giovanni Samaey, *Single-ensemble multilevel
+Monte Carlo for discrete ensemble Kalman methods* (`arXiv:2405.10146v2`,
 `ms.tex`), proved under standard Lean axioms.
 
 ## Main declarations & source correspondence
@@ -35,13 +35,14 @@ Anchored to `ms.tex`, Section 4.2:
   `mlAlgorithmCost_asymptoticEquiv_rpow_neg_two_mul_logb_cube`,
   `mlAlgorithmCost_asymptoticLe_rpow_neg_two_add`.
 * **Combined Theorem 1**: `multilevel_convergence_and_cost`,
-  `multilevel_convergence_and_cost_mlSampleCount`.
-* **Erratum 1 (`ms.tex:285`, Eq. (12))**: `mlAlgorithmCost_beta_eq_gamma_not_asymptoticEquiv` and
+  `multilevel_convergence_and_cost_mlSampleCount`, `multilevel_convergence_and_cost_step`,
+  `multilevel_convergence_and_cost_mlSampleCount_step`.
+* **Erratum 1 (`ms.tex:285`, Eq. (18))**: `mlAlgorithmCost_beta_eq_gamma_not_asymptoticEquiv` and
   `exists_ml_beta_eq_gamma_eq_one_erratum_witness`.
 
 ## Formalization Notes
 
-* Equation (12) (`\label{eq:thm:frame:ml:cost}`, `ms.tex:285`) asserts
+* Equation (18) (`ms.tex:285`) asserts
   $\mathrm{Cost} \eqsim \varepsilon^{-(2 + \delta)}$ for any $\delta > 0$ when $\beta = \gamma$.
   While $\mathrm{Cost} \lesssim \varepsilon^{-(2 + \delta)}$ holds, the sharp rate is
   $\mathrm{Cost} \eqsim \varepsilon^{-2} (\log_2(\varepsilon^{-1}))^3$ and the lower bound fails
@@ -409,6 +410,84 @@ variable {dξ : ℕ} {Eθ Edag : Type*} [NormedAddCommGroup Eθ] [NormedAddCommG
     EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
   {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
 
+/-- Step-indexed version of `multilevel_convergence_and_cost` allowing step-varying models
+`G n` and `G_approx n` with uniform model-hierarchy constants. -/
+theorem multilevel_convergence_and_cost_step
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {J : ℝ → ℕ → ℕ}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hcost_lo : IsModelHierarchyCostLower cost γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ n)
+      (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n))))
+    (hΘ : IsEstimatorRegular P IsAdmissible Θ thetaHat)
+    (hΘdag : IsEstimatorRegular P IsAdmissible Θdag thetaHatDag) (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (hN : 0 < N) (hJ : IsMlSampleAllocation β γ J) :
+    (∀ p : ℝ, 2 ≤ p →
+      AsymptoticLe
+        (fun ε ↦ rvLpNorm (mlEnsembleMeasure P (mlNumLevels β ε) (J ε)) p
+          (fun ωs ↦ mlEnsembleQoIStep G_approx thetaHat thetaHatDag Ψ u₀ ξ
+            (mlNumLevels β ε) (J ε) N ωs - meanFieldQoIStep G Θ Θdag Ψ u₀ ξ N))
+        (fun ε ↦ ε * (Real.logb 2 ε⁻¹) ^ N)) ∧
+    (γ < β → AsymptoticEquiv (fun ε ↦ mlAlgorithmCost cost N (mlNumLevels β ε) (J ε))
+      (fun ε ↦ ε ^ (-2 : ℝ))) ∧
+    (β < γ → AsymptoticEquiv (fun ε ↦ mlAlgorithmCost cost N (mlNumLevels β ε) (J ε))
+      (fun ε ↦ ε ^ (-2 * γ / β))) ∧
+    (β = γ → AsymptoticEquiv (fun ε ↦ mlAlgorithmCost cost N (mlNumLevels β ε) (J ε))
+        (fun ε ↦ ε ^ (-2 : ℝ) * (Real.logb 2 ε⁻¹) ^ 3) ∧
+      ∀ δ > (0 : ℝ), AsymptoticLe (fun ε ↦ mlAlgorithmCost cost N (mlNumLevels β ε) (J ε))
+        (fun ε ↦ ε ^ (-(2 + δ)))) :=
+  ⟨fun _ hp ↦
+      mlEnsembleQoIStep_error_asymptoticLe hG hG_adm hGapprox_adm hΨ hSθ hΘ hΘdag hu₀ hξ hJ hp,
+    fun hγβ ↦
+      mlAlgorithmCost_asymptoticEquiv_rpow_neg_two (hG 0 (Nat.zero_le N)) hcost_lo hJ hN hγβ,
+    fun hβγ ↦
+      mlAlgorithmCost_asymptoticEquiv_rpow_neg_two_gamma_div_beta
+        (hG 0 (Nat.zero_le N)) hcost_lo hJ hN hβγ,
+    fun hβγ ↦
+      ⟨mlAlgorithmCost_asymptoticEquiv_rpow_neg_two_mul_logb_cube
+          (hG 0 (Nat.zero_le N)) hcost_lo hJ hN hβγ,
+        fun _ hδ ↦
+          mlAlgorithmCost_asymptoticLe_rpow_neg_two_add (hG 0 (Nat.zero_le N)) hJ hβγ hδ⟩⟩
+
+/-- Specialization of `multilevel_convergence_and_cost_step` to `mlSampleCount cJ β γ`. -/
+theorem multilevel_convergence_and_cost_mlSampleCount_step
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cJ : ℝ}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hcost_lo : IsModelHierarchyCostLower cost γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ n)
+      (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n))))
+    (hΘ : IsEstimatorRegular P IsAdmissible Θ thetaHat)
+    (hΘdag : IsEstimatorRegular P IsAdmissible Θdag thetaHatDag) (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (hN : 0 < N) (hcJ : 0 < cJ) :
+    (∀ p : ℝ, 2 ≤ p →
+      AsymptoticLe
+        (fun ε ↦ rvLpNorm (mlEnsembleMeasure P (mlNumLevels β ε) (mlSampleCount cJ β γ ε)) p
+          (fun ωs ↦ mlEnsembleQoIStep G_approx thetaHat thetaHatDag Ψ u₀ ξ
+            (mlNumLevels β ε) (mlSampleCount cJ β γ ε) N ωs -
+            meanFieldQoIStep G Θ Θdag Ψ u₀ ξ N))
+        (fun ε ↦ ε * (Real.logb 2 ε⁻¹) ^ N)) ∧
+    (γ < β → AsymptoticEquiv (fun ε ↦ mlAlgorithmCost cost N (mlNumLevels β ε)
+      (mlSampleCount cJ β γ ε)) (fun ε ↦ ε ^ (-2 : ℝ))) ∧
+    (β < γ → AsymptoticEquiv (fun ε ↦ mlAlgorithmCost cost N (mlNumLevels β ε)
+      (mlSampleCount cJ β γ ε)) (fun ε ↦ ε ^ (-2 * γ / β))) ∧
+    (β = γ → AsymptoticEquiv (fun ε ↦ mlAlgorithmCost cost N (mlNumLevels β ε)
+        (mlSampleCount cJ β γ ε)) (fun ε ↦ ε ^ (-2 : ℝ) * (Real.logb 2 ε⁻¹) ^ 3) ∧
+      ∀ δ > (0 : ℝ), AsymptoticLe (fun ε ↦ mlAlgorithmCost cost N (mlNumLevels β ε)
+        (mlSampleCount cJ β γ ε)) (fun ε ↦ ε ^ (-(2 + δ)))) :=
+  multilevel_convergence_and_cost_step hG hcost_lo hG_adm hGapprox_adm hΨ hSθ hΘ hΘdag hu₀ hξ hN
+    (isMlSampleAllocation_mlSampleCount hcJ (isModelHierarchy_iff.mp (hG 0 (Nat.zero_le N))).1)
+
 /-- **Theorem 1**: for any multilevel sample allocation
 `hJ : IsMlSampleAllocation β γ J`, the terminal multilevel QoI estimator converges in `L^p`
 (`p ≥ 2`) at rate `ε * (log₂ ε⁻¹) ^ N` and incurs sharp two-sided computational cost in all three
@@ -437,12 +516,8 @@ theorem multilevel_convergence_and_cost {J : ℝ → ℕ → ℕ}
         (fun ε ↦ ε ^ (-2 : ℝ) * (Real.logb 2 ε⁻¹) ^ 3) ∧
       ∀ δ > (0 : ℝ), AsymptoticLe (fun ε ↦ mlAlgorithmCost cost N (mlNumLevels β ε) (J ε))
         (fun ε ↦ ε ^ (-(2 + δ)))) :=
-  ⟨fun _ hp ↦
-      mlEnsembleQoI_error_asymptoticLe hG hG_adm hGapprox_adm hΨ hSθ hΘ hΘdag hu₀ hξ hJ hp,
-    fun hγβ ↦ mlAlgorithmCost_asymptoticEquiv_rpow_neg_two hG hcost_lo hJ hN hγβ,
-    fun hβγ ↦ mlAlgorithmCost_asymptoticEquiv_rpow_neg_two_gamma_div_beta hG hcost_lo hJ hN hβγ,
-    fun hβγ ↦ ⟨mlAlgorithmCost_asymptoticEquiv_rpow_neg_two_mul_logb_cube hG hcost_lo hJ hN hβγ,
-      fun _ hδ ↦ mlAlgorithmCost_asymptoticLe_rpow_neg_two_add hG hJ hβγ hδ⟩⟩
+  multilevel_convergence_and_cost_step (fun _ _ ↦ hG) hcost_lo (fun _ _ ↦ hG_adm)
+    (fun _ _ ↦ hGapprox_adm) hΨ hSθ hΘ hΘdag hu₀ hξ hN hJ
 
 /-- Specialization of `multilevel_convergence_and_cost` to the canonical integer sample
 allocation `mlSampleCount cJ β γ` (`0 < cJ`). -/
@@ -477,11 +552,11 @@ end CombinedTheorems
 
 end MultilevelCostAndCombined
 
-/-! ### 2. Erratum 1: Equation (12) Failure of Two-Sided Cost Equivalence When $\beta = \gamma$ -/
+/-! ### 2. Erratum 1: Equation (18) Failure of Two-Sided Cost Equivalence When $\beta = \gamma$ -/
 
 section BetaEqGammaErratum
 
-/-- **Erratum 1 (`ms.tex:285`, Eq. (12))**: when `β = γ`, for every `δ > 0`, the two-sided
+/-- **Erratum 1 (`ms.tex:285`, Eq. (18))**: when `β = γ`, for every `δ > 0`, the two-sided
 asymptotic equivalence `mlAlgorithmCost ≂ ε ^ (-(2 + δ))` is false (since the sharp rate
 `ε ^ (-2) * (log₂ ε⁻¹) ^ 3` grows strictly slower than `ε ^ (-(2 + δ))` as `ε → 0⁺`). -/
 theorem mlAlgorithmCost_beta_eq_gamma_not_asymptoticEquiv {Ω : Type u} [MeasurableSpace Ω]

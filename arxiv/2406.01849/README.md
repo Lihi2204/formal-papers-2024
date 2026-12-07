@@ -1,5 +1,7 @@
 # Conditional Uncorrelation Equals Independence (`arXiv:2406.01849`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Dawid Tarłowski, *"Conditional uncorrelation equals independence"*, *Journal of Mathematical Analysis and Applications*, Volume 556, Issue 1, Part 1 (2026), 130175, DOI `10.1016/j.jmaa.2025.130175` (`arXiv:2406.01849`, submitted `2025-09-16`, updated `2025-11-04`).
 
 ## Formalization Notes
@@ -64,7 +66,7 @@ All main theorems, lemmas, and observations of `arXiv:2406.01849` (Lemma 1, Obse
 - **Title**: *Conditional uncorrelation equals independence*
 - **Author(s)**: Dawid Tarłowski
 - **Copyright**: Copyright © 2026 Dawid Tarłowski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.01849 (`arXiv:2406.01849`, submitted `2025-09-16`, updated `2025-11-04`); DOI: https://doi.org/10.1016/j.jmaa.2025.130175; *Journal of Mathematical Analysis and Applications*, Volume 556, Issue 1, Part 1 (2026), 130175
+- **Source**: https://arxiv.org/abs/2406.01849 (`arXiv:2406.01849v4`, submitted `2025-09-16`, updated `2025-11-04`); DOI: https://doi.org/10.1016/j.jmaa.2025.130175; *Journal of Mathematical Analysis and Applications*, Volume 556, Issue 1, Part 1 (2026), 130175
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

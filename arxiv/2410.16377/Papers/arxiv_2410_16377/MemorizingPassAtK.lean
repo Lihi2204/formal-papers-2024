@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Noam Levi, "A Simple Model of Inference
-   Scaling Laws", arXiv:2410.16377 (v1), https://arxiv.org/abs/2410.16377. Original paper
+   Scaling Laws", arXiv:2410.16377 (v2), https://arxiv.org/abs/2410.16377. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.NumberTheory.LSeries.Dirichlet
 
 This module formalizes the Hutter memorizing baseline and the perfect-sample-memorization,
 imperfect-inference `pass@k` model from Section 3 and Section 3.1 of Noam Levi,
-*A Simple Model of Inference Scaling Laws* (`arXiv:2410.16377v1`).
+*A Simple Model of Inference Scaling Laws* (`arXiv:2410.16377v2`).
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ imperfect-inference `pass@k` model from Section 3 and Section 3.1 of Noam Levi,
 
 ## Formalization Notes
 
-- In `main.tex` (`arXiv:2410.16377v1`, Section 3, line 219), when feature encounter
+- In `main.tex` (`arXiv:2410.16377v2`, Section 3, line 219), when feature encounter
   probabilities decay as
   `θ_i ∝ i ^ (-(1 + α))` (`α > 0`), the expected single-feature error `∑' i, θ_i * (1 - θ_i) ^ n`
   scales as `Θ(n ^ (-(α / (1 + α))))` rather than `n ^ (-(1 / (1 + α)))`. The two exponents

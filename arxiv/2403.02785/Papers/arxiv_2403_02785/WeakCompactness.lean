@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuri Ashrafyan, Diogo Gomes, "A
-   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v1),
+   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v2),
    https://arxiv.org/abs/2403.02785. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.MetricSpace.Equicontinuity
 This module provides the step-function and continuous piecewise-linear reconstructions of discrete
 Semi-Lagrangian iterates, Cantor diagonal subsequence extraction, and Arzelà–Ascoli uniform
 convergence on compact sets for discrete value functions used in Section 7.2 (`Proposition 7.7`
-`\label{prop:convergence}` and `Remark 7.8`, lines 1586–1666) of `arXiv:2403.02785v1`, proved in
+`\label{prop:convergence}` and `Remark 7.8`, lines 1586–1666) of `arXiv:2403.02785v2`, proved in
 Lean under standard Lean axioms.
 
 ## Main declarations

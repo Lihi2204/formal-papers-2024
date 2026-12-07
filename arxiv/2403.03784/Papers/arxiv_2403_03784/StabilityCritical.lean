@@ -37,7 +37,7 @@ $p(x_0) > 2$ with $\lambda_{\min}(X) > 0$.
 
 ## Source correspondence
 
-* Section 4 stability step (`\label{vvv}`, `main.tex` L1604–1606) of `arXiv:2403.03784v1`.
+* Section 4 stability step (eq. (4.4), `main.tex` L1604–1606) of `arXiv:2403.03784v1`.
 
 ## Formalization notes
 
@@ -156,7 +156,7 @@ lemma touches_sub_pow_four_seq {n : ℕ} (hn : 2 ≤ n)
     (isClassicalRegNormalizedPLaplaceSolution_iff.mp (hv_sol k)).1.contDiffAt (hΩ.mem_nhds hxk_Ω)
   obtain ⟨hgrad_k, hhess_k⟩ := eq_gradient_and_hessianOperator_le_of_mem_lowerSemijet hΩ hvk_at
     (mem_lowerSemijet_of_touchesFromBelowOn hψk_at htouch_k)
-  have hgrad_ψk : ∇ ψ_k = ∇ ψ_tilde := by funext y; simp [ψ_k, gradient, fderiv_add_const]
+  have hgrad_ψk : ∇ ψ_k = ∇ ψ_tilde := funext fun _ ↦ TauCeti.gradient_add_const _
   have hhess_ψk : TauCeti.hessianOperator ψ_k (xs k) =
       TauCeti.hessianOperator ψ_tilde (xs k) := by
     rw [← TauCeti.fderiv_gradient, ← TauCeti.fderiv_gradient, hgrad_ψk]

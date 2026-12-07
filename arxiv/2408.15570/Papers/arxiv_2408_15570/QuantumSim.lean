@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Suruga, "Direct sum theorems beyond
-   query complexity", arXiv:2408.15570, https://arxiv.org/abs/2408.15570, DOI:
+   query complexity", arXiv:2408.15570v1, https://arxiv.org/abs/2408.15570, DOI:
    https://doi.org/10.1109/ISIT63088.2025.11195428. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,9 +16,9 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Repetition, Coordinate Simulation, and Classical Embedding of Quantum Algorithms
 
-Sections 2.2, 4, and 6 (`Preliminaries.tex:56–126`, `Proof_additivity.tex:99–196`,
-`Proof_algorithms.tex:66–100`) of Daiki Suruga, *Direct sum theorems beyond query complexity*
-(`arXiv:2408.15570`):
+Sections 2.2, 4, and 6 (`Preliminaries.tex:56–126`, `Proof_additivity.tex:102–141`,
+`Proof_algorithms.tex:95–126`) of Daiki Suruga, *Direct sum theorems beyond query complexity*
+(`arXiv:2408.15570v1`):
 
 ## Main definitions & results
 
@@ -223,7 +223,7 @@ theorem measurableSet_qJointTarget [MeasurableSpace Θ]
 
 omit [TopologicalSpace Θ] [DecidableEq QIn] in
 /-- Sequential `n`-fold repetition `π^{\otimes n}` running `n` independent copies of `π` on the `n`
-quantum oracles (`Proof_additivity.tex:120, 179`, `Proof_algorithms.tex:72, 92`). -/
+quantum oracles (`Proof_additivity.tex:118, 136`, `Proof_algorithms.tex:100–126`). -/
 @[expose] noncomputable def repeatN [DecidableEq HOut]
     (π : QuantumAlg.{w} Unit QIn QOut HOut COut) (n : ℕ) :
     QuantumAlg.{w} (Fin n) QIn QOut (Fin n → HOut) (Fin n → COut) where
@@ -547,7 +547,7 @@ omit [SecondCountableTopology Θ] [CompactSpace Θ] in
 /-- Simulate an `n`-oracle quantum algorithm `π_n` on a single real quantum oracle placed at
 coordinate `i : Fin n`, privately sampling simulated parameters `θ ~ piProb μ`, executing all
 calls `j ≠ i` locally via `E_{θ_j}` with `0` real queries, and tracing out coordinates `j ≠ i`
-(`Proof_additivity.tex:105–112, 149–156`). -/
+(`Proof_additivity.tex:109–111, 128–132`). -/
 @[expose] noncomputable def simulateCoord {n : ℕ}
     (π : QOracleAlgN Θ QIn QOut HOut COut n)
     (E : QuantumOracle Θ QIn QOut) (μ : Fin n → ProbabilityMeasure Θ) (i : Fin n) :
@@ -571,7 +571,7 @@ calls `j ≠ i` locally via `E_{θ_j}` with `0` real queries, and tracing out co
             (π.measurable_tree.comp measurable_fst))) }
 
 /-- Sum of expected query costs of `simulateCoord i` equals the `n`-fold expected cost of `π`
-(`Proof_additivity.tex:113, 159–165`). -/
+(`Proof_additivity.tex:109–111, 128–132`). -/
 theorem sum_expectedCost_simulateCoord {n : ℕ}
     (π : QOracleAlgN Θ QIn QOut HOut COut n)
     (E : QuantumOracle Θ QIn QOut) (μ : Fin n → ProbabilityMeasure Θ) :
@@ -863,7 +863,7 @@ noncomputable def ofClassicalAlg {X Y COut : Type*}
     (ofClassicalAlg π).expectedCost (fun _ ↦ QuantumOracle.ofClassical N) μ =
       π.expectedCost N μ := by
   rw [expectedCost_eq_integral, ClassicalAlg.expectedCost_eq_integral]
-  simp_rw [expectedCostAt_ofClassicalAlg]
+  simp_rw [expectedCostAt_ofClassicalAlg π N]
 
 @[simp] theorem errorProbAt_ofClassicalAlg {Θ X Y COut : Type*}
     [TopologicalSpace Θ] [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
@@ -887,7 +887,7 @@ noncomputable def ofClassicalAlg {X Y COut : Type*}
         (fun d ↦ Set.univ ×ˢ F d) μ =
       π.distErrorProb N F μ := by
   rw [distErrorProb_eq_integral, ClassicalAlg.distErrorProb_eq_integral]
-  simp_rw [errorProbAt_ofClassicalAlg]
+  simp_rw [errorProbAt_ofClassicalAlg π N F]
 
 end OfClassicalAlg
 

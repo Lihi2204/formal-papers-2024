@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Emelyanov, Nazife Erkursun-Ozcan,
    Svetlana Gorokhova, "Collective order boundedness of sets of operators between ordered vector
-   spaces", arXiv:2410.17030 (v1), https://arxiv.org/abs/2410.17030v1. Original paper copyright
+   spaces", arXiv:2410.17030 (v4), https://arxiv.org/abs/2410.17030v4. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Normed.Operator.Exponential
 /-!
 # Locally Collectively Qualified One-Parameter Operator Semigroups
 
-This module formalizes the second half of Section 3 of `arXiv:2410.17030v1`: locally collectively
+This module formalizes the second half of Section 3 of `arXiv:2410.17030v4`: locally collectively
 order bounded (`lco`-bounded), locally collectively order continuous (`lco`-continuous), locally
 collectively `ru`-continuous (`lcru`-continuous), and locally collectively order to norm bounded
 (`lcon`-bounded) one-parameter operator semigroups, the local-to-global propagation criterion on
@@ -55,12 +55,12 @@ Hamel-basis cones. All results are proved under standard Lean axioms (`propext`,
 
 ## Source correspondence
 
-- `Definition 3.6` (`arXiv:2410.17030v1`, lines 517–533): `IsOneParamOpSemigroup`,
+- `Definition 3.6` (`arXiv:2410.17030v4`, lines 517–533): `IsOneParamOpSemigroup`,
   `IsLcoBounded`, `IsLcoContinuous`, `IsLcruContinuous`, `IsLconBounded`.
-- `Proposition 3.7` (`arXiv:2410.17030v1`, lines 540–646): `isLcoBounded_of_exists_pos` (i),
+- `Proposition 3.7` (`arXiv:2410.17030v4`, lines 540–646): `isLcoBounded_of_exists_pos` (i),
   `isLcruContinuous_of_exists_pos` (ii), `isLcoContinuous_of_exists_pos` (iii),
   `isLconBounded_of_exists_pos` (iv).
-- `Example 3.8` (`arXiv:2410.17030v1`, lines 652–681): `nilpotentBlockOp`,
+- `Example 3.8` (`arXiv:2410.17030v4`, lines 652–681): `nilpotentBlockOp`,
   `nilpotentBlockOp_mul_self`, `exp_smul_nilpotentBlockOp`,
   `isOneParamOpSemigroup_nilpotentBlockOp`,
   `stronglyContinuousSemigroup_ofBounded_nilpotentBlockOp_apply`,
@@ -70,11 +70,11 @@ Hamel-basis cones. All results are proved under standard Lean axioms (`propext`,
 
 ## Formalization Notes
 
-- `Example 3.8(d)` (`arXiv:2410.17030v1`, lines 659–660, 678–680): asserts `(T_t)_{t ≥ 0}` is
+- `Example 3.8(d)` (`arXiv:2410.17030v4`, lines 659–660, 678–680): asserts `(T_t)_{t ≥ 0}` is
   `lcon`-bounded without assuming either `X_+` or `Y_+` is normal; refuted by
   `not_isLconBounded_nilpotentBlockOp_c1UnitInterval` (`X = C¹[0, 1]`, `Y = ℝ`, `S = 0`) and
   `not_isLconBounded_nilpotentBlockOp_real_c1UnitInterval` (`X = ℝ`, `Y = C¹[0, 1]`, `S = 0`).
-- `Example 3.8(a)–(d)` (`arXiv:2410.17030v1`, lines 659–680): invokes Theorem 2.8 to deduce
+- `Example 3.8(a)–(d)` (`arXiv:2410.17030v4`, lines 659–680): invokes Theorem 2.8 to deduce
   boundedness of `S` without assuming `X_+` is closed; refuted by
   `isArchimedeanOrderedSpace_hamelConeOrder`, `exists_unbounded_orderBounded_hamelCone`, and
   `exists_unbounded_orderBounded_hamelCone_lpInfty` on an infinite-dimensional Banach space with a

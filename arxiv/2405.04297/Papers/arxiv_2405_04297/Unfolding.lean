@@ -251,36 +251,35 @@ def forwardedCircuit {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
     (C : Circuit ι κ) (d : ℕ) :
     (forwardedCircuit C d).inputs =
       C.inputs.image ForwardIn.main ∪
-        (Finset.univ ×ˢ C.inputs).image (fun p => ForwardIn.hist p.1 p.2) := by
-  rfl
+        (Finset.univ ×ˢ C.inputs).image (fun p => ForwardIn.hist p.1 p.2) := by rfl
 
 /-- Latches of `forwardedCircuit`. -/
 @[simp] theorem forwardedCircuit_latches {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
     (C : Circuit ι κ) (d : ℕ) :
     (forwardedCircuit C d).latches =
       C.latches.image ForwardLatch.main ∪
-        (Finset.univ ×ˢ C.latches).image (fun p => ForwardLatch.hist p.1 p.2) := by
-  rfl
+        (Finset.univ ×ˢ C.latches).image (fun p => ForwardLatch.hist p.1 p.2) := by rfl
 
 /-- Property of `forwardedCircuit`. -/
 @[simp] theorem forwardedCircuit_prop {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
     (C : Circuit ι κ) (d : ℕ) :
-    (forwardedCircuit C d).prop = relabel (Sum.map ForwardIn.main ForwardLatch.main) C.prop := by
-  rfl
+    (forwardedCircuit C d).prop =
+      relabel (Sum.map ForwardIn.main ForwardLatch.main) C.prop := by rfl
 
 /-- Main-latch transition formula of `forwardedCircuit`. -/
 theorem forwardedCircuit_trans_main {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
     (C : Circuit ι κ) (d : ℕ) (l : κ) :
     (forwardedCircuit C d).trans (.main l) =
-      relabel (Sum.map ForwardIn.main ForwardLatch.main) (C.trans l) := by
-  rfl
+      relabel (Sum.map ForwardIn.main ForwardLatch.main) (C.trans l) := by rfl
 
 /-- Main-latch reset formula of `forwardedCircuit` when `d = 0`. -/
 theorem forwardedCircuit_reset_main_zero {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
     (C : Circuit ι κ) (l : κ) :
     (forwardedCircuit C 0).reset (.main l) =
-      relabel (Sum.map ForwardIn.main ForwardLatch.main) (C.reset l) := by
-  simp [forwardedCircuit]
+      relabel (Sum.map ForwardIn.main ForwardLatch.main) (C.reset l) :=
+  show (forwardedCircuit C 0).reset (.main l) =
+      relabel (Sum.map ForwardIn.main ForwardLatch.main) (C.reset l) from by
+    simp [forwardedCircuit]
 
 /-- Main-latch reset formula of `forwardedCircuit` when `d ≠ 0`. -/
 theorem forwardedCircuit_reset_main_pos {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
@@ -288,21 +287,26 @@ theorem forwardedCircuit_reset_main_pos {ι κ : Type*} [DecidableEq ι] [Decida
     (forwardedCircuit C d).reset (.main l) =
       relabel (Sum.map (ForwardIn.hist ⟨d - 1, Nat.sub_lt (Nat.pos_of_ne_zero hd) zero_lt_one⟩)
         (ForwardLatch.hist ⟨d - 1, Nat.sub_lt (Nat.pos_of_ne_zero hd) zero_lt_one⟩))
-        (C.trans l) := by
-  simp [forwardedCircuit, hd]
+        (C.trans l) :=
+  show (forwardedCircuit C d).reset (.main l) =
+      relabel (Sum.map (ForwardIn.hist ⟨d - 1, Nat.sub_lt (Nat.pos_of_ne_zero hd) zero_lt_one⟩)
+        (ForwardLatch.hist ⟨d - 1, Nat.sub_lt (Nat.pos_of_ne_zero hd) zero_lt_one⟩))
+        (C.trans l) from by
+    simp [forwardedCircuit, hd]
 
 /-- History-latch reset formula of `forwardedCircuit` at `t = 0`. -/
 theorem forwardedCircuit_reset_hist_zero {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
     (C : Circuit ι κ) (d : ℕ) (t : Fin d) (ht : t.1 = 0) (l : κ) :
     (forwardedCircuit C d).reset (.hist t l) =
-      relabel (Sum.map (ForwardIn.hist t) (ForwardLatch.hist t)) (C.reset l) := by
-  simp [forwardedCircuit, ht]
+      relabel (Sum.map (ForwardIn.hist t) (ForwardLatch.hist t)) (C.reset l) :=
+  show (forwardedCircuit C d).reset (.hist t l) =
+      relabel (Sum.map (ForwardIn.hist t) (ForwardLatch.hist t)) (C.reset l) from by
+    simp [forwardedCircuit, ht]
 
 /-- History-latch transition formula of `forwardedCircuit`. -/
 theorem forwardedCircuit_trans_hist {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
     (C : Circuit ι κ) (d : ℕ) (t : Fin d) (l : κ) :
-    (forwardedCircuit C d).trans (.hist t l) = .atom (.inr (.hist t l)) := by
-  rfl
+    (forwardedCircuit C d).trans (.hist t l) = .atom (.inr (.hist t l)) := by rfl
 
 /-- Helper arithmetic lemma: `(a - 1) * M + r < a * M` whenever `0 < a` and `r < M`. -/
 private theorem sub_one_mul_add_lt {a M r : ℕ} (ha : 0 < a) (hr : r < M) :

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krzysztof Urbanowski, "On some states
-   minimizing uncertainty relations: A new look at these relations", arXiv:2411.08131 (v1),
-   https://arxiv.org/abs/2411.08131v1, DOI: https://doi.org/10.1142/S0217732326501063. Original
+   minimizing uncertainty relations: A new look at these relations", arXiv:2411.08131 (v6),
+   https://arxiv.org/abs/2411.08131v6, DOI: https://doi.org/10.1142/S0217732326501063. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import PaperLib.LinearAlgebra.QuantumInformation.RobertsonSchrodinger
 
 This module defines the paper-specific quantum uncertainty and correlation quantities for
 Krzysztof Urbanowski's *"On some states minimizing uncertainty relations: A new look at these
-relations"* (`arXiv:2411.08131v1`), built directly on the canonical carriers in
+relations"* (`arXiv:2411.08131v6`), built directly on the canonical carriers in
 `PaperLib.LinearAlgebra.QuantumInformation`:
 
 1. Orthogonal fluctuation state vectors `orthFluctuation` ($|\phi_F^\perp\rangle$) satisfying
@@ -52,7 +52,7 @@ relations"* (`arXiv:2411.08131v1`), built directly on the canonical carriers in
 
 ## Source correspondence
 
-- `ku-09-2024-arx-6b-mpla-a-1a-rev1.tex` (`arXiv:2411.08131v1`):
+- `ku-09-2024-arx-6b-mpla-a-1a-rev1.tex` (`arXiv:2411.08131v6`):
   - `\label{DA+DB}`: `orthFluctuation`, `stdDev_smul_orthFluctuation`, `norm_orthFluctuation`
   - `\label{co1}`: `complexCovariance`
   - `\label{r1}`–`\label{r01}`: `quantumPearsonCoeff`,

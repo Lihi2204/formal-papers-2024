@@ -23,9 +23,8 @@ import TauCeti.Analysis.Convex.Sequence.Rationality
 /-!
 # Puiseux Series Highest Exponents, Abel's Inequalities, and Curve Slopes
 
-Formalization of Section 5.1 (`\ref{Abelgammasec}`) and the Puiseux slope theory of Section 5.2
-(`\ref{NewtonPolygon}`) of David A. Cox, *Notes on Three Formulas of Abel* (`arXiv:2410.03745v1`),
-verified under standard Lean axioms.
+Formalization of Section 5.1 and the Puiseux slope theory of Section 5.2 of David A. Cox,
+*Notes on Three Formulas of Abel* (`arXiv:2410.03745v1`), verified under standard Lean axioms.
 
 ## Main declarations
 - `puiseuxX`, `puiseuxHighestExp`, `puiseuxExp`, `puiseuxPi`: variable $x = u^{-1}$, highest
@@ -37,10 +36,9 @@ verified under standard Lean axioms.
   ordered rational curve slopes $h_1 \ge \cdots \ge h_n$ and Puiseux root factorization.
 
 ## Source correspondence
-- `\label{Pizero}`, `\label{Abelminus1}` (`main.tex:1215-1234`): `puiseuxPi`,
+- Equations (5.1) and (5.2) (`main.tex:1215-1234`): `puiseuxPi`,
   `puiseuxPi_eq_zero_of_puiseuxHighestExp_lt`, `puiseuxPi_sum_mul_eq_zero`.
-- `\label{Abelminus1simple}`,
-  `\label{htmineq}` (`main.tex:1239-1268`): `HasDistinctHighestTerms`,
+- Equations (5.3) and (5.7) (`main.tex:1239-1268`): `HasDistinctHighestTerms`,
   `puiseuxHighestExp_sub_of_lt`, `abel_ineq_iff_chi_deriv`, `abel_ineq_iff_ordered_sum`.
 - Section 5.2 ordered Puiseux slopes (`main.tex:1344-1352`): `curveSlopes`, `antitone_curveSlopes`,
   `sum_curveSlopes_eq_natDegree`, `exists_puiseux_roots`.

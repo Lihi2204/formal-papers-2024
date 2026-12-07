@@ -51,7 +51,7 @@ and 4.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_01414
 
@@ -64,7 +64,7 @@ variable {P : Type u} {ar : P → ℕ}
 /-! ### Atomic Formula Predicates and Side-Condition Helpers -/
 
 /-- Predicate holding when `φ` is an atomic formula (`P(t₁,...,tₙ)` or `t₁ = t₂`). -/
-def IsAtomic : TFOFormula P ar → Prop
+@[expose] def IsAtomic : TFOFormula P ar → Prop
   | .pred _ _ => True
   | .eq _ _ => True
   | _ => False
@@ -84,7 +84,7 @@ theorem isAtomic_substParam (b₁ b₂ : ℕ) (φ : TFOFormula P ar) :
 
 /-- Predicate holding when `φ` is an atomic formula having `t` as a direct argument
 (used in the negative free logic strictness rule `(Str)`). -/
-def IsAtomicWithArg (t : TFOTerm P ar) : TFOFormula P ar → Prop
+@[expose] def IsAtomicWithArg (t : TFOTerm P ar) : TFOFormula P ar → Prop
   | .pred _ args => ∃ i, args i = t
   | .eq t₁ t₂ => t₁ = t ∨ t₂ = t
   | _ => False
@@ -103,7 +103,7 @@ theorem isAtomicWithArg_substParam {b₁ b₂ : ℕ} {t : TFOTerm P ar} {φ : TF
   | neg _ | and _ _ | or _ _ | imp _ _ | iff _ _ | all _ _ | ex _ _ => exact False.elim h
 
 /-- Predicate holding when a term is a parameter `param b`. -/
-def IsParamTerm : TFOTerm P ar → Prop
+@[expose] def IsParamTerm : TFOTerm P ar → Prop
   | .param _ => True
   | _ => False
 
@@ -123,13 +123,47 @@ theorem isParamTerm_substParam (b₁ b₂ : ℕ) (t : TFOTerm P ar) :
 
 /-- Side condition for `(1LL)` (line 532 of `main.tex`): at least one of `t₁, t₂` is a
 parameter and `instBVarFormula x t₁ φ` is not an identity with both arguments complex. -/
-def IsOneLLAllowed (x : ℕ) (t₁ t₂ : TFOTerm P ar) (φ : TFOFormula P ar) : Prop :=
+@[expose] def IsOneLLAllowed (x : ℕ) (t₁ t₂ : TFOTerm P ar) (φ : TFOFormula P ar) : Prop :=
   IsAtomic φ ∧ (IsParamTerm t₁ ∨ IsParamTerm t₂) ∧
     ∀ s₁ s₂, instBVarFormula x t₁ φ = .eq s₁ s₂ → IsParamTerm s₁ ∨ IsParamTerm s₂
 
+/-- Side condition for restricted `(2LL)` in `GSOneLLStrict` / `GS'OneLLStrict` (lines 532–540 of
+`main.tex`): `φ` is atomic and fails `IsOneLLAllowed` (covering `b = t, t = t' ⇒ b = t'`,
+`t = t', φ(t) ⇒ φ(t')`, and `t = t', t' = t'' ⇒ t = t''` where `t, t'` are complex terms). -/
+@[expose] def IsTwoLLRestricted (x : ℕ) (t₁ t₂ : TFOTerm P ar) (φ : TFOFormula P ar) : Prop :=
+  IsAtomic φ ∧ ¬ IsOneLLAllowed x t₁ t₂ φ
+
+/-- Characterization of `IsTwoLLRestricted` as the explicit disjunction of the non-`(1LL)` cases
+(`¬ IsParamTerm t₁ ∧ ¬ IsParamTerm t₂`, or `φ[x/t₁]` is an identity `s₁ = s₂` with both
+arguments complex). -/
+theorem isTwoLLRestricted_iff (x : ℕ) (t₁ t₂ : TFOTerm P ar) (φ : TFOFormula P ar) :
+    IsTwoLLRestricted x t₁ t₂ φ ↔
+      IsAtomic φ ∧
+        ((¬ IsParamTerm t₁ ∧ ¬ IsParamTerm t₂) ∨
+          (∃ s₁ s₂, instBVarFormula x t₁ φ = .eq s₁ s₂ ∧
+            ¬ IsParamTerm s₁ ∧ ¬ IsParamTerm s₂)) := by
+  simp only [IsTwoLLRestricted, IsOneLLAllowed]
+  constructor
+  · rintro ⟨ha, hnot⟩
+    refine ⟨ha, ?_⟩
+    by_cases hp : IsParamTerm t₁ ∨ IsParamTerm t₂
+    · right
+      by_contra hcon
+      apply hnot
+      refine ⟨ha, hp, fun s₁ s₂ heq ↦ ?_⟩
+      by_contra hnotp
+      exact hcon ⟨s₁, s₂, heq, fun h ↦ hnotp (Or.inl h), fun h ↦ hnotp (Or.inr h)⟩
+    · left
+      exact ⟨fun h ↦ hp (Or.inl h), fun h ↦ hp (Or.inr h)⟩
+  · rintro ⟨ha, hcases⟩
+    refine ⟨ha, fun ⟨_, hp, heq⟩ ↦ ?_⟩
+    rcases hcases with ⟨h1, h2⟩ | ⟨s₁, s₂, heq', h1, h2⟩
+    · exact hp.elim h1 h2
+    · exact (heq s₁ s₂ heq').elim h1 h2
+
 /-- Side condition for `(3LL)` in `GSNF` (line 1014 of `main.tex`): `φ₁` and `φ₂` are
 `t'' ∈ t` and `t'' ∈ t'`, or `t ∈ t''` and `t' ∈ t''`. -/
-def IsThreeLLPair (memPred : P) (_hmem : ar memPred = 2)
+@[expose] def IsThreeLLPair (memPred : P) (_hmem : ar memPred = 2)
     (t t' : TFOTerm P ar) (φ₁ φ₂ : TFOFormula P ar) : Prop :=
   ∃ t'' : TFOTerm P ar,
     (φ₁ = .pred memPred (fun i ↦ if i.val = 0 then t'' else t) ∧
@@ -139,7 +173,7 @@ def IsThreeLLPair (memPred : P) (_hmem : ar memPred = 2)
 
 /-- Side condition for restricted `(3LL')` in `GTNF'` (line 1174 of `main.tex`): at least two
 of `t, t', t''` are complex (`tfo`) terms. -/
-def AtLeastTwoComplex (t t' t'' : TFOTerm P ar) : Prop :=
+@[expose] def AtLeastTwoComplex (t t' t'' : TFOTerm P ar) : Prop :=
   (¬ IsParamTerm t ∧ ¬ IsParamTerm t') ∨
   (¬ IsParamTerm t ∧ ¬ IsParamTerm t'') ∨
   (¬ IsParamTerm t' ∧ ¬ IsParamTerm t'')
@@ -172,6 +206,8 @@ structure CalcSpec (P : Type u) (ar : P → ℕ) where
   hasRefN : Bool := false
   /-- Two-premise Leibniz rule `(2LL)` for atomic formulas. -/
   has2LL : Bool := false
+  /-- Restricted two-premise Leibniz rule `(2LL)` for non-`(1LL)` cases. -/
+  has2LLRestricted : Bool := false
   /-- One-premise Leibniz rule `(1LL)` of Negri and von Plato. -/
   has1LL : Bool := false
   /-- S-theory extensionality rule `(Ext)`. -/
@@ -189,7 +225,7 @@ structure CalcSpec (P : Type u) (ar : P → ℕ) where
   /-- Optional binary membership predicate for set-theoretic NF rules (`GSNF`, `GTNF`, `GTNF'`). -/
   nfSetData : Option (Σ' p : P, ar p = 2) := none
   /-- Stratification predicate used by NF comprehension/abstraction rules. -/
-  isStratified : TFOFormula P ar → Prop := fun _ ↦ False
+  isStratified : Set (TFOFormula P ar) := ∅
   /-- Quinean identity rules `(⇒=)` and `(=⇒)` of `GSNF`. -/
   hasQuineEq : Bool := false
   /-- S-approach NF abstraction rules `(Abs⇒)` and `(⇒Abs)` of `GSNF`. -/
@@ -214,10 +250,11 @@ structure CalcSpec (P : Type u) (ar : P → ℕ) where
   extraAxioms : Set (Sequent P ar) := ∅
 
 /-- Cut-free fragment of a calculus specification. -/
-def CalcSpec.withoutCut (spec : CalcSpec P ar) : CalcSpec P ar :=
+@[expose] def CalcSpec.withoutCut (spec : CalcSpec P ar) : CalcSpec P ar :=
   { spec with allowCut := false }
 
 /-- Extension of a calculus specification with a set of axiomatic sequents. -/
+@[expose]
 def CalcSpec.withAxioms (spec : CalcSpec P ar) (ax : Set (Sequent P ar)) : CalcSpec P ar :=
   { spec with extraAxioms := spec.extraAxioms ∪ ax }
 
@@ -371,6 +408,15 @@ inductive TFODeriv (spec : CalcSpec P ar) : Sequent P ar → Type u
   | twoLL (h2ll : spec.has2LL = true) (x : ℕ) (t₁ t₂ : TFOTerm P ar)
       (ht₁ : LocallyClosedTerm t₁) (ht₂ : LocallyClosedTerm t₂)
       {φ : TFOFormula P ar} (hatom : IsAtomic φ)
+      {Γ Δ : Multiset (TFOFormula P ar)}
+      (d₁ : TFODeriv spec ⟨Γ, .eq t₁ t₂ ::ₘ Δ⟩)
+      (d₂ : TFODeriv spec ⟨Γ, instBVarFormula x t₁ φ ::ₘ Δ⟩) :
+      TFODeriv spec ⟨Γ, instBVarFormula x t₂ φ ::ₘ Δ⟩
+  /-- Restricted two-premise Leibniz rule `(2LL)` for non-`(1LL)` cases (`main.tex`,
+  lines 532–540). -/
+  | twoLLRestricted (h2llr : spec.has2LLRestricted = true) (x : ℕ) (t₁ t₂ : TFOTerm P ar)
+      (ht₁ : LocallyClosedTerm t₁) (ht₂ : LocallyClosedTerm t₂)
+      {φ : TFOFormula P ar} (hcond : IsTwoLLRestricted x t₁ t₂ φ)
       {Γ Δ : Multiset (TFOFormula P ar)}
       (d₁ : TFODeriv spec ⟨Γ, .eq t₁ t₂ ::ₘ Δ⟩)
       (d₂ : TFODeriv spec ⟨Γ, instBVarFormula x t₁ φ ::ₘ Δ⟩) :
@@ -531,7 +577,7 @@ inductive TFODeriv (spec : CalcSpec P ar) : Sequent P ar → Type u
   | nfAbsL {memPred : P} {hmem : ar memPred = 2}
       (hnf : spec.nfSetData = some ⟨memPred, hmem⟩) (habs : spec.hasNFAbs = true)
       (x : ℕ) (t : TFOTerm P ar) (ht : LocallyClosedTerm t)
-      {φ : TFOFormula P ar} (hstrat : spec.isStratified φ)
+      {φ : TFOFormula P ar} (hstrat : φ ∈ spec.isStratified)
       {Γ Δ : Multiset (TFOFormula P ar)}
       (d : TFODeriv spec ⟨instBVarFormula x t φ ::ₘ Γ, Δ⟩) :
       TFODeriv spec ⟨.pred memPred (fun i ↦ if i.val = 0 then t else .tfo x φ) ::ₘ Γ, Δ⟩
@@ -539,7 +585,7 @@ inductive TFODeriv (spec : CalcSpec P ar) : Sequent P ar → Type u
   | nfAbsR {memPred : P} {hmem : ar memPred = 2}
       (hnf : spec.nfSetData = some ⟨memPred, hmem⟩) (habs : spec.hasNFAbs = true)
       (x : ℕ) (t : TFOTerm P ar) (ht : LocallyClosedTerm t)
-      {φ : TFOFormula P ar} (hstrat : spec.isStratified φ)
+      {φ : TFOFormula P ar} (hstrat : φ ∈ spec.isStratified)
       {Γ Δ : Multiset (TFOFormula P ar)}
       (d : TFODeriv spec ⟨Γ, instBVarFormula x t φ ::ₘ Δ⟩) :
       TFODeriv spec ⟨Γ, .pred memPred (fun i ↦ if i.val = 0 then t else .tfo x φ) ::ₘ Δ⟩
@@ -557,7 +603,7 @@ inductive TFODeriv (spec : CalcSpec P ar) : Sequent P ar → Type u
   | nfTennantR {memPred : P} {hmem : ar memPred = 2}
       (hnf : spec.nfSetData = some ⟨memPred, hmem⟩) (htn : spec.hasNFTennant = true)
       (x a : ℕ) (t : TFOTerm P ar) (ht : LocallyClosedTerm t)
-      {φ : TFOFormula P ar} (htφ : LocallyClosedTerm (.tfo x φ)) (hstrat : spec.isStratified φ)
+      {φ : TFOFormula P ar} (htφ : LocallyClosedTerm (.tfo x φ)) (hstrat : φ ∈ spec.isStratified)
       {Γ Δ : Multiset (TFOFormula P ar)}
       (hfresh : a ∉ paramsMultiset Γ ∪ paramsMultiset Δ ∪ paramsFormula φ ∪ paramsTerm t)
       (d₁ : TFODeriv spec ⟨instBVarFormula x (.param a) φ ::ₘ Γ,
@@ -569,7 +615,7 @@ inductive TFODeriv (spec : CalcSpec P ar) : Sequent P ar → Type u
   | nfTennantL1 {memPred : P} {hmem : ar memPred = 2}
       (hnf : spec.nfSetData = some ⟨memPred, hmem⟩) (htn : spec.hasNFTennant = true)
       (x b : ℕ) (t : TFOTerm P ar) (ht : LocallyClosedTerm t)
-      {φ : TFOFormula P ar} (htφ : LocallyClosedTerm (.tfo x φ)) (hstrat : spec.isStratified φ)
+      {φ : TFOFormula P ar} (htφ : LocallyClosedTerm (.tfo x φ)) (hstrat : φ ∈ spec.isStratified)
       {Γ Δ : Multiset (TFOFormula P ar)}
       (d₁ : TFODeriv spec ⟨Γ, instBVarFormula x (.param b) φ ::ₘ Δ⟩)
       (d₂ : TFODeriv spec ⟨.pred memPred (fun i ↦ if i.val = 0 then .param b else t) ::ₘ Γ, Δ⟩) :
@@ -578,7 +624,7 @@ inductive TFODeriv (spec : CalcSpec P ar) : Sequent P ar → Type u
   | nfTennantL2 {memPred : P} {hmem : ar memPred = 2}
       (hnf : spec.nfSetData = some ⟨memPred, hmem⟩) (htn : spec.hasNFTennant = true)
       (x b : ℕ) (t : TFOTerm P ar) (ht : LocallyClosedTerm t)
-      {φ : TFOFormula P ar} (htφ : LocallyClosedTerm (.tfo x φ)) (hstrat : spec.isStratified φ)
+      {φ : TFOFormula P ar} (htφ : LocallyClosedTerm (.tfo x φ)) (hstrat : φ ∈ spec.isStratified)
       {Γ Δ : Multiset (TFOFormula P ar)}
       (d₁ : TFODeriv spec ⟨Γ, .pred memPred (fun i ↦ if i.val = 0 then .param b else t) ::ₘ Δ⟩)
       (d₂ : TFODeriv spec ⟨instBVarFormula x (.param b) φ ::ₘ Γ, Δ⟩) :
@@ -636,7 +682,7 @@ inductive TFODeriv (spec : CalcSpec P ar) : Sequent P ar → Type u
       TFODeriv spec ⟨Γ, Δ⟩
 
 /-- Derivation height defined as the maximum number of nodes along any branch (line 284). -/
-def TFODeriv.height {spec : CalcSpec P ar} {s : Sequent P ar} : TFODeriv spec s → ℕ
+@[expose] def TFODeriv.height {spec : CalcSpec P ar} {s : Sequent P ar} : TFODeriv spec s → ℕ
   | .ax _ _ _ => 1
   | .extraAx _ => 1
   | .cut _ d₁ d₂ => max d₁.height d₂.height + 1
@@ -667,6 +713,7 @@ def TFODeriv.height {spec : CalcSpec P ar} {s : Sequent P ar} : TFODeriv spec s 
   | .refPrime _ _ d => d.height + 1
   | .refN _ _ _ d => d.height + 1
   | .twoLL _ _ _ _ _ _ _ d₁ d₂ => max d₁.height d₂.height + 1
+  | .twoLLRestricted _ _ _ _ _ _ _ d₁ d₂ => max d₁.height d₂.height + 1
   | .oneLL _ _ _ _ _ _ _ d => d.height + 1
   | .ext _ _ _ _ _ _ d₁ d₂ => max d₁.height d₂.height + 1
   | .av _ _ _ _ _ _ d => d.height + 1
@@ -698,12 +745,12 @@ def TFODeriv.height {spec : CalcSpec P ar} {s : Sequent P ar} : TFODeriv spec s 
   | .threeLLPrimeRestricted _ _ _ _ _ _ _ _ d₁ d₂ d₃ => max d₁.height (max d₂.height d₃.height) + 1
 
 /-- Transport a derivation along an equality of antecedent multisets. -/
-def TFODeriv.castAnt {spec : CalcSpec P ar} {Γ₁ Γ₂ Δ : Multiset (TFOFormula P ar)}
+@[expose] def TFODeriv.castAnt {spec : CalcSpec P ar} {Γ₁ Γ₂ Δ : Multiset (TFOFormula P ar)}
     (h : Γ₁ = Γ₂) (d : TFODeriv spec ⟨Γ₁, Δ⟩) : TFODeriv spec ⟨Γ₂, Δ⟩ :=
   h ▸ d
 
 /-- Transport a derivation along an equality of succedent multisets. -/
-def TFODeriv.castSuc {spec : CalcSpec P ar} {Γ Δ₁ Δ₂ : Multiset (TFOFormula P ar)}
+@[expose] def TFODeriv.castSuc {spec : CalcSpec P ar} {Γ Δ₁ Δ₂ : Multiset (TFOFormula P ar)}
     (h : Δ₁ = Δ₂) (d : TFODeriv spec ⟨Γ, Δ₁⟩) : TFODeriv spec ⟨Γ, Δ₂⟩ :=
   h ▸ d
 
@@ -718,15 +765,15 @@ theorem TFODeriv.height_castSuc {spec : CalcSpec P ar} {Γ Δ₁ Δ₂ : Multise
   subst h; rfl
 
 /-- Provability of a sequent `s` in calculus `spec` (`⊢ Γ ⇒ Δ`). -/
-def Proves (spec : CalcSpec P ar) (s : Sequent P ar) : Prop :=
+@[expose] def Proves (spec : CalcSpec P ar) (s : Sequent P ar) : Prop :=
   Nonempty (TFODeriv spec s)
 
 /-- Cut-free provability of a sequent `s` in calculus `spec`. -/
-def CutFreeProves (spec : CalcSpec P ar) (s : Sequent P ar) : Prop :=
+@[expose] def CutFreeProves (spec : CalcSpec P ar) (s : Sequent P ar) : Prop :=
   Proves spec.withoutCut s
 
 /-- Height-bounded provability `⊢_k Γ ⇒ Δ` (line 284 of `main.tex`). -/
-def ProvesWithin (spec : CalcSpec P ar) (k : ℕ) (s : Sequent P ar) : Prop :=
+@[expose] def ProvesWithin (spec : CalcSpec P ar) (k : ℕ) (s : Sequent P ar) : Prop :=
   ∃ d : TFODeriv spec s, d.height ≤ k
 
 theorem provesWithin_mono {spec : CalcSpec P ar} {k₁ k₂ : ℕ} {s : Sequent P ar}
@@ -740,42 +787,42 @@ theorem provesWithin_proves {spec : CalcSpec P ar} {k : ℕ} {s : Sequent P ar}
 /-! ### The Twelve Section 2 Sequent Calculi -/
 
 /-- Basic Gentzen sequent calculus `GC` for classical first-order logic without identity. -/
-def GC : CalcSpec P ar := {}
+@[expose] def GC : CalcSpec P ar := {}
 
 /-- Pure variant `GPC` of `GC` restricting quantifier instantiation to parameters. -/
-def GPC : CalcSpec P ar := { pureQuant := true }
+@[expose] def GPC : CalcSpec P ar := { pureQuant := true }
 
 /-- Gentzen sequent calculus `GF` for positive free first-order logic without identity. -/
-def GF : CalcSpec P ar := { freeLogic := true }
+@[expose] def GF : CalcSpec P ar := { freeLogic := true }
 
 /-- Pure variant `GPF` of `GF`. -/
-def GPF : CalcSpec P ar := { pureQuant := true, freeLogic := true }
+@[expose] def GPF : CalcSpec P ar := { pureQuant := true, freeLogic := true }
 
 /-- Gentzen sequent calculus `GNF` for negative free first-order logic (`GF + (Str)`). -/
-def GNF : CalcSpec P ar := { freeLogic := true, strictPred := true }
+@[expose] def GNF : CalcSpec P ar := { freeLogic := true, strictPred := true }
 
 /-- Pure variant `GPNF` of `GNF` (`GPF + (Str)`). -/
-def GPNF : CalcSpec P ar := { pureQuant := true, freeLogic := true, strictPred := true }
+@[expose] def GPNF : CalcSpec P ar := { pureQuant := true, freeLogic := true, strictPred := true }
 
 /-- Classical first-order logic with primitive identity `GCI` (`GC + {(Ref), (2LL)}`). -/
-def GCI : CalcSpec P ar := { hasRef := true, has2LL := true }
+@[expose] def GCI : CalcSpec P ar := { hasRef := true, has2LL := true }
 
 /-- Pure classical first-order logic with identity `GPCI` (`GPC + {(Ref), (2LL)}`). -/
-def GPCI : CalcSpec P ar := { pureQuant := true, hasRef := true, has2LL := true }
+@[expose] def GPCI : CalcSpec P ar := { pureQuant := true, hasRef := true, has2LL := true }
 
 /-- Positive free logic with identity `GFI` (`GF + {(Ref), (2LL)}`). -/
-def GFI : CalcSpec P ar := { freeLogic := true, hasRef := true, has2LL := true }
+@[expose] def GFI : CalcSpec P ar := { freeLogic := true, hasRef := true, has2LL := true }
 
 /-- Pure positive free logic with identity `GPFI` (`GPF + {(Ref), (2LL)}`). -/
-def GPFI : CalcSpec P ar :=
+@[expose] def GPFI : CalcSpec P ar :=
   { pureQuant := true, freeLogic := true, hasRef := true, has2LL := true }
 
 /-- Negative free logic with identity `GNFI` (`GNF + {(Ref)^N, (2LL)}`). -/
-def GNFI : CalcSpec P ar :=
+@[expose] def GNFI : CalcSpec P ar :=
   { freeLogic := true, strictPred := true, hasRefN := true, has2LL := true }
 
 /-- Pure negative free logic with identity `GPNFI` (`GPNF + {(Ref)^N, (2LL)}`). -/
-def GPNFI : CalcSpec P ar :=
+@[expose] def GPNFI : CalcSpec P ar :=
   { pureQuant := true, freeLogic := true, strictPred := true, hasRefN := true, has2LL := true }
 
 /-! ### Structural Admissibility and Height-Preserving Parameter Substitution -/
@@ -852,6 +899,30 @@ theorem isOneLLAllowed_substParam {b₁ b₂ x : ℕ} {t₁ t₂ : TFOTerm P ar}
       · right
         rw [← hsub.2]
         exact (isParamTerm_substParam b₁ b₂ u₂).mpr hu₂
+
+theorem isOneLLAllowed_substParam_iff (b₁ b₂ x : ℕ) (t₁ t₂ : TFOTerm P ar)
+    (φ : TFOFormula P ar) :
+    IsOneLLAllowed x (substParamTerm b₁ b₂ t₁) (substParamTerm b₁ b₂ t₂)
+      (substParamFormula b₁ b₂ φ) ↔ IsOneLLAllowed x t₁ t₂ φ := by
+  refine ⟨?_, isOneLLAllowed_substParam⟩
+  rintro ⟨hatom, hparam, heq⟩
+  refine ⟨(isAtomic_substParam b₁ b₂ φ).mp hatom, ?_, ?_⟩
+  · rcases hparam with h₁ | h₂
+    · exact Or.inl ((isParamTerm_substParam b₁ b₂ t₁).mp h₁)
+    · exact Or.inr ((isParamTerm_substParam b₁ b₂ t₂).mp h₂)
+  · intro s₁ s₂ hinst
+    have hsub := congrArg (substParamFormula b₁ b₂) hinst
+    rw [substParamFormula_instBVarFormula] at hsub
+    rcases heq _ _ hsub with hs₁ | hs₂
+    · exact Or.inl ((isParamTerm_substParam b₁ b₂ s₁).mp hs₁)
+    · exact Or.inr ((isParamTerm_substParam b₁ b₂ s₂).mp hs₂)
+
+theorem isTwoLLRestricted_substParam {b₁ b₂ x : ℕ} {t₁ t₂ : TFOTerm P ar} {φ : TFOFormula P ar}
+    (h : IsTwoLLRestricted x t₁ t₂ φ) :
+    IsTwoLLRestricted x (substParamTerm b₁ b₂ t₁) (substParamTerm b₁ b₂ t₂)
+      (substParamFormula b₁ b₂ φ) :=
+  ⟨(isAtomic_substParam b₁ b₂ φ).mpr h.1,
+    fun h1ll ↦ h.2 ((isOneLLAllowed_substParam_iff b₁ b₂ x t₁ t₂ φ).mp h1ll)⟩
 
 theorem isAlphaVariant_substParam {b₁ b₂ x y : ℕ} {φ₁ φ₂ : TFOFormula P ar}
     (h : IsAlphaVariant x φ₁ y φ₂) :

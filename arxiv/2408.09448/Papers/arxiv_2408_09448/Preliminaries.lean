@@ -23,7 +23,7 @@ import TauCeti.FieldTheory.FunctionField.ConstantField
 This module develops the preliminary projective-height, height-calculus, Brownawell–Masser,
 multiplicative-independence, and linear-recurrence infrastructure for Darsana N and S. S. Rout,
 *"Zeros and $S$-units in sums of terms of recurrence sequences in function fields"*
-(`arXiv:2408.09448v1`, `main.tex`, Sections 1 and 3), all proved
+(`arXiv:2408.09448v2`, `main.tex`, Sections 1 and 3), all proved
 under standard Lean axioms on canonical `PaperLib` carriers.
 
 ## Main declarations
@@ -49,7 +49,7 @@ under standard Lean axioms on canonical `PaperLib` carriers.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09448v1`):
+* `main.tex` (`arXiv:2408.09448v2`):
   * Section 1 (`\label{eq4}`–`\label{eq6}`): `IsNonDegenerate`,
     `existsUnique_binetCoeff_of_simpleRecurrence`, `splittingField_isFunctionField`.
   * Section 3 (`\label{eq1}`–`\label{eq2}`): `projectiveHeight`, `projectiveHeight_one_pair`,

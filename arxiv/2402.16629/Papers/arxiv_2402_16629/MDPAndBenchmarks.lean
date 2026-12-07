@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Sepideh Javadi, Sajad Faramarzi, Farshad
    Zeinali, Hosein Zarini, Mohammad Robat Mili, Panagiotis D. Diamantoulakis, Eduard Jorswieck,
    George K. Karagiannidis, "SLIPT in Joint Dimming Multi-LED OWC Systems with Rate Splitting
-   Multiple Access", arXiv:2402.16629 (v1), https://arxiv.org/abs/2402.16629v1. Original paper
+   Multiple Access", arXiv:2402.16629 (v2), https://arxiv.org/abs/2402.16629v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ intended-domain joint non-vacuity witness, positive energy-efficiency benchmark,
 harvesting monotonicity results from Section IV of Sepideh Javadi, Sajad Faramarzi, Farshad
 Zeinali, Hosein Zarini, Mohammad Robat Mili, Panagiotis D. Diamantoulakis, Eduard Jorswieck, and
 George K. Karagiannidis, *"SLIPT in Joint Dimming Multi-LED OWC Systems with Rate Splitting
-Multiple Access"* (`arXiv:2402.16629v1`).
+Multiple Access"* (`arXiv:2402.16629v2`).
 
 ## Main declarations
 

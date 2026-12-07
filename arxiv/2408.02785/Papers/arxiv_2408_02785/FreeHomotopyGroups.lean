@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jerzy Dydak, "Splitting of homotopy
-   idempotents revisited", arXiv:2408.02785 (v1), https://arxiv.org/abs/2408.02785v1. Original paper
+   idempotents revisited", arXiv:2408.02785 (v2), https://arxiv.org/abs/2408.02785v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ import TauCeti.Topology.Homotopy.HomotopyGroup.LoopSpace
 
 This module formalizes the second part of Section 6 (`\section{Free homotopy groups}`,
 `main.tex` lines 533–560) of Jerzy Dydak, *Splitting of homotopy idempotents revisited*,
-`arXiv:2408.02785v1`. Given a path-connected subset `A ⊆ X` satisfying the sharp sphere
+`arXiv:2408.02785v2`. Given a path-connected subset `A ⊆ X` satisfying the sharp sphere
 null-homotopy hypotheses `IsFreeHomotopyBase n X A` for `n ≥ 2`, we construct the higher free
 homotopy groups `FreeHomotopyGroup n X A` (Definition 6.7), prove well-definedness of three-way
 concatenation and commutativity (Exercises 6.8–6.9), and establish canonical group isomorphisms

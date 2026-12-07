@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stephan Weis, "A note on faces of convex
-   sets", arXiv:2404.00832 (v1), https://arxiv.org/abs/2404.00832. Original paper copyright (c)
+   sets", arXiv:2404.00832 (v3), https://arxiv.org/abs/2404.00832. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 # Face Partitions and Intersection Properties of Convex Sets
 
 This module formalizes Section 5 (`\label{sec:prior-work}`, lines 653–874) of Stephan Weis,
-*A note on faces of convex sets* (`arXiv:2404.00832v1`), proved unconditionally under standard
+*A note on faces of convex sets* (`arXiv:2404.00832v3`), proved unconditionally under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - `Papers.«arxiv-2404.00832».subset_isExtreme_of_rai_inter_nonempty`,

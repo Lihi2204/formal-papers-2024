@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "On Generalization Error
    Bounds for Transformers" ("On Generalisation Error Bounds for Transformers"),
-   arXiv:2410.11500 (IT2026_Transformerv6.tex; metadata v1),
+   arXiv:2410.11500v2 (IT2026_Transformerv6.tex),
    https://arxiv.org/abs/2410.11500. Original paper copyright (c) 2026 Lan V. Truong,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,15 +11,15 @@ module
    the original authors is implied. See README.md.
 -/
 
-public import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Integral.Prod
 public import Papers.arxiv_2410_11500.CoveringBounds
-public import TauCeti.Probability.McDiarmid.Basic
+import TauCeti.Probability.McDiarmid.Basic
 
 /-!
 # Generalization Bounds: PAC Rademacher Bounds and Attention Sensitivity
 
 Formalization of Sections II-B and IV of Lan V. Truong,
-*"On Generalization Error Bounds for Transformers"* (`arXiv:2410.11500v1`,
+*"On Generalization Error Bounds for Transformers"* (`arXiv:2410.11500v2`,
 `IT2026_Transformerv6.tex`), under standard Lean axioms:
 
 1. **PAC Rademacher generalization bounds (`rademacher_generalization_bound_of_measurable`,
@@ -37,19 +37,19 @@ Formalization of Sections II-B and IV of Lan V. Truong,
 
 ## Main declarations
 
-- `Papers.«arxiv-2410.11500».rademacher_generalization_bound_of_measurable`
-- `Papers.«arxiv-2410.11500».rademacher_generalization_bound_of_separable`
-- `Papers.«arxiv-2410.11500».rademacher_loss_generalization_bound`
-- `Papers.«arxiv-2410.11500».rademacher_loss_generalization_bound_of_separable`
-- `Papers.«arxiv-2410.11500».softmax_frobenius_lipschitz`
-- `Papers.«arxiv-2410.11500».softmax_bilinear_qk_sensitivity`
-- `Papers.«arxiv-2410.11500».attention_value_sensitivity`
-- `Papers.«arxiv-2410.11500».attention_head_sensitivity`
-- `Papers.«arxiv-2410.11500».abs_mulVec_sub_le_rowL1LInfNorm`
-- `Papers.«arxiv-2410.11500».abs_transpose_mulVec_softmax_sub_le`
-- `Papers.«arxiv-2410.11500».clsRepresentation_eq_attentionHeadMatrix_row`
-- `Papers.«arxiv-2410.11500».cls_scalar_output_sensitivity`
-- `Papers.«arxiv-2410.11500».cls_scalar_output_sensitivity_opNorm`
+- `Papers.arxiv_2410_11500.rademacher_generalization_bound_of_measurable`
+- `Papers.arxiv_2410_11500.rademacher_generalization_bound_of_separable`
+- `Papers.arxiv_2410_11500.rademacher_loss_generalization_bound`
+- `Papers.arxiv_2410_11500.rademacher_loss_generalization_bound_of_separable`
+- `Papers.arxiv_2410_11500.softmax_frobenius_lipschitz`
+- `Papers.arxiv_2410_11500.softmax_bilinear_qk_sensitivity`
+- `Papers.arxiv_2410_11500.attention_value_sensitivity`
+- `Papers.arxiv_2410_11500.attention_head_sensitivity`
+- `Papers.arxiv_2410_11500.abs_mulVec_sub_le_rowL1LInfNorm`
+- `Papers.arxiv_2410_11500.abs_transpose_mulVec_softmax_sub_le`
+- `Papers.arxiv_2410_11500.clsRepresentation_eq_attentionHeadMatrix_row`
+- `Papers.arxiv_2410_11500.cls_scalar_output_sensitivity`
+- `Papers.arxiv_2410_11500.cls_scalar_output_sensitivity_opNorm`
 
 ## Source correspondence
 
@@ -58,7 +58,7 @@ Formalization of Sections II-B and IV of Lan V. Truong,
     `rademacher_generalization_bound_of_separable`, `rademacher_loss_generalization_bound`,
     `rademacher_loss_generalization_bound_of_separable`.
   - Section II-D & Section IV (lines 242–246 & 1280–1289):
-    `Papers.«arxiv-2410.11500».clsRepresentation_eq_attentionHeadMatrix_row`.
+    `Papers.arxiv_2410_11500.clsRepresentation_eq_attentionHeadMatrix_row`.
   - Section IV (Eqs. 36–40, lines 1272–1410): `softmax_frobenius_lipschitz`,
     `softmax_bilinear_qk_sensitivity`, `attention_value_sensitivity`, `attention_head_sensitivity`,
     `abs_mulVec_sub_le_rowL1LInfNorm`, `abs_transpose_mulVec_softmax_sub_le`,
@@ -66,10 +66,9 @@ Formalization of Sections II-B and IV of Lan V. Truong,
 
 ## Formalization Notes
 
-See `Papers/arxiv-2410.11500/README.md` (`## Formalization Notes`) for compiled-source
-discrepancies documented with counterexamples and sharp repaired statements (`thm:main1`,
-`lem:aux2`, `lem:aux2b`, `lem:small-epsilon-rank-entropyb`, and `thm:main` / `cor:18` /
-`cor:18b`).
+See `README.md` (`## Formalization Notes`) for compiled-source discrepancies documented with
+counterexamples and sharp repaired statements (`thm:main1`, `lem:aux2`, `lem:aux2b`,
+`lem:small-epsilon-rank-entropyb`, and `thm:main` / `cor:18` / `cor:18b`).
 -/
 
 public section

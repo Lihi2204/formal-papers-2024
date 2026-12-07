@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iñaki Garay, Etera R. Livine, "Geometric
-   Formula for 2d Ising Zeros: Examples & Numerics", arXiv:2409.11109v2,
-   https://arxiv.org/abs/2409.11109v2, DOI: https://doi.org/10.1016/j.geomphys.2024.105406.
+   Formula for 2d Ising Zeros: Examples & Numerics", arXiv:2409.11109v4,
+   https://arxiv.org/abs/2409.11109v4, DOI: https://doi.org/10.1016/j.geomphys.2024.105406.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -51,7 +51,7 @@ ratio $(1 + Y^*)/(1 - Y^*) = (\tanh y)^{-1}$, using only standard Lean axioms.
 
 ## Source correspondence
 
-In `arXiv:2409.11109v2` (`IsingCheck-arxiv-vf.tex`):
+In `arXiv:2409.11109v4` (`IsingCheck-arxiv-vf.tex`):
 - Section I.B, equation (20) and Kramers–Wannier duality discussion (lines 961–965, 999–1033):
   `kramersWannier`, `kramersWannier_def`, `kramersWannier_zero`, `kramersWannier_one`,
   `one_add_kramersWannier`, `one_add_kramersWannier_ne_zero`, `kramersWannier_kramersWannier`,
@@ -66,7 +66,7 @@ In `arXiv:2409.11109v2` (`IsingCheck-arxiv-vf.tex`):
 
 ## Formalization Notes
 
-In `arXiv:2409.11109v2` (`IsingCheck-arxiv-vf.tex`), Section I.B,
+In `arXiv:2409.11109v4` (`IsingCheck-arxiv-vf.tex`), Section I.B,
 Footnote 2 (line 996), the map between $Y_\ell = \tanh y_\ell$ and $Y^*_\ell = e^{-2y_\ell}$ is
 written $Y_\ell = (1 + Y^*_\ell)/(1 - Y^*_\ell)$, which equals $\coth y_\ell = (\tanh y_\ell)^{-1}$
 (`add_div_sub_dualLowTempCoupling_eq_inv_tanh`) and differs from $\tanh y_\ell$ whenever

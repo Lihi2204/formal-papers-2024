@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2403.02287`: *Note on the Spectra of Steiner Distance Hypermatrices*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Joshua Cooper and Zhibin Du, *Note on the Spectra of Steiner Distance
 Hypermatrices* (`arXiv:2403.02287`, *The Electronic Journal of Combinatorics* 31(3), Paper 3.47,
 DOI `10.37236/12850`).
@@ -19,7 +21,7 @@ source (`main.tex`, lines `1–231` up to `\end{document}`; discarded
 post-`\end{document}` notes at lines `233–284` are excluded). It also proves a formal disproof of
 the literal biconditional statement of Theorem 1.1 (`main.tex:41-43`) and the
 cited Cooper–Tauscheck (2024b) even-order non-vanishing claim (`main.tex:39`) on the star tree
-$K_{1,350}$ at order $k = 6$; accordingly, the refuted `n ≥ 3`, even-`k` non-vanishing direction is
+$K_{1,350}$ at order $k = 6$; accordingly, the `n ≥ 3`, even-`k` non-vanishing direction is
 omitted.
 
 ## Formalization Notes
@@ -76,27 +78,25 @@ Cooper and Zhibin Du, *Note on the Spectra of Steiner Distance Hypermatrices* (`
   - `Papers.arxiv_2403_02287.exists_even_order_tree_steinerHyperdet_eq_zero`
   - `Papers.arxiv_2403_02287.standing_hypotheses_nonvacuous`
 - **Resolution in formalization**:
-  All sound cases of Theorem 1.1 (the `←` direction for all $n, k$, the complete iff
-  for $n \le 2$, and the odd-$k$ vanishing result for $n > 2$), both $n = 2$ proofs, Theorem 2.2,
-  Corollary 2.3, and the Section 3 notes are proved in full; the refuted `→` claim
-  for $n \ge 3$ and even $k$ is omitted.
+  All sound components — $n = 1$ (`steinerHyperdet_tree_eq_zero_of_card_eq_one`), $n > 2$ odd
+  $k$ (`steinerHyperdet_tree_eq_zero_of_odd`), the full $n = 2$ equivalence
+  (`steinerHyperdet_tree_eq_zero_iff_of_card_eq_two`), the sufficiency direction (`←` for all
+  $n, k$, `steinerHyperdet_tree_eq_zero_of_conditions`), Proof 1, Theorem 2.2, Proof 2,
+  Corollary 2.3, and Section 3 base notes — are formalized in full under standard Lean axioms.
+  Downstream results not formalized (depending on the `→` direction of Theorem 1.1 /
+  Cooper–Tauscheck (2024b)): the `→` (non-vanishing) direction of Theorem 1.1 (`main.tex:41-43`)
+  at $n \ge 3$ and even order $k \ge 2$ (and the cited Cooper–Tauscheck (2024b) claim at
+  `main.tex:39`) are omitted.
 
 ## Source & Attribution
 
 - **Title**: *Note on the Spectra of Steiner Distance Hypermatrices*
 - **Author(s)**: Joshua Cooper, Zhibin Du
 - **Copyright**: Copyright © 2024 Joshua Cooper, Zhibin Du (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.02287 (`arXiv:2403.02287`); DOI: https://doi.org/10.37236/12850; The Electronic Journal of Combinatorics
+- **Source**: https://arxiv.org/abs/2403.02287 (`arXiv:2403.02287v1`); DOI: https://doi.org/10.37236/12850; The Electronic Journal of Combinatorics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 1.1 (`main.tex:41-43`, `arXiv:2403.02287`)**: disproved literally under standard Lean axioms by `Papers.arxiv_2403_02287.not_mainthm`, using the star tree `starFin 350` (`K_{1,350}`, `351` vertices) at order `k = 6` with explicit null vector `Papers.arxiv_2403_02287.cooperCounterexampleVec` (`Papers.arxiv_2403_02287.starFin_350_steinerHyperdet_six_eq_zero`), paired with the standing-hypothesis non-vacuity check `Papers.arxiv_2403_02287.standing_hypotheses_nonvacuous`; see `## Formalization Notes`.
-- **Cited claim of Cooper–Tauscheck (2024b) (`main.tex:39`, `arXiv:2403.02287`)**: disproved for even-order trees with `n > 2` vertices under standard Lean axioms by `Papers.arxiv_2403_02287.not_coTa24b` and `Papers.arxiv_2403_02287.exists_even_order_tree_steinerHyperdet_eq_zero` (`starFin 350` at `k = 6`); see `## Formalization Notes`.
-
-Downstream results not formalized (depend on refuted Theorem 1.1 / Cooper–Tauscheck (2024b)): the `→` (non-vanishing) direction of Theorem 1.1 (`main.tex:41-43`) at $n \ge 3$ and even order $k \ge 2$ (and the cited Cooper–Tauscheck (2024b) claim at `main.tex:39`). All sound components — $n = 1$ (`steinerHyperdet_tree_eq_zero_of_card_eq_one`), $n > 2$ odd $k$ (`steinerHyperdet_tree_eq_zero_of_odd`), the full $n = 2$ equivalence (`steinerHyperdet_tree_eq_zero_iff_of_card_eq_two`), the sufficiency direction (`steinerHyperdet_tree_eq_zero_of_conditions`), Proof 1, Theorem 2.2, Proof 2, Corollary 2.3, and Section 3 base notes — are formalized in full under standard Lean axioms.
 
 ## Module Map
 

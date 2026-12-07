@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rose, "Gaussian upper heat kernel
    bounds and Faber-Krahn inequalities on graphs", arXiv:2410.11715,
-   https://arxiv.org/abs/2410.11715v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2410.11715v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ This module proves that relative Faber-Krahn inequalities on large intrinsic bal
 finite weighted graph imply the local regularity property `(L)` and both large-scale and
 full-scale volume doubling `(V)` with degree-dependent correction factors that decay to `1` at
 large radii, together with the constant-constant specializations to the normalizing vertex
-measure (`arXiv:2410.11715v1`, Section 2), under standard Lean axioms.
+measure (`arXiv:2410.11715v2`, Section 2), under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ measure (`arXiv:2410.11715v1`, Section 2), under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2410.11715v1`), Section 2
+Corresponds to `main.tex` (`arXiv:2410.11715v2`), Section 2
 (`main.tex:592–820`):
 - Lemma 2.1 (`\label{lem:localreg}`, `main.tex:604–616`).
 - Corollary 2.2 (`\label{cor:localregnormalized}`, `main.tex:620–627`).

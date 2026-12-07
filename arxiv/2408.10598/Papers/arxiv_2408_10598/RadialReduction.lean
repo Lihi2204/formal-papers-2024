@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Baradaran, L. M. Nieto, S. Zarrinkamar,
    "Dirac Equation with Space Contributions Embedded in a Quantum-Corrected Gravitational
-   Field", arXiv:2408.10598 (v1), https://arxiv.org/abs/2408.10598v1, DOI:
+   Field", arXiv:2408.10598 (v3), https://arxiv.org/abs/2408.10598v3, DOI:
    https://doi.org/10.1016/j.aop.2025.170033. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Tactic.LinearCombination
 # Radial Reduction of the Curved-Spacetime Dirac System
 
 This module formalizes the $SU(2)$ spinor reduction of the radial curved-spacetime Dirac system
-from Section 2 of Baradaran, Nieto, and Zarrinkamar (`arXiv:2408.10598v1`, Ann. Phys. 478,
+from Section 2 of Baradaran, Nieto, and Zarrinkamar (`arXiv:2408.10598v3`, Ann. Phys. 478,
 170033 (2025)), together with a direct verification of the Coulomb ($v = w = 0$) radial
 eigenfunction ODE.
 
@@ -48,7 +48,7 @@ eigenfunction ODE.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.10598v1`):
+* `main.tex` (`arXiv:2408.10598v3`):
   - Section `\label{sec2}`: Eqs. (2.5)–(2.7), Eq. `\label{rho1}` (2.8), Eq. (2.9), and
     Eq. `\label{CurDirEq}` (2.10).
   - Section `\label{sect:CoulombGrn0}`: Coulomb ODE consistency check for $z(r) = u / r$.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan M. Fraser, "On variants of the
-   Furstenberg set problem", arXiv:2409.03678v1, https://arxiv.org/abs/2409.03678v1, DOI:
+   Furstenberg set problem", arXiv:2409.03678v2, https://arxiv.org/abs/2409.03678v2, DOI:
    https://doi.org/10.1090/proc/17521. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,12 +13,12 @@ module
 public import Papers.arxiv_2409_03678.PackingCover
 
 /-!
-# Packing-Dimension Lower Bounds for Limit Sets (`arXiv:2409.03678v1`, Section 5)
+# Packing-Dimension Lower Bounds for Limit Sets (`arXiv:2409.03678v2`, Section 5)
 
 Establishes the open-intersection packing-dimension lower bounds for `limitLines` and
 `branchPointSet L` in the alternating Option (A) / Option (B) Cantor-tree construction from
 Section 5 of Jonathan M. Fraser, *On variants of the Furstenberg set problem*
-(`arXiv:2409.03678v1`).
+(`arXiv:2409.03678v2`).
 
 ## Main declarations
 

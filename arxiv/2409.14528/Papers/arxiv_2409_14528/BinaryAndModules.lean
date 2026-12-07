@@ -29,7 +29,7 @@ This module formalizes the first half of Section 4.2 of the paper:
 - Corollary `cor:dinregions`: dynamical modules of a connected loopless non-cycle MP-digraph are
   sinks, sources, or single edges (`cor_dinregions`).
 
-All declarations live strictly inside `namespace Papers.«arxiv-2409.14528»`.
+All declarations live strictly inside `namespace Papers.arxiv_2409_14528`.
 -/
 
 public section

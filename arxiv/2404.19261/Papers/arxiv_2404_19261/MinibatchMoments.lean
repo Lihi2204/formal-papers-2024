@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atish Agarwala, Jeffrey Pennington, "High
    dimensional analysis reveals conservative sharpening and a stochastic edge of stability",
-   arXiv:2404.19261 (v1), https://arxiv.org/abs/2404.19261. Original paper copyright (c) 2024
+   arXiv:2404.19261 (v2), https://arxiv.org/abs/2404.19261. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Uniform.Finite
 # Minibatch Moments, Averaging Lemma, and Linearized First-Moment Dynamics
 
 Formalizes Section 2.1, Appendix A.1 (`lem:ave_lemma`), and a canonical uniform without-replacement
-minibatch probability space for Agarwala–Pennington (`arXiv:2404.19261v1`), proved under standard
+minibatch probability space for Agarwala–Pennington (`arXiv:2404.19261v2`), proved under standard
 Lean axioms by delegating subset combinatorics and uniform subset matrix moments to
 `PaperLib.Probability.Combinatorics.UniformSubsetMoments`.
 
@@ -684,7 +684,7 @@ theorem integral_linearSgdResidualSeq {D P B : ℕ} {Ω : Type*} [MeasurableSpac
       (linearSgdResidualSeq_integrable_entry hP η J z₀ t)
       t (linearSgdResidualSeq_indepFun_next hP η J z₀ t) i, ih, pow_succ', Matrix.mulVec_mulVec]
 
-/-- Eq. (6) (`\label{eq:z_ave_quad}`, difference form):
+/-- Eq. (6) (difference form):
 $\mathbb{E}[\mathbf{z}_{t+1}] - \mathbb{E}[\mathbf{z}_t] =
 -\eta\hat{\boldsymbol{\Theta}}\mathbb{E}[\mathbf{z}_t]$. -/
 theorem integral_linearSgdResidualSeq_succ_sub {D P B : ℕ} {Ω : Type*} [MeasurableSpace Ω]

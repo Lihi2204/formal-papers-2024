@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiakun Liu, H. Vincent Poor, Iickho Song,
    Wenyi Zhang, "A Rate-Distortion Analysis for Composite Sources Under Subsource-Dependent
-   Fidelity Criteria", arXiv:2405.11818 (v1), https://arxiv.org/abs/2405.11818. Original paper
+   Fidelity Criteria", arXiv:2405.11818 (v2), https://arxiv.org/abs/2405.11818. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,11 +18,11 @@ import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Order.LiminfLimsup
 
 /-!
-# Properties of Composite-Source Rate-Distortion Functions (`arXiv:2405.11818v1`)
+# Properties of Composite-Source Rate-Distortion Functions (`arXiv:2405.11818v2`)
 
 Properties of $R^*(D)$, $R^{\mathrm{C}}(D)$, and $R^{\mathrm{G}}(D)$ from Section III-B of
 Jiakun Liu, H. Vincent Poor, Iickho Song, and Wenyi Zhang, *"A Rate-Distortion Analysis for
-Composite Sources Under Subsource-Dependent Fidelity Criteria"* (`arXiv:2405.11818v1`). All
+Composite Sources Under Subsource-Dependent Fidelity Criteria"* (`arXiv:2405.11818v2`). All
 results in this file hold on general measurable spaces $\mathcal{X}, \hat{\mathcal{X}}$ with
 finite state, criterion, and label alphabets $\mathcal{S}, \Lambda, \mathcal{U}$.
 

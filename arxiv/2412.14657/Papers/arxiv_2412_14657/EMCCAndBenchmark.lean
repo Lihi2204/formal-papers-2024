@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaohua Yue, Liang Liu, Boya Di,
    "Directivity-Aware Degrees of Freedom Analysis for Extremely Large-Scale MIMO",
-   arXiv:2412.14657 (v1), https://arxiv.org/abs/2412.14657. Original paper copyright (c) 2024
+   arXiv:2412.14657 (v2), https://arxiv.org/abs/2412.14657. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -51,12 +51,12 @@ continuum-versus-discrete separation from Section IV.
 ## Source correspondence
 
 * Section III-C (Eqs. 21–23) of
-  `main_final_v0.tex` (`arXiv:2412.14657v1`):
+  `main_final_v0.tex` (`arXiv:2412.14657v2`):
   - EMCC multipath channel realization (Step ii, Eq. 21), Fourier basis matrix $\mathbf{E}$
     (Eq. 22), least-squares estimator $\tilde{\mathbf{h}} = (\mathbf{E}^H\mathbf{E})^{-1}
     \mathbf{E}^H\mathbf{h}$ (Eq. 23), and empirical coupling variance estimator (Step iii).
 * Section II-B (`\label{equ::dofub}`, Eq. 11) and Section IV of
-  `main_final_v0.tex` (`arXiv:2412.14657v1`):
+  `main_final_v0.tex` (`arXiv:2412.14657v2`):
   - $10\lambda \times 10\lambda$ wavenumber lattice benchmark (`317` discrete modes versus
     $\eta_u = \lfloor 100\pi \rfloor = 314$).
 

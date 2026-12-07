@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michał Balcerek, Adrian Pacheco-Pozo,
    Agnieszka Wyłomanska, Krzysztof Burnecki, Diego Krapf, "Two-dimensional Brownian motion with
-   dependent components: turning angle analysis", arXiv:2407.06374 (v1),
+   dependent components: turning angle analysis", arXiv:2407.06374 (v4),
    https://arxiv.org/abs/2407.06374, DOI: https://doi.org/10.1063/5.0227369. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import TauCeti.Probability.Density
 # Polar Representation and Polar Angle Distribution of Correlated 2D Brownian Motion
 
 Formalizes Section 3.1 (`\label{sseq:angles}`, equations (9)–(11)) of Balcerek, Pacheco-Pozo,
-Wyłomanska, Burnecki, and Krapf (`arXiv:2407.06374v1`) under standard Lean axioms:
+Wyłomanska, Burnecki, and Krapf (`arXiv:2407.06374v4`) under standard Lean axioms:
 1. The polar angle `polarAngle : EuclideanSpace ℝ (Fin 2) → ℝ` taking values in `[0, 2π)` with
    `v = ‖v‖ • EuclideanGeometry.unitDir (polarAngle v)` and process specializations
    `bmPolarAngle`, `incrementPolarAngle`, and `unitIncrementPolarAngle`.

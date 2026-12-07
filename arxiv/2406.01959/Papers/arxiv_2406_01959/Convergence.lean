@@ -57,7 +57,7 @@ witness for `Papers.arxiv_2406_01959.Basic`.
 
 ## Source correspondence
 
-From `neurips_2024.tex` (`arXiv:2406.01959v1`):
+From `neurips_2024.tex` (`arXiv:2406.01959v2`):
 * Section 3.2 and Appendix A, Theorem `\label{thm:main_0}`: `adaStorm_rate_explicit`,
   `adaStorm_rate_nonneg`, `adaStorm_rate`.
 

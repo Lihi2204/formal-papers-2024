@@ -28,7 +28,7 @@ import TauCeti.Topology.Algebra.Module.LinearPMap.Resolvent.Basic
 # Evolution Semigroups and Groups for Equilateral Star Networks
 
 Formalization of Remarks `\label{evolsyst1}` (`L1066--1079`) and `\label{evolsyst1_bis}`
-(`L1080--1095`) of Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`) under standard Lean axioms for
+(`L1080--1095`) of Ammari--Bonnetier--Duca (`arXiv:2407.06661v2`) under standard Lean axioms for
 `A` (`starStdOperator`) on equilateral star networks (`L j = 1`, `1 ≤ D < N`, `kMinus < 0`).
 Errata formalized: L1084 writes `∂_t u + \widetilde A u = 0` instead of `∂_t u + A u = 0`, and
 L1090--1093 omit the `n = 0` fundamental mode `ψ_fund`.

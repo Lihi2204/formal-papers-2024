@@ -1,20 +1,22 @@
-# A Complete Set of Quadratic Constraints for Repeated ReLU and Generalizations (`arXiv:2407.06888v1`)
+# A Complete Set of Quadratic Constraints for Repeated ReLU and Generalizations (`arXiv:2407.06888v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the definitions, lemmas, propositions, theorems, and corollaries of:
 
-> Sahel Vahedi Noori, Bin Hu, Geir Dullerud, and Peter Seiler, *"A Complete Set of Quadratic Constraints for Repeated ReLU and Generalizations"*, `arXiv:2407.06888v1` (2024).
+> Sahel Vahedi Noori, Bin Hu, Geir Dullerud, and Peter Seiler, *"A Complete Set of Quadratic Constraints for Repeated ReLU and Generalizations"*, `arXiv:2407.06888v2` (2024).
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies identified while formalizing Sahel Vahedi Noori, Bin Hu, Geir Dullerud, and Peter Seiler, *"A Complete Set of Quadratic Constraints for Repeated ReLU and Generalizations"* (`arXiv:2407.06888v1`).
+The notes below record mathematical statement discrepancies identified while formalizing Sahel Vahedi Noori, Bin Hu, Geir Dullerud, and Peter Seiler, *"A Complete Set of Quadratic Constraints for Repeated ReLU and Generalizations"* (`arXiv:2407.06888v2`).
 
 ---
 
-### 1. Theorem 2 (`main.tex:585–593` in `arXiv:2407.06888v1`)
+### 1. Theorem 2 (`main.tex:585–593` in `arXiv:2407.06888v2`)
 
 #### Source Statement
 
-Theorem 2 (`main.tex:585–593` of `arXiv:2407.06888v1`) states that for a function $F : \mathbb{R}^{n_v} \to \mathbb{R}^{n_v}$,
+Theorem 2 (`main.tex:585–593` of `arXiv:2407.06888v2`) states that for a function $F : \mathbb{R}^{n_v} \to \mathbb{R}^{n_v}$,
 
 $$
 F \in QC(\mathcal{M}_c) \iff F = \Phi \text{ or } F = \Phi^{\mathrm{flip}},
@@ -49,7 +51,7 @@ In `Papers/arxiv_2407_06888/CompleteQCs.lean` (inside `namespace Papers.arxiv_24
 - **Title**: *A Complete Set of Quadratic Constraints for Repeated ReLU and Generalizations*
 - **Author(s)**: Sahel Vahedi Noori, Bin Hu, Geir Dullerud, Peter Seiler
 - **Copyright**: Copyright © 2024 Sahel Vahedi Noori, Bin Hu, Geir Dullerud, Peter Seiler (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.06888 (`arXiv:2407.06888v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2407.06888 (`arXiv:2407.06888v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -58,7 +60,7 @@ In `Papers/arxiv_2407_06888/CompleteQCs.lean` (inside `namespace Papers.arxiv_24
 
 All declarations live inside `namespace Papers.arxiv_2407_06888` and are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external `megatheorem` axioms.
 
-- **Sections 2–5 & Appendices A–B**: Every compiled definition, lemma, proposition, theorem, and corollary in `arXiv:2407.06888v1` is formalized on canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`Real.relu`, `TauCeti.Neuromanifold.reluActivation`, `TauCeti.Neuromanifold.MLPSpec`, `Matrix.IsCopositive`, `Matrix.householder`, `doublyStochastic`, `EuclideanSpace`, and `lp`).
+- **Sections 2–5 & Appendices A–B**: Every compiled definition, lemma, proposition, theorem, and corollary in `arXiv:2407.06888v2` is formalized on canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`Real.relu`, `TauCeti.Neuromanifold.reluActivation`, `TauCeti.Neuromanifold.MLPSpec`, `Matrix.IsCopositive`, `Matrix.householder`, `doublyStochastic`, `EuclideanSpace`, and `lp`).
 - **Theorem 2**: The unrestricted statement $QC(\mathcal{M}_c) = \{\Phi, \Phi^{\mathrm{flip}}\}$ does not hold for $n_v = 1$ (where $F = 0$ and $F = \mathrm{id}$ belong to $QC(\mathcal{M}_c)$) or for discontinuous non-coordinatewise maps when $n_v \ge 2$. `CompleteQCs.lean` proves the exact pointwise characterization (`satisfiesQCSet_completeQCSet_iff_forall_eq_or`), compiling counterexamples to the unrestricted claim (`not_thm_ReLUQCs2_fin_one`, `not_thm_ReLUQCs2_of_one_le`, `not_thm_ReLUQCs2_fin_two`), and sharp repaired characterizations under $n_v \ne 1$ for coordinatewise maps (`satisfiesQCSet_completeQCSet_of_coordinatewise_iff`) and continuous maps (`satisfiesQCSet_completeQCSet_of_continuous_iff`). See `## Formalization Notes` for details.
 - **Section 6 (Numerical Examples)**: Sections 6.1 and 6.2 report numerical semidefinite-programming (SDP) gain curves, solver runtimes, and Monte Carlo lower-bound sampling. For Section 5.2 (Theorem 6), `StabilityAndRelaxations.lean` proves a concrete well-posed discrete-time LTI interconnection witness with nontrivial implicit algebraic loop ($D_{11} \ne 0$) and strict LMI feasibility (`exists_wellPosed_ltiSystem_and_strictLMI_witness`), together with an unstable plant sanity witness showing `inducedL2Gain G = ⊤` when no finite $\ell_2$-gain bound exists (`exists_wellPosed_ltiSystem_infinite_inducedL2Gain`). For Section 6.2, `LipSDP.lean` formalizes multi-layer feedforward ReLU networks on canonical `TauCeti.Neuromanifold.MLPSpec` (`reluMLPSpec`), the stacked LipSDP LMI (`lipSdpLMI`), the analytical Euclidean Lipschitz bound theorems (`mlpSpec_lipschitz_of_incQC`, `reluMLPSpec_lipschitz_of_incQC`, and `reluMLPSpec_lipschitz_of_mem_completeIncQCSet`), and concrete verified feasibility certificates on the Section 6.2 two-hidden-layer network (`exists_reluMLPSpec_lipSdp_witness` and `exists_reluMLPSpec_lipSdp_completeInc_witness`).
 

@@ -1,5 +1,7 @@
 # Combinatorics of a Dissimilarity Measure for Pairs of Draws from Discrete Probability Vectors on Finite Sets of Objects (`arXiv:2410.00221`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zarif Ahsan, Xiran Liu, and Noah A. Rosenberg, *Combinatorics of a dissimilarity measure for pairs of draws from discrete probability vectors on finite sets of objects* (`arXiv:2410.00221v1`, 2024-09-30), verified in `namespace Papers.arxiv_2410_00221` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

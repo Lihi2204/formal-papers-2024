@@ -1,5 +1,7 @@
 # A Refined Proximal Algorithm for Nonconvex Multiobjective Optimization in Hilbert Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Definition 1 (Pareto criticality, `main.tex` lines 182–187) vs. Corollaries 1–2, Theorem 5, and Proposition 4 (`main.tex` lines 440, 455–458, 536–539, 571–575)**:

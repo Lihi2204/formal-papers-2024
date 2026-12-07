@@ -21,7 +21,7 @@ import Papers.arxiv_2409_11559.Simplifications
 This module formalizes good pairs `(z, v)` of decorated trees, the vanishing of the cell
 multiplicities $N_{\alpha_0}$ and $N_z$ and of their combined contribution to $M(\mathcal{T})$,
 together with tree-preservation helpers for attaching leaf vertices used by edge splitting, under
-standard Lean axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v1`).
+standard Lean axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v3`).
 
 ## Main declarations
 

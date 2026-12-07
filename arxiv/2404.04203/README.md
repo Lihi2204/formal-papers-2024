@@ -1,5 +1,7 @@
 # On a Generalization of Compact and Connected Spaces (`arXiv:2404.04203v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nebojša Elez and Ognjen Papaz, *"On a generalization of compact and
 connected spaces"*, `arXiv:2404.04203v1` (2024-04-05).
 

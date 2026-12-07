@@ -103,7 +103,7 @@ discretized momentum equations in Eqs. (10)–(15):
    $u_k^{n+1} - e_k u_k^{n+1} = f_k^{n+1}$ before substituting $u_{k+1}^{n+1}$ on lines 428–436.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_00990
 
@@ -129,7 +129,7 @@ theorem colUpperShearFlux_def (dzFace nuFace : Fin (nk + 1) → ℝ) (tauW : ℝ
       if hk : k.1 = 0 then tauW
       else nuFace k.castSucc *
         (uNext ⟨k.1 - 1, (Nat.sub_lt (Nat.pos_of_ne_zero hk) zero_lt_one).trans k.2⟩ - uNext k) /
-        dzFace k.castSucc := rfl
+        dzFace k.castSucc := by rfl
 theorem colUpperShearFlux_of_val_eq_zero (dzFace nuFace : Fin (nk + 1) → ℝ) (tauW : ℝ)
     (uNext : Fin nk → ℝ) {k : Fin nk} (hk : k.1 = 0) :
     colUpperShearFlux dzFace nuFace tauW uNext k = tauW := by simp [colUpperShearFlux_def, hk]
@@ -140,7 +140,8 @@ theorem colUpperShearFlux_of_pos (dzFace nuFace : Fin (nk + 1) → ℝ) (tauW : 
     (uNext : Fin nk → ℝ) {k : Fin nk} (hk : 0 < k.1) :
     colUpperShearFlux dzFace nuFace tauW uNext k = nuFace k.castSucc *
       (uNext ⟨k.1 - 1, (Nat.sub_lt hk zero_lt_one).trans k.2⟩ - uNext k) / dzFace k.castSucc := by
-  rw [colUpperShearFlux_def]; split_ifs with h0
+  rw [colUpperShearFlux_def]
+  split_ifs with h0
   · exact absurd h0 hk.ne'
   · rfl
 @[simp, grind =] theorem colUpperShearFlux_succ (dzFace nuFace : Fin (nk + 2) → ℝ) (tauW : ℝ)
@@ -158,7 +159,7 @@ noncomputable def colLowerShearFlux (dzFace nuFace : Fin (nk + 1) → ℝ) (tauB
 theorem colLowerShearFlux_def (dzFace nuFace : Fin (nk + 1) → ℝ) (tauB : ℝ)
     (uNext : Fin nk → ℝ) (k : Fin nk) : colLowerShearFlux dzFace nuFace tauB uNext k =
       if hk : k.1 + 1 < nk then nuFace k.succ * (uNext k - uNext ⟨k.1 + 1, hk⟩) / dzFace k.succ
-      else tauB := rfl
+      else tauB := by rfl
 theorem colLowerShearFlux_of_lt (dzFace nuFace : Fin (nk + 1) → ℝ) (tauB : ℝ)
     (uNext : Fin nk → ℝ) {k : Fin nk} (hk : k.1 + 1 < nk) :
     colLowerShearFlux dzFace nuFace tauB uNext k =
@@ -278,10 +279,10 @@ noncomputable def colSubDiag (dt : ℝ) (dz : Fin nk → ℝ) (dzFace nuFace : F
   if k.1 = 0 then 0 else -(nuFace k.castSucc * dt) / (dzFace k.castSucc * dz k)
 theorem colSubDiag_def (dt : ℝ) (dz : Fin nk → ℝ) (dzFace nuFace : Fin (nk + 1) → ℝ) (k : Fin nk) :
     colSubDiag dt dz dzFace nuFace k =
-      if k.1 = 0 then 0 else -(nuFace k.castSucc * dt) / (dzFace k.castSucc * dz k) := rfl
+      if k.1 = 0 then 0 else -(nuFace k.castSucc * dt) / (dzFace k.castSucc * dz k) := by rfl
 @[simp, grind =] theorem colSubDiag_apply (dt : ℝ) (dz : Fin nk → ℝ)
     (dzFace nuFace : Fin (nk + 1) → ℝ) (k : Fin nk) : colSubDiag dt dz dzFace nuFace k =
-      if k.1 = 0 then 0 else -(nuFace k.castSucc * dt) / (dzFace k.castSucc * dz k) := rfl
+      if k.1 = 0 then 0 else -(nuFace k.castSucc * dt) / (dzFace k.castSucc * dz k) := by rfl
 theorem colSubDiag_of_val_eq_zero (dt : ℝ) (dz : Fin nk → ℝ)
     (dzFace nuFace : Fin (nk + 1) → ℝ) {k : Fin nk} (hk : k.1 = 0) :
     colSubDiag dt dz dzFace nuFace k = 0 := by simp [hk]
@@ -294,19 +295,19 @@ noncomputable def colSuperDiag (dt : ℝ) (dz : Fin nk → ℝ) (dzFace nuFace :
   if k.1 + 1 = nk then 0 else -(nuFace k.succ * dt) / (dzFace k.succ * dz k)
 theorem colSuperDiag_def (dt : ℝ) (dz : Fin nk → ℝ) (dzFace nuFace : Fin (nk + 1) → ℝ)
     (k : Fin nk) : colSuperDiag dt dz dzFace nuFace k =
-      if k.1 + 1 = nk then 0 else -(nuFace k.succ * dt) / (dzFace k.succ * dz k) := rfl
+      if k.1 + 1 = nk then 0 else -(nuFace k.succ * dt) / (dzFace k.succ * dz k) := by rfl
 @[simp, grind =] theorem colSuperDiag_apply (dt : ℝ) (dz : Fin nk → ℝ)
     (dzFace nuFace : Fin (nk + 1) → ℝ) (k : Fin nk) : colSuperDiag dt dz dzFace nuFace k =
-      if k.1 + 1 = nk then 0 else -(nuFace k.succ * dt) / (dzFace k.succ * dz k) := rfl
+      if k.1 + 1 = nk then 0 else -(nuFace k.succ * dt) / (dzFace k.succ * dz k) := by rfl
 theorem colSuperDiag_of_last (dt : ℝ) (dz : Fin nk → ℝ)
     (dzFace nuFace : Fin (nk + 1) → ℝ) {k : Fin nk} (hk : k.1 + 1 = nk) :
     colSuperDiag dt dz dzFace nuFace k = 0 := by simp [hk]
 
 /-- Main-diagonal coefficient `b_k = 1 - (a_k + c_k)` of the vertical column tridiagonal matrix. -/
 def colDiag (a c : Fin nk → ℝ) (k : Fin nk) : ℝ := 1 - (a k + c k)
-theorem colDiag_def (a c : Fin nk → ℝ) (k : Fin nk) : colDiag a c k = 1 - (a k + c k) := rfl
+theorem colDiag_def (a c : Fin nk → ℝ) (k : Fin nk) : colDiag a c k = 1 - (a k + c k) := by rfl
 @[simp, grind =] theorem colDiag_apply (a c : Fin nk → ℝ) (k : Fin nk) :
-    colDiag a c k = 1 - (a k + c k) := rfl
+    colDiag a c k = 1 - (a k + c k) := by rfl
 
 /-- Explicit column forcing `d'_k`, adding `+ dt * tauW / dz k` at `k.1 = 0` and
 `- dt * tauB / dz k` at `k.1 + 1 = nk` (so for `nk = 1` both act on layer `0`). -/
@@ -317,19 +318,19 @@ noncomputable def colExplicitRhs (dt : ℝ) (dz uCurr explicitTerm : Fin nk → 
 theorem colExplicitRhs_def (dt : ℝ) (dz uCurr explicitTerm : Fin nk → ℝ)
     (tauW tauB : ℝ) (k : Fin nk) : colExplicitRhs dt dz uCurr explicitTerm tauW tauB k =
       uCurr k + dt * explicitTerm k + (if k.1 = 0 then dt * tauW / dz k else 0) -
-        (if k.1 + 1 = nk then dt * tauB / dz k else 0) := rfl
+        (if k.1 + 1 = nk then dt * tauB / dz k else 0) := by rfl
 @[simp, grind =] theorem colExplicitRhs_apply (dt : ℝ) (dz uCurr explicitTerm : Fin nk → ℝ)
     (tauW tauB : ℝ) (k : Fin nk) : colExplicitRhs dt dz uCurr explicitTerm tauW tauB k =
       uCurr k + dt * explicitTerm k + (if k.1 = 0 then dt * tauW / dz k else 0) -
-        (if k.1 + 1 = nk then dt * tauB / dz k else 0) := rfl
+        (if k.1 + 1 = nk then dt * tauB / dz k else 0) := by rfl
 
 /-- Total column right-hand side `d_k = d'_k - g * dt * (deltaEta / dh)`. -/
 noncomputable def colRhs (g dt dh : ℝ) (dPrime : Fin nk → ℝ) (deltaEta : ℝ) (k : Fin nk) : ℝ :=
   dPrime k - g * dt * (deltaEta / dh)
 theorem colRhs_def (g dt dh : ℝ) (dPrime : Fin nk → ℝ) (deltaEta : ℝ) (k : Fin nk) :
-    colRhs g dt dh dPrime deltaEta k = dPrime k - g * dt * (deltaEta / dh) := rfl
+    colRhs g dt dh dPrime deltaEta k = dPrime k - g * dt * (deltaEta / dh) := by rfl
 @[simp, grind =] theorem colRhs_apply (g dt dh : ℝ) (dPrime : Fin nk → ℝ) (deltaEta : ℝ)
-    (k : Fin nk) : colRhs g dt dh dPrime deltaEta k = dPrime k - g * dt * (deltaEta / dh) := rfl
+    (k : Fin nk) : colRhs g dt dh dPrime deltaEta k = dPrime k - g * dt * (deltaEta / dh) := by rfl
 
 /-- Nonpositivity of `colSubDiag` under physical sign hypotheses. -/
 theorem colSubDiag_nonpos {dt : ℝ} {dz : Fin nk → ℝ} {dzFace nuFace : Fin (nk + 1) → ℝ}
@@ -359,10 +360,12 @@ def colTridiagMatrix (a b c : Fin nk → ℝ) : Matrix (Fin nk) (Fin nk) ℝ :=
   Matrix.of fun k j ↦
     if j = k then b k else if j.1 + 1 = k.1 then a k else if k.1 + 1 = j.1 then c k else 0
 theorem colTridiagMatrix_def (a b c : Fin nk → ℝ) : colTridiagMatrix a b c = Matrix.of fun k j ↦
-    if j = k then b k else if j.1 + 1 = k.1 then a k else if k.1 + 1 = j.1 then c k else 0 := rfl
+    if j = k then b k else if j.1 + 1 = k.1 then a k else if k.1 + 1 = j.1 then c k else 0 := by
+  rfl
 @[simp, grind =] theorem colTridiagMatrix_apply (a b c : Fin nk → ℝ) (k j : Fin nk) :
     colTridiagMatrix a b c k j =
-      if j = k then b k else if j.1 + 1 = k.1 then a k else if k.1 + 1 = j.1 then c k else 0 := rfl
+      if j = k then b k else if j.1 + 1 = k.1 then a k else if k.1 + 1 = j.1 then c k else 0 := by
+  rfl
 /-- Main-diagonal entry `(colTridiagMatrix a b c) k k = b k`. -/
 @[grind =] theorem colTridiagMatrix_diag (a b c : Fin nk → ℝ) (k : Fin nk) :
     colTridiagMatrix a b c k k = b k := by simp
@@ -589,7 +592,7 @@ theorem colSweepPivot_def (a b c : Fin nk → ℝ) (k : Fin nk) : colSweepPivot 
     a k *
       (if hk : k.1 = 0 then 0
         else colSweepE a b c
-          ⟨k.1 - 1, (Nat.sub_lt (Nat.pos_of_ne_zero hk) zero_lt_one).trans k.2⟩) + b k := rfl
+          ⟨k.1 - 1, (Nat.sub_lt (Nat.pos_of_ne_zero hk) zero_lt_one).trans k.2⟩) + b k := by rfl
 theorem colSweepE_def (a b c : Fin nk → ℝ) (k : Fin nk) :
     colSweepE a b c k = -c k / colSweepPivot a b c k := by rw [colSweepE, colSweepPivot_def]
 theorem colSweepPivot_of_val_eq_zero (a b c : Fin nk → ℝ) {k : Fin nk} (hk : k.1 = 0) :
@@ -662,9 +665,10 @@ theorem colSweepF_of_pos (a b c d : Fin nk → ℝ) {k : Fin nk} (hk : 0 < k.1) 
 def colUpperBidiagMatrix (e : Fin nk → ℝ) : Matrix (Fin nk) (Fin nk) ℝ :=
   Matrix.of fun k j ↦ if j = k then 1 else if k.1 + 1 = j.1 then -e k else 0
 theorem colUpperBidiagMatrix_def (e : Fin nk → ℝ) : colUpperBidiagMatrix e =
-    Matrix.of fun k j ↦ if j = k then 1 else if k.1 + 1 = j.1 then -e k else 0 := rfl
+    Matrix.of fun k j ↦ if j = k then 1 else if k.1 + 1 = j.1 then -e k else 0 := by rfl
 @[simp, grind =] theorem colUpperBidiagMatrix_apply (e : Fin nk → ℝ) (k j : Fin nk) :
-    colUpperBidiagMatrix e k j = if j = k then 1 else if k.1 + 1 = j.1 then -e k else 0 := rfl
+    colUpperBidiagMatrix e k j = if j = k then 1 else if k.1 + 1 = j.1 then -e k else 0 := by
+  rfl
 /-- Main-diagonal entry `(colUpperBidiagMatrix e) k k = 1`. -/
 @[grind =] theorem colUpperBidiagMatrix_diag (e : Fin nk → ℝ) (k : Fin nk) :
     colUpperBidiagMatrix e k k = 1 := by simp
@@ -886,7 +890,7 @@ noncomputable def colSuperDiagPrinted {nk : ℕ} (dt : ℝ) (dz : Fin nk → ℝ
   if k.1 + 1 = nk then 0 else (nuFace k.succ * dt) / (dzFace k.succ * dz k)
 theorem colSuperDiagPrinted_def {nk : ℕ} (dt : ℝ) (dz : Fin nk → ℝ)
     (dzFace nuFace : Fin (nk + 1) → ℝ) (k : Fin nk) : colSuperDiagPrinted dt dz dzFace nuFace k =
-      if k.1 + 1 = nk then 0 else (nuFace k.succ * dt) / (dzFace k.succ * dz k) := rfl
+      if k.1 + 1 = nk then 0 else (nuFace k.succ * dt) / (dzFace k.succ * dz k) := by rfl
 
 /-- Printed bottom-layer `y`-forcing formula with `+ dt * tauBy / dzBottom` in place of
 `- dt * tauBy / dzBottom`. -/
@@ -895,7 +899,7 @@ noncomputable def colExplicitRhsYBottomPrinted
   vCurrBottom + dt * explicitBottom + dt * tauBy / dzBottom
 theorem colExplicitRhsYBottomPrinted_def (dt dzBottom vCurrBottom explicitBottom tauBy : ℝ) :
     colExplicitRhsYBottomPrinted dt dzBottom vCurrBottom explicitBottom tauBy =
-      vCurrBottom + dt * explicitBottom + dt * tauBy / dzBottom := rfl
+      vCurrBottom + dt * explicitBottom + dt * tauBy / dzBottom := by rfl
 
 /-- **Counterexample for the printed positive sign on `c_k`**: on two-layer water columns (`nk = 2`)
 with strictly positive physical parameters (`0 < dt`, `0 < dz k`, `0 < dzFace f`, `0 < nuFace f`),
@@ -1411,26 +1415,31 @@ section ColumnComplexity
 
 /-- Per-layer arithmetic operation count for `colSubDiag` (4), `colSuperDiag` (4), `colDiag` (2),
 and `colExplicitRhs` (2). -/
-def colLayerCoeffOps : ℕ := 12
+@[expose] def colLayerCoeffOps : ℕ := 12
 /-- Per-layer arithmetic operation count for `colSweepPivot` (2) and `colSweepE` (2). -/
-def colLayerSweepEOps : ℕ := 4
+@[expose] def colLayerSweepEOps : ℕ := 4
 /-- Per-layer arithmetic operation count for `colPsi1` (3) and `colPsi2` (3). -/
-def colLayerPsiOps : ℕ := 6
+@[expose] def colLayerPsiOps : ℕ := 6
 /-- Per-layer arithmetic operation count for `colOmega1` (2) and `colOmega2` (2). -/
-def colLayerOmegaOps : ℕ := 4
+@[expose] def colLayerOmegaOps : ℕ := 4
 /-- Per-layer arithmetic operation count for accumulating `dz ⬝ᵥ colOmega1` (2) and
 `dz ⬝ᵥ colOmega2` (2). -/
-def colLayerDepthDotOps : ℕ := 4
+@[expose] def colLayerDepthDotOps : ℕ := 4
 
-/-- Total per-layer floating-point operation count across all stages at layer `k : Fin nk`. -/
-def colLayerCouplingOpCount {nk : ℕ} (_k : Fin nk) : ℕ :=
+/-- Worst-case per-layer floating-point operation upper bound across all stages at layer
+`k : Fin nk` (certified against the instrumented iterative implementation `colCouplingIter` in
+`Papers.arxiv_2408_00990.CouplingComplexity`). -/
+@[expose] def colLayerCouplingOpCount {nk : ℕ} (_k : Fin nk) : ℕ :=
   colLayerCoeffOps + colLayerSweepEOps + colLayerPsiOps + colLayerOmegaOps + colLayerDepthDotOps
 
-/-- Total arithmetic operation count `colCouplingOpCount nk` across all `nk` vertical layers of a
-water column. -/
+/-- Worst-case per-column arithmetic operation upper bound `colCouplingOpCount nk = 30 * nk` across
+all `nk` vertical layers; see `colCouplingIter_ops_le_colCouplingOpCount` and
+`colCouplingOpCount_eq_colCouplingIter_ops_add` in `Papers.arxiv_2408_00990.CouplingComplexity`
+for the formal link to the instrumented iterative double-sweep (`30 * nk - 11` ops for `0 < nk`).
+-/
 def colCouplingOpCount (nk : ℕ) : ℕ := ∑ k : Fin nk, colLayerCouplingOpCount k
 theorem colCouplingOpCount_def (nk : ℕ) :
-    colCouplingOpCount nk = ∑ k : Fin nk, colLayerCouplingOpCount k := rfl
+    colCouplingOpCount nk = ∑ k : Fin nk, colLayerCouplingOpCount k := by rfl
 
 /-- Exact closed-form linear operation count: `colCouplingOpCount nk = 30 * nk`. -/
 @[simp, grind =] theorem colCouplingOpCount_eq (nk : ℕ) : colCouplingOpCount nk = 30 * nk := by

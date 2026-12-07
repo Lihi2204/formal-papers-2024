@@ -29,28 +29,25 @@ graph is `(1, 1, 3, 3)`-packing colorable.
 * **Weighted independent sets and maximal paths**: `vertexWeight20`, `phiWeight20`, `phiWeight`,
   `IsMaxWeightIndepSet`, `IsBadTwo`, `IsWeakBadThree`, `IsMidBadThree`, `IsBadVertex`,
   `thetaCount`, `IsOptimalIndepSet`.
-* **Fathers, siblings, and Claim 1.2 errata + repair**: `IsFather`, `AreSiblings`, `IsBadSibling`,
-  `errata_claim12_counterexample`, `midBadThree_no_badSibling`,
-  `badTwo_at_most_one_badSibling`, `weakBadThree_badSiblings_adj`.
-* **Bad sets, Claims 1.1–1.5, and Theorem 1**: `claim11_no_adj_three_vertices_in_compl`,
-  `IsBadSet`, `gammaCount`, `claim13_lonely_dist`, `claim14_dist_gt_three`,
-  `claim15_twin_dist_lonely`, `isPackingColorable_one_one_three_three_of_isSaturatedSubcubic_one`.
+* **Fathers, siblings, and Claim 2 counterexample + repair**: `IsFather`, `AreSiblings`,
+  `IsBadSibling`, `errata_claim12_counterexample`, `midBadThree_no_badSibling`,
+  `badTwo_badSibling_adj_of_ne`, `badTwo_at_most_one_nonadj_badSibling`,
+  `weakBadThree_badSiblings_adj`.
+* **Claim 1**: `claim11_no_adj_three_vertices_in_compl` (Claims 3–5 and Theorem 1 are formalized in
+  `OneSaturatedClaims13to15` and `OneSaturated1133`).
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2407.07424`, Section 2):
 
-* `\label{cl1.1}` (line 270): `claim11_no_adj_three_vertices_in_compl`.
-* `\label{cl1.2}` (line 327): `errata_claim12_counterexample`, `midBadThree_no_badSibling`,
-  `badTwo_at_most_one_badSibling`, `weakBadThree_badSiblings_adj`.
-* `\label{cl1.3}` (line 348): `claim13_lonely_dist`.
-* `\label{cl1.4}` (line 359): `claim14_dist_gt_three`.
-* `\label{cl1.5}` (line 379): `claim15_twin_dist_lonely`.
-* `\label{thm1}` (line 251): `isPackingColorable_one_one_three_three_of_isSaturatedSubcubic_one`.
+* Claim 1 (line 270): `claim11_no_adj_three_vertices_in_compl`.
+* Claim 2 (line 327): `errata_claim12_counterexample`, `midBadThree_no_badSibling`,
+  `badTwo_badSibling_adj_of_ne`, `badTwo_at_most_one_nonadj_badSibling`,
+  `weakBadThree_badSiblings_adj`.
 
 ## Formalization Notes
 
-In `main.tex`, Section 2, Claim 1.2 (`\label{cl1.2}`, lines 327–340),
+In `main.tex`, Section 2, Claim 2 (lines 327–340),
 the statement asserts that every weak bad `3`-vertex has at most one bad sibling; in the proof
 (lines 338–339), the set $S' = (S \setminus (N(v) \cup N(w))) \cup \{u, v, w\}$ is assumed
 independent, which fails when two bad siblings $v, w$ of a weak bad `3`-vertex $u$ are adjacent.
@@ -61,7 +58,7 @@ the sharp repair: any two distinct bad siblings of a weak bad `3`-vertex are adj
 a $\mathcal{P}_1$ path), so every bad set still contains at most one sibling of any vertex.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_07424
 
@@ -83,7 +80,7 @@ noncomputable def vertexWeight20 (G : SimpleGraph V) (v : V) : ℕ := by
   else if IsKVertex G 2 v then 7 else 0
 
 /-- Scaled weight `20 * φ(T)` of a finite vertex subset `T : Finset V`. -/
-noncomputable def phiWeight20 (G : SimpleGraph V) (T : Finset V) : ℕ :=
+@[expose] noncomputable def phiWeight20 (G : SimpleGraph V) (T : Finset V) : ℕ :=
   ∑ v ∈ T, vertexWeight20 G v
 
 /-- Unfolding lemma for `phiWeight20`. -/
@@ -91,11 +88,11 @@ lemma phiWeight20_def (G : SimpleGraph V) (T : Finset V) :
     phiWeight20 G T = ∑ v ∈ T, vertexWeight20 G v := rfl
 
 /-- Rational weight `φ(T) = |X₁(T)| + 0.7 |X₀(T)| + 0.35 |Y(T)|` of a finite vertex subset `T`. -/
-noncomputable def phiWeight (G : SimpleGraph V) (T : Finset V) : ℚ :=
+@[expose] noncomputable def phiWeight (G : SimpleGraph V) (T : Finset V) : ℚ :=
   (phiWeight20 G T : ℚ) / 20
 
 /-- An independent set `S : Finset V` has maximum `φ`-weight among all independent finsets. -/
-def IsMaxWeightIndepSet (G : SimpleGraph V) (S : Finset V) : Prop :=
+@[expose] def IsMaxWeightIndepSet (G : SimpleGraph V) (S : Finset V) : Prop :=
   G.IsIndepSet (S : Set V) ∧
     ∀ T : Finset V, G.IsIndepSet (T : Set V) → phiWeight20 G T ≤ phiWeight20 G S
 
@@ -112,21 +109,21 @@ noncomputable def inNbrs [Fintype V] (G : SimpleGraph V) (S : Finset V) (u : V) 
 /-- A *bad `2`-vertex* in `G[V \ S]`: a `2`-vertex outside `S` with exactly one neighbor outside
 `S` (equivalently, lying on a maximal path of type $\mathcal{P}_1$, $\mathcal{P}_2$, or
 $\mathcal{P}_3$). -/
-def IsBadTwo [Fintype V] (G : SimpleGraph V) (S : Finset V) (u : V) : Prop :=
+@[expose] def IsBadTwo [Fintype V] (G : SimpleGraph V) (S : Finset V) (u : V) : Prop :=
   u ∉ S ∧ IsKVertex G 2 u ∧ (complNbrs G S u).card = 1
 
 /-- A *weak bad `3`-vertex* in `G[V \ S]`: a `3`-vertex outside `S` with exactly one neighbor
 outside `S` (equivalently, the degree-`3` endpoint of a maximal path of type $\mathcal{P}_2$). -/
-def IsWeakBadThree [Fintype V] (G : SimpleGraph V) (S : Finset V) (u : V) : Prop :=
+@[expose] def IsWeakBadThree [Fintype V] (G : SimpleGraph V) (S : Finset V) (u : V) : Prop :=
   u ∉ S ∧ IsKVertex G 3 u ∧ (complNbrs G S u).card = 1
 
 /-- A *mid bad `3`-vertex* in `G[V \ S]`: a `3`-vertex outside `S` with two neighbors outside `S`
 (equivalently, the interior degree-`3` vertex of a maximal path of type $\mathcal{P}_3$). -/
-def IsMidBadThree [Fintype V] (G : SimpleGraph V) (S : Finset V) (u : V) : Prop :=
+@[expose] def IsMidBadThree [Fintype V] (G : SimpleGraph V) (S : Finset V) (u : V) : Prop :=
   u ∉ S ∧ IsKVertex G 3 u ∧ (complNbrs G S u).card = 2
 
 /-- A *bad vertex* in `G[V \ S]`: a bad `2`-vertex, weak bad `3`-vertex, or mid bad `3`-vertex. -/
-def IsBadVertex [Fintype V] (G : SimpleGraph V) (S : Finset V) (u : V) : Prop :=
+@[expose] def IsBadVertex [Fintype V] (G : SimpleGraph V) (S : Finset V) (u : V) : Prop :=
   IsBadTwo G S u ∨ IsWeakBadThree G S u ∨ IsMidBadThree G S u
 
 /-- The parameter `θ(T)` counting the number of maximal paths of type $\mathcal{P}_2$ in
@@ -144,32 +141,32 @@ lemma thetaCount_def [Fintype V] (G : SimpleGraph V) (T : Finset V)
 
 /-- A maximum-weight independent set `S` minimizing `θ(S)` among all maximum-weight independent
 sets. -/
-def IsOptimalIndepSet [Fintype V] (G : SimpleGraph V) (S : Finset V) : Prop :=
+@[expose] def IsOptimalIndepSet [Fintype V] (G : SimpleGraph V) (S : Finset V) : Prop :=
   IsMaxWeightIndepSet G S ∧
     ∀ T : Finset V, IsMaxWeightIndepSet G T → thetaCount G S ≤ thetaCount G T
 
 /-- Vertex `x ∈ S` is a *father* of `u ∉ S` if `G.Adj x u`. -/
-def IsFather (G : SimpleGraph V) (S : Finset V) (x u : V) : Prop :=
+@[expose] def IsFather (G : SimpleGraph V) (S : Finset V) (x u : V) : Prop :=
   x ∈ S ∧ u ∉ S ∧ G.Adj x u
 
 /-- Two distinct non-adjacent vertices `u, v ∉ S` are *siblings* if they share a common father
 `x ∈ S`. -/
-def AreSiblings (G : SimpleGraph V) (S : Finset V) (u v : V) : Prop :=
+@[expose] def AreSiblings (G : SimpleGraph V) (S : Finset V) (u v : V) : Prop :=
   u ∉ S ∧ v ∉ S ∧ u ≠ v ∧ ¬ G.Adj u v ∧ ∃ x : V, IsFather G S x u ∧ IsFather G S x v
 
 /-- Vertex `v` is a *bad sibling* of `u` if `u` and `v` are siblings and `v` is a bad vertex. -/
-def IsBadSibling [Fintype V] (G : SimpleGraph V) (S : Finset V) (u v : V) : Prop :=
+@[expose] def IsBadSibling [Fintype V] (G : SimpleGraph V) (S : Finset V) (u v : V) : Prop :=
   AreSiblings G S u v ∧ IsBadVertex G S v
 
 end WeightAndPaths
 
-/-! ### 2. Claim 1.2 Errata Counterexample (`errataClaim12Graph` on `Fin 8`) -/
+/-! ### 2. Claim 2 Counterexample (`errataClaim12Graph` on `Fin 6`) -/
 
 section ErrataCounterexample
 
 /-- The independent set `{1, 2}` in the `6`-vertex `1`-saturated subcubic graph
 `errataClaim12Graph` (`Fin 6`). -/
-def errataClaim12IndepSet : Finset (Fin 6) := {1, 2}
+@[expose] def errataClaim12IndepSet : Finset (Fin 6) := {1, 2}
 
 private instance instDecidableRelErrataGraph : DecidableRel errataClaim12Graph.Adj :=
   fun u v ↦ by rw [errataClaim12Graph_def]; infer_instance
@@ -614,10 +611,18 @@ noncomputable def badNbr [Fintype V] (G : SimpleGraph V) (S : Finset V) (u : V) 
   classical
   exact if h : (complNbrs G S u).Nonempty then h.choose else u
 
+/-- Definitional unfolding of `badNbr`. -/
+lemma badNbr_def [Fintype V] (G : SimpleGraph V) (S : Finset V) (u : V) :
+    badNbr G S u =
+      @dite _ (complNbrs G S u).Nonempty (Classical.propDecidable _)
+        (fun h ↦ h.choose) (fun _ ↦ u) := by
+  unfold badNbr
+  convert rfl
+
 /-- A vertex `u` is a *$\mathcal{P}_{1,2}$-vertex* if it lies on a maximal path of type
 $\mathcal{P}_1$ or $\mathcal{P}_2$ in $G[\overline{S}]$ (i.e., `u` is a weak bad `3`-vertex or a
 bad `2`-vertex whose outside neighbor is not a mid bad `3`-vertex). -/
-def IsP12Vertex [Fintype V] (G : SimpleGraph V) (S : Finset V) (u : V) : Prop :=
+@[expose] def IsP12Vertex [Fintype V] (G : SimpleGraph V) (S : Finset V) (u : V) : Prop :=
   IsWeakBadThree G S u ∨ (IsBadTwo G S u ∧ ¬ IsMidBadThree G S (badNbr G S u))
 
 /-- Every $\mathcal{P}_{1,2}$-vertex is a bad vertex. -/

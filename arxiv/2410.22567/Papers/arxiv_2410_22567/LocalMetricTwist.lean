@@ -17,7 +17,9 @@ public import Papers.arxiv_2410_22567.Basic
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+import TauCeti.MeasureTheory.OptimalTransport.Cost.CyclicalMonotonicity
 import TauCeti.MeasureTheory.OptimalTransport.Disintegration
+import TauCeti.MeasureTheory.OptimalTransport.Duality.CyclicalMonotonicity
 
 /-!
 # Local Metric Twist Condition and Existence/Uniqueness of Optimal Transport Maps
@@ -57,15 +59,16 @@ This module formalizes Section 2 of Shucheng Li, Mattia Magnabosco, and Timo Sch
 ## Source correspondence
 
 - `main.tex` (`arXiv:2410.22567`):
-  - Section 2 (`\label{def:LMTC}`, lines 251–265): `lmtcSet`, `SatisfiesLMTC`.
-  - Section 2 (`\label{thm:PMTC(Diff) -> LMTC}`, lines 311–329):
+  - Section 2 (Definition 2.1, `def:LMTC`, lines 251–265): `lmtcSet`, `SatisfiesLMTC`.
+  - Section 2 (Proposition 2.2, `thm:PMTC(Diff) -> LMTC`, lines 311–329):
     `satisfiesLMTC_of_contDiff_twist`.
-  - Section 2 (`\label{def:PMTC(Met)}`, lines 344–351): `pmtcSet`, `SatisfiesPMTC`.
-  - Section 2 (`\label{def:C1(Met)}`, lines 361–383): `IsC1Cost`.
-  - Section 2 (`\label{thm:PMTC(Met) + C1(Met) = LMTC}`, lines 391–425):
+  - Section 2 (Definition 2.3, `def:PMTC(Met)`, lines 344–351): `pmtcSet`, `SatisfiesPMTC`.
+  - Section 2 (Definition 2.5, `def:C1(Met)`, lines 361–383): `IsC1Cost`.
+  - Section 2 (Proposition 2.7, `thm:PMTC(Met) + C1(Met) = LMTC`, lines 391–425):
     `satisfiesLMTC_of_pmtc_c1`.
-  - Section 1 (`\label{thm:main1}`, lines 202–204) and Section 2 (`\label{thm: LMTC -> !OTM}`,
-    lines 482–509): `exists_unique_optimalPlan_and_map_of_lmtc`,
+  - Section 1 (Theorem 1.1, `thm:main1`, lines 202–204) and Section 2
+    (Theorem 2.10, `thm: LMTC -> !OTM`, lines 482–509):
+    `exists_unique_optimalPlan_and_map_of_lmtc`,
     `exists_unique_optimalPlan_and_map_of_lmtc_doubling`.
 
 ## Formalization Notes
@@ -74,7 +77,7 @@ See `README.md#formalization-notes` for the minor boundary note on `x' = xbar` i
 `def:C1(Met)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -93,6 +96,7 @@ variable {X : Type*} [PseudoMetricSpace X]
 `x, y, z : X`, and radii `s, r : ℝ`, the local metric twist set `F_{s | r}(x | y, z)` consists of
 all `x' ∈ ball x s` such that
 `c (x', y') + c (x, z') < c (x, y') + c (x', z')` for every `y' ∈ ball y r` and `z' ∈ ball z r`. -/
+@[expose]
 def lmtcSet (c : X × X → ℝ≥0∞) (s r : ℝ) (x y z : X) : Set X :=
   {x' ∈ ball x s | ∀ y' ∈ ball y r, ∀ z' ∈ ball z r,
     c (x', y') + c (x, z') < c (x, y') + c (x', z')}
@@ -119,6 +123,7 @@ theorem lmtcSet_anti_r {c : X × X → ℝ≥0∞} {s r₁ r₂ : ℝ} (hr : r�
 `c : X × X → ℝ≥0∞` satisfies the Local Metric Twist Condition `[LMTC]` if for every triple
 `x, y, z : X` with `y ≠ z`, there exist `r₁, r₂ > 0` such that for every `xbar ∈ ball x r₁`,
 `0 < liminf_{s → 0⁺} m (lmtcSet c s r₂ xbar y z) / m (ball xbar s)`. -/
+@[expose]
 def SatisfiesLMTC [MeasurableSpace X] (m : Measure X) (c : X × X → ℝ≥0∞) : Prop :=
   ∀ x y z : X, y ≠ z →
     ∃ r₁ > (0 : ℝ), ∃ r₂ > (0 : ℝ), ∀ xbar ∈ ball x r₁,
@@ -365,34 +370,41 @@ section PMTCC1
 
 variable {X : Type*} [PseudoMetricSpace X]
 
-/-- **Definition `def:PMTC(Met)` (pointwise twist set)**: For a real-valued cost `c : X × X → ℝ`,
-points `x, y, z : X`, radius `s : ℝ`, and tolerance `ε : ℝ`,
-`E_s^ε(x | y, z) = {x' ∈ ball x s | c(x', y) + c(x, z) < c(x, y) + c(x', z) - ε * dist x' x}`. -/
-def pmtcSet (c : X × X → ℝ) (s ε : ℝ) (x y z : X) : Set X :=
-  {x' ∈ ball x s | c (x', y) + c (x, z) < c (x, y) + c (x', z) - ε * dist x' x}
+/-- **Definition `def:PMTC(Met)` (pointwise twist set)**: For an extended nonnegative cost
+`c : X × X → ℝ≥0∞`, points `x, y, z : X`, radius `s : ℝ`, and tolerance `ε : ℝ`,
+`E_s^ε(x | y, z) = {x' ∈ ball x s | c(x', y) + c(x, z) + ofReal(ε d(x', x)) < c(x, y) + c(x', z)}`
+(which equals `{x' ∈ ball x s | c(x', y) + c(x, z) < c(x, y) + c(x', z) - ε * dist x' x}` for
+`ε > 0` without `∞ - ε * d` subtraction issues). -/
+@[expose]
+def pmtcSet (c : X × X → ℝ≥0∞) (s ε : ℝ) (x y z : X) : Set X :=
+  {x' ∈ ball x s |
+    c (x', y) + c (x, z) + ENNReal.ofReal (ε * dist x' x) < c (x, y) + c (x', z)}
 
 /-- Definitional unfolding of `pmtcSet`. -/
-theorem pmtcSet_def (c : X × X → ℝ) (s ε : ℝ) (x y z : X) :
+theorem pmtcSet_def (c : X × X → ℝ≥0∞) (s ε : ℝ) (x y z : X) :
     pmtcSet c s ε x y z =
-      {x' ∈ ball x s | c (x', y) + c (x, z) < c (x, y) + c (x', z) - ε * dist x' x} := rfl
+      {x' ∈ ball x s |
+        c (x', y) + c (x, z) + ENNReal.ofReal (ε * dist x' x) < c (x, y) + c (x', z)} := rfl
 
 /-- Membership characterization of `pmtcSet`. -/
 @[simp]
-theorem mem_pmtcSet_iff {c : X × X → ℝ} {s ε : ℝ} {x y z x' : X} :
+theorem mem_pmtcSet_iff {c : X × X → ℝ≥0∞} {s ε : ℝ} {x y z x' : X} :
     x' ∈ pmtcSet c s ε x y z ↔
-      x' ∈ ball x s ∧ c (x', y) + c (x, z) < c (x, y) + c (x', z) - ε * dist x' x := Iff.rfl
+      x' ∈ ball x s ∧
+        c (x', y) + c (x, z) + ENNReal.ofReal (ε * dist x' x) < c (x, y) + c (x', z) := Iff.rfl
 
-/-- **Definition `def:PMTC(Met)`**: A real-valued cost `c : X × X → ℝ` satisfies the Pointwise
-Metric Twist Condition `[PMTC]` on `(X, d, m)` if for every triple `x, y, z : X` with `y ≠ z`,
-there exists `ε > 0` such that
+/-- **Definition `def:PMTC(Met)`**: An extended nonnegative cost `c : X × X → ℝ≥0∞` satisfies
+the Pointwise Metric Twist Condition `[PMTC]` on `(X, d, m)` if for every triple `x, y, z : X` with
+`y ≠ z`, there exists `ε > 0` such that
 `0 < liminf_{s → 0⁺} m (pmtcSet c s ε x y z) / m (ball x s)`. -/
-def SatisfiesPMTC [MeasurableSpace X] (m : Measure X) (c : X × X → ℝ) : Prop :=
+@[expose]
+def SatisfiesPMTC [MeasurableSpace X] (m : Measure X) (c : X × X → ℝ≥0∞) : Prop :=
   ∀ x y z : X, y ≠ z →
     ∃ ε > (0 : ℝ),
       (0 : ℝ≥0∞) < liminf (fun s : ℝ ↦ m (pmtcSet c s ε x y z) / m (ball x s)) (𝓝[>] (0 : ℝ))
 
 /-- Definitional unfolding of `SatisfiesPMTC`. -/
-theorem satisfiesPMTC_def [MeasurableSpace X] (m : Measure X) (c : X × X → ℝ) :
+theorem satisfiesPMTC_def [MeasurableSpace X] (m : Measure X) (c : X × X → ℝ≥0∞) :
     SatisfiesPMTC m c =
       (∀ x y z : X, y ≠ z →
         ∃ ε > (0 : ℝ),
@@ -402,7 +414,7 @@ theorem satisfiesPMTC_def [MeasurableSpace X] (m : Measure X) (c : X × X → �
 /-- **Definition `def:C1(Met)`**: On a metric measure space `(X, d, m)`, a nonnegative cost
 `c : X × X → ℝ` satisfies metric `[C1]` regularity if:
 1. For every `y, z : X` and `ε > 0`, the lower density function
-   `x ↦ liminf_{s → 0⁺} m (pmtcSet c s ε x y z) / m (ball x s)` is continuous;
+   `x ↦ liminf_{s → 0⁺} m (pmtcSet (ENNReal.ofReal ∘ c) s ε x y z) / m (ball x s)` is continuous;
 2. For every `x, y : X` and `ε > 0`, there exist `r₁, r₂, δ > 0` such that for all
    `xbar ∈ ball x r₁`, `ybar ∈ ball y r₂`, and `x' ∈ ball xbar δ`,
    `|(c(x', ybar) - c(xbar, ybar)) - (c(x', y) - c(xbar, y))| ≤ ε * dist x' xbar`.
@@ -411,10 +423,13 @@ Note: we use `≤ ε * dist x' xbar` (equivalently `< ε * dist x' xbar` for `x'
 `README.md#formalization-notes` for the degenerate `x' = xbar` case of strict inequality in
 Definition `def:C1(Met)`).
 -/
+@[expose]
 def IsC1Cost [MeasurableSpace X] (m : Measure X) (c : X × X → ℝ) : Prop :=
   (∀ y z : X, ∀ ε > (0 : ℝ),
     Continuous (fun x : X ↦
-      liminf (fun s : ℝ ↦ m (pmtcSet c s ε x y z) / m (ball x s)) (𝓝[>] (0 : ℝ)))) ∧
+      liminf (fun s : ℝ ↦
+        m (pmtcSet (fun p ↦ ENNReal.ofReal (c p)) s ε x y z) / m (ball x s))
+        (𝓝[>] (0 : ℝ)))) ∧
   (∀ x y : X, ∀ ε > (0 : ℝ),
     ∃ r₁ > (0 : ℝ), ∃ r₂ > (0 : ℝ), ∃ δ > (0 : ℝ),
       ∀ xbar ∈ ball x r₁, ∀ ybar ∈ ball y r₂, ∀ x' ∈ ball xbar δ,
@@ -425,7 +440,9 @@ theorem isC1Cost_def [MeasurableSpace X] (m : Measure X) (c : X × X → ℝ) :
     IsC1Cost m c =
       ((∀ y z : X, ∀ ε > (0 : ℝ),
         Continuous (fun x : X ↦
-          liminf (fun s : ℝ ↦ m (pmtcSet c s ε x y z) / m (ball x s)) (𝓝[>] (0 : ℝ)))) ∧
+          liminf (fun s : ℝ ↦
+            m (pmtcSet (fun p ↦ ENNReal.ofReal (c p)) s ε x y z) / m (ball x s))
+            (𝓝[>] (0 : ℝ)))) ∧
       (∀ x y : X, ∀ ε > (0 : ℝ),
         ∃ r₁ > (0 : ℝ), ∃ r₂ > (0 : ℝ), ∃ δ > (0 : ℝ),
           ∀ xbar ∈ ball x r₁, ∀ ybar ∈ ball y r₂, ∀ x' ∈ ball xbar δ,
@@ -433,16 +450,19 @@ theorem isC1Cost_def [MeasurableSpace X] (m : Measure X) (c : X × X → ℝ) :
               ε * dist x' xbar)) := rfl
 
 /-- **Proposition `thm:PMTC(Met) + C1(Met) = LMTC`**: On any metric measure space `(X, d, m)`, if a
-nonnegative cost `c : X × X → ℝ` satisfies `[PMTC]` and `[C1]`, then `ENNReal.ofReal ∘ c` satisfies
-`[LMTC]`. -/
+nonnegative cost `c : X × X → ℝ` satisfies `[PMTC]` (via `ENNReal.ofReal ∘ c`) and `[C1]`, then
+`ENNReal.ofReal ∘ c` satisfies `[LMTC]`. -/
 theorem satisfiesLMTC_of_pmtc_c1 [MeasurableSpace X] {m : Measure X} {c : X × X → ℝ}
-    (hc_nonneg : ∀ p, 0 ≤ c p) (hpmtc : SatisfiesPMTC m c) (hc1 : IsC1Cost m c) :
+    (hc_nonneg : ∀ p, 0 ≤ c p)
+    (hpmtc : SatisfiesPMTC m (fun p ↦ ENNReal.ofReal (c p))) (hc1 : IsC1Cost m c) :
     SatisfiesLMTC m (fun p ↦ ENNReal.ofReal (c p)) := by
   intro x y z hyz
   obtain ⟨ε, hε, hpos⟩ := hpmtc x y z hyz
   have hcont := hc1.1 y z ε hε
   have hnhds : {xbar : X | (0 : ℝ≥0∞) <
-      liminf (fun s : ℝ ↦ m (pmtcSet c s ε xbar y z) / m (ball xbar s)) (𝓝[>] (0 : ℝ))} ∈ 𝓝 x :=
+      liminf (fun s : ℝ ↦
+        m (pmtcSet (fun p ↦ ENNReal.ofReal (c p)) s ε xbar y z) / m (ball xbar s))
+        (𝓝[>] (0 : ℝ))} ∈ 𝓝 x :=
     (isOpen_lt continuous_const hcont).mem_nhds hpos
   obtain ⟨r₀, hr₀, hr₀_sub⟩ := Metric.mem_nhds_iff.mp hnhds
   obtain ⟨r₁₁, hr₁₁, r₁₂, hr₁₂, δ₁, hδ₁, hc1_y⟩ := hc1.2 x y (ε / 3) (by positivity)
@@ -460,17 +480,29 @@ theorem satisfiesLMTC_of_pmtc_c1 [MeasurableSpace X] {m : Measure X} {c : X × X
   have hxbar₂ : xbar ∈ ball x r₂₁ :=
     ball_subset_ball ((min_le_right _ _).trans (min_le_left _ _)) hxbar
   have hpos_xbar : (0 : ℝ≥0∞) <
-      liminf (fun s : ℝ ↦ m (pmtcSet c s ε xbar y z) / m (ball xbar s)) (𝓝[>] (0 : ℝ)) :=
+      liminf (fun s : ℝ ↦
+        m (pmtcSet (fun p ↦ ENNReal.ofReal (c p)) s ε xbar y z) / m (ball xbar s))
+        (𝓝[>] (0 : ℝ)) :=
     hr₀_sub hxbar₀
-  -- For all `s ∈ (0, δ)`, `pmtcSet c s ε xbar y z ⊆ lmtcSet (ENNReal.ofReal ∘ c) s r₂ xbar y z`.
+  -- For all `s ∈ (0, δ)`, `pmtcSet (ENNReal.ofReal ∘ c) s ε xbar y z ⊆ lmtcSet ...`.
   have hsub_ev : ∀ᶠ s : ℝ in 𝓝[>] (0 : ℝ),
-      m (pmtcSet c s ε xbar y z) / m (ball xbar s) ≤
+      m (pmtcSet (fun p ↦ ENNReal.ofReal (c p)) s ε xbar y z) / m (ball xbar s) ≤
         m (lmtcSet (fun p ↦ ENNReal.ofReal (c p)) s r₂ xbar y z) / m (ball xbar s) := by
     filter_upwards [Ioo_mem_nhdsGT hδ] with s ⟨_, hsδ⟩
-    have hsub : pmtcSet c s ε xbar y z ⊆ lmtcSet (fun p ↦ ENNReal.ofReal (c p)) s r₂ xbar y z := by
+    have hsub : pmtcSet (fun p ↦ ENNReal.ofReal (c p)) s ε xbar y z ⊆
+        lmtcSet (fun p ↦ ENNReal.ofReal (c p)) s r₂ xbar y z := by
       intro x' hx'
       rw [mem_pmtcSet_iff] at hx'
       obtain ⟨hx's, hx'ineq⟩ := hx'
+      have hdist_nn : 0 ≤ dist x' xbar := dist_nonneg
+      have hε_dist_nn : 0 ≤ ε * dist x' xbar := mul_nonneg hε.le hdist_nn
+      rw [← ENNReal.ofReal_add (hc_nonneg _) (hc_nonneg _),
+        ← ENNReal.ofReal_add (add_nonneg (hc_nonneg _) (hc_nonneg _)) hε_dist_nn,
+        ← ENNReal.ofReal_add (hc_nonneg _) (hc_nonneg _)] at hx'ineq
+      have hx'real : c (x', y) + c (xbar, z) + ε * dist x' xbar < c (xbar, y) + c (x', z) := by
+        by_contra hle
+        push Not at hle
+        exact not_lt_of_ge (ENNReal.ofReal_le_ofReal hle) hx'ineq
       refine ⟨hx's, fun y' hy' z' hz' ↦ ?_⟩
       have hx'δ₁ : x' ∈ ball xbar δ₁ :=
         ball_subset_ball (hsδ.le.trans (min_le_left _ _)) hx's
@@ -480,7 +512,6 @@ theorem satisfiesLMTC_of_pmtc_c1 [MeasurableSpace X] {m : Measure X} {c : X × X
       have hz'₂ : z' ∈ ball z r₂₂ := ball_subset_ball (min_le_right _ _) hz'
       have hby := (abs_le.mp (hc1_y xbar hxbar₁ y' hy'₁ x' hx'δ₁)).2
       have hbz := (abs_le.mp (hc1_z xbar hxbar₂ z' hz'₂ x' hx'δ₂)).1
-      have hdist_nn : 0 ≤ dist x' xbar := dist_nonneg
       have hstrict : c (x', y') + c (xbar, z') < c (xbar, y') + c (x', z') := by
         have hdecomp :
             (c (x', y') + c (xbar, z')) - (c (xbar, y') + c (x', z')) =

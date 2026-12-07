@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2410.05567v1`
+# Formalization of `arXiv:2410.05567v2`
 
-Lean 4 formalization of *With random regressors, least squares inference is robust to correlated errors with unknown correlation structure* (`arXiv:2410.05567v1`) under **Standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *With random regressors, least squares inference is robust to correlated errors with unknown correlation structure* (`arXiv:2410.05567v2`) under **Standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *With random regressors, least squares inference is robust to correlated errors with unknown correlation structure*
 - **Author(s)**: Zifeng Zhang, Peng Ding, Wen Zhou, Haonan Wang
 - **Copyright**: Copyright © 2024 Zifeng Zhang, Peng Ding, Wen Zhou, Haonan Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.05567 (`arXiv:2410.05567v1`, version `arXiv:2410.05567v1`, 2024-10-07); arXiv math.ST (2024)
+- **Source**: https://arxiv.org/abs/2410.05567 (`arXiv:2410.05567v2`, version `arXiv:2410.05567v2`, 2024-10-07); arXiv math.ST (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization of *With random regressors, least squares inference is robu
 
 - **Formalized mathematical content**: All mathematical definitions, Assumption 1 (`RegularityConditions`) and its structural consequences, exact finite-sample algebraic decompositions for both studentized $T_j$ (`olsTStat_eq_decomp`, `beta_div_olsStdErr_eq_decomp`) and oracle $T_j'$ (`olsTrueTStat_eq_decomp`, `olsTrueTStat_eq_sqrt_olsSigmaHatSq_div_mul_olsTStat`), Remark 2.1 single-cluster Liang–Zeger covariance degeneracy (`singleClusterLiangZegerCov_eq_zero`) and breakdown of asymptotic normality for $T_j'$ (`not_tendstoInDistribution_olsTrueTStat_of_rademacher_exchangeable`), Orlicz $\psi_2/\psi_1$ and matrix concentration bounds (Lemmas S.5–S.10), self-normalized error sub-Gaussian tail and $\psi_2$-norm bounds (Lemma A.1, `eLuxemburgNorm_two_selfNormErrorVec_le`, Lemmas S.12–S.14), quadratic error asymptotics (Lemma A.2(a)–(b), Lemmas S.3–S.4), the uniform Berry–Esseen theorem and asymptotic standard normality corollary for $T_j$ (Theorem 2.1, Remark 2.2, Lemma S.18), the uniform local power approximation theorem (Theorem 3.1, Lemmas S.11, S.19–S.22), block-diagonal and equicorrelated Gaussian power approximations (Corollary S.1, Corollary 3.1, Lemmas S.15–S.17), small-/large-signal power comparisons (Lemma S.23), and the fixed-regressor non-robustness benchmark (`FixedRegressorCounterexample.lean`). Empirical Monte Carlo plots in Figures 1–3 and 6–9 are numerical illustrations rather than mathematical statements.
 - **End-to-end correlated nonvacuity witnesses**: `nonvacuity_regularityConditions_correlated`, `nonvacuity_coverage_berryEsseen_correlated`, `nonvacuity_exchangeable_power_correlated`, and `nonvacuity_blockDiag_exchangeable_power` instantiate Assumption 1, Theorem 2.1, Section 2 / Remark 2.1, Theorem 3.1, Corollary 3.1, and two-block Corollary S.1 on concrete `[Nontrivial]` Rademacher-regressor and correlated Gaussian-error models ($V_n \neq I_n$) with zero `sorry`.
-- **Source statement discrepancies**: Three minor statement slips in `arXiv:2410.05567v1` (`ArxivVersionFinal.tex`, `\end{document}` at line 3270) are paired with shared-carrier Lean counterexamples (`counterexample_*`) and sharp repaired theorems in [`## Formalization Notes`](#formalization-notes).
+- **Source statement discrepancies**: Three minor statement slips in `arXiv:2410.05567v2` (`ArxivVersionFinal.tex`, `\end{document}` at line 3270) are paired with shared-carrier Lean counterexamples (`counterexample_*`) and sharp repaired theorems in [`## Formalization Notes`](#formalization-notes).
 
 ## Module Overview
 
@@ -43,7 +45,7 @@ The umbrella module [`Papers/arxiv_2410_05567.lean`](Papers/arxiv_2410_05567/) e
 
 ## Source-to-Lean Correspondence
 
-All line numbers refer to `ArxivVersionFinal.tex` (`arXiv:2410.05567v1`).
+All line numbers refer to `ArxivVersionFinal.tex` (`arXiv:2410.05567v2`).
 
 | Source Item | Labels / Lines | Primary Lean Declaration(s) |
 | :--- | :--- | :--- |
@@ -77,13 +79,13 @@ All line numbers refer to `ArxivVersionFinal.tex` (`arXiv:2410.05567v1`).
 
 ## Formalization Notes
 
-All citations refer to the compiled source `ArxivVersionFinal.tex` (strictly prior to `\end{document}` at line 3270) of Zifeng Zhang, Peng Ding, Wen Zhou, and Haonan Wang, *With random regressors, least squares inference is robust to correlated errors with unknown correlation structure*, `arXiv:2410.05567v1` (2024-10-07).
+All citations refer to the compiled source `ArxivVersionFinal.tex` (strictly prior to `\end{document}` at line 3270) of Zifeng Zhang, Peng Ding, Wen Zhou, and Haonan Wang, *With random regressors, least squares inference is robust to correlated errors with unknown correlation structure*, `arXiv:2410.05567v2` (2024-10-07).
 
 *Note on compiled supplementary numbering*: In `ArxivVersionFinal.tex`, `\renewcommand{\thelemma}{S.\@arabic\c@lemma}` at line 1327 is overridden by `\renewcommand{\thelemma}{A.\@arabic\c@lemma}` at line 1378, and line 1678 executes `\setcounter{lemma}{2}` without resetting `\thelemma`. Consequently, Supplementary Lemmas S.3, S.8, and S.23 (in Section C, where line 2507 sets `\thelemma` to `C.`) render in the compiled document as Lemmas A.3, A.8, and C.5, respectively. Note also that `exists_fixedRegressorCounterexample_witness` in [`FixedRegressorCounterexample.lean`](Papers/arxiv_2410_05567/FixedRegressorCounterexample.lean) formalizes the paper's own fixed-regressor failure benchmark (`ArxivVersionFinal.tex:L516-533` and `\label{discussion}`, line 1076) rather than refuting a paper claim, whereas the three items below document literal notation/boundary slips paired with shared-carrier Lean counterexamples and sharp repaired theorems.
 
 ### 1. Lyapunov Triangular CLT Hypothesis (Supplementary Lemma S.3 / Compiled Lemma A.3)
 
-- **Compiled source location**: `ArxivVersionFinal.tex` (`arXiv:2410.05567v1`), lines 1680–1688, `\label{lemma: Lyapounov triangle CLT}` (rendered as Lemma A.3 in Section A.2.1; referred to as Lemma S.3).
+- **Compiled source location**: `ArxivVersionFinal.tex` (`arXiv:2410.05567v2`), lines 1680–1688, `\label{lemma: Lyapounov triangle CLT}` (rendered as Lemma A.3 in Section A.2.1; referred to as Lemma S.3).
 - **Statement discrepancy**: The stated Lyapunov condition requires only finiteness of the limit,
   $$\lim_{n \to \infty} \sum_{i=1}^{r_n} \frac{1}{s_n^{2+\eta}} \mathbb{E}(|\xi_{n,i}|^{2+\eta}) < \infty,$$
   rather than convergence to $0$ (as required by Lehmann and Romano, 2005, Corollary 11.2.1). In addition, the conclusion writes $X_{n,i}$ in place of $\xi_{n,i}$. Under the weaker condition $< \infty$, the normalized row sums need not converge in distribution to $\mathcal{N}(0, 1)$.
@@ -92,7 +94,7 @@ All citations refer to the compiled source `ArxivVersionFinal.tex` (strictly pri
 
 ### 2. Vector Sub-Gaussian Norm Quantifier Domain (Supplementary Lemma S.8 / Compiled Lemma A.8)
 
-- **Compiled source location**: `ArxivVersionFinal.tex` (`arXiv:2410.05567v1`), lines 1732–1739, `\label{lemma: concentration of matrix singular values}` (rendered as Lemma A.8 in Section A.2.2; referred to as Lemma S.8).
+- **Compiled source location**: `ArxivVersionFinal.tex` (`arXiv:2410.05567v2`), lines 1732–1739, `\label{lemma: concentration of matrix singular values}` (rendered as Lemma A.8 in Section A.2.2; referred to as Lemma S.8).
 - **Statement discrepancy**: Following the statement of Vershynin (2010, Theorem 5.39), line 1737 writes the vector sub-Gaussian norm as
   $$\|\mathbf{z}_i\|_{\psi_2} = \sup_{\mathbf{t} \in \mathbb{R}^d} \|\mathbf{t}^\top \mathbf{z}_i\|_{\psi_2}$$
   with $\mathbf{t}$ ranging over all of $\mathbb{R}^d$ rather than the Euclidean unit sphere $\|\mathbf{t}\|_2 = 1$ (or unit ball $\|\mathbf{t}\|_2 \le 1$, as in Vershynin, 2010, Definition 5.22). For any isotropic random vector $\mathbf{z}_i$ ($\mathbb{E}[\mathbf{z}_i \mathbf{z}_i^\top] = I_d$) in dimension $d \ge 1$, homogeneity $\|c \mathbf{t}^\top \mathbf{z}_i\|_{\psi_2} = |c|\,\|\mathbf{t}^\top \mathbf{z}_i\|_{\psi_2}$ makes the unrestricted set $\{\|\mathbf{t}^\top \mathbf{z}_i\|_{\psi_2} : \mathbf{t} \in \mathbb{R}^d\}$ unbounded above.
@@ -101,7 +103,7 @@ All citations refer to the compiled source `ArxivVersionFinal.tex` (strictly pri
 
 ### 3. Zero-Signal Boundary in Small-Signal Power Gain (Supplementary Lemma S.23, Part (1) / Compiled Lemma C.5)
 
-- **Compiled source location**: `ArxivVersionFinal.tex` (`arXiv:2410.05567v1`), lines 3188 and 3195–3200, `\label{lemma: properties of D pi}` (rendered as Lemma C.5 in Section C.2; referred to as Lemma S.23).
+- **Compiled source location**: `ArxivVersionFinal.tex` (`arXiv:2410.05567v2`), lines 3188 and 3195–3200, `\label{lemma: properties of D pi}` (rendered as Lemma C.5 in Section C.2; referred to as Lemma S.23).
 - **Statement discrepancy**: Line 3188 states $h \in [0, \infty)$ and Part (1) at line 3200 states that for $\rho \in (0, 1 - c_{\min}]$, if
   $$h \le \frac{1}{2}\sqrt{1 - \rho}\left(z_\alpha + \sqrt{z_\alpha^2 + 12}\right),$$
   then $\Delta \pi(h, \rho) > 0$. At $h = 0$, the upper bound holds (since the right-hand side is strictly positive for every $z_\alpha \in \mathbb{R}$), yet $\pi(0, \rho) = \mathbb{E}[\Phi(-z_\alpha)] = \Phi(-z_\alpha) = \pi(0, 0)$, so $\Delta \pi(0, \rho) = 0 \not> 0$. In the proof (line 3222), the second derivative with respect to $T$ contains an overall factor of $h$, which vanishes identically when $h = 0$, so strict convexity fails at $h = 0$.

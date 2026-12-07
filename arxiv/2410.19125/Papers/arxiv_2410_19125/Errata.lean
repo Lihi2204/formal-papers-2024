@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renat Sergazinov, Armeen Taeb, Irina
    Gaynanova, "A spectral method for multi-view subspace learning using the product of
-   projections", arXiv:2410.19125 (v1), https://arxiv.org/abs/2410.19125. Original paper
+   projections", arXiv:2410.19125 (v2), https://arxiv.org/abs/2410.19125. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,10 +19,10 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Tactic
 
 /-!
-# Formal Counterexamples to Literal Source Discrepancies (`arXiv:2410.19125v1`)
+# Formal Counterexamples to Literal Source Discrepancies (`arXiv:2410.19125v2`)
 
 Formal standard-Lean-axiom counterexamples refuting the literal compiled statements in
-`arXiv:2410.19125v1` that required repairable sign, threshold, variance, tail, or projection
+`arXiv:2410.19125v2` that required repairable sign, threshold, variance, tail, or projection
 repairs in the main formalization:
 
 1. `theorem_main_literal_refuted` and `thm_subspace_est_literal_refuted_plus`: explicit `2 × 2`

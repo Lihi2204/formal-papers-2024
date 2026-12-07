@@ -1,5 +1,7 @@
 # On Exterior Powers of Reflection Representations, II
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Hongsheng Hu, *"On exterior powers of reflection representations, II"* (`arXiv:2401.08215`, published in *Canadian Journal of Mathematics*, 2025).
 
 ## Formalization Notes
@@ -25,7 +27,7 @@ Notes on typographical or statement discrepancies observed while formalizing the
 
 - **Title**: On exterior powers of reflection representations, II
 - **Author**: Hongsheng Hu (School of Mathematics, Hunan University)
-- **Source**: [https://arxiv.org/abs/2401.08215](https://arxiv.org/abs/2401.08215) (`arXiv:2401.08215`, revision dated January 28, 2025; published in *Canadian Journal of Mathematics*, 2025, DOI: [https://doi.org/10.4153/s0008414x25000215](https://doi.org/10.4153/s0008414x25000215))
+- **Source**: [https://arxiv.org/abs/2401.08215](https://arxiv.org/abs/2401.08215) (`arXiv:2401.08215v2`, revision dated January 28, 2025; published in *Canadian Journal of Mathematics*, 2025, DOI: [https://doi.org/10.4153/s0008414x25000215](https://doi.org/10.4153/s0008414x25000215))
 - **Copyright**: Copyright © 2025 Hongsheng Hu, retained under the license below.
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: Pursuant to Section 5 of the `CC BY 4.0` license, the licensed work is provided "as-is" and "as-available", without warranties of any kind.

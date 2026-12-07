@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. Lyon, Kees van Berkel, "Proof Theory
-   and Decision Procedures for Deontic STIT Logics", arXiv:2402.03148 (v1),
+   and Decision Procedures for Deontic STIT Logics", arXiv:2402.03148 (v2),
    https://arxiv.org/abs/2402.03148. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Data.Fintype.Pi
 
 Formalizes computable (`Bool`) generation-tree ancestors and depth, `R^i`-path reachability,
 loop-checking predicates (`DirectlyBlocked`, `IndirectlyBlocked`, `Unblocked`), and the repaired
-saturation and stability predicates for Section 5 of Lyon and van Berkel (`arXiv:2402.03148v1`)
+saturation and stability predicates for Section 5 of Lyon and van Berkel (`arXiv:2402.03148v2`)
 under standard Lean axioms.
 
 ## Main declarations

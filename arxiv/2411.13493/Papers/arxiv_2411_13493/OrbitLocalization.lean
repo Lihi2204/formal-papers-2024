@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emmanuel Abbe, Colin Sandon, Vladyslav
    Shashkov, Maryna Viazovska, "Polynomial Freiman-Ruzsa, Reed-Muller codes and Shannon
-   capacity", arXiv:2411.13493 (v1), https://arxiv.org/abs/2411.13493. Original paper copyright
+   capacity", arXiv:2411.13493 (v2), https://arxiv.org/abs/2411.13493. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Subspace Coupling Distance, Small Orbit Localization, and Reed–Muller Irreducibility
 
-Formalization of Section 6.1 of `arXiv:2411.13493v1`: Wasserstein-1 coupling distance with respect
+Formalization of Section 6.1 of `arXiv:2411.13493v2`: Wasserstein-1 coupling distance with respect
 to `SubspaceCode.subspaceDist` (`IsCoupling`, `subspacePMFDist`), the Small Orbit Localization
 Lemma (`nearSymSubspace`, `nearSymSubspace_fin`), Corollary `cor:general_dist_bound`, Claim 6.7
 (`gCoefR_irreducible`, `gl_reedMullerQuotient_irreducible`), and Corollary `cor:dist_bound`

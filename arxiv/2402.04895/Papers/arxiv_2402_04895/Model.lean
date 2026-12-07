@@ -6,7 +6,7 @@ public import PaperLib.Probability.StochasticCalculus.StochasticExpSDE
 /-!
 # Dynamic Coalition Portfolio Selection Model, Recursive Utility Primitives, and Wealth Process
 
-This module formalizes the foundational objects of Section 2 (`\label{sec:model}`) of Hanxiao Wang
+This module formalizes the foundational objects of Section 2 of Hanxiao Wang
 and Chao Zhou, *Dynamic Coalition Portfolio Selection with Recursive Utility*
 (`arXiv:2402.04895v1`):
 
@@ -14,24 +14,25 @@ and Chao Zhou, *Dynamic Coalition Portfolio Selection with Recursive Utility*
    parameters (`MarketParams`: horizon $T > 0$, risk-free rate $\nu$, risky drift $\mu > \nu$,
    volatility $\sigma > 0$), coalition preference parameters (`CoalitionParams`: risk aversion
    $\gamma \in (0, 1)$, EIS parameter $\alpha \in (0, 1)$, and heterogeneous subjective discount
-   rates $\rho : \mathrm{Fin}\,N \to \mathbb{R}$), and bounded measurable nonnegative closed-loop
-   investment-consumption strategies `IsAdmissibleStrategy`.
+   rates $\rho : \mathrm{Fin}\,N \to \mathbb{R}$), and essentially bounded Borel measurable
+   investment-consumption strategies `IsAdmissibleStrategy` ($L_+^\infty(0, T)$).
 2. **Epstein–Zin recursive utility primitives and Pareto optimality**: the Epstein–Zin aggregator
    `epsteinZinAggregator` ($g_i(q, y)$), power terminal utility `terminalUtility` ($h_i(x)$),
    Pareto efficiency predicate `IsParetoOptimal` (`Definition 2.2`), and weighted/equal-weight
-   coalition scalarizations `coalitionScalarObj` (`\label{leader}`) and `equalWeightObj`
-   (`\label{leader-1}`), linked directly to `Multiobjective.IsEfficient` and
+   coalition scalarizations `coalitionScalarObj` (eq. (2.8)) and `equalWeightObj`
+   (eq. (2.9)), linked directly to `Multiobjective.IsEfficient` and
    `Multiobjective.isEfficient_of_isMinOn_weightedObj`.
 3. **Geometric Brownian motion coalition wealth process**: explicit representation `wealthProcess`
    via the Doléans–Dade stochastic exponential `hW.stochasticExp`, strict positivity
-   `wealthProcess_pos`, initial value `wealthProcess_initial`, and fractional power identity
-   `wealthProcess_rpow_eq_ae`.
+   `wealthProcess_pos`, initial value `wealthProcess_initial`, a.e.-strategy indistinguishability
+   `wealthProcess_indist_of_ae_eq`, and fractional power identity `wealthProcess_rpow_eq_ae`.
 
 ## Main declarations
 
 * `Papers.«arxiv-2402.04895».MarketParams`, `Papers.«arxiv-2402.04895».CoalitionParams`,
   `Papers.«arxiv-2402.04895».IsAdmissibleControl`,
-  `Papers.«arxiv-2402.04895».IsAdmissibleStrategy`.
+  `Papers.«arxiv-2402.04895».IsAdmissibleStrategy`,
+  `Papers.«arxiv-2402.04895».exists_pointwise_bdd_rep_of_isAdmissibleStrategy`.
 * `Papers.«arxiv-2402.04895».epsteinZinAggregator`, `Papers.«arxiv-2402.04895».terminalUtility`,
   `Papers.«arxiv-2402.04895».IsParetoOptimal`, `Papers.«arxiv-2402.04895».coalitionScalarObj`,
   `Papers.«arxiv-2402.04895».equalWeightObj`,
@@ -42,21 +43,21 @@ and Chao Zhou, *Dynamic Coalition Portfolio Selection with Recursive Utility*
   `Papers.«arxiv-2402.04895».shiftedVolatilityProcess`,
   `Papers.«arxiv-2402.04895».wealthProcess`, `Papers.«arxiv-2402.04895».wealthProcess_pos`,
   `Papers.«arxiv-2402.04895».wealthProcess_initial`,
+  `Papers.«arxiv-2402.04895».wealthProcess_indist_of_ae_eq`,
   `Papers.«arxiv-2402.04895».wealthProcess_rpow_eq_ae`.
 
 ## Source correspondence
 
-* `ES-SP-arxiv.tex` (`arXiv:2402.04895v1`, Section 2,
-  `\label{sec:model}`):
-  * `\label{state}`: `portfolioDrift`, `portfolioVolatility`, `wealthProcess`.
-  * `\label{utility}`, `\label{M-BSDE}`, `\label{ASAU}`: `epsteinZinAggregator`,
+* `ES-SP-arxiv.tex` (`arXiv:2402.04895v1`, Section 2):
+  * eq. (2.1): `portfolioDrift`, `portfolioVolatility`, `wealthProcess`.
+  * eq. (2.2), eq. (2.3), eq. (2.4): `epsteinZinAggregator`,
     `terminalUtility`, `epsteinZinAggregator_crra`.
-  * `Definition 2.2`, `\label{leader}`, `\label{leader-1}`: `IsParetoOptimal`,
+  * `Definition 2.2`, eq. (2.8), eq. (2.9): `IsParetoOptimal`,
     `coalitionScalarObj`, `equalWeightObj`, `isParetoOptimal_of_isMaxOn_coalitionScalarObj`,
     `isParetoOptimal_of_isMaxOn_equalWeightObj`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -86,6 +87,9 @@ structure MarketParams where
   /-- Positivity of volatility `σ > 0`. -/
   sigma_pos : 0 < sigma
 
+attribute [nolint defsWithUnderscore] MarketParams.T MarketParams.nu MarketParams.mu
+  MarketParams.sigma
+
 namespace MarketParams
 
 /-- Coercion of the horizon `T : ℝ≥0` to `ℝ`, strictly positive. -/
@@ -97,7 +101,8 @@ theorem excessReturn_pos (mkt : MarketParams) : 0 < mkt.mu - mkt.nu :=
   sub_pos.mpr mkt.nu_lt_mu
 
 /-- Sharpe ratio `(μ - ν) / σ` is strictly positive. -/
-def sharpeRatio (mkt : MarketParams) : ℝ := (mkt.mu - mkt.nu) / mkt.sigma
+@[expose, nolint defsWithUnderscore] def sharpeRatio (mkt : MarketParams) : ℝ :=
+  (mkt.mu - mkt.nu) / mkt.sigma
 
 /-- Positivity of the market Sharpe ratio. -/
 theorem sharpeRatio_pos (mkt : MarketParams) : 0 < mkt.sharpeRatio :=
@@ -125,6 +130,9 @@ structure CoalitionParams (N : ℕ) where
   /-- Agent-specific subjective discount rates `ρ_i`. -/
   rho : Fin N → ℝ
 
+attribute [nolint defsWithUnderscore] CoalitionParams.gamma CoalitionParams.alpha
+  CoalitionParams.rho
+
 namespace CoalitionParams
 
 variable {N : ℕ} (pref : CoalitionParams N)
@@ -136,14 +144,14 @@ theorem one_sub_gamma_pos : 0 < 1 - pref.gamma := sub_pos.mpr pref.gamma_lt_one
 theorem one_sub_alpha_pos : 0 < 1 - pref.alpha := sub_pos.mpr pref.alpha_lt_one
 
 /-- Elasticity of intertemporal substitution `(1 - α)⁻¹ > 0`. -/
-def eis : ℝ := (1 - pref.alpha)⁻¹
+@[expose, nolint defsWithUnderscore] def eis : ℝ := (1 - pref.alpha)⁻¹
 
 /-- Positivity of EIS. -/
 theorem eis_pos : 0 < pref.eis := inv_pos.mpr pref.one_sub_alpha_pos
 
 /-- Recursive consumption exponent `(1 - γ - α) / ((1 - α) * (1 - γ))` appearing in the
 equilibrium consumption strategy. -/
-def consumptionExp : ℝ :=
+@[expose, nolint defsWithUnderscore] def consumptionExp : ℝ :=
   (1 - pref.gamma - pref.alpha) / ((1 - pref.alpha) * (1 - pref.gamma))
 
 /-- Function-level unfolding of `CoalitionParams.consumptionExp`. -/
@@ -172,56 +180,136 @@ theorem consumptionExp_lt_one : pref.consumptionExp < 1 := by
 end CoalitionParams
 
 /-- A single control path `φ : ℝ≥0 → ℝ` lies in `L₊^∞(0, T)` if it is Borel measurable,
-nonnegative everywhere on `[0, T]`, and uniformly bounded by some `B ≥ 0` on `[0, T]`. -/
-def IsAdmissibleControl (T : ℝ≥0) (φ : ℝ≥0 → ℝ) : Prop :=
-  Measurable φ ∧ (∀ s ≤ T, 0 ≤ φ s) ∧ ∃ B : ℝ, 0 ≤ B ∧ ∀ s ≤ T, φ s ≤ B
+nonnegative everywhere on `[0, T]`, and essentially bounded with respect to Lebesgue measure on
+`[0, T]`. -/
+@[expose, nolint defsWithUnderscore] def IsAdmissibleControl (T : ℝ≥0) (φ : ℝ≥0 → ℝ) : Prop :=
+  Measurable φ ∧ (∀ s ≤ T, 0 ≤ φ s) ∧
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ᵐ s ∂(volume.restrict (Icc (0 : ℝ) (T : ℝ))), φ s.toNNReal ≤ B
 
 /-- Unfolding of `IsAdmissibleControl`. -/
 theorem isAdmissibleControl_def (T : ℝ≥0) (φ : ℝ≥0 → ℝ) :
     IsAdmissibleControl T φ =
-      (Measurable φ ∧ (∀ s ≤ T, 0 ≤ φ s) ∧ ∃ B : ℝ, 0 ≤ B ∧ ∀ s ≤ T, φ s ≤ B) := rfl
+      (Measurable φ ∧ (∀ s ≤ T, 0 ≤ φ s) ∧
+        ∃ B : ℝ, 0 ≤ B ∧ ∀ᵐ s ∂(volume.restrict (Icc (0 : ℝ) (T : ℝ))), φ s.toNNReal ≤ B) :=
+  rfl
 
 /-- Evaluation characterization of `IsAdmissibleControl`. -/
-@[simp, grind =]
+@[grind =]
 theorem isAdmissibleControl_iff (T : ℝ≥0) (φ : ℝ≥0 → ℝ) :
     IsAdmissibleControl T φ ↔
-      Measurable φ ∧ (∀ s ≤ T, 0 ≤ φ s) ∧ ∃ B : ℝ, 0 ≤ B ∧ ∀ s ≤ T, φ s ≤ B := Iff.rfl
+      Measurable φ ∧ (∀ s ≤ T, 0 ≤ φ s) ∧
+        ∃ B : ℝ, 0 ≤ B ∧ ∀ᵐ s ∂(volume.restrict (Icc (0 : ℝ) (T : ℝ))), φ s.toNNReal ≤ B :=
+  Iff.rfl
+
+/-- `L₊^∞(0, T)` characterization of `IsAdmissibleControl` in terms of `MemLp · ⊤` on `[0, T]`. -/
+theorem isAdmissibleControl_iff_memLp_top (T : ℝ≥0) (φ : ℝ≥0 → ℝ) :
+    IsAdmissibleControl T φ ↔
+      Measurable φ ∧ (∀ s ≤ T, 0 ≤ φ s) ∧
+        MemLp (fun s : ℝ ↦ φ s.toNNReal) ⊤ (volume.restrict (Icc (0 : ℝ) (T : ℝ))) := by
+  constructor
+  · rintro ⟨hmeas, hnonneg, B, hB0, hB⟩
+    refine ⟨hmeas, hnonneg, ?_⟩
+    refine MemLp.of_bound (hmeas.comp continuous_real_toNNReal.measurable).aestronglyMeasurable B ?_
+    filter_upwards [ae_restrict_mem measurableSet_Icc, hB] with s hs hBs
+    rw [Real.norm_of_nonneg (hnonneg s.toNNReal (Real.toNNReal_le_iff_le_coe.mpr hs.2))]
+    exact hBs
+  · rintro ⟨hmeas, hnonneg, hmem⟩
+    refine ⟨hmeas, hnonneg, ?_⟩
+    have hlt : eLpNormEssSup (fun s : ℝ ↦ φ s.toNNReal)
+        (volume.restrict (Icc (0 : ℝ) (T : ℝ))) < ⊤ := by
+      simpa [eLpNorm_exponent_top hmem.aestronglyMeasurable] using hmem.eLpNorm_lt_top
+    obtain ⟨B, hB⟩ := eLpNormEssSup_lt_top_iff_isBoundedUnder.mp hlt
+    exact ⟨(B : ℝ), B.coe_nonneg, (eventually_map.mp hB).mono fun s hs ↦
+      (le_abs_self _).trans (NNReal.coe_le_coe.mpr hs)⟩
 
 /-- Constant nonnegative strategies belong to `L₊^∞(0, T)`. -/
 theorem isAdmissibleControl_const (T : ℝ≥0) {c : ℝ} (hc : 0 ≤ c) :
     IsAdmissibleControl T (fun _ ↦ c) :=
-  ⟨measurable_const, fun _ _ ↦ hc, c, hc, fun _ _ ↦ le_rfl⟩
+  ⟨measurable_const, fun _ _ ↦ hc, c, hc, .of_forall fun _ ↦ le_rfl⟩
 
 /-- An `N`-agent investment-consumption strategy `(π, c)` is admissible (`(L₊^∞(0, T))^N ×
 (L₊^∞(0, T))^N`) when every component `π i` and `c i` belongs to `L₊^∞(0, T)`. -/
-def IsAdmissibleStrategy (N : ℕ) (T : ℝ≥0) (π c : Fin N → ℝ≥0 → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsAdmissibleStrategy (N : ℕ) (T : ℝ≥0)
+    (π c : Fin N → ℝ≥0 → ℝ) : Prop :=
   (∀ i, IsAdmissibleControl T (π i)) ∧ (∀ i, IsAdmissibleControl T (c i))
 
 /-- Evaluation characterization of `IsAdmissibleStrategy`. -/
-@[simp, grind =]
+@[grind =]
 theorem isAdmissibleStrategy_iff (N : ℕ) (T : ℝ≥0) (π c : Fin N → ℝ≥0 → ℝ) :
     IsAdmissibleStrategy N T π c ↔
       (∀ i, IsAdmissibleControl T (π i)) ∧ (∀ i, IsAdmissibleControl T (c i)) := Iff.rfl
 
-/-- Uniform bound across all `N` agents for an admissible strategy `(π, c)` on `[0, T]`. -/
+/-- Essential uniform bound across all `N` agents for an admissible strategy `(π, c)` on
+`[0, T]`. -/
 theorem IsAdmissibleStrategy.exists_uniform_bound {N : ℕ} {T : ℝ≥0} {π c : Fin N → ℝ≥0 → ℝ}
     (hadm : IsAdmissibleStrategy N T π c) :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ i : Fin N, ∀ s ≤ T, 0 ≤ π i s ∧ π i s ≤ B ∧ 0 ≤ c i s ∧ c i s ≤ B := by
+    ∃ B : ℝ, 0 ≤ B ∧
+      ∀ᵐ s ∂(volume.restrict (Icc (0 : ℝ) (T : ℝ))), ∀ i : Fin N,
+        0 ≤ π i s.toNNReal ∧ π i s.toNNReal ≤ B ∧
+        0 ≤ c i s.toNNReal ∧ c i s.toNNReal ≤ B := by
   classical
   choose Bπ hBπ0 hBπ using fun i ↦ (hadm.1 i).2.2
   choose Bc hBc0 hBc using fun i ↦ (hadm.2 i).2.2
-  refine ⟨∑ i : Fin N, (Bπ i + Bc i), Finset.sum_nonneg fun i _ ↦ add_nonneg (hBπ0 i) (hBc0 i),
-    fun i s hs ↦ ?_⟩
+  refine ⟨∑ i : Fin N, (Bπ i + Bc i), Finset.sum_nonneg fun i _ ↦ add_nonneg (hBπ0 i) (hBc0 i), ?_⟩
+  have hπ_ae : ∀ᵐ s ∂(volume.restrict (Icc (0 : ℝ) (T : ℝ))),
+      ∀ i : Fin N, π i s.toNNReal ≤ Bπ i := ae_all_iff.mpr hBπ
+  have hc_ae : ∀ᵐ s ∂(volume.restrict (Icc (0 : ℝ) (T : ℝ))),
+      ∀ i : Fin N, c i s.toNNReal ≤ Bc i := ae_all_iff.mpr hBc
+  filter_upwards [ae_restrict_mem measurableSet_Icc, hπ_ae, hc_ae] with s hs hπs hcs i
+  have hsT : s.toNNReal ≤ T := Real.toNNReal_le_iff_le_coe.mpr hs.2
   have hle_sum : Bπ i + Bc i ≤ ∑ j : Fin N, (Bπ j + Bc j) :=
     Finset.single_le_sum (fun j _ ↦ add_nonneg (hBπ0 j) (hBc0 j)) (Finset.mem_univ i)
-  refine ⟨(hadm.1 i).2.1 s hs, (hBπ i s hs).trans (by linarith [hBc0 i]),
-    (hadm.2 i).2.1 s hs, (hBc i s hs).trans (by linarith [hBπ0 i])⟩
+  refine ⟨(hadm.1 i).2.1 s.toNNReal hsT, (hπs i).trans (by linarith [hBc0 i]),
+    (hadm.2 i).2.1 s.toNNReal hsT, (hcs i).trans (by linarith [hBπ0 i])⟩
+
+/-- Pointwise-bounded Borel representative `min (max (φ s) 0) B` on `[0, T]` (zero outside
+`[0, T]`) of an essentially bounded nonnegative control `φ`. -/
+@[expose, nolint defsWithUnderscore] def clampControl (T : ℝ≥0) (B : ℝ) (φ : ℝ≥0 → ℝ)
+    (s : ℝ≥0) : ℝ :=
+  if s ≤ T then min (max (φ s) 0) B else 0
+
+/-- Every admissible strategy `(π, c) ∈ (L₊^∞(0, T))^{2N}` admits a Borel measurable, pointwise
+uniformly bounded representative `(π', c')` on `[0, T]` agreeing with `(π, c)` Lebesgue-a.e. on
+`[0, T]`. -/
+theorem exists_pointwise_bdd_rep_of_isAdmissibleStrategy {N : ℕ} {T : ℝ≥0}
+    {π c : Fin N → ℝ≥0 → ℝ} (hadm : IsAdmissibleStrategy N T π c) :
+    ∃ (π' c' : Fin N → ℝ≥0 → ℝ) (B : ℝ), 0 ≤ B ∧
+      IsAdmissibleStrategy N T π' c' ∧
+      (∀ i : Fin N, ∀ s ≤ T, 0 ≤ π' i s ∧ π' i s ≤ B ∧ 0 ≤ c' i s ∧ c' i s ≤ B) ∧
+      (∀ᵐ s ∂(volume.restrict (Icc (0 : ℝ) (T : ℝ))), ∀ i : Fin N,
+        π' i s.toNNReal = π i s.toNNReal ∧ c' i s.toNNReal = c i s.toNNReal) := by
+  obtain ⟨B, hB0, hB⟩ := hadm.exists_uniform_bound
+  let π' : Fin N → ℝ≥0 → ℝ := fun i ↦ clampControl T B (π i)
+  let c' : Fin N → ℝ≥0 → ℝ := fun i ↦ clampControl T B (c i)
+  have hmeas_clamp : ∀ {φ : ℝ≥0 → ℝ}, Measurable φ → Measurable (clampControl T B φ) :=
+    fun hφ ↦ Measurable.ite measurableSet_Iic ((hφ.max measurable_const).min measurable_const)
+      measurable_const
+  have hbdd_clamp : ∀ {φ : ℝ≥0 → ℝ} {s : ℝ≥0}, s ≤ T →
+      0 ≤ clampControl T B φ s ∧ clampControl T B φ s ≤ B := by
+    intro φ s hs
+    simp only [clampControl, hs, ↓reduceIte]
+    exact ⟨le_min (le_max_right _ _) hB0, min_le_right _ _⟩
+  have hadm' : IsAdmissibleStrategy N T π' c' := by
+    refine ⟨fun i ↦ ⟨hmeas_clamp (hadm.1 i).1, fun s hs ↦ (hbdd_clamp hs).1, B, hB0, ?_⟩,
+      fun i ↦ ⟨hmeas_clamp (hadm.2 i).1, fun s hs ↦ (hbdd_clamp hs).1, B, hB0, ?_⟩⟩
+    · filter_upwards [ae_restrict_mem measurableSet_Icc] with s hs
+      exact (hbdd_clamp (Real.toNNReal_le_iff_le_coe.mpr hs.2)).2
+    · filter_upwards [ae_restrict_mem measurableSet_Icc] with s hs
+      exact (hbdd_clamp (Real.toNNReal_le_iff_le_coe.mpr hs.2)).2
+  refine ⟨π', c', B, hB0, hadm', fun i s hs ↦
+    ⟨(hbdd_clamp hs).1, (hbdd_clamp hs).2, (hbdd_clamp hs).1, (hbdd_clamp hs).2⟩, ?_⟩
+  filter_upwards [ae_restrict_mem measurableSet_Icc, hB] with s hs hBs i
+  have hsT : s.toNNReal ≤ T := Real.toNNReal_le_iff_le_coe.mpr hs.2
+  simp only [π', c', clampControl, hsT, ↓reduceIte]
+  rw [max_eq_left (hBs i).1, min_eq_left (hBs i).2.1,
+    max_eq_left (hBs i).2.2.1, min_eq_left (hBs i).2.2.2]
+  exact ⟨rfl, rfl⟩
 
 /-! ### 2. Epstein–Zin Recursive Utility Primitives and Pareto Optimality -/
 
-/-- Epstein–Zin recursive utility aggregator (`\label{M-BSDE}`):
+/-- Epstein–Zin recursive utility aggregator (eq. (2.3)):
 `g_i(q, y) = α⁻¹ ((1 - γ) y)^{1 - α / (1 - γ)} [q^α - ρ_i ((1 - γ) y)^{α / (1 - γ)}]`. -/
-def epsteinZinAggregator (γ α ρ q y : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def epsteinZinAggregator (γ α ρ q y : ℝ) : ℝ :=
   α⁻¹ * ((1 - γ) * y) ^ (1 - α / (1 - γ)) * (q ^ α - ρ * ((1 - γ) * y) ^ (α / (1 - γ)))
 
 /-- Function-level unfolding of `epsteinZinAggregator`. -/
@@ -230,7 +318,7 @@ theorem epsteinZinAggregator_def (γ α ρ q y : ℝ) :
       α⁻¹ * ((1 - γ) * y) ^ (1 - α / (1 - γ)) * (q ^ α - ρ * ((1 - γ) * y) ^ (α / (1 - γ))) :=
   rfl
 
-/-- Additively separable CRRA specialization `\label{ASAU}` when `α = 1 - γ`:
+/-- Additively separable CRRA specialization eq. (2.4) when `α = 1 - γ`:
 `g_i(q, y) = α⁻¹ (q^α - ρ_i (1 - γ) y)`. -/
 theorem epsteinZinAggregator_crra {γ α ρ q y : ℝ} (hα : α = 1 - γ) (hγ : γ < 1) :
     epsteinZinAggregator γ α ρ q y = α⁻¹ * (q ^ α - ρ * ((1 - γ) * y)) := by
@@ -238,8 +326,8 @@ theorem epsteinZinAggregator_crra {γ α ρ q y : ℝ} (hα : α = 1 - γ) (hγ 
   have hdiv : α / (1 - γ) = 1 := by rw [hα, div_self h1γ.ne']
   rw [epsteinZinAggregator_def, hdiv, sub_self, Real.rpow_zero, mul_one, Real.rpow_one]
 
-/-- Power terminal utility `h_i(x) = x^{1 - γ} / (1 - γ)` (`\label{M-BSDE}`). -/
-def terminalUtility (γ x : ℝ) : ℝ := x ^ (1 - γ) / (1 - γ)
+/-- Power terminal utility `h_i(x) = x^{1 - γ} / (1 - γ)` (eq. (2.3)). -/
+@[expose] def terminalUtility (γ x : ℝ) : ℝ := x ^ (1 - γ) / (1 - γ)
 
 /-- Unfolding of `terminalUtility`. -/
 theorem terminalUtility_def (γ x : ℝ) : terminalUtility γ x = x ^ (1 - γ) / (1 - γ) := rfl
@@ -247,7 +335,8 @@ theorem terminalUtility_def (γ x : ℝ) : terminalUtility γ x = x ^ (1 - γ) /
 /-- Pareto optimal investment-consumption strategy (`Definition 2.2`): `(π*, c*)` is admissible
 and no admissible `(π, c)` satisfies `J_i(π, c) ≥ J_i(π*, c*)` for all `i` with strict inequality
 for at least one `i`. -/
-def IsParetoOptimal (N : ℕ) (T : ℝ≥0) (J : (Fin N → ℝ≥0 → ℝ) × (Fin N → ℝ≥0 → ℝ) → Fin N → ℝ)
+@[expose, nolint defsWithUnderscore] def IsParetoOptimal (N : ℕ) (T : ℝ≥0)
+    (J : (Fin N → ℝ≥0 → ℝ) × (Fin N → ℝ≥0 → ℝ) → Fin N → ℝ)
     (πStar cStar : Fin N → ℝ≥0 → ℝ) : Prop :=
   IsAdmissibleStrategy N T πStar cStar ∧
     ∀ π c, IsAdmissibleStrategy N T π c →
@@ -266,15 +355,16 @@ theorem isParetoOptimal_iff_isEfficient (N : ℕ) (T : ℝ≥0)
   unfold IsParetoOptimal
   simp only [mem_ofPred_eq, neg_le_neg_iff, neg_lt_neg_iff, not_lt, Prod.forall]
 
-/-- Weighted coalition scalar objective `\label{leader}`: `J^λ(π, c) = ∑ i, λ i * J_i(π, c)`. -/
-def coalitionScalarObj {N : ℕ} (lam : Fin N → ℝ)
+/-- Weighted coalition scalar objective eq. (2.8): `J^λ(π, c) = ∑ i, λ i * J_i(π, c)`. -/
+@[expose, nolint defsWithUnderscore] def coalitionScalarObj {N : ℕ} (lam : Fin N → ℝ)
     (J : (Fin N → ℝ≥0 → ℝ) × (Fin N → ℝ≥0 → ℝ) → Fin N → ℝ)
     (u : (Fin N → ℝ≥0 → ℝ) × (Fin N → ℝ≥0 → ℝ)) : ℝ :=
   ∑ i : Fin N, lam i * J u i
 
-/-- Equal-weight coalition scalar objective `\label{leader-1}`:
+/-- Equal-weight coalition scalar objective eq. (2.9):
 `J^(1/N)(π, c) = (1 / N) * ∑ i, J_i(π, c)`. -/
-def equalWeightObj (N : ℕ) (J : (Fin N → ℝ≥0 → ℝ) × (Fin N → ℝ≥0 → ℝ) → Fin N → ℝ)
+@[expose, nolint defsWithUnderscore] def equalWeightObj (N : ℕ)
+    (J : (Fin N → ℝ≥0 → ℝ) × (Fin N → ℝ≥0 → ℝ) → Fin N → ℝ)
     (u : (Fin N → ℝ≥0 → ℝ) × (Fin N → ℝ≥0 → ℝ)) : ℝ :=
   (1 / (N : ℝ)) * ∑ i : Fin N, J u i
 
@@ -320,7 +410,8 @@ theorem isParetoOptimal_of_isMaxOn_equalWeightObj {N : ℕ} (hN : 0 < N) {T : �
 
 /-- Instantaneous deterministic growth rate of coalition wealth:
 `b_π(s) = ν + (μ - ν) ∑_i π_i(s) - ∑_i c_i(s)`. -/
-def portfolioDrift {N : ℕ} (mkt : MarketParams) (π c : Fin N → ℝ≥0 → ℝ) (s : ℝ≥0) : ℝ :=
+@[expose, nolint defsWithUnderscore] def portfolioDrift {N : ℕ} (mkt : MarketParams)
+    (π c : Fin N → ℝ≥0 → ℝ) (s : ℝ≥0) : ℝ :=
   mkt.nu + (mkt.mu - mkt.nu) * (∑ i : Fin N, π i s) - ∑ i : Fin N, c i s
 
 /-- Function-level unfolding of `portfolioDrift`. -/
@@ -330,7 +421,8 @@ theorem portfolioDrift_def {N : ℕ} (mkt : MarketParams) (π c : Fin N → ℝ�
 
 /-- Instantaneous coalition wealth volatility:
 `σ_π(s) = σ ∑_i π_i(s)`. -/
-def portfolioVolatility {N : ℕ} (mkt : MarketParams) (π : Fin N → ℝ≥0 → ℝ) (s : ℝ≥0) : ℝ :=
+@[expose, nolint defsWithUnderscore] def portfolioVolatility {N : ℕ} (mkt : MarketParams)
+    (π : Fin N → ℝ≥0 → ℝ) (s : ℝ≥0) : ℝ :=
   mkt.sigma * ∑ i : Fin N, π i s
 
 /-- Function-level unfolding of `portfolioVolatility`. -/
@@ -339,8 +431,8 @@ theorem portfolioVolatility_def {N : ℕ} (mkt : MarketParams) (π : Fin N → �
 
 /-- Indicator-masked deterministic drift active on `(t₀, T]` for starting wealth evolution at
 initial time `t₀`. -/
-def shiftedDriftRate {N : ℕ} (mkt : MarketParams) (π c : Fin N → ℝ≥0 → ℝ)
-    (t₀ s : ℝ≥0) : ℝ :=
+@[expose, nolint defsWithUnderscore] def shiftedDriftRate {N : ℕ} (mkt : MarketParams)
+    (π c : Fin N → ℝ≥0 → ℝ) (t₀ s : ℝ≥0) : ℝ :=
   if t₀ < s ∧ s ≤ mkt.T then portfolioDrift mkt π c s else 0
 
 /-- Function-level unfolding of `shiftedDriftRate`. -/
@@ -351,8 +443,8 @@ theorem shiftedDriftRate_def {N : ℕ} (mkt : MarketParams) (π c : Fin N → �
 
 /-- Indicator-masked volatility integrand active on `(t₀, T]` for starting wealth evolution at
 initial time `t₀`. -/
-def shiftedVolatilityProcess {N : ℕ} {Ω : Type*} (mkt : MarketParams)
-    (π : Fin N → ℝ≥0 → ℝ) (t₀ : ℝ≥0) (s : ℝ≥0) (_ : Ω) : ℝ :=
+@[expose, nolint defsWithUnderscore] def shiftedVolatilityProcess {N : ℕ} {Ω : Type*}
+    (mkt : MarketParams) (π : Fin N → ℝ≥0 → ℝ) (t₀ : ℝ≥0) (s : ℝ≥0) (_ : Ω) : ℝ :=
   if t₀ < s ∧ s ≤ mkt.T then portfolioVolatility mkt π s else 0
 
 /-- Function-level unfolding of `shiftedVolatilityProcess`. -/
@@ -377,11 +469,13 @@ theorem measurable_portfolioVolatility {N : ℕ} (mkt : MarketParams) {π c : Fi
   unfold portfolioVolatility
   exact measurable_const.mul (Finset.measurable_sum Finset.univ fun i _ ↦ (hadm.1 i).1)
 
-/-- Uniform bound on `|portfolioDrift|` and `|portfolioVolatility|` on `[0, T]`. -/
+/-- Essential uniform bound on `|portfolioDrift|` and `|portfolioVolatility|` on `[0, T]`. -/
 theorem exists_bound_portfolio_coeffs {N : ℕ} (mkt : MarketParams) {π c : Fin N → ℝ≥0 → ℝ}
     (hadm : IsAdmissibleStrategy N mkt.T π c) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ s ≤ mkt.T,
-      |portfolioDrift mkt π c s| ≤ K ∧ |portfolioVolatility mkt π s| ≤ K := by
+    ∃ K : ℝ, 0 ≤ K ∧
+      ∀ᵐ s ∂(volume.restrict (Icc (0 : ℝ) (mkt.T : ℝ))),
+        |portfolioDrift mkt π c s.toNNReal| ≤ K ∧
+        |portfolioVolatility mkt π s.toNNReal| ≤ K := by
   obtain ⟨B, hB0, hB⟩ := hadm.exists_uniform_bound
   let K : ℝ := |mkt.nu| + (mkt.mu - mkt.nu) * ((N : ℝ) * B) + (N : ℝ) * B +
     mkt.sigma * ((N : ℝ) * B)
@@ -389,35 +483,39 @@ theorem exists_bound_portfolio_coeffs {N : ℕ} (mkt : MarketParams) {π c : Fin
     have := mkt.excessReturn_pos.le
     have := mkt.sigma_pos.le
     positivity
-  refine ⟨K, hK0, fun s hs ↦ ⟨?_, ?_⟩⟩
-  · have hsumπ : |∑ i : Fin N, π i s| ≤ (N : ℝ) * B := by
-      calc |∑ i : Fin N, π i s|
-          ≤ ∑ i : Fin N, |π i s| := Finset.abs_sum_le_sum_abs _ _
+  refine ⟨K, hK0, hB.mono fun s hs ↦ ⟨?_, ?_⟩⟩
+  · have hsumπ : |∑ i : Fin N, π i s.toNNReal| ≤ (N : ℝ) * B := by
+      calc |∑ i : Fin N, π i s.toNNReal|
+          ≤ ∑ i : Fin N, |π i s.toNNReal| := Finset.abs_sum_le_sum_abs _ _
         _ ≤ ∑ _ : Fin N, B := Finset.sum_le_sum fun i _ ↦ by
-            rw [abs_of_nonneg (hB i s hs).1]; exact (hB i s hs).2.1
+            rw [abs_of_nonneg (hs i).1]; exact (hs i).2.1
         _ = (N : ℝ) * B := by simp
-    have hsumc : |∑ i : Fin N, c i s| ≤ (N : ℝ) * B := by
-      calc |∑ i : Fin N, c i s|
-          ≤ ∑ i : Fin N, |c i s| := Finset.abs_sum_le_sum_abs _ _
+    have hsumc : |∑ i : Fin N, c i s.toNNReal| ≤ (N : ℝ) * B := by
+      calc |∑ i : Fin N, c i s.toNNReal|
+          ≤ ∑ i : Fin N, |c i s.toNNReal| := Finset.abs_sum_le_sum_abs _ _
         _ ≤ ∑ _ : Fin N, B := Finset.sum_le_sum fun i _ ↦ by
-            rw [abs_of_nonneg (hB i s hs).2.2.1]; exact (hB i s hs).2.2.2
+            rw [abs_of_nonneg (hs i).2.2.1]; exact (hs i).2.2.2
         _ = (N : ℝ) * B := by simp
     unfold portfolioDrift
-    calc |mkt.nu + (mkt.mu - mkt.nu) * (∑ i : Fin N, π i s) - ∑ i : Fin N, c i s|
-        ≤ |mkt.nu + (mkt.mu - mkt.nu) * (∑ i : Fin N, π i s)| + |∑ i : Fin N, c i s| :=
+    calc |mkt.nu + (mkt.mu - mkt.nu) * (∑ i : Fin N, π i s.toNNReal) -
+            ∑ i : Fin N, c i s.toNNReal|
+        ≤ |mkt.nu + (mkt.mu - mkt.nu) * (∑ i : Fin N, π i s.toNNReal)| +
+            |∑ i : Fin N, c i s.toNNReal| :=
           abs_sub _ _
-      _ ≤ |mkt.nu| + |(mkt.mu - mkt.nu) * (∑ i : Fin N, π i s)| + |∑ i : Fin N, c i s| := by
+      _ ≤ |mkt.nu| + |(mkt.mu - mkt.nu) * (∑ i : Fin N, π i s.toNNReal)| +
+            |∑ i : Fin N, c i s.toNNReal| := by
           gcongr; exact abs_add_le _ _
-      _ = |mkt.nu| + (mkt.mu - mkt.nu) * |∑ i : Fin N, π i s| + |∑ i : Fin N, c i s| := by
+      _ = |mkt.nu| + (mkt.mu - mkt.nu) * |∑ i : Fin N, π i s.toNNReal| +
+            |∑ i : Fin N, c i s.toNNReal| := by
           rw [abs_mul, abs_of_pos mkt.excessReturn_pos]
       _ ≤ K := by
           dsimp only [K]
           nlinarith [mkt.excessReturn_pos, mkt.sigma_pos, mul_nonneg (Nat.cast_nonneg N) hB0]
-  · have hsumπ : |∑ i : Fin N, π i s| ≤ (N : ℝ) * B := by
-      calc |∑ i : Fin N, π i s|
-          ≤ ∑ i : Fin N, |π i s| := Finset.abs_sum_le_sum_abs _ _
+  · have hsumπ : |∑ i : Fin N, π i s.toNNReal| ≤ (N : ℝ) * B := by
+      calc |∑ i : Fin N, π i s.toNNReal|
+          ≤ ∑ i : Fin N, |π i s.toNNReal| := Finset.abs_sum_le_sum_abs _ _
         _ ≤ ∑ _ : Fin N, B := Finset.sum_le_sum fun i _ ↦ by
-            rw [abs_of_nonneg (hB i s hs).1]; exact (hB i s hs).2.1
+            rw [abs_of_nonneg (hs i).1]; exact (hs i).2.1
         _ = (N : ℝ) * B := by simp
     unfold portfolioVolatility
     rw [abs_mul, abs_of_pos mkt.sigma_pos]
@@ -441,31 +539,113 @@ theorem isStronglyPredictable_shiftedVolatilityProcess {N : ℕ} {Ω : Type*}
     (Measurable.ite ((measurableSet_Ioi (a := t₀)).inter (measurableSet_Iic (a := mkt.T)))
       (measurable_portfolioVolatility mkt hadm) measurable_const)
 
-/-- Global uniform bound and Brownian integrability of `shiftedVolatilityProcess`. -/
+/-- Transfer a Lebesgue-a.e. property on `Icc (0 : ℝ) (T : ℝ)` to an `nnvolume`-a.e. property
+on `Iic T`. -/
+theorem ae_nnvolume_of_ae_restrict_Icc {T : ℝ≥0} {P : ℝ≥0 → Prop}
+    (hP : ∀ᵐ r ∂(volume.restrict (Icc (0 : ℝ) (T : ℝ))), P r.toNNReal) :
+    ∀ᵐ s ∂nnvolume, s ≤ T → P s := by
+  let E : Set ℝ := {r : ℝ | r ∈ Icc (0 : ℝ) (T : ℝ) ∧ ¬P r.toNNReal}
+  have hE_zero : volume E = 0 := by
+    have hle : volume E ≤ (volume.restrict (Icc (0 : ℝ) (T : ℝ))) {r : ℝ | ¬P r.toNNReal} := by
+      rw [Measure.restrict_apply' measurableSet_Icc]
+      exact measure_mono fun r hr ↦ ⟨hr.2, hr.1⟩
+    exact le_zero_iff.mp (hle.trans (ae_iff.mp hP).le)
+  let A : Set ℝ≥0 := {s : ℝ≥0 | s ≤ T ∧ ¬P s}
+  have hA_zero : nnvolume A = 0 := by
+    have himg : ((↑) : ℝ≥0 → ℝ) '' A ⊆ E := by
+      rintro r ⟨s, hs, rfl⟩
+      exact ⟨⟨s.coe_nonneg, NNReal.coe_le_coe.mpr hs.1⟩, by simpa [Real.toNNReal_coe] using hs.2⟩
+    have hmap : nnvolume A = (Measure.map ((↑) : ℝ≥0 → ℝ) nnvolume) (((↑) : ℝ≥0 → ℝ) '' A) := by
+      rw [NNReal.isClosedEmbedding_coe.measurableEmbedding.map_apply,
+        Set.preimage_image_eq _ NNReal.coe_injective]
+    rw [hmap, map_coe_nnvolume]
+    exact le_zero_iff.mp ((Measure.restrict_le_self _).trans ((measure_mono himg).trans hE_zero.le))
+  rw [ae_iff]
+  have hsub : {s : ℝ≥0 | ¬(s ≤ T → P s)} ⊆ A := fun s hs ↦ by
+    simpa only [Set.mem_ofPred_eq, not_imp, A] using hs
+  exact measure_mono_null hsub hA_zero
+
+/-- Global essential bound, quadratic variation bound, and Brownian integrability of
+`shiftedVolatilityProcess`. -/
 theorem exists_bound_and_brownianIntegrable_shiftedVolatility {N : ℕ} {Ω : Type*}
     {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} [IsFiniteMeasure P]
     (mkt : MarketParams) {π c : Fin N → ℝ≥0 → ℝ} (hadm : IsAdmissibleStrategy N mkt.T π c)
     (t₀ : ℝ≥0) :
     ∃ K : ℝ, 0 ≤ K ∧
-      (∀ (s : ℝ≥0) (ω : Ω), |shiftedVolatilityProcess mkt π t₀ s ω| ≤ K) ∧
+      (∀ᵐ s ∂nnvolume, ∀ ω : Ω, |shiftedVolatilityProcess mkt π t₀ s ω| ≤ K) ∧
+      (∀ (u : ℝ≥0) (ω : Ω),
+        itoQuadVar (shiftedVolatilityProcess mkt π t₀) u ω ≤ K ^ 2 * (min u mkt.T : ℝ)) ∧
       BrownianIntegrable ℱ P (shiftedVolatilityProcess mkt π t₀) := by
   obtain ⟨K, hK0, hK⟩ := exists_bound_portfolio_coeffs mkt hadm
   have hpred := isStronglyPredictable_shiftedVolatilityProcess (Ω := Ω) ℱ mkt hadm t₀
-  have hbdd : ∀ (s : ℝ≥0) (ω : Ω), |shiftedVolatilityProcess mkt π t₀ s ω| ≤ K := by
-    intro s ω
+  have hae_nn : ∀ᵐ s ∂nnvolume, s ≤ mkt.T → |portfolioVolatility mkt π s| ≤ K :=
+    ae_nnvolume_of_ae_restrict_Icc (hK.mono fun _ h ↦ h.2)
+  have hbdd : ∀ᵐ s ∂nnvolume, ∀ ω : Ω, |shiftedVolatilityProcess mkt π t₀ s ω| ≤ K := by
+    filter_upwards [hae_nn] with s hs ω
     dsimp only [shiftedVolatilityProcess]
     split_ifs with h
-    · exact (hK s h.2).2
+    · exact hs h.2
     · simpa using hK0
-  refine ⟨K, hK0, hbdd, hpred, fun T ↦ MemLp.of_bound
-    (hpred.mono ℱ.predictable_le_prod).aestronglyMeasurable K
-    (.of_forall fun p ↦ by simpa [Real.norm_eq_abs, Function.uncurry] using hbdd p.1 p.2)⟩
+  have hbi : BrownianIntegrable ℱ P (shiftedVolatilityProcess mkt π t₀) := by
+    refine ⟨hpred, fun T ↦ MemLp.of_bound
+      (hpred.mono ℱ.predictable_le_prod).aestronglyMeasurable K ?_⟩
+    rw [NNReal.comap_volume_restrict_Ioc T, ← nnvolume_def]
+    have hae_res : ∀ᵐ s ∂(nnvolume.restrict (Set.Ioc 0 T)),
+        ∀ ω : Ω, |shiftedVolatilityProcess mkt π t₀ s ω| ≤ K :=
+      ae_mono Measure.restrict_le_self hbdd
+    refine (Measure.quasiMeasurePreserving_fst.ae hae_res).mono fun p hp ↦ ?_
+    simpa [Real.norm_eq_abs, Function.uncurry] using hp p.2
+  have hqv : ∀ (u : ℝ≥0) (ω : Ω),
+      itoQuadVar (shiftedVolatilityProcess mkt π t₀) u ω ≤ K ^ 2 * (min u mkt.T : ℝ) := by
+    intro u ω
+    rw [itoQuadVar_apply]
+    have hH_meas : Measurable (fun r : ℝ≥0 ↦ shiftedVolatilityProcess mkt π t₀ r ω) :=
+      ((hpred.mono ℱ.predictable_le_prod).measurable.comp
+        (measurable_id.prodMk (measurable_const (a := ω))))
+    have hsplit : (∫ r in Set.Ioc 0 u, (shiftedVolatilityProcess mkt π t₀ r ω) ^ 2 ∂nnvolume) =
+        ∫ r in Set.Ioc 0 (min u mkt.T),
+          (shiftedVolatilityProcess mkt π t₀ r ω) ^ 2 ∂nnvolume := by
+      rw [← integral_indicator measurableSet_Ioc, ← integral_indicator measurableSet_Ioc]
+      congr 1; ext r
+      by_cases hr1 : r ∈ Set.Ioc 0 u
+      · by_cases hr2 : r ∈ Set.Ioc 0 (min u mkt.T)
+        · simp [hr1, hr2]
+        · have hrm : mkt.T < r := by
+            simp only [Set.mem_Ioc, not_and, not_le] at hr1 hr2
+            by_contra hle
+            exact (not_le.mpr (hr2 hr1.1)) (le_min hr1.2 (not_lt.mp hle))
+          simp [hr1, hr2, shiftedVolatilityProcess, not_le.mpr hrm]
+      · have hr2 : r ∉ Set.Ioc 0 (min u mkt.T) :=
+          fun h ↦ hr1 ⟨h.1, h.2.trans (min_le_left u mkt.T)⟩
+        simp [hr1, hr2]
+    rw [hsplit]
+    have hae_le : ∀ᵐ r ∂(nnvolume.restrict (Set.Ioc 0 (min u mkt.T))),
+        (shiftedVolatilityProcess mkt π t₀ r ω) ^ 2 ≤ K ^ 2 := by
+      filter_upwards [ae_mono Measure.restrict_le_self hbdd] with r hr
+      exact sq_le_sq.mpr (by rw [abs_of_nonneg hK0]; exact hr ω)
+    have hint_f : IntegrableOn (fun r : ℝ≥0 ↦ (shiftedVolatilityProcess mkt π t₀ r ω) ^ 2)
+        (Set.Ioc 0 (min u mkt.T)) nnvolume :=
+      (integrableOn_const (by simp) :
+        IntegrableOn (fun _ : ℝ≥0 ↦ K ^ 2) (Set.Ioc 0 (min u mkt.T)) nnvolume).mono'
+        (hH_meas.pow_const 2).aestronglyMeasurable
+        (hae_le.mono fun r hr ↦ by rw [Real.norm_of_nonneg (sq_nonneg _)]; exact hr)
+    calc ∫ r in Set.Ioc 0 (min u mkt.T),
+            (shiftedVolatilityProcess mkt π t₀ r ω) ^ 2 ∂nnvolume
+        ≤ ∫ _ in Set.Ioc 0 (min u mkt.T), K ^ 2 ∂nnvolume :=
+          integral_mono_ae hint_f (integrableOn_const (by simp)) hae_le
+      _ = K ^ 2 * (min u mkt.T : ℝ) := by
+          rw [setIntegral_const, Measure.real, nnvolume_apply, NNReal.image_coe_Ioc,
+            Real.volume_Ioc, NNReal.coe_zero, sub_zero,
+            ENNReal.toReal_ofReal (min u mkt.T).coe_nonneg, smul_eq_mul, mul_comm,
+            NNReal.coe_min]
+  exact ⟨K, hK0, hbdd, hqv, hbi⟩
 
-/-- Explicit geometric Brownian motion wealth process solving `\label{state}` from initial time
+/-- Explicit geometric Brownian motion wealth process solving eq. (2.1) from initial time
 `t₀` and initial wealth `x`:
 `X(s, ω) = x * exp (∫ r in 0..s, shiftedDriftRate mkt π c t₀ r) *
 hW.stochasticExp (shiftedVolatilityProcess mkt π t₀) s ω`. -/
-def wealthProcess {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
+@[expose, nolint defsWithUnderscore] def wealthProcess {N : ℕ} {Ω : Type*}
+    {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
     {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω} (hW : IsFilteredPreBrownianReal ℱ W P)
     (mkt : MarketParams) (π c : Fin N → ℝ≥0 → ℝ) (t₀ : ℝ≥0) (x : ℝ)
     (s : ℝ≥0) (ω : Ω) : ℝ :=
@@ -497,7 +677,7 @@ theorem wealthProcess_initial {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω} 
     {π c : Fin N → ℝ≥0 → ℝ} (hadm : IsAdmissibleStrategy N mkt.T π c) (t₀ : ℝ≥0) (x : ℝ) :
     ∀ᵐ ω ∂P, wealthProcess hW mkt π c t₀ x t₀ ω = x := by
   have : IsProbabilityMeasure P := (hW.hasLaw_eval 0).isProbabilityMeasure
-  obtain ⟨_, _, _, hH_bi⟩ :=
+  obtain ⟨_, _, _, _, hH_bi⟩ :=
     exists_bound_and_brownianIntegrable_shiftedVolatility (ℱ := ℱ) (P := P) mkt hadm t₀
   let H : ℝ≥0 → Ω → ℝ := shiftedVolatilityProcess mkt π t₀
   have hH_zero : ∀ u ≤ t₀, ∀ ω, H u ω = 0 := fun u hu ω ↦ by
@@ -532,6 +712,10 @@ theorem integral_shiftedDriftRate_eq {N : ℕ} (mkt : MarketParams) {π c : Fin 
     (∫ r in (0 : ℝ)..(s : ℝ), shiftedDriftRate mkt π c t₀ r.toNNReal) =
       ∫ r in (t₀ : ℝ)..(s : ℝ), portfolioDrift mkt π c r.toNNReal := by
   obtain ⟨K₀, hK₀0, hK₀⟩ := exists_bound_portfolio_coeffs mkt hadm
+  have hK₀_all : ∀ᵐ r : ℝ, r ∈ Icc (0 : ℝ) (mkt.T : ℝ) →
+      |portfolioDrift mkt π c r.toNNReal| ≤ K₀ ∧
+      |portfolioVolatility mkt π r.toNNReal| ≤ K₀ :=
+    (ae_restrict_iff' measurableSet_Icc).mp hK₀
   have hd_int (a b : ℝ) :
       IntervalIntegrable (fun r : ℝ ↦ shiftedDriftRate mkt π c t₀ r.toNNReal) volume a b := by
     refine IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := K₀))
@@ -539,10 +723,15 @@ theorem integral_shiftedDriftRate_eq {N : ℕ} (mkt : MarketParams) {π c : Fin 
         (((measurableSet_Ioi (a := t₀)).inter (measurableSet_Iic (a := mkt.T))).preimage
           continuous_real_toNNReal.measurable)
         ((measurable_portfolioDrift mkt hadm).comp continuous_real_toNNReal.measurable)
-        measurable_const)).aestronglyMeasurable (.of_forall fun r ↦ ?_)
+        measurable_const)).aestronglyMeasurable
+      (ae_restrict_of_ae (hK₀_all.mono fun r hr ↦ ?_))
     dsimp only [shiftedDriftRate]
     split_ifs with h
-    · exact (hK₀ r.toNNReal h.2).1
+    · have hr0 : 0 ≤ r := by
+        by_contra hlt
+        have h0 : r.toNNReal = 0 := Real.toNNReal_of_nonpos (not_le.mp hlt).le
+        exact not_lt.mpr (h0 ▸ (by positivity : (0 : ℝ≥0) ≤ t₀)) h.1
+      exact (hr ⟨hr0, (Real.coe_toNNReal r hr0) ▸ NNReal.coe_le_coe.mpr h.2⟩).1
     · simpa using hK₀0
   have hzero : (∫ r in (0 : ℝ)..(t₀ : ℝ), shiftedDriftRate mkt π c t₀ r.toNNReal) = 0 := by
     rw [intervalIntegral.integral_of_le t₀.coe_nonneg]
@@ -558,6 +747,66 @@ theorem integral_shiftedDriftRate_eq {N : ℕ} (mkt : MarketParams) {π c : Fin 
   have hleT : r.toNNReal ≤ mkt.T :=
     Real.toNNReal_le_iff_le_coe.mpr (hr.2.trans (NNReal.coe_le_coe.mpr hsT))
   simp [shiftedDriftRate, hgt, hleT]
+
+/-- If two admissible strategies `(π, c)` and `(π', c')` agree Lebesgue-a.e. on `[0, T]`, then
+their coalition wealth processes starting from `(t₀, x)` are `P`-indistinguishable. -/
+theorem wealthProcess_indist_of_ae_eq {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hW : IsFilteredPreBrownianReal ℱ W P) (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
+    (mkt : MarketParams) {π c π' c' : Fin N → ℝ≥0 → ℝ}
+    (hadm : IsAdmissibleStrategy N mkt.T π c) (hadm' : IsAdmissibleStrategy N mkt.T π' c')
+    (hae : ∀ᵐ s ∂(volume.restrict (Icc (0 : ℝ) (mkt.T : ℝ))), ∀ i : Fin N,
+      π i s.toNNReal = π' i s.toNNReal ∧ c i s.toNNReal = c' i s.toNNReal)
+    (t₀ : ℝ≥0) (x : ℝ) :
+    wealthProcess hW mkt π c t₀ x ≡ᵐ[P] wealthProcess hW mkt π' c' t₀ x := by
+  have hae_vol : ∀ᵐ r : ℝ, r ∈ Icc (0 : ℝ) (mkt.T : ℝ) → ∀ i : Fin N,
+      π i r.toNNReal = π' i r.toNNReal ∧ c i r.toNNReal = c' i r.toNNReal :=
+    (ae_restrict_iff' measurableSet_Icc).mp hae
+  have hdrift_eq : ∀ s : ℝ≥0,
+      (∫ r in (0 : ℝ)..(s : ℝ), shiftedDriftRate mkt π c t₀ r.toNNReal) =
+        ∫ r in (0 : ℝ)..(s : ℝ), shiftedDriftRate mkt π' c' t₀ r.toNNReal := by
+    intro s
+    refine intervalIntegral.integral_congr_ae (hae_vol.mono fun r hr _ ↦ ?_)
+    dsimp only [shiftedDriftRate]
+    split_ifs with h
+    · have hr0 : 0 ≤ r := by
+        by_contra hlt
+        have h0 : r.toNNReal = 0 := Real.toNNReal_of_nonpos (not_le.mp hlt).le
+        exact not_lt.mpr (h0 ▸ (by positivity : (0 : ℝ≥0) ≤ t₀)) h.1
+      have hrI : r ∈ Icc (0 : ℝ) (mkt.T : ℝ) :=
+        ⟨hr0, (Real.coe_toNNReal r hr0) ▸ NNReal.coe_le_coe.mpr h.2⟩
+      have hri := hr hrI
+      simp only [portfolioDrift]
+      rw [Finset.sum_congr rfl fun i _ ↦ (hri i).1,
+        Finset.sum_congr rfl fun i _ ↦ (hri i).2]
+    · rfl
+  have : IsProbabilityMeasure P := (hW.hasLaw_eval 0).isProbabilityMeasure
+  let H : ℝ≥0 → Ω → ℝ := shiftedVolatilityProcess mkt π t₀
+  let H' : ℝ≥0 → Ω → ℝ := shiftedVolatilityProcess mkt π' t₀
+  obtain ⟨_, _, _, _, hH_bi⟩ :=
+    exists_bound_and_brownianIntegrable_shiftedVolatility (ℱ := ℱ) (P := P) mkt hadm t₀
+  have hH'_pred : IsStronglyPredictable ℱ H' :=
+    isStronglyPredictable_shiftedVolatilityProcess (Ω := Ω) ℱ mkt hadm' t₀
+  have hae_nn : ∀ᵐ u ∂nnvolume, u ≤ mkt.T → ∀ i : Fin N,
+      π i u = π' i u ∧ c i u = c' i u := ae_nnvolume_of_ae_restrict_Icc hae
+  have hH_ae : ∀ᵐ u ∂nnvolume, ∀ ω : Ω, H u ω = H' u ω := by
+    filter_upwards [hae_nn] with u hu ω
+    dsimp only [H, H', shiftedVolatilityProcess]
+    split_ifs with h
+    · simp only [portfolioVolatility]
+      rw [Finset.sum_congr rfl fun i _ ↦ (hu h.2 i).1]
+    · rfl
+  have hQ_eq : ∀ (u : ℝ≥0) (ω : Ω), itoQuadVar H u ω = itoQuadVar H' u ω := by
+    intro u ω
+    rw [itoQuadVar_apply, itoQuadVar_apply]
+    refine setIntegral_congr_ae measurableSet_Ioc ?_
+    exact hH_ae.mono fun r hr _ ↦ by rw [hr ω]
+  have hI_eq : hW.localItoIntegral H ≡ᵐ[P] hW.localItoIntegral H' :=
+    hW.localItoIntegral_congr_indist hc hH_bi.locallyBrownianIntegrable hH'_pred fun T ↦
+      .of_forall fun ω ↦ ae_mono Measure.restrict_le_self (hH_ae.mono fun u hu ↦ hu ω)
+  filter_upwards [hI_eq] with ω hω s
+  unfold wealthProcess
+  rw [hdrift_eq s, hW.stochasticExp_apply, hW.stochasticExp_apply, hω s, hQ_eq s ω]
 
 /-- Fractional power identity for `wealthProcess` (`0 < x`, `t₀ ≤ s ≤ T`):
 `X(s)^{1 - γ} = x^{1 - γ} * exp ((1 - γ) ∫_{t₀}^s (b_π(r) - (γ / 2) σ_π(r)^2) dr) *
@@ -576,31 +825,34 @@ theorem wealthProcess_rpow_eq_ae {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpace �
         hW.stochasticExp (fun u ω' ↦ (1 - pref.gamma) * shiftedVolatilityProcess mkt π t₀ u ω')
           s ω := by
   have : IsProbabilityMeasure P := (hW.hasLaw_eval 0).isProbabilityMeasure
-  obtain ⟨K, hK0, hH_bdd, hH_bi⟩ :=
+  obtain ⟨K, hK0, _, _, hH_bi⟩ :=
     exists_bound_and_brownianIntegrable_shiftedVolatility (ℱ := ℱ) (P := P) mkt hadm t₀
   obtain ⟨K₀, hK₀0, hK₀⟩ := exists_bound_portfolio_coeffs mkt hadm
+  have hK₀_all : ∀ᵐ r : ℝ, r ∈ Icc (0 : ℝ) (mkt.T : ℝ) →
+      |portfolioDrift mkt π c r.toNNReal| ≤ K₀ ∧
+      |portfolioVolatility mkt π r.toNNReal| ≤ K₀ :=
+    (ae_restrict_iff' measurableSet_Icc).mp hK₀
   let H : ℝ≥0 → Ω → ℝ := shiftedVolatilityProcess mkt π t₀
   let p : ℝ := 1 - pref.gamma
   have hb_int : IntervalIntegrable (fun r : ℝ ↦ portfolioDrift mkt π c r.toNNReal)
       volume (t₀ : ℝ) (s : ℝ) := by
     refine IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := K₀))
       ((measurable_portfolioDrift mkt hadm).comp
-        continuous_real_toNNReal.measurable).aestronglyMeasurable
-      ((ae_restrict_mem measurableSet_uIoc).mono fun r hr ↦ ?_)
+        continuous_real_toNNReal.measurable).aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_uIoc, ae_restrict_of_ae hK₀_all] with r hr hKr
     rw [uIoc_of_le (NNReal.coe_le_coe.mpr hts)] at hr
-    exact (hK₀ r.toNNReal (Real.toNNReal_le_iff_le_coe.mpr
-      (hr.2.trans (NNReal.coe_le_coe.mpr hsT)))).1
+    exact (hKr ⟨t₀.coe_nonneg.trans hr.1.le, hr.2.trans (NNReal.coe_le_coe.mpr hsT)⟩).1
   have hσ2_int : IntervalIntegrable (fun r : ℝ ↦ (portfolioVolatility mkt π r.toNNReal) ^ 2)
       volume (t₀ : ℝ) (s : ℝ) := by
     refine IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := K₀ ^ 2))
       (((measurable_portfolioVolatility mkt hadm).comp
-        continuous_real_toNNReal.measurable).pow_const 2).aestronglyMeasurable
-      ((ae_restrict_mem measurableSet_uIoc).mono fun r hr ↦ ?_)
+        continuous_real_toNNReal.measurable).pow_const 2).aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_uIoc, ae_restrict_of_ae hK₀_all] with r hr hKr
     rw [uIoc_of_le (NNReal.coe_le_coe.mpr hts)] at hr
-    dsimp only
     rw [Real.norm_of_nonneg (sq_nonneg _)]
-    exact sq_le_sq.mpr (by rw [abs_of_nonneg hK₀0]; exact (hK₀ r.toNNReal
-      (Real.toNNReal_le_iff_le_coe.mpr (hr.2.trans (NNReal.coe_le_coe.mpr hsT)))).2)
+    exact sq_le_sq.mpr (by
+      rw [abs_of_nonneg hK₀0]
+      exact (hKr ⟨t₀.coe_nonneg.trans hr.1.le, hr.2.trans (NNReal.coe_le_coe.mpr hsT)⟩).2)
   have hqv (ω : Ω) :
       itoQuadVar H s ω = ∫ r in (t₀ : ℝ)..(s : ℝ), (portfolioVolatility mkt π r.toNNReal) ^ 2 := by
     have hpull :
@@ -629,15 +881,24 @@ theorem wealthProcess_rpow_eq_ae {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpace �
     rw [hpull]
     have hH2_int (a b : ℝ) :
         IntervalIntegrable (fun r : ℝ ↦ (H r.toNNReal ω) ^ 2) volume a b := by
-      refine IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := K ^ 2))
+      refine IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := K₀ ^ 2))
         ((Measurable.ite
           (((measurableSet_Ioi (a := t₀)).inter (measurableSet_Iic (a := mkt.T))).preimage
             continuous_real_toNNReal.measurable)
           ((measurable_portfolioVolatility mkt hadm).comp continuous_real_toNNReal.measurable)
-          measurable_const).pow_const 2).aestronglyMeasurable (.of_forall fun r ↦ ?_)
-      dsimp only
+          measurable_const).pow_const 2).aestronglyMeasurable
+        (ae_restrict_of_ae (hK₀_all.mono fun r hr ↦ ?_))
+      dsimp only [H, shiftedVolatilityProcess]
       rw [Real.norm_of_nonneg (sq_nonneg _)]
-      exact sq_le_sq.mpr (by rw [abs_of_nonneg hK0]; exact hH_bdd r.toNNReal ω)
+      split_ifs with h
+      · have hr0 : 0 ≤ r := by
+          by_contra hlt
+          have h0 : r.toNNReal = 0 := Real.toNNReal_of_nonpos (not_le.mp hlt).le
+          exact not_lt.mpr (h0 ▸ (by positivity : (0 : ℝ≥0) ≤ t₀)) h.1
+        have hrI : r ∈ Icc (0 : ℝ) (mkt.T : ℝ) :=
+          ⟨hr0, (Real.coe_toNNReal r hr0) ▸ NNReal.coe_le_coe.mpr h.2⟩
+        exact sq_le_sq.mpr (by rw [abs_of_nonneg hK₀0]; exact (hr hrI).2)
+      · rw [sq, mul_zero]; exact sq_nonneg K₀
     have hzero : (∫ r in (0 : ℝ)..(t₀ : ℝ), (H r.toNNReal ω) ^ 2) = 0 := by
       rw [intervalIntegral.integral_of_le t₀.coe_nonneg]
       refine setIntegral_eq_zero_of_forall_eq_zero fun r hr ↦ ?_

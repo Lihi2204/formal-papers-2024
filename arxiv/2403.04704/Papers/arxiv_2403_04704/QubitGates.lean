@@ -12,10 +12,10 @@ module
 public import CslibFrontier.Foundations.Quantum.Pauli
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-public import Papers.arxiv_2403_04704.ClockShift
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2403_04704.ClockShift
 
 /-!
 # Single-Qubit Basis States, `R_y(t)` Rotation, and Two-Argument Tunable Angle

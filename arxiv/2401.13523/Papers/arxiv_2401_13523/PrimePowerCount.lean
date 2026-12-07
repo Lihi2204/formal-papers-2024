@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Kristen Mazur, Angelica M. Osorno,
    Constanze Roitzheim, Rekha Santhanam, Danika Van Niel, Valentina Zapata Castro, "Uniquely
    compatible transfer systems for cyclic groups of order $p^rq^s$", arXiv:2401.13523,
-   https://arxiv.org/abs/2401.13523v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2401.13523v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Topology.Algebra.Order.Field
 Classification, exact Catalan enumeration, closed-form rational and factorial formulas, small-$n$
 proportion evaluations, and asymptotic limit as $n \to \infty$ for lesser simply paired transfer
 systems on finite chains `Fin (n + 1)` and prime-power cyclic groups $C_{p^n}$ for
-`arXiv:2401.13523v1`, proved under standard Lean axioms.
+`arXiv:2401.13523v2`, proved under standard Lean axioms.
 
 ## Main declarations
 

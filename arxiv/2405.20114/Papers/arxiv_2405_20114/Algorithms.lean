@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rustem Islamov, Yuan Gao, Sebastian U.
    Stich, "Towards Faster Decentralized Stochastic Optimization with Communication Compression",
-   arXiv:2405.20114 (v1), https://arxiv.org/abs/2405.20114. Original paper copyright (c) 2024
+   arXiv:2405.20114 (v2), https://arxiv.org/abs/2405.20114. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ Formalization in Lean with standard Lean axioms of the joint state `MotefState`,
 updates and iterates for `MoTEF` and `MoTEF-VR`,
 the gradient-tracking conservation invariants (Lemma 6), filtration history predicates
 (`DependsOnHistory`, `DependsOnPostGradHistory`), componentwise `L^2(μ)` integrability, and all
-Lyapunov error functionals from `arXiv:2405.20114v1`.
+Lyapunov error functionals from `arXiv:2405.20114v2`.
 
 ## Main declarations
 

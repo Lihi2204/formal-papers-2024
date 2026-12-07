@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philippe Malbos, Tanguy Massacrier, Georg
    Struth, "Single-set cubical categories and their formalisation with a proof assistant
-   (extended version)", arXiv:2401.10553 (v1), https://arxiv.org/abs/2401.10553. Original paper
+   (extended version)", arXiv:2401.10553 (v3), https://arxiv.org/abs/2401.10553. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2401_10553.SingleSetCubical
 # The Functor $F_{\mathrm{S}} : \mathrm{Cub}_\omega \to \mathrm{Sin}_\omega$
 
 This module formalizes the functor $F_{\mathrm{S}}(-)$ from classical cubical
-$\omega$-categories to single-set cubical $\omega$-categories (`arXiv:2401.10553v1`,
+$\omega$-categories to single-set cubical $\omega$-categories (`arXiv:2401.10553v3`,
 Section 3.2.2 `\label{SSS:FS}`, Lemma `\label{L:FS-well-defined}`, and Appendix A.2
 `\label{A:FS-well-defined}`).
 
@@ -33,7 +33,7 @@ Section 3.2.2 `\label{SSS:FS}`, Lemma `\label{L:FS-well-defined}`, and Appendix 
 ## Source correspondence
 
 Compiled source `formal_arXiv_ExtendedVersion_V1.tex`
-(`arXiv:2401.10553v1`, Section 3.2.2 and Appendix A.2):
+(`arXiv:2401.10553v3`, Section 3.2.2 and Appendix A.2):
 
 - `\label{SSS:FS}`: `fsCell`, `fsFace`, `fsSym`, `fsInvSym`, `fsCompOf`, `fsMap`.
 - `\label{L:FS-well-defined}` & `\label{A:FS-well-defined}`: `fsCat`, `fsObj`, `FS`.

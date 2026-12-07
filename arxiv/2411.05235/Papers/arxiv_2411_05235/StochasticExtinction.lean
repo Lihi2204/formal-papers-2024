@@ -68,7 +68,7 @@ Builes, Romero-Leiton, and Valencia (`arXiv:2411.05235v1`, Section 3.3, `main.te
 ## Formalization Notes
 
 * In `main.tex:329-340`, the proof display for extinction writes $\varphi(R) := (N - R)/(1 + R)$,
-  omitting the plasmid-saturation factor $\epsilon$ from `\eqref{model-stoc}` (which is retained in
+  omitting the plasmid-saturation factor $\epsilon$ from Eq. (3) (which is retained in
   `main.tex:384-387` as $\varphi(R) := (N - R)/(1 + \epsilon R)$); `stochPhi N ε R` uses
   $(N - R)/(1 + \epsilon R)$, which satisfies $\varphi(R) \in (0, N)$ for all $\epsilon \ge 0$ and
   $R \in (0, N)$.

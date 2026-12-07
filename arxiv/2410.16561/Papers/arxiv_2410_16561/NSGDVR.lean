@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tao Sun, Xinwang Liu, Kun Yuan, "Revisiting
    Gradient Normalization and Clipping for Nonconvex SGD under Heavy-Tailed Noise: Necessity,
-   Sufficiency, and Acceleration", arXiv:2410.16561 (v1), https://arxiv.org/abs/2410.16561.
+   Sufficiency, and Acceleration", arXiv:2410.16561 (v4), https://arxiv.org/abs/2410.16561.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -31,7 +31,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Tactic.Positivity
 
 /-!
-# Convergence Rate of NSGD-VR (`arXiv:2410.16561v1`, Theorem 2)
+# Convergence Rate of NSGD-VR (`arXiv:2410.16561v4`, Theorem 2)
 
 Proves `theorem_th2_nsgdvr` for NSGD-VR under heavy-tailed
 noise and individual smoothness using standard Lean axioms.
@@ -514,7 +514,7 @@ private lemma nsgdvr_general_rate_bound (hHT : IsHeavyTailedNoise gF gf D σ p)
 end ProbabilityPipeline
 
 /-- Convergence rate of Normalized SGD with Variance Reduction (`\label{alg2}`, Theorem 2,
-`\label{th2}` of `arXiv:2410.16561v1`) under heavy-tailed noise and individual
+`\label{th2}` of `arXiv:2410.16561v4`) under heavy-tailed noise and individual
 smoothness. -/
 theorem theorem_th2_nsgdvr
     {Ω E Ξ : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]

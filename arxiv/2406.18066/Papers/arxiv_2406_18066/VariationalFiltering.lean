@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eviatar Bach, Ricardo Baptista, Enoch Luk,
-   Andrew Stuart, "Learning Optimal Filters Using Variational Inference", arXiv:2406.18066 (v1),
+   Andrew Stuart, "Learning Optimal Filters Using Variational Inference", arXiv:2406.18066 (v3),
    https://arxiv.org/abs/2406.18066. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import TauCeti.Probability.Process.EmpiricalMeasure
 This module formalizes under standard Lean axioms the probabilistic filtering framework and
 variational Bayes inference formulations from Sections 1.2 and 2 (intro, 2.1, 2.2, 2.3) of
 E. Bach, R. Baptista, E. Luk, and A. Stuart, *"Learning Optimal Filters Using Variational
-Inference"* (`arXiv:2406.18066v1`):
+Inference"* (`arXiv:2406.18066v3`):
 
 1. **Probabilistic Filtering Setup** (Section 1.2): covariance-weighted norm squared `covNormSq`,
    state and observation dynamics `stateStep` and `obsStep`, transition kernels

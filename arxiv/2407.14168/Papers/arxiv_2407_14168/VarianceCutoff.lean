@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhaofeng Lin, Yanqi Qiu, Kai Wang, "Number
-   rigid determinantal point processes induced by generalized Cantor sets", arXiv:2407.14168,
+   rigid determinantal point processes induced by generalized Cantor sets", arXiv:2407.14168v1,
    https://arxiv.org/abs/2407.14168. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,20 +27,20 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Bufetov Cutoff Variance Energy Estimates
 
 This module formalizes the four-domain variance energy decomposition, asymptotic vanishing as
-$R \to +\infty$, and Lemma D (`\label{lem-variance}`) of Section 3 of Zhaofeng Lin, Yanqi Qiu,
+$R \to +\infty$, and **Lemma B** (`main.tex:326`) of Section 3 of Zhaofeng Lin, Yanqi Qiu,
 and Kai Wang, *Number rigid determinantal point processes induced by generalized Cantor sets*
-(`arXiv:2407.14168`).
+(`arXiv:2407.14168v1`).
 
 ## Source correspondence
 
 - `weightedCutoffIntegrand`, `weightedCutoffEnergy`: Section 1 & Section 3, weighted variance
   functional.
 - `cutoffDomain1`–`cutoffDomain4`, `setIntegral_weightedCutoffIntegrand_domain1_le`–`domain4_le`:
-  Section 3.1–3.4, `\eqref{estimate-JR1}`–`\eqref{estimate-JR4}`.
+  Section 3.1–3.4, Eq. (9)–Eq. (12) (`main.tex:553–654`).
 - `integrable_weightedCutoffIntegrand`, `tendsto_weightedCutoffEnergy_bufetovCutoff`: Section 3,
-  `\eqref{estimate-variance}`.
-- `exists_cutoff_weighted_double_integral_lt`: Section 1 & Section 3.5, Lemma D
-  (`\label{lem-variance}`).
+  Eq. (8) (`main.tex:511`).
+- `exists_cutoff_weighted_double_integral_lt`: Section 1 & Section 3.5, **Lemma B**
+  (`main.tex:326–331`).
 -/
 
 public section
@@ -273,7 +273,7 @@ theorem integrableOn_weightedCutoffIntegrand_domain1 {δ r R : ℝ}
       (integrableOn_log_sub_div_sub_sq hr0 hrR)).const_mul c)
     fun _ hp ↦ domain1_pointwise_bound hδ0 hr0 hrR hp
 
-/-- Upper bound `\eqref{estimate-JR1}` on the integral over $D_1(r, R)$. -/
+/-- Upper bound (Eq. (9), `main.tex:553–555`) on the integral over $D_1(r, R)$. -/
 theorem setIntegral_weightedCutoffIntegrand_domain1_le {δ r R : ℝ}
     (hδ0 : 0 < δ) (_hδ1 : δ < 1) (hr0 : 0 < r) (hrR : r < R) :
     ∫ p in cutoffDomain1 r R, weightedCutoffIntegrand δ (bufetovCutoff r R) p
@@ -399,7 +399,7 @@ theorem integrableOn_weightedCutoffIntegrand_domain2 {δ r R : ℝ}
   integrableOn_cutoffDomain_of_bound (measurableSet_cutoffDomain2 r R)
     (integrableOn_domain2Dominant hr0 hrR) fun _ hp ↦ domain2_pointwise_bound hδ0 hr0 hrR hp
 
-/-- Upper bound `\eqref{estimate-JR2}` on the integral over $D_2(r, R)$. -/
+/-- Upper bound (Eq. (10), `main.tex:578–580`) on the integral over $D_2(r, R)$. -/
 theorem setIntegral_weightedCutoffIntegrand_domain2_le {δ r R : ℝ}
     (hδ0 : 0 < δ) (_hδ1 : δ < 1) (hr0 : 0 < r) (hrR : r < R) :
     ∫ p in cutoffDomain2 r R, weightedCutoffIntegrand δ (bufetovCutoff r R) p
@@ -498,7 +498,7 @@ theorem integrableOn_weightedCutoffIntegrand_domain3 {δ r R : ℝ}
     (integrableOn_domain3Dominant hδ1 hr0 hrR)
     fun _ hp ↦ domain3_pointwise_bound hδ0 hδ1 hr0 hrR hp
 
-/-- Upper bound `\eqref{estimate-JR3}` on the integral over $D_3(r, R)$. -/
+/-- Upper bound (Eq. (11), `main.tex:607–609`) on the integral over $D_3(r, R)$. -/
 theorem setIntegral_weightedCutoffIntegrand_domain3_le {δ r R : ℝ}
     (hδ0 : 0 < δ) (hδ1 : δ < 1) (hr0 : 0 < r) (hrR : r < R) :
     ∫ p in cutoffDomain3 r R, weightedCutoffIntegrand δ (bufetovCutoff r R) p
@@ -723,7 +723,7 @@ theorem integrableOn_weightedCutoffIntegrand_domain4 {δ r R : ℝ}
       (integrableOn_domain4UpperKernel hδ0 hδ1 hr0 hrR)).const_mul c)
     fun _ hp ↦ domain4_pointwise_bound hδ0 hδ1 hr0 hrR hp
 
-/-- Upper bound `\eqref{estimate-JR4}` on the integral over $D_4(r, R)$. -/
+/-- Upper bound (Eq. (12), `main.tex:654–656`) on the integral over $D_4(r, R)$. -/
 theorem setIntegral_weightedCutoffIntegrand_domain4_le {δ r R : ℝ}
     (hδ0 : 0 < δ) (hδ1 : δ < 1) (hr0 : 0 < r) (hrR : r < R) :
     ∫ p in cutoffDomain4 r R, weightedCutoffIntegrand δ (bufetovCutoff r R) p
@@ -769,7 +769,7 @@ theorem setIntegral_weightedCutoffIntegrand_domain4_le {δ r R : ℝ}
     _ = 4 * (max 1 r) ^ 2 * (Real.log R - Real.log r) / (Real.log (1 + R - r)) ^ 2 * M := by
       dsimp [c]; ring
 
-/-! ### Global integrability, limit as $R \to +\infty$, and Lemma D -/
+/-! ### Global integrability, limit as $R \to +\infty$, and Lemma B -/
 
 private noncomputable def swapHomeo : ℝ × ℝ ≃ₜ ℝ × ℝ := Homeomorph.prodComm ℝ ℝ
 
@@ -948,7 +948,7 @@ private lemma tendsto_log_rpow_ratio {α β : ℝ} (hpos : 0 < β - α) :
   rw [tendsto_congr' hev]
   exact (tendsto_rpow_neg_atTop hpos).comp Real.tendsto_log_atTop
 
-/-- Asymptotic vanishing `\eqref{estimate-variance}` of `weightedCutoffEnergy δ (bufetovCutoff r R)`
+/-- Asymptotic vanishing (Eq. (8), `main.tex:511`) of `weightedCutoffEnergy δ (bufetovCutoff r R)`
 as `R → +∞` for fixed `0 < δ < 1` and `0 < r`. -/
 theorem tendsto_weightedCutoffEnergy_bufetovCutoff {δ r : ℝ}
     (hδ0 : 0 < δ) (hδ1 : δ < 1) (hr : 0 < r) :
@@ -1069,7 +1069,7 @@ theorem tendsto_weightedCutoffEnergy_bufetovCutoff {δ r : ℝ}
     weightedCutoffEnergy_bufetovCutoff_le hδ0 hδ1 hr hrR
   linarith
 
-/-- **Lemma D** (`\label{lem-variance}`): for any $0 < \varepsilon < 1$, $0 < \delta < 1$, and
+/-- **Lemma B** (`main.tex:326–331`): for any $0 < \varepsilon < 1$, $0 < \delta < 1$, and
 $0 < r < +\infty$, there exists a bounded compactly supported measurable function
 $\phi : \mathbb{R} \to \mathbb{R}$ equal to $1$ on $[-r, r]$ whose weighted double-integral
 variance energy is strictly less than $\varepsilon$. -/

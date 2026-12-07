@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vaclav Voracek, Tomas Werner, "Convergence
-   of Some Convex Message Passing Algorithms to a Fixed Point", arXiv:2403.07004 (v1),
+   of Some Convex Message Passing Algorithms to a Fixed Point", arXiv:2403.07004 (v2),
    https://arxiv.org/abs/2403.07004. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ slope bounds $(c, C)$, and the lexicographic exponential energy $E_k(y)$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.07004v1`):
+- `main.tex` (`arXiv:2403.07004v2`):
   Equations `\ref{eq:fun}`, `\ref{eq:N-scons}`, `\ref{eq:phi}`, `\ref{eq:fixedpt-x}`,
   `\ref{eq:slopes}`, `\ref{eq:lex-energy}`, Assumption `\ref{technical_assumption}`,
   Algorithm `\ref{alg:maxaff}`, Definition `\ref{def:energy}`.

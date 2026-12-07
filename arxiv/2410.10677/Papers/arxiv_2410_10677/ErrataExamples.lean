@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anil Kumar Karn and Arindam Mandal,
-   "A generalization of Lipschitz mappings", arXiv:2410.10677 (v1),
-   https://arxiv.org/abs/2410.10677v1. Original paper copyright (c) 2024 the author(s), licensed
+   "A generalization of Lipschitz mappings", arXiv:2410.10677 (v2),
+   https://arxiv.org/abs/2410.10677v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,11 +14,11 @@ public import Papers.arxiv_2410_10677.OperatorIdeals
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
-# Counterexamples for Statement Discrepancies (`arXiv:2410.10677v1`)
+# Counterexamples for Statement Discrepancies (`arXiv:2410.10677v2`)
 
 This module provides compiling Lean counterexamples on genuine normed and Banach spaces for the
 two boundary hypotheses made explicit in our formalization of Anil Kumar Karn and Arindam Mandal,
-*A generalization of Lipschitz mappings*, `arXiv:2410.10677v1` (`merge.tex`):
+*A generalization of Lipschitz mappings*, `arXiv:2410.10677v2` (`merge.tex`):
 
 1. **Completeness in Lemma 4.6, Proposition 4.7,
    and Corollary 4.8 (`merge.tex`, lines 443–474)**: Lemma 4.6 is stated for an arbitrary normed

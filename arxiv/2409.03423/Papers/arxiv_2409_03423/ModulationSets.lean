@@ -20,7 +20,7 @@ public import Papers.arxiv_2409_03423.GaborZak
 
 Formalization of Lemma 7 and the finite-set modulation lemmas (Lemmas 6, 14, 15, and 16)
 from Sections 2 and 4 of Najib Khachiaa, *"Discrete Zak Transform and Multi-window Gabor Systems on
-Discrete Periodic Sets"* (`arXiv:2409.03423v1`):
+Discrete Periodic Sets"* (`arXiv:2409.03423v3`):
 
 - **Lemma 7** (`\label{PRO}`, `isParsevalFrame_iff_orthonormal_iff_norm_eq_one`): for a Parseval
   frame in a complex Hilbert space, being a Riesz basis, being an orthonormal basis, and having

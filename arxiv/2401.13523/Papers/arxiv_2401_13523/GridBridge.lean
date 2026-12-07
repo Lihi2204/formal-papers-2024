@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Kristen Mazur, Angelica M. Osorno,
    Constanze Roitzheim, Rekha Santhanam, Danika Van Niel, Valentina Zapata Castro, "Uniquely
    compatible transfer systems for cyclic groups of order $p^rq^s$", arXiv:2401.13523,
-   https://arxiv.org/abs/2401.13523v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2401.13523v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import PaperLib.GroupTheory.SpecificGroups.CyclicSubgroupLattice
 Coordinate $C_{p^r q^s}$-transfer systems on `Fin (r + 1) × Fin (s + 1)`, connected-component and
 lesser-simply-paired invariance across order isomorphisms of `LatticeTransferSystem`, and
 canonical bridges between `TransferSystem G` (for cyclic groups of order $p^r q^s$ or $p^n$) and
-grid/chain transfer systems for `arXiv:2401.13523v1`.
+grid/chain transfer systems for `arXiv:2401.13523v2`.
 
 ## Main declarations
 

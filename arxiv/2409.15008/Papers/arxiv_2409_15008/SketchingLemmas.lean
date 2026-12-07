@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Miani, Lorenzo Beretta, Søren
    Hauberg, "Sketched Lanczos uncertainty score: a low-memory summary of the Fisher
-   information", arXiv:2409.15008 (v1), https://arxiv.org/abs/2409.15008. Original paper
+   information", arXiv:2409.15008 (v2), https://arxiv.org/abs/2409.15008. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Matrix.PosDef
 
 Formalization of Section 3.1 and Appendix A (A.1–A.3) of Marco Miani, Lorenzo Beretta, and Søren
 Hauberg, *"Sketched Lanczos uncertainty score: a low-memory summary of the Fisher information"*
-(`arXiv:2409.15008v1`), under standard Lean axioms.
+(`arXiv:2409.15008v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ Hauberg, *"Sketched Lanczos uncertainty score: a low-memory summary of the Fishe
 ## Formalization notes
 
 - `sections/03method.tex:35-43` & `sections/appendix/dimensionality_reduction.tex:76-85`
-  (`arXiv:2409.15008v1`): the oblivious high-probability guarantees hold per fixed $(V, v)$ and per
+  (`arXiv:2409.15008v2`): the oblivious high-probability guarantees hold per fixed $(V, v)$ and per
   fixed $(V, J)$ (matching their proofs in `dimensionality_reduction.tex:55, 69, 88`), and use
   $\log(4 p / \delta)$ for unrestricted $\delta \in (0, 1/2)$ or $\log p$ under $\delta \ge
   p^{-\gamma}$; see `README.md` (`## Formalization Notes`).

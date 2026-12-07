@@ -1,5 +1,7 @@
 # Stochastic Comparisons of Random Extremes from Non-Identical Random Variables (`arXiv:2402.09174`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Amarjit Kundu, Shovan Chowdhury, and Bidhan Modok, *"Stochastic Comparisons
 of Random Extremes from Non-Identical Random Variables"*, `arXiv:2402.09174`
 (https://arxiv.org/abs/2402.09174).
@@ -28,7 +30,7 @@ Every compiled definition, proposition, theorem, remark, example, and counterexa
 
 - **Title**: *Stochastic Comparisons of Random Extremes from Non-Identical Random Variables*
 - **Authors**: Amarjit Kundu, Shovan Chowdhury, Bidhan Modok
-- **Source**: `arXiv:2402.09174` (`manuscript_revised__1_.tex`)
+- **Source**: `arXiv:2402.09174v2` (`manuscript_revised__1_.tex`)
 
 ---
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabien Le Floc'h, "Notes on the SWIFT
-   method based on Shannon Wavelets for Option Pricing -- Revisited", arXiv:2401.01758 (v1),
+   method based on Shannon Wavelets for Option Pricing -- Revisited", arXiv:2401.01758 (v3),
    https://arxiv.org/abs/2401.01758. Original paper copyright (c) 2023 Fabien Le Floc'h, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 Formalizes Section 4.2 ("For the density", lines 242–293) and Section 6 (line 332) of Fabien
 Le Floc'h, *Notes on the SWIFT method based on Shannon Wavelets for Option Pricing -- Revisited*,
-`arXiv:2401.01758v1`, under standard Lean axioms.
+`arXiv:2401.01758v3`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Le Floc'h, *Notes on the SWIFT method based on Shannon Wavelets for Option Prici
 
 ## Source correspondence
 
-- `swift_notes_revisited.tex` (`arXiv:2401.01758v1`, Section 4.2,
+- `swift_notes_revisited.tex` (`arXiv:2401.01758v3`, Section 4.2,
   lines 242–293, and Section 6, line 332).
 -/
 

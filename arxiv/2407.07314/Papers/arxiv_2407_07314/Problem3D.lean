@@ -59,20 +59,23 @@ vertical propulsion power, the varying-altitude horizontal trajectory subproblem
 
 Read against `double0629.tex` (`arXiv:2407.07314v1`, Section V):
 
-* Problem `P_2` (`\label{p2b}`–`\label{p2h}`): `HasVerticalKinematics`, `avgVerPower`,
+* Problem `P_2` (Eqs. `(32b)`–`(32h)`): `HasVerticalKinematics`, `avgVerPower`,
   `convexOn_avgVerPower`, `IsFeasibleP2`, `isFeasibleP2_const_zE_iff`.
 * Subproblem 3, `P_{2.1}` and `P_{2.2}` (Section V-A,
-  `\label{p22b}`–`\label{p22g}`): `tildeDistSqED`, `tildeDistSqSE`, `tildeDistSqRE`, `tildeRateD`,
+  Eqs. `(33)`–`(34g)`): `tildeDistSqED`, `tildeDistSqSE`, `tildeDistSqRE`, `tildeRateD`,
   `tildeRateE1`, `tildeRateE2`, `avgSlackObjective3D`, `IsFeasibleP2_1`, `IsFeasibleP2_2`,
   `isFeasibleP2_1_to_P2_2`, `isFeasibleP2_2_to_P2_1_of_tight`.
 
 ## Formalization Notes
 
-None in `P_2`, `P_{2.1}`, or `P_{2.2}`; see `VerticalSurrogates.lean` and `BCDAlgorithms.lean` for
-discrepancies in `P_{2.3}` and trajectory initialization.
+* In `P_{2.1}` (`double0629.tex:823`), the printed `\max` subscript lists `Q, P` alongside
+  `Z, v_z, a_z` with objective `Θ_2` even though `Q, P` are fixed (`double0629.tex:820`);
+  `IsFeasibleP2_1` holds `Q` and `P` fixed.
+* See `VerticalSurrogates.lean` and `BCDAlgorithms.lean` for discrepancies in `P_{2.3}` and
+  trajectory initialization.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Set
 open scoped InnerProductSpace Topology
@@ -223,7 +226,8 @@ noncomputable def avgVerPower (net : RelayNetwork) (vZ : Fin (net.N + 1) → ℝ
   (1 / (net.N : ℝ)) * ∑ n : Fin net.N, verticalPower net |vZ n.succ|
 
 theorem avgVerPower_def (net : RelayNetwork) (vZ : Fin (net.N + 1) → ℝ) :
-    avgVerPower net vZ = (1 / (net.N : ℝ)) * ∑ n : Fin net.N, verticalPower net |vZ n.succ| := rfl
+    avgVerPower net vZ =
+      (1 / (net.N : ℝ)) * ∑ n : Fin net.N, verticalPower net |vZ n.succ| := by rfl
 
 /-- Exact expansion of `avgVerPower` in terms of `W` and vertical speed magnitudes `|v_z[n]|`. -/
 theorem avgVerPower_eq_sum_mul (net : RelayNetwork) (vZ : Fin (net.N + 1) → ℝ) :
@@ -432,7 +436,8 @@ theorem isFeasibleP2_to_Hor3Db {net : RelayNetwork} (h : net.IsWellFormed)
       upsilon := upsilon, tau := tau }
   refine ⟨traj, tau, upsilon, rfl, ⟨?_, ?_, ?_, ?_, fun _ ↦ le_rfl, fun _ ↦ le_rfl,
     fun _ ↦ le_rfl, fun n ↦ distSqED_pos net (plan.plan2.qE n) (hfeas.zE_ne_zero h n),
-    hfeas.horKinematics, hprop, hfeas.jamming⟩, rfl⟩
+    hfeas.horKinematics, hprop, hfeas.jamming⟩,
+    by rw [avgSlackObjective2D_def, avgEavesdropRate_def]⟩
   · intro n; rw [hatRateD_distSqED]
   · intro n; rw [hatRateE1_distSq]
   · intro n; rw [hatRateE2_distSq]
@@ -480,11 +485,11 @@ noncomputable def tildeDistSqED (net : RelayNetwork) (qE : EuclideanSpace ℝ (F
   ‖qE - net.qD‖ ^ 2 + zh
 
 theorem tildeDistSqED_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zh : ℝ) :
-    tildeDistSqED net qE zh = ‖qE - net.qD‖ ^ 2 + zh := rfl
+    tildeDistSqED net qE zh = ‖qE - net.qD‖ ^ 2 + zh := by rfl
 
 @[simp, grind =]
 theorem tildeDistSqED_apply (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zh : ℝ) :
-    tildeDistSqED net qE zh = ‖qE - net.qD‖ ^ 2 + zh := rfl
+    tildeDistSqED net qE zh = ‖qE - net.qD‖ ^ 2 + zh := by rfl
 
 /-- Vertical-slack squared distance `d̃_{SE}(q_E, z_h) = ‖q_E - q_S‖² + z_h`. -/
 noncomputable def tildeDistSqSE (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zh : ℝ) :
@@ -492,11 +497,11 @@ noncomputable def tildeDistSqSE (net : RelayNetwork) (qE : EuclideanSpace ℝ (F
   ‖qE - net.qS‖ ^ 2 + zh
 
 theorem tildeDistSqSE_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zh : ℝ) :
-    tildeDistSqSE net qE zh = ‖qE - net.qS‖ ^ 2 + zh := rfl
+    tildeDistSqSE net qE zh = ‖qE - net.qS‖ ^ 2 + zh := by rfl
 
 @[simp, grind =]
 theorem tildeDistSqSE_apply (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zh : ℝ) :
-    tildeDistSqSE net qE zh = ‖qE - net.qS‖ ^ 2 + zh := rfl
+    tildeDistSqSE net qE zh = ‖qE - net.qS‖ ^ 2 + zh := by rfl
 
 /-- Vertical-slack squared distance `d̃_{RE}(q_E, z_{ER}) = ‖q_E - q_R‖² + z_{ER}`. -/
 noncomputable def tildeDistSqRE (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zER : ℝ) :
@@ -504,11 +509,11 @@ noncomputable def tildeDistSqRE (net : RelayNetwork) (qE : EuclideanSpace ℝ (F
   ‖qE - net.qR‖ ^ 2 + zER
 
 theorem tildeDistSqRE_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zER : ℝ) :
-    tildeDistSqRE net qE zER = ‖qE - net.qR‖ ^ 2 + zER := rfl
+    tildeDistSqRE net qE zER = ‖qE - net.qR‖ ^ 2 + zER := by rfl
 
 @[simp, grind =]
 theorem tildeDistSqRE_apply (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zER : ℝ) :
-    tildeDistSqRE net qE zER = ‖qE - net.qR‖ ^ 2 + zER := rfl
+    tildeDistSqRE net qE zER = ‖qE - net.qR‖ ^ 2 + zER := by rfl
 
 /-- Vertical-slack destination achievable rate `R̃_D(q_E, z_h, P_E)`. -/
 noncomputable def tildeRateD (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zh PE : ℝ) :
@@ -604,11 +609,11 @@ noncomputable def avgSlackObjective3D (net : RelayNetwork) (traj : SlackTrajecto
   (1 / (net.N : ℝ)) * ∑ n : Fin (net.N + 1), traj.S4 n
 
 theorem avgSlackObjective3D_def (net : RelayNetwork) (traj : SlackTrajectory3D net.N) :
-    avgSlackObjective3D net traj = (1 / (net.N : ℝ)) * ∑ n : Fin (net.N + 1), traj.S4 n := rfl
+    avgSlackObjective3D net traj = (1 / (net.N : ℝ)) * ∑ n : Fin (net.N + 1), traj.S4 n := by rfl
 
 @[simp, grind =]
 theorem avgSlackObjective3D_apply (net : RelayNetwork) (traj : SlackTrajectory3D net.N) :
-    avgSlackObjective3D net traj = (1 / (net.N : ℝ)) * ∑ n : Fin (net.N + 1), traj.S4 n := rfl
+    avgSlackObjective3D net traj = (1 / (net.N : ℝ)) * ∑ n : Fin (net.N + 1), traj.S4 n := by rfl
 
 /-- Feasibility predicate for vertical trajectory Subproblem `P_{2.1}` with fixed horizontal
 trajectory `q_E` and jamming power `P_E`. -/
@@ -669,7 +674,8 @@ theorem isFeasibleP2_1_to_P2_2 {net : RelayNetwork} (h : net.IsWellFormed)
       zER := fun n ↦ (plan.zE n - net.zR) ^ 2 }
   refine ⟨traj, rfl, ⟨?_, ?_, ?_, ?_, fun _ ↦ le_rfl, fun _ ↦ le_rfl,
     fun n ↦ sq_pos_of_ne_zero (hfeas.verKinematics.zE_ne_zero h n),
-    hfeas.verKinematics, hfeas.verPower⟩, rfl⟩
+    hfeas.verKinematics, hfeas.verPower⟩,
+    by rw [avgSlackObjective3D_def, avgEavesdropRate_def]⟩
   · intro n; rw [tildeRateD_eq_hatRateD, tildeDistSqED_sq, hatRateD_distSqED]
   · intro n; rw [tildeRateE1_eq_hatRateE1, tildeDistSqSE_sq, tildeDistSqRE_sq, hatRateE1_distSq]
   · intro n; rw [tildeRateE2_eq_hatRateE2, tildeDistSqRE_sq, hatRateE2_distSq]

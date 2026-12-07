@@ -1,5 +1,7 @@
 # Barren Plateaus Are Swamped with Traps (`arXiv:2405.05332`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of *Barren plateaus are swamped with traps* by Nikita A. Nemkov, Evgeniy O. Kiktenko, and Aleksey K. Fedorov (`arXiv:2405.05332`, DOI `10.1103/PhysRevA.111.012441`).
 
 All definitions, lemmas, theorems, counterexamples, sharp repairs, and non-vacuity witnesses are formally verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s. All formalizable theoretical claims in `main.tex` are covered: Lemma 1, Appendices A.1–A.4 and B.1–B.3, and the Section 3.1, 3.4, and 4 identities hold as stated, while multi-term Theorem 1, variance-only Theorem 2, and the Section 3.5 exact local minimum criterion require sharpened hypotheses; for each of these, we provide both a compiling counterexample/clarification and a fully proved sharp version (see `## Formalization Notes`). Empirical numerical experiments in Section 4 (`main.tex:274–335`) and Appendix C (`main.tex:434–455`) are outside the scope of deductive proof, while the mathematical claims embedded in Section 4 (observable family cardinalities and stabilizer product closure) are proved.
@@ -9,7 +11,7 @@ All definitions, lemmas, theorems, counterexamples, sharp repairs, and non-vacui
 - **Title**: *Barren plateaus are swamped with traps*
 - **Author(s)**: Nikita A. Nemkov, Evgeniy O. Kiktenko, Aleksey K. Fedorov
 - **Copyright**: Copyright © 2024 Nikita A. Nemkov, Evgeniy O. Kiktenko, Aleksey K. Fedorov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.05332 (`arXiv:2405.05332v2`); DOI: https://doi.org/10.1103/PhysRevA.111.012441
+- **Source**: https://arxiv.org/abs/2405.05332 (`arXiv:2405.05332v1`); DOI: https://doi.org/10.1103/PhysRevA.111.012441
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

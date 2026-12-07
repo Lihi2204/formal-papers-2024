@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paula Belzig, Li Gao, Graeme Smith, Peixue
-   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890,
+   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890v3,
    https://arxiv.org/abs/2411.19890, DOI: https://doi.org/10.1007/s00220-025-05474-4. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
-# Qubit BKM Metric on the Bloch Ball and Auxiliary Function (`arXiv:2411.19890`)
+# Qubit BKM Metric on the Bloch Ball and Auxiliary Function (`arXiv:2411.19890v3`)
 
 Pauli matrix product and inverse rules, analytic properties of the auxiliary function
 `qubitAuxF`, and closed-form computation of the BKM metric on the Bloch ball (Lemma 4.4).

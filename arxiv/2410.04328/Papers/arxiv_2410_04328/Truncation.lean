@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Shin Huang, Peter Just, Hanyun Yin,
    Krishna Narayanan, Ruihong Huang, Chao Tian, "OD-Stega: LLM-Based Relatively Secure
-   Steganography via Optimized Distributions", arXiv:2410.04328 (v1),
-   https://arxiv.org/abs/2410.04328v1. Original paper copyright (c) 2026 the author(s), licensed
+   Steganography via Optimized Distributions", arXiv:2410.04328 (v2),
+   https://arxiv.org/abs/2410.04328v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Formalization of two-stage vocabulary truncation and distribution optimization for
 *OD-Stega: LLM-Based Relatively Secure Steganography via Optimized Distributions*
-(`arXiv:2410.04328v1`), covering general subset truncation and renormalization, prefix
+(`arXiv:2410.04328v2`), covering general subset truncation and renormalization, prefix
 vocabulary cutoff at threshold $1 - \epsilon$, exact two-stage Kullback–Leibler additivity,
 coupled two-stage optimal KL and TV distributions, two-stage $\ell^1$ total-variation bounds,
 strict TV subadditivity, and a finite-vocabulary counterexample documenting the unnormalized
@@ -67,7 +67,7 @@ $(1 - \epsilon)^{-1}$ cutoff formula.
 
 ## Source correspondence
 
-In `ARR2025May_July.tex` (`arXiv:2410.04328v1`):
+In `ARR2025May_July.tex` (`arXiv:2410.04328v2`):
 - Section 4.2: prefix truncation index
   $N_\epsilon = \min \{ n \mid \sum_{j=1}^n P_j^i \ge 1 - \epsilon \}$ (`prefixMass`,
   `truncCount`, `truncMass`) and renormalized $\epsilon$-cutoff distribution

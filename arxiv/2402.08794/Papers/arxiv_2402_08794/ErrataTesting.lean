@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John C. Duchi, Saminul Haque, "An
-   information-theoretic lower bound in time-uniform estimation", arXiv:2402.08794 (v1),
+   information-theoretic lower bound in time-uniform estimation", arXiv:2402.08794 (v2),
    https://arxiv.org/abs/2402.08794. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,21 +20,21 @@ import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Probability.Moments.Variance
 
 /-!
-# Counterexamples for Testing and Parametric Rate Errata in `arXiv:2402.08794v1`
+# Counterexamples for Testing and Parametric Rate Errata in `arXiv:2402.08794v2`
 
 This module constructs self-contained, genuine-carrier Lean 4 counterexamples demonstrating the
-first three mathematical discrepancies between literal statements in `arXiv:2402.08794v1` and
+first three mathematical discrepancies between literal statements in `arXiv:2402.08794v2` and
 their sharp repaired counterparts:
 
 1. **Index-offset bug in `HasWeakDistributionCloseness` (`sections/testing-lb.tex:4-29`)**:
 requiring `klDiv (P v) (P v') ≤ Δ_k` only when
    `v_{1:k} = v'_{1:k}` (instead of `v_{1:k-1} = v'_{1:k-1}`) fails to yield
    `n_k > (1 - α) Δ_k⁻¹ log k` i.o. (`weak_distribution_closeness_insufficient`).
-2. **Single-anchor KL hypothesis in `proposition:sams-burrito-recipe`
+2. **Single-anchor KL hypothesis in Proposition 2
    (`sections/examples.tex:90-103`)**: assuming `klDiv (P θ₀) (P (θ₀ + δ)) ≤ M δ²` only from the
    fixed anchor `θ₀` (rather than uniformly across pairs `θ, θ' ∈ [θ₀, θ₀ + r]`) fails on
    `Θ = [0, 1]` (`single_anchor_kl_insufficient`).
-3. **Omitted sample-size threshold in `proposition:log-alpha-dependence`
+3. **Omitted sample-size threshold in Proposition 3
    (`sections/examples.tex:142-152`)**: `t(n) ≥ (1/2) √(log(1/(4α)) / (M n))` fails for small `n`
    (such as `n = 1`) without `n ≥ log(1/(4α)) / (M r²)`
    (`log_alpha_bound_without_sample_threshold_false`).
@@ -47,7 +47,7 @@ requiring `klDiv (P v) (P v') ≤ Δ_k` only when
 
 ## Source correspondence
 
-- `arXiv:2402.08794v1`:
+- `arXiv:2402.08794v2`:
   - `sections/testing-lb.tex:4-29`:
     `weak_distribution_closeness_insufficient`.
   - `sections/examples.tex:90-103`:

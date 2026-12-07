@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julian Rodemann, "Towards Bayesian Data
-   Selection", arXiv:2406.12560 (v1), https://arxiv.org/abs/2406.12560v1. Original paper copyright
+   Selection", arXiv:2406.12560 (v2), https://arxiv.org/abs/2406.12560v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 This module formalizes the decision-theoretic framework for data selection and the iterative
 self-training (pseudo-labeling) algorithm from Julian Rodemann, "Towards Bayesian Data Selection"
-(`arXiv:2406.12560v1`):
+(`arXiv:2406.12560v2`):
 
 1. **Canonical decision problems**: `DecisionProblem Action State` packaging an action space
    $\mathbb{A}$, a state-of-nature space $\Theta$, and a utility function

@@ -4,7 +4,7 @@ module
    Vineeth S. Varma, Samson Lasaulce, Irinel-Constantin Morărescu, "Analysis of a continuous
    opinion and discrete action dynamics model coupled with an external dynamics" (compiled title:
    "Analysis of a continuous opinion and discrete action dynamics model coupled with an external
-   observation dynamics"), arXiv:2403.09473v1, https://arxiv.org/abs/2403.09473, DOI:
+   observation dynamics"), arXiv:2403.09473v3, https://arxiv.org/abs/2403.09473, DOI:
    https://doi.org/10.23919/ECC64448.2024.10591291. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Topology.Order.MonotoneConvergence
 # Synchronized Behavior of Coupled CODA and Pollution Dynamics
 
 Formalization of Section 4 and the Section 5.2 complete-graph
-fully synchronized witness of `arXiv:2403.09473v1`
+fully synchronized witness of `arXiv:2403.09473v3`
 (`main_arxiv.tex`), under standard Lean axioms. Time-`k` FS
 repairs/counterexamples and Proposition 6 Lyapunov stability / boundary instability counterexamples
 live in `Papers.arxiv_2403_09473.StabilityAndTimeKFS`.
@@ -54,7 +54,7 @@ live in `Papers.arxiv_2403_09473.StabilityAndTimeKFS`.
 
 ## Source correspondence
 
-- `main_arxiv.tex` (`arXiv:2403.09473v1`):
+- `main_arxiv.tex` (`arXiv:2403.09473v3`):
   - Section 4, Definition 3: `Dynamics.IsFullySynchronized`, `Dynamics.IsSynchronizedAction`.
   - Section 4, Proposition 4: `Dynamics.isFullySynchronized_opinionStep`,
     `Dynamics.isFullySynchronized_decoupledOpinion`, `Dynamics.isFullySynchronized_coupledOpinion`,

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saber Jafarpour, Zishun Liu, Yongxin Chen,
-   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v1),
-   https://arxiv.org/abs/2407.12225v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v2),
+   https://arxiv.org/abs/2407.12225v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,13 +19,13 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Comp
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
 /-!
-# Incremental Contraction, Global ODE Well-Posedness, and Separation Strategy (`arXiv:2407.12225v1`)
+# Incremental Contraction, Global ODE Well-Posedness, and Separation Strategy (`arXiv:2407.12225v2`)
 
 Proves incremental contraction of deterministic Carathéodory trajectories under uniform Jacobian
 matrix-measure bounds, global existence and uniqueness of `IsDetTrajectory` under piecewise-
 continuous admissible inputs, and the Minkowski-sum separation strategy for `\delta`-probabilistic
 reachable sets in Section III-B of Jafarpour, Liu, and Chen, *Probabilistic Reachability Analysis
-of Stochastic Control Systems*, `arXiv:2407.12225v1`.
+of Stochastic Control Systems*, `arXiv:2407.12225v2`.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ of Stochastic Control Systems*, `arXiv:2407.12225v1`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2407.12225v1`, Sections II–III):
+* `main.tex` (`arXiv:2407.12225v2`, Sections II–III):
   * `\eqref{eq:deterministic}`, `\eqref{eq:associate-deterministic}`,
     `\label{lemma: matrix measure}`:
     `norm_sub_isDetTrajectory_le`, `existsUnique_isDetTrajectory_of_lipschitz`,

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikola B. Kovachki, Samuel Lanthaler,
-   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v1),
+   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v2),
    https://arxiv.org/abs/2405.15992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Papers.arxiv_2405_15992.GaussianPartition
 
 /-!
-# Gaussian Sampling and Continuous Nonlinear $n$-Widths for `arXiv:2405.15992v1`
+# Gaussian Sampling and Continuous Nonlinear $n$-Widths for `arXiv:2405.15992v2`
 
 This module formalizes Theorems 2.6 and 2.7, the Gaussian-weighted Sobolev embedding
 counterexample (Erratum 2), and the Bernstein-width lower bound used by Theorem D.2
@@ -56,7 +56,7 @@ counterexample (Erratum 2), and the Bernstein-width lower bound used by Theorem 
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2405.15992v1`):
+* `paper.tex` (`arXiv:2405.15992v2`):
   - Section 2.2.2 (`subsec:lowerbounds_gaussian`, lines 230–242): Theorems 2.6 and 2.7.
   - Appendix C.2.2–C.2.3 (lines 1229–1276): proofs of Theorems 2.6 and 2.7.
   - Appendix D (line 1496): fixed-$\gamma$ $n^{-k/d - 1/p}$ lower bound for `thm:lp-gauss`.

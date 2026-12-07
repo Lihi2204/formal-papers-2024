@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 This module formalizes finite incident edge sets, invariance transfer lemmas along injective
 `0`-cell maps, and the dead-end and pending-vertex deletion operations on decorated trees, proving
 invariance of cell multiplicities $N_w$, global multiplicity $M(\mathcal{T})$, and $F(\mathcal{T})$
-under standard Lean axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v1`).
+under standard Lean axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v3`).
 
 ## Main declarations
 

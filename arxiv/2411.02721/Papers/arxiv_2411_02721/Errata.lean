@@ -26,15 +26,15 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 Genuine-carrier counterexamples and verified repairs for the five discrepancies in
 `Differentiability_Gaussian_Mixture_Models.tex` (`arXiv:2411.02721`):
 
-1. **Erratum 1 (`\label{eqeta0}` vs Section 2.1)**: `L_cexᵀ * L_cex ≠ L_cex * L_cexᵀ`,
-   while `covMat _ () = L_cex * L_cexᵀ` preserves `ξ = z(c) + R L(c) Θ`.
-2. **Erratum 2 (Proposition 1 `\label{prop:econtinua}`)**: discontinuity of `x ↦ e_c(x, v)` at a
-   `z`-uniform Slater point without `x`-continuity (`g_disc`) or `ξ`-convexity (`g_ncvx`); repaired
+1. **Erratum 1 (Eq. (5) vs Section 2.1)**: `lCexᵀ * lCex ≠ lCex * lCexᵀ`,
+   while `covMat _ () = lCex * lCexᵀ` preserves `ξ = z(c) + R L(c) Θ`.
+2. **Erratum 2 (Proposition 1)**: discontinuity of `x ↦ e_c(x, v)` at a
+   `z`-uniform Slater point without `x`-continuity (`gDisc`) or `ξ`-convexity (`gNcvx`); repaired
    in `continuousAt_radialProb_of_isUniformSlaterAt`.
-3. **Erratum 3 (Lemma 1 `\label{formula_gradient_rho}`)**: missing minus sign in `∇_x ρ_c(x, v)`.
-4. **Erratum 4 (Theorem 3 Claim 2 `\label{ineqxast}`)**: normalizing constant `c₀` and `γ₀` vs
-   `γ₀⁻¹`, counterexample to `\eqref{ineqxast}`, and the repaired Claim 2 upper bound.
-5. **Erratum 5 (Section 5 `\label{Section_Nume}`)**: chain-rule denominator `2^{2δ - 2}` vs printed
+3. **Erratum 3 (Lemma 1, Eq. (16))**: missing minus sign in `∇_x ρ_c(x, v)`.
+4. **Erratum 4 (Theorem B.1 Claim 2, Eq. (21))**: normalizing constant `c₀` and `γ₀` vs
+   `γ₀⁻¹`, counterexample to Eq. (21), and the repaired Claim 2 upper bound.
+5. **Erratum 5 (Section 5)**: chain-rule denominator `2^{2δ - 2}` vs printed
    `2^{2δ}` in `∇Φ(x)`, failure of global `‖∇_x g‖ ≤ 2 exp(‖ξ‖)`, and local `HasExpGrowthAt`.
 
 All proofs use only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -49,61 +49,61 @@ open scoped Topology InnerProductSpace Matrix ENNReal
 
 namespace Papers.arxiv_2411_02721
 
-/-! ### 1. Erratum 1: Cholesky Transpose Convention (`\label{eqeta0}` vs Section 2.1) -/
+/-! ### 1. Erratum 1: Cholesky Transpose Convention (Eq. (5) vs Section 2.1) -/
 
 section Erratum1
 
 /-- Explicit `2 × 2` lower-triangular Cholesky factor with positive diagonal for Erratum 1. -/
-def L_cex : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 1, 1]
+def lCex : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 1, 1]
 
-/-- Definitional unfolding of `L_cex`. -/
-theorem L_cex_def : L_cex = !![1, 0; 1, 1] := by rw [L_cex]
+/-- Definitional unfolding of `lCex`. -/
+theorem L_cex_def : lCex = !![1, 0; 1, 1] := by rw [lCex]
 
-/-- **Erratum 1 (Counterexample)**: `L_cex` is lower-triangular with positive diagonal and both
-`L_cex * L_cexᵀ` and `L_cexᵀ * L_cex` are positive definite, yet `L_cexᵀ * L_cex ≠ L_cex * L_cexᵀ`.
+/-- **Erratum 1 (Counterexample)**: `lCex` is lower-triangular with positive diagonal and both
+`lCex * lCexᵀ` and `lCexᵀ * lCex` are positive definite, yet `lCexᵀ * lCex ≠ lCex * lCexᵀ`.
 -/
 theorem erratum1_cholesky_transpose_counterexample :
-    (L_cex 0 1 = 0 ∧ 0 < L_cex 0 0 ∧ 0 < L_cex 1 1) ∧
-      (L_cex * L_cexᵀ).PosDef ∧ (L_cexᵀ * L_cex).PosDef ∧
-      L_cexᵀ * L_cex ≠ L_cex * L_cexᵀ := by
-  have hinv : L_cex * !![(1 : ℝ), 0; -1, 1] = 1 := by
+    (lCex 0 1 = 0 ∧ 0 < lCex 0 0 ∧ 0 < lCex 1 1) ∧
+      (lCex * lCexᵀ).PosDef ∧ (lCexᵀ * lCex).PosDef ∧
+      lCexᵀ * lCex ≠ lCex * lCexᵀ := by
+  have hinv : lCex * !![(1 : ℝ), 0; -1, 1] = 1 := by
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [L_cex_def, Matrix.mul_apply, Fin.sum_univ_two]
-  have hinvT : L_cexᵀ * !![(1 : ℝ), -1; 0, 1] = 1 := by
+  have hinvT : lCexᵀ * !![(1 : ℝ), -1; 0, 1] = 1 := by
     ext i j; fin_cases i <;> fin_cases j <;>
       simp [L_cex_def, Matrix.mul_apply, Fin.sum_univ_two]
-  have hinj1 : Function.Injective L_cex.vecMul := fun u v h ↦ by
+  have hinj1 : Function.Injective lCex.vecMul := fun u v h ↦ by
     simpa [Matrix.vecMul_vecMul, hinv] using congr_arg (· ᵥ* !![(1 : ℝ), 0; -1, 1]) h
-  have hinj2 : Function.Injective L_cexᵀ.vecMul := fun u v h ↦ by
+  have hinj2 : Function.Injective lCexᵀ.vecMul := fun u v h ↦ by
     simpa [Matrix.vecMul_vecMul, hinvT] using congr_arg (· ᵥ* !![(1 : ℝ), -1; 0, 1]) h
   refine ⟨by simp [L_cex_def], ?_, ?_, fun h ↦ ?_⟩
   · simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
-      Matrix.PosDef.mul_conjTranspose_self L_cex hinj1
+      Matrix.PosDef.mul_conjTranspose_self lCex hinj1
   · simpa only [Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.transpose_transpose] using
-      Matrix.PosDef.mul_conjTranspose_self L_cexᵀ hinj2
+      Matrix.PosDef.mul_conjTranspose_self lCexᵀ hinj2
   · have h00 := congr_fun (congr_fun h 0) 0
     simp only [L_cex_def, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two,
       Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_fin_one] at h00
     norm_num at h00
 
-/-- **Erratum 1 (Repair)**: `covMat (fun _ ↦ L_cex) () = L_cex * L_cexᵀ` preserves
+/-- **Erratum 1 (Repair)**: `covMat (fun _ ↦ lCex) () = lCex * lCexᵀ` preserves
 `ξ = z(c) + R L(c) Θ`. -/
 theorem erratum1_cholesky_repair (z : Unit → EuclideanSpace ℝ (Fin 2)) :
-    covMat (fun _ : Unit ↦ L_cex) () = L_cex * L_cexᵀ ∧
-      multivariateGaussian (z ()) (covMat (fun _ : Unit ↦ L_cex) ()) =
+    covMat (fun _ : Unit ↦ lCex) () = lCex * lCexᵀ ∧
+      multivariateGaussian (z ()) (covMat (fun _ : Unit ↦ lCex) ()) =
         ((TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin 2))).prod
           (TauCeti.Probability.chiMeasure 2 1)).map
           (fun p : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 × ℝ ↦
-            z () + p.2 • L_cex.toEuclideanLin (p.1 : _)) := by
+            z () + p.2 • lCex.toEuclideanLin (p.1 : _)) := by
   refine ⟨covMat_apply _ (), ?_⟩
   rw [covMat_apply]
   simpa only [Fintype.card_fin, Nat.cast_ofNat] using
-    multivariateGaussian_mul_transpose_eq_map_uniformSphere_chi (z ()) L_cex
+    multivariateGaussian_mul_transpose_eq_map_uniformSphere_chi (z ()) lCex
 
 end Erratum1
 
-/-! ### 2. Erratum 2: Proposition 1 (`\label{prop:econtinua}`) Missing Continuity & Convexity -/
+/-! ### 2. Erratum 2: Proposition 1 Missing Continuity & Convexity -/
 
 section Erratum2
 
@@ -201,34 +201,34 @@ private lemma not_continuousAt_zero_of_const_pos {f : EuclideanSpace ℝ (Fin 1)
     exact tendsto_const_nhds
   exact hc.ne (tendsto_nhds_unique hlimc hlim1)
 
-/-- Discontinuous-in-`x` constraint `g_disc(x, ξ) = if x = 0 then -1 else ‖ξ‖ - 1`. -/
-def g_disc (x ξ : EuclideanSpace ℝ (Fin 1)) : ℝ := if x = 0 then -1 else ‖ξ‖ - 1
+/-- Discontinuous-in-`x` constraint `gDisc(x, ξ) = if x = 0 then -1 else ‖ξ‖ - 1`. -/
+def gDisc (x ξ : EuclideanSpace ℝ (Fin 1)) : ℝ := if x = 0 then -1 else ‖ξ‖ - 1
 
-/-- Evaluation formula for `g_disc`. -/
+/-- Evaluation formula for `gDisc`. -/
 @[simp] theorem g_disc_apply (x ξ : EuclideanSpace ℝ (Fin 1)) :
-    g_disc x ξ = if x = 0 then -1 else ‖ξ‖ - 1 := by rw [g_disc]
+    gDisc x ξ = if x = 0 then -1 else ‖ξ‖ - 1 := by rw [gDisc]
 
 /-- **Erratum 2a (Counterexample — missing `x`-continuity in Proposition 1)**:
-`g_disc` is jointly measurable, convex in `ξ` for all `x`, and `z`-uniform Slater at `0` with
+`gDisc` is jointly measurable, convex in `ξ` for all `x`, and `z`-uniform Slater at `0` with
 bounded parameters, yet `x ↦ e_c(x, v)` jumps from `1` to `(chiMeasure 1 1).real (Icc 0 1) < 1`. -/
 theorem erratum2_discontinuous_counterexample :
     let z : Unit → EuclideanSpace ℝ (Fin 1) := fun _ ↦ 0
     let L : Unit → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
     Measurable z ∧ Measurable L ∧ BoundedMixtureParams z L ∧
-      Measurable (Function.uncurry g_disc) ∧ (∀ x, ConvexOn ℝ Set.univ (g_disc x)) ∧
-      IsUniformSlaterAt (Measure.dirac ()) z g_disc 0 ∧
-      (∀ v : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1, radialProb z L g_disc () 0 v = 1) ∧
+      Measurable (Function.uncurry gDisc) ∧ (∀ x, ConvexOn ℝ Set.univ (gDisc x)) ∧
+      IsUniformSlaterAt (Measure.dirac ()) z gDisc 0 ∧
+      (∀ v : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1, radialProb z L gDisc () 0 v = 1) ∧
       (∀ v : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1, ∀ x ≠ 0,
-        radialProb z L g_disc () x v =
+        radialProb z L gDisc () x v =
           (TauCeti.Probability.chiMeasure 1 1).real (Icc (0 : ℝ) 1)) ∧
       (TauCeti.Probability.chiMeasure 1 1).real (Icc (0 : ℝ) 1) < 1 ∧
       (∀ v : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1,
-        ¬ ContinuousAt (fun x ↦ radialProb z L g_disc () x v) 0) := by
+        ¬ ContinuousAt (fun x ↦ radialProb z L gDisc () x v) 0) := by
   intro z L
-  have hval0 : ∀ v : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1, radialProb z L g_disc () 0 v = 1 :=
+  have hval0 : ∀ v : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1, radialProb z L gDisc () 0 v = 1 :=
     fun v ↦ radialProb_one_eq_one_of_nonpos fun _ _ ↦ by simp [g_disc_apply]
   have hval_ne : ∀ v : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1, ∀ x ≠ 0,
-      radialProb z L g_disc () x v =
+      radialProb z L gDisc () x v =
         (TauCeti.Probability.chiMeasure 1 1).real (Icc (0 : ℝ) 1) := fun v x hx ↦
     radialProb_one_eq_Icc_of_iff fun r hr ↦ by
       rw [g_disc_apply, ite_eq_right_iff.mpr fun h ↦ absurd h hx, norm_ray_unit_one v hr]
@@ -240,44 +240,44 @@ theorem erratum2_discontinuous_counterexample :
       by by_cases hx : x = 0 <;> (simp [z, hx]; norm_num)⟩, hval0, hval_ne,
     chiMeasure_one_Icc_lt_one, fun v ↦ not_continuousAt_zero_of_const_pos (hval0 v)
       chiMeasure_one_Icc_lt_one fun x hx ↦ hval_ne v x fun h0 ↦ by simp [h0] at hx⟩
-  · rw [show Function.uncurry g_disc = fun p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦
+  · rw [show Function.uncurry gDisc = fun p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦
       if p.1 = 0 then (-1 : ℝ) else ‖p.2‖ - 1 by ext ⟨x, ξ⟩; exact g_disc_apply x ξ]
     exact Measurable.ite (isClosed_eq continuous_fst continuous_const).measurableSet
       measurable_const ((continuous_norm.comp continuous_snd).measurable.sub measurable_const)
   · intro x; by_cases hx : x = 0
-    · rw [show g_disc x = fun _ ↦ (-1 : ℝ) by ext ξ; simp [hx]]
+    · rw [show gDisc x = fun _ ↦ (-1 : ℝ) by ext ξ; simp [hx]]
       exact convexOn_const (-1 : ℝ) convex_univ
-    · rw [show g_disc x = fun ξ ↦ ‖ξ‖ + (-1 : ℝ) by ext ξ; simp [hx, sub_eq_add_neg]]
+    · rw [show gDisc x = fun ξ ↦ ‖ξ‖ + (-1 : ℝ) by ext ξ; simp [hx, sub_eq_add_neg]]
       exact convexOn_univ_norm.add (convexOn_const (-1 : ℝ) convex_univ)
 
-/-- Jointly continuous nonconvex constraint `g_ncvx(x, ξ) = min (‖ξ‖ - 1) (x 0)`. -/
-def g_ncvx (x ξ : EuclideanSpace ℝ (Fin 1)) : ℝ := min (‖ξ‖ - 1) (x 0)
+/-- Jointly continuous nonconvex constraint `gNcvx(x, ξ) = min (‖ξ‖ - 1) (x 0)`. -/
+def gNcvx (x ξ : EuclideanSpace ℝ (Fin 1)) : ℝ := min (‖ξ‖ - 1) (x 0)
 
-/-- Evaluation formula for `g_ncvx`. -/
+/-- Evaluation formula for `gNcvx`. -/
 @[simp] theorem g_ncvx_apply (x ξ : EuclideanSpace ℝ (Fin 1)) :
-    g_ncvx x ξ = min (‖ξ‖ - 1) (x 0) := by rw [g_ncvx]
+    gNcvx x ξ = min (‖ξ‖ - 1) (x 0) := by rw [gNcvx]
 
 /-- **Erratum 2b (Counterexample — missing convexity in Proposition 1)**:
-`g_ncvx` is jointly continuous and `z`-uniform Slater at `0`, yet fails convexity in `ξ` at `0` and
+`gNcvx` is jointly continuous and `z`-uniform Slater at `0`, yet fails convexity in `ξ` at `0` and
 has `e_c(0, v) = 1` whereas `e_c(x, v) = (chiMeasure 1 1).real (Icc 0 1) < 1` for `x 0 > 0`. -/
 theorem erratum2_nonconvex_counterexample :
     let z : Unit → EuclideanSpace ℝ (Fin 1) := fun _ ↦ 0
     let L : Unit → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
-    Continuous (Function.uncurry g_ncvx) ∧ ¬ ConvexOn ℝ Set.univ (g_ncvx 0) ∧
-      IsUniformSlaterAt (Measure.dirac ()) z g_ncvx 0 ∧
-      (∀ v : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1, radialProb z L g_ncvx () 0 v = 1) ∧
+    Continuous (Function.uncurry gNcvx) ∧ ¬ ConvexOn ℝ Set.univ (gNcvx 0) ∧
+      IsUniformSlaterAt (Measure.dirac ()) z gNcvx 0 ∧
+      (∀ v : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1, radialProb z L gNcvx () 0 v = 1) ∧
       (∀ v : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1, ∀ x : EuclideanSpace ℝ (Fin 1),
-        0 < x 0 → radialProb z L g_ncvx () x v =
+        0 < x 0 → radialProb z L gNcvx () x v =
           (TauCeti.Probability.chiMeasure 1 1).real (Icc (0 : ℝ) 1)) ∧
       (TauCeti.Probability.chiMeasure 1 1).real (Icc (0 : ℝ) 1) < 1 ∧
       (∀ v : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1,
-        ¬ ContinuousAt (fun x ↦ radialProb z L g_ncvx () x v) 0) := by
+        ¬ ContinuousAt (fun x ↦ radialProb z L gNcvx () x v) 0) := by
   intro z L
-  have hval0 : ∀ v : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1, radialProb z L g_ncvx () 0 v = 1 :=
+  have hval0 : ∀ v : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1, radialProb z L gNcvx () 0 v = 1 :=
     fun v ↦ radialProb_one_eq_one_of_nonpos fun _ _ ↦ by
       simp only [g_ncvx_apply, PiLp.zero_apply]; exact min_le_right _ _
   have hval_pos : ∀ v : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1, ∀ x : EuclideanSpace ℝ (Fin 1),
-      0 < x 0 → radialProb z L g_ncvx () x v =
+      0 < x 0 → radialProb z L gNcvx () x v =
         (TauCeti.Probability.chiMeasure 1 1).real (Icc (0 : ℝ) 1) := fun v x hx ↦
     radialProb_one_eq_Icc_of_iff fun r hr ↦ by
       rw [g_ncvx_apply, norm_ray_unit_one v hr, min_le_iff]
@@ -289,7 +289,7 @@ theorem erratum2_nonconvex_counterexample :
       exact lt_of_le_of_lt (min_le_left _ _) (by norm_num)⟩, hval0, hval_pos,
     chiMeasure_one_Icc_lt_one, fun v ↦ not_continuousAt_zero_of_const_pos (hval0 v)
       chiMeasure_one_Icc_lt_one (hval_pos v)⟩
-  · rw [show Function.uncurry g_ncvx = fun p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦
+  · rw [show Function.uncurry gNcvx = fun p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦
       min (‖p.2‖ - 1) (p.1 0) by ext ⟨x, ξ⟩; exact g_ncvx_apply x ξ]
     exact ((continuous_norm.comp continuous_snd).sub continuous_const).min
       ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).continuous.comp continuous_fst)
@@ -305,16 +305,16 @@ theorem erratum2_nonconvex_counterexample :
 
 end Erratum2
 
-/-! ### 3. Erratum 3: Lemma 1 (`\label{formula_gradient_rho}`) Missing Minus Sign -/
+/-! ### 3. Erratum 3: Lemma 1 (Eq. (16)) Missing Minus Sign -/
 
 section Erratum3
 
-/-- Affine constraint `g_lin(x, ξ) = x₀ + ξ₀ - 1` on `ℝ¹ × ℝ¹` for Erratum 3. -/
-def g_lin (x ξ : EuclideanSpace ℝ (Fin 1)) : ℝ := x 0 + ξ 0 - 1
+/-- Affine constraint `gLin(x, ξ) = x₀ + ξ₀ - 1` on `ℝ¹ × ℝ¹` for Erratum 3. -/
+def gLin (x ξ : EuclideanSpace ℝ (Fin 1)) : ℝ := x 0 + ξ 0 - 1
 
-/-- Evaluation formula for `g_lin`. -/
+/-- Evaluation formula for `gLin`. -/
 @[simp] theorem g_lin_apply (x ξ : EuclideanSpace ℝ (Fin 1)) :
-    g_lin x ξ = x 0 + ξ 0 - 1 := by rw [g_lin]
+    gLin x ξ = x 0 + ξ 0 - 1 := by rw [gLin]
 
 /-- Positive unit direction `1 ∈ S⁰ ⊂ ℝ¹`. -/
 def unitVec1 : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1 :=
@@ -336,36 +336,35 @@ private lemma hasFDerivAt_proj_zero (x₀ : EuclideanSpace ℝ (Fin 1)) :
   exact ((InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin 1)))
     (unitVec1 : EuclideanSpace ℝ (Fin 1))).hasFDerivAt
 
-/-- **Erratum 3 (Counterexample and Repair — missing minus sign in
-`\eqref{formula_gradient_rho}`)**:
-For `g_lin(x, ξ) = x₀ + ξ₀ - 1` at `x₀ = 0, v = 1`, `ρ_c(0, 1) = 1` and `∇_x ρ_c(0, 1) = -1`
+/-- **Erratum 3 (Counterexample and Repair — missing minus sign in Eq. (16))**:
+For `gLin(x, ξ) = x₀ + ξ₀ - 1` at `x₀ = 0, v = 1`, `ρ_c(0, 1) = 1` and `∇_x ρ_c(0, 1) = -1`
 (both directly and via `gradient_radialRadius_toReal_eq`), whereas `+∇_x g / ⟨∇_z g, L v⟩ = +1`. -/
 theorem erratum3_missing_minus_sign_counterexample :
     let z : Unit → EuclideanSpace ℝ (Fin 1) := fun _ ↦ 0
     let L : Unit → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ 1
     let v := unitVec1
-    let r₀ := (radialRadius z L g_lin () 0 v).toReal
-    let grad_x := gradient (fun y ↦ g_lin y (z () + r₀ • (L ()).toEuclideanLin (v : _))) 0
-    let denom := inner ℝ (gradient (g_lin 0) (z () + r₀ • (L ()).toEuclideanLin (v : _)))
+    let r₀ := (radialRadius z L gLin () 0 v).toReal
+    let grad_x := gradient (fun y ↦ gLin y (z () + r₀ • (L ()).toEuclideanLin (v : _))) 0
+    let denom := inner ℝ (gradient (gLin 0) (z () + r₀ • (L ()).toEuclideanLin (v : _)))
       ((L ()).toEuclideanLin (v : _))
-    ContDiff ℝ 1 (Function.uncurry g_lin) ∧ (∀ x, ConvexOn ℝ Set.univ (g_lin x)) ∧
-      IsUniformSlaterAt (Measure.dirac ()) z g_lin 0 ∧ (v, ()) ∈ finDirSet z L g_lin 0 ∧
+    ContDiff ℝ 1 (Function.uncurry gLin) ∧ (∀ x, ConvexOn ℝ Set.univ (gLin x)) ∧
+      IsUniformSlaterAt (Measure.dirac ()) z gLin 0 ∧ (v, ()) ∈ finDirSet z L gLin 0 ∧
       r₀ = 1 ∧
-      gradient (fun x ↦ (radialRadius z L g_lin () x v).toReal) 0 =
+      gradient (fun x ↦ (radialRadius z L gLin () x v).toReal) 0 =
         -(v : EuclideanSpace ℝ (Fin 1)) ∧
-      gradient (fun x ↦ (radialRadius z L g_lin () x v).toReal) 0 = (-denom⁻¹) • grad_x ∧
+      gradient (fun x ↦ (radialRadius z L gLin () x v).toReal) 0 = (-denom⁻¹) • grad_x ∧
       (denom⁻¹) • grad_x = (v : EuclideanSpace ℝ (Fin 1)) ∧
-      gradient (fun x ↦ (radialRadius z L g_lin () x v).toReal) 0 ≠ (denom⁻¹) • grad_x := by
+      gradient (fun x ↦ (radialRadius z L gLin () x v).toReal) 0 ≠ (denom⁻¹) • grad_x := by
   intro z L v r₀ grad_x denom
   have hlin_v : (L ()).toEuclideanLin (v : _) = (v : _) := by ext i; simp [L, Matrix.toEuclideanLin]
-  have hcd : ContDiff ℝ 1 (Function.uncurry g_lin) := by
-    rw [show Function.uncurry g_lin =
+  have hcd : ContDiff ℝ 1 (Function.uncurry gLin) := by
+    rw [show Function.uncurry gLin =
       fun p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦
         EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1) p.1 +
         EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1) p.2 - 1 by ext ⟨x, ξ⟩; exact g_lin_apply x ξ]
     exact (((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).contDiff.comp contDiff_fst).add
       ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).contDiff.comp contDiff_snd)).sub contDiff_const
-  have hcvx : ∀ x, ConvexOn ℝ Set.univ (g_lin x) := fun x ↦
+  have hcvx : ∀ x, ConvexOn ℝ Set.univ (gLin x) := fun x ↦
     ⟨convex_univ, fun ξ₁ _ ξ₂ _ a b _ _ hab ↦ le_of_eq (by
       simp only [g_lin_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
       calc x 0 + (a * ξ₁ 0 + b * ξ₂ 0) - 1
@@ -375,22 +374,22 @@ theorem erratum3_missing_minus_sign_counterexample :
     have h1 : ‖x‖ < 1 / 2 := by simpa only [mem_ball_zero_iff] using hx
     have h2 : |x 0| = ‖x‖ := by rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
     linarith [(abs_lt.mp (by linarith : |x 0| < 1 / 2)).2]
-  have hfin : (v, ()) ∈ finDirSet z L g_lin 0 :=
+  have hfin : (v, ()) ∈ finDirSet z L gLin 0 :=
     (mem_finDirSet_iff).mpr ⟨2, by norm_num, by simp [g_lin_apply, z, hlin_v, v]⟩
   have hrad : ∀ x : EuclideanSpace ℝ (Fin 1), x 0 < 1 →
-      (radialRadius z L g_lin () x v).toReal = 1 - x 0 := fun x hx ↦ by
-    have hset : {r : ℝ | 0 ≤ r ∧ g_lin x (z () + r • (L ()).toEuclideanLin (v : _)) ≤ 0} =
+      (radialRadius z L gLin () x v).toReal = 1 - x 0 := fun x hx ↦ by
+    have hset : {r : ℝ | 0 ≤ r ∧ gLin x (z () + r • (L ()).toEuclideanLin (v : _)) ≤ 0} =
         Icc (0 : ℝ) (1 - x 0) := by
       ext r; simp only [mem_ofPred_eq, mem_Icc, g_lin_apply, z, hlin_v, zero_add, PiLp.smul_apply,
         smul_eq_mul, v, unitVec1_apply_zero, mul_one]
       exact ⟨fun ⟨h1, _⟩ ↦ ⟨h1, by linarith⟩, fun ⟨h1, _⟩ ↦ ⟨h1, by linarith⟩⟩
-    rw [show radialRadius z L g_lin () x v = ENNReal.ofReal (1 - x 0) by
+    rw [show radialRadius z L gLin () x v = ENNReal.ofReal (1 - x 0) by
       rw [radialRadius_apply, hset]
       exact le_antisymm (sSup_le fun _ ⟨_, ⟨_, hr⟩, he⟩ ↦ he ▸ ENNReal.ofReal_le_ofReal hr)
         (le_sSup ⟨1 - x 0, ⟨by linarith, le_rfl⟩, rfl⟩), ENNReal.toReal_ofReal (by linarith)]
-  have hgrad_direct : gradient (fun x ↦ (radialRadius z L g_lin () x v).toReal) 0 =
+  have hgrad_direct : gradient (fun x ↦ (radialRadius z L gLin () x v).toReal) 0 =
       -(v : EuclideanSpace ℝ (Fin 1)) := by
-    have hev : (fun x ↦ (radialRadius z L g_lin () x v).toReal) =ᶠ[𝓝 (0 : EuclideanSpace ℝ (Fin 1))]
+    have hev : (fun x ↦ (radialRadius z L gLin () x v).toReal) =ᶠ[𝓝 (0 : EuclideanSpace ℝ (Fin 1))]
         fun x ↦ 1 - x 0 :=
       Filter.Eventually.mono
         (ball_mem_nhds (0 : EuclideanSpace ℝ (Fin 1)) (by norm_num : (0 : ℝ) < 1 / 2))
@@ -402,13 +401,13 @@ theorem erratum3_missing_minus_sign_counterexample :
   have hunsigned : (denom⁻¹) • grad_x = (v : EuclideanSpace ℝ (Fin 1)) := by
     have hgx : grad_x = (v : EuclideanSpace ℝ (Fin 1)) := by
       dsimp only [grad_x]
-      rw [show (fun y ↦ g_lin y (z () + r₀ • (L ()).toEuclideanLin (v : _))) =
+      rw [show (fun y ↦ gLin y (z () + r₀ • (L ()).toEuclideanLin (v : _))) =
         fun y ↦ y 0 + (z () + r₀ • (L ()).toEuclideanLin (v : _)) 0 - 1 by ext y; simp]
       exact (hasGradientAt_iff_hasFDerivAt.mpr
         (((hasFDerivAt_proj_zero 0).add_const _).sub_const (1 : ℝ))).gradient
-    have hgz : gradient (g_lin 0) (z () + r₀ • (L ()).toEuclideanLin (v : _)) =
+    have hgz : gradient (gLin 0) (z () + r₀ • (L ()).toEuclideanLin (v : _)) =
         (v : EuclideanSpace ℝ (Fin 1)) := by
-      rw [show g_lin 0 = fun ξ ↦ (0 : EuclideanSpace ℝ (Fin 1)) 0 + ξ 0 - 1 by ext ξ; simp]
+      rw [show gLin 0 = fun ξ ↦ (0 : EuclideanSpace ℝ (Fin 1)) 0 + ξ 0 - 1 by ext ξ; simp]
       exact (hasGradientAt_iff_hasFDerivAt.mpr
         (((hasFDerivAt_proj_zero _).const_add _).sub_const (1 : ℝ))).gradient
     have hdenom : denom = 1 := by
@@ -425,7 +424,7 @@ theorem erratum3_missing_minus_sign_counterexample :
 
 end Erratum3
 
-/-! ### 4. Erratum 4: Theorem 3 Claim 2 (`\label{ineqxast}`) Constants `c₀` and `γ₀⁻¹` -/
+/-! ### 4. Erratum 4: Theorem B.1 Claim 2 (Eq. (21)) Constants `c₀` and `γ₀⁻¹` -/
 
 section Erratum4
 
@@ -448,7 +447,7 @@ theorem erratum4_constants_counterexample :
     by norm_num⟩
   rw [htrue, hpaper]; linarith [Real.pi_gt_three]
 
-/-- **Erratum 4b (Repaired Claim 2 inequality `\label{ineqxast}`)**: Using
+/-- **Erratum 4b (Repaired Claim 2 inequality, Eq. (21))**: Using
 `(2^(m/2 - 1) Γ(m/2))⁻¹` and `γ₀⁻¹` yields the valid upper bound on
 `χ_m(r) * (‖∇_x g‖ / |⟨∇_z g, L v⟩|)`. -/
 theorem erratum4_claim2_bound_repair {m : ℕ} [NeZero m] {r γ₀ a b η₀ g_val denom norm_grad_x : ℝ}
@@ -480,10 +479,10 @@ theorem erratum4_claim2_bound_repair {m : ℕ} [NeZero m] {r γ₀ a b η₀ g_v
           Real.exp (b * η₀) * r ^ m * Real.exp (-r ^ 2 / 2) * Real.exp (b * η₀ * r) := by
           rw [hchi, hexp, ← hr_pow]; ring
 
-/-- **Erratum 4c (Counterexample to the printed inequality `\eqref{ineqxast}`)**:
+/-- **Erratum 4c (Counterexample to the printed inequality, Eq. (21))**:
 At `m = 2, r = 1, γ₀ = 1/100, a = 1, b = 1/10, η₀ = 1, g_val = -1/50, denom = 1/50`,
 and `norm_grad_x = 1`, `χ₂(1) * 50 = 50 exp(-1/2)` strictly exceeds the printed bound in
-`\eqref{ineqxast}`, while satisfying `erratum4_claim2_bound_repair`. -/
+Eq. (21), while satisfying `erratum4_claim2_bound_repair`. -/
 theorem erratum4_ineqxast_counterexample :
     let c₀_paper : ℝ := 2 * Real.pi ^ ((2 : ℝ) / 2) / Real.Gamma ((2 : ℝ) / 2)
     let c₀_true : ℝ := ((2 : ℝ) ^ ((2 : ℝ) / 2 - 1) * Real.Gamma ((2 : ℝ) / 2))⁻¹
@@ -519,7 +518,7 @@ theorem erratum4_ineqxast_counterexample :
 
 end Erratum4
 
-/-! ### 5. Erratum 5: Section 5 (`\label{Section_Nume}`) `∇Φ` Prefactor & Global Exp Growth -/
+/-! ### 5. Erratum 5: Section 5 `∇Φ` Prefactor & Global Exp Growth -/
 
 section Erratum5
 
@@ -606,19 +605,19 @@ theorem erratum5_grad_prefactor_counterexample :
     show x 0 = 1 by simp [x], mul_one] at h0
   dsimp only [δ, c] at h0; norm_num at h0; linarith
 
-/-- Section 5 numerical-example constraint `g_num(x, ξ) = ‖ξ‖² - ‖x‖² - 2`. -/
-def g_num {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (ξ : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+/-- Section 5 numerical-example constraint `gNum(x, ξ) = ‖ξ‖² - ‖x‖² - 2`. -/
+def gNum {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (ξ : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ‖ξ‖ ^ 2 - ‖x‖ ^ 2 - 2
 
-/-- Evaluation formula for `g_num`. -/
+/-- Evaluation formula for `gNum`. -/
 @[simp] theorem g_num_apply {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (ξ : EuclideanSpace ℝ (Fin 2)) :
-    g_num x ξ = ‖ξ‖ ^ 2 - ‖x‖ ^ 2 - 2 := by rw [g_num]
+    gNum x ξ = ‖ξ‖ ^ 2 - ‖x‖ ^ 2 - 2 := by rw [gNum]
 
-/-- Partial gradient of `g_num(x, ξ) = ‖ξ‖² - ‖x‖² - 2` with respect to `x`: `∇_x g_num = -2x`. -/
+/-- Partial gradient of `gNum(x, ξ) = ‖ξ‖² - ‖x‖² - 2` with respect to `x`: `∇_x gNum = -2x`. -/
 theorem gradient_g_num {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (ξ : EuclideanSpace ℝ (Fin 2)) :
-    gradient (fun y ↦ g_num y ξ) x = (-2 : ℝ) • x := by
-  have h : HasGradientAt (fun y : EuclideanSpace ℝ (Fin n) ↦ g_num y ξ) ((-2 : ℝ) • x) x := by
-    rw [show (fun y : EuclideanSpace ℝ (Fin n) ↦ g_num y ξ) = fun y ↦ ‖ξ‖ ^ 2 - ‖y‖ ^ 2 - 2 by
+    gradient (fun y ↦ gNum y ξ) x = (-2 : ℝ) • x := by
+  have h : HasGradientAt (fun y : EuclideanSpace ℝ (Fin n) ↦ gNum y ξ) ((-2 : ℝ) • x) x := by
+    rw [show (fun y : EuclideanSpace ℝ (Fin n) ↦ gNum y ξ) = fun y ↦ ‖ξ‖ ^ 2 - ‖y‖ ^ 2 - 2 by
       ext y; exact g_num_apply y ξ]
     exact hasGradientAt_iff_hasFDerivAt.mpr (by
       simpa only [neg_smul, map_neg] using
@@ -638,15 +637,15 @@ theorem erratum5_global_exp_growth_counterexample :
   have hnorm_x : ‖x‖ = 3 := by rw [EuclideanSpace.norm_eq]; simp [x, Fin.sum_univ_two]
   have hnorm_grad :
       ‖gradient (fun y : EuclideanSpace ℝ (Fin 2) ↦ ‖ξ‖ ^ 2 - ‖y‖ ^ 2 - 2) x‖ = 6 := by
-    rw [show (fun y : EuclideanSpace ℝ (Fin 2) ↦ ‖ξ‖ ^ 2 - ‖y‖ ^ 2 - 2) = fun y ↦ g_num y ξ by
+    rw [show (fun y : EuclideanSpace ℝ (Fin 2) ↦ ‖ξ‖ ^ 2 - ‖y‖ ^ 2 - 2) = fun y ↦ gNum y ξ by
       ext y; exact (g_num_apply y ξ).symm, gradient_g_num, norm_smul, hnorm_x]
     norm_num
   refine ⟨hnorm_x, hnorm_grad, ?_⟩; rw [hnorm_grad]; simp [ξ]; norm_num
 
 /-- **Erratum 5d (Repair — local exponential growth `HasExpGrowthAt`)**:
-`g_num(x, ξ) = ‖ξ‖² - ‖x‖² - 2` satisfies `HasExpGrowthAt` at every `x̄ ∈ ℝ^n`. -/
+`gNum(x, ξ) = ‖ξ‖² - ‖x‖² - 2` satisfies `HasExpGrowthAt` at every `x̄ ∈ ℝ^n`. -/
 theorem erratum5_local_exp_growth_repair {n : ℕ} (xBar : EuclideanSpace ℝ (Fin n)) :
-    HasExpGrowthAt (g_num (n := n)) xBar := by
+    HasExpGrowthAt (gNum (n := n)) xBar := by
   rw [hasExpGrowthAt_iff]
   refine ⟨1, one_pos, 2 * (‖xBar‖ + 1), by positivity, 1, one_pos, fun x hx ξ ↦ ?_⟩
   rw [gradient_g_num, norm_smul, Real.norm_eq_abs, show |(-2 : ℝ)| = 2 by norm_num]

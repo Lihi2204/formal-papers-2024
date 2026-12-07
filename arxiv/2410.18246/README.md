@@ -1,5 +1,7 @@
 # Maintenance Optimization for Asset Networks with Unknown Degradation Parameters
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source version: `arXiv:2410.18246v3` (2026-04-20 revision), *Maintenance Optimization for Asset Networks with Unknown Degradation Parameters* by Peter Verleijsdonk, Collin Drent, Stella Kapodistria, and Willem van Jaarsveld.

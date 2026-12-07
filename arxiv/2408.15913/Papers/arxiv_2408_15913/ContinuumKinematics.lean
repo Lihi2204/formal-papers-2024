@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ondrej Maxian, Aleksandar Donev, "A
    simulation platform for slender, semiflexible, and inextensible fibers with Brownian
    hydrodynamics and steric repulsion", arXiv:2408.15913 (v2; initial submission v1),
-   https://arxiv.org/abs/2408.15913v2.
+   https://arxiv.org/abs/2408.15913v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -70,7 +70,7 @@ Euler-beam line tension, and continuum saddle-point dynamics of slender semiflex
 
 ## Formalization notes
 
-* In Section 2.1.1 (`\label{eq:Powerz}`, line 265, and line 273 of `arXiv:2408.15913v2`),
+* In Section 2.1.1 (`\label{eq:Powerz}`, line 265, and line 273 of `arXiv:2408.15913v3`),
   substituting `\label{eq:Kdef}` into `\label{eq:Vwork}` replaces the midpoint lower integration
   limit $L/2$ with $0$, giving $(\mathcal{K}^* \lambda)_1(s) = \tau(s) \times \int_s^L \lambda$ on
   $[0, L]$. For `\label{eq:Kdef}`, the true $L^2$ adjoint has rotational component

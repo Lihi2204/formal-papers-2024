@@ -49,7 +49,7 @@ Corresponds to `Chapter4/ch4-cyclicouprocess.tex`
   `multiSensorSecondRegimeLimitLiteral_counterexample` at `N = 3, L = 1, p = 1, b_p = -1, d = 1`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -79,7 +79,7 @@ theorem multiSensorTridiagMode_def (N L : ℕ) (k : Fin (L + 1)) :
         Complex.I ^ ((j : ℕ) - (N - L - 1) + 1) *
           (Real.sin (((j : ℕ) - (N - L - 1) + 1 : ℕ) * (((k : ℕ) + 1 : ℕ) : ℝ) *
             Real.pi / (L + 2)) : ℂ)
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp, grind =]
 theorem multiSensorTridiagMode_apply (N L : ℕ) (k : Fin (L + 1)) (j : Fin N) :
@@ -88,7 +88,7 @@ theorem multiSensorTridiagMode_apply (N L : ℕ) (k : Fin (L + 1)) (j : Fin N) :
         Complex.I ^ ((j : ℕ) - (N - L - 1) + 1) *
           (Real.sin (((j : ℕ) - (N - L - 1) + 1 : ℕ) * (((k : ℕ) + 1 : ℕ) : ℝ) *
             Real.pi / (L + 2)) : ℂ)
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Normalization denominator `√(∑_{r=0}^L sin²((r+1)(k+1)π / (L+2)))` in Theorem 4.12. -/
 def multiSensorTridiagNorm (L : ℕ) (k : Fin (L + 1)) : ℝ :=
@@ -100,7 +100,7 @@ theorem multiSensorTridiagNorm_def (L : ℕ) (k : Fin (L + 1)) :
     multiSensorTridiagNorm L k =
       Real.sqrt (∑ r : Fin (L + 1),
         Real.sin ((((r : ℕ) + 1 : ℕ) : ℝ) * (((k : ℕ) + 1 : ℕ) : ℝ) *
-          Real.pi / (L + 2)) ^ 2) := rfl
+          Real.pi / (L + 2)) ^ 2) := by rfl
 
 /-- `multiSensorTridiagNorm L k` is strictly positive for all `k : Fin (L + 1)`. -/
 theorem multiSensorTridiagNorm_pos (L : ℕ) (k : Fin (L + 1)) :
@@ -127,12 +127,12 @@ def multiSensorFirstRegimeLeadingVec (N L : ℕ) : EuclideanSpace ℂ (Fin N) :=
 theorem multiSensorFirstRegimeLeadingVec_def (N L : ℕ) :
     multiSensorFirstRegimeLeadingVec N L =
       WithLp.toLp 2 fun j : Fin N ↦
-        ((multiSensorTridiagNorm L 0)⁻¹ : ℂ) * multiSensorTridiagMode N L 0 j := rfl
+        ((multiSensorTridiagNorm L 0)⁻¹ : ℂ) * multiSensorTridiagMode N L 0 j := by rfl
 
 @[simp, grind =]
 theorem multiSensorFirstRegimeLeadingVec_apply (N L : ℕ) (j : Fin N) :
     multiSensorFirstRegimeLeadingVec N L j =
-      ((multiSensorTridiagNorm L 0)⁻¹ : ℂ) * multiSensorTridiagMode N L 0 j := rfl
+      ((multiSensorTridiagNorm L 0)⁻¹ : ℂ) * multiSensorTridiagMode N L 0 j := by rfl
 
 private lemma norm_tridiagMode_eq (N L : ℕ) (hLN : L < N) (k : Fin (L + 1)) :
     ‖WithLp.toLp 2 (multiSensorTridiagMode N L k)‖ = multiSensorTridiagNorm L k := by
@@ -673,7 +673,7 @@ theorem multiSensorSecondRegimeLimit_def (N L : ℕ) [NeZero N] (p : Fin N) (d :
            else ((fourierRoot N m ^ (p : ℕ) - fourierRoot N n ^ (p : ℕ)) *
                fourierRoot N (m + n) ^ ((ℓ : ℕ) + 1)) /
              (fourierRoot N m ^ (p : ℕ) + fourierRoot N n ^ (p : ℕ) - 2)) •
-            Matrix.vecMulVec (circulantMode N m) (circulantMode N n) := rfl
+            Matrix.vecMulVec (circulantMode N m) (circulantMode N n) := by rfl
 
 private lemma norm_fourierRoot (N : ℕ) (n : Fin N) : ‖fourierRoot N n‖ = 1 := by
   rw [fourierRoot_def, show 2 * Real.pi * Complex.I * (n : ℕ) / N =
@@ -833,7 +833,7 @@ theorem multiSensorSecondRegimeLimitLiteral_def (N L : ℕ) [NeZero N] (p : Fin 
            else ((fourierRoot N m ^ (p : ℕ) - fourierRoot N n ^ (p : ℕ)) *
                fourierRoot N (m + n) ^ (-(ℓ : ℤ))) /
              (fourierRoot N m ^ (p : ℕ) + fourierRoot N n ^ (p : ℕ) - 2)) •
-            Matrix.vecMulVec (circulantMode N m) (circulantMode N n) := rfl
+            Matrix.vecMulVec (circulantMode N m) (circulantMode N n) := by rfl
 
 /-- Counterexample to literal eq. (4.54) (`arXiv:2409.12102v1`, line 734): for `N = 3`, `L = 1`,
 `p = 1`, `b_p = -1`, `d = 1`, and `S = multiSensorVolatility 3 1 1`, the true limit matrix has
@@ -887,7 +887,7 @@ theorem multiSensorSecondRegimeLimitLiteral_counterexample :
     have h12 : (1 : Fin 3) + 2 = 0 := by decide
     have h21 : (2 : Fin 3) + 1 = 0 := by decide
     have h2ne0 : (2 : Fin 3) ≠ 0 := by decide
-    have hω1 : fourierRoot 3 1 = ω := rfl
+    have hω1 : fourierRoot 3 1 = ω := by rfl
     simp only [Fin.sum_univ_three, circulantMode_apply, Fin.val_zero, Fin.val_one, Nat.cast_ofNat,
       pow_zero, pow_one, mul_one, fourierRoot_zero, hω1, hω2, zero_add, add_zero, h12, h21,
       one_pow, true_and, and_true, and_self, one_ne_zero, h2ne0, ite_true, ite_false,
@@ -990,9 +990,27 @@ theorem multiSensorSecondRegimeEigenvectorConjecture_def (N L : ℕ) [NeZero N] 
         (∀ j k : Fin N, N - L ≤ (j : ℕ) → j < k → Complex.arg (v k) < Complex.arg (v j)) ∧
         (∀ j : Fin N, (hj : (j : ℕ) < N - L) → ‖v j‖ < ‖v ⟨(j : ℕ) + 1, by omega⟩‖) ∧
         (∀ j : Fin N, N - L ≤ (j : ℕ) → (hj : (j : ℕ) + 1 < N) →
-          ‖v ⟨(j : ℕ) + 1, hj⟩‖ < ‖v j‖)) := Iff.rfl
+          ‖v ⟨(j : ℕ) + 1, hj⟩‖ < ‖v j‖)) := by exact Iff.rfl
 
-attribute [simp, grind =] multiSensorSecondRegimeEigenvectorConjecture_def
+/-- **Refutation of the literal modulus inequality in Conjecture 4.5** (`arXiv:2409.12102v1`,
+`Chapter4/ch4-cyclicouprocess.tex:747`): the compiled thesis writes
+`|v_{1,ℓ}(A)| < |v_{1,ℓ+1}(A)|` for `1 ≤ ℓ ≤ N - L` and `|v_{1,ℓ}(A)| > |v_{1,ℓ+1}(A)|` for
+`N - L ≤ ℓ < N - 1`. Whenever `2 ≤ L < N`, the index `ℓ = N - L` (0-indexed `j = N - L - 1`)
+belongs to both ranges, making the literal conjunction contradictory for every vector `v`. -/
+theorem multiSensorSecondRegimeEigenvectorConjectureLiteral_false {N L : ℕ}
+    (hL2 : 2 ≤ L) (hLN : L < N) (v : Fin N → ℂ) :
+    ¬ ((∀ ℓ : ℕ, 1 ≤ ℓ → ℓ ≤ N - L →
+          (h1 : ℓ - 1 < N) → (h2 : ℓ < N) →
+          ‖v ⟨ℓ - 1, h1⟩‖ < ‖v ⟨ℓ, h2⟩‖) ∧
+        (∀ ℓ : ℕ, N - L ≤ ℓ → ℓ < N - 1 →
+          (h1 : ℓ - 1 < N) → (h2 : ℓ < N) →
+          ‖v ⟨ℓ, h2⟩‖ < ‖v ⟨ℓ - 1, h1⟩‖)) := by
+  rintro ⟨hinc, hdec⟩
+  have h1 : ‖v ⟨N - L - 1, by omega⟩‖ < ‖v ⟨N - L, by omega⟩‖ :=
+    hinc (N - L) (by omega) le_rfl (by omega) (by omega)
+  have h2 : ‖v ⟨N - L, by omega⟩‖ < ‖v ⟨N - L - 1, by omega⟩‖ :=
+    hdec (N - L) le_rfl (by omega) (by omega) (by omega)
+  linarith
 
 end SecondRegime
 

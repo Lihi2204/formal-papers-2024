@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2405_17091.MultiLeafFan
 public import Papers.arxiv_2405_17091.OrbifoldEquivalence
 
 import Mathlib.Tactic.FinCases
@@ -18,14 +19,14 @@ import TauCeti.Algebra.MvPolynomial.PDeriv
 /-!
 # Iterated $(\mathbb{Z}/2\mathbb{Z})^k$ Gluing Equivalence and Example L865
 
-Formalization of Remark L966–968 (Section 7) and Example L865–886 (Section 6.2) of Anton Rarovskii,
-*Non-invertible quasihomogeneous singularities and their Landau--Ginzburg orbifolds*
-(`arXiv:2405.17091v2`, updated 2025-07-18).
+Formalization of Remark 31 (Section 7, lines 966–968) and Example 27 (Section 6.2, lines 865–886)
+of Anton Rarovskii, *Non-invertible quasihomogeneous singularities and their Landau--Ginzburg
+orbifolds* (`arXiv:2405.17091v2`, updated 2025-07-18).
 
 ## Main declarations and source correspondence
 
-- Section 7 iterated gluing (Remark L966–968): `multiDoubleExponents`, `multiHalveCoord`,
-  `iteratedIsolatedQuadPoly`, `iteratedGluedPoly`, `iteratedStepPoly`,
+- Section 7 iterated gluing (Remark 31, lines 966–968): `multiDoubleExponents`,
+  `multiHalveCoord`, `iteratedIsolatedQuadPoly`, `iteratedGluedPoly`, `iteratedStepPoly`,
   `iterated_gluing_orbifold_equivalence`.
 - Section 6.2 Example (lines 865–886) and erratum check: `example865Map`, `example865Exponents`,
   `example865Add`, `example865PreGlued`, `example865Glued`, `example865PreGlued_eq`,
@@ -35,8 +36,8 @@ Formalization of Remark L966–968 (Section 7) and Example L865–886 (Section 6
 ## Axioms and external dependencies
 
 `iterated_gluing_orbifold_equivalence` and `example865_orbifold_equivalence` invoke
-`a1_crepant_orbifold_equivalence` and `orbifold_equivalence_gluedPoly` (which use the allowlisted
-published theorem
+`crepant_orbifold_equivalence`, `a1_crepant_orbifold_equivalence`, and
+`orbifold_equivalence_gluedPoly` (which use the allowlisted published theorem
 `RingTheory.MatrixFactorization.baranovskyPecharich_ionov_crepant_orbifold_equivalence`). The
 weights, origin non-degeneracy proofs, and the erratum verification are proved under standard Lean
 axioms.
@@ -55,19 +56,13 @@ namespace Papers.arxiv_2405_17091
 
 open MvPolynomial RingTheory.MatrixFactorization CategoryTheory CategoryTheory.Idempotents
 
-/-! ### 1. Section 7 (Remark L966–968): Iterated $(\mathbb{Z}/2\mathbb{Z})^k$ Gluing Equivalence -/
+/-! ### 1. Section 7 (Remark 31, lines 966–968): Iterated $(\mathbb{Z}/2\mathbb{Z})^k$ Gluing -/
 
 section IteratedGluing
 
 /-- Multi-leaf doubled exponents: doubles `a₀ (t r)` for every `r : Fin k`. -/
 def multiDoubleExponents {n k : ℕ} (a₀ : Fin n → ℕ) (t : Fin k → Fin n) : Fin n → ℕ :=
   fun j ↦ if j ∈ Finset.univ.image t then 2 * a₀ j else a₀ j
-
-/-- Multi-coordinate halving over all leaves `t 0, ..., t (k - 1)` simultaneously. -/
-noncomputable def multiHalveCoord {R : Type*} [CommSemiring R] {n : ℕ} :
-    ∀ {k : ℕ} (_t : Fin k → Fin n), MvPolynomial (Fin n) R → MvPolynomial (Fin n) R
-  | 0, _, p => p
-  | _ + 1, t, p => halveCoord (t (Fin.last _)) (multiHalveCoord (t ∘ Fin.castSucc) p)
 
 /-- Iterated pre-glued potential on `Fin (n + k)` with $k$ isolated quadratic variables. -/
 noncomputable def iteratedIsolatedQuadPoly {n k : ℕ} (κ₀ : Fin n → Fin n) (a₀ : Fin n → ℕ)
@@ -213,9 +208,9 @@ private lemma chartPullback_a1_rename_even {a b : ℕ} (hab : a = b) (e : Fin b 
 private lemma partialHalve_eq_multiHalveCoord {R : Type*} [CommSemiring R] {n : ℕ} :
     ∀ {k : ℕ} (t : Fin k → Fin n) (p : MvPolynomial (Fin n) R),
       partialHalve t p k le_rfl = multiHalveCoord t p
-  | 0, _, _ => rfl
+  | 0, t, p => (multiHalveCoord_zero t p).symm
   | k + 1, t, p => by
-    simp only [partialHalve, multiHalveCoord]; congr 1
+    rw [partialHalve, multiHalveCoord_succ]; congr 1
     have haux : ∀ (m : ℕ) (hm : m ≤ k),
         partialHalve t p m (Nat.le_succ_of_le hm) = partialHalve (t ∘ Fin.castSucc) p m hm := by
       intro m; induction m with
@@ -677,11 +672,14 @@ private lemma partialGlued_step_aux {n k : ℕ} {κ₀ : Fin n → Fin n}
     · exact hequiv_m r hrm
     · have hreq : r = r₀ := Fin.ext (by dsimp [r₀]; omega); subst hreq; exact hequiv_step
 
-/-- **Remark L966–968** (iterated $(\mathbb{Z}/2\mathbb{Z})^k$ gluing equivalence): starting from a
-loop-with-branches choice map $\kappa_0$ and $k$ distinct leaves $t_0, \dots, t_{k-1} \in
-T_{\kappa_0}$ with even exponents in $f_{\kappa_0} + f_{\mathrm{add}}$, adjoining $k$ isolated
-quadratic terms yields a chain of $k$ elementary $\mathbb{Z}/2\mathbb{Z}$ crepant orbifold
-equivalences terminating at `iteratedGluedPoly κ₀ a₀ t fAdd₀` on `gluePoints κ₀ t`. -/
+/-- **Remark 31** (`main.tex`, lines 966–968, iterated $(\mathbb{Z}/2\mathbb{Z})^k$ gluing
+equivalence): starting from a loop-with-branches choice map $\kappa_0$ and $k$ distinct leaves
+$t_0, \dots, t_{k-1} \in T_{\kappa_0}$ with even exponents in $f_{\kappa_0} + f_{\mathrm{add}}$,
+adjoining $k$ isolated quadratic terms yields both:
+1. the sequential chain of $k$ elementary $\mathbb{Z}/2\mathbb{Z}$ crepant orbifold equivalences
+   terminating at `iteratedGluedPoly κ₀ a₀ t fAdd₀` on `gluePoints κ₀ t`, and
+2. the single composed $(\mathbb{Z}/2\mathbb{Z})^k$ crepant orbifold equivalence
+   `Karoubi (HMF(f_k)) ≃ Karoubi (HMF^{(ℤ/2ℤ)^k}(f_0))`. -/
 theorem iterated_gluing_orbifold_equivalence {n k : ℕ} {κ₀ : Fin n → Fin n}
     (hloop : IsLoopWithBranches κ₀) {t : Fin k → Fin n} (ht_inj : Function.Injective t)
     (ht_leaves : ∀ r, t r ∈ leaves κ₀) {a₀ : Fin n → ℕ} (ha₀ : ValidChoiceExponents κ₀ a₀)
@@ -696,14 +694,21 @@ theorem iterated_gluing_orbifold_equivalence {n k : ℕ} {κ₀ : Fin n → Fin 
     iteratedStepPoly κ₀ a₀ t fAdd₀ k le_rfl = iteratedGluedPoly κ₀ a₀ t fAdd₀ ∧
     (iteratedGluedPoly κ₀ a₀ t fAdd₀).IsNonDegenerateAtOrigin ∧
     IsLoopWithBranches (gluePoints κ₀ t) ∧
-    ∀ r : Fin k,
+    (∀ r : Fin k,
       Nonempty (CategoryTheory.Equivalence
         (Karoubi (TauCeti.MatrixFactorization.HomotopyCategory
           (S := MvPolynomial (Fin (n + k)) ℂ)
           (w := iteratedStepPoly κ₀ a₀ t fAdd₀ (r.val + 1) r.isLt)))
         (Karoubi (EquivariantMatrixFactorization.HomotopyCategory
           (diagRescaleAction (a1SignAction (Fin.castAdd k (t r)) (Fin.natAdd n r)))
-          (iteratedStepPoly κ₀ a₀ t fAdd₀ r.val (Nat.le_of_lt r.isLt))))) := by
+          (iteratedStepPoly κ₀ a₀ t fAdd₀ r.val (Nat.le_of_lt r.isLt)))))) ∧
+    Nonempty (CategoryTheory.Equivalence
+      (Karoubi (TauCeti.MatrixFactorization.HomotopyCategory
+        (S := MvPolynomial (Fin (n + k)) ℂ)
+        (w := iteratedGluedPoly κ₀ a₀ t fAdd₀)))
+      (Karoubi (EquivariantMatrixFactorization.HomotopyCategory
+        (diagRescaleAction (multiLeafQuadSignAction t))
+        (iteratedIsolatedQuadPoly κ₀ a₀ t fAdd₀)))) := by
   obtain ⟨hnd_k, _, hequiv_k⟩ :=
     partialGlued_step_aux ht_inj ht_leaves ha₀ hAdd_even hAdd_wt hnd k le_rfl
   have hinit : iteratedStepPoly κ₀ a₀ t fAdd₀ 0 (Nat.zero_le k) =
@@ -711,24 +716,245 @@ theorem iterated_gluing_orbifold_equivalence {n k : ℕ} {κ₀ : Fin n → Fin 
     have hexp0 : (fun j ↦ if ∃ s : Fin k, t s = j then 2 * a₀ j else a₀ j) =
         multiDoubleExponents a₀ t := funext fun j ↦ by simp [multiDoubleExponents]
     simp [iteratedStepPoly, iteratedIsolatedQuadPoly, partialHalve, hexp0]
+  have hglued_sum : unitChoicePoly ℂ (gluePoints κ₀ t) (Fin.addCases a₀ (fun _ : Fin k ↦ 2)) =
+      rename (Fin.castAdd k) (unitChoicePoly ℂ κ₀ a₀) +
+        ∑ r : Fin k, (X (Fin.natAdd n r) : MvPolynomial (Fin (n + k)) ℂ) ^ 2 *
+          X (Fin.castAdd k (t r)) := by
+    rw [unitChoicePoly_eq_sum, Fin.sum_univ_add, unitChoicePoly_eq_sum, map_sum]
+    exact congrArg₂ (· + ·)
+      (Finset.sum_congr rfl fun j _ ↦ by simp [Fin.addCases_left, gluePoints_castAdd])
+      (Finset.sum_congr rfl fun r _ ↦ by simp [Fin.addCases_right, gluePoints_natAdd])
   have hterm : iteratedStepPoly κ₀ a₀ t fAdd₀ k le_rfl = iteratedGluedPoly κ₀ a₀ t fAdd₀ := by
     rw [iteratedStepPoly, iteratedGluedPoly, partialHalve_eq_multiHalveCoord]
     have hexpk : (fun j : Fin n ↦ if ∃ s : Fin k, k ≤ s.val ∧ t s = j then 2 * a₀ j else a₀ j) =
         a₀ := funext fun j ↦ ite_eq_right_iff.mpr fun ⟨s, hs, _⟩ ↦ absurd hs (not_le_of_gt s.isLt)
-    rw [hexpk, map_add]
-    have hglued : unitChoicePoly ℂ (gluePoints κ₀ t) (Fin.addCases a₀ (fun _ : Fin k ↦ 2)) =
-        rename (Fin.castAdd k) (unitChoicePoly ℂ κ₀ a₀) +
-          ∑ r : Fin k, if r.val < k
-            then (X (Fin.natAdd n r) : MvPolynomial (Fin (n + k)) ℂ) ^ 2 * X (Fin.castAdd k (t r))
-            else X (Fin.natAdd n r) ^ 2 := by
-      rw [unitChoicePoly_eq_sum, Fin.sum_univ_add, unitChoicePoly_eq_sum, map_sum]
-      refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun j _ ↦ by
-          simp [Fin.addCases_left, gluePoints_castAdd])
-        (Finset.sum_congr rfl fun r _ ↦ by
-          rw [ite_eq_left_iff.mpr (fun h ↦ (h r.isLt).elim), Fin.addCases_right, gluePoints_natAdd])
-    rw [hglued]; ring
-  exact ⟨hinit, hterm, hterm ▸ hnd_k, (isLoopWithBranches_gluePoints_iff κ₀ t).mpr hloop,
-    fun r ↦ hequiv_k r r.isLt⟩
+    have hsum_ite : (∑ r : Fin k, if r.val < k
+          then (X (Fin.natAdd n r) : MvPolynomial (Fin (n + k)) ℂ) ^ 2 * X (Fin.castAdd k (t r))
+          else X (Fin.natAdd n r) ^ 2) =
+        ∑ r : Fin k, (X (Fin.natAdd n r) : MvPolynomial (Fin (n + k)) ℂ) ^ 2 *
+          X (Fin.castAdd k (t r)) :=
+      Finset.sum_congr rfl fun r _ ↦ ite_eq_left_iff.mpr fun h ↦ absurd r.isLt h
+    rw [hexpk, map_add, hsum_ite, hglued_sum]; ring
+  have hnd_glued : (iteratedGluedPoly κ₀ a₀ t fAdd₀).IsNonDegenerateAtOrigin := hterm ▸ hnd_k
+  let f₀ := unitChoicePoly ℂ κ₀ (multiDoubleExponents a₀ t) + fAdd₀
+  have ha_dbl : ValidChoiceExponents κ₀ (multiDoubleExponents a₀ t) :=
+    validChoiceExponents_iff.mpr fun j ↦ by
+      dsimp only [multiDoubleExponents]; split_ifs
+      · have := ha₀.one_le j; omega
+      · exact validChoiceExponents_iff.mp ha₀ j
+  have heven_f₀ : ∀ r : Fin k, ∀ d ∈ f₀.support, Even (d (t r)) := fun r d hd ↦ by
+    rcases Finset.mem_union.mp (support_add hd) with h1 | h2
+    · let a' : Fin n → ℕ := fun j ↦ if j = t r then a₀ j else multiDoubleExponents a₀ t j
+      have hupd : Function.update a' (t r) (2 * a' (t r)) = multiDoubleExponents a₀ t := by
+        funext j; by_cases hj : j = t r <;> simp [a', hj, multiDoubleExponents]
+      exact even_leaf_support_unitChoicePoly (ht_leaves r) a' (hupd ▸ h1)
+    · exact hAdd_even r d h2
+  have hwt_f₀ :
+      let q := Matrix.rationalWeight (choiceExponentMatrix κ₀ (multiDoubleExponents a₀ t))
+      ∀ d ∈ f₀.support, ∑ j : Fin n, (d j : ℚ) * q j = 1 := fun d hd ↦ by
+    rcases Finset.mem_union.mp (support_add hd) with h1 | h2
+    · rw [unitChoicePoly_def] at h1
+      obtain ⟨i, rfl⟩ := (mem_choiceSupport_iff _ _ _).mp
+        (support_choicePoly_subset κ₀ (multiDoubleExponents a₀ t) (fun _ : Fin n ↦ (1 : ℂ)) h1)
+      simpa [choiceExponentMatrix_apply] using
+        (isNonsingularExponent_choiceExponentMatrix κ₀ ha_dbl).sum_mul_rationalWeight i
+    · exact hAdd_wt d h2
+  have hno_sq : ∀ r : Fin k, f₀.coeff (Finsupp.single (t r) 2) = 0 := fun r ↦ by
+    refine coeff_single_two_eq_zero_of_weighted_sum_eq_one hwt_f₀
+      (rationalWeight_choiceExponentMatrix_lt_half κ₀ ha_dbl ?_)
+    dsimp only [multiDoubleExponents]
+    rw [ite_eq_left_iff.mpr fun h ↦ (h (Finset.mem_image_of_mem t (Finset.mem_univ r))).elim]
+    have := ha₀.one_le (t r); omega
+  have hf_zero : eval 0 (iteratedIsolatedQuadPoly κ₀ a₀ t fAdd₀) = 0 := by
+    rw [iteratedIsolatedQuadPoly, map_add, eval_rename,
+      show ((0 : Fin (n + k) → ℂ) ∘ Fin.castAdd k) = 0 from rfl,
+      eval_zero_eq_zero_of_weighted_sum_eq_one hwt_f₀, zero_add, eval_sum]
+    exact Finset.sum_eq_zero fun r _ ↦ by simp
+  have hhalve_unit :
+      multiHalveCoord t (unitChoicePoly ℂ κ₀ (multiDoubleExponents a₀ t)) =
+        unitChoicePoly ℂ κ₀ a₀ := by
+    rw [← partialHalve_eq_multiHalveCoord]
+    have haux : ∀ (m : ℕ) (hm : m ≤ k),
+        partialHalve t (unitChoicePoly ℂ κ₀ (multiDoubleExponents a₀ t)) m hm =
+          unitChoicePoly ℂ κ₀
+            (fun j ↦ if ∃ s : Fin k, m ≤ s.val ∧ t s = j then 2 * a₀ j else a₀ j) := by
+      intro m; induction m with
+      | zero => intro hm; simp only [partialHalve]; congr 1; funext j; simp [multiDoubleExponents]
+      | succ m ih =>
+        intro hm
+        rw [partialHalve, ih (Nat.le_of_succ_le hm)]
+        have hExp := partialDoubleExponents_succ a₀ t ht_inj m hm
+        dsimp only at hExp
+        rw [hExp, halveCoord_unitChoicePoly_leaf (ht_leaves ⟨m, hm⟩)]
+    have hk_exp : (fun j : Fin n ↦ if ∃ s : Fin k, k ≤ s.val ∧ t s = j then 2 * a₀ j else a₀ j) =
+        a₀ := funext fun j ↦ ite_eq_right_iff.mpr fun ⟨s, hs, _⟩ ↦ absurd hs (not_le_of_gt s.isLt)
+    rw [haux k le_rfl, hk_exp]
+  have hchart0 :
+      (multiLeafQuadFan t ht_inj).chartPullback 0 (iteratedIsolatedQuadPoly κ₀ a₀ t fAdd₀) =
+        iteratedGluedPoly κ₀ a₀ t fAdd₀ := by
+    change (multiLeafQuadFan t ht_inj).chartPullback 0
+        (rename (Fin.castAdd k) f₀ + ∑ r : Fin k, X (Fin.natAdd n r) ^ 2) = _
+    rw [chartPullback_zero_multiLeafQuadFan_rename_add_sum_sq ht_inj heven_f₀,
+      show f₀ = unitChoicePoly ℂ κ₀ (multiDoubleExponents a₀ t) + fAdd₀ from rfl,
+      multiHalveCoord_add, hhalve_unit, map_add, iteratedGluedPoly, hglued_sum]
+    ring
+  have hequiv_full := crepant_orbifold_equivalence (multiLeafQuadSignAction t)
+    (multiLeafQuadSignAction_injective t) (multiLeafQuadSignAction_det_eq_one t)
+    (multiLeafQuadFan t ht_inj) (iteratedIsolatedQuadPoly κ₀ a₀ t fAdd₀)
+    (rescale_multiLeafQuadSignAction_rename_add_sum_sq t heven_f₀) hf_zero hnd 0
+    (by rwa [hchart0])
+    (fun α hα x ↦ chartPullback_nonzero_multiLeafQuadFan_no_critical_points ht_inj heven_f₀
+      hno_sq hnd hα x)
+  rw [hchart0] at hequiv_full
+  exact ⟨hinit, hterm, hnd_glued, (isLoopWithBranches_gluePoints_iff κ₀ t).mpr hloop,
+    fun r ↦ hequiv_k r r.isLt, hequiv_full⟩
+
+private def k2Map : Fin 3 → Fin 3 := ![0, 0, 0]
+private def k2Exp : Fin 3 → ℕ := ![2, 2, 4]
+private def k2Leaves : Fin 2 → Fin 3 := ![1, 2]
+private noncomputable def k2Add : MvPolynomial (Fin 3) ℂ := X 1 ^ 4 * X 2 ^ 4
+
+private lemma k2_isLoop : IsLoopWithBranches k2Map := by
+  rw [isLoopWithBranches_iff]
+  intro i j; rw [sameComponent_iff]; fin_cases i <;> fin_cases j <;>
+    first | exact ⟨0, 0, rfl⟩ | exact ⟨0, 1, rfl⟩ | exact ⟨1, 0, rfl⟩ | exact ⟨1, 1, rfl⟩
+
+private lemma k2_leaves_inj : Function.Injective k2Leaves := by
+  intro r s h; fin_cases r <;> fin_cases s <;> simp_all [k2Leaves]
+
+private lemma k2_mem_leaves : ∀ r : Fin 2, k2Leaves r ∈ leaves k2Map := by
+  intro r; rw [mem_leaves_iff]; intro j; fin_cases r <;> fin_cases j <;> decide
+
+private lemma k2_valid : ValidChoiceExponents k2Map k2Exp := by
+  rw [validChoiceExponents_iff]; intro j; fin_cases j <;> simp [k2Map, k2Exp]
+
+private lemma k2_add_even : ∀ r : Fin 2, ∀ d ∈ k2Add.support, Even (d (k2Leaves r)) := by
+  intro r d hd
+  have h1 : k2Add = monomial (Finsupp.single 1 4 + Finsupp.single 2 4) (1 : ℂ) := by
+    rw [k2Add, ← one_mul (1 : ℂ), ← monomial_mul_monomial, ← X_pow_eq_monomial,
+      ← X_pow_eq_monomial]
+  rw [h1] at hd
+  have hd' : d = Finsupp.single 1 4 + Finsupp.single 2 4 :=
+    Finset.mem_singleton.mp (support_monomial_subset hd)
+  subst hd'
+  fin_cases r <;> exact ⟨2, by simp [k2Leaves]⟩
+
+private lemma k2_add_wt :
+    let q :=
+      Matrix.rationalWeight (choiceExponentMatrix k2Map (multiDoubleExponents k2Exp k2Leaves))
+    ∀ d ∈ k2Add.support, ∑ j : Fin 3, (d j : ℚ) * q j = 1 := by
+  have hmd : multiDoubleExponents k2Exp k2Leaves = ![2, 4, 8] := by
+    ext j; fin_cases j <;> decide
+  have hvalid : ValidChoiceExponents k2Map ![2, 4, 8] := by
+    rw [validChoiceExponents_iff]; intro j; fin_cases j <;> simp [k2Map]
+  have hq :
+      Matrix.rationalWeight (choiceExponentMatrix k2Map (multiDoubleExponents k2Exp k2Leaves)) =
+        ![1 / 3, 1 / 6, 1 / 12] := by
+    rw [hmd]
+    refine (eq_rationalWeight_choiceExponentMatrix k2Map hvalid
+      (q := ![1 / 3, 1 / 6, 1 / 12]) ?_).symm
+    intro j; fin_cases j <;> norm_num [k2Map]
+  intro q d hd
+  have hq' : q = ![1 / 3, 1 / 6, 1 / 12] := hq
+  have h1 : k2Add = monomial (Finsupp.single 1 4 + Finsupp.single 2 4) (1 : ℂ) := by
+    rw [k2Add, ← one_mul (1 : ℂ), ← monomial_mul_monomial, ← X_pow_eq_monomial,
+      ← X_pow_eq_monomial]
+  rw [h1] at hd
+  have hd' : d = Finsupp.single 1 4 + Finsupp.single 2 4 :=
+    Finset.mem_singleton.mp (support_monomial_subset hd)
+  subst hd'
+  rw [hq', Fin.sum_univ_three]
+  norm_num
+
+private lemma k2_pre_eq :
+    iteratedIsolatedQuadPoly k2Map k2Exp k2Leaves k2Add =
+      X 0 ^ 3 + X 1 ^ 4 * X 0 + X 2 ^ 8 * X 0 + X 1 ^ 4 * X 2 ^ 4 + X 3 ^ 2 + X 4 ^ 2 := by
+  have hmd : multiDoubleExponents k2Exp k2Leaves = ![2, 4, 8] := by
+    ext j; fin_cases j <;> decide
+  unfold iteratedIsolatedQuadPoly
+  rw [hmd, unitChoicePoly_eq_sum, Fin.sum_univ_three, Fin.sum_univ_two]
+  simp only [k2Map, k2Add, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    map_add, map_mul, map_pow, rename_X]
+  change (X 0 ^ 2 * X 0 + X 1 ^ 4 * X 0 + X 2 ^ 8 * X 0 + X 1 ^ 4 * X 2 ^ 4) +
+    (X 3 ^ 2 + X 4 ^ 2) = _
+  ring
+
+private lemma k2_pre_nd :
+    (iteratedIsolatedQuadPoly k2Map k2Exp k2Leaves k2Add).IsNonDegenerateAtOrigin := by
+  rw [k2_pre_eq, isNonDegenerateAtOrigin_iff]
+  intro x
+  constructor
+  · intro h
+    have h0 : 3 * x 0 ^ 2 + x 1 ^ 4 + x 2 ^ 8 = 0 := by simpa using h 0
+    have h1 : x 0 * (4 * x 1 ^ 3) + x 2 ^ 4 * (4 * x 1 ^ 3) = 0 := by simpa using h 1
+    have h2 : x 0 * (8 * x 2 ^ 7) + x 1 ^ 4 * (4 * x 2 ^ 3) = 0 := by simpa using h 2
+    have hx3 : x 3 = 0 := by simpa using h 3
+    have hx4 : x 4 = 0 := by simpa using h 4
+    have hx1 : x 1 = 0 ∨ x 0 + x 2 ^ 4 = 0 := by
+      have hf : 4 * x 1 ^ 3 * (x 0 + x 2 ^ 4) = 0 := by linear_combination h1
+      rcases mul_eq_zero.mp hf with h1a | h1b
+      · rcases mul_eq_zero.mp h1a with h40 | hcube
+        · norm_num at h40
+        · exact Or.inl (eq_zero_of_pow_eq_zero hcube)
+      · exact Or.inr h1b
+    have hx2 : x 2 = 0 ∨ 2 * x 2 ^ 4 * x 0 + x 1 ^ 4 = 0 := by
+      have hf : 4 * x 2 ^ 3 * (2 * x 2 ^ 4 * x 0 + x 1 ^ 4) = 0 := by linear_combination h2
+      rcases mul_eq_zero.mp hf with h2a | h2b
+      · rcases mul_eq_zero.mp h2a with h40 | hcube
+        · norm_num at h40
+        · exact Or.inl (eq_zero_of_pow_eq_zero hcube)
+      · exact Or.inr h2b
+    have hx012 : x 0 = 0 ∧ x 1 = 0 ∧ x 2 = 0 := by
+      rcases hx1 with h1z | h1e
+      · rcases hx2 with h2z | h2e
+        · have : 3 * x 0 ^ 2 = 0 := by rw [h1z, h2z] at h0; linear_combination h0
+          have hx0 : x 0 = 0 :=
+            eq_zero_of_pow_eq_zero (by linear_combination this / 3 : x 0 ^ 2 = 0)
+          exact ⟨hx0, h1z, h2z⟩
+        · have hx02 : x 2 ^ 4 * x 0 = 0 := by rw [h1z] at h2e; linear_combination h2e / 2
+          rcases mul_eq_zero.mp hx02 with h2p | hx0
+          · have h2z : x 2 = 0 := eq_zero_of_pow_eq_zero h2p
+            have : 3 * x 0 ^ 2 = 0 := by rw [h1z, h2z] at h0; linear_combination h0
+            exact ⟨eq_zero_of_pow_eq_zero (by linear_combination this / 3 : x 0 ^ 2 = 0),
+              h1z, h2z⟩
+          · rw [hx0, h1z] at h0
+            have h2p : x 2 ^ 8 = 0 := by linear_combination h0
+            exact ⟨hx0, h1z, eq_zero_of_pow_eq_zero h2p⟩
+      · rcases hx2 with h2z | h2e
+        · have hx0 : x 0 = 0 := by rw [h2z] at h1e; linear_combination h1e
+          rw [hx0, h2z] at h0
+          have h1z : x 1 = 0 := eq_zero_of_pow_eq_zero (by linear_combination h0 : x 1 ^ 4 = 0)
+          exact ⟨hx0, h1z, h2z⟩
+        · have hsub : x 0 = -(x 2 ^ 4) := by linear_combination h1e
+          have hx1p : x 1 ^ 4 = 2 * x 2 ^ 8 := by rw [hsub] at h2e; linear_combination h2e
+          rw [hsub, hx1p] at h0
+          have h2p : 6 * x 2 ^ 8 = 0 := by linear_combination h0
+          have h2z : x 2 = 0 :=
+            eq_zero_of_pow_eq_zero (by linear_combination h2p / 6 : x 2 ^ 8 = 0)
+          have hx0 : x 0 = 0 := by rw [h2z] at hsub; simpa using hsub
+          have h1z : x 1 = 0 :=
+            eq_zero_of_pow_eq_zero (by rw [h2z] at hx1p; linear_combination hx1p : x 1 ^ 4 = 0)
+          exact ⟨hx0, h1z, h2z⟩
+    ext i; fin_cases i
+    · exact hx012.1
+    · exact hx012.2.1
+    · exact hx012.2.2
+    · exact hx3
+    · exact hx4
+  · rintro rfl i
+    fin_cases i <;> simp
+
+private theorem witness_k2_direct_z2_sq_orbifold_equiv :
+    (iteratedGluedPoly k2Map k2Exp k2Leaves k2Add).IsNonDegenerateAtOrigin ∧
+    Nonempty (CategoryTheory.Equivalence
+      (Karoubi (TauCeti.MatrixFactorization.HomotopyCategory
+        (S := MvPolynomial (Fin 5) ℂ) (w := iteratedGluedPoly k2Map k2Exp k2Leaves k2Add)))
+      (Karoubi (EquivariantMatrixFactorization.HomotopyCategory
+        (diagRescaleAction (multiLeafQuadSignAction k2Leaves))
+        (iteratedIsolatedQuadPoly k2Map k2Exp k2Leaves k2Add)))) :=
+  let h := iterated_gluing_orbifold_equivalence k2_isLoop k2_leaves_inj k2_mem_leaves
+    k2_valid k2_add_even k2_add_wt k2_pre_nd
+  ⟨h.2.2.1, h.2.2.2.2.2⟩
 
 end IteratedGluing
 

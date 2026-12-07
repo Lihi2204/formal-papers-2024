@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jurgis Kemeklis, "Fertility Numbers of
-   Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps", arXiv:2408.05378 (v1),
-   https://arxiv.org/abs/2408.05378v1. Original paper copyright (c) 2024 the author(s), licensed
+   Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps", arXiv:2408.05378 (v2),
+   https://arxiv.org/abs/2408.05378v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2408_05378.TraceSymmetry
 
 Formalizes Theorem 3.10, Figure 3, the $\sigma = 231$
 complement corollary (`proofs.tex:18`), and the small fertility witnesses (`proofs.tex:219`)
-for $\mathrm{SC}_{213}$ and $\mathrm{SC}_{231}$ in Jurgis Kemeklis (`arXiv:2408.05378v1`).
+for $\mathrm{SC}_{213}$ and $\mathrm{SC}_{231}$ in Jurgis Kemeklis (`arXiv:2408.05378v2`).
 
 ## Main declarations
 

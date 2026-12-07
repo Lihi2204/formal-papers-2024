@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John E. Gough, Nina H. Amini, "An Exact
-   Formula for Quantum Entropy Production along Quantum Trajectories", arXiv:2407.06378 (v1),
+   Formula for Quantum Entropy Production along Quantum Trajectories", arXiv:2407.06378 (v2),
    https://arxiv.org/abs/2407.06378. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.SummationFilter
 
 Formalization of Section 4 (`main.tex`, ll. 553–619, Proposition 4 and Section 4.1) and Section 5
 commutator/trace identities (`main.tex`, ll. 681–696) of John E. Gough and Nina H. Amini,
-*An Exact Formula for Quantum Entropy Production along Quantum Trajectories* (`arXiv:2407.06378v1`).
+*An Exact Formula for Quantum Entropy Production along Quantum Trajectories* (`arXiv:2407.06378v2`).
 
 ## Formalization Notes
 

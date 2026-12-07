@@ -1,5 +1,7 @@
 # Formalization of *S-glued Sums of Lattices* (`arXiv:2409.10738v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Christian Herrmann's paper *S-Glued Sums of Lattices* (`Herr1973a-en.v3.tex`, `arXiv:2409.10738v3`, translated by Dale R. Worley from *S-verklebte Summen von Verbänden*, Math. Z. 130 (1973), 255–274), including all numbered sections (1–7), Translator's Notes 1–3, and the worked example from Section 4.
 
 ## Source & Attribution

@@ -39,7 +39,7 @@ iterated Euler–ULA semigroup `P_h^k φ`, its discrete resolvent
 
 ## Source correspondence
 
-* `arXiv:2409.09810v2` (`final.tex`), Appendix B.1.1 (`\label{lem:PoisGrad}`, lines 1054–1133):
+* `arXiv:2409.09810v3` (`final.tex`), Appendix B.1.1 (`\label{lem:PoisGrad}`, lines 1054–1133):
   iterated ULA contraction, higher-order derivative summation, resolvent identity, and zero
   step-size limit.
 

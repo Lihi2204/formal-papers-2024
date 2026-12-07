@@ -32,49 +32,50 @@ $\mathbb{R}$ and fields $K$ of characteristic zero for analytic and inverse spec
 
 ## Main declarations
 
-- `Papers.«arxiv-2406.08503».integralOp`: the $R$-linear polynomial integral operator
+- `Papers.arxiv_2406_08503.integralOp`: the $R$-linear polynomial integral operator
   $\mathcal{E}[g(X); a, b, c, d]$ defined via `Polynomial.lsum`, with monomial, power, constant,
   coefficient, degree, and finite-sum expansion formulas (`integralOp_X_pow`, `coeff_integralOp`,
   `natDegree_integralOp_le`, `integralOp_sum_range`).
-- `Papers.«arxiv-2406.08503».eval_integralOp_eq_intervalIntegral`: identification of
+- `Papers.arxiv_2406_08503.eval_integralOp_eq_intervalIntegral`: identification of
   $\mathcal{E}[g(x); a, b, c, d]$ on $\mathbb{R}[X]$ with the interval integral
   $\int_{a x + b}^{c x + d} g(u)\,du$.
-- `Papers.«arxiv-2406.08503».integralOp_one_zero_one_one_bernoulli`: action of
+- `Papers.arxiv_2406_08503.integralOp_one_zero_one_one_bernoulli`: action of
   $\mathcal{E}[\cdot; 1, 0, 1, 1]$ sending the $n$-th Bernoulli polynomial $B_n(X)$ to $X^n$.
-- `Papers.«arxiv-2406.08503».opMatrix`, `Papers.«arxiv-2406.08503».squareOpMatrix`: the
+- `Papers.arxiv_2406_08503.opMatrix`, `Papers.arxiv_2406_08503.squareOpMatrix`: the
   $(n + 1) \times (n + 2)$ matrix representation $M_{\mathcal{E}}(P_n; a, b, c, d)$, its lower
   triangular $(n + 1) \times (n + 1)$ specialization at $c = a$, its determinant
   $a^{n(n+1)/2} (d - b)^{n+1}$ (`det_squareOpMatrix`), and unit criterion
   (`isUnit_det_squareOpMatrix_iff`).
-- `Papers.«arxiv-2406.08503».qPolySeq`, `Papers.«arxiv-2406.08503».qPoly`: the inverse polynomial
+- `Papers.arxiv_2406_08503.qPolySeq`, `Papers.arxiv_2406_08503.qPoly`: the inverse polynomial
   family $Q_k(X; a, b, d)$ satisfying $\mathcal{E}[Q_k; a, b, a, d] = X^k$ (`integralOp_qPoly`),
   truncation stability (`qPolySeq_eq_qPoly`), and explicit low-degree formulas.
 
 ## Source correspondence
 
-- `main.tex` (`\label{section2}`, `arXiv:2406.08503v1`):
-  - Eq. `(2.1)` (`\label{AE-1}`): `integralOp`, `eval_integralOp_eq_intervalIntegral`
-  - Eq. `(2.2)` (`\label{af}`): `integralOp_X_pow`
-  - Remark 1: `integralOp_one_zero_one_one_bernoulli`
-  - Eq. `(2.3)` (`\label{AE-1a}`): `integralOp_sum_range`
-  - Theorem 1 (`\label{AE-2a}`): `opMatrix`, `coeff_integralOp_sum_monomial`,
+- `main.tex` (Section 2, lines 167–382, `arXiv:2406.08503v1`):
+  - Eq. `(2.1)` (`main.tex:183–185`): `integralOp`, `eval_integralOp_eq_intervalIntegral`
+  - Eq. `(2.2)` (`main.tex:193–196`): `integralOp_X_pow`
+  - Remark 1 (`main.tex:198–202`): `integralOp_one_zero_one_one_bernoulli`
+  - Eq. `(2.3)` (`main.tex:210–223`): `integralOp_sum_range`
+  - Theorem 1 / Eq. `(2.4)` (`main.tex:229–253`): `opMatrix`, `coeff_integralOp_sum_monomial`,
     `integralOp_sum_monomial_eq_sum_opMatrix`
-  - Square specialization (`c = a`): `squareOpMatrix`, `opMatrix_last_col_self_eq_zero`,
-    `blockTriangular_squareOpMatrix`, `det_squareOpMatrix`, `isUnit_det_squareOpMatrix_iff`,
-    `integralOp_sum_monomial_self_eq_sum_squareOpMatrix`
-  - Definition 1 (`\label{Me}`): `qPolySeq`, `qPoly`, `qPolySeq_eq_qPoly`, `integralOp_qPoly`
-  - Example 1 (`\label{Example 1}`): `example1_det_squareOpMatrix`,
+  - Square specialization (`c = a`, `main.tex:255–257`): `squareOpMatrix`,
+    `opMatrix_last_col_self_eq_zero`, `blockTriangular_squareOpMatrix`, `det_squareOpMatrix`,
+    `isUnit_det_squareOpMatrix_iff`, `integralOp_sum_monomial_self_eq_sum_squareOpMatrix`
+  - Definition 1 / Eq. `(2.11)` (`main.tex:258–280`): `qPolySeq`, `qPoly`, `qPolySeq_eq_qPoly`,
+    `integralOp_qPoly`
+  - Example 1 (`main.tex:282–328`): `example1_det_squareOpMatrix`,
     `example1_inv_squareOpMatrix`, `example1_qPoly_zero`, `example1_qPoly_one`,
     `errata_example1_literal_entry`
-  - Example 2 (`\label{Example 2}`): `example2_inv_squareOpMatrix`, `example2_qPoly`
+  - Example 2 (`main.tex:330–382`): `example2_inv_squareOpMatrix`, `example2_qPoly`
 
 ## Formalization notes
 
-- **Eq. `(2.3)` (`\label{AE-1a}`) generic and $x^n$ terms**: the generic $x^{k+1}$ sum in
+- **Eq. `(2.3)` (`main.tex:210–223`) generic and $x^n$ terms**: the generic $x^{k+1}$ sum in
   `main.tex` writes $\binom{j+1}{k-1}$ in place of $\binom{j+1}{k+1}$, and the $x^n$ term omits
   the $j = n$ summand $\alpha_n \frac{\binom{n+1}{n}}{n+1}(c^n d - a^n b) x^n$;
   `integralOp_sum_range` gives the exact coefficient formula matching Theorem 1.
-- **Example 1 (`\label{Example 1}`) bottom-right matrix entry**: `main.tex` displays $c^2 - a^2$ in
+- **Example 1 (`main.tex:288`) bottom-right matrix entry**: `main.tex` displays $c^2 - a^2$ in
   position $(1, 2)$ of $M_{\mathcal{E}}(P_2; a, b, c, d)$ instead of $\frac{c^2 - a^2}{2}$ from
   Theorem 1 (`errata_example1_literal_entry`).
 - **Indexing and invertibility assumptions in Definition 1 and Examples 1–2**: `main.tex` labels
@@ -84,7 +85,7 @@ $\mathbb{R}$ and fields $K$ of characteristic zero for analytic and inverse spec
   $|M_{\mathcal{E}}| \neq 0$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_08503
 
@@ -109,7 +110,7 @@ theorem integralOp_def (a b c d : R) :
       Polynomial.lsum fun n ↦
         LinearMap.toSpanSingleton R R[X]
           (algebraMap ℚ R (n + 1 : ℚ)⁻¹ •
-            ((C c * X + C d) ^ (n + 1) - (C a * X + C b) ^ (n + 1))) :=
+            ((C c * X + C d) ^ (n + 1) - (C a * X + C b) ^ (n + 1))) := by
   rfl
 
 /-- Evaluation of `integralOp` on a scaled monomial $r X^n$. -/
@@ -375,7 +376,7 @@ theorem opMatrix_def (n : ℕ) (a b c d : R) :
           algebraMap ℚ R ((((i : ℕ) + 1).choose (j : ℕ) : ℚ) / ((i : ℕ) + 1 : ℚ)) *
             (c ^ (j : ℕ) * d ^ ((i : ℕ) + 1 - (j : ℕ)) -
               a ^ (j : ℕ) * b ^ ((i : ℕ) + 1 - (j : ℕ)))
-        else 0 :=
+        else 0 := by
   rfl
 
 /-- Entry formula for `opMatrix n a b c d i j`. -/
@@ -385,7 +386,7 @@ theorem opMatrix_def (n : ℕ) (a b c d : R) :
         algebraMap ℚ R ((((i : ℕ) + 1).choose (j : ℕ) : ℚ) / ((i : ℕ) + 1 : ℚ)) *
           (c ^ (j : ℕ) * d ^ ((i : ℕ) + 1 - (j : ℕ)) -
             a ^ (j : ℕ) * b ^ ((i : ℕ) + 1 - (j : ℕ)))
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- The $j$-th coefficient of $\mathcal{E}\bigl[\sum_{i=0}^n \alpha_i X^i; a, b, c, d\bigr]$
@@ -440,12 +441,12 @@ def squareOpMatrix (n : ℕ) (a b d : R) : Matrix (Fin (n + 1)) (Fin (n + 1)) R 
 /-- Definitional unfolding of `squareOpMatrix`. -/
 theorem squareOpMatrix_def (n : ℕ) (a b d : R) :
     squareOpMatrix n a b d =
-      Matrix.of fun i j ↦ opMatrix n a b a d i j.castSucc :=
+      Matrix.of fun i j ↦ opMatrix n a b a d i j.castSucc := by
   rfl
 
 /-- Entry formula for `squareOpMatrix n a b d i j`. -/
 @[simp] theorem squareOpMatrix_apply (n : ℕ) (a b d : R) (i j : Fin (n + 1)) :
-    squareOpMatrix n a b d i j = opMatrix n a b a d i j.castSucc :=
+    squareOpMatrix n a b d i j = opMatrix n a b a d i j.castSucc := by
   rfl
 
 /-- When $c = a$, the last column of `opMatrix n a b a d` vanishes identically. -/
@@ -538,7 +539,7 @@ noncomputable def qPolySeq (n : ℕ) (a b d : R) (i : Fin (n + 1)) : R[X] :=
 /-- Definitional unfolding of `qPolySeq`. -/
 theorem qPolySeq_def (n : ℕ) (a b d : R) (i : Fin (n + 1)) :
     qPolySeq n a b d i =
-      ∑ j : Fin (n + 1), (squareOpMatrix n a b d)⁻¹ i j • X ^ (j : ℕ) :=
+      ∑ j : Fin (n + 1), (squareOpMatrix n a b d)⁻¹ i j • X ^ (j : ℕ) := by
   rfl
 
 /-- The canonical $k$-th inverse polynomial $Q_k(X; a, b, d)$, defined as the last entry of the
@@ -548,7 +549,7 @@ noncomputable def qPoly (k : ℕ) (a b d : R) : R[X] :=
 
 /-- Definitional unfolding of `qPoly`. -/
 theorem qPoly_def (k : ℕ) (a b d : R) :
-    qPoly k a b d = qPolySeq k a b d (Fin.last k) :=
+    qPoly k a b d = qPolySeq k a b d (Fin.last k) := by
   rfl
 
 /-- Applying $\mathcal{E}[\cdot; a, b, a, d]$ to `qPolySeq n a b d i` yields $X^i$ whenever
@@ -762,7 +763,7 @@ theorem errata_example1_literal_entry (b d : ℚ) :
   norm_num
 
 /-- Counterexample showing that omitting the $j = n$ summand in the $x^n$ coefficient of
-Eq. `(2.3)` (`\label{AE-1a}`, line 221 of `main.tex`) fails for $P_1(X) = 1 + X$ at
+Eq. `(2.3)` (`main.tex:221`) fails for $P_1(X) = 1 + X$ at
 $(a, b, c, d) = (0, 0, 1, 1)$, where the true $X^1$ coefficient of
 $\mathcal{E}[1 + X; 0, 0, 1, 1]$ is $2$ rather than $1$. -/
 theorem errata_eq_AE1a_omitted_term :

@@ -37,8 +37,8 @@ McDonald, *"On graphs with chromatic number and maximum degree both equal to nin
 
 ## Source correspondence
 
-- Claim `\label{special vertex is low}`: `exists_proper_partition233_of_not_containsF`.
-- Low-neighbor forcing for Algorithms 1–3 and Case 2 of Theorem `\label{fullstrong}`:
+- Claim 1 (`main.tex:280`): `exists_proper_partition233_of_not_containsF`.
+- Low-neighbor forcing for Algorithms 1–3 and Case 2 of Theorem 3 (`main.tex:160`):
   `exists_low_neighbor_of_not_containsR1`, `exists_low_clique_neighbor_of_not_containsR2`,
   `exists_low_cycle_neighbor_of_clique_low_of_not_containsR7`,
   `exists_low_cycle_neighbor_of_no_other_clique_low_of_not_containsR10`,
@@ -51,7 +51,7 @@ McDonald, *"On graphs with chromatic number and maximum degree both equal to nin
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset
 
@@ -63,7 +63,7 @@ section CliqueSymmetry
 
 /-- Involution on `Fin 3` fixing `0` (the cycle part `X`) and swapping `1` (`Y`) with `2` (`Z`).
 -/
-def swapIdx (i : Fin 3) : Fin 3 :=
+@[expose] def swapIdx (i : Fin 3) : Fin 3 :=
   match i with
   | 0 => 0
   | 1 => 2
@@ -94,7 +94,8 @@ theorem t233_swapIdx (i : Fin 3) : t233 (swapIdx i) = t233 i := by
   fin_cases i <;> decide
 
 /-- Swap the two clique parts `P.part 1` and `P.part 2` of a `(2, 3, 3)`-partition `P`. -/
-def swapCliqueParts {V : Type*} {G : SimpleGraph V} (P : Partition233 G) : Partition233 G where
+@[expose] def swapCliqueParts {V : Type*} {G : SimpleGraph V}
+    (P : Partition233 G) : Partition233 G where
   special := P.special
   part := fun i ↦ P.part (swapIdx i)
   special_notMem := fun i ↦ P.special_notMem (swapIdx i)
@@ -826,7 +827,7 @@ theorem part_succ_ne (T : SwapTrace hG) {s : ℕ} (hs : s < T.len) {j : Fin 3}
   rw [T.stepEq s hs, swap233_part_ne _ _ _ _ _ _ hj]
 
 /-- Initial zero-step trace starting at a proper partition `P₀`. -/
-def init (hG : G.IsVertexCritical 9) (P₀ : Partition233 G) (hP₀ : P₀.IsProper) :
+@[expose] def init (hG : G.IsVertexCritical 9) (P₀ : Partition233 G) (hP₀ : P₀.IsProper) :
     SwapTrace hG where
   len := 0
   partAt := fun _ ↦ P₀
@@ -841,7 +842,7 @@ def init (hG : G.IsVertexCritical 9) (P₀ : Partition233 G) (hP₀ : P₀.IsPro
   fresh_lt := fun _ _ _ hs ↦ absurd hs (Nat.not_lt_zero _)
 
 /-- Extend a `SwapTrace` by one additional swap into part `j` with low neighbor `w`. -/
-noncomputable def snoc (T : SwapTrace hG) (j : Fin 3) (w : V)
+@[expose] noncomputable def snoc (T : SwapTrace hG) (j : Fin 3) (w : V)
     (hw_part : w ∈ (T.partAt T.len).part j)
     (hw_adj : G.Adj (T.partAt T.len).special w)
     (hw_low : G.IsLowVertex w)
@@ -923,7 +924,7 @@ noncomputable def snoc (T : SwapTrace hG) (j : Fin 3) (w : V)
 
 /-- Vertex `u` has moved before partition `k` (`0 ≤ k ≤ T.len`), i.e., during swaps
 `0, 1, ..., k - 1`. -/
-def MovedAt (T : SwapTrace hG) (k : ℕ) (u : V) : Prop :=
+@[expose] def MovedAt (T : SwapTrace hG) (k : ℕ) (u : V) : Prop :=
   0 < k ∧ (u = (T.partAt 0).special ∨ ∃ s, s < k ∧ T.targetAt s = u)
 
 theorem movedAt_zero (T : SwapTrace hG) (u : V) : ¬ T.MovedAt 0 u := by

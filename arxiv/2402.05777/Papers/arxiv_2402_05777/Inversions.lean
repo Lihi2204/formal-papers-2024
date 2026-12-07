@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitor Fernandes, Alexei Vernitski, "Groups
    of permutations preserving orientation (parity) of subsets of a fixed size, and related
-   monoids", arXiv:2402.05777v1, https://arxiv.org/abs/2402.05777v1. Original paper copyright (c)
+   monoids", arXiv:2402.05777v2, https://arxiv.org/abs/2402.05777v2. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ This module formalizes under standard Lean axioms injective partial mappings, th
 counts and parity, Lemma 1 (`lem:product-is-even`), and the subset-parity permutation groups
 $\Gamma_n^t$ together with the boundary cases $t = 1, 2, n$ from Section 2 of Fernandes and
 Vernitski, *Groups of permutations preserving orientation (parity) of subsets of a fixed size,
-and related monoids* (`arXiv:2402.05777v1`).
+and related monoids* (`arXiv:2402.05777v2`).
 
 ## Main declarations
 

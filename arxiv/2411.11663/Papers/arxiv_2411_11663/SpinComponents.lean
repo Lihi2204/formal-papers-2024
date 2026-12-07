@@ -41,7 +41,7 @@ shapes yield non-isomorphic `𝔨`-modules, and that `dim_ℂ E_λ = |SSYT_k(λ)
 
 ## Source correspondence
 
-- `arXiv:2411.11663v1`, Section 2 (`\label{s:prelims}`, lines 677–695: irreducibility, distinctness,
+- `arXiv:2411.11663v1`, Section 2 (lines 677–695: irreducibility, distinctness,
   and Weyl-dimension formula for the cyclic `𝔨`-components `E_λ ⊆ S`).
 
 ## Formalization Notes

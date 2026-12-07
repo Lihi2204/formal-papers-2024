@@ -26,7 +26,7 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 
 Formalizes the $\beta \ge 1$ lower-bound attainment results from Section 5.1 of `Bounds on the
 geodesic distances on the Stiefel manifold for a family of Riemannian metrics`
-(`arXiv:2408.07072v3`), including:
+(`arXiv:2408.07072v1`), including:
 
 * **Symplectic frame orthogonality (`transpose_mul_conj_symplecticRotK_mul_rectId_mul_self`)**:
   orthogonality of $[U\ \widehat{U}] Q K(\theta) Q^\top I_{2p \times p}$.
@@ -43,7 +43,7 @@ geodesic distances on the Stiefel manifold for a family of Riemannian metrics`
 
 ## Source correspondence
 
-* `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v3`):
+* `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v1`):
   Section 5.1 (`\label{thm:lowerboundreachedEuclideanetal}`).
 
 ## Formalization notes

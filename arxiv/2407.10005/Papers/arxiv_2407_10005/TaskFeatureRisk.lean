@@ -36,11 +36,11 @@ the constant, linear, signal-quadratic, and noise-quadratic contributions into
 ## Formalization Notes
 
 * Incorporates the repaired fourth-moment coefficients `tfaB1True`, `tfaB2True`, and
-  `tfaB3True`, eliminating the defective `N₄` term from `\eqref{cross moment 4}` and fixing
+  `tfaB3True`, eliminating the defective `N₄` term from Eq. (28) and fixing
   the sign typo in `B₃` (`app/proof_feature.tex:134,161`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

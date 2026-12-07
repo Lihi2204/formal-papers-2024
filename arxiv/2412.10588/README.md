@@ -1,5 +1,7 @@
 # Analytic Proofs for Logics of Evidence and Truth
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Analytic proofs for logics of evidence and truth* (`arXiv:2412.10588`).
 
 ## Formalization Notes

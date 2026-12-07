@@ -43,30 +43,30 @@ downstream modules:
 
 ## Main declarations
 
-- `Papers.«arxiv-2402.07503».jumpLaplaceExponent`,
-  `Papers.«arxiv-2402.07503».IsPosMartingaleJumpMeasure`,
-  `Papers.«arxiv-2402.07503».IsNontrivialPosJumpMeasure`,
-  `Papers.«arxiv-2402.07503».levyMartingaleLaplaceExponent`.
-- `Papers.«arxiv-2402.07503».exp_neg_sub_one_add_lt_mul_lt_two_mul`,
-  `Papers.«arxiv-2402.07503».hasDerivAt_jumpLaplaceExponent`,
-  `Papers.«arxiv-2402.07503».strictMonoOn_jumpLaplaceExponent_div`,
-  `Papers.«arxiv-2402.07503».tendsto_jumpLaplaceExponent_div_nhdsGT_zero`,
-  `Papers.«arxiv-2402.07503».strictAntiOn_jumpLaplaceExponent_div_sq`,
-  `Papers.«arxiv-2402.07503».tendsto_jumpLaplaceExponent_div_sq_atTop`,
-  `Papers.«arxiv-2402.07503».jumpLaplaceExponent_bounds`,
-  `Papers.«arxiv-2402.07503».mem_Icc_of_isRegularlyVaryingAtZero_levyMartingaleLaplaceExponent`.
-- `Papers.«arxiv-2402.07503».canonicalStableConst`,
-  `Papers.«arxiv-2402.07503».isNontrivialPosJumpMeasure_alphaStableLevyMeasure`,
-  `Papers.«arxiv-2402.07503».jumpLaplaceExponent_alphaStableLevyMeasure`,
-  `Papers.«arxiv-2402.07503».eq_of_jumpLaplaceExponent_eq`.
+- `Papers.arxiv_2402_07503.jumpLaplaceExponent`,
+  `Papers.arxiv_2402_07503.IsPosMartingaleJumpMeasure`,
+  `Papers.arxiv_2402_07503.IsNontrivialPosJumpMeasure`,
+  `Papers.arxiv_2402_07503.levyMartingaleLaplaceExponent`.
+- `Papers.arxiv_2402_07503.exp_neg_sub_one_add_lt_mul_lt_two_mul`,
+  `Papers.arxiv_2402_07503.hasDerivAt_jumpLaplaceExponent`,
+  `Papers.arxiv_2402_07503.strictMonoOn_jumpLaplaceExponent_div`,
+  `Papers.arxiv_2402_07503.tendsto_jumpLaplaceExponent_div_nhdsGT_zero`,
+  `Papers.arxiv_2402_07503.strictAntiOn_jumpLaplaceExponent_div_sq`,
+  `Papers.arxiv_2402_07503.tendsto_jumpLaplaceExponent_div_sq_atTop`,
+  `Papers.arxiv_2402_07503.jumpLaplaceExponent_bounds`,
+  `Papers.arxiv_2402_07503.mem_Icc_of_isRegularlyVaryingAtZero_levyMartingaleLaplaceExponent`.
+- `Papers.arxiv_2402_07503.canonicalStableConst`,
+  `Papers.arxiv_2402_07503.isNontrivialPosJumpMeasure_alphaStableLevyMeasure`,
+  `Papers.arxiv_2402_07503.jumpLaplaceExponent_alphaStableLevyMeasure`,
+  `Papers.arxiv_2402_07503.eq_of_jumpLaplaceExponent_eq`.
 
 ## Source correspondence
 
 Corresponds to `CIR_independent_new12022024.tex`
 (`arXiv:2402.07503`):
-- Equations `\eqref{LAplace exp alfa stabilny}`--`\eqref{c alpha}`: `canonicalStableConst`,
+- Equations (2.5)–(2.6): `canonicalStableConst`,
   `isNontrivialPosJumpMeasure_alphaStableLevyMeasure`, `jumpLaplaceExponent_alphaStableLevyMeasure`.
-- Equations `\eqref{J}`--`\eqref{oszH}` and `\label{bounds_alpha}`: `jumpLaplaceExponent`,
+- Equations (3.11)–(3.14) and Proposition 3.4: `jumpLaplaceExponent`,
   `IsNontrivialPosJumpMeasure`, `exp_neg_sub_one_add_lt_mul_lt_two_mul`,
   `strictMonoOn_jumpLaplaceExponent_div`, `tendsto_jumpLaplaceExponent_div_nhdsGT_zero`,
   `strictAntiOn_jumpLaplaceExponent_div_sq`, `tendsto_jumpLaplaceExponent_div_sq_atTop`,
@@ -77,7 +77,7 @@ Corresponds to `CIR_independent_new12022024.tex`
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Function MeasureTheory Set
@@ -102,7 +102,7 @@ lemma tendsto_finset_sum_real {ι α : Type*} {F : Filter α}
 /-- Compensated Laplace exponent
 $J_\rho(b) = \int_{(0, \infty)} (e^{-b v} - 1 + b v)\,\rho(\mathrm{d}v)$ of a positive-jump
 martingale measure $\rho$. -/
-def jumpLaplaceExponent (ρ : Measure ℝ) (b : ℝ) : ℝ :=
+@[expose] def jumpLaplaceExponent (ρ : Measure ℝ) (b : ℝ) : ℝ :=
   ∫ v in Ioi (0 : ℝ), (Real.exp (-b * v) - 1 + b * v) ∂ρ
 
 /-- Definitional unfolding of `jumpLaplaceExponent`. -/
@@ -119,7 +119,7 @@ theorem jumpLaplaceExponent_zero_measure (b : ℝ) : jumpLaplaceExponent 0 b = 0
 
 /-- A Borel measure $\rho$ on $\mathbb{R}$ is a positive-jump Lévy-martingale measure if it vanishes
 on $(-\infty, 0]$ and integrates $\min(v^2, v)$ on $(0, \infty)$. -/
-def IsPosMartingaleJumpMeasure (ρ : Measure ℝ) : Prop :=
+@[expose] def IsPosMartingaleJumpMeasure (ρ : Measure ℝ) : Prop :=
   ρ (Iic 0) = 0 ∧ ∫⁻ v in Ioi (0 : ℝ), ENNReal.ofReal (min (v ^ 2) v) ∂ρ < ∞
 
 /-- Definitional unfolding of `IsPosMartingaleJumpMeasure`. -/
@@ -159,7 +159,7 @@ theorem isPosMartingaleJumpMeasure_finsetSum {ι : Type*} (s : Finset ι) (ρ : 
 /-- Positive Lévy-martingale jump measure condition
 $0 < \int_{(0, \infty)} (v^2 \wedge v)\,\rho(\mathrm{d}v) < \infty$ with
 $\rho((-\infty, 0]) = 0$. -/
-def IsNontrivialPosJumpMeasure (ρ : Measure ℝ) : Prop :=
+@[expose] def IsNontrivialPosJumpMeasure (ρ : Measure ℝ) : Prop :=
   ρ (Iic 0) = 0 ∧
     0 < ∫⁻ v in Ioi (0 : ℝ), ENNReal.ofReal (min (v ^ 2) v) ∂ρ ∧
     ∫⁻ v in Ioi (0 : ℝ), ENNReal.ofReal (min (v ^ 2) v) ∂ρ < ∞
@@ -648,7 +648,7 @@ theorem jumpLaplaceExponent_bounds_le {ρ : Measure ℝ} (hρ : IsPosMartingaleJ
 
 /-- Full Laplace exponent $J(b) = \frac{1}{2} q b^2 + J_\rho(b)$ of a one-dimensional spectrally
 positive Lévy martingale with Gaussian variance $q \ge 0$ and jump measure $\rho$. -/
-def levyMartingaleLaplaceExponent (q : ℝ) (ρ : Measure ℝ) (b : ℝ) : ℝ :=
+@[expose] def levyMartingaleLaplaceExponent (q : ℝ) (ρ : Measure ℝ) (b : ℝ) : ℝ :=
   (1 / 2) * q * b ^ 2 + jumpLaplaceExponent ρ b
 
 /-- Definitional unfolding of `levyMartingaleLaplaceExponent`. -/
@@ -780,7 +780,7 @@ theorem mem_Icc_of_isRegularlyVaryingAtZero_levyMartingaleLaplaceExponent {q α 
 
 /-- Canonical $\alpha$-stable Laplace constant $c_\alpha$, equal to $1 / 2$ at $\alpha = 2$ and
 $\Gamma(2 - \alpha) / (\alpha (\alpha - 1))$ for $\alpha \neq 2$. -/
-def canonicalStableConst (α : ℝ) : ℝ :=
+@[expose] def canonicalStableConst (α : ℝ) : ℝ :=
   if α = 2 then 1 / 2 else Real.Gamma (2 - α) / (α * (α - 1))
 
 /-- Definitional unfolding of `canonicalStableConst`. -/

@@ -49,7 +49,7 @@ Gaussian–Bernoulli post-processing separation theorem under standard Lean axio
 Corresponds to `arXiv:2409.09558v2` (`ht.tex`):
 - `ht.tex:148–164` — `hellingerIntegral_eq_of_tradeOff_eq`, `renyiDPLink`,
   `renyiDiv_eq_renyiDPLink_tradeOff`.
-- `ht.tex:199–206` (`\label{prop:renyi_fail}`) — `bernoulliLogisticPos`, `bernoulliLogisticNeg`,
+- `ht.tex:199–206` (Proposition 2.2) — `bernoulliLogisticPos`, `bernoulliLogisticNeg`,
   `renyiDiv_bernoulliLogistic_le_gaussianReal`, `exists_pos_renyiDiv_ge_and_statTV_lt`.
 -/
 

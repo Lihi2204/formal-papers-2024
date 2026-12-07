@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Mahesh Krishna, "Functional
-   Delsarte-Goethals-Seidel-Kabatianskii-Levenshtein-Pfender Bound", arXiv:2411.05047 (v1),
-   https://arxiv.org/abs/2411.05047v1. Original paper copyright (c) 2025 the author(s), licensed
+   Delsarte-Goethals-Seidel-Kabatianskii-Levenshtein-Pfender Bound", arXiv:2411.05047 (v2),
+   https://arxiv.org/abs/2411.05047v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2411_05047.MetricCode
 # Nonlinear Functional DGSKLP Bounds in Pointed Metric Spaces
 
 This module formalizes the two nonlinear metric-code upper bounds of K. Mahesh Krishna,
-*Functional Delsarte-Goethals-Seidel-Kabatianskii-Levenshtein-Pfender Bound* (`arXiv:2411.05047v1`):
+*Functional Delsarte-Goethals-Seidel-Kabatianskii-Levenshtein-Pfender Bound* (`arXiv:2411.05047v2`):
 1. The nonlinear (functional) Delsarte-Goethals-Seidel-Kabatianskii-Levenshtein-Pfender upper bound
    for `(n, θ)`-metric codes in pointed metric spaces `(M, m₀)`, proved via the paper's shifted
    test function `ψ(r) = φ(r) + c` on both `Set.Icc (-1 : ℝ) 1 → ℝ` and `ℝ → ℝ`, together with the
@@ -52,7 +52,7 @@ This module formalizes the two nonlinear metric-code upper bounds of K. Mahesh K
 
 ## Source correspondence
 
-Read against `CODES.tex` (`arXiv:2411.05047v1`), Section 2:
+Read against `CODES.tex` (`arXiv:2411.05047v2`), Section 2:
 * Theorem 2.8 (lines 278–309): `IsMetricCode.pfender_quad_bound`,
   `IsMetricCode.pfender_bound`, `IsMetricCode.pfender_bound_inv`,
   `IsMetricCode.pfender_quad_bound_real`, `IsMetricCode.pfender_bound_real`,

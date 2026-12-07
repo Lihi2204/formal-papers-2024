@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2409.12936`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Sun-Kai Leung and Christian Táfula,
 *"Multiplicative recurrence of Möbius transformations"*, verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms, including
@@ -11,7 +13,7 @@ Lemma 4.2; see [Formalization Notes](#formalization-notes)).
 - **Title**: *Multiplicative recurrence of Möbius transformations*
 - **Author(s)**: Sun-Kai Leung, Christian Táfula
 - **Copyright**: Copyright © 2025 Sun-Kai Leung, Christian Táfula (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.12936 (`arXiv:2409.12936v1`); `arXiv math.NT (2025)`,
+- **Source**: https://arxiv.org/abs/2409.12936 (`arXiv:2409.12936v3`); `arXiv math.NT (2025)`,
   staged source dated 2025-06-29 (`ultimate.tex`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
@@ -106,7 +108,7 @@ This section documents the two missing non-degeneracy side conditions (`a ≠ c 
 Theorem 1.2 and `b ≠ d` in Lemma 4.2) and their verified counterexamples.
 
 Source reference: Sun-Kai Leung and Christian Táfula, *"Multiplicative recurrence of Möbius
-transformations"*, `ultimate.tex` (`arXiv:2409.12936v1`, source dated
+transformations"*, `ultimate.tex` (`arXiv:2409.12936v3`, source dated
 2025-06-29, CC BY 4.0).
 
 ### 1. Missing non-degeneracy condition `a ≠ c ∨ b ≠ d` in Theorem 1.2

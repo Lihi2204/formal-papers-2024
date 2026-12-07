@@ -66,7 +66,7 @@ Schubert calculus:
 
 ## Source correspondence
 
-- `arXiv:2411.11663v1`, Section 1 (`(1.3)` / `\eqref{w1}` and Grassmannian Weyl cosets,
+- `arXiv:2411.11663v1`, Section 1 (`(1.3)` and Grassmannian Weyl cosets,
   lines 585–590), Section 2 (spin highest weights `σ ρ - ρ_k`, lines 685–688), and Section 3
   (Example 3.1 explicit Weyl vector `ρ` and shuffle orbits, lines 784–788).
 

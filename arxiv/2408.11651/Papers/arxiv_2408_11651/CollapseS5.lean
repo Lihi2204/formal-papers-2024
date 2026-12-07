@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Berkholz, Dietrich Kuske,
    Christian Schwarz, "Boolean basis, formula size, and number of modal operators",
-   arXiv:2408.11651, https://arxiv.org/abs/2408.11651v2, DOI:
+   arXiv:2408.11651, https://arxiv.org/abs/2408.11651v4, DOI:
    https://doi.org/10.46298/lmcs-21(3:10)2025. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -39,11 +39,11 @@ balanced-tree split and modal-scope decomposition, logarithmic-depth formula bal
   `classS5`.
 
 ## Source correspondence
-* `final.tex` (`arXiv:2408.11651v2`), Section 4.2 (`Just one
+* `final.tex` (`arXiv:2408.11651v4`), Section 4.2 (`Just one
   succinctness class`, lines 2227–2488): Lemma 4.5, Remark 4.6, and Lemma 4.7.
 
 ## Formalization Notes
-* In the proof of Lemma 4.5 (`final.tex`, lines 2321–2330 and 2344–2346, `arXiv:2408.11651v2`),
+* In the proof of Lemma 4.5 (`final.tex`, lines 2321–2330 and 2344–2346, `arXiv:2408.11651v4`),
   the inequality `‖α‖ < m / 2 + 1` is rounded down to `‖α‖ ≤ m / 2` for every `m ≥ 2`. For
   `m = 3` (`φ = (p₁ ∧ p₂) ∧ p₃`), `‖β₁‖, ‖β₂‖ ≤ 3 / 2` forces `‖β‖ = 2` and `‖α‖ = 2 > 3 / 2`
   (`not_exists_half_leaf_split_three`). Using the true bound `2 * ‖α‖ ≤ m + 1` together with an

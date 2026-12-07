@@ -20,7 +20,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Hasse
 
 This module formalizes the enumeration of untwisted supernova graphs from §1.2 (`lines 341–420`),
 §3 Remark 6 (`lines 1120–1129`), and §4 (`\label{sn: counting supernovas}`, `lines 1144–1372`) of
-Philip Boalch, *Counting the fission trees and nonabelian Hodge graphs* (`arXiv:2410.23358v1`):
+Philip Boalch, *Counting the fission trees and nonabelian Hodge graphs* (`arXiv:2410.23358v3`):
 
 1. **Canonical quotient classes (`FissionGraphClass`, `EquippedFissionGraphClass`)**:
    - Bijection between slope-$k$ ($k \ge 2$) fission tree classes and realized fission graph

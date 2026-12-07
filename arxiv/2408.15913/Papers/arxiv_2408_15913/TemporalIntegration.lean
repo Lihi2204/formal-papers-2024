@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ondrej Maxian, Aleksandar Donev, "A
    simulation platform for slender, semiflexible, and inextensible fibers with Brownian
    hydrodynamics and steric repulsion", arXiv:2408.15913 (v2; initial submission v1),
-   https://arxiv.org/abs/2408.15913v2.
+   https://arxiv.org/abs/2408.15913v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ This module exports the deterministic backward Euler, preconditioner, time-lagge
 solver, and nonlinear Rodrigues rotation sub-modules
 (`Papers.arxiv-2408.15913.TemporalIntegration.DeterministicBE` and
 `Papers.arxiv-2408.15913.TemporalIntegration.Rodrigues`) and formalizes Section 5.2 of Maxian
-and Donev (`arXiv:2408.15913v2`) under standard Lean axioms: the Brownian midpoint temporal
+and Donev (`arXiv:2408.15913v3`) under standard Lean axioms: the Brownian midpoint temporal
 integrator, covariance identities for the Brownian and modified-backward-Euler velocity
 increments, exact tangent unit-norm preservation across trial midpoint and final nonlinear steps,
 the expectation equivalence between the dense local mobility drift and the nonlocal random finite
@@ -67,7 +67,7 @@ difference (RFD), and non-vacuity witnesses on Rademacher probability spaces and
 
 ## Source correspondence
 
-Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v2`),
+Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v3`),
 Section 5 (`\label{sec:TInt}`, lines 584--722; specifically Section 5.2, lines 669--722).
 
 ## Formalization notes

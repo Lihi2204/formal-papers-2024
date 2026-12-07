@@ -1,11 +1,13 @@
 # Huygens Synchronization of Three Aligned Clocks (`arXiv:2405.06585`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) of:
 
 - **Authors**: Jorge Buescu, Emma D'Aniello, Henrique M. Oliveira
 - **Title**: *Huygens Synchronization of Three Aligned Clocks*
 - **Publication**: *Nonlinear Dynamics* **113** (2025), 5457–5470 (`doi:10.1007/s11071-024-10524-y`)
-- **Source**: `arXiv:2405.06585` (`BuescuDanielloOliveiraSubimission.tex` and `NOTICE`)
+- **Source**: `arXiv:2405.06585v1` (`BuescuDanielloOliveiraSubimission.tex` and `NOTICE`)
 
 ## Formalization Notes
 

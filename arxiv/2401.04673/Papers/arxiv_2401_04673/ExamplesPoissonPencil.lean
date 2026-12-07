@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Blaszak, Krzysztof Marciniak,
-   "Algebraic curves as a source of separable multi-Hamiltonian systems", arXiv:2401.04673 (v1),
+   "Algebraic curves as a source of separable multi-Hamiltonian systems", arXiv:2401.04673 (v2),
    https://arxiv.org/abs/2401.04673, DOI: https://doi.org/10.46298/ocnmp.12861. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the
 Jacobi identity and mutual Poisson compatibility (Poisson pencil property) for the Section 5
-Stäckel examples in Błaszak–Marciniak (`arXiv:2401.04673v1`), covering Example 3
+Stäckel examples in Błaszak–Marciniak (`arXiv:2401.04673v2`), covering Example 3
 and Example 4.
 
 ## Main declarations
@@ -38,7 +38,7 @@ and Example 4.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2401.04673v1`):
+From `main.tex` (`arXiv:2401.04673v2`):
 - Section 5, Example 3: every linear combination
   $c_0 \pi_0 + c_1 \pi_1 + c_2 \pi_2$ is a Poisson operator field on $\mathbb{R}^6$, so
   $(\pi_0, \pi_1, \pi_2)$ form a compatible Poisson pencil.

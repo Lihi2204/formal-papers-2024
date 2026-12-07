@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2411.01339"
     source_category: "arxiv"
     arxiv: "2411.01339"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     submitted_date: "2025-05-09"
     updated_date: "2025-07-08"
     doi: "10.5802/crmath.765"

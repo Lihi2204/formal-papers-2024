@@ -40,7 +40,7 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to Section 3 (lines 491–519) and Appendix A (lines 2217–2277) of `arXiv:2405.13914v1`:
+Corresponds to Section 3 (lines 491–519) and Appendix A (lines 2217–2277) of `arXiv:2405.13914v2`:
 - Section 3 (`\label{omega0}`, Definition 3.2, `\label{regular}`): `regularScale`,
   `regularScale_spec`, `IsRegularGraph`, `card_maxTriangleMatchingVerts_le_of_isRegularGraph`,
   `isSuperpolyDecay_not_isRegularGraph`, `whpBinomialRandom_isRegularGraph`.
@@ -49,12 +49,12 @@ Corresponds to Section 3 (lines 491–519) and Appendix A (lines 2217–2277) of
 
 ## Formalization notes
 
-1. In `arXiv:2405.13914v1`, Section 3 (Definition 3.2(ii), line 503) and Appendix A
+1. In `arXiv:2405.13914v2`, Section 3 (Definition 3.2(ii), line 503) and Appendix A
    (Lemma A.1(ii), line 2227), `|N(x) ∩ N(y)| ≤ ω₀` is quantified over all `x, y ∈ V(G)` without
    `x ≠ y`. At `x = y`, this bounds `|N(x)| ≤ ω₀`, contradicting property (iii) at `T = {x}`
    (`|N({x})| ≥ n q / 2`); `IsRegularGraph` restricts codegrees to `x ≠ y`, and
    `regular_literal_diag_empty_counterexample` certifies emptiness of the unrestricted event.
-2. In `arXiv:2405.13914v1`, Appendix A (Lemma A.1, lines 2221–2238), the slow-growth condition on
+2. In `arXiv:2405.13914v2`, Appendix A (Lemma A.1, lines 2221–2238), the slow-growth condition on
    `ω₀` is abbreviated to `ω₀ → ∞` and `q ≥ ω₀³ n⁻¹ log n`. For `q(n) = n^{-4/5}` and
    `ω₀(n) = (2 / 5) log n`, these conditions (and `n² q³ ≤ e^{-ω₀}`) hold while `|T| = ⌊ω₀ / q⌋₊`
    exceeds `n e^{-q|T|/2}`, contradicting `|N(T)| ≤ n - |T|` in (iv)

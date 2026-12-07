@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Erica Bertolini, Hyungrok Kim, "Strings as
-   Hyper-Fractons", arXiv:2410.11678 (v1), https://arxiv.org/abs/2410.11678, DOI:
+   Hyper-Fractons", arXiv:2410.11678 (v3), https://arxiv.org/abs/2410.11678, DOI:
    https://doi.org/10.1007/JHEP10(2025)058. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,32 +16,36 @@ public import Papers.arxiv_2410_11678.SpatialCalculus
 /-!
 # General $\mathrm{SO}(d)$-Covariant Gauss Laws and Cokernel Criterion
 
-This module formalizes Section 2 (`eqs. (3)–(14)`, Proposition 1 / `prop:type_B_criterion`, and the
+This module formalizes Section 2 (`eqs. (4)–(16)`, Proposition 1, and the
 classification into non-fractonic, fractonic, and hyper-fractonic Gauss laws) of Erica Bertolini and
-Hyungrok Kim, *"Strings as Hyper-Fractons"* (`arXiv:2410.11678v1`), proved under standard Lean
+Hyungrok Kim, *"Strings as Hyper-Fractons"* (`arXiv:2410.11678v3`), proved under standard Lean
 axioms.
 
 ## Main declarations
 
 * `Papers.arxiv_2410_11678.GaussKernel`, `IsSymmetricKernel`, `IsSOEquivariantGaussLaw`,
-  `gaussLawOp`, `chargeMoment`, `rawChargeMoment`: general $\mathrm{SO}(d)$-covariant Gauss law and
-  multipole charge moments, together with `maxwellKernel` and `isSOEquivariantGaussLaw_maxwell`.
+  `gaussLawOp`, `chargeMoment`, `rawChargeMoment`, `gaussLawMomentFluxField`: general
+  $\mathrm{SO}(d)$-covariant Gauss law, multipole charge moments, and local boundary-flux vector
+  field, together with `maxwellKernel` and `isSOEquivariantGaussLaw_maxwell`.
 * `Papers.arxiv_2410_11678.symKroneckerDelta`, `symProdTensor`, `contractionMapZ`,
   `AnnihilatesImageZ`: representation-theoretic branching map
   $Z : R \otimes \square^{\odot(l-k)} \to S \otimes \square^{\odot l}$.
-* `Papers.arxiv_2410_11678.prop_type_B_criterion_lt`, `prop_type_B_criterion_ge`,
-  `prop_type_B_criterion_of_annihilatesImageZ`, `prop_type_B_criterion_iff`: Proposition 1
-  (`prop:type_B_criterion`), including both sufficiency and necessity (`↔`) of the cokernel
-  condition `AnnihilatesImageZ Y P` for symmetric moment projectors of order $l \ge k$.
-* `Papers.arxiv_2410_11678.IsConservedMomentProjector`, `IsNonFractonic`, `IsFractonic`,
-  `IsHyperFractonic`, `gaussLaw_classification_trichotomy`: mutually exclusive and exhaustive
-  threefold classification of Gauss laws.
+* `Papers.arxiv_2410_11678.chargeMoment_domain_gaussLawOp_eq_bulk_add_boundaryFlux`,
+  `prop_type_B_criterion_lt_domain`, `prop_type_B_criterion_ge_domain`,
+  `prop_type_B_criterion_of_annihilatesImageZ_domain`, `prop_type_B_criterion_domain_iff`,
+  `prop_type_B_criterion_lt`, `prop_type_B_criterion_ge`,
+  `prop_type_B_criterion_of_annihilatesImageZ`, `prop_type_B_criterion_iff`: Proposition 1,
+  both as local surface-flux conservation on bounded Lipschitz domains
+  $U \subseteq \mathbb{R}^d$ (`eqs. (8)–(9)`) and on compactly supported $C^k$ fields, including
+  necessity (`↔`) of `AnnihilatesImageZ Y P`.
+* `Papers.arxiv_2410_11678.IsConservedMomentProjector`, `IsLocallyConservedMomentProjector`,
+  `isLocallyConservedMomentProjector_iff_isConservedMomentProjector`, `IsNonFractonic`,
+  `IsFractonic`, `IsHyperFractonic`, `gaussLaw_classification_trichotomy`: mutually exclusive and
+  exhaustive threefold classification of Gauss laws.
 
 ## Source correspondence
 
-* Section 2 (`forme-frattoniche2.tex`, lines 100–189): `eq:gauss_law_ansatz`, `eq:Y-definition`,
-  `eq:moment_general_form`, `eq:conservation_derivation`, `eq:expression_that_should_vanish`,
-  `prop:type_B_criterion` (`conserved_mom_1`, `eq:projection-ansatz`, `eq:Z-definition`), and the
+* Section 2 (`forme-frattoniche2.tex`, lines 100–189): `eqs. (4), (6)–(16)`, Proposition 1, and the
   non-fractonic / fractonic / hyper-fractonic classification.
 
 ## Formalization Notes
@@ -68,7 +72,6 @@ def IsSymmetricKernel {d k nR nS : ℕ} (Y : GaussKernel d k nR nS) : Prop :=
   ∀ (σ : Equiv.Perm (Fin k)) (idx : Fin k → Fin d) (a : Fin nS) (A : Fin nR),
     Y (idx ∘ σ) a A = Y idx a A
 
-@[simp]
 theorem isSymmetricKernel_iff {d k nR nS : ℕ} {Y : GaussKernel d k nR nS} :
     IsSymmetricKernel Y ↔
       ∀ (σ : Equiv.Perm (Fin k)) (idx : Fin k → Fin d) (a : Fin nS) (A : Fin nR),
@@ -111,7 +114,6 @@ def IsSOEquivariantGaussLaw {d k nR nS : ℕ}
       ρS g
         (fun b ↦ gaussLawOp Y E (((star g.1 : unitary (Space d →L[ℝ] Space d)).1) x) b) a
 
-@[simp]
 theorem isSOEquivariantGaussLaw_iff {d k nR nS : ℕ}
     {ρR : Representation ℝ (SO d) (Fin nR → ℝ)}
     {ρS : Representation ℝ (SO d) (Fin nS → ℝ)}
@@ -290,7 +292,26 @@ theorem rawChargeMoment_apply {d l nS : ℕ} (U : Set (Space d))
     rawChargeMoment U ρ j a = ∫ x in U, coordMonomial j x * ρ x a := by
   unfold rawChargeMoment; rfl
 
-/-! ### 2. Branching map $Z$ and Proposition 1 (`prop:type_B_criterion`) -/
+/-- Local boundary-flux vector field $\Phi_{Y,P}(E) : \mathbb{R}^d \to \mathbb{R}^d$ for a
+projected degree-$l$ multipole moment under Gauss-law kernel $Y$. -/
+noncomputable def gaussLawMomentFluxField {d k l nR nS : ℕ}
+    (Y : GaussKernel d k nR nS) (P : (Fin l → Fin d) → Fin nS → ℝ)
+    (E : Space d → Fin nR → ℝ) (x : Space d) : Space d :=
+  ∑ a : Fin nS, ∑ j : Fin l → Fin d, ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
+    (P j a * Y idx a A) •
+      ibpFluxVectorField d idx (coordMonomial j) (fun y ↦ E y A) x
+
+@[simp]
+theorem gaussLawMomentFluxField_apply {d k l nR nS : ℕ}
+    (Y : GaussKernel d k nR nS) (P : (Fin l → Fin d) → Fin nS → ℝ)
+    (E : Space d → Fin nR → ℝ) (x : Space d) :
+    gaussLawMomentFluxField Y P E x =
+      ∑ a : Fin nS, ∑ j : Fin l → Fin d, ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
+        (P j a * Y idx a A) •
+          ibpFluxVectorField d idx (coordMonomial j) (fun y ↦ E y A) x := by
+  unfold gaussLawMomentFluxField; rfl
+
+/-! ### 2. Branching map $Z$ and Proposition 1 -/
 
 /-- Totally symmetric Kronecker delta $\delta^{(j_1}_{(i_1} \dots \delta^{j_k)}_{i_k)}$. -/
 noncomputable def symKroneckerDelta (d k : ℕ) (idx j : Fin k → Fin d) : ℝ :=
@@ -375,7 +396,6 @@ def AnnihilatesImageZ {d k m nR nS : ℕ} (Y : GaussKernel d k nR nS)
     (∑ a : Fin nS, ∑ j : Fin (k + m) → Fin d,
       P j a * contractionMapZ Y (v, W) (a, j)) = 0
 
-@[simp]
 theorem annihilatesImageZ_iff {d k m nR nS : ℕ} {Y : GaussKernel d k nR nS}
     {P : (Fin (k + m) → Fin d) → Fin nS → ℝ} :
     AnnihilatesImageZ Y P ↔
@@ -550,28 +570,10 @@ private theorem foldr_pderiv_prod_X_eq_perm_sum {d m : ℕ} :
       · simp [h0]
     simp_rw [hu_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
       ← MvPolynomial.C_eq_natCast, Nat.factorial_succ, Nat.cast_mul, mul_inv, MvPolynomial.C_mul]
-    have hm1 : ((m + 1 : ℕ) : ℝ) ≠ 0 := by positivity
-    have hcancel :
-        (MvPolynomial.C (σ := Fin d) (((m + 1 : ℕ) : ℝ))⁻¹) *
-          (MvPolynomial.C (σ := Fin d) (((m + 1 : ℕ) : ℝ))) = 1 := by
-      rw [← MvPolynomial.C_mul, inv_mul_cancel₀ hm1, MvPolynomial.C_1]
-    have hassoc :
-        MvPolynomial.C (σ := Fin d) (((m + 1 : ℕ) : ℝ))⁻¹ *
-            MvPolynomial.C (σ := Fin d) (((Nat.factorial m : ℝ))⁻¹) *
-            (MvPolynomial.C (σ := Fin d) (((m + 1 : ℕ) : ℝ)) *
-              ∑ σ : Equiv.Perm (Fin ((k + 1) + m)),
-                MvPolynomial.C
-                    (∏ r : Fin (k + 1), if idx r = j (σ (Fin.castAdd m r)) then (1 : ℝ) else 0) *
-                  (∏ s : Fin m, MvPolynomial.X (R := ℝ) (j (σ (Fin.natAdd (k + 1) s))))) =
-          MvPolynomial.C (σ := Fin d) (((Nat.factorial m : ℝ))⁻¹) *
-            (MvPolynomial.C (σ := Fin d) (((m + 1 : ℕ) : ℝ))⁻¹ *
-              MvPolynomial.C (σ := Fin d) (((m + 1 : ℕ) : ℝ))) *
-            ∑ σ : Equiv.Perm (Fin ((k + 1) + m)),
-              MvPolynomial.C
-                  (∏ r : Fin (k + 1), if idx r = j (σ (Fin.castAdd m r)) then (1 : ℝ) else 0) *
-                (∏ s : Fin m, MvPolynomial.X (R := ℝ) (j (σ (Fin.natAdd (k + 1) s)))) := by
-      ring
-    rw [hassoc, hcancel, mul_one]
+    rw [← mul_assoc, mul_comm (MvPolynomial.C (((m + 1 : ℕ) : ℝ))⁻¹),
+      mul_assoc (MvPolynomial.C (((Nat.factorial m : ℝ))⁻¹)),
+      ← MvPolynomial.C_mul, inv_mul_cancel₀ (by positivity : ((m + 1 : ℕ) : ℝ) ≠ 0),
+      MvPolynomial.C_1, mul_one]
 
 /-- Permutation-sum formula for iterated derivatives of coordinate monomials:
 $$\partial_{i_1}\dots\partial_{i_k}(x^{j_1}\dots x^{j_{k+m}})
@@ -589,6 +591,12 @@ theorem iteratedPartial_coordMonomial_eq_perm_sum {d m k : ℕ}
     foldr_pderiv_prod_X_eq_perm_sum]
   simp [polyToField_apply, MvPolynomial.eval_C, MvPolynomial.eval_X]
 
+private lemma sum_mul_comp_perm {d n : ℕ} {P : Tensor d n} (hP : P ∈ symTensor d n)
+    (F : Tensor d n) (σ : Equiv.Perm (Fin n)) :
+    (∑ j : Fin n → Fin d, P j * F (j ∘ σ)) = ∑ j : Fin n → Fin d, P j * F j := by
+  refine Fintype.sum_equiv (Equiv.arrowCongr σ.symm (Equiv.refl (Fin d))) _ _ fun j ↦ ?_
+  exact congrArg (· * F (j ∘ σ)) (hP σ j).symm
+
 /-- Contracting a symmetric projector $P \in \square^{\odot(k+m)}$ against `symProdTensor` of
 `symKroneckerDelta` and $x^{\otimes m}$ equals $\frac{m!}{(k+m)!}$ times the contraction of $P$
 with $\partial_{i_1}\dots\partial_{i_k}(x^{j_1}\dots x^{j_{k+m}})$. -/
@@ -604,118 +612,67 @@ theorem sum_symProdTensor_symKroneckerDelta_coordMonomial {d k m : ℕ}
   let F : Tensor d (k + m) := fun j ↦
     symKroneckerDelta d k idx (fun r : Fin k ↦ j (Fin.castAdd m r)) *
       coordMonomial (fun s : Fin m ↦ j (Fin.natAdd k s)) x
+  let G : Tensor d (k + m) := fun j ↦
+    (∏ r : Fin k, if idx r = j (Fin.castAdd m r) then (1 : ℝ) else 0) *
+      (∏ s : Fin m, x.ofLp (j (Fin.natAdd k s)))
+  have hfac_km : (Nat.factorial (k + m) : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.2 (Nat.factorial_ne_zero (k + m))
+  have hfac_k : (Nat.factorial k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.factorial_ne_zero k)
+  have hfac_m : (Nat.factorial m : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.factorial_ne_zero m)
   have hsym_drop :
       (∑ j : Fin (k + m) → Fin d,
-        P j *
-          symProdTensor (symKroneckerDelta d k idx)
-            (fun u : Fin m → Fin d ↦ coordMonomial u x) j) =
+        P j * symProdTensor (symKroneckerDelta d k idx)
+          (fun u : Fin m → Fin d ↦ coordMonomial u x) j) =
       ∑ j : Fin (k + m) → Fin d, P j * F j := by
     simp only [symProdTensor_apply]
-    change
-      (∑ j : Fin (k + m) → Fin d,
+    change (∑ j : Fin (k + m) → Fin d,
         P j * (((Nat.factorial (k + m) : ℝ))⁻¹ * ∑ σ : Equiv.Perm (Fin (k + m)), F (j ∘ σ))) = _
-    have hpull1 : ∀ j : Fin (k + m) → Fin d,
+    have h1 : ∀ j : Fin (k + m) → Fin d,
         P j * (((Nat.factorial (k + m) : ℝ))⁻¹ * ∑ σ : Equiv.Perm (Fin (k + m)), F (j ∘ σ)) =
-          ((Nat.factorial (k + m) : ℝ))⁻¹ *
-            ∑ σ : Equiv.Perm (Fin (k + m)), P j * F (j ∘ σ) := by
-      intro j
-      rw [← mul_assoc, mul_comm (P j), mul_assoc, Finset.mul_sum]
-    simp only [hpull1]
+          ((Nat.factorial (k + m) : ℝ))⁻¹ * ∑ σ : Equiv.Perm (Fin (k + m)), P j * F (j ∘ σ) :=
+      fun j ↦ by rw [← mul_assoc, mul_comm (P j), mul_assoc, Finset.mul_sum]
+    simp_rw [h1]
     rw [← Finset.mul_sum, Finset.sum_comm]
-    have hσ : ∀ σ : Equiv.Perm (Fin (k + m)),
-        (∑ j : Fin (k + m) → Fin d, P j * F (j ∘ σ)) =
-          ∑ j : Fin (k + m) → Fin d, P j * F j := by
-      intro σ
-      refine Fintype.sum_equiv (Equiv.arrowCongr σ.symm (Equiv.refl (Fin d))) _ _ fun j ↦ ?_
-      have harg : (Equiv.arrowCongr σ.symm (Equiv.refl (Fin d))) j = j ∘ σ := by ext r; rfl
-      rw [harg, hP σ j]
-    simp_rw [hσ, Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin,
-      nsmul_eq_mul]
-    have hfac : (Nat.factorial (k + m) : ℝ) ≠ 0 :=
-      Nat.cast_ne_zero.2 (Nat.factorial_ne_zero (k + m))
-    rw [← mul_assoc, inv_mul_cancel₀ hfac, one_mul]
-  rw [hsym_drop]
-  have hρ_drop :
-      (∑ j : Fin (k + m) → Fin d, P j * F j) =
-      ∑ j : Fin (k + m) → Fin d,
-        P j * ((∏ r : Fin k, if idx r = j (Fin.castAdd m r) then (1 : ℝ) else 0) *
-          (∏ s : Fin m, x.ofLp (j (Fin.natAdd k s)))) := by
-    simp only [F, symKroneckerDelta_apply, coordMonomial_apply]
-    have hpull : ∀ j : Fin (k + m) → Fin d,
-        P j *
-            ((((Nat.factorial k : ℝ))⁻¹ *
-              ∑ ρ : Equiv.Perm (Fin k),
-                ∏ r : Fin k, if idx r = j (Fin.castAdd m (ρ r)) then (1 : ℝ) else 0) *
-              ∏ s : Fin m, x.ofLp (j (Fin.natAdd k s))) =
-          ((Nat.factorial k : ℝ))⁻¹ *
-            ∑ ρ : Equiv.Perm (Fin k),
-              P j * ((∏ r : Fin k, if idx r = j (Fin.castAdd m (ρ r)) then (1 : ℝ) else 0) *
-                ∏ s : Fin m, x.ofLp (j (Fin.natAdd k s))) := by
+    have hσ_each : ∀ σ : Equiv.Perm (Fin (k + m)),
+        (∑ j : Fin (k + m) → Fin d, P j * F (j ∘ σ)) = ∑ j : Fin (k + m) → Fin d, P j * F j :=
+      fun σ ↦ sum_mul_comp_perm hP F σ
+    simp_rw [hσ_each, Finset.sum_const, Finset.card_univ, Fintype.card_perm,
+      Fintype.card_fin, nsmul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hfac_km, one_mul]
+  have hρ_drop : (∑ j : Fin (k + m) → Fin d, P j * F j) = ∑ j, P j * G j := by
+    have h2 : ∀ j : Fin (k + m) → Fin d,
+        P j * F j = ((Nat.factorial k : ℝ))⁻¹ * ∑ ρ : Equiv.Perm (Fin k),
+          P j * G (j ∘ Equiv.permCongr finSumFinEquiv (ρ.sumCongr (Equiv.refl (Fin m)))) := by
       intro j
-      simp only [Finset.mul_sum, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun ρ _ ↦ by ring
-    simp_rw [hpull]
+      simp only [F, G, symKroneckerDelta_apply, coordMonomial_apply, Finset.mul_sum, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun ρ _ ↦ ?_
+      simp [finSumFinEquiv_symm_apply_castAdd, finSumFinEquiv_symm_apply_natAdd]; ring
+    simp_rw [h2]
     rw [← Finset.mul_sum, Finset.sum_comm]
     have hρ_each : ∀ ρ : Equiv.Perm (Fin k),
         (∑ j : Fin (k + m) → Fin d,
-          P j * ((∏ r : Fin k, if idx r = j (Fin.castAdd m (ρ r)) then (1 : ℝ) else 0) *
-            ∏ s : Fin m, x.ofLp (j (Fin.natAdd k s)))) =
-        ∑ j : Fin (k + m) → Fin d,
-          P j * ((∏ r : Fin k, if idx r = j (Fin.castAdd m r) then (1 : ℝ) else 0) *
-            ∏ s : Fin m, x.ofLp (j (Fin.natAdd k s))) := by
-      intro ρ
-      let ρ' : Equiv.Perm (Fin (k + m)) :=
-        Equiv.permCongr finSumFinEquiv (ρ.sumCongr (Equiv.refl (Fin m)))
-      refine Fintype.sum_equiv (Equiv.arrowCongr ρ'.symm (Equiv.refl (Fin d))) _ _ fun j ↦ ?_
-      have harg : (Equiv.arrowCongr ρ'.symm (Equiv.refl (Fin d))) j = j ∘ ρ' := by ext r; rfl
-      have hc : ∀ r : Fin k, j (ρ' (Fin.castAdd m r)) = j (Fin.castAdd m (ρ r)) := by
-        intro r; simp [ρ', finSumFinEquiv_symm_apply_castAdd]
-      have hn : ∀ s : Fin m, j (ρ' (Fin.natAdd k s)) = j (Fin.natAdd k s) := by
-        intro s; simp [ρ', finSumFinEquiv_symm_apply_natAdd]
-      rw [harg]
-      dsimp only [Function.comp_apply]
-      rw [hP ρ' j]
-      simp_rw [hc, hn]
+          P j * G (j ∘ Equiv.permCongr finSumFinEquiv (ρ.sumCongr (Equiv.refl (Fin m))))) =
+        ∑ j : Fin (k + m) → Fin d, P j * G j := fun ρ ↦ sum_mul_comp_perm hP G _
     simp_rw [hρ_each, Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin,
-      nsmul_eq_mul]
-    have hfac : (Nat.factorial k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.factorial_ne_zero k)
-    rw [← mul_assoc, inv_mul_cancel₀ hfac, one_mul]
-  rw [hρ_drop]
+      nsmul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hfac_k, one_mul]
   have hσ_avg :
-      (∑ j : Fin (k + m) → Fin d,
-        P j * ((∏ r : Fin k, if idx r = j (Fin.castAdd m r) then (1 : ℝ) else 0) *
-          (∏ s : Fin m, x.ofLp (j (Fin.natAdd k s))))) =
+      (∑ j : Fin (k + m) → Fin d, P j * G j) =
       ((Nat.factorial (k + m) : ℝ))⁻¹ *
-        ∑ j : Fin (k + m) → Fin d,
-          P j * ∑ σ : Equiv.Perm (Fin (k + m)),
-            (∏ r : Fin k, if idx r = j (σ (Fin.castAdd m r)) then (1 : ℝ) else 0) *
-              (∏ s : Fin m, x.ofLp (j (σ (Fin.natAdd k s)))) := by
-    simp_rw [Finset.mul_sum]
+        ∑ j : Fin (k + m) → Fin d, P j * ∑ σ : Equiv.Perm (Fin (k + m)), G (j ∘ σ) := by
+    symm
+    have hPσ : ∀ j : Fin (k + m) → Fin d,
+        P j * ∑ σ : Equiv.Perm (Fin (k + m)), G (j ∘ σ) =
+          ∑ σ : Equiv.Perm (Fin (k + m)), P j * G (j ∘ σ) := fun j ↦ Finset.mul_sum ..
+    simp_rw [hPσ]
     rw [Finset.sum_comm]
     have hσ_each : ∀ σ : Equiv.Perm (Fin (k + m)),
-        (∑ j : Fin (k + m) → Fin d,
-          P j * ((∏ r : Fin k, if idx r = j (σ (Fin.castAdd m r)) then (1 : ℝ) else 0) *
-            ∏ s : Fin m, x.ofLp (j (σ (Fin.natAdd k s)))) ) =
-        ∑ j : Fin (k + m) → Fin d,
-          P j * ((∏ r : Fin k, if idx r = j (Fin.castAdd m r) then (1 : ℝ) else 0) *
-            ∏ s : Fin m, x.ofLp (j (Fin.natAdd k s))) := by
-      intro σ
-      refine Fintype.sum_equiv (Equiv.arrowCongr σ.symm (Equiv.refl (Fin d))) _ _ fun j ↦ ?_
-      have harg : (Equiv.arrowCongr σ.symm (Equiv.refl (Fin d))) j = j ∘ σ := by ext r; rfl
-      rw [harg, hP σ j]
-      rfl
-    simp_rw [← Finset.mul_sum, hσ_each, Finset.sum_const, Finset.card_univ, Fintype.card_perm,
-      Fintype.card_fin, nsmul_eq_mul]
-    have hfac : (Nat.factorial (k + m) : ℝ) ≠ 0 :=
-      Nat.cast_ne_zero.2 (Nat.factorial_ne_zero (k + m))
-    rw [← mul_assoc, inv_mul_cancel₀ hfac, one_mul]
-  rw [hσ_avg]
-  simp_rw [iteratedPartial_coordMonomial_eq_perm_sum idx _ x, ← mul_assoc,
-    mul_comm (P _) (((Nat.factorial m : ℝ))⁻¹), mul_assoc, ← Finset.mul_sum]
-  have hm_ne : (Nat.factorial m : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.factorial_ne_zero m)
-  have hkm_ne : (Nat.factorial (k + m) : ℝ) ≠ 0 :=
-    Nat.cast_ne_zero.2 (Nat.factorial_ne_zero (k + m))
-  field_simp [hm_ne, hkm_ne]
+        (∑ j : Fin (k + m) → Fin d, P j * G (j ∘ σ)) = ∑ j : Fin (k + m) → Fin d, P j * G j :=
+      fun σ ↦ sum_mul_comp_perm hP G σ
+    simp_rw [hσ_each, Finset.sum_const, Finset.card_univ, Fintype.card_perm,
+      Fintype.card_fin, nsmul_eq_mul, ← mul_assoc, inv_mul_cancel₀ hfac_km, one_mul]
+  rw [hsym_drop, hρ_drop, hσ_avg]
+  simp_rw [iteratedPartial_coordMonomial_eq_perm_sum idx _ x, G, Function.comp_apply,
+    ← mul_assoc, mul_comm (P _) (((Nat.factorial m : ℝ))⁻¹), mul_assoc, ← Finset.mul_sum]
+  field_simp [hfac_m, hfac_km]
 
 /-- Pointwise identity relating the $k$-th derivatives of degree-$(k+m)$ coordinate monomials
 contracted with $(P, Y)$ to `contractionMapZ` evaluated on $x^{\otimes m}$. -/
@@ -733,53 +690,37 @@ theorem sum_contractionMapZ_coordMonomial_eq {d k m nR nS : ℕ}
   simp only [contractionMapZ_apply]
   have hreord :
       (∑ a : Fin nS, ∑ j : Fin (k + m) → Fin d,
-        P j a *
-          ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
-            Y idx a A * v A *
-              symProdTensor (symKroneckerDelta d k idx)
-                (fun u : Fin m → Fin d ↦ coordMonomial u x) j) =
-      ∑ A : Fin nR, v A *
-        ∑ idx : Fin k → Fin d, ∑ a : Fin nS,
-          Y idx a A *
-            ∑ j : Fin (k + m) → Fin d,
-              P j a *
-                symProdTensor (symKroneckerDelta d k idx)
-                  (fun u : Fin m → Fin d ↦ coordMonomial u x) j := by
+        P j a * ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
+          Y idx a A * v A *
+            symProdTensor (symKroneckerDelta d k idx)
+              (fun u : Fin m → Fin d ↦ coordMonomial u x) j) =
+      ∑ A : Fin nR, v A * ∑ idx : Fin k → Fin d, ∑ a : Fin nS,
+        Y idx a A * ∑ j : Fin (k + m) → Fin d,
+          P j a * symProdTensor (symKroneckerDelta d k idx)
+            (fun u : Fin m → Fin d ↦ coordMonomial u x) j := by
     simp_rw [Finset.mul_sum]
     calc
-      (∑ a : Fin nS, ∑ j : Fin (k + m) → Fin d, ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
-          P j a * (Y idx a A * v A *
-            symProdTensor (symKroneckerDelta d k idx)
-              (fun u : Fin m → Fin d ↦ coordMonomial u x) j))
-        = ∑ a : Fin nS, ∑ A : Fin nR, ∑ idx : Fin k → Fin d, ∑ j : Fin (k + m) → Fin d,
-            P j a * (Y idx a A * v A *
-              symProdTensor (symKroneckerDelta d k idx)
-                (fun u : Fin m → Fin d ↦ coordMonomial u x) j) := by
-          refine Finset.sum_congr rfl fun a _ ↦ ?_
+      (∑ a, ∑ j, ∑ A, ∑ idx, P j a * (Y idx a A * v A *
+          symProdTensor (symKroneckerDelta d k idx) (fun u ↦ coordMonomial u x) j))
+        = ∑ a, ∑ A, ∑ idx, ∑ j, P j a * (Y idx a A * v A *
+            symProdTensor (symKroneckerDelta d k idx) (fun u ↦ coordMonomial u x) j) :=
+          Finset.sum_congr rfl fun _ _ ↦ by
+            rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+      _ = ∑ A, ∑ idx, ∑ a, ∑ j, v A * (Y idx a A * (P j a *
+            symProdTensor (symKroneckerDelta d k idx) (fun u ↦ coordMonomial u x) j)) := by
           rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun A _ ↦ ?_
-          rw [Finset.sum_comm]
-      _ = ∑ A : Fin nR, ∑ idx : Fin k → Fin d, ∑ a : Fin nS, ∑ j : Fin (k + m) → Fin d,
-            v A * (Y idx a A * (P j a *
-              symProdTensor (symKroneckerDelta d k idx)
-                (fun u : Fin m → Fin d ↦ coordMonomial u x) j)) := by
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun A _ ↦ ?_
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun idx _ ↦ Finset.sum_congr rfl fun a _ ↦
-            Finset.sum_congr rfl fun j _ ↦ by ring
+          refine Finset.sum_congr rfl fun _ _ ↦ by
+            rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦
+              Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [hreord]
   simp_rw [sum_symProdTensor_symKroneckerDelta_coordMonomial _ (hP_sym _) _ x]
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun A _ ↦ ?_
   rw [← mul_assoc, mul_comm _ (v A), mul_assoc]
   congr 1
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun idx _ ↦ ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun a _ ↦ ?_
-  rw [← mul_assoc, Finset.mul_sum, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ ↦ by ring
+  simp_rw [Finset.mul_sum, ← mul_assoc]
+  refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
+    Finset.sum_congr rfl fun _ _ ↦ by ring
 
 /-- If a projector $P$ symmetric in its spatial indices annihilates the image of $Z$
 (`AnnihilatesImageZ Y P`), then it annihilates the $k$-th derivatives of all $(k+m)$-monomials
@@ -833,11 +774,9 @@ theorem annihilatesImageZ_of_deriv_vanish {d k m nR nS : ℕ}
   classical
   rw [annihilatesImageZ_iff]
   intro v W
-  let basisW : (Fin m → Fin d) → Tensor d m :=
-    fun u u' ↦ if u' = u then 1 else 0
+  let basisW : (Fin m → Fin d) → Tensor d m := fun u u' ↦ if u' = u then 1 else 0
   let C : Tensor d m := fun u ↦
-    ∑ a : Fin nS, ∑ j : Fin (k + m) → Fin d,
-      P j a * contractionMapZ Y (v, basisW u) (a, j)
+    ∑ a : Fin nS, ∑ j : Fin (k + m) → Fin d, P j a * contractionMapZ Y (v, basisW u) (a, j)
   have hlin : ∀ W' : Tensor d m,
       (∑ a : Fin nS, ∑ j : Fin (k + m) → Fin d,
         P j a * contractionMapZ Y (v, W') (a, j)) =
@@ -858,49 +797,36 @@ theorem annihilatesImageZ_of_deriv_vanish {d k m nR nS : ℕ}
         simp [basisW, hu']
       · intro hm; exact absurd (Finset.mem_univ _) hm
     simp only [C, contractionMapZ_apply]
-    simp_rw [hW_expand, Finset.mul_sum]
-    calc
-      (∑ a : Fin nS, ∑ j : Fin (k + m) → Fin d, ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
-          ∑ u : Fin m → Fin d,
-            P j a * (Y idx a A * v A *
-              (W' u * symProdTensor (symKroneckerDelta d k idx) (basisW u) j)))
-        = ∑ u : Fin m → Fin d, ∑ a : Fin nS, ∑ j : Fin (k + m) → Fin d,
-            ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
-              (P j a * (Y idx a A * v A *
-                symProdTensor (symKroneckerDelta d k idx) (basisW u) j)) * W' u := by
-          have hs1 : ∀ (a : Fin nS) (j : Fin (k + m) → Fin d),
-              (∑ A : Fin nR, ∑ idx : Fin k → Fin d, ∑ u : Fin m → Fin d,
-                P j a * (Y idx a A * v A *
-                  (W' u * symProdTensor (symKroneckerDelta d k idx) (basisW u) j))) =
-              ∑ u : Fin m → Fin d, ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
-                (P j a * (Y idx a A * v A *
-                  symProdTensor (symKroneckerDelta d k idx) (basisW u) j)) * W' u := by
-            intro a j
-            calc
-              _ = ∑ A : Fin nR, ∑ u : Fin m → Fin d, ∑ idx : Fin k → Fin d,
-                    P j a * (Y idx a A * v A *
-                      (W' u * symProdTensor (symKroneckerDelta d k idx) (basisW u) j)) :=
-                Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
-              _ = ∑ u : Fin m → Fin d, ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
-                    (P j a * (Y idx a A * v A *
-                      symProdTensor (symKroneckerDelta d k idx) (basisW u) j)) * W' u := by
-                rw [Finset.sum_comm]
-                refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-                  Finset.sum_congr rfl fun _ _ ↦ by ring
-          simp_rw [hs1]
-          calc
-            _ = ∑ a : Fin nS, ∑ u : Fin m → Fin d, ∑ j : Fin (k + m) → Fin d,
-                  ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
-                    (P j a * (Y idx a A * v A *
-                      symProdTensor (symKroneckerDelta d k idx) (basisW u) j)) * W' u :=
-              Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
-            _ = _ := Finset.sum_comm
-      _ = ∑ u : Fin m → Fin d,
-            (∑ a : Fin nS, ∑ j : Fin (k + m) → Fin d, ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
-              P j a * (Y idx a A * v A *
-                symProdTensor (symKroneckerDelta d k idx) (basisW u) j)) * W' u := by
-          refine Finset.sum_congr rfl fun u _ ↦ ?_
-          simp_rw [← Finset.sum_mul]
+    simp_rw [hW_expand, Finset.mul_sum, Finset.sum_mul]
+    have hs1 : ∀ a j A,
+        (∑ idx : Fin k → Fin d, ∑ u : Fin m → Fin d,
+          P j a * (Y idx a A * v A *
+            (W' u * symProdTensor (symKroneckerDelta d k idx) (basisW u) j))) =
+        ∑ u : Fin m → Fin d, ∑ idx : Fin k → Fin d,
+          (P j a * (Y idx a A * v A *
+            symProdTensor (symKroneckerDelta d k idx) (basisW u) j)) * W' u :=
+      fun _ _ _ ↦ by
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+    simp_rw [hs1]
+    have hs2 : ∀ a j,
+        (∑ A : Fin nR, ∑ u : Fin m → Fin d, ∑ idx : Fin k → Fin d,
+          (P j a * (Y idx a A * v A *
+            symProdTensor (symKroneckerDelta d k idx) (basisW u) j)) * W' u) =
+        ∑ u : Fin m → Fin d, ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
+          (P j a * (Y idx a A * v A *
+            symProdTensor (symKroneckerDelta d k idx) (basisW u) j)) * W' u :=
+      fun _ _ ↦ Finset.sum_comm
+    have hs3 : ∀ a,
+        (∑ j : Fin (k + m) → Fin d, ∑ u : Fin m → Fin d, ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
+          (P j a * (Y idx a A * v A *
+            symProdTensor (symKroneckerDelta d k idx) (basisW u) j)) * W' u) =
+        ∑ u : Fin m → Fin d, ∑ j : Fin (k + m) → Fin d, ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
+          (P j a * (Y idx a A * v A *
+            symProdTensor (symKroneckerDelta d k idx) (basisW u) j)) * W' u :=
+      fun _ ↦ Finset.sum_comm
+    simp_rw [hs2, hs3]
+    exact Finset.sum_comm
   have hC_sym : C ∈ symTensor d m := by
     intro τ u
     dsimp only [C]
@@ -979,6 +905,184 @@ theorem prop_type_B_criterion_lt {d k l nR nS : ℕ} (hlk : l < k)
     iteratedPartial_monomial_eq_zero_of_lt hlk idx j]
   simp
 
+/-- **Bounded-domain integration-by-parts identity (`Section 2`, `eq. (9)`)**:
+for any bounded Lipschitz domain $U \subseteq \mathbb{R}^d$ and any $C^k$ electric field $E$
+(without compact support), `chargeMoment U P (gaussLawOp Y E)` equals the $(-1)^k$ bulk
+integral plus the boundary surface-flux integral
+`domainBoundaryFlux U (gaussLawMomentFluxField Y P E)`. -/
+theorem chargeMoment_domain_gaussLawOp_eq_bulk_add_boundaryFlux {d k l nR nS : ℕ}
+    {U : Set (Space d)} (hU : MeasureTheory.IsBoundedLipschitzDomain U)
+    (Y : GaussKernel d k nR nS) (P : (Fin l → Fin d) → Fin nS → ℝ)
+    (E : Space d → Fin nR → ℝ) (hE_smooth : ∀ A : Fin nR, ContDiff ℝ k (fun x ↦ E x A)) :
+    chargeMoment U P (gaussLawOp Y E) =
+      (-1 : ℝ) ^ k * (∑ A : Fin nR, ∫ x in U,
+        (∑ idx : Fin k → Fin d, ∑ a : Fin nS, ∑ j : Fin l → Fin d,
+          P j a * Y idx a A * iteratedPartial d idx (coordMonomial j) x) * E x A) +
+      domainBoundaryFlux U (gaussLawMomentFluxField Y P E) := by
+  have hU_bdd : Bornology.IsBounded U := (MeasureTheory.isBoundedLipschitzDomain_iff.1 hU).1
+  have hmon_cd : ∀ j : Fin l → Fin d, ContDiff ℝ (k + 1) (coordMonomial j) := fun j ↦ by
+    rw [coordMonomial_eq_polyToField]; exact (contDiff_polyToField _).of_le le_top
+  have hflux_cd : ∀ (j : Fin l → Fin d) (A : Fin nR) (idx : Fin k → Fin d),
+      ContDiff ℝ 1 (ibpFluxVectorField d idx (coordMonomial j) (fun y ↦ E y A)) :=
+    fun j A idx ↦ (contDiff_ibpFluxVectorField_and_trace idx (hmon_cd j) (hE_smooth A)).1
+  have hint_term : ∀ (a : Fin nS) (j : Fin l → Fin d) (A : Fin nR) (idx : Fin k → Fin d),
+      MeasureTheory.IntegrableOn
+        (fun x ↦ coordMonomial j x * (Y idx a A * iteratedPartial d idx (fun y ↦ E y A) x)) U :=
+    fun a j A idx ↦ integrableOn_of_continuous_isBounded hU_bdd <| (hmon_cd j).continuous.mul
+      (continuous_const.mul
+        (contDiff_iteratedPartial (r := 0) idx (by simpa using hE_smooth A)).continuous)
+  have hint_prod : ∀ (A : Fin nR) (idx : Fin k → Fin d) (j : Fin l → Fin d) (c : ℝ),
+      MeasureTheory.IntegrableOn
+        (fun x ↦ c * iteratedPartial d idx (coordMonomial j) x * E x A) U :=
+    fun A idx j c ↦ integrableOn_of_continuous_isBounded hU_bdd <|
+      (continuous_const.mul (contDiff_iteratedPartial (r := 0) idx
+        ((hmon_cd j).of_le (by exact_mod_cast (show (k + 0 : ℕ) ≤ k + 1 by omega)))).continuous
+      ).mul (hE_smooth A).continuous
+  have h1 : ∀ (a : Fin nS) (j : Fin l → Fin d),
+      P j a * ∫ x in U, coordMonomial j x * gaussLawOp Y E x a =
+        ((-1 : ℝ) ^ k * ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
+          ∫ x in U, (P j a * Y idx a A * iteratedPartial d idx (coordMonomial j) x) * E x A) +
+        (∑ A : Fin nR, ∑ idx : Fin k → Fin d, (P j a * Y idx a A) *
+          domainBoundaryFlux U (ibpFluxVectorField d idx (coordMonomial j) (fun y ↦ E y A))) := by
+    intro a j
+    simp only [gaussLawOp_apply, Finset.mul_sum]
+    rw [MeasureTheory.integral_finsetSum _ fun A _ ↦
+        MeasureTheory.integrable_finsetSum _ fun idx _ ↦ hint_term a j A idx, Finset.mul_sum]
+    have hA : ∀ A : Fin nR,
+        P j a * ∫ x in U, ∑ idx : Fin k → Fin d,
+            coordMonomial j x * (Y idx a A * iteratedPartial d idx (fun y ↦ E y A) x) =
+          ((-1 : ℝ) ^ k * ∑ idx : Fin k → Fin d,
+            ∫ x in U, (P j a * Y idx a A * iteratedPartial d idx (coordMonomial j) x) * E x A) +
+          (∑ idx : Fin k → Fin d, (P j a * Y idx a A) *
+            domainBoundaryFlux U (ibpFluxVectorField d idx (coordMonomial j) (fun y ↦ E y A))) := by
+      intro A
+      rw [MeasureTheory.integral_finsetSum _ fun idx _ ↦ hint_term a j A idx, Finset.mul_sum]
+      conv_rhs => rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun idx _ ↦ ?_
+      have hpull : (∫ x in U, coordMonomial j x *
+            (Y idx a A * iteratedPartial d idx (fun y ↦ E y A) x)) =
+          Y idx a A * ∫ x in U, coordMonomial j x * iteratedPartial d idx (fun y ↦ E y A) x := by
+        rw [← MeasureTheory.integral_const_mul]
+        exact MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun x ↦ by ring)
+      rw [hpull, setIntegral_domain_mul_iteratedPartial_eq hU idx (hmon_cd j) (hE_smooth A)]
+      have hc : (∫ x in U, (P j a * Y idx a A * iteratedPartial d idx (coordMonomial j) x) *
+          E x A) = (P j a * Y idx a A) *
+          ∫ x in U, iteratedPartial d idx (coordMonomial j) x * E x A := by
+        rw [← MeasureTheory.integral_const_mul]
+        exact MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun x ↦ by ring)
+      rw [hc]; ring
+    simp_rw [hA, Finset.sum_add_distrib, ← Finset.mul_sum]
+  rw [chargeMoment_apply]
+  simp_rw [h1, Finset.sum_add_distrib, ← Finset.mul_sum]
+  refine congrArg₂ (· + ·) ?_ ?_
+  · congr 1
+    have hinner : ∀ a,
+        (∑ j, ∑ A, ∑ idx,
+          ∫ x in U, (P j a * Y idx a A * iteratedPartial d idx (coordMonomial j) x) * E x A) =
+        ∑ A, ∑ idx, ∑ j,
+          ∫ x in U, (P j a * Y idx a A * iteratedPartial d idx (coordMonomial j) x) * E x A :=
+      fun a ↦ by rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+    simp_rw [hinner]
+    rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun A _ ↦ ?_
+    rw [Finset.sum_comm]; simp_rw [Finset.sum_mul]
+    rw [MeasureTheory.integral_finsetSum _ fun idx _ ↦ MeasureTheory.integrable_finsetSum _
+        fun a _ ↦ MeasureTheory.integrable_finsetSum _ fun j _ ↦
+          hint_prod A idx j (P j a * Y idx a A)]
+    refine Finset.sum_congr rfl fun idx _ ↦ ?_
+    rw [MeasureTheory.integral_finsetSum _ fun a _ ↦ MeasureTheory.integrable_finsetSum _
+        fun j _ ↦ hint_prod A idx j (P j a * Y idx a A)]
+    exact Finset.sum_congr rfl fun a _ ↦
+      (MeasureTheory.integral_finsetSum _ fun j _ ↦ hint_prod A idx j (P j a * Y idx a A)).symm
+  · have hV_cd : ∀ a j A idx,
+        ContDiff ℝ 1 (fun x ↦
+          (P j a * Y idx a A) • ibpFluxVectorField d idx (coordMonomial j) (fun y ↦ E y A) x) :=
+      fun a j A idx ↦ (contDiff_const (c := P j a * Y idx a A)).smul (hflux_cd j A idx)
+    rw [show gaussLawMomentFluxField Y P E = fun x ↦
+        ∑ a : Fin nS, ∑ j : Fin l → Fin d, ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
+          (P j a * Y idx a A) • ibpFluxVectorField d idx (coordMonomial j) (fun y ↦ E y A) x
+      from rfl]
+    rw [domainBoundaryFlux_finset_sum Finset.univ hU _ fun a _ ↦
+        ContDiff.sum fun j _ ↦ ContDiff.sum fun A _ ↦ ContDiff.sum fun idx _ ↦ hV_cd a j A idx]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [domainBoundaryFlux_finset_sum Finset.univ hU _ fun j _ ↦
+        ContDiff.sum fun A _ ↦ ContDiff.sum fun idx _ ↦ hV_cd a j A idx]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [domainBoundaryFlux_finset_sum Finset.univ hU _ fun A _ ↦
+        ContDiff.sum fun idx _ ↦ hV_cd a j A idx]
+    refine Finset.sum_congr rfl fun A _ ↦ ?_
+    rw [domainBoundaryFlux_finset_sum Finset.univ hU _ fun idx _ ↦ hV_cd a j A idx]
+    exact Finset.sum_congr rfl fun idx _ ↦ (domainBoundaryFlux_const_smul _ U _).symm
+
+/-- **Local conservation for $l < k$ on bounded domains (`Section 2`, `eqs. (8)–(9)`)**: for any
+bounded Lipschitz domain $U \subseteq \mathbb{R}^d$ and any $C^k$ electric field $E$, every
+multipole moment of order $l < k$ equals a boundary surface-flux integral over $\partial U$. -/
+theorem prop_type_B_criterion_lt_domain {d k l nR nS : ℕ} (hlk : l < k)
+    {U : Set (Space d)} (hU : MeasureTheory.IsBoundedLipschitzDomain U)
+    (Y : GaussKernel d k nR nS) (P : (Fin l → Fin d) → Fin nS → ℝ)
+    (E : Space d → Fin nR → ℝ) (hE_smooth : ∀ A : Fin nR, ContDiff ℝ k (fun x ↦ E x A)) :
+    chargeMoment U P (gaussLawOp Y E) = domainBoundaryFlux U (gaussLawMomentFluxField Y P E) := by
+  rw [chargeMoment_domain_gaussLawOp_eq_bulk_add_boundaryFlux hU Y P E hE_smooth]
+  simp [iteratedPartial_monomial_eq_zero_of_lt hlk]
+
+/-- **Local conservation for $l = k + m \ge k$ on bounded domains (`Section 2`, `eqs. (8)–(9)`)**:
+whenever $P$ satisfies the integrated-by-parts vanishing condition, `chargeMoment U P`
+equals the boundary surface-flux integral over $\partial U$ for all $C^k$ fields $E$. -/
+theorem prop_type_B_criterion_ge_domain {d k m nR nS : ℕ}
+    {U : Set (Space d)} (hU : MeasureTheory.IsBoundedLipschitzDomain U)
+    (Y : GaussKernel d k nR nS) (P : (Fin (k + m) → Fin d) → Fin nS → ℝ)
+    (hPZ : ∀ (A : Fin nR) (x : Space d),
+      (∑ idx : Fin k → Fin d, ∑ a : Fin nS, ∑ j : Fin (k + m) → Fin d,
+        P j a * Y idx a A * iteratedPartial d idx (coordMonomial j) x) = 0)
+    (E : Space d → Fin nR → ℝ) (hE_smooth : ∀ A : Fin nR, ContDiff ℝ k (fun x ↦ E x A)) :
+    chargeMoment U P (gaussLawOp Y E) = domainBoundaryFlux U (gaussLawMomentFluxField Y P E) := by
+  rw [chargeMoment_domain_gaussLawOp_eq_bulk_add_boundaryFlux hU Y P E hE_smooth]
+  simp [hPZ]
+
+/-- **Local conservation from `AnnihilatesImageZ Y P` on bounded domains (`Proposition 1`)**: for
+any bounded Lipschitz domain $U \subseteq \mathbb{R}^d$ and any $C^k$ field $E$, every symmetric
+cokernel projector satisfies `chargeMoment U P (gaussLawOp Y E) = domainBoundaryFlux U ...`. -/
+theorem prop_type_B_criterion_of_annihilatesImageZ_domain {d k m nR nS : ℕ}
+    {U : Set (Space d)} (hU : MeasureTheory.IsBoundedLipschitzDomain U)
+    (Y : GaussKernel d k nR nS) (P : (Fin (k + m) → Fin d) → Fin nS → ℝ)
+    (hP_sym : ∀ a : Fin nS, (fun j ↦ P j a) ∈ symTensor d (k + m))
+    (hZ : AnnihilatesImageZ Y P)
+    (E : Space d → Fin nR → ℝ) (hE_smooth : ∀ A : Fin nR, ContDiff ℝ k (fun x ↦ E x A)) :
+    chargeMoment U P (gaussLawOp Y E) = domainBoundaryFlux U (gaussLawMomentFluxField Y P E) :=
+  prop_type_B_criterion_ge_domain hU Y P (annihilatesImageZ_imp_deriv_vanish Y P hP_sym hZ) E
+    hE_smooth
+
+private lemma domainBoundaryFlux_gaussLawMomentFluxField_eq_zero_of_ball {d k l nR nS : ℕ}
+    {R : ℝ} (Y : GaussKernel d k nR nS) (P : (Fin l → Fin d) → Fin nS → ℝ)
+    (E : Space d → Fin nR → ℝ)
+    (hsupp : ∀ A : Fin nR, tsupport (fun x ↦ E x A) ⊆ Metric.ball (0 : Space d) R) :
+    domainBoundaryFlux (Metric.ball (0 : Space d) R) (gaussLawMomentFluxField Y P E) = 0 := by
+  refine domainBoundaryFlux_eq_zero_of_eqOn_frontier fun y hy ↦ ?_
+  have hy_not : y ∉ Metric.ball (0 : Space d) R :=
+    fun hm ↦ hy.2 ((Metric.isOpen_ball (x := (0 : Space d)) (ε := R)).interior_eq.symm ▸ hm)
+  simp only [gaussLawMomentFluxField_apply]
+  refine Finset.sum_eq_zero fun a _ ↦ Finset.sum_eq_zero fun j _ ↦ Finset.sum_eq_zero fun A _ ↦
+    Finset.sum_eq_zero fun idx _ ↦ ?_
+  rw [ibpFluxVectorField_eq_zero_of_notMem_tsupport idx _ fun hm ↦ hy_not (hsupp A hm), smul_zero]
+
+private lemma chargeMoment_ball_eq_univ_of_tsupport {d k l nR nS : ℕ} {R : ℝ}
+    (Y : GaussKernel d k nR nS) (P : (Fin l → Fin d) → Fin nS → ℝ)
+    (E : Space d → Fin nR → ℝ)
+    (hsupp : ∀ A : Fin nR, tsupport (fun x ↦ E x A) ⊆ Metric.ball (0 : Space d) R) :
+    chargeMoment (Metric.ball (0 : Space d) R) P (gaussLawOp Y E) =
+      chargeMoment Set.univ P (gaussLawOp Y E) := by
+  simp only [chargeMoment_apply, MeasureTheory.Measure.restrict_univ]
+  refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun j _ ↦ congrArg _ ?_
+  rw [← MeasureTheory.integral_indicator Metric.isOpen_ball.measurableSet]
+  congr 1; ext x
+  by_cases hx : x ∈ Metric.ball (0 : Space d) R
+  · simp [Set.indicator_of_mem hx]
+  · rw [Set.indicator_of_notMem hx]
+    have hg0 : gaussLawOp Y E x a = 0 := by
+      rw [gaussLawOp_apply]
+      refine Finset.sum_eq_zero fun A _ ↦ Finset.sum_eq_zero fun idx _ ↦ ?_
+      rw [iteratedPartial_eq_zero_of_notMem_tsupport idx (fun hm ↦ hx (hsupp A hm)), mul_zero]
+    rw [hg0, mul_zero]
+
 /-- Integration-by-parts identity expressing `chargeMoment Set.univ P (gaussLawOp Y E)` for
 $l = k + m \ge k$ as $(-1)^k \sum_A \int Q_A(x) E^A(x)\,dx$. -/
 theorem chargeMoment_gaussLawOp_eq_ibp {d k m nR nS : ℕ}
@@ -992,116 +1096,52 @@ theorem chargeMoment_gaussLawOp_eq_ibp {d k m nR nS : ℕ}
         ∫ x : Space d,
           (∑ idx : Fin k → Fin d, ∑ a : Fin nS, ∑ j : Fin (k + m) → Fin d,
             P j a * Y idx a A * iteratedPartial d idx (coordMonomial j) x) * E x A := by
-  simp only [chargeMoment_apply, MeasureTheory.Measure.restrict_univ, gaussLawOp_apply]
-  have hterm : ∀ (a : Fin nS) (j : Fin (k + m) → Fin d) (x : Space d),
-      coordMonomial j x *
-          (∑ A : Fin nR, ∑ idx : Fin k → Fin d,
-            Y idx a A * iteratedPartial d idx (fun y ↦ E y A) x) =
-        ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
-          Y idx a A * (coordMonomial j x * iteratedPartial d idx (fun y ↦ E y A) x) := by
-    intro a j x
-    simp only [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun A _ ↦ Finset.sum_congr rfl fun idx _ ↦ by ring
-  have hint_term : ∀ (j : Fin (k + m) → Fin d) (A : Fin nR) (idx : Fin k → Fin d),
-      MeasureTheory.Integrable
-        (fun x : Space d ↦ coordMonomial j x * iteratedPartial d idx (fun y ↦ E y A) x) := by
-    intro j A idx
-    have hE_cont := (contDiff_iteratedPartial (r := 0) idx (by simpa using hE_smooth A)).continuous
-    have hE_supp_i := hasCompactSupport_iteratedPartial idx (hE_supp A)
-    have hmon_cont : Continuous (coordMonomial j) := by
-      rw [coordMonomial_eq_polyToField]
-      exact (differentiable_polyToField _).continuous
-    exact (hmon_cont.mul hE_cont).integrable_of_hasCompactSupport hE_supp_i.mul_left
-  have hint_Y : ∀ (a : Fin nS) (j : Fin (k + m) → Fin d) (A : Fin nR) (idx : Fin k → Fin d),
-      MeasureTheory.Integrable
-        (fun x : Space d ↦
-          Y idx a A * (coordMonomial j x * iteratedPartial d idx (fun y ↦ E y A) x)) :=
-    fun a j A idx ↦ (hint_term j A idx).const_mul _
-  have hint_prod : ∀ (A : Fin nR) (idx : Fin k → Fin d) (j : Fin (k + m) → Fin d),
-      MeasureTheory.Integrable
-        (fun x : Space d ↦ iteratedPartial d idx (coordMonomial j) x * E x A) := by
-    intro A idx j
-    have hmon_cd : ContDiff ℝ k (coordMonomial j) := by
-      rw [coordMonomial_eq_polyToField]
-      exact (contDiff_polyToField _).of_le le_top
-    have hd_cont := (contDiff_iteratedPartial (r := 0) idx (by simpa using hmon_cd)).continuous
-    exact (hd_cont.mul (hE_smooth A).continuous).integrable_of_hasCompactSupport
-      (hE_supp A).mul_left
-  simp_rw [hterm]
-  have h1 : ∀ (a : Fin nS) (j : Fin (k + m) → Fin d),
-      P j a * ∫ x : Space d,
-        (∑ A : Fin nR, ∑ idx : Fin k → Fin d,
-          Y idx a A * (coordMonomial j x * iteratedPartial d idx (fun y ↦ E y A) x)) =
-      (-1 : ℝ) ^ k * ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
-        ∫ x : Space d,
-          (P j a * Y idx a A * iteratedPartial d idx (coordMonomial j) x) * E x A := by
-    intro a j
-    rw [MeasureTheory.integral_finsetSum (s := Finset.univ) fun A _ ↦
-      MeasureTheory.integrable_finsetSum (s := Finset.univ) fun idx _ ↦ hint_Y a j A idx,
-      Finset.mul_sum, Finset.mul_sum]
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · cases k with
+    | succ _ => simp [chargeMoment_apply, gaussLawOp_apply]
+    | zero =>
+      cases m with
+      | succ m' =>
+        have : IsEmpty (Fin (0 + (m' + 1)) → Fin 0) := ⟨fun f ↦ Fin.elim0 (f ⟨0, by omega⟩)⟩
+        simp [chargeMoment_apply]
+      | zero =>
+        have hsum0 : ∀ (f : (Fin 0 → Fin 0) → ℝ), (∑ j, f j) = f Fin.elim0 := fun f ↦
+          Finset.sum_eq_single Fin.elim0
+            (fun g _ hg ↦ False.elim (hg (funext fun r ↦ Fin.elim0 r)))
+            (fun hm ↦ False.elim (hm (Finset.mem_univ _)))
+        have hcm0 : ∀ x : Space 0, coordMonomial (Fin.elim0 : Fin (0 + 0) → Fin 0) x = 1 :=
+          fun x ↦ by simp [coordMonomial_apply]
+        simp only [chargeMoment_apply, MeasureTheory.Measure.restrict_univ, gaussLawOp_apply,
+          iteratedPartial_zero, pow_zero, one_mul, hsum0, hcm0, mul_one]
+        have hint : ∀ (c : ℝ) (A : Fin nR),
+            MeasureTheory.Integrable (fun x : Space 0 ↦ c * E x A) := fun c A ↦
+          ((hE_smooth A).continuous.integrable_of_hasCompactSupport (hE_supp A)).const_mul c
+        have hL : ∀ a, P Fin.elim0 a * ∫ x, ∑ A, Y Fin.elim0 a A * E x A =
+            ∑ A, ∫ x, (P Fin.elim0 a * Y Fin.elim0 a A) * E x A := fun a ↦ by
+          rw [MeasureTheory.integral_finsetSum Finset.univ fun A _ ↦ hint (Y Fin.elim0 a A) A,
+            Finset.mul_sum]
+          refine Finset.sum_congr rfl fun A _ ↦ ?_
+          rw [← MeasureTheory.integral_const_mul]
+          exact MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun x ↦ by ring)
+        simp_rw [hL]; rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun A _ ↦ ?_
+        simp_rw [Finset.sum_mul]
+        exact (MeasureTheory.integral_finsetSum Finset.univ fun a _ ↦
+          hint (P Fin.elim0 a * Y Fin.elim0 a A) A).symm
+  · obtain ⟨R, hR_pos, hsupp⟩ := exists_ball_superset_tsupport E hE_supp
+    have hU := MeasureTheory.isBoundedLipschitzDomain_ball hd (0 : Space d) hR_pos
+    have hibp := chargeMoment_domain_gaussLawOp_eq_bulk_add_boundaryFlux hU Y P E hE_smooth
+    rw [chargeMoment_ball_eq_univ_of_tsupport Y P E hsupp,
+      domainBoundaryFlux_gaussLawMomentFluxField_eq_zero_of_ball Y P E hsupp, add_zero] at hibp
+    rw [hibp]; congr 1
     refine Finset.sum_congr rfl fun A _ ↦ ?_
-    rw [MeasureTheory.integral_finsetSum (s := Finset.univ) fun idx _ ↦ hint_Y a j A idx,
-      Finset.mul_sum, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun idx _ ↦ ?_
-    have hmon_cd : ContDiff ℝ (k + 1) (coordMonomial j) := by
-      rw [coordMonomial_eq_polyToField]
-      exact (contDiff_polyToField _).of_le le_top
-    rw [MeasureTheory.integral_const_mul,
-      integral_mul_iteratedPartial_eq idx hmon_cd (hE_smooth A) (hE_supp A)]
-    have hconst_in :
-        (∫ x : Space d,
-            (P j a * Y idx a A * iteratedPartial d idx (coordMonomial j) x) * E x A) =
-          (P j a * Y idx a A) *
-            ∫ x : Space d, iteratedPartial d idx (coordMonomial j) x * E x A := by
-      rw [← MeasureTheory.integral_const_mul]
-      refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun x ↦ by ring)
-    rw [hconst_in]
-    ring
-  simp_rw [h1, ← Finset.mul_sum]
-  congr 1
-  have hswap1 :
-      (∑ a : Fin nS, ∑ j : Fin (k + m) → Fin d, ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
-          ∫ x : Space d,
-            (P j a * Y idx a A * iteratedPartial d idx (coordMonomial j) x) * E x A) =
-        ∑ A : Fin nR, ∑ idx : Fin k → Fin d, ∑ a : Fin nS, ∑ j : Fin (k + m) → Fin d,
-          ∫ x : Space d,
-            (P j a * Y idx a A * iteratedPartial d idx (coordMonomial j) x) * E x A := by
-    calc
-      (∑ a : Fin nS, ∑ j : Fin (k + m) → Fin d, ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
-          ∫ x : Space d,
-            (P j a * Y idx a A * iteratedPartial d idx (coordMonomial j) x) * E x A)
-        = ∑ a : Fin nS, ∑ A : Fin nR, ∑ idx : Fin k → Fin d, ∑ j : Fin (k + m) → Fin d,
-            ∫ x : Space d,
-              (P j a * Y idx a A * iteratedPartial d idx (coordMonomial j) x) * E x A := by
-          refine Finset.sum_congr rfl fun a _ ↦ ?_
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun A _ ↦ ?_
-          rw [Finset.sum_comm]
-      _ = ∑ A : Fin nR, ∑ idx : Fin k → Fin d, ∑ a : Fin nS, ∑ j : Fin (k + m) → Fin d,
-            ∫ x : Space d,
-              (P j a * Y idx a A * iteratedPartial d idx (coordMonomial j) x) * E x A := by
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun A _ ↦ ?_
-          rw [Finset.sum_comm]
-  rw [hswap1]
-  refine Finset.sum_congr rfl fun A _ ↦ ?_
-  simp_rw [Finset.sum_mul]
-  have hint_iaj : ∀ (idx : Fin k → Fin d) (a : Fin nS) (j : Fin (k + m) → Fin d),
-      MeasureTheory.Integrable
-        (fun x : Space d ↦
-          P j a * Y idx a A * iteratedPartial d idx (coordMonomial j) x * E x A) := by
-    intro idx a j
-    exact ((hint_prod A idx j).const_mul (P j a * Y idx a A)).congr
-      (Filter.Eventually.of_forall fun x ↦ by ring)
-  symm
-  rw [MeasureTheory.integral_finsetSum (s := Finset.univ) fun idx _ ↦
-    MeasureTheory.integrable_finsetSum (s := Finset.univ) fun a _ ↦
-      MeasureTheory.integrable_finsetSum (s := Finset.univ) fun j _ ↦ hint_iaj idx a j]
-  refine Finset.sum_congr rfl fun idx _ ↦ ?_
-  rw [MeasureTheory.integral_finsetSum (s := Finset.univ) fun a _ ↦
-    MeasureTheory.integrable_finsetSum (s := Finset.univ) fun j _ ↦ hint_iaj idx a j]
-  refine Finset.sum_congr rfl fun a _ ↦ ?_
-  exact MeasureTheory.integral_finsetSum (s := Finset.univ) fun j _ ↦ hint_iaj idx a j
+    rw [← MeasureTheory.integral_indicator Metric.isOpen_ball.measurableSet]
+    refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
+    by_cases hx : x ∈ Metric.ball (0 : Space d) R
+    · simp [Set.indicator_of_mem hx]
+    · rw [Set.indicator_of_notMem hx]
+      have hEx : E x A = 0 :=
+        image_eq_zero_of_notMem_tsupport (f := fun y ↦ E y A) fun hm ↦ hx (hsupp A hm)
+      simp [hEx]
 
 /-- For $l = k + m \ge k$, whenever a projector $P$ satisfies the integrated-by-parts vanishing
 condition
@@ -1118,8 +1158,7 @@ theorem prop_type_B_criterion_ge {d k m nR nS : ℕ}
     (hE_smooth : ∀ A : Fin nR, ContDiff ℝ k (fun x ↦ E x A))
     (hE_supp : ∀ A : Fin nR, HasCompactSupport (fun x ↦ E x A)) :
     chargeMoment Set.univ P (gaussLawOp Y E) = 0 := by
-  rw [chargeMoment_gaussLawOp_eq_ibp Y P E hE_smooth hE_supp]
-  simp [hPZ]
+  rw [chargeMoment_gaussLawOp_eq_ibp Y P E hE_smooth hE_supp]; simp [hPZ]
 
 /-- For $l = k + m \ge k$, any projector $P$ symmetric in its spatial indices that annihilates the
 image of the branching map $Z : R \otimes \square^{\odot m} \to S \otimes \square^{\odot(k + m)}$
@@ -1142,8 +1181,7 @@ private lemma eq_zero_of_integral_mul_smooth_compact_eq_zero {d : ℕ}
     (hint0 : ∀ (F : Space d → ℝ),
       ContDiff ℝ (⊤ : ℕ∞) F → HasCompactSupport F → (∫ x : Space d, Q x * F x) = 0) :
     ∀ x₀ : Space d, Q x₀ = 0 := by
-  intro x₀
-  by_contra hne
+  intro x₀; by_contra hne
   let χ : ContDiffBump x₀ := ⟨1, 2, zero_lt_one, one_lt_two⟩
   let F : Space d → ℝ := fun x ↦ χ x * Q x
   have hF_cd : ContDiff ℝ (⊤ : ℕ∞) F := χ.contDiff.mul hQ_cd
@@ -1151,26 +1189,16 @@ private lemma eq_zero_of_integral_mul_smooth_compact_eq_zero {d : ℕ}
   have hzero := hint0 F hF_cd hF_supp
   let g : Space d → ℝ := fun x ↦ Q x * F x
   have hg_nonneg : 0 ≤ g := fun x ↦ by
-    dsimp only [g, F]
-    have h1 : Q x * (χ x * Q x) = χ x * (Q x) ^ 2 := by ring
-    rw [h1]
+    dsimp only [g, F]; rw [show Q x * (χ x * Q x) = χ x * (Q x) ^ 2 by ring]
     exact mul_nonneg χ.nonneg (sq_nonneg _)
   have hg_cont : Continuous g := hQ_cd.continuous.mul hF_cd.continuous
-  have hg_int : MeasureTheory.Integrable g :=
-    hg_cont.integrable_of_hasCompactSupport hF_supp.mul_left
   have hx₀_supp : x₀ ∈ Function.support g := by
-    rw [Function.mem_support]
-    dsimp only [g, F]
-    have hχ1 : χ x₀ = 1 :=
-      χ.one_of_mem_closedBall (Metric.mem_closedBall_self zero_le_one)
-    rw [hχ1, one_mul]
+    rw [Function.mem_support]; dsimp only [g, F]
+    rw [χ.one_of_mem_closedBall (Metric.mem_closedBall_self zero_le_one), one_mul]
     exact mul_self_ne_zero.2 hne
-  have hopen : IsOpen (Function.support g) := hg_cont.isOpen_support
-  have hmeas_pos : 0 < MeasureTheory.volume (Function.support g) :=
-    hopen.measure_pos MeasureTheory.volume ⟨x₀, hx₀_supp⟩
-  have hint_pos : 0 < ∫ x : Space d, g x :=
-    (MeasureTheory.integral_pos_iff_support_of_nonneg hg_nonneg hg_int).2 hmeas_pos
-  exact hint_pos.ne' hzero
+  exact ((MeasureTheory.integral_pos_iff_support_of_nonneg hg_nonneg
+    (hg_cont.integrable_of_hasCompactSupport hF_supp.mul_left)).2
+    (hg_cont.isOpen_support.measure_pos MeasureTheory.volume ⟨x₀, hx₀_supp⟩)).ne' hzero
 
 /-- Exact cokernel characterization of conserved multipole moments of order $l = k + m \ge k$: a
 projector $P \in S \otimes \square^{\odot(k+m)}$ defines a conserved charge moment on all compactly
@@ -1194,40 +1222,53 @@ theorem prop_type_B_criterion_iff {d k m nR nS : ℕ}
       P j a * Y idx a A₀ * iteratedPartial d idx (coordMonomial j) x
   have hQ_cd : ContDiff ℝ (⊤ : ℕ∞) Q := by
     refine ContDiff.sum fun idx _ ↦ ContDiff.sum fun a _ ↦ ContDiff.sum fun j _ ↦ ?_
-    have hmon :
-        iteratedPartial d idx (coordMonomial j) =
-          polyToField
-            ((List.ofFn idx).foldr (fun i q ↦ MvPolynomial.pderiv i q)
-              (∏ r : Fin (k + m), MvPolynomial.X (R := ℝ) (j r))) := by
+    have hmon : iteratedPartial d idx (coordMonomial j) = polyToField
+        ((List.ofFn idx).foldr (fun i q ↦ MvPolynomial.pderiv i q)
+          (∏ r : Fin (k + m), MvPolynomial.X (R := ℝ) (j r))) := by
       rw [coordMonomial_eq_polyToField, iteratedPartial_polyToField]
     change ContDiff ℝ (⊤ : ℕ∞)
       (fun x ↦ (P j a * Y idx a A₀) * iteratedPartial d idx (coordMonomial j) x)
-    simp_rw [hmon]
-    exact contDiff_const.mul ((contDiff_polyToField _).of_le le_top)
+    simp_rw [hmon]; exact contDiff_const.mul ((contDiff_polyToField _).of_le le_top)
   refine eq_zero_of_integral_mul_smooth_compact_eq_zero hQ_cd (fun F hF_cd hF_supp ↦ ?_) x₀
   let E : Space d → Fin nR → ℝ := fun x A ↦ if A = A₀ then F x else 0
-  have hE_smooth : ∀ A : Fin nR, ContDiff ℝ k (fun x ↦ E x A) := by
-    intro A
+  have hE_smooth : ∀ A : Fin nR, ContDiff ℝ k (fun x ↦ E x A) := fun A ↦ by
     by_cases hA : A = A₀
-    · subst hA
-      have hFk : ContDiff ℝ k F := hF_cd.of_le (by simp)
-      simpa [E] using hFk
+    · subst hA; simpa [E] using hF_cd.of_le (by simp)
     · simpa [E, hA] using (contDiff_const : ContDiff ℝ k (fun _ : Space d ↦ (0 : ℝ)))
-  have hE_supp : ∀ A : Fin nR, HasCompactSupport (fun x ↦ E x A) := by
-    intro A
+  have hE_supp : ∀ A : Fin nR, HasCompactSupport (fun x ↦ E x A) := fun A ↦ by
     by_cases hA : A = A₀
     · subst hA; simpa [E] using hF_supp
-    · have h0 : (fun x : Space d ↦ E x A) = 0 := by ext x; simp [E, hA]
-      rw [h0]
+    · rw [show (fun x : Space d ↦ E x A) = 0 from by ext x; simp [E, hA]]
       exact HasCompactSupport.zero
   have h0 := hcons E hE_smooth hE_supp
   rw [chargeMoment_gaussLawOp_eq_ibp Y P E hE_smooth hE_supp] at h0
-  have hsign : (-1 : ℝ) ^ k ≠ 0 := pow_ne_zero k (by norm_num)
-  have hsum0 := (mul_eq_zero.1 h0).resolve_left hsign
+  have hsum0 := (mul_eq_zero.1 h0).resolve_left (pow_ne_zero k (by norm_num))
   rw [Finset.sum_eq_single A₀] at hsum0
   · simpa [E, Q] using hsum0
   · intro A _ hA; simp [E, hA]
   · intro hm; exact absurd (Finset.mem_univ A₀) hm
+
+/-- **Exact bounded-domain cokernel characterization (`Section 2`, Proposition 1)**: in positive
+spatial dimension $d > 0$, a symmetric projector $P \in S \otimes \square^{\odot(k+m)}$ satisfies
+local surface-flux conservation on every bounded Lipschitz domain $U \subseteq \mathbb{R}^d$ and
+every $C^k$ electric field $E$ if and only if $P$ annihilates the image of $Z$
+(`AnnihilatesImageZ Y P`). -/
+theorem prop_type_B_criterion_domain_iff {d k m nR nS : ℕ} (hd : 0 < d)
+    (Y : GaussKernel d k nR nS) (P : (Fin (k + m) → Fin d) → Fin nS → ℝ)
+    (hP_sym : ∀ a : Fin nS, (fun j ↦ P j a) ∈ symTensor d (k + m)) :
+    (∀ (U : Set (Space d)), MeasureTheory.IsBoundedLipschitzDomain U →
+      ∀ (E : Space d → Fin nR → ℝ),
+        (∀ A : Fin nR, ContDiff ℝ k (fun x ↦ E x A)) →
+        chargeMoment U P (gaussLawOp Y E) =
+          domainBoundaryFlux U (gaussLawMomentFluxField Y P E)) ↔
+    AnnihilatesImageZ Y P := by
+  refine ⟨fun hloc ↦ (prop_type_B_criterion_iff Y P hP_sym).1 fun E hEs hEc ↦ ?_,
+    fun hZ _ hU E hEs ↦ prop_type_B_criterion_of_annihilatesImageZ_domain hU Y P hP_sym hZ E hEs⟩
+  obtain ⟨R, hR_pos, hsupp⟩ := exists_ball_superset_tsupport E hEc
+  have hball := MeasureTheory.isBoundedLipschitzDomain_ball hd (0 : Space d) hR_pos
+  have h1 := hloc (Metric.ball (0 : Space d) R) hball E hEs
+  rwa [chargeMoment_ball_eq_univ_of_tsupport Y P E hsupp,
+    domainBoundaryFlux_gaussLawMomentFluxField_eq_zero_of_ball Y P E hsupp] at h1
 
 /-! ### 3. Classification of Gauss laws: non-fractonic, fractonic, and hyper-fractonic -/
 
@@ -1244,7 +1285,6 @@ def IsConservedMomentProjector {d k l nR nS : ℕ} (Y : GaussKernel d k nR nS)
       (∀ A, HasCompactSupport (fun x ↦ E x A)) →
       chargeMoment Set.univ P (gaussLawOp Y E) = 0)
 
-@[simp]
 theorem isConservedMomentProjector_iff {d k l nR nS : ℕ} {Y : GaussKernel d k nR nS}
     {P : (Fin l → Fin d) → Fin nS → ℝ} :
     IsConservedMomentProjector Y P ↔
@@ -1269,11 +1309,59 @@ theorem isConservedMomentProjector_add_iff_annihilatesImageZ {d k m nR nS : ℕ}
   refine ⟨fun ⟨hsym, hne, hcons⟩ ↦ ⟨hsym, hne, (prop_type_B_criterion_iff Y P hsym).1 hcons⟩,
     fun ⟨hsym, hne, hZ⟩ ↦ ⟨hsym, hne, (prop_type_B_criterion_iff Y P hsym).2 hZ⟩⟩
 
+/-- A nontrivial symmetric projector $P \in S \otimes \square^{\odot l}$ satisfying local multipole
+conservation: on every bounded Lipschitz domain $U \subseteq \mathbb{R}^d$ and every $C^k$
+electric field $E$ (without compact support), the regional charge moment equals the boundary
+surface-flux integral `domainBoundaryFlux U (gaussLawMomentFluxField Y P E)`. -/
+def IsLocallyConservedMomentProjector {d k l nR nS : ℕ} (Y : GaussKernel d k nR nS)
+    (P : (Fin l → Fin d) → Fin nS → ℝ) : Prop :=
+  (∀ a : Fin nS, (fun j ↦ P j a) ∈ symTensor d l) ∧
+    (∃ j a, P j a ≠ 0) ∧
+    (∀ (U : Set (Space d)), MeasureTheory.IsBoundedLipschitzDomain U →
+      ∀ (E : Space d → Fin nR → ℝ),
+        (∀ A, ContDiff ℝ k (fun x ↦ E x A)) →
+        chargeMoment U P (gaussLawOp Y E) =
+          domainBoundaryFlux U (gaussLawMomentFluxField Y P E))
+
+theorem isLocallyConservedMomentProjector_iff {d k l nR nS : ℕ} {Y : GaussKernel d k nR nS}
+    {P : (Fin l → Fin d) → Fin nS → ℝ} :
+    IsLocallyConservedMomentProjector Y P ↔
+      (∀ a : Fin nS, (fun j ↦ P j a) ∈ symTensor d l) ∧
+        (∃ j a, P j a ≠ 0) ∧
+        (∀ (U : Set (Space d)), MeasureTheory.IsBoundedLipschitzDomain U →
+          ∀ (E : Space d → Fin nR → ℝ),
+            (∀ A, ContDiff ℝ k (fun x ↦ E x A)) →
+            chargeMoment U P (gaussLawOp Y E) =
+              domainBoundaryFlux U (gaussLawMomentFluxField Y P E)) := by
+  unfold IsLocallyConservedMomentProjector; rfl
+
+/-- In positive spatial dimension $d > 0$, local multipole conservation on arbitrary bounded
+Lipschitz domains (`IsLocallyConservedMomentProjector`) is equivalent to global multipole
+conservation on compactly supported fields (`IsConservedMomentProjector`). -/
+theorem isLocallyConservedMomentProjector_iff_isConservedMomentProjector {d k l nR nS : ℕ}
+    (hd : 0 < d) (Y : GaussKernel d k nR nS) (P : (Fin l → Fin d) → Fin nS → ℝ) :
+    IsLocallyConservedMomentProjector Y P ↔ IsConservedMomentProjector Y P := by
+  by_cases hlk : l < k
+  · rw [isLocallyConservedMomentProjector_iff, isConservedMomentProjector_iff]
+    refine ⟨fun ⟨hsym, hne, hloc⟩ ↦ ⟨hsym, hne, fun E hEs hEc ↦ ?_⟩,
+      fun ⟨hsym, hne, _⟩ ↦
+        ⟨hsym, hne, fun _ hU E hEs ↦ prop_type_B_criterion_lt_domain hlk hU Y P E hEs⟩⟩
+    obtain ⟨R, hR_pos, hsupp⟩ := exists_ball_superset_tsupport E hEc
+    have hball := MeasureTheory.isBoundedLipschitzDomain_ball hd (0 : Space d) hR_pos
+    have h1 := hloc (Metric.ball (0 : Space d) R) hball E hEs
+    rwa [chargeMoment_ball_eq_univ_of_tsupport Y P E hsupp,
+      domainBoundaryFlux_gaussLawMomentFluxField_eq_zero_of_ball Y P E hsupp] at h1
+  · obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_lt hlk)
+    subst hm
+    rw [isLocallyConservedMomentProjector_iff, isConservedMomentProjector_add_iff_annihilatesImageZ]
+    refine ⟨fun ⟨hsym, hne, hloc⟩ ↦ ⟨hsym, hne,
+        (prop_type_B_criterion_domain_iff hd Y P hsym).1 hloc⟩,
+      fun ⟨hsym, hne, hZ⟩ ↦ ⟨hsym, hne, (prop_type_B_criterion_domain_iff hd Y P hsym).2 hZ⟩⟩
+
 /-- A Gauss law is **non-fractonic** if no multipole moment of degree $l \ge 1$ is conserved. -/
 def IsNonFractonic {d k nR nS : ℕ} (Y : GaussKernel d k nR nS) : Prop :=
   ∀ l : ℕ, 1 ≤ l → ∀ P : (Fin l → Fin d) → Fin nS → ℝ, ¬ IsConservedMomentProjector Y P
 
-@[simp]
 theorem isNonFractonic_iff {d k nR nS : ℕ} {Y : GaussKernel d k nR nS} :
     IsNonFractonic Y ↔
       ∀ l : ℕ, 1 ≤ l → ∀ P : (Fin l → Fin d) → Fin nS → ℝ, ¬ IsConservedMomentProjector Y P := by
@@ -1285,7 +1373,6 @@ def IsFractonic {d k nR nS : ℕ} (Y : GaussKernel d k nR nS) : Prop :=
   (∃ l ≥ 1, ∃ P : (Fin l → Fin d) → Fin nS → ℝ, IsConservedMomentProjector Y P) ∧
     (∃ L : ℕ, ∀ l > L, ∀ P : (Fin l → Fin d) → Fin nS → ℝ, ¬ IsConservedMomentProjector Y P)
 
-@[simp]
 theorem isFractonic_iff {d k nR nS : ℕ} {Y : GaussKernel d k nR nS} :
     IsFractonic Y ↔
       (∃ l ≥ 1, ∃ P : (Fin l → Fin d) → Fin nS → ℝ, IsConservedMomentProjector Y P) ∧
@@ -1298,7 +1385,6 @@ arbitrarily high degree $l$. -/
 def IsHyperFractonic {d k nR nS : ℕ} (Y : GaussKernel d k nR nS) : Prop :=
   ∀ L : ℕ, ∃ l ≥ L, ∃ P : (Fin l → Fin d) → Fin nS → ℝ, IsConservedMomentProjector Y P
 
-@[simp]
 theorem isHyperFractonic_iff {d k nR nS : ℕ} {Y : GaussKernel d k nR nS} :
     IsHyperFractonic Y ↔
       ∀ L : ℕ, ∃ l ≥ L, ∃ P : (Fin l → Fin d) → Fin nS → ℝ, IsConservedMomentProjector Y P := by
@@ -1334,24 +1420,17 @@ theorem gaussLaw_classification_trichotomy {d k nR nS : ℕ} (Y : GaussKernel d 
     by_cases h2 :
         ∃ L : ℕ, ∀ l > L, ∀ P : (Fin l → Fin d) → Fin nS → ℝ, ¬ IsConservedMomentProjector Y P
     · exact Or.inl ⟨h1, h2⟩
-    · right
-      rw [isHyperFractonic_iff]
-      intro L
-      push Not at h2
-      obtain ⟨l, hl, P, hP⟩ := h2 L
-      exact ⟨l, by omega, P, hP⟩
-  · left
-    rw [isNonFractonic_iff]
-    push Not at h1
-    exact h1
+    · right; rw [isHyperFractonic_iff]; intro L; push Not at h2
+      obtain ⟨l, hl, P, hP⟩ := h2 L; exact ⟨l, by omega, P, hP⟩
+  · left; rw [isNonFractonic_iff]; push Not at h1; exact h1
 
 /-- For any $C^{k+r}$ electric field $E$, every component of `gaussLawOp Y E` is $C^r$. -/
 theorem contDiff_gaussLawOp {d k r nR nS : ℕ} (Y : GaussKernel d k nR nS)
     {E : Space d → Fin nR → ℝ} (hE : ∀ A, ContDiff ℝ (k + r) (fun x ↦ E x A)) (a : Fin nS) :
     ContDiff ℝ r (fun x ↦ gaussLawOp Y E x a) := by
   simp only [gaussLawOp_apply]
-  refine ContDiff.sum fun A _ ↦ ContDiff.sum fun idx _ ↦ ?_
-  exact contDiff_const.mul (contDiff_iteratedPartial (r := r) idx (hE A))
+  exact ContDiff.sum fun A _ ↦ ContDiff.sum fun idx _ ↦
+    contDiff_const.mul (contDiff_iteratedPartial (r := r) idx (hE A))
 
 /-- For any $C^k$ electric field $E$, every component of `gaussLawOp Y E` is continuous. -/
 theorem continuous_gaussLawOp {d k nR nS : ℕ} (Y : GaussKernel d k nR nS)
@@ -1364,13 +1443,12 @@ compact support. -/
 theorem hasCompactSupport_gaussLawOp {d k nR nS : ℕ} (Y : GaussKernel d k nR nS)
     {E : Space d → Fin nR → ℝ} (hE : ∀ A, HasCompactSupport (fun x ↦ E x A)) (a : Fin nS) :
     HasCompactSupport (fun x ↦ gaussLawOp Y E x a) := by
-  have hfn : (fun x ↦ gaussLawOp Y E x a) =
+  rw [show (fun x ↦ gaussLawOp Y E x a) =
       ∑ A : Fin nR, ∑ idx : Fin k → Fin d,
-        fun x ↦ Y idx a A * iteratedPartial d idx (fun y ↦ E y A) x := by
-    ext x; simp [gaussLawOp_apply]
-  rw [hfn]
-  refine HasCompactSupport.finset_sum fun A _ ↦ HasCompactSupport.finset_sum fun idx _ ↦ ?_
-  exact (hasCompactSupport_iteratedPartial idx (hE A)).comp_left (mul_zero _)
+        fun x ↦ Y idx a A * iteratedPartial d idx (fun y ↦ E y A) x from by
+    ext x; simp [gaussLawOp_apply]]
+  exact HasCompactSupport.finset_sum fun A _ ↦ HasCompactSupport.finset_sum fun idx _ ↦
+    (hasCompactSupport_iteratedPartial idx (hE A)).comp_left (mul_zero _)
 
 /-- A moment projector concentrated on a single charge component $a_0 \in \mathrm{Fin}\,n_S$
 evaluates `chargeMoment Set.univ` as
@@ -1382,17 +1460,15 @@ theorem chargeMoment_single_eq_integral_tensorToPoly {d l nS : ℕ}
     chargeMoment Set.univ (fun j a ↦ if a = a₀ then P j else 0) ρ =
       ∫ x : Space d, polyToField (tensorToPoly P) x * ρ x a₀ := by
   simp only [chargeMoment_apply, MeasureTheory.Measure.restrict_univ]
-  rw [Finset.sum_eq_single a₀
-    (fun a _ ha ↦ Finset.sum_eq_zero fun j _ ↦ by simp [ha])
+  rw [Finset.sum_eq_single a₀ (fun a _ ha ↦ Finset.sum_eq_zero fun j _ ↦ by simp [ha])
     (fun hm ↦ absurd (Finset.mem_univ a₀) hm)]
   simp only [↓reduceIte]
   have hint : ∀ j : Fin l → Fin d,
       MeasureTheory.Integrable (fun x : Space d ↦ P j * (coordMonomial j x * ρ x a₀)) := by
     intro j
-    have hmon_cont : Continuous (coordMonomial j) := by
-      rw [coordMonomial_eq_polyToField]
-      exact (differentiable_polyToField _).continuous
-    exact (continuous_const.mul (hmon_cont.mul hρ_cont)).integrable_of_hasCompactSupport
+    have hmc : Continuous (coordMonomial j) := by
+      rw [coordMonomial_eq_polyToField]; exact (differentiable_polyToField _).continuous
+    exact (continuous_const.mul (hmc.mul hρ_cont)).integrable_of_hasCompactSupport
       ((hρ_supp.mul_left).comp_left (mul_zero _))
   have hpull : ∀ j : Fin l → Fin d,
       P j * (∫ x : Space d, coordMonomial j x * ρ x a₀) =
@@ -1403,6 +1479,6 @@ theorem chargeMoment_single_eq_integral_tensorToPoly {d l nS : ℕ}
   refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
   simp only [tensorToPoly_apply, polyToField_apply, map_sum, MvPolynomial.smul_eq_C_mul, map_mul,
     MvPolynomial.eval_C, Finset.sum_mul, coordMonomial_apply, map_prod, MvPolynomial.eval_X]
-  refine Finset.sum_congr rfl fun j _ ↦ by ring
+  exact Finset.sum_congr rfl fun j _ ↦ by ring
 
 end Papers.arxiv_2410_11678

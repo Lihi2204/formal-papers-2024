@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Projesh Kumar Roy, "Application of
-   Haldane's statistical correlation theory in classical systems", arXiv:2406.14327 (v1),
-   https://arxiv.org/abs/2406.14327v1. Original paper copyright (c) 2025 the author(s), licensed
+   Haldane's statistical correlation theory in classical systems", arXiv:2406.14327 (v3),
+   https://arxiv.org/abs/2406.14327v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Papers.arxiv_2406_14327.SelfCorrelatingCFES
 # Extended Non-Linear Statistical Correlation Models
 
 Formalization of Section 4 (`sect:extended`) of Projesh Kumar Roy, *Application of Haldane's
-statistical correlation theory in classical systems* (`arXiv:2406.14327v1`,
+statistical correlation theory in classical systems* (`arXiv:2406.14327v3`,
 `CFES_part2.tex`), verified under standard Lean axioms.
 
 ## Main declarations
@@ -67,7 +67,7 @@ statistical correlation theory in classical systems* (`arXiv:2406.14327v1`,
 ## Source correspondence
 
 All theorems correspond 1-to-1 to compiled equations and derivations in Section 4 (`sect:extended`,
-lines 180–222) of `CFES_part2.tex` (`arXiv:2406.14327v1`).
+lines 180–222) of `CFES_part2.tex` (`arXiv:2406.14327v3`).
 
 ## Formalization Notes
 

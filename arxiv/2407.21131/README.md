@@ -1,5 +1,7 @@
 # A mutual control problem for semilinear systems via fixed point approach (`arXiv:2407.21131`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Radu Precup and Andrei Stan's paper *A mutual control problem for semilinear systems via fixed point approach*.
 
 ## Formalization Notes
@@ -44,7 +46,7 @@ The notes below record verified mathematical discrepancies in the compiled LaTeX
 - **Title**: *A mutual control problem for semilinear systems via fixed point approach* (title as in compiled LaTeX source `main.tex` lines 51–52; `SOURCE_LICENSE.txt` records the same title with singular `"semilinear system"`).
 - **Author(s) / Attribution Parties**: Radu Precup, Andrei Stan.
 - **Copyright**: Copyright © 2024 the author(s) (retained by the authors under CC BY 4.0; no separate copyright line appears in `main.tex`).
-- **Source**: [https://arxiv.org/abs/2407.21131](https://arxiv.org/abs/2407.21131) (`arXiv:2407.21131`, arXiv publication date `2024-07-30`; compiled LaTeX source `main.tex`, `LastRevised` `2024-09-13`). No `arxiv_metadata.json` or DOI is present in the source folder.
+- **Source**: [https://arxiv.org/abs/2407.21131](https://arxiv.org/abs/2407.21131) (`arXiv:2407.21131v2`, arXiv publication date `2024-07-30`; compiled LaTeX source `main.tex`, `LastRevised` `2024-09-13`). No `arxiv_metadata.json` or DOI is present in the source folder.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), canonical URL [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (recorded as `http://creativecommons.org/licenses/by/4.0/` in `SOURCE_LICENSE.txt`), full legal code at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Both the original source work and this adapted formalization are provided without warranties of any kind (see Section 5 of CC BY 4.0 at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv-2407.21131/` and `Papers/arxiv-2407.21131.lean`, together with this `README.md`, are an AI-generated Lean 4 formalization adapted from the source preprint, translating and formally proving the mathematical definitions, statements, and proofs (with explicit formal repairs and boundary clarifications documented in `## Formalization Notes` and below).

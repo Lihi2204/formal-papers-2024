@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Lucas Pesenti, "Fourier
-   Analysis of Iterative Algorithms", arXiv:2404.07881, https://arxiv.org/abs/2404.07881.
+   Analysis of Iterative Algorithms", arXiv:2404.07881v2, https://arxiv.org/abs/2404.07881.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2404_07881.AsymptoticSpace
 # GFOM Tree Approximation and Empirical Expectations
 
 Formalizes Sections 3.2–3.3 (`results-statement.tex`) and Appendix C (`app-state-evolution.tex`)
-of Jones and Pesenti, *"Fourier Analysis of Iterative Algorithms"* (`arXiv:2404.07881`):
+of Jones and Pesenti, *"Fourier Analysis of Iterative Algorithms"* (`arXiv:2404.07881v2`):
 
 - `treeEval`, `HasAsymptoticState` (`def:asymptotic-state`): correspondence between vector diagram
   expressions and elements $X \in \Omega$.
@@ -1236,7 +1236,7 @@ theorem empiricalExpectation_eqInf
     (hx : HasAsymptoticState x X) :
     ScalarDiagramEqInf
       (fun n A ↦ (n : ℝ)⁻¹ * ∑ i : Fin n, x n A i)
-      (fun _ _ ↦ E_Omega X) := by
+      (fun _ _ ↦ eOmega X) := by
   classical
   -- Step 1: x - treeEval X averages to ≃_∞ 0
   have hdiff : ScalarDiagramEqInf
@@ -1341,7 +1341,7 @@ theorem empiricalExpectation_eqInf
   -- Step 3: Sum over omegaExpand X
   have htree_X : ScalarDiagramEqInf
       (fun n A ↦ (n : ℝ)⁻¹ * ∑ i : Fin n, treeEval X n A i)
-      (fun _ _ ↦ E_Omega X) := by
+      (fun _ _ ↦ eOmega X) := by
     have hL : (fun (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) ↦
           (n : ℝ)⁻¹ * ∑ i : Fin n, treeEval X n A i) =
         fun (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) ↦ ∑ τ ∈ (omegaExpand X).support,
@@ -1351,7 +1351,7 @@ theorem empiricalExpectation_eqInf
       rw [Finset.sum_comm, Finset.mul_sum]
       refine Finset.sum_congr rfl fun τ _ ↦ ?_
       rw [← Finset.mul_sum]; ring
-    have hR : E_Omega X =
+    have hR : eOmega X =
         ∑ τ ∈ (omegaExpand X).support,
           omegaExpand X τ * (if τ = RootedTree.singleton then 1 else 0) := by
       conv_lhs => rw [← sum_omegaExpand_smul_ZInf X]
@@ -1382,8 +1382,8 @@ theorem empiricalExpectation_eqInf
     rw [← mul_add, ← Finset.sum_add_distrib]
     congr 1
     exact Finset.sum_congr rfl fun i _ ↦ by ring
-  have hR_eq : (fun (n : ℕ) (_ : Matrix (Fin n) (Fin n) ℝ) ↦ (0 : ℝ) + E_Omega X) =
-      fun _ _ ↦ E_Omega X := by
+  have hR_eq : (fun (n : ℕ) (_ : Matrix (Fin n) (Fin n) ℝ) ↦ (0 : ℝ) + eOmega X) =
+      fun _ _ ↦ eOmega X := by
     funext _ _; ring
   rwa [hL_eq, hR_eq] at hcomb
 
@@ -1396,7 +1396,7 @@ theorem empiricalExpectation_approxOTildeHalf
     (hx : HasAsymptoticState x X) :
     ScalarApproxOTildeHalf P
       (fun n ω ↦ (n : ℝ)⁻¹ * ∑ i : Fin n, x n (A n ω) i)
-      (fun _ _ ↦ E_Omega X) :=
+      (fun _ _ ↦ eOmega X) :=
   scalarDiagramEqInf_approxOTildeHalf hA (empiricalExpectation_eqInf hx)
 
 end Papers.arxiv_2404_07881

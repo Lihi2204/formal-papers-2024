@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timo Eckhardt, David J. Pym,
-   "Base-extension Semantics for Modal Logic", arXiv:2401.13597 (v1),
+   "Base-extension Semantics for Modal Logic", arXiv:2401.13597 (v2),
    https://arxiv.org/abs/2401.13597. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Tauto
 # Modal Duality for Primitive Diamond
 
 Formalization under standard Lean axioms of Section 6 of Eckhardt and Pym,
-*Base-extension Semantics for Modal Logic* (`arXiv:2401.13597v1`): the five-connective modal
+*Base-extension Semantics for Modal Logic* (`arXiv:2401.13597v2`): the five-connective modal
 language `DiaModalFormula At` with primitive possibility `dia`, its base-extension semantics
 `DiaValidAt`, unconditional forward duality and full `S4`/`S5` equivalence under
 `IsRightUpwardModalRel`, and counterexamples to both converses for `K`, `K4`, and `KT`.

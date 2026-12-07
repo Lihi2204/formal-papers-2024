@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rose, "Gaussian upper heat kernel
    bounds and Faber-Krahn inequalities on graphs", arXiv:2410.11715,
-   https://arxiv.org/abs/2410.11715v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2410.11715v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Papers.arxiv_2410_11715.RegularityDoubling
 # Ball-Level and Clean Gaussian Upper Heat Kernel Bounds from Faber-Krahn Inequalities
 
 This module formalizes Subsections 6.2 and 6.3 of Christian Rose, *Gaussian upper heat kernel
-bounds and Faber-Krahn inequalities on graphs* (`arXiv:2410.11715v1`), deriving general ball-level
+bounds and Faber-Krahn inequalities on graphs* (`arXiv:2410.11715v2`), deriving general ball-level
 off-diagonal heat kernel bounds and clean Gaussian upper bounds from relative Faber-Krahn
 inequalities, together with the normalizing-measure specialization, under standard Lean axioms.
 
@@ -51,7 +51,7 @@ inequalities, together with the normalizing-measure specialization, under standa
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2410.11715v1`), Section 6
+Corresponds to `main.tex` (`arXiv:2410.11715v2`), Section 6
 (`main.tex:2089–2250`, Remark L2171). Weighted $\ell^2$
 bounds and semigroup splitting live in `HeatKernelWeightedL2`, and the $\mathbb{Z}$ scaling
 counterexample to the un-repaired denominator in Theorem 6.2 lives in

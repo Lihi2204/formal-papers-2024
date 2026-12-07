@@ -1,13 +1,15 @@
 # Single-Loop Stochastic Algorithms for Difference of Max-Structured Weakly Convex Functions
 
-Formalization in Lean 4 (`namespace Papers.arxiv_2405_18577`) of the theoretical results of Quanqi Hu, Qi Qi, Zhaosong Lu, and Tianbao Yang, *Single-Loop Stochastic Algorithms for Difference of Max-Structured Weakly Convex Functions* (`arXiv:2405.18577v3`, compiled source `SLDC_arxiv_v3.tex`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`namespace Papers.arxiv_2405_18577`) of the theoretical results of Quanqi Hu, Qi Qi, Zhaosong Lu, and Tianbao Yang, *Single-Loop Stochastic Algorithms for Difference of Max-Structured Weakly Convex Functions* (`arXiv:2405.18577v4`, compiled source `SLDC_arxiv_v3.tex`).
 
 ## Source & Attribution
 
 - **Title**: *Single-Loop Stochastic Algorithms for Difference of Max-Structured Weakly Convex Functions*
 - **Author(s)**: Quanqi Hu, Qi Qi, Zhaosong Lu, Tianbao Yang
 - **Copyright**: Copyright © 2024 Quanqi Hu, Qi Qi, Zhaosong Lu, Tianbao Yang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.18577 (`arXiv:2405.18577`, formalized version `arXiv:2405.18577v3`); arXiv math.OC
+- **Source**: https://arxiv.org/abs/2405.18577 (`arXiv:2405.18577`, formalized version `arXiv:2405.18577v4`); arXiv math.OC
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -57,9 +59,9 @@ Root export module: `Papers/arxiv_2405_18577.lean`.
 
 ## Formalization Notes
 
-### Formalization Errata and Statement Discrepancies (`arXiv:2405.18577v3`)
+### Formalization Errata and Statement Discrepancies (`arXiv:2405.18577v4`)
 
-This section records statement discrepancies identified in the compiled LaTeX source `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v3`) during formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Each entry cites the exact compiled location, states a formal counterexample theorem verified under all standing assumptions, and documents the repaired formulation used downstream.
+This section records statement discrepancies identified in the compiled LaTeX source `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v4`) during formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Each entry cites the exact compiled location, states a formal counterexample theorem verified under all standing assumptions, and documents the repaired formulation used downstream.
 
 ---
 

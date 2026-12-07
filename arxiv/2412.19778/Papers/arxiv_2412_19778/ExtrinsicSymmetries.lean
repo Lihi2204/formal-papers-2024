@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Viktor Mirjanić and Challenger Mishra, "Symbolic Approximations to Ricci-flat Metrics Via Extrinsic
-Symmetries of Calabi-Yau Hypersurfaces", arXiv:2412.19778 (v1), https://arxiv.org/abs/2412.19778.
+Symmetries of Calabi-Yau Hypersurfaces", arXiv:2412.19778 (v2), https://arxiv.org/abs/2412.19778.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,23 +18,20 @@ import Mathlib.RingTheory.RootsOfUnity.Complex
 
 Formalization of Sections 3.3, 4, and 6 (conjectures and cross-dimensional embeddings) of
 Viktor Mirjanić and Challenger Mishra, *"Symbolic Approximations to Ricci-flat Metrics Via
-Extrinsic Symmetries of Calabi-Yau Hypersurfaces"* (`arXiv:2412.19778v1`):
+Extrinsic Symmetries of Calabi-Yau Hypersurfaces"* (`arXiv:2412.19778v2`):
 
-## Source correspondence (`arXiv:2412.19778v1`)
+## Source correspondence (`arXiv:2412.19778v2`)
 
 - §3.3: `projDiffSym`, `ambientGradNormSqRatio`, `unitaryPolySym`,
   `unitaryPolySym_le_projDiffSym_gradNormSqRatio`, `ExtrinsicSymmetriesConjecture`
-  (Conjecture 3.2, `\label{thm:hidden_sym}`), and `sledgehammer_u1_symmetry`
-  (Proposition 3.3, `\label{prop:sledgehammer}`).
-- §4.1 & Appendix A.2: `phi_by_norms_of_extrinsic_sym` (Proposition 4.1,
-  `\label{prop:phi_by_norms}`) and `not_norms_in_general_iff` (Proposition 4.2 / A.5,
-  `\label{prop:not_norms_in_general}`): isometry-invariant functions factor through coordinate
-  norms for all `f` if and only if `d = 1`.
-- §4.2 (`sec:01mixed`): `mixed01_feature_factorization` and `mixed01_real_feature_factorization`.
-- §6: `fermat_power_embedding`, `SelfSimilarityConjecture` (Conjecture 6.1,
-  `\label{conj:self_similarity}`), `GlobalExtremaConjecture` (Conjecture 6.2),
-  `DerivativeBoundsConjecture` (Conjecture 6.3), and `ProportionalMetricLocusConjecture`
-  (Conjecture 6.6).
+  (Conjecture 3.2), and `sledgehammer_u1_symmetry` (Proposition 3.3).
+- §4.1 & Appendix A.2: `phi_by_norms_of_extrinsic_sym` (Proposition 4.1) and
+  `not_norms_in_general_iff` (Proposition 4.2 / A.5): isometry-invariant functions factor through
+  coordinate norms for all `f` if and only if `d = 1`.
+- §4.2: `mixed01_feature_factorization` and `mixed01_real_feature_factorization`.
+- §6: `fermat_power_embedding`, `SelfSimilarityConjecture` (Conjecture 6.1),
+  `GlobalExtremaConjecture` (Conjecture 6.2), `DerivativeBoundsConjecture` (Conjecture 6.3), and
+  `ProportionalMetricLocusConjecture` (Conjecture 6.6).
 
 ## Formalization notes
 

@@ -59,9 +59,9 @@ collapse, and Appendix B.2 rescaling theorems live in `Papers.arxiv-2406.11708.P
 ## Source correspondence
 
 `0_main_tfPINN.tex` (`arXiv:2406.11708v1`):
-* `\label{eq:fractional-laplacian-tempered}` (lines 180–185): `temperedFracLaplacianConst`,
+* Eq. (5) (lines 180–185): `temperedFracLaplacianConst`,
   `temperedSingularIntegral`, `temperedFracLaplacian`, `tendsto_principalValue_tempered`.
-* `\label{eq:fractional-laplacian}` and Eq. (12) (lines 275–285): `fracLaplacianConst`,
+* Eqs. (13)–(14) (lines 275–285): `fracLaplacianConst`,
   `fracLaplacian`, `ballSingularIntegral`, `extSingularIntegral`,
   `fracLaplacian_eq_const_mul_ball_add_ext`.
 * Line 339: `truncatedTemperedSingularIntegral`.
@@ -73,14 +73,14 @@ collapse, and Appendix B.2 rescaling theorems live in `Papers.arxiv-2406.11708.P
   the fractional Laplacian defined with `C_{d, α} = 2^α Γ((d + α) / 2) / (π^{d / 2} |Γ(-α / 2)|)`.
   While the singular integral kernel at `λ = 0` coincides with the standard hypersingular integral,
   the two normalizing constants adopt different conventions (cancelling `|S^{d - 1}| = 2 π^{d / 2} /
-  Γ(d / 2)` along rays versus the isotropic Fourier symbol `|ξ|^α`), satisfying `C_{d, α, λ} <
-  C_{d, α}` for all `d ≥ 1` and `0 < α < 2` (with `C_{d, 1, λ} = 0` at `α = 1`). This discrepancy
-  is quantified in `temperedFracLaplacianConst_div_fracLaplacianConst`,
+  Γ(d / 2)` along rays versus the isotropic Fourier symbol `|ξ|^α`), satisfying `0 < C_{d, α, λ} <
+  C_{d, α}` for all `d ≥ 1` and `α ∈ (0, 2) \ {1}` (at `α = 1`, `Γ(-α)` has a simple pole in
+  Eq. (5)). This discrepancy is quantified in `temperedFracLaplacianConst_div_fracLaplacianConst`,
   `temperedFracLaplacianConst_lt_fracLaplacianConst`, and
   `temperedFracLaplacian_zero_ne_fracLaplacian`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -100,7 +100,8 @@ def fracLaplacianConst (d : ℕ) (α : ℝ) : ℝ :=
 
 lemma fracLaplacianConst_def (d : ℕ) (α : ℝ) :
     fracLaplacianConst d α = (2 : ℝ) ^ α * Real.Gamma (((d : ℝ) + α) / 2) /
-      (Real.pi ^ ((d : ℝ) / 2) * |Real.Gamma (-α / 2)|) := by rfl
+      (Real.pi ^ ((d : ℝ) / 2) * |Real.Gamma (-α / 2)|) := by
+  unfold fracLaplacianConst; rfl
 
 @[simp, grind =]
 lemma fracLaplacianConst_zero_right (d : ℕ) : fracLaplacianConst d 0 = 0 := by
@@ -112,7 +113,8 @@ def temperedFracLaplacianConst (d : ℕ) (α : ℝ) : ℝ :=
 
 lemma temperedFracLaplacianConst_def (d : ℕ) (α : ℝ) :
     temperedFracLaplacianConst d α =
-      Real.Gamma ((d : ℝ) / 2) / (2 * Real.pi ^ ((d : ℝ) / 2) * |Real.Gamma (-α)|) := by rfl
+      Real.Gamma ((d : ℝ) / 2) / (2 * Real.pi ^ ((d : ℝ) / 2) * |Real.Gamma (-α)|) := by
+  unfold temperedFracLaplacianConst; rfl
 
 @[simp, grind =]
 lemma temperedFracLaplacianConst_zero_left (α : ℝ) : temperedFracLaplacianConst 0 α = 0 := by
@@ -121,12 +123,6 @@ lemma temperedFracLaplacianConst_zero_left (α : ℝ) : temperedFracLaplacianCon
 @[simp, grind =]
 lemma temperedFracLaplacianConst_zero_right (d : ℕ) : temperedFracLaplacianConst d 0 = 0 := by
   simp [temperedFracLaplacianConst_def]
-
-@[simp, grind =]
-lemma temperedFracLaplacianConst_one_right (d : ℕ) : temperedFracLaplacianConst d 1 = 0 := by
-  rw [temperedFracLaplacianConst_def, show (-1 : ℝ) = -((1 : ℕ) : ℝ) by norm_num,
-    Real.Gamma_neg_nat_eq_zero]
-  simp
 
 /-- On `0 < α < 2`, `fracLaplacianConst d α` equals `MeasureTheory.fractionalKernelConst d α`. -/
 theorem fracLaplacianConst_eq_fractionalKernelConst {α : ℝ} (d : ℕ)
@@ -268,47 +264,45 @@ private lemma gamma_ratio_le_one {d : ℕ} {α : ℝ} (hd : 1 ≤ d) (hα0 : 0 <
     rw [div_le_div_iff₀ hΓda_pos hΓd_pos] at hbeta_le
     nlinarith
 
-/-- For every `1 ≤ d` and `0 < α < 2`, `temperedFracLaplacianConst d α` is strictly smaller than
-`fracLaplacianConst d α`. -/
+/-- For every `1 ≤ d`, `0 < α < 2`, and `α ≠ 1`, `temperedFracLaplacianConst d α` is strictly
+smaller than `fracLaplacianConst d α`. -/
 theorem temperedFracLaplacianConst_lt_fracLaplacianConst {d : ℕ} {α : ℝ} (hd : 1 ≤ d)
-    (hα0 : 0 < α) (hα2 : α < 2) :
+    (hα0 : 0 < α) (hα2 : α < 2) (hα1 : α ≠ 1) :
     temperedFracLaplacianConst d α < fracLaplacianConst d α := by
   have hpos : 0 < fracLaplacianConst d α := fracLaplacianConst_pos d hα0 hα2
-  by_cases hα1 : α = 1
-  · subst hα1; simpa using hpos
-  · rw [← div_lt_one hpos, temperedFracLaplacianConst_div_fracLaplacianConst hd hα0 hα2 hα1]
-    have hθ0 : 0 < Real.pi * α / 2 := by positivity
-    have hθpi : Real.pi * α / 2 < Real.pi := by
-      calc Real.pi * α / 2 < Real.pi * 2 / 2 := by gcongr
-        _ = Real.pi := by ring
-    have habs_cos : |Real.cos (Real.pi * α / 2)| < 1 := abs_lt.mpr
-      ⟨by simpa only [Real.cos_pi] using Real.strictAntiOn_cos ⟨hθ0.le, hθpi.le⟩
-            (right_mem_Icc.mpr Real.pi_pos.le) hθpi,
-       by simpa only [Real.cos_zero] using Real.strictAntiOn_cos (left_mem_Icc.mpr Real.pi_pos.le)
-            ⟨hθ0.le, hθpi.le⟩ hθ0⟩
-    have hratio_le := gamma_ratio_le_one hd hα0
-    have hratio_pos : 0 < Real.Gamma ((d : ℝ) / 2) * Real.Gamma ((α + 1) / 2) /
-        (Real.sqrt Real.pi * Real.Gamma (((d : ℝ) + α) / 2)) :=
-      div_pos (mul_pos (Real.Gamma_pos_of_pos (by positivity))
-          (Real.Gamma_pos_of_pos (by linarith)))
-        (mul_pos (Real.sqrt_pos.mpr Real.pi_pos) (Real.Gamma_pos_of_pos (by positivity)))
-    calc Real.Gamma ((d : ℝ) / 2) * |Real.cos (Real.pi * α / 2)| * Real.Gamma ((α + 1) / 2) /
-          (Real.sqrt Real.pi * Real.Gamma (((d : ℝ) + α) / 2))
-        = |Real.cos (Real.pi * α / 2)| *
-            (Real.Gamma ((d : ℝ) / 2) * Real.Gamma ((α + 1) / 2) /
-              (Real.sqrt Real.pi * Real.Gamma (((d : ℝ) + α) / 2))) := by ring
-      _ < 1 * (Real.Gamma ((d : ℝ) / 2) * Real.Gamma ((α + 1) / 2) /
-            (Real.sqrt Real.pi * Real.Gamma (((d : ℝ) + α) / 2))) :=
-          mul_lt_mul_of_pos_right habs_cos hratio_pos
-      _ ≤ 1 * 1 := by gcongr
-      _ = 1 := one_mul 1
+  rw [← div_lt_one hpos, temperedFracLaplacianConst_div_fracLaplacianConst hd hα0 hα2 hα1]
+  have hθ0 : 0 < Real.pi * α / 2 := by positivity
+  have hθpi : Real.pi * α / 2 < Real.pi := by
+    calc Real.pi * α / 2 < Real.pi * 2 / 2 := by gcongr
+      _ = Real.pi := by ring
+  have habs_cos : |Real.cos (Real.pi * α / 2)| < 1 := abs_lt.mpr
+    ⟨by simpa only [Real.cos_pi] using Real.strictAntiOn_cos ⟨hθ0.le, hθpi.le⟩
+          (right_mem_Icc.mpr Real.pi_pos.le) hθpi,
+     by simpa only [Real.cos_zero] using Real.strictAntiOn_cos (left_mem_Icc.mpr Real.pi_pos.le)
+          ⟨hθ0.le, hθpi.le⟩ hθ0⟩
+  have hratio_le := gamma_ratio_le_one hd hα0
+  have hratio_pos : 0 < Real.Gamma ((d : ℝ) / 2) * Real.Gamma ((α + 1) / 2) /
+      (Real.sqrt Real.pi * Real.Gamma (((d : ℝ) + α) / 2)) :=
+    div_pos (mul_pos (Real.Gamma_pos_of_pos (by positivity))
+        (Real.Gamma_pos_of_pos (by linarith)))
+      (mul_pos (Real.sqrt_pos.mpr Real.pi_pos) (Real.Gamma_pos_of_pos (by positivity)))
+  calc Real.Gamma ((d : ℝ) / 2) * |Real.cos (Real.pi * α / 2)| * Real.Gamma ((α + 1) / 2) /
+        (Real.sqrt Real.pi * Real.Gamma (((d : ℝ) + α) / 2))
+      = |Real.cos (Real.pi * α / 2)| *
+          (Real.Gamma ((d : ℝ) / 2) * Real.Gamma ((α + 1) / 2) /
+            (Real.sqrt Real.pi * Real.Gamma (((d : ℝ) + α) / 2))) := by ring
+    _ < 1 * (Real.Gamma ((d : ℝ) / 2) * Real.Gamma ((α + 1) / 2) /
+          (Real.sqrt Real.pi * Real.Gamma (((d : ℝ) + α) / 2))) :=
+        mul_lt_mul_of_pos_right habs_cos hratio_pos
+    _ ≤ 1 * 1 := by gcongr
+    _ = 1 := one_mul 1
 
-/-- For every `1 ≤ d` and `0 < α < 2`, `temperedFracLaplacianConst d α` is distinct from
-`fracLaplacianConst d α`. -/
+/-- For every `1 ≤ d`, `0 < α < 2`, and `α ≠ 1`, `temperedFracLaplacianConst d α` is distinct
+from `fracLaplacianConst d α`. -/
 theorem temperedFracLaplacianConst_ne_fracLaplacianConst {d : ℕ} {α : ℝ} (hd : 1 ≤ d)
-    (hα0 : 0 < α) (hα2 : α < 2) :
+    (hα0 : 0 < α) (hα2 : α < 2) (hα1 : α ≠ 1) :
     temperedFracLaplacianConst d α ≠ fracLaplacianConst d α :=
-  (temperedFracLaplacianConst_lt_fracLaplacianConst hd hα0 hα2).ne
+  (temperedFracLaplacianConst_lt_fracLaplacianConst hd hα0 hα2 hα1).ne
 
 end Constants
 
@@ -322,7 +316,7 @@ variable {E : Type*} [AddCommGroup E]
 def secondDiff (u : E → ℝ) (x h : E) : ℝ := 2 * u x - u (x - h) - u (x + h)
 
 lemma secondDiff_def (u : E → ℝ) (x h : E) :
-    secondDiff u x h = 2 * u x - u (x - h) - u (x + h) := by rfl
+    secondDiff u x h = 2 * u x - u (x - h) - u (x + h) := by unfold secondDiff; rfl
 
 @[simp, grind =]
 lemma secondDiff_zero_left (x h : E) : secondDiff (0 : E → ℝ) x h = 0 := by simp [secondDiff_def]
@@ -436,7 +430,8 @@ def temperedSingularIntegral (lam α : ℝ) (u : E → ℝ) (x : E) : ℝ :=
 
 lemma temperedSingularIntegral_def (lam α : ℝ) (u : E → ℝ) (x : E) :
     temperedSingularIntegral lam α u x = (1 / 2 : ℝ) * ∫ h : E,
-      secondDiff u x h / (Real.exp (lam * ‖h‖) * ‖h‖ ^ ((Module.finrank ℝ E : ℝ) + α)) := by rfl
+      secondDiff u x h / (Real.exp (lam * ‖h‖) * ‖h‖ ^ ((Module.finrank ℝ E : ℝ) + α)) := by
+  unfold temperedSingularIntegral; rfl
 
 @[simp, grind =]
 lemma temperedSingularIntegral_zero (lam α : ℝ) (x : E) :
@@ -453,7 +448,8 @@ def temperedFracLaplacian (lam α : ℝ) (u : E → ℝ) (x : E) : ℝ :=
 lemma temperedFracLaplacian_def (lam α : ℝ) (u : E → ℝ) (x : E) :
     temperedFracLaplacian lam α u x =
       temperedFracLaplacianConst (Module.finrank ℝ E) α *
-        temperedSingularIntegral lam α u x := by rfl
+        temperedSingularIntegral lam α u x := by
+  unfold temperedFracLaplacian; rfl
 
 @[simp, grind =]
 lemma temperedFracLaplacian_zero (lam α : ℝ) (x : E) :
@@ -469,7 +465,8 @@ def fracLaplacian (α : ℝ) (u : E → ℝ) (x : E) : ℝ :=
 
 lemma fracLaplacian_def (α : ℝ) (u : E → ℝ) (x : E) :
     fracLaplacian α u x =
-      fracLaplacianConst (Module.finrank ℝ E) α * temperedSingularIntegral 0 α u x := by rfl
+      fracLaplacianConst (Module.finrank ℝ E) α * temperedSingularIntegral 0 α u x := by
+  unfold fracLaplacian; rfl
 
 @[simp, grind =]
 lemma fracLaplacian_zero (α : ℝ) (x : E) :
@@ -487,7 +484,8 @@ def ballSingularIntegral (r₀ α : ℝ) (u : E → ℝ) (x : E) : ℝ :=
 
 lemma ballSingularIntegral_def (r₀ α : ℝ) (u : E → ℝ) (x : E) :
     ballSingularIntegral r₀ α u x = (1 / 2 : ℝ) * ∫ h in closedBall (0 : E) r₀,
-      secondDiff u x h / ‖h‖ ^ ((Module.finrank ℝ E : ℝ) + α) := by rfl
+      secondDiff u x h / ‖h‖ ^ ((Module.finrank ℝ E : ℝ) + α) := by
+  unfold ballSingularIntegral; rfl
 
 @[simp, grind =]
 lemma ballSingularIntegral_zero (r₀ α : ℝ) (x : E) :
@@ -504,7 +502,8 @@ def extSingularIntegral (r₀ α : ℝ) (u : E → ℝ) (x : E) : ℝ :=
 
 lemma extSingularIntegral_def (r₀ α : ℝ) (u : E → ℝ) (x : E) :
     extSingularIntegral r₀ α u x =
-      ∫ y in (closedBall x r₀)ᶜ, (u x - u y) / ‖x - y‖ ^ ((Module.finrank ℝ E : ℝ) + α) := by rfl
+      ∫ y in (closedBall x r₀)ᶜ, (u x - u y) / ‖x - y‖ ^ ((Module.finrank ℝ E : ℝ) + α) := by
+  unfold extSingularIntegral; rfl
 
 @[simp, grind =]
 lemma extSingularIntegral_zero (r₀ α : ℝ) (x : E) :
@@ -522,7 +521,8 @@ def truncatedTemperedSingularIntegral (ε lam α : ℝ) (u : E → ℝ) (x : E) 
 lemma truncatedTemperedSingularIntegral_def (ε lam α : ℝ) (u : E → ℝ) (x : E) :
     truncatedTemperedSingularIntegral ε lam α u x = (1 / 2 : ℝ) * ∫ h in (ball (0 : E) ε)ᶜ,
       secondDiff u x h /
-        (Real.exp (lam * ‖h‖) * ‖h‖ ^ ((Module.finrank ℝ E : ℝ) + α)) := by rfl
+        (Real.exp (lam * ‖h‖) * ‖h‖ ^ ((Module.finrank ℝ E : ℝ) + α)) := by
+  unfold truncatedTemperedSingularIntegral; rfl
 
 @[simp, grind =]
 lemma truncatedTemperedSingularIntegral_zero (ε lam α : ℝ) (x : E) :
@@ -888,7 +888,7 @@ theorem temperedFracLaplacian_zero_ne_fracLaplacian :
   intro heq
   exact temperedFracLaplacianConst_ne_fracLaplacianConst
     (d := Module.finrank ℝ (EuclideanSpace ℝ (Fin 1)))
-    (by rw [finrank_euclideanSpace_fin]) (by norm_num) (by norm_num)
+    (by rw [finrank_euclideanSpace_fin]) (by norm_num) (by norm_num) (by norm_num)
     (mul_right_cancel₀ hsing_ne heq)
 
 end Counterexample

@@ -970,22 +970,14 @@ theorem main_constrained_regret_bound_randomized {Ω A X Y : Type*} {mΩ : Measu
             v = (∑ t ∈ Finset.range T, stepTradeoff ℓ κ (pTilde t ω) (p_seq t) (F_seq t) (x t ω)) +
               κ * (eluderComplexityBound (initialSafeClass F A₀) regOR T + W_az)} +
           regOL + L_az) ∧
-      ((∃ K : ℝ, ∀ s < T, ∀ (x' : X) (q : Measure A),
-          IsSupportedProbMeasure q (optimisticSet A_set (F_seq s) x') → ∀ y' : Y,
-            ((∫ a', ℓ a' x' y' ∂(M_map s q (pessimisticSet A_set (F_seq s) x') (F_seq s) x')) -
-              (∫ a', ℓ a' x' y' ∂q)) /
-            (∫ a', ProbabilityTheory.classWidth (F_seq s) (a', x')
-              ∂(M_map s q (pessimisticSet A_set (F_seq s) x') (F_seq s) x')) ≤ K) →
-        (∀ t < T, ∫ a', ProbabilityTheory.classWidth (F_seq t) (a', x t ω) ∂(p_seq t) = 0 →
-          ∀ y' : Y, (∫ a', ℓ a' (x t ω) y' ∂(p_seq t)) -
-            (∫ a', ℓ a' (x t ω) y' ∂(pTilde t ω)) ≤ 0) →
+      (optimalKappa A_set ℓ T F_seq M_map ≠ ⊤ →
         constrainedRegret A_set ℓ fStar T (a · ω) (x · ω) (y · ω) ≤
-          optimalKappa A_set ℓ T F_seq M_map *
+          (optimalKappa A_set ℓ T F_seq M_map).toReal *
             (eluderComplexityBoundBounded (initialSafeClass F A₀) B_f regOR T + W_az) +
           regOL + L_az ∧
         (B_f ^ 2 / 2 ≤ regOR →
           constrainedRegret A_set ℓ fStar T (a · ω) (x · ω) (y · ω) ≤
-            optimalKappa A_set ℓ T F_seq M_map *
+            (optimalKappa A_set ℓ T F_seq M_map).toReal *
               (eluderComplexityBound (initialSafeClass F A₀) regOR T + W_az) +
             regOL + L_az))} := by
   have hδ2 : δ / 2 ∈ Set.Ioo (0 : ℝ) 1 := ⟨by linarith [hδ.1], by linarith [hδ.2]⟩
@@ -1046,14 +1038,15 @@ theorem main_constrained_regret_bound_randomized {Ω A X Y : Type*} {mΩ : Measu
   refine ⟨fun t ht ↦ safe_of_mem_pessimistic (hf_mem t ht.le) (ha_pess t ht ω),
     hinf_of hw_b, fun hth ↦ hinf_of (sum_versionSpace_width_le (a := (a · ω)) (x := (x · ω))
       (zHat := (zHat · ω)) hB_f hF_bdd hth T), ?_⟩
-  rintro ⟨K, hK⟩ hzero
+  intro hfin
   have hstep0 : ∑ t ∈ Finset.range T,
-      stepTradeoff ℓ (optimalKappa A_set ℓ T F_seq M_map)
+      stepTradeoff ℓ (optimalKappa A_set ℓ T F_seq M_map).toReal
         (pTilde t ω) (p_seq t) (F_seq t) (x t ω) ≤ 0 :=
     Finset.sum_nonpos fun t ht ↦ by
-      have ht' := Finset.mem_range.mp ht; rw [optimalKappa_def]
-      exact stepTradeoff_optimalKappaOn_le_zero hK ht' (hOL.1 t ht' ω) (hzero t ht')
-  have hκ0 := optimalKappa_nonneg A_set ℓ T F_seq M_map
+      have ht' := Finset.mem_range.mp ht
+      rw [optimalKappa_def] at hfin ⊢
+      exact stepTradeoff_optimalKappaOn_le_zero hfin ht' (hOL.1 t ht' ω)
+  have hκ0 : 0 ≤ (optimalKappa A_set ℓ T F_seq M_map).toReal := ENNReal.toReal_nonneg
   exact ⟨by linarith [hfor_κ hw_b _ hκ0], fun hth ↦ by
     linarith [hfor_κ (sum_versionSpace_width_le (a := (a · ω)) (x := (x · ω))
       (zHat := (zHat · ω)) hB_f hF_bdd hth T) _ hκ0]⟩

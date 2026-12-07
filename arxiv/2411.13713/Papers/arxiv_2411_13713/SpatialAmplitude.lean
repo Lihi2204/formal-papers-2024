@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei D. Polyanin, Nikolay A. Kudryashov,
    "Closed-form solutions of the nonlinear Schr\"odinger equation with arbitrary dispersion and
-   potential", arXiv:2411.13713 (v1), https://arxiv.org/abs/2411.13713v1. Original paper copyright
+   potential", arXiv:2411.13713 (v2), https://arxiv.org/abs/2411.13713v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,7 +54,7 @@ and Section 3.2 Case 1 (`\label{eq30}`--`\label{eq53}`, Examples 1--4, lines 414
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2411.13713v1`), Section 3.1 (`lines 389--412`)
+- `main.tex` (`arXiv:2411.13713v2`), Section 3.1 (`lines 389--412`)
   and Section 3.2 Case 1 (`lines 414--612`).
 
 ## Formalization Notes

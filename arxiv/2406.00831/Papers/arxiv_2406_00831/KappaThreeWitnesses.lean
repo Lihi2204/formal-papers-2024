@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,12 +16,12 @@ public import TauCeti.Probability.Distributions.Poisson.Basic
 /-!
 # Numerical Witnesses and Table Errata for $\kappa = 3$
 
-This module provides concrete numerical witnesses for `Theorem~\ref{thm:kappa=3}` of
-`arXiv:2406.00831v1`:
+This module provides concrete numerical witnesses for Theorem 4.5 of
+`arXiv:2406.00831v2`:
 
 1. Two counterexamples to published table rows claiming $E_{i,j} < 1$:
-   - Table `\ref{kappa=3_Poisson_11}` at $\lambda = 5$, $p_{-1} = p_1 = 0.35$;
-   - Table `\ref{regular_kappa=3_11}` at $d = 5$, $p_{-1} = p_1 = 0.34$.
+   - Table 5 at $\lambda = 5$, $p_{-1} = p_1 = 0.35$;
+   - Table 7 at $d = 5$, $p_{-1} = p_1 = 0.34$.
 2. A positive intended-domain non-vacuity witness for `thm_kappa3`: the $10$-regular tree
    ($\chi = \delta_{10}$) at $(p_{-1}, p_0, p_1) = (0.35, 0.30, 0.35)$, where every $E_{i,j} < 1$
    and hence $d_{i,j} = 0$ for all $i, j \in \{1, 2\}$.
@@ -34,7 +34,7 @@ This module provides concrete numerical witnesses for `Theorem~\ref{thm:kappa=3}
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §5.1 (Table `\ref{kappa=3_Poisson_11}` and Table `\ref{regular_kappa=3_11}`).
+- `arXiv:2406.00831v2` §5.1 (Table 5 and Table 7).
 
 ## Formalization Notes
 
@@ -42,7 +42,7 @@ See `README.md#formalization-notes` (Item 3) regarding the numerical $E_{i,j}$ v
 (`kappa3_poisson_5_35_E_gt_one` and `kappa3_dirac_5_34_E_gt_one`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -485,7 +485,7 @@ private lemma poisson5_box_bounds :
       (by norm_num [Finset.sum_range_succ, Nat.factorial]) (by norm_num)
   exact ⟨hA11_hi, hA12_hi, hA21_hi, hA22_hi, hf1B1_hi, hf2B1_hi, hf1B2_hi, hf2B2_hi⟩
 
-/-- **Erratum witness for Table `\ref{kappa=3_Poisson_11}`**: for $\chi = \mathrm{Poisson}(5)$ and
+/-- **Erratum witness for Table 5**: for $\chi = \mathrm{Poisson}(5)$ and
 $(p_{-1}, p_0, p_1) = (0.35, 0.30, 0.35)$, every entry $E_{i,j}$ satisfies $1 < E_{i,j}$ (refuting
 the published values $0.68, 0.773, 0.749, 0.851 < 1$). -/
 theorem kappa3_poisson_5_35_E_gt_one :
@@ -504,17 +504,25 @@ theorem kappa3_poisson_5_35_E_gt_one :
   obtain ⟨hA11_hi, hA12_hi, hA21_hi, hA22_hi, hf1B1_hi, hf2B1_hi, hf1B2_hi, hf2B2_hi⟩ :=
     poisson5_box_bounds
   have hf1B1_0 : kappa3f1 χ (3 / 10) (7 / 20) (kappa3B11 χ (7 / 20) (7 / 20))
-      (kappa3B12 χ (7 / 20)) ∈ Icc (0 : ℝ) 1 := mapsTo_pgf_Icc χ
-    (icc_comb1 (3 / 10) (7 / 20) (by norm_num) (by norm_num) (by norm_num) hB11_mem hB12_mem)
+      (kappa3B12 χ (7 / 20)) ∈ Icc (0 : ℝ) 1 := by
+    rw [kappa3f1_def]
+    exact mapsTo_pgf_Icc χ
+      (icc_comb1 (3 / 10) (7 / 20) (by norm_num) (by norm_num) (by norm_num) hB11_mem hB12_mem)
   have hf2B1_0 : kappa3f2 χ (7 / 20) (3 / 10) (kappa3B11 χ (7 / 20) (7 / 20))
-      (kappa3B12 χ (7 / 20)) ∈ Icc (0 : ℝ) 1 := mapsTo_pgf_Icc χ
-    (icc_comb2 (7 / 20) (3 / 10) (by norm_num) (by norm_num) (by norm_num) hB11_mem hB12_mem)
+      (kappa3B12 χ (7 / 20)) ∈ Icc (0 : ℝ) 1 := by
+    rw [kappa3f2_def]
+    exact mapsTo_pgf_Icc χ
+      (icc_comb2 (7 / 20) (3 / 10) (by norm_num) (by norm_num) (by norm_num) hB11_mem hB12_mem)
   have hf1B2_0 : kappa3f1 χ (3 / 10) (7 / 20) (kappa3B21 χ (7 / 20))
-      (kappa3B22 χ (7 / 20)) ∈ Icc (0 : ℝ) 1 := mapsTo_pgf_Icc χ
-    (icc_comb1 (3 / 10) (7 / 20) (by norm_num) (by norm_num) (by norm_num) hB21_mem hB22_mem)
+      (kappa3B22 χ (7 / 20)) ∈ Icc (0 : ℝ) 1 := by
+    rw [kappa3f1_def]
+    exact mapsTo_pgf_Icc χ
+      (icc_comb1 (3 / 10) (7 / 20) (by norm_num) (by norm_num) (by norm_num) hB21_mem hB22_mem)
   have hf2B2_0 : kappa3f2 χ (7 / 20) (3 / 10) (kappa3B21 χ (7 / 20))
-      (kappa3B22 χ (7 / 20)) ∈ Icc (0 : ℝ) 1 := mapsTo_pgf_Icc χ
-    (icc_comb2 (7 / 20) (3 / 10) (by norm_num) (by norm_num) (by norm_num) hB21_mem hB22_mem)
+      (kappa3B22 χ (7 / 20)) ∈ Icc (0 : ℝ) 1 := by
+    rw [kappa3f2_def]
+    exact mapsTo_pgf_Icc χ
+      (icc_comb2 (7 / 20) (3 / 10) (by norm_num) (by norm_num) (by norm_num) hB21_mem hB22_mem)
   exact kappa3E_gt_one_of_bounds χ (pm1 := 7 / 20) (p0 := 3 / 10) (p1 := 7 / 20)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) hG
     (lo11 := 5 * (73 / 250)) (lo12 := 5 * (79 / 100))
@@ -557,7 +565,7 @@ theorem kappa3_poisson_5_35_E_gt_one :
       (by norm_num [Finset.sum_range_succ, Nat.factorial]) (by norm_num))
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- **Erratum witness for Table `\ref{regular_kappa=3_11}`**: for $\chi = \delta_5$ and
+/-- **Erratum witness for Table 7**: for $\chi = \delta_5$ and
 $(p_{-1}, p_0, p_1) = (0.34, 0.32, 0.34)$, every entry $E_{i,j}$ satisfies $1 < E_{i,j}$ (refuting
 the published values $0.901, 0.950, 0.884, 0.932 < 1$). -/
 theorem kappa3_dirac_5_34_E_gt_one :
@@ -679,17 +687,25 @@ theorem kappa3_dirac_5_34_E_gt_one :
         (8 / 25) + (17 / 50) - (8 / 25) * (1 / 8) - (17 / 50) * (1 / 8) by
         linarith [hB21_lo]) 5).trans (by norm_num)
   have hf1B1_0 : kappa3f1 χ (8 / 25) (17 / 50) (kappa3B11 χ (17 / 50) (17 / 50))
-      (kappa3B12 χ (17 / 50)) ∈ Icc (0 : ℝ) 1 := mapsTo_pgf_Icc χ
-    (icc_comb1 (8 / 25) (17 / 50) (by norm_num) (by norm_num) (by norm_num) hB11_mem hB12_mem)
+      (kappa3B12 χ (17 / 50)) ∈ Icc (0 : ℝ) 1 := by
+    rw [kappa3f1_def]
+    exact mapsTo_pgf_Icc χ
+      (icc_comb1 (8 / 25) (17 / 50) (by norm_num) (by norm_num) (by norm_num) hB11_mem hB12_mem)
   have hf2B1_0 : kappa3f2 χ (17 / 50) (8 / 25) (kappa3B11 χ (17 / 50) (17 / 50))
-      (kappa3B12 χ (17 / 50)) ∈ Icc (0 : ℝ) 1 := mapsTo_pgf_Icc χ
-    (icc_comb2 (17 / 50) (8 / 25) (by norm_num) (by norm_num) (by norm_num) hB11_mem hB12_mem)
+      (kappa3B12 χ (17 / 50)) ∈ Icc (0 : ℝ) 1 := by
+    rw [kappa3f2_def]
+    exact mapsTo_pgf_Icc χ
+      (icc_comb2 (17 / 50) (8 / 25) (by norm_num) (by norm_num) (by norm_num) hB11_mem hB12_mem)
   have hf1B2_0 : kappa3f1 χ (8 / 25) (17 / 50) (kappa3B21 χ (17 / 50))
-      (kappa3B22 χ (17 / 50)) ∈ Icc (0 : ℝ) 1 := mapsTo_pgf_Icc χ
-    (icc_comb1 (8 / 25) (17 / 50) (by norm_num) (by norm_num) (by norm_num) hB21_mem hB22_mem)
+      (kappa3B22 χ (17 / 50)) ∈ Icc (0 : ℝ) 1 := by
+    rw [kappa3f1_def]
+    exact mapsTo_pgf_Icc χ
+      (icc_comb1 (8 / 25) (17 / 50) (by norm_num) (by norm_num) (by norm_num) hB21_mem hB22_mem)
   have hf2B2_0 : kappa3f2 χ (17 / 50) (8 / 25) (kappa3B21 χ (17 / 50))
-      (kappa3B22 χ (17 / 50)) ∈ Icc (0 : ℝ) 1 := mapsTo_pgf_Icc χ
-    (icc_comb2 (17 / 50) (8 / 25) (by norm_num) (by norm_num) (by norm_num) hB21_mem hB22_mem)
+      (kappa3B22 χ (17 / 50)) ∈ Icc (0 : ℝ) 1 := by
+    rw [kappa3f2_def]
+    exact mapsTo_pgf_Icc χ
+      (icc_comb2 (17 / 50) (8 / 25) (by norm_num) (by norm_num) (by norm_num) hB21_mem hB22_mem)
   exact kappa3E_gt_one_of_bounds χ (pm1 := 17 / 50) (p0 := 8 / 25) (p1 := 17 / 50)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) hG
     (lo11 := (5 : ℕ) * (3 / 4 : ℝ) ^ (5 - 1)) (lo12 := (5 : ℕ) * (19 / 20 : ℝ) ^ (5 - 1))
@@ -726,11 +742,11 @@ theorem kappa3_dirac_5_34_E_gt_one :
 
 end TableErrata
 
-/-! ### 3. Positive non-vacuity witness for `Theorem~\ref{thm:kappa=3}` (`Dirac(10)`) -/
+/-! ### 3. Positive non-vacuity witness for Theorem 4.5 (`Dirac(10)`) -/
 
 section NonVacuityWitness
 
-/-- Positive intended-domain non-vacuity witness for `Theorem~\ref{thm:kappa=3}`: for the
+/-- Positive intended-domain non-vacuity witness for Theorem 4.5: for the
 $10$-regular tree ($\chi = \delta_{10}$) and $(p_{-1}, p_0, p_1) = (0.35, 0.30, 0.35)$, every
 $E_{i,j} < 1$ and consequently `drawProb (Measure.dirac 10) (7/20) (3/10) (7/20) 3 i j = 0` for
 all $i, j \in \{1, 2\}$. -/
@@ -758,17 +774,25 @@ theorem kappa3_dirac_10_35_drawProb_zero :
       (by norm_num) (show (99 : ℝ) / 100 ≤ 1 - (7 / 20) * kappa3B21 χ (7 / 20) -
         (3 / 10) * kappa3B21 χ (7 / 20) by linarith [hB21_hi]) 10)
   have hf1B1_0 : kappa3f1 χ (3 / 10) (7 / 20) (kappa3B11 χ (7 / 20) (7 / 20))
-      (kappa3B12 χ (7 / 20)) ∈ Icc (0 : ℝ) 1 := mapsTo_pgf_Icc χ
-    (icc_comb1 (3 / 10) (7 / 20) (by norm_num) (by norm_num) (by norm_num) hB11_mem hB12_mem)
+      (kappa3B12 χ (7 / 20)) ∈ Icc (0 : ℝ) 1 := by
+    rw [kappa3f1_def]
+    exact mapsTo_pgf_Icc χ
+      (icc_comb1 (3 / 10) (7 / 20) (by norm_num) (by norm_num) (by norm_num) hB11_mem hB12_mem)
   have hf2B1_0 : kappa3f2 χ (7 / 20) (3 / 10) (kappa3B11 χ (7 / 20) (7 / 20))
-      (kappa3B12 χ (7 / 20)) ∈ Icc (0 : ℝ) 1 := mapsTo_pgf_Icc χ
-    (icc_comb2 (7 / 20) (3 / 10) (by norm_num) (by norm_num) (by norm_num) hB11_mem hB12_mem)
+      (kappa3B12 χ (7 / 20)) ∈ Icc (0 : ℝ) 1 := by
+    rw [kappa3f2_def]
+    exact mapsTo_pgf_Icc χ
+      (icc_comb2 (7 / 20) (3 / 10) (by norm_num) (by norm_num) (by norm_num) hB11_mem hB12_mem)
   have hf1B2_0 : kappa3f1 χ (3 / 10) (7 / 20) (kappa3B21 χ (7 / 20))
-      (kappa3B22 χ (7 / 20)) ∈ Icc (0 : ℝ) 1 := mapsTo_pgf_Icc χ
-    (icc_comb1 (3 / 10) (7 / 20) (by norm_num) (by norm_num) (by norm_num) hB21_mem hB22_mem)
+      (kappa3B22 χ (7 / 20)) ∈ Icc (0 : ℝ) 1 := by
+    rw [kappa3f1_def]
+    exact mapsTo_pgf_Icc χ
+      (icc_comb1 (3 / 10) (7 / 20) (by norm_num) (by norm_num) (by norm_num) hB21_mem hB22_mem)
   have hf2B2_0 : kappa3f2 χ (7 / 20) (3 / 10) (kappa3B21 χ (7 / 20))
-      (kappa3B22 χ (7 / 20)) ∈ Icc (0 : ℝ) 1 := mapsTo_pgf_Icc χ
-    (icc_comb2 (7 / 20) (3 / 10) (by norm_num) (by norm_num) (by norm_num) hB21_mem hB22_mem)
+      (kappa3B22 χ (7 / 20)) ∈ Icc (0 : ℝ) 1 := by
+    rw [kappa3f2_def]
+    exact mapsTo_pgf_Icc χ
+      (icc_comb2 (7 / 20) (3 / 10) (by norm_num) (by norm_num) (by norm_num) hB21_mem hB22_mem)
   have ho11_mem :=
     icc_comb1 (3 / 10) (7 / 20) (by norm_num) (by norm_num) (by norm_num) hf1B1_0 hf1B2_0
   have ho12_mem :=
@@ -799,7 +823,26 @@ theorem kappa3_dirac_10_35_drawProb_zero :
       (dirac_deriv_le 1 hg11_mem hg11_mem.2)
       (dirac_deriv_le (13 / 20) hg21_mem (by linarith [hA21_mem.1, hA22_mem.1]))
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  exact ⟨hE_lt, (thm_kappa3 χ (by norm_num) (by norm_num) (by norm_num) (by norm_num) hG hE_lt).2⟩
+  have hE_enn_lt : ∀ i ∈ ({1, 2} : Finset ℕ), ∀ j ∈ ({1, 2} : Finset ℕ),
+      kappa3EENNReal χ (7 / 20) (3 / 10) (7 / 20) i j < 1 := by
+    have hE_eq := kappa3EENNReal_eq_ofReal_kappa3E χ (pm1 := 7 / 20) (p0 := 3 / 10) (p1 := 7 / 20)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) hG
+    intro i hi j hj
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hi hj
+    rcases hi with rfl | rfl <;> rcases hj with rfl | rfl
+    · have h00 := hE_eq 0 0
+      simp only [Fin.val_zero, Nat.zero_add] at h00
+      exact h00 ▸ ENNReal.ofReal_lt_one.mpr (hE_lt 1 (by decide) 1 (by decide))
+    · have h01 := hE_eq 0 1
+      simp only [Fin.val_zero, Fin.val_one, Nat.zero_add, Nat.reduceAdd] at h01
+      exact h01 ▸ ENNReal.ofReal_lt_one.mpr (hE_lt 1 (by decide) 2 (by decide))
+    · have h10 := hE_eq 1 0
+      simp only [Fin.val_zero, Fin.val_one, Nat.zero_add, Nat.reduceAdd] at h10
+      exact h10 ▸ ENNReal.ofReal_lt_one.mpr (hE_lt 2 (by decide) 1 (by decide))
+    · have h11 := hE_eq 1 1
+      simp only [Fin.val_one, Nat.reduceAdd] at h11
+      exact h11 ▸ ENNReal.ofReal_lt_one.mpr (hE_lt 2 (by decide) 2 (by decide))
+  exact ⟨hE_lt, (thm_kappa3 χ (by norm_num) (by norm_num) (by norm_num) (by norm_num) hE_enn_lt).2⟩
 
 end NonVacuityWitness
 

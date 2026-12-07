@@ -27,25 +27,25 @@ asserted in Section 3.
 - `Papers.arxiv_2412_12554.example3_1_inter_not_isEStarBiopen`: Example 3.1
   showing that the intersection of two $e^\star_{[\gamma,\gamma']}$-open sets need not be
   $e^\star_{[\gamma,\gamma']}$-open, and that $e^\star$-open sets need not be
-  $e^\star_{[\gamma,\gamma']}$-open (Example following Remark 3.3).
-- `Papers.arxiv_2412_12554.remark_strict_union_preClosure`: Remark following Theorem 3.4 showing
-  strict inclusion $e^\star\mathrm{Cl}_{[\gamma,\gamma']}(\{w_1\}) \subsetneq
+  $e^\star_{[\gamma,\gamma']}$-open (Example 3.2 following Proposition 3.4).
+- `Papers.arxiv_2412_12554.remark_strict_union_preClosure`: Remark 3.8 following Theorem 3.4
+  showing strict inclusion $e^\star\mathrm{Cl}_{[\gamma,\gamma']}(\{w_1\}) \subsetneq
   e^\star\mathrm{Cl}_\gamma(\{w_1\}) \cup e^\star\mathrm{Cl}_{\gamma'}(\{w_1\})$.
 - `Papers.arxiv_2412_12554.example3_3_independent_open`: Example 3.3 showing
   independence of openness and $e^\star_{[\gamma,\gamma']}$-openness.
-- `Papers.arxiv_2412_12554.example_isEStarBiopen_not_isBiopen`: Example showing an
+- `Papers.arxiv_2412_12554.example_isEStarBiopen_not_isBiopen`: Example 3.4 showing an
   $e^\star_{[\gamma,\gamma']}$-open set that is not $[\gamma,\gamma']$-open.
-- `Papers.arxiv_2412_12554.example_isEStarBiopen_not_isEStarOpOpen`: Example showing an
+- `Papers.arxiv_2412_12554.example_isEStarBiopen_not_isEStarOpOpen`: Example 3.5 showing an
   $e^\star_{[\gamma,\gamma']}$-open set that is not $e^\star_\gamma$-open.
-- `Papers.arxiv_2412_12554.example_non_open_op_preClosure_not_idem`: Witness for the remark
-  following Theorem 3.3 showing failure of $e^\star\mathrm{Cl}_{[\gamma,\gamma']} =
+- `Papers.arxiv_2412_12554.example_non_open_op_preClosure_not_idem`: Witness for Remark 3.7 and
+  Example 3.6 following Theorem 3.3 showing failure of $e^\star\mathrm{Cl}_{[\gamma,\gamma']} =
   e^\star_{[\gamma,\gamma']}\text{-}\mathrm{Cl}$ and idempotence when $\gamma$ is not
   $e^\star$-open.
 - `example4_1_not_isEStarBiContinuous`: Witness for Example 4.1 showing condition (4) of Theorem
   4.1 does not imply $(1)$ in general.
-- `Papers.arxiv_2412_12554.example_continuous_induced_not_isEStarBiContinuous`: Witness for the
-  example following Remark 4.3 showing continuity for the induced topologies does not imply
-  $(e^\star_{[\gamma,\gamma']}, e^\star_{[\beta,\beta']})$-continuity.
+- `Papers.arxiv_2412_12554.example_continuous_induced_not_isEStarBiContinuous`: Witness for
+  Remark 4.4 and Example 4.2 following Remark 4.3 showing continuity for the induced topologies
+  does not imply $(e^\star_{[\gamma,\gamma']}, e^\star_{[\beta,\beta']})$-continuity.
 - `Papers.arxiv_2412_12554.errata_isEStarBiopen_idOp_not_isEStarOpen`,
   `Papers.arxiv_2412_12554.errata_eStarClosure_and_preClosure_not_closed`: counterexamples on a
   three-point space where binary intersections of $e^\star$-open sets fail to be $e^\star$-open.
@@ -53,14 +53,14 @@ asserted in Section 3.
 ## Source correspondence
 
 - Source preprint: `main.tex` (`arXiv:2412.12554`, Sections 3–4).
-- Example 3.1 and Example after Remark 3.3: `example3_1_inter_not_isEStarBiopen`.
-- Remark after Theorem 3.4: `remark_strict_union_preClosure`.
+- Example 3.1 and Example 3.2 (following Proposition 3.4): `example3_1_inter_not_isEStarBiopen`.
+- Remark 3.8 (following Theorem 3.4): `remark_strict_union_preClosure`.
 - Example 3.3: `example3_3_independent_open`.
-- Example after Proposition ($[\gamma,\gamma']$-open): `example_isEStarBiopen_not_isBiopen`.
-- Example after Proposition 3.7: `example_isEStarBiopen_not_isEStarOpOpen`.
-- Example after Theorem 3.3: `example_non_open_op_preClosure_not_idem`.
+- Example 3.4 (following Proposition 3.5): `example_isEStarBiopen_not_isBiopen`.
+- Example 3.5 (following Proposition 3.7): `example_isEStarBiopen_not_isEStarOpOpen`.
+- Example 3.6 (following Theorem 3.3 and Remark 3.7): `example_non_open_op_preClosure_not_idem`.
 - Example 4.1: `example4_1_not_isEStarBiContinuous`.
-- Example after Remark 4.3: `example_continuous_induced_not_isEStarBiContinuous`.
+- Example 4.2 (following Remarks 4.3–4.4): `example_continuous_induced_not_isEStarBiContinuous`.
 
 ## Formalization Notes
 
@@ -71,18 +71,19 @@ asserted in Section 3.
   $e^\star\mathrm{Cl}(\{0, 1\}) = X \not\subseteq \{0, 1\} =
   e^\star\mathrm{Cl}_{[\mathrm{id},\mathrm{id}]}(\{0, 1\})$, and
   $e^\star\mathrm{Cl}_{[\mathrm{id},\mathrm{id}]}(\{0, 1\}) = \{0, 1\}$ is not $e^\star$-closed.
-- In the examples on `topEx41` after Theorem 3.3, Example 4.1, and Remark 4.3, taking $\beta =
-  \mathrm{closureOp}$ leaves $\{0, 2\}$ and $\{1, 2\}$
+- In Example 3.6 (line 268), Example 4.1 (line 374), and Example 4.2 (line 383) on `topEx41`,
+  taking $\beta = \mathrm{closureOp}$ leaves $\{0, 2\}$ and $\{1, 2\}$
   $e^\star_{[\beta, X]}$-open because $\{0, 2\}$ and $\{1, 2\}$ are $e^\star$-open and closed;
   replacing $\mathrm{closureOp}$ on `topEx41` with `opEx41Witness` realizes all three counterexample
   behaviors on the same space. See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_12554
 
 open Set TopologicalSpace
+open scoped _root_.Papers.arxiv_2412_12554
 
 section Helpers
 
@@ -93,31 +94,6 @@ private lemma fin3_set_ext {t : TopologicalSpace (Fin 3)}
   ext x
   obtain ⟨i, rfl⟩ := (WithTopology.toTopology_surjective t) x
   exact h i
-
-private lemma fin3_set_cases {t : TopologicalSpace (Fin 3)}
-    (S : Set (WithTopology (Fin 3) t)) :
-    let p : Fin 3 → WithTopology (Fin 3) t := WithTopology.toTopology t
-    S = ∅ ∨ S = {p 0} ∨ S = {p 1} ∨ S = {p 2} ∨
-      S = {p 0, p 1} ∨ S = {p 0, p 2} ∨ S = {p 1, p 2} ∨ S = Set.univ := by
-  dsimp only
-  set p := WithTopology.toTopology t
-  by_cases h0 : p 0 ∈ S <;> by_cases h1 : p 1 ∈ S <;> by_cases h2 : p 2 ∈ S
-  · right; right; right; right; right; right; right
-    exact fin3_set_ext fun i ↦ by fin_cases i <;> simp [p, h0, h1, h2]
-  · right; right; right; right; left
-    exact fin3_set_ext fun i ↦ by fin_cases i <;> simp [p, h0, h1, h2]
-  · right; right; right; right; right; left
-    exact fin3_set_ext fun i ↦ by fin_cases i <;> simp [p, h0, h1, h2]
-  · right; left
-    exact fin3_set_ext fun i ↦ by fin_cases i <;> simp [p, h0, h1, h2]
-  · right; right; right; right; right; right; left
-    exact fin3_set_ext fun i ↦ by fin_cases i <;> simp [p, h0, h1, h2]
-  · right; right; left
-    exact fin3_set_ext fun i ↦ by fin_cases i <;> simp [p, h0, h1, h2]
-  · right; right; right; left
-    exact fin3_set_ext fun i ↦ by fin_cases i <;> simp [p, h0, h1, h2]
-  · left
-    exact fin3_set_ext fun i ↦ by fin_cases i <;> simp [p, h0, h1, h2]
 
 end Helpers
 
@@ -232,7 +208,7 @@ private lemma opEx31Right_apply (A : Set (WithTopology (Fin 3) topEx31)) :
       (Classical.propDecidable _) Set.univ A :=
   rfl
 
-/-- Example 3.1 and Example following Remark 3.3: On
+/-- Example 3.1 and Example 3.2 (following Proposition 3.4): On
 `WithTopology (Fin 3) topEx31` with `opEx31Left` and `opEx31Right`, both `{w₁, w₂}` and `{w₂, w₃}`
 are $e^\star_{[\gamma,\gamma']}$-open, whereas their intersection `{w₂}` is $e^\star$-open but not
 $e^\star_{[\gamma,\gamma']}$-open. -/
@@ -297,7 +273,7 @@ theorem example3_1_inter_not_isEStarBiopen :
       · have : pt31 2 ∈ ({pt31 1} : Set (WithTopology (Fin 3) topEx31)) := hsub h2V
         simp at this
 
-/-- Remark following Theorem 3.4: On `WithTopology (Fin 3) topEx31`,
+/-- Remark 3.8 (following Theorem 3.4): On `WithTopology (Fin 3) topEx31`,
 $e^\star\mathrm{Cl}_{[\gamma,\gamma']}(\{w_1\}) = \{w_1\} \subsetneq \{w_1, w_2\} =
 e^\star\mathrm{Cl}_\gamma(\{w_1\}) \cup e^\star\mathrm{Cl}_{\gamma'}(\{w_1\})$. -/
 theorem remark_strict_union_preClosure :
@@ -467,8 +443,8 @@ theorem example3_3_independent_open :
     · have : pt33 1 ∈ ({pt33 0} : Set (WithTopology (Fin 3) topEx33)) := hsub (mem_univ _)
       simp at this
 
-/-- Example showing an $e^\star_{[\gamma,\gamma']}$-open set that is not
-$[\gamma,\gamma']$-open (`IsBiopen`). -/
+/-- Example 3.4 (following Proposition 3.5) showing an $e^\star_{[\gamma,\gamma']}$-open set
+that is not $[\gamma,\gamma']$-open (`IsBiopen`). -/
 theorem example_isEStarBiopen_not_isBiopen :
     IsEStarBiopen EStarOperation.idOp EStarOperation.idOp
       ({pt33 0, pt33 1} : Set (WithTopology (Fin 3) topEx33)) ∧
@@ -501,7 +477,7 @@ theorem example_isEStarBiopen_not_isBiopen :
     hsub ⟨mem_univ _, mem_univ _⟩
   simp at this
 
-/-- Operation on discrete `Fin 3` from the Example following Proposition 3.7. -/
+/-- Operation on discrete `Fin 3` from Example 3.5 (following Proposition 3.7). -/
 noncomputable def opExDisc : EStarOperation (Fin 3) where
   toFun A := @ite _ (A = {(0 : Fin 3), 1} ∨ A = {(1 : Fin 3), 2})
     (Classical.propDecidable _) A Set.univ
@@ -516,7 +492,7 @@ private lemma opExDisc_apply (A : Set (Fin 3)) :
       (Classical.propDecidable _) A Set.univ :=
   rfl
 
-/-- Example following Proposition 3.7: On discrete `Fin 3`, `{1}` is
+/-- Example 3.5 (following Proposition 3.7): On discrete `Fin 3`, `{1}` is
 $e^\star_{[\gamma,\gamma']}$-open without being $e^\star_\gamma$-open. -/
 theorem example_isEStarBiopen_not_isEStarOpOpen :
     IsEStarBiopen opExDisc opExDisc ({(1 : Fin 3)} : Set (Fin 3)) ∧
@@ -868,7 +844,7 @@ private lemma isEStarBiopen_opEx41Witness_iff
     · exact isEStarBiopen_empty _ _
     · exact isEStarBiopen_univ _ _
 
-/-- Witness for the example following Theorem 3.3: On
+/-- Witness for Example 3.6 (following Theorem 3.3 and Remark 3.7): On
 `WithTopology (Fin 3) topEx41` with $\gamma = \mathrm{opEx41Witness}$ and
 $\gamma' = \mathrm{univOp}$, $\gamma$ is not $e^\star$-open,
 $e^\star\mathrm{Cl}_{[\gamma,\gamma']}(\{1\}) = \{1, 2\} \subsetneq X =
@@ -956,7 +932,7 @@ theorem example4_1_not_isEStarBiContinuous :
     simp at this
 
 /-- Cyclic rotation $s_1 \mapsto s_2 \mapsto s_3 \mapsto s_1$ on `WithTopology (Fin 3) topEx41`
-from the example following Remark 4.3. -/
+from Example 4.2 (following Remarks 4.3–4.4). -/
 noncomputable def rot41 :
     WithTopology (Fin 3) topEx41 → WithTopology (Fin 3) topEx41 :=
   fun x ↦ WithTopology.toTopology topEx41 (x.ofTopology + 1)
@@ -989,7 +965,7 @@ theorem isEStarRegularOp_univOp :
   refine ⟨Set.univ, isEStarOpen_univ, mem_univ x, ?_⟩
   simp only [EStarOperation.univOp_apply, inter_self, Subset.rfl]
 
-/-- Witness for the example following Remark 4.3: On
+/-- Witness for Example 4.2 (following Remarks 4.3–4.4): On
 `WithTopology (Fin 3) topEx41` with $\gamma = \beta = \mathrm{opEx41Witness}$ and
 $\gamma' = \beta' = \mathrm{univOp}$, the cyclic rotation `rot41` is continuous with respect to the
 induced $e^\star_{[\gamma, X]}$-open topology yet fails to be
@@ -1023,5 +999,53 @@ theorem example_continuous_induced_not_isEStarBiContinuous :
     simp at this
 
 end Example41AndErrata
+
+section NonVacuity
+
+/-- Non-vacuity witness: `WithTopology (Fin 3) topEx31` is $e^\star_{\mathrm{id}}$-regular. -/
+theorem example_isEStarOpRegularSpace_idOp :
+    IsEStarOpRegularSpace
+      (EStarOperation.idOp : EStarOperation (WithTopology (Fin 3) topEx31)) :=
+  fun _ V hV hxV ↦ ⟨V, hV, hxV, Subset.rfl⟩
+
+/-- Non-vacuity witness: `WithTopology (Fin 3) topEx31` satisfies binary intersection closure of
+$e^\star$-open sets and $e^\star_{[\mathrm{id},\mathrm{id}]}$-regularity simultaneously. -/
+theorem example_isEStarBiRegularSpace_and_inter_closed :
+    (∀ U V : Set (WithTopology (Fin 3) topEx31),
+      IsEStarOpen U → IsEStarOpen V → IsEStarOpen (U ∩ V)) ∧
+    IsEStarBiRegularSpace
+      (EStarOperation.idOp : EStarOperation (WithTopology (Fin 3) topEx31))
+      EStarOperation.idOp :=
+  ⟨fun _ _ _ _ ↦ isEStarOpen_topEx31 _,
+    fun _ U hU hxU ↦ ⟨U, U, hU, hU, hxU, hxU, by simp⟩⟩
+
+/-- Non-vacuity witness: on `WithTopology (Fin 3) topEx33`, `{u₁}` is
+$[\mathrm{id},\mathrm{id}]$-open (`IsBiopen`). -/
+theorem example_isBiopen_pt33_zero :
+    IsBiopen (EStarOperation.idOp : EStarOperation (WithTopology (Fin 3) topEx33))
+      EStarOperation.idOp ({pt33 0} : Set (WithTopology (Fin 3) topEx33)) := by
+  have h0 : IsOpen ({pt33 0} : Set (WithTopology (Fin 3) topEx33)) := by
+    rw [WithTopology.isOpen_iff]
+    refine Or.inr (Or.inl (ext fun i ↦ ?_))
+    fin_cases i <;> simp [pt33]
+  exact fun _ hx ↦ ⟨{pt33 0}, {pt33 0}, h0, h0, hx, hx, by simp⟩
+
+/-- Non-vacuity witness: the identity map on `WithTopology (Fin 3) topEx31` is
+$(e^\star_{[\mathrm{id},\mathrm{id}]}, e^\star_{[\mathrm{id},\mathrm{id}]})$-continuous. -/
+theorem example_isEStarBiContinuous_id_topEx31 :
+    IsEStarBiContinuous
+      (EStarOperation.idOp : EStarOperation (WithTopology (Fin 3) topEx31))
+      EStarOperation.idOp EStarOperation.idOp EStarOperation.idOp id :=
+  fun _ W S hW hS hfxW hfxS ↦ ⟨W, S, hW, hS, hfxW, hfxS, by simp⟩
+
+/-- Non-vacuity witness: the identity map on `WithTopology (Fin 3) topEx31` is
+$(e^\star_{[\mathrm{id},\mathrm{id}]}, e^\star_{[\mathrm{id},\mathrm{id}]})$-closed. -/
+theorem example_isEStarBiClosedMap_id_topEx31 :
+    IsEStarBiClosedMap
+      (EStarOperation.idOp : EStarOperation (WithTopology (Fin 3) topEx31))
+      EStarOperation.idOp EStarOperation.idOp EStarOperation.idOp id :=
+  fun _ hA ↦ by simpa only [image_id] using hA
+
+end NonVacuity
 
 end Papers.arxiv_2412_12554

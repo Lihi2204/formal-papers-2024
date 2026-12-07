@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Uwe Naumann, "Differential Inversion of the
    Implicit Euler Method: Symbolic Analysis", arXiv:2409.05445,
-   https://arxiv.org/abs/2409.05445v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2409.05445v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -83,7 +83,7 @@ standard Lean axioms:
   `jacobianMatrix_of_isLocalImplicitEulerRealization`.
 
 ## Source correspondence
-Anchored to `paper.tex` (`arXiv:2409.05445v1`):
+Anchored to `paper.tex` (`arXiv:2409.05445v2`):
 - `\label{sec:1}`, `\label{ode}` (lines 206–256):
   `uniformStepSize`, `natCast_mul_uniformStepSize`, `stepTime`, `stepTime_uniform_last`,
   `norm_backwardDiffQuot_sub_deriv_le`, `norm_backwardDiffQuot_sub_fderiv_le`,
@@ -109,7 +109,7 @@ Anchored to `paper.tex` (`arXiv:2409.05445v1`):
   `eventuallyEq_of_isLocalImplicitEulerRealization`.
 
 ## Formalization Notes
-- `paper.tex` (`arXiv:2409.05445v1`), Section 2.2, lines 288–290:
+- `paper.tex` (`arXiv:2409.05445v2`), Section 2.2, lines 288–290:
   differentiating $F(x_i, x_{i-1}, \Delta t) = x_i - x_{i-1} - \Delta t \cdot G(i \Delta t, x_i)$
   with respect to $x_i$ is displayed as
   $F'(x_{j,i}, x_{i-1}, \Delta t) = I_n - x_{i-1} - \Delta t \cdot G'(i \Delta t, x_{j,i}) = 0$,

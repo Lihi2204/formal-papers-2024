@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Dima, Simon Fischer, Jobst Heitzig,
    Joss Oliver, "Non-maximizing policies that fulfill multi-criterion aspirations in
-   expectation", arXiv:2408.04385 (v1), https://arxiv.org/abs/2408.04385, DOI:
+   expectation", arXiv:2408.04385 (v2), https://arxiv.org/abs/2408.04385, DOI:
    https://doi.org/10.1007/978-3-031-73903-3_8. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,11 +29,11 @@ import Mathlib.Logic.Equiv.Fin.Basic
 Dual H/V-polytope representations, exact affine-basis H-representation of $d$-simplices,
 homothety-translation H/V updates, exact linear-system and inequality-form LP reductions for
 Proposition 1 (`MAIN.tex:388–407`) and Proposition 2 (`MAIN.tex:517–533`) of Dima,
-Fischer, Heitzig, and Oliver (`arXiv:2408.04385v1`) under standard Lean axioms.
+Fischer, Heitzig, and Oliver (`arXiv:2408.04385v2`) under standard Lean axioms.
 
 ## Source correspondence
 
-`MAIN.tex` (`arXiv:2408.04385v1`, Section 4):
+`MAIN.tex` (`arXiv:2408.04385v2`, Section 4):
 - Proposition 1 (`MAIN.tex:388–407`): `HVPolytope`, `simplexToHVPolytope`,
   `HVPolytope.homothetyTranslate`, `tracingMatrix`, `chebyshevMatrix`, `stateShrinkMatrix`,
   `prop1TotalCost`, `prop1_complexity_isBigO`, `prop1_simplex_isBigO`.

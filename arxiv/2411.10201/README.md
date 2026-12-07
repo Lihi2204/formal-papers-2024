@@ -1,5 +1,7 @@
 # Formalization of *A sharp higher order Sobolev embedding* (`arXiv:2411.10201v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical results and proofs of Raul Hindov, Shahaf Nitzan,
 Jan-Fredrik Olsen, and Eskil Rydhe, *"A sharp higher order Sobolev embedding"* (`arXiv:2411.10201v1`;
 published in *Mathematika*, DOI: `10.1112/mtk.70012`), verified under standard Lean axioms (`propext`,

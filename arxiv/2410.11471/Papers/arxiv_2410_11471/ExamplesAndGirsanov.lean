@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quentin Badolle, Ankit Gupta, Mustafa
    Khammash, "Unbiased Estimation of Second-Order Parameter Sensitivities for Stochastic
-   Reaction Networks", arXiv:2410.11471, https://arxiv.org/abs/2410.11471, DOI:
+   Reaction Networks", arXiv:2410.11471v1, https://arxiv.org/abs/2410.11471, DOI:
    https://doi.org/10.1137/24m1710097. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,29 +24,29 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import TauCeti.Probability.MarkovChain.MarkovProperty
 
 /-!
-# Girsanov Transform Estimator, MSE Identity, and Numerical Examples 5.2–5.3
+# Girsanov Transform Estimator, MSE Identity, and Numerical Examples 4.2–4.3
 
-Formalization of Section 2.2 (Girsanov transform estimator `\label{eq:girsanov_transform}`) and
-Section 5 (MSE identity `\label{eq:mc_mse}` and Examples 5.2–5.3) from Badolle–Gupta–Khammash
-(`arXiv:2410.11471`, `main.tex`) under standard Lean axioms:
+Formalization of Section 1.2 (Girsanov transform estimator, Eq. (7)) and
+Section 4 (MSE identity, Eq. (35), and Examples 4.2–4.3) from Badolle–Gupta–Khammash
+(`arXiv:2410.11471v1`, `main.tex`) under standard Lean axioms:
 
-1. **Girsanov Transform (GT) estimator (`eq:girsanov_transform`)**:
+1. **Girsanov Transform (GT) estimator (Section 1.2, Eq. (7))**:
    `girsanovLogRateFirstDeriv`, `girsanovLogRateSecondDeriv`, `girsanovFirstOrderScore`,
    `girsanovSecondOrderScore`, `girsanovSecondOrderEstimator`, logarithmic-derivative
    identities when $\lambda_k(x, \theta) \ne 0$, and the zero-propensity singularity witness
    `girsanov_zero_propensity_singularity` showing non-differentiability of $\log \lambda_0$ at
    $\theta = (0, 1, 1, 1)$ while `cgeNet.secondOrderPathFunctional` remains well-defined and
    integrable.
-2. **Monte Carlo MSE and variance-adjusted cost (`eq:mc_mse`)**:
+2. **Monte Carlo MSE and variance-adjusted cost (Section 4, Eqs. (35)–(36))**:
    `mcMSE`, `avgSimTimePerSample`, `varianceAdjustedCost`, and `mcMSE_eq_varianceAdjustedCost_div`.
-3. **Example 5.2: Genetic toggle switch (`eq:ts`, Figure 5)**:
+3. **Example 4.2: Genetic toggle switch (Eqs. (39)–(40), Figure 5)**:
    `tsNet`, `tsParam`, `tsInit`, `tsObs`, `tsNet_positiveDriftSet`, pointwise Dynkin drift on the
    positive orthant (`tsNet_satisfiesPropensityDynkinAt_posOrthant`), uniform Dynkin and $C^3$
    regularity on positive parameter boxes (`tsNet_satisfiesPropensityDynkinOn_posBox`,
    `tsNet_satisfiesPropensityDynkinOn_paramBox`, `tsNet_satisfiesPropensityRegularityOn_paramBox`),
    nominal witness `ts_nominal_nonvacuity`, and exact species/parameter swap symmetry
    (`tsNet_species_param_symmetry`).
-4. **Example 5.3: Antithetic integral controller (Figure 6)**:
+4. **Example 4.3: Antithetic integral controller (Eqs. (41)–(45), Figure 6)**:
    `aicNet`, `aicParam`, `aicInit`, `aicObs1`, `aicObs2`, `aicNet_positiveDriftSet` (excluding the
    quadratic annihilation reaction $k = 5$), `aicNet_satisfiesPropensityDynkinOn_posBox`,
    `aicNet_satisfiesPropensityRegularityOn_posBox`, `aic_nominal_nonvacuity`, exact controller
@@ -56,15 +56,15 @@ Section 5 (MSE identity `\label{eq:mc_mse}` and Examples 5.2–5.3) from Badolle
 ## Source correspondence
 
 * `main.tex`:
-  * Section 2.2 (`\label{eq:girsanov_transform}`, lines 178–188): Girsanov estimator and
+  * Section 1.2, Eq. (7) (`main.tex:178-188`): Girsanov estimator and
     mass-action singularity at $\theta_i = 0$.
-  * Section 5 (`\label{eq:mc_mse}`, lines 822–831): Monte Carlo MSE and $\mathcal{M}$.
-  * Section 5, Example 5.2 (`\label{eq:ts}`, lines 850–865; Figure 5, lines 930–967).
-  * Section 5, Example 5.3 (lines 866–888; Figure 6, lines 971–1008).
+  * Section 4, Eqs. (35)–(36) (`main.tex:822-831`): Monte Carlo MSE and $\mathcal{M}$.
+  * Section 4, Example 4.2, Eqs. (39)–(40) (`main.tex:850-865`; Figure 5, lines 930–967).
+  * Section 4, Example 4.3, Eqs. (41)–(45) (`main.tex:866-888`; Figure 6, lines 971–1008).
 
 ## Source notes
 
-* `main.tex:887`: for Example 5.3 with $f(x) = x_2$, the stationary mean from the controller
+* `main.tex:887`: for Example 4.3 with $f(x) = x_2$, the stationary mean from the controller
   difference $g(x) = x_3 - x_4$ is $\theta_7 / \theta_5$ ($5$ at nominal parameters), not
   $\theta_5 / \theta_7$ ($1/5$) as written literally (`aic_stationary_mean_eq`,
   `aic_stationary_mean_literal_ne`).
@@ -132,7 +132,7 @@ private lemma forall_fin7' {P : Fin 7 → Prop}
     (h0 : P 0) (h1 : P 1) (h2 : P 2) (h3 : P 3) (h4 : P 4) (h5 : P 5) (h6 : P 6) :
     ∀ k : Fin 7, P k := fun k ↦ by fin_cases k <;> assumption
 
-/-! ### 1. Section 2.2: Girsanov Transform Estimator and Zero-Propensity Singularity -/
+/-! ### 1. Section 1.2: Girsanov Transform Estimator and Zero-Propensity Singularity -/
 
 section Girsanov
 
@@ -281,7 +281,7 @@ theorem girsanovSecondOrderScore_def (net : ReactionNetwork N M d) (i j : Fin d)
         ∑ k : Fin M, ∫ s in (0 : ℝ)..(T : ℝ),
           partialDeriv2 i j (net.propensity k (jumpProcess ω s.toNNReal)) θ := by rfl
 
-/-- Girsanov transform second-order sensitivity estimator (`\label{eq:girsanov_transform}`,
+/-- Girsanov transform second-order sensitivity estimator (Section 1.2, Eq. (7),
 `main.tex:180-185`):
 $f(X_\theta(T))\bigl[\text{secondOrderScore} +
 \text{firstOrderScore}_i \cdot \text{firstOrderScore}_j\bigr]$. -/
@@ -397,12 +397,12 @@ theorem girsanov_zero_propensity_singularity (f : (Fin 2 → ℕ) → ℝ) (T : 
 
 end Girsanov
 
-/-! ### 2. Section 5: Monte Carlo MSE and Variance-Adjusted Cost Identity -/
+/-! ### 2. Section 4: Monte Carlo MSE and Variance-Adjusted Cost Identity -/
 
 section MonteCarloMSE
 
 /-- Monte Carlo mean-squared error $\mathrm{MSE}(t_{\mathrm{comp}}) = \sigma_Y^2 / \bar{n}$
-(`\label{eq:mc_mse}`, `main.tex:825`). -/
+(Eq. (35), `main.tex:825`). -/
 def mcMSE (σSq nBar : ℝ) : ℝ := σSq / nBar
 
 theorem mcMSE_def (σSq nBar : ℝ) : mcMSE σSq nBar = σSq / nBar := by rfl
@@ -439,11 +439,11 @@ theorem mcMSE_eq_varianceAdjustedCost_div {σSq nBar tComp : ℝ} (_hn : nBar �
 
 end MonteCarloMSE
 
-/-! ### 3. Example 5.2: Genetic Toggle Switch -/
+/-! ### 3. Example 4.2: Genetic Toggle Switch -/
 
 section ToggleSwitch
 
-/-- Genetic toggle switch stochastic reaction network (`\label{eq:ts}`, Figure 5,
+/-- Genetic toggle switch stochastic reaction network (Eqs. (39)–(40), Figure 5,
 `main.tex:850-865`). -/
 def tsNet : ReactionNetwork 2 4 10 where
   stoich := fun | 0 => ![1, 0] | 1 => ![-1, 0] | 2 => ![0, 1] | 3 => ![0, -1]
@@ -471,7 +471,7 @@ theorem tsNet_def : tsNet =
 @[simp, grind =] theorem tsNet_propensity_three (x : Fin 2 → ℕ) (θ : Fin 10 → ℝ) :
     tsNet.propensity 3 x θ = θ 9 * (x 1 : ℝ) := by rfl
 
-/-- Nominal parameters $(1.0, 1.0, 2.5, 0.5, 0.0023, 1.0, 1.0, 1.0, 0.5, 0.0023)$ for Example 5.2.
+/-- Nominal parameters $(1.0, 1.0, 2.5, 0.5, 0.0023, 1.0, 1.0, 1.0, 0.5, 0.0023)$ for Example 4.2.
 -/
 def tsParam : Fin 10 → ℝ := ![1.0, 1.0, 2.5, 0.5, 0.0023, 1.0, 1.0, 1.0, 0.5, 0.0023]
 
@@ -483,13 +483,13 @@ theorem tsParam_def :
 
 theorem tsParam_pos (m : Fin 10) : 0 < tsParam m := by fin_cases m <;> norm_num
 
-/-- Initial state $x = (0, 0)$ for Example 5.2. -/
+/-- Initial state $x = (0, 0)$ for Example 4.2. -/
 def tsInit : Fin 2 → ℕ := 0
 
 theorem tsInit_def : tsInit = 0 := by rfl
 @[simp, grind =] theorem tsInit_apply (c : Fin 2) : tsInit c = 0 := by rfl
 
-/-- Protein output observable $f(x) = x_0$ ($x_1$ in 1-based indexing) for Example 5.2. -/
+/-- Protein output observable $f(x) = x_0$ ($x_1$ in 1-based indexing) for Example 4.2. -/
 def tsObs (x : Fin 2 → ℕ) : ℝ := (x 0 : ℝ)
 
 theorem tsObs_def : tsObs = fun x ↦ (x 0 : ℝ) := by rfl
@@ -539,7 +539,7 @@ private lemma tsNet_posDrift_le {ξ : Fin 10 → ℝ} (hξ : ∀ m, 0 < ξ m) (x
   nlinarith
 
 /-- At every parameter $\xi$ in the positive orthant $\{\xi : \forall m, 0 < \xi_m\}$, `tsNet`
-has nonnegative propensities and satisfies pointwise Assumption 3.1 (`SatisfiesPropensityDynkinAt`),
+has nonnegative propensities and satisfies pointwise Assumption 2.1 (`SatisfiesPropensityDynkinAt`),
 since $\frac{\xi_0}{\xi_1 + x_1^{\xi_2}} + \xi_3 \le \frac{\xi_0}{\xi_1} + \xi_3$. (Uniform
 `SatisfiesPropensityDynkinOn` holds on every bounded positive box away from $\xi_1 = 0, \xi_6 = 0$,
 see `tsNet_satisfiesPropensityDynkinOn_posBox` and `tsNet_satisfiesPropensityDynkinOn_paramBox`.)
@@ -985,7 +985,7 @@ theorem tsNet_satisfiesPropensityRegularityOn_paramBox {θ : Fin 10 → ℝ} {ε
   exact tsNet_regularity_of_box (fun ξ hξ m ↦ hδ_pos.trans (hsub hξ m).1) hδ_pos hR_pos.le
     (fun ξ hξ m ↦ ⟨(hsub hξ m).1.le, (hsub hξ m).2.le⟩) i j
 
-/-- Nominal non-vacuity witness for Example 5.2: at `tsParam` and `tsInit = 0`, `tsNet`
+/-- Nominal non-vacuity witness for Example 4.2: at `tsParam` and `tsInit = 0`, `tsNet`
 satisfies `SatisfiesPropensityDynkinOn` and `SatisfiesPropensityRegularityOn` on the open box
 `paramBox tsParam (1 / 1000)` for all `(i, j) : Fin 10 × Fin 10`, and `tsObs` has polynomial
 growth. -/
@@ -1172,7 +1172,7 @@ theorem tsNet_species_param_symmetry (θ : Fin 10 → ℝ) (x : Fin 2 → ℕ)
 
 end ToggleSwitch
 
-/-! ### 4. Example 5.3: Antithetic Integral Controller -/
+/-! ### 4. Example 4.3: Antithetic Integral Controller -/
 
 section AntitheticIntegralController
 
@@ -1221,7 +1221,7 @@ theorem aicNet_def : aicNet =
 @[simp, grind =] theorem aicNet_propensity_six (x : Fin 4 → ℕ) (θ : Fin 7 → ℝ) :
     aicNet.propensity 6 x θ = θ 6 := by rfl
 
-/-- Nominal parameters $(0.6, 1.7329, 0.3466, 0.0023, 0.1, 10.0, 0.5)$ for Example 5.3. -/
+/-- Nominal parameters $(0.6, 1.7329, 0.3466, 0.0023, 0.1, 10.0, 0.5)$ for Example 4.3. -/
 def aicParam : Fin 7 → ℝ := ![0.6, 1.7329, 0.3466, 0.0023, 0.1, 10.0, 0.5]
 
 theorem aicParam_def : aicParam = ![0.6, 1.7329, 0.3466, 0.0023, 0.1, 10.0, 0.5] := by rfl
@@ -1231,19 +1231,19 @@ theorem aicParam_def : aicParam = ![0.6, 1.7329, 0.3466, 0.0023, 0.1, 10.0, 0.5]
 
 theorem aicParam_pos (m : Fin 7) : 0 < aicParam m := by fin_cases m <;> norm_num
 
-/-- Initial state $x = (0, 0, 0, 0)$ for Example 5.3. -/
+/-- Initial state $x = (0, 0, 0, 0)$ for Example 4.3. -/
 def aicInit : Fin 4 → ℕ := 0
 
 theorem aicInit_def : aicInit = 0 := by rfl
 @[simp, grind =] theorem aicInit_apply (c : Fin 4) : aicInit c = 0 := by rfl
 
-/-- First protein output observable $f(x) = x_1$ ($x_2$ in 1-based indexing) for Example 5.3. -/
+/-- First protein output observable $f(x) = x_1$ ($x_2$ in 1-based indexing) for Example 4.3. -/
 def aicObs1 (x : Fin 4 → ℕ) : ℝ := (x 1 : ℝ)
 
 theorem aicObs1_def : aicObs1 = fun x ↦ (x 1 : ℝ) := by rfl
 @[simp, grind =] theorem aicObs1_apply (x : Fin 4 → ℕ) : aicObs1 x = (x 1 : ℝ) := by rfl
 
-/-- Second protein output observable $f(x) = x_1^2$ ($x_2^2$ in 1-based indexing) for Example 5.3.
+/-- Second protein output observable $f(x) = x_1^2$ ($x_2^2$ in 1-based indexing) for Example 4.3.
 -/
 def aicObs2 (x : Fin 4 → ℕ) : ℝ := (x 1 : ℝ) ^ 2
 
@@ -1394,7 +1394,7 @@ theorem aicNet_satisfiesPropensityRegularityOn_paramBox (θ : Fin 7 → ℝ) (ε
     aicNet.SatisfiesPropensityRegularityOn (paramBox θ ε) i j :=
   aic_regularity_mono (aicNet_satisfiesPropensityRegularityOn_univ i j)
 
-/-- Nominal non-vacuity witness for Example 5.3: at `aicParam` and `aicInit = 0`, `aicNet`
+/-- Nominal non-vacuity witness for Example 4.3: at `aicParam` and `aicInit = 0`, `aicNet`
 satisfies `SatisfiesPropensityDynkinOn` and `SatisfiesPropensityRegularityOn` on the open box
 `paramBox aicParam (1 / 1000)` for all `(i, j) : Fin 7 × Fin 7`, and both `aicObs1` and `aicObs2`
 have polynomial growth. -/
@@ -1453,7 +1453,7 @@ theorem aicNet_srnGenerator_controllerDiff (θ : Fin 7 → ℝ) (x : Fin 4 → �
     aicNet_propensity_six, aic_stateDiff_controllerDiff]
   ring
 
-/-- Stationary mean of the controlled protein `aicObs1` ($x_2$ in 1-based indexing) for Example 5.3:
+/-- Stationary mean of the controlled protein `aicObs1` ($x_2$ in 1-based indexing) for Example 4.3:
 for any stationary probability measure $\pi$ satisfying $\int (\mathbb{A}_\theta g)\,d\pi = 0$ on
 $g(x) = x_2 - x_3$ ($x_3 - x_4$), if $\theta_4 \ne 0$ then
 $\int \mathrm{aicObs1}\,d\pi = \theta_6 / \theta_4$ ($\theta_7 / \theta_5$ in 1-based indexing,

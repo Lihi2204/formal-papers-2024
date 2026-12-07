@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2412.00612`: Radially-Compressed Toeplitz Operators
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record discrepancies identified while formalizing Trevor Camper, *A Szeg\H{o} Limit Theorem for Radially-Compressed Toeplitz Operators* (`main.tex`, `arXiv:2412.00612v1`). All mathematical claims, repairs, and counterexamples below are verified in Lean 4 under standard Lean axioms.

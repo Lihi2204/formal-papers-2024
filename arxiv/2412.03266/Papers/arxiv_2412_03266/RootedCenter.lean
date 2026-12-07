@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mateja Grašič, Chris Mouron, Andrej
-   Taranenko, "The strong vertex span of trees", arXiv:2412.03266 (v1),
-   https://arxiv.org/abs/2412.03266v1. Original paper copyright (c) 2024 the author(s), licensed
+   Taranenko, "The strong vertex span of trees", arXiv:2412.03266 (v2),
+   https://arxiv.org/abs/2412.03266v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import PaperLib.Combinatorics.VertexSpan.Metric
 # Rooted Subtree Heights, Tree Centers, and Section 3 Structure Lemmas
 
 Formalization of the rooted-tree preliminaries, tree center properties, and structural lemmas from
-Section 3 of Grašič, Mouron, and Taranenko (`arXiv:2412.03266v1`), under standard Lean axioms.
+Section 3 of Grašič, Mouron, and Taranenko (`arXiv:2412.03266v2`), under standard Lean axioms.
 
 ## Main declarations
 

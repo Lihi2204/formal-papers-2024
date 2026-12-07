@@ -380,6 +380,58 @@ theorem totallyDisconnectedSpace_iff_forall_connected_lifts {Q : Type u} [Topolo
     intro x hx y hy
     exact (hl ⟨x, hx⟩).symm.trans (hl ⟨y, hy⟩)
 
+/-- Counterexample to the literal unguarded statement of Proposition `propDefDisCon` (§2.1.2,
+`YetAnotherNotAgain.tex:2622-2640`) when `Q` may be empty: `PEmpty` is vacuously totally
+disconnected, yet taking `X = emptyTop` shows the lifting implication fails. -/
+theorem propDefDisCon_counterexample_empty :
+    TotallyDisconnectedSpace PEmpty.{u + 1} ∧
+      ¬ ∀ (X : TopCat.{u}), HasLiftingProperty (toPt X) disc2ToPt.{u} →
+        HasLiftingProperty (toPt X) (toPt (TopCat.of PEmpty.{u + 1})) := by
+  refine ⟨inferInstance, fun h ↦ ?_⟩
+  have hX : HasLiftingProperty (toPt emptyTop.{u}) disc2ToPt.{u} := by
+    rw [toPt_eq disc2ToPt.{u}, hasLiftingProperty_toPt_iff]
+    intro _
+    exact ⟨TopCat.ofHom ⟨fun _ ↦ ULift.up Disc2.a, continuous_const⟩, fun x ↦ PEmpty.elim x⟩
+  have hlift := (hasLiftingProperty_toPt_iff (toPt emptyTop.{u})).mp (h emptyTop.{u} hX)
+  obtain ⟨l, -⟩ := hlift (𝟙 emptyTop.{u})
+  exact PEmpty.elim (l PUnit.unit)
+
+/-- When `X` ranges over nonempty connected spaces (`ConnectedSpace X`), the characterization of
+Proposition `propDefDisCon` (§2.1.2) holds unconditionally for every topological space `Q`,
+including `Q = ∅`. -/
+theorem totallyDisconnectedSpace_iff_forall_nonempty_connected_lifts
+    {Q : Type u} [TopologicalSpace Q] :
+    TotallyDisconnectedSpace Q ↔
+      ∀ (X : TopCat.{u}), Nonempty X → HasLiftingProperty (toPt X) disc2ToPt.{u} →
+        HasLiftingProperty (toPt X) (toPt (TopCat.of Q)) := by
+  constructor
+  · intro hQ X hne hX
+    have hpre : PreconnectedSpace X :=
+      (preconnectedSpace_iff_hasLiftingProperty_disc2ToPt (X := X)).mpr hX
+    rw [hasLiftingProperty_toPt_iff]
+    intro t
+    obtain ⟨x₀⟩ := hne
+    refine ⟨TopCat.ofHom ⟨fun _ ↦ t x₀, continuous_const⟩, fun x ↦ ?_⟩
+    have himg : IsPreconnected (t '' Set.univ) :=
+      hpre.isPreconnected_univ.image t t.hom.continuous.continuousOn
+    have hsub : (t '' Set.univ).Subsingleton :=
+      hQ.isTotallyDisconnected_univ _ (subset_univ _) himg
+    exact hsub ⟨x₀, mem_univ x₀, rfl⟩ ⟨x, mem_univ x, rfl⟩
+  · intro h
+    refine ⟨fun s _ hs ↦ ?_⟩
+    rcases Set.eq_empty_or_nonempty s with rfl | hne
+    · exact Set.subsingleton_empty
+    · have : PreconnectedSpace s := isPreconnected_iff_preconnectedSpace.mp hs
+      have hX : HasLiftingProperty (toPt (TopCat.of s)) disc2ToPt.{u} :=
+        (preconnectedSpace_iff_hasLiftingProperty_disc2ToPt (X := s)).mp this
+      have hlift := (hasLiftingProperty_toPt_iff (toPt (TopCat.of s))).mp
+        (h (TopCat.of s) hne.to_subtype hX)
+      let incl : TopCat.of s ⟶ TopCat.of Q :=
+        TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+      obtain ⟨l, hl⟩ := hlift incl
+      intro x hx y hy
+      exact (hl ⟨x, hx⟩).symm.trans (hl ⟨y, hy⟩)
+
 /-! ### Orthogonal classes and factorization for `{a, b} → {•}` -/
 
 /-- Item (1): `X` is preconnected iff `X → {•}` lies in `disc2ToPtProp.llp`. -/
@@ -831,6 +883,21 @@ theorem propConnDisconn_four {Q : Type u} [TopologicalSpace Q] [TopologicalSpace
       hret_cantor.trans (TopologicalSpace.IsRetract.of_homeomorph hCantorEquiv)
     exact propConnDisconn_three.mpr ⟨ULift.{u} ℕ, hret_ulift⟩
   · exact propConnDisconn_three_properties
+
+/-- Counterexample to the literal unguarded statement of Proposition `propConnDisconn` (4)
+(§2.3.1, `YetAnotherNotAgain.tex:2834-2837`) when `Q` may be empty: `PEmpty` is metrizable,
+totally disconnected, compact, and Hausdorff, yet `PEmpty → {•}` does not lie in
+`{a, b} → {•}^{lr}`. -/
+theorem propConnDisconn_four_counterexample_empty :
+    TopologicalSpace.MetrizableSpace PEmpty.{u + 1} ∧
+      TotallyDisconnectedSpace PEmpty.{u + 1} ∧
+      CompactSpace PEmpty.{u + 1} ∧
+      T2Space PEmpty.{u + 1} ∧
+      ¬ disc2ToPtProp.{u}.llp.rlp (toPt (TopCat.of PEmpty.{u + 1})) := by
+  refine ⟨inferInstance, inferInstance, inferInstance, inferInstance, fun hrlp ↦ ?_⟩
+  obtain ⟨κ, hret⟩ := propConnDisconn_three.mp hrlp
+  obtain ⟨_, r, _⟩ := TopologicalSpace.isRetract_iff.mp hret
+  exact PEmpty.elim (r (fun _ ↦ ULift.up Disc2.a))
 
 /-- Item (5): every continuous map `f : X ⟶ Y` in `TopCat.{u}` factors as `fl ≫ flr` with
 `fl ∈ disc2ToPtProp.llp` and `flr ∈ disc2ToPtProp.llp.rlp`. -/

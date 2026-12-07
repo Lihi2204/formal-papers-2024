@@ -31,21 +31,21 @@ This module formalizes Section 3.1 of Di Crescenzo and Paraggio (`arXiv:2405.061
 standard Lean axioms:
 
 1. **PGF Series Representations & Initial Condition**:
-   Double-sum representation `\label{prob-genfun}` of `bivariatePGF` over `reachableStateSpace j`,
+   Double-sum representation Eq. (4) of `bivariatePGF` over `reachableStateSpace j`,
    initial condition `G_j(z₁, z₂, 0) = z₁^j`, normalization `G_j(1, 1, t) = 1`, and reduction
    to the 1D spreader generating function at `z₂ = 1`.
-2. **Term-by-Term Differentiation & Transport PDE (`\label{PDE-G}`, `\label{PDE-G-X}`)**:
+2. **Term-by-Term Differentiation & Transport PDE (Eq. (5), Eq. (7))**:
    Uniform polynomial moment decay derived from `uniform_moment_bound_stateProb`, partial
-   derivatives with respect to `z₁`, `z₂`, and `t` on `[-1, 1] × [-1, 1] × [0, ∞)`, Proposition
-   `\label{PDE-G}`, and Remark `\label{PDE-G-X}`.
+   derivatives with respect to `z₁`, `z₂`, and `t` on `[-1, 1] × [-1, 1] × [0, ∞)`,
+   Proposition 3.1 (Eq. (5)), and Remark 3.1 (Eq. (7)).
 
 ## Source correspondence
 
-* `Paper-MMAS-arXiv.tex`, Section 3 (`\label{Section3}`):
-  - Eq. `\label{prob-genfun}`: `bivariatePGF_eq_tsum`, `bivariatePGF_eq_tsum_tsum_reachable`.
-  - Proposition `\label{PDE-G}`: `bivariatePGF_zero_time`, `hasDerivWithinAt_bivariatePGF_pde`,
+* `Paper-MMAS-arXiv.tex`, Section 3:
+  - Eq. (4): `bivariatePGF_eq_tsum`, `bivariatePGF_eq_tsum_tsum_reachable`.
+  - Proposition 3.1 (Eq. (5)): `bivariatePGF_zero_time`, `hasDerivWithinAt_bivariatePGF_pde`,
     `hasDerivAt_bivariatePGF_pde`.
-  - Remark `\label{PDE-G-X}`: `hasDerivWithinAt_bivariatePGF_pde_z2_one`,
+  - Remark 3.1 (Eq. (7)): `hasDerivWithinAt_bivariatePGF_pde_z2_one`,
     `hasDerivAt_bivariatePGF_pde_z2_one`.
 
 ## Formalization notes
@@ -281,7 +281,7 @@ section PGFSeriesAndProperties
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- Series representation of `bivariatePGF` over `ℕ × ℕ` (`\label{prob-genfun}`). -/
+/-- Series representation of `bivariatePGF` over `ℕ × ℕ` (Eq. (4)). -/
 theorem bivariatePGF_eq_tsum (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {lam mu : ℝ → ℝ} (j : ℕ) [IsTwoDimBirthDeathProcess P X Y lam mu j]
     {z₁ z₂ t : ℝ} (ht : 0 ≤ t) (hz₁ : |z₁| ≤ 1) (hz₂ : |z₂| ≤ 1) :
@@ -297,7 +297,7 @@ theorem bivariatePGF_eq_tsum (P : Measure Ω) [IsProbabilityMeasure P] (X Y : �
   simpa only [stateProb_def] using hsum.tsum_eq.symm
 
 /-- Iterated sum representation of `bivariatePGF` over `n : ℕ` and `k ≥ max(0, j - n)`
-(`\label{prob-genfun}`). -/
+(Eq. (4)). -/
 theorem bivariatePGF_eq_tsum_tsum_reachable (P : Measure Ω) [IsProbabilityMeasure P]
     (X Y : ℝ → Ω → ℕ) {lam mu : ℝ → ℝ} (j : ℕ) [IsTwoDimBirthDeathProcess P X Y lam mu j]
     {z₁ z₂ t : ℝ} (ht : 0 ≤ t) (hz₁ : |z₁| ≤ 1) (hz₂ : |z₂| ≤ 1) :
@@ -316,7 +316,7 @@ theorem bivariatePGF_eq_tsum_tsum_reachable (P : Measure Ω) [IsProbabilityMeasu
   · rw [← stateProb_def, stateProb_eq_zero_of_lt lam mu j ht (by omega)]
     simp
 
-/-- Initial condition `G_j(z₁, z₂, 0) = z₁^j` (`\label{PDE-G}`). -/
+/-- Initial condition `G_j(z₁, z₂, 0) = z₁^j` (Eq. (5)). -/
 theorem bivariatePGF_zero_time (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
     {lam mu : ℝ → ℝ} (j : ℕ) [IsTwoDimBirthDeathProcess P X Y lam mu j] (z₁ z₂ : ℝ) :
     bivariatePGF P X Y z₁ z₂ 0 = z₁ ^ j := by
@@ -336,7 +336,7 @@ theorem bivariatePGF_one_one (P : Measure Ω) [IsProbabilityMeasure P] (X Y : �
   rw [bivariatePGF_def, ProbabilityTheory.jointPgf_one_one_of_isProbabilityMeasure]
 
 /-- Specialization `G_j(z₁, 1, t)` equals the 1D spreader generating function `pgf (X t) P z₁`
-(`\label{PDE-G-X}`). -/
+(Eq. (7)). -/
 theorem bivariatePGF_one_right (P : Measure Ω) (X Y : ℝ → Ω → ℕ) (z₁ t : ℝ) :
     bivariatePGF P X Y z₁ 1 t = TauCeti.Probability.pgf (X t) P z₁ := by
   rw [bivariatePGF_def, ProbabilityTheory.jointPgf_one_right]
@@ -879,7 +879,7 @@ private lemma tsum_kolmogorovRHS_eq {P : Measure Ω} [IsProbabilityMeasure P]
   rw [hsplit, hbirth_eq, hinact_eq, hdiag_eq]
   ring
 
-/-- **Proposition (`\label{PDE-G}`) on `[-1, 1] × [-1, 1] × [0, ∞)`**: `bivariatePGF` satisfies the
+/-- **Proposition 3.1 (Eq. (5)) on `[-1, 1] × [-1, 1] × [0, ∞)`**: `bivariatePGF` satisfies the
 transport PDE `∂_t G_j = (-z₁ λ(t) (1 - z₁) + μ(t) (z₂ - z₁)) ∂_{z₁} G_j` on `[0, ∞)` with
 initial value `G_j(z₁, z₂, 0) = z₁^j`. -/
 theorem hasDerivWithinAt_bivariatePGF_pde (P : Measure Ω) [IsProbabilityMeasure P]
@@ -899,7 +899,7 @@ theorem hasDerivWithinAt_bivariatePGF_pde (P : Measure Ω) [IsProbabilityMeasure
     ← derivWithin_bivariatePGF_z1 P X Y hlam hmu hlam_nn hmu_nn j ht hz₁ hz₂] at h1
   exact h1
 
-/-- **Proposition (`\label{PDE-G}`) on `(-1, 1) × [-1, 1] × (0, ∞)`**: open-domain `HasDerivAt`
+/-- **Proposition 3.1 (Eq. (5)) on `(-1, 1) × [-1, 1] × (0, ∞)`**: open-domain `HasDerivAt`
 form of the bivariate PGF transport PDE. -/
 theorem hasDerivAt_bivariatePGF_pde (P : Measure Ω) [IsProbabilityMeasure P]
     (X Y : ℝ → Ω → ℕ) {lam mu : ℝ → ℝ}
@@ -919,7 +919,7 @@ theorem hasDerivAt_bivariatePGF_pde (P : Measure Ω) [IsProbabilityMeasure P]
     ← deriv_bivariatePGF_z1 P X Y hlam hmu hlam_nn hmu_nn j ht.le hz₁ hz₂] at h1
   exact h1
 
-/-- **Remark (`\label{PDE-G-X}`) on `[-1, 1] × [0, ∞)`**: at `z₂ = 1`, `G_j(z₁, 1, t)` solves the
+/-- **Remark 3.1 (Eq. (7)) on `[-1, 1] × [0, ∞)`**: at `z₂ = 1`, `G_j(z₁, 1, t)` solves the
 classical 1D linear birth-death generating-function PDE
 `∂_t G_j(z₁, 1, t) = (1 - z₁) (μ(t) - z₁ λ(t)) ∂_{z₁} G_j(z₁, 1, t)`. -/
 theorem hasDerivWithinAt_bivariatePGF_pde_z2_one (P : Measure Ω) [IsProbabilityMeasure P]
@@ -937,7 +937,7 @@ theorem hasDerivWithinAt_bivariatePGF_pde_z2_one (P : Measure Ω) [IsProbability
   convert h using 1
   ring
 
-/-- **Remark (`\label{PDE-G-X}`)** open-domain `HasDerivAt` version for `z₁ ∈ (-1, 1)`, `t > 0`. -/
+/-- **Remark 3.1 (Eq. (7))** open-domain `HasDerivAt` version for `z₁ ∈ (-1, 1)`, `t > 0`. -/
 theorem hasDerivAt_bivariatePGF_pde_z2_one (P : Measure Ω) [IsProbabilityMeasure P]
     (X Y : ℝ → Ω → ℕ) {lam mu : ℝ → ℝ}
     (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))

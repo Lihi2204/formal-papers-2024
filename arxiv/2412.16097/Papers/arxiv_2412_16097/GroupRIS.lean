@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Bruno Clerckx,
-   "Dual-Polarized Beyond Diagonal RIS", arXiv:2412.16097 (v1),
+   "Dual-Polarized Beyond Diagonal RIS", arXiv:2412.16097 (v2),
    https://arxiv.org/abs/2412.16097. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,14 +14,14 @@ public import Papers.arxiv_2412_16097.SystemModel
 public import PaperLib.LinearAlgebra.Matrix.UnitaryBilinearExtremum
 
 /-!
-# Group-Connected BD-RIS and Opposite-Polarized Group-Size-2 Optimality (`arXiv:2412.16097v1`)
+# Group-Connected BD-RIS and Opposite-Polarized Group-Size-2 Optimality (`arXiv:2412.16097v2`)
 
 This module formalizes group-connected and forest-connected beyond-diagonal RIS (BD-RIS)
 architectures using Mathlib's `Finpartition (Finset.univ : Finset (Fin N))` and
 `Matrix.IsBlockUnitary`, proves the exact variational received-power characterization and ordering
 $P_R^{\mathrm{Single}} \le P_R^{\mathrm{Group}} \le P_R^{\mathrm{Fully}}$, and establishes
 Proposition 1 of Nerini and Clerckx, *Dual-Polarized Beyond Diagonal RIS*
-(`arXiv:2412.16097v1`), under standard Lean axioms.
+(`arXiv:2412.16097v2`), under standard Lean axioms.
 
 ## Main declarations
 

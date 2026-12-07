@@ -31,14 +31,14 @@ Sabitbek (`arXiv:2405.04927v1`) with `(t, x)`-dependent lower-order terms on `[0
 - **Section 1**: coordinate-frequency symbols `xiSym`, 1D polynomial symbols `xiPowSym`, weighted
   lower-order symbol builders `weightedXiPowSym` / `lowerOrderTerm`, scalar `bFullSym` evaluation,
   and explicit `m = 4` last-row `dLastRowSym` formulas;
-- **Section 2 (`Example 3.5` / `\label{ex_3_3}`)**: third-order family with roots
+- **Section 2 (Example 3.5)**: third-order family with roots
   `ξ, a(t)ξ, b(t)ξ`, proved jointly with a concrete non-constant compactly supported spatial bump
   coefficient `example33BumpSym` (`a(t) = 1 - t`, `b(t) = 1 + t`, multiplicity `3` at `t = 0` and
   `1` at `t = 1/2`) and nonzero compactly supported smooth initial data;
-- **Section 3 (`Section 4.2`)**: third-order zero-root family `0, a(t)ξ, b(t)ξ` (including the
+- **Section 3 (Section 4.2)**: third-order zero-root family `0, a(t)ξ, b(t)ξ` (including the
   split `a_{2,0} = f(t) + g(x)` specialization) and trigonometric family `ξ, cos(t)ξ,
-  (1 + sin²(t))ξ` (`Example 4.4`, including its explicit time-dependent specialization);
-- **Section 4 (`Section 4.3`, `Example 4.5` / `\label{ex_4_4}`)**: fourth-order family with
+  (1 + sin²(t))ξ` (Example 4.4, including its explicit time-dependent specialization);
+- **Section 4 (Section 4.3, Example 4.5)**: fourth-order family with
   roots `ξ, -ξ, s(t)ξ, -s(t)ξ` (`s(t) = √a(t)` of class `C¹([0, T], ℝ)`), reaching multiplicity
   `4` where `s(t) = 0`.
 
@@ -62,9 +62,9 @@ Sabitbek (`arXiv:2405.04927v1`) with `(t, x)`-dependent lower-order terms on `[0
 ## Source correspondence
 
 - `higher-order-pseudos-final.tex` (`arXiv:2405.04927v1`):
-  - Section 1 & Section 3.2, Example 3.5 (`\label{ex_3_3}`, lines 335–355, 1141–1218).
+  - Section 1 & Section 3.2, Example 3.5 (lines 335–355, 1141–1218).
   - Section 4.2, zero-root paragraph (lines 1405–1431) and Example 4.4 (lines 1432–1461).
-  - Section 1 & Section 4.3, Example 4.5 (`\label{ex_4_4}`, lines 356–369, 1465–1529).
+  - Section 1 & Section 4.3, Example 4.5 (lines 356–369, 1465–1529).
 -/
 
 public section
@@ -267,7 +267,7 @@ private theorem continuousOnUniform_realScalar_xiPowSym {S : Set ℝ} {r : ℝ �
 
 end SymbolBuilders
 
-/-! ### Section 2: Example 3.5 (`\label{ex_3_3}`) and Concrete Spatial Bump Witness -/
+/-! ### Section 2: Example 3.5 and Concrete Spatial Bump Witness -/
 
 section Example33
 
@@ -344,7 +344,7 @@ private theorem isHigherOrderHyperbolicOp_three {T : ℝ} (hT : 0 < T)
   apply symbol_scalar_ext; intro x ξ
   fin_cases j <;> simp [threeOp, threeBdiff] <;> norm_num [Real.rpow_zero] <;> ring
 
-/-- Characteristic roots `(ξ, a(t)ξ, b(t)ξ)` for Example `\label{ex_3_3}` (`m = 3, n = 1`). -/
+/-- Characteristic roots `(ξ, a(t)ξ, b(t)ξ)` for Example 3.5 (`m = 3, n = 1`). -/
 def ex33Lam (a b : ℝ → ℝ) : ℕ → ℝ → Symbol 1 ℂ ℂ 1
   | 0 => fun _ ↦ xiSym 1 0
   | 1 => fun t ↦ (a t : ℂ) • xiSym 1 0
@@ -373,9 +373,9 @@ def ex33Aprin (a b : ℝ → ℝ) : ∀ j : Fin 3, ℝ → Symbol 1 ℂ ℂ ((3 
   | 1 => fun t ↦ ((-(a t * b t + a t + b t) : ℝ) : ℂ) • xiPowSym 2
   | 2 => fun t ↦ ((a t + b t + 1 : ℝ) : ℂ) • xiPowSym 1
 
-/-- **Example 3.5 (`\label{ex_3_3}`, lines 335–355 & 1141–1218)**: for `C¹([0, T], ℝ)` functions
+/-- **Example 3.5 (lines 335–355 & 1141–1218)**: for `C¹([0, T], ℝ)` functions
 `a, b` and `(t, x)`-dependent order-`0` uniform symbol families `a_{p, q}` satisfying
-`(1212)–(1214)` on `[0, T]`, both `IsHigherOrderHyperbolicOp` and `MeetsHyperbolicLevi` hold. -/
+lines 1212–1214 on `[0, T]`, both `IsHigherOrderHyperbolicOp` and `MeetsHyperbolicLevi` hold. -/
 theorem example_3_3_hyperbolic_and_levi {T : ℝ} (hT : 0 < T)
     (a da b db : ℝ → ℝ) (hda_cont : ContinuousOn da (Icc 0 T))
     (hdb_cont : ContinuousOn db (Icc 0 T))
@@ -480,8 +480,8 @@ theorem example_3_3_hyperbolic_and_levi {T : ℝ} (hT : 0 < T)
       pow_one, pow_zero, mul_one]
     linear_combination (ξ 0 : ℂ) * (((1 + ‖ξ‖ ^ 2) ^ ((-1 : ℝ) / 2) : ℝ) : ℂ) * h1
 
-/-- **Well-posedness of Example 3.5 (`\label{ex_3_3}`)**: existence, uniqueness on `[0, T]`, and
-spatial `C^∞(ℝ, ℂ)` smoothness of the solution under `(1212)–(1214)`. -/
+/-- **Well-posedness of Example 3.5**: existence, uniqueness on `[0, T]`, and
+spatial `C^∞(ℝ, ℂ)` smoothness of the solution under lines 1212–1214. -/
 theorem example_3_3_wellPosed {T : ℝ} (hT : 0 < T)
     (a da b db : ℝ → ℝ) (hda_cont : ContinuousOn da (Icc 0 T))
     (hdb_cont : ContinuousOn db (Icc 0 T))
@@ -572,52 +572,95 @@ theorem example33BumpSym_apply_three :
     example33Bump.zero_of_le_dist hdist
   simp [h0]
 
-/-- **Concrete non-vacuity witness for Example 3.5 (`\label{ex_3_3}`)**: on `[0, 1]` with
+/-- Time-dependent slope `a(t) = 1 - t` for the spatial-bump witness of Example 3.5. -/
+abbrev ex33BumpA : ℝ → ℝ := fun t ↦ 1 - t
+
+/-- Time-dependent slope `b(t) = 1 + t` for the spatial-bump witness of Example 3.5. -/
+abbrev ex33BumpB : ℝ → ℝ := fun t ↦ 1 + t
+
+/-- Coefficient `a_{1,1}(t, x) = -(2 - t) χ(x) + i` for the spatial-bump witness of Example 3.5.
+-/
+abbrev ex33BumpA11 : ℝ → Symbol 1 ℂ ℂ 0 :=
+  fun t ↦ (-(2 - (t : ℂ))) • example33BumpSym + I • oneSym0 1
+
+/-- Coefficient `a_{0,2}(t, x) = -a_{1,1}(t, x) - χ(x)` for the spatial-bump witness of
+Example 3.5. -/
+abbrev ex33BumpA02 : ℝ → Symbol 1 ℂ ℂ 0 := fun t ↦ -(ex33BumpA11 t) - example33BumpSym
+
+/-- Full operator symbols for the spatial-bump witness of Example 3.5. -/
+abbrev ex33BumpOp : ∀ j : Fin 3, ℝ → Symbol 1 ℂ ℂ ((3 - j.1 : ℕ) : ℝ) :=
+  threeOp (ex33Aprin ex33BumpA ex33BumpB) ex33BumpA02 ex33BumpA11
+    (fun _ ↦ example33BumpSym) (fun _ ↦ example33BumpSym)
+    (fun _ ↦ -example33BumpSym) (fun _ ↦ example33BumpSym)
+
+/-- Reduced lower-order symbols `Bdiff` for the spatial-bump witness of Example 3.5. -/
+abbrev ex33BumpBdiff : Fin 3 → ℝ → Symbol 1 ℂ ℂ 0 :=
+  threeBdiff ex33BumpA02 ex33BumpA11 (fun _ ↦ example33BumpSym)
+    (fun _ ↦ example33BumpSym) (fun _ ↦ -example33BumpSym) (fun _ ↦ example33BumpSym)
+
+/-- Compactly supported smooth initial data `(example33BumpSchwartz, 0, 0)` for Example 3.5. -/
+abbrev ex33BumpInit : Fin 3 → 𝓢'(CoordinateSpace 1, ℂ) :=
+  fun k ↦ if k.1 = 0 then (example33BumpSchwartz : 𝓢'(CoordinateSpace 1, ℂ)) else 0
+
+/-- Smooth Sobolev (`H^∞`) membership of `ex33BumpInit`. -/
+theorem ex33BumpInit_memSmoothSobolev (k : Fin 3) : MemSmoothSobolev (ex33BumpInit k) := by
+  dsimp [ex33BumpInit]; split_ifs
+  · exact schwartzMap_memSmoothSobolev example33BumpSchwartz
+  · exact memSmoothSobolev_zero
+
+/-- Unit frequency covector `(1 : ℝ)` in `CoordinateSpace 1`. -/
+abbrev ex33UnitFreq : CoordinateSpace 1 := EuclideanSpace.single 0 (1 : ℝ)
+
+/-- **Concrete non-vacuity witness for Example 3.5**: on `[0, 1]` with
 `a(t) = 1 - t`, `b(t) = 1 + t`, non-constant `x`-dependent bump lower-order symbols built from
 `example33BumpSym`, and nonzero compactly supported smooth initial data
 `g_0 = example33BumpSchwartz`, all hypotheses of `IsHigherOrderHyperbolicOp` and
 `MeetsHyperbolicLevi` hold jointly, the characteristic roots have multiplicity `3` at `t = 0` and
 multiplicity `1` at `t = 1/2`, and a unique smooth `H^∞`/`C^∞` solution exists on `[0, 1]`. -/
 theorem example_3_3_spatial_bump_wellPosed :
-    let a : ℝ → ℝ := fun t ↦ 1 - t
-    let b : ℝ → ℝ := fun t ↦ 1 + t
-    let a20 : ℝ → Symbol 1 ℂ ℂ 0 := fun _ ↦ example33BumpSym
-    let a11 : ℝ → Symbol 1 ℂ ℂ 0 :=
-      fun t ↦ (-(2 - (t : ℂ))) • example33BumpSym + I • oneSym0 1
-    let a02 : ℝ → Symbol 1 ℂ ℂ 0 := fun t ↦ -(a11 t) - a20 t
-    let a01 : ℝ → Symbol 1 ℂ ℂ 0 := fun _ ↦ example33BumpSym
-    let a10 : ℝ → Symbol 1 ℂ ℂ 0 := fun _ ↦ -example33BumpSym
-    let a00 : ℝ → Symbol 1 ℂ ℂ 0 := fun _ ↦ example33BumpSym
-    let A := threeOp (ex33Aprin a b) a02 a11 a20 a01 a10 a00
-    let Aprin := ex33Aprin a b
-    let Bdiff := threeBdiff a02 a11 a20 a01 a10 a00
-    let lam := ex33Lam a b
-    let dlam := ex33Dlam (fun _ ↦ -1) (fun _ ↦ 1)
-    let g : Fin 3 → 𝓢'(CoordinateSpace 1, ℂ) :=
-      fun k ↦ if k.1 = 0 then (example33BumpSchwartz : 𝓢'(CoordinateSpace 1, ℂ)) else 0
-    let hg : ∀ k, MemSmoothSobolev (g k) := fun k ↦ by
-      dsimp [g]; split_ifs
-      · exact schwartzMap_memSmoothSobolev example33BumpSchwartz
-      · exact memSmoothSobolev_zero
-    let f : ℝ → 𝓢'(CoordinateSpace 1, ℂ) := fun _ ↦ 0
-    let hf : ∀ t, MemSmoothSobolev (f t) := fun _ ↦ memSmoothSobolev_zero
-    IsHigherOrderHyperbolicOp 1 A Aprin Bdiff lam dlam ∧
-    MeetsHyperbolicLevi 1 Bdiff lam dlam ∧
+    IsHigherOrderHyperbolicOp 1 ex33BumpOp (ex33Aprin ex33BumpA ex33BumpB) ex33BumpBdiff
+      (ex33Lam ex33BumpA ex33BumpB) (ex33Dlam (fun _ ↦ -1) (fun _ ↦ 1)) ∧
+    MeetsHyperbolicLevi 1 ex33BumpBdiff (ex33Lam ex33BumpA ex33BumpB)
+      (ex33Dlam (fun _ ↦ -1) (fun _ ↦ 1)) ∧
     ¬ IsSpatialConst example33BumpSym ∧
     (∀ ξ : CoordinateSpace 1,
-      (lam 0 0).coefficient (0, ξ) = (lam 1 0).coefficient (0, ξ) ∧
-      (lam 1 0).coefficient (0, ξ) = (lam 2 0).coefficient (0, ξ)) ∧
-    (let ξ₀ : CoordinateSpace 1 := EuclideanSpace.single 0 (1 : ℝ)
-     ((lam 0 (1 / 2)).coefficient (0, ξ₀)) 1 ≠ ((lam 1 (1 / 2)).coefficient (0, ξ₀)) 1 ∧
-     ((lam 0 (1 / 2)).coefficient (0, ξ₀)) 1 ≠ ((lam 2 (1 / 2)).coefficient (0, ξ₀)) 1 ∧
-     ((lam 1 (1 / 2)).coefficient (0, ξ₀)) 1 ≠ ((lam 2 (1 / 2)).coefficient (0, ξ₀)) 1) ∧
-    (g 0 ≠ 0 ∧ example33BumpSchwartz 0 = 1) ∧
-    (∃ u : ℝ → 𝓢'(CoordinateSpace 1, ℂ), IsHigherOrderSmoothSol 1 A g hg f hf u) ∧
+      (ex33Lam ex33BumpA ex33BumpB 0 0).coefficient (0, ξ) =
+        (ex33Lam ex33BumpA ex33BumpB 1 0).coefficient (0, ξ) ∧
+      (ex33Lam ex33BumpA ex33BumpB 1 0).coefficient (0, ξ) =
+        (ex33Lam ex33BumpA ex33BumpB 2 0).coefficient (0, ξ)) ∧
+    (((ex33Lam ex33BumpA ex33BumpB 0 (1 / 2)).coefficient (0, ex33UnitFreq)) 1 ≠
+       ((ex33Lam ex33BumpA ex33BumpB 1 (1 / 2)).coefficient (0, ex33UnitFreq)) 1 ∧
+     ((ex33Lam ex33BumpA ex33BumpB 0 (1 / 2)).coefficient (0, ex33UnitFreq)) 1 ≠
+       ((ex33Lam ex33BumpA ex33BumpB 2 (1 / 2)).coefficient (0, ex33UnitFreq)) 1 ∧
+     ((ex33Lam ex33BumpA ex33BumpB 1 (1 / 2)).coefficient (0, ex33UnitFreq)) 1 ≠
+       ((ex33Lam ex33BumpA ex33BumpB 2 (1 / 2)).coefficient (0, ex33UnitFreq)) 1) ∧
+    (ex33BumpInit 0 ≠ 0 ∧ example33BumpSchwartz 0 = 1) ∧
+    (∃ u : ℝ → 𝓢'(CoordinateSpace 1, ℂ),
+      IsHigherOrderSmoothSol 1 ex33BumpOp ex33BumpInit ex33BumpInit_memSmoothSobolev
+        (fun _ ↦ 0) (fun _ ↦ memSmoothSobolev_zero) u) ∧
     (∀ u₁ u₂ : ℝ → 𝓢'(CoordinateSpace 1, ℂ),
-      IsHigherOrderSmoothSol 1 A g hg f hf u₁ →
-      IsHigherOrderSmoothSol 1 A g hg f hf u₂ →
+      IsHigherOrderSmoothSol 1 ex33BumpOp ex33BumpInit ex33BumpInit_memSmoothSobolev
+        (fun _ ↦ 0) (fun _ ↦ memSmoothSobolev_zero) u₁ →
+      IsHigherOrderSmoothSol 1 ex33BumpOp ex33BumpInit ex33BumpInit_memSmoothSobolev
+        (fun _ ↦ 0) (fun _ ↦ memSmoothSobolev_zero) u₂ →
       ∀ t ∈ Icc 0 1, u₁ t = u₂ t) := by
-  intro a b a20 a11 a02 a01 a10 a00 A Aprin Bdiff lam dlam g hg f hf
+  let a := ex33BumpA
+  let b := ex33BumpB
+  let a20 : ℝ → Symbol 1 ℂ ℂ 0 := fun _ ↦ example33BumpSym
+  let a11 := ex33BumpA11
+  let a02 := ex33BumpA02
+  let a01 : ℝ → Symbol 1 ℂ ℂ 0 := fun _ ↦ example33BumpSym
+  let a10 : ℝ → Symbol 1 ℂ ℂ 0 := fun _ ↦ -example33BumpSym
+  let a00 : ℝ → Symbol 1 ℂ ℂ 0 := fun _ ↦ example33BumpSym
+  let A := ex33BumpOp
+  let Aprin := ex33Aprin a b
+  let Bdiff := ex33BumpBdiff
+  let lam := ex33Lam a b
+  let dlam := ex33Dlam (fun _ ↦ -1) (fun _ ↦ 1)
+  let g := ex33BumpInit
+  let hg := ex33BumpInit_memSmoothSobolev
+  let f : ℝ → 𝓢'(CoordinateSpace 1, ℂ) := fun _ ↦ 0
+  let hf : ∀ t, MemSmoothSobolev (f t) := fun _ ↦ memSmoothSobolev_zero
   have ha_deriv : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt a (-1) (Icc 0 1) t := fun t _ ↦ by
     have h : HasDerivAt (fun τ : ℝ ↦ 1 - τ) (0 - 1) t :=
       (hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id t)
@@ -635,15 +678,15 @@ theorem example_3_3_spatial_bump_wellPosed :
   have hLevi1 : ∀ t ∈ Icc (0 : ℝ) 1,
       a11 t + (1 + (a t : ℂ)) • a20 t - ((-I * ((-1 : ℝ) : ℂ)) • oneSym0 1) = 0 := fun t _ ↦ by
     apply symbol_scalar_ext; intro x ξ
-    simp only [a, a11, a20, Symbol.coefficient_sub, Symbol.coefficient_add, Symbol.coefficient_smul,
-      Symbol.coefficient_zero, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, sub_apply, add_apply,
-      FunLike.coe_smul, smul_eq_mul, coefficient_oneSym0, ContinuousLinearMap.id_apply, mul_one,
-      Pi.zero_apply, zero_apply]
+    simp only [a, a11, a20, ex33BumpA, ex33BumpA11, Symbol.coefficient_sub,
+      Symbol.coefficient_add, Symbol.coefficient_smul, Symbol.coefficient_zero, Pi.sub_apply,
+      Pi.add_apply, Pi.smul_apply, sub_apply, add_apply, FunLike.coe_smul, smul_eq_mul,
+      coefficient_oneSym0, ContinuousLinearMap.id_apply, mul_one, Pi.zero_apply, zero_apply]
     push_cast; ring
   have hex := example_3_3_hyperbolic_and_levi zero_lt_one a (fun _ ↦ -1) b (fun _ ↦ 1)
     continuousOn_const continuousOn_const ha_deriv hb_deriv a02 a11 a20 a01 a10 a00
     ha02 ha11 ha20 ha20 ha20.neg ha20 hLevi1
-    (fun t _ ↦ by dsimp [a02]; abel) (fun _ _ ↦ by dsimp [a01, a10]; abel)
+    (fun t _ ↦ by dsimp [a02, ex33BumpA02]; abel) (fun _ _ ↦ by dsimp [a01, a10]; abel)
   have hnot_sc : ¬ IsSpatialConst example33BumpSym := by
     intro hsc
     have heq := congrArg (fun L : ℂ →L[ℂ] ℂ ↦ L 1)
@@ -653,13 +696,13 @@ theorem example_3_3_spatial_bump_wellPosed :
   have hmult3 : ∀ ξ : CoordinateSpace 1,
       (lam 0 0).coefficient (0, ξ) = (lam 1 0).coefficient (0, ξ) ∧
       (lam 1 0).coefficient (0, ξ) = (lam 2 0).coefficient (0, ξ) := fun ξ ↦ by
-    simp [lam, ex33Lam, a, b]
+    simp [lam, ex33Lam, a, b, ex33BumpA, ex33BumpB]
   have hmult1 :
       let ξ₀ : CoordinateSpace 1 := EuclideanSpace.single 0 (1 : ℝ)
       ((lam 0 (1 / 2)).coefficient (0, ξ₀)) 1 ≠ ((lam 1 (1 / 2)).coefficient (0, ξ₀)) 1 ∧
       ((lam 0 (1 / 2)).coefficient (0, ξ₀)) 1 ≠ ((lam 2 (1 / 2)).coefficient (0, ξ₀)) 1 ∧
       ((lam 1 (1 / 2)).coefficient (0, ξ₀)) 1 ≠ ((lam 2 (1 / 2)).coefficient (0, ξ₀)) 1 := by
-    dsimp only; simp [lam, ex33Lam, Symbol.coefficient_smul, a, b]; norm_num
+    dsimp only; simp [lam, ex33Lam, Symbol.coefficient_smul, a, b, ex33BumpA, ex33BumpB]; norm_num
   have hg0_ne : g 0 ≠ 0 := by
     intro hg0
     have happ : ((example33BumpSchwartz : 𝓢'(CoordinateSpace 1, ℂ)) example33BumpSchwartz) = 0 := by
@@ -847,6 +890,10 @@ theorem section_4_2_zero_root_wellPosed {T : ℝ} (hT : 0 < T)
     ha_deriv hb_deriv a02 a11 a20 a01 a10 a00 ha02 ha11 ha20 ha01 ha10 ha00 hLevi1 hLevi2 hLevi3
   exact main_theo hex.1 hex.2 g hg f hf hf_cont
 
+/-- Split coefficient `a_{2,0}(t, x) = f_coeff(t) + g_coeff(x)` for Section 4.2. -/
+abbrev sec42SplitA20 (fCoeff : ℝ → ℂ) (gSym : Symbol 1 ℂ ℂ 0) : ℝ → Symbol 1 ℂ ℂ 0 :=
+  fun t ↦ fCoeff t • oneSym0 1 + gSym
+
 /-- **Split `a_{2,0}(t, x) = f_coeff(t) + g_coeff(x)` specialization (lines 1425–1431)**:
 when `a_{1,1} + a(t) g_coeff(x) = 0` and `a(t) f_coeff(t) - D_t a(t) = 0` on `[0, T]` (together with
 `a_{0,2} = a_{0,1} = 0`), the Section 4.2 zero-root equation is `C^∞` well-posed. -/
@@ -868,16 +915,19 @@ theorem section_4_2_zero_root_split_wellPosed {T : ℝ} (hT : 0 < T)
     (g : Fin 3 → 𝓢'(CoordinateSpace 1, ℂ)) (hg : ∀ k, MemSmoothSobolev (g k))
     (f : ℝ → 𝓢'(CoordinateSpace 1, ℂ)) (hf : ∀ t, MemSmoothSobolev (f t))
     (hf_cont : ∀ r : ℝ, ContinuousOn (fun t ↦ (hf t).toBessel r) (Icc 0 T)) :
-    let a20 : ℝ → Symbol 1 ℂ ℂ 0 := fun t ↦ fCoeff t • oneSym0 1 + gSym
     (∃ u : ℝ → 𝓢'(CoordinateSpace 1, ℂ),
-      IsHigherOrderSmoothSol T (threeOp (sec42Aprin a b) a02 a11 a20 a01 a10 a00) g hg f hf u) ∧
+      IsHigherOrderSmoothSol T
+        (threeOp (sec42Aprin a b) a02 a11 (sec42SplitA20 fCoeff gSym) a01 a10 a00)
+        g hg f hf u) ∧
     (∀ u₁ u₂ : ℝ → 𝓢'(CoordinateSpace 1, ℂ),
       IsHigherOrderSmoothSol T
-        (threeOp (sec42Aprin a b) a02 a11 a20 a01 a10 a00) g hg f hf u₁ →
+        (threeOp (sec42Aprin a b) a02 a11 (sec42SplitA20 fCoeff gSym) a01 a10 a00)
+        g hg f hf u₁ →
       IsHigherOrderSmoothSol T
-        (threeOp (sec42Aprin a b) a02 a11 a20 a01 a10 a00) g hg f hf u₂ →
+        (threeOp (sec42Aprin a b) a02 a11 (sec42SplitA20 fCoeff gSym) a01 a10 a00)
+        g hg f hf u₂ →
       ∀ t ∈ Icc 0 T, u₁ t = u₂ t) := by
-  intro a20
+  let a20 := sec42SplitA20 fCoeff gSym
   have ha20 : ContinuousOnUniform (Icc 0 T) a20 :=
     ((continuousOnUniform_const (Icc 0 T) isUniform_oneSym0).smul hfCoeff).add
       (continuousOnUniform_const (Icc 0 T) hgSym)
@@ -888,10 +938,10 @@ theorem section_4_2_zero_root_split_wellPosed {T : ℝ} (hT : 0 < T)
     simp only [Symbol.coefficient_add, Symbol.coefficient_smul, Symbol.coefficient_zero,
       Pi.add_apply, Pi.smul_apply, add_apply, FunLike.coe_smul, smul_eq_mul, Pi.zero_apply,
       zero_apply] at hs1
-    simp only [a20, Symbol.coefficient_sub, Symbol.coefficient_add, Symbol.coefficient_smul,
-      Symbol.coefficient_zero, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, sub_apply, add_apply,
-      FunLike.coe_smul, smul_eq_mul, coefficient_oneSym0, ContinuousLinearMap.id_apply, mul_one,
-      Pi.zero_apply, zero_apply]
+    simp only [a20, sec42SplitA20, Symbol.coefficient_sub, Symbol.coefficient_add,
+      Symbol.coefficient_smul, Symbol.coefficient_zero, Pi.sub_apply, Pi.add_apply, Pi.smul_apply,
+      sub_apply, add_apply, FunLike.coe_smul, smul_eq_mul, coefficient_oneSym0,
+      ContinuousLinearMap.id_apply, mul_one, Pi.zero_apply, zero_apply]
     linear_combination hs1 + hSplit2 t ht
   have hwell := section_4_2_zero_root_wellPosed hT a da b db hda_cont hdb_cont ha_deriv hb_deriv
     a02 a11 a20 a01 a10 a00 ha02 ha11 ha20 ha01 ha10 ha00 hLevi1 hLevi2 hLevi3 g hg f hf hf_cont
@@ -977,6 +1027,13 @@ theorem example_4_3_wellPosed {T : ℝ} (hT : 0 < T)
     ha02 ha11 ha20 ha01 ha10 ha00 hLevi1 hLevi2 hLevi3
   exact main_theo hex.1 hex.2 g hg f hf hf_cont
 
+/-- Time-dependent coefficient `a_{2,0}(t) = i sin(t) / (1 + cos(t))` for Example 4.4. -/
+abbrev ex43TimeDepA20 : ℝ → Symbol 1 ℂ ℂ 0 :=
+  fun t ↦ (I * (Real.sin t / (1 + Real.cos t) : ℝ) : ℂ) • oneSym0 1
+
+/-- Time-dependent coefficient `a_{0,2}(t) = -a_{2,0}(t)` for Example 4.4. -/
+abbrev ex43TimeDepA02 : ℝ → Symbol 1 ℂ ℂ 0 := fun t ↦ -ex43TimeDepA20 t
+
 /-- **Explicit time-dependent specialization of Example 4.4 (lines 1456–1460)**: when
 `1 + cos(t) ≠ 0` on `[0, T]`, choosing `a_{1,1} = 0`, `a_{2,0}(t) = i sin(t) / (1 + cos(t))`,
 `a_{0,2}(t) = -a_{2,0}(t)`, and `a_{0,1} = a_{1,0} = 0` yields `C^∞` well-posedness. -/
@@ -986,22 +1043,23 @@ theorem example_4_3_timeDep_wellPosed {T : ℝ} (hT : 0 < T)
     (g : Fin 3 → 𝓢'(CoordinateSpace 1, ℂ)) (hg : ∀ k, MemSmoothSobolev (g k))
     (f : ℝ → 𝓢'(CoordinateSpace 1, ℂ)) (hf : ∀ t, MemSmoothSobolev (f t))
     (hf_cont : ∀ r : ℝ, ContinuousOn (fun t ↦ (hf t).toBessel r) (Icc 0 T)) :
-    let a20 : ℝ → Symbol 1 ℂ ℂ 0 :=
-      fun t ↦ (I * (Real.sin t / (1 + Real.cos t) : ℝ) : ℂ) • oneSym0 1
-    let a02 : ℝ → Symbol 1 ℂ ℂ 0 := fun t ↦ -a20 t
     (∃ u : ℝ → 𝓢'(CoordinateSpace 1, ℂ),
       IsHigherOrderSmoothSol T
         (threeOp (ex33Aprin Real.cos (fun t ↦ 1 + Real.sin t ^ 2))
-          a02 (fun _ ↦ 0) a20 (fun _ ↦ 0) (fun _ ↦ 0) a00) g hg f hf u) ∧
+          ex43TimeDepA02 (fun _ ↦ 0) ex43TimeDepA20 (fun _ ↦ 0) (fun _ ↦ 0) a00)
+        g hg f hf u) ∧
     (∀ u₁ u₂ : ℝ → 𝓢'(CoordinateSpace 1, ℂ),
       IsHigherOrderSmoothSol T
         (threeOp (ex33Aprin Real.cos (fun t ↦ 1 + Real.sin t ^ 2))
-          a02 (fun _ ↦ 0) a20 (fun _ ↦ 0) (fun _ ↦ 0) a00) g hg f hf u₁ →
+          ex43TimeDepA02 (fun _ ↦ 0) ex43TimeDepA20 (fun _ ↦ 0) (fun _ ↦ 0) a00)
+        g hg f hf u₁ →
       IsHigherOrderSmoothSol T
         (threeOp (ex33Aprin Real.cos (fun t ↦ 1 + Real.sin t ^ 2))
-          a02 (fun _ ↦ 0) a20 (fun _ ↦ 0) (fun _ ↦ 0) a00) g hg f hf u₂ →
+          ex43TimeDepA02 (fun _ ↦ 0) ex43TimeDepA20 (fun _ ↦ 0) (fun _ ↦ 0) a00)
+        g hg f hf u₂ →
       ∀ t ∈ Icc 0 T, u₁ t = u₂ t) := by
-  intro a20 a02
+  let a20 := ex43TimeDepA20
+  let a02 := ex43TimeDepA02
   have hratio_cont : ContinuousOn (fun t ↦ Real.sin t / (1 + Real.cos t)) (Icc 0 T) :=
     Real.continuous_sin.continuousOn.div₀
       (continuousOn_const.add Real.continuous_cos.continuousOn) hcos
@@ -1014,23 +1072,23 @@ theorem example_4_3_timeDep_wellPosed {T : ℝ} (hT : 0 < T)
         (I * (Real.sin t : ℂ)) • oneSym0 1 := fun t ht ↦ by
     apply symbol_scalar_ext; intro x ξ
     have hne : (1 + (Real.cos t : ℂ)) ≠ 0 := by exact_mod_cast hcos t ht
-    simp only [a20, Symbol.coefficient_smul, Pi.smul_apply, FunLike.coe_smul, smul_eq_mul,
-      coefficient_oneSym0, ContinuousLinearMap.id_apply, mul_one, zero_add, Complex.ofReal_div,
-      Complex.ofReal_add, Complex.ofReal_one]
+    simp only [a20, ex43TimeDepA20, Symbol.coefficient_smul, Pi.smul_apply, FunLike.coe_smul,
+      smul_eq_mul, coefficient_oneSym0, ContinuousLinearMap.id_apply, mul_one, zero_add,
+      Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_one]
     field_simp [hne]
   have hwell := example_4_3_wellPosed hT a02 (fun _ ↦ 0) a20 (fun _ ↦ 0) (fun _ ↦ 0) a00
     ha20.neg (continuousOnUniform_zero _) ha20 (continuousOnUniform_zero _)
     (continuousOnUniform_zero _) ha00 hL1
-    (fun t _ ↦ by dsimp [a02]; abel) (fun _ _ ↦ add_zero 0) g hg f hf hf_cont
+    (fun t _ ↦ by dsimp [a02, ex43TimeDepA02]; abel) (fun _ _ ↦ add_zero 0) g hg f hf hf_cont
   exact ⟨hwell.1, hwell.2.1⟩
 
 end Section42
 
-/-! ### Section 4: Section 4.3 Fourth-Order Example (`\label{ex_4_4}`) -/
+/-! ### Section 4: Section 4.3 Fourth-Order Example (Example 4.5) -/
 
 section Example44
 
-/-- Characteristic roots `(ξ, -ξ, s(t)ξ, -s(t)ξ)` for Example `\label{ex_4_4}` (`m = 4, n = 1`,
+/-- Characteristic roots `(ξ, -ξ, s(t)ξ, -s(t)ξ)` for Example 4.5 (`m = 4, n = 1`,
 where `s(t) = √a(t)` is `C¹([0, T], ℝ)`). -/
 def ex44Lam (s : ℝ → ℝ) : ℕ → ℝ → Symbol 1 ℂ ℂ 1
   | 0 => fun _ ↦ xiSym 1 0
@@ -1055,8 +1113,8 @@ def ex44Aprin (s : ℝ → ℝ) : ∀ j : Fin 4, ℝ → Symbol 1 ℂ ℂ ((4 - 
   | 2 => fun t ↦ ((s t ^ 2 + 1 : ℝ) : ℂ) • xiPowSym 2
   | 3 => fun _ ↦ 0
 
-/-- Full fourth-order operator symbols `A_{4 - j}(t, x, D_x)` for Example `\label{ex_4_4}` with
-all lower-order coefficients `a_{p, q}` of `(1480)–(1485)`. -/
+/-- Full fourth-order operator symbols `A_{4 - j}(t, x, D_x)` for Example 4.5 with
+all lower-order coefficients `a_{p, q}` (lines 1480–1485). -/
 def ex44Op (s : ℝ → ℝ)
     (a03 a02 a01 a00 a13 a12 a11 a10 a21 a20 a31 a30 : ℝ → Symbol 1 ℂ ℂ 0) :
     ∀ j : Fin 4, ℝ → Symbol 1 ℂ ℂ ((4 - j.1 : ℕ) : ℝ)
@@ -1073,7 +1131,7 @@ def ex44Op (s : ℝ → ℝ)
   | 3, t => ex44Aprin s 3 t + lowerOrderTerm (3 : Fin 4) 1 (by decide) (a31 t) +
       lowerOrderTerm (3 : Fin 4) 0 (by decide) (a30 t)
 
-/-- Order-`0` reduced lower-order symbols `b_j - b_{(j)}` for Example `\label{ex_4_4}` when
+/-- Order-`0` reduced lower-order symbols `b_j - b_{(j)}` for Example 4.5 when
 `a_{1,3} = a_{3,1} = 0`. -/
 def ex44Bdiff (a03 a02 a01 a00 a12 a11 a10 a21 a20 a30 : ℝ → Symbol 1 ℂ ℂ 0) :
     Fin 4 → ℝ → Symbol 1 ℂ ℂ 0
@@ -1176,9 +1234,9 @@ private theorem isHigherOrderHyperbolicOp_ex44 {T : ℝ} (hT : 0 < T)
     rw [Fin.sum_univ_four, Fin.prod_univ_four]
     simp [ex44Aprin, ex44Lam, Symbol.coefficient_smul, coefficient_real_smul_one]; ring
 
-/-- **Example 4.5 (`\label{ex_4_4}`, lines 356–369 & 1465–1529)**: fourth-order hyperbolic operator
+/-- **Example 4.5 (lines 356–369 & 1465–1529)**: fourth-order hyperbolic operator
 with characteristic roots `ξ, -ξ, s(t)ξ, -s(t)ξ` (`s(t) = √a(t)` of class `C¹([0, T], ℝ)`) and
-lower-order coefficients satisfying `(1522)–(1527)` fulfills `IsHigherOrderHyperbolicOp` and
+lower-order coefficients satisfying lines 1522–1527 fulfills `IsHigherOrderHyperbolicOp` and
 `MeetsHyperbolicLevi`. -/
 theorem example_4_4_hyperbolic_and_levi {T : ℝ} (hT : 0 < T)
     (s ds : ℝ → ℝ) (hds_cont : ContinuousOn ds (Icc 0 T))
@@ -1286,9 +1344,9 @@ theorem example_4_4_hyperbolic_and_levi {T : ℝ} (hT : 0 < T)
       ex44Dlam, coefficient_xiSym_one, pow_one, pow_zero, mul_one]
     linear_combination (ξ 0 : ℂ) * (((1 + ‖ξ‖ ^ 2) ^ ((-1 : ℝ) / 2) : ℝ) : ℂ) * h1
 
-/-- **Well-posedness of Example 4.5 (`\label{ex_4_4}`)**: global existence, uniqueness on `[0, T]`,
+/-- **Well-posedness of Example 4.5**: global existence, uniqueness on `[0, T]`,
 and spatial `C^∞(ℝ, ℂ)` smoothness for the fourth-order variable-multiplicity Cauchy problem under
-`(1522)–(1527)`. -/
+lines 1522–1527. -/
 theorem example_4_4_wellPosed {T : ℝ} (hT : 0 < T)
     (s ds : ℝ → ℝ) (hds_cont : ContinuousOn ds (Icc 0 T))
     (hs_deriv : ∀ t ∈ Icc 0 T, HasDerivWithinAt s (ds t) (Icc 0 T) t)

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javier Pavez-Cornejo, "On the
    abelianization of certain groups of formal power series", arXiv:2407.14019,
-   https://arxiv.org/abs/2407.14019v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2407.14019v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -93,7 +93,7 @@ torsion abelianization quotients in `GammaGroup ℤ k`
 
 ## Formalization Notes
 
-* Section 3.3.2, `k = 4` inverse formula (`arXiv:2407.14019v1`, lines 1140–1146): the displayed
+* Section 3.3.2, `k = 4` inverse formula (`arXiv:2407.14019v2`, lines 1140–1146): the displayed
   expression writes `+(\alpha_{11} + 12\alpha_8\alpha_4 + 12\alpha_7\alpha_5 + 6\alpha_6^2 -
   78\alpha_5\beta_4^2) x^{11}` and `\alpha_7\beta_4 x^{13}`. Besides the typographic variable
   `\beta_4` for `\alpha_4`, the linear term at exact degree `11 < d_4 = 12` has sign
@@ -101,7 +101,7 @@ torsion abelianization quotients in `GammaGroup ℤ k`
   degree-`11` coefficient `-1 \ne 1` (`gammaFour_inv_eleven_counterexample_eq`,
   `gammaFour_inv_eleven_counterexample_ne`). The sharp repaired formula is proved in
   `gammaFour_ofCoeffs_inv`.
-* Section 3.3.2, `k = 4` commutator formula (`arXiv:2407.14019v1`, lines 1148–1154): at degree
+* Section 3.3.2, `k = 4` commutator formula (`arXiv:2407.14019v2`, lines 1148–1154): at degree
   `11`, the displayed formula lists `10(\alpha_5\beta_4^2 - \beta_5\alpha_4^2) +
   12\alpha_4\beta_4(\beta_5 - \alpha_5)`, whereas the composition `[f, g] = f \circ g \circ f^{-1}
   \circ g^{-1}` has degree-`11` nonlinear part `2(\alpha_5\beta_4^2 - \beta_5\alpha_4^2) +
@@ -110,7 +110,7 @@ torsion abelianization quotients in `GammaGroup ℤ k`
   (`gammaFour_commutator_eleven_counterexample_eq`,
   `gammaFour_commutator_eleven_counterexample_ne`). The sharp repaired formula is proved in
   `gammaFour_ofCoeffs_commutator`.
-* Section 3.3.3, `k = 3` product formula (`arXiv:2407.14019v1`, lines 1164–1168): at degree `3`,
+* Section 3.3.3, `k = 3` product formula (`arXiv:2407.14019v2`, lines 1164–1168): at degree `3`,
   the displayed formula writes `(\alpha_3 + \beta_4) x^3` instead of `(\alpha_3 + \beta_3) x^3`.
   For `f = 1` (`p'(x + O(x^{10}))`) and `g = p'(x + x^3 + O(x^{10}))`, the degree-`3` coefficient
   of `f \circ g` is `1 \ne 0` (`gammaThree_mul_three_counterexample_eq`,

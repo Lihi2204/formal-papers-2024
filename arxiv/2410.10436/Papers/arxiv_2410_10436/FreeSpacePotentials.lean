@@ -3,12 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabia Asghar, Qiyao Peng, Etelvina
    Javierre, Fred J. Vermolen, "Convergence of the Immersed Interface Method in Linear
-   Elasticity", arXiv:2410.10436, https://arxiv.org/abs/2410.10436, DOI:
-   https://doi.org/10.1007/s44007-026-00211-2. Original paper copyright (c) 2026 the author(s),
-   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
-   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-   original authors is implied. See README.md.
+   Elasticity", arXiv:2410.10436v2, https://arxiv.org/abs/2410.10436, DOI:
+   https://doi.org/10.1007/s44007-026-00211-2. Original paper copyright (c) 2024-2026 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2410_10436.Defs
@@ -51,22 +51,22 @@ quadrature potential `uStarH`, and the separated subdomain `omegaDelta`
 ## Source correspondence
 
 Cites `sn-article.tex`:
-* `\label{10}` — Off-diagonal smoothness and separated-compact $C^k$ bounds for the fundamental
-  tensors: `contDiffOn_kelvinGreenTensor_offDiag`, `contDiffOn_paperGreenTensor_offDiag`,
-  `exists_uniform_iteratedFDeriv_kelvinGreenTensor_le`,
+* Section 2.2, Eq. (1) — Off-diagonal smoothness and separated-compact $C^k$ bounds for the
+  fundamental tensors: `contDiffOn_kelvinGreenTensor_offDiag`,
+  `contDiffOn_paperGreenTensor_offDiag`, `exists_uniform_iteratedFDeriv_kelvinGreenTensor_le`,
   `exists_uniform_iteratedFDeriv_paperGreenTensor_le`.
-* `\label{eq:u_star}`, `\label{eq:u_h_star}`, `\label{eq:u_splitting}` — Free-space integral and
-  quadrature potentials, separated subdomain $\Omega_\delta$, and off-interface regularity:
-  `uStar`, `uStarH`, `omegaDelta`, `mem_omegaDelta_iff_forall_lt_dist`,
-  `contDiffOn_uStarH_kelvinGreenTensor`, `contDiffOn_uStarH_paperGreenTensor`,
-  `fderiv_uStarH_kelvinGreenTensor`, `fderiv_uStarH_paperGreenTensor`,
-  `contDiffOn_uStar_kelvinGreenTensor`, `contDiffOn_uStar_paperGreenTensor`,
-  `fderiv_uStar_kelvinGreenTensor`, `fderiv_uStar_paperGreenTensor`.
+* Eq. (4), Eq. (5), Eq. (6) — Free-space integral and quadrature potentials, separated subdomain
+  $\Omega_\delta$, and off-interface regularity: `uStar`, `uStarH`, `omegaDelta`,
+  `mem_omegaDelta_iff_forall_lt_dist`, `contDiffOn_uStarH_kelvinGreenTensor`,
+  `contDiffOn_uStarH_paperGreenTensor`, `fderiv_uStarH_kelvinGreenTensor`,
+  `fderiv_uStarH_paperGreenTensor`, `contDiffOn_uStar_kelvinGreenTensor`,
+  `contDiffOn_uStar_paperGreenTensor`, `fderiv_uStar_kelvinGreenTensor`,
+  `fderiv_uStar_paperGreenTensor`.
 
 ## Formalization notes
 
 None (see `Papers/arxiv_2410_10436/Defs.lean` and `README.md#formalization-notes` for the 3D
-Kelvin prefactor discrepancy in `\label{10}`).
+Kelvin prefactor discrepancy in Section 2.2, Eq. (1)).
 -/
 
 public section

@@ -10,8 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2411_03178.ColumnExtensions
+public import PaperLib.Combinatorics.SimpleGraph.LeakyForcing.DirectProduct
 
+import Papers.arxiv_2411_03178.ColumnExtensions
 import TauCeti.Combinatorics.SimpleGraph.PathGraph
 
 /-!
@@ -49,7 +50,7 @@ Corresponds to `LeakyForcing.tex`.
 ## Formalization Notes
 
 - In `LeakyForcing.tex`, the odd-$t$ branch of
-  `\label{thm:pathcomplete}` writes $n \ge 2$, whereas for $n = 2$ and odd $t \ge 3$,
+  Theorem 2.1 writes $n \ge 2$, whereas for $n = 2$ and odd $t \ge 3$,
   $K_2 \times P_t \cong P_t \sqcup P_t$ has $Z_{(0)} = 2 < 4 = Z_{(1)}$
   (`not_isLeakyResilient_one_complete_two_tensor_path`,
   `counterexample_complete_two_tensor_path_three`). The sharp locus is `3 ≤ n` or

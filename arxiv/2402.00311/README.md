@@ -1,5 +1,7 @@
 # A Tuning-Free Primal-Dual Splitting Algorithm for Large-Scale Semidefinite Programming
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yinjun Wang, Haixiang Lan, and Yinyu Ye, *A Tuning-Free Primal-Dual
 Splitting Algorithm for Large-Scale Semidefinite Programming* (`arXiv:2402.00311v1`, 2024-01-31).
 
@@ -42,7 +44,7 @@ verified counterexamples on genuine carriers in `Papers/arxiv_2402_00311/Errata.
 - **Compiled statement**:
   1. Line 100 of Algorithm 2 (B-PDR) and line 124 of Algorithm 3 (A-LV) print the primal update as
      $X^{k+1} = \operatorname{Proj}_{\mathbb{S}_+^n}(X^k - \alpha_k(\mathcal{A}^T(y^k) - C))$ with a
-     minus sign before $C$, whereas Algorithm 1 (line 78) and Algorithm 5 (line 175) use $+ C$ to
+     minus sign before $C$, whereas Algorithm 1 (line 74) and Algorithm 5 (line 175) use $+ C$ to
      minimize $\langle C, X \rangle$ over $\{X \succeq 0 : \mathcal{A}(X) = b\}$.
   2. Lines 98 and 122 state only $\alpha_0 \beta_0 < 1 / \lambda_{\max}(\mathcal{A}^T \mathcal{A})$
      without requiring $\alpha_0 > 0$ and $\beta_0 > 0$.
@@ -51,12 +53,16 @@ verified counterexamples on genuine carriers in `Papers/arxiv_2402_00311/Errata.
      $\langle C, X \rangle$. On the feasible $2 \times 2$ SDP with $A_0 = E_{00}, b = (1), C = E_{11}$
      (whose unique KKT pair is $(E_{00}, 0)$), the $(1, 1)$ entry satisfies
      $X^k_{11} \ge k \alpha_{\min} \to +\infty$ and never converges to a KKT point.
-  2. Omitting $\alpha_0 > 0, \beta_0 > 0$ permits $\alpha_0 = \beta_0 = 0$, which satisfies
-     $0 \cdot 0 < 1 / \lambda_{\max}(\mathcal{A}^T\mathcal{A})$ and freezes the iterates at
-     $(X^k, y^k) = (0, 0)$, which is primal infeasible when $b \ne 0$.
+  2. Omitting $\alpha_0 > 0, \beta_0 > 0$ permits both zero step sizes $\alpha_k = \beta_k = 0$
+     (which freeze the PDHG updates at $(0, 0)$, primal infeasible when $b \ne 0$) and
+     negative step sizes $\alpha_0 = 1, \beta_0 = -1$ (which satisfy
+     $\alpha_0 \beta_0 = -1 < 1 / \lambda_{\max}(\mathcal{A}^T\mathcal{A})$ while keeping
+     $\alpha_k > 0$ and $\beta_k < 0$ non-zero at every step and trapping the primal iterates at
+     $X^k = 0$).
 - **Counterexample and formalization**:
-  - Formalized counterexamples: `erratum_alg2_wrong_sign_diverges` and
-    `erratum_alg2_zero_stepsize_not_kkt` in `Papers/arxiv_2402_00311/Errata.lean`.
+  - Formalized counterexamples: `erratum_alg2_wrong_sign_diverges`,
+    `erratum_alg2_zero_stepsize_not_kkt`, and `erratum_alg2_negative_stepsize_not_kkt` in
+    `Papers/arxiv_2402_00311/Errata.lean`.
   - Amended definitions and theorems: `bpdrIter`, `alvIter`, `theorem_pdhg4sdp_bpdr`,
     `theorem_pdhg4sdp_alv`, and `theorem_pdhg4sdp_balancing` in
     `Papers/arxiv_2402_00311/AdaptiveVariants.lean` use the $+ C$ primal update and require
@@ -168,7 +174,6 @@ and `Appendix.tex`) is formalized in Lean 4 and proved unconditionally under **s
 
 | File | Summary |
 | --- | --- |
-| `Papers/arxiv_2402_00311.lean` | Public umbrella importing all paper modules below. |
 | `Papers/arxiv_2402_00311/Defs.lean` | Standard-form SDP setup (`sdpForwardOp`, `sdpAdjointOp`, `sdpOpNormSq`), KKT optimality (`IsSdpKktPair`, `IsSdpSubdiffKkt`), Generic Adaptive PDHG (`pdhgStep`, `pdhgSeq`), and stopping residuals (`pdhgPrimalResidual`, `pdhgDualResidual`). |
 | `Papers/arxiv_2402_00311/Convergence.lean` | Lyapunov potential `pdhgLyapunov` and asymptotic KKT convergence of Generic Adaptive PDHG (`theorem_pdhg4sdp`, `theorem_pdhg4sdp_weak`, `theorem_pdhg4sdp_constant`). |
 | `Papers/arxiv_2402_00311/DrsEquivalence.lean` | Positive-definite operator square-root factorization (`lemma1_euclidean`, `lemma1_matrix`), PDHG–DRS equivalence (`theorem_drs`, `theorem_drs_finDim`), and KKT convergence via non-stationary DRS (`pdhgDrsOrderSeq_tendsto_isSdpKktPair`). |

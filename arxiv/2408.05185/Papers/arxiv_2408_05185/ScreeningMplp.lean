@@ -49,9 +49,9 @@ piecewise-affine representation, and continuity of the minimum and maximum scree
 ## Source correspondence
 
 - `arxiv_ver.tex`: Section 4.1 screening MPLP reformulation
-  (Eqs. `(16)`–`(17)`) applied to deterministic screening (`\label{screening2}` Eq. `(7)`),
-  repaired chance-constrained screening (`\label{UC:chance_equai}` Eq. `(12)`), and robust
-  screening (`\label{UC_Scr_robust}` Eq. `(9)`), with Figure 4 (`MPP_region.jpg`).
+  (Eqs. `(16)`–`(17)`) applied to deterministic screening (Eq. `(7)`),
+  repaired chance-constrained screening (Eq. `(12)`), and robust
+  screening (Eq. `(9)`), with Figure 4 (`MPP_region.jpg`).
 
 ## Formalization Notes
 
@@ -60,7 +60,7 @@ piecewise-affine representation, and continuity of the minimum and maximum scree
   line-flow standard deviation `G.ccFlowStd S_cov k` (omitting cross-covariance in line 252).
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped BigOperators
@@ -226,7 +226,7 @@ theorem mem_detScreeningSet_iff {N M : ℕ} (G : PowerGrid N M) (j : Fin M) (lHa
       (∀ i, ux.1 i * G.genMin i ≤ ux.2 i ∧ ux.2 i ≤ ux.1 i * G.genMax i) ∧
       (∑ i, ux.2 i - ∑ i, lHat i = 0) ∧
       (∀ k ≠ j, -G.flowLimit k ≤ G.lineFlow ux.2 lHat k ∧
-        G.lineFlow ux.2 lHat k ≤ G.flowLimit k) := Iff.rfl
+        G.lineFlow ux.2 lHat k ≤ G.flowLimit k) := by rfl
 
 /-- Minimum screened line flow `f*_{min,j}(lHat)` for the deterministic UC screening LP. -/
 noncomputable def detScreeningMinFlow {N M : ℕ} (G : PowerGrid N M) (j : Fin M)
@@ -234,11 +234,23 @@ noncomputable def detScreeningMinFlow {N M : ℕ} (G : PowerGrid N M) (j : Fin M
   sInf ((fun ux : (Fin N → ℝ) × (Fin N → ℝ) ↦ G.lineFlow ux.2 lHat j) ''
     detScreeningSet G j lHat)
 
+/-- Definitional expansion of `detScreeningMinFlow`. -/
+theorem detScreeningMinFlow_def {N M : ℕ} (G : PowerGrid N M) (j : Fin M) (lHat : Fin N → ℝ) :
+    detScreeningMinFlow G j lHat =
+      sInf ((fun ux : (Fin N → ℝ) × (Fin N → ℝ) ↦ G.lineFlow ux.2 lHat j) ''
+        detScreeningSet G j lHat) := by rfl
+
 /-- Maximum screened line flow `f*_{max,j}(lHat)` for the deterministic UC screening LP. -/
 noncomputable def detScreeningMaxFlow {N M : ℕ} (G : PowerGrid N M) (j : Fin M)
     (lHat : Fin N → ℝ) : ℝ :=
   sSup ((fun ux : (Fin N → ℝ) × (Fin N → ℝ) ↦ G.lineFlow ux.2 lHat j) ''
     detScreeningSet G j lHat)
+
+/-- Definitional expansion of `detScreeningMaxFlow`. -/
+theorem detScreeningMaxFlow_def {N M : ℕ} (G : PowerGrid N M) (j : Fin M) (lHat : Fin N → ℝ) :
+    detScreeningMaxFlow G j lHat =
+      sSup ((fun ux : (Fin N → ℝ) × (Fin N → ℝ) ↦ G.lineFlow ux.2 lHat j) ''
+        detScreeningSet G j lHat) := by rfl
 
 /-- Unconditional optimal attainment for the deterministic screening MPLP whenever
 `detScreeningSet G j lHat` is nonempty. -/
@@ -400,11 +412,12 @@ theorem mem_mplpFeasible_ccScreening_iff {N M : ℕ} (G : PowerGrid N M)
   refine ⟨fun ⟨⟨⟨hu0, hu1⟩, ⟨hmin, hmax⟩⟩, hres, ⟨hbal1, hbal2⟩, hline⟩ ↦
       ⟨fun i ↦ ⟨by linarith [hu0 i], hu1 i⟩,
        fun i ↦ ⟨by linarith [hmin i], by linarith [hmax i]⟩,
-       fun i ↦ by linarith [hres i], by linarith, hline⟩,
+       fun i ↦ by linarith [hres i], by linarith, by simpa [col3Unpack_def] using hline⟩,
     fun ⟨hu, hgen, hres, hbal, hline⟩ ↦
       ⟨⟨⟨fun i ↦ by linarith [(hu i).1], fun i ↦ (hu i).2⟩,
         ⟨fun i ↦ by linarith [(hgen i).1], fun i ↦ by linarith [(hgen i).2]⟩⟩,
-       fun i ↦ by linarith [hres i], ⟨by linarith, by linarith⟩, hline⟩⟩
+       fun i ↦ by linarith [hres i], ⟨by linarith, by linarith⟩,
+       by simpa [col3Unpack_def] using hline⟩⟩
 
 /-- Objective identity relating `ccScreeningMplpCost G j sgn ⬝ᵥ y` to
 `sgn * G.lineFlow x lHat j`. -/
@@ -453,7 +466,7 @@ theorem mem_ccScreeningSet_iff {N M : ℕ} (G : PowerGrid N M) (S_cov : Matrix (
         (ProbabilityTheory.gaussianReal 0 1).quantile (1 - εx) ≤ uxr.2.2 i) ∧
       (∑ i, uxr.2.1 i - ∑ i, lHat i = 0) ∧
       (∀ k ≠ j, -G.ccEffectiveFlowLimit S_cov εf k ≤ G.lineFlow uxr.2.1 lHat k ∧
-        G.lineFlow uxr.2.1 lHat k ≤ G.ccEffectiveFlowLimit S_cov εf k) := Iff.rfl
+        G.lineFlow uxr.2.1 lHat k ≤ G.ccEffectiveFlowLimit S_cov εf k) := by rfl
 
 /-- Minimum screened nominal line flow for the repaired chance-constrained UC screening LP. -/
 noncomputable def ccScreeningMinFlow {N M : ℕ} (G : PowerGrid N M)
@@ -461,11 +474,25 @@ noncomputable def ccScreeningMinFlow {N M : ℕ} (G : PowerGrid N M)
   sInf ((fun uxr : (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ) ↦ G.lineFlow uxr.2.1 lHat j) ''
     ccScreeningSet G S_cov εx εf j lHat)
 
+/-- Definitional expansion of `ccScreeningMinFlow`. -/
+theorem ccScreeningMinFlow_def {N M : ℕ} (G : PowerGrid N M)
+    (S_cov : Matrix (Fin N) (Fin N) ℝ) (εx εf : ℝ) (j : Fin M) (lHat : Fin N → ℝ) :
+    ccScreeningMinFlow G S_cov εx εf j lHat =
+      sInf ((fun uxr : (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ) ↦ G.lineFlow uxr.2.1 lHat j) ''
+        ccScreeningSet G S_cov εx εf j lHat) := by rfl
+
 /-- Maximum screened nominal line flow for the repaired chance-constrained UC screening LP. -/
 noncomputable def ccScreeningMaxFlow {N M : ℕ} (G : PowerGrid N M)
     (S_cov : Matrix (Fin N) (Fin N) ℝ) (εx εf : ℝ) (j : Fin M) (lHat : Fin N → ℝ) : ℝ :=
   sSup ((fun uxr : (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ) ↦ G.lineFlow uxr.2.1 lHat j) ''
     ccScreeningSet G S_cov εx εf j lHat)
+
+/-- Definitional expansion of `ccScreeningMaxFlow`. -/
+theorem ccScreeningMaxFlow_def {N M : ℕ} (G : PowerGrid N M)
+    (S_cov : Matrix (Fin N) (Fin N) ℝ) (εx εf : ℝ) (j : Fin M) (lHat : Fin N → ℝ) :
+    ccScreeningMaxFlow G S_cov εx εf j lHat =
+      sSup ((fun uxr : (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ) ↦ G.lineFlow uxr.2.1 lHat j) ''
+        ccScreeningSet G S_cov εx εf j lHat) := by rfl
 
 /-- Unconditional optimal attainment for the repaired chance-constrained screening MPLP whenever
 `ccScreeningSet G S_cov εx εf j lHat` is nonempty. -/
@@ -653,12 +680,13 @@ theorem mem_mplpFeasible_roScreening_iff {N M : ℕ} (G : PowerGrid N M) (β₁ 
       ⟨fun i ↦ ⟨by linarith [hu0 i], hu1 i⟩,
        fun i ↦ ⟨by linarith [hmin i], by linarith [hmax i]⟩,
        fun i ↦ ⟨by linarith [hbox1 i], by linarith [hbox2 i]⟩,
-       by rw [hbal_eq]; linarith, hline⟩,
+       by rw [hbal_eq]; linarith, by simpa [col3Unpack_def] using hline⟩,
     fun ⟨hu, hgen, hbox, hbal, hline⟩ ↦
       ⟨⟨⟨fun i ↦ by linarith [(hu i).1], fun i ↦ (hu i).2⟩,
         ⟨fun i ↦ by linarith [(hgen i).1], fun i ↦ by linarith [(hgen i).2]⟩⟩,
        ⟨fun i ↦ by linarith [(hbox i).1], fun i ↦ by linarith [(hbox i).2]⟩,
-       ⟨by rw [hbal_eq] at hbal; linarith, by rw [hbal_eq] at hbal; linarith⟩, hline⟩⟩
+       ⟨by rw [hbal_eq] at hbal; linarith, by rw [hbal_eq] at hbal; linarith⟩,
+       by simpa [col3Unpack_def] using hline⟩⟩
 
 /-- Objective identity relating `roScreeningMplpCost G j sgn ⬝ᵥ y` to
 `sgn * G.lineFlow x' (lHat - ω) j`. -/
@@ -705,7 +733,7 @@ theorem mem_roScreeningSet_iff {N M : ℕ} (G : PowerGrid N M) (β₁ β₂ : Fi
       uxω.2.2 ∈ boxUncertaintySet β₁ β₂ lHat ∧
       (∑ i, uxω.2.1 i - ∑ i, (lHat i - uxω.2.2 i) = 0) ∧
       (∀ k ≠ j, -G.flowLimit k ≤ G.lineFlow uxω.2.1 (lHat - uxω.2.2) k ∧
-        G.lineFlow uxω.2.1 (lHat - uxω.2.2) k ≤ G.flowLimit k) := Iff.rfl
+        G.lineFlow uxω.2.1 (lHat - uxω.2.2) k ≤ G.flowLimit k) := by rfl
 
 /-- Minimum screened line flow for the robust UC screening LP. -/
 noncomputable def roScreeningMinFlow {N M : ℕ} (G : PowerGrid N M) (β₁ β₂ : Fin N → ℝ)
@@ -713,11 +741,25 @@ noncomputable def roScreeningMinFlow {N M : ℕ} (G : PowerGrid N M) (β₁ β�
   sInf ((fun uxω : (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ) ↦
     G.lineFlow uxω.2.1 (lHat - uxω.2.2) j) '' roScreeningSet G β₁ β₂ j lHat)
 
+/-- Definitional expansion of `roScreeningMinFlow`. -/
+theorem roScreeningMinFlow_def {N M : ℕ} (G : PowerGrid N M) (β₁ β₂ : Fin N → ℝ)
+    (j : Fin M) (lHat : Fin N → ℝ) :
+    roScreeningMinFlow G β₁ β₂ j lHat =
+      sInf ((fun uxω : (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ) ↦
+        G.lineFlow uxω.2.1 (lHat - uxω.2.2) j) '' roScreeningSet G β₁ β₂ j lHat) := by rfl
+
 /-- Maximum screened line flow for the robust UC screening LP. -/
 noncomputable def roScreeningMaxFlow {N M : ℕ} (G : PowerGrid N M) (β₁ β₂ : Fin N → ℝ)
     (j : Fin M) (lHat : Fin N → ℝ) : ℝ :=
   sSup ((fun uxω : (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ) ↦
     G.lineFlow uxω.2.1 (lHat - uxω.2.2) j) '' roScreeningSet G β₁ β₂ j lHat)
+
+/-- Definitional expansion of `roScreeningMaxFlow`. -/
+theorem roScreeningMaxFlow_def {N M : ℕ} (G : PowerGrid N M) (β₁ β₂ : Fin N → ℝ)
+    (j : Fin M) (lHat : Fin N → ℝ) :
+    roScreeningMaxFlow G β₁ β₂ j lHat =
+      sSup ((fun uxω : (Fin N → ℝ) × (Fin N → ℝ) × (Fin N → ℝ) ↦
+        G.lineFlow uxω.2.1 (lHat - uxω.2.2) j) '' roScreeningSet G β₁ β₂ j lHat) := by rfl
 
 /-- Unconditional optimal attainment for the robust screening MPLP whenever
 `roScreeningSet G β₁ β₂ j lHat` is nonempty. -/
@@ -897,6 +939,248 @@ theorem twoBus_detScreening_piecewiseAffine_witness :
     rw [twoBus_detScreeningMaxFlow_eq ![6, 4] (by norm_num) (by norm_num)]
     norm_num
   exact ⟨inferInstance, hΘ, hne, hfeas, hpwa, hf1, hf2⟩
+
+private lemma twoBusGrid_participation' : twoBusGrid.participation = ![1 / 2, 1 / 2] := rfl
+private lemma twoBusBetaLo' : twoBusBetaLo = ![2 / 5, 2 / 5] := rfl
+private lemma twoBusBetaHi' : twoBusBetaHi = ![8 / 5, 8 / 5] := rfl
+
+private lemma twoBus_ccScreeningMaxFlow_eq (lHat : Fin 2 → ℝ)
+    (hl0 : 4 ≤ lHat 0 ∧ lHat 0 ≤ 6) (hl1 : 4 ≤ lHat 1 ∧ lHat 1 ≤ 6) :
+    let ε : ℝ := 1 - ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) 1
+    ccScreeningMaxFlow twoBusGrid 1 ε ε 0 lHat = min (8 - √2 / 2 - lHat 0) (lHat 1 - √2 / 2) := by
+  intro ε
+  have hcdf_pos : 0 < ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) 1 :=
+    TauCeti.Probability.cdf_gaussianReal_pos 0 one_ne_zero 1
+  have hcdf_lt : ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) 1 < 1 :=
+    TauCeti.Probability.cdf_gaussianReal_lt_one 0 one_ne_zero 1
+  have hq : (ProbabilityTheory.gaussianReal 0 1).quantile (1 - ε) = 1 := by
+    have h1ε : 1 - ε = ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) 1 := by ring
+    rw [h1ε]
+    exact MeasureTheory.Measure.quantile_cdf (ProbabilityTheory.gaussianReal 0 1)
+      ((TauCeti.Probability.strictMono_cdf_gaussianReal 0 one_ne_zero).strictMonoOn _)
+      ⟨hcdf_pos, hcdf_lt⟩
+  have hres : ∀ i, |twoBusGrid.participation i| * twoBusGrid.totalMismatchStd 1 *
+      (ProbabilityTheory.gaussianReal 0 1).quantile (1 - ε) = √2 / 2 := by
+    intro i
+    rw [twoBus_ccFeasible_witness.1, hq, twoBusGrid_participation']
+    fin_cases i <;> norm_num <;> ring
+  have hsqrt_le : √2 ≤ 2 := by
+    rw [Real.sqrt_le_iff]
+    norm_num
+  let s := √2 / 2
+  have hs_le : s ≤ 1 := by dsimp [s]; linarith
+  have hs_pos : 0 < s := by dsimp [s]; positivity
+  let x₀ := min (8 - s) (lHat 0 + lHat 1 - s)
+  let xStar : Fin 2 → ℝ := ![x₀, lHat 0 + lHat 1 - x₀]
+  let rStar : Fin 2 → ℝ := ![s, s]
+  have hx₀_ge : s ≤ x₀ := le_min (by linarith) (by linarith [hl0.1, hl1.1])
+  have hx₀_le : x₀ ≤ 8 - s := min_le_left _ _
+  have hx₀_sum : x₀ ≤ lHat 0 + lHat 1 - s := min_le_right _ _
+  have hx₁_ge : s ≤ lHat 0 + lHat 1 - x₀ := by linarith
+  have hx₁_le : lHat 0 + lHat 1 - x₀ ≤ 8 - s := by
+    have : 8 - s ≤ lHat 0 + lHat 1 - s := by linarith [hl0.1, hl1.1]
+    have hx₀_eq : x₀ = 8 - s := min_eq_left this
+    rw [hx₀_eq]
+    linarith [hl0.2, hl1.2]
+  have hmem : (![1, 1], xStar, rStar) ∈ ccScreeningSet twoBusGrid 1 ε ε 0 lHat := by
+    rw [mem_ccScreeningSet_iff]
+    refine ⟨fun i ↦ by fin_cases i <;> norm_num, ?_, ?_, ?_,
+      fun k hk ↦ absurd (Subsingleton.elim k 0) hk⟩
+    · rw [Fin.forall_fin_two, twoBusGrid_genMin', twoBusGrid_genMax']
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, one_mul, mul_zero, zero_add, xStar,
+        rStar]
+      exact ⟨⟨hx₀_ge, hx₀_le⟩, ⟨hx₁_ge, hx₁_le⟩⟩
+    · intro i
+      rw [hres i]
+      fin_cases i <;> simp [rStar, s]
+    · simp only [Fin.sum_univ_two, xStar, Matrix.cons_val_zero, Matrix.cons_val_one]
+      ring
+  have hval : twoBusGrid.lineFlow xStar lHat 0 = min (8 - s - lHat 0) (lHat 1 - s) := by
+    rw [PowerGrid.lineFlow_apply, twoBusGrid_ptdf', Fin.sum_univ_two]
+    simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, one_mul, zero_mul,
+      add_zero, xStar, x₀]
+    rw [← min_sub_sub_right]
+    congr 1
+    ring
+  have hgreat : IsGreatest
+      ((fun uxr : (Fin 2 → ℝ) × (Fin 2 → ℝ) × (Fin 2 → ℝ) ↦
+        twoBusGrid.lineFlow uxr.2.1 lHat 0) '' ccScreeningSet twoBusGrid 1 ε ε 0 lHat)
+      (min (8 - s - lHat 0) (lHat 1 - s)) := by
+    refine ⟨⟨(![1, 1], xStar, rStar), hmem, hval⟩, ?_⟩
+    rintro _ ⟨uxr, huxr, rfl⟩
+    rw [mem_ccScreeningSet_iff] at huxr
+    obtain ⟨hu, hx, hr, hbal, _⟩ := huxr
+    have hu0 := (hu 0).2
+    have hx0 := (hx 0).2
+    have hx1 := (hx 1).1
+    have hr0 := hr 0
+    have hr1 := hr 1
+    rw [hres 0] at hr0
+    rw [hres 1] at hr1
+    rw [twoBusGrid_genMax'] at hx0
+    rw [twoBusGrid_genMin'] at hx1
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, zero_add] at hx0 hx1
+    have hx0_le : uxr.2.1 0 ≤ 8 - s := by dsimp [s]; nlinarith
+    have hx1_ge : s ≤ uxr.2.1 1 := by dsimp [s]; linarith
+    rw [Fin.sum_univ_two, Fin.sum_univ_two] at hbal
+    dsimp only
+    rw [PowerGrid.lineFlow_apply, twoBusGrid_ptdf', Fin.sum_univ_two]
+    simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, one_mul, zero_mul,
+      add_zero]
+    exact le_min (by linarith) (by linarith)
+  exact hgreat.csSup_eq
+
+/-- **Two-Bus CC-Screening MPLP Witness**: over `ΘHat = [4, 6]²` with covariance `I₂` and
+confidence level `1 - ε = Φ(1)`, `ccScreeningSet` is nonempty everywhere,
+`ccScreening_piecewiseAffine` certifies `PiecewiseAffineBounds`, and `ccScreeningMaxFlow` evaluates
+to strictly distinct values `3 - √2 / 2` at `twoBusForecast` and `2 - √2 / 2` at `![6, 4]`. -/
+theorem twoBus_ccScreening_piecewiseAffine_witness :
+    let ε : ℝ := 1 - ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) 1
+    let ΘHat : Set (Fin 2 → ℝ) := {lHat | ∀ i, 4 ≤ lHat i ∧ lHat i ≤ 6}
+    (∀ lHat ∈ ΘHat, (ccScreeningSet twoBusGrid 1 ε ε 0 lHat).Nonempty) ∧
+      PiecewiseAffineBounds (ccScreeningMplpCost twoBusGrid 0 1)
+        (ccScreeningMplpCost twoBusGrid 0 (-1)) (ccScreeningMplpA twoBusGrid 0)
+        (ccScreeningMplpB twoBusGrid 1 ε ε 0) (ccScreeningMplpF twoBusGrid 0) ΘHat
+        (ccScreeningMinFlow twoBusGrid 1 ε ε 0) (ccScreeningMaxFlow twoBusGrid 1 ε ε 0) ∧
+      ccScreeningMaxFlow twoBusGrid 1 ε ε 0 twoBusForecast = 3 - √2 / 2 ∧
+      ccScreeningMaxFlow twoBusGrid 1 ε ε 0 ![6, 4] = 2 - √2 / 2 := by
+  intro ε ΘHat
+  have hΘ : Convex ℝ ΘHat := by
+    rw [convex_iff_add_mem]
+    intro x hx y hy a b ha hb hab i
+    simp only [ΘHat, Set.mem_ofPred_eq, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hx hy ⊢
+    exact ⟨by nlinarith [(hx i).1, (hy i).1], by nlinarith [(hx i).2, (hy i).2]⟩
+  have hcdf_pos : 0 < ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) 1 :=
+    TauCeti.Probability.cdf_gaussianReal_pos 0 one_ne_zero 1
+  have hcdf_lt : ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) 1 < 1 :=
+    TauCeti.Probability.cdf_gaussianReal_lt_one 0 one_ne_zero 1
+  have hq : (ProbabilityTheory.gaussianReal 0 1).quantile (1 - ε) = 1 := by
+    have h1ε : 1 - ε = ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) 1 := by ring
+    rw [h1ε]
+    exact MeasureTheory.Measure.quantile_cdf (ProbabilityTheory.gaussianReal 0 1)
+      ((TauCeti.Probability.strictMono_cdf_gaussianReal 0 one_ne_zero).strictMonoOn _)
+      ⟨hcdf_pos, hcdf_lt⟩
+  have hsqrt_le : √2 ≤ 2 := by
+    rw [Real.sqrt_le_iff]
+    norm_num
+  have hfeas : ∀ lHat ∈ ΘHat, (ccScreeningSet twoBusGrid 1 ε ε 0 lHat).Nonempty := by
+    intro lHat hl
+    refine ⟨(![1, 1], lHat, ![√2 / 2, √2 / 2]), (mem_ccScreeningSet_iff _ _ _ _ _ _ _).mpr ?_⟩
+    refine ⟨fun i ↦ by fin_cases i <;> norm_num, ?_, ?_, by simp,
+      fun k hk ↦ absurd (Subsingleton.elim k 0) hk⟩
+    · rw [Fin.forall_fin_two, twoBusGrid_genMin', twoBusGrid_genMax']
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, one_mul, mul_zero, zero_add]
+      exact ⟨⟨by linarith [(hl 0).1], by linarith [(hl 0).2]⟩,
+        ⟨by linarith [(hl 1).1], by linarith [(hl 1).2]⟩⟩
+    · intro i
+      rw [twoBus_ccFeasible_witness.1, hq, twoBusGrid_participation']
+      fin_cases i <;> norm_num <;> linarith
+  have hpwa := ccScreening_piecewiseAffine twoBusGrid 1 ε ε 0 hΘ hfeas
+  have hf1 : ccScreeningMaxFlow twoBusGrid 1 ε ε 0 twoBusForecast = 3 - √2 / 2 := by
+    rw [twoBusForecast_eq', twoBus_ccScreeningMaxFlow_eq ![5, 5] (by norm_num) (by norm_num)]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+    rw [min_eq_left (by linarith)]
+    ring
+  have hf2 : ccScreeningMaxFlow twoBusGrid 1 ε ε 0 ![6, 4] = 2 - √2 / 2 := by
+    rw [twoBus_ccScreeningMaxFlow_eq ![6, 4] (by norm_num) (by norm_num)]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+    rw [min_eq_left (by linarith)]
+    ring
+  exact ⟨hfeas, hpwa, hf1, hf2⟩
+
+private lemma twoBus_roScreeningMaxFlow_eq (lHat : Fin 2 → ℝ)
+    (hl0 : 4 ≤ lHat 0 ∧ lHat 0 ≤ 6) (hl1 : 4 ≤ lHat 1 ∧ lHat 1 ≤ 6) :
+    roScreeningMaxFlow twoBusGrid twoBusBetaLo twoBusBetaHi 0 lHat = 8 - (2 / 5) * lHat 0 := by
+  let lStar : Fin 2 → ℝ := ![(2 / 5) * lHat 0, (8 / 5) * lHat 1]
+  let xStar : Fin 2 → ℝ := ![8, (2 / 5) * lHat 0 + (8 / 5) * lHat 1 - 8]
+  let ωStar : Fin 2 → ℝ := lHat - lStar
+  have hmem : (![1, 1], xStar, ωStar) ∈
+      roScreeningSet twoBusGrid twoBusBetaLo twoBusBetaHi 0 lHat := by
+    rw [mem_roScreeningSet_iff]
+    refine ⟨fun i ↦ by fin_cases i <;> norm_num, ?_, ?_, ?_,
+      fun k hk ↦ absurd (Subsingleton.elim k 0) hk⟩
+    · rw [Fin.forall_fin_two, twoBusGrid_genMin', twoBusGrid_genMax']
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, one_mul, xStar]
+      exact ⟨⟨by norm_num, le_rfl⟩,
+        ⟨by linarith [hl0.1, hl1.1], by linarith [hl0.2, hl1.2]⟩⟩
+    · rw [mem_boxUncertaintySet_iff, Fin.forall_fin_two, twoBusBetaLo', twoBusBetaHi']
+      simp only [ωStar, lStar, Pi.sub_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        sub_sub_cancel]
+      exact ⟨⟨le_rfl, by linarith [hl0.1]⟩, ⟨by linarith [hl1.1], le_rfl⟩⟩
+    · simp only [Fin.sum_univ_two, xStar, ωStar, lStar, Pi.sub_apply, sub_sub_cancel,
+        Matrix.cons_val_zero, Matrix.cons_val_one]
+      ring
+  have hval : twoBusGrid.lineFlow xStar (lHat - ωStar) 0 = 8 - (2 / 5) * lHat 0 := by
+    rw [PowerGrid.lineFlow_apply, twoBusGrid_ptdf', Fin.sum_univ_two]
+    simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, one_mul, zero_mul,
+      add_zero, xStar, ωStar, lStar, Pi.sub_apply, sub_sub_cancel]
+  have hgreat : IsGreatest
+      ((fun uxω : (Fin 2 → ℝ) × (Fin 2 → ℝ) × (Fin 2 → ℝ) ↦
+        twoBusGrid.lineFlow uxω.2.1 (lHat - uxω.2.2) 0) ''
+        roScreeningSet twoBusGrid twoBusBetaLo twoBusBetaHi 0 lHat)
+      (8 - (2 / 5) * lHat 0) := by
+    refine ⟨⟨(![1, 1], xStar, ωStar), hmem, hval⟩, ?_⟩
+    rintro _ ⟨uxω, huxω, rfl⟩
+    rw [mem_roScreeningSet_iff] at huxω
+    obtain ⟨hu, hx, hω, _, _⟩ := huxω
+    rw [mem_boxUncertaintySet_iff] at hω
+    have hu0 := (hu 0).2
+    have hx0 := (hx 0).2
+    have hω0 := (hω 0).1
+    rw [twoBusGrid_genMax'] at hx0
+    rw [twoBusBetaLo'] at hω0
+    simp only [Matrix.cons_val_zero] at hx0 hω0
+    have hx0_le : uxω.2.1 0 ≤ 8 := by nlinarith
+    dsimp only
+    rw [PowerGrid.lineFlow_apply, twoBusGrid_ptdf', Fin.sum_univ_two]
+    simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, one_mul, zero_mul,
+      add_zero, Pi.sub_apply]
+    linarith
+  exact hgreat.csSup_eq
+
+/-- **Two-Bus Robust-Screening MPLP Witness**: over `ΘHat = [4, 6]²` with box scaling
+`twoBusBetaLo = ![2/5, 2/5]` and `twoBusBetaHi = ![8/5, 8/5]`, `roScreeningSet` is nonempty
+everywhere, `roScreening_piecewiseAffine` certifies `PiecewiseAffineBounds`, and
+`roScreeningMaxFlow` evaluates to strictly distinct values `6` at `twoBusForecast` and
+`28 / 5` at `![6, 4]`. -/
+theorem twoBus_roScreening_piecewiseAffine_witness :
+    let ΘHat : Set (Fin 2 → ℝ) := {lHat | ∀ i, 4 ≤ lHat i ∧ lHat i ≤ 6}
+    (∀ lHat ∈ ΘHat, (roScreeningSet twoBusGrid twoBusBetaLo twoBusBetaHi 0 lHat).Nonempty) ∧
+      PiecewiseAffineBounds (roScreeningMplpCost twoBusGrid 0 1)
+        (roScreeningMplpCost twoBusGrid 0 (-1)) (roScreeningMplpA twoBusGrid 0)
+        (roScreeningMplpB twoBusGrid 0) (roScreeningMplpF twoBusGrid twoBusBetaLo twoBusBetaHi 0)
+        ΘHat (roScreeningMinFlow twoBusGrid twoBusBetaLo twoBusBetaHi 0)
+        (roScreeningMaxFlow twoBusGrid twoBusBetaLo twoBusBetaHi 0) ∧
+      roScreeningMaxFlow twoBusGrid twoBusBetaLo twoBusBetaHi 0 twoBusForecast = 6 ∧
+      roScreeningMaxFlow twoBusGrid twoBusBetaLo twoBusBetaHi 0 ![6, 4] = 28 / 5 := by
+  intro ΘHat
+  have hΘ : Convex ℝ ΘHat := by
+    rw [convex_iff_add_mem]
+    intro x hx y hy a b ha hb hab i
+    simp only [ΘHat, Set.mem_ofPred_eq, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hx hy ⊢
+    exact ⟨by nlinarith [(hx i).1, (hy i).1], by nlinarith [(hx i).2, (hy i).2]⟩
+  have hfeas : ∀ lHat ∈ ΘHat,
+      (roScreeningSet twoBusGrid twoBusBetaLo twoBusBetaHi 0 lHat).Nonempty := by
+    intro lHat hl
+    refine ⟨(![1, 1], lHat, 0), (mem_roScreeningSet_iff _ _ _ _ _ _).mpr ?_⟩
+    refine ⟨fun i ↦ by fin_cases i <;> norm_num, ?_, ?_, by simp,
+      fun k hk ↦ absurd (Subsingleton.elim k 0) hk⟩
+    · rw [Fin.forall_fin_two, twoBusGrid_genMin', twoBusGrid_genMax']
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, one_mul]
+      exact ⟨⟨by linarith [(hl 0).1], by linarith [(hl 0).2]⟩,
+        ⟨by linarith [(hl 1).1], by linarith [(hl 1).2]⟩⟩
+    · rw [zero_mem_boxUncertaintySet_iff, Fin.forall_fin_two, twoBusBetaLo', twoBusBetaHi']
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+      exact ⟨⟨by linarith [(hl 0).1], by linarith [(hl 0).1]⟩,
+        ⟨by linarith [(hl 1).1], by linarith [(hl 1).1]⟩⟩
+  have hpwa := roScreening_piecewiseAffine twoBusGrid twoBusBetaLo twoBusBetaHi 0 hΘ hfeas
+  have hf1 : roScreeningMaxFlow twoBusGrid twoBusBetaLo twoBusBetaHi 0 twoBusForecast = 6 := by
+    rw [twoBusForecast_eq', twoBus_roScreeningMaxFlow_eq ![5, 5] (by norm_num) (by norm_num)]
+    norm_num
+  have hf2 : roScreeningMaxFlow twoBusGrid twoBusBetaLo twoBusBetaHi 0 ![6, 4] = 28 / 5 := by
+    rw [twoBus_roScreeningMaxFlow_eq ![6, 4] (by norm_num) (by norm_num)]
+    norm_num
+  exact ⟨hfeas, hpwa, hf1, hf2⟩
 
 end TwoBusMplpWitness
 

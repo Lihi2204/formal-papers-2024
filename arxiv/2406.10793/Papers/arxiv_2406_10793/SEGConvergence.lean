@@ -24,7 +24,7 @@ methods for `L`-Lipschitz monotone operators under standard Lean axioms.
 ## Main declarations
 
 - `seg_lyap_noninc` (`thm:lyapunov`, `Manuscript.tex:1101-1181`): monotonicity of `segLyap`
-  under `\eqref{eq:thm1assumption1}`--`\eqref{eq:thm1assumption4}`.
+  under Eqs. (41)–(44) (`eq:thm1assumption1`–`eq:thm1assumption4`).
 - `segVaryBeta_antitone_pos_limit` (`lem:1`, `Manuscript.tex:1211-1237`): monotonicity,
   interval confinement, and positive limit of `segVaryBeta`.
 - `bounded_of_rec_inv_sq` (`lem:2`, `Manuscript.tex:1240-1275`): uniform boundedness from a
@@ -129,7 +129,7 @@ private lemma seg_B_nonneg {α B : ℕ → ℝ} (hα : ∀ k, α k ∈ Set.Ioo 0
 
 /-- Lyapunov monotonicity (`thm:lyapunov`, `Manuscript.tex:1101-1181`): for an `L`-Lipschitz
 monotone operator `F`, parameters `(α, β, C, A, B)` satisfying `α_k ∈ (0, 1)`,
-`β_k ∈ (0, 1 / L)`, `0 ≤ B 0`, and `\eqref{eq:thm1assumption1}`--`\eqref{eq:thm1assumption3}`,
+`β_k ∈ (0, 1 / L)`, `0 ≤ B 0`, and Eqs. (41)–(43) (`eq:thm1assumption1`–`eq:thm1assumption3`),
 the Lyapunov sequence `segLyap F α β C z₀ A B` is non-increasing. -/
 theorem seg_lyap_noninc {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {F : H → H} {L : ℝ} (hL : 0 < L)
@@ -297,7 +297,7 @@ private lemma sum_inv_sq_sub_one_le (r : ℝ) (hr : 1 < r) (k : ℕ) :
   linarith
 
 /-- Varying step-size monotonicity and positive limit (`lem:1`, `Manuscript.tex:1211-1237`):
-under `\eqref{eq:lem1_a}` and `\eqref{eq:lem1_b}`, `segVaryBeta L r D β₀` is antitone,
+under Eqs. (48) (`eq:lem1_a`) and (49) (`eq:lem1_b`), `segVaryBeta L r D β₀` is antitone,
 confined to `(0, 1 / L)`, and converges to a strictly positive limit `β_inf > 0`. -/
 theorem segVaryBeta_antitone_pos_limit {L r D β₀ : ℝ}
     (hr : 1 < r) (hL : 0 < L)

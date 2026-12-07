@@ -1,7 +1,9 @@
-# Group Testing with General Correlation Using Hypergraphs (`arXiv:2412.17751v1`)
+# Group Testing with General Correlation Using Hypergraphs (`arXiv:2412.17751v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Group Testing with General Correlation Using Hypergraphs* by Hesam Nikpey,
-Saswati Sarkar, and Shirin Saeedi Bidokhti (`arXiv:2412.17751v1`), verified under standard Lean
+Saswati Sarkar, and Shirin Saeedi Bidokhti (`arXiv:2412.17751v2`), verified under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *Group Testing with General Correlation Using Hypergraphs*
 - **Author(s)**: Hesam Nikpey, Saswati Sarkar, Shirin Saeedi Bidokhti
 - **Copyright**: Copyright © 2025 Hesam Nikpey, Saswati Sarkar, Shirin Saeedi Bidokhti (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.17751 (`arXiv:2412.17751v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2412.17751 (`arXiv:2412.17751v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -54,12 +56,12 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 The notes below record compiled mathematical discrepancies identified while formalizing
 Hesam Nikpey, Saswati Sarkar, and Shirin Saeedi Bidokhti, *"Group Testing with General Correlation
-Using Hypergraphs"* (`arXiv:2412.17751v1`). All disproofs and sharp repairs below are proved under
+Using Hypergraphs"* (`arXiv:2412.17751v2`). All disproofs and sharp repairs below are proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Literal $L \ge (1 - \varepsilon) H(X)$ lower bound in Theorem 2.1 (`thm:LCH`, `main.tex:250-251`) and Theorem 2.2 (`theorem:lowerbound`, `main.tex:259-265`)
 
-- **Compiled claim (`arXiv:2412.17751v1`, `main.tex:250-251, 259-265`)**: Both Theorem 2.1
+- **Compiled claim (`arXiv:2412.17751v2`, `main.tex:250-251, 259-265`)**: Both Theorem 2.1
   (`thm:LCH`) and Theorem 2.2 (`theorem:lowerbound`) state that any algorithm recovering the
   infected hyperedge with probability at least $1 - \varepsilon$ using $L$ tests satisfies
   $L \ge (1 - \varepsilon) H(X)$.
@@ -100,7 +102,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 2. Independent Bernoulli entropy expression in Theorem 2.1 (`thm:LCH`, `main.tex:252`)
 
-- **Compiled claim (`arXiv:2412.17751v1`, `main.tex:252`)**: Theorem 2.1 writes
+- **Compiled claim (`arXiv:2412.17751v2`, `main.tex:252`)**: Theorem 2.1 writes
   $H(X) = \sum_{v \in V} -p_v \log p_v$ for an independent Bernoulli vector $X$.
 - **Discrepancy**: The healthy-state term
   $-(1 - p_v) \log_2 (1 - p_v)$ is omitted. Whenever at least one vertex satisfies $0 < p_v < 1$,
@@ -119,7 +121,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 3. Linear-size hyperedge remark (`main.tex:1010-1016`)
 
-- **Compiled claim (`arXiv:2412.17751v1`, `main.tex:1010-1016`)**: The Remark following
+- **Compiled claim (`arXiv:2412.17751v2`, `main.tex:1010-1016`)**: The Remark following
   Proposition 6.11 (`Prop2`) asserts that when $d = \alpha n$ with $0 < \alpha < 1$ and
   $r = O(\alpha^{c_r d})$, the expected number of edges $\mathbb{E}[|E_r|]$ converges to $0$
   "as long as $c_r \ge 0$".
@@ -135,7 +137,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 4. Printed SBIM hypergraph prior formula in Appendix A (`app:hypmodel`, `main.tex:1439`)
 
-- **Compiled claim (`arXiv:2412.17751v1`, `main.tex:1439`)**: Appendix A prints the probability of
+- **Compiled claim (`arXiv:2412.17751v2`, `main.tex:1439`)**: Appendix A prints the probability of
   infected set $S$ under the general SBIM model (`ahn2021adaptive`) as
   $\sum_{T \subseteq S} q^{|T|} (1-q)^{n-|T|} \prod_{v \in T \setminus S} [1 - (1-q_1)^{N(v)} (1-q_2)^{|T| - N(v)}]$.
 - **Discrepancy**: For $T \subseteq S$ the product index $T \setminus S$ is
@@ -151,7 +153,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 5. SBIM concentration conditions in Appendix B (`app:provecoms`, `main.tex:1455-1462`)
 
-- **Compiled claim (`arXiv:2412.17751v1`, `main.tex:1455-1462`)**: Appendix B writes
+- **Compiled claim (`arXiv:2412.17751v2`, `main.tex:1455-1462`)**: Appendix B writes
   $\mathbb{E}[S] = m(1 - p)^k$ for the expected number of infected communities (missing the
   complement $1 - (1 - p)^k$), omits the minus sign in the Chernoff upper-tail exponent
   $e^{-\mathbb{E}[S] \delta^2 / 2}$, and argues that $k p \ll m^{-\beta}$ alone yields

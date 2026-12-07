@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tianming Wang, Ke Wei, "Leave-One-Out
    Analysis for Nonconvex Robust Matrix Completion with General Thresholding Functions",
-   arXiv:2407.19446 (v1), https://arxiv.org/abs/2407.19446v1. Original paper copyright (c) 2025
+   arXiv:2407.19446 (v2), https://arxiv.org/abs/2407.19446v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,10 +14,10 @@ public import PaperLib.Analysis.Matrix.OperatorNormSchur
 public import Papers.arxiv_2407_19446.Basic
 
 /-!
-# Appendix A.1 Deterministic Helper Lemmas (`arXiv:2407.19446v1`)
+# Appendix A.1 Deterministic Helper Lemmas (`arXiv:2407.19446v2`)
 
 Deterministic linear-algebraic and mask bounds from Appendix A.1 of Wang & Wei
-(`arXiv:2407.19446v1`): sparse matrix Schur spectral-norm bound,
+(`arXiv:2407.19446v2`): sparse matrix Schur spectral-norm bound,
 row and Frobenius bounds for $\mathcal{H}_\Omega(AB^{\mathsf{T}})C$,
 Frobenius inner-product bound, and sparsity-mask Frobenius outer-product
 bound.
@@ -32,7 +32,7 @@ bound.
 
 ## Source correspondence
 
-Compiled source `main.tex` (`arXiv:2407.19446v1`):
+Compiled source `main.tex` (`arXiv:2407.19446v2`):
 * Appendix A.1.
 
 ## Formalization Notes

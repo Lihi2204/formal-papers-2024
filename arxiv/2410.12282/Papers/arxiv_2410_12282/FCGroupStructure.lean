@@ -26,7 +26,7 @@ import TauCeti.Topology.Instances.Matrix
 # Structure Theorem for Compact Lie FC Groups
 
 Self-contained formalization of the structure theorem for compact finite-dimensional real Lie
-FC groups in Section 4 (`\label{StrLieFC}`, lines 405–422) of Garge and Sharma
+FC groups in Section 4 (Theorem 4.2, lines 405–422) of Garge and Sharma
 (`arXiv:2410.12282`), proved under standard Lean axioms via central 2-cocycle averaging, together
 with the structural analysis of the maximal-torus normalizer `N_{SU(n)}(T)` refuting the
 Section 4 claim (`main.tex:371`) that `N_{SU(n)}(T)` is an FC group for `n > 1`:
@@ -65,7 +65,7 @@ Section 4 claim (`main.tex:371`) that `N_{SU(n)}(T)` is an FC group for `n > 1`:
 
 * `main.tex` (`arXiv:2410.12282`):
   * Section 4, line 371: `not_isFCGroup_normalizer_specialUnitaryMaximalTorus`.
-  * Section 4, lines 405–422 (`\label{StrLieFC}`): `exists_compact_lie_fc_structure` and
+  * Section 4, lines 405–422 (Theorem 4.2): `exists_compact_lie_fc_structure` and
     supporting lemmas `isFiniteDimRealLieGroup_connectedComponentOfOne`,
     `connectedComponentOfOne_le_center_of_isFCGroup`,
     `nonempty_continuousMulEquiv_compactTorus_of_isFCGroup`, and

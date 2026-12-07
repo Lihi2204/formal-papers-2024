@@ -15,10 +15,10 @@ public import Papers.arxiv_2412_15142.IMEXDefs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Concrete Optimal IMEX Two-Derivative General Linear Methods (Section 5.2)
+# Concrete Optimal IMEX Two-Derivative General Linear Methods (Section 5.1)
 
 Formalization of all concrete second- and third-order optimal IMEX two-derivative general linear
-methods from Section 5.2 of `arXiv:2412.15142v1` under standard
+methods from Section 5.1 of `arXiv:2412.15142v1` under standard
 Lean axioms.
 
 ## Main declarations
@@ -33,13 +33,13 @@ Lean axioms.
 
 ## Source correspondence
 
-- `SSP_MDRKreview.tex` (`arXiv:2412.15142v1`, Section 5.2):
-  - `glm1s3s2p`, `glm2s3s2pPrinted` / `glm2s3s2pRepaired` (`\eqref{GLM2s2k2p}`),
-    `glmFamily` (`\eqref{GLM2sKk2p}`), and `glm3s5s3p`.
+- `SSP_MDRKreview.tex` (`arXiv:2412.15142v1`, Section 5.1):
+  - `glm1s3s2p`, `glm2s3s2pPrinted` / `glm2s3s2pRepaired` (Eq. (44)),
+    `glmFamily` (Eq. (45)), and `glm3s5s3p`.
 
 ## Formalization Notes
 
-- In `\eqref{GLM2s2k2p}`, $u^n$ and $u^{n-1}$ are swapped between stages 1 and 3, and
+- In Eq. (44), $u^n$ and $u^{n-1}$ are swapped between stages 1 and 3, and
   $\dot{F}_{\mathrm{im}}(y^{(i)})$ is printed for $\dot{F}_{\mathrm{im}}(y^{(3)})$.
 - The 3rd-order method (`glm3s5s3p`) is referred to in the prose as "two-step" while having
   $k = 3$ prior-step columns in $R$ and $\Gamma$, and its matrix display (`SSP_MDRKreview.tex`,
@@ -739,9 +739,9 @@ theorem glm2s3s2pRepaired_isOrderTwo : glm2s3s2pRepaired.IsOrderTwo := by
   · nlinarith [sq glm2_t]
   · nlinarith [sq glm2_t]
 
-/-! #### `(k ≥ 3)`-Step 2-Stage 2nd-Order GLM Family (`\eqref{GLM2sKk2p}`, lines 1431–1442) -/
+/-! #### `(k ≥ 3)`-Step 2-Stage 2nd-Order GLM Family (Eq. (45), lines 1431–1442) -/
 
-/-- Family of `k`-step 2-stage 2nd-order IMEX-GLMs for `k ≥ 3` (`\eqref{GLM2sKk2p}`, lines
+/-- Family of `k`-step 2-stage 2nd-order IMEX-GLMs for `k ≥ 3` (Eq. (45), lines
 1431–1442) with `r = (k - 2) / (k - 1)`. -/
 noncomputable def glmFamily (k : ℕ) (_hk : 3 ≤ k) : IMEXGLMMethod k 2 where
   r := ((k : ℝ) - 2) / ((k : ℝ) - 1)

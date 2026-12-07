@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Athreya, Frank den Hollander, Adrian
-   Röllin, "The Moran model with random resampling rates", arXiv:2402.01333 (v1),
+   Röllin, "The Moran model with random resampling rates", arXiv:2402.01333 (v2),
    https://arxiv.org/abs/2402.01333, DOI: https://doi.org/10.1214/25-aap2159. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Exponential.Basic
 # Main Theorem Counterexamples: Off-Manifold Initial Condition and SDE Factor of Two
 
 This module formalizes two genuine-carrier counterexamples refuting the literal formulation of
-Theorem 1.2 (eq. (1.13)) in *The Moran model with random resampling rates* (`arXiv:2402.01333v1`)
+Theorem 1.2 (eq. (1.13)) in *The Moran model with random resampling rates* (`arXiv:2402.01333v2`)
 under standard Lean axioms (`main.tex`, lines 383–398; `\label{dzerotarget}`):
 1. Meyer–Zheng pseudopath first moment `s₀` and centered second moment `D / (2 * (2 * D + 1))`
    at `s₀ = 1 / 2`, distinguishing Fisher–Wright limits with distinct `s₀` or `D` vs `D / 2`.
@@ -527,7 +527,7 @@ private lemma diffusionConst_ce1 : diffusionConst ce1PMF ceRate = 4 / 3 := by
     rw [h0, h1, hr0, hr1]; norm_num
   rw [diffusionConst_def, hinv]; norm_num
 
-/-- **Counterexample 1 to `arXiv:2402.01333v1` Theorem 1.2 eq. (1.13) (off-manifold `S(0)`)**:
+/-- **Counterexample 1 to `arXiv:2402.01333v2` Theorem 1.2 eq. (1.13) (off-manifold `S(0)`)**:
 for `μ = (1/2) δ₁ + (1/2) δ₂` (`D = 4 / 3`) and deterministic initial configurations
 `σ₀ R N i := decide (R i = 1)`, `configSubprob N R (σ₀ R N)` converges almost surely to
 `ν = (1/2) δ₁` with total mass `ν(ℝ₊) = 1 / 2`, whereas `effectiveInitMass μ r ν.1 = 2 / 3 ≠ 1 / 2`,
@@ -676,7 +676,7 @@ private lemma even_filter_card_div_tendsto :
   exact (habs.trans (one_div_le_one_div_of_le (by positivity)
     (by exact_mod_cast Nat.add_le_add_right (le_of_max_le_left hN) 1))).trans_lt hN₀
 
-/-- **Counterexample 2 to `arXiv:2402.01333v1` Theorem 1.2 eq. (1.13) (SDE factor of 2)**:
+/-- **Counterexample 2 to `arXiv:2402.01333v2` Theorem 1.2 eq. (1.13) (SDE factor of 2)**:
 for `r_k = k + 1`, `μ = δ₀` (`AssumptionOne μ r`, `D = 1`), and alternating initial configurations
 `σ₀ N i := decide (i.val % 2 = 0)` converging on-manifold to
 `ν = (1 / 2) • rateLawFiniteMeasure μ r` (`ν(ℝ₊) = 1 / 2 = effectiveInitMass μ r ν.1`):

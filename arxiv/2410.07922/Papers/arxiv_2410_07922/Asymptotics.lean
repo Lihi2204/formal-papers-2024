@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. R. Mane, "Solutions for $k$-generalized
-   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v1),
-   https://arxiv.org/abs/2410.07922v1. Original paper copyright (c) 2025 the author(s), licensed
+   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v4),
+   https://arxiv.org/abs/2410.07922v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Asymptotic Analysis and Dresden–Du Rounding for $k$-Generalized Fibonacci Numbers
 
-Formalization of Section 5 of S. R. Mane (`arXiv:2410.07922v1`):
+Formalization of Section 5 of S. R. Mane (`arXiv:2410.07922v4`):
 * Principal term `principalTerm` (eq. (5.1)) and `principalTerm_eq_add_one`.
 * Dilworth–Mane Corollary 4 (`asympDelta`, `asympKappa`, `asympThreshold`, `asympThreshold_eq`,
   eqs. (5.2)–(5.5)) and relative bound `abs_fibSeq_sub_principalTerm_lt` /
@@ -136,7 +136,7 @@ end PrincipalTerm
 
 section AsymptoticBounds
 
-/-- Relative error decay parameter $\delta$ (eq. (5.4) of `arXiv:2410.07922v1`). -/
+/-- Relative error decay parameter $\delta$ (eq. (5.4) of `arXiv:2410.07922v4`). -/
 @[expose] noncomputable def asympDelta (k : ℕ) : ℝ :=
   ((k : ℝ) + 1) ^ (-(1 / (k : ℝ))) * (1 + 1 / ((2 : ℝ) ^ (((k : ℝ) + 1) / (k : ℝ)) * (k : ℝ)) -
     Real.sqrt (1 + 1 / ((2 : ℝ) ^ (2 * ((k : ℝ) + 1) / (k : ℝ)) * (k : ℝ) ^ 2) +
@@ -237,13 +237,13 @@ theorem asympKappa_eq {k : ℕ} (hk : 2 ≤ k) :
 
 /-- Explicit threshold formula
 $N(k, \varepsilon) = k + \frac{\ln(\varepsilon / (k - 1))}{\ln((k + 1) / (2k))}$
-for $k \ge 2$ (eq. (5.5) of `arXiv:2410.07922v1`). -/
+for $k \ge 2$ (eq. (5.5) of `arXiv:2410.07922v4`). -/
 theorem asympThreshold_eq {k : ℕ} (hk : 2 ≤ k) (ε : ℝ) :
     asympThreshold k ε =
       (k : ℝ) + Real.log (ε / ((k : ℝ) - 1)) / Real.log (((k : ℝ) + 1) / (2 * (k : ℝ))) := by
   rw [asympThreshold_def, asympKappa_eq hk]
 
-/-- Limit $\lim_{k \to \infty} \delta(k) = 0$ (Section 5 of `arXiv:2410.07922v1`). -/
+/-- Limit $\lim_{k \to \infty} \delta(k) = 0$ (Section 5 of `arXiv:2410.07922v4`). -/
 theorem tendsto_asympDelta_zero : Tendsto asympDelta atTop (nhds 0) := by
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
     (tendsto_one_div_atTop_nhds_zero_nat : Tendsto (fun k : ℕ ↦ 1 / (k : ℝ)) atTop (nhds 0))
@@ -454,7 +454,7 @@ theorem norm_sum_secondary_lt {k : ℕ} (hk : 2 ≤ k) {ε : ℝ} (hε : 0 < ε)
       exact hdiff_lt.trans (lt_mul_of_one_lt_left hpt_pos hε1)
 
 /-- Dilworth–Mane Corollary 4 relative asymptotic error bound (eqs. (5.2)–(5.5) of
-`arXiv:2410.07922v1`): $|F_k(n) - P_k(n)| < \varepsilon |P_k(n)|$ for $n \ge N(k, \varepsilon)$. -/
+`arXiv:2410.07922v4`): $|F_k(n) - P_k(n)| < \varepsilon |P_k(n)|$ for $n \ge N(k, \varepsilon)$. -/
 theorem abs_fibSeq_sub_principalTerm_lt {k : ℕ} (hk : 2 ≤ k) {ε : ℝ} (hε : 0 < ε) {n : ℕ}
     (hn : asympThreshold k ε ≤ (n : ℝ)) :
     |fibSeq k ℝ n - principalTerm k n| < ε * |principalTerm k n| := by
@@ -462,7 +462,7 @@ theorem abs_fibSeq_sub_principalTerm_lt {k : ℕ} (hk : 2 ≤ k) {ε : ℝ} (hε
 
 /-- Ratio limit $\lim_{n \to \infty} \frac{F_k(n)}{\zeta_0^n} =
 \frac{\zeta_0 - 1}{(k + 1)\zeta_0 - 2k} \, \zeta_0^{-(k - 1)}$ for every $k \ge 2$
-(Section 5 of `arXiv:2410.07922v1`). -/
+(Section 5 of `arXiv:2410.07922v4`). -/
 theorem tendsto_fibSeq_div_principalRoot_pow {k : ℕ} (hk : 2 ≤ k) :
     Tendsto (fun n : ℕ ↦ fibSeq k ℝ n / principalRoot k ^ n) atTop
       (nhds (((principalRoot k - 1) / ((k + 1 : ℝ) * principalRoot k - 2 * k)) *

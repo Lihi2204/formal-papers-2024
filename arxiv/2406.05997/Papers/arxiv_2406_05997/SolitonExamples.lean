@@ -311,7 +311,8 @@ theorem example_7_2_catenoid_mode_strains (k : ℝ) :
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)).mp hbase
 
 /-- **Example 7.2 (concrete 3D catenoid infinite strain family)**: the catenoid `catenoidPatch`
-admits infinitely many distinct $C^2$ zero-shear zero-twist compatible strains on `Set.univ`. -/
+admits infinitely many `ℝ`-linearly independent $C^2$ zero-shear zero-twist compatible strains on
+`Set.univ`. -/
 theorem example_7_2_catenoid_infinite_strains :
     HasInfinitelyManyZeroShearCompatibleStrainsOn
       (metricA1 catenoidPatch) (metricA2 catenoidPatch)
@@ -319,17 +320,19 @@ theorem example_7_2_catenoid_infinite_strains :
   have he2 : ContDiffOn ℝ 2 (fun x ↦ Real.exp (-2 * catenoidConformalFactor x)) Set.univ :=
     (Real.contDiff_exp.comp (contDiff_const.mul contDiff_catenoidConformalFactor)).contDiffOn.of_le
       le_top
-  refine hasInfinitelyManyZeroShearCompatibleStrainsOn_of_family
-    catenoidSymmetryMode catenoidSymmetryMode
-    (fun k x ↦ catenoidSymmetryMode k x * Real.exp (-2 * catenoidConformalFactor x))
-    (fun k x ↦ -(catenoidSymmetryMode k x * Real.exp (-2 * catenoidConformalFactor x)))
-    (fun k ↦ (contDiff_catenoidSymmetryMode k).contDiffOn.of_le le_top)
-    (fun k ↦ (contDiff_catenoidSymmetryMode k).contDiffOn.of_le le_top)
-    (fun k ↦ ((contDiff_catenoidSymmetryMode k).contDiffOn.of_le le_top).mul he2)
-    (fun k ↦ (((contDiff_catenoidSymmetryMode k).contDiffOn.of_le le_top).mul he2).neg)
-    example_7_2_catenoid_mode_strains (mem_univ (0 : ℝ²)) ?_
-  intro k₁ k₂ hk
-  simpa [catenoidSymmetryMode_apply] using hk
+  exact hasInfinitelyManyZeroShearCompatibleStrainsOn_of_family
+    (fun n : ℕ ↦ catenoidSymmetryMode (n : ℝ))
+    (fun n : ℕ ↦ catenoidSymmetryMode (n : ℝ))
+    (fun n : ℕ ↦ fun x ↦
+      catenoidSymmetryMode (n : ℝ) x * Real.exp (-2 * catenoidConformalFactor x))
+    (fun n : ℕ ↦ fun x ↦
+      -(catenoidSymmetryMode (n : ℝ) x * Real.exp (-2 * catenoidConformalFactor x)))
+    (fun n ↦ (contDiff_catenoidSymmetryMode (n : ℝ)).contDiffOn.of_le le_top)
+    (fun n ↦ (contDiff_catenoidSymmetryMode (n : ℝ)).contDiffOn.of_le le_top)
+    (fun n ↦ ((contDiff_catenoidSymmetryMode (n : ℝ)).contDiffOn.of_le le_top).mul he2)
+    (fun n ↦ (((contDiff_catenoidSymmetryMode (n : ℝ)).contDiffOn.of_le le_top).mul he2).neg)
+    (fun n ↦ example_7_2_catenoid_mode_strains (n : ℝ))
+    linearIndependent_catenoidSymmetryMode
 
 end Example72Minimal
 
@@ -534,13 +537,13 @@ theorem example_7_3_cmcCylinder_mode_strains {cH : ℝ} (hcH : cH ≠ 0) (k : �
     (fun x _ ↦ by rw [Real.sinh_zero, mul_zero]; rfl)).mp hbase
 
 /-- **Example 7.3 (concrete 3D CMC cylinder infinite strain family)**: for every
-$\mathcal{H} \neq 0$, `cmcCylinderPatch cH` admits infinitely many distinct $C^2$ zero-shear
-zero-twist compatible strains on `Set.univ`. -/
+$\mathcal{H} \neq 0$, `cmcCylinderPatch cH` admits infinitely many `ℝ`-linearly independent $C^2$
+zero-shear zero-twist compatible strains on `Set.univ`. -/
 theorem example_7_3_cmcCylinder_infinite_strains {cH : ℝ} (hcH : cH ≠ 0) :
     HasInfinitelyManyZeroShearCompatibleStrainsOn
       (metricA1 (cmcCylinderPatch cH)) (metricA2 (cmcCylinderPatch cH))
-      (principalCurv1 (cmcCylinderPatch cH)) (principalCurv2 (cmcCylinderPatch cH)) Set.univ := by
-  refine hasInfinitelyManyZeroShearCompatibleStrainsOn_of_family
+      (principalCurv1 (cmcCylinderPatch cH)) (principalCurv2 (cmcCylinderPatch cH)) Set.univ :=
+  hasInfinitelyManyZeroShearCompatibleStrainsOn_of_family
     (fun n : ℕ ↦ cmcCylinderSymmetryMode cH (n : ℝ))
     (fun n : ℕ ↦ cmcCylinderSymmetryMode cH (n : ℝ))
     (fun n : ℕ ↦ fun x ↦ 2 * cH * cmcCylinderSymmetryMode cH (n : ℝ) x)
@@ -551,14 +554,7 @@ theorem example_7_3_cmcCylinder_infinite_strains {cH : ℝ} (hcH : cH ≠ 0) :
       ((contDiff_cmcCylinderSymmetryMode cH (n : ℝ)).contDiffOn.of_le le_top))
     (fun _ ↦ contDiffOn_const)
     (fun n ↦ example_7_3_cmcCylinder_mode_strains hcH (n : ℝ))
-    (mem_univ (WithLp.toLp 2 ![0, 1])) ?_
-  have hmono : StrictMono (fun n : ℕ ↦ cmcCylinderSymmetryMode cH (n : ℝ)
-      (WithLp.toLp 2 ![0, 1])) := fun m n hmn ↦ by
-    dsimp only
-    simp only [cmcCylinderSymmetryMode_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one, mul_zero, mul_one, Real.cos_zero]
-    exact strictMonoOn_cosh_nonneg (Nat.cast_nonneg m) (Nat.cast_nonneg n) (Nat.cast_lt.mpr hmn)
-  exact hmono.injective
+    (linearIndependent_cmcCylinderSymmetryMode cH)
 
 end Example73CMC
 
@@ -840,8 +836,8 @@ theorem example_7_4_pseudosphere_mode_strains {ρ : ℝ} (hρ : 0 < ρ) (θ : �
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)).mp hbase
 
 /-- **Example 7.4 (concrete 3D Beltrami pseudosphere infinite strain family)**: for every
-$\rho > 0$, `pseudospherePatch ρ` admits infinitely many distinct $C^2$ zero-shear zero-twist
-compatible strains on `pseudosphereDomain`. -/
+$\rho > 0$, `pseudospherePatch ρ` admits infinitely many `ℝ`-linearly independent $C^2$ zero-shear
+zero-twist compatible strains on `pseudosphereDomain`. -/
 theorem example_7_4_pseudosphere_infinite_strains {ρ : ℝ} (hρ : 0 < ρ) :
     HasInfinitelyManyZeroShearCompatibleStrainsOn
       (metricA1 (pseudospherePatch ρ)) (metricA2 (pseudospherePatch ρ))
@@ -863,9 +859,6 @@ theorem example_7_4_pseudosphere_infinite_strains {ρ : ℝ} (hρ : 0 < ρ) :
       (fun x ↦ Real.cos (pseudosphereAngle ρ x) / Real.sin (pseudosphereAngle ρ x))
       pseudosphereDomain :=
     hcos2.div hsin2 fun x hx ↦ (pseudosphere_cos_sin_pos hρ hx).2.ne'
-  let x₀ : ℝ² := WithLp.toLp 2 ![ρ, 0]
-  have hx₀ : x₀ ∈ pseudosphereDomain := by
-    simpa only [mem_pseudosphereDomain_iff, x₀, Matrix.cons_val_zero] using hρ
   refine hasInfinitelyManyZeroShearCompatibleStrainsOn_of_family
     (fun n : ℕ ↦ fun x ↦ -pseudosphereSymmetryMode ρ (n : ℝ) x * Real.tan (pseudosphereAngle ρ x))
     (fun n : ℕ ↦ fun x ↦ pseudosphereSymmetryMode ρ (n : ℝ) x *
@@ -876,36 +869,23 @@ theorem example_7_4_pseudosphere_infinite_strains {ρ : ℝ} (hρ : 0 < ρ) :
     (fun n ↦ ((contDiff_pseudosphereSymmetryMode ρ (n : ℝ)).contDiffOn.of_le le_top).mul hcot2)
     (fun n ↦ ((contDiff_pseudosphereSymmetryMode ρ (n : ℝ)).contDiffOn.of_le le_top).div_const ρ)
     (fun n ↦ ((contDiff_pseudosphereSymmetryMode ρ (n : ℝ)).contDiffOn.of_le le_top).div_const ρ)
-    (fun n ↦ example_7_4_pseudosphere_mode_strains hρ (n : ℝ)) hx₀ ?_
-  have htan0 : Real.tan (pseudosphereAngle ρ x₀) ≠ 0 := by
-    rw [Real.tan_eq_sin_div_cos]
-    exact div_ne_zero (pseudosphere_cos_sin_pos hρ hx₀).2.ne'
-      (pseudosphere_cos_sin_pos hρ hx₀).1.ne'
-  have heval : ∀ n : ℕ, pseudosphereSymmetryMode ρ (n : ℝ) x₀ =
-      (Real.cosh (n : ℝ) - Real.tanh 1) * Real.exp (Real.cosh (n : ℝ)) := fun n ↦ by
-    simp only [pseudosphereSymmetryMode_apply, x₀, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one, div_self hρ.ne', zero_mul, add_zero,
-      mul_div_cancel_left₀ _ hρ.ne']
-  have hmono : StrictMono (fun n : ℕ ↦ pseudosphereSymmetryMode ρ (n : ℝ) x₀) := by
-    intro m n hmn
-    dsimp only
-    rw [heval m, heval n]
-    have hcm_lt : Real.cosh (m : ℝ) < Real.cosh (n : ℝ) :=
-      strictMonoOn_cosh_nonneg (Nat.cast_nonneg m) (Nat.cast_nonneg n) (Nat.cast_lt.mpr hmn)
-    have h1_le : 1 ≤ Real.cosh (m : ℝ) := by
-      nlinarith [Real.cosh_sq (m : ℝ), sq_nonneg (Real.sinh (m : ℝ)), Real.cosh_pos (m : ℝ)]
-    have ht1 : Real.tanh 1 < 1 := by
-      rw [Real.tanh_eq_sinh_div_cosh, div_lt_one (Real.cosh_pos 1)]
-      have hdiff : Real.cosh 1 - Real.sinh 1 = Real.exp (-1) := by
-        rw [Real.cosh_eq, Real.sinh_eq]; ring
-      linarith [Real.exp_pos (-1 : ℝ)]
-    exact mul_lt_mul'' (by linarith) (Real.exp_lt_exp.mpr hcm_lt)
-      (by linarith) (Real.exp_pos _).le
-  intro m n hmn
-  dsimp only at hmn
-  have hneg : -pseudosphereSymmetryMode ρ (m : ℝ) x₀ = -pseudosphereSymmetryMode ρ (n : ℝ) x₀ :=
-    mul_right_cancel₀ htan0 hmn
-  exact hmono.injective (neg_inj.mp hneg)
+    (fun n ↦ example_7_4_pseudosphere_mode_strains hρ (n : ℝ)) ?_
+  rw [linearIndependent_iff']
+  intro s c hc
+  refine (linearIndependent_iff'.mp (linearIndependent_pseudosphereSymmetryMode hρ)) s c ?_
+  ext x
+  have htanx : -Real.tan (pseudosphereAngle ρ x.1) ≠ 0 := by
+    rw [neg_ne_zero, Real.tan_eq_sin_div_cos]
+    exact div_ne_zero (pseudosphere_cos_sin_pos hρ x.2).2.ne'
+      (pseudosphere_cos_sin_pos hρ x.2).1.ne'
+  have hx := congr_fun hc x
+  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hx ⊢
+  have hfac : -Real.tan (pseudosphereAngle ρ x.1) *
+      (∑ n ∈ s, c n * pseudosphereSymmetryMode ρ (n : ℝ) x.1) = 0 := by
+    rw [Finset.mul_sum]
+    refine Eq.trans ?_ hx
+    refine Finset.sum_congr rfl fun n _ ↦ by ring
+  exact (mul_eq_zero.mp hfac).resolve_left htanx
 
 end Example74Pseudospherical
 

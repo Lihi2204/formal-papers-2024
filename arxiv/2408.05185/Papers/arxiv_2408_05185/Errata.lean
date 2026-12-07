@@ -70,7 +70,7 @@ All four items correspond to mathematical discrepancies in `arXiv:2408.05185v1` 
 standing assumptions, witnessed on physical `PowerGrid` instances below.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators Matrix NNReal RealInnerProductSpace
@@ -129,16 +129,14 @@ def printedFlawedFlowVar {N M : ℕ} (G : PowerGrid N M) (σSq : Fin N → ℝ)
 theorem printedFlawedFlowVar_def {N M : ℕ} (G : PowerGrid N M) (σSq : Fin N → ℝ)
     (σOmegaSq : ℝ) (j : Fin M) :
     printedFlawedFlowVar G σSq σOmegaSq j =
-      ∑ i, (G.ptdf i j) ^ 2 * (σSq i + (G.participation i) ^ 2 * σOmegaSq) :=
-  rfl
+      ∑ i, (G.ptdf i j) ^ 2 * (σSq i + (G.participation i) ^ 2 * σOmegaSq) := by rfl
 
 /-- Evaluation formula for `printedFlawedFlowVar`. -/
 @[simp, grind =]
 theorem printedFlawedFlowVar_apply {N M : ℕ} (G : PowerGrid N M) (σSq : Fin N → ℝ)
     (σOmegaSq : ℝ) (j : Fin M) :
     printedFlawedFlowVar G σSq σOmegaSq j =
-      ∑ i, (G.ptdf i j) ^ 2 * (σSq i + (G.participation i) ^ 2 * σOmegaSq) :=
-  rfl
+      ∑ i, (G.ptdf i j) ^ 2 * (σSq i + (G.participation i) ^ 2 * σOmegaSq) := by rfl
 
 private lemma twoBusGrid_literalCCLineFlow_eq (x lHat : Fin 2 → ℝ)
     (ω : EuclideanSpace ℝ (Fin 2)) :
@@ -268,8 +266,7 @@ theorem paperUnshiftedCCScreenedSet_def {N M : ℕ} (G : PowerGrid N M)
             (ProbabilityTheory.gaussianReal 0 1).quantile (1 - εx) ≤ r i) ∧
           (∑ i, x i - ∑ i, lHat i = 0) ∧
           (∀ k ≠ j, |G.lineFlow x lHat k| ≤ G.ccEffectiveFlowLimit S_cov εf k) ∧
-          G.flowLimit j ≤ |G.lineFlow x lHat j|) :=
-  rfl
+          G.flowLimit j ≤ |G.lineFlow x lHat j|) := by rfl
 
 /-- Membership characterization for `PowerGrid.paperUnshiftedCCScreenedSet`. -/
 @[simp, grind =]
@@ -311,8 +308,7 @@ theorem ccRealActiveSetErrata_def {N M : ℕ} (G : PowerGrid N M)
           (P.real {ω' | -G.flowLimit j ≤
             G.lineFlow (G.recourseDispatch ux.2 (ω ω')) (lHat - ω ω') j} = 1 - εf ∨
           P.real {ω' | G.lineFlow (G.recourseDispatch ux.2 (ω ω')) (lHat - ω ω') j ≤
-            G.flowLimit j} = 1 - εf)) :=
-  rfl
+            G.flowLimit j} = 1 - εf)) := by rfl
 
 /-- Membership characterization for `PowerGrid.ccRealActiveSetErrata`. -/
 @[simp, grind =]
@@ -584,15 +580,15 @@ def literalPrintedDetFeasible (lHat : Fin N → ℝ) : Set ((Fin N → ℝ) × (
 /-- Definitional expansion of `PowerGrid.literalPrintedDetFeasible`. -/
 theorem literalPrintedDetFeasible_def (lHat : Fin N → ℝ) :
     G.literalPrintedDetFeasible lHat = {ux ∈ G.singleStepDetBaseFeasible lHat |
-      ∀ j, G.flowLimit j ≤ G.lineFlow ux.2 lHat j ∧ G.lineFlow ux.2 lHat j ≤ G.flowLimit j} :=
+      ∀ j, G.flowLimit j ≤ G.lineFlow ux.2 lHat j ∧ G.lineFlow ux.2 lHat j ≤ G.flowLimit j} := by
   rfl
 
 /-- Membership characterization for `PowerGrid.literalPrintedDetFeasible`. -/
 @[simp, grind =]
 theorem mem_literalPrintedDetFeasible_iff {lHat : Fin N → ℝ} {ux : (Fin N → ℝ) × (Fin N → ℝ)} :
     ux ∈ G.literalPrintedDetFeasible lHat ↔ ux ∈ G.singleStepDetBaseFeasible lHat ∧
-      ∀ j, G.flowLimit j ≤ G.lineFlow ux.2 lHat j ∧ G.lineFlow ux.2 lHat j ≤ G.flowLimit j :=
-  Iff.rfl
+      ∀ j, G.flowLimit j ≤ G.lineFlow ux.2 lHat j ∧ G.lineFlow ux.2 lHat j ≤ G.flowLimit j := by
+  rfl
 
 /-- Robust UC feasible set using the literal printed positive lower flow bound
 `G.flowLimit j ≤ G.lineFlow (G.recourseDispatch ux.2 ω) (lHat - ω) j` in place of
@@ -608,7 +604,7 @@ theorem literalPrintedRobustFeasible_def (β₁ β₂ lHat : Fin N → ℝ) :
     G.literalPrintedRobustFeasible β₁ β₂ lHat =
       {ux ∈ G.robustBaseFeasible β₁ β₂ lHat | ∀ ω ∈ boxUncertaintySet β₁ β₂ lHat, ∀ j,
         G.flowLimit j ≤ G.lineFlow (G.recourseDispatch ux.2 ω) (lHat - ω) j ∧
-          G.lineFlow (G.recourseDispatch ux.2 ω) (lHat - ω) j ≤ G.flowLimit j} :=
+          G.lineFlow (G.recourseDispatch ux.2 ω) (lHat - ω) j ≤ G.flowLimit j} := by
   rfl
 
 /-- Membership characterization for `PowerGrid.literalPrintedRobustFeasible`. -/
@@ -618,8 +614,8 @@ theorem mem_literalPrintedRobustFeasible_iff {β₁ β₂ lHat : Fin N → ℝ}
     ux ∈ G.literalPrintedRobustFeasible β₁ β₂ lHat ↔
       ux ∈ G.robustBaseFeasible β₁ β₂ lHat ∧ ∀ ω ∈ boxUncertaintySet β₁ β₂ lHat, ∀ j,
         G.flowLimit j ≤ G.lineFlow (G.recourseDispatch ux.2 ω) (lHat - ω) j ∧
-          G.lineFlow (G.recourseDispatch ux.2 ω) (lHat - ω) j ≤ G.flowLimit j :=
-  Iff.rfl
+          G.lineFlow (G.recourseDispatch ux.2 ω) (lHat - ω) j ≤ G.flowLimit j := by
+  rfl
 
 end PowerGrid
 
@@ -640,8 +636,9 @@ theorem literal_lower_flow_bound_counterexample :
         twoBusGrid.robustFeasible twoBusBetaLo twoBusBetaHi twoBusForecast ∧
       (![1, 1], ![5, 5]) ∉
         twoBusGrid.literalPrintedRobustFeasible twoBusBetaLo twoBusBetaHi twoBusForecast := by
-  refine ⟨inferInstance, twoBus_detOptimal_witness.1.1, ?_,
-    twoBus_robustFeasible_witness.2.2.2, ?_⟩
+  refine ⟨inferInstance,
+    ((PowerGrid.IsSingleStepDetOptimal_def twoBusGrid twoBusForecast (![1, 1], ![2, 8])).mp
+      twoBus_detOptimal_witness.1).1, ?_, twoBus_robustFeasible_witness.2.2.2, ?_⟩
   · rw [PowerGrid.mem_literalPrintedDetFeasible_iff]
     rintro ⟨_, hflow⟩
     have h0 := (hflow 0).1

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikola B. Kovachki, Samuel Lanthaler,
-   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v1),
+   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v2),
    https://arxiv.org/abs/2405.15992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ public import TauCeti.Analysis.Normed.Lp.Basic
 public import TauCeti.Probability.Independence.InfinitePi
 
 /-!
-# Infinite-Dimensional Gaussian Measure on $\ell^2(\mathbb{N}, \mathbb{R})$ (`arXiv:2405.15992v1`)
+# Infinite-Dimensional Gaussian Measure on $\ell^2(\mathbb{N}, \mathbb{R})$ (`arXiv:2405.15992v2`)
 
 This module constructs a genuine non-degenerate centered Gaussian probability measure on the
 infinite-dimensional separable Hilbert space $\ell^2(\mathbb{N}, \mathbb{R})$ with algebraic
@@ -70,7 +70,7 @@ systems in Appendix D (`lemma:embed_ck_gaussian`, `paper.tex` lines 1446–1480)
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2405.15992v1`):
+* `paper.tex` (`arXiv:2405.15992v2`):
   - Section 2.3.2 (lines 400–425): Theorem 2.12 (`thm:ol-gaussian`).
   - Appendix D (lines 1446–1505): Lemma D.1 (`lemma:embed_ck_gaussian`) and Theorem D.2
     (`thm:lp-gauss`).

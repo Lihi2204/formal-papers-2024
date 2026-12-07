@@ -59,7 +59,7 @@ Hermite polynomials.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.00278v1`), Section 2 (`\label{as:semigroup_decay}`), Appendix A
+* `main.tex` (`arXiv:2410.00278v2`), Section 2 (`\label{as:semigroup_decay}`), Appendix A
   (`\label{as:semigroup_decay_L4}`, `\label{lemma:regularity_asym_var}`), and Appendix C.1
   (`\label{appendix:weight_num_ill}`).
 -/

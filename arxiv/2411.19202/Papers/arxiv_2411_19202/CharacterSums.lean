@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the character sum definitions and bounds from Section 2 of Sam Adriaensen
 and Zsuzsa Weiner, *"Points below a parabola in affine planes of prime order"*
-(arXiv:2411.19202v1), under standard Lean axioms:
+(arXiv:2411.19202v2), under standard Lean axioms:
 
 - Canonical integer representative `nu`, sets `nonZeroSquares` and `nonSquares`, and real-valued
   quadratic characters `quadChar` and `quadCharInt` on `ZMod p` and `ℤ`.

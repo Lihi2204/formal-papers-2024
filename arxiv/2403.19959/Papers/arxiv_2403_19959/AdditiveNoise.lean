@@ -12,7 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2403_19959.Defs
-public import Papers.arxiv_2403_19959.SpaceTimeIto
+public import Papers.arxiv_2403_19959.GaussianSDE
 public import Papers.arxiv_2403_19959.TravelingWaves
 
 import PaperLib.Probability.StochasticCalculus.ItoIntegral.Elementary
@@ -24,6 +24,8 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2403_19959.ItoChainRule
+import Papers.arxiv_2403_19959.SpaceTimeIto
 
 /-!
 # Additive-Noise Stochastic KdV–Burgers Reduction
@@ -73,13 +75,12 @@ second-order Langevin SDEs on canonical `ProbabilityTheory.IsItoProcess` and
 ## Source correspondence
 
 * `main.tex` (`arXiv:2403.19959v1`, Sections 1 and 3):
-  equation `\eqref{eq1_10}` (lines 130–136), `\label{thm1}` part (2) (`\eqref{eq010}`,
-  `\eqref{SDE2_2}`, lines 332–352), and proof steps `\eqref{du}`, `\eqref{dL}`, `\eqref{eqninter}`
-  (lines 383–464).
+  Eq. (1.2) (lines 130–136), Lemma 3 part (2) (Eq. (3.3), Eq. (3.4), lines 332–352), and proof
+  steps Eqs. (3.6), (3.7), and (3.10) (lines 383–464).
 
 ## Formalization Notes
 
-* Initial-time notation on `[t₀, T]` in `\eqref{eq1_10}` (line 135) and `\eqref{eq010}` (line 340)
+* Initial-time notation on `[t₀, T]` in Eq. (1.2) (line 135) and Eq. (3.3) (line 340)
   writes `u(0, z) = \phi(z)` and `V(0, x) = \phi(x)` while solving on `[t₀, T]` with `Z_{t₀} = z`
   and `R(t₀) = 1`; the consistent initial condition at `t = t₀` is `V(t₀, x) = \phi(x)`
   (witnessed by `expBurgersWave_initial_time_shift_ne` and
@@ -100,6 +101,7 @@ open scoped NNReal ENNReal Topology
 section DampingFactor
 
 /-- Exponential damping factor `R(t) = exp(∫_{t₀}^t γ(s) ds)`. -/
+@[nolint defsWithUnderscore]
 def dampingFactor (γ : ℝ → ℝ) (t₀ t : ℝ) : ℝ :=
   Real.exp (∫ s in t₀..t, γ s)
 
@@ -148,6 +150,7 @@ theorem contDiff_dampingFactor {γ : ℝ → ℝ} (hγ : Continuous γ) (t₀ : 
   exact (hγ.mul hR_c).congr fun t ↦ (deriv_dampingFactor hγ t₀ t).symm
 
 /-- Scaled Burgers coefficient `B(t) = β(t) * R(t)` with `R(t) = dampingFactor γ t₀ t`. -/
+@[nolint defsWithUnderscore]
 def scaledBurgersCoeff (β γ : ℝ → ℝ) (t₀ t : ℝ) : ℝ :=
   β t * dampingFactor γ t₀ t
 
@@ -208,7 +211,9 @@ theorem isItoProcess_langevinVelocity_zero (hW : IsFilteredPreBrownianReal ℱ W
         langevinVelocity hW (fun s ↦ B (s : ℝ)) K 0 t ω)
       (fun t _ ↦ B (t : ℝ) * K t) := by
   refine isItoProcess_congr
-    (isItoProcess_det_mul hB_cd (isItoProcess_deterministicItoIntegral_zero hW hc hK))
+    (isItoProcess_det_mul hB_cd
+      (isItoProcess_deterministicItoIntegral_zero hW hc hK.measurable
+        (locallyBounded_of_continuous hK)))
     ?_ ?_ rfl
   · ext t ω; rw [langevinVelocity_apply]
   · ext t ω; simp only [Pi.zero_apply, mul_zero, add_zero, langevinVelocity_apply]
@@ -265,7 +270,9 @@ theorem isItoProcess_langevinVelocity_div_continuous (hW : IsFilteredPreBrownian
     (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
     {B K : ℝ≥0 → ℝ} (hB_ne : ∀ t : ℝ≥0, B t ≠ 0) (hK : Continuous K) :
     IsItoProcess ℱ W P (fun t ω ↦ langevinVelocity hW B K 0 t ω / B t) 0 (fun t _ ↦ K t) := by
-  refine isItoProcess_congr (isItoProcess_deterministicItoIntegral_zero hW hc hK) ?_ rfl rfl
+  refine isItoProcess_congr
+    (isItoProcess_deterministicItoIntegral_zero hW hc hK.measurable
+      (locallyBounded_of_continuous hK)) ?_ rfl rfl
   ext t ω; rw [langevinVelocity_apply, mul_div_cancel_left₀ _ (hB_ne t)]
 
 private lemma kdvBurgersSpatialOp_damping_scale {δ μ β α γ : ℝ → ℝ} {V : ℝ → ℝ → ℝ}
@@ -441,7 +448,8 @@ theorem additiveKdVBurgers_solution_zero (hW : IsFilteredPreBrownianReal ℱ W P
   have hK_c : Continuous K := hσ.div hR_c fun t ↦ dampingFactor_ne_zero γ 0 (t : ℝ)
   have hB_ne : ∀ t : ℝ, β t ≠ 0 := fun t ↦ (hβ_pos t).ne'
   have hB_ne_nn : ∀ t : ℝ≥0, B t ≠ 0 := fun t ↦ scaledBurgersCoeff_ne_zero γ (hB_ne (t : ℝ))
-  have hZ_tilde := isItoProcess_langevinPositionPath_zero hW hc hB_c hK_c 0
+  have hZ_tilde := isItoProcess_langevinPositionPath_zero hW hc hB_c.measurable
+    (locallyBounded_of_continuous hB_c) hK_c.measurable (locallyBounded_of_continuous hK_c) 0
   have hN_div := isItoProcess_langevinVelocity_div_continuous hW hc hB_ne_nn hK_c
   have hZ : ∀ z t ω, langevinPositionPath hW B K z 0 t ω =
       z + langevinPositionPath hW B K 0 0 t ω := fun z t ω ↦ by
@@ -518,6 +526,7 @@ private lemma langevin_u_regularity_on_Icc (hW : IsFilteredPreBrownianReal ℱ W
         IsStronglyPredictable ℱ (fun s ω ↦ if s ∈ Ioc t₀ T then u s z ω else 0) ∧
         ∀ᵐ ω ∂P, ContinuousOn (fun t : ℝ≥0 ↦ u t z ω) (Icc t₀ T) := by
   classical
+  obtain ⟨V_ext, hV_ext_cd, hV_ext_eq, _⟩ := hV.exists_contDiff_extension
   let γ_ext := restrictIcc (t₀ : ℝ) (T : ℝ) γ_d
   have hγ_ext_c : Continuous γ_ext := continuous_restrictIcc (NNReal.coe_le_coe.mpr ht) hγ_d
   have hR_ext_c : Continuous (fun s : ℝ≥0 ↦ dampingFactor γ_ext (t₀ : ℝ) (s : ℝ)) :=
@@ -526,11 +535,12 @@ private lemma langevin_u_regularity_on_Icc (hW : IsFilteredPreBrownianReal ℱ W
       dampingFactor γ_d (t₀ : ℝ) (s : ℝ) = dampingFactor γ_ext (t₀ : ℝ) (s : ℝ) := by
     dsimp only [γ_ext]
     rw [dampingFactor_apply, dampingFactor_apply, intervalIntegral_congr_restrictIcc γ_d hs]
-  refine ⟨.of_forall fun ω t _ ↦ ?_, fun z ↦ ⟨?_, ?_, ?_⟩⟩
+  refine ⟨.of_forall fun ω t ht' ↦ ?_, fun z ↦ ⟨?_, ?_, ?_⟩⟩
   · have hZ : ∀ y, langevinPositionPath hW B K y t₀ t ω =
         y + langevinPositionPath hW B K 0 t₀ t ω := fun y ↦ by
       simp [langevinPositionPath_apply]
-    exact contDiff_shift_scaled (hV.contDiff_space (t : ℝ)) hZ
+    exact contDiff_shift_scaled
+      (hV.contDiff_space ⟨NNReal.coe_le_coe.mpr ht'.1, NNReal.coe_le_coe.mpr ht'.2⟩) hZ
       (dampingFactor γ_d (t₀ : ℝ) (t : ℝ)) (langevinVelocity hW B K t₀ t ω / B t)
   · have hinit : (fun ω ↦ dampingFactor γ_d (t₀ : ℝ) (t₀ : ℝ) *
           (V (t₀ : ℝ) (langevinPositionPath hW B K z t₀ t₀ ω) +
@@ -548,11 +558,12 @@ private lemma langevin_u_regularity_on_Icc (hW : IsFilteredPreBrownianReal ℱ W
       ((NNReal.continuous_coe.measurable.comp ℱ.measurable_fst_predictable).prodMk
         hZ_pred.measurable).stronglyMeasurable
     have hV_pred : IsStronglyPredictable ℱ
-        (fun s ω ↦ V (s : ℝ) (if s ∈ Ioc t₀ T then langevinPositionPath hW B K z t₀ s ω else 0)) :=
-      (hV.contDiff_uncurry.continuous.measurable.comp hpath_pred.measurable).stronglyMeasurable
+        (fun s ω ↦
+          V_ext (s : ℝ) (if s ∈ Ioc t₀ T then langevinPositionPath hW B K z t₀ s ω else 0)) :=
+      (hV_ext_cd.continuous.measurable.comp hpath_pred.measurable).stronglyMeasurable
     have hprod_pred : IsStronglyPredictable ℱ (fun s ω ↦
         dampingFactor γ_ext (t₀ : ℝ) (s : ℝ) *
-          (V (s : ℝ) (if s ∈ Ioc t₀ T then langevinPositionPath hW B K z t₀ s ω else 0) +
+          (V_ext (s : ℝ) (if s ∈ Ioc t₀ T then langevinPositionPath hW B K z t₀ s ω else 0) +
             (if s ∈ Ioc t₀ T then deterministicItoIntegral hW K t₀ s ω else 0))) :=
       hR_pred.mul (hV_pred.add hM_pred)
     have heq_ite : (fun s ω ↦ if s ∈ Ioc t₀ T then
@@ -561,17 +572,21 @@ private lemma langevin_u_regularity_on_Icc (hW : IsFilteredPreBrownianReal ℱ W
               langevinVelocity hW B K t₀ s ω / B s) else 0) =
         fun s ω ↦ if s ∈ Ioc t₀ T then
           dampingFactor γ_ext (t₀ : ℝ) (s : ℝ) *
-            (V (s : ℝ) (if s ∈ Ioc t₀ T then langevinPositionPath hW B K z t₀ s ω else 0) +
+            (V_ext (s : ℝ) (if s ∈ Ioc t₀ T then langevinPositionPath hW B K z t₀ s ω else 0) +
               (if s ∈ Ioc t₀ T then deterministicItoIntegral hW K t₀ s ω else 0)) else 0 := by
       ext s ω; by_cases hs : s ∈ Ioc t₀ T
       · have hs_icc : s ∈ Icc t₀ T := Ioc_subset_Icc_self hs
+        have hs_r : (s : ℝ) ∈ Icc (t₀ : ℝ) (T : ℝ) :=
+          ⟨NNReal.coe_le_coe.mpr hs_icc.1, NNReal.coe_le_coe.mpr hs_icc.2⟩
         simp only [hs, ↓reduceIte, ← hR_eq hs_icc, langevinVelocity_apply,
-          mul_div_cancel_left₀ _ (hB_ne_on s hs_icc)]
+          mul_div_cancel_left₀ _ (hB_ne_on s hs_icc), hV_ext_eq (s : ℝ) hs_r]
       · simp [hs]
     rw [heq_ite]
     exact isStronglyPredictable_ite_mem_Ioc (t₀ := t₀) (T := T) hprod_pred
-  · filter_upwards [ae_continuous_langevinVelocity hW hc hB_c hK_c t₀,
-      ae_continuous_deterministicItoIntegral hW hc hK_c t₀] with ω hcV hcM
+  · filter_upwards [ae_continuous_langevinVelocity hW hc hB_c hK_c.measurable
+        (locallyBounded_of_continuous hK_c) t₀,
+      ae_continuous_deterministicItoIntegral hW hc hK_c.measurable
+        (locallyBounded_of_continuous hK_c) t₀] with ω hcV hcM
     have hZ_cont : Continuous (fun s : ℝ≥0 ↦ langevinPositionPath hW B K z t₀ s ω) := by
       have hf : Continuous (fun s : ℝ ↦ langevinVelocity hW B K t₀ s.toNNReal ω) :=
         hcV.comp continuous_real_toNNReal
@@ -583,12 +598,15 @@ private lemma langevin_u_regularity_on_Icc (hW : IsFilteredPreBrownianReal ℱ W
         (fun a b ↦ hf.intervalIntegrable a b) (t₀ : ℝ)).comp NNReal.continuous_coe)
     have hcont : Continuous (fun s : ℝ≥0 ↦
         dampingFactor γ_ext (t₀ : ℝ) (s : ℝ) *
-          (V (s : ℝ) (langevinPositionPath hW B K z t₀ s ω) +
+          (V_ext (s : ℝ) (langevinPositionPath hW B K z t₀ s ω) +
             deterministicItoIntegral hW K t₀ s ω)) :=
-      hR_ext_c.mul ((hV.contDiff_uncurry.continuous.comp
+      hR_ext_c.mul ((hV_ext_cd.continuous.comp
         (NNReal.continuous_coe.prodMk hZ_cont)).add hcM)
     refine hcont.continuousOn.congr fun s hs ↦ ?_
-    simp only [hR_eq hs, langevinVelocity_apply, mul_div_cancel_left₀ _ (hB_ne_on s hs)]
+    have hs_r : (s : ℝ) ∈ Icc (t₀ : ℝ) (T : ℝ) :=
+      ⟨NNReal.coe_le_coe.mpr hs.1, NNReal.coe_le_coe.mpr hs.2⟩
+    simp only [hR_eq hs, langevinVelocity_apply, mul_div_cancel_left₀ _ (hB_ne_on s hs),
+      hV_ext_eq (s : ℝ) hs_r]
 
 private lemma solvesAdditiveKdVBurgersSPDEOn_of_ref
     (hW : IsFilteredPreBrownianReal ℱ W P) (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
@@ -726,7 +744,8 @@ theorem additiveKdVBurgers_solution_on_Icc (hW : IsFilteredPreBrownianReal ℱ W
   have hZ_eq : ∀ᵐ ω ∂P, ∀ t ∈ Icc t₀ T, ∀ z : ℝ,
       z + Z_fr t ω = langevinPositionPath hW B_ext K_ext z t₀ t ω := by
     filter_upwards [hN_eq, hM_zero, hN_fr_cont,
-      ae_continuous_langevinVelocity hW hc hB_ext_c hK_ext_c t₀] with ω hωN hω0 hNc _ t ht' z
+      ae_continuous_langevinVelocity hW hc hB_ext_c hK_ext_c.measurable
+        (locallyBounded_of_continuous hK_ext_c) t₀] with ω hωN hω0 hNc _ t ht' z
     rw [hZ_fr_eq ω t, langevinPositionPath_apply]
     have hNi : ∀ a b : ℝ, IntervalIntegrable (fun s : ℝ ↦ N_fr s.toNNReal ω) volume a b :=
       fun a b ↦ (hNc.comp continuous_real_toNNReal).intervalIntegrable a b
@@ -752,33 +771,36 @@ theorem additiveKdVBurgers_solution_on_Icc (hW : IsFilteredPreBrownianReal ℱ W
     dsimp only [B_ext, β_ext]
     rw [scaledBurgersCoeff_apply, scaledBurgersCoeff_apply,
       restrictIcc_eq_self ⟨NNReal.coe_le_coe.mpr ht'.1, NNReal.coe_le_coe.mpr ht'.2⟩, hR_eq ht']
+  obtain ⟨V_ext, hV_ext_cd, hV_ext_eq, hV_ext_dt⟩ := hV.exists_contDiff_extension
   let u_fr : ℝ≥0 → ℝ → Ω → ℝ := fun t z ω ↦
-    dampingFactor γ_ext (t₀ : ℝ) (t : ℝ) * (V (t : ℝ) (z + Z_fr t ω) + N_fr t ω / B_ext t)
+    dampingFactor γ_ext (t₀ : ℝ) (t : ℝ) * (V_ext (t : ℝ) (z + Z_fr t ω) + N_fr t ω / B_ext t)
   have hu_eq : ∀ᵐ ω ∂P, ∀ t ∈ Icc t₀ T, ∀ z : ℝ, u_fr t z ω = u t z ω := by
     filter_upwards [hZ_eq, hN_eq] with ω hωZ hωN t ht' z
-    simp only [u_fr, u, hR_eq ht', hωZ t ht' z, hωN t ht']
+    have ht_r : (t : ℝ) ∈ Icc (t₀ : ℝ) (T : ℝ) :=
+      ⟨NNReal.coe_le_coe.mpr ht'.1, NNReal.coe_le_coe.mpr ht'.2⟩
+    simp only [u_fr, u, hR_eq ht', hωZ t ht' z, hωN t ht', hV_ext_eq (t : ℝ) ht_r]
   let drift_fr : ℝ → ℝ≥0 → Ω → ℝ := fun z t ω ↦
     deriv (dampingFactor γ_ext (t₀ : ℝ)) (t : ℝ) *
-        (V (t : ℝ) (z + Z_fr t ω) + M_fr t ω) +
+        (V_ext (t : ℝ) (z + Z_fr t ω) + M_fr t ω) +
       dampingFactor γ_ext (t₀ : ℝ) (t : ℝ) *
-        (deriv (fun s ↦ V s (z + Z_fr t ω)) (t : ℝ) +
-          N_fr t ω * deriv (V (t : ℝ)) (z + Z_fr t ω))
+        (deriv (fun s ↦ V_ext s (z + Z_fr t ω)) (t : ℝ) +
+          N_fr t ω * deriv (V_ext (t : ℝ)) (z + Z_fr t ω))
   have hu_fr_ito (z : ℝ) :
       IsItoProcess ℱ W P (fun t ω ↦ u_fr t z ω) (drift_fr z)
         (fun t _ ↦ dampingFactor γ_ext (t₀ : ℝ) (t : ℝ) * K_on t) := by
     have hZz_fr : IsItoProcess ℱ W P (fun t ω ↦ z + Z_fr t ω) N_fr 0 :=
       isItoProcess_congr ((IsItoProcess.const hW hc (stronglyMeasurable_const (b := z))).add hZ_fr)
         rfl (by ext t ω; simp) (by ext t ω; simp)
-    have hV_fr : IsItoProcess ℱ W P (fun t ω ↦ V (t : ℝ) (z + Z_fr t ω))
-        (fun t ω ↦ deriv (fun s ↦ V s (z + Z_fr t ω)) (t : ℝ) +
-          N_fr t ω * deriv (V (t : ℝ)) (z + Z_fr t ω)) 0 := by
-      refine isItoProcess_congr (isItoProcess_comp_spaceTime hV.contDiff_uncurry hZz_fr) rfl ?_ ?_
+    have hV_fr : IsItoProcess ℱ W P (fun t ω ↦ V_ext (t : ℝ) (z + Z_fr t ω))
+        (fun t ω ↦ deriv (fun s ↦ V_ext s (z + Z_fr t ω)) (t : ℝ) +
+          N_fr t ω * deriv (V_ext (t : ℝ)) (z + Z_fr t ω)) 0 := by
+      refine isItoProcess_congr (isItoProcess_comp_spaceTime hV_ext_cd hZz_fr) rfl ?_ ?_
       · ext t ω; simp only [Function.uncurry_apply_pair, Pi.zero_apply, ne_eq,
           OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, zero_mul, add_zero]
       · ext t ω; simp
-    have hL_fr : IsItoProcess ℱ W P (fun t ω ↦ V (t : ℝ) (z + Z_fr t ω) + M_fr t ω)
-        (fun t ω ↦ deriv (fun s ↦ V s (z + Z_fr t ω)) (t : ℝ) +
-          N_fr t ω * deriv (V (t : ℝ)) (z + Z_fr t ω)) (fun t _ ↦ K_on t) :=
+    have hL_fr : IsItoProcess ℱ W P (fun t ω ↦ V_ext (t : ℝ) (z + Z_fr t ω) + M_fr t ω)
+        (fun t ω ↦ deriv (fun s ↦ V_ext s (z + Z_fr t ω)) (t : ℝ) +
+          N_fr t ω * deriv (V_ext (t : ℝ)) (z + Z_fr t ω)) (fun t _ ↦ K_on t) :=
       isItoProcess_congr (hV_fr.add hM_fr) rfl (by ext t ω; simp) (by ext t ω; simp)
     refine isItoProcess_congr (isItoProcess_det_mul hR_ext_cd hL_fr) ?_ rfl rfl
     ext t ω; dsimp only [u_fr, N_fr]; rw [mul_div_cancel_left₀ _ (hB_ext_ne t)]
@@ -799,10 +821,11 @@ theorem additiveKdVBurgers_solution_on_Icc (hW : IsFilteredPreBrownianReal ℱ W
     have hs_icc : s ∈ Icc t₀ T := Ioc_subset_Icc_self hs
     have hs_r : (s : ℝ) ∈ Icc (t₀ : ℝ) (T : ℝ) :=
       ⟨NNReal.coe_le_coe.mpr hs.1.le, NNReal.coe_le_coe.mpr hs.2⟩
+    have hV_slice : V_ext (s : ℝ) = V (s : ℝ) := funext fun y ↦ hV_ext_eq (s : ℝ) hs_r y
     have hsp : (fun y ↦ u s y ω) = fun y ↦
         dampingFactor γ_ext (t₀ : ℝ) (s : ℝ) * (V (s : ℝ) (y + Z_fr s ω) + M_fr s ω) := by
       ext y; rw [← hωu s hs_icc y]; dsimp only [u_fr, N_fr]
-      rw [mul_div_cancel_left₀ _ (hB_ext_ne s)]
+      rw [mul_div_cancel_left₀ _ (hB_ext_ne s), hV_slice]
     have hV_pde : deriv (fun r ↦ V r (z + Z_fr s ω)) (s : ℝ) =
         δ (s : ℝ) * deriv (deriv (deriv (V (s : ℝ)))) (z + Z_fr s ω) +
         μ (s : ℝ) * deriv (deriv (V (s : ℝ))) (z + Z_fr s ω) +
@@ -816,8 +839,12 @@ theorem additiveKdVBurgers_solution_on_Icc (hW : IsFilteredPreBrownianReal ℱ W
         dsimp only [γ_ext]; exact restrictIcc_eq_self hs_r
       rw [deriv_dampingFactor hγ_ext_c (t₀ : ℝ) (s : ℝ), hγs]
     rw [hsp]
-    exact kdvBurgersSpatialOp_damping_scale hV_pde hdR
-      (by rw [scaledBurgersCoeff_apply, hR_eq hs_icc]) (by simp only [N_fr, hB_eq hs_icc])
+    have hkdv := kdvBurgersSpatialOp_damping_scale (c := M_fr s ω) (N_val := N_fr s ω) hV_pde hdR
+      (by rw [scaledBurgersCoeff_apply, hR_eq hs_icc])
+      (by dsimp only [N_fr]; rw [hB_eq hs_icc])
+    rw [hkdv]
+    dsimp only [drift_fr]
+    rw [hV_slice, hV_ext_dt (s : ℝ) hs_r (z + Z_fr s ω)]
   have hu_reg := langevin_u_regularity_on_Icc hW hc ht hγ_c hB_ext_c
     (fun t _ ↦ hB_ext_ne t) hK_ext_c hV
   have hσ_loc : LocallyBrownianIntegrable ℱ P
@@ -955,8 +982,9 @@ theorem additiveKdVBurgers_langevinPosition_ae_eq_on_Icc
           langevinVelocity hW B K t₀ t ω / B t) := by
   have hB_c := continuous_scaledBurgersCoeff_nnreal hβ_c hγ_c (t₀ : ℝ)
   have hK_c := continuous_langevinKernel_nnreal hγ_c hσ_c (t₀ : ℝ)
-  exact (langevinPosition_ae_eq_langevinPositionPath hW hc hB_c hK_c z ht.1).symm.mono
-    fun ω hω ↦ by dsimp only; rw [hω]
+  exact (langevinPosition_ae_eq_langevinPositionPath hW hc hB_c.measurable
+    (locallyBounded_of_continuous hB_c) hK_c.measurable (locallyBounded_of_continuous hK_c)
+    z ht.1).symm.mono fun ω hω ↦ by dsimp only; rw [hω]
 
 end AdditiveSolutions
 

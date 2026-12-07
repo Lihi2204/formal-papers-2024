@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quentin Badolle, Ankit Gupta, Mustafa
    Khammash, "Unbiased Estimation of Second-Order Parameter Sensitivities for Stochastic
-   Reaction Networks", arXiv:2410.11471, https://arxiv.org/abs/2410.11471, DOI:
+   Reaction Networks", arXiv:2410.11471v1, https://arxiv.org/abs/2410.11471, DOI:
    https://doi.org/10.1137/24m1710097. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,9 +19,9 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Geometric Area Decomposition for Double BPA Second-Order Sensitivity Integrals
 
-Formalization of the Section 4.2 integration-domain classification, Algorithm 7 weights, exact
+Formalization of the Section 3.2 integration-domain classification, Algorithm 7 weights, exact
 2D-to-1D area decompositions across all three piecewise regimes, step-function evaluation, and
-algorithm-faithful discrepancy witnesses for Badolle–Gupta–Khammash (`arXiv:2410.11471`,
+algorithm-faithful discrepancy witnesses for Badolle–Gupta–Khammash (`arXiv:2410.11471v1`,
 `main.tex`) under standard Lean axioms.
 
 ## Main declarations
@@ -59,14 +59,15 @@ algorithm-faithful discrepancy witnesses for Badolle–Gupta–Khammash (`arXiv:
 ## Source correspondence
 
 * `main.tex`:
-  * `\label{eq:before_switching}` (lines 615–620):
+  * Section 3.2.1, Eq. (33) (`main.tex:615-620`):
     `integral_before_switching_le`, `integral_before_switching_gt`.
-  * `\label{eq:after_switching}` (lines 626–631): `integral_after_switching`.
-  * `\label{fig:graphical_second_order_difference}` (lines 637–641):
+  * Section 3.2.1, Eq. (34) (`main.tex:626-631`): `integral_after_switching`.
+  * Section 3.2.1, Figure 3 (`main.tex:637-641`):
     `SecondOrderDomain`, `secondOrderPiecewiseIntegral`, `integral_double_min_eq_piecewise`.
-  * `\label{alg:algo_2}` (lines 536–549), Algorithm 3 (lines 553–595), and Algorithm 5
-    (lines 644–674): `literalAlg5SecondOrderDifference`, `literalAlg3SecondOrderCall`.
-  * `\label{alg:second_order_integral}` (lines 676–699) and Algorithm 7 (lines 704–730):
+  * Section 3.2.1, Algorithm 2 (`main.tex:536-549`), Algorithm 3 (`main.tex:553-595`), and
+    Algorithm 5 (`main.tex:644-674`): `literalAlg5SecondOrderDifference`,
+    `literalAlg3SecondOrderCall`.
+  * Section 3.2.1, Algorithm 6 (`main.tex:676-699`) and Algorithm 7 (`main.tex:704-730`):
     `doubleIntegralWidth`, `doubleIntegralArea`, `integral_sliceWidth_mul_stepFun`.
 
 ## Source notes
@@ -82,7 +83,7 @@ algorithm-faithful discrepancy witnesses for Badolle–Gupta–Khammash (`arXiv:
   (`clampedEndpointTriggersUpdate_always`, `literal_clamped_endpoint_update_bug`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped Interval
@@ -135,7 +136,7 @@ theorem doubleIntegralWidth_def (domain : SecondOrderDomain)
       | .diamond =>
         ((T₀ - (t₀ + Δt₀) - t₂) - (T₀ - (t₀ + Δt₀) - (t₂ + Δt₂))) / 2 +
           ((T₀ - t₀ - t₂) - (T₀ - t₀ - (t₂ + Δt₂))) / 2 +
-          (T₀ - t₀ - (t₂ + Δt₂)) - (T₀ - (t₀ + Δt₀) - t₂) := rfl
+          (T₀ - t₀ - (t₂ + Δt₂)) - (T₀ - (t₀ + Δt₀) - t₂) := by rfl
 
 /-- Exact algebraic simplification of the `diamond` branch in Algorithm 7 (`main.tex:720-724`). -/
 theorem diamond_algebraic_simplification (t₂ Δt₂ t₀ Δt₀ T₀ : ℝ) :
@@ -154,7 +155,7 @@ theorem doubleIntegralWidth_upperTriangular (t₂ Δt₂ t₀ Δt₀ T₀ u_min 
 
 @[simp, grind =]
 theorem doubleIntegralWidth_rectangular (t₂ Δt₂ t₀ Δt₀ T₀ u_min u_max : ℝ) :
-    doubleIntegralWidth .rectangular t₂ Δt₂ t₀ Δt₀ T₀ u_min u_max = u_max - u_min := rfl
+    doubleIntegralWidth .rectangular t₂ Δt₂ t₀ Δt₀ T₀ u_min u_max = u_max - u_min := by rfl
 
 @[simp, grind =]
 theorem doubleIntegralWidth_lowerTriangular (t₂ Δt₂ t₀ Δt₀ T₀ u_min u_max : ℝ) :
@@ -176,7 +177,7 @@ noncomputable def doubleIntegralArea (domain : SecondOrderDomain)
 theorem doubleIntegralArea_def (domain : SecondOrderDomain)
     (f_d t₂ Δt₂ t₀ Δt₀ T₀ u_min u_max : ℝ) :
     doubleIntegralArea domain f_d t₂ Δt₂ t₀ Δt₀ T₀ u_min u_max =
-      f_d * doubleIntegralWidth domain t₂ Δt₂ t₀ Δt₀ T₀ u_min u_max * Δt₂ := rfl
+      f_d * doubleIntegralWidth domain t₂ Δt₂ t₀ Δt₀ T₀ u_min u_max * Δt₂ := by rfl
 
 @[simp, grind =]
 theorem doubleIntegralArea_upperTriangular (f_d t₂ Δt₂ t₀ Δt₀ T₀ u_min u_max : ℝ) :
@@ -187,7 +188,7 @@ theorem doubleIntegralArea_upperTriangular (f_d t₂ Δt₂ t₀ Δt₀ T₀ u_m
 @[simp, grind =]
 theorem doubleIntegralArea_rectangular (f_d t₂ Δt₂ t₀ Δt₀ T₀ u_min u_max : ℝ) :
     doubleIntegralArea .rectangular f_d t₂ Δt₂ t₀ Δt₀ T₀ u_min u_max =
-      f_d * (u_max - u_min) * Δt₂ := rfl
+      f_d * (u_max - u_min) * Δt₂ := by rfl
 
 @[simp, grind =]
 theorem doubleIntegralArea_lowerTriangular (f_d t₂ Δt₂ t₀ Δt₀ T₀ u_min u_max : ℝ) :
@@ -205,26 +206,26 @@ noncomputable def upperTriWidth (t₀ Δt₀ T₀ u_max r : ℝ) : ℝ := u_max 
 
 /-- Definitional equation for `upperTriWidth`. -/
 theorem upperTriWidth_def (t₀ Δt₀ T₀ u_max r : ℝ) :
-    upperTriWidth t₀ Δt₀ T₀ u_max r = u_max - (T₀ - (t₀ + Δt₀) - r) := rfl
+    upperTriWidth t₀ Δt₀ T₀ u_max r = u_max - (T₀ - (t₀ + Δt₀) - r) := by rfl
 
 /-- Pointwise vertical slice width in `r`-coordinates for `rectangular`. -/
 noncomputable def rectWidth (u_min u_max : ℝ) : ℝ := u_max - u_min
 
 /-- Definitional equation for `rectWidth`. -/
-theorem rectWidth_def (u_min u_max : ℝ) : rectWidth u_min u_max = u_max - u_min := rfl
+theorem rectWidth_def (u_min u_max : ℝ) : rectWidth u_min u_max = u_max - u_min := by rfl
 
 /-- Pointwise vertical slice width in `r`-coordinates for `lowerTriangular`. -/
 noncomputable def lowerTriWidth (t₀ T₀ u_min r : ℝ) : ℝ := T₀ - t₀ - r - u_min
 
 /-- Definitional equation for `lowerTriWidth`. -/
 theorem lowerTriWidth_def (t₀ T₀ u_min r : ℝ) :
-    lowerTriWidth t₀ T₀ u_min r = T₀ - t₀ - r - u_min := rfl
+    lowerTriWidth t₀ T₀ u_min r = T₀ - t₀ - r - u_min := by rfl
 
 /-- Pointwise vertical slice width in `r`-coordinates for `diamond`. -/
 noncomputable def diamondWidth (Δt₀ : ℝ) : ℝ := Δt₀
 
 /-- Definitional equation for `diamondWidth`. -/
-theorem diamondWidth_def (Δt₀ : ℝ) : diamondWidth Δt₀ = Δt₀ := rfl
+theorem diamondWidth_def (Δt₀ : ℝ) : diamondWidth Δt₀ = Δt₀ := by rfl
 
 /-- `diamondWidth` equals the vertical separation `(T₀ - t₀ - r) - (T₀ - (t₀ + Δt₀) - r)`. -/
 theorem diamondWidth_eq_sub_top_bott (t₀ Δt₀ T₀ r : ℝ) :
@@ -246,23 +247,23 @@ theorem sliceWidth_def (domain : SecondOrderDomain) (t₀ Δt₀ T₀ u_min u_ma
       | .upperTriangular => upperTriWidth t₀ Δt₀ T₀ u_max r
       | .rectangular => rectWidth u_min u_max
       | .lowerTriangular => lowerTriWidth t₀ T₀ u_min r
-      | .diamond => diamondWidth Δt₀ := rfl
+      | .diamond => diamondWidth Δt₀ := by rfl
 
 @[simp, grind =]
 theorem sliceWidth_upperTriangular (t₀ Δt₀ T₀ u_min u_max r : ℝ) :
-    sliceWidth .upperTriangular t₀ Δt₀ T₀ u_min u_max r = upperTriWidth t₀ Δt₀ T₀ u_max r := rfl
+    sliceWidth .upperTriangular t₀ Δt₀ T₀ u_min u_max r = upperTriWidth t₀ Δt₀ T₀ u_max r := by rfl
 
 @[simp, grind =]
 theorem sliceWidth_rectangular (t₀ Δt₀ T₀ u_min u_max r : ℝ) :
-    sliceWidth .rectangular t₀ Δt₀ T₀ u_min u_max r = rectWidth u_min u_max := rfl
+    sliceWidth .rectangular t₀ Δt₀ T₀ u_min u_max r = rectWidth u_min u_max := by rfl
 
 @[simp, grind =]
 theorem sliceWidth_lowerTriangular (t₀ Δt₀ T₀ u_min u_max r : ℝ) :
-    sliceWidth .lowerTriangular t₀ Δt₀ T₀ u_min u_max r = lowerTriWidth t₀ T₀ u_min r := rfl
+    sliceWidth .lowerTriangular t₀ Δt₀ T₀ u_min u_max r = lowerTriWidth t₀ T₀ u_min r := by rfl
 
 @[simp, grind =]
 theorem sliceWidth_diamond (t₀ Δt₀ T₀ u_min u_max r : ℝ) :
-    sliceWidth .diamond t₀ Δt₀ T₀ u_min u_max r = diamondWidth Δt₀ := rfl
+    sliceWidth .diamond t₀ Δt₀ T₀ u_min u_max r = diamondWidth Δt₀ := by rfl
 
 /-- Exact midpoint rule for integrating an affine function `r ↦ m * r + c` over `[a, b]`. -/
 theorem integral_affine_midpoint (m c a b : ℝ) :
@@ -442,7 +443,7 @@ private lemma split_three_intervals_weighted {a b c d : ℝ}
     · exact intervalIntegral.integral_congr fun r hr ↦ by rw [uIcc_of_le hbc] at hr; rw [hw₂ hr]
   · exact intervalIntegral.integral_congr fun r hr ↦ by rw [uIcc_of_le hcd] at hr; rw [hw₃ hr]
 
-/-- **Regime 1** (`\label{eq:before_switching}`, Fig. 3, Algorithm 5): when `0 ≤ Δt₀`,
+/-- **Regime 1** (Eq. (33), Fig. 3, Algorithm 5): when `0 ≤ Δt₀`,
 `u_min ≤ u_max`, and `r_bott_left ≤ r_top_right`, the 2D integral splits into
 upper-triangular, rectangular, and lower-triangular `r`-intervals. -/
 theorem integral_before_switching_le
@@ -476,7 +477,7 @@ theorem integral_before_switching_le
       max_eq_left (by linarith [hr.1, hreg])
     rw [h1, h2, max_eq_left (by linarith [hr.2]), lowerTriWidth]
 
-/-- **Regime 2** (`\label{eq:before_switching}`, Fig. 3, Algorithm 5): when `0 ≤ Δt₀`,
+/-- **Regime 2** (Eq. (33), Fig. 3, Algorithm 5): when `0 ≤ Δt₀`,
 `u_min ≤ u_max`, and `r_top_right < r_bott_left`, the 2D integral splits into
 upper-triangular, diamond (width `Δt₀`), and lower-triangular `r`-intervals. -/
 theorem integral_before_switching_gt
@@ -512,7 +513,7 @@ theorem integral_before_switching_gt
     have h2 : max u_min (T₀ - (t₀ + Δt₀) - r) = u_min := max_eq_left (by linarith [hr.1])
     rw [h1, h2, max_eq_left (by linarith [hr.2]), lowerTriWidth]
 
-/-- **Regime 3** (`\label{eq:after_switching}`, Fig. 3, Algorithm 5): when `u_min ≤ u_max` and
+/-- **Regime 3** (Eq. (34), Fig. 3, Algorithm 5): when `u_min ≤ u_max` and
 `u_max ≤ T₀ - t₀`, the 2D integral over `s ∈ [t₀, T₀ - u]` splits into rectangular and
 lower-triangular `r`-intervals. -/
 theorem integral_after_switching
@@ -663,7 +664,7 @@ theorem secondOrderPiecewiseIntegral_def (g : ℝ → ℝ) (t₀ Δt₀ T₀ u_m
             lowerTriWidth t₀ T₀ u_min r * g r)
       else
         (∫ r in (0 : ℝ)..(T₀ - t₀ - u_max), rectWidth u_min u_max * g r) +
-        (∫ r in (T₀ - t₀ - u_max)..(T₀ - t₀ - u_min), lowerTriWidth t₀ T₀ u_min r * g r) := rfl
+        (∫ r in (T₀ - t₀ - u_max)..(T₀ - t₀ - u_min), lowerTriWidth t₀ T₀ u_min r * g r) := by rfl
 
 @[simp]
 theorem secondOrderPiecewiseIntegral_regime1
@@ -928,7 +929,7 @@ theorem literalAlg5SecondOrderDifference_def
       else if T₁ = T₀ - t₀ then
         (∫ r in (0 : ℝ)..r_top_right, rectWidth u_min u_max * g r) +
         (∫ r in r_top_right..r_top_left, lowerTriWidth t₀ T₀ u_min r * g r)
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- When passed the actual segment end time `T₁`, Algorithm 5 agrees with
 `secondOrderPiecewiseIntegral`. -/
@@ -958,7 +959,7 @@ theorem literalAlg3SecondOrderCall_def
     literalAlg3SecondOrderCall g φ₁ t₀ Δt₀ T₀ u_min u_max =
       literalAlg5SecondOrderDifference g φ₁ t₀ Δt₀ T₀
         (T₀ - (t₀ + Δt₀) - u_min) (T₀ - t₀ - u_min)
-        (T₀ - (t₀ + Δt₀) - u_max) (T₀ - t₀ - u_max) u_min u_max := rfl
+        (T₀ - (t₀ + Δt₀) - u_max) (T₀ - t₀ - u_max) u_min u_max := by rfl
 
 private lemma integral_one_after_eval {u_min u_max : ℝ} (hu : u_min ≤ u_max)
     (h1 : 10 - u_min ≤ 1 + 2) :
@@ -1056,7 +1057,7 @@ def clampedEndpointTriggersUpdate (t ΔtRaw T : ℝ) : Prop :=
 
 /-- Definitional equation for `clampedEndpointTriggersUpdate`. -/
 theorem clampedEndpointTriggersUpdate_def (t ΔtRaw T : ℝ) :
-    clampedEndpointTriggersUpdate t ΔtRaw T = (t + min ΔtRaw (T - t) ≤ T) := rfl
+    clampedEndpointTriggersUpdate t ΔtRaw T = (t + min ΔtRaw (T - t) ≤ T) := by rfl
 
 @[simp, grind =]
 theorem clampedEndpointTriggersUpdate_iff (t ΔtRaw T : ℝ) :
@@ -1068,7 +1069,7 @@ def clampedStrictTriggersUpdate (t ΔtRaw T : ℝ) : Prop :=
 
 /-- Definitional equation for `clampedStrictTriggersUpdate`. -/
 theorem clampedStrictTriggersUpdate_def (t ΔtRaw T : ℝ) :
-    clampedStrictTriggersUpdate t ΔtRaw T = (t + min ΔtRaw (T - t) < T) := rfl
+    clampedStrictTriggersUpdate t ΔtRaw T = (t + min ΔtRaw (T - t) < T) := by rfl
 
 @[simp, grind =]
 theorem clampedStrictTriggersUpdate_iff (t ΔtRaw T : ℝ) :

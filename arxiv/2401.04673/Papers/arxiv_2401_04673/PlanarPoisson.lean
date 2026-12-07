@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Blaszak, Krzysztof Marciniak,
-   "Algebraic curves as a source of separable multi-Hamiltonian systems", arXiv:2401.04673 (v1),
+   "Algebraic curves as a source of separable multi-Hamiltonian systems", arXiv:2401.04673 (v2),
    https://arxiv.org/abs/2401.04673, DOI: https://doi.org/10.46298/ocnmp.12861. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Poisson Tensors on $2$-Dimensional Phase Space
 
-Formalization of Section 1 of Błaszak–Marciniak (`arXiv:2401.04673v1`), covering
+Formalization of Section 1 of Błaszak–Marciniak (`arXiv:2401.04673v2`), covering
 general $2$-dimensional Poisson tensors, coordinate pushforwards to Darboux (canonical) charts,
 monomial Poisson tensors $c(\lambda, \mu) = \lambda^\alpha \mu^\beta$, the one-parameter families
 of monomial Darboux transformations, the logarithmic Darboux charts for

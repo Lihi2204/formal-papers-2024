@@ -20,7 +20,7 @@ import TauCeti.GroupTheory.Perm.SumCongr
 
 Formalization of Lemma `lem:determined_order` and the $j = 1, j' = 2$ non-cycle block-swap
 example in Section 3.2 of Stijn Cambie and Jun Yan, *Descents and inversions in powers of
-permutations* (`arXiv:2408.01211v1`, lines 458–473).
+permutations* (`arXiv:2408.01211v2`, lines 458–473).
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ permutations* (`arXiv:2408.01211v1`, lines 458–473).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.01211v1`, lines 458–473):
+- `main.tex` (`arXiv:2408.01211v2`, lines 458–473):
   - `\label{lem:determined_order}` (lines 458–468): `determined_order_same_or_swap`,
     `determined_order`.
   - Example (lines 470–473): `example_noncycle_block_swap`.
@@ -1293,11 +1293,11 @@ theorem determined_order {r s : ℕ} (α : Perm (Fin r)) (β : Perm (Fin s))
     · subst hrs
       exact hne_αβ hαβ
 
-/-! ### Concrete $j = 1, j' = 2$ non-cycle example (`arXiv:2408.01211v1`, lines 470–473) -/
+/-! ### Concrete $j = 1, j' = 2$ non-cycle example (`arXiv:2408.01211v2`, lines 470–473) -/
 
 attribute [local instance] Equiv.Perm.instDecidableIsCycle
 
-/-- Concrete example from Section 3.2 (`arXiv:2408.01211v1`, lines 470–473): with $j = 1$ and
+/-- Concrete example from Section 3.2 (`arXiv:2408.01211v2`, lines 470–473): with $j = 1$ and
 $j' = 2$ on $\mathfrak{S}_6 \oplus \mathfrak{S}_3$, the two order-preserving shuffles
 corresponding to
 $3 \prec_1 4 \prec_1 \overline{2} \prec_1 5 \prec_1 6 \prec_1 \overline{3} \prec_1 1 \prec_1 2

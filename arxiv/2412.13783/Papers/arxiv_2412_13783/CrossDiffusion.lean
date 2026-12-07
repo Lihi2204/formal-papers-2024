@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Javier López-Pedrares, Marcos
    Suárez-Vázquez, Juan Pérez-Mercader, Alberto P. Muñuzuri, "Minimum nonlinearity for
    pattern-forming Turing instability in a mathematical autocatalytic model", arXiv:2412.13783
-   (v1), https://arxiv.org/abs/2412.13783. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2412.13783. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 Formalization of Section 3.4 ("Cross-diffusion effect on nonlinearity degree",
 `main.tex:464–523`, equations `(13)`–`(17)`) of
 *Minimum nonlinearity for pattern-forming Turing instability in a mathematical autocatalytic
-model* (`arXiv:2412.13783v1`).
+model* (`arXiv:2412.13783v2`).
 
 ## Main declarations
 

@@ -58,8 +58,8 @@ Decision-Dependent Random Capacities* (`arXiv:2409.08403`), proved under standar
 ## Source correspondence
 
 Corresponds to `ArXiV.tex`:
-- Section 5.3 (`\label{sec:update-model}`, lines 428–431): dynamic constraint retention.
-- Section 5.4 (`\label{sra-callback}`, lines 432–467, Algorithm 1): successive refinement
+- Section 5.3 (lines 428–431): dynamic constraint retention.
+- Section 5.4 (Algorithm 1, lines 432–467): successive refinement
   algorithm (`sraStep`), finite termination, and `\varepsilon`-optimality.
 
 ## Formalization Notes
@@ -73,7 +73,7 @@ select a component yielding a strictly larger post-refinement bound gap than `re
 `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_08403
 
@@ -189,7 +189,7 @@ section SraTermination
   pathDistinct : tree.IsPathDistinct
 
 /-- Initial root state `Optimization.rootTree n K` of the successive refinement algorithm. -/
-def SraTreeState.root (n K : ℕ) : SraTreeState n K where
+@[expose] def SraTreeState.root (n K : ℕ) : SraTreeState n K where
   tree := Optimization.rootTree n K
   pathDistinct := by
     rw [Optimization.rootTree_eq]
@@ -199,7 +199,7 @@ lemma SraTreeState.tree_root (n K : ℕ) :
     (SraTreeState.root n K).tree = Optimization.rootTree n K := rfl
 
 /-- Full-partition state `Optimization.fullTree n K`. -/
-def SraTreeState.full (n K : ℕ) : SraTreeState n K where
+@[expose] def SraTreeState.full (n K : ℕ) : SraTreeState n K where
   tree := Optimization.fullTree n K
   pathDistinct := Optimization.isPathDistinct_fullTree n K
 
@@ -208,7 +208,7 @@ def SraTreeState.full (n K : ℕ) : SraTreeState n K where
 
 /-- Single-leaf refinement step splitting leaf `l` on an unfixed coordinate `i ∉ l.fixedCoords`.
 -/
-def SraTreeState.refineAt {n K : ℕ} (st : SraTreeState n K)
+@[expose] def SraTreeState.refineAt {n K : ℕ} (st : SraTreeState n K)
     (l : Optimization.SupportLeaf st.tree) (i : Fin n) (hi : i ∉ l.fixedCoords) :
     SraTreeState n K where
   tree := st.tree.refineLeaf l i
@@ -287,7 +287,7 @@ theorem card_supportLeaf_le_full {n K : ℕ} {T : Optimization.SupportPartitionT
 
 /-- Remaining leaf-slot budget `(K + 1) ^ n - Fintype.card (SupportLeaf st.tree)` for
 termination of single-leaf refinements. -/
-def SraTreeState.remainingLeafBudget {n K : ℕ} (st : SraTreeState n K) : ℕ :=
+@[expose] def SraTreeState.remainingLeafBudget {n K : ℕ} (st : SraTreeState n K) : ℕ :=
   (K + 1) ^ n - Fintype.card (Optimization.SupportLeaf st.tree)
 
 lemma SraTreeState.remainingLeafBudget_def {n K : ℕ} (st : SraTreeState n K) :
@@ -345,7 +345,7 @@ theorem refinement_chain_length_le_budget {n K : ℕ} (hK : 1 ≤ K) :
 tolerance `ε`: returns the next `SraTreeState` (refining the max-gap leaf on
 `selectMinExpectedGapCoord` when the max leaf gap exceeds `ε` and an unfixed coordinate exists,
 and otherwise leaving `st` unchanged). -/
-noncomputable def sraStep {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
+@[expose] noncomputable def sraStep {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
     (Θ Θtilde : (Fin n → ℝ) → ℝ) (x : Fin n → Fin (L + 1) → ℝ) (ε : ℝ)
     (st : SraTreeState n K) : SraTreeState n K :=
   let lStar := selectMaxGapLeaf f Θ Θtilde st.tree x
@@ -676,6 +676,46 @@ private lemma sraWitness54_upd1 (a b κ : ℝ) :
     Function.update (![a, b] : Fin 2 → ℝ) 1 κ = ![a, κ] := by
   ext j; fin_cases j <;> simp [Function.update]
 
+private lemma sraWitness54_dualOptimal :
+    ∀ ξ : Fin 2 → Fin 2,
+      ∃ α β, (sraWitnessLP (5 / 4)).IsDualOptimal (fun i ↦ (ξ i : ℝ)) α β ∧
+        ∀ i, β i ≤ (![3, 2] : Fin 2 → ℝ) i := by
+  intro ξ
+  have hD32 := sraWitnessLP_isDualFeasible (5 / 4) 3 3 2 (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+  have hD10 := sraWitnessLP_isDualFeasible (5 / 4) 1 1 0 (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+  have hSub : ∀ (ξR : Fin 2 → ℝ) (α₀ β₀ β₁ : ℝ) (y : Fin 3 → ℝ),
+      (fun i ↦ (ξ i : ℝ)) = ξR → (sraWitnessLP (5 / 4)).IsFeasible ξR y →
+      (sraWitnessLP (5 / 4)).IsDualFeasible (fun _ ↦ α₀) ![β₀, β₁] →
+      (sraWitnessLP (5 / 4)).q ⬝ᵥ y =
+        (sraWitnessLP (5 / 4)).dualObj ξR (fun _ ↦ α₀) ![β₀, β₁] →
+      β₀ ≤ 3 → β₁ ≤ 2 →
+      ∃ α β, (sraWitnessLP (5 / 4)).IsDualOptimal (fun i ↦ (ξ i : ℝ)) α β ∧
+        ∀ i, β i ≤ (![3, 2] : Fin 2 → ℝ) i := by
+    rintro ξR α₀ β₀ β₁ y rfl hy hD hEq hβ₀ hβ₁
+    exact ⟨fun _ ↦ α₀, ![β₀, β₁],
+      ⟨hD, fun α' β' hD' ↦ hEq ▸ (sraWitnessLP (5 / 4)).weak_duality_recourse hy hD'⟩,
+      fun i ↦ by fin_cases i <;> simpa⟩
+  generalize h0 : ξ 0 = κ₀; generalize h1 : ξ 1 = κ₁
+  fin_cases κ₀ <;> fin_cases κ₁
+  · refine hSub ![0, 0] 3 3 2 ![0, 0, 5 / 4] (by ext i; fin_cases i <;> simp [h0, h1])
+      ((sraWitnessLP_isFeasible_iff (5 / 4) _ _).mpr (by norm_num)) hD32
+      (by rw [RecourseLP.dualObj_apply]; simp [sraWitnessLP, dotProduct, Fin.sum_univ_three]
+          norm_num) (by norm_num) (by norm_num)
+  · refine hSub ![0, 1] 3 3 2 ![0, 1, 1 / 4] (by ext i; fin_cases i <;> simp [h0, h1])
+      ((sraWitnessLP_isFeasible_iff (5 / 4) _ _).mpr (by norm_num)) hD32
+      (by rw [RecourseLP.dualObj_apply]; simp [sraWitnessLP, dotProduct, Fin.sum_univ_three]
+          norm_num) (by norm_num) (by norm_num)
+  · refine hSub ![1, 0] 3 3 2 ![1, 0, 1 / 4] (by ext i; fin_cases i <;> simp [h0, h1])
+      ((sraWitnessLP_isFeasible_iff (5 / 4) _ _).mpr (by norm_num)) hD32
+      (by rw [RecourseLP.dualObj_apply]; simp [sraWitnessLP, dotProduct, Fin.sum_univ_three]
+          norm_num) (by norm_num) (by norm_num)
+  · refine hSub ![1, 1] 1 1 0 ![1, 1 / 4, 0] (by ext i; fin_cases i <;> simp [h0, h1])
+      ((sraWitnessLP_isFeasible_iff (5 / 4) _ _).mpr (by norm_num)) hD10
+      (by rw [RecourseLP.dualObj_apply]; simp [sraWitnessLP, dotProduct, Fin.sum_univ_three]
+          norm_num) (by norm_num) (by norm_num)
+
 /-- **Non-degenerate intended-domain witness for the successive refinement algorithm**:
 on the `n = 2, K = 1, L = 1` recourse LP `sraWitnessLP (5 / 4)` with `M = ![3, 2]` and uniform
 allocation `x₀`:
@@ -694,8 +734,11 @@ theorem exists_sra_refinement_witness :
       (l₀ : Optimization.SupportLeaf st₀.tree) (i₀ : {i : Fin 2 // i ∉ l₀.fixedCoords}),
       (∀ i l, Optimization.IsProbWeights (fun κ ↦ f i κ l)) ∧
       (∀ x ∈ X, IsOneHotBinary x) ∧ X.Nonempty ∧ x₀ ∈ X ∧
+      (∀ i, 0 ≤ P.u i) ∧
       (∀ ξ ∈ Optimization.supportBox 2 1, ∃ y, P.IsFeasible ξ y) ∧
       (∃ α β, P.IsDualFeasible α β) ∧
+      (∀ ξ : Fin 2 → Fin 2,
+        ∃ α β, P.IsDualOptimal (fun i ↦ (ξ i : ℝ)) α β ∧ ∀ i, β i ≤ M i) ∧
       (∃ x θ y, IsEpiRecourseFeasible X f P st₀.tree x θ y ∧
         cost x + θ (.rootNode st₀.tree) = epiMasterLowerBound X cost f P st₀.tree) ∧
       epiMasterLowerBound X cost f P st₀.tree = 5 / 4 ∧
@@ -908,8 +951,8 @@ theorem exists_sra_refinement_witness :
     rw [hMaxGap1] at hGt
     norm_num at hGt
   exact ⟨P, M, f, X, cost, x₀, st₀, st₁, l₀, i₀, hf, hX, ⟨x₀, Set.mem_insert _ _⟩,
-    Set.mem_insert _ _, hP, ⟨_, _, hD32⟩, hEpiAtt, hEpiVal, hGap0, hi0Eq, hSt1Refine, rfl, hHalt1,
-    hCard1, hBud1, hSubGap1, hMaxGap1⟩
+    Set.mem_insert _ _, fun _ ↦ zero_le_one, hP, ⟨_, _, hD32⟩, sraWitness54_dualOptimal,
+    hEpiAtt, hEpiVal, hGap0, hi0Eq, hSt1Refine, rfl, hHalt1, hCard1, hBud1, hSubGap1, hMaxGap1⟩
 
 /-- **Section 5.2 child-gap weighting discrepancy witness**: on `sraWitnessLP (5 / 4)` with
 `M = ![3, 2]` and product marginals `p₀ = (3 / 4, 1 / 4)` and `p₁ = (9 / 10, 1 / 10)`,
@@ -919,6 +962,10 @@ strictly smaller post-refinement bound gap. -/
 theorem exists_expectedChildGap_argmin_discrepancy_witness :
     ∃ (P : RecourseLP 1 2 3) (M : Fin 2 → ℝ) (f : Fin 2 → Fin 2 → Fin 2 → ℝ)
       (x₀ : Fin 2 → Fin 2 → ℝ),
+      (∀ i, 0 ≤ P.u i) ∧
+      (∀ ξ ∈ Optimization.supportBox 2 1, ∃ y, P.IsFeasible ξ y) ∧
+      (∀ ξ : Fin 2 → Fin 2,
+        ∃ α β, P.IsDualOptimal (fun i ↦ (ξ i : ℝ)) α β ∧ ∀ i, β i ≤ M i) ∧
       (∀ i l, Optimization.IsProbWeights (fun κ ↦ f i κ l)) ∧ IsOneHotBinary x₀ ∧
       (selectMinExpectedGapCoord f P.recourseVal (P.penalizedRecourseVal M)
         (.leaf : Optimization.SupportPartitionTree 2 1) .here x₀ ⟨0, by simp⟩).1 = 1 ∧
@@ -938,6 +985,9 @@ theorem exists_expectedChildGap_argmin_discrepancy_witness :
   let p₁ : Fin 2 → ℝ := fun κ ↦ if κ = 0 then 9 / 10 else 1 / 10
   let f : Fin 2 → Fin 2 → Fin 2 → ℝ := fun i κ _ ↦ if i = 0 then p₀ κ else p₁ κ
   let x₀ : Fin 2 → Fin 2 → ℝ := ((oneHotEquiv 2 1).symm ![0, 0]).1
+  have hP : ∀ ξ ∈ Optimization.supportBox 2 1, ∃ y, P.IsFeasible ξ y := fun ξ hξ ↦
+    ⟨![0, 0, 5 / 4], (sraWitnessLP_isFeasible_iff (5 / 4) ξ _).mpr
+      ⟨by norm_num, (hξ 0).1, (hξ 1).1, le_rfl, le_rfl, by norm_num⟩⟩
   have hf : ∀ i l, Optimization.IsProbWeights (fun κ ↦ f i κ l) := fun i _ ↦
     ⟨fun κ ↦ by fin_cases i <;> fin_cases κ <;> norm_num [f, p₀, p₁],
       by fin_cases i <;> rw [Fin.sum_univ_two] <;> norm_num [f, p₀, p₁]⟩
@@ -995,7 +1045,8 @@ theorem exists_expectedChildGap_argmin_discrepancy_witness :
       Fin.ext (by have := (selectMinRefinedGapCoord f P.recourseVal (P.penalizedRecourseVal M)
         (.leaf : Optimization.SupportPartitionTree 2 1) .here x₀ ⟨0, by simp⟩).1.isLt; omega)
     rw [h1, hRef0, hRef1] at hSpec; norm_num at hSpec
-  refine ⟨P, M, f, x₀, hf, hx₀, hSelExp, hSelRef, ?_⟩
+  refine ⟨P, M, f, x₀, fun _ ↦ zero_le_one, hP, sraWitness54_dualOptimal, hf, hx₀,
+    hSelExp, hSelRef, ?_⟩
   rw [← sum_leafGap_eq_sub, ← sum_leafGap_eq_sub, sum_leafGap_refineLeaf_eq,
     sum_leafGap_refineLeaf_eq, hRef0, hRef1]; norm_num
 

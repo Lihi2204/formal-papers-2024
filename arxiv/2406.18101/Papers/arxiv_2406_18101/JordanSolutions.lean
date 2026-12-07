@@ -36,7 +36,7 @@ import Mathlib.Tactic.Ring
 # Jordan-Block Generalized Eigenvector Solutions and Dispersion Relations (Section 3, Case 2)
 
 Formalization of the Case 2 Jordan-block vector constructions and dispersion relations from
-Section 3 (`\eqref{FGH-2}`) of `arXiv:2406.18101v1`:
+Section 3 (Eq. (3.4)) of `arXiv:2406.18101v1`:
 
 1. **Jordan generalized eigenvector columns and rows**: `jordanVecR`
    (`r_i = \partial_{k_1}^i \rho_1 / i!`), `jordanVecS`
@@ -58,10 +58,10 @@ Section 3 (`\eqref{FGH-2}`) of `arXiv:2406.18101v1`:
 
 ## Source correspondence
 
-Corresponds to Section `\label{sec-3}`, Case 2 (`\eqref{FGH-2}`) of `arXiv:2406.18101v1`.
+Corresponds to Section 3, Case 2 (Eq. (3.4)) of `arXiv:2406.18101v1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_18101
 
@@ -71,6 +71,7 @@ section JordanVectors
 
 /-- Generalized eigenvector column vector for a Jordan block `J^{[N]}(k_1)`:
 `r_i = \partial_{k_1}^i \rho_1 / i!`. -/
+@[expose]
 noncomputable def jordanVecR (N : ℕ) (p q k₁ eta0 : ℂ) (CInt : ℝ → ℂ) (n m : ℤ) (x : ℝ)
     (i : Fin N) : ℂ :=
   iteratedDeriv (i : ℕ) (fun k ↦ pwfRhoExt p q k eta0 CInt n m x) k₁ /
@@ -92,6 +93,7 @@ theorem jordanVecR_apply (N : ℕ) (p q k₁ eta0 : ℂ) (CInt : ℝ → ℂ) (n
         ((i : ℕ).factorial : ℂ) := rfl
 
 /-- Unextended (`CInt = 0`) specialization of `jordanVecR`. -/
+@[expose]
 noncomputable def jordanVecRBase (N : ℕ) (p q k₁ eta0 : ℂ) (n m : ℤ) (x : ℝ)
     (i : Fin N) : ℂ :=
   jordanVecR N p q k₁ eta0 0 n m x i
@@ -107,6 +109,7 @@ theorem jordanVecRBase_apply (N : ℕ) (p q k₁ eta0 : ℂ) (n m : ℤ) (x : �
 
 /-- Generalized eigenvector row vector for a Jordan block `J^{[N]}(l_1)`:
 `s_j = \partial_{l_1}^{N - 1 - j} \sigma_1 / (N - 1 - j)!`. -/
+@[expose]
 noncomputable def jordanVecS (N : ℕ) (p q l₁ zeta0 : ℂ) (CInt : ℝ → ℂ) (n m : ℤ) (x : ℝ)
     (j : Fin N) : ℂ :=
   iteratedDeriv (N - 1 - (j : ℕ)) (fun l ↦ pwfSigmaExt p q l zeta0 CInt n m x) l₁ /
@@ -128,6 +131,7 @@ theorem jordanVecS_apply (N : ℕ) (p q l₁ zeta0 : ℂ) (CInt : ℝ → ℂ) (
         ((N - 1 - (j : ℕ)).factorial : ℂ) := rfl
 
 /-- Unextended (`CInt = 0`) specialization of `jordanVecS`. -/
+@[expose]
 noncomputable def jordanVecSBase (N : ℕ) (p q l₁ zeta0 : ℂ) (n m : ℤ) (x : ℝ)
     (j : Fin N) : ℂ :=
   jordanVecS N p q l₁ zeta0 0 n m x j

@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui Pan, Dylan Zhang, Hanning Zhang,
    Xingyuan Pan, Minrui Xu, Jipeng Zhang, Renjie Pi, Xiaoyu Wang, Tong Zhang, "ScaleBiO:
-   Scalable Bilevel Optimization for LLM Data Reweighting", arXiv:2406.19976 (v1),
+   Scalable Bilevel Optimization for LLM Data Reweighting", arXiv:2406.19976 (v2),
    https://arxiv.org/abs/2406.19976. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ power-law schedule `(K^{1/7}, K^{-4/7}, K^{-5/7})`, `O(K^{-2/7})` recovery under
 batches `B ≥ K^{1/7}` (or `σ₂ = 0`), `O(K^{-2/7})` warm-start convergence under `(K^{1/7},
 K^{-5/7}, K^{-5/7})`, unconditional `O(K^{-1/4})` cold-start convergence under `(K^{1/8}, K^{-5/8},
 K^{-3/4})`, and uniform random-iterate formulations matching Theorem 1 of Pan et al.
-(`arXiv:2406.19976v1`).
+(`arXiv:2406.19976v2`).
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ K^{-3/4})`, and uniform random-iterate formulations matching Theorem 1 of Pan et
 
 ## Source correspondence
 
-From `acl_latex.tex` (`arXiv:2406.19976v1`):
+From `acl_latex.tex` (`arXiv:2406.19976v2`):
 
 * Theorem `\label{thm:bilevel:complexity}` (`acl_latex.tex:380-390`) and Appendix D
   (`acl_latex.tex:1014-1045`).

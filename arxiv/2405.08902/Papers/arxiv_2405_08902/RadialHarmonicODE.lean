@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Kalaj, "Minimization of Dirichlet
    energy of j−degree mappings between annuli", arXiv:2405.08902,
-   https://arxiv.org/abs/2405.08902v1, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
+   https://arxiv.org/abs/2405.08902v2, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 
 This module formalizes the Nitsche modulus bounds and the radial Euler--Cauchy Laplace ODE
 classification from Sections 1.2–1.3 and 2 of David Kalaj,
-*Minimization of Dirichlet energy of $j$-degree mappings between annuli* (`arXiv:2405.08902v1`).
+*Minimization of Dirichlet energy of $j$-degree mappings between annuli* (`arXiv:2405.08902v2`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ classification from Sections 1.2–1.3 and 2 of David Kalaj,
 
 ## Source correspondence
 
-Corresponds to `arXiv:2405.08902v1` (`DegreeJEnergy.tex`):
+Corresponds to `arXiv:2405.08902v2` (`DegreeJEnergy.tex`):
 
 * `\label{nb}`, `\label{21-10-9}`: `Papers.arxiv_2405_08902.nitscheBound`,
   `Papers.arxiv_2405_08902.not_nitscheBound_iff_ratio_gt`.
@@ -73,7 +73,7 @@ Corresponds to `arXiv:2405.08902v1` (`DegreeJEnergy.tex`):
 
 ## Formalization Notes
 
-* Section 2, unnumbered display on line 222 (`arXiv:2405.08902v1`): writes
+* Section 2, unnumbered display on line 222 (`arXiv:2405.08902v2`): writes
   $G(t) = a \cosh(j^2 \log t) + b \sinh(j^2 \log t)$ for the general solution of `\label{firsteq}`,
   with $j^2$ in place of $j$ inside $\cosh$ and $\sinh$. Disproved for $j = 2, a = 1, b = 0, t = 2$
   in `Papers.arxiv_2405_08902.not_isRadialDegreeJODE_cosh_sq_two`, and stated with $j$ in
@@ -450,7 +450,7 @@ theorem exists_eq_radialCoshSinhProfile_of_isRadialDegreeJODE {j : ℤ} {G : ℝ
   field_simp [hj_ne]; linarith
 
 /-- Disproof of the squared-exponent formula $G(t) = a \cosh(j^2 \log t) + b \sinh(j^2 \log t)$
-from Section 2, line 222 of `arXiv:2405.08902v1`: for $j = 2, a = 1, b = 0, t = 2$,
+from Section 2, line 222 of `arXiv:2405.08902v2`: for $j = 2, a = 1, b = 0, t = 2$,
 $t \mapsto \cosh(2^2 \log t)$ does not satisfy `IsRadialDegreeJODE 2 · 2`. -/
 theorem not_isRadialDegreeJODE_cosh_sq_two :
     ¬ IsRadialDegreeJODE 2 (fun t ↦ Real.cosh ((2 : ℝ) ^ 2 * Real.log t)) 2 := by

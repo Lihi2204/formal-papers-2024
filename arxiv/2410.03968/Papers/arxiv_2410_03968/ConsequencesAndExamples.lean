@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sijin Chen, Omar Hagrass, Jason M.
    Klusowski, "Decoding Game: On Minimax Optimality of Heuristic Text Generation Strategies",
-   arXiv:2410.03968 (v1), https://arxiv.org/abs/2410.03968. Original paper copyright (c) 2025
+   arXiv:2410.03968 (v3), https://arxiv.org/abs/2410.03968. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,12 +19,12 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
-# Log Characterization, Temperature Scaling, Game Sampling, and Errata (`arXiv:2410.03968v1`)
+# Log Characterization, Temperature Scaling, Game Sampling, and Errata (`arXiv:2410.03968v3`)
 
 This module formalizes the consequences of the general $f$-Decoding Game, the temperature-scaling
 family, the Game sampling procedure, and the genuine-carrier counterexamples accompanying the
 errata notes for *Decoding Game: On Minimax Optimality of Heuristic Text Generation Strategies*
-by Sijin Chen, Omar Hagrass, and Jason M. Klusowski (`arXiv:2410.03968v1`), proved under standard
+by Sijin Chen, Omar Hagrass, and Jason M. Klusowski (`arXiv:2410.03968v3`), proved under standard
 Lean axioms.
 
 ## Main declarations

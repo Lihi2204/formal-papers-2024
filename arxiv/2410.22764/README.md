@@ -1,5 +1,7 @@
 # An Evaluation of Massively Parallel Algorithms for DFA Minimization (`arXiv:2410.22764`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical definitions, massively parallel DFA minimization algorithms (Algorithms 1–5), correctness and iteration-complexity theorems, and benchmark automaton families from Jan Martens and Anton Wijs, *An Evaluation of Massively Parallel Algorithms for DFA Minimization* (`arXiv:2410.22764`, GandALF 2024 / EPTCS 409.13).
 
 All definitions and proofs live inside `namespace Papers.arxiv_2410_22764`, build directly on canonical `Cslib` (`Cslib.Automata.DA.FinAcc`, `Cslib.Computability.Languages.MyhillNerode`, `Cslib.Foundations.Semantics.LTS`, `Cslib.Foundations.Semantics.FLTS`) and `Mathlib` carriers, and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
@@ -11,7 +13,7 @@ Empirical CUDA GPU execution timings and hardware benchmark tables in Section 4.
 - **Title**: *An Evaluation of Massively Parallel Algorithms for DFA Minimization*
 - **Author(s)**: Jan Martens, Anton Wijs
 - **Copyright**: Copyright © 2024 Jan Martens, Anton Wijs (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.22764 (`arXiv:2410.22764`); DOI: https://doi.org/10.4204/EPTCS.409.13
+- **Source**: https://arxiv.org/abs/2410.22764 (`arXiv:2410.22764v1`); DOI: https://doi.org/10.4204/EPTCS.409.13
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -66,7 +66,7 @@ Unless prefixed by a root namespace, declarations live in namespace `Papers.arxi
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -125,7 +125,7 @@ noncomputable def maxCutEdgeLaplacian {n : ℕ} : Sym2 (Fin n) → Matrix.SymmFr
 theorem maxCutEdgeLaplacian_mk {n : ℕ} (i j : Fin n) :
     maxCutEdgeLaplacian s(i, j) =
       Matrix.SymmFrobenius.outerSelf
-        (EuclideanSpace.single i 1 - EuclideanSpace.single j 1) := rfl
+        (EuclideanSpace.single i 1 - EuclideanSpace.single j 1) := by rfl
 
 /-- Graph Laplacian cost matrix $L = \sum_{\{i,j\} \in E} (e_i - e_j)(e_i - e_j)^T$ for a simple
 graph `G` on `Fin n`. -/
@@ -135,7 +135,7 @@ noncomputable def maxCutLaplacian {n : ℕ} (G : SimpleGraph (Fin n)) [Decidable
 
 /-- Definitional formula for `maxCutLaplacian`. -/
 theorem maxCutLaplacian_def {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
-    maxCutLaplacian G = ∑ e ∈ G.edgeFinset, maxCutEdgeLaplacian e := rfl
+    maxCutLaplacian G = ∑ e ∈ G.edgeFinset, maxCutEdgeLaplacian e := by rfl
 
 private lemma toMatrix_maxCutEdgeLaplacian_diag {n : ℕ} {e : Sym2 (Fin n)} (he : ¬e.IsDiag)
     (a : Fin n) :
@@ -277,7 +277,7 @@ noncomputable def maxCutSignVec {n : ℕ} (S : Finset (Fin n)) : EuclideanSpace 
 /-- Coordinate of `maxCutSignVec S` at vertex `i`. -/
 @[simp, grind =]
 theorem maxCutSignVec_apply {n : ℕ} (S : Finset (Fin n)) (i : Fin n) :
-    (maxCutSignVec S).ofLp i = if i ∈ S then (1 : ℝ) else -1 := rfl
+    (maxCutSignVec S).ofLp i = if i ∈ S then (1 : ℝ) else -1 := by rfl
 
 /-- The rank-one lifted cut matrix `outerSelf (maxCutSignVec S)` is feasible for the Max-Cut SDP
 relaxation. -/
@@ -643,7 +643,7 @@ theorem truncPsdProj_def {n : ℕ} (r : ℕ) (X : Matrix.SymmFrobenius (Fin n)) 
       let lam := hT.eigenvalues finrank_euclideanSpace_fin
       ∑ i : Fin n, if (i : ℕ) < r then
         max 0 (lam i) • Matrix.SymmFrobenius.outerSelf (b i)
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- At `r = 0`, `truncPsdProj 0 X` vanishes. -/
 @[simp]

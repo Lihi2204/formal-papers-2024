@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hesam Nikpey, Saswati Sarkar, Shirin Saeedi
-   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v1),
+   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v2),
    https://arxiv.org/abs/2412.17751. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Completes the formalization of Section 7 (`sec:nonadapt`, `main.tex:1049-1121`) and Appendix C
 (`app:proof7`, `main.tex:1464-1508`) of Hesam Nikpey, Saswati Sarkar, and Shirin Saeedi Bidokhti,
-*"Group Testing with General Correlation Using Hypergraphs"* (`arXiv:2412.17751v1`):
+*"Group Testing with General Correlation Using Hypergraphs"* (`arXiv:2412.17751v2`):
 
 1. **Finite-sample Theorem 7.1** (`theorem_NATAS_finite`): explicit non-asymptotic bounds on both
    error probability and expected test count of `natasRandomizedSNAGT`.

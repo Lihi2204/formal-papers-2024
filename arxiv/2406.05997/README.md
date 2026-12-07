@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2406.05997v2`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yoshiki Jikumaru, *Symmetries in the linear theory of the deformation of
 thin shells* (`arXiv:2406.05997v2`, compiled source `main_2nd.tex`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero
@@ -32,7 +34,7 @@ hold as stated once these local typographical slips are repaired.
 
 ## Module Structure
 
-All modules are re-exported by `Papers/arxiv_2406_05997.lean` (`Papers.arxiv_2406_05997`):
+The formalization is organized into nine modules under `Papers/arxiv_2406_05997/` (namespace `Papers.arxiv_2406_05997`):
 
 | Module | Paper Sections | Key Declarations |
 | --- | --- | --- |

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timo Eckhardt and David Pym,
-   "Base-extension Semantics for S5 Modal Logic", arXiv:2403.19431 (v1),
-   https://arxiv.org/abs/2403.19431v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Base-extension Semantics for S5 Modal Logic", arXiv:2403.19431 (v3),
+   https://arxiv.org/abs/2403.19431v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ import Mathlib.SetTheory.Cardinal.SchroederBernstein
 # Cell-Balanced Countermodels, Seed World-Bases, and Orbit $S5$-Modal Relations
 
 This module formalizes Steps (i)–(iv) of the proof of Theorem 5.4 (*Soundness*) of Timo Eckhardt
-and David Pym, *Base-extension Semantics for S5 Modal Logic* (`arXiv:2403.19431v1`), constructing:
+and David Pym, *Base-extension Semantics for S5 Modal Logic* (`arXiv:2403.19431v3`), constructing:
 1. atom-permutation actions on base rules and bases (`permRule`, `permBase`);
 2. the tweaked cell-balanced Kripke countermodel `cellModel`, the atomic seed bases
    `worldSeedBase` ($\mathscr{A}_w$), and their unique maximally consistent extensions `worldBase`
@@ -48,7 +48,7 @@ and David Pym, *Base-extension Semantics for S5 Modal Logic* (`arXiv:2403.19431v
 
 ## Source correspondence
 
-Corresponds to `S5-igpl_1_.tex` (`arXiv:2403.19431v1`):
+Corresponds to `S5-igpl_1_.tex` (`arXiv:2403.19431v3`):
 
 - Section 5, Theorem 5.4 proof Steps 1–4 (`lines 924–937`) & Appendix Steps (i)–(iv)
   (`lines 1344–1421`): `cellModel`, `freshAtom`, `worldSeedBase`, `closure_worldSeedBase`,

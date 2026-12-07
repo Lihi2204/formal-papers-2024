@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Mark Shattuck, "Avoidance
-   of vincular patterns by Catalan words", arXiv:2405.12435 (v1),
+   of vincular patterns by Catalan words", arXiv:2405.12435 (v2),
    https://arxiv.org/abs/2405.12435. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Papers.arxiv_2405_12435.DescentTopSeries
 
 This module formalizes the generating-function analysis from Section 3.5 ("The pattern `21-1`") of
 Toufik Mansour and Mark Shattuck, *"Avoidance of vincular patterns by Catalan words"*
-(`arXiv:2405.12435v1`), proved under standard Lean axioms:
+(`arXiv:2405.12435v2`), proved under standard Lean axioms:
 
 - Generating functions `R211MaxGF` (`R(t; v)`) and `R211GF` (`R(t; v, u)`), with absolute
   convergence on `|t| < 1 / 16`, `|v| ≤ 2`, `|u| ≤ 2`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Curcio, G. Dattoli, E. Di Palma, P.
    Natalini, P. E. Ricci, "Nearly cosine series and generalized trigonometric functions",
-   arXiv:2410.22850 (v1), https://arxiv.org/abs/2410.22850. Original paper copyright (c) 2024
+   arXiv:2410.22850 (v2), https://arxiv.org/abs/2410.22850. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.Basic
 # Umbral Gaussian `e_m(x)`, Exponential Realizations, and Gauss Integral Transforms
 
 Formalization of Section 3 (`main.tex:335-405`) and Figures 4–5 of Curcio, Dattoli, Di Palma,
-Natalini, and Ricci (`arXiv:2410.22850v1`):
+Natalini, and Ricci (`arXiv:2410.22850v2`):
 
 1. **Umbral Gaussian `e_m(x)` (Eq 19, Fig 4)**: closed form `nearlyGauss_one`, strict positivity
    `nearlyGauss_pos_of_pos` for `m > 0`, heavy-tail comparisons against `e_0(x) = exp (-x ^ 2)`,
@@ -40,7 +40,7 @@ Natalini, and Ricci (`arXiv:2410.22850v1`):
 
 ## Source correspondence & errata
 
-* `main.tex` (`arXiv:2410.22850v1`):
+* `main.tex` (`arXiv:2410.22850v2`):
   `\label{GrindEQ__19_}` & `\label{Fig_4}` (`nearlyGauss_one`, `nearlyGauss_pos_of_pos`,
   `nearlyGauss_zero_lt_nearlyGauss_one`, `nearlyGauss_zero_lt_nearlyGauss_half_two`,
   `nearlyGauss_neg_half_smooth`, `nearlyGauss_neg_half_two_neg`, `integral_nearlyGauss_of_pos`),

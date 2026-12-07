@@ -80,7 +80,7 @@ Ankeny-Artin-Chowla conjecture* (`arXiv:2404.03970`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_03970
 
@@ -104,7 +104,8 @@ theorem isThreePowerfulTriple_def (A B C : ℕ) :
       (0 < A ∧ 0 < B ∧ 0 < C ∧
         PaperLib.Nat.IsRFull 3 A ∧ PaperLib.Nat.IsRFull 3 B ∧ PaperLib.Nat.IsRFull 3 C ∧
         Nat.Coprime A B ∧ Nat.Coprime B C ∧ Nat.Coprime A C ∧
-        A + B = C) :=
+        A + B = C) := by
+  unfold IsThreePowerfulTriple
   rfl
 
 private lemma isRFull_three_of_radical_dvd {a x : ℕ} (ha : 0 < a)
@@ -335,18 +336,18 @@ section Descent
 
 /-- First rational coordinate `(36 * m * d ^ 3 + v) / (6 * u * d)` associated with a point
 `(u / d ^ 2, v / d ^ 3)` on `Y ^ 2 = X ^ 3 - 432 * m ^ 2`. -/
-def walshR1 (m : ℕ) (u v d : ℤ) : ℚ :=
+@[expose] def walshR1 (m : ℕ) (u v d : ℤ) : ℚ :=
   (36 * (m : ℚ) * (d : ℚ) ^ 3 + (v : ℚ)) / (6 * (u : ℚ) * (d : ℚ))
 
 /-- Second rational coordinate `(36 * m * d ^ 3 - v) / (6 * u * d)` associated with a point
 `(u / d ^ 2, v / d ^ 3)` on `Y ^ 2 = X ^ 3 - 432 * m ^ 2`. -/
-def walshR2 (m : ℕ) (u v d : ℤ) : ℚ :=
+@[expose] def walshR2 (m : ℕ) (u v d : ℤ) : ℚ :=
   (36 * (m : ℚ) * (d : ℚ) ^ 3 - (v : ℚ)) / (6 * (u : ℚ) * (d : ℚ))
 
 /-- Lowest-terms triple `(x, y, z₀)` extracted from `walshR1 m u v d` and `walshR2 m u v d`:
 `x = (walshR1 m u v d).num`, `y = (walshR2 m u v d).num`, and
 `z₀ = ((walshR1 m u v d).den : ℤ)`. -/
-def walshTriple (m : ℕ) (u v d : ℤ) : ℤ × ℤ × ℤ :=
+@[expose] def walshTriple (m : ℕ) (u v d : ℤ) : ℤ × ℤ × ℤ :=
   ((walshR1 m u v d).num, (walshR2 m u v d).num, ((walshR1 m u v d).den : ℤ))
 
 /-- Defining equation for `walshR1`. -/

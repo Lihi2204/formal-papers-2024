@@ -1,18 +1,20 @@
 # Formalization of `arXiv:2408.01857` in Lean 4
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Using Linearized Optimal Transport to Predict the Evolution of Stochastic Particle Systems*
 - **Author(s)**: Nicholas Karris, Evangelos A. Nikitopoulos, Ioannis G. Kevrekidis, Seungjoon Lee, Alexander Cloninger
 - **Copyright**: Copyright © 2025 Nicholas Karris, Evangelos A. Nikitopoulos, Ioannis G. Kevrekidis, Seungjoon Lee, Alexander Cloninger (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.01857 (`arXiv:2408.01857v2`, originally posted August 2024; formalized from `ArXivSubmission20251116.tex`, dated November 16, 2025); arXiv math.NA
+- **Source**: https://arxiv.org/abs/2408.01857 (`arXiv:2408.01857v4`, originally posted August 2024; formalized from `ArXivSubmission20251116.tex`, dated November 16, 2025); arXiv math.NA
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers **all** mathematical definitions, constructions, lemmas, propositions, theorems, corollaries, and analytical remarks in Sections 2–4 of `ArXivSubmission20251116.tex` (`arXiv:2408.01857v2`, dated 2025-11-16), built in `namespace Papers.arxiv_2408_01857` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers. Every declaration is proved cleanly with zero `sorry`s and relies **strictly on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)** with zero external megatheorems and zero open-conjecture axioms.
+This formalization covers **all** mathematical definitions, constructions, lemmas, propositions, theorems, corollaries, and analytical remarks in Sections 2–4 of `ArXivSubmission20251116.tex` (`arXiv:2408.01857v4`, dated 2025-11-16), built in `namespace Papers.arxiv_2408_01857` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers. Every declaration is proved cleanly with zero `sorry`s and relies **strictly on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)** with zero external megatheorems and zero open-conjecture axioms.
 
 - **Empirical simulation sections (Sections 5–7)**: Sections 5 (bacterial chemotaxis), 6 (Burgers' equation particle approximation), and 7 (2D Langevin half-moon dynamics) are numerical particle-simulation case studies presenting experiments, plots, and heuristic parameter remarks with no mathematical theorems, lemmas, propositions, or corollaries.
 - **Statement repairs and counterexamples**: Discrepancies in the literal source statements of Theorem 2.3 (Brenier's theorem), Theorem 3.3 (global Wasserstein Euler error at `L₁ + L₂ = 0`), Corollary 3.13 (`H` vs `|H|`), and minor formula/indexing slips in Sections 3–4 are documented alongside verified counterexamples and sharp repaired theorems in [Formalization Notes](#formalization-notes).

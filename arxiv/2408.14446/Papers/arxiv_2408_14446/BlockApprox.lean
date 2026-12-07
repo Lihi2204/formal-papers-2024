@@ -43,7 +43,7 @@ Section 4.3 `r = 0` Sinkhorn maximizer characterization (`AlgebraicReduction.lea
 
 ## Source correspondence
 
-Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v1`):
+Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v2`):
 * `\label{Definition_non_degenerate}`, `\label{eq_energy}`: `blockHeightFun`,
   `permutonEnergy_zero_blockHeightFun`, `permutonEnergy_zero_le_discretized_blockHeightFun`,
   `exists_gt_bot_permutonEnergy_of_isNonDegenerate`.

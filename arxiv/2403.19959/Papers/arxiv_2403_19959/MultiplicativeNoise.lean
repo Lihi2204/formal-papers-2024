@@ -27,16 +27,18 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2403_19959.GaussianSDE
+import Papers.arxiv_2403_19959.ItoChainRule
 import TauCeti.Topology.EMetricSpace.BoundedVariation
 
 /-!
 # Multiplicative-Noise Linear KdV Reduction and Gauge Exponent
 
-This module formalizes Section 3 Proposition 1 (`\label{Stochastic}`, lines 505–541) and its
-application to the variable-coefficient multiplicative-noise
-linear KdV SPDE `\eqref{eq1_11}` (lines 137–143) of Adjibi et al., *Exact Solutions of
-Stochastic Burgers-KdV Equation with Variable Coefficients* (`arXiv:2403.19959v1`), together
-with formal counterexamples documenting source discrepancies for `README.md#formalization-notes`.
+This module formalizes Section 3 Proposition 1 (Eqs. (3.13)–(3.15), lines 505–541) and its
+application to the variable-coefficient multiplicative-noise linear KdV SPDE Eq. (1.3)
+(lines 137–143) of Adjibi et al., *Exact Solutions of Stochastic Burgers-KdV Equation with Variable
+Coefficients* (`arXiv:2403.19959v1`), together with formal counterexamples documenting source
+discrepancies for `README.md#formalization-notes`.
 
 ## Main declarations
 
@@ -55,18 +57,18 @@ with formal counterexamples documenting source discrepancies for `README.md#form
 ## Source correspondence
 
 * `main.tex` (`arXiv:2403.19959v1`):
-  `\eqref{eq1_11}` (Section 1, lines 137–143) and Proposition 1 (`\label{Stochastic}`, Section
-  3, lines 505–541).
+  Eq. (1.3) (Section 1, lines 137–143) and Proposition 1 (Eqs. (3.13)–(3.15), Section 3,
+  lines 505–541).
 
 ## Formalization Notes
 
-* In `\eqref{Stochastic}` (line 509), the printed integral `-\int_0^t \sigma(s) W_s` omits the
+* In Eq. (3.13) (line 509), the printed integral `-\int_0^t \sigma(s) W_s` omits the
   Itô differential `d` (`-\int_0^t \sigma(s)\, dW_s`); `not_isItoProcess_lebesgue_stochastic_dE`
-  shows that reading `\eqref{Stochastic}` as a Lebesgue integral `\int_0^t W_s\, ds` fails
-  `\eqref{dE}` on standard Wiener space.
+  shows that reading Eq. (3.13) as a Lebesgue integral `\int_0^t W_s\, ds` fails
+  Eq. (3.15) on standard Wiener space.
 * In Proposition 1 (lines 509–522), the gauge exponent `X_t(x)` must use a spatially uniform
   reference parameter `x₀` rather than the spatial PDE variable `z` when applied to
-  `\eqref{eq1_11}`; `deriv_mul_exp_multiplicativeGaugeExponent` and
+  Eq. (1.3); `deriv_mul_exp_multiplicativeGaugeExponent` and
   `not_solvesDetLinearKdVOn_xDependent_gauge_dispWave` demonstrate the spurious spatial-derivative
   terms and PDE failure under an `x`-dependent gauge `w(t, z) = v(t, z) \exp(z)`.
 -/
@@ -90,6 +92,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
 /-- Stochastic gauge exponent
 `X_t(x) = x + (1 / 2) ∫_0^t σ(s)^2 ds - ∫_0^t σ(s) dW_s`
 for the multiplicative-noise reduction. -/
+@[nolint defsWithUnderscore]
 def multiplicativeGaugeExponent (hW : IsFilteredPreBrownianReal ℱ W P) (σ : ℝ≥0 → ℝ)
     (x : ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   x + (1 / 2 : ℝ) * (∫ s in (0 : ℝ)..(t : ℝ), (σ s.toNNReal) ^ 2) -
@@ -156,7 +159,9 @@ theorem isItoProcess_multiplicativeGaugeExponent (hW : IsFilteredPreBrownianReal
       (fun t _ ↦ (1 / 2 : ℝ) * (σ t) ^ 2) (fun t _ ↦ -σ t) := by
   have hC : Continuous (fun t ↦ (1 / 2 : ℝ) * (σ t) ^ 2) := continuous_const.mul (hσ.pow 2)
   have hdrift := isItoProcess_det_integral hW hc x hC
-  have hstoch := isItoProcess_smul (-1) (isItoProcess_deterministicItoIntegral_zero hW hc hσ)
+  have hstoch := isItoProcess_smul (-1)
+    (isItoProcess_deterministicItoIntegral_zero hW hc hσ.measurable
+      (locallyBounded_of_continuous hσ))
   refine isItoProcess_congr (hdrift.add hstoch) ?_ ?_ ?_
   · ext t ω
     simp only [Pi.add_apply, multiplicativeGaugeExponent_apply]
@@ -264,7 +269,7 @@ theorem multiplicativeNoise_reduction_pointwiseLinear
 
 end PointwiseLinearReduction
 
-/-! ### 3. Application to the Multiplicative-Noise Linear KdV SPDE (`\eqref{eq1_11}`) -/
+/-! ### 3. Application to the Multiplicative-Noise Linear KdV SPDE (Eq. (1.3)) -/
 
 section MultiplicativeLinearKdV
 
@@ -515,14 +520,17 @@ theorem solvesMultiplicativeLinearKdVSPDEOn_of_solvesDetLinearKdVOn
         setIntegral_Ioc_nnvolume_eq_intervalIntegral ht_mem.1 (fun s ↦ σ_ext s ^ 2)]
     dsimp only [X_clamped, X_on]
     rw [hI_det, hI_leb]
+  obtain ⟨v_ext, hv_ext_cd, hv_ext_eq, hv_ext_dt⟩ := hv.exists_contDiff_extension
   rw [solvesMultiplicativeLinearKdVSPDEOn_iff]
-  refine ⟨hW, hc, .of_forall fun _ t _ ↦ (hv.contDiff_space (t : ℝ)).mul contDiff_const,
+  refine ⟨hW, hc, .of_forall fun _ t ht' ↦
+      (hv.contDiff_space ⟨NNReal.coe_le_coe.mpr ht'.1, NNReal.coe_le_coe.mpr ht'.2⟩).mul
+        contDiff_const,
     fun z ↦ ?_⟩
-  let u_clamped : ℝ≥0 → Ω → ℝ := fun t ω ↦ v (t : ℝ) z * Real.exp (-X_clamped t ω)
-  have hv_t : ContDiff ℝ 1 (fun s ↦ v s z) :=
-    (hv.contDiff_uncurry.comp (contDiff_id.prodMk contDiff_const)).of_le one_le_two
+  let u_clamped : ℝ≥0 → Ω → ℝ := fun t ω ↦ v_ext (t : ℝ) z * Real.exp (-X_clamped t ω)
+  have hv_t : ContDiff ℝ 1 (fun s ↦ v_ext s z) :=
+    (hv_ext_cd.comp (contDiff_id.prodMk contDiff_const)).of_le one_le_two
   have hu_clamped : IsItoProcess ℱ W P u_clamped
-      (fun t ω ↦ deriv (fun s ↦ v s z) (t : ℝ) * Real.exp (-X_clamped t ω))
+      (fun t ω ↦ deriv (fun s ↦ v_ext s z) (t : ℝ) * Real.exp (-X_clamped t ω))
       (fun t ω ↦ σ_cut t * u_clamped t ω) := by
     refine isItoProcess_congr (isItoProcess_det_mul hv_t hExp_clamped) rfl ?_ ?_
     · ext t ω; dsimp only [X_clamped, σ_cut]; simp only [Pi.zero_apply]; ring
@@ -535,11 +543,23 @@ theorem solvesMultiplicativeLinearKdVSPDEOn_of_solvesDetLinearKdVOn
     dsimp only [u, ξ, u₀, X_on]
     rw [X_on_eq_sub_global hW hσ_ext s ω, neg_sub, sub_eq_add_neg, Real.exp_add]
     ring
-  have hu₀_pred : IsStronglyPredictable ℱ u₀ :=
-    ((hv_t.continuous.comp NNReal.continuous_coe).measurable.comp
-      ℱ.measurable_fst_predictable).stronglyMeasurable.mul
-      (Real.continuous_exp.measurable.comp
-        hX_global.isStronglyPredictable_X.measurable.neg).stronglyMeasurable
+  have hu₀_on_pred : IsStronglyPredictable ℱ
+      (fun s ω ↦ if s ∈ Ioc t₀ T then u₀ s ω else 0) := by
+    have hu₀_ext_pred : IsStronglyPredictable ℱ
+        (fun s ω ↦ v_ext (s : ℝ) z * Real.exp (-multiplicativeGaugeExponent hW σ_nn 0 s ω)) :=
+      ((hv_t.continuous.comp NNReal.continuous_coe).measurable.comp
+        ℱ.measurable_fst_predictable).stronglyMeasurable.mul
+        (Real.continuous_exp.measurable.comp
+          hX_global.isStronglyPredictable_X.measurable.neg).stronglyMeasurable
+    have heq : (fun s ω ↦ if s ∈ Ioc t₀ T then u₀ s ω else 0) =
+        fun s ω ↦ if s ∈ Ioc t₀ T then
+          v_ext (s : ℝ) z * Real.exp (-multiplicativeGaugeExponent hW σ_nn 0 s ω) else 0 := by
+      ext s ω; by_cases hs : s ∈ Ioc t₀ T
+      · have hs_r : (s : ℝ) ∈ Icc (t₀ : ℝ) (T : ℝ) :=
+          ⟨NNReal.coe_le_coe.mpr hs.1.le, NNReal.coe_le_coe.mpr hs.2⟩
+        simp only [hs, ↓reduceIte, u₀, hv_ext_eq (s : ℝ) hs_r z]
+      · simp [hs]
+    rw [heq]; exact isStronglyPredictable_ite_mem_Ioc (t₀ := t₀) (T := T) hu₀_ext_pred
   have hu_pred : IsStronglyPredictable ℱ (fun s ω ↦ if s ∈ Ioc t₀ T then u s z ω else 0) := by
     have heq : (fun s ω ↦ if s ∈ Ioc t₀ T then u s z ω else 0) =
         (fun s ω ↦ if s ∈ Ioc t₀ T then ξ ω else 0) *
@@ -548,24 +568,26 @@ theorem solvesMultiplicativeLinearKdVSPDEOn_of_solvesDetLinearKdVOn
       · exact hu_decomp s ω
       · simp
     rw [heq]
-    exact (isStronglyPredictable_ite_mem_Ioc_const hξ_sm).mul
-      (isStronglyPredictable_ite_mem_Ioc hu₀_pred)
+    exact (isStronglyPredictable_ite_mem_Ioc_const hξ_sm).mul hu₀_on_pred
   have hX_on_cont : ∀ᵐ ω ∂P, Continuous (fun t : ℝ≥0 ↦ X_on t ω) := by
-    filter_upwards [ae_continuous_deterministicItoIntegral hW hc hσ_nn t₀] with ω hcI
+    filter_upwards [ae_continuous_deterministicItoIntegral hW hc hσ_nn.measurable
+        (locallyBounded_of_continuous hσ_nn) t₀] with ω hcI
     have hint_c : Continuous (fun t : ℝ≥0 ↦ ∫ s in (t₀ : ℝ)..(t : ℝ), σ_ext s ^ 2) :=
       (intervalIntegral.continuous_primitive
         (fun a b ↦ (hσ_ext.pow 2).intervalIntegrable a b) (t₀ : ℝ)).comp NNReal.continuous_coe
     exact (continuous_const.mul hint_c).sub hcI
   have hu_cont : ∀ᵐ ω ∂P, ContinuousOn (fun t : ℝ≥0 ↦ u t z ω) (Icc t₀ T) :=
     hX_on_cont.mono fun ω hcX ↦
-      ((hv_t.continuous.comp NNReal.continuous_coe).mul
-        (Real.continuous_exp.comp hcX.neg)).continuousOn
+      (((hv_t.continuous.comp NNReal.continuous_coe).mul
+        (Real.continuous_exp.comp hcX.neg)).continuousOn).congr fun t ht' ↦ by
+        dsimp only [Function.comp_apply, Pi.mul_apply, Pi.neg_apply, u]
+        rw [hv_ext_eq (t : ℝ) ⟨NNReal.coe_le_coe.mpr ht'.1, NNReal.coe_le_coe.mpr ht'.2⟩]
   have hu_int : ∀ᵐ ω ∂P,
       IntegrableOn (fun s : ℝ≥0 ↦ linearKdVSpatialOp δ μ α γ (fun y ↦ u s y ω) (s : ℝ) z)
         (Ioc t₀ T) nnvolume := by
     filter_upwards [hX_on_cont] with ω hcX
     have hcont_f : Continuous (fun s : ℝ≥0 ↦
-        Real.exp (-X_on s ω) * deriv (fun r ↦ v r z) (s : ℝ)) :=
+        Real.exp (-X_on s ω) * deriv (fun r ↦ v_ext r z) (s : ℝ)) :=
       (Real.continuous_exp.comp hcX.neg).mul
         ((hv_t.continuous_deriv le_rfl).comp NNReal.continuous_coe)
     refine (hcont_f.integrableOn_Ioc.mono_set (Ioc_subset_Ioc_left zero_le)).congr_fun
@@ -573,7 +595,8 @@ theorem solvesMultiplicativeLinearKdVSPDEOn_of_solvesDetLinearKdVOn
     have hs_mem : (s : ℝ) ∈ Icc (t₀ : ℝ) (T : ℝ) :=
       ⟨NNReal.coe_le_coe.mpr hs.1.le, NNReal.coe_le_coe.mpr hs.2⟩
     dsimp only [u]
-    rw [linearKdVSpatialOp_mul_const, linearKdVSpatialOp_apply, ← hv.pde hs_mem z, mul_comm]
+    rw [linearKdVSpatialOp_mul_const, linearKdVSpatialOp_apply, ← hv.pde hs_mem z,
+      ← hv_ext_dt (s : ℝ) hs_mem z, mul_comm]
   have hdiff_pred : IsStronglyPredictable ℱ
       (fun s ω ↦ if s ∈ Ioc t₀ T then σ (s : ℝ) * u s z ω else 0) := by
     have heq : (fun s ω ↦ if s ∈ Ioc t₀ T then σ (s : ℝ) * u s z ω else 0) =
@@ -588,7 +611,8 @@ theorem solvesMultiplicativeLinearKdVSPDEOn_of_solvesDetLinearKdVOn
       (fun s ω ↦ if s ∈ Ioc t₀ T then σ (s : ℝ) * u s z ω else 0) := by
     rw [locallyBrownianIntegrable_iff_nat]
     refine ⟨hdiff_pred, fun n ↦ hX_on_cont.mono fun ω hcX ↦ ?_⟩
-    have hcont_g : Continuous (fun s : ℝ≥0 ↦ σ_nn s * u s z ω) :=
+    have hcont_g : Continuous (fun s : ℝ≥0 ↦ σ_nn s *
+        (v_ext (s : ℝ) z * Real.exp (-X_on s ω))) :=
       hσ_nn.mul ((hv_t.continuous.comp NNReal.continuous_coe).mul
         (Real.continuous_exp.comp hcX.neg))
     obtain ⟨M, hM⟩ :=
@@ -602,11 +626,14 @@ theorem solvesMultiplicativeLinearKdVSPDEOn_of_solvesDetLinearKdVOn
     rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (le_max_right M 0)]
     split_ifs with hs
     · have hs_mem : s ∈ Icc 0 T := ⟨zero_le, hs.2⟩
-      have h1 : σ (s : ℝ) = σ_nn s := (restrictIcc_eq_self
-        ⟨NNReal.coe_le_coe.mpr hs.1.le, NNReal.coe_le_coe.mpr hs.2⟩).symm
+      have hs_r : (s : ℝ) ∈ Icc (t₀ : ℝ) (T : ℝ) :=
+        ⟨NNReal.coe_le_coe.mpr hs.1.le, NNReal.coe_le_coe.mpr hs.2⟩
+      have h1 : σ (s : ℝ) = σ_nn s := (restrictIcc_eq_self hs_r).symm
       rw [h1]
-      exact (by simpa [Real.norm_eq_abs] using hM s hs_mem : |σ_nn s * u s z ω| ≤ M).trans
-        (le_max_left M 0)
+      dsimp only [u]
+      rw [← hv_ext_eq (s : ℝ) hs_r z]
+      exact (by simpa [Real.norm_eq_abs] using hM s hs_mem :
+        |σ_nn s * (v_ext (s : ℝ) z * Real.exp (-X_on s ω))| ≤ M).trans (le_max_left M 0)
     · rw [abs_zero]; exact le_max_right M 0
   have hloc_eq : ∀ᵐ ω ∂P, ∀ t ∈ Icc t₀ T,
       hW.localItoIntegral (fun s ω' ↦ if s ∈ Ioc t₀ T then σ_cut s * u_clamped s ω' else 0) t ω =
@@ -620,7 +647,8 @@ theorem solvesMultiplicativeLinearKdVSPDEOn_of_solvesDetLinearKdVOn
       exact restrictIcc_eq_self ⟨NNReal.coe_le_coe.mpr hs.1.le, NNReal.coe_le_coe.mpr hs.2⟩
     have hu_eq : u_clamped s ω = u s z ω := by
       dsimp only [u_clamped, u]
-      rw [hω s (Ioc_subset_Icc_self hs)]
+      rw [hω s (Ioc_subset_Icc_self hs),
+        hv_ext_eq (s : ℝ) ⟨NNReal.coe_le_coe.mpr hs.1.le, NNReal.coe_le_coe.mpr hs.2⟩ z]
     rw [hσ_eq, hu_eq]
   have hu_init_sm : StronglyMeasurable[ℱ t₀] (fun ω ↦ u t₀ z ω) := by
     rw [show (fun ω ↦ u t₀ z ω) = fun _ ↦ φ z from funext fun ω ↦ hu_init z ω]
@@ -633,12 +661,15 @@ theorem solvesMultiplicativeLinearKdVSPDEOn_of_solvesDetLinearKdVOn
       (∫ s in (t₀ : ℝ)..(t : ℝ), restrictIcc (t₀ : ℝ) (T : ℝ) σ s ^ 2) -
       deterministicItoIntegral hW (fun s ↦ restrictIcc (t₀ : ℝ) (T : ℝ) σ (s : ℝ)) t₀ t ω)) =
       u_clamped t ω := by
-    dsimp only [u_clamped]; rw [hXω t ht_mem]
+    dsimp only [u_clamped]
+    rw [hXω t ht_mem, hv_ext_eq (t : ℝ)
+      ⟨NNReal.coe_le_coe.mpr ht_mem.1, NNReal.coe_le_coe.mpr ht_mem.2⟩ z]
   have ht0_eq : v (t₀ : ℝ) z * Real.exp (-((1 / 2 : ℝ) *
       (∫ s in (t₀ : ℝ)..(t₀ : ℝ), restrictIcc (t₀ : ℝ) (T : ℝ) σ s ^ 2) -
       deterministicItoIntegral hW (fun s ↦ restrictIcc (t₀ : ℝ) (T : ℝ) σ (s : ℝ)) t₀ t₀ ω)) =
       u_clamped t₀ ω := by
-    dsimp only [u_clamped]; rw [hXω t₀ ⟨le_rfl, ht⟩]
+    dsimp only [u_clamped]
+    rw [hXω t₀ ⟨le_rfl, ht⟩, hv_ext_eq (t₀ : ℝ) ⟨le_rfl, NNReal.coe_le_coe.mpr ht⟩ z]
   rw [ht_eq, ht0_eq, heq_c t ht_mem, hloc t ht_mem]
   congr 1
   refine intervalIntegral.integral_congr fun s hs ↦ ?_
@@ -650,7 +681,7 @@ theorem solvesMultiplicativeLinearKdVSPDEOn_of_solvesDetLinearKdVOn
       NNReal.coe_le_coe.mp (hs_real.symm ▸ hs.2.trans (NNReal.coe_le_coe.mpr ht_mem.2))⟩
   have hs_memR : s ∈ Icc (t₀ : ℝ) (T : ℝ) := ⟨hs.1, hs.2.trans (NNReal.coe_le_coe.mpr ht_mem.2)⟩
   rw [← hXω s.toNNReal hs_mem, hs_real, linearKdVSpatialOp_mul_const, linearKdVSpatialOp_apply,
-    ← hv.pde hs_memR z, mul_comm]
+    ← hv.pde hs_memR z, ← hv_ext_dt s hs_memR z, mul_comm]
 
 end MultiplicativeLinearKdV
 

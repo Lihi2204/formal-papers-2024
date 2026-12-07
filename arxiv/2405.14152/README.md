@@ -1,5 +1,7 @@
 # Mutations of Ordinary Torsion Theories and Generalized Torsion Theories Connected by a Serre Subcategory
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Takeshi Yoshizawa, *Mutations of ordinary torsion theories and generalized torsion theories connected by a Serre subcategory* (`arXiv:2405.14152`, `main.tex`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Takeshi Yoshizawa, *Mutations of ordinary torsion theori
 - **Title**: *Mutations of ordinary torsion theories and generalized torsion theories connected by a Serre subcategory*
 - **Author(s)**: Takeshi Yoshizawa
 - **Copyright**: Copyright © 2025 Takeshi Yoshizawa (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.14152 (`arXiv:2405.14152`); DOI: https://doi.org/10.1080/00927872.2025.2580536; Communications in Algebra (Rank #239)
+- **Source**: https://arxiv.org/abs/2405.14152 (`arXiv:2405.14152v1`); DOI: https://doi.org/10.1080/00927872.2025.2580536; Communications in Algebra (Rank #239)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

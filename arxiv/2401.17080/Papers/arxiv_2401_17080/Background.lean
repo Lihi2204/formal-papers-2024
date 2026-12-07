@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ha Pham, Florian Faucher, Damien Fournier,
    Hélène Barucq, Laurent Gizon, "Assembling algorithm for Green's tensors and absorbing
-   boundary conditions for Galbrun's equation in radial symmetry", arXiv:2401.17080 (v1),
+   boundary conditions for Galbrun's equation in radial symmetry", arXiv:2401.17080 (v2),
    https://arxiv.org/abs/2401.17080. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalizes Section 2.1 of Ha Pham, Florian Faucher, Damien Fournier, Hélène Barucq, and Laurent
 Gizon, *Assembling algorithm for Green's tensors and absorbing boundary conditions for Galbrun's
-equation in radial symmetry* (`arXiv:2401.17080v1`): inverse scale heights, the radial Poisson
+equation in radial symmetry* (`arXiv:2401.17080v2`): inverse scale heights, the radial Poisson
 gravitational potential, hydrostatic equilibrium deviation, and the spherically symmetric
 stratified background model `S-AtmoI` with an isothermal exponential atmosphere.
 

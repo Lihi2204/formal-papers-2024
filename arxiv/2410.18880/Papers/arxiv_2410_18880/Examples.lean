@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shahar Mendelson, Grigoris Paouris, Roman
-   Vershynin, "Can we spot a fake?", arXiv:2410.18880 (v1), https://arxiv.org/abs/2410.18880.
+   Vershynin, "Can we spot a fake?", arXiv:2410.18880 (v2), https://arxiv.org/abs/2410.18880.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,18 +26,18 @@ import PaperLib.Probability.LogSobolev.Herbst
 import TauCeti.Probability.Distributions.Gaussian.Moments
 
 /-!
-# Concrete Examples and Non-Vacuity Witnesses (`arXiv:2410.18880v1`, Sections 1.4, 1.5, 5.1, 5.3)
+# Concrete Examples and Non-Vacuity Witnesses (`arXiv:2410.18880v2`, Sections 1.4, 1.5, 5.1, 5.4)
 
 This module formalizes the three canonical examples analyzed in Mendelson, Paouris, and Vershynin,
-*Can we spot a fake?* (`arXiv:2410.18880v1`), together with concrete intended-domain inhabitation
+*Can we spot a fake?* (`arXiv:2410.18880v2`), together with concrete intended-domain inhabitation
 witnesses for the main upper and lower theorems:
 
-- `ballComplementSet` (`Tₙ = {t ∈ ℝⁿ : ‖t‖₂ ≥ 1}`, Section 1.4, Eq. (1.7)): high symmetry,
+- `ballComplementSet` (`Tₙ = {t ∈ ℝⁿ : ‖t‖₂ ≥ 1}`, Section 1.4, Eq. (1.8)): high symmetry,
   closedness, `inradius = 1`, `scaledGaussianWidth n Tₙ = 𝔼[‖X‖₂] ≤ √n`, and
   `detectabilityRadius n Tₙ ≤ 2 √n + √(8 ln 10)`.
-- `sparseBallComplementSet` (`T_{n,s} = {t ∈ ℝⁿ : ‖t‖₂ ≥ 1, ‖t‖₀ ≤ s}`, Section 1.5, Eq. (1.8)):
+- `sparseBallComplementSet` (`T_{n,s} = {t ∈ ℝⁿ : ‖t‖₂ ≥ 1, ‖t‖₀ ≤ s}`, Section 1.5, Eq. (1.9)):
   high symmetry, closedness, `inradius = 1`, and sparse width upper bound.
-- `fixedFirstCoordUnitSphere` (`T = {t ∈ ℝⁿ : ‖t‖₂ = 1, |t₁| = 1/2}`, Sections 5.1 & 5.3,
+- `fixedFirstCoordUnitSphere` (`T = {t ∈ ℝⁿ : ‖t‖₂ = 1, |t₁| = 1/2}`, Sections 5.1 & 5.4,
   Eq. (5.1)): separation between `scaledGaussianWidth n T` (growing as `(√3 / 2) w̄(T_{n-1})`,
   i.e., `Θ(√n)`), constant detectability radius `detectabilityRadius n T ≤ 100`, and constant
   focused Gaussian width `focusedGaussianWidth n T ≤ 2 √(2 / π)`.
@@ -45,7 +45,7 @@ witnesses for the main upper and lower theorems:
   dimension `n = 2`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -58,9 +58,9 @@ namespace Papers.arxiv_2410_18880
 
 section BallComplement
 
-/-- **Equation (1.7) (Section 1.4)**: the set `Tₙ = {t ∈ ℝⁿ : ‖t‖₂ ≥ 1}` of all vectors of
+/-- **Equation (1.8) (Section 1.4)**: the set `Tₙ = {t ∈ ℝⁿ : ‖t‖₂ ≥ 1}` of all vectors of
 Euclidean norm at least `1`. -/
-def ballComplementSet (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
+@[expose] def ballComplementSet (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {t | 1 ≤ ‖t‖}
 
 theorem ballComplementSet_def (n : ℕ) :
@@ -317,18 +317,17 @@ theorem detectabilityRadius_ballComplementSet_ge {n : ℕ} (hn : 5 ≤ n) :
         rw [inradius_ballComplementSet hn0, div_one]
         linarith [scaledGaussianWidth_ballComplementSet_ge_sqrt_sub (by omega : 4 ≤ n)]
     _ ≤ detectabilityRadius n (ballComplementSet n) :=
-        detectabilityRadius_ge (isClosed_ballComplementSet n)
-          (isHighlySymmetric_ballComplementSet n) hρ
+        detectabilityRadius_ge (isHighlySymmetric_ballComplementSet n) hρ
 
 end BallComplement
 
-/-! ### Sections 5.1 & 5.3: Non-Sharpness Example `T = {t ∈ ℝⁿ : ‖t‖₂ = 1, |t₁| = 1/2}` -/
+/-! ### Sections 5.1 & 5.4: Non-Sharpness Example `T = {t ∈ ℝⁿ : ‖t‖₂ = 1, |t₁| = 1/2}` -/
 
 section NonSharpnessExample
 
-/-- **Equation (5.1) (Sections 5.1 & 5.3)**: the set of unit vectors in `ℝⁿ` (`n ≥ 2`) whose
+/-- **Equation (5.1) (Sections 5.1 & 5.4)**: the set of unit vectors in `ℝⁿ` (`n ≥ 2`) whose
 first coordinate equals `± 1 / 2`. -/
-def fixedFirstCoordUnitSphere (n : ℕ) [NeZero n] : Set (EuclideanSpace ℝ (Fin n)) :=
+@[expose] def fixedFirstCoordUnitSphere (n : ℕ) [NeZero n] : Set (EuclideanSpace ℝ (Fin n)) :=
   {t | ‖t‖ = 1 ∧ |t.ofLp 0| = 1 / 2}
 
 theorem fixedFirstCoordUnitSphere_def (n : ℕ) [NeZero n] :
@@ -666,21 +665,22 @@ theorem detectabilityRadius_fixedFirstCoordUnitSphere_le_hundred {n : ℕ} [NeZe
     rw [detectabilityRadius_def, hne, Real.sSup_empty]
     norm_num
 
-/-- **Section 5.3 (`Revisiting a challenging example`)**: taking the two-point focus set
+/-- **Section 5.4 (`Revisiting a challenging example`)**: taking the two-point focus set
 `S = {-2 e₁, 2 e₁}` yields `w̃(T) ≤ w(S) = 2 √(2 / π)`, resolving the non-sharpness of
 `w̄(T) ≍ √n` for `T = {t ∈ ℝⁿ : ‖t‖₂ = 1, |t₁| = 1/2}` (`n ≥ 2`). -/
 theorem focusedGaussianWidth_fixedFirstCoordUnitSphere_le {n : ℕ} [NeZero n] (hn : 2 ≤ n) :
-    focusedGaussianWidth n (fixedFirstCoordUnitSphere n) ≤ 2 * Real.sqrt (2 / Real.pi) := by
+    focusedGaussianWidth n (fixedFirstCoordUnitSphere n) ≤
+      ENNReal.ofReal (2 * Real.sqrt (2 / Real.pi)) := by
+  have _ := hn
   let e₀ : EuclideanSpace ℝ (Fin n) := EuclideanSpace.single (0 : Fin n) 1
   let S : Set (EuclideanSpace ℝ (Fin n)) := {-(2 : ℝ) • e₀, (2 : ℝ) • e₀}
   have hS_cover : IsFocusedCover (fixedFirstCoordUnitSphere n) S := by
-    refine ⟨?_, ?_, ?_⟩
+    refine ⟨?_, ?_⟩
     · intro s hs
       simp only [S, Set.mem_insert_iff, Set.mem_singleton_iff] at hs ⊢
       rcases hs with rfl | rfl
       · exact Or.inr (by module)
       · exact Or.inl (by module)
-    · exact (Set.finite_singleton _ |>.insert _).isBounded
     · intro t ht
       have ht0 : |t.ofLp 0| = 1 / 2 := ht.2
       have hinner_e₀ : inner ℝ t e₀ = t.ofLp 0 := by
@@ -695,77 +695,62 @@ theorem focusedGaussianWidth_fixedFirstCoordUnitSphere_le {n : ℕ} [NeZero n] (
         have habs : -t.ofLp 0 = 1 / 2 := by linarith [abs_of_nonpos hneg]
         linarith
   have hS_sup : ∀ x : EuclideanSpace ℝ (Fin n),
-      sSup ((fun s : EuclideanSpace ℝ (Fin n) ↦ inner ℝ x s) '' S) = 2 * |x.ofLp 0| := by
+      ⨆ s ∈ S, ENNReal.ofReal (inner ℝ x s) = ENNReal.ofReal (2 * |x.ofLp 0|) := by
     intro x
     have hinner_e₀ : inner ℝ x e₀ = x.ofLp 0 := by
       rw [EuclideanSpace.inner_eq_star_dotProduct]
       simp [e₀, dotProduct, EuclideanSpace.single]
-    have himg : ((fun s : EuclideanSpace ℝ (Fin n) ↦ inner ℝ x s) '' S) =
-        {-(2 * x.ofLp 0), 2 * x.ofLp 0} := by
-      ext y
-      simp only [S, Set.mem_image, Set.mem_insert_iff, Set.mem_singleton_iff]
-      constructor
-      · rintro ⟨s, rfl | rfl, rfl⟩
-        · left; rw [inner_smul_right, hinner_e₀]; ring
-        · right; rw [inner_smul_right, hinner_e₀]
-      · rintro (rfl | rfl)
-        · exact ⟨-(2 : ℝ) • e₀, Or.inl rfl, by rw [inner_smul_right, hinner_e₀]; ring⟩
-        · exact ⟨(2 : ℝ) • e₀, Or.inr rfl, by rw [inner_smul_right, hinner_e₀]⟩
-    rw [himg, csSup_pair, max_comm, ← abs_eq_max_neg, abs_mul,
+    have h1 : inner ℝ x (-(2 : ℝ) • e₀) = -(2 * x.ofLp 0) := by
+      rw [inner_smul_right, hinner_e₀]; ring
+    have h2 : inner ℝ x ((2 : ℝ) • e₀) = 2 * x.ofLp 0 := by
+      rw [inner_smul_right, hinner_e₀]
+    rw [show ⨆ s ∈ S, ENNReal.ofReal (inner ℝ x s) =
+        ENNReal.ofReal (inner ℝ x (-(2 : ℝ) • e₀)) ⊔
+        ENNReal.ofReal (inner ℝ x ((2 : ℝ) • e₀)) by
+      refine le_antisymm (iSup₂_le ?_) (sup_le ?_ ?_)
+      · rintro s (rfl | rfl)
+        · exact le_sup_left
+        · exact le_sup_right
+      · exact le_iSup₂ (f := fun s (_ : s ∈ S) ↦ ENNReal.ofReal (inner ℝ x s))
+          (-(2 : ℝ) • e₀) (Set.mem_insert _ _)
+      · exact le_iSup₂ (f := fun s (_ : s ∈ S) ↦ ENNReal.ofReal (inner ℝ x s))
+          ((2 : ℝ) • e₀) (Set.mem_insert_of_mem _ (Set.mem_singleton _))]
+    rw [h1, h2, ← ENNReal.ofReal_max, max_comm, ← abs_eq_max_neg, abs_mul,
       abs_of_pos (by norm_num : (0 : ℝ) < 2)]
   have hmeas0 : Measurable (fun x : EuclideanSpace ℝ (Fin n) ↦ x.ofLp 0) := by fun_prop
-  have hwS : width id (stdGaussian (EuclideanSpace ℝ (Fin n))) S =
-      2 * Real.sqrt (2 / Real.pi) := by
-    rw [width_def]
-    calc ∫ x : EuclideanSpace ℝ (Fin n),
-            sSup ((fun s : EuclideanSpace ℝ (Fin n) ↦ inner ℝ x s) '' S)
-            ∂stdGaussian (EuclideanSpace ℝ (Fin n))
-        = ∫ x : EuclideanSpace ℝ (Fin n), 2 * |x.ofLp 0|
-            ∂stdGaussian (EuclideanSpace ℝ (Fin n)) :=
-          integral_congr_ae (Filter.Eventually.of_forall hS_sup)
-      _ = 2 * ∫ x : EuclideanSpace ℝ (Fin n), |x.ofLp 0|
-            ∂stdGaussian (EuclideanSpace ℝ (Fin n)) := integral_const_mul _ _
-      _ = 2 * ∫ t : ℝ, |t|
-            ∂((stdGaussian (EuclideanSpace ℝ (Fin n))).map fun x ↦ x.ofLp 0) := by
-          rw [(integral_map hmeas0.aemeasurable (by fun_prop)).symm]
-      _ = 2 * ∫ t : ℝ, |t| ∂gaussianReal 0 1 := by rw [stdGaussian_coord_map 0]
-      _ = 2 * Real.sqrt (2 / Real.pi) := by
-          rw [TauCeti.Probability.integral_abs_gaussianReal 1]
-          simp
-  have hbdd_below : BddBelow {w : ℝ | ∃ S' : Set (EuclideanSpace ℝ (Fin n)),
-      IsFocusedCover (fixedFirstCoordUnitSphere n) S' ∧
-        w = width id (stdGaussian (EuclideanSpace ℝ (Fin n))) S'} := by
-    refine ⟨0, ?_⟩
-    rintro _ ⟨S', ⟨hS'_sym, hS'_bdd, hS'_cov⟩, rfl⟩
-    have hT_ne : (fixedFirstCoordUnitSphere n).Nonempty :=
-      ⟨twoCoordUnitVec n hn, twoCoordUnitVec_mem hn⟩
-    obtain ⟨t₀, ht₀⟩ := hT_ne
-    obtain ⟨s₀, hs₀, hts⟩ := hS'_cov t₀ ht₀
-    have hneg_s₀ : -s₀ ∈ S' := hS'_sym s₀ hs₀
-    obtain ⟨R, hR⟩ := hS'_bdd.subset_closedBall 0
-    have hR0 : 0 ≤ R := by
-      have h := hR hs₀
-      rw [Metric.mem_closedBall, dist_zero_right] at h
-      exact (norm_nonneg s₀).trans h
-    refine integral_nonneg fun x ↦ ?_
-    have hb : BddAbove ((fun s : EuclideanSpace ℝ (Fin n) ↦ inner ℝ x s) '' S') := by
-      refine ⟨‖x‖ * R, ?_⟩
-      rintro _ ⟨s, hs, rfl⟩
-      have hsR : ‖s‖ ≤ R := by simpa using hR hs
-      exact (real_inner_le_norm x s).trans (mul_le_mul_of_nonneg_left hsR (norm_nonneg x))
-    have h1 : inner ℝ x s₀ ≤
-        sSup ((fun s : EuclideanSpace ℝ (Fin n) ↦ inner ℝ x s) '' S') :=
-      le_csSup hb ⟨s₀, hs₀, rfl⟩
-    have h2 : inner ℝ x (-s₀) ≤
-        sSup ((fun s : EuclideanSpace ℝ (Fin n) ↦ inner ℝ x s) '' S') :=
-      le_csSup hb ⟨-s₀, hneg_s₀, rfl⟩
-    rw [inner_neg_right] at h2
-    change 0 ≤ sSup ((fun s : EuclideanSpace ℝ (Fin n) ↦ inner ℝ x s) '' S')
-    linarith
-  calc focusedGaussianWidth n (fixedFirstCoordUnitSphere n)
-      ≤ width id (stdGaussian (EuclideanSpace ℝ (Fin n))) S :=
-        csInf_le hbdd_below ⟨S, hS_cover, rfl⟩
-    _ = 2 * Real.sqrt (2 / Real.pi) := hwS
+  have hnorm_lip : LipschitzWith 1 (fun x : EuclideanSpace ℝ (Fin n) ↦ ‖x‖) :=
+    LipschitzWith.of_dist_le_mul fun x y ↦ by
+      simpa [Real.dist_eq, dist_eq_norm] using abs_norm_sub_norm_le x y
+  have hint_norm : Integrable (fun x : EuclideanSpace ℝ (Fin n) ↦ ‖x‖)
+      (stdGaussian (EuclideanSpace ℝ (Fin n))) :=
+    (logSobolevInequality_stdGaussian (E := EuclideanSpace ℝ (Fin n))).integrable_of_lipschitzWith
+      (C := 1) hnorm_lip
+  have hint_abs : Integrable (fun x : EuclideanSpace ℝ (Fin n) ↦ 2 * |x.ofLp 0|)
+      (stdGaussian (EuclideanSpace ℝ (Fin n))) := by
+    refine (hint_norm.const_mul 2).mono' (by fun_prop) (Filter.Eventually.of_forall fun x ↦ ?_)
+    rw [Real.norm_of_nonneg (by positivity)]
+    exact mul_le_mul_of_nonneg_left (PiLp.norm_apply_le x 0) (by norm_num)
+  have hwS : (∫⁻ x : EuclideanSpace ℝ (Fin n),
+      ⨆ s ∈ S, ENNReal.ofReal (inner ℝ x s) ∂stdGaussian (EuclideanSpace ℝ (Fin n))) =
+      ENNReal.ofReal (2 * Real.sqrt (2 / Real.pi)) := by
+    have hcalc : ∫ x : EuclideanSpace ℝ (Fin n), 2 * |x.ofLp 0|
+        ∂stdGaussian (EuclideanSpace ℝ (Fin n)) = 2 * Real.sqrt (2 / Real.pi) := by
+      calc ∫ x : EuclideanSpace ℝ (Fin n), 2 * |x.ofLp 0|
+              ∂stdGaussian (EuclideanSpace ℝ (Fin n))
+          = 2 * ∫ x : EuclideanSpace ℝ (Fin n), |x.ofLp 0|
+              ∂stdGaussian (EuclideanSpace ℝ (Fin n)) := integral_const_mul _ _
+        _ = 2 * ∫ t : ℝ, |t|
+              ∂((stdGaussian (EuclideanSpace ℝ (Fin n))).map fun x ↦ x.ofLp 0) := by
+            rw [(integral_map hmeas0.aemeasurable (by fun_prop)).symm]
+        _ = 2 * ∫ t : ℝ, |t| ∂gaussianReal 0 1 := by rw [stdGaussian_coord_map 0]
+        _ = 2 * Real.sqrt (2 / Real.pi) := by
+            rw [TauCeti.Probability.integral_abs_gaussianReal 1]
+            simp
+    simp_rw [hS_sup]
+    rw [← ofReal_integral_eq_lintegral_ofReal hint_abs
+      (Filter.Eventually.of_forall fun _ ↦ by positivity), hcalc]
+  rw [focusedGaussianWidth_def, focusedWidth_def]
+  exact iInf₂_le_of_le S hS_cover hwS.le
 
 end NonSharpnessExample
 
@@ -787,7 +772,7 @@ theorem exists_joint_witness_detectable_upper :
 `undetectable_lower` (Theorem 3.2) with strictly positive `r`. -/
 theorem exists_joint_witness_undetectable_lower :
     ∃ (T : Set (EuclideanSpace ℝ (Fin 2))) (u r : ℝ),
-      IsClosed T ∧ IsHighlySymmetric T ∧ 0 < inradius T ∧ 0 < u ∧ 0 < r ∧
+      IsHighlySymmetric T ∧ 0 < inradius T ∧ 0 < u ∧ 0 < r ∧
         r ≤ 2 * scaledGaussianWidth 2 T - u / inradius T := by
   have hρ : inradius (ballComplementSet 2) = 1 := inradius_ballComplementSet (by norm_num)
   have hsym_orig : isOriginSymmetric (ballComplementSet 2) :=
@@ -807,7 +792,7 @@ theorem exists_joint_witness_undetectable_lower :
     refine Real.sqrt_lt_sqrt (by norm_num) ?_
     rw [show (1 / 2 : ℝ) ^ 2 = 1 / 4 by norm_num, div_lt_div_iff₀ (by norm_num) Real.pi_pos]
     linarith
-  refine ⟨ballComplementSet 2, 1 / 10, 1 / 10, isClosed_ballComplementSet 2,
+  refine ⟨ballComplementSet 2, 1 / 10, 1 / 10,
     isHighlySymmetric_ballComplementSet 2, by rw [hρ]; exact zero_lt_one,
     by norm_num, by norm_num, ?_⟩
   rw [hρ, div_one]

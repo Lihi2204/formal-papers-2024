@@ -1,5 +1,7 @@
 # Formalization of arXiv:2409.07062 — *Identifiability of Polynomial Models from First Principles and via a Gröbner Basis Approach*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All definitions, theorem statements, proofs, and worked examples in `arXiv:2409.07062v1` were verified during formalization without mathematical discrepancies.

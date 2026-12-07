@@ -17,7 +17,7 @@ public import Papers.arxiv_2401_07266.MaximalUnion
 
 Final part of Section 3 (`\label{Section SPEX ALPHA SPEX}`, lines 757–780) and Theorem 1.5
 (`\label{thm spex to alpha}`, lines 177–183) of Byrne, Desai, and Tait, *A general theorem in
-spectral extremal graph theory* (`arXiv:2401.07266v1`, `main2.tex`):
+spectral extremal graph theory* (`arXiv:2401.07266v2`, `main2.tex`):
 - **Lemma 3.11 (`\label{alpha E is empty}`, lines 757–767)**: `E = S \ R = ∅`
   (`exists_sdiff_commonNeighbors_eq_empty`).
 - **Lemma 3.12 (`\label{alpha left clique}`, lines 769–776)**: `L` induces a clique in `G`

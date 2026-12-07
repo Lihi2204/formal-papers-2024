@@ -109,7 +109,7 @@ None for Section 3.1 (`eq:NLP`, `eq:KKT`, `eq:linear_system`, `alg:ipm`) and eq.
 
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix ContDiff RealInnerProductSpace Gradient
 
@@ -133,29 +133,29 @@ namespace ClassicNLP
 variable {n m : ℕ}
 
 /-- Twice continuous differentiability (`C^2`) of the objective and equality constraints of `P`. -/
-def IsC2 (P : ClassicNLP n m) : Prop :=
+@[expose] def IsC2 (P : ClassicNLP n m) : Prop :=
   ContDiff ℝ 2 P.obj ∧ ContDiff ℝ 2 P.eqCon
 
 /-- Definitional unfolding of `ClassicNLP.IsC2`. -/
 theorem isC2_def (P : ClassicNLP n m) :
     P.IsC2 = (ContDiff ℝ 2 P.obj ∧ ContDiff ℝ 2 P.eqCon) := rfl
 
-@[simp, grind =] theorem isC2_iff (P : ClassicNLP n m) :
+@[grind =] theorem isC2_iff (P : ClassicNLP n m) :
     P.IsC2 ↔ ContDiff ℝ 2 P.obj ∧ ContDiff ℝ 2 P.eqCon := Iff.rfl
 
 /-- Feasibility predicate for `ClassicNLP`: `P.eqCon x = 0` and `0 ≤ x.ofLp i` for all `i`. -/
-def IsFeasible (P : ClassicNLP n m) (x : EuclideanSpace ℝ (Fin n)) : Prop :=
+@[expose] def IsFeasible (P : ClassicNLP n m) (x : EuclideanSpace ℝ (Fin n)) : Prop :=
   P.eqCon x = 0 ∧ ∀ i : Fin n, 0 ≤ x.ofLp i
 
 /-- Definitional unfolding of `ClassicNLP.IsFeasible`. -/
 theorem isFeasible_def (P : ClassicNLP n m) (x : EuclideanSpace ℝ (Fin n)) :
     P.IsFeasible x = (P.eqCon x = 0 ∧ ∀ i : Fin n, 0 ≤ x.ofLp i) := rfl
 
-@[simp, grind =] theorem isFeasible_iff (P : ClassicNLP n m) (x : EuclideanSpace ℝ (Fin n)) :
+@[grind =] theorem isFeasible_iff (P : ClassicNLP n m) (x : EuclideanSpace ℝ (Fin n)) :
     P.IsFeasible x ↔ P.eqCon x = 0 ∧ ∀ i : Fin n, 0 ≤ x.ofLp i := Iff.rfl
 
 /-- Lagrangian `L(x, λ, z) = f(x) + ⟨λ, h(x)⟩ - ⟨z, x⟩` for the standard-form NLP. -/
-noncomputable def lagrangian (P : ClassicNLP n m) (x : EuclideanSpace ℝ (Fin n))
+@[expose] noncomputable def lagrangian (P : ClassicNLP n m) (x : EuclideanSpace ℝ (Fin n))
     (lam : EuclideanSpace ℝ (Fin m)) (z : EuclideanSpace ℝ (Fin n)) : ℝ :=
   P.obj x + inner ℝ lam (P.eqCon x) - inner ℝ z x
 
@@ -169,7 +169,7 @@ theorem lagrangian_def (P : ClassicNLP n m) (x : EuclideanSpace ℝ (Fin n))
     P.lagrangian x lam z = P.obj x + inner ℝ lam (P.eqCon x) - inner ℝ z x := rfl
 
 /-- Embeds `P : ClassicNLP n m` into `Optimization.NonlinearProgram`. -/
-def toNonlinearProgram (P : ClassicNLP n m) :
+@[expose] def toNonlinearProgram (P : ClassicNLP n m) :
     Optimization.NonlinearProgram (EuclideanSpace ℝ (Fin n)) (Fin m) (Fin n) where
   obj := P.obj
   eqCon i x := (P.eqCon x).ofLp i
@@ -195,7 +195,7 @@ theorem toNonlinearProgram_def (P : ClassicNLP n m) :
 /-- Equivalence between `P.IsFeasible x` and feasibility of `P.toNonlinearProgram`. -/
 theorem isFeasible_iff_toNonlinearProgram (P : ClassicNLP n m) (x : EuclideanSpace ℝ (Fin n)) :
     P.IsFeasible x ↔ P.toNonlinearProgram.IsFeasible x := by
-  rw [isFeasible_iff, Optimization.NonlinearProgram.isFeasible_iff]
+  rw [P.isFeasible_iff, P.toNonlinearProgram.isFeasible_iff]
   refine and_congr ?_ Iff.rfl
   constructor
   · intro h i; simp [h]
@@ -225,8 +225,8 @@ abbrev KKTVec (n m : ℕ) := EuclideanSpace ℝ (Fin n ⊕ Fin m ⊕ Fin n)
 variable {n m : ℕ}
 
 /-- Packs `(x, λ, z)` into a single Euclidean $\ell_2$ vector in `KKTVec n m`. -/
-noncomputable def packKKT (x : EuclideanSpace ℝ (Fin n)) (lam : EuclideanSpace ℝ (Fin m))
-    (z : EuclideanSpace ℝ (Fin n)) : KKTVec n m :=
+@[expose] noncomputable def packKKT (x : EuclideanSpace ℝ (Fin n))
+    (lam : EuclideanSpace ℝ (Fin m)) (z : EuclideanSpace ℝ (Fin n)) : KKTVec n m :=
   WithLp.toLp 2 (Sum.elim x.ofLp (Sum.elim lam.ofLp z.ofLp))
 
 theorem packKKT_def (x : EuclideanSpace ℝ (Fin n)) (lam : EuclideanSpace ℝ (Fin m))
@@ -246,7 +246,7 @@ theorem packKKT_def (x : EuclideanSpace ℝ (Fin n)) (lam : EuclideanSpace ℝ (
     (packKKT x lam z).ofLp (Sum.inr (Sum.inr i)) = z.ofLp i := rfl
 
 /-- Extracts the primal block `x` from `w : KKTVec n m`. -/
-noncomputable def primalPart (w : KKTVec n m) : EuclideanSpace ℝ (Fin n) :=
+@[expose] noncomputable def primalPart (w : KKTVec n m) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ w.ofLp (Sum.inl i))
 
 theorem primalPart_def (w : KKTVec n m) :
@@ -256,7 +256,7 @@ theorem primalPart_def (w : KKTVec n m) :
     (primalPart w).ofLp i = w.ofLp (Sum.inl i) := rfl
 
 /-- Extracts the equality multiplier block `λ` from `w : KKTVec n m`. -/
-noncomputable def eqDualPart (w : KKTVec n m) : EuclideanSpace ℝ (Fin m) :=
+@[expose] noncomputable def eqDualPart (w : KKTVec n m) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 (fun i ↦ w.ofLp (Sum.inr (Sum.inl i)))
 
 theorem eqDualPart_def (w : KKTVec n m) :
@@ -266,7 +266,7 @@ theorem eqDualPart_def (w : KKTVec n m) :
     (eqDualPart w).ofLp i = w.ofLp (Sum.inr (Sum.inl i)) := rfl
 
 /-- Extracts the bound multiplier block `z` from `w : KKTVec n m`. -/
-noncomputable def boundDualPart (w : KKTVec n m) : EuclideanSpace ℝ (Fin n) :=
+@[expose] noncomputable def boundDualPart (w : KKTVec n m) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ w.ofLp (Sum.inr (Sum.inr i)))
 
 theorem boundDualPart_def (w : KKTVec n m) :
@@ -359,19 +359,20 @@ theorem norm_boundDualPart_le (w : KKTVec n m) : ‖boundDualPart w‖ ≤ ‖w�
   rw [norm_sq_kktVec w]; linarith [sq_nonneg ‖primalPart w‖, sq_nonneg ‖eqDualPart w‖]
 
 /-- Continuous linear map extracting `primalPart` from `KKTVec n m`. -/
-noncomputable def primalPartCLM (n m : ℕ) : KKTVec n m →L[ℝ] EuclideanSpace ℝ (Fin n) :=
+@[expose] noncomputable def primalPartCLM (n m : ℕ) : KKTVec n m →L[ℝ] EuclideanSpace ℝ (Fin n) :=
   LinearMap.mkContinuous
     { toFun := primalPart, map_add' := primalPart_add, map_smul' := primalPart_smul }
     1 (fun w ↦ by change ‖primalPart w‖ ≤ 1 * ‖w‖; simpa only [one_mul] using norm_primalPart_le w)
 
 /-- Continuous linear map extracting `eqDualPart` from `KKTVec n m`. -/
-noncomputable def eqDualPartCLM (n m : ℕ) : KKTVec n m →L[ℝ] EuclideanSpace ℝ (Fin m) :=
+@[expose] noncomputable def eqDualPartCLM (n m : ℕ) : KKTVec n m →L[ℝ] EuclideanSpace ℝ (Fin m) :=
   LinearMap.mkContinuous
     { toFun := eqDualPart, map_add' := eqDualPart_add, map_smul' := eqDualPart_smul }
     1 (fun w ↦ by change ‖eqDualPart w‖ ≤ 1 * ‖w‖; simpa only [one_mul] using norm_eqDualPart_le w)
 
 /-- Continuous linear map extracting `boundDualPart` from `KKTVec n m`. -/
-noncomputable def boundDualPartCLM (n m : ℕ) : KKTVec n m →L[ℝ] EuclideanSpace ℝ (Fin n) :=
+@[expose] noncomputable def boundDualPartCLM (n m : ℕ) :
+    KKTVec n m →L[ℝ] EuclideanSpace ℝ (Fin n) :=
   LinearMap.mkContinuous
     { toFun := boundDualPart, map_add' := boundDualPart_add, map_smul' := boundDualPart_smul }
     1 (fun w ↦ by
@@ -390,7 +391,7 @@ private lemma coe_boundDualPartCLM : ⇑(boundDualPartCLM n m) = boundDualPart :
   funext boundDualPartCLM_apply
 
 /-- Continuous linear packing map from triples `(x, λ, z)` into `KKTVec n m`. -/
-noncomputable def packKKTCLM (n m : ℕ) :
+@[expose] noncomputable def packKKTCLM (n m : ℕ) :
     EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) →L[ℝ]
       KKTVec n m :=
   LinearMap.mkContinuous
@@ -458,7 +459,8 @@ namespace ClassicNLP
 - primal stationarity: `∇f(x) + ∑_i λ_i ∇h_i(x) - z`,
 - equality feasibility: `h(x)`,
 - perturbed complementarity: `(z_i * x_i - μ)_{i = 1}^n`. -/
-noncomputable def kktResidual (P : ClassicNLP n m) (μ : ℝ) (w : KKTVec n m) : KKTVec n m :=
+@[expose] noncomputable def kktResidual (P : ClassicNLP n m) (μ : ℝ) (w : KKTVec n m) :
+    KKTVec n m :=
   let x := primalPart w
   let lam := eqDualPart w
   let z := boundDualPart w
@@ -499,12 +501,12 @@ theorem norm_sq_kktResidual (P : ClassicNLP n m) (μ : ℝ) (w : KKTVec n m) :
     ‖P.kktResidual μ w‖ ^ 2 =
       ‖primalPart (P.kktResidual μ w)‖ ^ 2 + ‖P.eqCon (primalPart w)‖ ^ 2 +
         ∑ i : Fin n, ((boundDualPart w).ofLp i * (primalPart w).ofLp i - μ) ^ 2 := by
-  rw [norm_sq_kktVec, eqDualPart_kktResidual, boundDualPart_kktResidual]
+  rw [norm_sq_kktVec, P.eqDualPart_kktResidual, P.boundDualPart_kktResidual]
   congr 1
   simp only [EuclideanSpace.real_norm_sq_eq]
 
 /-- Perturbed KKT conditions at parameter `μ`: `P.kktResidual μ w = 0` and `x, z ≥ 0`. -/
-def IsPerturbedKKT (P : ClassicNLP n m) (μ : ℝ) (w : KKTVec n m) : Prop :=
+@[expose] def IsPerturbedKKT (P : ClassicNLP n m) (μ : ℝ) (w : KKTVec n m) : Prop :=
   P.kktResidual μ w = 0 ∧ (∀ i : Fin n, 0 ≤ (primalPart w).ofLp i) ∧
     (∀ i : Fin n, 0 ≤ (boundDualPart w).ofLp i)
 
@@ -513,7 +515,7 @@ theorem isPerturbedKKT_def (P : ClassicNLP n m) (μ : ℝ) (w : KKTVec n m) :
       (P.kktResidual μ w = 0 ∧ (∀ i : Fin n, 0 ≤ (primalPart w).ofLp i) ∧
         (∀ i : Fin n, 0 ≤ (boundDualPart w).ofLp i)) := rfl
 
-@[simp, grind =] theorem isPerturbedKKT_iff (P : ClassicNLP n m) (μ : ℝ) (w : KKTVec n m) :
+@[grind =] theorem isPerturbedKKT_iff (P : ClassicNLP n m) (μ : ℝ) (w : KKTVec n m) :
     P.IsPerturbedKKT μ w ↔ P.kktResidual μ w = 0 ∧ (∀ i : Fin n, 0 ≤ (primalPart w).ofLp i) ∧
       (∀ i : Fin n, 0 ≤ (boundDualPart w).ofLp i) := Iff.rfl
 
@@ -578,7 +580,7 @@ theorem isPerturbedKKT_zero_iff_isKKTPoint (P : ClassicNLP n m) (w : KKTVec n m)
 end ClassicNLP
 
 /-- Average complementarity measure `compMeasure z x = (z ⬝ᵥ x) / n`. -/
-noncomputable def centralityMeasure (w : KKTVec n m) : ℝ :=
+@[expose] noncomputable def centralityMeasure (w : KKTVec n m) : ℝ :=
   Optimization.InteriorPoint.compMeasure (boundDualPart w).ofLp (primalPart w).ofLp
 
 theorem centralityMeasure_def (w : KKTVec n m) :
@@ -605,7 +607,7 @@ theorem centralityMeasure_pos (hn : 0 < n) {w : KKTVec n m}
   exact Optimization.InteriorPoint.compMeasure_pos hz hx
 
 /-- IPM perturbation parameter `μ(σ, w) := σ * centralityMeasure w`. -/
-noncomputable def muParam (σ : ℝ) (w : KKTVec n m) : ℝ :=
+@[expose] noncomputable def muParam (σ : ℝ) (w : KKTVec n m) : ℝ :=
   σ * centralityMeasure w
 
 theorem muParam_def (σ : ℝ) (w : KKTVec n m) :
@@ -614,7 +616,8 @@ theorem muParam_def (σ : ℝ) (w : KKTVec n m) :
 namespace ClassicNLP
 
 /-- Perturbed KKT residual `F_{μ(σ, w)}(w)` at `μ(σ, w) = σ * ((zᵀ x) / n)`. -/
-noncomputable def perturbedResidual (P : ClassicNLP n m) (σ : ℝ) (w : KKTVec n m) : KKTVec n m :=
+@[expose] noncomputable def perturbedResidual (P : ClassicNLP n m) (σ : ℝ) (w : KKTVec n m) :
+    KKTVec n m :=
   P.kktResidual (muParam σ w) w
 
 theorem perturbedResidual_def (P : ClassicNLP n m) (σ : ℝ) (w : KKTVec n m) :
@@ -623,7 +626,7 @@ theorem perturbedResidual_def (P : ClassicNLP n m) (σ : ℝ) (w : KKTVec n m) :
 theorem perturbedResidual_sub_kktResidual_zero (P : ClassicNLP n m) (σ : ℝ) (w : KKTVec n m) :
     P.perturbedResidual σ w - P.kktResidual 0 w =
       packKKT 0 0 (WithLp.toLp 2 (fun _ : Fin n ↦ -muParam σ w)) := by
-  ext (i | i | i) <;> simp [perturbedResidual_def, kktResidual_def]
+  ext (i | i | i) <;> simp [P.perturbedResidual_def, P.kktResidual_def]
 
 end ClassicNLP
 
@@ -724,8 +727,8 @@ variable {n m : ℕ}
 namespace ClassicNLP
 
 /-- Equality-constraint Jacobian matrix `∇h(x) : Matrix (Fin m) (Fin n) ℝ`. -/
-noncomputable def eqConJacobian (P : ClassicNLP n m) (x : EuclideanSpace ℝ (Fin n)) :
-    Matrix (Fin m) (Fin n) ℝ :=
+@[expose] noncomputable def eqConJacobian (P : ClassicNLP n m)
+    (x : EuclideanSpace ℝ (Fin n)) : Matrix (Fin m) (Fin n) ℝ :=
   Matrix.of fun i j ↦ (∇ (fun u ↦ (P.eqCon u).ofLp i) x).ofLp j
 
 theorem eqConJacobian_def (P : ClassicNLP n m) (x : EuclideanSpace ℝ (Fin n)) :
@@ -736,7 +739,7 @@ theorem eqConJacobian_def (P : ClassicNLP n m) (x : EuclideanSpace ℝ (Fin n)) 
     P.eqConJacobian x i j = (∇ (fun u ↦ (P.eqCon u).ofLp i) x).ofLp j := rfl
 
 /-- Hessian matrix of the Lagrangian `∇^2 f(x) + ∑_i λ_i ∇^2 h_i(x)`. -/
-noncomputable def lagrangianHessian (P : ClassicNLP n m) (x : EuclideanSpace ℝ (Fin n))
+@[expose] noncomputable def lagrangianHessian (P : ClassicNLP n m) (x : EuclideanSpace ℝ (Fin n))
     (lam : EuclideanSpace ℝ (Fin m)) : Matrix (Fin n) (Fin n) ℝ :=
   Optimization.hessianMatrix P.obj x +
     ∑ i : Fin m, lam.ofLp i • Optimization.hessianMatrix (fun u ↦ (P.eqCon u).ofLp i) x
@@ -790,7 +793,7 @@ theorem lagrangianHessian_eq_toNonlinearProgram (P : ClassicNLP n m) (hP : P.IsC
 
 /-- The $3 \times 3$ block Newton Jacobian matrix `J(x, λ, z)` indexed on `Fin n ⊕ Fin m ⊕ Fin n`.
 -/
-noncomputable def kktJacobian (P : ClassicNLP n m) (w : KKTVec n m) :
+@[expose] noncomputable def kktJacobian (P : ClassicNLP n m) (w : KKTVec n m) :
     Matrix (Fin n ⊕ Fin m ⊕ Fin n) (Fin n ⊕ Fin m ⊕ Fin n) ℝ :=
   let x := primalPart w
   let lam := eqDualPart w
@@ -1013,23 +1016,13 @@ theorem hasFDerivAt_kktResidual (P : ClassicNLP n m) (hP : P.IsC2) (μ : ℝ) (w
           Matrix.toEuclideanLin (P.eqConJacobian x)ᵀ (eqDualPart h) := by
       ext j
       simp [Matrix.toLpLin_apply, eqConJacobian_transpose_mulVec_ofLp]
-    calc
-      Matrix.toEuclideanLin (Optimization.hessianMatrix P.obj x) (primalPart h) +
-          (∑ i : Fin m, ((eqDualPart h).ofLp i • ∇ (fun y ↦ (P.eqCon y).ofLp i) x +
-            lam.ofLp i • Matrix.toEuclideanLin
-              (Optimization.hessianMatrix (fun y ↦ (P.eqCon y).ofLp i) x) (primalPart h))) -
-          boundDualPart h
-          = (Matrix.toEuclideanLin (Optimization.hessianMatrix P.obj x) (primalPart h) +
-              ∑ i : Fin m, lam.ofLp i • Matrix.toEuclideanLin
-                (Optimization.hessianMatrix (fun y ↦ (P.eqCon y).ofLp i) x) (primalPart h)) +
-              (∑ i : Fin m, (eqDualPart h).ofLp i • ∇ (fun y ↦ (P.eqCon y).ofLp i) x) -
-              boundDualPart h := by
-            rw [Finset.sum_add_distrib]
-            abel
-      _ = Matrix.toEuclideanLin (P.lagrangianHessian x lam) (primalPart h) +
-            Matrix.toEuclideanLin (P.eqConJacobian x)ᵀ (eqDualPart h) - boundDualPart h := by
-            rw [add_comm (Matrix.toEuclideanLin (Optimization.hessianMatrix P.obj x)
-              (primalPart h)) _, hhess_sum, hjac_t]
+    rw [Finset.sum_add_distrib]
+    calc _ = (Matrix.toEuclideanLin (Optimization.hessianMatrix P.obj x) (primalPart h) +
+          ∑ i : Fin m, lam.ofLp i • Matrix.toEuclideanLin
+            (Optimization.hessianMatrix (fun y ↦ (P.eqCon y).ofLp i) x) (primalPart h)) +
+          (∑ i : Fin m, (eqDualPart h).ofLp i • ∇ (fun y ↦ (P.eqCon y).ofLp i) x) -
+          boundDualPart h := by abel
+      _ = _ := by rw [add_comm (Matrix.toEuclideanLin _ _) _, hhess_sum, hjac_t]
   · intro h; simp [x]
   · intro h; ext i; simp [PiLp.continuousLinearEquiv_symm_apply]
 
@@ -1113,7 +1106,7 @@ variable {n m : ℕ}
 namespace ClassicNLP
 
 /-- Exact Newton linear system `J(w) y = -F_{μ(σ, w)}(w)` for `(σ, w)`. -/
-def IsExactNewtonStep (P : ClassicNLP n m) (σ : ℝ) (w y : KKTVec n m) : Prop :=
+@[expose] def IsExactNewtonStep (P : ClassicNLP n m) (σ : ℝ) (w y : KKTVec n m) : Prop :=
   Matrix.toEuclideanLin (P.kktJacobian w) y = -(P.perturbedResidual σ w)
 
 theorem isExactNewtonStep_def (P : ClassicNLP n m) (σ : ℝ) (w y : KKTVec n m) :
@@ -1137,7 +1130,7 @@ theorem isLeastSquaresSol_newton_iff_normal_eq (P : ClassicNLP n m) (σ : ℝ)
 theorem IsExactNewtonStep.isLeastSquaresSol (P : ClassicNLP n m) {σ : ℝ} {w y : KKTVec n m}
     (hy : P.IsExactNewtonStep σ w y) :
     Matrix.IsLeastSquaresSol (P.kktJacobian w) (-(P.perturbedResidual σ w)) y :=
-  Matrix.isLeastSquaresSol_of_toEuclideanLin_eq hy
+  Matrix.isLeastSquaresSol_of_toEuclideanLin_eq ((P.isExactNewtonStep_iff σ w y).mp hy)
 
 /-- Equivalence between `P.IsExactNewtonStep σ w y` and vanishing of
 `Optimization.quadLeastSquaresObj (P.kktJacobian w) (P.perturbedResidual σ w) y`. -/
@@ -1208,21 +1201,61 @@ theorem isExactNewtonStep_tfae_of_isUnit (P : ClassicNLP n m) (σ : ℝ) {w : KK
 
 end ClassicNLP
 
-/-- Maximum boundary stepsize for a primal or bound-dual block. -/
-noncomputable def classicStepToBoundary (v dv : EuclideanSpace ℝ (Fin n)) : ℝ :=
-  Optimization.InteriorPoint.stepToBoundary v.ofLp dv.ofLp
+/-- Maximum boundary stepsize (capped at `1`) for a primal or bound-dual block, matching
+$\sup \{ \alpha \in (0, 1] \mid v_i + \alpha \, \Delta v_i \ge 0 \}$. -/
+@[expose] noncomputable def classicStepToBoundary (v dv : EuclideanSpace ℝ (Fin n)) : ℝ :=
+  min 1 (Optimization.InteriorPoint.stepToBoundary v.ofLp dv.ofLp)
 
 theorem classicStepToBoundary_def (v dv : EuclideanSpace ℝ (Fin n)) :
     classicStepToBoundary v dv =
-      Optimization.InteriorPoint.stepToBoundary v.ofLp dv.ofLp := rfl
+      min 1 (Optimization.InteriorPoint.stepToBoundary v.ofLp dv.ofLp) := rfl
 
 theorem classicStepToBoundary_pos {v dv : EuclideanSpace ℝ (Fin n)}
     (hv : ∀ i : Fin n, 0 < v.ofLp i) : 0 < classicStepToBoundary v dv :=
-  Optimization.InteriorPoint.stepToBoundary_pos hv
+  lt_min zero_lt_one (Optimization.InteriorPoint.stepToBoundary_pos hv)
+
+theorem classicStepToBoundary_le_one (v dv : EuclideanSpace ℝ (Fin n)) :
+    classicStepToBoundary v dv ≤ 1 :=
+  min_le_left _ _
+
+/-- Equivalence between `classicStepToBoundary` and the capped fraction-to-boundary supremum
+`sSup {α ∈ (0, 1] | ∀ i, 0 ≤ v_i + α * dv_i}` when `v` is strictly positive. -/
+theorem classicStepToBoundary_eq_sSup {v dv : EuclideanSpace ℝ (Fin n)}
+    (hv : ∀ i : Fin n, 0 < v.ofLp i) :
+    classicStepToBoundary v dv =
+      sSup {α : ℝ | α ∈ Set.Ioc 0 1 ∧ ∀ i : Fin n, 0 ≤ v.ofLp i + α * dv.ofLp i} := by
+  let S : Set ℝ := {α : ℝ | α ∈ Set.Ioc 0 1 ∧ ∀ i : Fin n, 0 ≤ v.ofLp i + α * dv.ofLp i}
+  let b : ℝ := min 1 (Optimization.InteriorPoint.stepToBoundary v.ofLp dv.ofLp)
+  have hb_pos : 0 < b := lt_min zero_lt_one (Optimization.InteriorPoint.stepToBoundary_pos hv)
+  have hb_mem : b ∈ S := by
+    refine ⟨⟨hb_pos, min_le_left _ _⟩, fun i ↦ ?_⟩
+    by_cases hi : dv.ofLp i < 0
+    · have hb_le : b ≤ -v.ofLp i / dv.ofLp i :=
+        (min_le_right _ _).trans (Optimization.InteriorPoint.stepToBoundary_le_neg_div hi)
+      have hmul := mul_le_mul_of_nonpos_right hb_le hi.le
+      have hne : dv.ofLp i ≠ 0 := hi.ne
+      have hsimp : (-v.ofLp i / dv.ofLp i) * dv.ofLp i = -v.ofLp i := by field_simp
+      linarith
+    · linarith [hv i, mul_nonneg hb_pos.le (le_of_not_gt hi)]
+  have hb_ub : b ∈ upperBounds S := by
+    rintro α ⟨⟨_, hα1⟩, hα_nonneg⟩
+    refine le_min hα1 ?_
+    by_cases hneg : ∃ j : Fin n, dv.ofLp j < 0
+    · rw [Optimization.InteriorPoint.stepToBoundary_def]
+      simp only [hneg, ↓reduceDIte, Finset.le_inf'_iff, Finset.mem_filter,
+        Finset.mem_univ, true_and]
+      intro j hj
+      have hj0 := hα_nonneg j
+      have hpos : 0 < -dv.ofLp j := neg_pos.mpr hj
+      calc α ≤ v.ofLp j / (-dv.ofLp j) := (le_div_iff₀ hpos).2 (by linarith)
+        _ = -v.ofLp j / dv.ofLp j := by rw [div_neg, neg_div]
+    · rw [Optimization.InteriorPoint.stepToBoundary_def]
+      simpa [hneg] using hα1
+  exact le_antisymm (le_csSup ⟨b, hb_ub⟩ hb_mem) (csSup_le ⟨b, hb_mem⟩ hb_ub)
 
 /-- Classic IPM fraction-to-boundary primal-dual step from iterate `w` along direction `y` with
 damping parameter `τ ∈ (0, 1)`. -/
-noncomputable def ClassicIPMFractionStep (w y : KKTVec n m) (τ : ℝ) : KKTVec n m :=
+@[expose] noncomputable def ClassicIPMFractionStep (w y : KKTVec n m) (τ : ℝ) : KKTVec n m :=
   let αx := τ * classicStepToBoundary (primalPart w) (primalPart y)
   let αz := τ * classicStepToBoundary (boundDualPart w) (boundDualPart y)
   packKKT (primalPart w + αx • primalPart y)
@@ -1243,7 +1276,29 @@ theorem add_smul_pos_of_lt_classicStepToBoundary {v dv : EuclideanSpace ℝ (Fin
     (hv : ∀ i : Fin n, 0 < v.ofLp i) {α : ℝ} (hα0 : 0 ≤ α)
     (hα : α < classicStepToBoundary v dv) (i : Fin n) :
     0 < (v + α • dv).ofLp i :=
-  Optimization.InteriorPoint.add_smul_pos_of_lt_stepToBoundary hv hα0 hα i
+  Optimization.InteriorPoint.add_smul_pos_of_lt_stepToBoundary hv hα0
+    (lt_of_lt_of_le hα (min_le_right _ _)) i
+
+/-- For `0 ≤ τ < 1` and strictly positive `x, z`, both fraction-to-boundary step sizes in
+`ClassicIPMFractionStep` lie in `[0, τ] ⊆ [0, 1)`. -/
+theorem classicIPMFractionStep_stepSize_bounds {w y : KKTVec n m} {τ : ℝ}
+    (hτ0 : 0 ≤ τ) (hτ1 : τ < 1)
+    (hx : ∀ i : Fin n, 0 < (primalPart w).ofLp i)
+    (hz : ∀ i : Fin n, 0 < (boundDualPart w).ofLp i) :
+    (0 ≤ τ * classicStepToBoundary (primalPart w) (primalPart y) ∧
+      τ * classicStepToBoundary (primalPart w) (primalPart y) ≤ τ ∧
+      τ * classicStepToBoundary (primalPart w) (primalPart y) < 1) ∧
+    (0 ≤ τ * classicStepToBoundary (boundDualPart w) (boundDualPart y) ∧
+      τ * classicStepToBoundary (boundDualPart w) (boundDualPart y) ≤ τ ∧
+      τ * classicStepToBoundary (boundDualPart w) (boundDualPart y) < 1) := by
+  have hx_pos := classicStepToBoundary_pos (dv := primalPart y) hx
+  have hz_pos := classicStepToBoundary_pos (dv := boundDualPart y) hz
+  have hx_τ : τ * classicStepToBoundary (primalPart w) (primalPart y) ≤ τ :=
+    mul_le_of_le_one_right hτ0 (classicStepToBoundary_le_one _ _)
+  have hz_τ : τ * classicStepToBoundary (boundDualPart w) (boundDualPart y) ≤ τ :=
+    mul_le_of_le_one_right hτ0 (classicStepToBoundary_le_one _ _)
+  exact ⟨⟨mul_nonneg hτ0 hx_pos.le, hx_τ, lt_of_le_of_lt hx_τ hτ1⟩,
+    ⟨mul_nonneg hτ0 hz_pos.le, hz_τ, lt_of_le_of_lt hz_τ hτ1⟩⟩
 
 /-- Any damping parameter `0 ≤ τ < 1` in `ClassicIPMFractionStep` preserves strict positivity
 `0 < x_i` and `0 < z_i` of the new iterate. -/
@@ -1252,17 +1307,15 @@ theorem classicIPMFractionStep_pos {w y : KKTVec n m} {τ : ℝ} (hτ0 : 0 ≤ �
     (hz : ∀ i : Fin n, 0 < (boundDualPart w).ofLp i) :
     (∀ i : Fin n, 0 < (primalPart (ClassicIPMFractionStep w y τ)).ofLp i) ∧
       (∀ i : Fin n, 0 < (boundDualPart (ClassicIPMFractionStep w y τ)).ofLp i) := by
+  have hx_pos := classicStepToBoundary_pos (dv := primalPart y) hx
+  have hz_pos := classicStepToBoundary_pos (dv := boundDualPart y) hz
   refine ⟨fun i ↦ ?_, fun i ↦ ?_⟩
-  · have hi := Optimization.InteriorPoint.add_smul_pos_fraction (dx := (primalPart y).ofLp)
-      hx hτ0 hτ1 i
-    change 0 < (primalPart w).ofLp i +
-      τ * classicStepToBoundary (primalPart w) (primalPart y) * (primalPart y).ofLp i at hi
-    simpa [classicIPMFractionStep_def, mul_assoc] using hi
-  · have hi := Optimization.InteriorPoint.add_smul_pos_fraction (dx := (boundDualPart y).ofLp)
-      hz hτ0 hτ1 i
-    change 0 < (boundDualPart w).ofLp i +
-      τ * classicStepToBoundary (boundDualPart w) (boundDualPart y) * (boundDualPart y).ofLp i at hi
-    simpa [classicIPMFractionStep_def, mul_assoc] using hi
+  · have hi := add_smul_pos_of_lt_classicStepToBoundary hx (mul_nonneg hτ0 hx_pos.le)
+      (by simpa only [one_mul] using mul_lt_mul_of_pos_right hτ1 hx_pos) i
+    simpa [classicIPMFractionStep_def] using hi
+  · have hi := add_smul_pos_of_lt_classicStepToBoundary hz (mul_nonneg hτ0 hz_pos.le)
+      (by simpa only [one_mul] using mul_lt_mul_of_pos_right hτ1 hz_pos) i
+    simpa [classicIPMFractionStep_def] using hi
 
 end NewtonAndLeastSquares
 
@@ -1271,22 +1324,21 @@ end NewtonAndLeastSquares
 section ConcreteWitness
 
 /-- Objective for the concrete `Fin 2` quadratic NLP witness. -/
-noncomputable def fin2Obj (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def fin2Obj (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ((x.ofLp 0 - 1) ^ 2 + (x.ofLp 1 - 1) ^ 2) / 2
 
 /-- Equality constraint `x_0 + x_1 - 1 = 0` for the concrete `Fin 2` quadratic NLP witness. -/
-noncomputable def fin2EqCon (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 1) :=
+@[expose] noncomputable def fin2EqCon (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 ![x.ofLp 0 + x.ofLp 1 - 1]
 
 /-- Non-degenerate `n = 2, m = 1` standard-form NLP witness:
 $\min \{ \tfrac{1}{2}((x_0 - 1)^2 + (x_1 - 1)^2) \mid x_0 + x_1 = 1,\ x \ge 0 \}$. -/
-noncomputable def fin2ClassicNLP : ClassicNLP 2 1 :=
+@[expose] noncomputable def fin2ClassicNLP : ClassicNLP 2 1 :=
   ⟨fin2Obj, fin2EqCon⟩
 
 private lemma proj_contDiff (k : Fin 2) :
     ContDiff ℝ 2 (fun x : EuclideanSpace ℝ (Fin 2) ↦ x.ofLp k) :=
-  (EuclideanSpace.proj (𝕜 := ℝ) k :
-    EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ).contDiff
+  (EuclideanSpace.proj (𝕜 := ℝ) k : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ).contDiff
 
 private lemma fin2Obj_contDiff : ContDiff ℝ 2 fin2Obj :=
   ((((proj_contDiff 0).sub contDiff_const).pow 2).add
@@ -1301,31 +1353,15 @@ private lemma fin2EqCon_contDiff : ContDiff ℝ 2 fin2EqCon := by
 private lemma fin2Obj_hasGradientAt (x : EuclideanSpace ℝ (Fin 2)) :
     HasGradientAt fin2Obj (WithLp.toLp 2 ![x.ofLp 0 - 1, x.ofLp 1 - 1]) x := by
   rw [hasGradientAt_iff_hasFDerivAt]
-  have hp0 : HasFDerivAt (fun u : EuclideanSpace ℝ (Fin 2) ↦ u.ofLp 0 - 1)
-      (EuclideanSpace.proj (𝕜 := ℝ) 0) x :=
-    (EuclideanSpace.proj (𝕜 := ℝ) 0).hasFDerivAt.sub_const (1 : ℝ)
-  have hp1 : HasFDerivAt (fun u : EuclideanSpace ℝ (Fin 2) ↦ u.ofLp 1 - 1)
-      (EuclideanSpace.proj (𝕜 := ℝ) 1) x :=
-    (EuclideanSpace.proj (𝕜 := ℝ) 1).hasFDerivAt.sub_const (1 : ℝ)
-  have h0 : HasFDerivAt (fun u : EuclideanSpace ℝ (Fin 2) ↦ (u.ofLp 0 - 1) ^ 2)
-      ((2 * (x.ofLp 0 - 1)) • EuclideanSpace.proj (𝕜 := ℝ) 0) x := by
-    simpa [pow_one, mul_comm] using hp0.pow 2
-  have h1 : HasFDerivAt (fun u : EuclideanSpace ℝ (Fin 2) ↦ (u.ofLp 1 - 1) ^ 2)
-      ((2 * (x.ofLp 1 - 1)) • EuclideanSpace.proj (𝕜 := ℝ) 1) x := by
-    simpa [pow_one, mul_comm] using hp1.pow 2
-  have hsum : HasFDerivAt (fun u : EuclideanSpace ℝ (Fin 2) ↦
-        (u.ofLp 0 - 1) ^ 2 + (u.ofLp 1 - 1) ^ 2)
-      ((2 * (x.ofLp 0 - 1)) • EuclideanSpace.proj (𝕜 := ℝ) 0 +
-        (2 * (x.ofLp 1 - 1)) • EuclideanSpace.proj (𝕜 := ℝ) 1) x := h0.add h1
-  have hdiv : HasFDerivAt fin2Obj
-      ((2⁻¹ : ℝ) • ((2 * (x.ofLp 0 - 1)) • EuclideanSpace.proj (𝕜 := ℝ) 0 +
-        (2 * (x.ofLp 1 - 1)) • EuclideanSpace.proj (𝕜 := ℝ) 1)) x := by
-    have hcm := hsum.const_mul (2⁻¹ : ℝ)
-    have hfun : (fun y : EuclideanSpace ℝ (Fin 2) ↦
-        2⁻¹ * ((y.ofLp 0 - 1) ^ 2 + (y.ofLp 1 - 1) ^ 2)) = fin2Obj := by
-      ext y; simp [fin2Obj, div_eq_inv_mul]
-    rwa [hfun] at hcm
-  refine hdiv.congr_fderiv ?_
+  have hp : ∀ k : Fin 2, HasFDerivAt (fun u : EuclideanSpace ℝ (Fin 2) ↦ (u.ofLp k - 1) ^ 2)
+      ((2 * (x.ofLp k - 1)) • EuclideanSpace.proj (𝕜 := ℝ) k) x := fun k ↦ by
+    simpa [pow_one, mul_comm] using
+      ((EuclideanSpace.proj (𝕜 := ℝ) k).hasFDerivAt.sub_const (1 : ℝ)).pow 2
+  have hcm := ((hp 0).fun_add (hp 1)).const_mul (2⁻¹ : ℝ)
+  rw [show (fun y : EuclideanSpace ℝ (Fin 2) ↦
+      2⁻¹ * ((y.ofLp 0 - 1) ^ 2 + (y.ofLp 1 - 1) ^ 2)) = fin2Obj from
+    funext fun y ↦ by simp [fin2Obj, div_eq_inv_mul]] at hcm
+  refine hcm.congr_fderiv ?_
   ext v
   simp [InnerProductSpace.toDual_apply_apply, EuclideanSpace.inner_eq_star_dotProduct, dotProduct,
     Fin.sum_univ_two]
@@ -1346,19 +1382,13 @@ private lemma fin2EqCon0_hasGradientAt (x : EuclideanSpace ℝ (Fin 2)) :
 private lemma fin2Obj_hessian (x : EuclideanSpace ℝ (Fin 2)) :
     Optimization.hessianMatrix fin2Obj x = (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
   have hgrad : ∇ fin2Obj = fun u : EuclideanSpace ℝ (Fin 2) ↦
-      WithLp.toLp 2 ![u.ofLp 0 - 1, u.ofLp 1 - 1] :=
-    funext fun u ↦ (fin2Obj_hasGradientAt u).gradient
+      u - WithLp.toLp 2 ![(1 : ℝ), 1] := by
+    ext u j; rw [(fin2Obj_hasGradientAt u).gradient]; fin_cases j <;> simp
   have hdiff : DifferentiableAt ℝ (fderiv ℝ fin2Obj) x :=
     (fin2Obj_contDiff.contDiffAt.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
   have hgrad_fd :
       HasFDerivAt (∇ fin2Obj) (ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 2))) x := by
-    rw [hgrad]
-    have hid_sub : (fun u : EuclideanSpace ℝ (Fin 2) ↦
-        WithLp.toLp 2 ![u.ofLp 0 - 1, u.ofLp 1 - 1]) =
-        fun u : EuclideanSpace ℝ (Fin 2) ↦ u - WithLp.toLp 2 ![(1 : ℝ), 1] := by
-      ext u j; fin_cases j <;> simp
-    rw [hid_sub]
-    exact (hasFDerivAt_id x).sub_const _
+    rw [hgrad]; exact (hasFDerivAt_id x).sub_const _
   ext j k
   rw [Optimization.hessianMatrix_eq_fderiv_gradient hdiff j k, hgrad_fd.fderiv]
   fin_cases j <;> fin_cases k <;> simp
@@ -1424,8 +1454,7 @@ theorem fin2_classicNLP_newton_leastSquares_witness :
         rw [show J = fin2ClassicNLP.kktJacobian w₀ from rfl, ClassicNLP.kktJacobian_def,
           primalPart_packKKT, eqDualPart_packKKT, boundDualPart_packKKT, hJac_H, hJac_Dh]
       rw [hJeq] at hsub
-      have hd0 := congrFun hsub (Sum.inl 0)
-      have hd1 := congrFun hsub (Sum.inl 1)
+      have hd0 := congrFun hsub (Sum.inl 0); have hd1 := congrFun hsub (Sum.inl 1)
       have hd2 := congrFun hsub (Sum.inr (Sum.inl 0))
       have hd3 := congrFun hsub (Sum.inr (Sum.inr 0))
       have hd4 := congrFun hsub (Sum.inr (Sum.inr 1))
@@ -1438,10 +1467,6 @@ theorem fin2_classicNLP_newton_leastSquares_witness :
         Matrix.neg_apply, Matrix.zero_apply, Matrix.diagonal_apply] at hd0 hd1 hd2 hd3 hd4
       norm_num [x₀, z₀] at hd0 hd1 hd2 hd3 hd4
       have hsol : ∀ a : Fin 2 ⊕ Fin 1 ⊕ Fin 2, d a = 0 := by
-        have h0 : d (Sum.inl 0) + (d (Sum.inr (Sum.inl 0)) - d (Sum.inr (Sum.inr 0))) = 0 := by
-          linarith
-        have h1 : d (Sum.inl 1) + (d (Sum.inr (Sum.inl 0)) - d (Sum.inr (Sum.inr 1))) = 0 := by
-          linarith
         have hx0 : d (Sum.inl 0) = 0 := by linarith
         have hx1 : d (Sum.inl 1) = 0 := by linarith
         have hz0 : d (Sum.inr (Sum.inr 0)) = 0 := by linarith

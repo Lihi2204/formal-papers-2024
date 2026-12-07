@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Novo, Eduardo Terrés, "Can Neural
-   Networks learn Finite Elements?", arXiv:2405.06488 (v1), https://arxiv.org/abs/2405.06488.
+   Networks learn Finite Elements?", arXiv:2405.06488 (v2), https://arxiv.org/abs/2405.06488.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 
 This module formalizes the Brooks–Hughes SUPG stabilized linear finite element approximation
 `u_h^s ∈ V_h` and the associated upwind tridiagonal linear system `A^{SUPG} u = f^{SUPG}` on
-a strict subdivision `0 = x_0 < x_1 < ... < x_N = 1` from Novo and Terrés (`arXiv:2405.06488v1`),
+a strict subdivision `0 = x_0 < x_1 < ... < x_N = 1` from Novo and Terrés (`arXiv:2405.06488v2`),
 together with uniform-mesh equivalence and non-uniform-mesh comparison against the upwind-Galerkin
 system under standard Lean axioms.
 
@@ -43,7 +43,7 @@ system under standard Lean axioms.
 
 ## Source correspondence
 
-From `NN_fem_v_final_3.tex` (`arXiv:2405.06488v1`):
+From `NN_fem_v_final_3.tex` (`arXiv:2405.06488v2`):
 - SUPG stabilization and upwind linear system (lines 108–109, 245–253): `supgParam`, `supgBilin`,
   `supgRhsFunctional`, `IsSupgFESolution`, `upwindConvectionMatrix`, `supgSystemMatrix`,
   `supgLoadVector`, `supgFESolution`, `supgCoeffVec`, `supgSystemMatrix_mulVec_supgCoeffVec`,

@@ -22,34 +22,45 @@ import TauCeti.RepresentationTheory.Compact.Character.Basis
 /-!
 # Weight-Bounded Irreducible Balls and Non-Abelian Asymptotics
 
-Finiteness and exhaustion of the weight-bounded irreducible character sets `irrepTorusBall`
-(`Irr(G)_n`), compatibility with `torusIrrepBallOn` when `T = ⊤` (abelian case), divergence
-`|Irr(G)_n| → ∞` for nontrivial connected compact Lie groups, and the vanishing limit of normalized
-Frobenius character sums for connected compact nonabelian Lie groups and `SU(2)`.
+Finiteness and exhaustion of the weight-bounded irreducible character sets `irrepTorusBall` (`ℓ^∞`)
+and `irrepTorusL1Ball` (`ℓ¹`) for `Irr(G)_n`, compatibility with `torusIrrepBallOn` /
+`torusIrrepL1BallOn` when `T = ⊤` (abelian case), divergence `|Irr(G)_n| → ∞` for nontrivial
+connected compact Lie groups, and the vanishing limit of normalized Frobenius character sums for
+connected compact nonabelian Lie groups and `SU(2)`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2410.12282».finite_setOf_hasBoundedTorusWeights`: finiteness of the set of
-  unitary irreducible equivalence classes with torus weights bounded by `n`.
-* `Papers.«arxiv-2410.12282».irrepTorusBall`: finite subset `Irr(G)_n` of `IrrepClass ℂ G` cut out
-  by `hasBoundedTorusWeights`.
-* `Papers.«arxiv-2410.12282».irrepTorusBall_eq_torusIrrepBallOn_of_top`: agreement of
-  `irrepTorusBall hT e n` with `torusIrrepBallOn eG n` when `e` extends to
+* `Papers.arxiv_2410_12282.finite_setOf_hasBoundedTorusWeights`,
+  `Papers.arxiv_2410_12282.finite_setOf_hasBoundedTorusWeightSum`: finiteness of the set of
+  unitary irreducible equivalence classes with `ℓ^∞` / `ℓ¹` torus weights bounded by `n`.
+* `Papers.arxiv_2410_12282.irrepTorusBall`, `Papers.arxiv_2410_12282.irrepTorusL1Ball`:
+  finite subsets `Irr(G)_n` of `IrrepClass ℂ G` cut out by `ℓ^∞` and `ℓ¹` torus weight bounds.
+* `Papers.arxiv_2410_12282.irrepTorusBall_eq_torusIrrepBallOn_of_top`,
+  `Papers.arxiv_2410_12282.irrepTorusL1Ball_eq_torusIrrepL1BallOn_of_top`: agreement with
+  `torusIrrepBallOn eG n` and `torusIrrepL1BallOn eG n` when `e` extends to
   `eG : G ≃ₜ* CompactTorus r`.
-* `Papers.«arxiv-2410.12282».tendsto_card_irrepTorusBall_atTop`: divergence
-  `|irrepTorusBall hT e n| → ∞` as `n → ∞` for nontrivial connected compact Lie groups.
-* `Papers.«arxiv-2410.12282».tendsto_frobeniusCharSum_connected_nonabelian_lie`: vanishing of
+* `Papers.arxiv_2410_12282.tendsto_card_irrepTorusBall_atTop`,
+  `Papers.arxiv_2410_12282.tendsto_card_irrepTorusL1Ball_atTop`: divergence `|Irr(G)_n| → ∞`
+  as `n → ∞` for nontrivial connected compact Lie groups.
+* `Papers.arxiv_2410_12282.tendsto_frobeniusCharSum_connected_nonabelian_lie_of_tendsto_card`,
+  `Papers.arxiv_2410_12282.tendsto_frobeniusCharSum_connected_nonabelian_lie`,
+  `Papers.arxiv_2410_12282.tendsto_frobeniusCharSum_connected_nonabelian_lie_l1`: vanishing of
   `|Irr(G)_n|^{-(d - r + 1)} ∑_{χ ∈ Irr(G)_n} χ(g) / χ(1)` as `n → ∞` for connected compact
   nonabelian Lie groups.
-* `Papers.«arxiv-2410.12282».tendsto_frobeniusCharSum_su2`: concrete `SU(2)` case with exponent
+* `Papers.arxiv_2410_12282.tendsto_frobeniusCharSum_su2`: concrete `SU(2)` case with exponent
   `3 = 3 - 1 + 1`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.12282`):
-  * Section 3 (`lines 279–285`): `irrepTorusBall`, `tendsto_frobeniusCharSum_su2`.
+* `main.tex` (`arXiv:2410.12282v1`):
+  * Section 3 (`lines 279–285`): `irrepTorusBall`, `irrepTorusL1Ball`,
+    `tendsto_frobeniusCharSum_su2`.
   * Section 3, Theorem 3.6 (`lines 287–305`): `finite_setOf_hasBoundedTorusWeights`,
-    `tendsto_card_irrepTorusBall_atTop`, `tendsto_frobeniusCharSum_connected_nonabelian_lie`.
+    `finite_setOf_hasBoundedTorusWeightSum`, `tendsto_card_irrepTorusBall_atTop`,
+    `tendsto_card_irrepTorusL1Ball_atTop`,
+    `tendsto_frobeniusCharSum_connected_nonabelian_lie_of_tendsto_card`,
+    `tendsto_frobeniusCharSum_connected_nonabelian_lie`,
+    `tendsto_frobeniusCharSum_connected_nonabelian_lie_l1`.
 
 -/
 
@@ -262,6 +273,73 @@ theorem exists_mem_irrepTorusBall {d : ℕ} {G : Type*} [Group G] [TopologicalSp
     (show (m, j) ∈ S from Finset.mem_product.mpr
       ⟨(Set.Finite.mem_toFinset _).mpr hm, Finset.mem_univ j⟩)
 
+/-- In a connected compact smooth real Lie group `G` with maximal torus `T` and torus coordinates
+`e : T ≃ₜ* CompactTorus r`, there are only finitely many unitary irreducible equivalence classes
+`i : IrrepClass ℂ G` whose `ℓ¹` torus weight sum is bounded by `n`. -/
+theorem finite_setOf_hasBoundedTorusWeightSum {d : ℕ} {G : Type*} [Group G] [TopologicalSpace G]
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) G] [CompactSpace G] [ConnectedSpace G]
+    [LieGroup (𝓡 d) ∞ G] {T : Subgroup G} {r : ℕ}
+    (hT : TauCeti.Lie.IsMaximalTorus T) (e : T ≃ₜ* CompactTorus r) (n : ℕ) :
+    {i : IrrepClass ℂ G | hasBoundedTorusWeightSum e n i}.Finite :=
+  (finite_setOf_hasBoundedTorusWeights (d := d) hT e n).subset fun _ hi ↦
+    hi.hasBoundedTorusWeights
+
+/-- The finite set `Irr(G)_n^{ℓ¹}` of unitary irreducible equivalence classes of `G` whose torus
+weights along `e : T ≃ₜ* CompactTorus r` satisfy the `ℓ¹` weight-sum bound `∑ j, |m j| ≤ n`. -/
+noncomputable def irrepTorusL1Ball {d : ℕ} {G : Type*} [Group G] [TopologicalSpace G]
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) G] [CompactSpace G] [ConnectedSpace G]
+    [LieGroup (𝓡 d) ∞ G] {T : Subgroup G} {r : ℕ}
+    (hT : TauCeti.Lie.IsMaximalTorus T) (e : T ≃ₜ* CompactTorus r) (n : ℕ) :
+    Finset (IrrepClass ℂ G) :=
+  (finite_setOf_hasBoundedTorusWeightSum (d := d) hT e n).toFinset
+
+/-- Definitional unfolding of `irrepTorusL1Ball`. -/
+theorem irrepTorusL1Ball_def {d : ℕ} {G : Type*} [Group G] [TopologicalSpace G]
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) G] [CompactSpace G] [ConnectedSpace G]
+    [LieGroup (𝓡 d) ∞ G] {T : Subgroup G} {r : ℕ}
+    (hT : TauCeti.Lie.IsMaximalTorus T) (e : T ≃ₜ* CompactTorus r) (n : ℕ) :
+    irrepTorusL1Ball (d := d) hT e n =
+      (finite_setOf_hasBoundedTorusWeightSum (d := d) hT e n).toFinset := by rfl
+
+/-- Membership characterization for `irrepTorusL1Ball`. -/
+@[simp]
+theorem mem_irrepTorusL1Ball_iff {d : ℕ} {G : Type*} [Group G] [TopologicalSpace G]
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) G] [CompactSpace G] [ConnectedSpace G]
+    [LieGroup (𝓡 d) ∞ G] {T : Subgroup G} {r : ℕ}
+    {hT : TauCeti.Lie.IsMaximalTorus T} {e : T ≃ₜ* CompactTorus r} {n : ℕ}
+    {i : IrrepClass ℂ G} :
+    i ∈ irrepTorusL1Ball (d := d) hT e n ↔ hasBoundedTorusWeightSum e n i := by
+  rw [irrepTorusL1Ball_def, Set.Finite.mem_toFinset]; rfl
+
+/-- Every class in `irrepTorusL1Ball hT e n` lies in `irrepTorusBall hT e n`. -/
+theorem irrepTorusL1Ball_subset_irrepTorusBall {d : ℕ} {G : Type*} [Group G] [TopologicalSpace G]
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) G] [CompactSpace G] [ConnectedSpace G]
+    [LieGroup (𝓡 d) ∞ G] {T : Subgroup G} {r : ℕ}
+    (hT : TauCeti.Lie.IsMaximalTorus T) (e : T ≃ₜ* CompactTorus r) (n : ℕ) :
+    irrepTorusL1Ball (d := d) hT e n ⊆ irrepTorusBall (d := d) hT e n := fun _ hi ↦ by
+  rw [mem_irrepTorusL1Ball_iff] at hi
+  rw [mem_irrepTorusBall_iff]
+  exact hi.hasBoundedTorusWeights
+
+/-- Monotonicity of `n ↦ irrepTorusL1Ball hT e n` with respect to weight-sum cutoff `n`. -/
+theorem irrepTorusL1Ball_mono {d : ℕ} {G : Type*} [Group G] [TopologicalSpace G]
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) G] [CompactSpace G] [ConnectedSpace G]
+    [LieGroup (𝓡 d) ∞ G] {T : Subgroup G} {r : ℕ}
+    (hT : TauCeti.Lie.IsMaximalTorus T) (e : T ≃ₜ* CompactTorus r) :
+    Monotone (irrepTorusL1Ball (d := d) hT e) := fun _ _ hmn _ hi ↦ by
+  rw [mem_irrepTorusL1Ball_iff, hasBoundedTorusWeightSum_def] at hi ⊢
+  exact fun w hw ↦ (hi w hw).trans (Nat.cast_le.mpr hmn)
+
+/-- Exhaustion of `IrrepClass ℂ G` by the `ℓ¹` weight-sum balls `irrepTorusL1Ball hT e n`. -/
+theorem exists_mem_irrepTorusL1Ball {d : ℕ} {G : Type*} [Group G] [TopologicalSpace G]
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) G] [CompactSpace G] [ConnectedSpace G]
+    [LieGroup (𝓡 d) ∞ G] {T : Subgroup G} {r : ℕ}
+    (hT : TauCeti.Lie.IsMaximalTorus T) (e : T ≃ₜ* CompactTorus r) (i : IrrepClass ℂ G) :
+    ∃ n : ℕ, i ∈ irrepTorusL1Ball (d := d) hT e n := by
+  obtain ⟨n, hn⟩ := exists_mem_irrepTorusBall (d := d) hT e i
+  rw [mem_irrepTorusBall_iff] at hn
+  exact ⟨r * n, mem_irrepTorusL1Ball_iff.mpr hn.hasBoundedTorusWeightSum_mul⟩
+
 /-- Canonical topological group isomorphism `(⊤ : Subgroup G) ≃ₜ* G`. -/
 def topContinuousMulEquiv (G : Type*) [Group G] [TopologicalSpace G] :
     (⊤ : Subgroup G) ≃ₜ* G where
@@ -333,15 +411,19 @@ private noncomputable def congrRepEquiv {𝕜 G V W : Type*} [NontriviallyNormed
   Representation.Equiv.mk φ.toContinuousLinearEquiv.toLinearEquiv fun g ↦
     LinearMap.ext fun v ↦ congr($(φ.isIntertwining g) v)
 
-/-- When `e : T ≃ₜ* CompactTorus r` is compatible with an ambient isomorphism
-`eG : G ≃ₜ* CompactTorus r` (in particular when `T = ⊤` and
-`e = (topContinuousMulEquiv G).trans eG`), `irrepTorusBall hT e n = torusIrrepBallOn eG n`. -/
-theorem irrepTorusBall_eq_torusIrrepBallOn_of_top {d : ℕ} {G : Type*} [Group G]
+private lemma exists_weightOf_of_top {d : ℕ} {G : Type*} [Group G]
     [TopologicalSpace G] [ChartedSpace (EuclideanSpace ℝ (Fin d)) G] [CompactSpace G]
-    [ConnectedSpace G] [LieGroup (𝓡 d) ∞ G] {T : Subgroup G} {r : ℕ}
-    (hT : TauCeti.Lie.IsMaximalTorus T) (e : T ≃ₜ* CompactTorus r)
-    {eG : G ≃ₜ* CompactTorus r} (he : ∀ t : T, e t = eG (t : G)) (n : ℕ) :
-    irrepTorusBall (d := d) hT e n = torusIrrepBallOn eG n := by
+    [LieGroup (𝓡 d) ∞ G] {T : Subgroup G} {r : ℕ}
+    (e : T ≃ₜ* CompactTorus r)
+    {eG : G ≃ₜ* CompactTorus r} (he : ∀ t : T, e t = eG (t : G)) :
+    ∃ weightOf : IrrepClass ℂ G → (Fin r → ℤ),
+      Function.Bijective weightOf ∧
+      (∀ i : IrrepClass ℂ G, (IrrepClass.model i).dim = 1) ∧
+      (∀ (i : IrrepClass ℂ G) (g : G),
+        ContRepresentation.character (IrrepClass.model i).rep
+          (IrrepClass.model i).continuous_rep g =
+        ∏ j : Fin r, fourier (T := (1 : ℝ)) (weightOf i j) (Multiplicative.toAdd (eG g j))) ∧
+      (∀ i : IrrepClass ℂ G, torusWeights e i = {weightOf i}) := by
   let _ : IsTopologicalGroup G := topologicalGroup_of_lieGroup (𝓡 d) ∞
   have _ : IsMulCommutative G :=
     ⟨⟨fun a b ↦ eG.injective (by rw [map_mul, map_mul, mul_comm])⟩⟩
@@ -391,15 +473,28 @@ theorem irrepTorusBall_eq_torusIrrepBallOn_of_top {d : ℕ} {G : Type*} [Group G
         (∏ j : Fin r, fourier (T := (1 : ℝ)) (m j) (Multiplicative.toAdd (s j))) •
           LinearMap.id from LinearMap.ext fun _ ↦ by simp,
       map_smul, LinearMap.trace_id, Module.finrank_self, Nat.cast_one, smul_eq_mul, mul_one]
+  refine ⟨weightOf, hweight_bij, hdim_one, hweight_char, fun i ↦ ?_⟩
+  rw [torusWeights_eq_range e i (hwTuple i)]; ext m
+  simp only [Set.mem_range, Set.mem_singleton_iff]
+  refine ⟨fun ⟨a, ha⟩ ↦ ha.symm.trans (congrArg (wTuple i)
+    (Fin.ext (by have := hdim_one i; have := a.isLt; omega))),
+    fun hm ↦ ⟨⟨0, (IrrepClass.model i).dim_pos⟩, hm.symm⟩⟩
+
+/-- When `e : T ≃ₜ* CompactTorus r` is compatible with an ambient isomorphism
+`eG : G ≃ₜ* CompactTorus r` (in particular when `T = ⊤` and
+`e = (topContinuousMulEquiv G).trans eG`), `irrepTorusBall hT e n = torusIrrepBallOn eG n`. -/
+theorem irrepTorusBall_eq_torusIrrepBallOn_of_top {d : ℕ} {G : Type*} [Group G]
+    [TopologicalSpace G] [ChartedSpace (EuclideanSpace ℝ (Fin d)) G] [CompactSpace G]
+    [ConnectedSpace G] [LieGroup (𝓡 d) ∞ G] {T : Subgroup G} {r : ℕ}
+    (hT : TauCeti.Lie.IsMaximalTorus T) (e : T ≃ₜ* CompactTorus r)
+    {eG : G ≃ₜ* CompactTorus r} (he : ∀ t : T, e t = eG (t : G)) (n : ℕ) :
+    irrepTorusBall (d := d) hT e n = torusIrrepBallOn eG n := by
+  let _ : IsTopologicalGroup G := topologicalGroup_of_lieGroup (𝓡 d) ∞
+  obtain ⟨weightOf, hweight_bij, hdim_one, hweight_char, htw⟩ :=
+    exists_weightOf_of_top (d := d) e he
   have hmem_iff : ∀ i : IrrepClass ℂ G,
       i ∈ irrepTorusBall (d := d) hT e n ↔ weightOf i ∈ torusWeightBox r n := fun i ↦ by
-    have htw : torusWeights e i = {weightOf i} := by
-      rw [torusWeights_eq_range e i (hwTuple i)]; ext m
-      simp only [Set.mem_range, Set.mem_singleton_iff]
-      refine ⟨fun ⟨a, ha⟩ ↦ ha.symm.trans (congrArg (wTuple i)
-        (Fin.ext (by have := hdim_one i; have := a.isLt; omega))),
-        fun hm ↦ ⟨⟨0, (IrrepClass.model i).dim_pos⟩, hm.symm⟩⟩
-    rw [mem_irrepTorusBall_iff, hasBoundedTorusWeights_def, htw, mem_torusWeightBox_iff]; simp
+    rw [mem_irrepTorusBall_iff, hasBoundedTorusWeights_def, htw i, mem_torusWeightBox_iff]; simp
   refine finset_eq_of_frobeniusCharSum_eq fun g ↦ ?_
   rw [frobeniusCharSum_torusIrrepBallOn, frobeniusCharSum_torusIrrepBall, frobeniusCharSum_def]
   let wEquiv := Equiv.ofBijective weightOf hweight_bij
@@ -410,13 +505,36 @@ theorem irrepTorusBall_eq_torusIrrepBallOn_of_top {d : ℕ} {G : Type*} [Group G
   have hd : ((IrrepClass.model i).dim : ℂ) = 1 := by exact_mod_cast hdim_one i
   rw [hd, div_one, hweight_char i g]; rfl
 
-/-- For a nontrivial connected compact smooth Lie group `G`, the cardinality
-`(irrepTorusBall hT e n).card` diverges to `∞` as `n → ∞`. -/
-theorem tendsto_card_irrepTorusBall_atTop {d : ℕ} {G : Type*} [Group G] [TopologicalSpace G]
+/-- Compatibility of the `ℓ¹` weight-sum ball `irrepTorusL1Ball` with `torusIrrepL1BallOn` when
+`e : T ≃ₜ* CompactTorus r` extends to `eG : G ≃ₜ* CompactTorus r`. -/
+theorem irrepTorusL1Ball_eq_torusIrrepL1BallOn_of_top {d : ℕ} {G : Type*} [Group G]
+    [TopologicalSpace G] [ChartedSpace (EuclideanSpace ℝ (Fin d)) G] [CompactSpace G]
+    [ConnectedSpace G] [LieGroup (𝓡 d) ∞ G] {T : Subgroup G} {r : ℕ}
+    (hT : TauCeti.Lie.IsMaximalTorus T) (e : T ≃ₜ* CompactTorus r)
+    {eG : G ≃ₜ* CompactTorus r} (he : ∀ t : T, e t = eG (t : G)) (n : ℕ) :
+    irrepTorusL1Ball (d := d) hT e n = torusIrrepL1BallOn eG n := by
+  let _ : IsTopologicalGroup G := topologicalGroup_of_lieGroup (𝓡 d) ∞
+  obtain ⟨weightOf, hweight_bij, hdim_one, hweight_char, htw⟩ :=
+    exists_weightOf_of_top (d := d) e he
+  have hmem_iff : ∀ i : IrrepClass ℂ G,
+      i ∈ irrepTorusL1Ball (d := d) hT e n ↔ weightOf i ∈ torusWeightL1Ball r n := fun i ↦ by
+    rw [mem_irrepTorusL1Ball_iff, hasBoundedTorusWeightSum_def, htw i, mem_torusWeightL1Ball_iff]
+    simp
+  refine finset_eq_of_frobeniusCharSum_eq fun g ↦ ?_
+  rw [frobeniusCharSum_torusIrrepL1BallOn, frobeniusCharSum_torusIrrepL1Ball, frobeniusCharSum_def]
+  let wEquiv := Equiv.ofBijective weightOf hweight_bij
+  refine Finset.sum_nbij' wEquiv wEquiv.symm (fun i hi ↦ (hmem_iff i).mp hi)
+    (fun m hm ↦ (hmem_iff (wEquiv.symm m)).mpr
+      (by rwa [show weightOf (wEquiv.symm m) = m from wEquiv.apply_symm_apply m]))
+    (fun i _ ↦ wEquiv.symm_apply_apply i) (fun m _ ↦ wEquiv.apply_symm_apply m) fun i _ ↦ ?_
+  have hd : ((IrrepClass.model i).dim : ℂ) = 1 := by exact_mod_cast hdim_one i
+  rw [hd, div_one, hweight_char i g]; rfl
+
+private lemma tendsto_card_atTop_of_exhaustion {d : ℕ} {G : Type*} [Group G] [TopologicalSpace G]
     [ChartedSpace (EuclideanSpace ℝ (Fin d)) G] [CompactSpace G] [ConnectedSpace G]
-    [LieGroup (𝓡 d) ∞ G] [Nontrivial G] {T : Subgroup G} {r : ℕ}
-    (hT : TauCeti.Lie.IsMaximalTorus T) (e : T ≃ₜ* CompactTorus r) :
-    Tendsto (fun n ↦ (irrepTorusBall (d := d) hT e n).card) atTop atTop := by
+    [LieGroup (𝓡 d) ∞ G] [Nontrivial G] (B : ℕ → Finset (IrrepClass ℂ G))
+    (hmono : Monotone B) (hexh : ∀ i : IrrepClass ℂ G, ∃ n : ℕ, i ∈ B n) :
+    Tendsto (fun n ↦ (B n).card) atTop atTop := by
   let _ : T2Space G := (𝓡 d).t2Space_of_lieGroup ∞
   let _ : IsTopologicalGroup G := topologicalGroup_of_lieGroup (𝓡 d) ∞
   have _ : Infinite G := by
@@ -429,10 +547,63 @@ theorem tendsto_card_irrepTorusBall_atTop {d : ℕ} {G : Type*} [Group G] [Topol
   have _ : Infinite (IrrepClass ℂ G) := infinite_irrepClass_of_infinite_compact
   rw [Filter.tendsto_atTop_atTop]; intro M
   let S := (Finset.range M).map (Infinite.natEmbedding (IrrepClass ℂ G))
-  choose f hf using exists_mem_irrepTorusBall (d := d) hT e
+  choose f hf using hexh
   refine ⟨S.sup f, fun n hn ↦ ?_⟩
-  simpa [S] using Finset.card_le_card fun i hi ↦
-    irrepTorusBall_mono (d := d) hT e ((Finset.le_sup hi).trans hn) (hf i)
+  simpa [S] using Finset.card_le_card fun i hi ↦ hmono ((Finset.le_sup hi).trans hn) (hf i)
+
+/-- For a nontrivial connected compact smooth Lie group `G`, the cardinality
+`(irrepTorusBall hT e n).card` diverges to `∞` as `n → ∞`. -/
+theorem tendsto_card_irrepTorusBall_atTop {d : ℕ} {G : Type*} [Group G] [TopologicalSpace G]
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) G] [CompactSpace G] [ConnectedSpace G]
+    [LieGroup (𝓡 d) ∞ G] [Nontrivial G] {T : Subgroup G} {r : ℕ}
+    (hT : TauCeti.Lie.IsMaximalTorus T) (e : T ≃ₜ* CompactTorus r) :
+    Tendsto (fun n ↦ (irrepTorusBall (d := d) hT e n).card) atTop atTop :=
+  tendsto_card_atTop_of_exhaustion (d := d) (irrepTorusBall (d := d) hT e)
+    (irrepTorusBall_mono (d := d) hT e) (exists_mem_irrepTorusBall (d := d) hT e)
+
+/-- For a nontrivial connected compact smooth Lie group `G`, the cardinality
+`(irrepTorusL1Ball hT e n).card` diverges to `∞` as `n → ∞`. -/
+theorem tendsto_card_irrepTorusL1Ball_atTop {d : ℕ} {G : Type*} [Group G] [TopologicalSpace G]
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) G] [CompactSpace G] [ConnectedSpace G]
+    [LieGroup (𝓡 d) ∞ G] [Nontrivial G] {T : Subgroup G} {r : ℕ}
+    (hT : TauCeti.Lie.IsMaximalTorus T) (e : T ≃ₜ* CompactTorus r) :
+    Tendsto (fun n ↦ (irrepTorusL1Ball (d := d) hT e n).card) atTop atTop :=
+  tendsto_card_atTop_of_exhaustion (d := d) (irrepTorusL1Ball (d := d) hT e)
+    (irrepTorusL1Ball_mono (d := d) hT e) (exists_mem_irrepTorusL1Ball (d := d) hT e)
+
+/-- General **Theorem 3.6 (`arXiv:2410.12282`, Section 3):** for any connected compact nonabelian
+`d`-dimensional smooth real Lie group `G` of rank `r` and any sequence
+`S : ℕ → Finset (IrrepClass ℂ G)` with `(S n).card → ∞`,
+`|S n|^{-(d - r + 1)} ∑_{χ ∈ S n} χ(g) / χ(1) → 0`. -/
+theorem tendsto_frobeniusCharSum_connected_nonabelian_lie_of_tendsto_card {d : ℕ} {G : Type*}
+    [Group G] [TopologicalSpace G] [ChartedSpace (EuclideanSpace ℝ (Fin d)) G] [CompactSpace G]
+    [ConnectedSpace G] [LieGroup (𝓡 d) ∞ G] (hnonab : Subgroup.center G ≠ ⊤)
+    {T : Subgroup G} {r : ℕ} (hT : TauCeti.Lie.IsMaximalTorus T)
+    (e : T ≃ₜ* CompactTorus r) (S : ℕ → Finset (IrrepClass ℂ G))
+    (hcard_top : Tendsto (fun n ↦ (S n).card) atTop atTop) (g : G) :
+    Tendsto (fun n ↦
+      (1 / ((S n).card : ℂ) ^ (d - r + 1)) * frobeniusCharSum (S n) g) atTop (𝓝 0) := by
+  let _ : T2Space G := (𝓡 d).t2Space_of_lieGroup ∞
+  have hr_eq : r = Module.finrank ℝ (TauCeti.Lie.lieSubalgebraOfSubgroup (I := 𝓡 d) T) :=
+    eq_finrank_of_continuousMulEquiv_compactTorus (d := d) hT.isTorus e
+  have hgap : 2 ≤ d - r := by
+    rw [hr_eq]; exact two_le_finrank_sub_rank_of_nonabelian (d := d) hnonab hT
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  refine squeeze_zero' (g := fun n ↦ (1 : ℝ) / ((S n).card : ℝ))
+    (Eventually.of_forall fun _ ↦ norm_nonneg _)
+    ((hcard_top.eventually (eventually_ge_atTop 1)).mono fun n hn ↦ ?_)
+    (tendsto_const_nhds.div_atTop ((tendsto_natCast_atTop_atTop (R := ℝ)).comp hcard_top))
+  let c : ℝ := ((S n).card : ℝ)
+  have hc_one : (1 : ℝ) ≤ ((S n).card : ℝ) := by exact_mod_cast hn
+  have hc_pos : 0 < c := zero_lt_one.trans_le hc_one
+  rw [norm_mul, one_div, norm_inv, norm_pow, Complex.norm_natCast]
+  calc (c ^ (d - r + 1))⁻¹ * ‖frobeniusCharSum (S n) g‖
+      ≤ (c ^ (d - r + 1))⁻¹ * c :=
+        mul_le_mul_of_nonneg_left (norm_frobeniusCharSum_le _ g) (by positivity)
+    _ = 1 / c ^ (d - r) := by rw [pow_succ, mul_inv, mul_assoc, inv_mul_cancel₀ hc_pos.ne',
+        mul_one, one_div]
+    _ ≤ 1 / c := one_div_le_one_div_of_le hc_pos
+        (by simpa using pow_le_pow_right₀ hc_one (by omega : 1 ≤ d - r))
 
 /-- For any connected compact nonabelian `d`-dimensional smooth real Lie group `G` with maximal
 torus `T` and torus coordinates `e : T ≃ₜ* CompactTorus r` (so `r = dim Lie(T)`), the normalized
@@ -446,32 +617,31 @@ theorem tendsto_frobeniusCharSum_connected_nonabelian_lie {d : ℕ} {G : Type*} 
     Tendsto (fun n ↦
       (1 / ((irrepTorusBall (d := d) hT e n).card : ℂ) ^ (d - r + 1)) *
         frobeniusCharSum (irrepTorusBall (d := d) hT e n) g) atTop (𝓝 0) := by
-  let _ : T2Space G := (𝓡 d).t2Space_of_lieGroup ∞
   have _ : Nontrivial G := by
     by_contra hsub; rw [not_nontrivial_iff_subsingleton] at hsub
     exact hnonab (eq_top_iff.mpr fun x _ ↦ Subgroup.mem_center_iff.mpr fun _ ↦
       Subsingleton.elim _ _)
-  have hr_eq : r = Module.finrank ℝ (TauCeti.Lie.lieSubalgebraOfSubgroup (I := 𝓡 d) T) :=
-    eq_finrank_of_continuousMulEquiv_compactTorus (d := d) hT.isTorus e
-  have hgap : 2 ≤ d - r := by
-    rw [hr_eq]; exact two_le_finrank_sub_rank_of_nonabelian (d := d) hnonab hT
-  have hcard_top := tendsto_card_irrepTorusBall_atTop (d := d) hT e
-  rw [tendsto_zero_iff_norm_tendsto_zero]
-  refine squeeze_zero' (g := fun n ↦ (1 : ℝ) / ((irrepTorusBall (d := d) hT e n).card : ℝ))
-    (Eventually.of_forall fun _ ↦ norm_nonneg _)
-    ((hcard_top.eventually (eventually_ge_atTop 1)).mono fun n hn ↦ ?_)
-    (tendsto_const_nhds.div_atTop ((tendsto_natCast_atTop_atTop (R := ℝ)).comp hcard_top))
-  let c : ℝ := ((irrepTorusBall (d := d) hT e n).card : ℝ)
-  have hc_one : (1 : ℝ) ≤ ((irrepTorusBall (d := d) hT e n).card : ℝ) := by exact_mod_cast hn
-  have hc_pos : 0 < c := zero_lt_one.trans_le hc_one
-  rw [norm_mul, one_div, norm_inv, norm_pow, Complex.norm_natCast]
-  calc (c ^ (d - r + 1))⁻¹ * ‖frobeniusCharSum (irrepTorusBall (d := d) hT e n) g‖
-      ≤ (c ^ (d - r + 1))⁻¹ * c :=
-        mul_le_mul_of_nonneg_left (norm_frobeniusCharSum_le _ g) (by positivity)
-    _ = 1 / c ^ (d - r) := by rw [pow_succ, mul_inv, mul_assoc, inv_mul_cancel₀ hc_pos.ne',
-        mul_one, one_div]
-    _ ≤ 1 / c := one_div_le_one_div_of_le hc_pos
-        (by simpa using pow_le_pow_right₀ hc_one (by omega : 1 ≤ d - r))
+  exact tendsto_frobeniusCharSum_connected_nonabelian_lie_of_tendsto_card hnonab hT e
+    (irrepTorusBall (d := d) hT e) (tendsto_card_irrepTorusBall_atTop (d := d) hT e) g
+
+/-- **Theorem 3.6 (`arXiv:2410.12282`, Section 3) for `ℓ¹` weight-sum balls:** for any connected
+compact nonabelian `d`-dimensional smooth real Lie group `G` with maximal torus `T` and
+`e : T ≃ₜ* CompactTorus r`, the normalized Frobenius character sum over `irrepTorusL1Ball hT e n`
+converges to `0` as `n → ∞` for every `g : G`. -/
+theorem tendsto_frobeniusCharSum_connected_nonabelian_lie_l1 {d : ℕ} {G : Type*} [Group G]
+    [TopologicalSpace G] [ChartedSpace (EuclideanSpace ℝ (Fin d)) G] [CompactSpace G]
+    [ConnectedSpace G] [LieGroup (𝓡 d) ∞ G] (hnonab : Subgroup.center G ≠ ⊤)
+    {T : Subgroup G} {r : ℕ} (hT : TauCeti.Lie.IsMaximalTorus T)
+    (e : T ≃ₜ* CompactTorus r) (g : G) :
+    Tendsto (fun n ↦
+      (1 / ((irrepTorusL1Ball (d := d) hT e n).card : ℂ) ^ (d - r + 1)) *
+        frobeniusCharSum (irrepTorusL1Ball (d := d) hT e n) g) atTop (𝓝 0) := by
+  have _ : Nontrivial G := by
+    by_contra hsub; rw [not_nontrivial_iff_subsingleton] at hsub
+    exact hnonab (eq_top_iff.mpr fun x _ ↦ Subgroup.mem_center_iff.mpr fun _ ↦
+      Subsingleton.elim _ _)
+  exact tendsto_frobeniusCharSum_connected_nonabelian_lie_of_tendsto_card hnonab hT e
+    (irrepTorusL1Ball (d := d) hT e) (tendsto_card_irrepTorusL1Ball_atTop (d := d) hT e) g
 
 /-- For `SU(2)` (`d = 3`, `r = 1`), the normalized Frobenius character sum
 `(1 / |Irr(SU(2))_n|^3) ∑_{χ ∈ Irr(SU(2))_n} χ(g) / χ(1)` converges to `0` as `n → ∞`. -/

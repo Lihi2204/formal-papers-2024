@@ -20,7 +20,7 @@ public import PaperLib.Probability.StochasticCalculus.MultiItoExpectation
 /-!
 # Stationary Itô Diffusions, Mean-Zero $L^p_0(\mu)$ Spaces, and Carré du Champ Operators
 
-This module establishes the core analytical and probabilistic carriers for `arXiv:2410.00278v1`
+This module establishes the core analytical and probabilistic carriers for `arXiv:2410.00278v2`
 (*Neural network approaches for variance reduction in fluctuation formulas* by G. A. Pavliotis,
 R. Spacek, G. Stoltz, and U. Vaes):
 
@@ -52,7 +52,7 @@ R. Spacek, G. Stoltz, and U. Vaes):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.00278v1`), Section 1 (`\eqref{eq:generic_SDE}`) and Section 2
+* `main.tex` (`arXiv:2410.00278v2`), Section 1 (`\eqref{eq:generic_SDE}`) and Section 2
   (`L^p_0(\mu)`, `\Pi`, `\eqref{eq:carre_du_champ}`, `\eqref{eq:chibar_ip}`).
 
 ## Formalization notes

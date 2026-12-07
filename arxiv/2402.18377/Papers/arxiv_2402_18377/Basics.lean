@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Niclas Göring, Florian Hess, Manuel
    Brenner, Zahra Monfared, Daniel Durstewitz, "Out-of-Domain Generalization in Dynamical
-   Systems Reconstruction", arXiv:2402.18377 (v1), https://arxiv.org/abs/2402.18377v1. Original
+   Systems Reconstruction", arXiv:2402.18377 (v2), https://arxiv.org/abs/2402.18377v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Topology.ContinuousMap.Bounded.Basic
 This module formalizes the dynamical systems, ergodic-theoretic, topological, and statistical
 learning definitions from Sections 2–3 and Appendices B and D of Göring, Hess, Brenner,
 Monfared, and Durstewitz (*Out-of-Domain Generalization in Dynamical Systems Reconstruction*,
-`arXiv:2402.18377v1`).
+`arXiv:2402.18377v2`).
 
 ## Main declarations
 
@@ -553,7 +553,7 @@ section AttractorsAndMultistability
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- Definition 2.1 of `arXiv:2402.18377v1`: an attractor $A \subseteq M$ of a continuous flow
+/-- Definition 2.1 of `arXiv:2402.18377v2`: an attractor $A \subseteq M$ of a continuous flow
 $\varphi$ is a nonempty closed invariant subset admitting an open (in $M$) forward-invariant
 basin of attraction $B = \{\bm{x} \in M \mid \omega(\bm{x}, \varphi) \subseteq A\}$ with
 $\omega(B) = \overline{\bigcup_{\bm{x} \in B} \omega(\bm{x}, \varphi)} = A$, minimal among closed
@@ -600,7 +600,7 @@ theorem omegaLimitPt_nonempty_of_isCompact {φ : Flow ℝ E} {M : Set E} (hM : I
   obtain ⟨y, _, hy⟩ := hM.exists_clusterPt hle
   exact ⟨y, (Flow.mem_omegaLimitPt_iff_mapClusterPt (φ := φ)).mpr (hy.mono (map_mono inf_le_left))⟩
 
-/-- Equation (7) of `arXiv:2402.18377v1`: multistable decomposition of state space $M \subseteq E$
+/-- Equation (7) of `arXiv:2402.18377v2`: multistable decomposition of state space $M \subseteq E$
 into $k \ge 2$ pairwise disjoint basins of attraction $B(A_1), \dots, B(A_k)$ and a
 Lebesgue-null remainder $\tilde{M}$. -/
 structure IsMultistableDecomposition {k : ℕ} (φ : Flow ℝ E) (M : Set E)
@@ -621,7 +621,7 @@ section StatisticalError
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- Definition 3.1 (Eq. (9)) of `arXiv:2402.18377v1`: statistical OODG error of a reconstructed
+/-- Definition 3.1 (Eq. (9)) of `arXiv:2402.18377v2`: statistical OODG error of a reconstructed
 flow $\varphi_R$ relative to ground-truth $\varphi$ over $U \subseteq M$ at trajectory horizon
 $T$, $\mathcal{E}_{\mathrm{stat}}^U(\varphi_R) :=
 \int_U \mathrm{SW}_1(\mu_{\bm{x}, T}^{\varphi}, \mu_{\bm{x}, T}^{\varphi_R}) \, d\bm{x}$. -/
@@ -672,7 +672,7 @@ lemma singularValuesAt_def (φ : Flow ℝ E) (t : ℝ) (x : E) :
   rfl
 
 /-- The $i$-th Lyapunov exponent $\lambda_i(\varphi, \bm{x}) = \limsup_{t \to \infty} \frac{1}{t}
-\log \sigma_i(D\varphi_t(\bm{x}))$ (Eq. (27) of `arXiv:2402.18377v1`). -/
+\log \sigma_i(D\varphi_t(\bm{x}))$ (Eq. (27) of `arXiv:2402.18377v2`). -/
 def lyapunovExponent (φ : Flow ℝ E) (x : E) (i : Fin (Module.finrank ℝ E)) : ℝ :=
   Filter.limsup (fun t : ℝ ↦ t⁻¹ * Real.log (singularValuesAt φ t x i)) Filter.atTop
 
@@ -777,7 +777,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E]
 
 /-- Topological OODG generalization error on $U \subseteq M$ (Definition 3.2, Eq. (10) of
-`arXiv:2402.18377v1`), $\mathcal{E}_{\mathrm{top}}^U(\varphi_R) :=
+`arXiv:2402.18377v2`), $\mathcal{E}_{\mathrm{top}}^U(\varphi_R) :=
 1 - \frac{1}{\mathrm{vol}(U)} \int_U \mathbbm{1}_{\varphi_R}(\bm{x}) \, d\bm{x}$. -/
 def topologicalError (φ φR : Flow ℝ E) (epsLam epsDist : ℝ) (U : Set E) : ℝ :=
   1 - (volume.real U)⁻¹ * ∫ x in U, topologicalAgreeIndicator φ φR epsLam epsDist x
@@ -788,7 +788,7 @@ lemma topologicalError_def (φ φR : Flow ℝ E) (epsLam epsDist : ℝ) (U : Set
       1 - (volume.real U)⁻¹ * ∫ x in U, topologicalAgreeIndicator φ φR epsLam epsDist x :=
   rfl
 
-/-- Definition 3.4 (Eq. (12)) of `arXiv:2402.18377v1`: strict learnability with respect to
+/-- Definition 3.4 (Eq. (12)) of `arXiv:2402.18377v2`: strict learnability with respect to
 statistical error at horizon $T$: every model in $\mathcal{H}$ with zero statistical error on
 $M_{\mathrm{train}}$ also has zero statistical error on $M_{\mathrm{test}}$. -/
 def IsStrictlyLearnableStat (φ : Flow ℝ E) (H : Set (Flow ℝ E))
@@ -817,7 +817,7 @@ lemma isStrictlyLearnableStatAllHorizons_def (φ : Flow ℝ E) (H : Set (Flow �
         ∀ T > 0, statisticalError φ φR T M_test = 0) :=
   rfl
 
-/-- Definition 3.4 (Eq. (12)) of `arXiv:2402.18377v1`: strict learnability with respect to
+/-- Definition 3.4 (Eq. (12)) of `arXiv:2402.18377v2`: strict learnability with respect to
 topological error at tolerances $(\varepsilon_\lambda, \varepsilon_{d_H})$. -/
 def IsStrictlyLearnableTop (φ : Flow ℝ E) (H : Set (Flow ℝ E))
     (M_train M_test : Set E) (epsLam epsDist : ℝ) : Prop :=
@@ -832,7 +832,7 @@ lemma isStrictlyLearnableTop_def (φ : Flow ℝ E) (H : Set (Flow ℝ E))
         topologicalError φ φR epsLam epsDist M_test = 0) :=
   rfl
 
-/-- Definition 3.5 (Eq. (13)) of `arXiv:2402.18377v1`: learnability distribution
+/-- Definition 3.5 (Eq. (13)) of `arXiv:2402.18377v2`: learnability distribution
 $p(\varepsilon_{\mathrm{gen}} \mid \mathcal{D}) = \frac{1}{\mathrm{vol}(\Theta_0)}
 \int_{\Theta_0} \mathbbm{1}[\mathcal{E}_{\mathrm{gen}}^{M_{\mathrm{test}}}(\Phi_{\bm{\theta}})
 = \varepsilon_{\mathrm{gen}}] \, d\bm{\theta}$. -/
@@ -878,7 +878,7 @@ section AppendixDefinitionsAndArchitectures
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- Appendix B.1 of `arXiv:2402.18377v1`: $\mu^*$ is a physical
+/-- Appendix B.1 of `arXiv:2402.18377v2`: $\mu^*$ is a physical
 measure on $U \subseteq E$ if $\mathrm{vol}(U) > 0$ and for every $\bm{x}_0 \in U$, the
 occupation measures $\mu_{\bm{x}_0, T}^{\varphi}$ converge weakly to $\mu^*$ as $T \to \infty$. -/
 def IsPhysicalMeasure (φ : Flow ℝ E) (U : Set E) (μ_star : Measure E) : Prop :=
@@ -896,7 +896,7 @@ lemma isPhysicalMeasure_def (φ : Flow ℝ E) (U : Set E) (μ_star : Measure E) 
   rfl
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- Appendix B.1 of `arXiv:2402.18377v1`: two flows
+/-- Appendix B.1 of `arXiv:2402.18377v2`: two flows
 $\varphi_1, \varphi_2$ on an invariant set $U \subseteq E$ are topologically equivalent if there
 exists a self-homeomorphism $h : U \simeq_t U$ and an orientation-preserving surjective orbit
 reparametrization conjugating `φ₁.restrict hinv₁` onto `φ₂.restrict hinv₂`. -/
@@ -913,7 +913,7 @@ lemma isTopologicallyEquivalent_def (φ₁ φ₂ : Flow ℝ E) (U : Set E)
   rfl
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- Appendix D.6, Definition D.1 of `arXiv:2402.18377v1`: the
+/-- Appendix D.6, Definition D.1 of `arXiv:2402.18377v2`: the
 parameter-function map $\mathcal{M} : \Theta \to \mathcal{H}_{\bm{\theta}}$,
 $\bm{\theta} \mapsto \Phi_{\bm{\theta}}$. -/
 def paramFunctionMap {P : Type*} (Φ : P → Flow ℝ E) (Θ : Set P) : Θ → Flow ℝ E :=
@@ -926,7 +926,7 @@ lemma paramFunctionMap_apply {P : Type*} (Φ : P → Flow ℝ E) (Θ : Set P) (�
     paramFunctionMap Φ Θ θ = Φ θ.1 :=
   rfl
 
-/-- Appendix D.2, Eq. (35) of `arXiv:2402.18377v1`: single time
+/-- Appendix D.2, Eq. (35) of `arXiv:2402.18377v2`: single time
 step of a clipped shallow piecewise-linear RNN (shPLRNN) with latent dimension $M$ and hidden
 dimension $H$, $\bm{z}_t = \bm{A} \bm{z}_{t-1} + \bm{W}_1 [\phi(\bm{W}_2 \bm{z}_{t-1} + \bm{h}_2) -
 \phi(\bm{W}_2 \bm{z}_{t-1})] + \bm{h}_1$, where $\phi(u) = \max(u, 0)$. -/
@@ -988,7 +988,7 @@ theorem shPlrnnStep_scale {M H : ℕ} (A : Matrix (Fin M) (Fin M) ℝ)
   have hne : c ≠ 0 := hc.ne'
   field_simp
 
-/-- Appendix D.2, Eq. (37) of `arXiv:2402.18377v1`: single reservoir
+/-- Appendix D.2, Eq. (37) of `arXiv:2402.18377v2`: single reservoir
 state update $\bm{r}_t = \alpha \bm{r}_{t-1} +
 (1 - \alpha) \tanh(\bm{W} \bm{r}_{t-1} + \bm{W}_{\mathrm{in}} \bm{u}_t + \bm{b})$. -/
 def reservoirStep {M N : ℕ} (α : ℝ) (W : Matrix (Fin M) (Fin M) ℝ)
@@ -1009,7 +1009,7 @@ lemma reservoirStep_apply {M N : ℕ} (α : ℝ) (W : Matrix (Fin M) (Fin M) ℝ
         ((∑ j : Fin M, W i j * r j) + (∑ j : Fin N, Win i j * u j) + b i) :=
   rfl
 
-/-- Appendix D.2, Eq. (38) of `arXiv:2402.18377v1`: linear reservoir
+/-- Appendix D.2, Eq. (38) of `arXiv:2402.18377v2`: linear reservoir
 readout $\hat{\bm{x}}_t = \bm{W}_{\mathrm{out}} \bm{r}_t$. -/
 def reservoirReadout {M N : ℕ} (Wout : Matrix (Fin N) (Fin M) ℝ)
     (r : EuclideanSpace ℝ (Fin M)) : EuclideanSpace ℝ (Fin N) :=
@@ -1022,7 +1022,7 @@ lemma reservoirReadout_apply {M N : ℕ} (Wout : Matrix (Fin N) (Fin M) ℝ)
     reservoirReadout Wout r i = ∑ j : Fin M, Wout i j * r j :=
   rfl
 
-/-- Appendix D.2, Eq. (36) of `arXiv:2402.18377v1`: trajectory
+/-- Appendix D.2, Eq. (36) of `arXiv:2402.18377v2`: trajectory
 mean-squared error $\ell_{\mathrm{MSE}}(\hat{\bm{X}}, \bm{X}) =
 \frac{1}{N T_s} \sum_{t=1}^{T_s} \lVert \hat{\bm{x}}_t - \bm{x}_t \rVert_2^2$. -/
 def trajectoryMseLoss {N Ts : ℕ} (xHat x : Fin Ts → EuclideanSpace ℝ (Fin N)) : ℝ :=

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2406.17505v3`: Discrete trace formulas and holomorphic functional calculus for the adjacency matrix of regular graphs
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yulin Gong, Wenbo Li, and Shiping Liu, *Discrete trace formulas and holomorphic functional calculus for the adjacency matrix of regular graphs* (`main.tex`, compiled lines 1–1372; `arXiv:2406.17505v3`, 2026-01-28).
 
 ## Source & Attribution

@@ -18,7 +18,7 @@ public import Papers.arxiv_2401_08365.SymmetricPolyIdentities
 # Type B $q$-Stirling Orthogonality and Power-Sum Identities
 
 This module formalizes Section 6 of Eli Bagno and David Garber, *Combinatorics of $q,r$-analogues
-of Stirling numbers of type $B$* (`arXiv:2401.08365v2`), proved under standard Lean axioms.
+of Stirling numbers of type $B$* (`arXiv:2401.08365v1`), proved under standard Lean axioms.
 
 ## Main declarations
 

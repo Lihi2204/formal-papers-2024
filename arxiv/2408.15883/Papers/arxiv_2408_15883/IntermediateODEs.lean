@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Intermediate Dyson–Schwinger Approximations: Odd-Insertion and Chord/Leaf-Tubing Systems
 
-Formalizes Section 3.1.3 of `arXiv:2408.15883v1` (lines 616–656) under standard Lean axioms:
+Formalizes Section 3.1.3 of `arXiv:2408.15883v3` (lines 616–656) under standard Lean axioms:
 
 1. **Odd-insertion / exponential-DSE approximation (`\gamma_{\mathrm{odd}}`)**: $m$-parameter
    nonlinear system (`IsOddSolution`), DP construction (`oddRecUpTo`, `oddAnomalousDim`,
@@ -77,7 +77,7 @@ $x \to 0^+$ expression of Section 3.1.3.
 
 ## Source correspondence
 
-- `resurgent_tubings.tex` (`arXiv:2408.15883v1`, Section 3.1.3):
+- `resurgent_tubings.tex` (`arXiv:2408.15883v3`, Section 3.1.3):
   - Lines 616–640: odd-insertion system and symbolic resurgence theorem.
   - Lines 641–656: chord / leaf-tubing system,
     Yukawa comparison, and real-analytic Borel integral.

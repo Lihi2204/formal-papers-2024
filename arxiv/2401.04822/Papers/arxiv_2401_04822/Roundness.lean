@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Otis Chodosh, Ian Ruohoniemi, "On
-   minimizers in the liquid drop model", arXiv:2401.04822, https://arxiv.org/abs/2401.04822.
-   Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   minimizers in the liquid drop model", arXiv:2401.04822v2, https://arxiv.org/abs/2401.04822.
+   Original paper copyright (c) 2024 Otis Chodosh, Ian Ruohoniemi, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,10 +19,10 @@ import Papers.arxiv_2401_04822.OuterMinimizing
 /-!
 # Roundness of Liquid-Drop Minimizers of Volume at Most One
 
-Complete formalization of Section 1 (Introduction, lines 251–311), Section 6
-(`\section{Roundness via the Minkowski inequality}\label{sec:Mink}`, lines 604–655), and Section 7
-(`\section{Proof of Theorem \ref{theo:roundness}}\label{sec:roundness}`, lines 659–688) of
-O. Chodosh and I. Ruohoniemi, *On minimizers in the liquid drop model* (`arXiv:2401.04822`),
+Complete formalization of Section 1 (*Introduction*, lines 251–311), Section 6
+(*Roundness via the Minkowski inequality*, lines 604–655), and Section 7
+(*Proof of Theorem 1*, lines 659–688) of
+O. Chodosh and I. Ruohoniemi, *On minimizers in the liquid drop model* (`arXiv:2401.04822v2`),
 culminating in the quantitative spherical uniqueness theorem for Gamow's three-dimensional
 liquid-drop model on `0 ≤ V ≤ 1` (and `0 ≤ V ≤ 1 + ε`):
 
@@ -88,26 +88,25 @@ liquid-drop model on `0 ≤ V ≤ 1` (and `0 ≤ V ≤ 1 + ε`):
 ## Source correspondence
 
 * `Chodosh_Ruohoniemi_-_Liquid_Drop.tex`:
-  - Section 1 (lines 251–311): `\eqref{eq:defn-E}`, `\eqref{eq:defn-D}`, `\eqref{eq:profile}`,
-    `\eqref{eq:mass-to-split}`, Conjecture `\ref{conj:min-LD}`, Theorem `\ref{theo:roundness}`, and
-    Remark 1 (`1 + ε`, line 307).
-  - Section `\ref{sec:Mink}` (lines 604–655): `\eqref{eq:Mink}`, Theorem `\ref{theo:huisken-mink}`,
-    Proposition `\ref{prop:mink-implies-roundness-min}`, and `\eqref{eq:roundness-geo-expression}`.
-  - Section `\ref{sec:roundness}` (lines 659–688): `\eqref{eq:definVB}`, continuity of `E(V)` and
-    sub-`V_B` spherical uniqueness (lines 661–665), Lemma `\ref{lemm:cont-method}`, and the proof of
-    Theorem `\ref{theo:roundness}` (`1 < V_B`, lines 682–687).
+  - Section 1 (lines 251–311): Eqs. (1)–(4), Conjecture 1, Theorem 1, and
+    Section 1.3 item 1 (`1 + ε`, line 307).
+  - Section 6 (lines 604–655): Eq. (13), Theorem 15,
+    Proposition 16, and Eq. (14).
+  - Section 7 (lines 659–688): Eq. (15), continuity of `E(V)` and
+    sub-`V_B` spherical uniqueness (lines 661–665), Lemma 17, and the proof of
+    Theorem 1 (`1 < V_B`, lines 682–687).
 
 ## Formalization notes
 
-* **Degenerate empty-set boundary case (`Ω = ∅`, `V = 0`) in Theorem `\ref{theo:huisken-mink}`
-  (line 611) and Proposition `\ref{prop:mink-implies-roundness-min}` (line 616)**:
+* **Degenerate empty-set boundary case (`Ω = ∅`, `V = 0`) in Theorem 15
+  (line 611) and Proposition 16 (line 616)**:
   In `ℝ³`, `Ω = ∅` is a compact outer-minimizing smooth-boundary domain achieving `0 = 0` in
-  `\eqref{eq:Mink}`, yet `∅ ≠ closedBall c R` for all `c ∈ ℝ³` and `R ≥ 0` (`c ∈ closedBall c R`).
+  Eq. (13), yet `∅ ≠ closedBall c R` for all `c ∈ ℝ³` and `R ≥ 0` (`c ∈ closedBall c R`).
   Closed-ball equality rigidity therefore requires `Ω.Nonempty`
   (`huisken_minkowski_eq_iff_closedBall`), while the unrestricted `↔` characterizes
   `Ω = ∅ ∨ ∃ c R, 0 < R ∧ Ω = closedBall c R` (`huisken_minkowski_eq_iff_empty_or_closedBall`,
-  `empty_minkowski_eq_and_not_closedBall`). Likewise in Proposition
-  `\ref{prop:mink-implies-roundness-min}`, lines 621–629 divide by `|Ω|` and `P(Ω)`; for
+  `empty_minkowski_eq_and_not_closedBall`). Likewise in Proposition 16,
+  lines 621–629 divide by `|Ω|` and `P(Ω)`; for
   `0 < V ≤ 1`, `Ω = closedBall c (ballRadiusOfVolume V)` holds literally
   (`eq_closedBall_of_isLiquidDropMinimizer_of_minkowski`), while
   `Ω =ᵐ[volume] ball c (ballRadiusOfVolume V)` holds for all `0 ≤ V ≤ 1`

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Guoming Li, Jian Yang, Shangsong Liang,
    Dongsheng Luo, "Polynomial Selection in Spectral Graph Neural Networks: An Error-Sum of
-   Function Slices Approach", arXiv:2404.15354 (v1), https://arxiv.org/abs/2404.15354, DOI:
+   Function Slices Approach", arXiv:2404.15354 (v2), https://arxiv.org/abs/2404.15354, DOI:
    https://doi.org/10.1145/3696410.3714760. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.Analysis.InnerProductSpace.SingularValues
 This module constructs explicit genuine-carrier counterexamples on the connected 3-vertex path
 graph `pathGraph3` (`0 - 1 - 2`, normalized Laplacian spectrum `{0, 1, 2}`) and the complete graph
 `⊤ : SimpleGraph (Fin 3)` (spectrum `{0, 3/2, 3/2}`), satisfying all standing graph, smoothness,
-and matrix hypotheses of Li, Yang, Liang, and Luo (`arXiv:2404.15354v1`), under standard Lean
+and matrix hypotheses of Li, Yang, Liang, and Luo (`arXiv:2404.15354v2`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -60,7 +60,7 @@ axioms.
 ## Formalization notes
 
 Verifies concrete counterexamples for the three statement discrepancies in Section 3 of
-`arXiv:2404.15354v1`: (1) closed-interval endpoint overlap and missing `(λ_n, 2]` tail in
+`arXiv:2404.15354v2`: (1) closed-interval endpoint overlap and missing `(λ_n, 2]` tail in
 `eq:function-slices-1`; (2) reversal of `∑_s ε_s ≤ ε` in `eq:inequality-polynomial-error` when
 global polynomials fit across slices (`f = 1`, `D = 0`); and (3) failure of `δ_X δ_W ∑_s ε_s ≤ ξ`
 in `eq:inequality-gnn-layer-error` both for nonsingular square `X, W` and for rectangular `n > m`

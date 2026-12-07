@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Jansson, Ottmar Cronie, "Comparison
    of Point Process Learning and its special case Takacs-Fiksel estimation", arXiv:2405.19523
-   (v1), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import Mathlib.Order.Filter.AtTopBot.CountablyGenerated
 # Dominated Convergence in Probability and $L^2$ Concentration Helpers
 
 This module formalizes Lemma 5 (`\label{DOM}` — Dominated convergence in probability) from
-Appendix A of Jansson and Cronie (`arXiv:2405.19523v1`), together with $L^p$ upgrades and
+Appendix A of Jansson and Cronie (`arXiv:2405.19523v3`), together with $L^p$ upgrades and
 $L^2$-to-in-probability and Minkowski integral helpers used in Theorems 2 and 3.
 
 ## Main declarations
@@ -45,7 +45,7 @@ $L^2$-to-in-probability and Minkowski integral helpers used in Theorems 2 and 3.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2405.19523v1`), Appendix A.1, Lemma 5
+- `main.tex` (`arXiv:2405.19523v3`), Appendix A.1, Lemma 5
   (`\label{DOM}`).
 -/
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ualbai Umirbaev, "Erroneous proofs of the
-   wildness of some automorphisms of free metabelian Lie algebras", arXiv:2401.07182 (v1),
+   wildness of some automorphisms of free metabelian Lie algebras", arXiv:2401.07182 (v2),
    https://arxiv.org/abs/2401.07182. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ public import Papers.arxiv_2401_07182.Section3Obstruction
 
 This module completes the formalization of Section 3 ("On the paper by Özkurt and Ekici",
 `main.tex` lines 424–483) of Ualbai Umirbaev, *Erroneous proofs of
-the wildness of some automorphisms of free metabelian Lie algebras* (`arXiv:2401.07182v1`):
+the wildness of some automorphisms of free metabelian Lie algebras* (`arXiv:2401.07182v2`):
 
 * **Unified tame approximation (`main.tex:455-460`)**: `exists_tame_approx_ozkurtEkiciPsi` shows
   that for every field `K` and `4 ≤ n` with `5 ≤ n ∨ ¬ CharP K 3`, there exists a tame automorphism
@@ -54,7 +54,7 @@ the wildness of some automorphisms of free metabelian Lie algebras* (`arXiv:2401
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2401.07182v1`, lines 424–483):
+In `main.tex` (`arXiv:2401.07182v2`, lines 424–483):
 * Lines 429–454 (`ψ` and `IAut` filtration): `ozkurtEkiciPsi`, `ozkurtEkiciPsi_apply_zero`,
   `ozkurtEkiciPsi_apply_ne_zero`, `ozkurtEkiciPsi_mem_IAut_three` (in `Section3Witness`).
 * Lines 455–460 (`φ̄ ∈ TAut(Mₙ) ∩ IAut₃(Mₙ)` with `φ̄⁻¹ ψ ∈ IAut₄(Mₙ)`):

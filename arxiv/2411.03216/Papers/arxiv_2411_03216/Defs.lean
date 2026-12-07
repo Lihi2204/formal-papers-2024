@@ -48,9 +48,7 @@ for polynomial-time many-one reductions.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2411.03216`): `\eqref{eq:L1tauL2}`,
-  `\eqref{eq:L1tauL2_nonneg}`, `\eqref{eq:Xstar_NCP}`, `\eqref{eq:UP}`, `\eqref{eq:NUP}`,
-  `\label{lemma.optset2}`.
+- `main.tex` (`arXiv:2411.03216`): Eq. (CP), Eq. (NCP), Eq. (5), Eq. (UP), Eq. (NUP), and Lemma 3.
 
 ## Formalization Notes
 
@@ -219,8 +217,9 @@ lemma joinPair_nonneg_iff {m : ℕ} (u v : EuclideanSpace ℝ (Fin m)) :
 
 /-! ### Section 3: Partition Reduction Matrix, RHS, and Solution Sets -/
 
-/-- Block matrix $A = \begin{bmatrix} I_m & I_m \\ a^\top & -a^\top \end{bmatrix}$
-used in the polynomial-time reduction from the partition problem. -/
+/-- Block matrix $A = \begin{bmatrix} a^\top & -a^\top \\ I_m & I_m \end{bmatrix}$
+used in the polynomial-time reduction from the partition problem (row-equivalent permutation of
+the block order in `main.tex`). -/
 def partitionMatrix {m : ℕ} (a : Fin m → ℝ) : Matrix (Fin (m + 1)) (Fin (m + m)) ℝ :=
   Matrix.of fun r c ↦
     Fin.cases
@@ -228,8 +227,8 @@ def partitionMatrix {m : ℕ} (a : Fin m → ℝ) : Matrix (Fin (m + 1)) (Fin (m
       (fun i ↦ Fin.addCases (fun j ↦ if i = j then 1 else 0) (fun j ↦ if i = j then 1 else 0) c)
       r
 
-/-- Right-hand side vector $b = \begin{bmatrix} \mathbf{1}_m \\ 0 \end{bmatrix}$
-for the partition reduction linear system. -/
+/-- Right-hand side vector $b = \begin{bmatrix} 0 \\ \mathbf{1}_m \end{bmatrix}$
+for the partition reduction linear system (matching the row order of `partitionMatrix`). -/
 def partitionRhs (m : ℕ) : Fin (m + 1) → ℝ :=
   Fin.cases 0 (fun _ ↦ 1)
 
@@ -369,7 +368,7 @@ lemma isPartitionSolvable_iff_list (ds : List ℕ) :
     linarith
 
 /-- Binary support optimal set $X^* = \{(u, v) \in \mathbb{R}^m \times \mathbb{R}^m \mid
-(u_i, v_i) \in \{(1, 0), (0, 1)\} \ \forall i\}$ from `\eqref{eq:Xstar_NCP}`. -/
+(u_i, v_i) \in \{(1, 0), (0, 1)\} \ \forall i\}$ from Eq. (5). -/
 def binarySupportSet (m : ℕ) : Set (EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin m)) :=
   {p | ∀ i : Fin m, (p.1 i = 1 ∧ p.2 i = 0) ∨ (p.1 i = 0 ∧ p.2 i = 1)}
 
@@ -471,7 +470,7 @@ lemma encodeLinearOpt_def (inst : LinearOptInstance) :
         ((List.finRange inst.rows).flatMap fun i ↦ encodeRat (inst.rhs i)) ++
         encodeRat inst.bound := by rfl
 
-/-- Decision language for the constrained $L_1 - \tau L_2$ problem `\eqref{eq:L1tauL2}` (`CP`). -/
+/-- Decision language for the constrained $L_1 - \tau L_2$ problem Eq. (CP) (`CP`). -/
 def constrainedL1L2Language (τ : ℝ) : Set LinearOptInstance :=
   {inst | ∃ x : EuclideanSpace ℝ (Fin inst.cols),
     (inst.mat.map (Rat.cast : ℚ → ℝ)).mulVec x.ofLp = (fun i ↦ (inst.rhs i : ℝ)) ∧
@@ -484,7 +483,7 @@ def constrainedL1L2Language (τ : ℝ) : Set LinearOptInstance :=
         cpObjective τ x ≤ (inst.bound : ℝ) := by rfl
 
 /-- Decision language for the nonnegative constrained $L_1 - \tau L_2$ problem
-`\eqref{eq:L1tauL2_nonneg}` (`NCP`). -/
+Eq. (NCP) (`NCP`). -/
 def nonnegConstrainedL1L2Language (τ : ℝ) : Set LinearOptInstance :=
   {inst | ∃ x : EuclideanSpace ℝ (Fin inst.cols),
     (inst.mat.map (Rat.cast : ℚ → ℝ)).mulVec x.ofLp = (fun i ↦ (inst.rhs i : ℝ)) ∧
@@ -498,7 +497,7 @@ def nonnegConstrainedL1L2Language (τ : ℝ) : Set LinearOptInstance :=
         (∀ j : Fin inst.cols, 0 ≤ x j) ∧
         cpObjective τ x ≤ (inst.bound : ℝ) := by rfl
 
-/-- Decision language for the unconstrained $L_1 - L_2$ problem `\eqref{eq:UP}` (`UP`). -/
+/-- Decision language for the unconstrained $L_1 - L_2$ problem Eq. (UP) (`UP`). -/
 def unconstrainedL1L2Language (lam : ℝ) : Set LinearOptInstance :=
   {inst | ∃ x : EuclideanSpace ℝ (Fin inst.cols),
     upObjective (inst.mat.map (Rat.cast : ℚ → ℝ)) (fun i ↦ (inst.rhs i : ℝ)) lam x ≤
@@ -511,7 +510,7 @@ def unconstrainedL1L2Language (lam : ℝ) : Set LinearOptInstance :=
           (inst.bound : ℝ) := by rfl
 
 /-- Decision language for the nonnegative unconstrained $L_1 - L_2$ problem
-`\eqref{eq:NUP}` (`NUP`). -/
+Eq. (NUP) (`NUP`). -/
 def nonnegUnconstrainedL1L2Language (lam : ℝ) : Set LinearOptInstance :=
   {inst | ∃ x : EuclideanSpace ℝ (Fin inst.cols),
     (∀ j : Fin inst.cols, 0 ≤ x j) ∧

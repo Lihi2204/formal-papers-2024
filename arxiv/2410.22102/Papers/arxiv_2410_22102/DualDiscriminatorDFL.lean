@@ -16,8 +16,8 @@ import Mathlib.Algebra.MvPolynomial.Variables
 /-!
 # Dual Discriminator: Reduced Gröbner Basis of `D ∪ F ∪ L` (Lemma 4.5)
 
-This module proves Lemma 4.5 (`lem_red_GB_of_D_union_F`, `lem:red_GB_of_D_union_F`,
-`main.tex:965–969`): when the constraint language `Γ` allows only complete, 2-fan, and permutation
+This module proves Lemma 4.5 (`lem_red_GB_of_D_union_F`, `lem:red GB of D union F`,
+`main.tex:998–1000`): when the constraint language `Γ` allows only complete, 2-fan, and permutation
 binary projections (in particular on every 2-element domain, or when `3`-domain permutation
 classes are absent), `D ∪ F ∪ L` is directly the reduced monic `degLex` Gröbner basis of `I_C`.
 
@@ -28,7 +28,7 @@ classes are absent), `D ∪ F ∪ L` is directly the reduced monic `degLex` Grö
 
 ## Main results
 
-* `Papers.arxiv_2410_22102.lem_red_GB_of_D_union_F`: Lemma 4.5 (`lem:red_GB_of_D_union_F`).
+* `Papers.arxiv_2410_22102.lem_red_GB_of_D_union_F`: Lemma 4.5 (`lem:red GB of D union F`).
 -/
 
 public section
@@ -668,14 +668,13 @@ polynomial time the **reduced** monic `degLex` Gröbner basis `dualDiscGB Γ C` 
 ideal `I_{CF} = C.combinatorialIdeal`, and `dualDiscGB Γ C ⊆ 𝒟 ∪ ℱ ∪ ℒ`
 (`setD D C.numVars ∪ setF D C.numVars ∪ setL D C.numVars`). -/
 theorem lem_red_GB_of_D_union_F {D : Finset ℚ} (Γ : Language D) (hΓ : Γ.IsCompleteOrTwoFan) :
-    let compute : Instance Γ → List RawPoly := fun C ↦
-      dualDiscRawGB D (langProjTable Γ) (instanceToRaw Γ C)
-    ComputableInPolyTime compute (encInstance Γ) (encList encRawPoly) ∧
+    ComputableInPolyTime (fun C ↦ dualDiscRawGB D (langProjTable Γ) (instanceToRaw Γ C))
+      (encInstance Γ) (encList encRawPoly) ∧
     ∀ C : Instance Γ,
-      let G : Set (MvPolynomial (Fin C.numVars) ℚ) :=
-        (((compute C).map (rawToMvPoly C.numVars)).toFinset : Set _)
-      _root_.MonomialOrder.degLex.IsReducedGroebnerBasis G C.combinatorialIdeal ∧
-      G ⊆ setD D C.numVars ∪ setF D C.numVars ∪ setL D C.numVars := by
+      _root_.MonomialOrder.degLex.IsReducedGroebnerBasis
+        (dualDiscGB Γ C : Set (MvPolynomial (Fin C.numVars) ℚ)) C.combinatorialIdeal ∧
+      (dualDiscGB Γ C : Set (MvPolynomial (Fin C.numVars) ℚ)) ⊆
+        setD D C.numVars ∪ setF D C.numVars ∪ setL D C.numVars := by
   have hdd := hΓ.isDualDiscriminatorClosed
   refine ⟨(polytime_dualDiscRawGB Γ).2, fun C ↦ ?_⟩
   classical
@@ -730,10 +729,25 @@ theorem lem_red_GB_of_D_union_F {D : Finset ℚ} (Γ : Language D) (hΓ : Γ.IsC
         ∀ g ∈ cpcClassRawGB D n net xi, RawPoly.WF n g) := by
     rintro _ rfl hne; refine ⟨fun p hp hsp ↦ ?_, fun xi hxi ↦ ?_⟩
     · have hl := (cpcClassRawGB_spec hdd C hne hp).2.2.2.2.2.2.1
-      rwa [show cpcColumnSplit C.numVars D.card _ [p] = ([], [p]) from hsp] at hl
+      have hl_eq : cpcClassPts D C [p] =
+          (cpcIdxPts n m (stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C)) [p] [p]).map
+            (fun row ↦ row.map fun a ↦ dl.getD a 0) := by
+        change (cpcIdxPts C.numVars D.card
+            (stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C)) [p]
+            (cpcColumnSplit C.numVars D.card
+              (stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C)) [p]).2).map
+            (fun row ↦ row.map fun a ↦ (domList D).getD a 0) = _
+        rw [show cpcColumnSplit C.numVars D.card
+          (stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C)) [p] = ([], [p]) from hsp]
+      rw [show pcNet D C = stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C) from rfl,
+        show cpcColumnSplit C.numVars D.card
+          (stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C)) [p] = ([], [p]) from hsp,
+        hl_eq] at hl
+      exact hl
     · have hs := cpcClassRawGB_spec hdd C hne hxi
       exact ⟨fun u hu ↦ (hs.2.2.1 u hu).2, fun g hg ↦ (hs.2.2.2.2.2.2.2.1 g hg).1⟩
-  have hpc_ex := stabilizePC_exact hdd C (Or.inr hno_emp); dsimp only [] at hpc_ex
+  have hpc_ex := stabilizePC_exact hdd C (Or.inr hno_emp)
+  rw [show pcNet D C = stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C) from rfl] at hpc_ex
   generalize hnet_def : stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C) = net at hpc_ex
   cases hne_b : netHasEmptyDom n m net with
   | true =>

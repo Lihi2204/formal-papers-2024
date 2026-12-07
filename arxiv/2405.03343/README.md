@@ -1,5 +1,7 @@
 # An Efficient Hierarchical Bayesian Method for the Kuopio Tomography Challenge 2023 (`arXiv:2405.03343`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical formulations, variational problems, optimization identities, and two-phase hybrid Iterative Alternating Sequential (IAS) algorithm in Monica Pragliola, Daniela Calvetti, and Erkki Somersalo, *An efficient hierarchical Bayesian method for the Kuopio tomography challenge 2023* (`arXiv:2405.03343v1`, `paper_arxiv.tex`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

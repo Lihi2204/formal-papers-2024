@@ -1,13 +1,15 @@
-# $\mathrm{SL}(2,\mathbb{R})$ Gauge Theory, Hyperbolic Geometry and Virasoro Coadjoint Orbits (`arXiv:2410.01302v1`)
+# $\mathrm{SL}(2,\mathbb{R})$ Gauge Theory, Hyperbolic Geometry and Virasoro Coadjoint Orbits (`arXiv:2410.01302v2`)
 
-Complete Lean 4 formalization of Matthias Blau and Donald Ray Youmans, *"$\mathrm{SL}(2,\mathbb{R})$ Gauge Theory, Hyperbolic Geometry and Virasoro Coadjoint Orbits"* (`arXiv:2410.01302v1`), covering Sections 2–5, the Main Statement, Table 1, and Appendices A–C (including all inline TikZ geometric diagrams).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of Matthias Blau and Donald Ray Youmans, *"$\mathrm{SL}(2,\mathbb{R})$ Gauge Theory, Hyperbolic Geometry and Virasoro Coadjoint Orbits"* (`arXiv:2410.01302v2`), covering Sections 2–5, the Main Statement, Table 1, and Appendices A–C (including all inline TikZ geometric diagrams).
 
 ## Source & Attribution
 
 - **Title**: *$\mathrm{SL}(2,\mathbb{R})$ Gauge Theory, Hyperbolic Geometry and Virasoro Coadjoint Orbits*
 - **Author(s)**: Matthias Blau, Donald Ray Youmans
 - **Copyright**: Copyright © 2024 Matthias Blau, Donald Ray Youmans (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.01302 (`arXiv:2410.01302v1`); arXiv hep-th (2024)
+- **Source**: https://arxiv.org/abs/2410.01302 (`arXiv:2410.01302v2`); arXiv hep-th (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -43,81 +45,81 @@ Root umbrella: `Papers/arxiv_2410_01302.lean` (exports `Papers.arxiv_2410_01302.
 
 ## Formalization Notes
 
-The items below record minor mathematical discrepancies identified in the compiled source (`arXiv:2410.01302v1`) during formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with formal counterexamples and sharp repairs in `namespace Papers.arxiv_2410_01302`. All downstream results are proved on the repaired statements.
+The items below record minor mathematical discrepancies identified in the compiled source (`arXiv:2410.01302v2`) during formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with formal counterexamples and sharp repairs in `namespace Papers.arxiv_2410_01302`. All downstream results are proved on the repaired statements.
 
-1. **Parabolic holonomy normalization factor of $2\pi$** (§2.2, Eqs. (2.33)–(2.34), `arXiv:2410.01302v1`):
+1. **Parabolic holonomy normalization factor of $2\pi$** (§2.2, Eqs. (2.33)–(2.34), `arXiv:2410.01302v2`):
    - *Compiled statement*: For the parabolic potential $L_{+,0} = 0$, passing from eq. (2.25) to the holonomy around $\varphi \in [0, 2\pi]$ writes $M_+ = \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}$ and $M_- = \begin{pmatrix} 1 & 0 \\ -1 & 1 \end{pmatrix}$.
    - *Sharp statement*: Integrating $A_0(0) = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}$ over $[0, 2\pi]$ (or taking the $L_0 \to 0^+$ limit in eq. (2.25)) yields $M_+(2\pi) = \begin{pmatrix} 1 & 0 \\ 2\pi & 1 \end{pmatrix} \neq \begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}$, and $\begin{pmatrix} 1 & 0 \\ -2\pi & 1 \end{pmatrix}$ under orientation reversal. Both matrices lie in the same $\mathrm{SL}(2,\mathbb{R})$ conjugacy class as $M_\pm$.
    - *Formalized in `GaugeGravity.lean`*: `Papers.arxiv_2410_01302.holonomyA0_zero_eq`, `Papers.arxiv_2410_01302.tendsto_holonomyA0_const_zero`, `Papers.arxiv_2410_01302.holonomyA0_zero_ne_parabolicLowerModel_one`, and `Papers.arxiv_2410_01302.isConj_holonomyA0_zero_parabolicLowerModel_one`.
 
-2. **Barnich–Troessaert bracket sign for $\mathfrak{sl}(2,\mathbb{R})$ gauge generators** (§2.5, Eqs. (2.69)–(2.72), `arXiv:2410.01302v1`):
+2. **Barnich–Troessaert bracket sign for $\mathfrak{sl}(2,\mathbb{R})$ gauge generators** (§2.5, Eqs. (2.69)–(2.72), `arXiv:2410.01302v2`):
    - *Compiled statement*: Under the Witt Lie bracket $[v, w] = v w' - v' w$ (fixed by eq. (2.79) and $[\![\xi_v, \xi_w]\!] = +\xi_{[v,w]}$, eq. (2.62)), eqs. (2.69) and (2.71) write $[X_v(L), X_w(L)] - \delta_{X_v(L)} X_w(L) + \delta_{X_w(L)} X_v(L) = +X_{[v,w]}(L)$ (leading to eq. (2.72)).
    - *Sharp statement*: Direct evaluation gives $[X_v(L), X_w(L)] + \delta_{X_v(L)} X_w(L) - \delta_{X_w(L)} X_v(L) = -X_{[v,w]}(L)$ (whereas the literal combination $[X_v(L), X_w(L)] - \delta_{X_v(L)} X_w(L) + \delta_{X_w(L)} X_v(L)$ equals neither $+X_{[v,w]}(L)$ nor $-X_{[v,w]}(L)$), so $v \mapsto -X_v(L)$ is the Lie algebra homomorphism from $\mathrm{Vect}(S^1)$.
    - *Formalized in `InfinitesimalSymmetries.lean`*: `Papers.arxiv_2410_01302.not_fgGaugeGen_commutator_sub_eq`, `Papers.arxiv_2410_01302.not_fgGaugeBTBracket_eq`, `Papers.arxiv_2410_01302.fgGaugeGen_commutator_add_witt`, `Papers.arxiv_2410_01302.fgGaugeBTBracketRepaired_eq`, and `Papers.arxiv_2410_01302.neg_fgGaugeGen_is_lie_hom`.
 
-3. **Radial shift sign in degenerate Killing vector fields** (§2.6, Eq. (2.78), `arXiv:2410.01302v1`):
+3. **Radial shift sign in degenerate Killing vector fields** (§2.6, Eq. (2.78), `arXiv:2410.01302v2`):
    - *Compiled statement*: For the degenerate potential $L_{0,n} = n^2/4$, eq. (2.78) writes the $\partial_\varphi$-components of $\xi_{v_1}$ and $\xi_{v_2}$ in terms of $\coth(\rho)$ using the unshifted Fefferman–Graham coordinate $\rho$.
    - *Sharp statement*: Substituting the shifted radial coordinate $\rho = \rho_0 + \log(n/2)$ from §2.3 yields $\coth(\rho_0) = \frac{e^{2\rho} + n^2/4}{e^{2\rho} - n^2/4}$ rather than $\coth(\rho)$.
    - *Formalized in `InfinitesimalSymmetries.lean`*: `Papers.arxiv_2410_01302.not_fgKillVec_degStab1_unshifted_coth`, `Papers.arxiv_2410_01302.fgKillVec_degStab1_shifted`, and `Papers.arxiv_2410_01302.fgKillVec_degStab2_shifted`.
 
-4. **Missing $e^\rho$ factor in the Jacobian determinant of $z_L$** (§3.3, Eqs. (3.40)–(3.41), `arXiv:2410.01302v1`):
+4. **Missing $e^\rho$ factor in the Jacobian determinant of $z_L$** (§3.3, Eqs. (3.40)–(3.41), `arXiv:2410.01302v2`):
    - *Compiled statement*: Eqs. (3.40)–(3.41) write $\partial_\rho z_L\,\partial_\varphi \bar z_L - \partial_\varphi z_L\,\partial_\rho \bar z_L = \frac{-2 i (e^{2\rho} - L(\varphi))}{|e^\rho \psi_1(\varphi) + i \psi_1'(\varphi)|^4}$.
    - *Sharp statement*: Differentiating $z_L(\rho, \varphi) = \frac{e^\rho \psi_2(\varphi) + i\psi_2'(\varphi)}{e^\rho \psi_1(\varphi) + i\psi_1'(\varphi)}$ with $\psi_1 \psi_2' - \psi_1' \psi_2 = 1$ yields an extra factor of $e^\rho$ in the numerator: $\frac{-2 i e^\rho (e^{2\rho} - L(\varphi))}{|e^\rho \psi_1(\varphi) + i \psi_1'(\varphi)|^4}$.
    - *Formalized in `Uniformisation.lean`*: `Papers.arxiv_2410_01302.erratum_eq_3_40_counterexample`, `Papers.arxiv_2410_01302.not_eq_3_40_jacobianDet`, and `Papers.arxiv_2410_01302.jacobianDet_uniformisationMap`.
 
-5. **Radial shift $\tilde\rho = \rho - \log n$ in $n$-fold coverings** (§3.7, Eqs. (3.82)–(3.83), `arXiv:2410.01302v1`):
+5. **Radial shift $\tilde\rho = \rho - \log n$ in $n$-fold coverings** (§3.7, Eqs. (3.82)–(3.83), `arXiv:2410.01302v2`):
    - *Compiled statement*: For $L_{\sigma, n}(\varphi) = n^2 L_{\sigma/n, 1}(n\varphi)$ ($n \ge 1$), eq. (3.82) writes $\tilde\rho = \rho + \log n$ and eq. (3.83) omits the radial shift in $z_{L_{\sigma, n}}(\rho, \varphi) = z_{L_{\sigma/n, 1}}(\rho, n\varphi)$.
    - *Sharp statement*: Matching $e^{\rho - \log n} = e^\rho / n$ gives $\tilde\rho = \rho - \log n$, pulling back $ds^2(L_{\sigma,n})(\rho,\varphi)$ from $ds^2(L_{\sigma/n,1})(\rho - \log n, n\varphi)$, and $z_{L_{\sigma, n}}(\rho, \varphi) = z_{L_{\sigma/n, 1}}(\rho - \log n, n\varphi)$ (matching the unshifted $\rho_0$-identity in §4.3.2).
    - *Formalized in `Uniformisation.lean`*: `Papers.arxiv_2410_01302.erratum_eq_3_85_counterexample`, `Papers.arxiv_2410_01302.not_eq_3_85_coveringMetric`, `Papers.arxiv_2410_01302.erratum_eq_3_86_counterexample`, `Papers.arxiv_2410_01302.not_eq_3_86_coveringUniformisation`, `Papers.arxiv_2410_01302.fgMetricGφφ_covering`, and `Papers.arxiv_2410_01302.uniformisationMap_coveringHillBasis`.
 
-6. **Radial shift sign in elliptic cone coordinates** (§4.3, `arXiv:2410.01302v1`):
+6. **Radial shift sign in elliptic cone coordinates** (§4.3, `arXiv:2410.01302v2`):
    - *Compiled statement*: For $L_{\alpha, 0} = \alpha^2 / 4$ ($\alpha \in (0, 1)$), the elliptic cone radial coordinate shift in §4.3 is written as $\rho_0 = \rho + \log(\alpha / 2)$.
    - *Sharp statement*: Comparing $ds^2(L_{\alpha,n_0}) = d\rho^2 + \bigl(e^\rho - \frac{(\alpha + n_0)^2}{4} e^{-\rho}\bigr)^2 d\varphi^2$ with $d\rho_0^2 + (\alpha + n_0)^2 \sinh^2(\rho_0)\,d\varphi^2$ requires $\rho_0 = \rho - \log\bigl(\frac{\alpha + n_0}{2}\bigr)$, i.e., $\rho_0 = \rho - \log(\alpha / 2)$ for $n_0 = 0$.
    - *Formalized in `VirasoroZoo.lean`*: `Papers.arxiv_2410_01302.erratum_eq_4_22_counterexample`, `Papers.arxiv_2410_01302.not_fgMetricGφφ_elliptic_add_log_shift`, and `Papers.arxiv_2410_01302.fgMetricGφφ_elliptic_sub_log_shift`.
 
-7. **Inner-boundary limit direction in hyperbolic annulus coordinates** (§4.4.1, `arXiv:2410.01302v1`):
+7. **Inner-boundary limit direction in hyperbolic annulus coordinates** (§4.4.1, `arXiv:2410.01302v2`):
    - *Compiled statement*: In §4.4.1, the inner-boundary limit in hyperbolic annulus coordinates writes $\lim_{\rho_0 \to -\infty} z_{L_{\ell,0}}(\rho_0, \varphi_0) = -e^{\ell\varphi_0} \implies \lim_{\rho_0 \to \infty} |\zeta_\ell(\rho_0, \varphi_0)| = e^{-\pi/\ell}$, omitting the minus sign in the second limit.
    - *Sharp statement*: As $\rho_0 \to +\infty$, $|\zeta_\ell(\rho_0, \varphi_0)| \to 1$, whereas the inner circle $|\zeta_\ell(\rho_0, \varphi_0)| \to e^{-\pi/\ell} < 1$ is approached as $\rho_0 \to -\infty$.
    - *Formalized in `VirasoroZoo.lean`*: `Papers.arxiv_2410_01302.not_tendsto_norm_annulusCoord_hypStdBasis_atTop_exp_neg_pi_div`, `Papers.arxiv_2410_01302.tendsto_norm_annulusCoord_hypStdBasis_atTop`, and `Papers.arxiv_2410_01302.tendsto_norm_annulusCoord_hypStdBasis_atBot`.
 
-8. **Regularity domain $0 < \ell < n$ of the exotic hyperbolic representative** (§4.4.2, Eqs. (4.67), (4.69) & App. A.7, Eqs. (A.62)–(A.69), `arXiv:2410.01302v1`):
+8. **Regularity domain $0 < \ell < n$ of the exotic hyperbolic representative** (§4.4.2, Eqs. (4.67), (4.69) & App. A.7, Eqs. (A.62)–(A.69), `arXiv:2410.01302v2`):
    - *Compiled statement*: The trigonometric prepotential $F_{\ell, n}(\varphi) = e^{\ell\varphi}\tan(n\varphi/2)$ and associated potential $L_{\ell, n}(\varphi)$ are stated for all $\ell > 0$ and $n \ge 1$.
    - *Sharp statement*: Away from poles of $\tan(n\varphi/2)$, $F_{\ell, n}'(\varphi) = \frac{e^{\ell\varphi}(n + \ell\sin(n\varphi))}{2\cos^2(n\varphi/2)}$ vanishes (and changes sign for $\ell > n$) whenever $\ell \ge n$, producing poles in $L_{\ell, n}$ on $S^1$. The formula $L_{\ell,n}$ defines a smooth $2\pi$-periodic Hill potential if and only if $0 < \ell < n$. Replacing $\varphi$ in the exponential factor $e^{\pm\frac{\ell}{2}\varphi}$ of $(\psi_1, \psi_2)$ by the normalized smooth bump antiderivative $g_n(\varphi) = \frac{2\pi}{I_n}\int_0^\varphi \eta(\sin(nx))\,dx$ (where $\eta \ge 0$ is `Real.smoothTransition` and $I_n = \int_0^{2\pi} \eta(\sin(nx))\,dx > 0$) keeps the Wronskian denominator $\frac{1}{2}\bigl(n + \ell g_n'(\varphi)\sin(n\varphi)\bigr) \ge \frac{n}{2} > 0$ globally positive for all $\ell > 0, n \ge 1$, yielding a globally smooth $2\pi/n$-periodic Hill basis and potential `smoothExoticHypBasis` / `smoothExoticHypPot` with monodromy $(-1)^n M_\ell$, $2n$ stabiliser zeros, and no constant orbit representative (and lying in the same coadjoint orbit as $L_{\ell,n}$ whenever $0 < \ell < n$).
    - *Formalized in `VirasoroExoticOrbits.lean`, `VirasoroOrbitClassification.lean`*: `Papers.arxiv_2410_01302.not_continuous_exoticHypPotPaper_of_le`, `Papers.arxiv_2410_01302.deriv_exoticHypF_le_zero_of_le`, `Papers.arxiv_2410_01302.exoticHypBasis`, `Papers.arxiv_2410_01302.smoothExoticHypPot`, `Papers.arxiv_2410_01302.smoothExoticHypBasis`, `Papers.arxiv_2410_01302.smoothExoticHyp_not_const_in_coadjointOrbit`, and `Papers.arxiv_2410_01302.exoticHypPotPaper_mem_coadjointOrbit_smoothExoticHypPot`.
 
-9. **Sign $(-1)^n$ in lifted $\mathrm{SL}(2,\mathbb{R})$ monodromy of exotic funnels and cusps** (§3.8, §4.4.2 Eq. (4.70), §4.5.2 Eqs. (4.97)–(4.98) & App. A.7, `arXiv:2410.01302v1`):
+9. **Sign $(-1)^n$ in lifted $\mathrm{SL}(2,\mathbb{R})$ monodromy of exotic funnels and cusps** (§3.8, §4.4.2 Eq. (4.70), §4.5.2 Eqs. (4.97)–(4.98) & App. A.7, `arXiv:2410.01302v2`):
    - *Compiled statement*: The lifted $\mathrm{SL}(2,\mathbb{R})$ monodromy of the exotic hyperbolic and exotic parabolic Hill bases is written as $+M_\ell$ and $+M_\pm$ for all $n \ge 1$.
    - *Sharp statement*: Smooth continuation of $(\psi_1, \psi_2)$ across the $n$ zeros of $\cos(n\varphi/2)$ per $2\pi$-period introduces a factor of $(-1)^n$: $M_{\ell, n} = (-1)^n M_\ell$ and $M_{\pm, n} = (-1)^n M_\pm$ in $\mathrm{SL}(2,\mathbb{R})$. For odd $n$, $\mathrm{tr}(M) < 0$ so the monodromy is not conjugate in $\mathrm{SL}(2,\mathbb{R})$ to $+M_\ell$ or $+M_\pm$, whereas in $\mathrm{PSL}(2,\mathbb{R}) = \mathrm{SL}(2,\mathbb{R}) / \{\pm I\}$ both agree with $[M_\ell]$ and $[M_\pm]$.
    - *Formalized in `VirasoroExoticOrbits.lean`*: `Papers.arxiv_2410_01302.not_isConj_monodromy_exoticHyp_pos_of_odd`, `Papers.arxiv_2410_01302.not_isConj_monodromy_exoticPar_pos_of_odd`, `Papers.arxiv_2410_01302.monodromyMatrix_exoticHypBasis`, `Papers.arxiv_2410_01302.monodromyMatrix_exoticParBasis`, `Papers.arxiv_2410_01302.psl_monodromyMatrix_exoticHypBasis`, and `Papers.arxiv_2410_01302.psl_monodromyMatrix_exoticParBasis`.
 
-10. **Asymptotic expansion of $z_{L_{\ell,n}}(\rho,\varphi)$** (§4.4.2, Eq. (4.73), `arXiv:2410.01302v1`):
+10. **Asymptotic expansion of $z_{L_{\ell,n}}(\rho,\varphi)$** (§4.4.2, Eq. (4.73), `arXiv:2410.01302v2`):
     - *Compiled statement*: Eq. (4.73) writes $z_{L_{\ell,n}}(\rho, \varphi) = F_{\ell,n}(\varphi) + \frac{2 i}{\ell} e^{-\rho} F_{\ell,n}'(\varphi) + \mathcal{O}(e^{-2\rho})$ as $\rho \to \infty$.
     - *Sharp statement*: By the general asymptotic expansion in §3.3, $z_L(\rho, \varphi) = F(\varphi) + i e^{-\rho} F'(\varphi) + \mathcal{O}(e^{-2\rho})$ without the prefactor $2/\ell$ whenever $\ell \neq 2$ and $F_{\ell,n}'(\varphi) \neq 0$.
     - *Formalized in `VirasoroZoo.lean`*: `Papers.arxiv_2410_01302.erratum_eq_4_73_counterexample` and `Papers.arxiv_2410_01302.not_eq_4_73_asymptotic`.
 
-11. **Small-$\ell$ expansion of symmetry-breaking stabilisers** (§4.4.2, Eq. (4.82), `arXiv:2410.01302v1`):
+11. **Small-$\ell$ expansion of symmetry-breaking stabilisers** (§4.4.2, Eq. (4.82), `arXiv:2410.01302v2`):
     - *Compiled statement*: For $n = 1$ as $\ell \to 0$, eq. (4.82) writes $v_{\mathrm{ell}}(\varphi) = 1 + (\sin\varphi - \varphi\cos\varphi) + \mathcal{O}(\ell^2)$ and $v_{\mathrm{par}}(\varphi) = 1 + \cos\varphi - 2\ell\cos^2\!\bigl((\varphi + \sin\varphi)\frac{\varphi}{2}\bigr) + \mathcal{O}(\ell^2)$.
     - *Sharp statement*: Differentiating the exact deformed bilinears at $\ell = 0$ yields $v_{\mathrm{ell}}(\varphi) = 1 - \ell(\sin\varphi + \varphi\cos\varphi) + \mathcal{O}(\ell^2)$ and $v_{\mathrm{par}}(\varphi) = 1 + \cos\varphi - \ell(1 + \cos\varphi)(\varphi + \sin\varphi) + \mathcal{O}(\ell^2)$.
     - *Formalized in `VirasoroZoo.lean`*: `Papers.arxiv_2410_01302.erratum_eq_4_82_ell`, `Papers.arxiv_2410_01302.erratum_eq_4_82_par`, `Papers.arxiv_2410_01302.isBigO_vEllHypDeform_zero`, and `Papers.arxiv_2410_01302.isBigO_vParHypDeform_zero`.
 
-12. **Deformed exotic parabolic positivity threshold and stabiliser sign** (§4.5.2, Eq. (4.105) & App. A.7, `arXiv:2410.01302v1`):
+12. **Deformed exotic parabolic positivity threshold and stabiliser sign** (§4.5.2, Eq. (4.105) & App. A.7, `arXiv:2410.01302v2`):
     - *Compiled statement*: For the deformed exotic parabolic family $L_{s,t,n}$ ($s \in \{\pm 1\}$), global regularity is stated for $t > 0$ (even when $s = -1$), and eq. (4.105) ($n = 1$) omits the sign $s$ in the denominator of $v_0(\varphi) = \frac{\cos^2(\varphi/2)}{\frac{1}{2} + \frac{t}{2\pi}\cos^2(\varphi/2)}$.
     - *Sharp statement*: The denominator $\frac{n}{2} + \frac{s t}{2\pi}\cos^2(n\varphi/2)$ is strictly positive on $S^1$ if and only if $-\pi n < s t$ (requiring $t < \pi n$ when $s = -1$), and the periodic stabiliser for $n = 1$ is $v_0(\varphi) = \frac{\cos^2(\varphi/2)}{\frac{1}{2} + \frac{s t}{2\pi}\cos^2(\varphi/2)}$.
     - *Formalized in `VirasoroExoticOrbits.lean`, `VirasoroZoo.lean`*: `Papers.arxiv_2410_01302.exoticParDenom_neg_counterexample`, `Papers.arxiv_2410_01302.exoticParDenom_pos`, `Papers.arxiv_2410_01302.erratum_eq_4_105_counterexample`, `Papers.arxiv_2410_01302.not_eq_4_105_vParabolic`, and `Papers.arxiv_2410_01302.vParabolic_exoticParBasis_one`.
 
-13. **Central charge sign/normalization in Lorentzian Eddington–Finkelstein pullback** (§5.6, Eq. (5.26), `arXiv:2410.01302v1`):
+13. **Central charge sign/normalization in Lorentzian Eddington–Finkelstein pullback** (§5.6, Eq. (5.26), `arXiv:2410.01302v2`):
     - *Compiled statement*: For the Lorentzian Eddington–Finkelstein (EF) metric $ds^2_{\mathrm{EF}}(L) = (r^2 - L(\varphi))\,d\varphi^2 + 2\,dr\,d\varphi$, §5.6 states that EF-gauge-preserving bulk diffeomorphisms $\tilde f$ implement $\tilde f^* ds^2_{\mathrm{EF}}(L) = ds^2_{\mathrm{EF}}(L^f)$ with the same $c = 1/2$ Virasoro coadjoint action $L^f = f'^2 L(f) + \frac{1}{2}\mathrm{Sch}(f)$.
     - *Sharp statement*: Preserving the EF gauge ($g_{rr} = 0$, $g_{r\varphi} = 1$, and zero linear-in-$r$ term in $g_{\varphi\varphi}$) uniquely fixes $\tilde f_{\mathrm{EF}}(r, \varphi) = \bigl(\frac{r}{f'(\varphi)} + \frac{f''(\varphi)}{f'(\varphi)^2},\, f(\varphi)\bigr)$, whose pullback is $\tilde f_{\mathrm{EF}}^* ds^2_{\mathrm{EF}}(L) = ds^2_{\mathrm{EF}}\bigl(f'^2 L(f) - 2\,\mathrm{Sch}(f)\bigr)$, i.e. the Virasoro coadjoint action at central charge $c = -2$ ($t = -24$) rather than $c = 1/2$ ($t = 6$).
     - *Formalized in `HyperbolicModuli.lean`*: `Papers.arxiv_2410_01302.erratum_efMetric_counterexample`, `Papers.arxiv_2410_01302.not_metricPullback_efMetric_virasoroAct`, `Papers.arxiv_2410_01302.not_exists_efGaugePreserving_pullback`, and `Papers.arxiv_2410_01302.metricPullback_efMetric_eq`.
 
-14. **Explicit bulk extension formulas and apex-coverage analysis in Appendix B** (Eqs. (B.4)–(B.5), App. B.1–B.2, Eq. (B.24), and App. B.4, `arXiv:2410.01302v1`):
+14. **Explicit bulk extension formulas and apex-coverage analysis in Appendix B** (Eqs. (B.4)–(B.5), App. B.1–B.2, Eq. (B.24), and App. B.4, `arXiv:2410.01302v2`):
     - *App. B.1 Eq. (B.4)*: Omits the denominator of $u(\rho, \varphi)$, giving $|w| > 1$ outside $\mathbb{D}$ (`Papers.arxiv_2410_01302.not_eq_B4_degPullback_no_denom`).
     - *App. B.1 Eq. (B.5)*: Writes $u / \bar u$ (modulus $1$ on $\partial\mathbb{D}$) in place of $u$ (`Papers.arxiv_2410_01302.erratum_eq_B5_counterexample`, `Papers.arxiv_2410_01302.not_eq_B5_degPullback_unit_circle`).
     - *App. B.1–B.2 apex coverage*: States that $\beta^2(e^\rho - f'(\varphi))^2 + (f''(\varphi)/f'(\varphi))^2 = 0$ cannot be satisfied for general non-trivial $f \in \mathrm{Diff}^+(S^1)$ and that the apex $\rho_0 = 0$ is not covered by $(\rho, \varphi)$. Because $f'$ is smooth and $2\pi$-periodic, $f''(\varphi)$ always vanishes at extrema of $f'$, so $\rho_0(\log f'(\varphi), \varphi) = 0$ is always attained (`Papers.arxiv_2410_01302.exists_rho0EllPullback_eq_zero`, `Papers.arxiv_2410_01302.exists_rho0DegPullback_eq_zero`); along any fixed ray $\varphi$ with $f''(\varphi) \ne 0$ one has $\rho_0(\rho, \varphi) > 0$ (`Papers.arxiv_2410_01302.rho0EllPullback_pos_of_iteratedDeriv_two_ne_zero`), and for non-trivial $f(\varphi) = \varphi + \frac{1}{2}\sin\varphi$ two distinct points $(\log(3/2), 0)$ and $(\log(1/2), \pi)$ map to the apex $w = 0$, confirming that $(\rho, \varphi)$ are only local coordinates (`Papers.arxiv_2410_01302.erratum_appB_apex_covered_sinHalf`, `Papers.arxiv_2410_01302.not_injective_discUniformisationMap_ell_pullback_sinHalf`).
     - *App. B.2 Eq. (B.24)*: Reverses the sign of the $v''$ term in $\delta\varphi_0$ from $-$ to $+$ (`Papers.arxiv_2410_01302.erratum_eq_B24_sign`, `Papers.arxiv_2410_01302.not_eq_B24_phi0EllPullback_deriv_plus`; repaired in `Papers.arxiv_2410_01302.hasDerivAt_phi0EllPullback_pert`).
     - *App. B.4 parabolic pullback metric*: Omits $e^{-\rho}$ multiplying $\frac{1}{2}\mathrm{Sch}(f)$ in $g_{\varphi\varphi}$ (`Papers.arxiv_2410_01302.erratum_par_metric_5782_counterexample`, `Papers.arxiv_2410_01302.not_eq_par_metric_5782`; repaired in `Papers.arxiv_2410_01302.fgMetricGφφ_par_pullback_eq`).
 
-15. **Turning-point real-part sign in Appendix C** (Eq. (C.6), `arXiv:2410.01302v1`):
+15. **Turning-point real-part sign in Appendix C** (Eq. (C.6), `arXiv:2410.01302v2`):
     - *Compiled statement*: At the turning point $\varphi_+ = \varphi_*(\rho)$ of the constant-$\rho$ curve $\gamma_\rho(\varphi) = z_{L_{+,1}}(\rho, \varphi)$, eq. (C.6) writes $\mathrm{Re}(\gamma_\rho(\varphi_+)) = \frac{1}{2}\bigl(2 F(\varphi_+) + e^{-\rho} F'(\varphi_+)\bigr)$.
     - *Sharp statement*: Evaluating $\mathrm{Re}(z_{L_{+,1}}(\rho, \varphi_*))$ yields a minus sign: $\mathrm{Re}(\gamma_\rho(\varphi_*)) = \frac{1}{2}\bigl(2 F(\varphi_*) - e^{-\rho} F'(\varphi_*)\bigr)$, which still diverges to $+\infty$ as $\rho \to \infty$.
     - *Formalized in `ExoticCuspRange.lean`*: `Papers.arxiv_2410_01302.erratum_eq_C6_sign` and `Papers.arxiv_2410_01302.re_exoticCuspCurve_phiStar`.

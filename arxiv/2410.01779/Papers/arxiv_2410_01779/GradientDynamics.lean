@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuandong Tian, "Composing Global Solutions
-   to Reasoning Tasks via Algebraic Objects in Neural Nets", arXiv:2410.01779 (v1),
-   https://arxiv.org/abs/2410.01779v1. Original paper copyright (c) 2025 the author(s), licensed
+   to Reasoning Tasks via Algebraic Objects in Neural Nets", arXiv:2410.01779 (v4),
+   https://arxiv.org/abs/2410.01779v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ public import Papers.arxiv_2410_01779.PotentialFlow
 /-!
 # Zero-Loss Paths, $L_2$ Norm Preference, and Gaussian Infinite-Width Limit
 
-This module formalizes Section 6 (Theorems 5 and 6) of `arXiv:2410.01779v1` under standard Lean
+This module formalizes Section 6 (Theorems 5 and 6) of `arXiv:2410.01779v4` under standard Lean
 axioms, building on `PotentialFlow` (Lemma 6 and Wirtinger/MP Jacobian infrastructure) and
 `GlobalSolutions`:
 
@@ -81,7 +81,7 @@ axioms, building on `PotentialFlow` (Lemma 6 and Wirtinger/MP Jacobian infrastru
 
 ## Formalization Notes
 
-* Section 6, Theorem 5 (`thm:loworderfirst`, `proofs2.tex:520` in `arXiv:2410.01779v1`): the
+* Section 6, Theorem 5 (`thm:loworderfirst`, `proofs2.tex:520` in `arXiv:2410.01779v4`): the
   multiplicative path $\tilde{\mathbf{z}}(t) = \tilde{\mathbf{y}}(t) * \mathbf{z}'$
   (`unitWeightPath`) assumes $r(\mathbf{z}') = 0$ for all $r \neq r_{kkk}$, i.e.,
   `SatisfiesSufficientGlobalCond z'` (`exists_zero_loss_continuous_path`). For global minimizers
@@ -92,7 +92,7 @@ axioms, building on `PotentialFlow` (Lemma 6 and Wirtinger/MP Jacobian infrastru
   bank symmetry $y_{a,k_1} = y_{b,k_2}$ ($k_1, k_2 \neq 0$), `unitWeightPath` preserves zero loss
   for any zero-DC global minimizer (`exists_zero_loss_continuous_path_of_freqUniform`).
 * Section 6, Theorem 5 (`thm:loworderfirst`, `neurips2025.tex:567`, `proofs2.tex:529-548` in
-  `arXiv:2410.01779v1`): the norm inequality $\|\mathbf{e} * \mathbf{z}'\|_2^2 \le
+  `arXiv:2410.01779v4`): the norm inequality $\|\mathbf{e} * \mathbf{z}'\|_2^2 \le
   \|\mathbf{y} * \mathbf{z}'\|_2^2$ relies on the unstated hypothesis that $\mathbf{z}'$ has
   balanced bank norms $\sum_j |z'_{akj}|^2 = \sum_j |z'_{bkj}|^2 = \sum_j |z'_{ckj}|^2$
   (`normSq_augmentedIdentity_mul_le`). On $\mathbb{Z}_3$, rescaling `solF6Real` by $(2, 1/2, 1)$

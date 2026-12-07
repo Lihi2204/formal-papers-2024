@@ -12,16 +12,16 @@ module
 -/
 
 
+public import Papers.arxiv_2402_08288.Chaining
 public import Papers.arxiv_2402_08288.Defs
 public import Papers.arxiv_2402_08288.MainResultHelpers
+public import Papers.arxiv_2402_08288.OperatorNormEstimator
+public import Papers.arxiv_2402_08288.SmallBall
 
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.MeasureTheory.Constructions.Pi
-import Papers.arxiv_2402_08288.Chaining
 import Papers.arxiv_2402_08288.CorrelationTerm
 import Papers.arxiv_2402_08288.DistanceOracle
-import Papers.arxiv_2402_08288.OperatorNormEstimator
-import Papers.arxiv_2402_08288.SmallBall
 import Papers.arxiv_2402_08288.Spectral
 import Papers.arxiv_2402_08288.VCRelativeDeviation
 import TauCeti.MeasureTheory.Constructions.Pi
@@ -35,7 +35,7 @@ Pedro Abdalla & Shahar Mendelson, *Covariance estimation with direction dependen
 (`arXiv:2402.08288`, *Probability Theory and Related Fields*, 2025).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_08288
 
@@ -46,6 +46,7 @@ open scoped RealInnerProductSpace BigOperators ENNReal NNReal
 
 /-- Absolute constant `κ_E = 1 / 4000000000` governing the dimension `r ≈ κ_E log(1/δ)` of the
 high-variance subspace `E`. -/
+@[expose]
 noncomputable def mainKappaE : ℝ := (1 : ℝ) / 4000000000
 
 lemma mainKappaE_def : mainKappaE = (1 : ℝ) / 4000000000 := rfl
@@ -53,6 +54,7 @@ lemma mainKappaE_def : mainKappaE = (1 : ℝ) / 4000000000 := rfl
 lemma mainKappaE_pos : 0 < mainKappaE := by rw [mainKappaE_def]; norm_num
 
 /-- Subspace dimension `r = max 1 ⌊κ_E log(1/δ)⌋` for `δ ∈ (0, exp(-1)]`. -/
+@[expose]
 noncomputable def mainSubspaceDim (δ : ℝ) : ℕ :=
   max 1 (Nat.floor (mainKappaE * Real.log (1 / δ)))
 
@@ -64,6 +66,7 @@ lemma one_le_mainSubspaceDim (δ : ℝ) : 1 ≤ mainSubspaceDim δ := by
 
 /-- Effective integer confidence parameter `n_eff = 4000000000 * max 1 ⌈log(8/δ)⌉` used in
 `estimation_on_E` and `estimation_correlation_term`. -/
+@[expose]
 noncomputable def mainEffN (δ : ℝ) : ℕ :=
   4000000000 * max 1 (Nat.ceil (Real.log (8 / δ)))
 
@@ -76,6 +79,7 @@ lemma one_le_mainEffN (δ : ℝ) : 1 ≤ mainEffN δ := by
   omega
 
 /-- Sample-size constant `κ̃(κ)` from Remark `remark_N_large` (`main.tex:613-630`). -/
+@[expose]
 noncomputable def mainSampleConst (κ : ℝ) : ℝ :=
   4 * (1000000000000000000000 : ℝ) * (max κ 1) ^ 8
 
@@ -86,6 +90,7 @@ lemma mainSampleConst_pos (κ : ℝ) : 0 < mainSampleConst κ := by
   rw [mainSampleConst_def]; positivity
 
 /-- Upper-bound constant `κ_up(κ)` in Theorem `thm:main_result` (`main.tex:214-220`). -/
+@[expose]
 noncomputable def mainUpperConst (κ : ℝ) : ℝ :=
   let K := max κ 1
   let θ := oracleTheta K
@@ -109,6 +114,7 @@ lemma mainUpperConst_pos (κ : ℝ) : 0 < mainUpperConst κ := by
   positivity
 
 /-- Data-dependent directional variance estimate on the high-dimensional (`r < d`) split. -/
+@[expose]
 noncomputable def mainDirEst {d m : ℕ} (κ δ : ℝ)
     (E : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (hnm : (24576 * mainEffN δ) * (m / (24576 * mainEffN δ)) ≤ m)
@@ -133,6 +139,7 @@ lemma mainDirEst_def {d m : ℕ} (κ δ : ℝ)
          2 * correlationEst E σHat (mainEffN δ) x₃ u) := rfl
 
 /-- Data-dependent error weight `ŵ` for weighted PSD matrix projection on the `r < d` split. -/
+@[expose]
 noncomputable def mainDirWeight {d m : ℕ} (κ δ : ℝ)
     (E : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (hnm : (24576 * mainEffN δ) * (m / (24576 * mainEffN δ)) ≤ m)
@@ -169,6 +176,7 @@ lemma mainDirWeight_def {d m : ℕ} (κ δ : ℝ)
            covOpNormConst (max κ 1) * (2 / θ) * Real.sqrt lHat) * dCorr) := rfl
 
 /-- Auxiliary raw estimator before clamping confidence `δ` to `min δ (exp (-1))`. -/
+@[expose]
 noncomputable def mainCovEstimatorRaw {d N : ℕ} (κ : ℝ)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) (δ : ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   let m := N / 4
@@ -213,6 +221,7 @@ lemma mainCovEstimatorRaw_def {d N : ℕ} (κ : ℝ)
 /-- Explicit positive semi-definite direction-dependent covariance estimator for Theorem
 `thm:main_result` (`main.tex:212-222`), defined for all `δ ∈ (0, 1)` by clamping the internal
 confidence parameter to `min δ (exp (-1))`. -/
+@[expose]
 noncomputable def mainCovEstimator {d N : ℕ} (κ : ℝ)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) (δ : ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   mainCovEstimatorRaw κ x (min δ (Real.exp (-1)))
@@ -558,6 +567,7 @@ the first half estimates `σ²(u)` on `Eᗮ` via `quadForm (projCovEstEPerp E κ
 the second half estimates `σ²(u)` on `E` via the Median-of-Means estimator `momVarianceEst`. On
 `E ∩ S^{d-1}`, `ν̂` returns the Median-of-Means variance estimate; on `Eᗮ ∩ S^{d-1}` (in
 particular outside `E`), `ν̂` returns the projected quadratic-form variance estimate. -/
+@[expose]
 noncomputable def unifiedEEPerpEst {d N : ℕ}
     (E : Submodule ℝ (EuclideanSpace ℝ (Fin d))) (κ : ℝ) (n : ℕ)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) (u : EuclideanSpace ℝ (Fin d)) : ℝ :=

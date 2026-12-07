@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shahar Mendelson, Grigoris Paouris, Roman
-   Vershynin, "Can we spot a fake?", arXiv:2410.18880 (v1), https://arxiv.org/abs/2410.18880.
+   Vershynin, "Can we spot a fake?", arXiv:2410.18880 (v2), https://arxiv.org/abs/2410.18880.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,13 +15,12 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 
 import Mathlib.Analysis.Normed.Group.Pointwise
-import Mathlib.Topology.MetricSpace.Bounded
 
 /-!
-# Core Definitions for "Can we spot a fake?" (`arXiv:2410.18880v1`)
+# Core Definitions for "Can we spot a fake?" (`arXiv:2410.18880v2`)
 
 This module defines the geometric and probabilistic quantities introduced in Mendelson, Paouris,
-and Vershynin, *Can we spot a fake?* (`arXiv:2410.18880v1`):
+and Vershynin, *Can we spot a fake?* (`arXiv:2410.18880v2`):
 
 - `isOriginSymmetric` and `IsHighlySymmetric`: symmetry classes of adversary trick sets $T$.
 - `inradius`: the Euclidean inradius $\rho(T) = \inf_{t \in T} \|t\|_2$.
@@ -33,10 +32,10 @@ and Vershynin, *Can we spot a fake?* (`arXiv:2410.18880v1`):
 - `IsFocusedCover`, `focusedWidth`, and `focusedGaussianWidth`: focused $X$-width
   $\widetilde{w}_X(T)$ and focused Gaussian width $\widetilde{w}(T)$.
 - `FocusedWidthLowerBoundConjecture` and `DetectabilityMonotonicityConjecture`: the two open
-  questions posed in Section 5.4.
+  questions posed in Section 5.5.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -50,104 +49,108 @@ section Definitions
 variable {n : ℕ} {Ω : Type*} [MeasurableSpace Ω]
 
 /-- A subset `T ⊆ ℝⁿ` is origin-symmetric if `t ∈ T` implies `-t ∈ T`. -/
-def isOriginSymmetric (T : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
+@[expose] def isOriginSymmetric (T : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   ∀ t ∈ T, -t ∈ T
 
 /-- The coordinate support `supp(x) = {i | xᵢ ≠ 0}` of a vector `x ∈ ℝⁿ`. -/
-def supportSet (x : EuclideanSpace ℝ (Fin n)) : Finset (Fin n) :=
+@[expose] def supportSet (x : EuclideanSpace ℝ (Fin n)) : Finset (Fin n) :=
   Finset.univ.filter fun i ↦ x.ofLp i ≠ 0
 
 /-- **Definition 3.1**: a set `T ⊆ ℝⁿ` is *highly symmetric*
 if whenever `x ∈ T`, every `y ∈ ℝⁿ` with `supp(y) = supp(x)` and `‖y‖₂ ≥ ‖x‖₂` also belongs to
 `T`. -/
-def IsHighlySymmetric (T : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
+@[expose] def IsHighlySymmetric (T : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   ∀ x ∈ T, ∀ y : EuclideanSpace ℝ (Fin n), supportSet y = supportSet x → ‖x‖ ≤ ‖y‖ → y ∈ T
 
 /-- **Equation (2.1)**: the Euclidean inradius
 `ρ(T) = inf_{t ∈ T} ‖t‖₂`. -/
-def inradius (T : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
+@[expose] def inradius (T : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   sInf (norm '' T)
 
-/-- **Equation (1.4) & Section 4**: the `X`-width
+/-- **Equation (1.5) & Section 4**: the `X`-width
 `w_X(T) = 𝔼[sup_{t ∈ T} ⟪X, t⟫]` of a set `T ⊆ ℝⁿ` with respect to a random vector `X`. -/
-def width (X : Ω → EuclideanSpace ℝ (Fin n)) (P : Measure Ω)
+@[expose] def width (X : Ω → EuclideanSpace ℝ (Fin n)) (P : Measure Ω)
     (T : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   ∫ ω, sSup ((fun t : EuclideanSpace ℝ (Fin n) ↦ inner ℝ (X ω) t) '' T) ∂P
 
-/-- **Equation (1.4)**: the standard Gaussian width `w(T)` of `T ⊆ ℝⁿ`. -/
-def gaussianWidth (n : ℕ) (T : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
+/-- **Equation (1.5)**: the standard Gaussian width `w(T)` of `T ⊆ ℝⁿ`. -/
+@[expose] def gaussianWidth (n : ℕ) (T : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   width id (stdGaussian (EuclideanSpace ℝ (Fin n))) T
 
-/-- **Equation (1.3) & Section 4**: the scaled `X`-width
+/-- **Equation (1.4) & Section 4**: the scaled `X`-width
 `w̄_X(T) = 𝔼[sup_{t ∈ T} ⟪X, t / ‖t‖₂²⟫]`. -/
-def scaledWidth (X : Ω → EuclideanSpace ℝ (Fin n)) (P : Measure Ω)
+@[expose] def scaledWidth (X : Ω → EuclideanSpace ℝ (Fin n)) (P : Measure Ω)
     (T : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   ∫ ω, sSup ((fun t : EuclideanSpace ℝ (Fin n) ↦ inner ℝ (X ω) t / ‖t‖ ^ 2) '' T) ∂P
 
-/-- **Equation (1.3)**: the scaled Gaussian width `w̄(T)` of `T ⊆ ℝⁿ`. -/
-def scaledGaussianWidth (n : ℕ) (T : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
+/-- **Equation (1.4)**: the scaled Gaussian width `w̄(T)` of `T ⊆ ℝⁿ`. -/
+@[expose] def scaledGaussianWidth (n : ℕ) (T : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   scaledWidth id (stdGaussian (EuclideanSpace ℝ (Fin n))) T
 
 /-- **Equations (1.1)–(1.2)**: feasibility
 of distinguishing real data `X` from insider-corrupted data `X + r t` (`t ∈ T`) at false-positive
 level `α` and false-negative level `β` via a measurable acceptance region `A ⊆ ℝⁿ`. -/
-def IsDetectable (X : Ω → EuclideanSpace ℝ (Fin n)) (P : Measure Ω)
+@[expose] def IsDetectable (X : Ω → EuclideanSpace ℝ (Fin n)) (P : Measure Ω)
     (T : Set (EuclideanSpace ℝ (Fin n))) (r α β : ℝ) : Prop :=
   ∃ A : Set (EuclideanSpace ℝ (Fin n)), MeasurableSet A ∧
     1 - α ≤ P.real {ω | X ω ∈ A} ∧ P.real {ω | X ω ∈ A - r • T} ≤ β
 
 /-- **Section 1.1**: the detectability radius
 `r(T) = sup { r > 0 : no measurable A satisfies γₙ(A) ≥ 0.9 and γₙ(A - rT) ≤ 0.1 }`. -/
-def detectabilityRadius (n : ℕ) (T : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
+@[expose] def detectabilityRadius (n : ℕ) (T : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   sSup {r : ℝ | 0 < r ∧
     ¬ IsDetectable id (stdGaussian (EuclideanSpace ℝ (Fin n))) T r (1 / 10) (1 / 10)}
 
 /-- **Section 2.1**: the proximity test acceptance region
 `{ x ∈ ℝⁿ : ‖x‖₂ < ‖x - r t‖₂ for all t ∈ T }`. -/
-def proximityAcceptSet (r : ℝ) (T : Set (EuclideanSpace ℝ (Fin n))) :
+@[expose] def proximityAcceptSet (r : ℝ) (T : Set (EuclideanSpace ℝ (Fin n))) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ t ∈ T, ‖x‖ < ‖x - r • t‖}
 
 /-- The polar-scaled open half-space intersection
 `K = { x ∈ ℝⁿ : ⟪x, t⟫ < ‖t‖₂² for all t ∈ T }` used in Theorem 2.1. -/
-def polarHalfSpaceSet (T : Set (EuclideanSpace ℝ (Fin n))) :
+@[expose] def polarHalfSpaceSet (T : Set (EuclideanSpace ℝ (Fin n))) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ t ∈ T, inner ℝ x t < ‖t‖ ^ 2}
 
-/-- **Definition 5.1**: an origin-symmetric bounded focus set `S`
+/-- **Definition 5.1**: an origin-symmetric focus set `S`
 covering `T` in the sense that `∀ t ∈ T, ∃ s ∈ S, ⟪t, s⟫ ≥ 1`. -/
-def IsFocusedCover (T S : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
-  isOriginSymmetric S ∧ Bornology.IsBounded S ∧ ∀ t ∈ T, ∃ s ∈ S, 1 ≤ inner ℝ t s
+@[expose] def IsFocusedCover (T S : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
+  isOriginSymmetric S ∧ ∀ t ∈ T, ∃ s ∈ S, 1 ≤ inner ℝ t s
 
 /-- **Definition 5.1**: the focused `X`-width
-`w̃_X(T) = inf { w_X(S) : S origin-symmetric bounded with ∀ t ∈ T, ∃ s ∈ S, ⟪t, s⟫ ≥ 1 }`. -/
-def focusedWidth (X : Ω → EuclideanSpace ℝ (Fin n)) (P : Measure Ω)
-    (T : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
-  sInf {w : ℝ | ∃ S : Set (EuclideanSpace ℝ (Fin n)), IsFocusedCover T S ∧ w = width X P S}
+`w̃_X(T) = inf { 𝔼[sup_{s ∈ S} ⟪X, s⟫₊] : S origin-symmetric with ∀ t ∈ T, ∃ s ∈ S, ⟪t, s⟫ ≥ 1 }`
+taking values in `ℝ≥0∞`. -/
+@[expose] def focusedWidth (X : Ω → EuclideanSpace ℝ (Fin n)) (P : Measure Ω)
+    (T : Set (EuclideanSpace ℝ (Fin n))) : ℝ≥0∞ :=
+  ⨅ (S : Set (EuclideanSpace ℝ (Fin n))) (_ : IsFocusedCover T S),
+    ∫⁻ ω, ⨆ s ∈ S, ENNReal.ofReal (inner ℝ (X ω) s) ∂P
 
 /-- **Definition 5.1**: the focused Gaussian width `w̃(T)` of `T ⊆ ℝⁿ`. -/
-def focusedGaussianWidth (n : ℕ) (T : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
+@[expose] def focusedGaussianWidth (n : ℕ) (T : Set (EuclideanSpace ℝ (Fin n))) : ℝ≥0∞ :=
   focusedWidth id (stdGaussian (EuclideanSpace ℝ (Fin n))) T
 
-/-- **Equation (5.5)**: dual scaled focus set `H` satisfying
+/-- **Equation (5.4)**: dual scaled focus set `H` (avoiding `0`) satisfying
 `∀ t ∈ T, ∃ h ∈ H, ⟪t, h⟫ ≥ ‖h‖₂²`. -/
-def IsScaledFocusedCover (T H : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
-  isOriginSymmetric H ∧ 0 < inradius H ∧ ∀ t ∈ T, ∃ h ∈ H, ‖h‖ ^ 2 ≤ inner ℝ t h
+@[expose] def IsScaledFocusedCover (T H : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
+  isOriginSymmetric H ∧ (0 : EuclideanSpace ℝ (Fin n)) ∉ H ∧
+    ∀ t ∈ T, ∃ h ∈ H, ‖h‖ ^ 2 ≤ inner ℝ t h
 
-/-- **Section 5.4 (Open Conjecture 1)**: whether a lower bound analogous to Theorem 3.2 holds for
+/-- **Section 5.5 (Open Conjecture 1)**: whether a lower bound analogous to Theorem 3.2 holds for
 every origin-symmetric set `T` across all dimensions `n` with `w̄(T)` replaced by `w̃(T)` and
 universal constants `c, C > 0`. -/
-def FocusedWidthLowerBoundConjecture : Prop :=
+@[expose] def FocusedWidthLowerBoundConjecture : Prop :=
   ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
     ∀ (n : ℕ) (T : Set (EuclideanSpace ℝ (Fin n))), isOriginSymmetric T → 0 < inradius T →
-      ∀ (u r : ℝ), 0 < u → 0 ≤ r → r ≤ c * focusedGaussianWidth n T - C * u / inradius T →
+      ∀ (u r : ℝ), 0 < u → 0 ≤ r →
+        r ≤ c * (focusedGaussianWidth n T).toReal - C * u / inradius T →
         ∀ (A : Set (EuclideanSpace ℝ (Fin n))), MeasurableSet A →
           (stdGaussian (EuclideanSpace ℝ (Fin n))).real (A - r • T) ≥
             (stdGaussian (EuclideanSpace ℝ (Fin n))).real A - Real.exp (-u ^ 2 / 8)
 
-/-- **Section 5.4 (Open Conjecture 2)**: monotonicity of detectability in the radius `r` for the
+/-- **Section 5.5 (Open Conjecture 2)**: monotonicity of detectability in the radius `r` for the
 standard Gaussian distribution across all dimensions `n`. -/
-def DetectabilityMonotonicityConjecture : Prop :=
+@[expose] def DetectabilityMonotonicityConjecture : Prop :=
   ∀ (n : ℕ) (T : Set (EuclideanSpace ℝ (Fin n))) (r₁ r₂ : ℝ), 0 < r₁ → r₁ < r₂ →
     IsDetectable id (stdGaussian (EuclideanSpace ℝ (Fin n))) T r₁ (1 / 10) (1 / 10) →
       IsDetectable id (stdGaussian (EuclideanSpace ℝ (Fin n))) T r₂ (1 / 10) (1 / 10)
@@ -227,13 +230,14 @@ theorem polarHalfSpaceSet_def (T : Set (EuclideanSpace ℝ (Fin n))) :
 
 theorem isFocusedCover_def (T S : Set (EuclideanSpace ℝ (Fin n))) :
     IsFocusedCover T S ↔
-      isOriginSymmetric S ∧ Bornology.IsBounded S ∧ ∀ t ∈ T, ∃ s ∈ S, 1 ≤ inner ℝ t s :=
+      isOriginSymmetric S ∧ ∀ t ∈ T, ∃ s ∈ S, 1 ≤ inner ℝ t s :=
   Iff.rfl
 
 theorem focusedWidth_def (X : Ω → EuclideanSpace ℝ (Fin n)) (P : Measure Ω)
     (T : Set (EuclideanSpace ℝ (Fin n))) :
     focusedWidth X P T =
-      sInf {w : ℝ | ∃ S : Set (EuclideanSpace ℝ (Fin n)), IsFocusedCover T S ∧ w = width X P S} :=
+      ⨅ (S : Set (EuclideanSpace ℝ (Fin n))) (_ : IsFocusedCover T S),
+        ∫⁻ ω, ⨆ s ∈ S, ENNReal.ofReal (inner ℝ (X ω) s) ∂P :=
   rfl
 
 theorem focusedGaussianWidth_def (n : ℕ) (T : Set (EuclideanSpace ℝ (Fin n))) :
@@ -242,14 +246,16 @@ theorem focusedGaussianWidth_def (n : ℕ) (T : Set (EuclideanSpace ℝ (Fin n))
 
 theorem isScaledFocusedCover_def (T H : Set (EuclideanSpace ℝ (Fin n))) :
     IsScaledFocusedCover T H ↔
-      isOriginSymmetric H ∧ 0 < inradius H ∧ ∀ t ∈ T, ∃ h ∈ H, ‖h‖ ^ 2 ≤ inner ℝ t h :=
+      isOriginSymmetric H ∧ (0 : EuclideanSpace ℝ (Fin n)) ∉ H ∧
+        ∀ t ∈ T, ∃ h ∈ H, ‖h‖ ^ 2 ≤ inner ℝ t h :=
   Iff.rfl
 
 theorem focusedWidthLowerBoundConjecture_def :
     FocusedWidthLowerBoundConjecture ↔
       ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
         ∀ (n : ℕ) (T : Set (EuclideanSpace ℝ (Fin n))), isOriginSymmetric T → 0 < inradius T →
-          ∀ (u r : ℝ), 0 < u → 0 ≤ r → r ≤ c * focusedGaussianWidth n T - C * u / inradius T →
+          ∀ (u r : ℝ), 0 < u → 0 ≤ r →
+            r ≤ c * (focusedGaussianWidth n T).toReal - C * u / inradius T →
             ∀ (A : Set (EuclideanSpace ℝ (Fin n))), MeasurableSet A →
               (stdGaussian (EuclideanSpace ℝ (Fin n))).real (A - r • T) ≥
                 (stdGaussian (EuclideanSpace ℝ (Fin n))).real A - Real.exp (-u ^ 2 / 8) :=

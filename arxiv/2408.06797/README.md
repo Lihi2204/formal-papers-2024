@@ -1,5 +1,7 @@
 # Formalization of *Stunned by Sleeping Beauty: How Prince Probability updates his forecast upon their fateful encounter* (`arXiv:2408.06797v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the Bayesian probability models, self-locating and outsider conditional
 updates, multi-day and multi-lab generalizations, and literature comparisons in Laurens Walleghem's
 preprint `arXiv:2408.06797v1`.

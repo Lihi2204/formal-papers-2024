@@ -61,8 +61,8 @@ This module specializes the Weyl-orbit evaluation theory of
 
 ## Source correspondence
 
-- `arXiv:2411.11663v1`, Section 1 (`\eqref{thmCB}`, `\mathcal{P}_{k \times (n-k)}`), Section 2
-  (`\eqref{evrho}`, Lemma 2.2, Lemma 2.3), and Section 3 (Schur evaluation matrix `M`).
+- `arXiv:2411.11663v1`, Section 1 (`(1.1)`, `\mathcal{P}_{k \times (n-k)}`), Section 2
+  (`(2.1)`, Lemma 2.2, Lemma 2.3), and Section 3 (Schur evaluation matrix `M`).
 
 ## Formalization Notes
 
@@ -1242,7 +1242,7 @@ noncomputable def basisQuotientTypeAShiftedIdeal (K : Type*) [Field K] [CharZero
     change Ideal.Quotient.mk (typeAPositiveIdeal K k m)
       (e (e.symm (firstVarsSchur K k m lam.1))) = _
     rw [e.apply_symm_apply]
-  let vShift := basisQuotientShiftedWeylIdealOfHomogeneous_dual
+  let vShift := basisQuotientShiftedWeylIdealOfHomogeneousDual
     (permWeightAction K (k + m)) (youngSubgroup k m) (shuffles k m)
     (Module.Dual.eval K (Fin (k + m) → K) ρ)
     (pseudoreflectionSubgroup_permWeightAction K (k + m))
@@ -1336,7 +1336,7 @@ noncomputable def typeAShiftedQuotientAlgEquiv (K : Type*) [Field K] [CharZero K
         shiftedWeylIdeal (permWeightAction K (k + m)).dual (youngSubgroup k m)
           (Module.Dual.eval K (Fin (k + m) → K) ρ)) :=
     (Ideal.quotientEquivAlg _ _ e (typeAShiftedIdeal_eq_map K k m ρ)).symm
-  qEquiv.trans <| orbitEvalQuotientAlgEquiv_dual (permWeightAction K (k + m)) (youngSubgroup k m)
+  qEquiv.trans <| orbitEvalQuotientAlgEquivDual (permWeightAction K (k + m)) (youngSubgroup k m)
     (shuffles k m) (Module.Dual.eval K (Fin (k + m) → K) ρ)
     (pseudoreflectionSubgroup_permWeightAction K (k + m))
     (permWeightAction_injective K (k + m)) (existsUnique_youngSubgroup_mul_shuffle k m)
@@ -1358,7 +1358,7 @@ noncomputable def typeAShiftedQuotientAlgEquiv (K : Type*) [Field K] [CharZero K
       Ideal.Quotient.mk (typeAShiftedIdeal K k m ρ) (e (e.symm p))
     rw [e.apply_symm_apply]
   rw [hmk]
-  change (orbitEvalQuotientAlgEquiv_dual (permWeightAction K (k + m)) (youngSubgroup k m)
+  change (orbitEvalQuotientAlgEquivDual (permWeightAction K (k + m)) (youngSubgroup k m)
     (shuffles k m) (Module.Dual.eval K (Fin (k + m) → K) ρ)
     (pseudoreflectionSubgroup_permWeightAction K (k + m))
     (permWeightAction_injective K (k + m)) (existsUnique_youngSubgroup_mul_shuffle k m)

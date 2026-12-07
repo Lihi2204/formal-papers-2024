@@ -11,39 +11,40 @@ module
 -/
 
 public import Papers.arxiv_2407_15632.CyclotomicQuadric
-public import Papers.arxiv_2407_15632.GroupRingPDS
+public import PaperLib.Combinatorics.DifferenceSet.Defs
 
+import Papers.arxiv_2407_15632.GroupRingPDS
 import TauCeti.GroupTheory.FiniteAbelian.CharacterOrthogonality
 
 /-!
 # Regular Partial Difference Sets from Nonsingular Finite-Field Quadrics
 
-This module completes the regular-PDS conclusions of Lemma 2.4 (`\label{PDS1}`, `main.tex`
-lines 206–220) and Lemma 2.6 (`\label{PDS2}`, `main.tex` lines 261–275) of Jingjun Bao, Qing
-Xiang, and Meng Zhao, *Partial Difference Sets with Denniston Parameters in Elementary Abelian
-$p$-Groups* (`arXiv:2407.15632v1`), under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`).
+This module completes the regular-PDS conclusions of Lemma 2.4 (`main.tex` lines 206–220) and
+Lemma 2.6 (`main.tex` lines 261–275) of Jingjun Bao, Qing Xiang, and Meng Zhao, *Partial Difference
+Sets with Denniston Parameters in Elementary Abelian $p$-Groups* (`arXiv:2407.15632v1`), under
+standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
-* `isRegularPDS_zeros_of_isNonsingular`: Lemma 2.4 (`\label{PDS1}`), proving that for `2 ≤ m`,
-  the nonzero zero-locus `X = {x ∈ V | x ≠ 0 ∧ Q x = 0}` of a nonsingular quadratic form `Q` on a
-  `2 * m`-dimensional finite-field vector space `V` is a regular PDS with parameters
+* `isRegularPDS_zeros_of_isNonsingular`: Lemma 2.4, proving that for `1 ≤ m`
+  (with `2 ≤ m` when `Q` is elliptic), the nonzero zero-locus `X = {x ∈ V | x ≠ 0 ∧ Q x = 0}` of a
+  nonsingular quadratic form `Q` on a `2 * m`-dimensional finite-field vector space `V` is a regular
+  PDS with parameters
   `(q^(2m), (q^m - ε)(q^(m-1) + ε), q^(2m-2) + ε q^(m-1)(q - 1) - 2, q^(2m-2) + ε q^(m-1))`.
-* `isRegularPDS_ellipticCyclotomicUnion`: Lemma 2.6 (`\label{PDS2}`), proving that for
+* `isRegularPDS_ellipticCyclotomicUnion`: Lemma 2.6, proving that for
   `2 ≤ Module.finrank K F`, `ellipticCyclotomicUnion K F E α ω` is a regular
   `(q^(2m), (q^m + 1)(q^(m-1) - 1), q^(2m-2) - q^(m-1)(q - 1) - 2, q^(2m-2) - q^(m-1))`-PDS in
   `(E, +)`.
 
 ## Source correspondence
 
-* `main.tex` lines 206–220 (Lemma 2.4, `\label{PDS1}`):
+* `main.tex` lines 206–220 (Lemma 2.4):
   `isRegularPDS_zeros_of_isNonsingular`.
-* `main.tex` lines 261–275 (Lemma 2.6, `\label{PDS2}`):
+* `main.tex` lines 261–275 (Lemma 2.6):
   `isRegularPDS_ellipticCyclotomicUnion`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_15632
 
@@ -54,14 +55,15 @@ private theorem canonicalAddChar_mul_inv {K : Type*} [Field K] [Finite K] (a : K
   rw [zero_mul, ← AddChar.map_add_eq_mul, add_neg_cancel, AddChar.map_zero_eq_one] at h1
   exact one_ne_zero h1
 
-/-- Lemma 2.4 (`\label{PDS1}`, regular PDS): for `2 ≤ m`, the nonzero zero-locus
-`X = {x ∈ V | x ≠ 0 ∧ Q x = 0}` of a nonsingular quadratic form `Q` on a `2 * m`-dimensional
-finite-field vector space `V` is a regular PDS with parameters
+/-- Lemma 2.4 (regular PDS): for `1 ≤ m` (with `2 ≤ m` when `Q` is elliptic), the
+nonzero zero-locus `X = {x ∈ V | x ≠ 0 ∧ Q x = 0}` of a nonsingular quadratic form `Q` on a
+`2 * m`-dimensional finite-field vector space `V` is a regular PDS with parameters
 `(q^(2m), (q^m - ε)(q^(m-1) + ε), q^(2m-2) + ε q^(m-1)(q - 1) - 2, q^(2m-2) + ε q^(m-1))`. -/
 theorem isRegularPDS_zeros_of_isNonsingular {K V : Type*} [Field K] [Fintype K] [DecidableEq K]
     [AddCommGroup V] [Module K V] [Fintype V] [DecidableEq V]
-    {m : ℕ} (hm : 2 ≤ m) (hdim : Module.finrank K V = 2 * m)
+    {m : ℕ} (hm : 1 ≤ m) (hdim : Module.finrank K V = 2 * m)
     {Q : QuadraticForm K V} [Decidable (IsHyperbolicQuadraticForm Q)]
+    (hm_ell : ¬ IsHyperbolicQuadraticForm Q → 2 ≤ m)
     (hQ : IsNonsingularQuadraticForm Q) :
     let q := Fintype.card K; let ε : ℤ := if IsHyperbolicQuadraticForm Q then 1 else -1
     (Finset.univ.filter fun x : V ↦ x ≠ 0 ∧ Q x = 0).IsRegularPDS
@@ -74,17 +76,14 @@ theorem isRegularPDS_zeros_of_isNonsingular {K V : Type*} [Field K] [Fintype K] 
   have hq : 2 ≤ q := Fintype.one_lt_card
   have hqZ : (2 : ℤ) ≤ q := by exact_mod_cast hq
   have hε : ε = 1 ∨ ε = -1 := by dsimp [ε]; split_ifs <;> simp
-  have hqm1 : 2 ≤ (q : ℤ) ^ (m - 1) := by
-    have hnat : 2 ≤ q ^ (m - 1) := hq.trans (le_self_pow₀ (by omega) (by omega))
+  have hqm1_pos : 1 ≤ (q : ℤ) ^ (m - 1) := by exact_mod_cast Nat.one_le_pow (m - 1) q (by omega)
+  have hqm_ge : 2 ≤ (q : ℤ) ^ m := by
+    have hnat : 2 ≤ q ^ m := hq.trans (le_self_pow₀ (by omega) (by omega))
     exact_mod_cast hnat
-  have hqm : 4 ≤ (q : ℤ) ^ m := by
-    have hnat : 2 ^ 2 ≤ q ^ m := (Nat.pow_le_pow_right (by omega : 1 ≤ 2) hm).trans
-      (Nat.pow_le_pow_left hq m)
-    exact_mod_cast hnat
-  have hq2m2_ge : (q : ℤ) ^ m ≤ (q : ℤ) ^ (2 * m - 2) := by
-    exact_mod_cast Nat.pow_le_pow_right (by omega : 1 ≤ q) (by omega : m ≤ 2 * m - 2)
   have hqm_eq : (q : ℤ) ^ (m - 1) * (q : ℤ) = (q : ℤ) ^ m := by
     rw [← pow_succ]; congr 1; omega
+  have hq2m2_eq : (q : ℤ) ^ (2 * m - 2) = ((q : ℤ) ^ (m - 1)) ^ 2 := by
+    rw [← pow_mul]; congr 1; omega
   have hk_cast : ((((q : ℤ) ^ m - ε).toNat * ((q : ℤ) ^ (m - 1) + ε).toNat : ℕ) : ℂ) =
       ((q : ℂ) ^ m - (ε : ℂ)) * ((q : ℂ) ^ (m - 1) + (ε : ℂ)) := by
     have h1 : 0 ≤ (q : ℤ) ^ m - ε := by rcases hε with h | h <;> rw [h] <;> omega
@@ -94,11 +93,23 @@ theorem isRegularPDS_zeros_of_isNonsingular {K V : Type*} [Field K] [Fintype K] 
   have hl_cast : (((q : ℤ) ^ (2 * m - 2) + ε * (q : ℤ) ^ (m - 1) * ((q : ℤ) - 1) - 2).toNat : ℂ) =
       (q : ℂ) ^ (2 * m - 2) + (ε : ℂ) * (q : ℂ) ^ (m - 1) * ((q : ℂ) - 1) - 2 := by
     have h1 : 0 ≤ (q : ℤ) ^ (2 * m - 2) + ε * (q : ℤ) ^ (m - 1) * ((q : ℤ) - 1) - 2 := by
-      rcases hε with h | h <;> rw [h] <;> nlinarith
+      by_cases hhyp : IsHyperbolicQuadraticForm Q
+      · have hε1 : ε = 1 := by simp [ε, hhyp]
+        rw [hε1, hq2m2_eq]
+        nlinarith
+      · have hε1 : ε = -1 := by simp [ε, hhyp]
+        have hm2 : 2 ≤ m := hm_ell hhyp
+        have hqm1 : 2 ≤ (q : ℤ) ^ (m - 1) := by
+          exact_mod_cast hq.trans (le_self_pow₀ (by omega) (by omega))
+        have hq2m2_ge : (q : ℤ) ^ m ≤ (q : ℤ) ^ (2 * m - 2) := by
+          exact_mod_cast Nat.pow_le_pow_right (by omega : 1 ≤ q) (by omega : m ≤ 2 * m - 2)
+        rw [hε1]
+        nlinarith
     rw [← Int.cast_natCast, Int.toNat_of_nonneg h1]; push_cast; rfl
   have hμ_cast : (((q : ℤ) ^ (2 * m - 2) + ε * (q : ℤ) ^ (m - 1)).toNat : ℂ) =
       (q : ℂ) ^ (2 * m - 2) + (ε : ℂ) * (q : ℂ) ^ (m - 1) := by
     have h1 : 0 ≤ (q : ℤ) ^ (2 * m - 2) + ε * (q : ℤ) ^ (m - 1) := by
+      rw [hq2m2_eq]
       rcases hε with h | h <;> rw [h] <;> nlinarith
     rw [← Int.cast_natCast, Int.toNat_of_nonneg h1]; push_cast; rfl
   have hV : Fintype.card V = q ^ (2 * m) := by
@@ -106,7 +117,7 @@ theorem isRegularPDS_zeros_of_isNonsingular {K V : Type*} [Field K] [Fintype K] 
   have hk : X.card = ((q : ℤ) ^ m - ε).toNat * ((q : ℤ) ^ (m - 1) + ε).toNat := by
     apply Nat.cast_injective (R := ℂ); rw [hk_cast]
     have hc := congrArg (Int.cast : ℤ → ℂ)
-      (card_zeros_of_isNonsingular (by omega : 1 ≤ m) hdim hQ)
+      (card_zeros_of_isNonsingular hm hdim hQ)
     simpa [X, q, ε] using hc
   have h0 : (0 : V) ∉ X := by simp [X]
   have hneg : X.IsNegClosed := fun x hx ↦ by
@@ -163,17 +174,20 @@ theorem isRegularPDS_zeros_of_isNonsingular {K V : Type*} [Field K] [Fintype K] 
   obtain ⟨b, rfl⟩ := hφ_surj ψ
   have hb : b ≠ 0 := fun hb0 ↦ hψ (by subst hb0; ext x; simp [φ])
   have hsum := sum_polar_char_zeros_of_isNonsingular hdim hQ hb
-  change evalAddFinset (φ b) X =
-    if Q b = 0 then ((ε * (q : ℤ) ^ (m - 1) * ((q : ℤ) - 1) - 1 : ℤ) : ℂ)
-    else ((-ε * (q : ℤ) ^ (m - 1) - 1 : ℤ) : ℂ) at hsum
+  have hsum' : ∑ x with x ≠ 0 ∧ Q x = 0, canonicalAddChar K (QuadraticMap.polar Q b x) =
+      if Q b = 0 then ((ε * (q : ℤ) ^ (m - 1) * ((q : ℤ) - 1) - 1 : ℤ) : ℂ)
+      else ((-ε * (q : ℤ) ^ (m - 1) - 1 : ℤ) : ℂ) := hsum
+  have heval : evalAddFinset (φ b) X =
+      ∑ x with x ≠ 0 ∧ Q x = 0, canonicalAddChar K (QuadraticMap.polar Q b x) := by
+    rw [evalAddFinset_def]; rfl
   have hB_eq : (q : ℂ) ^ (2 * m - 2) = ((q : ℂ) ^ (m - 1)) ^ 2 := by
     rw [← pow_mul]; congr 1; omega
   have hqm_eqC : (q : ℂ) ^ m = (q : ℂ) ^ (m - 1) * (q : ℂ) := by
     rw [← pow_succ]; congr 1; omega
-  rw [hsum, hk_cast, hl_cast, hμ_cast]; push_cast
+  rw [heval, hsum', hk_cast, hl_cast, hμ_cast]; push_cast
   rcases hε with h | h <;> simp [h, hB_eq, hqm_eqC] <;> split_ifs <;> ring
 
-/-- Lemma 2.6 (`\label{PDS2}`, regular PDS): for `2 ≤ Module.finrank K F`,
+/-- Lemma 2.6 (regular PDS): for `2 ≤ Module.finrank K F`,
 `ellipticCyclotomicUnion K F E α ω` is a regular
 `(q^(2m), (q^m + 1)(q^(m-1) - 1), q^(2m-2) - q^(m-1)(q - 1) - 2, q^(2m-2) - q^(m-1))`-PDS in
 `(E, +)`. -/
@@ -195,7 +209,7 @@ theorem isRegularPDS_ellipticCyclotomicUnion (K F E : Type*) [Field K] [Fintype 
   have hell := isElliptic_ellipticTraceNormForm K F E hEF
   have hnot_hyp : ¬ IsHyperbolicQuadraticForm (ellipticTraceNormForm K F E hEF) := by
     rintro ⟨W, hW, _⟩; have := hell.1 W hW; omega
-  have hgen := isRegularPDS_zeros_of_isNonsingular hm hdim hns
+  have hgen := isRegularPDS_zeros_of_isNonsingular (by omega) hdim (fun _ ↦ hm) hns
   dsimp only at hgen
   rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hnot_hyp)] at hgen
   rw [← zeros_ellipticTraceNormForm_eq_ellipticCyclotomicUnion K F E hEF hα hω]

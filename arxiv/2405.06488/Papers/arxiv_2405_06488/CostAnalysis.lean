@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Novo, Eduardo Terrés, "Can Neural
-   Networks learn Finite Elements?", arXiv:2405.06488 (v1), https://arxiv.org/abs/2405.06488.
+   Networks learn Finite Elements?", arXiv:2405.06488 (v2), https://arxiv.org/abs/2405.06488.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 This module formalizes the neural network finite-element reproduction theorem, the discrete PDE
 cost functionals for the diffusion-dominated and SUPG-stabilized convection-dominated regimes
 (including both literal source formulas and sharp repaired formulations), and `L²` parameter
-regularization from Novo and Terrés (`arXiv:2405.06488v1`), under standard Lean axioms.
+regularization from Novo and Terrés (`arXiv:2405.06488v2`), under standard Lean axioms.
 Downstream learning-regime comparisons (free-hidden nodal blindness versus fixed-hidden unique
 recovery and the convection-dominated inviscid limit cost) are formalized in
 `Papers.arxiv_2405_06488.LearningAnalysis`.
@@ -55,7 +55,7 @@ recovery and the convection-dominated inviscid limit cost) are formalized in
 
 ## Source correspondence
 
-From `NN_fem_v_final_3.tex` (`arXiv:2405.06488v1`):
+From `NN_fem_v_final_3.tex` (`arXiv:2405.06488v2`):
 - Section 2, Proposition 1 (`\label{prop1}`, lines 196–232): `galerkinMimicParams`,
   `evalMimicNet_galerkinMimicParams`, `evalMimicNet_galerkinMimicParams_eq_h10RepL`,
   `exists_ne_mimicParams_eq_galerkinFEFun`, `supgMimicParams`, `evalMimicNet_supgMimicParams`.

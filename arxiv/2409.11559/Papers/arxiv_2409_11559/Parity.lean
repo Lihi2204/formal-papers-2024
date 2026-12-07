@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the parity theorem $2 \mid (M(\mathcal{T}) + F(\mathcal{T}))$ and the
 integer genus $g(\mathcal{T})$ and $\delta$-invariant $\delta(\mathcal{T})$ of decorated trees
-under standard Lean axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v1`).
+under standard Lean axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v3`).
 
 ## Main declarations
 

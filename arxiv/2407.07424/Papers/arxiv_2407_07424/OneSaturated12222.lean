@@ -44,7 +44,7 @@ axioms that every finite `1`-saturated subcubic graph admits a `(1, 2, 2, 2, 2)`
   every finite `1`-saturated subcubic graph is `[1, 2, 2, 2, 2]`-packing colorable.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -513,7 +513,7 @@ theorem isPackingColorable_one_two_four_of_induce_compl_triangle [Finite V]
 
 /-- Suppressing a `2`-vertex `v` whose neighbors `u` and `w` are distinct and non-adjacent:
 delete `v` and add the edge `{u, w}` on `{v}ᶜ`. -/
-def suppressTwoVertex (G : SimpleGraph V) (v u w : V) : SimpleGraph ({v}ᶜ : Set V) where
+@[expose] def suppressTwoVertex (G : SimpleGraph V) (v u w : V) : SimpleGraph ({v}ᶜ : Set V) where
   Adj a b := G.Adj a.1 b.1 ∨ (u ≠ w ∧ ((a.1 = u ∧ b.1 = w) ∨ (a.1 = w ∧ b.1 = u)))
   symm := ⟨fun _ _ h ↦ h.imp SimpleGraph.Adj.symm fun ⟨hne, h'⟩ ↦
     ⟨hne, h'.elim (fun ⟨h1, h2⟩ ↦ Or.inr ⟨h2, h1⟩) (fun ⟨h1, h2⟩ ↦ Or.inl ⟨h2, h1⟩)⟩⟩
@@ -1095,7 +1095,7 @@ theorem isPackingColorable_one_two_four_of_suppressTwoVertex [Finite V]
           have hab' : (⟨a, ha⟩ : ({v}ᶜ : Set V)) ≠ ⟨b, hb⟩ := fun h ↦ hab (congrArg Subtype.val h)
           exact (hc' hab' (hca.symm.trans (hcol.trans hcb))).trans_le hed
 
-/-- **Lemma 1** (`\label{le1}`, `main.tex` lines 399–407):
+/-- **Lemma 1** (`main.tex` lines 399–407):
 Let $G$ be a finite $1$-saturated subcubic graph that is not $(1, 2^4)$-packing colorable with the
 minimum number of vertices among such counterexamples. Then:
 1. Every vertex of $G$ has degree $2$ or $3$;
@@ -1316,7 +1316,7 @@ theorem isSubgraphDegenerate_three_vertices_graphPower_two {G : SimpleGraph V}
   exact (Set.ncard_le_ncard hsub hfin_target).trans
     (ncard_three_vertex_graphPower_two_le_three hG x.2)
 
-/-- **Theorem 2** (`\label{thm4}`, `main.tex` lines 416–423):
+/-- **Theorem 2** (`arXiv:2407.07424`, Section 2):
 Every finite $1$-saturated subcubic graph is $(1, 2^4)$-packing colorable. -/
 theorem isPackingColorable_one_two_four_of_isSaturatedSubcubic_one {V : Type u} [Finite V]
     {G : SimpleGraph V} (hG : IsSaturatedSubcubic G 1) :

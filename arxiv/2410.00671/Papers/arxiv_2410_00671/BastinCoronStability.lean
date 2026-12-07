@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Gugat, "New Lyapunov functions for
-   systems with source terms", arXiv:2410.00671, https://arxiv.org/abs/2410.00671. Original
+   systems with source terms", arXiv:2410.00671v1, https://arxiv.org/abs/2410.00671. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Sobolev.W1p.Interval.AbsolutelyContinuous
 This module formalizes Lyapunov energy differentiation, Grönwall estimates, and
 classical-to-semigroup trajectory correspondence for the closed-loop Bastin--Coron system in
 Martin Gugat, *New Lyapunov functions for systems with source terms*
-(`arXiv:2410.00671`):
+(`arXiv:2410.00671v1`):
 
 - **Time differentiation and Grönwall decay along $C_0$-semigroup trajectories**:
   - `HyperbolicBalance.hasDerivWithinAt_weightedBastinCoronEnergy`: exact time-derivative identity
@@ -46,7 +46,7 @@ Martin Gugat, *New Lyapunov functions for systems with source terms*
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2 (`\eqref{bastincoron1}`--`\eqref{rb15062018a}`): Lyapunov energy differentiation,
+  - Section 2 (Eqs. (1)--(4), `main.tex:176-199`): Lyapunov energy differentiation,
     Grönwall decay, and
       classical-to-semigroup equivalence (`hasDerivWithinAt_weightedBastinCoronEnergy`,
     `bastinCoronSemigroup_eq_of_isClassicalBastinCoronSol`, `IsExponentiallyStableBastinCoron`).
@@ -58,7 +58,7 @@ Martin Gugat, *New Lyapunov functions for systems with source terms*
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -1187,10 +1187,10 @@ theorem bastinCoronSemigroup_eq_of_isClassicalBastinCoronSol {L M k : ℝ} (hL :
   exact hcl.eq_realOperator ht
 
 /-- Exponential stability predicate for the closed-loop Bastin--Coron system
-  (`\eqref{bastincoron1}`,
-`\eqref{bastincoron2}`, `\eqref{riemannfeedback0}`, `\eqref{rb15062018a}`): there exist $C > 0$
+(Eqs. (1)--(4), `main.tex:176-199`): there exist $C > 0$
 and $\gamma > 0$ such that every initial state $x_0 \in L^2(0, L)^2$ decays exponentially under
 the closed-loop $C_0$-semigroup. -/
+@[expose]
 def IsExponentiallyStableBastinCoron {L : ℝ} (hL : 0 < L) (M k : ℝ) : Prop :=
   ∃ (C γ : ℝ), 0 < C ∧ 0 < γ ∧
     ∀ (x₀ : BastinCoronState L) (t : ℝ), 0 ≤ t →

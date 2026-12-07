@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2406.00300"
     source_category: "arxiv"
     arxiv: "2406.00300"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2026-03-24"
     updated_date: "2026-03-26"
     venue: "38th Conference on Neural Information Processing Systems (NeurIPS 2024)"

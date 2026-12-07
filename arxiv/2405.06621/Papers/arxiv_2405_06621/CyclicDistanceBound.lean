@@ -57,7 +57,7 @@ lines 461–496), building on `Papers.arxiv_2405_06621.CyclicReciprocalMatrix`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_06621
 
@@ -146,7 +146,7 @@ theorem hammingMinDist_cyclicCode_le_sub_maxZeroRun_of_dvd {n : ℕ} [NeZero n] 
   rw [hdim]
   exact hammingMinDist_cyclicCode_le_sub_maxZeroRun (hdim ▸ hk0) (hdim ▸ hkn) hfg rfl
 
-/-- **Theorem 6 (`\label{thm:cyclic_dmin_bound}`, lines 464–470) for any
+/-- **Theorem 6 (lines 464–470) for any
 proper nonzero cyclic code `C`**: if `C : TauCeti.LinearCode F (Fin n)` satisfies
 `TauCeti.IsCyclicCode C` with `0 < Module.finrank F C < n`, then
 `d ≤ (n - Module.finrank F C + 1) - maxZeroRun (cyclicCodeReciprocalPoly hC)`. -/
@@ -158,7 +158,7 @@ theorem hammingMinDist_le_sub_maxZeroRun_of_isCyclicCode {n : ℕ} [NeZero n]
   have hdim : Module.finrank F C = (cyclicCodeCheckPoly hC).natDegree :=
     (natDegree_cyclicCodeCheckPoly hC).symm
   conv_lhs => rw [← cyclicCodeOfGenPoly_cyclicCodeGenPoly hC]
-  rw [hdim]
+  rw [hdim, cyclicCodeReciprocalPoly_def]
   exact hammingMinDist_cyclicCode_le_sub_maxZeroRun (hdim ▸ hk0) (hdim ▸ hkn)
     (cyclicCodeCheckPoly_mul_cyclicCodeGenPoly hC) rfl
 
@@ -175,7 +175,7 @@ def cyclicCodeBurstSet (n i₀ L : ℕ) : Set (Fin n) :=
 
 /-- Defining equation for `cyclicCodeBurstSet`. -/
 theorem cyclicCodeBurstSet_def (n i₀ L : ℕ) :
-    cyclicCodeBurstSet n i₀ L = {i : Fin n | i₀ ≤ i.1 ∧ i.1 < i₀ + L} :=
+    cyclicCodeBurstSet n i₀ L = {i : Fin n | i₀ ≤ i.1 ∧ i.1 < i₀ + L} := by
   rfl
 
 /-- Membership characterization for `cyclicCodeBurstSet`. -/
@@ -376,6 +376,7 @@ theorem isSubsetRecoverableFromCompl_cyclicBurstSet_of_isCyclicCode {F : Type*} 
   rw [isSubsetRecoverableFromCompl_iff_ker] at h0_rec ⊢
   intro c hc hcompl
   refine h0_rec hc fun x hx ↦ hcompl x fun hx' ↦ hx ?_
+  rw [mem_cyclicBurstSet_iff] at hx'
   rcases hx' with ⟨t, ht, hxt⟩
   refine ⟨⟨t, by omega⟩, ht, Fin.ext ?_⟩
   rw [cyclicShiftPerm_pow_apply_val']
@@ -519,6 +520,7 @@ theorem hammingMinDist_eq_sub_maxZeroRun_iff_of_isCyclicCode {F : Type*} [Field 
   have hfdeg : (cyclicCodeCheckPoly hC).natDegree = Module.finrank F C :=
     natDegree_cyclicCodeCheckPoly hC
   have hiff := hammingMinDist_cyclicCode_eq_sub_maxZeroRun_iff hk0 hkn hfg hfdeg
+  rw [← cyclicCodeReciprocalPoly_def] at hiff
   rwa [cyclicCodeOfGenPoly_cyclicCodeGenPoly hC] at hiff
 
 end BurstAndCharacterization
@@ -556,7 +558,7 @@ noncomputable def zmodTwoOrderFourCode : TauCeti.LinearCode (ZMod 2) (Fin 4) :=
 
 /-- Defining equation for `zmodTwoOrderFourCode`. -/
 theorem zmodTwoOrderFourCode_def :
-    zmodTwoOrderFourCode = TauCeti.cyclicCodeOfGenPoly 4 (X ^ 2 + 1 : (ZMod 2)[X]) :=
+    zmodTwoOrderFourCode = TauCeti.cyclicCodeOfGenPoly 4 (X ^ 2 + 1 : (ZMod 2)[X]) := by
   rfl
 
 /-- The reciprocal polynomial `(X ^ 2 + 1 : (ZMod 2)[X]).reverse` has `maxZeroRun = 1`. -/
@@ -567,6 +569,7 @@ theorem maxZeroRun_reverse_X_sq_add_one_zmodTwo :
   have hrev_deg : (X ^ 2 + 1 : (ZMod 2)[X]).reverse.natDegree = 2 :=
     (TauCeti.natDegree_reverse_of_dvd_X_pow_sub_one ⟨_, hfg.symm⟩).trans hfdeg
   have hrun : IsZeroCoeffRun (X ^ 2 + 1 : (ZMod 2)[X]).reverse 0 1 := by
+    rw [isZeroCoeffRun_def]
     refine ⟨by omega, fun m hm0 hm1 ↦ ?_⟩
     have hm : m = 1 := by omega
     subst hm
@@ -663,7 +666,7 @@ noncomputable def zmodTwoLengthSixCode : TauCeti.LinearCode (ZMod 2) (Fin 6) :=
 /-- Defining equation for `zmodTwoLengthSixCode`. -/
 theorem zmodTwoLengthSixCode_def :
     zmodTwoLengthSixCode =
-      TauCeti.cyclicCodeOfGenPoly 6 (X ^ 4 + X ^ 3 + X + 1 : (ZMod 2)[X]) :=
+      TauCeti.cyclicCodeOfGenPoly 6 (X ^ 4 + X ^ 3 + X + 1 : (ZMod 2)[X]) := by
   rfl
 
 /-- The reciprocal polynomial `(X ^ 2 + X + 1 : (ZMod 2)[X]).reverse` has `maxZeroRun = 0`. -/

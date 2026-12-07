@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yanzhe Li, Jun Li, Shuang Liang, Manli Lou,
-   "Assouad type dimensions of homogeneous Moran sets and Cantor-like sets", arXiv:2407.14837 (v1),
-   https://arxiv.org/abs/2407.14837v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Assouad type dimensions of homogeneous Moran sets and Cantor-like sets", arXiv:2407.14837 (v2),
+   https://arxiv.org/abs/2407.14837v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Topology.Order.Compact
 # Homogeneous Moran Sets and Cantor-Like Sets
 
 This module formalizes Section 2 of *Assouad type dimensions of homogeneous Moran sets and
-Cantor-like sets* (`arXiv:2407.14837v1`). It defines the finite word spaces $\Omega_k$, prefix
+Cantor-like sets* (`arXiv:2407.14837v2`). It defines the finite word spaces $\Omega_k$, prefix
 concatenation, the cumulative branching and contraction sequences $N_k = \prod_{i=1}^k n_i$ and
 $\delta_k = \prod_{i=1}^k c_i$, homogeneous Moran structures and sets
 $\mathcal{M}(I, \{n_k\}, \{c_k\})$, affine normalization to $[0, 1]$, geometric similarity in
@@ -63,7 +63,7 @@ diameter results, and concrete witnesses in $\mathbb{R}$ and $\mathbb{R}^2$.
 
 ## Source correspondence
 
-- `main.tex` (Section 2, `arXiv:2407.14837v1`):
+- `main.tex` (Section 2, `arXiv:2407.14837v2`):
   Definition `\label{hps}` (`main.tex:233-255`), Remarks 1–2 (`main.tex:256-271`),
   Definition `\label{CL}` (`main.tex:283-299`), Remark 3 (`main.tex:308-310`),
   Remark 4 (`main.tex:328-331`), Remark 5 (`main.tex:362-364`).

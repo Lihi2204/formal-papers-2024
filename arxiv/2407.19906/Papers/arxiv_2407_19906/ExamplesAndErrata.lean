@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Arnott, Dimitri Papaioannou, Kieran
    McDowall, Phalgun Lolur, Bambordé Baldé, "Reverse Map Projections as Equivariant Quantum
-   Embeddings", arXiv:2407.19906 (v1), https://arxiv.org/abs/2407.19906. Original paper
+   Embeddings", arXiv:2407.19906 (v2), https://arxiv.org/abs/2407.19906. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2407_19906.Equivariance
 
 This module formalizes the four named cartographic embeddings and the $\mathbb{Z}_2$ horizontal
 pixel-flip symmetry model from Sections 3 and 6 of Max Arnott et al., *Reverse Map Projections as
-Equivariant Quantum Embeddings* (`arXiv:2407.19906v1`), together with concrete Lean counterexamples
+Equivariant Quantum Embeddings* (`arXiv:2407.19906v2`), together with concrete Lean counterexamples
 verifying the source discrepancies documented in `README.md#formalization-notes`:
 
 1. Named cartographic parameters and reverse map projections (`gnomonicParam`, `stereographicParam`,
@@ -58,7 +58,7 @@ verifying the source discrepancies documented in `README.md#formalization-notes`
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.19906v1`):
+- `main.tex` (`arXiv:2407.19906v2`):
   - Section 3 & Section 6.1 (`main.tex:523-525`): `gnomonicParam`,
     `stereographicParam`, `twilightParam`, `orthographicParam`, `reverseGnomonic`,
     `reverseStereographic`, `reverseTwilight`, `reverseOrthographic`.

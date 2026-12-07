@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Niclas Göring, Florian Hess, Manuel
    Brenner, Zahra Monfared, Daniel Durstewitz, "Out-of-Domain Generalization in Dynamical
-   Systems Reconstruction", arXiv:2402.18377 (v1), https://arxiv.org/abs/2402.18377v1. Original
+   Systems Reconstruction", arXiv:2402.18377 (v2), https://arxiv.org/abs/2402.18377v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Strong Prior: Predefined Function Libraries and SINDy OODG Learnability
 
 Formalization of Section 4.1,
-Appendix D.4 (, Eq. (45)), and Appendix E.2 of `arXiv:2402.18377v1` under standard Lean axioms.
+Appendix D.4 (, Eq. (45)), and Appendix E.2 of `arXiv:2402.18377v2` under standard Lean axioms.
 -/
 
 public section

@@ -42,10 +42,10 @@ and Niklasson (`arXiv:2404.19163v1`). All results are proved under standard Lean
 
 ## Source correspondence
 
-- Section 3.1 (`\label{sec:splitting}`, Eqs. `dualRep`, `eq:splitStyle`): unit round-off
+- Section 3.1 (`main.tex`, lines 202–228): unit round-off
   constants, Hadamard matrix splitting, algebraic cancellation identity, and componentwise error
   bound `uHalfSq * |A i j| = 4 * uSingle * |A i j|`.
-- Section 3.2 (Eqs. `eq:SZn`, `eq:Xn`, `eq:Xsq`): bilinear three-term multiplication for
+- Section 3.2 (`main.tex`, lines 240–269): bilinear three-term multiplication for
   `S * Z_n` and `Z_nᵀ * A`, and symmetry reduction for `X_n^2`.
 
 ## Formalization Notes

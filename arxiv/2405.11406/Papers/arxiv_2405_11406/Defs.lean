@@ -33,25 +33,26 @@ gradient-descent updates, and stochastic Hessian trace estimators for `arXiv:240
   `IsSafeControlLaw`, `IsExpStableController`, `expStableControllers`, `IsSafeController`,
   `safeControllerSet`, `IsUniformProjMinimizer`, `approxExpStableProj`,
   `IsPointwiseExpStableQPMinimizer`, `approxSafetyProj`, `IsPointwiseSafetyQPMinimizer`,
-  `fessncController` (using canonical `ODE.IsClassK` for global class-`K` functions).
+  `fessncController`, `itoSafetyResidual`, `itoApproxSafetyProj`, `itoFessncController`
+  (using canonical `ODE.IsClassK` for global class-`K` functions).
 - **Losses, gradient step & trace estimators**: `stabilizationLoss`, `safetyLoss`,
   `fessncTotalLoss`, `fessncGradStep`, `hutchinsonTraceSample`, `hutchinsonTraceEstimator`,
   `rankOneVJPTrace`.
 
 ## Source correspondence
 Anchored to `main.tex` (`arXiv:2405.11406`): Sections 2.1–2.3
-(`\label{SDE0}`, `\label{SDE1}`, `\label{derivative}`, `\label{thm1}`,
-`\label{pre safe controller}`, `\label{flow}`) and Sections 3–5 (`\label{loss1}`,
-`\label{st proj}`, `\label{loss2}`, `\label{sa proj}`, `\label{hutch1}`, `\label{hutch2}`,
-`\label{algo1}`).
+(Eqs. (1)–(2), Definition 2.1, Theorem 2.1, Definition 2.2, Eq. (4)) and Sections 3–5
+(Definitions 3.1 & 4.2, Eqs. (5)–(6), (8)–(11), Algorithm 1).
 
 ## Formalization notes
-Definitions match `main.tex` (`arXiv:2405.11406v1`). Note that `approxSafetyProj` and
-`fessncController` implement the paper's unadjusted ZBF inequality (`safeControllerSet`), which
-implies trajectory safety (`IsSafeControlLaw`) under the tangent- or quadratic-diffusion
-hypotheses of `SafetyBarrier.lean`; for general non-tangent diffusion, trajectory safety requires
-the Itô-corrected ZBF condition in `stochastic_zbf_safety_ito_corrected`. See
-`README.md#formalization-notes`.
+Definitions match `main.tex` (`arXiv:2405.11406v1`), with `IsControlledSDESolution` fixing initial
+time `t₀ = 0` per the autonomous SDE formulation in Section 2.1 (`main.tex:170-174`). Note that
+`approxSafetyProj` and `fessncController` implement the paper's unadjusted ZBF inequality
+(`safeControllerSet`), which implies trajectory safety (`IsSafeControlLaw`) under the tangent- or
+quadratic-diffusion hypotheses of `SafetyBarrier.lean`; `itoApproxSafetyProj` and
+`itoFessncController` provide the Itô-corrected projection variants aligned with
+`stochastic_zbf_safety_ito_corrected` on `safeStrictRegion h` for general non-tangent diffusion.
+See `README.md#formalization-notes`.
 -/
 
 public section
@@ -553,6 +554,51 @@ theorem fessncController_def (V c h α u) :
 @[simp, grind =] theorem fessncController_apply (V c h α u x) :
     fessncController f g V c h α u x =
       approxExpStableProj f g V c (approxSafetyProj f g h α u) x := by rw [fessncController]
+
+/-- Itô-corrected zeroing-barrier safety residual on `safeStrictRegion h` (`0 < h x`):
+`-ℒ_u h(x) + (1 / (2 h(x))) ∑_k (∑_i ∂_i h(x) g_{ik}(x))² - α(h(x))`. -/
+def itoSafetyResidual (h : EuclideanSpace ℝ (Fin d) → ℝ) (α : ℝ → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
+  -derivativeOperator f g u h x +
+    (1 / (2 * h x)) * ∑ k : Fin r, (∑ i : Fin d, ∇ h x i * g x i k) ^ 2 - α (h x)
+theorem itoSafetyResidual_def (h α u) : itoSafetyResidual f g h α u = fun x ↦
+    -derivativeOperator f g u h x +
+      (1 / (2 * h x)) * ∑ k : Fin r, (∑ i : Fin d, ∇ h x i * g x i k) ^ 2 - α (h x) := by
+  ext x; rw [itoSafetyResidual]
+@[simp, grind =] theorem itoSafetyResidual_apply (h α u x) : itoSafetyResidual f g h α u x =
+    -derivativeOperator f g u h x +
+      (1 / (2 * h x)) * ∑ k : Fin r, (∑ i : Fin d, ∇ h x i * g x i k) ^ 2 - α (h x) := by
+  rw [itoSafetyResidual]
+
+/-- Itô-corrected closed-form approximate safety projection operator aligning `approxSafetyProj`
+with `stochastic_zbf_safety_ito_corrected` on `safeStrictRegion h`. -/
+def itoApproxSafetyProj (h : EuclideanSpace ℝ (Fin d) → ℝ) (α : ℝ → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
+  u x + (max 0 (itoSafetyResidual f g h α u x) / ‖∇ h x‖ ^ 2) • ∇ h x
+theorem itoApproxSafetyProj_def (h α u) : itoApproxSafetyProj f g h α u = fun x ↦
+    u x + (max 0 (itoSafetyResidual f g h α u x) / ‖∇ h x‖ ^ 2) • ∇ h x := by
+  ext x i; rw [itoApproxSafetyProj]
+@[simp, grind =] theorem itoApproxSafetyProj_apply (h α u x) : itoApproxSafetyProj f g h α u x =
+    u x + (max 0 (itoSafetyResidual f g h α u x) / ‖∇ h x‖ ^ 2) • ∇ h x := by
+  rw [itoApproxSafetyProj]
+
+/-- Itô-corrected composed FESSNC controller `π̂_es(π̂_sf^Itô(u))` applying Itô-corrected safety
+projection followed by exponential-stability projection. -/
+def itoFessncController (V : EuclideanSpace ℝ (Fin d) → ℝ) (c : ℝ)
+    (h : EuclideanSpace ℝ (Fin d) → ℝ) (α : ℝ → ℝ)
+    (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :
+    EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=
+  approxExpStableProj f g V c (itoApproxSafetyProj f g h α u)
+theorem itoFessncController_def (V c h α u) :
+    itoFessncController f g V c h α u =
+      approxExpStableProj f g V c (itoApproxSafetyProj f g h α u) := by
+  rw [itoFessncController]
+@[simp, grind =] theorem itoFessncController_apply (V c h α u x) :
+    itoFessncController f g V c h α u x =
+      approxExpStableProj f g V c (itoApproxSafetyProj f g h α u) x := by
+  rw [itoFessncController]
 
 end ControllerAndProjectionOps
 end SpacesAndProjections

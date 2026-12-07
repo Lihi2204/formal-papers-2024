@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ajeet Kumar, Subhamoy Maitra, Somjit Roy,
-   "Almost Perfect Mutually Unbiased Bases that are Sparse", arXiv:2402.03964 (v1),
-   https://arxiv.org/abs/2402.03964v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Almost Perfect Mutually Unbiased Bases that are Sparse", arXiv:2402.03964 (v2),
+   https://arxiv.org/abs/2402.03964v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ Formalizes row inner products, complex and real orthonormal basis matrices (with
 to `Matrix.unitaryGroup`, `EuclideanSpace`, and `OrthonormalBasis`), mutually unbiased bases (MUBs),
 cross-basis magnitude sets $\Delta$, $\beta$-approximate MUBs ($\beta$-AMUBs), Almost Perfect MUBs
 (APMUBs and APRMUBs), and basis vector sparsity, corresponding to Section 2 (Definition 2) and
-Section 4.1 (Definition 7) of `arXiv:2402.03964v1` under standard Lean axioms.
+Section 4.1 (Definition 7) of `arXiv:2402.03964v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Section 4.1 (Definition 7) of `arXiv:2402.03964v1` under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2402.03964v1`):
+- `main.tex` (`arXiv:2402.03964v2`):
   - Section 2, Definition 2 (lines 140–153): `complexRowInner`, `realRowInner`,
     `IsComplexOrthonormalBasis`, `IsRealOrthonormalBasis`, `AreMutuallyUnbiasedBases`,
     `IsMUBFamily`, `AreRealMutuallyUnbiasedBases`, `IsRealMUBFamily`, `crossInnerMagnitudes`,

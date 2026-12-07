@@ -49,16 +49,11 @@ assignment under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `prisma_polinimial-dmtcs.tex` (`arXiv:2402.06068v1`,
-Section  "General results", Lemmas ,
-,
-,
-, Figure
- (`Lema_5_21.eps`), Lemma
-, and Lemma
-).
+Section 4 "General results", Lemmas 4.1, 4.2, 4.3, 4.4, Figure 4 (`Lema_5_21.eps`), Lemma 4.5,
+and Lemma 4.6).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_06068
 
@@ -628,7 +623,7 @@ theorem hasRoleAssignment_of_nested_independent_neighborhood {V : Type*} [Finite
 `5 = w`, `6 = w'`) with edges `{0, 1}, {0, 2}, {2, 3}, {2, 4}, {2, 5}, {2, 6}, {5, 6}`, so
 `G.neighborSet 0 = {1, 2}` is independent, `G.neighborSet 3 = {2}` is a proper subset of
 `G.neighborSet 0`, and `{2, 5, 6}` forms a triangle. -/
-def nestedNeighborhoodWitnessGraph : SimpleGraph (Fin 7) where
+@[expose] def nestedNeighborhoodWitnessGraph : SimpleGraph (Fin 7) where
   Adj u v :=
     (match u, v with
       | 0, 1 | 1, 0 | 0, 2 | 2, 0 => true
@@ -687,7 +682,7 @@ theorem not_cliqueFree_three_and_nested_hypotheses_nestedNeighborhoodWitnessGrap
 /-- Explicit `roleGraph3₄` role map on `complementaryPrism nestedNeighborhoodWitnessGraph`:
 on `G`, `{3, 4} ↦ 0`, `{0, 2} ↦ 1`, `{1, 5, 6} ↦ 2`; on `Gᶜ`, `{0} ↦ 0`, `{3, 4, 5, 6} ↦ 1`,
 `{1, 2} ↦ 2`. -/
-def nestedNeighborhoodWitnessRoleMap : Fin 7 ⊕ Fin 7 → Fin 3
+@[expose] def nestedNeighborhoodWitnessRoleMap : Fin 7 ⊕ Fin 7 → Fin 3
   | .inl 3 | .inl 4 | .inr 0 => 0
   | .inl 0 | .inl 2 | .inr 3 | .inr 4 | .inr 5 | .inr 6 => 1
   | .inl 1 | .inl 5 | .inl 6 | .inr 1 | .inr 2 => 2

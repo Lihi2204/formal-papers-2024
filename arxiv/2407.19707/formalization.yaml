@@ -24,9 +24,9 @@ sources:
     url: "https://arxiv.org/abs/2407.19707"
     source_category: "arxiv"
     arxiv: "2407.19707"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     submitted_date: "2024-07-20"
-    updated_date: "2024-07-24"
+    updated_date: "2025-07-20"
 
 classification:
   arxiv:

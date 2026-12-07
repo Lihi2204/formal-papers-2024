@@ -21,7 +21,7 @@ Combines estimator regularity (`EstimatorVerification`), update Lipschitz regula
 (`MethodVerification`, `EksVerification`), and abstract multilevel and single-level convergence
 theorems (`MultilevelRates`, `MultilevelCost`, `SingleLevelConvergence`) of Arne Bouillon, Toon
 Ingelaere, and Giovanni Samaey, *Single-ensemble multilevel Monte Carlo for discrete ensemble Kalman
-methods* (`arXiv:2405.10146v1`, `ms.tex`), proved under standard
+methods* (`arXiv:2405.10146v2`, `ms.tex`), proved under standard
 Lean axioms:
 
 1. **Single-level positive-semidefinite covariance identity**:
@@ -38,17 +38,16 @@ stabilized explicit
 ## Source correspondence
 
 Anchored to `ms.tex`, Section 1.1, Section 4, and Appendix A:
-* `\label{rem:apdx-proofs:ipm:cov}`: `enkfUpdate_selfAdjointSampleCov_eq`,
+* Remark 5 (`ms.tex:540`): `enkfUpdate_selfAdjointSampleCov_eq`,
   `denkfUpdate_selfAdjointSampleCov_eq`, `ekiUpdate_selfAdjointSampleCov_eq`,
   `eksUpdate_selfAdjointSampleCov_eq`, `eksImplicitUpdate_selfAdjointSampleCov_eq`.
-* `\label{ex:intro:ipm:enkf}`,
-  `\label{lmm:frame:sl}`: `enkf_multilevel_convergence_and_cost`,
+* Example 1 (`ms.tex:80`) and Theorem 2 (`ms.tex:293`): `enkf_multilevel_convergence_and_cost`,
   `enkf_mlEnsembleQoI_error_asymptoticLe_rpow_one_sub`, `enkf_singleLevel_convergence_and_cost`.
-* `\label{ex:intro:ipm:denkf}`: `denkf_multilevel_convergence_and_cost`,
+* Example 2 (`ms.tex:87`): `denkf_multilevel_convergence_and_cost`,
   `denkf_mlEnsembleQoI_error_asymptoticLe_rpow_one_sub`, `denkf_singleLevel_convergence_and_cost`.
-* `\label{ex:intro:ipm:eki}`: `eki_multilevel_convergence_and_cost`,
+* Example 3 (`ms.tex:106`): `eki_multilevel_convergence_and_cost`,
   `eki_mlEnsembleQoI_error_asymptoticLe_rpow_one_sub`, `eki_singleLevel_convergence_and_cost`.
-* `\label{ex:intro:ipm:eks}`: `eks_multilevel_convergence_and_cost`,
+* Example 4 (`ms.tex:113`): `eks_multilevel_convergence_and_cost`,
   `eks_mlEnsembleQoI_error_asymptoticLe_rpow_one_sub`, `eks_singleLevel_convergence_and_cost`,
   `eksImplicit_multilevel_convergence_and_cost`,
   `eksImplicit_mlEnsembleQoI_error_asymptoticLe_rpow_one_sub`,
@@ -56,7 +55,7 @@ Anchored to `ms.tex`, Section 1.1, Section 4, and Appendix A:
 
 ## Formalization Notes
 
-None. (See `MultilevelCost.lean` for Eq. (12) when `β = γ`, and `EksVerification.lean` /
+None. (See `MultilevelCost.lean` for Eq. (18) when `β = γ`, and `EksVerification.lean` /
 `SqrtPerturbation.lean` for Appendix A EKS discrepancies.)
 -/
 
@@ -293,9 +292,239 @@ abbrev slConvergenceAndCostProp (cost : ℕ → ℝ) (N : ℕ) (β γ cJ : ℝ) 
 
 end StatementAbbrevs
 
+section StepStatementAbbrevs
+
+variable {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+  {Eθ Edag : Type*} [AddCommGroup Eθ] [NormedAddCommGroup Edag] (P : Measure Ω)
+  (G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+  (G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+  (Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ)
+  (thetaHat : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+    (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+    (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Eθ)
+  (Θdag : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Edag)
+  (thetaHatDag : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+    (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+    (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Edag)
+  (Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+    EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du))
+  (u₀ : Ω → EuclideanSpace ℝ (Fin du)) (ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ))
+
+/-- Canonical step-indexed multilevel $L^p$ error bound (`Theorem 1`). -/
+abbrev mlConvergenceErrorPropStep (N : ℕ) (β γ cJ : ℝ) : Prop :=
+  ∀ p : ℝ, 2 ≤ p →
+    AsymptoticLe
+      (fun ε ↦ rvLpNorm (mlEnsembleMeasure P (mlNumLevels β ε) (mlSampleCount cJ β γ ε)) p
+        (fun ωs ↦ mlEnsembleQoIStep G_approx thetaHat thetaHatDag Ψ u₀ ξ
+          (mlNumLevels β ε) (mlSampleCount cJ β γ ε) N ωs -
+          meanFieldQoIStep G Θ Θdag Ψ u₀ ξ N))
+      (fun ε ↦ ε * (Real.logb 2 ε⁻¹) ^ N)
+
+/-- Canonical step-indexed polynomial multilevel $L^p$ error bound `≲ ε ^ (1 - δ)`
+(`Remark 3`). -/
+abbrev mlConvergenceRpowPropStep (N : ℕ) (β γ cJ p δ : ℝ) : Prop :=
+  AsymptoticLe
+    (fun ε ↦ rvLpNorm (mlEnsembleMeasure P (mlNumLevels β ε) (mlSampleCount cJ β γ ε)) p
+      (fun ωs ↦ mlEnsembleQoIStep G_approx thetaHat thetaHatDag Ψ u₀ ξ
+        (mlNumLevels β ε) (mlSampleCount cJ β γ ε) N ωs -
+        meanFieldQoIStep G Θ Θdag Ψ u₀ ξ N))
+    (fun ε ↦ ε ^ (1 - δ))
+
+/-- Canonical step-indexed single-level $L^p$ convergence rate `≲ ε` and cost
+`≂ ε ^ (-(2 + 2γ/β))` (`Theorem 2`). -/
+abbrev slConvergenceAndCostPropStep (cost : ℕ → ℝ) (N : ℕ) (β γ cJ : ℝ) : Prop :=
+  (∀ p : ℝ, 2 ≤ p →
+    AsymptoticLe
+      (fun ε ↦ rvLpNorm (slEnsembleMeasure P (slSampleCount cJ ε)) p
+        (fun ωs ↦ slEnsembleQoIStep G_approx thetaHat thetaHatDag Ψ u₀ ξ
+          (mlNumLevels β ε) (slSampleCount cJ ε) N ωs -
+          meanFieldQoIStep G Θ Θdag Ψ u₀ ξ N))
+      id) ∧
+  AsymptoticEquiv
+    (fun ε ↦ slAlgorithmCost cost N (mlNumLevels β ε) (slSampleCount cJ ε))
+    (fun ε ↦ ε ^ (-(2 + 2 * γ / β)))
+
+end StepStatementAbbrevs
+
 /-! ### 4. End-to-End Instantiations for EnKF, DEnKF, and EKI -/
 
 section UnrestrictedEndToEndHelpers
+
+/-- Admissibility predicate for a finite-horizon step-indexed model hierarchy
+`(G n, G_approx n)` over `n ≤ N`. -/
+def IsStepHierarchyMember {Ω : Type u} {du dg : ℕ} (N : ℕ)
+    (G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (g : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) : Prop :=
+  ∃ n ≤ N, g = G n ∨ ∃ ℓ : ℕ, g = G_approx n ℓ
+
+/-- Definitional expansion of `IsStepHierarchyMember`. -/
+theorem isStepHierarchyMember_def {Ω : Type u} {du dg : ℕ} (N : ℕ)
+    (G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (g : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) :
+    IsStepHierarchyMember N G G_approx g =
+      (∃ n ≤ N, g = G n ∨ ∃ ℓ : ℕ, g = G_approx n ℓ) := by
+  unfold IsStepHierarchyMember; rfl
+
+/-- Equivalence characterization of `IsStepHierarchyMember`. -/
+theorem isStepHierarchyMember_iff {Ω : Type u} {du dg : ℕ} (N : ℕ)
+    (G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (g : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) :
+    IsStepHierarchyMember N G G_approx g ↔
+      (∃ n ≤ N, g = G n ∨ ∃ ℓ : ℕ, g = G_approx n ℓ) := by
+  unfold IsStepHierarchyMember; rfl
+
+private lemma isStepHierarchyMember_exact {Ω : Type u} {du dg : ℕ} (N : ℕ)
+    (G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    {n : ℕ} (hn : n ≤ N) : IsStepHierarchyMember N G G_approx (G n) :=
+  ⟨n, hn, Or.inl rfl⟩
+
+private lemma isStepHierarchyMember_approx {Ω : Type u} {du dg : ℕ} (N : ℕ)
+    (G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    {n : ℕ} (hn : n ≤ N) (ℓ : ℕ) : IsStepHierarchyMember N G G_approx (G_approx n ℓ) :=
+  ⟨n, hn, Or.inr ⟨ℓ, rfl⟩⟩
+
+private lemma isLocallyBoundedFamily_isStepHierarchyMember {Ω : Type u} [MeasurableSpace Ω]
+    {du dg : ℕ} {P : Measure Ω} {N : ℕ}
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ) :
+    IsLocallyBoundedFamily P (IsStepHierarchyMember N G G_approx) := by
+  rw [isLocallyBoundedFamily_iff]
+  intro q hq u₀ hu₀
+  have hloc : ∀ n : Fin (N + 1), ∃ d₀ > (0 : ℝ), ∃ C > (0 : ℝ), ∃ r₀ ≥ (2 : ℝ),
+      ∀ {Ω' : Type u} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']
+        (π : Ω' → Ω), MeasurePreserving π P' P →
+        ∀ {g : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)},
+          IsHierarchyMember (G n.1) (G_approx n.1) g →
+          ∀ {u : Ω' → EuclideanSpace ℝ (Fin du)}, MemLpGeTwo P' u →
+            rvLpNorm P' r₀ (u - u₀ ∘ π) ≤ d₀ → rvLpNorm P' q (evalModel g π u) ≤ C := by
+    intro n
+    exact (isLocallyBoundedFamily_iff.mp
+      (hG n.1 (Nat.lt_succ_iff.mp n.isLt)).isLocallyBoundedFamily) q hq hu₀
+  choose d hd C hC r hr hb using hloc
+  have hne : (Finset.univ : Finset (Fin (N + 1))).Nonempty := ⟨0, Finset.mem_univ _⟩
+  let d₀ : ℝ := Finset.univ.inf' hne d
+  let C₀ : ℝ := Finset.univ.sup' hne C
+  let r₀ : ℝ := Finset.univ.sup' hne r
+  have hd₀ : 0 < d₀ := (Finset.lt_inf'_iff hne).mpr fun n _ ↦ hd n
+  have hC₀ : 0 < C₀ := lt_of_lt_of_le (hC 0) (Finset.le_sup' C (Finset.mem_univ 0))
+  have hr₀ : 2 ≤ r₀ := le_trans (hr 0) (Finset.le_sup' r (Finset.mem_univ 0))
+  refine ⟨d₀, hd₀, C₀, hC₀, r₀, hr₀, fun {Ω'} _ {P'} _ π hπ {g} hg {u} hu hball ↦ ?_⟩
+  rcases hg with ⟨n, hn, hgn⟩
+  let n' : Fin (N + 1) := ⟨n, Nat.lt_succ_of_le hn⟩
+  have hg_mem : IsHierarchyMember (G n'.1) (G_approx n'.1) g := by
+    simpa [isHierarchyMember_iff, n'] using hgn
+  have hball_n : rvLpNorm P' (r n') (u - u₀ ∘ π) ≤ d n' := by
+    have hr_le : r n' ≤ r₀ := Finset.le_sup' r (Finset.mem_univ n')
+    have hd_le : d₀ ≤ d n' := Finset.inf'_le d (Finset.mem_univ n')
+    exact (rvLpNorm_le_of_le (by linarith [hr n']) hr_le
+      ((hu.sub (hu₀.comp_measurePreserving hπ)).memLp r₀ (by linarith))).trans
+      (hball.trans hd_le)
+  exact (hb n' π hπ hg_mem hu hball_n).trans (Finset.le_sup' C (Finset.mem_univ n'))
+
+private lemma unrestricted_mlConvergence_and_cost_step
+    {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+    {Eθ Edag : Type*} [NormedAddCommGroup Eθ] [NormedAddCommGroup Edag]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ cJ : ℝ} {N : ℕ}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hcost_lo : IsModelHierarchyCostLower cost γ)
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {thetaHat : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Eθ}
+    {Θdag : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Edag}
+    {thetaHatDag : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Edag}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    (hΨ : IsUpdateLipschitz P (IsStepHierarchyMember N G G_approx) Ψ N)
+    (hΘ : IsEstimatorRegular P (IsStepHierarchyMember N G G_approx) Θ thetaHat)
+    (hΘdag : IsEstimatorRegular P (IsStepHierarchyMember N G G_approx) Θdag thetaHatDag)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (hN : 0 < N) (hcJ : 0 < cJ) :
+    mlConvergenceErrorPropStep P G G_approx Θ thetaHat Θdag thetaHatDag Ψ u₀ ξ N β γ cJ ∧
+    mlCostScalingProp cost N β γ cJ :=
+  multilevel_convergence_and_cost_mlSampleCount_step hG hcost_lo
+    (fun _ hn ↦ isStepHierarchyMember_exact N G G_approx hn)
+    (fun _ hn ↦ isStepHierarchyMember_approx N G G_approx hn)
+    (isUpdateLipschitz_iff.mp hΨ) (fun _ _ ↦ trivial) hΘ hΘdag hu₀ hξ hN hcJ
+
+private lemma unrestricted_mlConvergenceRpow_step
+    {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+    {Eθ Edag : Type*} [NormedAddCommGroup Eθ] [NormedAddCommGroup Edag]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ cJ : ℝ} {N : ℕ}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {thetaHat : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Eθ}
+    {Θdag : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Edag}
+    {thetaHatDag : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Edag}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    (hΨ : IsUpdateLipschitz P (IsStepHierarchyMember N G G_approx) Ψ N)
+    (hΘ : IsEstimatorRegular P (IsStepHierarchyMember N G G_approx) Θ thetaHat)
+    (hΘdag : IsEstimatorRegular P (IsStepHierarchyMember N G G_approx) Θdag thetaHatDag)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (hcJ : 0 < cJ) {p : ℝ} (hp : 2 ≤ p) {δ : ℝ} (hδ : 0 < δ) :
+    mlConvergenceRpowPropStep P G G_approx Θ thetaHat Θdag thetaHatDag Ψ u₀ ξ N β γ cJ p δ :=
+  mlEnsembleQoIStep_error_asymptoticLe_rpow_one_sub hG
+    (fun _ hn ↦ isStepHierarchyMember_exact N G G_approx hn)
+    (fun _ hn ↦ isStepHierarchyMember_approx N G G_approx hn)
+    (isUpdateLipschitz_iff.mp hΨ) (fun _ _ ↦ trivial) hΘ hΘdag hu₀ hξ
+    (isMlSampleAllocation_mlSampleCount hcJ (isModelHierarchy_iff.mp (hG 0 (Nat.zero_le N))).1)
+    hp hδ
+
+private lemma unrestricted_slConvergence_and_cost_step
+    {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+    {Eθ Edag : Type*} [NormedAddCommGroup Eθ] [NormedAddCommGroup Edag]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ cJ : ℝ} {N : ℕ}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hcost_lo : IsModelHierarchyCostLower cost γ)
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {thetaHat : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Eθ}
+    {Θdag : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Edag}
+    {thetaHatDag : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Edag}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    (hΨ : IsUpdateLipschitz P (IsStepHierarchyMember N G G_approx) Ψ N)
+    (hΘ : IsEstimatorRegular P (IsStepHierarchyMember N G G_approx) Θ thetaHat)
+    (hΘdag : IsEstimatorRegular P (IsStepHierarchyMember N G G_approx) Θdag thetaHatDag)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (hN : 0 < N) (hcJ : 0 < cJ) :
+    slConvergenceAndCostPropStep P G G_approx Θ thetaHat Θdag thetaHatDag Ψ u₀ ξ cost N β γ cJ :=
+  singleLevel_convergence_and_cost_slSampleCount_step hG hcost_lo
+    (fun _ hn ↦ isStepHierarchyMember_exact N G G_approx hn)
+    (fun _ hn ↦ isStepHierarchyMember_approx N G G_approx hn)
+    (isUpdateLipschitz_iff.mp hΨ) (fun _ _ ↦ trivial) hΘ hΘdag hu₀ hξ hN hcJ
 
 private lemma unrestricted_mlConvergence_and_cost
     {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
@@ -521,6 +750,69 @@ theorem denkf_singleLevel_convergence_and_cost
   unrestricted_slConvergence_and_cost hG hcost_lo
     (isUpdateLipschitz_denkfUpdate (dξ := dξ) hG.isLocallyBoundedFamily H hΓ y N)
     (isEstimatorRegular_denkfTheta hG.isLocallyBoundedFamily) hΘdag hu₀ hξ hN hcJ
+
+/-- Step-indexed version of `denkf_singleLevel_convergence_and_cost`. -/
+theorem denkf_singleLevel_convergence_and_cost_step
+    {G : ℕ → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d)}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hcost_lo : IsModelHierarchyCostLower cost γ)
+    (H : Matrix (Fin dy) (Fin d) ℝ) {Γ : Matrix (Fin dy) (Fin dy) ℝ} (hΓ : Γ.PosDef)
+    (y : ℕ → EuclideanSpace ℝ (Fin dy))
+    (hΘdag : IsEstimatorRegular P (IsStepHierarchyMember N G G_approx) Θdag thetaHatDag)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (hN : 0 < N) (hcJ : 0 < cJ) :
+    let Ψ := denkfUpdate (dξ := dξ) H Γ y
+    slConvergenceAndCostPropStep P G G_approx (denkfTheta P) (fun {_} _ {_} ↦ denkfThetaHat)
+      Θdag thetaHatDag Ψ u₀ ξ cost N β γ cJ :=
+  unrestricted_slConvergence_and_cost_step hG hcost_lo
+    (isUpdateLipschitz_denkfUpdate (dξ := dξ) (isLocallyBoundedFamily_isStepHierarchyMember hG)
+      H hΓ y N)
+    (isEstimatorRegular_denkfTheta (isLocallyBoundedFamily_isStepHierarchyMember hG))
+    hΘdag hu₀ hξ hN hcJ
+
+/-- Step-indexed version of `denkf_multilevel_convergence_and_cost`. -/
+theorem denkf_multilevel_convergence_and_cost_step
+    {G : ℕ → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d)}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hcost_lo : IsModelHierarchyCostLower cost γ)
+    (H : Matrix (Fin dy) (Fin d) ℝ) {Γ : Matrix (Fin dy) (Fin dy) ℝ} (hΓ : Γ.PosDef)
+    (y : ℕ → EuclideanSpace ℝ (Fin dy))
+    (hΘdag : IsEstimatorRegular P (IsStepHierarchyMember N G G_approx) Θdag thetaHatDag)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (hN : 0 < N) (hcJ : 0 < cJ) :
+    let Ψ := denkfUpdate (dξ := dξ) H Γ y
+    mlConvergenceErrorPropStep P G G_approx (denkfTheta P) (fun {_} _ {_} ↦ denkfThetaHat)
+      Θdag thetaHatDag Ψ u₀ ξ N β γ cJ ∧
+    mlCostScalingProp cost N β γ cJ :=
+  unrestricted_mlConvergence_and_cost_step hG hcost_lo
+    (isUpdateLipschitz_denkfUpdate (dξ := dξ) (isLocallyBoundedFamily_isStepHierarchyMember hG)
+      H hΓ y N)
+    (isEstimatorRegular_denkfTheta (isLocallyBoundedFamily_isStepHierarchyMember hG))
+    hΘdag hu₀ hξ hN hcJ
+
+/-- Step-indexed version of `denkf_mlEnsembleQoI_error_asymptoticLe_rpow_one_sub`. -/
+theorem denkf_mlEnsembleQoI_error_asymptoticLe_rpow_one_sub_step
+    {G : ℕ → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin d) → Ω → EuclideanSpace ℝ (Fin d)}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (H : Matrix (Fin dy) (Fin d) ℝ) {Γ : Matrix (Fin dy) (Fin dy) ℝ} (hΓ : Γ.PosDef)
+    (y : ℕ → EuclideanSpace ℝ (Fin dy))
+    (hΘdag : IsEstimatorRegular P (IsStepHierarchyMember N G G_approx) Θdag thetaHatDag)
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    (hcJ : 0 < cJ) {p : ℝ} (hp : 2 ≤ p) {δ : ℝ} (hδ : 0 < δ) :
+    let Ψ := denkfUpdate (dξ := dξ) H Γ y
+    mlConvergenceRpowPropStep P G G_approx (denkfTheta P) (fun {_} _ {_} ↦ denkfThetaHat)
+      Θdag thetaHatDag Ψ u₀ ξ N β γ cJ p δ :=
+  unrestricted_mlConvergenceRpow_step hG
+    (isUpdateLipschitz_denkfUpdate (dξ := dξ) (isLocallyBoundedFamily_isStepHierarchyMember hG)
+      H hΓ y N)
+    (isEstimatorRegular_denkfTheta (isLocallyBoundedFamily_isStepHierarchyMember hG))
+    hΘdag hu₀ hξ hcJ hp hδ
 
 end DenkfEndToEnd
 

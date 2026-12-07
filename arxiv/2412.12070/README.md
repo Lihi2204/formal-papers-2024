@@ -1,5 +1,7 @@
 # Simultaneous and Multiplicative Diophantine Approximation on Missing-Digit Fractals
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sam Chow and Han Yu, *Simultaneous and multiplicative Diophantine
 approximation on missing-digit fractals* (`arXiv:2412.12070v2`), under namespace
 `Papers.arxiv_2412_12070` (`Papers/arxiv_2412_12070/*.lean`).

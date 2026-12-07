@@ -18,27 +18,27 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
-# Positive-Slope Support Characterization (Corollary 3.3) and Erratum 2
+# Positive-Slope Support Characterization (Corollary 3.3)
 
-This module formalizes Section 3 Corollary 3.3 (`\label{cor:support-positiveslope}`, lines 369–395)
+This module formalizes Section 3 Corollary 3.3 (lines 369–395)
 of `ManuskriptPoisson.tex` via sign reflection ($a = -1, b = 0$) from
-Theorem 3.1 (`\label{theo:support}`) and Theorem 3.2 (`\label{theorem:equivariant}`), together
-with an explicit genuine-carrier counterexample and sharp repair for Erratum 2 ($q_\alpha$ versus
-$q_{1 - \alpha}$ in Corollary 3.3(ii)).
+Theorem 3.1 and Theorem 3.2, together
+with an explicit genuine-carrier counterexample and sharp repair for the quantile subscript
+discrepancy ($q_\alpha$ versus $q_{1 - \alpha}$ in Corollary 3.3(ii)).
 
 ## Main declarations
 
-* `Papers.«arxiv-2403.18432».covariateCdf_affineDensity_neg_one`,
-  `Papers.«arxiv-2403.18432».covariateQuantile_affineDensity_neg_one`,
-  `Papers.«arxiv-2403.18432».sensitivity_affine_neg_one`: sign-reflection identities for the
+* `Papers.arxiv_2403_18432.covariateCdf_affineDensity_neg_one`,
+  `Papers.arxiv_2403_18432.covariateQuantile_affineDensity_neg_one`,
+  `Papers.arxiv_2403_18432.sensitivity_affine_neg_one`: sign-reflection identities for the
   cumulative distribution function, $(1 - \alpha)$-quantile, and sensitivity function under
   $x \mapsto -x$.
-* `Papers.«arxiv-2403.18432».isLocallyDOptimalSubsampling_iff_posSlope_general`,
-  `Papers.«arxiv-2403.18432».isLocallyDOptimalSubsampling_iff_posSlope_repaired`: repaired
-  Corollary 3.3 (`\label{cor:support-positiveslope}`) characterizing locally $D$-optimal
+* `Papers.arxiv_2403_18432.isLocallyDOptimalSubsampling_iff_posSlope_general`,
+  `Papers.arxiv_2403_18432.isLocallyDOptimalSubsampling_iff_posSlope_repaired`: repaired
+  Corollary 3.3 characterizing locally $D$-optimal
   subsampling designs for $\beta_1 > 0$.
-* `Papers.«arxiv-2403.18432».unrepaired_posSlope_counterexample_witness`,
-  `Papers.«arxiv-2403.18432».not_cor_support_positiveslope_unrepaired`: explicit counterexample
+* `Papers.arxiv_2403_18432.unrepaired_posSlope_counterexample_witness`,
+  `Papers.arxiv_2403_18432.not_cor_support_positiveslope_unrepaired`: explicit counterexample
   on the standard uniform density $\mathrm{Uniform}(0, 1)$ refuting the unrepaired threshold
   conditions of `arXiv:2403.18432v1` (lines 390–393).
 
@@ -46,7 +46,7 @@ $q_{1 - \alpha}$ in Corollary 3.3(ii)).
 
 From `ManuskriptPoisson.tex`:
 
-- Section 3 (`\label{cor:support-positiveslope}`, lines 366–395):
+- Section 3, Corollary 3.3 (lines 366–395):
   `covariateCdf_affineDensity_neg_one`, `covariateQuantile_affineDensity_neg_one`,
   `sensitivity_affine_neg_one`, `isLocallyDOptimalSubsampling_iff_posSlope_general`,
   `isLocallyDOptimalSubsampling_iff_posSlope_repaired`.
@@ -149,7 +149,7 @@ theorem sensitivity_affine_neg_one (f_ξ : ℝ → ℝ) (β₁ x : ℝ) :
   simp only [pow_zero, pow_one, neg_sq, neg_mul, mul_neg]
   ring_nf
 
-/-! ### 2. Repaired Corollary 3.3 (`\label{cor:support-positiveslope}`) -/
+/-! ### 2. Repaired Corollary 3.3 -/
 
 private theorem ae_eq_indicatorDesign_neg_iff (f_X f_ξ : ℝ → ℝ) (𝒴 : Set ℝ) :
     affineDensity (-1) 0 f_ξ =ᵐ[volume] indicatorDesign (affineDensity (-1) 0 f_X) 𝒴 ↔
@@ -175,7 +175,7 @@ private theorem ae_eq_indicatorDesign_neg_iff (f_X f_ξ : ℝ → ℝ) (𝒴 : S
     exact hpt x
   rw [← hpre, hmp.measure_preimage_emb hemb]
 
-/-- **Corollary 3.3 (`\label{cor:support-positiveslope}`, general form)**: when $\beta_1 > 0$, a
+/-- **Corollary 3.3 (lines 369–395, general form)**: when $\beta_1 > 0$, a
 subsampling design $f_{\xi^*}$ is locally $D$-optimal at $\boldsymbol{\beta}$ if and only if
 $f_{\xi^*} = f_X \mathbf{1}_{\mathcal{X}^*}$ Lebesgue-a.e. for either a two-interval support
 $\mathcal{X}^* = [a_1, a_2] \cup [a_3, \infty)$ with equal boundary sensitivities or an upper-tail
@@ -319,10 +319,9 @@ theorem isLocallyDOptimalSubsampling_iff_posSlope_general {f_X : ℝ → ℝ} {�
         simp only [neg_neg] at hy_eq
         linarith
 
-/-- **Corollary 3.3 (`\label{cor:support-positiveslope}`, repaired unique $(1-\alpha)$-quantile
-form)**: when $\beta_1 > 0$ and $q_{1 - \alpha}$ is the unique $(1 - \alpha)$-quantile of $F_X$,
-scenario (ii) has support $[q_{1 - \alpha}, \infty)$ with threshold comparisons at
-$q_{1 - \alpha}$. -/
+/-- **Corollary 3.3 (lines 369–395, repaired unique $(1-\alpha)$-quantile form)**: when
+$\beta_1 > 0$ and $q_{1 - \alpha}$ is the unique $(1 - \alpha)$-quantile of $F_X$, scenario (ii)
+has support $[q_{1 - \alpha}, \infty)$ with threshold comparisons at $q_{1 - \alpha}$. -/
 theorem isLocallyDOptimalSubsampling_iff_posSlope_repaired {f_X : ℝ → ℝ} {α : ℝ} (β : Fin 2 → ℝ)
     (hf : IsCovariateDensity f_X) (hm : HasFiniteTiltMoment f_X (β 1))
     (hα0 : 0 < α) (hα1 : α < 1) (hβ₁ : 0 < β 1)
@@ -362,7 +361,7 @@ theorem isLocallyDOptimalSubsampling_iff_posSlope_repaired {f_X : ℝ → ℝ} {
     exact ⟨covariateQuantile f_X (1 - α), h𝒳,
       hf.covariateCdf_covariateQuantile ⟨by linarith, by linarith⟩, hlo, hhi⟩
 
-/-! ### 3. Erratum 2 Genuine-Carrier Counterexample -/
+/-! ### 3. Quantile-Subscript Genuine-Carrier Counterexample -/
 
 private def unifZeroOneDensity : ℝ → ℝ :=
   Set.indicator (Set.Icc (0 : ℝ) 1) (fun _ ↦ 1)
@@ -868,11 +867,11 @@ private theorem unifTail_sensitivity_gt_nine_tenths_of_one_le {x : ℝ} (hx : 1 
     mul_le_mul_of_nonneg_right hexp_rhs hq_rhs_pos.le
   linarith
 
-/-- **Counterexample witness for Erratum 2**: for the standard uniform covariate density
-$f_X = \mathbf{1}_{[0, 1]}$, $\alpha = 1/10$, $\boldsymbol{\beta} = (0, 20)^\top$, and
-$f_{\xi^*} = f_X \mathbf{1}_{[9/10, \infty)}$, the unrepaired threshold inequalities in Corollary
-3.3(ii) (`arXiv:2403.18432v1`, lines 390–393) hold even though $f_{\xi^*}$ is not locally
-$D$-optimal (as $\psi(19/20, \xi^*, 20) < \psi(9/10, \xi^*, 20)$). -/
+/-- **Counterexample witness for Corollary 3.3(ii) quantile subscript**: for the standard uniform
+covariate density $f_X = \mathbf{1}_{[0, 1]}$, $\alpha = 1/10$, $\boldsymbol{\beta} = (0, 20)^\top$,
+and $f_{\xi^*} = f_X \mathbf{1}_{[9/10, \infty)}$, the unrepaired threshold inequalities in
+Corollary 3.3(ii) (`arXiv:2403.18432v1`, lines 390–393) hold even though $f_{\xi^*}$ is not
+locally $D$-optimal (as $\psi(19/20, \xi^*, 20) < \psi(9/10, \xi^*, 20)$). -/
 theorem unrepaired_posSlope_counterexample_witness :
     let f_X : ℝ → ℝ := Set.indicator (Set.Icc (0 : ℝ) 1) (fun _ ↦ 1)
     let α : ℝ := 1 / 10
@@ -1101,10 +1100,10 @@ theorem unrepaired_posSlope_counterexample_witness :
     intro x hx
     exact unifTail_sensitivity_gt_one_tenth hx
 
-/-- **Refutation of the unrepaired Corollary 3.3 (`\label{cor:support-positiveslope}`,
-`arXiv:2403.18432v1`, lines 390–393)**: replacing $q_{1 - \alpha}$ by $q_\alpha$ in the threshold
-conditions of scenario (ii) makes the stated equivalence false on a genuine continuous covariate
-density satisfying all standing hypotheses. -/
+/-- **Refutation of the unrepaired Corollary 3.3 (`arXiv:2403.18432v1`, lines 390–393)**:
+replacing $q_{1 - \alpha}$ by $q_\alpha$ in the threshold conditions of scenario (ii) makes the
+stated equivalence false on a genuine continuous covariate density satisfying all standing
+hypotheses. -/
 theorem not_cor_support_positiveslope_unrepaired :
     ∃ (f_X : ℝ → ℝ) (α : ℝ) (β : Fin 2 → ℝ) (f_ξ_star : ℝ → ℝ),
       IsCovariateDensity f_X ∧

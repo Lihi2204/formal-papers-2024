@@ -1,5 +1,7 @@
 # `arxiv-2404.16394`: STAR-RIS-Assisted Communication Radar Coexistence
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical definitions, performance analysis, optimization theory, and formalization notes counterexamples from `arXiv:2404.16394v1`.
 
 ## Formalization Notes
@@ -37,16 +39,13 @@ This document records mathematical discrepancies observed in the compiled source
    - **Printed claim**: States that for a sufficiently large radar power budget $P_{\max}$, radar-to-UE interference becomes zero and $\gamma_k$ reaches eq. (38).
    - **Discrepancy & repair**: When $\mathbf{R}_{RSk}$ is positive definite (e.g., whenever $\tilde{\beta}_{Rk} > 0$ and $\mathbf{R}_{\mathrm{R}} > 0$), every $(\mathcal{P}4)$-feasible beamformer incurs a strictly positive interference floor bounded away from zero independently of $P_{\max}$ (`erratum_prop3_posDef_interference_floor`). Exact sufficiency and necessity conditions via nullspace intersections and rank-one Gram–Schmidt projection are proved in [`RadarBeamforming.lean`](Papers/arxiv_2404_16394/RadarBeamforming.lean) (`exists_zero_radarInterfTerm_of_nullspace`, `forall_nullspace_of_zero_radarInterfTerm`, `exists_zero_radarInterfTerm_rankOne`, `radarInterfTerm_pos_of_posDef`).
 
-8. **Armijo quadratic model amplitude penalty (`Q_\mu`, eq. (27), line 330)**
+8. **Armijo quadratic model amplitude penalty (`Q_\mu`, eq. (27), lines 341–344)**
    - **Printed claim**: Eq. (27) uses a $-(1/\mu)\|\mathbf{y}-\boldsymbol{\beta}\|_2^2$ penalty for the real amplitude step alongside $-(1/\mu)\|\mathbf{x}-\boldsymbol{\theta}\|_2^2$ for the complex phase step.
-   - **Discrepancy & modeling note**: `armijoQuadModel` in [`StarRisProjections.lean`](Papers/arxiv_2404_16394/StarRisProjections.lean) faithfully retains the printed $-(1/\mu)$ penalties, while `phase_proj_inner_ge_normSq_div` proves the sharp $1/\mu$ bound for `pgamNextPhase` (via the factor of $2$ in $2\operatorname{Re}\langle g_\theta, x-\theta\rangle$) and `amplitude_proj_inner_ge_normSq_div` proves the sharp $1/(2\mu)$ bound for `pgamNextAmplitude`. Consequently, $f_n \le Q_{\mu_n}$ is not guaranteed for real amplitude steps unless the amplitude penalty in $Q_\mu$ is halved to $-(1/(2\mu))\|\mathbf{y}-\boldsymbol{\beta}\|_2^2$ (or the amplitude step size is halved).
+   - **Discrepancy & repair**: `armijoQuadModel` in [`StarRisProjections.lean`](Papers/arxiv_2404_16394/StarRisProjections.lean) retains the printed $-(1/\mu)$ penalties, while `phase_proj_inner_ge_normSq_div` proves the sharp $1/\mu$ bound for `pgamNextPhase` (via the factor of $2$ in $2\operatorname{Re}\langle g_\theta, x-\theta\rangle$) and `amplitude_proj_inner_ge_normSq_div` proves the sharp $1/(2\mu)$ bound for `pgamNextAmplitude`. Consequently, $f_n \le Q_{\mu_n}$ fails in general under `armijoQuadModel`, allowing eq. (27)'s acceptance test to accept a PGAM step that strictly decreases a smooth concave objective (`erratum_eq27_armijo_amp_penalty_strict_decrease` in [`Counterexamples.lean`](Papers/arxiv_2404_16394/Counterexamples.lean)). Halving the amplitude penalty to $-(1/(2\mu))\|\mathbf{y}-\boldsymbol{\beta}\|_2^2$ (`armijoQuadModelRepaired`) restores both $f_n \le Q_{\mu_n}^{\mathrm{rep}}$ (`le_armijoQuadModelRepaired_pgam`), Lipschitz step-size sufficiency (`armijoQuadModelRepaired_le_of_lipschitz_grad`), and PGAM trajectory monotonicity (`monotone_pgam_armijo_repaired`).
 
-9. **MRT power normalization factor of $K$ (Section III, line 183 vs. Theorem 1, eq. (16), line 235)**
+9. **MRT power normalization factor of $K$ (Section III, line 181 vs. Theorem 1, eq. (16), line 245)**
    - **Printed claim**: Section III writes $\bar{\lambda} = K / \mathbb{E}\{\mathrm{tr}(\mathbf{F}\mathbf{F}^{\mathsf{H}})\}$ (`budgetNormFactor` in [`Defs.lean`](Papers/arxiv_2404_16394/Defs.lean)), whereas Theorem 1 eq. (16) and Appendix A eq. (45) write $\bar{\lambda} = 1 / \sum_{i=1}^K \mathrm{tr}(\mathbf{R}_{BSi})$ (`normFactor`), differing by a factor of $K$ (`budgetNormFactor_eq_mul_normFactor`).
    - **Formalization convention**: All SINR theorems in [`RadarSINR.lean`](Papers/arxiv_2404_16394/RadarSINR.lean) and [`AchievableSINR.lean`](Papers/arxiv_2404_16394/AchievableSINR.lean) are parametric in `lamBar`, covering both conventions.
-
-10. **Unnormalized `Real.sinc` convention in `sincRisCorrMatrix` (Section II.C, eq. (7), line 159)**
-    - **Convention**: `sincRisCorrMatrix` in [`Defs.lean`](Papers/arxiv_2404_16394/Defs.lean) uses Mathlib's unnormalized $\operatorname{Real.sinc}(x) = \sin(x)/x$ rather than the normalized $\sin(\pi x)/(\pi x)$ of Björnson & Sanguinetti (2020). Accordingly, `2 * ‖pos l - pos m‖ / wavelength` corresponds to $2\pi\|\mathbf{u}_l - \mathbf{u}_m\|/\lambda$ in the normalized convention (e.g., element separation $\pi/4$ at $\lambda = 1$ in [`AchievableSINR.lean`](Papers/arxiv_2404_16394/AchievableSINR.lean) and [`Counterexamples.lean`](Papers/arxiv_2404_16394/Counterexamples.lean)).
 
 ## Source & Attribution
 
@@ -60,7 +59,7 @@ This document records mathematical discrepancies observed in the compiled source
 
 ## Scope
 
-- Every theorem and lemma across `Papers/arxiv-2404.16394/` and the supporting prerequisite module `PaperLib/Probability/Moments/ProperComplexGaussian.lean` is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external axioms.
+- Every theorem and lemma across `Papers/arxiv_2404_16394/` and the supporting prerequisite module `PaperLib/Probability/Moments/ProperComplexGaussian.lean` is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external axioms.
 - Both the paper's Gaussian-equivalent effective-channel model (`gaussChannelMeasure`) and the exact cascaded-Rayleigh model (`fastFadingMeasure`, retaining the fourth-moment BS–RIS coupling terms) are formalized for Theorems 1 and 2.
 - Where the compiled `arXiv:2404.16394v1` text contains sign, indexing, normalization, or optimization-sense discrepancies, the corrected statements are proved alongside compiling counterexamples to the literal formulas; see [Formalization Notes](#formalization-notes).
 - Numerical simulation plots (Section V) and qualitative runtime remarks lie outside the formal theorem scope.

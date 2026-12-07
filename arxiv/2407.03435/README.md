@@ -1,5 +1,7 @@
 # Optimal Synchronisation to a Limit Cycle (`arXiv:2407.03435v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the finite-time optimal synchronization results of C. Ríos-Monje, C. A. Plata, D. Guéry-Odelin, and A. Prados, *Optimal synchronisation to a limit cycle* (`Chaos` 34, 103146 (2024), compiled source `RPGyP24-Chaos-v2.tex`, `arXiv:2407.03435v2`).
 
 All formal definitions and theorems reside in `namespace Papers.arxiv_2407_03435` and are proved with zero `sorry`s strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external axiom pillars or conjectures.

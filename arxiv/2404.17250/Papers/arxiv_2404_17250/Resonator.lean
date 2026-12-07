@@ -55,7 +55,7 @@ $X = \kappa \log u \log_2 u$, and analyzes the unadjusted step-weight prime sum 
 
 ## Formalization Notes
 
-- In `PNMLB.tex` (`arXiv:2404.17250v1`), equations `\eqref{rp}` and
+- In `PNMLB.tex` (`arXiv:2404.17250v1`), Eq. (3.3) and
   lines 436--443 define $r(p) = 1 - X^{\sigma_A - 1}$ for $p \le X$ and write
   $\sum_{p \le X} (\log p) p^{-\sigma_A} = (1 - \sigma_A)^{-1} X^{1 - \sigma_A} + \cdots$, omitting
   the lower-endpoint contribution $-(1 - \sigma_A)^{-1}$ from $\int_2^X t^{-\sigma_A}\,dt$. Because
@@ -69,7 +69,7 @@ $X = \kappa \log u \log_2 u$, and analyzes the unadjusted step-weight prime sum 
   and the full main term $\frac{e^A - 1}{A} \log_2 T + O(\log_3 T)$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory
 open scoped Topology
@@ -86,7 +86,7 @@ private noncomputable def resonatorPrimeFactor (X : ℝ) (p : ℕ) : ℝ :=
 /-- Completely multiplicative near-$1$-line resonator coefficient sequence supported on $X$-smooth
 positive integers: `nearOneResonatorCoeff X 0 = 0`, `nearOneResonatorCoeff X 1 = 1`, and
 `nearOneResonatorCoeff X p = 1 - p / X` for primes `p ≤ X` (`0` for primes `p > X`). -/
-noncomputable def nearOneResonatorCoeff (X : ℝ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def nearOneResonatorCoeff (X : ℝ) (n : ℕ) : ℝ :=
   if n = 0 then 0
   else ∏ p ∈ n.primeFactors,
     (if (p : ℝ) ≤ X then 1 - (p : ℝ) / X else 0) ^ (n.factorization p)
@@ -513,7 +513,7 @@ theorem exists_log_tsum_nearOneResonatorCoeff_le :
 
 /-- Complex Dirichlet-series resonator $R(t) = \sum_{n \ge 1} r(n) n^{-it}$ for the Riemann zeta
 function near the $1$-line. -/
-noncomputable def nearOneResonatorZeta (X t : ℝ) : ℂ :=
+@[expose] noncomputable def nearOneResonatorZeta (X t : ℝ) : ℂ :=
   ∑' n : ℕ, (nearOneResonatorCoeff X n : ℂ) * (n : ℂ) ^ (-(t : ℂ) * Complex.I)
 
 theorem nearOneResonatorZeta_def (X t : ℝ) :
@@ -523,6 +523,7 @@ theorem nearOneResonatorZeta_def (X t : ℝ) :
 
 /-- Complex resonator $R(\chi) = \sum_{n \ge 1} r(n) \chi(n)$ for Dirichlet $L$-functions modulo
 `q` near the $1$-line. -/
+@[expose]
 noncomputable def nearOneResonatorDirichlet {q : ℕ} (X : ℝ) (χ : DirichletCharacter ℂ q) : ℂ :=
   ∑' n : ℕ, (nearOneResonatorCoeff X n : ℂ) * χ n
 
@@ -1199,7 +1200,7 @@ theorem exists_abs_sum_prime_nearOneResonatorCoeff_sub_le
     _ = C * L₃ := by dsimp only [C]; ring
 
 /-- Unadjusted step prime weight equal to `1 - X ^ (σ - 1)` for `(p : ℝ) ≤ X` and `0` otherwise. -/
-noncomputable def paperStepResonatorPrimeWeight (X σ : ℝ) (p : ℕ) : ℝ :=
+@[expose] noncomputable def paperStepResonatorPrimeWeight (X σ : ℝ) (p : ℕ) : ℝ :=
   if (p : ℝ) ≤ X then 1 - X ^ (σ - 1) else 0
 
 theorem paperStepResonatorPrimeWeight_def (X σ : ℝ) (p : ℕ) :

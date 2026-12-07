@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ananth Balashankar, Ziteng Sun, Jonathan
    Berant, Jacob Eisenstein, Michael Collins, Adrian Hutter, Jong Lee, Chirag Nagpal, Flavien
    Prost, Aradhana Sinha, Ananda Theertha Suresh, Ahmad Beirami, "InfAlign: Inference-aware
-   language model alignment", arXiv:2412.19792 (v1), https://arxiv.org/abs/2412.19792. Original
+   language model alignment", arXiv:2412.19792 (v5), https://arxiv.org/abs/2412.19792. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,11 +27,11 @@ import Mathlib.MeasureTheory.Measure.WithDensity
 import Papers.arxiv_2412_19792.RewardCalibration
 
 /-!
-# Best-of-N and Worst-of-N Inference-Time Procedures (`arXiv:2412.19792v1`)
+# Best-of-N and Worst-of-N Inference-Time Procedures (`arXiv:2412.19792v5`)
 
 Formalizes Section 4.3 (`lem:bofn_wofn`, `thm:wr_kl_bon_won`, `ctrl_new.tex:164-226`,
 `app_proof.tex:120-138, 208-210`) of Balashankar et al., *InfAlign: Inference-aware language
-model alignment* (`arXiv:2412.19792v1`), and connects the closed-form formulas directly to the
+model alignment* (`arXiv:2412.19792v5`), and connects the closed-form formulas directly to the
 variational functionals `bonFunctional`, `wonFunctional`, and `densityKL` on the canonical `[0, 1]`
 continuous language model.
 

@@ -120,7 +120,7 @@ absorption spectroscopy.
     `relativeError_eq_zero_iff`, `relativeError_smul`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_08635
 
@@ -134,6 +134,7 @@ noncomputable section
 /-- Linear isometric equivalence reshaping a flattened pixel vector in
 `EuclideanSpace ℝ (Fin (n * n))` into an $n \times n$ pixel grid in
 `EuclideanSpace ℝ (Fin n × Fin n)` via `finProdFinEquiv.symm`. -/
+@[expose]
 def gridVecEquiv (n : ℕ) :
     EuclideanSpace ℝ (Fin (n * n)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n × Fin n) :=
   LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ finProdFinEquiv.symm
@@ -153,6 +154,7 @@ theorem gridVecEquiv_symm_apply {n : ℕ} (Z : EuclideanSpace ℝ (Fin n × Fin 
 
 /-- Clamped forward index $\min(i + 1, n - 1)$ on `Fin n`, implementing homogeneous Neumann
 boundary conditions at the upper edge $i = n - 1$. -/
+@[expose]
 def finClampSucc {n : ℕ} (i : Fin n) : Fin n := ⟨min (i.1 + 1) (n - 1), by omega⟩
 
 /-- Definitional characterization of `finClampSucc`. -/
@@ -176,6 +178,7 @@ theorem finClampSucc_of_eq_sub_one {n : ℕ} {i : Fin n} (hi : i.1 = n - 1) :
 `EuclideanSpace ℝ (Fin n × Fin n)` with homogeneous Neumann boundary differences:
 $\sum_{i, j} \sqrt{(Z_{i, j} - Z_{\min(i+1, n-1), j})^2 +
 (Z_{i, j} - Z_{i, \min(j+1, n-1)})^2}$. -/
+@[expose]
 def gridTV {n : ℕ} (Z : EuclideanSpace ℝ (Fin n × Fin n)) : ℝ :=
   ∑ p : Fin n × Fin n,
     Real.sqrt ((Z p - Z (finClampSucc p.1, p.2)) ^ 2 + (Z p - Z (p.1, finClampSucc p.2)) ^ 2)
@@ -285,6 +288,7 @@ theorem convexOn_gridTV (n : ℕ) : ConvexOn ℝ Set.univ (gridTV (n := n)) := b
 each square root:
 $\sum_{i, j} \sqrt{(Z_{i, j} - Z_{\min(i+1, n-1), j})^2 +
 (Z_{i, j} - Z_{i, \min(j+1, n-1)})^2 + \varepsilon}$. -/
+@[expose]
 def smoothedGridTV {n : ℕ} (ε : ℝ) (Z : EuclideanSpace ℝ (Fin n × Fin n)) : ℝ :=
   ∑ p : Fin n × Fin n,
     Real.sqrt ((Z p - Z (finClampSucc p.1, p.2)) ^ 2 + (Z p - Z (p.1, finClampSucc p.2)) ^ 2 + ε)
@@ -351,6 +355,7 @@ theorem differentiable_smoothedGridTV {n : ℕ} {ε : ℝ} (hε : 0 < ε) :
 /-- Tikhonov neighborhood smoothness prior on an $n \times n$ grid associated with a surrounding
 pixel-neighborhood map `nbrs : Fin n × Fin n → Finset (Fin n × Fin n)`:
 $\sum_{p} \left(Z_p - |N(p)|^{-1} \sum_{q \in N(p)} (Z_q - Z_p)\right)^2$. -/
+@[expose]
 def gridTikhonov {n : ℕ} (nbrs : Fin n × Fin n → Finset (Fin n × Fin n))
     (Z : EuclideanSpace ℝ (Fin n × Fin n)) : ℝ :=
   ∑ p : Fin n × Fin n, (Z p - ((nbrs p).card : ℝ)⁻¹ * ∑ q ∈ nbrs p, (Z q - Z p)) ^ 2
@@ -393,6 +398,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 
 /-- Normalized negative gradient direction $-\|\nabla \varphi(z)\|^{-1} \nabla \varphi(z)$ on a
 real Hilbert space $E$, evaluating to $0$ when $\nabla \varphi(z) = 0$. -/
+@[expose]
 def unitNegGrad (φ : E → ℝ) (z : E) : E := -(‖gradient φ z‖⁻¹ • gradient φ z)
 
 /-- Definitional characterization of `unitNegGrad`. -/
@@ -463,6 +469,7 @@ theorem exists_supBacktrack_le {φ : E → ℝ} {z : E} {η γ : ℝ}
 /-- Least backtracking count $m \in \mathbb{N}$ satisfying the target non-increase condition
 $\varphi(z + (\eta \gamma^m)\, \mathrm{unitNegGrad}\,\varphi\,z) \le \varphi(z)$ (defaulting to $0$
 via `sInf ∅ = 0` on `ℕ` if no such $m$ exists). -/
+@[expose]
 def supBacktrackCount (φ : E → ℝ) (η γ : ℝ) (z : E) : ℕ :=
   sInf {m : ℕ | φ (z + (η * γ ^ m) • unitNegGrad φ z) ≤ φ z}
 
@@ -497,6 +504,7 @@ theorem supBacktrackCount_of_gradient_eq_zero {φ : E → ℝ} {z : E} (η γ : 
 /-- Accepted superiorization step length
 $\eta \gamma^{\mathrm{supBacktrackCount}(\varphi, \eta, \gamma, z)}$ upon termination of the
 backtracking loop at $z$. -/
+@[expose]
 def supAcceptedEta (φ : E → ℝ) (η γ : ℝ) (z : E) : ℝ := η * γ ^ supBacktrackCount φ η γ z
 
 /-- Definitional characterization of `supAcceptedEta`. -/
@@ -524,6 +532,7 @@ theorem supAcceptedEta_le {φ : E → ℝ} {η γ : ℝ} (hη : 0 ≤ η) (hγ�
 
 /-- Superiorization perturbation $z \mapsto z + \eta_{\mathrm{acc}} v$ along the normalized negative
 gradient `unitNegGrad φ z` with accepted step length `supAcceptedEta φ η γ z`. -/
+@[expose]
 def supPerturb (φ : E → ℝ) (η γ : ℝ) (z : E) : E :=
   z + supAcceptedEta φ η γ z • unitNegGrad φ z
 
@@ -609,6 +618,7 @@ variable {M W : ℕ}
 /-- Single inner $x$-step of SUP-DPA at equation index $q \in \mathrm{Fin}\,W$, updating the pair
 $(x, \eta_x)$ by applying `supPerturb φX ηX γ` followed by `dpaXInnerStep βTilde a t lamX q` and
 carrying forward the accepted step length `supAcceptedEta φX ηX γ x`. -/
+@[expose]
 def supDpaXInner (γ : ℝ) (q : Fin W) (s : EuclideanSpace ℝ (Fin M) × ℝ) :
     EuclideanSpace ℝ (Fin M) × ℝ :=
   (dpaXInnerStep βTilde a t lamX q (supPerturb φX s.2 γ s.1), supAcceptedEta φX s.2 γ s.1)
@@ -630,6 +640,7 @@ theorem supDpaXInner_snd (γ : ℝ) (q : Fin W) (s : EuclideanSpace ℝ (Fin M) 
 
 /-- Full sequential inner $x$-sweep of SUP-DPA over $q = 0, \dots, W - 1$, returning
 $(x^{\ell + 1}, \eta_x')$. -/
+@[expose]
 def supDpaXSweep (γ : ℝ) (s : EuclideanSpace ℝ (Fin M) × ℝ) : EuclideanSpace ℝ (Fin M) × ℝ :=
   Fin.foldl W (fun acc q ↦ supDpaXInner βTilde a t lamX φX γ q acc) s
 
@@ -660,6 +671,7 @@ variable {M W : ℕ}
 
 /-- Single inner $y$-step of SUP-DPA at equation index $q \in \mathrm{Fin}\,W$ given $x^{\ell + 1}$,
 updating $(y, \eta_y)$ via `supPerturb φY ηY γ` followed by `dpaYInnerStep β xNext a lamY q`. -/
+@[expose]
 def supDpaYInner (γ : ℝ) (q : Fin W) (s : EuclideanSpace ℝ (Fin M) × ℝ) :
     EuclideanSpace ℝ (Fin M) × ℝ :=
   (dpaYInnerStep β xNext a lamY q (supPerturb φY s.2 γ s.1), supAcceptedEta φY s.2 γ s.1)
@@ -681,6 +693,7 @@ theorem supDpaYInner_snd (γ : ℝ) (q : Fin W) (s : EuclideanSpace ℝ (Fin M) 
 
 /-- Full sequential inner $y$-sweep of SUP-DPA over $q = 0, \dots, W - 1$ given $x^{\ell + 1}$,
 returning $(y^{\ell + 1}, \eta_y')$. -/
+@[expose]
 def supDpaYSweep (γ : ℝ) (s : EuclideanSpace ℝ (Fin M) × ℝ) : EuclideanSpace ℝ (Fin M) × ℝ :=
   Fin.foldl W (fun acc q ↦ supDpaYInner β xNext a lamY φY γ q acc) s
 
@@ -713,6 +726,7 @@ variable {M W : ℕ}
 /-- One full outer iteration of SUP-DPA updating the joint state
 $((x^\ell, y^\ell), (\eta_x^\ell, \eta_y^\ell))$ to
 $((x^{\ell + 1}, y^{\ell + 1}), (\eta_x^{\ell + 1}, \eta_y^{\ell + 1}))$. -/
+@[expose]
 def supDpaStep (γ : ℝ)
     (s : (EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M)) × (ℝ × ℝ)) :
     (EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M)) × (ℝ × ℝ) :=
@@ -744,6 +758,7 @@ theorem supDpaStep_snd (γ : ℝ)
 
 /-- Sequence of outer states $((x^\ell, y^\ell), (\eta_x^\ell, \eta_y^\ell))_{\ell \in \mathbb{N}}$
 generated by SUP-DPA starting from $s_0 = ((x^0, y^0), (\eta_x^0, \eta_y^0))$. -/
+@[expose]
 def supDpaIter (γ : ℝ)
     (s₀ : (EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M)) × (ℝ × ℝ)) :
     ℕ → (EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M)) × (ℝ × ℝ)
@@ -813,6 +828,7 @@ end SupDpaOuter
 /-- Multiplicative absorbance measurement noise model $b_{\mathrm{mes}} = b_{\mathrm{ori}}
 (1 + \mathrm{randVal} \cdot u)$ for noise level $u \in \mathbb{R}$ and random perturbation sample
 $\mathrm{randVal} \in \mathbb{R}$. -/
+@[expose]
 def noisyAbsorbance (bOri randVal u : ℝ) : ℝ := bOri * (1 + randVal * u)
 
 /-- Definitional characterization of `noisyAbsorbance`. -/
@@ -835,6 +851,7 @@ theorem abs_noisyAbsorbance_sub_le {bOri randVal u : ℝ} (hrand : |randVal| ≤
 
 /-- Summed norm residual $\sum_{k=1}^W \|b^k - \beta_k(x, y)\|$ used as the algorithmic stopping
 criterion for DPA and SUP-DPA. -/
+@[expose]
 def stoppingResidual {M W : ℕ}
     (β : Fin W → EuclideanSpace ℝ (Fin M) × EuclideanSpace ℝ (Fin M) → EuclideanSpace ℝ (Fin M))
     (b : Fin W → EuclideanSpace ℝ (Fin M)) (x y : EuclideanSpace ℝ (Fin M)) : ℝ :=
@@ -866,6 +883,7 @@ theorem stoppingResidual_eq_zero_iff {M W : ℕ}
 
 /-- Relative Euclidean reconstruction error $\|x_{\mathrm{rec}} - x_{\mathrm{act}}\|_2 /
 \|x_{\mathrm{act}}\|_2$ on `EuclideanSpace ℝ (Fin M)`. -/
+@[expose]
 def relativeError {M : ℕ} (xRec xAct : EuclideanSpace ℝ (Fin M)) : ℝ := ‖xRec - xAct‖ / ‖xAct‖
 
 /-- Definitional characterization of `relativeError`. -/

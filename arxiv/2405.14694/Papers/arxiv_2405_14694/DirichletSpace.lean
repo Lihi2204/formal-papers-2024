@@ -52,7 +52,7 @@ of Joshi and Sholapurkar (`arXiv:2405.14694`).
     `dirichletPointKernel`, `inner_dirichletPointKernel`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -502,7 +502,7 @@ section DirichletMeasureSpace
 /-- A Hardy function `f : TauCeti.HardySpace` belongs to the weighted Dirichlet space `D(μ)` if
 it has finite local Dirichlet integral `μ`-a.e. and `ζ ↦ ‖dirichletQuotient ζ f‖^2` is
 `μ`-integrable. -/
-def IsInDirichletSpace (μ : MeasureTheory.Measure ℂ) (f : TauCeti.HardySpace) : Prop :=
+@[expose] def IsInDirichletSpace (μ : MeasureTheory.Measure ℂ) (f : TauCeti.HardySpace) : Prop :=
   (∀ᵐ ζ ∂μ, HasLocalDirichlet ζ f) ∧
     MeasureTheory.Integrable (fun ζ ↦ ‖dirichletQuotient ζ f‖ ^ 2) μ
 
@@ -617,7 +617,7 @@ lemma isInDirichletSpace_nsmul {μ : MeasureTheory.Measure ℂ}
     exact isInDirichletSpace_add hμ ih hf
 
 /-- Additive commutative group structure on `DirichletMeasureSpace μ hμ`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def dirichletAddCommGroup {μ : MeasureTheory.Measure ℂ}
     (hμ : μ (Metric.closedBall (0 : ℂ) 1)ᶜ = 0) :
     AddCommGroup (DirichletMeasureSpace μ hμ) :=
@@ -647,7 +647,7 @@ def dirichletAddCommGroup {μ : MeasureTheory.Measure ℂ}
     rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 /-- `ℂ`-module structure on `DirichletMeasureSpace μ hμ`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def dirichletModule {μ : MeasureTheory.Measure ℂ}
     (hμ : μ (Metric.closedBall (0 : ℂ) 1)ᶜ = 0) :
     let _ := dirichletAddCommGroup hμ
@@ -675,7 +675,8 @@ lemma coeFn_dirichletQuotientLp {μ : MeasureTheory.Measure ℂ}
     (hμ : μ (Metric.closedBall (0 : ℂ) 1)ᶜ = 0)
     (f : DirichletMeasureSpace μ hμ) :
     (dirichletQuotientLp hμ f : ℂ → TauCeti.HardySpace) =ᵐ[μ] fun ζ ↦ dirichletQuotient ζ f.1 :=
-  MemLp.coeFn_toLp _
+  MemLp.coeFn_toLp
+    ((memLp_two_iff_integrable_sq_norm (aestronglyMeasurable_dirichletQuotient hμ f.2.1)).mpr f.2.2)
 
 /-- Ambient `L^2`-product Hilbert space `H^2(𝕋) × L^2(μ; H^2(𝕋))` used to equip `D(μ)` with its
 inner product. -/
@@ -715,7 +716,7 @@ lemma toEmbedLinear_injective {μ : MeasureTheory.Measure ℂ}
   exact DirichletMeasureSpace.ext (congrArg (fun p : DirichletEmbed μ ↦ (WithLp.ofLp p).1) h)
 
 /-- Inner product space core on `DirichletMeasureSpace μ hμ` induced by `toEmbedLinear`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def dirichletCore {μ : MeasureTheory.Measure ℂ}
     (hμ : μ (Metric.closedBall (0 : ℂ) 1)ᶜ = 0) :
     InnerProductSpace.Core ℂ (DirichletMeasureSpace μ hμ) where
@@ -849,7 +850,7 @@ variable {μ : MeasureTheory.Measure ℂ} [MeasureTheory.IsFiniteMeasure μ]
   (hμ : μ (Metric.closedBall (0 : ℂ) 1)ᶜ = 0)
 
 /-- Canonical continuous embedding `D(μ) →L[ℂ] H²`. -/
-def dirichletCoeHardy : DirichletMeasureSpace μ hμ →L[ℂ] TauCeti.HardySpace :=
+@[expose] def dirichletCoeHardy : DirichletMeasureSpace μ hμ →L[ℂ] TauCeti.HardySpace :=
   LinearMap.mkContinuous
     ({ toFun := fun f ↦ f.1
        map_add' := fun _ _ ↦ rfl
@@ -899,7 +900,7 @@ theorem norm_dirichletMeasureSpace_sq (f : DirichletMeasureSpace μ hμ) :
   simp
 
 /-- The monomial `z^n` in `D(μ)`. -/
-def dirichletMonomial (n : ℕ) : DirichletMeasureSpace μ hμ :=
+@[expose] def dirichletMonomial (n : ℕ) : DirichletMeasureSpace μ hμ :=
   ⟨TauCeti.hardyBasis n,
     ⟨Eventually.of_forall (fun ζ ↦ hasLocalDirichlet_hardyBasis ζ n),
       (integrable_const ((n : ℝ) ^ 2)).mono'
@@ -926,7 +927,7 @@ theorem coe_dirichletMonomial (n : ℕ) :
   rfl
 
 /-- The Szegő reproducing kernel `k_w` as an element of `D(μ)` for `w ∈ Metric.ball (0 : ℂ) 1`. -/
-def dirichletReproducingKernel (w : Metric.ball (0 : ℂ) 1) : DirichletMeasureSpace μ hμ :=
+@[expose] def dirichletReproducingKernel (w : Metric.ball (0 : ℂ) 1) : DirichletMeasureSpace μ hμ :=
   ⟨TauCeti.HardySpace.reproducingKernel w, by
     have hae : ∀ᵐ ζ ∂μ, HasLocalDirichlet ζ (TauCeti.HardySpace.reproducingKernel w) :=
       (ae_iff.mpr hμ).mono fun ζ hζ ↦ hasLocalDirichlet_reproducingKernel w hζ
@@ -1024,7 +1025,7 @@ lemma norm_dirichletEval_le_of_mem_ball_or_atom {ζ : ℂ}
 
 /-- Bounded point evaluation `f ↦ dirichletEval ζ f` on `D(μ)` at interior points `ζ ∈ ball 0 1`
 or atoms `μ {ζ} ≠ 0`. -/
-def dirichletEvalCLM (ζ : ℂ) (hζ : ζ ∈ Metric.ball (0 : ℂ) 1 ∨ μ {ζ} ≠ 0) :
+@[expose] def dirichletEvalCLM (ζ : ℂ) (hζ : ζ ∈ Metric.ball (0 : ℂ) 1 ∨ μ {ζ} ≠ 0) :
     DirichletMeasureSpace μ hμ →L[ℂ] ℂ :=
   have hζcb : ζ ∈ Metric.closedBall (0 : ℂ) 1 := by
     rcases hζ with hb | ha
@@ -1062,7 +1063,8 @@ def dirichletPointKernel (ζ : ℂ) (hζ : ζ ∈ Metric.ball (0 : ℂ) 1 ∨ μ
 theorem inner_dirichletPointKernel (ζ : ℂ) (hζ : ζ ∈ Metric.ball (0 : ℂ) 1 ∨ μ {ζ} ≠ 0)
     (f : DirichletMeasureSpace μ hμ) :
     ⟪dirichletPointKernel hμ ζ hζ, f⟫_ℂ = dirichletEval ζ f.1 := by
-  simp [dirichletPointKernel]
+  rw [dirichletPointKernel, InnerProductSpace.toDual_symm_apply]
+  exact dirichletEvalCLM_apply hμ ζ hζ f
 
 end Operations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petr Blaschke, "Coval description of the
-   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v1),
+   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v3),
    https://arxiv.org/abs/2410.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ $\Lambda_k(A)$) for every $k \in \mathbb{N}$ and $A \in M_n(\mathbb{C})$.
 
 ## Source correspondence
 
-- `covalnumrange3rev.tex` §5 (`arXiv:2410.03744v1`, L2103–2105): convexity of $\Lambda_k(A)$
+- `covalnumrange3rev.tex` §5 (`arXiv:2410.03744v3`, L2103–2105): convexity of $\Lambda_k(A)$
   via affine reduction to $0, 1 \in \Lambda_k(A)$, CARE solver (`exists_care_solution`), and
   compactness of the Stiefel manifold $\{W : W^* W = I_k\}$.
 -/

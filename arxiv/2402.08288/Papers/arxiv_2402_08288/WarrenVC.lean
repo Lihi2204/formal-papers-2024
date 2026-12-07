@@ -54,7 +54,7 @@ Formalization of Lemma 4.7 (`main.tex:988-994`) of Pedro Abdalla and Shahar Mend
   dimension at most `⌊2 * k * log_2 (4 * e * ℓ)⌋₊` (and at most `9 * k` for `ℓ = 2`).
 -/
 
-@[expose] public section
+public section
 
 open PaperLib
 open Set Filter Topology Real MvPolynomial ProbabilityTheory

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clotilde Djuikem, Julien Arino,
-   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v1),
+   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v2),
    https://arxiv.org/abs/2405.20264, DOI: https://doi.org/10.1007/s11538-025-01469-3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.Tactic.Positivity
 
 /-!
-# Core Model Definitions for Multi-Species Multi-Pathogen SLIR (`arXiv:2405.20264v1`)
+# Core Model Definitions for Multi-Species Multi-Pathogen SLIR (`arXiv:2405.20264v2`)
 
 This module defines the shared index types, parameter bundle, deterministic SLIR ODE system `(1)`,
 invariant domain `Ω`, disease-free equilibrium `(3)`, next-generation matrices `G`, `W`, `W⁻¹`,
@@ -27,7 +27,7 @@ transition rates (Table 1), and multitype branching process approximation (MBPA)
 and generating functions (Section 2.5) for:
 
   Clotilde Djuikem & Julien Arino, "Transmission of multiple pathogens across species",
-  `arXiv:2405.20264v1`, DOI `10.1007/s11538-025-01469-3`.
+  `arXiv:2405.20264v2`, DOI `10.1007/s11538-025-01469-3`.
 
 All declarations live in `namespace Papers.arxiv_2405_20264`. Only tiny index/parameter types are
 marked `@[expose]`; function, matrix, PMF, and vector-field definitions live in a plain

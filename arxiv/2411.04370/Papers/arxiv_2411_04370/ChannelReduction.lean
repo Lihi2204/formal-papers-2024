@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Bruno Clerckx, "Non-Reciprocal
    Beyond Diagonal RIS: Multiport Network Models and Performance Benefits in Full-Duplex
-   Systems", arXiv:2411.04370 (v1), https://arxiv.org/abs/2411.04370v1. Original paper copyright
+   Systems", arXiv:2411.04370 (v2), https://arxiv.org/abs/2411.04370v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
-# Channel Reduction, Structural Scattering, and Case-Study Rate Model (`arXiv:2411.04370v1`)
+# Channel Reduction, Structural Scattering, and Case-Study Rate Model (`arXiv:2411.04370v2`)
 
 This module formalizes Sections III.B and IV.A (and the Section IV.B power upper-bound definitions)
 of Hongyu Li and Bruno Clerckx, *Non-Reciprocal Beyond Diagonal RIS: Multiport Network Models and
-Performance Benefits in Full-Duplex Systems* (`arXiv:2411.04370v1`):
+Performance Benefits in Full-Duplex Systems* (`arXiv:2411.04370v2`):
 
 1. **Assumptions 1–3 & Result 1**: matched-port zero reflection (`matchedImpedance_scattering`),
    unilateral/no-mutual-coupling full-duplex impedance (`fullDuplexZTR`, `simplifiedImpedance`),

@@ -17,7 +17,7 @@ public import Papers.arxiv_2410_23358.SimplyLacedSupernovaEnum
 # Corollary 10 and Table 3: Simply-Laced Supernova Enumeration (§4)
 
 This module proves Corollary 10 and Table 3 (`counting.tex:1260–1323`) of Philip Boalch,
-*Counting the fission trees and nonabelian Hodge graphs* (`arXiv:2410.23358v1`):
+*Counting the fission trees and nonabelian Hodge graphs* (`arXiv:2410.23358v3`):
 
 1. **Star-shaped preservation (`isStarShapedTree_supernovaGraphOfEquipped_iff`)**: for any
    realized slope-$2$ simply-laced equipped fission graph $E$, its supernova graph has star-shaped

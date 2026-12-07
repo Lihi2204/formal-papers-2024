@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qian Zhang, Mingjie Shao, Tong Zhang,
    Gaojie Chen, Ju Liu, P. C. Ching, "An Efficient Sum-Rate Maximization Algorithm for Fluid
-   Antenna-Assisted ISAC System", arXiv:2405.06516 (v1), https://arxiv.org/abs/2405.06516.
+   Antenna-Assisted ISAC System", arXiv:2405.06516 (v3), https://arxiv.org/abs/2405.06516.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -33,42 +33,44 @@ import Mathlib.Tactic.Ring
 Formalization of Section III-B from
 Qian Zhang, Mingjie Shao, Tong Zhang, Gaojie Chen, Ju Liu, and P. C. Ching,
 *An Efficient Sum-Rate Maximization Algorithm for Fluid Antenna-Assisted ISAC System*,
-`arXiv:2405.06516v1`.
+`arXiv:2405.06516v3`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2405.06516».epgAlpha` and `Papers.«arxiv-2405.06516».epgZeta`: Nesterov-type
-  extrapolation parameter sequence $\alpha_{i+1} = \frac{1 + \sqrt{1 + 4\alpha_i^2}}{2}$ and
-  $\zeta_{i+1} = \frac{\alpha_{i+1} - 1}{\alpha_{i+1}} \in [0, 1)$.
-- `Papers.«arxiv-2405.06516».realTrigF`, `Papers.«arxiv-2405.06516».realTrigH`,
-  `Papers.«arxiv-2405.06516».imagTrigH`,
-  `Papers.«arxiv-2405.06516».normSq_inner_steeringVec_eq_realTrigF`,
-  `Papers.«arxiv-2405.06516».re_inner_steeringVec_eq_realTrigH`,
-  `Papers.«arxiv-2405.06516».hasDerivAt_realTrigH_coord`,
-  `Papers.«arxiv-2405.06516».hasDerivAt_realTrigF_coord`,
-  `Papers.«arxiv-2405.06516».wmmseQuadPart`,
-  `Papers.«arxiv-2405.06516».epgGradWmmse`, and
-  `Papers.«arxiv-2405.06516».hasDerivAt_wmmseQuadPart_coord`: real trigonometric representation
+- `Papers.arxiv_2405_06516.epgAlpha` and `Papers.arxiv_2405_06516.epgZeta`: Nesterov-type
+  extrapolation parameter sequence (`epgAlpha k` corresponds to the paper's 1-based
+  $\alpha_{k+1}$, and `epgZeta k` corresponds to $\zeta_{k+2} = (\alpha_{k+2} - 1)/\alpha_{k+2}
+  \in [0, 1)$).
+- `Papers.arxiv_2405_06516.realTrigF`, `Papers.arxiv_2405_06516.realTrigH`,
+  `Papers.arxiv_2405_06516.imagTrigH`,
+  `Papers.arxiv_2405_06516.normSq_inner_steeringVec_eq_realTrigF`,
+  `Papers.arxiv_2405_06516.re_inner_steeringVec_eq_realTrigH`,
+  `Papers.arxiv_2405_06516.hasDerivAt_realTrigH_coord`,
+  `Papers.arxiv_2405_06516.hasDerivAt_realTrigF_coord`,
+  `Papers.arxiv_2405_06516.wmmseQuadPart`,
+  `Papers.arxiv_2405_06516.epgGradWmmse`, and
+  `Papers.arxiv_2405_06516.hasDerivAt_wmmseQuadPart_coord`: real trigonometric representation
   of $|\mathbf{a}^{\mathrm{H}}(\mathbf{t}, \theta_k)\mathbf{w}_i|^2$ and
   $\mathbf{a}^{\mathrm{H}}(\mathbf{t}, \theta_k)\mathbf{w}_k$ and exact coordinate partial
   derivatives of the WMMSE objective with respect to $\mathbf{t}$.
-- `Papers.«arxiv-2405.06516».cos_ge_quadratic_minorizer`: second-order cosine lower bound
+- `Papers.arxiv_2405_06516.cos_ge_quadratic_minorizer`: second-order cosine lower bound
   $\cos x \ge \cos x_0 - \sin x_0 (x - x_0) - \frac{1}{2}(x - x_0)^2$.
-- `Papers.«arxiv-2405.06516».probingMinorizerMat`, `Papers.«arxiv-2405.06516».probingMinorizerVec`,
-  `Papers.«arxiv-2405.06516».probingMinorizerConst`, and
-  `Papers.«arxiv-2405.06516».probingMinorizer`: global concave quadratic minorizer
+- `Papers.arxiv_2405_06516.probingMinorizerMat`, `Papers.arxiv_2405_06516.probingMinorizerVec`,
+  `Papers.arxiv_2405_06516.probingMinorizerConst`, and
+  `Papers.arxiv_2405_06516.probingMinorizer`: global concave quadratic minorizer
   $g(\mathbf{t} \mid \tilde{\mathbf{t}}) = \mathbf{t}^{\mathrm{T}} \mathbf{D} \mathbf{t} -
   2\mathbf{d}^{\mathrm{T}} \mathbf{t} + c$ (Eq. (14)).
-- `Papers.«arxiv-2405.06516».probingPower_ge_probingMinorizer`,
-  `Papers.«arxiv-2405.06516».probingMinorizer_self_eq`,
-  `Papers.«arxiv-2405.06516».probingMinorizerMat_negSemidef`,
-  `Papers.«arxiv-2405.06516».convex_qcqpFeasibleSet`,
-  `Papers.«arxiv-2405.06516».projQcqpFeasibleSet`, and
-  `Papers.«arxiv-2405.06516».epgStep`: global minorization, tightness at
+- `Papers.arxiv_2405_06516.probingPower_ge_probingMinorizer`,
+  `Papers.arxiv_2405_06516.probingMinorizer_self_eq`,
+  `Papers.arxiv_2405_06516.probingMinorizerMat_negSemidef`,
+  `Papers.arxiv_2405_06516.convex_qcqpFeasibleSet`,
+  `Papers.arxiv_2405_06516.projQcqpFeasibleSet`,
+  `Papers.arxiv_2405_06516.epgStep`, and
+  `Papers.arxiv_2405_06516.epgStep_fst_mem`: global minorization, tightness at
   $\mathbf{t} = \tilde{\mathbf{t}}$, negative semidefiniteness $\mathbf{D} \preceq 0$,
   convexity and closedness of the QCQP feasible set $\mathcal{C}_q \cap \mathcal{C}_{\mathsf{FR}}
   \cap \mathcal{C}_{\mathsf{AC}}$ (Eq. (15)), Euclidean projection onto it, and the EPG update
-  (Eqs. (12)–(13)).
+  with feasibility preservation (Eqs. (12)–(15)).
 
 ## Source correspondence
 
@@ -82,10 +84,11 @@ Qian Zhang, Mingjie Shao, Tong Zhang, Gaojie Chen, Ju Liu, and P. C. Ching,
 
 ## Formalization notes
 
-- `CL2024_FA.tex:295`: the prose initializes $\alpha_1 = 0$ while evaluating
-  $\zeta_{i+1} = \frac{\alpha_{i+1} - 1}{\alpha_{i+1}}$, so we index from $\alpha_0 = 0$
-  (`epgAlpha 0 = 0`, `epgAlpha 1 = 1`, `epgZeta 0 = 0`) avoiding division by zero at the initial
-  step.
+- `CL2024_FA.tex:295`: the prose initializes $\alpha_1 = 0$ (1-based) while evaluating
+  $\zeta_{i+1} = \frac{\alpha_{i+1} - 1}{\alpha_{i+1}}$ for $i \ge 1$; we shift indices by $1$
+  onto $\mathbb{N}$ (`epgAlpha k` $= \alpha_{k+1}$, `epgZeta k` $= \zeta_{k+2}$), giving
+  `epgAlpha 0 = 0`, `epgAlpha 1 = 1`, `epgZeta 0 = 0`, and $\alpha_{k+2} \ge 1 > 0$ for all
+  $k \in \mathbb{N}$.
 - `CL2024_FA.tex:317-318`: expanding $\mathscr{R}\{\mathbf{b}_k(\mathbf{t})^{\mathrm{H}}
   \mathbf{w}_k\} = \rho_k \mathscr{R}\{u_k^* \delta_k^* \mathbf{a}^{\mathrm{H}}(\mathbf{t},
   \theta_k) \mathbf{w}_k\}$ gives an imaginary-part derivative term when
@@ -99,15 +102,32 @@ namespace Papers.arxiv_2405_06516
 
 open scoped ComplexConjugate Matrix
 
-/-- Nesterov-type inertial sequence $\alpha_0 = 0$,
-$\alpha_{i+1} = \frac{1 + \sqrt{1 + 4\alpha_i^2}}{2}$ (`CL2024_FA.tex:295`). -/
+/-- Nesterov-type inertial sequence shifted to 0-based `ℕ` (`epgAlpha k` $= \alpha_{k+1}$ in
+`CL2024_FA.tex:295`): `epgAlpha 0 = 0`,
+`epgAlpha (k + 1) = (1 + √(1 + 4 * epgAlpha k ^ 2)) / 2`. -/
 @[expose] noncomputable def epgAlpha : ℕ → ℝ
   | 0 => 0
   | i + 1 => (1 + Real.sqrt (1 + 4 * epgAlpha i ^ 2)) / 2
 
-/-- EPG extrapolation parameter $\zeta_{i+1} = \frac{\alpha_{i+1} - 1}{\alpha_{i+1}}$. -/
+/-- EPG extrapolation parameter `epgZeta k` $= \zeta_{k+2} = \frac{\alpha_{k+2} - 1}{\alpha_{k+2}}$
+(`CL2024_FA.tex:295`). -/
 @[expose] noncomputable def epgZeta (i : ℕ) : ℝ :=
   (epgAlpha (i + 1) - 1) / epgAlpha (i + 1)
+
+/-- Initial inertial value `epgAlpha 0 = 0` (corresponding to $\alpha_1 = 0$ in
+`CL2024_FA.tex:295`). -/
+theorem epgAlpha_zero : epgAlpha 0 = 0 := rfl
+
+/-- First positive inertial value `epgAlpha 1 = 1` (corresponding to $\alpha_2 = 1$). -/
+theorem epgAlpha_one : epgAlpha 1 = 1 := by
+  dsimp [epgAlpha]
+  norm_num
+
+/-- Initial extrapolation parameter `epgZeta 0 = 0` (corresponding to $\zeta_2 = 0$). -/
+theorem epgZeta_zero : epgZeta 0 = 0 := by
+  dsimp [epgZeta]
+  rw [epgAlpha_one]
+  norm_num
 
 /-- For every $i \ge 1$, $\alpha_i \ge 1$ and $\alpha_i > 0$. -/
 theorem one_le_epgAlpha_succ (i : ℕ) : 1 ≤ epgAlpha (i + 1) := by
@@ -1094,6 +1114,17 @@ $$\mathcal{F}_{\mathbf{t}}(\mathbf{t}) = \sum_{k=1}^K \left[ \rho_k |u_k|^2 |\de
       2 * (rho k * (star (u k) * star (delta k) *
         inner ℂ (steeringVec lam (thetaU k) t) (w k)).re))
 
+/-- Definitional equation for `wmmseQuadPart`. -/
+theorem wmmseQuadPart_def {M K : ℕ} (lam : ℝ) (thetaU : Fin K → ℝ)
+    (delta : Fin K → ℂ) (w : Fin K → EuclideanSpace ℂ (Fin M))
+    (u : Fin K → ℂ) (rho : Fin K → ℝ) (t : Fin M → ℝ) :
+    wmmseQuadPart lam thetaU delta w u rho t =
+      ∑ k : Fin K,
+        (rho k * Complex.normSq (u k) * Complex.normSq (delta k) *
+            (∑ i : Fin K, realTrigF lam (thetaU k) (w i) t) -
+          2 * (rho k * (star (u k) * star (delta k) *
+            inner ℂ (steeringVec lam (thetaU k) t) (w k)).re)) := rfl
+
 /-- Exact $m$-th coordinate gradient of $\mathcal{F}_{\mathbf{t}}(\mathbf{t})$
 (`CL2024_FA.tex:314-320`, generalized to arbitrary complex $\delta_k, u_k$). -/
 @[expose] noncomputable def epgGradWmmse {M K : ℕ} (lam : ℝ) (thetaU : Fin K → ℝ)
@@ -1323,5 +1354,56 @@ $$\mathbf{t}^{i+1} = \Pi_{\mathcal{C}_q \cap \mathcal{C}_{\mathsf{FR}} \cap
   let zeta := epgZeta i
   let zNext : Fin M → ℝ := fun m ↦ tNext m + zeta * (tNext m - tCurr m)
   (tNext, zNext)
+
+/-- Any primal-feasible pair $(\mathbf{w}, \mathbf{t})$ satisfying
+$\mathbf{w} \in \mathcal{C}_t$ and $\mathbf{t} \in \mathcal{C}_{\mathsf{FR}} \cap
+\mathcal{C}_{\mathsf{AC}}$ witnesses non-emptiness of the QCQP surrogate feasible set
+$\mathcal{C}_q \cap \mathcal{C}_{\mathsf{FR}} \cap \mathcal{C}_{\mathsf{AC}}$
+anchored at $\tilde{\mathbf{t}} = \mathbf{t}$. -/
+theorem qcqpFeasibleSet_nonempty_of_feasible {M K : ℕ} {lam theta P_t D D0 : ℝ}
+    {w : Fin K → EuclideanSpace ℂ (Fin M)} {t : Fin M → ℝ}
+    (hprobe : w ∈ probingSet lam theta P_t t) (hapv : t ∈ apvFeasibleSet D D0) :
+    (surrogateProbingSet lam theta P_t w t ∩ apvFeasibleSet D D0).Nonempty := by
+  refine ⟨t, ?_, hapv⟩
+  dsimp [surrogateProbingSet]
+  rw [probingMinorizer_self_eq]
+  exact hprobe
+
+/-- Feasibility preservation of the EPG update (`CL2024_FA.tex:289`, `352-361`):
+whenever $(\mathbf{w}, \mathbf{t}^i)$ is feasible ($\mathbf{w} \in \mathcal{C}_{t^i}$ and
+$\mathbf{t}^i \in \mathcal{C}_{\mathsf{FR}} \cap \mathcal{C}_{\mathsf{AC}}$), the projected
+iterate $\mathbf{t}^{i+1} = (\mathrm{epgStep} \dots).1$ belongs to
+$\mathcal{C}_q \cap \mathcal{C}_{\mathsf{FR}} \cap \mathcal{C}_{\mathsf{AC}}$ and hence
+satisfies both $\mathbf{t}^{i+1} \in \mathcal{C}_{\mathsf{FR}} \cap \mathcal{C}_{\mathsf{AC}}$
+and the original non-convex probing constraint $\mathbf{w} \in \mathcal{C}_{t^{i+1}}$. -/
+theorem epgStep_fst_mem {M K : ℕ} (lam theta P_t D D0 : ℝ)
+    (thetaU : Fin K → ℝ) (delta : Fin K → ℂ)
+    (w : Fin K → EuclideanSpace ℂ (Fin M)) (u : Fin K → ℂ) (rho : Fin K → ℝ)
+    (eta : ℝ) (i : ℕ) {tCurr : Fin M → ℝ} (zCurr : Fin M → ℝ)
+    (hprobe : w ∈ probingSet lam theta P_t tCurr) (hapv : tCurr ∈ apvFeasibleSet D D0) :
+    let tNext := (epgStep lam theta P_t D D0 thetaU delta w u rho eta i tCurr zCurr).1
+    tNext ∈ surrogateProbingSet lam theta P_t w tCurr ∩ apvFeasibleSet D D0 ∧
+      w ∈ probingSet lam theta P_t tNext := by
+  intro tNext
+  have hne := qcqpFeasibleSet_nonempty_of_feasible hprobe hapv
+  have hspec := (projQcqpFeasibleSet_spec lam theta P_t D D0 w tCurr
+    (fun m ↦ zCurr m - eta * epgGradWmmse lam thetaU delta w u rho zCurr m) hne).1
+  refine ⟨hspec, ?_⟩
+  exact surrogateProbingSet_subset_probingSet lam theta P_t w tCurr hspec.1
+
+/-- Euclidean projection optimality of `(epgStep ...).1` onto the convex QCQP feasible set
+$\mathcal{C}_q \cap \mathcal{C}_{\mathsf{FR}} \cap \mathcal{C}_{\mathsf{AC}}$. -/
+theorem epgStep_fst_isBestApprox {M K : ℕ} (lam theta P_t D D0 : ℝ)
+    (thetaU : Fin K → ℝ) (delta : Fin K → ℂ)
+    (w : Fin K → EuclideanSpace ℂ (Fin M)) (u : Fin K → ℂ) (rho : Fin K → ℝ)
+    (eta : ℝ) (i : ℕ) {tCurr : Fin M → ℝ} (zCurr : Fin M → ℝ)
+    (hprobe : w ∈ probingSet lam theta P_t tCurr) (hapv : tCurr ∈ apvFeasibleSet D D0)
+    {y : Fin M → ℝ}
+    (hy : y ∈ surrogateProbingSet lam theta P_t w tCurr ∩ apvFeasibleSet D D0) :
+    let kappa : Fin M → ℝ := fun m ↦ zCurr m - eta * epgGradWmmse lam thetaU delta w u rho zCurr m
+    let tNext := (epgStep lam theta P_t D D0 thetaU delta w u rho eta i tCurr zCurr).1
+    ∑ m : Fin M, (kappa m - tNext m) ^ 2 ≤ ∑ m : Fin M, (kappa m - y m) ^ 2 := by
+  have hne := qcqpFeasibleSet_nonempty_of_feasible hprobe hapv
+  exact (projQcqpFeasibleSet_spec lam theta P_t D D0 w tCurr _ hne).2 y hy
 
 end Papers.arxiv_2405_06516

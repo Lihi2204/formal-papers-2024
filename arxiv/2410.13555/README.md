@@ -1,5 +1,7 @@
 # On a Product of Three Theta Functions and Mixed Ternary Polygonal Representations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Nasser Abdo Saeed Bulkhali, Gedela Kavya Keerthana, and Ranganatha Dasappa**, *"On a product of three theta functions and the number of representations of integers as mixed ternary sums involving squares, triangular, pentagonal and octagonal numbers"*, `arXiv:2410.13555v1`.
 
 ## Formalization Notes

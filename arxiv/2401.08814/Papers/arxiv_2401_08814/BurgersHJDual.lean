@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Uditnarayan Kouskiya and Amit Acharya,
    "Inviscid Burgers as a degenerate elliptic problem", arXiv:2401.08814 (2024-01-16),
-   https://arxiv.org/abs/2401.08814v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2401.08814v6. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4 (licensed under Apache-2.0); no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 This module formalizes the shifted quadratic auxiliary potential, viscous and inviscid pre-dual
 Lagrangians, dual-to-primal (DtP) mappings, pointwise square-completion and explicit identities,
 and dual action functionals from Sections 3.1, 4.2, and 5.3 of Kouskiya and Acharya, *Inviscid
-Burgers as a degenerate elliptic problem* (`arXiv:2401.08814v1`), under standard Lean axioms
+Burgers as a degenerate elliptic problem* (`arXiv:2401.08814v6`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`). First-variation weak residuals, Euler–Lagrange
 recovery, the Burgers differentiation bridge, and the concrete witness reside in
 `Papers.arxiv_2401_08814.BurgersHJRecovery`.
@@ -47,7 +47,7 @@ recovery, the Burgers differentiation bridge, and the concrete witness reside in
 
 ## Source correspondence
 
-- Source paper: `main.tex` (`arXiv:2401.08814v1`).
+- Source paper: `main.tex` (`arXiv:2401.08814v6`).
 - `\label{eq:HJ_H_fun}`, `\label{sec:algo2}`
   (lines 650–652): `burgersHJAuxPot`, `burgersHJLagrangian`, `burgersHJDtPYFormula`,
   `burgersHJDtPUFormula`, `burgersHJDtPY`, `burgersHJDtPU`, `burgersHJPreDualAction`,

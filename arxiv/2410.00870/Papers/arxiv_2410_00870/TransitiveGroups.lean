@@ -34,7 +34,7 @@ branches, and pairwise non-conjugacy invariants.
 
 ## Source correspondence
 
-Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v2`),
+Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v3`),
 Section `\label{prelim}` (notation `nTj` and Propositions `\label{g4}`).
 
 ## Formalization Notes

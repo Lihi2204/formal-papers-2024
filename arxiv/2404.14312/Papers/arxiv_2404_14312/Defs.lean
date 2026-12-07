@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steffen Schotthöfer, M. Paul Laiu, Martin
    Frank, Cory D. Hauck, "Structure-preserving neural networks for the regularized entropy-based
-   closure of the Boltzmann moment system", arXiv:2404.14312 (v1),
-   https://arxiv.org/abs/2404.14312v1. Original paper copyright (c) 2024 the author(s), licensed
+   closure of the Boltzmann moment system", arXiv:2404.14312 (v3),
+   https://arxiv.org/abs/2404.14312v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -47,7 +47,7 @@ measure spaces for the partially regularized Maxwell–Boltzmann moment closure.
 Corresponds to Sections 2.1–2.3 (`def_fruncation_operator`, `eq_MB_entropy`,
 `eq_reduced_normalizer_realizable_set`), Section 3.2 (`def_entropy`, `eq_entropyOCP_part_reg`,
 `eq_entropyDualOCP_part_reg_objectF`, `eq_ref_alpha_reduction`, `def_reduced_values`),
-Section 3.3.1 (Definition of `B_M`), and Section 4.1 (`eq_u_from_alpha`) of `arXiv:2404.14312v1`.
+Section 3.3.1 (Definition of `B_M`), and Section 4.1 (`eq_u_from_alpha`) of `arXiv:2404.14312v3`.
 
 ## Formalization Notes
 

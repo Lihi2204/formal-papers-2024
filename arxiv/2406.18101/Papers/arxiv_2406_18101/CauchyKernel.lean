@@ -64,11 +64,11 @@ KP-type systems:
 
 ## Source correspondence
 
-Corresponds to Section `\label{sec-1}` (`\eqref{2dkp-1}` shift conventions) and Section
-`\label{sec-2}` (`\eqref{Syl-2}`, `\eqref{pKP-S}`, `\eqref{ui-wj}`) of `arXiv:2406.18101v1`.
+Corresponds to Section 1 (Eq. (1.1) shift conventions) and Section 2
+(Eq. (2.1), Eq. (2.3), Eq. (2.4)) of `arXiv:2406.18101v1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_18101
 
@@ -81,6 +81,7 @@ section LatticeShifts
 variable {α : Type*}
 
 /-- Forward shift in the first discrete variable `n ↦ n + 1` (denoted `\widetilde{f}`). -/
+@[expose]
 def shiftN (f : ℤ → ℤ → α) (n m : ℤ) : α :=
   f (n + 1) m
 
@@ -94,6 +95,7 @@ theorem shiftN_apply (f : ℤ → ℤ → α) (n m : ℤ) : shiftN f n m = f (n 
   rfl
 
 /-- Forward shift in the second discrete variable `m ↦ m + 1` (denoted `\widehat{f}`). -/
+@[expose]
 def shiftM (f : ℤ → ℤ → α) (n m : ℤ) : α :=
   f n (m + 1)
 
@@ -107,6 +109,7 @@ theorem shiftM_apply (f : ℤ → ℤ → α) (n m : ℤ) : shiftM f n m = f n (
   rfl
 
 /-- Simultaneous forward shift `(n, m) ↦ (n + 1, m + 1)` (denoted `\widehat{\widetilde{f}}`). -/
+@[expose]
 def shiftNM (f : ℤ → ℤ → α) (n m : ℤ) : α :=
   f (n + 1) (m + 1)
 
@@ -120,6 +123,7 @@ theorem shiftNM_apply (f : ℤ → ℤ → α) (n m : ℤ) : shiftNM f n m = f (
   rfl
 
 /-- Backward shift in the first discrete variable `n ↦ n - 1`. -/
+@[expose]
 def unshiftN (f : ℤ → ℤ → α) (n m : ℤ) : α :=
   f (n - 1) m
 
@@ -133,6 +137,7 @@ theorem unshiftN_apply (f : ℤ → ℤ → α) (n m : ℤ) : unshiftN f n m = f
   rfl
 
 /-- Backward shift in the second discrete variable `m ↦ m - 1`. -/
+@[expose]
 def unshiftM (f : ℤ → ℤ → α) (n m : ℤ) : α :=
   f n (m - 1)
 
@@ -146,6 +151,7 @@ theorem unshiftM_apply (f : ℤ → ℤ → α) (n m : ℤ) : unshiftM f n m = f
   rfl
 
 /-- Simultaneous backward shift `(n, m) ↦ (n - 1, m - 1)`. -/
+@[expose]
 def unshiftNM (f : ℤ → ℤ → α) (n m : ℤ) : α :=
   f (n - 1) (m - 1)
 
@@ -581,6 +587,7 @@ end Sylvester
 section CauchyDefinitions
 
 /-- Column auxiliary vector `u^{(i)} = (I + M)^{-1} K^i r`. -/
+@[expose]
 noncomputable def cauchyAuxU {N : ℕ} (K : Matrix (Fin N) (Fin N) ℂ)
     (M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ) (r : ℤ → ℤ → ℝ → Fin N → ℂ)
     (i n m : ℤ) (x : ℝ) : Fin N → ℂ :=
@@ -594,6 +601,7 @@ theorem cauchyAuxU_def {N : ℕ} (K : Matrix (Fin N) (Fin N) ℂ)
   rfl
 
 /-- Row auxiliary vector `w^{(j)} = s^T L^j (I + M)^{-1}`. -/
+@[expose]
 noncomputable def cauchyAuxW {N : ℕ} (L : Matrix (Fin N) (Fin N) ℂ)
     (M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ) (s : ℤ → ℤ → ℝ → Fin N → ℂ)
     (j n m : ℤ) (x : ℝ) : Fin N → ℂ :=
@@ -607,6 +615,7 @@ theorem cauchyAuxW_def {N : ℕ} (L : Matrix (Fin N) (Fin N) ℂ)
   rfl
 
 /-- Scalar Cauchy matrix entry `S^{(i,j)} = s^T L^j (I + M)^{-1} K^i r`. -/
+@[expose]
 noncomputable def cauchyScalar {N : ℕ} (K L : Matrix (Fin N) (Fin N) ℂ)
     (M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ) (r s : ℤ → ℤ → ℝ → Fin N → ℂ)
     (i j n m : ℤ) (x : ℝ) : ℂ :=

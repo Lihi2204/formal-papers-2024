@@ -1,5 +1,7 @@
 # Optimization of Discrete Parameters Using the Adaptive Gradient Method and Directed Evolution
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical formulations, relaxation operators, adaptive gradient
 dynamics, evolutionary hyperparameter selection, and 0–1 Knapsack Problem analysis from
 `arXiv:2401.06834v1`.

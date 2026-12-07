@@ -13,14 +13,14 @@ module
 public import PaperLib.Combinatorics.Matroid.Threshold
 public import PaperLib.Computability.Complexity.PolynomialTime.ArrayMachine
 public import Papers.arxiv_2408_07810.AlgorithmCore
-public import Papers.arxiv_2408_07810.GapAndColoopShifts
-public import Papers.arxiv_2408_07810.ShiftedWords
 
 import PaperLib.Combinatorics.Matroid.ShiftedDuality
 import PaperLib.Computability.Complexity.PolynomialTime.Basic
 import PaperLib.Computability.Complexity.PolynomialTime.Composition
+import Papers.arxiv_2408_07810.GapAndColoopShifts
 import Papers.arxiv_2408_07810.IsoAndBlockCounting
 import Papers.arxiv_2408_07810.MainCharacterization
+import Papers.arxiv_2408_07810.ShiftedWords
 import Papers.arxiv_2408_07810.UniformAsummability
 
 /-!

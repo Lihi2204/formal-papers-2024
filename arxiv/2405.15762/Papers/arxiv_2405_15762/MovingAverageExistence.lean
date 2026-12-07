@@ -39,7 +39,7 @@ Arzelà–Ascoli compactness, and Marchaud convex slope averaging.
 ## Source correspondence
 
 - `VSS_2024_SMC-NES_v10.tex`:
-  - Erratum 3 moving-average sliding-mode repair (well-posedness and global Filippov existence):
+  - Discrepancy 3 moving-average sliding-mode repair (well-posedness and global Filippov existence):
     `movingAvgPseudoGrad`, `IsMovingAvgSol`, `exists_isMovingAvgSol`.
 -/
 
@@ -86,7 +86,7 @@ theorem isMovingAvgSol_def (g : DuopolyGame) (p : NESParams) (T : ℝ)
           deriv θTilde t ∈ (gainCLM p.K₁ p.K₂) ''
             ODE.euclideanSetValuedSgn (movingAvgPseudoGrad g p T θTilde t)) := by rfl
 
-@[simp]
+/-- Equivalence unfolding of `IsMovingAvgSol`. -/
 theorem isMovingAvgSol_iff {g : DuopolyGame} {p : NESParams} {T : ℝ}
     {θTilde : ℝ → EuclideanSpace ℝ (Fin 2)} :
     IsMovingAvgSol g p T θTilde ↔

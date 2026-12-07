@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher L. Baldwin, "Sub-ballistic
-   operator growth in spin chains with heavy-tailed random fields", arXiv:2409.17242 (v1),
+   operator growth in spin chains with heavy-tailed random fields", arXiv:2409.17242 (v2),
    https://arxiv.org/abs/2409.17242, DOI: https://doi.org/10.1103/PhysRevB.111.184204. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,7 +16,7 @@ public import Papers.arxiv_2409_17242.Hamiltonian
 /-!
 # Lack of Operator Spreading Past Conserved Spin $j$ Under $\overline{H}_{\mathrm{fix}, j}$
 
-This module formalizes Section III.B (Eqs. (42)–(47)) of Baldwin (`arXiv:2409.17242v1`).
+This module formalizes Section III.B (Eqs. (42)–(47)) of Baldwin (`arXiv:2409.17242v2`).
 Omitting $\overline{H}_{\mathrm{osc}, j}$ leaves invariant the closed real subspace
 `DisorderedSpinChain.conservedLeftSubmodule` of operators supported on `leSites N j` and
 diagonal in $\iota_j(P_j^a)$. Hence neither the Euler iteration (Eq. (42)) nor exact
@@ -43,7 +43,7 @@ continuous-time evolution under $\overline{H}_{\mathrm{fix}, j}$ spreads an oper
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2409.17242v1`, Sec. III.B):
+- `main.tex` (`arXiv:2409.17242v2`, Sec. III.B):
   - `\label{eq:first_order_Heisenberg_equation}`: `fixedEulerStep`,
     `fixedEulerStep_mem_conservedLeft`, `projSuperop_fixedEulerStep_eq_zero`.
   - `\label{eq:first_order_exact_projection_relationship}`:

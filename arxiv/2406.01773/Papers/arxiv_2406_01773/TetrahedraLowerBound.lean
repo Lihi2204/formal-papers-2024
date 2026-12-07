@@ -21,7 +21,7 @@ import TauCeti.Analysis.Convex.OpenSimplex
 
 Formalization of Theorem `\label{Thm4normalstetrahedron}`(1) (`ConcNormals.tex`, lines 496 and
 518–570) of Nasonov–Panina–Siersma, *Concurrent normals problem for convex polytopes and Euclidean
-distance degree* (`arXiv:2406.01773v1`), under standard Lean axioms.
+distance degree* (`arXiv:2406.01773v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ distance degree* (`arXiv:2406.01773v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-Read against `ConcNormals.tex` (`arXiv:2406.01773v1`):
+Read against `ConcNormals.tex` (`arXiv:2406.01773v2`):
 - Lines 496 and 518–570 (`\label{Thm4normalstetrahedron}`(1)):
   `four_le_normalCount_of_tetrahedron`.
 

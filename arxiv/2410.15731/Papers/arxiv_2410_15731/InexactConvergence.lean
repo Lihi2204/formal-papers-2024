@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 /-!
 # Inexact Newton Convergence Analysis for Classic IPM
 
-Formalization of Section 3.2 (`assump:bound`, `prop1`) and Appendix B (`\label{sec:proofs}`,
+Formalization of Section 3.2 (`assump:bound`, `prop1`) and Appendix B (`sec:proofs`,
 lines 848-928) of Gao et al., "IPM-LSTM: A Learning-Based Interior Point Method for Solving
 Nonlinear Programs" (`arXiv:2410.15731`, `arXiv:2410.15731v1`,
 `main.tex`, lines 301-321 and 848-928):
@@ -124,13 +124,13 @@ theorem inexactNewtonStep_def (P : ClassicNLP n m) (σ η : ℝ) (w y : KKTVec n
   rfl
 
 /-- Simplification characterization of `InexactNewtonStep`. -/
-@[simp, grind =]
+@[grind =]
 theorem inexactNewtonStep_iff (P : ClassicNLP n m) (σ η : ℝ) (w y : KKTVec n m) :
     InexactNewtonStep P σ η w y ↔
       ‖Matrix.toEuclideanLin (P.kktJacobian w) y + P.perturbedResidual σ w‖ ≤
         η * centralityMeasure w ∧
-      ‖y‖ ≤ (1 + σ + η) * ‖P.kktResidual 0 w‖ :=
-  Iff.rfl
+      ‖y‖ ≤ (1 + σ + η) * ‖P.kktResidual 0 w‖ := by
+  rw [inexactNewtonStep_def P]
 
 /-- Every exact Newton step with `0 ≤ η`, nonnegative `x, z`, and step bound
 `‖y‖ ≤ (1 + σ + η) * ‖F_0(w)‖` satisfies `InexactNewtonStep`. -/
@@ -274,8 +274,8 @@ theorem bellaviaDecrease_def (P : ClassicNLP n m) (β ηHatVal : ℝ)
 theorem bellaviaDecrease_iff (P : ClassicNLP n m) (β ηHatVal : ℝ)
     (w wNext : KKTVec n m) :
     BellaviaDecrease P β ηHatVal w wNext ↔
-      ‖P.kktResidual 0 wNext‖ ≤ (1 - β * (1 - ηHatVal)) * ‖P.kktResidual 0 w‖ :=
-  Iff.rfl
+      ‖P.kktResidual 0 wNext‖ ≤ (1 - β * (1 - ηHatVal)) * ‖P.kktResidual 0 w‖ := by
+  rw [bellaviaDecrease_def P]
 
 end InexactAlgebra
 

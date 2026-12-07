@@ -73,21 +73,20 @@ Ernesto Mordecki, *Optimal stopping for Markov processes with positive jumps*
 
 ## Source correspondence
 
-* `crocce_mordecki_OSP_jumps.tex` (`arXiv:2411.08796v1`,
-  `\label{section:application}`):
-  * `\label{eq:orn-uhl-sde}`, `\label{eq:orn-uhl-sde-sol}` (`lines 744–753`):
+* `crocce_mordecki_OSP_jumps.tex` (`arXiv:2411.08796v1`, Section 4):
+  * `Eq. (15)`, `Eq. (16)` (`lines 744–753`):
     `ornsteinUhlenbeckDrivenPath`, `ornsteinUhlenbeckDrivenPath_eq_integral_pathLeftLim`,
     `eq_ornsteinUhlenbeckDrivenPath_of_integral_pathLeftLim`,
     `ornsteinUhlenbeckDrivenPath_add_time`.
   * Driving Lévy process $L_t = \sigma B_t + J_t$ (`lines 754–759`):
     `expJumpLevyMeasure`, `levyOUNoiseMeasure`, `levyOUDriver`,
     `isSpectrallyPositiveLevyProcess_levyOUDriver`, `levyOUProcess`.
-  * `\label{eq:itoO-U}`, `\label{eq:defPoissRandMeasure}`, `\label{eq:itoO-U-expectation}`
+  * `Eq. (17)`, `Eq. (18)`, `Eq. (19)`
     (`lines 766–810`): `integral_exp_neg_mul_jump_levyOUNoiseMeasure`,
     `integral_levyOUCompensatedJumpMartingale`, `integral_levyOUProcess`,
     `integral_exp_neg_mul_levyOUProcess_sub_eq`, `tendsto_exp_neg_mul_integral_levyOUProcess`,
     `integral_abs_levyOUProcess_le`, `integral_Ioi_integral_levyOUProcess_eq`.
-  * `\label{eq:hxtz}` (`lines 827–844`): `levyOUCharFun`, `levyOUCharFun_eq`,
+  * `Eq. (22)` (`lines 827–844`): `levyOUCharFun`, `levyOUCharFun_eq`,
     `deriv_levyOUCharFun`, `levyOUCharFun_sub_exp_eq_integral`,
     `levyOUCharFun_one_sub_exp_eq_integral`.
 
@@ -103,7 +102,7 @@ Ernesto Mordecki, *Optimal stopping for Markov processes with positive jumps*
   $\mathbb{E}_x(|X_t|) \le |x| e^{-\gamma t} + \frac{|\sigma|}{\sqrt{\pi\gamma}} +
   \frac{\lambda t}{\beta}$ (`integral_abs_levyOUProcess_le`), which still implies Fubini
   interchangeability on finite and discounted infinite horizons.
-* Section 4, lines 831–843 (`\eqref{eq:hxtz}`, `arXiv:2411.08796v1`): the diffusion generator term
+* Section 4, lines 831–843 (`Eq. (22)`, `arXiv:2411.08796v1`): the diffusion generator term
   is written $-\frac{z^2}{2}$, specializing the general volatility parameter $\sigma$ of line 754
   to $\sigma = 1$ (and line 803 contains a minor intermediate display typo $\sigma\,dJ_s$,
   corrected on line 804). Both the general-$\sigma$ identity

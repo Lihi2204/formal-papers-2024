@@ -35,8 +35,8 @@ and `1 / |x - t|` light-cone asymptotics (`src/appx2_integral_transform.tex`,
 
 Repairs and refutations of source discrepancies (`src/appx2_integral_transform.tex` missing
 `i R exp(i θ)` arc Jacobian and pointwise `Re Φ → -∞` sufficiency; `src/03_Salpeter_Hamiltonian.tex`
-`-m t` vs `+i m t` in `eq:Phi_SHamiltonian`, omitted `[0, m]` piece in `eq:Salpeter_inner`, and
-swapped Q1/Q4 and `p → ±i q` prose labels) are documented in `README.md#formalization-notes`.
+`-m t` vs `+i m t` in `eq:Phi_SHamiltonian`, and swapped Q1/Q4 and `p → ±i q` prose labels) are
+documented in `README.md#formalization-notes`.
 -/
 
 public section
@@ -651,6 +651,80 @@ theorem salpeterPropagatorReg_inner_tendsto {m x t : ℝ} (hm : 0 < m) (hxt : |x
     salpeterInnerIntegral m x t by rw [salpeterInnerIntegral_apply]; ring] at hsum
   exact hsum.congr'
     (Eventually.mono self_mem_nhdsWithin fun _ h ↦ (salpeterPropagatorReg_eq_add_pm m h x t).symm)
+private lemma cpow_half_sub_sq_lt {m q : ℝ} (hm : 0 < m) (hq0 : 0 < q) (hqm : q < m) :
+    ((q : ℂ) ^ 2 - (m : ℂ) ^ 2) ^ (1 / 2 : ℂ) = I * (Real.sqrt (m ^ 2 - q ^ 2) : ℂ) := by
+  have hr : 0 < m ^ 2 - q ^ 2 := by nlinarith
+  have hlog : Complex.log (-((m ^ 2 - q ^ 2 : ℝ) : ℂ)) =
+      (Real.log (m ^ 2 - q ^ 2) : ℂ) + (Real.pi : ℂ) * I := by
+    have h1 := Complex.log_ofReal_mul (x := (-1 : ℂ)) hr (by norm_num)
+    rw [mul_neg_one] at h1
+    rw [h1, Complex.log_neg_one]
+  rw [show (q : ℂ) ^ 2 - (m : ℂ) ^ 2 = -((m ^ 2 - q ^ 2 : ℝ) : ℂ) by push_cast; ring,
+    Complex.cpow_def_of_ne_zero (neg_ne_zero.mpr (ofReal_ne_zero.mpr hr.ne')), hlog,
+    show ((Real.log (m ^ 2 - q ^ 2) : ℂ) + (Real.pi : ℂ) * I) * (1 / 2 : ℂ) =
+      ((Real.log (m ^ 2 - q ^ 2) * (1 / 2) : ℝ) : ℂ) + (Real.pi : ℂ) / 2 * I by push_cast; ring,
+    Complex.exp_add, ← Complex.ofReal_exp, ← Real.rpow_def_of_pos hr, ← Real.sqrt_eq_rpow,
+    Complex.exp_pi_div_two_mul_I, mul_comm]
+
+private lemma cpow_half_sub_sq_gt {m q : ℝ} (hm : 0 < m) (hmq : m < q) :
+    ((q : ℂ) ^ 2 - (m : ℂ) ^ 2) ^ (1 / 2 : ℂ) = (Real.sqrt (q ^ 2 - m ^ 2) : ℂ) := by
+  have hr : 0 < q ^ 2 - m ^ 2 := by nlinarith
+  rw [show (q : ℂ) ^ 2 - (m : ℂ) ^ 2 = ((q ^ 2 - m ^ 2 : ℝ) : ℂ) by push_cast; ring,
+    show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by norm_num, ← Complex.ofReal_cpow hr.le,
+    ← Real.sqrt_eq_rpow]
+
+/-- Exact equality between the principal-branch complex square-root integral (`eq:Salpeter_inner`,
+`03:134`, under the principal branch `fig:H_Complex`) and `salpeterInnerIntegral m x t` for
+`0 < m` and `|x| < t`. -/
+theorem salpeterInnerIntegral_eq_complex_integral {m x t : ℝ} (hm : 0 < m) (hxt : |x| < t) :
+    (exp (I * (m : ℂ) * (t : ℂ)) / (I * (Real.pi : ℂ))) *
+      ∫ q in Ioi (0 : ℝ),
+        exp (-(((q : ℂ) ^ 2 - (m : ℂ) ^ 2) ^ (1 / 2 : ℂ)) * (t : ℂ)) *
+          (Real.cosh (q * x) : ℂ) =
+      salpeterInnerIntegral m x t := by
+  let F : ℝ → ℂ := fun q ↦
+    exp (-(((q : ℂ) ^ 2 - (m : ℂ) ^ 2) ^ (1 / 2 : ℂ)) * (t : ℂ)) * (Real.cosh (q * x) : ℂ)
+  let F₀ : ℝ → ℂ := fun q ↦
+    exp (-I * (Real.sqrt (m ^ 2 - q ^ 2) : ℂ) * (t : ℂ)) * (Real.cosh (q * x) : ℂ)
+  let F₁ : ℝ → ℂ := fun q ↦
+    exp (-(Real.sqrt (q ^ 2 - m ^ 2) : ℂ) * (t : ℂ)) * (Real.cosh (q * x) : ℂ)
+  have h_ioi_pm {s : ℝ} (hs : s = 1 ∨ s = -1) : IntegrableOn (fun q : ℝ ↦
+      exp (-(Real.sqrt (q ^ 2 - m ^ 2) : ℂ) * (t : ℂ) + ((s * q * x : ℝ) : ℂ))) (Ioi m) :=
+    integrableOn_Ioi_cexp_of_le (C := t * m) (c := t - s * x)
+      (by rcases hs with rfl | rfl <;> linarith [le_abs_self x, neg_le_abs x]) (by fun_prop)
+      fun q hq ↦ by simp only [add_re, neg_re, mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero]
+                    nlinarith [sub_le_sqrt_sub_sq hm.le hq.le, (abs_nonneg x).trans hxt.le]
+  have hF₁_eq (q : ℝ) : F₁ q = (exp (-(Real.sqrt (q ^ 2 - m ^ 2) : ℂ) * (t : ℂ) +
+        ((1 * q * x : ℝ) : ℂ)) +
+      exp (-(Real.sqrt (q ^ 2 - m ^ 2) : ℂ) * (t : ℂ) +
+        ((-1 * q * x : ℝ) : ℂ))) / 2 := by
+    dsimp [F₁]; rw [Real.cosh_eq]; push_cast
+    rw [one_mul, neg_one_mul, neg_mul, exp_add, exp_add]; ring
+  have hF₁_int : IntegrableOn F₁ (Ioi m) := by
+    rw [show F₁ = fun q ↦ (exp (-(Real.sqrt (q ^ 2 - m ^ 2) : ℂ) * (t : ℂ) +
+          ((1 * q * x : ℝ) : ℂ)) +
+        exp (-(Real.sqrt (q ^ 2 - m ^ 2) : ℂ) * (t : ℂ) +
+          ((-1 * q * x : ℝ) : ℂ))) / 2 from funext hF₁_eq]
+    exact ((h_ioi_pm (.inl rfl)).add (h_ioi_pm (.inr rfl))).div_const 2
+  have hF_ioi_eq : EqOn F F₁ (Ioi m) := fun q hq ↦ by
+    dsimp [F, F₁]; rw [cpow_half_sub_sq_gt hm hq]
+  have hF_ioi : IntegrableOn F (Ioi m) :=
+    hF₁_int.congr_fun (fun q hq ↦ (hF_ioi_eq hq).symm) measurableSet_Ioi
+  have hF₀_int : IntegrableOn F₀ (Ioc 0 m) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le hm.le).mp
+      (Continuous.intervalIntegrable (by dsimp [F₀]; fun_prop) 0 m)
+  have hF_ioc_eq : EqOn F F₀ (Ioc 0 m) := fun q hq ↦ by
+    rcases lt_or_eq_of_le hq.2 with hqm | rfl
+    · dsimp [F, F₀]; rw [cpow_half_sub_sq_lt hm hq.1 hqm]; ring_nf
+    · dsimp [F, F₀]; simp [sub_self]
+  have hF_ioc : IntegrableOn F (Ioc 0 m) :=
+    hF₀_int.congr_fun (fun q hq ↦ (hF_ioc_eq hq).symm) measurableSet_Ioc
+  rw [salpeterInnerIntegral_apply, ← Ioc_union_Ioi_eq_Ioi hm.le,
+    setIntegral_union Ioc_disjoint_Ioi_same measurableSet_Ioi hF_ioc hF_ioi,
+    setIntegral_congr_fun measurableSet_Ioc hF_ioc_eq,
+    ← intervalIntegral.integral_of_le hm.le,
+    setIntegral_congr_fun measurableSet_Ioi hF_ioi_eq]
+
 private lemma im_integral_oscillatory_0m_neg {m t : ℝ} (hm : 0 < m) (ht : 0 < t)
     (hmt : m * t ≤ Real.pi) (x : ℝ) : (∫ q in (0 : ℝ)..m,
       exp (-I * (Real.sqrt (m ^ 2 - q ^ 2) : ℂ) * (t : ℂ)) * (Real.cosh (q * x) : ℂ)).im < 0 := by
@@ -671,9 +745,11 @@ private lemma im_integral_oscillatory_0m_neg {m t : ℝ} (hm : 0 < m) (ht : 0 < 
       (Real.sqrt_pos.mpr (by nlinarith)) ht) ((mul_lt_mul_of_pos_right ((Real.sqrt_lt_sqrt
         (by nlinarith) (by nlinarith)).trans_eq (Real.sqrt_sq hm.le)) ht).trans_le hmt))
       (Real.cosh_pos _)⟩
+
 private lemma salpeterInner_pre_ne_zero (m t : ℝ) :
     exp (I * (m : ℂ) * (t : ℂ)) / (I * (Real.pi : ℂ)) ≠ 0 :=
   div_ne_zero (exp_ne_zero _) (mul_ne_zero I_ne_zero real_pi_ne_zero)
+
 private lemma im_integral_real_cosh_eq_zero (m x t : ℝ) (s : Set ℝ) : (∫ q in s,
     exp (-(Real.sqrt (q ^ 2 - m ^ 2) : ℂ) * (t : ℂ)) * (Real.cosh (q * x) : ℂ)).im = 0 := by
   rw [show (fun q : ℝ ↦ exp (-(Real.sqrt (q ^ 2 - m ^ 2) : ℂ) * (t : ℂ)) *

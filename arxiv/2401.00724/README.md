@@ -1,5 +1,7 @@
 # Formalization of "A Note on Matching Variables to Equations" (`arXiv:2401.00724`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Attila Joó, *"A Note on Matching Variables to Equations"*
 (`arXiv:2401.00724`), proving all theorems, observations, corollaries, and cited infinite-matroid
 prerequisites (Aharoni–Pouzet bijective base exchange for finitary matroids and Afzali
@@ -32,7 +34,7 @@ Borujeni–Bowler / Bruhn–Diestel thin-sum cofinitary matroids) under **standa
 - **Title**: *A Note on Matching Variables to Equations*
 - **Author(s)**: Attila Joó
 - **Copyright**: Copyright © 2024 Attila Joó (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.00724 (`arXiv:2401.00724`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2401.00724 (`arXiv:2401.00724v2`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

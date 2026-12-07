@@ -20,16 +20,15 @@ import TauCeti.MeasureTheory.Covering.Besicovitch
 /-!
 # Parallel-Set Trace Measures and Limit Representation (Theorem 3.3)
 
-This module formalizes Section 3 Theorem 3.3 (`\label{principal}`, `\label{main2}`,
-`main.tex` lines 1371–1536) of Gui-Qiang G. Chen, Christopher Irving, and Monica Torres,
+This module formalizes Section 3 Theorem 3.3 (`main.tex` lines 1371–1536) of Gui-Qiang G. Chen,
+Christopher Irving, and Monica Torres,
 *Extended Divergence-Measure Fields, the Gauss-Green Formula and Cauchy Fluxes*
 (`arXiv:2410.09214v1`),
 under standard Lean axioms.
 
 ## Main declarations & source correspondence
 
-- Lines 1371–1536 (`\label{principal}`, `\label{main2}`, `\label{eq:psi_st_definition}`,
-  `\label{eq:psi_st_equality}`, `\label{eq:averaged_st}`): `trapezoidCutoff`,
+- Lines 1371–1536: `trapezoidCutoff`,
   `integral_trapezoidCutoff_divMeasure_smul`, `averaged_parallelSet_divMeasure_smul`,
   `exists_null_parallelTraceMeasure`, and `exists_normalTraceMeasure_parallelSet`.
 
@@ -67,7 +66,7 @@ private lemma ae_tendsto_Ioo_average {f : ℝ → ℝ} (hf : Integrable f volume
 
 end Helpers
 
-/-! ### 2. Parallel-set trace measures and limit representation (Theorem 3.3, `\label{principal}`)
+/-! ### 2. Parallel-set trace measures and limit representation (Theorem 3.3)
 -/
 
 section ParallelSetTraceMeasures
@@ -85,7 +84,7 @@ private lemma closure_parallelSet_subset_parallelSet {U : Set (Euc (Fin n))} (hU
     ((ENNReal.ofReal_lt_ofReal_iff hs).mpr hts).trans_le (hcl hx)⟩
 
 /-- Piecewise Lipschitz trapezoidal cutoff $\psi_{t,s}^U$ from Step 1 of Theorem 3.3
-(Eq. 3.21, `\label{eq:psi_st_definition}`, `main.tex` line 1396), guarded with `Metric.infEDist` so
+(Eq. 3.21, `main.tex` line 1396), guarded with `Metric.infEDist` so
 that an empty boundary (`U = ∅` or `U = ℝ^n`) satisfies Eq. (3.21) without totalization artifacts.
 -/
 noncomputable def trapezoidCutoff (U : Set (Euc (Fin n))) (t s : ℝ) (x : Euc (Fin n)) : ℝ :=
@@ -200,7 +199,7 @@ theorem isBoundedLipschitzOn_trapezoidCutoff (S : Set (Euc (Fin n))) {U : Set (E
     rw [abs_of_nonneg (trapezoidCutoff_mem_Icc hts x).1]; exact (trapezoidCutoff_mem_Icc hts x).2⟩,
     ⟨1, (lipschitzWith_trapezoidCutoff hU ht hts).lipschitzOnWith⟩⟩
 
-/-- **Step 1 of Theorem 3.3 (`\label{eq:psi_st_equality}`, `main.tex` line 1400)**: for any open
+/-- **Step 1 of Theorem 3.3 (`main.tex` line 1400)**: for any open
 $U \Subset \Omega$, $0 < t < s$, and $u \in W^{1,\infty}(\Omega)$,
 $\int_U \psi_{t,s}^U\,\mathrm{d}(\mathrm{div}(u\mathbf{F})) =
 -\int_{U^t \setminus \overline{U^s}} u\,\mathrm{d}(\overline{\nabla d_U \cdot \mathbf{F}}
@@ -332,7 +331,7 @@ private lemma integral_trapezoidCutoff_decomp {σ : SignM n} {U : Set (Euc (Fin 
       · simp [hxU, hx₂, hxV, trapezoidCutoff_of_notMem_parallelSet ht hx₁]
       · simp [hxU, hx₂, hxV]
 
-/-- **Averaged parallel-set identity (`\label{eq:averaged_st}`, `main.tex` lines 1434–1438)**: when
+/-- **Averaged parallel-set identity (`main.tex` lines 1434–1438)**: when
 $|\mathbf{F}|(\partial U^s) = |\mathrm{div}\,\mathbf{F}|(\partial U^s) = 0$, Eq. (3.22) expands into
 $(s - t)\,\mathrm{div}(u\mathbf{F})(U^s) + \int_{U^t \setminus \overline{U^s}} (d_U - t)\,
 \mathrm{d}(\mathrm{div}(u\mathbf{F})) = -\int_{U^t \setminus \overline{U^s}} u\,
@@ -777,7 +776,7 @@ private lemma lebesgue_diff_slice_step (Ω : Opens (Euc (Fin n))) {U : Set (Euc 
   linarith [abs_sub_le L (sψ ε * T ε) (∫ᵛ x, w1pTopRep Ω u x ∂[mulRR; T ε • μSlice ε]),
     hle_k, h_slice_ε, h2δ]
 
-/-- **Theorem 3.3 (`\label{principal}`, `\label{main2}`, `main.tex` lines 1371–1536)**: for any
+/-- **Theorem 3.3 (`main.tex` lines 1371–1536)**: for any
 $\mathbf{F} \in \mathcal{DM}^{\mathrm{ext}}(\Omega)$ and open $U \Subset \Omega$, there exists a
 Borel $\mathcal{L}^1$-null set $N \subseteq (0, \infty)$ (independent of $u$) such that for every
 $\varepsilon \in (0, \infty) \setminus N$:
@@ -951,7 +950,7 @@ theorem exists_null_parallelTraceMeasure (Ω : Opens (Euc (Fin n))) {F : VecM n}
       (tendsto_normalTraceW1Infty_parallelSet Ω F hU u |>.comp hεs_lim).congr
         fun k ↦ (hmain (εs k) (hεs_mem k)).2.2 u⟩
 
-/-- **Theorem 3.3 (`\label{principal}`, existential measure-family packaging)** matching the paper
+/-- **Theorem 3.3 (existential measure-family packaging)** matching the paper
 statement verbatim. -/
 theorem exists_normalTraceMeasure_parallelSet (Ω : Opens (Euc (Fin n))) {F : VecM n}
     (hF : IsExtendedDivMeasure (Ω : Set (Euc (Fin n))) F) {U : Set (Euc (Fin n))} (hU : IsOpen U)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Dell'Accio, Alvise Sommariva,
    Marco Vianello, "Unisolvence of random Kansa collocation by Thin-Plate Splines for the
-   Poisson equation", arXiv:2403.06646 (v1), https://arxiv.org/abs/2403.06646v1. Original paper
+   Poisson equation", arXiv:2403.06646 (v2), https://arxiv.org/abs/2403.06646v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -65,7 +65,7 @@ Kansa collocation matrices on planar domains with real-analytic boundary:
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2403.06646v1`, Section 2, Theorem 1):
+`main.tex` (`arXiv:2403.06646v2`, Section 2, Theorem 1):
 * Reference configuration measure and $N = 2$ base cases $(2, 0)$, $(0, 2)$, $(1, 1)$:
   `domainConfigMeasure`, `volume_singularConfigSet_two_zero`,
   `volume_singularConfigSet_zero_two`, `volume_singularConfigSet_one_one`.

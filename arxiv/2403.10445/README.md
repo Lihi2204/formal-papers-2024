@@ -1,10 +1,12 @@
 # Formalization of *Boundedness properties of modified averaging operators and geometrically doubling metric spaces*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (with standard axioms `propext`, `Classical.choice`, `Quot.sound`) of the paper by J. M. Aldaz and A. Caldera.
 
 ## Formalization Notes
 
-**Source**: `main.tex` (`arXiv:2403.10445`, compiled document lines 1–595 stopping at `\end{document}`)
+**Source**: `main.tex` (`arXiv:2403.10445v2`, compiled document lines 1–595 stopping at `\end{document}`)
 **Authors**: J. M. Aldaz and A. Caldera (*Anal. Math.* 51 (2025), no. 1, 23–33)
 
 ---

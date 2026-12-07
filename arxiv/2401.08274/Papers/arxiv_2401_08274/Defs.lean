@@ -9,6 +9,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Data.Tree.Basic
 public import PaperLib.Combinatorics.DifferenceFamily.Defs
 
 /-!
@@ -55,6 +56,8 @@ S(2,6,121/126), S(2,7,169) based on difference families"* (`arXiv:2401.08274`, s
   `ex2BaseLists_wf`, `ex2MirrorLists_wf`.
 - **Concrete `(169, 7, 1)` difference families**:
   `ex3Lists`, `ex3Family`, `ex3Lists_wf`, `ex3Lists_getD_wf`.
+- **Search tree helpers**:
+  `NatTree`, `NatTree.mem`.
 
 ## Source correspondence
 
@@ -95,7 +98,7 @@ Two formula discrepancies in Section 2 (`main.tex`, source dated
    lines 63–66 is `bᵢ ↦ (b₂ + v - bᵢ) mod v` (`mirrorNatBlock`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_08274
 
@@ -106,6 +109,7 @@ section FamilyHelpers
 
 /-- Converts a list of natural-number blocks `blocks : List (List ℕ)` into a `Fin t`-indexed
 family of finite subsets of `ZMod v`, defaulting out-of-range indices to `∅`. -/
+@[expose]
 def listFamilyToZMod (v t : ℕ) (blocks : List (List ℕ)) (i : Fin t) : Finset (ZMod v) :=
   listBlockToZMod v (blocks.getD i.1 [])
 
@@ -161,11 +165,13 @@ end FamilyHelpers
 section SortingHelpers
 
 /-- Structural insertion helper for sorting a list under comparator `le`. -/
+@[expose]
 def listInsInsert {α : Type*} (le : α → α → Bool) (x : α) : List α → List α
   | [] => [x]
   | y :: ys => if le x y then x :: y :: ys else y :: listInsInsert le x ys
 
 /-- Structural insertion sort under comparator `le`, reducible in kernel `decide` proofs. -/
+@[expose]
 def listInsSort {α : Type*} (le : α → α → Bool) : List α → List α
   | [] => []
   | x :: xs => listInsInsert le x (listInsSort le xs)
@@ -261,6 +267,7 @@ theorem pairwise_range'_le (s n : ℕ) : (List.range' s n).Pairwise (· ≤ ·) 
     exact ⟨fun b hb ↦ by have := (List.mem_range'_1.mp hb).1; omega, ih (s + 1)⟩
 
 /-- Decidable lexicographic order `≤` on `List ℕ`. -/
+@[expose]
 def listLexLe : List ℕ → List ℕ → Bool
   | [], _ => true
   | _ :: _, [] => false
@@ -316,6 +323,7 @@ section MirroringHelpers
 /-- Mirrors a natural-number block modulo `v`: fixes the first two entries `b₁, b₂` and replaces
 each subsequent entry `x` by `(b₂ + v - x) % v`, leaving lists of length `< 2` unchanged. When
 `b₁ = 0`, this realizes the reflection-translation `z ↦ b₂ - z` in `ZMod v`. -/
+@[expose]
 def mirrorNatBlock (v : ℕ) : List ℕ → List ℕ
   | b₁ :: b₂ :: rest => b₁ :: b₂ :: rest.map fun x ↦ (b₂ + v - x) % v
   | xs => xs
@@ -486,6 +494,7 @@ theorem addDiffCount_listBlockToZMod_mirrorNatBlock {v b₂ : ℕ} {rest : List 
 block `j` is replaced by `mirrorNatBlock v B` if `mask.testBit j = true` and kept unchanged
 otherwise. Passing `2 * m` keeps block `0` unmirrored and mirrors block `j + 1` according to bit
 `j` of `m`. -/
+@[expose]
 def mirrorNatFamily (v mask : ℕ) (blocks : List (List ℕ)) : List (List ℕ) :=
   blocks.mapIdx fun j B ↦ if mask.testBit j then mirrorNatBlock v B else B
 
@@ -620,6 +629,7 @@ section Section2Families
 
 /-- Base block lists `[[0, 7, 9], [0, 11, 12]]` for the worked `v = 15, k = 3` relative difference
 family in Section 2 (`main.tex` line 32). -/
+@[expose]
 def hetman15Lists : List (List ℕ) :=
   [[0, 7, 9], [0, 11, 12]]
 
@@ -627,6 +637,7 @@ lemma hetman15Lists_def : hetman15Lists = [[0, 7, 9], [0, 11, 12]] := rfl
 
 /-- The two full-orbit base blocks `{0, 7, 9}` and `{0, 11, 12}` in `ZMod 15` (`main.tex`
 line 32). -/
+@[expose]
 def hetman15Blocks : Fin 2 → Finset (ZMod 15) :=
   listFamilyToZMod 15 2 hetman15Lists
 
@@ -644,6 +655,7 @@ lemma hetman15Blocks_one : hetman15Blocks 1 = {0, 11, 12} := by
 
 /-- The intended short-orbit subgroup block `{0, 5, 10}` of order `3` in `ZMod 15` (`main.tex`
 line 32). -/
+@[expose]
 def hetman15ShortBlock : Finset (ZMod 15) :=
   zmodOrderFinset 15 3
 
@@ -663,6 +675,7 @@ theorem card_hetman15ShortBlock : #hetman15ShortBlock = 3 := by
 /-- The literal tuple `{0, 3, 6, 9, 12}` produced by the Section 2 prose formula
 `(0, k, 2k, ..., v - k)` at `v = 15, k = 3` (`main.tex` line 28), which has cardinality `5`
 rather than `3`. -/
+@[expose]
 def hetman15WrongShortBlock : Finset (ZMod 15) :=
   {0, 3, 6, 9, 12}
 
@@ -682,6 +695,7 @@ theorem card_hetman15WrongShortBlock : #hetman15WrongShortBlock = 5 := by
 
 /-- Simultaneously mirrored block lists `[[0, 7, 13], [0, 11, 14]]` for `v = 15, k = 3`
 (`main.tex` line 32). -/
+@[expose]
 def hetman15MirroredLists : List (List ℕ) :=
   [[0, 7, 13], [0, 11, 14]]
 
@@ -694,6 +708,7 @@ theorem hetman15MirroredLists_eq_mirrorNatFamily :
 
 /-- Simultaneously mirrored blocks `{0, 7, 13}` and `{0, 11, 14}` in `ZMod 15` (`main.tex`
 line 32). -/
+@[expose]
 def hetman15MirroredBlocks : Fin 2 → Finset (ZMod 15) :=
   listFamilyToZMod 15 2 hetman15MirroredLists
 
@@ -712,6 +727,7 @@ lemma hetman15MirroredBlocks_one : hetman15MirroredBlocks 1 = {0, 11, 14} := by
 
 /-- The `2^(2 - 1) = 2` reduced mirroring representatives for `v = 15, k = 3` fixing the first
 block `[0, 7, 9]` (`main.tex` line 32). -/
+@[expose]
 def hetman15ReducedLists : Fin 2 → List (List ℕ)
   | ⟨0, _⟩ => [[0, 7, 9], [0, 11, 12]]
   | ⟨1, _⟩ => [[0, 7, 9], [0, 11, 14]]
@@ -728,6 +744,7 @@ theorem hetman15ReducedLists_eq_mirrorNatFamily (m : Fin 2) :
 
 /-- The two non-isomorphic `(15, 3, 3, 1)`-relative difference family representatives in `ZMod 15`
 obtained by reduced mirroring (`main.tex` line 32). -/
+@[expose]
 def hetman15ReducedMirrors (m : Fin 2) : Fin 2 → Finset (ZMod 15) :=
   listFamilyToZMod 15 2 (hetman15ReducedLists m)
 
@@ -740,6 +757,7 @@ lemma hetman15ReducedMirrors_zero : hetman15ReducedMirrors 0 = hetman15Blocks :=
 /-- The literal subset `{0, 7, 6}` of `ZMod 15` resulting from applying the Section 2 prose formula
 `bᵢ ↦ b₁ + (v - bᵢ)` (`b₁ = 0, v = 15`) to `(0, 7, 9)` (`main.tex` line 32), rather than the
 intended `{0, 7, 13}`. -/
+@[expose]
 def hetman15LiteralBadBlock : Finset (ZMod 15) :=
   {0, 7, 6}
 
@@ -753,6 +771,7 @@ theorem hetman15ReducedLists_wf (m : Fin 2) :
 
 /-- Base block lists `[[0, 9, 10], [0, 6, 8]]` for `v = 13, k = 3` following Hetman's maximal
 adjacent-gap convention (`main.tex` lines 28, 32). -/
+@[expose]
 def hetman13BaseLists : List (List ℕ) :=
   [[0, 9, 10], [0, 6, 8]]
 
@@ -760,6 +779,7 @@ lemma hetman13BaseLists_def : hetman13BaseLists = [[0, 9, 10], [0, 6, 8]] := rfl
 
 /-- Reduced-mirrored block lists `[[0, 9, 10], [0, 6, 11]]` for `v = 13, k = 3`, which is
 multiplier-isomorphic to `hetman13BaseLists` (`main.tex` line 32). -/
+@[expose]
 def hetman13MirroredLists : List (List ℕ) :=
   [[0, 9, 10], [0, 6, 11]]
 
@@ -772,12 +792,14 @@ theorem hetman13MirroredLists_eq_mirrorNatFamily :
   decide
 
 /-- Canonical translated `(13, 3, 1)` block lists `[[0, 1, 4], [0, 2, 7]]`. -/
+@[expose]
 def hetman13CanonicalLists : List (List ℕ) :=
   [[0, 1, 4], [0, 2, 7]]
 
 lemma hetman13CanonicalLists_def : hetman13CanonicalLists = [[0, 1, 4], [0, 2, 7]] := rfl
 
 /-- Base `(13, 3, 1)` difference family `{0, 9, 10}, {0, 6, 8}` in `ZMod 13`. -/
+@[expose]
 def hetman13Blocks : Fin 2 → Finset (ZMod 13) :=
   listFamilyToZMod 13 2 hetman13BaseLists
 
@@ -794,6 +816,7 @@ lemma hetman13Blocks_one : hetman13Blocks 1 = {0, 6, 8} := by
   simp [hetman13Blocks_def, hetman13BaseLists_def, eq_comm]
 
 /-- Mirrored `(13, 3, 1)` difference family `{0, 9, 10}, {0, 6, 11}` in `ZMod 13`. -/
+@[expose]
 def hetman13MirroredBlocks : Fin 2 → Finset (ZMod 13) :=
   listFamilyToZMod 13 2 hetman13MirroredLists
 
@@ -811,6 +834,7 @@ lemma hetman13MirroredBlocks_one : hetman13MirroredBlocks 1 = {0, 6, 11} := by
   simp [hetman13MirroredBlocks_def, hetman13MirroredLists_def, eq_comm]
 
 /-- Canonical `(13, 3, 1)` difference family `{0, 1, 4}, {0, 2, 7}` in `ZMod 13`. -/
+@[expose]
 def hetman13CanonicalBlocks : Fin 2 → Finset (ZMod 13) :=
   listFamilyToZMod 13 2 hetman13CanonicalLists
 
@@ -844,6 +868,7 @@ section Example1Families
 
 /-- The 6 base `(121, 6, 1)` difference families of 4 blocks of size 6 from Section 3 (`main.tex`
 lines 41–46). -/
+@[expose]
 def ex1BaseLists : List (List (List ℕ)) :=
   [ [[0, 25, 37, 55, 76, 99], [0, 52, 57, 72, 110, 113],
      [0, 54, 71, 81, 90, 97], [0, 73, 75, 79, 107, 108]],
@@ -876,6 +901,7 @@ lemma ex1BaseLists_def :
 /-- The `6 × 8 = 48` mirrored `(121, 6, 1)` block lists obtained from `ex1BaseLists` by
 keeping block `0` unmirrored and mirroring blocks `1, 2, 3` according to bits `0, 1, 2` of
 `mask.1` (`main.tex` lines 39–46). -/
+@[expose]
 def ex1MirrorLists (idx : Fin 6) (mask : Fin 8) : List (List ℕ) :=
   mirrorNatFamily 121 (2 * mask.1) (ex1BaseLists.getD idx.1 [])
 
@@ -888,6 +914,7 @@ lemma ex1MirrorLists_zero (idx : Fin 6) :
   simp [ex1MirrorLists_def]
 
 /-- The 6 base `(121, 6, 1)` difference families in `ZMod 121` (`main.tex` lines 41–46). -/
+@[expose]
 def ex1Base (idx : Fin 6) : Fin 4 → Finset (ZMod 121) :=
   listFamilyToZMod 121 4 (ex1BaseLists.getD idx.1 [])
 
@@ -896,6 +923,7 @@ lemma ex1Base_def (idx : Fin 6) :
 
 /-- The `6 × 8 = 48` `(121, 6, 1)` difference families in `ZMod 121` generated by mirroring each
 base family of `ex1Base` (`main.tex` lines 39–46). -/
+@[expose]
 def ex1Mirroring (idx : Fin 6) (mask : Fin 8) : Fin 4 → Finset (ZMod 121) :=
   listFamilyToZMod 121 4 (ex1MirrorLists idx mask)
 
@@ -938,6 +966,7 @@ section Example2Families
 
 /-- The 8 base `(126, 6, 6, 1)` relative difference families of 4 full-orbit blocks of size 6 from
 Section 3 (`main.tex` lines 51–58). -/
+@[expose]
 def ex2BaseLists : List (List (List ℕ)) :=
   [ [[0, 26, 38, 56, 81, 103], [0, 40, 48, 68, 99, 102],
      [0, 41, 57, 93, 94, 107], [0, 80, 82, 87, 91, 97]],
@@ -978,6 +1007,7 @@ lemma ex2BaseLists_def :
 /-- The `8 × 8 = 64` mirrored `(126, 6, 6, 1)` block lists obtained from `ex2BaseLists` by
 keeping block `0` unmirrored and mirroring blocks `1, 2, 3` according to bits `0, 1, 2` of
 `mask.1` (`main.tex` lines 49–58). -/
+@[expose]
 def ex2MirrorLists (idx : Fin 8) (mask : Fin 8) : List (List ℕ) :=
   mirrorNatFamily 126 (2 * mask.1) (ex2BaseLists.getD idx.1 [])
 
@@ -991,6 +1021,7 @@ lemma ex2MirrorLists_zero (idx : Fin 8) :
 
 /-- The 8 base `(126, 6, 6, 1)` relative difference families in `ZMod 126` (`main.tex`
 lines 51–58). -/
+@[expose]
 def ex2Base (idx : Fin 8) : Fin 4 → Finset (ZMod 126) :=
   listFamilyToZMod 126 4 (ex2BaseLists.getD idx.1 [])
 
@@ -999,6 +1030,7 @@ lemma ex2Base_def (idx : Fin 8) :
 
 /-- The `8 × 8 = 64` `(126, 6, 6, 1)` relative difference families in `ZMod 126` generated by
 mirroring each base family of `ex2Base` (`main.tex` lines 49–58). -/
+@[expose]
 def ex2Mirroring (idx : Fin 8) (mask : Fin 8) : Fin 4 → Finset (ZMod 126) :=
   listFamilyToZMod 126 4 (ex2MirrorLists idx mask)
 
@@ -1007,6 +1039,7 @@ lemma ex2Mirroring_def (idx : Fin 8) (mask : Fin 8) :
 
 /-- The omitted short-orbit subgroup block `{0, 21, 42, 63, 84, 105}` of order `6` in `ZMod 126`
 (`main.tex` line 49). -/
+@[expose]
 def ex2ShortBlock : Finset (ZMod 126) :=
   zmodOrderFinset 126 6
 
@@ -1026,6 +1059,7 @@ theorem card_ex2ShortBlock : #ex2ShortBlock = 6 := by
 /-- The literal subset `{0, 6, 12, ..., 120}` in `ZMod 126` produced by the Section 2 prose
 formula `(0, k, 2k, ..., v - k)` at `v = 126, k = 6` (`main.tex` line 28), which has cardinality
 `21` rather than `6`. -/
+@[expose]
 def ex2WrongShortBlock : Finset (ZMod 126) :=
   (Finset.range 21).image fun j ↦ ((j * 6 : ℕ) : ZMod 126)
 
@@ -1074,6 +1108,7 @@ section Example3Families
 
 /-- The 4 `(169, 7, 1)` difference families of 4 blocks of size 7 from Section 3 (`main.tex`
 lines 63–66). -/
+@[expose]
 def ex3Lists : List (List (List ℕ)) :=
   [ [[0, 1, 3, 11, 48, 65, 83], [0, 4, 13, 29, 43, 81, 141],
      [0, 5, 12, 36, 56, 78, 111], [0, 6, 21, 40, 67, 90, 116]],
@@ -1096,6 +1131,7 @@ lemma ex3Lists_def :
          [0, 5, 63, 96, 118, 138, 162], [0, 6, 21, 40, 67, 90, 116]] ] := rfl
 
 /-- The 4 `(169, 7, 1)` difference families in `ZMod 169` (`main.tex` lines 63–66). -/
+@[expose]
 def ex3Family (idx : Fin 4) : Fin 4 → Finset (ZMod 169) :=
   listFamilyToZMod 169 4 (ex3Lists.getD idx.1 [])
 
@@ -1128,5 +1164,26 @@ theorem ex3Family_eq_mirrorNatFamily :
   · exact funext fun i ↦ by fin_cases i <;> decide
 
 end Example3Families
+
+section SearchTreeHelpers
+
+/-- Binary search tree over natural numbers for fast kernel-reducible membership checks. -/
+@[expose]
+def NatTree : Type := BinaryTree ℕ
+
+/-- Empty `NatTree` leaf. -/
+abbrev NatTree.N : NatTree := BinaryTree.nil
+
+/-- Binary node of `NatTree`. -/
+abbrev NatTree.B (v : ℕ) (l r : NatTree) : NatTree := BinaryTree.node v l r
+
+/-- Kernel-reducible binary search tree membership test for `NatTree`. -/
+@[expose]
+def NatTree.mem (x : ℕ) : NatTree → Bool
+  | BinaryTree.nil => false
+  | BinaryTree.node v l r =>
+    if x == v then true else if x < v then NatTree.mem x l else NatTree.mem x r
+
+end SearchTreeHelpers
 
 end Papers.arxiv_2401_08274

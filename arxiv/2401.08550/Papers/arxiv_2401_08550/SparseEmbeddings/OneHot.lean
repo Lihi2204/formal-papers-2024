@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiaqi Leng, Joseph Li, Yuxiang Peng, Xiaodi
    Wu, "Expanding Hardware-Efficiently Manipulable Hilbert Space via Hamiltonian Embedding",
-   arXiv:2401.08550 (v1), https://arxiv.org/abs/2401.08550, DOI:
+   arXiv:2401.08550 (v2), https://arxiv.org/abs/2401.08550, DOI:
    https://doi.org/10.22331/q-2025-09-11-1857. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,7 +34,7 @@ repaired `n = 3` spectrum (`appendix.tex:707-722`), the penalty one-hot embeddin
 
 ## Source correspondence
 
-Corresponds to `arXiv:2401.08550v1`:
+Corresponds to `arXiv:2401.08550v2`:
 - `appendix.tex:651-750` (`\label{append:one-hot}`, `\label{tab:one_hot_code}`,
   `\label{append:onehot}`, `\label{eqn:one-hot-ground}`): one-hot code, `n = 3` penalty spectra,
   and One-hot embedding with penalty proposition.

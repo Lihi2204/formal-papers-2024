@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Diyi Liu, Weijie Du, Lin Lin, James P.
    Vary, Chao Yang, "An Efficient Quantum Circuit for Block Encoding a Pairing Hamiltonian",
-   arXiv:2402.11205 (v1), https://arxiv.org/abs/2402.11205. Original paper copyright (c) 2024
+   arXiv:2402.11205 (v3), https://arxiv.org/abs/2402.11205. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,12 +13,12 @@ module
 public import Papers.arxiv_2402_11205.SparseAndSelectCircuit
 
 /-!
-# Controlled-Rotation Circuit, Complete Circuit, and Two-CNOT Swap (`arXiv:2402.11205v1`)
+# Controlled-Rotation Circuit, Complete Circuit, and Two-CNOT Swap (`arXiv:2402.11205v3`)
 
 This module formalizes Sections 4.2 and 4.3 (`circuit.tex:365-587`), the two-CNOT controlled-swap
 simplification of Section 4.4 (`circuit.tex:592`), and the direct $2n$-spin-orbital fermion-pair
 circuit of Section 5.2 (`examples.tex:241-292`) of D. Liu, W. Du, L. Lin, J. P. Vary, and C. Yang,
-*"An Efficient Quantum Circuit for Block Encoding a Pairing Hamiltonian"* (`arXiv:2402.11205v1`)
+*"An Efficient Quantum Circuit for Block Encoding a Pairing Hamiltonian"* (`arXiv:2402.11205v3`)
 under standard Lean axioms:
 
 1. **$O_{\mathcal{H}}$ Controlled-Rotation Circuit (`circuit.tex` Section 4.2, Figures 8–9)**:
@@ -50,18 +50,18 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- `\label{sec:Oh}` (`circuit.tex:365-419`, `\label{fig:oa2}`, `\label{fig:oa1}`):
+- Section 4.2 (`circuit.tex:365-419`, `Figures 8–9`):
   `ohTermGate`, `ohTermGate_mem_unitaryGroup`, `ohTermGate_mulVec_single`,
   `ohTermGate_two_arccos_mulVec_zero`, `rotYBool_arccos_zero_ne_givens`, `ohTermGate_fig8_101`,
   `ohTermGate_comm`, `ohTermGate_list_prod_perm`, `ohCircuit`, `ohCircuit_eq_forward_prod`,
   `ohCircuit_mulVec_zero`.
-- `circuit.tex:541-587` (Section 4.3, `\label{fig:completeU}`, `\label{equ:circa}`):
+- Section 4.3 (`circuit.tex:541-587`, `Figure 10`):
   `UHReg`, `uhDiffusion`, `uhOH`, `uhOC`, `uhCompleteCircuit`, `uhOH_uhDiffusion_mulVec_zero`,
   `uhOC_uhOH_uhDiffusion_mulVec_zero`, `uhCompleteCircuit_entry_zero`,
   `eq27_single_term_fails_on_two_pair_diagonal`, `uhCompleteCircuit_isExactQubitBlockEncoding`.
-- `examples.tex:241-292` (Section 5.2, `\label{fig:u3}`): `fermionPqCond`, `fermionUBlock`,
+- Section 5.2 (`examples.tex:241-292`, `Figure 14`): `fermionPqCond`, `fermionUBlock`,
   `fermionOCGateCircuit`, `fermionUHCircuit`, `fermionUHCircuit_isExactQubitBlockEncoding`.
-- `\label{sec:GateComplexity}` (`circuit.tex:592`): `cnotAToFock`,
+- Section 4.4 (`circuit.tex:592`): `cnotAToFock`,
   `two_cnotAToFock_eq_swap_of_ne`, `uBlockOffDiagTwoCNOT`, `uBlockOffDiagTwoCNOT_mulVec_true_false`,
   `uhCompleteCircuitTwoCNOT_isExactQubitBlockEncoding`.
 
@@ -532,7 +532,7 @@ private lemma liftSkipR_mulVec_single {m N : ℕ} (M : Matrix (OCReg m N) (OCReg
     Matrix.kronecker_apply, hs]
   by_cases hr : sr = r <;> simp [hr, Matrix.one_apply, Pi.single_apply, Prod.ext_iff]
 
-/-- Post-$O_{\mathcal{H}}$ state evolution (`circuit.tex:566`, Step 2 of `\label{equ:circa}`). -/
+/-- Post-$O_{\mathcal{H}}$ state evolution (`circuit.tex:566`, Step 2 of Section 4.3). -/
 theorem uhOH_uhDiffusion_mulVec_zero {L : ℕ} (m n : ℕ) (hL : L ≤ 2 ^ m) (v : Fin L → ℝ)
     (hv : ∀ k : Fin L, -1 ≤ v k ∧ v k ≤ 1) (j : Fin n → Bool) :
     uhOH m n v *ᵥ (uhDiffusion m n *ᵥ Pi.single (false, false, false, fun _ ↦ false, j) 1) =
@@ -697,7 +697,7 @@ private theorem generalUH_state_entry_and_blockEncoding {L m N : ℕ} (hL : L �
     rw [Complex.ofReal_pow, Complex.ofReal_ofNat]
   rw [hcast, ← mul_assoc, mul_inv_cancel₀ (pow_ne_zero m two_ne_zero), one_mul]
 
-/-- Post-$O_C$ state evolution (`circuit.tex:567-576`, Step 3 of `\label{equ:circa}`): on each
+/-- Post-$O_C$ state evolution (`circuit.tex:567-576`, Step 3 of Section 4.3): on each
 branch `bitsToNat ℓ < L`, the validation qubit stores `validationBit p q j`, the rotation qubit
 holds `v_k |0⟩ + √(1 - v_k^2) |1⟩`, and the Fock register holds `j ∘ Equiv.swap p q` when
 `pqCond p q j` holds and `j` otherwise. -/

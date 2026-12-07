@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.VectorMeasure.WithDensity
 
 This module formalizes the extended boundary-distance Anzellotti pairing
 $(\overline{\nabla d_U \cdot \mathbf{F}}) \mathbin{\llcorner} U$ and Theorem 10.4(iv) coarea
-recovery (`\label{thm:extend_traceapprox}`, `\label{item:extended_recovery}`, `main.tex` lines
+recovery (`main.tex` lines
 4557–4615) on arbitrary (possibly unbounded) open subsets $U \subseteq \Omega$ for Gui-Qiang G.
 Chen, Christopher Irving, and Monica Torres, *Extended Divergence-Measure Fields, the Gauss-Green
 Formula and Cauchy Fluxes* (`arXiv:2410.09214v1`), under standard Lean axioms.
@@ -288,7 +288,7 @@ private lemma ballPairingPiece_m_iUnion (Ω : Opens (Euc (Fin n))) {F : VecM n}
 /-- Signed Radon measure representing the pairing $\langle F \cdot \nabla d_{\partial U}, \cdot
 \rangle$ on any open subset $U \subseteq \Omega$ (not necessarily bounded) for an extended
 divergence-measure field $F \in \mathcal{DM}^{\mathrm{ext}}(\Omega)$, glued across concentric ball
-annuli `ballAnnulus n k` for Lemma 9.2 (`\label{prop:global-paired}`). -/
+annuli `ballAnnulus n k` for Lemma 9.2. -/
 noncomputable def extendedFrontierDistPairing (Ω : Opens (Euc (Fin n))) (F : VecM n)
     (U : Set (Euc (Fin n))) : SignM n := by
   classical
@@ -570,7 +570,7 @@ theorem exists_isLevelSetDisintegration_extendedFrontierDistPairing
       (isConcentratedOn_extendedFrontierDistPairing Ω F hU)
 
 /-- Canonical parallel-set normal-trace measure family $(\mathbf{F} \cdot \nu)_{\partial U^t}$
-from Theorem 10.4 (`\label{thm:extend_traceapprox}`, `main.tex` line 4564) for arbitrary open
+from Theorem 10.4 (`main.tex` line 4564) for arbitrary open
 $U \subseteq \Omega$. -/
 noncomputable def extendedParallelTraceMeasure (Ω : Opens (Euc (Fin n))) (F : VecM n)
     (U : Set (Euc (Fin n))) (t : ℝ) : SignM n := by
@@ -595,7 +595,7 @@ theorem extendedParallelTraceMeasure_eq_smul (Ω : Opens (Euc (Fin n))) {F : Vec
 
 end ExtendedFrontierDistPairing
 
-/-! ### 2. Theorem 10.4 (`\label{thm:extend_traceapprox}`): Extended parallel-set trace
+/-! ### 2. Theorem 10.4: Extended parallel-set trace
 approximation and coarea recovery -/
 
 section ExtendedTraceApprox
@@ -1124,7 +1124,7 @@ theorem integrableOn_integral_extendedParallelTraceMeasure (Ω : Opens (Euc (Fin
       (isConcentratedOn_iff.mp (hdis.concentrated_levelSet ht))).mono
       fun x hx ↦ indicator_of_mem (not_not.mp hx).1 φ)
 
-/-- **Theorem 10.4(iv) (`\label{item:extended_recovery}`, `main.tex` lines 4580–4585)**: for any
+/-- **Theorem 10.4(iv) (`main.tex` lines 4580–4585)**: for any
 open $U \subseteq \Omega$ and any Borel function $\phi$ bounded on $U$,
 $\int_0^\infty (\int_{\partial U^t} \phi\,\mathrm{d}(\mathbf{F} \cdot \nu)_{\partial U^t})\,
 \mathrm{d}t = \int_U \phi\,\mathrm{d}(\overline{\nabla d_U \cdot \mathbf{F}} \mathbin{\llcorner}

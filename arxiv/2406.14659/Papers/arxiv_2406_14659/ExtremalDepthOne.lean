@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seewoo Lee, "Algebraic proof of modular
    form inequalities for optimal sphere packings", arXiv:2406.14659,
-   https://arxiv.org/abs/2406.14659v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2406.14659v4. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -42,7 +42,7 @@ positivity, uniqueness, and Table 1 Eisenstein formulas (`w = 6, 8, 10, 12, 14`)
 
 ## Source correspondence
 
-- Sections 4.1–4.2, Appendix B.1, B.3, and Appendix C Table 1 (depth `1`) of `arXiv:2406.14659v1`.
+- Sections 4.1–4.2, Appendix B.1, B.3, and Appendix C Table 1 (depth `1`) of `arXiv:2406.14659v4`.
 - Remark 4.5, Eq. (40) (`main.tex` line 624) prints `7w / 12` instead of `7w / 72`
   (tacitly `w ≥ 12`): disproved at `w = 12` (`rem_kkd1eq2_literal_false_at_twelve`) and proved with
   `7w / 72` (`rem_kkd1eq2_corrected`).

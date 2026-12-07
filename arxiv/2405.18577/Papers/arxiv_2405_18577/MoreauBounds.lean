@@ -20,7 +20,7 @@ import Mathlib.Analysis.Convex.Continuous
 /-!
 # Moreau Envelopes, Weak Convexity Bridges, Smoothness, and Stationarity Lemmas
 
-Foundational analytic results for Hu--Qi--Lu--Yang (`arXiv:2405.18577v3`, `SLDC_arxiv_v3.tex`):
+Foundational analytic results for Hu--Qi--Lu--Yang (`arXiv:2405.18577v4`, `SLDC_arxiv_v3.tex`):
 
 1. **Weak convexity and Fréchet/Clarke bridges**: finite-dimensional continuity of
    globally weakly convex functions, quadratic lower subgradient inequality from
@@ -54,7 +54,7 @@ Foundational analytic results for Hu--Qi--Lu--Yang (`arXiv:2405.18577v3`, `SLDC_
 
 ## Source correspondence
 
-From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v3`):
+From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v4`):
 - Preliminaries (L390--397): `norm_proximalMap_sub_le_of_isWeaklyConvex`,
   `smul_sub_proximalMap_mem_frechetSubgradSet`.
 - `\label{prop:1}` (L410--412, repaired): `hasLipschitzGrad_moreauApprox_repaired`,

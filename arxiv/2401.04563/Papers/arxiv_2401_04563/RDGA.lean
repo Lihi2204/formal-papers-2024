@@ -57,7 +57,7 @@ Two concrete item-allocation variants are formalized over a shared parameterized
   `Papers.arxiv_2401_04563.rdgaFast_feasible`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_04563
 
@@ -71,14 +71,14 @@ variable {Article Zone Order Item : Type*}
 
 /-- Canonical deterministic order selector choosing the least remaining order under
 `[LinearOrder Order]`. -/
-def firstOrderSelector [LinearOrder Order] (O : Finset Order) (hO : O.Nonempty) :
+@[expose] def firstOrderSelector [LinearOrder Order] (O : Finset Order) (hO : O.Nonempty) :
     {o : Order // o ∈ O} :=
   ⟨O.min' hO, Finset.min'_mem O hO⟩
 
 /-- Linear-scan item selector for article `a`, picking the item in `avail \ s` of article `a`
 minimizing round-trip depot distance `(W.distVal (W.zoneOf i) (W.depot (W.zoneOf i))
 (W.coords i), i)` without scanning `candLocsSameZone`. -/
-noncomputable def fastItemForArticle (W : Warehouse Article Zone Order Item)
+@[expose] noncomputable def fastItemForArticle (W : Warehouse Article Zone Order Item)
     [DecidableEq Article] [LinearOrder Item] (s avail : Finset Item) (a : Article) :
     Option (ℝ × Item) × ℕ :=
   let candItems := ((avail \ s).filter (fun i ↦ W.art i = a)).sort (· ≤ ·)
@@ -104,14 +104,14 @@ theorem fastItemForArticle_evalCount (W : Warehouse Article Zone Order Item)
     [DecidableEq Article] [LinearOrder Item] (s avail : Finset Item) (a : Article) :
     (fastItemForArticle W s avail a).2 =
       ((avail \ s).filter (fun i ↦ W.art i = a)).card := by
-  rw [fastItemForArticle_def]
+  rw [fastItemForArticle_def W s avail a]
   exact Finset.length_sort _
 
 /-- Linear evaluation-count upper bound for `fastItemForArticle`. -/
 theorem fastItemForArticle_evalCount_le (W : Warehouse Article Zone Order Item)
     [DecidableEq Article] [LinearOrder Item] (s avail : Finset Item) (a : Article) :
     (fastItemForArticle W s avail a).2 ≤ (avail \ s).card := by
-  rw [fastItemForArticle_evalCount]
+  rw [fastItemForArticle_evalCount W s avail a]
   exact Finset.card_filter_le _ _
 
 /-- `fastItemForArticle` returns `some` whenever `avail \ s` contains an item of article `a`. -/
@@ -144,7 +144,7 @@ theorem fastItemForArticle_spec (W : Warehouse Article Zone Order Item)
 
 /-- Single-pass sequential allocation of warehouse items across a sorted article list, returning
 `(allocated?, distEvals, scanSteps)`. -/
-noncomputable def fastAllocOrderItems (W : Warehouse Article Zone Order Item)
+@[expose] noncomputable def fastAllocOrderItems (W : Warehouse Article Zone Order Item)
     [DecidableEq Article] [LinearOrder Item] (avail : Finset Item) :
     List Article → Finset Item → ℝ → Option (Finset Item × ℝ) × ℕ × ℕ
   | [], s, d => (some (s, d), 0, 0)
@@ -288,9 +288,9 @@ theorem selBatchInner_of_not (J : Josabpp Article Zone Order Item)
     {O_b : Finset Order} {S : Finset Item}
     (h : ¬ (O_b.card < J.maxOrdersPerBatch ∧ O_rem.Nonempty ∧ S.card < remIG)) :
     selBatchInner J sel alloc O_rem I_rem remIG O_b S = ((O_b, S, O_rem, I_rem), 0, 0) := by
+  have hnot : ¬ (O_b.card < J.maxOrdersPerBatch ∧ O_rem.Nonempty ∧ S.card < remIG) := h
   conv_lhs => rw [selBatchInner]
-  split_ifs
-  rfl
+  exact dite_eq_right (fun hc ↦ absurd hc hnot)
 
 /-- Step equation for `selBatchInner` when `alloc` succeeds. -/
 theorem selBatchInner_step (J : Josabpp Article Zone Order Item)
@@ -346,9 +346,9 @@ theorem selBatchOuter_of_not (J : Josabpp Article Zone Order Item)
     {O_rem : Finset Order} {I_rem : Finset Item} {remIG : ℕ}
     (h : ¬ (0 < J.maxOrdersPerBatch ∧ 0 < remIG ∧ O_rem.Nonempty)) :
     selBatchOuter J sel alloc O_rem I_rem remIG = ([], 0, 0) := by
+  have hnot : ¬ (0 < J.maxOrdersPerBatch ∧ 0 < remIG ∧ O_rem.Nonempty) := h
   conv_lhs => rw [selBatchOuter]
-  split_ifs
-  rfl
+  simp only [hnot, ↓reduceIte]
 
 /-- Recursive step equation for `selBatchOuter` when `inner` strictly shrinks `O_rem`. -/
 theorem selBatchOuter_step_rec (J : Josabpp Article Zone Order Item)
@@ -395,7 +395,7 @@ theorem selBatchOuter_step_stop (J : Josabpp Article Zone Order Item)
   rfl
 
 /-- Complete instrumented execution of `selBatchOuter` starting from all orders and items. -/
-noncomputable def selBatchRun (J : Josabpp Article Zone Order Item)
+@[expose] noncomputable def selBatchRun (J : Josabpp Article Zone Order Item)
     [Fintype Zone] [Fintype Order] [Fintype Item]
     [LinearOrder Zone] [DecidableEq Order] [LinearOrder Item]
     (sel : (O : Finset Order) → O.Nonempty → {o : Order // o ∈ O})
@@ -773,7 +773,7 @@ section RDGAVariants
 variable {Article Zone Order Item : Type*}
 
 /-- Greedy pairwise item-to-`L` order allocator used by literal `RDGA`. -/
-noncomputable def rdgaGreedyAlloc (W : Warehouse Article Zone Order Item)
+@[expose] noncomputable def rdgaGreedyAlloc (W : Warehouse Article Zone Order Item)
     [DecidableEq Zone] [LinearOrder Article] [LinearOrder Item]
     (S avail : Finset Item) (o : Order) : Option (Finset Item) × ℕ × ℕ :=
   let res := allocOrderItems W S avail ((W.orderArticles o).sort (· ≤ ·)) ∅ 0
@@ -809,7 +809,7 @@ private lemma rdgaGreedyAlloc_spec (W : Warehouse Article Zone Order Item)
 
 /-- Complete instrumented execution of the randomized-order greedy variant `rdgaGreedy` combining
 an arbitrary order selector `sel` with DGA's pairwise item-to-`L` allocation. -/
-noncomputable def rdgaGreedyRun (J : Josabpp Article Zone Order Item)
+@[expose] noncomputable def rdgaGreedyRun (J : Josabpp Article Zone Order Item)
     [Fintype Zone] [Fintype Order] [Fintype Item]
     [LinearOrder Zone] [LinearOrder Article] [DecidableEq Order] [LinearOrder Item]
     (sel : (O : Finset Order) → O.Nonempty → {o : Order // o ∈ O}) :
@@ -824,7 +824,7 @@ theorem rdgaGreedyRun_def (J : Josabpp Article Zone Order Item)
     rdgaGreedyRun J sel = selBatchRun J sel (rdgaGreedyAlloc J.toWarehouse) := rfl
 
 /-- Solution `(O, I, B)` computed by `rdgaGreedy`. -/
-noncomputable def rdgaGreedy (J : Josabpp Article Zone Order Item)
+@[expose] noncomputable def rdgaGreedy (J : Josabpp Article Zone Order Item)
     [Fintype Zone] [Fintype Order] [Fintype Item]
     [LinearOrder Zone] [LinearOrder Article] [DecidableEq Order] [LinearOrder Item]
     (sel : (O : Finset Order) → O.Nonempty → {o : Order // o ∈ O}) :
@@ -839,7 +839,7 @@ theorem rdgaGreedy_def (J : Josabpp Article Zone Order Item)
     rdgaGreedy J sel = (rdgaGreedyRun J sel).1 := rfl
 
 /-- Total inner-loop `(i, j)` distance evaluations performed by `rdgaGreedy J sel`. -/
-noncomputable def rdgaGreedyDistEvals (J : Josabpp Article Zone Order Item)
+@[expose] noncomputable def rdgaGreedyDistEvals (J : Josabpp Article Zone Order Item)
     [Fintype Zone] [Fintype Order] [Fintype Item]
     [LinearOrder Zone] [LinearOrder Article] [DecidableEq Order] [LinearOrder Item]
     (sel : (O : Finset Order) → O.Nonempty → {o : Order // o ∈ O}) : ℕ :=
@@ -853,7 +853,7 @@ theorem rdgaGreedyDistEvals_def (J : Josabpp Article Zone Order Item)
     rdgaGreedyDistEvals J sel = (rdgaGreedyRun J sel).2.1 := rfl
 
 /-- Total elementary operations performed by `rdgaGreedy J sel`. -/
-noncomputable def rdgaGreedySteps (J : Josabpp Article Zone Order Item)
+@[expose] noncomputable def rdgaGreedySteps (J : Josabpp Article Zone Order Item)
     [Fintype Zone] [Fintype Order] [Fintype Item]
     [LinearOrder Zone] [LinearOrder Article] [DecidableEq Order] [LinearOrder Item]
     (sel : (O : Finset Order) → O.Nonempty → {o : Order // o ∈ O}) : ℕ :=
@@ -872,7 +872,7 @@ theorem rdgaGreedyDistEvals_le_rdgaGreedySteps (J : Josabpp Article Zone Order I
     [LinearOrder Zone] [LinearOrder Article] [DecidableEq Order] [LinearOrder Item]
     (sel : (O : Finset Order) → O.Nonempty → {o : Order // o ∈ O}) :
     rdgaGreedyDistEvals J sel ≤ rdgaGreedySteps J sel :=
-  Nat.le_add_right _ _
+  Nat.le_add_right (rdgaGreedyRun J sel).2.1 (rdgaGreedyRun J sel).2.2
 
 /-- **Feasibility of `rdgaGreedy`**: for every selector `sel`, under the standing warehouse
 assumptions `rdgaGreedy J sel` produces a feasible JOSABPP plan. -/
@@ -891,7 +891,7 @@ theorem rdgaGreedy_feasible (J : Josabpp Article Zone Order Item)
     (fun hcov ↦ rdgaGreedyAlloc_spec J.toWarehouse hcov) hQ hinv hord hvol hgoal
 
 /-- Single-pass depot-nearest order allocator used by `rdgaFast`. -/
-noncomputable def rdgaFastAlloc (W : Warehouse Article Zone Order Item)
+@[expose] noncomputable def rdgaFastAlloc (W : Warehouse Article Zone Order Item)
     [LinearOrder Article] [LinearOrder Item]
     (_ avail : Finset Item) (o : Order) : Option (Finset Item) × ℕ × ℕ :=
   let res := fastAllocOrderItems W avail ((W.orderArticles o).sort (· ≤ ·)) ∅ 0
@@ -924,7 +924,7 @@ private lemma rdgaFastAlloc_spec (W : Warehouse Article Zone Order Item)
   rfl
 
 /-- Complete instrumented execution of `rdgaFast`. -/
-noncomputable def rdgaFastRun (J : Josabpp Article Zone Order Item)
+@[expose] noncomputable def rdgaFastRun (J : Josabpp Article Zone Order Item)
     [Fintype Zone] [Fintype Order] [Fintype Item]
     [LinearOrder Zone] [LinearOrder Article] [DecidableEq Order] [LinearOrder Item]
     (sel : (O : Finset Order) → O.Nonempty → {o : Order // o ∈ O}) :
@@ -939,7 +939,7 @@ theorem rdgaFastRun_def (J : Josabpp Article Zone Order Item)
     rdgaFastRun J sel = selBatchRun J sel (rdgaFastAlloc J.toWarehouse) := rfl
 
 /-- Solution `(O, I, B)` computed by `rdgaFast`. -/
-noncomputable def rdgaFast (J : Josabpp Article Zone Order Item)
+@[expose] noncomputable def rdgaFast (J : Josabpp Article Zone Order Item)
     [Fintype Zone] [Fintype Order] [Fintype Item]
     [LinearOrder Zone] [LinearOrder Article] [DecidableEq Order] [LinearOrder Item]
     (sel : (O : Finset Order) → O.Nonempty → {o : Order // o ∈ O}) :
@@ -954,7 +954,7 @@ theorem rdgaFast_def (J : Josabpp Article Zone Order Item)
     rdgaFast J sel = (rdgaFastRun J sel).1 := rfl
 
 /-- Total depot distance evaluations performed by `rdgaFast J sel`. -/
-noncomputable def rdgaFastDistEvals (J : Josabpp Article Zone Order Item)
+@[expose] noncomputable def rdgaFastDistEvals (J : Josabpp Article Zone Order Item)
     [Fintype Zone] [Fintype Order] [Fintype Item]
     [LinearOrder Zone] [LinearOrder Article] [DecidableEq Order] [LinearOrder Item]
     (sel : (O : Finset Order) → O.Nonempty → {o : Order // o ∈ O}) : ℕ :=
@@ -968,7 +968,7 @@ theorem rdgaFastDistEvals_def (J : Josabpp Article Zone Order Item)
     rdgaFastDistEvals J sel = (rdgaFastRun J sel).2.1 := rfl
 
 /-- Total elementary operations performed by `rdgaFast J sel`. -/
-noncomputable def rdgaFastSteps (J : Josabpp Article Zone Order Item)
+@[expose] noncomputable def rdgaFastSteps (J : Josabpp Article Zone Order Item)
     [Fintype Zone] [Fintype Order] [Fintype Item]
     [LinearOrder Zone] [LinearOrder Article] [DecidableEq Order] [LinearOrder Item]
     (sel : (O : Finset Order) → O.Nonempty → {o : Order // o ∈ O}) : ℕ :=
@@ -987,7 +987,7 @@ theorem rdgaFastDistEvals_le_rdgaFastSteps (J : Josabpp Article Zone Order Item)
     [LinearOrder Zone] [LinearOrder Article] [DecidableEq Order] [LinearOrder Item]
     (sel : (O : Finset Order) → O.Nonempty → {o : Order // o ∈ O}) :
     rdgaFastDistEvals J sel ≤ rdgaFastSteps J sel :=
-  Nat.le_add_right _ _
+  Nat.le_add_right (rdgaFastRun J sel).2.1 (rdgaFastRun J sel).2.2
 
 /-- **Feasibility of `rdgaFast`**: for every selector `sel`, under the standing warehouse
 assumptions `rdgaFast J sel` produces a feasible JOSABPP plan. -/

@@ -1,5 +1,7 @@
 # All Iterated Function Systems Are Lipschitz Up to an Equivalent Metric (`arXiv:2405.16977`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies observed while formalizing Michał Popławski's preprint *All iterated function systems are Lipschitz up to an equivalent metric* (`arXiv:2405.16977`, `main.tex`).

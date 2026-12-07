@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdoulaye Ndiaye, "Parallel Execution Fee
-   Mechanisms", arXiv:2410.09555 (v1), https://arxiv.org/abs/2410.09555. Original paper
+   Mechanisms", arXiv:2410.09555 (v2), https://arxiv.org/abs/2410.09555. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2410_09555.Model
 # Social Welfare Maximization Serves All Queues
 
 Formalization of Section 4.2 (*Welfare Maximization*, Proposition 2) of Abdoulaye Ndiaye,
-*Parallel Execution Fee Mechanisms* (`arXiv:2410.09555v1`), under standard Lean axioms.
+*Parallel Execution Fee Mechanisms* (`arXiv:2410.09555v2`), under standard Lean axioms.
 
 When each queue's expected net social welfare function
 $W_i(\lambda_i) = V_i(\lambda_i)\overline{D}_i(\lambda_i) - \lambda_i\overline{C}_i(\lambda_i)$

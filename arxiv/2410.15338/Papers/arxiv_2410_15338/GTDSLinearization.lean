@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timoteo Carletti, Lorenzo Giambagli,
    Riccardo Muolo, Ginestra Bianconi, "Global Topological Dirac Synchronization",
-   arXiv:2410.15338 (v1), https://arxiv.org/abs/2410.15338, DOI:
+   arXiv:2410.15338 (v2), https://arxiv.org/abs/2410.15338, DOI:
    https://doi.org/10.1088/2632-072X/add0fe. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -39,7 +39,7 @@ This module formalizes the odd-map Fréchet linearization, Master Stability Func
 projector decoupling (Appendix A), singular-mode `M(b_α)` reduction, the `K = 1` Eulerian graph
 characterization, and the unweighted `K ≥ 2` simplicial impossibility theorem from Sections 5,
 6.3, 7.1, 7.3, and Appendix A of Carletti–Giambagli–Muolo–Bianconi, *Global Topological Dirac
-Synchronization* (`arXiv:2410.15338v1`), under standard Lean axioms.
+Synchronization* (`arXiv:2410.15338v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -60,13 +60,13 @@ Synchronization* (`arXiv:2410.15338v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 5 (`arXiv:2410.15338v1`): componentwise range characterization of `P_{[1]} X` and
+- Section 5 (`arXiv:2410.15338v2`): componentwise range characterization of `P_{[1]} X` and
   `P_{[2]} X` (`diracProjectorOne_mulVec_component_mem_range`,
   `diracProjectorTwo_mulVec_component_mem_range`).
-- Section 6.3 and Appendix A (`arXiv:2410.15338v1`): odd-map Fréchet derivative at GTDS states
+- Section 6.3 and Appendix A (`arXiv:2410.15338v2`): odd-map Fréchet derivative at GTDS states
   (`gtdsHasFDerivAt_gtdsRHS`) and three-way Dirac projector decoupling of the linearized MSF
   dynamics (`gtdsLinearizedODE_decoupling_iff`).
-- Sections 7.1 and 7.3 (`arXiv:2410.15338v1`): singular-vector projection onto `M(b_α)`
+- Sections 7.1 and 7.3 (`arXiv:2410.15338v2`): singular-vector projection onto `M(b_α)`
   (`gtdsSingularMode_linearizedODE`, `gtdsSingularMode_charpoly_eq_map_eval_sq`), `1`-simplicial
   Eulerian degree criterion on `SimpleGraph`
   (`simpleGraph1Complex_exists_sign_ker_iff_even_degree`,

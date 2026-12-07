@@ -1,7 +1,9 @@
 # Asymptotically Optimal Representation of Palindromic Structure
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michael Itzhaki, *"Asymptotically Optimal Representation of Palindromic
-Structure"* (`arXiv:2410.09984v1`, October 2024; TeX source title *"Palindromes Compression and
+Structure"* (`arXiv:2410.09984v3`, October 2024; TeX source title *"Palindromes Compression and
 Retrieval"*). All theorems are proved unconditionally under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms.
 
@@ -11,7 +13,7 @@ Retrieval"*). All theorems are proved unconditionally under standard Lean axioms
 - **Author(s)**: Michael Itzhaki
 - **Year**: 2024
 - **Copyright**: Copyright © 2024 Michael Itzhaki (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.09984v1 (`arXiv:2410.09984v1`)
+- **Source**: https://arxiv.org/abs/2410.09984v3 (`arXiv:2410.09984v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -29,12 +31,12 @@ The formalization builds directly on Mathlib (`List.Palindrome`, `Equiv.Perm`, `
 | Module | Contents |
 | :--- | :--- |
 | `Papers/arxiv_2410_09984/Defs.lean` | `PalMatch`, `IsPeriod`, `IsPeriodic`, `minPeriod`, Fine–Wilf periodicity lemma, Lemma 2.1 (`p:pal-per`), `IsPalDependent` (Def. 2.2), `IsPalZiminWord` (Def. 2.3), Observation 4.4 (`o:per-pal-struc`), Lemma 4.6 (`l:tomo-pal`). |
-| `Papers/arxiv_2410_09984/Entropy.lean` | Lemma 3.1 (ternary uniqueness up to permutation + explicit reconstruction), quaternary counterexample, $\Omega(n)$-bit entropy lower bound, Lemma 3.4 & Algorithm 1 (`O(n)`-bit linear-time Elias-gamma compression/decompression of Manacher arrays). |
+| `Papers/arxiv_2410_09984/Entropy.lean` | Lemma 3.1 (ternary uniqueness up to permutation + explicit reconstruction), quaternary counterexample, $\Omega(n)$-bit entropy lower bound, Lemma 3.4 & Algorithm 1 (`O(n)`-bit, `O(n)`-step Elias-gamma compression/decompression of Manacher arrays including bit-packing/unpacking). |
 | `Papers/arxiv_2410_09984/Alphabet.lean` | Lexicographically minimal preimage `lexMinPreimage`, Observation 4.3 (`o:pal-set`) + disproof of literal wording, Lemma 4.5 (`l:expo`), Theorem 4.1 (`t:pal-struc`), Corollary 4.2 (`ipf`, `ipfWord`), Lemma 3.2 (`l:logalpha`), Corollary 3.3 (`O(n log log n)` encoding). |
 | `Papers/arxiv_2410_09984/CFArray.lean` | Close-Free Arrays (`CFSeparated`, `CFArray`, Algorithms 2–3 `alg:fit`/`alg:find`), counterexample to literal difference constraint, log-sum bound, `find_eq`, `findSteps_le` (`≤ log*(A i) + 1`), `totalFitSteps_le`, `bitSize_le`, `bitSize_linear_le`. |
-| `Papers/arxiv_2410_09984/RankSelect.lean` | Linear-space `O(1)`-time `RankSelect` (`rank1`, `select1`, `pred1`, Section 2, Jacobson 1989 / Clark 1996) using `FourRussians` bit-block lookups (`≤ 64 * m + 64` bits, `≤ 6` lookups for `pred1`). |
+| `Papers/arxiv_2410_09984/RankSelect.lean` | Linear-space `O(1)`-time `RankSelect` (`rank1`, `select1`, `pred1`, Section 2, Jacobson 1989 / Clark 1996) using `FourRussians` bit-block lookups (`≤ 64 * m + 64` bits including headers and ragged-array offsets, `≤ 8` lookups for `pred1` including Four-Russians lookups). |
 | `Papers/arxiv_2410_09984/PeriodicRuns.lean` | Reflection-composition periodicity, Lemma 5.1 (`nonPeriodic_manacher_cfArray`), `IsCentric` (Def. 5.2), Lemma 5.3, Corollary 5.4, maximal periodic runs (`IsMaximalRun`, exact `O(1)` length formula `periodic_maxPalindrome_length_eq`, Fine–Wilf overlap bound), global repaired Lemma 5.8 (`shortOrNonPeriodic_cfSeparated`, `periodArray_cfSeparated`), and Section 5 counterexample witnesses. |
-| `Papers/arxiv_2410_09984/FastAccess.lean` | `ScaleTable`, `CompressedManacher`, exact `queryLength_eq`, `query_eq_radius`, `query_manacher_eq`, `querySteps_le` (`≤ 2 * log*(2n+1) + 10`), `bitSize_le` (`≤ 644 * n + 108`), `compressedManacher_main_theorem` (Corollary 5.9 & Main Theorem), and concrete non-vacuity witnesses. |
+| `Papers/arxiv_2410_09984/FastAccess.lean` | `ScaleTable`, `CompressedManacher`, exact `queryLength_eq`, `query_eq_radius`, `query_manacher_eq`, `querySteps_le` (`≤ 2 * log*(2n+1) + 12`), `bitSize_le` (`≤ 896 * n + 254` including scalar headers, level/scale pointers, and ragged-array offsets), `compressedManacher_main_theorem` (Corollary 5.9 & Main Theorem), and concrete non-vacuity witnesses. |
 
 ## Paper-to-Lean Inventory
 
@@ -50,7 +52,7 @@ All declarations reside in `namespace Papers.arxiv_2410_09984`.
 | Lemma 3.1 (`main.tex:240-265`) & quaternary note (`main.tex:267-269`) | `ternary_palMatch_exists_perm`, `reconstructTernary`, `reconstructTernary_perm`, `quaternary_palMatch_not_perm`, `card_manacher_ternary_lower_bound`, `encoding_length_lower_bound` |
 | Lemma 3.2 (`l:logalpha`, `main.tex:272-274`) | `exists_palMatch_alphabet_le_log`, `lexMinPreimage_mem_lt_log_add_two` |
 | Corollary 3.3 (`main.tex:278-280`) | `encodeViaLogAlphabet`, `decodeViaLogAlphabet`, `decodeViaLogAlphabet_encodeViaLogAlphabet`, `length_encodeViaLogAlphabet`, `corollary_loglog_small_n_witness` |
-| Lemma 3.4 & Algorithm 1 (`l:compact-man`, `alg:man-dec`, `main.tex:286-352`) | `encodeManacherDiffs`, `decodeManacherDiffs`, `encodeManacherSteps_le`, `decodeManacherSteps_le`, `length_and_sum_encodeManacherDiffs`, `decodeManacherDiffs_encodeManacherDiffs`, `encodeManacherBits`, `decodeManacherBits`, `decodeManacherBits_encodeManacherBits`, `length_encodeManacherBits_le` |
+| Lemma 3.4 & Algorithm 1 (`l:compact-man`, `alg:man-dec`, `main.tex:286-352`) | `encodeManacherDiffs`, `decodeManacherDiffs`, `encodeManacherSteps_le`, `decodeManacherSteps_le`, `length_and_sum_encodeManacherDiffs`, `decodeManacherDiffs_encodeManacherDiffs`, `encodeManacherBits`, `decodeManacherBits`, `decodeManacherBits_encodeManacherBits`, `length_encodeManacherBits_le`, `encodeManacherBitsSteps_le`, `decodeManacherBitsSteps_le` |
 | Theorem 4.1 (`t:pal-struc`, `main.tex:365-373`) | `lexMinPreimage`, `palMatch_lexMinPreimage`, `lexMinPreimage_le_lex`, `lexMinPreimage_indep_preceded_by_zimin`, `lexMinPreimage_minimal_alphabet`, `pal_struc` |
 | Corollary 4.2 (`main.tex:378-389`) | `ipf`, `ipf_le_length_of_minAlphabet_ge`, `ziminCanonical`, `ipfWord`, `length_ipfWord`, `exists_word_length_ipf_minAlphabet` |
 | Observation 4.3 (`o:pal-set`, `main.tex:393-395`) | `lexMinPreimage_exists_pal_suffix`, `obs_pal_set_literal_disproof` |
@@ -66,20 +68,20 @@ All declarations reside in `namespace Papers.arxiv_2410_09984`.
 
 ## Formalization Notes
 
-All headline results of `arXiv:2410.09984v1` (the $\Theta(n)$-bit entropy bound, the exact
+All headline results of `arXiv:2410.09984v3` (the $\Theta(n)$-bit entropy bound, the exact
 $IPF(k) = 2^{k-2} + 1$ ($k \ge 2$; $IPF(1) = 1$) alphabet characterization, and the `O(n)`-bit /
 `O(log* n)`-access Manacher representation) hold unconditionally. During formalization, seven local
 statements in `main.tex` required small clarifications or structural refinements; each discrepancy is
 accompanied by a compiling witness under standard Lean axioms together with its sharp repair:
 
-1. **Corollary 3.3 small-$n$ constant (`main.tex:278-280`, `arXiv:2410.09984v1`)**:
+1. **Corollary 3.3 small-$n$ constant (`main.tex:278-280`, `arXiv:2410.09984v3`)**:
    The printed bound $n \log\log n$ omits an asymptotic constant / additive offset at small $n$
    (e.g., at $n = 2$, $\log_2 \log_2 2 = 0$ whereas two distinct Manacher arrays exist). We record
    this in `Papers.arxiv_2410_09984.corollary_loglog_small_n_witness` and prove the exact
    fixed-width bit-length formula `n * Nat.clog 2 (Nat.log 2 n + 2)` in
    `Papers.arxiv_2410_09984.length_encodeViaLogAlphabet`.
 
-2. **Corollary 4.2 wording (`main.tex:378-389`, `arXiv:2410.09984v1`)**:
+2. **Corollary 4.2 wording (`main.tex:378-389`, `arXiv:2410.09984v3`)**:
    The statement prose describes $IPF(k)$ as the minimal length of a *Manacher array* requiring $k$
    distinct characters, whereas the formula $1, 2, 3, 5, 9, \dots$ ($2^{k-2} + 1$ for $k \ge 2$,
    $1$ for $k = 1$) gives the minimal **string** length $n$ (whose Manacher array has length
@@ -87,7 +89,7 @@ accompanied by a compiling witness under standard Lean axioms together with its 
    length $n$ in `Papers.arxiv_2410_09984.ipf_le_length_of_minAlphabet_ge` and
    `Papers.arxiv_2410_09984.exists_word_length_ipf_minAlphabet`.
 
-3. **Observation 4.3 (`o:pal-set`, `main.tex:393-395`, `arXiv:2410.09984v1`)**:
+3. **Observation 4.3 (`o:pal-set`, `main.tex:393-395`, `arXiv:2410.09984v3`)**:
    For the lexicographically minimal preimage $S$ at a palindromically independent index $m$ with
    character $a_i$, the printed statement says that for every $j < i$ there exists a *palindromic
    suffix* of $S[..m]$ of the form $a_j P a_i$. Literally, $a_j P a_i$ cannot be a palindrome when
@@ -97,23 +99,24 @@ accompanied by a compiling witness under standard Lean axioms together with its 
    `Papers.arxiv_2410_09984.obs_pal_set_literal_disproof` and prove the intended statement in
    `Papers.arxiv_2410_09984.lexMinPreimage_exists_pal_suffix`.
 
-4. **CF-Array separation condition (`main.tex:471` vs. `main.tex:473`, `arXiv:2410.09984v1`)**:
+4. **CF-Array separation condition (`main.tex:471` vs. `main.tex:473`, `arXiv:2410.09984v3`)**:
    The informal constraint $|i - j| = \Omega(|A[i] - A[j]|)$ at `main.tex:471` holds trivially on
-   constant arrays $A[i] = 2^{K+1}$, whose bit-sum $\sum \log_2 A[i] = (K+1)n$ exceeds $K n$ for
+   constant arrays $A[i] = 2^{K+1}$ of length $n = 2^{K+1}$ (satisfying $0 < n$ and
+   $A[i] \le n$), whose bit-sum $\sum \log_2 A[i] = (K+1)n$ exceeds $K n$ for
    every constant $K$ (`Papers.arxiv_2410_09984.cf_diff_constraint_counterexample`). The
    operational separation condition stated two lines later at `main.tex:473`,
    $\min(A[i], A[j]) \le C |i - j|$ (`Papers.arxiv_2410_09984.CFSeparated`), is sound and yields
    both the log-sum bound (`Papers.arxiv_2410_09984.sum_log_le_of_cfSeparated`) and the full
    CF-Array space and query guarantees in `CFArray.lean`.
 
-5. **Corollary 5.4 containment scope (`main.tex:558-560`, `arXiv:2410.09984v1`)**:
+5. **Corollary 5.4 containment scope (`main.tex:558-560`, `arXiv:2410.09984v3`)**:
    Without Lemma 5.3's hypothesis that the sub-palindrome is *fully contained* in $P$, a maximal
    palindrome centered inside $P$ can extend past an endpoint of $P$ and be non-centric while having
    length $\ge 2p$. This is witnessed by
    `Papers.arxiv_2410_09984.corollary_centric_not_contained_counterexample`, and the corollary with
    containment is proved in `Papers.arxiv_2410_09984.centric_of_two_mul_period_le`.
 
-6. **PPD (Def. 5.5), Lemma 5.7, Algorithm 4, and start-indexed PPD storage (`main.tex:562-616`, `arXiv:2410.09984v1`)**:
+6. **PPD (Def. 5.5), Lemma 5.7, Algorithm 4, and start-indexed PPD storage (`main.tex:562-616`, `arXiv:2410.09984v3`)**:
    Three literal details of the PPD formulation break on concrete strings:
    - Storing a single endpoint palindrome radius $e_l$ at $i$ (`main.tex:568, 608-610`) does not
      determine the length of off-endpoint centric palindromes
@@ -132,7 +135,7 @@ accompanied by a compiling witness under standard Lean axioms together with its 
    between distinct maximal runs (`Papers.arxiv_2410_09984.distinct_maximalRuns_overlap_lt`), and
    dyadic scale indexing (`ScaleTable` / `CompressedManacher` in `FastAccess.lean`).
 
-7. **Lemma 5.8 fixed-$P$ scope (`main.tex:618-623`, `arXiv:2410.09984v1`)**:
+7. **Lemma 5.8 fixed-$P$ scope (`main.tex:618-623`, `arXiv:2410.09984v3`)**:
    For a single fixed periodic palindrome $P = 0^{2C+4} 1 0^{2C+4} 1 0^{2C+4}$, two adjacent
    non-centric centers inside $0^{2C+4}$ are themselves periodic (of period $1$) and violate
    `CFSeparated C` for every constant $C$

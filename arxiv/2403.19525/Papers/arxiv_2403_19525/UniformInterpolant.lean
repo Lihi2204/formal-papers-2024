@@ -80,19 +80,20 @@ relative projectivity in intuitionistic and classical propositional logic:
 
 ## Source correspondence
 
-- `aiml.tex` (`arXiv:2403.19525v1`):
-  - `\label{sec-definition}` (`Uniform post-interpolant and upward approximations`):
+- `aiml.tex` (`arXiv:2403.19525v2`):
+  - Section 2 (`aiml.tex:1829–1836`, Uniform post-interpolant and upward approximations):
     `IsParPostInterpolant`, `upwardApproxPar`, `upwardApproxParCPC`.
-  - `\label{par-proj-interpol}`: `isParPostInterpolant_of_isEProjective`,
+  - Theorem 1 (`aiml.tex:1837–1849`): `isParPostInterpolant_of_isEProjective`,
     `biimp_of_isEProjective_of_isParPostInterpolant`,
     `biimp_upwardApproxPar_of_isEProjective`, `biimp_upwardApproxParCPC_of_isEProjective`.
-  - `\label{lem-proj-par-proj}`: `isProjectiveEFier_of_isProjectiveEFier_biimp`,
+  - Lemma 2 (`aiml.tex:1857–1870`): `isProjectiveEFier_of_isProjectiveEFier_biimp`,
     `isProjectiveGammaFier_univ_of_isProjectiveEFier_biimp`,
     `isEProjective_of_isProjective_biimp_postInterpolant`,
     `isParProjective_of_isProjective_biimp_postInterpolant`,
     `isParProjective_ipc_of_isProjective_biimp_upwardApproxPar`,
     `isParProjective_cpc_of_isProjective_biimp_upwardApproxParCPC`.
-  - `\label{mgparametrifier}`: `moreGeneral_of_isProjective_biimp_postInterpolant_of_isEFier`,
+  - Theorem 2 (`aiml.tex:1872–1884`):
+    `moreGeneral_of_isProjective_biimp_postInterpolant_of_isEFier`,
     `isEFier_and_forall_moreGeneral_of_isProjectiveEFier_biimp`,
     `moreGeneral_of_isProjective_biimp_upwardApproxPar_of_isEFier`,
     `isEFier_and_forall_moreGeneral_of_isProjectiveEFier_biimp_ipc`,
@@ -100,7 +101,7 @@ relative projectivity in intuitionistic and classical propositional logic:
     `isEFier_and_forall_moreGeneral_of_isProjectiveEFier_biimp_cpc`.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -122,7 +123,7 @@ private lemma intProvable_imp_swap {P : Type u} {Γ : Set (IntFormula P)}
 /-- `B` is a uniform post-interpolant of `A` with respect to the parameter language `ℒ(par)`
 relative to a background theory `T` if: (1) `B` is parametric, (2) `T ⊢ A → B`, and (3) every
 parametric consequence `C ∈ ℒ(par)` of `A` over `T` is already implied by `B` over `T`. -/
-def IsParPostInterpolant (T : Set (IntFormula (Var ⊕ Par)))
+@[expose] def IsParPostInterpolant (T : Set (IntFormula (Var ⊕ Par)))
     (A B : IntFormula (Var ⊕ Par)) : Prop :=
   IsParametric B ∧ IntProvable T (A.imp B) ∧
     ∀ C : IntFormula (Var ⊕ Par), IsParametric C →
@@ -137,7 +138,7 @@ lemma isParPostInterpolant_def (T : Set (IntFormula (Var ⊕ Par)))
           IntProvable T (A.imp C) → IntProvable T (B.imp C)) := rfl
 
 /-- Characterization of `IsParPostInterpolant`. -/
-@[simp, grind =] lemma isParPostInterpolant_iff {T : Set (IntFormula (Var ⊕ Par))}
+@[grind =] lemma isParPostInterpolant_iff {T : Set (IntFormula (Var ⊕ Par))}
     {A B : IntFormula (Var ⊕ Par)} :
     IsParPostInterpolant T A B ↔
       IsParametric B ∧ IntProvable T (A.imp B) ∧
@@ -260,7 +261,7 @@ variable {Var Par : Type u}
 
 /-- Canonical intuitionistic upward approximation `⌈A⌉_par` of `A` over `ℒ(par)`, given by
 Pitts's uniform post-interpolant `IntFormula.intUniformPostInterpolant (parAtomSet Var Par) A`. -/
-noncomputable def upwardApproxPar (A : IntFormula (Var ⊕ Par)) : IntFormula (Var ⊕ Par) :=
+@[expose] noncomputable def upwardApproxPar (A : IntFormula (Var ⊕ Par)) : IntFormula (Var ⊕ Par) :=
   A.intUniformPostInterpolant (parAtomSet Var Par)
 
 /-- Definitional unfolding of `upwardApproxPar`. -/
@@ -343,6 +344,7 @@ theorem upwardApproxPar_ipcExt_spec {E : IntFormula (Var ⊕ Par)} (hE : IsParam
 
 /-- Canonical classical upward approximation `⌈A⌉_par^CPC` of `A` over `ℒ(par)`, given by
 `IntFormula.classicUniformPostInterpolant (parAtomSet Var Par) A`. -/
+@[expose]
 noncomputable def upwardApproxParCPC (A : IntFormula (Var ⊕ Par)) : IntFormula (Var ⊕ Par) :=
   A.classicUniformPostInterpolant (parAtomSet Var Par)
 

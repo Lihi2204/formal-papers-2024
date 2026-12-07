@@ -1,13 +1,15 @@
-# A Problem of Erdős About Rich Distances (`arXiv:2407.01174v1`)
+# A Problem of Erdős About Rich Distances (`arXiv:2407.01174v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Krishnendu Bhowmick, *"A problem of Erdős about rich distances"*,
-`arXiv:2407.01174v1` (2024), verified under standard Lean axioms (`propext`, `Classical.choice`,
+`arXiv:2407.01174v3` (2024), verified under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero additional axioms or megatheorems.
 
 ## Formalization Notes
 
 The following notes record statement and proof details encountered when formalizing
-`main.tex` (`arXiv:2407.01174v1`):
+`main.tex` (`arXiv:2407.01174v3`):
 
 1. **Unquantified parameter $m$ and boundary case $m = 0$ in Theorem 1.2 (`\label{thm:richdistance2}`, `main.tex:171-173`)**:
    - *Source statement*: "For all $n \in \mathbb{N}$, there exist a set of $n$ points such that at
@@ -42,7 +44,7 @@ The following notes record statement and proof details encountered when formaliz
 - **Title**: *A problem of Erd\H{o}s about rich distances*
 - **Author(s)**: Krishnendu Bhowmick
 - **Copyright**: Copyright © 2024 Krishnendu Bhowmick (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.01174 (`arXiv:2407.01174v1`, `arXiv:2407.01174v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2407.01174 (`arXiv:2407.01174v3`, `arXiv:2407.01174v3`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -74,7 +76,7 @@ under standard Lean axioms:
    at least $n + m$ times (together with an explicit 8-point verification matching Figure 4 for
    $m = 3, n = 8$).
 
-Section 4 (*Further Research*) of `arXiv:2407.01174v1` consists solely of expository open problems
+Section 4 (*Further Research*) of `arXiv:2407.01174v3` consists solely of expository open problems
 from the literature (Erdős's distinct distance problem, the Erdős–Pach multiplicity question, and
 Erdős's unit distance problem) that are neither proved nor assumed by the paper's results. See
 `## Formalization Notes` for formalization notes on the domain hypothesis $m \ge 1$ in Theorem 1.2.

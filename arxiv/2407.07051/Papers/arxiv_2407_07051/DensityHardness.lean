@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,11 +29,11 @@ import Mathlib.Tactic.Ring
 This module proves the edge-density lower bounds and the Williams–Wang–Williams–Yu isolation lemma
 under standard Lean axioms:
 
-* `density_makes_hard_decision_eth`: **Theorem A.8 (`fact:density-makes-hard-decision`)**,
+* `density_makes_hard_decision_eth`: **Theorem A.6 (`fact:density-makes-hard-decision`)**,
   deterministic ETH lower bound for `DecColSub(H)` in terms of average degree `2 |E(H)| / |V(H)|`.
 * `density_makes_hard_decision_reth`: randomized `rETH` counterpart for `DecColSub(H)` under
   `ErrorModel.rp`.
-* `density_makes_hard_counting_eth`: **Theorem 1.3 (`fact:density-makes-hard`)**, deterministic
+* `density_makes_hard_counting_eth`: **Theorem 1.1 (`fact:density-makes-hard`)**, deterministic
   ETH lower bound for `#ColSub(H)` in terms of `|E(H)| / |V(H)|`.
 * `induceByBits` and `card_induceByBits_mod_ne_zero_ge`: Williams–Wang–Williams–Yu random vertex
   subsampling (`[WilliamsWWY15, Lemma 2.1]`) proved via `card_support_ge_two_pow_sub_totalDegree`.
@@ -249,7 +249,7 @@ theorem decColSub_not_sublinear_rp {k : ℕ} (H : SimpleGraph (Fin k))
 
 end SublinearColSub
 
-/-! ### Section 2: Theorems A.8 and 1.3 (`fact:density-makes-hard-decision`,
+/-! ### Section 2: Theorems A.6 and 1.1 (`fact:density-makes-hard-decision`,
   `fact:density-makes-hard`) -/
 
 section DensityHardness
@@ -358,7 +358,7 @@ private theorem choose_router_of_avgDeg {k : ℕ} (hk : 1 ≤ k) (H : SimpleGrap
       nlinarith
     exact h1.trans h2
 
-/-- **Theorem A.8 (`fact:density-makes-hard-decision`, deterministic ETH)**: assuming `ETH`, there
+/-- **Theorem A.6 (`fact:density-makes-hard-decision`, deterministic ETH)**: assuming `ETH`, there
 exists a universal constant `β > 0` such that for every `k ≥ 1` and every `k`-vertex graph `H` of
 average degree `d = 2 |E(H)| / k`, no deterministic multi-tape Turing machine decides `DecColSub(H)`
 in time `O((n + 1)^(β · d))` on `n`-vertex colored graphs. -/
@@ -446,7 +446,7 @@ theorem density_makes_hard_decision_eth (hETH : ETH) :
         (by positivity : (0 : ℝ) ≤ 2 ^ (δ_det * φ.length) * (((encCNF φ).length : ℝ) + 1) ^ e_e)
       linarith [Nat.cast_nonneg (α := ℝ) ⌈K0⌉₊]
 
-/-- **Theorem A.8 (`fact:density-makes-hard-decision`, randomized `rETH`)**: assuming `rETH`, there
+/-- **Theorem A.6 (`fact:density-makes-hard-decision`, randomized `rETH`)**: assuming `rETH`, there
 exists a universal constant `β > 0` such that for every `k ≥ 1` and every `k`-vertex graph `H` of
 average degree `d = 2 |E(H)| / k`, no `ErrorModel.rp` randomized algorithm solves `DecColSub(H)`
 in time `O((n + 1)^(β · d))` on `n`-vertex colored graphs. -/
@@ -593,7 +593,7 @@ private theorem computableInDegree_posNat :
     change [true] = [true] ++ Internal.WordPredicates.nonemptyT.run true bs
     rw [Internal.WordPredicates.nonemptyT_run_true, List.append_nil]
 
-/-- **Theorem 1.3 (`fact:density-makes-hard`)**: assuming `ETH`, there exists a universal constant
+/-- **Theorem 1.1 (`fact:density-makes-hard`)**: assuming `ETH`, there exists a universal constant
 `β > 0` such that for every `k ≥ 1` and every `k`-vertex graph `H`, no deterministic multi-tape
 Turing machine computes `#Sub(H^{can} → G)` in time `O((n + 1)^(β · |E(H)| / k))` on `n`-vertex
 colored graphs `G`. -/

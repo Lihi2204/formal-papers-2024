@@ -65,7 +65,7 @@ axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_05575
 
@@ -83,7 +83,7 @@ def aggMatrix {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) :
 
 /-- Definitional unfolding of `aggMatrix`. -/
 theorem aggMatrix_def {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) :
-    aggMatrix A = ∑ ℓ : Fin L, A ℓ := rfl
+    aggMatrix A = ∑ ℓ : Fin L, A ℓ := by rfl
 
 /-- Entrywise formula for the aggregated matrix `aggMatrix A`. -/
 @[simp, grind =]
@@ -119,14 +119,14 @@ def blockDiagMatrix {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) :
 
 /-- Definitional unfolding of `blockDiagMatrix`. -/
 theorem blockDiagMatrix_def {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) :
-    blockDiagMatrix A = (Matrix.blockDiagonal A).submatrix Prod.swap Prod.swap := rfl
+    blockDiagMatrix A = (Matrix.blockDiagonal A).submatrix Prod.swap Prod.swap := by rfl
 
 /-- Entrywise formula for `blockDiagMatrix A`: `A p.1 p.2 q.2` on diagonal layer blocks `p.1 = q.1`
 and `0` on off-diagonal layer blocks. -/
 @[simp, grind =]
 theorem blockDiagMatrix_apply {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ)
     (p q : Fin L × Fin N) :
-    blockDiagMatrix A p q = if p.1 = q.1 then A p.1 p.2 q.2 else 0 := rfl
+    blockDiagMatrix A p q = if p.1 = q.1 then A p.1 p.2 q.2 else 0 := by rfl
 
 /-- Explicit `Matrix.of` form of `blockDiagMatrix A`. -/
 theorem blockDiagMatrix_eq_of {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) :
@@ -177,7 +177,7 @@ def interLayerMatrix (N L : ℕ) (γ : ℝ) :
 /-- Definitional unfolding of `interLayerMatrix`. -/
 theorem interLayerMatrix_def (N L : ℕ) (γ : ℝ) :
     interLayerMatrix N L γ =
-      γ • ((Matrix.of (fun _ _ : Fin L ↦ (1 : ℝ))) ⊗ₖ (1 : Matrix (Fin N) (Fin N) ℝ) - 1) :=
+      γ • ((Matrix.of (fun _ _ : Fin L ↦ (1 : ℝ))) ⊗ₖ (1 : Matrix (Fin N) (Fin N) ℝ) - 1) := by
   rfl
 
 /-- Entrywise formula for `interLayerMatrix N L γ`: equals `γ` when `p.1 ≠ q.1 ∧ p.2 = q.2`,
@@ -225,7 +225,7 @@ def supraAdj {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (γ : ℝ) :
 
 /-- Definitional unfolding of `supraAdj`. -/
 theorem supraAdj_def {N L : ℕ} (A : Fin L → Matrix (Fin N) (Fin N) ℝ) (γ : ℝ) :
-    supraAdj A γ = blockDiagMatrix A + interLayerMatrix N L γ := rfl
+    supraAdj A γ = blockDiagMatrix A + interLayerMatrix N L γ := by rfl
 
 /-- Entrywise formula for `supraAdj A γ`: equals `A p.1 p.2 q.2` on intra-layer pairs
 `p.1 = q.1`, `γ` on inter-layer pairs `p.1 ≠ q.1` with `p.2 = q.2`, and `0` otherwise. -/
@@ -421,17 +421,17 @@ def finOneProdEquiv (N : ℕ) : Fin 1 × Fin N ≃ Fin N where
   toFun p := p.2
   invFun i := (0, i)
   left_inv p := Prod.ext (Subsingleton.elim 0 p.1) rfl
-  right_inv _ := rfl
+  right_inv _ := by rfl
 
 /-- Forward action of `finOneProdEquiv N`. -/
 @[simp, grind =]
 theorem finOneProdEquiv_apply (N : ℕ) (p : Fin 1 × Fin N) :
-    finOneProdEquiv N p = p.2 := rfl
+    finOneProdEquiv N p = p.2 := by rfl
 
 /-- Inverse action of `finOneProdEquiv N`. -/
 @[simp, grind =]
 theorem finOneProdEquiv_symm_apply (N : ℕ) (i : Fin N) :
-    (finOneProdEquiv N).symm i = (0, i) := rfl
+    (finOneProdEquiv N).symm i = (0, i) := by rfl
 
 /-- For `L = 1`, the aggregated matrix reduces to the single layer matrix `A 0`. -/
 theorem aggMatrix_finOne {N : ℕ} (A : Fin 1 → Matrix (Fin N) (Fin N) ℝ) :

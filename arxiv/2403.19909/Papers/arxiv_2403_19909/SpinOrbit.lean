@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. B. Wiegmann, "Multivalued
-   Wess-Zumino-Novikov Functional and Chiral Anomaly in Hydrodynamics", arXiv:2403.19909 (v1),
+   Wess-Zumino-Novikov Functional and Chiral Anomaly in Hydrodynamics", arXiv:2403.19909 (v4),
    https://arxiv.org/abs/2403.19909. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,10 +19,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Spin, Spin-Orbit Coupling, and Antisymmetric Spin Current (`arXiv:2403.19909v1`)
+# Spin, Spin-Orbit Coupling, and Antisymmetric Spin Current (`arXiv:2403.19909v4`)
 
 Under standard Lean axioms, this module formalizes Section 11 and Appendix C of
-`arXiv:2403.19909v1`: the covariant spin helicity `{}^*Ω^{μν} p_ν` and its decomposition
+`arXiv:2403.19909v4`: the covariant spin helicity `{}^*Ω^{μν} p_ν` and its decomposition
 against `kineticHelicity`, the Schouten spin-orbit contraction identity, the zero-field and
 electromagnetically repaired Newtonian Euler / spin-orbit equations, and the totally
 antisymmetric rank-3 spin current `σ_{μαβ}`, spin tensor `σ_{αβ}`, dual spin tensor
@@ -47,7 +47,7 @@ antisymmetric rank-3 spin current `σ_{μαβ}`, spin tensor `σ_{αβ}`, dual s
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.19909v1`), Section 11 (`\la{Sec11}`,
+- `main.tex` (`arXiv:2403.19909v4`), Section 11 (`\la{Sec11}`,
   `\la{48}`), Appendix C, and Footnote `[FFF]`.
 
 ## Formalization Notes

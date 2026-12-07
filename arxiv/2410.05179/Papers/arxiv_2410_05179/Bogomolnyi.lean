@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mia Kyler, Eugene B. Kolomeisky,
-   "Sarma-Bogomol'nyi equations in superconductivity", arXiv:2410.05179 (v1),
-   https://arxiv.org/abs/2410.05179v1, DOI: https://doi.org/10.1007/s10948-025-07071-x. Original
+   "Sarma-Bogomol'nyi equations in superconductivity", arXiv:2410.05179 (v2),
+   https://arxiv.org/abs/2410.05179v2, DOI: https://doi.org/10.1007/s10948-025-07071-x. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Analysis.Calculus.MeanValue
 # Bogomol'nyi Completing-the-Square Method and Cylindrical Sarma-Bogomol'nyi Equations
 
 Formalizes Section IV ("Bogomol'nyi method: completing the square", `sarma4.tex:171–224`) of Kyler
-and Kolomeisky, *Sarma-Bogomol'nyi equations in superconductivity* (`arXiv:2410.05179v1`):
+and Kolomeisky, *Sarma-Bogomol'nyi equations in superconductivity* (`arXiv:2410.05179v2`):
 
 * Eq. (20) (`\label{dimensionless_fenergy_per_unit_length}`, `sarma4.tex:175–178`): the
   dimensionless free energy per unit length `dimensionlessFreeEnergyDensity` and

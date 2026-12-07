@@ -1,8 +1,10 @@
 # Lean 4 Formalization of `arXiv:2404.14820`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Atsushi Hori and Kazuyuki Sekitani, *"Variants of the slacks-based measure with assurance region and zeros in input--output data"* (`arXiv:2404.14820v1`), proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) using `PaperLib.Optimization.LinearProgramming.UnrestrictedDual` for finite-dimensional LP strong duality.
 
-**Truthful Scope Notice**: This formalization does **not** prove the preprint's refuted literal `(WM)` claims for `F_S` / `F_S^♮` (`m ≥ 2`) and `F_B` / `F_B^♮` (`s < m`) (Theorems 5, 6, and 10), nor the refuted literal unrestricted $\mathcal{E}(x, y)$ limit claim in Theorem 11 when output zeros lie on `∂^s(T)`; instead, those literal claims are formally disproved under standard Lean axioms in `## Refuted Key Results` below (and `## Formalization Notes`), while all sound claims, the Eq. (32) nonemptiness repair (`SatisfiesVconNonempty P`), and repaired `(WM)` and Theorem 11 statements are proved in full.
+**Truthful Scope Notice**: This formalization does **not** prove the preprint's refuted literal `(WM)` claims for `F_S` / `F_S^♮` (`m ≥ 2`) and `F_B` / `F_B^♮` (`s < m`) (Theorems 5, 6, and 10), nor the refuted literal unrestricted $\mathcal{E}(x, y)$ limit claim in Theorem 11 when output zeros lie on `∂^s(T)`; instead, those literal claims are formally disproved under standard Lean axioms in `## Formalization Notes` below, while all sound claims, the Eq. (32) nonemptiness repair (`SatisfiesVconNonempty P`), and repaired `(WM)` and Theorem 11 statements are proved in full.
 
 ## Formalization Notes
 
@@ -10,7 +12,7 @@ Formalization target: Atsushi Hori and Kazuyuki Sekitani, *"Variants of the slac
 
 Throughout this README, result numbers follow the compiled PDF numbering (Lemma 3, Lemma 4, Theorem 5, Theorem 6, Corollary 7, Lemma 8, Lemma 9, Theorem 10, Theorem 11); note that several Lean declaration identifiers (`lemma3`, `theorem4_*`, `theorem5_*`, `corollary6`) follow the preprint's internal `.tex` label names and correspond respectively to compiled Lemma 4, Theorem 5, Theorem 6, and Corollary 7.
 
-Every counterexample and disproof cited below is proved in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) while retaining all standing positive-data and assurance-region assumptions (`Papers.arxiv_2404_14820.standing_hypotheses_nonempty`).
+Every counterexample and disproof cited below is proved in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) while retaining all standing positive-data, Eq. (32), `VconNonempty`, Eq. (33), and `posDomain` hypotheses, which are jointly inhabited on Table 1 (`Papers.arxiv_2404_14820.standing_hypotheses_nonempty`).
 
 ---
 
@@ -36,15 +38,15 @@ Every counterexample and disproof cited below is proved in Lean 4 strictly under
   - Theorem 10 (`manuscript_0419.tex:635-637`): asserts that $F_S^\natural$ and $F_B^\natural$ satisfy `(WM)` on $T \cap ((\mathbb{R}^m_+ \setminus \{\mathbf{0}\}) \times (\mathbb{R}^s_+ \setminus \{\mathbf{0}\}))$ for all $m, s \ge 1$.
 - **Mathematical cause**: When production trade-offs enlarge $T$, closest targets on $\partial^s(T)$ may have negative input coordinates, so $D^-(\mathbf{x}, \mathbf{y}) > 1$ is possible. When $D^-(\mathbf{x}', \mathbf{y}') > 1$ at an input-dominated point $(\mathbf{x}', \mathbf{y}')$ with $\mathbf{x} \le \mathbf{x}'$, an increase in an input coordinate $x_i$ reduces the relative contraction ratio $d^-_i / x_i$, which can decrease $D^-$ and increase $1 - \frac{1}{m} D^-$ (when $m \ge 2$ for $F_S$, or when $m > s$ for $F_B$ where the input branch can dominate $1 - \frac{1}{s}\frac{D^+}{1+D^+}$).
 - **Lean disproofs (under all standing hypotheses)**:
-  - `Papers.arxiv_2404_14820.not_weakMonotone_FS` (single-DMU positive instance $X = Y = [[1, 1]]$, $P = Q = \text{table1PQ}$, $m = s = 2$, $(10, 8; 1/10, 1/10) \le_{\text{dom}} (10, 10; 1/10, 1/10)$ with $F_S \le 63/320 < 103/400 \le F_S$).
+  - `Papers.arxiv_2404_14820.not_weakMonotone_FS` (`posDomain`, single-DMU positive instance $X = Y = [[1, 1]]$, $P = Q = \text{table1PQ}$, $m = s = 2$, $(10, 8; 1/10, 1/10) \le_{\text{dom}} (10, 10; 1/10, 1/10)$ with $F_S \le 63/320 < 103/400 \le F_S$).
   - `Papers.arxiv_2404_14820.not_weakMonotone_FSNat` (same counterexample on `nonnegNzDomain`).
-  - `Papers.arxiv_2404_14820.not_weakMonotone_FB_of_gt` (single-DMU positive instance with $m = 2 > 1 = s$, $X = [[1, 1]]$, $Y = [[1]]$, $P = \text{table1PQ}$, $Q = [-1]$).
+  - `Papers.arxiv_2404_14820.not_weakMonotone_FB_of_gt` (`posDomain`, single-DMU positive instance with $m = 2 > 1 = s$, $X = [[1, 1]]$, $Y = [[1]]$, $P = \text{table1PQ}$, $Q = [-1]$).
   - `Papers.arxiv_2404_14820.not_weakMonotone_FBNat_of_gt` (same counterexample on `nonnegNzDomain`).
 - **Sound parts and repaired `(WM)` cases proved**:
   - Formula, range in $(0, 1]$, and indication `(I)` in Theorems 5, 6, and 10 (`theorem4_formula_and_indication`, `theorem5_formula_and_indication`, `theorem10_indication`).
   - Unconditional strong and weak monotonicity `(SM)` / `(WM)` of $F_B$ and $F_B^\natural$ whenever $m \le s$ (`theorem5_sm`, `theorem10_sm`).
-  - Repaired `(WM)` holds unconditionally when $m = 1$ (`F_S_wm_of_m_eq_one`, `F_SNat_wm_of_m_eq_one`), and pointwise whenever $D^- \le 1$ / $D^{\natural-} \le 1$ at the dominated point (`F_S_le_of_DMinus_le_one`, `F_SNat_le_of_DNatMinus_le_one`, `F_B_le_of_DMinus_le_one`, `F_BNat_le_of_DNatMinus_le_one`).
-  - Corollary 7, Section 5, and Section 6 (`m ≤ s`) are independent of the refuted `(WM)` claims and are formalized in full.
+  - Repaired `(WM)` holds unconditionally when $m = 1$ (`F_S_wm_of_m_eq_one`, `F_SNat_wm_of_m_eq_one`), and pointwise whenever $D^- \le 1$ / $D^{\natural-} \le 1$ at the dominated point (`F_S_le_of_DMinus_le_one`, `F_SNat_le_of_DNatMinus_le_one`, `F_B_le_of_DMinus_le_one`, `F_BNat_le_of_DNatMinus_le_one`), proved in `MonotonicityAndInvariance.lean`.
+  - No downstream results depend on these literal `(WM)` claims; all sound parts of Theorems 5, 6, and 10, Corollary 7, Section 5, and Section 6 (`m ≤ s`) are independent and formalized in full.
 
 ---
 
@@ -55,8 +57,9 @@ Every counterexample and disproof cited below is proved in Lean 4 strictly under
 - **Lean disproof (under all standing hypotheses)**:
   - `Papers.arxiv_2404_14820.not_tendsto_theorem11_unrestricted`: on the Table 1 dataset and `table1PQ`, the boundary point $(\mathbf{x}, \mathbf{y}) = ((0, 9/8), (1, 0)) \in \text{nonnegNzDomain} \cap \partial^s(T)$ satisfies $F_S^\natural(\mathbf{x}, \mathbf{y}) = F_B^\natural(\mathbf{x}, \mathbf{y}) = 1$, yet for every $t > 0$ the perturbation $((t^2, 0), (0, t)) \in \mathcal{E}(\mathbf{x}, \mathbf{y})$ lies outside $T$, giving $F_S = F_B = 0$ and giving a counterexample to the unrestricted $\mathcal{E}(\mathbf{x}, \mathbf{y}) \ni (\boldsymbol{\epsilon}^-, \boldsymbol{\epsilon}^+) \to (\mathbf{0}, \mathbf{0})$ limits in Theorem 11.
 - **Sound parts and repaired limits proved**:
-  - Continuity of $D^{\natural-}, D^{\natural+}, F_S^\natural, F_B^\natural$ on $\text{nonnegNzDomain}$ (`continuousOn_DNatMinus`, `continuousOn_DNatPlus`, `continuousOn_F_SNat`, `continuousOn_F_BNat`) and of $D^-, D^+, F_S, F_B$ on $\text{posDomain}$ (`continuousOn_posDomain_measures`).
-  - Convergence along strictly positive PPS points (`theorem11_tendsto_posDomain`), along $\mathcal{E}(\mathbf{x}, \mathbf{y})$ intersected with $T$ (`theorem11_repaired_pps_mathscrE`), unconditionally along $\mathcal{E}(\mathbf{x}, \mathbf{y})$ when $(\mathbf{x}, \mathbf{y}) \notin \partial^s(T)$ (`theorem11_of_notMem_strongFrontier`), and unconditionally along $\mathcal{E}(\mathbf{x}, \mathbf{y})$ when $\mathbf{y} > \mathbf{0}$ (`theorem11_of_isPosVec_output`).
+  - Continuity of $D^{\natural-}, D^{\natural+}, F_S^\natural, F_B^\natural$ on $\text{nonnegNzDomain}$ (`continuousOn_DNatMinus`, `continuousOn_DNatPlus`, `continuousOn_F_SNat`, `continuousOn_F_BNat`) and of $D^-, D^+, F_S, F_B$ on $\text{posDomain}$ (`continuousOn_posDomain_measures`) in `Continuity.lean`.
+  - Convergence along strictly positive PPS points (`theorem11_tendsto_posDomain`), along $\mathcal{E}(\mathbf{x}, \mathbf{y})$ intersected with $T$ (`theorem11_repaired_pps_mathscrE`), unconditionally along $\mathcal{E}(\mathbf{x}, \mathbf{y})$ when $(\mathbf{x}, \mathbf{y}) \notin \partial^s(T)$ (`theorem11_of_notMem_strongFrontier`), and unconditionally along $\mathcal{E}(\mathbf{x}, \mathbf{y})$ when $\mathbf{y} > \mathbf{0}$ (`theorem11_of_isPosVec_output`), together with non-vacuity `NeBot` witnesses (`nhdsWithin_posDomain_neBot`, `table1_frontier_pt_repaired_mathscrE_neBot`) in `Theorem11.lean`.
+  - No downstream results depend on this literal limit claim; Section 5 and Section 6 are independent and formalized in full.
 
 ---
 
@@ -75,14 +78,6 @@ Every counterexample and disproof cited below is proved in Lean 4 strictly under
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-All standing positive-data, Eq. (32), `VconNonempty`, Eq. (33), and `posDomain` hypotheses are jointly inhabited on Table 1 (`Papers.arxiv_2404_14820.standing_hypotheses_nonempty`). Retaining all standing hypotheses, the following compiled claims are refuted under standard Lean axioms (see `## Formalization Notes` for mathematical explanations and amended versions):
-
-- **Literal Weak Monotonicity `(WM)` for `F_S` and `F_S^♮`** (Theorem 5 and Theorem 10 at `manuscript_0419.tex:480, 635-637`, `arXiv:2404.14820v1`): refuted by `Papers.arxiv_2404_14820.not_weakMonotone_FS` (`posDomain`, `m = s = 2`, single-DMU positive instance `X = Y = [[1, 1]]`, `P = Q = table1PQ`) and `Papers.arxiv_2404_14820.not_weakMonotone_FSNat` (`nonnegNzDomain`); see `## Formalization Notes` §2. Repaired `(WM)` theorems (`m = 1` and `D^- ≤ 1` cases) are proved in `MonotonicityAndInvariance.lean`. No downstream results depend on this refuted claim; all sound parts of Theorems 5 and 10, Corollary 7, Section 5, and Section 6 are independent and formalized in full.
-- **Literal Weak Monotonicity `(WM)` for `F_B` and `F_B^♮` when `s < m`** (Theorem 6 and Theorem 10 at `manuscript_0419.tex:500, 635-637`, `arXiv:2404.14820v1`): refuted by `Papers.arxiv_2404_14820.not_weakMonotone_FB_of_gt` (`posDomain`, `m = 2 > 1 = s`, `X = [[1, 1]]`, `Y = [[1]]`, `P = table1PQ`, `Q = [-1]`) and `Papers.arxiv_2404_14820.not_weakMonotone_FBNat_of_gt` (`nonnegNzDomain`); see `## Formalization Notes` §2. When `m ≤ s`, `(SM)` and `(WM)` hold (`theorem5_sm`, `theorem10_sm`). No downstream results depend on this refuted claim; all sound parts of Theorems 6 and 10, Corollary 7, Section 5, and Section 6 with `m ≤ s` are independent and formalized in full.
-- **Literal Unrestricted $\mathcal{E}(x, y)$ Perturbation Limit in Theorem 11** (Theorem 11, Eqs. (61)–(62) at `manuscript_0419.tex:646-680`, `arXiv:2404.14820v1`): refuted by `Papers.arxiv_2404_14820.not_tendsto_theorem11_unrestricted` on Table 1 with `table1PQ`, where `(x, y) = ((0, 9/8), (1, 0)) ∈ nonnegNzDomain ∩ ∂^s(T)` satisfies `F_S^♮(x, y) = F_B^♮(x, y) = 1` while `((t^2, 0), (0, t)) ∈ ℰ(x, y)` leaves `pps` so `F_S = F_B = 0`; see `## Formalization Notes` §3. Repaired continuity and convergence theorems (`continuousOn_F_SNat`, `continuousOn_F_BNat`, `theorem11_tendsto_posDomain`, `theorem11_repaired_pps_mathscrE`, `theorem11_of_notMem_strongFrontier`, `theorem11_of_isPosVec_output`) and non-vacuity `NeBot` witnesses (`nhdsWithin_posDomain_neBot`, `table1_frontier_pt_repaired_mathscrE_neBot`) are proved in `Continuity.lean` and `Theorem11.lean`. No downstream results depend on this refuted claim; Section 5 and Section 6 are independent and formalized in full.
 
 ## Module Inventory
 

@@ -45,24 +45,24 @@ plane"* (`main.tex`, `arXiv:2412.16448`):
 
 ## Source correspondence
 
-- `main.tex`, Section 3 (lines 186–285).
+- `main.tex`, Section 3 (lines 285–377).
 
 ## Formalization Notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_16448
 
 /-! ### Center point, chain length, and radial ray geometry -/
 
 /-- Center `(1/2, 1/2)` of the Euclidean unit square `[0, 1]^2`. -/
-noncomputable def centerPoint : EuclideanSpace ℝ (Fin 2) := !₂[1 / 2, 1 / 2]
+@[expose] noncomputable def centerPoint : EuclideanSpace ℝ (Fin 2) := !₂[1 / 2, 1 / 2]
 
 /-- Number of points `M^2 / 50` constructed along the spiral chain inside `[0, 1]^2`. -/
-def spiralChainLength (M : ℕ) : ℕ := M ^ 2 / 50
+@[expose] def spiralChainLength (M : ℕ) : ℕ := M ^ 2 / 50
 
 private theorem gridAngle_def (M : ℕ) (k : ZMod M) :
     gridAngle M k = 2 * Real.pi * (k.val : ℝ) / (M : ℝ) := rfl

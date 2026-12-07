@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akshay Kumar, Jarvis Haupt, "Early
    Directional Convergence in Deep Homogeneous Neural Networks for Small Initializations",
-   arXiv:2403.08121 (v1), https://arxiv.org/abs/2403.08121. Original paper copyright (c) 2025
+   arXiv:2403.08121 (v3), https://arxiv.org/abs/2403.08121. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalization of the Neural Correlation Function (NCF) gradient-flow convergence dichotomy
 (Lemma 2) and norm lower-bound/trace lemma (Lemma 19) from
 Akshay Kumar and Jarvis Haupt, *"Early Directional Convergence in Deep Homogeneous Neural Networks
-for Small Initializations"*, `arXiv:2403.08121v1` (2025), verified under standard Lean axioms:
+for Small Initializations"*, `arXiv:2403.08121v3` (2025), verified under standard Lean axioms:
 1. **O-minimal definability & KŁ Cauchy bound**: `isDefinableFun_normalizedNCF`,
    `hasDerivWithinAt_normalizedNCF_flow`, `normalizedNCF_flow_deriv`,
    `hasDerivWithinAt_unitDir_flow`, `unitDir_flow_deriv`, `kl_unitDir_cauchy_of_flow`,

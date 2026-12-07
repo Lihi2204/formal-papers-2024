@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Foligno, Bruno Bertini,
    "Entanglement of Disjoint Intervals in Dual-Unitary Circuits: Exact Results",
-   arXiv:2408.16750 (v1), https://arxiv.org/abs/2408.16750, DOI:
+   arXiv:2408.16750 (v3), https://arxiv.org/abs/2408.16750, DOI:
    https://doi.org/10.22331/q-2025-03-26-1678. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 /-!
 # Generic Dual-Unitary Transfer Spectrum and Dynamical Correlation Decay
 
-This module formalizes Theorem 1 of `arXiv:2408.16750v1` for both the left
+This module formalizes Theorem 1 of `arXiv:2408.16750v3` for both the left
 and right generic dual-unitary families $\mathcal{S}_{\leftarrow}$ and $\mathcal{S}_{\rightarrow}$
 in every local dimension $d \ge 1$ simultaneously for all transfer widths $z \in \mathbb{N}$, as
 well as exponential decay of infinite-temperature dynamical correlation functions for

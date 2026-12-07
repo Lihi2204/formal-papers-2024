@@ -1,5 +1,7 @@
 # A Cramér–Wold Theorem for Mixtures (`arXiv:2410.22038v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *"A Cramér–Wold theorem for mixtures"* by Ricardo Fraiman, Leonardo Moreno,
 and Thomas Ransford (`arXiv:2410.22038v2`, June 5, 2025), proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).

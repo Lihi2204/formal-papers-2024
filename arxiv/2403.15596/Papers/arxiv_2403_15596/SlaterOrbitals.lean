@@ -47,7 +47,7 @@ This module formalizes Section 3.1 (Definitions 1–3) and the $L^2$-orthonormal
 determinants and CI basis functions from Appendix B (`\label{constanttrace}`) of
 `mainREVISED.tex` (Harish S. Bhat, Hardeep Bassi, Karnamohit Ranka,
 and Christine M. Isborn, *Incorporating Memory into Propagation of 1-Electron Reduced Density
-Matrices*, `arXiv:2403.15596v2`), proved under standard Lean axioms.
+Matrices*, `arXiv:2403.15596v4`), proved under standard Lean axioms.
 
 Working over general measurable spatial and spin spaces `{R S : Type*}` equipped with
 $\sigma$-finite measures `μR : Measure R` and `μS : Measure S`, we establish:

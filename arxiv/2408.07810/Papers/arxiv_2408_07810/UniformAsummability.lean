@@ -12,7 +12,6 @@ module
 
 public import PaperLib.Combinatorics.Matroid.ComponentwiseOrder
 public import PaperLib.Combinatorics.Matroid.Shifted
-public import PaperLib.Combinatorics.Matroid.ShiftedDuality
 public import PaperLib.Combinatorics.Matroid.Threshold
 
 /-!
@@ -24,27 +23,27 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- `\label{def:thresh}`, `\label{rem:GK}`
+- Definition 2.13, Remark 2.15
   (L347–366): `isThreshold_iff_exists_weight`, `isThreshold_iff_isSeparable_of_rank_pos`,
   `isThreshold_dual_iff_of_rank_pos`, `IsNonUniformThreshold`,
   `isThreshold_of_isNonUniformThreshold`, `isThreshold_lowerSchubertMatroid_246`,
   `not_isNonUniformThreshold_lowerSchubertMatroid_246`.
-- `\label{lem:thresh_contract}` (L368–385): `isThreshold_of_contract_coloop`,
+- Lemma 2.17 (L368–385): `isThreshold_of_contract_coloop`,
   `isThreshold_contract_coloop`, `isThreshold_iff_contract_coloop`,
   `isThreshold_iff_contract_coloops`, `isThreshold_of_contract_coloops_rank_eq_zero`,
   `isThreshold_of_coloops_eq_ground`.
-- `\label{lem:shift->thresh}`, `\label{ex:counter}` (L391–421):
+- Lemma 3.1, Theorem/Counterexample 3.3 (L391–421):
   `exists_antitone_equivFin`, `exists_weight_antitone_iso_lowerSchubertMatroid`,
   `isShifted_of_isThreshold`, `counterexample2468`, `isShifted_counterexample2468`,
   `not_isThreshold_counterexample2468`, `exists_isShifted_and_not_isThreshold`.
-- `\label{defn:sorted}`, `\label{thrm:KR}` (L430–463): `sortedConcat`,
+- Definition 4.1, Theorem 4.3 (L430–463): `sortedConcat`,
   `sortedConcatWord`, `sortedConcat_example_234_134`, `IsNonUniformAsummable`,
   `isThreshold_iff_isAllUniformAsummable_of_rank_pos`,
   `isAllUniformAsummable_lowerSchubertMatroid_246`,
   `not_isNonUniformAsummable_two_lowerSchubertMatroid_246`,
   `not_isUniformAsummable_two_counterexample2468`.
-- `\label{lem:ele}`,
-  `\label{lem:robust_leq}` (L465–536): `isUniformAsummable_two_iff_union_or_inter`,
+- Lemma 4.6,
+  Lemma 4.10 (L465–536): `isUniformAsummable_two_iff_union_or_inter`,
   `isUniformAsummable_two_iff_set_union_or_inter`, `isUniformAsummable_iff_contract_coloop`,
   `isUniformAsummable_iff_contract_coloops`, `isShifted_of_isUniformAsummable_two`,
   `isShifted_of_isUniformAsummable_even`, `sortedConcatWord_mono`, `compLe_add_of_compLe`,
@@ -53,10 +52,10 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes (`arXiv:2408.07810v2`)
 
-- `\label{lem:thresh_dual}`, `\label{lem:thresh_contract}` (L363–371): strict `w(B) > 0` excludes
+- Lemma 2.16, Lemma 2.17 (L363–371): strict `w(B) > 0` excludes
   rank-`0` matroids, so duality requires `0 < M.rank` and `0 < M✶.rank` and coloop contraction
   requires `2 ≤ M.rank` (`not_isThreshold_contract_and_dual_rank_one_witness`).
-- `\label{lem:assum->shifted}` (L445, L484–487): `ℓ`-uniform asummability descends along `d ∣ ℓ`
+- Lemma 4.8 (L445, L484–487): `ℓ`-uniform asummability descends along `d ∣ ℓ`
   rather than all `d < ℓ`; even `ℓ` implies `M.IsShifted`, whereas `Matroid.u12DisjointSum` is
   `ℓ`-uniform asummable for every odd `ℓ` (`u12DisjointSum_odd_asummable_not_shifted_witness`).
 -/
@@ -90,7 +89,7 @@ theorem isNonUniformThreshold_def {α : Type*} (M : Matroid α) :
     IsNonUniformThreshold M = (M.Finite ∧ ∃ (w : α → ℝ) (t : ℝ),
       ∀ I : Finset α, (I : Set α) ⊆ M.E → (M.Indep (I : Set α) ↔ ∑ x ∈ I, w x ≤ t)) := by rfl
 /-- Equivalence characterization of `IsNonUniformThreshold`. -/
-@[simp] theorem isNonUniformThreshold_iff {α : Type*} {M : Matroid α} :
+theorem isNonUniformThreshold_iff {α : Type*} {M : Matroid α} :
     IsNonUniformThreshold M ↔ M.Finite ∧ ∃ (w : α → ℝ) (t : ℝ),
       ∀ I : Finset α, (I : Set α) ⊆ M.E → (M.Indep (I : Set α) ↔ ∑ x ∈ I, w x ≤ t) := by rfl
 /-- Every positive-rank Giles–Kannan non-uniform threshold matroid is threshold. -/
@@ -535,7 +534,7 @@ theorem isNonUniformAsummable_def {α : Type*} (M : Matroid α) (ℓ : ℕ) :
       (∀ r, M.Indep (I r : Set α)) → (∀ r, (J r : Set α) ⊆ M.E ∧ ¬ M.Indep (J r : Set α)) →
       ∑ r, (I r).val ≠ ∑ r, (J r).val) := by rfl
 /-- Equivalence characterization of `IsNonUniformAsummable`. -/
-@[simp] theorem isNonUniformAsummable_iff {α : Type*} {M : Matroid α} {ℓ : ℕ} :
+theorem isNonUniformAsummable_iff {α : Type*} {M : Matroid α} {ℓ : ℕ} :
     IsNonUniformAsummable M ℓ ↔ M.Finite ∧ ∀ (I J : Fin ℓ → Finset α),
       (∀ r, M.Indep (I r : Set α)) → (∀ r, (J r : Set α) ⊆ M.E ∧ ¬ M.Indep (J r : Set α)) →
       ∑ r, (I r).val ≠ ∑ r, (J r).val := by rfl

@@ -22,7 +22,7 @@ Bijection between concurrent normals on $\partial P$ and critical points of
 $\mathrm{SQD}_{y,\varepsilon}$ on $\partial P_\varepsilon$, together with the exterior
 supporting-normal remark and concrete unit-square vertex-minimum witness from Section 2
 (`\label{SectionMorseTheor}`, lines 265–283) of Nasonov–Panina–Siersma, *Concurrent normals
-degree* (`arXiv:2406.01773v1`), formalized under standard Lean axioms:
+degree* (`arXiv:2406.01773v2`), formalized under standard Lean axioms:
 
 - **Bijection of normals and critical points (Proposition L265–272 (1))**: explicit inner normal
   cone `innerNormalCone_parallelBody_singleton_of_isComplete`, bijection `normalBasesParallelEquiv`
@@ -48,7 +48,7 @@ degree* (`arXiv:2406.01773v1`), formalized under standard Lean axioms:
 
 ## Source correspondence
 
-Read against `ConcNormals.tex` (`arXiv:2406.01773v1`), Section 2:
+Read against `ConcNormals.tex` (`arXiv:2406.01773v2`), Section 2:
 - Lines 265–268: `normalBasesParallelEquiv`, `normalBasesCriticalPointsEquiv`.
 - Lines 279–281: `IsSupportingNormalBase`, `isSupportingNormalBase_parallelBody_iff_of_notMem`,
   `exterior_unitSquare_vertex_strictMin`.

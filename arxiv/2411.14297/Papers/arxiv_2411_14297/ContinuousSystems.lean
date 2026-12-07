@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ignacio del Amo, George Datseris, Mark
    Holland, "Limitations of the Generalized Pareto Distribution-based estimators for the local
-   dimension", arXiv:2411.14297 (v1), https://arxiv.org/abs/2411.14297v1. Original paper copyright
+   dimension", arXiv:2411.14297 (v2), https://arxiv.org/abs/2411.14297v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 Formalizes Sections 4.1–4.3 (`Continuous Systems`) of Ignacio del Amo, George Datseris, and Mark
 Holland, *"Limitations of the Generalized Pareto Distribution-based estimators for the local
-dimension"* (`arXiv:2411.14297v1`).
+dimension"* (`arXiv:2411.14297v2`).
 
 ## Main declarations
 - Section 4.1: `meanClusterSize`, `meanClusterDuration`,

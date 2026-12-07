@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sravan Kumar Ankireddy, Krishna Narayanan,
    Hyeji Kim, "LightCode: Light Analytical and Neural Codes for Channels with Feedback",
-   arXiv:2403.10751 (v1), https://arxiv.org/abs/2403.10751v1, DOI:
+   arXiv:2403.10751 (v3), https://arxiv.org/abs/2403.10751v3, DOI:
    https://doi.org/10.1109/JSAC.2025.3531411. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the Section IV (`powerblast.tex`) analytical comparisons between PowerBlast,
 Schalkwijk–Kailath (SK), and Gallager–Nakiboğlu (GN) from Ankireddy, Narayanan, and Kim,
-*LightCode: Light Analytical and Neural Codes for Channels with Feedback* (`arXiv:2403.10751v1`).
+*LightCode: Light Analytical and Neural Codes for Channels with Feedback* (`arXiv:2403.10751v3`).
 
 ## Main declarations
 

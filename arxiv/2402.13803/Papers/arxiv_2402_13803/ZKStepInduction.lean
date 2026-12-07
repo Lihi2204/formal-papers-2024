@@ -19,7 +19,7 @@ public import Papers.arxiv_2402_13803.ZKStep
 Formalization of the base step, inductive propagation, and exponential contraction of normal
 approach speeds and the Zhou–Kadanoff parameter along `zkStateSeq` from Section 4.3 of Théophile
 Dolmaire and Juan J. L. Velázquez, *Collapse
-of inelastic hard spheres in dimension $d \geq 2$* (`arXiv:2402.13803v1`).
+of inelastic hard spheres in dimension $d \geq 2$* (`arXiv:2402.13803v2`).
 
 ## Main declarations
 

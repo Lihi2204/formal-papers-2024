@@ -1,22 +1,24 @@
-# Solutions for $k$-Generalized Fibonacci Numbers Using Fuss-Catalan Numbers (`arXiv:2410.07922v1`)
+# Solutions for $k$-Generalized Fibonacci Numbers Using Fuss-Catalan Numbers (`arXiv:2410.07922v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Solutions for $k$-generalized Fibonacci numbers using Fuss-Catalan numbers*
 - **Author(s)**: S. R. Mane
 - **Copyright**: Copyright © 2025 S. R. Mane (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.07922 (`arXiv:2410.07922v1`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2410.07922 (`arXiv:2410.07922v4`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory contains a Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of S. R. Mane, *"Solutions for $k$-generalized Fibonacci numbers using Fuss-Catalan numbers"* (`arXiv:2410.07922v1`), covering Sections 1–9 (`Defs`, `CharacteristicPoly`, `FussCatalanSeries`, `FussCatalanRoots`, `AuxPolyFactorization`, `RootProperties`, `BinetFormula`, `Asymptotics`, `DresdenDuRounding`, `SpickermanJoyner`, `BasisSequences`, `CompanionMatrix`, `MultinomialApplications`, and `SpecialSequences`).
+This directory contains a Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of S. R. Mane, *"Solutions for $k$-generalized Fibonacci numbers using Fuss-Catalan numbers"* (`arXiv:2410.07922v4`), covering Sections 1–9 (`Defs`, `CharacteristicPoly`, `FussCatalanSeries`, `FussCatalanRoots`, `AuxPolyFactorization`, `RootProperties`, `BinetFormula`, `Asymptotics`, `DresdenDuRounding`, `SpickermanJoyner`, `BasisSequences`, `CompanionMatrix`, `MultinomialApplications`, and `SpecialSequences`).
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source `CC24_8_arxiv.tex` of `arXiv:2410.07922v1`. Each discrepancy below is accompanied by a compiling Lean counterexample on genuine mathematical carriers and a sharp repaired theorem proved under standard Lean axioms:
+All references below are to the compiled LaTeX source `CC24_8_arxiv.tex` of `arXiv:2410.07922v4`. Each discrepancy below is accompanied by a compiling Lean counterexample on genuine mathematical carriers and a sharp repaired theorem proved under standard Lean axioms:
 
 1. **Section 7 — Nonconstant Coefficients Remark vs. Eq. (7.2) (`\label{eq:W_basis_orig}`, `CC24_8_arxiv.tex:598-615`)**:
    - *Source discrepancy*: Line 603 remarks that $\{a_0, \dots, a_{k-1}\}$ in eq. (7.1) "do not depend on $f$ but *can* depend on $n$", and line 613 then states Wolfram's Lemma 2.2 (eq. (7.2)) as $\mathscr{W}_i(n) = \sum_{j=0}^i a_{i-j}\mathscr{W}_{k-1}(n - j - 1)$. That identity requires constant coefficients independent of $n$ (line 618 subsequently restricts the remainder of the paper to constant coefficients). At $k = 2$, $a_0(n) = 1$, $a_1(n) = n$ over $\mathbb{Z}$, $\mathscr{W}_0(3) = 3 \ne 1 \cdot 2 = a_0(m)\mathscr{W}_1(2)$ for every $m \in \mathbb{N}$.

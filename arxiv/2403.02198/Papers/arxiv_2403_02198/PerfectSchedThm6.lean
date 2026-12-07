@@ -167,9 +167,21 @@ private lemma thm6bRed_mem_iff (P : ThreePartitionInstance) :
       · exact ⟨by dsimp only [I]; omega, by dsimp only [I]; omega, by dsimp only [I]; omega,
           by dsimp only [I]; omega, by dsimp only [I]; omega⟩
     have hpath : I.IsDirectedPath 3 := by
-      refine ⟨rfl, fun d hd => ?_⟩
-      simp only [I, List.mem_append, List.mem_map, List.mem_range] at hd
-      rcases hd with (⟨_, _, rfl⟩ | ⟨_, _, rfl⟩) | ⟨_, _, rfl⟩ <;> rfl
+      refine ⟨rfl, fun d hd => ?_, fun i hi => ?_⟩
+      · simp only [I, List.mem_append, List.mem_map, List.mem_range] at hd
+        rcases hd with (⟨_, _, rfl⟩ | ⟨_, _, rfl⟩) | ⟨_, _, rfl⟩ <;> rfl
+      · interval_cases i
+        · exact ⟨⟨0, 1, B, 1, 1⟩, by
+            simp only [I, List.mem_append, List.mem_map, List.mem_range]
+            exact Or.inl (Or.inl ⟨0, hm1, rfl⟩), rfl, rfl⟩
+        · have hne : P.items ≠ [] := by intro h; rw [h] at hlen1; simp at hlen1
+          obtain ⟨a, ha⟩ := List.exists_mem_of_ne_nil _ hne
+          exact ⟨⟨1, 2, a, 1, m⟩, by
+            simp only [I, List.mem_append, List.mem_map]
+            exact Or.inl (Or.inr ⟨a, ha, rfl⟩), rfl, rfl⟩
+        · exact ⟨⟨2, 3, B, 1, 1⟩, by
+            simp only [I, List.mem_append, List.mem_map, List.mem_range]
+            exact Or.inr ⟨0, hm1, rfl⟩, rfl, rfl⟩
     have hlife : I.lifetime = m := by
       apply le_antisymm
       · apply IDMInstance.lifetime_le_of_forall; intro d hd
@@ -308,7 +320,7 @@ private lemma thm6bRed_mem_iff (P : ThreePartitionInstance) :
         simp only [Fin.getElem_fin, h1, h2, h3, zero_add, add_zero]
       have hcum_zero : ∀ u v t, v ≠ u + 1 → thm6CumEdgeFlow I σ u v t = 0 := by
         intro u v t hne; unfold thm6CumEdgeFlow; apply Finset.sum_eq_zero; intro e _
-        have hcr := hpath.2 _ (List.getElem_mem e.2)
+        have hcr := hpath.2.1 _ (List.getElem_mem e.2)
         split_ifs with huv
         · simp only [Fin.getElem_fin] at huv; omega
         · rfl

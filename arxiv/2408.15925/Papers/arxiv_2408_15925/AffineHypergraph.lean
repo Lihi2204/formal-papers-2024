@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yeyuan Chen, Zihan Zhang, "Explicit Folded
    Reed-Solomon and Multiplicity Codes Achieve Relaxed Generalized Singleton Bounds",
-   arXiv:2408.15925 (v1), https://arxiv.org/abs/2408.15925v1. Original paper copyright (c) 2025
+   arXiv:2408.15925 (v3), https://arxiv.org/abs/2408.15925v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 This module formalizes the geometric agreement hypergraph framework (`def:agr_graph`),
 hyperedge and hypergraph weights, affine dimension of finite sets of vectors
 (`fact:transform_tildedim`), and the hyperedge loss function from Chen and Zhang
-(`arXiv:2408.15925v1`).
+(`arXiv:2408.15925v3`).
 -/
 
 namespace Papers.arxiv_2408_15925

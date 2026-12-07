@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2407.20472"
     source_category: "arxiv"
     arxiv: "2407.20472"
+    arxiv_version: "v1"
     submitted_date: "2024-07-29"
     doi: "10.2208/jscejj.23-00244"
     venue: "Japanese Journal of JSCE Transactions, Vol. 80, No. 5, 23-00244, 2024"

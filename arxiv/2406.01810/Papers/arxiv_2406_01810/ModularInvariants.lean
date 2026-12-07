@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Czesław Bagiński, Kamil Zabielski, "The
    Modular Isomorphism Problem – the alternative perspective on counterexamples",
-   arXiv:2406.01810 (v1), https://arxiv.org/abs/2406.01810, DOI:
+   arXiv:2406.01810 (v2), https://arxiv.org/abs/2406.01810, DOI:
    https://doi.org/10.1016/j.jpaa.2024.107826. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -48,7 +48,7 @@ central subspace invariance, all proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.01810v1`), lines 339–381:
+* `main.tex` (`arXiv:2406.01810v2`), lines 339–381:
   * Line 339: `derivedFrattini`, `derivedFrattiniCentralizer`.
   * Lines 356–381: `rank_eq_of_algEquiv`, `natCard_conjClasses_eq_of_algEquiv`,
     `natCard_center_eq_of_algEquiv`, `classSum_pow_charP`, `centralPthPowerSubspace`,

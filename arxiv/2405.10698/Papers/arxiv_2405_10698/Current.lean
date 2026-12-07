@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Connor Roberts, Emir Sezik, Eloise Lardet,
-   "Ratchet-mediated resetting: Current, efficiency, and exact solution", arXiv:2405.10698 (v1),
+   "Ratchet-mediated resetting: Current, efficiency, and exact solution", arXiv:2405.10698 (v2),
    https://arxiv.org/abs/2405.10698, DOI: https://doi.org/10.1088/1751-8121/ad62c9. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2405_10698.WeakFPAndModLinear
 # Steady-State Net Current: Exact Formula, Symmetries, Sign, Bounds, and Drift Speed
 
 This module formalizes the structural and quantitative properties of the steady-state net current
-$\tilde{J}$ in Section IV (`Sec:Current`, `main.tex` lines 384–448) of `arXiv:2405.10698v1`:
+$\tilde{J}$ in Section IV (`Sec:Current`, `main.tex` lines 384–448) of `arXiv:2405.10698v2`:
 1. Exact closed-form expression `eq:OverallCurrentFullExpression` (Eq. `(22)`).
 2. Antisymmetry and spatial averages of $\tilde{J}_D$ and shifted $\tilde{J}_R - \tilde{J}$
    (`main.tex:402`).

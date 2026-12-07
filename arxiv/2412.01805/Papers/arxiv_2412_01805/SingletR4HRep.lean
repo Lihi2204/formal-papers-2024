@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,13 +27,13 @@ import Mathlib.Tactic.Ring
 /-!
 # Singlet Spectral Polytope H-Representation and Hierarchy Reduction (`S = 0`, `r = 4`)
 
-Formalization of the singlet (`S = 0`) spectral polytope H-representation (`Eq. (38)`), the
+Formalization of the singlet (`S = 0`) spectral polytope H-representation (`Eq. (52)`), the
 eight-cone dual V-rep/H-rep equivalence (`singlet_r4_vrep_iff_hrep`), the `w 3 = 0` hierarchy
 reduction to `r = 3`, and the witness for the `w-spin-v5quantum.tex:609` typographic error in
 `v^{(5)}` from Section 4.4 and Appendix A.2 of Liebert–Castillo–Labbé–Maciazek–Schilling
-(`arXiv:2412.01805v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+(`arXiv:2412.01805v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-1. **H-representation (`Eq. (38)`)**: `SatisfiesSingletR4Constraints`, its `_def` API lemma, and
+1. **H-representation (`Eq. (52)`)**: `SatisfiesSingletR4Constraints`, its `_def` API lemma, and
    the three weighted-coordinate identities `three_mul_prefixSum_add_two_eq`,
    `two_mul_prefixSum_add_eq`, and `three_mul_prefixSum_sub_two_eq`.
 2. **V-rep = H-rep (`singlet_r4_vrep_iff_hrep`)**: equivalence between membership in
@@ -41,7 +41,8 @@ reduction to `r = 3`, and the witness for the `w-spin-v5quantum.tex:609` typogra
    exhaustive 8-cone dual ray decomposition over the 5 fundamental dual rays.
 3. **Hierarchy reduction (`w 3 = 0`)**: `satisfiesSingletR4Constraints_zero_last_iff` and
    `spectralPolytopeVRep_singlet_four_zero_last_eq_three`.
-4. **Source erratum witness**: `erratum_singletV4_5_typo_witness` for `w-spin-v5quantum.tex:609`.
+4. **Source discrepancy witness**: `erratum_singletV4_5_typo_witness` for
+   `w-spin-v5quantum.tex:609`.
 
 ## Main declarations
 
@@ -57,14 +58,14 @@ reduction to `r = 3`, and the witness for the `w-spin-v5quantum.tex:609` typogra
 
 ## Source correspondence
 
-* `w-spin-v5quantum.tex` (`arXiv:2412.01805v1`), Section 4.4
-  (`\label{sec:singlet}`, Eq. (38)) and Appendix A.2.
+* `w-spin-v5quantum.tex` (`arXiv:2412.01805v2`), Section 4.4
+  (`w-spin-v5quantum.tex:557`, Eq. (52)) and Appendix A.2.
 
 ## Formalization Notes
 
 * `w-spin-v5quantum.tex:609` prints `2-2w_1-w-2-w_3` for the third nonzero entry of `v^{(5)}`;
   `erratum_singletV4_5_typo_witness` witnesses at `N = d = 6` that the literal expression gives
-  a negative coordinate and invalid sum whereas `singletV4_5` is valid.
+  a negative coordinate and invalid sum whereas `singletV45` is valid.
 -/
 
 public section
@@ -77,7 +78,7 @@ section SingletR4HRep
 
 /-- Singlet `r = 4` H-representation constraints on `TauCeti.decSort lam`: the `r = 3`
 constraints (with `w 0, w 1`) together with the three additional linear prefix-sum inequalities
-of `Eq. (38)`. -/
+of `Eq. (52)`. -/
 def SatisfiesSingletR4Constraints (N d : ℕ) (w : Fin 4 → ℝ) (lam : Fin d → ℝ) : Prop :=
   let x := TauCeti.decSort lam
   SatisfiesSingletR3Constraints N d ![w 0, w 1, 1 - w 0 - w 1] lam ∧
@@ -107,7 +108,7 @@ theorem satisfiesSingletR4Constraints_def (N d : ℕ) (w : Fin 4 → ℝ) (lam :
           3 * (N : ℝ) - 6 + 2 * w 0 + w 1 + w 2 := by
   delta SatisfiesSingletR4Constraints; rfl
 
-/-- First `r = 4` weighted-coordinate identity (`Eq. (38)`):
+/-- First `r = 4` weighted-coordinate identity (`Eq. (52)`):
 `3 ∑_{i < N/2 - 1} x_i + 2 x_{N/2 - 1} + x_{N/2} + x_{N/2 + 1} =
 prefixSum (N/2 - 1) x + prefixSum (N/2) x + prefixSum (N/2 + 2) x`. -/
 theorem three_mul_prefixSum_add_two_eq {N d : ℕ} (hN2 : 2 ≤ N) (hd : N / 2 + 2 ≤ d)
@@ -129,7 +130,7 @@ theorem three_mul_prefixSum_add_two_eq {N d : ℕ} (hN2 : 2 ≤ N) (hd : N / 2 +
   simp only [hlt3, ↓reduceDIte] at h3
   rw [← TauCeti.prefixSum_def, h3, h2, h1]; ring
 
-/-- Second `r = 4` weighted-coordinate identity (`Eq. (38)`):
+/-- Second `r = 4` weighted-coordinate identity (`Eq. (52)`):
 `2 ∑_{i < N/2 - 1} x_i + x_{N/2 - 1} + x_{N/2} =
 prefixSum (N/2 - 1) x + prefixSum (N/2 + 1) x`. -/
 theorem two_mul_prefixSum_add_eq {N d : ℕ} (hN2 : 2 ≤ N) (hd : N / 2 + 1 ≤ d)
@@ -147,7 +148,7 @@ theorem two_mul_prefixSum_add_eq {N d : ℕ} (hN2 : 2 ≤ N) (hd : N / 2 + 1 ≤
   simp only [hlt2, ↓reduceDIte] at h2
   rw [← TauCeti.prefixSum_def, h2, h1]; ring
 
-/-- Third `r = 4` weighted-coordinate identity (`Eq. (38)`):
+/-- Third `r = 4` weighted-coordinate identity (`Eq. (52)`):
 `3 ∑_{i < N/2 - 2} x_i + 2 x_{N/2 - 2} + 2 x_{N/2 - 1} + x_{N/2} =
 prefixSum (N/2 - 2) x + prefixSum (N/2) x + prefixSum (N/2 + 1) x`. -/
 theorem three_mul_prefixSum_sub_two_eq {N d : ℕ} (hN4 : 4 ≤ N) (hd : N / 2 + 1 ≤ d)
@@ -211,7 +212,7 @@ private lemma singletV4_2_vals {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N
 
 private lemma singletV4_3_vals {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N / 2 + 3 ≤ d)
     (w : Fin 4 → ℝ) :
-    let v := singletV4_3 N d w
+    let v := singletV43 N d w
     TauCeti.prefixSum (N / 2 - 2) v = (N : ℝ) - 4 ∧
     TauCeti.prefixSum (N / 2 - 1) v = (N : ℝ) - 2 ∧
     TauCeti.prefixSum (N / 2) v = (N : ℝ) - 1 + w 0 - w 2 ∧
@@ -224,7 +225,7 @@ private lemma singletV4_3_vals {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N
 
 private lemma singletV4_4_vals {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N / 2 + 3 ≤ d)
     (w : Fin 4 → ℝ) :
-    let v := singletV4_4 N d w
+    let v := singletV44 N d w
     TauCeti.prefixSum (N / 2 - 2) v = (N : ℝ) - 4 ∧
     TauCeti.prefixSum (N / 2 - 1) v = (N : ℝ) - 3 + w 0 + w 1 + w 2 ∧
     TauCeti.prefixSum (N / 2) v = (N : ℝ) - 1 + w 0 - w 2 ∧
@@ -236,7 +237,7 @@ private lemma singletV4_4_vals {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N
 
 private lemma singletV4_5_vals {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N / 2 + 3 ≤ d)
     (w : Fin 4 → ℝ) :
-    let v := singletV4_5 N d w
+    let v := singletV45 N d w
     TauCeti.prefixSum (N / 2 - 2) v = (N : ℝ) - 4 ∧
     TauCeti.prefixSum (N / 2 - 1) v = (N : ℝ) - 2 - w 2 ∧
     TauCeti.prefixSum (N / 2) v = (N : ℝ) - 2 + 2 * w 0 + w 1 + w 2 ∧
@@ -248,7 +249,7 @@ private lemma singletV4_5_vals {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N
 
 private lemma singletV4_6_vals {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N / 2 + 3 ≤ d)
     (w : Fin 4 → ℝ) :
-    let v := singletV4_6 N d w
+    let v := singletV46 N d w
     TauCeti.prefixSum (N / 2 - 2) v = (N : ℝ) - 4 ∧
     TauCeti.prefixSum (N / 2 - 1) v = (N : ℝ) - 3 + w 0 + w 1 + w 2 ∧
     TauCeti.prefixSum (N / 2) v = (N : ℝ) - 1 + w 0 ∧
@@ -260,7 +261,7 @@ private lemma singletV4_6_vals {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N
 
 private lemma singletV4_7_vals {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N / 2 + 3 ≤ d)
     (w : Fin 4 → ℝ) :
-    let v := singletV4_7 N d w
+    let v := singletV47 N d w
     TauCeti.prefixSum (N / 2 - 2) v = (N : ℝ) - 4 ∧
     TauCeti.prefixSum (N / 2 - 1) v = (N : ℝ) - 2 - w 2 ∧
     TauCeti.prefixSum (N / 2) v = (N : ℝ) - 1 + w 0 ∧
@@ -272,7 +273,7 @@ private lemma singletV4_7_vals {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N
 
 private lemma singletV4_8_vals {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N / 2 + 3 ≤ d)
     (w : Fin 4 → ℝ) :
-    let v := singletV4_8 N d w
+    let v := singletV48 N d w
     TauCeti.prefixSum (N / 2 - 2) v = (N : ℝ) - 5 + w 0 + w 1 + w 2 ∧
     TauCeti.prefixSum (N / 2 - 1) v = (N : ℝ) - 3 + w 0 + w 1 ∧
     TauCeti.prefixSum (N / 2) v = (N : ℝ) - 1 + w 0 ∧
@@ -304,7 +305,7 @@ private lemma singletV4_3_off_bad_le {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (
     (h2 : ∀ m : ℕ, TauCeti.prefixSum m x ≤ 2 * (m : ℝ))
     (hN_le : ∀ m : ℕ, TauCeti.prefixSum m x ≤ (N : ℝ))
     {m : ℕ} (hm0 : m ≠ N / 2) (hm1 : m ≠ N / 2 + 1) :
-    TauCeti.prefixSum m x ≤ TauCeti.prefixSum m (singletV4_3 N d w) := by
+    TauCeti.prefixSum m x ≤ TauCeti.prefixSum m (singletV43 N d w) := by
   rw [singletV4_3_prefixSum hN hN6 hd w m]
   split_ifs <;> first | omega | exact h2 m | exact hN_le m
 
@@ -313,7 +314,7 @@ private lemma singletV4_4_off_bad_le {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (
     (h2 : ∀ m : ℕ, TauCeti.prefixSum m x ≤ 2 * (m : ℝ))
     (hN_le : ∀ m : ℕ, TauCeti.prefixSum m x ≤ (N : ℝ))
     {m : ℕ} (hm1 : m ≠ N / 2 - 1) (hm0 : m ≠ N / 2) :
-    TauCeti.prefixSum m x ≤ TauCeti.prefixSum m (singletV4_4 N d w) := by
+    TauCeti.prefixSum m x ≤ TauCeti.prefixSum m (singletV44 N d w) := by
   rw [singletV4_4_prefixSum hN hN6 hd w m]
   split_ifs <;> first | omega | exact h2 m | exact hN_le m
 
@@ -322,7 +323,7 @@ private lemma singletV4_5_off_bad_le {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (
     (h2 : ∀ m : ℕ, TauCeti.prefixSum m x ≤ 2 * (m : ℝ))
     (hN_le : ∀ m : ℕ, TauCeti.prefixSum m x ≤ (N : ℝ))
     {m : ℕ} (hm1 : m ≠ N / 2 - 1) (hm0 : m ≠ N / 2) :
-    TauCeti.prefixSum m x ≤ TauCeti.prefixSum m (singletV4_5 N d w) := by
+    TauCeti.prefixSum m x ≤ TauCeti.prefixSum m (singletV45 N d w) := by
   rw [singletV4_5_prefixSum hN hN6 hd w m]
   split_ifs <;> first | omega | exact h2 m | exact hN_le m
 
@@ -331,7 +332,7 @@ private lemma singletV4_6_off_bad_le {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (
     (h2 : ∀ m : ℕ, TauCeti.prefixSum m x ≤ 2 * (m : ℝ))
     (hN_le : ∀ m : ℕ, TauCeti.prefixSum m x ≤ (N : ℝ))
     {m : ℕ} (hm1 : m ≠ N / 2 - 1) (hm0 : m ≠ N / 2) (hp1 : m ≠ N / 2 + 1) :
-    TauCeti.prefixSum m x ≤ TauCeti.prefixSum m (singletV4_6 N d w) := by
+    TauCeti.prefixSum m x ≤ TauCeti.prefixSum m (singletV46 N d w) := by
   rw [singletV4_6_prefixSum hN hN6 hd w m]
   split_ifs <;> first | omega | exact h2 m | exact hN_le m
 
@@ -340,7 +341,7 @@ private lemma singletV4_7_off_bad_le {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (
     (h2 : ∀ m : ℕ, TauCeti.prefixSum m x ≤ 2 * (m : ℝ))
     (hN_le : ∀ m : ℕ, TauCeti.prefixSum m x ≤ (N : ℝ))
     {m : ℕ} (hm1 : m ≠ N / 2 - 1) (hm0 : m ≠ N / 2) (hp1 : m ≠ N / 2 + 1) :
-    TauCeti.prefixSum m x ≤ TauCeti.prefixSum m (singletV4_7 N d w) := by
+    TauCeti.prefixSum m x ≤ TauCeti.prefixSum m (singletV47 N d w) := by
   rw [singletV4_7_prefixSum hN hN6 hd w m]
   split_ifs <;> first | omega | exact h2 m | exact hN_le m
 
@@ -349,15 +350,15 @@ private lemma singletV4_8_off_bad_le {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (
     (h2 : ∀ m : ℕ, TauCeti.prefixSum m x ≤ 2 * (m : ℝ))
     (hN_le : ∀ m : ℕ, TauCeti.prefixSum m x ≤ (N : ℝ))
     {m : ℕ} (hm2 : m ≠ N / 2 - 2) (hm1 : m ≠ N / 2 - 1) (hm0 : m ≠ N / 2) :
-    TauCeti.prefixSum m x ≤ TauCeti.prefixSum m (singletV4_8 N d w) := by
+    TauCeti.prefixSum m x ≤ TauCeti.prefixSum m (singletV48 N d w) := by
   rw [singletV4_8_prefixSum hN hN6 hd w m]
   split_ifs <;> first | omega | exact h2 m | exact hN_le m
 
 private lemma singletV4_sat {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N / 2 + 3 ≤ d)
     {w : Fin 4 → ℝ} (hw2 : 0 ≤ w 2) (hw3 : 0 ≤ w 3) (h32 : w 3 ≤ w 2)
     (hsum : w 0 + w 1 + w 2 + w 3 = 1) :
-    ∀ v ∈ ({singletV4_1 N d w, singletV4_2 N d w, singletV4_3 N d w, singletV4_4 N d w,
-      singletV4_5 N d w, singletV4_6 N d w, singletV4_7 N d w, singletV4_8 N d w} :
+    ∀ v ∈ ({singletV4_1 N d w, singletV4_2 N d w, singletV43 N d w, singletV44 N d w,
+      singletV45 N d w, singletV46 N d w, singletV47 N d w, singletV48 N d w} :
       Finset (Fin d → ℝ)),
       TauCeti.prefixSum (N / 2) v ≤ (N : ℝ) - 1 + w 0 ∧
       TauCeti.prefixSum (N / 2 - 1) v + TauCeti.prefixSum (N / 2) v +
@@ -461,14 +462,14 @@ private lemma singlet_r4_dual_dom {N d' : ℕ} (hN : Even N) (hN6 : 6 ≤ N)
       TauCeti.prefixSum (N / 2 + 1) (TauCeti.decSort lam) ≤
       3 * (N : ℝ) - 6 + 2 * w 0 + w 1 + w 2)
     {η : Fin (d' + 1) → ℝ} (hη : Antitone η) :
-    ∃ v ∈ ({singletV4_1 N (d' + 1) w, singletV4_2 N (d' + 1) w, singletV4_3 N (d' + 1) w,
-        singletV4_4 N (d' + 1) w, singletV4_5 N (d' + 1) w, singletV4_6 N (d' + 1) w,
-        singletV4_7 N (d' + 1) w, singletV4_8 N (d' + 1) w} : Finset (Fin (d' + 1) → ℝ)),
+    ∃ v ∈ ({singletV4_1 N (d' + 1) w, singletV4_2 N (d' + 1) w, singletV43 N (d' + 1) w,
+        singletV44 N (d' + 1) w, singletV45 N (d' + 1) w, singletV46 N (d' + 1) w,
+        singletV47 N (d' + 1) w, singletV48 N (d' + 1) w} : Finset (Fin (d' + 1) → ℝ)),
       ∑ i, η i * TauCeti.decSort lam i ≤ ∑ i, η i * v i := by
   let V : Finset (Fin (d' + 1) → ℝ) :=
-    {singletV4_1 N (d' + 1) w, singletV4_2 N (d' + 1) w, singletV4_3 N (d' + 1) w,
-     singletV4_4 N (d' + 1) w, singletV4_5 N (d' + 1) w, singletV4_6 N (d' + 1) w,
-     singletV4_7 N (d' + 1) w, singletV4_8 N (d' + 1) w}
+    {singletV4_1 N (d' + 1) w, singletV4_2 N (d' + 1) w, singletV43 N (d' + 1) w,
+     singletV44 N (d' + 1) w, singletV45 N (d' + 1) w, singletV46 N (d' + 1) w,
+     singletV47 N (d' + 1) w, singletV48 N (d' + 1) w}
   have hwsum' : ∑ J : Fin 4, w J = 1 := by simpa only [Fin.sum_univ_four] using hsum
   have hVcoe : (V : Set (Fin (d' + 1) → ℝ)) = generatingVertices N 0 (d' + 1) 4 w := by
     rw [generatingVertices_singlet_four hN hN6 hd hsum]
@@ -730,22 +731,22 @@ private lemma singlet_r4_dual_dom {N d' : ℕ} (hN : Even N) (hN6 : 6 ≤ N)
   have hv1 : singletV4_1 N (d' + 1) w ∈ V := Finset.mem_insert_self _ _
   have hv2 : singletV4_2 N (d' + 1) w ∈ V :=
     Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
-  have hv3 : singletV4_3 N (d' + 1) w ∈ V :=
+  have hv3 : singletV43 N (d' + 1) w ∈ V :=
     Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _))
-  have hv4 : singletV4_4 N (d' + 1) w ∈ V :=
+  have hv4 : singletV44 N (d' + 1) w ∈ V :=
     Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
       (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)))
-  have hv5 : singletV4_5 N (d' + 1) w ∈ V :=
+  have hv5 : singletV45 N (d' + 1) w ∈ V :=
     Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
       (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _))))
-  have hv6 : singletV4_6 N (d' + 1) w ∈ V :=
+  have hv6 : singletV46 N (d' + 1) w ∈ V :=
     Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
       (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)))))
-  have hv7 : singletV4_7 N (d' + 1) w ∈ V :=
+  have hv7 : singletV47 N (d' + 1) w ∈ V :=
     Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
       (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
         (Finset.mem_insert_self _ _))))))
-  have hv8 : singletV4_8 N (d' + 1) w ∈ V :=
+  have hv8 : singletV48 N (d' + 1) w ∈ V :=
     Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
       (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
         (Finset.mem_insert_of_mem (Finset.mem_singleton_self _)))))))
@@ -872,15 +873,15 @@ private lemma singlet_r4_dual_dom {N d' : ℕ} (hN : Even N) (hN6 : 6 ≤ N)
       (by rw [hr₂_eval, hr₂_eval, hm1, h0, hp1]; linarith only [hr3])
       (by rw [hr₅_eval, hr₅_eval, hm2, h0, hp1]; linarith only [hr4c])
 
-/-- **Singlet `r = 4` V-rep = H-rep (`§4.4`, `Eq. (38)`, `App. A.2`)**:
+/-- **Singlet `r = 4` V-rep = H-rep (`§4.4`, `Eq. (52)`, `App. A.2`)**:
 `lam ∈ spectralPolytopeVRep N 0 d 4 w` if and only if `SatisfiesSingletR4Constraints N d w lam`. -/
 theorem singlet_r4_vrep_iff_hrep {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N)
     (hd : N / 2 + 3 ≤ d) {w : Fin 4 → ℝ} (hw : Antitone w) (hw0 : ∀ J, 0 ≤ w J)
     (hsum : w 0 + w 1 + w 2 + w 3 = 1) {lam : Fin d → ℝ} :
     lam ∈ spectralPolytopeVRep N 0 d 4 w ↔ SatisfiesSingletR4Constraints N d w lam := by
   let V : Finset (Fin d → ℝ) :=
-    {singletV4_1 N d w, singletV4_2 N d w, singletV4_3 N d w, singletV4_4 N d w,
-     singletV4_5 N d w, singletV4_6 N d w, singletV4_7 N d w, singletV4_8 N d w}
+    {singletV4_1 N d w, singletV4_2 N d w, singletV43 N d w, singletV44 N d w,
+     singletV45 N d w, singletV46 N d w, singletV47 N d w, singletV48 N d w}
   have hVcoe : (V : Set (Fin d → ℝ)) = generatingVertices N 0 d 4 w := by
     rw [generatingVertices_singlet_four hN hN6 hd hsum]
     simp only [V, Finset.coe_insert, Finset.coe_singleton]
@@ -1048,22 +1049,22 @@ theorem spectralPolytopeVRep_singlet_four_zero_last_eq_three {N d : ℕ} (hN : E
     satisfiesSingletR4Constraints_zero_last_iff hN (by omega) hw3 hsum,
     ← singlet_r3_vrep_iff_hrep hN (by omega) (by omega) hw' hw0' hsum']
 
-/-- **Source erratum witness (`w-spin-v5quantum.tex:609`)**: at `N = 6, d = 6` and
+/-- **Source discrepancy witness (`w-spin-v5quantum.tex:609`)**: at `N = 6, d = 6` and
 `w = ![1 / 2, 1 / 4, 1 / 8, 1 / 8]`, the literal typo expression `2 - 2*w 0 - w 1 - 2 - w 2`
 from `2-2w_1-w-2-w_3` gives a negative coordinate and coordinate sum `≠ 6`, whereas
-`singletV4_5 6 6 w` has nonnegative coordinates, sum `6`, and lies in both
+`singletV45 6 6 w` has nonnegative coordinates, sum `6`, and lies in both
 `generatingVertices 6 0 6 4 w` and `spectralPolytopeVRep 6 0 6 4 w`. -/
 theorem erratum_singletV4_5_typo_witness :
     let w : Fin 4 → ℝ := ![1 / 2, 1 / 4, 1 / 8, 1 / 8]
     let vTypo : Fin 6 → ℝ :=
       ![2, 2 - w 2, 2 * w 0 + w 1 + 2 * w 2, 2 - 2 * w 0 - w 1 - 2 - w 2, 0, 0]
     vTypo 3 < 0 ∧ (∑ i : Fin 6, vTypo i ≠ (6 : ℝ)) ∧
-      (∀ i : Fin 6, 0 ≤ singletV4_5 6 6 w i) ∧
-      (∑ i : Fin 6, singletV4_5 6 6 w i = (6 : ℝ)) ∧
-      singletV4_5 6 6 w ∈ generatingVertices 6 0 6 4 w ∧
-      singletV4_5 6 6 w ∈ spectralPolytopeVRep 6 0 6 4 w := by
+      (∀ i : Fin 6, 0 ≤ singletV45 6 6 w i) ∧
+      (∑ i : Fin 6, singletV45 6 6 w i = (6 : ℝ)) ∧
+      singletV45 6 6 w ∈ generatingVertices 6 0 6 4 w ∧
+      singletV45 6 6 w ∈ spectralPolytopeVRep 6 0 6 4 w := by
   intro w vTypo
-  have hgen : singletV4_5 6 6 w ∈ generatingVertices 6 0 6 4 w := by
+  have hgen : singletV45 6 6 w ∈ generatingVertices 6 0 6 4 w := by
     rw [generatingVertices_singlet_four ⟨3, rfl⟩ (by decide) (by decide) (by norm_num [w])]
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, true_or, or_true]
   refine ⟨?_, ?_, ?_, ?_, hgen, ?_⟩

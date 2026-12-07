@@ -1,22 +1,24 @@
 # Optimal Sampling for Uncertainty-of-Information Minimization in a Remote Monitoring System
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Optimal Sampling for Uncertainty-of-Information Minimization in a Remote
-Monitoring System** by Xiaomeng Chen, Aimin Li, and Shaohua Wu (`arXiv:2405.02924v1`).
+Monitoring System** by Xiaomeng Chen, Aimin Li, and Shaohua Wu (`arXiv:2405.02924v3`).
 
 ## Source & Attribution
 
 * **Title**: Optimal Sampling for Uncertainty-of-Information Minimization in a Remote Monitoring System
 * **Authors**: Xiaomeng Chen, Aimin Li, Shaohua Wu (Harbin Institute of Technology, Shenzhen, and Peng Cheng Laboratory, Shenzhen)
 * **Copyright**: Copyright © 2024 Xiaomeng Chen, Aimin Li, Shaohua Wu, retained under the Creative Commons Attribution 4.0 International license.
-* **Source**: https://arxiv.org/abs/2405.02924 (`arXiv:2405.02924v1`, submitted 2024-05-05, revised 2024-05-17)
+* **Source**: https://arxiv.org/abs/2405.02924 (`arXiv:2405.02924v3`, submitted 2024-05-05, revised 2024-05-17)
 * **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — canonical summary at https://creativecommons.org/licenses/by/4.0/ and full legal code at https://creativecommons.org/licenses/by/4.0/legalcode
 * **Disclaimer of Warranties**: The original paper is provided by its authors "as-is" and "as-available" without warranties or representations of any kind, as set forth in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-* **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2405_02924.lean` and `Papers/arxiv_2405_02924/*.lean`, together with `README.md`, constitute an AI-generated formalization adapted from `arXiv:2405.02924v1` that translates the paper's mathematical definitions, equations, lemmas, corollaries, and theorems into formally verified Lean 4 code. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+* **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2405_02924.lean` and `Papers/arxiv_2405_02924/*.lean`, together with `README.md`, constitute an AI-generated formalization adapted from `arXiv:2405.02924v3` that translates the paper's mathematical definitions, equations, lemmas, corollaries, and theorems into formally verified Lean 4 code. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
 This formalization covers all compiled mathematical definitions, equations, lemmas, corollaries,
-algorithms, and theorems in Sections II–V and Appendices A–D of `arXiv:2405.02924v1` inside
+algorithms, and theorems in Sections II–V and Appendices A–D of `arXiv:2405.02924v3` inside
 `namespace Papers.arxiv_2405_02924`:
 
 1. **Binary Markov Source, $n$-Step Transition Matrix, and UoI Formulation (Section II)**:
@@ -113,13 +115,13 @@ algorithms, and theorems in Sections II–V and Appendices A–D of `arXiv:2405.
 
 ## Formalization Notes
 
-Two repairable mathematical slips were identified in `arXiv:2405.02924v1` during formal
+Two repairable mathematical slips were identified in `arXiv:2405.02924v3` during formal
 verification; both are documented with explicit counterexample theorems (under standard Lean
 axioms) in `Papers/arxiv_2405_02924/Theorem1Errata.lean` and repaired cleanly with full proofs of
 all downstream results:
 
 1. **Theorem 1 and Appendix B transition-exponent shift** (Theorem 1, Eqs. (17)–(18), and
-   Appendix B, `arXiv:2405.02924v1`):
+   Appendix B, `arXiv:2405.02924v3`):
    - At reception time $R_{i+1} = G_{i+1} + Y_{i+1}$, the post-reception belief state is
      $1 - q^{(Y_{i+1})}$ when the sampled state $S(G_{i+1}) = 1$ and $p^{(Y_{i+1})}$ when
      $S(G_{i+1}) = 0$. Given $\Omega(R_i) = \omega$ and waiting time $Z_{i+1} = G_{i+1} - R_i$,
@@ -144,7 +146,7 @@ all downstream results:
      delay distribution $\nu$.
 
 2. **Appendix C intermediate proof steps for Theorem 2** (Appendix C, including Eq. (63),
-   `arXiv:2405.02924v1`):
+   `arXiv:2405.02924v3`):
    - *Initial-belief index shift* (Appendix C, expression for $\Omega(R_i(\beta_\psi))$): writing
      $\Omega(R_i) = \tau^{Y_i}(\omega_0)$ with $\omega_0 \in \{p, 1 - q\}$ produces $p^{(Y_i + 1)}$
      and $1 - q^{(Y_i + 1)}$ rather than $p^{(Y_i)}$ and $1 - q^{(Y_i)}$ (which correspond to

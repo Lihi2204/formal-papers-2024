@@ -25,18 +25,18 @@ import Mathlib.Topology.MetricSpace.Contracting
 This module formalizes the second half of Section 4.3 of Chávez and Quiñones Huatangari (2025,
 `arXiv:2406.08088`) under standard Lean axioms:
 
-1. **Nonlinear DEPCA Theorem (`\ref{DEPCA}`)**:
+1. **Nonlinear DEPCA Theorem (Equation (20), Theorem 4.8)**:
    `existsUnique_compactAlmostAutomorphic_sol_nonlinearDEPCA` (on complex Banach spaces `E` and
    specifically on `EuclideanSpace ℂ (Fin p)`), establishing existence and uniqueness of a compact
    almost automorphic solution to `y'(t) = A(t) y(t) + B(t) y(⌊t⌋) + f(t, y(t), y(⌊t⌋))` for
    sufficiently small Lipschitz constant `0 ≤ L_f < M^*` via the Banach contraction principle on
    `AlmostAutomorphic.compactAlmostAutomorphicSubmodule ℂ E`.
-2. **Scalar DEPCA Model (`\ref{EeQqmodel}`)**:
+2. **Scalar DEPCA Model (Equation (29), Theorem 4.9)**:
    `scalarNegComplexOp`, `hasDiscreteBiAAExpDichotomy_scalarNeg`, and
    `existsUnique_compactAlmostAutomorphic_sol_scalarModel`, proving existence, uniqueness, and
    nonnegativity of the compact almost automorphic solution to
    `y'(t) = -δ(t) y(t) + p(t) f(y(⌊t⌋))` for sufficiently small Lipschitz constant `γ`.
-3. **Piecewise Constant Delayed Lasota–Wazewska Model (`\ref{EeQqmodelx}`)**:
+3. **Piecewise Constant Delayed Lasota–Wazewska Model (Equation (30), Corollary 4.10)**:
    `existsUnique_compactAlmostAutomorphic_sol_lasotaWazewska`, proving existence and
    unconditional uniqueness in `KAA(ℝ; ℝ)` (together with nonnegativity) of the compact almost
    automorphic solution to `y'(t) = -δ(t) y(t) + p(t) exp (-γ y(⌊t⌋))` for sufficiently small
@@ -44,9 +44,8 @@ This module formalizes the second half of Section 4.3 of Chávez and Quiñones H
 
 ## Source correspondence
 
-* `main.tex` lines 1324–1347: Equations `\ref{DEPCA}`,
-  `\ref{EeQqmodel}`, `\ref{EeQqmodelx}`, the nonlinear DEPCA theorem, the scalar DEPCA theorem,
-  and the piecewise constant delayed Lasota–Wazewska corollary.
+* `main.tex` lines 1324–1347: Equations (20), (29), and (30), Theorem 4.8 (nonlinear DEPCA),
+  Theorem 4.9 (scalar DEPCA), and Corollary 4.10 (piecewise constant delayed Lasota–Wazewska).
 -/
 
 public section
@@ -56,7 +55,7 @@ open scoped Interval NNReal
 
 namespace Papers.arxiv_2406_08088
 
-/-! ### 1. Nonlinear DEPCA Theorem (`\ref{DEPCA}`) -/
+/-! ### 1. Nonlinear DEPCA Theorem (Equation (20), Theorem 4.8) -/
 
 section NonlinearDEPCA
 
@@ -148,14 +147,15 @@ private lemma isBoundedZAlmostAutomorphic_nonlinear_comp {E : Type*} [NormedAddC
               (mul_le_mul_of_nonneg_left hsum hL0)) _
   exact isBoundedZAlmostAutomorphic_comp (x := w) (f := F) hw hf huc hbdd
 
-/-- **Nonlinear DEPCA Theorem (`\ref{DEPCA}`)**: let `A, B` be almost automorphic operator families
-on a complex Banach space `E`, and suppose the discrete homogeneous system `y(n + 1) = C(n) y(n)`
-has a discrete Bi-almost automorphic exponential dichotomy with parameters `(α, K, P)` and
-fundamental family `Y`. Then there exists `M^* > 0` (depending only on `A, B, α, K`) such that
-for any `f : ℝ → E → E → E` in `ℤAA(ℝ × E × E; E)` (with `t ↦ f t 0 0` bounded) satisfying the
-joint Lipschitz condition `‖f t x₁ y₁ - f t x₂ y₂‖ ≤ L_f * (‖x₁ - x₂‖ + ‖y₁ - y₂‖)` with
-`0 ≤ L_f < M^*`, the nonlinear DEPCA `y'(t) = A(t) y(t) + B(t) y(⌊t⌋) + f(t, y(t), y(⌊t⌋))`
-admits a unique compact almost automorphic solution. -/
+/-- **Nonlinear DEPCA Theorem (Equation (20), Theorem 4.8)**: let `A, B` be almost automorphic
+operator families on a complex Banach space `E`, and suppose the discrete homogeneous system
+`y(n + 1) = C(n) y(n)` has a discrete Bi-almost automorphic exponential dichotomy with parameters
+`(α, K, P)` and fundamental family `Y`. Then there exists `M^* > 0` (depending only on
+`A, B, α, K`) such that for any `f : ℝ → E → E → E` in `ℤAA(ℝ × E × E; E)` (with `t ↦ f t 0 0`
+bounded) satisfying the joint Lipschitz condition
+`‖f t x₁ y₁ - f t x₂ y₂‖ ≤ L_f * (‖x₁ - x₂‖ + ‖y₁ - y₂‖)` with `0 ≤ L_f < M^*`, the nonlinear
+DEPCA `y'(t) = A(t) y(t) + B(t) y(⌊t⌋) + f(t, y(t), y(⌊t⌋))` admits a unique compact almost
+automorphic solution. -/
 theorem existsUnique_compactAlmostAutomorphic_sol_nonlinearDEPCA
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
     {A B : ℝ → (E →L[ℂ] E)} {α K : ℝ} {P : E →L[ℂ] E} {Y : ℤ → (E ≃L[ℂ] E)}
@@ -292,8 +292,8 @@ theorem existsUnique_compactAlmostAutomorphic_sol_nonlinearDEPCA_euclidean (p : 
 
 end NonlinearDEPCA
 
-/-! ### 2. Scalar DEPCA Model (`\ref{EeQqmodel}`) and Lasota–Wazewska Corollary (`\ref{EeQqmodelx}`)
--/
+/-! ### 2. Scalar DEPCA Model (Equation (29), Theorem 4.9) and Lasota–Wazewska Corollary
+(Equation (30), Corollary 4.10) -/
 
 section ScalarAndLasotaWazewska
 
@@ -718,19 +718,22 @@ private lemma isParamZAlmostAutomorphic_mul_lipschitz {X : Type*} [NormedAddComm
       _ < (ε / (Mg + 1)) * (Mg + 1) := mul_lt_mul_of_pos_right hn (by positivity)
       _ = ε := div_mul_cancel₀ ε (by positivity)
 
-/-- **Scalar DEPCA Theorem (`\ref{EeQqmodel}`)**: let `δ, p : ℝ → ℝ` be nonnegative almost
+/-- **Scalar DEPCA Theorem (Equation (29), Theorem 4.9)**: let `δ, p : ℝ → ℝ` be nonnegative almost
 automorphic functions with `0 < ⨅ s : ℝ, δ s`. Then there exists `γ^* > 0` such that whenever
 `0 ≤ γ < γ^*` and `f : ℝ → ℝ` is nonnegative and `γ`-Lipschitz, the scalar DEPCA
-`y'(t) = -δ(t) y(t) + p(t) f(y(⌊t⌋))` admits a unique compact almost automorphic solution `y`,
-and moreover `0 ≤ y t` for all `t : ℝ`. -/
+`y'(t) = -δ(t) y(t) + p(t) f(y(⌊t⌋))` admits a unique compact almost automorphic solution `y`
+in `KAA(ℝ; ℝ)` (without a priori positivity restriction), and moreover `0 ≤ y t` for all
+`t : ℝ`. -/
 theorem existsUnique_compactAlmostAutomorphic_sol_scalarModel
     {δ p : ℝ → ℝ} (hδ : IsAlmostAutomorphic δ) (hp : IsAlmostAutomorphic p)
     (hδ_pos : ∀ s : ℝ, 0 < δ s) (hδ_inf : 0 < ⨅ s : ℝ, δ s)
     (hp_nonneg : ∀ t : ℝ, 0 ≤ p t) :
     ∃ γ_star : ℝ, 0 < γ_star ∧ ∀ {γ : ℝ}, 0 ≤ γ → γ < γ_star →
       ∀ {f : ℝ → ℝ}, (∀ x : ℝ, 0 ≤ f x) → (∀ x₁ x₂ : ℝ, |f x₁ - f x₂| ≤ γ * |x₁ - x₂|) →
-        ∃! y : ℝ → ℝ, IsDEPCASolution (fun t u v ↦ -δ t * u + p t * f v) y ∧
-          IsCompactAlmostAutomorphic y ∧ ∀ t : ℝ, 0 ≤ y t := by
+        (∃! y : ℝ → ℝ, IsDEPCASolution (fun t u v ↦ -δ t * u + p t * f v) y ∧
+          IsCompactAlmostAutomorphic y) ∧
+          ∀ y : ℝ → ℝ, IsDEPCASolution (fun t u v ↦ -δ t * u + p t * f v) y →
+            IsCompactAlmostAutomorphic y → ∀ t : ℝ, 0 ≤ y t := by
   have hδ_bddBelow : BddBelow (Set.range δ) := ⟨0, by rintro _ ⟨s, rfl⟩; exact (hδ_pos s).le⟩
   have hδ_min : ∀ s : ℝ, (⨅ r : ℝ, δ r) ≤ δ s := fun s ↦ ciInf_le hδ_bddBelow s
   obtain ⟨Y, hdich⟩ := hasDiscreteBiAAExpDichotomy_scalarNeg hδ hδ_inf hδ_min
@@ -845,37 +848,44 @@ theorem existsUnique_compactAlmostAutomorphic_sol_scalarModel
   have hy_nonneg : ∀ t : ℝ, 0 ≤ y t :=
     nonneg_of_isCompactAlmostAutomorphic_sol_scalar_linear hδ hδ_inf hδ_min hg_zaa
       (fun t ↦ mul_nonneg (hp_nonneg t) (hf_nonneg (y ⌊t⌋))) hy_sol_lin hy_kaa
-  refine ⟨y, ⟨hy_sol, hy_kaa, hy_nonneg⟩, fun y₂ ⟨hy₂_sol, hy₂_kaa, _⟩ ↦ ?_⟩
-  let y₂_C : ℝ → ℂ := fun t ↦ (y₂ t : ℂ)
-  have hy₂_C_kaa : IsCompactAlmostAutomorphic y₂_C :=
-    clm_comp_isCompactAlmostAutomorphic Complex.ofRealCLM hy₂_kaa
-  have hy₂_C_sol : IsDEPCASolution
-      (fun t u w ↦ scalarNegComplexOp δ t u + (0 : ℝ → (ℂ →L[ℂ] ℂ)) t w + f_C t u w) y₂_C := by
-    rw [isDEPCASolution_iff] at hy₂_sol ⊢
-    refine ⟨Complex.continuous_ofReal.comp hy₂_sol.1, fun t ht ↦ ?_, fun n ↦ ⟨?_, ?_⟩⟩
-    · refine (Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t (hy₂_sol.2.1 t ht)).congr_deriv ?_
-      simp [y₂_C, f_C, scalarNegComplexOp_apply]
-    · refine (Complex.ofRealCLM.hasFDerivAt.comp_hasDerivWithinAt (n : ℝ)
-        (hy₂_sol.2.2 n).1).congr_deriv ?_
-      simp [y₂_C, f_C, scalarNegComplexOp_apply]
-    · exact Complex.ofRealCLM.differentiableAt.comp_differentiableWithinAt (n : ℝ) (hy₂_sol.2.2 n).2
-  have heq_C : y₂_C = y_C := hy_C_uniq y₂_C ⟨hy₂_C_sol, hy₂_C_kaa⟩
-  ext t
-  exact congrArg Complex.re (congrFun heq_C t)
+  have hy_uniq : ∀ y₂ : ℝ → ℝ,
+      IsDEPCASolution (fun t u v ↦ -δ t * u + p t * f v) y₂ ∧
+        IsCompactAlmostAutomorphic y₂ → y₂ = y := fun y₂ ⟨hy₂_sol, hy₂_kaa⟩ ↦ by
+    let y₂_C : ℝ → ℂ := fun t ↦ (y₂ t : ℂ)
+    have hy₂_C_kaa : IsCompactAlmostAutomorphic y₂_C :=
+      clm_comp_isCompactAlmostAutomorphic Complex.ofRealCLM hy₂_kaa
+    have hy₂_C_sol : IsDEPCASolution
+        (fun t u w ↦ scalarNegComplexOp δ t u + (0 : ℝ → (ℂ →L[ℂ] ℂ)) t w + f_C t u w) y₂_C := by
+      rw [isDEPCASolution_iff] at hy₂_sol ⊢
+      refine ⟨Complex.continuous_ofReal.comp hy₂_sol.1, fun t ht ↦ ?_, fun n ↦ ⟨?_, ?_⟩⟩
+      · refine (Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t (hy₂_sol.2.1 t ht)).congr_deriv ?_
+        simp [y₂_C, f_C, scalarNegComplexOp_apply]
+      · refine (Complex.ofRealCLM.hasFDerivAt.comp_hasDerivWithinAt (n : ℝ)
+          (hy₂_sol.2.2 n).1).congr_deriv ?_
+        simp [y₂_C, f_C, scalarNegComplexOp_apply]
+      · exact Complex.ofRealCLM.differentiableAt.comp_differentiableWithinAt (n : ℝ)
+          (hy₂_sol.2.2 n).2
+    have heq_C : y₂_C = y_C := hy_C_uniq y₂_C ⟨hy₂_C_sol, hy₂_C_kaa⟩
+    ext t
+    exact congrArg Complex.re (congrFun heq_C t)
+  exact ⟨⟨y, ⟨hy_sol, hy_kaa⟩, hy_uniq⟩, fun y₂ hy₂_sol hy₂_kaa t ↦ by
+    rw [hy_uniq y₂ ⟨hy₂_sol, hy₂_kaa⟩]; exact hy_nonneg t⟩
 
-/-- **Piecewise Constant Delayed Lasota–Wazewska Corollary (`\ref{EeQqmodelx}`)**: let
-`δ, p : ℝ → ℝ` be nonnegative almost automorphic functions with `0 < ⨅ s : ℝ, δ s`. Then there
-exists `γ^* > 0` such that whenever `0 ≤ γ < γ^*`, the piecewise constant delayed Lasota–Wazewska
-equation `y'(t) = -δ(t) y(t) + p(t) exp (-γ y(⌊t⌋))` admits a unique compact almost automorphic
-solution `y` in `KAA(ℝ; ℝ)` (without a priori positivity restriction), and moreover `0 ≤ y t` for
-all `t : ℝ`. -/
+/-- **Piecewise Constant Delayed Lasota–Wazewska Corollary (Equation (30), Corollary 4.10)**:
+let `δ, p : ℝ → ℝ` be nonnegative almost automorphic functions with `0 < ⨅ s : ℝ, δ s`. Then
+there exists `γ^* > 0` such that whenever `0 ≤ γ < γ^*`, the piecewise constant delayed
+Lasota–Wazewska equation `y'(t) = -δ(t) y(t) + p(t) exp (-γ y(⌊t⌋))` admits a unique compact
+almost automorphic solution `y` in `KAA(ℝ; ℝ)` (without a priori positivity restriction), and
+moreover `0 ≤ y t` for all `t : ℝ`. -/
 theorem existsUnique_compactAlmostAutomorphic_sol_lasotaWazewska
     {δ p : ℝ → ℝ} (hδ : IsAlmostAutomorphic δ) (hp : IsAlmostAutomorphic p)
     (hδ_pos : ∀ s : ℝ, 0 < δ s) (hδ_inf : 0 < ⨅ s : ℝ, δ s)
     (hp_nonneg : ∀ t : ℝ, 0 ≤ p t) :
     ∃ γ_star : ℝ, 0 < γ_star ∧ ∀ {γ : ℝ}, 0 ≤ γ → γ < γ_star →
-      ∃! y : ℝ → ℝ, IsDEPCASolution (fun t u v ↦ -δ t * u + p t * Real.exp (-γ * v)) y ∧
-        IsCompactAlmostAutomorphic y ∧ ∀ t : ℝ, 0 ≤ y t := by
+      (∃! y : ℝ → ℝ, IsDEPCASolution (fun t u v ↦ -δ t * u + p t * Real.exp (-γ * v)) y ∧
+        IsCompactAlmostAutomorphic y) ∧
+        ∀ y : ℝ → ℝ, IsDEPCASolution (fun t u v ↦ -δ t * u + p t * Real.exp (-γ * v)) y →
+          IsCompactAlmostAutomorphic y → ∀ t : ℝ, 0 ≤ y t := by
   have hδ_bddBelow : BddBelow (Set.range δ) := ⟨0, by rintro _ ⟨s, rfl⟩; exact (hδ_pos s).le⟩
   have hδ_min : ∀ s : ℝ, (⨅ r : ℝ, δ r) ≤ δ s := fun s ↦ ciInf_le hδ_bddBelow s
   obtain ⟨γ_star, hγ_star, hscalar⟩ :=
@@ -902,8 +912,9 @@ theorem existsUnique_compactAlmostAutomorphic_sol_lasotaWazewska
     rw [Real.dist_eq, Real.dist_eq, Real.coe_toNNReal γ hγ0] at h1
     refine h1.trans (mul_le_mul_of_nonneg_left ?_ hγ0)
     exact abs_max_sub_max_le_abs x₁ x₂ 0
-  obtain ⟨y, ⟨hy_sol_LW, hy_kaa, hy_nonneg⟩, hy_uniq_LW⟩ :=
+  obtain ⟨⟨y, ⟨hy_sol_LW, hy_kaa⟩, hy_uniq_LW⟩, hy_all_nonneg_LW⟩ :=
     hscalar hγ0 hγ_lt hf_LW_nonneg hf_LW_lip
+  have hy_nonneg : ∀ t : ℝ, 0 ≤ y t := hy_all_nonneg_LW y hy_sol_LW hy_kaa
   have h_eq_LW : ∀ s : ℝ, f_LW (y ⌊s⌋) = Real.exp (-γ * y ⌊s⌋) := fun s ↦ by
     simp [f_LW, max_eq_left (hy_nonneg (⌊s⌋ : ℝ))]
   have h_eq_LW_int : ∀ m : ℤ, f_LW (y m) = Real.exp (-γ * y m) := fun m ↦ by
@@ -915,66 +926,73 @@ theorem existsUnique_compactAlmostAutomorphic_sol_lasotaWazewska
         (congrArg (fun z ↦ -δ t * y t + p t * z) (h_eq_LW t))
     · exact (hy_sol_LW.2.2 n).1.congr_deriv
         (congrArg (fun z ↦ -δ (n : ℝ) * y n + p (n : ℝ) * z) (h_eq_LW_int n))
-  refine ⟨y, ⟨hy_sol, hy_kaa, hy_nonneg⟩, fun y₂ ⟨hy₂_sol, hy₂_kaa, _⟩ ↦ ?_⟩
-  have hg₂_zaa : IsBoundedZAlmostAutomorphic (fun t : ℝ ↦ p t * Real.exp (-γ * y₂ ⌊t⌋)) := by
-    have hfl₂ : IsBoundedZAlmostAutomorphic (fun t : ℝ ↦ y₂ ⌊t⌋) :=
-      isBoundedZAlmostAutomorphic_comp_floor_of_isAlmostAutomorphic hy₂_kaa.isAlmostAutomorphic
-    obtain ⟨M₂, hM₂⟩ := isBounded_iff_forall_norm_le.mp hfl₂.isBounded_range
-    have hexp₂ : IsBoundedZAlmostAutomorphic (fun t : ℝ ↦ Real.exp (-γ * y₂ ⌊t⌋)) := by
-      refine isBoundedZAlmostAutomorphic_iff.mpr ⟨isZAlmostAutomorphic_iff.mpr
-        ⟨isPiecewiseContinuousZ_iff.mpr
-          ⟨fun n ↦ Real.continuous_exp.comp_continuousOn
-            (((isPiecewiseContinuousZ_iff.mp
-              hfl₂.isZAlmostAutomorphic.isPiecewiseContinuousZ).1 n).const_mul (-γ)),
-           fun n ↦ ⟨Real.exp (-γ * leftLimit (fun s : ℝ ↦ y₂ ⌊s⌋) n),
-            Real.continuous_exp.continuousAt.tendsto.comp
-              (tendsto_const_nhds.mul
-                (tendsto_leftLimit hfl₂.isZAlmostAutomorphic.isPiecewiseContinuousZ n))⟩⟩,
-         fun s' ↦ ?_⟩, ?_⟩
-      · obtain ⟨φ, hφ, ytilde, hlim⟩ :=
-          (isZAlmostAutomorphic_iff.mp hfl₂.isZAlmostAutomorphic).2 s'
-        refine ⟨φ, hφ, fun t ↦ Real.exp (-γ * ytilde t), fun t ↦ ⟨?_, ?_⟩⟩
-        · exact Real.continuous_exp.continuousAt.tendsto.comp
-            (tendsto_const_nhds.mul (hlim t).1)
-        · exact Real.continuous_exp.continuousAt.tendsto.comp
-            (tendsto_const_nhds.mul (hlim t).2)
-      · refine isBounded_iff_forall_norm_le.mpr ⟨Real.exp (γ * max M₂ 0), ?_⟩
-        rintro _ ⟨t, rfl⟩
-        have ht_le : |y₂ ⌊t⌋| ≤ max M₂ 0 := by
-          have h1 : ‖y₂ ⌊t⌋‖ ≤ M₂ := hM₂ _ ⟨t, rfl⟩
-          rw [Real.norm_eq_abs] at h1
-          exact h1.trans (le_max_left _ _)
-        rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_le_exp]
-        nlinarith [neg_abs_le (y₂ ⌊t⌋)]
-    exact (isBoundedZAlmostAutomorphic_of_isAlmostAutomorphic hp).mul hexp₂
-  have hy₂_sol_lin : IsDEPCASolution (fun t u _ ↦ -δ t * u + p t * Real.exp (-γ * y₂ ⌊t⌋)) y₂ := by
-    rw [isDEPCASolution_iff] at hy₂_sol ⊢
-    refine ⟨hy₂_sol.1, hy₂_sol.2.1, fun n ↦ ⟨?_, (hy₂_sol.2.2 n).2⟩⟩
-    exact (hy₂_sol.2.2 n).1.congr_deriv
-      (congrArg (fun m : ℤ ↦ -δ (n : ℝ) * y₂ n + p (n : ℝ) * Real.exp (-γ * y₂ m))
-        (Int.floor_intCast n).symm)
-  have hy₂_nonneg : ∀ t : ℝ, 0 ≤ y₂ t :=
-    nonneg_of_isCompactAlmostAutomorphic_sol_scalar_linear hδ hδ_inf hδ_min hg₂_zaa
-      (fun t ↦ mul_nonneg (hp_nonneg t) (Real.exp_pos _).le) hy₂_sol_lin hy₂_kaa
-  have h_eq₂_LW : ∀ s : ℝ, f_LW (y₂ ⌊s⌋) = Real.exp (-γ * y₂ ⌊s⌋) := fun s ↦ by
-    simp [f_LW, max_eq_left (hy₂_nonneg (⌊s⌋ : ℝ))]
-  have h_eq₂_LW_int : ∀ m : ℤ, f_LW (y₂ m) = Real.exp (-γ * y₂ m) := fun m ↦ by
-    simpa only [Int.floor_intCast] using h_eq₂_LW (m : ℝ)
-  have hy₂_sol_LW : IsDEPCASolution (fun t u v ↦ -δ t * u + p t * f_LW v) y₂ := by
-    rw [isDEPCASolution_iff] at hy₂_sol ⊢
-    refine ⟨hy₂_sol.1, fun t ht ↦ ?_, fun n ↦ ⟨?_, (hy₂_sol.2.2 n).2⟩⟩
-    · exact (hy₂_sol.2.1 t ht).congr_deriv
-        (congrArg (fun z ↦ -δ t * y₂ t + p t * z) (h_eq₂_LW t).symm)
-    · exact (hy₂_sol.2.2 n).1.congr_deriv
-        (congrArg (fun z ↦ -δ (n : ℝ) * y₂ n + p (n : ℝ) * z) (h_eq₂_LW_int n).symm)
-  exact hy_uniq_LW y₂ ⟨hy₂_sol_LW, hy₂_kaa, hy₂_nonneg⟩
+  have hy_uniq : ∀ y₂ : ℝ → ℝ,
+      IsDEPCASolution (fun t u v ↦ -δ t * u + p t * Real.exp (-γ * v)) y₂ ∧
+        IsCompactAlmostAutomorphic y₂ → y₂ = y := fun y₂ ⟨hy₂_sol, hy₂_kaa⟩ ↦ by
+    have hg₂_zaa : IsBoundedZAlmostAutomorphic (fun t : ℝ ↦ p t * Real.exp (-γ * y₂ ⌊t⌋)) := by
+      have hfl₂ : IsBoundedZAlmostAutomorphic (fun t : ℝ ↦ y₂ ⌊t⌋) :=
+        isBoundedZAlmostAutomorphic_comp_floor_of_isAlmostAutomorphic hy₂_kaa.isAlmostAutomorphic
+      obtain ⟨M₂, hM₂⟩ := isBounded_iff_forall_norm_le.mp hfl₂.isBounded_range
+      have hexp₂ : IsBoundedZAlmostAutomorphic (fun t : ℝ ↦ Real.exp (-γ * y₂ ⌊t⌋)) := by
+        refine isBoundedZAlmostAutomorphic_iff.mpr ⟨isZAlmostAutomorphic_iff.mpr
+          ⟨isPiecewiseContinuousZ_iff.mpr
+            ⟨fun n ↦ Real.continuous_exp.comp_continuousOn
+              (((isPiecewiseContinuousZ_iff.mp
+                hfl₂.isZAlmostAutomorphic.isPiecewiseContinuousZ).1 n).const_mul (-γ)),
+             fun n ↦ ⟨Real.exp (-γ * leftLimit (fun s : ℝ ↦ y₂ ⌊s⌋) n),
+              Real.continuous_exp.continuousAt.tendsto.comp
+                (tendsto_const_nhds.mul
+                  (tendsto_leftLimit hfl₂.isZAlmostAutomorphic.isPiecewiseContinuousZ n))⟩⟩,
+           fun s' ↦ ?_⟩, ?_⟩
+        · obtain ⟨φ, hφ, ytilde, hlim⟩ :=
+            (isZAlmostAutomorphic_iff.mp hfl₂.isZAlmostAutomorphic).2 s'
+          refine ⟨φ, hφ, fun t ↦ Real.exp (-γ * ytilde t), fun t ↦ ⟨?_, ?_⟩⟩
+          · exact Real.continuous_exp.continuousAt.tendsto.comp
+              (tendsto_const_nhds.mul (hlim t).1)
+          · exact Real.continuous_exp.continuousAt.tendsto.comp
+              (tendsto_const_nhds.mul (hlim t).2)
+        · refine isBounded_iff_forall_norm_le.mpr ⟨Real.exp (γ * max M₂ 0), ?_⟩
+          rintro _ ⟨t, rfl⟩
+          have ht_le : |y₂ ⌊t⌋| ≤ max M₂ 0 := by
+            have h1 : ‖y₂ ⌊t⌋‖ ≤ M₂ := hM₂ _ ⟨t, rfl⟩
+            rw [Real.norm_eq_abs] at h1
+            exact h1.trans (le_max_left _ _)
+          rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), Real.exp_le_exp]
+          nlinarith [neg_abs_le (y₂ ⌊t⌋)]
+      exact (isBoundedZAlmostAutomorphic_of_isAlmostAutomorphic hp).mul hexp₂
+    have hy₂_sol_lin :
+        IsDEPCASolution (fun t u _ ↦ -δ t * u + p t * Real.exp (-γ * y₂ ⌊t⌋)) y₂ := by
+      rw [isDEPCASolution_iff] at hy₂_sol ⊢
+      refine ⟨hy₂_sol.1, hy₂_sol.2.1, fun n ↦ ⟨?_, (hy₂_sol.2.2 n).2⟩⟩
+      exact (hy₂_sol.2.2 n).1.congr_deriv
+        (congrArg (fun m : ℤ ↦ -δ (n : ℝ) * y₂ n + p (n : ℝ) * Real.exp (-γ * y₂ m))
+          (Int.floor_intCast n).symm)
+    have hy₂_nonneg : ∀ t : ℝ, 0 ≤ y₂ t :=
+      nonneg_of_isCompactAlmostAutomorphic_sol_scalar_linear hδ hδ_inf hδ_min hg₂_zaa
+        (fun t ↦ mul_nonneg (hp_nonneg t) (Real.exp_pos _).le) hy₂_sol_lin hy₂_kaa
+    have h_eq₂_LW : ∀ s : ℝ, f_LW (y₂ ⌊s⌋) = Real.exp (-γ * y₂ ⌊s⌋) := fun s ↦ by
+      simp [f_LW, max_eq_left (hy₂_nonneg (⌊s⌋ : ℝ))]
+    have h_eq₂_LW_int : ∀ m : ℤ, f_LW (y₂ m) = Real.exp (-γ * y₂ m) := fun m ↦ by
+      simpa only [Int.floor_intCast] using h_eq₂_LW (m : ℝ)
+    have hy₂_sol_LW : IsDEPCASolution (fun t u v ↦ -δ t * u + p t * f_LW v) y₂ := by
+      rw [isDEPCASolution_iff] at hy₂_sol ⊢
+      refine ⟨hy₂_sol.1, fun t ht ↦ ?_, fun n ↦ ⟨?_, (hy₂_sol.2.2 n).2⟩⟩
+      · exact (hy₂_sol.2.1 t ht).congr_deriv
+          (congrArg (fun z ↦ -δ t * y₂ t + p t * z) (h_eq₂_LW t).symm)
+      · exact (hy₂_sol.2.2 n).1.congr_deriv
+          (congrArg (fun z ↦ -δ (n : ℝ) * y₂ n + p (n : ℝ) * z) (h_eq₂_LW_int n).symm)
+    exact hy_uniq_LW y₂ ⟨hy₂_sol_LW, hy₂_kaa⟩
+  exact ⟨⟨y, ⟨hy_sol, hy_kaa⟩, hy_uniq⟩, fun y₂ hy₂_sol hy₂_kaa t ↦ by
+    rw [hy_uniq y₂ ⟨hy₂_sol, hy₂_kaa⟩]; exact hy_nonneg t⟩
 
 /-- Non-vacuity witness for the piecewise constant delayed Lasota–Wazewska model with `δ = 1` and
 `p = 1`. -/
 theorem lasotaWazewska_witness :
     ∃ γ_star : ℝ, 0 < γ_star ∧ ∀ {γ : ℝ}, 0 ≤ γ → γ < γ_star →
-      ∃! y : ℝ → ℝ, IsDEPCASolution (fun _ u v ↦ -(1 : ℝ) * u + (1 : ℝ) * Real.exp (-γ * v)) y ∧
-        IsCompactAlmostAutomorphic y ∧ ∀ t : ℝ, 0 ≤ y t := by
+      (∃! y : ℝ → ℝ, IsDEPCASolution (fun _ u v ↦ -(1 : ℝ) * u + (1 : ℝ) * Real.exp (-γ * v)) y ∧
+        IsCompactAlmostAutomorphic y) ∧
+        ∀ y : ℝ → ℝ, IsDEPCASolution (fun _ u v ↦ -(1 : ℝ) * u + (1 : ℝ) * Real.exp (-γ * v)) y →
+          IsCompactAlmostAutomorphic y → ∀ t : ℝ, 0 ≤ y t := by
   have hinf : (⨅ _ : ℝ, (1 : ℝ)) = 1 := ciInf_const
   exact existsUnique_compactAlmostAutomorphic_sol_lasotaWazewska
     (isAlmostAutomorphic_const 1) (isAlmostAutomorphic_const 1)

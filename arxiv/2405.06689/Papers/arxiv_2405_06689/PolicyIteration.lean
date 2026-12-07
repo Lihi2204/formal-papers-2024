@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikoto Kudo, Youhei Akimoto, "Policy
-   Iteration for Two-Player General-Sum Stochastic Stackelberg Games", arXiv:2405.06689 (v1),
-   https://arxiv.org/abs/2405.06689v1. Original paper copyright (c) 2026 the author(s), licensed
+   Iteration for Two-Player General-Sum Stochastic Stackelberg Games", arXiv:2405.06689 (v2),
+   https://arxiv.org/abs/2405.06689v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 
 Formalization of Section 6.3, Algorithm 1,
 and Appendix F of Kudo and Akimoto,
-*Policy Iteration for Two-Player General-Sum Stochastic Stackelberg Games* (`arXiv:2405.06689v1`):
+*Policy Iteration for Two-Player General-Sum Stochastic Stackelberg Games* (`arXiv:2405.06689v2`):
 
 - **Pareto-compliant scalarizations (`ParetoScalarization`, `weightedSumScalarization`)**:
   continuous scalarizations $\mathcal{L} : \mathcal{F}_{\mathcal{S}} \to \mathbb{R}$ strictly
@@ -76,7 +76,7 @@ and Appendix F of Kudo and Akimoto,
 
 ## Formalization Notes
 
-In `arXiv:2405.06689v1`, `\label{thrm:thrm_algo}` (d) (line 867) asserts $v_\infty \in
+In `arXiv:2405.06689v2`, `\label{thrm:thrm_algo}` (d) (line 867) asserts $v_\infty \in
 \mathcal{PV}$ whenever $\gamma_A = 0$ without assuming closedness of $\mathcal{V}$; in Appendix F
 (lines 1530–1536), the supremum over $\mathcal{V}_\succcurlyeq(v_t) = \{v \in \mathcal{V} \mid
 v \succcurlyeq v_t\}$ is equated with the maximum over $\{v \in \mathrm{cl}\,\mathcal{V} \mid

@@ -29,6 +29,7 @@ sources:
     url: "https://arxiv.org/abs/2411.19188"
     source_category: "arxiv"
     arxiv: "2411.19188"
+    arxiv_version: "v5"
     doi: "10.46298/dmtcs.14872"
     venue: "Discrete Mathematics & Theoretical Computer Science, vol. 28:2, Graph Theory (April 9, 2026) dmtcs:14872"
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luka Milićević, "Good bounds for sets
-   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v1. Original paper
+   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Density Increment Steps 5–6 and Quantitative Constants
 
 This module formalizes Steps 5–6 of Proposition 11 in Luka Milićević's paper *Good bounds for sets
-lacking skew corners* (`arXiv:2404.07180v1`) under standard Lean axioms, together with the explicit
+lacking skew corners* (`arXiv:2404.07180v2`) under standard Lean axioms, together with the explicit
 quantitative density-increment constant `densIncConst = (2 : ℝ) ^ 220`:
 
 1. **Step 5 (`step5_almost_periodicity`)**: applying `almost_periodicity_sub` to extract a regular

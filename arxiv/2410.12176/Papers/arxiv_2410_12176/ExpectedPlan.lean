@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinran Liu, Rocío Díaz Martín, Yikun Bai,
    Ashkan Shahbazi, Matthew Thorpe, Akram Aldroubi, Soheil Kolouri, "Expected Sliced Transport
-   Plans", arXiv:2410.12176 (v1), https://arxiv.org/abs/2410.12176. Original paper copyright (c)
+   Plans", arXiv:2410.12176 (v2), https://arxiv.org/abs/2410.12176. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Moment
 
 Formalizes Expected Sliced Transport (EST) plans and discrepancies, the Gibbs temperature slicing
 measure, and compact-support optimal plan stability from Liu et al., *Expected Sliced Transport
-Plans* (`arXiv:2410.12176v1`):
+Plans* (`arXiv:2410.12176v2`):
 
 1. **Expected Sliced Transport plans and coupling marginals**:
    `estWeight`, `estWeight_eq_ite_integral`, `estPlan`, `estPlan_real_singleton`, `estPlan_apply`,
@@ -58,7 +58,7 @@ Plans* (`arXiv:2410.12176v1`):
 
 ## Source correspondence
 
-- `ExpST.tex` (`arXiv:2410.12176v1`):
+- `ExpST.tex` (`arXiv:2410.12176v2`):
   - Section 2.3 Definition 2.4 (`lines 308–328`, Eq. (10) `\label{eq: bar gamma 2}`), Remark 2.5
     (`lines 330–332`), & Appendix A.1 Lemma A.5 (`\label{lem:barGammaMarginals}`, `lines 678–690`):
     `integrable_liftedWeight`, `estWeight`, `estWeight_eq_ite_integral`, `estPlan`,

@@ -1,5 +1,7 @@
 # Multi-hop Relaying with Mixed Half and Full Duplex Relays for Offloading to MEC
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (verified under standard Lean axioms) of the analytical communication models,
 resource allocation formulations, and convexity theorems (Lemmas 1–3) from Pavel Mach, Zdenek
 Becvar, and Mohammadsaleh Nikooroo, *"Multi-hop Relaying with Mixed Half and Full Duplex Relays

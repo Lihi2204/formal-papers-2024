@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yingru Li, "Simple, unified analysis of
-   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v1),
+   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v4),
    https://arxiv.org/abs/2402.10232. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,12 +21,12 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 import TauCeti.Analysis.Matrix.EuclideanLin
 
 /-!
-# Unified Unit-Norm and Sparse Johnson–Lindenstrauss Constructions for `arXiv:2402.10232v1`
+# Unified Unit-Norm and Sparse Johnson–Lindenstrauss Constructions for `arXiv:2402.10232v4`
 
 Formalizes the unified unit-norm Johnson–Lindenstrauss proposition (`prop:djl-unit-norm`) and the
 sparse Johnson–Lindenstrauss proposition (`prop:djl-sparse-jl`) under standard Lean axioms in
 Yingru Li, *"Simple, unified analysis of Johnson-Lindenstrauss with applications"*
-(`arXiv:2402.10232v1`):
+(`arXiv:2402.10232v4`):
 
 1. **Unified unit-norm JL (`prop:djl-unit-norm`)**: `measureReal_abs_jlProjApply_sub_ge_le_of_unit`,
    `isGeometryPreserving_of_unit_subgaussian`, `binaryJLMatrixMeasure_isGeometryPreserving`, and

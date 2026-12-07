@@ -34,16 +34,16 @@ extension studied in Song et al. (`arXiv:2411.07538v1`).
 
 ## Source correspondence
 
-- Section 3.1 (`\label{thm:wv}`, `\label{thm:qkv}`, `\label{eq:MLP}`): `gdVTraj`, `gdQKVTraj`,
+- Section 4.1 (Theorem 1, Theorem 2, Eq. (12)): `gdVTraj`, `gdQKVTraj`,
   `mlpProdRange`, `mlpLoss`, `gdMLPTraj`.
-- Section 3.2 (`\label{thm:Q}`): `gdGaussianQTraj`, `gdSoftmaxQTraj`, `gaussianScoreJacAllWQ`.
-- Appendix 1.2 & 1.4 (`\label{thm:softlemma}`, `\label{lemma:gaussian}`): `gradWVBlock`,
+- Section 4.2 (Theorem 3): `gdGaussianQTraj`, `gdSoftmaxQTraj`, `gaussianScoreJacAllWQ`.
+- Appendix 1.2 & 1.4 (Lemma 1, Lemma 6): `gradWVBlock`,
   `gradWVDense`, `softmaxScoreGradSample`, `softmaxGradWQ`, `softmaxGradWK`,
   `gaussianScoreGradSample`, `gaussianScoreJacWQSample`, `gaussianScoreJacWQ`, `gaussianGradWQ`,
   `gaussianGradWK`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -70,7 +70,7 @@ theorem gradWVBlock_def {N n H D d : ℕ} (S : Fin N → Fin H → Matrix (Fin n
     (h : Fin H) :
     gradWVBlock S X y W_V W_O h =
       ∑ i : Fin N,
-        (S i h * X i)ᵀ * (mhSample (S i) (X i) W_V W_O - y i) * (headOutput W_O h)ᵀ :=
+        (S i h * X i)ᵀ * (mhSample (S i) (X i) W_V W_O - y i) * (headOutput W_O h)ᵀ := by
   rfl
 
 /-- Dense matrix `Bᵀ (MH(M; X) - y) (W^O)ᵀ ∈ ℝ^{(H × D) × (H × d)}`, which coincides with
@@ -87,7 +87,7 @@ theorem gradWVDense_def {N n H D d : ℕ} (S : Fin N → Fin H → Matrix (Fin n
     (X : Fin N → Matrix (Fin n) (Fin D) ℝ) (y : Fin N → Matrix (Fin n) (Fin 1) ℝ)
     (W_V : Fin H → Matrix (Fin D) (Fin d) ℝ) (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) :
     gradWVDense S X y W_V W_O =
-      (featureMatrix S X)ᵀ * (mhBatch S X W_V W_O - stackY y) * W_Oᵀ :=
+      (featureMatrix S X)ᵀ * (mhBatch S X W_V W_O - stackY y) * W_Oᵀ := by
   rfl
 
 /-- Diagonal `(h, h)` block of the dense value gradient equals the per-head gradient
@@ -133,7 +133,7 @@ theorem softmaxScoreGradSample_def {n H D d : ℕ} (X_i : Matrix (Fin n) (Fin D)
     softmaxScoreGradSample X_i y_i W_Q W_K W_V W_O h =
       let S_ih := softmaxKernel X_i (W_Q h) (W_K h)
       let R_ih := (softmaxMH X_i W_Q W_K W_V W_O - y_i) * (headOutput W_O h)ᵀ * (X_i * W_V h)ᵀ
-      Matrix.of fun k j ↦ S_ih k j * (R_ih k j - ∑ q : Fin n, S_ih k q * R_ih k q) :=
+      Matrix.of fun k j ↦ S_ih k j * (R_ih k j - ∑ q : Fin n, S_ih k q * R_ih k q) := by
   rfl
 
 @[simp]
@@ -143,7 +143,7 @@ theorem softmaxScoreGradSample_apply {n H D d : ℕ} (X_i : Matrix (Fin n) (Fin 
     softmaxScoreGradSample X_i y_i W_Q W_K W_V W_O h k j =
       let S_ih := softmaxKernel X_i (W_Q h) (W_K h)
       let R_ih := (softmaxMH X_i W_Q W_K W_V W_O - y_i) * (headOutput W_O h)ᵀ * (X_i * W_V h)ᵀ
-      S_ih k j * (R_ih k j - ∑ q : Fin n, S_ih k q * R_ih k q) :=
+      S_ih k j * (R_ih k j - ∑ q : Fin n, S_ih k q * R_ih k q) := by
   rfl
 
 /-- Exact gradient `∂f(M; X)/∂W_h^Q = ∑_i (1 / √d) X_iᵀ (∂f(M; X_i)/∂C_{ih}) X_i W_h^K`
@@ -162,7 +162,7 @@ theorem softmaxGradWQ_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D
     softmaxGradWQ X y W_Q W_K W_V W_O h =
       ∑ i : Fin N,
         (1 / Real.sqrt d) • ((X i)ᵀ * softmaxScoreGradSample (X i) (y i) W_Q W_K W_V W_O h *
-          (X i * W_K h)) :=
+          (X i * W_K h)) := by
   rfl
 
 /-- Exact gradient `∂f(M; X)/∂W_h^K = ∑_i (1 / √d) X_iᵀ (∂f(M; X_i)/∂C_{ih})ᵀ X_i W_h^Q`
@@ -181,7 +181,7 @@ theorem softmaxGradWK_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D
     softmaxGradWK X y W_Q W_K W_V W_O h =
       ∑ i : Fin N,
         (1 / Real.sqrt d) • ((X i)ᵀ * (softmaxScoreGradSample (X i) (y i) W_Q W_K W_V W_O h)ᵀ *
-          (X i * W_Q h)) :=
+          (X i * W_Q h)) := by
   rfl
 
 /-- Score gradient `∂f(M; X_i)/∂C_{ih} = R_{ih} ⊙ S_{ih} ∈ ℝ^{n × n}` for Gaussian attention. -/
@@ -197,7 +197,7 @@ theorem gaussianScoreGradSample_def {n H D d : ℕ} (X_i : Matrix (Fin n) (Fin D
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (h : Fin H) :
     gaussianScoreGradSample X_i y_i W_Q W_K W_V W_O h =
       ((gaussianMH X_i W_Q W_K W_V W_O - y_i) * (headOutput W_O h)ᵀ * (X_i * W_V h)ᵀ) ⊙
-        gaussianKernel X_i (W_Q h) (W_K h) :=
+        gaussianKernel X_i (W_Q h) (W_K h) := by
   rfl
 
 /-- Sample score Jacobian `∂C_{ih}/∂W_h^Q ∈ ℝ^{(n × n) × (D × d)}` for Gaussian attention,
@@ -212,19 +212,19 @@ theorem gaussianScoreJacWQSample_def {n D d : ℕ} (X_i : Matrix (Fin n) (Fin D)
     (W_Qh W_Kh : Matrix (Fin D) (Fin d) ℝ) :
     gaussianScoreJacWQSample X_i W_Qh W_Kh =
       Matrix.of fun (k, j) (r, s) ↦
-        -(1 / Real.sqrt d) * X_i k r * ((X_i * W_Qh) k s - (X_i * W_Kh) j s) :=
+        -(1 / Real.sqrt d) * X_i k r * ((X_i * W_Qh) k s - (X_i * W_Kh) j s) := by
   rfl
 
 @[simp]
 theorem gaussianScoreJacWQSample_apply {n D d : ℕ} (X_i : Matrix (Fin n) (Fin D) ℝ)
     (W_Qh W_Kh : Matrix (Fin D) (Fin d) ℝ) (k j : Fin n) (r : Fin D) (s : Fin d) :
     gaussianScoreJacWQSample X_i W_Qh W_Kh (k, j) (r, s) =
-      -(1 / Real.sqrt d) * X_i k r * ((X_i * W_Qh) k s - (X_i * W_Kh) j s) :=
+      -(1 / Real.sqrt d) * X_i k r * ((X_i * W_Qh) k s - (X_i * W_Kh) j s) := by
   rfl
 
 /-- Per-head stacked score Jacobian `∂C_h/∂W_h^Q ∈ ℝ^{(N × n × n) × (D × d)}` across all `N`
 samples for Gaussian attention. -/
-def gaussianScoreJacWQ {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
+@[expose] def gaussianScoreJacWQ {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Fin H → Matrix (Fin D) (Fin d) ℝ) (h : Fin H) :
     Matrix (Fin N × Fin n × Fin n) (Fin D × Fin d) ℝ :=
   Matrix.of fun (i, kj) rs ↦ gaussianScoreJacWQSample (X i) (W_Q h) (W_K h) kj rs
@@ -233,7 +233,7 @@ def gaussianScoreJacWQ {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) �
 theorem gaussianScoreJacWQ_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (W_Q W_K : Fin H → Matrix (Fin D) (Fin d) ℝ) (h : Fin H) :
     gaussianScoreJacWQ X W_Q W_K h =
-      Matrix.of fun (i, kj) rs ↦ gaussianScoreJacWQSample (X i) (W_Q h) (W_K h) kj rs :=
+      Matrix.of fun (i, kj) rs ↦ gaussianScoreJacWQSample (X i) (W_Q h) (W_K h) kj rs := by
   rfl
 
 @[simp]
@@ -241,7 +241,7 @@ theorem gaussianScoreJacWQ_apply {N n H D d : ℕ} (X : Fin N → Matrix (Fin n)
     (W_Q W_K : Fin H → Matrix (Fin D) (Fin d) ℝ) (h : Fin H)
     (i : Fin N) (kj : Fin n × Fin n) (rs : Fin D × Fin d) :
     gaussianScoreJacWQ X W_Q W_K h (i, kj) rs =
-      gaussianScoreJacWQSample (X i) (W_Q h) (W_K h) kj rs :=
+      gaussianScoreJacWQSample (X i) (W_Q h) (W_K h) kj rs := by
   rfl
 
 /-- Full score Jacobian `∂C/∂W_h^Q ∈ ℝ^{(N × H × n × n) × (D × d)}` across all `H` heads,
@@ -257,7 +257,7 @@ theorem gaussianScoreJacAllWQ_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n
     (W_Q W_K : Fin H → Matrix (Fin D) (Fin d) ℝ) (h : Fin H) :
     gaussianScoreJacAllWQ X W_Q W_K h =
       Matrix.of fun (i, h', kj) rs ↦
-        if h' = h then gaussianScoreJacWQSample (X i) (W_Q h) (W_K h) kj rs else 0 :=
+        if h' = h then gaussianScoreJacWQSample (X i) (W_Q h) (W_K h) kj rs else 0 := by
   rfl
 
 @[simp]
@@ -265,11 +265,11 @@ theorem gaussianScoreJacAllWQ_apply {N n H D d : ℕ} (X : Fin N → Matrix (Fin
     (W_Q W_K : Fin H → Matrix (Fin D) (Fin d) ℝ) (h : Fin H)
     (i : Fin N) (h' : Fin H) (kj : Fin n × Fin n) (rs : Fin D × Fin d) :
     gaussianScoreJacAllWQ X W_Q W_K h (i, h', kj) rs =
-      if h' = h then gaussianScoreJacWQSample (X i) (W_Q h) (W_K h) kj rs else 0 :=
+      if h' = h then gaussianScoreJacWQSample (X i) (W_Q h) (W_K h) kj rs else 0 := by
   rfl
 
 /-- Exact gradient `∂f(M; X)/∂W_h^Q ∈ ℝ^{D × d}` for Gaussian attention. -/
-def gaussianGradWQ {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
+@[expose] def gaussianGradWQ {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (h : Fin H) : Matrix (Fin D) (Fin d) ℝ :=
   Matrix.of fun r s ↦
@@ -285,7 +285,7 @@ theorem gaussianGradWQ_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin 
       Matrix.of fun r s ↦
         ∑ i : Fin N, ∑ k : Fin n, ∑ j : Fin n,
           gaussianScoreGradSample (X i) (y i) W_Q W_K W_V W_O h k j *
-            gaussianScoreJacWQSample (X i) (W_Q h) (W_K h) (k, j) (r, s) :=
+            gaussianScoreJacWQSample (X i) (W_Q h) (W_K h) (k, j) (r, s) := by
   rfl
 
 @[simp]
@@ -295,7 +295,7 @@ theorem gaussianGradWQ_apply {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fi
     gaussianGradWQ X y W_Q W_K W_V W_O h r s =
       ∑ i : Fin N, ∑ k : Fin n, ∑ j : Fin n,
         gaussianScoreGradSample (X i) (y i) W_Q W_K W_V W_O h k j *
-          gaussianScoreJacWQSample (X i) (W_Q h) (W_K h) (k, j) (r, s) :=
+          gaussianScoreJacWQSample (X i) (W_Q h) (W_K h) (k, j) (r, s) := by
   rfl
 
 /-- Exact gradient `∂f(M; X)/∂W_h^K ∈ ℝ^{D × d}` for Gaussian attention. -/
@@ -315,7 +315,7 @@ theorem gaussianGradWK_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin 
       Matrix.of fun r s ↦
         ∑ i : Fin N, ∑ k : Fin n, ∑ j : Fin n,
           gaussianScoreGradSample (X i) (y i) W_Q W_K W_V W_O h k j *
-            ((1 / Real.sqrt d) * X i j r * ((X i * W_Q h) k s - (X i * W_K h) j s)) :=
+            ((1 / Real.sqrt d) * X i j r * ((X i * W_Q h) k s - (X i * W_K h) j s)) := by
   rfl
 
 @[simp]
@@ -325,7 +325,7 @@ theorem gaussianGradWK_apply {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fi
     gaussianGradWK X y W_Q W_K W_V W_O h r s =
       ∑ i : Fin N, ∑ k : Fin n, ∑ j : Fin n,
         gaussianScoreGradSample (X i) (y i) W_Q W_K W_V W_O h k j *
-          ((1 / Real.sqrt d) * X i j r * ((X i * W_Q h) k s - (X i * W_K h) j s)) :=
+          ((1 / Real.sqrt d) * X i j r * ((X i * W_Q h) k s - (X i * W_K h) j s)) := by
   rfl
 
 end Gradients
@@ -340,7 +340,7 @@ def headFrobNorm {H D d : ℕ} (W : Fin H → Matrix (Fin D) (Fin d) ℝ) : ℝ 
 
 /-- Definitional expansion of `headFrobNorm`. -/
 theorem headFrobNorm_def {H D d : ℕ} (W : Fin H → Matrix (Fin D) (Fin d) ℝ) :
-    headFrobNorm W = Real.sqrt (∑ h : Fin H, frobNorm (W h) ^ 2) :=
+    headFrobNorm W = Real.sqrt (∑ h : Fin H, frobNorm (W h) ^ 2) := by
   rfl
 
 /-- Non-negativity of `headFrobNorm`. -/
@@ -375,7 +375,7 @@ def paramFrobNorm {H D d : ℕ} (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) 
 /-- Definitional expansion of `paramFrobNorm`. -/
 theorem paramFrobNorm_def {H D d : ℕ} (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ) :
     paramFrobNorm W_Q W_K W_V =
-      Real.sqrt (headFrobNorm W_Q ^ 2 + headFrobNorm W_K ^ 2 + headFrobNorm W_V ^ 2) :=
+      Real.sqrt (headFrobNorm W_Q ^ 2 + headFrobNorm W_K ^ 2 + headFrobNorm W_V ^ 2) := by
   rfl
 
 /-- Non-negativity of `paramFrobNorm`. -/
@@ -391,23 +391,23 @@ theorem paramFrobNorm_sq {H D d : ℕ} (W_Q W_K W_V : Fin H → Matrix (Fin D) (
 
 /-- Isometric Hilbert-space packing of a single weight family `W : Fin H → Matrix (Fin D) (Fin d) ℝ`
 into `EuclideanSpace ℝ (Fin H × Fin D × Fin d)`. -/
-def packHead {H D d : ℕ} (W : Fin H → Matrix (Fin D) (Fin d) ℝ) :
+@[expose] def packHead {H D d : ℕ} (W : Fin H → Matrix (Fin D) (Fin d) ℝ) :
     EuclideanSpace ℝ (Fin H × Fin D × Fin d) :=
   WithLp.toLp 2 (fun (h, r, s) ↦ W h r s)
 
 /-- Definitional expansion of `packHead`. -/
 theorem packHead_def {H D d : ℕ} (W : Fin H → Matrix (Fin D) (Fin d) ℝ) :
-    packHead W = WithLp.toLp 2 (fun (h, r, s) ↦ W h r s) :=
+    packHead W = WithLp.toLp 2 (fun (h, r, s) ↦ W h r s) := by
   rfl
 
 /-- Inverse unpacking of `EuclideanSpace ℝ (Fin H × Fin D × Fin d)` into a weight family. -/
-def unpackHead {H D d : ℕ} (p : EuclideanSpace ℝ (Fin H × Fin D × Fin d)) :
+@[expose] def unpackHead {H D d : ℕ} (p : EuclideanSpace ℝ (Fin H × Fin D × Fin d)) :
     Fin H → Matrix (Fin D) (Fin d) ℝ :=
   fun h ↦ Matrix.of fun r s ↦ p.ofLp (h, r, s)
 
 /-- Definitional expansion of `unpackHead`. -/
 theorem unpackHead_def {H D d : ℕ} (p : EuclideanSpace ℝ (Fin H × Fin D × Fin d)) :
-    unpackHead p = fun h ↦ Matrix.of fun r s ↦ p.ofLp (h, r, s) :=
+    unpackHead p = fun h ↦ Matrix.of fun r s ↦ p.ofLp (h, r, s) := by
   rfl
 
 @[simp]
@@ -445,7 +445,7 @@ theorem norm_packHead {H D d : ℕ} (W : Fin H → Matrix (Fin D) (Fin d) ℝ) :
 
 /-- Isometric Hilbert-space packing of `(W^Q, W^K, W^V)` into
 `EuclideanSpace ℝ (Fin 3 × Fin H × Fin D × Fin d)`. -/
-def packParam {H D d : ℕ} (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ) :
+@[expose] def packParam {H D d : ℕ} (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ) :
     EuclideanSpace ℝ (Fin 3 × Fin H × Fin D × Fin d) :=
   WithLp.toLp 2 (fun (slot, h, r, s) ↦
     match slot with
@@ -460,37 +460,37 @@ theorem packParam_def {H D d : ℕ} (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fin
         match slot with
         | ⟨0, _⟩ => W_Q h r s
         | ⟨1, _⟩ => W_K h r s
-        | ⟨2, _⟩ => W_V h r s) :=
+        | ⟨2, _⟩ => W_V h r s) := by
   rfl
 
 /-- Query weight family extracted from `EuclideanSpace ℝ (Fin 3 × Fin H × Fin D × Fin d)`. -/
-def unpackQ {H D d : ℕ} (p : EuclideanSpace ℝ (Fin 3 × Fin H × Fin D × Fin d)) :
+@[expose] def unpackQ {H D d : ℕ} (p : EuclideanSpace ℝ (Fin 3 × Fin H × Fin D × Fin d)) :
     Fin H → Matrix (Fin D) (Fin d) ℝ :=
   fun h ↦ Matrix.of fun r s ↦ p.ofLp (0, h, r, s)
 
 /-- Definitional expansion of `unpackQ`. -/
 theorem unpackQ_def {H D d : ℕ} (p : EuclideanSpace ℝ (Fin 3 × Fin H × Fin D × Fin d)) :
-    unpackQ p = fun h ↦ Matrix.of fun r s ↦ p.ofLp (0, h, r, s) :=
+    unpackQ p = fun h ↦ Matrix.of fun r s ↦ p.ofLp (0, h, r, s) := by
   rfl
 
 /-- Key weight family extracted from `EuclideanSpace ℝ (Fin 3 × Fin H × Fin D × Fin d)`. -/
-def unpackK {H D d : ℕ} (p : EuclideanSpace ℝ (Fin 3 × Fin H × Fin D × Fin d)) :
+@[expose] def unpackK {H D d : ℕ} (p : EuclideanSpace ℝ (Fin 3 × Fin H × Fin D × Fin d)) :
     Fin H → Matrix (Fin D) (Fin d) ℝ :=
   fun h ↦ Matrix.of fun r s ↦ p.ofLp (1, h, r, s)
 
 /-- Definitional expansion of `unpackK`. -/
 theorem unpackK_def {H D d : ℕ} (p : EuclideanSpace ℝ (Fin 3 × Fin H × Fin D × Fin d)) :
-    unpackK p = fun h ↦ Matrix.of fun r s ↦ p.ofLp (1, h, r, s) :=
+    unpackK p = fun h ↦ Matrix.of fun r s ↦ p.ofLp (1, h, r, s) := by
   rfl
 
 /-- Value weight family extracted from `EuclideanSpace ℝ (Fin 3 × Fin H × Fin D × Fin d)`. -/
-def unpackV {H D d : ℕ} (p : EuclideanSpace ℝ (Fin 3 × Fin H × Fin D × Fin d)) :
+@[expose] def unpackV {H D d : ℕ} (p : EuclideanSpace ℝ (Fin 3 × Fin H × Fin D × Fin d)) :
     Fin H → Matrix (Fin D) (Fin d) ℝ :=
   fun h ↦ Matrix.of fun r s ↦ p.ofLp (2, h, r, s)
 
 /-- Definitional expansion of `unpackV`. -/
 theorem unpackV_def {H D d : ℕ} (p : EuclideanSpace ℝ (Fin 3 × Fin H × Fin D × Fin d)) :
-    unpackV p = fun h ↦ Matrix.of fun r s ↦ p.ofLp (2, h, r, s) :=
+    unpackV p = fun h ↦ Matrix.of fun r s ↦ p.ofLp (2, h, r, s) := by
   rfl
 
 @[simp]
@@ -543,7 +543,7 @@ theorem norm_packParam {H D d : ℕ} (W_Q W_K W_V : Fin H → Matrix (Fin D) (Fi
   simp_rw [frobNorm_sq]
 
 /-- One gradient descent step updating only `W^V` under Softmax attention. -/
-def gdVStep {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
+@[expose] def gdVStep {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_Q W_K : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_V : Fin H → Matrix (Fin D) (Fin d) ℝ) : Fin H → Matrix (Fin D) (Fin d) ℝ :=
@@ -555,7 +555,7 @@ theorem gdVStep_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_V : Fin H → Matrix (Fin D) (Fin d) ℝ) :
     gdVStep X y W_Q W_K W_O η W_V =
-      fun h ↦ W_V h - η • gradWVBlock (softmaxAttentionKernels X W_Q W_K) X y W_V W_O h :=
+      fun h ↦ W_V h - η • gradWVBlock (softmaxAttentionKernels X W_Q W_K) X y W_V W_O h := by
   rfl
 
 @[simp]
@@ -564,12 +564,12 @@ theorem gdVStep_apply {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) �
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_V : Fin H → Matrix (Fin D) (Fin d) ℝ) (h : Fin H) :
     gdVStep X y W_Q W_K W_O η W_V h =
-      W_V h - η • gradWVBlock (softmaxAttentionKernels X W_Q W_K) X y W_V W_O h :=
+      W_V h - η • gradWVBlock (softmaxAttentionKernels X W_Q W_K) X y W_V W_O h := by
   rfl
 
 /-- Discrete gradient descent trajectory `t ↦ W_t^V` updating only `W^V` under Softmax
 attention. -/
-def gdVTraj {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
+@[expose] def gdVTraj {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_Q W_K : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_V0 : Fin H → Matrix (Fin D) (Fin d) ℝ) : ℕ → Fin H → Matrix (Fin D) (Fin d) ℝ
@@ -581,7 +581,7 @@ theorem gdVTraj_zero {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_Q W_K : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_V0 : Fin H → Matrix (Fin D) (Fin d) ℝ) :
-    gdVTraj X y W_Q W_K W_O η W_V0 0 = W_V0 :=
+    gdVTraj X y W_Q W_K W_O η W_V0 0 = W_V0 := by
   rfl
 
 @[simp]
@@ -590,11 +590,11 @@ theorem gdVTraj_succ {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_V0 : Fin H → Matrix (Fin D) (Fin d) ℝ) (t : ℕ) :
     gdVTraj X y W_Q W_K W_O η W_V0 (t + 1) =
-      gdVStep X y W_Q W_K W_O η (gdVTraj X y W_Q W_K W_O η W_V0 t) :=
+      gdVStep X y W_Q W_K W_O η (gdVTraj X y W_Q W_K W_O η W_V0 t) := by
   rfl
 
 /-- One joint gradient descent step updating `(W^Q, W^K, W^V)` under Softmax attention. -/
-def gdQKVStep {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
+@[expose] def gdQKVStep {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ)
     (η : ℝ) (M : (Fin H → Matrix (Fin D) (Fin d) ℝ) × (Fin H → Matrix (Fin D) (Fin d) ℝ) ×
       (Fin H → Matrix (Fin D) (Fin d) ℝ)) :
@@ -613,14 +613,14 @@ theorem gdQKVStep_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) �
       (fun h ↦ M.1 h - η • softmaxGradWQ X y M.1 M.2.1 M.2.2 W_O h,
        fun h ↦ M.2.1 h - η • softmaxGradWK X y M.1 M.2.1 M.2.2 W_O h,
        fun h ↦ M.2.2 h - η • gradWVBlock (softmaxAttentionKernels X M.1 M.2.1) X y M.2.2 W_O h) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem gdQKVStep_fst {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ)
     (η : ℝ) (M : (Fin H → Matrix (Fin D) (Fin d) ℝ) × (Fin H → Matrix (Fin D) (Fin d) ℝ) ×
       (Fin H → Matrix (Fin D) (Fin d) ℝ)) (h : Fin H) :
-    (gdQKVStep X y W_O η M).1 h = M.1 h - η • softmaxGradWQ X y M.1 M.2.1 M.2.2 W_O h :=
+    (gdQKVStep X y W_O η M).1 h = M.1 h - η • softmaxGradWQ X y M.1 M.2.1 M.2.2 W_O h := by
   rfl
 
 @[simp]
@@ -628,7 +628,7 @@ theorem gdQKVStep_snd_fst {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ)
     (η : ℝ) (M : (Fin H → Matrix (Fin D) (Fin d) ℝ) × (Fin H → Matrix (Fin D) (Fin d) ℝ) ×
       (Fin H → Matrix (Fin D) (Fin d) ℝ)) (h : Fin H) :
-    (gdQKVStep X y W_O η M).2.1 h = M.2.1 h - η • softmaxGradWK X y M.1 M.2.1 M.2.2 W_O h :=
+    (gdQKVStep X y W_O η M).2.1 h = M.2.1 h - η • softmaxGradWK X y M.1 M.2.1 M.2.2 W_O h := by
   rfl
 
 @[simp]
@@ -637,11 +637,11 @@ theorem gdQKVStep_snd_snd {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D
     (η : ℝ) (M : (Fin H → Matrix (Fin D) (Fin d) ℝ) × (Fin H → Matrix (Fin D) (Fin d) ℝ) ×
       (Fin H → Matrix (Fin D) (Fin d) ℝ)) (h : Fin H) :
     (gdQKVStep X y W_O η M).2.2 h =
-      M.2.2 h - η • gradWVBlock (softmaxAttentionKernels X M.1 M.2.1) X y M.2.2 W_O h :=
+      M.2.2 h - η • gradWVBlock (softmaxAttentionKernels X M.1 M.2.1) X y M.2.2 W_O h := by
   rfl
 
 /-- Discrete gradient descent trajectory `t ↦ (W_t^Q, W_t^K, W_t^V)` under Softmax attention. -/
-def gdQKVTraj {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
+@[expose] def gdQKVTraj {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ)
     (η : ℝ) (M0 : (Fin H → Matrix (Fin D) (Fin d) ℝ) × (Fin H → Matrix (Fin D) (Fin d) ℝ) ×
       (Fin H → Matrix (Fin D) (Fin d) ℝ)) :
@@ -655,7 +655,7 @@ theorem gdQKVTraj_zero {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) �
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ)
     (η : ℝ) (M0 : (Fin H → Matrix (Fin D) (Fin d) ℝ) × (Fin H → Matrix (Fin D) (Fin d) ℝ) ×
       (Fin H → Matrix (Fin D) (Fin d) ℝ)) :
-    gdQKVTraj X y W_O η M0 0 = M0 :=
+    gdQKVTraj X y W_O η M0 0 = M0 := by
   rfl
 
 @[simp]
@@ -663,11 +663,11 @@ theorem gdQKVTraj_succ {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) �
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ)
     (η : ℝ) (M0 : (Fin H → Matrix (Fin D) (Fin d) ℝ) × (Fin H → Matrix (Fin D) (Fin d) ℝ) ×
       (Fin H → Matrix (Fin D) (Fin d) ℝ)) (t : ℕ) :
-    gdQKVTraj X y W_O η M0 (t + 1) = gdQKVStep X y W_O η (gdQKVTraj X y W_O η M0 t) :=
+    gdQKVTraj X y W_O η M0 (t + 1) = gdQKVStep X y W_O η (gdQKVTraj X y W_O η M0 t) := by
   rfl
 
 /-- One gradient descent step updating only `W^Q` under Softmax attention. -/
-def gdSoftmaxQStep {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
+@[expose] def gdSoftmaxQStep {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_Q : Fin H → Matrix (Fin D) (Fin d) ℝ) : Fin H → Matrix (Fin D) (Fin d) ℝ :=
@@ -679,7 +679,7 @@ theorem gdSoftmaxQStep_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin 
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_Q : Fin H → Matrix (Fin D) (Fin d) ℝ) :
     gdSoftmaxQStep X y W_K W_V W_O η W_Q =
-      fun h ↦ W_Q h - η • softmaxGradWQ X y W_Q W_K W_V W_O h :=
+      fun h ↦ W_Q h - η • softmaxGradWQ X y W_Q W_K W_V W_O h := by
   rfl
 
 @[simp]
@@ -688,12 +688,12 @@ theorem gdSoftmaxQStep_apply {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fi
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_Q : Fin H → Matrix (Fin D) (Fin d) ℝ) (h : Fin H) :
     gdSoftmaxQStep X y W_K W_V W_O η W_Q h =
-      W_Q h - η • softmaxGradWQ X y W_Q W_K W_V W_O h :=
+      W_Q h - η • softmaxGradWQ X y W_Q W_K W_V W_O h := by
   rfl
 
 /-- Discrete gradient descent trajectory `t ↦ W_t^Q` updating only `W^Q` under Softmax
 attention. -/
-def gdSoftmaxQTraj {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
+@[expose] def gdSoftmaxQTraj {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_Q0 : Fin H → Matrix (Fin D) (Fin d) ℝ) : ℕ → Fin H → Matrix (Fin D) (Fin d) ℝ
@@ -705,7 +705,7 @@ theorem gdSoftmaxQTraj_zero {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_Q0 : Fin H → Matrix (Fin D) (Fin d) ℝ) :
-    gdSoftmaxQTraj X y W_K W_V W_O η W_Q0 0 = W_Q0 :=
+    gdSoftmaxQTraj X y W_K W_V W_O η W_Q0 0 = W_Q0 := by
   rfl
 
 @[simp]
@@ -714,11 +714,11 @@ theorem gdSoftmaxQTraj_succ {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_Q0 : Fin H → Matrix (Fin D) (Fin d) ℝ) (t : ℕ) :
     gdSoftmaxQTraj X y W_K W_V W_O η W_Q0 (t + 1) =
-      gdSoftmaxQStep X y W_K W_V W_O η (gdSoftmaxQTraj X y W_K W_V W_O η W_Q0 t) :=
+      gdSoftmaxQStep X y W_K W_V W_O η (gdSoftmaxQTraj X y W_K W_V W_O η W_Q0 t) := by
   rfl
 
 /-- One gradient descent step updating only `W^Q` under Gaussian attention. -/
-def gdGaussianQStep {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
+@[expose] def gdGaussianQStep {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_Q : Fin H → Matrix (Fin D) (Fin d) ℝ) : Fin H → Matrix (Fin D) (Fin d) ℝ :=
@@ -730,7 +730,7 @@ theorem gdGaussianQStep_def {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_Q : Fin H → Matrix (Fin D) (Fin d) ℝ) :
     gdGaussianQStep X y W_K W_V W_O η W_Q =
-      fun h ↦ W_Q h - η • gaussianGradWQ X y W_Q W_K W_V W_O h :=
+      fun h ↦ W_Q h - η • gaussianGradWQ X y W_Q W_K W_V W_O h := by
   rfl
 
 @[simp]
@@ -739,12 +739,12 @@ theorem gdGaussianQStep_apply {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (F
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_Q : Fin H → Matrix (Fin D) (Fin d) ℝ) (h : Fin H) :
     gdGaussianQStep X y W_K W_V W_O η W_Q h =
-      W_Q h - η • gaussianGradWQ X y W_Q W_K W_V W_O h :=
+      W_Q h - η • gaussianGradWQ X y W_Q W_K W_V W_O h := by
   rfl
 
 /-- Discrete gradient descent trajectory `t ↦ W_t^Q` updating only `W^Q` under Gaussian
 attention. -/
-def gdGaussianQTraj {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
+@[expose] def gdGaussianQTraj {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fin D) ℝ)
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_Q0 : Fin H → Matrix (Fin D) (Fin d) ℝ) : ℕ → Fin H → Matrix (Fin D) (Fin d) ℝ
@@ -756,7 +756,7 @@ theorem gdGaussianQTraj_zero {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fi
     (y : Fin N → Matrix (Fin n) (Fin 1) ℝ) (W_K W_V : Fin H → Matrix (Fin D) (Fin d) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_Q0 : Fin H → Matrix (Fin D) (Fin d) ℝ) :
-    gdGaussianQTraj X y W_K W_V W_O η W_Q0 0 = W_Q0 :=
+    gdGaussianQTraj X y W_K W_V W_O η W_Q0 0 = W_Q0 := by
   rfl
 
 @[simp]
@@ -765,7 +765,7 @@ theorem gdGaussianQTraj_succ {N n H D d : ℕ} (X : Fin N → Matrix (Fin n) (Fi
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
     (W_Q0 : Fin H → Matrix (Fin D) (Fin d) ℝ) (t : ℕ) :
     gdGaussianQTraj X y W_K W_V W_O η W_Q0 (t + 1) =
-      gdGaussianQStep X y W_K W_V W_O η (gdGaussianQTraj X y W_K W_V W_O η W_Q0 t) :=
+      gdGaussianQStep X y W_K W_V W_O η (gdGaussianQTraj X y W_K W_V W_O η W_Q0 t) := by
   rfl
 
 /-- `b`-th linear MLP layer `W^{b+1}` reindexed by natural-number bounds `b + 1 ≤ L`. -/
@@ -785,7 +785,7 @@ theorem mlpLayer_def {L : ℕ} (dims : Fin (L + 1) → ℕ)
       (W ⟨b, by omega⟩).submatrix
         (finCongr (rfl : dims ⟨b, by omega⟩ = dims (⟨b, by omega⟩ : Fin L).castSucc))
         (finCongr
-          (rfl : dims ⟨b + 1, Nat.lt_succ_of_le hb⟩ = dims (⟨b, by omega⟩ : Fin L).succ)) :=
+          (rfl : dims ⟨b + 1, Nat.lt_succ_of_le hb⟩ = dims (⟨b, by omega⟩ : Fin L).succ)) := by
   rfl
 
 /-- Contiguous product `W^{a+1} ⋯ W^b` of linear MLP layers `W^l ∈ ℝ^{n_{l-1} × n_l}`. -/
@@ -874,7 +874,7 @@ theorem mlpLoss_def {N n H D d L : ℕ} (dims : Fin (L + 1) → ℕ)
     mlpLoss dims h0 hL X y W_Q W_K W_V W_O W_mlp =
       softmaxLoss X y W_Q W_K W_V
         (W_O * (mlpProdRange dims W_mlp 0 L (Nat.zero_le L) le_rfl).submatrix
-          (finCongr h0.symm) (finCongr hL.symm)) :=
+          (finCongr h0.symm) (finCongr hL.symm)) := by
   rfl
 
 /-- Exact gradient of `mlpLoss` with respect to MLP layer `W^l`. -/
@@ -918,11 +918,11 @@ theorem mlpGradLayer_def {N n H D d L : ℕ} (dims : Fin (L + 1) → ℕ)
           id (finCongr hL.symm)
       ∑ i : Fin N,
         (softmaxMH (X i) W_Q W_K W_V W_O * A_left)ᵀ *
-          (softmaxMH (X i) W_Q W_K W_V (W_O * P) - y i) * A_rightᵀ :=
+          (softmaxMH (X i) W_Q W_K W_V (W_O * P) - y i) * A_rightᵀ := by
   rfl
 
 /-- One joint gradient descent step for the Transformer with `L`-layer linear MLP. -/
-def gdMLPStep {N n H D d L : ℕ} (dims : Fin (L + 1) → ℕ)
+@[expose] def gdMLPStep {N n H D d L : ℕ} (dims : Fin (L + 1) → ℕ)
     (h0 : dims 0 = 1) (hL : dims (Fin.last L) = 1)
     (X : Fin N → Matrix (Fin n) (Fin D) ℝ) (y : Fin N → Matrix (Fin n) (Fin 1) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
@@ -953,11 +953,11 @@ theorem gdMLPStep_def {N n H D d L : ℕ} (dims : Fin (L + 1) → ℕ)
           (finCongr h0.symm) (finCongr hL.symm)
       let qkv := gdQKVStep X y (W_O * P) η (M.1, M.2.1, M.2.2.1)
       (qkv.1, qkv.2.1, qkv.2.2,
-       fun l ↦ M.2.2.2 l - η • mlpGradLayer dims h0 hL X y M.1 M.2.1 M.2.2.1 W_O M.2.2.2 l) :=
+       fun l ↦ M.2.2.2 l - η • mlpGradLayer dims h0 hL X y M.1 M.2.1 M.2.2.1 W_O M.2.2.2 l) := by
   rfl
 
 /-- Discrete gradient descent trajectory for the Transformer with `L`-layer linear MLP. -/
-def gdMLPTraj {N n H D d L : ℕ} (dims : Fin (L + 1) → ℕ)
+@[expose] def gdMLPTraj {N n H D d L : ℕ} (dims : Fin (L + 1) → ℕ)
     (h0 : dims 0 = 1) (hL : dims (Fin.last L) = 1)
     (X : Fin N → Matrix (Fin n) (Fin D) ℝ) (y : Fin N → Matrix (Fin n) (Fin 1) ℝ)
     (W_O : Matrix (Fin H × Fin d) (Fin 1) ℝ) (η : ℝ)
@@ -978,7 +978,7 @@ theorem gdMLPTraj_zero {N n H D d L : ℕ} (dims : Fin (L + 1) → ℕ)
     (M0 : (Fin H → Matrix (Fin D) (Fin d) ℝ) × (Fin H → Matrix (Fin D) (Fin d) ℝ) ×
       (Fin H → Matrix (Fin D) (Fin d) ℝ) ×
       (∀ l : Fin L, Matrix (Fin (dims l.castSucc)) (Fin (dims l.succ)) ℝ)) :
-    gdMLPTraj dims h0 hL X y W_O η M0 0 = M0 :=
+    gdMLPTraj dims h0 hL X y W_O η M0 0 = M0 := by
   rfl
 
 @[simp]
@@ -990,7 +990,7 @@ theorem gdMLPTraj_succ {N n H D d L : ℕ} (dims : Fin (L + 1) → ℕ)
       (Fin H → Matrix (Fin D) (Fin d) ℝ) ×
       (∀ l : Fin L, Matrix (Fin (dims l.castSucc)) (Fin (dims l.succ)) ℝ)) (t : ℕ) :
     gdMLPTraj dims h0 hL X y W_O η M0 (t + 1) =
-      gdMLPStep dims h0 hL X y W_O η (gdMLPTraj dims h0 hL X y W_O η M0 t) :=
+      gdMLPStep dims h0 hL X y W_O η (gdMLPTraj dims h0 hL X y W_O η M0 t) := by
   rfl
 
 end ParametersAndTrajectories

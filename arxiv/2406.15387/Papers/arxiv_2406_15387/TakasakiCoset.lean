@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander W. Byard, Brian Cai, Nathan P.
-   Jones, Lucy H. Vuong, David N. Yetter, "On Profinite Quandles", arXiv:2406.15387v1,
+   Jones, Lucy H. Vuong, David N. Yetter, "On Profinite Quandles", arXiv:2406.15387v2,
    https://arxiv.org/abs/2406.15387. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Basis.VectorSpace
 
 Concrete profinite Takasaki quandle witnesses and hypothesis-sharpness counterexamples for the
 coset characterization of profinitely connected quandles from Byard, Cai, Jones, Vuong, and Yetter,
-*On Profinite Quandles* (`arXiv:2406.15387v1`), proved under standard Lean axioms:
+*On Profinite Quandles* (`arXiv:2406.15387v2`), proved under standard Lean axioms:
 
 1. **Faithful `ProfiniteInn`-action witness (`Quandle.AddCore ℤ_[3]`)**: `Quandle.AddCore ℤ_[3]`
    is infinite, profinite, algebraically connected, and profinitely connected, with injective
@@ -66,14 +66,14 @@ coset characterization of profinitely connected quandles from Byard, Cai, Jones,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.15387v1`, Section 5, lines 1246–1349):
+- `main.tex` (`arXiv:2406.15387v2`, Section 5, lines 1246–1349):
   intended-domain witness for Theorem 5.3 (`injective_profiniteInnToRightAut_addCore_padicThree`)
   and hypothesis-sharpness counterexamples for Theorem 5.3 (`TakasakiProdThree`) and Theorem 5.6
   (`PadicTwoCosetQuandle`).
 
 ## Formalization notes
 
-In Section 5 of `arXiv:2406.15387v1`:
+In Section 5 of `arXiv:2406.15387v2`:
 1. Lines 1258–1268 (Theorem 5.3) infer centrality of `|Hh| ∈ Z(H)` from equality of actions on `Q`;
    without faithfulness of `\widehat{\mathrm{Inn}(Q)} → \mathrm{Aut}(Q)`, this holds only modulo
    the action kernel (`exists_nontrivial_act_id_noncomm_takasakiProdThree`).

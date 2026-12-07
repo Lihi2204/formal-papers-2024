@@ -1,5 +1,7 @@
 # QuAK: Quantitative Automata Kit (`arXiv:2409.03569`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical definitions, constructions, and theorems of
 Marek Chalupa, Thomas A. Henzinger, Nicolas Mazzocchi, and N. Ege Saraç,
 *QuAK: Quantitative Automata Kit* (`arXiv:2409.03569`).
@@ -14,7 +16,7 @@ re-exported by [Papers/arxiv_2409_03569.lean](Papers/arxiv_2409_03569/).
 - **Title**: *QuAK: Quantitative Automata Kit*
 - **Author(s)**: Marek Chalupa, Thomas A. Henzinger, Nicolas Mazzocchi, N. Ege Saraç
 - **Copyright**: Copyright © 2024 Marek Chalupa, Thomas A. Henzinger, Nicolas Mazzocchi, N. Ege Saraç (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.03569 (`arXiv:2409.03569`)
+- **Source**: https://arxiv.org/abs/2409.03569 (`arXiv:2409.03569v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

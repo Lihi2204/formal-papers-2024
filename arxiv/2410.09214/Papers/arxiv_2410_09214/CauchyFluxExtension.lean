@@ -17,26 +17,26 @@ import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 # Extension of Cauchy Fluxes to General Open Sets and Exterior Complements
 
 This module formalizes the remainder of Section 7.1 (exhaustion domains
-`\eqref{eq:tilde_omega_delta}`, Lemma 7.6 `\label{lem:flux_extension}`, and Remark 7.7
-`\label{rem:flux_complement}`) of Gui-Qiang G. Chen, Christopher Irving, and Monica Torres,
+Eq. (7.35), Lemma 7.6 and Remark 7.7
+) of Gui-Qiang G. Chen, Christopher Irving, and Monica Torres,
 *Extended Divergence-Measure Fields, the Gauss-Green Formula and Cauchy Fluxes*
 (`arXiv:2410.09214v1`), under standard Lean axioms.
 
 ## Main declarations & source correspondence
 
-- **Exhaustion domains** (`\label{eq:tilde_omega_delta}`, lines 2770–2779): `exhaustionDomain`,
+- **Exhaustion domains** (lines 2770–2779): `exhaustionDomain`,
   `isCompactlyContained_exhaustionDomain`, `isCompactlyContained_exhaustionDomain_of_lt`,
   `biUnion_exhaustionDomain_pos`, `exists_pos_isCompactlyContained_exhaustionDomain`,
   `ae_tendstoWeakStarOn_ball_inv`, `ae_exhaustionDomain_mem_strongAdaptedOpenClass`,
   `exists_strictAnti_exhaustionDomain_seq`.
-- **Lemma 7.6** (`\label{lem:flux_extension}`, `\label{eq:flux_extension}`, lines 2780–2863):
+- **Lemma 7.6** (lines 2780–2863):
   `cauchyFluxMeasure_inter_exhaustionDomain_restrict_eq`, `extendedCauchyFluxMeasure`,
   `cauchyFluxMeasure_inter_exhaustionDomain_apply_eq`, `existsUnique_extendedCauchyFluxMeasure`,
   `collarWeakStarLimit_inter_exhaustionDomain_le`, `abs_cauchyFlux_inter_exhaustionDomain_le`,
   `extendedCauchyFluxMeasure_apply_of_subset_exhaustionDomain`,
   `extendedCauchyFluxMeasure_restrict_exhaustionDomain`, `variation_extendedCauchyFluxMeasure_le`,
   `abs_extendedCauchyFluxMeasure_apply_le`, `extendedCauchyFluxMeasure_eq_cauchyFluxMeasure`.
-- **Remark 7.7** (`\label{rem:flux_complement}`, `\label{eq:flux_complement}`, lines 2865–2890):
+- **Remark 7.7** (lines 2865–2890):
   `mem_globalAdaptedOpenClass_compl_closure_iff`, `complementCauchyFluxMeasure`,
   `exhaustionDomain_sdiff_closure_mem_adaptedOpenClass`, `complementCauchyFluxMeasure_eq_restrict`,
   `cauchyFluxMeasure_exhaustionDomain_sdiff_closure_restrict_eq`,
@@ -60,7 +60,7 @@ section ExhaustionDomains
 variable {n : ℕ}
 
 /-- Bounded exhaustion domain $\widetilde{\Omega}^\delta = B_{1/\delta}(0) \cap \Omega^\delta$
-approximating an open set $\Omega \subseteq \mathbb{R}^n$ (`\eqref{eq:tilde_omega_delta}`). -/
+approximating an open set $\Omega \subseteq \mathbb{R}^n$ (Eq. (7.35)). -/
 noncomputable def exhaustionDomain (Ω : Set (Euc (Fin n))) (δ : ℝ) : Set (Euc (Fin n)) :=
   Metric.ball 0 δ⁻¹ ∩ parallelSet Ω δ
 
@@ -669,7 +669,7 @@ theorem existsUnique_extendedCauchyFluxMeasure {Ω U : Set (Euc (Fin n))}
     exact hτ_apply r hr_pos hr.1
 
 /-- Extended Cauchy flux signed Borel measure $\mathcal{F}_U$ on $\Omega \cap \partial U$
-associated to an open set $U \subseteq \mathbb{R}^n$ (`\label{eq:flux_extension}`, Lemma 7.6),
+associated to an open set $U \subseteq \mathbb{R}^n$ (Lemma 7.6),
 totalized to `0` outside its domain. -/
 noncomputable def extendedCauchyFluxMeasure (Ω : Set (Euc (Fin n)))
     (ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ) (U : Set (Euc (Fin n))) :
@@ -724,7 +724,7 @@ private lemma extendedCauchyFluxMeasure_eq_unique {Ω U : Set (Euc (Fin n))}
       h.2.2.choose_spec.2 hae_τ
   · exact False.elim (h ⟨hΩ, hU, _, hτ_conc, hae_τ⟩)
 
-/-- **Evaluation of `extendedCauchyFluxMeasure` (`\eqref{eq:flux_extension}`)**. -/
+/-- **Evaluation of `extendedCauchyFluxMeasure` (Eq. (7.37))**. -/
 theorem extendedCauchyFluxMeasure_apply_of_subset_exhaustionDomain {Ω U S : Set (Euc (Fin n))}
     {σ : SignedMeasure (Euc (Fin n))} {μ ν : Measure (Euc (Fin n))}
     {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ} (hℱ : IsCauchyFlux Ω σ μ ℱ) (hU : IsOpen U)
@@ -761,7 +761,7 @@ theorem extendedCauchyFluxMeasure_restrict_exhaustionDomain {Ω U : Set (Euc (Fi
       (inter_exhaustionDomain_mem_adaptedOpenClass hΩ hU htend hδ hE) (hB.inter hEm),
     subset_inter_frontier_inter_eq hU (isOpen_exhaustionDomain hΩ δ) Set.inter_subset_right]
 
-/-- **Total-variation bound for `extendedCauchyFluxMeasure`** (`\eqref{eq:extension_eta_bound}`). -/
+/-- **Total-variation bound for `extendedCauchyFluxMeasure`** (Eq. (7.38)). -/
 theorem variation_extendedCauchyFluxMeasure_le {Ω U : Set (Euc (Fin n))}
     {σ : SignedMeasure (Euc (Fin n))} {μ ν : Measure (Euc (Fin n))}
     {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ} (hℱ : IsCauchyFlux Ω σ μ ℱ) (hU : IsOpen U)
@@ -771,7 +771,7 @@ theorem variation_extendedCauchyFluxMeasure_le {Ω U : Set (Euc (Fin n))}
   exact (existsUnique_extendedCauchyFluxMeasure hℱ hU htend).choose_spec.1.2.2
 
 /-- **Borel evaluation bound for `extendedCauchyFluxMeasure`**
-(`\eqref{eq:extension_eta_bound}`). -/
+(Eq. (7.38)). -/
 theorem abs_extendedCauchyFluxMeasure_apply_le {Ω U S : Set (Euc (Fin n))}
     {σ : SignedMeasure (Euc (Fin n))} {μ ν : Measure (Euc (Fin n))}
     {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ} (hℱ : IsCauchyFlux Ω σ μ ℱ) (hU : IsOpen U)
@@ -868,7 +868,7 @@ private lemma restrict_sdiff_closure_concentrated_and_eq {Ω V : Set (Euc (Fin n
     Set.inter_eq_self_of_subset_left
       (Set.inter_subset_right.trans (frontier_subset_closure.trans hVE.closure_subset))]
 
-/-- **Independence of `δ > 0` in Remark 7.7 (`\eqref{eq:flux_complement}`)**. -/
+/-- **Independence of `δ > 0` in Remark 7.7 (Eq. (7.48))**. -/
 theorem cauchyFluxMeasure_exhaustionDomain_sdiff_closure_restrict_eq {Ω V : Set (Euc (Fin n))}
     {σ : SignedMeasure (Euc (Fin n))} {μ : Measure (Euc (Fin n))}
     {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ} (hℱ : IsCauchyFlux Ω σ μ ℱ)
@@ -909,7 +909,7 @@ theorem cauchyFluxMeasure_exhaustionDomain_sdiff_closure_restrict_eq {Ω V : Set
 
 /-- Exterior Cauchy flux measure $\mathcal{F}_{(\overline{V})^{\mathrm{c}}} =
 \mathcal{F}_{\widetilde{\Omega}^\delta \setminus \overline{V}} \mathbin{\llcorner}
-\widetilde{\Omega}^\delta$ concentrated on $\partial V$ (`\eqref{eq:flux_complement}`, Remark 7.7),
+\widetilde{\Omega}^\delta$ concentrated on $\partial V$ (Eq. (7.48), Remark 7.7),
 totalized to `0` outside its domain. -/
 noncomputable def complementCauchyFluxMeasure (Ω : Set (Euc (Fin n)))
     (ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ) (V : Set (Euc (Fin n))) :
@@ -953,7 +953,7 @@ theorem isConcentratedOn_complementCauchyFluxMeasure_frontier_closure (Ω : Set 
     (isConcentratedOn_iff.mp
       (isConcentratedOn_complementCauchyFluxMeasure_frontier_closure Ω ℱ V)))
 
-/-- **Characterization of `complementCauchyFluxMeasure` (`\eqref{eq:flux_complement}`)**. -/
+/-- **Characterization of `complementCauchyFluxMeasure` (Eq. (7.48))**. -/
 theorem complementCauchyFluxMeasure_eq_restrict {Ω V : Set (Euc (Fin n))}
     {σ : SignedMeasure (Euc (Fin n))} {μ : Measure (Euc (Fin n))}
     {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ} (hℱ : IsCauchyFlux Ω σ μ ℱ)

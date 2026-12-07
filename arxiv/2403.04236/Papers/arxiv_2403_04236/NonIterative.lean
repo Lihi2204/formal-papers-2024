@@ -20,17 +20,17 @@ public import Papers.arxiv_2403_04236.StageTwoBounds
 Non-asymptotic high-probability $L^2(P_X)$ convergence rates for two-stage non-iterative
 Regularized DeepIV (RDIV) under conditional MLE and conditional $\chi^2$-MLE, covering
 well-specified and misspecified classes as well as regularization-parameter tuning
-(`Sections/method.tex`, Sections 4–5;
-`Sections/appdx.tex`, Appendices B.1, D, E):
+(`Sections/method.tex`, Sections 5–7: Theorem 7, Remark 11, Theorem 12;
+`Sections/appdx.tex`, Appendices B.1, C, D: Theorems 16–17, Remark 18):
 - Well-specified RDIV with conditional MLE: `rdiv_mle_wellSpecified_rate`,
   `rdiv_mle_wellSpecified_tuned_rate`.
 - Misspecified RDIV with conditional MLE:
   `rdiv_mle_misspecified_rate`.
 - Well-specified RDIV with conditional $\chi^2$-MLE:
   `rdiv_chi2MLE_wellSpecified_rate`, `rdiv_chi2MLE_wellSpecified_tuned_rate`.
-- Misspecified RDIV with conditional $\chi^2$-MLE and tuned rates (,
-  Appendix B.1 Remark): `rdiv_chi2MLE_misspecified_rate`,
-  `rdiv_chi2MLE_misspecified_rate_of_le`, `rdiv_chi2MLE_misspecified_tuned_rate`.
+- Misspecified RDIV with conditional $\chi^2$-MLE and tuned rates (Appendix B.1, Theorem 17,
+  Remark 18): `rdiv_chi2MLE_misspecified_rate`, `rdiv_chi2MLE_misspecified_rate_of_le`,
+  `rdiv_chi2MLE_misspecified_tuned_rate`.
 
 See `Papers/arxiv_2403_04236/README.md` and `Papers/arxiv_2403_04236/Errata.lean` for the
 unconstrained realizability condition `hStar ∈ ℋ` representing `iteratedTikhonovSeq T α h₀ 1`,
@@ -146,8 +146,7 @@ private lemma norm_toLpX_sub_eq_l2Norm {𝒳 𝒵 : Type*} [MeasurableSpace 𝒳
       measurable_const)).mpr (ae_of_all _ fun p ↦ by simp [φ])
   have hPZ_map := map_projZ_eq_of_map_projXZ μX PZ hg₀ PXYZ hjoint
   have hex : HasNPIVSolution μX PZ g₀ hg₀ PXYZ hPZ_map le_rfl hY_bdd := by
-    refine ⟨0, ?_⟩
-    rw [map_zero]; symm
+    refine ⟨0, ?_⟩; rw [map_zero]; symm
     rw [← norm_eq_zero, ← sq_eq_zero_iff, ← real_inner_self_eq_norm_sq, inner_condExpY]
     exact integral_eq_zero_of_ae (hY_bdd.mono fun ω hω ↦ by simp [abs_nonpos_iff.mp hω])
   have h1 := popTikhonovRisk_sub_eq_tikhonovResidualObj_sub μX PZ hg₀ PXYZ hjoint le_rfl hY_bdd
@@ -158,51 +157,43 @@ private lemma norm_toLpX_sub_eq_l2Norm {𝒳 𝒵 : Type*} [MeasurableSpace 𝒳
       (popTikhonovRisk μX PXYZ 2 g₀ f₂ f₁ - popTikhonovRisk μX PXYZ 2 g₀ f₂ f₂) -
         (popTikhonovRisk μX PXYZ 1 g₀ f₂ f₁ - popTikhonovRisk μX PXYZ 1 g₀ f₂ f₂) =
       ‖toLpX μX PZ hg₀ hf₁ hb₁ - toLpX μX PZ hg₀ hf₂ hb₂‖ ^ 2 := by
-    rw [h1, h2]
-    simp only [ContinuousLinearMap.tikhonovResidualObj_apply, sub_self, norm_zero, ne_eq,
-      OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]
-    ring
+    rw [h1, h2]; simp only [ContinuousLinearMap.tikhonovResidualObj_apply, sub_self, norm_zero,
+      ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]; ring
   have h_eq21 : popTikhonovRisk μX PXYZ 2 g₀ f₂ f₂ = popTikhonovRisk μX PXYZ 1 g₀ f₂ f₂ := by
     simp only [popTikhonovRisk_def, sub_self, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
       zero_pow, mul_zero]
   have hint : ∀ α : ℝ, Integrable (fun ω : 𝒳 × ℝ × 𝒵 ↦
       (ω.2.1 - condExpFn μX g₀ f₁ ω.2.2) ^ 2 + α * (f₁ ω.1 - f₂ ω.1) ^ 2) PXYZ := fun α ↦ by
-    refine Integrable.of_bound ?_ (C ^ 2 + |α| * (C + C) ^ 2) ?_
-    · exact ((((measurable_fst.comp measurable_snd).sub ((measurable_condExpFn μX hg₀ hf₁).comp
-        (measurable_snd.comp measurable_snd))).pow_const 2).add
-        ((((hf₁.comp measurable_fst).sub (hf₂.comp measurable_fst)).pow_const 2).const_mul
-          α)).aestronglyMeasurable
-    · filter_upwards [hY_bdd] with ω hω
-      have hsq1 : (ω.2.1 - condExpFn μX g₀ f₁ ω.2.2) ^ 2 ≤ C ^ 2 := by
-        rw [abs_nonpos_iff.mp hω, zero_sub, neg_sq, ← sq_abs]
-        exact pow_le_pow_left₀ (abs_nonneg _) (abs_condExpFn_le μX hg₀ hf₁ hb₁ ω.2.2) 2
-      have hsq2 : (f₁ ω.1 - f₂ ω.1) ^ 2 ≤ (C + C) ^ 2 := by
-        rw [← sq_abs]
-        exact pow_le_pow_left₀ (abs_nonneg _)
-          (by linarith [abs_sub (f₁ ω.1) (f₂ ω.1), hb₁ ω.1, hb₂ ω.1]) 2
-      rw [Real.norm_eq_abs]
-      exact (abs_add_le _ _).trans (by
-        rw [abs_of_nonneg (sq_nonneg _), abs_mul, abs_of_nonneg (sq_nonneg (f₁ ω.1 - f₂ ω.1))]
-        exact add_le_add hsq1 (mul_le_mul_of_nonneg_left hsq2 (abs_nonneg _)))
+    refine Integrable.of_bound ((((measurable_fst.comp measurable_snd).sub
+      ((measurable_condExpFn μX hg₀ hf₁).comp (measurable_snd.comp measurable_snd))).pow_const
+        2).add ((((hf₁.comp measurable_fst).sub (hf₂.comp measurable_fst)).pow_const 2).const_mul
+          α)).aestronglyMeasurable (C ^ 2 + |α| * (C + C) ^ 2) ?_
+    filter_upwards [hY_bdd] with ω hω
+    have hsq1 : (ω.2.1 - condExpFn μX g₀ f₁ ω.2.2) ^ 2 ≤ C ^ 2 := by
+      rw [abs_nonpos_iff.mp hω, zero_sub, neg_sq, ← sq_abs]
+      exact pow_le_pow_left₀ (abs_nonneg _) (abs_condExpFn_le μX hg₀ hf₁ hb₁ ω.2.2) 2
+    have hsq2 : (f₁ ω.1 - f₂ ω.1) ^ 2 ≤ (C + C) ^ 2 := by
+      rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _)
+        (by linarith [abs_sub (f₁ ω.1) (f₂ ω.1), hb₁ ω.1, hb₂ ω.1]) 2
+    rw [Real.norm_eq_abs]; exact (abs_add_le _ _).trans (by
+      rw [abs_of_nonneg (sq_nonneg _), abs_mul, abs_of_nonneg (sq_nonneg (f₁ ω.1 - f₂ ω.1))]
+      exact add_le_add hsq1 (mul_le_mul_of_nonneg_left hsq2 (abs_nonneg _)))
   have h_lhs :
       (popTikhonovRisk μX PXYZ 2 g₀ f₂ f₁ - popTikhonovRisk μX PXYZ 2 g₀ f₂ f₂) -
         (popTikhonovRisk μX PXYZ 1 g₀ f₂ f₁ - popTikhonovRisk μX PXYZ 1 g₀ f₂ f₂) =
       ∫ x, (f₁ x - f₂ x) ^ 2 ∂(marginalXMeasure μX PZ g₀) := by
     rw [h_eq21, show ∀ a b c : ℝ, (a - b) - (c - b) = a - c from fun _ _ _ ↦ by ring,
       popTikhonovRisk_def, popTikhonovRisk_def, ← integral_sub (hint 2) (hint 1)]
-    have hsub_fn :
-        (fun ω : 𝒳 × ℝ × 𝒵 ↦
-          ((ω.2.1 - condExpFn μX g₀ f₁ ω.2.2) ^ 2 + 2 * (f₁ ω.1 - f₂ ω.1) ^ 2) -
-          ((ω.2.1 - condExpFn μX g₀ f₁ ω.2.2) ^ 2 + 1 * (f₁ ω.1 - f₂ ω.1) ^ 2)) =
+    have hsub_fn : (fun ω : 𝒳 × ℝ × 𝒵 ↦
+        ((ω.2.1 - condExpFn μX g₀ f₁ ω.2.2) ^ 2 + 2 * (f₁ ω.1 - f₂ ω.1) ^ 2) -
+        ((ω.2.1 - condExpFn μX g₀ f₁ ω.2.2) ^ 2 + 1 * (f₁ ω.1 - f₂ ω.1) ^ 2)) =
         fun ω ↦ (f₁ ω.1 - f₂ ω.1) ^ 2 := by ext ω; ring
-    rw [hsub_fn]
     have hPX_map : PXYZ.map Prod.fst = marginalXMeasure μX PZ g₀ := by
-      ext s hs; rw [Measure.map_apply measurable_fst hs, Measure.map_apply hφ (measurable_fst hs)]
-      rw [marginalXMeasure_def, Measure.map_apply measurable_fst hs]; rfl
-    rw [← hPX_map]
-    symm
-    exact integral_map measurable_fst.aemeasurable
-      ((hf₁.sub hf₂).pow_const 2).aestronglyMeasurable
+      ext s hs; rw [Measure.map_apply measurable_fst hs, Measure.map_apply hφ (measurable_fst hs),
+        marginalXMeasure_def, Measure.map_apply measurable_fst hs]; rfl
+    rw [hsub_fn, ← hPX_map]
+    exact (integral_map measurable_fst.aemeasurable
+      ((hf₁.sub hf₂).pow_const 2).aestronglyMeasurable).symm
   rw [← sq_eq_sq₀ (norm_nonneg _) (l2Norm_nonneg _ _), l2Norm_sq, ← h_rhs, h_lhs]
 
 private lemma l2Norm_sub_le_norm_add_norm {𝒳 𝒵 : Type*} [MeasurableSpace 𝒳] [MeasurableSpace 𝒵]
@@ -279,29 +270,6 @@ private lemma min_add_one_sub_one_eq {β : ℝ} : min (β + 1) 2 - 1 = min β 1 
   rcases le_total β 1 with h | h
   · rw [min_eq_left (by linarith : β + 1 ≤ 2), min_eq_left h]; ring
   · rw [min_eq_right (by linarith : 2 ≤ β + 1), min_eq_right h]; norm_num
-private lemma prod_two_stage_prob_ge {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁] [MeasurableSpace Ω₂]
-    (P₁ : Measure Ω₁) (P₂ : Measure Ω₂) [IsProbabilityMeasure P₁] [IsProbabilityMeasure P₂]
-    {E₁ : Set Ω₁} {E₂ : Ω₁ → Set Ω₂} {G : Set (Ω₁ × Ω₂)} {p₁ p₂ : ℝ}
-    (hp₁ : 0 ≤ p₁) (hp₂ : 0 ≤ p₂) (hE₁ : 1 - p₁ ≤ P₁.real E₁)
-    (hE₂ : ∀ ω₁ ∈ E₁, 1 - p₂ ≤ P₂.real (E₂ ω₁))
-    (hsub : ∀ ω₁ ∈ E₁, ∀ ω₂ ∈ E₂ ω₁, (ω₁, ω₂) ∈ G) :
-    1 - (p₁ + p₂) ≤ (P₁.prod P₂).real G := by
-  have h1 := measureReal_prod_ge_of_slice P₁ P₂ (measurableSet_toMeasurable (P₁.prod P₂) G)
-    hp₁ hp₂ hE₁ fun ω₁ hω₁ ↦ (hE₂ ω₁ hω₁).trans (measureReal_mono fun ω₂ hω₂ ↦
-      subset_toMeasurable (P₁.prod P₂) G (hsub ω₁ hω₁ ω₂ hω₂))
-  rwa [Measure.real, measure_toMeasurable, ← Measure.real] at h1
-private lemma combine_two_stage_prob {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁] [MeasurableSpace Ω₂]
-    (P₁ : Measure Ω₁) (P₂ : Measure Ω₂) [IsProbabilityMeasure P₁] [IsProbabilityMeasure P₂]
-    {E₁ : Set Ω₁} {G : Set (Ω₁ × Ω₂)} {p₁ p₂ : ℝ}
-    (hp₁ : 0 ≤ p₁) (hp₂ : 0 ≤ p₂) (hE₁ : 1 - p₁ ≤ P₁.real E₁)
-    (hslice : ∀ ω₁ ∈ E₁, ∃ S : Set Ω₂, 1 - p₂ ≤ P₂.real S ∧ ∀ ω₂ ∈ S, (ω₁, ω₂) ∈ G) :
-    1 - (p₁ + p₂) ≤ (P₁.prod P₂).real G := by
-  classical
-  let E₂ : Ω₁ → Set Ω₂ := fun ω₁ ↦ if h : ω₁ ∈ E₁ then Classical.choose (hslice ω₁ h) else univ
-  refine prod_two_stage_prob_ge P₁ P₂ (E₂ := E₂) hp₁ hp₂ hE₁
-    (fun ω₁ hω₁ ↦ ?_) (fun ω₁ hω₁ ω₂ hω₂ ↦ ?_)
-  · simp only [E₂, hω₁, ↓reduceDIte]; exact (Classical.choose_spec (hslice ω₁ hω₁)).1
-  · simp only [E₂, hω₁, ↓reduceDIte] at hω₂; exact (Classical.choose_spec (hslice ω₁ hω₁)).2 ω₂ hω₂
 private def stageTwoRhs {𝒳 𝒵 : Type*} [MeasurableSpace 𝒳] [MeasurableSpace 𝒵]
     (μX : Measure 𝒳) (PZ : Measure 𝒵) (g₀ gHat : 𝒳 → 𝒵 → ℝ)
     (C_Y C_H α δ_n : ℝ) (hHat hRef : 𝒳 → ℝ) : ℝ :=
@@ -325,28 +293,33 @@ private lemma joint_rdiv_prob_of_stageOne {𝒳 𝒵 : Type*} [MeasurableSpace �
     {𝒢 : Set (𝒳 → 𝒵 → ℝ)} (h𝒢_dens : ∀ g ∈ 𝒢, IsCondDensity μX g)
     (hcrit_Z : ∀ g ∈ 𝒢, IsCriticalRadius PZ n (condExpFn μX g '' ℋ) δ_n)
     (hnδ : 2 * Real.log (2 + C_H / δ_n) ≤ (n : ℝ) * δ_n ^ 2)
-    (hp₁ : 0 ≤ p₁) {E₁ : Set (Fin n → 𝒳 × 𝒵)}
-    (hE₁ : 1 - p₁ ≤ (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁)
-    (gHat : (Fin n → 𝒳 × 𝒵) → 𝒳 → 𝒵 → ℝ) (hgHat_mem : ∀ ω₁ ∈ E₁, gHat ω₁ ∈ 𝒢)
-    {GoalPred : (hHat : 𝒳 → ℝ) → hHat ∈ ℋ → Prop}
+    {E₁ : Set (Fin n → 𝒳 × 𝒵)} (hE₁_m : MeasurableSet E₁)
+    (hE₁_c : (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁ᶜ ≤ p₁)
+    (gHat : (Fin n → 𝒳 × 𝒵) → 𝒳 → 𝒵 → ℝ)
+    (hgHat_meas : Measurable (fun p : (Fin n → 𝒳 × 𝒵) × 𝒳 × 𝒵 ↦ gHat p.1 p.2.1 p.2.2))
+    (hgHat_mem : ∀ ω₁, gHat ω₁ ∈ 𝒢) {GoalPred : (hHat : 𝒳 → ℝ) → hHat ∈ ℋ → Prop}
     (hstep : ∀ ω₁ ∈ E₁, ∀ hHat (hh : hHat ∈ ℋ),
       popTikhonovRisk μX PXYZ α g₀ 0 hHat - popTikhonovRisk μX PXYZ α g₀ 0 hRef ≤
         stageTwoRhs μX PZ g₀ (gHat ω₁) C_Y C_H α δ_n hHat hRef → GoalPred hHat hh) :
-    have := isProbabilityMeasure_jointXZMeasure μX PZ hg₀
-    1 - (p₁ + 4 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H))))) ≤
-      ((Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).prod
-        (Measure.pi fun _ : Fin n ↦ PXYZ)).real
-        { ω | ∀ hHat (hm : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat),
-          GoalPred hHat hm.1 } := by
+    let P_joint := (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).prod
+      (Measure.pi fun _ : Fin n ↦ PXYZ)
+    let G : Set ((Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵)) :=
+      { ω | ∀ hHat (hm : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat),
+        GoalPred hHat hm.1 }
+    1 - (p₁ + 4 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H))))) ≤ P_joint.real G ∧
+      P_joint.real Gᶜ ≤ p₁ + 4 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H)))) := by
   have hPXZ_prob := isProbabilityMeasure_jointXZMeasure μX PZ hg₀
-  refine combine_two_stage_prob (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀)
-    (Measure.pi fun _ : Fin n ↦ PXYZ) hp₁ (by positivity) hE₁ fun ω₁ hω₁ ↦ ?_
-  have hS_prob := stageTwo_excess_risk_bound μX PZ hg₀ (h𝒢_dens _ (hgHat_mem ω₁ hω₁)) PXYZ hjoint
-    hCY hCH hα.le hY_bdd hn hsep_H hℋ_meas hℋ_bdd hhRef_mem hcrit_X
-    (hcrit_Z _ (hgHat_mem ω₁ hω₁)) hnδ
-  exact ⟨_, (sub_le_sub_left (mul_le_mul_of_nonneg_left
-    (exp_tail_forty_mono (le_max_right C_G C_H) hCH.le) (by norm_num)) 1).trans hS_prob,
-    fun ω₂ hω₂ hHat hmin ↦ hstep ω₁ hω₁ hHat hmin.1 (hω₂ hHat hmin)⟩
+  obtain ⟨E₂, hE₂_m, hE₂_c, hE₂_sub⟩ := stageTwo_joint_good_subset (Θ := Fin n → 𝒳 × 𝒵)
+    μX PZ hg₀ gHat hgHat_meas (fun ω₁ ↦ h𝒢_dens _ (hgHat_mem ω₁)) PXYZ hjoint hCY hCH hα.le
+    hY_bdd hn hsep_H hℋ_meas hℋ_bdd hhRef_mem hcrit_X (fun ω₁ ↦ hcrit_Z _ (hgHat_mem ω₁)) hnδ
+  have hbnd := measureReal_prod_subset_bounds (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀)
+    (Measure.pi fun _ : Fin n ↦ PXYZ) hE₁_m hE₁_c (by positivity) hE₂_m
+    (fun ω₁ _ ↦ (hE₂_c ω₁).trans (mul_le_mul_of_nonneg_left
+      (exp_tail_forty_mono (le_max_right C_G C_H) hCH.le) (by norm_num)))
+    (G := { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat (hm : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat), GoalPred hHat hm.1 })
+    fun ⟨ω₁, ω₂⟩ ⟨hω₁, hω₂⟩ hHat hmin ↦ hstep ω₁ hω₁ hHat hmin.1 (hE₂_sub ω₁ ω₂ hω₂ hHat hmin)
+  exact hbnd
 
 private lemma mle_misspec_alg_bound {α β δ_n ε_G ε_H M_quad C_miss W err : ℝ}
     (hα : 0 < α) (hα1 : α ≤ 1) (hεG : 0 ≤ ε_G)
@@ -878,6 +851,7 @@ theorem rdiv_mle_wellSpecified_rate (μX : Measure 𝒳) (PZ : Measure 𝒵)
     (hcrit_Z : ∀ g ∈ 𝒢, IsCriticalRadius PZ n (condExpFn μX g '' ℋ) δ_n)
     (hnδ : 2 * Real.log (2 + max C_G C_H / δ_n) ≤ (n : ℝ) * δ_n ^ 2)
     (gHat : (Fin n → 𝒳 × 𝒵) → 𝒳 → 𝒵 → ℝ)
+    (hgHat_meas : Measurable (fun p : (Fin n → 𝒳 × 𝒵) × 𝒳 × 𝒵 ↦ gHat p.1 p.2.1 p.2.2))
     (hgHat_mle : ∀ ω₁, IsConditionalMLE ω₁ 𝒢 (gHat ω₁)) :
     (let hg₀ := (h𝒢 g₀ hg₀_mem).1
     let hPZ_map := map_projZ_eq_of_map_projXZ μX PZ hg₀ PXYZ hjoint
@@ -888,50 +862,47 @@ theorem rdiv_mle_wellSpecified_rate (μX : Measure 𝒳) (PZ : Measure 𝒵)
     let A₁ := 64 * (C_Y + C_H) * K_G + 64 * C_H; let A₂ := 64 * (C_Y + 2 * C_H)
     let A₃ := (2 * C_Y + 4 * C_H) * (K_G + 1) + 4 * C_H * K_G
     let C := 2 * (3 * A₁ ^ 2 + 2 * A₂ + 3 * A₃ ^ 2 + 4) * (1 + C_mle) + 2 * ‖w₀‖ ^ 2
-    0 < C ∧ 1 - 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H)))) ≤
-      P_joint.real { ω | ∀ hHat, ∀ hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat,
+    let G := { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat, ∀ hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat,
         ‖toLpX μX PZ hg₀ (hℋ_meas hHat hmin.1) (hℋ_bdd hHat hmin.1) - h₀‖ ^ 2 ≤
-          C * (δ_n ^ 2 / α ^ 2 + α ^ min β 2) }) := by
-  intro hg₀ hPZ_map h₀ P_joint K_G C_mle A₁ A₂ A₃ C
+          C * (δ_n ^ 2 / α ^ 2 + α ^ min β 2) }
+    0 < C ∧ 1 - 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H)))) ≤ P_joint.real G ∧
+      P_joint.real Gᶜ ≤ 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H))))) := by
+  intro hg₀ hPZ_map h₀ P_joint K_G C_mle A₁ A₂ A₃ C G
   have hCG : 0 < C_G := pos_of_isCondDensity_le_local PZ hg₀ (h𝒢 g₀ hg₀_mem).2
   have hPXZ_prob := isProbabilityMeasure_jointXZMeasure μX PZ hg₀; have hδ : 0 < δ_n := hcrit_G.1
-  refine ⟨by dsimp only [C]; positivity, ?_⟩
   let E := Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H))))
-  have hmle_prob := mle_hellinger_convergence_wellSpecified μX PZ hn hg₀_mem hC₀ hg₀_lb h𝒢
-    hsep_G hcrit_G ((log_bound_mono (le_max_left C_G C_H) hCG.le hδ).trans hnδ)
-  let E₁ : Set (Fin n → 𝒳 × 𝒵) :=
-    { ω₁ | condSqHellinger μX PZ g₀ (gHat ω₁) ≤ C_mle * δ_n ^ 2 }
-  have hE₁ : 1 - 2 * E ≤ (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁ :=
-    ((sub_le_sub_left (mul_le_mul_of_nonneg_left
-      (exp_tail_mono_forty (le_max_left C_G C_H) hCG.le) (by norm_num)) 1).trans hmle_prob).trans
-      (measureReal_mono (fun ω₁ hω₁ ↦ hω₁ (gHat ω₁) (hgHat_mle ω₁)) (measure_ne_top _ _))
-  have : IsProbabilityMeasure P_joint := by dsimp only [P_joint]; infer_instance
-  refine (sub_le_sub_left (show 2 * E + 4 * E ≤ 6 * E by linarith) 1).trans
-    (joint_rdiv_prob_of_stageOne (C_G := C_G) μX PZ hg₀ PXYZ hjoint hCY hCH hα hY_bdd hn hsep_H
-      hℋ_meas hℋ_bdd hhStar_mem hcrit_X (fun g hg ↦ (h𝒢 g hg).1) hcrit_Z
-      ((log_bound_mono (le_max_right C_G C_H) hCH.le hδ).trans hnδ) (by positivity : 0 ≤ 2 * E) hE₁
-      gHat (fun ω₁ _ ↦ (hgHat_mle ω₁).1)
-      (GoalPred := fun hHat hh ↦ ‖toLpX μX PZ hg₀ (hℋ_meas hHat hh) (hℋ_bdd hHat hh) - h₀‖ ^ 2 ≤
-        C * (δ_n ^ 2 / α ^ 2 + α ^ min β 2)) ?_)
-  intro ω₁ hω₁ hHat hhHat hstage2
-  have hCm_nn : 0 ≤ C_mle := by dsimp only [C_mle]; positivity
-  have hhell : Real.sqrt (condSqHellinger μX PZ g₀ (gHat ω₁)) ≤ Real.sqrt C_mle * δ_n :=
-    (Real.sqrt_le_sqrt hω₁).trans_eq (by rw [Real.sqrt_mul hCm_nn, Real.sqrt_sq hδ.le])
-  have hdet := mle_stageTwo_det_bound μX PZ hg₀ (h𝒢 _ (hgHat_mle ω₁).1).1 PXYZ hjoint hC₀ hCG.le
-    hg₀_lb (h𝒢 _ (hgHat_mle ω₁).1).2 hCY hCH hY_bdd hex hα hα1 hβ hsrc (hℋ_meas hHat hhHat)
-    (hℋ_meas hStar hhStar_mem) (hℋ_bdd hHat hhHat) (hℋ_bdd hStar hhStar_mem) hδ.le le_rfl hhell
-    (by rw [hhStar_eq]; simp) hstage2
-  dsimp only at hdet
-  rw [zero_div, add_zero, mul_pow, Real.sq_sqrt hCm_nn,
-    show δ_n ^ 2 + C_mle * δ_n ^ 2 = (1 + C_mle) * δ_n ^ 2 by ring, mul_div_assoc, ← mul_assoc]
-    at hdet
-  have hMq : 0 ≤ 2 * (3 * A₁ ^ 2 + 2 * A₂ + 3 * A₃ ^ 2 + 4) * (1 + C_mle) := by
-    dsimp only [A₁, A₂, A₃, K_G]; positivity
-  exact hdet.trans ((add_le_add
-    (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (mul_nonneg zero_le_two (sq_nonneg ‖w₀‖)))
-      (by positivity : 0 ≤ δ_n ^ 2 / α ^ 2))
-    (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left hMq)
-      (Real.rpow_nonneg hα.le (min β 2)))).trans_eq (by dsimp only [C, A₁, A₂, A₃, K_G]; ring))
+  obtain ⟨E₁, hE₁_m, hE₁_c, hE₁_sub⟩ := mle_wellSpecified_good_subset μX PZ hn hg₀_mem hC₀ hg₀_lb
+    h𝒢 hsep_G hcrit_G ((log_bound_mono (le_max_left C_G C_H) hCG.le hδ).trans hnδ)
+  have hE₁_c' : (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁ᶜ ≤ 2 * E :=
+    hE₁_c.trans (mul_le_mul_of_nonneg_left (exp_tail_mono_forty (le_max_left C_G C_H) hCG.le)
+      (by norm_num))
+  have ⟨hge, hle⟩ := joint_rdiv_prob_of_stageOne (C_G := C_G) μX PZ hg₀ PXYZ hjoint hCY hCH hα
+    hY_bdd hn hsep_H hℋ_meas hℋ_bdd hhStar_mem hcrit_X (fun g hg ↦ (h𝒢 g hg).1) hcrit_Z
+    ((log_bound_mono (le_max_right C_G C_H) hCH.le hδ).trans hnδ) hE₁_m hE₁_c' gHat hgHat_meas
+    (fun ω₁ ↦ (hgHat_mle ω₁).1)
+    (GoalPred := fun hHat hh ↦ ‖toLpX μX PZ hg₀ (hℋ_meas hHat hh) (hℋ_bdd hHat hh) - h₀‖ ^ 2 ≤
+      C * (δ_n ^ 2 / α ^ 2 + α ^ min β 2))
+    fun ω₁ hω₁ hHat hhHat hstage2 ↦ by
+      have hCm_nn : 0 ≤ C_mle := by dsimp only [C_mle]; positivity
+      have hhell : Real.sqrt (condSqHellinger μX PZ g₀ (gHat ω₁)) ≤ Real.sqrt C_mle * δ_n :=
+        (Real.sqrt_le_sqrt (hE₁_sub hω₁ (gHat ω₁) (hgHat_mle ω₁))).trans_eq
+          (by rw [Real.sqrt_mul hCm_nn, Real.sqrt_sq hδ.le])
+      have hdet := mle_stageTwo_det_bound μX PZ hg₀ (h𝒢 _ (hgHat_mle ω₁).1).1 PXYZ hjoint hC₀
+        hCG.le hg₀_lb (h𝒢 _ (hgHat_mle ω₁).1).2 hCY hCH hY_bdd hex hα hα1 hβ hsrc
+        (hℋ_meas hHat hhHat) (hℋ_meas hStar hhStar_mem) (hℋ_bdd hHat hhHat)
+        (hℋ_bdd hStar hhStar_mem) hδ.le le_rfl hhell (by rw [hhStar_eq]; simp) hstage2
+      dsimp only at hdet
+      rw [zero_div, add_zero, mul_pow, Real.sq_sqrt hCm_nn,
+        show δ_n ^ 2 + C_mle * δ_n ^ 2 = (1 + C_mle) * δ_n ^ 2 by ring, mul_div_assoc, ← mul_assoc]
+        at hdet
+      have hMq : 0 ≤ 2 * (3 * A₁ ^ 2 + 2 * A₂ + 3 * A₃ ^ 2 + 4) * (1 + C_mle) := by
+        dsimp only [A₁, A₂, A₃, K_G]; positivity
+      exact hdet.trans ((add_le_add (mul_le_mul_of_nonneg_right
+          (le_add_of_nonneg_right (mul_nonneg zero_le_two (sq_nonneg ‖w₀‖))) (by positivity))
+        (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left hMq) (Real.rpow_nonneg hα.le (min β 2))))
+        |>.trans_eq (by dsimp only [C, A₁, A₂, A₃, K_G]; ring))
+  exact ⟨by dsimp only [C]; positivity, by linarith, by linarith⟩
 
 /-- Tuned corollary of `rdiv_mle_wellSpecified_rate` balancing variance `δ_n ^ 2 / α ^ 2` and
 regularization bias `α ^ min β 2` via `α = δ_n ^ (2 / (2 + min β 2))` for `0 < δ_n ≤ 1`. -/
@@ -963,6 +934,7 @@ theorem rdiv_mle_wellSpecified_tuned_rate (μX : Measure 𝒳) (PZ : Measure �
             (leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
               (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint) hCY hY_bdd hex) 1)
     (gHat : (Fin n → 𝒳 × 𝒵) → 𝒳 → 𝒵 → ℝ)
+    (hgHat_meas : Measurable (fun p : (Fin n → 𝒳 × 𝒵) × 𝒳 × 𝒵 ↦ gHat p.1 p.2.1 p.2.2))
     (hgHat_mle : ∀ ω₁, IsConditionalMLE ω₁ 𝒢 (gHat ω₁)) :
     (let hg₀ := (h𝒢 g₀ hg₀_mem).1
     let hPZ_map := map_projZ_eq_of_map_projXZ μX PZ hg₀ PXYZ hjoint
@@ -974,11 +946,13 @@ theorem rdiv_mle_wellSpecified_tuned_rate (μX : Measure 𝒳) (PZ : Measure �
     let A₃ := (2 * C_Y + 4 * C_H) * (K_G + 1) + 4 * C_H * K_G
     let C := 2 * (3 * A₁ ^ 2 + 2 * A₂ + 3 * A₃ ^ 2 + 4) * (1 + C_mle) + 2 * ‖w₀‖ ^ 2
     let α := δ_n ^ (2 / (2 + min β 2))
-    0 < C ∧ 1 - 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H)))) ≤
-      P_joint.real { ω | ∀ hHat, ∀ hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat,
+    let G := { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat, ∀ hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat,
         ‖toLpX μX PZ hg₀ (hℋ_meas hHat hmin.1) (hℋ_bdd hHat hmin.1) - h₀‖ ^ 2 ≤
-          2 * C * δ_n ^ (2 * min β 2 / (2 + min β 2)) }) := by
-  intro hg₀ hPZ_map h₀ P_joint K_G C_mle A₁ A₂ A₃ C α
+          2 * C * δ_n ^ (2 * min β 2 / (2 + min β 2)) }
+    0 < C ∧ 1 - 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H)))) ≤ P_joint.real G ∧
+      P_joint.real Gᶜ ≤ 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H))))) := by
+  intro hg₀ hPZ_map h₀ P_joint K_G C_mle A₁ A₂ A₃ C α G
   have hPXZ_prob := isProbabilityMeasure_jointXZMeasure μX PZ hg₀
   have : IsProbabilityMeasure P_joint := by dsimp only [P_joint]; infer_instance
   have hδ : 0 < δ_n := hcrit_G.1; have hb_nn := le_min hβ (by norm_num : (0 : ℝ) ≤ 2)
@@ -986,14 +960,18 @@ theorem rdiv_mle_wellSpecified_tuned_rate (μX : Measure 𝒳) (PZ : Measure �
   have hα : 0 < α := Real.rpow_pos_of_pos hδ _
   have hα1 : α ≤ 1 := Real.rpow_le_one hδ.le hδ1 (by positivity)
   obtain ⟨hStar, hhStar_mem, _, _, hhStar_eq⟩ := hrealize α hα hα1
-  obtain ⟨hC_pos, hrate⟩ := rdiv_mle_wellSpecified_rate μX PZ PXYZ hjoint hn hg₀_mem hC₀ hg₀_lb h𝒢
-    hCY hY_bdd hex hα hα1 hβ hsrc hCH hℋ_meas hℋ_bdd hhStar_mem hhStar_eq hsep_G hsep_H
-    hcrit_G hcrit_X hcrit_Z hnδ gHat hgHat_mle
-  refine ⟨hC_pos, hrate.trans
-    (measureReal_mono (fun ω hω hHat hmin ↦ ?_) (measure_ne_top P_joint _))⟩
-  have h1 := hω hHat hmin
-  have hid := tuned_exp_identity hδ one_pos (b := min β 2) hden
-  rw [div_one, Real.rpow_one, one_mul] at hid; rw [hid] at h1; exact h1.trans_eq (by ring)
+  obtain ⟨hC_pos, hge, hle⟩ := rdiv_mle_wellSpecified_rate μX PZ PXYZ hjoint hn hg₀_mem hC₀ hg₀_lb
+    h𝒢 hCY hY_bdd hex hα hα1 hβ hsrc hCH hℋ_meas hℋ_bdd hhStar_mem hhStar_eq hsep_G hsep_H
+    hcrit_G hcrit_X hcrit_Z hnδ gHat hgHat_meas hgHat_mle
+  have hsub : { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat (hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat),
+        ‖toLpX μX PZ hg₀ (hℋ_meas hHat hmin.1) (hℋ_bdd hHat hmin.1) - h₀‖ ^ 2 ≤
+          C * (δ_n ^ 2 / α ^ 2 + α ^ min β 2) } ⊆ G := fun ω hω hHat hmin ↦ by
+    have h1 := hω hHat hmin
+    have hid := tuned_exp_identity hδ one_pos (b := min β 2) hden
+    rw [div_one, Real.rpow_one, one_mul] at hid; rw [hid] at h1; exact h1.trans_eq (by ring)
+  exact ⟨hC_pos, hge.trans (measureReal_mono hsub (measure_ne_top P_joint _)),
+    (measureReal_mono (compl_subset_compl.mpr hsub) (measure_ne_top P_joint _)).trans hle⟩
 end WellSpecifiedMLE
 
 /-! ### 2. Misspecified Non-Iterative RDIV with Conditional MLE -/
@@ -1034,6 +1012,7 @@ theorem rdiv_mle_misspecified_rate (μX : Measure 𝒳) (PZ : Measure 𝒵)
     (hcrit_Z : ∀ g ∈ 𝒢, IsCriticalRadius PZ n (condExpFn μX g '' ℋ) δ_n)
     (hnδ : 2 * Real.log (2 + max C_G C_H / δ_n) ≤ (n : ℝ) * δ_n ^ 2)
     (gHat : (Fin n → 𝒳 × 𝒵) → 𝒳 → 𝒵 → ℝ)
+    (hgHat_meas : Measurable (fun p : (Fin n → 𝒳 × 𝒵) × 𝒳 × 𝒵 ↦ gHat p.1 p.2.1 p.2.2))
     (hgHat_mle : ∀ ω₁, IsConditionalMLE ω₁ 𝒢 (gHat ω₁)) :
     (let hPZ_map := map_projZ_eq_of_map_projXZ μX PZ hg₀ PXYZ hjoint
     let h₀ := leastNormNPIV μX PZ g₀ hg₀ PXYZ hPZ_map hCY hY_bdd hex
@@ -1045,43 +1024,42 @@ theorem rdiv_mle_misspecified_rate (μX : Measure 𝒳) (PZ : Measure 𝒵)
     let A₃ := (2 * C_Y + 4 * C_H) * (K_G + 1) + 4 * C_H * K_G
     let M_quad := 2 * (3 * A₁ ^ 2 + 2 * A₂ + 3 * A₃ ^ 2 + 4)
     let C := M_quad * (5 + C_miss) + (4 * M_quad + 2) * ‖w₀‖ ^ 2 + 1
-    0 < C ∧ 1 - 7 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H)))) ≤
-      P_joint.real { ω | ∀ hHat, ∀ hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat,
+    let G := { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat, ∀ hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat,
         ‖toLpX μX PZ hg₀ (hℋ_meas hHat hmin.1) (hℋ_bdd hHat hmin.1) - h₀‖ ^ 2 ≤
-          C * (δ_n ^ 2 / α ^ 2 + α ^ (min (β + 1) 2 - 1) + ε_H ^ 2 / α + ε_G / α ^ 2) }) := by
-  intro hPZ_map h₀ P_joint K_G C_miss A₁ A₂ A₃ M_quad C
+          C * (δ_n ^ 2 / α ^ 2 + α ^ (min (β + 1) 2 - 1) + ε_H ^ 2 / α + ε_G / α ^ 2) }
+    0 < C ∧ 1 - 7 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H)))) ≤ P_joint.real G ∧
+      P_joint.real Gᶜ ≤ 7 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H))))) := by
+  intro hPZ_map h₀ P_joint K_G C_miss A₁ A₂ A₃ M_quad C G
   have hCG : 0 < C_G := pos_of_isCondDensity_le_local PZ hg₀ hg₀_ub
   have hPXZ_prob := isProbabilityMeasure_jointXZMeasure μX PZ hg₀; have hδ : 0 < δ_n := hcrit_G.1
-  refine ⟨by dsimp only [C]; positivity, ?_⟩
   let E := Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H))))
-  have hmle_prob := mle_hellinger_convergence_misspecified μX PZ hn hg₀ hC₀ hg₀_lb hg₀_ub h𝒢
-    hgD_mem hgD_lb hεG hkl hsep_G hcrit_G
+  obtain ⟨E₁, hE₁_m, hE₁_c, hE₁_sub⟩ := mle_misspecified_good_subset μX PZ hn hg₀ hC₀ hg₀_lb hg₀_ub
+    h𝒢 hgD_mem hgD_lb hεG hkl hsep_G hcrit_G
     ((log_bound_mono (le_max_left C_G C_H) hCG.le hδ).trans hnδ)
-  let E₁ : Set (Fin n → 𝒳 × 𝒵) :=
-    { ω₁ | condSqHellinger μX PZ g₀ (gHat ω₁) ≤ C_miss * (δ_n ^ 2 + ε_G) }
-  have hE₁ : 1 - 3 * E ≤ (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁ :=
-    ((sub_le_sub_left (mul_le_mul_of_nonneg_left
-      (exp_tail_mono_forty (le_max_left C_G C_H) hCG.le) (by norm_num)) 1).trans hmle_prob).trans
-      (measureReal_mono (fun ω₁ hω₁ ↦ hω₁ (gHat ω₁) (hgHat_mle ω₁)) (measure_ne_top _ _))
+  have hE₁_c' : (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁ᶜ ≤ 3 * E :=
+    hE₁_c.trans (mul_le_mul_of_nonneg_left (exp_tail_mono_forty (le_max_left C_G C_H) hCG.le)
+      (by norm_num))
   have href_risk := popTikhonovRisk_approx_sub_unconstrained_le μX PZ hg₀ hα hα1 hβ hsrc happrox
-  have : IsProbabilityMeasure P_joint := by dsimp only [P_joint]; infer_instance
-  refine (sub_le_sub_left (show 3 * E + 4 * E ≤ 7 * E by linarith) 1).trans
-    (joint_rdiv_prob_of_stageOne (C_G := C_G) μX PZ hg₀ PXYZ hjoint hCY hCH hα hY_bdd hn hsep_H
-      hℋ_meas hℋ_bdd hhD_mem hcrit_X (fun g hg ↦ (h𝒢 g hg).1) hcrit_Z
-      ((log_bound_mono (le_max_right C_G C_H) hCH.le hδ).trans hnδ) (by positivity : 0 ≤ 3 * E) hE₁
-      gHat (fun ω₁ _ ↦ (hgHat_mle ω₁).1)
-      (GoalPred := fun hHat hh ↦ ‖toLpX μX PZ hg₀ (hℋ_meas hHat hh) (hℋ_bdd hHat hh) - h₀‖ ^ 2 ≤
-        C * (δ_n ^ 2 / α ^ 2 + α ^ (min (β + 1) 2 - 1) + ε_H ^ 2 / α + ε_G / α ^ 2)) ?_)
-  intro ω₁ hω₁ hHat hhHat hstage2
-  have hCm_nn : 0 ≤ C_miss := by dsimp only [C_miss]; positivity
-  have hdet := mle_stageTwo_det_bound μX PZ hg₀ (h𝒢 _ (hgHat_mle ω₁).1).1 PXYZ hjoint hC₀ hCG.le
-    hg₀_lb (h𝒢 _ (hgHat_mle ω₁).1).2 hCY hCH hY_bdd hex hα hα1 hβ hsrc (hℋ_meas hHat hhHat)
-    (hℋ_meas hDagger hhD_mem) (hℋ_bdd hHat hhHat) (hℋ_bdd hDagger hhD_mem)
-    hδ.le (by positivity) ((Real.sqrt_le_sqrt hω₁).trans_eq (Real.sqrt_mul hCm_nn _))
-    href_risk hstage2
-  rw [mul_pow, Real.sq_sqrt hCm_nn, Real.sq_sqrt (by positivity)] at hdet
-  exact mle_misspec_alg_bound hα hα1 hεG (by dsimp only [M_quad]; positivity) hCm_nn
-    (sq_nonneg ‖w₀‖) hdet
+  have ⟨hge, hle⟩ := joint_rdiv_prob_of_stageOne (C_G := C_G) μX PZ hg₀ PXYZ hjoint hCY hCH hα
+    hY_bdd hn hsep_H hℋ_meas hℋ_bdd hhD_mem hcrit_X (fun g hg ↦ (h𝒢 g hg).1) hcrit_Z
+    ((log_bound_mono (le_max_right C_G C_H) hCH.le hδ).trans hnδ) hE₁_m hE₁_c' gHat hgHat_meas
+    (fun ω₁ ↦ (hgHat_mle ω₁).1)
+    (GoalPred := fun hHat hh ↦ ‖toLpX μX PZ hg₀ (hℋ_meas hHat hh) (hℋ_bdd hHat hh) - h₀‖ ^ 2 ≤
+      C * (δ_n ^ 2 / α ^ 2 + α ^ (min (β + 1) 2 - 1) + ε_H ^ 2 / α + ε_G / α ^ 2))
+    fun ω₁ hω₁ hHat hhHat hstage2 ↦ by
+      have hCm_nn : 0 ≤ C_miss := by dsimp only [C_miss]; positivity
+      have hdet := mle_stageTwo_det_bound μX PZ hg₀ (h𝒢 _ (hgHat_mle ω₁).1).1 PXYZ hjoint hC₀
+        hCG.le hg₀_lb (h𝒢 _ (hgHat_mle ω₁).1).2 hCY hCH hY_bdd hex hα hα1 hβ hsrc
+        (hℋ_meas hHat hhHat) (hℋ_meas hDagger hhD_mem) (hℋ_bdd hHat hhHat)
+        (hℋ_bdd hDagger hhD_mem) hδ.le (by positivity)
+        ((Real.sqrt_le_sqrt (hE₁_sub hω₁ (gHat ω₁) (hgHat_mle ω₁))).trans_eq
+          (Real.sqrt_mul hCm_nn _))
+        href_risk hstage2
+      rw [mul_pow, Real.sq_sqrt hCm_nn, Real.sq_sqrt (by positivity)] at hdet
+      exact mle_misspec_alg_bound hα hα1 hεG (by dsimp only [M_quad]; positivity) hCm_nn
+        (sq_nonneg ‖w₀‖) hdet
+  exact ⟨by dsimp only [C]; positivity, by linarith, by linarith⟩
 end MisspecifiedMLE
 
 /-! ### 3. Well-Specified Non-Iterative RDIV with Conditional $\chi^2$-MLE -/
@@ -1122,6 +1100,7 @@ theorem rdiv_chi2MLE_wellSpecified_rate (μX : Measure 𝒳) (PZ : Measure 𝒵)
     (hcrit_Z : ∀ g ∈ 𝒢, IsCriticalRadius PZ n (condExpFn μX g '' ℋ) δ_n)
     (hnδ : 2 * Real.log (2 + C_H / δ_n) ≤ (n : ℝ) * δ_n ^ 2)
     (gHat : (Fin n → 𝒳 × 𝒵) → 𝒳 → 𝒵 → ℝ)
+    (hgHat_meas : Measurable (fun p : (Fin n → 𝒳 × 𝒵) × 𝒳 × 𝒵 ↦ gHat p.1 p.2.1 p.2.2))
     (hgHat_chi2 : ∀ ω₁, IsChi2MLE μX ω₁ 𝒢 (gHat ω₁)) :
     (let hg₀ := (h𝒢 g₀ hg₀_mem).1
     let hPZ_map := map_projZ_eq_of_map_projXZ μX PZ hg₀ PXYZ hjoint
@@ -1132,48 +1111,44 @@ theorem rdiv_chi2MLE_wellSpecified_rate (μX : Measure 𝒳) (PZ : Measure 𝒵)
     let A₃ := 2 * C_H; let K_ub := 2 * C_Y + 4 * C_H + 64 * (C_Y + C_H) + 2 * C_H * Real.sqrt C_chi2
     let C := 18 * ((5 / 2 * A₁ ^ 2 + A₁ + 5 / 2 * A₃ ^ 2 + 2 + 2 * K_ub ^ 2) * (1 + C_chi2)) +
       2 * ‖w₀‖ ^ 2
-    0 < C ∧ 1 - 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H)))) ≤
-      P_joint.real { ω | ∀ hHat, ∀ hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat,
+    let G := { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat, ∀ hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat,
         ‖toLpX μX PZ hg₀ (hℋ_meas hHat hmin.1) (hℋ_bdd hHat hmin.1) - h₀‖ ^ 2 ≤
-          C * ((δ_n ^ 2 / α ^ 2) ^ (1 / (2 - γ)) + α ^ min β 2) }) := by
-  intro hg₀ hPZ_map h₀ P_joint C_chi2 A₁ A₃ K_ub C
+          C * ((δ_n ^ 2 / α ^ 2) ^ (1 / (2 - γ)) + α ^ min β 2) }
+    0 < C ∧ 1 - 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H)))) ≤ P_joint.real G ∧
+      P_joint.real Gᶜ ≤ 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H))))) := by
+  intro hg₀ hPZ_map h₀ P_joint C_chi2 A₁ A₃ K_ub C G
   have hCG : 0 < C_G := pos_of_isCondDensity_le_local PZ hg₀ (h𝒢 g₀ hg₀_mem).2
   have hPXZ_prob := isProbabilityMeasure_jointXZMeasure μX PZ hg₀; have hδ : 0 < δ_n := hcrit_G.1
   have hδ1 := hδα.trans hα1; have hCc_nn : 0 ≤ C_chi2 := mul_nonneg measureReal_nonneg (by linarith)
-  refine ⟨by dsimp only [C]; positivity, ?_⟩
   let E := Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H))))
-  have hchi2_prob := chi2MLE_l1_sq_convergence (ε_G := 0) μX PZ hn hg₀ (h𝒢 g₀ hg₀_mem).2 h𝒢 hg₀_mem
-    (by simp [condL2DensitySq_def]) hsep_G hcrit_G hcrit_sq
-  let E₁ : Set (Fin n → 𝒳 × 𝒵) :=
-    { ω₁ | condL1DensitySq μX PZ g₀ (gHat ω₁) ≤ C_chi2 * δ_n ^ 2 }
-  have hE₁ : 1 - 2 * E ≤ (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁ :=
-    ((sub_le_sub_left (mul_le_mul_of_nonneg_left
-      (exp_tail_chi2_le_forty hCG.le (le_max_left C_G C_H)) (by norm_num)) 1).trans
-      hchi2_prob).trans (measureReal_mono (fun ω₁ hω₁ ↦
-        (hω₁ (gHat ω₁) (hgHat_chi2 ω₁)).trans_eq (by dsimp only [C_chi2]; ring))
-      (measure_ne_top _ _))
-  have : IsProbabilityMeasure P_joint := by dsimp only [P_joint]; infer_instance
-  refine (sub_le_sub_left (show 2 * E + 4 * E ≤ 6 * E by linarith) 1).trans
-    (joint_rdiv_prob_of_stageOne (C_G := C_G) μX PZ hg₀ PXYZ hjoint hCY hCH hα hY_bdd hn hsep_H
-      hℋ_meas hℋ_bdd hhStar_mem hcrit_X (fun g hg ↦ (h𝒢 g hg).1) hcrit_Z hnδ
-      (by positivity : 0 ≤ 2 * E) hE₁ gHat (fun ω₁ _ ↦ (hgHat_chi2 ω₁).1)
-      (GoalPred := fun hHat hh ↦ ‖toLpX μX PZ hg₀ (hℋ_meas hHat hh) (hℋ_bdd hHat hh) - h₀‖ ^ 2 ≤
-        C * ((δ_n ^ 2 / α ^ 2) ^ (1 / (2 - γ)) + α ^ min β 2)) ?_)
-  intro ω₁ hω₁ hHat hhHat hstage2
-  have hl1 : Real.sqrt (condL1DensitySq μX PZ g₀ (gHat ω₁)) ≤ Real.sqrt C_chi2 * δ_n :=
-    (Real.sqrt_le_sqrt hω₁).trans_eq (by rw [Real.sqrt_mul hCc_nn, Real.sqrt_sq hδ.le])
-  have hdet := chi2_stageTwo_det_bound μX PZ hg₀ (h𝒢 _ (hgHat_chi2 ω₁).1).1 (h𝒢 g₀ hg₀_mem).2
-    (h𝒢 _ (hgHat_chi2 ω₁).1).2 PXYZ hjoint hCY hCH hY_bdd hex hα hα1 hβ hγ0 hγ1 hsrc hsmooth
-    hhHat hhStar_mem (hℋ_meas hHat hhHat) (hℋ_meas hStar hhStar_mem)
-    (hℋ_bdd hHat hhHat) (hℋ_bdd hStar hhStar_mem) hδ.le (by positivity) le_rfl hl1
-    (by rw [hhStar_eq]; simp) hstage2
-  have hK_le : 2 * C_Y + 4 * C_H + 64 * (C_Y + C_H) * δ_n +
-      2 * C_H * (Real.sqrt C_chi2 * δ_n) ≤ K_ub := by
-    dsimp only [K_ub]
-    linarith [mul_le_mul_of_nonneg_left hδ1 (by positivity : 0 ≤ 64 * (C_Y + C_H)),
-      mul_le_mul_of_nonneg_left hδ1 (by positivity : 0 ≤ 2 * C_H * Real.sqrt C_chi2)]
-  exact chi2_wellSpec_alg_bound hα hδ hδα hγ1 hCc_nn (by dsimp only [A₁, A₃]; positivity)
-    (by positivity) hK_le (sq_nonneg ‖w₀‖) hdet
+  obtain ⟨E₁, hE₁_m, hE₁_c, hE₁_sub⟩ := chi2MLE_l1_sq_good_subset (ε_G := 0) μX PZ hn hg₀
+    (h𝒢 g₀ hg₀_mem).2 h𝒢 hg₀_mem (by simp [condL2DensitySq_def]) hsep_G hcrit_G hcrit_sq
+  have hE₁_c' : (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁ᶜ ≤ 2 * E :=
+    hE₁_c.trans (mul_le_mul_of_nonneg_left (exp_tail_chi2_le_forty hCG.le (le_max_left C_G C_H))
+      (by norm_num))
+  have ⟨hge, hle⟩ := joint_rdiv_prob_of_stageOne (C_G := C_G) μX PZ hg₀ PXYZ hjoint hCY hCH hα
+    hY_bdd hn hsep_H hℋ_meas hℋ_bdd hhStar_mem hcrit_X (fun g hg ↦ (h𝒢 g hg).1) hcrit_Z hnδ
+    hE₁_m hE₁_c' gHat hgHat_meas (fun ω₁ ↦ (hgHat_chi2 ω₁).1)
+    (GoalPred := fun hHat hh ↦ ‖toLpX μX PZ hg₀ (hℋ_meas hHat hh) (hℋ_bdd hHat hh) - h₀‖ ^ 2 ≤
+      C * ((δ_n ^ 2 / α ^ 2) ^ (1 / (2 - γ)) + α ^ min β 2))
+    fun ω₁ hω₁ hHat hhHat hstage2 ↦ by
+      have hl1 : Real.sqrt (condL1DensitySq μX PZ g₀ (gHat ω₁)) ≤ Real.sqrt C_chi2 * δ_n :=
+        (Real.sqrt_le_sqrt (hE₁_sub hω₁ (gHat ω₁) (hgHat_chi2 ω₁))).trans_eq
+          (by rw [add_zero, Real.sqrt_mul hCc_nn, Real.sqrt_sq hδ.le])
+      have hdet := chi2_stageTwo_det_bound μX PZ hg₀ (h𝒢 _ (hgHat_chi2 ω₁).1).1 (h𝒢 g₀ hg₀_mem).2
+        (h𝒢 _ (hgHat_chi2 ω₁).1).2 PXYZ hjoint hCY hCH hY_bdd hex hα hα1 hβ hγ0 hγ1 hsrc hsmooth
+        hhHat hhStar_mem (hℋ_meas hHat hhHat) (hℋ_meas hStar hhStar_mem)
+        (hℋ_bdd hHat hhHat) (hℋ_bdd hStar hhStar_mem) hδ.le (by positivity) le_rfl hl1
+        (by rw [hhStar_eq]; simp) hstage2
+      have hK_le : 2 * C_Y + 4 * C_H + 64 * (C_Y + C_H) * δ_n +
+          2 * C_H * (Real.sqrt C_chi2 * δ_n) ≤ K_ub := by
+        dsimp only [K_ub]
+        linarith [mul_le_mul_of_nonneg_left hδ1 (by positivity : 0 ≤ 64 * (C_Y + C_H)),
+          mul_le_mul_of_nonneg_left hδ1 (by positivity : 0 ≤ 2 * C_H * Real.sqrt C_chi2)]
+      exact chi2_wellSpec_alg_bound hα hδ hδα hγ1 hCc_nn (by dsimp only [A₁, A₃]; positivity)
+        (by positivity) hK_le (sq_nonneg ‖w₀‖) hdet
+  exact ⟨by dsimp only [C]; positivity, by linarith, by linarith⟩
 
 /-- Tuned corollary of `rdiv_chi2MLE_wellSpecified_rate` balancing
 `(δ_n ^ 2 / α ^ 2) ^ (1 / (2 - γ))` and regularization bias `α ^ min β 2` via
@@ -1208,6 +1183,7 @@ theorem rdiv_chi2MLE_wellSpecified_tuned_rate (μX : Measure 𝒳) (PZ : Measure
             (leastNormNPIV μX PZ g₀ (h𝒢 g₀ hg₀_mem).1 PXYZ
               (map_projZ_eq_of_map_projXZ μX PZ (h𝒢 g₀ hg₀_mem).1 PXYZ hjoint) hCY hY_bdd hex) 1)
     (gHat : (Fin n → 𝒳 × 𝒵) → 𝒳 → 𝒵 → ℝ)
+    (hgHat_meas : Measurable (fun p : (Fin n → 𝒳 × 𝒵) × 𝒳 × 𝒵 ↦ gHat p.1 p.2.1 p.2.2))
     (hgHat_chi2 : ∀ ω₁, IsChi2MLE μX ω₁ 𝒢 (gHat ω₁)) :
     (let hg₀ := (h𝒢 g₀ hg₀_mem).1
     let hPZ_map := map_projZ_eq_of_map_projXZ μX PZ hg₀ PXYZ hjoint
@@ -1219,11 +1195,13 @@ theorem rdiv_chi2MLE_wellSpecified_tuned_rate (μX : Measure 𝒳) (PZ : Measure
     let C := 18 * ((5 / 2 * A₁ ^ 2 + A₁ + 5 / 2 * A₃ ^ 2 + 2 + 2 * K_ub ^ 2) * (1 + C_chi2)) +
       2 * ‖w₀‖ ^ 2
     let α := δ_n ^ (2 / (2 + (2 - γ) * min β 2))
-    0 < C ∧ 1 - 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H)))) ≤
-      P_joint.real { ω | ∀ hHat, ∀ hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat,
+    let G := { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat, ∀ hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat,
         ‖toLpX μX PZ hg₀ (hℋ_meas hHat hmin.1) (hℋ_bdd hHat hmin.1) - h₀‖ ^ 2 ≤
-          2 * C * δ_n ^ (2 * min β 2 / (2 + (2 - γ) * min β 2)) }) := by
-  intro hg₀ hPZ_map h₀ P_joint C_chi2 A₁ A₃ K_ub C α
+          2 * C * δ_n ^ (2 * min β 2 / (2 + (2 - γ) * min β 2)) }
+    0 < C ∧ 1 - 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H)))) ≤ P_joint.real G ∧
+      P_joint.real Gᶜ ≤ 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H))))) := by
+  intro hg₀ hPZ_map h₀ P_joint C_chi2 A₁ A₃ K_ub C α G
   have hPXZ_prob := isProbabilityMeasure_jointXZMeasure μX PZ hg₀
   have : IsProbabilityMeasure P_joint := by dsimp only [P_joint]; infer_instance
   have hδ : 0 < δ_n := hcrit_G.1; have h2γ : 0 < 2 - γ := by linarith
@@ -1235,12 +1213,17 @@ theorem rdiv_chi2MLE_wellSpecified_tuned_rate (μX : Measure 𝒳) (PZ : Measure
     conv_lhs => rw [← Real.rpow_one δ_n]
     exact Real.rpow_le_rpow_of_exponent_ge hδ hδ1 ((div_le_one hden).mpr (by nlinarith))
   obtain ⟨hStar, hhStar_mem, _, _, hhStar_eq⟩ := hrealize α hα hα1
-  obtain ⟨hC_pos, hrate⟩ := rdiv_chi2MLE_wellSpecified_rate μX PZ PXYZ hjoint hn hg₀_mem h𝒢
+  obtain ⟨hC_pos, hge, hle⟩ := rdiv_chi2MLE_wellSpecified_rate μX PZ PXYZ hjoint hn hg₀_mem h𝒢
     hCY hY_bdd hex hα hα1 hδα hβ hγ0 hγ1 hsrc hCH hsmooth hℋ_meas hℋ_bdd hhStar_mem hhStar_eq
-    hsep_G hsep_H hcrit_G hcrit_sq hcrit_X hcrit_Z hnδ gHat hgHat_chi2
-  refine ⟨hC_pos, hrate.trans (measureReal_mono (fun ω hω hHat hmin ↦
-    (hω hHat hmin).trans_eq
-      (by rw [tuned_exp_identity hδ h2γ (b := min β 2) hden]; ring)) (measure_ne_top P_joint _))⟩
+    hsep_G hsep_H hcrit_G hcrit_sq hcrit_X hcrit_Z hnδ gHat hgHat_meas hgHat_chi2
+  have hsub : { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat (hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat),
+        ‖toLpX μX PZ hg₀ (hℋ_meas hHat hmin.1) (hℋ_bdd hHat hmin.1) - h₀‖ ^ 2 ≤
+          C * ((δ_n ^ 2 / α ^ 2) ^ (1 / (2 - γ)) + α ^ min β 2) } ⊆ G :=
+    fun ω hω hHat hmin ↦
+      (hω hHat hmin).trans_eq (by rw [tuned_exp_identity hδ h2γ (b := min β 2) hden]; ring)
+  exact ⟨hC_pos, hge.trans (measureReal_mono hsub (measure_ne_top P_joint _)),
+    (measureReal_mono (compl_subset_compl.mpr hsub) (measure_ne_top P_joint _)).trans hle⟩
 end WellSpecifiedChi2MLE
 
 /-! ### 4. Misspecified Non-Iterative RDIV with Conditional $\chi^2$-MLE -/
@@ -1281,6 +1264,7 @@ theorem rdiv_chi2MLE_misspecified_rate (μX : Measure 𝒳) (PZ : Measure 𝒵)
     (hcrit_Z : ∀ g ∈ 𝒢, IsCriticalRadius PZ n (condExpFn μX g '' ℋ) δ_n)
     (hnδ : 2 * Real.log (2 + C_H / δ_n) ≤ (n : ℝ) * δ_n ^ 2)
     (gHat : (Fin n → 𝒳 × 𝒵) → 𝒳 → 𝒵 → ℝ)
+    (hgHat_meas : Measurable (fun p : (Fin n → 𝒳 × 𝒵) × 𝒳 × 𝒵 ↦ gHat p.1 p.2.1 p.2.2))
     (hgHat_chi2 : ∀ ω₁, IsChi2MLE μX ω₁ 𝒢 (gHat ω₁)) :
     (let hPZ_map := map_projZ_eq_of_map_projXZ μX PZ hg₀ PXYZ hjoint
     let h₀ := leastNormNPIV μX PZ g₀ hg₀ PXYZ hPZ_map hCY hY_bdd hex
@@ -1292,44 +1276,41 @@ theorem rdiv_chi2MLE_misspecified_rate (μX : Measure 𝒳) (PZ : Measure 𝒵)
     let M₁ := 18 * ((5 / 2 * A₁ ^ 2 + A₁ + 5 / 2 * A₃ ^ 2) * (1 + C_chi2))
     let M₂ := 18 * ((2 + 2 * K_sq) * (1 + C_chi2))
     let C := M₁ + M₂ + 216 + (216 + 2) * ‖w₀‖ ^ 2 + 1
-    0 < C ∧ 1 - 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H)))) ≤
-      P_joint.real { ω | ∀ hHat, ∀ hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat,
+    let G := { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat, ∀ hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat,
         ‖toLpX μX PZ hg₀ (hℋ_meas hHat hmin.1) (hℋ_bdd hHat hmin.1) - h₀‖ ^ 2 ≤
           C * (((δ_n ^ 2 + ε_G) / α ^ 2) ^ (1 / (2 - γ)) + (δ_n ^ 2 + ε_G) / α ^ 2 +
-            α ^ (min (β + 1) 2 - 1) + ε_H ^ 2 / α) }) := by
-  intro hPZ_map h₀ P_joint C_chi2 A₁ A₃ B₄ K_sq M₁ M₂ C
+            α ^ (min (β + 1) 2 - 1) + ε_H ^ 2 / α) }
+    0 < C ∧ 1 - 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H)))) ≤ P_joint.real G ∧
+      P_joint.real Gᶜ ≤ 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H))))) := by
+  intro hPZ_map h₀ P_joint C_chi2 A₁ A₃ B₄ K_sq M₁ M₂ C G
   have hCG : 0 < C_G := pos_of_isCondDensity_le_local PZ hg₀ hg₀_ub
   have hPXZ_prob := isProbabilityMeasure_jointXZMeasure μX PZ hg₀; have hδ : 0 < δ_n := hcrit_G.1
   have hεG : 0 ≤ ε_G := (condL2DensitySq_nonneg μX PZ g₀ gDagger).trans hmiss
   have hCc_nn : 0 ≤ C_chi2 := mul_nonneg measureReal_nonneg (by linarith)
-  refine ⟨by dsimp only [C, M₁, M₂, K_sq]; positivity, ?_⟩
   let E := Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H))))
-  have hchi2_prob := chi2MLE_l1_sq_convergence μX PZ hn hg₀ hg₀_ub h𝒢
+  obtain ⟨E₁, hE₁_m, hE₁_c, hE₁_sub⟩ := chi2MLE_l1_sq_good_subset μX PZ hn hg₀ hg₀_ub h𝒢
     hgD_mem hmiss hsep_G hcrit_G hcrit_sq
-  let E₁ : Set (Fin n → 𝒳 × 𝒵) :=
-    { ω₁ | condL1DensitySq μX PZ g₀ (gHat ω₁) ≤ C_chi2 * (δ_n ^ 2 + ε_G) }
-  have hE₁ : 1 - 2 * E ≤ (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁ :=
-    ((sub_le_sub_left (mul_le_mul_of_nonneg_left
-      (exp_tail_chi2_le_forty hCG.le (le_max_left C_G C_H)) (by norm_num)) 1).trans
-      hchi2_prob).trans (measureReal_mono (fun ω₁ hω₁ ↦ hω₁ (gHat ω₁) (hgHat_chi2 ω₁))
-        (measure_ne_top _ _))
+  have hE₁_c' : (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real E₁ᶜ ≤ 2 * E :=
+    hE₁_c.trans (mul_le_mul_of_nonneg_left (exp_tail_chi2_le_forty hCG.le (le_max_left C_G C_H))
+      (by norm_num))
   have href_risk := popTikhonovRisk_approx_sub_unconstrained_le μX PZ hg₀ hα hα1 hβ hsrc happrox
-  have : IsProbabilityMeasure P_joint := by dsimp only [P_joint]; infer_instance
-  refine (sub_le_sub_left (show 2 * E + 4 * E ≤ 6 * E by linarith) 1).trans
-    (joint_rdiv_prob_of_stageOne (C_G := C_G) μX PZ hg₀ PXYZ hjoint hCY hCH hα hY_bdd hn hsep_H
-      hℋ_meas hℋ_bdd hhD_mem hcrit_X (fun g hg ↦ (h𝒢 g hg).1) hcrit_Z hnδ
-      (by positivity : 0 ≤ 2 * E) hE₁ gHat (fun ω₁ _ ↦ (hgHat_chi2 ω₁).1)
-      (GoalPred := fun hHat hh ↦ ‖toLpX μX PZ hg₀ (hℋ_meas hHat hh) (hℋ_bdd hHat hh) - h₀‖ ^ 2 ≤
-        C * (((δ_n ^ 2 + ε_G) / α ^ 2) ^ (1 / (2 - γ)) + (δ_n ^ 2 + ε_G) / α ^ 2 +
-          α ^ (min (β + 1) 2 - 1) + ε_H ^ 2 / α)) ?_)
-  intro ω₁ hω₁ hHat hhHat hstage2
-  exact chi2_misspec_alg_bound hα hα1 hεG hγ1 hCc_nn (by dsimp only [A₁, A₃]; positivity)
-    (sq_nonneg ‖w₀‖)
-    (chi2_stageTwo_det_bound μX PZ hg₀ (h𝒢 _ (hgHat_chi2 ω₁).1).1 hg₀_ub
-      (h𝒢 _ (hgHat_chi2 ω₁).1).2 PXYZ hjoint hCY hCH hY_bdd hex hα hα1 hβ hγ0 hγ1 hsrc hsmooth
-      hhHat hhD_mem (hℋ_meas hHat hhHat) (hℋ_meas hDagger hhD_mem) (hℋ_bdd hHat hhHat)
-      (hℋ_bdd hDagger hhD_mem) hδ.le (by positivity) (by positivity)
-      ((Real.sqrt_le_sqrt hω₁).trans_eq (Real.sqrt_mul hCc_nn _)) href_risk hstage2)
+  have ⟨hge, hle⟩ := joint_rdiv_prob_of_stageOne (C_G := C_G) μX PZ hg₀ PXYZ hjoint hCY hCH hα
+    hY_bdd hn hsep_H hℋ_meas hℋ_bdd hhD_mem hcrit_X (fun g hg ↦ (h𝒢 g hg).1) hcrit_Z hnδ
+    hE₁_m hE₁_c' gHat hgHat_meas (fun ω₁ ↦ (hgHat_chi2 ω₁).1)
+    (GoalPred := fun hHat hh ↦ ‖toLpX μX PZ hg₀ (hℋ_meas hHat hh) (hℋ_bdd hHat hh) - h₀‖ ^ 2 ≤
+      C * (((δ_n ^ 2 + ε_G) / α ^ 2) ^ (1 / (2 - γ)) + (δ_n ^ 2 + ε_G) / α ^ 2 +
+        α ^ (min (β + 1) 2 - 1) + ε_H ^ 2 / α))
+    fun ω₁ hω₁ hHat hhHat hstage2 ↦ chi2_misspec_alg_bound hα hα1 hεG hγ1 hCc_nn
+      (by dsimp only [A₁, A₃]; positivity) (sq_nonneg ‖w₀‖)
+      (chi2_stageTwo_det_bound μX PZ hg₀ (h𝒢 _ (hgHat_chi2 ω₁).1).1 hg₀_ub
+        (h𝒢 _ (hgHat_chi2 ω₁).1).2 PXYZ hjoint hCY hCH hY_bdd hex hα hα1 hβ hγ0 hγ1 hsrc hsmooth
+        hhHat hhD_mem (hℋ_meas hHat hhHat) (hℋ_meas hDagger hhD_mem) (hℋ_bdd hHat hhHat)
+        (hℋ_bdd hDagger hhD_mem) hδ.le (by positivity) (by positivity)
+        ((Real.sqrt_le_sqrt (hE₁_sub hω₁ (gHat ω₁) (hgHat_chi2 ω₁))).trans_eq
+          (Real.sqrt_mul hCc_nn _))
+        href_risk hstage2)
+  exact ⟨by dsimp only [C, M₁, M₂, K_sq]; positivity, by linarith, by linarith⟩
 
 /-- Small-error corollary of `rdiv_chi2MLE_misspecified_rate` in the regime
 `δ_n ^ 2 + ε_G ≤ α ^ 2`, absorbing `(δ_n ^ 2 + ε_G) / α ^ 2` into
@@ -1362,6 +1343,7 @@ theorem rdiv_chi2MLE_misspecified_rate_of_le (μX : Measure 𝒳) (PZ : Measure 
     (hcrit_Z : ∀ g ∈ 𝒢, IsCriticalRadius PZ n (condExpFn μX g '' ℋ) δ_n)
     (hnδ : 2 * Real.log (2 + C_H / δ_n) ≤ (n : ℝ) * δ_n ^ 2)
     (gHat : (Fin n → 𝒳 × 𝒵) → 𝒳 → 𝒵 → ℝ)
+    (hgHat_meas : Measurable (fun p : (Fin n → 𝒳 × 𝒵) × 𝒳 × 𝒵 ↦ gHat p.1 p.2.1 p.2.2))
     (hgHat_chi2 : ∀ ω₁, IsChi2MLE μX ω₁ 𝒢 (gHat ω₁)) :
     (let hPZ_map := map_projZ_eq_of_map_projXZ μX PZ hg₀ PXYZ hjoint
     let h₀ := leastNormNPIV μX PZ g₀ hg₀ PXYZ hPZ_map hCY hY_bdd hex
@@ -1373,12 +1355,14 @@ theorem rdiv_chi2MLE_misspecified_rate_of_le (μX : Measure 𝒳) (PZ : Measure 
     let M₁ := 18 * ((5 / 2 * A₁ ^ 2 + A₁ + 5 / 2 * A₃ ^ 2) * (1 + C_chi2))
     let M₂ := 18 * ((2 + 2 * K_ub) * (1 + C_chi2))
     let C := 2 * (M₁ + M₂ + 216 + (216 + 2) * ‖w₀‖ ^ 2 + 1)
-    0 < C ∧ 1 - 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H)))) ≤
-      P_joint.real { ω | ∀ hHat, ∀ hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat,
+    let G := { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat, ∀ hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat,
         ‖toLpX μX PZ hg₀ (hℋ_meas hHat hmin.1) (hℋ_bdd hHat hmin.1) - h₀‖ ^ 2 ≤
           C * (((δ_n ^ 2 + ε_G) / α ^ 2) ^ (1 / (2 - γ)) +
-            α ^ (min (β + 1) 2 - 1) + ε_H ^ 2 / α) }) := by
-  intro hPZ_map h₀ P_joint C_chi2 A₁ A₃ B₄_ub K_ub M₁ M₂ C
+            α ^ (min (β + 1) 2 - 1) + ε_H ^ 2 / α) }
+    0 < C ∧ 1 - 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H)))) ≤ P_joint.real G ∧
+      P_joint.real Gᶜ ≤ 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H))))) := by
+  intro hPZ_map h₀ P_joint C_chi2 A₁ A₃ B₄_ub K_ub M₁ M₂ C G
   have hPXZ_prob := isProbabilityMeasure_jointXZMeasure μX PZ hg₀
   have : IsProbabilityMeasure P_joint := by dsimp only [P_joint]; infer_instance
   have hδ : 0 < δ_n := hcrit_G.1; have hεG := (condL2DensitySq_nonneg μX PZ g₀ gDagger).trans hmiss
@@ -1387,19 +1371,28 @@ theorem rdiv_chi2MLE_misspecified_rate_of_le (μX : Measure 𝒳) (PZ : Measure 
     mul_nonneg measureReal_nonneg (by linarith [pos_of_isCondDensity_le_local PZ hg₀ hg₀_ub])
   have hM₁_nn : 0 ≤ M₁ := by dsimp only [M₁, A₁, A₃]; positivity
   have hC_pos : 0 < C := by dsimp only [C, M₁, M₂, K_ub, B₄_ub]; positivity
-  obtain ⟨_, hrate⟩ := rdiv_chi2MLE_misspecified_rate μX PZ PXYZ hjoint hn hg₀ hg₀_ub h𝒢
+  obtain ⟨_, hge, hle⟩ := rdiv_chi2MLE_misspecified_rate μX PZ PXYZ hjoint hn hg₀ hg₀_ub h𝒢
     hgD_mem hmiss hCY hY_bdd hex hα hα1 hβ hγ0 hγ1 hsrc hCH hsmooth hℋ_meas hℋ_bdd
-    hhD_mem happrox hsep_G hsep_H hcrit_G hcrit_sq hcrit_X hcrit_Z hnδ gHat hgHat_chi2
-  refine ⟨hC_pos, hrate.trans (measureReal_mono (fun ω hω hHat hmin ↦
-    show _ ≤ C * _ from (chi2_misspec_le_alg_bound (C_chi2 := C_chi2) (M₁ := M₁) (C_H := C_H)
-      (B₄ := 2 * C_Y + 4 * C_H + 64 * (C_Y + C_H) * δ_n) (B₄_ub := B₄_ub)
-      (W_term := 216 + (216 + 2) * ‖w₀‖ ^ 2 + 1) (R := α ^ (min (β + 1) 2 - 1) + ε_H ^ 2 / α)
+    hhD_mem happrox hsep_G hsep_H hcrit_G hcrit_sq hcrit_X hcrit_Z hnδ gHat hgHat_meas hgHat_chi2
+  let B₄ := 2 * C_Y + 4 * C_H + 64 * (C_Y + C_H) * δ_n
+  let K_sq := 2 * B₄ ^ 2 + 8 * C_H ^ 2 * C_chi2 * (δ_n ^ 2 + ε_G)
+  let M₂' := 18 * ((2 + 2 * K_sq) * (1 + C_chi2))
+  have hsub : { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat (hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat),
+        ‖toLpX μX PZ hg₀ (hℋ_meas hHat hmin.1) (hℋ_bdd hHat hmin.1) - h₀‖ ^ 2 ≤
+          (M₁ + M₂' + 216 + (216 + 2) * ‖w₀‖ ^ 2 + 1) *
+            (((δ_n ^ 2 + ε_G) / α ^ 2) ^ (1 / (2 - γ)) + (δ_n ^ 2 + ε_G) / α ^ 2 +
+              α ^ (min (β + 1) 2 - 1) + ε_H ^ 2 / α) } ⊆ G := fun ω hω hHat hmin ↦
+    (chi2_misspec_le_alg_bound (C_chi2 := C_chi2) (M₁ := M₁) (C_H := C_H) (B₄ := B₄)
+      (B₄_ub := B₄_ub) (W_term := 216 + (216 + 2) * ‖w₀‖ ^ 2 + 1)
+      (R := α ^ (min (β + 1) 2 - 1) + ε_H ^ 2 / α)
       hα (by positivity) (h_le.trans (pow_le_one₀ hα.le hα1)) h_le hγ1 hCc_nn hM₁_nn
-      (by positivity) (by dsimp only [B₄_ub]; nlinarith) (by positivity)
+      (by positivity) (by dsimp only [B₄, B₄_ub]; nlinarith) (by positivity)
       (add_nonneg (Real.rpow_nonneg hα.le _) (by positivity))
-      ((hω hHat hmin).trans_eq
-        (by dsimp only [M₁, C_chi2, A₁, A₃]; ring))).trans_eq
-      (by dsimp only [C, M₂, K_ub]; ring)) (measure_ne_top P_joint _))⟩
+      ((hω hHat hmin).trans_eq (by dsimp only [M₂', K_sq]; ring))).trans_eq
+      (by dsimp only [C, M₂, K_ub]; ring)
+  exact ⟨hC_pos, hge.trans (measureReal_mono hsub (measure_ne_top P_joint _)),
+    (measureReal_mono (compl_subset_compl.mpr hsub) (measure_ne_top P_joint _)).trans hle⟩
 
 /-- Tuned corollary of `rdiv_chi2MLE_misspecified_rate_of_le` for `u := δ_n ^ 2 + max ε_G (ε_H ^ 2)`
 with `u < 1`, selecting `α = u ^ (1 / (2 + (2 - γ) * min β 1))` to achieve the rate
@@ -1432,6 +1425,7 @@ theorem rdiv_chi2MLE_misspecified_tuned_rate (μX : Measure 𝒳) (PZ : Measure 
     (hcrit_Z : ∀ g ∈ 𝒢, IsCriticalRadius PZ n (condExpFn μX g '' ℋ) δ_n)
     (hnδ : 2 * Real.log (2 + C_H / δ_n) ≤ (n : ℝ) * δ_n ^ 2)
     (gHat : (Fin n → 𝒳 × 𝒵) → 𝒳 → 𝒵 → ℝ)
+    (hgHat_meas : Measurable (fun p : (Fin n → 𝒳 × 𝒵) × 𝒳 × 𝒵 ↦ gHat p.1 p.2.1 p.2.2))
     (hgHat_chi2 : ∀ ω₁, IsChi2MLE μX ω₁ 𝒢 (gHat ω₁)) :
     (let hPZ_map := map_projZ_eq_of_map_projXZ μX PZ hg₀ PXYZ hjoint
     let h₀ := leastNormNPIV μX PZ g₀ hg₀ PXYZ hPZ_map hCY hY_bdd hex
@@ -1445,11 +1439,13 @@ theorem rdiv_chi2MLE_misspecified_tuned_rate (μX : Measure 𝒳) (PZ : Measure 
     let C := 2 * (M₁ + M₂ + 216 + (216 + 2) * ‖w₀‖ ^ 2 + 1)
     let u := δ_n ^ 2 + max ε_G (ε_H ^ 2)
     let α := u ^ (1 / (2 + (2 - γ) * min β 1))
-    0 < C ∧ 1 - 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H)))) ≤
-      P_joint.real { ω | ∀ hHat, ∀ hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat,
+    let G := { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat, ∀ hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat,
         ‖toLpX μX PZ hg₀ (hℋ_meas hHat hmin.1) (hℋ_bdd hHat hmin.1) - h₀‖ ^ 2 ≤
-          3 * C * u ^ (min β 1 / (2 + (2 - γ) * min β 1)) }) := by
-  intro hPZ_map h₀ P_joint C_chi2 A₁ A₃ B₄_ub K_ub M₁ M₂ C u α
+          3 * C * u ^ (min β 1 / (2 + (2 - γ) * min β 1)) }
+    0 < C ∧ 1 - 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H)))) ≤ P_joint.real G ∧
+      P_joint.real Gᶜ ≤ 6 * Real.exp (-((n : ℝ) * δ_n ^ 2 / (40 * (1 + max C_G C_H))))) := by
+  intro hPZ_map h₀ P_joint C_chi2 A₁ A₃ B₄_ub K_ub M₁ M₂ C u α G
   have hPXZ_prob := isProbabilityMeasure_jointXZMeasure μX PZ hg₀
   have : IsProbabilityMeasure P_joint := by dsimp only [P_joint]; infer_instance
   have hεG : 0 ≤ ε_G := (condL2DensitySq_nonneg μX PZ g₀ gDagger).trans hmiss
@@ -1465,32 +1461,38 @@ theorem rdiv_chi2MLE_misspecified_tuned_rate (μX : Measure 𝒳) (PZ : Measure 
     rw [hα_sq]; conv_lhs => rw [← Real.rpow_one u]
     exact Real.rpow_le_rpow_of_exponent_ge hu_pos hu_le1 ((div_le_one hden).mpr (by nlinarith))
   have hde_le_u : δ_n ^ 2 + ε_G ≤ u := add_le_add le_rfl (le_max_left _ _)
-  obtain ⟨hC_pos, hrate⟩ := rdiv_chi2MLE_misspecified_rate_of_le μX PZ PXYZ hjoint hn hg₀ hg₀_ub
+  obtain ⟨hC_pos, hge, hle⟩ := rdiv_chi2MLE_misspecified_rate_of_le μX PZ PXYZ hjoint hn hg₀ hg₀_ub
     h𝒢 hgD_mem hmiss hCY hY_bdd hex hα hα1 (hde_le_u.trans hu_le_α2) hβ hγ0 hγ1 hsrc hCH
     hsmooth hℋ_meas hℋ_bdd hhD_mem happrox hsep_G hsep_H hcrit_G hcrit_sq hcrit_X hcrit_Z hnδ
-    gHat hgHat_chi2
-  refine ⟨hC_pos, hrate.trans (measureReal_mono (fun ω hω hHat hmin ↦ ?_)
-    (measure_ne_top P_joint _))⟩
-  have hdiv_u : u / α ^ 2 = u ^ ((2 - γ) * min β 1 / (2 + (2 - γ) * min β 1)) := by
-    rw [hα_sq]; conv_lhs => enter [1]; rw [← Real.rpow_one u]
-    rw [← Real.rpow_sub hu_pos]; congr 1; field_simp [hden.ne']; ring
-  have ht1 : ((δ_n ^ 2 + ε_G) / α ^ 2) ^ (1 / (2 - γ)) ≤ u ^ (min β 1 / (2 + (2 - γ) * min β 1)) :=
-    (Real.rpow_le_rpow (by positivity) (div_le_div_of_nonneg_right hde_le_u (sq_nonneg α))
-      (by positivity)).trans_eq (by
-        rw [hdiv_u, ← Real.rpow_mul hu_pos.le]; congr 1; field_simp [h2γ.ne', hden.ne'])
-  have ht2 : α ^ (min (β + 1) 2 - 1) = u ^ (min β 1 / (2 + (2 - γ) * min β 1)) := by
-    rw [min_add_one_sub_one_eq, ← Real.rpow_mul hu_pos.le]; congr 1; ring
-  have ht3 : ε_H ^ 2 / α ≤ u ^ (min β 1 / (2 + (2 - γ) * min β 1)) := by
-    have hdiv1 : u / α = u ^ ((1 + (2 - γ) * min β 1) / (2 + (2 - γ) * min β 1)) := by
-      dsimp only [α]; conv_lhs => enter [1]; rw [← Real.rpow_one u]
+    gHat hgHat_meas hgHat_chi2
+  have hsub : { ω : (Fin n → 𝒳 × 𝒵) × (Fin n → 𝒳 × ℝ × 𝒵) |
+      ∀ hHat (hmin : IsEmpTikhonovMinimizer μX ω.2 α (gHat ω.1) ℋ 0 hHat),
+        ‖toLpX μX PZ hg₀ (hℋ_meas hHat hmin.1) (hℋ_bdd hHat hmin.1) - h₀‖ ^ 2 ≤
+          C * (((δ_n ^ 2 + ε_G) / α ^ 2) ^ (1 / (2 - γ)) +
+            α ^ (min (β + 1) 2 - 1) + ε_H ^ 2 / α) } ⊆ G := fun ω hω hHat hmin ↦ by
+    have hdiv_u : u / α ^ 2 = u ^ ((2 - γ) * min β 1 / (2 + (2 - γ) * min β 1)) := by
+      rw [hα_sq]; conv_lhs => enter [1]; rw [← Real.rpow_one u]
       rw [← Real.rpow_sub hu_pos]; congr 1; field_simp [hden.ne']; ring
-    exact (div_le_div_of_nonneg_right ((le_max_right _ _).trans
-      (le_add_of_nonneg_left (sq_nonneg _))) hα.le).trans (hdiv1.trans_le
-      (Real.rpow_le_rpow_of_exponent_ge hu_pos hu_le1
-        (div_le_div_of_nonneg_right (by nlinarith) hden.le)))
-  exact (hω hHat hmin).trans ((mul_le_mul_of_nonneg_left (by linarith :
-    ((δ_n ^ 2 + ε_G) / α ^ 2) ^ (1 / (2 - γ)) + α ^ (min (β + 1) 2 - 1) + ε_H ^ 2 / α ≤
-      3 * u ^ (min β 1 / (2 + (2 - γ) * min β 1))) hC_pos.le).trans_eq (by ring))
+    have ht1 : ((δ_n ^ 2 + ε_G) / α ^ 2) ^ (1 / (2 - γ)) ≤
+        u ^ (min β 1 / (2 + (2 - γ) * min β 1)) :=
+      (Real.rpow_le_rpow (by positivity) (div_le_div_of_nonneg_right hde_le_u (sq_nonneg α))
+        (by positivity)).trans_eq (by
+          rw [hdiv_u, ← Real.rpow_mul hu_pos.le]; congr 1; field_simp [h2γ.ne', hden.ne'])
+    have ht2 : α ^ (min (β + 1) 2 - 1) = u ^ (min β 1 / (2 + (2 - γ) * min β 1)) := by
+      rw [min_add_one_sub_one_eq, ← Real.rpow_mul hu_pos.le]; congr 1; ring
+    have ht3 : ε_H ^ 2 / α ≤ u ^ (min β 1 / (2 + (2 - γ) * min β 1)) := by
+      have hdiv1 : u / α = u ^ ((1 + (2 - γ) * min β 1) / (2 + (2 - γ) * min β 1)) := by
+        dsimp only [α]; conv_lhs => enter [1]; rw [← Real.rpow_one u]
+        rw [← Real.rpow_sub hu_pos]; congr 1; field_simp [hden.ne']; ring
+      exact (div_le_div_of_nonneg_right ((le_max_right _ _).trans
+        (le_add_of_nonneg_left (sq_nonneg _))) hα.le).trans (hdiv1.trans_le
+        (Real.rpow_le_rpow_of_exponent_ge hu_pos hu_le1
+          (div_le_div_of_nonneg_right (by nlinarith) hden.le)))
+    exact (hω hHat hmin).trans ((mul_le_mul_of_nonneg_left (by linarith :
+      ((δ_n ^ 2 + ε_G) / α ^ 2) ^ (1 / (2 - γ)) + α ^ (min (β + 1) 2 - 1) + ε_H ^ 2 / α ≤
+        3 * u ^ (min β 1 / (2 + (2 - γ) * min β 1))) hC_pos.le).trans_eq (by ring))
+  exact ⟨hC_pos, hge.trans (measureReal_mono hsub (measure_ne_top P_joint _)),
+    (measureReal_mono (compl_subset_compl.mpr hsub) (measure_ne_top P_joint _)).trans hle⟩
 end MisspecifiedChi2MLE
 
 end Papers.arxiv_2403_04236

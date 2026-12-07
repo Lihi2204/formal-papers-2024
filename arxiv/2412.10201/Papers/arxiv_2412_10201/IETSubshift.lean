@@ -18,21 +18,21 @@ public import PaperLib.Dynamics.Topological.Expansivity
 
 This module formalizes the 3-interval exchange transformation `T : [0, 1) → [0, 1)`, its 3-letter
 symbolic coding subshift, two-sided expansivity, and the return-time rotation cocycle from
-Example `\ref{exampleIET}` of `main.tex` (`arXiv:2412.10201v1`).
+Example 4.2 of `main.tex` (`arXiv:2412.10201v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2412.10201».ietMap`, `ietInvMap`, `ietEquiv`, `ietSymbol`, `ietItinerary`:
+- `Papers.arxiv_2412_10201.ietMap`, `ietInvMap`, `ietEquiv`, `ietSymbol`, `ietItinerary`:
   the 3-interval exchange transformation on `[0, 1)`, its inverse, the 3-letter coding, and
   bi-infinite itineraries.
-- `Papers.«arxiv-2412.10201».ietItinerary_equiv_apply`, `ietItinerary_zpow_apply`:
+- `Papers.arxiv_2412_10201.ietItinerary_equiv_apply`, `ietItinerary_zpow_apply`:
   commutative diagram intertwining `ietEquiv` with `twoSidedShift (Fin 3)`.
-- `Papers.«arxiv-2412.10201».ietSubshift`, `ietSubshift_nonempty`, `ietShift`,
+- `Papers.arxiv_2412_10201.ietSubshift`, `ietSubshift_nonempty`, `ietShift`,
   `ietSubshiftMetricSpace`, `isTwoSidedExpansiveWith_ietSubshift`,
   `isTwoSidedExpansive_ietSubshift`:
   the closed shift-invariant itinerary subshift, nonemptiness, restricted shift homeomorphism,
   subtype metric, and two-sided expansivity.
-- `Papers.«arxiv-2412.10201».ietWeight`, `ietStepSum`, `one_le_ietWeight`, `ietWeight_le_two`,
+- `Papers.arxiv_2412_10201.ietWeight`, `ietStepSum`, `one_le_ietWeight`, `ietWeight_le_two`,
   `ietStepSum_eq_of_eq_on_abs_le`, `ietStepSum_eq_of_eq_neg`, `ietStepSum_sub_eq_of_eq_ge`,
   `ietStepSum_nat_nonneg`, `ietStepSum_neg_le_neg`, `ietStepSum_add_ge`,
   `ietEquiv_zpow_cocycle`, `irrational_rotation_mem_Ioo`:
@@ -40,12 +40,12 @@ Example `\ref{exampleIET}` of `main.tex` (`arXiv:2412.10201v1`).
 
 ## Source correspondence
 
-- `main.tex`, `\label{exampleIET}` (lines 724–750):
+- `main.tex`, Example 4.2 (lines 724–750):
   `ietMap`, `ietEquiv`, `ietSymbol`, `ietItinerary`, `ietItinerary_equiv_apply`, `ietSubshift`,
   `ietSubshift_nonempty`, `isTwoSidedExpansive_ietSubshift`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_10201
 
@@ -59,7 +59,7 @@ section IETDefinitions
 
 /-- The three-interval exchange transformation `T : ℝ → ℝ` on `[0, 1)` exchanging `[0, a)`,
 `[a, b)`, and `[b, 1)` into `[1 - a, 1)`, `[1 - b, 1 - a)`, and `[0, 1 - b)`. -/
-def ietMap (a b x : ℝ) : ℝ :=
+@[expose] def ietMap (a b x : ℝ) : ℝ :=
   if x < a then x + 1 - a else if x < b then x - a + 1 - b else x - b
 
 /-- Definitional unfolding of `ietMap`. -/
@@ -79,7 +79,7 @@ theorem ietMap_def (a b x : ℝ) :
     ietMap a b x = x - b := by rw [ietMap_def]; split_ifs <;> first | rfl | linarith
 
 /-- The inverse three-interval exchange map on `[0, 1)`. -/
-def ietInvMap (a b y : ℝ) : ℝ :=
+@[expose] def ietInvMap (a b y : ℝ) : ℝ :=
   if y < 1 - b then y + b else if y < 1 - a then y + a + b - 1 else y - 1 + a
 
 /-- Definitional unfolding of `ietInvMap`. -/
@@ -120,7 +120,7 @@ theorem ietMap_ietInvMap {a b y : ℝ} (hab : a < b) (hy : y ∈ Set.Ico (0 : �
   rcases hy with ⟨_, _⟩; rw [ietInvMap_def, ietMap_def]; split_ifs <;> linarith
 
 /-- The three-interval exchange transformation bundled as `Set.Ico 0 1 ≃ Set.Ico 0 1`. -/
-def ietEquiv (a b : ℝ) (h0a : 0 < a) (hab : a < b) (hb1 : b < 1) :
+@[expose] def ietEquiv (a b : ℝ) (h0a : 0 < a) (hab : a < b) (hb1 : b < 1) :
     Set.Ico (0 : ℝ) 1 ≃ Set.Ico (0 : ℝ) 1 where
   toFun x := ⟨ietMap a b x.1, ietMap_mem_Ico h0a hab hb1 x.2⟩
   invFun y := ⟨ietInvMap a b y.1, ietInvMap_mem_Ico h0a hab hb1 y.2⟩
@@ -146,7 +146,7 @@ theorem ietEquiv_def (a b : ℝ) (h0a : 0 < a) (hab : a < b) (hb1 : b < 1) :
     (((ietEquiv a b h0a hab hb1).symm y : Set.Ico (0 : ℝ) 1) : ℝ) = ietInvMap a b y.1 := rfl
 
 /-- The 3-letter coding symbol `0`, `1`, `2` according to `[0, a)`, `[a, b)`, `[b, 1)`. -/
-def ietSymbol (a b x : ℝ) : Fin 3 := if x < a then 0 else if x < b then 1 else 2
+@[expose] def ietSymbol (a b x : ℝ) : Fin 3 := if x < a then 0 else if x < b then 1 else 2
 
 /-- Definitional unfolding of `ietSymbol`. -/
 theorem ietSymbol_def (a b x : ℝ) :
@@ -186,7 +186,7 @@ theorem ietSymbol_eq_two_iff {a b x : ℝ} (hab : a ≤ b) : ietSymbol a b x = 2
   · exact iff_of_true rfl (not_lt.mp h2)
 
 /-- The bi-infinite symbolic itinerary `(x_k)_{k ∈ ℤ}` of `x ∈ [0, 1)` under `ietEquiv`. -/
-def ietItinerary (a b : ℝ) (h0a : 0 < a) (hab : a < b) (hb1 : b < 1)
+@[expose] def ietItinerary (a b : ℝ) (h0a : 0 < a) (hab : a < b) (hb1 : b < 1)
     (x : Set.Ico (0 : ℝ) 1) (k : ℤ) : Fin 3 :=
   ietSymbol a b (((ietEquiv a b h0a hab hb1 ^ k) x : Set.Ico (0 : ℝ) 1) : ℝ)
 
@@ -237,6 +237,7 @@ theorem mapsTo_shift_range_ietItinerary (a b : ℝ) (h0a : 0 < a) (hab : a < b)
   rw [ietItinerary_zpow_apply]; funext k; rw [twoSidedShift_zpow_apply, shift_apply, add_comm]
 
 /-- The IET subshift `X = closure (Set.range (ietItinerary a b h0a hab hb1))` on `(Fin 3)^ℤ`. -/
+@[expose]
 def ietSubshift (a b : ℝ) (h0a : 0 < a) (hab : a < b) (hb1 : b < 1) : Subshift (Fin 3) ℤ :=
   Subshift.ofInvariantClosure (Set.range (ietItinerary a b h0a hab hb1))
     (mapsTo_shift_range_ietItinerary a b h0a hab hb1)
@@ -271,7 +272,7 @@ instance instNonemptyIetSubshift (a b : ℝ) (h0a : 0 < a) (hab : a < b) (hb1 : 
 
 /-- The unit left-shift homeomorphism `(ietSubshift a b h0a hab hb1).restrictShift 1` on
 `ietSubshift`, with inverse `(ietSubshift a b h0a hab hb1).restrictShift (-1)`. -/
-def ietShift (a b : ℝ) (h0a : 0 < a) (hab : a < b) (hb1 : b < 1) :
+@[expose] def ietShift (a b : ℝ) (h0a : 0 < a) (hab : a < b) (hb1 : b < 1) :
     ietSubshift a b h0a hab hb1 ≃ₜ ietSubshift a b h0a hab hb1 where
   toFun := (ietSubshift a b h0a hab hb1).restrictShift 1
   invFun := (ietSubshift a b h0a hab hb1).restrictShift (-1)
@@ -315,7 +316,7 @@ theorem ietShift_def (a b : ℝ) (h0a : 0 < a) (hab : a < b) (hb1 : b < 1) :
         ← Subshift.restrictShift_add]; congr 1; omega
 
 /-- Subtype metric space on `ietSubshift` induced by `twoSidedShiftMetricSpace`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def ietSubshiftMetricSpace (a b : ℝ) (h0a : 0 < a) (hab : a < b) (hb1 : b < 1) :
     MetricSpace (ietSubshift a b h0a hab hb1) :=
   let _ : MetricSpace (ℤ → Fin 3) := twoSidedShiftMetricSpace (Fin 3)
@@ -359,7 +360,7 @@ end IETSubshift
 section RotationCocycle
 
 /-- Return-time weight `1` on symbols `0, 2` and `2` on symbol `1`. -/
-def ietWeight (c : Fin 3) : ℤ := if c = 1 then 2 else 1
+@[expose] def ietWeight (c : Fin 3) : ℤ := if c = 1 then 2 else 1
 
 /-- Definitional unfolding of `ietWeight`. -/
 theorem ietWeight_def (c : Fin 3) : ietWeight c = if c = 1 then 2 else 1 := rfl

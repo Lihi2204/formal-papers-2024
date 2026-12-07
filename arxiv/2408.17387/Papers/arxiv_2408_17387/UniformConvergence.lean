@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jack M. Buckingham, Ivo Couckuyt, Juergen
    Branke, "Bayesian Optimization for Non-Convex Two-Stage Stochastic Optimization Problems",
-   arXiv:2408.17387 (v1), https://arxiv.org/abs/2408.17387. Original paper copyright (c) 2024
+   arXiv:2408.17387 (v2), https://arxiv.org/abs/2408.17387. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Topology.ContinuousMap.Algebra
 /-!
 # Uniform Convergence of Posterior Mean and Covariance Processes (Appendix A.3)
 
-Formalization of Appendix A.3 of `arXiv:2408.17387v1` under standard Lean axioms: limiting
+Formalization of Appendix A.3 of `arXiv:2408.17387v2` under standard Lean axioms: limiting
 posterior mean and covariance processes (`condCov`, `limitMean`, `limitCov`) with regularity and
 limiting two-stage Fubini identities; uniform a.s. and $L^p$ ($1 \le p < \infty$) convergence of
 $(\mu^n, k^n)$ (`thm:app-mu-k-uniform-convergence`) and $(\bar{\mu}^n, \bar{k}^n)$

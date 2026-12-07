@@ -1,5 +1,7 @@
 # Hilbert Space Separability and the Einstein-Podolsky-Rosen State (`arXiv:2412.01897v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, lemmas, theorems, remarks, and sharpness
 examples in `arXiv:2412.01897v1`, proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero custom axioms.
@@ -29,9 +31,10 @@ remarks, together with their repaired Lean theorems and compiling counterexample
   `BMetric.DiscreteMetric ℝ`, global countability of $\{x \in X : g_\epsilon(x) \neq 0\}$ holds for
   all $0 < \epsilon \le 1$ (`countable_ballGuessingProb_discreteReal_of_le_one`), and on Footnote
   3's space $\ell^\infty(\mathbb{N}, \mathbb{C})$ (`lp (fun _ : ℕ ↦ ℂ) ⊤`), $g_\epsilon \equiv 1$
-  fails for all $0 < \epsilon \le 1/2$ (`not_separableSpace_lp_infty_nat`). However, global
-  countability of $\{x \in X : g_\epsilon(x) \neq 0\}$ on all of $X$ for arbitrary $\epsilon > 0$
-  requires both a scale bound on $\epsilon$ and absence of uncountable separable open balls:
+  fails for every $\epsilon > 0$ (`not_forall_ballGuessingProb_eq_one_lp_infty_nat`, specialized at
+  $0 < \epsilon \le 1/2$ in `not_separableSpace_lp_infty_nat`). However, global countability of
+  $\{x \in X : g_\epsilon(x) \neq 0\}$ on all of $X$ fails whenever $X$ contains an uncountable open
+  $\epsilon$-ball:
   1. On Footnote 3's bounded discrete metric space `BMetric.DiscreteMetric ℝ`, at $\epsilon = 2 > 0$
      every open ball $B_2(x)$ equals the whole space, so a point-mass strategy on
      $\ell^2(\mathbb{N})$ achieves $g_2(x) = 1$ for all $x \in \mathbb{R}$
@@ -40,6 +43,11 @@ remarks, together with their repaired Lean theorems and compiling counterexample
      a single point-mass strategy on $\ell^2(\mathbb{N})$ yields $g_\epsilon(t, 0) = 1$ on the
      uncountable interval $(-\epsilon, \epsilon) \times \{0\}$ simultaneously for every
      $\epsilon > 0$ (`Papers.arxiv_2412_01897.counterexample_ballGuessingProb_all_eps_prod`).
+  3. Even on Footnote 3's non-separable space $\ell^\infty(\mathbb{N}, \mathbb{C})$ (which has no
+     separable open balls), a single point-mass strategy at $0$ on $\ell^2(\mathbb{N})$ yields
+     $g_\epsilon(x) = 1$ on the uncountable open ball $B_\epsilon(0)$ simultaneously for every
+     $\epsilon > 0$
+     (`Papers.arxiv_2412_01897.counterexample_ballGuessingProb_all_eps_lp_infty_nat`).
 
 ### 2. Antiparallel Angles in the Phase-Space Prose Generalization (`main.tex:182`, `arXiv:2412.01897v1`)
 
@@ -67,7 +75,7 @@ remarks, together with their repaired Lean theorems and compiling counterexample
 - **Source**: https://arxiv.org/abs/2412.01897 (`arXiv:2412.01897v1`); arXiv quant-ph (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -82,8 +90,9 @@ under standard Lean axioms:
      `povm : InnerProductSpace.PositiveOperatorMeasure X H`, together with conditional Born outcome
      probabilities `outcomeProb`, exact singleton guessing probabilities `guessingProb`, and
      metric-ball guessing probabilities `ballGuessingProb`.
-   - Mixed-state singleton guessing probabilities `mixedGuessingProb` on `TauCeti.TraceClassEnd H`
-     interoperating with `TauCeti.IsDensityState`.
+   - Mixed-state singleton guessing probabilities `mixedGuessingProb` on
+     `PaperLib.OperatorIdeal.TraceClassEnd H` interoperating with
+     `PaperLib.OperatorIdeal.IsDensityState`.
    - Bipartite tensor-product EPR state vectors `IsEPRStateAt` and `IsEPRState` in the completed
      Hilbert tensor product `InnerProductSpace.HilbertTensorProduct ℂ H_A H_B` with respect to local
      unitary Weyl representations `W_A` and `W_B`.
@@ -96,8 +105,9 @@ under standard Lean axioms:
      `l2Strategy X` attains `g(x) = 1` for every `x : X` (instantiated concretely on `X = ℝ` in
      `hilbert_separability_test_real`).
    - **Mixed-state extension (Footnote 2, `countable_mixedGuessingProb_ne_zero`)**: Countability of
-     `{x : X | g(x) ≠ 0}` extends to arbitrary trace-class preparations `ρ : X → TauCeti.TraceClassEnd H`
-     (in particular density states `TauCeti.IsDensityState`) on a separable Hilbert space `H`.
+     `{x : X | g(x) ≠ 0}` extends to arbitrary trace-class preparations
+     `ρ : X → PaperLib.OperatorIdeal.TraceClassEnd H` (in particular density states
+     `PaperLib.OperatorIdeal.IsDensityState`) on a separable Hilbert space `H`.
    - **Finite tensor powers, Fock space, and continuum spin chains (`main.tex:109`)**: Separability
      preservation and countable `{g ≠ 0}` bounds for finite iterated Hilbert tensor powers
      `HilbertTensorPower ℂ H n` (`countable_guessingProb_hilbertTensorPower`) and the completed Fock

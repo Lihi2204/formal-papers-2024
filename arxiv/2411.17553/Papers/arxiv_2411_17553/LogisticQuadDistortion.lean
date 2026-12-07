@@ -15,6 +15,7 @@ public import PaperLib.Analysis.PDE.SturmLiouville.RobinPeriodic
 public import Papers.arxiv_2411_17553.Interval1DBridge
 public import Papers.arxiv_2411_17553.NonlinearSystems
 
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -23,16 +24,22 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
+import TauCeti.Analysis.ODE.Gronwall.TwoSided
 
 /-!
 # Quadratic Distortion Identifiability and Logistic Counterexamples
 
-Formalizes the boundary case $b_1 = b_2 \neq 0$, $d_1 \neq d_2$ across all four 1D boundary
-conditions together with the logistic counterexamples and steady-state ratio verification of
-Section 4.1 (`arXiv:2411.17553`, `\label{ex:constant_logistic}`, `\label{ex:hetero_logistic}`) under
-standard Lean axioms:
+Formalizes the boundary case $b_1 = b_2 \neq 0$, $d_1 \neq d_2$ both in general $n$D and across
+all four 1D boundary conditions, together with the logistic counterexamples and steady-state ratio
+verification of Section 4.1 (`arXiv:2411.17553`, Examples 4.1--4.2) under standard Lean axioms:
 
 1. **Quadratic distortion ($b_1 = b_2 \neq 0$, $d_1 \neq d_2$)**:
+   general $n$D gradient-vanishing and identifiability theorems
+   (`logistic_quad_distortion_grad_zero_nD`,
+   `logistic_quad_distortion_identifiable_of_nonconst_nD`,
+   `logistic_quad_distortion_identifiable_of_dirichlet_nD`,
+   `logistic_quad_distortion_identifiable_of_robin_nD`), together with 1D refinements
    `logistic_quad_distortion_identifiable_of_dirichlet_1D`,
    `logistic_quad_distortion_identifiable_of_neumann_1D`,
    `logistic_quad_distortion_identifiable_of_robin_1D` ($\sigma > 0$), and
@@ -47,7 +54,11 @@ standard Lean axioms:
 
 ## Main declarations
 
-* `Papers.«arxiv-2411.17553».logistic_quad_distortion_identifiable_of_dirichlet_1D`,
+* `Papers.«arxiv-2411.17553».logistic_quad_distortion_grad_zero_nD`,
+  `Papers.«arxiv-2411.17553».logistic_quad_distortion_identifiable_of_nonconst_nD`,
+  `Papers.«arxiv-2411.17553».logistic_quad_distortion_identifiable_of_dirichlet_nD`,
+  `Papers.«arxiv-2411.17553».logistic_quad_distortion_identifiable_of_robin_nD`,
+  `Papers.«arxiv-2411.17553».logistic_quad_distortion_identifiable_of_dirichlet_1D`,
   `Papers.«arxiv-2411.17553».logistic_quad_distortion_identifiable_of_neumann_1D`,
   `Papers.«arxiv-2411.17553».logistic_quad_distortion_identifiable_of_robin_1D`,
   `Papers.«arxiv-2411.17553».logistic_quad_distortion_identifiable_of_periodic_1D`.
@@ -59,7 +70,7 @@ standard Lean axioms:
 ## Source correspondence
 
 Formalizes `arXiv:2411.17553` (`main.tex`), Section 4.1
-(`\label{ex:constant_logistic}`, `\label{ex:hetero_logistic}`, `main.tex:734--751`).
+(Examples 4.1--4.2, `main.tex:734--751`).
 
 ## Formalization notes
 
@@ -710,6 +721,514 @@ theorem hetero_logistic_const_steady_state_ratio :
   ⟨SemilinearElliptic.const_logistic_steady_state_iff,
     SemilinearElliptic.logistic_1d_const_steady_state_witness.2.1,
     SemilinearElliptic.logistic_1d_const_steady_state_witness.2.2⟩
+
+private lemma logistic_ode_eq_on_Icc {α b₁ t₀ δ : ℝ} (hδ : 0 ≤ δ)
+    {y z : ℝ → ℝ} (hy_cont : ContinuousOn y (Icc t₀ (t₀ + δ)))
+    (hz_cont : ContinuousOn z (Icc t₀ (t₀ + δ)))
+    (hy_deriv : ∀ t ∈ Icc t₀ (t₀ + δ), HasDerivAt y (α * y t - b₁ * y t ^ 2) t)
+    (hz_deriv : ∀ t ∈ Icc t₀ (t₀ + δ), HasDerivAt z (α * z t - b₁ * z t ^ 2) t)
+    (hinit : y t₀ = z t₀) :
+    ∀ t ∈ Icc t₀ (t₀ + δ), y t = z t := by
+  let g : ℝ → ℝ := fun t ↦ y t - z t
+  let g' : ℝ → ℝ := fun t ↦ (α - b₁ * (y t + z t)) * g t
+  have hg_deriv : ∀ t ∈ Icc t₀ (t₀ + δ), HasDerivWithinAt g (g' t) (Icc t₀ (t₀ + δ)) t :=
+    fun t ht ↦ (((hy_deriv t ht).sub (hz_deriv t ht)).congr_deriv
+      (by dsimp [g, g']; ring)).hasDerivWithinAt
+  have hcoeff_cont : ContinuousOn (fun t ↦ |α - b₁ * (y t + z t)|) (Icc t₀ (t₀ + δ)) :=
+    (continuousOn_const.sub (continuousOn_const.mul (hy_cont.add hz_cont))).abs
+  obtain ⟨K, hK⟩ := isCompact_Icc.exists_bound_of_continuousOn hcoeff_cont
+  have hbound : ∀ t ∈ Icc t₀ (t₀ + δ), ‖g' t‖ ≤ K * ‖g t‖ + 0 := fun t ht ↦ by
+    have hKt : |α - b₁ * (y t + z t)| ≤ K := by simpa [Real.norm_eq_abs] using hK t ht
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, add_zero]
+    calc |g' t| = |α - b₁ * (y t + z t)| * |g t| := abs_mul _ _
+      _ ≤ K * |g t| := mul_le_mul_of_nonneg_right hKt (abs_nonneg _)
+  have hinit' : ‖g t₀‖ ≤ 0 := by simp [g, hinit]
+  intro t ht
+  have hgr := TauCeti.norm_le_gronwallBound_of_norm_derivWithin_le
+    ⟨le_rfl, by linarith⟩ hg_deriv hinit' hbound t ht
+  rw [gronwallBound_ε0_δ0] at hgr
+  exact sub_eq_zero.mp (norm_le_zero_iff.mp hgr)
+
+/-- General $n$D quadratic-distortion gradient vanishing ($b_1 = b_2 \neq 0$, $d_1 \neq d_2$):
+on any open $\Omega \subseteq \mathbb{R}^n$, any shared classical logistic trajectory satisfies
+$\nabla_x u(x, t) = 0$ and $(a_1 - a_2)\, u(x, t) = 0$ everywhere on $\Omega \times (0, T)$. -/
+theorem logistic_quad_distortion_grad_zero_nD {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin n))}
+    (hΩ_open : IsOpen Ω) {T d₁ d₂ a₁ a₂ b₁ : ℝ}
+    {bc : (EuclideanSpace ℝ (Fin n) → ℝ) → Prop} (hb₁ : b₁ ≠ 0) (hd_ne : d₁ ≠ d₂)
+    {u₀ : EuclideanSpace ℝ (Fin n) → ℝ} {u : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
+    (h₁ : IsNonlinearRDSol Ω T bc (fun _ z B ↦ logisticReaction B z) d₁ (a₁, b₁) u₀ u)
+    (h₂ : IsNonlinearRDSol Ω T bc (fun _ z B ↦ logisticReaction B z) d₂ (a₂, b₁) u₀ u)
+    {x₀ : EuclideanSpace ℝ (Fin n)} (hx₀ : x₀ ∈ Ω) {t₀ : ℝ} (ht₀ : t₀ ∈ Ioo 0 T) :
+    ∇ (fun y ↦ u y t₀) x₀ = 0 ∧ (a₁ - a₂) * u x₀ t₀ = 0 := by
+  have hd_sub : d₁ - d₂ ≠ 0 := sub_ne_zero.mpr hd_ne
+  let lam : ℝ := (a₁ - a₂) / (d₁ - d₂)
+  let α : ℝ := a₁ - d₁ * lam
+  have hlap : ∀ x ∈ Ω, ∀ t ∈ Ioo 0 T, Δ (fun y ↦ u y t) x = -lam * u x t := by
+    intro x hx t ht
+    have haux := ((isAuxNonlinearEllipticSol_iff ..).mp
+      (auxNonlinearEllipticSol_slice_of_common_sol isLinearInParam_logisticReaction h₁ h₂ ht)).2.2.2
+      x hx
+    simp only [Prod.fst_sub, Prod.snd_sub, logisticReaction_apply, sub_self, zero_mul,
+      sub_zero] at haux
+    dsimp only [lam]; field_simp [hd_sub]; linarith
+  have hode : ∀ x ∈ Ω, ∀ t ∈ Ioo 0 T,
+      HasDerivAt (u x) (α * u x t - b₁ * (u x t) ^ 2) t := by
+    intro x hx t ht
+    have hd_u := ((isNonlinearRDSol_iff ..).mp h₁).2.2.1 x hx t ht
+    refine hd_u.congr_deriv ?_
+    rw [hlap x hx t ht, logisticReaction_apply]
+    dsimp only [α]; ring
+  let w : EuclideanSpace ℝ (Fin n) → ℝ := fun y ↦ u y t₀
+  have hw_cd : ContDiffAt ℝ 2 w x₀ :=
+    (((isNonlinearRDSol_iff ..).mp h₁).2.1 t₀ ht₀).2.contDiffAt (hΩ_open.mem_nhds hx₀)
+  obtain ⟨r₁, hr₁, hball₁⟩ := Metric.isOpen_iff.mp hΩ_open x₀ hx₀
+  obtain ⟨r₂, hr₂, hball₂⟩ := Metric.continuousAt_iff.mp hw_cd.continuousAt 1 zero_lt_one
+  let r : ℝ := min r₁ r₂
+  have hr : 0 < r := lt_min hr₁ hr₂
+  have hball_sub : Metric.ball x₀ r ⊆ Ω := (Metric.ball_subset_ball (min_le_left _ _)).trans hball₁
+  let M : ℝ := |w x₀| + 1
+  have hw_bdd : ∀ y ∈ Metric.ball x₀ r, |w y| < M := fun y hy ↦ by
+    have hdist : |w y - w x₀| < 1 := by
+      simpa [Real.dist_eq] using hball₂ (Metric.ball_subset_ball (min_le_right _ _) hy)
+    have h1 := abs_add_le (w y - w x₀) (w x₀)
+    have h2 : w y = (w y - w x₀) + w x₀ := by ring
+    dsimp [M]; linarith [h2.symm ▸ h1]
+  have hM_pos : 0 < M := by dsimp [M]; positivity
+  have hfinal : lam * (w x₀) ^ 2 = 0 ∧ ‖∇ w x₀‖ = 0 := by
+    by_cases hα : α = 0
+    · let Φ : ℝ → ℝ → ℝ := fun s z ↦ z / (1 + b₁ * s * z)
+      let δ : ℝ := min ((T - t₀) / 2) (1 / (2 * (|b₁| * M + 1)))
+      have hδ_pos : 0 < δ := lt_min (by linarith [ht₀.2]) (by positivity)
+      have hδ_T : t₀ + δ < T := by linarith [min_le_left ((T - t₀) / 2) (1 / (2 * (|b₁| * M + 1))),
+        ht₀.2]
+      have hden_pos : ∀ s ∈ Icc 0 δ, ∀ z, |z| < M → 0 < 1 + b₁ * s * z := fun s hs z hz ↦ by
+        have h1 : |b₁ * s * z| ≤ |b₁| * δ * M := by
+          calc |b₁ * s * z| = |b₁| * s * |z| := by rw [abs_mul, abs_mul, abs_of_nonneg hs.1]
+            _ ≤ |b₁| * δ * M := mul_le_mul (mul_le_mul_of_nonneg_left hs.2 (abs_nonneg b₁))
+              hz.le (abs_nonneg z) (mul_nonneg (abs_nonneg b₁) hδ_pos.le)
+        have h2 : |b₁| * δ * M ≤ 1 / 2 := by
+          have hδ_le : δ ≤ 1 / (2 * (|b₁| * M + 1)) := min_le_right _ _
+          calc |b₁| * δ * M = (|b₁| * M) * δ := by ring
+            _ ≤ (|b₁| * M) * (1 / (2 * (|b₁| * M + 1))) :=
+              mul_le_mul_of_nonneg_left hδ_le (by positivity)
+            _ ≤ 1 / 2 := by
+              rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+              linarith
+        linarith [neg_abs_le (b₁ * s * z)]
+      have hu_eq : ∀ y ∈ Metric.ball x₀ r, ∀ t ∈ Icc t₀ (t₀ + δ),
+          u y t = Φ (t - t₀) (w y) := fun y hy ↦ by
+        have hwy : |w y| < M := hw_bdd y hy
+        have hz_den : ∀ t ∈ Icc t₀ (t₀ + δ), 0 < 1 + b₁ * (t - t₀) * w y := fun t ht ↦
+          hden_pos (t - t₀) ⟨by linarith [ht.1], by linarith [ht.2]⟩ (w y) hwy
+        have hz_deriv : ∀ t ∈ Icc t₀ (t₀ + δ),
+            HasDerivAt (fun s ↦ Φ (s - t₀) (w y))
+              (α * Φ (t - t₀) (w y) - b₁ * (Φ (t - t₀) (w y)) ^ 2) t := fun t ht ↦ by
+          have hne := (hz_den t ht).ne'
+          have hd_lin : HasDerivAt (fun s : ℝ ↦ 1 + b₁ * (s - t₀) * w y) (b₁ * w y) t := by
+            have := ((hasDerivAt_id' t).sub_const t₀).const_mul b₁ |>.mul_const (w y)
+              |>.const_add 1
+            exact this.congr_deriv (by ring)
+          refine ((hasDerivAt_const t (w y)).div hd_lin hne).congr_deriv ?_
+          dsimp [Φ]; rw [hα, zero_mul, zero_sub]; field_simp [hne]; ring
+        have hu_deriv : ∀ t ∈ Icc t₀ (t₀ + δ),
+            HasDerivAt (u y) (α * u y t - b₁ * (u y t) ^ 2) t := fun t ht ↦
+          hode y (hball_sub hy) t ⟨by linarith [ht₀.1, ht.1], by linarith [ht.2, hδ_T]⟩
+        exact logistic_ode_eq_on_Icc hδ_pos.le
+          (fun t ht ↦ (hu_deriv t ht).continuousAt.continuousWithinAt)
+          (fun t ht ↦ (hz_deriv t ht).continuousAt.continuousWithinAt)
+          hu_deriv hz_deriv (by simp [Φ, w])
+      have h_alg : ∀ s ∈ Ioo 0 δ,
+          2 * ‖∇ w x₀‖ ^ 2 = lam * (w x₀) ^ 2 * (1 + b₁ * s * w x₀) := fun s hs ↦ by
+        have hts : t₀ + s ∈ Ioo 0 T := ⟨by linarith [ht₀.1, hs.1], by linarith [hs.2, hδ_T]⟩
+        have hev : (fun y ↦ u y (t₀ + s)) =ᶠ[𝓝 x₀] (Φ s ∘ w) := by
+          filter_upwards [Metric.ball_mem_nhds x₀ hr] with y hy
+          simpa [Function.comp_apply] using
+            hu_eq y hy (t₀ + s) ⟨by linarith [hs.1], by linarith [hs.2]⟩
+        have hlap_eq : Δ (fun y ↦ u y (t₀ + s)) x₀ = Δ (Φ s ∘ w) x₀ :=
+          (InnerProductSpace.laplacian_congr_nhds hev).eq_of_nhds
+        have hs_cc : s ∈ Icc 0 δ := Ioo_subset_Icc_self hs
+        have hw0 : |w x₀| < M := hw_bdd x₀ (Metric.mem_ball_self hr)
+        have hD_pos : 0 < 1 + b₁ * s * w x₀ := hden_pos s hs_cc (w x₀) hw0
+        have hD_ne : 1 + b₁ * s * w x₀ ≠ 0 := hD_pos.ne'
+        have hΦ_cd : ContDiffAt ℝ 2 (Φ s) (w x₀) :=
+          contDiffAt_id.div (contDiffAt_const.add (contDiffAt_const.mul contDiffAt_id)) hD_ne
+        have hcomp := hΦ_cd.laplacian_comp hw_cd
+        have hD_open : IsOpen {z : ℝ | 1 + b₁ * s * z ≠ 0} :=
+          isOpen_ne.preimage (continuous_const.add (continuous_const.mul continuous_id))
+        have hderiv1 : ∀ z ∈ {z : ℝ | 1 + b₁ * s * z ≠ 0},
+            HasDerivAt (Φ s) (1 / (1 + b₁ * s * z) ^ 2) z := fun z hz ↦ by
+          have hd_den : HasDerivAt (fun r : ℝ ↦ 1 + b₁ * s * r) (b₁ * s) z :=
+            (((hasDerivAt_id' z).const_mul (b₁ * s)).const_add 1).congr_deriv (by ring)
+          refine ((hasDerivAt_id' z).div hd_den hz).congr_deriv ?_
+          field_simp [hz]; ring
+        have hderiv1_eq : deriv (Φ s) =ᶠ[𝓝 (w x₀)] fun z ↦ 1 / (1 + b₁ * s * z) ^ 2 := by
+          filter_upwards [hD_open.mem_nhds hD_ne] with z hz
+          exact (hderiv1 z hz).deriv
+        have hderiv2 : HasDerivAt (fun z ↦ 1 / (1 + b₁ * s * z) ^ 2)
+            (-(2 * b₁ * s) / (1 + b₁ * s * w x₀) ^ 3) (w x₀) := by
+          have hd_den : HasDerivAt (fun z : ℝ ↦ 1 + b₁ * s * z) (b₁ * s) (w x₀) :=
+            (((hasDerivAt_id' (w x₀)).const_mul (b₁ * s)).const_add 1).congr_deriv (by ring)
+          have hd_sq : HasDerivAt (fun z : ℝ ↦ (1 + b₁ * s * z) ^ 2)
+              (2 * (1 + b₁ * s * w x₀) ^ (2 - 1) * (b₁ * s)) (w x₀) := hd_den.pow 2
+          refine ((hasDerivAt_const (w x₀) (1 : ℝ)).div hd_sq
+            (pow_ne_zero 2 hD_ne)).congr_deriv ?_
+          field_simp [hD_ne]; ring
+        have hd1 : deriv (Φ s) (w x₀) = 1 / (1 + b₁ * s * w x₀) ^ 2 :=
+          (hderiv1 (w x₀) hD_ne).deriv
+        have hd2 : deriv (deriv (Φ s)) (w x₀) = -(2 * b₁ * s) / (1 + b₁ * s * w x₀) ^ 3 :=
+          (hderiv2.congr_of_eventuallyEq hderiv1_eq).deriv
+        have h_lhs : Δ (fun y ↦ u y (t₀ + s)) x₀ = -lam * Φ s (w x₀) := by
+          rw [hlap x₀ hx₀ (t₀ + s) hts, hu_eq x₀ (Metric.mem_ball_self hr) (t₀ + s)
+            ⟨by linarith [hs.1], by linarith [hs.2]⟩]
+          simp
+        rw [← hlap_eq, h_lhs, hlap x₀ hx₀ t₀ ht₀, hd1, hd2] at hcomp
+        change -lam * (w x₀ / (1 + b₁ * s * w x₀)) =
+          -(2 * b₁ * s) / (1 + b₁ * s * w x₀) ^ 3 * ‖∇ w x₀‖ ^ 2 +
+            1 / (1 + b₁ * s * w x₀) ^ 2 * (-lam * w x₀) at hcomp
+        have hpoly : -lam * w x₀ * (1 + b₁ * s * w x₀) ^ 2 =
+            -(2 * b₁ * s) * ‖∇ w x₀‖ ^ 2 + (1 + b₁ * s * w x₀) * (-lam * w x₀) := by
+          have h3 : (-lam * w x₀ * (1 + b₁ * s * w x₀) ^ 2) / (1 + b₁ * s * w x₀) ^ 3 =
+              (-(2 * b₁ * s) * ‖∇ w x₀‖ ^ 2 + (1 + b₁ * s * w x₀) * (-lam * w x₀)) /
+                (1 + b₁ * s * w x₀) ^ 3 := by
+            calc (-lam * w x₀ * (1 + b₁ * s * w x₀) ^ 2) / (1 + b₁ * s * w x₀) ^ 3
+                = -lam * (w x₀ / (1 + b₁ * s * w x₀)) := by field_simp [hD_ne]
+              _ = -(2 * b₁ * s) / (1 + b₁ * s * w x₀) ^ 3 * ‖∇ w x₀‖ ^ 2 +
+                    1 / (1 + b₁ * s * w x₀) ^ 2 * (-lam * w x₀) := hcomp
+              _ = (-(2 * b₁ * s) * ‖∇ w x₀‖ ^ 2 + (1 + b₁ * s * w x₀) * (-lam * w x₀)) /
+                    (1 + b₁ * s * w x₀) ^ 3 := by field_simp [hD_ne]
+          exact (div_left_inj₀ (pow_ne_zero 3 hD_ne)).mp h3
+        have hfac : b₁ * s * (2 * ‖∇ w x₀‖ ^ 2) =
+            b₁ * s * (lam * (w x₀) ^ 2 * (1 + b₁ * s * w x₀)) := by linarith
+        exact mul_left_cancel₀ (mul_ne_zero hb₁ hs.1.ne') hfac
+      have hs₁ : δ / 3 ∈ Ioo 0 δ := ⟨by positivity, by linarith⟩
+      have hs₂ : 2 * δ / 3 ∈ Ioo 0 δ := ⟨by positivity, by linarith⟩
+      have he1 := h_alg (δ / 3) hs₁
+      have he2 := h_alg (2 * δ / 3) hs₂
+      have hdiff : lam * b₁ * (2 * δ / 3 - δ / 3) * (w x₀) ^ 3 = 0 := by linarith
+      have hcoeff_ne : b₁ * (2 * δ / 3 - δ / 3) ≠ 0 := mul_ne_zero hb₁ (by linarith)
+      have hlam_w3 : lam * (w x₀) ^ 3 = 0 :=
+        mul_left_cancel₀ hcoeff_ne (by linarith)
+      have hlam_w2 : lam * (w x₀) ^ 2 = 0 := by
+        rcases eq_or_ne (w x₀) 0 with hwz | hwnz
+        · simp [hwz]
+        · exact mul_right_cancel₀ hwnz (by linear_combination hlam_w3)
+      rw [hlam_w2, zero_mul] at he1
+      exact ⟨hlam_w2, sq_eq_zero_iff.mp (by linarith)⟩
+    · let Φ : ℝ → ℝ → ℝ := fun s z ↦
+        (α * Real.exp (α * s) * z) / (α + b₁ * z * (Real.exp (α * s) - 1))
+      have hcont_exp : ContinuousAt (fun s : ℝ ↦ |b₁| * M * |Real.exp (α * s) - 1|) 0 :=
+        ((continuous_const.mul ((Real.continuous_exp.comp
+          (continuous_const.mul continuous_id)).sub continuous_const).abs)).continuousAt
+      obtain ⟨δ₁, hδ₁, hsmall⟩ := Metric.continuousAt_iff.mp hcont_exp (|α| / 2)
+        (half_pos (abs_pos.mpr hα))
+      let δ : ℝ := min ((T - t₀) / 2) (δ₁ / 2)
+      have hδ_pos : 0 < δ := lt_min (by linarith [ht₀.2]) (half_pos hδ₁)
+      have hδ_T : t₀ + δ < T := by linarith [min_le_left ((T - t₀) / 2) (δ₁ / 2), ht₀.2]
+      have hden_ne : ∀ s ∈ Icc 0 δ, ∀ z, |z| < M →
+          α + b₁ * z * (Real.exp (α * s) - 1) ≠ 0 := fun s hs z hz ↦ by
+        have hs_d1 : dist s 0 < δ₁ := by
+          rw [Real.dist_eq, sub_zero, abs_of_nonneg hs.1]
+          exact hs.2.trans_lt ((min_le_right _ _).trans_lt (half_lt_self hδ₁))
+        have hsm := hsmall hs_d1
+        simp only [mul_zero, Real.exp_zero, sub_self, abs_zero, dist_zero_right,
+          Real.norm_eq_abs] at hsm
+        have hsm' : |b₁| * M * |Real.exp (α * s) - 1| < |α| / 2 := by
+          simpa [abs_of_nonneg (mul_nonneg (mul_nonneg (abs_nonneg b₁) hM_pos.le) (abs_nonneg _))]
+            using hsm
+        have hbd : |b₁ * z * (Real.exp (α * s) - 1)| ≤ |b₁| * M * |Real.exp (α * s) - 1| := by
+          rw [abs_mul, abs_mul]
+          exact mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hz.le (abs_nonneg b₁)) (abs_nonneg _)
+        intro heq
+        have hα_eq : α = -(b₁ * z * (Real.exp (α * s) - 1)) := by linarith
+        have h1 : |α| = |b₁ * z * (Real.exp (α * s) - 1)| := by
+          rw [← abs_neg (b₁ * z * (Real.exp (α * s) - 1))]
+          exact congrArg abs hα_eq
+        linarith [abs_pos.mpr hα]
+      have hu_eq : ∀ y ∈ Metric.ball x₀ r, ∀ t ∈ Icc t₀ (t₀ + δ),
+          u y t = Φ (t - t₀) (w y) := fun y hy ↦ by
+        have hwy : |w y| < M := hw_bdd y hy
+        have hz_den : ∀ t ∈ Icc t₀ (t₀ + δ),
+            α + b₁ * w y * (Real.exp (α * (t - t₀)) - 1) ≠ 0 := fun t ht ↦
+          hden_ne (t - t₀) ⟨by linarith [ht.1], by linarith [ht.2]⟩ (w y) hwy
+        have hz_deriv : ∀ t ∈ Icc t₀ (t₀ + δ),
+            HasDerivAt (fun s ↦ Φ (s - t₀) (w y))
+              (α * Φ (t - t₀) (w y) - b₁ * (Φ (t - t₀) (w y)) ^ 2) t := fun t ht ↦ by
+          have hne := hz_den t ht
+          have hd_exp : HasDerivAt (fun s : ℝ ↦ Real.exp (α * (s - t₀)))
+              (α * Real.exp (α * (t - t₀))) t := by
+            have := ((hasDerivAt_id' t).sub_const t₀).const_mul α |>.exp
+            exact this.congr_deriv (by ring)
+          have hd_num : HasDerivAt (fun s : ℝ ↦ α * Real.exp (α * (s - t₀)) * w y)
+              (α ^ 2 * Real.exp (α * (t - t₀)) * w y) t := by
+            have := (hd_exp.const_mul α).mul_const (w y)
+            exact this.congr_deriv (by ring)
+          have hd_den : HasDerivAt (fun s : ℝ ↦ α + b₁ * w y * (Real.exp (α * (s - t₀)) - 1))
+              (b₁ * w y * (α * Real.exp (α * (t - t₀)))) t :=
+            ((hd_exp.sub_const 1).const_mul (b₁ * w y)).const_add α
+          refine (hd_num.div hd_den hne).congr_deriv ?_
+          dsimp [Φ]; field_simp [hne]
+        have hu_deriv : ∀ t ∈ Icc t₀ (t₀ + δ),
+            HasDerivAt (u y) (α * u y t - b₁ * (u y t) ^ 2) t := fun t ht ↦
+          hode y (hball_sub hy) t ⟨by linarith [ht₀.1, ht.1], by linarith [ht.2, hδ_T]⟩
+        exact logistic_ode_eq_on_Icc hδ_pos.le
+          (fun t ht ↦ (hu_deriv t ht).continuousAt.continuousWithinAt)
+          (fun t ht ↦ (hz_deriv t ht).continuousAt.continuousWithinAt)
+          hu_deriv hz_deriv (by simp [Φ, w, hα])
+      have h_alg : ∀ s ∈ Ioo 0 δ, 2 * α * ‖∇ w x₀‖ ^ 2 =
+          lam * (w x₀) ^ 2 * (α + b₁ * w x₀ * (Real.exp (α * s) - 1)) := fun s hs ↦ by
+        have hts : t₀ + s ∈ Ioo 0 T := ⟨by linarith [ht₀.1, hs.1], by linarith [hs.2, hδ_T]⟩
+        have hev : (fun y ↦ u y (t₀ + s)) =ᶠ[𝓝 x₀] (Φ s ∘ w) := by
+          filter_upwards [Metric.ball_mem_nhds x₀ hr] with y hy
+          simpa [Function.comp_apply] using
+            hu_eq y hy (t₀ + s) ⟨by linarith [hs.1], by linarith [hs.2]⟩
+        have hlap_eq : Δ (fun y ↦ u y (t₀ + s)) x₀ = Δ (Φ s ∘ w) x₀ :=
+          (InnerProductSpace.laplacian_congr_nhds hev).eq_of_nhds
+        have hs_cc : s ∈ Icc 0 δ := Ioo_subset_Icc_self hs
+        have hw0 : |w x₀| < M := hw_bdd x₀ (Metric.mem_ball_self hr)
+        have hD_ne : α + b₁ * w x₀ * (Real.exp (α * s) - 1) ≠ 0 := hden_ne s hs_cc (w x₀) hw0
+        have hΦ_cd : ContDiffAt ℝ 2 (Φ s) (w x₀) :=
+          (contDiffAt_const.mul contDiffAt_id).div
+            (contDiffAt_const.add ((contDiffAt_const.mul contDiffAt_id).mul contDiffAt_const))
+            hD_ne
+        have hcomp := hΦ_cd.laplacian_comp hw_cd
+        have hD_open : IsOpen {z : ℝ | α + b₁ * z * (Real.exp (α * s) - 1) ≠ 0} :=
+          isOpen_ne.preimage (continuous_const.add
+            ((continuous_const.mul continuous_id).mul continuous_const))
+        let e : ℝ := Real.exp (α * s)
+        have he_ne : e ≠ 0 := Real.exp_ne_zero _
+        have he1_ne : e - 1 ≠ 0 := sub_ne_zero.mpr (by
+          intro he1
+          rcases (by simpa [e] using he1 : α = 0 ∨ s = 0) with hα0 | hs0
+          · exact hα hα0
+          · exact hs.1.ne' hs0)
+        have hderiv1 : ∀ z ∈ {z : ℝ | α + b₁ * z * (e - 1) ≠ 0},
+            HasDerivAt (Φ s) (α ^ 2 * e / (α + b₁ * z * (e - 1)) ^ 2) z := fun z hz ↦ by
+          have hd_num : HasDerivAt (fun r : ℝ ↦ α * e * r) (α * e) z := by
+            simpa using (hasDerivAt_id' z).const_mul (α * e)
+          have hd_den : HasDerivAt (fun r : ℝ ↦ α + b₁ * r * (e - 1)) (b₁ * (e - 1)) z := by
+            have := ((hasDerivAt_id' z).const_mul b₁).mul_const (e - 1) |>.const_add α
+            exact this.congr_deriv (by ring)
+          refine (hd_num.div hd_den hz).congr_deriv ?_
+          field_simp [hz]; ring
+        have hderiv1_eq : deriv (Φ s) =ᶠ[𝓝 (w x₀)]
+            fun z ↦ α ^ 2 * e / (α + b₁ * z * (e - 1)) ^ 2 := by
+          filter_upwards [hD_open.mem_nhds hD_ne] with z hz
+          exact (hderiv1 z hz).deriv
+        have hderiv2 : HasDerivAt (fun z ↦ α ^ 2 * e / (α + b₁ * z * (e - 1)) ^ 2)
+            (-(2 * α ^ 2 * e * b₁ * (e - 1)) / (α + b₁ * w x₀ * (e - 1)) ^ 3) (w x₀) := by
+          have hd_den : HasDerivAt (fun z : ℝ ↦ α + b₁ * z * (e - 1)) (b₁ * (e - 1)) (w x₀) := by
+            have := ((hasDerivAt_id' (w x₀)).const_mul b₁).mul_const (e - 1) |>.const_add α
+            exact this.congr_deriv (by ring)
+          have hd_sq : HasDerivAt (fun z : ℝ ↦ (α + b₁ * z * (e - 1)) ^ 2)
+              (2 * (α + b₁ * w x₀ * (e - 1)) ^ (2 - 1) * (b₁ * (e - 1))) (w x₀) := hd_den.pow 2
+          refine ((hasDerivAt_const (w x₀) (α ^ 2 * e)).div hd_sq
+            (pow_ne_zero 2 hD_ne)).congr_deriv ?_
+          have hdiv_alg : ∀ A B d : ℝ, d ≠ 0 →
+              (0 * (d ^ 2) - A * (2 * d ^ (2 - 1) * B)) / (d ^ 2) ^ 2 = -(2 * A * B) / d ^ 3 := by
+            intro A B d hd; field_simp [hd]; ring
+          rw [hdiv_alg (α ^ 2 * e) (b₁ * (e - 1)) (α + b₁ * w x₀ * (e - 1)) hD_ne]; ring
+        have hd1 : deriv (Φ s) (w x₀) = α ^ 2 * e / (α + b₁ * w x₀ * (e - 1)) ^ 2 :=
+          (hderiv1 (w x₀) hD_ne).deriv
+        have hd2 : deriv (deriv (Φ s)) (w x₀) =
+            -(2 * α ^ 2 * e * b₁ * (e - 1)) / (α + b₁ * w x₀ * (e - 1)) ^ 3 :=
+          (hderiv2.congr_of_eventuallyEq hderiv1_eq).deriv
+        have h_lhs : Δ (fun y ↦ u y (t₀ + s)) x₀ = -lam * Φ s (w x₀) := by
+          rw [hlap x₀ hx₀ (t₀ + s) hts, hu_eq x₀ (Metric.mem_ball_self hr) (t₀ + s)
+            ⟨by linarith [hs.1], by linarith [hs.2]⟩]
+          simp
+        rw [← hlap_eq, h_lhs, hlap x₀ hx₀ t₀ ht₀, hd1, hd2] at hcomp
+        change -lam * (α * e * w x₀ / (α + b₁ * w x₀ * (e - 1))) =
+          -(2 * α ^ 2 * e * b₁ * (e - 1)) / (α + b₁ * w x₀ * (e - 1)) ^ 3 * ‖∇ w x₀‖ ^ 2 +
+            α ^ 2 * e / (α + b₁ * w x₀ * (e - 1)) ^ 2 * (-lam * w x₀) at hcomp
+        have hDe_ne : α + b₁ * w x₀ * (e - 1) ≠ 0 := hD_ne
+        let D : ℝ := α + b₁ * w x₀ * (e - 1)
+        have hpoly : -lam * α * e * w x₀ * D ^ 2 =
+            -(2 * α ^ 2 * e * b₁ * (e - 1)) * ‖∇ w x₀‖ ^ 2 +
+              D * (α ^ 2 * e * (-lam * w x₀)) := by
+          have h3 : (-lam * α * e * w x₀ * D ^ 2) / D ^ 3 =
+              (-(2 * α ^ 2 * e * b₁ * (e - 1)) * ‖∇ w x₀‖ ^ 2 +
+                D * (α ^ 2 * e * (-lam * w x₀))) / D ^ 3 := by
+            calc (-lam * α * e * w x₀ * D ^ 2) / D ^ 3
+                = -lam * (α * e * w x₀ / D) := by field_simp [hDe_ne]
+              _ = -(2 * α ^ 2 * e * b₁ * (e - 1)) / D ^ 3 * ‖∇ w x₀‖ ^ 2 +
+                    α ^ 2 * e / D ^ 2 * (-lam * w x₀) := hcomp
+              _ = (-(2 * α ^ 2 * e * b₁ * (e - 1)) * ‖∇ w x₀‖ ^ 2 +
+                    D * (α ^ 2 * e * (-lam * w x₀))) / D ^ 3 := by field_simp [hDe_ne]
+          exact (div_left_inj₀ (pow_ne_zero 3 hDe_ne)).mp h3
+        have hfac : α * e * b₁ * (e - 1) * (2 * α * ‖∇ w x₀‖ ^ 2) =
+            α * e * b₁ * (e - 1) * (lam * (w x₀) ^ 2 * (α + b₁ * w x₀ * (e - 1))) := by
+          dsimp [D] at hpoly; linarith
+        exact mul_left_cancel₀ (mul_ne_zero (mul_ne_zero (mul_ne_zero hα he_ne) hb₁) he1_ne) hfac
+      have hs₁ : δ / 3 ∈ Ioo 0 δ := ⟨by positivity, by linarith⟩
+      have hs₂ : 2 * δ / 3 ∈ Ioo 0 δ := ⟨by positivity, by linarith⟩
+      have he1 := h_alg (δ / 3) hs₁
+      have he2 := h_alg (2 * δ / 3) hs₂
+      have hexp_ne : Real.exp (α * (2 * δ / 3)) - Real.exp (α * (δ / 3)) ≠ 0 := by
+        intro h
+        have hinj := Real.exp_injective (sub_eq_zero.mp h)
+        have : α * (2 * δ / 3 - δ / 3) = 0 := by linarith
+        rcases mul_eq_zero.mp this with h' | h'
+        · exact hα h'
+        · linarith
+      have hdiff : lam * b₁ * (Real.exp (α * (2 * δ / 3)) - Real.exp (α * (δ / 3))) *
+          (w x₀) ^ 3 = 0 := by linarith
+      have hcoeff_ne : b₁ * (Real.exp (α * (2 * δ / 3)) - Real.exp (α * (δ / 3))) ≠ 0 :=
+        mul_ne_zero hb₁ hexp_ne
+      have hlam_w3 : lam * (w x₀) ^ 3 = 0 :=
+        mul_left_cancel₀ hcoeff_ne (by linarith)
+      have hlam_w2 : lam * (w x₀) ^ 2 = 0 := by
+        rcases eq_or_ne (w x₀) 0 with hwz | hwnz
+        · simp [hwz]
+        · exact mul_right_cancel₀ hwnz (by linear_combination hlam_w3)
+      rw [hlam_w2, zero_mul] at he1
+      have hnorm_sq : ‖∇ w x₀‖ ^ 2 = 0 := mul_left_cancel₀ (mul_ne_zero two_ne_zero hα)
+        (by linarith)
+      exact ⟨hlam_w2, sq_eq_zero_iff.mp hnorm_sq⟩
+  refine ⟨norm_eq_zero.mp hfinal.2, ?_⟩
+  rcases eq_or_ne (w x₀) 0 with hwz | hwnz
+  · dsimp [w] at hwz; rw [hwz, mul_zero]
+  · have hlam0 : lam = 0 := (mul_eq_zero.mp hfinal.1).resolve_right (pow_ne_zero 2 hwnz)
+    dsimp [lam] at hlam0
+    exact mul_eq_zero_of_left (div_eq_zero_iff.mp hlam0 |>.resolve_right hd_sub) _
+
+/-- General $n$D quadratic-distortion identifiability on connected open domains
+($b_1 = b_2 \neq 0$, $d_1 \neq d_2$): no boundary condition is even needed to rule out any
+spatially nonconstant common logistic trajectory. -/
+theorem logistic_quad_distortion_identifiable_of_nonconst_nD {n : ℕ}
+    {Ω : Set (EuclideanSpace ℝ (Fin n))} (hΩ_open : IsOpen Ω) (hΩ_pre : IsPreconnected Ω)
+    {T d₁ d₂ a₁ a₂ b₁ : ℝ} {bc : (EuclideanSpace ℝ (Fin n) → ℝ) → Prop}
+    (hb₁ : b₁ ≠ 0) (hd_ne : d₁ ≠ d₂)
+    {u₀ : EuclideanSpace ℝ (Fin n) → ℝ} {u : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
+    (h₁ : IsNonlinearRDSol Ω T bc (fun _ z B ↦ logisticReaction B z) d₁ (a₁, b₁) u₀ u)
+    (h₂ : IsNonlinearRDSol Ω T bc (fun _ z B ↦ logisticReaction B z) d₂ (a₂, b₁) u₀ u)
+    (hnonconst : ∃ t₀ ∈ Ioo 0 T, ∃ x₁ ∈ Ω, ∃ x₂ ∈ Ω, u x₁ t₀ ≠ u x₂ t₀) : False := by
+  obtain ⟨t₀, ht₀, x₁, hx₁, x₂, hx₂, hne⟩ := hnonconst
+  have hdiff : DifferentiableOn ℝ (fun y ↦ u y t₀) Ω :=
+    (((isNonlinearRDSol_iff ..).mp h₁).2.1 t₀ ht₀).2.differentiableOn (by norm_num)
+  have hfderiv0 : Ω.EqOn (fderiv ℝ (fun y ↦ u y t₀)) 0 := fun x hx ↦ by
+    have hgrad0 := (logistic_quad_distortion_grad_zero_nD hΩ_open hb₁ hd_ne h₁ h₂ hx ht₀).1
+    ext v
+    rw [← inner_gradient_left, hgrad0, inner_zero_left]
+    simp only [Pi.zero_apply, zero_apply]
+  exact hne (IsOpen.is_const_of_fderiv_eq_zero hΩ_open hΩ_pre hdiff hfderiv0 hx₁ hx₂)
+
+private lemma logistic_quad_distortion_frontier_of_bounded {n : ℕ} (hn : 0 < n)
+    {Ω : Set (EuclideanSpace ℝ (Fin n))} (hΩ_open : IsOpen Ω) (hΩ_bdd : Bornology.IsBounded Ω)
+    {T d₁ d₂ a₁ a₂ b₁ : ℝ} {bc : (EuclideanSpace ℝ (Fin n) → ℝ) → Prop}
+    (hb₁ : b₁ ≠ 0) (hd_ne : d₁ ≠ d₂)
+    {u₀ : EuclideanSpace ℝ (Fin n) → ℝ} {u : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
+    (h₁ : IsNonlinearRDSol Ω T bc (fun _ z B ↦ logisticReaction B z) d₁ (a₁, b₁) u₀ u)
+    (h₂ : IsNonlinearRDSol Ω T bc (fun _ z B ↦ logisticReaction B z) d₂ (a₂, b₁) u₀ u)
+    {x₀ : EuclideanSpace ℝ (Fin n)} (hx₀ : x₀ ∈ Ω) :
+    ∃ U : Set (EuclideanSpace ℝ (Fin n)), U ⊆ Ω ∧ ∃ y₀ ∈ frontier Ω, y₀ ∈ closure U ∧
+      ∀ s ∈ Ioo 0 T, u y₀ s = u x₀ s ∧ ∀ x ∈ U, ∇ (fun y ↦ u y s) x = 0 := by
+  let U : Set (EuclideanSpace ℝ (Fin n)) := connectedComponentIn Ω x₀
+  have hU_sub : U ⊆ Ω := connectedComponentIn_subset Ω x₀
+  have hU_open : IsOpen U := hΩ_open.connectedComponentIn
+  have hU_pre : IsPreconnected U := isPreconnected_connectedComponentIn
+  have hx₀_U : x₀ ∈ U := mem_connectedComponentIn hx₀
+  have hU_bdd : Bornology.IsBounded U := hΩ_bdd.subset hU_sub
+  have hU_fr_sub : frontier U ⊆ frontier Ω := by
+    intro y hy
+    refine ⟨closure_mono hU_sub hy.1, ?_⟩
+    intro hy_int
+    have hyΩ : y ∈ Ω := interior_subset hy_int
+    have hyU_open : IsOpen (connectedComponentIn Ω y) := hΩ_open.connectedComponentIn
+    have hy_mem : y ∈ connectedComponentIn Ω y := mem_connectedComponentIn hyΩ
+    obtain ⟨z, hz_y, hz_U⟩ := (mem_closure_iff_nhds.mp hy.1) (connectedComponentIn Ω y)
+      (hyU_open.mem_nhds hy_mem)
+    have hyz : connectedComponentIn Ω y = connectedComponentIn Ω z := connectedComponentIn_eq hz_y
+    have hxz : connectedComponentIn Ω x₀ = connectedComponentIn Ω z :=
+      connectedComponentIn_eq (show z ∈ connectedComponentIn Ω x₀ from hz_U)
+    have heq_comp : connectedComponentIn Ω y = U := hyz.trans hxz.symm
+    exact hy.2 (hU_open.interior_eq.symm ▸ (heq_comp ▸ hy_mem))
+  have hU_fr_ne : (frontier U).Nonempty := by
+    by_contra hfr_empty
+    rw [Set.not_nonempty_iff_eq_empty, frontier_eq_empty_iff] at hfr_empty
+    rcases hfr_empty with hU_empty | hU_univ
+    · rw [hU_empty] at hx₀_U; exact hx₀_U
+    · obtain ⟨R, hR⟩ := Metric.isBounded_iff_subset_ball (0 : EuclideanSpace ℝ (Fin n)) |>.mp
+        (hU_univ ▸ hU_bdd)
+      let e₀ : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 (fun _ ↦ 1)
+      have he₀_ne : e₀ ≠ 0 := fun h ↦ by
+        have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin n) ↦ v ⟨0, hn⟩) h
+        simp [e₀] at h0
+      have he₀_pos : 0 < ‖e₀‖ := norm_pos_iff.mpr he₀_ne
+      have hmem := hR (mem_univ (((|R| + 1) / ‖e₀‖) • e₀))
+      rw [Metric.mem_ball, dist_zero_right, norm_smul, Real.norm_eq_abs,
+        abs_of_pos (div_pos (by positivity) he₀_pos), div_mul_cancel₀ _ he₀_pos.ne'] at hmem
+      linarith [le_abs_self R]
+  obtain ⟨y₀, hy₀_fr⟩ := hU_fr_ne
+  refine ⟨U, hU_sub, y₀, hU_fr_sub hy₀_fr, hy₀_fr.1, fun s hs ↦ ?_⟩
+  have hgrad_U : ∀ x ∈ U, ∇ (fun y ↦ u y s) x = 0 := fun x hx ↦
+    (logistic_quad_distortion_grad_zero_nD hΩ_open hb₁ hd_ne h₁ h₂ (hU_sub hx) hs).1
+  have hdiff : DifferentiableOn ℝ (fun y ↦ u y s) U :=
+    ((((isNonlinearRDSol_iff ..).mp h₁).2.1 s hs).2.differentiableOn (by norm_num)).mono hU_sub
+  have hfderiv0 : U.EqOn (fderiv ℝ (fun y ↦ u y s)) 0 := fun x hx ↦ by
+    ext v
+    rw [← inner_gradient_left, hgrad_U x hx, inner_zero_left]
+    simp only [Pi.zero_apply, zero_apply]
+  have hconst_U : Set.EqOn (fun y ↦ u y s) (fun _ ↦ u x₀ s) U := fun x hx ↦
+    IsOpen.is_const_of_fderiv_eq_zero hU_open hU_pre hdiff hfderiv0 hx hx₀_U
+  have hcont_cl : ContinuousOn (fun y ↦ u y s) (closure U) :=
+    (((isNonlinearRDSol_iff ..).mp h₁).2.1 s hs).1.mono (closure_mono hU_sub)
+  have hconst_cl : Set.EqOn (fun y ↦ u y s) (fun _ ↦ u x₀ s) (closure U) :=
+    hconst_U.of_subset_closure hcont_cl continuousOn_const subset_closure subset_rfl
+  exact ⟨hconst_cl hy₀_fr.1, hgrad_U⟩
+
+/-- General $n$D quadratic-distortion Dirichlet identifiability ($n \ge 1$,
+$b_1 = b_2 \neq 0$, $d_1 \neq d_2$): on any bounded open $\Omega \subseteq \mathbb{R}^n$ with
+`dirichletBC (frontier Ω)`, no non-stationary common logistic trajectory exists. -/
+theorem logistic_quad_distortion_identifiable_of_dirichlet_nD {n : ℕ} (hn : 0 < n)
+    {Ω : Set (EuclideanSpace ℝ (Fin n))} (hΩ_open : IsOpen Ω) (hΩ_bdd : Bornology.IsBounded Ω)
+    {T d₁ d₂ a₁ a₂ b₁ : ℝ} (hb₁ : b₁ ≠ 0) (hd_ne : d₁ ≠ d₂)
+    {u₀ : EuclideanSpace ℝ (Fin n) → ℝ} {u : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
+    (h₁ : IsNonlinearRDSol Ω T (dirichletBC (frontier Ω))
+      (fun _ z B ↦ logisticReaction B z) d₁ (a₁, b₁) u₀ u)
+    (h₂ : IsNonlinearRDSol Ω T (dirichletBC (frontier Ω))
+      (fun _ z B ↦ logisticReaction B z) d₂ (a₂, b₁) u₀ u)
+    (hut : ∃ x₀ ∈ Ω, ∃ t₀ ∈ Ioo 0 T, deriv (u x₀) t₀ ≠ 0) : False := by
+  obtain ⟨x₀, hx₀, t₀, ht₀, hderiv_ne⟩ := hut
+  obtain ⟨_, _, y₀, hy₀_Ω, _, hslice⟩ :=
+    logistic_quad_distortion_frontier_of_bounded hn hΩ_open hΩ_bdd hb₁ hd_ne h₁ h₂ hx₀
+  refine hderiv_ne (nonlinear_deriv_zero_of_const_Ioo' ht₀ fun t ht ↦ ?_)
+  suffices h0 : ∀ s ∈ Ioo 0 T, u x₀ s = 0 from (h0 t ht).trans (h0 t₀ ht₀).symm
+  intro s hs
+  have hy₀_eq := (hslice s hs).1
+  have hy₀_bc : u y₀ s = 0 :=
+    (dirichletBC_iff _ _).mp (((isNonlinearRDSol_iff ..).mp h₁).2.2.2.1 s hs) y₀ hy₀_Ω
+  exact hy₀_eq.symm.trans hy₀_bc
+
+/-- General $n$D quadratic-distortion Robin identifiability ($n \ge 1$, $b_1 = b_2 \neq 0$,
+$d_1 \neq d_2$): on any bounded open $\Omega \subseteq \mathbb{R}^n$ with
+`robinBC (frontier Ω) ν σ` (including $\sigma > 0$), no non-stationary common logistic trajectory
+with spatial $C^1(\overline{\Omega})$ gradients exists. -/
+theorem logistic_quad_distortion_identifiable_of_robin_nD {n : ℕ} (hn : 0 < n)
+    {Ω : Set (EuclideanSpace ℝ (Fin n))} (hΩ_open : IsOpen Ω) (hΩ_bdd : Bornology.IsBounded Ω)
+    {ν : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {σ : ℝ}
+    {T d₁ d₂ a₁ a₂ b₁ : ℝ} (hb₁ : b₁ ≠ 0) (hd_ne : d₁ ≠ d₂)
+    {u₀ : EuclideanSpace ℝ (Fin n) → ℝ} {u : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
+    (h₁ : IsNonlinearRDSol Ω T (robinBC (frontier Ω) ν σ)
+      (fun _ z B ↦ logisticReaction B z) d₁ (a₁, b₁) u₀ u)
+    (h₂ : IsNonlinearRDSol Ω T (robinBC (frontier Ω) ν σ)
+      (fun _ z B ↦ logisticReaction B z) d₂ (a₂, b₁) u₀ u)
+    (hgrad_cont : ∀ s ∈ Ioo 0 T, ContinuousOn (∇ (fun y ↦ u y s)) (closure Ω))
+    (hut : ∃ x₀ ∈ Ω, ∃ t₀ ∈ Ioo 0 T, deriv (u x₀) t₀ ≠ 0) : False := by
+  obtain ⟨x₀, hx₀, t₀, ht₀, hderiv_ne⟩ := hut
+  obtain ⟨U, hU_sub, y₀, hy₀_Ω, hy₀_cl, hslice⟩ :=
+    logistic_quad_distortion_frontier_of_bounded hn hΩ_open hΩ_bdd hb₁ hd_ne h₁ h₂ hx₀
+  refine hderiv_ne (nonlinear_deriv_zero_of_const_Ioo' ht₀ fun t ht ↦ ?_)
+  suffices h0 : ∀ s ∈ Ioo 0 T, u x₀ s = 0 from (h0 t ht).trans (h0 t₀ ht₀).symm
+  intro s hs
+  have hgrad_cl : Set.EqOn (∇ (fun y ↦ u y s)) 0 (closure U) :=
+    Set.EqOn.of_subset_closure (hslice s hs).2 ((hgrad_cont s hs).mono (closure_mono hU_sub))
+      continuousOn_const subset_closure subset_rfl
+  have hgrad_y₀ : ∇ (fun y ↦ u y s) y₀ = 0 := hgrad_cl hy₀_cl
+  have hy₀_bc := ((robinBC_iff _ _ _ _).mp
+    (((isNonlinearRDSol_iff ..).mp h₁).2.2.2.1 s hs) y₀ hy₀_Ω).2
+  rw [hgrad_y₀, inner_zero_left, mul_zero, add_zero] at hy₀_bc
+  exact (hslice s hs).1.symm.trans hy₀_bc
 
 end Papers.arxiv_2411_17553
 end

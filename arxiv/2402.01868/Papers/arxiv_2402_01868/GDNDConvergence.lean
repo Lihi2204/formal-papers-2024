@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pratik Rathore, Weimu Lei, Zachary
    Frangella, Lu Lu, Madeleine Udell, "Challenges in Training PINNs: A Loss Landscape
-   Perspective", arXiv:2402.01868 (v1), https://arxiv.org/abs/2402.01868. Original paper
+   Perspective", arXiv:2402.01868 (v2), https://arxiv.org/abs/2402.01868. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 All-iterate ellipsoid confinement of damped Newton's method, condition-number-free local linear
 convergence, end-to-end two-phase convergence of Gradient-Damped Newton Descent (GDND), and an
-overparameterized ill-conditioned PINN non-vacuity instance for `arXiv:2402.01868v1`
+overparameterized ill-conditioned PINN non-vacuity instance for `arXiv:2402.01868v2`
 (Section 7.3 and Appendices G.3-G.4).
 
 ## Main declarations

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,8 +34,8 @@ decaying distribution
 is an exact global solution of `SatisfiesMassShellFokkerPlanck` on `DeSitterSpace n` with Hubble
 rate `H = σ² β / (2 m²)` (`m > 0`). In addition, we establish polynomial-exponential `L¹`
 domination on `(Fin n → ℝ, volume)` and strict positivity of moments and hyperbolic gradient norms
-(`β > 0`, `n ≥ 1`), providing non-vacuous smooth solutions for Theorems 11–13 and Corollary 14 as
-well as the formal `m = 2` counterexamples to the unscaled Theorem 13 formula in `main.tex:838`.
+(`β > 0`, `n ≥ 1`), providing non-vacuous smooth solutions for Theorems 13–15 and Corollary 16 as
+well as the formal `m = 2` counterexamples to the unscaled Theorem 15 formula in `main.tex:838`.
 -/
 
 public section

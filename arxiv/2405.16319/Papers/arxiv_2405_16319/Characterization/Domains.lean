@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,12 +49,12 @@ pairs of kernels and Shimorin's factorization"*, `arXiv:2405.16319`), under stan
 ## Source correspondence
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\label{updatestrcertdef}`, `\eqref{e:ltg:1}`: `recipDiagCoeff`,
+* Definition 6.1 (updatestrcertdef), Eq. (6.1) (e:ltg:1): `recipDiagCoeff`,
   `formalQuotientCoeff`, `formalDefectCoeff`, `diagUnitDomain_eq_diagConvDomain_recipDiagCoeff`,
   `diagUnitDomain_subset_diagConvDomain_of_isFormalShimorinCertificate`,
   `domains_and_strongShimorinCertificate_of_isFormalShimorinCertificate`,
   `domains_and_strongShimorinCertificate_of_normalizedDiagHolomorphic`.
-* `\label{c:tlg}`: `masterCert_domains_of_normalizedDiagHolomorphic`,
+* Corollary 6.3 (c:tlg): `masterCert_domains_of_normalizedDiagHolomorphic`,
   `isNormalizedDiagHolomorphicKernelOn_masterCertKernel`,
   `masterCertDefect_holomorphic_and_factorization`,
   `domains_and_strongShimorinCertificate_of_isCompleteCaratheodoryPair`.
@@ -824,7 +824,7 @@ theorem diagUnitDomain_subset_diagConvDomain_of_isFormalShimorinCertificate
   intro z hz w hw
   simpa only [star_star] using heqOn (show (z, star w) ∈ U ×ˢ (star '' U) from ⟨hz, ⟨w, hw, rfl⟩⟩)
 
-/-- Full domain and strong-certificate package (`\label{l:tlg}`, `\eqref{e:ltg:1}`). -/
+/-- Full domain and strong-certificate package (Proposition 6.2 (l:tlg), Eq. (6.1) (e:ltg:1)). -/
 theorem domains_and_strongShimorinCertificate_of_isFormalShimorinCertificate
     {kc ℓc tc : (Fin g → ℕ) → ℝ} (hk0 : kc 0 = 1) (hℓ0 : ℓc 0 = 1) (hk_nn : ∀ a, 0 ≤ kc a)
     (hℓ_nn : ∀ a, 0 ≤ ℓc a) (h0k : (0 : Fin g → ℂ) ∈ Complex.diagConvDomain kc)
@@ -859,7 +859,8 @@ theorem domains_and_strongShimorinCertificate_of_isFormalShimorinCertificate
     diagUnitDomain_subset_diagConvDomain_of_isFormalShimorinCertificate hk0 hℓ0 hk_nn hℓ_nn h0k
       h0ℓ hcert, hsub_g, hsub_h, hstr, fun z hz w hw ↦ ⟨hfac_ℓ z hz w hw, hfac_k z hz w hw⟩⟩
 
-/-- Ergonomic specialization of `\label{l:tlg}` to normalized diagonal holomorphic kernels. -/
+/-- Ergonomic specialization of Proposition 6.2 (l:tlg) to normalized diagonal holomorphic
+kernels. -/
 theorem domains_and_strongShimorinCertificate_of_normalizedDiagHolomorphic
     {Ω₁ Ω₂ : Set (Fin g → ℂ)} {k ℓ : (Fin g → ℂ) → (Fin g → ℂ) → ℂ} {kc ℓc tc : (Fin g → ℕ) → ℝ}
     (hk : IsNormalizedDiagHolomorphicKernelOn Ω₁ k kc)

@@ -1,16 +1,18 @@
 # Chorded Cycle Facets of the Clique Partitioning Polytope
 
-Lean 4 formalization of Jannik Irmai, Lucas Fabian Naumann, and Bjoern Andres, *"Chorded cycle facets of the clique partitioning polytope"* (`arXiv:2411.03407v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jannik Irmai, Lucas Fabian Naumann, and Bjoern Andres, *"Chorded cycle facets of the clique partitioning polytope"* (`arXiv:2411.03407v3`).
 
 ## Formalization Notes
 
-The following notes record three minor edge-case or proof-step discrepancies observed while formalizing Jannik Irmai, Lucas Fabian Naumann, and Bjoern Andres, *"Chorded cycle facets of the clique partitioning polytope"* (`arXiv:2411.03407v1`, the source archive). None of these items affects the paper's main characterization theorem (`thm:main-theorem`, `qChordedCycle_inducesFacet_iff`), which holds verbatim as stated.
+The following notes record three minor edge-case or proof-step discrepancies observed while formalizing Jannik Irmai, Lucas Fabian Naumann, and Bjoern Andres, *"Chorded cycle facets of the clique partitioning polytope"* (`arXiv:2411.03407v3`, the source archive). None of these items affects the paper's main characterization theorem (`thm:main-theorem`, `qChordedCycle_inducesFacet_iff`), which holds verbatim as stated.
 
 ---
 
 ### 1. Zero Lifting Theorem (`thm:zero-lifting`): boundary case $n = 2$
 
-- **Source location**: `sections/preliminaries.tex`, Theorem 1 (`thm:zero-lifting`), lines 37–40 (`arXiv:2411.03407v1`).
+- **Source location**: `sections/preliminaries.tex`, Theorem 1 (`thm:zero-lifting`), lines 37–40 (`arXiv:2411.03407v3`).
 - **Source statement**: For any $n \in \mathbb{N}$, $a \in \mathbb{Z}^{E_n}$, $\alpha \in \mathbb{Z}$, if $a^\top x \le \alpha$ induces a facet of $\mathrm{CP}_n$, then for every $m \ge n$, the zero-lifted inequality $\bar{a}^\top \bar{x} \le \alpha$ induces a facet of $\mathrm{CP}_m$.
 - **Note**: For $n = 2$, the complete graph $K_2$ has a single edge $e = \{0, 1\}$, so $\mathrm{CP}_2 = [0, 1] \subseteq \mathbb{R}^{E_2}$ is a $1$-dimensional polytope whose two facets are the $0$-dimensional faces $\{x_e = 0\}$ (induced by $-x_e \le 0$) and $\{x_e = 1\}$ (induced by $x_e \le 1$). Lifting $-x_e \le 0$ to $\mathrm{CP}_3$ yields a facet (a box inequality), whereas lifting $x_e \le 1$ to $\mathrm{CP}_3$ does **not** induce a facet: on $\mathrm{CP}_3$ every vertex with $x_{\{0,1\}} = 1$ satisfies $x_{\{0,2\}} = x_{\{1,2\}}$ by the triangle inequalities, so the induced face has affine dimension $1 < \dim \mathrm{CP}_3 - 1 = 2$. (Indeed, the classical zero-lifting theorem requires $n \ge 3$, or when $n = 2$ excludes the upper-bound inequality $x_{\{0,1\}} \le 1$.)
 - **Lean witness & repair**:
@@ -22,7 +24,7 @@ The following notes record three minor edge-case or proof-step discrepancies obs
 
 ### 2. Cycle-edge count identity (Eq. (12)): indiscrete partition case
 
-- **Source location**: `sections/appendix.tex`, Appendix A.2 (Proof of Lemma 3 / `lem:part`), Eq. (12) (`eq:cycle_edges`), lines 37–40 (`arXiv:2411.03407v1`).
+- **Source location**: `sections/appendix.tex`, Appendix A.2 (Proof of Lemma 3 / `lem:part`), Eq. (12) (`eq:cycle_edges`), lines 37–40 (`arXiv:2411.03407v3`).
 - **Source statement**: For any partition $\Pi$ of $\mathbb{Z}_k$ and its induced cycle partition $\Pi^{\mathrm{cyc}}$,
   $$\sum_{i \in \mathbb{Z}_k} x^\Pi_{\{i, i+1\}} = k - |\Pi^{\mathrm{cyc}}|.$$
 - **Note**: When $\Pi = \{\mathbb{Z}_k\}$ is the indiscrete partition (so $\Pi^{\mathrm{cyc}} = \{\mathbb{Z}_k\}$ has $|\Pi^{\mathrm{cyc}}| = 1$), every cycle edge $\{i, i+1\}$ lies inside the single part, giving $\sum_{i \in \mathbb{Z}_k} x^\Pi_{\{i, i+1\}} = k$, whereas $k - |\Pi^{\mathrm{cyc}}| = k - 1$. The identity holds for every partition with $|\Pi^{\mathrm{cyc}}| \ge 2$ (equivalently, whenever at least one cycle edge is cut).
@@ -34,7 +36,7 @@ The following notes record three minor edge-case or proof-step discrepancies obs
 
 ### 3. Long-chord construction for $b_{\{i, i + s q + q\}}$ ($m \ge 4$): unnumbered 4-term $\psi$-display
 
-- **Source location**: `sections/chorded-cycles.tex`, Section 4 (Proof of Theorem 2 / `thm:main-theorem`, sufficiency, case $m \ge 4$), unnumbered `alignat*` display at lines 329–337 (`arXiv:2411.03407v1`).
+- **Source location**: `sections/chorded-cycles.tex`, Section 4 (Proof of Theorem 2 / `thm:main-theorem`, sufficiency, case $m \ge 4$), unnumbered `alignat*` display at lines 329–337 (`arXiv:2411.03407v3`).
 - **Source statement**: To deduce $b_{\{i, i + sq + q\}} = 0$ for $1 \le s \le m - 3$, the proof takes the four size tuples from Eq. (8) (`eq:construction-long-chords`) with $j = 2$ and swaps components $s + 2$ and $s + 3$, claiming
   $$b_{\{i, i+sq+q\}} = b^\top \psi(i-q+1, (\overline{q}, q^s, \overline{q}, 1, q^{m-s-2})) - b^\top \psi(\dots, \overline{q}, 2, \dots) - b^\top \psi(\dots, \overline{q-1}, 2, \dots) + b^\top \psi(\dots, \overline{q-1}, 3, \dots).$$
 - **Note**: Two issues occur in this display:
@@ -50,16 +52,16 @@ The following notes record three minor edge-case or proof-step discrepancies obs
 - **Title**: *Chorded cycle facets of the clique partitioning polytope*
 - **Author(s)**: Jannik Irmai, Lucas Fabian Naumann, Bjoern Andres
 - **Copyright**: Copyright © 2025 Jannik Irmai, Lucas Fabian Naumann, Bjoern Andres (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.03407 (`arXiv:2411.03407v1`); arXiv cs.DM (2025)
+- **Source**: https://arxiv.org/abs/2411.03407 (`arXiv:2411.03407v3`); arXiv cs.DM (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2411.03407v1` (matching the source archive).
+- **Formalized version**: `arXiv:2411.03407v3` (matching the source archive).
 - **Canonical carriers**: Built directly on `SimpleGraph.completeGraph`, `Finpartition (Finset.univ : Finset (Fin n))`, `ZMod k`, `Sym2`, `convexHull ℝ`, `PaperLib.Analysis.PolyhedralBanach.Polytope` (`Convex.IsPolytope`, `Convex.IsFace`, `Convex.IsFacet`), `PaperLib.Geometry.Convex.Polytope.NormalCone`, and `PaperLib.Optimization.IntegerProgramming.ChvatalGomory` (`elemCGClosure`).
-- **Minor source discrepancies**: Three minor edge-case or proof-step discrepancies in `arXiv:2411.03407v1` are documented with compiling Lean witnesses in `## Formalization Notes`; the paper's main characterization theorem (Theorem 2, `thm:main-theorem`) holds unmodified as stated.
+- **Minor source discrepancies**: Three minor edge-case or proof-step discrepancies in `arXiv:2411.03407v3` are documented with compiling Lean witnesses in `## Formalization Notes`; the paper's main characterization theorem (Theorem 2, `thm:main-theorem`) holds unmodified as stated.
 
 ## Modules and Paper Correspondence
 

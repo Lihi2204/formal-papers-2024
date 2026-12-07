@@ -33,7 +33,7 @@ and Annan Yu, *"How to reveal the rank of a matrix?"* (`arXiv:2405.04330`):
 None for the declarations in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -326,7 +326,7 @@ theorem schurComplement_sv_eq_sub_approx {m n k : ℕ} {A : Matrix (Fin m) (Fin 
 theorem l2OpNorm_sub_approx_eq_schur {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
     (F : PartialLU A k) : l2OpNorm (A - F.approx) = l2OpNorm F.schur := by
   rw [l2OpNorm_eq_matrixSingularValue_zero, l2OpNorm_eq_matrixSingularValue_zero,
-    schurComplement_sv_eq_sub_approx]
+    schurComplement_sv_eq_sub_approx F 0]
 
 end SchurSingularValues
 

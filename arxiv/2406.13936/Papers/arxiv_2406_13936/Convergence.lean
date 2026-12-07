@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim Tsz-Kit Lau, Weijian Li, Chenwei Xu,
    Han Liu, Mladen Kolar, "Communication-Efficient Adaptive Batch Size Strategies for
-   Distributed Local Gradient Methods", arXiv:2406.13936 (v1), https://arxiv.org/abs/2406.13936v1.
+   Distributed Local Gradient Methods", arXiv:2406.13936 (v2), https://arxiv.org/abs/2406.13936v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,14 +17,14 @@ public import Papers.arxiv_2406_13936.StochasticMinibatch
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
-# Convergence Guarantees for Adaptive Local Gradient Methods (`arXiv:2406.13936v1`, Section 5)
+# Convergence Guarantees for Adaptive Local Gradient Methods (`arXiv:2406.13936v2`, Section 5)
 
 This module formalizes the main convergence theorems (Theorems 1–3), their Appendix B.2 proofs,
 the analytical
 threshold trade-off in Remark 1, and unconditional end-to-end instantiations on the concrete
 multi-worker adaptive finite-sum Local SGD process from `StochasticMinibatch.lean` for Tim Tsz-Kit
 Lau, Weijian Li, Chenwei Xu, Han Liu, and Mladen Kolar, *Communication-Efficient Adaptive Batch
-Size Strategies for Distributed Local Gradient Methods* (`arXiv:2406.13936v1`).
+Size Strategies for Distributed Local Gradient Methods* (`arXiv:2406.13936v2`).
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ Size Strategies for Distributed Local Gradient Methods* (`arXiv:2406.13936v1`).
 
 ## Formalization Notes
 
-In Theorem 1 (`\label{thm:conv_strong_cvx}`, `main_batch_local.tex:930-931`), `arXiv:2406.13936v1`
+In Theorem 1 (`\label{thm:conv_strong_cvx}`, `main_batch_local.tex:930-931`), `arXiv:2406.13936v2`
 displays the exponential decay factor $\exp(-\frac{\mu K}{10 L (H M + \eta^2)})$, whereas the
 one-step contraction factor in Lemma B.8 (`1 - \mu \alpha / 2` with $\alpha \le \frac{1}{10 L (H M
 + \eta^2)}$, cf. `main_batch_local.tex:1477`) yields denominator $20$ rather than $10$:

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Priyanka Sharma, Ashutosh Singh, Om Prakash,
-"DNA codes from (θ, d, γ)-constacyclic codes over Z_4 + ω Z_4", arXiv:2412.10212 (v1),
+"DNA codes from (θ, d, γ)-constacyclic codes over Z_4 + ω Z_4", arXiv:2412.10212 (v2),
 https://arxiv.org/abs/2412.10212. Original paper copyright (c) 2024 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 2 (Preliminaries) of Priyanka Sharma, Ashutosh Singh, and
 Om Prakash, *"DNA codes from $(\text{\textbaro}, \mathfrak{d}, \gamma)$-constacyclic codes over
-$\mathbb{Z}_4 + \omega\mathbb{Z}_4$"* (`arXiv:2412.10212v1`):
+$\mathbb{Z}_4 + \omega\mathbb{Z}_4$"* (`arXiv:2412.10212v2`):
 
 1. **The commutative semi-local principal ideal ring**
    $\mathfrak{R} = \mathbb{Z}_4 + \omega\mathbb{Z}_4$ (`Z4Omega`), where $\omega^2 = \omega$:

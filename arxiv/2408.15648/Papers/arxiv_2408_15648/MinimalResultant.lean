@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Khoa D. Nguyen, Anwesh Ray, "Counting
    rational maps on $\mathbb{P}^1$ with prescribed local conditions", arXiv:2408.15648 (v5,
-   arXiv:2408.15648v5), https://arxiv.org/abs/2408.15648,
+   arXiv:2408.15648v3), https://arxiv.org/abs/2408.15648,
    DOI: https://doi.org/10.1007/s40993-026-00703-8. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -60,11 +60,11 @@ formula `ord_p(Res(φ)) = p^{ε_p(φ)}`, and the local resultant-nondivisibility
 
 ## Source correspondence
 
-* `arXiv:2408.15648v5`, Section 4.1 (`v5_Submitted.tex:667-674`): mod-`p` reduction and three-way
+* `arXiv:2408.15648v3`, Section 4.1 (`v5_Submitted.tex:667-674`): mod-`p` reduction and three-way
   characterization of good reduction.
-* `arXiv:2408.15648v5`, Section 4.1 (`v5_Submitted.tex:679-687`): `ε_p(φ)`, minimal resultant
+* `arXiv:2408.15648v3`, Section 4.1 (`v5_Submitted.tex:679-687`): `ε_p(φ)`, minimal resultant
   `ℜ_φ`, minimality at `p`, and global minimality.
-* `arXiv:2408.15648v5`, Section 4.1 (`v5_Submitted.tex:690-710`): valuation criteria for global
+* `arXiv:2408.15648v3`, Section 4.1 (`v5_Submitted.tex:690-710`): valuation criteria for global
   minimality and subsets `𝒩_p^{(k)}`, `𝒢_p`, `𝒱_Σ`, `𝒲_Σ`.
 
 ## Formalization Notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Connor Roberts, Emir Sezik, Eloise Lardet,
-   "Ratchet-mediated resetting: Current, efficiency, and exact solution", arXiv:2405.10698 (v1),
+   "Ratchet-mediated resetting: Current, efficiency, and exact solution", arXiv:2405.10698 (v2),
    https://arxiv.org/abs/2405.10698, DOI: https://doi.org/10.1088/1751-8121/ad62c9. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2405_10698.SteadyStateLimits
 # Weak Resetting Fokker-Planck Equations, Density Symmetries, and Mod-Linear Limit
 
 This module formalizes the remaining Section III (`Sec:ProbabilityDensities`) properties of
-`arXiv:2405.10698v1`:
+`arXiv:2405.10698v2`:
 1. Weak Dirac-delta Fokker-Planck equations `subeq:FP_resetting_dimensionless1` and
    `subeq:FP_resetting_dimensionless2` for $\tilde{P}_R$ and total weak continuity
    `eq:continuityeq`.

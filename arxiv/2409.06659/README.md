@@ -1,7 +1,9 @@
-# Amortized Stabilizer Rényi Entropy of Quantum Dynamics (`arXiv:2409.06659`)
+# Amortized Stabilizer Rényi Entropy of Quantum Dynamics (`arXiv:2409.06659v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of *"Amortized Stabilizer Rényi Entropy of Quantum Dynamics"* by
-Chengkai Zhu, Yu-Ao Chen, Zhiping Liu, Zhan Yu, Zanqiu Shen, and Xin Wang (`arXiv:2409.06659`),
+Chengkai Zhu, Yu-Ao Chen, Zhiping Liu, Zhan Yu, Zanqiu Shen, and Xin Wang (`arXiv:2409.06659v1`),
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero
 `sorry`, `admit`, `native_decide`, or custom/megatheorem axioms.
 
@@ -18,7 +20,7 @@ evolution) are empirical numerical evaluations and are not formalized.
 - **Title**: *Amortized Stabilizer Rényi Entropy of Quantum Dynamics*
 - **Author(s)**: Chengkai Zhu, Yu-Ao Chen, Zhiping Liu, Zhan Yu, Zanqiu Shen, Xin Wang
 - **Copyright**: Copyright © 2024 Chengkai Zhu, Yu-Ao Chen, Zhiping Liu, Zhan Yu, Zanqiu Shen, Xin Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.06659 (`arXiv:2409.06659`)
+- **Source**: https://arxiv.org/abs/2409.06659 (`arXiv:2409.06659v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -42,7 +44,7 @@ libraries:
 
 | Module | Contents |
 | --- | --- |
-| `Papers/arxiv_2409_06659.lean` | Umbrella re-export and unconditional non-degenerate non-vacuity witnesses (`nonvacuity_magicMeasure_and_tCountDecomp`, `nonvacuity_appendixB_measures_and_decomps`) |
+| `Papers/arxiv_2409_06659/Umbrella.lean` | Umbrella re-export and unconditional non-degenerate non-vacuity witnesses (`nonvacuity_magicMeasure_and_tCountDecomp`, `nonvacuity_appendixB_measures_and_decomps`) |
 | `Papers/arxiv_2409_06659/Defs.lean` | Pure states (`PureState`), tensor products, Hermitian Pauli basis (`hermPauli`), Pauli expectations (`pauliExpect`), `CliffordGroup`, `IsStabilizerState`, `choiState`, standard gates (`phaseS`, `phaseGate`, `sqrtTGate`, `cczGate`, `ccRzGate`) |
 | `Papers/arxiv_2409_06659/PauliReduction.lean` | Clifford conjugation of Pauli strings and canonical reduction of any nontrivial Pauli string to `Z_n` (`exists_clifford_conj_eq_pauliZ_last`) |
 | `Papers/arxiv_2409_06659/StabilizerTheory.lean` | Pauli-stabilizer cardinality characterization (`isStabilizerState_iff_card_pauli`), finiteness of stabilizer projectors (`finite_stabilizerProjectors`), bipartite stabilizer factorization (`bipartite_stabilizer_factor`), Choi-state Clifford characterization (`isStabilizerState_choi_iff_clifford`) |
@@ -67,8 +69,8 @@ All declarations live in `namespace Papers.arxiv_2409_06659`.
 | --- | --- | --- |
 | Preliminaries: Stabilizer Rényi entropy `M_α(|ψ⟩)` (`main.tex:494-525`) | `stabilizerRenyiEntropy`, `stabilizerRenyiEntropy_nonneg`, `stabilizerRenyiEntropy_eq_zero_iff`, `stabilizerRenyiEntropy_actGate_clifford`, `stabilizerRenyiEntropy_tensorState` | Faithful |
 | Definition 1: Amortized magic `M^A(U)` & strict `M̃^A(U)` (`main.tex:534-544`) | `MagicMeasure`, `amortizedMagic`, `strictAmortizedMagic` | Faithful |
-| Definition 2: Amortized SRE `M_α^A(U)` & strict `M_α^{SA}(U)` (`main.tex:561-569`) | `amortizedSRE`, `strictAmortizedSRE`, `ofReal_amortizedSRE_eq_amortizedMagic` | Faithful |
-| Inline claim: `√T` prior-magic boost (`main.tex:570`) | `stabilizerRenyiEntropy_two_sqrtT_magic_boost`, `stabilizerRenyiEntropy_two_sqrtT_le_of_isStabilizerState` | Faithful |
+| Definition 2: Amortized SRE `M_α^A(U)` & strict `M̃_α^A(U)` (`main.tex:561-570`) | `amortizedSRE`, `strictAmortizedSRE`, `ofReal_amortizedSRE_eq_amortizedMagic` | Faithful |
+| Inline claim: `√T` prior-magic boost (`main.tex:519-530`) | `stabilizerRenyiEntropy_two_sqrtT_magic_boost`, `stabilizerRenyiEntropy_two_sqrtT_le_of_isStabilizerState` | Faithful |
 | Inline claim: Ancilla necessity for `√T H √T` (`main.tex:574`) | `ancilla_necessary_sqrtT_H_sqrtT` | Faithful |
 | Proposition 1 (`prop:SMA_meqn`, `main.tex:576-578`) | `strictAmortizedSRE_eq_iSup_2n`, `strictAmortizedSRE_attained` | Faithful |
 | Theorem 2 (`thm:amor_magic_T`, `main.tex:597-599, 992-994`) | `thm_amor_magic_T` (`M_2^A(T) = 2 - log_2 3`) | Faithful |
@@ -95,13 +97,14 @@ All declarations live in `namespace Papers.arxiv_2409_06659`.
 
 ## Formalization Notes
 
-1. **Quantifier order and dimension notation in Lemma 5 (`lem:equal_dim`, `main.tex:787-792`, `arXiv:2409.06659`)**:
+1. **Quantifier order and dimension notation in Lemma 5 (`lem:equal_dim`, `main.tex:787-792`, `arXiv:2409.06659v1`)**:
    The literal text of Lemma 5 (`lem:equal_dim`) places `∃ |ψ⟩_{AB'} ∈ Stab_{2n}` *before* `∀ |φ⟩_{AB} ∈ Stab_{n+m}` (and writes `I_{2^{n+m}}` in place of `I_{2^m}`). That swapped quantifier order is false even for `n = 1` and `U = T`, as proved by `Papers.arxiv_2409_06659.lem_equal_dim_literal_swapped_false`: no single 2-qubit stabilizer state `|ψ⟩` matches the SRE of `(T ⊗ I_m)|φ⟩` across all `(m, |φ⟩)`. With the intended quantifier order (`∀ m |φ⟩, ∃ |ψ⟩ ∈ Stab_{2n}` with `I_{2^m}`), the lemma holds as `Papers.arxiv_2409_06659.lem_equal_dim_repaired` (and `exists_stabilizer_2n_eq`), directly yielding Proposition 1 (`prop:SMA_meqn`, `strictAmortizedSRE_eq_iSup_2n` and `strictAmortizedSRE_attained`).
 
-2. **Missing `log_2` in the Appendix B `T`-gate Lemma (Lemma 8, `main.tex:928-930`, `arXiv:2409.06659`)**:
+2. **Missing `log_2` in the Appendix B `T`-gate Lemma (Lemma 8, `main.tex:928-930`, `arXiv:2409.06659v1`)**:
    The lemma at `main.tex:928-930` states `ξ_log^A(T) = (sec(π/8))²` for the amortized *logarithmic* stabilizer extent `ξ_log^A` defined in `main.tex:886-898`. Because `ξ(T|+⟩) = (sec(π/8))² = 4 - 2√2 ≈ 1.1716` (`stabilizerExtent_phaseT_plusState`), the logarithmic value is `log_2((sec(π/8))²) ≈ 0.2284`, not `(sec(π/8))²`. We formally disprove the un-logged equality in `Papers.arxiv_2409_06659.amortizedLogExtent_phaseT_ne_sq_sec` and prove the repaired statement `amortizedLogExtent Gate.phaseT = Real.logb 2 ((Real.cos (Real.pi / 8))⁻¹ ^ 2)` in `Papers.arxiv_2409_06659.amortizedLogExtent_phaseT_eq`.
 
 3. **Additional conventions & minor typographic notes**:
    - **Faithfulness of `MagicMeasure`**: `main.tex:532` states faithfulness in one direction (`M(|ψ⟩) = 0` for `|ψ⟩ ∈ Stab_n`), while the proof of faithfulness of amortized magic (`main.tex:708`) uses the standard two-sided faithfulness `M(|ψ⟩) = 0 ↔ |ψ⟩ ∈ Stab_n`. `MagicMeasure.eq_zero_iff` encodes this two-sided property, which is satisfied by all three measures in the paper (`sreMagicMeasure`, `logRoMMagicMeasure`, `logExtentMagicMeasure`).
+   - **Pauli rotation convention in the nonstabilizing-power counterexample (`main.tex:627` vs. `main.tex:593`)**: `main.tex:593` writes `R_z(θ) = e^{-i θ Z}`, whereas the non-subadditivity counterexample `U_1 = R_z(π) R_x(π/2) R_z(π/10)`, `U_2 = √T` at `main.tex:627` uses the standard half-angle convention `rotZGate θ = e^{-i θ Z / 2}`, `rotXGate θ = e^{-i θ X / 2}` (so `R_z(π)` and `R_x(π/2)` are Clifford and `R_z(π/10) √T` shifts phase by `π/10 + π/8`), under which `nonstabilizingPower_not_subadditive` holds verbatim.
    - **Square-root notation in Proposition 7 (`pro:str_amo_stab_extent`, `main.tex:905-917`)**: The displayed derivation omits the square/square-root between `∑ |c_i|` and `ξ = (∑ |c_i|)²` in intermediate lines; the final multiplicative inequality `ξ((U ⊗ I_m)|ψ⟩) ≤ ξ(|ψ⟩) · ξ((U ⊗ I_n)|φ*⟩)` (`stabilizerExtent_actGate_tensor_one_le`) and Proposition 7 (`pro_str_amo_stab_extent`) hold as stated.
    - **Typo in `QFT_4` display (`main.tex:636`)**: The sentence at `main.tex:636` repeats `QFT_3` in the second inequality ("`t(QFT_3) ≥ 6` and `t(QFT_3) ≥ 8` ... for `QFT_3` and `QFT_4`, respectively"); both `tCount_qft3_ge_six` and `tCount_qft4_ge_eight` are proved for `qftGate 3` and `qftGate 4`, respectively.

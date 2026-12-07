@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Amin Zarrabian, Parastoo Sadeghi,
-   "Privacy-Utility Tradeoff Based on $\alpha$-lift", arXiv:2406.06990 (v1),
+   "Privacy-Utility Tradeoff Based on $\alpha$-lift", arXiv:2406.06990 (v2),
    https://arxiv.org/abs/2406.06990. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 Formalizes the channel inversion, output-alphabet reindexing invariance, and conditional-entropy
 decomposition of mutual information from Section 2 (`V2.tex`, Equations (10), (12)–(13), (17)–(19),
 lines 257–301) of Zarrabian and Sadeghi (*Privacy-Utility Tradeoff Based on $\alpha$-lift*,
-`arXiv:2406.06990v1`):
+`arXiv:2406.06990v2`):
 
 1. **Forward–backward channel bijection**: reconstruction `forwardChannelOfBackward` of a forward
    mechanism $M(y \mid x) = P_Y(y) P_{X|Y=y}(x) / P_X(x)$ from a backward posterior channel

@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Usman Mushrraf, "Perfect Hermitian rank-metric codes", arXiv:2409.16753 (v1),
-https://arxiv.org/abs/2409.16753v1. Original paper copyright (c) 2025 the author, licensed under
+Usman Mushrraf, "Perfect Hermitian rank-metric codes", arXiv:2409.16753 (v2),
+https://arxiv.org/abs/2409.16753v2. Original paper copyright (c) 2025 the author, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
@@ -23,7 +23,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 # Ambient Hermitian Matrix Space, Rank Metric, and Singleton-Like Bound (`arXiv:2409.16753`)
 
 This module formalizes Section 1 and the metric/sphere definitions of Section 2 from
-Usman Mushrraf, *"Perfect Hermitian rank-metric codes"* (`arXiv:2409.16753v1`), over an arbitrary
+Usman Mushrraf, *"Perfect Hermitian rank-metric codes"* (`arXiv:2409.16753v2`), over an arbitrary
 finite quadratic extension $E / K$ realized by a finite field `E` equipped with a quadratic
 involution `σ : E →+* E` (`FiniteField.IsQuadraticInvolution σ`, fixed subfield
 `K := σ.eqLocusField (RingHom.id E)`, order `q := Matrix.fixedFieldCard σ`, `|E| = q^2`):
@@ -64,7 +64,7 @@ involution `σ : E →+* E` (`FiniteField.IsQuadraticInvolution σ`, fixed subfi
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2409.16753v1`):
+* `main.tex` (`arXiv:2409.16753v2`):
   * Section 1, Definition 1.1 & preliminaries (lines 139–146): `Matrix.hermitianSubmodule`,
     `natCard_field_eq_fixedFieldCard_sq`, `mem_hermitianSubmodule_iff_frobenius`,
     `finrank_hermitianSubmodule`, `natCard_hermitianSubmodule`, `rankDist`, `HermitianCode`,

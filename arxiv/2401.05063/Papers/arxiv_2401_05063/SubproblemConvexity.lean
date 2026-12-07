@@ -33,7 +33,7 @@ Formalization of the subproblem implementability results in Section 3 of Ion Nec
    `y ↦ T_p^f(y; x) + (M_p / (p + 1)!) * ‖y - x‖ ^ (p + 1)` is convex on `Set.univ` whenever
    `M_p ≥ p * L_p^f` (`p ≥ 1`), and `convex_epigraph_hoDcModel_of_one` showing convexity of the
    full surrogate `m_p^1(·; x)` when `q = 1`.
-2. **Cubic Regularized Newton 1D Convex Reformulation** (`\eqref{eq:subproblem2}`, lines 280–292):
+2. **Cubic Regularized Newton 1D Convex Reformulation** (Eq. (14), lines 280–292):
    `cubicSubproblem`, `cubicDualDomain`, `cubicShiftOp`, `cubicShiftEquiv`, `cubicDualObj`,
    convexity of `cubicDualDomain` and `cubicDualObj` (`convex_cubicDualDomain`,
    `convexOn_cubicDualObj`), weak duality (`neg_cubicDualObj_le_cubicSubproblem`), global
@@ -57,7 +57,7 @@ Formalization of the subproblem implementability results in Section 3 of Ion Nec
 
 `higherorderDC_0.tex` (`arXiv:2401.05063v1`, Section 3):
 - Lines 275–279: `convexOn_regularizedTaylorPoly_of_ge_mul`, `convex_epigraph_hoDcModel_of_one`.
-- Eq. `\eqref{eq:subproblem2}` (lines 280–292): `cubicSubproblem`, `cubicDualDomain`,
+- Eq. (14) (lines 280–292): `cubicSubproblem`, `cubicDualDomain`,
   `cubicDualObj`, `convex_cubicDualDomain`, `convexOn_cubicDualObj`,
   `isMinOn_cubicSubproblem_of_secular`, `exists_secular_root_of_posDef`,
   `exists_secular_root_of_nondegenerate`.
@@ -67,7 +67,7 @@ Formalization of the subproblem implementability results in Section 3 of Ion Nec
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology RealInnerProductSpace Gradient
@@ -426,8 +426,9 @@ section CubicSubproblem
 
 variable {n : ℕ}
 
-/-- Cubic regularized Newton subproblem objective (`\eqref{eq:subproblem2}`):
+/-- Cubic regularized Newton subproblem objective (Eq. (14)):
 `⟪v, h⟫ + (1 / 2) * ⟪H h, h⟫ + (M / 6) * ‖h‖ ^ 3`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cubicSubproblem (v : EuclideanSpace ℝ (Fin n))
     (H : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)) (M : ℝ)
     (h : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -441,7 +442,7 @@ theorem cubicSubproblem_def (v : EuclideanSpace ℝ (Fin n))
       ⟪v, h⟫ + (1 / 2 : ℝ) * ⟪H h, h⟫ + (M / 6 : ℝ) * ‖h‖ ^ 3 := rfl
 
 /-- Shifted linear operator `H + (M * r / 2) • I_n`. -/
-noncomputable def cubicShiftOp
+@[expose, nolint defsWithUnderscore] noncomputable def cubicShiftOp
     (H : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)) (M r : ℝ) :
     EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) :=
   H + (M * r / 2) • ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin n))
@@ -460,7 +461,7 @@ theorem cubicShiftOp_apply
     cubicShiftOp H M r u = H u + (M * r / 2) • u := rfl
 
 /-- Convex dual domain `𝒟 = {r : ℝ | 0 ≤ r ∧ ∀ u ≠ 0, 0 < ⟪(H + (M * r / 2) I_n) u, u⟫}`. -/
-def cubicDualDomain
+@[expose, nolint defsWithUnderscore] def cubicDualDomain
     (H : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)) (M : ℝ) : Set ℝ :=
   {r : ℝ | 0 ≤ r ∧ ∀ u : EuclideanSpace ℝ (Fin n), u ≠ 0 → 0 < ⟪cubicShiftOp H M r u, u⟫}
 
@@ -481,7 +482,7 @@ theorem mem_cubicDualDomain_iff
 
 /-- For `r ∈ cubicDualDomain H M`, `cubicShiftOp H M r` is invertible as a `ContinuousLinearEquiv`.
 -/
-noncomputable def cubicShiftEquiv
+@[expose, nolint defsWithUnderscore] noncomputable def cubicShiftEquiv
     (H : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (M : ℝ) {r : ℝ} (hr : r ∈ cubicDualDomain H M) :
     EuclideanSpace ℝ (Fin n) ≃L[ℝ] EuclideanSpace ℝ (Fin n) :=
@@ -510,6 +511,7 @@ theorem cubicShiftEquiv_symm_apply
 
 /-- One-dimensional dual objective `(1 / 2) * ⟪(H + (M * r / 2) I_n)⁻¹ v, v⟫ + (M / 12) * r ^ 3`
 for `r ∈ cubicDualDomain H M` (and `0` outside). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cubicDualObj (v : EuclideanSpace ℝ (Fin n))
     (H : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)) (M r : ℝ) : ℝ := by
   classical

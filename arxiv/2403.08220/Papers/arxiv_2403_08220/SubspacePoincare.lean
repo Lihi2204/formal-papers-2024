@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lianghao Cao, Thomas O'Leary-Roseberry,
    Omar Ghattas, "Derivative-informed neural operator acceleration of geometric MCMC for
-   infinite-dimensional Bayesian inverse problems", arXiv:2403.08220v1,
+   infinite-dimensional Bayesian inverse problems", arXiv:2403.08220v2,
    https://arxiv.org/abs/2403.08220. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 Formalization of the subspace Gaussian Poincaré inequality, the expected prior-preconditioned
 Gauss–Newton Hessian `H_A`, and the complementary-projection trace bound from Section 4.5
 (`subsec:error`) and Appendix C (`app:proof_error`, `appendix.tex:67-94`) of Cao,
-O'Leary-Roseberry, and Ghattas (`arXiv:2403.08220v1`):
+O'Leary-Roseberry, and Ghattas (`arXiv:2403.08220v2`):
 1. Scalar subspace Gaussian Poincaré inequality (`subspace_poincare_scalar`).
 2. Expected prior-preconditioned Gauss–Newton Hessian `expectedPPGNHBilin` / `expectedPPGNH`,
    Riesz integral identity, positivity, self-adjointness, trace-class membership, exact trace

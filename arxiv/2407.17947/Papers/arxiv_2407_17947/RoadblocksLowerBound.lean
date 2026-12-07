@@ -31,10 +31,13 @@ completely unconditionally under standard Lean axioms:
   `no_separator_with_too_many_roadblocks`): whenever `4 * c + m < 3 * k` (covering both the
   robust regime `c ≤ 2k/5 - 1` and the sharp `t = 1, k ≥ 3, c = 0` regime of Theorem 1), there
   exists a `gridComp P`-compressible end-to-end twisting avoiding all cops and roadblocks.
-- Board class projections (`boardClasses`, `boardCopClasses`) and
+- Board class projections (`boardClasses`, `boardCopClasses`),
   **Claim `clm:only-constant-rows-per-round`** (`only_constant_rows_per_round`): proved via the
   short-circuiting `O(k²)`-radius Pinning Lemma (`pinning_bound`), bounding cordon drift across
-  arbitrarily many blocking moves within one round by `(3 * k + 3) * (2 * k - 1)`.
+  arbitrarily many blocking moves within one round by `(3 * k + 3) * (2 * k - 1)`, together with
+  the compiling counterexample `only_constant_rows_per_round_linear_drift_counterexample` showing
+  that no `O(k)` bound holds even under `5 * t + 5 ≤ 2 * k`, `2 * k ≤ 5 * c`, and single-slot
+  roadblock updates.
 
 ## Main definitions
 
@@ -49,6 +52,7 @@ completely unconditionally under standard Lean axioms:
   (Lemma `lem:no-separator-with-too-many-roadblocks`)
 - `Papers.arxiv_2407_17947.only_constant_rows_per_round`
   (Claim `clm:only-constant-rows-per-round`)
+- `Papers.arxiv_2407_17947.only_constant_rows_per_round_linear_drift_counterexample`
 -/
 
 public section
@@ -858,11 +862,10 @@ theorem mem_boardCopClasses {k t m : ℕ} (P : GridCompParams k t)
   constructor
   · rintro ⟨p, hp⟩
     cases h : B p with
-    | none => rw [h] at hp; simp at hp
-    | some pc =>
-      cases pc with
+    | none => simp [h] at hp
+    | some pc => cases pc with
       | cop u => rw [h] at hp; exact ⟨p, u, h, (Finset.mem_singleton.1 hp).symm⟩
-      | roadblock _ _ => rw [h] at hp; simp at hp
+      | roadblock _ _ => simp [h] at hp
   · rintro ⟨p, u, h, rfl⟩
     exact ⟨p, by rw [h]; simp⟩
 
@@ -877,16 +880,14 @@ theorem boardClasses_updateRoadblocks {k t m : ℕ} (P : GridCompParams k t)
     · rintro ⟨p, u, h, rfl⟩
       cases hB : B p with
       | none => simp [hB] at h
-      | some pc =>
-        cases pc with
+      | some pc => cases pc with
         | cop u' =>
           simp only [hB, Option.some.injEq, CRPiece.cop.injEq, reduceCtorEq, exists_false,
             or_false] at h
           exact ⟨p, u', Or.inl hB, by rw [h]⟩
         | roadblock u' N =>
           simp only [hB, Option.some.injEq, reduceCtorEq, CRPiece.roadblock.injEq, false_or] at h
-          obtain ⟨_, rfl, _⟩ := h
-          exact ⟨p, u', Or.inr ⟨N, hB⟩, rfl⟩
+          obtain ⟨_, rfl, _⟩ := h; exact ⟨p, u', Or.inr ⟨N, hB⟩, rfl⟩
     · rintro ⟨p, u, h | ⟨N, h⟩, rfl⟩
       · exact ⟨p, u, Or.inl (by simp [h]), rfl⟩
       · exact ⟨p, u, Or.inr ⟨symmDiff N (twistingLocalSet (cylGrid k P.totalLen) T u),
@@ -895,8 +896,7 @@ theorem boardClasses_updateRoadblocks {k t m : ℕ} (P : GridCompParams k t)
     · rintro ⟨p, u, h, rfl⟩
       cases hB : B p with
       | none => simp [hB] at h
-      | some pc =>
-        cases pc with
+      | some pc => cases pc with
         | cop u' =>
           simp only [hB, Option.some.injEq, CRPiece.cop.injEq] at h
           exact ⟨p, u', hB, by rw [h]⟩
@@ -929,11 +929,8 @@ theorem only_constant_rows_per_round {k t m : ℕ} (P : GridCompParams k t)
   have hk := P.hk
   have hJ := P.fullPeriod_pos
   have hcard_B : ∀ i, (boardClasses P (B i)).card ≤ k + t := fun i ↦ by
-    let f : Fin (k + t) → Finset (GridClass P) := fun p ↦
-      match B i p with
-      | none => ∅
-      | some (.cop u) => {gridClass P u}
-      | some (.roadblock u _) => {gridClass P u}
+    let f : Fin (k + t) → Finset (GridClass P) := fun p ↦ match B i p with
+      | none => ∅ | some (.cop u) => {gridClass P u} | some (.roadblock u _) => {gridClass P u}
     calc (boardClasses P (B i)).card
         ≤ ∑ p : Fin (k + t), (f p).card := Finset.card_biUnion_le
       _ ≤ ∑ _p : Fin (k + t), 1 := Finset.sum_le_sum fun p _ ↦ by
@@ -942,9 +939,8 @@ theorem only_constant_rows_per_round {k t m : ℕ} (P : GridCompParams k t)
   cases m with
   | zero =>
     intro r
-    have h1 := (torusCordon_agree_on_single_rows P (hcard_B 0) hyStart hyEnd).2 r
-    have : 2 * (2 * k - 1) ≤ (3 * k + 3) * (2 * k - 1) := Nat.mul_le_mul_right _ (by omega)
-    exact h1.trans this
+    exact ((torusCordon_agree_on_single_rows P (hcard_B 0) hyStart hyEnd).2 r).trans
+      (Nat.mul_le_mul_right _ (by omega))
   | succ m =>
     -- Pick for each `i ≤ m` a cordon `y i` of `Wminus i` and a pinned cop row `rPin i`!
     have hpin_ex : ∀ i ≤ m, ∃ (y : Fin k → ℕ) (r : Fin k) (C : GridClass P),
@@ -965,18 +961,13 @@ theorem only_constant_rows_per_round {k t m : ℕ} (P : GridCompParams k t)
                 by_cases hr : r ∈ I₂
                 · simp only [hr, ↓reduceIte]; exact (Finset.mem_filter.1 hr).2
                 · simp only [hr, ↓reduceIte]; omega
-        rw [sum_card_rowClasses] at hsum
-        dsimp [W] at hsum
-        have := (hminus_sub i (by omega)).2.2
-        omega
+        rw [sum_card_rowClasses] at hsum; dsimp [W] at hsum
+        have := (hminus_sub i (by omega)).2.2; omega
       let copR : Finset (Fin k) := boardCopRows P (Bminus i)
       have hdiff_ne : (copR \ I₂).Nonempty := by
         rw [Finset.nonempty_iff_ne_empty]; intro h
         have := Finset.card_le_card (Finset.sdiff_eq_empty_iff_subset.1 h)
-        have := hmany_cops i (by omega)
-        have := P.ht1
-        dsimp [copR] at *
-        omega
+        have := hmany_cops i (by omega); have := P.ht1; dsimp [copR] at *; omega
       obtain ⟨r, hr⟩ := hdiff_ne
       obtain ⟨hrcop, hrnot⟩ := Finset.mem_sdiff.1 hr
       obtain ⟨p, u, hp, rfl⟩ := (mem_boardCopRows P (Bminus i) r).1 hrcop
@@ -1009,18 +1000,13 @@ theorem only_constant_rows_per_round {k t m : ℕ} (P : GridCompParams k t)
     -- (Bminus i)`!
     have hcop_mono : ∀ i j, i ≤ j → j ≤ m →
         boardCopClasses P (Bminus j) ⊆ boardCopClasses P (Bminus i) := by
-      intro i j hij hj
-      induction j with
-      | zero =>
-        have hi0 : i = 0 := Nat.eq_zero_of_le_zero hij
-        subst hi0; exact Finset.Subset.rfl
+      intro i j hij hj; induction j with
+      | zero => obtain rfl := Nat.eq_zero_of_le_zero hij; exact Finset.Subset.rfl
       | succ j ih =>
         rcases eq_or_lt_of_le hij with rfl | hlt
         · exact Finset.Subset.rfl
         · have h1 := (hcops_step (j + 1) (by omega)).1
-          have h2 := (hcops_step j (by omega)).2
-          rw [h2] at h1
-          exact h1.trans (ih (by omega) (by omega))
+          rw [(hcops_step j (by omega)).2] at h1; exact h1.trans (ih (by omega) (by omega))
     -- Therefore revisited pinned rows ALWAYS have the SAME pinned cop class `cPin`!
     have hpin_agree : ∀ i ≤ m, ∀ j ≤ m, rPin i = rPin j → cPin i = cPin j := by
       have hle : ∀ a b, a ≤ b → b ≤ m → rPin a = rPin b → cPin a = cPin b := by
@@ -1031,16 +1017,12 @@ theorem only_constant_rows_per_round {k t m : ℕ} (P : GridCompParams k t)
           obtain ⟨p, u, hp, hgu⟩ := (mem_boardCopClasses P _ _).1 hCb
           exact (mem_boardClasses P _ _).2 ⟨p, u, Or.inl hp, hgu⟩
         have hCb_row : classRow P (cPin b) = rPin a := by
-          rw [hr]
-          have hmem : cPin b ∈ rowClasses P (boardClasses P (Bminus b)) (rPin b) := by
-            rw [(hspec b hb).2.2]; simp
-          exact ((mem_rowClasses P).1 hmem).2
+          rw [hr]; exact ((mem_rowClasses P).1 (by rw [(hspec b hb).2.2]; simp)).2
         have hmemA : cPin b ∈ rowClasses P (boardClasses P (Bminus a)) (rPin a) :=
           (mem_rowClasses P).2 ⟨hCbW, hCb_row⟩
         rw [(hspec a (by omega)).2.2, Finset.mem_singleton] at hmemA
         exact hmemA.symm
-      intro i hi j hj hr
-      rcases le_total i j with h | h
+      intro i hi j hj hr; rcases le_total i j with h | h
       · exact hle i j h hj hr
       · exact (hle j i h hi hr.symm).symm
     let aTable : Fin k → ℕ := fun r ↦
@@ -1061,14 +1043,10 @@ theorem only_constant_rows_per_round {k t m : ℕ} (P : GridCompParams k t)
         have hm1 : ySeq i (rPin i) % P.rowPeriod (rPin i) = classMod P (cPin i) :=
           (hspec i hi).1.2.1 (rPin i) (cPin i) (hspec i hi).2.2
         have hltC : classMod P (cPin i) < P.rowPeriod (rPin i) := by
-          have hcr : classRow P (cPin i) = rPin i := by
-            have hmem : cPin i ∈ rowClasses P (boardClasses P (Bminus i)) (rPin i) := by
-              rw [(hspec i hi).2.2]; simp
-            exact ((mem_rowClasses P).1 hmem).2
+          have hcr : classRow P (cPin i) = rPin i :=
+            ((mem_rowClasses P).1 (by rw [(hspec i hi).2.2]; simp)).2
           rw [← hcr]; exact classMod_lt P _
-        dsimp [aTable]
-        simp only [hex, ↓reduceDIte]
-        rw [hce, hm1, Nat.mod_eq_of_lt hltC])
+        dsimp [aTable]; simp only [hex, ↓reduceDIte]; rw [hce, hm1, Nat.mod_eq_of_lt hltC])
     intro r
     have hd0 : torDist P.fullPeriod (yStart r) (ySeq 0 r) ≤ 2 * (2 * k - 1) :=
       (torusCordon_agree_on_single_rows P (hcard_B 0) hyStart
@@ -1088,9 +1066,429 @@ theorem only_constant_rows_per_round {k t m : ℕ} (P : GridCompParams k t)
           Nat.add_le_add hd0 (Nat.add_le_add hmid hdm)
       _ = (3 * k + 3) * (2 * k - 1) := by
           have : 3 * k - 1 + 4 = 3 * k + 3 := by omega
-          calc 2 * (2 * k - 1) + ((3 * k - 1) * (2 * k - 1) + 2 * (2 * k - 1))
-              = (3 * k - 1 + 4) * (2 * k - 1) := by ring
-            _ = (3 * k + 3) * (2 * k - 1) := by rw [this]
+          nlinarith
+
+/-- **Formalization Note Counterexample for Claim `clm:only-constant-rows-per-round`**
+(`arXiv:2407.17947`, `arxiv.tex:3060–3069`, `arxiv.tex:3156–3166`): for every `C : ℕ`, there exist
+`k, t` (`5 * t + 5 ≤ 2 * k`), `P : GridCompParams k t`, and a valid single-slot update sequence
+`B, Bminus` satisfying all hypotheses of `only_constant_rows_per_round`, `ValidBoard`, and
+`2 * k ≤ 5 * (boardCopRows P (Bminus i)).card`, whose torus `t`-virtual cordons drift by `> C * k`
+(`Ω(k²)`), justifying the unconditional `(3 * k + 3) * (2 * k - 1)` bound above. -/
+theorem only_constant_rows_per_round_linear_drift_counterexample (C : ℕ) :
+    ∃ (k t m : ℕ) (P : GridCompParams k t)
+      (B Bminus : ℕ → CRBlockingPos (k + t) (GridPos k P.totalLen))
+      (yStart yEnd : Fin k → ℕ) (r : Fin k),
+      5 * t + 5 ≤ 2 * k ∧
+      (∀ i ≤ m, ValidBoard (cylGrid k P.totalLen) (B i)) ∧
+      (∀ i < m, ValidBoard (cylGrid k P.totalLen) (Bminus i)) ∧
+      (∀ i < m, ∃ slot u N,
+        Bminus i = Function.update (B i) slot none ∧
+        B (i + 1) = Function.update (Bminus i) slot (some (.roadblock u N))) ∧
+      (∀ i < m, boardClasses P (Bminus i) ⊆ boardClasses P (B i) ∧
+        boardClasses P (Bminus i) ⊆ boardClasses P (B (i + 1)) ∧
+        (boardClasses P (Bminus i)).card ≤ k + t - 1) ∧
+      (∀ i < m, boardCopClasses P (Bminus i) ⊆ boardCopClasses P (B i) ∧
+        boardCopClasses P (B (i + 1)) = boardCopClasses P (Bminus i)) ∧
+      (∀ i < m, IsTCritical P (boardClasses P (Bminus i))) ∧
+      (∀ i < m, t ≤ (boardCopRows P (Bminus i)).card ∧
+        2 * k ≤ 5 * (boardCopRows P (Bminus i)).card) ∧
+      IsTorusCordon P (boardClasses P (B 0)) yStart ∧
+      IsTorusCordon P (boardClasses P (B m)) yEnd ∧
+      C * k < torDist P.fullPeriod (yStart r) (yEnd r) := by
+  classical
+  let q : ℕ := C + 2; let k : ℕ := 5 * q; let t : ℕ := 2 * q - 1; let c : ℕ := 2 * q
+  let D : ℕ := 2 * k - 1
+  have hk : 3 ≤ k := by omega
+  have ⟨ht1, htk⟩ : 1 ≤ t ∧ t ≤ k - 1 := by omega
+  obtain ⟨p, _, hp_ge, hp_cop_f, hp_cop⟩ :=
+    exists_pairwise_coprime_in_half_interval hk (le_refl (4 * k ^ 2 * (4 * k).factorial))
+  let P : GridCompParams k t := ⟨hk, ht1, htk, p, hp_ge, hp_cop_f, hp_cop⟩
+  have hJ := P.fullPeriod_pos
+  have htD_lt_int : P.fLen + t * D < P.intLen := by
+    have h1 := (Nat.mul_le_mul_left (2 * k)
+      (Nat.pow_le_pow_right (by omega) (by omega : 2 ≤ k))).trans P.intLen_ge
+    have h2 : t * D ≤ k * (2 * k) := Nat.mul_le_mul (by omega) (by omega)
+    rw [P.fLen_eq]; nlinarith
+  have htD_lt_full : P.fLen + t * D < P.fullPeriod := by have := P.two_mul_intLen; omega
+  have hlt_tot : ∀ x ≤ t * D, P.fLen + x + 1 < P.totalLen := fun x hx ↦ by
+    have := P.totalLen_eq; have := P.two_mul_intLen; have := P.fLen_eq; omega
+  have hlt_row : ∀ (r : Fin k) (x : ℕ), x ≤ t * D → P.fLen + x < P.rowPeriod r := fun r x hx ↦ by
+    have h6 := P.six_k_mul_diam_lt_rowPeriod r; have hD : 1 ≤ D := by omega
+    have h1 : x ≤ k * D := hx.trans (Nat.mul_le_mul_right D (by omega))
+    have h2 : P.fLen ≤ 4 * k * D := by rw [P.fLen_eq]; exact Nat.le_mul_of_pos_right _ hD
+    have h4 : P.fLen + x ≤ 5 * k * D := by linarith
+    exact lt_of_le_of_lt (h4.trans (by dsimp [D]; nlinarith)) h6
+  let N0 : Finset ℕ := {0, 1}
+  let mkP (r : Fin k) (x : ℕ) : GridPos k P.totalLen :=
+    ⟨r, ⟨P.fLen + min x (t * D), by have := hlt_tot _ (Nat.min_le_right x (t * D)); omega⟩⟩
+  have hmkP_col : ∀ r x, x ≤ t * D → (mkP r x).col.val = P.fLen + x := fun r x hx ↦ by
+    simp [mkP, hx]
+  have hmkP_deg : ∀ r x, (cylGrid k P.totalLen).degree (mkP r x) = 4 := fun r x ↦
+    cylGrid_degree_interior hk (mkP r x) (by dsimp [mkP]; rw [P.fLen_eq]; omega)
+      (by dsimp [mkP]; have := hlt_tot _ (Nat.min_le_right x (t * D)); omega)
+  have hmkP_mod : ∀ r x, x ≤ t * D → classMod P (gridClass P (mkP r x)) = P.fLen + x :=
+    fun r x hx ↦ by
+      rw [classMod_mk, show (mkP r x).row = r from rfl, hmkP_col r x hx]
+      exact Nat.mod_eq_of_lt (hlt_row r x hx)
+  have hcordon_of_mem : ∀ (W : Finset (GridClass P)) (s₀ : ℕ) (xOf : Fin k → ℕ),
+      (∀ r, s₀ * D ≤ xOf r ∧ xOf r ≤ (s₀ + 1) * D) → (s₀ + 1) * D ≤ t * D →
+      (∀ r, gridClass P (mkP r (xOf r)) ∈ W) →
+      IsTorusCordon P W (fun r ↦ P.fLen + xOf r) := fun W s₀ xOf hxb hs1 hmem ↦ by
+    refine ⟨fun r ↦ ⟨gridClass P (mkP r (xOf r)), (mem_rowClasses P).2 ⟨hmem r, classRow_mk P _⟩⟩,
+      fun r C hC ↦ ?_, fun r₁ r₂ ↦ ?_⟩
+    · have hmemr := (Finset.mem_singleton.1 (hC ▸ (mem_rowClasses P).2 ⟨hmem r, classRow_mk P _⟩))
+      rw [← hmemr, hmkP_mod r (xOf r) ((hxb r).2.trans hs1)]
+      exact Nat.mod_eq_of_lt (hlt_row r _ ((hxb r).2.trans hs1))
+    · have := (hxb r₁).1; have := (hxb r₁).2; have := (hxb r₂).1; have := (hxb r₂).2
+      have hD_exp : (s₀ + 1) * D = s₀ * D + D := by ring
+      rcases le_total (xOf r₁) (xOf r₂) with hle | hle
+      · exact (torDist_le_sub hJ (by dsimp; omega)).trans (by dsimp [D] at *; omega)
+      · rw [torDist_comm]
+        exact (torDist_le_sub hJ (by dsimp; omega)).trans (by dsimp [D] at *; omega)
+  let buf : Fin (k + t) := ⟨k + t - 1, by omega⟩
+  let slotRow (s : ℕ) (sl : Fin (k + t)) : Fin k :=
+    if h1 : sl.val < k then ⟨sl.val, h1⟩
+    else let j := sl.val - k
+      if h2 : j < s then ⟨j, by omega⟩
+      else if h3 : j + 2 < k then ⟨j + 2, h3⟩ else ⟨0, by omega⟩
+  let phaseMidState (s u : ℕ) : CRBlockingPos (k + t) (GridPos k P.totalLen) := fun p ↦
+    if _h1 : p.val < c then some (.cop (mkP ⟨p.val, by omega⟩ (p.val * D)))
+    else if p.val < k + t - 1 then
+      some (.roadblock (mkP (slotRow s p) (if p.val - c < u then (s + 1) * D else s * D)) N0)
+    else none
+  let P_len : ℕ := k - 1
+  let op (idx : ℕ) : Fin (k + t) × GridPos k P.totalLen :=
+    let s := idx / P_len; let u := idx % P_len
+    if _hu : u < k - 2 then
+      let sl : Fin (k + t) := ⟨c + u, by omega⟩; (sl, mkP (slotRow s sl) ((s + 1) * D))
+    else (⟨k + min s (t - 2), by omega⟩, mkP ⟨min s (k - 1), by omega⟩ ((s + 1) * D))
+  let stateAt : ℕ → CRBlockingPos (k + t) (GridPos k P.totalLen) := Nat.rec (phaseMidState 0 0)
+    fun idx prev ↦ Function.update prev (op idx).1 (some (.roadblock (op idx).2 N0))
+  have hstate_succ : ∀ idx, stateAt (idx + 1) =
+      Function.update (stateAt idx) (op idx).1 (some (.roadblock (op idx).2 N0)) := fun _ ↦ rfl
+  let L : ℕ := (t - 1) * P_len; let m : ℕ := 2 * L
+  let dummyU : ℕ → GridPos k P.totalLen := Nat.rec (mkP ⟨c, by omega⟩ 0) fun idx _ ↦ (op idx).2
+  have hdummy_succ : ∀ idx, dummyU (idx + 1) = (op idx).2 := fun _ ↦ rfl
+  let B : ℕ → CRBlockingPos (k + t) (GridPos k P.totalLen) := fun i ↦
+    Function.update (stateAt (i / 2)) buf
+      (some (.roadblock (if i % 2 = 0 then dummyU (i / 2) else (op (i / 2)).2) N0))
+  let Bminus : ℕ → CRBlockingPos (k + t) (GridPos k P.totalLen) := fun i ↦
+    if i % 2 = 0 then stateAt (i / 2) else Function.update (B i) (op (i / 2)).1 none
+  have hop_ne_buf : ∀ idx, (op idx).1 ≠ buf := fun idx h ↦ by
+    have hv := congrArg Fin.val h; dsimp [op, buf] at hv
+    have := Nat.min_le_right (idx / P_len) (t - 2); split_ifs at hv <;> dsimp at hv <;> omega
+  have hstate_eq : ∀ idx ≤ L, stateAt idx = phaseMidState (idx / P_len) (idx % P_len) := by
+    intro idx; induction idx with
+    | zero => intro _; change phaseMidState 0 0 = _; simp
+    | succ idx ih =>
+      intro hidx
+      have hP_pos : 0 < P_len := by omega
+      have hs_lt : idx / P_len < t - 1 :=
+        (Nat.div_lt_iff_lt_mul hP_pos).2 (Nat.lt_of_succ_le hidx)
+      let s := idx / P_len; let u := idx % P_len; have hu_lt : u < P_len := Nat.mod_lt idx hP_pos
+      funext p; rw [hstate_succ, Function.update_apply, ih (by omega)]
+      change (if p = (op idx).1 then some (.roadblock (op idx).2 N0) else phaseMidState s u p) =
+        phaseMidState ((idx + 1) / P_len) ((idx + 1) % P_len) p
+      by_cases hu : u < k - 2
+      · have hu1 : (idx + 1) % P_len = u + 1 := by
+          rw [Nat.add_mod, Nat.mod_eq_of_lt (by omega : 1 < P_len)]
+          exact Nat.mod_eq_of_lt (by dsimp [u, P_len] at *; omega)
+        have hs1 : (idx + 1) / P_len = s := by
+          have h2 : idx + 1 = (u + 1) + P_len * s := by
+            have hdm : P_len * s + u = idx := Nat.div_add_mod idx P_len; omega
+          rw [h2, Nat.add_mul_div_left _ _ hP_pos, Nat.div_eq_of_lt (by dsimp [P_len] at *; omega),
+            zero_add]
+        rw [hs1, hu1]; have hu' : idx % P_len < k - 2 := hu
+        have hop_sl : (op idx).1 = ⟨c + u, by omega⟩ := by
+          dsimp [op, s, u]; simp only [hu', ↓reduceDIte]
+        have hop_u : (op idx).2 = mkP (slotRow s ⟨c + u, by omega⟩) ((s + 1) * D) := by
+          dsimp [op, s, u]; simp only [hu', ↓reduceDIte]
+        by_cases hp : p = (op idx).1
+        · subst hp; simp only [↓reduceIte, hop_u]; rw [hop_sl]; dsimp [phaseMidState]
+          simp only [show ¬ (c + u < c) by omega, ↓reduceDIte, show c + u < k + t - 1 by omega,
+            ↓reduceIte, Nat.add_sub_cancel_left, show u < u + 1 by omega]
+        · simp only [hp, ↓reduceIte]; dsimp [phaseMidState]
+          by_cases h1 : p.val < c; · simp only [h1, ↓reduceDIte]
+          by_cases h2 : p.val < k + t - 1
+          · have hne : p.val - c ≠ u := fun h ↦ hp (Fin.ext (by
+              have := congrArg Fin.val hop_sl; dsimp at this; omega))
+            simp only [h1, ↓reduceDIte, h2, ↓reduceIte,
+              show (p.val - c < u + 1) ↔ (p.val - c < u) by omega]
+          · simp only [h1, ↓reduceDIte, h2, ↓reduceIte]
+      · have hu_eq : u = k - 2 := by dsimp [P_len] at hu_lt; omega
+        have h2 : idx + 1 = (s + 1) * P_len := by
+          have hdm : P_len * s + u = idx := Nat.div_add_mod idx P_len
+          have hmul : P_len * s + P_len = (s + 1) * P_len := by ring
+          dsimp [P_len] at *; omega
+        rw [h2, Nat.mul_div_left _ hP_pos, Nat.mul_mod_left]
+        have hu' : ¬ (idx % P_len < k - 2) := hu
+        have hnk : ¬ (k + s < k) := Nat.not_lt.2 (Nat.le_add_right k s)
+        have hnc : ¬ (k + s < c) := by dsimp [c, k]; omega
+        have hkt1 : k + s < k + t - 1 := by omega
+        have hsub_lt : k + s - k < s + 1 := by
+          rw [Nat.add_sub_cancel_left]; exact Nat.lt_succ_self s
+        have hop_sl : (op idx).1 = ⟨k + s, by omega⟩ := Fin.ext (by
+          dsimp [op, s, u]; simp only [hu', ↓reduceDIte]
+          exact congrArg (k + ·) (Nat.min_eq_left (by omega)))
+        have hop_u : (op idx).2 = mkP ⟨s, by omega⟩ ((s + 1) * D) := by
+          dsimp [op, s, u]; simp only [hu', ↓reduceDIte]
+          exact congrArg (fun z : Fin k ↦ mkP z ((s + 1) * D))
+            (Fin.ext (Nat.min_eq_left (by omega : s ≤ k - 1)))
+        by_cases hp : p = (op idx).1
+        · subst hp; simp only [↓reduceIte, hop_u]; rw [hop_sl]; dsimp [phaseMidState]
+          have hsr : slotRow (s + 1) ⟨k + s, by omega⟩ = ⟨s, by omega⟩ := Fin.ext (by
+            dsimp [slotRow]; simp only [hnk, ↓reduceDIte, hsub_lt]
+            exact Nat.add_sub_cancel_left k s)
+          simp only [hnc, ↓reduceDIte, hkt1, ↓reduceIte, hsr]
+        · simp only [hp, ↓reduceIte]; dsimp [phaseMidState]
+          by_cases h1 : p.val < c; · simp only [h1, ↓reduceDIte]
+          by_cases h2 : p.val < k + t - 1
+          · have hsr : slotRow (s + 1) p = slotRow s p := by
+              dsimp [slotRow]; by_cases hpk : p.val < k; · simp only [hpk, ↓reduceDIte]
+              have hne_s : p.val - k ≠ s := fun h ↦ hp (Fin.ext (by
+                have := congrArg Fin.val hop_sl; dsimp at this; omega))
+              simp only [hpk, ↓reduceDIte, show (p.val - k < s + 1) ↔ (p.val - k < s) by omega]
+            have hlt_u : (p.val - c < u) ↔ True := iff_true_intro (by omega)
+            simp only [h1, ↓reduceDIte, h2, ↓reduceIte, hsr, hlt_u]
+          · simp only [h1, ↓reduceDIte, h2, ↓reduceIte]
+  have hBminus_buf : ∀ idx ≤ L, stateAt idx buf = none := fun idx hidx ↦ by
+    rw [hstate_eq idx hidx]; dsimp [phaseMidState, buf]
+    simp only [show ¬ (k + t - 1 < c) by omega, ↓reduceDIte, Nat.lt_irrefl, ↓reduceIte]
+  have hslot_step : ∀ i < m, ∃ slot u N,
+      Bminus i = Function.update (B i) slot none ∧
+      B (i + 1) = Function.update (Bminus i) slot (some (.roadblock u N)) := by
+    intro i hi; have hi_div : i / 2 ≤ L := by dsimp [m] at hi; omega
+    by_cases hev : i % 2 = 0
+    · refine ⟨buf, (op (i / 2)).2, N0, ?_, ?_⟩
+      · dsimp [B, Bminus]; simp only [hev, ↓reduceIte]; funext p; by_cases hp : p = buf
+        · subst hp; rw [Function.update_self, hBminus_buf (i / 2) hi_div]
+        · rw [Function.update_of_ne hp, Function.update_of_ne hp]
+      · dsimp [B, Bminus]
+        simp [hev, show (i + 1) % 2 = 1 by omega, show (i + 1) / 2 = i / 2 by omega]
+    · have hev1 : i % 2 = 1 := by omega
+      have hne := hop_ne_buf (i / 2)
+      refine ⟨(op (i / 2)).1, (op (i / 2)).2, N0, by dsimp [Bminus]; simp [hev1], ?_⟩
+      dsimp [B, Bminus]
+      simp only [hev1, show (i + 1) % 2 = 0 by omega, show (i + 1) / 2 = i / 2 + 1 by omega,
+        ↓reduceIte, show (1 : ℕ) ≠ 0 by decide]
+      funext p; rw [hstate_succ, hdummy_succ]
+      by_cases hp1 : p = (op (i / 2)).1
+      · subst hp1; rw [Function.update_of_ne hne, Function.update_self, Function.update_self]
+      · by_cases hp2 : p = buf
+        · subst hp2; rw [Function.update_self, Function.update_of_ne hne.symm,
+            Function.update_of_ne hne.symm, Function.update_self]
+        · simp only [Function.update_apply, hp1, hp2, ↓reduceIte]
+  have hop_mkP : ∀ idx, ∃ r x, (op idx).2 = mkP r x := fun idx ↦ by
+    dsimp [op]; by_cases h : idx % P_len < k - 2
+    · exact ⟨slotRow (idx / P_len) ⟨c + idx % P_len, by omega⟩, (idx / P_len + 1) * D,
+        by simp only [h, ↓reduceDIte]⟩
+    · exact ⟨⟨min (idx / P_len) (k - 1), by omega⟩, (idx / P_len + 1) * D,
+        by simp only [h, ↓reduceDIte]⟩
+  have hdummy_mkP : ∀ idx, ∃ r x, dummyU idx = mkP r x := fun idx ↦ by
+    cases idx with | zero => exact ⟨_, _, rfl⟩ | succ n => exact hop_mkP n
+  have hvalid_B : ∀ i ≤ m, ValidBoard (cylGrid k P.totalLen) (B i) := by
+    intro i hi; rw [validBoard_iff]; intro p u N hp; dsimp [B] at hp
+    have hi_div : i / 2 ≤ L := by dsimp [m] at hi; omega
+    by_cases hp_buf : p = buf
+    · subst hp_buf; rw [Function.update_self] at hp; cases hp
+      obtain ⟨r, x, hx⟩ : ∃ r x,
+          (if i % 2 = 0 then dummyU (i / 2) else (op (i / 2)).2) = mkP r x := by
+        split_ifs <;> [exact hdummy_mkP _; exact hop_mkP _]
+      rw [hx, hmkP_deg]; exact ⟨⟨0, by decide⟩, by decide, ⟨1, by decide⟩⟩
+    · rw [Function.update_of_ne hp_buf, hstate_eq _ hi_div] at hp; dsimp [phaseMidState] at hp
+      by_cases h1 : p.val < c; · simp only [h1, ↓reduceDIte] at hp; cases hp
+      by_cases h2 : p.val < k + t - 1
+      · simp only [h1, ↓reduceDIte, h2, ↓reduceIte] at hp; cases hp
+        rw [hmkP_deg]; exact ⟨⟨0, by decide⟩, by decide, ⟨1, by decide⟩⟩
+      · simp only [h1, ↓reduceDIte, h2, ↓reduceIte] at hp; cases hp
+  have hvalid_Bm : ∀ i < m, ValidBoard (cylGrid k P.totalLen) (Bminus i) := fun i hi ↦ by
+    obtain ⟨slot, _, _, h1, _⟩ := hslot_step i hi; rw [validBoard_iff]; intro p u N hp
+    rw [h1, Function.update_apply] at hp; split_ifs at hp
+    exact (validBoard_iff.1 (hvalid_B i (by omega))) p u N hp
+  have hperm_eq : ∀ (X Y : CRBlockingPos (k + t) (GridPos k P.totalLen))
+      (σ : Equiv.Perm (Fin (k + t))), (∀ p, X (σ p) = Y p) →
+      boardClasses P X = boardClasses P Y ∧ boardCopRows P X = boardCopRows P Y := fun X Y σ hσ ↦ by
+    constructor <;> [ext z; ext z] <;>
+      [simp only [mem_boardClasses]; simp only [mem_boardCopRows]] <;>
+      exact ⟨fun ⟨p, u, hp, e⟩ ↦ ⟨σ.symm p, u, by rwa [← Equiv.apply_symm_apply σ p, hσ] at hp, e⟩,
+        fun ⟨p, u, hp, e⟩ ↦ ⟨σ p, u, by rwa [← hσ p] at hp, e⟩⟩
+  have hBm_odd_perm : ∀ i < m, i % 2 = 1 →
+      ∀ p, Bminus i (Equiv.swap buf (op (i / 2)).1 p) = stateAt (i / 2 + 1) p := by
+    intro i hi hev p; have hi_div : i / 2 ≤ L := by dsimp [m] at hi; omega
+    have hne := (hop_ne_buf (i / 2)).symm
+    have hBm_eq : Bminus i = Function.update
+        (Function.update (stateAt (i / 2)) buf (some (.roadblock (op (i / 2)).2 N0)))
+        (op (i / 2)).1 none := by dsimp [Bminus, B]; simp [hev]
+    rw [hBm_eq, hstate_succ]
+    by_cases hp1 : p = buf
+    · subst hp1; rw [Equiv.swap_apply_left, Function.update_of_ne hne, Function.update_self,
+        hBminus_buf (i / 2) hi_div]
+    · by_cases hp2 : p = (op (i / 2)).1
+      · subst hp2; rw [Equiv.swap_apply_right, Function.update_of_ne hne,
+          Function.update_self, Function.update_self]
+      · rw [Equiv.swap_apply_of_ne_of_ne hp1 hp2, Function.update_of_ne hp2,
+          Function.update_of_ne hp1, Function.update_of_ne hp2]
+  have hcop_rows_state : ∀ idx ≤ L,
+      boardCopRows P (stateAt idx) = Finset.univ.filter (fun r : Fin k ↦ r.val < c) := by
+    intro idx hidx; ext r
+    simp only [mem_boardCopRows, Finset.mem_filter, Finset.mem_univ, true_and]
+    rw [hstate_eq idx hidx]; constructor
+    · rintro ⟨p, u, hp, rfl⟩; dsimp [phaseMidState] at hp
+      split_ifs at hp with h1 _h2 <;> [(cases hp; exact h1); cases hp; cases hp]
+    · intro hr; refine ⟨⟨r.val, by omega⟩, mkP r (r.val * D), ?_, rfl⟩
+      dsimp [phaseMidState]; simp only [hr]; rfl
+  have hcop_rows_Bm : ∀ i < m, t ≤ (boardCopRows P (Bminus i)).card ∧
+      2 * k ≤ 5 * (boardCopRows P (Bminus i)).card := by
+    intro i hi; have hi_div : i / 2 + 1 ≤ L := by dsimp [m] at hi; omega
+    have hBm_cop : boardCopRows P (Bminus i) = Finset.univ.filter (fun r : Fin k ↦ r.val < c) := by
+      by_cases hev : i % 2 = 0
+      · rw [show Bminus i = stateAt (i / 2) by dsimp [Bminus]; simp [hev],
+          hcop_rows_state _ (by omega)]
+      · rw [(hperm_eq _ _ _ (hBm_odd_perm i hi (by omega))).2, hcop_rows_state _ hi_div]
+    have hbij : Finset.univ.filter (fun r : Fin k ↦ r.val < c) =
+        (Finset.univ : Finset (Fin c)).image (fun j : Fin c ↦ ⟨j.val, by omega⟩) := by
+      ext r; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+      exact ⟨fun hr ↦ ⟨⟨r.val, hr⟩, Fin.ext rfl⟩, fun ⟨j, hj⟩ ↦ hj ▸ j.isLt⟩
+    rw [hBm_cop, hbij, Finset.card_image_of_injective Finset.univ
+      (f := fun j : Fin c ↦ (⟨j.val, by omega⟩ : Fin k)) (fun _ _ h ↦ Fin.ext (Fin.mk.inj h))]
+    simp; omega
+  let xPhase (s u : ℕ) (r : Fin k) : ℕ :=
+    if r.val = s + 1 then (s + 1) * D else if r.val = s then s * D
+    else if r.val < c then
+      let j := if r.val < s then r.val else r.val - 2
+      if k + j - c < u then (s + 1) * D else s * D
+    else if r.val - c < u then (s + 1) * D else s * D
+  have hphase_cordon : ∀ (s u : ℕ) (hs : s ≤ t - 1) (hu : u ≤ k - 2), s < t - 1 ∨ u = 0 →
+      IsTorusCordon P (boardClasses P (phaseMidState s u)) (fun r ↦ P.fLen + xPhase s u r) := by
+    intro s u hs hu hsu
+    have hD_exp : (s + 1) * D = s * D + D := by ring
+    refine hcordon_of_mem _ s (xPhase s u) (fun r ↦ by dsimp [xPhase]; split_ifs <;> omega)
+      (Nat.mul_le_mul_right D (by rcases hsu with h | rfl <;> omega)) fun r ↦ ?_
+    by_cases hrs1 : r.val = s + 1
+    · rw [show xPhase s u r = (s + 1) * D by dsimp [xPhase]; simp [hrs1]]
+      refine (mem_boardClasses P _ _).2 ⟨⟨s + 1, by omega⟩, _, Or.inl ?_, rfl⟩
+      dsimp [phaseMidState]; simp only [show s + 1 < c by omega, ↓reduceDIte]
+      rw [show (⟨s + 1, by omega⟩ : Fin k) = r from Fin.ext hrs1.symm]
+    · by_cases hrs0 : r.val = s
+      · rw [show xPhase s u r = s * D by dsimp [xPhase]; simp [hrs0]]
+        refine (mem_boardClasses P _ _).2 ⟨⟨s, by omega⟩, _, Or.inl ?_, rfl⟩
+        dsimp [phaseMidState]; simp only [show s < c by omega, ↓reduceDIte]
+        rw [show (⟨s, by omega⟩ : Fin k) = r from Fin.ext hrs0.symm]
+      · by_cases hrc : r.val < c
+        · let j : ℕ := if r.val < s then r.val else r.val - 2
+          have hj_lt : j < t - 1 := by dsimp [j]; split_ifs <;> omega
+          let sl : Fin (k + t) := ⟨k + j, by omega⟩
+          have hsr : slotRow s sl = r := by
+            dsimp [slotRow, sl]; simp only [show ¬ (k + j < k) by omega, ↓reduceDIte]
+            dsimp [j]; split_ifs <;> ext <;> dsimp <;> omega
+          rw [show xPhase s u r = if k + j - c < u then (s + 1) * D else s * D by
+            dsimp [xPhase]; simp [hrs1, hrs0, hrc, j]]
+          refine (mem_boardClasses P _ _).2 ⟨sl, _, Or.inr ⟨N0, ?_⟩, rfl⟩
+          dsimp [phaseMidState, sl]; simp only [show ¬ (k + j < c) by omega, ↓reduceDIte,
+            show k + j < k + t - 1 by omega, ↓reduceIte]; rw [hsr]
+        · rw [show xPhase s u r = if r.val - c < u then (s + 1) * D else s * D by
+            dsimp [xPhase]; simp [hrs1, hrs0, hrc]]
+          refine (mem_boardClasses P _ _).2 ⟨⟨r.val, by omega⟩, _, Or.inr ⟨N0, ?_⟩, rfl⟩
+          dsimp [phaseMidState]
+          simp only [hrc, show r.val < k + t - 1 by omega, ↓reduceIte]
+          rw [show slotRow s ⟨r.val, by omega⟩ = r by simp [slotRow, r.isLt]]
+  have hcrit_Bm : ∀ i < m, IsTCritical P (boardClasses P (Bminus i)) := by
+    intro i hi; have hP_pos : 0 < P_len := by omega
+    by_cases hev : i % 2 = 0
+    · have hdiv : i / 2 < L := by dsimp [m] at hi; omega
+      have hs : (i / 2) / P_len < t - 1 := (Nat.div_lt_iff_lt_mul hP_pos).2 hdiv
+      have hu : (i / 2) % P_len ≤ k - 2 := by
+        have := Nat.mod_lt (i / 2) hP_pos; dsimp [P_len] at *; omega
+      rw [show Bminus i = stateAt (i / 2) by dsimp [Bminus]; simp [hev], hstate_eq _ hdiv.le]
+      exact ⟨_, hphase_cordon _ _ hs.le hu (Or.inl hs)⟩
+    · have hidx1 : i / 2 + 1 ≤ L := by dsimp [m] at hi; omega
+      rw [(hperm_eq _ _ _ (hBm_odd_perm i hi (by omega))).1, hstate_eq _ hidx1]
+      have hu : (i / 2 + 1) % P_len ≤ k - 2 := by
+        have := Nat.mod_lt (i / 2 + 1) hP_pos; dsimp [P_len] at *; omega
+      by_cases hlt : i / 2 + 1 < L
+      · have hs : (i / 2 + 1) / P_len < t - 1 := (Nat.div_lt_iff_lt_mul hP_pos).2 hlt
+        exact ⟨_, hphase_cordon _ _ hs.le hu (Or.inl hs)⟩
+      · rw [show i / 2 + 1 = (t - 1) * P_len by dsimp [L] at hidx1 hlt; omega,
+          Nat.mul_div_left _ hP_pos, Nat.mul_mod_left]
+        exact ⟨_, hphase_cordon (t - 1) 0 le_rfl (Nat.zero_le _) (Or.inr rfl)⟩
+  have hsub_of_upd_none : ∀ (X : CRBlockingPos (k + t) (GridPos k P.totalLen)) slot,
+      boardClasses P (Function.update X slot none) ⊆ boardClasses P X ∧
+      boardCopClasses P (Function.update X slot none) ⊆ boardCopClasses P X := fun X slot ↦
+    ⟨fun _ hC ↦ by
+      obtain ⟨p, u, hp, rfl⟩ := (mem_boardClasses P _ _).1 hC
+      have hne : p ≠ slot := fun h ↦ by
+        subst h; rw [Function.update_self] at hp; rcases hp with hp | ⟨_, hp⟩ <;> cases hp
+      exact (mem_boardClasses P X _).2 ⟨p, u, by rwa [Function.update_of_ne hne] at hp, rfl⟩,
+    fun _ hC ↦ by
+      obtain ⟨p, u, hp, rfl⟩ := (mem_boardCopClasses P _ _).1 hC
+      have hne : p ≠ slot := fun h ↦ by subst h; rw [Function.update_self] at hp; cases hp
+      exact (mem_boardCopClasses P X _).2 ⟨p, u, by rwa [Function.update_of_ne hne] at hp, rfl⟩⟩
+  have hsub_of_upd_rb : ∀ (X : CRBlockingPos (k + t) (GridPos k P.totalLen)) slot u N,
+      X slot = none →
+      boardClasses P X ⊆ boardClasses P (Function.update X slot (some (.roadblock u N))) ∧
+      boardCopClasses P (Function.update X slot (some (.roadblock u N))) =
+        boardCopClasses P X := fun X slot u N hnone ↦ by
+    refine ⟨fun C hC ↦ ?_, ?_⟩
+    · obtain ⟨p, v, hv, rfl⟩ := (mem_boardClasses P X C).1 hC
+      have hp : p ≠ slot := fun h ↦ by subst h; rcases hv with hv | ⟨_, hv⟩ <;> simp [hnone] at hv
+      exact (mem_boardClasses P _ _).2 ⟨p, v, by rwa [Function.update_of_ne hp], rfl⟩
+    · ext C; simp only [mem_boardCopClasses, Function.update_apply]; constructor
+      · rintro ⟨p, v, hv, rfl⟩; split_ifs at hv <;> [simp at hv; exact ⟨p, v, hv, rfl⟩]
+      · rintro ⟨p, v, hv, rfl⟩
+        have hne : p ≠ slot := fun h ↦ by subst h; simp [hnone] at hv
+        exact ⟨p, v, by simp only [hne, ↓reduceIte]; exact hv, rfl⟩
+  have hBm_card : ∀ i < m, (boardClasses P (Bminus i)).card ≤ k + t - 1 := fun i hi ↦ by
+    obtain ⟨slot, _, _, h1, _⟩ := hslot_step i hi
+    have hnone : Bminus i slot = none := by rw [h1, Function.update_self]
+    let f : Fin (k + t) → Finset (GridClass P) := fun p ↦ match Bminus i p with
+      | none => ∅ | some (.cop u) => {gridClass P u} | some (.roadblock u _) => {gridClass P u}
+    have hsub : boardClasses P (Bminus i) ⊆ (Finset.univ.erase slot).biUnion f := by
+      intro C hC; obtain ⟨p, u, hp, rfl⟩ := (mem_boardClasses P _ C).1 hC
+      have hpn : p ≠ slot := fun h ↦ by subst h; rcases hp with hp | ⟨_, hp⟩ <;> simp [hnone] at hp
+      refine Finset.mem_biUnion.2 ⟨p, Finset.mem_erase.2 ⟨hpn, Finset.mem_univ _⟩, ?_⟩
+      rcases hp with hp | ⟨_, hp⟩ <;> simp [f, hp]
+    have hsum : ∑ p ∈ Finset.univ.erase slot, (f p).card ≤ ∑ _p ∈ Finset.univ.erase slot, 1 :=
+      Finset.sum_le_sum fun p _ ↦ by
+        dsimp [f]; cases Bminus i p with | none => simp | some pc => cases pc <;> simp
+    exact (Finset.card_le_card hsub).trans (Finset.card_biUnion_le.trans
+      (hsum.trans_eq (by simp [Finset.card_erase_of_mem (Finset.mem_univ slot)])))
+  refine ⟨k, t, m, P, B, Bminus, fun r ↦ P.fLen + xPhase 0 0 r,
+    fun r ↦ P.fLen + xPhase (t - 1) 0 r, ⟨t, by omega⟩, by omega, hvalid_B, hvalid_Bm,
+    hslot_step, fun i hi ↦ ?_, fun i hi ↦ ?_, hcrit_Bm, hcop_rows_Bm, ?_, ?_, ?_⟩
+  · obtain ⟨slot, u, N, h1, h2⟩ := hslot_step i hi
+    have hn : Bminus i slot = none := by rw [h1, Function.update_self]
+    have ha := (hsub_of_upd_none (B i) slot).1; rw [← h1] at ha
+    have hb := (hsub_of_upd_rb (Bminus i) slot u N hn).1; rw [← h2] at hb
+    exact ⟨ha, hb, hBm_card i hi⟩
+  · obtain ⟨slot, u, N, h1, h2⟩ := hslot_step i hi
+    have hn : Bminus i slot = none := by rw [h1, Function.update_self]
+    have ha := (hsub_of_upd_none (B i) slot).2; rw [← h1] at ha
+    have hb := (hsub_of_upd_rb (Bminus i) slot u N hn).2; rw [← h2] at hb
+    exact ⟨ha, hb⟩
+  · have hB0 : B 0 = Function.update (stateAt 0) buf (some (.roadblock (dummyU 0) N0)) := rfl
+    have hs0 := (hsub_of_upd_rb (stateAt 0) buf (dummyU 0) N0 (hBminus_buf 0 (by omega))).1
+    change boardClasses P (phaseMidState 0 0) ⊆ _ at hs0; rw [← hB0] at hs0
+    exact (hphase_cordon 0 0 (Nat.zero_le _) (Nat.zero_le _) (Or.inl (by omega))).mono hs0
+  · have hL_st : stateAt L = phaseMidState (t - 1) 0 := by
+      rw [hstate_eq L le_rfl]; dsimp [L]
+      rw [Nat.mul_div_left _ (by omega : 0 < P_len), Nat.mul_mod_left]
+    have hBm_def : B m = Function.update (stateAt L) buf (some (.roadblock (dummyU L) N0)) := by
+      dsimp [B, m]; simp [Nat.mul_mod_right, Nat.mul_div_right _ (by decide : 0 < 2)]
+    have hsm := (hsub_of_upd_rb (stateAt L) buf (dummyU L) N0 (hBminus_buf L le_rfl)).1
+    rw [← hBm_def, hL_st] at hsm
+    exact (hphase_cordon (t - 1) 0 le_rfl (Nat.zero_le _) (Or.inr rfl)).mono hsm
+  · dsimp only; have htD_pos : 0 < t * D := Nat.mul_pos ht1 (by omega)
+    rw [show P.fLen + xPhase 0 0 ⟨t, by omega⟩ = P.fLen + 0 by
+        simp [xPhase, show t ≠ 1 by omega, show t ≠ 0 by omega],
+      show P.fLen + xPhase (t - 1) 0 ⟨t, by omega⟩ = P.fLen + t * D by
+        simp [xPhase, show t - 1 + 1 = t by omega],
+      torDist_eq_min_abs hJ, Nat.mod_eq_of_lt (by omega : P.fLen + 0 < P.fullPeriod),
+      Nat.mod_eq_of_lt htD_lt_full, ite_eq_right (by omega),
+      min_eq_right (by have := P.two_mul_intLen; omega),
+      show P.fLen + t * D - (P.fLen + 0) = t * D by omega]
+    have ⟨htC, hkD⟩ : C + 1 ≤ t ∧ k ≤ D := by dsimp [t, D, k, q]; omega
+    exact lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right (by omega : C < t) (by omega))
+      (Nat.mul_le_mul_left t hkD)
 
 end BlockingLowerBound
 

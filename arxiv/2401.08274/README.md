@@ -1,8 +1,10 @@
 # Formalization of *Steiner systems S(2,6,121/126), S(2,7,169) based on difference families*
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The items below document two formula discrepancies in the compiled text of Section 2 of Ivan Hetman, *"Steiner systems S(2,6,121/126), S(2,7,169) based on difference families"* (`arXiv:2401.08274`, source dated `2025-04-09`; `main.tex`). In both cases, the intended mathematical definition is confirmed immediately by the author's worked numerical examples in the same section and in Section 3.
+Items 1–2 below document two formula discrepancies in the compiled text of Section 2 of Ivan Hetman, *"Steiner systems S(2,6,121/126), S(2,7,169) based on difference families"* (`arXiv:2401.08274`, source dated `2025-04-09`; `main.tex`), where in both cases the intended mathematical definition is confirmed immediately by the author's worked numerical examples in the same section and in Section 3; Item 3 documents the deductive coverage and empirical search scope of the Section 3 Java-search claims.
 
 ### 1. Short-Orbit Subgroup Block Formula (`main.tex` line 28)
 
@@ -24,19 +26,29 @@ The items below document two formula discrepancies in the compiled text of Secti
   - Counterexample (`Papers/arxiv_2401_08274/Section2.lean`): `hetman15LiteralBadBlock_disproof` proves that `{0, 7, 6} ≠ {0, 7, 13}` and that `![{0, 7, 6}, {0, 11, 12}]` fails to be a `(15, 3, 3, 1)`-relative difference family due to a difference multiplicity of `2` at `1 : ZMod 15`.
   - Amended statements (`Papers/arxiv_2401_08274/Section2.lean`, `Papers/arxiv_2401_08274/Defs.lean`): `hetman15_mirrorBlock_eq` verifies `Finset.mirrorBlock (7 : ZMod 15) {0, 7, 9} = {0, 7, 13}` and `Finset.mirrorBlock (11 : ZMod 15) {0, 11, 12} = {0, 11, 14}`, and `hetman15_corrected_mirror_preserves` (together with `isDifferenceFamily_mirrorNatFamily_iff` and `isRelativeDifferenceFamily_mirrorNatFamily_iff`) proves that `z ↦ b₂ - z` preserves internal difference counts and relative difference families.
 
+### 3. Cyclic Short-Orbit Obstructions and Empirical Search Scope (`main.tex` lines 21, 35, 37, 39, 49, 62)
+
+- **Source statements**: The preprint reports several empirical outputs from the author's external Java backtracking program (explicitly noting on `main.tex` line 21: *"There is no solid proof that presented algorithm is exhaustive or correct"*):
+  - Exhaustiveness of the listed difference families in Examples 1–3 (`main.tex` lines 39, 49, 62) and the `(73, 4, 1)` search count `1428546` (`main.tex` line 35).
+  - Non-existence of `12` difference families for `k ∈ 7..11` (`main.tex` line 37): `5` ordinary parameter triples with `k ∤ v` (`(127, 7, 1)`, `(113, 8, 1)`, `(145, 9, 1)`, `(169, 8, 1)`, `(181, 10, 1)`) and `7` short-orbit triples with `k ∣ v` (`(133, 7, 1)`, `(120, 8, 1)`, `(153, 9, 1)`, `(176, 8, 1)`, `(190, 10, 1)`, `(231, 11, 1)`, `(175, 7, 1)`).
+- **Formalization**:
+  - **Ordinary `k ∣ v` arithmetic obstructions (`Papers/arxiv_2401_08274/Example3.lean`)**: `not_isDifferenceFamily_of_dvd` and `main_tex_line37_k_dvd_v_obstructions` rule out ordinary `(v, k, 1)` difference families in every finite additive group `G` for all `7` triples with `k ∣ v` and record the exact full-orbit block counts `(3, 2, 2, 3, 2, 2, 4)` for candidate `(v, k, k, 1)` short-orbit relative difference families.
+  - **Deductive cyclic short-orbit relative obstructions (`Papers/arxiv_2401_08274/ShortOrbitObstructions.lean`, `Papers/arxiv_2401_08274/ShortOrbit231.lean`, `Papers/arxiv_2401_08274/Example3.lean`)**: `not_isRelativeDifferenceFamily_120_8_all` proves that no `(120, 8, 8, 1)` relative difference family exists in `ZMod 120` relative to any subgroup `H : AddSubgroup (ZMod 120)`, `not_isRelativeDifferenceFamily_153_9_all` proves that no `(153, 9, 9, 1)` relative difference family exists in `ZMod 153` relative to any subgroup `H : AddSubgroup (ZMod 153)`, and `not_isRelativeDifferenceFamily_231_11_all` proves that no `(231, 11, 11, 1)` relative difference family exists in `ZMod 231` relative to any subgroup `H : AddSubgroup (ZMod 231)` (combined with the `7` ordinary `k ∣ v` obstructions in `main_tex_line37_shortOrbit_obstructions`).
+  - **Empirical Java-search reports**: For the remaining `9` negative line-37 claims (`(127, 7, 1)` cited to Baicheva & Topalova 2019, plus the `8` Java-search reports `(133, 7, 7, 1)`, `(113, 8, 1)`, `(145, 9, 1)`, `(169, 8, 1)`, `(176, 8, 8, 1)`, `(181, 10, 1)`, `(190, 10, 10, 1)`, `(175, 7, 7, 1)`), `isRelativeDifferenceFamily_zmod_subgroup_eq` and `main_tex_line37_remaining_necessary_conditions` prove the exact block counts `(3, 2, 2, 3, 2)` / `(3, 3, 2, 4)` and unique cyclic short-orbit subgroup `ZMod.zmodOrderSubgroup v k`, while full non-existence for those `9` parameters, the `(73, 4, 1)` count `1428546`, and exhaustiveness of Examples 1–3 have no deductive proof in the preprint (`main.tex` line 21) and are not formalized in Lean.
+
 ## Source & Attribution
 
 - **Title**: *Steiner systems S(2,6,121/126), S(2,7,169) based on difference families*
 - **Author(s)**: Ivan Hetman
 - **Copyright**: Copyright © 2025 Ivan Hetman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.08274 (`arXiv:2401.08274`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2401.08274 (`arXiv:2401.08274v5`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory formalizes the mathematical constructions, symmetry theorems, Steiner `2`-design developments, multiplier automorphism groups, pairwise multiplier non-equivalence certificates, and arithmetic `k ∣ v` non-existence obstructions from Ivan Hetman, *"Steiner systems S(2,6,121/126), S(2,7,169) based on difference families"* (`arXiv:2401.08274`, source dated `2025-04-09`; `main.tex`). All Lean theorems are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+This directory formalizes the mathematical constructions, symmetry theorems, Steiner `2`-design developments, multiplier automorphism groups, pairwise multiplier non-equivalence certificates, arithmetic `k ∣ v` non-existence obstructions, and cyclic short-orbit relative non-existence proofs for `(120, 8, 8, 1)`, `(153, 9, 9, 1)`, and `(231, 11, 11, 1)` from Ivan Hetman, *"Steiner systems S(2,6,121/126), S(2,7,169) based on difference families"* (`arXiv:2401.08274`, source dated `2025-04-09`; `main.tex`). All Lean theorems are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### Main Formalized Results
 
@@ -45,7 +57,7 @@ This directory formalizes the mathematical constructions, symmetry theorems, Ste
 - **Worked small-parameter examples (`v = 15, k = 3` and `v = 13, k = 3`)**: Full verification of the `(15, 3, 3, 1)` relative difference family (`35`-block `STS(15)` developments, simultaneous mirroring equivalence, and non-isomorphism of the two reduced mirrorings via Pasch vs anti-Pasch separation) and the `(13, 3, 1)` difference family (`26`-block `STS(13)` developments and mirroring isomorphism via multiplier `2 : (ZMod 13)ˣ`).
 - **Example 1 (`(121, 6, 1)`)**: All `6` base families, all `6 × 8 = 48` reduced mirrorings, their `484`-block Steiner systems `S(2, 6, 121)`, and pairwise multiplier non-equivalence of all `48` mirrored families.
 - **Example 2 (`(126, 6, 1)`)**: All `8` base `(126, 6, 6, 1)` relative difference families, the omitted short-orbit block `{0, 21, 42, 63, 84, 105}`, all `8 × 8 = 64` reduced mirrorings, their `525`-block Steiner systems `S(2, 6, 126)`, and pairwise multiplier non-equivalence of all `64` mirrored families.
-- **Example 3 (`(169, 7, 1)`) & arithmetic `k ∣ v` obstructions**: All `4` difference families, their `676`-block Steiner systems `S(2, 7, 169)`, exact multiplier automorphism group orders `[1, 1, 3, 3]` (with explicit order-`3` multipliers `22` and `146` for the last two families), pairwise multiplier non-equivalence, reduction of all `2^4 = 16` mirrorings of the first family to the `4` listed representatives, and arithmetic non-existence of ordinary `(v, k, 1)` difference families whenever `2 ≤ k` and `k ∣ v` (ruling out ordinary difference families for `(133, 7, 1)`, `(120, 8, 1)`, `(153, 9, 1)`, `(176, 8, 1)`, `(190, 10, 1)`, `(231, 11, 1)`, and `(175, 7, 1)`). Empirical counts and negative search reports from the author's external Java backtracking program (such as the `(73, 4, 1)` search count `1428546` and computer-exhaustion remarks) describe external program execution rather than deductive theorems.
+- **Example 3 (`(169, 7, 1)`) & line-37 non-existence obstructions**: All `4` difference families, their `676`-block Steiner systems `S(2, 7, 169)`, exact multiplier automorphism group orders `[1, 1, 3, 3]` (with explicit order-`3` multipliers `22` and `146` for the last two families), pairwise multiplier non-equivalence, reduction of all `2^4 = 16` mirrorings of the first family to the `4` listed representatives, arithmetic non-existence of ordinary `(v, k, 1)` difference families whenever `2 ≤ k` and `k ∣ v` (ruling out ordinary difference families for `(133, 7, 1)`, `(120, 8, 1)`, `(153, 9, 1)`, `(176, 8, 1)`, `(190, 10, 1)`, `(231, 11, 1)`, and `(175, 7, 1)`), and deductive cyclic non-existence of short-orbit `(120, 8, 8, 1)`, `(153, 9, 9, 1)`, and `(231, 11, 11, 1)` relative difference families in `ZMod 120`, `ZMod 153`, and `ZMod 231`. Empirical counts and negative search reports from the author's external Java backtracking program (such as the `(73, 4, 1)` search count `1428546`, computer-exhaustion remarks, and the remaining `9` negative search reports on `main.tex` line 37) describe external program execution rather than deductive theorems (see `## Formalization Notes` §3).
 
 ## Module Map
 
@@ -53,13 +65,16 @@ This directory formalizes the mathematical constructions, symmetry theorems, Ste
 
 | Module | Role |
 |:--- |:--- |
-| `Papers/arxiv_2401_08274.lean` | Umbrella re-exporting all paper modules. |
 | `Papers/arxiv_2401_08274/Defs.lean` | `List ℕ`-to-`ZMod v` family conversion, sorting helpers, `mirrorNatBlock`/`mirrorNatFamily`, and concrete families for `(15, 3, 1)`, `(13, 3, 1)`, `(121, 6, 1)`, `(126, 6, 1)`, and `(169, 7, 1)`. |
 | `Papers/arxiv_2401_08274/Section2.lean` | BIBD & short-orbit Steiner `2`-design development, mirroring reduction, worked `v = 15, k = 3` and `v = 13, k = 3` theorems, and Section 2 formalization notes counterexamples and repairs. |
 | `Papers/arxiv_2401_08274/SkewCentroidInvariant.lean` | Multiplier-invariant skew-centroid difference multisets and fast sorted-run `List ℕ` signatures. |
 | `Papers/arxiv_2401_08274/Example1.lean` | Verification of the `6` base `(121, 6, 1)` families, `48` mirrorings, `484`-block `S(2, 6, 121)` designs, and pairwise multiplier non-equivalence. |
 | `Papers/arxiv_2401_08274/Example2.lean` | Verification of the `8` base `(126, 6, 6, 1)` families, short block `{0, 21, 42, 63, 84, 105}`, `64` mirrorings, `525`-block `S(2, 6, 126)` designs, and pairwise multiplier non-equivalence. |
-| `Papers/arxiv_2401_08274/Example3.lean` | Verification of the `4` `(169, 7, 1)` families, `676`-block `S(2, 7, 169)` designs, multiplier orders `[1, 1, 3, 3]`, pairwise non-equivalence, `16`-mask mirroring reduction, and `k ∣ v` arithmetic obstructions. |
+| `Papers/arxiv_2401_08274/Example3.lean` | Verification of the `4` `(169, 7, 1)` families, `676`-block `S(2, 7, 169)` designs, multiplier orders `[1, 1, 3, 3]`, pairwise non-equivalence, `16`-mask mirroring reduction, and combined `k ∣ v` / cyclic short-orbit obstructions. |
+| `Papers/arxiv_2401_08274/ShortOrbitObstructions.lean` | Deductive cyclic non-existence proofs (`not_isRelativeDifferenceFamily_120_8_all`, `not_isRelativeDifferenceFamily_153_9_all`) for `(120, 8, 8, 1)` in `ZMod 120` and `(153, 9, 9, 1)` in `ZMod 153` relative to any subgroup `H`. |
+| `Papers/arxiv_2401_08274/ShortOrbit231Mod11.lean` | Internal modulo-`11` autocorrelation classification helper (`mod11_classification`) for `ShortOrbit231.lean`. |
+| `Papers/arxiv_2401_08274/ShortOrbit231Mod33.lean` | Internal modulo-`33` lift elimination helper (`mod33_aligned_pair_false`) for `ShortOrbit231.lean`. |
+| `Papers/arxiv_2401_08274/ShortOrbit231.lean` | Deductive cyclic non-existence proof (`not_isRelativeDifferenceFamily_231_11_all`) for `(231, 11, 11, 1)` in `ZMod 231` relative to any subgroup `H`. |
 
 ### Shared Combinatorics Library Modules (`PaperLib`)
 
@@ -76,7 +91,7 @@ This directory formalizes the mathematical constructions, symmetry theorems, Ste
   - Worked `v = 13, k = 3` difference family and `26`-block `STS(13)` developments: `hetman13_isDifferenceFamily`, `hetman13_develops_steiner`, `hetman13_mirroring_multiplierEquiv`, `hetman13_mirroring_configIso`.
   - Formula discrepancies on lines 28 and 32: see `## Formalization Notes`.
 - **Section 3 ("Results", `main.tex` lines 37–67)**:
-  - Arithmetic `k ∣ v` non-existence obstructions (line 37): `not_isDifferenceFamily_of_not_dvd`, `not_isDifferenceFamily_of_dvd`, `isRelativeDifferenceFamily_counting_dvd`, `main_tex_line37_k_dvd_v_obstructions`.
+  - Arithmetic `k ∣ v` and cyclic short-orbit non-existence obstructions (line 37): `not_isDifferenceFamily_of_not_dvd`, `not_isDifferenceFamily_of_dvd`, `isRelativeDifferenceFamily_counting_dvd`, `isRelativeDifferenceFamily_zmod_subgroup_eq`, `main_tex_line37_k_dvd_v_obstructions`, `main_tex_line37_shortOrbit_obstructions`, `main_tex_line37_remaining_necessary_conditions`, `not_isRelativeDifferenceFamily_120_8`, `not_isRelativeDifferenceFamily_120_8_all`, `not_isRelativeDifferenceFamily_153_9`, `not_isRelativeDifferenceFamily_153_9_all`, `not_isRelativeDifferenceFamily_231_11`, `not_isRelativeDifferenceFamily_231_11_all`.
   - Example 1 (`(121, 6, 1)`, lines 39–48): `ex1Base_isDifferenceFamily`, `ex1Mirroring_isDifferenceFamily`, `ex1Mirroring_reduction`, `ex1Mirroring_develops_steiner`, `ex1Mirroring_pairwise_not_multiplierEquiv`.
   - Example 2 (`(126, 6, 1)`, lines 49–60): `ex2Base_isRelativeDifferenceFamily`, `ex2Mirroring_isRelativeDifferenceFamily`, `ex2ShortBlock_cosets`, `ex2Mirroring_reduction`, `ex2Mirroring_develops_steiner`, `ex2Mirroring_pairwise_not_multiplierEquiv`.
   - Example 3 (`(169, 7, 1)`, lines 62–67): `ex3Family_isDifferenceFamily`, `ex3Family_develops_steiner`, `ex3Family_nonTrivialMultipliers`, `ex3Family_multiplierSubgroup_card`, `ex3Family_pairwise_not_multiplierEquiv`, `ex3Mirroring_all_masks_equiv`.

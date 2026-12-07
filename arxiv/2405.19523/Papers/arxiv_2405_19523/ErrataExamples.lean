@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Jansson, Ottmar Cronie, "Comparison
    of Point Process Learning and its special case Takacs-Fiksel estimation", arXiv:2405.19523
-   (v1), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -29,7 +29,7 @@ import TauCeti.Probability.PointProcess.Poisson.Basic
 Constructs the canonical marked-strip Poisson thinning model `(stripMeasure, stripFull, stripVal,
 stripTrain)`, instantiates `IsMarkedPapangelouGNZ` (`isMarkedPapangelouGNZ_strip`) and Theorem 1
 (`thm1_witness_strip`), and proves compiling counterexamples on `PointConfig ℝ` for Errata 1–2 of
-Jansson and Cronie (`arXiv:2405.19523v1`, Section 2):
+Jansson and Cronie (`arXiv:2405.19523v3`, Section 2):
 1. `erratum_thinnedTrainCondIntensity_ne_p_mul_rho` (`main.tex:364` training intensity factor).
 2. `erratum_thm1_swapped_predictionError_ne_zero`, `erratum_thm1_nonunique_for_rawTestFun`
    (`main.tex:548,562` swapped `(X^T, X^V)` arguments and single-`h` non-uniqueness).

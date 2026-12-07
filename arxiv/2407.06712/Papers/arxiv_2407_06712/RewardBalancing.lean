@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arsenii Mustafin, Aleksei Pakharev, Alex
    Olshevsky, Ioannis Ch. Paschalidis, "MDP Geometry, Normalization and Reward Balancing
-   Solvers", arXiv:2407.06712 (v1), https://arxiv.org/abs/2407.06712. Original paper copyright
+   Solvers", arXiv:2407.06712 (v4), https://arxiv.org/abs/2407.06712. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 Formalization of Safe Reward Balancing (RB-S), classic and geometric safety invariants,
 cumulative reward-transformation adjustments, and exact finite-step convergence on hierarchical
 MDPs from Section 4, Appendix B.2, and Appendix C.2 of *MDP Geometry, Normalization and Reward
-Balancing Solvers* (`arXiv:2407.06712v1`), proved under standard Lean axioms.
+Balancing Solvers* (`arXiv:2407.06712v4`), proved under standard Lean axioms.
 
 ## Main declarations
 

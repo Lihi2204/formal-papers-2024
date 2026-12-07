@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher L. Baldwin, "Sub-ballistic
-   operator growth in spin chains with heavy-tailed random fields", arXiv:2409.17242 (v1),
+   operator growth in spin chains with heavy-tailed random fields", arXiv:2409.17242 (v2),
    https://arxiv.org/abs/2409.17242, DOI: https://doi.org/10.1103/PhysRevB.111.184204. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ import TauCeti.Probability.Distributions.Binomial.Basic
 This module formalizes the probabilistic model of independent identically distributed heavy-tailed
 random fields (Sec. II.A, Eq. (4)) and the obstacle-block counting theory (Sec. III.C, Eqs. (26),
 (48)--(50)) together with the disjoint-block subsequence lemma for Sec. III.D (Eq. (55)) of
-Baldwin (`arXiv:2409.17242v1`).
+Baldwin (`arXiv:2409.17242v2`).
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ Baldwin (`arXiv:2409.17242v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2409.17242v1`):
+- `main.tex` (`arXiv:2409.17242v2`):
   - Sec. II.A (`\label{eq:local_field_distribution}`): `PowerLawFieldModel`.
   - Sec. III (`\label{eq:local_field_typical_scale}`): `typicalProb`, `exists_typicalScale`.
   - Sec. III.C (`\label{eq:targeted_block_number}`--

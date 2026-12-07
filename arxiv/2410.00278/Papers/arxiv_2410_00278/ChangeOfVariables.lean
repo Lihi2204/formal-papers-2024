@@ -29,7 +29,7 @@ import TauCeti.LinearAlgebra.Determinant.Prod
 
 This module formalizes the integral change-of-variables identities, lag-variable estimator
 rewriting, Laplace kernel concentration at zero, and classical lag-window weight functions for
-`arXiv:2410.00278v1` (*Neural network approaches for variance reduction in fluctuation formulas*
+`arXiv:2410.00278v2` (*Neural network approaches for variance reduction in fluctuation formulas*
 by G. A. Pavliotis, R. Spacek, G. Stoltz, and U. Vaes), under standard Lean axioms:
 
 1. **Triangular change of variables (`\label{lemma:cov2}`, `\label{cor:cov3}`)**:
@@ -73,7 +73,7 @@ by G. A. Pavliotis, R. Spacek, G. Stoltz, and U. Vaes), under standard Lean axio
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.00278v1`), Section 2 (`\label{rem:consistency_w}`), Appendix B
+* `main.tex` (`arXiv:2410.00278v2`), Section 2 (`\label{rem:consistency_w}`), Appendix B
   (`\label{lemma:cov2}`, `\eqref{eq:cov_lemma_statement}`, `\label{cor:cov3}`), and Appendix C
   (`\eqref{eq:rewriting}`, `\label{table:weights_num_illustration}`, `\label{appendix:HE_remark}`).
 

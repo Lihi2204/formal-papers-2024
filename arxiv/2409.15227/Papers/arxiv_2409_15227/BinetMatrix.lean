@@ -26,7 +26,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 
 Formalization of the Binet-matrix and signed-tocyclotope constructions of Subsection 6.1
 (*Binet matrices and the tocyclotope*, lines 1101–1154) of Eleon Bach, Matthias Beck, and Sophie
-Rehberg, *Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v1`) under standard Lean axioms:
+Rehberg, *Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v2`) under standard Lean axioms:
 
 - **Basis and non-basis submatrices**: `basisIncidenceMatrix`, `nonBasisIncidenceMatrix`,
   `edgeSplitEquiv`, `incidenceMatrix_submatrix_edgeSplitEquiv`, `IsInvertibleBasisSubmatrix`,
@@ -455,7 +455,7 @@ theorem binetMatrix_eq_submatrix_inv_mul {V E : Type*} [Finite V] [DecidableEq V
   ((binetMatrix_unique hInv _).mpr (basisIncidence_mul_submatrix_inv_mul hInv e)).symm
 
 /-- Block form $\mathbf{T}^{-1} [\mathbf{R} \mid \mathbf{T}] = [\mathbf{B} \mid \mathbf{I}]$
-(`arXiv:2409.15227v1`, equation (1117–1118)). -/
+(`arXiv:2409.15227v2`, equation (1117–1118)). -/
 theorem submatrix_inv_mul_incidenceMatrix_edgeSplitEquiv {V E : Type*} [Finite V] [DecidableEq V]
     [Fintype E] [DecidableEq E] {Γ : SignedBidirectedGraph V E} {τ : E → Bool} {T : Set E}
     [DecidablePred (· ∈ T)] (hInv : IsInvertibleBasisSubmatrix Γ τ T) (e : T ≃ V) :
@@ -675,7 +675,7 @@ private lemma zonotope_submatrix_left_equiv {ι₁ ι₂ κ : Type*}
     simpa [Matrix.mulVec, dotProduct] using congrFun hy (e i₁)
 
 /-- The **signed tocyclotope** $\mathcal{Z}([\mathbf{I} \mid -\mathbf{B}^T]) \subseteq
-\mathbb{R}^{T^c}$ associated with an integral Binet matrix (`arXiv:2409.15227v1`, line 1150). -/
+\mathbb{R}^{T^c}$ associated with an integral Binet matrix (`arXiv:2409.15227v2`, line 1150). -/
 noncomputable def signedTocyclotope {V E : Type*} [Finite V] [DecidableEq V] [Finite E]
     [DecidableEq E] {Γ : SignedBidirectedGraph V E} {τ : E → Bool} {T : Set E}
     (hInt : IsIntegralBinet Γ τ T) : Set ((Tᶜ : Set E) → ℝ) :=

@@ -59,7 +59,7 @@ From `main.tex` (`arXiv:2405.16990`):
 ## Formalization Notes
 
 Follows the authors' Corrigendum (`main.tex:947-953`, Proposition 6.8), which retracts the
-false non-b-Riesz Riesz-basis claim of Example 6.2(i) and proves that every
+false non-b-Riesz Riesz-basis claim of Example 6.6(i) and proves that every
 Riesz basis on a complex Hilbert space is a b-Riesz basis (`proposition_6_8_corrigendum`).
 -/
 

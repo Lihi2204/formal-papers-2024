@@ -644,6 +644,81 @@ theorem ThresholdDomain.inInterval_zero_iff {P : Type w} {d : ℕ} [Fintype P]
       rw [h1', D.thresh_one, Threshold.eval_one]
       norm_num
 
+/-- Interval integer-nonemptiness: every bounded parametric interval
+`Iᵢ(p) = [dᵢ(p), d_{i+1}(p))` (`i < d + 1`) contains at least one natural number `m : ℕ` for every
+admissible `p`. This is strictly weaker than `UnitSeparated` (even for rational thresholds) and is
+the exact sharp condition ensuring concrete unit updates move by at most one abstract interval. -/
+def ThresholdDomain.IntervalsNonempty {P : Type w} {d : ℕ} [Fintype P]
+    (D : ThresholdDomain P d) (RC : LIAFormula P) : Prop :=
+  ∀ p : P → ℕ, RC.eval p → ∀ i : Fin (d + 1), ∃ m : ℕ, D.InInterval p m i.castSucc
+
+theorem ThresholdDomain.intervalsNonempty_iff {P : Type w} {d : ℕ} [Fintype P]
+    {D : ThresholdDomain P d} {RC : LIAFormula P} :
+    D.IntervalsNonempty RC ↔
+      ∀ p : P → ℕ, RC.eval p → ∀ i : Fin (d + 1), ∃ m : ℕ, D.InInterval p m i.castSucc := Iff.rfl
+
+theorem ThresholdDomain.IntervalsNonempty.strictlyOrdered {P : Type w} {d : ℕ} [Fintype P]
+    {D : ThresholdDomain P d} {RC : LIAFormula P} (h : D.IntervalsNonempty RC) :
+    D.StrictlyOrdered RC := by
+  intro p hp i j hij
+  have hstep : ∀ a b : ℕ, (ha : a < d + 2) → (hb : b < d + 2) → a < b →
+      (D.thresh ⟨a, ha⟩).eval p < (D.thresh ⟨b, hb⟩).eval p := by
+    intro a b ha hb hab
+    induction b with
+    | zero => omega
+    | succ m ih =>
+      obtain ⟨k, hk⟩ := h p hp ⟨m, by omega⟩
+      have h1 : (D.thresh ⟨m, by omega⟩).eval p < (D.thresh ⟨m + 1, hb⟩).eval p :=
+        lt_of_le_of_lt hk.1 (hk.2 (by simp; omega))
+      by_cases hEq : a = m
+      · subst hEq; exact h1
+      · exact lt_trans (ih (by omega) (by omega)) h1
+  exact hstep i.val j.val i.isLt j.isLt hij
+
+private lemma exists_nat_in_unit_interval {q : ℚ} (hq : 0 ≤ q) :
+    ∃ m : ℕ, q ≤ (m : ℚ) ∧ (m : ℚ) < q + 1 := by
+  have hnum : (0 : ℤ) ≤ q.num := Rat.num_nonneg.mpr hq
+  have hmul : q * (q.den : ℚ) = (q.num.toNat : ℚ) := by
+    rw [← Int.cast_natCast q.num.toNat, Int.toNat_of_nonneg hnum, Rat.mul_den_eq_num]
+  have hden_pos : (0 : ℚ) < (q.den : ℚ) := by exact_mod_cast q.pos
+  have hdiv := Nat.div_add_mod (q.num.toNat + q.den - 1) q.den
+  have hmod : (q.num.toNat + q.den - 1) % q.den < q.den := Nat.mod_lt _ q.pos
+  refine ⟨(q.num.toNat + q.den - 1) / q.den, ?_, ?_⟩
+  · have h1 : (q.num.toNat : ℚ) ≤ ((q.den * ((q.num.toNat + q.den - 1) / q.den) : ℕ) : ℚ) := by
+      exact_mod_cast (by have := q.pos; omega : q.num.toNat ≤ q.den * _)
+    push_cast at h1; nlinarith
+  · have h2 : ((q.den * ((q.num.toNat + q.den - 1) / q.den) : ℕ) : ℚ) <
+        ((q.num.toNat + q.den : ℕ) : ℚ) := by
+      exact_mod_cast (by have := q.pos; omega : q.den * _ < q.num.toNat + q.den)
+    push_cast at h2; nlinarith
+
+theorem ThresholdDomain.UnitSeparated.intervalsNonempty {P : Type w} {d : ℕ} [Fintype P]
+    {D : ThresholdDomain P d} {RC : LIAFormula P} (hsep : D.UnitSeparated RC) :
+    D.IntervalsNonempty RC := by
+  intro p hp i
+  have h0_le : 0 ≤ (D.thresh i.castSucc).eval p := by
+    by_cases hi0 : i.val = 0
+    · rw [show i.castSucc = 0 from Fin.ext hi0, D.thresh_zero, Threshold.eval_zero]
+    · have h0 := hsep.strictlyOrdered p hp 0 i.castSucc
+        (Fin.pos_of_ne_zero fun h => hi0 (congrArg Fin.val h))
+      rw [D.thresh_zero, Threshold.eval_zero] at h0; exact le_of_lt h0
+  obtain ⟨m, hm_lo, hm_hi⟩ := exists_nat_in_unit_interval h0_le
+  have hsep_i := hsep p hp i
+  refine ⟨m, hm_lo, fun hsucc => ?_⟩
+  rw [show (⟨i.castSucc.val + 1, hsucc⟩ : Fin (d + 2)) = i.succ by ext; simp]; linarith
+
+theorem ThresholdDomain.StrictlyOrdered.unitSeparated_of_int {P : Type w} {d : ℕ} [Fintype P]
+    {D : ThresholdDomain P d} {RC : LIAFormula P} (hord : D.StrictlyOrdered RC)
+    (hint : ∀ p : P → ℕ, RC.eval p → ∀ i : Fin (d + 2), ∃ z : ℤ, (D.thresh i).eval p = z) :
+    D.UnitSeparated RC := by
+  intro p hp i
+  obtain ⟨z₁, hz₁⟩ := hint p hp i.castSucc
+  obtain ⟨z₂, hz₂⟩ := hint p hp i.succ
+  have hlt : (z₁ : ℚ) < (z₂ : ℚ) := by
+    rw [← hz₁, ← hz₂]; exact hord p hp i.castSucc i.succ (by change i.val < i.val + 1; omega)
+  have hle_z : z₁ + 1 ≤ z₂ := by have : z₁ < z₂ := Int.cast_lt.mp hlt; omega
+  rw [hz₁, hz₂]; exact_mod_cast hle_z
+
 theorem ThresholdDomain.inInterval_unique {P : Type w} {d : ℕ} [Fintype P]
     {D : ThresholdDomain P d} {RC : LIAFormula P} (hord : D.StrictlyOrdered RC)
     {p : P → ℕ} (hp : RC.eval p) {g : ℕ} {c₁ c₂ : Fin (d + 2)}
@@ -1240,15 +1315,13 @@ theorem zCounterSystem_tr_iff {L : Type u} {Γ : Type v} {d : ℕ} [DecidableEq 
       r ∈ A.rules ∧
       zCounterStep σ.k σ'.k r.fromLoc r.toLoc ∧
       AbsGuard.eval r.guard σ.g ∧
-      absSharedStep r σ.g σ'.g :=
-  Iff.rfl
+      absSharedStep r σ.g σ'.g := Iff.rfl
 
 instance instDecidableZCounterSystemTr {L : Type u} {Γ : Type v} {d : ℕ}
     [Fintype L] [DecidableEq L] [Fintype Γ] [DecidableEq Γ]
     (A : AbsThresholdAutomaton L Γ d) (σ : ZConfig L Γ d) (r : AbsRule L Γ d)
     (σ' : ZConfig L Γ d) : Decidable ((zCounterSystem A).Tr σ r σ') := by
-  rw [zCounterSystem_tr_iff]
-  infer_instance
+  rw [zCounterSystem_tr_iff]; infer_instance
 
 /-- A path in `ZCS(Ā)` starting from an initial `(0, 1)`-configuration `σ₀^z ∈ Σ₀^z`. -/
 def ZCSPath {L : Type u} {Γ : Type v} {d : ℕ} [DecidableEq Γ]
@@ -1261,8 +1334,7 @@ theorem zcsPath_iff {L : Type u} {Γ : Type v} {d : ℕ} [DecidableEq Γ]
     {A : AbsThresholdAutomaton L Γ d} {σ₀ σₘ : ZConfig L Γ d}
     {rs : List (AbsRule L Γ d)} {ss : List (ZConfig L Γ d)} :
     ZCSPath A σ₀ rs σₘ ss ↔
-      IsInitialZConfig A σ₀ ∧ (zCounterSystem A).Execution σ₀ rs σₘ ss :=
-  Iff.rfl
+      IsInitialZConfig A σ₀ ∧ (zCounterSystem A).Execution σ₀ rs σₘ ss := Iff.rfl
 
 /-- Reachability of a `(0, 1)`-configuration in `ZCS(Ā)` from `Σ₀^z`. -/
 def ReachableZCS {L : Type u} {Γ : Type v} {d : ℕ} [DecidableEq Γ]
@@ -1271,18 +1343,15 @@ def ReachableZCS {L : Type u} {Γ : Type v} {d : ℕ} [DecidableEq Γ]
 
 theorem reachableZCS_iff {L : Type u} {Γ : Type v} {d : ℕ} [DecidableEq Γ]
     {A : AbsThresholdAutomaton L Γ d} {σ : ZConfig L Γ d} :
-    ReachableZCS A σ ↔ ∃ σ₀ rs, IsInitialZConfig A σ₀ ∧ (zCounterSystem A).MTr σ₀ rs σ :=
-  Iff.rfl
+    ReachableZCS A σ ↔ ∃ σ₀ rs, IsInitialZConfig A σ₀ ∧ (zCounterSystem A).MTr σ₀ rs σ := Iff.rfl
 
 theorem reachableZCS_iff_exists_path {L : Type u} {Γ : Type v} {d : ℕ} [DecidableEq Γ]
     {A : AbsThresholdAutomaton L Γ d} {σ : ZConfig L Γ d} :
     ReachableZCS A σ ↔ ∃ σ₀ rs ss, ZCSPath A σ₀ rs σ ss := by
   constructor
   · rintro ⟨σ₀, rs, hinit, hmtr⟩
-    obtain ⟨ss, hex⟩ := Cslib.LTS.Execution.of_mTr hmtr
-    exact ⟨σ₀, rs, ss, hinit, hex⟩
-  · rintro ⟨σ₀, rs, ss, hinit, hex⟩
-    exact ⟨σ₀, rs, hinit, hex.to_mTr⟩
+    obtain ⟨ss, hex⟩ := Cslib.LTS.Execution.of_mTr hmtr; exact ⟨σ₀, rs, ss, hinit, hex⟩
+  · rintro ⟨σ₀, rs, ss, hinit, hex⟩; exact ⟨σ₀, rs, hinit, hex.to_mTr⟩
 
 /-- Project an abstract configuration `σ̄ = (k, ḡ)` to its `(0, 1)`-abstraction
 `σ^z = (k > 0, ḡ)`. -/
@@ -1332,8 +1401,7 @@ def CoversSpec {L : Type u} {Γ : Type v} {P : Type w}
 
 theorem coversSpec_iff {L : Type u} {Γ : Type v} {P : Type w}
     {spec : GenCoverSpec L Γ P} {k : L → ℕ} :
-    CoversSpec spec k ↔ ∃ σ_spec ∈ spec, ∀ l : L, σ_spec.k l ≤ k l :=
-  Iff.rfl
+    CoversSpec spec k ↔ ∃ σ_spec ∈ spec, ∀ l : L, σ_spec.k l ≤ k l := Iff.rfl
 
 /-- A counter vector `k : L → ℕ` satisfies a coverability specification `L_{>0}`
 (`def:coverability`). -/
@@ -1341,8 +1409,7 @@ def SatisfiesCover {L : Type u} (Lpos : CoverSpec L) (k : L → ℕ) : Prop :=
   ∀ l ∈ Lpos, 0 < k l
 
 theorem satisfiesCover_iff {L : Type u} {Lpos : CoverSpec L} {k : L → ℕ} :
-    SatisfiesCover Lpos k ↔ ∀ l ∈ Lpos, 0 < k l :=
-  Iff.rfl
+    SatisfiesCover Lpos k ↔ ∀ l ∈ Lpos, 0 < k l := Iff.rfl
 
 /-- A counter vector `k : L → ℕ` satisfies a reachability specification `(L_{=0}, L_{>0})`
 (`def:reachability`). -/
@@ -1361,8 +1428,7 @@ def SatisfiesReachZ {L : Type u} (spec : ReachSpec L) (k : L → Bool) : Prop :=
 
 instance instDecidableSatisfiesReachZ {L : Type u} (spec : ReachSpec L) (k : L → Bool) :
     Decidable (SatisfiesReachZ spec k) := by
-  unfold SatisfiesReachZ
-  infer_instance
+  unfold SatisfiesReachZ; infer_instance
 
 /-- A `(0, 1)`-counter vector `k^z : L → Bool` satisfies a coverability specification
 (Appendix C `apx:zcscover`). -/
@@ -1370,8 +1436,7 @@ def SatisfiesCoverZ {L : Type u} (Lpos : CoverSpec L) (k : L → Bool) : Prop :=
   ∀ l ∈ Lpos, k l = true
 
 theorem satisfiesCoverZ_iff {L : Type u} {Lpos : CoverSpec L} {k : L → Bool} :
-    SatisfiesCoverZ Lpos k ↔ ∀ l ∈ Lpos, k l = true :=
-  Iff.rfl
+    SatisfiesCoverZ Lpos k ↔ ∀ l ∈ Lpos, k l = true := Iff.rfl
 
 theorem satisfiesReach_toReachSpec_iff {L : Type u} (Lpos : CoverSpec L) (k : L → ℕ) :
     SatisfiesReach Lpos.toReachSpec k ↔ SatisfiesCover Lpos k := by
@@ -1384,6 +1449,7 @@ theorem satisfiesReachZ_toReachSpec_iff {L : Type u} (Lpos : CoverSpec L) (k : L
 theorem satisfiesReachZ_toZConfig_iff {L : Type u} {Γ : Type v} {d : ℕ}
     (spec : ReachSpec L) (σ : AbsConfig L Γ d) :
     SatisfiesReachZ spec σ.toZConfig.k ↔ SatisfiesReach spec σ.k := by
+  rcases spec with ⟨zeroLocs, posLocs⟩
   simp only [SatisfiesReachZ, SatisfiesReach, AbsConfig.toZConfig_k, decide_eq_false_iff_not,
     decide_eq_true_eq, Nat.not_lt, Nat.le_zero]
 
@@ -1401,8 +1467,7 @@ def CSCoversSpec {L : Type u} {Γ : Type v} {P : Type w}
 theorem csCoversSpec_iff {L : Type u} {Γ : Type v} {P : Type w}
     [DecidableEq L] [Fintype P] {A : ThresholdAutomaton L Γ P} {N : (P → ℕ) → ℕ}
     {spec : GenCoverSpec L Γ P} :
-    CSCoversSpec A N spec ↔ ∃ σ, ReachableCS A N σ ∧ CoversSpec spec σ.k :=
-  Iff.rfl
+    CSCoversSpec A N spec ↔ ∃ σ, ReachableCS A N σ ∧ CoversSpec spec σ.k := Iff.rfl
 
 /-- `CS(A)` satisfies a coverability specification `L_{>0}` (`def:coverability`). -/
 def CSSatisfiesCover {L : Type u} {Γ : Type v} {P : Type w}
@@ -1413,8 +1478,7 @@ def CSSatisfiesCover {L : Type u} {Γ : Type v} {P : Type w}
 theorem csSatisfiesCover_iff {L : Type u} {Γ : Type v} {P : Type w}
     [DecidableEq L] [Fintype P] {A : ThresholdAutomaton L Γ P} {N : (P → ℕ) → ℕ}
     {Lpos : CoverSpec L} :
-    CSSatisfiesCover A N Lpos ↔ ∃ σ, ReachableCS A N σ ∧ SatisfiesCover Lpos σ.k :=
-  Iff.rfl
+    CSSatisfiesCover A N Lpos ↔ ∃ σ, ReachableCS A N σ ∧ SatisfiesCover Lpos σ.k := Iff.rfl
 
 /-- `CS(A)` satisfies a reachability specification `L_spec` (`def:reachability`). -/
 def CSSatisfiesReach {L : Type u} {Γ : Type v} {P : Type w}
@@ -1425,7 +1489,6 @@ def CSSatisfiesReach {L : Type u} {Γ : Type v} {P : Type w}
 theorem csSatisfiesReach_iff {L : Type u} {Γ : Type v} {P : Type w}
     [DecidableEq L] [Fintype P] {A : ThresholdAutomaton L Γ P} {N : (P → ℕ) → ℕ}
     {spec : ReachSpec L} :
-    CSSatisfiesReach A N spec ↔ ∃ σ, ReachableCS A N σ ∧ SatisfiesReach spec σ.k :=
-  Iff.rfl
+    CSSatisfiesReach A N spec ↔ ∃ σ, ReachableCS A N σ ∧ SatisfiesReach spec σ.k := Iff.rfl
 
 end Papers.arxiv_2406_19880

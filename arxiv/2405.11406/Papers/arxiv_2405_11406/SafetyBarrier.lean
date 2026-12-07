@@ -28,26 +28,27 @@ Genuine-carrier counterexample to the unadjusted stochastic zeroing-barrier safe
 `EuclideanSpace ℝ (Fin 1)`, sharp Itô-corrected stochastic zeroing-barrier safety theorem on
 `EuclideanSpace ℝ (Fin d)` via logarithmic barrier Lyapunov functions and hitting-time
 localization, and quadratic-decay / tangent-diffusion corollaries (`arXiv:2405.11406`, Section 4.1
-and Appendix A.4).
+and Appendix A.1.4).
 
 ## Main declarations
-- **Counterexample to unadjusted ZBF safety & class-`K` linear-bound erratum**:
+- **Counterexamples to unadjusted ZBF safety & class-`K` linear bound**:
   `counterexample_thm3_unadjusted_zbf`, `exists_odeIsClassK_not_linear_bound`.
 - **Repaired Itô-corrected ZBF safety**: `stochastic_zbf_safety_ito_corrected`,
   `stochastic_zbf_trajectory_pos_of_ito_corrected`, `stochastic_zbf_safety_of_isClassKOn`.
 - **Quadratic-decay and tangent-diffusion corollaries & joint trajectory theorem**:
   `stochastic_zbf_safety_of_quadratic_diffusion_bound`,
   `stochastic_zbf_safety_of_tangent_diffusion`,
-  `controlled_sde_safe_and_expStable_of_ito_corrected`.
+  `controlled_sde_safe_and_expStable_of_ito_corrected`,
+  `itoApproxSafetyProj_isSafeControlLaw`.
 
 ## Source correspondence
 Anchored to `main.tex` (`arXiv:2405.11406`): Section 2.3
-(`\label{pre safe controller}`), Section 4.1 (`\label{thm3}`), and Appendix A.4
-(`\label{proof thm3}`).
+(Definition 2.2), Section 4.1 (Theorem 4.1), and Appendix A.1.4
+(Proof of Theorem 4.1).
 
 ## Formalization notes
-In `arXiv:2405.11406v1`, `\label{thm3}` states only `ℒ_u h(x) ≥ -α(h(x))` without accounting for
-the `-‖(g(x))ᵀ ∇ h(x)‖² / (2 h(x))` Itô correction in `d(log h(X_t))`, and Appendix A.4 assumes
+In `arXiv:2405.11406v1`, Theorem 4.1 states only `ℒ_u h(x) ≥ -α(h(x))` without accounting for
+the `-‖(g(x))ᵀ ∇ h(x)‖² / (2 h(x))` Itô correction in `d(log h(X_t))`, and Appendix A.1.4 assumes
 unconditionally (`main.tex:844-845`) that every class-`K` function satisfies `α(s) ≤ K_M s` near `0`
 (certified false for `s ↦ √(max 0 s)` in `exists_odeIsClassK_not_linear_bound`) and applies Itô's
 lemma to `h(X_t)` on the random event `B`. On `EuclideanSpace ℝ (Fin 1)` with `h(x) = 1 - ‖x‖²`
@@ -174,7 +175,7 @@ theorem counterexample_thm3_unadjusted_zbf :
   exact ⟨hEq, hsafe_eq, hx₀_int, hh_cd, hα, by simp [u], hctrl, hsol, hpos_exit, hnot_traj,
     fun hlaw ↦ hnot_traj ((isSafeControlLaw_iff f g h u).mp hlaw x₀ hx₀_int X hsol)⟩
 
-/-- **Class-`K` linear-bound erratum (`main.tex:844-845`)**: `α(s) = √(max 0 s)` belongs to both
+/-- **Class-`K` linear-bound discrepancy (`main.tex:844-845`)**: `α(s) = √(max 0 s)` belongs to both
 canonical `ODE.IsClassK` and `IsClassKOn α a` for all `a > 0`, yet fails every linear upper bound
 `α(s) ≤ K * s` on `[0, 1]`. -/
 theorem exists_odeIsClassK_not_linear_bound :
@@ -831,6 +832,33 @@ theorem controlled_sde_safe_and_expStable_of_ito_corrected {d r : ℕ}
     ((mem_expStableControllers_iff f g V c (safeRegion h) u).mp hes)).2
   have hstab := mao_stochastic_lyapunov_stability hX hV hp hε hV_lower hLV hmem
   exact ⟨hsafe, hstab.1, hstab.2.1, hstab.2.2⟩
+
+/-- **Almost-sure trajectory safety of `itoApproxSafetyProj` for general (non-tangent) diffusion**:
+whenever `h ∈ C²` has `interior (safeRegion h) ⊆ safeStrictRegion h`, `α` has local linear growth
+near `0`, and `∇ h x ≠ 0 ∨ itoSafetyResidual f g h α u x ≤ 0` everywhere on `safeStrictRegion h`,
+the Itô-corrected safety projection `itoApproxSafetyProj f g h α u` is an almost-sure safe control
+law (`IsSafeControlLaw f g h`). -/
+theorem itoApproxSafetyProj_isSafeControlLaw {d r : ℕ}
+    {f u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    {g : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
+    {h : EuclideanSpace ℝ (Fin d) → ℝ} {α : ℝ → ℝ}
+    (hh : ContDiff ℝ 2 h) (hreg : interior (safeRegion h) ⊆ safeStrictRegion h)
+    (hα_lin : ∀ R > (0 : ℝ), ∃ K > (0 : ℝ), ∀ s ∈ Icc (0 : ℝ) R, α s ≤ K * s)
+    (hact : ∀ x ∈ safeStrictRegion h, ∇ h x ≠ 0 ∨ itoSafetyResidual f g h α u x ≤ 0) :
+    IsSafeControlLaw f g h (itoApproxSafetyProj f g h α u) := by
+  refine stochastic_zbf_safety_ito_corrected hh hreg hα_lin fun x hx ↦ ?_
+  rw [itoApproxSafetyProj_def, derivativeOperator_add_right]
+  simp only [inner_smul_right, real_inner_self_eq_norm_sq]
+  rcases hact x hx with hnz | hle
+  · have hsq : ‖∇ h x‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hnz)
+    rw [div_mul_cancel₀ _ hsq]
+    have hle_max : itoSafetyResidual f g h α u x ≤ max 0 (itoSafetyResidual f g h α u x) :=
+      le_max_right _ _
+    simp only [itoSafetyResidual_apply] at hle_max ⊢
+    linarith
+  · rw [max_eq_left hle, zero_div, zero_mul]
+    simp only [itoSafetyResidual_apply] at hle ⊢
+    linarith
 
 end RepairedStochasticZBF
 

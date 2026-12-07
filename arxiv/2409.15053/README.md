@@ -1,5 +1,7 @@
 # `arxiv-2409.15053`: Cucheb — Polynomial Spectral Filtering and the Filtered Block Lanczos Procedure
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) with standard axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical theory in:
 
 > **Jared L. Aurentz, Vassilis Kalantzis, and Yousef Saad**, *Cucheb: a GPU implementation of the filtered Lanczos procedure*, *Computer Physics Communications* **220**, 332–340 (2017), DOI `10.1016/j.cpc.2017.06.016` (`arXiv:2409.15053v1`, staged source `intro_paper.tex`).

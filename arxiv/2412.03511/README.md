@@ -1,5 +1,7 @@
 # Near-optimal shattering in the Ising pure $p$-spin and rarity of solutions returned by stable algorithms
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ahmed El Alaoui, *Near-optimal shattering in the Ising pure $p$-spin and
 rarity of solutions returned by stable algorithms* (`arXiv:2412.03511`, *Stochastic Processes and
 their Applications*, DOI `10.1016/j.spa.2025.104792`).
@@ -91,7 +93,7 @@ theorems.
 - **Title**: *Near-optimal shattering in the Ising pure $p$-spin and rarity of solutions returned by stable algorithms*
 - **Author(s)**: Ahmed El Alaoui
 - **Copyright**: Copyright © 2024 Ahmed El Alaoui (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.03511 (`arXiv:2412.03511v1`); DOI: https://doi.org/10.1016/j.spa.2025.104792; Stochastic Processes and their Applications
+- **Source**: https://arxiv.org/abs/2412.03511 (`arXiv:2412.03511v2`); DOI: https://doi.org/10.1016/j.spa.2025.104792; Stochastic Processes and their Applications
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -99,7 +101,7 @@ theorems.
 ## Formalization Notes
 
 Source: Ahmed El Alaoui, *Near-optimal shattering in the Ising pure $p$-spin and rarity of
-solutions returned by stable algorithms*, `arXiv:2412.03511v1` (*Stochastic Processes and their
+solutions returned by stable algorithms*, `arXiv:2412.03511v2` (*Stochastic Processes and their
 Applications*, DOI `10.1016/j.spa.2025.104792`), compiled source
 `main.tex`.
 

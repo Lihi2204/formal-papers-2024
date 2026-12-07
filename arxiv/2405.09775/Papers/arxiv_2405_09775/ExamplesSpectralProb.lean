@@ -21,7 +21,7 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 
 Formalization of the unbounded self-adjoint operator spectral approximation and two-parameter
 inverse Gaussian distribution examples from Oleh Lopushansky, "Some exact constants for
-bilateral approximations in quasi-normed groups" (`arXiv:2405.09775v1`):
+bilateral approximations in quasi-normed groups" (`arXiv:2405.09775v2`):
 
 1. **Operator spectral approximations:** cutoff `spectralCutoffOp`, exact `L²`/`L¹` truncation
    errors and strong convergence, bilateral Bernstein–Jackson, Lorentz, and sharp `L¹`

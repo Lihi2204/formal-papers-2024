@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Titov, "Variants of Solovay
-   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v1. Original paper copyright
+   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v3. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Computability.RE
 
 This module provides computable randomness, dyadic rational interval-covering, dominated Cauchy
 series, and disjointified stage-difference helpers used in Section 2 (`RandomnessClosure.lean`)
-of Ivan Titov's paper *Variants of Solovay reducibility* (`arXiv:2410.15563v1`) under standard
+of Ivan Titov's paper *Variants of Solovay reducibility* (`arXiv:2410.15563v3`) under standard
 Lean axioms.
 
 ## Main declarations
@@ -55,7 +55,7 @@ Lean axioms.
 - Supporting lemmas for Section 2 (`\label{computable-form-least-degree}` and the upward-closure
   proposition for Martin-Löf and Schnorr randomness under $\le_{\mathrm{cL}}^{\mathrm{open}}$ and
   $\le_{\mathrm{cL}}^{\mathrm{loc}}$) in `Artikel.tex`
-  (`arXiv:2410.15563v1`).
+  (`arXiv:2410.15563v3`).
 
 ## Formalization Notes
 

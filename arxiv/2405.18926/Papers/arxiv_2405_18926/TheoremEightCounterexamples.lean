@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Slavomír Hanzely, Farshed Abdukhakimov,
    Martin Takáč, "Newton Method Revisited: Global Convergence Rates up to $\mathcal
    {O}\left(k^{-3} \right)$ for Stepsize Schedules and Linesearch Procedures", arXiv:2405.18926
-   (v1), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 Genuine-carrier counterexamples on `EuclideanSpace ℝ (Fin 1)` for the Theorem 10 discrepancies
 in `UN.tex`
-(`arXiv:2405.18926v1`), enforcing exact `D = levelSetDiam f x₀`, `V = bregmanMax f x₀`, and
+(`arXiv:2405.18926v2`), enforcing exact `D = levelSetDiam f x₀`, `V = bregmanMax f x₀`, and
 `D_s = relativeSize f x₀ s` (resp. `D_q = relativeSize f x₀ q`) on a single smooth strictly convex
 1D objective with `linrateThreshold 2 V D D_2 < f x₀ - f x_star`:
 
@@ -935,7 +935,7 @@ end TheoremEightWitness
 section TheoremEightCounterexamples
 
 /-- Counterexample refuting omitting `ε ≤ f_m^*` in Theorem 10 (`\label{th:linrate2}`, `UN.tex`,
-lines 1351–1358, `arXiv:2405.18926v1`) under exact `levelSetDiam`, `bregmanMax`, and
+lines 1351–1358, `arXiv:2405.18926v2`) under exact `levelSetDiam`, `bregmanMax`, and
 `relativeSize`, showing both the repaired-bracket and literal `UN.tex` bounds become negative
 (`< 1 ≤ k`). -/
 theorem exists_counterexample_theorem_eight_eps_gt_fm_star :
@@ -1042,7 +1042,7 @@ theorem exists_counterexample_theorem_eight_eps_gt_fm_star :
   exact ⟨by nlinarith [t8_log_ten_ninths_le], by nlinarith [t8_log_ten_ninths_le]⟩
 
 /-- Counterexample isolating the inverted `(s / (s - 1)) ^ (s - 1)` bracket factor in
-Theorem 10 (`\label{th:linrate2}`, `UN.tex`, lines 1355–1358, `arXiv:2405.18926v1`) under exact
+Theorem 10 (`\label{th:linrate2}`, `UN.tex`, lines 1355–1358, `arXiv:2405.18926v2`) under exact
 `levelSetDiam`, `bregmanMax`, `relativeSize`, repaired `γ⁻¹`, and
 `ε ≤ linrateThreshold s V D D_s`. -/
 theorem exists_counterexample_theorem_eight_inverted_bracket :
@@ -1138,7 +1138,7 @@ theorem exists_counterexample_theorem_eight_inverted_bracket :
   nlinarith [t8_log_ten_ninths_le]
 
 /-- Counterexample refuting dropping Stage 1's `+ (q - 1)` term in the `s = q` limit of
-Theorem 10 (`\label{th:linrate2}`, `UN.tex`, line 1363, `arXiv:2405.18926v1`) under exact
+Theorem 10 (`\label{th:linrate2}`, `UN.tex`, line 1363, `arXiv:2405.18926v2`) under exact
 `levelSetDiam`, `bregmanMax`, and `relativeSize`. -/
 theorem exists_counterexample_theorem_eight_limit_missing_stage_one :
     ∃ (d : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ)

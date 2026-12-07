@@ -1,19 +1,21 @@
-# A Generalization of Lipschitz Mappings (`arXiv:2410.10677v1`)
+# A Generalization of Lipschitz Mappings (`arXiv:2410.10677v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The items below document two boundary hypotheses omitted in the compiled preprint statements of Anil Kumar Karn and Arindam Mandal, *A generalization of Lipschitz mappings* (`arXiv:2410.10677v1`, `merge.tex`), together with compiling Lean counterexamples and amended statements.
+The items below document two boundary hypotheses omitted in the compiled preprint statements of Anil Kumar Karn and Arindam Mandal, *A generalization of Lipschitz mappings* (`arXiv:2410.10677v2`, `merge.tex`), together with compiling Lean counterexamples and amended statements.
 
 ### 1. Completeness Hypothesis in Lemma 4.6, Proposition 4.7, and Corollary 4.8
 
-- **Source location (`arXiv:2410.10677v1`)**: `merge.tex`, lines 443–474 — Lemma 4.6, Proposition 4.7, and Corollary 4.8.
+- **Source location (`arXiv:2410.10677v2`)**: `merge.tex`, lines 443–474 — Lemma 4.6, Proposition 4.7, and Corollary 4.8.
 - **Note**: Lemma 4.6 (`merge.tex`, line 444) is stated for an arbitrary real normed linear space $X$ (*"Let $X$ be a normed linear space. Then there exists a linear contraction $\beta_X^e : F_e(X) \to X$"* with $\beta_X^e \circ \delta_X^e = \mathrm{Id}_X$, line 455), and Proposition 4.7 and Corollary 4.8 inherit this setting. In the proof (`merge.tex`, line 455), $\beta_X^e$ is initially defined on the dense subspace $\mathrm{span}\{\delta_x^e : x \in X\} \subseteq F_e(X)$ and extended by continuity to $F_e(X)$, which requires $X$ to be complete (a Banach space). When $X$ is incomplete, an absolutely summable series $\sum_{k=0}^\infty x_k$ in $X$ whose limit in the completion lies outside $X$ induces a convergent series $\sum_{k=0}^\infty \delta_{x_k}^e \in F_e(X)$ whose image under any continuous extension of $\delta_x^e \mapsto x$ cannot belong to $X$.
 - **Lean counterexample**: `Papers.arxiv_2410_10677.not_exists_barycenter_of_incomplete` in `Papers/arxiv_2410_10677/ErrataExamples.lean` constructs the incomplete real normed space `FinitelySupportedL1` of finitely supported sequences inside $\ell^1(\mathbb{N})$ and proves that no bounded linear operator $\beta : F_e(X) \to X$ satisfies $\beta(\delta_x^e) = x$ for all $x \in X$.
 - **Formalized statement**: Assuming additionally that $X$ is complete (`[CompleteSpace X]`, i.e., $X$ is a real Banach space), `barycenterMap` ($\beta_X^e : F_e(X) \to X$) exists as a linear contraction with $\beta_X^e \circ \delta_X^e = \mathrm{Id}_X$, and $X^*$ is the annihilator of $\ker(\beta_X^e)$ in $X^e$ and in $F_e(X)^*$ (`Papers.arxiv_2410_10677.barycenterMap`, `mem_range_clmToExtBounded_iff_ker_barycenterMap`, and `range_dualFreeSpaceIso_comp_clmToExtBounded` in `Papers/arxiv_2410_10677/FreeSpaceLinearization.lean`).
 
 ### 2. Nontriviality Hypothesis ($X \neq \{0\}$) in Lemma 5.6
 
-- **Source location (`arXiv:2410.10677v1`)**: `merge.tex`, lines 600–622 — Lemma 5.6.
+- **Source location (`arXiv:2410.10677v2`)**: `merge.tex`, lines 600–622 — Lemma 5.6.
 - **Note**: Lemma 5.6 (`merge.tex`, line 601) states that for any Banach space $X$, the closed unit ball $B_{F_e(X)}$ of $F_e(X)$ equals the closed absolute convex hull of $S = \{\|x\|^{-1}\delta_x^e : x \in X \setminus \{0\}\}$. When $X = \{0\}$, the generator set $S$ is empty, so its balanced hull, convex hull, and closure are all $\emptyset$, whereas $B_{F_e(\{0\})} = \{0\}$ is nonempty.
 - **Lean counterexample**: `Papers.arxiv_2410_10677.zeroBanachSpace_counterexample_lem_coh` in `Papers/arxiv_2410_10677/ErrataExamples.lean` exhibits the genuine zero real Banach space `ZeroBanachSpace` (`↥(⊥ : Submodule ℝ ℝ)`) and proves `Metric.closedBall (0 : FreeExtSpace ZeroBanachSpace 0) 1 ≠ closure (convexHull ℝ (balancedHull ℝ (diracUnitRaySet ZeroBanachSpace)))`.
 - **Formalized statement**: Assuming $X \neq \{0\}$ (`[Nontrivial X]`), $B_{F_e(X)} = \overline{\mathrm{aco}}\{\|x\|^{-1}\delta_x^e : x \in X \setminus \{0\}\}$ holds for every nontrivial real normed (and hence every nontrivial real Banach) space $X$ (`Papers.arxiv_2410_10677.closedBall_freeExtSpace_eq_closure_convexHull_balancedHull` in `Papers/arxiv_2410_10677/OperatorIdeals.lean`).
@@ -23,14 +25,14 @@ The items below document two boundary hypotheses omitted in the compiled preprin
 - **Title**: *A generalization of Lipschitz mappings*
 - **Author(s)**: Anil Kumar Karn, Arindam Mandal
 - **Copyright**: Copyright © 2024 Anil Kumar Karn, Arindam Mandal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.10677 (`arXiv:2410.10677v1`); arXiv math.FA (2024)
+- **Source**: https://arxiv.org/abs/2410.10677 (`arXiv:2410.10677v2`); arXiv math.FA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of Sections 2–5 of Anil Kumar Karn and Arindam Mandal, *A generalization of Lipschitz mappings* (`arXiv:2410.10677v1`), proved entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2410_10677`.
+This directory contains a complete, `sorry`-free Lean 4 formalization of Sections 2–5 of Anil Kumar Karn and Arindam Mandal, *A generalization of Lipschitz mappings* (`arXiv:2410.10677v2`), proved entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2410_10677`.
 
 Two boundary hypotheses omitted in the preprint statements are made explicit and documented with counterexamples in `## Formalization Notes`:
 1. **Completeness in Lemma 4.6–Corollary 4.8 (`[CompleteSpace X]`)**: extending the barycenter contraction $\beta_X^e : F_e(X) \to X$ from $\mathrm{span}\{\delta_x^e : x \in X\}$ to $F_e(X)$ with $\beta_X^e \circ \delta_X^e = \mathrm{Id}_X$ holds for Banach spaces $X$ and fails on incomplete normed spaces (`not_exists_barycenter_of_incomplete`).

@@ -37,7 +37,7 @@ discriminator polymorphism `∇`, under standard Lean axioms.
   computing the exact unary projections `S_p = π_p(Sol(C))` and binary projections
   `V_{p,q} = π_{p,q}(Sol(C))` of a `CSP(Γ)` instance `C`.
 * `Papers.arxiv_2410_22102.buildPermClasses`: executable Algorithm 2 (`alg:BuildingCPC`,
-  `main.tex:844–896`) partitioning variables of a chosen domain-size threshold into maximal
+  `main.tex:924–975`) partitioning variables of a chosen domain-size threshold into maximal
   chained-permutation equivalence classes (`CPC_i`).
 * `Papers.arxiv_2410_22102.cpcClasses`: the chained permutation constraint variable classes
   `X_i` (`|S_p| ≥ 3`) produced by Algorithm 2 for an instance `C : Instance Γ`.
@@ -56,7 +56,7 @@ discriminator polymorphism `∇`, under standard Lean axioms.
 * `Papers.arxiv_2410_22102.polytime_stabilizePC`: polynomial-time computability of `stabilizePC`
   on deterministic multi-tape Turing machines.
 * `Papers.arxiv_2410_22102.lem_X_CPCi_are_independent` (Lemma 4.2, `rem:X_CPCi are independent`,
-  `main.tex:897–898`): the variable sets `X_i` of distinct chained permutation constraints are
+  `main.tex:885–887`): the variable sets `X_i` of distinct chained permutation constraints are
   pairwise disjoint, every intra-class pair `(p, q) ∈ X_i × X_i` has a permutation projection
   `V_{p,q}` of size `≥ 3`, and no inter-class pair has a permutation projection.
 * `Papers.arxiv_2410_22102.cpcColumnSplit_card_le_factorial`: every chained permutation class
@@ -121,7 +121,7 @@ def netFindTwoFan (n m : ℕ) (net : RawNet) (p q : ℕ) : Option (ℕ × ℕ) :
 def netPermPartner (n m : ℕ) (net : RawNet) (p q a : ℕ) : ℕ :=
   ((List.range m).find? fun b ↦ netEntry n m net p q a b).getD 0
 
-/-- **Algorithm 2** (`alg:BuildingCPC`, `main.tex:844–896`): partition all variables `p < n`
+/-- **Algorithm 2** (`alg:BuildingCPC`, `main.tex:924–975`): partition all variables `p < n`
 satisfying a domain-size predicate (`minCard ≤ |S_p|` and `(maxCard = 0 ∨ |S_p| ≤ maxCard)`) into
 maximal chained-permutation equivalence classes, each in strictly ascending variable order. -/
 @[expose]
@@ -470,6 +470,11 @@ theorem isPermutationRel_equiv_of_pc {D : Finset ℚ} {n : ℕ} {net : RawNet}
       subst hy
       exact hpq.2 x₁ x₂ y₁ hxy₁ hxy₂
 
+/-- Greedy equivalence-class partition by `foldl` over an active vertex list. -/
+abbrev foldlEquivClasses (active : List ℕ) (rel : ℕ → ℕ → Bool) : List (List ℕ) :=
+  active.foldl
+    (fun acc p ↦ if acc.any (fun c ↦ p ∈ c) then acc else acc ++ [active.filter (rel p)]) []
+
 /-- General equivalence-class partition lemma for `foldl`-based greedy class grouping. -/
 theorem foldl_equivClasses_spec {active : List ℕ} (hsorted : active.Pairwise (· < ·))
     {rel : ℕ → ℕ → Bool}
@@ -477,12 +482,11 @@ theorem foldl_equivClasses_spec {active : List ℕ} (hsorted : active.Pairwise (
     (hsym : ∀ p ∈ active, ∀ q ∈ active, rel p q = true → rel q p = true)
     (htrans : ∀ p ∈ active, ∀ q ∈ active, ∀ r ∈ active,
       rel p q = true → rel q r = true → rel p r = true) :
-    let cls := active.foldl
-      (fun acc p ↦ if acc.any (fun c ↦ p ∈ c) then acc else acc ++ [active.filter (rel p)]) []
-    (∀ c ∈ cls, c ≠ [] ∧ c.Pairwise (· < ·) ∧ ∀ p ∈ c, p ∈ active) ∧
-    (∀ p ∈ active, ∃ c ∈ cls, p ∈ c) ∧
-    cls.Pairwise (fun c₁ c₂ ↦ ∀ p ∈ c₁, p ∉ c₂) ∧
-    (∀ c ∈ cls, ∀ p ∈ c, ∀ q ∈ active, q ∈ c ↔ rel p q = true) := by
+    (∀ c ∈ foldlEquivClasses active rel, c ≠ [] ∧ c.Pairwise (· < ·) ∧ ∀ p ∈ c, p ∈ active) ∧
+    (∀ p ∈ active, ∃ c ∈ foldlEquivClasses active rel, p ∈ c) ∧
+    (foldlEquivClasses active rel).Pairwise (fun c₁ c₂ ↦ ∀ p ∈ c₁, p ∉ c₂) ∧
+    (∀ c ∈ foldlEquivClasses active rel,
+      ∀ p ∈ c, ∀ q ∈ active, q ∈ c ↔ rel p q = true) := by
   have haux : ∀ pref, pref <+: active →
       let cls := pref.foldl
         (fun acc p ↦ if acc.any (fun c ↦ p ∈ c) then acc else acc ++ [active.filter (rel p)]) []
@@ -544,17 +548,21 @@ theorem foldl_equivClasses_spec {active : List ℕ} (hsorted : active.Pairwise (
 theorem buildPermClasses_spec {D : Finset ℚ} {n : ℕ} (minCard maxCard : ℕ) {net : RawNet}
     (hpc : IsPathConsistentNetwork (netRel (D := D) n net))
     (hdom : ∀ r : Fin n, (netDom (D := D) n net r).Nonempty) :
-    let m := D.card
-    let cls := buildPermClasses n m minCard maxCard net
-    let inRange : ℕ → Prop := fun p ↦ p < n ∧
-      minCard ≤ (netDomIndices n m net p).length ∧
-      (maxCard = 0 ∨ (netDomIndices n m net p).length ≤ maxCard)
-    (∀ c ∈ cls, c ≠ [] ∧ c.Pairwise (· < ·) ∧ ∀ p ∈ c, inRange p) ∧
-    (∀ p, inRange p → ∃ c ∈ cls, p ∈ c) ∧
-    cls.Pairwise (fun c₁ c₂ ↦ ∀ p ∈ c₁, p ∉ c₂) ∧
-    (∀ c ∈ cls, ∀ p ∈ c, ∀ (q : Fin n),
-      q.1 ∈ c ↔ netIsPerm n m net p q.1 = true) := by
-  intro m cls inRange
+    (∀ c ∈ buildPermClasses n D.card minCard maxCard net,
+      c ≠ [] ∧ c.Pairwise (· < ·) ∧
+      ∀ p ∈ c, p < n ∧ minCard ≤ (netDomIndices n D.card net p).length ∧
+        (maxCard = 0 ∨ (netDomIndices n D.card net p).length ≤ maxCard)) ∧
+    (∀ p, p < n ∧ minCard ≤ (netDomIndices n D.card net p).length ∧
+        (maxCard = 0 ∨ (netDomIndices n D.card net p).length ≤ maxCard) →
+      ∃ c ∈ buildPermClasses n D.card minCard maxCard net, p ∈ c) ∧
+    (buildPermClasses n D.card minCard maxCard net).Pairwise (fun c₁ c₂ ↦ ∀ p ∈ c₁, p ∉ c₂) ∧
+    (∀ c ∈ buildPermClasses n D.card minCard maxCard net, ∀ p ∈ c, ∀ (q : Fin n),
+      q.1 ∈ c ↔ netIsPerm n D.card net p q.1 = true) := by
+  set m := D.card
+  set cls := buildPermClasses n m minCard maxCard net
+  let inRange : ℕ → Prop := fun p ↦ p < n ∧
+    minCard ≤ (netDomIndices n m net p).length ∧
+    (maxCard = 0 ∨ (netDomIndices n m net p).length ≤ maxCard)
   obtain ⟨hrefl0, hsym0, htrans0⟩ := isPermutationRel_equiv_of_pc hpc
   set active := (List.range n).filter fun p ↦
     let sz := (netDomIndices n m net p).length
@@ -592,7 +600,7 @@ theorem buildPermClasses_spec {D : Finset ℚ} {n : ℕ} (minCard maxCard : ℕ)
     have hq_act : q.1 ∈ active := (hact_iff q.1).2 ⟨q.2, hsz_eq ▸ hp_in.2⟩
     exact (hsp.2.2.2 c hc p hp q.1 hq_act).2 hperm
 
-/-- **Lemma 4.2** (`rem:X_CPCi are independent`, `main.tex:897–898`):
+/-- **Lemma 4.2** (`rem:X_CPCi are independent`, `main.tex:885–887`):
 For any finite domain `D : Finset ℚ`, dual-discriminator-closed language `Γ : Language D`, and
 satisfiable instance `C : Instance Γ`, the variable sets `X_i ∈ cpcClasses C` of distinct chained
 permutation constraints produced by Algorithm 2 (`alg:BuildingCPC`) are nonempty, pairwise
@@ -601,14 +609,13 @@ disjoint (`X_i ∩ X_j = ∅` for `i ≠ j`), every `p, q ∈ X_i` have a permut
 of `C.solutions` onto `(p, q)` is NOT a permutation (hence is complete or a two-fan). -/
 theorem lem_X_CPCi_are_independent {D : Finset ℚ} {Γ : Language D}
     (hΓ : Γ.IsDualDiscriminatorClosed) (C : Instance Γ) (hsol : C.solutions.Nonempty) :
-    let Xs := cpcClasses C
-    (∀ X ∈ Xs, X.Nonempty) ∧
-    Xs.Pairwise Disjoint ∧
-    (∀ X ∈ Xs, ∀ p ∈ X, ∀ q ∈ X,
+    (∀ X ∈ cpcClasses C, X.Nonempty) ∧
+    (cpcClasses C).Pairwise Disjoint ∧
+    (∀ X ∈ cpcClasses C, ∀ p ∈ X, ∀ q ∈ X,
       IsPermutationBinaryRel {pr : D × D | ∃ φ ∈ C.solutions, φ p = pr.1 ∧ φ q = pr.2} ∧
       3 ≤ ({x : D | ∃ φ ∈ C.solutions, φ p = x}).ncard) ∧
-    (∀ i j (hi : i < Xs.length) (hj : j < Xs.length), i ≠ j →
-      ∀ p ∈ Xs[i], ∀ q ∈ Xs[j],
+    (∀ i j (hi : i < (cpcClasses C).length) (hj : j < (cpcClasses C).length), i ≠ j →
+      ∀ p ∈ (cpcClasses C)[i], ∀ q ∈ (cpcClasses C)[j],
         ¬ IsPermutationBinaryRel {pr : D × D | ∃ φ ∈ C.solutions, φ p = pr.1 ∧ φ q = pr.2}) := by
   set n := C.numVars
   set m := D.card
@@ -698,24 +705,23 @@ theorem cpcColumnSplit_card_le_factorial {D : Finset ℚ} {n : ℕ} {net : RawNe
     (hxi_lt : ∀ p ∈ xi, p < n)
     (hxi_perm : ∀ (p : ℕ) (hp : p ∈ xi) (q : ℕ) (hq : q ∈ xi),
       IsPermutationBinaryRel (netRel (D := D) n net ⟨p, hxi_lt p hp⟩ ⟨q, hxi_lt q hq⟩)) :
-    let m := D.card
-    let res := cpcColumnSplit n m net xi
-    let subs := res.1
-    let reps := res.2
-    reps ≠ [] ∧
-    reps.Pairwise (· < ·) ∧
-    (∀ r ∈ reps, r ∈ xi) ∧
-    reps.length ≤ m.factorial ∧
-    (subs.map Prod.fst).Nodup ∧
-    (∀ p ∈ xi, p ∈ reps ↔ p ∉ subs.map Prod.fst) ∧
-    (∀ jr ∈ subs, jr.1 ∈ xi ∧ jr.2 ∈ reps ∧ jr.1 < jr.2 ∧
-      netIsIdentity n m net jr.1 jr.2 = true) ∧
-    (∀ (p q : Fin n), netIsIdentity n m net p.1 q.1 = true ↔
+    (cpcColumnSplit n D.card net xi).2 ≠ [] ∧
+    (cpcColumnSplit n D.card net xi).2.Pairwise (· < ·) ∧
+    (∀ r ∈ (cpcColumnSplit n D.card net xi).2, r ∈ xi) ∧
+    (cpcColumnSplit n D.card net xi).2.length ≤ D.card.factorial ∧
+    ((cpcColumnSplit n D.card net xi).1.map Prod.fst).Nodup ∧
+    (∀ p ∈ xi, p ∈ (cpcColumnSplit n D.card net xi).2 ↔
+      p ∉ (cpcColumnSplit n D.card net xi).1.map Prod.fst) ∧
+    (∀ jr ∈ (cpcColumnSplit n D.card net xi).1,
+      jr.1 ∈ xi ∧ jr.2 ∈ (cpcColumnSplit n D.card net xi).2 ∧ jr.1 < jr.2 ∧
+      netIsIdentity n D.card net jr.1 jr.2 = true) ∧
+    (∀ (p q : Fin n), netIsIdentity n D.card net p.1 q.1 = true ↔
       ∀ x y : D, (x, y) ∈ netRel (D := D) n net p q ↔ x ∈ netDom n net p ∧ x = y) ∧
-    (∀ r₁ ∈ reps, ∀ r₂ ∈ reps, r₁ ≠ r₂ →
-      ∃ x ∈ netDom (D := D) n net ⟨xi.head hxi_ne, hxi_lt _ (List.head_mem hxi_ne)⟩,
-        netPermPartner n m net (xi.head hxi_ne) r₁ (domToIdx x).1 ≠
-          netPermPartner n m net (xi.head hxi_ne) r₂ (domToIdx x).1) := by
+    (∀ r₁ ∈ (cpcColumnSplit n D.card net xi).2,
+      ∀ r₂ ∈ (cpcColumnSplit n D.card net xi).2, r₁ ≠ r₂ →
+        ∃ x ∈ netDom (D := D) n net ⟨xi.head hxi_ne, hxi_lt _ (List.head_mem hxi_ne)⟩,
+          netPermPartner n D.card net (xi.head hxi_ne) r₁ (domToIdx x).1 ≠
+            netPermPartner n D.card net (xi.head hxi_ne) r₂ (domToIdx x).1) := by
   set m := D.card
   have hid_iff : ∀ (p q : Fin n),
       netIsIdentity n m net p.1 q.1 = true ↔

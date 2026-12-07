@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Riccardo Grazzi, Massimiliano Pontil, and Saverio Salzo, "Nonsmooth Implicit Differentiation:
-Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v1),
-https://arxiv.org/abs/2403.11687v1. Original paper copyright (c) 2024 the authors, licensed under
+Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v3),
+https://arxiv.org/abs/2403.11687v3. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -17,7 +17,7 @@ public import Papers.arxiv_2403_11687.StochasticRates
 
 Formalizes the Nonsmooth Stochastic Implicit Differentiation algorithm `nsidOutput` (`alg:nsid`),
 its uniform single-iterate MSE bound, and its convergence rate and sample complexity
-(`cor:nsidrate`) for `arXiv:2403.11687v1` (Section 5 and Appendix D).
+(`cor:nsidrate`) for `arXiv:2403.11687v3` (Section 5 and Appendix D).
 
 ## Main declarations
 
@@ -30,7 +30,7 @@ its uniform single-iterate MSE bound, and its convergence rate and sample comple
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.11687v1`):
+- `main.tex` (`arXiv:2403.11687v3`):
   - Algorithm `alg:nsid` (lines 607–619): `Papers.arxiv_2403_11687.nsidOutput`.
   - Theorem `cor:nsidrate` (lines 634–644, proof lines 1483–1485):
     `Papers.arxiv_2403_11687.nsidOutput_mse_uniform` and

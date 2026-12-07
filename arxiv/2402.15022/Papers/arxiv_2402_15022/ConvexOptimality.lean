@@ -41,7 +41,7 @@ Taylor approximations method for smooth constrained minimization problems* (`arX
 ## Source correspondence
 
 Compiled TeX `ex_article_rev2.tex` (`arXiv:2402.15022`):
-- Section 5 (`\label{sec:cvx}`, lines 956–972): `mtaConvexD1`, `mtaConvexD2`,
+- Section 5 (lines 956–972): `mtaConvexD1`, `mtaConvexD2`,
   `convex_feasibleSet_of_convexOn`, `convex_mtaSubproblemFeasibleSet_of_convexOn`,
   `exists_subproblem_kkt_and_lagrangian_min_of_convex`, `exists_first_order_of_convex_minimizer`,
   `exists_optimal_and_first_order_of_convex`.

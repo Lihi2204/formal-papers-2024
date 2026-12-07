@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vignesh Kothapalli, Tom Tirer, "Can Kernel
-   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v1),
+   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v3),
    https://arxiv.org/abs/2406.02105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import TauCeti.LinearAlgebra.Matrix.PosSemidef
 
 This module formalizes Section 3 (Problem Setup), Section 4 (Within-Class Variability Metric NC1
 for Kernels), and Appendix A of Vignesh Kothapalli and Tom Tirer, *"Can Kernel Methods Explain How
-the Data Affects Neural Collapse?"* (`arXiv:2406.02105v1`).
+the Data Affects Neural Collapse?"* (`arXiv:2406.02105v3`).
 
 ## Main declarations
 
@@ -73,7 +73,7 @@ the Data Affects Neural Collapse?"* (`arXiv:2406.02105v1`).
 
 ## Formalization Notes
 
-In `arXiv:2406.02105v1`, Section 4 (Theorem 4.1) and Appendix A state the matrix decompositions
+In `arXiv:2406.02105v3`, Section 4 (Theorem 4.1) and Appendix A state the matrix decompositions
 $\widetilde{\mathbf{\Sigma}}_T(\mathbf{H}) = \mathbf{\Sigma}_W(\mathbf{H}) +
 \widetilde{\mathbf{\Sigma}}_B(\mathbf{H})$ and $\mathbf{\Sigma}_B(\mathbf{H}) =
 \widetilde{\mathbf{\Sigma}}_B(\mathbf{H}) - \mathbf{\Sigma}_G(\mathbf{H})$ and the resulting

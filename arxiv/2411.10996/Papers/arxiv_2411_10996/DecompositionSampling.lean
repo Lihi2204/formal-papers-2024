@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinyu Mao, Guangxu Yang, Jiapeng Zhang,
    "Gadgetless Lifting Beats Round Elimination: Improved Lower Bounds for Pointer Chasing",
-   arXiv:2411.10996, https://arxiv.org/abs/2411.10996. Original paper copyright (c) 2024 the
+   arXiv:2411.10996 (v1), https://arxiv.org/abs/2411.10996. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -41,7 +41,7 @@ Formalization of Algorithm 1 (`algo:main`, `Proof.tex:42-91`) and Lemma 3.2 (`le
    ($\clubsuit$), ($\heartsuit$), and ($\spadesuit$) (`pointerAt (r - 1) f_A f_B = z_{r - 1}`,
    matching Algorithm 1's invariant comment `Proof.tex:48` and proof `Proof.tex:117-134`),
    reaching `r = k` at termination on `HasExactRoundsEveryPath (k - 1) true Π`.
-4. **Case-1 counterexample (`not_lem_invariant_pt_r`)**: concrete `n = 4` witness demonstrating
+4. **Subscript counterexample (`not_lem_invariant_pt_r`)**: concrete `n = 4` witness demonstrating
    that the literal subscript `pt_r(f_A, f_B) = z_r` in `Proof.tex:100` does not hold mid-round
    after iteration 1 (`r = 1`), whereas `pt_{r - 1}(f_A, f_B) = z_{r - 1}` holds throughout.
 -/
@@ -293,49 +293,62 @@ theorem map_sum_dsSideStep {n : ℕ} [NeZero n] {M : Type*} [AddCommMonoid M] (�
           (W.filter fun f ↦ send f = false)).map h).sum +
       ((dsBranchStep γ true (roundEnds true) ptr J_self J_other
           (W.filter fun f ↦ send f = true)).map h).sum := by
-  simp [dsSideStep, List.map_append, List.sum_append]
+  dsimp only [dsSideStep]
+  rw [List.map_append (f := h), List.sum_append]
 
 theorem flatMap_dsAliceChildren {n : ℕ} [NeZero n] {α : Type*} (γ : ℝ) (send : Func n → Bool)
     (u₀ u₁ : Protocol (Func n) (Func n) Bool) (q : DSPiece n) (f : Bool × DSPiece n → List α) :
     (dsAliceChildren γ send u₀ u₁ q).flatMap f =
       (dsSideStep γ send (fun b ↦ !isAliceNode (cond b u₁ u₀)) q.ptr q.JA q.JB q.X).flatMap
         fun s ↦ f (s.branch, dsAliceStepPiece (fun b ↦ !isAliceNode (cond b u₁ u₀)) q s) := by
-  simp [dsAliceChildren, List.flatMap_map]
+  dsimp only [dsAliceChildren]
+  exact List.flatMap_map _ _
+    (dsSideStep γ send (fun b ↦ !isAliceNode (cond b u₁ u₀)) q.ptr q.JA q.JB q.X)
 
 theorem flatMap_dsBobChildren {n : ℕ} [NeZero n] {α : Type*} (γ : ℝ) (send : Func n → Bool)
     (u₀ u₁ : Protocol (Func n) (Func n) Bool) (q : DSPiece n) (f : Bool × DSPiece n → List α) :
     (dsBobChildren γ send u₀ u₁ q).flatMap f =
       (dsSideStep γ send (fun b ↦ !isBobNode (cond b u₁ u₀)) q.ptr q.JB q.JA q.Y).flatMap
         fun s ↦ f (s.branch, dsBobStepPiece (fun b ↦ !isBobNode (cond b u₁ u₀)) q s) := by
-  simp [dsBobChildren, List.flatMap_map]
+  dsimp only [dsBobChildren]
+  exact List.flatMap_map _ _
+    (dsSideStep γ send (fun b ↦ !isBobNode (cond b u₁ u₀)) q.ptr q.JB q.JA q.Y)
 
 theorem map_dsAliceChildren {n : ℕ} [NeZero n] {α : Type*} (γ : ℝ) (send : Func n → Bool)
     (u₀ u₁ : Protocol (Func n) (Func n) Bool) (q : DSPiece n) (f : Bool × DSPiece n → α) :
     (dsAliceChildren γ send u₀ u₁ q).map f =
       (dsSideStep γ send (fun b ↦ !isAliceNode (cond b u₁ u₀)) q.ptr q.JA q.JB q.X).map
         fun s ↦ f (s.branch, dsAliceStepPiece (fun b ↦ !isAliceNode (cond b u₁ u₀)) q s) := by
-  simp [dsAliceChildren, List.map_map]
+  dsimp only [dsAliceChildren]
+  exact List.map_map
+    (l := dsSideStep γ send (fun b ↦ !isAliceNode (cond b u₁ u₀)) q.ptr q.JA q.JB q.X)
 
 theorem map_dsBobChildren {n : ℕ} [NeZero n] {α : Type*} (γ : ℝ) (send : Func n → Bool)
     (u₀ u₁ : Protocol (Func n) (Func n) Bool) (q : DSPiece n) (f : Bool × DSPiece n → α) :
     (dsBobChildren γ send u₀ u₁ q).map f =
       (dsSideStep γ send (fun b ↦ !isBobNode (cond b u₁ u₀)) q.ptr q.JB q.JA q.Y).map
         fun s ↦ f (s.branch, dsBobStepPiece (fun b ↦ !isBobNode (cond b u₁ u₀)) q s) := by
-  simp [dsBobChildren, List.map_map]
+  dsimp only [dsBobChildren]
+  exact List.map_map
+    (l := dsSideStep γ send (fun b ↦ !isBobNode (cond b u₁ u₀)) q.ptr q.JB q.JA q.Y)
 
 theorem mem_dsAliceChildren {n : ℕ} [NeZero n] (γ : ℝ) (send : Func n → Bool)
     (u₀ u₁ : Protocol (Func n) (Func n) Bool) (q : DSPiece n) (bq : Bool × DSPiece n) :
     bq ∈ dsAliceChildren γ send u₀ u₁ q ↔
       ∃ s ∈ dsSideStep γ send (fun b ↦ !isAliceNode (cond b u₁ u₀)) q.ptr q.JA q.JB q.X,
         (s.branch, dsAliceStepPiece (fun b ↦ !isAliceNode (cond b u₁ u₀)) q s) = bq := by
-  simp [dsAliceChildren]
+  dsimp only [dsAliceChildren]
+  exact List.mem_map
+    (l := dsSideStep γ send (fun b ↦ !isAliceNode (cond b u₁ u₀)) q.ptr q.JA q.JB q.X)
 
 theorem mem_dsBobChildren {n : ℕ} [NeZero n] (γ : ℝ) (send : Func n → Bool)
     (u₀ u₁ : Protocol (Func n) (Func n) Bool) (q : DSPiece n) (bq : Bool × DSPiece n) :
     bq ∈ dsBobChildren γ send u₀ u₁ q ↔
       ∃ s ∈ dsSideStep γ send (fun b ↦ !isBobNode (cond b u₁ u₀)) q.ptr q.JB q.JA q.Y,
         (s.branch, dsBobStepPiece (fun b ↦ !isBobNode (cond b u₁ u₀)) q s) = bq := by
-  simp [dsBobChildren]
+  dsimp only [dsBobChildren]
+  exact List.mem_map
+    (l := dsSideStep γ send (fun b ↦ !isBobNode (cond b u₁ u₀)) q.ptr q.JB q.JA q.Y)
 
 /-- Recursive execution of `DS` from subtree `u` and piece `q`. -/
 noncomputable def dsSubtreePieces {n : ℕ} [NeZero n] (γ : ℝ) :
@@ -354,21 +367,21 @@ decreasing_by
 @[simp]
 theorem dsSubtreePieces_output {n : ℕ} [NeZero n] (γ : ℝ) (out : Bool) (q : DSPiece n) :
     dsSubtreePieces γ (.output out) q = [q] := by
-  rw [dsSubtreePieces]
+  exact dsSubtreePieces.eq_1 γ q out
 
 theorem dsSubtreePieces_alice {n : ℕ} [NeZero n] (γ : ℝ) (send : Func n → Bool)
     (u₀ u₁ : Protocol (Func n) (Func n) Bool) (q : DSPiece n) :
     dsSubtreePieces γ (.alice send u₀ u₁) q =
       (dsAliceChildren γ send u₀ u₁ q).flatMap fun bq ↦
         if bq.1 then dsSubtreePieces γ u₁ bq.2 else dsSubtreePieces γ u₀ bq.2 := by
-  rw [dsSubtreePieces]
+  exact dsSubtreePieces.eq_2 γ q send u₀ u₁
 
 theorem dsSubtreePieces_bob {n : ℕ} [NeZero n] (γ : ℝ) (send : Func n → Bool)
     (u₀ u₁ : Protocol (Func n) (Func n) Bool) (q : DSPiece n) :
     dsSubtreePieces γ (.bob send u₀ u₁) q =
       (dsBobChildren γ send u₀ u₁ q).flatMap fun bq ↦
         if bq.1 then dsSubtreePieces γ u₁ bq.2 else dsSubtreePieces γ u₀ bq.2 := by
-  rw [dsSubtreePieces]
+  exact dsSubtreePieces.eq_3 γ q send u₀ u₁
 
 /-- Full list of terminal pieces produced by `DS(Π)` with density parameter `γ`. -/
 @[expose]
@@ -895,7 +908,7 @@ theorem dsProb_bad_eq_sum {n : ℕ} [NeZero n] (γ : ℝ)
   rw [sum_fin_getElem_eq_map_sum (dsPieces γ prot)
     (fun q ↦ if q.bad = true then ((#q.X * #q.Y : ℕ) : ℝ) else 0)]
 
-/-! ### 5. Lemma 3.2 (`lem_invariant`) and Case-1 Counterexample (`not_lem_invariant_pt_r`) -/
+/-! ### 5. Lemma 3.2 (`lem_invariant`) and Subscript Counterexample (`not_lem_invariant_pt_r`) -/
 
 /-- Speaker-parity alignment: `r ≥ 1`, `.alice` nodes occur at odd `r` (`(r - 1) % 2 = 0`), and
 `.bob` nodes occur at even `r` (`(r - 1) % 2 = 1`). -/
@@ -1335,7 +1348,7 @@ theorem card_filter_agree_univ (m : ℕ) (I : Finset (Fin m)) (α : Func m) :
   rw [Fintype.card_subtype_compl]
   simp [Fintype.card_coe]
 
-/-- **Case-1 counterexample to literal `pt_r = z_r` in Lemma 3.2 (`Proof.tex:100`)**: on `n = 4`,
+/-- **Counterexample to literal `pt_r = z_r` in Lemma 3.2 (`Proof.tex:100`)**: on `n = 4`,
 for the `1`-round Alice-first protocol where Alice's first bit tests `f_A ≠ 0` and her second bit
 outputs `pointerParity (f_A 0)`, after Iteration 1 along branch `true` (`r = 1`), `DS` produces a
 state `q₁` with `q₁.roundIdx = 1` on which `pointerAt 0 f_A f_B = 0` is constant, whereas

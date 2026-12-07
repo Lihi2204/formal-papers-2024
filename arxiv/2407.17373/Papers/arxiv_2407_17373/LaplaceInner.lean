@@ -51,7 +51,7 @@ inequality, and the quantitative Laplace principle for the inner consensus point
   `outerRadius_le_R0`, `outerModulus_outerRadius_le`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter Topology
 open scoped BigOperators ENNReal NNReal
@@ -69,7 +69,7 @@ variable {d : ℕ}
   (yBar : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
 
 /-- Inner oscillation modulus `E_r(x) = sup_{y ∈ B_r(yBar(x))} |E(x, y) - E(x, yBar(x))|`. -/
-noncomputable def innerModulus (r : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
+@[expose] noncomputable def innerModulus (r : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   sSup ((fun y ↦ |E x y - E x (yBar x)|) '' linfClosedBall (yBar x) r)
 
 lemma innerModulus_def (r : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
@@ -78,7 +78,7 @@ lemma innerModulus_def (r : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
 
 /-- Outer oscillation modulus
 `E_r = sup_{x ∈ B_r(xStar)} |E(x, yBar(x)) - E(xStar, yBar(xStar))|`. -/
-noncomputable def outerModulus (xStar : EuclideanSpace ℝ (Fin d)) (r : ℝ) : ℝ :=
+@[expose] noncomputable def outerModulus (xStar : EuclideanSpace ℝ (Fin d)) (r : ℝ) : ℝ :=
   sSup ((fun x ↦ |E x (yBar x) - E xStar (yBar xStar)|) '' linfClosedBall xStar r)
 
 lemma outerModulus_def (xStar : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
@@ -86,7 +86,7 @@ lemma outerModulus_def (xStar : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
       sSup ((fun x ↦ |E x (yBar x) - E xStar (yBar xStar)|) '' linfClosedBall xStar r) := rfl
 
 /-- Maximal inner continuity radius `sup {s ∈ (0, R0] | ∀ x, innerModulus E yBar s x ≤ q}`. -/
-noncomputable def innerRadius (R0 q : ℝ) : ℝ :=
+@[expose] noncomputable def innerRadius (R0 q : ℝ) : ℝ :=
   sSup {s : ℝ | s ∈ Set.Ioc 0 R0 ∧ ∀ x, innerModulus E yBar s x ≤ q}
 
 lemma innerRadius_def (R0 q : ℝ) :
@@ -94,7 +94,7 @@ lemma innerRadius_def (R0 q : ℝ) :
       sSup {s : ℝ | s ∈ Set.Ioc 0 R0 ∧ ∀ x, innerModulus E yBar s x ≤ q} := rfl
 
 /-- Maximal outer continuity radius `sup {s ∈ (0, R0] | outerModulus E yBar xStar s ≤ qStar}`. -/
-noncomputable def outerRadius (xStar : EuclideanSpace ℝ (Fin d)) (R0 qStar : ℝ) : ℝ :=
+@[expose] noncomputable def outerRadius (xStar : EuclideanSpace ℝ (Fin d)) (R0 qStar : ℝ) : ℝ :=
   sSup {s : ℝ | s ∈ Set.Ioc 0 R0 ∧ outerModulus E yBar xStar s ≤ qStar}
 
 lemma outerRadius_def (xStar : EuclideanSpace ℝ (Fin d)) (R0 qStar : ℝ) :

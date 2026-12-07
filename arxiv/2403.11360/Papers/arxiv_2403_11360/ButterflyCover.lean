@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ádám Sagmeister, "On the area of ordinary
-   hyperbolic reduced polygons", arXiv:2403.11360 (v1), https://arxiv.org/abs/2403.11360v1.
+   hyperbolic reduced polygons", arXiv:2403.11360 (v2), https://arxiv.org/abs/2403.11360v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Complex.UpperHalfPlane.Triangle.Convex
 
 Formalizes the unconditional lower bound of Theorem 3.1 and
 Lemma 3.2 of Ádám Sagmeister, *On the area of ordinary hyperbolic
-reduced polygons* (`arXiv:2403.11360v1`, lines 140–180), proving that `w < diam(P)` and that the
+reduced polygons* (`arXiv:2403.11360v2`, lines 140–180), proving that `w < diam(P)` and that the
 `n` butterflies `B_i` lie inside `P.carrier` and cover `P.carrier`. (The upper diameter bound in
 Theorem 3.1 is false for `w ≥ 2` and is refuted in `Theorem3_1Refutation.lean`.)
 

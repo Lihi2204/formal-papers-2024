@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michele Caprio, "Optimal Transport for
-   $ε$-Contaminated Credal Sets: To the Memory of Sayan Mukherjee", arXiv:2410.03267 (v1),
+   $ε$-Contaminated Credal Sets: To the Memory of Sayan Mukherjee", arXiv:2410.03267 (v3),
    https://arxiv.org/abs/2410.03267. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Topology.Order.MonotoneContinuity
 
 Formalizes Section 2 and Appendix C of Michele Caprio,
 *Optimal Transport for $\epsilon$-Contaminated Credal Sets: To the Memory of Sayan Mukherjee*
-(`arXiv:2410.03267v1`):
+(`arXiv:2410.03267v3`):
 
 1. **Finitely additive probability charges and cores**: `IsFinitelyAdditiveProbCharge`, `core`,
    `lowerEnvelopeCharges`, `IsCoherentLowerProb`, and `convexHull_subset_core_lowerEnvelope`
@@ -54,7 +54,7 @@ Formalizes Section 2 and Appendix C of Michele Caprio,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2410.03267v1`, Section 2 and Appendix C):
+- `main.tex` (`arXiv:2410.03267v3`, Section 2 and Appendix C):
   - `\eqref{core_first}` (lines 139–144): `IsFinitelyAdditiveProbCharge`, `core`,
     `convexHull_subset_core_lowerEnvelope`.
   - Definition 1 (`\label{pf}`, lines 160–165): `pushforwardLowerProb`.

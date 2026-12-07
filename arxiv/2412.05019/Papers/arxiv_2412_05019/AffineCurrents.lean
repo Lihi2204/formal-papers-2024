@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Faezeh Khodabandehlou, Christian Maes,
-   Karel Netočný, "Affine relationships between steady currents", arXiv:2412.05019 (v1),
+   Karel Netočný, "Affine relationships between steady currents", arXiv:2412.05019 (v2),
    https://arxiv.org/abs/2412.05019, DOI: https://doi.org/10.1088/1751-8121/adc8ea. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Papers.arxiv_2412_05019.Defs
 Formalizes the exact non-perturbative relation expressing the perturbed stationary distribution in
 terms of the unperturbed stationary distribution, mean first-passage times, and the perturbation
 current, together with the resulting affine relationship between steady channel currents, from
-Sections 3 and 4 of `arXiv:2412.05019v1` under standard Lean axioms.
+Sections 3 and 4 of `arXiv:2412.05019v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Sections 3 and 4 of `arXiv:2412.05019v1` under standard Lean axioms.
 
 ## Source correspondence
 
-`current_main.tex` (`arXiv:2412.05019v1`):
+`current_main.tex` (`arXiv:2412.05019v2`):
 - Section 3 (`\label{sdis}`, Change in stationary distribution):
   `forwardGenerator_totalRatePerturbation_eq_neg_sum`,
   `forwardGenerator_sub_stationary_eq_sum_perturbationCurrent`,

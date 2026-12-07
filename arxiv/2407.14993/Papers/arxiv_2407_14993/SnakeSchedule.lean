@@ -34,15 +34,15 @@ Section 4 / Appendix D.2 (`arXiv:2407.14993v1`).
 * `uniformSnakeNObs`, `uniformSnakeTime`, `hasSnakeSchedule_uniformSnakeSchedule`,
   `hasSnakeSchedule_uniformSnakeSchedule_three`: explicit uniform midpoint schedule proving joint
   non-vacuity of `HasSnakeSchedule` with `C_cvrtm = 2` and `3`.
-* `snakeC_rmax`, `snakeC_Tsum`, `snakeRhoPlus`, `snakeK_a`, `snakePulseRefVec`: scale-invariant
+* `snakeCRmax`, `snakeCTsum`, `snakeRhoPlus`, `snakeKA`, `snakePulseRefVec`: scale-invariant
   covering and pulse constants depending only on `(d, β)`.
 * `exists_snakeParamClass_null`, `snake_pulse_master_hyps`: nonemptiness of `snakeParamClass` and
   verification of Assumption B.5 / `MasterTheorem` hypotheses for multi-pulse snake perturbations.
 
 ## Source correspondence
 
-* Section 4.1–4.2 (`\label{eq:snake:lower:data}`,
-  `sec_snake.tex`) — `HasSnakeSchedule`, `snakeObs`, `uniformSnakeNObs`, `uniformSnakeTime`.
+* Section 4.1–4.2 (`sec_snake.tex`, lines 13–15) — `HasSnakeSchedule`, `snakeObs`,
+  `uniformSnakeNObs`, `uniformSnakeTime`.
 * Section D.2 (`sec_app_snake.tex`, lines 235–412) — `snake_pulse_master_hyps`.
 
 ## Formalization Notes
@@ -68,7 +68,7 @@ private abbrev VF (d : ℕ) := Euc d → Euc d
 /-! ### 1. Snake observation schedules and noiseless observations -/
 
 /-- Admissibility of a trajectory-time observation schedule `(nObs, t)` with `n` total samples,
-total horizon `Tsum`, and `HasCoverTime` constant `Ccvrtm` (`\assuRef{CoverTime}`). -/
+total horizon `Tsum`, and `HasCoverTime` constant `Ccvrtm` (Assumption 4.5, `CoverTime`). -/
 def HasSnakeSchedule (n : ℕ) (Tsum Ccvrtm : ℝ)
     (nObs : ∀ {m : ℕ}, (Fin m → ℝ) → Fin m → ℕ)
     (t : ∀ {m : ℕ}, (T : Fin m → ℝ) → (j : Fin m) → Fin (nObs T j) → ℝ) : Prop :=
@@ -346,16 +346,16 @@ theorem hasSnakeSchedule_uniformSnakeSchedule_three {n : ℕ} (hn : 0 < n) {Tsum
 
 /-- Minimum lower-order Lipschitz ratio `c_{rmax}(β) = 2 * 3 ^ (strictFloorNat β + 1)` ensuring
 unit scaling radius `1 ≤ rmaxScale` in multi-pulse constructions. -/
-def snakeC_rmax (β : ℝ) : ℝ := 2 * (3 : ℝ) ^ (strictFloorNat β + 1)
+def snakeCRmax (β : ℝ) : ℝ := 2 * (3 : ℝ) ^ (strictFloorNat β + 1)
 
-lemma snakeC_rmax_def (β : ℝ) : snakeC_rmax β = 2 * (3 : ℝ) ^ (strictFloorNat β + 1) := by rfl
+lemma snakeC_rmax_def (β : ℝ) : snakeCRmax β = 2 * (3 : ℝ) ^ (strictFloorNat β + 1) := by rfl
 
-lemma snakeC_rmax_ge_six (β : ℝ) : 6 ≤ snakeC_rmax β := by
+lemma snakeC_rmax_ge_six (β : ℝ) : 6 ≤ snakeCRmax β := by
   have h3 : (3 : ℝ) ≤ (3 : ℝ) ^ (strictFloorNat β + 1) := by
     simpa using pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 3) (Nat.succ_pos _)
   rw [snakeC_rmax_def]; linarith
 
-lemma snakeC_rmax_pos (β : ℝ) : 0 < snakeC_rmax β :=
+lemma snakeC_rmax_pos (β : ℝ) : 0 < snakeCRmax β :=
   lt_of_lt_of_le (by norm_num) (snakeC_rmax_ge_six β)
 
 /-- Direction-`1` reference pulse field `g(w) = (Lβ * pulseProto d β w) • e_2` on `ℝ^d`
@@ -499,31 +499,31 @@ lemma snakeRhoPlus_le_ballInvConst {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 
 
 /-- Minimum total-time constant `c_{Tsum}(d, β)` ensuring both `m_cov * C_cov / L_0 ≤ Tsum` and
 `m_det(δ / 4) / L_0 ≤ Tsum` for `δ ≤ √d`. -/
-def snakeC_Tsum {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β) : ℝ :=
+def snakeCTsum {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β) : ℝ :=
   max (snakeCovConst hd hβ * (snakeCovConst hd hβ + 2 * Real.sqrt d) ^ (d - 1))
     ((4 * Real.sqrt d) ^ (d - 1))
 
-lemma snakeC_Tsum_pos {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β) : 0 < snakeC_Tsum hd hβ := by
+lemma snakeC_Tsum_pos {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β) : 0 < snakeCTsum hd hβ := by
   have hcov := snakeCovConst_pos hd hβ
   have hd_pos : (0 : ℝ) < (d : ℝ) := by positivity
   exact lt_of_lt_of_le (mul_pos hcov (pow_pos (by positivity) _)) (le_max_left _ _)
 
 /-- Dimension- and smoothness-dependent quadratic observation constant `K_a(d, β)` in
 `psiMaxOn^2 * chiCountOn ≤ ofReal (a_n * r^γ)`. -/
-def snakeK_a {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β) : ℝ :=
+def snakeKA {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β) : ℝ :=
   (2 * pulseProtoBound d β) ^ 2 *
     (4 * (4 * (snakeCovConst hd hβ + Real.sqrt d) / 5 + 2) ^ (d - 1))
 
-lemma snakeK_a_pos {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β) : 0 < snakeK_a hd hβ := by
+lemma snakeK_a_pos {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β) : 0 < snakeKA hd hβ := by
   have hcov := snakeCovConst_pos hd hβ
   have hpb := pulseProtoBound_pos d β
-  rw [snakeK_a]; positivity
+  rw [snakeKA]; positivity
 
 private lemma rmaxScale_ge_one_of_le {β : ℝ} (hβ : 0 < β) {L : Fin (strictFloorNat β + 1) → ℝ}
-    {Lβ : ℝ} (hLβ : 0 < Lβ) (hL_ge : ∀ k, snakeC_rmax β * Lβ ≤ L k) :
-    1 ≤ rmaxScale β L Lβ 0 (fun _ ↦ snakeC_rmax β) := by
+    {Lβ : ℝ} (hLβ : 0 < Lβ) (hL_ge : ∀ k, snakeCRmax β * Lβ ≤ L k) :
+    1 ≤ rmaxScale β L Lβ 0 (fun _ ↦ snakeCRmax β) := by
   rw [rmaxScale_def, Finset.le_inf'_iff]; intro k _
-  have hden : 0 < Lβ * snakeC_rmax β := mul_pos hLβ (snakeC_rmax_pos β)
+  have hden : 0 < Lβ * snakeCRmax β := mul_pos hLβ (snakeC_rmax_pos β)
   by_cases hk : k = 0
   · subst hk; simp only [↓reduceIte, abs_zero, sub_zero]
     exact Real.one_le_rpow ((one_le_div hden).mpr (by linarith [hL_ge 0]))
@@ -536,7 +536,7 @@ private lemma rmaxScale_ge_one_of_le {β : ℝ} (hβ : 0 < β) {L : Fin (strictF
 
 private lemma snake_grid_count_time_le {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β) {L0 Tsum δ : ℝ}
     (hL0 : 0 < L0) (hδ : 0 < δ) (hδ_sq : δ ≤ Real.sqrt d)
-    (hTsum_ge : snakeC_Tsum hd hβ * δ ^ (-((d - 1 : ℕ) : ℝ)) * L0⁻¹ ≤ Tsum) :
+    (hTsum_ge : snakeCTsum hd hβ * δ ^ (-((d - 1 : ℕ) : ℝ)) * L0⁻¹ ≤ Tsum) :
     let C_cov := snakeCovConst hd hβ
     let N := ⌈C_cov * δ⁻¹⌉₊
     let m := (N + 1) ^ (d - 1)
@@ -564,13 +564,13 @@ private lemma snake_grid_count_time_le {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ 
       _ = (C_cov + 2 * Real.sqrt d) ^ (d - 1) * δ ^ (-((d - 1 : ℕ) : ℝ)) := by
           rw [mul_pow, inv_pow, ← Real.rpow_natCast δ (d - 1), ← Real.rpow_neg hδ.le]
   have hm_Tsum : (m : ℝ) * (C_cov / L0) ≤ Tsum := by
-    have h1 : C_cov * (C_cov + 2 * Real.sqrt d) ^ (d - 1) ≤ snakeC_Tsum hd hβ := le_max_left _ _
+    have h1 : C_cov * (C_cov + 2 * Real.sqrt d) ^ (d - 1) ≤ snakeCTsum hd hβ := le_max_left _ _
     calc (m : ℝ) * (C_cov / L0)
         ≤ ((C_cov + 2 * Real.sqrt d) ^ (d - 1) * δ ^ (-((d - 1 : ℕ) : ℝ))) * (C_cov / L0) :=
           mul_le_mul_of_nonneg_right hm_le (by positivity)
       _ = (C_cov * (C_cov + 2 * Real.sqrt d) ^ (d - 1)) * δ ^ (-((d - 1 : ℕ) : ℝ)) * L0⁻¹ := by
           rw [div_eq_mul_inv]; ring
-      _ ≤ snakeC_Tsum hd hβ * δ ^ (-((d - 1 : ℕ) : ℝ)) * L0⁻¹ := by gcongr
+      _ ≤ snakeCTsum hd hβ * δ ^ (-((d - 1 : ℕ) : ℝ)) * L0⁻¹ := by gcongr
       _ ≤ Tsum := hTsum_ge
   let j₀ : Fin m := ⟨0, hm_pos⟩
   let T : Fin m → ℝ := fun j ↦
@@ -594,11 +594,11 @@ private lemma snake_grid_count_time_le {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ 
   exact ⟨hm_pos, hT_ge, hT_pos, hT_sum, hm_le⟩
 
 /-- Null-family nonemptiness of `snakeParamClass` whenever `δ ≤ √d` and
-`snakeC_Tsum hd hβ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum`. -/
+`snakeCTsum hd hβ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum`. -/
 theorem exists_snakeParamClass_null {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β)
     {L : Fin (strictFloorNat β + 1) → ℝ} {Lβ δ Tsum : ℝ}
     (hL : ∀ k, 0 < L k) (hLβ : 0 < Lβ) (hδ : 0 < δ) (hδ_sq : δ ≤ Real.sqrt d)
-    (hTsum_ge : snakeC_Tsum hd hβ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum) :
+    (hTsum_ge : snakeCTsum hd hβ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum) :
     (snakeParamClass d β L Lβ δ Tsum).Nonempty := by
   have hd0 : 0 < d := by omega
   have hβ_pos : 0 < β := zero_lt_one.trans_le hβ
@@ -640,8 +640,8 @@ theorem exists_snakeParamClass_null {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1
 `ρMinus = max δ ((1 / 2) * Ccvrtm⁻¹ * L 0 * Tsum / n)` and `ρPlus = snakeRhoPlus hd hβ`. -/
 theorem snake_pulse_master_hyps {d n : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β) (hn : 0 < n)
     {L : Fin (strictFloorNat β + 1) → ℝ} {Lβ Ccvrtm δ Tsum : ℝ} (hLβ : 0 < Lβ)
-    (hL_ge : ∀ k, snakeC_rmax β * Lβ ≤ L k) (hδ : 0 < δ) (hδ_sq : δ ≤ Real.sqrt d)
-    (hTsum_ge : snakeC_Tsum hd hβ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum)
+    (hL_ge : ∀ k, snakeCRmax β * Lβ ≤ L k) (hδ : 0 < δ) (hδ_sq : δ ≤ Real.sqrt d)
+    (hTsum_ge : snakeCTsum hd hβ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum)
     {nObs : ∀ {m : ℕ}, (Fin m → ℝ) → Fin m → ℕ}
     {t : ∀ {m : ℕ}, (T : Fin m → ℝ) → (j : Fin m) → Fin (nObs T j) → ℝ}
     (hSched : HasSnakeSchedule n Tsum Ccvrtm nObs t) :
@@ -660,7 +660,7 @@ theorem snake_pulse_master_hyps {d n : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 �
     let ρMinus : ℝ := max δ ((1 / 2 : ℝ) * Ccvrtm⁻¹ * L 0 * Tsum / (n : ℝ))
     let ρPlus : ℝ := snakeRhoPlus hd hβ
     let a_n : ℝ :=
-      snakeK_a hd hβ * Ccvrtm * Lβ ^ 2 * (L 0)⁻¹ ^ 3 * Tsum⁻¹ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (n : ℝ)
+      snakeKA hd hβ * Ccvrtm * Lβ ^ 2 * (L 0)⁻¹ ^ 3 * Tsum⁻¹ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (n : ℝ)
     0 < ρMinus ∧ 0 < ρPlus ∧ ρPlus ≤ 1 / 2 ∧ 0 < a_n ∧
     θ₀ ∈ snakeParamClass d β L Lβ δ Tsum ∧
     (∀ r ∈ Set.Icc ρMinus ρPlus, ∀ z, (Metric.ball z r ∩ unitCube d).Nonempty →
@@ -715,7 +715,7 @@ theorem snake_pulse_master_hyps {d n : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 �
       (le_mul_of_one_le_right (pulseBallInvConst_pos d β).le
         (Real.one_le_rpow hLβ_le_L0 (one_div_nonneg.mpr hβ_pos.le)))
   have hr_rmax_bound : ∀ {r : ℝ}, r ∈ Set.Icc ρMinus ρPlus →
-      r ≤ rmaxScale β L Lβ 0 (fun _ ↦ snakeC_rmax β) := fun {r} hr ↦
+      r ≤ rmaxScale β L Lβ 0 (fun _ ↦ snakeCRmax β) := fun {r} hr ↦
     (hr.2.trans (hρPlus_half.trans (by norm_num : (1 / 2 : ℝ) ≤ 1))).trans
       (rmaxScale_ge_one_of_le hβ_pos hLβ hL_ge)
   have hf₀_mem : f₀ ∈ odeSmoothClass d β L Lβ := by
@@ -945,7 +945,7 @@ theorem snake_pulse_master_hyps {d n : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 �
       rw [← Real.rpow_natCast (r ^ (β + 1)) 2, ← Real.rpow_mul hr_pos.le, ← Real.rpow_natCast r d,
         ← Real.rpow_add hr_pos]
       congr 1; push_cast; ring
-    dsimp [a_n, snakeK_a]
+    dsimp [a_n, snakeKA]
     linear_combination ((2 * pulseProtoBound d β) ^ 2 *
       (4 * (4 * (C_cov + Real.sqrt d) / 5 + 2) ^ (d - 1)) *
       Ccvrtm * Lβ ^ 2 * (L 0)⁻¹ ^ 3 * Tsum⁻¹ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (n : ℝ)) * hr_comb

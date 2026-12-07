@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2411.09583"
     source_category: "arxiv"
     arxiv: "2411.09583"
+    arxiv_version: "v1"
     submitted_date: "2026-04-06"
     doi: "10.1137/25m1796758"
     venue: "SIAM Journal on Scientific Computing (Rank #65)"

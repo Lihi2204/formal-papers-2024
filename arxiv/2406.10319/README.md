@@ -1,5 +1,7 @@
 # On Constrained Matchings, Stable Under Random Preferences (`arXiv:2406.10319v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Boris Pittel, *On Constrained Matchings, Stable Under Random Preferences* (`arXiv:2406.10319v1`, 2024; DOI: `10.1002/rsa.70036`, *Random Structures & Algorithms*, 2025), formalized from `main.tex` (compiled lines 1–992; note that Theorem 1.7 part (ii) at `main.tex:903` is `%`-commented out in the compiled source and therefore excluded).
 
 Two minor, repairable discrepancies in the source paper—the lower range of the exponent $\delta$ in Lemma 1.2 (`main.tex:339–342`) and the threshold exponent in Theorem 1.4 (`main.tex:608`, `650–652`)—are formally disproved via explicit counterexamples and proved in sharp repaired form (`-1/3 ≤ δ < 1/3` and `c > (1 + 1/(2Δ))^2`), with all downstream theorems proved unconditionally; see [Formalization Notes](#formalization-notes).

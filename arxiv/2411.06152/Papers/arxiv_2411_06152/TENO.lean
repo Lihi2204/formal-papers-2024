@@ -10,63 +10,40 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2411_06152.Criterion
-public import PaperLib.NumericalAnalysis.FiniteVolume.TENO
+public import Papers.arxiv_2411_06152.TENODefs
 
 /-!
 # Convection Boundedness Evaluation of Fifth-Order TENO Schemes
 
 Formalization of the fifth-order Targeted Essentially Non-Oscillatory (TENO5) evaluation in
 Section 3.2 of Xi Deng, Zhen-hua Jiang, Omar K. Matar, and Chao Yan, *"On the convection
-boundedness of numerical schemes across discontinuities"* (`arXiv:2411.06152v1`):
+boundedness of numerical schemes across discontinuities"* (`arXiv:2411.06152v1`), building on
+`Papers.arxiv_2411_06152.TENODefs`:
 
-1. **TENO5 candidate stencils, smoothness indicators, and cut-off weights**: candidate third-order
-   reconstructions `teno5StencilRecon`, optimal linear weights `teno5IdealWeights`, Jiang–Shu
-   smoothness indicators `teno5Smoothness` ($IS_0, IS_1, IS_2$), global scale-separation measure
-   `teno5Tau` ($\tau_5 = |IS_0 - IS_2|$), unnormalized weights `teno5Gamma`, normalized smoothness
-   indicators `teno5Chi`, sharp binary cut-offs `teno5Delta` via
-   `NumericalAnalysis.FiniteVolume.tenoCutoff`, nonlinear weights `teno5Weights`, and the TENO5
-   reconstruction `teno5Recon` (with default parameters $C = 1, q = 6$). We establish the
-   five-point finite-stencil property on `Finset.Icc (-2 : ℤ) 2` (`hasFiniteStencil_teno5Recon`),
-   constant consistency (`isConstantConsistent_teno5Recon`), and exact scale independence at
-   $\varepsilon = 0$ on isolated discontinuity profiles (`teno5_scale_independent`).
-2. **Canonical TENO5 NVD function and closed-form branches**: `teno5NVD` on $(0, 1)$, exact
-   rational linear pieces across active stencil subsets, and exact agreement with the normalised
-   interface variable of `teno5Recon 1 6 cT 0` (`teno5NVD_eq_normalisedInterfaceVal`).
-3. **Evaluation of TENO5 with $C_T = 10^{-7}$**: proof that $\mathrm{teno5NVD}(10^{-7}, 21/25) =
+1. **Evaluation of TENO5 with $C_T = 10^{-7}$**: proof that $\mathrm{teno5NVD}(10^{-7}, 21/25) =
    1058/1000 > 1$ (`teno5_ct7_violates_top`), yielding a discrete overshoot on
    `isolatedDiscontinuityProfile 0 (21 / 25) 1 0` for every Courant number $c \in (0, 1)$
-   (`teno5_ct7_discrete_overshoot_all_cfl`, including $c = 1/10$), and proof that $C_T = 10^{-7}$
-   requires a stricter CFL condition than $C_T = 10^{-5}$ at $\tilde{\phi}_i = 3/25$ for $c = 3/10$
-   (`teno5_ct7_stricter_cfl_than_ct5`).
-4. **Counterexamples and repaired cut-off threshold for $C_T = 10^{-5}$**: explicit rational
+   (`teno5_ct7_discrete_overshoot_all_cfl`, including $c = 1/10$), global NVD comparison
+   `teno5NVD_ct5_le_ct7`, global CFL $c = 3/10$ boundedness `teno5NVD_ct5_cfl03`, and the global
+   CFL comparison `teno5_ct7_stricter_cfl_than_ct5` proving that $C_T = 10^{-7}$ requires a
+   strictly stricter CFL condition over $t \in (0, 1)$ than $C_T = 10^{-5}$.
+2. **Counterexamples and repaired cut-off threshold for $C_T = 10^{-5}$**: explicit rational
    counterexamples showing that $C_T = 10^{-5}$ violates both the $\mathrm{CFL} = 0.5$ bound at
    $\tilde{\phi}_i = 1/5$ (`teno5_ct5_violates_cfl05`) and the upper bound
    $\tilde{\phi}_{i+1/2} \le 1$ at $\tilde{\phi}_i = 39/50$ for all $c \in (0, 1)$
    (`teno5_ct5_violates_top`), together with the repaired upper-bound theorem
    `teno5NVD_le_one_of_le_cutoff` proving $\mathrm{teno5NVD}(C_T, t) \le 1$ for all
-   $t \in (0, 1)$ whenever $C_T \ge 10^{-4}$ (and concretely for $C_T = 10^{-4}$).
+   $t \in (0, 1)$ whenever $10^{-4} \le C_T \le 1/3$ (and concretely for $C_T = 10^{-4}$).
 
 ## Main declarations
 
-- `Papers.arxiv_2411_06152`: `teno5DefaultC`, `teno5DefaultC_def`, `teno5DefaultQ`,
-  `teno5DefaultQ_def`, `teno5StencilRecon`, `teno5StencilRecon_def`, `teno5IdealWeights`,
-  `teno5IdealWeights_def`, `teno5Smoothness`, `teno5Smoothness_def`, `teno5Tau`, `teno5Tau_def`,
-  `teno5Gamma`, `teno5Gamma_def`, `teno5Chi`, `teno5Chi_def`, `teno5Delta`, `teno5Delta_def`,
-  `teno5Weights`, `teno5Weights_def`, `teno5Recon`, `teno5Recon_def`, `teno5DefaultRecon`,
-  `teno5DefaultRecon_def`, `hasFiniteStencil_teno5Recon`, `isConstantConsistent_teno5Recon`,
-  `teno5_scale_independent`, `teno5NVDSmoothness`, `teno5NVDSmoothness_def`, `teno5NVDTau`,
-  `teno5NVDTau_def`, `teno5NVDGamma`, `teno5NVDGamma_def`, `teno5NVDChi`, `teno5NVDChi_def`,
-  `teno5NVDDelta`, `teno5NVDDelta_def`, `teno5NVDStencil`, `teno5NVDStencil_def`, `teno5NVD`,
-  `teno5NVD_def`, `teno5NVD_eq_of_delta_100`, `teno5NVD_eq_of_delta_110`,
-  `teno5NVD_eq_of_delta_111`, `teno5NVD_eq_of_delta_011`, `teno5NVD_eq_of_delta_001`,
-  `teno5NVD_eq_normalisedInterfaceVal`, `teno5_ct7_violates_top`,
-  `teno5_ct7_discrete_overshoot_step`, `teno5_ct7_discrete_overshoot_all_cfl`,
-  `teno5_ct7_discrete_overshoot_cfl01`, `teno5_ct7_stricter_cfl_than_ct5`,
-  `teno5_ct5_cfl05_nvd`, `teno5_ct5_violates_cfl05`, `teno5_ct5_top_nvd`,
-  `teno5_ct5_violates_top`, `one_add_teno5NVDTau_div_smoothness2`, `teno5NVDChi_zero_lt`,
-  `teno5NVDChi_one_lt`, `teno5NVD_le_one_of_le_cutoff`, `teno5NVD_ct4_le_one`,
-  `teno5Recon_normalisedInterfaceVal_le_one`.
+- `Papers.arxiv_2411_06152`: `teno5_ct7_violates_top`, `teno5_ct7_discrete_overshoot_step`,
+  `teno5_ct7_discrete_overshoot_all_cfl`, `teno5_ct7_discrete_overshoot_cfl01`,
+  `teno5_ct7_cfl03_pointwise`, `teno5NVD_ct5_le_ct7`, `teno5NVD_ct5_cfl03`,
+  `teno5_ct7_stricter_cfl_than_ct5`, `teno5_ct5_cfl05_nvd`, `teno5_ct5_violates_cfl05`,
+  `teno5_ct5_top_nvd`, `teno5_ct5_violates_top`, `one_add_teno5NVDTau_div_smoothness2`,
+  `teno5NVDChi_zero_lt`, `teno5NVDChi_one_lt`, `teno5NVD_le_one_of_le_cutoff`,
+  `teno5NVD_ct4_le_one`, `teno5Recon_normalisedInterfaceVal_le_one`.
 
 ## Source correspondence
 
@@ -86,662 +63,15 @@ counterexamples:
    yielding $\tilde{\phi}_{i+1/2} = 1011/1000 > 1$ and a discrete overshoot
    $\bar{\phi}_1^{n+1} = 1 + (11/1000)c > 1$ for every Courant number $c \in (0, 1)$
    (`teno5_ct5_violates_top`).
-3. Increasing the cut-off parameter to $C_T \ge 10^{-4}$ (above the exact transition threshold
-   $\chi_0(36/47) \approx 3.17 \times 10^{-5}$) restores $\tilde{\phi}_{i+1/2} \le 1$ across all
-   $\tilde{\phi}_i \in (0, 1)$ (`teno5NVD_le_one_of_le_cutoff`).
+3. Increasing the cut-off parameter to $10^{-4} \le C_T \le 1/3$ (above the exact transition
+   threshold $\chi_0(36/47) \approx 3.17 \times 10^{-5}$) restores $\tilde{\phi}_{i+1/2} \le 1$
+   across all $\tilde{\phi}_i \in (0, 1)$ (`teno5NVD_le_one_of_le_cutoff`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_06152
 
-open NumericalAnalysis.FiniteVolume
-
-/-! ### 1. TENO5 Candidate Stencils, Smoothness Indicators, and Cut-Off Weights -/
-
-section TENO5Definition
-
-/-- Default TENO5 scale-separation constant `C = 1`. -/
-def teno5DefaultC : ℝ := 1
-
-theorem teno5DefaultC_def : teno5DefaultC = 1 := rfl
-
-/-- Default TENO5 scale-separation exponent `q = 6`. -/
-def teno5DefaultQ : ℕ := 6
-
-theorem teno5DefaultQ_def : teno5DefaultQ = 6 := rfl
-
-/-- Candidate third-order interface reconstructions $\phi_{i+1/2, k}$ ($k \in \{0, 1, 2\}$) for
-fifth-order TENO on cell-average profile `φ` at interface $i + 1/2$. -/
-noncomputable def teno5StencilRecon (φ : ℤ → ℝ) (i : ℤ) : Fin 3 → ℝ
-  | 0 => (1 / 3 : ℝ) * φ (i - 2) - (7 / 6 : ℝ) * φ (i - 1) + (11 / 6 : ℝ) * φ i
-  | 1 => -(1 / 6 : ℝ) * φ (i - 1) + (5 / 6 : ℝ) * φ i + (1 / 3 : ℝ) * φ (i + 1)
-  | 2 => (1 / 3 : ℝ) * φ i + (5 / 6 : ℝ) * φ (i + 1) - (1 / 6 : ℝ) * φ (i + 2)
-
-theorem teno5StencilRecon_def (φ : ℤ → ℝ) (i : ℤ) :
-    teno5StencilRecon φ i =
-      ![(1 / 3 : ℝ) * φ (i - 2) - (7 / 6 : ℝ) * φ (i - 1) + (11 / 6 : ℝ) * φ i,
-        -(1 / 6 : ℝ) * φ (i - 1) + (5 / 6 : ℝ) * φ i + (1 / 3 : ℝ) * φ (i + 1),
-        (1 / 3 : ℝ) * φ i + (5 / 6 : ℝ) * φ (i + 1) - (1 / 6 : ℝ) * φ (i + 2)] := by
-  ext k
-  fin_cases k <;> rfl
-
-@[simp, grind =]
-theorem teno5StencilRecon_zero (φ : ℤ → ℝ) (i : ℤ) :
-    teno5StencilRecon φ i 0 =
-      (1 / 3 : ℝ) * φ (i - 2) - (7 / 6 : ℝ) * φ (i - 1) + (11 / 6 : ℝ) * φ i := rfl
-
-@[simp, grind =]
-theorem teno5StencilRecon_one (φ : ℤ → ℝ) (i : ℤ) :
-    teno5StencilRecon φ i 1 =
-      -(1 / 6 : ℝ) * φ (i - 1) + (5 / 6 : ℝ) * φ i + (1 / 3 : ℝ) * φ (i + 1) := rfl
-
-@[simp, grind =]
-theorem teno5StencilRecon_two (φ : ℤ → ℝ) (i : ℤ) :
-    teno5StencilRecon φ i 2 =
-      (1 / 3 : ℝ) * φ i + (5 / 6 : ℝ) * φ (i + 1) - (1 / 6 : ℝ) * φ (i + 2) := rfl
-
-/-- Optimal fifth-order linear weights `(1/10, 6/10, 3/10)` for TENO5. -/
-noncomputable def teno5IdealWeights : Fin 3 → ℝ :=
-  ![(1 / 10 : ℝ), (6 / 10 : ℝ), (3 / 10 : ℝ)]
-
-theorem teno5IdealWeights_def :
-    teno5IdealWeights = ![(1 / 10 : ℝ), (6 / 10 : ℝ), (3 / 10 : ℝ)] := rfl
-
-@[simp, grind =]
-theorem teno5IdealWeights_zero : teno5IdealWeights 0 = 1 / 10 := rfl
-
-@[simp, grind =]
-theorem teno5IdealWeights_one : teno5IdealWeights 1 = 6 / 10 := rfl
-
-@[simp, grind =]
-theorem teno5IdealWeights_two : teno5IdealWeights 2 = 3 / 10 := rfl
-
-theorem sum_teno5IdealWeights : ∑ k : Fin 3, teno5IdealWeights k = 1 := by
-  rw [Fin.sum_univ_three]
-  norm_num
-
-theorem teno5IdealWeights_nonneg (k : Fin 3) : 0 ≤ teno5IdealWeights k := by
-  fin_cases k <;> norm_num
-
-theorem teno5IdealWeights_pos (k : Fin 3) : 0 < teno5IdealWeights k := by
-  fin_cases k <;> norm_num
-
-/-- Jiang–Shu local smoothness indicators $IS_0, IS_1, IS_2$ for fifth-order reconstruction. -/
-noncomputable def teno5Smoothness (φ : ℤ → ℝ) (i : ℤ) : Fin 3 → ℝ
-  | 0 => (13 / 12 : ℝ) * (φ (i - 2) - 2 * φ (i - 1) + φ i) ^ 2 +
-      (1 / 4 : ℝ) * (φ (i - 2) - 4 * φ (i - 1) + 3 * φ i) ^ 2
-  | 1 => (13 / 12 : ℝ) * (φ (i - 1) - 2 * φ i + φ (i + 1)) ^ 2 +
-      (1 / 4 : ℝ) * (φ (i - 1) - φ (i + 1)) ^ 2
-  | 2 => (13 / 12 : ℝ) * (φ i - 2 * φ (i + 1) + φ (i + 2)) ^ 2 +
-      (1 / 4 : ℝ) * (3 * φ i - 4 * φ (i + 1) + φ (i + 2)) ^ 2
-
-theorem teno5Smoothness_def (φ : ℤ → ℝ) (i : ℤ) :
-    teno5Smoothness φ i =
-      ![(13 / 12 : ℝ) * (φ (i - 2) - 2 * φ (i - 1) + φ i) ^ 2 +
-          (1 / 4 : ℝ) * (φ (i - 2) - 4 * φ (i - 1) + 3 * φ i) ^ 2,
-        (13 / 12 : ℝ) * (φ (i - 1) - 2 * φ i + φ (i + 1)) ^ 2 +
-          (1 / 4 : ℝ) * (φ (i - 1) - φ (i + 1)) ^ 2,
-        (13 / 12 : ℝ) * (φ i - 2 * φ (i + 1) + φ (i + 2)) ^ 2 +
-          (1 / 4 : ℝ) * (3 * φ i - 4 * φ (i + 1) + φ (i + 2)) ^ 2] := by
-  ext k
-  fin_cases k <;> rfl
-
-@[simp, grind =]
-theorem teno5Smoothness_zero (φ : ℤ → ℝ) (i : ℤ) :
-    teno5Smoothness φ i 0 =
-      (13 / 12 : ℝ) * (φ (i - 2) - 2 * φ (i - 1) + φ i) ^ 2 +
-        (1 / 4 : ℝ) * (φ (i - 2) - 4 * φ (i - 1) + 3 * φ i) ^ 2 := rfl
-
-@[simp, grind =]
-theorem teno5Smoothness_one (φ : ℤ → ℝ) (i : ℤ) :
-    teno5Smoothness φ i 1 =
-      (13 / 12 : ℝ) * (φ (i - 1) - 2 * φ i + φ (i + 1)) ^ 2 +
-        (1 / 4 : ℝ) * (φ (i - 1) - φ (i + 1)) ^ 2 := rfl
-
-@[simp, grind =]
-theorem teno5Smoothness_two (φ : ℤ → ℝ) (i : ℤ) :
-    teno5Smoothness φ i 2 =
-      (13 / 12 : ℝ) * (φ i - 2 * φ (i + 1) + φ (i + 2)) ^ 2 +
-        (1 / 4 : ℝ) * (3 * φ i - 4 * φ (i + 1) + φ (i + 2)) ^ 2 := rfl
-
-@[elab_as_elim]
-private lemma forall_fin3 {P : Fin 3 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2) (k : Fin 3) :
-    P k := by
-  fin_cases k <;> assumption
-
-theorem teno5Smoothness_nonneg (φ : ℤ → ℝ) (i : ℤ) (k : Fin 3) :
-    0 ≤ teno5Smoothness φ i k := by
-  cases k using forall_fin3
-  · rw [teno5Smoothness_zero]; positivity
-  · rw [teno5Smoothness_one]; positivity
-  · rw [teno5Smoothness_two]; positivity
-
-/-- Global fifth-order smoothness reference indicator $\tau_5 = |IS_0 - IS_2|$. -/
-noncomputable def teno5Tau (φ : ℤ → ℝ) (i : ℤ) : ℝ :=
-  |teno5Smoothness φ i 0 - teno5Smoothness φ i 2|
-
-theorem teno5Tau_def (φ : ℤ → ℝ) (i : ℤ) :
-    teno5Tau φ i = |teno5Smoothness φ i 0 - teno5Smoothness φ i 2| := rfl
-
-theorem teno5Tau_nonneg (φ : ℤ → ℝ) (i : ℤ) : 0 ≤ teno5Tau φ i :=
-  abs_nonneg _
-
-/-- Unnormalized TENO5 scale-separation weight
-$\gamma_k = \left(C + \frac{\tau_5}{IS_k + \varepsilon}\right)^q$. -/
-noncomputable def teno5Gamma (C : ℝ) (q : ℕ) (ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) (k : Fin 3) : ℝ :=
-  (C + teno5Tau φ i / (teno5Smoothness φ i k + ε)) ^ q
-
-theorem teno5Gamma_def (C : ℝ) (q : ℕ) (ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) (k : Fin 3) :
-    teno5Gamma C q ε φ i k = (C + teno5Tau φ i / (teno5Smoothness φ i k + ε)) ^ q := rfl
-
-theorem teno5Gamma_pos {C : ℝ} (hC : 0 < C) (q : ℕ) {ε : ℝ} (hε : 0 ≤ ε)
-    (φ : ℤ → ℝ) (i : ℤ) (k : Fin 3) :
-    0 < teno5Gamma C q ε φ i k := by
-  rw [teno5Gamma_def]
-  have hdiv : 0 ≤ teno5Tau φ i / (teno5Smoothness φ i k + ε) :=
-    div_nonneg (teno5Tau_nonneg φ i) (add_nonneg (teno5Smoothness_nonneg φ i k) hε)
-  exact pow_pos (by linarith) q
-
-/-- Normalized TENO5 smoothness indicator $\chi_k = \gamma_k / \sum_{\ell=0}^2 \gamma_\ell$. -/
-noncomputable def teno5Chi (C : ℝ) (q : ℕ) (ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) (k : Fin 3) : ℝ :=
-  teno5Gamma C q ε φ i k / ∑ l : Fin 3, teno5Gamma C q ε φ i l
-
-theorem teno5Chi_def (C : ℝ) (q : ℕ) (ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) (k : Fin 3) :
-    teno5Chi C q ε φ i k =
-      teno5Gamma C q ε φ i k / ∑ l : Fin 3, teno5Gamma C q ε φ i l := rfl
-
-theorem sum_teno5Chi_eq_one {C : ℝ} (hC : 0 < C) (q : ℕ) {ε : ℝ} (hε : 0 ≤ ε)
-    (φ : ℤ → ℝ) (i : ℤ) :
-    ∑ k : Fin 3, teno5Chi C q ε φ i k = 1 := by
-  simp only [teno5Chi_def, ← Finset.sum_div]
-  have hsum : 0 < ∑ l : Fin 3, teno5Gamma C q ε φ i l :=
-    Finset.sum_pos (fun l _ ↦ teno5Gamma_pos hC q hε φ i l) Finset.univ_nonempty
-  exact div_self hsum.ne'
-
-/-- Sharp binary TENO5 cut-off $\delta_k \in \{0, 1\}$ at threshold `cT`. -/
-noncomputable def teno5Delta (cT : ℝ) (χ : Fin 3 → ℝ) (k : Fin 3) : ℝ :=
-  NumericalAnalysis.FiniteVolume.tenoCutoff cT χ k
-
-theorem teno5Delta_def (cT : ℝ) (χ : Fin 3 → ℝ) (k : Fin 3) :
-    teno5Delta cT χ k = NumericalAnalysis.FiniteVolume.tenoCutoff cT χ k := rfl
-
-@[simp, grind =]
-theorem teno5Delta_eq_zero_iff {cT : ℝ} {χ : Fin 3 → ℝ} {k : Fin 3} :
-    teno5Delta cT χ k = 0 ↔ χ k < cT :=
-  tenoCutoff_eq_zero_iff
-
-@[simp, grind =]
-theorem teno5Delta_eq_one_iff {cT : ℝ} {χ : Fin 3 → ℝ} {k : Fin 3} :
-    teno5Delta cT χ k = 1 ↔ cT ≤ χ k :=
-  tenoCutoff_eq_one_iff
-
-theorem teno5Delta_nonneg (cT : ℝ) (χ : Fin 3 → ℝ) (k : Fin 3) :
-    0 ≤ teno5Delta cT χ k :=
-  tenoCutoff_nonneg cT χ k
-
-/-- Nonlinear TENO5 stencil weights
-$\omega_k = \frac{d_k \delta_k}{\sum_{\ell=0}^2 d_\ell \delta_\ell}$. -/
-noncomputable def teno5Weights (C : ℝ) (q : ℕ) (cT ε : ℝ) (φ : ℤ → ℝ) (i : ℤ)
-    (k : Fin 3) : ℝ :=
-  (teno5IdealWeights k * teno5Delta cT (teno5Chi C q ε φ i) k) /
-    ∑ l : Fin 3, teno5IdealWeights l * teno5Delta cT (teno5Chi C q ε φ i) l
-
-theorem teno5Weights_def (C : ℝ) (q : ℕ) (cT ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) (k : Fin 3) :
-    teno5Weights C q cT ε φ i k =
-      (teno5IdealWeights k * teno5Delta cT (teno5Chi C q ε φ i) k) /
-        ∑ l : Fin 3, teno5IdealWeights l * teno5Delta cT (teno5Chi C q ε φ i) l := rfl
-
-theorem sum_teno5Weights_eq_one {C : ℝ} (hC : 0 < C) (q : ℕ) {cT : ℝ} (hcT : cT ≤ 1 / 3)
-    {ε : ℝ} (hε : 0 ≤ ε) (φ : ℤ → ℝ) (i : ℤ) :
-    ∑ k : Fin 3, teno5Weights C q cT ε φ i k = 1 := by
-  obtain ⟨k₀, hk₀⟩ :=
-    exists_ge_inv_card_of_sum_eq_one (by decide : 0 < 3) (sum_teno5Chi_eq_one hC q hε φ i)
-  have hk₀_delta : teno5Delta cT (teno5Chi C q ε φ i) k₀ = 1 :=
-    teno5Delta_eq_one_iff.mpr (hcT.trans (by simpa using hk₀))
-  have hterm_pos : 0 < teno5IdealWeights k₀ * teno5Delta cT (teno5Chi C q ε φ i) k₀ := by
-    rw [hk₀_delta, mul_one]
-    exact teno5IdealWeights_pos k₀
-  have hsum_pos :
-      0 < ∑ l : Fin 3, teno5IdealWeights l * teno5Delta cT (teno5Chi C q ε φ i) l :=
-    lt_of_lt_of_le hterm_pos
-      (Finset.single_le_sum
-        (fun l _ ↦ mul_nonneg (teno5IdealWeights_nonneg l) (teno5Delta_nonneg _ _ l))
-        (Finset.mem_univ k₀))
-  simp only [teno5Weights_def, ← Finset.sum_div]
-  exact div_self hsum_pos.ne'
-
-/-- Fifth-order TENO interface reconstruction $\phi_{i+1/2} = \sum_{k=0}^2 \omega_k \phi_{i+1/2,k}$.
--/
-noncomputable def teno5Recon (C : ℝ) (q : ℕ) (cT ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) : ℝ :=
-  ∑ k : Fin 3, teno5Weights C q cT ε φ i k * teno5StencilRecon φ i k
-
-theorem teno5Recon_def (C : ℝ) (q : ℕ) (cT ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
-    teno5Recon C q cT ε φ i =
-      ∑ k : Fin 3, teno5Weights C q cT ε φ i k * teno5StencilRecon φ i k := rfl
-
-/-- Standard TENO5 interface reconstruction with $C = 1$ and $q = 6$. -/
-noncomputable def teno5DefaultRecon (cT ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) : ℝ :=
-  teno5Recon teno5DefaultC teno5DefaultQ cT ε φ i
-
-theorem teno5DefaultRecon_def (cT ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
-    teno5DefaultRecon cT ε φ i = teno5Recon teno5DefaultC teno5DefaultQ cT ε φ i := rfl
-
-private lemma teno5StencilRecon_congr {φ ψ : ℤ → ℝ} {i : ℤ}
-    (h : ∀ k ∈ Finset.Icc (-2 : ℤ) 2, φ (i + k) = ψ (i + k)) :
-    teno5StencilRecon φ i = teno5StencilRecon ψ i := by
-  have hm2 : φ (i - 2) = ψ (i - 2) := by simpa [sub_eq_add_neg] using h (-2) (by decide)
-  have hm1 : φ (i - 1) = ψ (i - 1) := by simpa [sub_eq_add_neg] using h (-1) (by decide)
-  have h0 : φ i = ψ i := by simpa using h 0 (by decide)
-  have h1 : φ (i + 1) = ψ (i + 1) := h 1 (by decide)
-  have h2 : φ (i + 2) = ψ (i + 2) := h 2 (by decide)
-  ext k
-  fin_cases k <;> simp [hm2, hm1, h0, h1, h2]
-
-private lemma teno5Smoothness_congr {φ ψ : ℤ → ℝ} {i : ℤ}
-    (h : ∀ k ∈ Finset.Icc (-2 : ℤ) 2, φ (i + k) = ψ (i + k)) :
-    teno5Smoothness φ i = teno5Smoothness ψ i := by
-  have hm2 : φ (i - 2) = ψ (i - 2) := by simpa [sub_eq_add_neg] using h (-2) (by decide)
-  have hm1 : φ (i - 1) = ψ (i - 1) := by simpa [sub_eq_add_neg] using h (-1) (by decide)
-  have h0 : φ i = ψ i := by simpa using h 0 (by decide)
-  have h1 : φ (i + 1) = ψ (i + 1) := h 1 (by decide)
-  have h2 : φ (i + 2) = ψ (i + 2) := h 2 (by decide)
-  ext k
-  fin_cases k <;> simp [hm2, hm1, h0, h1, h2]
-
-/-- `teno5Recon C q cT ε` uses the five-cell stencil `{-2, -1, 0, 1, 2}`. -/
-theorem hasFiniteStencil_teno5Recon (C : ℝ) (q : ℕ) (cT ε : ℝ) :
-    HasFiniteStencil (Finset.Icc (-2 : ℤ) 2) (teno5Recon C q cT ε) := by
-  rw [hasFiniteStencil_iff]
-  intro φ ψ j h
-  have hst := teno5StencilRecon_congr h
-  have hsm := teno5Smoothness_congr h
-  have htau : teno5Tau φ j = teno5Tau ψ j := by rw [teno5Tau_def, teno5Tau_def, hsm]
-  have hgam : teno5Gamma C q ε φ j = teno5Gamma C q ε ψ j := by
-    ext k
-    rw [teno5Gamma_def, teno5Gamma_def, htau, hsm]
-  have hchi : teno5Chi C q ε φ j = teno5Chi C q ε ψ j := by
-    ext k
-    rw [teno5Chi_def, teno5Chi_def, hgam]
-  rw [teno5Recon_def, teno5Recon_def]
-  simp_rw [teno5Weights_def, hchi, hst]
-
-/-- `teno5Recon C q cT ε` is constant-consistent whenever `0 < C`, `cT ≤ 1 / 3`, and `0 < ε`. -/
-theorem isConstantConsistent_teno5Recon {C : ℝ} (hC : 0 < C) (q : ℕ) {cT : ℝ}
-    (hcT : cT ≤ 1 / 3) {ε : ℝ} (hε : 0 < ε) :
-    IsConstantConsistent (teno5Recon C q cT ε) := by
-  rw [isConstantConsistent_iff]
-  intro v j
-  have hst : ∀ k : Fin 3, teno5StencilRecon (fun _ ↦ v) j k = v := fun k ↦ by
-    fin_cases k <;> simp <;> ring
-  rw [teno5Recon_def]
-  simp_rw [hst, ← Finset.sum_mul, sum_teno5Weights_eq_one hC q hcT hε.le (fun _ ↦ v) j, one_mul]
-
-private lemma teno5StencilRecon_affine (s a : ℝ) (φ : ℤ → ℝ) (i : ℤ) (k : Fin 3) :
-    teno5StencilRecon (fun j ↦ s * φ j + a) i k = s * teno5StencilRecon φ i k + a := by
-  fin_cases k <;> simp <;> ring
-
-private lemma teno5Smoothness_affine (s a : ℝ) (φ : ℤ → ℝ) (i : ℤ) (k : Fin 3) :
-    teno5Smoothness (fun j ↦ s * φ j + a) i k = s ^ 2 * teno5Smoothness φ i k := by
-  fin_cases k <;> simp <;> ring
-
-private lemma teno5Tau_affine (s a : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
-    teno5Tau (fun j ↦ s * φ j + a) i = s ^ 2 * teno5Tau φ i := by
-  rw [teno5Tau_def, teno5Tau_def, teno5Smoothness_affine, teno5Smoothness_affine, ← mul_sub,
-    abs_mul, abs_of_nonneg (sq_nonneg s)]
-
-private lemma teno5Weights_affine_zero_eps (C : ℝ) (q : ℕ) (cT : ℝ) {s : ℝ} (hs : s ≠ 0)
-    (a : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
-    teno5Weights C q cT 0 (fun j ↦ s * φ j + a) i = teno5Weights C q cT 0 φ i := by
-  have hs2 : s ^ 2 ≠ 0 := pow_ne_zero 2 hs
-  have hgam : teno5Gamma C q 0 (fun j ↦ s * φ j + a) i = teno5Gamma C q 0 φ i := by
-    ext k
-    rw [teno5Gamma_def, teno5Gamma_def, add_zero, add_zero, teno5Tau_affine,
-      teno5Smoothness_affine, mul_div_mul_left _ _ hs2]
-  have hchi : teno5Chi C q 0 (fun j ↦ s * φ j + a) i = teno5Chi C q 0 φ i := by
-    ext k
-    rw [teno5Chi_def, teno5Chi_def, hgam]
-  ext k
-  rw [teno5Weights_def, teno5Weights_def, hchi]
-
-private lemma isolatedDiscontinuityProfile_eq_affine {a b : ℝ} (hab : a ≠ b) (m : ℝ) (i j : ℤ) :
-    isolatedDiscontinuityProfile a m b i j =
-      (b - a) * isolatedDiscontinuityProfile 0 ((m - a) / (b - a)) 1 0 (j - i) + a := by
-  have hba : b - a ≠ 0 := sub_ne_zero.mpr hab.symm
-  rcases lt_trichotomy j i with hij | rfl | hij
-  · have h1 : j ≤ i - 1 := by omega
-    have h2 : j - i ≤ (0 : ℤ) - 1 := by omega
-    rw [isolatedDiscontinuityProfile_of_le a m b h1,
-      isolatedDiscontinuityProfile_of_le 0 ((m - a) / (b - a)) 1 h2]
-    ring
-  · rw [isolatedDiscontinuityProfile_self, sub_self, isolatedDiscontinuityProfile_self,
-      mul_div_cancel₀ _ hba]
-    ring
-  · have h1 : i + 1 ≤ j := by omega
-    have h2 : (0 : ℤ) + 1 ≤ j - i := by omega
-    rw [isolatedDiscontinuityProfile_of_ge a m b h1,
-      isolatedDiscontinuityProfile_of_ge 0 ((m - a) / (b - a)) 1 h2]
-    ring
-
-private lemma teno5Recon_shift (C : ℝ) (q : ℕ) (cT ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
-    teno5Recon C q cT ε (fun j ↦ φ (j - i)) i = teno5Recon C q cT ε φ 0 := by
-  have hst : teno5StencilRecon (fun j ↦ φ (j - i)) i = teno5StencilRecon φ 0 := by
-    ext k
-    cases k using forall_fin3
-    · simp
-    · simp
-    · simp
-  have hsm : teno5Smoothness (fun j ↦ φ (j - i)) i = teno5Smoothness φ 0 := by
-    ext k
-    cases k using forall_fin3
-    · simp
-    · simp
-    · simp
-  have htau : teno5Tau (fun j ↦ φ (j - i)) i = teno5Tau φ 0 := by
-    rw [teno5Tau_def, teno5Tau_def, hsm]
-  have hgam : teno5Gamma C q ε (fun j ↦ φ (j - i)) i = teno5Gamma C q ε φ 0 := by
-    ext k
-    rw [teno5Gamma_def, teno5Gamma_def, htau, hsm]
-  have hchi : teno5Chi C q ε (fun j ↦ φ (j - i)) i = teno5Chi C q ε φ 0 := by
-    ext k
-    rw [teno5Chi_def, teno5Chi_def, hgam]
-  rw [teno5Recon_def, teno5Recon_def]
-  simp_rw [teno5Weights_def, hchi, hst]
-
-/-- Unnormalized scale-and-shift relation for `teno5Recon` at `ε = 0` across any three-value
-isolated discontinuity profile `isolatedDiscontinuityProfile a m b i` with `a ≠ b`. -/
-theorem teno5Recon_isolatedDiscontinuityProfile_zero_eps {C : ℝ} (hC : 0 < C) (q : ℕ)
-    {cT : ℝ} (hcT : cT ≤ 1 / 3) {a b : ℝ} (hab : a ≠ b) (m : ℝ) (i : ℤ) :
-    teno5Recon C q cT 0 (isolatedDiscontinuityProfile a m b i) i =
-      a + (b - a) *
-        teno5Recon C q cT 0 (isolatedDiscontinuityProfile 0 ((m - a) / (b - a)) 1 0) 0 := by
-  set t : ℝ := (m - a) / (b - a)
-  set ψ : ℤ → ℝ := fun j ↦ isolatedDiscontinuityProfile 0 t 1 0 (j - i)
-  have hprof : isolatedDiscontinuityProfile a m b i = fun j ↦ (b - a) * ψ j + a :=
-    funext fun j ↦ isolatedDiscontinuityProfile_eq_affine hab m i j
-  have hba : b - a ≠ 0 := sub_ne_zero.mpr hab.symm
-  rw [hprof, teno5Recon_def]
-  simp_rw [teno5Weights_affine_zero_eps C q cT hba a ψ i, teno5StencilRecon_affine]
-  have hsum :
-      ∑ k : Fin 3, teno5Weights C q cT 0 ψ i k * ((b - a) * teno5StencilRecon ψ i k + a) =
-        (b - a) * (∑ k : Fin 3, teno5Weights C q cT 0 ψ i k * teno5StencilRecon ψ i k) +
-          (∑ k : Fin 3, teno5Weights C q cT 0 ψ i k) * a := by
-    rw [Fin.sum_univ_three, Fin.sum_univ_three, Fin.sum_univ_three]
-    ring
-  rw [hsum, sum_teno5Weights_eq_one hC q hcT le_rfl ψ i, one_mul, ← teno5Recon_def,
-    teno5Recon_shift]
-  ring
-
-/-- Scale independence of TENO5 at $\varepsilon = 0$: on `isolatedDiscontinuityProfile a m b i`
-with `a ≠ b`, the normalised reconstructed interface variable depends only on the normalised cell
-average $t = (m - a) / (b - a)$. -/
-theorem teno5_scale_independent {C : ℝ} (hC : 0 < C) (q : ℕ) {cT : ℝ} (hcT : cT ≤ 1 / 3)
-    {a b : ℝ} (hab : a ≠ b) (m : ℝ) (i : ℤ) :
-    normalisedInterfaceVal (isolatedDiscontinuityProfile a m b i)
-        (teno5Recon C q cT 0 (isolatedDiscontinuityProfile a m b i) i) i =
-      normalisedInterfaceVal (isolatedDiscontinuityProfile 0 ((m - a) / (b - a)) 1 0)
-        (teno5Recon C q cT 0 (isolatedDiscontinuityProfile 0 ((m - a) / (b - a)) 1 0) 0) 0 := by
-  have hba : b - a ≠ 0 := sub_ne_zero.mpr hab.symm
-  rw [teno5Recon_isolatedDiscontinuityProfile_zero_eps hC q hcT hab m i,
-    normalisedInterfaceVal_def, normalisedInterfaceVal_def,
-    isolatedDiscontinuityProfile_of_le a m b le_rfl,
-    isolatedDiscontinuityProfile_of_ge a m b le_rfl,
-    isolatedDiscontinuityProfile_of_le 0 ((m - a) / (b - a)) 1 le_rfl,
-    isolatedDiscontinuityProfile_of_ge 0 ((m - a) / (b - a)) 1 le_rfl]
-  field_simp [hba]
-  ring
-
-end TENO5Definition
-
-/-! ### 2. Canonical TENO5 NVD Function and Exact Closed-Form Branches -/
-
-section TENO5NVD
-
-/-- Smoothness indicators $IS_0(t), IS_1(t), IS_2(t)$ on the canonical isolated discontinuity
-profile `(0, t, 1)` at cell `0`. -/
-noncomputable def teno5NVDSmoothness (t : ℝ) : Fin 3 → ℝ
-  | 0 => (10 / 3 : ℝ) * t ^ 2
-  | 1 => (13 / 12 : ℝ) * (1 - 2 * t) ^ 2 + 1 / 4
-  | 2 => (10 / 3 : ℝ) * (1 - t) ^ 2
-
-theorem teno5NVDSmoothness_def (t : ℝ) :
-    teno5NVDSmoothness t =
-      ![(10 / 3 : ℝ) * t ^ 2,
-        (13 / 12 : ℝ) * (1 - 2 * t) ^ 2 + 1 / 4,
-        (10 / 3 : ℝ) * (1 - t) ^ 2] := by
-  ext k
-  fin_cases k <;> rfl
-
-@[simp, grind =]
-theorem teno5NVDSmoothness_zero (t : ℝ) :
-    teno5NVDSmoothness t 0 = (10 / 3 : ℝ) * t ^ 2 := rfl
-
-@[simp, grind =]
-theorem teno5NVDSmoothness_one (t : ℝ) :
-    teno5NVDSmoothness t 1 = (13 / 12 : ℝ) * (1 - 2 * t) ^ 2 + 1 / 4 := rfl
-
-@[simp, grind =]
-theorem teno5NVDSmoothness_two (t : ℝ) :
-    teno5NVDSmoothness t 2 = (10 / 3 : ℝ) * (1 - t) ^ 2 := rfl
-
-theorem teno5NVDSmoothness_pos {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1) (k : Fin 3) :
-    0 < teno5NVDSmoothness t k := by
-  cases k using forall_fin3
-  · rw [teno5NVDSmoothness_zero]; positivity
-  · rw [teno5NVDSmoothness_one]; positivity
-  · rw [teno5NVDSmoothness_two]
-    have h1t : 0 < 1 - t := sub_pos.mpr ht1
-    positivity
-
-/-- Global reference smoothness indicator $\tau_5(t) = |IS_0(t) - IS_2(t)| = \frac{10}{3}|2t - 1|$
-on `(0, t, 1)`. -/
-noncomputable def teno5NVDTau (t : ℝ) : ℝ :=
-  (10 / 3 : ℝ) * |2 * t - 1|
-
-theorem teno5NVDTau_def (t : ℝ) :
-    teno5NVDTau t = (10 / 3 : ℝ) * |2 * t - 1| := rfl
-
-theorem teno5NVDTau_nonneg (t : ℝ) : 0 ≤ teno5NVDTau t := by
-  rw [teno5NVDTau_def]
-  positivity
-
-/-- Unnormalized scale-separation weight $\gamma_k(t) = (1 + \tau_5(t) / IS_k(t))^6$ on
-`(0, t, 1)`. -/
-noncomputable def teno5NVDGamma (t : ℝ) (k : Fin 3) : ℝ :=
-  (1 + teno5NVDTau t / teno5NVDSmoothness t k) ^ 6
-
-theorem teno5NVDGamma_def (t : ℝ) (k : Fin 3) :
-    teno5NVDGamma t k = (1 + teno5NVDTau t / teno5NVDSmoothness t k) ^ 6 := rfl
-
-theorem teno5NVDGamma_pos (t : ℝ) (k : Fin 3) : 0 < teno5NVDGamma t k := by
-  rw [teno5NVDGamma_def]
-  have hsm_nonneg : 0 ≤ teno5NVDSmoothness t k := by
-    cases k using forall_fin3
-    · rw [teno5NVDSmoothness_zero]; positivity
-    · rw [teno5NVDSmoothness_one]; positivity
-    · rw [teno5NVDSmoothness_two]; positivity
-  have hdiv : 0 ≤ teno5NVDTau t / teno5NVDSmoothness t k :=
-    div_nonneg (teno5NVDTau_nonneg t) hsm_nonneg
-  exact pow_pos (by linarith) 6
-
-/-- Normalized TENO5 indicator $\chi_k(t) = \gamma_k(t) / \sum_{\ell=0}^2 \gamma_\ell(t)$ on
-`(0, t, 1)`. -/
-noncomputable def teno5NVDChi (t : ℝ) (k : Fin 3) : ℝ :=
-  teno5NVDGamma t k / ∑ l : Fin 3, teno5NVDGamma t l
-
-theorem teno5NVDChi_def (t : ℝ) (k : Fin 3) :
-    teno5NVDChi t k = teno5NVDGamma t k / ∑ l : Fin 3, teno5NVDGamma t l := rfl
-
-/-- Binary TENO5 cut-off $\delta_k(C_T, t) \in \{0, 1\}$ on `(0, t, 1)`. -/
-noncomputable def teno5NVDDelta (cT t : ℝ) (k : Fin 3) : ℝ :=
-  teno5Delta cT (teno5NVDChi t) k
-
-theorem teno5NVDDelta_def (cT t : ℝ) (k : Fin 3) :
-    teno5NVDDelta cT t k = teno5Delta cT (teno5NVDChi t) k := rfl
-
-@[simp, grind =]
-theorem teno5NVDDelta_eq_zero_iff {cT t : ℝ} {k : Fin 3} :
-    teno5NVDDelta cT t k = 0 ↔ teno5NVDChi t k < cT :=
-  teno5Delta_eq_zero_iff
-
-@[simp, grind =]
-theorem teno5NVDDelta_eq_one_iff {cT t : ℝ} {k : Fin 3} :
-    teno5NVDDelta cT t k = 1 ↔ cT ≤ teno5NVDChi t k :=
-  teno5Delta_eq_one_iff
-
-/-- Candidate stencil reconstructions on `(0, t, 1)` at cell `0`. -/
-noncomputable def teno5NVDStencil (t : ℝ) : Fin 3 → ℝ
-  | 0 => (11 / 6 : ℝ) * t
-  | 1 => (5 / 6 : ℝ) * t + 1 / 3
-  | 2 => (1 / 3 : ℝ) * t + 2 / 3
-
-theorem teno5NVDStencil_def (t : ℝ) :
-    teno5NVDStencil t =
-      ![(11 / 6 : ℝ) * t, (5 / 6 : ℝ) * t + 1 / 3, (1 / 3 : ℝ) * t + 2 / 3] := by
-  ext k
-  fin_cases k <;> rfl
-
-@[simp, grind =]
-theorem teno5NVDStencil_zero (t : ℝ) : teno5NVDStencil t 0 = (11 / 6 : ℝ) * t := rfl
-
-@[simp, grind =]
-theorem teno5NVDStencil_one (t : ℝ) : teno5NVDStencil t 1 = (5 / 6 : ℝ) * t + 1 / 3 := rfl
-
-@[simp, grind =]
-theorem teno5NVDStencil_two (t : ℝ) : teno5NVDStencil t 2 = (1 / 3 : ℝ) * t + 2 / 3 := rfl
-
-/-- Canonical normalised variable diagram (NVD) function $\tilde{\phi}_{i+1/2}(C_T, t)$ for TENO5
-with $C = 1$, $q = 6$, and $\varepsilon = 0$. -/
-noncomputable def teno5NVD (cT t : ℝ) : ℝ :=
-  (∑ k : Fin 3, teno5IdealWeights k * teno5NVDDelta cT t k * teno5NVDStencil t k) /
-    ∑ k : Fin 3, teno5IdealWeights k * teno5NVDDelta cT t k
-
-theorem teno5NVD_def (cT t : ℝ) :
-    teno5NVD cT t =
-      (∑ k : Fin 3, teno5IdealWeights k * teno5NVDDelta cT t k * teno5NVDStencil t k) /
-        ∑ k : Fin 3, teno5IdealWeights k * teno5NVDDelta cT t k := rfl
-
-private lemma teno5NVD_eq_of_deltas {cT t d0 d1 d2 : ℝ}
-    (h0 : teno5NVDDelta cT t 0 = d0) (h1 : teno5NVDDelta cT t 1 = d1)
-    (h2 : teno5NVDDelta cT t 2 = d2) :
-    teno5NVD cT t =
-      ((1 / 10 : ℝ) * d0 * ((11 / 6 : ℝ) * t) +
-        (6 / 10 : ℝ) * d1 * ((5 / 6 : ℝ) * t + 1 / 3) +
-        (3 / 10 : ℝ) * d2 * ((1 / 3 : ℝ) * t + 2 / 3)) /
-        ((1 / 10 : ℝ) * d0 + (6 / 10 : ℝ) * d1 + (3 / 10 : ℝ) * d2) := by
-  rw [teno5NVD_def, Fin.sum_univ_three, Fin.sum_univ_three]
-  simp [h0, h1, h2]
-
-/-- Closed-form NVD branch on active stencil set `δ = (1, 0, 0)`. -/
-theorem teno5NVD_eq_of_delta_100 {cT t : ℝ}
-    (h0 : teno5NVDDelta cT t 0 = 1) (h1 : teno5NVDDelta cT t 1 = 0)
-    (h2 : teno5NVDDelta cT t 2 = 0) :
-    teno5NVD cT t = (11 / 6 : ℝ) * t := by
-  rw [teno5NVD_eq_of_deltas h0 h1 h2]
-  ring
-
-/-- Closed-form NVD branch on active stencil set `δ = (1, 1, 0)`. -/
-theorem teno5NVD_eq_of_delta_110 {cT t : ℝ}
-    (h0 : teno5NVDDelta cT t 0 = 1) (h1 : teno5NVDDelta cT t 1 = 1)
-    (h2 : teno5NVDDelta cT t 2 = 0) :
-    teno5NVD cT t = (41 * t + 12) / 42 := by
-  rw [teno5NVD_eq_of_deltas h0 h1 h2]
-  ring
-
-/-- Closed-form NVD branch on active stencil set `δ = (1, 1, 1)`. -/
-theorem teno5NVD_eq_of_delta_111 {cT t : ℝ}
-    (h0 : teno5NVDDelta cT t 0 = 1) (h1 : teno5NVDDelta cT t 1 = 1)
-    (h2 : teno5NVDDelta cT t 2 = 1) :
-    teno5NVD cT t = (47 * t + 24) / 60 := by
-  rw [teno5NVD_eq_of_deltas h0 h1 h2]
-  ring
-
-/-- Closed-form NVD branch on active stencil set `δ = (0, 1, 1)`. -/
-theorem teno5NVD_eq_of_delta_011 {cT t : ℝ}
-    (h0 : teno5NVDDelta cT t 0 = 0) (h1 : teno5NVDDelta cT t 1 = 1)
-    (h2 : teno5NVDDelta cT t 2 = 1) :
-    teno5NVD cT t = (6 * t + 4) / 9 := by
-  rw [teno5NVD_eq_of_deltas h0 h1 h2]
-  ring
-
-/-- Closed-form NVD branch on active stencil set `δ = (0, 0, 1)`. -/
-theorem teno5NVD_eq_of_delta_001 {cT t : ℝ}
-    (h0 : teno5NVDDelta cT t 0 = 0) (h1 : teno5NVDDelta cT t 1 = 0)
-    (h2 : teno5NVDDelta cT t 2 = 1) :
-    teno5NVD cT t = (1 / 3 : ℝ) * t + 2 / 3 := by
-  rw [teno5NVD_eq_of_deltas h0 h1 h2]
-  ring
-
-/-- Closed-form NVD branch on active stencil set `δ = (0, 1, 0)`. -/
-theorem teno5NVD_eq_of_delta_010 {cT t : ℝ}
-    (h0 : teno5NVDDelta cT t 0 = 0) (h1 : teno5NVDDelta cT t 1 = 1)
-    (h2 : teno5NVDDelta cT t 2 = 0) :
-    teno5NVD cT t = (5 / 6 : ℝ) * t + 1 / 3 := by
-  rw [teno5NVD_eq_of_deltas h0 h1 h2]
-  ring
-
-/-- Closed-form NVD branch on active stencil set `δ = (1, 0, 1)`. -/
-theorem teno5NVD_eq_of_delta_101 {cT t : ℝ}
-    (h0 : teno5NVDDelta cT t 0 = 1) (h1 : teno5NVDDelta cT t 1 = 0)
-    (h2 : teno5NVDDelta cT t 2 = 1) :
-    teno5NVD cT t = (17 * t + 12) / 24 := by
-  rw [teno5NVD_eq_of_deltas h0 h1 h2]
-  ring
-
-/-- Closed-form NVD branch on empty active stencil set `δ = (0, 0, 0)`. -/
-theorem teno5NVD_eq_of_delta_000 {cT t : ℝ}
-    (h0 : teno5NVDDelta cT t 0 = 0) (h1 : teno5NVDDelta cT t 1 = 0)
-    (h2 : teno5NVDDelta cT t 2 = 0) :
-    teno5NVD cT t = 0 := by
-  rw [teno5NVD_eq_of_deltas h0 h1 h2]
-  ring
-
-/-- `teno5NVD cT t` agrees identically with the normalised reconstructed interface variable of
-`teno5Recon 1 6 cT 0` on the canonical step profile `isolatedDiscontinuityProfile 0 t 1 0`. -/
-theorem teno5NVD_eq_normalisedInterfaceVal (cT t : ℝ) :
-    teno5NVD cT t =
-      normalisedInterfaceVal (isolatedDiscontinuityProfile 0 t 1 0)
-        (teno5Recon 1 6 cT 0 (isolatedDiscontinuityProfile 0 t 1 0) 0) 0 := by
-  set φ : ℤ → ℝ := isolatedDiscontinuityProfile 0 t 1 0
-  have hm2 : φ (-2) = 0 := isolatedDiscontinuityProfile_of_le 0 t 1 (by decide)
-  have hm1 : φ (-1) = 0 := isolatedDiscontinuityProfile_of_le 0 t 1 le_rfl
-  have h0 : φ 0 = t := isolatedDiscontinuityProfile_self 0 t 1 0
-  have h1 : φ 1 = 1 := isolatedDiscontinuityProfile_of_ge 0 t 1 le_rfl
-  have h2 : φ 2 = 1 := isolatedDiscontinuityProfile_of_ge 0 t 1 (by decide)
-  have hst : teno5StencilRecon φ 0 = teno5NVDStencil t := by
-    ext k
-    cases k using forall_fin3
-    · simp [hm2, hm1, h0]
-    · simp [hm1, h0, h1]
-    · simp [h0, h1, h2]; ring
-  have hsm : teno5Smoothness φ 0 = teno5NVDSmoothness t := by
-    ext k
-    cases k using forall_fin3
-    · simp [hm2, hm1, h0]; ring
-    · simp [hm1, h0, h1]; ring
-    · simp [h0, h1, h2]; ring
-  have htau : teno5Tau φ 0 = teno5NVDTau t := by
-    rw [teno5Tau_def, teno5NVDTau_def, hsm, teno5NVDSmoothness_zero, teno5NVDSmoothness_two]
-    have hdiff :
-        (10 / 3 : ℝ) * t ^ 2 - (10 / 3 : ℝ) * (1 - t) ^ 2 = (10 / 3 : ℝ) * (2 * t - 1) := by
-      ring
-    rw [hdiff, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 10 / 3)]
-  have hgam : teno5Gamma 1 6 0 φ 0 = teno5NVDGamma t := by
-    ext k
-    rw [teno5Gamma_def, teno5NVDGamma_def, htau, hsm, add_zero]
-  have hchi : teno5Chi 1 6 0 φ 0 = teno5NVDChi t := by
-    ext k
-    rw [teno5Chi_def, teno5NVDChi_def, hgam]
-  have hdel : teno5Delta cT (teno5Chi 1 6 0 φ 0) = teno5NVDDelta cT t := by
-    ext k
-    rw [teno5NVDDelta_def, hchi]
-  have h0m1 : (0 : ℤ) - 1 = -1 := by omega
-  have h0p1 : (0 : ℤ) + 1 = 1 := by omega
-  rw [normalisedInterfaceVal_def, h0m1, h0p1, hm1, h1, sub_zero, sub_zero, div_one,
-    teno5Recon_def, teno5NVD_def]
-  simp_rw [teno5Weights_def, hdel, hst, div_mul_eq_mul_div, ← Finset.sum_div]
-
-end TENO5NVD
 
 /-! ### 3. Evaluation of TENO5 with Cut-Off $C_T = 10^{-7}$ -/
 
@@ -865,9 +195,9 @@ private lemma teno5Recon_one_two_of_vals {φ : ℤ → ℝ} {t cT : ℝ} (ht0 : 
   have h1_tau : teno5Tau φ 1 = teno5Smoothness φ 1 0 := by
     rw [teno5Tau_def, h1_sm2', sub_zero, abs_of_nonneg (teno5Smoothness_nonneg φ 1 0)]
   have h1_gam0_pos : 0 < teno5Gamma 1 6 (1 / 10 ^ 6) φ 1 0 :=
-    teno5Gamma_pos zero_lt_one 6 (by norm_num) φ 1 0
+    teno5Gamma_pos zero_lt_one 6 (by norm_num) φ 1 0 (Or.inl (by norm_num))
   have h1_gam1_pos : 0 < teno5Gamma 1 6 (1 / 10 ^ 6) φ 1 1 :=
-    teno5Gamma_pos zero_lt_one 6 (by norm_num) φ 1 1
+    teno5Gamma_pos zero_lt_one 6 (by norm_num) φ 1 1 (Or.inl (by norm_num))
   have h1_sm0_ge : (1 / 8 : ℝ) ≤ teno5Smoothness φ 1 0 := by
     rw [h1_sm0]; nlinarith [sq_nonneg (50 * t - 31 : ℝ)]
   have h1_gam2_gt : (125001 : ℝ) ^ 6 ≤ teno5Gamma 1 6 (1 / 10 ^ 6) φ 1 2 := by
@@ -896,7 +226,7 @@ private lemma teno5Recon_one_two_of_vals {φ : ℤ → ℝ} {t cT : ℝ} (ht0 : 
       (lt_of_lt_of_le (by norm_num) hcT0)
   have h1_chi2 : cT ≤ teno5Chi 1 6 (1 / 10 ^ 6) φ 1 2 := by
     have hsum1 : ∑ k : Fin 3, teno5Chi 1 6 (1 / 10 ^ 6) φ 1 k = 1 :=
-      sum_teno5Chi_eq_one zero_lt_one 6 (by norm_num) φ 1
+      sum_teno5Chi_eq_one zero_lt_one 6 (by norm_num) φ 1 (Or.inl (by norm_num))
     rw [Fin.sum_univ_three] at hsum1
     linarith only [hsum1, h1_chi0, h1_chi1, hcT1]
   obtain ⟨_, _, h1_st2⟩ := teno5StencilRecon_eq_of_vals (i := 1) hm1 h0 h1 h2 h3
@@ -915,7 +245,7 @@ private lemma teno5Recon_one_two_of_vals {φ : ℤ → ℝ} {t cT : ℝ} (ht0 : 
   have h2_tau : teno5Tau φ 2 = teno5Smoothness φ 2 0 := by
     rw [teno5Tau_def, h2_sm2', sub_zero, abs_of_nonneg (teno5Smoothness_nonneg φ 2 0)]
   have h2_gam0_pos : 0 < teno5Gamma 1 6 (1 / 10 ^ 6) φ 2 0 :=
-    teno5Gamma_pos zero_lt_one 6 (by norm_num) φ 2 0
+    teno5Gamma_pos zero_lt_one 6 (by norm_num) φ 2 0 (Or.inl (by norm_num))
   have h2_sum_gt : (19201 : ℝ) ^ 6 < ∑ l : Fin 3, teno5Gamma 1 6 (1 / 10 ^ 6) φ 2 l := by
     have h2_gam2_gt : (19201 : ℝ) ^ 6 ≤ teno5Gamma 1 6 (1 / 10 ^ 6) φ 2 2 := by
       rw [teno5Gamma_def, h2_tau, h2_sm2', zero_add]
@@ -928,7 +258,7 @@ private lemma teno5Recon_one_two_of_vals {φ : ℤ → ℝ} {t cT : ℝ} (ht0 : 
       (by positivity) (lt_of_lt_of_le (by norm_num) hcT0)
   have h2_chi2 : cT ≤ teno5Chi 1 6 (1 / 10 ^ 6) φ 2 2 := by
     have hsum2 : ∑ k : Fin 3, teno5Chi 1 6 (1 / 10 ^ 6) φ 2 k = 1 :=
-      sum_teno5Chi_eq_one zero_lt_one 6 (by norm_num) φ 2
+      sum_teno5Chi_eq_one zero_lt_one 6 (by norm_num) φ 2 (Or.inl (by norm_num))
     rw [Fin.sum_univ_three, h2_chi_eq] at hsum2
     linarith only [hsum2, h2_chi0, hcT1]
   obtain ⟨_, h2_st1, h2_st2⟩ := teno5StencilRecon_eq_of_vals (i := 2) h0 h1 h2 h3 h4
@@ -1023,7 +353,7 @@ theorem teno5_ct7_discrete_overshoot_cfl01 :
 $\delta = (1, 1, 0)$ and violates $\tilde{\phi}_{i+1/2} \le \frac{1}{c}\tilde{\phi}_i$
 ($141/350 > 2/5$), whereas $C_T = 10^{-5}$ activates $\delta = (1, 0, 0)$ and satisfies
 $11/50 \le 2/5$. -/
-theorem teno5_ct7_stricter_cfl_than_ct5 :
+theorem teno5_ct7_cfl03_pointwise :
     teno5NVDDelta (1 / 10 ^ 7) (3 / 25) = ![1, 1, 0] ∧
       teno5NVD (1 / 10 ^ 7) (3 / 25) = 141 / 350 ∧
       (1 / (3 / 10 : ℝ)) * (3 / 25) < teno5NVD (1 / 10 ^ 7) (3 / 25) ∧
@@ -1050,6 +380,410 @@ theorem teno5_ct7_stricter_cfl_than_ct5 :
     teno5NVDDelta_eq_triple hd5_0 hd5_1 hd5_2, hnvd5, ?_⟩
   · rw [hnvd7]; norm_num
   · rw [hnvd5]; norm_num
+
+private lemma sum_teno5NVDChi_eq_one {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) 1) :
+    ∑ k : Fin 3, teno5NVDChi t k = 1 := by
+  have hsum_pos : 0 < ∑ l : Fin 3, teno5NVDGamma t l :=
+    Finset.sum_pos (fun l _ ↦ teno5NVDGamma_pos ht l) Finset.univ_nonempty
+  simp_rw [teno5NVDChi_def]
+  rw [← Finset.sum_div, div_self hsum_pos.ne']
+
+private lemma teno5NVDChi_lt_of_sm_lt {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
+    (htau : 0 < teno5NVDTau t) {j k : Fin 3}
+    (hsm : teno5NVDSmoothness t k < teno5NVDSmoothness t j) :
+    teno5NVDChi t j < teno5NVDChi t k := by
+  have hsmk_pos : 0 < teno5NVDSmoothness t k := teno5NVDSmoothness_pos ht0 ht1 k
+  have hsmj_pos : 0 < teno5NVDSmoothness t j := teno5NVDSmoothness_pos ht0 ht1 j
+  have hdiv_lt : teno5NVDTau t / teno5NVDSmoothness t j <
+      teno5NVDTau t / teno5NVDSmoothness t k :=
+    div_lt_div_of_pos_left htau hsmk_pos hsm
+  have hgam_lt : teno5NVDGamma t j < teno5NVDGamma t k := by
+    rw [teno5NVDGamma_def, teno5NVDGamma_def]
+    have hnonneg : 0 ≤ 1 + teno5NVDTau t / teno5NVDSmoothness t j := by
+      linarith [div_nonneg htau.le hsmj_pos.le]
+    exact pow_lt_pow_left₀ (by linarith) hnonneg (by decide)
+  have hsum_pos : 0 < ∑ l : Fin 3, teno5NVDGamma t l :=
+    Finset.sum_pos (fun l _ ↦ teno5NVDGamma_pos ⟨ht0, ht1⟩ l) Finset.univ_nonempty
+  rw [teno5NVDChi_def, teno5NVDChi_def]
+  exact div_lt_div_of_pos_right hgam_lt hsum_pos
+
+private lemma teno5NVDDelta_zero_or_one (cT t : ℝ) (k : Fin 3) :
+    teno5NVDDelta cT t k = 0 ∨ teno5NVDDelta cT t k = 1 := by
+  by_cases h : cT ≤ teno5NVDChi t k
+  · exact Or.inr (teno5NVDDelta_eq_one_iff.mpr h)
+  · exact Or.inl (teno5NVDDelta_eq_zero_iff.mpr (lt_of_not_ge h))
+
+private lemma teno5NVDDelta_mono_one {cT1 cT2 t : ℝ} (hcT : cT1 ≤ cT2) {k : Fin 3}
+    (h : teno5NVDDelta cT2 t k = 1) : teno5NVDDelta cT1 t k = 1 :=
+  teno5NVDDelta_eq_one_iff.mpr (hcT.trans (teno5NVDDelta_eq_one_iff.mp h))
+
+private lemma teno5NVDChi_ge_ct5_on_Icc {t : ℝ} (ht13 : 1 / 3 ≤ t) (ht23 : t ≤ 2 / 3)
+    (k : Fin 3) : 1 / 10 ^ 5 ≤ teno5NVDChi t k := by
+  have htau_le : teno5NVDTau t ≤ 10 / 9 := by
+    rw [teno5NVDTau_def]
+    have habs : |2 * t - 1| ≤ 1 / 3 := abs_le.mpr ⟨by linarith, by linarith⟩
+    linarith
+  have hsm_ge : ∀ l : Fin 3, (1 / 4 : ℝ) ≤ teno5NVDSmoothness t l := by
+    intro l
+    fin_cases l <;> dsimp
+    · nlinarith
+    · nlinarith
+    · nlinarith
+  have hgam_le : ∀ l : Fin 3, teno5NVDGamma t l ≤ (49 / 9 : ℝ) ^ 6 := by
+    intro l
+    rw [teno5NVDGamma_def]
+    have hsm_pos : 0 < teno5NVDSmoothness t l := by linarith [hsm_ge l]
+    have hdiv : teno5NVDTau t / teno5NVDSmoothness t l ≤ 40 / 9 := by
+      rw [div_le_iff₀ hsm_pos]
+      linarith [htau_le, hsm_ge l]
+    have hnn : 0 ≤ teno5NVDTau t / teno5NVDSmoothness t l :=
+      div_nonneg (teno5NVDTau_nonneg t) hsm_pos.le
+    exact pow_le_pow_left₀ (by linarith) (by linarith) 6
+  have hgam_ge : (1 : ℝ) ≤ teno5NVDGamma t k := by
+    rw [teno5NVDGamma_def]
+    have hdiv : 0 ≤ teno5NVDTau t / teno5NVDSmoothness t k :=
+      div_nonneg (teno5NVDTau_nonneg t) (by linarith [hsm_ge k])
+    exact one_le_pow₀ (by linarith)
+  have hsum_pos : 0 < ∑ l : Fin 3, teno5NVDGamma t l :=
+    Finset.sum_pos (fun l _ ↦ teno5NVDGamma_pos ⟨by linarith, by linarith⟩ l) Finset.univ_nonempty
+  have hsum_le : ∑ l : Fin 3, teno5NVDGamma t l ≤ 3 * (49 / 9 : ℝ) ^ 6 := by
+    rw [Fin.sum_univ_three]
+    linarith [hgam_le 0, hgam_le 1, hgam_le 2]
+  rw [teno5NVDChi_def, le_div_iff₀ hsum_pos]
+  have hnum : (1 / 10 ^ 5 : ℝ) * (3 * (49 / 9 : ℝ) ^ 6) ≤ 1 := by norm_num
+  have hmul : (1 / 10 ^ 5 : ℝ) * ∑ l : Fin 3, teno5NVDGamma t l ≤
+      (1 / 10 ^ 5 : ℝ) * (3 * (49 / 9 : ℝ) ^ 6) :=
+    mul_le_mul_of_nonneg_left hsum_le (by norm_num)
+  linarith
+
+private lemma teno5NVDChi_left_order {t : ℝ} (ht0 : 0 < t) (ht13 : t < 1 / 3) :
+    teno5NVDChi t 2 < teno5NVDChi t 1 ∧ teno5NVDChi t 1 < teno5NVDChi t 0 ∧
+      (1 / 3 : ℝ) < teno5NVDChi t 0 := by
+  have ht1 : t < 1 := by linarith
+  have htau : 0 < teno5NVDTau t := by
+    rw [teno5NVDTau_def, abs_of_neg (by linarith)]
+    linarith
+  have h12 : teno5NVDChi t 2 < teno5NVDChi t 1 := by
+    refine teno5NVDChi_lt_of_sm_lt ht0 ht1 htau ?_
+    rw [teno5NVDSmoothness_one, teno5NVDSmoothness_two]
+    have hdiff : (10 / 3 : ℝ) * (1 - t) ^ 2 - ((13 / 12 : ℝ) * (1 - 2 * t) ^ 2 + 1 / 4) =
+        (2 / 3 - t) * (t + 3) := by ring
+    have hpos : 0 < (2 / 3 - t) * (t + 3) := mul_pos (by linarith) (by linarith)
+    linarith
+  have h01 : teno5NVDChi t 1 < teno5NVDChi t 0 := by
+    refine teno5NVDChi_lt_of_sm_lt ht0 ht1 htau ?_
+    rw [teno5NVDSmoothness_zero, teno5NVDSmoothness_one]
+    have hdiff : (13 / 12 : ℝ) * (1 - 2 * t) ^ 2 + 1 / 4 - (10 / 3 : ℝ) * t ^ 2 =
+        (1 - 3 * t) * (4 - t) / 3 := by ring
+    have hpos : 0 < (1 - 3 * t) * (4 - t) / 3 :=
+      div_pos (mul_pos (by linarith) (by linarith)) (by norm_num)
+    linarith
+  have hsum : teno5NVDChi t 0 + teno5NVDChi t 1 + teno5NVDChi t 2 = 1 := by
+    have h := sum_teno5NVDChi_eq_one ⟨ht0, ht1⟩
+    rwa [Fin.sum_univ_three] at h
+  exact ⟨h12, h01, by linarith⟩
+
+private lemma teno5NVDChi_right_order {t : ℝ} (ht23 : 2 / 3 < t) (ht1 : t < 1) :
+    teno5NVDChi t 0 < teno5NVDChi t 1 ∧ teno5NVDChi t 1 < teno5NVDChi t 2 ∧
+      (1 / 3 : ℝ) < teno5NVDChi t 2 := by
+  have ht0 : 0 < t := by linarith
+  have htau : 0 < teno5NVDTau t := by
+    rw [teno5NVDTau_def, abs_of_pos (by linarith)]
+    linarith
+  have h01 : teno5NVDChi t 0 < teno5NVDChi t 1 := by
+    refine teno5NVDChi_lt_of_sm_lt ht0 ht1 htau ?_
+    rw [teno5NVDSmoothness_one, teno5NVDSmoothness_zero]
+    have hdiff : (10 / 3 : ℝ) * t ^ 2 - ((13 / 12 : ℝ) * (1 - 2 * t) ^ 2 + 1 / 4) =
+        (3 * t - 1) * (4 - t) / 3 := by ring
+    have hpos : 0 < (3 * t - 1) * (4 - t) / 3 :=
+      div_pos (mul_pos (by linarith) (by linarith)) (by norm_num)
+    linarith
+  have h12 : teno5NVDChi t 1 < teno5NVDChi t 2 := by
+    refine teno5NVDChi_lt_of_sm_lt ht0 ht1 htau ?_
+    rw [teno5NVDSmoothness_two, teno5NVDSmoothness_one]
+    have hdiff : (13 / 12 : ℝ) * (1 - 2 * t) ^ 2 + 1 / 4 - (10 / 3 : ℝ) * (1 - t) ^ 2 =
+        (t - 2 / 3) * (t + 3) := by ring
+    have hpos : 0 < (t - 2 / 3) * (t + 3) := mul_pos (by linarith) (by linarith)
+    linarith
+  have hsum : teno5NVDChi t 0 + teno5NVDChi t 1 + teno5NVDChi t 2 = 1 := by
+    have h := sum_teno5NVDChi_eq_one ⟨ht0, ht1⟩
+    rwa [Fin.sum_univ_three] at h
+  exact ⟨h01, h12, by linarith⟩
+
+/-- Global NVD comparison between $C_T = 10^{-5}$ and $C_T = 10^{-7}$: for every $t \in (0, 1)$,
+$\mathrm{teno5NVD}(10^{-5}, t) \le \mathrm{teno5NVD}(10^{-7}, t)$. -/
+theorem teno5NVD_ct5_le_ct7 {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) 1) :
+    teno5NVD (1 / 10 ^ 5) t ≤ teno5NVD (1 / 10 ^ 7) t := by
+  have hle_cT : (1 / 10 ^ 7 : ℝ) ≤ 1 / 10 ^ 5 := by norm_num
+  by_cases h13 : t < 1 / 3
+  · obtain ⟨h21, _, h0_gt⟩ := teno5NVDChi_left_order ht.1 h13
+    have hd5_0 : teno5NVDDelta (1 / 10 ^ 5) t 0 = 1 :=
+      teno5NVDDelta_eq_one_iff.mpr (by linarith)
+    have hd7_0 : teno5NVDDelta (1 / 10 ^ 7) t 0 = 1 :=
+      teno5NVDDelta_mono_one hle_cT hd5_0
+    have h7_le : ∀ {cT : ℝ}, teno5NVDDelta cT t 2 = 1 → teno5NVDDelta cT t 1 = 1 := fun h2 ↦
+      teno5NVDDelta_eq_one_iff.mpr ((teno5NVDDelta_eq_one_iff.mp h2).trans h21.le)
+    rcases teno5NVDDelta_zero_or_one (1 / 10 ^ 5) t 1 with hd5_1 | hd5_1 <;>
+      rcases teno5NVDDelta_zero_or_one (1 / 10 ^ 5) t 2 with hd5_2 | hd5_2 <;>
+      rcases teno5NVDDelta_zero_or_one (1 / 10 ^ 7) t 1 with hd7_1 | hd7_1 <;>
+      rcases teno5NVDDelta_zero_or_one (1 / 10 ^ 7) t 2 with hd7_2 | hd7_2
+    · rw [teno5NVD_eq_of_delta_100 hd5_0 hd5_1 hd5_2,
+        teno5NVD_eq_of_delta_100 hd7_0 hd7_1 hd7_2]
+    · exact absurd (h7_le hd7_2) (by rw [hd7_1]; norm_num)
+    · rw [teno5NVD_eq_of_delta_100 hd5_0 hd5_1 hd5_2,
+        teno5NVD_eq_of_delta_110 hd7_0 hd7_1 hd7_2]; linarith
+    · rw [teno5NVD_eq_of_delta_100 hd5_0 hd5_1 hd5_2,
+        teno5NVD_eq_of_delta_111 hd7_0 hd7_1 hd7_2]; linarith
+    · exact absurd (h7_le hd5_2) (by rw [hd5_1]; norm_num)
+    · exact absurd (h7_le hd5_2) (by rw [hd5_1]; norm_num)
+    · exact absurd (h7_le hd5_2) (by rw [hd5_1]; norm_num)
+    · exact absurd (h7_le hd5_2) (by rw [hd5_1]; norm_num)
+    · exact absurd (teno5NVDDelta_mono_one hle_cT hd5_1) (by rw [hd7_1]; norm_num)
+    · exact absurd (teno5NVDDelta_mono_one hle_cT hd5_1) (by rw [hd7_1]; norm_num)
+    · rw [teno5NVD_eq_of_delta_110 hd5_0 hd5_1 hd5_2,
+        teno5NVD_eq_of_delta_110 hd7_0 hd7_1 hd7_2]
+    · rw [teno5NVD_eq_of_delta_110 hd5_0 hd5_1 hd5_2,
+        teno5NVD_eq_of_delta_111 hd7_0 hd7_1 hd7_2]; linarith
+    · exact absurd (teno5NVDDelta_mono_one hle_cT hd5_1) (by rw [hd7_1]; norm_num)
+    · exact absurd (teno5NVDDelta_mono_one hle_cT hd5_1) (by rw [hd7_1]; norm_num)
+    · exact absurd (teno5NVDDelta_mono_one hle_cT hd5_2) (by rw [hd7_2]; norm_num)
+    · rw [teno5NVD_eq_of_delta_111 hd5_0 hd5_1 hd5_2,
+        teno5NVD_eq_of_delta_111 hd7_0 hd7_1 hd7_2]
+  · push Not at h13
+    by_cases h23 : t ≤ 2 / 3
+    · have hd5 : ∀ k, teno5NVDDelta (1 / 10 ^ 5) t k = 1 := fun k ↦
+        teno5NVDDelta_eq_one_iff.mpr (teno5NVDChi_ge_ct5_on_Icc h13 h23 k)
+      have hd7 : ∀ k, teno5NVDDelta (1 / 10 ^ 7) t k = 1 := fun k ↦
+        teno5NVDDelta_mono_one hle_cT (hd5 k)
+      rw [teno5NVD_eq_of_delta_111 (hd5 0) (hd5 1) (hd5 2),
+        teno5NVD_eq_of_delta_111 (hd7 0) (hd7 1) (hd7 2)]
+    · push Not at h23
+      obtain ⟨h01, _, h2_gt⟩ := teno5NVDChi_right_order h23 ht.2
+      have hd5_2 : teno5NVDDelta (1 / 10 ^ 5) t 2 = 1 :=
+        teno5NVDDelta_eq_one_iff.mpr (by linarith)
+      have hd7_2 : teno5NVDDelta (1 / 10 ^ 7) t 2 = 1 :=
+        teno5NVDDelta_mono_one hle_cT hd5_2
+      have h0_le : ∀ {cT : ℝ}, teno5NVDDelta cT t 0 = 1 → teno5NVDDelta cT t 1 = 1 := fun h0 ↦
+        teno5NVDDelta_eq_one_iff.mpr ((teno5NVDDelta_eq_one_iff.mp h0).trans h01.le)
+      rcases teno5NVDDelta_zero_or_one (1 / 10 ^ 5) t 0 with hd5_0 | hd5_0 <;>
+        rcases teno5NVDDelta_zero_or_one (1 / 10 ^ 5) t 1 with hd5_1 | hd5_1 <;>
+        rcases teno5NVDDelta_zero_or_one (1 / 10 ^ 7) t 0 with hd7_0 | hd7_0 <;>
+        rcases teno5NVDDelta_zero_or_one (1 / 10 ^ 7) t 1 with hd7_1 | hd7_1
+      · rw [teno5NVD_eq_of_delta_001 hd5_0 hd5_1 hd5_2,
+          teno5NVD_eq_of_delta_001 hd7_0 hd7_1 hd7_2]
+      · rw [teno5NVD_eq_of_delta_001 hd5_0 hd5_1 hd5_2,
+          teno5NVD_eq_of_delta_011 hd7_0 hd7_1 hd7_2]; linarith
+      · exact absurd (h0_le hd7_0) (by rw [hd7_1]; norm_num)
+      · rw [teno5NVD_eq_of_delta_001 hd5_0 hd5_1 hd5_2,
+          teno5NVD_eq_of_delta_111 hd7_0 hd7_1 hd7_2]; linarith
+      · exact absurd (teno5NVDDelta_mono_one hle_cT hd5_1) (by rw [hd7_1]; norm_num)
+      · rw [teno5NVD_eq_of_delta_011 hd5_0 hd5_1 hd5_2,
+          teno5NVD_eq_of_delta_011 hd7_0 hd7_1 hd7_2]
+      · exact absurd (teno5NVDDelta_mono_one hle_cT hd5_1) (by rw [hd7_1]; norm_num)
+      · rw [teno5NVD_eq_of_delta_011 hd5_0 hd5_1 hd5_2,
+          teno5NVD_eq_of_delta_111 hd7_0 hd7_1 hd7_2]; linarith
+      · exact absurd (h0_le hd5_0) (by rw [hd5_1]; norm_num)
+      · exact absurd (h0_le hd5_0) (by rw [hd5_1]; norm_num)
+      · exact absurd (h0_le hd5_0) (by rw [hd5_1]; norm_num)
+      · exact absurd (h0_le hd5_0) (by rw [hd5_1]; norm_num)
+      · exact absurd (teno5NVDDelta_mono_one hle_cT hd5_0) (by rw [hd7_0]; norm_num)
+      · exact absurd (teno5NVDDelta_mono_one hle_cT hd5_0) (by rw [hd7_0]; norm_num)
+      · exact absurd (teno5NVDDelta_mono_one hle_cT hd5_1) (by rw [hd7_1]; norm_num)
+      · rw [teno5NVD_eq_of_delta_111 hd5_0 hd5_1 hd5_2,
+          teno5NVD_eq_of_delta_111 hd7_0 hd7_1 hd7_2]
+
+private lemma teno5NVDGamma_zero_eq {t : ℝ} (ht0 : 0 < t) (ht2 : t ≤ 1 / 2) :
+    teno5NVDGamma t 0 = ((1 - t) / t) ^ 12 := by
+  have htau : teno5NVDTau t = (10 / 3 : ℝ) * (1 - 2 * t) := by
+    rw [teno5NVDTau_def, abs_of_nonpos (by linarith)]
+    ring
+  rw [teno5NVDGamma_def, htau, teno5NVDSmoothness_zero]
+  have hid : 1 + (10 / 3 : ℝ) * (1 - 2 * t) / ((10 / 3 : ℝ) * t ^ 2) =
+      ((1 - t) / t) ^ 2 := by
+    field_simp [ht0.ne']
+    ring
+  rw [hid, ← pow_mul]
+
+private lemma teno5NVDChi_one_lt_ct5 {t : ℝ} (ht0 : 0 < t) (ht : t < 4 / 33) :
+    teno5NVDChi t 1 < 1 / 10 ^ 5 := by
+  have hgam0 : (29 / 4 : ℝ) ^ 12 < teno5NVDGamma t 0 := by
+    rw [teno5NVDGamma_zero_eq ht0 (by linarith)]
+    have hfrac : (29 / 4 : ℝ) < (1 - t) / t := by
+      rw [lt_div_iff₀ ht0]; linarith
+    exact pow_lt_pow_left₀ hfrac (by norm_num) (by decide)
+  have hgam1 : teno5NVDGamma t 1 < 6 ^ 6 := by
+    rw [teno5NVDGamma_def, teno5NVDTau_def, abs_of_neg (by linarith), teno5NVDSmoothness_one]
+    have hsm1 : (79 / 108 : ℝ) < (13 / 12 : ℝ) * (1 - 2 * t) ^ 2 + 1 / 4 := by
+      have hsq : (2 / 3 : ℝ) ^ 2 < (1 - 2 * t) ^ 2 :=
+        pow_lt_pow_left₀ (by linarith) (by norm_num) (by decide)
+      linarith
+    have htau : (10 / 3 : ℝ) * -(2 * t - 1) < 10 / 3 := by linarith
+    have hdiv : (10 / 3 : ℝ) * -(2 * t - 1) /
+        ((13 / 12 : ℝ) * (1 - 2 * t) ^ 2 + 1 / 4) < 5 := by
+      rw [div_lt_iff₀ (by linarith)]
+      linarith
+    have hnum_nn : 0 ≤ (10 / 3 : ℝ) * -(2 * t - 1) := by linarith
+    have hden_pos : 0 < (13 / 12 : ℝ) * (1 - 2 * t) ^ 2 + 1 / 4 := by positivity
+    have hbase_nn : 0 ≤ 1 + (10 / 3 : ℝ) * -(2 * t - 1) /
+        ((13 / 12 : ℝ) * (1 - 2 * t) ^ 2 + 1 / 4) := by
+      linarith [div_nonneg hnum_nn hden_pos.le]
+    exact pow_lt_pow_left₀ (by linarith) hbase_nn (by decide)
+  have hsum : (29 / 4 : ℝ) ^ 12 < ∑ l : Fin 3, teno5NVDGamma t l := by
+    rw [Fin.sum_univ_three]
+    linarith [teno5NVDGamma_pos ⟨ht0, by linarith⟩ 1, teno5NVDGamma_pos ⟨ht0, by linarith⟩ 2]
+  have hsum_pos : 0 < ∑ l : Fin 3, teno5NVDGamma t l := by
+    linarith [show (0 : ℝ) < (29 / 4 : ℝ) ^ 12 by positivity]
+  rw [teno5NVDChi_def]
+  have hdiv : teno5NVDGamma t 1 / ∑ l : Fin 3, teno5NVDGamma t l <
+      (6 ^ 6 : ℝ) / (29 / 4 : ℝ) ^ 12 := by
+    have h1 : teno5NVDGamma t 1 / ∑ l : Fin 3, teno5NVDGamma t l <
+        (6 ^ 6 : ℝ) / ∑ l : Fin 3, teno5NVDGamma t l :=
+      div_lt_div_of_pos_right hgam1 hsum_pos
+    have h2 : (6 ^ 6 : ℝ) / ∑ l : Fin 3, teno5NVDGamma t l <
+        (6 ^ 6 : ℝ) / (29 / 4 : ℝ) ^ 12 :=
+      div_lt_div_of_pos_left (by positivity) (by positivity) hsum
+    exact h1.trans h2
+  exact hdiv.trans (by norm_num)
+
+private lemma teno5NVDChi_two_lt_ct5 {t : ℝ} (ht0 : 0 < t) (ht : t < 8 / 51) :
+    teno5NVDChi t 2 < 1 / 10 ^ 5 := by
+  have hgam0 : (43 / 8 : ℝ) ^ 12 < teno5NVDGamma t 0 := by
+    rw [teno5NVDGamma_zero_eq ht0 (by linarith)]
+    have hfrac : (43 / 8 : ℝ) < (1 - t) / t := by
+      rw [lt_div_iff₀ ht0]; linarith
+    exact pow_lt_pow_left₀ hfrac (by norm_num) (by decide)
+  have hgam2 : teno5NVDGamma t 2 < 3 ^ 6 := by
+    rw [teno5NVDGamma_def, teno5NVDTau_def, abs_of_neg (by linarith), teno5NVDSmoothness_two]
+    have hsm2 : (10 / 3 : ℝ) * (43 / 51) ^ 2 < (10 / 3 : ℝ) * (1 - t) ^ 2 := by
+      have hsq : (43 / 51 : ℝ) ^ 2 < (1 - t) ^ 2 :=
+        pow_lt_pow_left₀ (by linarith) (by norm_num) (by decide)
+      linarith
+    have htau : (10 / 3 : ℝ) * -(2 * t - 1) < 10 / 3 := by linarith
+    have hdiv : (10 / 3 : ℝ) * -(2 * t - 1) / ((10 / 3 : ℝ) * (1 - t) ^ 2) < 2 := by
+      rw [div_lt_iff₀ (by linarith)]
+      linarith
+    have hnum_nn : 0 ≤ (10 / 3 : ℝ) * -(2 * t - 1) := by linarith
+    have hden_pos : 0 < (10 / 3 : ℝ) * (1 - t) ^ 2 := by positivity
+    have hbase_nn : 0 ≤ 1 + (10 / 3 : ℝ) * -(2 * t - 1) / ((10 / 3 : ℝ) * (1 - t) ^ 2) := by
+      linarith [div_nonneg hnum_nn hden_pos.le]
+    exact pow_lt_pow_left₀ (by linarith) hbase_nn (by decide)
+  have hsum : (43 / 8 : ℝ) ^ 12 < ∑ l : Fin 3, teno5NVDGamma t l := by
+    rw [Fin.sum_univ_three]
+    linarith [teno5NVDGamma_pos ⟨ht0, by linarith⟩ 1, teno5NVDGamma_pos ⟨ht0, by linarith⟩ 2]
+  have hsum_pos : 0 < ∑ l : Fin 3, teno5NVDGamma t l := by
+    linarith [show (0 : ℝ) < (43 / 8 : ℝ) ^ 12 by positivity]
+  rw [teno5NVDChi_def]
+  have hdiv : teno5NVDGamma t 2 / ∑ l : Fin 3, teno5NVDGamma t l <
+      (3 ^ 6 : ℝ) / (43 / 8 : ℝ) ^ 12 := by
+    have h1 : teno5NVDGamma t 2 / ∑ l : Fin 3, teno5NVDGamma t l <
+        (3 ^ 6 : ℝ) / ∑ l : Fin 3, teno5NVDGamma t l :=
+      div_lt_div_of_pos_right hgam2 hsum_pos
+    have h2 : (3 ^ 6 : ℝ) / ∑ l : Fin 3, teno5NVDGamma t l <
+        (3 ^ 6 : ℝ) / (43 / 8 : ℝ) ^ 12 :=
+      div_lt_div_of_pos_left (by positivity) (by positivity) hsum
+    exact h1.trans h2
+  exact hdiv.trans (by norm_num)
+
+/-- For every $t \in (0, 1)$, TENO5 with cut-off $C_T = 10^{-5}$ satisfies the CFL $c = 3/10$
+NVD bound $\mathrm{teno5NVD}(10^{-5}, t) \le \frac{10}{3} t$. -/
+theorem teno5NVD_ct5_cfl03 {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) 1) :
+    teno5NVD (1 / 10 ^ 5) t ≤ (1 / (3 / 10 : ℝ)) * t := by
+  have hslope : (1 / (3 / 10 : ℝ)) * t = (10 / 3 : ℝ) * t := by ring
+  rw [hslope]
+  by_cases h13 : t < 1 / 3
+  · obtain ⟨h21, _, h0_gt⟩ := teno5NVDChi_left_order ht.1 h13
+    have hd0 : teno5NVDDelta (1 / 10 ^ 5) t 0 = 1 :=
+      teno5NVDDelta_eq_one_iff.mpr (by linarith)
+    by_cases h433 : t < 4 / 33
+    · have hd1 : teno5NVDDelta (1 / 10 ^ 5) t 1 = 0 :=
+        teno5NVDDelta_eq_zero_iff.mpr (teno5NVDChi_one_lt_ct5 ht.1 h433)
+      have hd2 : teno5NVDDelta (1 / 10 ^ 5) t 2 = 0 :=
+        teno5NVDDelta_eq_zero_iff.mpr (h21.trans (teno5NVDChi_one_lt_ct5 ht.1 h433))
+      rw [teno5NVD_eq_of_delta_100 hd0 hd1 hd2]
+      linarith [ht.1]
+    · push Not at h433
+      by_cases h851 : t < 8 / 51
+      · have hd2 : teno5NVDDelta (1 / 10 ^ 5) t 2 = 0 :=
+          teno5NVDDelta_eq_zero_iff.mpr (teno5NVDChi_two_lt_ct5 ht.1 h851)
+        rcases teno5NVDDelta_zero_or_one (1 / 10 ^ 5) t 1 with hd1 | hd1
+        · rw [teno5NVD_eq_of_delta_100 hd0 hd1 hd2]; linarith [ht.1]
+        · rw [teno5NVD_eq_of_delta_110 hd0 hd1 hd2]; linarith
+      · push Not at h851
+        have h2_imp : teno5NVDDelta (1 / 10 ^ 5) t 2 = 1 →
+            teno5NVDDelta (1 / 10 ^ 5) t 1 = 1 := fun h2 ↦
+          teno5NVDDelta_eq_one_iff.mpr ((teno5NVDDelta_eq_one_iff.mp h2).trans h21.le)
+        rcases teno5NVDDelta_zero_or_one (1 / 10 ^ 5) t 1 with hd1 | hd1 <;>
+          rcases teno5NVDDelta_zero_or_one (1 / 10 ^ 5) t 2 with hd2 | hd2
+        · rw [teno5NVD_eq_of_delta_100 hd0 hd1 hd2]; linarith [ht.1]
+        · exact absurd (h2_imp hd2) (by rw [hd1]; norm_num)
+        · rw [teno5NVD_eq_of_delta_110 hd0 hd1 hd2]; linarith
+        · rw [teno5NVD_eq_of_delta_111 hd0 hd1 hd2]; linarith
+  · push Not at h13
+    have hst_le : ∀ k : Fin 3, teno5NVDStencil t k ≤ (10 / 3 : ℝ) * t := by
+      intro k
+      fin_cases k <;> dsimp
+      · linarith [ht.1]
+      · linarith
+      · linarith
+    have hterm : ∀ k : Fin 3,
+        teno5IdealWeights k * teno5NVDDelta (1 / 10 ^ 5) t k * teno5NVDStencil t k ≤
+          teno5IdealWeights k * teno5NVDDelta (1 / 10 ^ 5) t k * ((10 / 3 : ℝ) * t) := by
+      intro k
+      have hw : 0 ≤ teno5IdealWeights k * teno5NVDDelta (1 / 10 ^ 5) t k :=
+        mul_nonneg (teno5IdealWeights_nonneg k) (teno5Delta_nonneg _ _ k)
+      exact mul_le_mul_of_nonneg_left (hst_le k) hw
+    have hsum_le :
+        ∑ k : Fin 3, teno5IdealWeights k * teno5NVDDelta (1 / 10 ^ 5) t k * teno5NVDStencil t k ≤
+          (10 / 3 : ℝ) * t *
+            ∑ k : Fin 3, teno5IdealWeights k * teno5NVDDelta (1 / 10 ^ 5) t k := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_le_sum fun k _ ↦ ?_
+      rw [mul_comm ((10 / 3 : ℝ) * t)]
+      exact hterm k
+    have hactive : ∃ k : Fin 3, teno5NVDDelta (1 / 10 ^ 5) t k = 1 := by
+      by_contra hnone
+      push Not at hnone
+      have hlt : ∀ k : Fin 3, teno5NVDChi t k < 1 / 10 ^ 5 := by
+        intro k
+        rcases teno5NVDDelta_zero_or_one (1 / 10 ^ 5) t k with hk0 | hk1
+        · exact teno5NVDDelta_eq_zero_iff.mp hk0
+        · exact absurd hk1 (hnone k)
+      have hsum := sum_teno5NVDChi_eq_one ht
+      rw [Fin.sum_univ_three] at hsum
+      linarith [hlt 0, hlt 1, hlt 2]
+    rcases hactive with ⟨k₀, hk₀⟩
+    have hden_pos : 0 < ∑ k : Fin 3, teno5IdealWeights k * teno5NVDDelta (1 / 10 ^ 5) t k := by
+      have hk_pos : 0 < teno5IdealWeights k₀ * teno5NVDDelta (1 / 10 ^ 5) t k₀ := by
+        rw [hk₀, mul_one]
+        exact teno5IdealWeights_pos k₀
+      exact lt_of_lt_of_le hk_pos (Finset.single_le_sum
+        (fun k _ ↦ mul_nonneg (teno5IdealWeights_nonneg k) (teno5Delta_nonneg _ _ k))
+        (Finset.mem_univ k₀))
+    rw [teno5NVD_def, div_le_iff₀ hden_pos]
+    exact hsum_le
+
+/-- Global CFL comparison between $C_T = 10^{-7}$ and $C_T = 10^{-5}$:
+1. For every Courant number `0 < c`, if TENO5 with $C_T = 10^{-7}$ satisfies the NVD CFL bound
+   `teno5NVD (1 / 10 ^ 7) t ≤ (1 / c) * t` globally on `(0, 1)`, then TENO5 with $C_T = 10^{-5}$
+   also satisfies `teno5NVD (1 / 10 ^ 5) t ≤ (1 / c) * t` globally on `(0, 1)` (and `c < 3 / 10`);
+2. At `c = 3 / 10`, TENO5 with $C_T = 10^{-5}$ satisfies `teno5NVD (1 / 10 ^ 5) t ≤ (1 / c) * t`
+   globally on `(0, 1)`, whereas TENO5 with $C_T = 10^{-7}$ violates it at `t = 3 / 25`. -/
+theorem teno5_ct7_stricter_cfl_than_ct5 :
+    (∀ c : ℝ, 0 < c →
+        (∀ t ∈ Set.Ioo (0 : ℝ) 1, teno5NVD (1 / 10 ^ 7) t ≤ (1 / c) * t) →
+        (∀ t ∈ Set.Ioo (0 : ℝ) 1, teno5NVD (1 / 10 ^ 5) t ≤ (1 / c) * t) ∧ c < 3 / 10) ∧
+      ((∀ t ∈ Set.Ioo (0 : ℝ) 1, teno5NVD (1 / 10 ^ 5) t ≤ (1 / (3 / 10 : ℝ)) * t) ∧
+        (1 / (3 / 10 : ℝ)) * (3 / 25) < teno5NVD (1 / 10 ^ 7) (3 / 25)) := by
+  refine ⟨fun c hc h7 ↦ ⟨fun t ht ↦ (teno5NVD_ct5_le_ct7 ht).trans (h7 t ht), ?_⟩,
+    ⟨fun _ ht ↦ teno5NVD_ct5_cfl03 ht, teno5_ct7_cfl03_pointwise.2.2.1⟩⟩
+  have hpt : teno5NVD (1 / 10 ^ 7) (3 / 25) ≤ (1 / c) * (3 / 25) :=
+    h7 (3 / 25) ⟨by norm_num, by norm_num⟩
+  have hgt : (1 / (3 / 10 : ℝ)) * (3 / 25) < (1 / c) * (3 / 25) :=
+    lt_of_lt_of_le teno5_ct7_cfl03_pointwise.2.2.1 hpt
+  have hinv : (1 / (3 / 10 : ℝ)) < 1 / c := by linarith
+  have hmul : (1 / (3 / 10 : ℝ)) * c < (1 / c) * c := mul_lt_mul_of_pos_right hinv hc
+  rw [one_div_mul_cancel hc.ne'] at hmul
+  linarith
 
 end TENO5Cutoff1e7
 
@@ -1209,9 +943,9 @@ theorem teno5NVDChi_zero_lt {t : ℝ} (ht : t ∈ Set.Ioo (36 / 47 : ℝ) 1) :
   have ht0 : 0 < t := by linarith [ht.1]
   have ht1 : t < 1 := ht.2
   have h1t : 0 < 1 - t := sub_pos.mpr ht1
-  have hgam0_pos : 0 < teno5NVDGamma t 0 := teno5NVDGamma_pos t 0
-  have hgam1_pos : 0 < teno5NVDGamma t 1 := teno5NVDGamma_pos t 1
-  have hgam2_pos : 0 < teno5NVDGamma t 2 := teno5NVDGamma_pos t 2
+  have hgam0_pos : 0 < teno5NVDGamma t 0 := teno5NVDGamma_pos ⟨ht0, ht1⟩ 0
+  have hgam1_pos : 0 < teno5NVDGamma t 1 := teno5NVDGamma_pos ⟨ht0, ht1⟩ 1
+  have hgam2_pos : 0 < teno5NVDGamma t 2 := teno5NVDGamma_pos ⟨ht0, ht1⟩ 2
   have hsum_gt : teno5NVDGamma t 2 < ∑ l : Fin 3, teno5NVDGamma t l := by
     rw [Fin.sum_univ_three]
     linarith
@@ -1272,9 +1006,9 @@ theorem teno5NVDChi_one_lt {t : ℝ} (ht : t ∈ Set.Ioo (5 / 6 : ℝ) 1) :
   have ht0 : 0 < t := by linarith [ht.1]
   have ht1 : t < 1 := ht.2
   have h1t : 0 < 1 - t := sub_pos.mpr ht1
-  have hgam0_pos : 0 < teno5NVDGamma t 0 := teno5NVDGamma_pos t 0
-  have hgam1_pos : 0 < teno5NVDGamma t 1 := teno5NVDGamma_pos t 1
-  have hgam2_pos : 0 < teno5NVDGamma t 2 := teno5NVDGamma_pos t 2
+  have hgam0_pos : 0 < teno5NVDGamma t 0 := teno5NVDGamma_pos ⟨ht0, ht1⟩ 0
+  have hgam1_pos : 0 < teno5NVDGamma t 1 := teno5NVDGamma_pos ⟨ht0, ht1⟩ 1
+  have hgam2_pos : 0 < teno5NVDGamma t 2 := teno5NVDGamma_pos ⟨ht0, ht1⟩ 2
   have hsum_gt : teno5NVDGamma t 2 < ∑ l : Fin 3, teno5NVDGamma t l := by
     rw [Fin.sum_univ_three]
     linarith
@@ -1329,8 +1063,8 @@ theorem teno5NVDChi_one_lt {t : ℝ} (ht : t ∈ Set.Ioo (5 / 6 : ℝ) 1) :
     exact pow_lt_pow_left₀ hratio_lt hdiv_nonneg (by decide)
   exact ⟨lt_trans hchi_lt_div hpow_lt, by norm_num⟩
 
-private lemma teno5NVD_le_one_of_active_le {cT t : ℝ}
-    (h0 : teno5NVDDelta cT t 0 = 1 → teno5NVDStencil t 0 ≤ 1)
+private lemma teno5NVD_le_one_of_active_le {cT t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) 1)
+    (hcT1 : cT ≤ 1 / 3) (h0 : teno5NVDDelta cT t 0 = 1 → teno5NVDStencil t 0 ≤ 1)
     (h1 : teno5NVDDelta cT t 1 = 1 → teno5NVDStencil t 1 ≤ 1)
     (h2 : teno5NVDDelta cT t 2 = 1 → teno5NVDStencil t 2 ≤ 1) :
     teno5NVD cT t ≤ 1 := by
@@ -1350,52 +1084,52 @@ private lemma teno5NVD_le_one_of_active_le {cT t : ℝ}
           ≤ teno5IdealWeights k * teno5NVDDelta cT t k * 1 := mul_le_mul_of_nonneg_left hst hw
         _ = teno5IdealWeights k * teno5NVDDelta cT t k := mul_one _
     · have hk0 : teno5NVDDelta cT t k = 0 := by
-        rw [teno5NVDDelta_def, teno5Delta_def, tenoCutoff_def] at hk_ne ⊢
-        split_ifs at hk_ne ⊢ with hlt
-        · rfl
-        · exact absurd rfl hk_ne
+        rcases teno5NVDDelta_zero_or_one cT t k with hk0 | hk1
+        · exact hk0
+        · exact absurd hk1 hk_ne
       simp [hk0]
   have hsum_le :
       ∑ k : Fin 3, teno5IdealWeights k * teno5NVDDelta cT t k * teno5NVDStencil t k ≤
         ∑ k : Fin 3, teno5IdealWeights k * teno5NVDDelta cT t k :=
     Finset.sum_le_sum fun k _ ↦ hterm k
-  have hden_nonneg : 0 ≤ ∑ k : Fin 3, teno5IdealWeights k * teno5NVDDelta cT t k :=
-    Finset.sum_nonneg fun k _ ↦ mul_nonneg (teno5IdealWeights_nonneg k) (teno5Delta_nonneg _ _ k)
+  have hactive : ∃ k : Fin 3, teno5NVDDelta cT t k = 1 := by
+    by_contra hnone
+    push Not at hnone
+    have hlt : ∀ k : Fin 3, teno5NVDChi t k < cT := by
+      intro k
+      rcases teno5NVDDelta_zero_or_one cT t k with hk0 | hk1
+      · exact teno5NVDDelta_eq_zero_iff.mp hk0
+      · exact absurd hk1 (hnone k)
+    have hsum := sum_teno5NVDChi_eq_one ht
+    rw [Fin.sum_univ_three] at hsum
+    linarith [hlt 0, hlt 1, hlt 2]
+  rcases hactive with ⟨k₀, hk₀⟩
+  have hden_pos : 0 < ∑ k : Fin 3, teno5IdealWeights k * teno5NVDDelta cT t k := by
+    have hk_pos : 0 < teno5IdealWeights k₀ * teno5NVDDelta cT t k₀ := by
+      rw [hk₀, mul_one]
+      exact teno5IdealWeights_pos k₀
+    exact lt_of_lt_of_le hk_pos (Finset.single_le_sum
+      (fun k _ ↦ mul_nonneg (teno5IdealWeights_nonneg k) (teno5Delta_nonneg _ _ k))
+      (Finset.mem_univ k₀))
   rw [teno5NVD_def]
-  rcases eq_or_lt_of_le hden_nonneg with hden0 | hden_pos
-  · rw [← hden0, div_zero]
-    norm_num
-  · exact (div_le_one hden_pos).mpr hsum_le
+  exact (div_le_one hden_pos).mpr hsum_le
 
 private lemma teno5NVDChi_lt_of_smoothness_lt {t : ℝ} (ht0 : 1 / 2 < t) (ht1 : t < 1)
     {j k : Fin 3} (hsm : teno5NVDSmoothness t k < teno5NVDSmoothness t j) :
     teno5NVDChi t j < teno5NVDChi t k := by
-  have hsmk_pos : 0 < teno5NVDSmoothness t k := teno5NVDSmoothness_pos (by linarith) ht1 k
-  have hsmj_pos : 0 < teno5NVDSmoothness t j := teno5NVDSmoothness_pos (by linarith) ht1 j
   have htau_pos : 0 < teno5NVDTau t := by
     rw [teno5NVDTau_def, abs_of_pos (by linarith)]
     exact mul_pos (by norm_num) (by linarith)
-  have hdiv_lt : teno5NVDTau t / teno5NVDSmoothness t j <
-      teno5NVDTau t / teno5NVDSmoothness t k :=
-    div_lt_div_of_pos_left htau_pos hsmk_pos hsm
-  have hgam_lt : teno5NVDGamma t j < teno5NVDGamma t k := by
-    rw [teno5NVDGamma_def, teno5NVDGamma_def]
-    have hnonneg : 0 ≤ 1 + teno5NVDTau t / teno5NVDSmoothness t j :=
-      by linarith [div_nonneg htau_pos.le hsmj_pos.le]
-    exact pow_lt_pow_left₀ (by linarith) hnonneg (by decide)
-  have hsum_pos : 0 < ∑ l : Fin 3, teno5NVDGamma t l :=
-    Finset.sum_pos (fun l _ ↦ teno5NVDGamma_pos t l) Finset.univ_nonempty
-  rw [teno5NVDChi_def, teno5NVDChi_def]
-  exact div_lt_div_of_pos_right hgam_lt hsum_pos
+  exact teno5NVDChi_lt_of_sm_lt (by linarith) ht1 htau_pos hsm
 
-/-- Repaired TENO5 NVD upper-bound theorem: for any cut-off threshold $C_T \ge 10^{-4}$,
-$\mathrm{teno5NVD}(C_T, t) \le 1$ holds for every $t \in (0, 1)$. -/
-theorem teno5NVD_le_one_of_le_cutoff {cT : ℝ} (hcT : 1 / 10 ^ 4 ≤ cT) :
+/-- Repaired TENO5 NVD upper-bound theorem: for any cut-off threshold
+$10^{-4} \le C_T \le 1/3$, $\mathrm{teno5NVD}(C_T, t) \le 1$ holds for every $t \in (0, 1)$. -/
+theorem teno5NVD_le_one_of_le_cutoff {cT : ℝ} (hcT : 1 / 10 ^ 4 ≤ cT) (hcT1 : cT ≤ 1 / 3) :
     ∀ t ∈ Set.Ioo (0 : ℝ) 1, teno5NVD cT t ≤ 1 := by
   intro t ht
   have ht1 : t < 1 := ht.2
   by_cases hhalf : t ≤ 1 / 2
-  · refine teno5NVD_le_one_of_active_le (fun _ ↦ ?_) (fun _ ↦ ?_) (fun _ ↦ ?_)
+  · refine teno5NVD_le_one_of_active_le ht hcT1 (fun _ ↦ ?_) (fun _ ↦ ?_) (fun _ ↦ ?_)
     · rw [teno5NVDStencil_zero]; linarith
     · rw [teno5NVDStencil_one]; linarith
     · rw [teno5NVDStencil_two]; linarith
@@ -1421,7 +1155,7 @@ theorem teno5NVD_le_one_of_le_cutoff {cT : ℝ} (hcT : 1 / 10 ^ 4 ≤ cT) :
           teno5NVDDelta_eq_one_iff.mpr (hchi0_ge.trans hchi02.le)
         rw [teno5NVD_eq_of_delta_111 hd0 hd1 hd2]
         linarith
-      · refine teno5NVD_le_one_of_active_le (fun h ↦ absurd h hd0) (fun _ ↦ ?_) (fun _ ↦ ?_)
+      · refine teno5NVD_le_one_of_active_le ht hcT1 (fun h ↦ absurd h hd0) (fun _ ↦ ?_) (fun _ ↦ ?_)
         · rw [teno5NVDStencil_one]; linarith
         · rw [teno5NVDStencil_two]; linarith
     · push Not at h36
@@ -1444,14 +1178,14 @@ theorem teno5NVD_le_one_of_le_cutoff {cT : ℝ} (hcT : 1 / 10 ^ 4 ≤ cT) :
             teno5NVDDelta_eq_one_iff.mpr (hchi1_ge.trans hchi12.le)
           rw [teno5NVD_eq_of_delta_011 hd0 hd1 hd2]
           linarith
-        · refine teno5NVD_le_one_of_active_le (fun h ↦ absurd h (by rw [hd0]; norm_num))
+        · refine teno5NVD_le_one_of_active_le ht hcT1 (fun h ↦ absurd h (by rw [hd0]; norm_num))
             (fun h ↦ absurd h hd1) (fun _ ↦ ?_)
           rw [teno5NVDStencil_two]; linarith
       · push Not at h56
         obtain ⟨hchi1_lt, hbound1_lt⟩ := teno5NVDChi_one_lt ⟨h56, ht1⟩
         have hd1 : teno5NVDDelta cT t 1 = 0 :=
           teno5NVDDelta_eq_zero_iff.mpr ((hchi1_lt.trans hbound1_lt).trans_le hcT)
-        refine teno5NVD_le_one_of_active_le (fun h ↦ absurd h (by rw [hd0]; norm_num))
+        refine teno5NVD_le_one_of_active_le ht hcT1 (fun h ↦ absurd h (by rw [hd0]; norm_num))
           (fun h ↦ absurd h (by rw [hd1]; norm_num)) (fun _ ↦ ?_)
         rw [teno5NVDStencil_two]; linarith
 
@@ -1459,7 +1193,7 @@ theorem teno5NVD_le_one_of_le_cutoff {cT : ℝ} (hcT : 1 / 10 ^ 4 ≤ cT) :
 $\mathrm{teno5NVD}(10^{-4}, t) \le 1$. -/
 theorem teno5NVD_ct4_le_one :
     ∀ t ∈ Set.Ioo (0 : ℝ) 1, teno5NVD (1 / 10 ^ 4) t ≤ 1 :=
-  teno5NVD_le_one_of_le_cutoff le_rfl
+  teno5NVD_le_one_of_le_cutoff le_rfl (by norm_num)
 
 /-- End-to-end scale-independent NVD upper bound for TENO5 on any strictly increasing isolated
 discontinuity profile `isolatedDiscontinuityProfile a m b i` (`a < m < b`) when
@@ -1473,9 +1207,9 @@ theorem teno5Recon_normalisedInterfaceVal_le_one {cT : ℝ}
   have hba : 0 < b - a := sub_pos.mpr (ham.trans hmb)
   have ht0 : 0 < (m - a) / (b - a) := div_pos (sub_pos.mpr ham) hba
   have ht1 : (m - a) / (b - a) < 1 := (div_lt_one hba).mpr (sub_lt_sub_right hmb a)
-  rw [teno5_scale_independent zero_lt_one 6 hcT1 hab m i,
-    ← teno5NVD_eq_normalisedInterfaceVal cT ((m - a) / (b - a))]
-  exact teno5NVD_le_one_of_le_cutoff hcT0 ((m - a) / (b - a)) ⟨ht0, ht1⟩
+  rw [teno5_scale_independent zero_lt_one 6 hcT1 hab m ham.ne' hmb.ne i,
+    ← teno5NVD_eq_normalisedInterfaceVal hcT1 ⟨ht0, ht1⟩]
+  exact teno5NVD_le_one_of_le_cutoff hcT0 hcT1 ((m - a) / (b - a)) ⟨ht0, ht1⟩
 
 end TENO5Cutoff1e5AndRepair
 

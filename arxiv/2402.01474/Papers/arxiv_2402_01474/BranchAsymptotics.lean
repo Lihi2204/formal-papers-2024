@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthias Baur, Timo Weidl, "Eigenvalues of
    the magnetic Dirichlet Laplacian with constant magnetic field on disks in the strong field
-   limit", arXiv:2402.01474, https://arxiv.org/abs/2402.01474v1, DOI:
+   limit", arXiv:2402.01474, https://arxiv.org/abs/2402.01474v3, DOI:
    https://doi.org/10.1007/s13324-024-01008-8. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,12 +24,12 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Topology.Algebra.Polynomial
 
 /-!
-# Disk Eigenvalue Branches and Strong-Field Asymptotics (`arXiv:2402.01474v1`)
+# Disk Eigenvalue Branches and Strong-Field Asymptotics (`arXiv:2402.01474v3`)
 
 This module formalizes the explicit disk eigenvalue branches, Kummer root inversion, and
 strong-field asymptotic expansion from Matthias Baur and Timo Weidl, *"Eigenvalues of the
 magnetic Dirichlet Laplacian with constant magnetic field on disks in the strong field limit"*,
-`arXiv:2402.01474v1` (`sn-article.tex`,
+`arXiv:2402.01474v3` (`sn-article.tex`,
 `NOTICE`), under standard Lean axioms:
 
 1. **Disk domain and eigenvalue branches**: `diskDomain`, volume formulas, `diskBranch`, strict
@@ -43,7 +43,7 @@ magnetic Dirichlet Laplacian with constant magnetic field on disks in the strong
 
 ## Source correspondence
 
-Corresponds to `sn-article.tex` (`arXiv:2402.01474v1`):
+Corresponds to `sn-article.tex` (`arXiv:2402.01474v3`):
 * `\label{eq:magnetic_disk_eigval_transcendental}`, `\label{eq:eigenvalue_lambda_a_m_relation}`:
   `diskDomain`, `diskBranch`, `kummerM_eq_zero_iff_exists_diskBranch`.
 * `\label{lem:am_zm_roots}`: `lem_am_zm_roots`, `bijOn_kummerParamRoot`.

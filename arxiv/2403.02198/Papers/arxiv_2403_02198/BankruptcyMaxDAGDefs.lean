@@ -32,12 +32,12 @@ namespace Papers.arxiv_2403_02198
 
 open Cslib.Complexity Cslib.Logic.PL Turing.MultiTapeTM ComputableInPolyTime
 
-/-! ### Reusable Polynomial-Time DAG Recognizer (`thm7_isDAGBool`) -/
+/-! ### Reusable Polynomial-Time DAG Recognizer (`thm7IsDAGBool`) -/
 
 /-- Polynomial-time DAG recognizer on well-formed IDM instances: iterates `dagStep` `n + 1` times
 from `List.replicate n true` (`n = I.initAssets.length`) and checks that no walk of length `n + 1`
 remains. -/
-@[expose] def thm7_isDAGBool (I : IDMInstance) : Bool :=
+@[expose] def thm7IsDAGBool (I : IDMInstance) : Bool :=
   ((dagStep I)^[I.initAssets.length + 1] (List.replicate I.initAssets.length true)).all fun b => !b
 
 private lemma dagStep_iterate_eq_dagReachVec (I : IDMInstance) (k : ℕ) :
@@ -47,8 +47,8 @@ private lemma dagStep_iterate_eq_dagReachVec (I : IDMInstance) (k : ℕ) :
   | succ k ih => rw [Function.iterate_succ_apply', ih]; rfl
 
 theorem thm7_isDAGBool_eq_true_iff {I : IDMInstance} (hI : I.IsWellFormed) :
-    thm7_isDAGBool I = true ↔ I.IsDAG := by
-  unfold thm7_isDAGBool
+    thm7IsDAGBool I = true ↔ I.IsDAG := by
+  unfold thm7IsDAGBool
   rw [dagStep_iterate_eq_dagReachVec]
   change isDAGWithMaxPathLenBool I.initAssets.length I = true ↔ I.IsDAG
   rw [isDAGWithMaxPathLenBool_eq_true_iff hI I.initAssets.length, hI.1]
@@ -127,7 +127,7 @@ private lemma computableInPolyTime_dagStep' :
       (encPair encBool encBool) encBool by fun_prop)
 
 theorem computableInPolyTime_thm7_isDAGBool :
-    ComputableInPolyTime thm7_isDAGBool encIDM encBool := by
+    ComputableInPolyTime thm7IsDAGBool encIDM encBool := by
   have hnU : ComputableInPolyTime (fun I : IDMInstance => I.initAssets.length) encIDM encUnary :=
     (ComputableInPolyTime.length_list encNat).comp (encIDM_initAssets_polyTime (by fun_prop))
   have hcount : ComputableInPolyTime (fun I : IDMInstance => I.initAssets.length + 1)
@@ -164,7 +164,7 @@ theorem computableInPolyTime_thm7_isDAGBool :
     have h2 : I.initAssets.length ≤ (encIDM I).length :=
       (length_le_length_encList encNat I.initAssets).trans (encIDM_initAssets_length_le I)
     omega
-  unfold thm7_isDAGBool
+  unfold thm7IsDAGBool
   refine ComputableInPolyTime.allWithInput hiter ?_
   exact (show ComputableInPolyTime (fun b : Bool => !b) encBool encBool by fun_prop).comp
     (snd encIDM encBool)
@@ -185,7 +185,7 @@ theorem computableInPolyTime_thm7_isDAGBool :
   (I.debts.any fun d => decide (d.deadline = 2)) &&
   (I.debts.all fun d => decide (d.deadline ≤ 2) && decide (d.amount ≤ 2)) &&
   (I.initAssets.all fun a => decide (a ≤ 3)) &&
-  thm7_isDAGBool I &&
+  thm7IsDAGBool I &&
   ((List.range I.initAssets.length).all fun v =>
     decide (I.outDegree v ≤ 2) && decide (I.inDegree v ≤ 3))
 

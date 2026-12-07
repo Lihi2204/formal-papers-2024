@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Wright, "Carmichael numbers and
-   least common multiples of $p-1$", arXiv:2409.16397 (v1), https://arxiv.org/abs/2409.16397.
+   least common multiples of $p-1$", arXiv:2409.16397 (v2), https://arxiv.org/abs/2409.16397.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Papers.arxiv_2409_16397.SmoothConstruction
 # Arithmetic-Progression Prime Sets $\mathcal{P}_{k_1}^{(1)}$ and $\mathcal{P}_{k_2}^{(2)}$
 
 This module formalizes Sections 5 and 6 of Thomas Wright, *Carmichael numbers and least common
-multiples of $p-1$* (`arXiv:2409.16397v1`, lines 204--314):
+multiples of $p-1$* (`arXiv:2409.16397v2`, lines 204--314):
 
 - **Section 5 (The set $\mathcal{P}_k^1$)**:
   - `exists_arithProgPrimeSet_one_lower_bound` (Lemma `\ref{P1bound}`): for any integer

@@ -1,12 +1,14 @@
-# A Spectral Method for Multi-View Subspace Learning Using the Product of Projections (`arXiv:2410.19125v1`)
+# A Spectral Method for Multi-View Subspace Learning Using the Product of Projections (`arXiv:2410.19125v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-This note records repairable discrepancies identified in the compiled LaTeX source of Renat Sergazinov, Armeen Taeb, and Irina Gaynanova, *"A spectral method for multi-view subspace learning using the product of projections"* (`arXiv:2410.19125v1`). Every discrepancy below is formally refuted under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv-2410.19125/Errata.lean` and paired with a sharp amended theorem in the main modules.
+This note records repairable discrepancies identified in the compiled LaTeX source of Renat Sergazinov, Armeen Taeb, and Irina Gaynanova, *"A spectral method for multi-view subspace learning using the product of projections"* (`arXiv:2410.19125v2`). Every discrepancy below is formally refuted under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv-2410.19125/Errata.lean` and paired with a sharp amended theorem in the main modules.
 
 ### 1. Sign of the quadratic term `Δ₁ Δ₂` in `ε₁`, `ε₂`, and `R_𝒥`
 
-- **Source location**: `paper_arxiv_R1.tex:228, 257` and `supplement1_technical_details_v0_arxiv_R1.tex:53, 59, 60, 109, 267, 286, 307` (`arXiv:2410.19125v1`).
+- **Source location**: `paper_arxiv_R1.tex:228, 257` and `supplement1_technical_details_v0_arxiv_R1.tex:53, 59, 60, 109, 267, 286, 307` (`arXiv:2410.19125v2`).
 - **Note**: With $\Delta_k := P_{\operatorname{col}(X_k)} - P_{\operatorname{col}(\widehat{X}_k)}$, the exact algebraic difference is
   $$P_{\operatorname{col}(X_1)} P_{\operatorname{col}(X_2)} - P_{\operatorname{col}(\widehat{X}_1)} P_{\operatorname{col}(\widehat{X}_2)} = P_{\operatorname{col}(X_1)} \Delta_2 + \Delta_1 P_{\operatorname{col}(X_2)} - \Delta_1 \Delta_2,$$
   and consequently
@@ -19,28 +21,28 @@ This note records repairable discrepancies identified in the compiled LaTeX sour
 
 ### 2. Strict inequality `> 1 - ε₁` in the joint rank estimator `rhat_𝒥`
 
-- **Source location**: `paper_arxiv_R1.tex:240, 244` (`arXiv:2410.19125v1`).
+- **Source location**: `paper_arxiv_R1.tex:240, 244` (`arXiv:2410.19125v2`).
 - **Note**: Defining $\widehat{r}_{\mathcal{J}}$ as the number of singular values of $\widehat{M}$ strictly greater than $1 - \varepsilon_1$ fails at exact recovery ($\widehat{P}_k = P_k$): here $\varepsilon_1 = \varepsilon_2 = 0$, the separation condition $\varepsilon_1 < 1 - \tau_{\max} - \varepsilon_2$ holds, and all joint singular values equal $1$, so none are strictly greater than $1 - 0 = 1$.
 - **Formal counterexample**: `Papers.arxiv_2410_19125.estJointRank_strict_gt_refuted`.
 - **Formalization**: Using the non-strict threshold `1 - ε₁ ≤ Mhat.singularValue i` in `Papers.arxiv_2410_19125.estJointRank` recovers `estJointRank Mhat ε₁ = Module.finrank ℝ J` across the entire separation regime (`estJointRank_eq_finrank_joint`).
 
 ### 3. Variance vs. standard deviation scaling in `a:noise`, `lemma:gaussian_concentration`, and `p^{1/2}` subscript typo in `thm:probabilistic`
 
-- **Source location**: `paper_arxiv_R1.tex:267, 285` and `supplement1_technical_details_v0_arxiv_R1.tex:147` (`arXiv:2410.19125v1`).
+- **Source location**: `paper_arxiv_R1.tex:267, 285` and `supplement1_technical_details_v0_arxiv_R1.tex:147` (`arXiv:2410.19125v2`).
 - **Note**: Assumption `a:noise` and Lemma `lemma:gaussian_concentration` state that entries are i.i.d. zero-mean Gaussian with **variance** $\delta_k$ (resp. $\tau$), whereas the operator-norm bound $\|L\|_2 \le C \tau (d_1^{1/2} + d_2^{1/2})$ scales linearly in $\tau$ (matching standard deviation $\tau$, i.e. variance $\tau^2$, as also used in the simulation section at `paper_arxiv_R1.tex:367`). Under variance $\tau$, $\|L\|_2$ scales as $\sqrt{\tau}$, so for any fixed $C$ the probability of $\{\|L\|_2 \le C\tau(d_1^{1/2} + d_2^{1/2})\}$ tends to $0$ as $\tau \to 0^+$. In addition, `paper_arxiv_R1.tex:285` writes $p^{1/2} + r_{\max}^{1/2}$ instead of $p_{\max}^{1/2} + r_{\max}^{1/2}$ (consistent with lines 277 and 280).
 - **Formal counterexample**: `Papers.arxiv_2410_19125.lemma_gaussian_concentration_var_refuted` (for every $C \in \mathbb{R}$, constructs $\tau > 0$ and a $1 \times 1$ Gaussian matrix of variance $\tau$ whose event probability is $\le 1 - 2e^{-1}$).
 - **Formalization**: Parameterizing Gaussian noise by standard deviation $\delta$ (variance $\delta^2$) in `Papers.arxiv_2410_19125.HasIIDGaussianEntries` and using $p_{\max}^{1/2}$ in `probabilisticRate` recovers `lemma_gaussian_concentration`, `lemma_linear_algebra`, `lemma_probab_*`, and `thm_probabilistic*`.
 
 ### 4. Tail probability exponent `exp(-max{n, p})` when `n < p` in `lemma:probab` and `thm:probabilistic`
 
-- **Source location**: `supplement1_technical_details_v0_arxiv_R1.tex:159, 163, 211-218` and `paper_arxiv_R1.tex:276, 278, 281` (`arXiv:2410.19125v1`).
+- **Source location**: `supplement1_technical_details_v0_arxiv_R1.tex:159, 163, 211-218` and `paper_arxiv_R1.tex:276, 278, 281` (`arXiv:2410.19125v2`).
 - **Note**: In the proof of Lemma `lemma:probab`, concentration is applied to $Z V \in \mathbb{R}^{n \times r}$ and $Z^\top U \in \mathbb{R}^{p \times r}$, whose failure probabilities are $2\exp(-\max\{n,r\}) = 2\exp(-n)$ and $2\exp(-\max\{p,r\}) = 2\exp(-p)$, respectively. When $n < p$ is fixed and $p \to \infty$, the first term $\delta(n^{1/2} + r^{1/2}) / \sigma_r(X)$ fluctuates at scale $O(1/\sigma_r)$ driven by the $n \times r$ Gaussian projection $Z V$, so the failure probability remains bounded below by a positive constant independent of $p$ and cannot be $O(\exp(-\max\{n, p\})) = O(e^{-p})$.
 - **Formal counterexample**: `Papers.arxiv_2410_19125.lemma_probab_exp_max_refuted` (for every $C > 0$ and $K_0 \in \mathbb{R}$, constructs $n = 2$, $p \ge 1$, rank-$1$ $X = p^2 E_{00}$ satisfying `SignalToNoiseCondition X 1 48`, and standard Gaussian $Z$ with failure probability strictly greater than $K_0 \exp(-\max\{2, p\})$).
 - **Formalization**: For general $(n, p_1, p_2)$, we prove the exact union-bound tail `1 - (2 exp(-max n p) + 2 exp(-n) + 2 exp(-p))` (`≥ 1 - 6 exp(-min n p)` for `lemma:probab` and `≥ 1 - 12 exp(-min n p_min)` for `thm:probabilistic`) in `lemma_probab_exact_general`, `lemma_probab_overest_general`, and `thm_probabilistic_general`; when $p_k \le n$, we additionally recover the literal `1 - O(exp(-max{n, p_min}))` tail (`1 - 4 exp(-max n p)` and `1 - 8 exp(-max n p_min)`) in `lemma_probab_exact_of_le`, `lemma_probab_overest_of_le`, and `thm_probabilistic`.
 
 ### 5. Multi-view residual formulas in `thm:subspace_est_multiview`
 
-- **Source location**: `supplement1_technical_details_v0_arxiv_R1.tex:387-391, 415` (`arXiv:2410.19125v1`).
+- **Source location**: `supplement1_technical_details_v0_arxiv_R1.tex:387-391, 415` (`arXiv:2410.19125v2`).
 - **Note**:
   1. The individual residual $R_{\mathcal{I}_k}$ is written as $P_{\mathcal{J}} \Delta_k - \Delta_{\mathcal{J}} P_{\operatorname{col}(X_k)} + \Delta_{\mathcal{J}} \Delta_k$ with $P_{\mathcal{J}}$ instead of $P_{\mathcal{J}^\perp} = I - P_{\mathcal{J}}$ (as in `paper_arxiv_R1.tex:257`). When $\Delta_{\mathcal{J}} = 0$ and $\Delta_k$ is supported in $\mathcal{J}^\perp$, the literal expression vanishes identically even when $\mathcal{I}_k \perp \widehat{\mathcal{I}}_k$.
   2. In the joint estimation error bound, the numerator omits the outer sum over permutations $\pi \in \mathcal{P}$ (leaving free indices $i_j$ while dividing by $|\mathcal{P}|$), omits the proper-subset restriction $\mathcal{S} \subsetneq \{1,\dots,K\}$ (the $\mathcal{S} = \{1,\dots,K\}$ term cancels with $S$), and omits the alternating sign $(-1)^{K - 1 - |\mathcal{S}|}$.
@@ -51,7 +53,7 @@ This note records repairable discrepancies identified in the compiled LaTeX sour
 
 ### Note on the proof of the individual bound in `thm:subspace_est`
 
-- **Source location**: `supplement1_technical_details_v0_arxiv_R1.tex:115` (`arXiv:2410.19125v1`).
+- **Source location**: `supplement1_technical_details_v0_arxiv_R1.tex:115` (`arXiv:2410.19125v2`).
 - The informal proof applies the symmetric Davis–Kahan lemma (`lemma_kahan`) to $\widehat{\Sigma} = P_{\widehat{\mathcal{J}}^\perp} P_{\operatorname{col}(\widehat{X}_k)}$, which is in general non-symmetric when $P_{\widehat{\mathcal{J}}}$ and $P_{\operatorname{col}(\widehat{X}_k)}$ do not commute. The statement $\|P_{\mathcal{I}_k} - P_{\widehat{\mathcal{I}}_k}\|_2 \le 2 \|R_{\mathcal{I}_k}\|_2$ itself holds unconditionally without symmetry and is proved directly in `Papers.arxiv_2410_19125.indiv_subspace_est_error_general` via the singular-subspace Wedin perturbation bound `Matrix.spectralNorm_proj_sub_le_two_mul_div`.
 
 ## Source & Attribution
@@ -59,18 +61,18 @@ This note records repairable discrepancies identified in the compiled LaTeX sour
 - **Title**: *A spectral method for multi-view subspace learning using the product of projections*
 - **Author(s)**: Renat Sergazinov, Armeen Taeb, Irina Gaynanova
 - **Copyright**: Copyright © 2025 Renat Sergazinov, Armeen Taeb, Irina Gaynanova (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.19125 (`arXiv:2410.19125v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2410.19125 (`arXiv:2410.19125v2`); arXiv stat.ML (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory formalizes the mathematical definitions, lemmas, theorems, corollaries, and proofs of `arXiv:2410.19125v1` (`paper_arxiv_R1.tex` and `supplement1_technical_details_v0_arxiv_R1.tex`) inside `namespace Papers.arxiv_2410_19125`.
+This directory formalizes the mathematical definitions, lemmas, theorems, corollaries, and proofs of `arXiv:2410.19125v2` (`paper_arxiv_R1.tex` and `supplement1_technical_details_v0_arxiv_R1.tex`) inside `namespace Papers.arxiv_2410_19125`.
 
 - **Axioms**: Every theorem and counterexample depends strictly on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or external axiomatized pillars.
 - **Carriers**: Built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`Submodule ℝ (EuclideanSpace ℝ (Fin n))`, `Submodule.starProjection`, `Submodule.projectionGap`, `Submodule.maxPrincipalAngle`, `Matrix.spectralNorm`, `Matrix.singularValue`, `Matrix.IsTopLeftSingularBasis`, `Matrix.truncatedSVD`, `TauCeti.Probability.stdGaussianMatrix`, `TauCeti.Probability.scaledGaussianMatrix`, and `ProbabilityTheory.gaussianReal`).
-- **Formalization notes & repairs**: Five repairable discrepancies in the literal compiled statements of `arXiv:2410.19125v1` (`+ Δ₁ Δ₂` sign in `ε₁, ε₂, R_𝒥`; strict `> 1 - ε₁` threshold at `ε₁ = 0`; Gaussian variance vs. standard deviation parameterization and `p^{1/2}` subscript typo; `exp(-max{n, p})` vs. `exp(-min{n, p})` failure tail when `n < p`; and multi-view `P_𝒥` / missing permutation sum in `thm:subspace_est_multiview`) are formally refuted under standard Lean axioms in `Errata.lean` and repaired cleanly across the main modules. Full details appear in `## Formalization Notes`.
+- **Formalization notes & repairs**: Five repairable discrepancies in the literal compiled statements of `arXiv:2410.19125v2` (`+ Δ₁ Δ₂` sign in `ε₁, ε₂, R_𝒥`; strict `> 1 - ε₁` threshold at `ε₁ = 0`; Gaussian variance vs. standard deviation parameterization and `p^{1/2}` subscript typo; `exp(-max{n, p})` vs. `exp(-min{n, p})` failure tail when `n < p`; and multi-view `P_𝒥` / missing permutation sum in `thm:subspace_est_multiview`) are formally refuted under standard Lean axioms in `Errata.lean` and repaired cleanly across the main modules. Full details appear in `## Formalization Notes`.
 - **Empirical / algorithmic sections**: Section 4 (algorithmic heuristics / rotational bootstrap diagnostics `algo:main`), Sections 5–6 (synthetic simulations, COAD colorectal cancer and nutrigenomic mice data analyses), and Appendix B (`supplement2_experimental_details_v0_arxiv_R1.tex`) consist of algorithmic procedures, empirical studies, plots, and numerical tables rather than mathematical theorems; the analytical quantities introduced there (`eqn:noise_bound` product Marchenko–Pastur edges/density in Section 4 and `eqn:fdr` subspace TPP/FDP/F-score in Section 5) are formalized in `Defs.lean` and `Identifiability.lean`.
 
 ## Module Map
@@ -88,7 +90,7 @@ This directory formalizes the mathematical definitions, lemmas, theorems, coroll
 
 ## Statement Correspondence
 
-| Paper Item (`arXiv:2410.19125v1`) | Lean Declaration(s) (`Papers.arxiv_2410_19125.*`) |
+| Paper Item (`arXiv:2410.19125v2`) | Lean Declaration(s) (`Papers.arxiv_2410_19125.*`) |
 |---|---|
 | Lemma `lemma:identifiability` (`paper_arxiv_R1.tex:164`) | `identifiability_existence`, `identifiability_uniqueness`, `identifiability_existsUnique` |
 | Section 3.1 Noiseless PPD (`paper_arxiv_R1.tex:191`) | `prodProj_noiseless_decomp`, `symmProdProj_noiseless_decomp`, `spectralNorm_orthProj_nonOrthIndiv_lt_one`, `noiseless_prodProj_singularValues`, `noiseless_joint_recovery`, `noiseless_indiv_recovery` |

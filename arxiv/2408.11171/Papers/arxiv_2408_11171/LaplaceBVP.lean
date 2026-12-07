@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Deeksha Tomer, Bankim Chandra Mandal,
    "Dirichlet-Neumann and Neumann-Neumann Waveform Relaxation Methods for PDEs with Time Delay",
-   arXiv:2408.11171 (v1), https://arxiv.org/abs/2408.11171v1. Original paper copyright (c) 2024 the
+   arXiv:2408.11171 (v2), https://arxiv.org/abs/2408.11171v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ This module develops the Laplace-frequency spatial boundary value problem soluti
 dispersion relations, Lerch Laplace uniqueness bridge, and one-sided Mean Value Theorem
 boundary-derivative toolkit for Dirichlet-Neumann and Neumann-Neumann waveform relaxation (DNWR
 and NNWR) on parabolic, hyperbolic, and neutral partial differential equations with constant time
-delay (`arXiv:2408.11171v1`), proved in Lean with standard axioms:
+delay (`arXiv:2408.11171v2`), proved in Lean with standard axioms:
 
 1. **Laplace-transformed 1D spatial BVPs**: half-line solutions on $(-\infty, L)$ and $(L, \infty)$,
    bounded-interval solutions on $(-a, 0)$ and $(0, b)$, unequal-subdomain amplification factors
@@ -63,7 +63,7 @@ delay (`arXiv:2408.11171v1`), proved in Lean with standard axioms:
 
 ## Source correspondence
 
-In `templateArxiv.tex` (`arXiv:2408.11171v1`):
+In `templateArxiv.tex` (`arXiv:2408.11171v2`):
 - Section 2: `halfLineDirichletLeft`, `halfLineDirichletRight`, `halfLineDNWRNeumannRight`,
   `halfLineNNWRNeumannLeft`, `halfLineNNWRNeumannRight`, `parabolicDispersion`,
   `laplace_parabolic_dnwr_iter`, `laplace_parabolic_nnwr_iter`.
@@ -76,7 +76,7 @@ In `templateArxiv.tex` (`arXiv:2408.11171v1`):
 
 ## Formalization notes
 
-In `arXiv:2408.11171v1`, several intermediate displayed Laplace-domain expressions contain minor
+In `arXiv:2408.11171v2`, several intermediate displayed Laplace-domain expressions contain minor
 typographical slips (such as the sign in the right-subdomain Neumann display of Section 2.2, a
 missing minus sign in the right-subdomain DNWR display of Section 3.1, and $\sinh$ in place of
 $\cosh$ in the Neumann denominators of Section 3.2), whereas the resulting interface amplification

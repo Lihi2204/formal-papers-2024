@@ -64,10 +64,10 @@ Logarithmic Derivatives of Zeta and $L$-Functions Near the $1$-Line* (`arXiv:240
 
 ## Source correspondence
 
-- `PNMLB.tex`, Section 1 (`\label{Introduction}`, lines 183–238):
+- `PNMLB.tex`, Section 1 (Introduction, lines 183–238):
   notations $\log_2$, $\log_3$, $\sigma_A$, $\mathcal{M}(T, x)$, and
   $\mathcal{N}(q, x)$.
-- `PNMLB.tex`, Section 2 (`\label{preliminarylemmas}`, lines 245–309): zero-free rectangles and
+- `PNMLB.tex`, Section 2 (Preliminary Lemmas, lines 245–309): zero-free rectangles and
   truncated von Mangoldt Dirichlet polynomials.
 
 ## Formalization Notes

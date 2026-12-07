@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Jirasek, Martin Horak, Emma La Malfa
    Ribolla, Chiara Bonvissuto, "Shear-flexible geometrically exact beam element based on finite
-   differences", arXiv:2410.04915 (v2), https://arxiv.org/abs/2410.04915v2, DOI:
+   differences", arXiv:2410.04915 (v3), https://arxiv.org/abs/2410.04915v3, DOI:
    https://doi.org/10.1016/j.cma.2024.117671. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -40,7 +40,7 @@ global right-end force and moment equilibrium, rigid-body translation and `SO(2)
 covariance of the shooting map, and assembly of the `6 × 6` analytical element tangent stiffness
 matrix under standard Lean axioms for Milan Jirásek, Martin Horák, Emma La Malfa Ribolla, and
 Chiara Bonvissuto, *Shear-flexible geometrically exact beam element based on finite differences*
-(`arXiv:2410.04915v2`).
+(`arXiv:2410.04915v3`).
 
 ## Main declarations
 
@@ -68,7 +68,7 @@ Chiara Bonvissuto, *Shear-flexible geometrically exact beam element based on fin
 
 ## Formalization Notes
 
-* **Section 3.1.1, line 546 (`arXiv:2410.04915v2`)**: In the display above `\label{e109}`, the
+* **Section 3.1.1, line 546 (`arXiv:2410.04915v3`)**: In the display above `\label{e109}`, the
   first global equilibrium equation is printed as `X_ba = -X_ab - P_z(L)` with vertical load
   subscript `P_z(L)`, whereas horizontal global equilibrium from `\label{ee26}`,
   `\label{ee36}`–`\label{ee37}` (Reissner) and line 2731, `\label{ee36z}`–`\label{ee37z}`

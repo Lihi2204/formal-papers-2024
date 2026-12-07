@@ -42,7 +42,7 @@ conditions for `arXiv:2405.15532v1`, proved under standard Lean axioms.
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2405.15532v1`):
-  Section 3 (`\label{S3}`), Section 6 (`\label{S6}`), Section 7.1, Section 7.2.
+  Section 3, Section 6, Section 7.1, Section 7.2.
 
 ## Formalization notes
 

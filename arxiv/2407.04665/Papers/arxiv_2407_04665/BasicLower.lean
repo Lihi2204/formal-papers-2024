@@ -15,22 +15,22 @@ public import Papers.arxiv_2407_04665.Defs
 /-!
 # Closed-Set Topologies, Radical Identities, and Hull Calculus on Lower Spaces
 
-This module formalizes Section 2 (`\label{hkt}`, `\label{hrrad}`, `\label{hrx}`) of Amartya
+This module formalizes Section 2 (Theorem 0.2, Proposition 0.4, Proposition 0.5) of Amartya
 Goswami, *Lower spaces of multiplicative lattices* (`arXiv:2407.04665v1`), including faithful
 repairs
 and counterexamples on genuine lattices where the source statements omit necessary hypotheses:
 
-- **Theorem `\label{hkt}` (`MulLattice.LowerSpace.hull_inf_eq_union_iff`)**: the subbasic hulls
+- **Theorem 0.2 (`MulLattice.LowerSpace.hull_inf_eq_union_iff`)**: the subbasic hulls
   satisfy `hull S (x ⊓ y) = hull S x ∪ hull S y` for all `x, y : L` if and only if every `s ∈ S`
   satisfies `x ⊓ y ≤ s → x ≤ s ∨ y ≤ s` (and `{hull S x | x : L}` forms a closed-set topology
   having `v` as a hull-union map when `⊤ ∉ S`). A counterexample on `Set (Fin 2)` with
   `S = {∅, {0}}` shows that `{hull S x | x : L}` being closed under binary unions without the
   `v(x ⊓ y) = v(x) ∪ v(y)` requirement does not force `x ⊓ y ≤ s → x ≤ s ∨ y ≤ s`.
-- **Proposition `\label{hrrad}` (`MulLattice.LowerSpace.hull_eq_hull_elemRadical_tfae`)**:
+- **Proposition 0.4 (`MulLattice.LowerSpace.hull_eq_hull_elemRadical_tfae`)**:
   `(∀ x : L, hull S x = hull S (elemRadical x)) ↔ (∀ x ∈ S, hull S x = hull S (elemRadical x))
   ↔ S ⊆ radSet L`, together with a counterexample on `Set (Fin 2)` with `S = primeSet (Set (Fin 2))`
   disproving the stronger claim `S = radSet L`.
-- **Proposition `\label{hrx}`**: all five identities for `hullInf S x = sInf {s ∈ S | x ≤ s}`
+- **Proposition 0.5**: all five identities for `hullInf S x = sInf {s ∈ S | x ≤ s}`
   (`le_hullInf`, `eq_hullInf_of_mem`, `hull_hullInf_eq`, `hull_subset_hull_iff_hullInf_le`,
   and the repaired order-reversal equivalence under `radSet L = univ` and `primeSet L ⊆ S`, with a
   counterexample on `Set (Fin 1)` with `S = ∅` showing `primeSet L ⊆ S` cannot be omitted).
@@ -50,14 +50,14 @@ and counterexamples on genuine lattices where the source statements omit necessa
 ## Source correspondence
 
 - `arXiv:2407.04665v1`, Section 2:
-  - Theorem `\label{hkt}`: `hull_inf_eq_union_iff`, `not_hkt_union_closed_only`
-  - Proposition `\label{hrrad}`: `hull_eq_hull_elemRadical_tfae`, `not_hrrad_eq_radSet`
-  - Proposition `\label{hrx}`: `hullInf`, `le_hullInf`, `eq_hullInf_of_mem`, `hull_hullInf_eq`,
+  - Theorem 0.2: `hull_inf_eq_union_iff`, `not_hkt_union_closed_only`
+  - Proposition 0.4: `hull_eq_hull_elemRadical_tfae`, `not_hrrad_eq_radSet`
+  - Proposition 0.5: `hullInf`, `le_hullInf`, `eq_hullInf_of_mem`, `hull_hullInf_eq`,
     `hull_subset_hull_iff_hullInf_le`, `hull_subset_hull_iff_le_of_rad_univ`,
     `not_hrx_part5_of_empty`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_04665
 
@@ -109,7 +109,7 @@ theorem closedSetTopology_of_stronglyIrred {S : Set L} (htop : ⊤ ∉ S)
     ext ⟨s, _⟩
     simp only [mem_iInter, mem_hull_iff, iSup_le_iff]
 
-/-- Counterexample to Theorem `\label{hkt}` as stated: on the multiplicative lattice `Set (Fin 2)`,
+/-- Counterexample to Theorem 0.2 as stated: on the multiplicative lattice `Set (Fin 2)`,
 the class `S := {∅, {0}}` has `{hull S x | x : Set (Fin 2)}` forming a closed-set topology
 (containing `∅`, `univ`, and closed under binary unions and arbitrary intersections), yet `∅ ∈ S`
 fails `{0} ⊓ {1} ≤ ∅ → {0} ≤ ∅ ∨ {1} ≤ ∅`. -/
@@ -184,7 +184,7 @@ section RadicalAndHullInf
 
 variable {L : Type*} [CompleteLattice L] [CommMonoid L]
 
-/-- Proposition `\label{hrrad}` (repaired): for any complete lattice `L` with a commutative monoid
+/-- Proposition 0.4 (repaired): for any complete lattice `L` with a commutative monoid
 operation and class `S : Set L`, the conditions `∀ x : L, hull S x = hull S (elemRadical x)`,
 `∀ x ∈ S, hull S x = hull S (elemRadical x)`, and `S ⊆ radSet L` are equivalent. -/
 theorem hull_eq_hull_elemRadical_tfae (S : Set L) :
@@ -207,32 +207,38 @@ theorem hull_eq_hull_elemRadical_tfae (S : Set L) :
     exact (elemRadical_mono hxs).trans_eq hrad
   tfae_finish
 
-/-- Counterexample to `S = radSet L` in Proposition `\label{hrrad}`: on `Set (Fin 2)`,
+/-- Counterexample to `S = radSet L` in Proposition 0.4: on `Set (Fin 2)`,
 `S = primeSet (Set (Fin 2))` satisfies `hull S x = hull S (elemRadical x)` for all `x`, yet
 `∅ ∈ radSet (Set (Fin 2)) \ primeSet (Set (Fin 2))`. -/
 theorem not_hrrad_eq_radSet :
     ∃ (L : Type) (_ : CompleteLattice L) (_ : CommMonoid L) (_ : IsQuantale L)
       (_ : MultiplicativeLattice.IsIntegral L) (S : Set L),
-      (∀ x : L, hull S x = hull S (elemRadical x)) ∧ S ≠ radSet L := by
+      Nontrivial L ∧ S.Nonempty ∧
+        (∀ x : L, hull S x = hull S (elemRadical x)) ∧ S ≠ radSet L := by
   let _ : CommMonoid (Set (Fin 2)) := setCommMonoid (Fin 2)
   have hquant : IsQuantale (Set (Fin 2)) := isQuantale_set (Fin 2)
   have hint : MultiplicativeLattice.IsIntegral (Set (Fin 2)) := isIntegral_set (Fin 2)
   let S := @primeSet (Set (Fin 2)) _ (setCommMonoid (Fin 2))
-  refine ⟨Set (Fin 2), inferInstance, setCommMonoid (Fin 2), hquant, hint, S, ?_, ?_⟩
+  have hp0 : ({0} : Set (Fin 2)) ∈ S := by
+    refine ⟨fun h ↦ ?_, fun x y hxy ↦ ?_⟩
+    · have hm : (1 : Fin 2) ∈ ({0} : Set (Fin 2)) := h.symm ▸ (mem_univ 1)
+      simp at hm
+    · by_cases hx1 : (1 : Fin 2) ∈ x <;> by_cases hy1 : (1 : Fin 2) ∈ y
+      · have : (1 : Fin 2) ∈ ({0} : Set (Fin 2)) := hxy ⟨hx1, hy1⟩
+        simp at this
+      · right; intro a ha; fin_cases a <;> simp_all
+      · left; intro a ha; fin_cases a <;> simp_all
+      · left; intro a ha; fin_cases a <;> simp_all
+  have hnt : Nontrivial (Set (Fin 2)) :=
+    ⟨⟨∅, univ, fun h ↦ by
+      have : (0 : Fin 2) ∈ (∅ : Set (Fin 2)) := h.symm ▸ mem_univ 0
+      simp at this⟩⟩
+  refine ⟨Set (Fin 2), inferInstance, setCommMonoid (Fin 2), hquant, hint, S,
+    hnt, ⟨{0}, hp0⟩, ?_, ?_⟩
   · exact ((hull_eq_hull_elemRadical_tfae S).out 3 1).mp primeSet_subset_radSet
   · intro heq
     have hbot_rad : (∅ : Set (Fin 2)) ∈ @radSet (Set (Fin 2)) _ (setCommMonoid (Fin 2)) := by
       rw [mem_radSet_iff]
-      have hp0 : ({0} : Set (Fin 2)) ∈ S := by
-        refine ⟨fun h ↦ ?_, fun x y hxy ↦ ?_⟩
-        · have hm : (1 : Fin 2) ∈ ({0} : Set (Fin 2)) := h.symm ▸ (mem_univ 1)
-          simp at hm
-        · by_cases hx1 : (1 : Fin 2) ∈ x <;> by_cases hy1 : (1 : Fin 2) ∈ y
-          · have : (1 : Fin 2) ∈ ({0} : Set (Fin 2)) := hxy ⟨hx1, hy1⟩
-            simp at this
-          · right; intro a ha; fin_cases a <;> simp_all
-          · left; intro a ha; fin_cases a <;> simp_all
-          · left; intro a ha; fin_cases a <;> simp_all
       have hp1 : ({1} : Set (Fin 2)) ∈ S := by
         refine ⟨fun h ↦ ?_, fun x y hxy ↦ ?_⟩
         · have hm : (0 : Fin 2) ∈ ({1} : Set (Fin 2)) := h.symm ▸ (mem_univ 0)
@@ -245,6 +251,7 @@ theorem not_hrrad_eq_radSet :
           · left; intro a ha; fin_cases a <;> simp_all
       apply le_antisymm _ bot_le
       intro a ha
+      rw [elemRadical_def] at ha
       have ha0 : a ∈ ({0} : Set (Fin 2)) :=
         (sInf_le (s := {p : Set (Fin 2) | p ∈ S ∧ (∅ : Set (Fin 2)) ≤ p}) ⟨hp0, empty_subset _⟩) ha
       have ha1 : a ∈ ({1} : Set (Fin 2)) :=
@@ -264,27 +271,29 @@ noncomputable def hullInf (S : Set L) (x : L) : L :=
 
 omit [CommMonoid L] in
 theorem hullInf_def (S : Set L) (x : L) :
-    hullInf S x = sInf {s : L | s ∈ S ∧ x ≤ s} := rfl
+    hullInf S x = sInf {s : L | s ∈ S ∧ x ≤ s} := by
+  unfold hullInf
+  rfl
 
 omit [CommMonoid L] in
-/-- Proposition `\label{hrx}`(1): `x ≤ hullInf S x` for every `x : L`. -/
+/-- Proposition 0.5(1): `x ≤ hullInf S x` for every `x : L`. -/
 theorem le_hullInf (S : Set L) (x : L) : x ≤ hullInf S x :=
   le_sInf fun _ h ↦ h.2
 
 omit [CommMonoid L] in
-/-- Proposition `\label{hrx}`(2): `x = hullInf S x` whenever `x ∈ S`. -/
+/-- Proposition 0.5(2): `x = hullInf S x` whenever `x ∈ S`. -/
 theorem eq_hullInf_of_mem {S : Set L} {x : L} (hx : x ∈ S) : x = hullInf S x :=
   le_antisymm (le_hullInf S x) (sInf_le ⟨hx, le_rfl⟩)
 
 omit [CommMonoid L] in
-/-- Proposition `\label{hrx}`(3): `hull S x = hull S (hullInf S x)` for all `x : L`. -/
+/-- Proposition 0.5(3): `hull S x = hull S (hullInf S x)` for all `x : L`. -/
 theorem hull_hullInf_eq (S : Set L) (x : L) : hull S x = hull S (hullInf S x) := by
   ext ⟨s, hs⟩
   simp only [mem_hull_iff]
   exact ⟨fun hxs ↦ sInf_le ⟨hs, hxs⟩, fun hhs ↦ (le_hullInf S x).trans hhs⟩
 
 omit [CommMonoid L] in
-/-- Proposition `\label{hrx}`(4): `hull S x ⊆ hull S y ↔ hullInf S y ≤ hullInf S x` for all
+/-- Proposition 0.5(4): `hull S x ⊆ hull S y ↔ hullInf S y ≤ hullInf S x` for all
 `x, y : L`. -/
 theorem hull_subset_hull_iff_hullInf_le (S : Set L) (x y : L) :
     hull S x ⊆ hull S y ↔ hullInf S y ≤ hullInf S x := by
@@ -299,7 +308,7 @@ theorem hull_subset_hull_iff_hullInf_le (S : Set L) (x y : L) :
     have h1 : hullInf S x ≤ WithLower.ofLower z.1 := sInf_le ⟨z.2, hxz⟩
     exact (le_hullInf S y).trans (hle.trans h1)
 
-/-- Proposition `\label{hrx}`(5) (repaired): if `L = Rad(L)` and `S` meet-generates `L` (in
+/-- Proposition 0.5(5) (repaired): if `L = Rad(L)` and `S` meet-generates `L` (in
 particular if `S = univ` or `primeSet L ⊆ S`), then `hull S x ⊆ hull S y ↔ y ≤ x`. -/
 theorem hull_subset_hull_iff_le_of_rad_univ {S : Set L}
     (hrad : radSet L = univ) (hgen : primeSet L ⊆ S) (x y : L) :
@@ -309,20 +318,22 @@ theorem hull_subset_hull_iff_le_of_rad_univ {S : Set L}
     have hrx : elemRadical x = x := by
       have : x ∈ radSet L := hrad ▸ mem_univ x
       exact this
-    calc hullInf S x ≤ elemRadical x :=
-          sInf_le_sInf fun p ⟨hp, hxp⟩ ↦ ⟨hgen hp, hxp⟩
+    calc hullInf S x ≤ elemRadical x := by
+          rw [elemRadical_def]
+          exact sInf_le_sInf fun p ⟨hp, hxp⟩ ↦ ⟨hgen hp, hxp⟩
       _ = x := hrx
   have hy_eq : hullInf S y = y := by
     refine le_antisymm ?_ (le_hullInf S y)
     have hry : elemRadical y = y := by
       have : y ∈ radSet L := hrad ▸ mem_univ y
       exact this
-    calc hullInf S y ≤ elemRadical y :=
-          sInf_le_sInf fun p ⟨hp, hyp⟩ ↦ ⟨hgen hp, hyp⟩
+    calc hullInf S y ≤ elemRadical y := by
+          rw [elemRadical_def]
+          exact sInf_le_sInf fun p ⟨hp, hyp⟩ ↦ ⟨hgen hp, hyp⟩
       _ = y := hry
   rw [hull_subset_hull_iff_hullInf_le, hx_eq, hy_eq]
 
-/-- Counterexample showing Proposition `\label{hrx}(5)` requires `S` to meet-generate `L`:
+/-- Counterexample showing Proposition 0.5(5) requires `S` to meet-generate `L`:
 on `Set (Fin 1)` with `S = ∅`, `radSet (Set (Fin 1)) = univ` yet `hull ∅ ⊥ ⊆ hull ∅ ⊤` holds
 while `¬ (⊤ ≤ ⊥)`. -/
 theorem not_hrx_part5_of_empty :
@@ -351,6 +362,7 @@ theorem not_hrx_part5_of_empty :
         · right; intro a ha; fin_cases a; exact absurd ha hy
         · left; intro a ha; fin_cases a; exact absurd ha hx
         · left; intro a ha; fin_cases a; exact absurd ha hx
+      rw [elemRadical_def]
       exact le_antisymm (sInf_le ⟨hp, le_rfl⟩) bot_le
   · intro ⟨_, hx⟩ _
     exact False.elim hx

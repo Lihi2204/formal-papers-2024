@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Romulo L. Cruz-Simbron (Romulo Leoncio Cruz
-Simbron), "On the inverse Möbius transformation and unrestricted partitions", arXiv:2402.07952v1,
-https://arxiv.org/abs/2402.07952v1. Original paper copyright (c) 2024 the author(s), licensed
+Simbron), "On the inverse Möbius transformation and unrestricted partitions", arXiv:2402.07952v2,
+https://arxiv.org/abs/2402.07952v2. Original paper copyright (c) 2024 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -21,7 +21,7 @@ import PaperLib.Analysis.QCalculus.QBinomial
 
 This module formalizes the formal power series $q$-binomial, Heine-type reduction, and Lambert
 divisor-sum identities in $\mathbb{C}\llbracket X \rrbracket$ together with the alternating divisor
-sum evaluations for linear, quadratic, and parity sequences from `arXiv:2402.07952v1`.
+sum evaluations for linear, quadratic, and parity sequences from `arXiv:2402.07952v2`.
 
 Working in `ℂ⟦X⟧` equipped with `PowerSeries.WithPiTopology`, we prove:
 1. The formal reciprocal $q$-binomial theorem
@@ -61,7 +61,7 @@ Working in `ℂ⟦X⟧` equipped with `PowerSeries.WithPiTopology`, we prove:
 
 ## Source correspondence
 
-* `arXiv:2402.07952v1` Section 3, Proof of Theorem 4:
+* `arXiv:2402.07952v2` Section 3, Proof of Theorem 4:
   - Formal reciprocal $q$-binomial expansion and shifted $q$-Pochhammer symmetry:
     `Papers.arxiv_2402_07952.summable_qBinom_mul_pow`,
     `Papers.arxiv_2402_07952.qPochhammer_mul_tsum_qBinom`,
@@ -73,7 +73,7 @@ Working in `ℂ⟦X⟧` equipped with `PowerSeries.WithPiTopology`, we prove:
     `Papers.arxiv_2402_07952.tsum_qPochhammer_shift_eq_tsum_geom`,
     `Papers.arxiv_2402_07952.summable_lambert`,
     `Papers.arxiv_2402_07952.coeff_tsum_lambert_eq_sum_divisors`.
-* `arXiv:2402.07952v1` Section 2, Examples 1–3 divisor evaluations:
+* `arXiv:2402.07952v2` Section 2, Examples 1–3 divisor evaluations:
   - Linear alternating divisor sum: `neg_one_pow_mul_sum_Icc_div_neg_one_pow`,
     `Papers.arxiv_2402_07952.sum_divisors_linear_alternating`.
   - Quadratic alternating divisor sum:
@@ -82,7 +82,7 @@ Working in `ℂ⟦X⟧` equipped with `PowerSeries.WithPiTopology`, we prove:
   - Odd-divisor count evaluation: `sum_divisors_one_sub_neg_one_pow_div_two`.
 -/
 
-@[expose] public section
+public section
 
 open scoped PowerSeries.WithPiTopology
 

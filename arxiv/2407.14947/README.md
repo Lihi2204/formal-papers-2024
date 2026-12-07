@@ -1,5 +1,7 @@
 # A Distributionally Robust Optimization Framework for Stochastic Assessment of Power System Flexibility in Economic Dispatch (`arXiv:2407.14947v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical models, linear and moment duality theorems, mixed-integer linear programming (MILP) subproblem reformulations, McCormick envelope master projections, finite cutting-plane convergence, and Real-Time Economic Dispatch (RTED) formulations in:
 
 > Xinyi Zhao, Lei Fan, Fei Ding, Weijia Liu, and Chaoyue Zhao,  

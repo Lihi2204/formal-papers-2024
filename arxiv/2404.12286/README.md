@@ -1,18 +1,20 @@
-# Conjugate Operators of 1D-harmonic Oscillator (`arXiv:2404.12286v1`)
+# Conjugate Operators of 1D-harmonic Oscillator (`arXiv:2404.12286v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Conjugate Operators of 1D-harmonic Oscillator*
 - **Author(s)**: Fumio Hiroshima, Noriaki Teranishi
 - **Copyright**: Copyright © 2025 Fumio Hiroshima, Noriaki Teranishi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.12286 (`arXiv:2404.12286v1`); arXiv math-ph (2025)
+- **Source**: https://arxiv.org/abs/2404.12286 (`arXiv:2404.12286v3`); arXiv math-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of all compiled mathematical definitions, propositions, lemmas, theorems, examples, and corollaries of Hiroshima and Teranishi (`arXiv:2404.12286v1`, source file `CAOT2.tex`, excluding `\iffalse...\fi` draft blocks). Every theorem is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no additional axioms.
+This directory contains a complete, `sorry`-free Lean 4 formalization of all compiled mathematical definitions, propositions, lemmas, theorems, examples, and corollaries of Hiroshima and Teranishi (`arXiv:2404.12286v3`, source file `CAOT2.tex`, excluding `\iffalse...\fi` draft blocks). Every theorem is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no additional axioms.
 
 All operators are formalized directly on the canonical complex Hilbert spaces:
 
@@ -21,13 +23,13 @@ All operators are formalized directly on the canonical complex Hilbert spaces:
 
 connected via the Wiener–Itô unitary isomorphism `wienerItoU : L2R ≃ₗᵢ[ℂ] ell2` constructed from the orthonormal Hermite basis `TauCeti.hermiteFunctionLp`. Unbounded operators are represented as partially defined linear maps `H →ₗ.[ℂ] H` (`LinearPMap`), with operator series (`opExp`, `opLog`, `opArctan`) defined by strong convergence in norm.
 
-Seven discrepancies in the compiled preprint `arXiv:2404.12286v1` (sign inconsistency between Definition 4.4, Lemma 4.5, and Theorem 4.9; sesquilinear slot typo in $\mathcal{T}_1$/$\mathcal{T}_{A1}$; the $0$-index factor in $f!_k(N)$ and $k\alpha$ convergence thresholds in Lemma 4.17; missing divergence condition in Theorem 5.9(1); missing complex conjugation in Lemma 5.11, eq. (5.7); missing $|\omega - 1| < 1$ hypothesis in Theorem 6.2; and a domain gap in the proof of Corollary 7.4) are documented in [Formalization Notes](#formalization-notes), with machine-checked counterexamples in `Errata.lean` and sharp repaired theorems proved in the corresponding modules.
+Seven discrepancies in the compiled preprint `arXiv:2404.12286v3` (sign inconsistency between Definition 4.4, Lemma 4.5, and Theorem 4.9; sesquilinear slot typo in $\mathcal{T}_1$/$\mathcal{T}_{A1}$; the $0$-index factor in $f!_k(N)$ and $k\alpha$ convergence thresholds in Lemma 4.17; missing divergence condition in Theorem 5.9(1); missing complex conjugation in Lemma 5.11, eq. (5.7); missing $|\omega - 1| < 1$ hypothesis in Theorem 6.2; and a domain gap in the proof of Corollary 7.4) are documented in [Formalization Notes](#formalization-notes), with machine-checked counterexamples in `Errata.lean` and sharp repaired theorems proved in the corresponding modules.
 
 ## Section-to-Module Mapping
 
 Environment numbers in the table follow the compiled LaTeX numbering of `CAOT2.tex` (where `\newtheorem{remark}[theorem]{Remark}` shares the `[theorem]` counter).
 
-| Paper Section (`arXiv:2404.12286v1`) | Lean Module(s) | Key Formalized Results |
+| Paper Section (`arXiv:2404.12286v3`) | Lean Module(s) | Key Formalized Results |
 | :--- | :--- | :--- |
 | **Section 1**: Introduction, conjugate & time operators, Kennard inequality (Defs. 1.1, 1.3, Prop. 1.4) | `OperatorCalculus.lean`, `Defs.lean`, `Foundations.lean` | `IsCCRDomain`, `IsConjugateOperator`, `IsTimeOperator`, `opDirectSum`, `kennard_inequality` |
 | **Section 2**: Super-coherent vectors, Wiener–Itô decomposition, shift operators (Lems. 2.1–2.2) | `Defs.lean`, `Foundations.lean`, `SuperCoherent.lean` | `wienerItoU`, `annihOp_eq_leftShift_sqrtN`, `creatOp_eq_sqrtN_rightShift`, `vacuum_mem_opExp_creatOp_sq_iff`, `norm_sq_superCoherent`, `shiftEigenvector` |
@@ -46,13 +48,13 @@ All declarations live in `namespace Papers.arxiv_2404_12286` and are re-exported
 
 ## Formalization Notes
 
-This document records seven mathematical discrepancies identified in the compiled LaTeX source (`CAOT2.tex`, excluding `\iffalse...\fi` blocks) of Fumio Hiroshima and Noriaki Teranishi, *Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v1`). Environment numbers below match the compiled LaTeX numbering (where `\newtheorem{remark}[theorem]{Remark}` shares the `[theorem]` counter). Each entry cites the exact compiled source location, describes the discrepancy and its repair, and references both the machine-checked counterexample in `Papers/arxiv-2404.12286/Errata.lean` and the repaired theorem in the formalization.
+This document records seven mathematical discrepancies identified in the compiled LaTeX source (`CAOT2.tex`, excluding `\iffalse...\fi` blocks) of Fumio Hiroshima and Noriaki Teranishi, *Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v3`). Environment numbers below match the compiled LaTeX numbering (where `\newtheorem{remark}[theorem]{Remark}` shares the `[theorem]` counter). Each entry cites the exact compiled source location, describes the discrepancy and its repair, and references both the machine-checked counterexample in `Papers/arxiv-2404.12286/Errata.lean` and the repaired theorem in the formalization.
 
 ---
 
 ### 1. Sign Inconsistency Between Definition 4.4, Lemma 4.5, and Theorem 4.9
 
-- **Location (`arXiv:2404.12286v1`)**: `CAOT2.tex`, Definition 4.4 (line 746), Lemma 4.5 (line 798), and Theorem 4.9 (lines 979 and 988).
+- **Location (`arXiv:2404.12286v3`)**: `CAOT2.tex`, Definition 4.4 (line 746), Lemma 4.5 (line 798), and Theorem 4.9 (lines 979 and 988).
 - **Discrepancy**: Definition 4.4 writes the operator arctangent series with a leading minus sign:
   $$\arctan A = -\sum_{n=0}^{\infty} \frac{(-1)^n}{2n+1} A^{2n+1}.$$
   On the subspace $\mathcal{M}_0 = U^{-1}\mathcal{N}_0$, the standard arctangent series $+\sum_{n=0}^{\infty} \frac{(-1)^n}{2n+1} A^{2n+1}$ (`opArctan`) satisfies Lemma 4.5 ($U \arctan(q^{-1} p) U^* = -S_0 = -L_{A0}$ on $\mathcal{N}_0$) and fails Theorem 4.9 ($U \arctan(q^{-1} p) U^* = L_{A0}$), whereas the negated series of Definition 4.4 (`opArctanPaper`, yielding `opH0`) satisfies Theorem 4.9 and fails Lemma 4.5. Since $S_0 = L_{A0} \neq 0$ on $\mathcal{N}_0$, no single sign convention satisfies both Lemma 4.5 and Theorem 4.9 simultaneously.
@@ -63,7 +65,7 @@ This document records seven mathematical discrepancies identified in the compile
 
 ### 2. Sesquilinear Slot Typo in $\mathcal{T}_1$ and $\mathcal{T}_{A1}$
 
-- **Location (`arXiv:2404.12286v1`)**: `CAOT2.tex`, Section 4.1, lines 902 and 922 (preceding Theorem 4.7).
+- **Location (`arXiv:2404.12286v3`)**: `CAOT2.tex`, Section 4.1, lines 902 and 922 (preceding Theorem 4.7).
 - **Discrepancy**: The forms $\mathcal{T}_1$ and $\mathcal{T}_{A1}$ are printed as
   $$\mathcal{T}_1[\varphi, \psi] = \frac{1}{2}\big((S_1 \varphi, \psi) + (\psi, S_1 \varphi)\big)$$
   (and analogously with $H_1$ for $\mathcal{T}_{A1}$). Because the second term places $\psi$ in the conjugate-linear slot rather than the linear slot, $\mathcal{T}_1[\varphi, \cdot]$ is not $\mathbb{C}$-linear in $\psi$, violating the sesquilinearity requirement of Definition 4.6 (line 883).
@@ -74,7 +76,7 @@ This document records seven mathematical discrepancies identified in the compile
 
 ### 3. Zero-Index Factor in $f!_k(N)$ and $k\alpha$ Convergence Thresholds in Lemma 4.17
 
-- **Location (`arXiv:2404.12286v1`)**: `CAOT2.tex`, Section 4.4, line 1343 and Lemma 4.17 (eqs. (4.21), (4.22), and (4.23), lines 1348–1364).
+- **Location (`arXiv:2404.12286v3`)**: `CAOT2.tex`, Section 4.4, line 1343 and Lemma 4.17 (eqs. (4.21), (4.22), and (4.23), lines 1348–1364).
 - **Discrepancy**:
   1. **Zero-index factor**: The $k$-step factorial operator $f!_k(N)$ is defined on line 1343 by
      $$f!_k(N)\xi_n = \left(\prod_{m=0}^{\lfloor n/k \rfloor} f(n - km)\right)\xi_n.$$
@@ -87,7 +89,7 @@ This document records seven mathematical discrepancies identified in the compile
 
 ### 4. Missing Divergence Condition in Theorem 5.9(1)
 
-- **Location (`arXiv:2404.12286v1`)**: `CAOT2.tex`, Section 5.2, Theorem 5.9(1) (lines 1772–1780 and proof line 1790).
+- **Location (`arXiv:2404.12286v3`)**: `CAOT2.tex`, Section 5.2, Theorem 5.9(1) (lines 1772–1780 and proof line 1790).
 - **Discrepancy**: Theorem 5.9(1) assumes only $|g_n| > 0$ for all $n \in \mathbb{N}$ and asserts that $[N, L_g] = -i\mathbf{1}$ on $D(N L_g) \cap D(L_g N)$, citing the inclusion $D(N L_g) \cap D(L_g N) \subset \ell_1^2(g)$ on line 1790. For any $\varphi \in D(N L_g) \cap D(L_g N)$, the coordinate identity gives
   $$([N, L_g]\varphi)_n = i \left(\prod_{k < n} g_k\right)^{-1} S - i \varphi_n, \qquad S = \sum_{m=0}^{\infty} \left(\prod_{k < m} g_k\right) \varphi_m.$$
   When $\sum_{n=0}^{\infty} |\prod_{k < n} g_k|^{-2} < \infty$, the sequence $n \mapsto (\prod_{k < n} g_k)^{-1}$ already belongs to $\ell^2(\mathbb{N})$, so $S = 0$ is not forced and $D(N L_g) \cap D(L_g N) \not\subset \ell_1^2(g)$. In particular, for $g_n = 2$, the vacuum $\xi_0$ satisfies $\xi_0 \in D(N L_g) \cap D(L_g N)$, yet $([N, L_g]\xi_0)_0 = 0 \neq -i = (-i\xi_0)_0$.
@@ -98,7 +100,7 @@ This document records seven mathematical discrepancies identified in the compile
 
 ### 5. Missing Complex Conjugation in Lemma 5.11, eq. (5.7)
 
-- **Location (`arXiv:2404.12286v1`)**: `CAOT2.tex`, Section 5.3, Lemma 5.11, eq. (5.7) (line 1867).
+- **Location (`arXiv:2404.12286v3`)**: `CAOT2.tex`, Section 5.3, Lemma 5.11, eq. (5.7) (line 1867).
 - **Discrepancy**: For a complex polynomial $p(z) = \sum c_j z^j$, the adjoint of $Y_p = \mathbf{1} - p(L)$ is $Y_p^* = \mathbf{1} - \overline{p}(L^*)$ where $\overline{p}(z) = \sum \overline{c_j} z^j$. Equation (5.7) prints
   $$[N, \log(Y_p^*)] = -L^* p'(L^*)(Y_p^*)^{-1},$$
   omitting complex conjugation on the coefficients of $p$ (whereas Section 5.3 applies Lemma 5.11 to complex-coefficient polynomials such as $p(z) = \omega z^m$ with $|\omega| = 1$ in Corollary 5.13). For $p(z) = \frac{i}{2} z$, $Y_p$ is injective and $p(L)^k \to 0$ strongly, $\varphi = Y_p^* \xi_0 \in D([N, \log(Y_p^*)])$, and $[N, \log(Y_p^*)]\varphi = \frac{i}{2}\xi_1$, whereas $-L^* p'(L^*)\xi_0 = -\frac{i}{2}\xi_1 \neq \frac{i}{2}\xi_1$.
@@ -109,7 +111,7 @@ This document records seven mathematical discrepancies identified in the compile
 
 ### 6. Missing Hypothesis $|\omega - 1| < 1$ in Theorem 6.2
 
-- **Location (`arXiv:2404.12286v1`)**: `CAOT2.tex`, Section 6, Theorem 6.2 (lines 2017–2026; compare proof line 2030).
+- **Location (`arXiv:2404.12286v3`)**: `CAOT2.tex`, Section 6, Theorem 6.2 (lines 2017–2026; compare proof line 2030).
 - **Discrepancy**: The statement of Theorem 6.2 assumes only $\omega \in \mathbb{D} \setminus \{0\}$ ($0 < |\omega| < 1$) and claims that for every $m \ge 1$ there exists $c \in \mathbb{C} \setminus \{0\}$ with $\dim D(\omega - z^m, c) \ge 1$. However, the proof on line 2030 relies on $|\omega - 1| < 1$ to ensure $|1 - \omega + \alpha^m| < 1$ for sufficiently small $|c|$. When $\omega = -1/2 \in \mathbb{D} \setminus \{0\}$, we have $|1 - \omega| = 3/2$; for every $m \ge 1$ and every $c \in \mathbb{C}$ with $|c| < m/4$, any root of $\alpha^m = \frac{c}{m+c}\omega$ satisfies $|\alpha^m| \le 1/6$ and hence $|1 - \omega + \alpha^m| \ge 4/3 > 1$, so $D(-1/2 - z^m, c) = \{0\}$.
 - **Counterexample**: `erratum_thm62_counterexample_neg_half` in `Errata.lean`.
 - **Repair**: Adding the hypothesis $|1 - \omega| < 1$ (matching line 2030 of the proof) yields the repaired theorem `thm62_positive_repaired` in `Classification.lean`, alongside the unconditional nonexistence of infinite-dimensional CCR-domains `thm62_no_infinite_dim_ccrDomain`.
@@ -118,7 +120,7 @@ This document records seven mathematical discrepancies identified in the compile
 
 ### 7. Domain Gap in the Proof of Corollary 7.4
 
-- **Location (`arXiv:2404.12286v1`)**: `CAOT2.tex`, Section 7, proof of Corollary 7.4 (lines 2270–2275).
+- **Location (`arXiv:2404.12286v3`)**: `CAOT2.tex`, Section 7, proof of Corollary 7.4 (lines 2270–2275).
 - **Discrepancy**: The statement of Corollary 7.4 ($\log(-e^{-itm} L^m) \neq \log(e^{-itm}) + \log(-L^m)$ when $\arg e^{-itm} \neq 0$) is true, and is proved in `opLog_neg_exp_leftShift_pow_ne` (`WeakWeyl.lean`) by comparing domains on shift eigenvectors $\varphi_\alpha$. However, the proof printed on lines 2270–2275 evaluates $T_{0, m} = \frac{i}{m}\log(-L^m)$ on an eigenvector $v_n = \xi_n$ of $N$. For every $m \ge 1$ and every $n \in \mathbb{N}$, the partial sums of $\log(-L^m)\xi_n$ have $n$-th coordinate $-\sum_{k=1}^{K} \frac{1}{k} \to -\infty$, so $\xi_n \notin D(\log(-L^m)) = D(T_{0, m})$.
 - **Counterexample**: `erratum_cor74_xi_not_mem_domain` in `Errata.lean`.
 - **Repair**: `opLog_neg_exp_leftShift_pow_ne` in `WeakWeyl.lean` proves Corollary 7.4 unconditionally by exhibiting an explicit shift eigenvector $\varphi_\alpha \in \ell^2(\mathbb{N})$ that belongs to $D(\log(-L^m))$ but not to $D(\log(-e^{-itm} L^m))$.

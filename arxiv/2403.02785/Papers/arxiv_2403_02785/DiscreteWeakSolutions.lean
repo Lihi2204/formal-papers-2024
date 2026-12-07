@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuri Ashrafyan, Diogo Gomes, "A
-   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v1),
+   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v2),
    https://arxiv.org/abs/2403.02785. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Convex.Caratheodory
 # Discrete Minty Weak Solutions, Strong Equivalence, and Common Minimizers
 
 This module formalizes the second half of Section 7.1 (*Multivalued map*, lines 1319–1517) of
-`arXiv:2403.02785v1`, proved in Lean under standard Lean axioms:
+`arXiv:2403.02785v2`, proved in Lean under standard Lean axioms:
 1. **Strong and Minty weak discrete solutions**: defines `IsDiscreteStrongMFGSolutionOnPos`,
    `IsDiscreteStrongMFGSolution`, and `IsDiscreteWeakMFGSolution`, proves strong/classical-to-weak
    bridges, and proves $\tilde{m} > 0$ fails for compactly supported $\bar{m}$.
@@ -42,11 +42,11 @@ This module formalizes the second half of Section 7.1 (*Multivalued map*, lines 
   `exists_multiStep_discreteWeakMFG_witness`.
 
 ## Formalization Notes
-* Definition 7.3 (`arXiv:2403.02785v1`, line 1338) writes $\tilde{m} > 0$ with
+* Definition 7.3 (`arXiv:2403.02785v2`, line 1338) writes $\tilde{m} > 0$ with
   $\tilde{m}_{i, 0} = \bar{m}_i$, whereas Assumption 6 requires compactly supported $\bar{m}$ (and
   lines 1409 and 1603 test against $\tilde{m} \ge 0$); see
   `not_exists_strictly_positive_test_density_of_compact_mBar`.
-* Lemma 7.4 (`arXiv:2403.02785v1`, lines 1347, 1459–1461) asserts transport on $0 \le k < N$ and
+* Lemma 7.4 (`arXiv:2403.02785v2`, lines 1347, 1459–1461) asserts transport on $0 \le k < N$ and
   HJB on $\{m > 0\}$. Because admissible tests satisfy $\tilde{m}_{i, 0} = m_{i, 0}$ and
   $\tilde{u}_{i, N} = u_{i, N}$, `\eqref{eq:discrete_weak_solution}` assigns zero weight to
   $u_{i, 0}$ and $m_{i, N}$ (`discreteWeakSolution_boundary_slice_unconstrained_counterexample`);

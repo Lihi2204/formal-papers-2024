@@ -162,7 +162,8 @@ theorem blackEdgeOrder_symm_lt_iff (cil : Ciliation Γ) {nB : ℕ} (bIdx : Fin n
     (blackEdgeOrder cil bIdx).symm e₁ < (blackEdgeOrder cil bIdx).symm e₂ ↔
       bIdx.symm (Γ.blackEnd e₁) < bIdx.symm (Γ.blackEnd e₂) ∨
         (Γ.blackEnd e₁ = Γ.blackEnd e₂ ∧ (cil.blackPos e₁).val < (cil.blackPos e₂).val) := by
-  rw [blackEdgeOrder, sortKeyEquiv_symm_lt_iff]
+  rw [blackEdgeOrder,
+    sortKeyEquiv_symm_lt_iff rfl (blackEdgeKey cil bIdx) (blackEdgeKey_injective cil bIdx)]
   simp [blackEdgeKey, Prod.Lex.lt_iff, bIdx.symm.injective.eq_iff]
 
 theorem whiteEdgeOrder_symm_lt_iff (cil : Ciliation Γ) {nW : ℕ} (wIdx : Fin nW ≃ Γ.W)
@@ -170,7 +171,8 @@ theorem whiteEdgeOrder_symm_lt_iff (cil : Ciliation Γ) {nW : ℕ} (wIdx : Fin n
     (whiteEdgeOrder cil wIdx).symm e₁ < (whiteEdgeOrder cil wIdx).symm e₂ ↔
       wIdx.symm (Γ.whiteEnd e₁) < wIdx.symm (Γ.whiteEnd e₂) ∨
         (Γ.whiteEnd e₁ = Γ.whiteEnd e₂ ∧ (cil.whitePos e₁).val < (cil.whitePos e₂).val) := by
-  rw [whiteEdgeOrder, sortKeyEquiv_symm_lt_iff]
+  rw [whiteEdgeOrder,
+    sortKeyEquiv_symm_lt_iff rfl (whiteEdgeKey cil wIdx) (whiteEdgeKey_injective cil wIdx)]
   simp [whiteEdgeKey, Prod.Lex.lt_iff, wIdx.symm.injective.eq_iff]
 
 /-- Ordered edge-inversion quadratic form on 1-chains `z : Γ.E → ZMod 2` comparing
@@ -193,7 +195,11 @@ theorem orderedInversionForm_def (cil : Ciliation Γ) {nB nW : ℕ}
         if (blackEdgeOrder cil bIdx).symm e₁ < (blackEdgeOrder cil bIdx).symm e₂ ∧
             (whiteEdgeOrder cil wIdx).symm e₂ < (whiteEdgeOrder cil wIdx).symm e₁
         then z e₁ * z e₂ else 0 := by
-  unfold orderedInversionForm; congr!
+  unfold orderedInversionForm
+  refine Finset.sum_congr rfl fun e₁ _ ↦ Finset.sum_congr rfl fun e₂ _ ↦ ?_
+  by_cases h : (blackEdgeOrder cil bIdx).symm e₁ < (blackEdgeOrder cil bIdx).symm e₂ ∧
+      (whiteEdgeOrder cil wIdx).symm e₂ < (whiteEdgeOrder cil wIdx).symm e₁ <;>
+    simp [h]
 
 /-- General polarization identity for `orderedInversionForm` on arbitrary 1-chains `u, v`. -/
 theorem orderedInversionForm_add_chain (cil : Ciliation Γ) {nB nW : ℕ}
@@ -328,7 +334,8 @@ def dimerChain (M : DimerCover Γ) : Γ.E → ZMod 2 := by
 @[simp]
 theorem dimerChain_apply (M : DimerCover Γ) (e : Γ.E) [Decidable (e ∈ M.edges)] :
     dimerChain M e = if e ∈ M.edges then 1 else 0 := by
-  unfold dimerChain; congr!
+  unfold dimerChain
+  by_cases h : e ∈ M.edges <;> simp [h]
 
 theorem dimerChain_sum_black (M : DimerCover Γ) (b : Γ.B) :
     ∑ x : IncidentBlack Γ b, dimerChain M x.1 = 1 := by

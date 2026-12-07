@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Bouwknegt, Shane Chern, Bolin Han,
-   "q-Identities for parafermion theories", arXiv:2403.03464 (v1),
+   "q-Identities for parafermion theories", arXiv:2403.03464 (v2),
    https://arxiv.org/abs/2403.03464. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Papers.arxiv_2403_03464.QSeriesPrereqs
 
 This module formalizes Theorems `\ref{th:G3-general}` (`\eqref{eq:G3-general}`) and
 `\ref{th:VOA-z}` (`\eqref{eq:VOA-z-1}`) from Section 5 of Bouwknegt, Chern, and Han,
-*"q-Identities for parafermion theories"* (`arXiv:2403.03464v1`), over $\mathbb{C}$ under
+*"q-Identities for parafermion theories"* (`arXiv:2403.03464v2`), over $\mathbb{C}$ under
 standard Lean axioms, and re-exports Theorem `\ref{th:VOA-1}` and Appendix C Theorem
 `\ref{th:G4-2}` from `Papers.arxiv_2403_03464.TransformsG4`.
 

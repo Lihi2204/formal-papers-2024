@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Polina Arsenteva, Mohamed Amine Benadjaoud,
    Hervé Cardot, "Bootstrap inference for linear regression between variables that are never
-   jointly observed: application in in vivo experiments", arXiv:2403.00140 (v1),
+   jointly observed: application in in vivo experiments", arXiv:2403.00140 (v4),
    https://arxiv.org/abs/2403.00140. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ model, within-group conditional moments, augmented group-mean design matrix, ran
 condition $\mathbf{H}_1$, population Wasserstein loss functional $\varphi$, and moment-based
 parameter mappings studied in Polina Arsenteva, Mohamed Amine Benadjaoud, and Hervé Cardot,
 *"Bootstrap inference for linear regression between variables that are never jointly observed:
-application in in vivo experiments"*, `arXiv:2403.00140v1`, under standard Lean axioms.
+application in in vivo experiments"*, `arXiv:2403.00140v4`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ application in in vivo experiments"*, `arXiv:2403.00140v1`, under standard Lean 
 
 ## Source correspondence
 
-Source: `Vivo_LR_11-24.tex` (`arXiv:2403.00140v1`).
+Source: `Vivo_LR_11-24.tex` (`arXiv:2403.00140v4`).
 
 - `\label{def:lmm}` (`Vivo_LR_11-24.tex:109-139`): `IsGroupedLinearModel`, `groupProb`,
   `condMeanY`, `condMeanX`, `condVarY`, `condStdY`, `condCovX`, `augDesignMatrix`,

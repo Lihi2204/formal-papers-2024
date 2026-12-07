@@ -1,7 +1,9 @@
-# Formalization of `arXiv:2401.06956v1`
+# Formalization of `arXiv:2401.06956v9`
+
+> This formalization is of v9 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 of *"A note on rational maps with three branching points on the Riemann
-sphere"* by Zhiqiang Wei, Yingyi Wu, and Bin Xu (`arXiv:2401.06956v1`, 2024).
+sphere"* by Zhiqiang Wei, Yingyi Wu, and Bin Xu (`arXiv:2401.06956v9`, 2024).
 
 ## Source & Attribution
 
@@ -15,7 +17,7 @@ sphere"* by Zhiqiang Wei, Yingyi Wu, and Bin Xu (`arXiv:2401.06956v1`, 2024).
 
 ## Scope
 
-- **Version formalized**: `arXiv:2401.06956v1` (submitted 2024-01-12).
+- **Version formalized**: `arXiv:2401.06956v9` (submitted 2024-01-12).
 - **Open conjectures**: Conjecture 1 (the Prime Degree Conjecture of Edmonds–Kulkarni–Stong 1984)
   is formalized as the `Prop` definition `Papers.arxiv_2401_06956.PrimeDegreeConjecture` and is
   never assumed as an axiom.
@@ -44,11 +46,11 @@ sphere"* by Zhiqiang Wei, Yingyi Wu, and Bin Xu (`arXiv:2401.06956v1`, 2024).
 
 This document records mathematical discrepancies encountered during the formalization of
 Zhiqiang Wei, Yingyi Wu, and Bin Xu, *"A note on rational maps with three branching points on the
-Riemann sphere"*, `arXiv:2401.06956v1` (`main.tex`).
+Riemann sphere"*, `arXiv:2401.06956v9` (`main.tex`).
 
 ### 1. Missing $r \neq 0$ hypothesis in Lemma 1
 
-- **Location**: `arXiv:2401.06956v1`, Section 2, Lemma 1 (`main.tex`, lines 328–337).
+- **Location**: `arXiv:2401.06956v9`, Section 2, Lemma 1 (`main.tex`, lines 328–337).
 - **Statement in source**: Lemma 1 asserts that for a non-constant holomorphic function
   $g : \mathbb{C} \to \mathbb{C}$ and $z_0 \in \mathbb{C}$ with $g(z_0) \neq 0$, "$g$ and $g^r$,
   for every integer $r$, have the same local degree at $z_0$." In the proof (line 336), the

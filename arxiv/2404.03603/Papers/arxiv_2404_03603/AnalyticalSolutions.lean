@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nour-eddine Toutlini, Abdelaziz Beljadid, and
-   Azzeddine Soulaïmani, "Analysis of second-order temporal schemes for modeling flow-solute
-   transport in unsaturated porous media", arXiv:2404.03603 (v3), https://arxiv.org/abs/2404.03603.
-   Dedicated to the public domain (2024) under CC0 1.0
+   Azzeddine Soulaïmani, "A semi-implicit second-order temporal scheme for solving the pressure
+   head-based form of Richards' and advection-dispersion equations", arXiv:2404.03603 (v3),
+   https://arxiv.org/abs/2404.03603. Dedicated to the public domain (2024) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,7 +14,6 @@ module
 public import Papers.arxiv_2404_03603.Constitutive
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -46,9 +45,9 @@ surface drip-fertigation strategies from Toutlini, Beljadid, and Soulaïmani (`a
 
 ## Source correspondence
 
-- `main.tex` (`\label{order_of_convergence}`, line 140): `empiricalConvergenceOrder`,
+- `main.tex` (Eq. (4.1), line 130): `empiricalConvergenceOrder`,
   `empiricalConvergenceOrder_pow`.
-- `Docts/numerical_tests.tex` (lines 38–91, `\label{eqError}`): `gaZeta`, `gaDiffusivityParam`,
+- `Docts/numerical_tests.tex` (lines 38–91, Eq. (4.10)): `gaZeta`, `gaDiffusivityParam`,
   `gaLambda`, `gaBeta`, `gaDecayRate`, `gaSeriesTerm`, `summable_gaSeriesTerm`, `gaPsi0Test1`,
   `gaPsi0Test2`, `gaHeadTest1`, `gaHeadTest2`, `totalWaterMass`, `massBalanceChange`,
   `relativeMassBalanceError`, `relativeMassBalanceError_eq_zero`.
@@ -64,9 +63,13 @@ surface drip-fertigation strategies from Toutlini, Beljadid, and Soulaïmani (`a
   the bottom condition $\Psi(x, 0, t) = \Psi_d$ (`gaHeadTest2_bottom_eq`) and the lateral
   vanishing $\Psi(0, z, t) = \Psi(L, z, t) = \Psi_d$ (`gaHeadTest2_left_eq`,
   `gaHeadTest2_right_eq`).
+- Statement note: `Docts/Nitrate.tex:84` describes Strategy (C) as $1/8$ water, $1/2$ fertilizer,
+  and the "remaining $3/4$" water (where $1 - 1/8 - 1/2 = 3/8$), and `Imgs/Strategies.pdf` labels
+  the $180^\circ$ semicircle endpoint $255\;\mathrm{min}$ instead of $5T/8 = 225\;\mathrm{min}$;
+  `fertigationWindow .strategyC T` models the $1/2$-duration window $[T/8, 5T/8]$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_03603
 
@@ -83,7 +86,7 @@ noncomputable def empiricalConvergenceOrder (eH eHk k : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `empiricalConvergenceOrder`. -/
 lemma empiricalConvergenceOrder_def (eH eHk k : ℝ) :
-    empiricalConvergenceOrder eH eHk k = Real.log (eH / eHk) / Real.log k := rfl
+    empiricalConvergenceOrder eH eHk k = Real.log (eH / eHk) / Real.log k := by rfl
 
 /-- Exact order recovery: if $\|u - u_h\|_{L^2} = C h^r$ and $\|u - u_{h/k}\|_{L^2} = C (h/k)^r$
 with $C > 0$, $h > 0$, and $k > 1$, then `empiricalConvergenceOrder` equals $r$. -/
@@ -101,6 +104,10 @@ theorem empiricalConvergenceOrder_pow {C h k r : ℝ} (hC : 0 < C) (hh : 0 < h) 
 noncomputable def relativeL2Error (uRefNorm diffNorm : ℝ) : ℝ :=
   diffNorm / uRefNorm
 
+/-- Definitional unfolding of `relativeL2Error`. -/
+lemma relativeL2Error_def (uRefNorm diffNorm : ℝ) :
+    relativeL2Error uRefNorm diffNorm = diffNorm / uRefNorm := by rfl
+
 /-- Total water mass $\int_\Omega \theta(\mathbf{x})\,d\mathbf{x}$ stored in $\Omega$. -/
 noncomputable def totalWaterMass {d : ℕ}
     [MeasurableSpace (EuclideanSpace ℝ (Fin d))]
@@ -108,6 +115,14 @@ noncomputable def totalWaterMass {d : ℕ}
     (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (θ : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   ∫ x in Ω, θ x ∂μ
+
+/-- Definitional unfolding of `totalWaterMass`. -/
+lemma totalWaterMass_def {d : ℕ}
+    [MeasurableSpace (EuclideanSpace ℝ (Fin d))]
+    (μ : Measure (EuclideanSpace ℝ (Fin d)))
+    (Ω : Set (EuclideanSpace ℝ (Fin d)))
+    (θ : EuclideanSpace ℝ (Fin d) → ℝ) :
+    totalWaterMass μ Ω θ = ∫ x in Ω, θ x ∂μ := by rfl
 
 /-- Net water mass change $\mathrm{MB}(t) = \int_\Omega [\theta(\mathbf{x}, t) -
 \theta_0(\mathbf{x})]\,d\mathbf{x}$ relative to the initial moisture profile $\theta_0$. -/
@@ -117,6 +132,14 @@ noncomputable def massBalanceChange {d : ℕ}
     (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (θ θ0 : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   ∫ x in Ω, (θ x - θ0 x) ∂μ
+
+/-- Definitional unfolding of `massBalanceChange`. -/
+lemma massBalanceChange_def {d : ℕ}
+    [MeasurableSpace (EuclideanSpace ℝ (Fin d))]
+    (μ : Measure (EuclideanSpace ℝ (Fin d)))
+    (Ω : Set (EuclideanSpace ℝ (Fin d)))
+    (θ θ0 : EuclideanSpace ℝ (Fin d) → ℝ) :
+    massBalanceChange μ Ω θ θ0 = ∫ x in Ω, (θ x - θ0 x) ∂μ := by rfl
 
 /-- Percentage relative mass balance error
 $\mathrm{MBE}(t) = |1 - \mathrm{MB}_{\mathrm{num}}(t) / \mathrm{MB}_{\mathrm{ex}}(t)| \times 100$.
@@ -131,6 +154,9 @@ theorem relativeMassBalanceError_eq_zero {mbNum mbEx : ℝ} (hmb : mbEx ≠ 0)
     relativeMassBalanceError mbNum mbEx = 0 := by
   rw [relativeMassBalanceError, heq, div_self hmb, sub_self, abs_zero, zero_mul]
 
+example : relativeMassBalanceError 0 1 = 100 := by
+  norm_num [relativeMassBalanceError]
+
 end ErrorMetrics
 
 /-! ### Part 2: Analytical 2D Green–Ampt Infiltration Solutions -/
@@ -140,20 +166,28 @@ section GreenAmptAnalytical
 /-- Background saturation ratio $\zeta = \exp(\alpha_v \Psi_d)$ for the Gardner Green–Ampt
 analytical solution. -/
 noncomputable def gaZeta (αv ψd : ℝ) : ℝ := Real.exp (αv * ψd)
+lemma gaZeta_def (αv ψd : ℝ) : gaZeta αv ψd = Real.exp (αv * ψd) := by rfl
 
 /-- Diffusivity parameter $d = \alpha_v \phi / K_s$ in the linearized Gardner Richards equation. -/
 noncomputable def gaDiffusivityParam (αv φ kS : ℝ) : ℝ := αv * φ / kS
+lemma gaDiffusivityParam_def (αv φ kS : ℝ) : gaDiffusivityParam αv φ kS = αv * φ / kS := by rfl
 
 /-- Vertical Fourier eigenvalue $\lambda_p = \pi p / L$ for mode $p \in \mathbb{N}$. -/
 noncomputable def gaLambda (L : ℝ) (p : ℕ) : ℝ := Real.pi * (p : ℝ) / L
+lemma gaLambda_def (L : ℝ) (p : ℕ) : gaLambda L p = Real.pi * (p : ℝ) / L := by rfl
 
 /-- Horizontal-vertical wavenumber $\beta_i = \sqrt{\alpha_v^2 / 4 + (i \pi / L)^2}$. -/
 noncomputable def gaBeta (αv L : ℝ) (i : ℕ) : ℝ :=
   Real.sqrt (αv ^ 2 / 4 + ((i : ℝ) * Real.pi / L) ^ 2)
+lemma gaBeta_def (αv L : ℝ) (i : ℕ) :
+    gaBeta αv L i = Real.sqrt (αv ^ 2 / 4 + ((i : ℝ) * Real.pi / L) ^ 2) := by rfl
 
 /-- Temporal modal decay rate $\nu_{ip} = (\beta_i^2 + \lambda_p^2) / d$. -/
 noncomputable def gaDecayRate (αv φ kS L : ℝ) (i p : ℕ) : ℝ :=
   (gaBeta αv L i ^ 2 + gaLambda L p ^ 2) / gaDiffusivityParam αv φ kS
+lemma gaDecayRate_def (αv φ kS L : ℝ) (i p : ℕ) :
+    gaDecayRate αv φ kS L i p =
+      (gaBeta αv L i ^ 2 + gaLambda L p ^ 2) / gaDiffusivityParam αv φ kS := by rfl
 
 /-- $p$-th Fourier modal summand
 $(-1)^p \frac{\lambda_p}{\nu_{ip}} \sin(\lambda_p z) \exp(-\nu_{ip} t)$ in the 2D Green–Ampt
@@ -161,6 +195,10 @@ analytical solution. -/
 noncomputable def gaSeriesTerm (αv φ kS L z t : ℝ) (i p : ℕ) : ℝ :=
   (-1 : ℝ) ^ p * (gaLambda L p / gaDecayRate αv φ kS L i p) *
     Real.sin (gaLambda L p * z) * Real.exp (-gaDecayRate αv φ kS L i p * t)
+lemma gaSeriesTerm_def (αv φ kS L z t : ℝ) (i p : ℕ) :
+    gaSeriesTerm αv φ kS L z t i p =
+      (-1 : ℝ) ^ p * (gaLambda L p / gaDecayRate αv φ kS L i p) *
+        Real.sin (gaLambda L p * z) * Real.exp (-gaDecayRate αv φ kS L i p * t) := by rfl
 
 /-- The $p = 0$ Fourier term vanishes identically because $\lambda_0 = 0$. -/
 @[simp, grind =]
@@ -256,6 +294,11 @@ $\frac{\sinh(\beta_i z)}{\sinh(\beta_i L)} + \frac{2}{L d}\sum_{p=1}^\infty (-1)
 noncomputable def gaVerticalModalFactor (αv φ kS L z t : ℝ) (i : ℕ) : ℝ :=
   Real.sinh (gaBeta αv L i * z) / Real.sinh (gaBeta αv L i * L) +
     (2 / (L * gaDiffusivityParam αv φ kS)) * ∑' p : ℕ, gaSeriesTerm αv φ kS L z t i p
+lemma gaVerticalModalFactor_def (αv φ kS L z t : ℝ) (i : ℕ) :
+    gaVerticalModalFactor αv φ kS L z t i =
+      Real.sinh (gaBeta αv L i * z) / Real.sinh (gaBeta αv L i * L) +
+        (2 / (L * gaDiffusivityParam αv φ kS)) * ∑' p : ℕ, gaSeriesTerm αv φ kS L z t i p := by
+  rfl
 
 /-- Kirchhoff perturbation function $\Psi_0(x, z, t)$ for Test 1 (four-sided Dirichlet
 boundary conditions). -/
@@ -263,20 +306,36 @@ noncomputable def gaPsi0Test1 (αv φ kS L ψd x z t : ℝ) : ℝ :=
   (1 - gaZeta αv ψd) * Real.exp ((αv / 2) * (L - z)) *
     ((3 / 4) * Real.sin (Real.pi * x / L) * gaVerticalModalFactor αv φ kS L z t 1 -
       (1 / 4) * Real.sin (3 * Real.pi * x / L) * gaVerticalModalFactor αv φ kS L z t 3)
+lemma gaPsi0Test1_def (αv φ kS L ψd x z t : ℝ) :
+    gaPsi0Test1 αv φ kS L ψd x z t =
+      (1 - gaZeta αv ψd) * Real.exp ((αv / 2) * (L - z)) *
+        ((3 / 4) * Real.sin (Real.pi * x / L) * gaVerticalModalFactor αv φ kS L z t 1 -
+          (1 / 4) * Real.sin (3 * Real.pi * x / L) * gaVerticalModalFactor αv φ kS L z t 3) := by
+  rfl
 
 /-- Kirchhoff perturbation function $\Psi_0(x, z, t)$ for Test 2 (lateral no-flux, top and
 bottom Dirichlet boundary conditions). -/
 noncomputable def gaPsi0Test2 (αv φ kS L ψd x z t : ℝ) : ℝ :=
   (1 - gaZeta αv ψd) * Real.sin (Real.pi * x / L) * Real.exp ((αv / 2) * (L - z)) *
     gaVerticalModalFactor αv φ kS L z t 1
+lemma gaPsi0Test2_def (αv φ kS L ψd x z t : ℝ) :
+    gaPsi0Test2 αv φ kS L ψd x z t =
+      (1 - gaZeta αv ψd) * Real.sin (Real.pi * x / L) * Real.exp ((αv / 2) * (L - z)) *
+        gaVerticalModalFactor αv φ kS L z t 1 := by rfl
 
 /-- Analytical pressure head $\Psi(x, z, t) = \psi_c \log(\zeta + \Psi_0(x, z, t))$ for Test 1. -/
 noncomputable def gaHeadTest1 (αv φ kS L ψd x z t : ℝ) : ℝ :=
   gardnerCapillaryRise αv * Real.log (gaZeta αv ψd + gaPsi0Test1 αv φ kS L ψd x z t)
+lemma gaHeadTest1_def (αv φ kS L ψd x z t : ℝ) :
+    gaHeadTest1 αv φ kS L ψd x z t =
+      gardnerCapillaryRise αv * Real.log (gaZeta αv ψd + gaPsi0Test1 αv φ kS L ψd x z t) := by rfl
 
 /-- Analytical pressure head $\Psi(x, z, t) = \psi_c \log(\zeta + \Psi_0(x, z, t))$ for Test 2. -/
 noncomputable def gaHeadTest2 (αv φ kS L ψd x z t : ℝ) : ℝ :=
   gardnerCapillaryRise αv * Real.log (gaZeta αv ψd + gaPsi0Test2 αv φ kS L ψd x z t)
+lemma gaHeadTest2_def (αv φ kS L ψd x z t : ℝ) :
+    gaHeadTest2 αv φ kS L ψd x z t =
+      gardnerCapillaryRise αv * Real.log (gaZeta αv ψd + gaPsi0Test2 αv φ kS L ψd x z t) := by rfl
 
 /-- Left boundary condition $\Psi(0, z, t) = \Psi_d$ for Test 1 when $\alpha_v \ne 0$. -/
 theorem gaHeadTest1_left_eq {αv : ℝ} (hα : αv ≠ 0) (φ kS L ψd z t : ℝ) :
@@ -336,14 +395,23 @@ end GreenAmptAnalytical
 section ApplicationScenarios
 
 /-- Piecewise-constant saturated hydraulic conductivity field on $[0, 100]^2$ for the L-shaped
-heterogeneous soil benchmark: $3 K_s$ inside the L-shaped subregion and $K_s$ in the lower-left
-subregion. -/
+heterogeneous soil benchmark (`Docts/Heter.tex:7-13`, `Imgs/Lshape_diagram.pdf`): $K_s$ in the
+upper-left subregion $\{(x, z) : (x \le 50 \land z \ge 20) \lor z \ge 80\}$ and $3 K_s$ in the
+complementary lower-right L-shaped subregion. -/
 noncomputable def heterogeneousLShapeKs (kS x z : ℝ) : ℝ :=
-  if x ≤ 50 ∧ z ≤ 50 then kS else 3 * kS
+  if (x ≤ 50 ∧ 20 ≤ z) ∨ 80 ≤ z then kS else 3 * kS
+
+/-- Definitional unfolding of `heterogeneousLShapeKs`. -/
+lemma heterogeneousLShapeKs_def (kS x z : ℝ) :
+    heterogeneousLShapeKs kS x z = if (x ≤ 50 ∧ 20 ≤ z) ∨ 80 ≤ z then kS else 3 * kS := by rfl
 
 /-- Cauchy solute inflow boundary flux $q_c = q_{\mathrm{in}} c_{\mathrm{in}}$ applied along the
 infiltration strip in the soil salt transport test. -/
 def saltCauchyInflowFlux (qIn cIn : ℝ) : ℝ := qIn * cIn
+
+/-- Definitional unfolding of `saltCauchyInflowFlux`. -/
+lemma saltCauchyInflowFlux_def (qIn cIn : ℝ) :
+    saltCauchyInflowFlux qIn cIn = qIn * cIn := by rfl
 
 /-- Three surface drip-fertigation schedules for applying ammonium nitrate
 ($\mathrm{NH}_4\mathrm{NO}_3$) over a total irrigation duration $T$. -/
@@ -363,6 +431,14 @@ noncomputable def fertigationWindow (s : NitrateFertigationStrategy) (T : ℝ) :
   | .strategyA => Set.Icc 0 (T / 2)
   | .strategyB => Set.Icc (T / 4) (3 * T / 4)
   | .strategyC => Set.Icc (T / 8) (5 * T / 8)
+
+/-- Definitional unfolding of `fertigationWindow`. -/
+lemma fertigationWindow_def (s : NitrateFertigationStrategy) (T : ℝ) :
+    fertigationWindow s T =
+      match s with
+      | .strategyA => Set.Icc 0 (T / 2)
+      | .strategyB => Set.Icc (T / 4) (3 * T / 4)
+      | .strategyC => Set.Icc (T / 8) (5 * T / 8) := by rfl
 
 /-- Every drip-fertigation strategy's active fertilizer window is contained within $[0, T]$ for
 $T \ge 0$. -/

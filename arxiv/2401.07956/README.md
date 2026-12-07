@@ -1,5 +1,7 @@
 # Formalization of *Vanishing coefficients in two $q$-series related to Legendre-signed partitions*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Taylor Daniels, *Vanishing coefficients in two $q$-series related to Legendre-signed partitions* (`arXiv:2401.07956v2`; Res. Number Theory 10 (2024), no. 4, Paper No. 81; DOI: `10.1007/s40993-024-00566-x`).
 
 ## Formalization Notes

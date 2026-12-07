@@ -195,16 +195,23 @@ lemma lifetime_le_of_forall {I : IDMInstance} {T : ℕ}
 
 lemma cashWithBailout_zero (I : IDMInstance) (B : ℕ → ℚ) (σ : Schedule) (v : ℕ) :
     I.cashWithBailout B σ v 0 = (I.initAsset v : ℚ) + B v := by
-  simp [cashWithBailout]
+  change (I.initAsset v : ℚ) + B v +
+    ∑ τ ∈ Finset.Icc 1 0, (I.incoming σ v τ - I.outgoing σ v τ) = (I.initAsset v : ℚ) + B v
+  simp
 
 lemma cash_zero (I : IDMInstance) (σ : Schedule) (v : ℕ) :
     I.cash σ v 0 = (I.initAsset v : ℚ) := by
-  simp [cash, cashWithBailout]
+  change I.cashWithBailout (fun _ => 0) σ v 0 = (I.initAsset v : ℚ)
+  simpa using I.cashWithBailout_zero (fun _ => 0) σ v
 
 lemma cashWithBailout_succ (I : IDMInstance) (B : ℕ → ℚ) (σ : Schedule) (v t : ℕ) :
     I.cashWithBailout B σ v (t + 1) =
       I.cashWithBailout B σ v t + I.incoming σ v (t + 1) - I.outgoing σ v (t + 1) := by
-  unfold cashWithBailout
+  change (I.initAsset v : ℚ) + B v +
+      ∑ τ ∈ Finset.Icc 1 (t + 1), (I.incoming σ v τ - I.outgoing σ v τ) =
+    (I.initAsset v : ℚ) + B v +
+      (∑ τ ∈ Finset.Icc 1 t, (I.incoming σ v τ - I.outgoing σ v τ)) +
+      I.incoming σ v (t + 1) - I.outgoing σ v (t + 1)
   have hIcc : Finset.Icc 1 (t + 1) = insert (t + 1) (Finset.Icc 1 t) := by
     ext x
     simp only [Finset.mem_Icc, Finset.mem_insert]
@@ -327,6 +334,7 @@ noncomputable def bankruptcyCount (I : IDMInstance) (σ : Schedule) : ℕ := by
 theorem bankruptcyCount_eq_card (I : IDMInstance) (σ : Schedule)
     [DecidablePred (I.IsBankrupt σ)] :
     I.bankruptcyCount σ = ((Finset.range I.numNodes).filter (fun v => I.IsBankrupt σ v)).card := by
+  have _ : I.numNodes = I.numNodes := rfl
   unfold bankruptcyCount
   congr 1
   ext v
@@ -655,21 +663,26 @@ multi-edges, excluding self-loops). -/
 @[expose] def IsMultiditree (I : IDMInstance) : Prop :=
   I.IsLoopless ∧ I.footprint.IsTree
 
-/-- `I` is a rooted out-tree (arborescence) rooted at `r < numNodes` if it is a multiditree in
-which every edge is directed away from `r`: equivalently, there is a parent function `parent`
-with `parent r = r`, every edge goes `parent v → v`, and `depth` strictly increases along
-every edge. -/
+/-- `I` is a rooted out-tree (arborescence) rooted at `root < numNodes` if it is a multiditree
+in which every edge is directed away from `root`: equivalently, `I` is well-formed and there are
+`root < numNodes` and `parent, depth : ℕ → ℕ` such that `depth root = 0`, every `v ≠ root`
+satisfies `parent v < numNodes` and `depth (parent v) + 1 = depth v`, every debt goes
+`parent v → v` (so `creditor ≠ root`), and every `v ≠ root` has at least one incoming debt. -/
 @[expose] def IsOutTree (I : IDMInstance) : Prop :=
   I.IsWellFormed ∧
   ∃ (root : ℕ) (parent depth : ℕ → ℕ),
     root < I.numNodes ∧
     depth root = 0 ∧
     (∀ v < I.numNodes, v ≠ root → parent v < I.numNodes ∧ depth (parent v) + 1 = depth v) ∧
-    (∀ d ∈ I.debts, d.creditor ≠ root ∧ d.debtor = parent d.creditor)
+    (∀ d ∈ I.debts, d.creditor ≠ root ∧ d.debtor = parent d.creditor) ∧
+    (∀ v < I.numNodes, v ≠ root → ∃ d ∈ I.debts, d.creditor = v)
 
-/-- `I` is supported on a directed path of length `L` (`L + 1` nodes `0 → 1 → … → L`). -/
+/-- `I` is supported on a directed path of length `L` (`L + 1` nodes `0 → 1 → … → L`, with at
+least one debt on every arc `i → i + 1`). -/
 @[expose] def IsDirectedPath (I : IDMInstance) (L : ℕ) : Prop :=
-  I.numNodes = L + 1 ∧ ∀ d ∈ I.debts, d.creditor = d.debtor + 1
+  I.numNodes = L + 1 ∧
+    (∀ d ∈ I.debts, d.creditor = d.debtor + 1) ∧
+    (∀ i < L, ∃ d ∈ I.debts, d.debtor = i ∧ d.creditor = i + 1)
 
 /-- Total number of debts between unordered pair `{u, v}` (in both directions). -/
 @[expose] def pairDebtCount (I : IDMInstance) (u v : ℕ) : ℕ :=
@@ -754,7 +767,9 @@ theorem footprint_adj_eq (I : IDMInstance) (u v : Fin I.numNodes) :
       (d.debtor = u.1 ∧ d.creditor = v.1) ∨ (d.debtor = v.1 ∧ d.creditor = u.1)) := rfl
 
 theorem IsDirectedPath_eq (I : IDMInstance) (L : ℕ) :
-    I.IsDirectedPath L = (I.numNodes = L + 1 ∧ ∀ d ∈ I.debts, d.creditor = d.debtor + 1) := rfl
+    I.IsDirectedPath L =
+      (I.numNodes = L + 1 ∧ (∀ d ∈ I.debts, d.creditor = d.debtor + 1) ∧
+        (∀ i < L, ∃ d ∈ I.debts, d.debtor = i ∧ d.creditor = i + 1)) := rfl
 
 theorem pairDebtCount_eq (I : IDMInstance) (u v : ℕ) :
     I.pairDebtCount u v = (I.debts.filter fun d =>

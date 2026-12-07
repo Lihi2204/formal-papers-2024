@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takeru Matsuda, Yuji Nakatsukasa,
    "Polynomial approximation of noisy functions", arXiv:2410.02317,
-   https://arxiv.org/abs/2410.02317v2, DOI: https://doi.org/10.1007/s00211-025-01485-4. Original
+   https://arxiv.org/abs/2410.02317v3, DOI: https://doi.org/10.1007/s00211-025-01485-4. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 # Pointwise Variance, Smoother Bounds, and Bias Analysis (`NoisyChebtrunc`)
 
 This module formalizes Section 3 of Matsuda and Nakatsukasa, *"Polynomial approximation of noisy
-functions"* (`arXiv:2410.02317v2`), establishing the unweighted least-squares smoother
+functions"* (`arXiv:2410.02317v3`), establishing the unweighted least-squares smoother
 representation, normal-equation optimality, exact covariance quadratic form (`eq:varexact`), and
 Christoffel/operator-norm variance bound (`eq:vars`), and then specializing to Chebyshev–Lobatto
 nodes to establish operator-norm bounds on $D T$ and $D^2 T$, the $L^2$ (`norm_s`) and sharp

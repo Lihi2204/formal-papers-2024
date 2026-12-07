@@ -197,7 +197,7 @@ theorem initPhase_unregistered_key_rejected [DecidableEq FogId] {params : ECDSAP
     (st : CloudState params FogId DeviceId) (hashId : FogId → ZMod n) (fid : FogId)
     (dF kCloud : (ZMod n)ˣ) (hnot : fid ∉ st.registeredFogs) :
     cloudIssueFogKeys st hashId fid dF kCloud = none := by
-  unfold cloudIssueFogKeys
+  change (if fid ∈ st.registeredFogs then _ else none) = none
   simp [hnot]
 
 /-- A Fog node with no bound public key in Cloud state is rejected by `cloudVerifyFogAuth`. -/
@@ -205,8 +205,9 @@ theorem initPhase_unbound_auth_rejected {params : ECDSAParams p n}
     (st : CloudState params FogId DeviceId) (hashMsg : Msg → ZMod n)
     (req : SignedAuthRequest FogId Msg n) (hnone : st.fogPublicKeys req.senderId = none) :
     cloudVerifyFogAuth st hashMsg req = .notValid := by
-  unfold cloudVerifyFogAuth
-  simp [hnone]
+  change (match st.fogPublicKeys req.senderId with
+    | none => AuthResult.notValid | some _ => _) = AuthResult.notValid
+  rw [hnone]
 
 /-- **Phase 1 Completeness Theorem** (Section 4.3.1, `paper.md:246-251`): after Cloud registers
 `fid` and issues `(st', bundle)`, the Cloud registration signature `bundle.regSig` verifies under
@@ -299,7 +300,7 @@ theorem iotAuth_unregistered_key_rejected [DecidableEq DeviceId] {params : ECDSA
     (fst : FogState params FogId DeviceId) (hashId : DeviceId → ZMod n) (did : DeviceId)
     (dI kFog : (ZMod n)ˣ) (hnot : did ∉ fst.authorizedDevices) :
     fogIssueDeviceKeys fst hashId did dI kFog = none := by
-  unfold fogIssueDeviceKeys
+  change (if did ∈ fst.authorizedDevices then _ else none) = none
   simp [hnot]
 
 /-- An IoT device with no bound public key at the Fog node is always rejected by
@@ -308,8 +309,9 @@ theorem iotAuth_unbound_auth_rejected {params : ECDSAParams p n}
     (fst : FogState params FogId DeviceId) (hashMsg : Msg → ZMod n)
     (req : SignedAuthRequest DeviceId Msg n) (hnone : fst.devicePublicKeys req.senderId = none) :
     fogVerifyDeviceAuth fst hashMsg req = .notValid := by
-  unfold fogVerifyDeviceAuth
-  simp [hnone]
+  change (match fst.devicePublicKeys req.senderId with
+    | none => AuthResult.notValid | some _ => _) = AuthResult.notValid
+  rw [hnone]
 
 /-- **Phase 2 Completeness Theorem** (Section 4.3.2, `paper.md:255-262`): after the Cloud IdP
 provisions `did` to Fog node `fst` and Fog issues `(fst', bundle)`, the Fog registration signature
@@ -484,7 +486,8 @@ theorem initPhase_stateless_replay {params : ECDSAParams p n}
     (req : SignedAuthRequest FogId Msg n)
     (hacc : cloudVerifyFogAuth st hashMsg req = .valid) (m : ℕ) :
     cloudVerifyFogTrace st hashMsg (List.replicate m req) = List.replicate m .valid := by
-  simp [cloudVerifyFogTrace, hacc]
+  change (List.replicate m req).map (cloudVerifyFogAuth st hashMsg) = List.replicate m .valid
+  simp [hacc]
 
 /-- Evaluate a sequence of Phase 2 IoT device authentication requests under the stateless verifier
 `fogVerifyDeviceAuth`. -/
@@ -501,7 +504,8 @@ theorem iotAuth_stateless_replay {params : ECDSAParams p n}
     (req : SignedAuthRequest DeviceId Msg n)
     (hacc : fogVerifyDeviceAuth fst hashMsg req = .valid) (m : ℕ) :
     fogVerifyDeviceTrace fst hashMsg (List.replicate m req) = List.replicate m .valid := by
-  simp [fogVerifyDeviceTrace, hacc]
+  change (List.replicate m req).map (fogVerifyDeviceAuth fst hashMsg) = List.replicate m .valid
+  simp [hacc]
 
 /-- Minimal stateful augmentation of `FogState` tracking consumed `(DeviceId, Nonce)` pairs to
 achieve the replay resistance claimed in Section 3 (`paper.md:63`). -/

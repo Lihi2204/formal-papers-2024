@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Minh-Thang Do, Hoang-Long Ngo, Dai Taguchi,
    "Strong solution and approximation of time-dependent radial Dunkl processes with
-   multiplicative noise", arXiv:2410.10457, https://arxiv.org/abs/2410.10457. Original paper
+   multiplicative noise", arXiv:2410.10457 (v1), https://arxiv.org/abs/2410.10457. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Probability.Process.StochasticInterval
 Section 3 (`Sec_3`, lines 1280–1935) of Do, Ngo, and Taguchi (`arXiv:2410.10457`): `Assump2`,
 uniform grid (`gridStep`, `gridTime`, `brownianIncr`), 1-Lipschitz implicit solver
 `implicitStepSol`, $\theta$-scheme `thetaScheme`, error terms (`approxErr`, `Rsigma`, `Rb`, `Rg`,
-`rSigma`, `rb`, `rg`), recursive identity \eqref{property_e} (`approxErr_succ_ae`), and uniform
+`rSigma`, `rb`, `rg`), recursive identity Eq. (23) (`approxErr_succ_ae`), and uniform
 $L^2(P)$ moment bounds (`Assump2.exists_sq_norm_bound_V`, `Assump2.memLp_two_V`).
 -/
 
@@ -322,6 +322,22 @@ lemma thetaScheme_zero {Ω : Type*} (B : Fin r → ℝ≥0 → Ω → ℝ) (T : 
     (ξ : EuclideanSpace ℝ (Fin d)) (n : ℕ) (θ : ℝ) (ω : Ω) :
     thetaScheme B T D b σ g ξ n θ 0 ω = ξ := by rfl
 
+/-- Recursive step unfolding lemma for `thetaScheme`. -/
+lemma thetaScheme_succ {Ω : Type*} (B : Fin r → ℝ≥0 → Ω → ℝ) (T : ℝ≥0)
+    (D : Set (EuclideanSpace ℝ (Fin d)))
+    (b : ℝ≥0 → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (σ : ℝ≥0 → EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ)
+    (g : ℝ≥0 → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (ξ : EuclideanSpace ℝ (Fin d)) (n : ℕ) (θ : ℝ) (ℓ : ℕ) (ω : Ω) :
+    thetaScheme B T D b σ g ξ n θ (ℓ + 1) ω =
+      implicitStepSol D g (gridTime T n (ℓ + 1)) ((1 - θ) * gridStep T n)
+        (thetaScheme B T D b σ g ξ n θ ℓ ω +
+          WithLp.toLp 2 ((σ (gridTime T n ℓ) (thetaScheme B T D b σ g ξ n θ ℓ ω)).mulVec
+            (brownianIncr B T n ℓ ω).ofLp) +
+          gridStep T n • b (gridTime T n ℓ) (thetaScheme B T D b σ g ξ n θ ℓ ω) +
+          (θ * gridStep T n) • g (gridTime T n ℓ)
+            (thetaScheme B T D b σ g ξ n θ ℓ ω)) := by rfl
+
 /-- When `T = 0`, `thetaScheme` is identically equal to `ξ` for all `ℓ`. -/
 lemma thetaScheme_of_T_eq_zero {Ω : Type*} (B : Fin r → ℝ≥0 → Ω → ℝ)
     {D : Set (EuclideanSpace ℝ (Fin d))}
@@ -579,7 +595,7 @@ theorem g_thetaScheme_memLp_two (hc : ∀ j, ∀ᵐ ω ∂P, Continuous (fun t �
 
 end
 
-/-! ### Section 4: Error Decomposition and Recursive Identity \eqref{property_e} -/
+/-! ### Section 4: Error Decomposition and Recursive Identity Eq. (23) -/
 
 section
 variable {Ω : Type*} (B : Fin r → ℝ≥0 → Ω → ℝ) (T : ℝ≥0)
@@ -657,7 +673,7 @@ noncomputable def rg (n : ℕ) (θ : ℝ) (ℓ : ℕ) (ω : Ω) : EuclideanSpace
       (1 - θ) • g (gridTime T n (ℓ + 1)) (V (gridTime T n (ℓ + 1)) ω)) ∂nnvolume
 
 /-- Definitional unfolding of `rg`. -/
-@[simp] lemma rg_def (n : ℕ) (θ : ℝ) (ℓ : ℕ) (ω : Ω) :
+lemma rg_def (n : ℕ) (θ : ℝ) (ℓ : ℕ) (ω : Ω) :
     rg T g V n θ ℓ ω =
       ∫ s in Set.Ioc (gridTime T n ℓ) (gridTime T n (ℓ + 1)),
         (g s (V s ω) - θ • g (gridTime T n ℓ) (V (gridTime T n ℓ) ω) -
@@ -735,7 +751,7 @@ private lemma ae_integrableOn_b_and_g (hA : Assump2 hB T D b σ g ξ V Lbs h₀)
       ext s; simp]
     exact hbg_int.sub hb_int⟩
 
-/-- Recursive error identity \eqref{property_e} (lines 1358–1368) for every `ℓ < n`. -/
+/-- Recursive error identity Eq. (23) (lines 1358–1368) for every `ℓ < n`. -/
 theorem approxErr_succ_ae (hc : ∀ j, ∀ᵐ ω ∂P, Continuous (fun t ↦ B j t ω))
     (hA : Assump2 hB T D b σ g ξ V Lbs h₀) {n : ℕ} (hn : 1 ≤ n) (hh : gridStep T n < h₀)
     {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ < 1 / 2) {ℓ : ℕ} (hℓ : ℓ < n) :
@@ -1400,8 +1416,7 @@ theorem Assump2.exists_sq_norm_bound_V
       (((integrable_const A_gron).add hM_int).add (hIoc_int.const_mul C1)) hae_pt
     have hadd1 := integral_add ((integrable_const A_gron).add hM_int) (hIoc_int.const_mul C1)
     have hadd2 := integral_add (integrable_const A_gron) hM_int
-    have hconst : ∫ _ : Ω, A_gron ∂P = A_gron := by
-      rw [integral_const, probReal_univ, smul_eq_mul, one_mul]
+    have hconst : ∫ _ : Ω, A_gron ∂P = A_gron := by rw [integral_const, probReal_univ]; simp
     have hM0 := hB'.integral_indepMultiIto_eq_zero hc hHc_bi t
     have hswap : ∫ ω, C1 * ∫ s in Set.Ioc 0 t, Xstop s ω ∂nnvolume ∂P =
         C1 * ∫ s in Set.Ioc 0 t, (∫ ω, Xstop s ω ∂P) ∂nnvolume := by
@@ -1432,9 +1447,8 @@ theorem Assump2.exists_sq_norm_bound_V
           exact_mod_cast hk.trans (Nat.le_add_left k R₀)
         linarith [hBω u ⟨hu.1, hu.2.trans ht⟩, Set.mem_Ici.mp huR, le_max_left Bω 0]
       change ‖Vc t ω‖ₑ ^ (2 : ℝ) = f k ω; dsimp only [f]
-      have hmeq : (min (t : WithTop ℝ≥0) (hit (R₀ + k) ω)).untopA = t := by
-        rw [min_eq_left hτ_gt.le]; rfl
-      rw [hmeq]
+      rw [show (min (t : WithTop ℝ≥0) (hit (R₀ + k) ω)).untopA = t by
+        rw [min_eq_left hτ_gt.le]; rfl]
     have hfatou : ∫⁻ ω, ‖Vc t ω‖ₑ ^ (2 : ℝ) ∂P ≤ liminf (fun k ↦ ∫⁻ ω, f k ω ∂P) atTop := by
       rw [show (fun ω ↦ ‖Vc t ω‖ₑ ^ (2 : ℝ)) = fun ω ↦ liminf (fun k ↦ f k ω) atTop from
         funext fun ω ↦ (hf_lim ω).liminf_eq.symm]
@@ -1446,8 +1460,7 @@ theorem Assump2.exists_sq_norm_bound_V
     have hf_eq (ω : Ω) :
         f k ω = ENNReal.ofReal (‖Vc ((min (t : WithTop ℝ≥0) (hit (R₀ + k) ω)).untopA) ω‖ ^ 2) := by
       dsimp only [f]
-      rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by positivity),
-        Real.rpow_two]
+      rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) zero_le_two, Real.rpow_two]
     have hf_int : Integrable (fun ω ↦
         ‖Vc ((min (t : WithTop ℝ≥0) (hit (R₀ + k) ω)).untopA) ω‖ ^ 2) P :=
       Integrable.of_bound ((hf_m k).ennreal_toReal.aestronglyMeasurable.congr
@@ -1463,8 +1476,7 @@ theorem Assump2.exists_sq_norm_bound_V
     (lintegral_congr_ae ((hVc_ae t).mono fun ω hω ↦ by show _ = _; rw [hω])).trans_le hlint
   have heq_V : (fun ω ↦ ENNReal.ofReal (‖V t ω‖ ^ 2)) = fun ω ↦ ‖V t ω‖ₑ ^ (2 : ℝ) :=
     funext fun ω ↦ by
-      rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by positivity),
-        Real.rpow_two]
+      rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) zero_le_two, Real.rpow_two]
   have hsq_int : Integrable (fun ω ↦ ‖V t ω‖ ^ 2) P :=
     ⟨(hVt_sm.norm.pow 2).aestronglyMeasurable,
       (hasFiniteIntegral_iff_ofReal (.of_forall fun _ ↦ sq_nonneg _)).mpr
@@ -1475,14 +1487,10 @@ theorem Assump2.exists_sq_norm_bound_V
   exact hlint_V
 
 /-- Under `Assump2`, `V t` lies in `L²(P)` for every `t ≤ T`. -/
-theorem Assump2.memLp_two_V
-    (hc : ∀ j, ∀ᵐ ω ∂P, Continuous (fun t ↦ B j t ω))
-    (hA : Assump2 hB T D b σ g ξ V Lbs h₀) {t : ℝ≥0} (ht : t ≤ T) :
-    MemLp (V t) 2 P :=
+theorem Assump2.memLp_two_V (hc : ∀ j, ∀ᵐ ω ∂P, Continuous (fun t ↦ B j t ω))
+    (hA : Assump2 hB T D b σ g ξ V Lbs h₀) {t : ℝ≥0} (ht : t ≤ T) : MemLp (V t) 2 P :=
   (hA.exists_sq_norm_bound_V hc).choose_spec.2 t ht |>.1
 
 end
-
 end
-
 end Papers.arxiv_2410_10457

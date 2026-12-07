@@ -21,32 +21,31 @@ import Mathlib.Data.Fin.VecNotation
 
 Formalization of Section 4 (`BOT.tex`) and the graph/tree cost results of Section 5
 (`Combinatorics.tex`) of Bohan Zhou (`arXiv:2403.02433v1`): alternating-series book shifting, the
-bijection with admissible non-crossing parent trees (`lem: P3`), the tree cost rearrangement
-identity (`\eqref{eq: re-arrange_P}`), the worked five-stack example (`eg: eg1`), and the
-branched optimal transport formulation (`prob: BOT_formulation`) with Bressan's lower bound.
+bijection with admissible non-crossing parent trees (Lemma 5.1), the tree cost rearrangement
+identity (Eq. (5.4)), the worked five-stack example (Example 4.1), and the
+branched optimal transport formulation (Problem 2) with Bressan's lower bound.
 
 ## Main declarations
 
 * `AlternatingSeries`, `AlternatingSeries.totalLength`, `AlternatingSeries.mergeAt`,
   `AlternatingSeries.mergeAtCost`, `SeriesSortingPlan`, `SeriesSortingPlan.cost`,
-  `remark_reverse_operation_cheaper`: discrete alternating stack plans and Section 4.1 remark.
+  `remark_reverse_operation_cheaper`: discrete alternating stack plans and Remark 4.1.
 * `SeriesSortingPlan.toParent`, `seriesSortingPlan_toParent_admissible`,
   `admissibleParentToSeriesPlan`, `admissibleParent_iff_exists_seriesSortingPlan`,
-  `exampleN4_no_seriesSortingPlan`: equivalence with admissible parent trees (`lem: P3`).
+  `exampleN4_no_seriesSortingPlan`: equivalence with admissible parent trees (Lemma 5.1).
 * `heavisideIndicator`, `treeFlowEdgeCost`, `rearrangedTreeCost`, `treeFlowEdgeCost_eq_rearranged`,
   `rootedTreeMinCost`, `rootedTreeMinCost_le`: tree cost rearrangement and rooted-tree problem.
 * `exampleEg1Series`, `exampleEg1Plan`, `exampleEg1_series_cost_eq`, `exampleEg1Parent`,
-  `exampleEg1Parent_admissible`, `exampleEg1_tree_cost_eq`: worked example (`eg: eg1`).
+  `exampleEg1Parent_admissible`, `exampleEg1_tree_cost_eq`: worked example (Example 4.1).
 * `CollinearOrderedMetric`, `TransportGraph`, `TransportGraph.cost`, `IsAncestor`,
   `parentTransportGraph`, `parentTransportGraph_cost_eq`, `inducedSeriesDensity`,
-  `seriesSortingPlan_to_sortingPlan`, `parentTransportGraph_cost_lower_bound`: Kirchhoff flow
-  networks and Bressan's `C(κ) |log ε|` lower bound (`prob: BOT_formulation`).
+  `seriesSortingPlanToSortingPlan`, `parentTransportGraph_cost_lower_bound`: Kirchhoff flow
+  networks and Bressan's `C(κ) |log ε|` lower bound (Problem 2).
 
 ## Source correspondence
 
-* `BOT.tex` (Section 4.1, Remark, `eg: eg1`, `prob: BOT_formulation`, `\eqref{eq: Kirchoff}`,
-  `\eqref{eq: book_branch}`).
-* `Combinatorics.tex` (`lem: P3`, `\eqref{eq: re-arrange_P}`, `prop: bressan1d_rooted_tree`).
+* `BOT.tex` (Section 4.1, Remark 4.1, Example 4.1, Problem 2, Eq. (4.1), Eq. (4.2)).
+* `Combinatorics.tex` (Lemma 5.1, Eq. (5.4), Problem 3).
 -/
 
 public section
@@ -156,7 +155,7 @@ theorem remark_reverse_operation_cheaper :
   · simp [revTailPlan, revSeries, elementaryCost_apply]; norm_num
   · simp [revTailPlan, revSeries, elementaryCost_apply]; norm_num
 
-/-! ### 2. Parent Tree Correspondence (`lem: P3`, `Combinatorics.tex`) -/
+/-! ### 2. Parent Tree Correspondence (Lemma 5.1, `Combinatorics.tex`) -/
 
 private def mergeVertex {k : ℕ} (j : Fin (k + 1)) (v : Fin (k + 2)) : Fin (k + 1) :=
   if hv : v.val ≤ j.val then ⟨v.val, by omega⟩ else ⟨v.val - 1, by omega⟩
@@ -294,7 +293,7 @@ private lemma contractParent_isAdmissible {k : ℕ} {P : Fin (k + 2) → Fin (k 
       (hP.le_of_lt_of_lt ((unmergeVertex_lt_iff j u₁ u₂).mpr hu₁₂) hv₂_lt)
 
 /-- Construct a discrete `SeriesSortingPlan S` realizing any admissible parent function `P` on
-`Fin (k + 1)` (`lem: P3`, `Combinatorics.tex`). -/
+`Fin (k + 1)` (Lemma 5.1, `Combinatorics.tex`). -/
 noncomputable def admissibleParentToSeriesPlan : {k : ℕ} → (P : Fin (k + 1) → Fin (k + 1)) →
     IsAdmissibleParent P → (S : AlternatingSeries k) → SeriesSortingPlan S
   | 0, _, _, S => SeriesSortingPlan.nil S
@@ -321,7 +320,7 @@ theorem admissibleParentToSeriesPlan_toParent : {k : ℕ} → (P : Fin (k + 1) �
       exact unmergeVertex_mergeVertex_of_ne j fun hPv ↦ hj.2 v (Fin.ext hPv)
 
 /-- A parent function `P : Fin (k + 1) → Fin (k + 1)` is admissible if and only if it is induced
-by a discrete `SeriesSortingPlan` (`lem: P3`). -/
+by a discrete `SeriesSortingPlan` (Lemma 5.1). -/
 theorem admissibleParent_iff_exists_seriesSortingPlan {k : ℕ} (P : Fin (k + 1) → Fin (k + 1))
     (S : AlternatingSeries k) :
     IsAdmissibleParent P ↔ ∃ plan : SeriesSortingPlan S, plan.toParent = P :=
@@ -334,7 +333,7 @@ theorem exampleN4_no_seriesSortingPlan (S : AlternatingSeries 3) :
     ¬ ∃ plan : SeriesSortingPlan S, plan.toParent = exampleN4Parent := by
   rw [← admissibleParent_iff_exists_seriesSortingPlan]; exact exampleN4_not_admissible
 
-/-! ### 3. Tree Cost Rearrangement (`\eqref{eq: re-arrange_P}`) & Rooted Tree Problem -/
+/-! ### 3. Tree Cost Rearrangement (Eq. (5.4)) & Rooted Tree Problem -/
 
 /-- Heaviside step indicator `H(x) = 1` for `x > 0` and `0` for `x ≤ 0`. -/
 @[expose] def heavisideIndicator (x : ℤ) : ℝ := if 0 < x then 1 else 0
@@ -351,7 +350,7 @@ def treeFlowEdgeCost {N : ℕ} (P : Fin N → Fin N) (hP : IsParentFunction P)
     ∑ k ∈ Finset.Ico i.val (P ⟨i.val, by omega⟩).val,
       if hk : k < N - 1 then b ⟨k, hk⟩ else 0)
 
-/-- Rearranged rooted tree transport cost (`\eqref{eq: re-arrange_P}`):
+/-- Rearranged rooted tree transport cost (Eq. (5.4)):
 `∑_{i=0}^{N-2} (a_i * dep(i) + b_i * ∑_{j ≤ i} H(P(j) - i))`. -/
 def rearrangedTreeCost {N : ℕ} (P : Fin N → Fin N) (hP : IsParentFunction P)
     (a b : Fin (N - 1) → ℝ) : ℝ :=
@@ -367,7 +366,7 @@ private lemma sum_Ico_fin {M : ℕ} {u v : ℕ} (hv : v ≤ M) (f : Fin M → �
     (fun i hi ↦ ⟨i.val, Finset.mem_Ico.mpr (Finset.mem_filter.mp hi).2, Fin.ext rfl⟩)
     (fun k hk ↦ dite_eq_left (by have := (Finset.mem_Ico.mp hk).2; omega))
 
-/-- Exact algebraic rearrangement identity (`\eqref{eq: re-arrange_P}`, `Combinatorics.tex`). -/
+/-- Exact algebraic rearrangement identity (Eq. (5.4), `Combinatorics.tex`). -/
 theorem treeFlowEdgeCost_eq_rearranged {N : ℕ} (P : Fin N → Fin N) (hP : IsParentFunction P)
     (a b : Fin (N - 1) → ℝ) :
     treeFlowEdgeCost P hP a b = rearrangedTreeCost P hP a b := by
@@ -536,7 +535,7 @@ private lemma admissibleParentSet_nonempty {N : ℕ} (hN : 0 < N) :
   refine ⟨⟨fun i hi ↦ by omega, fun i hi ↦ Fin.ext (by simp; omega)⟩, fun _ _ _ _ ↦ le_rfl⟩
 
 /-- Minimum of `rearrangedTreeCost` over all admissible (non-crossing) parent functions on
-`Fin N` (`prop: bressan1d_rooted_tree`, `Combinatorics.tex`). -/
+`Fin N` (Problem 3, `Combinatorics.tex`). -/
 noncomputable def rootedTreeMinCost {N : ℕ} (hN : 0 < N) (a b : Fin (N - 1) → ℝ) : ℝ :=
   ((admissibleParentSet N).image
     (fun P ↦ if hP : IsParentFunction P then rearrangedTreeCost P hP a b else 0)).min'
@@ -553,28 +552,29 @@ theorem rootedTreeMinCost_le {N : ℕ} (hN : 0 < N) (a b : Fin (N - 1) → ℝ)
   simpa only [(mem_admissibleParentSet.mp hP).toIsParentFunction, ↓reduceDIte] using
     Finset.min'_le _ _ hmem
 
-/-! ### 4. Worked Five-Stack Example (`eg: eg1`, `BOT.tex`) -/
+/-! ### 4. Worked Five-Stack Example (Example 4.1, `BOT.tex`) -/
 
-/-- The five-stack alternating series `{12, -5, 7, -10, 5, -17, 4, -5, 14, -5}` from `eg: eg1`. -/
+/-- The five-stack alternating series `{12, -5, 7, -10, 5, -17, 4, -5, 14, -5}` from Example 4.1. -/
 @[expose] def exampleEg1Series : AlternatingSeries 5 where
   a := ![12, 7, 5, 4, 14]
   b := ![5, 10, 17, 5, 5]
   ha i := by fin_cases i <;> norm_num
   hb i := by fin_cases i <;> norm_num
 
-/-- The five-step series sorting plan of `eg: eg1` (`j = 2, 3, 0, 0, 0` in zero-based indexing). -/
+/-- The five-step series sorting plan of Example 4.1 (`j = 2, 3, 0, 0, 0` in zero-based
+indexing). -/
 def exampleEg1Plan : SeriesSortingPlan exampleEg1Series :=
   SeriesSortingPlan.cons 2 (SeriesSortingPlan.cons 3 (SeriesSortingPlan.cons 0
     (SeriesSortingPlan.cons 0 (SeriesSortingPlan.cons 0 (SeriesSortingPlan.nil _)))))
 
-/-- The series sorting plan in `eg: eg1` has total cost `22 + 19 + 17 + 46 + 38 = 142`. -/
+/-- The series sorting plan in Example 4.1 has total cost `22 + 19 + 17 + 46 + 38 = 142`. -/
 theorem exampleEg1_series_cost_eq : exampleEg1Plan.cost = 142 := by
   dsimp only [exampleEg1Plan]
   simp only [SeriesSortingPlan.cost_cons, SeriesSortingPlan.cost_nil,
     AlternatingSeries.mergeAtCost_apply]
   simp [AlternatingSeries.mergeAt, exampleEg1Series]; norm_num
 
-/-- Parent function `![1, 3, 3, 5, 5, 5]` on `Fin 6` corresponding to `eg: eg1`. -/
+/-- Parent function `![1, 3, 3, 5, 5, 5]` on `Fin 6` corresponding to Example 4.1. -/
 def exampleEg1Parent : Fin 6 → Fin 6 := ![1, 3, 3, 5, 5, 5]
 
 /-- `exampleEg1Parent` is a non-crossing admissible parent function. -/
@@ -592,10 +592,10 @@ theorem exampleEg1_tree_cost_eq :
   rw [treeFlowEdgeCost_eq_rearranged] at hcost
   simp_rw [← hplan]; rw [← hcost, exampleEg1_series_cost_eq]
 
-/-! ### 5. Branched Optimal Transport Formulation (`prob: BOT_formulation`, `BOT.tex`) -/
+/-! ### 5. Branched Optimal Transport Formulation (Problem 2, `BOT.tex`) -/
 
 /-- A pseudo-metric partial order satisfying the collinear additivity identity
-`dist x z = dist x y + dist y z` whenever `x ≤ y ≤ z` (`BOT.tex`, `prob: BOT_formulation`). -/
+`dist x z = dist x y + dist y z` whenever `x ≤ y ≤ z` (`BOT.tex`, Problem 2). -/
 class CollinearOrderedMetric (X : Type*) extends PseudoMetricSpace X, PartialOrder X where
   /-- Additivity of distance along ordered triples `x ≤ y ≤ z`. -/
   dist_add_of_le : ∀ {x y z : X}, x ≤ y → y ≤ z → dist x z = dist x y + dist y z
@@ -608,7 +608,7 @@ instance : CollinearOrderedMetric ℝ where
 
 /-- A directed transport graph routing source masses `a_0, ..., a_{k-1}` at `x_0, ..., x_{k-1}`
 to the sink `x_k` subject to order-compatibility, positive edge weights, and Kirchhoff's flow
-conservation law (`\eqref{eq: Kirchoff}`, `BOT.tex`). -/
+conservation law (Eq. (4.1), `BOT.tex`). -/
 structure TransportGraph {X : Type*} [PseudoMetricSpace X] [PartialOrder X] (k : ℕ)
     (x : Fin (k + 1) → X) (a : Fin k → ℝ) where
   /-- Directed edge set on the vertex indices `{0, ..., k}`. -/
@@ -621,13 +621,13 @@ structure TransportGraph {X : Type*} [PseudoMetricSpace X] [PartialOrder X] (k :
   weight : Fin (k + 1) × Fin (k + 1) → ℝ
   /-- Strict positivity of edge weights (`ω : E(G) → (0, +∞)`). -/
   weight_pos : ∀ e ∈ edges, 0 < weight e
-  /-- Kirchhoff's flow conservation at every vertex (`\eqref{eq: Kirchoff}`). -/
+  /-- Kirchhoff's flow conservation at every vertex (Eq. (4.1)). -/
   kirchhoff : ∀ v : Fin (k + 1),
     (∑ e ∈ edges.filter (fun e ↦ e.1 = v), weight e) =
       (∑ e ∈ edges.filter (fun e ↦ e.2 = v), weight e) +
         if hv : v.val < k then a ⟨v.val, hv⟩ else -(∑ i : Fin k, a i)
 
-/-- Total branched transport cost `∑_{e ∈ E(G)} (ω(e) + d(e))` (`\eqref{eq: book_branch}`). -/
+/-- Total branched transport cost `∑_{e ∈ E(G)} (ω(e) + d(e))` (Eq. (4.2)). -/
 def TransportGraph.cost {X : Type*} [PseudoMetricSpace X] [PartialOrder X] {k : ℕ}
     {x : Fin (k + 1) → X} {a : Fin k → ℝ} (G : TransportGraph k x a) : ℝ :=
   ∑ e ∈ G.edges, (G.weight e + dist (x e.1) (x e.2))
@@ -886,7 +886,7 @@ private lemma collinear_dist_eq_sum_Ico {X : Type*} [CollinearOrderedMetric X]
     congr 1; exact congrArg₂ dist rfl (congrArg x (Fin.ext (by dsimp only [w]; omega)))
 
 /-- The cost of `parentTransportGraph` in any `CollinearOrderedMetric` equals `rearrangedTreeCost`
-(`\eqref{eq: re-arrange_P}`, `BOT.tex` & `Combinatorics.tex`). -/
+(Eq. (5.4), `BOT.tex` & `Combinatorics.tex`). -/
 theorem parentTransportGraph_cost_eq {X : Type*} [CollinearOrderedMetric X]
     {k : ℕ} (P : Fin (k + 1) → Fin (k + 1)) (hP : IsParentFunction P)
     {x : Fin (k + 1) → X} (hx : Monotone x) {a : Fin k → ℝ} (ha : ∀ i : Fin k, 0 < a i) :
@@ -913,8 +913,8 @@ def AlternatingSeries.whiteStart {k : ℕ} (S : AlternatingSeries k) (j : Fin k)
 def AlternatingSeries.whiteEnd {k : ℕ} (S : AlternatingSeries k) (j : Fin k) : ℝ :=
   S.whiteStart j + S.a j
 
-/-- Piecewise indicator density `\eqref{eq: book_branch}` induced on `[0, 1]` by an alternating
-series `S` (`BOT.tex:92-100`). -/
+/-- Piecewise indicator density (Problem 2, `BOT.tex:92-100`) induced on `[0, 1]` by an
+alternating series `S`. -/
 noncomputable def inducedSeriesDensity {k : ℕ} (S : AlternatingSeries k) (x : ℝ) : ℝ :=
   if ∃ j : Fin k, S.whiteStart j ≤ x ∧ x ≤ S.whiteEnd j then 1 else 0
 private lemma whiteStart_nonneg {k : ℕ} (S : AlternatingSeries k) (j : Fin k) :
@@ -1427,7 +1427,7 @@ private lemma terminalOfSteps_of_eq {ρ₁ ρ₂ : ℝ → ℝ} (h : ρ₁ = ρ�
     terminalOfSteps ρ₁ steps = terminalOfSteps ρ₂ steps := h ▸ rfl
 /-- Convert any discrete `SeriesSortingPlan S` on a unit-length alternating series
 (`S.totalLength = 1`) into a continuous `SortingPlan (inducedSeriesDensity S)` of equal cost. -/
-noncomputable def seriesSortingPlan_to_sortingPlan {k : ℕ} {S : AlternatingSeries k}
+noncomputable def seriesSortingPlanToSortingPlan {k : ℕ} {S : AlternatingSeries k}
     (htot : S.totalLength = 1) (plan : SeriesSortingPlan S) :
     SortingPlan (inducedSeriesDensity S) :=
   { steps := (seriesSortingPlanToSteps 0 0 le_rfl le_rfl (by linarith) plan).1
@@ -1445,12 +1445,12 @@ noncomputable def seriesSortingPlan_to_sortingPlan {k : ℕ} {S : AlternatingSer
       simp only [shiftedSeriesDensity, emptyAlternatingSeries, Fin.exists_fin_zero, false_or,
         terminalDensity_apply]
       have hx1 : x < 1 := lt_of_le_of_ne hx.2.2 hnot; split_ifs <;> grind }
-private lemma seriesSortingPlan_to_sortingPlan_totalCost {k : ℕ} {S : AlternatingSeries k}
+private lemma seriesSortingPlanToSortingPlan_totalCost {k : ℕ} {S : AlternatingSeries k}
     (htot : S.totalLength = 1) (plan : SeriesSortingPlan S) :
-    (seriesSortingPlan_to_sortingPlan htot plan).totalCost = plan.cost :=
+    (seriesSortingPlanToSortingPlan htot plan).totalCost = plan.cost :=
   (seriesSortingPlanToSteps 0 0 le_rfl le_rfl (by linarith) plan).2.2.2
 
-/-- Branched optimal transport lower bound (`prob: BOT_formulation`, `BOT.tex:83-121`): if the
+/-- Branched optimal transport lower bound (Problem 2, `BOT.tex:83-121`): if the
 induced series density of `S` (with unit total length `S.totalLength = 1`) is `κ`-mixed at scale
 `ε ≤ κ / 4` and `x : Fin (k + 1) → X` is monotone with consecutive distances
 `dist (x i) (x (i + 1)) = S.b i` in a `CollinearOrderedMetric X`, then for any admissible
@@ -1473,8 +1473,8 @@ theorem parentTransportGraph_cost_lower_bound {X : Type*} [CollinearOrderedMetri
   have hcost2 : rearrangedTreeCost P hP.toIsParentFunction S.a S.b = plan.cost := by
     rw [← treeFlowEdgeCost_eq_rearranged]; subst hplan_P
     exact (seriesSortingPlan_cost_eq_treeFlowEdgeCost plan).symm
-  rw [hcost1, hcost2, ← seriesSortingPlan_to_sortingPlan_totalCost htot plan]
+  rw [hcost1, hcost2, ← seriesSortingPlanToSortingPlan_totalCost htot plan]
   exact bressan_one_dim_lower_bound (inducedSeriesDensity_isBinaryDensity S) hmix hε
-    (seriesSortingPlan_to_sortingPlan htot plan)
+    (seriesSortingPlanToSortingPlan htot plan)
 
 end Papers.arxiv_2403_02433

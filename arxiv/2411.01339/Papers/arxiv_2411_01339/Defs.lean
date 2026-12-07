@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pham Viet Hai, Waleed Noor, Osmar Reis
    Severiano, "Cyclicity of composition operators on the Paley-Wiener spaces", arXiv:2411.01339,
-   https://arxiv.org/abs/2411.01339v1, DOI: https://doi.org/10.5802/crmath.765. Original paper
+   https://arxiv.org/abs/2411.01339v4, DOI: https://doi.org/10.5802/crmath.765. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ composition operators $C_\phi f = f \circ \phi$ induced by affine symbols $\phi(
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2411.01339v1`), Section 1 and
+Corresponds to `main.tex` (`arXiv:2411.01339v4`), Section 1 and
 Section 2.2:
 - Equations `\eqref{b1}`, `\eqref{symbol}` (`main.tex:133, 248`): `affineSymbol`, `compOp`.
 - Equation `\eqref{iterate}` and fixed-point convergence (`main.tex:252–258`): `iterateShift`,

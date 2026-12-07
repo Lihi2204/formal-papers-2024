@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tianya Li, Yongpeng Wu, Junyuan Gao, Wenjun
    Zhang, Xiang-Gen Xia, Derrick Wing Kwan Ng, Chengshan Xiao, "Asynchronous MIMO-OFDM Massive
-   Unsourced Random Access with Codeword Collisions", arXiv:2405.11883 (v1),
+   Unsourced Random Access with Codeword Collisions", arXiv:2405.11883 (v2),
    https://arxiv.org/abs/2405.11883. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Affine
 
 Formalization of the Section 5.2 missed-detection analysis (`main.tex:491`, `equ-54`, `l. 493`) and
 joint Section 5.2 non-vacuity witness for Tianya Li et al., "Asynchronous MIMO-OFDM Massive
-Unsourced Random Access with Codeword Collisions" (`arXiv:2405.11883v1`), proved under standard
+Unsourced Random Access with Codeword Collisions" (`arXiv:2405.11883v2`), proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). (Tree-decoder path/complexity bounds
 `equ-52` and `l. 503` reside in `TreeDecodingAnalysis.lean`; false-alarm bounds and the `l. 486`
 erratum reside in `FalseAlarmAnalysis.lean`.)

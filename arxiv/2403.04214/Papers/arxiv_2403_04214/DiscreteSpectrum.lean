@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kazuyuki Wada, "Exponential decay property
-   for eigenfunctions of quantum walks", arXiv:2403.04214 (v1),
+   for eigenfunctions of quantum walks", arXiv:2403.04214 (v2),
    https://arxiv.org/abs/2403.04214. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Normed.Operator.Compact.Finite.Rank
 # Existence of Discrete Spectrum for Multi-Dimensional Quantum Walks with One Defect
 
 Formalizes the existence of discrete spectrum for the multi-dimensional split-step quantum walk
-with a single-site coin defect (`arXiv:2403.04214v1`, Section 3):
+with a single-site coin defect (`arXiv:2403.04214v2`, Section 3):
 
 * Parameter domains `UnitShiftDomain` (`D`) and `DirUnitShiftDomain` (`D_l`), Pauli actions
   `sigma1`, `sigmaPlus`, `sigma3`, local defect coin `defectCoinFn`, and assumptions
@@ -40,7 +40,7 @@ with a single-site coin defect (`arXiv:2403.04214v1`, Section 3):
 
 ## Source correspondence
 
-Corresponds to `ExpdecayQW2.tex` (`arXiv:2403.04214v1`,
+Corresponds to `ExpdecayQW2.tex` (`arXiv:2403.04214v2`,
 Section 3, lines 384–450): `D`, `D_l`, `\label{Ass:coin}`, `\label{Ass:FFS2}`, `a_\Omega`,
 `a_\Phi`, `\label{Ass:FFS3}`, and `\label{Thm:FFS}`.
 -/

@@ -27,10 +27,9 @@ import TauCeti.Analysis.SpecialFunctions.Exp.Limits
 /-!
 # Special Cases for `m_X(t; j)`: Gompertz & Generalized Gompertz (`arXiv:2405.06123v1`)
 
-This module formalizes Cases (i)–(ii) of Section 7 (`\label{Sec:special-cases}`), the
-corresponding entries of Tables 3, 5, and 6 (`\label{tab:Tabella7}`, `\label{tab:Tabella8}`,
-`\label{tab:Tabella10}`), and canonical `canonicalMeasure` counterexamples and sharp repairs for
-all discrepancies in Cases (i)–(ii) under standard Lean axioms. Cases (iii)–(iv) and (v)–(vi) live
+This module formalizes Cases (i)–(ii) of Section 7, the corresponding entries of Tables 3, 5,
+and 6, and canonical `canonicalMeasure` counterexamples and sharp repairs for all discrepancies in
+Cases (i)–(ii) under standard Lean axioms. Cases (iii)–(iv) and (v)–(vi) live
 in `SpecialCasesXLogistic` and `SpecialCasesXKorf`.
 
 ## Source correspondence

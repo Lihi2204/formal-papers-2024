@@ -33,8 +33,7 @@ structure and attributes* (`arXiv:2409.20212`).
   equations. Here `t = 0` corresponds to paper iteration `k = 1` (`X_1`),
   and `t` corresponds to `k = t + 1` (`X_{t+1}`).
 * `dgInitMatrix`, `dgMatrixStepY`, `dgMatrixStepX`, `dgMatrixX`, `dgMatrixY`, `dgComplMatrixX`:
-  matrix formulations with and without complement switching (`\label{eq:dg_init_mat}`–
-  `\label{eq:dg_update_mat_X}`).
+  matrix formulations with and without complement switching (Eqs. (25)–(27)).
 * `dgFinalScore`: post-iteration directed score matrix with isolated-vertex restoration.
 
 ## Main results
@@ -229,7 +228,7 @@ theorem directed_compl_edgeCount {V : Type*} [Fintype V] (G : Digraph V) [Decida
   rw [Finset.sum_congr rfl h1, Finset.sum_const, smul_eq_mul, mul_one, Finset.card_univ,
     Fintype.card_prod, sq]
 
-/-- Optimality of the directed complement-switching threshold (`\label{eq:def_ST}`,
+/-- Optimality of the directed complement-switching threshold (Eq. (24),
 `main.tex:337`): `2(m_A + m_B) ≤ n_A^2 + n_B^2` iff `G_A, G_B` have at most as many directed
 edges combined as their complements. -/
 theorem directed_compl_switch_iff {V_A V_B : Type*}
@@ -258,7 +257,7 @@ def outEdges (G : Digraph V_A) [DecidableRel G.Adj] (u : V_A) : Finset (Directed
 def inEdges (G : Digraph V_A) [DecidableRel G.Adj] (u : V_A) : Finset (DirectedEdge G) :=
   Finset.univ.filter fun e : DirectedEdge G ↦ e.1.2 = u
 
-/-- Entrywise directed initialization (`\label{eq:dg_init_dvlp}`, `main.tex:305`). -/
+/-- Entrywise directed initialization (Eq. (19), `main.tex:305`). -/
 def dgInitScore (G_A : Digraph V_A) (G_B : Digraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
     (V H : Matrix V_A V_B ℝ) (E : Matrix (DirectedEdge G_A) (DirectedEdge G_B) ℝ) :
@@ -268,13 +267,13 @@ def dgInitScore (G_A : Digraph V_A) (G_B : Digraph V_B)
       ((∑ i ∈ outEdges G_A u, ∑ j ∈ outEdges G_B v, E i j) +
         (∑ i ∈ inEdges G_A u, ∑ j ∈ inEdges G_B v, E i j))
 
-/-- Entrywise directed edge-score update (`\label{eq:dg_update_dvlp_Y}`, `main.tex:312`):
+/-- Entrywise directed edge-score update (Eq. (20), `main.tex:312`):
 `y_{ij} = (1 / f_y) (x_{s(i)s(j)} + x_{t(i)t(j)})`. -/
 noncomputable def dgStepY (G_A : Digraph V_A) (G_B : Digraph V_B)
     (fy : ℝ) (X : Matrix V_A V_B ℝ) : Matrix (DirectedEdge G_A) (DirectedEdge G_B) ℝ :=
   Matrix.of fun i j ↦ (1 / fy) * (X i.1.1 j.1.1 + X i.1.2 j.1.2)
 
-/-- Entrywise directed vertex-score update (`\label{eq:dg_update_dvlp_X}`, `main.tex:314`). -/
+/-- Entrywise directed vertex-score update (Eq. (21), `main.tex:314`). -/
 noncomputable def dgStepX (G_A : Digraph V_A) (G_B : Digraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
     (fx : ℝ) (Y : Matrix (DirectedEdge G_A) (DirectedEdge G_B) ℝ) : Matrix V_A V_B ℝ :=
@@ -284,7 +283,7 @@ noncomputable def dgStepX (G_A : Digraph V_A) (G_B : Digraph V_B)
         (∑ i ∈ inEdges G_A u, ∑ j ∈ inEdges G_B v, Y i j))
 
 /-- Directed GASM vertex score iterate `X_{t+1}` with per-step normalizations `fx, fy`
-(`t = 0` is `X_1`, `\label{eq:dg_init_dvlp}`–`\label{eq:dg_update_dvlp_X}`). -/
+(`t = 0` is `X_1`, Eqs. (19)–(21)). -/
 noncomputable def dgScoreX (G_A : Digraph V_A) (G_B : Digraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
     (V H : Matrix V_A V_B ℝ) (E : Matrix (DirectedEdge G_A) (DirectedEdge G_B) ℝ)
@@ -300,7 +299,7 @@ noncomputable def dgScoreY (G_A : Digraph V_A) (G_B : Digraph V_B)
   dgStepY G_A G_B (fy t) (dgScoreX G_A G_B V H E fx fy t)
 
 /-- Matrix directed initialization `X_1 = (V + H) ⊙ (S_A E S_Bᵀ + T_A E T_Bᵀ)`
-(`\label{eq:dg_init_mat}`, `main.tex:345`). -/
+(Eq. (25), `main.tex:345`). -/
 def dgInitMatrix (G_A : Digraph V_A) (G_B : Digraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
     (V H : Matrix V_A V_B ℝ) (E : Matrix (DirectedEdge G_A) (DirectedEdge G_B) ℝ) :
@@ -309,13 +308,13 @@ def dgInitMatrix (G_A : Digraph V_A) (G_B : Digraph V_B)
     terminusMatrix G_A * E * (terminusMatrix G_B)ᵀ)
 
 /-- Matrix directed edge-score update `Y = S_Aᵀ X S_B + T_Aᵀ X T_B`
-(`\label{eq:dg_update_mat_Y}`, `main.tex:346`). -/
+(Eq. (26), `main.tex:346`). -/
 def dgMatrixStepY (G_A : Digraph V_A) (G_B : Digraph V_B)
     (X : Matrix V_A V_B ℝ) : Matrix (DirectedEdge G_A) (DirectedEdge G_B) ℝ :=
   (sourceMatrix G_A)ᵀ * X * sourceMatrix G_B + (terminusMatrix G_A)ᵀ * X * terminusMatrix G_B
 
 /-- Matrix directed vertex-score update `X = S_A Y S_Bᵀ + T_A Y T_Bᵀ`
-(`\label{eq:dg_update_mat_X}`, `main.tex:347`). -/
+(Eq. (27), `main.tex:347`). -/
 def dgMatrixStepX (G_A : Digraph V_A) (G_B : Digraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
     (Y : Matrix (DirectedEdge G_A) (DirectedEdge G_B) ℝ) : Matrix V_A V_B ℝ :=
@@ -336,7 +335,7 @@ def dgMatrixY (G_A : Digraph V_A) (G_B : Digraph V_B)
     Matrix (DirectedEdge G_A) (DirectedEdge G_B) ℝ :=
   dgMatrixStepY G_A G_B (dgMatrixX G_A G_B V H E t)
 
-/-- Complement-switched matrix directed GASM vertex score iterate (`\label{eq:def_ST}`,
+/-- Complement-switched matrix directed GASM vertex score iterate (Eq. (24),
 `main.tex:336-348`). -/
 def dgComplMatrixX (G_A : Digraph V_A) (G_B : Digraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
@@ -352,7 +351,7 @@ def dgComplMatrixX (G_A : Digraph V_A) (G_B : Digraph V_B)
       dgMatrixStepX G_Aᶜ G_Bᶜ (dgMatrixStepY G_Aᶜ G_Bᶜ Xprev)
 
 /-- Post-iteration directed GASM score matrix with isolated-vertex restoration
-(`\label{eq:isolated_vertices}`, `main.tex:372`). -/
+(Eq. (29), `main.tex:372`). -/
 noncomputable def dgFinalScore (G_A : Digraph V_A) (G_B : Digraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
     (V H : Matrix V_A V_B ℝ) (E : Matrix (DirectedEdge G_A) (DirectedEdge G_B) ℝ)
@@ -724,7 +723,7 @@ theorem dgScoreX_isolated_eq_zero (G_A : Digraph V_A) (G_B : Digraph V_B)
     rcases hEmp with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> simp [h1, h2]
 
 /-- Positive normalization invariance after isolated-vertex restoration in directed GASM
-(`\label{eq:isolated_vertices}`, `main.tex:372, 687`). -/
+(Eq. (29), `main.tex:372, 687`). -/
 theorem dgFinalScore_isOptimalLAP_iff (G_A : Digraph V_A) (G_B : Digraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
     (V H : Matrix V_A V_B ℝ) (E : Matrix (DirectedEdge G_A) (DirectedEdge G_B) ℝ)
@@ -746,7 +745,7 @@ theorem dgFinalScore_isOptimalLAP_iff (G_A : Digraph V_A) (G_B : Digraph V_B)
 
 /-- On directed graphs where every vertex of `G_A` has out-degree and in-degree `d_A` and every
 vertex of `G_B` has out-degree and in-degree `d_B`, each directed GASM iteration multiplies the
-grand sum of vertex scores by the exact factor `4 d_A d_B` (`\label{eq:normalization}`,
+grand sum of vertex scores by the exact factor `4 d_A d_B` (Eq. (S2),
 `main.tex:689-703`). -/
 theorem dgMatrixX_sum_regular (G_A : Digraph V_A) (G_B : Digraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]

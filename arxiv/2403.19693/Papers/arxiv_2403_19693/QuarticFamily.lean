@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milos Micovic, Branko Malesevic,
-   "Jordan-Type Inequalities and Stratification", arXiv:2403.19693 (v1),
-   https://arxiv.org/abs/2403.19693v1, DOI: https://doi.org/10.3390/axioms13040262. Original paper
+   "Jordan-Type Inequalities and Stratification", arXiv:2403.19693 (v2),
+   https://arxiv.org/abs/2403.19693v2, DOI: https://doi.org/10.3390/axioms13040262. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ This module formalizes the sharp Jordan-type inequalities, unique zero crossing,
 characterization, equioscillation equation, minimax optimality, and certified decimal enclosures
 for the quartic Jordan-type family
 `φ_{p, 4}(x) = sinc x - 2 / π - p * (π ^ 4 - 16 * x ^ 4)` on `(0, π / 2)` from Miloš Mićović and
-Branko Malešević, *"Jordan-Type Inequalities and Stratification"* (`arXiv:2403.19693v1`), proved
+Branko Malešević, *"Jordan-Type Inequalities and Stratification"* (`arXiv:2403.19693v2`), proved
 under standard Lean axioms.
 
 ## Main declarations

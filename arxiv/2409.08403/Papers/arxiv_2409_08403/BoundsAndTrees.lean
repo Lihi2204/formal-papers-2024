@@ -51,23 +51,20 @@ proved under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `ArXiV.tex`:
-- Section 4.1: `\eqref{eqn:lb}`, `\eqref{mod:mvp-recourse}`, `\eqref{mod:penalty-mvp}`,
-  `\eqref{eqn:ub}`.
-- Section 4.2: `\eqref{eqn:nodeprob}`, Theorem `\ref{thm:lb}`, Root Remark,
-  Corollary `\ref{cor:full}`, Figure `\ref{fig:1}`, Definition `\ref{def:refine}`,
-  Figure `\ref{fig:2}`, Theorem `\ref{thm:lb-refine}`, Corollary `\ref{cor:ub}`,
-  Corollary `\ref{cor:ub-refine}`, `\eqref{mod:mvp-part}`, Corollary `\ref{cor:lb}`.
+- Section 4.1: `Eq. (6)`, `Eq. (7)`, `Eq. (8)`, `Eq. (9)`.
+- Section 4.2: `Eq. (10)`, `Theorem 1`, `Root Remark`, `Corollary 1`, `Figure 1`, `Definition 1`,
+  `Figure 2`, `Theorem 2`, `Corollary 2`, `Corollary 3`, `Eq. (18)`, `Corollary 4`.
 
 ## Formalization Notes
 
-In `ArXiV.tex` (Section 4.1, `\eqref{mod:penalty-mvp}`), the
+In `ArXiV.tex` (Section 4.1, `Eq. (8)`), the
 penalized upper-bound LP writes penalty term `+\xi^\top M y` without upper capacity bounds
 `y_i \le u_i`; for `K = 1`, `RecourseLP.penalizedRecourseVal` repairs this with
 `M_i (1 - \xi_i) y_i` and `y_i \le u_i`, and exactness on `{0, 1}^n` requires `M` to dominate a
 dual optimal capacity multiplier at each scenario rather than an arbitrary dual feasible vector.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -79,7 +76,7 @@ section ElementaryBounds
 
 /-- Mean capacity realization vector `\bar{\xi}(x)` whose `i`-th coordinate is the expected
 capacity level under the marginal distribution `discreteMarginalProb f x i`. -/
-def meanCapacityVec {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
+@[expose] def meanCapacityVec {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
     (x : Fin n → Fin (L + 1) → ℝ) : Fin n → ℝ :=
   Optimization.prodExpectation (discreteMarginalProb f x)
 
@@ -112,7 +109,7 @@ theorem meanCapacityVec_mem_supportBox {n K L : ℕ}
 
 /-- Expected second-stage objective `\mathbb{E}[\Theta(\xi) \mid x]` under the multilinear
 product law `discreteProdLaw f x`. -/
-def recourseExpectation {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
+@[expose] def recourseExpectation {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
     (Θ : (Fin n → ℝ) → ℝ) (x : Fin n → Fin (L + 1) → ℝ) : ℝ :=
   ∑ ξ : Fin n → Fin (K + 1), discreteProdLaw f x ξ * Θ (fun i ↦ (ξ i : ℝ))
 
@@ -197,7 +194,8 @@ theorem mvp_recourseVal_le_recourseExpectation {m n n₂ K L : ℕ} (P : Recours
 
 /-- Feasibility in the repaired binary penalized recourse LP (`K = 1`), retaining static capacity
 upper bounds `y_i \le u_i` for `i < n`. -/
-def RecourseLP.IsPenalizedFeasible {m n n₂ : ℕ} (P : RecourseLP m n n₂) (y : Fin n₂ → ℝ) : Prop :=
+@[expose] def RecourseLP.IsPenalizedFeasible {m n n₂ : ℕ} (P : RecourseLP m n n₂)
+    (y : Fin n₂ → ℝ) : Prop :=
   P.W *ᵥ y = P.b ∧ (∀ i : Fin n, y (Fin.castLE P.hn i) ≤ P.u i) ∧ ∀ j : Fin n₂, 0 ≤ y j
 
 lemma RecourseLP.isPenalizedFeasible_def {m n n₂ : ℕ} (P : RecourseLP m n n₂) (y : Fin n₂ → ℝ) :
@@ -240,7 +238,7 @@ theorem RecourseLP.convex_isPenalizedFeasible {m n n₂ : ℕ} (P : RecourseLP m
 
 /-- Repaired penalized second-stage recourse value for binary random capacities (`K = 1`) with
 capacity penalty weights `M : Fin n → ℝ`. -/
-noncomputable def RecourseLP.penalizedRecourseVal {m n n₂ : ℕ} (P : RecourseLP m n n₂)
+@[expose] noncomputable def RecourseLP.penalizedRecourseVal {m n n₂ : ℕ} (P : RecourseLP m n n₂)
     (M : Fin n → ℝ) (ξ : Fin n → ℝ) : ℝ :=
   sInf ((fun y ↦ P.q ⬝ᵥ y + ∑ i : Fin n, M i * (1 - ξ i) * y (Fin.castLE P.hn i)) ''
     {y | P.IsPenalizedFeasible y})
@@ -447,7 +445,7 @@ end ElementaryBounds
 section PartitionTreeBounds
 
 /-- Coordinates fixed along the root-to-node path of `η : Optimization.SupportNode T`. -/
-def nodeFixedCoords {n K : ℕ} :
+@[expose] def nodeFixedCoords {n K : ℕ} :
     {T : Optimization.SupportPartitionTree n K} → Optimization.SupportNode T → Finset (Fin n)
   | .leaf, .root => ∅
   | .branch _ _, .nodeHere => ∅
@@ -485,7 +483,7 @@ theorem nodeFixedCoords_toNode {n K : ℕ} :
       Optimization.SupportLeaf.fixedCoords_child, nodeFixedCoords_toNode l]
 
 /-- Capacity levels fixed along the root-to-node path of `η : Optimization.SupportNode T`. -/
-def nodeFixedVal {n K : ℕ} :
+@[expose] def nodeFixedVal {n K : ℕ} :
     {T : Optimization.SupportPartitionTree n K} → Optimization.SupportNode T → Fin n → Fin (K + 1)
   | .leaf, .root => fun _ ↦ 0
   | .branch _ _, .nodeHere => fun _ ↦ 0
@@ -517,7 +515,7 @@ lemma nodeFixedVal_def {n K : ℕ} {T : Optimization.SupportPartitionTree n K}
 
 /-- Path realization probability `\mathbb{P}[\eta \mid x]` of a partition-tree node `\eta`,
 multiplying marginal probabilities over `i \in \mathrm{nodeFixedCoords}\;\eta`. -/
-def treeNodeProb {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
+@[expose] def treeNodeProb {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
     (x : Fin n → Fin (L + 1) → ℝ) {T : Optimization.SupportPartitionTree n K}
     (η : Optimization.SupportNode T) : ℝ :=
   ∏ i ∈ nodeFixedCoords η, discreteMarginalProb f x i (nodeFixedVal η i)
@@ -594,7 +592,7 @@ theorem treeLeafProb_eq_leafProb {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fi
 
 /-- Partition-tree lower bound `\underline{w}(x; \mathcal{T})` evaluating `\Theta` at each leaf
 conditional expectation and weighting by leaf probability. -/
-def treeLowerBound {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
+@[expose] def treeLowerBound {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
     (Θ : (Fin n → ℝ) → ℝ) (T : Optimization.SupportPartitionTree n K)
     (x : Fin n → Fin (L + 1) → ℝ) : ℝ :=
   Optimization.partitionTreeLowerBound (discreteMarginalProb f x) Θ T
@@ -616,7 +614,7 @@ lemma treeLowerBound_def {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1
 
 /-- Partition-tree upper bound `\overline{w}(x; \mathcal{T})` evaluating a concave dominating
 function `\tilde{\Theta}` at each leaf conditional expectation. -/
-def treeUpperBound {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
+@[expose] def treeUpperBound {n K L : ℕ} (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
     (Θtilde : (Fin n → ℝ) → ℝ) (T : Optimization.SupportPartitionTree n K)
     (x : Fin n → Fin (L + 1) → ℝ) : ℝ :=
   Optimization.partitionTreeUpperBound (discreteMarginalProb f x) Θtilde T
@@ -726,7 +724,7 @@ theorem treeLowerBound_fullTree_eq_penalized_fullTree {m n n₂ L : ℕ} (P : Re
     rw [P.penalizedRecourseVal_eq_recourseVal_on_binary ξ hu (hP ξ) (hOpt ξ)]
 
 /-- Canonical full binary partition tree on three arcs (`n = 3, K = 1`). -/
-def fig1FullTree : Optimization.SupportPartitionTree 3 1 := Optimization.fullTree 3 1
+@[expose] def fig1FullTree : Optimization.SupportPartitionTree 3 1 := Optimization.fullTree 3 1
 
 lemma fig1FullTree_def : fig1FullTree = Optimization.fullTree 3 1 := rfl
 
@@ -752,7 +750,8 @@ theorem fig1FullTree_fixedCoords_eq_univ (l : Optimization.SupportLeaf fig1FullT
   exact Optimization.fixedCoords_fullTreeSuffix 3 le_rfl (Optimization.castLeaf hEq l) j (by simp)
 
 /-- Super-tree relation `IsSuperTree T T'` asserting that `T'` refines `T` (`T.Refines T'`). -/
-def IsSuperTree {n K : ℕ} (T T' : Optimization.SupportPartitionTree n K) : Prop := T.Refines T'
+@[expose] def IsSuperTree {n K : ℕ} (T T' : Optimization.SupportPartitionTree n K) : Prop :=
+  T.Refines T'
 
 lemma isSuperTree_def {n K : ℕ} (T T' : Optimization.SupportPartitionTree n K) :
     IsSuperTree T T' = T.Refines T' := rfl
@@ -777,7 +776,7 @@ theorem isSuperTree_refineLeaf {n K : ℕ} (T : Optimization.SupportPartitionTre
 
 /-- Illustrative partially refined binary partition tree on three arcs: splits on arc `0` at the
 root, leaves branch `κ = 0` unsplit, and splits branch `κ = 1` on arc `1`. -/
-def fig2PartialTree : Optimization.SupportPartitionTree 3 1 :=
+@[expose] def fig2PartialTree : Optimization.SupportPartitionTree 3 1 :=
   .branch 0 fun κ ↦ if κ = 1 then .branch 1 (fun _ ↦ .leaf) else .leaf
 
 lemma fig2PartialTree_def :
@@ -920,7 +919,7 @@ theorem treeUpperBound_penalized_antitone_refine {m n n₂ L : ℕ} (P : Recours
 
 /-- Mean value lower-bound master problem value
 `\underline{w}(\mathcal{T}) = \inf_{x \in X} (c(x) + \underline{w}(x; \mathcal{T}))`. -/
-noncomputable def treeMasterLowerBound {n K L : ℕ} (X : Set (Fin n → Fin (L + 1) → ℝ))
+@[expose] noncomputable def treeMasterLowerBound {n K L : ℕ} (X : Set (Fin n → Fin (L + 1) → ℝ))
     (c : (Fin n → Fin (L + 1) → ℝ) → ℝ) (f : Fin n → Fin (K + 1) → Fin (L + 1) → ℝ)
     (Θ : (Fin n → ℝ) → ℝ) (T : Optimization.SupportPartitionTree n K) : ℝ :=
   sInf ((fun x ↦ c x + treeLowerBound f Θ T x) '' X)
@@ -1037,7 +1036,8 @@ theorem treeMasterLowerBound_fullTree_eq_multiProgramOptVal {m n n₂ K L : ℕ}
   have hm : ∀ x ∈ X, ∀ i κ, 0 ≤ discreteMarginalProb f x i κ :=
     fun x hx i κ ↦ (isProbWeights_discreteMarginalProb hf (hX x hx) i).nonneg κ
   rw [treeMasterLowerBound_fullTree_eq_firstStageOptVal X c f P.recourseVal hX hf,
-    multiProgramOptVal_eq_firstStageOptVal c f P hm hP hD]
+    multiProgramOptVal_eq_firstStageOptVal c f P hm
+      (bddBelow_image_of_subset_isOneHotBinary hX _) hP hD]
 
 end PartitionTreeBounds
 

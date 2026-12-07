@@ -30,17 +30,19 @@ Riemannian Manifolds"* (`arXiv:2405.14364v1`).
   `IsAlmostEinsteinLike.scalarCurvature_eq`, `IsAlmostEinsteinLike.starScalarCurvature_eq`,
   `IsAlmostEinsteinLike.ricciOp_ξ`.
 - **$\beta$-Ricci–Bourguignon-like (almost) solitons & special potentials (Section 3)**:
-  `IsEtaRBAlmostSoliton`, `IsRBLikeAlmostSoliton`, `IsRBLikeSoliton`, `IsConformalField`,
-  `IsVerticalField`, and `IsRBLikeAlmostSoliton.trace_eq`.
+  `IsEtaRBAlmostSoliton`, `IsEtaRBSoliton`, `IsRBLikeAlmostSoliton`, `IsRBLikeSoliton`,
+  `IsConformalField`, `IsVerticalField`, `metricTrace_lieDerivMetric_associated_eq`,
+  `IsRBLikeAlmostSoliton.trace_eq`, and `IsRBLikeAlmostSoliton.trace_eq_associatedCov`.
 
 ## Source correspondence
 
 - `main.tex`:
-  `\eqref{RB-g}` (`IsRBAlmostSoliton`, `IsRBSoliton`),
-  `\eqref{defEl}` (`IsAlmostEinsteinLike`, `IsAlmostEtaEinstein`, `IsAlmostEinstein`),
-  `\eqref{etaRB}` (`IsEtaRBAlmostSoliton`),
-  `\eqref{defRBl}` (`IsRBLikeAlmostSoliton`, `IsRBLikeSoliton`, `IsRBLikeAlmostSoliton.trace_eq`),
-  and Sections 3.1–3.2 (`IsConformalField`, `IsVerticalField`).
+  Eq. (1) (`main.tex:169`, `IsRBAlmostSoliton`, `IsRBSoliton`),
+  Eq. (11) (`main.tex:298`, `IsAlmostEinsteinLike`, `IsAlmostEtaEinstein`, `IsAlmostEinstein`),
+  Eq. (12) (`main.tex:329`, `IsEtaRBAlmostSoliton`),
+  Definition 3.1 / Eq. (13) (`main.tex:339-347`, `IsRBLikeAlmostSoliton`, `IsRBLikeSoliton`,
+  `IsRBLikeAlmostSoliton.trace_eq`, `IsRBLikeAlmostSoliton.trace_eq_associatedCov`),
+  and Sections 3.1–3.2 (`main.tex:364-565`, `IsConformalField`, `IsVerticalField`).
 -/
 
 public section
@@ -56,27 +58,12 @@ namespace Papers.arxiv_2405_14364
 section Section1
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 
 local instance instContMDiffCovariantDerivative_leviCivita
     (g : ContMDiffNondegenerateMetric (I := I) (M := M)) :
     ContMDiffCovariantDerivative g.leviCivitaConnection ∞ :=
   g.isLeviCivitaConnection_leviCivitaConnection.contMDiffCovariantDerivative le_rfl
-
-/-- A pseudo-Riemannian metric `g` admits a **$\beta$-Ricci–Bourguignon almost soliton** with
-potential vector field `ϑ` and soliton function `λ` if
-`ρ + (1 / 2) 𝓛_ϑ g + (λ + β τ) g = 0`. -/
-def IsRBAlmostSoliton (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (β : ℝ)
-    (ϑ : Π x : M, TangentSpace I x) (lm : M → ℝ) : Prop :=
-  ∀ (x : M) (u v : TangentSpace I x),
-    g.leviCivitaConnection.ricciTensor x u v +
-      (1 / 2 : ℝ) * g.lieDerivMetric g.leviCivitaConnection ϑ x u v +
-      (lm x + β * g.scalarCurvature g.leviCivitaConnection x) * g x u v = 0
-
-/-- A **$\beta$-Ricci–Bourguignon soliton** (`λ` constant). -/
-def IsRBSoliton (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (β : ℝ)
-    (ϑ : Π x : M, TangentSpace I x) (lm : ℝ) : Prop :=
-  IsRBAlmostSoliton g β ϑ (fun _ ↦ lm)
 
 /-- An **expanding** Ricci–Bourguignon soliton (`λ > 0`). -/
 def IsExpandingRBSoliton (lm : ℝ) : Prop := 0 < lm
@@ -92,67 +79,198 @@ def IsTrivialRBAlmostSoliton (g : ContMDiffNondegenerateMetric (I := I) (M := M)
     (ϑ : Π x : M, TangentSpace I x) : Prop :=
   g.IsKillingField g.leviCivitaConnection ϑ
 
+theorem isExpandingRBSoliton_def (lm : ℝ) : IsExpandingRBSoliton lm ↔ 0 < lm := Iff.rfl
+@[simp, grind =] theorem isExpandingRBSoliton_iff (lm : ℝ) :
+    IsExpandingRBSoliton lm ↔ 0 < lm := Iff.rfl
+
+theorem isSteadyRBSoliton_def (lm : ℝ) : IsSteadyRBSoliton lm ↔ lm = 0 := Iff.rfl
+@[simp, grind =] theorem isSteadyRBSoliton_iff (lm : ℝ) :
+    IsSteadyRBSoliton lm ↔ lm = 0 := Iff.rfl
+
+theorem isShrinkingRBSoliton_def (lm : ℝ) : IsShrinkingRBSoliton lm ↔ lm < 0 := Iff.rfl
+@[simp, grind =] theorem isShrinkingRBSoliton_iff (lm : ℝ) :
+    IsShrinkingRBSoliton lm ↔ lm < 0 := Iff.rfl
+
+theorem isTrivialRBAlmostSoliton_def (g : ContMDiffNondegenerateMetric (I := I) (M := M))
+    (ϑ : Π x : M, TangentSpace I x) :
+    IsTrivialRBAlmostSoliton g ϑ ↔ g.IsKillingField g.leviCivitaConnection ϑ :=
+  Iff.rfl
+
+@[simp, grind =] theorem isTrivialRBAlmostSoliton_iff
+    (g : ContMDiffNondegenerateMetric (I := I) (M := M))
+    (ϑ : Π x : M, TangentSpace I x) :
+    IsTrivialRBAlmostSoliton g ϑ ↔ g.IsKillingField g.leviCivitaConnection ϑ :=
+  Iff.rfl
+
+section CurvatureSolitons
+variable [T2Space M]
+
+/-- A pseudo-Riemannian metric `g` admits a **$\beta$-Ricci–Bourguignon almost soliton** with
+differentiable potential vector field `ϑ` and soliton function `λ` if
+`ρ + (1 / 2) 𝓛_ϑ g + (λ + β τ) g = 0`. -/
+def IsRBAlmostSoliton (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (β : ℝ)
+    (ϑ : Π x : M, TangentSpace I x) (lm : M → ℝ) : Prop :=
+  (∀ x : M, MDiffAt (T% ϑ) x) ∧
+    ∀ (x : M) (u v : TangentSpace I x),
+      g.leviCivitaConnection.ricciTensor x u v +
+        (1 / 2 : ℝ) * g.lieDerivMetric g.leviCivitaConnection ϑ x u v +
+        (lm x + β * g.scalarCurvature g.leviCivitaConnection x) * g x u v = 0
+
+/-- A **$\beta$-Ricci–Bourguignon soliton** (`λ` constant). -/
+def IsRBSoliton (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (β : ℝ)
+    (ϑ : Π x : M, TangentSpace I x) (lm : ℝ) : Prop :=
+  IsRBAlmostSoliton g β ϑ (fun _ ↦ lm)
+
 theorem isRBAlmostSoliton_def (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (β : ℝ)
     (ϑ : Π x : M, TangentSpace I x) (lm : M → ℝ) :
     IsRBAlmostSoliton g β ϑ lm ↔
-      ∀ (x : M) (u v : TangentSpace I x),
-        g.leviCivitaConnection.ricciTensor x u v +
-          (1 / 2 : ℝ) * g.lieDerivMetric g.leviCivitaConnection ϑ x u v +
-          (lm x + β * g.scalarCurvature g.leviCivitaConnection x) * g x u v = 0 :=
+      (∀ x : M, MDiffAt (T% ϑ) x) ∧
+        ∀ (x : M) (u v : TangentSpace I x),
+          g.leviCivitaConnection.ricciTensor x u v +
+            (1 / 2 : ℝ) * g.lieDerivMetric g.leviCivitaConnection ϑ x u v +
+            (lm x + β * g.scalarCurvature g.leviCivitaConnection x) * g x u v = 0 :=
   Iff.rfl
 
-@[simp, grind =] theorem isRBAlmostSoliton_iff
+@[grind =] theorem isRBAlmostSoliton_iff
     (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (β : ℝ)
     (ϑ : Π x : M, TangentSpace I x) (lm : M → ℝ) :
     IsRBAlmostSoliton g β ϑ lm ↔
-      ∀ (x : M) (u v : TangentSpace I x),
-        g.leviCivitaConnection.ricciTensor x u v +
-          (1 / 2 : ℝ) * g.lieDerivMetric g.leviCivitaConnection ϑ x u v +
-          (lm x + β * g.scalarCurvature g.leviCivitaConnection x) * g x u v = 0 :=
+      (∀ x : M, MDiffAt (T% ϑ) x) ∧
+        ∀ (x : M) (u v : TangentSpace I x),
+          g.leviCivitaConnection.ricciTensor x u v +
+            (1 / 2 : ℝ) * g.lieDerivMetric g.leviCivitaConnection ϑ x u v +
+            (lm x + β * g.scalarCurvature g.leviCivitaConnection x) * g x u v = 0 :=
+  Iff.rfl
+
+theorem isRBSoliton_def (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (β : ℝ)
+    (ϑ : Π x : M, TangentSpace I x) (lm : ℝ) :
+    IsRBSoliton g β ϑ lm ↔ IsRBAlmostSoliton g β ϑ (fun _ ↦ lm) :=
+  Iff.rfl
+
+@[simp, grind =] theorem isRBSoliton_iff
+    (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (β : ℝ)
+    (ϑ : Π x : M, TangentSpace I x) (lm : ℝ) :
+    IsRBSoliton g β ϑ lm ↔ IsRBAlmostSoliton g β ϑ (fun _ ↦ lm) :=
   Iff.rfl
 
 /-- For `β = 0`, a `β`-RB almost soliton is a **Ricci almost soliton**. -/
 theorem isRBAlmostSoliton_zero_iff (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (ϑ : Π x : M, TangentSpace I x) (lm : M → ℝ) :
     IsRBAlmostSoliton g 0 ϑ lm ↔
-      ∀ (x : M) (u v : TangentSpace I x),
-        g.leviCivitaConnection.ricciTensor x u v +
-          (1 / 2 : ℝ) * g.lieDerivMetric g.leviCivitaConnection ϑ x u v +
-          lm x * g x u v = 0 := by
+      (∀ x : M, MDiffAt (T% ϑ) x) ∧
+        ∀ (x : M) (u v : TangentSpace I x),
+          g.leviCivitaConnection.ricciTensor x u v +
+            (1 / 2 : ℝ) * g.lieDerivMetric g.leviCivitaConnection ϑ x u v +
+            lm x * g x u v = 0 := by
   simp [isRBAlmostSoliton_iff]
 
 /-- For `β = 1 / 2`, a `β`-RB almost soliton is an **Einstein almost soliton**. -/
 theorem isRBAlmostSoliton_half_iff (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     (ϑ : Π x : M, TangentSpace I x) (lm : M → ℝ) :
     IsRBAlmostSoliton g (1 / 2 : ℝ) ϑ lm ↔
-      ∀ (x : M) (u v : TangentSpace I x),
-        g.leviCivitaConnection.ricciTensor x u v +
-          (1 / 2 : ℝ) * g.lieDerivMetric g.leviCivitaConnection ϑ x u v +
-          (lm x + (1 / 2 : ℝ) * g.scalarCurvature g.leviCivitaConnection x) * g x u v = 0 :=
+      (∀ x : M, MDiffAt (T% ϑ) x) ∧
+        ∀ (x : M) (u v : TangentSpace I x),
+          g.leviCivitaConnection.ricciTensor x u v +
+            (1 / 2 : ℝ) * g.lieDerivMetric g.leviCivitaConnection ϑ x u v +
+            (lm x + (1 / 2 : ℝ) * g.scalarCurvature g.leviCivitaConnection x) * g x u v = 0 :=
   Iff.rfl
 
-/-- For `β = 1 / m`, a `β`-RB almost soliton is a **traceless Ricci almost soliton**. -/
-theorem isRBAlmostSoliton_traceless_iff (g : ContMDiffNondegenerateMetric (I := I) (M := M))
-    (m : ℝ) (ϑ : Π x : M, TangentSpace I x) (lm : M → ℝ) :
-    IsRBAlmostSoliton g (1 / m) ϑ lm ↔
-      ∀ (x : M) (u v : TangentSpace I x),
-        g.leviCivitaConnection.ricciTensor x u v +
-          (1 / 2 : ℝ) * g.lieDerivMetric g.leviCivitaConnection ϑ x u v +
-          (lm x + (1 / m) * g.scalarCurvature g.leviCivitaConnection x) * g x u v = 0 :=
+/-- For `β = 1 / m` (`m = Module.finrank ℝ E ≥ 1`), a `β`-RB almost soliton is a **traceless
+Ricci almost soliton**. -/
+theorem isRBAlmostSoliton_traceless_iff
+    (g : ContMDiffNondegenerateMetric (I := I) (M := M))
+    (_hm : 1 ≤ Module.finrank ℝ E)
+    (ϑ : Π x : M, TangentSpace I x) (lm : M → ℝ) :
+    IsRBAlmostSoliton g (1 / (Module.finrank ℝ E : ℝ)) ϑ lm ↔
+      (∀ x : M, MDiffAt (T% ϑ) x) ∧
+        ∀ (x : M) (u v : TangentSpace I x),
+          g.leviCivitaConnection.ricciTensor x u v +
+            (1 / 2 : ℝ) * g.lieDerivMetric g.leviCivitaConnection ϑ x u v +
+            (lm x + (1 / (Module.finrank ℝ E : ℝ)) *
+              g.scalarCurvature g.leviCivitaConnection x) * g x u v = 0 :=
   Iff.rfl
 
-/-- For `β = 1 / (2 (m - 1))`, a `β`-RB almost soliton is a **Schouten almost soliton**. -/
-theorem isRBAlmostSoliton_schouten_iff (g : ContMDiffNondegenerateMetric (I := I) (M := M))
-    (m : ℝ) (ϑ : Π x : M, TangentSpace I x) (lm : M → ℝ) :
-    IsRBAlmostSoliton g (1 / (2 * (m - 1))) ϑ lm ↔
-      ∀ (x : M) (u v : TangentSpace I x),
-        g.leviCivitaConnection.ricciTensor x u v +
-          (1 / 2 : ℝ) * g.lieDerivMetric g.leviCivitaConnection ϑ x u v +
-          (lm x + (1 / (2 * (m - 1))) * g.scalarCurvature g.leviCivitaConnection x) *
-            g x u v = 0 :=
+/-- For `β = 1 / (2 (m - 1))` (`m = Module.finrank ℝ E ≥ 2`), a `β`-RB almost soliton is a
+**Schouten almost soliton**. -/
+theorem isRBAlmostSoliton_schouten_iff
+    (g : ContMDiffNondegenerateMetric (I := I) (M := M))
+    (_hm : 2 ≤ Module.finrank ℝ E)
+    (ϑ : Π x : M, TangentSpace I x) (lm : M → ℝ) :
+    IsRBAlmostSoliton g (1 / (2 * ((Module.finrank ℝ E : ℝ) - 1))) ϑ lm ↔
+      (∀ x : M, MDiffAt (T% ϑ) x) ∧
+        ∀ (x : M) (u v : TangentSpace I x),
+          g.leviCivitaConnection.ricciTensor x u v +
+            (1 / 2 : ℝ) * g.lieDerivMetric g.leviCivitaConnection ϑ x u v +
+            (lm x + (1 / (2 * ((Module.finrank ℝ E : ℝ) - 1))) *
+              g.scalarCurvature g.leviCivitaConnection x) * g x u v = 0 :=
   Iff.rfl
 
+end CurvatureSolitons
 end Section1
+
+section SpecialFields
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+/-- A differentiable vector field `ϑ` is **conformal** with respect to `g` with potential function
+`ψ` if `𝓛_ϑ g = 2 ψ g`. -/
+def IsConformalField (g : ContMDiffNondegenerateMetric (I := I) (M := M))
+    (ϑ : Π x : M, TangentSpace I x) (ψ : M → ℝ) : Prop :=
+  (∀ x : M, MDiffAt (T% ϑ) x) ∧
+    ∀ (x : M) (u v : TangentSpace I x),
+      g.lieDerivMetric g.leviCivitaConnection ϑ x u v = 2 * ψ x * g x u v
+
+theorem isConformalField_def (g : ContMDiffNondegenerateMetric (I := I) (M := M))
+    (ϑ : Π x : M, TangentSpace I x) (ψ : M → ℝ) :
+    IsConformalField g ϑ ψ ↔
+      (∀ x : M, MDiffAt (T% ϑ) x) ∧
+        ∀ (x : M) (u v : TangentSpace I x),
+          g.lieDerivMetric g.leviCivitaConnection ϑ x u v = 2 * ψ x * g x u v :=
+  Iff.rfl
+
+@[grind =] theorem isConformalField_iff
+    (g : ContMDiffNondegenerateMetric (I := I) (M := M))
+    (ϑ : Π x : M, TangentSpace I x) (ψ : M → ℝ) :
+    IsConformalField g ϑ ψ ↔
+      (∀ x : M, MDiffAt (T% ϑ) x) ∧
+        ∀ (x : M) (u v : TangentSpace I x),
+          g.lieDerivMetric g.leviCivitaConnection ϑ x u v = 2 * ψ x * g x u v :=
+  Iff.rfl
+
+/-- A vector field `ϑ` is **vertical** with potential function `k` if `ϑ = k ξ` everywhere. -/
+def IsVerticalField (S : AlmostContactBMetricStructure I M)
+    (ϑ : Π x : M, TangentSpace I x) (k : M → ℝ) : Prop :=
+  ∀ x : M, ϑ x = k x • S.ξ x
+
+theorem isVerticalField_def (S : AlmostContactBMetricStructure I M)
+    (ϑ : Π x : M, TangentSpace I x) (k : M → ℝ) :
+    IsVerticalField S ϑ k ↔ ∀ x : M, ϑ x = k x • S.ξ x := Iff.rfl
+
+@[grind =] theorem isVerticalField_iff (S : AlmostContactBMetricStructure I M)
+    (ϑ : Π x : M, TangentSpace I x) (k : M → ℝ) :
+    IsVerticalField S ϑ k ↔ ∀ x : M, ϑ x = k x • S.ξ x := Iff.rfl
+
+/-- Trace reduction `(1 / 2) tr_g(𝓛_ϑ g̃) = g^{ij} g̃(∇̃_{e_i} ϑ, e_j)`. -/
+theorem metricTrace_lieDerivMetric_associated_eq {S : AlmostContactBMetricStructure I M}
+    (ϑ : Π x : M, TangentSpace I x) (x : M) :
+    (1 / 2 : ℝ) * (S.metric x).toBilinForm.metricTrace (S.metric.nondegenerate x)
+        (S.associatedMetric.lieDerivMetric S.associatedCov ϑ x) =
+      (S.metric x).toBilinForm.metricTrace (S.metric.nondegenerate x)
+        ((S.associatedMetric x).toBilinForm.compLeft (S.associatedCov ϑ x).toLinearMap) := by
+  have hflip : ((S.associatedMetric x).toBilinForm.compRight
+      (S.associatedCov ϑ x).toLinearMap) =
+      ((S.associatedMetric x).toBilinForm.compLeft
+        (S.associatedCov ϑ x).toLinearMap).flip := by
+    ext u v
+    simp only [LinearMap.BilinForm.compRight_apply, LinearMap.BilinForm.flip_apply,
+      LinearMap.BilinForm.compLeft_apply, ContinuousLinearMap.toBilinForm_apply]
+    exact S.associatedMetric.apply_comm x u (S.associatedCov ϑ x v)
+  rw [ContMDiffNondegenerateMetric.lieDerivMetric_def, LinearMap.BilinForm.metricTrace_add,
+    hflip, LinearMap.BilinForm.metricTrace_flip (S.metric.symm x) (S.metric.nondegenerate x)]
+  ring
+
+end SpecialFields
 
 section Section2And3
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -180,11 +298,27 @@ theorem isAlmostEinsteinLike_def (a b c : M → ℝ) :
           a x * S.metric x u v + b x * S.associatedMetric x u v + c x * (S.η x u * S.η x v) :=
   Iff.rfl
 
-@[simp, grind =] theorem isAlmostEinsteinLike_iff (a b c : M → ℝ) :
+@[grind =] theorem isAlmostEinsteinLike_iff (a b c : M → ℝ) :
     IsAlmostEinsteinLike S a b c ↔
       ∀ (x : M) (u v : TangentSpace I x),
         S.cov.ricciTensor x u v =
           a x * S.metric x u v + b x * S.associatedMetric x u v + c x * (S.η x u * S.η x v) :=
+  Iff.rfl
+
+theorem isAlmostEtaEinstein_def (a c : M → ℝ) :
+    IsAlmostEtaEinstein S a c ↔ IsAlmostEinsteinLike S a 0 c :=
+  Iff.rfl
+
+@[simp, grind =] theorem isAlmostEtaEinstein_iff (a c : M → ℝ) :
+    IsAlmostEtaEinstein S a c ↔ IsAlmostEinsteinLike S a 0 c :=
+  Iff.rfl
+
+theorem isAlmostEinstein_def (a : M → ℝ) :
+    IsAlmostEinstein S a ↔ IsAlmostEinsteinLike S a 0 0 :=
+  Iff.rfl
+
+@[simp, grind =] theorem isAlmostEinstein_iff (a : M → ℝ) :
+    IsAlmostEinstein S a ↔ IsAlmostEinsteinLike S a 0 0 :=
   Iff.rfl
 
 theorem isAlmostEinsteinLike_const_iff (a b c : ℝ) :
@@ -260,22 +394,54 @@ theorem IsAlmostEinsteinLike.ricciOp_ξ {a b c : M → ℝ}
 
 variable (S)
 
-/-- An **almost `η`-Ricci–Bourguignon soliton** (`\eqref{etaRB}`). -/
+/-- An **almost `η`-Ricci–Bourguignon soliton** with differentiable potential vector field `ϑ`. -/
 def IsEtaRBAlmostSoliton (β : ℝ) (ϑ : Π x : M, TangentSpace I x) (lm μ : M → ℝ) : Prop :=
-  ∀ (x : M) (u v : TangentSpace I x),
-    S.cov.ricciTensor x u v + (1 / 2 : ℝ) * S.metric.lieDerivMetric S.cov ϑ x u v +
-      (lm x + β * S.scalarCurvature x) * S.metric x u v + μ x * (S.η x u * S.η x v) = 0
+  (∀ x : M, MDiffAt (T% ϑ) x) ∧
+    ∀ (x : M) (u v : TangentSpace I x),
+      S.cov.ricciTensor x u v + (1 / 2 : ℝ) * S.metric.lieDerivMetric S.cov ϑ x u v +
+        (lm x + β * S.scalarCurvature x) * S.metric x u v + μ x * (S.η x u * S.η x v) = 0
+
+/-- An **`η`-Ricci–Bourguignon soliton** (`λ, μ` constants). -/
+def IsEtaRBSoliton (β : ℝ) (ϑ : Π x : M, TangentSpace I x) (lm μ : ℝ) : Prop :=
+  IsEtaRBAlmostSoliton S β ϑ (fun _ ↦ lm) (fun _ ↦ μ)
+
+theorem isEtaRBAlmostSoliton_def (β : ℝ) (ϑ : Π x : M, TangentSpace I x) (lm μ : M → ℝ) :
+    IsEtaRBAlmostSoliton S β ϑ lm μ ↔
+      (∀ x : M, MDiffAt (T% ϑ) x) ∧
+        ∀ (x : M) (u v : TangentSpace I x),
+          S.cov.ricciTensor x u v + (1 / 2 : ℝ) * S.metric.lieDerivMetric S.cov ϑ x u v +
+            (lm x + β * S.scalarCurvature x) * S.metric x u v + μ x * (S.η x u * S.η x v) = 0 :=
+  Iff.rfl
+
+@[grind =] theorem isEtaRBAlmostSoliton_iff (β : ℝ)
+    (ϑ : Π x : M, TangentSpace I x) (lm μ : M → ℝ) :
+    IsEtaRBAlmostSoliton S β ϑ lm μ ↔
+      (∀ x : M, MDiffAt (T% ϑ) x) ∧
+        ∀ (x : M) (u v : TangentSpace I x),
+          S.cov.ricciTensor x u v + (1 / 2 : ℝ) * S.metric.lieDerivMetric S.cov ϑ x u v +
+            (lm x + β * S.scalarCurvature x) * S.metric x u v + μ x * (S.η x u * S.η x v) = 0 :=
+  Iff.rfl
+
+theorem isEtaRBSoliton_def (β : ℝ) (ϑ : Π x : M, TangentSpace I x) (lm μ : ℝ) :
+    IsEtaRBSoliton S β ϑ lm μ ↔ IsEtaRBAlmostSoliton S β ϑ (fun _ ↦ lm) (fun _ ↦ μ) :=
+  Iff.rfl
+
+@[simp, grind =] theorem isEtaRBSoliton_iff (β : ℝ)
+    (ϑ : Π x : M, TangentSpace I x) (lm μ : ℝ) :
+    IsEtaRBSoliton S β ϑ lm μ ↔ IsEtaRBAlmostSoliton S β ϑ (fun _ ↦ lm) (fun _ ↦ μ) :=
+  Iff.rfl
 
 /-- An almost contact B-metric manifold admits a **$\beta$-Ricci–Bourguignon-like almost soliton**
-with potential vector field `ϑ` and soliton functions `(λ, λ̃)` if
+with differentiable potential vector field `ϑ` and soliton functions `(λ, λ̃)` if
 `ρ + (1 / 2) 𝓛_ϑ g + (1 / 2) 𝓛_ϑ g̃ + (λ + β τ) g + (λ̃ + β τ̃) g̃ = 0`. -/
 def IsRBLikeAlmostSoliton (β : ℝ) (ϑ : Π x : M, TangentSpace I x) (lm tlm : M → ℝ) : Prop :=
-  ∀ (x : M) (u v : TangentSpace I x),
-    S.cov.ricciTensor x u v +
-      (1 / 2 : ℝ) * S.metric.lieDerivMetric S.cov ϑ x u v +
-      (1 / 2 : ℝ) * S.associatedMetric.lieDerivMetric S.associatedCov ϑ x u v +
-      (lm x + β * S.scalarCurvature x) * S.metric x u v +
-      (tlm x + β * S.associatedScalarCurvature x) * S.associatedMetric x u v = 0
+  (∀ x : M, MDiffAt (T% ϑ) x) ∧
+    ∀ (x : M) (u v : TangentSpace I x),
+      S.cov.ricciTensor x u v +
+        (1 / 2 : ℝ) * S.metric.lieDerivMetric S.cov ϑ x u v +
+        (1 / 2 : ℝ) * S.associatedMetric.lieDerivMetric S.associatedCov ϑ x u v +
+        (lm x + β * S.scalarCurvature x) * S.metric x u v +
+        (tlm x + β * S.associatedScalarCurvature x) * S.associatedMetric x u v = 0
 
 /-- A **$\beta$-Ricci–Bourguignon-like soliton** (`λ, λ̃` constants). -/
 def IsRBLikeSoliton (β : ℝ) (ϑ : Π x : M, TangentSpace I x) (lm tlm : ℝ) : Prop :=
@@ -283,63 +449,39 @@ def IsRBLikeSoliton (β : ℝ) (ϑ : Π x : M, TangentSpace I x) (lm tlm : ℝ) 
 
 theorem isRBLikeAlmostSoliton_def (β : ℝ) (ϑ : Π x : M, TangentSpace I x) (lm tlm : M → ℝ) :
     IsRBLikeAlmostSoliton S β ϑ lm tlm ↔
-      ∀ (x : M) (u v : TangentSpace I x),
-        S.cov.ricciTensor x u v +
-          (1 / 2 : ℝ) * S.metric.lieDerivMetric S.cov ϑ x u v +
-          (1 / 2 : ℝ) * S.associatedMetric.lieDerivMetric S.associatedCov ϑ x u v +
-          (lm x + β * S.scalarCurvature x) * S.metric x u v +
-          (tlm x + β * S.associatedScalarCurvature x) * S.associatedMetric x u v = 0 :=
+      (∀ x : M, MDiffAt (T% ϑ) x) ∧
+        ∀ (x : M) (u v : TangentSpace I x),
+          S.cov.ricciTensor x u v +
+            (1 / 2 : ℝ) * S.metric.lieDerivMetric S.cov ϑ x u v +
+            (1 / 2 : ℝ) * S.associatedMetric.lieDerivMetric S.associatedCov ϑ x u v +
+            (lm x + β * S.scalarCurvature x) * S.metric x u v +
+            (tlm x + β * S.associatedScalarCurvature x) * S.associatedMetric x u v = 0 :=
   Iff.rfl
 
-@[simp, grind =] theorem isRBLikeAlmostSoliton_iff (β : ℝ)
+@[grind =] theorem isRBLikeAlmostSoliton_iff (β : ℝ)
     (ϑ : Π x : M, TangentSpace I x) (lm tlm : M → ℝ) :
     IsRBLikeAlmostSoliton S β ϑ lm tlm ↔
-      ∀ (x : M) (u v : TangentSpace I x),
-        S.cov.ricciTensor x u v +
-          (1 / 2 : ℝ) * S.metric.lieDerivMetric S.cov ϑ x u v +
-          (1 / 2 : ℝ) * S.associatedMetric.lieDerivMetric S.associatedCov ϑ x u v +
-          (lm x + β * S.scalarCurvature x) * S.metric x u v +
-          (tlm x + β * S.associatedScalarCurvature x) * S.associatedMetric x u v = 0 :=
+      (∀ x : M, MDiffAt (T% ϑ) x) ∧
+        ∀ (x : M) (u v : TangentSpace I x),
+          S.cov.ricciTensor x u v +
+            (1 / 2 : ℝ) * S.metric.lieDerivMetric S.cov ϑ x u v +
+            (1 / 2 : ℝ) * S.associatedMetric.lieDerivMetric S.associatedCov ϑ x u v +
+            (lm x + β * S.scalarCurvature x) * S.metric x u v +
+            (tlm x + β * S.associatedScalarCurvature x) * S.associatedMetric x u v = 0 :=
   Iff.rfl
 
-/-- A vector field `ϑ` is **conformal** with respect to `g` with potential function `ψ` if
-`𝓛_ϑ g = 2 ψ g`. -/
-def IsConformalField (g : ContMDiffNondegenerateMetric (I := I) (M := M))
-    (ϑ : Π x : M, TangentSpace I x) (ψ : M → ℝ) : Prop :=
-  ∀ (x : M) (u v : TangentSpace I x),
-    g.lieDerivMetric g.leviCivitaConnection ϑ x u v = 2 * ψ x * g x u v
-
-omit [T2Space M] in
-theorem isConformalField_def (g : ContMDiffNondegenerateMetric (I := I) (M := M))
-    (ϑ : Π x : M, TangentSpace I x) (ψ : M → ℝ) :
-    IsConformalField g ϑ ψ ↔
-      ∀ (x : M) (u v : TangentSpace I x),
-        g.lieDerivMetric g.leviCivitaConnection ϑ x u v = 2 * ψ x * g x u v :=
+theorem isRBLikeSoliton_def (β : ℝ) (ϑ : Π x : M, TangentSpace I x) (lm tlm : ℝ) :
+    IsRBLikeSoliton S β ϑ lm tlm ↔ IsRBLikeAlmostSoliton S β ϑ (fun _ ↦ lm) (fun _ ↦ tlm) :=
   Iff.rfl
 
-omit [T2Space M] in
-@[simp, grind =] theorem isConformalField_iff (g : ContMDiffNondegenerateMetric (I := I) (M := M))
-    (ϑ : Π x : M, TangentSpace I x) (ψ : M → ℝ) :
-    IsConformalField g ϑ ψ ↔
-      ∀ (x : M) (u v : TangentSpace I x),
-        g.lieDerivMetric g.leviCivitaConnection ϑ x u v = 2 * ψ x * g x u v :=
+@[simp, grind =] theorem isRBLikeSoliton_iff (β : ℝ)
+    (ϑ : Π x : M, TangentSpace I x) (lm tlm : ℝ) :
+    IsRBLikeSoliton S β ϑ lm tlm ↔ IsRBLikeAlmostSoliton S β ϑ (fun _ ↦ lm) (fun _ ↦ tlm) :=
   Iff.rfl
-
-/-- A vector field `ϑ` is **vertical** with potential function `k` if `ϑ = k ξ` everywhere. -/
-def IsVerticalField (ϑ : Π x : M, TangentSpace I x) (k : M → ℝ) : Prop :=
-  ∀ x : M, ϑ x = k x • S.ξ x
-
-omit [T2Space M] in
-theorem isVerticalField_def (ϑ : Π x : M, TangentSpace I x) (k : M → ℝ) :
-    IsVerticalField S ϑ k ↔ ∀ x : M, ϑ x = k x • S.ξ x := Iff.rfl
-
-omit [T2Space M] in
-@[simp, grind =] theorem isVerticalField_iff (ϑ : Π x : M, TangentSpace I x) (k : M → ℝ) :
-    IsVerticalField S ϑ k ↔ ∀ x : M, ϑ x = k x • S.ξ x := Iff.rfl
 
 variable {S}
 
-/-- Trace of the `β`-RB-like almost soliton equation `\eqref{defRBl}` with respect to `g`:
+/-- Trace of the `β`-RB-like almost soliton equation with respect to `g`:
 `[1 + (2n + 1) β] τ + β τ̃ + div_g ϑ + (1 / 2) tr_g(𝓛_ϑ g̃) + (2n + 1) λ + λ̃ = 0`. -/
 theorem IsRBLikeAlmostSoliton.trace_eq {β : ℝ} {ϑ : Π x : M, TangentSpace I x}
     {lm tlm : M → ℝ} (hsol : IsRBLikeAlmostSoliton S β ϑ lm tlm) (x : M) :
@@ -359,7 +501,7 @@ theorem IsRBLikeAlmostSoliton.trace_eq {β : ℝ} {ϑ : Π x : M, TangentSpace I
       (tlm x + β * S.associatedScalarCurvature x) • (S.associatedMetric x).toBilinForm = 0 := by
     ext u v
     simpa [LinearMap.add_apply, LinearMap.smul_apply, ContinuousLinearMap.toBilinForm_apply,
-      smul_eq_mul] using hsol x u v
+      smul_eq_mul] using hsol.2 x u v
   have htr := congrArg ((S.metric x).toBilinForm.metricTrace (S.metric.nondegenerate x)) hsum
   simp only [LinearMap.BilinForm.metricTrace_add, LinearMap.BilinForm.metricTrace_smul,
     LinearMap.BilinForm.metricTrace_zero, S.metric.metricTrace_lieDerivMetric,
@@ -368,6 +510,19 @@ theorem IsRBLikeAlmostSoliton.trace_eq {β : ℝ} {ϑ : Π x : M, TangentSpace I
   rw [← S.metric.scalarCurvature_def, ← S.scalarCurvature_def] at htr
   push_cast at htr
   linarith
+
+/-- Associated-connection form of the trace equation:
+`[1 + (2n + 1) β] τ + β τ̃ + div_g ϑ + tr_g(g̃(∇̃_· ϑ, ·)) + (2n + 1) λ + λ̃ = 0`. -/
+theorem IsRBLikeAlmostSoliton.trace_eq_associatedCov {β : ℝ} {ϑ : Π x : M, TangentSpace I x}
+    {lm tlm : M → ℝ} (hsol : IsRBLikeAlmostSoliton S β ϑ lm tlm) (x : M) :
+    (1 + (2 * (S.halfDim : ℝ) + 1) * β) * S.scalarCurvature x +
+      β * S.associatedScalarCurvature x +
+      divVec S.cov ϑ x +
+      (S.metric x).toBilinForm.metricTrace (S.metric.nondegenerate x)
+        ((S.associatedMetric x).toBilinForm.compLeft (S.associatedCov ϑ x).toLinearMap) +
+      (2 * (S.halfDim : ℝ) + 1) * lm x + tlm x = 0 := by
+  rw [← metricTrace_lieDerivMetric_associated_eq]
+  exact hsol.trace_eq x
 
 end Section2And3
 end Papers.arxiv_2405_14364

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Bravetti, Miguel Ángel García
    Ariza, Pablo Padilla, "Asymmetric Relaxations Through the Lens of Information Geometry",
-   arXiv:2402.14267 (v1), https://arxiv.org/abs/2402.14267v1. Original paper copyright (c) 2024
+   arXiv:2402.14267 (v2), https://arxiv.org/abs/2402.14267v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -34,7 +34,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 This module formalizes the classical rigid-container ideal gas equations (`Eq. (22)`), asymmetric
 relaxation, and Appendix B classical limits (`\label{app:QG}`, `drafta.tex:619–630, 860–876`) of
-`arXiv:2402.14267v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+`arXiv:2402.14267v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Classical rigid-gas thermodynamics (`Eq. (22)`)**: `rigidGasU`, `rigidGasN`, `rigidGasPsi`,
   `rigidGasC111`, `rigidGas_normalization_eq`, `hasDerivAt_rigidGasPsi_mu`,
@@ -52,7 +52,7 @@ relaxation, and Appendix B classical limits (`\label{app:QG}`, `drafta.tex:619�
 
 ## Formalization Notes
 
-- `drafta.tex` (`arXiv:2402.14267v1`, Appendix B `\label{app:QG}`,
+- `drafta.tex` (`arXiv:2402.14267v2`, Appendix B `\label{app:QG}`,
   lines 868–876) asserts that keeping only the leading `T`-power (`T → ∞`) while substituting
   `Li_b(∓ξ) ≈ ∓ξ` (`ξ → 0`) reduces `C^{111}_±` to `C^{111}_c`. When `μ < 0` is held fixed while
   `T → ∞`, `ξ = exp(μ / (k_B T)) → 1`, so the leading scaling `-T^{a - 1} ξ` holds up to a
@@ -381,7 +381,7 @@ theorem rigidGas_cooling_faster_than_warming {A c kB Tq μ lam T₀minus T₀plu
     h_init
 
 /-- **Figure 2 temperature-asymmetry profile for classical rigid ideal gases**
-(`arXiv:2402.14267v1`, Section 6 & Figure 2): an equidistant warmer state `T₀⁺ > T_q` lies
+(`arXiv:2402.14267v2`, Section 6 & Figure 2): an equidistant warmer state `T₀⁺ > T_q` lies
 strictly closer in temperature to `T_q` than `0 < T₀⁻ < T_q`. -/
 theorem rigidGas_equidistant_closer_hot {A c kB Tq μ T₀minus T₀plus : ℝ}
     (hA : 0 < A) (hc : 1 ≤ c) (hkB : 0 < kB) (hTq : 0 < Tq) (hμ : μ < 0)
@@ -399,7 +399,7 @@ theorem rigidGas_equidistant_closer_hot {A c kB Tq μ T₀minus T₀plus : ℝ}
     h_init
 
 /-- **Figure 2 critical minimum profile for classical rigid ideal gases**
-(`arXiv:2402.14267v1`, Section 6 & Figure 2): `ΔD*(t) = D_ψ(T_q ‖ T⁺(t)) - D_ψ(T_q ‖ T⁻(t))`
+(`arXiv:2402.14267v2`, Section 6 & Figure 2): `ΔD*(t) = D_ψ(T_q ‖ T⁺(t)) - D_ψ(T_q ‖ T⁻(t))`
 attains a unique global strict minimum `< 0` at the unique equal-speed time `t_* > 0`, strictly
 decreasing on `[0, t_*]` and strictly increasing on `[t_*, ∞)`. -/
 theorem rigidGas_cooling_crit_min {A c kB Tq μ lam T₀minus T₀plus : ℝ}

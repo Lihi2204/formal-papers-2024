@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Il'yn, A. V. Kopyev, V. A. Sirota, K.
-   P. Zybin, "Stochastic identities for random isotropic fields", arXiv:2409.04131 (v1),
+   P. Zybin, "Stochastic identities for random isotropic fields", arXiv:2409.04131 (v2),
    https://arxiv.org/abs/2409.04131, DOI: https://doi.org/10.1103/PhysRevFluids.10.L022602.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.UnitaryGroup
 Complete formalization of the six `SO(3)` coordinate frames, principal `2 × 2` minor reductions,
 and all twelve expectation-equals-one identities of Table 2 in Section 5 of
 A. S. Il'yn, A. V. Kopyev, V. A. Sirota, and K. P. Zybin, *Stochastic identities for random
-isotropic fields* (`arXiv:2409.04131v1`, *Phys. Rev. Fluids* 10, L022602).
+isotropic fields* (`arXiv:2409.04131v2`, *Phys. Rev. Fluids* 10, L022602).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ isotropic fields* (`arXiv:2409.04131v1`, *Phys. Rev. Fluids* 10, L022602).
 
 ## Source correspondence
 
-* `png-PRFluids-Let_2024_invariants_v-arx.tex` (`arXiv:2409.04131v1`, Section 5):
+* `png-PRFluids-Let_2024_invariants_v-arx.tex` (`arXiv:2409.04131v2`, Section 5):
   - Unnumbered displays (L289–L335) -> `table2_row2_x_integrand`, `table2_row3_x_integrand`,
     `table2_row3_y_integrand`, `table2_row2_y_integrand`
   - Table 2 (`\label{tab:2}`, L349–L380) -> `table2_row1_x` through `table2_row6_z`

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maojiang Tian, Minyang Chen, Wei Du, Yang
    Tang, Yaochu Jin, Gary G. Yen, "A Composite Decomposition Method for Large-Scale Global
-   Optimization", arXiv:2403.01192 (v1), https://arxiv.org/abs/2403.01192v1. Original paper
+   Optimization", arXiv:2403.01192 (v2), https://arxiv.org/abs/2403.01192v2. Original paper
    copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# End-to-End 16-D BMS `csgRun` Recovery (`arXiv:2403.01192v1`, Section IV)
+# End-to-End 16-D BMS `csgRun` Recovery (`arXiv:2403.01192v2`, Section IV)
 
 End-to-end execution theorems proving that the full Composite Separability Grouping pipeline
 `csgRun` directly evaluates the objective to recover the exact ground-truth separable sets
@@ -41,7 +41,7 @@ multi-group partially separable BMS benchmarks `bmsF12`, `bmsF13`, `bmsF14`, and
 
 ## Source correspondence
 
-Anchored to `TAI_template.tex` (`arXiv:2403.01192v1`):
+Anchored to `TAI_template.tex` (`arXiv:2403.01192v2`):
 - Algorithms 1–5 (`\label{algorithm_CSG}`, lines 502–781).
 - BMS Table II `f₁₂`–`f₁₅` (`\label{tab BMS}`, lines 909–912) and accuracy metrics `SA`, `NA`
   (`\label{equ SA}`, lines 975–994).

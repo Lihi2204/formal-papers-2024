@@ -13,7 +13,6 @@ module
 public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaLogDeriv
 public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
-public import Papers.arxiv_2405_11084.DirichletCoeffs
 
 import PaperLib.NumberTheory.EulerProduct.MeisselMertens
 import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaBounds
@@ -21,6 +20,7 @@ import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaExplicitFormula
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.NumberTheory.Chebyshev
 import Papers.arxiv_2405_11084.ConditionalZetaBounds
+import Papers.arxiv_2405_11084.DirichletCoeffs
 import Papers.arxiv_2405_11084.TwistedVonMangoldtContour
 import TauCeti.Analysis.Contour.Curve.Rectangle
 import TauCeti.Analysis.Contour.Residue.Cycle
@@ -54,11 +54,11 @@ zeta function* (`arXiv:2405.11084v2`, Section 2):
 ## Source correspondence
 
 * `shiftzeta_v2.tex` (`arXiv:2405.11084v2`, Section 2):
-  - `\eqref{eq:GGLps}`: `exists_twisted_vonMangoldt_div_sum_bound`.
+  - Eq. (2.4): `exists_twisted_vonMangoldt_div_sum_bound`.
 
 ## Formalization Notes
 
-* `\eqref{eq:GGLps}` (`arXiv:2405.11084v2`, Section 2): The source writes
+* Eq. (2.4) (`arXiv:2405.11084v2`, Section 2): The source writes
   `∑_{n ≤ x} Λ(n) n^{iy} / n ≪ |y|⁻¹ + x^{-1/2} log^2(x + |y|) + 1` uniformly for `y ≠ 0`
   and `x ≥ 2`. As `x → ∞` for fixed `y ≠ 0`, the left-hand side converges to `-(ζ'/ζ)(1 - iy)`
   while the right-hand side converges to `O(|y|⁻¹ + 1)`, which would imply `‖(ζ'/ζ)(1 - iy)‖`
@@ -67,7 +67,7 @@ zeta function* (`arXiv:2405.11084v2`, Section 2):
 -/
 
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Finset MeasureTheory Metric
 open scoped Topology ArithmeticFunction
@@ -485,7 +485,7 @@ theorem exists_twisted_vonMangoldt_sum_asymptotic (hRH : RiemannHypothesis) :
     linarith
   linarith
 
-/-! ### Section 2: Abel summation by parts (`\eqref{eq:GGLps}`) -/
+/-! ### Section 2: Abel summation by parts (eq. (2.4)) -/
 
 private lemma abel_sum_Icc_two (S : ℕ → ℂ) (hS0 : S 0 = 0) (hS1 : S 1 = 0) {m : ℕ} (hm : 2 ≤ m) :
     ∑ n ∈ Finset.Icc 1 m, (S n - S (n - 1)) / (n : ℂ) =
@@ -788,7 +788,7 @@ private lemma norm_twisted_main_abel_sum_le {y : ℝ} (hy : y ≠ 0) {m : ℕ} (
 
 /-- Under `RiemannHypothesis`, the reciprocal twisted von Mangoldt sum satisfies
 `‖∑_{1 ≤ n ≤ u} Λ(n) n^{i y} / n‖ ≤ C * (|y|⁻¹ + u^{-1/2} (log(u + |y|))^2 + (log(|y| + 2))^2)`
-uniformly for `y ≠ 0` and `2 ≤ u` (`arXiv:2405.11084v2`, `\eqref{eq:GGLps}`, amended). -/
+uniformly for `y ≠ 0` and `2 ≤ u` (`arXiv:2405.11084v2`, eq. (2.4), amended). -/
 theorem exists_twisted_vonMangoldt_div_sum_bound (hRH : RiemannHypothesis) :
     ∃ C > 0, ∀ (y u : ℝ), y ≠ 0 → 2 ≤ u →
       ‖∑ n ∈ Finset.Icc 1 ⌊u⌋₊,

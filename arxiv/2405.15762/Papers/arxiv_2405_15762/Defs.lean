@@ -46,9 +46,7 @@ set-valued average closed-loop vector fields on `EuclideanSpace ℝ (Fin 2)`.
 ## Source correspondence
 
 Corresponds to `VSS_2024_SMC-NES_v10.tex` (`arXiv:2405.15762`),
-Section II (`\label{eq:J1}`,
-`\label{eq:hatG1_20240318}`–`\label{eq:hatG2_v2_20240318}`, `\label{eq:dotHatGav_event_1}`–
-`\label{eq:hatGav_event_1}`).
+Section II (Eq. (1)–Eq. (2), Eqs. (30)–(39), and Eqs. (67)–(69)).
 
 ## Formalization Notes
 

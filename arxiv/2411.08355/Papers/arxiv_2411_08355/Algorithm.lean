@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Debankur Mukherjee, Adam
-   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v1),
+   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v2),
    https://arxiv.org/abs/2411.08355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ the `D`-step decentralized consensus routine `networkCrawlVec` (Sub-routine 1), 
 non-vacuity witness on `K₂` from:
 
 * Neelkamal Bhuyan, Debankur Mukherjee, and Adam Wierman, *Optimal Decentralized Smoothed Online
-  Convex Optimization*, arXiv:2411.08355v1.
+  Convex Optimization*, arXiv:2411.08355v2.
 
 ## Main declarations
 
@@ -45,26 +45,23 @@ non-vacuity witness on `K₂` from:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2411.08355v1`):
+From `main.tex` (`arXiv:2411.08355v2`):
 
-* Algorithm `\ref{alg:ACORD}` and Section `\ref{subsec:acord}` (`\eqref{eqn:Kt_value}`):
+* Algorithm 1 (ACORD) and Section 3.1 (Eq. (3.1), `main.tex:205-207`):
   `localAgentObj`, `IsAcordRoundIterates`, `IsAcordSeq`, `acordKt`, `acordKtSteps`.
-* Section `\ref{sec: main_results}` (`\eqref{eqn: K_t_value_unbounded}`, Sub-routine
-  `\ref{alg:consensus}`): `acordKtUnbounded`, `acordKtUnboundedSteps`, `networkCrawlVisited`,
-  `networkCrawlVec`, `sum_networkCrawlVec_eq_decoupledF_zero`.
-* Appendix `\ref{appendix_sec: decoup_robd}` (Theorem `\ref{main_thm: decoup_robd}`): `coupledF`,
-  `IsDecoupledRobdSeq`.
-* Appendix `\ref{appendix_sec: analytical_contribs}` (`\eqref{eqn: decentralized_robd_obj}`):
-  `decoupledF`, `acordSigma`, `acordMaxDegSigma`.
-* Appendix `\ref{appendix_sec: graph_dependence}` (`\eqref{eqn15}`, `\eqref{eqn16}`): `acordKappa`.
+* Section 3.4 (`main.tex:271-290`, Sub-routine 1): `acordKtUnbounded`, `acordKtUnboundedSteps`,
+  `networkCrawlVisited`, `networkCrawlVec`, `sum_networkCrawlVec_eq_decoupledF_zero`.
+* Appendix C (Theorem C.2): `coupledF`, `IsDecoupledRobdSeq`.
+* Appendix B (`main.tex:676`): `decoupledF`, `acordSigma`, `acordMaxDegSigma`.
+* Appendix F (`main.tex:1805-1811`): `acordKappa`.
 
 ## Formalization Notes
 
-* In `\eqref{eqn: K_t_value_unbounded}` (`main.tex:272`), the factor `max_i (μ_i + λ_1^i)` is
-  omitted in the numerator (it is present in `\eqref{eqn:Kt_value}` at `main.tex:206` and in
+* In the unbounded `K_t` formula (`main.tex:272`), the factor `max_i (μ_i + λ_1^i)` is
+  omitted in the numerator (it is present in Eq. (3.1) at `main.tex:206` and in
   Sub-routine 1 at `main.tex:288`), while Sub-routine 1 (`main.tex:288`) writes `32` in place of
   `128`; `acordKtUnbounded` uses the consistent numerator `T^4 * 128 * β * l * F_0 * max_i(...)`
-  required by the proof of Theorem `\ref{main_thm:CR}`, and `acordKtSteps` /
+  required by the proof of Theorem 3.1, and `acordKtSteps` /
   `acordKtUnboundedSteps` take `1 + ⌈...⌉₊` so that `K_t - 1` inner steps meet the target accuracy.
 -/
 

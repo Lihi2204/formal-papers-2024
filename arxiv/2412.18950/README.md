@@ -1,5 +1,7 @@
 # Optimal Control for Transport-Dominated Systems via Shifted POD (`arXiv:2412.18950v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tobias Breiten, Shubhaditya Burela, and Philipp Schulze, *"Optimal control for a class of linear transport-dominated systems via the shifted proper orthogonal decomposition"* (`arXiv:2412.18950v1`, 2024-12-25), formalized from `template.tex` (up to `\end{document}`).
 
 ## Formalization Notes

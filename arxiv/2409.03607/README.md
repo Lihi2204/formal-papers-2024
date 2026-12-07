@@ -1,13 +1,15 @@
-# Variance Reduction in Texas Hold'em and in Video Poker (`arXiv:2409.03607v1`)
+# Variance Reduction in Texas Hold'em and in Video Poker (`arXiv:2409.03607v2`)
 
-Lean 4 formalization of Stewart N. Ethier, *"Variance reduction in Texas hold'em and in video poker"* ([`arXiv:2409.03607v1`](https://arxiv.org/abs/2409.03607v1), 2024-09-05; `main.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Stewart N. Ethier, *"Variance reduction in Texas hold'em and in video poker"* ([`arXiv:2409.03607v2`](https://arxiv.org/abs/2409.03607v2), 2024-09-05; `main.tex`).
 
 ## Source & Attribution
 
 - **Title**: *Variance reduction in Texas hold'em and in video poker*
 - **Author(s)**: Stewart N. Ethier
 - **Copyright**: Copyright © 2024 Stewart N. Ethier (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.03607v1 (`arXiv:2409.03607v1`); arXiv math.PR (2024)
+- **Source**: https://arxiv.org/abs/2409.03607v2 (`arXiv:2409.03607v2`); arXiv math.PR (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the companion Formalization Notes below are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization of Stewart N. Ethier, *"Variance reduction in Texas hold'em
 
 All declarations in `Papers/arxiv_2409_03607.lean` and `Papers/arxiv_2409_03607/*.lean` compile cleanly with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero extra axioms and zero `native_decide`. All declarations live in `namespace Papers.arxiv_2409_03607`.
 
-The formalization covers the mathematical development of `arXiv:2409.03607v1` (with Section 3.1/3.2 exact rational single-play moments from Ethier 2010 and Ethier–Kim–Lee 2019 C++/Mathematica computations passed as explicit parameters as detailed below):
+The formalization covers the mathematical development of `arXiv:2409.03607v2` (with Section 3.1/3.2 exact rational single-play moments from Ethier 2010 and Ethier–Kim–Lee 2019 C++/Mathematica computations passed as explicit parameters as detailed below):
 
 1. **General Exchangeability & Conditional Variance Framework** (`ExchangeabilityVariance.lean`):
    - `sampleMean` (Eqs. (1) and (17)), `IsExchangeable` bridged to `TauCeti.Probability.ExchangeableAt` (`isExchangeable_iff_exchangeableAt`), mean preservation (Eq. (2), `exchangeable_integral_sampleMean`), variance formula (Eq. (3), `exchangeable_variance_sampleMean`), and upper bounds (Section 4 Conclusions, `exchangeable_variance_sampleMean_le`, `exchangeable_variance_sampleMean_lt`).
@@ -29,15 +31,15 @@ The formalization covers the mathematical development of `arXiv:2409.03607v1` (w
    - Two-stage deal-then-draw probability space (`videoPokerMeasure`), `IsExchangeable`, `IsCondIID` given both the dealt hand (`dealSigma`) and its suit-equivalence class (`classSigma`), invariance of `V_deal` and `V_draw` between raw hand and equivalence class, and specializations of Eq. (16) and Eqs. (18)–(24).
    - Full-pay 9/6 Jacks or Better pay table `(800, 50, 25, 9, 6, 4, 3, 2, 1, 0)`, Burnside-lemma proof of `134,459` equivalence classes (`card_handEquiv_quotient`), dealt royal flush probability `4 / 2598960 = 1 / 649740` (`dealt_royalFlush_prob`), existence of an optimal hold strategy (`exists_optimal_strategy`), equivalence-class invariance of optimal expected return (`optimal_singlePlayCondMean_invariant`), conditional hold-level suit-equivariance when optimal holds are strictly unique (`suitEquivariant_of_unique_optimal_hold`), and the explicit tied-hold witness `10♠-10♥-J♣-Q♦-K♣` (`job_tied_optimal_holds_example`, `41 / 47`) illustrating Section 3.1's *essential uniqueness* (identical conditional return distribution and moments across equivalence classes rather than strict hold uniqueness on every hand).
    - Full-pay Deuces Wild pay table `(800, 200, 25, 15, 9, 5, 3, 2, 2, 1, 0)` and Burnside-lemma proof of `102,359` equivalence classes (`card_deucesWildHandEquiv_quotient`).
-   - **Note on Section 3.1 & 3.2 Single-Play Exact Moments**: Following Sections 3.1–3.2 of `arXiv:2409.03607v1`, which take the exact single-play rational moments `E[R_1]`, `Var(R_1)`, and `V_deal` for optimal Jacks or Better and minimum-variance optimal Deuces Wild from Ethier (2010) and Ethier–Kim–Lee (2019) C++/Excel/Mathematica enumerations rather than deriving them inside the paper, `job_vDraw_and_nPlay_formulas` and `dw_vDraw_and_nPlay_formulas` take those single-play moments as explicit hypotheses `(hMean1, hVar1, hVDeal1)` together with equivalence-class invariance of single-play conditional first and second moments (`singlePlayCondMean`, `singlePlayCondSecondMoment`, without requiring hold-level suit-equivariance; jointly exhibited in `videoPokerTables_nonvacuity`), and deduce `V_draw` (`jobVDraw`, `dwVDraw`), Eq. (18) and Eqs. (19)–(21) for all `n ≥ 1`, exact and 6-decimal entries of Tables 6 and 7 (`job_table5_exact`, `job_table5_decimals`, `dw_table6_exact`, `dw_table6_decimals`), and the 100-play standard-deviation reduction factors `3.02` and `2.77` (`job_sd_reduction_100`, `dw_sd_reduction_100`).
+   - **Note on Section 3.1 & 3.2 Single-Play Exact Moments**: Following Sections 3.1–3.2 of `arXiv:2409.03607v2`, which take the exact single-play rational moments `E[R_1]`, `Var(R_1)`, and `V_deal` for optimal Jacks or Better and minimum-variance optimal Deuces Wild from Ethier (2010) and Ethier–Kim–Lee (2019) C++/Excel/Mathematica enumerations rather than deriving them inside the paper, `job_vDraw_and_nPlay_formulas` and `dw_vDraw_and_nPlay_formulas` take those single-play moments as explicit hypotheses `(hMean1, hVar1, hVDeal1)` together with equivalence-class invariance of single-play conditional first and second moments (`singlePlayCondMean`, `singlePlayCondSecondMoment`, without requiring hold-level suit-equivariance; jointly exhibited in `videoPokerTables_nonvacuity`), and deduce `V_draw` (`jobVDraw`, `dwVDraw`), Eq. (18) and Eqs. (19)–(21) for all `n ≥ 1`, exact and 6-decimal entries of Tables 6 and 7 (`job_table5_exact`, `job_table5_decimals`, `dw_table6_exact`, `dw_table6_decimals`), and the 100-play standard-deviation reduction factors `3.02` and `2.77` (`job_sd_reduction_100`, `dw_sd_reduction_100`).
 
 ## Formalization Notes
 
-During the formalization of Stewart N. Ethier, *"Variance reduction in Texas hold'em and in video poker"* (`arXiv:2409.03607v1`, compiled from `main.tex`), five discrepancies were identified—three mathematical oversights in Examples 1, 2, and 4 and two typographical slips in displayed formulas in Example 3. All five are verified by explicit counterexamples and paired with exact repaired formulas and values under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+During the formalization of Stewart N. Ethier, *"Variance reduction in Texas hold'em and in video poker"* (`arXiv:2409.03607v2`, compiled from `main.tex`), five discrepancies were identified—three mathematical oversights in Examples 1, 2, and 4 and two typographical slips in displayed formulas in Example 3. All five are verified by explicit counterexamples and paired with exact repaired formulas and values under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Example 1 (`main.tex:109`, Table 1): `14` True Outs vs `15` Claimed
 
-- **Source location**: Section 2.1, Example 1 (`main.tex:109`) and Table 1 (`main.tex:112–127`), `arXiv:2409.03607v1`.
+- **Source location**: Section 2.1, Example 1 (`main.tex:109`) and Table 1 (`main.tex:112–127`), `arXiv:2409.03607v2`.
 - **Discrepancy**: With Player 1 holding `10♠-10♣`, Player 2 holding `K♥-K♦`, and board `K♠-Q♠-J♠-7♦`, the text states that *"Player 1 has 15 outs, and there is no possibility of a tie"*, counting all nine unseen spades (`2♠–9♠`, `A♠`), the three non-spade aces (`A♣, A♦, A♥`), and the three remaining nines (`9♣, 9♦, 9♥`), and uses `o = 15` in Table 1. However, `7♠` pairs the `7♦` on the turn and gives Player 2 a kings-full-of-sevens full house (`K-K-K-7-7`), which beats Player 1's king-high spade flush (`K-Q-J-10-7`). Thus Player 1 actually has `o = 14` outs (`t = 0` ties, `30` losses).
 - **Formal verification & repair** (`Papers/arxiv_2409_03607/HoldemRiverExamples.lean`):
   - Counterexample: `Papers.arxiv_2409_03607.ex1a_sevenSpades_counterexample` verifies that `7♠ ∈ ex1aUnseen ∩ ex1aClaimedWinCards`, evaluates Player 1's hand to `⟨.flush, [11, 10, 9, 8, 5]⟩` and Player 2's hand to `⟨.fullHouse, [11, 5]⟩`, and proves Player 1 loses.
@@ -45,7 +47,7 @@ During the formalization of Stewart N. Ethier, *"Variance reduction in Texas hol
 
 ### 2. Example 2 (`main.tex:144`, Eqs. (8)–(9), Table 2): `10` True Ties vs `9` Claimed
 
-- **Source location**: Section 2.1, Example 2 (`main.tex:144`), Equations (8) (`main.tex:145–147`) and (9) (`main.tex:149–151`), and Table 2 (`main.tex:154–169`), `arXiv:2409.03607v1`.
+- **Source location**: Section 2.1, Example 2 (`main.tex:144`), Equations (8) (`main.tex:145–147`) and (9) (`main.tex:149–151`), and Table 2 (`main.tex:154–169`), `arXiv:2409.03607v2`.
 - **Discrepancy**: With Player 1 holding `10♦-10♣`, Player 2 holding `K♥-K♦`, and board `K♠-Q♠-J♠-A♠`, the text states that *"Player 2 can win with a jack, queen, king, or ace, and can tie with a spade. Thus, o = 10 and t = 9"*. Because there are only `9` unseen spades (all giving a royal or spade flush on the board), the text overlooks `10♥` (the fourth ten, since `10♠` is already among the `9` spades), which puts an ace-high broadway straight `A-K-Q-J-10` on the board so both players tie. Hence `(o, t) = (10, 10)` rather than `(10, 9)`.
 - **Formal verification & repair** (`Papers/arxiv_2409_03607/HoldemRiverExamples.lean`):
   - Counterexample: `Papers.arxiv_2409_03607.ex1b_tenHearts_counterexample` verifies that `10♥ ∈ ex1bUnseen \ ex1bClaimedTieCards` gives both players `⟨.straight, [12]⟩` under `bestHand7`.
@@ -53,7 +55,7 @@ During the formalization of Stewart N. Ethier, *"Variance reduction in Texas hol
 
 ### 3. Example 3 (`main.tex:215`): Typographical Slip `m₁` for `m₃` in `p(m)`
 
-- **Source location**: Section 2.2, Example 3, displayed equation for `p(m)` (`main.tex:212–217`), `arXiv:2409.03607v1`.
+- **Source location**: Section 2.2, Example 3, displayed equation for `p(m)` (`main.tex:212–217`), `arXiv:2409.03607v2`.
 - **Discrepancy**: In the numerator of `p(m)`, case (c) (kings full of nines by drawing a red king from subset 3 and any card other than a red king or `9♣`) is printed as `m₁(m - m₃ - m₉)` instead of `m₃(m - m₃ - m₉)`. At the initial counts `m = (1, 2, 2, 1, 3, 1, 3, 3, 1, 7, 21)`, `m₁ = 1` whereas `m₃ = 2`, so evaluating the printed formula literally yields `97/990` rather than the stated `139/990` (note that `m₁(m - m₃ - m₉)` also double-counts `m₁` with `m₃` omitted and fails when `m₃ = 0`).
 - **Formal verification & repair** (`Papers/arxiv_2409_03607/HoldemTurnCounts.lean`, `HoldemTurnHandClass.lean`):
   - Counterexample: `Papers.arxiv_2409_03607.ex2_printedP_counterexample` proves `ex2PrintedP ex2InitCounts = 97 / 990 ≠ 139 / 990`.
@@ -61,7 +63,7 @@ During the formalization of Stewart N. Ethier, *"Variance reduction in Texas hol
 
 ### 4. Example 3 (`main.tex:229`): Repeated $\binom{m_{10}}{2} p(\mathbf{m} - 2\mathbf{e}_{10})$ Term in $\mathrm{P}(R_1 = 1, R_2 = 1)$
 
-- **Source location**: Section 2.2, Example 3, displayed equation for $\mathrm{P}(R_1 = 1, R_2 = 1)$ (`main.tex:224–234`), `arXiv:2409.03607v1`.
+- **Source location**: Section 2.2, Example 3, displayed equation for $\mathrm{P}(R_1 = 1, R_2 = 1)$ (`main.tex:224–234`), `arXiv:2409.03607v2`.
 - **Discrepancy**: On `main.tex:229`, the fourth term from event (d) (drawing two tens from subset 8 for tens full of kings) is printed as $\binom{m_{10}}{2} p(\mathbf{m} - 2\mathbf{e}_{10})$, duplicating the flush term on `main.tex:231` and omitting $\binom{m_8}{2} p(\mathbf{m} - 2\mathbf{e}_8)$. With `m₈ = 3` and `m₁₀ = 7`, evaluating the printed display (even using the repaired `p`) gives `916/49665` instead of `38/2365`.
 - **Formal verification & repair** (`Papers/arxiv_2409_03607/HoldemTurnCounts.lean`, `HoldemTurn.lean`):
   - Counterexample: `Papers.arxiv_2409_03607.ex2_printedJointProb_counterexample` proves `ex2PrintedJointProb ex2InitCounts = 916 / 49665 ≠ 38 / 2365`.
@@ -69,7 +71,7 @@ During the formalization of Stewart N. Ethier, *"Variance reduction in Texas hol
 
 ### 5. Example 4 (`main.tex:278`, Eq. (12)): Board Straight Flushes in `A♦-A♣` vs `A♠-A♥`
 
-- **Source location**: Section 2.3, Example 4 (`main.tex:278`) and Equation (12) (`main.tex:285–289`), `arXiv:2409.03607v1`.
+- **Source location**: Section 2.3, Example 4 (`main.tex:278`) and Equation (12) (`main.tex:285–289`), `arXiv:2409.03607v2`.
 - **Discrepancy**: The text states: *"The only way to have a different result is if the board shows four or more cards of the same suit, which gives the player with the ace of that suit a flush (or straight flush) and the win."* This overlooks the `7` non-King-high straight flushes in each suit (`6-2` through `Q-8`) appearing on the 5-card board (`7 × 4 = 28` boards total; `14` in clubs/diamonds and `14` in hearts/spades). On any of those `28` boards, the board straight flush beats a player's ace-high flush (or shares the Ace-high straight flush when `K-Q-J-10-9` is excluded), so neither player improves the board and the pot is split. Only the King-high board straight flush `K-Q-J-10-9` allows the matching ace to make a royal flush (`A-K-Q-J-10`). Consequently, on actual `bestHand7` evaluation:
   - Player 1 wins on `37,224 - 14 = 37,210` boards (`37210/1712304` instead of `37224/1712304 = 1/46`);
   - Player 2 wins on `37,210` boards (`37210/1712304` instead of `1/46`);

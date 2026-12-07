@@ -80,11 +80,11 @@ Corresponds to `main.tex` (in `Papers.«arxiv-2410.09617»`):
   `eventually_hasRainbowCopy_unbalancedMultipartiteGraph`.
 - Line 313 ($T^+(n, r)$): `turanGraphPlus`,
   `nonempty_iso_turanGraphPlus_of_mem_smallest_part`.
-- Lines 366–377 (Proposition 4.6 / `\label{prop4.5}`, color-critical $T^+(n, k - 1)$):
+- Lines 366–377 (Proposition 4.5, color-critical $T^+(n, k - 1)$):
   `eventually_hasRainbowCopy_turanGraphPlus_of_isEdgeCritical`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_09617
 
@@ -97,6 +97,7 @@ section MinColorClassCard
 /-- For a finite graph `F`, `minColorClassCard F` (`σ(F)`) is the smallest cardinality of a color
 class among all proper colorings of `F` with `F.chromaticNumber.toNat` colors (and `0` when `W` is
 empty). -/
+@[expose]
 noncomputable def minColorClassCard {W : Type*} [Fintype W] (F : SimpleGraph W) : ℕ :=
   sInf {m : ℕ | ∃ (C : F.Coloring (Fin F.chromaticNumber.toNat))
     (i : Fin F.chromaticNumber.toNat), m = (Finset.univ.filter (fun v ↦ C v = i)).card}
@@ -307,6 +308,7 @@ section AuxiliaryGraphs
 
 /-- The unbalanced complete `k`-partite graph `K_{t, n, ..., n}` with part `0` of size `t` and
 parts `1, ..., k - 1` of size `n`. -/
+@[expose]
 def unbalancedMultipartiteGraph (k t n : ℕ) :
     SimpleGraph (Σ i : Fin k, Fin (if i.1 = 0 then t else n)) :=
   completeMultipartiteGraph (fun i : Fin k ↦ Fin (if i.1 = 0 then t else n))
@@ -378,6 +380,7 @@ theorem isContained_unbalancedMultipartiteGraph {W : Type*} [Fintype W] {F : Sim
 
 /-- The apex Turán graph `T(n, r, t)`, obtained from `turanGraph (n - t) r` by adding `t`
 universal vertices (`0, ..., t - 1` when `t ≤ n`). -/
+@[expose]
 def apexTuranGraph (n r t : ℕ) : SimpleGraph (Fin n) where
   Adj u v := u ≠ v ∧ (u.1 < t ∨ v.1 < t ∨ (u.1 - t) % r ≠ (v.1 - t) % r)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, by tauto⟩⟩
@@ -410,6 +413,7 @@ theorem apexTuranGraph_zero (n r : ℕ) : apexTuranGraph n r 0 = turanGraph n r 
 
 /-- A graph `G` satisfies `IsApexMultipartiteWithParts r t G` if there is a `t`-element
 set `S` of universal vertices whose complement induces a complete `r`-partite graph. -/
+@[expose]
 def IsApexMultipartiteWithParts (r t : ℕ) {W : Type*} (G : SimpleGraph W) : Prop :=
   ∃ S : Finset W, S.card = t ∧ (∀ u ∈ S, ∀ v : W, v ≠ u → G.Adj u v) ∧
     ∃ (V : Fin r → Type) (_ : ∀ i, Fintype (V i)),
@@ -502,6 +506,7 @@ theorem isApexMultipartiteWithParts_apexTuranGraph {n r t : ℕ}
 /-- The augmented Turán graph `T^+(n, r)` obtained from `turanGraph n r` by adding one edge
 inside the smallest part `r - 1` when `1 ≤ r` and `2 * r ≤ n` (and equal to `turanGraph n r`
 otherwise). -/
+@[expose]
 def turanGraphPlus (n r : ℕ) : SimpleGraph (Fin n) :=
   if h : 1 ≤ r ∧ 2 * r ≤ n then
     turanGraph n r ⊔ SimpleGraph.edge ⟨r - 1, by omega⟩ ⟨2 * r - 1, by omega⟩
@@ -731,6 +736,7 @@ private lemma copyEdgeMap_comp {W V X : Type*} {F : SimpleGraph W} {G : SimpleGr
 
 /-- A copy `f : Copy F G` is a *rainbow copy* under `c : G.EdgeLabeling α` if distinct edges
 of `F` map to edges of `G` with distinct colors. -/
+@[expose]
 def IsRainbowCopy {W V α : Type*} {F : SimpleGraph W} {G : SimpleGraph V}
     (c : G.EdgeLabeling α) (f : Copy F G) : Prop :=
   Function.Injective (fun e : F.edgeSet ↦ c (f.mapEdgeSet e))
@@ -800,6 +806,7 @@ theorem IsRainbowCopy.compRight_of_injective {W V α β : Type*} {F : SimpleGrap
 
 /-- An edge labeling `c : G.EdgeLabeling α` *contains a rainbow copy* of `F` (`HasRainbowCopy F c`)
 if there exists a rainbow copy `f : Copy F G` under `c`. -/
+@[expose]
 def HasRainbowCopy {W V α : Type*} (F : SimpleGraph W) {G : SimpleGraph V}
     (c : G.EdgeLabeling α) : Prop :=
   ∃ f : Copy F G, IsRainbowCopy c f
@@ -858,6 +865,7 @@ theorem not_hasRainbowCopy_of_free {W V α : Type*} {F : SimpleGraph W} {G : Sim
 
 /-- A graph `G` admits a rainbow-`F`-free proper edge-coloring if there exists a proper
 edge-coloring `c : G.EdgeLabeling α` (`α : Type`) containing no rainbow copy of `F`. -/
+@[expose]
 def AdmitsRainbowFreeProperEdgeColoring {W V : Type*} (F : SimpleGraph W)
     (G : SimpleGraph V) : Prop :=
   ∃ (α : Type) (c : G.EdgeLabeling α), G.IsProperEdgeColoring c ∧ ¬ HasRainbowCopy F c
@@ -1349,6 +1357,7 @@ theorem admitsRainbowFreeProperEdgeColoring_top_fin_three_turanGraph (n : ℕ) :
 
 /-- An explicit proper `2`-edge-coloring of the `4`-cycle `cycleGraph 4` giving opposite edges
 the same color. -/
+@[expose]
 def cycleGraphFourProperEdgeColoring : (cycleGraph 4).EdgeLabeling (Fin 2) :=
   EdgeLabeling.mk
     (fun i j _ ↦ if (i.1 + j.1 = 1 ∨ i.1 + j.1 = 5) then 0 else 1)

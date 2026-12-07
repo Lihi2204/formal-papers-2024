@@ -125,7 +125,8 @@ private lemma computableInPolyTime_listMax :
 
 public lemma hasExactDeadlinesBool_eq_true_iff (I : IDMInstance) :
     hasExactDeadlinesBool I = true ↔ I.HasExactDeadlines := by
-  dsimp only [hasExactDeadlinesBool, IDMInstance.HasExactDeadlines_eq]
+  change (I.debts.all fun d => decide (d.start = d.deadline)) = true ↔
+    ∀ d ∈ I.debts, d.start = d.deadline
   simp only [List.all_eq_true, decide_eq_true_eq]
 
 private lemma computableInPolyTime_hasExactDeadlinesBool :
@@ -541,7 +542,9 @@ public theorem perfectScheduling_exact_mem_P (variant : PaymentVariant) :
     (I.debts.all fun d₁ => I.debts.all fun d₂ =>
       decide (d₁.creditor = d₂.creditor → d₁.debtor = d₂.debtor)) &&
     ((List.range I.initAssets.length).all fun v =>
-      ((inParentStep I)^[I.initAssets.length] (some v)).isNone)
+      ((inParentStep I)^[I.initAssets.length] (some v)).isNone) &&
+    decide (((List.range I.initAssets.length).countP fun v =>
+      I.debts.all fun d => decide (d.creditor ≠ v)) = 1)
 
 private lemma inParentStep_none (I : IDMInstance) (k : ℕ) :
     (inParentStep I)^[k] none = none := by
@@ -631,8 +634,8 @@ public lemma isOutTreeBool_eq_true_iff (I : IDMInstance) :
   simp only [Bool.and_eq_true, isWellFormedBool_eq_true_iff, decide_eq_true_eq,
     List.all_eq_true, List.mem_range, Option.isNone_iff_eq_none]
   constructor
-  · rintro ⟨⟨⟨hI, hpos⟩, huniq⟩, hacyc⟩
-    rw [hI.1] at hpos hacyc
+  · rintro ⟨⟨⟨⟨hI, hpos⟩, huniq⟩, hacyc⟩, hcnt⟩
+    rw [hI.1] at hpos hacyc hcnt
     have hex : ∀ v < I.numNodes, ∃ k, (inParentStep I)^[k] (some v) = none :=
       fun v hv => ⟨I.numNodes, hacyc v hv⟩
     let steps : ℕ → ℕ := fun v =>
@@ -697,7 +700,7 @@ public lemma isOutTreeBool_eq_true_iff (I : IDMInstance) :
       if v = root then 0
       else if (inParentStep I)^[steps v - 1] (some v) = some root then steps v - 1
       else steps v
-    refine ⟨hI, root, parent, depth, hroot_lt, by simp [depth], ?_, ?_⟩
+    refine ⟨hI, root, parent, depth, hroot_lt, by simp [depth], ?_, ?_, ?_⟩
     · intro v hv hne
       cases hp : inParent I v with
       | none =>
@@ -738,8 +741,35 @@ public lemma isOutTreeBool_eq_true_iff (I : IDMInstance) :
       refine ⟨fun hc => ?_, ?_⟩
       · rw [hc, hroot_in] at hin; cases hin
       · simp [parent, hin]
-  · rintro ⟨hI, root, parent, depth, hroot, hdep0, hpar, hedg⟩
-    refine ⟨⟨⟨hI, ?_⟩, ?_⟩, ?_⟩
+    · intro v hv hne
+      by_contra hnone
+      push Not at hnone
+      let P : ℕ → Bool := fun w => I.debts.all fun d => decide (d.creditor ≠ w)
+      have hlen : ((List.range I.numNodes).filter P).length = 1 := by
+        simpa [P, List.countP_eq_length_filter] using hcnt
+      have hv_mem : v ∈ (List.range I.numNodes).filter P := by
+        refine List.mem_filter.mpr ⟨List.mem_range.mpr hv, ?_⟩
+        simp only [P, List.all_eq_true, decide_eq_true_eq]
+        exact hnone
+      have hroot_all : P root = true := by
+        simp only [P, List.all_eq_true, decide_eq_true_eq]
+        intro d hd heq
+        have hin : inParent I d.creditor = some d.debtor :=
+          (inParent_eq_some_iff huniq d.creditor d.debtor).mpr ⟨d, hd, rfl, rfl⟩
+        rw [heq, hroot_in] at hin
+        cases hin
+      have hroot_mem : root ∈ (List.range I.numNodes).filter P :=
+        List.mem_filter.mpr ⟨List.mem_range.mpr hroot_lt, hroot_all⟩
+      cases hflt : (List.range I.numNodes).filter P with
+      | nil => simp [hflt] at hlen
+      | cons a t =>
+        cases t with
+        | nil =>
+          simp only [hflt, List.mem_singleton] at hv_mem hroot_mem
+          exact hne (hv_mem.trans hroot_mem.symm)
+        | cons b t' => simp [hflt] at hlen
+  · rintro ⟨hI, root, parent, depth, hroot, hdep0, hpar, hedg, hconn⟩
+    refine ⟨⟨⟨⟨hI, ?_⟩, ?_⟩, ?_⟩, ?_⟩
     · rw [hI.1]; omega
     · intro d₁ hd₁ d₂ hd₂ hceq
       rw [(hedg d₁ hd₁).2, (hedg d₂ hd₂).2, hceq]
@@ -781,6 +811,35 @@ public lemma isOutTreeBool_eq_true_iff (I : IDMInstance) :
         obtain ⟨_, hdw⟩ := hstep I.numNodes v hv w hfin
         have hlt := depth_lt_numNodes_of_isOutTree hdep0 hpar v hv
         omega
+    · rw [hI.1]
+      have hcongr : (List.range I.numNodes).countP
+          (fun v => I.debts.all fun d => decide (d.creditor ≠ v)) =
+          (List.range I.numNodes).countP (fun v => decide (v = root)) := by
+        refine List.countP_congr fun v hv => ?_
+        rw [List.mem_range] at hv
+        simp only [List.all_eq_true, decide_eq_true_eq]
+        constructor
+        · intro hall
+          by_contra hvr
+          obtain ⟨d, hd, hdc⟩ := hconn v hv hvr
+          exact hall d hd hdc
+        · intro hvr d hd
+          rw [hvr]
+          exact (hedg d hd).1
+      rw [hcongr]
+      clear hcongr
+      have hrange : ∀ n, (List.range n).countP (fun v => decide (v = root)) =
+          if root < n then 1 else 0 := by
+        intro n
+        induction n with
+        | zero => simp
+        | succ n ih =>
+          rw [List.range_succ, List.countP_append, ih, List.countP_cons, List.countP_nil]
+          by_cases hn : n = root
+          · subst hn; simp
+          · have hlt : (root < n + 1) ↔ (root < n) := by omega
+            simp [hn, hlt]
+      simpa [hroot] using hrange I.numNodes
 
 private lemma computableInPolyTime_inParentStep :
     ComputableInPolyTime (fun p : IDMInstance × Option ℕ => inParentStep p.1 p.2)
@@ -888,7 +947,28 @@ private lemma computableInPolyTime_isOutTreeBool :
     exact (bool_not.comp (optionIsSome hiter)).of_enc_eq fun p => congrArg encBool (by
       dsimp only [Function.comp_apply]
       cases (inParentStep p.1)^[p.1.initAssets.length] (some p.2) <;> rfl)
-  exact bool_and' (bool_and' (bool_and' h1 h2) h3) h4
+  have h5 : ComputableInPolyTime
+      (fun I : IDMInstance => decide (((List.range I.initAssets.length).countP fun v =>
+        I.debts.all fun d => decide (d.creditor ≠ v)) = 1))
+      encIDM encBool := by
+    have hcnt : ComputableInPolyTime
+        (fun I : IDMInstance => (List.range I.initAssets.length).countP fun v =>
+          I.debts.all fun d => decide (d.creditor ≠ v))
+        encIDM encUnary := by
+      refine countPWithInput (range.comp hn) ?_
+      refine allWithInput (encIDM_debts_polyTime (fst encIDM encUnary)) ?_
+      have hcred := encDebt_creditor_polyTime (snd (encPair encIDM encUnary) encDebt)
+      have hv := unary_to_binary.comp
+        ((snd encIDM encUnary).comp (fst (encPair encIDM encUnary) encDebt))
+      exact (bool_not.comp (decide_eq' hcred hv)).of_enc_eq fun q => congrArg encBool (by
+        simp)
+    have hle1 := unary_le' hcnt (.const 1)
+    have hge1 := unary_le' (.const 1) hcnt
+    exact (bool_and' hle1 hge1).of_enc_eq fun I => congrArg encBool (by
+      rw [Bool.eq_iff_iff]
+      simp only [Bool.and_eq_true, decide_eq_true_eq]
+      omega)
+  exact bool_and' (bool_and' (bool_and' (bool_and' h1 h2) h3) h4) h5
 
 /-- **Theorem 11 (`thm:ptime out-tree`, Bailout Minimization)**: Partial-Payment Bailout
 Minimization restricted to rooted out-trees (`IDMInstance.IsOutTree`) is decidable in polynomial

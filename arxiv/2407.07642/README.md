@@ -1,5 +1,7 @@
 # Machine Learning of Discrete Field Theories with Guaranteed Convergence and Uncertainty Quantification (`arXiv:2407.07642v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Christian Offen, *"Machine learning of discrete field theories with guaranteed convergence and uncertainty quantification"* (`arXiv:2407.07642v1`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Map

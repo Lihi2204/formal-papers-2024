@@ -26,7 +26,7 @@ This module formalizes, under standard Lean axioms, the Lie derivation action of
 `𝔨 = leviSubalgebra n k` on the exterior algebras `⋀ 𝔭` and `⋀ 𝔭^*`, its intertwining with the
 adjoint commutator `[α(X), -]` under Chevalley's linear equivalence `CliffordAlgebra.equivExterior`,
 the associated graded product compatibility for `extComp`, and the Cartan–Borel algebra isomorphism
-`\eqref{thmCB}` (`ℂ[𝔱^*]^{W_𝔨} / I_+ ≃ₐ[ℂ] (⋀ 𝔭)^𝔨 ≃ₐ[ℂ] (⋀ 𝔭^*)^𝔨`) induced by `gr α`.
+`(1.1)` (`ℂ[𝔱^*]^{W_𝔨} / I_+ ≃ₐ[ℂ] (⋀ 𝔭)^𝔨 ≃ₐ[ℂ] (⋀ 𝔭^*)^𝔨`) induced by `gr α`.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ the associated graded product compatibility for `extComp`, and the Cartan–Bore
 ## Source correspondence
 
 - `main.tex` (`arXiv:2411.11663v1`):
-  - Section 1, `\eqref{thmCB}` (lines 549–556, 574–580, 602–604): `exteriorInvariants`,
+  - Section 1, `(1.1)` (lines 549–556, 574–580, 602–604): `exteriorInvariants`,
     `exteriorDualInvariants`, `exteriorInvariantsEquivDual`, `grAlphaSchur`,
     `grAlphaSchurBasis`, `cartanBorelAlgEquiv`, `cartanBorelDualAlgEquiv`.
   - Section 2, proof of Theorem 1.5 (lines 763–773): `extComp_mul_extComp_eq_extComp_equivExterior`,
@@ -1008,7 +1008,7 @@ noncomputable def schubertRingEquivExteriorInvariants {n k : ℕ} (hk : k ≤ n)
       (MvPolynomial.schubertBasis ℂ k (n - k) lam) = _
   rw [Module.Basis.equiv_apply, Equiv.refl_apply, grAlphaSchurBasis_apply]
 
-/-- **Cartan–Borel theorem (`\eqref{thmCB}`) on `(⋀ 𝔭)^𝔨`**: algebra isomorphism
+/-- **Cartan–Borel theorem (`(1.1)`) on `(⋀ 𝔭)^𝔨`**: algebra isomorphism
 `ℂ[𝔱^*]^{W_𝔨} / I_+ ≃ₐ[ℂ] (⋀ 𝔭)^𝔨` induced by `gr α`, sending `[s_λ]` to `gr α(s_λ)`. -/
 noncomputable def cartanBorelAlgEquiv {n k : ℕ} (hk : k ≤ n) :
     (weylInvariants ℂ k (n - k) ⧸ typeAPositiveIdeal ℂ k (n - k)) ≃ₐ[ℂ]
@@ -1025,7 +1025,7 @@ noncomputable def cartanBorelAlgEquiv {n k : ℕ} (hk : k ≤ n) :
     typeAPositiveQuotientEquivSchubert_mk_firstVarsSchur,
     schubertRingEquivExteriorInvariants_schubertClass]
 
-/-- **Cartan–Borel theorem (`\eqref{thmCB}`) on `(⋀ 𝔭^*)^𝔨`**: algebra isomorphism
+/-- **Cartan–Borel theorem (`(1.1)`) on `(⋀ 𝔭^*)^𝔨`**: algebra isomorphism
 `ℂ[𝔱^*]^{W_𝔨} / I_+ ≃ₐ[ℂ] (⋀ 𝔭^*)^𝔨` modeling the de Rham cohomology ring of
 `U(n) / (U(k) × U(n - k)) ≃ₜ Gr(k, ℂ^n)`. -/
 noncomputable def cartanBorelDualAlgEquiv {n k : ℕ} (hk : k ≤ n) :

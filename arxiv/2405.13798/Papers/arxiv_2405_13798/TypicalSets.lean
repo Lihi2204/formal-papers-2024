@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Tyler Bell, Avinash Mudireddy, Ivan
    Johnson-Eversoll, Soura Dasgupta, Raghu Mudumbai, "Slaves to the Law of Large Numbers: An
    Asymptotic Equipartition Property for Perplexity in Generative Language Models",
-   arXiv:2405.13798 (v1), https://arxiv.org/abs/2405.13798. Original paper copyright (c) 2025
+   arXiv:2405.13798 (v4), https://arxiv.org/abs/2405.13798. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,9 +22,9 @@ import Mathlib.Probability.ProbabilityMassFunction.Integrals
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Grammatical Typical Sets, High-Entropy Purging, and Smallness (`arXiv:2405.13798v1`)
+# Grammatical Typical Sets, High-Entropy Purging, and Smallness (`arXiv:2405.13798v4`)
 
-Formalization of Sections 3.1–3.2 (`typical_sets.tex:3-92`) of `arXiv:2405.13798v1`, verified
+Formalization of Sections 4.1–4.2 (`typical_sets.tex:3-92`) of `arXiv:2405.13798v4`, verified
 under standard Lean axioms: `grammaticalRate`, `SequentialModel.augTypicalSet`,
 `SequentialModel.grammaticalProb`, `SequentialModel.condGrammaticalPMF`,
 `inv_mul_entropy_condGrammaticalPMF_eq`, `inv_mul_entropy_condGrammaticalPMF_le_grammaticalRate`,
@@ -204,7 +204,7 @@ lemma SequentialModel.condGrammaticalPMF_apply_of_notMem (M : SequentialModel �
     M.condGrammaticalPMF 𝒢 h𝒢 y = 0 := by
   simp [Set.indicator_of_notMem (Finset.mem_coe.not.2 hy)]
 
-/-- Log-perplexity form `\label{eq:condprob}`:
+/-- Log-perplexity form (Equation (20)):
 $\Pr(\mathbf{y}_n \mid \mathbf{y}_n \in \mathcal{G}(n)) = 2^{-n l_M(\mathbf{y}_n)} / p_G(n)$. -/
 theorem SequentialModel.condGrammaticalPMF_apply_eq_two_rpow (M : SequentialModel 𝒴) {n : ℕ}
     (𝒢 : Finset (Fin n → 𝒴)) (h𝒢 : M.grammaticalProb 𝒢 ≠ 0) {y : Fin n → 𝒴} (hy : y ∈ 𝒢)
@@ -226,7 +226,7 @@ theorem SequentialModel.toMeasure_condGrammaticalPMF_apply [MeasurableSpace 𝒴
   refine tsum_congr fun y ↦ ?_
   by_cases hys : y ∈ s <;> by_cases hyG : y ∈ 𝒢 <;> simp [hys, hyG, div_eq_mul_inv, mul_comm]
 
-/-- Equation `\label{eq:ehm2}` identity: $\frac{1}{n} H_2(\Pr(\mathbf{Y}_n) \mid \mathbf{Y}_n \in
+/-- Equation (21) identity: $\frac{1}{n} H_2(\Pr(\mathbf{Y}_n) \mid \mathbf{Y}_n \in
 \mathcal{G}(n)) = \frac{\log_2 p_G(n)}{n} + \mathbb{E}[l_M(\mathbf{Y}_n) \mid \mathbf{Y}_n \in
 \mathcal{G}(n)]$. -/
 theorem inv_mul_entropy_condGrammaticalPMF_eq [Fintype 𝒴] [MeasurableSpace 𝒴]
@@ -283,7 +283,7 @@ private lemma pmfEntropyBase_condGrammaticalPMFSubtype [Fintype 𝒴] (M : Seque
   exact Finset.sum_subset (Finset.subset_univ 𝒢) fun y _ hyG ↦ by
     simp [M.condGrammaticalPMF_apply_of_notMem h𝒢 hyG]
 
-/-- Equation `\label{eq:ehm2}` inequality:
+/-- Equation (21) inequality:
 $\frac{1}{n} H_2(\Pr(\mathbf{Y}_n) \mid \mathbf{Y}_n \in \mathcal{G}(n)) \le g(n)$. -/
 theorem inv_mul_entropy_condGrammaticalPMF_le_grammaticalRate [Fintype 𝒴] (M : SequentialModel 𝒴)
     {n : ℕ} (𝒢 : Finset (Fin n → 𝒴)) (h𝒢 : M.grammaticalProb 𝒢 ≠ 0) :
@@ -294,7 +294,7 @@ theorem inv_mul_entropy_condGrammaticalPMF_le_grammaticalRate [Fintype 𝒴] (M 
   rw [Fintype.card_coe] at hle
   exact mul_le_mul_of_nonneg_left hle (inv_nonneg.2 (Nat.cast_nonneg n))
 
-/-- Equality in `\label{eq:ehm2}` (`0 < n`) holds iff the conditional law is uniform on `𝒢`. -/
+/-- Equality in Equation (21) (`0 < n`) holds iff the conditional law is uniform on `𝒢`. -/
 theorem inv_mul_entropy_condGrammaticalPMF_eq_grammaticalRate_iff [Fintype 𝒴]
     (M : SequentialModel 𝒴) {n : ℕ} (hn : 0 < n) (𝒢 : Finset (Fin n → 𝒴))
     (h𝒢 : M.grammaticalProb 𝒢 ≠ 0) :
@@ -308,7 +308,7 @@ theorem inv_mul_entropy_condGrammaticalPMF_eq_grammaticalRate_iff [Fintype 𝒴]
   simp only [condGrammaticalPMFSubtype_apply, PMF.uniformFintype_apply]
   exact ⟨fun h y hy ↦ h ⟨y, hy⟩, fun h ⟨y, hy⟩ ↦ h y hy⟩
 
-/-- Uniform grammatical probabilities (`typical_sets.tex:22`) attain `\label{eq:ehm2}` equality
+/-- Uniform grammatical probabilities (`typical_sets.tex:22`) attain Equation (21) equality
 with `p_G(n) = 1`. -/
 theorem inv_mul_entropy_condGrammaticalPMF_eq_grammaticalRate_of_uniform [Fintype 𝒴]
     (M : SequentialModel 𝒴) {n : ℕ} (𝒢 : Finset (Fin n → 𝒴)) (hne : 𝒢.Nonempty)
@@ -410,31 +410,42 @@ theorem prob_highPerplexitySet_le [MeasurableSpace 𝒴] [MeasurableSingletonCla
 
 private lemma tendsto_condProb_le_of_prefixPMF [MeasurableSpace 𝒴] [MeasurableSingletonClass 𝒴]
     (M : SequentialModel 𝒴) (𝒢 : ∀ n : ℕ, Finset (Fin n → 𝒴)) {pG : ℝ≥0∞} (hpG : 0 < pG)
-    (h𝒢 : ∀ n : ℕ, pG ≤ M.grammaticalProb (𝒢 n)) (s : ∀ n : ℕ, Set (Fin n → 𝒴))
+    (h𝒢 : ∀ n : ℕ, 1 ≤ n → pG ≤ M.grammaticalProb (𝒢 n)) (s : ∀ n : ℕ, Set (Fin n → 𝒴))
     (u : ℕ → ℝ≥0∞) (hu : Tendsto u atTop (𝓝 0))
-    (hle : ∀ n, (M.prefixPMF n).toMeasure (s n ∩ (𝒢 n : Set (Fin n → 𝒴))) ≤ u n) :
+    (hle : ∀ n, 1 ≤ n → (M.prefixPMF n).toMeasure (s n ∩ (𝒢 n : Set (Fin n → 𝒴))) ≤ u n) :
     Tendsto (fun n : ℕ ↦
-      (M.condGrammaticalPMF (𝒢 n) (lt_of_lt_of_le hpG (h𝒢 n)).ne').toMeasure (s n))
+      (M.condGrammaticalPMF (𝒢 (n + 1))
+        (lt_of_lt_of_le hpG (h𝒢 (n + 1) (Nat.succ_pos n))).ne').toMeasure (s (n + 1)))
       atTop (𝓝 0) := by
-  have hlim_ub := ENNReal.Tendsto.const_mul hu (Or.inr (ENNReal.inv_ne_top.2 hpG.ne'))
+  have hlim_ub := ENNReal.Tendsto.const_mul (hu.comp (tendsto_add_atTop_nat 1))
+    (Or.inr (ENNReal.inv_ne_top.2 hpG.ne'))
   rw [mul_zero] at hlim_ub
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim_ub
     (Filter.Eventually.of_forall fun _ ↦ zero_le) (Filter.Eventually.of_forall fun n ↦ ?_)
-  rw [M.toMeasure_condGrammaticalPMF_apply (𝒢 n) (lt_of_lt_of_le hpG (h𝒢 n)).ne']
-  exact mul_le_mul' (ENNReal.inv_le_inv.2 (h𝒢 n)) (hle n)
+  rw [M.toMeasure_condGrammaticalPMF_apply (𝒢 (n + 1))
+    (lt_of_lt_of_le hpG (h𝒢 (n + 1) (Nat.succ_pos n))).ne']
+  exact mul_le_mul' (ENNReal.inv_le_inv.2 (h𝒢 (n + 1) (Nat.succ_pos n)))
+    (hle (n + 1) (Nat.succ_pos n))
 
 /-- **Proposition: Entropies cannot be too large.** Under $p_G(n) \ge p_G
-> 0$, $\lim_{n \to \infty} \Pr(h_M(\mathbf{Y}_n) > g(n) + \varepsilon \mid \mathbf{Y}_n \in
-\mathcal{G}(n)) = 0$ for every $\varepsilon > 0$. -/
+> 0$ for $n \ge 1$, $\lim_{n \to \infty} \Pr(h_M(\mathbf{Y}_n) > g(n) + \varepsilon \mid
+\mathbf{Y}_n \in \mathcal{G}(n)) = 0$ for every $\varepsilon > 0$. -/
 theorem prop_purge [Fintype 𝒴] [MeasurableSpace 𝒴] [MeasurableSingletonClass 𝒴]
     (M : SequentialModel 𝒴) (𝒢 : ∀ n : ℕ, Finset (Fin n → 𝒴)) {pG : ℝ≥0∞} (hpG : 0 < pG)
-    (h𝒢 : ∀ n : ℕ, pG ≤ M.grammaticalProb (𝒢 n)) {ε : ℝ} (hε : 0 < ε) :
+    (h𝒢 : ∀ n : ℕ, 1 ≤ n → pG ≤ M.grammaticalProb (𝒢 n)) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n : ℕ ↦
-      (M.condGrammaticalPMF (𝒢 n) (lt_of_lt_of_le hpG (h𝒢 n)).ne').toMeasure
-        {y : Fin n → 𝒴 | grammaticalRate (𝒢 n) + ε < M.empiricalEntropy y}) atTop (𝓝 0) := by
-  refine tendsto_condProb_le_of_prefixPMF M 𝒢 hpG h𝒢 _ _ ((zero_add (0 : ℝ≥0∞)) ▸
-    (tendsto_ofReal_two_rpow_neg_mul_half hε).add
-      (prop_newaep_prefixPMF M (show 0 < ε / 3 by positivity))) fun n ↦ ?_
+      (M.condGrammaticalPMF (𝒢 (n + 1))
+        (lt_of_lt_of_le hpG (h𝒢 (n + 1) (Nat.succ_pos n))).ne').toMeasure
+        {y : Fin (n + 1) → 𝒴 | grammaticalRate (𝒢 (n + 1)) + ε < M.empiricalEntropy y})
+      atTop (𝓝 0) := by
+  refine tendsto_condProb_le_of_prefixPMF M 𝒢 hpG h𝒢
+    (fun n ↦ {y : Fin n → 𝒴 | grammaticalRate (𝒢 n) + ε < M.empiricalEntropy y})
+    (fun n ↦ ENNReal.ofReal ((2 : ℝ) ^ (-(n : ℝ) * ε / 2)) +
+      (M.prefixPMF n).toMeasure
+        {y : Fin n → 𝒴 | ε / 3 < |M.logPerplexity y - M.empiricalEntropy y|})
+    ((zero_add (0 : ℝ≥0∞)) ▸
+      (tendsto_ofReal_two_rpow_neg_mul_half hε).add
+        (prop_newaep_prefixPMF M (show 0 < ε / 3 by positivity))) fun n _ ↦ ?_
   have hsub : {y : Fin n → 𝒴 | grammaticalRate (𝒢 n) + ε < M.empiricalEntropy y} ∩
       (𝒢 n : Set (Fin n → 𝒴)) ⊆ (M.highPerplexitySet (𝒢 n) ε : Set (Fin n → 𝒴)) ∪
         {y : Fin n → 𝒴 | ε / 3 < |M.logPerplexity y - M.empiricalEntropy y|} := by
@@ -450,26 +461,32 @@ private lemma toMeasure_compl_sub {α : Type*} [MeasurableSpace α] (p : PMF α)
     (hs : MeasurableSet s) : p.toMeasure sᶜ = 1 - p.toMeasure s := by
   simpa [measure_univ] using measure_compl hs (measure_ne_top p.toMeasure s)
 
-/-- Equation `\label{eq:typdef3}`: under $p_G(n) \ge p_G > 0$, $\mathcal{P}_{M,G}^n(\varepsilon)$
-captures conditional probability tending to $1$ for every $\varepsilon > 0$. -/
+/-- Equation (23): under $p_G(n) \ge p_G > 0$ for $n \ge 1$,
+$\mathcal{P}_{M,G}^n(\varepsilon)$ captures conditional probability tending to $1$ for every
+$\varepsilon > 0$. -/
 theorem tendsto_condProb_purgedTypicalSet [Fintype 𝒴] [MeasurableSpace 𝒴]
     [MeasurableSingletonClass 𝒴] (M : SequentialModel 𝒴) (𝒢 : ∀ n : ℕ, Finset (Fin n → 𝒴))
-    {pG : ℝ≥0∞} (hpG : 0 < pG) (h𝒢 : ∀ n : ℕ, pG ≤ M.grammaticalProb (𝒢 n))
+    {pG : ℝ≥0∞} (hpG : 0 < pG) (h𝒢 : ∀ n : ℕ, 1 ≤ n → pG ≤ M.grammaticalProb (𝒢 n))
     {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n : ℕ ↦
-      (M.condGrammaticalPMF (𝒢 n) (lt_of_lt_of_le hpG (h𝒢 n)).ne').toMeasure
-        (M.purgedTypicalSet (𝒢 n) ε : Set (Fin n → 𝒴))) atTop (𝓝 1) := by
+      (M.condGrammaticalPMF (𝒢 (n + 1))
+        (lt_of_lt_of_le hpG (h𝒢 (n + 1) (Nat.succ_pos n))).ne').toMeasure
+        (M.purgedTypicalSet (𝒢 (n + 1)) ε : Set (Fin (n + 1) → 𝒴))) atTop (𝓝 1) := by
   have htyp_compl : Tendsto (fun n : ℕ ↦
       (M.prefixPMF n).toMeasure (M.typicalSet n ε : Set (Fin n → 𝒴))ᶜ) atTop (𝓝 0) := by
     simp_rw [toMeasure_compl_sub _ _ MeasurableSet.of_discrete]
-    simpa using ENNReal.Tendsto.sub tendsto_const_nhds (tendsto_prefixPMF_typicalSet M hε)
-      (Or.inl ENNReal.one_ne_top)
+    simpa only [tsub_self] using ENNReal.Tendsto.sub tendsto_const_nhds
+      (tendsto_prefixPMF_typicalSet M hε) (Or.inl ENNReal.one_ne_top)
   have hcompl_zero : Tendsto (fun n : ℕ ↦
-      (M.condGrammaticalPMF (𝒢 n) (lt_of_lt_of_le hpG (h𝒢 n)).ne').toMeasure
-        ((M.purgedTypicalSet (𝒢 n) ε : Set (Fin n → 𝒴))ᶜ)) atTop (𝓝 0) := by
-    refine tendsto_condProb_le_of_prefixPMF M 𝒢 hpG h𝒢 _ _
+      (M.condGrammaticalPMF (𝒢 (n + 1))
+        (lt_of_lt_of_le hpG (h𝒢 (n + 1) (Nat.succ_pos n))).ne').toMeasure
+        ((M.purgedTypicalSet (𝒢 (n + 1)) ε : Set (Fin (n + 1) → 𝒴))ᶜ)) atTop (𝓝 0) := by
+    refine tendsto_condProb_le_of_prefixPMF M 𝒢 hpG h𝒢
+      (fun n ↦ (M.purgedTypicalSet (𝒢 n) ε : Set (Fin n → 𝒴))ᶜ)
+      (fun n ↦ (M.prefixPMF n).toMeasure (M.typicalSet n ε : Set (Fin n → 𝒴))ᶜ +
+        ENNReal.ofReal ((2 : ℝ) ^ (-(n : ℝ) * ε / 2)))
       ((zero_add (0 : ℝ≥0∞)) ▸ htyp_compl.add (tendsto_ofReal_two_rpow_neg_mul_half hε))
-      fun n ↦ ?_
+      fun n _ ↦ ?_
     have hsub : (M.purgedTypicalSet (𝒢 n) ε : Set (Fin n → 𝒴))ᶜ ∩ (𝒢 n : Set (Fin n → 𝒴)) ⊆
         (M.typicalSet n ε : Set (Fin n → 𝒴))ᶜ ∪
           (M.highPerplexitySet (𝒢 n) ε : Set (Fin n → 𝒴)) := by
@@ -480,15 +497,19 @@ theorem tendsto_condProb_purgedTypicalSet [Fintype 𝒴] [MeasurableSpace 𝒴]
     exact (measure_mono hsub).trans ((measure_union_le _ _).trans
       (add_le_add le_rfl (prob_highPerplexitySet_le M (𝒢 n) ε)))
   have hcomp_eq : (fun n : ℕ ↦
-      (M.condGrammaticalPMF (𝒢 n) (lt_of_lt_of_le hpG (h𝒢 n)).ne').toMeasure
-        (M.purgedTypicalSet (𝒢 n) ε : Set (Fin n → 𝒴))) =
-      fun n : ℕ ↦ 1 - (M.condGrammaticalPMF (𝒢 n) (lt_of_lt_of_le hpG (h𝒢 n)).ne').toMeasure
-        ((M.purgedTypicalSet (𝒢 n) ε : Set (Fin n → 𝒴))ᶜ) := funext fun n ↦ by
-    have hc := toMeasure_compl_sub (M.condGrammaticalPMF (𝒢 n) (lt_of_lt_of_le hpG (h𝒢 n)).ne')
-      ((M.purgedTypicalSet (𝒢 n) ε : Set (Fin n → 𝒴))ᶜ) MeasurableSet.of_discrete
+      (M.condGrammaticalPMF (𝒢 (n + 1))
+        (lt_of_lt_of_le hpG (h𝒢 (n + 1) (Nat.succ_pos n))).ne').toMeasure
+        (M.purgedTypicalSet (𝒢 (n + 1)) ε : Set (Fin (n + 1) → 𝒴))) =
+      fun n : ℕ ↦ 1 - (M.condGrammaticalPMF (𝒢 (n + 1))
+        (lt_of_lt_of_le hpG (h𝒢 (n + 1) (Nat.succ_pos n))).ne').toMeasure
+        ((M.purgedTypicalSet (𝒢 (n + 1)) ε : Set (Fin (n + 1) → 𝒴))ᶜ) := funext fun n ↦ by
+    have hc := toMeasure_compl_sub
+      (M.condGrammaticalPMF (𝒢 (n + 1)) (lt_of_lt_of_le hpG (h𝒢 (n + 1) (Nat.succ_pos n))).ne')
+      ((M.purgedTypicalSet (𝒢 (n + 1)) ε : Set (Fin (n + 1) → 𝒴))ᶜ) MeasurableSet.of_discrete
     rw [compl_compl] at hc; exact hc
   rw [hcomp_eq]
-  simpa using ENNReal.Tendsto.sub tendsto_const_nhds hcompl_zero (Or.inl ENNReal.one_ne_top)
+  simpa only [tsub_zero] using ENNReal.Tendsto.sub tendsto_const_nhds hcompl_zero
+    (Or.inl ENNReal.one_ne_top)
 
 end HighEntropyPurge
 

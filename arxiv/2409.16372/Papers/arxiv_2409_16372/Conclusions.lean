@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rohan Bolle, Ibrahim Jarra, Jeffery A.
    Secrest, "An Exposition on the Kaniadakis \kappa-Deformed Decay Differential Equation",
-   arXiv:2409.16372 (v1), https://arxiv.org/abs/2409.16372. Original paper copyright (c) 2024
+   arXiv:2409.16372 (v2), https://arxiv.org/abs/2409.16372. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,12 +20,12 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Generalized $\kappa$-Deformed Equations and Transport PDEs (`arXiv:2409.16372v1`, §9)
+# Generalized $\kappa$-Deformed Equations and Transport PDEs (`arXiv:2409.16372v2`, §9)
 
 Formalizes Section 9 (Conclusions: $\beta$-deformed $\kappa$-decay ODE, classical and
 $\kappa$-deformed logistic ODEs, and coordinate reductions for the $\kappa$-advection,
 $\kappa$-wave, $\kappa$-diffusion, and $\kappa$-Fokker–Planck PDEs) of Bolle, Jarra, and
-Secrest (`arXiv:2409.16372v1`), under standard Lean axioms.
+Secrest (`arXiv:2409.16372v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Secrest (`arXiv:2409.16372v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-`IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v1`):
+`IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v2`):
 * Lines 633–643 (§9, `eqn:beta_k_decay`): `SolvesBetaKappaDecayODE`,
   `solvesBetaKappaDecayODE_iff_add_eq_zero`, `solvesBetaKappaDecayODE_one_iff`,
   `solvesBetaKappaDecayODE_iff_rescale`, `solvesBetaKappaDecayODE_iff_eq_kExp_neg`.
@@ -72,7 +72,7 @@ Secrest (`arXiv:2409.16372v1`), under standard Lean axioms.
 
 ## Source discrepancies
 
-None in Section 9 (`arXiv:2409.16372v1`, lines 633–691).
+None in Section 9 (`arXiv:2409.16372v2`, lines 633–691).
 -/
 
 public section

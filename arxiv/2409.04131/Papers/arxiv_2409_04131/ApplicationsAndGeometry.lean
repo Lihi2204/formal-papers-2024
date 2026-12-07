@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Il'yn, A. V. Kopyev, V. A. Sirota, K.
-   P. Zybin, "Stochastic identities for random isotropic fields", arXiv:2409.04131 (v1),
+   P. Zybin, "Stochastic identities for random isotropic fields", arXiv:2409.04131 (v2),
    https://arxiv.org/abs/2409.04131, DOI: https://doi.org/10.1103/PhysRevFluids.10.L022602.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Measure.Haar.Unique
 
 Complete formalization of Section 6 (L559–L566) and Supplemental Material §§1–2 (L724–L845) of
 A. S. Il'yn, A. V. Kopyev, V. A. Sirota, and K. P. Zybin, *Stochastic identities for random
-isotropic fields* (`arXiv:2409.04131v1`, *Phys. Rev. Fluids* 10, L022602), together with an
+isotropic fields* (`arXiv:2409.04131v2`, *Phys. Rev. Fluids* 10, L022602), together with an
 explicit intended-domain non-vacuity construction on `O(3)`:
 
 1. **Anisotropic scalar multiplier invariance (Section 6, L559–L566)**: for any nonzero scalar
@@ -66,7 +66,7 @@ explicit intended-domain non-vacuity construction on `O(3)`:
 
 ## Source correspondence
 
-* `png-PRFluids-Let_2024_invariants_v-arx.tex` (`arXiv:2409.04131v1`):
+* `png-PRFluids-Let_2024_invariants_v-arx.tex` (`arXiv:2409.04131v2`):
   - Section 6 (L559–L566) -> `leadingMinorIdentityProduct_smul`,
     `leadingMinorIdentity_anisotropic_scalar_multiplier`,
     `exists_anisotropic_scalar_multiplier_nonIsotropic`

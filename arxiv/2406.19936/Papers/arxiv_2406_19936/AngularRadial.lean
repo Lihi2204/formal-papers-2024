@@ -25,7 +25,7 @@ import Mathlib.Probability.Distributions.Exponential
 
 Formalization of Sections 2.1 and 2.2 (including Proposition 2.1, Remark 1, and Appendix B.1) of
 Murphy-Barltrop, Majumder, and Richards (2024), *Deep Learning of Multivariate Extremes via a
-Geometric Representation* (`arXiv:2406.19936v1`).
+Geometric Representation* (`arXiv:2406.19936v2`).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ Geometric Representation* (`arXiv:2406.19936v1`).
 
 ## Source correspondence
 
-`main_JASA.tex` (`arXiv:2406.19936v1`):
+`main_JASA.tex` (`arXiv:2406.19936v2`):
 - Section 2.1 (`\label{sec:the:overview}`): `radialAngularEquiv`, `radialAngularHomeomorph`,
   `bijective_radialAngular`, `limitSet_segment_subset`, `unitLevelSet_eq_radial`,
   `unitLevelSet_eq_sphere_smul_inv`, `mem_unitLevelSet_of_abs_coord_eq_one`.

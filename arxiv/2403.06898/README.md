@@ -1,5 +1,7 @@
 # SFVInt: Simple, Fast and Generic Variable-Length Integer Decoding using Bit Manipulation Instructions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the bit-manipulation primitives, basic Little Endian Base-128 (LEB128) operations, and BMI2-enhanced bulk varint decoding algorithm presented in *SFVInt: Simple, Fast and Generic Variable-Length Integer Decoding using Bit Manipulation Instructions* (`arXiv:2403.06898`), proved unconditionally under standard Lean axioms.
 
 ## Source & Attribution
@@ -24,7 +26,6 @@ Empirical runtime benchmarks on AWS EC2 Intel/AMD instances (Section 4) and rela
 
 ## Module Structure
 
-- `Papers/arxiv_2403_06898.lean` — top-level umbrella re-exporting all submodules under `namespace Papers.arxiv_2403_06898`.
 - `Papers/arxiv_2403_06898/BitManipulation.lean` — BMI2 `pext`, `pdep`, `popcount` (bridged to `BitVec.cpop`), `packBytesLE`, `msbMask`, `payloadMask`, and byte-packed extraction lemmas.
 - `Papers/arxiv_2403_06898/BasicVarint.lean` — Section 3.1 algorithms: LEB128 encoding, 32/64-bit basic decoding, `POPCNT` skipping, and `kLUT32`/`kLUT64` sizing via `BitVec.clz`.
 - `Papers/arxiv_2403_06898/BulkDecoding.lean` — Section 3.2 cross-boundary `CarryState`, pure `PEXT` block dispatcher `bmi2BlockStep`, full 6-byte-stride bulk loop `sfvintBulkLoop` + fallback (`sfvintDecode64`, `sfvintDecode32`), end-to-end correctness, and memory/shift-width safety.

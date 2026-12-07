@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gleb Smirnov,
-   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v1),
+   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v2),
    https://arxiv.org/abs/2408.06166. Original paper copyright (c) 2024 Gleb Smirnov,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import TauCeti.Analysis.SpecialFunctions.Gaussian.LatticeSum
 
 This module establishes the analytical properties and scaling asymptotics of the sparsity threshold
 function `thresholdG` in Gleb Smirnov, *Detecting adversarial attacks on random samples*
-(`arXiv:2408.06166v1`):
+(`arXiv:2408.06166v2`):
 
 - Smoothness ($C^\infty$) and strict monotonicity of `thresholdG` on $(0, \infty)$;
 - Boundary limits $\lim_{a \to 0^+} G(a) = 0$ and $\lim_{a \to +\infty} G(a) = 1$;
@@ -45,7 +45,7 @@ function `thresholdG` in Gleb Smirnov, *Detecting adversarial attacks on random 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2408.06166v1`):
+Corresponds to `main.tex` (`arXiv:2408.06166v2`):
 
 - Section 1 (`\label{intro}`, lines 201–205):
   `Papers.«arxiv-2408.06166».contDiffOn_thresholdG`,

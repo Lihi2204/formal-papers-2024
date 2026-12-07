@@ -1,8 +1,10 @@
 # Maximality and Completeness of Orthogonal Exponentials on the Cube
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Mihail N. Kolountzakis, Nir Lev, and Máté Matolcsi
 - **Title**: *Maximality and completeness of orthogonal exponentials on the cube*
-- **Source**: `arXiv:2410.12387v1` (October 16, 2024; `main.tex`), *Expositiones Mathematicae* (DOI: `10.1016/j.exmath.2025.125682`)
+- **Source**: `arXiv:2410.12387v2` (October 16, 2024; `main.tex`), *Expositiones Mathematicae* (DOI: `10.1016/j.exmath.2025.125682`)
 - **Umbrella module**: `Papers.arxiv_2410_12387` (`Papers/arxiv_2410_12387.lean`)
 
 ## Source & Attribution
@@ -10,14 +12,14 @@
 - **Title**: *Maximality and completeness of orthogonal exponentials on the cube*
 - **Author(s)**: Mihail N. Kolountzakis, Nir Lev, Máté Matolcsi
 - **Copyright**: Copyright © 2024 Mihail N. Kolountzakis, Nir Lev, Máté Matolcsi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.12387v1 (`arXiv:2410.12387v1`)
+- **Source**: https://arxiv.org/abs/2410.12387v2 (`arXiv:2410.12387v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every definition, lemma, theorem, corollary, example, and open-problem predicate in Sections 1–7 of `arXiv:2410.12387v1` is formalized unconditionally in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems, open-conjecture hypotheses, or omitted sections.
+Every definition, lemma, theorem, corollary, example, and open-problem predicate in Sections 1–7 of `arXiv:2410.12387v2` is formalized unconditionally in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems, open-conjecture hypotheses, or omitted sections.
 
 In particular, the external harmonic-analysis results used in the proofs — two-dimensional shear spectra and Cartesian product spectra on cubes (Jorgensen–Pedersen, 1999) and sequential weak-limit compactness of cube spectra (Greenfeld–Lev, 2016; Kolountzakis, 2016) — are proved directly from first principles via Parseval spectral-sum identities and uniform $\mathrm{sinc}$-product tail bounds. Likewise, incompleteness in Sections 3, 4, 5, and 7 is established directly in $L^2$ via Parseval spectral sums, uniform translational density, and finite-dimensional orthogonal complements.
 

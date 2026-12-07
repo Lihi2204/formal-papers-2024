@@ -75,7 +75,7 @@ Read against `main.tex` (Section 5, lines 1064–1209):
 ## Formalization notes
 
 - **Lemma 5.5 `(5.5)` (`\label{eq:cr12}`, `main.tex` lines 1116–1120, 1151–1178)**: In
-  `arXiv:2405.20737v1`, $(x^*, -\lambda) \in \widehat{N}((\bar{x}, f(\bar{x})); \mathrm{gph}\, f)
+  `arXiv:2405.20737v2`, $(x^*, -\lambda) \in \widehat{N}((\bar{x}, f(\bar{x})); \mathrm{gph}\, f)
   \Longleftrightarrow x^* \in \widehat{\partial}(\lambda f)(\bar{x})$ ($\lambda \neq 0$) is
   stated without continuity of $f$ at $\bar{x}$; line 1151 applies $\|(x, f(x)) - (\bar{x},
   f(\bar{x}))\| < \delta$ for all $x \in \mathbb{B}(\bar{x}, \delta)$, which silently assumes
@@ -89,7 +89,7 @@ Read against `main.tex` (Section 5, lines 1064–1209):
   $\sqrt{|x|}$ per `not_iff_frechetNormalCone_graph_at_zero_of_continuousAt`) under calmness of
   $f$ at $\bar{x}$ (`mem_frechetNormalCone_graph_iff_mem_frechetSubdiff_mul_of_isMapCalmAt`).
 - **Corollary 5.6 `(5.8)`–`(5.9)` (`\label{eq:cr13}`, `\label{eq:cr15}`, `main.tex` lines
-  1188–1206)**: In `arXiv:2405.20737v1`, Case 1 ($\lambda = 0$) writes $\lambda \widehat{\partial}
+  1188–1206)**: In `arXiv:2405.20737v2`, Case 1 ($\lambda = 0$) writes $\lambda \widehat{\partial}
   g(\bar{x})$ under $\lambda \ge 0$, which yields $0 \cdot \emptyset = \emptyset \neq \{0\}$ when
   $\widehat{\partial} g(\bar{x}) = \emptyset$ (e.g. $g(x) = -|x|$, $h \equiv 0$ at $\bar{x} = 0$,
   `not_eq_chain_cor_unamended_when_frechetSubdiff_empty`). Separating $\lambda = 0$ to $\{0\}$

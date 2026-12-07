@@ -17,7 +17,7 @@ public import Papers.arxiv_2407_20200.GramTools
 /-!
 # Cayley's Omega Process and the Matrix Transvectant Operator
 
-This module formalizes Section 2.1.3 of Mitchell Tong Harris, *The structure of Gram matrices of sum
+This module formalizes Section 2.2.3 of Mitchell Tong Harris, *The structure of Gram matrices of sum
 of squares polynomials with restricted harmonic support* (`arXiv:2407.20200`):
 
 1. **Binary monomial indexing**: `binIndex d : Fin (d + 1) → HomIndex 2 d`, `binIndexEquiv d`,
@@ -45,7 +45,7 @@ of squares polynomials with restricted harmonic support* (`arXiv:2407.20200`):
 ## Source correspondence
 
 Corresponds to `output.tex`:
-- Section 2.1.3 (, Definition 1): `cayleyOmega`, `transvectantForm`,
+- Section 2.2.3 (Eq. (7), Definition 1): `cayleyOmega`, `transvectantForm`,
   `transvectantForm_odd_symm`, `matrixTransvectant`, `iterMatrixTransvectant`.
 
 ## Formalization Notes
@@ -53,7 +53,7 @@ Corresponds to `output.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial Matrix TensorProduct
 open scoped BigOperators
@@ -65,7 +65,7 @@ namespace Papers.arxiv_2407_20200
 section BinaryIndexing
 
 /-- The binary multi-index `(d - r, r) ∈ HomIndex 2 d` corresponding to `x₁^(d - r) x₂^r`. -/
-noncomputable def binIndex (d : ℕ) (r : Fin (d + 1)) : HomIndex 2 d :=
+@[expose] noncomputable def binIndex (d : ℕ) (r : Fin (d + 1)) : HomIndex 2 d :=
   ⟨Finsupp.single 0 (d - r.1) + Finsupp.single 1 r.1, by
     rw [map_add, Finsupp.degree_single, Finsupp.degree_single]
     omega⟩
@@ -86,7 +86,7 @@ theorem binIndex_def (d : ℕ) (r : Fin (d + 1)) :
   simp [binIndex]
 
 /-- Canonical bijection between `Fin (d + 1)` and `HomIndex 2 d` sending `r` to `(d - r, r)`. -/
-noncomputable def binIndexEquiv (d : ℕ) : Fin (d + 1) ≃ HomIndex 2 d where
+@[expose] noncomputable def binIndexEquiv (d : ℕ) : Fin (d + 1) ≃ HomIndex 2 d where
   toFun := binIndex d
   invFun α :=
     ⟨α.1 1, by
@@ -137,7 +137,7 @@ section CayleyOmega
 
 /-- Cayley's `Ω` operator `∂/∂x₁ ⊗ ∂/∂x₂ - ∂/∂x₂ ⊗ ∂/∂x₁` acting on
 `MvPolynomial (Fin 2) ℝ ⊗[ℝ] MvPolynomial (Fin 2) ℝ` (Section 2.1.3). -/
-noncomputable def cayleyOmega :
+@[expose] noncomputable def cayleyOmega :
     (MvPolynomial (Fin 2) ℝ ⊗[ℝ] MvPolynomial (Fin 2) ℝ) →ₗ[ℝ]
       (MvPolynomial (Fin 2) ℝ ⊗[ℝ] MvPolynomial (Fin 2) ℝ) :=
   TensorProduct.map (pderiv 0).toLinearMap (pderiv 1).toLinearMap -
@@ -149,9 +149,14 @@ noncomputable def cayleyOmega :
 
 /-- The `n`-th transvectant form `ψ_n(p, q) = Tr(Ω^n (p ⊗ q))`,
 where `Tr` is multiplication `a ⊗ b ↦ a * b`. -/
-noncomputable def transvectantForm (n : ℕ) (p q : MvPolynomial (Fin 2) ℝ) :
+@[expose] noncomputable def transvectantForm (n : ℕ) (p q : MvPolynomial (Fin 2) ℝ) :
     MvPolynomial (Fin 2) ℝ :=
   LinearMap.mul' ℝ (MvPolynomial (Fin 2) ℝ) ((cayleyOmega ^ n) (p ⊗ₜ[ℝ] q))
+
+/-- Definitional formula for `transvectantForm`. -/
+theorem transvectantForm_def (n : ℕ) (p q : MvPolynomial (Fin 2) ℝ) :
+    transvectantForm n p q =
+      LinearMap.mul' ℝ (MvPolynomial (Fin 2) ℝ) ((cayleyOmega ^ n) (p ⊗ₜ[ℝ] q)) := rfl
 
 private lemma cayleyOmega_comm_swap (z : MvPolynomial (Fin 2) ℝ ⊗[ℝ] MvPolynomial (Fin 2) ℝ) :
     cayleyOmega (TensorProduct.comm ℝ (MvPolynomial (Fin 2) ℝ) (MvPolynomial (Fin 2) ℝ) z) =
@@ -219,7 +224,7 @@ end CayleyOmega
 section MatrixTransvectant
 
 /-- Diagonal scaling coefficients `(D₁)_{i, i} = (d - i)(d - i - 1)` (0-based `i < d - 1`). -/
-def transvectantDiag1 (d : ℕ) (i : Fin (d - 1)) : ℝ :=
+@[expose] def transvectantDiag1 (d : ℕ) (i : Fin (d - 1)) : ℝ :=
   ((d - i.1) * (d - i.1 - 1) : ℕ)
 
 /-- Definitional formula for `transvectantDiag1`. -/
@@ -227,7 +232,7 @@ theorem transvectantDiag1_def (d : ℕ) (i : Fin (d - 1)) :
     transvectantDiag1 d i = ((d - i.1) * (d - i.1 - 1) : ℕ) := rfl
 
 /-- Diagonal scaling coefficients `(D₂)_{i, i} = (i + 1)(i + 2)` (0-based `i < d - 1`). -/
-def transvectantDiag2 (d : ℕ) (i : Fin (d - 1)) : ℝ :=
+@[expose] def transvectantDiag2 (d : ℕ) (i : Fin (d - 1)) : ℝ :=
   ((i.1 + 1) * (i.1 + 2) : ℕ)
 
 /-- Definitional formula for `transvectantDiag2`. -/
@@ -235,7 +240,7 @@ theorem transvectantDiag2_def (d : ℕ) (i : Fin (d - 1)) :
     transvectantDiag2 d i = ((i.1 + 1) * (i.1 + 2) : ℕ) := rfl
 
 /-- Diagonal scaling coefficients `(D₃)_{i, i} = (d - i - 1)(i + 1)` (0-based `i < d - 1`). -/
-def transvectantDiag3 (d : ℕ) (i : Fin (d - 1)) : ℝ :=
+@[expose] def transvectantDiag3 (d : ℕ) (i : Fin (d - 1)) : ℝ :=
   ((d - i.1 - 1) * (i.1 + 1) : ℕ)
 
 /-- Definitional formula for `transvectantDiag3`. -/
@@ -246,7 +251,7 @@ theorem transvectantDiag3_def (d : ℕ) (i : Fin (d - 1)) :
 (Definition 1, `output.tex:120-124`). For `d ≥ 2`, `d^2 (d - 1)^2 𝒯_d(A)` equals
 `D₁ A_{\{d, d+1\}, \{1, 2\}} D₂ - 2 D₃ A_{\{1, d+1\}, \{1, d+1\}} D₃ +`
 `D₂ A_{\{1, 2\}, \{d, d+1\}} D₁`, and for `d < 2`, `𝒯_d(A) = 0`. -/
-noncomputable def matrixTransvectant (d : ℕ) :
+@[expose] noncomputable def matrixTransvectant (d : ℕ) :
     Matrix (HomIndex 2 d) (HomIndex 2 d) ℝ →ₗ[ℝ]
       Matrix (HomIndex 2 (d - 2)) (HomIndex 2 (d - 2)) ℝ where
   toFun A :=
@@ -326,7 +331,7 @@ theorem matrixTransvectant_isSymm {d : ℕ} {A : Matrix (HomIndex 2 d) (HomIndex
   · exact transpose_zero
 
 /-- Transport a binary Gram matrix along an equality of half-degrees `m₁ = m₂`. -/
-def castBinaryMatrix {m₁ m₂ : ℕ} (h : m₁ = m₂) :
+@[expose] def castBinaryMatrix {m₁ m₂ : ℕ} (h : m₁ = m₂) :
     Matrix (HomIndex 2 m₁) (HomIndex 2 m₁) ℝ →ₗ[ℝ]
       Matrix (HomIndex 2 m₂) (HomIndex 2 m₂) ℝ where
   toFun M := cast (by congr 2) M
@@ -344,7 +349,7 @@ lemma castBinaryMatrix_eq_zero_iff {m₁ m₂ : ℕ} (h : m₁ = m₂)
   rfl
 
 /-- Iterated matrix transvectant `𝒯^j : S^{d + 1} →ₗ[ℝ] S^{d - 2j + 1}` (`output.tex:128-132`). -/
-noncomputable def iterMatrixTransvectant (d j : ℕ) :
+@[expose] noncomputable def iterMatrixTransvectant (d j : ℕ) :
     Matrix (HomIndex 2 d) (HomIndex 2 d) ℝ →ₗ[ℝ]
       Matrix (HomIndex 2 (d - 2 * j)) (HomIndex 2 (d - 2 * j)) ℝ :=
   Nat.rec (motive := fun k ↦ ∀ m,
@@ -379,7 +384,7 @@ lemma iterMatrixTransvectant_eq_zero_of_lt {d j : ℕ} (hdj : d < 2 * j)
 
 /-- Linear embedding `Φ_d` of a binary matrix `A : Matrix (HomIndex 2 d) (HomIndex 2 d) ℝ` into
 `MvPolynomial (Fin 2) ℝ ⊗[ℝ] MvPolynomial (Fin 2) ℝ` via the unscaled monomial basis. -/
-noncomputable def tensorOfBinaryMatrix (d : ℕ) :
+@[expose] noncomputable def tensorOfBinaryMatrix (d : ℕ) :
     Matrix (HomIndex 2 d) (HomIndex 2 d) ℝ →ₗ[ℝ]
       (MvPolynomial (Fin 2) ℝ ⊗[ℝ] MvPolynomial (Fin 2) ℝ) where
   toFun A :=

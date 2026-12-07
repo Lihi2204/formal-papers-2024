@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maurizio Ceseri, Roberto Natalini, Mario
    Pezzella, "An Integro-Differential Model of Cadmium Yellow Photodegradation",
-   arXiv:2411.06997v2, https://arxiv.org/abs/2411.06997v2, DOI: https://doi.org/10.1137/24m1709704.
+   arXiv:2411.06997v1, https://arxiv.org/abs/2411.06997v1, DOI: https://doi.org/10.1137/24m1709704.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,18 +42,17 @@ model from Sections 2.1, 3, 4, and 5 of Maurizio Ceseri, Roberto Natalini, and M
 
 ## Source correspondence
 
-- Subsection 2.1 (`\label{subsec:Adim_Model}`, `lines 206–215`) and Section 3
-  (`\label{sec:Num_Method}`, `lines 219–224`): global existence and uniqueness of classical PDE and
-  Volterra solutions (`isContinuousSolution_continuousSol`, `IsContinuousSolution.eq_on_Icc`).
-- Section 4 (`\label{defn: APT}`, `lines 448–465`; `\label{defn: WPT}`, `lines 557–566`) and
-  Section 5 (`\label{sec:Sensitivity}`, `lines 598–668`): barrier depth localization (`barrierConc`,
-  `IsVIESolution.barrierConc_vie`, `IsVIESolution.eq_on_prefix`) and monotonicity with respect to
-  `w`, `μ`, `ε_ν`, and `ξ` (`IsVIESolution.anti_water`, `IsVIESolution.mono_mu`,
-  `IsVIESolution.mono_absorpDiff`, `IsVIESolution.anti_xi`).
+- Subsection 2.1 (`lines 206–215`) and Section 3 (`lines 219–224`): global existence and
+  uniqueness of classical PDE and Volterra solutions (`isContinuousSolution_continuousSol`,
+  `IsContinuousSolution.eq_on_Icc`).
+- Section 4 (APT `lines 448–465`; WPT `lines 557–566`) and Section 5 (`lines 598–668`): barrier
+  depth localization (`barrierConc`, `IsVIESolution.barrierConc_vie`, `IsVIESolution.eq_on_prefix`)
+  and monotonicity with respect to `w`, `μ`, `ε_ν`, and `ξ` (`IsVIESolution.anti_water`,
+  `IsVIESolution.mono_mu`, `IsVIESolution.mono_absorpDiff`, `IsVIESolution.anti_xi`).
 
 -/
 
-@[expose] public section
+public section
 
 open Set MeasureTheory Filter intervalIntegral
 open scoped Topology
@@ -128,7 +127,7 @@ def picardStep (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (u : ℝ → ℝ →
 theorem picardStep_def (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (z t : ℝ) :
     picardStep ξ μ w I ε_ν ε_g u z t =
       Real.exp (-ξ * w z * ∫ τ in (0 : ℝ)..t,
-        wavelengthRate μ I ε_ν ε_g z (∫ ζ in (0 : ℝ)..z, u ζ τ)) := rfl
+        wavelengthRate μ I ε_ν ε_g z (∫ ζ in (0 : ℝ)..z, u ζ τ)) := by rfl
 
 /-- Sequence of Volterra Picard iterates starting from the unit initial concentration
 $u_0(z, t) = 1$. -/
@@ -138,12 +137,12 @@ def picardIter (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) : ℕ → ℝ → �
 
 @[simp, grind =]
 theorem picardIter_zero (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) :
-    picardIter ξ μ w I ε_ν ε_g 0 = fun _ _ ↦ 1 := rfl
+    picardIter ξ μ w I ε_ν ε_g 0 = fun _ _ ↦ 1 := by rfl
 
 @[simp, grind =]
 theorem picardIter_succ (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (k : ℕ) :
     picardIter ξ μ w I ε_ν ε_g (k + 1) =
-      picardStep ξ μ w I ε_ν ε_g (picardIter ξ μ w I ε_ν ε_g k) := rfl
+      picardStep ξ μ w I ε_ν ε_g (picardIter ξ μ w I ε_ν ε_g k) := by rfl
 
 private lemma continuousOn_rate_comp_mass (μ : ℝ) {L_s : ℝ} (hL : 0 ≤ L_s) {I ε_ν ε_g : ℝ → ℝ}
     {u : ℝ → ℝ → ℝ} (hI : ContinuousOn I (Icc 0 1)) (hε_ν : ContinuousOn ε_ν (Icc 0 1))
@@ -397,7 +396,7 @@ theorem IsVIESolutionOn.eq_on_prefix {L_s ξ μ : ℝ} {w₁ w₂ I ε_ν ε_g :
           rw [mul_pow]; ring)
         hζ hτ
       refine hstep.trans_eq ?_
-      have hK_eq : Real.exp W * W * L_m * L_s = K := rfl
+      have hK_eq : Real.exp W * W * L_m * L_s = K := by rfl
       have hk1 : ((k : ℝ) + 1) ≠ 0 := by positivity
       have hkf : (k.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
       rw [hK_eq, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
@@ -459,7 +458,7 @@ def barrierConc (L_s : ℝ) (c : ℝ → ℝ → ℝ) (z t : ℝ) : ℝ :=
   if z ≤ L_s then c z t else 1
 
 theorem barrierConc_def (L_s : ℝ) (c : ℝ → ℝ → ℝ) (z t : ℝ) :
-    barrierConc L_s c z t = if z ≤ L_s then c z t else 1 := rfl
+    barrierConc L_s c z t = if z ≤ L_s then c z t else 1 := by rfl
 
 @[simp, grind =]
 theorem barrierConc_of_le {L_s z t : ℝ} (c : ℝ → ℝ → ℝ) (hz : z ≤ L_s) :
@@ -493,7 +492,8 @@ theorem IsVIESolution.barrierConc_vie {L_s ξ μ : ℝ} {w w_s I ε_ν ε_g : �
       simp_rw [hmass_le z ⟨hz.1, hzs⟩]
     · have hz_gt : L_s < z := lt_of_not_ge hzs
       rw [barrierConc_of_gt c hz_gt, hw_gt z ⟨hz_gt, hz.2⟩, mul_zero, zero_mul, Real.exp_zero]
-  refine ⟨⟨?_, fun z hz t ht ↦ hvie_all z ⟨hz.1, hz.2.trans hL⟩ t ht⟩, hvie_all⟩
+  refine ⟨isVIESolutionOn_def.mpr ⟨?_, fun z hz t ht ↦ hvie_all z ⟨hz.1, hz.2.trans hL⟩ t ht⟩,
+    hvie_all⟩
   refine ((hc.isVIESolutionOn hL).continuousOn).congr fun p hp ↦ ?_
   exact barrierConc_of_le c hp.1.2
 
@@ -550,8 +550,8 @@ def continuousSol (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (z t : ℝ) : ℝ
 
 theorem continuousSol_def (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (z t : ℝ) :
     continuousSol ξ μ w I ε_ν ε_g z t =
-      1 + ∑' j : ℕ, (picardIter ξ μ w I ε_ν ε_g (j + 1) z t - picardIter ξ μ w I ε_ν ε_g j z t) :=
-  rfl
+      1 + ∑' j : ℕ,
+        (picardIter ξ μ w I ε_ν ε_g (j + 1) z t - picardIter ξ μ w I ε_ν ε_g j z t) := by rfl
 
 private lemma picardIter_eq_one_add_sum (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (k : ℕ) (z t : ℝ) :
     picardIter ξ μ w I ε_ν ε_g k z t =
@@ -610,7 +610,7 @@ theorem tendstoUniformlyOn_picardIter {ξ μ : ℝ} {w I ε_ν ε_g : ℝ → �
           rw [mul_pow]; ring)
         hz ht
       refine hstep.trans_eq ?_
-      have hK_eq : Real.exp W * W * L_m = K := rfl
+      have hK_eq : Real.exp W * W * L_m = K := by rfl
       have hj1 : ((j : ℝ) + 1) ≠ 0 := by positivity
       have hjf : (j.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero j)
       rw [mul_one, hK_eq, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
@@ -659,7 +659,7 @@ theorem isVIESolution_continuousSol {ξ μ : ℝ} {w I ε_ν ε_g : ℝ → ℝ}
   have hcont : ContinuousOn (Function.uncurry (continuousSol ξ μ w I ε_ν ε_g))
       (Icc 0 1 ×ˢ Icc 0 1) :=
     hunif.continuousOn (Frequently.of_forall fun k ↦ continuousOn_picardIter hw hI hε_ν hε_g k)
-  refine ⟨hcont, fun z hz t ht ↦ ?_⟩
+  refine isVIESolution_def.mpr ⟨hcont, fun z hz t ht ↦ ?_⟩
   obtain ⟨W₀, hW₀_nn, hW₀⟩ := exists_abs_le_on_Icc zero_le_one hw
   set W := |ξ| * W₀
   have hW_nn : 0 ≤ W := mul_nonneg (abs_nonneg ξ) hW₀_nn
@@ -752,12 +752,11 @@ theorem IsVIESolution.time_scale {ξ μ κ : ℝ} {w I ε_ν ε_g : ℝ → ℝ}
     IsVIESolution (κ * ξ) μ w I ε_ν ε_g (fun z t ↦ c z (κ * t)) := by
   have hmκ : ∀ {t : ℝ}, t ∈ Icc 0 1 → κ * t ∈ Icc 0 1 := fun ht ↦
     ⟨mul_nonneg hκ.1 ht.1, (mul_le_mul_of_nonneg_right hκ.2 ht.1).trans (by linarith [ht.2])⟩
-  refine ⟨?_, fun z hz t ht ↦ ?_⟩
+  refine isVIESolution_def.mpr ⟨?_, fun z hz t ht ↦ ?_⟩
   · have hφ : Continuous (fun p : ℝ × ℝ ↦ (p.1, κ * p.2)) :=
       continuous_fst.prodMk (continuous_const.mul continuous_snd)
     exact hc.continuousOn.comp hφ.continuousOn (fun _ hp ↦ ⟨hp.1, hmκ hp.2⟩)
-  · dsimp only
-    rw [hc.eq_exp hz (hmκ ht)]
+  · rw [hc.eq_exp hz (hmκ ht)]
     have hsub := intervalIntegral.smul_integral_comp_mul_left (a := (0 : ℝ)) (b := t)
       (f := fun u ↦ wavelengthRate μ I ε_ν ε_g z (∫ ζ in (0 : ℝ)..z, c ζ u)) κ
     simp only [smul_eq_mul, mul_zero] at hsub

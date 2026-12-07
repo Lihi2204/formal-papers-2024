@@ -29,9 +29,9 @@ comparison with variance gap.
 
 - Continuum Gordon expectation, lower-tail, and `O(1 / √n)` concentration: Mihailo Stojnic,
   *"Deep ReLU networks -- injectivity capacity upper bounds"*, `arXiv:2412.19677v1`, Theorem 1
-  (`thm:thm1`, `(eq:ta15)`–`(eq:ta17)`) and Theorem 3 (`thm:3laythm1`,
+  (`thm:thm1`, `(eq:ta15)`–`(eq:ta17)`) and Theorem 2 (`thm:3laythm1`,
   `(eq:3layta16)`–`(eq:3layta17)`).
-- Continuum lifted Gordon comparison with variance gap: Theorem 2 (`thm:thm2`,
+- Continuum lifted Gordon comparison with variance gap: Theorem 3 (`thm:thm2`,
   `(eq:plta16)`–`(eq:plta17)`).
 -/
 

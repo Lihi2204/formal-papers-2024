@@ -26,7 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2411.19890"
     source_category: "arxiv"
     arxiv: "2411.19890"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     submitted_date: "2025-10-30"
     doi: "10.1007/s00220-025-05474-4"
     venue: "Communications in Mathematical Physics"
@@ -45,9 +45,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

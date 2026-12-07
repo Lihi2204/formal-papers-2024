@@ -36,25 +36,25 @@ Probabilistic core for infinite triangle creation in uniform clustering attachme
 
 ## Source correspondence (`CA-08.tex`, `arXiv:2401.11548v1`)
 
-- `\label{lem2}`: `HasPureBirthCylinderLaw.caStepProb_le_measureReal`,
+- Lemma 2: `HasPureBirthCylinderLaw.caStepProb_le_measureReal`,
   `HasPureBirthCylinderLaw.caStepProb_lt_measureReal`,
   `HasPureBirthCylinderLaw.cond_lt_measureReal`.
-- `\label{lem3}`: `caCovSurplus_nonneg`,
+- Lemma 4: `caCovSurplus_nonneg`,
   `HasPureBirthCylinderLaw.measureReal_mul_sub_inter_eq`,
   `HasPureBirthCylinderLaw.pairwise_neg_corr`, `HasPureBirthCylinderLaw.pairwise_neg_corr_measure`.
-- `\label{cor}`, `\label{main}`: `HasPureBirthCylinderLaw.measure_limsup_eq_one`,
+- Corollary 2, Theorem 1: `HasPureBirthCylinderLaw.measure_limsup_eq_one`,
   `HasPureBirthCylinderLaw.ae_frequently_mem`, `HasPureBirthCylinderLaw.sum_measureReal_gt_log`.
 
 ## Formalization Notes
 
-- `\label{lem2}`: at $n = 2$, $e_1 = v_1(v_1 - 1)/2$, $P(B_1) = 1$ and
+- Lemma 2: at $n = 2$, $e_1 = v_1(v_1 - 1)/2$, $P(B_1) = 1$ and
   $P(B_2) = P(B_2 \mid B_1) = p_2(G_1)$ hold with equality; strict inequality holds for $n \ge 3$
   and at $n = 2$ when $e_1 < v_1(v_1 - 1)/2$.
-- `\label{lem3}`: omits $P(B_n)^{-1}$ and includes an extraneous $B_n^c$ sum;
+- Lemma 4 (Eq. (21)): omits $P(B_n)^{-1}$ and includes an extraneous $B_n^c$ sum;
   the conclusion holds via `caCovSurplus`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_11548
 
@@ -65,7 +65,7 @@ section BackwardCovariance
 
 /-- Iterated pure-birth Markov transition probability: `caIterProb v₁ e₁ r s` is the probability
 that a birth occurs at step `r + 1` given `s` prior births. -/
-noncomputable def caIterProb (v₁ e₁ : ℕ) : ℕ → ℕ → ℝ
+@[expose] noncomputable def caIterProb (v₁ e₁ : ℕ) : ℕ → ℕ → ℝ
   | 0, s => caStepProb v₁ e₁ s
   | r + 1, s => caStepProb v₁ e₁ s * caIterProb v₁ e₁ r (s + 1) +
       (1 - caStepProb v₁ e₁ s) * caIterProb v₁ e₁ r s
@@ -80,7 +80,7 @@ noncomputable def caIterProb (v₁ e₁ : ℕ) : ℕ → ℕ → ℝ
       (1 - caStepProb v₁ e₁ s) * caIterProb v₁ e₁ r s := rfl
 
 /-- Forward state difference `caIterProb v₁ e₁ r s - caIterProb v₁ e₁ r (s + 1)`. -/
-noncomputable def caIterDiff (v₁ e₁ r s : ℕ) : ℝ :=
+@[expose] noncomputable def caIterDiff (v₁ e₁ r s : ℕ) : ℝ :=
   caIterProb v₁ e₁ r s - caIterProb v₁ e₁ r (s + 1)
 
 /-- Definitional unfolding of `ProbabilityTheory.caIterDiff`. -/
@@ -327,7 +327,7 @@ private lemma caStepRatioInf_mul_le_caIterProb_succ {v₁ e₁ : ℕ} (hv : 3 �
 /-- Exact backward covariance functional `caCovSurplus v₁ e₁ m k s` representing the surplus
 `P(B_u) P(B_v) - P(B_u ∩ B_v)` after conditioning on `s` prior successes, with `u = k + 1` and
 `v = k + m + 2`. -/
-noncomputable def caCovSurplus (v₁ e₁ m : ℕ) : ℕ → ℕ → ℝ
+@[expose] noncomputable def caCovSurplus (v₁ e₁ m : ℕ) : ℕ → ℕ → ℝ
   | 0, s => caStepProb v₁ e₁ s * (1 - caStepProb v₁ e₁ s) * caIterDiff v₁ e₁ m s
   | k + 1, s => caStepProb v₁ e₁ s * caCovSurplus v₁ e₁ m k (s + 1) +
       (1 - caStepProb v₁ e₁ s) * caCovSurplus v₁ e₁ m k s - caStepProb v₁ e₁ s *
@@ -793,7 +793,7 @@ end BackwardCovariance
 section CylinderLawBridge
 
 /-- Pure-birth cylinder law for a `1`-indexed event sequence `B : ℕ → Set Ω`. -/
-def HasPureBirthCylinderLaw {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (v₁ e₁ : ℕ)
+@[expose] def HasPureBirthCylinderLaw {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (v₁ e₁ : ℕ)
     (B : ℕ → Set Ω) : Prop :=
   (∀ n, 1 ≤ n → MeasurableSet (B n)) ∧ ∀ (n : ℕ) (b : Fin n → Bool),
     P.real (⋂ j : Fin n, if b j then B (j.1 + 1) else (B (j.1 + 1))ᶜ) = ∏ j : Fin n,

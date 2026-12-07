@@ -16,50 +16,49 @@ public import Papers.arxiv_2412_10201.AsymptoticNSA
 # Utz's and Schwartzman's Theorems on Asymptotic Points
 
 This module formalizes the minimal-separation-time nonstandard remark and the two classical
-existence theorems for asymptotic points from Section 3 (`\ref{rmkExpInfinitesimos}`,
-`\ref{thmExistAsymptUtz}`, and Schwartzman's theorem) of Alfonso Artigue, Luis Ferrari, and Jorge
-Groisman, *Nonstandard analysis of asymptotic points of expansive systems* (`arXiv:2412.10201`,
-CC0 1.0):
+existence theorems for asymptotic points from Section 3 (Remark 3.3, Theorem 3.4, and
+Remark 3.5 / Schwartzman's theorem) of Alfonso Artigue, Luis Ferrari, and Jorge Groisman,
+*Nonstandard analysis of asymptotic points of expansive systems* (`arXiv:2412.10201v1`, CC0 1.0):
 
-1. **Minimal separation times and nonstandard expansivity (`\ref{rmkExpInfinitesimos}`)**:
+1. **Minimal separation times and nonstandard expansivity (Remark 3.3)**:
    `exists_min_abs_dist_gt`, `exists_min_abs_starDist_gt`, `exists_starDist_gt`,
    `isInfiniteInt_of_starInfClose_of_starDist_gt`, and
    `exists_isInfiniteInt_starDist_gt_of_starInfClose_ne`.
-2. **Utz's theorem (`\ref{thmExistAsymptUtz}`)**: `exists_asymptotic_of_starInfClose_ne` and
+2. **Utz's theorem (Theorem 3.4)**: `exists_asymptotic_of_starInfClose_ne` and
    `exists_asymptotic_pts` (every two-sided expansive homeomorphism on an infinite compact metric
    space admits distinct points `x ≠ y` asymptotic in at least one time direction).
-3. **Schwartzman's theorem (1952)**: `finite_of_isPositivelyExpansive_homeomorph` (every compact
-   metric space admitting a positively expansive homeomorphism is finite) and
+3. **Schwartzman's theorem (1952, Remark 3.5)**: `finite_of_isPositivelyExpansive_homeomorph`
+   (every compact metric space admitting a positively expansive homeomorphism is finite) and
    `exists_stable_and_unstable_pts` (every two-sided expansive homeomorphism on an infinite
    compact metric space admits both a distinct forward asymptotic pair and a distinct backward
    asymptotic pair).
 
 ## Main declarations
 
-- `Papers.«arxiv-2412.10201».exists_min_abs_dist_gt`,
-  `Papers.«arxiv-2412.10201».exists_min_abs_starDist_gt`,
-  `Papers.«arxiv-2412.10201».exists_starDist_gt`,
-  `Papers.«arxiv-2412.10201».isInfiniteInt_of_starInfClose_of_starDist_gt`,
-  `Papers.«arxiv-2412.10201».exists_isInfiniteInt_starDist_gt_of_starInfClose_ne`.
-- `Papers.«arxiv-2412.10201».exists_asymptotic_of_starInfClose_ne`,
-  `Papers.«arxiv-2412.10201».exists_asymptotic_pts`.
-- `Papers.«arxiv-2412.10201».finite_of_isPositivelyExpansive_homeomorph`,
-  `Papers.«arxiv-2412.10201».exists_stable_and_unstable_pts`.
+- `Papers.arxiv_2412_10201.exists_min_abs_dist_gt`,
+  `Papers.arxiv_2412_10201.exists_min_abs_starDist_gt`,
+  `Papers.arxiv_2412_10201.exists_starDist_gt`,
+  `Papers.arxiv_2412_10201.isInfiniteInt_of_starInfClose_of_starDist_gt`,
+  `Papers.arxiv_2412_10201.exists_isInfiniteInt_starDist_gt_of_starInfClose_ne`.
+- `Papers.arxiv_2412_10201.exists_asymptotic_of_starInfClose_ne`,
+  `Papers.arxiv_2412_10201.exists_asymptotic_pts`.
+- `Papers.arxiv_2412_10201.finite_of_isPositivelyExpansive_homeomorph`,
+  `Papers.arxiv_2412_10201.exists_stable_and_unstable_pts`.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2412.10201v1`):
-- §3 Remark `\ref{rmkExpInfinitesimos}` (lines 421–426):
+- §3 Remark 3.3 (lines 454–467):
   `exists_min_abs_starDist_gt`, `exists_starDist_gt`,
   `isInfiniteInt_of_starInfClose_of_starDist_gt`,
   `exists_isInfiniteInt_starDist_gt_of_starInfClose_ne`.
-- §3 Theorem `\ref{thmExistAsymptUtz}` (lines 428–457):
+- §3 Theorem 3.4 (lines 473–512):
   `exists_asymptotic_of_starInfClose_ne`, `exists_asymptotic_pts`.
-- §3 Schwartzman's theorem (lines 458–462):
+- §3 Remark 3.5 / Schwartzman's theorem (lines 514–517):
   `finite_of_isPositivelyExpansive_homeomorph`, `exists_stable_and_unstable_pts`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_10201
 

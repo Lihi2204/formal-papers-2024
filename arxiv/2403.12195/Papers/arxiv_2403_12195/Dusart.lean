@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Garrison, Marijn J. H. Heule,
-   Bernardo Subercaseaux, "PackIt! Gamified Rectangle Packing", arXiv:2403.12195 (v1),
-   https://arxiv.org/abs/2403.12195v1. Original paper copyright (c) 2024 the author(s), licensed
+   Bernardo Subercaseaux, "PackIt! Gamified Rectangle Packing", arXiv:2403.12195 (v2),
+   https://arxiv.org/abs/2403.12195v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Tactic.Linarith
 
 /-!
-# Dusart-Based Proof of Theorem 4 (`arXiv:2403.12195v1`)
+# Dusart-Based Proof of Theorem 4 (`arXiv:2403.12195v2`)
 
 Faithfully formalizes the paper's proof of Theorem 4 (`results.tex:305-413`) via Dusart's
 short-interval prime bound (`results.tex:392-398`, `prop:dusar`), alongside the unconditional

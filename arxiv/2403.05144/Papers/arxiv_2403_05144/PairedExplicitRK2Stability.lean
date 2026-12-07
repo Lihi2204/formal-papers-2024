@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Daniel Doehring, Michael
    Schlottke-Lakemper, Gregor J. Gassner, Manuel Torrilhon, "Multirate Time-Integration based on
    Dynamic ODE Partitioning through Adaptively Refined Meshes for Compressible Fluid Dynamics",
-   arXiv:2403.05144, https://arxiv.org/abs/2403.05144v1, DOI:
+   arXiv:2403.05144, https://arxiv.org/abs/2403.05144v2, DOI:
    https://doi.org/10.1016/j.jcp.2024.113223. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ public import Papers.arxiv_2403_05144.StabilityOptimization
 Formalizes Sections 3.1 and 4.3.1 of
 Daniel Doehring, Michael Schlottke-Lakemper, Gregor J. Gassner, and Manuel Torrilhon, *Multirate
 Time-Integration based on Dynamic ODE Partitioning through Adaptively Refined Meshes for
-Compressible Fluid Dynamics* (`arXiv:2403.05144v1`, DOI `10.1016/j.jcp.2024.113223`) in Lean with
+Compressible Fluid Dynamics* (`arXiv:2403.05144v2`, DOI `10.1016/j.jcp.2024.113223`) in Lean with
 standard axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ standard axioms.
 
 ## Formalization notes
 
-In Section 4.3.1 of `arXiv:2403.05144v1`, `\label{eq:PERK2_StabPnom}` writes the final monomial
+In Section 4.3.1 of `arXiv:2403.05144v2`, `\label{eq:PERK2_StabPnom}` writes the final monomial
 of $P_{2; E}(z)$ with exponent $z^{S - E + 2}$ instead of $z^E$
 (`perk2_stabPoly_exponent_discrepancy`, `perk2MidpointTableau_stabilityFunction`). Also,
 `\label{eq:PERK_ButcherTableauClassic}` prints $a_{6, 4}^{(2)}$ in row $6$, column $5$ of $A^{(2)}$

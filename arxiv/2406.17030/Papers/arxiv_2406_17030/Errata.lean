@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gary Shiu, Flavio Tonioni, Hung V. Tran,
-   "Analytic bounds on late-time axion-scalar cosmologies", arXiv:2406.17030 (v1),
+   "Analytic bounds on late-time axion-scalar cosmologies", arXiv:2406.17030 (v2),
    https://arxiv.org/abs/2406.17030. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,7 +49,7 @@ import Mathlib.Tactic.FinCases
 # Counterexamples for Source Discrepancies
 
 Formalizes compiling counterexamples under standard Lean axioms showing that five unguarded
-claims in `main.tex` (`arXiv:2406.17030v1`) fail under the
+claims in `main.tex` (`arXiv:2406.17030v2`) fail under the
 paper's standing assumptions:
 
 1. **Appendix A.1 Corollary (`main.tex:786-791`)**: `erratum_appA1_corollary_counterexample`

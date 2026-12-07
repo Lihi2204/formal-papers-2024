@@ -21,7 +21,7 @@ This module develops the Euclidean subspace carrier
 and its horizontal-segment metric geometry, proved under standard Lean axioms. It supports
 `Papers/arxiv_2406_15772/ErrataTailSet.lean` and `Papers/arxiv_2406_15772/ErrataUnion.lean` in
 constructing genuine-carrier counterexamples to the unattained-supremum claims in Section 5 of
-Badra and Singh, *Center and radius of a subset of metric space* (`arXiv:2406.15772v1`).
+Badra and Singh, *Center and radius of a subset of metric space* (`arXiv:2406.15772v2`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Badra and Singh, *Center and radius of a subset of metric space* (`arXiv:2406.15
 ## Source correspondence
 
 - Supporting Euclidean subspace geometry for the Section 5 separated-union analysis of
-  `arXiv:2406.15772v1` (Theorem 5.3, `\label{4.2}`(i)–(ii), and Theorem 5.6(ii), `\label{4.3}`(ii)).
+  `arXiv:2406.15772v2` (Theorem 5.3, `\label{4.2}`(i)–(ii), and Theorem 5.6(ii), `\label{4.3}`(ii)).
 
 ## Formalization Notes
 

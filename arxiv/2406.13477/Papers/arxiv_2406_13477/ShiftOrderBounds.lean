@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jonas Schulze, Jens Saak,
 "A unifying framework for ADI-like methods for linear matrix equations and beneficial
-consequences", arXiv:2406.13477 (v1), https://arxiv.org/abs/2406.13477.
+consequences", arXiv:2406.13477 (v3), https://arxiv.org/abs/2406.13477.
 Original paper copyright (c) 2024 Jonas Schulze, Jens Saak, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,11 +16,11 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import TauCeti.Analysis.Normed.Algebra.Spectrum
 
 /-!
-# Order of ADI Shifts and Spectral Radius Upper Bounds (`arXiv:2406.13477v1`, Appendix A)
+# Order of ADI Shifts and Spectral Radius Upper Bounds (`arXiv:2406.13477v3`, Appendix A)
 
 Formalization of Appendix A (`\label{sec:app:shift order}`, lines 1684–1824) of Jonas Schulze and
 Jens Saak, *"A unifying framework for ADI-like methods for linear matrix equations and beneficial
-consequences"* (`arXiv:2406.13477v1`):
+consequences"* (`arXiv:2406.13477v3`):
 
 1. **Symmetry-preserving Lyapunov ADI iteration operator & low-rank outer action**
    (lines 1694–1711): `lyapAdiIterOp`, low-rank congruence `lyapAdiIterOp_factored`, Hermitian

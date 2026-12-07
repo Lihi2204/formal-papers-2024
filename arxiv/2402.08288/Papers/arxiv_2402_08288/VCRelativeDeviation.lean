@@ -17,13 +17,13 @@ public import PaperLib.Probability.EmpiricalProcess.Symmetrization
 public import PaperLib.Statistics.Nonparametric.MedianOfMeans
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Papers.arxiv_2402_08288.Defs
-public import Papers.arxiv_2402_08288.WarrenVC
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Probability.Independence.Integration
 import Mathlib.Probability.Moments.Variance
 import Papers.arxiv_2402_08288.Spectral
+import Papers.arxiv_2402_08288.WarrenVC
 import TauCeti.MeasureTheory.Constructions.Pi
 
 /-!
@@ -42,7 +42,7 @@ direction dependence accuracy* (`arXiv:2402.08288`):
   `r`-dimensional subspace `E` via the Median-of-Means estimator.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real Set
 open scoped BigOperators ENNReal NNReal Pointwise RealInnerProductSpace
@@ -633,6 +633,7 @@ end MendelsonVC
 section EstimationOnE
 
 /-- Index of the `i`-th sample in block `j` among `n` disjoint blocks of size `m` (`n * m ≤ N`). -/
+@[expose]
 def varBlockIdx {N n m : ℕ} (hnm : n * m ≤ N) (j : Fin n) (i : Fin m) : Fin N :=
   ⟨j.1 * m + i.1, by
     have h1 : j.1 * m + i.1 < j.1 * m + m := Nat.add_lt_add_left i.2 _
@@ -659,6 +660,7 @@ private lemma varBlockIdx_injective {N n m : ℕ} (hnm : n * m ≤ N) :
 
 /-- Median-of-means directional variance estimator `ν̂(u)` (`main.tex:972-975`) computed from `n`
 disjoint blocks of size `m` (`n * m ≤ N`). -/
+@[expose]
 noncomputable def momVarianceEst {d N n m : ℕ} [NeZero n] (hnm : n * m ≤ N)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) (u : EuclideanSpace ℝ (Fin d)) : ℝ :=
   medianOfMeans (fun j : Fin n ↦ fun i : Fin m ↦ ⟪x (varBlockIdx hnm j i), u⟫ ^ 2)
@@ -695,6 +697,7 @@ lemma momVarianceEst_zero {d N n m : ℕ} [NeZero n] (hnm : n * m ≤ N)
   have := momVarianceEst_smul hnm x 0 0; simpa using this
 
 /-- Data-dependent `L₂` seminorm proxy `σ̂(u) = √(momVarianceEst hnm x u)`. -/
+@[expose]
 noncomputable def estL2Norm {d N n m : ℕ} [NeZero n] (hnm : n * m ≤ N)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) (u : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Real.sqrt (momVarianceEst hnm x u)

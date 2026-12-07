@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,11 +14,11 @@ public import Papers.arxiv_2406_00831.OneStepRecurrences
 public import Papers.arxiv_2406_00831.OutcomeProbabilities
 
 /-!
-# One-Step PGF Game Recurrences (`\eqref{recurrence_1}`–`\eqref{recurrence_4}`)
+# One-Step PGF Game Recurrences (Eq. (6.4)–Eq. (6.8))
 
 This module establishes root-weight invariance of all root game outcome events and proves the
-finite-horizon and infinite-horizon recursive distributional equations `\eqref{recurrence_1}`–
-`\eqref{recurrence_4}` expressing $\ell_{i,j}^{(n+1)}$, $w_{i,j}^{(n+1)}$, $\ell_{i,j}$, and
+finite-horizon and infinite-horizon recursive distributional equations Eq. (6.4)–
+Eq. (6.8) expressing $\ell_{i,j}^{(n+1)}$, $w_{i,j}^{(n+1)}$, $\ell_{i,j}$, and
 $w_{i,j}$ in terms of the offspring probability generating function $G$.
 
 ## Main declarations
@@ -30,28 +30,28 @@ $w_{i,j}$ in terms of the offspring probability generating function $G$.
   `Papers.arxiv_2406_00831.rootWeightInvariant_lossSet`,
   `Papers.arxiv_2406_00831.rootWeightInvariant_drawSet`
 - `Papers.arxiv_2406_00831.lossFinProb_succ`: finite-horizon losing recurrence
-  `\eqref{recurrence_1}`.
+  Eq. (6.4).
 - `Papers.arxiv_2406_00831.winFinProb_succ`: finite-horizon winning recurrence
-  `\eqref{recurrence_2}`.
+  Eq. (6.5).
 - `Papers.arxiv_2406_00831.lossProb_eq`: infinite-horizon losing recurrence
-  `\eqref{recurrence_3}`.
+  Eq. (6.6).
 - `Papers.arxiv_2406_00831.winProb_eq`,
   `Papers.arxiv_2406_00831.winProb_eq_one_sub_pgf`: infinite-horizon winning recurrences
-  `\eqref{recurrence_4'}` and `\eqref{recurrence_4}`.
+  Eq. (6.7) and Eq. (6.8).
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §6.2 (`\eqref{recurrence_1}`, `\eqref{recurrence_2}`):
+- `arXiv:2406.00831v2` §6.2 (Eq. (6.4), Eq. (6.5)):
   `lossFinProb_succ`, `winFinProb_succ`.
-- `arXiv:2406.00831v1` §6.3 (`\eqref{recurrence_3}`, `\eqref{recurrence_4'}`,
-  `\eqref{recurrence_4}`): `lossProb_eq`, `winProb_eq`, `winProb_eq_one_sub_pgf`.
+- `arXiv:2406.00831v2` §6.3 (Eq. (6.6), Eq. (6.7),
+  Eq. (6.8)): `lossProb_eq`, `winProb_eq`, `winProb_eq_one_sub_pgf`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -159,7 +159,7 @@ variable (χ : Measure ℕ) [IsProbabilityMeasure χ] {pm1 p0 p1 : ℝ}
 
 include hpm1 hp0 hp1 hsum
 
-/-- Finite-horizon losing probability recurrence `\eqref{recurrence_1}`. -/
+/-- Finite-horizon losing probability recurrence Eq. (6.4). -/
 theorem lossFinProb_succ {κ n i j : ℕ} (hi0 : 1 ≤ i) (hiκ : i < κ) (hj0 : 1 ≤ j) (hjκ : j < κ) :
     lossFinProb χ pm1 p0 p1 κ (n + 1) i j =
       TauCeti.Probability.pgf id χ
@@ -184,8 +184,8 @@ theorem lossFinProb_succ {κ n i j : ℕ} (hi0 : 1 ≤ i) (hiκ : i < κ) (hj0 :
     have hk_al : [k] ∈ ProbabilityTheory.ulamHarrisAliveSet t.1 :=
       ProbabilityTheory.mem_ulamHarrisAliveSet_snoc_iff.mpr
         ⟨ProbabilityTheory.nil_mem_ulamHarrisAliveSet t.1, hk_lt⟩
-    rw [mem_winFinSet_iff_treeShift, and_iff_right hk_al]
-    change [] ∈ winFinSet (shiftSubtree [k] t) κ n j (capStep i (t.2 [k])) ↔ _
+    have hst : treeShift [k] t = shiftSubtree [k] t := by rw [treeShift_def, shiftSubtree_def]
+    rw [mem_winFinSet_iff_treeShift, and_iff_right hk_al, hst]
     rcases hw [k] with hk | hk | hk
     · rw [hk, capStep_neg_one]
       simp only [S₁, S₂, S₃, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
@@ -215,9 +215,9 @@ theorem lossFinProb_succ {κ n i j : ℕ} (hi0 : 1 ≤ i) (hiκ : i < κ) (hj0 :
       (measurableSet_root_winFinSet κ n j (i - 1))
       (rootWeightInvariant_winFinSet κ n j (i + 1)) (rootWeightInvariant_winFinSet κ n j i)
       (rootWeightInvariant_winFinSet κ n j (i - 1)) h₁₂ h₂₃]
-  rfl
+  simp_rw [← winFinProb_def]
 
-/-- Finite-horizon winning probability recurrence `\eqref{recurrence_2}`. -/
+/-- Finite-horizon winning probability recurrence Eq. (6.5). -/
 theorem winFinProb_succ {κ n i j : ℕ} (hi0 : 1 ≤ i) (hiκ : i < κ) (hj0 : 1 ≤ j) (hjκ : j < κ) :
     winFinProb χ pm1 p0 p1 κ (n + 1) i j =
       1 - TauCeti.Probability.pgf id χ
@@ -242,8 +242,8 @@ theorem winFinProb_succ {κ n i j : ℕ} (hi0 : 1 ≤ i) (hiκ : i < κ) (hj0 : 
     have hk_al : [k] ∈ ProbabilityTheory.ulamHarrisAliveSet t.1 :=
       ProbabilityTheory.mem_ulamHarrisAliveSet_snoc_iff.mpr
         ⟨ProbabilityTheory.nil_mem_ulamHarrisAliveSet t.1, hk_lt⟩
-    rw [mem_lossFinSet_iff_treeShift, and_iff_right hk_al]
-    change [] ∈ lossFinSet (shiftSubtree [k] t) κ n j (capStep i (t.2 [k])) ↔ _
+    have hst : treeShift [k] t = shiftSubtree [k] t := by rw [treeShift_def, shiftSubtree_def]
+    rw [mem_lossFinSet_iff_treeShift, and_iff_right hk_al, hst]
     rcases hw [k] with hk | hk | hk
     · rw [hk, capStep_neg_one]
       simp only [T₁, T₂, T₃, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
@@ -273,9 +273,9 @@ theorem winFinProb_succ {κ n i j : ℕ} (hi0 : 1 ≤ i) (hiκ : i < κ) (hj0 : 
       (measurableSet_root_lossFinSet κ n j (i + 1))
       (rootWeightInvariant_lossFinSet κ n j (i - 1)) (rootWeightInvariant_lossFinSet κ n j i)
       (rootWeightInvariant_lossFinSet κ n j (i + 1)) h₁₂ h₂₃]
-  rfl
+  simp_rw [← lossFinProb_def]
 
-/-- Infinite-horizon losing probability recurrence `\eqref{recurrence_3}`. -/
+/-- Infinite-horizon losing probability recurrence Eq. (6.6). -/
 theorem lossProb_eq {κ i j : ℕ} (hi0 : 1 ≤ i) (hiκ : i < κ) (hj0 : 1 ≤ j) (hjκ : j < κ) :
     lossProb χ pm1 p0 p1 κ i j =
       TauCeti.Probability.pgf id χ
@@ -329,7 +329,7 @@ theorem lossProb_eq {κ i j : ℕ} (hi0 : 1 ≤ i) (hiκ : i < κ) (hj0 : 1 ≤ 
     funext fun n ↦ lossFinProb_succ χ hpm1 hp0 hp1 hsum hi0 hiκ hj0 hjκ
   exact tendsto_nhds_unique (heq ▸ hl_tend) hcont
 
-/-- Infinite-horizon winning probability recurrence `\eqref{recurrence_4'}`. -/
+/-- Infinite-horizon winning probability recurrence Eq. (6.7). -/
 theorem winProb_eq {κ i j : ℕ} (hi0 : 1 ≤ i) (hiκ : i < κ) (hj0 : 1 ≤ j) (hjκ : j < κ) :
     winProb χ pm1 p0 p1 κ i j =
       1 - TauCeti.Probability.pgf id χ
@@ -378,7 +378,7 @@ theorem winProb_eq {κ i j : ℕ} (hi0 : 1 ≤ i) (hiκ : i < κ) (hj0 : 1 ≤ j
     funext fun n ↦ winFinProb_succ χ hpm1 hp0 hp1 hsum hi0 hiκ hj0 hjκ
   exact tendsto_nhds_unique (heq ▸ hw_tend) hcont
 
-/-- Complementary form `\eqref{recurrence_4}` of `winProb_eq`. -/
+/-- Complementary form Eq. (6.8) of `winProb_eq`. -/
 theorem winProb_eq_one_sub_pgf {κ i j : ℕ} (hi0 : 1 ≤ i) (hiκ : i < κ)
     (hj0 : 1 ≤ j) (hjκ : j < κ) :
     winProb χ pm1 p0 p1 κ i j =

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Feijie Wu, Xingchen Wang, Yaqing Wang,
    Tianci Liu, Lu Su, Jing Gao, "FIARSE: Model-Heterogeneous Federated Learning via
-   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v1),
+   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v3),
    https://arxiv.org/abs/2407.19389. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,7 +52,7 @@ expectation and second-moment bounds for uniform without-replacement client samp
 Formalizes Section 3 (`\label{sec:preliminary}`) and Appendix C.1 (`\label{subap:lemma}`,
 Lemma C.1 `\label{lemma:1}`, Lemma C.2 `\label{lemma2: 2}`, Eq. (12) `\label{eq:pt_avg}`,
 Eq. (18) `\label{eq2:18}`, Eq. (23) `\label{eq2:23}`) of `arXiv:2407.19389`
-(`arXiv:2407.19389v1`), using `ProbabilityTheory.uniformSubsetMeasure` from
+(`arXiv:2407.19389v3`), using `ProbabilityTheory.uniformSubsetMeasure` from
 `PaperLib.Statistics.SurveySampling.HorvitzThompson`.
 -/
 

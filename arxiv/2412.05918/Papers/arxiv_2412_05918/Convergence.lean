@@ -16,10 +16,10 @@ public import Papers.arxiv_2412_05918.Defs
 import Mathlib.Analysis.Convex.Continuous
 
 /-!
-# Global Convergence and Block Expectation Bounds (`arXiv:2412.05918v1`)
+# Global Convergence and Block Expectation Bounds (`arXiv:2412.05918v2`)
 
 This module formalizes the sound results of Section 6 and Appendix B of Yuan–Yuan–Sun
-(`arXiv:2412.05918v1`, L589–652, L1661–1787): sufficient decrease and global `O(ε̂⁻¹)`
+(`arXiv:2412.05918v2`, L589–652, L1661–1787): sufficient decrease and global `O(ε̂⁻¹)`
 expected stationarity for the BCD-g and BCD-l-`k` methods, global `(ρ, ε)`-bounded nonconvexity
 for Lipschitz functions, and the seven block-sampling expectation identities and bounds.
 

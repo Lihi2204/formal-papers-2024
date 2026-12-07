@@ -43,9 +43,9 @@ of Abel* (`arXiv:2410.03745v1`), verified under standard Lean axioms.
 - First-quadrant edge invariants and Remark 5.7 (`main.tex:1440-1445, 1529-1535`): `edgeCount`,
   `edgeSlope`, `edgeMu`, `edgeM`, `edgeN`, `edgeN_mul_edgeMu`, `sum_edgeN_mul_edgeMu`,
   `sum_edgeN_mul_edgeM`.
-- Lemma 5.5 (`\label{AreaP}`, `main.tex:1477-1497`): `area_newtonPolygon`,
+- Lemma 5.5 (`main.tex:1477-1497`): `area_newtonPolygon`,
   `two_mul_area_newtonPolygon_eq_sum_slopes`.
-- Equation (5.11) (`\label{boundary}`, `main.tex:1499-1507`):
+- Equation (5.11) (`main.tex:1499-1507`):
   `boundary_latticePoints_newtonPolygon`.
 
 ## Formalization Notes

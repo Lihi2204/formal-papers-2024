@@ -1,5 +1,7 @@
 # Conway's Cosmological Theorem and Automata Theory (`arXiv:2409.20341`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, unconditional Lean 4 formalization of every definition, lemma, theorem, automaton table,
 and periodic-table entry in Pierre Lairez and Aleksandr Storozhenko, *"Conway's cosmological
 theorem and automata theory"* (`arXiv:2409.20341v1`), proved entirely under standard Lean axioms

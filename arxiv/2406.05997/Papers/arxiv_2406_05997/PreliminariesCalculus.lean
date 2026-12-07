@@ -47,7 +47,7 @@ Foundational matrix and vector calculus supporting Section 2 (*Preliminaries*) a
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set WithLp
 open scoped ContDiff EuclideanSpace Matrix Matrix.Norms.Operator RealInnerProductSpace Topology
@@ -74,35 +74,36 @@ def matPartialY (M : ℝ² → Matrix (Fin 3) (Fin 3) ℝ) (x : ℝ²) : Matrix 
   Matrix.of fun i j ↦ MinimalSurface.partialY (fun y ↦ M y i j) x
 
 /-- Commutator $[X, Y] = X Y - Y X$ of two $3 \times 3$ real matrices. -/
+@[expose]
 def matComm (X Y : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   X * Y - Y * X
 
 /-- Definitional unfolding of `matPartialX`. -/
 theorem matPartialX_def (M : ℝ² → Matrix (Fin 3) (Fin 3) ℝ) (x : ℝ²) :
-    matPartialX M x = Matrix.of fun i j ↦ MinimalSurface.partialX (fun y ↦ M y i j) x := rfl
+    matPartialX M x = Matrix.of fun i j ↦ MinimalSurface.partialX (fun y ↦ M y i j) x := by rfl
 
 /-- Definitional unfolding of `matPartialY`. -/
 theorem matPartialY_def (M : ℝ² → Matrix (Fin 3) (Fin 3) ℝ) (x : ℝ²) :
-    matPartialY M x = Matrix.of fun i j ↦ MinimalSurface.partialY (fun y ↦ M y i j) x := rfl
+    matPartialY M x = Matrix.of fun i j ↦ MinimalSurface.partialY (fun y ↦ M y i j) x := by rfl
 
 /-- Definitional unfolding of `matComm`. -/
 theorem matComm_def (X Y : Matrix (Fin 3) (Fin 3) ℝ) :
-    matComm X Y = X * Y - Y * X := rfl
+    matComm X Y = X * Y - Y * X := by rfl
 
 /-- Entrywise evaluation of `matPartialX`. -/
 @[simp, grind =]
 theorem matPartialX_apply (M : ℝ² → Matrix (Fin 3) (Fin 3) ℝ) (x : ℝ²) (i j : Fin 3) :
-    matPartialX M x i j = MinimalSurface.partialX (fun y ↦ M y i j) x := rfl
+    matPartialX M x i j = MinimalSurface.partialX (fun y ↦ M y i j) x := by rfl
 
 /-- Entrywise evaluation of `matPartialY`. -/
 @[simp, grind =]
 theorem matPartialY_apply (M : ℝ² → Matrix (Fin 3) (Fin 3) ℝ) (x : ℝ²) (i j : Fin 3) :
-    matPartialY M x i j = MinimalSurface.partialY (fun y ↦ M y i j) x := rfl
+    matPartialY M x i j = MinimalSurface.partialY (fun y ↦ M y i j) x := by rfl
 
 /-- Entrywise evaluation of `matComm`. -/
 @[simp, grind =]
 theorem matComm_apply (X Y : Matrix (Fin 3) (Fin 3) ℝ) (i j : Fin 3) :
-    matComm X Y i j = (X * Y) i j - (Y * X) i j := rfl
+    matComm X Y i j = (X * Y) i j - (Y * X) i j := by rfl
 
 /-- `matPartialX` vanishes on constant matrix fields. -/
 @[simp]

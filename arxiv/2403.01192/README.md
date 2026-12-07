@@ -1,12 +1,14 @@
-# A Composite Decomposition Method for Large-Scale Global Optimization (`arXiv:2403.01192v1`)
+# A Composite Decomposition Method for Large-Scale Global Optimization (`arXiv:2403.01192v2`)
 
-Machine-checked Lean 4 formalization under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical framework, decomposition algorithms, BMS benchmark suite, and accuracy metrics in Maojiang Tian, Minyang Chen, Wei Du, Yang Tang, Yaochu Jin, and Gary G. Yen, *"A Composite Decomposition Method for Large-Scale Global Optimization"* ([arXiv:2403.01192v1](https://arxiv.org/abs/2403.01192), `TAI_template.tex`). All paper-specific definitions and theorems sit inside `namespace Papers.arxiv_2403_01192`, built on `Mathlib` and reusable optimization modules in `PaperLib`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Machine-checked Lean 4 formalization under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical framework, decomposition algorithms, BMS benchmark suite, and accuracy metrics in Maojiang Tian, Minyang Chen, Wei Du, Yang Tang, Yaochu Jin, and Gary G. Yen, *"A Composite Decomposition Method for Large-Scale Global Optimization"* ([arXiv:2403.01192v2](https://arxiv.org/abs/2403.01192), `TAI_template.tex`). All paper-specific definitions and theorems sit inside `namespace Papers.arxiv_2403_01192`, built on `Mathlib` and reusable optimization modules in `PaperLib`.
 
 ## Formalization Notes
 
-Statement discrepancies and missing boundary hypotheses found in `arXiv:2403.01192v1`, together with compiling genuine-carrier counterexamples and certified repairs, are documented in [Formalization Notes](#formalization-notes).
+Statement discrepancies and missing boundary hypotheses found in `arXiv:2403.01192v2`, together with compiling genuine-carrier counterexamples and certified repairs, are documented in [Formalization Notes](#formalization-notes).
 
-Statement discrepancies, missing side conditions, and pseudocode/formula typos observed in the compiled TeX source `TAI_template.tex` (`arXiv:2403.01192v1`, Tian, Chen, Du, Tang, Jin, and Yen, *"A Composite Decomposition Method for Large-Scale Global Optimization"*) are recorded below, each with its exact compiled source location, a mathematical counterexample, the compiling Lean 4 refutation on genuine carriers, and the certified repair.
+Statement discrepancies, missing side conditions, and pseudocode/formula typos observed in the compiled TeX source `TAI_template.tex` (`arXiv:2403.01192v2`, Tian, Chen, Du, Tang, Jin, and Yen, *"A Composite Decomposition Method for Large-Scale Global Optimization"*) are recorded below, each with its exact compiled source location, a mathematical counterexample, the compiling Lean 4 refutation on genuine carriers, and the certified repair.
 
 ---
 
@@ -150,7 +152,7 @@ Statement discrepancies, missing side conditions, and pseudocode/formula typos o
 - **Title**: *A Composite Decomposition Method for Large-Scale Global Optimization*
 - **Author(s)**: Maojiang Tian, Minyang Chen, Wei Du, Yang Tang, Yaochu Jin, Gary G. Yen
 - **Copyright**: Copyright © 2024 Maojiang Tian, Minyang Chen, Wei Du, Yang Tang, Yaochu Jin, Gary G. Yen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.01192 (`arXiv:2403.01192v1`, 2024-03-02); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2403.01192 (`arXiv:2403.01192v2`, 2024-03-02); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2403_01192.lean`, `Papers/arxiv_2403_01192/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (with statement discrepancies and certified repairs recorded in `## Formalization Notes`). No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher L. Baldwin, "Sub-ballistic
-   operator growth in spin chains with heavy-tailed random fields", arXiv:2409.17242 (v1),
+   operator growth in spin chains with heavy-tailed random fields", arXiv:2409.17242 (v2),
    https://arxiv.org/abs/2409.17242, DOI: https://doi.org/10.1103/PhysRevB.111.184204. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 # Transformed Hamiltonian, Local Block Decomposition, and Norm-Derivative Bounds
 
 This module develops the field-removal transformation and local site-$j$ block decomposition of
-a `DisorderedSpinChain N d` around any interior site $0 < j < N - 1$ (`arXiv:2409.17242v1`,
+a `DisorderedSpinChain N d` around any interior site $0 < j < N - 1$ (`arXiv:2409.17242v2`,
 Sec. III.A). It proves the spectral expansion of `siteFieldUnitary`, connects `transformedWeight`
 to `lrWeight` via time reversal, splits $\overline{H}(s) = \overline{H}_{\mathrm{fix}, j}(s) +
 \overline{H}_{\mathrm{osc}, j}(s)$, decomposes the outer bonds into left (`< j`) and right
@@ -44,7 +44,7 @@ for $\overline{H}_B^{ac}(s)$ and $\overline{H}_{\mathrm{osc}, j}(s)$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2409.17242v1`, Sec. III.A):
+- `main.tex` (`arXiv:2409.17242v2`, Sec. III.A):
   - Eqs. (27)–(33): `transformedHamiltonian_eq_fixed_add_osc`, `norm_oscHamiltonian_le`,
     `norm_blockTerm_le`, `hasDerivAt_blockTerm`, `norm_blockTermDeriv_le`,
     `liouvillian_oscHamiltonian_eq_sum`.

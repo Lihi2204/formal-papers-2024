@@ -1,5 +1,7 @@
 # On Saturation of the Discrepancy Principle for Nonlinear Tikhonov Regularization in Hilbert Spaces (`arXiv:2405.08269`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Qinian Jin, *"On saturation of the discrepancy principle for nonlinear Tikhonov regularization in Hilbert spaces"* (`arXiv:2405.08269v1`, 2024), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # Neural Operators Meet Conjugate Gradients: The FCG-NO Method (`arXiv:2402.05598`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Neural operators meet conjugate gradients: The FCG-NO method for efficient PDE solving*
@@ -19,7 +21,6 @@
 
 ## Module Architecture
 
-- [`Papers/arxiv_2402_05598.lean`](Papers/arxiv_2402_05598/): Root export module for `Papers.arxiv_2402_05598`.
 - [`Preconditioning.lean`](Papers/arxiv_2402_05598/Preconditioning.lean): Canonical `H¹₀((0, 1)²)` elliptic weak solvability (`TauCeti.unitSquare`, `TauCeti.W1p0`, `TauCeti.PDE.IsWeakSolutionDirichlet`) under isotropic `a x • 1` alongside `not_uniformlyEllipticOn_rankOne` refuting literal rank-1 Eq. (1), conforming $P_1$ + bubble Galerkin (`Matrix.galerkinStiffness`), 2D/1D FDM/FEM SPD stiffness (`dirichletLaplacian2DMatrix`, `poissonP1Stiffness`), left preconditioning and Footnote 1 spectral/$B$-inner-product equivalence (Eq. (3)), and classical stationary baselines (Jacobi, Eq. (15), on minimal `[Fintype I] [DecidableEq I]`, forward Gauss–Seidel, and Symmetric Gauss–Seidel, Eq. (16)).
 - [`FlexibleCG.lean`](Papers/arxiv_2402_05598/FlexibleCG.lean): Flexible Conjugate Gradient algorithm (Algorithm 1), cyclic truncation window nesting (`mMax = 20` and general `mMax`), repaired Notay contraction bounds (Theorem 2.1, Eq. (4)), and equivalence of identity-preconditioned FCG (both full-window and Algorithm 1 truncated) with CG.
 - [`LossAndOperators.lean`](Papers/arxiv_2402_05598/LossAndOperators.lean): Pointwise, error-form, and population Notay and $L_2$ losses (Eqs. (5)–(7), (10)–(12)), FCG contraction from unit-sphere minimax and uniform bounds, conditioning discrepancy sandwiches (`poissonP1Stiffness` specialization and `Fin 2` separation witness), and Krylov subspace residual sampling (Eqs. (8)–(9)).

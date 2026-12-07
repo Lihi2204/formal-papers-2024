@@ -1,5 +1,7 @@
 # Robust AI-Generated Text Detection by Restricted Embeddings
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Missing $1/N$ sample-size normalization in Equation `(4)` (`arXiv:2410.08113v1`, Appendix A.1, `main.tex`, line 540)**:

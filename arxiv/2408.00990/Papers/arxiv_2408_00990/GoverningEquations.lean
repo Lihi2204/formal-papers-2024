@@ -106,7 +106,7 @@ and Bochner `intervalIntegral`.
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter Topology
 
@@ -180,47 +180,48 @@ section OperatorDefs
 
 variable (q : ℝ → ℝ → ℝ → ℝ → ℝ) (x y z t : ℝ)
 
-theorem partialX_def : partialX q x y z t = deriv (fun x' ↦ q x' y z t) x := rfl
-theorem partialY_def : partialY q x y z t = deriv (fun y' ↦ q x y' z t) y := rfl
-theorem partialZ_def : partialZ q x y z t = deriv (fun z' ↦ q x y z' t) z := rfl
-theorem partialT_def : partialT q x y z t = deriv (fun t' ↦ q x y z t') t := rfl
-theorem partialXX_def : partialXX q = partialX (partialX q) := rfl
+theorem partialX_def : partialX q x y z t = deriv (fun x' ↦ q x' y z t) x := by rfl
+theorem partialY_def : partialY q x y z t = deriv (fun y' ↦ q x y' z t) y := by rfl
+theorem partialZ_def : partialZ q x y z t = deriv (fun z' ↦ q x y z' t) z := by rfl
+theorem partialT_def : partialT q x y z t = deriv (fun t' ↦ q x y z t') t := by rfl
+theorem partialXX_def : partialXX q = partialX (partialX q) := by rfl
 @[simp, grind =] theorem partialXX_apply :
-    partialXX q x y z t = partialX (partialX q) x y z t := rfl
-theorem partialYY_def : partialYY q = partialY (partialY q) := rfl
+    partialXX q x y z t = partialX (partialX q) x y z t := by rfl
+theorem partialYY_def : partialYY q = partialY (partialY q) := by rfl
 @[simp, grind =] theorem partialYY_apply :
-    partialYY q x y z t = partialY (partialY q) x y z t := rfl
-theorem horizLaplacian_def : horizLaplacian q x y z t = partialXX q x y z t + partialYY q x y z t :=
-  rfl
+    partialYY q x y z t = partialY (partialY q) x y z t := by rfl
+theorem horizLaplacian_def :
+    horizLaplacian q x y z t = partialXX q x y z t + partialYY q x y z t := by rfl
 @[simp, grind =] theorem horizLaplacian_apply :
-    horizLaplacian q x y z t = partialX (partialX q) x y z t + partialY (partialY q) x y z t := rfl
+    horizLaplacian q x y z t = partialX (partialX q) x y z t + partialY (partialY q) x y z t := by
+  rfl
 
 end OperatorDefs
 
 theorem vertDiffusion_def (nuZ q : ℝ → ℝ → ℝ → ℝ → ℝ) (x y z t : ℝ) :
     vertDiffusion nuZ q x y z t =
-      partialZ (fun x' y' z' t' ↦ nuZ x' y' z' t' * partialZ q x' y' z' t') x y z t := rfl
+      partialZ (fun x' y' z' t' ↦ nuZ x' y' z' t' * partialZ q x' y' z' t') x y z t := by rfl
 
 theorem materialDeriv_def (u v w q : ℝ → ℝ → ℝ → ℝ → ℝ) (x y z t : ℝ) :
     materialDeriv u v w q x y z t =
       partialT q x y z t + u x y z t * partialX q x y z t +
-        v x y z t * partialY q x y z t + w x y z t * partialZ q x y z t := rfl
+        v x y z t * partialY q x y z t + w x y z t * partialZ q x y z t := by rfl
 
 @[simp, grind =] theorem materialDeriv_apply (u v w q : ℝ → ℝ → ℝ → ℝ → ℝ) (x y z t : ℝ) :
     materialDeriv u v w q x y z t =
       partialT q x y z t + u x y z t * partialX q x y z t +
-        v x y z t * partialY q x y z t + w x y z t * partialZ q x y z t := rfl
+        v x y z t * partialY q x y z t + w x y z t * partialZ q x y z t := by rfl
 
 theorem surfPartialX_def (xi : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) :
-    surfPartialX xi x y t = deriv (fun x' ↦ xi x' y t) x := rfl
+    surfPartialX xi x y t = deriv (fun x' ↦ xi x' y t) x := by rfl
 theorem surfPartialY_def (xi : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) :
-    surfPartialY xi x y t = deriv (fun y' ↦ xi x y' t) y := rfl
+    surfPartialY xi x y t = deriv (fun y' ↦ xi x y' t) y := by rfl
 theorem surfPartialT_def (xi : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) :
-    surfPartialT xi x y t = deriv (fun t' ↦ xi x y t') t := rfl
+    surfPartialT xi x y t = deriv (fun t' ↦ xi x y t') t := by rfl
 theorem depthPartialX_def (h : ℝ → ℝ → ℝ) (x y : ℝ) :
-    depthPartialX h x y = deriv (fun x' ↦ h x' y) x := rfl
+    depthPartialX h x y = deriv (fun x' ↦ h x' y) x := by rfl
 theorem depthPartialY_def (h : ℝ → ℝ → ℝ) (x y : ℝ) :
-    depthPartialY h x y = deriv (fun y' ↦ h x y') y := rfl
+    depthPartialY h x y = deriv (fun y' ↦ h x y') y := by rfl
 
 /-- Evaluation of `partialX` from a `HasDerivAt` certificate along the $x$-slice. -/
 theorem partialX_eq_of_hasDerivAt {q : ℝ → ℝ → ℝ → ℝ → ℝ} {x y z t d : ℝ}
@@ -528,7 +529,7 @@ theorem isXMomentumAt_def (x y z t : ℝ) :
       (partialT u x y z t + u x y z t * partialX u x y z t +
           v x y z t * partialY u x y z t + w x y z t * partialZ u x y z t =
         -g * surfPartialX xi x y t + nuH * horizLaplacian u x y z t +
-          vertDiffusion nuZ u x y z t + f * v x y z t) := rfl
+          vertDiffusion nuZ u x y z t + f * v x y z t) := by rfl
 
 @[simp, grind =] theorem isXMomentumAt_iff (x y z t : ℝ) :
     IsXMomentumAt g nuH f nuZ u v w xi x y z t ↔
@@ -547,7 +548,7 @@ theorem isXMomentumAt_iff_materialDeriv (x y z t : ℝ) :
 
 theorem isXMomentumOn_def (Ω : Set (ℝ × ℝ × ℝ × ℝ)) :
     IsXMomentumOn g nuH f nuZ u v w xi Ω =
-      ∀ x y z t, (x, y, z, t) ∈ Ω → IsXMomentumAt g nuH f nuZ u v w xi x y z t := rfl
+      ∀ x y z t, (x, y, z, t) ∈ Ω → IsXMomentumAt g nuH f nuZ u v w xi x y z t := by rfl
 
 @[simp, grind =] theorem isXMomentumOn_iff (Ω : Set (ℝ × ℝ × ℝ × ℝ)) :
     IsXMomentumOn g nuH f nuZ u v w xi Ω ↔
@@ -558,7 +559,7 @@ theorem isYMomentumAt_def (x y z t : ℝ) :
       (partialT v x y z t + u x y z t * partialX v x y z t +
           v x y z t * partialY v x y z t + w x y z t * partialZ v x y z t =
         -g * surfPartialY xi x y t + nuH * horizLaplacian v x y z t +
-          vertDiffusion nuZ v x y z t - f * u x y z t) := rfl
+          vertDiffusion nuZ v x y z t - f * u x y z t) := by rfl
 
 @[simp, grind =] theorem isYMomentumAt_iff (x y z t : ℝ) :
     IsYMomentumAt g nuH f nuZ u v w xi x y z t ↔
@@ -577,7 +578,7 @@ theorem isYMomentumAt_iff_materialDeriv (x y z t : ℝ) :
 
 theorem isYMomentumOn_def (Ω : Set (ℝ × ℝ × ℝ × ℝ)) :
     IsYMomentumOn g nuH f nuZ u v w xi Ω =
-      ∀ x y z t, (x, y, z, t) ∈ Ω → IsYMomentumAt g nuH f nuZ u v w xi x y z t := rfl
+      ∀ x y z t, (x, y, z, t) ∈ Ω → IsYMomentumAt g nuH f nuZ u v w xi x y z t := by rfl
 
 @[simp, grind =] theorem isYMomentumOn_iff (Ω : Set (ℝ × ℝ × ℝ × ℝ)) :
     IsYMomentumOn g nuH f nuZ u v w xi Ω ↔
@@ -587,14 +588,15 @@ end MomentumDefs
 
 theorem isContinuity3DAt_def (u v w : ℝ → ℝ → ℝ → ℝ → ℝ) (x y z t : ℝ) :
     IsContinuity3DAt u v w x y z t =
-      (partialX u x y z t + partialY v x y z t + partialZ w x y z t = 0) := rfl
+      (partialX u x y z t + partialY v x y z t + partialZ w x y z t = 0) := by rfl
 
 @[simp, grind =] theorem isContinuity3DAt_iff (u v w : ℝ → ℝ → ℝ → ℝ → ℝ) (x y z t : ℝ) :
     IsContinuity3DAt u v w x y z t ↔
       partialX u x y z t + partialY v x y z t + partialZ w x y z t = 0 := Iff.rfl
 
 theorem isContinuity3DOn_def (u v w : ℝ → ℝ → ℝ → ℝ → ℝ) (Ω : Set (ℝ × ℝ × ℝ × ℝ)) :
-    IsContinuity3DOn u v w Ω = ∀ x y z t, (x, y, z, t) ∈ Ω → IsContinuity3DAt u v w x y z t := rfl
+    IsContinuity3DOn u v w Ω =
+      ∀ x y z t, (x, y, z, t) ∈ Ω → IsContinuity3DAt u v w x y z t := by rfl
 
 @[simp, grind =] theorem isContinuity3DOn_iff (u v w : ℝ → ℝ → ℝ → ℝ → ℝ)
     (Ω : Set (ℝ × ℝ × ℝ × ℝ)) :
@@ -693,7 +695,7 @@ def IsDepthIntegratedContinuityOn (h : ℝ → ℝ → ℝ) (xi : ℝ → ℝ �
 theorem isBottomKinematicBCAt_def (h : ℝ → ℝ → ℝ) (u v w : ℝ → ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) :
     IsBottomKinematicBCAt h u v w x y t =
       (u x y (-h x y) t * depthPartialX h x y + v x y (-h x y) t * depthPartialY h x y +
-        w x y (-h x y) t = 0) := rfl
+        w x y (-h x y) t = 0) := by rfl
 
 @[simp, grind =] theorem isBottomKinematicBCAt_iff (h : ℝ → ℝ → ℝ) (u v w : ℝ → ℝ → ℝ → ℝ → ℝ)
     (x y t : ℝ) :
@@ -704,7 +706,7 @@ theorem isBottomKinematicBCAt_def (h : ℝ → ℝ → ℝ) (u v w : ℝ → ℝ
 theorem isBottomKinematicBCOn_def (h : ℝ → ℝ → ℝ) (u v w : ℝ → ℝ → ℝ → ℝ → ℝ)
     (S : Set (ℝ × ℝ × ℝ)) :
     IsBottomKinematicBCOn h u v w S =
-      ∀ x y t, (x, y, t) ∈ S → IsBottomKinematicBCAt h u v w x y t := rfl
+      ∀ x y t, (x, y, t) ∈ S → IsBottomKinematicBCAt h u v w x y t := by rfl
 
 @[simp, grind =] theorem isBottomKinematicBCOn_iff (h : ℝ → ℝ → ℝ) (u v w : ℝ → ℝ → ℝ → ℝ → ℝ)
     (S : Set (ℝ × ℝ × ℝ)) :
@@ -720,7 +722,7 @@ theorem isSurfaceKinematicBCAt_def (xi : ℝ → ℝ → ℝ → ℝ) (u v w : �
     (x y t : ℝ) :
     IsSurfaceKinematicBCAt xi u v w x y t =
       (surfPartialT xi x y t + u x y (xi x y t) t * surfPartialX xi x y t +
-        v x y (xi x y t) t * surfPartialY xi x y t = w x y (xi x y t) t) := rfl
+        v x y (xi x y t) t * surfPartialY xi x y t = w x y (xi x y t) t) := by rfl
 
 @[simp, grind =] theorem isSurfaceKinematicBCAt_iff (xi : ℝ → ℝ → ℝ → ℝ)
     (u v w : ℝ → ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) :
@@ -731,7 +733,7 @@ theorem isSurfaceKinematicBCAt_def (xi : ℝ → ℝ → ℝ → ℝ) (u v w : �
 theorem isSurfaceKinematicBCOn_def (xi : ℝ → ℝ → ℝ → ℝ) (u v w : ℝ → ℝ → ℝ → ℝ → ℝ)
     (S : Set (ℝ × ℝ × ℝ)) :
     IsSurfaceKinematicBCOn xi u v w S =
-      ∀ x y t, (x, y, t) ∈ S → IsSurfaceKinematicBCAt xi u v w x y t := rfl
+      ∀ x y t, (x, y, t) ∈ S → IsSurfaceKinematicBCAt xi u v w x y t := by rfl
 
 @[simp, grind =] theorem isSurfaceKinematicBCOn_iff (xi : ℝ → ℝ → ℝ → ℝ)
     (u v w : ℝ → ℝ → ℝ → ℝ → ℝ) (S : Set (ℝ × ℝ × ℝ)) :
@@ -740,11 +742,11 @@ theorem isSurfaceKinematicBCOn_def (xi : ℝ → ℝ → ℝ → ℝ) (u v w : �
 
 theorem depthIntegratedU_def (h : ℝ → ℝ → ℝ) (xi : ℝ → ℝ → ℝ → ℝ)
     (u : ℝ → ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) :
-    depthIntegratedU h xi u x y t = ∫ z in -h x y..xi x y t, u x y z t := rfl
+    depthIntegratedU h xi u x y t = ∫ z in -h x y..xi x y t, u x y z t := by rfl
 
 theorem depthIntegratedV_def (h : ℝ → ℝ → ℝ) (xi : ℝ → ℝ → ℝ → ℝ)
     (v : ℝ → ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) :
-    depthIntegratedV h xi v x y t = ∫ z in -h x y..xi x y t, v x y z t := rfl
+    depthIntegratedV h xi v x y t = ∫ z in -h x y..xi x y t, v x y z t := by rfl
 
 /-- Evaluation of `depthIntegratedU` on a depth-independent horizontal velocity field. -/
 @[simp] theorem depthIntegratedU_of_indep_z (h : ℝ → ℝ → ℝ) (xi g : ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) :
@@ -772,7 +774,7 @@ theorem isDepthIntegratedContinuityAt_def (h : ℝ → ℝ → ℝ) (xi : ℝ �
     (u v : ℝ → ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) :
     IsDepthIntegratedContinuityAt h xi u v x y t =
       (surfPartialT xi x y t + surfPartialX (depthIntegratedU h xi u) x y t +
-        surfPartialY (depthIntegratedV h xi v) x y t = 0) := rfl
+        surfPartialY (depthIntegratedV h xi v) x y t = 0) := by rfl
 
 @[simp, grind =] theorem isDepthIntegratedContinuityAt_iff (h : ℝ → ℝ → ℝ) (xi : ℝ → ℝ → ℝ → ℝ)
     (u v : ℝ → ℝ → ℝ → ℝ → ℝ) (x y t : ℝ) :
@@ -783,7 +785,7 @@ theorem isDepthIntegratedContinuityAt_def (h : ℝ → ℝ → ℝ) (xi : ℝ �
 theorem isDepthIntegratedContinuityOn_def (h : ℝ → ℝ → ℝ) (xi : ℝ → ℝ → ℝ → ℝ)
     (u v : ℝ → ℝ → ℝ → ℝ → ℝ) (S : Set (ℝ × ℝ × ℝ)) :
     IsDepthIntegratedContinuityOn h xi u v S =
-      ∀ x y t, (x, y, t) ∈ S → IsDepthIntegratedContinuityAt h xi u v x y t := rfl
+      ∀ x y t, (x, y, t) ∈ S → IsDepthIntegratedContinuityAt h xi u v x y t := by rfl
 
 @[simp, grind =] theorem isDepthIntegratedContinuityOn_iff (h : ℝ → ℝ → ℝ) (xi : ℝ → ℝ → ℝ → ℝ)
     (u v : ℝ → ℝ → ℝ → ℝ → ℝ) (S : Set (ℝ × ℝ × ℝ)) :
@@ -1087,7 +1089,7 @@ variable (nu : ℝ) (h : ℝ → ℝ → ℝ) (xi tauWx tauWy tauBx tauBy : ℝ 
 theorem isSurfaceDynamicBCAt_def (x y t : ℝ) :
     IsSurfaceDynamicBCAt nu xi tauWx tauWy u v x y t =
       (nu * partialZ u x y (xi x y t) t = tauWx x y t ∧
-        nu * partialZ v x y (xi x y t) t = tauWy x y t) := rfl
+        nu * partialZ v x y (xi x y t) t = tauWy x y t) := by rfl
 
 @[simp, grind =] theorem isSurfaceDynamicBCAt_iff (x y t : ℝ) :
     IsSurfaceDynamicBCAt nu xi tauWx tauWy u v x y t ↔
@@ -1096,7 +1098,7 @@ theorem isSurfaceDynamicBCAt_def (x y t : ℝ) :
 
 theorem isSurfaceDynamicBCOn_def (S : Set (ℝ × ℝ × ℝ)) :
     IsSurfaceDynamicBCOn nu xi tauWx tauWy u v S =
-      ∀ x y t, (x, y, t) ∈ S → IsSurfaceDynamicBCAt nu xi tauWx tauWy u v x y t := rfl
+      ∀ x y t, (x, y, t) ∈ S → IsSurfaceDynamicBCAt nu xi tauWx tauWy u v x y t := by rfl
 
 @[simp, grind =] theorem isSurfaceDynamicBCOn_iff (S : Set (ℝ × ℝ × ℝ)) :
     IsSurfaceDynamicBCOn nu xi tauWx tauWy u v S ↔
@@ -1105,7 +1107,7 @@ theorem isSurfaceDynamicBCOn_def (S : Set (ℝ × ℝ × ℝ)) :
 theorem isBottomDynamicBCAt_def (x y t : ℝ) :
     IsBottomDynamicBCAt nu h tauBx tauBy u v x y t =
       (nu * partialZ u x y (-h x y) t = tauBx x y t ∧
-        nu * partialZ v x y (-h x y) t = tauBy x y t) := rfl
+        nu * partialZ v x y (-h x y) t = tauBy x y t) := by rfl
 
 @[simp, grind =] theorem isBottomDynamicBCAt_iff (x y t : ℝ) :
     IsBottomDynamicBCAt nu h tauBx tauBy u v x y t ↔
@@ -1114,7 +1116,7 @@ theorem isBottomDynamicBCAt_def (x y t : ℝ) :
 
 theorem isBottomDynamicBCOn_def (S : Set (ℝ × ℝ × ℝ)) :
     IsBottomDynamicBCOn nu h tauBx tauBy u v S =
-      ∀ x y t, (x, y, t) ∈ S → IsBottomDynamicBCAt nu h tauBx tauBy u v x y t := rfl
+      ∀ x y t, (x, y, t) ∈ S → IsBottomDynamicBCAt nu h tauBx tauBy u v x y t := by rfl
 
 @[simp, grind =] theorem isBottomDynamicBCOn_iff (S : Set (ℝ × ℝ × ℝ)) :
     IsBottomDynamicBCOn nu h tauBx tauBy u v S ↔
@@ -1155,16 +1157,16 @@ theorem integral_vertDiffusion_const_eq_shear_sub {nu : ℝ} {h : ℝ → ℝ �
   · simp only [vertDiffusion_const, intervalIntegral.integral_const_mul, hftc_v]; linarith
 
 theorem chezyBedShearX_def (g C u v : ℝ) :
-    chezyBedShearX g C u v = g * √(u ^ 2 + v ^ 2) / C ^ 2 * u := rfl
+    chezyBedShearX g C u v = g * √(u ^ 2 + v ^ 2) / C ^ 2 * u := by rfl
 
 @[simp, grind =] theorem chezyBedShearX_apply (g C u v : ℝ) :
-    chezyBedShearX g C u v = g * √(u ^ 2 + v ^ 2) / C ^ 2 * u := rfl
+    chezyBedShearX g C u v = g * √(u ^ 2 + v ^ 2) / C ^ 2 * u := by rfl
 
 theorem chezyBedShearY_def (g C u v : ℝ) :
-    chezyBedShearY g C u v = g * √(u ^ 2 + v ^ 2) / C ^ 2 * v := rfl
+    chezyBedShearY g C u v = g * √(u ^ 2 + v ^ 2) / C ^ 2 * v := by rfl
 
 @[simp, grind =] theorem chezyBedShearY_apply (g C u v : ℝ) :
-    chezyBedShearY g C u v = g * √(u ^ 2 + v ^ 2) / C ^ 2 * v := rfl
+    chezyBedShearY g C u v = g * √(u ^ 2 + v ^ 2) / C ^ 2 * v := by rfl
 
 /-- Exact algebraic formula for the quadratic Chezy bed frictional power dissipation
 $u \tau_{bx} + v \tau_{by} = \frac{g (u^2 + v^2)^{3/2}}{C^2}$. -/
@@ -1227,24 +1229,24 @@ end DynamicBoundaryAndChezyFriction
 section NonVacuityWitnesses
 
 /-- Sloping positive-depth bathymetry $h(x, y) = 4 + y$ ($h \in [3, 5] > 0$ on $[-1, 1]^2$). -/
-def slopingBathymetry (_ y : ℝ) : ℝ := 4 + y
+@[expose] def slopingBathymetry (_ y : ℝ) : ℝ := 4 + y
 
 /-- Elevated free-surface field $\xi(x, y, t) = 1$, strictly above $-h(x, y)$ on $[-1, 1]^2$. -/
-def slopingFreeSurface (_ _ _ : ℝ) : ℝ := 1
+@[expose] def slopingFreeSurface (_ _ _ : ℝ) : ℝ := 1
 
 /-- Unsteady, horizontally and vertically sheared along-isobath $x$-velocity field
 $u(x, y, z, t) = \left(17 + \frac{4 g}{\nu_z C^2}\right) + y^2 +
 \left(\frac{g}{\nu_z C^2} + 8\right) z + z^2 + (2 \nu_h + 2 \nu_z) t$. -/
-noncomputable def shearedUnsteadyU (g nuH nuZ C : ℝ) (_ y z t : ℝ) : ℝ :=
+@[expose] noncomputable def shearedUnsteadyU (g nuH nuZ C : ℝ) (_ y z t : ℝ) : ℝ :=
   (1 + 4 * (g / (nuZ * C ^ 2) + 8) - 16) + y ^ 2 +
     (g / (nuZ * C ^ 2) + 8) * z + z ^ 2 + (2 * nuH + 2 * nuZ) * t
 
 /-- Prescribed $x$-wind stress $\tau_{wx} = \nu_z (\frac{g}{\nu_z C^2} + 10)$ at $z = \xi = 1$. -/
-noncomputable def shearedWindStressX (g nuZ C : ℝ) (_ _ _ : ℝ) : ℝ :=
+@[expose] noncomputable def shearedWindStressX (g nuZ C : ℝ) (_ _ _ : ℝ) : ℝ :=
   nuZ * (g / (nuZ * C ^ 2) + 10)
 
 /-- Bed shear stress $\tau_{bx}(x, y, t) = \nu_z (\frac{g}{\nu_z C^2} - 2 y)$ at $z = -(4 + y)$. -/
-noncomputable def shearedBedStressX (g nuZ C : ℝ) (_ y _ : ℝ) : ℝ :=
+@[expose] noncomputable def shearedBedStressX (g nuZ C : ℝ) (_ y _ : ℝ) : ℝ :=
   nuZ * (g / (nuZ * C ^ 2) - 2 * y)
 
 private lemma partialXX_of_indep_x (f : ℝ → ℝ → ℝ → ℝ) (x y z t : ℝ) :
@@ -1398,7 +1400,7 @@ theorem isDepthIntegratedContinuityAt_shearedUnsteady {g nuH nuZ C : ℝ}
 
 /-- Steady wind-driven Couette velocity field
 $u(x, y, z, t) = u_b + \frac{g u_b^2}{\nu_z C^2} (z + H_0)$ over still-water depth $H_0$. -/
-noncomputable def couetteVelocityU (g nuZ C H₀ ub : ℝ) (_ _ z _ : ℝ) : ℝ :=
+@[expose] noncomputable def couetteVelocityU (g nuZ C H₀ ub : ℝ) (_ _ z _ : ℝ) : ℝ :=
   ub + g * ub ^ 2 / (nuZ * C ^ 2) * (z + H₀)
 
 /-- Global non-vacuity of the full nine-equation system (including global nonlinear Chezy bed

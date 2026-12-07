@@ -39,7 +39,7 @@ This module formalizes in Lean with standard axioms Theorem 3.7 (`Theorem_LDP`) 
 
 ## Source correspondence
 
-Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v1`):
+Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v2`):
 * `\label{Theorem_LDP}`,
   `\label{eq_Probability_lower_bound}`: `theorem_ldp_upper`, `theorem_ldp_lower`, `theorem_ldp`.
 * `\label{Corollary_limit_shape}`: `corollary_limit_shape_mallows`,

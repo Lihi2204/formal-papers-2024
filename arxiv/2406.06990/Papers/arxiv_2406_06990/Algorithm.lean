@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Amin Zarrabian, Parastoo Sadeghi,
-   "Privacy-Utility Tradeoff Based on $\alpha$-lift", arXiv:2406.06990 (v1),
+   "Privacy-Utility Tradeoff Based on $\alpha$-lift", arXiv:2406.06990 (v2),
    https://arxiv.org/abs/2406.06990. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Heuristic Multi-Grid Algorithm 1 for $(\varepsilon, \alpha)$-Lift Privacy-Utility Tradeoff
 
 Formalizes Algorithm 1 (Section 3.1, lines 332–389) of Zarrabian and
-Sadeghi (*Privacy-Utility Tradeoff Based on $\alpha$-lift*, `arXiv:2406.06990v1`):
+Sadeghi (*Privacy-Utility Tradeoff Based on $\alpha$-lift*, `arXiv:2406.06990v2`):
 
 1. **Grid discretization and extreme-point pool (`V2.tex`, lines 339–354)**: interpolated budget
    grids $\mathcal{B}'_k$ (`alg1EpsGrid`), max-lift extreme-point finsets `maxLiftExtremeFinset`,

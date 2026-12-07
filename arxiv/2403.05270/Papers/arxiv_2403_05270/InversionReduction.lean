@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rom Pinchasi, "A Note on Lenses in
-   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270,
-   https://arxiv.org/abs/2403.05270, DOI: https://doi.org/10.37236/12054. Original paper
+   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270v1,
+   https://arxiv.org/abs/2403.05270v1, DOI: https://doi.org/10.37236/12054. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Geometry.Euclidean.Inversion.Basic
 
 Formalizes the second without-loss-of-generality reduction in Section 1 of Rom Pinchasi,
 *"A note on lenses in arrangements of pairwise intersecting circles in the plane"*
-(`arXiv:2403.05270`, lines 238–255, Figure `\ref{fig:pencil}`):
+(`arXiv:2403.05270v1`, lines 238–255, Figure 3):
 
 Applying a unit circle inversion `EuclideanGeometry.inversion O 1` centered at a generic point `O`
 outside all closed discs of `F` and avoiding finitely many lines through pairs of centers and
@@ -41,8 +41,7 @@ vertex collinear with an edge of `circleGraph` lies strictly between its endpoin
 
 ## Source correspondence
 
-* `lenses_int_circles.tex` (Section 1, lines 238–255,
-  Figure `\ref{fig:pencil}`).
+* `lenses_int_circles.tex` (Section 1, lines 238–255, Figure 3).
 
 ## Formalization notes
 

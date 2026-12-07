@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2410.01863"
     source_category: "arxiv"
     arxiv: "2410.01863"
+    arxiv_version: "v1"
     doi: "10.1007/978-3-031-43587-4_1"
     venue: "In: Fernau, H., Jansen, K. (eds) Fundamentals of Computation Theory. FCT 2023. Lecture Notes in Computer Science, vol 14292. Springer"
 

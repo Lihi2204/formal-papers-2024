@@ -59,11 +59,10 @@ rounding framework of Section 2 of Halbig, Oertel, and Weninger (`arXiv:2410.221
 Formalizes `section_introduction.tex` and
 `section_roundingrules.tex` (`arXiv:2410.22147v1`):
 
-- `\label{eq:MIP}` (`section_introduction.tex:8-11`): `MixedIntegerProblem`,
+- Eq. (1) (`section_introduction.tex:8-11`): `MixedIntegerProblem`,
   `MixedIntegerProblem.feasibleSet`, `MixedIntegerProblem.objective`,
   `MixedIntegerProblem.IsOptimal`.
-- `\label{sect:lattices}`,
-  `\label{Ineq:LatticeApproach2}` (`section_roundingrules.tex:6-49`): `nonnegPolyhedron`,
+- Section 2, Eqs. (2)–(4) (`section_roundingrules.tex:6-49`): `nonnegPolyhedron`,
   `basisLattice`, `basisSumLattice`, `dualLattice`,
   `openSplitBand_disjoint_of_mem_dualLattice`, `exists_pos_smul_mem_dualLattice_basisSumLattice`,
   `lattice_strict_gt_iff_rounded_ge`, `extremePoints_nonnegPolyhedron_subset_basisSumLattice`,
@@ -71,10 +70,10 @@ Formalizes `section_introduction.tex` and
   `basisSumLattice_subset_scaledIntPoints`, `dualLattice_anti`,
   `dualLattice_scaledIntSubgroup_le_dualLattice_basisSumLattice`,
   `mem_dualLattice_scaledIntSubgroup_iff`, `delta_smul_mem_dualLattice_scaledIntPoints`.
-- `\label{Definition:DeltaRegular:minimal}` (`section_roundingrules.tex:51-54`):
+- Definition 2.1 (`section_roundingrules.tex:51-54`):
   `IsMinimalDeltaRegular` (via `Matrix.IsMinimalDeltaRegular`),
   `isDeltaRegular_mul_of_pos`.
-- `\label{fig:example-rounding}` (`section_roundingrules.tex:56-122`): `fig1Matrix`, `fig1Rhs`,
+- Figure 1 (`section_roundingrules.tex:56-122`): `fig1Matrix`, `fig1Rhs`,
   `isMinimalDeltaRegular_fig1`, `fig1Vertices_subset_scaledIntPoints`,
   `fig1_strict_ineq_iff_rounded`.
 
@@ -116,7 +115,6 @@ lemma nonnegPolyhedron_def {m n : Type*} [Fintype n] (A : Matrix m n ℤ) (b : m
       {x | (∀ i, (b i : ℝ) ≤ ((A.map (Int.cast : ℤ → ℝ)) *ᵥ x) i) ∧ ∀ j, 0 ≤ x j} := by
   rfl
 
-@[simp]
 lemma mem_nonnegPolyhedron_iff {m n : Type*} [Fintype n] {A : Matrix m n ℤ} {b : m → ℤ}
     {x : n → ℝ} :
     x ∈ nonnegPolyhedron A b ↔
@@ -130,14 +128,12 @@ def MixedIntegerProblem.objective {n ℓ m : Type*} [Fintype n] [Fintype ℓ]
 
 lemma MixedIntegerProblem.objective_def {n ℓ m : Type*} [Fintype n] [Fintype ℓ]
     (P : MixedIntegerProblem n ℓ m) (xy : (n → ℝ) × (ℓ → ℝ)) :
-    P.objective xy = (fun j ↦ (P.c j : ℝ)) ⬝ᵥ xy.1 + (fun j ↦ (P.d j : ℝ)) ⬝ᵥ xy.2 := by
-  rfl
+    P.objective xy = (fun j ↦ (P.c j : ℝ)) ⬝ᵥ xy.1 + (fun j ↦ (P.d j : ℝ)) ⬝ᵥ xy.2 := by rfl
 
 @[simp]
 lemma MixedIntegerProblem.objective_mk {n ℓ m : Type*} [Fintype n] [Fintype ℓ]
     (P : MixedIntegerProblem n ℓ m) (x : n → ℝ) (y : ℓ → ℝ) :
-    P.objective (x, y) = (fun j ↦ (P.c j : ℝ)) ⬝ᵥ x + (fun j ↦ (P.d j : ℝ)) ⬝ᵥ y := by
-  rfl
+    P.objective (x, y) = (fun j ↦ (P.c j : ℝ)) ⬝ᵥ x + (fun j ↦ (P.d j : ℝ)) ⬝ᵥ y := by rfl
 
 /-- LP relaxation feasible region `{(x, y) ∈ ℝ^n × ℝ^ℓ | A x + B y ≥ g, x ≥ 0, y ≥ 0}` of
 `(eq:MIP)`. -/
@@ -152,10 +148,8 @@ lemma MixedIntegerProblem.lpRelaxation_def {n ℓ m : Type*} [Fintype n] [Fintyp
     P.lpRelaxation =
       {xy | (∀ i, (P.g i : ℝ) ≤
           ((P.A.map (Int.cast : ℤ → ℝ)) *ᵥ xy.1) i + ((P.B.map (Int.cast : ℤ → ℝ)) *ᵥ xy.2) i) ∧
-        (∀ j, 0 ≤ xy.1 j) ∧ ∀ j, 0 ≤ xy.2 j} := by
-  rfl
+        (∀ j, 0 ≤ xy.1 j) ∧ ∀ j, 0 ≤ xy.2 j} := by rfl
 
-@[simp]
 lemma MixedIntegerProblem.mem_lpRelaxation_iff {n ℓ m : Type*} [Fintype n] [Fintype ℓ]
     {P : MixedIntegerProblem n ℓ m} {xy : (n → ℝ) × (ℓ → ℝ)} :
     xy ∈ P.lpRelaxation ↔
@@ -172,10 +166,8 @@ def MixedIntegerProblem.feasibleSet {n ℓ m : Type*} [Fintype n] [Fintype ℓ]
 
 lemma MixedIntegerProblem.feasibleSet_def {n ℓ m : Type*} [Fintype n] [Fintype ℓ]
     (P : MixedIntegerProblem n ℓ m) :
-    P.feasibleSet = {xy ∈ P.lpRelaxation | xy.2 ∈ intPoints ℓ} := by
-  rfl
+    P.feasibleSet = {xy ∈ P.lpRelaxation | xy.2 ∈ intPoints ℓ} := by rfl
 
-@[simp]
 lemma MixedIntegerProblem.mem_feasibleSet_iff {n ℓ m : Type*} [Fintype n] [Fintype ℓ]
     {P : MixedIntegerProblem n ℓ m} {xy : (n → ℝ) × (ℓ → ℝ)} :
     xy ∈ P.feasibleSet ↔ xy ∈ P.lpRelaxation ∧ xy.2 ∈ intPoints ℓ :=

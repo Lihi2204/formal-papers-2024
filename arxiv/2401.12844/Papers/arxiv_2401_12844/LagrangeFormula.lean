@@ -11,10 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2401_12844.Defs
 public import PaperLib.Probability.BranchingProcess.MultitypeProgeny
 public import PaperLib.Combinatorics.Analytic.MultivariateLagrangeInversion
 
+import Papers.arxiv_2401_12844.Defs
 import Papers.arxiv_2401_12844.GeneratingPDEConverse
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -36,19 +36,24 @@ $\mathbb{P}_t(\mathbf{T}^{(i)} = \mathbf{n})$ via Good's multivariate Lagrange i
   `Papers.«arxiv-2401.12844».coagBranchingGF`: offspring distributions, total progeny
   probabilities, probability generating functions, and the candidate PDE solution
   $u_i(t, \mathbf{x}) = p_i G_{\mathbf{T}^{(i)}}(e^{-x_1}, \ldots, e^{-x_m})$.
-* `Papers.«arxiv-2401.12844».coagOffspringSeries`, `Papers.«arxiv-2401.12844».coagProgenySeries`,
-  `Papers.«arxiv-2401.12844».coagProgenySeries_eq_multivariateLagrange`,
-  `Papers.«arxiv-2401.12844».coagProgenyPGF_eq_mul_prod_of_summable`: formal multivariate
-  generating series, identification with `MvPowerSeries.multivariateLagrange`, and Good's
-  functional equation whenever the progeny generating series converges at $\mathbf{s} \ge 0$.
-* `Papers.«arxiv-2401.12844».coagProgenyProb_eq_coeff_lagrange`: Lemma 3.2 expressing
-  $\mathbb{P}_t(\mathbf{T}^{(i)} = \mathbf{n})$ via Good's multivariate Lagrange inversion.
+* `Papers.arxiv_2401_12844.multitypeOffspringSeries`,
+  `Papers.arxiv_2401_12844.multitypeProgenySeries`,
+  `Papers.arxiv_2401_12844.multitypeProgenySeries_eq_multivariateLagrange`,
+  `Papers.arxiv_2401_12844.multitypeProgenyProb_eq_coeff_lagrange`,
+  `Papers.arxiv_2401_12844.coagOffspringSeries`, `Papers.arxiv_2401_12844.coagProgenySeries`,
+  `Papers.arxiv_2401_12844.coagProgenySeries_eq_multivariateLagrange`,
+  `Papers.arxiv_2401_12844.coagProgenyPGF_eq_mul_prod_of_summable`: formal multivariate
+  generating series, identification with `MvPowerSeries.multivariateLagrange`, Good's
+  functional equation whenever the progeny generating series converges at $\mathbf{s} \ge 0$, and
+  Lemma 3.2 expressing $\mathbb{P}(\mathbf{T}^{(i)} = \mathbf{n})$ via Good's multivariate
+  Lagrange inversion for general multitype branching processes and the coagulation Poisson case.
+* `Papers.arxiv_2401_12844.coagProgenyProb_eq_coeff_lagrange`: Poisson specialization of Lemma 3.2.
 
 ## Source correspondence
 
 Corresponds to `multicomponent_smoluchowski_through_pde.tex`
-(`arXiv:2401.12844v1`), Section 2 (eq. (2.7)), Section 3.3 (`\eqref{eq:implicit_system}`), and
-Section 3.4 (`\label{lem:lagrange_inversion_cor}`).
+(`arXiv:2401.12844v1`), Section 2 (eq. (2.7)), Section 3.3 (Eq. (3.19)), and
+Section 3.4 (Lemma 3.2).
 -/
 
 public section
@@ -136,10 +141,9 @@ theorem coagProgenyProb_le_one {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : F
     coagProgenyProb A p t i n ≤ 1 :=
   measureReal_le_one
 
-theorem coagProgenyProb_zero {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : Fin m → ℝ)
-    (t : ℝ) (i : Fin m) :
-    coagProgenyProb A p t i 0 = 0 := by
-  rw [coagProgenyProb_def, multitypeProgenyProb_def]
+theorem multitypeProgenyProb_zero {m : ℕ} (offspring : Fin m → PMF (Fin m → ℕ)) (i : Fin m) :
+    multitypeProgenyProb offspring i 0 = 0 := by
+  rw [multitypeProgenyProb_def]
   have hempty : {ω : MultitypeProgenySample (Fin m) |
       IsMultitypeExtinct i ω ∧ multitypeFiniteProgeny i ω = 0} = ∅ := by
     ext ω
@@ -149,8 +153,7 @@ theorem coagProgenyProb_zero {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : Fin
       (hasSum_of_isLUB _ isLUB_iSup).summable
     have hge : (multitypeGenVec i 0 ω i : ℕ∞) ≤ multitypeTotalProgeny i ω i :=
       hsum.le_tsum 0 (fun _ _ ↦ bot_le)
-    have hz0 : multitypeGenVec i 0 ω i = 1 := by
-      simp
+    have hz0 : multitypeGenVec i 0 ω i = 1 := by simp
     have h0i := congrFun h0 i
     simp only [multitypeFiniteProgeny_apply, Pi.zero_apply,
       ENat.toNat_eq_zero] at h0i
@@ -162,8 +165,12 @@ theorem coagProgenyProb_zero {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : Fin
       exact lt_irrefl ⊤ hlt
   simp [hempty]
 
-/-- Total progeny probability generating function $G_{\mathbf{T}^{(i)}}(\mathbf{s})$ at time $t$.
--/
+theorem coagProgenyProb_zero {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : Fin m → ℝ)
+    (t : ℝ) (i : Fin m) :
+    coagProgenyProb A p t i 0 = 0 :=
+  multitypeProgenyProb_zero (coagOffspringPMF A p t) i
+
+/-- Total progeny probability generating function $G_{\mathbf{T}^{(i)}}(\mathbf{s})$ at time $t$. -/
 def coagProgenyPGF {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : Fin m → ℝ)
     (t : ℝ) (i : Fin m) (s : Fin m → ℝ) : ℝ :=
   multitypeProgenyPGF (coagOffspringPMF A p t) i s
@@ -194,7 +201,6 @@ theorem coagBranchingGF_def {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : Fin 
     (t : ℝ) (x : Fin m → ℝ) (i : Fin m) :
     coagBranchingGF A p t x i = p i * coagProgenyPGF A p t i (fun j ↦ Real.exp (-x j)) := (rfl)
 
-@[simp]
 theorem coagBranchingGF_apply {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : Fin m → ℝ)
     (t : ℝ) (x : Fin m → ℝ) (i : Fin m) :
     coagBranchingGF A p t x i = p i * coagProgenyPGF A p t i (fun j ↦ Real.exp (-x j)) := (rfl)
@@ -205,17 +211,60 @@ end BranchingSetup
 
 section LagrangeBridge
 
+/-- Formal multivariate offspring generating series for an arbitrary multitype branching process
+$\Phi_k(X) = \sum_{\alpha \in \mathbb{N}_0^m} \mathbb{P}(\mathbf{X}_k = \alpha) X^\alpha$. -/
+def multitypeOffspringSeries {m : ℕ} (offspring : Fin m → PMF (Fin m → ℕ))
+    (k : Fin m) : MvPowerSeries (Fin m) ℝ :=
+  fun α : Fin m →₀ ℕ ↦ ((offspring k) (fun j ↦ α j)).toReal
+
+theorem multitypeOffspringSeries_def {m : ℕ} (offspring : Fin m → PMF (Fin m → ℕ))
+    (k : Fin m) :
+    multitypeOffspringSeries offspring k =
+      (fun α : Fin m →₀ ℕ ↦ ((offspring k) (fun j ↦ α j)).toReal) := (rfl)
+
+/-- Formal multivariate total-progeny generating series for an arbitrary multitype branching
+process $G_k(X) = \sum_{\alpha \in \mathbb{N}_0^m} \mathbb{P}(\mathbf{T}^{(k)} = \alpha)
+X^\alpha$. -/
+def multitypeProgenySeries {m : ℕ} (offspring : Fin m → PMF (Fin m → ℕ))
+    (k : Fin m) : MvPowerSeries (Fin m) ℝ :=
+  fun α : Fin m →₀ ℕ ↦ multitypeProgenyProb offspring k (fun j ↦ α j)
+
+theorem coeff_multitypeOffspringSeries {m : ℕ} (offspring : Fin m → PMF (Fin m → ℕ))
+    (k : Fin m) (α : Fin m →₀ ℕ) :
+    MvPowerSeries.coeff α (multitypeOffspringSeries offspring k) =
+      ((offspring k) (fun j ↦ α j)).toReal := (rfl)
+
+theorem coeff_multitypeProgenySeries {m : ℕ} (offspring : Fin m → PMF (Fin m → ℕ))
+    (k : Fin m) (α : Fin m →₀ ℕ) :
+    MvPowerSeries.coeff α (multitypeProgenySeries offspring k) =
+      multitypeProgenyProb offspring k (fun j ↦ α j) := (rfl)
+
+theorem coeff_multitypeOffspringSeries_nonneg {m : ℕ} (offspring : Fin m → PMF (Fin m → ℕ))
+    (k : Fin m) (α : Fin m →₀ ℕ) :
+    0 ≤ MvPowerSeries.coeff α (multitypeOffspringSeries offspring k) := by
+  rw [coeff_multitypeOffspringSeries]
+  positivity
+
+theorem coeff_multitypeProgenySeries_nonneg {m : ℕ} (offspring : Fin m → PMF (Fin m → ℕ))
+    (k : Fin m) (α : Fin m →₀ ℕ) :
+    0 ≤ MvPowerSeries.coeff α (multitypeProgenySeries offspring k) :=
+  measureReal_nonneg
+
 /-- Formal multivariate offspring generating series $\Phi_k(X) = \sum_{\alpha \in \mathbb{N}_0^m}
 \mathbb{P}_t(\mathbf{X}_k = \alpha) X^\alpha$. -/
 def coagOffspringSeries {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : Fin m → ℝ)
     (t : ℝ) (k : Fin m) : MvPowerSeries (Fin m) ℝ :=
-  fun α : Fin m →₀ ℕ ↦ ((coagOffspringPMF A p t k) (fun j ↦ α j)).toReal
+  multitypeOffspringSeries (coagOffspringPMF A p t) k
+
+theorem coagOffspringSeries_def {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : Fin m → ℝ)
+    (t : ℝ) (k : Fin m) :
+    coagOffspringSeries A p t k = multitypeOffspringSeries (coagOffspringPMF A p t) k := (rfl)
 
 /-- Formal multivariate total-progeny generating series $G_k(X) = \sum_{\alpha \in \mathbb{N}_0^m}
 \mathbb{P}_t(\mathbf{T}^{(k)} = \alpha) X^\alpha$. -/
 def coagProgenySeries {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : Fin m → ℝ)
     (t : ℝ) (k : Fin m) : MvPowerSeries (Fin m) ℝ :=
-  fun α : Fin m →₀ ℕ ↦ coagProgenyProb A p t k (fun j ↦ α j)
+  multitypeProgenySeries (coagOffspringPMF A p t) k
 
 theorem coeff_coagOffspringSeries {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ)
     (p : Fin m → ℝ) (t : ℝ) (k : Fin m) (α : Fin m →₀ ℕ) :
@@ -239,9 +288,8 @@ theorem isUnit_constantCoeff_coagOffspringSeries {m : ℕ} {A : Matrix (Fin m) (
 
 theorem coeff_coagOffspringSeries_nonneg {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ)
     (p : Fin m → ℝ) (t : ℝ) (k : Fin m) (α : Fin m →₀ ℕ) :
-    0 ≤ MvPowerSeries.coeff α (coagOffspringSeries A p t k) := by
-  rw [coeff_coagOffspringSeries]
-  positivity
+    0 ≤ MvPowerSeries.coeff α (coagOffspringSeries A p t k) :=
+  coeff_multitypeOffspringSeries_nonneg _ k α
 
 theorem coeff_coagProgenySeries_nonneg {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ)
     (p : Fin m → ℝ) (t : ℝ) (k : Fin m) (α : Fin m →₀ ℕ) :
@@ -436,20 +484,23 @@ theorem eq_of_nonneg_coeff_eval_eq_on_Icc {m : ℕ} {P Q : MvPowerSeries (Fin m)
   rw [e.apply_symm_apply] at h0
   exact sub_eq_zero.mp h0
 
-/-- Identity `coagProgenySeries = MvPowerSeries.multivariateLagrange coagOffspringSeries`
-connecting the multitype branching process to formal multivariate Lagrange inversion. -/
-theorem coagProgenySeries_eq_multivariateLagrange {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ)
-    (p : Fin m → ℝ) (t : ℝ) :
-    coagProgenySeries A p t = MvPowerSeries.multivariateLagrange (coagOffspringSeries A p t) := by
-  let F := coagOffspringSeries A p t
-  let G := coagProgenySeries A p t
+/-- Identity `multitypeProgenySeries = MvPowerSeries.multivariateLagrange multitypeOffspringSeries`
+connecting an arbitrary multitype branching process to formal multivariate Lagrange inversion. -/
+theorem multitypeProgenySeries_eq_multivariateLagrange {m : ℕ}
+    (offspring : Fin m → PMF (Fin m → ℕ)) :
+    multitypeProgenySeries offspring =
+      MvPowerSeries.multivariateLagrange (multitypeOffspringSeries offspring) := by
+  let F := multitypeOffspringSeries offspring
+  let G := multitypeProgenySeries offspring
   have hG0 : ∀ k : Fin m, MvPowerSeries.constantCoeff (G k) = 0 := fun k ↦ by
-    change coagProgenyProb A p t k 0 = 0
-    exact coagProgenyProb_zero A p t k
+    change multitypeProgenyProb offspring k 0 = 0
+    exact multitypeProgenyProb_zero offspring k
   refine (MvPowerSeries.eq_multivariateLagrange_iff F (w := G)).mpr ⟨hG0, fun k ↦ ?_⟩
   let Rhs : MvPowerSeries (Fin m) ℝ := MvPowerSeries.X k * (F k).subst G
-  have hF_nn : ∀ j α, 0 ≤ MvPowerSeries.coeff α (F j) := coeff_coagOffspringSeries_nonneg A p t
-  have hG_nn : ∀ j α, 0 ≤ MvPowerSeries.coeff α (G j) := coeff_coagProgenySeries_nonneg A p t
+  have hF_nn : ∀ j α, 0 ≤ MvPowerSeries.coeff α (F j) :=
+    coeff_multitypeOffspringSeries_nonneg offspring
+  have hG_nn : ∀ j α, 0 ≤ MvPowerSeries.coeff α (G j) :=
+    coeff_multitypeProgenySeries_nonneg offspring
   have hRhs_nn : ∀ α, 0 ≤ MvPowerSeries.coeff α Rhs := by
     intro α
     dsimp only [Rhs]
@@ -462,44 +513,43 @@ theorem coagProgenySeries_eq_multivariateLagrange {m : ℕ} (A : Matrix (Fin m) 
   have hF_sum : ∀ j : Fin m, Summable (fun α : Fin m →₀ ℕ ↦ MvPowerSeries.coeff α (F j)) := by
     intro j
     rw [← e.summable_iff]
-    exact (ENNReal.summable_toReal (PMF.tsum_coe_ne_top (coagOffspringPMF A p t j))).congr
-      fun _ ↦ rfl
+    exact (ENNReal.summable_toReal (PMF.tsum_coe_ne_top (offspring j))).congr fun _ ↦ rfl
   have hG_sum : ∀ j : Fin m, Summable (fun α : Fin m →₀ ℕ ↦ MvPowerSeries.coeff α (G j)) := by
     intro j
     rw [← e.summable_iff]
-    refine (summable_multitypeProgenyPGF (coagOffspringPMF A p t) j
+    refine (summable_multitypeProgenyPGF offspring j
       (s := fun _ ↦ (1 : ℝ)) (fun _ ↦ by norm_num)).congr ?_
     intro n
     simp only [one_pow, Finset.prod_const_one, mul_one]
-    exact (coagProgenyProb_def A p t j n).symm
+    rfl
   have hRhs_eval : ∀ s : Fin m → ℝ, (∀ j : Fin m, s j ∈ Set.Icc (0 : ℝ) 1) →
       Summable (fun α : Fin m →₀ ℕ ↦ MvPowerSeries.coeff α Rhs * ∏ j : Fin m, s j ^ α j) ∧
       (∑' α : Fin m →₀ ℕ, MvPowerSeries.coeff α Rhs * ∏ j : Fin m, s j ^ α j) =
-        s k * multitypeOffspringPGF (coagOffspringPMF A p t) k
-          (fun j ↦ coagProgenyPGF A p t j s) := by
+        s k * multitypeOffspringPGF offspring k
+          (fun j ↦ multitypeProgenyPGF offspring j s) := by
     intro s hs
-    have hG_pg_nn : ∀ j : Fin m, 0 ≤ coagProgenyPGF A p t j s := fun j ↦
-      tsum_nonneg fun _ ↦ mul_nonneg (coagProgenyProb_nonneg A p t j _)
+    have hG_pg_nn : ∀ j : Fin m, 0 ≤ multitypeProgenyPGF offspring j s := fun j ↦
+      tsum_nonneg fun _ ↦ mul_nonneg measureReal_nonneg
         (Finset.prod_nonneg fun l _ ↦ pow_nonneg (hs l).1 _)
-    have hG_pg_le_one : ∀ j : Fin m, coagProgenyPGF A p t j s ≤ 1 := by
+    have hG_pg_le_one : ∀ j : Fin m, multitypeProgenyPGF offspring j s ≤ 1 := by
       intro j
       calc
-        coagProgenyPGF A p t j s
-          ≤ ∑' n : Fin m → ℕ, multitypeProgenyProb (coagOffspringPMF A p t) j n := by
-              refine (summable_multitypeProgenyPGF (coagOffspringPMF A p t) j (fun l ↦ by
+        multitypeProgenyPGF offspring j s
+          ≤ ∑' n : Fin m → ℕ, multitypeProgenyProb offspring j n := by
+              refine (summable_multitypeProgenyPGF offspring j (fun l ↦ by
                 rw [abs_of_nonneg (hs l).1]; exact (hs l).2)).tsum_le_tsum
                 (fun n ↦ mul_le_of_le_one_right measureReal_nonneg
                   (Finset.prod_le_one₀ (fun l _ ↦ pow_nonneg (hs l).1 _)
                     fun l _ ↦ pow_le_one₀ (hs l).1 (hs l).2)) ?_
-              exact (e.summable_iff.mpr (hG_sum j)).congr fun n ↦ coagProgenyProb_def A p t j n
-        _ = multitypeExtinctionProb (coagOffspringPMF A p t) j :=
+              exact e.summable_iff.mpr (hG_sum j)
+        _ = multitypeExtinctionProb offspring j :=
               tsum_multitypeProgenyProb_eq_extinctionProb _ j
         _ ≤ 1 := measureReal_le_one
     have hG_eval_s : ∀ j : Fin m,
         (∑' α : Fin m →₀ ℕ, MvPowerSeries.coeff α (G j) * ∏ l : Fin m, s l ^ α l) =
-          coagProgenyPGF A p t j s := by
+          multitypeProgenyPGF offspring j s := by
       intro j
-      rw [← e.tsum_eq, coagProgenyPGF_def, multitypeProgenyPGF_def]
+      rw [← e.tsum_eq, multitypeProgenyPGF_def]
       rfl
     have hG_sum_s : ∀ j : Fin m,
         Summable (fun α : Fin m →₀ ℕ ↦ MvPowerSeries.coeff α (G j) * ∏ l : Fin m, s l ^ α l) := by
@@ -511,12 +561,12 @@ theorem coagProgenySeries_eq_multivariateLagrange {m : ℕ} (A : Matrix (Fin m) 
         (Finset.prod_le_one₀ (fun l _ ↦ pow_nonneg (hs l).1 _)
           (fun l _ ↦ pow_le_one₀ (hs l).1 (hs l).2)) (hG_nn j α)
     have hF_eval_g : (∑' α : Fin m →₀ ℕ, MvPowerSeries.coeff α (F k) *
-        ∏ j : Fin m, coagProgenyPGF A p t j s ^ α j) =
-        multitypeOffspringPGF (coagOffspringPMF A p t) k (fun j ↦ coagProgenyPGF A p t j s) := by
+        ∏ j : Fin m, multitypeProgenyPGF offspring j s ^ α j) =
+        multitypeOffspringPGF offspring k (fun j ↦ multitypeProgenyPGF offspring j s) := by
       rw [← e.tsum_eq, multitypeOffspringPGF_def]
       rfl
     have hF_sum_g : Summable (fun α : Fin m →₀ ℕ ↦ MvPowerSeries.coeff α (F k) *
-        ∏ j : Fin m, coagProgenyPGF A p t j s ^ α j) := by
+        ∏ j : Fin m, multitypeProgenyPGF offspring j s ^ α j) := by
       refine (hF_sum k).of_nonneg_of_le
         (fun _ ↦ mul_nonneg (hF_nn k _) (Finset.prod_nonneg fun j _ ↦
           pow_nonneg (hG_pg_nn j) _))
@@ -525,28 +575,28 @@ theorem coagProgenySeries_eq_multivariateLagrange {m : ℕ} (A : Matrix (Fin m) 
         (Finset.prod_le_one₀ (fun j _ ↦ pow_nonneg (hG_pg_nn j) _)
           (fun j _ ↦ pow_le_one₀ (hG_pg_nn j) (hG_pg_le_one j))) (hF_nn k α)
     have hF_off_le_one : ∀ u : Fin m → ℝ, (∀ j : Fin m, u j ∈ Set.Icc (0 : ℝ) 1) →
-        multitypeOffspringPGF (coagOffspringPMF A p t) k u ≤ 1 := by
+        multitypeOffspringPGF offspring k u ≤ 1 := by
       intro u hu
-      have hF_pmf_sum : Summable (fun y : Fin m → ℕ ↦ ((coagOffspringPMF A p t k) y).toReal) :=
-        ENNReal.summable_toReal (PMF.tsum_coe_ne_top (coagOffspringPMF A p t k))
+      have hF_pmf_sum : Summable (fun y : Fin m → ℕ ↦ ((offspring k) y).toReal) :=
+        ENNReal.summable_toReal (PMF.tsum_coe_ne_top (offspring k))
       have hsum_u : Summable (fun y : Fin m → ℕ ↦
-          ((coagOffspringPMF A p t k) y).toReal * ∏ j : Fin m, u j ^ y j) := by
+          ((offspring k) y).toReal * ∏ j : Fin m, u j ^ y j) := by
         refine hF_pmf_sum.of_nonneg_of_le
           (fun y ↦ mul_nonneg ENNReal.toReal_nonneg
             (Finset.prod_nonneg fun j _ ↦ pow_nonneg (hu j).1 _)) fun y ↦ ?_
         simpa using mul_le_mul_of_nonneg_left
           (Finset.prod_le_one₀ (fun j _ ↦ pow_nonneg (hu j).1 _)
             fun j _ ↦ pow_le_one₀ (hu j).1 (hu j).2)
-          (ENNReal.toReal_nonneg (a := (coagOffspringPMF A p t k) y))
+          (ENNReal.toReal_nonneg (a := (offspring k) y))
       calc
-        multitypeOffspringPGF (coagOffspringPMF A p t) k u
-          ≤ ∑' y : Fin m → ℕ, ((coagOffspringPMF A p t k) y).toReal :=
+        multitypeOffspringPGF offspring k u
+          ≤ ∑' y : Fin m → ℕ, ((offspring k) y).toReal :=
               hsum_u.tsum_le_tsum (fun y ↦ mul_le_of_le_one_right ENNReal.toReal_nonneg
                 (Finset.prod_le_one₀ (fun j _ ↦ pow_nonneg (hu j).1 _)
                   fun j _ ↦ pow_le_one₀ (hu j).1 (hu j).2)) hF_pmf_sum
-        _ = (∑' y : Fin m → ℕ, (coagOffspringPMF A p t k) y).toReal :=
+        _ = (∑' y : Fin m → ℕ, (offspring k) y).toReal :=
               (ENNReal.tsum_toReal_eq (fun y ↦ PMF.apply_ne_top _ y)).symm
-        _ = 1 := by simp [(coagOffspringPMF A p t k).tsum_coe]
+        _ = 1 := by simp [(offspring k).tsum_coe]
     let approx : ℕ → MvPowerSeries (Fin m) ℝ := fun N ↦
       MvPowerSeries.X k * ((F k).truncTotal N).toMvPowerSeries.subst
         (fun j ↦ ((G j).truncTotal N).toMvPowerSeries)
@@ -769,7 +819,7 @@ theorem coagProgenySeries_eq_multivariateLagrange {m : ℕ} (A : Matrix (Fin m) 
                   rw [eval_truncTotal_eq_sum]
                   exact (hG_sum_s j).sum_le_tsum _ fun α _ ↦
                     mul_nonneg (hG_nn j α) (Finset.prod_nonneg fun l _ ↦ pow_nonneg (hs l).1 _)
-            _ = coagProgenyPGF A p t j s := hG_eval_s j
+            _ = multitypeProgenyPGF offspring j s := hG_eval_s j
             _ ≤ 1 := hG_pg_le_one j
       calc
         s k * MvPolynomial.eval (fun j ↦ MvPolynomial.eval s (Q j)) P
@@ -792,7 +842,7 @@ theorem coagProgenySeries_eq_multivariateLagrange {m : ℕ} (A : Matrix (Fin m) 
               refine mul_le_mul_of_nonneg_left ?_ (hs k).1
               have hF_q_eq : (∑' α : Fin m →₀ ℕ,
                   MvPowerSeries.coeff α (F k) * ∏ j : Fin m, MvPolynomial.eval s (Q j) ^ α j) =
-                  multitypeOffspringPGF (coagOffspringPMF A p t) k
+                  multitypeOffspringPGF offspring k
                     (fun j ↦ MvPolynomial.eval s (Q j)) := by
                 rw [← e.tsum_eq, multitypeOffspringPGF_def]
                 rfl
@@ -841,11 +891,12 @@ theorem coagProgenySeries_eq_multivariateLagrange {m : ℕ} (A : Matrix (Fin m) 
         _ = s k * MvPolynomial.eval (fun j ↦ MvPolynomial.eval s ((G j).truncTotal N))
               ((F k).truncTotal N) := happrox_eval N
         _ ≤ s k * ∑' α : Fin m →₀ ℕ, MvPowerSeries.coeff α (F k) *
-              ∏ j : Fin m, coagProgenyPGF A p t j s ^ α j := by
+              ∏ j : Fin m, multitypeProgenyPGF offspring j s ^ α j := by
               refine mul_le_mul_of_nonneg_left ?_ (hs k).1
               have hmono : MvPolynomial.eval (fun j ↦ MvPolynomial.eval s ((G j).truncTotal N))
                   ((F k).truncTotal N) ≤
-                  MvPolynomial.eval (fun j ↦ coagProgenyPGF A p t j s) ((F k).truncTotal N) := by
+                  MvPolynomial.eval (fun j ↦ multitypeProgenyPGF offspring j s)
+                    ((F k).truncTotal N) := by
                 rw [eval_truncTotal_eq_sum, eval_truncTotal_eq_sum]
                 refine Finset.sum_le_sum fun α _ ↦ ?_
                 have hG_trunc_nn : ∀ j : Fin m,
@@ -865,14 +916,15 @@ theorem coagProgenySeries_eq_multivariateLagrange {m : ℕ} (A : Matrix (Fin m) 
               rw [eval_truncTotal_eq_sum]
               exact hF_sum_g.sum_le_tsum _ fun α _ ↦
                 mul_nonneg (hF_nn k α) (Finset.prod_nonneg fun j _ ↦ pow_nonneg (hG_pg_nn j) _)
-        _ = s k * multitypeOffspringPGF (coagOffspringPMF A p t) k
-              (fun j ↦ coagProgenyPGF A p t j s) := by rw [hF_eval_g]
+        _ = s k * multitypeOffspringPGF offspring k
+              (fun j ↦ multitypeProgenyPGF offspring j s) := by rw [hF_eval_g]
     · rw [← hF_eval_g]
       have hlim_M : Tendsto (fun M : ℕ ↦
-          s k * MvPolynomial.eval (fun j ↦ coagProgenyPGF A p t j s) ((F k).truncTotal M))
+          s k * MvPolynomial.eval (fun j ↦ multitypeProgenyPGF offspring j s)
+            ((F k).truncTotal M))
           atTop
           (𝓝 (s k * ∑' α : Fin m →₀ ℕ, MvPowerSeries.coeff α (F k) *
-            ∏ j : Fin m, coagProgenyPGF A p t j s ^ α j)) :=
+            ∏ j : Fin m, multitypeProgenyPGF offspring j s ^ α j)) :=
         tendsto_const_nhds.mul (tendsto_eval_truncTotal (hF_nn k) hG_pg_nn hF_sum_g)
       refine le_of_tendsto' hlim_M fun M ↦ ?_
       have hlim_N : Tendsto (fun N : ℕ ↦
@@ -880,7 +932,8 @@ theorem coagProgenySeries_eq_multivariateLagrange {m : ℕ} (A : Matrix (Fin m) 
             ((F k).truncTotal M))
           atTop
           (𝓝 (s k *
-            MvPolynomial.eval (fun j ↦ coagProgenyPGF A p t j s) ((F k).truncTotal M))) := by
+            MvPolynomial.eval (fun j ↦ multitypeProgenyPGF offspring j s)
+              ((F k).truncTotal M))) := by
         refine tendsto_const_nhds.mul ?_
         have hcont : Continuous (fun g : Fin m → ℝ ↦ MvPolynomial.eval g ((F k).truncTotal M)) := by
           simp only [MvPolynomial.eval_eq']
@@ -909,12 +962,17 @@ theorem coagProgenySeries_eq_multivariateLagrange {m : ℕ} (A : Matrix (Fin m) 
     simpa using h1
   · rw [(hRhs_eval s hs).2]
     have hG_eval_s : (∑' α : Fin m →₀ ℕ, MvPowerSeries.coeff α (G k) * ∏ j : Fin m, s j ^ α j) =
-        coagProgenyPGF A p t k s := by
-      rw [← e.tsum_eq, coagProgenyPGF_def, multitypeProgenyPGF_def]
+        multitypeProgenyPGF offspring k s := by
+      rw [← e.tsum_eq, multitypeProgenyPGF_def]
       rfl
-    rw [hG_eval_s, coagProgenyPGF_def,
-      multitypeProgenyPGF_eq_mul_offspringPGF (coagOffspringPMF A p t) k hs]
-    rfl
+    rw [hG_eval_s, multitypeProgenyPGF_eq_mul_offspringPGF offspring k hs]
+
+/-- Identity `coagProgenySeries = MvPowerSeries.multivariateLagrange coagOffspringSeries`
+connecting the multitype coagulation branching process to formal multivariate Lagrange inversion. -/
+theorem coagProgenySeries_eq_multivariateLagrange {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ)
+    (p : Fin m → ℝ) (t : ℝ) :
+    coagProgenySeries A p t = MvPowerSeries.multivariateLagrange (coagOffspringSeries A p t) :=
+  multitypeProgenySeries_eq_multivariateLagrange (coagOffspringPMF A p t)
 
 private noncomputable def coagPolyPicard {m : ℕ} (F : Fin m → MvPowerSeries (Fin m) ℝ) :
     ℕ → Fin m → MvPolynomial (Fin m) ℝ
@@ -1400,6 +1458,26 @@ theorem coagProgenyPGF_eq_mul_prod_of_summable {m : ℕ} {A : Matrix (Fin m) (Fi
     rw [← heval_succ d] at hle1
     exact hle1.trans (heval_picard_le (d + 1) k).2
 
+/-- **Lemma 3.2 (`lem:lagrange_inversion_cor`)**: multivariate Lagrange–Good coefficient
+representation of total progeny probabilities for an arbitrary multitype branching process:
+$$\mathbb{P}(\mathbf{T}^{(i)} = \mathbf{n}) =
+[\mathbf{X}^{\mathbf{n}}]\, X_i \det J_\Phi(\mathbf{X}) \prod_{k=1}^m \Phi_k(\mathbf{X})^{n_k}.$$ -/
+theorem multitypeProgenyProb_eq_coeff_lagrange {m : ℕ}
+    (offspring : Fin m → PMF (Fin m → ℕ))
+    (h0 : ∀ k : Fin m, IsUnit (MvPowerSeries.constantCoeff (multitypeOffspringSeries offspring k)))
+    (i : Fin m) (n : Fin m → ℕ) :
+    multitypeProgenyProb offspring i n =
+      MvPowerSeries.coeff (Finsupp.equivFunOnFinite.symm n)
+        (MvPowerSeries.X i *
+          (MvPowerSeries.goodJacobian (multitypeOffspringSeries offspring) h0).det *
+          ∏ k : Fin m, multitypeOffspringSeries offspring k ^ n k) := by
+  let e : (Fin m → ℕ) ≃ (Fin m →₀ ℕ) := Finsupp.equivFunOnFinite.symm
+  have hcoeff : multitypeProgenyProb offspring i n =
+      MvPowerSeries.coeff (e n) (multitypeProgenySeries offspring i) := rfl
+  rw [hcoeff, multitypeProgenySeries_eq_multivariateLagrange offspring,
+    MvPowerSeries.coeff_multivariateLagrange (multitypeOffspringSeries offspring) h0 i (e n)]
+  rfl
+
 /-- Multivariate Lagrange–Good coefficient representation of total progeny probabilities:
 $$\mathbb{P}_t(\mathbf{T}^{(i)} = \mathbf{n}) =
 [\mathbf{X}^{\mathbf{n}}]\, X_i \det J_\Phi(\mathbf{X}) \prod_{k=1}^m \Phi_k(\mathbf{X})^{n_k}.$$ -/
@@ -1411,14 +1489,9 @@ theorem coagProgenyProb_eq_coeff_lagrange {m : ℕ} {A : Matrix (Fin m) (Fin m) 
         (MvPowerSeries.X i *
           (MvPowerSeries.goodJacobian (coagOffspringSeries A p t)
             (fun k ↦ isUnit_constantCoeff_coagOffspringSeries ht hA hp k)).det *
-          ∏ k : Fin m, coagOffspringSeries A p t k ^ n k) := by
-  let e : (Fin m → ℕ) ≃ (Fin m →₀ ℕ) := Finsupp.equivFunOnFinite.symm
-  have hcoeff : coagProgenyProb A p t i n =
-      MvPowerSeries.coeff (e n) (coagProgenySeries A p t i) := rfl
-  rw [hcoeff, coagProgenySeries_eq_multivariateLagrange A p t,
-    MvPowerSeries.coeff_multivariateLagrange (coagOffspringSeries A p t)
-      (fun k ↦ isUnit_constantCoeff_coagOffspringSeries ht hA hp k) i (e n)]
-  rfl
+          ∏ k : Fin m, coagOffspringSeries A p t k ^ n k) :=
+  multitypeProgenyProb_eq_coeff_lagrange (coagOffspringPMF A p t)
+    (fun k ↦ isUnit_constantCoeff_coagOffspringSeries ht hA hp k) i n
 
 end LagrangeBridge
 

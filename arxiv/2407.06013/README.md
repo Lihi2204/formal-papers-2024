@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2407.06013v1`: Revisit the Arimoto–Blahut Algorithm
+# Formalization of `arXiv:2407.06013v6`: Revisit the Arimoto–Blahut Algorithm
+
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Revisit the Arimoto-Blahut algorithm: New Analysis with Approximation*
 - **Author(s)**: Michail Fasoulakis, Konstantinos Varsos, Apostolos Traganitis
 - **Copyright**: Copyright © 2025 Michail Fasoulakis, Konstantinos Varsos, Apostolos Traganitis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.06013 (`arXiv:2407.06013v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2407.06013 (`arXiv:2407.06013v6`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,7 +15,7 @@
 ## Overview & Scope
 
 This formalization covers **100%** of the compiled mathematical definitions, lemmas, propositions,
-theorems, corollaries, and facts in `main.tex` (`arXiv:2407.06013v1`),
+theorems, corollaries, and facts in `main.tex` (`arXiv:2407.06013v6`),
 with all paper-specific declarations placed inside `namespace Papers.arxiv_2407_06013`.
 Three compiled-source mathematical discrepancies were identified and resolved with explicit
 counterexample theorems and sharp repaired statements in
@@ -111,11 +113,11 @@ prose remarks only.
 
 ## Formalization Notes
 
-Three mathematical discrepancies in `main.tex` (`arXiv:2407.06013v1`)
+Three mathematical discrepancies in `main.tex` (`arXiv:2407.06013v6`)
 are resolved via concrete counterexamples under standard Lean axioms in [`Errata.lean`](Papers/arxiv_2407_06013/Errata.lean)
 and sharp repaired theorems in [`ExactConvergence.lean`](Papers/arxiv_2407_06013/ExactConvergence.lean):
 
-1. **Interior intersection of the optimal set need not contain a positive-radius ball (`main.tex:360`, `arXiv:2407.06013v1`)**:
+1. **Interior intersection of the optimal set need not contain a positive-radius ball (`main.tex:360`, `arXiv:2407.06013v6`)**:
    Section 4 asserts that any convex subset $S \subseteq \Delta^{m-1}$ (in particular, the set of
    capacity-achieving input distributions) intersecting $\operatorname{int} \Delta^{m-1}$ has
    nonempty interior in $\mathbb{R}^m$ and contains a positive-radius ball $B(x_0, \rho) \subseteq S$
@@ -127,7 +129,7 @@ and sharp repaired theorems in [`ExactConvergence.lean`](Papers/arxiv_2407_06013
    `lemma3_max_kl_on_ball`, `cor2_kl_lt_xi_optimal`, `cor2_kl_lt_xi_optimal_of_interior`, and
    `thm6_exact_convergence_positive_ball` take `simplexBall p_star ρ ⊆ optimalInputSet W` directly
    as an explicit hypothesis.
-2. **Output uniqueness forces $\xi = 0$ on optimal balls, and $D_{\mathrm{KL}}(q^* \Vert q) = 0$ does not characterize optimal inputs (Lemma 3 `\label{lemma:boundary}`, `main.tex:369-379`; Corollary 2 `\label{corollary 1}`, `main.tex:383-386`; proof of Theorem 6 `\label{thm: converge to exact solution in the interior}`, `main.tex:388-441`, `arXiv:2407.06013v1`)**:
+2. **Output uniqueness forces $\xi = 0$ on optimal balls, and $D_{\mathrm{KL}}(q^* \Vert q) = 0$ does not characterize optimal inputs (Lemma 3 `\label{lemma:boundary}`, `main.tex:369-379`; Corollary 2 `\label{corollary 1}`, `main.tex:383-386`; proof of Theorem 6 `\label{thm: converge to exact solution in the interior}`, `main.tex:388-441`, `arXiv:2407.06013v6`)**:
    All capacity-achieving inputs of a discrete memoryless channel $W$ induce the exact same output
    distribution (`InformationTheory.channelOutputPMF_eq_of_mem_optimalInputSet`), so whenever
    `simplexBall p_star ρ ⊆ optimalInputSet W` (`0 ≤ ρ`), the maximum output KL divergence $\xi$ on
@@ -142,7 +144,7 @@ and sharp repaired theorems in [`ExactConvergence.lean`](Papers/arxiv_2407_06013
    `simplexBall_subset_optimalInputSet_const_channel` (any positive-radius optimal ball forces $W$ to
    have identical rows and zero capacity, so uniform initialization is optimal at `t = 0`), with
    non-vacuity witness `thm6_positive_ball_witness`.
-3. **Corollaries 3 and 4 require uniqueness of the optimal input distribution (`\label{Corollary:3}`, `main.tex:449-458`, `arXiv:2407.06013v1`)**:
+3. **Corollaries 3 and 4 require uniqueness of the optimal input distribution (`\label{Corollary:3}`, `main.tex:449-458`, `arXiv:2407.06013v6`)**:
    When `optimalInputSet W` has multiple elements, uniform initialization can remain at an optimal
    distribution distinct from $p^*$: on the constant channel `fun _ : Bool ↦ PMF.pure false` with
    `p_star = PMF.pure false` and `p₀ = PMF.uniformFintype Bool`, `arimotoBlahutSeq W p₀ t = p₀` for

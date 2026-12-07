@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Santiago Fernández,
    J. Alfonso Bailón-Martínez, Juan E. Galeote-Cazorla, and F. Javier López-Martínez,
    "Analytical Characterization of the Operational Diversity Order in Fading Channels",
-   arXiv:2405.09336 (v1), https://arxiv.org/abs/2405.09336. Original paper copyright (c) 2024
+   arXiv:2405.09336 (v3), https://arxiv.org/abs/2405.09336. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 Formalization of Section IV-A (Rician fading channel, Eq. (12), and Remarks (i)–(iii)) from
 Fernández, Bailón-Martínez, Galeote-Cazorla, and López-Martínez,
 *Analytical Characterization of the Operational Diversity Order in Fading Channels*
-(`arXiv:2405.09336v1`), expressed via the canonical `TauCeti` modified Bessel function
+(`arXiv:2405.09336v3`), expressed via the canonical `TauCeti` modified Bessel function
 `Real.besselI`, the canonical `PaperLib` generalized Marcum $Q$-function
 `ProbabilityTheory.marcumQ`, and the noncentral $\chi^2$ law
 `TauCeti.Probability.noncentralChiSquaredMeasure`.

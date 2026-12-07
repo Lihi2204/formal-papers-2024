@@ -1,7 +1,9 @@
-# Formalization of Bhat–Bassi–Ranka–Isborn (`arXiv:2403.15596v2`)
+# Formalization of Bhat–Bassi–Ranka–Isborn (`arXiv:2403.15596v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`, `module` system) formalization of *Incorporating memory into propagation of
-1-electron reduced density matrices* (`arXiv:2403.15596v2`, published revision
+1-electron reduced density matrices* (`arXiv:2403.15596v4`, published revision
 `mainREVISED.tex`, *Journal of Mathematical Physics* 2025-02-01, DOI
 `10.1063/5.0223327`).
 
@@ -10,7 +12,7 @@ Lean 4 (`v4.36.0`, `module` system) formalization of *Incorporating memory into 
 - **Title**: *Incorporating memory into propagation of 1-electron reduced density matrices*
 - **Author(s)**: Harish S. Bhat, Hardeep Bassi, Karnamohit Ranka, Christine M. Isborn
 - **Copyright**: Copyright © 2025 Harish S. Bhat, Hardeep Bassi, Karnamohit Ranka, Christine M. Isborn (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.15596 (`arXiv:2403.15596v2`); DOI: https://doi.org/10.1063/5.0223327; *Journal of Mathematical Physics* (2025-02-01)
+- **Source**: https://arxiv.org/abs/2403.15596 (`arXiv:2403.15596v4`); DOI: https://doi.org/10.1063/5.0223327; *Journal of Mathematical Physics* (2025-02-01)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -35,11 +37,11 @@ and verified **under standard Lean axioms**, with zero external axioms and zero 
 ## Formalization Notes
 
 Four localized statement discrepancies in `mainREVISED.tex`
-(`arXiv:2403.15596v2`) admit concrete counterexamples as literally stated, together with sharp
+(`arXiv:2403.15596v4`) admit concrete counterexamples as literally stated, together with sharp
 repairs that leave all downstream theorems (including Theorem 1 `constanttrace`, Proposition 6
 `Qpropsymm`, and Appendix C memoryless 1-electron propagation) completely intact:
 
-1. **Proposition 1 (`Bten`, `eqn:radred4`, `mainREVISED.tex:499–516`, `arXiv:2403.15596v2`)**:
+1. **Proposition 1 (`Bten`, `eqn:radred4`, `mainREVISED.tex:499–516`, `arXiv:2403.15596v4`)**:
    For `q ≠ q'`, the proposition statement asserts unconditionally that there exist spin-orbital
    indices `a ≠ a'` and an integer `Z` such that
    `((ψ^SL_{i(q)} (ψ^SL_{i(q')})^*)_1) = ((-1)^Z / N) φ_{⌈a/2⌉} φ_{⌈a'/2⌉}^*`.
@@ -54,7 +56,7 @@ repairs that leave all downstream theorems (including Theorem 1 `constanttrace`,
      `marginalKernel_slaterDet_eq_zero`, unified via `slaterMarginalCoeff` in
      `bTensor_eq_sum_slater`.
 
-2. **Single-integral formula for the `B` tensor (`eqn:Btendef`, `mainREVISED.tex:488`; Appendix B, `mainREVISED.tex:1045–1047`, `arXiv:2403.15596v2`)**:
+2. **Single-integral formula for the `B` tensor (`eqn:Btendef`, `mainREVISED.tex:488`; Appendix B, `mainREVISED.tex:1045–1047`, `arXiv:2403.15596v4`)**:
    `B_{k,ℓ,b,c}` is written literally as a single spatial integral
    `N ∫ \overline{φ_b(r)} (Ψ_k^{CI} (Ψ_ℓ^{CI})^*)_1(r) φ_c(r) dr`, whereas the pair-density
    operator `eqn:pairdenop` (`mainREVISED.tex:474`) is an integral operator with bivariate kernel
@@ -69,7 +71,7 @@ repairs that leave all downstream theorems (including Theorem 1 `constanttrace`,
      the bivariate kernel and double spatial integral, preserving Theorem 1 (`constanttrace`) and
      all downstream results.
 
-3. **Proposition 5 (`identzero`, `eqn:bigsys4`, `mainREVISED.tex:619–627, 1000–1003`, `arXiv:2403.15596v2`)**:
+3. **Proposition 5 (`identzero`, `eqn:bigsys4`, `mainREVISED.tex:619–627, 1000–1003`, `arXiv:2403.15596v4`)**:
    Building on Proposition 4 (`traceconstr`, which eliminates the `N_C`-th diagonal coordinate
    `x_{N_C}`), Proposition 5 states that if `D` entries of `P(t)` are known a priori to be zero,
    deleting the `D` corresponding columns from `M'(t)` yields an equivalent reduced system
@@ -89,7 +91,7 @@ repairs that leave all downstream theorems (including Theorem 1 `constanttrace`,
      `zeroOff : Finset (UpperTriPair N_C)` with `numZeroEntries = #zeroDiag + 2 * #zeroOff`, and
      `identzero_equiv` / `identzero_exists_equiv` include `hp₀ : p₀ ∉ pat.zeroDiag`.
 
-4. **Appendix C trace shift and index ordering (`mainREVISED.tex:1090, 1212–1257, 1323, 1363–1372`, `arXiv:2403.15596v2`)**:
+4. **Appendix C trace shift and index ordering (`mainREVISED.tex:1090, 1212–1257, 1323, 1363–1372`, `arXiv:2403.15596v4`)**:
    For the opposite-spin paired `N = 2` basis, Appendix C writes
    `\widetilde{\mathscr{B}}^+ \mathrm{vec}(4 W + 4 I) = \mathrm{vec}(W \otimes I + I \otimes W)`
    and `\widetilde{\mathscr{B}} \mathrm{vec}(W \otimes I + I \otimes W) = \mathrm{vec}(4 W + 4 I)`

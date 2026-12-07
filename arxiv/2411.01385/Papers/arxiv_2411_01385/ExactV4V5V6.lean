@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Sheng Tan, "Optimal Cosine Polynomials
-   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v1, https://arxiv.org/abs/2411.01385v1.
+   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v2, https://arxiv.org/abs/2411.01385v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Calculus.ContDiff.RCLike
 /-!
 # Section 6 Reductions, Exact Equality $V_4 = V_5 = V_6$, and Sharp Enclosures
 
-This module formalizes Section 6 of `arXiv:2411.01385v1` (`R_1`, `R_2`, `R_{2,1..4}`, KKT
+This module formalizes Section 6 of `arXiv:2411.01385v2` (`R_1`, `R_2`, `R_{2,1..4}`, KKT
 necessary conditions under LICQ, coercive quadratic penalty convergence, and `VConst_six_ge_lower`)
 and combines `ExactV4V5` with `QuadratureV456` to prove exact equality
 `VConst 4 = VConst 5 = VConst 6`, the exact relaxed infimum identities over $P_2, Q_2, R_2$,
@@ -40,20 +40,20 @@ sharp 8-decimal enclosures for $V_4, V_5, V_6$, and Section 6 errata refutations
 
 ## Source correspondence
 
-* `arXiv:2411.01385v1`, Section 6 (`\label{th6.1}`, `R_1`, `R_2`, `R_{2,1..4}`, lines 1356--1617):
+* `arXiv:2411.01385v2`, Section 6 (`\label{th6.1}`, `R_1`, `R_2`, `R_{2,1..4}`, lines 1356--1617):
   `problemR2`, `problemR2_1..4`, `VConst_six_eq_sInf_Icc`, `VConst_six_eq_sInf_r2Val`,
   `VConst_six_ge_lower`, `VConst_four_eq_five_eq_six`, `VConst_six_bounds`.
-* `arXiv:2411.01385v1`, Sections 4.2 and 5 (lines 1053--1116, 1214--1326):
+* `arXiv:2411.01385v2`, Sections 4.2 and 5 (lines 1053--1116, 1214--1326):
   `VConst_four_eq_sInf_p2Val`, `VConst_five_eq_sInf_q2Val`, `VConst_four_bounds`,
   `VConst_five_bounds`.
 
 ## Formalization Notes
 
-* `arXiv:2411.01385v1`, Sections 4.2, 5, and 6 (lines 1057, 1218, 1466, 1592): the paper reports
+* `arXiv:2411.01385v2`, Sections 4.2, 5, and 6 (lines 1057, 1218, 1466, 1592): the paper reports
   exact equalities `V_4 = V_5 = V_6 = 34.8992259` and proof value `34.899226`, whereas the true
   shared extremal value lies in `[34.89922585, 34.89922589)` (`VConst_four_bounds`,
   `VConst_five_bounds`, `VConst_six_bounds`, `VConst_six_lt_proof_val`).
-* `arXiv:2411.01385v1`, Section 6 (lines 1470, 1593): the printed 7-digit vector `sec6PaperR`
+* `arXiv:2411.01385v2`, Section 6 (lines 1470, 1593): the printed 7-digit vector `sec6PaperR`
   violates `H_1(r) = 1` (`1 < fejerAutocorr 6 0 sec6PaperR`), so `sec6PaperR` is infeasible for
   `problemR2 a` for every `a : ℝ` (`sec6PaperR_not_feasible`).
 -/
@@ -476,7 +476,7 @@ theorem VConst_six_bounds :
 theorem VConst_six_lt_proof_val : VConst 6 < 34899226 / 1000000 :=
   VConst_six_lt_upper.trans (by norm_num)
 
-/-- Printed 7-digit candidate vector `r` in Section 6 of `arXiv:2411.01385v1` (lines 1470, 1593). -/
+/-- Printed 7-digit candidate vector `r` in Section 6 of `arXiv:2411.01385v2` (lines 1470, 1593). -/
 noncomputable def sec6PaperR : EuclideanSpace ℝ (Fin 7) :=
   WithLp.toLp 2 ![2114174 / 10000000, 5028451 / 10000000,
     6363167 / 10000000, 5028452 / 10000000, 2114174 / 10000000, 0, 0]

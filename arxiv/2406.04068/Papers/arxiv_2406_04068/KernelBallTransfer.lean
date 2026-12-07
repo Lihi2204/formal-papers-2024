@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muthu Chidambaram, Rong Ge, "Reassessing
    How to Compare and Improve the Calibration of Machine Learning Models", arXiv:2406.04068
-   (v1), https://arxiv.org/abs/2406.04068v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.04068v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 This module develops the geometric and empirical-process machinery supporting the proof of the
 repaired uniform convergence theorem (`theoremdevroye`) in Appendix C (`sec:calsharpproofs`) of
-Chidambaram and Ge (2024) (`arXiv:2406.04068v1`):
+Chidambaram and Ge (2024) (`arXiv:2406.04068v2`):
 
 1. `superlevelSet_antitone_radial`: every superlevel set `{u | t ≤ L ‖σ⁻¹ • (x - u)‖}` of an
    antitone radial profile `L` on `[0, ∞)` is either `∅`, `Set.univ`,
@@ -34,7 +34,7 @@ Chidambaram and Ge (2024) (`arXiv:2406.04068v1`):
    to arbitrary balls and horizontal slabs `E ×ˢ A` without requiring bounded density `p`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal Topology
@@ -114,7 +114,7 @@ end AntitoneSuperlevel
 section ErrorDistribution
 
 /-- Residual coordinate transformation `(x, y) ↦ (x, y - m x)` on `ℝ^d × ℝ`. -/
-def errMap {d : ℕ} (m : EuclideanSpace ℝ (Fin d) → ℝ) :
+@[expose] def errMap {d : ℕ} (m : EuclideanSpace ℝ (Fin d) → ℝ) :
     EuclideanSpace ℝ (Fin d) × ℝ → EuclideanSpace ℝ (Fin d) × ℝ :=
   fun z ↦ (z.1, z.2 - m z.1)
 
@@ -227,7 +227,7 @@ section BallSlabVCTransfer
 /-- Empirical supremum discrepancy of the residual measure `P.map (errMap m)` over the product
 cylinder indicator class `indicatorClass (prodSetFamily (ratClosedBalls d) A)` at sample size
 `n`. -/
-noncomputable def errVCDiscrepancy {d : ℕ} (P : Measure (EuclideanSpace ℝ (Fin d) × ℝ))
+@[expose] noncomputable def errVCDiscrepancy {d : ℕ} (P : Measure (EuclideanSpace ℝ (Fin d) × ℝ))
     (m : EuclideanSpace ℝ (Fin d) → ℝ) (A : Set ℝ) (n : ℕ)
     (ω : ℕ → EuclideanSpace ℝ (Fin d) × ℝ) : ℝ :=
   empiricalSupDiscrepancy (P.map (errMap m))

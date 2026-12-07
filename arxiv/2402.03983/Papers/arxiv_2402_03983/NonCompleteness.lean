@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evan Randles, "A note on the completeness
-   of Fourier-based metrics on measures", arXiv:2402.03983, https://arxiv.org/abs/2402.03983v1.
+   of Fourier-based metrics on measures", arXiv:2402.03983, https://arxiv.org/abs/2402.03983v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ Proof under standard Lean axioms that the limit profile $\phi_0$ fails to be twi
 at the origin and that the Fourier-based metric space $(\mathcal{M}_m^M, d_m)$ of complex finite
 Borel measures on $\mathbb{R}^d$ with prescribed moments up to order $m \ge 2$ is non-empty and
 incomplete, formalized from Evan Randles, *A note on the completeness of Fourier-based metrics on
-measures* (`arXiv:2402.03983v1`):
+measures* (`arXiv:2402.03983v2`):
 
 1. **Non-smoothness of $\phi_0$**: $\phi_0$ is everywhere Fréchet differentiable on
    $\mathbb{R}^d$ (`differentiable_phi_zero`), and restricting $\phi_0$ along the first

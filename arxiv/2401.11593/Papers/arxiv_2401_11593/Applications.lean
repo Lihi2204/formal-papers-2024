@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Z. Mazgouri, A. El Ayoubi, "On the
    stability of second order parametric ordinary differential equations and applications",
-   arXiv:2401.11593, https://arxiv.org/abs/2401.11593. Original paper copyright (c) 2024 the
+   arXiv:2401.11593v1, https://arxiv.org/abs/2401.11593. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,23 +20,24 @@ public import Papers.arxiv_2401_11593.MainStability
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Basic
 
 /-!
 # Applications of Second-Order Parametric ODE Stability
 
 Formalization of Section 4 of Z. Mazgouri and A. El Ayoubi, *On the stability of second order
-parametric ordinary differential equations and applications* (`arXiv:2401.11593`):
+parametric ordinary differential equations and applications* (`arXiv:2401.11593v1`):
 
 1. **Second-order dynamical systems governed by cocoercive operators (Section 4.1)**:
    `existsUnique_cocoerciveSecondOrderSol`, `cocoerciveSecondOrder_lipschitz_stability`
-   (`\label{thm-dyn-syst}`, `\eqref{estimate-sods}`), and
+   (Theorem 4.1, Eq. (4.1)), and
    `cocoerciveSecondOrder_lipschitz_stability_fixed_initial` (Remark 4.1(2)).
 2. **Differential equation of an RLC circuit's current (Section 4.2)**:
-   `rlcGreen` (`\eqref{ex3}`), `rlcODE_iff_integralEq` (`\eqref{ex1}`–`\eqref{ex2}`),
-   `rlcCircuit_lipschitz_stability` (`\label{thm-stab-RLC}`, `\eqref{stab-RLC}`), and
+   `rlcGreen` (Eq. (4.4)), `rlcODE_iff_integralEq` (Eqs. (4.2)–(4.3)),
+   `rlcCircuit_lipschitz_stability` (Theorem 4.2, Eq. (4.6)), and
    `seriesRLC_reduction` (Remark 4.2).
 3. **Second-order linear control systems (Section 4.3)**:
-   `linearControl_observability_lipschitz_stability` (`\label{appcont}`, `\eqref{z-lambda}`).
+   `linearControl_observability_lipschitz_stability` (Theorem 4.3, Eq. (4.7)).
 
 ## Main declarations
 
@@ -52,31 +53,30 @@ parametric ordinary differential equations and applications* (`arXiv:2401.11593`
 
 ## Source correspondence
 
-* `ME-Stability_of_ODE.tex` (`arXiv:2401.11593`, Section 4):
-  - `\ref{init-syst}`, `\ref{coco-syst}`, `\eqref{estimate-sods}`
-    (lines 357–416): `IsCocoerciveSecondOrderSol`, `existsUnique_cocoerciveSecondOrderSol`,
+* `ME-Stability_of_ODE.tex` (`arXiv:2401.11593v1`, Section 4):
+  - `S(A, u₀, v₀)`, `S(A_λ, u₀_λ, v₀_λ)`, Theorem 4.1, Eq. (4.1) (lines 357–416):
+    `IsCocoerciveSecondOrderSol`, `existsUnique_cocoerciveSecondOrderSol`,
     `cocoerciveSecondOrder_lipschitz_stability`,
     `cocoerciveSecondOrder_lipschitz_stability_fixed_initial`.
-  - `\eqref{ex1}`–`\eqref{ex3}`, `\eqref{pbb}`, `\eqref{stab-RLC}`,
-    Remark 4.2 (lines 419–530): `rlcGreen`, `rlcODE_iff_integralEq`,
-    `rlcCircuit_lipschitz_stability`, `seriesRLC_reduction`.
-  - `\eqref{LCS}`, `\eqref{pert-lcs}`, `\eqref{z-lambda}`
-    (lines 533–615): `linearControl_observability_lipschitz_stability`.
+  - Eqs. (4.2)–(4.6), Theorem 4.2, Remark 4.2 (lines 419–530):
+    `rlcGreen`, `rlcODE_iff_integralEq`, `rlcCircuit_lipschitz_stability`, `seriesRLC_reduction`.
+  - Eqs. (LCS), (LCS_λ), Theorem 4.3, Eq. (4.7) (lines 533–615):
+    `linearControl_observability_lipschitz_stability`.
 
 ## Formalization Notes
 
-* In Theorem 4.1 (`\label{thm-dyn-syst}`, lines 391–394) and Theorem 4.2 (`\label{thm-stab-RLC}`,
-  lines 493–496), the repaired rate `M = L * (2 + T)` and time-integration factor
-  `(2 / M) ((2 / M) (exp(M t / 2) - 1) - t)` from Theorem 3.1 replace `2 + L T` and
-  `(2 / (2 + L T))² (exp((2 + L T) t / 2) - 1 - t)`.
-* In Theorem 4.3 (`\label{appcont}`, line 587), the coefficient `c₃` was printed as
+* In Theorem 4.1 (`ME-Stability_of_ODE.tex`, lines 391–394) and Theorem 4.2
+  (`ME-Stability_of_ODE.tex`, lines 493–496), the repaired rate `M = L * (2 + T)` and
+  time-integration factor `(2 / M) ((2 / M) (exp(M t / 2) - 1) - t)` from Theorem 3.1 replace
+  `2 + L T` and `(2 / (2 + L T))² (exp((2 + L T) t / 2) - 1 - t)`.
+* In Theorem 4.3 (`ME-Stability_of_ODE.tex`, line 587), the coefficient `c₃` was printed as
   `β + 4 ‖C‖ L' (1 - L') / (2 + L T)² * exp((2 + L T) T / 2)`, which becomes negative whenever
   `L' > 1` and contradicts `‖z - z_λ‖_∞` when `x₀_λ = x₀`, `ẋ₀_λ = ẋ₀`, and `D_λ ≠ D`.
   `linearControl_observability_lipschitz_stability` uses the exact positive coefficients derived
   from `‖x - x_λ‖_∞` and `‖ẋ - ẋ_λ‖_∞`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped InnerProductSpace NNReal Topology
@@ -91,8 +91,10 @@ variable {Λ H : Type*} [NormedAddCommGroup Λ]
   [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Strong solution `(x, v)` on `[0, T]` to the damped second-order dynamical system
-`ẍ(t) + γ ẋ(t) + A(x(t)) = 0`, `x(0) = u₀`, `ẋ(0) = v₀` (`\ref{init-syst}` / `\ref{coco-syst}`). -/
-def IsCocoerciveSecondOrderSol (A_op : H → H) (γ T : ℝ) (u₀ v₀ : H) (x v : ℝ → H) : Prop :=
+`ẍ(t) + γ ẋ(t) + A(x(t)) = 0`, `x(0) = u₀`, `ẋ(0) = v₀` (`S(A, u₀, v₀)` / `S(A_λ, u₀_λ, v₀_λ)`,
+`ME-Stability_of_ODE.tex`, lines 360–377). -/
+@[expose] def IsCocoerciveSecondOrderSol (A_op : H → H) (γ T : ℝ) (u₀ v₀ : H)
+    (x v : ℝ → H) : Prop :=
   IsSecondOrderSol (fun _ u y ↦ -(A_op u + γ • y)) T u₀ v₀ x v
 
 /-- Definitional unfolding of `IsCocoerciveSecondOrderSol`. -/
@@ -169,9 +171,8 @@ theorem existsUnique_cocoerciveSecondOrderSol [CompleteSpace H] {A_op : H → H}
   existsUnique_secondOrderCauchy_of_caratheodoryLipschitz
     (caratheodoryLipschitzOn_cocoerciveLift hT hγ hα hA) u₀ v₀
 
-/-- **Theorem 4.1 (`\label{thm-dyn-syst}`, `\eqref{estimate-sods}` in `ME-Stability_of_ODE.tex`,
-lines 387–404): Quantitative Lipschitz stability for second-order dynamical systems governed by
-cocoercive operators**.
+/-- **Theorem 4.1 (Eq. (4.1) in `ME-Stability_of_ODE.tex`, lines 387–404): Quantitative Lipschitz
+stability for second-order dynamical systems governed by cocoercive operators**.
 Under `(C₁)` (`A_λ` is `α_λ`-cocoercive with `α_λ⁻¹ < γ`) and `(C₂)` (`A_λ` is `L'`-Lipschitz
 in `λ`), with `M = γ * (2 + T)`, the unique strong solutions `(x_λ, v_λ)` and `(x, v)` satisfy
 `‖x_λ(t) - x(t)‖ ≤ (1 + γ (2 / M) ((2 / M) (exp(M t / 2) - 1) - t)) ‖u₀_λ - u₀‖ +`
@@ -193,14 +194,18 @@ theorem cocoerciveSecondOrder_lipschitz_stability [CompleteSpace H]
         (2 / M) * (Real.exp (M * t / 2) - 1) * ‖v₀_lam - v₀‖ +
         L' * (2 / M) * ((2 / M) * (Real.exp (M * t / 2) - 1) - t) * ‖lam - lamBar‖ := by
   intro M t ht
+  obtain ⟨hx_ac, hv_ac, _, _, _, _⟩ :=
+    isSecondOrderSol_iff.mp (isCocoerciveSecondOrderSol_iff.mp hsol)
+  obtain ⟨hxl_ac, hvl_ac, _, _, _, _⟩ :=
+    isSecondOrderSol_iff.mp (isCocoerciveSecondOrderSol_iff.mp hsol_lam)
   obtain ⟨Mx1, hMx1⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    (hsol.1.continuousOn'.sub continuousOn_const).norm
+    (hx_ac.continuousOn'.sub continuousOn_const).norm
   obtain ⟨Mx2, hMx2⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    (hsol_lam.1.continuousOn'.sub continuousOn_const).norm
+    (hxl_ac.continuousOn'.sub continuousOn_const).norm
   obtain ⟨Mv1, hMv1⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    (hsol.2.1.continuousOn'.sub continuousOn_const).norm
+    (hv_ac.continuousOn'.sub continuousOn_const).norm
   obtain ⟨Mv2, hMv2⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    (hsol_lam.2.1.continuousOn'.sub continuousOn_const).norm
+    (hvl_ac.continuousOn'.sub continuousOn_const).norm
   rw [min_eq_left hT.le, max_eq_right hT.le] at hMx1 hMx2 hMv1 hMv2
   simp only [Pi.sub_apply, norm_norm] at hMx1 hMx2 hMv1 hMv2
   let r : ℝ := max (max Mx1 Mx2) (max Mv1 Mv2) + 1
@@ -231,8 +236,8 @@ theorem cocoerciveSecondOrder_lipschitz_stability [CompleteSpace H]
     · dsimp only [r]; linarith
   let f : Λ → ℝ → H → H → H := fun l _ u y ↦ -(A l u + γ • y)
   have hreg : IsParametricSecondOrderRegular f V T u₀ v₀ r γ L' := by
-    refine ⟨fun l hl ↦ ?_, fun l hl s _ u _ u' _ y _ y' _ ↦ ?_,
-      fun l hl l' hl' s _ u _ y _ ↦ ?_⟩
+    refine isParametricSecondOrderRegular_iff.mpr ⟨fun l hl ↦ ?_,
+      fun l hl s _ u _ u' _ y _ y' _ ↦ ?_, fun l hl l' hl' s _ u _ y _ ↦ ?_⟩
     · obtain ⟨α, hα_pos, hA_coc, _⟩ := hC1 l hl
       have hA_cont : Continuous (A l) := (hA_coc.lipschitzWith hα_pos).continuous
       exact ((hA_cont.comp (continuous_fst.comp continuous_snd)).add
@@ -286,9 +291,9 @@ end CocoerciveSystems
 
 section RLCCircuit
 
-/-- The Green's function `G(t, s)` (`\eqref{ex3}`, `ME-Stability_of_ODE.tex`, lines 450–454)
+/-- The Green's function `G(t, s)` (Eq. (4.4), `ME-Stability_of_ODE.tex`, lines 450–454)
 for the damped second-order RLC operator `d²x/dt² + τ dx/dt` with `x(0) = ẋ(0) = 0`. -/
-noncomputable def rlcGreen (τ t s : ℝ) : ℝ :=
+@[expose] noncomputable def rlcGreen (τ t s : ℝ) : ℝ :=
   if s ≤ t then (1 / τ) * (1 - Real.exp (τ * (s - t))) else 0
 
 /-- Definitional unfolding of `rlcGreen`. -/
@@ -308,10 +313,11 @@ theorem rlcGreen_of_gt {τ t s : ℝ} (hts : t < s) :
     rlcGreen τ t s = 0 :=
   ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr hts)
 
-/-- **Green's function integral equivalence (`\eqref{ex1}`–`\eqref{ex2}`, lines 424–447)**:
-For `τ ≠ 0` and continuous `g : ℝ → ℝ → ℝ`, a curve `x : ℝ → ℝ` is a strong solution on `[0, 1]`
-of `ẍ(t) + τ ẋ(t) = g(t, x(t))`, `x(0) = ẋ(0) = 0` iff `x` satisfies the Volterra–Fredholm
-integral equation `x(t) = ∫ s in 0..1, rlcGreen τ t s * g s (x s)` for all `t ∈ [0, 1]`. -/
+/-- **Green's function integral equivalence (Eqs. (4.2)–(4.3), `ME-Stability_of_ODE.tex`,
+lines 424–447)**: For `τ ≠ 0` and continuous `g : ℝ → ℝ → ℝ`, a curve `x : ℝ → ℝ` is a strong
+solution on `[0, 1]` of `ẍ(t) + τ ẋ(t) = g(t, x(t))`, `x(0) = ẋ(0) = 0` iff `x` satisfies the
+Volterra–Fredholm integral equation `x(t) = ∫ s in 0..1, rlcGreen τ t s * g s (x s)` for all
+`t ∈ [0, 1]`. -/
 theorem rlcODE_iff_integralEq {τ : ℝ} (hτ : τ ≠ 0) {g : ℝ → ℝ → ℝ}
     (hg : Continuous (fun p : ℝ × ℝ ↦ g p.1 p.2)) {x : ℝ → ℝ} (hx : ContinuousOn x (Icc 0 1)) :
     (∃ v : ℝ → ℝ, IsSecondOrderSol (fun t u y ↦ g t u - τ * y) 1 0 0 x v) ↔
@@ -350,21 +356,21 @@ theorem rlcODE_iff_integralEq {τ : ℝ} (hτ : τ ≠ 0) {g : ℝ → ℝ → �
   constructor
   · rintro ⟨v, hv_sol⟩ t ht
     rw [hint_eq t ht]
+    obtain ⟨hv_xac, hv_vac, hv_x0, hv_v0, hv_xd, hv_vd⟩ := isSecondOrderSol_iff.mp hv_sol
     have hv_cont0 : ContinuousOn v (Icc 0 1) :=
-      uIcc_of_le (zero_le_one : (0 : ℝ) ≤ 1) ▸ hv_sol.2.1.continuousOn'
+      uIcc_of_le (zero_le_one : (0 : ℝ) ≤ 1) ▸ hv_vac.continuousOn'
     have hv_int : ∀ r ∈ Icc 0 1, v r = ∫ s in 0..r, (g s (x s) - τ * v s) := by
       have h := (ODE.absolutelyContinuousOnInterval_and_ae_hasDerivAt_iff_eq_add_intervalIntegral
         zero_le_one ((hgx_cont.sub (continuousOn_const.mul hv_cont0)).integrableOn_Icc)).mp
-        ⟨hv_sol.2.1, hv_sol.2.2.2.2.2⟩
+        ⟨hv_vac, hv_vd⟩
       dsimp only [Pi.sub_apply, Pi.mul_apply] at h
       intro r hr
-      simpa only [hv_sol.2.2.2.1, zero_add] using h r hr
+      simpa only [hv_v0, zero_add] using h r hr
     have hx_int : ∀ r ∈ Icc 0 1, x r = ∫ s in 0..r, v s := by
       have h := (ODE.absolutelyContinuousOnInterval_and_ae_hasDerivAt_iff_eq_add_intervalIntegral
-        zero_le_one hv_cont0.integrableOn_Icc).mp
-        ⟨hv_sol.1, hv_sol.2.2.2.2.1⟩
+        zero_le_one hv_cont0.integrableOn_Icc).mp ⟨hv_xac, hv_xd⟩
       intro r hr
-      simpa only [hv_sol.2.2.1, zero_add] using h r hr
+      simpa only [hv_x0, zero_add] using h r hr
     have hv_deriv_Ioo : ∀ s ∈ Ioo 0 1, HasDerivAt v (g s (x s) - τ * v s) s := by
       intro s hs
       have hcont_rhs : ContinuousOn (fun r ↦ g r (x r) - τ * v r) (Icc 0 1) :=
@@ -678,19 +684,20 @@ theorem rlcODE_iff_integralEq {τ : ℝ} (hτ : τ ≠ 0) {g : ℝ → ℝ → �
       (ODE.absolutelyContinuousOnInterval_and_ae_hasDerivAt_iff_eq_add_intervalIntegral
         (x := x) zero_le_one (hv_cont.integrableOn_Icc)).mpr fun t ht ↦ by
         rw [hx0, zero_add]; exact hx_eq_int t ht
-    refine ⟨hx_ac_ae.1, hv_ac, hx_eq_int 0 (left_mem_Icc.mpr zero_le_one) |>.trans
-      intervalIntegral.integral_same, by simp [v], hx_ac_ae.2, ?_⟩
+    refine isSecondOrderSol_iff.mpr
+      ⟨hx_ac_ae.1, hv_ac, hx_eq_int 0 (left_mem_Icc.mpr zero_le_one) |>.trans
+        intervalIntegral.integral_same, by simp [v], hx_ac_ae.2, ?_⟩
     rw [ae_restrict_iff' measurableSet_Icc]
     have hne0 : ∀ᵐ t : ℝ, t ≠ 0 := by simp [ae_iff, measure_singleton]
     have hne1 : ∀ᵐ t : ℝ, t ≠ 1 := by simp [ae_iff, measure_singleton]
     filter_upwards [hne0, hne1] with t ht0 ht1 ht
     exact hv_deriv t ⟨ht.1.lt_of_ne' ht0, ht.2.lt_of_ne ht1⟩
 
-/-- **Theorem 4.2 (`\label{thm-stab-RLC}`, `\eqref{stab-RLC}` in `ME-Stability_of_ODE.tex`,
-lines 480–507): Quantitative Lipschitz stability for the RLC parallel circuit current ODE**.
+/-- **Theorem 4.2 (Eq. (4.6) in `ME-Stability_of_ODE.tex`, lines 480–507): Quantitative Lipschitz
+stability for the RLC parallel circuit current ODE**.
 With `τ = R / L_ind > 0`, `L_lip = max β τ`, and `M = 3 * L_lip`, under hypotheses `(i)–(v)`,
-the perturbed RLC system `\eqref{pbb}` admits a unique strong solution `(x_λ, v_λ)` on `[0, 1]`
-satisfying
+both the unperturbed RLC system (Eq. (4.2)/(4.3)) and the perturbed RLC system (Eq. (4.5)) admit
+unique strong solutions `(x, v)` and `(x_λ, v_λ)` on `[0, 1]`, satisfying
 `|x_λ(t) - x(t)| ≤ (1 + L_lip (2 / M) ((2 / M) (exp(M t / 2) - 1) - t)) |x₀_λ| +`
 `(2 / M) (exp(M t / 2) - 1) |v₀_λ| + L' (2 / M) ((2 / M) (exp(M t / 2) - 1) - t) ‖λ - λ̄‖`
 for all `t ∈ [0, 1]`. -/
@@ -713,6 +720,12 @@ theorem rlcCircuit_lipschitz_stability
     ∃ x v x_lam v_lam : ℝ → ℝ,
       IsSecondOrderSol (fun t u y ↦ g lamBar t u - τ * y) 1 0 0 x v ∧
       IsSecondOrderSol (fun t u y ↦ g lam t u - τ * y) 1 x₀_lam v₀_lam x_lam v_lam ∧
+      (∀ x' v' : ℝ → ℝ,
+        IsSecondOrderSol (fun t u y ↦ g lamBar t u - τ * y) 1 0 0 x' v' →
+          EqOn x' x (Icc 0 1) ∧ EqOn v' v (Icc 0 1)) ∧
+      (∀ x' v' : ℝ → ℝ,
+        IsSecondOrderSol (fun t u y ↦ g lam t u - τ * y) 1 x₀_lam v₀_lam x' v' →
+          EqOn x' x_lam (Icc 0 1) ∧ EqOn v' v_lam (Icc 0 1)) ∧
       ∀ t ∈ Icc 0 1, |x_lam t - x t| ≤
         (1 + L_lip * (2 / M) * ((2 / M) * (Real.exp (M * t / 2) - 1) - t)) * |x₀_lam| +
           (2 / M) * (Real.exp (M * t / 2) - 1) * |v₀_lam| +
@@ -771,28 +784,45 @@ theorem rlcCircuit_lipschitz_stability
             τ * |u₁.ofLp.2 - u₂.ofLp.2| := by rw [abs_mul, abs_of_pos hτ]
         _ ≤ β * |u₁.ofLp.1 - u₂.ofLp.1| + τ * |u₁.ofLp.2 - u₂.ofLp.2| :=
             add_le_add (hg_lip_x l hl _ hproj u₁.ofLp.1 u₂.ofLp.1) le_rfl
-  obtain ⟨x, v, hsol_ext, _⟩ :=
+  obtain ⟨x, v, hsol_ext, huniq_ext⟩ :=
     existsUnique_secondOrderCauchy_of_caratheodoryLipschitz (hcar lamBar hlamBar) 0 0
-  obtain ⟨x_lam, v_lam, hsol_lam_ext, _⟩ :=
+  obtain ⟨x_lam, v_lam, hsol_lam_ext, huniq_lam_ext⟩ :=
     existsUnique_secondOrderCauchy_of_caratheodoryLipschitz (hcar lam hlam) x₀_lam v₀_lam
+  obtain ⟨hx_ac, hv_ac, hx0, hv0, hx_d, hv_d⟩ := isSecondOrderSol_iff.mp hsol_ext
+  obtain ⟨hxl_ac, hvl_ac, hxl0, hvl0, hxl_d, hvl_d⟩ := isSecondOrderSol_iff.mp hsol_lam_ext
   have hsol : IsSecondOrderSol (fun t u y ↦ g lamBar t u - τ * y) 1 0 0 x v := by
-    refine ⟨hsol_ext.1, hsol_ext.2.1, hsol_ext.2.2.1, hsol_ext.2.2.2.1, hsol_ext.2.2.2.2.1, ?_⟩
-    filter_upwards [hsol_ext.2.2.2.2.2, ae_restrict_mem measurableSet_Icc] with t ht htm
+    refine isSecondOrderSol_iff.mpr ⟨hx_ac, hv_ac, hx0, hv0, hx_d, ?_⟩
+    filter_upwards [hv_d, ae_restrict_mem measurableSet_Icc] with t ht htm
     rwa [hgExt_eq lamBar t (x t) htm] at ht
   have hsol_lam : IsSecondOrderSol (fun t u y ↦ g lam t u - τ * y) 1 x₀_lam v₀_lam x_lam v_lam := by
-    refine ⟨hsol_lam_ext.1, hsol_lam_ext.2.1, hsol_lam_ext.2.2.1, hsol_lam_ext.2.2.2.1,
-      hsol_lam_ext.2.2.2.2.1, ?_⟩
-    filter_upwards [hsol_lam_ext.2.2.2.2.2, ae_restrict_mem measurableSet_Icc] with t ht htm
+    refine isSecondOrderSol_iff.mpr ⟨hxl_ac, hvl_ac, hxl0, hvl0, hxl_d, ?_⟩
+    filter_upwards [hvl_d, ae_restrict_mem measurableSet_Icc] with t ht htm
     rwa [hgExt_eq lam t (x_lam t) htm] at ht
-  refine ⟨x, v, x_lam, v_lam, hsol, hsol_lam, fun t ht ↦ ?_⟩
+  have huniq : ∀ x' v' : ℝ → ℝ,
+      IsSecondOrderSol (fun t u y ↦ g lamBar t u - τ * y) 1 0 0 x' v' →
+      EqOn x' x (Icc 0 1) ∧ EqOn v' v (Icc 0 1) := by
+    intro x' v' h'
+    obtain ⟨hx'_ac, hv'_ac, hx'0, hv'0, hx'_d, hv'_d⟩ := isSecondOrderSol_iff.mp h'
+    refine huniq_ext x' v' (isSecondOrderSol_iff.mpr ⟨hx'_ac, hv'_ac, hx'0, hv'0, hx'_d, ?_⟩)
+    filter_upwards [hv'_d, ae_restrict_mem measurableSet_Icc] with t ht htm
+    rwa [hgExt_eq lamBar t (x' t) htm]
+  have huniq_lam : ∀ x' v' : ℝ → ℝ,
+      IsSecondOrderSol (fun t u y ↦ g lam t u - τ * y) 1 x₀_lam v₀_lam x' v' →
+      EqOn x' x_lam (Icc 0 1) ∧ EqOn v' v_lam (Icc 0 1) := by
+    intro x' v' h'
+    obtain ⟨hx'_ac, hv'_ac, hx'0, hv'0, hx'_d, hv'_d⟩ := isSecondOrderSol_iff.mp h'
+    refine huniq_lam_ext x' v' (isSecondOrderSol_iff.mpr ⟨hx'_ac, hv'_ac, hx'0, hv'0, hx'_d, ?_⟩)
+    filter_upwards [hv'_d, ae_restrict_mem measurableSet_Icc] with t ht htm
+    rwa [hgExt_eq lam t (x' t) htm]
+  refine ⟨x, v, x_lam, v_lam, hsol, hsol_lam, huniq, huniq_lam, fun t ht ↦ ?_⟩
   obtain ⟨Mx1, hMx1⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    (hsol.1.continuousOn'.sub continuousOn_const).norm
+    (hx_ac.continuousOn'.sub continuousOn_const).norm
   obtain ⟨Mx2, hMx2⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    (hsol_lam.1.continuousOn'.sub continuousOn_const).norm
+    (hxl_ac.continuousOn'.sub continuousOn_const).norm
   obtain ⟨Mv1, hMv1⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    (hsol.2.1.continuousOn'.sub continuousOn_const).norm
+    (hv_ac.continuousOn'.sub continuousOn_const).norm
   obtain ⟨Mv2, hMv2⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    (hsol_lam.2.1.continuousOn'.sub continuousOn_const).norm
+    (hvl_ac.continuousOn'.sub continuousOn_const).norm
   rw [min_eq_left zero_le_one, max_eq_right zero_le_one] at hMx1 hMx2 hMv1 hMv2
   simp only [Pi.sub_apply, norm_norm] at hMx1 hMx2 hMv1 hMv2
   let r : ℝ := max (max Mx1 Mx2) (max Mv1 Mv2) + 1
@@ -823,8 +853,8 @@ theorem rlcCircuit_lipschitz_stability
     · dsimp only [r]; linarith
   have hreg : IsParametricSecondOrderRegular
       (fun l s u y ↦ g l s u - τ * y) V 1 0 0 r L_lip L' := by
-    refine ⟨fun l hl ↦ ?_, fun l hl s hs u _ u' _ y _ y' _ ↦ ?_,
-      fun l hl l' hl' s hs u _ y _ ↦ ?_⟩
+    refine isParametricSecondOrderRegular_iff.mpr ⟨fun l hl ↦ ?_,
+      fun l hl s hs u _ u' _ y _ y' _ ↦ ?_, fun l hl l' hl' s hs u _ y _ ↦ ?_⟩
     · exact (((hg_cont l hl).comp (continuous_fst.prodMk (continuous_fst.comp continuous_snd))).sub
         (continuous_const.mul (continuous_snd.comp continuous_snd))).continuousOn
     · rw [Real.norm_eq_abs, Real.norm_eq_abs, Real.norm_eq_abs]
@@ -868,9 +898,8 @@ section LinearControlSystems
 variable {Λ H : Type*} [NormedAddCommGroup Λ]
   [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- **Theorem 4.3 (`\label{appcont}`, `\eqref{z-lambda}` in `ME-Stability_of_ODE.tex`,
-lines 579–615): Observability Lipschitz stability for second-order parametric linear control
-systems**.
+/-- **Theorem 4.3 (Eq. (4.7) in `ME-Stability_of_ODE.tex`, lines 579–615): Observability Lipschitz
+stability for second-order parametric linear control systems**.
 Under hypotheses `(H₁)–(H₄)`:
 - `(H₁)` trajectories `(x, v)` and `(x_λ, v_λ)` remain in `B(x₀, r) × B(v₀, r)` on `[0, T]`,
 - `(H₂)` `‖A_λ‖ ≤ α` (`α > 0`),
@@ -914,8 +943,8 @@ theorem linearControl_observability_lipschitz_stability
   have hM : 0 < M := mul_pos hL (by linarith)
   let f : Λ → ℝ → H → H → H := fun l s y w ↦ A_op l y + γ • w + B_op l (u s)
   have hreg : IsParametricSecondOrderRegular f V T x₀ v₀ r L L' := by
-    refine ⟨fun l hl ↦ ?_, fun l hl s _ y _ y' _ w _ w' _ ↦ ?_,
-      fun l hl l' hl' s hs y hy w _ ↦ ?_⟩
+    refine isParametricSecondOrderRegular_iff.mpr ⟨fun l hl ↦ ?_,
+      fun l hl s _ y _ y' _ w _ w' _ ↦ ?_, fun l hl l' hl' s hs y hy w _ ↦ ?_⟩
     · have hc1 : ContinuousOn (fun p : ℝ × H × H ↦ A_op l p.2.1 + γ • p.2.2)
           (Icc 0 T ×ˢ Metric.ball x₀ r ×ˢ Metric.ball v₀ r) :=
         ((A_op l).continuous.comp (continuous_fst.comp continuous_snd)).add

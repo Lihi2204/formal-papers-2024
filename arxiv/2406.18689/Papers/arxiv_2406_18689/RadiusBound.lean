@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Charlene Kalle, Fanni Sélley, Jörg
+   Adapted (AI-generated Lean 4 formalization) from: Charlene Kalle, Fanni M. Sélley, Jörg M.
    Thuswaldner, "A finiteness condition for complex continued fraction algorithms",
-   arXiv:2406.18689, https://arxiv.org/abs/2406.18689, DOI: https://doi.org/10.1090/proc/17380.
+   arXiv:2406.18689v2, https://arxiv.org/abs/2406.18689, DOI: https://doi.org/10.1090/proc/17380.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,15 +16,15 @@ public import Papers.arxiv_2406_18689.BoundaryRecurrence
 /-!
 # Radius Bounds along Boundary Orbit Chains
 
-Formalization of Lemma 5.3 and the single-step circle radius and coefficient
-growth bounds from Section 5 of C. Kalle, F. M. Sélley, and
+Formalization of Lemma 4.4 and the single-step circle radius and coefficient
+growth bounds from Section 4 of C. Kalle, F. M. Sélley, and
 J. M. Thuswaldner, *A finiteness condition for complex continued fraction algorithms*
-(`arXiv:2406.18689`):
+(`arXiv:2406.18689v2`):
 
 1. **Minimal distance $\rho_{\min}(\boldsymbol{\alpha})$**:
    `rhoMin`, `rhoMin_nonneg`, `norm_le_one_sub_two_mul_rhoMin`,
    `rhoMin_pos_of_mem_strictAdmissibleSet`.
-2. **Lemma `\label{l:rho}`**:
+2. **Lemma 4.4**:
    `rhoMin_lt_orbitRadius_le`, showing that every Euclidean circle $G_n$ ($A_{n-1} \neq 0$)
    appearing in a valid orbit chain $(G_0, \dots, G_N)$ satisfies
    $\rho_{\min}(\boldsymbol{\alpha}) < \rho_n \le |B_0| / 2$.
@@ -44,25 +44,25 @@ J. M. Thuswaldner, *A finiteness condition for complex continued fraction algori
 
 ## Source correspondence
 
-- `alphahurwitz_markov.tex`, Section 5:
-  - Lemma `\label{l:rho}`: `rhoMin`, `rhoMin_lt_orbitRadius_le`.
+- `alphahurwitz_markov_arxiv_20241210.tex` (`arXiv:2406.18689v2`), Section 4:
+  - Lemma 4.4: `rhoMin`, `rhoMin_lt_orbitRadius_le`.
 
 ## Formalization Notes
 
-None in this module (see `README.md#formalization-notes` for `\label{lem:D}`).
+None in this module (see `README.md#formalization-notes` for Lemma 3.1 and Section 4).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_18689
 
 open AlphaHurwitzContFract Complex MeasureTheory Set
 
-/-! ### Minimal distance $\rho_{\min}(\boldsymbol{\alpha})$ and Lemma `\label{l:rho}` -/
+/-! ### Minimal distance $\rho_{\min}(\boldsymbol{\alpha})$ and Lemma 4.4 -/
 
 /-- Half the minimum Euclidean distance between $\overline{U_{\boldsymbol{\alpha}}}$ and the
-unit circle $C_1(0) = S^1(0)$, matching $\rho_{\min}$ in Lemma `\label{l:rho}`. -/
-noncomputable def rhoMin (α : ℝ × ℝ) : ℝ :=
+unit circle $C_1(0) = S^1(0)$, matching $\rho_{\min}$ in Lemma 4.4. -/
+@[expose] noncomputable def rhoMin (α : ℝ × ℝ) : ℝ :=
   sInf ((fun p : ℂ × ℂ ↦ ‖p.1 - p.2‖) ''
     (closure (alphaSquare α) ×ˢ Metric.sphere (0 : ℂ) 1)) / 2
 

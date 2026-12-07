@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basil M. Idrees, Shivangi Dubey Sharma,
    Ketan Rajawat, "Analysis of Decentralized Stochastic Successive Convex Approximation for
-   composite non-convex problems", arXiv:2405.07100 (v4), https://arxiv.org/abs/2405.07100.
+   composite non-convex problems", arXiv:2405.07100 (v2), https://arxiv.org/abs/2405.07100.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Formalizes the mean-squared stationary gap bound (`the1`), the transient/steady-
 decomposition and asymptotic `limsup` bound, the `O(T^{-2/3})` rate and `O(ε^{-3/2})`
 stochastic first-order oracle (SFO) complexity (`col1`), and an intended-domain joint
 non-vacuity witness for *Analysis of Decentralized Stochastic Successive Convex Approximation
-for composite non-convex problems* (`arXiv:2405.07100v4`).
+for composite non-convex problems* (`arXiv:2405.07100v2`).
 
 ## Main declarations
 

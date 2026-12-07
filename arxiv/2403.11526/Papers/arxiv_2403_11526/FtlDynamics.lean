@@ -801,7 +801,7 @@ theorem isFtLSolution_unique_on_Ici {v : ℝ → ℝ} {L : ℝ≥0} (hv : IsVelo
     rw [hx₁.last_eq ht, hx₂.last_eq ht]
   linarith
 
-/-! ### Discrete minimum and maximum principles (Remark 2.3) -/
+/-! ### Discrete minimum and maximum principles (Remark 2.4) -/
 
 /-- Discrete minimum principle for the inverse discrete density: under `IsVelocityV1`, any lower
 bound $m \le y_k^N(0)$ holding across all initial gaps persists for all $t \ge 0$ and all
@@ -1006,7 +1006,7 @@ theorem sup'_discreteDensity_le_init {v : ℝ → ℝ} {L : ℝ≥0} (hv : IsVel
     intro k _
     exact (hx.discreteDensity_mem_Ioc le_rfl k).2
 
-/-! ### Proposition 2.4: inverse-density contraction and discrete density stability -/
+/-! ### Proposition 2.5: inverse-density contraction and discrete density stability -/
 
 private lemma sum_abs_le_of_sum_sign_mul_deriv_nonpos {ι : Type*} [Fintype ι]
     {f f' : ι → ℝ → ℝ} {K : ℝ≥0} {t : ℝ} (ht : 0 ≤ t)

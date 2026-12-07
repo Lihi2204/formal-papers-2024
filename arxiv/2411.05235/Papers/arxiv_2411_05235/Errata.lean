@@ -57,6 +57,17 @@ parameters from Table 1 (`main.tex:591-598`):
      fractional persistence and invariance conditions (`frac_invariance_fracThreshold` and
      `frac_persistence`) on biological parameters `N = 10, μ = 1/10, γ = 1/5, β = 1/20, ε = 1/2,
      α = 7/10, R₀ = 1`.
+5. **Non-constant Caputo Lyapunov trajectory witnesses**:
+   * `frac_lyapunov_subthreshold_nonconst_witness`: proves that
+     `fracLyapunovOp_sq_div_two_le` and `fracLyapunovOp_linear_eq` hold on a genuinely
+     non-constant positive Volterra–Caputo trajectory (`R t < R₀`, `R t > 0`) with strictly
+     negative `fracLyapunovOp`.
+   * `frac_lyapunov_superthreshold_nonconst_witness`: proves that
+     `fracLyapunovOp_fracPositivityLyapunov_le`,
+     `fracLyapunovOp_fracPositivityLyapunov_le_of_one_le`,
+     and `fracLyapunovOp_fracEndemicLyapunov_le` hold on a genuinely non-constant, non-equilibrium
+     positive Volterra–Caputo trajectory (`R₀ < R t < ξ_f`) with strictly negative endemic
+     `fracLyapunovOp`.
 
 ## Main declarations
 
@@ -67,6 +78,8 @@ parameters from Table 1 (`main.tex:591-598`):
 * `Papers.arxiv_2411_05235.table1_extinction_joint_witness`
 * `Papers.arxiv_2411_05235.table1_persistence_joint_witness`
 * `Papers.arxiv_2411_05235.frac_persistence_fracThreshold_joint_witness`
+* `Papers.arxiv_2411_05235.frac_lyapunov_subthreshold_nonconst_witness`
+* `Papers.arxiv_2411_05235.frac_lyapunov_superthreshold_nonconst_witness`
 -/
 
 public section
@@ -438,6 +451,213 @@ theorem frac_persistence_fracThreshold_joint_witness :
   exact ⟨hK, hε_gt, hε_lt, hR₀, hp.1, (hp.2 R₀ hR₀).1, (hp.2 R₀ hR₀).2⟩
 
 end JointNonVacuity
+
+/-! ### 5. Non-Constant Trajectory Witnesses for Repaired Caputo Lyapunov Inequalities -/
+
+section FractionalLyapunovWitnesses
+
+private lemma continuousOn_amrDrift_comp_nonneg {N μ γ β ε : ℝ} {R : ℝ → ℝ}
+    (hR : ContinuousOn R (Ici 0)) (hε : 0 ≤ ε) (hnn : ∀ t ∈ Ici 0, 0 ≤ R t) :
+    ContinuousOn (amrDrift N μ γ β ε ∘ R) (Ici 0) := by
+  have heq : (amrDrift N μ γ β ε ∘ R) = fun t ↦
+      β * (R t / (1 + ε * R t)) * (N - R t) - (γ + μ) * R t := by
+    ext t; simp [amrDrift_apply]
+  rw [heq]
+  have hden : ContinuousOn (fun t ↦ 1 + ε * R t) (Ici 0) :=
+    continuousOn_const.add (continuousOn_const.mul hR)
+  exact ((continuousOn_const.mul (hR.div hden fun t ht ↦
+    by linarith [mul_nonneg hε (hnn t ht)])).mul (continuousOn_const.sub hR)).sub
+    (continuousOn_const.mul hR)
+
+/-- Non-constant trajectory witness for `fracLyapunovOp_sq_div_two_le` and
+`fracLyapunovOp_linear_eq` on the Table 1 *E. coli*–colistin extinction parameters
+(`N = 10^6`, `μ = 1/10`, `γ = 3/2`, `β = 5e-7`, `ε = 1e-6`, `α = 7/10`, `R₀ = 1/6`): exhibits a
+genuine positive Volterra–Caputo trajectory `R` and `t ∈ (0, 1)` with `R t < R₀` (`R t ≠ R 0`),
+`R t > 0`, and strictly negative quadratic and linear Caputo Lyapunov derivatives. -/
+theorem frac_lyapunov_subthreshold_nonconst_witness :
+    let N : ℝ := (10 : ℝ) ^ 6
+    let μ : ℝ := 1 / 10
+    let γ : ℝ := 3 / 2
+    let β : ℝ := 5 * (10 : ℝ) ^ (-7 : ℤ)
+    let ε : ℝ := (10 : ℝ) ^ (-6 : ℤ)
+    let α : ℝ := 7 / 10
+    let R₀ : ℝ := 1 / 6
+    let b := amrDrift N μ γ β ε
+    ∃ R : ℝ → ℝ, ∃ t ∈ Ioo (0 : ℝ) 1,
+      ODE.SolvesCaputoIVPOn α b R₀ 1 R ∧
+      (∀ s ∈ Ico 0 1, 0 < R s) ∧
+      R t < R₀ ∧ R t ≠ R 0 ∧
+      fracLyapunovOp α (fun s ↦ (R s) ^ 2 / 2) t ≤
+        -(R t) ^ 2 * ((β + ε * (γ + μ)) / (1 + ε * R t)) *
+          (|fracEndemicEquilibrium N μ γ β ε| + R t) ∧
+      fracLyapunovOp α (fun s ↦ (R s) ^ 2 / 2) t < 0 ∧
+      fracLyapunovOp α R t =
+        -R t * ((β + ε * (γ + μ)) / (1 + ε * R t)) *
+          (|fracEndemicEquilibrium N μ γ β ε| + R t) ∧
+      fracLyapunovOp α R t < 0 := by
+  intro N μ γ β ε α R₀ b
+  have hα0 : 0 < α := by dsimp [α]; norm_num
+  have hα1 : α < 1 := by dsimp [α]; norm_num
+  have hN : 0 < N := by dsimp [N]; norm_num
+  have hμ : 0 < μ := by dsimp [μ]; norm_num
+  have hγ : 0 ≤ γ := by dsimp [γ]; norm_num
+  have hβ : 0 ≤ β := by dsimp [β]; norm_num
+  have hε : 0 ≤ ε := by dsimp [ε]; norm_num
+  have hden_ne : β + ε * (γ + μ) ≠ 0 := by dsimp [β, ε, γ, μ]; positivity
+  have hK : fracThreshold N μ γ β < 1 := by dsimp [N, μ, γ, β]; rw [fracThreshold_def]; norm_num
+  have hR₀_N : R₀ ∈ Ioo 0 N := by dsimp [R₀, N]; exact ⟨by norm_num, by norm_num⟩
+  have hb0_neg : b R₀ < 0 := by dsimp [b, R₀, N, μ, γ, β, ε]; rw [amrDrift_apply]; norm_num
+  obtain ⟨R, hsol, hmem, _⟩ := frac_invariance_Ioo_N hα0 hα1.le hN hμ hγ hε hR₀_N
+  let g : ℝ → ℝ := b ∘ R
+  have hg_cont : ContinuousOn g (Ici 0) :=
+    continuousOn_amrDrift_comp_nonneg hsol.continuousOn hε fun s hs ↦ (hmem s hs).1.le
+  have hg0 : g 0 = b R₀ := by dsimp [g]; rw [hsol.apply_zero]
+  have hev : ∀ᶠ s in 𝓝[Ici (0 : ℝ)] 0, g s < g 0 / 2 :=
+    (hg_cont 0 le_rfl).eventually (Iio_mem_nhds (by linarith [hb0_neg, hg0]))
+  rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
+  obtain ⟨r, hr_pos, hr⟩ := hev
+  let t : ℝ := min (r / 2) (1 / 2)
+  have ht_pos : 0 < t := lt_min (by linarith) (by norm_num)
+  have ht_lt : t < 1 := (min_le_right _ _).trans_lt (by norm_num)
+  have ht : t ∈ Ioo (0 : ℝ) 1 := ⟨ht_pos, ht_lt⟩
+  have hrl_le : riemannLiouvilleIntegral α 0 g t ≤
+      riemannLiouvilleIntegral α 0 (fun _ ↦ g 0 / 2) t :=
+    riemannLiouvilleIntegral_mono_on hα0
+      ((hg_cont.mono Icc_subset_Ici_self).riemannLiouvilleIntegrable hα0)
+      (continuousOn_const.riemannLiouvilleIntegrable hα0) fun s hs ↦
+        (hr (by
+          rw [Real.dist_eq, sub_zero, abs_of_nonneg hs.1.le]
+          exact hs.2.trans_le (by linarith [min_le_left (r / 2) (1 / 2)])) hs.1.le).le
+  rw [riemannLiouvilleIntegral_const hα0 ht_pos.le, smul_eq_mul] at hrl_le
+  have hrl_neg : riemannLiouvilleIntegral α 0 g t < 0 := by
+    refine hrl_le.trans_lt (mul_neg_of_pos_of_neg ?_ (by linarith [hb0_neg, hg0]))
+    exact div_pos (Real.rpow_pos_of_pos (by linarith) _) (Real.Gamma_pos_of_pos (by linarith))
+  have hRt_lt : R t < R₀ := by
+    have heq := hsol.eq_at ht_pos.le
+    change R t = R₀ + riemannLiouvilleIntegral α 0 g t at heq
+    linarith
+  have hRt_ne : R t ≠ R 0 := by rw [hsol.apply_zero]; exact hRt_lt.ne
+  have hsol1 : ODE.SolvesCaputoIVPOn α b R₀ 1 R := hsol.solvesCaputoIVPOn 1
+  have hR_pos : ∀ s ∈ Ico 0 1, 0 < R s := fun s hs ↦ (hmem s hs.1).1
+  have hR_nn : ∀ s ∈ Ico 0 1, 0 ≤ R s := fun s hs ↦ (hR_pos s hs).le
+  have hRt_pos : 0 < R t := hR_pos t ⟨ht_pos.le, ht_lt⟩
+  have hsq := fracLyapunovOp_sq_div_two_le hα0 hα1 hμ hγ hβ hε hden_ne hK hsol1 hR_nn ht
+  have hlin := fracLyapunovOp_linear_eq hα0 hα1 hμ hγ hβ hε hden_ne hK hsol1 hR_nn ht
+  have hden_pos : 0 < β + ε * (γ + μ) := by dsimp [β, ε, γ, μ]; positivity
+  have hpole_pos : 0 < 1 + ε * R t := by linarith [mul_nonneg hε hRt_pos.le]
+  have hfac_pos : 0 < |fracEndemicEquilibrium N μ γ β ε| + R t :=
+    add_pos_of_nonneg_of_pos (abs_nonneg _) hRt_pos
+  have hsq_neg : -(R t) ^ 2 * ((β + ε * (γ + μ)) / (1 + ε * R t)) *
+      (|fracEndemicEquilibrium N μ γ β ε| + R t) < 0 := by
+    have hpos : 0 < (R t) ^ 2 * ((β + ε * (γ + μ)) / (1 + ε * R t)) *
+        (|fracEndemicEquilibrium N μ γ β ε| + R t) :=
+      mul_pos (mul_pos (sq_pos_of_pos hRt_pos) (div_pos hden_pos hpole_pos)) hfac_pos
+    linarith
+  have hlin_neg : -R t * ((β + ε * (γ + μ)) / (1 + ε * R t)) *
+      (|fracEndemicEquilibrium N μ γ β ε| + R t) < 0 := by
+    have hpos : 0 < R t * ((β + ε * (γ + μ)) / (1 + ε * R t)) *
+        (|fracEndemicEquilibrium N μ γ β ε| + R t) :=
+      mul_pos (mul_pos hRt_pos (div_pos hden_pos hpole_pos)) hfac_pos
+    linarith
+  exact ⟨R, t, ht, hsol1, hR_pos, hRt_lt, hRt_ne, hsq, hsq.trans_lt hsq_neg, hlin,
+    hlin.symm ▸ hlin_neg⟩
+
+/-- Non-constant, non-equilibrium trajectory witness for
+`fracLyapunovOp_fracPositivityLyapunov_le`, `fracLyapunovOp_fracPositivityLyapunov_le_of_one_le`,
+and `fracLyapunovOp_fracEndemicLyapunov_le` on superthreshold parameters (`N = 2`, `μ = 1/2`,
+`γ = 1/2`, `β = 2`, `ε = 1`, `α = 1/2`, `R₀ = 1/4`, `ξ_f = 1`): exhibits a genuine positive
+Volterra–Caputo trajectory `R` and `t ∈ (0, 1)` with `R₀ < R t < ξ_f` (`R t ≠ R 0`, `R t ≠ ξ_f`)
+and strictly negative endemic Caputo Lyapunov derivative. -/
+theorem frac_lyapunov_superthreshold_nonconst_witness :
+    let N : ℝ := 2
+    let μ : ℝ := 1 / 2
+    let γ : ℝ := 1 / 2
+    let β : ℝ := 2
+    let ε : ℝ := 1
+    let α : ℝ := 1 / 2
+    let R₀ : ℝ := 1 / 4
+    let b := amrDrift N μ γ β ε
+    let ξ_f := fracEndemicEquilibrium N μ γ β ε
+    1 < fracThreshold N μ γ β ∧
+      1 ≤ ε ∧
+      ∃ R : ℝ → ℝ, ∃ t ∈ Ioo (0 : ℝ) 1,
+        ODE.SolvesCaputoIVPOn α b R₀ 1 R ∧
+        (∀ s ∈ Ico 0 1, 0 < R s) ∧
+        R₀ < R t ∧ R t < ξ_f ∧ R t ≠ R 0 ∧ R t ≠ ξ_f ∧
+        fracLyapunovOp α (fracPositivityLyapunov ∘ R) t ≤ β * ((N - 1) / 2) ^ 2 + γ + μ ∧
+        fracLyapunovOp α (fracPositivityLyapunov ∘ R) t ≤ β * N + β + γ + μ ∧
+        fracLyapunovOp α (fracEndemicLyapunov ξ_f ∘ R) t ≤
+          -(R t - ξ_f) ^ 2 * (β + ε * (γ + μ)) / (1 + ε * R t) ∧
+        fracLyapunovOp α (fracEndemicLyapunov ξ_f ∘ R) t < 0 := by
+  intro N μ γ β ε α R₀ b ξ_f
+  have hα0 : 0 < α := by dsimp [α]; norm_num
+  have hα1 : α < 1 := by dsimp [α]; norm_num
+  have hN : 0 < N := by dsimp [N]; norm_num
+  have hμ : 0 < μ := by dsimp [μ]; norm_num
+  have hγ : 0 ≤ γ := by dsimp [γ]; norm_num
+  have hβ : 0 < β := by dsimp [β]; norm_num
+  have hε0 : 0 ≤ ε := by dsimp [ε]; norm_num
+  have hε1 : 1 ≤ ε := by dsimp [ε]; norm_num
+  have hK : 1 < fracThreshold N μ γ β := by dsimp [N, μ, γ, β]; rw [fracThreshold_def]; norm_num
+  have hξ_eq : ξ_f = 1 := by
+    dsimp [ξ_f, N, μ, γ, β, ε]; rw [fracEndemicEquilibrium_def]; norm_num
+  have hR₀_N : R₀ ∈ Ioo 0 N := by dsimp [R₀, N]; exact ⟨by norm_num, by norm_num⟩
+  have hb0_pos : 0 < b R₀ := by dsimp [b, R₀, N, μ, γ, β, ε]; rw [amrDrift_apply]; norm_num
+  obtain ⟨R, hsol, hmem, _⟩ := frac_invariance_Ioo_N hα0 hα1.le hN hμ hγ hε0 hR₀_N
+  let g : ℝ → ℝ := b ∘ R
+  have hg_cont : ContinuousOn g (Ici 0) :=
+    continuousOn_amrDrift_comp_nonneg hsol.continuousOn hε0 fun s hs ↦ (hmem s hs).1.le
+  have hg0 : g 0 = b R₀ := by dsimp [g]; rw [hsol.apply_zero]
+  have hev : ∀ᶠ s in 𝓝[Ici (0 : ℝ)] 0, g 0 / 2 < g s ∧ R s < ξ_f :=
+    ((hg_cont 0 le_rfl).eventually (Ioi_mem_nhds (by linarith [hb0_pos, hg0]))).and
+      ((hsol.continuousOn 0 le_rfl).eventually
+        (Iio_mem_nhds (by rw [hsol.apply_zero, hξ_eq]; dsimp [R₀]; norm_num)))
+  rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
+  obtain ⟨r, hr_pos, hr⟩ := hev
+  let t : ℝ := min (r / 2) (1 / 2)
+  have ht_pos : 0 < t := lt_min (by linarith) (by norm_num)
+  have ht_lt : t < 1 := (min_le_right _ _).trans_lt (by norm_num)
+  have ht : t ∈ Ioo (0 : ℝ) 1 := ⟨ht_pos, ht_lt⟩
+  have hrl_le : riemannLiouvilleIntegral α 0 (fun _ ↦ g 0 / 2) t ≤
+      riemannLiouvilleIntegral α 0 g t :=
+    riemannLiouvilleIntegral_mono_on hα0
+      (continuousOn_const.riemannLiouvilleIntegrable hα0)
+      ((hg_cont.mono Icc_subset_Ici_self).riemannLiouvilleIntegrable hα0) fun s hs ↦
+        (hr (by
+          rw [Real.dist_eq, sub_zero, abs_of_nonneg hs.1.le]
+          exact hs.2.trans_le (by linarith [min_le_left (r / 2) (1 / 2)])) hs.1.le).1.le
+  rw [riemannLiouvilleIntegral_const hα0 ht_pos.le, smul_eq_mul] at hrl_le
+  have hrl_pos : 0 < riemannLiouvilleIntegral α 0 g t := by
+    refine lt_of_lt_of_le (mul_pos ?_ (by linarith [hb0_pos, hg0])) hrl_le
+    exact div_pos (Real.rpow_pos_of_pos (by linarith) _) (Real.Gamma_pos_of_pos (by linarith))
+  have hRt_gt : R₀ < R t := by
+    have heq := hsol.eq_at ht_pos.le
+    change R t = R₀ + riemannLiouvilleIntegral α 0 g t at heq
+    linarith
+  have hRt_lt : R t < ξ_f :=
+    (hr (by
+      rw [Real.dist_eq, sub_zero, abs_of_nonneg ht_pos.le]
+      exact lt_of_le_of_lt (min_le_left _ _) (by linarith)) ht_pos.le).2
+  have hRt_ne0 : R t ≠ R 0 := by rw [hsol.apply_zero]; exact hRt_gt.ne'
+  have hRt_neξ : R t ≠ ξ_f := hRt_lt.ne
+  have hsol1 : ODE.SolvesCaputoIVPOn α b R₀ 1 R := hsol.solvesCaputoIVPOn 1
+  have hR_pos : ∀ s ∈ Ico 0 1, 0 < R s := fun s hs ↦ (hmem s hs.1).1
+  have hRt_pos : 0 < R t := hR_pos t ⟨ht_pos.le, ht_lt⟩
+  have hpos1 := fracLyapunovOp_fracPositivityLyapunov_le hα0 hα1 (by linarith) hβ.le hε0 hsol1
+    hR_pos ht
+  have hpos2 := fracLyapunovOp_fracPositivityLyapunov_le_of_one_le hα0 hα1 hN.le (by linarith)
+    hβ.le hε1 hsol1 hR_pos ht
+  have hend := fracLyapunovOp_fracEndemicLyapunov_le hα0 hα1 hN hμ hγ hβ hε0 hK hsol1 hR_pos ht
+  have hden_pos : 0 < β + ε * (γ + μ) := by dsimp [β, ε, γ, μ]; positivity
+  have hpole_pos : 0 < 1 + ε * R t := by linarith [mul_nonneg hε0 hRt_pos.le]
+  have hend_neg : -(R t - ξ_f) ^ 2 * (β + ε * (γ + μ)) / (1 + ε * R t) < 0 :=
+    div_neg_of_neg_of_pos
+      (mul_neg_of_neg_of_pos (neg_neg_of_pos (sq_pos_iff.mpr (sub_ne_zero.mpr hRt_neξ))) hden_pos)
+      hpole_pos
+  exact ⟨hK, hε1, R, t, ht, hsol1, hR_pos, hRt_gt, hRt_lt, hRt_ne0, hRt_neξ, hpos1, hpos2, hend,
+    hend.trans_lt hend_neg⟩
+
+end FractionalLyapunovWitnesses
 
 end Papers.arxiv_2411_05235
 

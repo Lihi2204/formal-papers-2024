@@ -1,5 +1,7 @@
 # One Can Hear a Discrete Rectangular Torus (`arXiv:2411.18120v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of A. D. Mednykh, I. A. Mednykh, and G. K. Sokolova, *"One can hear a discrete rectangular torus"* (`arXiv:2411.18120v1`), proving under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) that two discrete rectangular tori have the same combinatorial Laplacian spectrum if and only if they are isomorphic as multigraphs.
 
 ## Source & Attribution

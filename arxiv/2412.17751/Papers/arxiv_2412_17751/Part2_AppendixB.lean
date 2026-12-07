@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hesam Nikpey, Saswati Sarkar, Shirin Saeedi
-   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v1),
+   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v2),
    https://arxiv.org/abs/2412.17751. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Appendix B for `arXiv:2412.17751v1`
+# Appendix B for `arXiv:2412.17751v2`
 
 Formalizes Appendix B (`app:provecoms`, `main.tex:1453-1463`) of Hesam Nikpey, Saswati Sarkar, and
 Shirin Saeedi Bidokhti, *"Group Testing with General Correlation Using Hypergraphs"*
-(`arXiv:2412.17751v1`):
+(`arXiv:2412.17751v2`):
 
 1. **SBIM Concentration and Unconditional `ahn2023adaptive` Optimality (`app:provecoms`)**:
    - Exact expected number of infected communities (`appB_infected_communities_mean`) and explicit

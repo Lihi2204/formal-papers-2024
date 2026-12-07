@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim Tsz-Kit Lau, Weijian Li, Chenwei Xu,
    Han Liu, Mladen Kolar, "Communication-Efficient Adaptive Batch Size Strategies for
-   Distributed Local Gradient Methods", arXiv:2406.13936 (v1), https://arxiv.org/abs/2406.13936v1.
+   Distributed Local Gradient Methods", arXiv:2406.13936 (v2), https://arxiv.org/abs/2406.13936v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,13 +23,13 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Smoothness, Strong Convexity, Local Norm Tests, and Output Laws (`arXiv:2406.13936v1`)
+# Smoothness, Strong Convexity, Local Norm Tests, and Output Laws (`arXiv:2406.13936v2`)
 
 This module formalizes the standing smoothness and strong-convexity assumptions, the exact-variance
 filtered Local SGD conditions, and the discrete randomized output measures for $x_{\mathrm{out}}$
 from Sections 4–5 of Tim Tsz-Kit Lau, Weijian Li, Chenwei Xu, Han Liu, and Mladen Kolar,
 *Communication-Efficient Adaptive Batch Size Strategies for Distributed Local Gradient Methods*
-(`arXiv:2406.13936v1`).
+(`arXiv:2406.13936v2`).
 
 ## Main declarations
 

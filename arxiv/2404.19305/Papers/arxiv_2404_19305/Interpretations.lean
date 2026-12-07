@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Heinz-Jürgen Schmidt, "Species of structure
-   and physical dimensions", arXiv:2404.19305 (v1), https://arxiv.org/abs/2404.19305v1. Original
+   and physical dimensions", arXiv:2404.19305 (v3), https://arxiv.org/abs/2404.19305v3. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes Section 6 (`sec:AP`, lines 1518–1709, equations `AFB` and `symbolactive`) of
 Schmidt's *Species of structure and physical dimensions* (`SSPDRevision.tex`,
-`arXiv:2404.19305v1`) under standard Lean axioms.
+`arXiv:2404.19305v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ Schmidt's *Species of structure and physical dimensions* (`SSPDRevision.tex`,
 
 ## Source correspondence
 
-* `SSPDRevision.tex` (`arXiv:2404.19305v1`), Section `sec:AP` (lines 1518–1709): observational
+* `SSPDRevision.tex` (`arXiv:2404.19305v3`), Section `sec:AP` (lines 1518–1709): observational
   reports and frame decomposition `AFB` (lines 1536–1594), Leibniz interpretation (lines
   1595–1614), active interpretation `symbolactive` and mass-doubling example (lines 1616–1651),
   passive interpretation (lines 1655–1677), and exclusive mass scaling `(1, 1, μ)` in `TN`

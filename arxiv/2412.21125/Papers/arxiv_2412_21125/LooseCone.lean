@@ -25,7 +25,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 
 This module establishes the finite-dimensional conic and reduction infrastructure used in
 Subsection 9.2 (`sec:extensions`) and Appendix C (`app:loose`, `prop:loosely`) of Eugenio Clerico,
-*Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v2`), under
+*Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v3`), under
 standard Lean axioms:
 
 - Concatenated dual parameter vectors `pairVec` and compatibility with `pairConstraint`,
@@ -66,7 +66,7 @@ standard Lean axioms:
 
 None in this module; the Farkas-closedness projection lemma `isClosed_proj_pairCone` supplies the
 finite-dimensional cone closedness needed in place of the non-minimal compactness claim at
-`main.tex:889` (`arXiv:2412.21125v2`).
+`main.tex:889` (`arXiv:2412.21125v3`).
 -/
 
 public section

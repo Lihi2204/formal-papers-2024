@@ -38,9 +38,9 @@ membership, and derives absolute, pointwise, and uniform Legendre series converg
 ## Source correspondence
 
 * `adcock-smooth-high-dim-arXiv.tex` (`arXiv:2404.03761v1`):
-  - Sections 4.2–4.4 (`\label{f_exp}`, `\label{t:best-s-term}`): Cohen–DeVore–Schwab `ℓ^p`
+  - Sections 4.2–4.4 (Eq. (4.7), Theorem 4.1): Cohen–DeVore–Schwab `ℓ^p`
     summability and uniform Legendre expansion convergence.
-  - Sections 6.3–6.4 (`\label{t:best-s-term-anchored}`, `\label{t:best-s-term-weighted}`):
+  - Sections 6.3–6.4 (Theorems 6.4 and 6.6):
     antitone, coordinate-monotone, and weighted `ℓ^p_u` majorants.
 
 ## Formalization notes

@@ -33,11 +33,9 @@ Karthik Sridharan and Seung Won Wilson Yoo, *"Online Learning with Unknown Const
 
 ## Source correspondence
 
-- `sec_examples.tex`: Corollary 5.4 (`\label{cor:ex:linearalgorithmbound}`, lines 50–55), the
-  `ℓ₁`/`ℓ_∞` eluder remark (lines 56–58), and Section 5.3 (`\label{lem:ex:glmrelaxation}`,
-  lines 61–69).
-- `sec_extensions.tex`: Section 6.1, Corollary 6.2
-  (`\label{cor:ex:linearalgorithmbound}`, lines 12–17).
+- `sec_examples.tex`: Corollary 5.4 (lines 50–55), the `ℓ₁`/`ℓ_∞` eluder remark (lines 56–58), and
+  Section 5.3 (Lemma 5.5, lines 61–69).
+- `sec_extensions.tex`: Section 6.1, Corollary 6.2 (lines 12–17).
 -/
 
 public section
@@ -49,7 +47,8 @@ open scoped ENNReal RealInnerProductSpace
 
 /-! ### Corollary 5.4: End-to-End Single-Constraint Finite-Sample Bounds -/
 
-private lemma log_two_add_div_ge {m T d : ℕ} {δ : ℝ} (hm : 1 ≤ m) (hT : 1 ≤ T) (hd : 1 ≤ d)
+/-- Logarithmic lower bound `1 / 2 ≤ log (2 + m * T / (d * δ))`. -/
+theorem log_two_add_div_ge {m T d : ℕ} {δ : ℝ} (hm : 1 ≤ m) (hT : 1 ≤ T) (hd : 1 ≤ d)
     (hδ : 0 < δ) : (1 / 2 : ℝ) ≤ Real.log (2 + (m : ℝ) * T / ((d : ℝ) * δ)) := by
   have h2 : (1 / 2 : ℝ) ≤ Real.log 2 := by
     have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 1 / 2)
@@ -72,7 +71,8 @@ private lemma integrable_on_supported {d : ℕ} {X_act : Set (EuclideanSpace ℝ
 private lemma polytopicPessimisticSet_finOne {d : ℕ}
     (X_act : Set (EuclideanSpace ℝ (Fin d))) (G : Set (EuclideanSpace ℝ (Fin d) × Unit → ℝ)) :
     polytopicPessimisticSet X_act (fun _ : Fin 1 ↦ G) = pessimisticSet X_act G () := by
-  ext x; simp only [mem_polytopicPessimisticSet_iff]; exact ⟨fun h ↦ h 0, fun h _ ↦ h⟩
+  ext x; simp only [mem_polytopicPessimisticSet_iff]
+  exact ⟨fun h ↦ h.2 0, fun h ↦ ⟨pessimisticSet_subset _ _ _ h, fun _ ↦ h⟩⟩
 
 private lemma polytopicWidth_finOne {d : ℕ}
     (G : Set (EuclideanSpace ℝ (Fin d) × Unit → ℝ)) (x : EuclideanSpace ℝ (Fin d)) :
@@ -86,23 +86,27 @@ private lemma polytopicScaledOracleDist_finOne {Ω : Type*} {d : ℕ} (T : ℕ)
     (lam D_a D_ℓ B_y b δ : ℝ) (X_act : Set (EuclideanSpace ℝ (Fin d)))
     (a g : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (zScalar : ℕ → Ω → ℝ)
     (a_init : EuclideanSpace ℝ (Fin d)) (t : ℕ) (ω : Ω) :
-    polytopicScaledOracleDist (m := 1) T lam D_a D_ℓ B_y b δ X_act a g
+    polytopicScaledOracleDist (m := 1) le_rfl T lam D_a D_ℓ B_y b δ X_act a g
         (fun _ : Fin 1 ↦ zScalar) a_init t ω =
       linearScaledOracleDist T lam D_a D_ℓ B_y b δ X_act a g zScalar a_init t ω := by
   rw [polytopicScaledOracleDist_def, linearScaledOracleDist_def]
-  have hO : (fun s ω' ↦ ⋂ _i : Fin 1, optimisticSet X_act
+  have hO : (fun s ω' ↦ X_act ∩ ⋂ _i : Fin 1, optimisticSet X_act
         (if s < T then linearVawVersionSpace T lam D_a B_y b (δ / (1 : ℕ)) (a · ω')
           (zScalar · ω') s else unitLinearConstraintClass d b) ()) =
       fun s ω' ↦ optimisticSet X_act
         (if s < T then linearVawVersionSpace T lam D_a B_y b δ (a · ω') (zScalar · ω') s
           else unitLinearConstraintClass d b) () :=
-    funext fun s ↦ funext fun ω' ↦ by simp only [Nat.cast_one, div_one]; exact Set.iInter_const _
-  have hP : (⋂ _i : Fin 1, pessimisticSet X_act
+    funext fun s ↦ funext fun ω' ↦ by
+      simp only [Nat.cast_one, div_one, Set.iInter_const]
+      exact Set.inter_eq_right.mpr (optimisticSet_subset _ _ _)
+  have hP : (X_act ∩ ⋂ _i : Fin 1, pessimisticSet X_act
         (if t < T then linearVawVersionSpace T lam D_a B_y b (δ / (1 : ℕ)) (a · ω)
           (zScalar · ω) t else unitLinearConstraintClass d b) ()) =
       pessimisticSet X_act
         (if t < T then linearVawVersionSpace T lam D_a B_y b δ (a · ω) (zScalar · ω) t
-          else unitLinearConstraintClass d b) () := by ext x; simp
+          else unitLinearConstraintClass d b) () := by
+    simp only [Nat.cast_one, div_one, Set.iInter_const]
+    exact Set.inter_eq_right.mpr (pessimisticSet_subset _ _ _)
   dsimp only; rw [hO, hP]
 
 private lemma hindsightSafeSet_finOne_eq {d T : ℕ} (hT : 1 ≤ T)
@@ -232,7 +236,9 @@ theorem cor_linear_algorithm_bound_explicit {Ω : Type*} {mΩ : MeasurableSpace 
 
 /-! ### Big-O Reductions for Corollaries 5.4 and 6.2 -/
 
-private lemma log_vaw_le_mul {d T m : ℕ} {D_a lam δ : ℝ} (hd : 1 ≤ d) (hT : 1 ≤ T) (hm : 1 ≤ m)
+/-- Logarithmic upper bound on `log (1 + T * D_a ^ 2 / (d * lam))` in terms of
+`log (2 + m * T / (d * δ))`. -/
+theorem log_vaw_le_mul {d T m : ℕ} {D_a lam δ : ℝ} (hd : 1 ≤ d) (hT : 1 ≤ T) (hm : 1 ≤ m)
     (hlam : 0 < lam) (hδ : δ ∈ Set.Ioo 0 1) :
     Real.log (1 + (T : ℝ) * D_a ^ 2 / ((d : ℝ) * lam)) ≤
       (2 * Real.log (1 + D_a ^ 2 / lam) + 2) * Real.log (2 + (m : ℝ) * T / ((d : ℝ) * δ)) := by
@@ -257,7 +263,8 @@ private lemma log_vaw_le_mul {d T m : ℕ} {D_a lam δ : ℝ} (hd : 1 ≤ d) (hT
   nlinarith [mul_le_mul_of_nonneg_left
     (by linarith : (1 : ℝ) ≤ 2 * Real.log (2 + (m : ℝ) * T / ((d : ℝ) * δ))) h1nn]
 
-private lemma log_m_inv_le {m T d : ℕ} {δ : ℝ} (hm : 1 ≤ m) (hT : 1 ≤ T) (hd : 1 ≤ d)
+/-- Logarithmic upper bound `log (m / δ) ≤ 3 * d * log (2 + m * T / (d * δ))`. -/
+theorem log_m_inv_le {m T d : ℕ} {δ : ℝ} (hm : 1 ≤ m) (hT : 1 ≤ T) (hd : 1 ≤ d)
     (hδ : δ ∈ Set.Ioo 0 1) :
     Real.log ((m : ℝ) / δ) ≤ 3 * (d : ℝ) * Real.log (2 + (m : ℝ) * T / ((d : ℝ) * δ)) := by
   have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr hm
@@ -276,18 +283,18 @@ private lemma log_m_inv_le {m T d : ℕ} {δ : ℝ} (hm : 1 ≤ m) (hT : 1 ≤ T
   have hLd : L ≤ (d : ℝ) * L := le_mul_of_one_le_left (by linarith) (Nat.one_le_cast.mpr hd)
   linarith [show (d : ℝ) * (2 * L) + (d : ℝ) * L = 3 * (d : ℝ) * L by ring]
 
-private lemma polytopic_bigO_core {m d T : ℕ} {b lam D_a D_ℓ B_y δ : ℝ} (hm : 1 ≤ m) (hd : 1 ≤ d)
-    (hT : 1 ≤ T) (hb : 0 < b) (hlam : 0 < lam) (hDa : 0 ≤ D_a) (hDℓ : 0 ≤ D_ℓ) (hBy : 0 ≤ B_y)
-    (hbDa : b ≤ D_a) (hδ : δ ∈ Set.Ioo 0 1) {X_act : Set (EuclideanSpace ℝ (Fin d))}
-    (hX_bdd : ∀ a' ∈ X_act, ‖a'‖ ≤ D_a) :
-    let regOR_m := linearVawRegOR d T lam D_a B_y b (δ / m)
+/-- Generic polytopic big-O bound for any online-regression regret budget `regOR` satisfying
+`0 ≤ regOR ≤ K_or * d * log (2 + m * T / (d * δ))`. -/
+theorem polytopic_bigO_of_regOR_le {m d T : ℕ} {b D_a D_ℓ δ regOR K_or : ℝ} (hm : 1 ≤ m)
+    (hd : 1 ≤ d) (hT : 1 ≤ T) (hb : 0 < b) (hDa : 0 ≤ D_a) (hDℓ : 0 ≤ D_ℓ) (hbDa : b ≤ D_a)
+    (hKor : 0 ≤ K_or) (hreg_nn : 0 ≤ regOR) (hδ : δ ∈ Set.Ioo 0 1)
+    {X_act : Set (EuclideanSpace ℝ (Fin d))} (hX_bdd : ∀ a' ∈ X_act, ‖a'‖ ≤ D_a)
+    (hreg_le : regOR ≤ K_or * (d : ℝ) * Real.log (2 + (m : ℝ) * T / ((d : ℝ) * δ))) :
     let B_f := D_a + b; let κ_bar := D_ℓ * D_a / b
-    let L_vaw := 2 * Real.log (1 + D_a ^ 2 / lam) + 2
-    let K_or := 4 * lam + 2 * (B_y + D_a) ^ 2 * L_vaw + 40 * (B_y + D_a) ^ 2
     let C_E := (2 / Real.log (3 / 2)) * (2 * Real.log (5 * max 5 (8 * D_a ^ 2)) + 1)
     let K_U := 20 * K_or + 16 * D_a + 2
     let C := 1 + D_ℓ * D_a * (K_U + C_E * K_U + 8 * D_a * C_E) + 28 * D_ℓ * D_a * D_a
-    0 < C ∧ κ_bar * eluderComplexityBoundBounded (linearActionClassSub X_act b) B_f regOR_m T *
+    0 < C ∧ κ_bar * eluderComplexityBoundBounded (linearActionClassSub X_act b) B_f regOR T *
         (m : ℝ) + 2 * D_ℓ * D_a * Real.sqrt T +
         (2 * D_ℓ * D_a + 2 * B_f * κ_bar) * Real.sqrt (2 * (T : ℝ) * Real.log (1 / δ)) ≤
       C * ((m : ℝ) * (d : ℝ) / b) * Real.sqrt T *
@@ -300,10 +307,7 @@ private lemma polytopic_bigO_core {m d T : ℕ} {b lam D_a D_ℓ B_y δ : ℝ} (
   have h1d : (1 : ℝ) ≤ d := Nat.one_le_cast.mpr hd; have hδ0 := hδ.1
   have hc32 : (0 : ℝ) < Real.log (3 / 2) := Real.log_pos (by norm_num)
   have hL_ge := log_two_add_div_ge hm hT hd hδ0
-  have hlog_vaw_le := log_vaw_le_mul hd hT hm hlam hδ (D_a := D_a)
   set L := Real.log (2 + (m : ℝ) * T / ((d : ℝ) * δ)); have hL_pos : 0 < L := by linarith
-  set L_vaw := 2 * Real.log (1 + D_a ^ 2 / lam) + 2
-  set K_or := 4 * lam + 2 * (B_y + D_a) ^ 2 * L_vaw + 40 * (B_y + D_a) ^ 2
   set C_E := (2 / Real.log (3 / 2)) * (2 * Real.log (5 * max 5 (8 * D_a ^ 2)) + 1)
   set K_U := 20 * K_or + 16 * D_a + 2
   have hlog_md_le : Real.log (1 / (δ / m)) ≤ 3 * (d : ℝ) * L := by
@@ -311,70 +315,27 @@ private lemma polytopic_bigO_core {m d T : ℕ} {b lam D_a D_ℓ B_y δ : ℝ} (
   have hlog_inv_le : Real.log (1 / δ) ≤ 3 * (d : ℝ) * L := by
     refine (Real.log_le_log (one_div_pos.mpr hδ0) ?_).trans hlog_md_le
     rw [one_div_div, div_le_div_iff₀ hδ0 hδ0]; exact mul_le_mul_of_nonneg_right h1m hδ0.le
-  have hLvaw_nn : 0 ≤ L_vaw := by
-    have : 0 ≤ Real.log (1 + D_a ^ 2 / lam) :=
-      Real.log_nonneg (by linarith [show 0 ≤ D_a ^ 2 / lam by positivity])
-    linarith
-  have hKor_pos : 0 < K_or := by dsimp [K_or]; positivity
   have hCE_pos : 0 < C_E := by
     have : 0 ≤ Real.log (5 * max 5 (8 * D_a ^ 2)) :=
       Real.log_nonneg (by linarith [le_max_left (5 : ℝ) (8 * D_a ^ 2)])
     dsimp [C_E]; positivity
   have hKU_ge : 2 ≤ K_U := by dsimp [K_U]; linarith
   refine ⟨by positivity, ?_⟩
-  have hY_sq : (B_y + b) ^ 2 ≤ (B_y + D_a) ^ 2 :=
-    pow_le_pow_left₀ (by positivity) (by linarith) 2
   have hDa_b : 1 ≤ D_a / b := (one_le_div hb).mpr hbDa
-  have hreg_nn : 0 ≤ linearVawRegOR d T lam D_a B_y b (δ / m) := by
-    have : 0 ≤ Real.log (1 + (T : ℝ) * D_a ^ 2 / ((d : ℝ) * lam)) :=
-      Real.log_nonneg (le_add_of_nonneg_right (by positivity))
-    have : 0 ≤ Real.log (1 / (δ / m)) := by
-      rw [one_div_div]; exact Real.log_nonneg ((one_le_div hδ0).mpr (hδ.2.le.trans h1m))
-    rw [linearVawRegOR_def]; positivity
   have hd2L : 1 ≤ (d : ℝ) * (2 * L) := one_le_mul_of_one_le_of_one_le h1d (by linarith)
-  have hreg_le : linearVawRegOR d T lam D_a B_y b (δ / m) ≤ K_or * (d : ℝ) * L := by
-    rw [linearVawRegOR_def]
-    have h1 : 2 * lam ≤ 4 * lam * (d : ℝ) * L :=
-      (le_mul_of_one_le_right (by positivity) hd2L).trans_eq (by ring)
-    have h2 : (B_y + b) ^ 2 * ((d : ℝ) * Real.log (1 + (T : ℝ) * D_a ^ 2 / ((d : ℝ) * lam))) ≤
-        (B_y + D_a) ^ 2 * ((d : ℝ) * (L_vaw * L)) :=
-      mul_le_mul hY_sq (mul_le_mul_of_nonneg_left hlog_vaw_le hd_pos.le)
-        (mul_nonneg hd_pos.le (Real.log_nonneg (le_add_of_nonneg_right (by positivity))))
-        (by positivity)
-    have h3 : (40 / 3 : ℝ) * (B_y + b) ^ 2 * Real.log (1 / (δ / m)) ≤
-        40 * (B_y + D_a) ^ 2 * ((d : ℝ) * L) := by
-      have hlog_md_nn : 0 ≤ Real.log (1 / (δ / m)) := by
-        rw [one_div_div]; exact Real.log_nonneg ((one_le_div hδ0).mpr (hδ.2.le.trans h1m))
-      have h3a : (40 / 3 : ℝ) * (B_y + b) ^ 2 * Real.log (1 / (δ / m)) ≤
-          (40 / 3 : ℝ) * (B_y + D_a) ^ 2 * (3 * (d : ℝ) * L) :=
-        mul_le_mul (mul_le_mul_of_nonneg_left hY_sq (by positivity)) hlog_md_le hlog_md_nn
-          (by positivity)
-      exact h3a.trans_eq (by ring)
-    have hsum : 2 * (lam + (B_y + b) ^ 2 * (d : ℝ) *
-          Real.log (1 + (T : ℝ) * D_a ^ 2 / ((d : ℝ) * lam))) +
-        (40 / 3 : ℝ) * (B_y + b) ^ 2 * Real.log (1 / (δ / m)) ≤
-        4 * lam * (d : ℝ) * L + 2 * ((B_y + D_a) ^ 2 * ((d : ℝ) * (L_vaw * L))) +
-          40 * (B_y + D_a) ^ 2 * ((d : ℝ) * L) := by
-      have h2' : (B_y + b) ^ 2 * (d : ℝ) * Real.log (1 + (T : ℝ) * D_a ^ 2 / ((d : ℝ) * lam)) ≤
-          (B_y + D_a) ^ 2 * ((d : ℝ) * (L_vaw * L)) := by
-        simpa only [mul_assoc] using h2
-      rw [mul_add]; exact add_le_add (add_le_add h1 (mul_le_mul_of_nonneg_left h2' zero_le_two)) h3
-    exact hsum.trans_eq (by dsimp [K_or]; ring)
   have hsqrtT_ge : 1 ≤ Real.sqrt T := by simpa using Real.sqrt_le_sqrt (Nat.one_le_cast.mpr hT)
-  set U : ℝ := (20 * linearVawRegOR d T lam D_a B_y b (δ / m) + 4 * (D_a + b) + 1) * (d : ℝ) * L
+  set U : ℝ := (20 * regOR + 4 * (D_a + b) + 1) * (d : ℝ) * L
   have hU_le : U ≤ K_U * (d : ℝ) ^ 2 * L ^ 2 := by
     have h41 : 4 * (D_a + b) + 1 ≤ (16 * D_a + 2) * ((d : ℝ) * L) := by
       have h16 : 4 * (D_a + b) + 1 ≤ 8 * D_a + 1 := by linarith [hbDa]
       have h17 := le_mul_of_one_le_right (by positivity : 0 ≤ 8 * D_a + 1) hd2L
       exact h16.trans (h17.trans_eq (by ring))
-    have hR : 20 * linearVawRegOR d T lam D_a B_y b (δ / m) + 4 * (D_a + b) + 1 ≤
-        K_U * ((d : ℝ) * L) := by
+    have hR : 20 * regOR + 4 * (D_a + b) + 1 ≤ K_U * ((d : ℝ) * L) := by
       have h20 := mul_le_mul_of_nonneg_left hreg_le (by norm_num : (0 : ℝ) ≤ 20)
       have hadd := add_le_add h20 h41
       rw [← add_assoc] at hadd
       exact hadd.trans_eq (by dsimp [K_U]; ring)
-    rw [show U = (20 * linearVawRegOR d T lam D_a B_y b (δ / m) + 4 * (D_a + b) + 1) *
-      ((d : ℝ) * L) by dsimp [U]; ring]
+    rw [show U = (20 * regOR + 4 * (D_a + b) + 1) * ((d : ℝ) * L) by dsimp [U]; ring]
     exact (mul_le_mul_of_nonneg_right hR (by positivity)).trans_eq (by ring)
   have hsqrtU : Real.sqrt (U * (T : ℝ)) ≤ K_U * (d : ℝ) * Real.sqrt T * L := by
     have hKU2 : K_U ≤ K_U ^ 2 := by
@@ -390,8 +351,8 @@ private lemma polytopic_bigO_core {m d T : ℕ} {b lam D_a D_ℓ B_y δ : ℝ} (
   set P_unit : ℝ := ((m : ℝ) * (d : ℝ) / b) * Real.sqrt T * L
   have hP_nn : 0 ≤ P_unit := by positivity
   have hel_opt := eluderComplexityBoundBounded_linear_le_optimal hd hm hT hb hDa hreg_nn hδ hX_bdd
-  have hκ_el : (D_ℓ * D_a / b) * eluderComplexityBoundBounded (linearActionClassSub X_act b)
-      (D_a + b) (linearVawRegOR d T lam D_a B_y b (δ / m)) T * (m : ℝ) ≤
+  have hκ_el : (D_ℓ * D_a / b) *
+      eluderComplexityBoundBounded (linearActionClassSub X_act b) (D_a + b) regOR T * (m : ℝ) ≤
       (D_ℓ * D_a * (K_U + C_E * K_U + 8 * D_a * C_E)) * P_unit := by
     have h4Bf : 4 * (D_a + b) * C_E * (d : ℝ) * L ≤ 8 * D_a * C_E * (d : ℝ) * Real.sqrt T * L := by
       have hdb : 4 * (D_a + b) ≤ 8 * D_a := by linarith [hbDa]
@@ -400,8 +361,7 @@ private lemma polytopic_bigO_core {m d T : ℕ} {b lam D_a D_ℓ B_y δ : ℝ} (
           (mul_le_mul_of_nonneg_right hdb hCE_pos.le) hd_pos.le) hL_pos.le
       exact (h1.trans (le_mul_of_one_le_right (by positivity) hsqrtT_ge)).trans_eq (by ring)
     have h1 := mul_le_mul_of_nonneg_left hsqrtU (by positivity : 0 ≤ 1 + C_E)
-    have hel_le : eluderComplexityBoundBounded (linearActionClassSub X_act b) (D_a + b)
-        (linearVawRegOR d T lam D_a B_y b (δ / m)) T ≤
+    have hel_le : eluderComplexityBoundBounded (linearActionClassSub X_act b) (D_a + b) regOR T ≤
         (K_U + C_E * K_U + 8 * D_a * C_E) * (d : ℝ) * Real.sqrt T * L := by
       dsimp only at hel_opt
       exact (hel_opt.trans (add_le_add h1 h4Bf)).trans_eq (by ring)
@@ -453,7 +413,71 @@ private lemma polytopic_bigO_core {m d T : ℕ} {b lam D_a D_ℓ B_y δ : ℝ} (
     _ = (1 + D_ℓ * D_a * (K_U + C_E * K_U + 8 * D_a * C_E) + 28 * D_ℓ * D_a * D_a) *
           ((m : ℝ) * (d : ℝ) / b) * Real.sqrt T * L := by dsimp [P_unit]; ring
 
-private lemma ball_subset_norm_le {d : ℕ} (hd : 1 ≤ d) {b D_a : ℝ}
+private lemma polytopic_bigO_core {m d T : ℕ} {b lam D_a D_ℓ B_y δ : ℝ} (hm : 1 ≤ m) (hd : 1 ≤ d)
+    (hT : 1 ≤ T) (hb : 0 < b) (hlam : 0 < lam) (hDa : 0 ≤ D_a) (hDℓ : 0 ≤ D_ℓ) (hBy : 0 ≤ B_y)
+    (hbDa : b ≤ D_a) (hδ : δ ∈ Set.Ioo 0 1) {X_act : Set (EuclideanSpace ℝ (Fin d))}
+    (hX_bdd : ∀ a' ∈ X_act, ‖a'‖ ≤ D_a) :
+    let regOR_m := linearVawRegOR d T lam D_a B_y b (δ / m)
+    let B_f := D_a + b; let κ_bar := D_ℓ * D_a / b
+    let L_vaw := 2 * Real.log (1 + D_a ^ 2 / lam) + 2
+    let K_or := 4 * lam + 2 * (B_y + D_a) ^ 2 * L_vaw + 40 * (B_y + D_a) ^ 2
+    let C_E := (2 / Real.log (3 / 2)) * (2 * Real.log (5 * max 5 (8 * D_a ^ 2)) + 1)
+    let K_U := 20 * K_or + 16 * D_a + 2
+    let C := 1 + D_ℓ * D_a * (K_U + C_E * K_U + 8 * D_a * C_E) + 28 * D_ℓ * D_a * D_a
+    0 < C ∧ κ_bar * eluderComplexityBoundBounded (linearActionClassSub X_act b) B_f regOR_m T *
+        (m : ℝ) + 2 * D_ℓ * D_a * Real.sqrt T +
+        (2 * D_ℓ * D_a + 2 * B_f * κ_bar) * Real.sqrt (2 * (T : ℝ) * Real.log (1 / δ)) ≤
+      C * ((m : ℝ) * (d : ℝ) / b) * Real.sqrt T *
+        Real.log (2 + (m : ℝ) * T / ((d : ℝ) * δ)) := by
+  dsimp only
+  have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr hm
+  have hd_pos : (0 : ℝ) < d := Nat.cast_pos.mpr hd
+  have h1m : (1 : ℝ) ≤ m := Nat.one_le_cast.mpr hm
+  have h1d : (1 : ℝ) ≤ d := Nat.one_le_cast.mpr hd; have hδ0 := hδ.1
+  have hL_ge := log_two_add_div_ge hm hT hd hδ0
+  have hlog_vaw_le := log_vaw_le_mul hd hT hm hlam hδ (D_a := D_a)
+  set L := Real.log (2 + (m : ℝ) * T / ((d : ℝ) * δ))
+  set L_vaw := 2 * Real.log (1 + D_a ^ 2 / lam) + 2
+  set K_or := 4 * lam + 2 * (B_y + D_a) ^ 2 * L_vaw + 40 * (B_y + D_a) ^ 2
+  have hLvaw_nn : 0 ≤ L_vaw := by
+    have : 0 ≤ Real.log (1 + D_a ^ 2 / lam) :=
+      Real.log_nonneg (by linarith [show 0 ≤ D_a ^ 2 / lam by positivity])
+    linarith
+  have hY_sq : (B_y + b) ^ 2 ≤ (B_y + D_a) ^ 2 :=
+    pow_le_pow_left₀ (by positivity) (by linarith) 2
+  have hreg_nn : 0 ≤ linearVawRegOR d T lam D_a B_y b (δ / m) := by
+    have : 0 ≤ Real.log (1 + (T : ℝ) * D_a ^ 2 / ((d : ℝ) * lam)) :=
+      Real.log_nonneg (le_add_of_nonneg_right (by positivity))
+    have : 0 ≤ Real.log (1 / (δ / m)) := by
+      rw [one_div_div]; exact Real.log_nonneg ((one_le_div hδ0).mpr (hδ.2.le.trans h1m))
+    rw [linearVawRegOR_def]; positivity
+  have hreg_le : linearVawRegOR d T lam D_a B_y b (δ / m) ≤ K_or * (d : ℝ) * L := by
+    rw [linearVawRegOR_def]
+    have hd2L : 1 ≤ (d : ℝ) * (2 * L) := one_le_mul_of_one_le_of_one_le h1d (by linarith)
+    have h1 : 2 * lam ≤ 4 * lam * (d : ℝ) * L :=
+      (le_mul_of_one_le_right (by positivity) hd2L).trans_eq (by ring)
+    have h2 : (B_y + b) ^ 2 * (d : ℝ) * Real.log (1 + (T : ℝ) * D_a ^ 2 / ((d : ℝ) * lam)) ≤
+        (B_y + D_a) ^ 2 * ((d : ℝ) * (L_vaw * L)) := by
+      rw [mul_assoc ((B_y + b) ^ 2)]
+      exact mul_le_mul hY_sq (mul_le_mul_of_nonneg_left hlog_vaw_le hd_pos.le)
+        (mul_nonneg hd_pos.le (Real.log_nonneg (le_add_of_nonneg_right (by positivity))))
+        (by positivity)
+    have h3 : (40 / 3 : ℝ) * (B_y + b) ^ 2 * Real.log (1 / (δ / m)) ≤
+        40 * (B_y + D_a) ^ 2 * ((d : ℝ) * L) := by
+      have hlog_md_nn : 0 ≤ Real.log (1 / (δ / m)) := by
+        rw [one_div_div]; exact Real.log_nonneg ((one_le_div hδ0).mpr (hδ.2.le.trans h1m))
+      have hlog_md_le : Real.log (1 / (δ / m)) ≤ 3 * (d : ℝ) * L := by
+        rw [one_div_div]; exact log_m_inv_le hm hT hd hδ
+      exact (mul_le_mul (mul_le_mul_of_nonneg_left hY_sq (by positivity)) hlog_md_le hlog_md_nn
+        (by positivity)).trans_eq (by ring)
+    rw [mul_add]
+    exact (add_le_add (add_le_add h1 (mul_le_mul_of_nonneg_left h2 zero_le_two)) h3).trans_eq
+      (by dsimp [K_or]; ring)
+  exact polytopic_bigO_of_regOR_le hm hd hT hb hDa hDℓ hbDa (by positivity) hreg_nn hδ hX_bdd
+    hreg_le
+
+/-- Norm bound `b ≤ D_a` inferred from `{a | ‖a‖ ≤ b} ⊆ A₀ ⊆ X_act` and `1 ≤ d`. -/
+theorem ball_subset_norm_le {d : ℕ} (hd : 1 ≤ d) {b D_a : ℝ}
     {A₀ X_act : Set (EuclideanSpace ℝ (Fin d))} (hA₀_sub : A₀ ⊆ X_act)
     (hX_bdd : ∀ a' ∈ X_act, ‖a'‖ ≤ D_a) (hball : {a' : EuclideanSpace ℝ (Fin d) | ‖a'‖ ≤ b} ⊆ A₀)
     (hb : 0 ≤ b) : b ≤ D_a := by
@@ -461,7 +485,9 @@ private lemma ball_subset_norm_le {d : ℕ} (hd : 1 ≤ d) {b D_a : ℝ}
   have he0 : ‖e0‖ = b := by simp [e0, abs_of_nonneg hb]
   exact he0 ▸ hX_bdd e0 (hA₀_sub (hball he0.le))
 
-private lemma log_two_add_div_le_two_mul {m T d : ℕ} {δ : ℝ} (hd : 1 ≤ d) (h2d : 2 * d ≤ m * T)
+/-- Reduction of `log (2 + m * T / (d * δ))` to `2 * log (m * T / (d * δ))` when `2 * d ≤ m * T`
+and `δ ∈ (0, 1 / 2]`. -/
+theorem log_two_add_div_le_two_mul {m T d : ℕ} {δ : ℝ} (hd : 1 ≤ d) (h2d : 2 * d ≤ m * T)
     (hδ : δ ∈ Set.Ioc (0 : ℝ) (1 / 2)) :
     Real.log (2 + (m : ℝ) * T / ((d : ℝ) * δ)) ≤ 2 * Real.log ((m : ℝ) * T / ((d : ℝ) * δ)) := by
   have hd_pos : (0 : ℝ) < d := Nat.cast_pos.mpr hd
@@ -473,7 +499,9 @@ private lemma log_two_add_div_le_two_mul {m T d : ℕ} {δ : ℝ} (hd : 1 ≤ d)
     ((m : ℝ) * T / ((d : ℝ) * δ)) ^ 2)
   rwa [Real.log_pow, Nat.cast_ofNat] at h1
 
-private lemma log_two_add_mul_le_two_mul_log {m T d : ℕ} {δ : ℝ} (hδ : 0 < δ)
+/-- Reduction of `log (2 + m * T / (d * δ))` to `2 * log (2 + T / (d * δ))` when
+`m ≤ T / (d * δ)`. -/
+theorem log_two_add_mul_le_two_mul_log {m T d : ℕ} {δ : ℝ} (hδ : 0 < δ)
     (hm_le : (m : ℝ) ≤ (T : ℝ) / ((d : ℝ) * δ)) :
     Real.log (2 + (m : ℝ) * T / ((d : ℝ) * δ)) ≤
       2 * Real.log (2 + (T : ℝ) / ((d : ℝ) * δ)) := by
@@ -485,7 +513,8 @@ private lemma log_two_add_mul_le_two_mul_log {m T d : ℕ} {δ : ℝ} (hδ : 0 <
   have h1 := Real.log_le_log (by positivity : 0 < 2 + (m : ℝ) * T / ((d : ℝ) * δ)) hle
   rwa [Real.log_pow, Nat.cast_ofNat] at h1
 
-private lemma polytopic_worst_case_regret_le {d m T : ℕ} {D_a D_ℓ b : ℝ} (hb : 0 < b)
+/-- Worst-case `2 * D_ℓ * D_a * T` upper bound on polytopic constrained regret. -/
+theorem polytopic_worst_case_regret_le {d m T : ℕ} {D_a D_ℓ b : ℝ} (hb : 0 < b)
     (hDℓ : 0 ≤ D_ℓ) {X_act : Set (EuclideanSpace ℝ (Fin d))}
     (h0 : (0 : EuclideanSpace ℝ (Fin d)) ∈ X_act) (hX_bdd : ∀ a' ∈ X_act, ‖a'‖ ≤ D_a)
     {wStar : Fin m → EuclideanSpace ℝ (Fin d)} {a g : ℕ → EuclideanSpace ℝ (Fin d)}
@@ -521,7 +550,9 @@ private lemma polytopic_worst_case_regret_le {d m T : ℕ} {D_a D_ℓ b : ℝ} (
             (hg_bdd t (Finset.mem_range.mp ht)) (hX_bdd a' ha'.1) (norm_nonneg _) hDℓ))).1
   linarith
 
-private lemma polytopic_caseB_bound {m d T : ℕ} {b D_a D_ℓ δ : ℝ} (hm : 1 ≤ m) (hd : 1 ≤ d)
+/-- Small-horizon / many-constraint bound (`T / (d * δ) < m`) for polytopic constrained regret.
+-/
+theorem polytopic_caseB_bound {m d T : ℕ} {b D_a D_ℓ δ : ℝ} (hm : 1 ≤ m) (hd : 1 ≤ d)
     (hT : 1 ≤ T) (hb : 0 < b) (hDa : 0 ≤ D_a) (hDℓ : 0 ≤ D_ℓ) (hbDa : b ≤ D_a)
     (hδ : δ ∈ Set.Ioo 0 1) (hr_lt : (T : ℝ) / ((d : ℝ) * δ) < (m : ℝ)) :
     2 * D_ℓ * D_a * (T : ℝ) ≤
@@ -595,14 +626,14 @@ theorem cor_polytopic_algorithm_bigO_unconditional {lam D_a D_ℓ B_y : ℝ} (hl
         (a t ω))) →
       (∀ t < T, P[fun ω ↦ @inner ℝ _ _ (g t ω) (a t ω) | ℱ t] =ᵐ[P] fun ω ↦
         ∫ a', @inner ℝ _ _ (g t ω) a'
-          ∂(polytopicScaledOracleDist T lam D_a D_ℓ B_y b δ X_act a g zVec a_init t ω)) →
+          ∂(polytopicScaledOracleDist hm T lam D_a D_ℓ B_y b δ X_act a g zVec a_init t ω)) →
       (∀ t < T,
         P[fun ω ↦ polytopicWidth hm (fun i ↦
             linearVawVersionSpace T lam D_a B_y b (δ / m) (a · ω) (zVec i · ω) t) (a t ω) |
           ℱ t] =ᵐ[P]
         fun ω ↦ ∫ a', polytopicWidth hm (fun i ↦
             linearVawVersionSpace T lam D_a B_y b (δ / m) (a · ω) (zVec i · ω) t) a'
-          ∂(polytopicScaledOracleDist T lam D_a D_ℓ B_y b δ X_act a g zVec a_init t ω)) →
+          ∂(polytopicScaledOracleDist hm T lam D_a D_ℓ B_y b δ X_act a g zVec a_init t ω)) →
       (∀ t < T, ∀ ω, a t ω ∈ polytopicPessimisticSet X_act
         (fun i ↦ linearVawVersionSpace T lam D_a B_y b (δ / m) (a · ω) (zVec i · ω) t)) →
       1 - 3 * δ ≤ P.real {ω |
@@ -700,14 +731,14 @@ theorem cor_polytopic_algorithm_bigO {lam D_a D_ℓ B_y : ℝ} (hlam : 0 < lam) 
         (a t ω))) →
       (∀ t < T, P[fun ω ↦ @inner ℝ _ _ (g t ω) (a t ω) | ℱ t] =ᵐ[P] fun ω ↦
         ∫ a', @inner ℝ _ _ (g t ω) a'
-          ∂(polytopicScaledOracleDist T lam D_a D_ℓ B_y b δ X_act a g zVec a_init t ω)) →
+          ∂(polytopicScaledOracleDist hm T lam D_a D_ℓ B_y b δ X_act a g zVec a_init t ω)) →
       (∀ t < T,
         P[fun ω ↦ polytopicWidth hm (fun i ↦
             linearVawVersionSpace T lam D_a B_y b (δ / m) (a · ω) (zVec i · ω) t) (a t ω) |
           ℱ t] =ᵐ[P]
         fun ω ↦ ∫ a', polytopicWidth hm (fun i ↦
             linearVawVersionSpace T lam D_a B_y b (δ / m) (a · ω) (zVec i · ω) t) a'
-          ∂(polytopicScaledOracleDist T lam D_a D_ℓ B_y b δ X_act a g zVec a_init t ω)) →
+          ∂(polytopicScaledOracleDist hm T lam D_a D_ℓ B_y b δ X_act a g zVec a_init t ω)) →
       (∀ t < T, ∀ ω, a t ω ∈ polytopicPessimisticSet X_act
         (fun i ↦ linearVawVersionSpace T lam D_a B_y b (δ / m) (a · ω) (zVec i · ω) t)) →
       1 - 3 * δ ≤ P.real {ω |
@@ -1040,18 +1071,21 @@ theorem exists_nontrivial_glm_link_witness :
     let c_high : ℝ := 2 / Real.pi
     let X_act : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 1
     let e₀ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 (1 : ℝ)
-    let ℓ : EuclideanSpace ℝ (Fin 2) → Unit → Unit → ℝ := fun a _ _ ↦ @inner ℝ _ _ e₀ a
     σ 0 = 0 ∧ DifferentiableOn ℝ σ (Set.Icc (-(3 / 2 : ℝ)) (3 / 2)) ∧
       (∀ z ∈ Set.Icc (-(3 / 2 : ℝ)) (3 / 2), c_low ≤ deriv σ z ∧ deriv σ z ≤ c_high) ∧
       0 < c_low ∧
-      optimalKappa X_act ℓ 1 (fun _ ↦ glmConstraintClass 2 σ (1 / 2))
+      optimalKappa X_act (fun a _ (y : Fin 2) ↦
+        if y = 0 then @inner ℝ _ _ e₀ a else -@inner ℝ _ _ e₀ a) 1
+        (fun _ ↦ glmConstraintClass 2 σ (1 / 2))
         (fun _ q P_t _ _ ↦ linearScalingMapping q P_t) ≤
-          (c_high / c_low) * 1 * 1 / ((1 / 2) * c_low) ∧
-      stepTradeoff ℓ ((c_high / c_low) * 1 * 1 / ((1 / 2) * c_low)) (Measure.dirac 0)
+          ENNReal.ofReal ((c_high / c_low) * 1 * 1 / ((1 / 2) * c_low)) ∧
+      stepTradeoff (fun a _ (y : Fin 2) ↦
+        if y = 0 then @inner ℝ _ _ e₀ a else -@inner ℝ _ _ e₀ a)
+        ((c_high / c_low) * 1 * 1 / ((1 / 2) * c_low)) (Measure.dirac 0)
         (linearScalingMapping (Measure.dirac 0)
           (pessimisticSet X_act (glmConstraintClass 2 σ (1 / 2)) ()))
         (glmConstraintClass 2 σ (1 / 2)) () ≤ 0 := by
-  intro σ c_low c_high X_act e₀ ℓ
+  intro σ c_low c_high X_act e₀
   have hpi := Real.pi_pos
   have hc_low : 0 < c_low := by dsimp [c_low]; positivity
   have hdiff : Differentiable ℝ σ := (differentiable_const _).mul Real.differentiable_arctan
@@ -1068,10 +1102,16 @@ theorem exists_nontrivial_glm_link_witness :
   have he₀_norm : ‖e₀‖ = 1 := by simp [e₀]
   have hX_bdd : ∀ a ∈ X_act, ‖a‖ ≤ (1 : ℝ) := fun a ha ↦ by
     simpa [X_act, Metric.mem_closedBall, dist_zero_right] using ha
-  have hℓ_lip : ∀ a ∈ X_act, ∀ a' ∈ X_act, ∀ _ : Unit, |ℓ a () () - ℓ a' () ()| ≤ 1 * ‖a - a'‖ :=
-    fun a _ a' _ _ ↦ by
-      dsimp [ℓ]; rw [← inner_sub_right, one_mul]
-      exact (abs_real_inner_le_norm e₀ (a - a')).trans (by simp [he₀_norm])
+  have hℓ_lip : ∀ a ∈ X_act, ∀ a' ∈ X_act, ∀ y : Fin 2,
+      |(if y = 0 then @inner ℝ _ _ e₀ a else -@inner ℝ _ _ e₀ a) -
+        (if y = 0 then @inner ℝ _ _ e₀ a' else -@inner ℝ _ _ e₀ a')| ≤ 1 * ‖a - a'‖ :=
+    fun a _ a' _ y ↦ by
+      split_ifs
+      · rw [← inner_sub_right, one_mul]
+        exact (abs_real_inner_le_norm e₀ (a - a')).trans (by simp [he₀_norm])
+      · rw [neg_sub_neg, abs_sub_comm, ← inner_sub_right, one_mul]
+        exact (abs_real_inner_le_norm e₀ (a - a')).trans
+          (mul_le_of_le_one_left (norm_nonneg _) he₀_norm.le)
   have h0_mem : (0 : EuclideanSpace ℝ (Fin 2)) ∈ X_act := Metric.mem_closedBall_self zero_le_one
   have hσ0 : σ 0 = 0 := by simp [σ, Real.arctan_zero]
   have h0_opt : (0 : EuclideanSpace ℝ (Fin 2)) ∈
@@ -1093,10 +1133,12 @@ theorem exists_nontrivial_glm_link_witness :
         linarith [mul_pos hc_low (by norm_num : (0 : ℝ) < 1 / 2)]⟩
   exact ⟨hσ0, hdiff.differentiableOn, hbounds, hc_low,
     glm_optimalKappa_le (b := 1 / 2) (D_ℓ := 1) (D_a := 1) (T := 1) (by norm_num) zero_le_one
-      zero_le_one hc_low Metric.isClosed_closedBall (convex_closedBall 0 1) h0_mem hX_bdd hℓ_lip
+      zero_le_one hc_low Metric.isClosed_closedBall (convex_closedBall 0 1) h0_mem hX_bdd
+      (fun a ha a' ha' y ↦ hℓ_lip a ha a' ha' y)
       hσ0 (hIcc_eq.symm ▸ hdiff.differentiableOn) hbounds' (fun _ _ ↦ Set.Subset.rfl),
     glm_stepTradeoff_le_zero (b := 1 / 2) (D_ℓ := 1) (D_a := 1) (by norm_num) zero_le_one
-      zero_le_one hc_low Metric.isClosed_closedBall (convex_closedBall 0 1) h0_mem hX_bdd hℓ_lip
+      zero_le_one hc_low Metric.isClosed_closedBall (convex_closedBall 0 1) h0_mem hX_bdd
+      (fun a ha a' ha' y ↦ hℓ_lip a ha a' ha' y)
       hσ0 (hIcc_eq.symm ▸ hdiff.differentiableOn) hbounds' Set.Subset.rfl
       (isSupportedProbMeasure_dirac h0_opt) le_rfl⟩
 
@@ -1109,24 +1151,34 @@ theorem exists_nontrivial_polytopic_witness :
     let X_act : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 1
     let e₀ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 (1 : ℝ)
     let e₁ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 1 (1 : ℝ)
-    let F_t : Fin 2 → Set (EuclideanSpace ℝ (Fin 2) × Unit → ℝ) := fun i ↦
-      if i = 0 then {fun p ↦ @inner ℝ _ _ e₀ p.1 - (1 / 2 : ℝ),
-        fun p ↦ @inner ℝ _ _ (-e₀) p.1 - (1 / 2 : ℝ)}
-      else {fun p ↦ @inner ℝ _ _ e₁ p.1 - (1 / 2 : ℝ),
-        fun p ↦ @inner ℝ _ _ (-e₁) p.1 - (1 / 2 : ℝ)}
-    e₀ ∈ polytopicOptimisticSet X_act F_t ∧
+    ∃ F_t,
+      e₀ ∈ polytopicOptimisticSet X_act F_t ∧
       e₀ ∉ polytopicPessimisticSet X_act F_t ∧
       (1 / 5 : ℝ) ≤ scalingFactor (polytopicPessimisticSet X_act F_t) e₀ ∧
       scalingFactor (polytopicPessimisticSet X_act F_t) e₀ < 1 ∧
-      polytopicOptimalKappa (Y := Unit) (by norm_num) X_act (fun a _ _ ↦ @inner ℝ _ _ e₀ a) 1
+      polytopicOptimalKappa (Y := Fin 2) (by norm_num) X_act (fun a _ _ ↦ @inner ℝ _ _ e₀ a) 1
         (fun _ ↦ F_t) linearScalingMapping ≤ 2 ∧
-      polytopicStepTradeoff (Y := Unit) (by norm_num) (fun a _ _ ↦ @inner ℝ _ _ e₀ a) 2
+      polytopicStepTradeoff (Y := Fin 2) (by norm_num) (fun a _ _ ↦ @inner ℝ _ _ e₀ a) 2
         (Measure.dirac e₀)
-        (linearScalingMapping (Measure.dirac e₀) (polytopicPessimisticSet X_act F_t)) F_t ≤ 0 := by
-  intro X_act e₀ e₁ F_t
+        (linearScalingMapping (Measure.dirac e₀) (polytopicPessimisticSet X_act F_t)) F_t ≤ 0 ∧
+      F_t = (fun i : Fin 2 ↦
+        if i = 0 then {fun p ↦ @inner ℝ _ _ e₀ p.1 - (1 / 2 : ℝ),
+          fun p ↦ @inner ℝ _ _ (-e₀) p.1 - (1 / 2 : ℝ)}
+        else {fun p ↦ @inner ℝ _ _ e₁ p.1 - (1 / 2 : ℝ),
+          fun p ↦ @inner ℝ _ _ (-e₁) p.1 - (1 / 2 : ℝ)}) := by
+  intro X_act e₀ e₁
+  refine ⟨fun i ↦
+      if i = 0 then {fun p ↦ @inner ℝ _ _ e₀ p.1 - (1 / 2 : ℝ),
+        fun p ↦ @inner ℝ _ _ (-e₀) p.1 - (1 / 2 : ℝ)}
+      else {fun p ↦ @inner ℝ _ _ e₁ p.1 - (1 / 2 : ℝ),
+        fun p ↦ @inner ℝ _ _ (-e₁) p.1 - (1 / 2 : ℝ)}, ?_⟩
   have he₀ : ‖e₀‖ = 1 := by simp [e₀]
   have he₁ : ‖e₁‖ = 1 := by simp [e₁]
-  have hF_unit : ∀ i, F_t i ⊆ unitLinearConstraintClass 2 (1 / 2) := fun i f hf ↦ by
+  have hF_unit : ∀ i : Fin 2, (if i = 0 then {fun p ↦ @inner ℝ _ _ e₀ p.1 - (1 / 2 : ℝ),
+      fun p ↦ @inner ℝ _ _ (-e₀) p.1 - (1 / 2 : ℝ)}
+      else {fun p ↦ @inner ℝ _ _ e₁ p.1 - (1 / 2 : ℝ),
+        fun p ↦ @inner ℝ _ _ (-e₁) p.1 - (1 / 2 : ℝ)}) ⊆
+      unitLinearConstraintClass 2 (1 / 2) := fun i f hf ↦ by
     fin_cases i
     · rcases hf with rfl | rfl
       · exact mem_unitLinearConstraintClass_iff.mpr ⟨e₀, he₀.le, fun _ ↦ rfl⟩
@@ -1138,35 +1190,62 @@ theorem exists_nontrivial_polytopic_witness :
     simpa [X_act, Metric.mem_closedBall, dist_zero_right] using ha
   have he₀_X : e₀ ∈ X_act := by simp [X_act, he₀]
   have h01 : @inner ℝ _ _ e₁ e₀ = 0 := by simp [e₀, e₁, EuclideanSpace.inner_single_left]
-  have he₀_opt : e₀ ∈ polytopicOptimisticSet X_act F_t :=
-    mem_polytopicOptimisticSet_iff.mpr fun i ↦
+  have he₀_opt : e₀ ∈ polytopicOptimisticSet X_act (fun i : Fin 2 ↦
+      if i = 0 then {fun p ↦ @inner ℝ _ _ e₀ p.1 - (1 / 2 : ℝ),
+        fun p ↦ @inner ℝ _ _ (-e₀) p.1 - (1 / 2 : ℝ)}
+      else {fun p ↦ @inner ℝ _ _ e₁ p.1 - (1 / 2 : ℝ),
+        fun p ↦ @inner ℝ _ _ (-e₁) p.1 - (1 / 2 : ℝ)}) :=
+    mem_polytopicOptimisticSet_iff.mpr ⟨he₀_X, fun i ↦
       mem_optimisticSet_of_exists_le_zero (L := -(1 + 1 / 2 : ℝ)) he₀_X (fun g hg ↦
         (abs_le.mp (abs_le_of_mem_unitLinearConstraintClass
           (by norm_num) hX_bdd g (hF_unit i hg) e₀ he₀_X)).1) (by
         fin_cases i
         · exact ⟨_, Or.inr rfl, by
             dsimp; rw [inner_neg_left, real_inner_self_eq_norm_sq, he₀]; norm_num⟩
-        · exact ⟨_, Or.inl rfl, by dsimp; rw [h01]; norm_num⟩)
-  have he₀_not_pess : e₀ ∉ polytopicPessimisticSet X_act F_t := fun hp ↦ by
-    have hle := (mem_pessimisticSet_iff.mp ((mem_polytopicPessimisticSet_iff.mp hp) 0)).2
+        · exact ⟨_, Or.inl rfl, by dsimp; rw [h01]; norm_num⟩)⟩
+  have he₀_not_pess : e₀ ∉ polytopicPessimisticSet X_act (fun i : Fin 2 ↦
+      if i = 0 then {fun p ↦ @inner ℝ _ _ e₀ p.1 - (1 / 2 : ℝ),
+        fun p ↦ @inner ℝ _ _ (-e₀) p.1 - (1 / 2 : ℝ)}
+      else {fun p ↦ @inner ℝ _ _ e₁ p.1 - (1 / 2 : ℝ),
+        fun p ↦ @inner ℝ _ _ (-e₁) p.1 - (1 / 2 : ℝ)}) := fun hp ↦ by
+    have hle := (mem_pessimisticSet_iff.mp ((mem_polytopicPessimisticSet_iff.mp hp).2 0)).2
       (fun p ↦ @inner ℝ _ _ e₀ p.1 - (1 / 2 : ℝ)) (Or.inl rfl)
     dsimp at hle; rw [real_inner_self_eq_norm_sq, he₀] at hle; norm_num at hle
-  have hw_le : polytopicWidth (by norm_num : 1 ≤ 2) F_t e₀ ≤ 2 := by
+  have hw_le : polytopicWidth (by norm_num : 1 ≤ 2) (fun i : Fin 2 ↦
+      if i = 0 then {fun p ↦ @inner ℝ _ _ e₀ p.1 - (1 / 2 : ℝ),
+        fun p ↦ @inner ℝ _ _ (-e₀) p.1 - (1 / 2 : ℝ)}
+      else {fun p ↦ @inner ℝ _ _ e₁ p.1 - (1 / 2 : ℝ),
+        fun p ↦ @inner ℝ _ _ (-e₁) p.1 - (1 / 2 : ℝ)}) e₀ ≤ 2 := by
     rw [polytopicWidth_def]
     exact Finset.sup'_le _ _ fun i _ ↦
       ProbabilityTheory.classWidth_le (by norm_num) fun g hg g' hg' ↦ by
         fin_cases i <;> rcases hg with rfl | rfl <;> rcases hg' with rfl | rfl <;>
           simp only [inner_neg_left, real_inner_self_eq_norm_sq, he₀, h01] <;> norm_num
-  have hℓ_lip : ∀ a ∈ X_act, ∀ a' ∈ X_act, ∀ _ : Unit,
+  have hℓ_lip : ∀ a ∈ X_act, ∀ a' ∈ X_act, ∀ _ : Fin 2,
       |@inner ℝ _ _ e₀ a - @inner ℝ _ _ e₀ a'| ≤ 1 * ‖a - a'‖ := fun a _ a' _ _ ↦ by
     rw [← inner_sub_right, one_mul]
     exact (abs_real_inner_le_norm e₀ (a - a')).trans (by simp [he₀])
   have h0_mem : (0 : EuclideanSpace ℝ (Fin 2)) ∈ X_act := Metric.mem_closedBall_self zero_le_one
-  have h0_P : (0 : EuclideanSpace ℝ (Fin 2)) ∈ polytopicPessimisticSet X_act F_t :=
-    mem_polytopicPessimisticSet_iff.mpr fun i ↦
-      zero_mem_pessimisticSet_linear (by norm_num) h0_mem (hF_unit i)
-  have hdiv_le : (1 / 5 : ℝ) ≤ (1 / 2) / (1 / 2 + polytopicWidth (by norm_num) F_t e₀) := by
-    rw [le_div_iff₀ (by linarith [polytopicWidth_nonneg (by norm_num : 1 ≤ 2) F_t e₀])]; linarith
+  have h0_P : (0 : EuclideanSpace ℝ (Fin 2)) ∈ polytopicPessimisticSet X_act (fun i : Fin 2 ↦
+      if i = 0 then {fun p ↦ @inner ℝ _ _ e₀ p.1 - (1 / 2 : ℝ),
+        fun p ↦ @inner ℝ _ _ (-e₀) p.1 - (1 / 2 : ℝ)}
+      else {fun p ↦ @inner ℝ _ _ e₁ p.1 - (1 / 2 : ℝ),
+        fun p ↦ @inner ℝ _ _ (-e₁) p.1 - (1 / 2 : ℝ)}) :=
+    mem_polytopicPessimisticSet_iff.mpr ⟨h0_mem, fun i ↦
+      zero_mem_pessimisticSet_linear (by norm_num) h0_mem (hF_unit i)⟩
+  have hdiv_le : (1 / 5 : ℝ) ≤ (1 / 2) / (1 / 2 + polytopicWidth (by norm_num)
+      (fun i : Fin 2 ↦
+        if i = 0 then {fun p ↦ @inner ℝ _ _ e₀ p.1 - (1 / 2 : ℝ),
+          fun p ↦ @inner ℝ _ _ (-e₀) p.1 - (1 / 2 : ℝ)}
+        else {fun p ↦ @inner ℝ _ _ e₁ p.1 - (1 / 2 : ℝ),
+          fun p ↦ @inner ℝ _ _ (-e₁) p.1 - (1 / 2 : ℝ)}) e₀) := by
+    have hnn := polytopicWidth_nonneg (d := 2) (by norm_num : 1 ≤ 2)
+      (fun i : Fin 2 ↦
+        if i = 0 then {fun p ↦ @inner ℝ _ _ e₀ p.1 - (1 / 2 : ℝ),
+          fun p ↦ @inner ℝ _ _ (-e₀) p.1 - (1 / 2 : ℝ)}
+        else {fun p ↦ @inner ℝ _ _ e₁ p.1 - (1 / 2 : ℝ),
+          fun p ↦ @inner ℝ _ _ (-e₁) p.1 - (1 / 2 : ℝ)}) e₀
+    rw [le_div_iff₀ (by linarith)]; linarith
   exact ⟨he₀_opt, he₀_not_pess,
     hdiv_le.trans (le_scalingFactor_polytopicPessimisticSet (by norm_num) (by norm_num) h0_mem
       (convex_closedBall 0 1) hF_unit he₀_opt),
@@ -1176,10 +1255,12 @@ theorem exists_nontrivial_polytopic_witness :
       rwa [h1, one_smul] at hs),
     (polytopic_optimalKappa_le (by norm_num) (b := 1 / 2) (D_ℓ := 1) (D_a := 1) (T := 1)
       (by norm_num) zero_le_one zero_le_one Metric.isClosed_closedBall (convex_closedBall 0 1)
-      h0_mem hX_bdd hℓ_lip (fun _ _ ↦ hF_unit)).trans_eq (by norm_num),
+      h0_mem hX_bdd hℓ_lip (fun _ _ ↦ hF_unit)).trans_eq (by
+        rw [show (1 * 1 / (1 / 2 : ℝ)) = 2 by norm_num, ENNReal.ofReal_ofNat]),
     polytopic_stepTradeoff_le_zero (by norm_num) (b := 1 / 2) (D_ℓ := 1) (D_a := 1) (by norm_num)
       zero_le_one zero_le_one Metric.isClosed_closedBall (convex_closedBall 0 1) h0_mem hX_bdd
-      hℓ_lip hF_unit (isSupportedProbMeasure_dirac he₀_opt) (by norm_num)⟩
+      hℓ_lip hF_unit (isSupportedProbMeasure_dirac he₀_opt) (by norm_num),
+    rfl⟩
 
 private lemma classWidth_unitLinear_two {b : ℝ} (x : EuclideanSpace ℝ (Fin 2)) :
     ProbabilityTheory.classWidth (unitLinearConstraintClass 2 b) (x, ()) = 2 * ‖x‖ := by
@@ -1209,7 +1290,7 @@ private lemma classWidth_unitLinear_two {b : ℝ} (x : EuclideanSpace ℝ (Fin 2
           (mem_unitLinearConstraintClass_iff.mpr ⟨-w, by simp [hw1], fun _ ↦ rfl⟩)
 
 /-- **Joint satisfiability witness for Corollary 5.4 (`cor_linear_algorithm_bound`)**: on `d = 2`,
-`T = 1`, `Ω = Unit`, `P = Measure.dirac ()`, `X_act = Metric.closedBall 0 1`,
+`T = 1`, `Ω = Fin 2`, fair coin measure `P` on `Fin 2`, `X_act = Metric.closedBall 0 1`,
 `A₀ = Metric.closedBall 0 (1 / 2)`, `b = 1 / 2`, `wStar = e₀`, `ℱ = ⊥`, `𝒢 = ⊤`, and
 `μ₀ = linearScalingMapping q₀ P₀` (the round-0 scaled distribution from Algorithm 3 + radial
 scaling), matching the first and width moments via `a₀ = m₁ • e₀ + √(m₂ ^ 2 - m₁ ^ 2) • e₁`
@@ -1223,26 +1304,29 @@ theorem exists_joint_cor_linear_algorithm_witness :
     let P₀ : Set (EuclideanSpace ℝ (Fin 2)) :=
       pessimisticSet X_act (unitLinearConstraintClass 2 (1 / 2)) ()
     let q₀ : Measure (EuclideanSpace ℝ (Fin 2)) :=
-      linearConstructiveOracleDist (fun _ (_ : Unit) ↦ O₀) (fun _ (_ : Unit) ↦ wStar)
-        (ogdStepSize 1 1 1) 0 0 ()
+      linearConstructiveOracleDist (fun _ (_ : Fin 2) ↦ O₀) (fun _ (_ : Fin 2) ↦ wStar)
+        (ogdStepSize 1 1 1) 0 0 0
     let μ₀ : Measure (EuclideanSpace ℝ (Fin 2)) := linearScalingMapping q₀ P₀
+    let P : Measure (Fin 2) := (2⁻¹ : ℝ≥0∞) • (Measure.dirac (0 : Fin 2) + Measure.dirac 1)
     ∃ a₀ ∈ P₀,
       @inner ℝ _ _ wStar a₀ = (∫ x, @inner ℝ _ _ wStar x ∂μ₀) ∧
       ProbabilityTheory.classWidth (unitLinearConstraintClass 2 (1 / 2)) (a₀, ()) =
         (∫ x, ProbabilityTheory.classWidth (unitLinearConstraintClass 2 (1 / 2)) (x, ()) ∂μ₀) ∧
-      (1 / 4 : ℝ) ≤ (Measure.dirac ()).real {ω : Unit |
-        (∀ t < 1, IsSafeAction (fun p : EuclideanSpace ℝ (Fin 2) × Unit ↦
-          @inner ℝ _ _ wStar p.1 - (1 / 2 : ℝ)) ((fun _ : Unit ↦ a₀) ω) ()) ∧
-        constrainedRegret X_act (linearLoss 2 Unit)
-          (fun p : EuclideanSpace ℝ (Fin 2) × Unit ↦ @inner ℝ _ _ wStar p.1 - (1 / 2 : ℝ))
-          1 (fun _ ↦ (fun _ : Unit ↦ a₀) ω) (fun _ ↦ ()) (fun _ ↦ wStar) ≤
+      (1 / 4 : ℝ) ≤ P.real {ω : Fin 2 |
+        (∀ t < 1, IsSafeAction (fun p ↦ @inner ℝ _ _ wStar p.1 - (1 / 2 : ℝ))
+          ((fun _ : Fin 2 ↦ a₀) ω) ()) ∧
+        constrainedRegret X_act (linearLoss 2 _)
+          (fun p ↦ @inner ℝ _ _ wStar p.1 - (1 / 2 : ℝ))
+          1 (fun _ ↦ (fun _ : Fin 2 ↦ a₀) ω) (fun _ ↦ ()) (fun _ ↦ wStar) ≤
           (1 * 1 / (1 / 2 : ℝ)) * eluderComplexityBoundBounded
             (linearActionClassSub X_act (1 / 2)) (1 + 1 / 2)
             (linearVawRegOR 2 1 1 1 (3 / 2) (1 / 2) (1 / 4)) 1 +
             2 * 1 * 1 * Real.sqrt 1 +
             (2 * 1 * 1 + 2 * (1 + 1 / 2) * (1 * 1 / (1 / 2 : ℝ))) *
               Real.sqrt (2 * ((1 : ℕ) : ℝ) * Real.log (1 / (1 / 4 : ℝ)))} := by
-  intro X_act wStar O₀ P₀ q₀ μ₀
+  intro X_act wStar O₀ P₀ q₀ μ₀ P
+  have : IsProbabilityMeasure P := ⟨by
+    simp [P, smul_eq_mul, ENNReal.inv_two_add_inv_two]⟩
   let e₁ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 1 (1 : ℝ)
   have hb : (0 : ℝ) < 1 / 2 := by norm_num
   have hw_norm : ‖wStar‖ = 1 := by simp [wStar]
@@ -1257,14 +1341,14 @@ theorem exists_joint_cor_linear_algorithm_witness :
   have h0_P₀ : (0 : EuclideanSpace ℝ (Fin 2)) ∈ P₀ :=
     zero_mem_pessimisticSet_linear hb.le h0_X Set.Subset.rfl
   have hOL₀ := satisfiesOnlineLearningOracle_linearConstructiveOracle_sharp
-    (Measure.dirac ()) 1 le_rfl (fun _ (_ : Unit) ↦ O₀) (fun _ (_ : Unit) ↦ ())
-    (fun _ (_ : Unit) ↦ wStar) 0 zero_le_one zero_le_one
+    P 1 le_rfl (fun _ (_ : Fin 2) ↦ O₀) (fun _ (_ : Fin 2) ↦ (0 : Fin 2))
+    (fun _ (_ : Fin 2) ↦ wStar) 0 zero_le_one zero_le_one
     (fun _ _ _ ↦ isCompact_optimisticSet_linear Metric.isClosed_closedBall hX_bdd Set.Subset.rfl)
     (fun _ _ _ a' ha' ↦ hX_bdd a' (optimisticSet_subset _ _ () ha')) (fun _ _ _ ↦ hw_norm.le)
     (fun _ ↦ ⟨0, Set.mem_iInter₂.mpr fun _ _ ↦
       zero_mem_optimisticSet_linear hb.le h0_X Set.Subset.rfl⟩)
   have hsupp_μ₀ : IsSupportedProbMeasure μ₀ P₀ := isSupportedProbMeasure_linearScalingMapping
-    ((satisfiesOnlineLearningOracle_iff.mp hOL₀).1 0 zero_lt_one ()) h0_P₀ hP₀_closed
+    ((satisfiesOnlineLearningOracle_iff.mp hOL₀).1 0 zero_lt_one (0 : Fin 2)) h0_P₀ hP₀_closed
   have : IsProbabilityMeasure μ₀ := (isSupportedProbMeasure_iff.mp hsupp_μ₀).1
   have hP₀_norm : ∀ x ∈ P₀, ‖x‖ ≤ 1 / 2 := fun x hxP ↦ by
     rcases eq_or_ne x 0 with rfl | hx
@@ -1312,29 +1396,29 @@ theorem exists_joint_cor_linear_algorithm_witness :
       ProbabilityTheory.classWidth (unitLinearConstraintClass 2 (1 / 2)) (a₀, ()) =
         ∫ x, ProbabilityTheory.classWidth (unitLinearConstraintClass 2 (1 / 2)) (x, ()) ∂μ₀ := by
     simp_rw [classWidth_unitLinear_two, ha₀_norm, integral_const_mul]; rfl
-  let ℱ : Filtration ℕ (inferInstance : MeasurableSpace Unit) :=
+  let ℱ : Filtration ℕ (inferInstance : MeasurableSpace (Fin 2)) :=
     { seq := fun _ ↦ ⊥, mono' := fun _ _ _ ↦ le_rfl, le' := fun _ ↦ bot_le }
-  let 𝒢 : Filtration ℕ (inferInstance : MeasurableSpace Unit) :=
+  let 𝒢 : Filtration ℕ (inferInstance : MeasurableSpace (Fin 2)) :=
     { seq := fun _ ↦ ⊤, mono' := fun _ _ _ ↦ le_rfl, le' := fun _ ↦ le_top }
-  let a : ℕ → Unit → EuclideanSpace ℝ (Fin 2) := fun _ _ ↦ a₀
-  let g : ℕ → Unit → EuclideanSpace ℝ (Fin 2) := fun _ _ ↦ wStar
-  let zScalar : ℕ → Unit → ℝ := fun _ _ ↦ @inner ℝ _ _ wStar a₀ - 1 / 2
+  let a : ℕ → Fin 2 → EuclideanSpace ℝ (Fin 2) := fun _ _ ↦ a₀
+  let g : ℕ → Fin 2 → EuclideanSpace ℝ (Fin 2) := fun _ _ ↦ wStar
+  let zScalar : ℕ → Fin 2 → ℝ := fun _ _ ↦ @inner ℝ _ _ wStar a₀ - 1 / 2
   have hreg_nn : 0 ≤ linearVawRegOR 2 1 1 1 (3 / 2) (1 / 2) (1 / 4) := by
     rw [linearVawRegOR_def]
     have : 0 ≤ Real.log (1 + ((1 : ℕ) : ℝ) * 1 ^ 2 / (((2 : ℕ) : ℝ) * 1)) :=
       Real.log_nonneg (le_add_of_nonneg_right (by positivity))
     have : 0 ≤ Real.log (1 / (1 / 4 : ℝ)) := Real.log_nonneg (by norm_num); positivity
-  have hv0 : ∀ ω : Unit, linearVawVersionSpace 1 1 1 (3 / 2) (1 / 2) (1 / 4)
+  have hv0 : ∀ ω : Fin 2, linearVawVersionSpace 1 1 1 (3 / 2) (1 / 2) (1 / 4)
       (a · ω) (zScalar · ω) 0 = unitLinearConstraintClass 2 (1 / 2) := fun _ ↦ by
     rw [linearVawVersionSpace_def, versionSpace_zero _ _ _ _ hreg_nn]
   have hO_eq : (fun s ω ↦ optimisticSet X_act (if s < 1 then linearVawVersionSpace 1 1 1 (3 / 2)
       (1 / 2) (1 / 4) (a · ω) (zScalar · ω) s else unitLinearConstraintClass 2 (1 / 2)) ()) =
-      fun _ (_ : Unit) ↦ O₀ := funext fun s ↦ funext fun ω ↦ by
+      fun _ (_ : Fin 2) ↦ O₀ := funext fun s ↦ funext fun ω ↦ by
     by_cases hs : s < 1
     · obtain rfl : s = 0 := by omega
       simp only [hs, ↓reduceIte, hv0 ω]; rfl
     · simp only [hs, ↓reduceIte]; rfl
-  have hdist0 : ∀ ω : Unit,
+  have hdist0 : ∀ ω : Fin 2,
       linearScaledOracleDist 1 1 1 1 (3 / 2) (1 / 2) (1 / 4) X_act a g zScalar 0 0 ω = μ₀ :=
     fun ω ↦ by
       rw [linearScaledOracleDist_def]
@@ -1346,9 +1430,9 @@ theorem exists_joint_cor_linear_algorithm_witness :
           (if (0 : ℕ) < 1 then linearVawVersionSpace 1 1 1 (3 / 2) (1 / 2) (1 / 4) (a · ω)
             (zScalar · ω) 0 else unitLinearConstraintClass 2 (1 / 2)) () = P₀ := by
         simp only [zero_lt_one, ↓reduceIte, hv0 ω]; rfl
-      dsimp only
-      rw [hsub1, hsub2]
-  have hmain := cor_linear_algorithm_bound (P := Measure.dirac ()) (ℱ := ℱ) (𝒢 := 𝒢)
+      dsimp only [g, μ₀, q₀]
+      rw [hsub1, hsub2, linearConstructiveOracleDist_def, linearConstructiveOracleDist_def]
+  have hmain := cor_linear_algorithm_bound (P := P) (ℱ := ℱ) (𝒢 := 𝒢)
     (d := 2) (by omega) (T := 1) le_rfl (b := 1 / 2) (lam := 1) (D_a := 1) (D_ℓ := 1)
     (B_y := 3 / 2) (δ := 1 / 4) hb zero_lt_one zero_le_one zero_le_one (by norm_num)
     ⟨by norm_num, by norm_num⟩ (X_act := X_act) (A₀ := Metric.closedBall 0 (1 / 2))
@@ -1366,7 +1450,7 @@ theorem exists_joint_cor_linear_algorithm_witness :
     (fun _ _ ↦ by dsimp [g, a]; exact stronglyMeasurable_const)
     (fun t ht ↦ by
       obtain rfl : t = 0 := Nat.lt_one_iff.mp ht
-      have hfun : (fun ω : Unit ↦ ProbabilityTheory.classWidth (linearVawVersionSpace 1 1 1 (3 / 2)
+      have hfun : (fun ω : Fin 2 ↦ ProbabilityTheory.classWidth (linearVawVersionSpace 1 1 1 (3 / 2)
           (1 / 2) (1 / 4) (a · ω) (zScalar · ω) 0) (a 0 ω, ())) = fun _ ↦
           ProbabilityTheory.classWidth (unitLinearConstraintClass 2 (1 / 2)) (a₀, ()) :=
         funext fun ω ↦ by rw [hv0 ω]
@@ -1377,8 +1461,8 @@ theorem exists_joint_cor_linear_algorithm_witness :
       exact (congrFun (condExp_const (ℱ.le 0) (@inner ℝ _ _ wStar a₀)) ω).trans ha₀_inner)
     (fun t ht ↦ Filter.Eventually.of_forall fun ω ↦ by
       obtain rfl : t = 0 := Nat.lt_one_iff.mp ht
-      have hfun : (fun ω' : Unit ↦ ProbabilityTheory.classWidth (linearVawVersionSpace 1 1 1 (3 / 2)
-          (1 / 2) (1 / 4) (a · ω') (zScalar · ω') 0) (a 0 ω', ())) = fun _ ↦
+      have hfun : (fun ω' : Fin 2 ↦ ProbabilityTheory.classWidth (linearVawVersionSpace 1 1 1
+          (3 / 2) (1 / 2) (1 / 4) (a · ω') (zScalar · ω') 0) (a 0 ω', ())) = fun _ ↦
           ProbabilityTheory.classWidth (unitLinearConstraintClass 2 (1 / 2)) (a₀, ()) :=
         funext fun ω' ↦ by rw [hv0 ω']
       dsimp; rw [hdist0 ω, hfun, hv0 ω]

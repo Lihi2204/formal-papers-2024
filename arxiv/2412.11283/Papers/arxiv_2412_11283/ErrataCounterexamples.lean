@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felix Lotter, Rosa Preiß, "Cyclic
-   polytopes through the lens of iterated integrals", arXiv:2412.11283v1,
-   https://arxiv.org/abs/2412.11283v1. Original paper copyright (c) 2025 the author(s), licensed
+   polytopes through the lens of iterated integrals", arXiv:2412.11283v2,
+   https://arxiv.org/abs/2412.11283v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import TauCeti.LinearAlgebra.Matrix.Determinant.FinFour
 
 Genuine-carrier counterexamples and witnesses documenting mathematical errata §§1–6 of
 Felix Lotter and Rosa Preiß, *Cyclic polytopes through the lens of iterated integrals*
-(`arXiv:2412.11283v1`, Le Matematiche 80(1), 2025, 365–385); §§7–11 live in
+(`arXiv:2412.11283v2`, Le Matematiche 80(1), 2025, 365–385); §§7–11 live in
 `Papers/arxiv_2412_11283/LowDimErrata.lean` (re-exported here).
 
 ## Main declarations
@@ -53,7 +53,7 @@ Tests claims from `lotter-preiss.tex` lines 463–556 and 697
 ## Formalization Notes
 
 Each theorem in this file proves a genuine counterexample to the corresponding claim in
-`arXiv:2412.11283v1`, matching `README.md#formalization-notes` §§1–6.
+`arXiv:2412.11283v2`, matching `README.md#formalization-notes` §§1–6.
 -/
 
 public section

@@ -1,5 +1,7 @@
 # Linearly Coupled Quantum Harmonic Oscillators and Their Quantum Entanglement (`arXiv:2402.00806v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This folder formalizes D. N. Makarov and K. A. Makarova, *Linearly coupled quantum harmonic oscillators and their quantum entanglement* (`arXiv:2402.00806v1`), in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with every declaration placed strictly inside `namespace Papers.arxiv_2402_00806`.
 
 ## Formalization Notes

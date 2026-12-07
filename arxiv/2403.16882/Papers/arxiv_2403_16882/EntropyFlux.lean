@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgii Oblapenko, Manuel Torrilhon,
-   "Entropy-conservative high-order methods for high-enthalpy gas flows", arXiv:2403.16882 (v1),
-   https://arxiv.org/abs/2403.16882v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Entropy-conservative high-order methods for high-enthalpy gas flows", arXiv:2403.16882 (v2),
+   https://arxiv.org/abs/2403.16882v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Derivation and Tadmor Entropy Conservation of the High-Enthalpy Numerical Flux
 
-Formalization of Section 3.2 of `arXiv:2403.16882v1` ("Entropy-conservative high-order methods
+Formalization of Section 3.2 of `arXiv:2403.16882v2` ("Entropy-conservative high-order methods
 for high-enthalpy gas flows"), proved under standard Lean axioms.
 
 ## Main declarations
@@ -49,7 +49,7 @@ for high-enthalpy gas flows"), proved under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `sn-article.tex` (`arXiv:2403.16882v1`):
+Corresponds to `sn-article.tex` (`arXiv:2403.16882v2`):
 - Section 3.2 (`\label{eqn:ec-fluxes}`, Eq. (17)
   `ecFluxXPrim_eq_vecMul_inv` / `ecFluxYPrim_eq_vecMul_inv`): jump-average calculus, mean-value
   slopes,

@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ananth Balashankar, Ziteng Sun, Jonathan
    Berant, Jacob Eisenstein, Michael Collins, Adrian Hutter, Jong Lee, Chirag Nagpal, Flavien
    Prost, Aradhana Sinha, Ananda Theertha Suresh, Ahmad Beirami, "InfAlign: Inference-aware
-   language model alignment", arXiv:2412.19792 (v1), https://arxiv.org/abs/2412.19792. Original
+   language model alignment", arXiv:2412.19792 (v5), https://arxiv.org/abs/2412.19792. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,13 +18,13 @@ import TauCeti.Probability.Quantile
 import PaperLib.Probability.Concentration.DvoretzkyKieferWolfowitz
 
 /-!
-# Properties of Reward Calibration (`arXiv:2412.19792v1`)
+# Properties of Reward Calibration (`arXiv:2412.19792v5`)
 
 Formalizes the properties of the calibrated reward `C_{r, μ}(x, y)` (Section 4.1,
 `lem:monotone`, `lem:canonical`, `lem:reward_uniform`) and the finite-sample
 Dvoretzky–Kiefer–Wolfowitz error bound for empirical reward calibration (Section 4.4,
 `sec:implementation`) from Balashankar et al., *InfAlign: Inference-aware language model
-alignment* (`arXiv:2412.19792v1`):
+alignment* (`arXiv:2412.19792v5`):
 
 ## Main declarations
 

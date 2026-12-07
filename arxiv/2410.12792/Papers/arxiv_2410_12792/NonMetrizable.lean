@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis David Rivera, "A convergence not
-   metrizable", arXiv:2410.12792 (v1), https://arxiv.org/abs/2410.12792v1. Original paper
+   metrizable", arXiv:2410.12792 (v2), https://arxiv.org/abs/2410.12792v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Topology.UrysohnsLemma
 # Non-Metrizability of Pointwise Convergence on Function Spaces
 
 This module formalizes the main proposition and complete proof of Luis David Rivera,
-*A convergence not metrizable* (`arXiv:2410.12792v1`):
+*A convergence not metrizable* (`arXiv:2410.12792v2`):
 
 > If $(M, d_M)$ is a complete, nonempty, strongly second countable metric space and $(N, d_N)$ is a
 > metric space having a non-unitary path-component, then there does not exist a metric $d$ on

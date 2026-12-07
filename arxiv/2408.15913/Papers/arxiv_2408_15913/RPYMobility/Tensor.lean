@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ondrej Maxian, Aleksandar Donev, "A
    simulation platform for slender, semiflexible, and inextensible fibers with Brownian
    hydrodynamics and steric repulsion", arXiv:2408.15913 (v2; initial submission v1),
-   https://arxiv.org/abs/2408.15913v2.
+   https://arxiv.org/abs/2408.15913v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 # Stokeslet, Doublet, Rotne--Prager--Yamakawa Tensor, and Convolution Kernel
 
 This module formalizes the pairwise hydrodynamic kernels and convolution square-root kernel of
-Section 3.1 of Maxian and Donev (`arXiv:2408.15913v2`) under standard Lean axioms: the unit
+Section 3.1 of Maxian and Donev (`arXiv:2408.15913v3`) under standard Lean axioms: the unit
 direction outer product, Stokeslet and doublet tensors, the piecewise Rotne--Prager--Yamakawa (RPY)
 mobility tensor with its self-limit and global continuity across $R = 2\hat{a}$, the grand RPY
 matrix, the $L^2(\mathbb{R}^3)$ convolution kernel `HKernel`, and $O(3)$ frame equivariance.
@@ -43,7 +43,7 @@ matrix, the $L^2(\mathbb{R}^3)$ convolution kernel `HKernel`, and $O(3)$ frame e
 
 ## Source correspondence
 
-Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v2`),
+Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v3`),
 Section 3.1 (`\label{sec:Mob}`, `\eqref{eq:MbttRPY}`, lines 418--429).
 
 ## Formalization notes

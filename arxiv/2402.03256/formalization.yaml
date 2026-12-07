@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2402.03256"
     source_category: "arxiv"
     arxiv: "2402.03256"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     submitted_date: "2024-02-05"
     updated_date: "2024-10-30"
     venue: "arXiv cs.LG (2024)"

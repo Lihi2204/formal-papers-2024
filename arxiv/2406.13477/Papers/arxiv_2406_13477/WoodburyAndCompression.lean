@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jonas Schulze, Jens Saak,
 "A unifying framework for ADI-like methods for linear matrix equations and beneficial
-consequences", arXiv:2406.13477 (v1), https://arxiv.org/abs/2406.13477.
+consequences", arXiv:2406.13477 (v3), https://arxiv.org/abs/2406.13477.
 Original paper copyright (c) 2024 Jonas Schulze, Jens Saak, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,7 +23,7 @@ import PaperLib.LinearAlgebra.Matrix.Woodbury
 Formalization of the Section 5 introduction (`\label{sec:applications}`, lines 832–1004) of
 Jonas Schulze and Jens Saak,
 *A unifying framework for ADI-like methods for linear matrix equations and beneficial
-consequences*, `arXiv:2406.13477v1`, under standard Lean axioms:
+consequences*, `arXiv:2406.13477v3`, under standard Lean axioms:
 
 1. **Sherman–Morrison–Woodbury pencil inversion**: low-rank updated pencils `(A + α • E) + U * Vᵀ`
    and `M + U * D * Vᵀ`, bidirectional invertibility equivalences, Woodbury inverses, and

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gabriel Lopes Cardoso, Damián Mayorga Peña,
    Suresh Nampuri, "Classical integrability in the presence of a cosmological constant: analytic
-   and machine learning results", arXiv:2404.18247 (v1), https://arxiv.org/abs/2404.18247, DOI:
+   and machine learning results", arXiv:2404.18247 (v3), https://arxiv.org/abs/2404.18247, DOI:
    https://doi.org/10.1002/prop.202400267. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,17 +24,17 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# `SL(2, ℝ)/SO(2)` Coset Examples and Flat Limits (`arXiv:2404.18247v1`)
+# `SL(2, ℝ)/SO(2)` Coset Examples and Flat Limits (`arXiv:2404.18247v3`)
 
 Formalization of Section `\ref{sec:modLP}` (`\subsection{Examples}`) of
-Cardoso–Mayorga Peña–Nampuri (`arXiv:2404.18247v1`) under standard Lean axioms: the
+Cardoso–Mayorga Peña–Nampuri (`arXiv:2404.18247v3`) under standard Lean axioms: the
 `SL(2, ℝ)/SO(2)` symmetric-space matrix `cosetMatrixSL2`, the `AdS₄`-Schwarzschild and `AdS₄`
 radial coordinate maps and currents `A_ρ`, genuine `Filter.Tendsto` limits as `L → +∞` and
 `m → 0⁺`, and non-tautological compatibility `(811)` and `(849)` via `modBm_omega_sub_v0`.
 
 ## Source correspondence
 
-- `fortschr.tex` (`arXiv:2404.18247v1`), lines `707-850`.
+- `fortschr.tex` (`arXiv:2404.18247v3`), lines `707-850`.
 -/
 
 public section

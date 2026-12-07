@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin Burlachenko, Peter Richtárik,
-   "Unlocking FedNL: Self-Contained Compute-Optimized Implementation", arXiv:2410.08760 (v1),
+   "Unlocking FedNL: Self-Contained Compute-Optimized Implementation", arXiv:2410.08760 (v2),
    https://arxiv.org/abs/2410.08760. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Probability.ProbabilityMassFunction.Integrals
 
 Formalization of `RandSeqK` and the independence-free marginal compression analysis from
 Burlachenko and Richtárik (*"Unlocking FedNL: Self-Contained Compute-Optimized Implementation"*,
-`arXiv:2410.08760v1`, Section 8 and Appendix C): `RandK` marginal probability, symmetric Frobenius
+`arXiv:2410.08760v2`, Section 8 and Appendix C): `RandK` marginal probability, symmetric Frobenius
 basis orthogonality, marginal-only unbiasedness and variance `δ⁻¹ - 1` on `SymMat d` and
 `EuclideanSpace ℝ ι`, cache-aware cyclic `RandSeqK` compressors, contractive scaling, positive
 witness, and sharpness counterexamples.
@@ -46,7 +46,7 @@ witness, and sharpness counterexamples.
 
 ## Source correspondence
 
-Anchored to `fednl-in-practice.tex` (`arXiv:2410.08760v1`):
+Anchored to `fednl-in-practice.tex` (`arXiv:2410.08760v2`):
 Section 8 and Appendix C (RandK analysis, Observations 1–2, degrees of freedom, and RandSeqK).
 See `README.md` (`Formalization Notes`) for the minor index-count notation remark in Appendix C.
 -/

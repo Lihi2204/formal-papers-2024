@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 # Compositional Ada-STORM: Inner Estimator `u_t - g(x_t)` Recursion
 
 Shared scalar/integral helpers and weighted/unweighted STORM error bounds for the inner value
-estimator `u_t - g(x_t)` in Compositional STORM (`arXiv:2406.01959v1`, Appendix C,
+estimator `u_t - g(x_t)` in Compositional STORM (`arXiv:2406.01959v2`, Appendix C,
 `eq. 912-919`).
 
 ## Main declarations

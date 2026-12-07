@@ -23,14 +23,14 @@ the integrated density of states regularity proof (Section 7).
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 4.2 Step 2 & Step 3 (lines
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 4.2 Step 2 & Step 3 (lines
 1200–1600), Section 4.3 Step 2 & Step 3 (lines 2295–2680), and the good-patch covering argument
 shared with Section 7 of Yunfeng Shi and Li Wen, *Green's function estimates for quasi-periodic
-operators on `ℤ^d` with power-law long-range hopping* (`arXiv:2408.01913v1`).
+operators on `ℤ^d` with power-law long-range hopping* (`arXiv:2408.01913v2`).
 
 ## Formalization notes
 
-Line 1541 of `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`) writes `‖l - l'‖ ≥ ζ₁ / 2` before
+Line 1541 of `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`) writes `‖l - l'‖ ≥ ζ₁ / 2` before
 immediately applying `ζ̃₁^{-α₁ + α₀}` on line 1543, matching the intended `ζ̃_t / 2` on line 2413;
 `block_geom_c1` and `block_geom_c2` establish the exact inner-to-outer collar separation
 `(1 / 2) N_t^3` in Case `(C1)_{t-1}` and `(1 / 2) N_t^5` in Case `(C2)_{t-1}`.

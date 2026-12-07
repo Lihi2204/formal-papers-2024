@@ -1,11 +1,13 @@
 # Letter Frequency vs Factor Frequency in Pure Morphic Words
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of:
 
 - **Title**: *Letter frequency vs factor frequency in pure morphic words*
 - **Author**: Shuo Li
 - **Publication**: *Advances in Applied Mathematics* (2025), DOI [`10.1016/j.aam.2024.102834`](https://doi.org/10.1016/j.aam.2024.102834)
-- **Source**: `arXiv:2405.18696` (`factorfrequency.tex`)
+- **Source**: `arXiv:2405.18696v1` (`factorfrequency.tex`)
 
 ## Formalization Notes
 

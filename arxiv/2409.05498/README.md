@@ -1,4 +1,6 @@
-# Deciding the Synthesis Problem for Hybrid Games through Bisimulation (`arXiv:2409.05498v1`)
+# Deciding the Synthesis Problem for Hybrid Games through Bisimulation (`arXiv:2409.05498v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of the alternating-bisimulation reduction from turn-based
 initialized singular hybrid games to timed turn-based games, proved unconditionally under standard
@@ -9,7 +11,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on top of `Mathlib` an
 - **Title**: *Deciding the synthesis problem for hybrid games through bisimulation*
 - **Author(s)**: Catalin Dima, Mariem Hammami, Youssouf Oualhadj, Régine Laleau
 - **Copyright**: Copyright © 2024 Catalin Dima, Mariem Hammami, Youssouf Oualhadj, Régine Laleau (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.05498v1 (`arXiv:2409.05498v1`)
+- **Source**: https://arxiv.org/abs/2409.05498v3 (`arXiv:2409.05498v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization License**: Apache-2.0 (see `formalization.yaml`)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +19,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on top of `Mathlib` an
 
 ## Scope & Overview
 
-This package formalizes all definitions, lemmas, and reductions in `arXiv:2409.05498v1`
+This package formalizes all definitions, lemmas, and reductions in `arXiv:2409.05498v3`
 (`main.tex`), reusing `Cslib.LTS`, `Cslib.LTS.Deterministic`, `Cslib.LTS.Execution`,
 `Cslib.LTS.OmegaExecution`, and `Cslib.ωSequence` for transition-system semantics, executions, and
 infinite traces:
@@ -68,7 +70,7 @@ infinite traces:
 
 All declarations reside in `namespace Papers.arxiv_2409_05498`.
 
-| Source (`arXiv:2409.05498v1`, `main.tex`) | Lean Declaration(s) | Status |
+| Source (`arXiv:2409.05498v3`, `main.tex`) | Lean Declaration(s) | Status |
 | :--- | :--- | :--- |
 | Definition 1 (Initialized Singular Game, `L205-240`) | `InitializedSingularGame`, `RatInterval`, `HybridEdge`, `InitializedSingularGame.lts` | Faithful |
 | Definition 2 (Strategy on $T(\mathcal{G}_S)$, `L263-266`) | `InitializedSingularGame.Strategy`, `IsAdmissibleP1Strategy`, `OutcomeRuns`, `OutcomeTraces` | Faithful |
@@ -93,7 +95,7 @@ All declarations reside in `namespace Papers.arxiv_2409_05498`.
 
 ## Formalization Notes
 
-### 1. Section 4 Step 2 Guards on Stopped Variables (Lemma 7 and Corollary 1, `main.tex:752-766`, `829-844`, `arXiv:2409.05498v1`)
+### 1. Section 4 Step 2 Guards on Stopped Variables (Lemma 7 and Corollary 1, `main.tex:752-766`, `829-844`, `arXiv:2409.05498v3`)
 
 In Section 4.1 Step 2 (`main.tex:752-766`), the updatable timed game $\mathcal{G}_U$ constructed
 from $\overline{\mathcal{G}_W}$ sets all variable flows to $1$ while keeping every edge guard

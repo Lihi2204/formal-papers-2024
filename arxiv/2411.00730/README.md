@@ -1,5 +1,7 @@
 # Quasimodules over Bounded Lattices (`arXiv:2411.00730`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization (using only the standard foundational axioms
 `propext`, `Classical.choice`, and `Quot.sound`) of the mathematical paper *Quasimodules over
 bounded lattices* by Ivan Chajda and Helmut Länger (`arXiv:2411.00730`).
@@ -92,7 +94,7 @@ standing and local hypotheses of the paper, and points to the sharp amended Lean
 - **Authors**: Ivan Chajda and Helmut Länger
 - **Copyright**: Copyright © 2024 Ivan Chajda and Helmut Länger (retained under the Creative Commons
   Attribution 4.0 International license).
-- **Source**: [https://arxiv.org/abs/2411.00730](https://arxiv.org/abs/2411.00730) (`arXiv:2411.00730`,
+- **Source**: [https://arxiv.org/abs/2411.00730](https://arxiv.org/abs/2411.00730) (`arXiv:2411.00730v1`,
   `math.RA`, dated 2024-11-01; staged TeX source `main.tex`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco J. Perez-Reche, "Impact of
    heterogeneity on infection probability: Insights from single-hit dose-response models",
-   arXiv:2404.00822 (v1), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
+   arXiv:2404.00822 (v2), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import TauCeti.Probability.Distributions.Gamma.Basic
 This module formalizes the general within-host growth model and one-dimensional monotone
 pushforward density theory from Section 5 (`sec:GrowthModel`, "A model for microbial infection
 with random infectivity") of Francisco J. Perez-Reche, *Impact of heterogeneity on infection
-probability: Insights from single-hit dose-response models* (`arXiv:2404.00822v1`), proved
+probability: Insights from single-hit dose-response models* (`arXiv:2404.00822v2`), proved
 entirely under standard Lean axioms.
 
 ## Main declarations
@@ -63,8 +63,8 @@ entirely under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 5 (`\label{sec:GrowthModel}`, general formulation), Eqs. `eq:xh_f`, `eq:rhox_general`,
-  and `eq:rhox_general_1D` of `arXiv:2404.00822v1`.
+* Section 5 (`sec:GrowthModel`, general formulation), Eqs. `eq:xh_f`, `eq:rhox_general`,
+  and `eq:rhox_general_1D` of `arXiv:2404.00822v2`.
 -/
 
 public section

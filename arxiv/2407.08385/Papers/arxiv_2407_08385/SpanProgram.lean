@@ -9,11 +9,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2407_08385.Defs
+public import CslibFrontier.Computability.QueryComplexity.ApproximateDegree
 public import Mathlib.Analysis.Matrix.Hermitian
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 import Mathlib.RingTheory.Polynomial.Chebyshev
+import Papers.arxiv_2407_08385.Defs
 
 /-!
 # Hermitian-Chebyshev Upper Bound for Decomposed Complex Span Programs

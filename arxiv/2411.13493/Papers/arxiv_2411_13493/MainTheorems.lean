@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emmanuel Abbe, Colin Sandon, Vladyslav
    Shashkov, Maryna Viazovska, "Polynomial Freiman-Ruzsa, Reed-Muller codes and Shannon
-   capacity", arXiv:2411.13493 (v1), https://arxiv.org/abs/2411.13493. Original paper copyright
+   capacity", arXiv:2411.13493 (v2), https://arxiv.org/abs/2411.13493. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ asymptotics (`BinomialAsymptotics`), and list-to-bit decoding (`ListDecoding`,
 `BitDecodingAlgorithm`) to establish all three parts of Theorem 3.1,
 Corollary `\label{list}`, Corollary 6.29, weak Shannon capacity of Reed–Muller codes on binary
 symmetric channels, and the Section 7 directional entropic PFR connections from
-`arXiv:2411.13493v1`.
+`arXiv:2411.13493v2`.
 
 ## Main declarations
 

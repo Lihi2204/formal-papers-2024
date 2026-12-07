@@ -1,5 +1,7 @@
 # Finding the Center and Centroid of a Graph with Multiple Sources (`arXiv:2408.13688v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Matthew Chou's *"Finding the Center and Centroid of a Graph
 with Multiple Sources"* (`arXiv:2408.13688v1`, 2024). Every mathematical definition, theorem,
 algorithm, complexity bound, suboptimality counterexample, and worked example in Sections 2–5 of

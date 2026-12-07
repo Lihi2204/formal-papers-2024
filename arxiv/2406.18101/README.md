@@ -1,10 +1,12 @@
 # Cauchy Matrix Approach to Novel Extended Semi-Discrete KP-Type Systems (`arXiv:2406.18101v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Hong-juan Tian** and **Abdselam Silem**, *"Cauchy matrix approach to novel extended semi-discrete KP-type systems"* (`arXiv:2406.18101v1`), carried out inside `namespace Papers.arxiv_2406_18101` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified in the compiled LaTeX source (`main.tex`, `arXiv:2406.18101v1`) of Hong-juan Tian and Abdselam Silem, *"Cauchy matrix approach to novel extended semi-discrete KP-type systems"*, together with their adjusted formulations and compiling counterexamples on genuine Cauchy-matrix carriers in `Papers/arxiv-2406.18101/ErrataCounterexamples.lean`.
+The notes below record mathematical discrepancies identified in the compiled LaTeX source (`main.tex`, `arXiv:2406.18101v1`) of Hong-juan Tian and Abdselam Silem, *"Cauchy matrix approach to novel extended semi-discrete KP-type systems"*, together with their adjusted formulations and compiling counterexamples on genuine Cauchy-matrix carriers in `Papers/arxiv_2406_18101/ErrataCounterexamples.lean`.
 
 ### 1. Missing transpose on $\mathbf{L}$ in the continuous dispersion relation (`Section 2.1, Eq. (2.5b)`)
 
@@ -45,9 +47,9 @@ The notes below record mathematical discrepancies identified in the compiled LaT
   1. In Eq. (2.29a), the source writes the RHS as $(\frac{1}{\widehat{\widetilde{v}}} - \frac{1}{\widehat{v}})\Phi\widehat{\Psi}$, and in Eq. (2.29b) writes $(\Phi - \widetilde{\Phi}_x)\widetilde{v} = \widetilde{\Phi}(\widetilde{v}_x + pv)$.
   2. In Eq. (2.30a), the source writes $q(z - \widehat{z}) + \Phi\widehat{\Psi}$ and $q(\widetilde{z} - \widehat{\widetilde{z}}) + \widetilde{\Phi}\widehat{\widetilde{\Psi}}$, and in Eq. (2.30b) writes $\partial_x \Phi$ on the LHS and $z_\xi$ for $z_x$.
 - **Note**:
-  1. From Eq. (2.25) at $(\alpha, \beta) = (-1, 0)$, the $m$-shift relation yields the RHS $\frac{\widetilde{\Phi}\widehat{\widetilde{\Psi}}}{\widehat{\widetilde{v}}} - \frac{\Phi\widehat{\Psi}}{\widehat{v}}$ in Eq. (2.29a) (retaining the $n$-shift on $\Phi\widehat{\Psi}$ in the first term), while the second equation Eq. (2.29b) has $+\widetilde{\Phi}_x$, i.e., $(\Phi + \widetilde{\Phi}_x)\widetilde{v} = \widetilde{\Phi}(\widetilde{v}_x + pv)$.
+  1. From Eq. (2.25) at $(\alpha, \beta) = (-1, 0)$, the $m$-shift relation yields the RHS $\frac{\widetilde{\Phi}\cdot\widehat{\widetilde{\Psi}}}{\widehat{\widetilde{v}}} - \frac{\Phi\cdot\widehat{\Psi}}{\widehat{v}}$ in Eq. (2.29a) (shifting $\Phi\widehat{\Psi}$ in the first term), while the second equation Eq. (2.29b) has $+\widetilde{\Phi}_x$, i.e., $(\Phi + \widetilde{\Phi}_x)\widetilde{v} = \widetilde{\Phi}(\widetilde{v}_x + pv)$.
   2. In Eq. (2.30a), the numerator and denominator carry minus signs on the source terms, $q(z - \widehat{z}) - \Phi\widehat{\Psi}$ and $q(\widetilde{z} - \widehat{\widetilde{z}}) - \widetilde{\Phi}\widehat{\widetilde{\Psi}}$ (retaining parameter $q$ and $z - \widehat{z}$), while Eq. (2.30b) differentiates $\widetilde{\Phi}$ ($\partial_x \widetilde{\Phi}$) and uses $z_x$ rather than $z_\xi$.
-- **Counterexample and formalization**: `erratum_extSecond_counterexample` (`ErrataCounterexamples.lean`) verifies the inequality between $(\frac{1}{\widehat{\widetilde{v}}} - \frac{1}{\widehat{v}})\Phi\widehat{\Psi}$ and $(\frac{1}{\widetilde{v}} - \frac{1}{\widehat{\widetilde{v}}})\Phi\widehat{\Psi}$ on $N = 1$ ($p = 2, q = 3, k_0 = l_0 = 1, c(m) = m$). Amended in `extSecond_pmKP_eq` and `extSecond_SKP_eq` (`ExtendedSecondTypeSystems.lean`).
+- **Counterexample and formalization**: `erratum_extSecond_counterexample` (`ErrataCounterexamples.lean`) verifies on $N = 1$ ($p = 2, q = 3, k_0 = l_0 = 1, c(m) = m$) at $(0, 0, 0)$ that the true Eq. (2.29a) identity holds with RHS $\frac{\widetilde{\Phi}\cdot\widehat{\widetilde{\Psi}}}{\widehat{\widetilde{v}}} - \frac{\Phi\cdot\widehat{\Psi}}{\widehat{v}}$ while differing from the source RHS $(\frac{1}{\widehat{\widetilde{v}}} - \frac{1}{\widehat{v}})\Phi\cdot\widehat{\Psi}$. Amended in `extSecond_pmKP_eq` and `extSecond_SKP_eq` (`ExtendedSecondTypeSystems.lean`).
 
 ### 6. Jordan vs. scalar block for $C(x)$ in first-type Jordan/mixed solutions (`Section 3, Cases 2 and 3`)
 
@@ -83,25 +85,24 @@ The notes below record mathematical discrepancies identified in the compiled LaT
 
 - Every proposition, differential-difference system, dispersion relation, spectral solution family, end-to-end solution theorem, joint intended-domain witness, and formalization note counterexample in `arXiv:2406.18101v1` is formalized and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 - Section 4 of `arXiv:2406.18101v1` consists solely of concluding narrative prose and future-work remarks with no numbered claims or equations.
-- Several displayed formulas in `arXiv:2406.18101v1` contain minor sign, factor, transpose, or index discrepancies under the paper's own standing definitions; each discrepancy is documented with a compiling counterexample and adjusted formulation in `## Formalization Notes` and `Papers/arxiv-2406.18101/ErrataCounterexamples.lean`.
+- Several displayed formulas in `arXiv:2406.18101v1` contain minor sign, factor, transpose, or index discrepancies under the paper's own standing definitions; each discrepancy is documented with a compiling counterexample and adjusted formulation in `## Formalization Notes` and `Papers/arxiv_2406_18101/ErrataCounterexamples.lean`.
 
 ## Module Architecture
 
 | Module | Paper Section | Contents |
 |:--- |:--- |:--- |
-| `Papers/arxiv-2406.18101.lean` | Umbrella | Re-exports all 12 formalization modules |
-| `Papers/arxiv-2406.18101/CauchyKernel.lean` | §2 (Eqs. (2.1)–(2.4)) | Lattice shift operators (`shiftN`, `shiftM`, `shiftNM`), matrix inverse/determinant calculus, Sherman–Morrison rank-1 identities, Sylvester uniqueness (`sylvester_unique`), auxiliary vectors `cauchyAuxU`/`cauchyAuxW`, and scalar potentials `cauchyScalar` |
-| `Papers/arxiv-2406.18101/SemiDiscreteKP.lean` | §2.1 (Prop. 2.1, Eqs. (1.1), (2.9), (2.10)) | Base evolution relations for $\mathbf{M}$ and $S^{(i,j)}$, unextended $\mathrm{D}\Delta^2\mathrm{pKP}$, potential $\mathrm{D}\Delta^2\mathrm{KP}$, and logarithmic $\mathrm{D}\Delta^2\mathrm{KP}$ |
-| `Papers/arxiv-2406.18101/SemiDiscreteKPBilinear.lean` | §2.1 (Eqs. (2.11)–(2.14)) | Unextended $\mathrm{D}\Delta^2\mathrm{pmKP}$ ($v$ and $w$ forms), $\mathrm{D}\Delta^2\mathrm{SKP}$, $\tau = \det(\mathbf{I}+\mathbf{M})$, $Y(a)$, $V(a)$, and Bilinear $\mathrm{D}\Delta^2\mathrm{KP}$ |
-| `Papers/arxiv-2406.18101/ExtendedFirstType.lean` | §2.2 (Prop. 2.2, Eqs. (2.15)–(2.18)) | First-type extended $x$-evolution with commuting source $C(x)$, extended $\mathrm{D}\Delta^2\mathrm{pKP}$, and potential extended $\mathrm{D}\Delta^2\mathrm{KP}$ |
-| `Papers/arxiv-2406.18101/ExtendedFirstTypeSystems.lean` | §2.2 (Eqs. (2.19)–(2.24)) | First-type extended $\mathrm{D}\Delta^2\mathrm{pmKP}$, $\mathrm{D}\Delta^2\mathrm{SKP}$, $\tau_x$ identity, and normalized extended Bilinear $\mathrm{D}\Delta^2\mathrm{KP}$ |
-| `Papers/arxiv-2406.18101/ExtendedSecondType.lean` | §2.3 (Prop. 2.3, Eqs. (2.25), (2.26)) | Second-type dressed Cauchy matrix $\mathbf{M}^+ = \mathbf{M} + C(m)$ and evolution relations for $U_{\alpha,\beta}$ |
-| `Papers/arxiv-2406.18101/ExtendedSecondTypeSystems.lean` | §2.3 (Eqs. (2.27)–(2.30)) | Second-type extended $\mathrm{D}\Delta^2\mathrm{pKP}$, potential $\mathrm{D}\Delta^2\mathrm{pKP}$, $\mathrm{D}\Delta^2\mathrm{pmKP}$, and $\mathrm{D}\Delta^2\mathrm{SKP}$ |
-| `Papers/arxiv-2406.18101/PlaneWaveSolutions.lean` | §3 (Eqs. (3.1)–(3.4), Cases 1–2) | Semi-discrete plane-wave factors (`pwfRho`, `pwfSigma`, `pwfRhoExt`, `pwfSigmaExt`), Case 1 diagonal Cauchy matrices & dispersion relations, and Case 2 Jordan/Toeplitz matrices (`jordanBlock`, `lowerToeplitz`, `skewLowerToeplitz`, `cauchyJordanMatrix`) |
-| `Papers/arxiv-2406.18101/JordanSolutions.lean` | §3 (Eq. (3.4), Case 2) | Generalized eigenvector columns/rows (`jordanVecR`, `jordanVecS`), lattice shifts, $x$-derivatives, and full Case 2 dispersion relations |
-| `Papers/arxiv-2406.18101/MixedSolutions.lean` | §3 (Eqs. (3.5)–(3.8), Case 3) | Block-diagonal + multi-Jordan spectral matrices (`mixedBlockK`, `mixedBlockL`, `mixedBlockM`), Sylvester identity, coprimality of characteristic polynomials, and full Case 3 dispersion relations |
-| `Papers/arxiv-2406.18101/EndToEndSolutions.lean` | §§2–3 | End-to-end solution theorems linking Cases 1, 2, and 3 to the Section 2 systems, plus explicit joint intended-domain witnesses (`N = 2` diagonal, `N = 2` Jordan, `N = 3` mixed) |
-| `Papers/arxiv-2406.18101/ErrataCounterexamples.lean` | §§2–3 | Compiling counterexamples on genuine Cauchy-matrix carriers for every source discrepancy in `## Formalization Notes` |
+| `Papers/arxiv_2406_18101/CauchyKernel.lean` | §2 (Eqs. (2.1)–(2.4)) | Lattice shift operators (`shiftN`, `shiftM`, `shiftNM`), matrix inverse/determinant calculus, Sherman–Morrison rank-1 identities, Sylvester uniqueness (`sylvester_unique`), auxiliary vectors `cauchyAuxU`/`cauchyAuxW`, and scalar potentials `cauchyScalar` |
+| `Papers/arxiv_2406_18101/SemiDiscreteKP.lean` | §2.1 (Prop. 2.1, Eqs. (1.1), (2.9), (2.10)) | Base evolution relations for $\mathbf{M}$ and $S^{(i,j)}$, unextended $\mathrm{D}\Delta^2\mathrm{pKP}$, potential $\mathrm{D}\Delta^2\mathrm{KP}$, and logarithmic $\mathrm{D}\Delta^2\mathrm{KP}$ |
+| `Papers/arxiv_2406_18101/SemiDiscreteKPBilinear.lean` | §2.1 (Eqs. (2.11)–(2.14)) | Unextended $\mathrm{D}\Delta^2\mathrm{pmKP}$ ($v$ and $w$ forms), $\mathrm{D}\Delta^2\mathrm{SKP}$, $\tau = \det(\mathbf{I}+\mathbf{M})$, $Y(a)$, $V(a)$, and Bilinear $\mathrm{D}\Delta^2\mathrm{KP}$ |
+| `Papers/arxiv_2406_18101/ExtendedFirstType.lean` | §2.2 (Prop. 2.2, Eqs. (2.15)–(2.18)) | First-type extended $x$-evolution with commuting source $C(x)$, extended $\mathrm{D}\Delta^2\mathrm{pKP}$, and potential extended $\mathrm{D}\Delta^2\mathrm{KP}$ |
+| `Papers/arxiv_2406_18101/ExtendedFirstTypeSystems.lean` | §2.2 (Eqs. (2.19)–(2.24)) | First-type extended $\mathrm{D}\Delta^2\mathrm{pmKP}$, $\mathrm{D}\Delta^2\mathrm{SKP}$, $\tau_x$ identity, and normalized extended Bilinear $\mathrm{D}\Delta^2\mathrm{KP}$ |
+| `Papers/arxiv_2406_18101/ExtendedSecondType.lean` | §2.3 (Prop. 2.3, Eqs. (2.25), (2.26)) | Second-type dressed Cauchy matrix $\mathbf{M}^+ = \mathbf{M} + C(m)$ and evolution relations for $U_{\alpha,\beta}$ |
+| `Papers/arxiv_2406_18101/ExtendedSecondTypeSystems.lean` | §2.3 (Eqs. (2.27)–(2.30)) | Second-type extended $\mathrm{D}\Delta^2\mathrm{pKP}$, potential $\mathrm{D}\Delta^2\mathrm{pKP}$, $\mathrm{D}\Delta^2\mathrm{pmKP}$, and $\mathrm{D}\Delta^2\mathrm{SKP}$ |
+| `Papers/arxiv_2406_18101/PlaneWaveSolutions.lean` | §3 (Eqs. (3.1)–(3.4), Cases 1–2) | Semi-discrete plane-wave factors (`pwfRho`, `pwfSigma`, `pwfRhoExt`, `pwfSigmaExt`), Case 1 diagonal Cauchy matrices & dispersion relations, and Case 2 Jordan/Toeplitz matrices (`jordanBlock`, `lowerToeplitz`, `skewLowerToeplitz`, `cauchyJordanMatrix`) |
+| `Papers/arxiv_2406_18101/JordanSolutions.lean` | §3 (Eq. (3.4), Case 2) | Generalized eigenvector columns/rows (`jordanVecR`, `jordanVecS`), lattice shifts, $x$-derivatives, and full Case 2 dispersion relations |
+| `Papers/arxiv_2406_18101/MixedSolutions.lean` | §3 (Eqs. (3.5)–(3.8), Case 3) | Block-diagonal + multi-Jordan spectral matrices (`mixedBlockK`, `mixedBlockL`, `mixedBlockM`), Sylvester identity, coprimality of characteristic polynomials, and full Case 3 dispersion relations |
+| `Papers/arxiv_2406_18101/EndToEndSolutions.lean` | §§2–3 | End-to-end solution theorems linking Cases 1, 2, and 3 to the Section 2 systems, plus explicit joint intended-domain witnesses (`N = 2` diagonal, `N = 2` Jordan, `N = 3` mixed) |
+| `Papers/arxiv_2406_18101/ErrataCounterexamples.lean` | §§2–3 | Compiling counterexamples on genuine Cauchy-matrix carriers for every source discrepancy in `## Formalization Notes` |
 
 ## Key Formalized Results
 

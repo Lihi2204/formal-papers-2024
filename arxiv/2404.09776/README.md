@@ -1,5 +1,7 @@
 # A cut-and-project perspective for linearized Bregman iterations (`arXiv:2404.09776`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Yu-Hong Dai, Kangkang Deng, and Hui Zhang, *"A cut-and-project perspective for linearized Bregman iterations"* (`arXiv:2404.09776`; *IMA Journal of Numerical Analysis*, DOI `https://doi.org/10.1093/imanum/drag022`), derived from `N-LBreI.tex`.
 
 All definitions and theorems live inside `namespace Papers.arxiv_2404_09776` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, and every proof is verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero extra axioms. Five compiled statement discrepancies in `N-LBreI.tex` are accompanied by compiling genuine-carrier counterexamples and adjusted formulations in `## Formalization Notes`.
@@ -53,7 +55,7 @@ This document records verified mathematical discrepancies between compiled state
 - **Title**: *A cut-and-project perspective for linearized Bregman iterations*
 - **Author(s)**: Yu-Hong Dai, Kangkang Deng, Hui Zhang
 - **Copyright**: Copyright © 2024 Yu-Hong Dai, Kangkang Deng, Hui Zhang (`arXiv:2404.09776` preprint; published 2026 in *IMA Journal of Numerical Analysis*, retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.09776 (`arXiv:2404.09776`); DOI: https://doi.org/10.1093/imanum/drag022; IMA Journal of Numerical Analysis
+- **Source**: https://arxiv.org/abs/2404.09776 (`arXiv:2404.09776v1`); DOI: https://doi.org/10.1093/imanum/drag022; IMA Journal of Numerical Analysis
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

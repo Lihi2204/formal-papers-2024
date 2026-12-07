@@ -25,7 +25,8 @@ sources:
     year: 2024
     url: "https://arxiv.org/abs/2404.02870v1"
     source_category: "arxiv"
-    arxiv: "2404.02870v1"
+    arxiv: "2404.02870"
+    arxiv_version: "v1"
     submitted_date: "2024-04-03"
     updated_date: "2024-04-03"
     doi: "10.1007/s00208-025-03186-7"

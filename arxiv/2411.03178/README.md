@@ -1,5 +1,7 @@
 # Leaky Forcing and Resilience of Cartesian Products of $K_n$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of **Leaky forcing and resilience of
 Cartesian products of $K_n$** by Rebekah Herrman and Grace Wisdom (`arXiv:2411.03178v1`, `math.CO`),
 strictly inside `namespace Papers.arxiv_2411_03178` and using standard Lean axioms (`propext`,
@@ -31,8 +33,6 @@ strictly inside `namespace Papers.arxiv_2411_03178` and using standard Lean axio
 
 ## Module Map
 
-- [Papers/arxiv_2411_03178.lean](Papers/arxiv_2411_03178/): Root umbrella importing all paper
-  modules below.
 - [ColumnExtensions.lean](Papers/arxiv_2411_03178/ColumnExtensions.lean): Full-column induced-subgraph isomorphisms
   (`inducePathPrefixIso`, `induceCycleDropLastIso`, `induceCycleInteriorIso`) and column-padding
   $\ell$-leaky forcing upper bounds for $K_n \times P_k$ and $K_n \times C_t$.
@@ -82,7 +82,7 @@ Wisdom, *Leaky forcing and resilience of Cartesian products of $K_n$* (`arXiv:24
 assumptions, together with the formalized counterexamples and sharp repairs in
 `Papers/arxiv_2411_03178/`.
 
-1. **Odd-$t$ locus of Theorem 2.1 (`\label{thm:pathcomplete}`, `LeakyForcing.tex`, lines 162–169)**:
+1. **Odd-$t$ locus of Theorem 2.1 (`LeakyForcing.tex`, lines 162–169)**:
    - *Compiled claim*: The odd-$t$ branch asserts that $K_n \times P_t$ is $1$-resilient with
      $Z_{(1)}(K_n \times P_t) = Z_{(0)}(K_n \times P_t) = (n - 2)t + 2$ for all $n \ge 2$ and odd
      $t$.
@@ -117,7 +117,7 @@ assumptions, together with the formalized counterexamples and sharp repairs in
      is a $1$-leaky forcing set of size $(n - 2)t$ for all $n \ge 3$ (both even and odd $n$) and
      even $t \ge 2$.
 
-3. **Figure 3 $K_4 \times P_6$ leak diagram (`\label{fig:not2resilient}`, `LeakyForcing.tex`, lines 540–682)**:
+3. **Figure 3 $K_4 \times P_6$ leak diagram (`LeakyForcing.tex`, lines 540–682)**:
    - *Compiled claim*: Figure 3 shades the two red leaky vertices `(1, 0)` and `(2, 5)`
      (`figThreeRedLeaks` in $0$-based `(y, x)` coordinates) inside the $12$-vertex set
      `figOneBlueSet`, and the text (line 540) states that only two vertices (written `(2, 1)` and
@@ -161,21 +161,24 @@ assumptions, together with the formalized counterexamples and sharp repairs in
      `QuestionsAndHypercubes.lean`), matching the revised formula
      `HypercubeSubdegreeLeakyRevisedQuestion` ($Z_{(d - 1)}(Q_d) = 2^{d - 1} + 2$).
 
-6. **Figure 6 $18$-vertex candidate set on $Q_5$ (`\label{fig:cube5}`, `LeakyForcing.tex`, lines 1092, 1097–1270)**:
+6. **Figure 6 $18$-vertex candidate set on $Q_5$ (`LeakyForcing.tex`, lines 1092, 1097–1270)**:
    - *Compiled claim*: The authors note explicitly that the $18$-vertex blue subset of $Q_5$ in
      Figure 6 (`figSixHypercubeFiveSet`) *"appears to be $4$-leaky forcing, however a formal proof
      or exhaustive computer search is still needed to verify this"*. Additionally, in the literal
      TikZ figure source (lines 1157–1207), the vertical positions of `(W, X)` and `(AE, AF)` are
-     inverted relative to `(G, H)` and `(O, P)`, so the four vertical edges `G--W`, `H--X`,
-     `O--AE`, `P--AF` (lines 1196–1197, 1206–1207) cross relative to the $Q_5$ hypercube
-     geometry (`G--X`, `H--W`, `O--AF`, `P--AE`) and turn the literal TikZ edge list into a
-     non-$Q_5$ $5$-regular graph containing $5$-cycles.
+     inverted relative to `(G, H)` and `(O, P)` (`W = (3, -2)` and `AE = (8, -2)` are drawn at
+     the geometric top-right-back corners `11101` and `11111` in `(y, x, z, b₃, b₄)` order), so
+     the four vertical edges `G--W`, `H--X`, `O--AE`, `P--AF` (lines 1196–1197, 1206–1207) cross
+     relative to the $Q_5$ hypercube geometry (`G--X`, `H--W`, `O--AF`, `P--AE`) and turn the
+     literal TikZ edge list into a non-$Q_5$ $5$-regular graph containing $5$-cycles.
    - *Refutation*: `figSixHypercubeFiveSet` faithfully matches the $18$ geometric $Q_5$ blue
-     vertices (`SimpleGraph.hypercubeGraph 5`) in Figure 6, and is neither $3$-leaky forcing nor
-     $4$-leaky forcing: the explicit $6$-vertex set `figSixFortSixFinset` has leaky fort boundary
-     `{00000, 01010, 10010}` of size $3$ and is disjoint from `figSixHypercubeFiveSet`, proving
+     vertices (`SimpleGraph.hypercubeGraph 5`, with `W = (3, -2) ↦ 11101` and
+     `AE = (8, -2) ↦ 11111`) in Figure 6, and is neither $3$-leaky forcing nor $4$-leaky forcing:
+     the explicit $6$-vertex set `figSixFortSixFinset` has leaky fort boundary
+     `{00000, 10010, 11000}` of size $3$ and is disjoint from `figSixHypercubeFiveSet`, proving
      `not_isLeakyForcingSet_three_figSixHypercubeFiveSet` and
-     `not_isLeakyForcingSet_four_figSixHypercubeFiveSet` in `HypercubesAndNestedFamilies.lean`. (Even
-     on the literal TikZ edge graph with those four swapped vertical edges, the $18$ blue vertices
-     remain non-$3$-leaky forcing via the $8$-vertex fort `{K, P, Q, U, X, Y, AC, AF}` with
-     boundary `{A, C, E}`.)
+     `not_isLeakyForcingSet_four_figSixHypercubeFiveSet` in `HypercubesAndNestedFamilies.lean`.
+     (The alphabetical/inter-cube-edge $Q_5$ mapping placing `W` and `AE` at `01101` and `01111`
+     likewise fails $3$- and $4$-leaky forcing on $Q_5$, and even on the literal TikZ edge graph
+     with those four swapped vertical edges, the $18$ blue vertices remain non-$3$-leaky forcing
+     via the $8$-vertex fort `{K, P, Q, U, X, Y, AC, AF}` with boundary `{A, C, E}`.)

@@ -3,12 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabia Asghar, Qiyao Peng, Etelvina
    Javierre, Fred J. Vermolen, "Convergence of the Immersed Interface Method in Linear
-   Elasticity", arXiv:2410.10436, https://arxiv.org/abs/2410.10436, DOI:
-   https://doi.org/10.1007/s44007-026-00211-2. Original paper copyright (c) 2026 the author(s),
-   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
-   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-   original authors is implied. See README.md.
+   Elasticity", arXiv:2410.10436v2, https://arxiv.org/abs/2410.10436, DOI:
+   https://doi.org/10.1007/s44007-026-00211-2. Original paper copyright (c) 2024-2026 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2410_10436.PotentialConvergence
@@ -19,19 +19,18 @@ import TauCeti.Analysis.Sobolev.W1p.Basic
 /-!
 # Main Convergence Theorems for the Immersed Interface Method in Linear Elasticity
 
-Main convergence theorems for the auxiliary harmonic-elastic correction `v_p` (Theorem 1,
-`\label{Th_v_v_h}`) and the total singularity-removal displacement `u_p = u^*_p + v_p`
-(Theorem 2, `\label{Th_u_u_h}`), together with second-order (`O(h^2)`) corollaries for 2D
-polygonal midpoint and 3D triangulated centroid quadrature
+Main convergence theorems for the auxiliary harmonic-elastic correction `v_p` (Theorem 1) and the
+total singularity-removal displacement `u_p = u^*_p + v_p` (Theorem 2), together with second-order
+(`O(h^2)`) corollaries for 2D polygonal midpoint and 3D triangulated centroid quadrature
 (`sn-article.tex`).
 
 ## Main declarations
 
-* Auxiliary convergence (`\label{Th_v_v_h}`):
+* Auxiliary convergence (Theorem 1):
   `Papers.arxiv_2410_10436.sobolevH1VecFun`,
   `Papers.arxiv_2410_10436.theorem1_aux_convergence_kelvinGreenTensor`,
   `Papers.arxiv_2410_10436.theorem1_aux_convergence_paperGreenTensor`.
-* Total displacement convergence (`\label{Th_u_u_h}`):
+* Total displacement convergence (Theorem 2):
   `Papers.arxiv_2410_10436.theorem2_total_convergence_kelvinGreenTensor`,
   `Papers.arxiv_2410_10436.theorem2_total_convergence_paperGreenTensor`,
   `Papers.arxiv_2410_10436.theorem2_total_convergence_polygonMidpoint_2d`,
@@ -40,9 +39,9 @@ polygonal midpoint and 3D triangulated centroid quadrature
 ## Source correspondence
 
 Cites `sn-article.tex`:
-* `\label{Th_v_v_h}` (lines 445--477) — `theorem1_aux_convergence_kelvinGreenTensor`,
+* Theorem 1 (lines 445--477) — `theorem1_aux_convergence_kelvinGreenTensor`,
   `theorem1_aux_convergence_paperGreenTensor`.
-* `\label{Th_u_u_h}` (lines 480--496) — `theorem2_total_convergence_kelvinGreenTensor`,
+* Theorem 2 (lines 480--496) — `theorem2_total_convergence_kelvinGreenTensor`,
   `theorem2_total_convergence_paperGreenTensor`,
   `theorem2_total_convergence_polygonMidpoint_2d`,
   `theorem2_total_convergence_triangleCentroid_3d`.
@@ -230,7 +229,7 @@ private lemma sqrt_setIntegral_norm_add_sq_le_two_mul {d : ℕ}
 
 end SobolevSubdomainNorm
 
-/-! ### 2. Theorem 1 (`\label{Th_v_v_h}`): Auxiliary Convergence `‖v - v_h‖_{L²(Ω_δ)} ≤ K h^r` -/
+/-! ### 2. Theorem 1: Auxiliary Convergence `‖v - v_h‖_{L²(Ω_δ)} ≤ K h^r` -/
 
 section Theorem1Auxiliary
 
@@ -365,10 +364,10 @@ private lemma theorem1_aux_convergence_kernel.{u} {d : ℕ} (hd : 0 < d) (hd3 : 
   exact (sqrt_setIntegral_norm_sobolevH1VecFun_sq_le (v - vh)
     (omegaDelta_subset (Ω : Set (EuclideanSpace ℝ (Fin d))) Γ δ)).trans hnorm_H1
 
-/-- **Theorem 1 (`\label{Th_v_v_h}`, true Kelvin Green's tensor)**: on a bounded Lipschitz
-domain `Ω ⊆ ℝ^d` (`1 ≤ d ≤ 3`) containing a compact interface `Γ`, if `v, v_h ∈ H¹(Ω; ℝ^d)` solve
-the auxiliary weak elasticity problems `(WF_{v})` and `(WF_{v_h})` with boundary traces `-u^*` and
-`-u_h^*`, then there exists `K > 0` independent of the mesh `h` such that
+/-- **Theorem 1 (true Kelvin Green's tensor)**: on a bounded Lipschitz domain `Ω ⊆ ℝ^d`
+(`1 ≤ d ≤ 3`) containing a compact interface `Γ`, if `v, v_h ∈ H¹(Ω; ℝ^d)` solve the auxiliary
+weak elasticity problems `(WF_{v})` and `(WF_{v_h})` with boundary traces `-u^*` and `-u_h^*`,
+then there exists `K > 0` independent of the mesh `h` such that
 `‖v - v_h‖_{H¹(Ω)} ≤ K h^r` and `‖v - v_h‖_{L²(Ω_δ)} ≤ K h^r`. -/
 theorem theorem1_aux_convergence_kelvinGreenTensor.{u} {d : ℕ} (hd : 0 < d) (hd3 : d ≤ 3)
     {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin d))}
@@ -398,11 +397,10 @@ theorem theorem1_aux_convergence_kelvinGreenTensor.{u} {d : ℕ} (hd : 0 < d) (h
     (fun hK₁ hdisj ↦
       exists_const_norm_fderiv_uStarH_sub_uStar_le_kelvinGreenTensor E ν hΓ_cpt hQn hK₁ hdisj)
 
-/-- **Theorem 1 (`\label{Th_v_v_h}`, literal paper Green's tensor)**: on a bounded Lipschitz
-domain `Ω ⊆ ℝ^d` (`1 ≤ d ≤ 3`) containing a compact interface `Γ`, if `v, v_h ∈ H¹(Ω; ℝ^d)` solve
-the auxiliary weak elasticity problems `(WF_{v})` and `(WF_{v_h})`, then there exists `K > 0`
-independent of the mesh `h` such that `‖v - v_h‖_{H¹(Ω)} ≤ K h^r` and
-`‖v - v_h‖_{L²(Ω_δ)} ≤ K h^r`. -/
+/-- **Theorem 1 (literal paper Green's tensor)**: on a bounded Lipschitz domain `Ω ⊆ ℝ^d`
+(`1 ≤ d ≤ 3`) containing a compact interface `Γ`, if `v, v_h ∈ H¹(Ω; ℝ^d)` solve the auxiliary
+weak elasticity problems `(WF_{v})` and `(WF_{v_h})`, then there exists `K > 0` independent of the
+mesh `h` such that `‖v - v_h‖_{H¹(Ω)} ≤ K h^r` and `‖v - v_h‖_{L²(Ω_δ)} ≤ K h^r`. -/
 theorem theorem1_aux_convergence_paperGreenTensor.{u} {d : ℕ} (hd : 0 < d) (hd3 : d ≤ 3)
     {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin d))}
     (hLip : MeasureTheory.IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -433,7 +431,7 @@ theorem theorem1_aux_convergence_paperGreenTensor.{u} {d : ℕ} (hd : 0 < d) (hd
 
 end Theorem1Auxiliary
 
-/-! ### 3. Theorem 2 (`\label{Th_u_u_h}`): Total Singularity-Removal Convergence -/
+/-! ### 3. Theorem 2: Total Singularity-Removal Convergence -/
 
 section Theorem2Total
 
@@ -482,11 +480,10 @@ private lemma sobolevH1VecFun_sub_ae {d : ℕ}
   simp only [sobolevH1VecFun_apply, PiLp.sub_apply]
   exact hx i
 
-/-- **Theorem 2 (`\label{Th_u_u_h}`, true Kelvin Green's tensor)**: for the singularity-removal
-solutions `u = u^* + v` and `u_h = u_h^* + v_h` (`\label{eq:u_splitting}`) to `(BVP_{int})` and
-`(BVP_{sum})` on a bounded Lipschitz domain `Ω ⊆ ℝ^d` (`1 ≤ d ≤ 3`) and every `δ > 0`, there
-exists `C_0 > 0` independent of `h` such that
-`‖u_h - u‖_{L²(Ω_δ)} ≤ C_0 h^r`. -/
+/-- **Theorem 2 (true Kelvin Green's tensor)**: for the singularity-removal solutions
+`u = u^* + v` and `u_h = u_h^* + v_h` (Eq. (6)) to `(BVP_{int})` and `(BVP_{sum})` on a bounded
+Lipschitz domain `Ω ⊆ ℝ^d` (`1 ≤ d ≤ 3`) and every `δ > 0`, there exists `C_0 > 0` independent of
+`h` such that `‖u_h - u‖_{L²(Ω_δ)} ≤ C_0 h^r`. -/
 theorem theorem2_total_convergence_kelvinGreenTensor.{u} {d : ℕ} (hd : 0 < d) (hd3 : d ≤ 3)
     {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin d))}
     (hLip : MeasureTheory.IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))
@@ -570,10 +567,10 @@ theorem theorem2_total_convergence_kelvinGreenTensor.{u} {d : ℕ} (hd : 0 < d) 
           (Real.sqrt_nonneg _)
     _ = Real.sqrt 2 * (Cbar + K) * h ^ r := by ring
 
-/-- **Theorem 2 (`\label{Th_u_u_h}`, literal paper Green's tensor)**: for the singularity-removal
-solutions `u = u^* + v` and `u_h = u_h^* + v_h` (`\label{eq:u_splitting}`) using `paperGreenTensor`
-on a bounded Lipschitz domain `Ω ⊆ ℝ^d` (`1 ≤ d ≤ 3`) and every `δ > 0`, there exists `C_0 > 0`
-independent of `h` such that `‖u_h - u‖_{L²(Ω_δ)} ≤ C_0 h^r`. -/
+/-- **Theorem 2 (literal paper Green's tensor)**: for the singularity-removal solutions
+`u = u^* + v` and `u_h = u_h^* + v_h` (Eq. (6)) using `paperGreenTensor` on a bounded Lipschitz
+domain `Ω ⊆ ℝ^d` (`1 ≤ d ≤ 3`) and every `δ > 0`, there exists `C_0 > 0` independent of `h` such
+that `‖u_h - u‖_{L²(Ω_δ)} ≤ C_0 h^r`. -/
 theorem theorem2_total_convergence_paperGreenTensor.{u} {d : ℕ} (hd : 0 < d) (hd3 : d ≤ 3)
     {Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin d))}
     (hLip : MeasureTheory.IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin d))))

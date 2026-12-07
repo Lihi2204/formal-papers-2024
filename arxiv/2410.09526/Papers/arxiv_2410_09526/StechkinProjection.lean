@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hristina Topalova and Nadia Zlateva, "Generic continuity of the perturbed minima of certain
-parametric optimization problems", arXiv:2410.09526 (v1), https://arxiv.org/abs/2410.09526v1.
+parametric optimization problems", arXiv:2410.09526 (v2), https://arxiv.org/abs/2410.09526v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ spaces from the parametric variational framework, together with concrete intende
 instantiations on the infinite-dimensional separable Banach space `ℓ¹(ℕ)`
 (`lp (fun _ : ℕ ↦ ℝ) 1`), following Hristina Topalova and Nadia Zlateva,
 *Generic continuity of the perturbed minima of certain parametric optimization problems*
-(`arXiv:2410.09526v1`):
+(`arXiv:2410.09526v2`):
 
 - **Residual bounded-seminorm and arbitrarily close equivalent-norm metric projections**: for any
   nonempty, closed, convex, bounded subset `M` of a Banach space `E`, any countable dense set
@@ -69,13 +69,12 @@ instantiations on the infinite-dimensional separable Banach space `ℓ¹(ℕ)`
 
 ## Source correspondence
 
-- `intro-a.tex`: Stečkin-like generic well-posedness and continuity
-  of renormed metric projections (`\label{thm:stech}`, lines 172–182), including
-  continuity along a prescribed countable dense set `W` and application to separable Banach spaces
-  without uniformly convex renormings such as `ℓ¹(ℕ)` (line 182).
-- `stech-a.tex`: Section 5 (`\label{sec:stech}`, lines 137–158),
-  derivation of `\label{thm:stech}` from `\label{pro:stech-ps}`, and
-  `\label{lem:N0-open}`.
+- `intro-a.tex`: Stečkin-like generic well-posedness and continuity of renormed metric projections
+  (Theorem 1.6, lines 172–182), including continuity along a prescribed countable dense set `W` and
+  application to separable Banach spaces without uniformly convex renormings such as `ℓ¹(ℕ)`
+  (line 182).
+- `stech-a.tex`: Section 5 (lines 137–158), derivation of Theorem 1.6 from Proposition 1.5, and
+  Lemma 5.1.
 
 ## Formalization Notes
 

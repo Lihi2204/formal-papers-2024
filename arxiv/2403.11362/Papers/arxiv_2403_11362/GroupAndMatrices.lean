@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elias Zea, Marco Laudato, Joakim Andén, "A
    boostlet transform for wave-based acoustic signal processing in space-time", arXiv:2403.11362
-   (v1), https://arxiv.org/abs/2403.11362, DOI: https://doi.org/10.1016/j.sigpro.2026.110528.
+   (v2), https://arxiv.org/abs/2403.11362, DOI: https://doi.org/10.1016/j.sigpro.2026.110528.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,18 +14,23 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Artanh
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.LinearAlgebra.Matrix.Defs
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Measure.Prod
+public import Mathlib.MeasureTheory.Measure.WithDensity
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
 # Dilation-Boost Matrices, Radiation Cones, and the Boostlet Group
 
 This module formalizes the geometric and group-theoretic foundations of the 2D space-time
-boostlet transform from Sections 2 and 3 of Zea, Laudato, and Andén (`arXiv:2403.11362v1`).
+boostlet transform from Sections 2 and 3 of Zea, Laudato, and Andén (`arXiv:2403.11362v2`).
 
 ## Main declarations
 
@@ -53,19 +58,19 @@ boostlet transform from Sections 2 and 3 of Zea, Laudato, and Andén (`arXiv:240
 
 ## Source correspondence
 
-* `manuscript.tex` (`arXiv:2403.11362v1`):
+* `manuscript.tex` (`arXiv:2403.11362v2`):
   * Definition 3.1 (lines 197–208): `dilationMatrix`, `boostMatrix`, `dilationBoostMatrix`,
     `dilationMatrix_mul_boostMatrix`, `boostMatrix_mul_dilationMatrix`
-  * Lemma 3.1 (`\label{lmm:group}`, lines 262–269; Appendix A `\label{prf:group}`, lines 717–742):
+  * Lemma 3.1 (lines 262–269; Appendix A, lines 717–742):
     `BoostletGroup`, `BoostletGroup.instGroup`
-  * Lemma 3.3 (`\label{lmm:haar}`, lines 289–296; Appendix C `\label{prf:haar}`, lines 768–795):
+  * Lemma 3.3 (lines 289–296; Appendix C, lines 768–795):
     `haarMeasureB`, `haarMeasureB_left_invariant`
-  * Eq. (27) (`\label{eq:diffeo}`, lines 339–345) and Eqs. (43)–(44) (lines 501–510):
+  * Eq. (27) (lines 339–345) and Eqs. (43)–(44) (lines 501–510):
     `coneScale`, `coneBoost`, `coneInverse`, `coneScale_dilationBoost`, `coneBoost_dilationBoost`
   * Appendix F eigenvalue norm bound (line 908): `norm_boostMatrix_mulVec_ge`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -79,7 +84,7 @@ abbrev SpaceTime := EuclideanSpace ℝ (Fin 2)
 
 /-- Construct a `SpaceTime` vector from space/wavenumber coordinate `x` and time/frequency
 coordinate `t`. -/
-def mkST (x t : ℝ) : SpaceTime := !₂[x, t]
+@[expose] def mkST (x t : ℝ) : SpaceTime := !₂[x, t]
 
 theorem mkST_def (x t : ℝ) : mkST x t = !₂[x, t] := rfl
 
@@ -104,19 +109,19 @@ theorem norm_sq_spaceTime_eq (u : SpaceTime) : ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 :
 /-! ### Dilation, Lorentz Boost, and Combined Matrices (Definition 3.1) -/
 
 /-- The 2D isotropic dilation matrix $D_a = \mathrm{diag}(a, a)$. -/
-def dilationMatrix (a : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def dilationMatrix (a : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![a, 0; 0, a]
 
 /-- The 2D Lorentz boost matrix $B_\theta = \begin{pmatrix} \cosh\theta & -\sinh\theta \\
 -\sinh\theta & \cosh\theta \end{pmatrix}$. -/
-def boostMatrix (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def boostMatrix (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![Real.cosh θ, -Real.sinh θ; -Real.sinh θ, Real.cosh θ]
 
 theorem boostMatrix_def (θ : ℝ) :
     boostMatrix θ = !![Real.cosh θ, -Real.sinh θ; -Real.sinh θ, Real.cosh θ] := rfl
 
 /-- The combined dilation-boost matrix $M_{a,\theta} = D_a B_\theta$. -/
-def dilationBoostMatrix (a θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def dilationBoostMatrix (a θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![a * Real.cosh θ, -a * Real.sinh θ; -a * Real.sinh θ, a * Real.cosh θ]
 
 theorem dilationBoostMatrix_def (a θ : ℝ) :
@@ -209,7 +214,7 @@ theorem det_dilationBoostMatrix (a θ : ℝ) : (dilationBoostMatrix a θ).det = 
     _ = a ^ 2 := mul_one _
 
 /-- Action of a 2×2 real matrix on `SpaceTime`. -/
-def matAction (M : Matrix (Fin 2) (Fin 2) ℝ) (v : SpaceTime) : SpaceTime :=
+@[expose] def matAction (M : Matrix (Fin 2) (Fin 2) ℝ) (v : SpaceTime) : SpaceTime :=
   mkST (M 0 0 * v 0 + M 0 1 * v 1) (M 1 0 * v 0 + M 1 1 * v 1)
 
 theorem matAction_def (M : Matrix (Fin 2) (Fin 2) ℝ) (v : SpaceTime) :
@@ -236,13 +241,13 @@ theorem inner_matAction_transpose (M : Matrix (Fin 2) (Fin 2) ℝ) (u v : SpaceT
   ring
 
 /-- Linear map on `SpaceTime` induced by `dilationBoostMatrix a θ`. -/
-def dilationBoostLinear (a θ : ℝ) : SpaceTime →ₗ[ℝ] SpaceTime where
+@[expose] def dilationBoostLinear (a θ : ℝ) : SpaceTime →ₗ[ℝ] SpaceTime where
   toFun := matAction (dilationBoostMatrix a θ)
   map_add' u v := by apply spaceTime_ext <;> simp [matAction] <;> ring
   map_smul' c u := by apply spaceTime_ext <;> simp [matAction] <;> ring
 
 /-- Continuous linear equivalence on `SpaceTime` induced by $M_{a,\theta}$ for $a \ne 0$. -/
-def dilationBoostCLE (a : ℝ) (ha : a ≠ 0) (θ : ℝ) : SpaceTime ≃L[ℝ] SpaceTime where
+@[expose] def dilationBoostCLE (a : ℝ) (ha : a ≠ 0) (θ : ℝ) : SpaceTime ≃L[ℝ] SpaceTime where
   toFun := matAction (dilationBoostMatrix a θ)
   map_add' u v := by apply spaceTime_ext <;> simp [matAction] <;> ring
   map_smul' c u := by apply spaceTime_ext <;> simp [matAction] <;> ring
@@ -410,32 +415,32 @@ theorem norm_scaled_boost_int_ge_one {δ : ℝ} (hδ : 0 ≤ δ) (n : ℤ) (s : 
 
 /-- Open near-field radiation cone
 $\mathcal{C}^{\mathrm{near}} = \{(k,\omega) : |\omega| < |k|\}$. -/
-def nearFieldCone : Set SpaceTime := {ξ | |ξ 1| < |ξ 0|}
+@[expose] def nearFieldCone : Set SpaceTime := {ξ | |ξ 1| < |ξ 0|}
 
 theorem nearFieldCone_def : nearFieldCone = {ξ : SpaceTime | |ξ 1| < |ξ 0|} := rfl
 
 /-- Positive near-field cone
 $\mathcal{C}_+^{\mathrm{near}} = \{(k,\omega) : 0 < k \land |\omega| < k\}$. -/
-def posNearFieldCone : Set SpaceTime := {ξ | 0 < ξ 0 ∧ |ξ 1| < ξ 0}
+@[expose] def posNearFieldCone : Set SpaceTime := {ξ | 0 < ξ 0 ∧ |ξ 1| < ξ 0}
 
 theorem posNearFieldCone_def : posNearFieldCone = {ξ : SpaceTime | 0 < ξ 0 ∧ |ξ 1| < ξ 0} := rfl
 
 /-- Negative near-field cone
 $\mathcal{C}_-^{\mathrm{near}} = \{(k,\omega) : k < 0 \land |\omega| < -k\}$. -/
-def negNearFieldCone : Set SpaceTime := {ξ | ξ 0 < 0 ∧ |ξ 1| < -ξ 0}
+@[expose] def negNearFieldCone : Set SpaceTime := {ξ | ξ 0 < 0 ∧ |ξ 1| < -ξ 0}
 
 /-- Open far-field radiation cone $\mathcal{C}^{\mathrm{far}} = \{(k,\omega) : |k| < |\omega|\}$. -/
-def farFieldCone : Set SpaceTime := {ξ | |ξ 0| < |ξ 1|}
+@[expose] def farFieldCone : Set SpaceTime := {ξ | |ξ 0| < |ξ 1|}
 
 theorem farFieldCone_def : farFieldCone = {ξ : SpaceTime | |ξ 0| < |ξ 1|} := rfl
 
 /-- Positive far-field cone
 $\mathcal{C}_+^{\mathrm{far}} = \{(k,\omega) : 0 < \omega \land |k| < \omega\}$. -/
-def posFarFieldCone : Set SpaceTime := {ξ | 0 < ξ 1 ∧ |ξ 0| < ξ 1}
+@[expose] def posFarFieldCone : Set SpaceTime := {ξ | 0 < ξ 1 ∧ |ξ 0| < ξ 1}
 
 /-- Negative far-field cone
 $\mathcal{C}_-^{\mathrm{far}} = \{(k,\omega) : \omega < 0 \land |k| < -\omega\}$. -/
-def negFarFieldCone : Set SpaceTime := {ξ | ξ 1 < 0 ∧ |ξ 0| < -ξ 1}
+@[expose] def negFarFieldCone : Set SpaceTime := {ξ | ξ 1 < 0 ∧ |ξ 0| < -ξ 1}
 
 /-- Lorentz Minkowski quadratic form $k^2 - \omega^2$ is scaled by $a^2$ under $M_{a,\theta}$. -/
 theorem minkowski_sq_dilationBoost (a θ : ℝ) (ξ : SpaceTime) :
@@ -508,20 +513,20 @@ theorem dilationBoost_mem_farFieldCone {a : ℝ} (ha : a ≠ 0) (θ : ℝ) {ξ :
     nlinarith
   exact sq_lt_sq.mp h2
 
-/-! ### Scale-Boost Curvilinear Coordinates (Eq. 25 and Eq. 33–34) -/
+/-! ### Scale-Boost Curvilinear Coordinates (Eq. 27 and Eq. 43) -/
 
-/-- Scale coordinate $a(k,\omega) = \sqrt{k^2 - \omega^2}$ on the near-field cone (Eq. 25). -/
-def coneScale (ξ : SpaceTime) : ℝ := Real.sqrt (ξ 0 ^ 2 - ξ 1 ^ 2)
+/-- Scale coordinate $a(k,\omega) = \sqrt{k^2 - \omega^2}$ on the near-field cone (Eq. 27). -/
+@[expose] def coneScale (ξ : SpaceTime) : ℝ := Real.sqrt (ξ 0 ^ 2 - ξ 1 ^ 2)
 
 /-- Boost coordinate $\theta(k,\omega) = \mathrm{atanh}(\omega/k)$ on the near-field cone
-(Eq. 25). -/
-def coneBoost (ξ : SpaceTime) : ℝ := Real.artanh (ξ 1 / ξ 0)
+(Eq. 27). -/
+@[expose] def coneBoost (ξ : SpaceTime) : ℝ := Real.artanh (ξ 1 / ξ 0)
 
 theorem coneBoost_def (ξ : SpaceTime) : coneBoost ξ = Real.artanh (ξ 1 / ξ 0) := rfl
 
 /-- Inverse parametrization $(a,\theta) \mapsto (a \cosh\theta, a \sinh\theta)$ of
 $\mathcal{C}_+^{\mathrm{near}}$. -/
-def coneInverse (p : ℝ × ℝ) : SpaceTime :=
+@[expose] def coneInverse (p : ℝ × ℝ) : SpaceTime :=
   mkST (p.1 * Real.cosh p.2) (p.1 * Real.sinh p.2)
 
 theorem coneInverse_def (p : ℝ × ℝ) :
@@ -589,13 +594,13 @@ theorem coneInverse_coneScale_coneBoost {ξ : SpaceTime} (hξ : ξ ∈ posNearFi
       _ = ξ 1 * 1 := by rw [mul_div_cancel₀ _ hk.ne', mul_inv_cancel₀ hsq_ne]
       _ = ξ 1 := mul_one _
 
-/-- Equivariance of `coneScale` under dilation-boosts (Eq. 33, line 503). -/
+/-- Equivariance of `coneScale` under dilation-boosts (Eq. 43, line 503). -/
 theorem coneScale_dilationBoost {a' : ℝ} (ha' : 0 < a') (θ' : ℝ) (ξ : SpaceTime) :
     coneScale (matAction (dilationBoostMatrix a' θ') ξ) = a' * coneScale ξ := by
   simp only [coneScale, minkowski_sq_dilationBoost]
   rw [Real.sqrt_mul (sq_nonneg a'), Real.sqrt_sq ha'.le]
 
-/-- Equivariance of `coneBoost` under dilation-boosts (Eq. 33, line 504):
+/-- Equivariance of `coneBoost` under dilation-boosts (Eq. 43, line 504):
 $\theta(D_{a'} B_{\theta'} (k,\omega)^\top) = \theta(k,\omega) - \theta'$. -/
 theorem coneBoost_dilationBoost {a' : ℝ} (ha' : 0 < a') (θ' : ℝ) {ξ : SpaceTime}
     (hξ : ξ ∈ posNearFieldCone) :
@@ -632,7 +637,7 @@ structure BoostletGroup where
 
 namespace BoostletGroup
 
-/-- Group structure on the boostlet group $\mathbb{B}$ (Lemma 3.1, `\label{lmm:group}`):
+/-- Group structure on the boostlet group $\mathbb{B}$ (Lemma 3.1, Eq. 21):
 $(a,\theta,\tau) \cdot (a',\theta',\tau') = (a a', \theta + \theta', \tau + B_\theta D_a \tau')$. -/
 instance instGroup : Group BoostletGroup where
   mul g₁ g₂ :=
@@ -707,17 +712,17 @@ end BoostletGroup
 /-- Left-invariant Haar measure
 $\mathrm{d}\mu(a,\theta,\tau) = a^{-3}\,\mathrm{d}a\,\mathrm{d}\theta\,\mathrm{d}\tau$
 on the parameter manifold $\mathbb{R} \times \mathbb{R} \times \text{SpaceTime}$ restricted to
-$a > 0$ (Lemma 3.3, `\label{lmm:haar}`). -/
-def haarMeasureB : Measure (ℝ × ℝ × SpaceTime) :=
+$a > 0$ (Lemma 3.3, Eq. 23). -/
+@[expose] def haarMeasureB : Measure (ℝ × ℝ × SpaceTime) :=
   ((volume.restrict (Ioi (0 : ℝ))).withDensity (fun a ↦ ENNReal.ofReal (a ^ (-3 : ℝ)))).prod
     (volume.prod volume)
 
 /-- Left translation by $g' = (a', \theta', \tau') \in \mathbb{B}$ on
 $\mathbb{R} \times \mathbb{R} \times \text{SpaceTime}$. -/
-def leftMulB (g' : BoostletGroup) (p : ℝ × ℝ × SpaceTime) : ℝ × ℝ × SpaceTime :=
+@[expose] def leftMulB (g' : BoostletGroup) (p : ℝ × ℝ × SpaceTime) : ℝ × ℝ × SpaceTime :=
   (g'.a * p.1, g'.θ + p.2.1, g'.τ + dilationBoostCLE g'.a g'.ha.ne' g'.θ p.2.2)
 
-/-- **Left-invariance of the Haar measure on $\mathbb{B}$** (Lemma 3.3, `\label{lmm:haar}`):
+/-- **Left-invariance of the Haar measure on $\mathbb{B}$** (Lemma 3.3, Eq. 23):
 for every $g' \in \mathbb{B}$ and nonnegative measurable $F$,
 $\int F(g' \cdot p)\,\mathrm{d}\mu(p) = \int F(p)\,\mathrm{d}\mu(p)$. -/
 theorem haarMeasureB_left_invariant (g' : BoostletGroup)

@@ -17,22 +17,22 @@ public import Papers.arxiv_2405_19553.Verification
 # Source-Note Counterexamples on Genuine Carriers
 
 This module establishes compiling counterexamples on genuine canonical carriers for six
-mathematical discrepancies in Holden Lee & Matheau Santana-Gijzen (`arXiv:2405.19553v1`):
+mathematical discrepancies in Holden Lee & Matheau Santana-Gijzen (`arXiv:2405.19553v2`):
 
 1. `counterexample_lemma_2_2_uncentered`: `Lemma \ref{l:2.2}` (`main.tex:1014`,
-   `arXiv:2405.19553v1`) does not hold when `f` is uncentered inside `Var(ν_n^N(f))`.
+   `arXiv:2405.19553v2`) does not hold when `f` is uncentered inside `Var(ν_n^N(f))`.
 2. `counterexample_theorem_2_1_simplified_unscaled`: `\eqref{simplified 2.1}` (`main.tex:1034`,
-   `arXiv:2405.19553v1`) requires the `‖f‖_{L_p(μ_n)}^2` factor on `\bar v_n`.
+   `arXiv:2405.19553v2`) requires the `‖f‖_{L_p(μ_n)}^2` factor on `\bar v_n`.
 3. `counterexample_glauber_strict_inequality`: `Proposition \ref{glauber:assumptions}`
-   (`main.tex:505`, `arXiv:2405.19553v1`) satisfies strict inequality `<` rather than equality
+   (`main.tex:505`, `arXiv:2405.19553v2`) satisfies strict inequality `<` rather than equality
    `=` for multimodal Glauber dynamics on `Fin 1 → Bool`.
 4. `counterexample_wasserstein_second_moment_no_sqrt`: `Section 3.3` (`main.tex:938`,
-   `arXiv:2405.19553v1`) last equality `W₂(δ_0, μ_n) = 𝔼_{μ_n}[‖X‖²]` requires the square root
+   `arXiv:2405.19553v2`) last equality `W₂(δ_0, μ_n) = 𝔼_{μ_n}[‖X‖²]` requires the square root
    on `EuclideanSpace ℝ (Fin 1)`.
 5. `counterexample_lemma_markov_not_strictAnti`: `Lemma \ref{l:markov}` (`main.tex:1208`,
-   `arXiv:2405.19553v1`) strict decrease does not hold on constant observables (where
+   `arXiv:2405.19553v2`) strict decrease does not hold on constant observables (where
    `-d/dt Var_π(P_t f)` is identically `0`).
-6. `counterexample_hyper_half_step_exponent`: `main.tex:1562` (`arXiv:2405.19553v1`) does not hold
+6. `counterexample_hyper_half_step_exponent`: `main.tex:1562` (`arXiv:2405.19553v2`) does not hold
    with `(w*)^{-1/(2p)}` in place of `(w*)^{-1/p}` at `p = 4` on a two-island Poisson-continuized
    Markov mixture on `Fin 2 → Bool`.
 -/
@@ -50,7 +50,7 @@ namespace Papers.arxiv_2405_19553
 
 section SourceCounterexamples
 
-/-- **Counterexample 1 (`Lemma \ref{l:2.2}`, `main.tex:1014`, `arXiv:2405.19553v1`)**:
+/-- **Counterexample 1 (`Lemma \ref{l:2.2}`, `main.tex:1014`, `arXiv:2405.19553v2`)**:
 on a genuine `2`-level (`steps = 1`), `1`-particle (`N = 1`) SMC system over `Fin 1 → Bool` with
 `μ_0 = Uniform({F, T})`, `μ_1 = (3/4) δ_F + (1/4) δ_T`, exact density ratio
 `\bar g_{0,1}(F) = 3/2, \bar g_{0,1}(T) = 1/2`, invariant kernels `P_0 = P_1 = Kernel.id`, and
@@ -234,7 +234,7 @@ theorem counterexample_lemma_2_2_uncentered :
   norm_num
 
 /-- **Counterexample 2 (`Theorem \ref{t:2.1}`, `\eqref{simplified 2.1}`, `main.tex:1034`,
-`arXiv:2405.19553v1`)**:
+`arXiv:2405.19553v2`)**:
 at `steps = 0`, `N = 1`, `p = 2` on `Fin 1 → Bool` with `μ_0 = Uniform({F, T})`, `P_0 = Kernel.id`,
 `c ≡ 0` (`2 \bar c_0(2) = 0 ≤ 1 = N`), and `f(F) = 0, f(T) = 4`:
 - `Var(ν_0^1(f)) = Var_{μ_0}(f) = 4`,
@@ -310,7 +310,7 @@ theorem counterexample_theorem_2_1_simplified_unscaled :
   linarith
 
 /-- **Counterexample 3 (`Proposition \ref{glauber:assumptions}`, `main.tex:505`,
-`arXiv:2405.19553v1`)**:
+`arXiv:2405.19553v2`)**:
 for a `2`-mode mixture `p = (1/2) p_0 + (1/2) p_1` on `Fin 1 → Bool` with `p_0 = (3/4, 1/4)`,
 `p_1 = (1/4, 3/4)` (`p = (1/2, 1/2)`), and `f(F) = 0, f(T) = 1`, heat-bath Glauber dynamics
 satisfies strict inequality `<` rather than equality `=`:
@@ -359,7 +359,7 @@ theorem counterexample_glauber_strict_inequality :
   simp only [Fin.sum_univ_two, w]
   linarith
 
-/-- **Counterexample 4 (`Section 3.3`, `main.tex:938`, `arXiv:2405.19553v1`)**:
+/-- **Counterexample 4 (`Section 3.3`, `main.tex:938`, `arXiv:2405.19553v2`)**:
 for `μ_n = δ_{(2)}` on `EuclideanSpace ℝ (Fin 1)`, `W₂(δ_0, μ_n) = 2`, whereas the un-rooted
 second moment `𝔼_{μ_n}[‖X‖²] = 4`, so `W₂(δ_0, μ_n) ≠ 𝔼_{μ_n}[‖X‖²]`. -/
 theorem counterexample_wasserstein_second_moment_no_sqrt :
@@ -381,7 +381,7 @@ theorem counterexample_wasserstein_second_moment_no_sqrt :
   rw [hint_val, show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq zero_le_two]
   norm_num
 
-/-- **Counterexample 5 (`Lemma \ref{l:markov}`, `main.tex:1208`, `arXiv:2405.19553v1`)**:
+/-- **Counterexample 5 (`Lemma \ref{l:markov}`, `main.tex:1208`, `arXiv:2405.19553v2`)**:
 for any reversible Markov semigroup `S` on `(E, μ)` and any constant
 observable `f = fun _ ↦ c`, `-d/dt Var_μ(P_t f) = -2 ⟨P_t f, L P_t f⟩_μ = 0` for all `t ≥ 0`,
 so strict decrease (`StrictAntiOn ... (Set.Ici 0)`) does not hold without excluding generator
@@ -407,7 +407,7 @@ theorem counterexample_lemma_markov_not_strictAnti {E : Type*} [MeasurableSpace 
   rw [hzero 0 le_rfl, hzero 1 zero_le_one] at hlt
   exact lt_irrefl 0 hlt
 
-/-- **Counterexample 6 (`main.tex:1562`, `arXiv:2405.19553v1`)**:
+/-- **Counterexample 6 (`main.tex:1562`, `arXiv:2405.19553v2`)**:
 for a `2`-mode mixture `π = (1/9) ν_0 + (8/9) ν_1` (`w* = 1/9`) on `Fin 2 → Bool` where `ν_0` is
 uniform on `{x | x 0 = false}` and `ν_1` is uniform on `{x | x 0 = true}`, driven by
 Poisson-continuized uniform bit-`1` resampling (`L = L_0 = L_1`, exact generator equality in

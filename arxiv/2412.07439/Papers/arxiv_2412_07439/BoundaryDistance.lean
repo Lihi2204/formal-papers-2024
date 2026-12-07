@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rama Rawat, Haripada Roy, "Fractional
-   Hardy's inequality for half-spaces in the Heisenberg group", arXiv:2412.07439v1,
-   https://arxiv.org/abs/2412.07439v1, DOI: https://doi.org/10.1016/j.jmaa.2025.129674. Original
+   Hardy's inequality for half-spaces in the Heisenberg group", arXiv:2412.07439v2,
+   https://arxiv.org/abs/2412.07439v2, DOI: https://doi.org/10.1016/j.jmaa.2025.129674. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ inequality $\delta_{\mathbb{H}^n_{+,t}}(\xi) < \sqrt{t}$ on the Appendix domain 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2412.07439v1`):
+- `main.tex` (`arXiv:2412.07439v2`):
   - Section 1 (lines 209–219):
     `Papers.arxiv_2412_07439.boundaryDist`, `Papers.arxiv_2412_07439.halfSpaceX`,
     `Papers.arxiv_2412_07439.boundaryDist_halfSpaceX`, `Papers.arxiv_2412_07439.halfSpaceT`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nozomi Nakatsuyama, Masatomo Takahashi, "Bertrand types of regular curves and Bertrand framed
-curves in the Euclidean 3-space", arXiv:2403.19138 (v1), https://arxiv.org/abs/2403.19138v1.
+curves in the Euclidean 3-space", arXiv:2403.19138 (v2), https://arxiv.org/abs/2403.19138v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalization of the classification theorems, mate curvature formulas, and structural remarks for
 $(\mu, \overline{\mu})$-, $(\mu, \overline{\nu}_1)$-, and $(\mu, \overline{\nu}_2)$-Bertrand
 framed curves in Section 4 of Nakatsuyama and Takahashi, *Bertrand types of regular curves and
-Bertrand framed curves in the Euclidean 3-space* (`arXiv:2403.19138v1`), stated on canonical
+Bertrand framed curves in the Euclidean 3-space* (`arXiv:2403.19138v2`), stated on canonical
 Euclidean 3-space and interval framed-curve carriers under standard Lean axioms.
 
 ## Main declarations
@@ -39,7 +39,7 @@ Euclidean 3-space and interval framed-curve carriers under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to the $(\mu, \overline{\mu})$, $(\mu, \overline{\nu}_1)$, and
-$(\mu, \overline{\nu}_2)$ results of Section 4 of `arXiv:2403.19138v1`:
+$(\mu, \overline{\nu}_2)$ results of Section 4 of `arXiv:2403.19138v2`:
 - `\label{mu-mu}`: `isFramedBertrandTypeOn_mu_mu_iff`, `framedMu_const_and_line_of_mu_mu`
 - `\label{mu-mu_curvature}`: `framedBertrandTypeMate_mu_mu_curvatures`
 - `\label{mu-nu1}` + Remark (`main.tex` lines 1441–1444): `isFramedBertrandTypeOn_mu_nu1_iff`,
@@ -50,7 +50,7 @@ $(\mu, \overline{\nu}_2)$ results of Section 4 of `arXiv:2403.19138v1`:
 
 ## Formalization Notes
 
-- **Statement discrepancy in `\label{mu-nu1_curvature}` (`arXiv:2403.19138v1`, `main.tex` line
+- **Statement discrepancy in `\label{mu-nu1_curvature}` (`arXiv:2403.19138v2`, `main.tex` line
   1455)**: For $(\mu, \overline{\nu}_1)$-mates written as
   $\overline{\gamma}(t) = \gamma(t) - \left(\int \alpha(t)\,dt\right)\mu(t)$, the printed speed
   invariant formula $\overline{\alpha}(t) = -\left(\int \alpha(t)\,dt\right)(m(t)\sin\theta(t) +

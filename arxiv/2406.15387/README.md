@@ -1,15 +1,17 @@
-# On Profinite Quandles (`arXiv:2406.15387v1`)
+# On Profinite Quandles (`arXiv:2406.15387v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record minor statement and proof-step discrepancies identified while formalizing
-Byard, Cai, Jones, Vuong, and Yetter, *On Profinite Quandles* (`arXiv:2406.15387v1`,
+Byard, Cai, Jones, Vuong, and Yetter, *On Profinite Quandles* (`arXiv:2406.15387v2`,
 `main.tex`), together with the corresponding Lean 4 counterexamples
 and amended theorems proved under standard Lean axioms in `namespace Papers.arxiv_2406_15387`.
 
 ### 1. Core Quandle Formula in Section 2 (`main.tex`, lines 556–558)
 
-- **Source statement (`arXiv:2406.15387v1`, Section 2, Example "Core quandle", lines 556–558)**:
+- **Source statement (`arXiv:2406.15387v2`, Section 2, Example "Core quandle", lines 556–558)**:
   For an arbitrary group $G$, the core quandle operation is written as
   $(x, y) \mapsto x y^{-1} x$ rather than $(x, y) \mapsto y x^{-1} y$.
 - **Mathematical note**:
@@ -27,7 +29,7 @@ and amended theorems proved under standard Lean axioms in `namespace Papers.arxi
 
 ### 2. Boundary Index $n = 2$ and Transposition Parity in Counterexample 4.3 (`main.tex`, lines 1159, 1163, 1176)
 
-- **Source statement (`arXiv:2406.15387v1`, Section 4, Counterexample 4.3, lines 1156–1179)**:
+- **Source statement (`arXiv:2406.15387v2`, Section 4, Counterexample 4.3, lines 1156–1179)**:
   1. Line 1159 defines $M_n \subseteq \mathrm{Conj}(\mathfrak{S}_n)$ as the subquandle of $2$-cycles
      for $n \ge 2$ and states $\mathrm{Inn}(M_n) \cong \mathfrak{S}_n$, with each symmetry $S_{q_i}$
      of order $2$ (line 1163).
@@ -57,7 +59,7 @@ and amended theorems proved under standard Lean axioms in `namespace Papers.arxi
 
 ### 3. Faithfulness of the $\widehat{\mathrm{Inn}(Q)}$-Action in Section 5 (`main.tex`, lines 1258–1268)
 
-- **Source statement (`arXiv:2406.15387v1`, Section 5, lines 1258–1268)**:
+- **Source statement (`arXiv:2406.15387v2`, Section 5, lines 1258–1268)**:
   For an algebraically connected profinite quandle $Q$ with stabilizer
   $H = \mathrm{Stab}_{\widehat{\mathrm{Inn}(Q)}}(q)$, line 1258 defines $|Hg_\delta| = g \in
   \widehat{\mathrm{Inn}(Q)}$ via $x \cdot g = x \triangleleft Hg_\delta$ for all $x \in Q$, and the
@@ -94,7 +96,7 @@ and amended theorems proved under standard Lean axioms in `namespace Papers.arxi
 
 ### 4. Closedness of $H \le G$ in Profinite Right Coset Quandles (`main.tex`, lines 1318–1349)
 
-- **Source statement (`arXiv:2406.15387v1`, Section 5, lines 1318–1320)**:
+- **Source statement (`arXiv:2406.15387v2`, Section 5, lines 1318–1320)**:
   For a profinite group $G$, a subgroup $H < G$, $h \in Z(H)$, and coset representatives
   $\{g_\delta\}_{\delta \in \Delta}$ of $H$ such that $\{g_\delta^{-1}hg_\delta\}_{\delta \in \Delta}$
   topologically generates $G$, $Q_{G,H,h}$ is stated to be an algebraically connected profinite
@@ -125,7 +127,7 @@ and amended theorems proved under standard Lean axioms in `namespace Papers.arxi
 - **Title**: *On Profinite Quandles*
 - **Author(s)**: Alexander W. Byard, Brian Cai, Nathan P. Jones, Lucy H. Vuong, David N. Yetter
 - **Copyright**: Copyright © 2024 Alexander W. Byard, Brian Cai, Nathan P. Jones, Lucy H. Vuong, David N. Yetter (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.15387 (`arXiv:2406.15387v1`); arXiv math.GT (2024)
+- **Source**: https://arxiv.org/abs/2406.15387 (`arXiv:2406.15387v2`); arXiv math.GT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -134,11 +136,11 @@ and amended theorems proved under standard Lean axioms in `namespace Papers.arxi
 
 This directory formalizes the mathematical definitions, examples, counterexamples, propositions,
 lemmas, and theorems of Byard, Cai, Jones, Vuong, and Yetter, *On Profinite Quandles*
-(`arXiv:2406.15387v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
+(`arXiv:2406.15387v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
 with zero imported megatheorems and zero open-conjecture hypotheses.
 
 All declarations reside inside `namespace Papers.arxiv_2406_15387` and are exported through the
-umbrella module `Papers/arxiv-2406.15387.lean`. Where compiled statements in `arXiv:2406.15387v1`
+umbrella module `Papers/arxiv-2406.15387.lean`. Where compiled statements in `arXiv:2406.15387v2`
 require minor algebraic or topological refinements (detailed in `## Formalization Notes`), both concrete
 counterexamples to the unrefined statements and sharp amended theorems are proved under standard
 Lean axioms.

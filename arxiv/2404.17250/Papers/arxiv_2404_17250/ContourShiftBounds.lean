@@ -38,8 +38,8 @@ $1$-Line* (`arXiv:2404.17250v1`).
 
 ## Source correspondence
 
-- `PNMLB.tex` (`arXiv:2404.17250v1`), Section 2, equations `\eqref{residue}`, `\eqref{tom}`,
-  `\eqref{jerry}` (lines 266–285).
+- `PNMLB.tex` (`arXiv:2404.17250v1`), Section 2, Eqs. (2.2), (2.3), and (2.4)
+  (lines 272–287).
 
 ## Formalization Notes
 

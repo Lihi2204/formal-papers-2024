@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gobinda Rakshit, Shashank K. Shukla, Akshay
    S. Rane, "A note on improvement by iteration for the approximate solutions of second kind
-   Fredholm integral equations with Green's kernels", arXiv:2406.12343v1,
+   Fredholm integral equations with Green's kernels", arXiv:2406.12343v2,
    https://arxiv.org/abs/2406.12343, DOI: https://doi.org/10.1007/s41478-025-00882-0. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -58,7 +58,7 @@ All declarations below belong to `namespace Papers.arxiv_2406_12343`:
 
 ## Source correspondence
 
-* `GR-AR-SS_F.tex` (`arXiv:2406.12343v1`), Section 3:
+* `GR-AR-SS_F.tex` (`arXiv:2406.12343v2`), Section 3:
   - `\label{p2}` (lines 661–693): double-remainder bounds for $(I - P_n) K (I - P_n) x$ ($r \ge 1$
     and $r = 0$, including the first-derivative $O(h^2)$ estimate for $(K (I - P_{n,0}) x)'$).
   - `\label{p3}` (lines 695–752): iterated smoothing bound $K (I - P_n) K (I - P_n) x = O(h^{2r+3})$

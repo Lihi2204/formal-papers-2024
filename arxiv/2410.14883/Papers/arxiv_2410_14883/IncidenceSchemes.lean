@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: María Jesús Lopez-Herrero, Diana Taipe,
-   "Disease Incidence in a Stochastic SVIRS Model with Waning Immunity", arXiv:2410.14883 (v1),
+   "Disease Incidence in a Stochastic SVIRS Model with Waning Immunity", arXiv:2410.14883 (v3),
    https://arxiv.org/abs/2410.14883. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ Formalization of the block-matrix first-step linear systems, recursive computati
 outbreak tail probabilities and factorial moments, total outbreak incidence descriptors (`E[L]`,
 `Var[L]`, `SD[L]`), and uniformization clock-rate invariance from Section 3 of María Jesús
 Lopez-Herrero and Diana Taipe, *Disease Incidence in a Stochastic SVIRS Model with Waning Immunity*
-(`arXiv:2410.14883v1`), verified under standard Lean axioms.
+(`arXiv:2410.14883v3`), verified under standard Lean axioms.
 
 ## Main declarations
 
@@ -75,7 +75,7 @@ Lopez-Herrero and Diana Taipe, *Disease Incidence in a Stochastic SVIRS Model wi
 
 ## Source correspondence
 
-* `Eurocast24LH_DT.tex` (`arXiv:2410.14883v1`), Section 3:
+* `Eurocast24LH_DT.tex` (`arXiv:2410.14883v3`), Section 3:
   - Total outbreak incidence `L = 1 + L_{(1,s₀,v₀)}` and tail relation `(\ref{L1})`:
     `totalOutbreakInfections`, `totalOutbreakTailProb`, `totalOutbreakTailProb_eq`,
     `totalOutbreakMassProb`, `totalOutbreakMassProb_eq`, `totalOutbreakMean`,

@@ -1,5 +1,7 @@
 # A Simple yet Exact Analysis of the MultiQueue (`arXiv:2410.08714`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, unconditional Lean 4 formalization of *A Simple yet Exact Analysis of the MultiQueue* by Stefan Walzer and Marvin Williams (`arXiv:2410.08714`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms. All declarations live in `namespace Papers.arxiv_2410_08714` and are exported through [`Papers/arxiv_2410_08714.lean`](Papers/arxiv_2410_08714/).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Complete, unconditional Lean 4 formalization of *A Simple yet Exact Analysis of 
 - **Title**: *A Simple yet Exact Analysis of the MultiQueue*
 - **Author(s)**: Stefan Walzer, Marvin Williams
 - **Copyright**: Copyright © 2024 Stefan Walzer, Marvin Williams (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.08714 (`arXiv:2410.08714`)
+- **Source**: https://arxiv.org/abs/2410.08714 (`arXiv:2410.08714v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

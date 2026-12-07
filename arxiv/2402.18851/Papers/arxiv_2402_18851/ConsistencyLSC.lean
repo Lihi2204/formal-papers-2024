@@ -12,10 +12,10 @@ module
 -/
 
 public import PaperLib.Topology.Semicontinuity.BergeMaximum
-public import Papers.arxiv_2402_18851.CausalPrescription
 public import Papers.arxiv_2402_18851.NetworkMIP
 public import Papers.arxiv_2402_18851.UnitFeasibility
 
+import Papers.arxiv_2402_18851.CausalPrescription
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -24,9 +24,9 @@ import Mathlib.Tactic.Ring
 # Parametric SOS1-MIP Unit Loss and Lower Semicontinuity (Proposition 4)
 
 This module formalizes the parametric single-sample mixed-integer linear reformulation value
-function and its lower semicontinuity theorem (Proposition 4, `\label{prop:lsc}` and Appendix B.4)
-from Vrishabh Patil, Kara Hoppe, and Yonatan Mintz, *"Applications of 0-1 Neural Networks in
-Prescription and Prediction"* (`arXiv:2402.18851v1`), under standard Lean axioms:
+function and its lower semicontinuity theorem (Proposition 4, Section 3.3, `lines 416–419`, and
+Appendix B.4) from Vrishabh Patil, Kara Hoppe, and Yonatan Mintz, *"Applications of 0-1 Neural
+Networks in Prescription and Prediction"* (`arXiv:2402.18851v1`), under standard Lean axioms:
 
 1. **Parametric MIP loss (`mipUnitLoss`, `forwardUnitLoss`) and stability**: proves lower
    boundedness (`bddBelow_mipUnitLoss_image`), witness upper bounds (`mipUnitLoss_le_of_feasible`),

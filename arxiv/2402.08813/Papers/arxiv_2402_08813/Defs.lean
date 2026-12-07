@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Berk Bozkurt, Aditya Mahajan, Ashutosh
    Nayyar, Yi Ouyang, "Model approximation in MDPs with unbounded per-step cost",
-   arXiv:2402.08813, https://arxiv.org/abs/2402.08813. Original paper copyright (c) 2024 the
+   arXiv:2402.08813v1, https://arxiv.org/abs/2402.08813v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -50,9 +50,9 @@ processes with unbounded per-step cost bounded from below.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.08813`, Section 2):
+Corresponds to `main.tex` (`arXiv:2402.08813v1`, Section 2):
 * `eq:value`, `eq:opt` (`main.tex:166-179`): `valueFn`, `IsOptimalPolicy`.
-* `Definition (Weighted norm)` (`main.tex:189-198`) and `Remark \ref{rem:sup-norm}`
+* `Definition (Weighted norm)` (`main.tex:189-198`) and `Remark 1`
   (`main.tex:201-203`): `measurableWeightedSubmodule`, `valueSet`, `probWeightedSet`,
   `supNorm`, `norm_const_one_eq_supNorm`, `probWeightedSet_const_one`.
 * `Definition (Bellman operators)` (`main.tex:205-227`): `policyCost`, `policyNextKernel`,
@@ -60,9 +60,9 @@ Corresponds to `main.tex` (`arXiv:2402.08813`, Section 2):
 * `Definition (One-step greedy policy)` (`main.tex:228-230`): `greedySet`.
 * `Definition (Dynamic programming solvability)` (`main.tex:232-249`): `IsDPSolvable`,
   `optValueFun`.
-* `Definition \ref{def:stability}` (`main.tex:254-269`) and `Remark` (`main.tex:272-274`):
+* `Definition 5` (`main.tex:254-269`) and `Remark 2` (`main.tex:272-274`):
   `IsPolicyStable`, `policyStableSet`, `isPolicyStable_const_one_iff`.
-* `Definition \ref{def:model-stability}` (`main.tex:277-291`) and `Remark \ref{rem:pi-better}`
+* `Definition 6` (`main.tex:277-291`) and `Remark 3`
   (`main.tex:293-304`): `IsModelStable`, `IsModelStable.isPolicyStable`,
   `minPolicyKappa`, `minModelKappa`, `minPolicyKappa_le_minModelKappa`.
 
@@ -517,7 +517,7 @@ def policyCost (M : MDP S A) (π : Kernel S A) (s : S) : ℝ :=
 /-- Definitional expansion of `policyCost`. -/
 theorem policyCost_def (M : MDP S A) (π : Kernel S A) (s : S) :
     policyCost M π s = ∫ a, M.cost (s, a) ∂(π s) :=
-  (rfl)
+  by rfl
 
 /-- `policyCost M π` is measurable for any s-finite (in particular Markov) policy kernel `π`. -/
 theorem measurable_policyCost (M : MDP S A) (π : Kernel S A) [IsSFiniteKernel π] :
@@ -547,12 +547,12 @@ def policyNextKernel (M : MDP S A) (π : Kernel S A) : Kernel S S :=
 /-- Definitional expansion of `policyNextKernel`. -/
 theorem policyNextKernel_def (M : MDP S A) (π : Kernel S A) :
     policyNextKernel M π = M.kernel ∘ₖ (Kernel.id ×ₖ π) :=
-  (rfl)
+  by rfl
 
 /-- `policyNextKernel M π` is a Markov kernel whenever `π` is a Markov kernel. -/
 theorem isMarkovKernel_policyNextKernel (M : MDP S A) (π : Kernel S A) [IsMarkovKernel π] :
     IsMarkovKernel (policyNextKernel M π) := by
-  rw [policyNextKernel_def]
+  rw [policyNextKernel_def M π]
   infer_instance
 
 /-- For any measurable `f : S → ℝ≥0∞`,
@@ -594,12 +594,12 @@ def stepKernel (M : MDP S A) (π : Kernel S A) : Kernel (S × A) (S × A) :=
 /-- Definitional expansion of `stepKernel`. -/
 theorem stepKernel_def (M : MDP S A) (π : Kernel S A) :
     stepKernel M π = (Kernel.id ×ₖ π) ∘ₖ M.kernel :=
-  (rfl)
+  by rfl
 
 /-- `stepKernel M π` is a Markov kernel whenever `π` is a Markov kernel. -/
 theorem isMarkovKernel_stepKernel (M : MDP S A) (π : Kernel S A) [IsMarkovKernel π] :
     IsMarkovKernel (stepKernel M π) := by
-  rw [stepKernel_def]
+  rw [stepKernel_def M π]
   infer_instance
 
 /-- Canonical Ionescu–Tulcea path measure on `(ℕ → S × A)` induced by policy `π` started from state
@@ -614,12 +614,12 @@ theorem pathMeasure_def (M : MDP S A) (π : Kernel S A) [IsMarkovKernel π] (s :
     pathMeasure M π s =
       @markovChainLaw (S × A) _ ((Kernel.id ×ₖ π) s) (stepKernel M π)
         (isMarkovKernel_stepKernel M π) :=
-  (rfl)
+  by rfl
 
 /-- `pathMeasure M π s` is a probability measure. -/
 theorem isProbabilityMeasure_pathMeasure (M : MDP S A) (π : Kernel S A) [IsMarkovKernel π] (s : S) :
     IsProbabilityMeasure (pathMeasure M π s) := by
-  rw [pathMeasure_def]
+  rw [pathMeasure_def M π s]
   infer_instance
 
 /-- Infinite-horizon discounted value function `V^π(s)` in `EReal` (`eq:value`), shifted by
@@ -635,12 +635,12 @@ theorem valueFn_def (M : MDP S A) (π : Kernel S A) [IsMarkovKernel π] (s : S) 
     valueFn M π s = ((M.cMinDiv : ℝ) : EReal) +
       ((∑' t : ℕ, ENNReal.ofReal (M.γ ^ t) *
         ∫⁻ ω, ENNReal.ofReal (M.cost (ω t) - M.cMin) ∂(pathMeasure M π s) : ℝ≥0∞) : EReal) :=
-  (rfl)
+  by rfl
 
 /-- Every policy value function is bounded below by `cMin / (1 - γ)`. -/
 theorem cMinDiv_le_valueFn (M : MDP S A) (π : Kernel S A) [IsMarkovKernel π] (s : S) :
     (M.cMinDiv : EReal) ≤ valueFn M π s := by
-  rw [valueFn_def]
+  rw [valueFn_def M π s]
   exact le_add_of_nonneg_right (EReal.coe_ennreal_nonneg _)
 
 /-- Optimality of a policy `π` (`eq:opt`): `V^π(s) ≤ V^{π'}(s)` for all states `s` and all
@@ -652,7 +652,7 @@ def IsOptimalPolicy (M : MDP S A) (π : Kernel S A) [IsMarkovKernel π] : Prop :
 theorem isOptimalPolicy_iff (M : MDP S A) (π : Kernel S A) [IsMarkovKernel π] :
     IsOptimalPolicy M π ↔
       ∀ (π' : Kernel S A) [IsMarkovKernel π'] (s : S), valueFn M π s ≤ valueFn M π' s :=
-  Iff.rfl
+  by rfl
 
 /-- Extended-real state-action Bellman evaluation `c(s, a) + γ * extIntegral v (P(· | s, a))`. -/
 def bellmanActionEReal (M : MDP S A) (v : S → ℝ) (s : S) (a : A) : EReal :=
@@ -662,7 +662,7 @@ def bellmanActionEReal (M : MDP S A) (v : S → ℝ) (s : S) (a : A) : EReal :=
 theorem bellmanActionEReal_def (M : MDP S A) (v : S → ℝ) (s : S) (a : A) :
     bellmanActionEReal M v s a =
       (M.cost (s, a) : EReal) + (M.γ : EReal) * extIntegral v (M.kernel (s, a)) :=
-  (rfl)
+  by rfl
 
 /-- Extended-real policy Bellman operator
 `[B^π v](s) = ∫_A c(s, a) π(da | s) + γ * ∫_S v(s') P_π(ds' | s)`. -/
@@ -675,7 +675,7 @@ theorem bellmanOpEReal_def (M : MDP S A) (π : Kernel S A) (v : S → ℝ) (s : 
     bellmanOpEReal M π v s =
       extIntegral (fun a ↦ M.cost (s, a)) (π s) +
         (M.γ : EReal) * extIntegral v (policyNextKernel M π s) :=
-  (rfl)
+  by rfl
 
 /-- Extended-real Bellman optimality operator
 `[B^\star v](s) = \inf_{a ∈ A} (c(s, a) + γ * ∫ v(s') P(ds' | s, a))`. -/
@@ -685,7 +685,7 @@ def bellmanOptOpEReal (M : MDP S A) (v : S → ℝ) (s : S) : EReal :=
 /-- Definitional expansion of `bellmanOptOpEReal`. -/
 theorem bellmanOptOpEReal_def (M : MDP S A) (v : S → ℝ) (s : S) :
     bellmanOptOpEReal M v s = ⨅ a : A, bellmanActionEReal M v s a :=
-  (rfl)
+  by rfl
 
 /-- Real-valued policy Bellman operator `[B^π v](s) = c_π(s) + γ ∫ v(s') P_π(ds' | s)`. -/
 def bellmanOpReal (M : MDP S A) (π : Kernel S A) (v : S → ℝ) (s : S) : ℝ :=
@@ -694,7 +694,7 @@ def bellmanOpReal (M : MDP S A) (π : Kernel S A) (v : S → ℝ) (s : S) : ℝ 
 /-- Definitional expansion of `bellmanOpReal`. -/
 theorem bellmanOpReal_def (M : MDP S A) (π : Kernel S A) (v : S → ℝ) (s : S) :
     bellmanOpReal M π v s = policyCost M π s + M.γ * ∫ s', v s' ∂(policyNextKernel M π s) :=
-  (rfl)
+  by rfl
 
 /-- Real-valued Bellman optimality operator obtained by `.toReal` from `bellmanOptOpEReal`. -/
 def bellmanOptOpReal (M : MDP S A) (v : S → ℝ) (s : S) : ℝ :=
@@ -703,7 +703,7 @@ def bellmanOptOpReal (M : MDP S A) (v : S → ℝ) (s : S) : ℝ :=
 /-- Definitional expansion of `bellmanOptOpReal`. -/
 theorem bellmanOptOpReal_def (M : MDP S A) (v : S → ℝ) (s : S) :
     bellmanOptOpReal M v s = (bellmanOptOpEReal M v s).toReal :=
-  (rfl)
+  by rfl
 
 /-- One-step greedy policy set `G(v) = { π ∈ Π : B^π v = B^\star v }`. -/
 def greedySet (M : MDP S A) (v : S → ℝ) : Set (Kernel S A) :=
@@ -720,8 +720,8 @@ theorem bellmanOpEReal_eq_coe_real (M : MDP S A) (π : Kernel S A) {v : S → �
     (hc : Integrable (fun a ↦ M.cost (s, a)) (π s))
     (hv : Integrable v (policyNextKernel M π s)) :
     bellmanOpEReal M π v s = (bellmanOpReal M π v s : EReal) := by
-  rw [bellmanOpEReal_def, bellmanOpReal_def, extIntegral_eq_coe_integral hc,
-    extIntegral_eq_coe_integral hv, policyCost_def]
+  rw [bellmanOpEReal_def M, bellmanOpReal_def M, extIntegral_eq_coe_integral hc,
+    extIntegral_eq_coe_integral hv, policyCost_def M]
   simp [EReal.coe_add, EReal.coe_mul]
 
 /-- Lower bound for `bellmanActionEReal` when `b ≤ v`. -/
@@ -806,7 +806,7 @@ theorem bellmanOptOpEReal_optValueFun {M : MDP S A} {w : S → ℝ} (hDP : IsDPS
 /-- Real-valued Bellman optimality equation for `optValueFun hDP`. -/
 theorem bellmanOptOpReal_optValueFun {M : MDP S A} {w : S → ℝ} (hDP : IsDPSolvable M w) (s : S) :
     bellmanOptOpReal M (optValueFun hDP) s = optValueFun hDP s := by
-  rw [bellmanOptOpReal_def, bellmanOptOpEReal_optValueFun]
+  rw [bellmanOptOpReal_def M, bellmanOptOpEReal_optValueFun hDP]
   exact EReal.toReal_coe _
 
 /-- Uniqueness characterization of `optValueFun hDP`. -/
@@ -971,7 +971,7 @@ theorem minPolicyKappa_def (M : MDP S A) (w : S → ℝ) (π : Kernel S A) :
     minPolicyKappa M w π =
       ⨆ s : S, (∫⁻ s', ENNReal.ofReal (w s') ∂(policyNextKernel M π s)) /
         ENNReal.ofReal (w s) :=
-  (rfl)
+  by rfl
 
 /-- Smallest model drift constant `κ̄_w` from `eq:bar-kappa-bound`. -/
 def minModelKappa (M : MDP S A) (w : S → ℝ) : ℝ≥0∞ :=
@@ -982,7 +982,7 @@ theorem minModelKappa_def (M : MDP S A) (w : S → ℝ) :
     minModelKappa M w =
       ⨆ (s : S) (a : A), (∫⁻ s', ENNReal.ofReal (w s') ∂(M.kernel (s, a))) /
         ENNReal.ofReal (w s) :=
-  (rfl)
+  by rfl
 
 /-- When `w ≥ 1` is measurable and fails to be integrable under `P_π(·|s)`, `minPolicyKappa`
 evaluates to `⊤` rather than collapsing to `0`. -/

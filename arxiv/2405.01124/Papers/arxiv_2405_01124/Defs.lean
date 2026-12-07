@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hiroki Waida, Kimihiro Yamazaki, Atsushi
    Tokuhisa, Mutsuyo Wada, Yuichiro Wada, "Investigating Self-Supervised Image Denoising with
-   Denaturation", arXiv:2405.01124 (v1), https://arxiv.org/abs/2405.01124. Original paper
+   Denaturation", arXiv:2405.01124 (v5), https://arxiv.org/abs/2405.01124. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Formalizes the mathematical setting, assumptions, time-aware denoising objective
 Lipschitz hypothesis class, Denatured-Noise2Noise (DN2N) losses, and synthetic Expt. 1
 constructions from Hiroki Waida, Kimihiro Yamazaki, Atsushi Tokuhisa, Mutsuyo Wada,
 and Yuichiro Wada, *"Investigating Self-Supervised Image Denoising with Denaturation"*
-(`arXiv:2405.01124v1`, CC BY 4.0).
+(`arXiv:2405.01124v5`, CC BY 4.0).
 
 ## Main declarations
 

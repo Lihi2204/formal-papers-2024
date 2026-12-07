@@ -1,13 +1,15 @@
 # Concurrent Normals Problem for Convex Polytopes and Euclidean Distance Degree
 
-Formalization in Lean 4 of all compiled definitions, lemmas, propositions, theorems, corollaries, examples, and remarks in Nasonov–Panina–Siersma, *Concurrent normals problem for convex polytopes and Euclidean distance degree* (`arXiv:2406.01773v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of all compiled definitions, lemmas, propositions, theorems, corollaries, examples, and remarks in Nasonov–Panina–Siersma, *Concurrent normals problem for convex polytopes and Euclidean distance degree* (`arXiv:2406.01773v2`).
 
 ## Source & Attribution
 
 - **Title**: *Concurrent normals problem for convex polytopes and Euclidean distance degree*
 - **Author(s)**: Ivan Nasonov, Gaiane Panina, Dirk Siersma
 - **Copyright**: Copyright © 2024 Ivan Nasonov, Gaiane Panina, Dirk Siersma (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.01773 (`arXiv:2406.01773v1`, submitted `2024-06-03`); arXiv math.MG (2024)
+- **Source**: https://arxiv.org/abs/2406.01773 (`arXiv:2406.01773v2`, submitted `2024-06-03`); arXiv math.MG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ Formalization in Lean 4 of all compiled definitions, lemmas, propositions, theor
   - Proposition 2(3) ($m_1 \ge m_0 - 1$) and Theorem 1(1) ($\mathcal{N}(P) \ge 2n + 2$) require $n \ge 2$ (and nonempty interior): explicit 1D boundary witnesses on $[0, 1] \subset \mathbb{R}^1$ are proved in `morse_inequality_dim_one_counterexample` (`MorseInequalities.lean`) and `thm2nplus2_dim_one_counterexample` (`MorseAndBounds.lean`).
   - Theorem 4 (`maxNormalCount_ge_ten_of_isNiceVertex`) and its Section 5 corollaries are proved unconditionally for all simple 3D convex polytopes with nonempty interior without the paper's redundant Section 5 genericity assumption.
   - Open problems mentioned in the paper's exposition (the general $2n$ smooth concurrent normals conjecture for $n \ge 5$, whether $\mathcal{N}(P) = 8$ can occur for non-simple polytopes, and whether $\mathcal{N}(P) \ge 10$ holds for every simple 3D polytope) are noted as open questions in the paper rather than assumed hypotheses.
-- **Formalization Notes**: Five compiled mathematical discrepancies in `arXiv:2406.01773v1` (with machine-verified counterexamples and sharp repairs) are documented in [Formalization Notes](#formalization-notes).
+- **Formalization Notes**: Five compiled mathematical discrepancies in `arXiv:2406.01773v2` (with machine-verified counterexamples and sharp repairs) are documented in [Formalization Notes](#formalization-notes).
 
 ## Module Map & Source Correspondence
 
@@ -57,7 +59,7 @@ This section records compiled mathematical discrepancies identified during the L
 
 - **Title**: *Concurrent normals problem for convex polytopes and Euclidean distance degree*
 - **Authors**: Ivan Nasonov, Gaiane Panina, Dirk Siersma
-- **Source**: `arXiv:2406.01773v1` (`ConcNormals.tex`)
+- **Source**: `arXiv:2406.01773v2` (`ConcNormals.tex`)
 
 All counterexamples and sharp repaired formulations below are machine-verified under standard Lean axioms inside `Papers/arxiv_2406_01773/`.
 

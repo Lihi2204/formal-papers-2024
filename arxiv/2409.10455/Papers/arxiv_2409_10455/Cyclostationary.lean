@@ -1,5 +1,16 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Arash Khojaste, Geoffrey Pritchard, and
+   Golbon Zakeri, "Quantile Fourier regressions for decision making under uncertainty",
+   arXiv:2409.10455 (v1), https://arxiv.org/abs/2409.10455. Original paper copyright (c) 2024
+   Arash Khojaste, Geoffrey Pritchard, and Golbon Zakeri, licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5,
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical models,
+   statements, and proofs formalized in Lean 4 (Apache-2.0); no endorsement by the original
+   authors is implied. See README.md.
+-/
+
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 public import TauCeti.Probability.Kernel.Composition.MeasureCompProd
@@ -10,9 +21,8 @@ public import TauCeti.Probability.Process.PathLaw.FiniteMarginals
 # Strict Discrete-Time Cyclostationarity and Inhomogeneous Markov Path Laws
 
 Self-contained definitions and properties of strict discrete-time cyclostationarity
-`ProbabilityTheory.IsCyclostationary` and Ionescu–Tulcea trajectory laws
-`ProbabilityTheory.inhomogMarkovLaw` for time-inhomogeneous Markov kernels used by
-`Papers.arxiv_2409_10455`.
+`IsCyclostationary` and Ionescu–Tulcea trajectory laws `inhomogMarkovLaw` for
+time-inhomogeneous Markov kernels used by `Papers.arxiv_2409_10455`.
 -/
 
 public section
@@ -22,7 +32,7 @@ noncomputable section
 open Finset MeasureTheory Preorder ProbabilityTheory TauCeti.Probability
 open scoped ENNReal
 
-namespace ProbabilityTheory
+namespace Papers.arxiv_2409_10455
 
 /-! ### 1. Strict Discrete-Time Cyclostationarity -/
 
@@ -84,6 +94,19 @@ theorem IsCyclostationary.comp_periodic {Ω α β : Type*} [MeasurableSpace Ω]
   have hrhs : F ∘ (fun ω (i : Fin m) ↦ X (t i) ω) =
       (fun ω (i : Fin m) ↦ f (t i) (X (t i) ω)) := rfl
   rwa [hlhs, hrhs] at hcomp
+
+theorem IsCyclostationary.map_coord {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    {μ : Measure (ℕ → α)} {T : ℕ} {f : α → β} (hf : Measurable f)
+    (h : IsCyclostationary (fun t ω ↦ f (ω t)) μ T) :
+    IsCyclostationary (fun t ω ↦ ω t) (μ.map fun ω t ↦ f (ω t)) T := by
+  intro m t
+  have hproj : Measurable (fun (ω : ℕ → α) t ↦ f (ω t)) :=
+    measurable_pi_iff.2 fun n ↦ hf.comp (measurable_pi_apply n)
+  have h1 : Measurable (fun (ω : ℕ → β) (i : Fin m) ↦ ω (t i + T)) := by fun_prop
+  have h2 : Measurable (fun (ω : ℕ → β) (i : Fin m) ↦ ω (t i)) := by fun_prop
+  refine ⟨h1.aemeasurable, h2.aemeasurable, ?_⟩
+  rw [Measure.map_map h1 hproj, Measure.map_map h2 hproj]
+  exact (h m t).map_eq
 
 /-! ### 2. Time-Inhomogeneous Markov Path Laws via Ionescu–Tulcea -/
 
@@ -437,4 +460,4 @@ theorem isCyclostationary_inhomogMarkovLaw {S : Type*} [MeasurableSpace S]
     (inhomogMarkovLaw μ κ).map (fun (ω : ℕ → S) (i : Fin m) ↦ ω (t i))
   rw [← Measure.map_map hproj_meas hshift_meas, hshift_eq]
 
-end ProbabilityTheory
+end Papers.arxiv_2409_10455

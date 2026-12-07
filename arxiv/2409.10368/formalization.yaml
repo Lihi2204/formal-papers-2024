@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2409.10368"
     source_category: "arxiv"
     arxiv: "2409.10368"
+    arxiv_version: "v2"
     submitted_date: "2024-09-16"
     updated_date: "2024-10-02"
     doi: "10.1214/25-ecp680"

@@ -1,5 +1,7 @@
 # Formalization of *Reducing QAOA Circuit Depth by Factoring out Semi-Symmetries*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, symmetry properties, Algorithm 1 (*Factoring out Semi-Symmetries*), theoretical correctness analysis (Proposition and multi-step iteration), and the 6-qubit Maximum Clique proof-of-concept example (Table I and Figure 2) from `arXiv:2411.08824`, verified unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Empirical quantum-circuit transpilation plots on randomly sampled graphs (Section V and Appendix Table II) are computational experiments rather than theorems and are outside the formal proof scope.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of the mathematical definitions, symmetry properties, Algor
 - **Title**: *Reducing QAOA Circuit Depth by Factoring out Semi-Symmetries*
 - **Author(s)**: Jonas Nüßlein, Leo Sünkel, Jonas Stein, Tobias Rohe, Daniëlle Schuman, Claudia Linnhoff-Popien, Sebastian Feld
 - **Copyright**: Copyright © 2024 Jonas Nüßlein, Leo Sünkel, Jonas Stein, Tobias Rohe, Daniëlle Schuman, Claudia Linnhoff-Popien, Sebastian Feld (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.08824 (`arXiv:2411.08824`); arXiv:2411.08824
+- **Source**: https://arxiv.org/abs/2411.08824 (`arXiv:2411.08824v1`); arXiv:2411.08824
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

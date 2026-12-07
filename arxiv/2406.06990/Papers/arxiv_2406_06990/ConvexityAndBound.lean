@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Amin Zarrabian, Parastoo Sadeghi,
-   "Privacy-Utility Tradeoff Based on $\alpha$-lift", arXiv:2406.06990 (v1),
+   "Privacy-Utility Tradeoff Based on $\alpha$-lift", arXiv:2406.06990 (v2),
    https://arxiv.org/abs/2406.06990. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Formalizes Proposition 1, Definition 2, and Proposition 2 of Section 2 (`V2.tex`, lines 216–255)
 together with the posterior convexity consequence in Section 3 (`V2.tex`, line 317) of Zarrabian
-and Sadeghi (*Privacy-Utility Tradeoff Based on $\alpha$-lift*, `arXiv:2406.06990v1`):
+and Sadeghi (*Privacy-Utility Tradeoff Based on $\alpha$-lift*, `arXiv:2406.06990v2`):
 
 1. **Proposition 1 (`V2.tex`, lines 217–231, 317)**: realization of $\alpha$-lift as the
    $L^\alpha(P_S)$ norm `liftLpNorm` via `MeasureTheory.lpNorm`, convexity on `S → ℝ`, convexity

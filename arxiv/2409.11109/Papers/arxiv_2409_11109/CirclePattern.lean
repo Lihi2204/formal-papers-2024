@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iñaki Garay, Etera R. Livine, "Geometric
-   Formula for 2d Ising Zeros: Examples & Numerics", arXiv:2409.11109v2,
-   https://arxiv.org/abs/2409.11109v2, DOI: https://doi.org/10.1016/j.geomphys.2024.105406.
+   Formula for 2d Ising Zeros: Examples & Numerics", arXiv:2409.11109v4,
+   https://arxiv.org/abs/2409.11109v4, DOI: https://doi.org/10.1016/j.geomphys.2024.105406.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Geometry.Euclidean.Triangle
 This module develops the planar triangle half-angle tangent identities, discrete Regge action,
 polyhedral and dihedral-sign-indexed geometric Ising couplings, and planar circle-pattern
 inscribed-angle theorems for Iñaki Garay and Etera R. Livine, *Geometric Formula for 2d Ising
-Zeros: Examples & Numerics* (`arXiv:2409.11109v2`).
+Zeros: Examples & Numerics* (`arXiv:2409.11109v4`).
 
 For any non-collinear Euclidean triangle `ABC` in `ℝ³`, we prove the side-length formula for
 `tan (∠ B A C / 2)` and the elementary symmetric half-tangent identity
@@ -62,7 +62,7 @@ All results in this module hold under standard Lean axioms (`propext`, `Classica
 
 ## Source correspondence
 
-In `IsingCheck-arxiv-vf.tex` (`arXiv:2409.11109v2`):
+In `IsingCheck-arxiv-vf.tex` (`arXiv:2409.11109v4`):
 * Section I, equation (4) (`\label{eq_Ising_zeroes}`, lines 422–440):
   `Papers.arxiv_2409_11109.geometricCoupling`,
   `Papers.arxiv_2409_11109.edgeGeometricCoupling`,

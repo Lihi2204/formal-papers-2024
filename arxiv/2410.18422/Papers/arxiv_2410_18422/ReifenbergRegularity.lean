@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emily Casey, "Quantitative control on the
-   Carleson $\varepsilon$-function determines regularity", arXiv:2410.18422 (v1),
-   https://arxiv.org/abs/2410.18422v1. Original paper copyright (c) 2024 the author(s), licensed
+   Carleson $\varepsilon$-function determines regularity", arXiv:2410.18422 (v2),
+   https://arxiv.org/abs/2410.18422v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 
 Local rotated $C^{1,\gamma}$ graph criterion and Proposition 1 (David–Kenig–Toro,
 Proposition 9.1) from Section 1 of Emily Casey, *"Quantitative control on the Carleson
-$\varepsilon$-function determines regularity"*, `arXiv:2410.18422v1`: a 1-dimensional vanishing
+$\varepsilon$-function determines regularity"*, `arXiv:2410.18422v2`: a 1-dimensional vanishing
 Reifenberg-flat set $\Gamma \subseteq \mathbb{R}^2$ with Jones $\beta$-number decay
 $\beta(x, r) \le C_K r^\gamma$ ($0 < \gamma \le 1$) on compact subsets is a $C^{1,\gamma}$
 1-dimensional submanifold of $\mathbb{R}^2$.

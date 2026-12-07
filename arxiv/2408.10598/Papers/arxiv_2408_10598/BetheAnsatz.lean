@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Baradaran, L. M. Nieto, S. Zarrinkamar,
    "Dirac Equation with Space Contributions Embedded in a Quantum-Corrected Gravitational
-   Field", arXiv:2408.10598 (v1), https://arxiv.org/abs/2408.10598v1, DOI:
+   Field", arXiv:2408.10598 (v3), https://arxiv.org/abs/2408.10598v3, DOI:
    https://doi.org/10.1016/j.aop.2025.170033. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Bethe-Ansatz Gauge Reduction for the Quantum-Corrected Dirac Equation
 
 This module formalizes the first part of Section 3 of Baradaran, Nieto, and Zarrinkamar
-(`arXiv:2408.10598v1`, Ann. Phys. 478, 170033 (2025)): the substitution of the quantum-corrected
+(`arXiv:2408.10598v3`, Ann. Phys. 478, 170033 (2025)): the substitution of the quantum-corrected
 gravitational potential $z(r) = u/r + v/r^2 + w/r^3$ into the reduced radial Dirac ODE and the
 exponential gauge ansatz solving the resulting Riccati equation via `ODE.IsRiccatiSolOn`. The
 polynomial Bethe-ansatz reduction in $\mathbb{R}[X]$ is developed in `ZhangPolynomial.lean`.
@@ -47,7 +47,7 @@ polynomial Bethe-ansatz reduction in $\mathbb{R}[X]$ is developed in `ZhangPolyn
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.10598v1`):
+* `main.tex` (`arXiv:2408.10598v3`):
   - Section `\label{sect:BAEZhang}`: Eqs. `\label{eqDirac}` (3.2), `\label{lambdas}` (3.3),
     `\label{WavAns}` (3.4), `\label{parameters}` (3.5), `\label{sigma}` (3.6),
     `\label{eq332}` (3.7), and Eq. (3.8).

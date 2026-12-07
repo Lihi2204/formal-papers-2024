@@ -55,18 +55,20 @@ regularity tangents for efficient active learning"* (`arXiv:2411.15292v2`).
   `Papers.arxiv_2411_15292.paramScaledLissaStep`,
   `Papers.arxiv_2411_15292.scaledLissa_eq_paramScaledLissa`,
   `Papers.arxiv_2411_15292.sgdfCombinedStep_eq_neg_scaledLissa`,
+  `Papers.arxiv_2411_15292.sgdfCombinedStep_eq_neg_scaledLissa_of_stationary`,
   `Papers.arxiv_2411_15292.linearRegularizer_complexityGradient_eq`,
   `Papers.arxiv_2411_15292.hvp_as_regularityTangent`: LiSSA Horner polynomial expansion,
-  objective- and parameter-scaled LiSSA updates, equivalence with combined SGDF under
-  `θDot = -h`, and reduction of `H⁻¹ v` to a regularity tangent via `R(s, θ) = s * ⟪θ, v⟫`.
+  objective- and parameter-scaled LiSSA updates, dual-component equivalence with combined SGDF
+  under `θDot = -h` (and full pair preservation at stationary points), and reduction of `H⁻¹ v`
+  to a regularity tangent via `R(s, θ) = s * ⟪θ, v⟫`.
 
 ## Source correspondence
 
-* `rt-preprint.tex` Section 2.3 (`sec:gd`, lines 471–514): gradient descent, SGD with per-step or
+* `rt-preprint.tex` Section 2.3 (`sec:gd`, lines 517–565): gradient descent, SGD with per-step or
   intermittent regularization, and `L₂` parameter shrinkage.
-* `rt-preprint.tex` Section 3.5 (`sec:comp-infl`, lines 1329–1494): dual numbers, forward-mode AD,
+* `rt-preprint.tex` Section 3.5 (`sec:comp-infl`, lines 1507–1707): dual numbers, forward-mode AD,
   dual gradient descent, Hessian-vector products, SGDF updates, and `L₂` dual shrinkage.
-* `rt-preprint.tex` Section 3.6 (`sec:equiv-sgdf`, lines 1495–1617): Horner Neumann series for
+* `rt-preprint.tex` Section 3.6 (`sec:equiv-sgdf`, lines 1709–1833): Horner Neumann series for
   LiSSA, step-size scaled LiSSA, equivalence between SGDF and LiSSA, and linear-regularizer
   embedding of inverse-Hessian-vector products.
 -/
@@ -112,6 +114,10 @@ theorem dualNumber_eps_sq :
 noncomputable def dualForwardEval (f : ℝ → ℝ) (x xDot : ℝ) : DualNumber ℝ :=
   (f x, deriv f x * xDot)
 
+theorem dualForwardEval_def (f : ℝ → ℝ) (x xDot : ℝ) :
+    dualForwardEval f x xDot = (f x, deriv f x * xDot) := by
+  unfold dualForwardEval; rfl
+
 @[simp]
 theorem dualForwardEval_fst (f : ℝ → ℝ) (x xDot : ℝ) :
     (dualForwardEval f x xDot).fst = f x := by
@@ -142,6 +148,11 @@ variable {p : ℕ}
 def gdStep (gradF : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p))
     (η : ℝ) (θ : EuclideanSpace ℝ (Fin p)) : EuclideanSpace ℝ (Fin p) :=
   θ - η • gradF θ
+
+theorem gdStep_def (gradF : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p))
+    (η : ℝ) (θ : EuclideanSpace ℝ (Fin p)) :
+    gdStep gradF η θ = θ - η • gradF θ := by
+  unfold gdStep; rfl
 
 /-- Lift a primal parameter vector `θ` and tangent vector `θDot` in `EuclideanSpace ℝ (Fin p)`
 to a coordinatewise dual-number vector `Fin p → DualNumber ℝ`. -/
@@ -304,16 +315,30 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def sgdfDataStep (gradL : E) (H_L : E →L[ℝ] E) (η : ℝ) (θ θDot : E) : E × E :=
   (θ - η • gradL, θDot - η • (H_L θDot))
 
+theorem sgdfDataStep_def (gradL : E) (H_L : E →L[ℝ] E) (η : ℝ) (θ θDot : E) :
+    sgdfDataStep gradL H_L η θ θDot = (θ - η • gradL, θDot - η • (H_L θDot)) := by
+  unfold sgdfDataStep; rfl
+
 /-- SGDF intermittent regularizer update: `θ ↦ θ - η • gradR` and
 `θDot ↦ θDot - η • (ρ_R + H_R θDot)`. -/
 def sgdfRegStep (gradR ρ_R : E) (H_R : E →L[ℝ] E) (η : ℝ) (θ θDot : E) : E × E :=
   (θ - η • gradR, θDot - η • (ρ_R + H_R θDot))
+
+theorem sgdfRegStep_def (gradR ρ_R : E) (H_R : E →L[ℝ] E) (η : ℝ) (θ θDot : E) :
+    sgdfRegStep gradR ρ_R H_R η θ θDot = (θ - η • gradR, θDot - η • (ρ_R + H_R θDot)) := by
+  unfold sgdfRegStep; rfl
 
 /-- Combined per-iteration SGDF update incorporating both data loss and regularizer:
 `θ ↦ θ - η • (gradL + gradR)` and `θDot ↦ θDot - η • (ρ_R + (H_L + H_R) θDot)`. -/
 def sgdfCombinedStep (gradL gradR ρ_R : E) (H_L H_R : E →L[ℝ] E)
     (η : ℝ) (θ θDot : E) : E × E :=
   (θ - η • (gradL + gradR), θDot - η • (ρ_R + (H_L + H_R) θDot))
+
+theorem sgdfCombinedStep_def (gradL gradR ρ_R : E) (H_L H_R : E →L[ℝ] E)
+    (η : ℝ) (θ θDot : E) :
+    sgdfCombinedStep gradL gradR ρ_R H_L H_R η θ θDot =
+      (θ - η • (gradL + gradR), θDot - η • (ρ_R + (H_L + H_R) θDot)) := by
+  unfold sgdfCombinedStep; rfl
 
 /-- `sgdfCombinedStep` is a `sgdfRegStep` with combined gradient `gradL + gradR` and combined
 Hessian `H_L + H_R`. -/
@@ -348,6 +373,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def lissaHornerStep (v : E) (M : E →L[ℝ] E) (h : E) : E :=
   v + (ContinuousLinearMap.id ℝ E - M) h
 
+theorem lissaHornerStep_def (v : E) (M : E →L[ℝ] E) (h : E) :
+    lissaHornerStep v M h = v + (ContinuousLinearMap.id ℝ E - M) h := by
+  unfold lissaHornerStep; rfl
+
 /-- `T`-step Horner expansion of the deterministic LiSSA iteration `h ↦ v + (I - H) h`,
 yielding the truncated Neumann series `∑_{k=0}^{T-1} (I - H)^k v + (I - H)^T h₀`. -/
 theorem lissaHornerStep_iterate (v : E) (H : E →L[ℝ] E) (T : ℕ) (h₀ : E) :
@@ -374,6 +403,10 @@ theorem lissaHornerStep_iterate (v : E) (H : E →L[ℝ] E) (T : ℕ) (h₀ : E)
 def scaledLissaStep (η : ℝ) (v : E) (L_t : E →L[ℝ] E) (h : E) : E :=
   h + η • (v - L_t h)
 
+theorem scaledLissaStep_def (η : ℝ) (v : E) (L_t : E →L[ℝ] E) (h : E) :
+    scaledLissaStep η v L_t h = h + η • (v - L_t h) := by
+  unfold scaledLissaStep; rfl
+
 /-- Equivalence between the two forms of the objective-scaled LiSSA update:
 `h + η • (v - L_t h) = (η • v) + (I - η • L_t) h`. -/
 theorem scaledLissaStep_eq_lissaHornerStep (η : ℝ) (v : E) (L_t : E →L[ℝ] E) (h : E) :
@@ -385,6 +418,10 @@ theorem scaledLissaStep_eq_lissaHornerStep (η : ℝ) (v : E) (L_t : E →L[ℝ]
 /-- Parameter-scaled LiSSA update under `θ' = √η θ`, where `H' = η⁻¹ • L_t` and `v' = η⁻¹ • v`. -/
 noncomputable def paramScaledLissaStep (η : ℝ) (v : E) (L_t : E →L[ℝ] E) (h' : E) : E :=
   scaledLissaStep η (η⁻¹ • v) (η⁻¹ • L_t) h'
+
+theorem paramScaledLissaStep_def (η : ℝ) (v : E) (L_t : E →L[ℝ] E) (h' : E) :
+    paramScaledLissaStep η v L_t h' = scaledLissaStep η (η⁻¹ • v) (η⁻¹ • L_t) h' := by
+  unfold paramScaledLissaStep; rfl
 
 /-- For `η ≠ 0`, `paramScaledLissaStep η v L_t h'` cancels the `η` and `η⁻¹` scaling factors and
 reduces to `lissaHornerStep v L_t h'`. -/
@@ -418,18 +455,27 @@ theorem sqrt_inv_sq_smul {η : ℝ} (hη : 0 < η) (L_t : E →L[ℝ] E) :
     rw [inv_pow, Real.sq_sqrt hη.le]
   rw [hsq]
 
-/-- Main equivalence between combined SGDF and scaled LiSSA: at a stationary point
-`gradL + gradR = 0`, under the identification `θDot = -h`, the primal parameter vector is
-preserved and the dual SGDF update equals the negated scaled LiSSA update
+/-- Main equivalence between combined SGDF and scaled LiSSA (`rt-preprint.tex`, lines 1770–1800):
+for arbitrary sample gradients `gradL` and regularizer gradients `gradR`, under the identification
+`θDot = -h`, the dual component of `sgdfCombinedStep` equals the negated scaled LiSSA update
 `-(scaledLissaStep η ρ_R (H_L + H_R) h)`. -/
 theorem sgdfCombinedStep_eq_neg_scaledLissa (gradL gradR ρ_R : E) (H_L H_R : E →L[ℝ] E)
-    (η : ℝ) (θ h : E) (hstat : gradL + gradR = 0) :
+    (η : ℝ) (θ h : E) :
+    (sgdfCombinedStep gradL gradR ρ_R H_L H_R η θ (-h)).2 =
+      -(scaledLissaStep η ρ_R (H_L + H_R) h) := by
+  simp only [sgdfCombinedStep, scaledLissaStep, map_neg, smul_add, smul_sub]
+  module
+
+/-- Stationary-point specialization of `sgdfCombinedStep_eq_neg_scaledLissa`
+(`rt-preprint.tex`, lines 1631–1635 and 1792–1800): when `gradL + gradR = 0`, the primal
+parameter vector `θ` is preserved and the dual component updates by
+`-(scaledLissaStep η ρ_R (H_L + H_R) h)`. -/
+theorem sgdfCombinedStep_eq_neg_scaledLissa_of_stationary (gradL gradR ρ_R : E)
+    (H_L H_R : E →L[ℝ] E) (η : ℝ) (θ h : E) (hstat : gradL + gradR = 0) :
     sgdfCombinedStep gradL gradR ρ_R H_L H_R η θ (-h) =
-      (θ, -(scaledLissaStep η ρ_R (H_L + H_R) h)) := by
-  ext
-  · simp [sgdfCombinedStep, hstat]
-  · simp only [sgdfCombinedStep, scaledLissaStep, map_neg, smul_add, smul_sub]
-    module
+      (θ, -(scaledLissaStep η ρ_R (H_L + H_R) h)) :=
+  Prod.ext (by simp [sgdfCombinedStep, hstat])
+    (sgdfCombinedStep_eq_neg_scaledLissa gradL gradR ρ_R H_L H_R η θ h)
 
 end LiSSASteps
 
@@ -441,6 +487,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 product `H⁻¹ v` as a regularity tangent at `s = 0`. -/
 def linearRegularizer (v : E) (s : ℝ) (θ : E) : ℝ :=
   s * ⟪θ, v⟫_ℝ
+
+theorem linearRegularizer_def (v : E) (s : ℝ) (θ : E) :
+    linearRegularizer v s θ = s * ⟪θ, v⟫_ℝ := by
+  unfold linearRegularizer; rfl
 
 @[simp]
 theorem linearRegularizer_zero (v : E) (θ : E) :

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Berkholz, Dietrich Kuske,
    Christian Schwarz, "Boolean basis, formula size, and number of modal operators",
-   arXiv:2408.11651, https://arxiv.org/abs/2408.11651v2, DOI:
+   arXiv:2408.11651, https://arxiv.org/abs/2408.11651v4, DOI:
    https://doi.org/10.46298/lmcs-21(3:10)2025. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -36,7 +36,7 @@ Pelletier–Martin synthesis of `deMorganBasis` and `extDeMorganBasis` in comple
   `hasRepresentations_extDeMorganBasis_of_isComplete`
 
 ## Source correspondence
-* `final.tex` (`arXiv:2408.11651v2`): Example 2.1 (`\label{ex:a}`,
+* `final.tex` (`arXiv:2408.11651v4`): Example 2.1 (`\label{ex:a}`,
   383–394), Definition 3.4 (`\label{def:representation}`, 659–671), Example 3.5
   (`\label{E:representations}`, 673–697), Proposition 3.11
   (`\label{thm:mon-iff-reduce-to-ems@prop}`, 1192–1284), Theorem 3.12
@@ -44,7 +44,7 @@ Pelletier–Martin synthesis of `deMorganBasis` and `extDeMorganBasis` in comple
   (`\label{P-generate-negation}`, 1391–1672).
 
 ## Formalization Notes
-* In Proposition 3.11(1) (`final.tex`, lines 1220–1221, `arXiv:2408.11651v2`), the displayed
+* In Proposition 3.11(1) (`final.tex`, lines 1220–1221, `arXiv:2408.11651v4`), the displayed
   rewrite `(α ∧ β) ∨ (¬(α ∧ β) ∧ (p_k ↔ (α ∧ ¬β)))` evaluates to `true` rather than `false` when
   `α = ⊥`, `β = ⊥`, and `I(p_k) = false` (`not_equiv_paper_boole_shannon_display`); replacing
   `¬(α ∧ β)` by `α ∨ β` yields an equivalent single-occurrence formula

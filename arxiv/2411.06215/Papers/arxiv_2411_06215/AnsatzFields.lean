@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Peter Grindrod and Ka Man Yim, "Dynamical Systems On Generalised Klein Bottles",
-   arXiv:2411.06215 (v1), https://arxiv.org/abs/2411.06215. Original paper copyright (c) 2024
+   arXiv:2411.06215 (v2), https://arxiv.org/abs/2411.06215. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -50,25 +50,25 @@ deck-equivariant lifts on $\mathbb{R}^{k_1} \times \mathbb{R}^{k_2}$.
 ## Source correspondence
 
 * Scalar symmetry condition, separable scalar ansatz, slice at $y = 0$, non-negativity, and smooth
-  descent (`\label{eq:general_symmetry_f}`, `\label{ANZ}`, `\label{anz}`, lines 311–364):
+  descent (Eqs. (17), (18), Section 3.2, lines 311–364):
   `diagDescendScalar`, `contMDiff_diagDescendScalar_iff`, `scalarAnsatzLift`,
   `scalarAnsatzLift_deck_invariant`, `scalarAnsatzLift_zero_snd`, `scalarAnsatzLift_nonneg`,
   `scalarAnsatz`, `contMDiff_scalarAnsatz`, `canonicalScalarAnsatz`,
   `contMDiff_canonicalScalarAnsatz`.
-* Real scalar Fourier modes on the standard Klein bottle (`\label{fig:fourier_modes_scalar}`,
+* Real scalar Fourier modes on the standard Klein bottle (Figure 2,
   lines 369–385): `stdKleinScalarModeEven`, `stdKleinScalarModeEven_coord_eq`,
   `stdKleinScalarModeEven_deck_invariant`, `stdKleinScalarEven`, `contMDiff_stdKleinScalarEven`,
   `stdKleinScalarModeOdd`, `stdKleinScalarModeOdd_coord_step`, `stdKleinScalarModeOdd_coord_eq`,
   `stdKleinScalarModeOdd_deck_invariant`, `stdKleinScalarOdd`, `contMDiff_stdKleinScalarOdd`.
 * Lifted vector field equivariance, separable vector ansatz, tangent-bundle pushforward/pullback,
-  linear combinations, and smooth winding flows (`\label{oma1}`, `\label{oma2}`,
-  `\label{eq:vector_symmetry}`, lines 394–435, 531, 698–704): `diagDescendVectorField`,
+  linear combinations, and smooth winding flows (Eqs. (21)–(22), (43),
+  lines 394–435, 531, 698–704): `diagDescendVectorField`,
   `mpullback_diagDescendVectorField`, `contMDiff_diagDescendVectorField_iff`, `vectorAnsatzX`,
   `vectorAnsatzY`, `vectorAnsatzLift`, `vectorAnsatzX_deck_equivariant`,
   `vectorAnsatzY_deck_invariant`, `vectorAnsatz`, `mpullback_vectorAnsatz`,
   `contMDiff_vectorAnsatz`, `canonicalVectorAnsatz`, `contMDiff_sum_smul_canonicalVectorAnsatz`,
   `canonicalUnitVectorAnsatz`, `canonicalUnitVectorAnsatz_ne_zero`.
-* Concrete Fourier vector field on $\mathbb{K}(1, 1, (1))$ (`\label{fig:vector_fourier}`,
+* Concrete Fourier vector field on $\mathbb{K}(1, 1, (1))$ (Figure 5,
   lines 465–470): `fig5PrintedU`, `fig5PrintedV`, `fig5PrintedU_equivariant`,
   `fig5PrintedV_invariant`, `fig5PrintedV_eq_add_scalarModes`, `fig5VectorFieldLift`,
   `fig5VectorField`, `mpullback_fig5VectorField`, `contMDiff_fig5VectorField`,
@@ -337,8 +337,8 @@ theorem scalarAnsatz_def (B : Matrix (Fin k₁) (Fin k₂) (ZMod 2))
     (T₁ T₂ : Fin k₁ → EuclideanSpace ℝ (Fin k₂) → ℝ) (hT : IsSwitchingPair B T₁ T₂)
     (f : Fin k₁ → ℝ → ℝ) (hf : ∀ i, Function.Periodic (f i) 1) :
     scalarAnsatz B T₁ T₂ hT f hf =
-      diagDescendScalar B (scalarAnsatzLift T₁ T₂ f) (scalarAnsatzLift_deck_invariant hT hf) := by
-  rfl
+      diagDescendScalar B (scalarAnsatzLift T₁ T₂ f) (scalarAnsatzLift_deck_invariant hT hf) :=
+  by rfl
 @[simp, grind =] theorem scalarAnsatz_diagQuotientMk (B : Matrix (Fin k₁) (Fin k₂) (ZMod 2))
     (T₁ T₂ : Fin k₁ → EuclideanSpace ℝ (Fin k₂) → ℝ) (hT : IsSwitchingPair B T₁ T₂)
     (f : Fin k₁ → ℝ → ℝ) (hf : ∀ i, Function.Periodic (f i) 1)

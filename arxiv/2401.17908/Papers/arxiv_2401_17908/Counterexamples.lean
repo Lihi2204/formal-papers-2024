@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Naudts, "Duality of quantum
-   geometries", arXiv:2401.17908 (v1), https://arxiv.org/abs/2401.17908. Original paper
+   geometries", arXiv:2401.17908 (v3), https://arxiv.org/abs/2401.17908. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 This module constructs compiling counterexamples on genuine canonical Hilbert-space and
 von Neumann algebra carriers (`EuclideanSpace ℂ (Fin 2)` and `GnsHilbert 2` with
 `leftMatrixVonNeumann 2`) documenting statement discrepancies in Jan Naudts, *Duality of quantum
-geometries* (`arXiv:2401.17908v1`). All results are proved under standard Lean axioms.
+geometries* (`arXiv:2401.17908v3`). All results are proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ geometries* (`arXiv:2401.17908v1`). All results are proved under standard Lean a
 ## Source correspondence
 
 Counterexamples to compiled claims in `alpha_arxiv_v3.tex`
-(`arXiv:2401.17908v1`):
+(`arXiv:2401.17908v3`):
 - `sect:tanop`: cyclicity vs. non-degeneracy (`erratum_cyclic_not_nondegenerate`).
 - `qvp:nabla_exp`, `geo:prop:vp`, and `geo:geoeq`: vector-potential evolution and metric-raised
   geodesic equation (`erratum_prop14_2b_geodesic_vectorPotential`,

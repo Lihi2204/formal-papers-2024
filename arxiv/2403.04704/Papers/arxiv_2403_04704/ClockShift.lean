@@ -28,8 +28,8 @@ This module defines the $d$-dimensional Weyl–Heisenberg clock and shift operat
 `ZMod d`, the uniform superposition $\ket{+}_{|\iota|}$, the orthogonal complement
 $\ket{0^\perp}_{d^2}$, the explicit rotation unitary $F_\alpha$ mapping $\ket{0}_{d^2}$ to
 $\sqrt{1-\alpha^2}\ket{0}_{d^2} + \alpha\ket{0^\perp}_{d^2}$, the operator-embedding notation
-$\ket{v} \otimes \mathbbm{1}$ (`ketTensorId`), and proves Lemma S1 (`\label{lem:T}`,
-`main.tex:804-811`) of `arXiv:2403.04704`.
+$\ket{v} \otimes \mathbbm{1}$ (`ketTensorId`), and proves Lemma S1 (`main.tex:804-811`) of
+`arXiv:2403.04704`.
 
 ## Main definitions
 

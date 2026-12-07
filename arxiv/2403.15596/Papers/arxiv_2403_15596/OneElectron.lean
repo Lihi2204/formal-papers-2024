@@ -37,7 +37,7 @@ import Mathlib.Tactic.FinCases
 This module formalizes Appendix C.3–C.4 (`\label{sect:rhsqprop}`, `\label{sect:appgen}`,
 lines 1149–1186, 1278–1374) of `mainREVISED.tex` (Harish S. Bhat,
 Hardeep Bassi, Karnamohit Ranka, and Christine M. Isborn, *Incorporating Memory into Propagation of
-1-Electron Reduced Density Matrices*, `arXiv:2403.15596v2`), proved under standard Lean axioms.
+1-Electron Reduced Density Matrices*, `arXiv:2403.15596v4`), proved under standard Lean axioms.
 
 Building on `Papers.arxiv_2403_15596.OneElectronBase`, we prove:
 
@@ -75,7 +75,7 @@ Building on `Papers.arxiv_2403_15596.OneElectronBase`, we prove:
 
 ## Formalization notes
 
-1. In `arXiv:2403.15596v2`, Appendix C, lines 1248–1257 (`eqn:bplus`, `eqn:baction`) claim that
+1. In `arXiv:2403.15596v4`, Appendix C, lines 1248–1257 (`eqn:bplus`, `eqn:baction`) claim that
    `\widetilde{\mathscr{B}} \mathrm{vec}(W \otimes I + I \otimes W) =`
    `\mathrm{vec}(4 W + 4 I)`
    for any `2 × 2` matrix `W`, and lines 1363–1370 (`eqn:newBBplus`) claim

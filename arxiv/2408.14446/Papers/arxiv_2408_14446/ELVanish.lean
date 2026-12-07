@@ -43,7 +43,7 @@ vanishing identities in Section 3.4 (`6v_perm4.tex:590-670`) of Gorin–Kenyon (
 
 ## Source correspondence
 
-Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v1`):
+Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v2`):
 * `\label{Lemma_product_bound}` (`6v_perm4.tex:605-608`): `lemma_product_bound`,
   `lemma_weighted_product_bound`.
 * `\label{Lemma_EL_vanish}`, `\label{eq_EL_integral_form}` (`6v_perm4.tex:652-657`):

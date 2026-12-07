@@ -10,8 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2402_15479.Defs
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.Set.Defs
 
+import Papers.arxiv_2402_15479.Defs
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!

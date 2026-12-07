@@ -31,19 +31,19 @@ This module formalizes Chapter 3, Theorems 3.4–3.6 of Vivek Kaushik, *Cyclicit
 Ornstein-Uhlenbeck Process* (`arXiv:2409.12102v1`), working directly on `ouExplicitProcess` under
 standard Lean axioms:
 
-1. **Theorem 3.4 (`\label{thm: OU Process Statistics}`, eqs. (3.14)–(3.15))**: proves that the
+1. **Theorem 3.4 (eqs. (3.14)–(3.15))**: proves that the
    Ornstein–Uhlenbeck process has zero mean (`ouMean_eq_zero`), computes the stochastic-convolution
    autocovariance via Itô cross-orthogonality and isometry (`ouStochPart_covariance_eq`), derives
    the full autocovariance formula (`ouAutocov_formula`), and identifies second moments with
    autocovariances (`ouSecondMoment_eq_ouAutocov`).
-2. **Theorem 3.5 (`\label{thm: OU Process Stationary}`, eq. (3.16) and remark)**: under
+2. **Theorem 3.5 (eq. (3.16) and remark)**: under
    `(-B).IsHurwitzStable` and `X₀ ~ ouStationaryLaw B Σ`, proves the lag-only autocovariance
    formulas (`ouAutocov_add_right`, `ouAutocov_add_left`), constant covariance matrix `V_x(t) = S`
    (`ouAutocov_self_eq`, `ouSecondMoment_self_eq`), weak shift-invariance
    (`ouAutocov_shift_invariant`), asymptotic covariance decay (`ouAutocov_tendsto_zero`),
    marginal Gaussian stationarity `x(t) ~ N(0, S)` (`hasLaw_ouExplicitProcess_eval`), and strict
    finite-dimensional stationarity (`ouExplicitProcess_strictlyStationary`).
-3. **Theorem 3.6 (`\label{thm: OU Process Ergodicity}`)**: establishes coordinatewise measurability
+3. **Theorem 3.6**: establishes coordinatewise measurability
    (`measurable_ouExplicitProcess_eval`) and almost-sure path continuity
    (`ae_continuous_ouExplicitProcess`), instantiates the path-space strong-mixing, shift-ergodicity,
    and Birkhoff empirical second-moment SLLN (`ouExplicitProcess_birkhoff_outer`,

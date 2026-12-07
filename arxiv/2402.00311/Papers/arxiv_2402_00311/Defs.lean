@@ -52,8 +52,8 @@ Unless prefixed by a root namespace, declarations live in namespace `Papers.arxi
 ## Source correspondence
 
 - `Algm_Conv.tex`: linear mapping $\mathcal{A}, \mathcal{A}^T$,
-  primal SDP `\label{prob:primal_sdp}`, nonsmooth reformulation `\label{prob:primal_sdp_nonsmooth}`,
-  and Algorithm 1 `\label{algm:pdhg_sdp}`.
+  primal SDP Eq. (1) (lines 11–18), nonsmooth reformulation Eq. (2) (lines 20–23),
+  and Algorithm 1 (lines 67–80).
 - `Experiments.tex` (lines 52–56): PDHG primal and dual stopping residuals $p^{k+1}, d^{k+1}$.
 
 ## Formalization Notes
@@ -61,7 +61,7 @@ Unless prefixed by a root namespace, declarations live in namespace `Papers.arxi
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped InnerProductSpace Matrix
@@ -87,13 +87,13 @@ noncomputable def sdpForwardOp (A : Fin m → Matrix.SymmFrobenius (Fin n)) :
 /-- Definitional formula for `sdpForwardOp`. -/
 theorem sdpForwardOp_def (A : Fin m → Matrix.SymmFrobenius (Fin n))
     (X : Matrix.SymmFrobenius (Fin n)) :
-    sdpForwardOp A X = WithLp.toLp 2 (fun i ↦ inner ℝ (A i) X) := rfl
+    sdpForwardOp A X = WithLp.toLp 2 (fun i ↦ inner ℝ (A i) X) := by rfl
 
 /-- Coordinatewise evaluation of `sdpForwardOp`. -/
 @[simp, grind =]
 theorem sdpForwardOp_apply (A : Fin m → Matrix.SymmFrobenius (Fin n))
     (X : Matrix.SymmFrobenius (Fin n)) (i : Fin m) :
-    (sdpForwardOp A X).ofLp i = inner ℝ (A i) X := rfl
+    (sdpForwardOp A X).ofLp i = inner ℝ (A i) X := by rfl
 
 /-- Entrywise Frobenius trace formula for `(sdpForwardOp A X).ofLp i`. -/
 theorem sdpForwardOp_toMatrix_apply (A : Fin m → Matrix.SymmFrobenius (Fin n))
@@ -115,13 +115,13 @@ noncomputable def sdpAdjointOp (A : Fin m → Matrix.SymmFrobenius (Fin n)) :
 /-- Definitional formula for `sdpAdjointOp`. -/
 theorem sdpAdjointOp_def (A : Fin m → Matrix.SymmFrobenius (Fin n))
     (y : EuclideanSpace ℝ (Fin m)) :
-    sdpAdjointOp A y = ∑ i : Fin m, y.ofLp i • A i := rfl
+    sdpAdjointOp A y = ∑ i : Fin m, y.ofLp i • A i := by rfl
 
 /-- Evaluation formula for `sdpAdjointOp`. -/
 @[simp, grind =]
 theorem sdpAdjointOp_apply (A : Fin m → Matrix.SymmFrobenius (Fin n))
     (y : EuclideanSpace ℝ (Fin m)) :
-    sdpAdjointOp A y = ∑ i : Fin m, y.ofLp i • A i := rfl
+    sdpAdjointOp A y = ∑ i : Fin m, y.ofLp i • A i := by rfl
 
 /-- Matrix-level expansion of `(sdpAdjointOp A y).toMatrix`. -/
 theorem toMatrix_sdpAdjointOp (A : Fin m → Matrix.SymmFrobenius (Fin n))
@@ -161,12 +161,12 @@ noncomputable def sdpGramMatrix (A : Fin m → Matrix.SymmFrobenius (Fin n)) :
 
 /-- Definitional formula for `sdpGramMatrix`. -/
 theorem sdpGramMatrix_def (A : Fin m → Matrix.SymmFrobenius (Fin n)) :
-    sdpGramMatrix A = Matrix.of fun i j ↦ inner ℝ (A i) (A j) := rfl
+    sdpGramMatrix A = Matrix.of fun i j ↦ inner ℝ (A i) (A j) := by rfl
 
 /-- Entry `(i, j)` of `sdpGramMatrix A`. -/
 @[simp, grind =]
 theorem sdpGramMatrix_apply (A : Fin m → Matrix.SymmFrobenius (Fin n)) (i j : Fin m) :
-    sdpGramMatrix A i j = inner ℝ (A i) (A j) := rfl
+    sdpGramMatrix A i j = inner ℝ (A i) (A j) := by rfl
 
 /-- `sdpGramMatrix A` is symmetric. -/
 theorem isSymm_sdpGramMatrix (A : Fin m → Matrix.SymmFrobenius (Fin n)) :
@@ -210,13 +210,13 @@ noncomputable def sdpSelfAdjointGram (A : Fin m → Matrix.SymmFrobenius (Fin n)
 
 /-- Definitional formula for `sdpSelfAdjointGram`. -/
 theorem sdpSelfAdjointGram_def (A : Fin m → Matrix.SymmFrobenius (Fin n)) :
-    sdpSelfAdjointGram A = (sdpAdjointOp A).comp (sdpForwardOp A) := rfl
+    sdpSelfAdjointGram A = (sdpAdjointOp A).comp (sdpForwardOp A) := by rfl
 
 /-- Evaluation formula for `sdpSelfAdjointGram`. -/
 @[simp, grind =]
 theorem sdpSelfAdjointGram_apply (A : Fin m → Matrix.SymmFrobenius (Fin n))
     (X : Matrix.SymmFrobenius (Fin n)) :
-    sdpSelfAdjointGram A X = sdpAdjointOp A (sdpForwardOp A X) := rfl
+    sdpSelfAdjointGram A X = sdpAdjointOp A (sdpForwardOp A X) := by rfl
 
 /-- `sdpSelfAdjointGram A` is symmetric on `Matrix.SymmFrobenius (Fin n)`. -/
 theorem isSymmetric_sdpSelfAdjointGram (A : Fin m → Matrix.SymmFrobenius (Fin n)) :
@@ -233,7 +233,7 @@ noncomputable def sdpOpNormSq (A : Fin m → Matrix.SymmFrobenius (Fin n)) : ℝ
 
 /-- Definitional formula for `sdpOpNormSq`. -/
 theorem sdpOpNormSq_def (A : Fin m → Matrix.SymmFrobenius (Fin n)) :
-    sdpOpNormSq A = ‖sdpForwardOp A‖ ^ 2 := rfl
+    sdpOpNormSq A = ‖sdpForwardOp A‖ ^ 2 := by rfl
 
 /-- `sdpOpNormSq A` is always nonnegative. -/
 theorem sdpOpNormSq_nonneg (A : Fin m → Matrix.SymmFrobenius (Fin n)) : 0 ≤ sdpOpNormSq A :=
@@ -426,7 +426,7 @@ noncomputable def sdpObj (C X : Matrix.SymmFrobenius (Fin n)) : ℝ :=
   inner ℝ C X
 
 /-- Definitional formula for `sdpObj`. -/
-theorem sdpObj_def (C X : Matrix.SymmFrobenius (Fin n)) : sdpObj C X = inner ℝ C X := rfl
+theorem sdpObj_def (C X : Matrix.SymmFrobenius (Fin n)) : sdpObj C X = inner ℝ C X := by rfl
 
 /-- Equality with `Matrix.sdpPrimalObj` on underlying matrices. -/
 theorem sdpObj_eq_sdpPrimalObj (C X : Matrix.SymmFrobenius (Fin n)) :
@@ -441,13 +441,13 @@ def sdpAffineSet (A : Fin m → Matrix.SymmFrobenius (Fin n))
 /-- Definitional formula for `sdpAffineSet`. -/
 theorem sdpAffineSet_def (A : Fin m → Matrix.SymmFrobenius (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) :
-    sdpAffineSet A b = {X | sdpForwardOp A X = b} := rfl
+    sdpAffineSet A b = {X | sdpForwardOp A X = b} := by rfl
 
 /-- Membership characterization for `sdpAffineSet`. -/
 @[simp, grind =]
 theorem mem_sdpAffineSet_iff {A : Fin m → Matrix.SymmFrobenius (Fin n)}
     {b : EuclideanSpace ℝ (Fin m)} {X : Matrix.SymmFrobenius (Fin n)} :
-    X ∈ sdpAffineSet A b ↔ sdpForwardOp A X = b := Iff.rfl
+    X ∈ sdpAffineSet A b ↔ sdpForwardOp A X = b := by rfl
 
 /-- `sdpAffineSet A b` is convex. -/
 theorem convex_sdpAffineSet (A : Fin m → Matrix.SymmFrobenius (Fin n))
@@ -469,13 +469,13 @@ def sdpPrimalSet (A : Fin m → Matrix.SymmFrobenius (Fin n))
 /-- Definitional formula for `sdpPrimalSet`. -/
 theorem sdpPrimalSet_def (A : Fin m → Matrix.SymmFrobenius (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) :
-    sdpPrimalSet A b = {X | X ∈ ProperCone.psdCone (Fin n) ∧ sdpForwardOp A X = b} := rfl
+    sdpPrimalSet A b = {X | X ∈ ProperCone.psdCone (Fin n) ∧ sdpForwardOp A X = b} := by rfl
 
 /-- Membership characterization for `sdpPrimalSet`. -/
 @[simp, grind =]
 theorem mem_sdpPrimalSet_iff {A : Fin m → Matrix.SymmFrobenius (Fin n)}
     {b : EuclideanSpace ℝ (Fin m)} {X : Matrix.SymmFrobenius (Fin n)} :
-    X ∈ sdpPrimalSet A b ↔ X ∈ ProperCone.psdCone (Fin n) ∧ sdpForwardOp A X = b := Iff.rfl
+    X ∈ sdpPrimalSet A b ↔ X ∈ ProperCone.psdCone (Fin n) ∧ sdpForwardOp A X = b := by rfl
 
 /-- Bridge to `Matrix.IsSdpPrimalFeasible` on underlying matrices. -/
 theorem mem_sdpPrimalSet_iff_isSdpPrimalFeasible {A : Fin m → Matrix.SymmFrobenius (Fin n)}
@@ -491,7 +491,7 @@ theorem mem_sdpPrimalSet_iff_isSdpPrimalFeasible {A : Fin m → Matrix.SymmFrobe
 `sdpAffineSet A b`. -/
 theorem sdpPrimalSet_eq_inter (A : Fin m → Matrix.SymmFrobenius (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) :
-    sdpPrimalSet A b = (ProperCone.psdCone (Fin n) : Set _) ∩ sdpAffineSet A b := rfl
+    sdpPrimalSet A b = (ProperCone.psdCone (Fin n) : Set _) ∩ sdpAffineSet A b := by rfl
 
 /-- `sdpPrimalSet A b` is convex. -/
 theorem convex_sdpPrimalSet (A : Fin m → Matrix.SymmFrobenius (Fin n))
@@ -541,8 +541,8 @@ theorem sdpNonsmoothObj_eq_top_of_notMem {A : Fin m → Matrix.SymmFrobenius (Fi
       EReal.add_top_of_ne_bot (EReal.coe_ne_bot _),
       EReal.top_add_of_ne_bot (indicatorEReal_ne_bot' _ _)]
 
-/-- Equivalence of global minimizers between the constrained SDP `\eqref{prob:primal_sdp}` and
-its nonsmooth reformulation `\eqref{prob:primal_sdp_nonsmooth}`. -/
+/-- Equivalence of global minimizers between the constrained SDP Eq. (1) (`Algm_Conv.tex`,
+lines 11–18) and its nonsmooth reformulation Eq. (2) (`Algm_Conv.tex`, lines 20–23). -/
 theorem isMinOn_sdpObj_iff_isMinOn_sdpNonsmoothObj
     {A : Fin m → Matrix.SymmFrobenius (Fin n)} {b : EuclideanSpace ℝ (Fin m)}
     {C X : Matrix.SymmFrobenius (Fin n)} (hX : X ∈ sdpPrimalSet A b) :
@@ -559,7 +559,7 @@ theorem isMinOn_sdpObj_iff_isMinOn_sdpNonsmoothObj
     rwa [sdpNonsmoothObj_eq_of_mem hX, sdpNonsmoothObj_eq_of_mem hY, EReal.coe_le_coe_iff] at hle
 
 /-- KKT optimality predicate for a primal-dual pair `(X, y)` of the standard-form SDP
-`\eqref{prob:primal_sdp}`:
+Eq. (1) (`Algm_Conv.tex`, lines 11–18):
 1. `X ∈ ProperCone.psdCone (Fin n)` and `sdpForwardOp A X = b` (primal feasibility);
 2. `C + sdpAdjointOp A y ∈ ProperCone.psdCone (Fin n)` (dual feasibility);
 3. `inner ℝ (C + sdpAdjointOp A y) X = 0` (complementary slackness). -/
@@ -577,7 +577,7 @@ theorem isSdpKktPair_def (A : Fin m → Matrix.SymmFrobenius (Fin n))
     IsSdpKktPair A b C X y =
       (X ∈ ProperCone.psdCone (Fin n) ∧ sdpForwardOp A X = b ∧
         C + sdpAdjointOp A y ∈ ProperCone.psdCone (Fin n) ∧
-        inner ℝ (C + sdpAdjointOp A y) X = 0) := rfl
+        inner ℝ (C + sdpAdjointOp A y) X = 0) := by rfl
 
 /-- Characterization of `IsSdpKktPair`. -/
 @[simp, grind =]
@@ -587,7 +587,7 @@ theorem isSdpKktPair_iff {A : Fin m → Matrix.SymmFrobenius (Fin n)}
     IsSdpKktPair A b C X y ↔
       X ∈ ProperCone.psdCone (Fin n) ∧ sdpForwardOp A X = b ∧
         C + sdpAdjointOp A y ∈ ProperCone.psdCone (Fin n) ∧
-        inner ℝ (C + sdpAdjointOp A y) X = 0 := Iff.rfl
+        inner ℝ (C + sdpAdjointOp A y) X = 0 := by rfl
 
 /-- A KKT pair `(X, y)` yields dual feasibility `Matrix.IsSdpDualFeasible` of `y.ofLp` for cost
 `-C.toMatrix`. -/
@@ -677,7 +677,7 @@ theorem isSdpSubdiffKkt_def (A : Fin m → Matrix.SymmFrobenius (Fin n))
             (TauCeti.subdifferential (innerₗ (Matrix.SymmFrobenius (Fin n)))
               (fun Z ↦ MonotoneOperator.indicatorEReal ({b} : Set (EuclideanSpace ℝ (Fin m)))
                 (sdpForwardOp A Z))))
-          C X) := rfl
+          C X) := by rfl
 
 private lemma indicatorEReal_comp_sdpForwardOp (A : Fin m → Matrix.SymmFrobenius (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) :
@@ -787,7 +787,7 @@ theorem pdhgStep_def (A : Fin m → Matrix.SymmFrobenius (Fin n))
     (α β θ : ℝ) (X : Matrix.SymmFrobenius (Fin n)) (y : EuclideanSpace ℝ (Fin m)) :
     pdhgStep A b C α β θ X y =
       let XNext := (ProperCone.psdCone (Fin n)).proj (X - α • (sdpAdjointOp A y + C))
-      (XNext, y + β • (sdpForwardOp A (XNext + θ • (XNext - X)) - b)) := rfl
+      (XNext, y + β • (sdpForwardOp A (XNext + θ • (XNext - X)) - b)) := by rfl
 
 /-- First component of `pdhgStep`. -/
 @[simp, grind =]
@@ -795,7 +795,7 @@ theorem pdhgStep_fst (A : Fin m → Matrix.SymmFrobenius (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) (C : Matrix.SymmFrobenius (Fin n))
     (α β θ : ℝ) (X : Matrix.SymmFrobenius (Fin n)) (y : EuclideanSpace ℝ (Fin m)) :
     (pdhgStep A b C α β θ X y).1 =
-      (ProperCone.psdCone (Fin n)).proj (X - α • (sdpAdjointOp A y + C)) := rfl
+      (ProperCone.psdCone (Fin n)).proj (X - α • (sdpAdjointOp A y + C)) := by rfl
 
 /-- Second component of `pdhgStep`. -/
 @[simp, grind =]
@@ -804,7 +804,7 @@ theorem pdhgStep_snd (A : Fin m → Matrix.SymmFrobenius (Fin n))
     (α β θ : ℝ) (X : Matrix.SymmFrobenius (Fin n)) (y : EuclideanSpace ℝ (Fin m)) :
     (pdhgStep A b C α β θ X y).2 =
       y + β • (sdpForwardOp A ((pdhgStep A b C α β θ X y).1 +
-        θ • ((pdhgStep A b C α β θ X y).1 - X)) - b) := rfl
+        θ • ((pdhgStep A b C α β θ X y).1 - X)) - b) := by rfl
 
 /-- Sequence of Generic Adaptive PDHG (Algorithm 1) iterates starting from `(X₀, y₀)` with
 schedules `α, β, θ : ℕ → ℝ`. -/
@@ -822,7 +822,7 @@ noncomputable def pdhgSeq (A : Fin m → Matrix.SymmFrobenius (Fin n))
 theorem pdhgSeq_zero (A : Fin m → Matrix.SymmFrobenius (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) (C : Matrix.SymmFrobenius (Fin n))
     (α β θ : ℕ → ℝ) (X₀ : Matrix.SymmFrobenius (Fin n)) (y₀ : EuclideanSpace ℝ (Fin m)) :
-    pdhgSeq A b C α β θ X₀ y₀ 0 = (X₀, y₀) := rfl
+    pdhgSeq A b C α β θ X₀ y₀ 0 = (X₀, y₀) := by rfl
 
 /-- Recursive step of `pdhgSeq`. -/
 @[simp, grind =]
@@ -832,7 +832,7 @@ theorem pdhgSeq_succ (A : Fin m → Matrix.SymmFrobenius (Fin n))
     (k : ℕ) :
     pdhgSeq A b C α β θ X₀ y₀ (k + 1) =
       pdhgStep A b C (α k) (β k) (θ k)
-        (pdhgSeq A b C α β θ X₀ y₀ k).1 (pdhgSeq A b C α β θ X₀ y₀ k).2 := rfl
+        (pdhgSeq A b C α β θ X₀ y₀ k).1 (pdhgSeq A b C α β θ X₀ y₀ k).2 := by rfl
 
 /-- Primal PDHG residual $p^{k+1} = \alpha_k^{-1}(X^k - X^{k+1}) - \mathcal{A}^T(y^k - y^{k+1})$
 from Section 2.2 (Algorithms 2–3) and Section 3.1. -/
@@ -845,7 +845,7 @@ noncomputable def pdhgPrimalResidual (A : Fin m → Matrix.SymmFrobenius (Fin n)
 theorem pdhgPrimalResidual_def (A : Fin m → Matrix.SymmFrobenius (Fin n)) (α : ℝ)
     (XCurr XNext : Matrix.SymmFrobenius (Fin n)) (yCurr yNext : EuclideanSpace ℝ (Fin m)) :
     pdhgPrimalResidual A α XCurr XNext yCurr yNext =
-      α⁻¹ • (XCurr - XNext) - sdpAdjointOp A (yCurr - yNext) := rfl
+      α⁻¹ • (XCurr - XNext) - sdpAdjointOp A (yCurr - yNext) := by rfl
 
 /-- Dual PDHG residual $d^{k+1} = \beta_k^{-1}(y^k - y^{k+1}) - \mathcal{A}(X^k - X^{k+1})$
 from Section 2.2 (Algorithm 2) and Section 3.1. -/
@@ -858,7 +858,7 @@ noncomputable def pdhgDualResidual (A : Fin m → Matrix.SymmFrobenius (Fin n)) 
 theorem pdhgDualResidual_def (A : Fin m → Matrix.SymmFrobenius (Fin n)) (β : ℝ)
     (XCurr XNext : Matrix.SymmFrobenius (Fin n)) (yCurr yNext : EuclideanSpace ℝ (Fin m)) :
     pdhgDualResidual A β XCurr XNext yCurr yNext =
-      β⁻¹ • (yCurr - yNext) - sdpForwardOp A (XCurr - XNext) := rfl
+      β⁻¹ • (yCurr - yNext) - sdpForwardOp A (XCurr - XNext) := by rfl
 
 /-- Primal residual inclusion (Section 3.1): whenever `0 < α` and
 `XNext = (ProperCone.psdCone (Fin n)).proj (XCurr - α • (sdpAdjointOp A yCurr + C))`, the

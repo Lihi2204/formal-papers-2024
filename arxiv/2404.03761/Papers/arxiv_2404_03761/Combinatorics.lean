@@ -69,19 +69,19 @@ anchored-set corollaries.
 ## Source correspondence
 
 * `adcock-smooth-high-dim-arXiv.tex` (`arXiv:2404.03761v1`):
-  - Intrinsic Legendre weights `\label{u-def}`–`\label{intrinsic-weights}`.
-  - Best $s$-term sequence approximation error `\label{best_s_term}`.
-  - Lower sets, anchored sets, and hyperbolic cross `\label{HCI-def}` (Section 6.3).
+  - Intrinsic Legendre weights Eqs. (4.5)–(4.6).
+  - Best $s$-term sequence approximation error Eq. (4.13).
+  - Lower sets, anchored sets, and hyperbolic cross Eq. (6.12) (Section 6.3).
   - Weighted cardinality and weighted $\ell^p_{\bm{u}}$ space (Section 6.4).
-  - Hyperbolic cross cardinality bound `\label{Lambda-size}` and order bound
-    `\label{mLambda-bound}` (Section 7.2).
+  - Hyperbolic cross cardinality bound Eq. (8.5) and order bound
+    Eq. (8.6) (Section 8.3).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_03761
 
@@ -89,7 +89,7 @@ section MultiIndex
 
 /-- The $\ell^1$ degree norm $|\nu|_1 = \sum_i \nu_i$ of a multi-index $\nu : \mathbb{N} \to_0
 \mathbb{N}$. -/
-def multiIndexL1Norm (ν : ℕ →₀ ℕ) : ℕ :=
+@[expose] def multiIndexL1Norm (ν : ℕ →₀ ℕ) : ℕ :=
   ν.sum fun _ k ↦ k
 
 /-- Unfolding formula for `multiIndexL1Norm`. -/
@@ -128,7 +128,7 @@ theorem apply_le_multiIndexL1Norm (ν : ℕ →₀ ℕ) (i : ℕ) : ν i ≤ mul
 
 /-- The product $\prod_{i \in \mathrm{supp}(\nu)} (\nu_i + 1)$, equal to the cardinality of the
 order ideal $\{ \mu : \mu \le \nu \}$. -/
-def multiIndexProd (ν : ℕ →₀ ℕ) : ℕ :=
+@[expose] def multiIndexProd (ν : ℕ →₀ ℕ) : ℕ :=
   ∏ i ∈ ν.support, (ν i + 1)
 
 /-- Unfolding formula for `multiIndexProd`. -/
@@ -207,7 +207,7 @@ theorem card_Iic_eq_multiIndexProd (ν : ℕ →₀ ℕ) :
   rw [Nat.card_Iic]
 
 /-- Intrinsic Legendre weight $u_\nu = \prod_{i \in \mathrm{supp}(\nu)} \sqrt{2 \nu_i + 1}$. -/
-noncomputable def legendreWeight (ν : ℕ →₀ ℕ) : ℝ :=
+@[expose] noncomputable def legendreWeight (ν : ℕ →₀ ℕ) : ℝ :=
   ∏ i ∈ ν.support, Real.sqrt (2 * (ν i : ℝ) + 1)
 
 /-- Unfolding formula for `legendreWeight`. -/
@@ -315,7 +315,7 @@ theorem weightedCard_single_range_eq_sq (s : ℕ) :
 
 /-- Predicate asserting that a Banach-valued sequence `c : ι → V` lies in the weighted
 $\ell^p_{\bm{u}}(\iota; V)$ space, i.e., $\sum_i u_i^{2 - p} \|c_i\|^p < \infty$. -/
-def InWeightedLp {ι V : Type*} [NormedAddCommGroup V]
+@[expose] def InWeightedLp {ι V : Type*} [NormedAddCommGroup V]
     (p : ℝ) (u : ι → ℝ) (c : ι → V) : Prop :=
   Summable fun i ↦ (u i) ^ (2 - p) * ‖c i‖ ^ p
 
@@ -339,7 +339,7 @@ theorem inWeightedLp_two_iff {ι V : Type*} [NormedAddCommGroup V]
 
 /-- Weighted $\ell^p_{\bm{u}}(\iota; V)$ quasi-norm
 $\| \bm{c} \|_{p, \bm{u}; V} = (\sum_i u_i^{2 - p} \|c_i\|^p)^{1/p}$. -/
-noncomputable def weightedLpNorm {ι V : Type*} [NormedAddCommGroup V]
+@[expose] noncomputable def weightedLpNorm {ι V : Type*} [NormedAddCommGroup V]
     (p : ℝ) (u : ι → ℝ) (c : ι → V) : ℝ :=
   (∑' i, (u i) ^ (2 - p) * ‖c i‖ ^ p) ^ (1 / p)
 
@@ -445,7 +445,7 @@ theorem inWeightedLp_ite_zero {ι V : Type*} [NormedAddCommGroup V] [DecidableEq
 
 /-- Best $s$-term approximation error $\sigma_s(\bm{c})_{p; V}$ in the $\ell^p(\iota; V)$
 quasi-norm. -/
-noncomputable def bestSTermError {ι V : Type*} [NormedAddCommGroup V]
+@[expose] noncomputable def bestSTermError {ι V : Type*} [NormedAddCommGroup V]
     (s : ℕ) (p : ℝ) (c : ι → V) : ℝ :=
   sInf {r : ℝ | ∃ z : ι → V, (Function.support z).Finite ∧ (Function.support z).ncard ≤ s ∧
     r = (∑' i, ‖c i - z i‖ ^ p) ^ (1 / p)}
@@ -524,7 +524,7 @@ theorem zero_mem_of_isLowerSet {S : Set (ℕ →₀ ℕ)} (hS : IsLowerSet S)
 
 /-- A set $S \subseteq \mathbb{N} \to_0 \mathbb{N}$ is *anchored* if it is lower and
 $\bm{e}_j \in S \implies \bm{e}_i \in S$ for all $i \le j$. -/
-def IsAnchoredSet (S : Set (ℕ →₀ ℕ)) : Prop :=
+@[expose] def IsAnchoredSet (S : Set (ℕ →₀ ℕ)) : Prop :=
   IsLowerSet S ∧ ∀ j : ℕ, Finsupp.single j 1 ∈ S → ∀ i ≤ j, Finsupp.single i 1 ∈ S
 
 /-- Unfolding equivalence for `IsAnchoredSet`. -/
@@ -759,7 +759,7 @@ theorem support_subset_range_pred_of_isAnchoredSet {S : Finset (ℕ →₀ ℕ)}
 /-- The $(s - 1)$-dimensional hyperbolic cross index set
 $\Lambda^{\mathsf{HCI}}_s = \{ \nu : \prod_{k < s - 1} (\nu_k + 1) \le s,$ and $\nu_k = 0$ for
 all $k \ge s - 1 \}$. -/
-noncomputable def hyperbolicCross (s : ℕ) : Finset (ℕ →₀ ℕ) :=
+@[expose] noncomputable def hyperbolicCross (s : ℕ) : Finset (ℕ →₀ ℕ) :=
   by
     classical
     exact ((Finset.range (s - 1)).finsupp fun _ ↦ Finset.range s).filter

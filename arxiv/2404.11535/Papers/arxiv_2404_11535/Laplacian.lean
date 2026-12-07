@@ -1,19 +1,9 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, Lejla
-   Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535,
-   https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, and Lejla
-Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v1),
+Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v2),
 https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
@@ -47,15 +37,15 @@ $(q + 1)$-regular trees $T_{q+1}$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2404.11535v1`):
-- Section 2 (`\label{ref our setup}`): $\Delta_G$ (`\label{eq. lapl operator}`),
+Corresponds to `main.tex` (`arXiv:2404.11535v2`):
+- Section 2 (`main.tex:333–424`): $\Delta_G$ (Eq. (4), `main.tex:359`),
   $\mathcal{D}(\Delta_G)$, boundedness on $L^2(\theta)$, and heat kernel initial condition
-  (`\label{eq. initial cond}`).
-- Section 4 (`\label{sec:The-parametrix-construction}`): $L_G = \Delta_G + \partial_t$.
-- Section 5 (`\label{sec. Dirac delta param}`): $\mathbb{Z}$ and $T_{q+1}$ examples.
+  (Eq. (6), `main.tex:406`).
+- Section 4 (`main.tex:571–737`): $L_G = \Delta_G + \partial_t$.
+- Section 5 (`main.tex:742–961`): $\mathbb{Z}$ and $T_{q+1}$ examples.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal Topology Filter
 
@@ -78,10 +68,10 @@ noncomputable def graphWeightLaplacian (w : V → V → ℝ) (θ : V → ℝ) (f
   (θ x)⁻¹ • ∑' y : V, w x y • (f x - f y)
 
 lemma graphWeightLaplacian_def (w : V → V → ℝ) (θ : V → ℝ) (f : V → E) (x : V) :
-    graphWeightLaplacian w θ f x = (θ x)⁻¹ • ∑' y : V, w x y • (f x - f y) := rfl
+    graphWeightLaplacian w θ f x = (θ x)⁻¹ • ∑' y : V, w x y • (f x - f y) := by rfl
 
 lemma graphWeightLaplacian_real (w : V → V → ℝ) (θ : V → ℝ) (f : V → ℝ) (x : V) :
-    graphWeightLaplacian w θ f x = (θ x)⁻¹ * ∑' y : V, w x y * (f x - f y) := rfl
+    graphWeightLaplacian w θ f x = (θ x)⁻¹ * ∑' y : V, w x y * (f x - f y) := by rfl
 
 lemma graphWeightLaplacian_real_eq_inv_mul_formalLaplacian
     (w : V → V → ℝ) (θ : V → ℝ) (f : V → ℝ) (x : V) :
@@ -197,7 +187,7 @@ def InLaplacianL2Domain (w : V → V → ℝ) (θ : V → ℝ) (f : V → E) : P
   InLpTheta θ 2 f ∧ InLpTheta θ 2 (graphWeightLaplacian w θ f)
 
 lemma inLaplacianL2Domain_def (w : V → V → ℝ) (θ : V → ℝ) (f : V → E) :
-    InLaplacianL2Domain w θ f = (InLpTheta θ 2 f ∧ InLpTheta θ 2 (graphWeightLaplacian w θ f)) :=
+    InLaplacianL2Domain w θ f = (InLpTheta θ 2 f ∧ InLpTheta θ 2 (graphWeightLaplacian w θ f)) := by
   rfl
 
 @[simp, grind =]
@@ -448,14 +438,14 @@ noncomputable def heatOp {V : Type*} (w : V → V → ℝ) (θ : V → ℝ)
 lemma heatOp_def {V : Type*} (w : V → V → ℝ) (θ : V → ℝ)
     (u : V → V → ℝ → ℝ) (x y : V) (t : ℝ) :
     heatOp w θ u x y t =
-      graphWeightLaplacian w θ (fun z ↦ u z y t) x + deriv (fun s ↦ u x y s) t := rfl
+      graphWeightLaplacian w θ (fun z ↦ u z y t) x + deriv (fun s ↦ u x y s) t := by rfl
 
 /-- A kernel $H_G : V \to V \to \mathbb{R} \to \mathbb{R}$ is a heat kernel on $(V, w, \theta)$ if
 it is continuous on $[0, \infty)$ in $t$, differentiable on $(0, \infty)$ solving
 $(\Delta_{G,x} + \partial_t) H_G(x, y; t) = 0$, satisfies the initial condition
 $H_G(x, y; 0) = \lim_{t \to 0^+} H_G(x, y; t) = \theta(x)^{-1} \delta_{x=y}$, and is uniformly
 bounded on $V \times V \times [0, T]$ for every $T > 0$. -/
-def IsHeatKernel {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (H_G : V → V → ℝ → ℝ) : Prop :=
+@[expose] def IsHeatKernel {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (H_G : V → V → ℝ → ℝ) : Prop :=
   (∀ x y : V, ContinuousOn (fun t ↦ H_G x y t) (Set.Ici 0)) ∧
   (∀ x y : V, ∀ t : ℝ, 0 < t → DifferentiableAt ℝ (fun s ↦ H_G x y s) t) ∧
   (∀ x y : V, ∀ t : ℝ, 0 < t → heatOp w θ H_G x y t = 0) ∧
@@ -472,7 +462,7 @@ lemma isHeatKernel_def {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (H_G :
       (∀ x y : V, H_G x y 0 = by classical exact if x = y then (θ x)⁻¹ else 0) ∧
       (∀ x y : V, Filter.Tendsto (fun t ↦ H_G x y t) (nhdsWithin 0 (Set.Ioi 0))
         (nhds (by classical exact if x = y then (θ x)⁻¹ else 0))) ∧
-      (∀ T : ℝ, 0 < T → ∃ B : ℝ, ∀ x y : V, ∀ t ∈ Set.Icc (0 : ℝ) T, |H_G x y t| ≤ B)) := rfl
+      (∀ T : ℝ, 0 < T → ∃ B : ℝ, ∀ x y : V, ∀ t ∈ Set.Icc (0 : ℝ) T, |H_G x y t| ≤ B)) := by rfl
 
 end HeatOperatorAndKernel
 

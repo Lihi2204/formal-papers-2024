@@ -1,5 +1,7 @@
 # Modulating Function-Based Fast Convergent Observer for the Coupled Tanks System
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Bahia Hadj Ali, Ania Adil, and Fazia Bedouhene**, *"Modulating function-based fast convergent observer for the Coupled Tanks system"* (`arXiv:2412.18471v1`, 2024), in `namespace Papers.arxiv_2412_18471`.
 
 ## Formalization Notes

@@ -17,23 +17,23 @@ import Mathlib.Topology.Compactness.Compact
 /-!
 # Compactness and Maximal-Element Criteria for Lower Spaces
 
-This module formalizes the compactness results of Section 2 (`\label{lfc}`, `\label{csb}`,
-`\label{ciqc}`, `\label{upper-bound}`, `\label{cqc}`) of Amartya Goswami, *Lower spaces of
+This module formalizes the compactness results of Section 2 (Lemma 0.6, Proposition 0.7,
+Corollary 0.8, Lemma 0.9, Proposition 0.10) of Amartya Goswami, *Lower spaces of
 multiplicative lattices* (`arXiv:2407.04665v1`):
 
-- **Lemma `\label{lfc}` (`MulLattice.LowerSpace.hull_eq_empty_iff_eq_top_iff`)**: under
+- **Lemma 0.6 (`MulLattice.LowerSpace.hull_eq_empty_iff_eq_top_iff`)**: under
   `IsMaxBounded L` and `⊤ ∉ S` (so `S ⊆ properSet L`), `hull S x = ∅ ↔ x = ⊤` holds for all
   `x : L` if and only if `maximalSet L ⊆ S` (along with the counterexample `S = univ` on
   `Set (Fin 1)` when `⊤ ∈ S`).
-- **Proposition `\label{csb}` (`MulLattice.LowerSpace.compactSpace_of_maximalSet_subset`)**:
+- **Proposition 0.7 (`MulLattice.LowerSpace.compactSpace_of_maximalSet_subset`)**:
   using Alexander's subbasis theorem (`compactSpace_generateFrom`), if `IsCompactElement (⊤ : L)`,
   `IsMaxBounded L`, and `maximalSet L ⊆ S`, then `LowerSpace L S` is compact.
-- **Corollary `\label{ciqc}`**: compactness of `primeSet L`, `maximalSet L`, `irredSet L`,
+- **Corollary 0.8**: compactness of `primeSet L`, `maximalSet L`, `irredSet L`,
   `stronglyIrredSet L`, `completeIrredSet L`, `radSet L`, and `primarySet L` under
   `IsCompactElement (⊤ : L)`.
-- **Lemma `\label{upper-bound}` (`MulLattice.exists_specializes_upperBound_of_compactSpace`)**:
+- **Lemma 0.9 (`MulLattice.exists_specializes_upperBound_of_compactSpace`)**:
   every nonempty chain in the specialization order on a compact space admits an upper bound.
-- **Proposition `\label{cqc}` (`MulLattice.LowerSpace.compactSpace_iff_max`)**: characterization
+- **Proposition 0.10 (`MulLattice.LowerSpace.compactSpace_iff_max`)**: characterization
   of compactness of `LowerSpace L S` via boundedness by maximal elements of `S` and compactness
   of the maximal subspace.
 
@@ -55,14 +55,14 @@ multiplicative lattices* (`arXiv:2407.04665v1`):
 ## Source correspondence
 
 - `arXiv:2407.04665v1`, Section 2:
-  - Lemma `\label{lfc}`: `hull_eq_empty_iff_eq_top_iff`, `not_lfc_of_top_mem`
-  - Proposition `\label{csb}`: `compactSpace_of_maximalSet_subset`
-  - Corollary `\label{ciqc}`: `compactSpace_primeSet` through `compactSpace_primarySet`
-  - Lemma `\label{upper-bound}`: `exists_specializes_upperBound_of_compactSpace`
-  - Proposition `\label{cqc}`: `compactSpace_iff_max`
+  - Lemma 0.6: `hull_eq_empty_iff_eq_top_iff`, `not_lfc_of_top_mem`
+  - Proposition 0.7: `compactSpace_of_maximalSet_subset`
+  - Corollary 0.8: `compactSpace_primeSet` through `compactSpace_primarySet`
+  - Lemma 0.9: `exists_specializes_upperBound_of_compactSpace`
+  - Proposition 0.10: `compactSpace_iff_max`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_04665
 
@@ -72,7 +72,7 @@ namespace MulLattice
 
 section SpecializationUpperBound
 
-/-- Lemma `\label{upper-bound}`: in any compact topological space, every nonempty chain in the
+/-- Lemma 0.9: in any compact topological space, every nonempty chain in the
 specialization order (`x ⤳ y`, i.e. `y ∈ closure {x}`) admits an upper bound. -/
 theorem exists_specializes_upperBound_of_compactSpace {X : Type*} [TopologicalSpace X]
     [CompactSpace X] {K : Set X} (hKne : K.Nonempty)
@@ -130,7 +130,7 @@ theorem maximalSet_subset_completeIrredSet : maximalSet L ⊆ completeIrredSet L
   have hsInf : sInf S = ⊤ := sInf_eq_top.mpr htop
   exact hm.1 (hmS.trans hsInf)
 
-/-- Lemma `\label{lfc}`: assuming `IsMaxBounded L` and `⊤ ∉ S` (i.e. `S ⊆ properSet L`), the
+/-- Lemma 0.6: assuming `IsMaxBounded L` and `⊤ ∉ S` (i.e. `S ⊆ properSet L`), the
 equivalence `(∀ x : L, hull S x = ∅ ↔ x = ⊤)` holds if and only if `maximalSet L ⊆ S`. -/
 theorem hull_eq_empty_iff_eq_top_iff {S : Set L} (hmax : IsMaxBounded L) (htop : ⊤ ∉ S) :
     (∀ x : L, hull S x = ∅ ↔ x = ⊤) ↔ maximalSet L ⊆ S := by
@@ -157,22 +157,29 @@ theorem hull_eq_empty_iff_eq_top_iff {S : Set L} (hmax : IsMaxBounded L) (htop :
       simp only [mem_hull_iff, mem_empty_iff_false, iff_false]
       exact fun hle ↦ htop ((top_unique hle) ▸ hs)
 
-/-- If `⊤ ∈ S` (e.g. `S = univ` on `Set (Fin 1)`), `hull S ⊤` is nonempty so Lemma `\label{lfc}`
+/-- If `⊤ ∈ S` (e.g. `S = univ` on `Set (Fin 1)`), `hull S ⊤` is nonempty so Lemma 0.6
 requires `⊤ ∉ S`. -/
 theorem not_lfc_of_top_mem :
-    ∃ (L : Type) (_ : CompleteLattice L) (S : Set L),
-      IsMaxBounded L ∧ maximalSet L ⊆ S ∧ ¬ (∀ x : L, hull S x = ∅ ↔ x = ⊤) := by
-  refine ⟨Set (Fin 1), inferInstance, univ, ?_, subset_univ _, ?_⟩
-  · intro x hx
-    by_cases hx0 : (0 : Fin 1) ∈ x
-    · exact absurd (eq_top_iff.mpr fun a _ ↦ by fin_cases a; exact hx0) hx
-    · have hbot : x = ⊥ := eq_bot_iff.mpr fun a ha ↦ by fin_cases a; exact absurd ha hx0
-      refine ⟨⊥, ⟨fun h ↦ ?_, fun n _ hnt ↦ ?_⟩, hbot.le⟩
-      · have : (0 : Fin 1) ∈ (⊥ : Set (Fin 1)) := h.symm ▸ mem_univ 0
-        simp at this
-      · refine (eq_bot_iff.mpr fun a ha ↦ ?_).symm
-        fin_cases a
-        exact absurd (eq_top_iff.mpr fun b _ ↦ by fin_cases b; exact ha) hnt
+    ∃ (L : Type) (_ : CompleteLattice L) (_ : CommMonoid L) (_ : IsQuantale L)
+      (_ : MultiplicativeLattice.IsIntegral L) (S : Set L),
+      Nontrivial L ∧ IsCompactlyGenerated L ∧ IsCompactElement (⊤ : L) ∧
+        IsMaxBounded L ∧ maximalSet L ⊆ S ∧ ¬ (∀ x : L, hull S x = ∅ ↔ x = ⊤) := by
+  let _ : CommMonoid (Set (Fin 1)) := setCommMonoid (Fin 1)
+  have hquant : IsQuantale (Set (Fin 1)) := isQuantale_set (Fin 1)
+  have hint : MultiplicativeLattice.IsIntegral (Set (Fin 1)) := isIntegral_set (Fin 1)
+  have hnt : Nontrivial (Set (Fin 1)) :=
+    ⟨⟨∅, univ, fun h ↦ by
+      have : (0 : Fin 1) ∈ (∅ : Set (Fin 1)) := h.symm ▸ mem_univ 0
+      simp at this⟩⟩
+  have htop : IsCompactElement (⊤ : Set (Fin 1)) := by
+    rw [isCompactElement_iff_exists_le_sSup_of_le_sSup]
+    intro s hs
+    refine ⟨s.toFinite.toFinset, fun _ hx ↦ s.toFinite.mem_toFinset.mp (Finset.mem_coe.mp hx), ?_⟩
+    rw [Finset.sup_id_eq_sSup, s.toFinite.coe_toFinset]
+    exact hs
+  refine ⟨Set (Fin 1), inferInstance, setCommMonoid (Fin 1), hquant, hint, univ,
+    hnt, inferInstance, htop, ?_, subset_univ _, ?_⟩
+  · exact isMaxBounded_of_isCompactElement_top htop
   · intro h
     have hempty : hull (univ : Set (Set (Fin 1))) ⊤ = ∅ := (h ⊤).mpr rfl
     have hmem : (⟨WithLower.toLower ⊤, mem_univ _⟩ : LowerSpace (Set (Fin 1)) univ) ∈
@@ -182,7 +189,7 @@ theorem not_lfc_of_top_mem :
     rw [hempty] at hmem
     exact hmem
 
-/-- Proposition `\label{csb}`: if `⊤` is compact in `L`, `L` satisfies `IsMaxBounded L`, and
+/-- Proposition 0.7: if `⊤` is compact in `L`, `L` satisfies `IsMaxBounded L`, and
 `maximalSet L ⊆ S`, then `LowerSpace L S` is compact. -/
 theorem compactSpace_of_maximalSet_subset {S : Set L}
     (hcompTop : IsCompactElement (⊤ : L)) (hmax : IsMaxBounded L) (hsub : maximalSet L ⊆ S) :
@@ -233,25 +240,25 @@ section CorollaryCompact
 variable {L : Type*} [CompleteLattice L] [CommMonoid L] [IsQuantale L]
   [MultiplicativeLattice.IsIntegral L]
 
-/-- Corollary `\label{ciqc}`(1): `LowerSpace L (primeSet L)` is compact when `⊤` is compact. -/
+/-- Corollary 0.8(1): `LowerSpace L (primeSet L)` is compact when `⊤` is compact. -/
 theorem compactSpace_primeSet (htop : IsCompactElement (⊤ : L)) :
     CompactSpace (LowerSpace L (primeSet L)) :=
   compactSpace_of_maximalSet_subset htop (isMaxBounded_of_isCompactElement_top htop)
     maximalSet_subset_primeSet
 
 omit [CommMonoid L] [IsQuantale L] [MultiplicativeLattice.IsIntegral L] in
-/-- Corollary `\label{ciqc}`(2): `LowerSpace L (maximalSet L)` is compact when `⊤` is compact. -/
+/-- Corollary 0.8(2): `LowerSpace L (maximalSet L)` is compact when `⊤` is compact. -/
 theorem compactSpace_maximalSet (htop : IsCompactElement (⊤ : L)) :
     CompactSpace (LowerSpace L (maximalSet L)) :=
   compactSpace_of_maximalSet_subset htop (isMaxBounded_of_isCompactElement_top htop) Subset.rfl
 
-/-- Corollary `\label{ciqc}`(3): `LowerSpace L (irredSet L)` is compact when `⊤` is compact. -/
+/-- Corollary 0.8(3): `LowerSpace L (irredSet L)` is compact when `⊤` is compact. -/
 theorem compactSpace_irredSet (htop : IsCompactElement (⊤ : L)) :
     CompactSpace (LowerSpace L (irredSet L)) :=
   compactSpace_of_maximalSet_subset htop (isMaxBounded_of_isCompactElement_top htop)
     maximalSet_subset_irredSet
 
-/-- Corollary `\label{ciqc}`(4): `LowerSpace L (stronglyIrredSet L)` is compact when `⊤` is
+/-- Corollary 0.8(4): `LowerSpace L (stronglyIrredSet L)` is compact when `⊤` is
 compact. -/
 theorem compactSpace_stronglyIrredSet (htop : IsCompactElement (⊤ : L)) :
     CompactSpace (LowerSpace L (stronglyIrredSet L)) :=
@@ -259,20 +266,20 @@ theorem compactSpace_stronglyIrredSet (htop : IsCompactElement (⊤ : L)) :
     maximalSet_subset_stronglyIrredSet
 
 omit [CommMonoid L] [IsQuantale L] [MultiplicativeLattice.IsIntegral L] in
-/-- Corollary `\label{ciqc}`(5): `LowerSpace L (completeIrredSet L)` is compact when `⊤` is
+/-- Corollary 0.8(5): `LowerSpace L (completeIrredSet L)` is compact when `⊤` is
 compact. -/
 theorem compactSpace_completeIrredSet (htop : IsCompactElement (⊤ : L)) :
     CompactSpace (LowerSpace L (completeIrredSet L)) :=
   compactSpace_of_maximalSet_subset htop (isMaxBounded_of_isCompactElement_top htop)
     maximalSet_subset_completeIrredSet
 
-/-- Corollary `\label{ciqc}`(6): `LowerSpace L (radSet L)` is compact when `⊤` is compact. -/
+/-- Corollary 0.8(6): `LowerSpace L (radSet L)` is compact when `⊤` is compact. -/
 theorem compactSpace_radSet (htop : IsCompactElement (⊤ : L)) :
     CompactSpace (LowerSpace L (radSet L)) :=
   compactSpace_of_maximalSet_subset htop (isMaxBounded_of_isCompactElement_top htop)
     maximalSet_subset_radSet
 
-/-- Corollary `\label{ciqc}`(7): `LowerSpace L (primarySet L)` is compact when `⊤` is compact. -/
+/-- Corollary 0.8(7): `LowerSpace L (primarySet L)` is compact when `⊤` is compact. -/
 theorem compactSpace_primarySet (htop : IsCompactElement (⊤ : L)) :
     CompactSpace (LowerSpace L (primarySet L)) :=
   compactSpace_of_maximalSet_subset htop (isMaxBounded_of_isCompactElement_top htop)
@@ -347,7 +354,7 @@ private lemma exists_le_maximal_of_compactSpace_subtype {P : Type*} [CompleteLat
   obtain ⟨m, hxm, hmC, hmax⟩ := hzorn
   exact ⟨m, hmC.1, fun y hyS hmy ↦ le_antisymm (hmax ⟨hyS, hmC.2.trans hmy⟩ hmy) hmy, hmC.2⟩
 
-/-- Proposition `\label{cqc}`: for any multiplicative lattice `L` (in fact any complete lattice)
+/-- Proposition 0.10: for any multiplicative lattice `L` (in fact any complete lattice)
 and class `S : Set L`, `LowerSpace L S` is compact if and only if every `x ∈ S` lies below some
 maximal element of `S` and the subspace of maximal elements of `S` is compact. -/
 theorem compactSpace_iff_max (S : Set L) :

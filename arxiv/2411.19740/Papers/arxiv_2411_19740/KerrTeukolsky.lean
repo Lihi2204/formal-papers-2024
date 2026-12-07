@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marica Minucci, Rodrigo Panosso Macedo,
    "The Confluent Heun functions in Black Hole Perturbation Theory: a spacetime interpretation",
-   arXiv:2411.19740 (v1), https://arxiv.org/abs/2411.19740v1, DOI:
+   arXiv:2411.19740 (v3), https://arxiv.org/abs/2411.19740v3, DOI:
    https://doi.org/10.1007/s10714-025-03364-7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.Tactic.LinearCombination
 # Teukolsky Equation in Boyer–Lindquist Coordinates and Generic Confluent Heun Form
 
 This module formalizes Section 3.2 (through `eq:coeff_C`, `L517–L586`) of Minucci and Panosso
-Macedo (2024, `arXiv:2411.19740v1`), connecting the Boyer–Lindquist Teukolsky PDE and its radial
+Macedo (2024, `arXiv:2411.19740v3`), connecting the Boyer–Lindquist Teukolsky PDE and its radial
 ODE (`teukolskyRadialOp`) to the generic confluent Heun equation (`GenericCheCoeffs`).
 Characteristic exponents, Table 1, and Table 2 live in `TeukolskyTables.lean`.
 

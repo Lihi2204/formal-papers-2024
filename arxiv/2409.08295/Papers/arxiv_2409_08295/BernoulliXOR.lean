@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakub Kořenek, Pavel Sanda, Jaroslav
    Hlinka, "Higher order definition of causality by optimally conditioned transfer entropy",
-   arXiv:2409.08295 (v1), https://arxiv.org/abs/2409.08295v1, DOI:
+   arXiv:2409.08295 (v2), https://arxiv.org/abs/2409.08295v2, DOI:
    https://doi.org/10.1103/PhysRevE.111.L042302. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 Formalization of the binary exclusive-OR (`XOR`), $k$-ary parity (`m`-source modulo-2 sum), and
 asymmetric Bernoulli `XOR` benchmark calculations from Kořenek, Sanda, and Hlinka, *Higher order
-definition of causality by optimally conditioned transfer entropy* (`arXiv:2409.08295v1`,
+definition of causality by optimally conditioned transfer entropy* (`arXiv:2409.08295v2`,
 `Phys. Rev. E` 111, L042302, 2025).
 
 ## Main declarations

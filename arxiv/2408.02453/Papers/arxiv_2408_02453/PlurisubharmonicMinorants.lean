@@ -57,7 +57,7 @@ the literal un-absoluted typography in the source paper's statement for $p \ge 4
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2408.02453v1`, Section 3, lines 220–284):
+In `main.tex` (`arXiv:2408.02453v3`, Section 3, lines 220–284):
 
 * `\label{lemma31}` (lines 228–229): `rieszMinorantSmall`.
 * `\label{lemma32}` (lines 237–244): `kalajAngularProfile`, `rieszMinorantLarge`.

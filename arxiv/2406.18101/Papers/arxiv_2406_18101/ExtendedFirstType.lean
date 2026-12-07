@@ -25,15 +25,15 @@ import Mathlib.Tactic.Ring
 /-!
 # First-Type Extended Cauchy Recurrences and D\Delta^2 pKP System (Section 2.2)
 
-Formalization of Proposition 2.2 (`\eqref{2dpKP-t+}`, `\eqref{2pKP+11}`) and the first-type
-extended D\Delta^2 pKP / potential D\Delta^2 KP systems (`\eqref{2pKP+SCS1}`, `\eqref{2pKP=1}`)
+Formalization of Proposition 2.2 (Eq. (2.15), Eq. (2.16)) and the first-type
+extended D\Delta^2 pKP / potential D\Delta^2 KP systems (Eq. (2.17), Eq. (2.18))
 from Section 2.2 of `arXiv:2406.18101v1`:
 
-1. **Proposition 2.2 (`\eqref{2dpKP-t+}`, `\eqref{2pKP+11}`)**: Continuous `x`-derivatives of the
+1. **Proposition 2.2 (Eq. (2.15), Eq. (2.16))**: Continuous `x`-derivatives of the
    Cauchy matrix `M`, auxiliary vectors `u^{(i)}`, `w^{(j)}`, and scalar entries `S^{(i,j)}`
    under `r_x = K r + C(x) r`, `s_x^T = s^T L + s^T C(x)` with `C(x) K = K C(x)` and
    `C(x) L = L C(x)`.
-2. **First-type extended D\Delta^2 pKP system (`\eqref{2pKP+SCS1}`, `\eqref{2pKP=1}`)**:
+2. **First-type extended D\Delta^2 pKP system (Eq. (2.17), Eq. (2.18))**:
    Coupled differential-difference equations for `u = S^{(0,0)}` (and potential `u_{\mathrm{pot}}
    = u - p n - q m`) with squared-eigenfunction source fields
    `\psi_a = \sqrt{2 c_a(x)} [u^{(0)}]_a`, `\phi_a = \sqrt{2 c_a(x)} [w^{(0)}]_a` when
@@ -49,10 +49,10 @@ from Section 2.2 of `arXiv:2406.18101v1`:
 
 ## Source correspondence
 
-Corresponds to Section 2.2 (`\eqref{2dpKP-t+}`–`\eqref{2pKP=1}`) of `arXiv:2406.18101v1`.
+Corresponds to Section 2.2 (Eq. (2.15)–Eq. (2.18)) of `arXiv:2406.18101v1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_18101
 
@@ -131,7 +131,7 @@ private theorem diagonal_dotProduct_two_smul {N : ℕ} (c : Fin N → ℂ) (w u 
 
 end Ext1Helpers
 
-/-! ### 2. Proposition 2.2 (`\eqref{2dpKP-t+}`, `\eqref{2pKP+11}`) -/
+/-! ### 2. Proposition 2.2 (Eq. (2.15), Eq. (2.16)) -/
 
 section Proposition22
 
@@ -326,7 +326,7 @@ theorem hasDerivAt_cauchyAuxW_ext1 {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     abel
   exact hw.congr_deriv (congrFun hsum b)
 
-/-- **Proposition 2.2 (`\eqref{2pKP+11}`)**: Continuous `x`-evolution of `S^{(i,j)}` under the
+/-- **Proposition 2.2 (Eq. (2.16))**: Continuous `x`-evolution of `S^{(i,j)}` under the
 first-type extended dispersion relations:
 `S^{(i,j)}_x = S^{(i,j+1)} + S^{(i+1,j)} - S^{(0,j)} S^{(i,0)} + w^{(j)} (2 C(x) u^{(i)})`. -/
 theorem hasDerivAt_cauchyScalar_ext1 {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
@@ -389,7 +389,7 @@ theorem hasDerivAt_cauchyScalar_ext1 {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ
   linear_combination hCsum
 
 /-- Column-vector transpose variant of Proposition 2.2 matching
-`r_x = (K + C(x)) r` and `s_x = (L + C(x))^T s` (`\eqref{2dpKP-t+}`). -/
+`r_x = (K + C(x)) r` and `s_x = (L + C(x))^T s` (Eq. (2.15)). -/
 theorem hasDerivAt_cauchyScalar_ext1_transpose {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     {M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ}
     {r s : ℤ → ℤ → ℝ → Fin N → ℂ} {C : ℝ → Matrix (Fin N) (Fin N) ℂ}
@@ -477,7 +477,7 @@ theorem extFirst_phi0_shift_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
   simp only [shiftN_apply, shiftM_apply, shiftNM_apply]
   linear_combination Complex.sqrt (2 * c a x) * (hma - hna)
 
-/-- **First-type extended D\Delta^2 pKP system (`\eqref{2pKP+SCS1}`)** (`HasDerivAt` form). -/
+/-- **First-type extended D\Delta^2 pKP system (Eq. (2.17))** (`HasDerivAt` form). -/
 theorem extFirst_pKP_hasDerivAt {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     {M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ}
     {r s : ℤ → ℤ → ℝ → Fin N → ℂ} {c : Fin N → ℝ → ℂ} {p q : ℂ}
@@ -537,7 +537,7 @@ theorem extFirst_pKP_hasDerivAt {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
       (cauchyAuxW L M s 0 (n + 1) m x) (cauchyAuxU K M r 0 (n + 1) m x)]
   linear_combination -hm0 + hn0 - hnm_n + hnm_m
 
-/-- **First-type extended D\Delta^2 pKP system (`\eqref{2pKP+SCS1}`)** (`deriv` form). -/
+/-- **First-type extended D\Delta^2 pKP system (Eq. (2.17))** (`deriv` form). -/
 theorem extFirst_pKP_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     {M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ}
     {r s : ℤ → ℤ → ℝ → Fin N → ℂ} {c : Fin N → ℝ → ℂ} {p q : ℂ}
@@ -575,7 +575,7 @@ theorem extFirst_pKP_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
   have h := extFirst_pKP_hasDerivAt hKL hSylv hCK hCL hrn hrm hrx hsn hsm hsx hM hMn hMm hMnm
   ⟨h.1.deriv, h.2.1, h.2.2⟩
 
-/-- **First-type extended potential D\Delta^2 KP system (`\eqref{2pKP=1}`)** (`HasDerivAt` form). -/
+/-- **First-type extended potential D\Delta^2 KP system (Eq. (2.18))** (`HasDerivAt` form). -/
 theorem extFirst_potentialKP_hasDerivAt {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     {M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ}
     {r s : ℤ → ℤ → ℝ → Fin N → ℂ} {c : Fin N → ℝ → ℂ} {p q : ℂ}
@@ -628,7 +628,7 @@ theorem extFirst_potentialKP_hasDerivAt {N : ℕ} {K L : Matrix (Fin N) (Fin N) 
   simp only [upot, shiftM_apply, shiftN_apply, shiftNM_apply, Int.cast_add, Int.cast_one]
   ring
 
-/-- **First-type extended potential D\Delta^2 KP system (`\eqref{2pKP=1}`)** (`deriv` form). -/
+/-- **First-type extended potential D\Delta^2 KP system (Eq. (2.18))** (`deriv` form). -/
 theorem extFirst_potentialKP_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     {M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ}
     {r s : ℤ → ℤ → ℝ → Fin N → ℂ} {c : Fin N → ℝ → ℂ} {p q : ℂ}

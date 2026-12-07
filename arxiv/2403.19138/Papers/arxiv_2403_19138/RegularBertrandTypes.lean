@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nozomi Nakatsuyama, Masatomo Takahashi, "Bertrand types of regular curves and Bertrand framed
-curves in the Euclidean 3-space", arXiv:2403.19138 (v1), https://arxiv.org/abs/2403.19138v1.
+curves in the Euclidean 3-space", arXiv:2403.19138 (v2), https://arxiv.org/abs/2403.19138v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Tangent and Principal-Normal Bertrand Types of Non-Degenerate Space Curves
 
 Formalization of the tangent and principal-normal $(\mathbf{v}, \overline{\mathbf{w}})$-Bertrand
-types in Section 3 of Nakatsuyama and Takahashi (`arXiv:2403.19138v1`) under standard Lean axioms:
+types in Section 3 of Nakatsuyama and Takahashi (`arXiv:2403.19138v2`) under standard Lean axioms:
 non-existence of $(\mathbf{t}, \overline{\mathbf{t}})$-, $(\mathbf{t}, \overline{\mathbf{b}})$-,
 and $(\mathbf{b}, \overline{\mathbf{t}})$-Bertrand type curves, planar involute characterization
 for $(\mathbf{t}, \overline{\mathbf{n}})$, planar evolute characterization for
@@ -44,7 +44,7 @@ logarithmic-spiral witnesses.
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 3 (`arXiv:2403.19138v1`):
+Corresponds to `main.tex`, Section 3 (`arXiv:2403.19138v2`):
 - `\label{tt-Bertrand-type}`, `\label{bt-Bertrand-type}`:
   `not_isRegularBertrandTypeOn_tangent_tangent`, `not_isRegularBertrandTypeOn_tangent_binormal`,
   `not_isRegularBertrandTypeOn_binormal_tangent`

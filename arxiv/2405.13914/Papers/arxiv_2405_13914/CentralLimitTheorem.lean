@@ -20,7 +20,7 @@ import PaperLib.Probability.CentralLimitTheorem.PolyaSlutsky
 
 This module combines the optimal coloring structure theorem (`StructureTheorem`) with the
 maximum triangle-matching central limit theorem (`TriangleMatchingCLT`) to establish asymptotic
-normality and exact variance order (`arXiv:2405.13914v1`) for the chromatic number of
+normality and exact variance order (`arXiv:2405.13914v2`) for the chromatic number of
 `G(Fin n, p n)` throughout `n⁻¹ log n ≪ 1 - p ≪ n^{-7/9}`, together with a joint intended-domain
 non-vacuity witness on `witnessDenseProb` (`p(n) = 1 - n^{-4/5}`):
 

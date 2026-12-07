@@ -10,11 +10,14 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2408_07810.GapAndColoopShifts
-public import Papers.arxiv_2408_07810.ShiftedWords
+public import PaperLib.Combinatorics.Matroid.Shifted
+public import PaperLib.Combinatorics.Matroid.ShiftedDuality
+public import Papers.arxiv_2408_07810.BlockDecomposition
 
 import Mathlib.Tactic.FinCases
+import PaperLib.Combinatorics.Matroid.ComponentwiseOrder
 import Papers.arxiv_2408_07810.IsoAndBlockCounting
+import Papers.arxiv_2408_07810.ShiftedWords
 
 /-!
 # Explicit Four-Stage Threshold Matroid Algorithm and `O(m^2 k^2 + n log n)` Step Bound

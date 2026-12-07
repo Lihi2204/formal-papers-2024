@@ -1,5 +1,7 @@
 # Formalization of arXiv:2405.16514 — *The stable category of monomorphisms between (Gorenstein) projective modules with applications*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Abdolnaser Bahlekeh, Fahimeh Sadat Fotouhi, Mohammad Amin Hamlehdari, and Shokrollah Salarian, *The stable category of monomorphisms between (Gorenstein) projective modules with applications* ([arXiv:2405.16514](https://arxiv.org/abs/2405.16514))
 - **Source**: `main.tex`
 - **Root umbrella**: `Papers/arxiv-2405.16514.lean` (`Papers.arxiv_2405_16514`)
@@ -20,7 +22,7 @@ No mathematical divergences or missing hypotheses are introduced relative to `ma
 - **Title**: *The stable category of monomorphisms between (Gorenstein) projective modules with applications*
 - **Author(s)**: Abdolnaser Bahlekeh, Fahimeh Sadat Fotouhi, Mohammad Amin Hamlehdari, Shokrollah Salarian
 - **Copyright**: Copyright © 2024 Abdolnaser Bahlekeh, Fahimeh Sadat Fotouhi, Mohammad Amin Hamlehdari, Shokrollah Salarian (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.16514 (`arXiv:2405.16514`); DOI: https://doi.org/10.1515/forum-2023-0317
+- **Source**: https://arxiv.org/abs/2405.16514 (`arXiv:2405.16514v2`); DOI: https://doi.org/10.1515/forum-2023-0317
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

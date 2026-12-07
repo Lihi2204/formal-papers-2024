@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiaxing He, Bingzhe Hou, Tieru Wu, Yue Xin,
    "Mix-GENEO: A Flexible Filtration for Multiparameter Persistent Homology Detects Digital
-   Images", arXiv:2401.04332 (v1), https://arxiv.org/abs/2401.04332v1. Original paper copyright
+   Images", arXiv:2401.04332 (v3), https://arxiv.org/abs/2401.04332v3. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import PaperLib.AlgebraicTopology.PersistentHomology.StarFiltration
 
 Background categories, extended pseudometrics, multiparameter homological stability, and star
 filtrations for Jiaxing He, Bingzhe Hou, Tieru Wu, and Yue Xin, *Mix-GENEO: A Flexible Filtration
-for Multiparameter Persistent Homology Detects Digital Images* (`arXiv:2401.04332v1`), formalized
+for Multiparameter Persistent Homology Detects Digital Images* (`arXiv:2401.04332v3`), formalized
 under standard Lean axioms.
 
 ## Main declarations
@@ -39,7 +39,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `sn-article_Mix.tex` (`arXiv:2401.04332v1`), Section 2
+- `sn-article_Mix.tex` (`arXiv:2401.04332v3`), Section 2
   ("Background", lines 258–386):
   - Lines 262–303 (incl. Example 1, lines 278–283): `MultiparameterFiltration`,
     `MultiparameterModule`, `multiparameterFiltration_map_trans`,

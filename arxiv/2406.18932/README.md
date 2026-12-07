@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2406.18932`: Chow and Augmented Chow Polynomials as Evaluations of Poincaré-Extended $\mathbf{a}\mathbf{b}$-Indices
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Christian Stump's paper *"Chow and augmented Chow polynomials as evaluations of Poincaré-extended $\mathbf{a}\mathbf{b}$-indices"* (`arXiv:2406.18932`, `2025-10-20` revision, `24-06_Stu.tex`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ This directory contains a Lean 4 formalization of Christian Stump's paper *"Chow
 - **Title**: *Chow and augmented Chow polynomials as evaluations of Poincaré-extended $\mathbf{a}\mathbf{b}$-indices*
 - **Author(s)**: Christian Stump
 - **Copyright**: Copyright © 2024–2025 Christian Stump (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.18932 (`arXiv:2406.18932`, `2025-10-20` revision); arXiv `math.CO` (2025)
+- **Source**: https://arxiv.org/abs/2406.18932 (`arXiv:2406.18932v3`, `2025-10-20` revision); arXiv `math.CO` (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

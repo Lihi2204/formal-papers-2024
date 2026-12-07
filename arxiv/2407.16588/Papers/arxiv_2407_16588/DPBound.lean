@@ -14,6 +14,7 @@ public import Cslib.Algorithms.Lean.TimeM
 public import Papers.arxiv_2407_16588.UpperBounds
 
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Multiset.Sort
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -321,8 +322,7 @@ theorem le_dpTableT {G : SimpleGraph V} [DecidableRel G.Adj] {χ : ℕ}
 theorem dpTableT_le_card (G : SimpleGraph V) [DecidableRel G.Adj] {χ : ℕ}
     (P : Finset V) (part : IndepPartition G P χ) (i : Fin χ) (r : ℕ) :
     dpTableT G P part i r ≤ (part.parts i).card := by
-  unfold dpTableT
-  refine Finset.sup_le fun j hj ↦ ?_
+  refine Finset.sup_le (s := (Finset.range ((part.parts i).card + 1)).filter _) fun _ hj ↦ ?_
   exact Nat.lt_succ_iff.mp (Finset.mem_range.mp (Finset.mem_filter.mp hj).1)
 
 /-- The index `dpTableT G P part i r` itself satisfies the packing-and-coloring budget `r`. -/
@@ -381,7 +381,7 @@ def dpTableExt (G : SimpleGraph V) [DecidableRel G.Adj] {χ : ℕ}
 theorem dpTableExt_of_lt (G : SimpleGraph V) [DecidableRel G.Adj] {χ : ℕ}
     (P : Finset V) (part : IndepPartition G P χ) {i : ℕ} (hi : i < χ) (r : ℕ) :
     dpTableExt G P part i r = dpTableT G P part ⟨i, hi⟩ r := by
-  unfold dpTableExt
+  change (if h : i < χ then dpTableT G P part ⟨i, h⟩ r else 0) = dpTableT G P part ⟨i, hi⟩ r
   simp only [hi, ↓reduceDIte]
 
 /-- Each row of `dpTableExt` is monotone in `r`. -/
@@ -622,6 +622,636 @@ theorem literal_dpBound_counterexample :
     rw [hrec]
     decide
   exact ⟨G, instDec, P, R, part, hconn, by decide, by decide, homega, hlit, hrep⟩
+
+section DPBoundFullTimed
+
+/-- Step 1 counting pass: tally weights `w u ≤ maxR` across `L` in `L.length` steps. -/
+def dpStep1CountBuckets {V : Type*} (w : V → ℕ) (maxR : ℕ) : List V → TimeM ℕ (ℕ → ℕ)
+  | [] => ⟨fun _ ↦ 0, 0⟩
+  | u :: us =>
+    let res := dpStep1CountBuckets w maxR us
+    ⟨fun b ↦ if w u ≤ maxR ∧ b = w u then res.ret b + 1 else res.ret b, res.time + 1⟩
+
+private lemma dpStep1CountBuckets_time {V : Type*} (w : V → ℕ) (maxR : ℕ) (L : List V) :
+    (dpStep1CountBuckets w maxR L).time = L.length := by
+  induction L with
+  | nil => rfl
+  | cons _ _ ih => simp [dpStep1CountBuckets, ih]
+
+private lemma dpStep1CountBuckets_ret {V : Type*} (w : V → ℕ) (maxR : ℕ) (L : List V) (b : ℕ) :
+    (dpStep1CountBuckets w maxR L).ret b =
+      if b ≤ maxR then (L.map w).count b else 0 := by
+  induction L with
+  | nil => simp [dpStep1CountBuckets]
+  | cons u us ih =>
+    simp only [dpStep1CountBuckets, ih, List.map_cons, List.count_cons]
+    split_ifs with h1 h2 h3 <;> simp_all [beq_iff_eq]
+
+private lemma dpStep1CountBuckets_sum_le {V : Type*} (w : V → ℕ) (maxR : ℕ) (L : List V) :
+    ∑ b ∈ Finset.range (maxR + 1), (dpStep1CountBuckets w maxR L).ret b ≤ L.length := by
+  induction L with
+  | nil => simp [dpStep1CountBuckets]
+  | cons u us ih =>
+    simp only [dpStep1CountBuckets, List.length_cons]
+    by_cases hu : w u ≤ maxR
+    · have hmem : w u ∈ Finset.range (maxR + 1) := Finset.mem_range.mpr (by omega)
+      have hsum :
+          ∑ b ∈ Finset.range (maxR + 1),
+            (if w u ≤ maxR ∧ b = w u then (dpStep1CountBuckets w maxR us).ret b + 1
+             else (dpStep1CountBuckets w maxR us).ret b) =
+          (∑ b ∈ Finset.range (maxR + 1), (dpStep1CountBuckets w maxR us).ret b) + 1 := by
+        rw [← Finset.add_sum_erase _ _ hmem, ← Finset.add_sum_erase _ _ hmem]
+        simp only [hu, true_and, ↓reduceIte]
+        have hrest :
+            ∑ b ∈ (Finset.range (maxR + 1)).erase (w u),
+              (if b = w u then (dpStep1CountBuckets w maxR us).ret b + 1
+               else (dpStep1CountBuckets w maxR us).ret b) =
+            ∑ b ∈ (Finset.range (maxR + 1)).erase (w u),
+              (dpStep1CountBuckets w maxR us).ret b := by
+          refine Finset.sum_congr rfl fun b hb ↦ ?_
+          have hne : b ≠ w u := (Finset.mem_erase.mp hb).1
+          simp [hne]
+        rw [hrest]
+        omega
+      rw [hsum]
+      omega
+    · have hsum :
+          ∑ b ∈ Finset.range (maxR + 1),
+            (if w u ≤ maxR ∧ b = w u then (dpStep1CountBuckets w maxR us).ret b + 1
+             else (dpStep1CountBuckets w maxR us).ret b) =
+          ∑ b ∈ Finset.range (maxR + 1), (dpStep1CountBuckets w maxR us).ret b := by
+        refine Finset.sum_congr rfl fun b _ ↦ by simp [hu]
+      rw [hsum]
+      omega
+
+/-- Step 1 bucket emission: emit weights `0..m` in non-decreasing order. -/
+def dpStep1EmitBuckets (counts : ℕ → ℕ) : ℕ → TimeM ℕ (List ℕ)
+  | 0 => ⟨List.replicate (counts 0) 0, 1 + counts 0⟩
+  | m + 1 =>
+    let prev := dpStep1EmitBuckets counts m
+    ⟨prev.ret ++ List.replicate (counts (m + 1)) (m + 1), prev.time + 1 + counts (m + 1)⟩
+
+private lemma dpStep1EmitBuckets_time (counts : ℕ → ℕ) (m : ℕ) :
+    (dpStep1EmitBuckets counts m).time =
+      (m + 1) + ∑ b ∈ Finset.range (m + 1), counts b := by
+  induction m with
+  | zero => simp [dpStep1EmitBuckets]
+  | succ m ih =>
+    simp only [dpStep1EmitBuckets, ih, Finset.sum_range_succ]
+    omega
+
+private lemma dpStep1EmitBuckets_mem_le (counts : ℕ → ℕ) (m : ℕ) :
+    ∀ x ∈ (dpStep1EmitBuckets counts m).ret, x ≤ m := by
+  induction m with
+  | zero =>
+    intro x hx
+    simp only [dpStep1EmitBuckets, List.mem_replicate] at hx
+    omega
+  | succ m ih =>
+    intro x hx
+    simp only [dpStep1EmitBuckets, List.mem_append, List.mem_replicate] at hx
+    rcases hx with h | ⟨_, rfl⟩
+    · exact Nat.le_succ_of_le (ih x h)
+    · exact le_rfl
+
+private lemma dpStep1EmitBuckets_sorted (counts : ℕ → ℕ) (m : ℕ) :
+    (dpStep1EmitBuckets counts m).ret.Pairwise (· ≤ ·) := by
+  induction m with
+  | zero =>
+    simp [dpStep1EmitBuckets, List.pairwise_replicate]
+  | succ m ih =>
+    simp only [dpStep1EmitBuckets, List.pairwise_append]
+    refine ⟨ih, List.pairwise_replicate.mpr (Or.inr le_rfl), ?_⟩
+    intro x hx y hy
+    have hxle := dpStep1EmitBuckets_mem_le counts m x hx
+    have hyeq : y = m + 1 := (List.mem_replicate.mp hy).2
+    omega
+
+private lemma dpStep1EmitBuckets_count (counts : ℕ → ℕ) (m b : ℕ) :
+    (dpStep1EmitBuckets counts m).ret.count b = if b ≤ m then counts b else 0 := by
+  induction m with
+  | zero =>
+    simp only [dpStep1EmitBuckets, List.count_replicate]
+    by_cases hb : b = 0
+    · subst hb; simp
+    · simp [hb, Ne.symm hb]
+  | succ m ih =>
+    simp only [dpStep1EmitBuckets, List.count_append, ih, List.count_replicate]
+    by_cases hbm : b ≤ m
+    · have hne : m + 1 ≠ b := by omega
+      simp [hbm, Nat.le_succ_of_le hbm, hne]
+    · by_cases hbeq : b = m + 1
+      · subst hbeq
+        simp [hbm]
+      · have hnot : ¬ (b ≤ m + 1) := by omega
+        simp [hbm, hnot, Ne.symm hbeq]
+
+/-- Step 1 two-pointer monotonic scan computing `t(r) = max {j ≤ ws.length | j.choose 2 +
+(ws.take j).sum ≤ r}` for all `r ∈ {0, ..., maxR}` in at most `maxR + 1 + ws.length` steps. -/
+def dpStep1Scan (ws : List ℕ) (maxR : ℕ) (r j psum : ℕ) (tbl : ℕ → ℕ) :
+    ℕ → TimeM ℕ (ℕ → ℕ)
+  | 0 => ⟨tbl, 0⟩
+  | fuel + 1 =>
+    if _ : maxR < r then ⟨tbl, 0⟩
+    else if hj : j < ws.length then
+      if (j + 1).choose 2 + (psum + ws[j]) ≤ r then
+        let res := dpStep1Scan ws maxR r (j + 1) (psum + ws[j]) tbl fuel
+        ⟨res.ret, res.time + 1⟩
+      else
+        let tbl' : ℕ → ℕ := fun x ↦ if x = r then j else tbl x
+        let res := dpStep1Scan ws maxR (r + 1) j psum tbl' fuel
+        ⟨res.ret, res.time + 1⟩
+    else
+      let tbl' : ℕ → ℕ := fun x ↦ if x = r then j else tbl x
+      let res := dpStep1Scan ws maxR (r + 1) j psum tbl' fuel
+      ⟨res.ret, res.time + 1⟩
+
+private lemma dpStep1Scan_time_le (ws : List ℕ) (maxR r j psum : ℕ) (tbl : ℕ → ℕ)
+    (fuel : ℕ) :
+    (dpStep1Scan ws maxR r j psum tbl fuel).time ≤ fuel := by
+  induction fuel generalizing r j psum tbl with
+  | zero => simp [dpStep1Scan]
+  | succ fuel ih =>
+    unfold dpStep1Scan
+    split_ifs with h1 h2 h3
+    · simp
+    · exact Nat.succ_le_succ (ih _ _ _ _)
+    · exact Nat.succ_le_succ (ih _ _ _ _)
+    · exact Nat.succ_le_succ (ih _ _ _ _)
+
+private lemma list_take_sum_mono (ws : List ℕ) {a b : ℕ} (hab : a ≤ b) :
+    (ws.take a).sum ≤ (ws.take b).sum := by
+  induction ws generalizing a b with
+  | nil => simp
+  | cons x tl ih =>
+    cases a with
+    | zero => simp
+    | succ a =>
+      cases b with
+      | zero => omega
+      | succ b =>
+        simp only [List.take_succ_cons, List.sum_cons]
+        exact Nat.add_le_add_left (ih (by omega)) x
+
+private lemma list_take_sum_succ {ws : List ℕ} {j : ℕ} (hj : j < ws.length) :
+    (ws.take (j + 1)).sum = (ws.take j).sum + ws[j] := by
+  induction ws generalizing j with
+  | nil => simp at hj
+  | cons x tl ih =>
+    cases j with
+    | zero => simp
+    | succ j =>
+      simp only [List.take_succ_cons, List.sum_cons, List.getElem_cons_succ]
+      rw [ih (by simpa using hj)]
+      omega
+
+private lemma choose_two_mono {a b : ℕ} (hab : a ≤ b) : a.choose 2 ≤ b.choose 2 := by
+  rw [Nat.choose_two_right, Nat.choose_two_right]
+  exact Nat.div_le_div_right (Nat.mul_le_mul hab (Nat.sub_le_sub_right hab 1))
+
+private lemma dpStep1Scan_spec (ws : List ℕ) (maxR : ℕ) :
+    ∀ (fuel r j psum : ℕ) (tbl : ℕ → ℕ),
+      (maxR + 1 - r) + (ws.length - j) ≤ fuel →
+      j ≤ ws.length →
+      psum = (ws.take j).sum →
+      j.choose 2 + psum ≤ r →
+      (∀ x < r, tbl x =
+        ((Finset.range (ws.length + 1)).filter fun j' ↦
+          j'.choose 2 + (ws.take j').sum ≤ x).sup id) →
+      ∀ x ≤ maxR, (dpStep1Scan ws maxR r j psum tbl fuel).ret x =
+        ((Finset.range (ws.length + 1)).filter fun j' ↦
+          j'.choose 2 + (ws.take j').sum ≤ x).sup id := by
+  intro fuel
+  induction fuel with
+  | zero =>
+    intro r j psum tbl hfuel hj _ _ htbl x hx
+    have hr : maxR < r := by omega
+    unfold dpStep1Scan
+    exact htbl x (lt_of_le_of_lt hx hr)
+  | succ fuel ih =>
+    intro r j psum tbl hfuel hj hpsum hcost htbl x hx
+    unfold dpStep1Scan
+    split_ifs with hrm hjl hstep
+    · exact htbl x (lt_of_le_of_lt hx hrm)
+    · have hpsum' : psum + ws[j] = (ws.take (j + 1)).sum := by
+        rw [hpsum, list_take_sum_succ hjl]
+      refine ih r (j + 1) (psum + ws[j]) tbl ?_ hjl hpsum' hstep htbl x hx
+      omega
+    · let tbl' : ℕ → ℕ := fun y ↦ if y = r then j else tbl y
+      have htbl' : ∀ y < r + 1, tbl' y =
+          ((Finset.range (ws.length + 1)).filter fun j' ↦
+            j'.choose 2 + (ws.take j').sum ≤ y).sup id := by
+        intro y hy
+        by_cases hyr : y = r
+        · subst hyr
+          dsimp [tbl']
+          simp only [ite_true]
+          symm
+          apply le_antisymm
+          · refine Finset.sup_le fun j' hj' ↦ ?_
+            rcases Finset.mem_filter.mp hj' with ⟨hj'_mem, hj'_cost⟩
+            have hj'_le : j' ≤ ws.length := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj'_mem)
+            by_contra hgt
+            push Not at hgt
+            have h1 : (j + 1).choose 2 + (ws.take (j + 1)).sum ≤
+                j'.choose 2 + (ws.take j').sum :=
+              Nat.add_le_add (choose_two_mono hgt) (list_take_sum_mono ws hgt)
+            rw [list_take_sum_succ hjl, ← hpsum] at h1
+            omega
+          · refine Finset.le_sup (f := id) (Finset.mem_filter.mpr ⟨?_, ?_⟩)
+            · exact Finset.mem_range.mpr (Nat.lt_succ_of_le hj)
+            · simpa [hpsum] using hcost
+        · dsimp [tbl']
+          simp only [hyr, ite_false]
+          exact htbl y (by omega)
+      refine ih (r + 1) j psum tbl' ?_ hj hpsum (Nat.le_succ_of_le hcost) htbl' x hx
+      omega
+    · let tbl' : ℕ → ℕ := fun y ↦ if y = r then j else tbl y
+      have hjeq : j = ws.length := by omega
+      have htbl' : ∀ y < r + 1, tbl' y =
+          ((Finset.range (ws.length + 1)).filter fun j' ↦
+            j'.choose 2 + (ws.take j').sum ≤ y).sup id := by
+        intro y hy
+        by_cases hyr : y = r
+        · subst hyr
+          dsimp [tbl']
+          simp only [ite_true]
+          symm
+          apply le_antisymm
+          · refine Finset.sup_le fun j' hj' ↦ ?_
+            have hj'_le : j' ≤ ws.length :=
+              Nat.lt_succ_iff.mp (Finset.mem_range.mp (Finset.mem_filter.mp hj').1)
+            change j' ≤ j
+            omega
+          · refine Finset.le_sup (f := id) (Finset.mem_filter.mpr ⟨?_, ?_⟩)
+            · exact Finset.mem_range.mpr (Nat.lt_succ_of_le hj)
+            · simpa [hpsum] using hcost
+        · dsimp [tbl']
+          simp only [hyr, ite_false]
+          exact htbl y (by omega)
+      refine ih (r + 1) j psum tbl' ?_ hj hpsum (Nat.le_succ_of_le hcost) htbl' x hx
+      omega
+
+/-- Step 1 row builder (`main.tex:644, 654`): builds `t(i, r)` for all `r ≤ maxR` via
+counting-sort and two-pointer scan in at most `3 * S.card + 2 * (maxR + 1)` steps. -/
+noncomputable def dpStep1RowTimed (S : Finset V) (w : V → ℕ) (maxR : ℕ) :
+    TimeM ℕ (ℕ → ℕ) :=
+  let L := S.toList
+  let counts := dpStep1CountBuckets w maxR L
+  let sorted := dpStep1EmitBuckets counts.ret maxR
+  let scan := dpStep1Scan sorted.ret maxR 0 0 0 (fun _ ↦ 0) (maxR + 1 + sorted.ret.length)
+  ⟨scan.ret, counts.time + sorted.time + scan.time⟩
+
+omit [Fintype V] [DecidableEq V] in
+private lemma dpStep1RowTimed_time_le (S : Finset V) (w : V → ℕ) (maxR : ℕ) :
+    (dpStep1RowTimed S w maxR).time ≤ 3 * S.card + 2 * (maxR + 1) := by
+  unfold dpStep1RowTimed
+  dsimp only
+  have hLlen : S.toList.length = S.card := Finset.length_toList S
+  have h1 : (dpStep1CountBuckets w maxR S.toList).time = S.card := by
+    rw [dpStep1CountBuckets_time, hLlen]
+  have hsum : ∑ b ∈ Finset.range (maxR + 1), (dpStep1CountBuckets w maxR S.toList).ret b ≤
+      S.card := by
+    rw [← hLlen]
+    exact dpStep1CountBuckets_sum_le w maxR S.toList
+  have h2 : (dpStep1EmitBuckets (dpStep1CountBuckets w maxR S.toList).ret maxR).time ≤
+      (maxR + 1) + S.card := by
+    rw [dpStep1EmitBuckets_time]
+    omega
+  have hslen : (dpStep1EmitBuckets (dpStep1CountBuckets w maxR S.toList).ret maxR).ret.length ≤
+      S.card := by
+    have hsum_cnt :
+        ∑ b ∈ Finset.range (maxR + 1),
+          (dpStep1EmitBuckets (dpStep1CountBuckets w maxR S.toList).ret maxR).ret.count b =
+        (dpStep1EmitBuckets (dpStep1CountBuckets w maxR S.toList).ret maxR).ret.length := by
+      have hinj : ∀ x ∈ (dpStep1EmitBuckets (dpStep1CountBuckets w maxR S.toList).ret maxR).ret,
+          x ∈ Finset.range (maxR + 1) := by
+        intro x hx
+        exact Finset.mem_range.mpr (Nat.lt_succ_of_le (dpStep1EmitBuckets_mem_le _ _ x hx))
+      clear h1 h2
+      set ws := (dpStep1EmitBuckets (dpStep1CountBuckets w maxR S.toList).ret maxR).ret
+      have hcount_sum : ∀ (l : List ℕ) (s : Finset ℕ), (∀ x ∈ l, x ∈ s) →
+          ∑ b ∈ s, l.count b = l.length := by
+        intro l s hs
+        induction l with
+        | nil => simp
+        | cons a tl ih =>
+          have ha : a ∈ s := hs a List.mem_cons_self
+          have htl : ∑ b ∈ s, tl.count b = tl.length :=
+            ih fun x hx ↦ hs x (List.mem_cons_of_mem a hx)
+          have hsplit : ∑ b ∈ s, (a :: tl).count b = (∑ b ∈ s, tl.count b) + 1 := by
+            rw [← Finset.add_sum_erase _ _ ha, ← Finset.add_sum_erase _ _ ha]
+            simp only [List.count_cons_self]
+            have hrest : ∑ b ∈ s.erase a, (a :: tl).count b = ∑ b ∈ s.erase a, tl.count b := by
+              refine Finset.sum_congr rfl fun b hb ↦ ?_
+              have hne : b ≠ a := (Finset.mem_erase.mp hb).1
+              simp [hne.symm]
+            rw [hrest]
+            omega
+          rw [hsplit, htl, List.length_cons]
+      exact hcount_sum ws (Finset.range (maxR + 1)) hinj
+    have hle_sum :
+        (dpStep1EmitBuckets (dpStep1CountBuckets w maxR S.toList).ret maxR).ret.length ≤
+          ∑ b ∈ Finset.range (maxR + 1), (dpStep1CountBuckets w maxR S.toList).ret b := by
+      rw [← hsum_cnt]
+      refine Finset.sum_le_sum fun b hb ↦ ?_
+      rw [dpStep1EmitBuckets_count]
+      have hbm : b ≤ maxR := Nat.lt_succ_iff.mp (Finset.mem_range.mp hb)
+      simp [hbm]
+    exact le_trans hle_sum hsum
+  have h3 :
+      (dpStep1Scan (dpStep1EmitBuckets (dpStep1CountBuckets w maxR S.toList).ret maxR).ret
+        maxR 0 0 0 (fun _ ↦ 0)
+        (maxR + 1 +
+          (dpStep1EmitBuckets (dpStep1CountBuckets w maxR S.toList).ret maxR).ret.length)).time ≤
+        (maxR + 1) + S.card := by
+    exact le_trans (dpStep1Scan_time_le _ _ _ _ _ _ _) (by omega)
+  omega
+
+omit [Fintype V] [DecidableEq V] in
+private lemma dpStep1RowTimed_ret (S : Finset V) (w : V → ℕ) (maxR : ℕ) {r : ℕ}
+    (hr : r ≤ maxR) :
+    (dpStep1RowTimed S w maxR).ret r =
+      ((Finset.range (S.card + 1)).filter fun j ↦
+        j.choose 2 + sortedPrefixSum S w j ≤ r).sup id := by
+  classical
+  unfold dpStep1RowTimed
+  dsimp only
+  set ws := (dpStep1EmitBuckets (dpStep1CountBuckets w maxR S.toList).ret maxR).ret
+  have hscan := dpStep1Scan_spec ws maxR (maxR + 1 + ws.length) 0 0 0 (fun _ ↦ 0)
+    (by omega) (Nat.zero_le _) rfl (by simp) (fun _ hx ↦ by omega) r hr
+  rw [hscan]
+  let cmp : V → V → Bool := fun u v ↦ decide (w u ≤ w v)
+  let L_S : List V := S.toList.mergeSort cmp
+  have hL_perm : L_S.Perm S.toList := List.mergeSort_perm S.toList cmp
+  have hL_nd : L_S.Nodup := hL_perm.nodup_iff.mpr (Finset.nodup_toList S)
+  have hL_finset : L_S.toFinset = S := by
+    ext x
+    simp [L_S, hL_perm.mem_iff]
+  have hL_pw : L_S.Pairwise (fun u v ↦ w u ≤ w v) := by
+    have hpw : L_S.Pairwise (fun u v ↦ cmp u v = true) :=
+      List.pairwise_mergeSort
+        (fun a b c hab hbc ↦ by simp only [cmp, decide_eq_true_eq] at hab hbc ⊢; omega)
+        (fun u v ↦ by simp only [cmp, Bool.or_eq_true, decide_eq_true_eq]; omega) S.toList
+    exact hpw.imp fun {u v} h ↦ by simpa [cmp] using h
+  have hsps : ∀ j, sortedPrefixSum S w j = ((L_S.map w).take j).sum := fun j ↦ by
+    simpa [hL_finset] using sortedPrefixSum_toFinset_eq_take_sum hL_nd hL_pw j
+  let S_sorted : List ℕ := L_S.map w
+  let rest : List ℕ := S_sorted.filter (fun x ↦ decide (maxR < x))
+  have hmap_perm : List.Perm (S.toList.map w) S_sorted :=
+    (hL_perm.symm).map w
+  have hperm_full : (ws ++ rest).Perm S_sorted := by
+    rw [List.perm_iff_count]
+    intro b
+    rw [List.count_append]
+    have hws_cnt : ws.count b = if b ≤ maxR then (S.toList.map w).count b else 0 := by
+      dsimp [ws]
+      rw [dpStep1EmitBuckets_count, dpStep1CountBuckets_ret]
+      split_ifs <;> simp
+    have hrest_cnt : rest.count b = if maxR < b then S_sorted.count b else 0 := by
+      have aux : ∀ l : List ℕ,
+          (l.filter fun x ↦ decide (maxR < x)).count b =
+            if maxR < b then l.count b else 0 := by
+        intro l
+        induction l with
+        | nil => simp
+        | cons x xs ih =>
+          simp only [List.filter_cons, List.count_cons]
+          by_cases hx : maxR < x <;> by_cases hxb : x = b <;> by_cases hb : maxR < b <;>
+            simp [hx, hxb, hb, ih]
+      exact aux S_sorted
+    rw [hws_cnt, hrest_cnt, hmap_perm.count_eq]
+    by_cases hb : b ≤ maxR
+    · have hnot : ¬ (maxR < b) := by omega
+      simp [hb, hnot]
+    · have hgt : maxR < b := by omega
+      simp [hb, hgt]
+  have hS_sorted : S_sorted.Pairwise (· ≤ ·) := by
+    dsimp [S_sorted]
+    rw [List.pairwise_map]
+    exact hL_pw
+  have hfull_sorted : (ws ++ rest).Pairwise (· ≤ ·) := by
+    rw [List.pairwise_append]
+    refine ⟨dpStep1EmitBuckets_sorted _ _, hS_sorted.filter _, ?_⟩
+    intro x hx y hy
+    have hxle := dpStep1EmitBuckets_mem_le _ _ x hx
+    have hylt : maxR < y := by
+      have := (List.mem_filter.mp hy).2
+      simpa using this
+    omega
+  have heq_list : ws ++ rest = S_sorted :=
+    List.Perm.eq_of_pairwise (fun _ _ _ _ h1 h2 ↦ Nat.le_antisymm h1 h2) hfull_sorted hS_sorted
+      hperm_full
+  have hlenS : S_sorted.length = S.card := by
+    dsimp [S_sorted]
+    rw [List.length_map, hL_perm.length_eq, Finset.length_toList]
+  have hwslen : ws.length ≤ S.card := by
+    rw [← hlenS, ← heq_list, List.length_append]
+    exact Nat.le_add_right _ _
+  have htake_eq : ∀ j ≤ ws.length, (ws.take j).sum = sortedPrefixSum S w j := by
+    intro j hj
+    rw [hsps j]
+    change (ws.take j).sum = (S_sorted.take j).sum
+    rw [← heq_list, List.take_append_of_le_length hj]
+  have hlarge_gt : ∀ j, ws.length < j → j ≤ S.card → r < j.choose 2 + sortedPrefixSum S w j := by
+    intro j hjgt hjle
+    have hrest_ne : 0 < rest.length := by
+      rw [← hlenS, ← heq_list, List.length_append] at hjle
+      omega
+    have hmem0 : rest[0]'hrest_ne ∈ rest := List.getElem_mem hrest_ne
+    have h0gt : maxR < rest[0]'hrest_ne := by
+      have := (List.mem_filter.mp hmem0).2
+      simpa using this
+    have htake1 : (S_sorted.take (ws.length + 1)).sum =
+        (ws.take ws.length).sum + rest[0]'hrest_ne := by
+      rw [← heq_list, List.take_append]
+      have hsub : ws.length + 1 - ws.length = 1 := by omega
+      rw [hsub]
+      have htake_rest : (rest.take 1).sum = rest[0]'hrest_ne := by
+        obtain ⟨r0, rtl, hrc⟩ := List.exists_cons_of_ne_nil (List.ne_nil_of_length_pos hrest_ne)
+        simp [hrc]
+      rw [List.sum_append, List.take_of_length_le (by omega), List.take_of_length_le le_rfl,
+        htake_rest]
+    have hmono : (S_sorted.take (ws.length + 1)).sum ≤ (S_sorted.take j).sum :=
+      list_take_sum_mono S_sorted hjgt
+    have hsum_gt : r < sortedPrefixSum S w j := by
+      rw [hsps j]
+      change r < (S_sorted.take j).sum
+      omega
+    omega
+  apply le_antisymm
+  · refine Finset.sup_le fun j hj ↦ ?_
+    rcases Finset.mem_filter.mp hj with ⟨hj_mem, hj_cost⟩
+    have hj_le : j ≤ ws.length := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj_mem)
+    refine Finset.le_sup (f := id) (Finset.mem_filter.mpr ⟨?_, ?_⟩)
+    · exact Finset.mem_range.mpr (Nat.lt_succ_of_le (le_trans hj_le hwslen))
+    · rwa [← htake_eq j hj_le]
+  · refine Finset.sup_le fun j hj ↦ ?_
+    rcases Finset.mem_filter.mp hj with ⟨hj_mem, hj_cost⟩
+    have hj_le : j ≤ S.card := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj_mem)
+    have hj_ws : j ≤ ws.length := by
+      by_contra hgt
+      push Not at hgt
+      have hbad := hlarge_gt j hgt hj_le
+      omega
+    refine Finset.le_sup (f := id) (Finset.mem_filter.mpr ⟨?_, ?_⟩)
+    · exact Finset.mem_range.mpr (Nat.lt_succ_of_le hj_ws)
+    · rwa [htake_eq j hj_ws]
+
+/-- Step 1 across all `χ` color classes (`main.tex:644, 654-656`): builds the complete `t(i, r)`
+table in time `≤ 3 * |V \ P| + 2 * χ * (maxR + 1)`. -/
+noncomputable def dpStep1Timed
+    (G : SimpleGraph V) [DecidableRel G.Adj] (P : Finset V) {χ : ℕ}
+    (part : IndepPartition G P χ) (maxR : ℕ) : TimeM ℕ (ℕ → ℕ → ℕ) :=
+  (List.finRange χ).foldl
+    (fun acc i ↦
+      let row := dpStep1RowTimed (part.parts i) (vertexWeight G P) maxR
+      ⟨fun j r ↦ if j = i.val then row.ret r else acc.ret j r, acc.time + row.time⟩)
+    ⟨fun _ _ ↦ 0, 0⟩
+
+private lemma foldl_dpStep1Timed_spec
+    (G : SimpleGraph V) [DecidableRel G.Adj] (P : Finset V) {χ : ℕ}
+    (part : IndepPartition G P χ) (maxR : ℕ) (L : List (Fin χ)) (hnd : L.Nodup)
+    (init : TimeM ℕ (ℕ → ℕ → ℕ)) :
+    let res := L.foldl
+      (fun acc i ↦
+        let row := dpStep1RowTimed (part.parts i) (vertexWeight G P) maxR
+        ⟨fun j r ↦ if j = i.val then row.ret r else acc.ret j r, acc.time + row.time⟩)
+      init
+    res.time = init.time + (L.map fun i ↦ (dpStep1RowTimed (part.parts i)
+        (vertexWeight G P) maxR).time).sum ∧
+      (∀ i ∈ L, ∀ r ≤ maxR, res.ret i.val r = dpTableT G P part i r) ∧
+      (∀ j : ℕ, (∀ i ∈ L, i.val ≠ j) → ∀ r : ℕ, res.ret j r = init.ret j r) := by
+  induction L generalizing init with
+  | nil => simp
+  | cons a tl ih =>
+    rw [List.nodup_cons] at hnd
+    dsimp only [List.foldl_cons]
+    let row := dpStep1RowTimed (part.parts a) (vertexWeight G P) maxR
+    let init' : TimeM ℕ (ℕ → ℕ → ℕ) :=
+      ⟨fun j r ↦ if j = a.val then row.ret r else init.ret j r, init.time + row.time⟩
+    obtain ⟨htime, hmem, hother⟩ := ih hnd.2 init'
+    refine ⟨?_, ?_, ?_⟩
+    · rw [htime]
+      simp only [List.map_cons, List.sum_cons, init', row]
+      omega
+    · intro i hi r hr
+      rcases List.mem_cons.mp hi with rfl | hitl
+      · have hnot : ∀ b ∈ tl, b.val ≠ i.val := fun b hb hveq ↦
+          hnd.1 (Fin.ext hveq ▸ hb)
+        rw [hother i.val hnot r]
+        simp only [init', ↓reduceIte, row]
+        exact dpStep1RowTimed_ret (part.parts i) (vertexWeight G P) maxR hr
+      · exact hmem i hitl r hr
+    · intro j hj r
+      have hj_tl : ∀ i ∈ tl, i.val ≠ j := fun i hi ↦ hj i (List.mem_cons_of_mem a hi)
+      have hja : a.val ≠ j := hj a List.mem_cons_self
+      rw [hother j hj_tl r]
+      simp [init', hja.symm]
+
+private lemma dpStep1Timed_time_le
+    (G : SimpleGraph V) [DecidableRel G.Adj] (P : Finset V) {χ : ℕ}
+    (part : IndepPartition G P χ) (maxR : ℕ) :
+    (dpStep1Timed G P part maxR).time ≤
+      3 * (Finset.univ \ P).card + 2 * χ * (maxR + 1) := by
+  unfold dpStep1Timed
+  have hspec := foldl_dpStep1Timed_spec G P part maxR (List.finRange χ) (List.nodup_finRange χ)
+    ⟨fun _ _ ↦ 0, 0⟩
+  dsimp only at hspec
+  rw [hspec.1, zero_add]
+  have hsum_le :
+      ((List.finRange χ).map fun i ↦
+        (dpStep1RowTimed (part.parts i) (vertexWeight G P) maxR).time).sum ≤
+      ((List.finRange χ).map fun i ↦ 3 * (part.parts i).card + 2 * (maxR + 1)).sum := by
+    refine List.Forall₂.sum_le_sum ?_
+    rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
+    exact List.forall₂_iff_get.mpr ⟨rfl, fun idx _ _ ↦
+      dpStep1RowTimed_time_le (part.parts ((List.finRange χ).get ⟨idx, _⟩))
+        (vertexWeight G P) maxR⟩
+  have hsum_eq :
+      ((List.finRange χ).map fun i ↦ 3 * (part.parts i).card + 2 * (maxR + 1)).sum =
+      ∑ i : Fin χ, (3 * (part.parts i).card + 2 * (maxR + 1)) := by
+    rw [← Fin.sum_univ_def]
+  have hbi : ∑ i : Fin χ, (part.parts i).card = (Finset.univ \ P).card := by
+    rw [← part.cover]
+    symm
+    exact Finset.card_biUnion fun i _ j _ hij ↦ part.pairwiseDisjoint hij
+  have hsum_fin :
+      ∑ i : Fin χ, (3 * (part.parts i).card + 2 * (maxR + 1)) =
+      3 * (Finset.univ \ P).card + 2 * χ * (maxR + 1) := by
+    rw [Finset.sum_add_distrib, ← Finset.mul_sum, hbi, Finset.sum_const, Finset.card_fin]
+    ring
+  omega
+
+private lemma dpStep1Timed_ret
+    (G : SimpleGraph V) [DecidableRel G.Adj] (P : Finset V) {χ : ℕ}
+    (part : IndepPartition G P χ) (maxR : ℕ) {i r : ℕ} (hi : i < χ) (hr : r ≤ maxR) :
+    (dpStep1Timed G P part maxR).ret i r = dpTableExt G P part i r := by
+  unfold dpStep1Timed
+  have hspec := foldl_dpStep1Timed_spec G P part maxR (List.finRange χ) (List.nodup_finRange χ)
+    ⟨fun _ _ ↦ 0, 0⟩
+  dsimp only at hspec
+  have hmem : (⟨i, hi⟩ : Fin χ) ∈ List.finRange χ := List.mem_finRange _
+  rw [hspec.2.1 ⟨i, hi⟩ hmem r hr, dpTableExt_of_lt G P part hi r]
+
+/-- Full `DPBound` algorithm (`subsec:packcolor`, `main.tex:642-656`) in `TimeM ℕ`, explicitly
+timing Step 1's $O(|V \setminus P|)$ counting-sort and two-pointer table construction together with
+Step 2's $O(\chi \cdot r(P)^2)$ bottom-up DP and Step 3's addition. -/
+noncomputable def dpBoundTimed
+    (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) (P : Finset V) {χ : ℕ}
+    (part : IndepPartition G P χ) : TimeM ℕ ℕ :=
+  if 0 ≤ residualGap G k P then
+    let maxR := (residualGap G k P).toNat
+    let step1 := dpStep1Timed G P part maxR
+    let step2 := dpBottomUpTimed step1.ret maxR χ
+    ⟨P.card + step2.ret maxR, step1.time + step2.time + 1⟩
+  else
+    ⟨0, 1⟩
+
+private lemma dpRecurrence_congr_table {t₁ t₂ : ℕ → ℕ → ℕ} (m r : ℕ)
+    (h : ∀ i < m, ∀ r' ≤ r, t₁ i r' = t₂ i r') :
+    dpRecurrence t₁ m r = dpRecurrence t₂ m r := by
+  exact le_antisymm
+    (dpRecurrence_mono_table m r fun i hi r' hr' ↦ le_of_eq (h i hi r' hr'))
+    (dpRecurrence_mono_table m r fun i hi r' hr' ↦ le_of_eq (h i hi r' hr').symm)
+
+/-- Exactness of `dpBoundTimed`: returns the exact value of `dpBound G k P part`. -/
+theorem dpBoundTimed_correct
+    (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) (P : Finset V) {χ : ℕ}
+    (part : IndepPartition G P χ) :
+    (dpBoundTimed G k P part).ret = dpBound G k P part := by
+  unfold dpBoundTimed dpBound
+  split_ifs with hgap
+  · dsimp only
+    congr 1
+    rw [dpBottomUpTimed_correct _ _ χ le_rfl]
+    exact dpRecurrence_congr_table χ (residualGap G k P).toNat fun i hi r' hr' ↦
+      dpStep1Timed_ret G P part (residualGap G k P).toNat hi hr'
+  · rfl
+
+/-- Running-time upper bound for `dpBoundTimed` (`main.tex:654-656`):
+`3 * |V \ P| + 3 * χ * (r(P) + 1)^2 + 1`, i.e., $O(|V \setminus P| + \chi \cdot r(P)^2)$
+covering both Step 1 preprocessing and Step 2 bottom-up DP. -/
+theorem dpBoundTimed_time_le
+    (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) (P : Finset V) {χ : ℕ}
+    (part : IndepPartition G P χ) :
+    (dpBoundTimed G k P part).time ≤
+      3 * (Finset.univ \ P).card + 3 * χ * ((residualGap G k P).toNat + 1) ^ 2 + 1 := by
+  unfold dpBoundTimed
+  split_ifs with hgap
+  · dsimp only
+    set maxR := (residualGap G k P).toNat
+    have h1 := dpStep1Timed_time_le G P part maxR
+    have h2 := dpBottomUpTimed_time_le (dpStep1Timed G P part maxR).ret maxR χ
+    have hlin : 2 * χ * (maxR + 1) ≤ 2 * χ * (maxR + 1) ^ 2 := by
+      have hsq : maxR + 1 ≤ (maxR + 1) ^ 2 := Nat.le_self_pow (by omega) _
+      exact Nat.mul_le_mul_left (2 * χ) hsq
+    have hcombine : 2 * χ * (maxR + 1) + χ * (maxR + 1) ^ 2 ≤ 3 * χ * (maxR + 1) ^ 2 := by
+      linarith
+    omega
+  · simp only [Nat.le_add_left]
+
+end DPBoundFullTimed
 
 end DPBound
 

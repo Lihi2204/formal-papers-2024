@@ -25,24 +25,24 @@ Gauss-Green Formula and Cauchy Fluxes* (`arXiv:2410.09214v1`), under standard Le
 
 ## Main declarations & source correspondence
 
-- **Lines 891–934, Lemma 2.10 (`\label{muyutil}`)**: `variation_divMeasure_compl_support_eq_zero`,
+- **Lines 891–934, Lemma 2.10 **: `variation_divMeasure_compl_support_eq_zero`,
   `isExtendedDivMeasure_of_support_subset`, `divMeasure_eq_of_support_subset`,
   `divMeasure_apply_univ_eq_zero`, and `divMeasure_apply_self_eq_zero`.
-- **Lines 937–961, Corollary 2.11 (`\label{cor:normaltrace_closure}`)**:
+- **Lines 937–961, Corollary 2.11 **:
   `normalTraceW1Infty_eq_integral_sdiff_of_tsupport_subset` and
   `normalTraceW1Infty_closure_eq_integral_sdiff`.
-- **Lines 963–981, Remark 2.12 (`\label{rem:inner_outer_trace}`, Eq. `\label{eq:trace_jump}`)**:
+- **Lines 963–981, Remark 2.12 (Eq.)**:
   `normalTraceW1Infty_sub_closure`, `normalTraceW1Infty_eq_closure_of_variation_frontier_eq_zero`,
   `countable_normalTraceW1Infty_parallelSet_ne_closure`, and
   `normalTraceW1Infty_lpDivMeasure_eq_closure`.
-- **Lines 1021–1054, Lemma 2.14 (`\label{soporte}`)**: `abs_normalTraceC1_le`,
+- **Lines 1021–1054, Lemma 2.14 **: `abs_normalTraceC1_le`,
   `normalTraceDistOrderOne`, `dsupport_normalTraceDistOrderOne_subset_frontier`,
   `dsupport_normalTraceDist_subset_frontier`, `normalTraceC1_eq_zero_of_disjoint_tsupport_frontier`,
   and `normalTraceW1Infty_eq_zero_of_disjoint_tsupport_frontier`.
-- **Lines 1061–1167, Theorem 2.15 (`\label{prop:normaltrace_support}`) & Remark 2.16**:
+- **Lines 1061–1167, Theorem 2.15 & Remark 2.16**:
   `normalTraceW1Infty_eq_zero_of_eq_zero_on_frontier` and
   `normalTraceW1Infty_lpDivMeasure_eq_zero_of_eq_zero_on_frontier`.
-- **Lines 1170–1201, Corollary 2.17 (`\label{eq:normaltrace_lipschitz_dual}`)**:
+- **Lines 1170–1201, Corollary 2.17 **:
   `BoundedLipschitzOn`, `restrictBoundedLipschitz`, `extendBoundedLipschitz`,
   `normalTraceLipschitzDual`, `normalTraceLipschitzDual_restrict`, and
   `existsUnique_normalTraceLipschitzDual`.
@@ -150,7 +150,7 @@ theorem divMeasure_eq_of_support_subset {Ω Ω' : Set (Euc (Fin n))} (hΩ : IsOp
     (hΩ' : IsOpen Ω') (hsub : Ω ⊆ Ω') {F : VecM n} (hF : IsExtendedDivMeasure Ω F)
     (hsupp : Measure.support F.variation ⊆ Ω) : divMeasure Ω' F = divMeasure Ω F :=
   (isExtendedDivMeasure_and_divMeasure_eq_of_support_subset hΩ hΩ' hsub hF hsupp).2
-/-- **Lemma 2.10 (global form, `\label{muyutil}`)**: $(\mathrm{div}\,\mathbf{F})(\mathbb{R}^n) = 0$
+/-- **Lemma 2.10 (global form)**: $(\mathrm{div}\,\mathbf{F})(\mathbb{R}^n) = 0$
 when $\mathrm{spt}(|\mathbf{F}|) \subseteq \Omega$. -/
 theorem divMeasure_apply_univ_eq_zero {Ω : Set (Euc (Fin n))} (hΩ : IsOpen Ω) {F : VecM n}
     (hF : IsExtendedDivMeasure Ω F) (hsupp : Measure.support F.variation ⊆ Ω) :
@@ -195,7 +195,7 @@ theorem divMeasure_apply_univ_eq_zero {Ω : Set (Euc (Fin n))} (hΩ : IsOpen Ω)
       fun _ hy ↦ hχ_one k (ball_subset_closedBall hy)
     rw [hev.gradient_eq]; simp [gradient]
   exact tendsto_nhds_unique ht_lhs (ht_rhs.congr' (Eventually.of_forall fun k ↦ (hibp k).symm))
-/-- **Lemma 2.10 (`\label{muyutil}`, lines 891–934)**: $(\mathrm{div}\,\mathbf{F})(\Omega) = 0$
+/-- **Lemma 2.10 (lines 891–934)**: $(\mathrm{div}\,\mathbf{F})(\Omega) = 0$
 when $\mathrm{spt}(|\mathbf{F}|) \subseteq \Omega$. -/
 theorem divMeasure_apply_self_eq_zero {Ω : Set (Euc (Fin n))} (hΩ : IsOpen Ω) {F : VecM n}
     (hF : IsExtendedDivMeasure Ω F) (hsupp : Measure.support F.variation ⊆ Ω) :
@@ -235,7 +235,7 @@ theorem normalTraceW1Infty_eq_integral_sdiff_of_tsupport_subset (Ω : Opens (Euc
   rw [normalTraceW1Infty_def, show -(divMeasure Ω G) E = -σ E from rfl, hneg,
     show σ = divMeasure Ω G from rfl, divMeasure_w1pTop_smul, add_apply,
     signedSmul_apply (integrable_w1pTopRep _ Ω u), add_comm]
-/-- **Corollary 2.11 (`\label{cor:normaltrace_closure}`, lines 937–961)**. -/
+/-- **Corollary 2.11 (lines 937–961)**. -/
 theorem normalTraceW1Infty_closure_eq_integral_sdiff (Ω : Opens (Euc (Fin n))) {F : VecM n}
     (hF : IsExtendedDivMeasure Ω F) (U : Set (Euc (Fin n))) {u : TauCeti.W1p volume Ω ⊤}
     (hsu : tsupport (w1pTopRep Ω u) ⊆ Ω) :
@@ -243,7 +243,7 @@ theorem normalTraceW1Infty_closure_eq_integral_sdiff (Ω : Opens (Euc (Fin n))) 
       (anzellottiPairing Ω F u) ((Ω : Set (Euc (Fin n))) \ closure U) +
         ∫ᵛ x in (Ω : Set (Euc (Fin n))) \ closure U, w1pTopRep Ω u x ∂[mulRR; divMeasure Ω F] :=
   normalTraceW1Infty_eq_integral_sdiff_of_tsupport_subset Ω hF isClosed_closure.measurableSet hsu
-/-- **Jump formula across $\partial U$** (Remark 2.12, Eq. 2.28 `\label{eq:trace_jump}`). -/
+/-- **Jump formula across $\partial U$** (Remark 2.12, Eq. 2.28). -/
 theorem normalTraceW1Infty_sub_closure (Ω : Opens (Euc (Fin n))) (F : VecM n)
     {U : Set (Euc (Fin n))} (hU : IsOpen U) (u : TauCeti.W1p volume Ω ⊤) :
     normalTraceW1Infty Ω F U u - normalTraceW1Infty Ω F (closure U) u =
@@ -507,7 +507,7 @@ theorem normalTraceC1_eq_zero_of_disjoint_tsupport_frontier (Ω : Opens (Euc (Fi
     · exact indicator_of_mem hx φ
     · rw [indicator_of_notMem hx, image_eq_zero_of_notMem_tsupport fun hm ↦ hx (hsupp hm)]
   rwa [w1pTopRep_w1pTopOfBoundedLipschitz_eq_indicator, hind]
-/-- **Lemma 2.14 (`\label{soporte}`, order-1 support)**. -/
+/-- **Lemma 2.14 (order-1 support)**. -/
 theorem dsupport_normalTraceDistOrderOne_subset_frontier (Ω : Opens (Euc (Fin n))) {F : VecM n}
     (hF : IsExtendedDivMeasure Ω F) {E : Set (Euc (Fin n))} (hE : MeasurableSet E)
     (hEΩ : IsCompactlyContained E Ω) :
@@ -517,7 +517,7 @@ theorem dsupport_normalTraceDistOrderOne_subset_frontier (Ω : Opens (Euc (Fin n
       normalTraceC1_eq_zero_of_disjoint_tsupport_frontier Ω hF hE hEΩ φ.contDiff
         φ.hasCompactSupport φ.tsupport_subset (subset_compl_iff_disjoint_right.mp hφ_sub))
     isClosed_frontier
-/-- **Lemma 2.14 (`\label{soporte}`, $\mathcal{D}'(\Omega)$ support)**. -/
+/-- **Lemma 2.14 ($\mathcal{D}'(\Omega)$ support)**. -/
 theorem dsupport_normalTraceDist_subset_frontier (Ω : Opens (Euc (Fin n))) {F : VecM n}
     (hF : IsExtendedDivMeasure Ω F) {E : Set (Euc (Fin n))} (hE : MeasurableSet E)
     (hEΩ : IsCompactlyContained E Ω) :
@@ -593,7 +593,7 @@ private lemma abs_setIntegral_le_of_variation_compl_eq_zero (σ : SignM n)
         (Measure.restrict_le_self univ))
   exact mul_le_mul (mul_le_of_le_one_right hC0 (by simp)) hvar_le measureReal_nonneg hC0
 
-/-- Key limit identity Eq. (2.40) (`\label{eq:delta_limit_zerotrace}`, lines 1079–1141). -/
+/-- Key limit identity Eq. (2.40) (lines 1079–1141). -/
 private lemma integral_divMeasure_add_anzellottiPairing_sdiff_frontier_eq_zero
     (Ω : Opens (Euc (Fin n))) {F : VecM n} (hF : IsExtendedDivMeasure Ω F)
     {E : Set (Euc (Fin n))} (hE : MeasurableSet E) (hEΩ : IsCompactlyContained E Ω)
@@ -789,7 +789,7 @@ private lemma integral_divMeasure_add_anzellottiPairing_sdiff_frontier_eq_zero
     exact squeeze_zero (fun _ ↦ norm_nonneg _)
       (fun k ↦ by rw [sub_zero, Real.norm_eq_abs]; exact h_step (hδseq_pos k) (hδseq_le k)) ht_rhs0
   exact tendsto_nhds_unique (ht_div.add ht_anz) ht_zero
-/-- **Theorem 2.15 (`\label{prop:normaltrace_support}`, lines 1061–1156)**. -/
+/-- **Theorem 2.15 (lines 1061–1156)**. -/
 theorem normalTraceW1Infty_eq_zero_of_eq_zero_on_frontier (Ω : Opens (Euc (Fin n))) {F : VecM n}
     (hF : IsExtendedDivMeasure Ω F) {E : Set (Euc (Fin n))} (hE : MeasurableSet E)
     (hEΩ : IsCompactlyContained E Ω)
@@ -896,13 +896,13 @@ theorem continuous (f : BoundedLipschitzOn S) : Continuous f := f.lipschitz'.cho
 noncomputable def toBCF (f : BoundedLipschitzOn S) : S →ᵇ ℝ :=
   BoundedContinuousFunction.ofNormedAddCommGroup f f.continuous (Classical.choose f.bounded')
     fun x ↦ (Real.norm_eq_abs _).trans_le (Classical.choose_spec f.bounded' x)
-@[simp] theorem toBCF_apply (f : BoundedLipschitzOn S) (x : S) : f.toBCF x = f x := (rfl)
+@[simp] theorem toBCF_apply (f : BoundedLipschitzOn S) (x : S) : f.toBCF x = f x := by rfl
 theorem abs_le_norm_toBCF (f : BoundedLipschitzOn S) (x : S) : |f x| ≤ ‖f.toBCF‖ :=
   (Real.norm_eq_abs (f.toBCF x)).symm.trans_le (f.toBCF.norm_coe_le_norm x)
 /-- Minimal Lipschitz constant $\mathrm{Lip}_S(f)$ on $S$. -/
 noncomputable def lipConst (f : BoundedLipschitzOn S) : ℝ≥0 := sInf {K : ℝ≥0 | LipschitzWith K f}
 theorem lipConst_def (f : BoundedLipschitzOn S) :
-    f.lipConst = sInf {K : ℝ≥0 | LipschitzWith K f} := (rfl)
+    f.lipConst = sInf {K : ℝ≥0 | LipschitzWith K f} := by rfl
 theorem lipschitzWith_lipConst (f : BoundedLipschitzOn S) : LipschitzWith f.lipConst f := by
   refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
   rcases eq_or_lt_of_le (@dist_nonneg _ _ x y) with hd0 | hd_pos
@@ -939,24 +939,27 @@ instance instSMul : SMul ℝ (BoundedLipschitzOn S) where
   smul c f := ⟨c • (f : S → ℝ), ⟨|c| * ‖f.toBCF‖, fun x ↦ by
       simpa [abs_mul] using mul_le_mul_of_nonneg_left (f.abs_le_norm_toBCF x) (abs_nonneg c)⟩,
     ⟨‖c‖₊ * f.lipConst, by exact lipschitzWith_smul_fun c f⟩⟩
-@[simp] theorem coe_zero : ((0 : BoundedLipschitzOn S) : S → ℝ) = 0 := (rfl)
-@[simp] theorem coe_add (f g : BoundedLipschitzOn S) : (↑(f + g) : S → ℝ) = f + g := (rfl)
-@[simp] theorem coe_neg (f : BoundedLipschitzOn S) : (↑(-f) : S → ℝ) = -f := (rfl)
-@[simp] theorem coe_sub (f g : BoundedLipschitzOn S) : (↑(f - g) : S → ℝ) = f - g := (rfl)
-@[simp] theorem coe_smul (c : ℝ) (f : BoundedLipschitzOn S) : (↑(c • f) : S → ℝ) = c • f := (rfl)
-@[simp] theorem zero_apply (x : S) : (0 : BoundedLipschitzOn S) x = 0 := (rfl)
-@[simp] theorem add_apply (f g : BoundedLipschitzOn S) (x : S) : (f + g) x = f x + g x := (rfl)
-@[simp] theorem neg_apply (f : BoundedLipschitzOn S) (x : S) : (-f) x = -f x := (rfl)
-@[simp] theorem sub_apply (f g : BoundedLipschitzOn S) (x : S) : (f - g) x = f x - g x := (rfl)
-@[simp] theorem smul_apply (c : ℝ) (f : BoundedLipschitzOn S) (x : S) : (c • f) x = c * f x := (rfl)
-@[simp] theorem toBCF_zero : (0 : BoundedLipschitzOn S).toBCF = 0 := by ext; rfl
+@[simp] theorem coe_zero : ((0 : BoundedLipschitzOn S) : S → ℝ) = 0 := by rfl
+@[simp] theorem coe_add (f g : BoundedLipschitzOn S) : (↑(f + g) : S → ℝ) = f + g := by rfl
+@[simp] theorem coe_neg (f : BoundedLipschitzOn S) : (↑(-f) : S → ℝ) = -f := by rfl
+@[simp] theorem coe_sub (f g : BoundedLipschitzOn S) : (↑(f - g) : S → ℝ) = f - g := by rfl
+@[simp] theorem coe_smul (c : ℝ) (f : BoundedLipschitzOn S) : (↑(c • f) : S → ℝ) = c • f := by rfl
+@[simp] theorem zero_apply (x : S) : (0 : BoundedLipschitzOn S) x = 0 := by rfl
+@[simp] theorem add_apply (f g : BoundedLipschitzOn S) (x : S) : (f + g) x = f x + g x := by rfl
+@[simp] theorem neg_apply (f : BoundedLipschitzOn S) (x : S) : (-f) x = -f x := by rfl
+@[simp] theorem sub_apply (f g : BoundedLipschitzOn S) (x : S) : (f - g) x = f x - g x := by rfl
+@[simp] theorem smul_apply (c : ℝ) (f : BoundedLipschitzOn S) (x : S) :
+    (c • f) x = c * f x := by rfl
+@[simp] theorem toBCF_zero : (0 : BoundedLipschitzOn S).toBCF = 0 := by
+  ext x; change (0 : BoundedLipschitzOn S) x = 0; rfl
 @[simp] theorem toBCF_add (f g : BoundedLipschitzOn S) :
-    (f + g).toBCF = f.toBCF + g.toBCF := by ext; rfl
-@[simp] theorem toBCF_neg (f : BoundedLipschitzOn S) : (-f).toBCF = -f.toBCF := by ext; rfl
+    (f + g).toBCF = f.toBCF + g.toBCF := by ext x; simp [toBCF_apply f x, toBCF_apply g x]
+@[simp] theorem toBCF_neg (f : BoundedLipschitzOn S) : (-f).toBCF = -f.toBCF := by
+  ext x; simp [toBCF_apply f x]
 @[simp] theorem toBCF_sub (f g : BoundedLipschitzOn S) :
-    (f - g).toBCF = f.toBCF - g.toBCF := by ext; rfl
+    (f - g).toBCF = f.toBCF - g.toBCF := by ext x; simp [toBCF_apply f x, toBCF_apply g x]
 @[simp] theorem toBCF_smul (c : ℝ) (f : BoundedLipschitzOn S) :
-    (c • f).toBCF = c • f.toBCF := by ext; rfl
+    (c • f).toBCF = c • f.toBCF := by ext x; simp [toBCF_apply f x]
 @[simp] theorem lipConst_zero : (0 : BoundedLipschitzOn S).lipConst = 0 :=
   nonpos_iff_eq_zero.mp (lipConst_le_iff.mpr (LipschitzWith.const 0))
 theorem lipConst_add_le (f g : BoundedLipschitzOn S) :
@@ -1001,11 +1004,11 @@ noncomputable instance instNormedAddCommGroup : NormedAddCommGroup (BoundedLipsc
         have hbcf : f.toBCF = 0 := norm_eq_zero.mp <|
           le_antisymm (by linarith [f.lipConst.coe_nonneg]) (norm_nonneg _)
         ext x; exact congrArg (fun g : S →ᵇ ℝ ↦ g x) hbcf }
-theorem norm_def (f : BoundedLipschitzOn S) : ‖f‖ = ‖f.toBCF‖ + (f.lipConst : ℝ) := (rfl)
+theorem norm_def (f : BoundedLipschitzOn S) : ‖f‖ = ‖f.toBCF‖ + (f.lipConst : ℝ) := by rfl
 theorem norm_toBCF_le (f : BoundedLipschitzOn S) : ‖f.toBCF‖ ≤ ‖f‖ :=
   le_add_of_nonneg_right f.lipConst.coe_nonneg
 theorem coe_lipConst_le (f : BoundedLipschitzOn S) : (f.lipConst : ℝ) ≤ ‖f‖ :=
-  le_add_of_nonneg_left (norm_nonneg _)
+  le_add_of_nonneg_left (norm_nonneg f.toBCF)
 theorem abs_apply_le_norm (f : BoundedLipschitzOn S) (x : S) : |f x| ≤ ‖f‖ :=
   (f.abs_le_norm_toBCF x).trans f.norm_toBCF_le
 noncomputable instance instNormedSpace : NormedSpace ℝ (BoundedLipschitzOn S) where
@@ -1143,7 +1146,7 @@ private lemma normalTraceW1Infty_eq_of_eqOn_frontier (Ω : Opens (Euc (Fin n))) 
       w1pTopRep_w1pTopOfBoundedLipschitz_of_mem Ω hφ₂ (hfrΩ hx), heq hx, sub_self]
   linarith [normalTraceW1Infty_sub Ω hF U
     (w1pTopOfBoundedLipschitz Ω hφ₁) (w1pTopOfBoundedLipschitz Ω hφ₂), h0]
-/-- **Corollary 2.17 (`\label{eq:normaltrace_lipschitz_dual}`, lines 1170–1201)**: the continuous
+/-- **Corollary 2.17 (lines 1170–1201)**: the continuous
 linear functional $N_U \in \mathrm{Lip}_{\mathrm{b}}(\partial U)^*$ on open $U \Subset \Omega$. -/
 noncomputable def normalTraceLipschitzDual (Ω : Opens (Euc (Fin n))) {F : VecM n}
     (hF : IsExtendedDivMeasure Ω F) {U : Set (Euc (Fin n))} (hU : IsOpen U)
@@ -1188,7 +1191,7 @@ theorem normalTraceLipschitzDual_apply (Ω : Opens (Euc (Fin n))) {F : VecM n}
     (hUΩ : IsCompactlyContained U Ω) (φ₀ : BoundedLipschitzOn (frontier U)) :
     normalTraceLipschitzDual Ω hF hU hUΩ φ₀ = normalTraceW1Infty Ω F U
       (w1pTopOfBoundedLipschitz Ω (isBoundedLipschitzOn_extendBoundedLipschitz Ω φ₀)) := (rfl)
-/-- **Equation (2.43) (`\label{eq:normaltrace_lipschitz_dual}`)**:
+/-- **Equation (2.43) **:
 $N_U(\phi|_{\partial U}) = \langle \mathbf{F} \cdot \nu, \phi \rangle_{\partial U}$ on
 $\mathrm{Lip}_{\mathrm{b}}(\Omega)$. -/
 @[simp] theorem normalTraceLipschitzDual_restrict (Ω : Opens (Euc (Fin n))) {F : VecM n}

@@ -48,11 +48,11 @@ on Borel subsets in $\mathbb{R}^n$:
 ## Source correspondence
 
 * Source: `arXiv:2410.09214v1` (`main.tex`).
-* Definition 2.3 (`\label{allthetime}`, Eqs. 2.8–2.11, lines 638–678): `divTotalVariation`,
+* Definition 2.3 (Eqs. 2.8–2.11, lines 638–678): `divTotalVariation`,
   `IsExtendedDivMeasure`, `existsUnique_divMeasure`, `divMeasure`, `variation_divMeasure_open`,
   `variation_divMeasure_eq_iInf_isOpen`, `extDivMeasureNorm`, `lpDivTotalVariation`,
   `IsLpDivMeasure`, `lpDivMeasure`, `lpDivMeasureNorm`.
-* Definition 2.4 (`\label{defn:normal_trace}`, Eqs. 2.12–2.13, lines 688–706) and Lemma 2.6
+* Definition 2.4 (Eqs. 2.12–2.13, lines 688–706) and Lemma 2.6
   (lines 714–732): `normalTraceC1`, `normalTraceDist`, `HasNormalTraceMeasure`,
   `exists_hasNormalTraceMeasure_iff`, `hasNormalTraceMeasure_iff_eq_divMeasure_sub`.
 
@@ -865,7 +865,7 @@ theorem isLpDivMeasure_def (Ω : Set (Euc (Fin n))) (p : ℝ≥0∞) (f : Euc (F
     IsLpDivMeasure Ω p f ↔ 1 ≤ p ∧ MemLp f p (volume.restrict Ω) ∧ lpDivTotalVariation Ω f < ⊤ :=
   Iff.rfl
 
-/-- **Equation (2.9)** (`\label{eq:lp_product_represenation}`). -/
+/-- **Equation (2.9)**. -/
 theorem integral_gradient_withDensityᵥ_eq {Ω : Set (Euc (Fin n))}
     {f : Euc (Fin n) → Euc (Fin n)} (hf : IntegrableOn f Ω volume)
     {φ : Euc (Fin n) → ℝ} (hφ : ContDiff ℝ 1 φ) (hc : HasCompactSupport φ) :
@@ -1107,7 +1107,7 @@ theorem divDist_eq_signedMeasureDist_divMeasure (Ω : Opens (Euc (Fin n))) {F : 
     φ.contDiff φ.hasCompactSupport φ.tsupport_subset).symm
 
 /-- **Interior normal trace pairing** $\langle \mathbf{F} \cdot \nu, \varphi \rangle_{\partial E}$
-(Definition 2.4, Eq. 2.12 `\label{normal_trace}`). -/
+(Definition 2.4, Eq. 2.12). -/
 noncomputable def normalTraceC1 (Ω : Set (Euc (Fin n))) (F : VecM n) (E : Set (Euc (Fin n)))
     (φ : Euc (Fin n) → ℝ) : ℝ :=
   -∫ᵛ x, E.indicator (gradient φ) x ∂[innerSL ℝ; F] -
@@ -1125,12 +1125,12 @@ theorem normalTraceC1_eq_restrict (Ω : Set (Euc (Fin n))) (F : VecM n) {E : Set
   rw [normalTraceC1_def, VectorMeasure.integral_indicator hE, VectorMeasure.integral_indicator hE]
 
 /-- **Distributional normal trace** $\langle \mathbf{F} \cdot \nu, \cdot \rangle_{\partial E} \in
-\mathcal{D}'(\Omega)$ (Definition 2.4, Eq. 2.13 `\label{eq:normaltrace_eq}`). -/
+\mathcal{D}'(\Omega)$ (Definition 2.4, Eq. 2.13). -/
 noncomputable def normalTraceDist (Ω : Opens (Euc (Fin n))) (F : VecM n)
     (E : Set (Euc (Fin n))) : 𝓓'(Ω, ℝ) :=
   divDist Ω (F.restrict E) - signedMeasureDist Ω ((divMeasure (Ω : Set (Euc (Fin n))) F).restrict E)
 
-/-- **Equation (2.13)** (`\label{eq:normaltrace_eq}`). -/
+/-- **Equation (2.13)**. -/
 theorem normalTraceDist_def (Ω : Opens (Euc (Fin n))) (F : VecM n) (E : Set (Euc (Fin n))) :
     normalTraceDist Ω F E = divDist Ω (F.restrict E) -
       signedMeasureDist Ω ((divMeasure (Ω : Set (Euc (Fin n))) F).restrict E) := (rfl)

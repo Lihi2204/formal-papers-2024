@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module establishes the stochastic-Fubini identification, predictability, pathwise continuity,
 BDG $L^4(\mathbf{P})$ / `BrownianIntegrable` regularity, and exact martingale variance identity for
-the generalized half-Einstein estimator from Proposition 2.6 in `arXiv:2410.00278v1`
+the generalized half-Einstein estimator from Proposition 2.6 in `arXiv:2410.00278v2`
 (*Neural network approaches for variance reduction in fluctuation formulas* by G. A. Pavliotis,
 R. Spacek, G. Stoltz, and U. Vaes):
 
@@ -38,7 +38,7 @@ R. Spacek, G. Stoltz, and U. Vaes):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.00278v1`), Section 2, proof of Proposition 2.6
+* `main.tex` (`arXiv:2410.00278v2`), Section 2, proof of Proposition 2.6
   (`\label{prop:var_standard_HE}`, lines 830–915 and 954–965).
 
 ## Formalization notes

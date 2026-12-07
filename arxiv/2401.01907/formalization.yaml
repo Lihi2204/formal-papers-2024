@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2401.01907"
     source_category: "arxiv"
     arxiv: "2401.01907"
+    arxiv_version: "v3"
     doi: "10.46298/cm.12784"
     venue: "Communications in Mathematics, Volume 32 (2024), Issue 1 (April 3, 2024) cm:12784"
 

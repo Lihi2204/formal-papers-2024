@@ -16,8 +16,8 @@ public import Papers.arxiv_2409_14528.FlowingColourings
 /-!
 # Flowing Colourings on MP-Trees, MP-Forests, and Spanning Forests
 
-This module formalizes the remaining results of Section 5.2 (*Digraph colourings*) and Theorem
-`thm:intro-colouring` of Luigi Caputi, Carlo Collari, and Sabino Di Trani, *Multipath matroids,
+This module formalizes the remaining results of Section 5.2 (*Digraph colourings*) and Theorem 1.2
+(`matroidi.tex:131`) of Luigi Caputi, Carlo Collari, and Sabino Di Trani, *Multipath matroids,
 digraph colourings, and the Tutte polynomial* (`arXiv:2409.14528v1`, *Discrete Mathematics*, 2026):
 
 - Theorem `thm:colouringtrees`, the following remark, and Corollary `cor:colouringforests`:
@@ -27,7 +27,7 @@ digraph colourings, and the Tutte polynomial* (`arXiv:2409.14528v1`, *Discrete M
   the literal statement omitting looplessness, and the repaired theorem `thm_colST`) and Corollary
   `cor:tuttecolouring` (`cor_tuttecolouring`).
 
-All declarations live strictly inside `namespace Papers.«arxiv-2409.14528»`.
+All declarations live strictly inside `namespace Papers.arxiv_2409_14528`.
 -/
 
 public section

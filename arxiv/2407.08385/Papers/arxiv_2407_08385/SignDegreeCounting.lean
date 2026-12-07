@@ -26,8 +26,8 @@ This module proves Theorems 5.8 and 5.9 of `arXiv:2407.08385` unconditionally un
 axioms:
 
 * **Theorem 5.8 (`th: full sign degree`, Saks 1993 / Anthony 1995)**: via Cover's theorem for
-  linear sign-pattern counting, all but a `2^{-2^{t - 2}}` fraction of `t`-bit Boolean functions
-  have sign degree at least `t / 4` (for `t ≥ 8`).
+  linear sign-pattern counting, all but a `2 / 2^{2^{n - 1}}` fraction of `n`-bit Boolean
+  functions have sign degree strictly greater than `n / 5` (for `n ≥ 30`).
 * **Theorem 5.9 (`th: recursive function composition`)**: for any `t`-bit Boolean function `h` with
   linear sign degree `deg_±(h) ≥ α t` (`α > 0`) and recursion depth `d ≥ 2`, both `f ∘ h^d` and
   `h^d ∘ g` satisfy approximate-degree composition up to a `t`-dependent factor.

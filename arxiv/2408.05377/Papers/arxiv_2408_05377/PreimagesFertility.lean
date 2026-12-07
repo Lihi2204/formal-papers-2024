@@ -69,19 +69,19 @@ $\phi_{\overline{aba}}$ and $\phi_{aba}$ on set partitions in Ganesh, Xia, and Y
 
 Source file: `proofs2.tex`:
 
-- `\label{pconsimg_exp}` (`proofs2.tex:4-12`): `two_pow_le_card_preimage_consExpTarget`,
+- Theorem 4.1 (`proofs2.tex:4-12`): `two_pow_le_card_preimage_consExpTarget`,
   `two_pow_le_maxPreimages_phiConsAba`, `exists_exp_lower_bound_maxPreimages_phiConsAba`.
-- `\label{pimg_exp}` (`proofs2.tex:14-20`): `card_preimage_phiAba_consExpTarget`,
+- Theorem 4.2 (`proofs2.tex:14-20`): `card_preimage_phiAba_consExpTarget`,
   `choose_le_maxPreimages_phiAba`, `two_pow_le_maxPreimages_phiAba`,
   `exists_exp_lower_bound_maxPreimages_phiAba`.
-- `\label{fert_aba_cons}` (`proofs2.tex:24-36`): `card_preimage_fertConsTarget`,
+- Theorem 4.3 (`proofs2.tex:24-36`): `card_preimage_fertConsTarget`,
   `exists_card_preimage_phiConsAba_eq`, `isFertilityNumber_phiConsAba`.
-- `\label{fert_aba}` (`proofs2.tex:40-51`): `card_preimage_fertAbaTarget`,
+- Theorem 4.4 (`proofs2.tex:40-51`): `card_preimage_fertAbaTarget`,
   `exists_card_preimage_phiAba_eq`, `isFertilityNumber_phiAba`.
 
 ## Formalization Notes
 
-In the proof of `\label{pconsimg_exp}` (`proofs2.tex:9-11` in
+In the proof of Theorem 4.1 (`proofs2.tex:9-11` in
 `arXiv:2408.05377v1`), the intermediate step claims that $p^* = a_1 a_2 \cdots a_n a_{n+1}^k$ has
 $\binom{k+n-1}{k-1}$ preimages under $\phi_{\overline{aba}}$. Under consecutive pattern avoidance,
 placing two or more distinct singletons into the same gap between adjacent copies of $a_{n+1}$
@@ -90,12 +90,12 @@ $\binom{3}{1} = 3$ (`card_preimage_consExpTarget_two_two`,
 `card_preimage_consExpTarget_two_two_ne_choose`), because `phiConsAba [2, 0, 1, 2] = [2, 1, 0, 2]`.
 Restricting each of the $k - 1$ gaps between copies of $a_{n+1}$ to hold at most one singleton
 yields $2^{k-1}$ genuine preimages whenever $k - 1 \le n$
-(`two_pow_le_card_preimage_consExpTarget`), establishing the theorem statement
-`\label{pconsimg_exp}` (`two_pow_le_maxPreimages_phiConsAba`,
+(`two_pow_le_card_preimage_consExpTarget`), establishing Theorem 4.1
+(`two_pow_le_maxPreimages_phiConsAba`,
 `exists_exp_lower_bound_maxPreimages_phiConsAba`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_05377
 
@@ -198,7 +198,7 @@ theorem card_preimageFinset_stdMap_phiAba {q : List ℕ} (hq : IsStandardized q)
 /-! ### 2. Exponential Preimage Growth under $\phi_{\overline{aba}}$ -/
 
 /-- Canonical exponential-preimage witness target $0 \, 1 \cdots (m-1) \, m^k$ of length $m + k$. -/
-def consExpTarget (m k : ℕ) : List ℕ :=
+@[expose] def consExpTarget (m k : ℕ) : List ℕ :=
   List.range m ++ List.replicate k m
 
 theorem consExpTarget_def (m k : ℕ) :
@@ -994,7 +994,7 @@ theorem exists_exp_lower_bound_maxPreimages_phiAba :
 
 /-- Canonical standardized target $0 \, 1^f \, 2 \, 3 \cdots (n - f)$ of length `n` with exact
 preimage count `f` under `stdMap phiConsAba` when `1 ≤ f` and `f + 1 ≤ n`. -/
-def fertConsTarget (f n : ℕ) : List ℕ :=
+@[expose] def fertConsTarget (f n : ℕ) : List ℕ :=
   0 :: List.replicate f 1 ++ (List.range (n - f - 1)).map (· + 2)
 
 theorem fertConsTarget_def (f n : ℕ) :
@@ -1352,7 +1352,7 @@ theorem isFertilityNumber_phiConsAba {f : ℕ} (hf : 0 < f) :
 
 /-- Canonical standardized target $0 \, 1 \cdots (f - 2) \, (f - 1)^2 \, f \cdots (n - 2)$ of
 length `n` with exact preimage count `f` under `stdMap phiAba` when `1 ≤ f` and `f + 1 ≤ n`. -/
-def fertAbaTarget (f n : ℕ) : List ℕ :=
+@[expose] def fertAbaTarget (f n : ℕ) : List ℕ :=
   List.range (f - 1) ++ [f - 1, f - 1] ++ (List.range (n - f - 1)).map (· + f)
 
 theorem fertAbaTarget_def (f n : ℕ) :

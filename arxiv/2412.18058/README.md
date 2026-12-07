@@ -1,5 +1,7 @@
 # Robinson--Schensted shapes arising from cycle decompositions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Robinson--Schensted shapes arising from cycle decompositions* (`arXiv:2412.18058v1`) under `namespace Papers.arxiv_2412_18058`, verifying all compiled definitions, constructions, lemmas, propositions, theorems, and corollaries under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with formal statements of the Section 6 open conjectures and repaired boundary/typo cases documented in `## Formalization Notes`.
 
 ## Source & Attribution

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akinori Nishino, Naomichi Hatano, "Exact
    time-evolving scattering states in open quantum-dot systems with an interaction: Discovery of
-   time-evolving resonant states", arXiv:2403.10251 (v1), https://arxiv.org/abs/2403.10251, DOI:
+   time-evolving resonant states", arXiv:2403.10251 (v3), https://arxiv.org/abs/2403.10251, DOI:
    https://doi.org/10.1088/1751-8121/ad4d31. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 
 Long-time convergence ($t \to +\infty$, Section 3.2) and two-body resonance-pole residue extraction
 ($E \to E_R^{(2)}$, Appendix A.2) for the two-electron scattering states of the open double
-quantum-dot (DQD) system with interdot Coulomb interaction $U'$ (`arXiv:2403.10251v1`).
+quantum-dot (DQD) system with interdot Coulomb interaction $U'$ (`arXiv:2403.10251v3`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ quantum-dot (DQD) system with interdot Coulomb interaction $U'$ (`arXiv:2403.102
 
 ## Source correspondence
 
-In `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v1`):
+In `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v3`):
 - Section 3.2 (`\label{eq:2-scattering-eigenstate_GDQD_Z}`, lines 1731–1798): long-time limits
   $t \to \infty$.
 - Appendix A.2 (`\label{sec:2-ResonantStates}`, lines 2874–2888): residue at $E = E_R^{(2)}$.

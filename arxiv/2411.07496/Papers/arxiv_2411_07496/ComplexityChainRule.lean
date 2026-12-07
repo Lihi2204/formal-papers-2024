@@ -14,14 +14,15 @@ public import Papers.arxiv_2411_07496.IterateBounds
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Topology.MetricSpace.HausdorffDistance
+import Papers.arxiv_2411_07496.MajorizationAndTrajectories
 
 /-!
-# Stepwise Criticality Residual Chain Rule for `FADMM` (`arXiv:2411.07496`)
+# Stepwise Criticality Residual Chain Rule for `FADMM` (`arXiv:2411.07496v2`)
 
 Exact square-root limiting subdifferential chain rule, first-order optimality conditions for the
 `x`-subproblem of `FADMM-D` and `FADMM-Q`, and stepwise criticality residual bounds
 `Γ_1^t, Γ_2^t, Γ_3^t` used in the iteration-complexity proof of Ganzhao Yuan,
-*ADMM for Structured Fractional Minimization* (`arXiv:2411.07496`).
+*ADMM for Structured Fractional Minimization* (`arXiv:2411.07496v2`).
 
 ## Main declarations
 
@@ -38,10 +39,10 @@ Exact square-root limiting subdifferential chain rule, first-order optimality co
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2411.07496`):
-* `main.tex:608-637`.
-* `main.tex:1898-1953`.
-* `main.tex:1969-2023`.
+Read against `main.tex` (`arXiv:2411.07496v2`):
+* `main.tex:671–689`.
+* `main.tex:1965–2023`.
+* `main.tex:2038–2092`.
 -/
 
 public section
@@ -56,7 +57,7 @@ private lemma continuous_of_lipschitz_ccr {E : Type*} [NormedAddCommGroup E] {φ
   (LipschitzWith.of_dist_le_mul (K := C.toNNReal) fun x y ↦ by
     rw [Real.coe_toNNReal C hC, Real.dist_eq, dist_eq_norm]; exact hlip x y).continuous
 
-/-! ### Square-Root Limiting Subdifferential Chain Rule (`main.tex:1993`) -/
+/-! ### Square-Root Limiting Subdifferential Chain Rule (`main.tex:2053`) -/
 
 section SqrtChainRule
 
@@ -137,7 +138,7 @@ private lemma inv_smul_mem_frechetSubdiff_sqrt {X : Type*} [NormedAddCommGroup X
   change s + (1 / (2 * s)) * η (y - u) - ε * ‖y - u‖ ≤ sy; linarith
 
 /-- Exact limiting subdifferential chain rule `∂(√d)(x) = (1 / (2 √(d(x)))) ∂d(x)` at any
-`x` with `d(x) > 0` for `C_d`-Lipschitz `d` on any real inner product space (`main.tex:1993`). -/
+`x` with `d(x) > 0` for `C_d`-Lipschitz `d` on any real inner product space (`main.tex:2053`). -/
 theorem realSubdiff_sqrt_of_lipschitz {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     {d : X → ℝ} {C_d : ℝ} (hCd : 0 ≤ C_d)
     (hd_lip : ∀ x x' : X, |d x - d x'| ≤ C_d * ‖x - x'‖) {x : X} (hx : 0 < d x) :
@@ -277,7 +278,7 @@ end SubproblemOptimality
 
 section ResidualDefs
 
-/-- First residual component `Γ_1^t = dist(0, critStationaritySet ...)` (`main.tex:1898`). -/
+/-- First residual component `Γ_1^t = dist(0, critStationaritySet ...)` (`main.tex:1967`). -/
 def gamma1 {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
     [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [CompleteSpace Y]
     (f : X → ℝ) (δ : X → EReal) (g : X → ℝ) (A : X →L[ℝ] Y) (h : Y → ℝ) (d : X → ℝ)
@@ -292,7 +293,7 @@ theorem gamma1_def {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X
       Metric.infDist (0 : X) (critStationaritySet f δ g A h d x_plus x y z_plus) := by rfl
 
 /-- Second residual component `Γ_2^t = ‖z^+ - z‖ + dist(0, ∂h(y̌^+) - z^+) + ‖A x^+ - y^+‖`
-(`main.tex:1900`). -/
+(`main.tex:1969`). -/
 def gamma2 {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
     [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
     (A : X →L[ℝ] Y) (h : Y → ℝ) (x_plus : X) (y_check y_plus z_plus z : Y) : ℝ :=
@@ -304,7 +305,7 @@ theorem gamma2_def {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X
     gamma2 A h x_plus y_check y_plus z_plus z = ‖z_plus - z‖ +
       Metric.infDist (0 : Y) (realSubdiff h y_check - {z_plus}) + ‖A x_plus - y_plus‖ := by rfl
 
-/-- Third residual component `Γ_3^t = ‖y^+ - y̌^+‖ + ‖x^+ - x‖ + ‖y̌^+ - y‖` (`main.tex:1902`). -/
+/-- Third residual component `Γ_3^t = ‖y^+ - y̌^+‖ + ‖x^+ - x‖ + ‖y̌^+ - y‖` (`main.tex:1971`). -/
 def gamma3 {X Y : Type*} [NormedAddCommGroup X] [NormedAddCommGroup Y]
     (x_plus x : X) (y_plus y_check y : Y) : ℝ :=
   ‖y_plus - y_check‖ + ‖x_plus - x‖ + ‖y_check - y‖
@@ -313,7 +314,7 @@ theorem gamma3_def {X Y : Type*} [NormedAddCommGroup X] [NormedAddCommGroup Y]
     (x_plus x : X) (y_plus y_check y : Y) :
     gamma3 x_plus x y_plus y_check y = ‖y_plus - y_check‖ + ‖x_plus - x‖ + ‖y_check - y‖ := by rfl
 
-/-- Residual splitting `crit(x^+, x, y̌^+, y, z^+, z) ≤ Γ_1^t + Γ_2^t + Γ_3^t` (`main.tex:2027`).
+/-- Residual splitting `crit(x^+, x, y̌^+, y, z^+, z) ≤ Γ_1^t + Γ_2^t + Γ_3^t` (`main.tex:2096`).
 -/
 theorem critResidual_le_gamma1_add_gamma2_add_gamma3
     {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
@@ -330,7 +331,7 @@ theorem critResidual_le_gamma1_add_gamma2_add_gamma3
   linarith
 
 /-- Coefficient of `1 / β^t` in the multiplier-quotient discrepancy `‖(λ^t - φ^t) ξ_d‖`
-(`main.tex:1923, 1990`). -/
+(`main.tex:1990, 2057`). -/
 def denomQuotErrorConst (C_d C_h ξ χ d_low z_up : ℝ) : ℝ :=
   C_d * (2 * (1 + ξ) * z_up ^ 2 + 2 * (1 + ξ) ^ 2 * z_up ^ 2 + (χ / 2) * C_h ^ 2) / d_low
 
@@ -344,7 +345,7 @@ theorem denomQuotErrorConst_nonneg {C_d C_h ξ χ d_low : ℝ} (hCd : 0 ≤ C_d)
   rw [denomQuotErrorConst_def]; positivity
 
 /-- Uniform coefficient multiplying `1 / β^t` in the stepwise criticality residual bound
-(`main.tex:1935, 1951, 2003, 2020`). -/
+(`main.tex:2004, 2020, 2072, 2089`). -/
 def complexityInvConst (C_d C_h ξ χ d_low z_up : ℝ) : ℝ :=
   denomQuotErrorConst C_d C_h ξ χ d_low z_up + 2 * χ * C_h
 
@@ -359,7 +360,7 @@ theorem complexityInvConst_nonneg {C_d C_h ξ χ d_low : ℝ} (hCd : 0 ≤ C_d) 
   have h1 := denomQuotErrorConst_nonneg (C_h := C_h) hCd hξ hχ hd_low z_up; positivity
 
 /-- Uniform coefficient multiplying `stepNormResidual A x y (penaltySeq β₀ ξ p) t` in the
-stepwise criticality residual bound for `FADMM-D` (`main.tex:1935, 1942, 1951`). -/
+stepwise criticality residual bound for `FADMM-D` (`main.tex:2004, 2011, 2020`). -/
 def complexityStepConstD {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     (A : X →L[ℝ] Y) (L_f W_d β₀ ξ θ z_up d_low d_up F_up : ℝ) : ℝ :=
@@ -378,7 +379,7 @@ theorem complexityStepConstD_nonneg {X Y : Type*} [NormedAddCommGroup X] [Normed
   rw [complexityStepConstD_def]; exact le_trans (by positivity) (le_max_right _ _)
 
 /-- Uniform coefficient multiplying `stepNormResidual A x y (penaltySeq β₀ ξ p) t` in the
-stepwise criticality residual bound for `FADMM-Q` (`main.tex:2003, 2010, 2020`). -/
+stepwise criticality residual bound for `FADMM-Q` (`main.tex:2072, 2079, 2089`). -/
 def complexityStepConstQ {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     (A : X →L[ℝ] Y) (y₀ : Y) (L_f W_d β₀ ξ θ z_up x_up d_low d_up F_up : ℝ) : ℝ :=
@@ -685,7 +686,7 @@ private lemma critResidual_step_combine {f : X → ℝ} {δ : X → EReal} {g : 
   refine ⟨hy_ne, ⟨r₁, hr₁_mem⟩, ?_⟩
   rw [gamma1_def] at hres; linarith
 
-/-- Stepwise criticality residual bound for `FADMM-D` (`main.tex:1910-1953, 2027`). -/
+/-- Stepwise criticality residual bound for `FADMM-D` (`main.tex:1979–2022, 2096`). -/
 theorem critResidual_bound_FADMMD {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A : X →L[ℝ] Y}
     {h : Y → ℝ} {d : X → ℝ} {L_f C_h C_d W_d β₀ ξ θ p χ d_low d_up F_low F_up : ℝ}
     (hδ_bot : ∀ u : X, δ u ≠ ⊥) (hf : IsLSmooth f L_f) (hconv_h : ConvexOn ℝ Set.univ h)
@@ -729,7 +730,7 @@ theorem critResidual_bound_FADMMD {f : X → ℝ} {δ : X → EReal} {g : X → 
   exact ⟨hx_next, critResidual_step_combine hf hconv_h hC hlip hd'.1 hd'.2.2.1 hsched hβ₀ hbd
     hy_min hz_upd ht hξg hξd hcurv_nn hcurv_le hξδ⟩
 
-/-- Stepwise criticality residual bound for `FADMM-Q` (`main.tex:1975-2023, 2027`). -/
+/-- Stepwise criticality residual bound for `FADMM-Q` (`main.tex:2044–2092, 2096`). -/
 theorem critResidual_bound_FADMMQ {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A : X →L[ℝ] Y}
     {h : Y → ℝ} {d : X → ℝ} {L_f C_h C_d W_d x_up β₀ ξ θ p χ d_low d_up F_low F_up : ℝ}
     (hδ_bot : ∀ u : X, δ u ≠ ⊥) (hf : IsLSmooth f L_f)

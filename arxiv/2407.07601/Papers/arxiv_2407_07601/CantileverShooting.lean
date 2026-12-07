@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Prasad Chakri Dhanakoti, "Stability of
-   Cantilever-like Structures with Applications to Soft Robot Arms", arXiv:2407.07601 (v1),
+   Cantilever-like Structures with Applications to Soft Robot Arms", arXiv:2407.07601 (v3),
    https://arxiv.org/abs/2407.07601, DOI: https://doi.org/10.1098/rspa.2024.0561. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -35,7 +35,7 @@ matrix Jacobi terminal-value problem (`jacobiMatrixOp`), fixed-free cantilever s
 instability criteria via `stabilityMatrix`, and an exact `3D` compressed straight-rod Euler
 buckling witness exhibiting both subcritical stability and supercritical conjugate-point
 instability for S. P. C. Dhanakoti, *Stability of Cantilever-like Structures with Applications to
-Soft Robot Arms*, `arXiv:2407.07601v1` (*Proc. R. Soc. A* **481**, 20240561, 2025).
+Soft Robot Arms*, `arXiv:2407.07601v3` (*Proc. R. Soc. A* **481**, 20240561, 2025).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ Soft Robot Arms*, `arXiv:2407.07601v1` (*Proc. R. Soc. A* **481**, 20240561, 202
 
 ## Source correspondence
 
-Read against `Arxiv.tex` (`arXiv:2407.07601v1`), Section 3.2
+Read against `Arxiv.tex` (`arXiv:2407.07601v3`), Section 3.2
 (`\label{sec:Elastic_rods_Jacobi_condition}`, lines 506–549, `\label{eqn:Jacobi_equations}`–
 `\label{eqn:linearized_bcs}`) and the fixed-free stability theorems of Section 2.
 

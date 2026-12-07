@@ -134,7 +134,7 @@ standard Lean axioms:
   $g = 9.81\,\mathrm{m/s^2}$), and both repaired analytical waves are proved in full.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 
@@ -156,20 +156,20 @@ noncomputable def shallowWaterFreq (k g h : ℝ) : ℝ := k * √(g * h)
 /-- Exact finite-depth Airy linear gravity-wave angular frequency $\sqrt{g k \tanh(k h)}$. -/
 noncomputable def airyWaveFreq (k g h : ℝ) : ℝ := √(g * k * Real.tanh (k * h))
 
-theorem basinWaveNum_def (L : ℝ) : basinWaveNum L = Real.pi / L := rfl
-@[simp, grind =] theorem basinWaveNum_apply (L : ℝ) : basinWaveNum L = Real.pi / L := rfl
+theorem basinWaveNum_def (L : ℝ) : basinWaveNum L = Real.pi / L := by rfl
+@[simp, grind =] theorem basinWaveNum_apply (L : ℝ) : basinWaveNum L = Real.pi / L := by rfl
 
-theorem totalWaveNum_def (kx ky : ℝ) : totalWaveNum kx ky = √(kx ^ 2 + ky ^ 2) := rfl
+theorem totalWaveNum_def (kx ky : ℝ) : totalWaveNum kx ky = √(kx ^ 2 + ky ^ 2) := by rfl
 @[simp, grind =] theorem totalWaveNum_apply (kx ky : ℝ) :
-    totalWaveNum kx ky = √(kx ^ 2 + ky ^ 2) := rfl
+    totalWaveNum kx ky = √(kx ^ 2 + ky ^ 2) := by rfl
 
-theorem shallowWaterFreq_def (k g h : ℝ) : shallowWaterFreq k g h = k * √(g * h) := rfl
+theorem shallowWaterFreq_def (k g h : ℝ) : shallowWaterFreq k g h = k * √(g * h) := by rfl
 @[simp, grind =] theorem shallowWaterFreq_apply (k g h : ℝ) :
-    shallowWaterFreq k g h = k * √(g * h) := rfl
+    shallowWaterFreq k g h = k * √(g * h) := by rfl
 
-theorem airyWaveFreq_def (k g h : ℝ) : airyWaveFreq k g h = √(g * k * Real.tanh (k * h)) := rfl
+theorem airyWaveFreq_def (k g h : ℝ) : airyWaveFreq k g h = √(g * k * Real.tanh (k * h)) := by rfl
 @[simp, grind =] theorem airyWaveFreq_apply (k g h : ℝ) :
-    airyWaveFreq k g h = √(g * k * Real.tanh (k * h)) := rfl
+    airyWaveFreq k g h = √(g * k * Real.tanh (k * h)) := by rfl
 
 /-- Strict positivity of `basinWaveNum L` for positive basin length $0 < L$. -/
 theorem basinWaveNum_pos {L : ℝ} (hL : 0 < L) : 0 < basinWaveNum L := div_pos Real.pi_pos hL
@@ -295,37 +295,37 @@ noncomputable def standingWaveWPrinted (A g sigma kx ky k h : ℝ) (x y z t : �
 
 theorem standingWaveEta_def (A kx ky omega x y t : ℝ) :
     standingWaveEta A kx ky omega x y t =
-      A * Real.cos (kx * x) * Real.cos (ky * y) * Real.cos (omega * t) := rfl
+      A * Real.cos (kx * x) * Real.cos (ky * y) * Real.cos (omega * t) := by rfl
 @[simp, grind =] theorem standingWaveEta_apply (A kx ky omega x y t : ℝ) :
     standingWaveEta A kx ky omega x y t =
-      A * Real.cos (kx * x) * Real.cos (ky * y) * Real.cos (omega * t) := rfl
+      A * Real.cos (kx * x) * Real.cos (ky * y) * Real.cos (omega * t) := by rfl
 
 theorem standingWaveUPrinted_def (A g sigma kx ky k h x y z t : ℝ) :
     standingWaveUPrinted A g sigma kx ky k h x y z t =
       A * (g / sigma) * (Real.cosh (k * (h + -z)) / Real.cosh (k * h)) * Real.sin (sigma * t) *
-        (kx * Real.sin (kx * x) * Real.cos (ky * y)) := rfl
+        (kx * Real.sin (kx * x) * Real.cos (ky * y)) := by rfl
 @[simp, grind =] theorem standingWaveUPrinted_apply (A g sigma kx ky k h x y z t : ℝ) :
     standingWaveUPrinted A g sigma kx ky k h x y z t =
       A * (g / sigma) * (Real.cosh (k * (h + -z)) / Real.cosh (k * h)) * Real.sin (sigma * t) *
-        (kx * Real.sin (kx * x) * Real.cos (ky * y)) := rfl
+        (kx * Real.sin (kx * x) * Real.cos (ky * y)) := by rfl
 
 theorem standingWaveVPrinted_def (A g sigma kx ky k h x y z t : ℝ) :
     standingWaveVPrinted A g sigma kx ky k h x y z t =
       A * (g / sigma) * (Real.cosh (k * (h + -z)) / Real.cosh (k * h)) * Real.sin (sigma * t) *
-        (ky * Real.sin (kx * x) * Real.cos (ky * y)) := rfl
+        (ky * Real.sin (kx * x) * Real.cos (ky * y)) := by rfl
 @[simp, grind =] theorem standingWaveVPrinted_apply (A g sigma kx ky k h x y z t : ℝ) :
     standingWaveVPrinted A g sigma kx ky k h x y z t =
       A * (g / sigma) * (Real.cosh (k * (h + -z)) / Real.cosh (k * h)) * Real.sin (sigma * t) *
-        (ky * Real.sin (kx * x) * Real.cos (ky * y)) := rfl
+        (ky * Real.sin (kx * x) * Real.cos (ky * y)) := by rfl
 
 theorem standingWaveWPrinted_def (A g sigma kx ky k h x y z t : ℝ) :
     standingWaveWPrinted A g sigma kx ky k h x y z t =
       A * (g * k / sigma) * (Real.sinh (k * (h + -z)) / Real.cosh (k * h)) *
-        Real.cos (kx * x) * Real.cos (ky * y) * Real.sin (sigma * t) := rfl
+        Real.cos (kx * x) * Real.cos (ky * y) * Real.sin (sigma * t) := by rfl
 @[simp, grind =] theorem standingWaveWPrinted_apply (A g sigma kx ky k h x y z t : ℝ) :
     standingWaveWPrinted A g sigma kx ky k h x y z t =
       A * (g * k / sigma) * (Real.sinh (k * (h + -z)) / Real.cosh (k * h)) *
-        Real.cos (kx * x) * Real.cos (ky * y) * Real.sin (sigma * t) := rfl
+        Real.cos (kx * x) * Real.cos (ky * y) * Real.sin (sigma * t) := by rfl
 
 /-- Initial free-surface standing-wave shape at $t = 0$. -/
 theorem standingWaveEta_zero_time (A kx ky omega x y : ℝ) :
@@ -526,29 +526,29 @@ noncomputable def standingWaveW (A g sigma kx ky k h : ℝ) (x y z t : ℝ) : �
 theorem standingWaveU_def (A g sigma kx ky k h x y z t : ℝ) :
     standingWaveU A g sigma kx ky k h x y z t =
       A * (g / sigma) * (Real.cosh (k * (h + z)) / Real.cosh (k * h)) * Real.sin (sigma * t) *
-        (kx * Real.sin (kx * x) * Real.cos (ky * y)) := rfl
+        (kx * Real.sin (kx * x) * Real.cos (ky * y)) := by rfl
 @[simp, grind =] theorem standingWaveU_apply (A g sigma kx ky k h x y z t : ℝ) :
     standingWaveU A g sigma kx ky k h x y z t =
       A * (g / sigma) * (Real.cosh (k * (h + z)) / Real.cosh (k * h)) * Real.sin (sigma * t) *
-        (kx * Real.sin (kx * x) * Real.cos (ky * y)) := rfl
+        (kx * Real.sin (kx * x) * Real.cos (ky * y)) := by rfl
 
 theorem standingWaveV_def (A g sigma kx ky k h x y z t : ℝ) :
     standingWaveV A g sigma kx ky k h x y z t =
       A * (g / sigma) * (Real.cosh (k * (h + z)) / Real.cosh (k * h)) * Real.sin (sigma * t) *
-        (ky * Real.cos (kx * x) * Real.sin (ky * y)) := rfl
+        (ky * Real.cos (kx * x) * Real.sin (ky * y)) := by rfl
 @[simp, grind =] theorem standingWaveV_apply (A g sigma kx ky k h x y z t : ℝ) :
     standingWaveV A g sigma kx ky k h x y z t =
       A * (g / sigma) * (Real.cosh (k * (h + z)) / Real.cosh (k * h)) * Real.sin (sigma * t) *
-        (ky * Real.cos (kx * x) * Real.sin (ky * y)) := rfl
+        (ky * Real.cos (kx * x) * Real.sin (ky * y)) := by rfl
 
 theorem standingWaveW_def (A g sigma kx ky k h x y z t : ℝ) :
     standingWaveW A g sigma kx ky k h x y z t =
       -A * (g * k / sigma) * (Real.sinh (k * (h + z)) / Real.cosh (k * h)) *
-        Real.cos (kx * x) * Real.cos (ky * y) * Real.sin (sigma * t) := rfl
+        Real.cos (kx * x) * Real.cos (ky * y) * Real.sin (sigma * t) := by rfl
 @[simp, grind =] theorem standingWaveW_apply (A g sigma kx ky k h x y z t : ℝ) :
     standingWaveW A g sigma kx ky k h x y z t =
       -A * (g * k / sigma) * (Real.sinh (k * (h + z)) / Real.cosh (k * h)) *
-        Real.cos (kx * x) * Real.cos (ky * y) * Real.sin (sigma * t) := rfl
+        Real.cos (kx * x) * Real.cos (ky * y) * Real.sin (sigma * t) := by rfl
 
 /-- Closed-form $x$-derivative of `standingWaveU`. -/
 @[simp] theorem partialX_standingWaveU (A g sigma kx ky k h x y z t : ℝ) :
@@ -795,26 +795,30 @@ noncomputable def hpeStandingWaveW (A sigma kx ky h : ℝ) (x y z t : ℝ) : ℝ
 
 theorem hpeStandingWaveU_def (A g sigma kx ky x y z t : ℝ) :
     hpeStandingWaveU A g sigma kx ky x y z t =
-      A * (g / sigma) * Real.sin (sigma * t) * (kx * Real.sin (kx * x) * Real.cos (ky * y)) := rfl
+      A * (g / sigma) * Real.sin (sigma * t) * (kx * Real.sin (kx * x) * Real.cos (ky * y)) := by
+  rfl
 @[simp, grind =] theorem hpeStandingWaveU_apply (A g sigma kx ky x y z t : ℝ) :
     hpeStandingWaveU A g sigma kx ky x y z t =
-      A * (g / sigma) * Real.sin (sigma * t) * (kx * Real.sin (kx * x) * Real.cos (ky * y)) := rfl
+      A * (g / sigma) * Real.sin (sigma * t) * (kx * Real.sin (kx * x) * Real.cos (ky * y)) := by
+  rfl
 
 theorem hpeStandingWaveV_def (A g sigma kx ky x y z t : ℝ) :
     hpeStandingWaveV A g sigma kx ky x y z t =
-      A * (g / sigma) * Real.sin (sigma * t) * (ky * Real.cos (kx * x) * Real.sin (ky * y)) := rfl
+      A * (g / sigma) * Real.sin (sigma * t) * (ky * Real.cos (kx * x) * Real.sin (ky * y)) := by
+  rfl
 @[simp, grind =] theorem hpeStandingWaveV_apply (A g sigma kx ky x y z t : ℝ) :
     hpeStandingWaveV A g sigma kx ky x y z t =
-      A * (g / sigma) * Real.sin (sigma * t) * (ky * Real.cos (kx * x) * Real.sin (ky * y)) := rfl
+      A * (g / sigma) * Real.sin (sigma * t) * (ky * Real.cos (kx * x) * Real.sin (ky * y)) := by
+  rfl
 
 theorem hpeStandingWaveW_def (A sigma kx ky h x y z t : ℝ) :
     hpeStandingWaveW A sigma kx ky h x y z t =
-      -A * sigma * ((h + z) / h) * Real.cos (kx * x) * Real.cos (ky * y) * Real.sin (sigma * t) :=
-  rfl
+      -A * sigma * ((h + z) / h) * Real.cos (kx * x) * Real.cos (ky * y) *
+        Real.sin (sigma * t) := by rfl
 @[simp, grind =] theorem hpeStandingWaveW_apply (A sigma kx ky h x y z t : ℝ) :
     hpeStandingWaveW A sigma kx ky h x y z t =
-      -A * sigma * ((h + z) / h) * Real.cos (kx * x) * Real.cos (ky * y) * Real.sin (sigma * t) :=
-  rfl
+      -A * sigma * ((h + z) / h) * Real.cos (kx * x) * Real.cos (ky * y) *
+        Real.sin (sigma * t) := by rfl
 
 @[simp] theorem partialX_hpeStandingWaveU (A g sigma kx ky x y z t : ℝ) :
     partialX (hpeStandingWaveU A g sigma kx ky) x y z t =
@@ -999,40 +1003,40 @@ noncomputable def windDrivenEta (tauW rho g H nuZ kFric : ℝ) (x _y _t : ℝ) :
 
 theorem windDrivenSlope_def (tauW rho g H nuZ kFric : ℝ) :
     windDrivenSlope tauW rho g H nuZ kFric =
-      (3 / 2) * (tauW / (rho * g * H)) * ((2 * nuZ + kFric * H) / (3 * nuZ + kFric * H)) := rfl
+      (3 / 2) * (tauW / (rho * g * H)) * ((2 * nuZ + kFric * H) / (3 * nuZ + kFric * H)) := by rfl
 @[simp, grind =] theorem windDrivenSlope_apply (tauW rho g H nuZ kFric : ℝ) :
     windDrivenSlope tauW rho g H nuZ kFric =
-      (3 / 2) * (tauW / (rho * g * H)) * ((2 * nuZ + kFric * H) / (3 * nuZ + kFric * H)) := rfl
+      (3 / 2) * (tauW / (rho * g * H)) * ((2 * nuZ + kFric * H) / (3 * nuZ + kFric * H)) := by rfl
 
 theorem windDrivenVelocity_def (g nuZ rho H tauW slope z : ℝ) :
     windDrivenVelocity g nuZ rho H tauW slope z =
       (1 / (6 * nuZ)) * g * slope * (3 * z ^ 2 - H ^ 2) +
-        (tauW / (2 * rho * nuZ)) * (H + 2 * z) := rfl
+        (tauW / (2 * rho * nuZ)) * (H + 2 * z) := by rfl
 @[simp, grind =] theorem windDrivenVelocity_apply (g nuZ rho H tauW slope z : ℝ) :
     windDrivenVelocity g nuZ rho H tauW slope z =
       (1 / (6 * nuZ)) * g * slope * (3 * z ^ 2 - H ^ 2) +
-        (tauW / (2 * rho * nuZ)) * (H + 2 * z) := rfl
+        (tauW / (2 * rho * nuZ)) * (H + 2 * z) := by rfl
 
 theorem windDrivenClosedBasinVel_def (tauW rho g H nuZ kFric z : ℝ) :
     windDrivenClosedBasinVel tauW rho g H nuZ kFric z =
-      windDrivenVelocity g nuZ rho H tauW (windDrivenSlope tauW rho g H nuZ kFric) z := rfl
+      windDrivenVelocity g nuZ rho H tauW (windDrivenSlope tauW rho g H nuZ kFric) z := by rfl
 @[simp, grind =] theorem windDrivenClosedBasinVel_apply (tauW rho g H nuZ kFric z : ℝ) :
     windDrivenClosedBasinVel tauW rho g H nuZ kFric z =
-      windDrivenVelocity g nuZ rho H tauW (windDrivenSlope tauW rho g H nuZ kFric) z := rfl
+      windDrivenVelocity g nuZ rho H tauW (windDrivenSlope tauW rho g H nuZ kFric) z := by rfl
 
 theorem windDrivenU3D_def (tauW rho g H nuZ kFric x y z t : ℝ) :
     windDrivenU3D tauW rho g H nuZ kFric x y z t =
-      windDrivenClosedBasinVel tauW rho g H nuZ kFric z := rfl
+      windDrivenClosedBasinVel tauW rho g H nuZ kFric z := by rfl
 @[simp, grind =] theorem windDrivenU3D_apply (tauW rho g H nuZ kFric x y z t : ℝ) :
     windDrivenU3D tauW rho g H nuZ kFric x y z t =
-      windDrivenClosedBasinVel tauW rho g H nuZ kFric z := rfl
+      windDrivenClosedBasinVel tauW rho g H nuZ kFric z := by rfl
 
 theorem windDrivenEta_def (tauW rho g H nuZ kFric x y t : ℝ) :
     windDrivenEta tauW rho g H nuZ kFric x y t =
-      windDrivenSlope tauW rho g H nuZ kFric * x := rfl
+      windDrivenSlope tauW rho g H nuZ kFric * x := by rfl
 @[simp, grind =] theorem windDrivenEta_apply (tauW rho g H nuZ kFric x y t : ℝ) :
     windDrivenEta tauW rho g H nuZ kFric x y t =
-      windDrivenSlope tauW rho g H nuZ kFric * x := rfl
+      windDrivenSlope tauW rho g H nuZ kFric * x := by rfl
 
 /-- Exact `HasDerivAt` certificate for `windDrivenVelocity`. -/
 theorem hasDerivAt_windDrivenVelocity (g nuZ rho H tauW slope z : ℝ) :

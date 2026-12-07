@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maojiang Tian, Minyang Chen, Wei Du, Yang
    Tang, Yaochu Jin, Gary G. Yen, "A Composite Decomposition Method for Large-Scale Global
-   Optimization", arXiv:2403.01192 (v1), https://arxiv.org/abs/2403.01192v1. Original paper
+   Optimization", arXiv:2403.01192 (v2), https://arxiv.org/abs/2403.01192v2. Original paper
    copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,12 +24,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Grouping Accuracy Metrics (`arXiv:2403.01192v1`, Section IV.B)
+# Grouping Accuracy Metrics (`arXiv:2403.01192v2`, Section IV.B)
 
 Formalization of the separable (`SA`) and non-separable (`NA`) grouping accuracy metrics, Table III
 and Table IV quantitative proportion formulas, and merged single-group discrepancy analysis from
 Section IV.B of Tian, Chen, Du, Tang, Jin, and Yen, *"A Composite Decomposition Method for
-Large-Scale Global Optimization"* (`arXiv:2403.01192v1`):
+Large-Scale Global Optimization"* (`arXiv:2403.01192v2`):
 
 1. **Separable accuracy metric `SA`** (Eq. (15)): `saMetric`, nonnegativity,
    unit upper bound, exact recovery equivalence `saMetric_eq_one_iff`, subset simplification, and
@@ -57,7 +57,7 @@ End-to-end CSG (`csgRun`) recovery theorems over these metrics live in `EndToEnd
 
 ## Source correspondence
 
-Anchored to `TAI_template.tex` (`arXiv:2403.01192v1`, Section IV.B,
+Anchored to `TAI_template.tex` (`arXiv:2403.01192v2`, Section IV.B,
 lines 966–1140):
 - Eq. (15) `\label{equ SA}` (lines 975–982): `saMetric`, `saMetric_nonneg`, `saMetric_le_one`,
   `saMetric_self`, `saMetric_eq_one_iff`, `saMetric_of_subset`.

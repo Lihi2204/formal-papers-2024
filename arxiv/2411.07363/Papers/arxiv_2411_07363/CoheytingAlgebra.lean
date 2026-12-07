@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Safal Raman Aryal, "Intuitionistic logic,
-   dual intuitionistic logic, and modality", arXiv:2411.07363 (v1),
+   dual intuitionistic logic, and modality", arXiv:2411.07363 (v4),
    https://arxiv.org/abs/2411.07363. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Order.Fin.Basic
 # Section 3: Dual Intuitionistic Logic and Co-Heyting Algebras
 
 Formalizes Section 3 (*Dual intuitionistic logic*) of Safal Raman Aryal, *Intuitionistic logic,
-dual intuitionistic logic, and modality*, arXiv:2411.07363v1, under standard Lean axioms:
+dual intuitionistic logic, and modality*, arXiv:2411.07363v4, under standard Lean axioms:
 implicational characterizations of lattice operations, order-dual co-Heyting algebras and
 homomorphism duality, the category `CoheytAlg` and its equivalence with `HeytAlg`, closed sets
 `TopologicalSpace.Closeds X` as a co-Heyting algebra, co-Heyting negation and the dual De Morgan

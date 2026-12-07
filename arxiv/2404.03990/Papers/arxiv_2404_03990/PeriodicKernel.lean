@@ -40,8 +40,8 @@ preservation, and exact discrete mass normalization $[J_h \star 1] = 1$ for cell
 
 ## Source correspondence
 
-- Section 3.2, Eqs. (10)--(11) (`\label{Eq:CircConv_Commute}`, lines
-  288--297): `isSymmetricKernel_cellAvgPeriodicKernel`,
+- Section 3.2, Eqs. (14)--(15) (`nonlocal_CHv2.tex:288-297`):
+  `isSymmetricKernel_cellAvgPeriodicKernel`,
   `isSymmetricKernel_pointSamplePeriodicKernel`, `discreteKernelMass_cellAvgPeriodicKernel`.
 
 ## Formalization Notes
@@ -523,10 +523,8 @@ theorem discreteKernelMass_cellAvgPeriodicKernel {N : ℕ} [NeZero N] {h : ℝ} 
     (hL : 2 ≤ N * h) {J : EuclideanSpace ℝ (Fin 2) → ℝ}
     (hJ_supp : ∀ x, 1 ≤ ‖x‖ → J x = 0) (hInt : ∫ x, J x = 1) :
     discreteKernelMass h (cellAvgPeriodicKernel N h J) = 1 := by
-  have hJ_int : MeasureTheory.Integrable J := by
-    by_contra hni
-    rw [MeasureTheory.integral_undef hni] at hInt
-    norm_num at hInt
+  have hJ_int : MeasureTheory.Integrable J :=
+    MeasureTheory.integrable_of_integral_eq_one hInt
   let shiftVec : ℤ × ℤ → EuclideanSpace ℝ (Fin 2) := fun k ↦
     WithLp.toLp 2 ![k.1 * (N * h), k.2 * (N * h)]
   let S : Finset (ℤ × ℤ) := Finset.Icc (-1 : ℤ) 1 ×ˢ Finset.Icc (-1 : ℤ) 1

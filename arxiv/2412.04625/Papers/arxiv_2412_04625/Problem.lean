@@ -67,28 +67,28 @@ axioms. Local optimality conditions and global subproblem oracles live in
 
 ## Source correspondence
 
-- Section 1 (`\label{eq:min_problem}`–`\label{eq:enumeration_scheme_ref}`): `implicitDomain`,
+- Section 1 (`Eq. (MS)`–`Eq. (5)`, `interacttfssample.tex:105–140`): `implicitDomain`,
   `extSubObj`, `extFullObj`, `MSProblem`, `MSProblem.oracleVal`, `MSProblem.pieceVal`,
   `MSProblem.optVal`, `MSProblem.oracleVal_eq_iInf_singleton`, `MSProblem.optVal_eq_iInf_pieceVal`.
-- Section 1.3 (`\label{def:domain}`–`\label{eq:clarke}`): `lpClosedBall`, `onesVec`,
+- Section 1.3 (`Eq. (13)`–`Eq. (17)`, `interacttfssample.tex:238–264`): `lpClosedBall`, `onesVec`,
   `effDom`, `simplexSet`, `bouligandGradSet`, `clarkeGradSubdiff_eq_convexHull_bouligandGradSet`,
   `MSProblem.activeSet`, `MSProblem.exactActiveSet`,
   `MSProblem.exists_ball_exactActiveSet_subset_activeSet`.
-- Section 2.1 (`\label{eq:domain_F_equiv}`–`\label{eq:clarke_subdiff}`):
+- Section 2.1 (`Eq. (23)`–`Eq. (27)`, `interacttfssample.tex:329–346`):
   `effDom_extFullObj_eq_iUnion_inter`, `effDom_extFullObj_eq_inter_iUnion`,
   `extFullObj_lt_top_of_subset_effDom`, `MSProblem.optVal_eq_iInf_fullFeasible`,
   `MSProblem.exists_partition_fullFeasible_minPiece_eq`,
   `MSProblem.clarkeGradSubdiff_minPiece_eq_convexHull`, `MSProblem.pieceSublevel`.
-- Section 2.3 (`\label{eq:upper_model}`–`\label{eq:lower_bound_gen}`):
+- Section 2.3 (`Eq. (33)`–`Eq. (36)`, `interacttfssample.tex:453–470`):
   `extFullObj_le_extSubObj_univ`, `iInf_extSubObj_eq_iInf_singleton`,
   `extSubObj_univ_le_extFullObj`, `iInf_extSubObj_univ_le_iInf_extFullObj`,
   `MSProblem.upperBoundVal`, `MSProblem.lowerBoundVal`.
 
 ## Formalization Notes
 
-- Section 1.3, Remark 1 (`\label{rem:nondiff}` in `arXiv:2412.04625v1`): states that for locally
-  Lipschitz $h : \mathbb{R}^d \to \mathbb{R}$, if $\partial_C h(x)$ is not a singleton then $h$ is
-  not differentiable at $x$. Under plain Fréchet differentiability this requires strict
+- Section 1.3, Remark 1 (`interacttfssample.tex:265` in `arXiv:2412.04625v1`): states that for
+  locally Lipschitz $h : \mathbb{R}^d \to \mathbb{R}$, if $\partial_C h(x)$ is not a singleton then
+  $h$ is not differentiable at $x$. Under plain Fréchet differentiability this requires strict
   differentiability (or $C^1$ regularity): $h(x) = x_0^2 \sin(1 / x_0)$ on $\mathbb{R}^1$
   ($h(0) = 0$) is locally Lipschitz and Fréchet differentiable at $0$ yet has
   $\{-e_0, e_0\} \subseteq \partial_C h(0)$
@@ -97,9 +97,14 @@ axioms. Local optimality conditions and global subproblem oracles live in
   `not_contDiffAt_one_of_nontrivial_clarkeGradSubdiff`) and the smooth-piece minimum
   nondifferentiability consequence (`MSProblem.not_differentiableAt_minPiece_of_active_grad_ne`)
   hold unconditionally.
+- Section 2.1 (`interacttfssample.tex:351`): prose remarks that nonconvexity of
+  $\mathcal{S}_{\{\tilde{i}\}, \nu} \setminus \mathcal{S}_{[n] \setminus \{\tilde{i}\}, \nu}$
+  implies nonconvexity of $\mathcal{S}_{[n], \nu}$ (false when the subtracted sublevel lies inside);
+  `Problem.lean` omits this step and proves nonconvexity directly from the segment witness
+  (`not_convex_pieceSublevel_of_not_segment_subset`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Function Convexity
 open scoped Topology NNReal ENNReal Pointwise InnerProductSpace
@@ -110,18 +115,19 @@ namespace Papers.arxiv_2412_04625
 
 /-- Closed $\ell_p$ ball $\mathbb{B}_p(\bar{x}; R) = \{x \in \mathbb{R}^d \mid
 \|x - \bar{x}\|_p \le R\}$. -/
+@[expose]
 def lpClosedBall {d : ℕ} (p : ℝ≥0∞) (xBar : EuclideanSpace ℝ (Fin d)) (R : ℝ) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ‖WithLp.toLp p (x - xBar).ofLp‖ ≤ R}
 
 /-- Definitional unfolding of `lpClosedBall`. -/
 theorem lpClosedBall_def {d : ℕ} (p : ℝ≥0∞) (xBar : EuclideanSpace ℝ (Fin d)) (R : ℝ) :
-    lpClosedBall p xBar R = {x | ‖WithLp.toLp p (x - xBar).ofLp‖ ≤ R} := rfl
+    lpClosedBall p xBar R = {x | ‖WithLp.toLp p (x - xBar).ofLp‖ ≤ R} := by rfl
 
 /-- Membership characterization for `lpClosedBall`. -/
 @[simp, grind =]
 theorem mem_lpClosedBall_iff {d : ℕ} {p : ℝ≥0∞} {xBar x : EuclideanSpace ℝ (Fin d)} {R : ℝ} :
-    x ∈ lpClosedBall p xBar R ↔ ‖WithLp.toLp p (x - xBar).ofLp‖ ≤ R := Iff.rfl
+    x ∈ lpClosedBall p xBar R ↔ ‖WithLp.toLp p (x - xBar).ofLp‖ ≤ R := by rfl
 
 /-- For $p = 2$, `lpClosedBall 2 xBar R` coincides with `Metric.closedBall xBar R`. -/
 @[simp]
@@ -137,14 +143,15 @@ theorem mem_lpClosedBall_top_iff {d : ℕ} {xBar x : EuclideanSpace ℝ (Fin d)}
   simp [Real.norm_eq_abs]
 
 /-- The all-ones vector $\mathbf{1}_d \in \mathbb{R}^d$. -/
+@[expose]
 noncomputable def onesVec (d : ℕ) : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 (fun _ ↦ 1)
 
 /-- Definitional unfolding of `onesVec`. -/
-theorem onesVec_def (d : ℕ) : onesVec d = WithLp.toLp 2 (fun _ ↦ 1) := rfl
+theorem onesVec_def (d : ℕ) : onesVec d = WithLp.toLp 2 (fun _ ↦ 1) := by rfl
 
 /-- Coordinate evaluation of `onesVec`. -/
 @[simp, grind =]
-theorem onesVec_apply {d : ℕ} (i : Fin d) : onesVec d i = 1 := rfl
+theorem onesVec_apply {d : ℕ} (i : Fin d) : onesVec d i = 1 := by rfl
 
 /-- Euclidean inner product with `onesVec` sums the coordinates. -/
 @[simp]
@@ -153,30 +160,33 @@ theorem inner_onesVec_left {N : ℕ} (q : EuclideanSpace ℝ (Fin N)) :
 
 /-- Natural effective domain $\{x \in \mathbb{R}^d \mid h(x) < \infty\}$ of $h : \mathbb{R}^d \to
 \mathrm{EReal}$. -/
+@[expose]
 def effDom {d : ℕ} (h : EuclideanSpace ℝ (Fin d) → EReal) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | h x < ⊤}
 
 /-- Definitional unfolding of `effDom`. -/
-theorem effDom_def {d : ℕ} (h : EuclideanSpace ℝ (Fin d) → EReal) : effDom h = {x | h x < ⊤} := rfl
+theorem effDom_def {d : ℕ} (h : EuclideanSpace ℝ (Fin d) → EReal) :
+    effDom h = {x | h x < ⊤} := by rfl
 
 /-- Membership characterization for `effDom`. -/
 @[simp, grind =]
 theorem mem_effDom_iff {d : ℕ} {h : EuclideanSpace ℝ (Fin d) → EReal}
-    {x : EuclideanSpace ℝ (Fin d)} : x ∈ effDom h ↔ h x < ⊤ := Iff.rfl
+    {x : EuclideanSpace ℝ (Fin d)} : x ∈ effDom h ↔ h x < ⊤ := by rfl
 
 /-- Standard simplex $\Delta^N = \{q \in \mathbb{R}^N \mid \langle \mathbf{1}_N, q \rangle = 1,\,
 q \ge \mathbf{0}_N\}$. -/
+@[expose]
 def simplexSet (N : ℕ) : Set (EuclideanSpace ℝ (Fin N)) :=
   {q | ⟪onesVec N, q⟫_ℝ = 1 ∧ ∀ i : Fin N, 0 ≤ q i}
 
 /-- Definitional unfolding of `simplexSet`. -/
 theorem simplexSet_def (N : ℕ) :
-    simplexSet N = {q | ⟪onesVec N, q⟫_ℝ = 1 ∧ ∀ i : Fin N, 0 ≤ q i} := rfl
+    simplexSet N = {q | ⟪onesVec N, q⟫_ℝ = 1 ∧ ∀ i : Fin N, 0 ≤ q i} := by rfl
 
 /-- Membership characterization for `simplexSet`. -/
 @[simp, grind =]
 theorem mem_simplexSet_iff {N : ℕ} {q : EuclideanSpace ℝ (Fin N)} :
-    q ∈ simplexSet N ↔ ⟪onesVec N, q⟫_ℝ = 1 ∧ ∀ i : Fin N, 0 ≤ q i := Iff.rfl
+    q ∈ simplexSet N ↔ ⟪onesVec N, q⟫_ℝ = 1 ∧ ∀ i : Fin N, 0 ≤ q i := by rfl
 
 /-- Bridge between `simplexSet N` and the weight vectors of `Convexity.StdSimplex ℝ (Fin N)`. -/
 theorem ofLp_mem_stdSimplex_iff {N : ℕ} {q : EuclideanSpace ℝ (Fin N)} :
@@ -248,7 +258,8 @@ def bouligandGradSet {d : ℕ} (h : EuclideanSpace ℝ (Fin d) → ℝ)
 theorem bouligandGradSet_def {d : ℕ} (h : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     bouligandGradSet h x = {g | ∃ xk : ℕ → EuclideanSpace ℝ (Fin d), Tendsto xk atTop (𝓝 x) ∧
-      (∀ k, DifferentiableAt ℝ h (xk k)) ∧ Tendsto (fun k ↦ gradient h (xk k)) atTop (𝓝 g)} := rfl
+      (∀ k, DifferentiableAt ℝ h (xk k)) ∧ Tendsto (fun k ↦ gradient h (xk k)) atTop (𝓝 g)} := by
+  rfl
 
 /-- Membership characterization for `bouligandGradSet`. -/
 @[simp, grind =]
@@ -256,7 +267,7 @@ theorem mem_bouligandGradSet_iff {d : ℕ} {h : EuclideanSpace ℝ (Fin d) → �
     {x g : EuclideanSpace ℝ (Fin d)} :
     g ∈ bouligandGradSet h x ↔ ∃ xk : ℕ → EuclideanSpace ℝ (Fin d), Tendsto xk atTop (𝓝 x) ∧
       (∀ k, DifferentiableAt ℝ h (xk k)) ∧ Tendsto (fun k ↦ gradient h (xk k)) atTop (𝓝 g) :=
-  Iff.rfl
+  by rfl
 
 private lemma bouligandGradSet_eq_image_bouligandJacobian {d : ℕ}
     (h : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
@@ -436,19 +447,20 @@ theorem exists_locallyLipschitz_differentiableAt_nontrivial_clarkeGradSubdiff :
 
 /-- Implicit constraint domain $\mathcal{D}^{(S)} = \{x \in \mathbb{R}^d \mid \forall j \in S,\,
 c^{(j)}(x) \le 0\}$. -/
+@[expose]
 def implicitDomain {d m : ℕ} (c : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
     (S : Finset (Fin m)) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ j ∈ S, c j x ≤ 0}
 
 /-- Definitional unfolding of `implicitDomain`. -/
 theorem implicitDomain_def {d m : ℕ} (c : Fin m → EuclideanSpace ℝ (Fin d) → ℝ)
-    (S : Finset (Fin m)) : implicitDomain c S = {x | ∀ j ∈ S, c j x ≤ 0} := rfl
+    (S : Finset (Fin m)) : implicitDomain c S = {x | ∀ j ∈ S, c j x ≤ 0} := by rfl
 
 /-- Membership characterization for `implicitDomain`. -/
 @[simp, grind =]
 theorem mem_implicitDomain_iff {d m : ℕ} {c : Fin m → EuclideanSpace ℝ (Fin d) → ℝ}
     {S : Finset (Fin m)} {x : EuclideanSpace ℝ (Fin d)} :
-    x ∈ implicitDomain c S ↔ ∀ j ∈ S, c j x ≤ 0 := Iff.rfl
+    x ∈ implicitDomain c S ↔ ∀ j ∈ S, c j x ≤ 0 := by rfl
 
 /-- `implicitDomain c ∅ = Set.univ`. -/
 @[simp]
@@ -507,7 +519,7 @@ noncomputable def extFullObj {d n m : ℕ} (f : Fin n → EuclideanSpace ℝ (Fi
 /-- Definitional unfolding of `extFullObj`. -/
 theorem extFullObj_def {d n m : ℕ} (f : Fin n → EuclideanSpace ℝ (Fin d) → EReal)
     (c : Fin m → EuclideanSpace ℝ (Fin d) → ℝ) :
-    extFullObj f c = extSubObj f c Finset.univ Finset.univ := rfl
+    extFullObj f c = extSubObj f c Finset.univ Finset.univ := by rfl
 
 /-- Exact effective domain of `extSubObj f c H S`. -/
 theorem effDom_extSubObj {d n m : ℕ} (f : Fin n → EuclideanSpace ℝ (Fin d) → EReal)
@@ -659,15 +671,16 @@ namespace MSProblem
 variable {d n m : ℕ} (P : MSProblem d n m)
 
 /-- Implicit domain $\mathcal{D}^{(S)}$ of `P` for $S \subseteq [m]$. -/
+@[expose]
 def domSet (S : Finset (Fin m)) : Set (EuclideanSpace ℝ (Fin d)) := implicitDomain P.constraint S
 
 /-- Definitional unfolding of `MSProblem.domSet`. -/
-theorem domSet_def (S : Finset (Fin m)) : P.domSet S = implicitDomain P.constraint S := rfl
+theorem domSet_def (S : Finset (Fin m)) : P.domSet S = implicitDomain P.constraint S := by rfl
 
 /-- Membership characterization for `MSProblem.domSet`. -/
 @[simp, grind =]
 theorem mem_domSet_iff {S : Finset (Fin m)} {x : EuclideanSpace ℝ (Fin d)} :
-    x ∈ P.domSet S ↔ ∀ j ∈ S, P.constraint j x ≤ 0 := Iff.rfl
+    x ∈ P.domSet S ↔ ∀ j ∈ S, P.constraint j x ≤ 0 := by rfl
 
 /-- `P.domSet ∅ = Set.univ`. -/
 @[simp]
@@ -682,10 +695,11 @@ theorem domSet_union (S₁ S₂ : Finset (Fin m)) :
   implicitDomain_union P.constraint S₁ S₂
 
 /-- Full implicit constraint domain $\mathcal{D}^{([m])}$ of `P`. -/
+@[expose]
 def fullDom : Set (EuclideanSpace ℝ (Fin d)) := P.domSet Finset.univ
 
 /-- Definitional unfolding of `MSProblem.fullDom`. -/
-theorem fullDom_def : P.fullDom = P.domSet Finset.univ := rfl
+theorem fullDom_def : P.fullDom = P.domSet Finset.univ := by rfl
 
 /-- Membership characterization for `MSProblem.fullDom`. -/
 @[simp, grind =]
@@ -697,10 +711,11 @@ theorem fullDom_subset_domSet (S : Finset (Fin m)) : P.fullDom ⊆ P.domSet S :=
   P.domSet_antitone (Finset.subset_univ S)
 
 /-- Relaxed feasible set $\mathcal{X} \cap \mathcal{D}^{(S)}$ for constraint subset $S$. -/
+@[expose]
 def feasibleSet (S : Finset (Fin m)) : Set (EuclideanSpace ℝ (Fin d)) := P.baseSet ∩ P.domSet S
 
 /-- Definitional unfolding of `MSProblem.feasibleSet`. -/
-theorem feasibleSet_def (S : Finset (Fin m)) : P.feasibleSet S = P.baseSet ∩ P.domSet S := rfl
+theorem feasibleSet_def (S : Finset (Fin m)) : P.feasibleSet S = P.baseSet ∩ P.domSet S := by rfl
 
 /-- Membership characterization for `MSProblem.feasibleSet`. -/
 @[simp, grind =]
@@ -716,10 +731,11 @@ theorem feasibleSet_antitone : Antitone P.feasibleSet :=
   fun _ _ hS _ hx ↦ ⟨hx.1, P.domSet_antitone hS hx.2⟩
 
 /-- Full feasible set $\mathcal{X} \cap \mathcal{D}^{([m])}$ of `P`. -/
+@[expose]
 def fullFeasible : Set (EuclideanSpace ℝ (Fin d)) := P.feasibleSet Finset.univ
 
 /-- Definitional unfolding of `MSProblem.fullFeasible`. -/
-theorem fullFeasible_def : P.fullFeasible = P.feasibleSet Finset.univ := rfl
+theorem fullFeasible_def : P.fullFeasible = P.feasibleSet Finset.univ := by rfl
 
 /-- Membership characterization for `MSProblem.fullFeasible`. -/
 @[simp, grind =]
@@ -733,12 +749,13 @@ theorem fullFeasible_subset_feasibleSet (S : Finset (Fin m)) :
   P.feasibleSet_antitone (Finset.subset_univ S)
 
 /-- Pointwise finite minimum $\min_{i \in [n]} f^{(i)}(x)$ of the real pieces when $n \ge 1$. -/
+@[expose]
 noncomputable def minPiece [NeZero n] (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty (fun i ↦ P.piece i x)
 
 /-- Definitional unfolding of `MSProblem.minPiece`. -/
 theorem minPiece_def [NeZero n] (x : EuclideanSpace ℝ (Fin d)) :
-    P.minPiece x = Finset.univ.inf' Finset.univ_nonempty (fun i ↦ P.piece i x) := rfl
+    P.minPiece x = Finset.univ.inf' Finset.univ_nonempty (fun i ↦ P.piece i x) := by rfl
 
 /-- `P.minPiece x ≤ P.piece i x` for every $i \in [n]$. -/
 theorem minPiece_le_piece [NeZero n] (i : Fin n) (x : EuclideanSpace ℝ (Fin d)) :
@@ -769,7 +786,7 @@ noncomputable def subObj (H : Finset (Fin n)) (S : Finset (Fin m)) :
 
 /-- Definitional unfolding of `MSProblem.subObj`. -/
 theorem subObj_def (H : Finset (Fin n)) (S : Finset (Fin m)) :
-    P.subObj H S = extSubObj (fun i x ↦ (P.piece i x : EReal)) P.constraint H S := rfl
+    P.subObj H S = extSubObj (fun i x ↦ (P.piece i x : EReal)) P.constraint H S := by rfl
 
 /-- Outside `P.domSet S`, `P.subObj H S x = ⊤`. -/
 @[simp]
@@ -794,7 +811,7 @@ theorem subObj_singleton_of_mem_domSet (i : Fin n) (S : Finset (Fin m))
 noncomputable def obj : EuclideanSpace ℝ (Fin d) → EReal := P.subObj Finset.univ Finset.univ
 
 /-- Definitional unfolding of `MSProblem.obj`. -/
-theorem obj_def : P.obj = P.subObj Finset.univ Finset.univ := rfl
+theorem obj_def : P.obj = P.subObj Finset.univ Finset.univ := by rfl
 
 /-- On `P.fullDom` with $n \ge 1$, `P.obj x = (P.minPiece x : EReal)`. -/
 @[simp]
@@ -814,38 +831,43 @@ theorem effDom_obj [NeZero n] : effDom P.obj = P.fullDom :=
   effDom_extFullObj_of_forall_effDom_eq_univ fun _ ↦ by ext x; simp [effDom, EReal.coe_lt_top]
 
 /-- Oracle subproblem optimal value $\nu(H, S) := \inf_{x \in \mathcal{X}} F^{(H, S)}(x)$. -/
+@[expose]
 noncomputable def oracleVal (H : Finset (Fin n)) (S : Finset (Fin m)) : EReal :=
   ⨅ x ∈ P.baseSet, P.subObj H S x
 
 /-- Definitional unfolding of `MSProblem.oracleVal`. -/
 theorem oracleVal_def (H : Finset (Fin n)) (S : Finset (Fin m)) :
-    P.oracleVal H S = ⨅ x ∈ P.baseSet, P.subObj H S x := rfl
+    P.oracleVal H S = ⨅ x ∈ P.baseSet, P.subObj H S x := by rfl
 
 /-- Individual piece optimal value $\nu^{(i)} := \nu(\{i\}, [m])$. -/
+@[expose]
 noncomputable def pieceVal (i : Fin n) : EReal := P.oracleVal {i} Finset.univ
 
 /-- Definitional unfolding of `MSProblem.pieceVal`. -/
-theorem pieceVal_def (i : Fin n) : P.pieceVal i = P.oracleVal {i} Finset.univ := rfl
+theorem pieceVal_def (i : Fin n) : P.pieceVal i = P.oracleVal {i} Finset.univ := by rfl
 
 /-- Full optimal value $F^* := \nu([n], [m]) = \inf_{x \in \mathcal{X}} F(x)$ of `P`. -/
+@[expose]
 noncomputable def optVal : EReal := P.oracleVal Finset.univ Finset.univ
 
 /-- Definitional unfolding of `MSProblem.optVal`. -/
-theorem optVal_def : P.optVal = P.oracleVal Finset.univ Finset.univ := rfl
+theorem optVal_def : P.optVal = P.oracleVal Finset.univ Finset.univ := by rfl
 
 /-- Upper-model optimal value $\hat{F}(H) := \inf_{x \in \mathcal{X}} F^{(H, [m])}(x)$. -/
+@[expose]
 noncomputable def upperBoundVal (H : Finset (Fin n)) : EReal := P.oracleVal H Finset.univ
 
 /-- Definitional unfolding of `MSProblem.upperBoundVal`. -/
 theorem upperBoundVal_def (H : Finset (Fin n)) :
-    P.upperBoundVal H = P.oracleVal H Finset.univ := rfl
+    P.upperBoundVal H = P.oracleVal H Finset.univ := by rfl
 
 /-- Lower-model optimal value $\check{F}(S) := \inf_{x \in \mathcal{X}} F^{([n], S)}(x)$. -/
+@[expose]
 noncomputable def lowerBoundVal (S : Finset (Fin m)) : EReal := P.oracleVal Finset.univ S
 
 /-- Definitional unfolding of `MSProblem.lowerBoundVal`. -/
 theorem lowerBoundVal_def (S : Finset (Fin m)) :
-    P.lowerBoundVal S = P.oracleVal Finset.univ S := rfl
+    P.lowerBoundVal S = P.oracleVal Finset.univ S := by rfl
 
 /-- Reduction of $\nu(H, S)$ to singleton-piece calls: $\nu(H, S) = \inf_{i \in H} \nu(\{i\}, S)$.
 -/
@@ -909,12 +931,13 @@ noncomputable def activeSet [NeZero n] (ρ : ℝ) (x : EuclideanSpace ℝ (Fin d
   exact Finset.univ.filter fun i ↦ P.piece i x ≤ P.minPiece x + ρ
 
 /-- Exact active set $\mathcal{A}(x) := \mathcal{A}_0(x)$. -/
+@[expose]
 noncomputable def exactActiveSet [NeZero n] (x : EuclideanSpace ℝ (Fin d)) : Finset (Fin n) :=
   P.activeSet 0 x
 
 /-- Definitional unfolding of `MSProblem.exactActiveSet`. -/
 theorem exactActiveSet_def [NeZero n] (x : EuclideanSpace ℝ (Fin d)) :
-    P.exactActiveSet x = P.activeSet 0 x := rfl
+    P.exactActiveSet x = P.activeSet 0 x := by rfl
 
 /-- Membership characterization for `MSProblem.activeSet`. -/
 @[simp, grind =]
@@ -1046,7 +1069,7 @@ def activeRegion [NeZero n] (e : Fin n) : Set (EuclideanSpace ℝ (Fin d)) :=
 /-- Definitional unfolding of `MSProblem.activeRegion`. -/
 theorem activeRegion_def [NeZero n] (e : Fin n) :
     P.activeRegion e =
-      {x ∈ P.fullFeasible | (P.exactActiveSet x).min' (P.exactActiveSet_nonempty x) = e} := rfl
+      {x ∈ P.fullFeasible | (P.exactActiveSet x).min' (P.exactActiveSet_nonempty x) = e} := by rfl
 
 /-- On `P.activeRegion e`, `P.minPiece x = P.piece e x`. -/
 theorem minPiece_eq_piece_of_mem_activeRegion [NeZero n] {e : Fin n}
@@ -1419,7 +1442,7 @@ def pieceSublevel (I : Finset (Fin n)) (ν : ℝ) : Set (EuclideanSpace ℝ (Fin
 
 /-- Definitional unfolding of `MSProblem.pieceSublevel`. -/
 theorem pieceSublevel_def (I : Finset (Fin n)) (ν : ℝ) :
-    P.pieceSublevel I ν = ⋃ i ∈ I, {x | P.piece i x ≤ ν} := rfl
+    P.pieceSublevel I ν = ⋃ i ∈ I, {x | P.piece i x ≤ ν} := by rfl
 
 /-- Membership characterization for `MSProblem.pieceSublevel`. -/
 @[simp, grind =]

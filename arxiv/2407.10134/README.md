@@ -1,5 +1,7 @@
 # Absence of Anomalous Dissipation for Weak Solutions of the Maxwell–Stefan System
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Luigi C. Berselli, Stefanos Georgiadis, and Athanasios E. Tzavaras,
 *Absence of anomalous dissipation for weak solutions of the Maxwell–Stefan system*
 (`arXiv:2407.10134` (2024); *Nonlinearity* (2025)), from `main.tex`.
@@ -9,7 +11,7 @@ Formalization in Lean 4 of Luigi C. Berselli, Stefanos Georgiadis, and Athanasio
 - **Title**: *Absence of anomalous dissipation for weak solutions of the Maxwell–Stefan system*
 - **Author(s)**: Luigi C Berselli, Stefanos Georgiadis, Athanasios E Tzavaras
 - **Copyright**: Copyright © 2025 Luigi C Berselli, Stefanos Georgiadis, Athanasios E Tzavaras (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.10134 (`arXiv:2407.10134`v1, 2024); DOI: https://doi.org/10.1088/1361-6544/ada7b8; *Nonlinearity* (2025)
+- **Source**: https://arxiv.org/abs/2407.10134 (`arXiv:2407.10134v1`v1, 2024); DOI: https://doi.org/10.1088/1361-6544/ada7b8; *Nonlinearity* (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

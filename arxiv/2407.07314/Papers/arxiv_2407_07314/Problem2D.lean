@@ -15,8 +15,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Convex.Posynomial
 public import Papers.arxiv_2407_07314.Defs
+
+import PaperLib.Analysis.Convex.Posynomial
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -77,23 +78,18 @@ successive convex approximation (SCA) surrogates for `arXiv:2407.07314v1`.
 
 ## Source correspondence
 
-Read against `double0629.tex` (`arXiv:2407.07314v1`, Section III
-and Section IV-A):
+Read against `double0629.tex` (`arXiv:2407.07314v1`, Section III and Section IV-A):
 
-* Problem `P_1` (`\label{p1b}`–`\label{p1i}`): `HasHorizontalKinematics`,
-  `HasJammingPowerBounds`, `IsFeasibleP1`.
-* DC decomposition of `R_E`: `rateE1Term`, `rateE1`, `rateE2`, `rateE_eq_sub`.
-* Propulsion slack reformulation (`\label{power_tau}`, `\label{power_hor2}`–`\label{power_hor4}`):
-  `inv_tau_sq_le_iff`, `phiTauLb`, `phiTauLb_le`, `phiTauLb_self`, `relaxedSlotHorPower`,
-  `IsPropulsionRelaxed`, `convexOn_relaxedSlotHorPower`, `convexOn_inv_sq_Ioi`,
-  `propulsionRelaxed_of_horPower`.
-* Epigraph and distance-slack subproblems `P_{1.1a}` (`\label{p12b}`–`\label{p12e}`) and
-  `P_{1.1b}` (`\label{p13b}`–`\label{p13h}`): `hatRateD`, `hatRateE1`, `hatRateE2`,
-  `avgSlackObjective2D`, `IsFeasibleP1_1a`, `IsFeasibleP1_1b`, `isFeasibleP1_to_P1_1a`,
-  `isFeasibleP1_1a_to_P1_1b`, `isFeasibleP1_1a_to_P1_of_eavesdrop`,
-  `isFeasibleP1_1b_to_P1_1a_of_tight`.
-* Lemma 1, SCA tangent surrogates (`\label{hatRE1}`–`\label{hatRE2}`),
-  and convexified subproblem `P_{1.1c}` (`\label{p11ca}`–`\label{p11ch}`):
+* Problem `P_1` (Eqs. `(11b)`–`(11i)`): `HasHorizontalKinematics`, `HasJammingPowerBounds`,
+  `IsFeasibleP1`. DC decomposition of `R_E`: `rateE1Term`, `rateE1`, `rateE2`, `rateE_eq_sub`.
+* Propulsion slack (Eqs. `(15)`–`(19)`): `inv_tau_sq_le_iff`, `phiTauLb`, `phiTauLb_le`,
+  `phiTauLb_self`, `relaxedSlotHorPower`, `IsPropulsionRelaxed`, `convexOn_relaxedSlotHorPower`,
+  `convexOn_inv_sq_Ioi`, `propulsionRelaxed_of_horPower`.
+* Epigraph/distance-slack subproblems `P_{1.1a}` (Eqs. `(20b)`–`(20e)`) and `P_{1.1b}`
+  (Eqs. `(21b)`–`(21h)`): `hatRateD`, `hatRateE1`, `hatRateE2`, `avgSlackObjective2D`,
+  `IsFeasibleP1_1a`, `IsFeasibleP1_1b`, `isFeasibleP1_to_P1_1a`, `isFeasibleP1_1a_to_P1_1b`,
+  `isFeasibleP1_1a_to_P1_of_eavesdrop`, `isFeasibleP1_1b_to_P1_1a_of_tight`.
+* Lemma 1, SCA surrogates (Eqs. `(22)`–`(25)`), and `P_{1.1c}` (Eqs. `(26a)`–`(26h)`):
   `lemma1_convexOn_log2_posynomial`, `convexOn_hatRateE1`, `concaveOn_hatRateD`,
   `convexOn_hatRateE2`, `phiRE1Lb`, `phiUedLb`, `phiRDUb`, `phiRE2Lb`, `phiRDLbInv`,
   `phiRE2UbInv`, `IsFeasibleP1_1c`, `IsFeasibleP1_1cRepaired`,
@@ -101,25 +97,26 @@ and Section IV-A):
 
 ## Formalization Notes
 
-* In `\label{power_tau}` of `arXiv:2407.07314v1`, the speed term on the right-hand side is
-  written `υ_n^4 / v_0^2` instead of `υ_n^2 / v_0^2`; `inv_tau_sq_le_iff` formalizes the
-  exact equivalence `1 / τ^2 ≤ τ^2 + υ^2 / v_0^2 ↔ √(1 + υ^4 / (4 v_0^4)) - υ^2 / (2 v_0^2) ≤ τ^2`.
-* In the tangent lower bound for `τ_n^2 + υ_n^2 / v_0^2`, the zero-order term `(τ_n^{(j)})^2` is
-  omitted; `phiTauLb` restores `tau0 ^ 2`.
-* In `\label{hatRE1}`, `B_1` and `C_1` omit the `1/2` factor on the cross-derivative term and
-  `C_1` writes `(d̂_{SE}^{(j)})^2` instead of `(d̂_{SE}^{(j)})^3` inside the radical; `phiRE1Lb`
-  uses the exact partial derivatives.
-* In `\label{RHSof13}`, the linear term writes `2 ‖q^{(j)} - q_D‖ (q_E - q^{(j)})` (norm times
-  vector); `phiUedLb` uses the inner product `2 ⟪q0 - net.qD, qE - q0⟫_ℝ`.
-* In `P_{1.1c}` (`\label{p11cb}` and `\label{p11cd}`), `R̂_D` (concave in `d̂_{ED}`) is
-  replaced by its tangent upper bound `φ_{RD}^{ub}` and `R̂_{E2}` (convex in `d̂_{RE}`) is
-  replaced by its tangent lower bound `φ_{RE2}^{lb}`, both of which relax rather than
-  inner-approximate `P_{1.1b}`; `IsFeasibleP1_1c` records the paper formulation while
-  `IsFeasibleP1_1cRepaired` uses the convex inner-approximating inverse-distance tangent
-  surrogates `phiRDLbInv` and `phiRE2UbInv`.
+* Eq. `(15)` (`double0629.tex:588`) writes `υ_n^4 / v_0^2` instead of `υ_n^2 / v_0^2`;
+  `inv_tau_sq_le_iff` uses `υ_n^2 / v_0^2`.
+* Eq. `(16)` (`double0629.tex:593`) omits `(τ_n^{(j)})^2`; `phiTauLb` restores `tau0 ^ 2`.
+* Because induced power decreases in `υ_n ≥ 0`, loose `υ_n > ‖v_{xy}[n]‖`
+  (`double0629.tex:580, 601`) can undercut `horizontalPower`; `horPower_of_propulsionRelaxed` and
+  `isFeasibleP1_1a_to_P1_of_eavesdrop` require `υ_n = ‖v_{xy}[n]‖`.
+* `R̂_{E1}[n]` (`double0629.tex:636`) omits `ρ_S` on `β_0 / d̂_{SE}[n]` and
+  `β_0^2 K^2 / (d_{SR} d̂_{RE}[n])` (unlike Eq. `(13)` and Eq. `(22)`); `hatRateE1` applies `ρ_S`
+  to all three terms.
+* Eq. `(22)` (`double0629.tex:662-663`) omits `1/2` on the radical terms of `B_1, C_1` and writes
+  `(d̂_{SE}^{(j)})^2` instead of `(d̂_{SE}^{(j)})^3` in `C_1`; `phiRE1Lb` uses exact partials.
+* Eq. `(23)` (`double0629.tex:669`) writes norm times vector `2 ‖q^{(j)} - q_D‖ (q_E - q^{(j)})`;
+  `phiUedLb` uses the inner product `2 ⟪q0 - net.qD, qE - q0⟫_ℝ`.
+* `P_{1.1c}` (Eqs. `(24)`–`(26)`, `double0629.tex:675-705`) replaces concave `R̂_D` by `φ_{RD}^{ub}`
+  and convex `R̂_{E2}` by `φ_{RE2}^{lb}`, relaxing rather than inner-approximating `P_{1.1b}`;
+  `IsFeasibleP1_1c` records the paper formulation while `IsFeasibleP1_1cRepaired` uses the convex
+  inner-approximating surrogates `phiRDLbInv` and `phiRE2UbInv`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Set
 open scoped InnerProductSpace Topology
@@ -184,7 +181,7 @@ noncomputable def rateE1Term (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 
         net.beta0 ^ 2 * relayAmpSq net / (distSqSR net * distSqRE net qE zE) +
         net.beta0 / distSqSE net qE zE)
 
-@[simp, grind =]
+@[grind =]
 theorem rateE1Term_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) :
     rateE1Term net qE zE =
       1 + net.beta0 * relayAmpSq net / distSqRE net qE zE +
@@ -192,27 +189,25 @@ theorem rateE1Term_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (z
           (Real.sqrt (4 * net.beta0 ^ 3 * relayAmpSq net /
             (distSqSE net qE zE * distSqSR net * distSqRE net qE zE)) +
             net.beta0 ^ 2 * relayAmpSq net / (distSqSR net * distSqRE net qE zE) +
-            net.beta0 / distSqSE net qE zE) :=
-  rfl
+            net.beta0 / distSqSE net qE zE) := by rfl
 
 /-- First DC component `R_{E1}` of the aerial eavesdropping rate `R_E`. -/
 noncomputable def rateE1 (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) : ℝ :=
   Real.logb 2 (rateE1Term net qE zE)
 
-@[simp, grind =]
+@[grind =]
 theorem rateE1_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) :
-    rateE1 net qE zE = Real.logb 2 (rateE1Term net qE zE) :=
-  rfl
+    rateE1 net qE zE = Real.logb 2 (rateE1Term net qE zE) := by rfl
 
 /-- Second DC component `R_{E2} = log_2(1 + β_0 K^2 / d_{RE})` of the aerial eavesdropping
 rate `R_E`. -/
 noncomputable def rateE2 (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) : ℝ :=
   Real.logb 2 (1 + net.beta0 * relayAmpSq net / distSqRE net qE zE)
 
-@[simp, grind =]
+@[grind =]
 theorem rateE2_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) :
-    rateE2 net qE zE = Real.logb 2 (1 + net.beta0 * relayAmpSq net / distSqRE net qE zE) :=
-  rfl
+    rateE2 net qE zE =
+      Real.logb 2 (1 + net.beta0 * relayAmpSq net / distSqRE net qE zE) := by rfl
 
 private lemma snrE_eq (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) :
     snrE net qE zE =
@@ -349,12 +344,11 @@ noncomputable def phiTauLb (net : RelayNetwork) (tau0 upsilon0 tau upsilon : ℝ
   tau0 ^ 2 + 2 * tau0 * (tau - tau0) + upsilon0 ^ 2 / net.v0 ^ 2 +
     (2 * upsilon0 / net.v0 ^ 2) * (upsilon - upsilon0)
 
-@[simp, grind =]
+@[grind =]
 theorem phiTauLb_def (net : RelayNetwork) (tau0 upsilon0 tau upsilon : ℝ) :
     phiTauLb net tau0 upsilon0 tau upsilon =
       tau0 ^ 2 + 2 * tau0 * (tau - tau0) + upsilon0 ^ 2 / net.v0 ^ 2 +
-        (2 * upsilon0 / net.v0 ^ 2) * (upsilon - upsilon0) :=
-  rfl
+        (2 * upsilon0 / net.v0 ^ 2) * (upsilon - upsilon0) := by rfl
 
 /-- `phiTauLb` minorizes `τ^2 + υ^2 / v_0^2` globally. -/
 theorem phiTauLb_le {net : RelayNetwork} (h : net.IsWellFormed)
@@ -381,12 +375,11 @@ noncomputable def relaxedSlotHorPower (net : RelayNetwork) (upsilon tau : ℝ) :
   net.P0 * (1 + 3 * upsilon ^ 2 / net.Utip ^ 2) + net.Pi * tau +
     (1 / 2 : ℝ) * net.d0 * net.rho * net.s * net.A * upsilon ^ 3
 
-@[simp, grind =]
+@[grind =]
 theorem relaxedSlotHorPower_def (net : RelayNetwork) (upsilon tau : ℝ) :
     relaxedSlotHorPower net upsilon tau =
       net.P0 * (1 + 3 * upsilon ^ 2 / net.Utip ^ 2) + net.Pi * tau +
-        (1 / 2 : ℝ) * net.d0 * net.rho * net.s * net.A * upsilon ^ 3 :=
-  rfl
+        (1 / 2 : ℝ) * net.d0 * net.rho * net.s * net.A * upsilon ^ 3 := by rfl
 
 /-- Relaxed and tangent-minorized horizontal propulsion power constraints with speed slack
 `upsilon`, induced-power slack `tau`, and base point `(tau0, upsilon0)`. -/
@@ -535,13 +528,13 @@ noncomputable def hatRateD (net : RelayNetwork) (PE dHatED : ℝ) : ℝ :=
     (1 + (relayAmpSq net * gainSqSR net * gainSqRD net * net.PS) /
       ((1 + relayAmpSq net * gainSqRD net) * net.sigmaSq + PE * net.beta0 / dHatED))
 
-@[simp, grind =]
+@[grind =]
 theorem hatRateD_def (net : RelayNetwork) (PE dHatED : ℝ) :
     hatRateD net PE dHatED =
       Real.logb 2
         (1 + (relayAmpSq net * gainSqSR net * gainSqRD net * net.PS) /
-          ((1 + relayAmpSq net * gainSqRD net) * net.sigmaSq + PE * net.beta0 / dHatED)) :=
-  rfl
+          ((1 + relayAmpSq net * gainSqRD net) * net.sigmaSq +
+            PE * net.beta0 / dHatED)) := by rfl
 
 /-- Slack-variable convex eavesdropper rate component `R̂_{E1}(d̂_{SE}, d̂_{RE})`. -/
 noncomputable def hatRateE1 (net : RelayNetwork) (dHatSE dHatRE : ℝ) : ℝ :=
@@ -551,7 +544,7 @@ noncomputable def hatRateE1 (net : RelayNetwork) (dHatSE dHatRE : ℝ) : ℝ :=
         net.beta0 ^ 2 * relayAmpSq net / (distSqSR net * dHatRE) +
         net.beta0 / dHatSE) |> Real.logb 2
 
-@[simp, grind =]
+@[grind =]
 theorem hatRateE1_def (net : RelayNetwork) (dHatSE dHatRE : ℝ) :
     hatRateE1 net dHatSE dHatRE =
       Real.logb 2
@@ -559,27 +552,25 @@ theorem hatRateE1_def (net : RelayNetwork) (dHatSE dHatRE : ℝ) :
           net.rhoS *
             (Real.sqrt (4 * net.beta0 ^ 3 * relayAmpSq net / (dHatSE * distSqSR net * dHatRE)) +
               net.beta0 ^ 2 * relayAmpSq net / (distSqSR net * dHatRE) +
-              net.beta0 / dHatSE)) :=
-  rfl
+              net.beta0 / dHatSE)) := by rfl
 
 /-- Slack-variable eavesdropper rate component `R̂_{E2}(d̂_{RE}) = log_2(1 + β_0 K^2 / d̂_{RE})`. -/
 noncomputable def hatRateE2 (net : RelayNetwork) (dHatRE : ℝ) : ℝ :=
   Real.logb 2 (1 + net.beta0 * relayAmpSq net / dHatRE)
 
-@[simp, grind =]
+@[grind =]
 theorem hatRateE2_def (net : RelayNetwork) (dHatRE : ℝ) :
-    hatRateE2 net dHatRE = Real.logb 2 (1 + net.beta0 * relayAmpSq net / dHatRE) :=
-  rfl
+    hatRateE2 net dHatRE = Real.logb 2 (1 + net.beta0 * relayAmpSq net / dHatRE) := by rfl
 
 /-- Average epigraph slack objective `Θ_1 = (1 / N) ∑_{n=0}^N S_1[n]` for the 2D trajectory
 subproblems. -/
 noncomputable def avgSlackObjective2D (net : RelayNetwork) (traj : SlackTrajectory2D net.N) : ℝ :=
   (1 / (net.N : ℝ)) * ∑ n : Fin (net.N + 1), traj.S1 n
 
-@[simp, grind =]
+@[grind =]
 theorem avgSlackObjective2D_def (net : RelayNetwork) (traj : SlackTrajectory2D net.N) :
-    avgSlackObjective2D net traj = (1 / (net.N : ℝ)) * ∑ n : Fin (net.N + 1), traj.S1 n :=
-  rfl
+    avgSlackObjective2D net traj =
+      (1 / (net.N : ℝ)) * ∑ n : Fin (net.N + 1), traj.S1 n := by rfl
 
 private lemma snrD_eq (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE PE : ℝ) :
     snrD net qE zE PE =
@@ -1043,7 +1034,7 @@ noncomputable def phiRE1Lb (net : RelayNetwork) (dSE0 dRE0 dSE dRE : ℝ) : ℝ 
   Real.logb 2 A1 + (B1 / (Real.log 2 * A1)) * (dRE - dRE0) +
     (C1 / (Real.log 2 * A1)) * (dSE - dSE0)
 
-@[simp, grind =]
+@[grind =]
 theorem phiRE1Lb_def (net : RelayNetwork) (dSE0 dRE0 dSE dRE : ℝ) :
     phiRE1Lb net dSE0 dRE0 dSE dRE =
       let A1 := 1 + net.beta0 * relayAmpSq net / dRE0 + net.rhoS * net.beta0 / dSE0 +
@@ -1057,7 +1048,7 @@ theorem phiRE1Lb_def (net : RelayNetwork) (dSE0 dRE0 dSE dRE : ℝ) :
         (1 / 2 : ℝ) * net.rhoS *
           Real.sqrt (4 * net.beta0 ^ 3 * relayAmpSq net / (distSqSR net * dRE0 * dSE0 ^ 3))
       Real.logb 2 A1 + (B1 / (Real.log 2 * A1)) * (dRE - dRE0) +
-        (C1 / (Real.log 2 * A1)) * (dSE - dSE0) :=
+        (C1 / (Real.log 2 * A1)) * (dSE - dSE0) := by
   rfl
 
 /-- `phiRE1Lb` minorizes `hatRateE1` on `(0, ∞) × (0, ∞)`. -/
@@ -1136,11 +1127,10 @@ noncomputable def phiUedLb (net : RelayNetwork) (q0 : EuclideanSpace ℝ (Fin 2)
     (qE : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ‖q0 - net.qD‖ ^ 2 + zE ^ 2 + 2 * ⟪q0 - net.qD, qE - q0⟫_ℝ
 
-@[simp, grind =]
+@[grind =]
 theorem phiUedLb_def (net : RelayNetwork) (q0 : EuclideanSpace ℝ (Fin 2)) (zE : ℝ)
     (qE : EuclideanSpace ℝ (Fin 2)) :
-    phiUedLb net q0 zE qE = ‖q0 - net.qD‖ ^ 2 + zE ^ 2 + 2 * ⟪q0 - net.qD, qE - q0⟫_ℝ :=
-  rfl
+    phiUedLb net q0 zE qE = ‖q0 - net.qD‖ ^ 2 + zE ^ 2 + 2 * ⟪q0 - net.qD, qE - q0⟫_ℝ := by rfl
 
 private lemma distSqED_eq (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) :
     distSqED net qE zE = ‖qE - net.qD‖ ^ 2 + zE ^ 2 :=
@@ -1169,7 +1159,7 @@ noncomputable def phiRDUb (net : RelayNetwork) (PE dED0 dED : ℝ) : ℝ :=
       ((1 + relayAmpSq net * gainSqRD net) * net.sigmaSq + PE * net.beta0 / dED0) ^ 2
   Real.logb 2 A0 + (B0 / (Real.log 2 * A0)) * (dED - dED0)
 
-@[simp, grind =]
+@[grind =]
 theorem phiRDUb_def (net : RelayNetwork) (PE dED0 dED : ℝ) :
     phiRDUb net PE dED0 dED =
       let A0 := 1 + (relayAmpSq net * gainSqSR net * gainSqRD net * net.PS) /
@@ -1177,7 +1167,7 @@ theorem phiRDUb_def (net : RelayNetwork) (PE dED0 dED : ℝ) :
       let B0 :=
         (relayAmpSq net * gainSqSR net * gainSqRD net * net.PS * (PE * net.beta0 / dED0 ^ 2)) /
           ((1 + relayAmpSq net * gainSqRD net) * net.sigmaSq + PE * net.beta0 / dED0) ^ 2
-      Real.logb 2 A0 + (B0 / (Real.log 2 * A0)) * (dED - dED0) :=
+      Real.logb 2 A0 + (B0 / (Real.log 2 * A0)) * (dED - dED0) := by
   rfl
 
 /-- `phiRDUb` majorizes `hatRateD` on `(0, ∞)` when `0 ≤ PE`. -/
@@ -1214,12 +1204,12 @@ noncomputable def phiRE2Lb (net : RelayNetwork) (dRE0 dRE : ℝ) : ℝ :=
   let B2 := -(net.beta0 * relayAmpSq net) / dRE0 ^ 2
   Real.logb 2 A2 + (B2 / (Real.log 2 * A2)) * (dRE - dRE0)
 
-@[simp, grind =]
+@[grind =]
 theorem phiRE2Lb_def (net : RelayNetwork) (dRE0 dRE : ℝ) :
     phiRE2Lb net dRE0 dRE =
       let A2 := 1 + net.beta0 * relayAmpSq net / dRE0
       let B2 := -(net.beta0 * relayAmpSq net) / dRE0 ^ 2
-      Real.logb 2 A2 + (B2 / (Real.log 2 * A2)) * (dRE - dRE0) :=
+      Real.logb 2 A2 + (B2 / (Real.log 2 * A2)) * (dRE - dRE0) := by
   rfl
 
 /-- `phiRE2Lb` minorizes `hatRateE2` on `(0, ∞)`. -/
@@ -1262,7 +1252,7 @@ noncomputable def phiRDLbInv (net : RelayNetwork) (PE dED0 dED : ℝ) : ℝ :=
   let B0 := -(alpha * beta) / (a + beta / dED0) ^ 2
   Real.logb 2 A0 + (B0 / (Real.log 2 * A0)) * (dED⁻¹ - dED0⁻¹)
 
-@[simp, grind =]
+@[grind =]
 theorem phiRDLbInv_def (net : RelayNetwork) (PE dED0 dED : ℝ) :
     phiRDLbInv net PE dED0 dED =
       let alpha := relayAmpSq net * gainSqSR net * gainSqRD net * net.PS
@@ -1270,7 +1260,7 @@ theorem phiRDLbInv_def (net : RelayNetwork) (PE dED0 dED : ℝ) :
       let beta := PE * net.beta0
       let A0 := 1 + alpha / (a + beta / dED0)
       let B0 := -(alpha * beta) / (a + beta / dED0) ^ 2
-      Real.logb 2 A0 + (B0 / (Real.log 2 * A0)) * (dED⁻¹ - dED0⁻¹) :=
+      Real.logb 2 A0 + (B0 / (Real.log 2 * A0)) * (dED⁻¹ - dED0⁻¹) := by
   rfl
 
 /-- `phiRDLbInv` minorizes `hatRateD` on `(0, ∞)` when `0 ≤ PE`. -/
@@ -1299,12 +1289,12 @@ noncomputable def phiRE2UbInv (net : RelayNetwork) (dRE0 dRE : ℝ) : ℝ :=
   let A2 := 1 + c / dRE0
   Real.logb 2 A2 + (c / (Real.log 2 * A2)) * (dRE⁻¹ - dRE0⁻¹)
 
-@[simp, grind =]
+@[grind =]
 theorem phiRE2UbInv_def (net : RelayNetwork) (dRE0 dRE : ℝ) :
     phiRE2UbInv net dRE0 dRE =
       let c := net.beta0 * relayAmpSq net
       let A2 := 1 + c / dRE0
-      Real.logb 2 A2 + (c / (Real.log 2 * A2)) * (dRE⁻¹ - dRE0⁻¹) :=
+      Real.logb 2 A2 + (c / (Real.log 2 * A2)) * (dRE⁻¹ - dRE0⁻¹) := by
   rfl
 
 /-- `phiRE2UbInv` majorizes `hatRateE2` on `(0, ∞)`. -/

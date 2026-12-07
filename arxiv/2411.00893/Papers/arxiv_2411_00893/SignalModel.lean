@@ -36,10 +36,10 @@ representation for `arXiv:2411.00893v1` under standard Lean axioms (`propext`, `
 
 ## Source correspondence
 
-* `\eqref{eq:bh}` (`SBD.tex:472-477`): `dftVec_bandlimited_eq`, `dftVec_oneSided_eq`.
-* `\eqref{eq:DFT model}` (`SBD.tex:494-498`) and circulant DFT bridge: `dftVec_circConv_eq_mul`,
+* Eq. (4.3) (`SBD.tex:472-477`): `dftVec_bandlimited_eq`, `dftVec_oneSided_eq`.
+* Eq. (4.5) (`SBD.tex:494-498`) and circulant DFT bridge: `dftVec_circConv_eq_mul`,
   `vMat_mul_wMat`, `wMat_mul_vMat`, `vMat_mulVec_dftVec`, `dftVec_inj`, `circulant_dft_diag`.
-* `thm:signal model` and `\eqref{eq:circ model}` (`SBD.tex:446-510`): literal counterexample
+* Proposition 4.1 and Eq. (4.1) (`SBD.tex:446-510`): literal counterexample
   `prop_signal_model_counterexample_at_zero`, `prop_signal_model_counterexample`,
   `not_prop_signal_model`; sharp repairs `signal_model_one_sided_eq`,
   `signal_model_nyquist_modulated_eq`, `signal_model_real_nonvacuous`.
@@ -49,7 +49,7 @@ representation for `arXiv:2411.00893v1` under standard Lean axioms (`propext`, `
   `qPolyOfNodes_eval_inv_eq_pronyFilterEval`, `qPolyOfNodes_coeff_eq_pronyFilterCoeffs`,
   `qPolyOfNodes_eval_inv_eq_pronyFilterEval_coeffs`.
 * See `README.md#formalization-notes` for details of the scaling and mode-indexing
-  discrepancy in `\eqref{eq:bh}` and `\eqref{eq:circ model}`.
+  discrepancy in Eq. (4.3) and Eq. (4.1).
 -/
 
 public section
@@ -252,7 +252,7 @@ private lemma dftVec_fourier_sum {N : ℕ} (hN : 0 < N) {T τ : ℝ} (hT : 0 < T
     rw [mul_assoc, ← xi_add]; congr 2; ring
   simp_rw [hinner, ← Finset.mul_sum, sum_xi_mul_eq_ite hN (m - l.val)]
 
-/-- Corrected DFT sampling formula (`\eqref{eq:bh}`) for a bandlimited kernel under Nyquist
+/-- Corrected DFT sampling formula (Eq. (4.3)) for a bandlimited kernel under Nyquist
 `2 * L + 1 ≤ N`: the DFT has scaling factor `N` (not `τ`), encodes negative frequencies
 `m ∈ [-L, -1]` at indices `N + m`, and vanishes on the guard band `L < l < N - L`. -/
 theorem dftVec_bandlimited_eq {N L : ℕ} {T τ : ℝ} {hτ : 0 < τ} {φ : ℝ → ℂ}
@@ -573,7 +573,7 @@ theorem prop_signal_model_counterexample_at_zero :
     have hG : Γ 0 = 1 := rfl
     rw [hG]; dsimp [N]; norm_num; ring
 
-/-- Concrete counterexample showing that `\eqref{eq:circ model}` fails for real bandlimited
+/-- Concrete counterexample showing that Eq. (4.1) fails for real bandlimited
 kernels at Nyquist sampling (`N = 4, L = 1, T = 1, τ = 4, K = 1`). -/
 theorem prop_signal_model_counterexample :
     let N : ℕ := 4

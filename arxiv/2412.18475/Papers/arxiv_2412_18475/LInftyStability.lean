@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nikhil Manoj, G. D. Veerappa Gowda, and Sudarshan Kumar K., "A positivity-preserving second-order
-scheme for multi-dimensional systems of non-local conservation laws", arXiv:2412.18475v1
-(2024-12-24), https://arxiv.org/abs/2412.18475v1. Original paper copyright (c) 2024 the authors,
+scheme for multi-dimensional systems of non-local conservation laws", arXiv:2412.18475v2
+(2024-12-24), https://arxiv.org/abs/2412.18475v2. Original paper copyright (c) 2024 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 Discrete convolution difference estimates `(6.1)`, cell-interface numerical flux difference bounds
 `(6.2)`, single-stage forward Euler and two-stage SSP-RK2 $L^\infty$ amplification bounds
 `(6.3)`–`(6.6)`, and the uniform-in-mesh exponential $L^\infty$ stability estimate (Section 6,
-Theorem 6.1) for `arXiv:2412.18475v1`.
+Theorem 6.1) for `arXiv:2412.18475v2`.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Theorem 6.1) for `arXiv:2412.18475v1`.
 
 ## Source correspondence
 
-- `final.tex` (`arXiv:2412.18475v1`):
+- `final.tex` (`arXiv:2412.18475v2`):
   - Section 6, Theorem 6.1 (lines 737–801):
     - `(6.1)` (`\label{eq:Adifbd}`, lines 743–745): `norm_convA_sub_prev_le`,
       `norm_convB_sub_prev_le`.

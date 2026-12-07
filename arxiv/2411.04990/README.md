@@ -1,13 +1,15 @@
-# Clustering in Causal Attention Masking (`arXiv:2411.04990v1`)
+# Clustering in Causal Attention Masking (`arXiv:2411.04990v2`)
 
-Lean 4 formalization of Nikita Karagodin, Yury Polyanskiy, and Philippe Rigollet, *"Clustering in Causal Attention Masking"* (`arXiv:2411.04990v1`, 2024).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Nikita Karagodin, Yury Polyanskiy, and Philippe Rigollet, *"Clustering in Causal Attention Masking"* (`arXiv:2411.04990v2`, 2024).
 
 ## Source & Attribution
 
 - **Title**: *Clustering in Causal Attention Masking*
 - **Author(s)**: Nikita Karagodin, Yury Polyanskiy, Philippe Rigollet
 - **Copyright**: Copyright © 2024 Nikita Karagodin, Yury Polyanskiy, Philippe Rigollet (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.04990 (`arXiv:2411.04990v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2411.04990 (`arXiv:2411.04990v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -42,7 +44,7 @@ All paper declarations live inside `namespace Papers.arxiv_2411_04990` and are o
 
 ## Formalization Notes
 
-During formalization of `arXiv:2411.04990v1` (`main_arxiv.tex`), nine minor statement discrepancies were identified and resolved with verified counterexamples and sharp repairs strictly under standard Lean axioms:
+During formalization of `arXiv:2411.04990v2` (`main_arxiv.tex`), nine minor statement discrepancies were identified and resolved with verified counterexamples and sharp repairs strictly under standard Lean axioms:
 
 1. **Shared rate constant in Lemma 1 (`main_arxiv.tex:395-401`)**:
    - The compiled statement reuses the same constant $c > 0$ in both $\mathrm{dist}(x(t), L' \cap \mathbb{S}^{d-1}) \le C e^{-ct}$ and $\mathrm{dist}(x(t), L \cap \mathbb{S}^{d-1}) \le c t^{-1}$. When $L \subsetneq L'$ and the spectral gap is strictly less than $1$, the exponential rate $c_1$ is bounded above by the spectral gap whereas the $t^{-1}$ coefficient $C_2$ is bounded below by $1$ for generic initial conditions.

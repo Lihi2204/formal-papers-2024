@@ -1,5 +1,7 @@
 # MADA: Meta-Adaptive Optimizers through hyper-gradient Descent
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, constructions, propositions, lemmas, and
 convergence theorems of **MADA: Meta-Adaptive Optimizers through hyper-gradient Descent**
 (`arXiv:2401.08893v3`), proved in `namespace Papers.arxiv_2401_08893` under standard Lean axioms

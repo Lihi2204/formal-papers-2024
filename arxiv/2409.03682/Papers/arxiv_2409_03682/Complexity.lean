@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: El Mahdi Chayti, Martin Jaggi, "A New
-   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v1),
+   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v2),
    https://arxiv.org/abs/2409.03682. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Total Oracle Complexity Comparison and Intended-Domain Multi-Task Witness
 
 This module formalizes the total oracle complexity comparison (`main.tex:441-468`) of
-`arXiv:2409.03682v1` and verifies joint non-vacuity of Theorems 1 and 2 on a concrete two-task
+`arXiv:2409.03682v2` and verifies joint non-vacuity of Theorems 1 and 2 on a concrete two-task
 Hilbert-space problem (`M = 2`, `B = 1` on `ℝ`) under standard Lean axioms:
 
 1. **Stochastic total gradient-call complexity**: combining outer iteration complexity
@@ -63,11 +63,11 @@ Hilbert-space problem (`M = 2`, `B = 1` on `ℝ`) under standard Lean axioms:
 
 ## Source correspondence
 
-* `arXiv:2409.03682v1`, Section 5.3 ("Complexity Comparison and Total Cost", `main.tex:441-450`):
+* `arXiv:2409.03682v2`, Section 5.3 ("Complexity Comparison and Total Cost", `main.tex:441-450`):
   `totalOracleCalls`, `stochInnerSteps`, `forwardTotalComplexity_*`,
   `symmetricTotalComplexity_*`, `symmetric_vs_forward_complexity_isLittleO`,
   `foBmaml_clippedGD_*_combined_complexity`.
-* `arXiv:2409.03682v1`, Table 1 (`tab:1`, `main.tex:452-468`): `detInnerSteps`,
+* `arXiv:2409.03682v2`, Table 1 (`tab:1`, `main.tex:452-468`): `detInnerSteps`,
   `det_forward_table1_isBigO`, `det_symmetric_table1_isBigO`.
 
 ## Formalization Notes

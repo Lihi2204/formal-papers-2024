@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Vlad Modoranu, Mher Safaryan, Grigory
    Malinovsky, Eldar Kurtic, Thomas Robert, Peter Richtarik, Dan Alistarh, "MicroAdam: Accurate
    Adaptive Optimization with Low Space Overhead and Provable Convergence", arXiv:2405.15593
-   (v1), https://arxiv.org/abs/2405.15593v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.15593v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 Explicit counterexamples on `EuclideanSpace ℝ (Fin 2)` with smooth non-convex trigonometric
 objectives, exact unbiased gradient oracles, deterministic Top-1 gradient compression, and strictly
 positive decoupled weight decay ($0 < \lambda$ and $\eta \lambda < 1$) witnessing four statement
-discrepancies in Appendix E.4 of `arXiv:2405.15593v1`, paired with the repaired statements in
+discrepancies in Appendix E.4 of `arXiv:2405.15593v2`, paired with the repaired statements in
 `Papers.arxiv_2405_15593.WeightDecayConvergence`, formalized under standard Lean axioms.
 
 ## Main declarations
@@ -34,7 +34,7 @@ discrepancies in Appendix E.4 of `arXiv:2405.15593v1`, paired with the repaired 
 
 ## Source correspondence
 
-- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v1`, Appendix E.4,
+- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v2`, Appendix E.4,
   lines 1432–1470 and 1557–1638):
   - Momentum-tracking lemma (lines 1432–1470): `not_microAdamW_momentum_lemma_as_printed`.
   - Regularized-objective descent lemma (lines 1557–1577):
@@ -46,7 +46,7 @@ discrepancies in Appendix E.4 of `arXiv:2405.15593v1`, paired with the repaired 
 ## Formalization Notes
 
 Documents and witnesses four statement discrepancies in Appendix E.4 (`MicroAdam_CameraReady.tex`,
-`arXiv:2405.15593v1`) on smooth non-convex objectives in the strictly positive decoupled
+`arXiv:2405.15593v2`) on smooth non-convex objectives in the strictly positive decoupled
 weight-decay regime ($0 < \lambda$ and $\eta \lambda < 1$):
 1. Lines 1432–1470: the momentum-tracking proof expands $m_t$ as
    $(1 - \beta_1) m_{t-1} + \beta_1 \tilde{g}_t$, whereas Algorithm 4 (`\label{alg:microAdamW}`,

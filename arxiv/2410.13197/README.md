@@ -1,8 +1,10 @@
-# Representation of Linear Waves in Inhomogeneous Media (`arXiv:2410.13197v1`)
+# Representation of Linear Waves in Inhomogeneous Media (`arXiv:2410.13197v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All notes below refer strictly to the compiled text of `main.tex` (`arXiv:2410.13197v1`, stopping at `\end{document}` on line 605). Each mathematical discrepancy has a compiling counterexample and a repaired formalization in the corresponding Lean module.
+All notes below refer strictly to the compiled text of `main.tex` (`arXiv:2410.13197v2`, stopping at `\end{document}` on line 605). Each mathematical discrepancy has a compiling counterexample and a repaired formalization in the corresponding Lean module.
 
 1. **Section 1, line 70 (sign of $X'_t(I_2)$ in first-rank representation)**:
    - *Source text*: Writes $p = A(x)(T(I_1) + X(I_2)) + A_1(x)(T'_t(I_1) + X'_t(I_2))$.
@@ -74,14 +76,14 @@ All notes below refer strictly to the compiled text of `main.tex` (`arXiv:2410.1
 - **Title**: *Representation of Linear Waves in Inhomogeneous Media* (compiled TeX title: *Integration of acoustic wave equations for inhomogeneous media.*)
 - **Author(s)**: O. V. Kaptsov
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2410.13197 (`arXiv:2410.13197v1`); arXiv math-ph (2024)
+- **Source**: https://arxiv.org/abs/2410.13197 (`arXiv:2410.13197v2`); arXiv math-ph (2024)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Coverage**: Formalizes Sections 1–5 of `main.tex` (`arXiv:2410.13197v1`) inside `namespace Papers.arxiv_2410_13197` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`InnerProductSpace.laplacian`, `InnerProductSpace.HarmonicAt`, `ConformalAt`, `InnerProductSpace.kelvinTransform`, `ContDiffAt.laplacian_comp_norm`, `EuclideanSpace ℝ (Fin 2)`, `EuclideanSpace ℝ (Fin 3)`, `ℂ`, and `ℝ`). Background historical/motivational literature citations (such as Smirnov–Sobolev functionally invariant solutions, Olver's equivalence theory, and integer-indexed $\sinh(y)$ equations) are cited by the source only as context and are not needed as assumptions for the paper's derivations.
+- **Coverage**: Formalizes Sections 1–5 of `main.tex` (`arXiv:2410.13197v2`) inside `namespace Papers.arxiv_2410_13197` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`InnerProductSpace.laplacian`, `InnerProductSpace.HarmonicAt`, `ConformalAt`, `InnerProductSpace.kelvinTransform`, `ContDiffAt.laplacian_comp_norm`, `EuclideanSpace ℝ (Fin 2)`, `EuclideanSpace ℝ (Fin 3)`, `ℂ`, and `ℝ`). Background historical/motivational literature citations (such as Smirnov–Sobolev functionally invariant solutions, Olver's equivalence theory, and integer-indexed $\sinh(y)$ equations) are cited by the source only as context and are not needed as assumptions for the paper's derivations.
 - **Discrepancies & repairs**: Mathematical discrepancies between the compiled preprint statements and valid PDE/ODE derivations (signs, exponents, asymptotes, smoothness loci, inverted ratios, and scaling powers) are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
 
 ## Module Map

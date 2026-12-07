@@ -1,5 +1,7 @@
 # A Complete Graphic Statics for Rigid-Jointed 3D Frames. Part 1: Legendre Transforms for Moments
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system) of Allan McRobie, *"A Complete Graphic Statics for Rigid-Jointed 3D Frames. Part 1: Legendre Transforms for Moments"* (`arXiv:2411.05719v1`, submitted `2024-11-08`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -54,5 +56,5 @@ Recorded strictly against compiled text in `main.tex` (`arXiv:2411.05719v1`, `20
 | Section 4 (Eqs. (4)–(5)): Corsican sum (`a₀ = -φ`) | `Papers.arxiv_2411_05719.LoopMoments` | `corsicanLinearStress`, `corsicanBodyPoint`, `corsicanDualNode`, `corsican_a0_eq_neg_legendreDualAt` |
 | Section 5 (Eqs. (6)–(26)): Internal moments & hybrid loops | `Papers.arxiv_2411_05719.LoopMoments` | `dualLoopBivector`, `dualLoopForceVec`, `dualLoopTotalMomentVec`, `dualLoopTotalMomentBivector_eq_trapezoid`, `hybridLoopMomentVec`, `dualLoopTotalMomentVec_eq_cross_add_internal`, `dualLoopTotalMomentBivector_eq_offset_add_internal`, `corsican_eq_hybrid_internalMoment` |
 | Section 6 & 6.1: Rectangular and semicircular-end single-loop frames | `Papers.arxiv_2411_05719.LoopMoments` | `triPhi`, `triXi`, `triangularDualLoop_force`, `triangularDualLoop_totalMoment`, `rectFrame_hybrid_internalMoment`, `singleLoop_force_totalMoment_invariant`, `curvedArc_hybrid_internalMoment` |
-- Umbrella entrypoint: [Papers/arxiv_2411_05719.lean](Papers/arxiv_2411_05719/)
+- Lean modules: [Papers/arxiv_2411_05719/](Papers/arxiv_2411_05719/)
 - Statement discrepancies and repairs: `## Formalization Notes`

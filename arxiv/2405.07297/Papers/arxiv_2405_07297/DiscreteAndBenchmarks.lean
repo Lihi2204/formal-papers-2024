@@ -7,8 +7,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Matteo Nerini, Shanpu Shen,
    Bruno Clerckx, "Beyond Diagonal Reconfigurable Intelligent Surfaces in Wideband OFDM
-   Communications: Circuit-Based Modeling and Optimization", arXiv:2405.07297 (v1),
-   https://arxiv.org/abs/2405.07297v1. Original paper copyright (c) 2024 the author(s), licensed
+   Communications: Circuit-Based Modeling and Optimization", arXiv:2405.07297 (v2),
+   https://arxiv.org/abs/2405.07297v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ public import TauCeti.Analysis.Matrix.Cayley
 This module formalizes the discrete-value admittance codebook properties, block-coordinate greedy
 search convergence, architectural and narrowband benchmark comparisons, and an end-to-end
 intended-domain witness for circuit-based wideband BD-RIS-aided SISO-OFDM communications
-from Li, Nerini, Shen, and Clerckx (`arXiv:2405.07297v1`), proved under standard Lean axioms.
+from Li, Nerini, Shen, and Clerckx (`arXiv:2405.07297v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ from Li, Nerini, Shen, and Clerckx (`arXiv:2405.07297v1`), proved under standard
 
 ## Source correspondence
 
-- `FINAL_VERSION.tex` (`arXiv:2405.07297v1`):
+- `FINAL_VERSION.tex` (`arXiv:2405.07297v2`):
   - Section III (`\label{eq:Y_wideband_construction}`, eq. (18)): `discreteCodebook`,
     `card_discreteCodebook`, `discreteCodebook_one_subset`.
   - Section IV-D (`\label{eq:sub_prob6}`,

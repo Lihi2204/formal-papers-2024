@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2411.08364` (Roy and You, 2024)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This document records statement discrepancies and proof refinements found while formalizing Arindam Roy and Kevin You, *Non-zero values of a family of approximations of a class of $L$-functions* (`arXiv:2411.08364`), referencing `main.tex`. Every item below is paired with a repaired formal statement and/or a formal counterexample proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on genuine `GeneralDirichletSeries` instances.
@@ -69,7 +71,7 @@ This document records statement discrepancies and proof refinements found while 
 - **Title**: *Non-zero values of a family of approximations of a class of $L$-functions*
 - **Author(s)**: Arindam Roy, Kevin You
 - **Copyright**: Copyright © 2024 Arindam Roy, Kevin You (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.08364 (`arXiv:2411.08364`); arXiv math.NT (2024)
+- **Source**: https://arxiv.org/abs/2411.08364 (`arXiv:2411.08364v2`); arXiv math.NT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

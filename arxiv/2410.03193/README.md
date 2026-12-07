@@ -1,5 +1,7 @@
 # Horadam Cubes (`arXiv:2410.03193v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Luka Podrug, *"Horadam cubes"* (`arXiv:2410.03193v1`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero external axioms, and zero conjectural hypotheses. All definitions, theorems, corollaries, remarks, concrete examples, Tables 1–3, and the general constructions and concrete witnesses depicted in Figures 1–11 are formalized inside `namespace Papers.arxiv_2410_03193` and exported by [`../arxiv_2410_03193.lean`](Papers/arxiv_2410_03193/), with repaired statement discrepancies and explicit positivity bounds (`1 ≤ a`, `1 ≤ b`) documented under `## Formalization Notes` below and witnessed in [`DiscrepancyWitnesses.lean`](Papers/arxiv_2410_03193/DiscrepancyWitnesses.lean).
 
 ## Source & Attribution

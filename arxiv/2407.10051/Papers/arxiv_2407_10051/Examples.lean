@@ -10,9 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.FieldTheory.Finite.GaloisField
 public import Papers.arxiv_2407_10051.MinimalSubcodes
 
+import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.FieldTheory.Finite.Trace
 
 /-!
@@ -57,7 +57,7 @@ distributions of some linear codes derived from Kloosterman sums* (`arXiv:2407.1
   $W_{C_{D2}}(1, X) = 1 + 28 X^{960} + 2015 X^{1024} + 4 X^{1216}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_10051
 
@@ -268,6 +268,12 @@ section ExamplesAndCounterexample
 noncomputable def polyX6AddXAdd1 : Polynomial (ZMod 2) := Polynomial.X ^ 6 + Polynomial.X + 1
 /-- The counterexample polynomial $g(X) = X^6 + X^3 + 1 \in \mathbb{F}_2[X]$ for Corollary 3.2. -/
 noncomputable def polyX6AddX3Add1 : Polynomial (ZMod 2) := Polynomial.X ^ 6 + Polynomial.X ^ 3 + 1
+/-- Definitional equation for `polyX6AddXAdd1`. -/
+theorem polyX6AddXAdd1_def :
+    polyX6AddXAdd1 = Polynomial.X ^ 6 + Polynomial.X + 1 := by rfl
+/-- Definitional equation for `polyX6AddX3Add1`. -/
+theorem polyX6AddX3Add1_def :
+    polyX6AddX3Add1 = Polynomial.X ^ 6 + Polynomial.X ^ 3 + 1 := by rfl
 /-- `polyX6AddXAdd1` is monic of degree $6$. -/
 theorem monic_and_natDegree_polyX6AddXAdd1 : polyX6AddXAdd1.Monic ∧ polyX6AddXAdd1.natDegree = 6 :=
     by
@@ -585,7 +591,8 @@ theorem weightDistribution_one_euclideanDual_codeCD2_polyX6AddXAdd1 (hq : Fintyp
         (by rw [← hsupp]; exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hzne⟩); exact hz
         (Finset.mem_singleton.mp this)
     rw [dotProduct, Finset.sum_eq_single xy₀ (fun z _ hz ↦ by rw [hy_zero z hz, mul_zero]) (fun h ↦
-      (h (Finset.mem_univ _)).elim)] at hdot; exact (mul_eq_zero.mp hdot).resolve_right hy₀_ne
+      (h (Finset.mem_univ _)).elim), codewordMap_apply] at hdot
+    exact (mul_eq_zero.mp hdot).resolve_right hy₀_ne
   obtain ⟨_, _, htr_ne, h1, hD⟩ := forall_mem_paramSubspaceCD2_trace_zero_imp (by decide) hq hmon
     hirr hdeg hα horth; have hz0 : ∀ z : ZMod 2, z ≠ 0 → z = 1 := (by decide); have htr_x0 : trace1m
     Fq 2 xy₀.1.1 = 1 := hz0 _ htr_ne; have hx₀_eq : xy₀.1.1 = z₀ :=
@@ -763,8 +770,8 @@ theorem exists_counterexample_corollary3_2 :
   exact ⟨GaloisField 2 6, inferInstance, inferInstance, inferInstance, inferInstance, α,
     hq, hmon, hirr, hdeg, hα, hdual1, hd_dual, hpoly⟩
 
-/-- Explicit refutation of the unguarded universal Table 2 claim in Corollary 3.2 (`\label{2D}`,
-`arXiv:2407.10051v1`, lines 228--264): it is false that the Table 2 weight distribution holds for
+/-- Explicit refutation of the unguarded universal Table 2 claim in Corollary 3.2
+(`arXiv:2407.10051v1`, lines 228--264): it is false that the Table 2 weight distribution holds for
 every monic irreducible polynomial $f \in \mathbb{F}_p[X]$ of degree $2t$ and root $\alpha \in
 \mathbb{F}_q$ without the condition $A_1(C_{D2}^\perp) = 0$. -/
 theorem not_forall_weightDistribution_codeCD2_eq_table2 :
@@ -824,7 +831,7 @@ theorem exists_joint_main_theorems_witness :
       (α : Fq),
       2 < 3 ∧
       Fintype.card Fq = 2 ^ (2 * 3) ∧
-      (deltaCharSumInt Fq 2 3 ≠ (2 : ℤ) - 1 ∧ deltaCharSumInt Fq 2 3 ≠ -1) ∧
+      deltaCharSumInt Fq 2 3 ≠ (2 : ℤ) - 1 ∧
       (∀ z : ZMod 2, algebraMap (ZMod 2) Fq z ∈ higherPowerSpan Fq 2 3 α → z = 0) ∧
       Module.finrank (ZMod 2) (higherPowerSpan Fq 2 3 α) = 5 ∧
       polyX6AddXAdd1.Monic ∧ Irreducible polyX6AddXAdd1 ∧ polyX6AddXAdd1.natDegree = 6 ∧
@@ -850,8 +857,7 @@ theorem exists_joint_main_theorems_witness :
   have hirr := irreducible_polyX6AddXAdd1
   have hS : deltaCharSumInt (GaloisField 2 6) 2 3 = 5 :=
     deltaCharSumInt_two_three (Fq := GaloisField 2 6) hq
-  have hS_ne : deltaCharSumInt (GaloisField 2 6) 2 3 ≠ (2 : ℤ) - 1 ∧
-      deltaCharSumInt (GaloisField 2 6) 2 3 ≠ -1 := by omega
+  have hS_ne : deltaCharSumInt (GaloisField 2 6) 2 3 ≠ (2 : ℤ) - 1 := by omega
   have hT_int := forall_algebraMap_mem_higherPowerSpan_eq_zero
     (Fq := GaloisField 2 6) (p := 2) (t := 3) (by decide) hq hmon hirr hdeg hα
   have hT_rk := finrank_higherPowerSpan
@@ -861,7 +867,7 @@ theorem exists_joint_main_theorems_witness :
   have hdualCD := hammingMinDist_euclideanDual_codeCD_bounds
     (Fq := GaloisField 2 6) (p := 2) (t := 3) (by decide) hq
   have h4 := card_nonzeroWeights_codeCD_eq_four
-    (Fq := GaloisField 2 6) (p := 2) (t := 3) (by decide) hq hS_ne.1 hS_ne.2
+    (Fq := GaloisField 2 6) (p := 2) (t := 3) (by decide) hq hS_ne
   have hmin1 := isMinimalCode_one_codeCD1
     (Fq := GaloisField 2 6) (p := 2) (t := 3) (by decide) hq hT_int
   have h3 := card_nonzeroWeights_codeCD2_eq_three

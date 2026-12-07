@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.MatrixNormal.Basic
 Formalizes the deterministic conditional loss decomposition, Gaussian full-rank and
 Inverse-Wishart bridges, and over-parametrized (`n + 1 < N`, `n + 3 < N`, noiseless `n ≤ N`)
 results of Section 4 (`\label{thm:LSQ}`, `ex_article.tex:337–338, 371–398`) of Karthik Duraisamy
-(`arXiv:2405.02462v1`) under standard Lean axioms. See `README.md#formalization-notes`.
+(`arXiv:2405.02462v2`) under standard Lean axioms. See `README.md#formalization-notes`.
 -/
 
 public section

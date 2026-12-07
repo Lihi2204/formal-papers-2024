@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea De Domenico, Ali Farjami, Krishna
    Manoorkar, Alessandra Palmigiano, Mattia Panettiere, Xiaolong Wang, "Obligations and
-   permissions, algebraically", arXiv:2403.03148 (v1), https://arxiv.org/abs/2403.03148. Original
+   permissions, algebraically", arXiv:2403.03148 (v2), https://arxiv.org/abs/2403.03148. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2403_03148.SelfextensionalLogic
 # Normative Systems, Negative Permissions, and Dual Negative Permissions
 
 This module formalizes Section 2.2 of *Obligations and permissions, algebraically*
-(`arXiv:2403.03148v1`), covering normative systems `N ⊆ Fm × Fm`, internal coherence, almost
+(`arXiv:2403.03148v2`), covering normative systems `N ⊆ Fm × Fm`, internal coherence, almost
 inclusion `⊆_c`, the four input/output closures `N_1..N_4` and output operators `out_1^N..out_4^N`,
 negative permission systems `P_N` and dual negative permission systems `D_N`, Proposition 2.1
 (`P_1^c..P_4^c`), and Proposition 2.2 (`D_1^c` without `⪽_P`, `D_3^c` under `⪽_P`, and repaired
@@ -41,7 +41,7 @@ Proposition 2.2 counterexample).
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2403.03148v1`), Section 2.2
+- `manuscript.tex` (`arXiv:2403.03148v2`), Section 2.2
   (`ssec:i-o logic`, `ssec:negperm`): normative systems, coherence, `N_1..N_4`, `out_1^N..out_4^N`,
   `P_N`, `D_N`, unlabelled Proposition 2.1 (`manuscript.tex` lines 412–428), and unlabelled
   Proposition 2.2 (`manuscript.tex` lines 490–508).

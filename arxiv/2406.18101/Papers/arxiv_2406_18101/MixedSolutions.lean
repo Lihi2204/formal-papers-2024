@@ -14,7 +14,6 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
-public import Papers.arxiv_2406_18101.CauchyKernel
 public import Papers.arxiv_2406_18101.JordanSolutions
 public import Papers.arxiv_2406_18101.PlaneWaveSolutions
 
@@ -22,11 +21,12 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2406_18101.CauchyKernel
 
 /-!
 # Mixed Diagonal and Multiple-Jordan-Block Solutions (Section 3, Case 3)
 
-Formalization of the Case 3 mixed spectral configuration (`\eqref{Ga,Lb-gen}`–`\eqref{KP-r-M-g-H}`)
+Formalization of the Case 3 mixed spectral configuration (Eq. (3.5)–Eq. (3.8))
 combining `N₁` diagonal eigenvalues with `S` Jordan blocks of sizes `B 0, ..., B (S - 1)` from
 Section 3 of `arXiv:2406.18101v1`:
 
@@ -50,11 +50,11 @@ Section 3 of `arXiv:2406.18101v1`:
 
 ## Source correspondence
 
-Corresponds to Section `\label{sec-3}`, Case 3 (`\eqref{Ga,Lb-gen}`–`\eqref{KP-r-M-g-H}`) of
+Corresponds to Section 3, Case 3 (Eq. (3.5)–Eq. (3.8)) of
 `arXiv:2406.18101v1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_18101
 
@@ -68,7 +68,8 @@ abbrev BlockIdx (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ) :=
   Fin N₁ ⊕ (Σ b : Fin S, Fin (B b))
 
 /-- Mixed block spectral matrix `K = Diag(D^{[N_1]}(k_D), J^{[B_0]}(k_{J,0}), ...)`
-(`\eqref{Ga,Lb-gen}`). -/
+(Eq. (3.5)). -/
+@[expose]
 def mixedBlockK (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ) (kD : Fin N₁ → ℂ) (kJ : Fin S → ℂ) :
     Matrix (BlockIdx N₁ B) (BlockIdx N₁ B) ℂ :=
   Matrix.fromBlocks (Matrix.diagonal kD) 0 0
@@ -80,7 +81,8 @@ theorem mixedBlockK_def (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ) (kD : Fin N�
       (Matrix.blockDiagonal' fun b ↦ jordanBlock (B b) (kJ b)) := rfl
 
 /-- Mixed block spectral matrix `L = Diag(D^{[N_1]}(l_D), J^{[B_0]}(l_{J,0}), ...)`
-(`\eqref{Ga,Lb-gen}`). -/
+(Eq. (3.5)). -/
+@[expose]
 def mixedBlockL (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ) (lD : Fin N₁ → ℂ) (lJ : Fin S → ℂ) :
     Matrix (BlockIdx N₁ B) (BlockIdx N₁ B) ℂ :=
   Matrix.fromBlocks (Matrix.diagonal lD) 0 0
@@ -92,7 +94,8 @@ theorem mixedBlockL_def (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ) (lD : Fin N�
       (Matrix.blockDiagonal' fun b ↦ jordanBlock (B b) (lJ b)) := rfl
 
 /-- Mixed block left Toeplitz factor `F = Diag(D^{[N_1]}(r_D), T^{[B_0]}(r_{J,0}), ...)`
-(`\eqref{KP-r-M-g-F}`). -/
+(Eq. (3.7)). -/
+@[expose]
 def mixedBlockF (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ) (rD : Fin N₁ → ℂ)
     (rJ : ∀ b : Fin S, Fin (B b) → ℂ) : Matrix (BlockIdx N₁ B) (BlockIdx N₁ B) ℂ :=
   Matrix.fromBlocks (Matrix.diagonal rD) 0 0
@@ -105,7 +108,8 @@ theorem mixedBlockF_def (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ) (rD : Fin N�
       (Matrix.blockDiagonal' fun b ↦ lowerToeplitz (B b) (rJ b)) := rfl
 
 /-- Mixed block right skew-Toeplitz factor `H = Diag(D^{[N_1]}(s_D), H^{[B_0]}(s_{J,0}), ...)`
-(`\eqref{KP-r-M-g-H}`). -/
+(Eq. (3.8)). -/
+@[expose]
 def mixedBlockH (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ) (sD : Fin N₁ → ℂ)
     (sJ : ∀ b : Fin S, Fin (B b) → ℂ) : Matrix (BlockIdx N₁ B) (BlockIdx N₁ B) ℂ :=
   Matrix.fromBlocks (Matrix.diagonal sD) 0 0
@@ -119,6 +123,7 @@ theorem mixedBlockH_def (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ) (sD : Fin N�
 
 /-- Mixed block Cauchy kernel `G` with `(1,1)` block `1 / (k_{D,i} + l_{D,j})`, off-diagonal blocks
 `G_{DJ}` and `G_{JD}`, and Jordan blocks `G_{JJ}`. -/
+@[expose]
 noncomputable def mixedBlockG (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ)
     (kD lD : Fin N₁ → ℂ) (kJ lJ : Fin S → ℂ) :
     Matrix (BlockIdx N₁ B) (BlockIdx N₁ B) ℂ :=
@@ -140,6 +145,7 @@ theorem mixedBlockG_def (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ)
         cauchyJordanRect (B b₁) (B b₂) (kJ b₁) (lJ b₂) u v) := rfl
 
 /-- Mixed block Cauchy matrix `M = F G H`. -/
+@[expose]
 noncomputable def mixedBlockM (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ)
     (kD lD : Fin N₁ → ℂ) (kJ lJ : Fin S → ℂ)
     (rD sD : Fin N₁ → ℂ) (rJ sJ : ∀ b : Fin S, Fin (B b) → ℂ) :
@@ -154,6 +160,7 @@ theorem mixedBlockM_def (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ)
       mixedBlockF N₁ B rD rJ * mixedBlockG N₁ B kD lD kJ lJ * mixedBlockH N₁ B sD sJ := rfl
 
 /-- Concatenated block vector `Sum.elim rD (fun ⟨b, u⟩ ↦ rJ b u)` on `BlockIdx N₁ B`. -/
+@[expose]
 def mixedVec {N₁ S : ℕ} {B : Fin S → ℕ} (rD : Fin N₁ → ℂ)
     (rJ : ∀ b : Fin S, Fin (B b) → ℂ) : BlockIdx N₁ B → ℂ :=
   Sum.elim rD fun ⟨b, u⟩ ↦ rJ b u
@@ -176,6 +183,7 @@ theorem mixedVec_inr {N₁ S : ℕ} {B : Fin S → ℕ} (rD : Fin N₁ → ℂ)
     mixedVec rD rJ (Sum.inr ⟨b, u⟩) = rJ b u := rfl
 
 /-- Block-scalar `C` matrix for Case 3: `Diag(D^{[N_1]}(c_D), c_{J,0} I, ...)`. -/
+@[expose]
 def mixedBlockScalar (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ)
     (cD : Fin N₁ → ℂ) (cJ : Fin S → ℂ) :
     Matrix (BlockIdx N₁ B) (BlockIdx N₁ B) ℂ :=
@@ -424,7 +432,7 @@ private theorem reindex_mul_self {α β : Type*} [Fintype α] [Fintype β]
   rw [← e.sum_comp]
   simp
 
-/-- Reindexed Case 3 Sylvester equation (`\eqref{Ga,Lb-gen}`–`\eqref{KP-r-M-g-H}`) along any
+/-- Reindexed Case 3 Sylvester equation (Eq. (3.5)–Eq. (3.8)) along any
 equivalence `e : BlockIdx N₁ B ≃ Fin N`. -/
 theorem mixedSylvester_eq {N : ℕ} (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ)
     (kD lD : Fin N₁ → ℂ) (kJ lJ : Fin S → ℂ)
@@ -614,6 +622,7 @@ theorem mixedBlockScalar_reindex_comm_L {N : ℕ} (N₁ : ℕ) {S : ℕ} (B : Fi
   mixedBlockScalar_reindex_comm_K N₁ B cD lD cJ lJ e
 
 /-- Case 3 mixed column vector `r` on `BlockIdx N₁ B`. -/
+@[expose]
 noncomputable def mixedVecR (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ) (p q : ℂ)
     (kD eta0D : Fin N₁ → ℂ) (kJ eta0J : Fin S → ℂ)
     (CIntD : ℝ → Fin N₁ → ℂ) (CIntJ : ℝ → Fin S → ℂ)
@@ -623,12 +632,14 @@ noncomputable def mixedVecR (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ) (p q : �
     (fun b u ↦ jordanVecR (B b) p q (kJ b) (eta0J b) (fun t ↦ CIntJ t b) n m x u)
 
 /-- Unextended (`CInt = 0`) Case 3 mixed column vector `r` on `BlockIdx N₁ B`. -/
+@[expose]
 noncomputable def mixedVecRBase (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ) (p q : ℂ)
     (kD eta0D : Fin N₁ → ℂ) (kJ eta0J : Fin S → ℂ)
     (n m : ℤ) (x : ℝ) : BlockIdx N₁ B → ℂ :=
   mixedVecR N₁ B p q kD eta0D kJ eta0J 0 0 n m x
 
 /-- Case 3 mixed row vector `s` on `BlockIdx N₁ B`. -/
+@[expose]
 noncomputable def mixedVecS (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ) (p q : ℂ)
     (lD zeta0D : Fin N₁ → ℂ) (lJ zeta0J : Fin S → ℂ)
     (CIntD : ℝ → Fin N₁ → ℂ) (CIntJ : ℝ → Fin S → ℂ)
@@ -638,6 +649,7 @@ noncomputable def mixedVecS (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ) (p q : �
     (fun b v ↦ jordanVecS (B b) p q (lJ b) (zeta0J b) (fun t ↦ CIntJ t b) n m x v)
 
 /-- Unextended (`CInt = 0`) Case 3 mixed row vector `s` on `BlockIdx N₁ B`. -/
+@[expose]
 noncomputable def mixedVecSBase (N₁ : ℕ) {S : ℕ} (B : Fin S → ℕ) (p q : ℂ)
     (lD zeta0D : Fin N₁ → ℂ) (lJ zeta0J : Fin S → ℂ)
     (n m : ℤ) (x : ℝ) : BlockIdx N₁ B → ℂ :=

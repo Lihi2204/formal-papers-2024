@@ -46,7 +46,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `resurgent_tubings.tex` (`arXiv:2408.15883v1`):
+- `resurgent_tubings.tex` (`arXiv:2408.15883v3`):
   - `\label{thm comb de}` (algebraic ODE system & uniqueness): `IsCombDESolution`,
     `isCombDESolution_anomalousDimODE`, `eq_anomalousDimODE_of_isCombDESolution`.
   - `\label{cor:nonlinear}` & `\label{eq:ode}`: `nonlinearODEChain`,

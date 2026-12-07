@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin A. Rybakov, "Spectral
-   Representation and Simulation of Fractional Brownian Motion", arXiv:2412.12207 (v1),
+   Representation and Simulation of Fractional Brownian Motion", arXiv:2412.12207 (v2),
    https://arxiv.org/abs/2412.12207, DOI: https://doi.org/10.3390/computation13010019. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Spectral Characteristics of Power Functions Relative to Legendre Polynomials
 
 Formalizes Section 5 (`\label{secSpFunc}`) of Konstantin A. Rybakov, *Spectral Representation and
-Simulation of Fractional Brownian Motion* (`arXiv:2412.12207v1`, *Computation* 2025, 13(1), 19),
+Simulation of Fractional Brownian Motion* (`arXiv:2412.12207v2`, *Computation* 2025, 13(1), 19),
 deriving the explicit polynomial-expansion formula, three-term and one-step index recurrences,
 Pochhammer closed form, integer-exponent vanishing, and exponent-shift recurrences for the
 Legendre-basis spectral characteristic $F_i^\alpha = \int_0^T t^\alpha \hat P(i, t)\,dt$ of
@@ -47,7 +47,7 @@ Lean axioms.
 
 ## Source correspondence
 
-`Rybakov_arXiv_v2.tex` (`arXiv:2412.12207v1`):
+`Rybakov_arXiv_v2.tex` (`arXiv:2412.12207v2`):
 Section 5 (`\label{secSpFunc}`): explicit expansion `\label{eqSpFAlphaExplicit}`, Theorem 2
 (`\label{eqSpFAlphaImplicit}`, `\label{eqSpFAlphaExplicitShort}`, intermediate three-term
 recurrence `\label{eqSpFAlphaImplicitAux2}`), Remark 1 (non-negative integer exponents), and

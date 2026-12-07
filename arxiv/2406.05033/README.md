@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2406.05033v3`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Si Yi Meng, Antonio Orvieto, Daniel Yiming Cao, and Christopher De Sa, *Gradient Descent on Logistic Regression with Non-Separable Data and Large Step Sizes* (`arXiv:2406.05033v3`).
 
 All definitions, assumptions, facts, lemmas, propositions, theorems, and corollaries in `Papers.arxiv_2406_05033` are proved with zero `sorry`s strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero conjecture axioms.

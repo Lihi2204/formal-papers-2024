@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pintu Bhunia, Raj Kumar Nayak, "Numerical
-   Radius Inequalities via Orlicz function", arXiv:2408.12848, https://arxiv.org/abs/2408.12848.
+   Radius Inequalities via Orlicz function", arXiv:2408.12848v1, https://arxiv.org/abs/2408.12848.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -13,11 +13,11 @@ module
 public import PaperLib.Analysis.InnerProductSpace.HolderMcCarthy
 public import PaperLib.Analysis.InnerProductSpace.KatoInequality
 public import PaperLib.Analysis.InnerProductSpace.NumericalRange
-public import Mathlib.Analysis.Convex.Deriv
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
+import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Topology.TietzeExtension
@@ -27,7 +27,7 @@ import Mathlib.Topology.TietzeExtension
 
 This module formalizes Orlicz functions, sub-multiplicativity, concrete Orlicz function examples,
 and the preliminary operator inequalities from Sections 1–2 of Pintu Bhunia and Raj Kumar Nayak,
-*Numerical Radius Inequalities via Orlicz function* (`arXiv:2408.12848`).
+*Numerical Radius Inequalities via Orlicz function* (`arXiv:2408.12848v1`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ and the preliminary operator inequalities from Sections 1–2 of Pintu Bhunia an
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2408.12848`):
+Read against `main.tex` (`arXiv:2408.12848v1`):
 - Definition 1.1 & Example 1.2: `OrliczFunction`, `OrliczFunction.IsSubmultiplicative`,
   `OrliczFunction.rpow`, `OrliczFunction.expSubOne`, `OrliczFunction.expSqSubOne`,
   `OrliczFunction.rpowMulLogOneAdd`.
@@ -72,10 +72,10 @@ Read against `main.tex` (`arXiv:2408.12848`):
 
 - Example 1.2(iii) states that $\phi(t) = t^p \log(1 + t)$ is an Orlicz function for all $p > 0$;
   convexity holds for all $p \ge 1$ (`OrliczFunction.rpowMulLogOneAdd`), whereas for $0 < p < 1$
-  the second derivative becomes negative for sufficiently large $t$.
+  convexity fails on $[0, \infty)$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology Set
 open scoped InnerProduct InnerProductSpace ComplexConjugate ComplexStarModule NNReal
@@ -242,12 +242,13 @@ theorem inv_le_of_le (φ : OrliczFunction) {y₁ y₂ : ℝ} (hy₁ : 0 ≤ y₁
 
 /-- An Orlicz function `φ` is *sub-multiplicative* if `φ(t₁ * t₂) ≤ φ(t₁) * φ(t₂)` for all
 `t₁, t₂ ≥ 0`. -/
-def IsSubmultiplicative (φ : OrliczFunction) : Prop :=
+@[expose] def IsSubmultiplicative (φ : OrliczFunction) : Prop :=
   ∀ ⦃t₁ t₂ : ℝ⦄, 0 ≤ t₁ → 0 ≤ t₂ → φ (t₁ * t₂) ≤ φ t₁ * φ t₂
 
 /-- Definitional equality for `OrliczFunction.IsSubmultiplicative`. -/
 theorem isSubmultiplicative_def (φ : OrliczFunction) :
-    φ.IsSubmultiplicative = ∀ ⦃t₁ t₂ : ℝ⦄, 0 ≤ t₁ → 0 ≤ t₂ → φ (t₁ * t₂) ≤ φ t₁ * φ t₂ := rfl
+    φ.IsSubmultiplicative = ∀ ⦃t₁ t₂ : ℝ⦄, 0 ≤ t₁ → 0 ≤ t₂ → φ (t₁ * t₂) ≤ φ t₁ * φ t₂ := by
+  rfl
 
 /-! ### Concrete Orlicz Functions (Example 1.2) -/
 
@@ -262,7 +263,9 @@ noncomputable def rpow (p : ℝ) (hp : 1 ≤ p) : OrliczFunction where
   tendsto_atTop' := tendsto_rpow_atTop (zero_lt_one.trans_le hp)
 
 @[simp]
-theorem rpow_apply (p : ℝ) (hp : 1 ≤ p) (t : ℝ) : rpow p hp t = t ^ p := rfl
+theorem rpow_apply (p : ℝ) (hp : 1 ≤ p) (t : ℝ) : rpow p hp t = t ^ p := by rfl
+
+theorem coe_rpow (p : ℝ) (hp : 1 ≤ p) : (⇑(rpow p hp) : ℝ → ℝ) = fun t ↦ t ^ p := by rfl
 
 /-- The power Orlicz function `t ↦ t ^ p` (`p ≥ 1`) is sub-multiplicative. -/
 theorem isSubmultiplicative_rpow (p : ℝ) (hp : 1 ≤ p) : (rpow p hp).IsSubmultiplicative := by
@@ -280,7 +283,9 @@ noncomputable def id : OrliczFunction where
   tendsto_atTop' := tendsto_id
 
 @[simp]
-theorem id_apply (t : ℝ) : id t = t := rfl
+theorem id_apply (t : ℝ) : id t = t := by rfl
+
+theorem coe_id : (⇑id : ℝ → ℝ) = _root_.id := by rfl
 
 /-- The identity Orlicz function `t ↦ t` is sub-multiplicative. -/
 theorem isSubmultiplicative_id : id.IsSubmultiplicative := fun _ _ _ _ ↦ le_rfl
@@ -296,7 +301,7 @@ noncomputable def expSubOne : OrliczFunction where
   tendsto_atTop' := Real.tendsto_exp_atTop.atTop_add tendsto_const_nhds
 
 @[simp]
-theorem expSubOne_apply (t : ℝ) : expSubOne t = Real.exp t - 1 := rfl
+theorem expSubOne_apply (t : ℝ) : expSubOne t = Real.exp t - 1 := by rfl
 
 /-- Explicit inverse formula `(expSubOne.inv y) = Real.log (y + 1)` for `y ≥ 0`. -/
 @[simp]
@@ -351,7 +356,7 @@ noncomputable def expSqSubOne : OrliczFunction where
     (Real.tendsto_exp_atTop.comp (tendsto_pow_atTop (by norm_num))).atTop_add tendsto_const_nhds
 
 @[simp]
-theorem expSqSubOne_apply (t : ℝ) : expSqSubOne t = Real.exp (t ^ 2) - 1 := rfl
+theorem expSqSubOne_apply (t : ℝ) : expSqSubOne t = Real.exp (t ^ 2) - 1 := by rfl
 
 /-- Explicit inverse formula `(expSqSubOne.inv y) = √(Real.log (y + 1))` for `y ≥ 0`. -/
 @[simp]
@@ -477,7 +482,7 @@ noncomputable def rpowMulLogOneAdd (p : ℝ) (hp : 1 ≤ p) : OrliczFunction whe
 
 @[simp]
 theorem rpowMulLogOneAdd_apply (p : ℝ) (hp : 1 ≤ p) (t : ℝ) :
-    rpowMulLogOneAdd p hp t = t ^ p * Real.log (1 + t) := rfl
+    rpowMulLogOneAdd p hp t = t ^ p * Real.log (1 + t) := by rfl
 
 end OrliczFunction
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,8 +22,8 @@ import Mathlib.Topology.Basic
 /-!
 # Symmetric Relativistic Diffusion in Nariai and Bertotti–Kasner Spacetimes
 
-This module formalizes Section 4.3 (`\label{schdsit}`, `\label{BKreduced}`) of Basquens, Lasanta,
-Mompó, Varo, and Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and geometric diffusion*):
+This module formalizes Section 4.3 (Eqs. (24) and (25)) of Basquens, Lasanta,
+Mompó, Varo, and Villaseñor (`arXiv:2403.12270v2`, *Spacetime symmetries and geometric diffusion*):
 
 1. **Nariai spacetime `M = ℝ × 𝕊¹ × 𝕊²` (`ds² = -dt² + Λ⁻¹ cosh²(√Λ t) dx² + Λ⁻¹ dΩ²`)**:
    - Coordinate Lie bracket `coordLieBracket2D` via `deriv` and Lie brackets of the `𝔰𝔩(2, ℝ)`
@@ -40,12 +40,12 @@ Mompó, Varo, and Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and g
 2. **Spherically symmetric vertical Laplacian remark**:
    - `sphericalRotationalVerticalLaplacian` for
      `ds² = g_{tt}(t, r) dt² + g_{rr}(t, r) dr² + R²(t, r) (dθ² + sin²θ dφ²)` and its
-     specialization to exterior Schwarzschild (`\label{SchReducido}`).
+     specialization to exterior Schwarzschild (Eq. (23)).
 3. **Bertotti–Kasner spacetime `M_{BK} = ℝ² × 𝕊²` (`ds²_{BK} = -dt² + e^{2√Λ t} dr² + Λ⁻¹ dΩ²`)**:
    - `𝔰𝔩(2, ℝ)` Killing fields `X_1, X_2, X_3`, their coordinate Lie brackets via `deriv`
      (`[X_1, X_2] = X_1`, `[X_2, X_3] = X_3`, `[X_1, X_3] = 2 Λ X_2`,
      `bertottiKasner_sl2_lie_brackets`), and the chain-rule derivation
-     `bertottiKasner_symmetric_fp_reduction` of the reduced Fokker–Planck PDE `\label{BKreduced}`
+     `bertottiKasner_symmetric_fp_reduction` of the reduced Fokker–Planck PDE Eq. (25)
      (`SatisfiesBertottiKasnerReducedFPOf`).
 
 ## Main declarations
@@ -67,7 +67,7 @@ Mompó, Varo, and Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and g
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2403.12270v1`, Section 4.3):
+* `main.tex` (`arXiv:2403.12270v2`, Section 4.3):
   - Nariai `𝔰𝔩(2, ℝ)` Killing fields and brackets (lines 1040–1047): `coordLieBracket2D`,
     `nariai_sl2_lie_brackets`.
   - Conserved quantities `C^{κ_i}` and quadratic identity (lines 1052–1058):
@@ -76,7 +76,7 @@ Mompó, Varo, and Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and g
     `nariai_completeLift_action`, `SatisfiesNariaiReducedFPOf`, `nariai_symmetric_fp_reduction`.
   - Spherically symmetric vertical Laplacian remark (lines 1095–1102):
     `sphericalRotationalVerticalLaplacian`, `sphericalRotationalVerticalLaplacian_schwarzschild`.
-  - Bertotti–Kasner `𝔰𝔩(2)` Killing fields and reduced FP PDE `\label{BKreduced}`
+  - Bertotti–Kasner `𝔰𝔩(2)` Killing fields and reduced FP PDE Eq. (25)
     (lines 1106–1121): `bertottiKasner_sl2_lie_brackets`, `SatisfiesBertottiKasnerReducedFPOf`,
     `bertottiKasner_symmetric_fp_reduction`.
 
@@ -373,18 +373,18 @@ theorem nariai_completeLift_action {Λ : ℝ} (hΛ : 0 < Λ) (t x vt vx : ℝ) :
 
 /-- Spherical angular momentum norm `ℓ = Λ⁻¹ √((v^θ)² + sin²θ (v^φ)²)` on Nariai and
 Bertotti–Kasner (`R = Λ⁻¹/²`, so `R² = Λ⁻¹`, line 1083). -/
-def deSitterSphereAngMom (Λ θ vθ vφ : ℝ) : ℝ :=
+@[expose] def deSitterSphereAngMom (Λ θ vθ vφ : ℝ) : ℝ :=
   Λ⁻¹ * Real.sqrt (vθ ^ 2 + Real.sin θ ^ 2 * vφ ^ 2)
 
 /-- Nariai mass-shell temporal velocity
 `v^t = √(m² + Λ⁻¹ cosh²(√Λ t) (v^x)² + Λ⁻¹ ((v^θ)² + sin²θ (v^φ)²))` on `U^m M`. -/
-def nariaiTimeVel (m Λ t θ vx vθ vφ : ℝ) : ℝ :=
+@[expose] def nariaiTimeVel (m Λ t θ vx vθ vφ : ℝ) : ℝ :=
   Real.sqrt (m ^ 2 + (Real.cosh (Real.sqrt Λ * t) ^ 2 / Λ) * vx ^ 2 +
     Λ⁻¹ * (vθ ^ 2 + Real.sin θ ^ 2 * vφ ^ 2))
 
 /-- Full Nariai geodesic spray `(L_m f)(t, x, θ, φ, vx, vθ, vφ)` on `U^m M` using actual `deriv`
 partial derivatives (`L_m^{vx} = -2 √Λ tanh(√Λ t) v^t v^x`). -/
-def nariaiGeodesicSprayOf (m Λ : ℝ)
+@[expose] def nariaiGeodesicSprayOf (m Λ : ℝ)
     (f : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ)
     (t x θ φ vx vθ vφ : ℝ) : ℝ :=
   nariaiTimeVel m Λ t θ vx vθ vφ *
@@ -399,7 +399,7 @@ def nariaiGeodesicSprayOf (m Λ : ℝ)
 
 /-- Full Nariai vertical Laplacian `(Δ^{\mathrm{ver}}_m f)(t, x, θ, φ, vx, vθ, vφ)` on `U^m M`
 (`h_{ab} = diag(Λ⁻¹ cosh²(√Λ t), Λ⁻¹, Λ⁻¹ sin²θ)`) using actual `deriv` partial derivatives. -/
-def nariaiVerticalLaplacianOf (m Λ : ℝ)
+@[expose] def nariaiVerticalLaplacianOf (m Λ : ℝ)
     (f : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ)
     (t x θ φ vx vθ vφ : ℝ) : ℝ :=
   (Λ / Real.cosh (Real.sqrt Λ * t) ^ 2 + vx ^ 2 / m ^ 2) *
@@ -419,7 +419,7 @@ def nariaiVerticalLaplacianOf (m Λ : ℝ)
     (3 * vφ / m ^ 2) * deriv (fun w ↦ f t x θ φ vx vθ w) vφ
 
 /-- Full Nariai Fokker–Planck equation `L_m f = (σ² / 2) Δ^{\mathrm{ver}}_m f`. -/
-def SatisfiesNariaiFokkerPlanckOf (m σ Λ : ℝ)
+@[expose] def SatisfiesNariaiFokkerPlanckOf (m σ Λ : ℝ)
     (f : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ) : Prop :=
   ∀ (t x θ φ vx vθ vφ : ℝ), Real.sin θ ≠ 0 →
     nariaiGeodesicSprayOf m Λ f t x θ φ vx vθ vφ =
@@ -855,7 +855,7 @@ def sphericalRotationalVerticalLaplacian (m g_rr R vr l : ℝ)
 
 /-- Specializing `sphericalRotationalVerticalLaplacian` to `R = r` and `g_{rr} = (1 - r_s / r)⁻¹`
 recovers the right-hand side of the exterior Schwarzschild reduced Fokker–Planck equation
-`\label{SchReducido}` (line 1102). -/
+Eq. (23) (line 1102). -/
 theorem sphericalRotationalVerticalLaplacian_schwarzschild
     (m r_s r vr l dlF dvrF d2lF d2vrF dlvrF : ℝ) (hr : r ≠ 0) (hrs : r - r_s ≠ 0) :
     sphericalRotationalVerticalLaplacian m ((1 - r_s / r)⁻¹) r vr l dlF dvrF d2lF d2vrF dlvrF =
@@ -966,13 +966,13 @@ def bertottiKasnerMomentum (Λ t vr : ℝ) : ℝ :=
 
 /-- Bertotti–Kasner mass-shell temporal velocity
 `v^t = √(m² + e^{2√Λ t} (v^r)² + Λ⁻¹ ((v^θ)² + sin²θ (v^φ)²))` on `U^m M_{BK}`. -/
-def bertottiKasnerTimeVel (m Λ t θ vr vθ vφ : ℝ) : ℝ :=
+@[expose] def bertottiKasnerTimeVel (m Λ t θ vr vθ vφ : ℝ) : ℝ :=
   Real.sqrt (m ^ 2 + Real.exp (2 * Real.sqrt Λ * t) * vr ^ 2 +
     Λ⁻¹ * (vθ ^ 2 + Real.sin θ ^ 2 * vφ ^ 2))
 
 /-- Full Bertotti–Kasner geodesic spray `(L_m f)(t, r, θ, φ, vr, vθ, vφ)` on `U^m M_{BK}`
 (`L_m^{vr} = -2√Λ v^t v^r`) using actual `deriv` partial derivatives. -/
-def bertottiKasnerGeodesicSprayOf (m Λ : ℝ)
+@[expose] def bertottiKasnerGeodesicSprayOf (m Λ : ℝ)
     (f : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ)
     (t r θ φ vr vθ vφ : ℝ) : ℝ :=
   bertottiKasnerTimeVel m Λ t θ vr vθ vφ *
@@ -987,7 +987,7 @@ def bertottiKasnerGeodesicSprayOf (m Λ : ℝ)
 /-- Full Bertotti–Kasner vertical Laplacian `(Δ^{\mathrm{ver}}_m f)(t, r, θ, φ, vr, vθ, vφ)` on
 `U^m M_{BK}` (`h_{ab} = diag(e^{2√Λ t}, Λ⁻¹, Λ⁻¹ sin²θ)`) using actual `deriv` partial
 derivatives. -/
-def bertottiKasnerVerticalLaplacianOf (m Λ : ℝ)
+@[expose] def bertottiKasnerVerticalLaplacianOf (m Λ : ℝ)
     (f : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ)
     (t r θ φ vr vθ vφ : ℝ) : ℝ :=
   (Real.exp (-2 * Real.sqrt Λ * t) + vr ^ 2 / m ^ 2) *
@@ -1007,13 +1007,13 @@ def bertottiKasnerVerticalLaplacianOf (m Λ : ℝ)
     (3 * vφ / m ^ 2) * deriv (fun w ↦ f t r θ φ vr vθ w) vφ
 
 /-- Full Bertotti–Kasner Fokker–Planck equation `L_m f = (σ² / 2) Δ^{\mathrm{ver}}_m f`. -/
-def SatisfiesBertottiKasnerFokkerPlanckOf (m σ Λ : ℝ)
+@[expose] def SatisfiesBertottiKasnerFokkerPlanckOf (m σ Λ : ℝ)
     (f : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ) : Prop :=
   ∀ (t r θ φ vr vθ vφ : ℝ), Real.sin θ ≠ 0 →
     bertottiKasnerGeodesicSprayOf m Λ f t r θ φ vr vθ vφ =
       (σ ^ 2 / 2) * bertottiKasnerVerticalLaplacianOf m Λ f t r θ φ vr vθ vφ
 
-/-- Symmetry-reduced Bertotti–Kasner Fokker–Planck PDE `\label{BKreduced}` in `(t, p, ℓ)`
+/-- Symmetry-reduced Bertotti–Kasner Fokker–Planck PDE Eq. (25) in `(t, p, ℓ)`
 coordinates with `p = e^{2√Λ t} v^r` using actual `deriv` partial derivatives
 (Section 4.3, lines 1116–1121). -/
 def SatisfiesBertottiKasnerReducedFPOf (m σ Λ : ℝ)
@@ -1029,11 +1029,11 @@ def SatisfiesBertottiKasnerReducedFPOf (m σ Λ : ℝ)
           (2 * l * p / m ^ 2) * deriv (fun u ↦ deriv (fun w ↦ F t u w) l) p +
           (3 * p / m ^ 2) * deriv (fun w ↦ F t w l) p)
 
-/-- **Bertotti–Kasner symmetry reduction (`\label{BKreduced}`, Section 4.3, lines 1116–1121)**:
+/-- **Bertotti–Kasner symmetry reduction (Eq. (25), Section 4.3, lines 1116–1121)**:
 If an `(𝔰𝔩(2, ℝ) ⊕ 𝔰𝔬(3))`-reduced function `f(t, r, θ, φ, vr, vθ, vφ) = F(t, p, ℓ)` (`F` twice
 continuously differentiable, `p = e^{2√Λ t} v^r`, `ℓ = Λ⁻¹ √((v^θ)² + sin²θ (v^φ)²)`) solves
 the Bertotti–Kasner Fokker–Planck equation `SatisfiesBertottiKasnerFokkerPlanckOf m σ Λ f`
-(`Λ > 0`, `m > 0`), then `F` solves the reduced PDE `\label{BKreduced}`
+(`Λ > 0`, `m > 0`), then `F` solves the reduced PDE Eq. (25)
 (`SatisfiesBertottiKasnerReducedFPOf m σ Λ F`). -/
 theorem bertottiKasner_symmetric_fp_reduction
     {m σ Λ : ℝ} (hm : 0 < m) (hΛ : 0 < Λ)

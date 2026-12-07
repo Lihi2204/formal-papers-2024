@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikos G. Evgenidis, Nikos A. Mitsiou,
    Sotiris A. Tegos, Panagiotis D. Diamantoulakis, Panagiotis Sarigiannidis, Ioannis T. Rekanos,
-   George K. Karagiannidis, "Waveform Design for Over-the-Air Computing", arXiv:2405.20877 (v1),
-   https://arxiv.org/abs/2405.20877v1, DOI: https://doi.org/10.1109/TWC.2025.3613838. Original
+   George K. Karagiannidis, "Waveform Design for Over-the-Air Computing", arXiv:2405.20877 (v2),
+   https://arxiv.org/abs/2405.20877v2, DOI: https://doi.org/10.1109/TWC.2025.3613838. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,10 +53,10 @@ synchronization errors.
 
 ## Source correspondence
 
-* `arXiv:2405.20877v1` Section III-A Eq. (10):
+* `arXiv:2405.20877v2` Section III-A Eq. (10):
   `inv_one_sub_eq_geomApprox_add_rem`, `abs_inv_one_sub_sub_geomApprox_le`,
   `rcDenominator_geomApprox_eq`, `abs_rcDenominator_sub_geomApprox_le`.
-* `arXiv:2405.20877v1` Section III-A Proposition 1 (`\label{lemma:lemma1}`, Eqs. (11)–(14)) and
+* `arXiv:2405.20877v2` Section III-A Proposition 1 (`\label{lemma:lemma1}`, Eqs. (11)–(14)) and
   Appendix A (`\label{app:lemma1}`, Eqs. (50)–(54)): `rcNumer`, `rcKappa`, `rcLambda`,
   `hasSum_rcNumer`, `hasSum_rcNumer_sq`, `rcApproxFirst`, `rcApproxSecond`, `rcMeanApprox`,
   `rcMeanSqApprox`, `integral_rcApproxFirst_gaussianReal`, `integral_rcApproxSecond_gaussianReal`,

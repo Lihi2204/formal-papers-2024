@@ -341,12 +341,11 @@ theorem rawDomainPoly_spec {n p : ℕ} (hp : p < n) (as : List ℚ) :
 
 /-- Specification of `rawTwoFanPoly p q a b` for `p < q < n`. -/
 theorem rawTwoFanPoly_spec {n p q : ℕ} (hpq : p < q) (hq : q < n) (a b : ℚ) :
-    let hp : p < n := hpq.trans hq
     RawPoly.WF n (rawTwoFanPoly p q a b) ∧
-    rawToMvPoly n (rawTwoFanPoly p q a b) = (X ⟨p, hp⟩ - C a) * (X ⟨q, hq⟩ - C b) ∧
+    rawToMvPoly n (rawTwoFanPoly p q a b) = (X ⟨p, hpq.trans hq⟩ - C a) * (X ⟨q, hq⟩ - C b) ∧
     (∃ tl, rawTwoFanPoly p q a b = ([p, q], 1) :: tl) ∧
     (rawToMvPoly n (rawTwoFanPoly p q a b)).totalDegree = 2 := by
-  intro hp
+  have hp : p < n := hpq.trans hq
   have hw_pq : RawMonom.WF n [p, q] :=
     ⟨List.pairwise_cons.2 ⟨by simp [hpq.le], List.pairwise_singleton _ q⟩,
       fun x hx ↦ by
@@ -416,19 +415,22 @@ theorem rawTwoFanPoly_spec {n p q : ℕ} (hpq : p < q) (hq : q < n) (a b : ℚ) 
 /-- Specification of `rawLinePoly j r a₁ b₁ a₂ b₂` for `j < r < n`, `a₁ ≠ a₂`, `b₁ ≠ b₂`. -/
 theorem rawLinePoly_spec {n j r : ℕ} (hjr : j < r) (hr : r < n)
     {a₁ b₁ a₂ b₂ : ℚ} (ha : a₁ ≠ a₂) (hb : b₁ ≠ b₂) :
-    let hj : j < n := hjr.trans hr
-    let α : ℚ := (a₂ - a₁) / (b₂ - b₁)
-    let β : ℚ := a₁ - α * b₁
     RawPoly.WF n (rawLinePoly j r a₁ b₁ a₂ b₂) ∧
-    rawToMvPoly n (rawLinePoly j r a₁ b₁ a₂ b₂) = X ⟨j, hj⟩ - C α * X ⟨r, hr⟩ - C β ∧
+    rawToMvPoly n (rawLinePoly j r a₁ b₁ a₂ b₂) =
+      X ⟨j, hjr.trans hr⟩ - C ((a₂ - a₁) / (b₂ - b₁)) * X ⟨r, hr⟩ -
+        C (a₁ - (a₂ - a₁) / (b₂ - b₁) * b₁) ∧
     (∃ tl, rawLinePoly j r a₁ b₁ a₂ b₂ = ([j], 1) :: tl ∧
       ∀ t ∈ tl, t.1 = [r] ∨ t.1 = []) ∧
     (rawToMvPoly n (rawLinePoly j r a₁ b₁ a₂ b₂)).totalDegree = 1 ∧
-    (∀ w : Fin n → ℚ, (w ⟨j, hj⟩ = a₁ ∧ w ⟨r, hr⟩ = b₁) ∨ (w ⟨j, hj⟩ = a₂ ∧ w ⟨r, hr⟩ = b₂) →
+    (∀ w : Fin n → ℚ,
+      (w ⟨j, hjr.trans hr⟩ = a₁ ∧ w ⟨r, hr⟩ = b₁) ∨
+        (w ⟨j, hjr.trans hr⟩ = a₂ ∧ w ⟨r, hr⟩ = b₂) →
       eval w (rawToMvPoly n (rawLinePoly j r a₁ b₁ a₂ b₂)) = 0) ∧
     (∀ D : Finset ℚ, a₁ ∈ D → a₂ ∈ D → b₁ ∈ D → b₂ ∈ D →
       rawToMvPoly n (rawLinePoly j r a₁ b₁ a₂ b₂) ∈ setL D n) := by
-  intro hj α β
+  have hj : j < n := hjr.trans hr
+  let α : ℚ := (a₂ - a₁) / (b₂ - b₁)
+  let β : ℚ := a₁ - α * b₁
   have hw_j : RawMonom.WF n [j] := ⟨List.pairwise_singleton _ j, by simp [hj]⟩
   have hw_r : RawMonom.WF n [r] := ⟨List.pairwise_singleton _ r, by simp [hr]⟩
   obtain ⟨hw1, hm1⟩ := rawPolyMonom_spec (n := n) hw_j 1
@@ -547,12 +549,13 @@ theorem rawLinePoly_spec {n j r : ℕ} (hjr : j < r) (hr : r < n)
 
 /-- Specification of `[([j], 1), ([r], -1)]` for `j < r < n`. -/
 theorem rawEqSubPoly_spec {n j r : ℕ} (hjr : j < r) (hr : r < n) :
-    let hj : j < n := hjr.trans hr
-    let g : RawPoly := [([j], (1 : ℚ)), ([r], (-1 : ℚ))]
-    RawPoly.WF n g ∧
-    rawToMvPoly n g = X ⟨j, hj⟩ - X ⟨r, hr⟩ ∧
-    (rawToMvPoly n g).totalDegree = 1 := by
-  intro hj g
+    RawPoly.WF n [([j], (1 : ℚ)), ([r], (-1 : ℚ))] ∧
+    rawToMvPoly n [([j], (1 : ℚ)), ([r], (-1 : ℚ))] = X ⟨j, hjr.trans hr⟩ - X ⟨r, hr⟩ ∧
+    (rawToMvPoly n [([j], (1 : ℚ)), ([r], (-1 : ℚ))]).totalDegree = 1 := by
+  have hj : j < n := hjr.trans hr
+  let g : RawPoly := [([j], (1 : ℚ)), ([r], (-1 : ℚ))]
+  change RawPoly.WF n g ∧ rawToMvPoly n g = X ⟨j, hj⟩ - X ⟨r, hr⟩ ∧
+    (rawToMvPoly n g).totalDegree = 1
   have hw_j : RawMonom.WF n [j] := ⟨List.pairwise_singleton _ j, by simp [hj]⟩
   have hw_r : RawMonom.WF n [r] := ⟨List.pairwise_singleton _ r, by simp [hr]⟩
   have hwf : RawPoly.WF n g := ⟨fun t ht ↦ by
@@ -584,17 +587,24 @@ noncomputable def restrictMonom {n : ℕ} (Y : List ℕ) (γ : Fin n →₀ ℕ)
 `∀ y ∈ Y, y < n`. -/
 theorem restrictMonom_spec {n : ℕ} {Y : List ℕ} (hY_sort : Y.Pairwise (· < ·))
     (hY_lt : ∀ y ∈ Y, y < n) :
-    let r := Y.length
-    let emb : Fin r → Fin n := fun i ↦ ⟨Y[i.1], hY_lt _ (List.getElem_mem i.2)⟩
-    Function.Injective emb ∧
-    (∀ (γ : Fin n →₀ ℕ) (i : Fin r), restrictMonom Y γ i = γ (emb i)) ∧
-    (∀ (α : Fin r →₀ ℕ) (γ : Fin n →₀ ℕ),
-      α.mapDomain emb ≤ γ ↔ α ≤ restrictMonom Y γ) ∧
-    (∀ (α : Fin r →₀ ℕ), restrictMonom Y (α.mapDomain emb) = α) ∧
-    (∀ (γ : Fin n →₀ ℕ), (restrictMonom Y γ).mapDomain emb ≤ γ) ∧
+    Function.Injective (fun i : Fin Y.length ↦ (⟨Y[i.1], hY_lt _ (List.getElem_mem i.2)⟩ : Fin n)) ∧
+    (∀ (γ : Fin n →₀ ℕ) (i : Fin Y.length),
+      restrictMonom Y γ i = γ ⟨Y[i.1], hY_lt _ (List.getElem_mem i.2)⟩) ∧
+    (∀ (α : Fin Y.length →₀ ℕ) (γ : Fin n →₀ ℕ),
+      α.mapDomain (fun i : Fin Y.length ↦ (⟨Y[i.1], hY_lt _ (List.getElem_mem i.2)⟩ : Fin n)) ≤ γ ↔
+        α ≤ restrictMonom Y γ) ∧
+    (∀ (α : Fin Y.length →₀ ℕ),
+      restrictMonom Y
+        (α.mapDomain (fun i : Fin Y.length ↦ (⟨Y[i.1], hY_lt _ (List.getElem_mem i.2)⟩ : Fin n))) =
+        α) ∧
+    (∀ (γ : Fin n →₀ ℕ),
+      (restrictMonom Y γ).mapDomain
+        (fun i : Fin Y.length ↦ (⟨Y[i.1], hY_lt _ (List.getElem_mem i.2)⟩ : Fin n)) ≤ γ) ∧
     (∀ (γ : Fin n →₀ ℕ), (∀ p ∈ γ.support, p.1 ∈ Y) →
-      (restrictMonom Y γ).mapDomain emb = γ) := by
-  intro r emb
+      (restrictMonom Y γ).mapDomain
+        (fun i : Fin Y.length ↦ (⟨Y[i.1], hY_lt _ (List.getElem_mem i.2)⟩ : Fin n)) = γ) := by
+  set r := Y.length
+  let emb : Fin r → Fin n := fun i ↦ ⟨Y[i.1], hY_lt _ (List.getElem_mem i.2)⟩
   have hinj : Function.Injective emb :=
     (StrictMono.injective fun i j hij ↦
       List.pairwise_iff_getElem.1 hY_sort i.1 j.1 i.2 j.2 hij)
@@ -743,61 +753,76 @@ private theorem cpc_rem_eq_zero {D : Finset ℚ} {Γ : Language D} (C : Instance
     exact hne (by rw [← (hsplit γ hγs).1, hout_eq, hreq, (hsplit γ₀ hγ₀).1])
   · intro hnot; exact False.elim (hnot (Finset.mem_filter.2 ⟨hγ₀, rfl⟩))
 
+/-- Variable subset `X_i : Finset (Fin C.numVars)` corresponding to raw CPC class `xi`. -/
+abbrev cpcClassVarSet (n : ℕ) (xi : List ℕ) : Finset (Fin n) :=
+  (xi.filterMap fun p ↦ if h : p < n then some ⟨p, h⟩ else none).toFinset
+
+/-- Representative column points `pts` projected to `Y` for raw CPC class `xi`. -/
+@[expose] noncomputable def cpcClassPts (D : Finset ℚ) {Γ : Language D} (C : Instance Γ)
+    (xi : List ℕ) : List (List ℚ) :=
+  (cpcIdxPts C.numVars D.card (pcNet D C) xi
+      (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2).map
+    fun row ↦ row.map fun a ↦ (domList D).getD a 0
+
 /-- Full specification of `cpcClassRawGB D n net xi` for a single CPC class `xi`. -/
 theorem cpcClassRawGB_spec {D : Finset ℚ} {Γ : Language D}
     (hΓ : Γ.IsDualDiscriminatorClosed) (C : Instance Γ)
-    (hne_b : netHasEmptyDom C.numVars D.card
-      (stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C)) = false)
+    (hne_b : netHasEmptyDom C.numVars D.card (pcNet D C) = false)
     {xi : List ℕ}
-    (hxi_mem : xi ∈ cpcRawClasses C.numVars D.card
-      (stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C))) :
-    let n := C.numVars
-    let m := D.card
-    let net := stabilizePC m (langProjTable Γ) (instanceToRaw Γ C)
-    let sr := cpcColumnSplit n m net xi
-    let subs := sr.1
-    let Y := sr.2
-    let r := Y.length
-    let idxPts := cpcIdxPts n m net xi Y
-    let pts := idxPts.map fun row ↦ row.map fun a ↦ (domList D).getD a 0
-    let fb := fglmRun r pts
-    let locG := fb.1
-    let locB := fb.2
-    let Xi : Finset (Fin n) :=
-      (xi.filterMap fun p ↦ if h : p < n then some ⟨p, h⟩ else none).toFinset
-    let rawG := cpcClassRawGB D n net xi
-    let Gset : Set (MvPolynomial (Fin n) ℚ) := ((rawG.map (rawToMvPoly n)).toFinset : Set _)
-    -- 1. Representative set `Y` & substitutions `subs`
-    Y ≠ [] ∧ Y.Pairwise (· < ·) ∧ (∀ y ∈ Y, y ∈ xi ∧ y < n) ∧ Y.length ≤ m.factorial ∧
-    (∀ p ∈ xi, p < n) ∧
-    (∀ p ∈ xi, p ∈ Y ∨ ∃ r' ∈ Y, (p, r') ∈ subs ∧ p < r' ∧
-      ∀ (hpn : p < n) (hrn : r' < n), ∀ φ ∈ C.solutions, φ ⟨p, hpn⟩ = φ ⟨r', hrn⟩) ∧
-    -- 2. Raw generator structure, membership in `cpcClassIdeal C Xi`, degree `≤ m`, var support `⊆
-    -- Xi`
-    cpcFGLMLookup D (r, idxPts) = locG ∧
-    (∀ g ∈ rawG, RawPoly.WF n g ∧ (∃ q tl, g = (q, 1) :: tl ∧ 1 ≤ q.length ∧ q.length ≤ m) ∧
-      rawToMvPoly n g ∈ cpcClassIdeal C Xi ∧
-      rawToMvPoly n g ∈ C.combinatorialIdeal ∧
-      (rawToMvPoly n g).vars ⊆ Xi ∧
-      (rawToMvPoly n g).totalDegree ≤ m) ∧
-    -- 3. Local standard-monomial basis `locB` & exact point set `R_i`
-    [] ∈ locB ∧
-    (∀ γ : Fin n →₀ ℕ,
-      (∀ g ∈ locG, ¬ rawToMonom n (embedRawMonom Y (g.headD ([], 0)).1) ≤ γ) →
-      monomToRaw (restrictMonom Y γ) ∈ locB) ∧
-    (∀ P : MvPolynomial (Fin r) ℚ, (∀ α ∈ P.support, monomToRaw α ∈ locB) →
+    (hxi_mem : xi ∈ cpcRawClasses C.numVars D.card (pcNet D C)) :
+    (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2 ≠ [] ∧
+    (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2.Pairwise (· < ·) ∧
+    (∀ y ∈ (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2, y ∈ xi ∧ y < C.numVars) ∧
+    (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2.length ≤ D.card.factorial ∧
+    (∀ p ∈ xi, p < C.numVars) ∧
+    (∀ p ∈ xi, p ∈ (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2 ∨
+      ∃ r' ∈ (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2,
+        (p, r') ∈ (cpcColumnSplit C.numVars D.card (pcNet D C) xi).1 ∧ p < r' ∧
+        ∀ (hpn : p < C.numVars) (hrn : r' < C.numVars), ∀ φ ∈ C.solutions,
+          φ ⟨p, hpn⟩ = φ ⟨r', hrn⟩) ∧
+    cpcFGLMLookup D ((cpcColumnSplit C.numVars D.card (pcNet D C) xi).2.length,
+        cpcIdxPts C.numVars D.card (pcNet D C) xi
+          (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2) =
+      (fglmRun (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2.length
+        (cpcClassPts D C xi)).1 ∧
+    (∀ g ∈ cpcClassRawGB D C.numVars (pcNet D C) xi,
+      RawPoly.WF C.numVars g ∧ (∃ q tl, g = (q, 1) :: tl ∧ 1 ≤ q.length ∧ q.length ≤ D.card) ∧
+      rawToMvPoly C.numVars g ∈ cpcClassIdeal C (cpcClassVarSet C.numVars xi) ∧
+      rawToMvPoly C.numVars g ∈ C.combinatorialIdeal ∧
+      (rawToMvPoly C.numVars g).vars ⊆ cpcClassVarSet C.numVars xi ∧
+      (rawToMvPoly C.numVars g).totalDegree ≤ D.card) ∧
+    [] ∈ (fglmRun (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2.length
+      (cpcClassPts D C xi)).2 ∧
+    (∀ γ : Fin C.numVars →₀ ℕ,
+      (∀ g ∈ (fglmRun (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2.length
+          (cpcClassPts D C xi)).1,
+        ¬ rawToMonom C.numVars (embedRawMonom
+          (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2 (g.headD ([], 0)).1) ≤ γ) →
+      monomToRaw (restrictMonom (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2 γ) ∈
+        (fglmRun (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2.length
+          (cpcClassPts D C xi)).2) ∧
+    (∀ P : MvPolynomial (Fin (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2.length) ℚ,
+      (∀ α ∈ P.support, monomToRaw α ∈
+        (fglmRun (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2.length
+          (cpcClassPts D C xi)).2) →
       (∀ φ ∈ C.solutions,
-        eval (fun i : Fin r ↦ if h : Y[i.1] < n then (φ ⟨Y[i.1], h⟩ : ℚ) else 0) P = 0) →
+        eval (fun i : Fin (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2.length ↦
+          if h : (cpcColumnSplit C.numVars D.card (pcNet D C) xi).2[i.1] < C.numVars then
+            (φ ⟨(cpcColumnSplit C.numVars D.card (pcNet D C) xi).2[i.1], h⟩ : ℚ)
+          else 0) P = 0) →
       P = 0) ∧
-    -- 4. Exact `degLex` Gröbner basis of `cpcClassIdeal C Xi`
-    _root_.MonomialOrder.degLex.IsGroebnerBasis Gset (cpcClassIdeal C Xi) := by
+    _root_.MonomialOrder.degLex.IsGroebnerBasis
+      ((((cpcClassRawGB D C.numVars (pcNet D C) xi).map
+          (rawToMvPoly C.numVars)).toFinset : Finset (MvPolynomial (Fin C.numVars) ℚ)) :
+        Set (MvPolynomial (Fin C.numVars) ℚ))
+      (cpcClassIdeal C (cpcClassVarSet C.numVars xi)) := by
   set n := C.numVars; set m := D.card
   set net := stabilizePC m (langProjTable Γ) (instanceToRaw Γ C)
   have hn1 : 1 ≤ n := by
     by_contra h0
     have hn0 : n = 0 := by omega
     simp [n, hn0, cpcRawClasses_zero] at hxi_mem
-  obtain ⟨_, _, hnemp⟩ := stabilizePC_exact hΓ C
+  obtain ⟨_, _, hnemp⟩ := stabilizePC_exact hΓ C (Or.inl hn1)
   obtain ⟨_, hpc, hdom_eq, hrel_eq, hsol⟩ := hnemp hne_b
   have hdom_ne : ∀ q : Fin n, (netDom n net q).Nonempty := fun q ↦ (hdom_eq q).1
   obtain ⟨hcl_wf, _, _, hcl_iff⟩ := buildPermClasses_spec 3 0 hpc hdom_ne

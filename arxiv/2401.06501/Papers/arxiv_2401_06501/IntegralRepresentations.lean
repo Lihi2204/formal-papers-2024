@@ -45,9 +45,9 @@ source text, formalized under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 2.2, `main.tex` lines 190–251 (Theorem 2.1 `\label{t7}`, equations `\label{1.18}` and
-  `\label{58}`): `ascPochhammer_div_eq_beta_integral`, `discreteAppellF2₁_beta_integral`.
-- Section 2.2, `main.tex` lines 252–284 (equation `\label{3.9}` and companion Gamma integrals):
+- Section 2.2, `main.tex` lines 190–251 (Theorem 2.1, Eq. (2.14), and Eqs. (2.15)–(2.16)):
+  `ascPochhammer_div_eq_beta_integral`, `discreteAppellF2₁_beta_integral`.
+- Section 2.2, `main.tex` lines 252–284 (Eqs. (2.21)–(2.25)):
   `discreteAppellF2₁_gamma_integral_a`,
   `discreteAppellF2₁_gamma_integral_b₁`, `discreteAppellF2₁_gamma_integral_b₂`,
   `discreteAppellF2₁_gamma_integral_t₁`, `discreteAppellF2₁_gamma_integral_t₂`.
@@ -82,7 +82,7 @@ private lemma intervalIntegrable_beta_pochhammer {b c : ℂ} (hb : 0 < b.re) (hb
   exact Complex.betaIntegral_convergent hbm hcb
 
 /-- Euler Beta integral formula for a ratio of ascending Pochhammer symbols
-(`main.tex` eq. `\label{58}`): for `0 < b.re < c.re`,
+(Eqs. (2.15)–(2.16), `main.tex` lines 206–220): for `0 < b.re < c.re`,
 `(b)_m / (c)_m = (Γ(c) / (Γ(b) Γ(c - b))) ∫_0^1 u^{b + m - 1} (1 - u)^{c - b - 1} du`. -/
 theorem ascPochhammer_div_eq_beta_integral {b c : ℂ} (hb : 0 < b.re) (hbc : b.re < c.re)
     (m : ℕ) :
@@ -450,7 +450,7 @@ theorem discreteAppellF2₁_beta_integral (a b₁ b₂ c₁ c₂ : ℂ) (t₁ t�
     rw [discreteAppellF2₁Term_def]; ring
 
 /-- First Laplace-Gamma integral representation for `ℱ₂⁽¹⁾` in parameter `a`
-(`main.tex` eq. `\label{3.9}`, lines 259–263). -/
+(Eq. (2.21), `main.tex` lines 259–263). -/
 theorem discreteAppellF2₁_gamma_integral_a (a b₁ b₂ c₁ c₂ : ℂ) (t₁ t₂ k₁ k₂ : ℕ)
     (hk₁ : 1 ≤ k₁) (hk₂ : 1 ≤ k₂) (ha : 0 < a.re) (x y : ℂ) :
     discreteAppellF2₁ a b₁ b₂ c₁ c₂ (t₁ : ℂ) (t₂ : ℂ) k₁ k₂ x y =

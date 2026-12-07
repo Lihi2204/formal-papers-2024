@@ -1,5 +1,7 @@
 # Axiomatization of Büchi arithmetic (`arXiv:2411.03043`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Konstantin Kovalyov, *"Axiomatization of Büchi arithmetic"* (`arXiv:2411.03043`).
 
 ## Formalization Notes
@@ -51,7 +53,7 @@ All statements in Konstantin Kovalyov's *"Axiomatization of Büchi arithmetic"* 
 - **Title**: *Axiomatization of Büchi arithmetic*
 - **Author**: Konstantin Kovalyov
 - **Copyright**: Copyright © 2024 Konstantin Kovalyov (retained under the source license; the preprint carries no separate institutional copyright notice).
-- **Source**: `arXiv:2411.03043` (published `2024-11-05`; `main.tex` and `SOURCE_LICENSE.txt` do not specify an explicit `vN` revision number), [https://arxiv.org/abs/2411.03043](https://arxiv.org/abs/2411.03043)
+- **Source**: `arXiv:2411.03043v1` (published `2024-11-05`; `main.tex` and `SOURCE_LICENSE.txt` do not specify an explicit `vN` revision number), [https://arxiv.org/abs/2411.03043](https://arxiv.org/abs/2411.03043)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal text: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Pursuant to Section 5 of CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)), the original preprint is licensed as-is and as-available without representations or warranties of any kind; this Lean 4 formalization is likewise provided without warranties.
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2411_03043/` (together with `README.md`) are an AI-generated adaptation translating and formalizing the mathematical definitions, statements, and proofs of the source preprint into Lean 4 (including repaired proof constructions for the two Section 2 automaton-bound/projection discrepancies documented in `## Formalization Notes`). No endorsement by or affiliation with the original author or copyright holder is implied.

@@ -54,7 +54,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2405.02462v1` (`ex_article.tex`):
+* `arXiv:2405.02462v2` (`ex_article.tex`):
   * Expected generalization error (`\label{sec:exgenerr}`, `\label{thm:EE}`).
   * Finite-sample variance and probabilistic bounds (`\label{sec:bounds}`, `\label{thm:BB}`).
   * Centered minimum-norm and least-squares regression (`\label{sec:LSQ}`, `\label{thm:LSQ}`).

@@ -1,10 +1,12 @@
-# Foliation-Generating Observers Under Lorentz Transformations (`arXiv:2408.16513v1`)
+# Foliation-Generating Observers Under Lorentz Transformations (`arXiv:2408.16513v2`)
 
-Lean 4 formalization of Daniel Blixt, Alejandro Jiménez Cano, and Aneta Wojnar, *"Foliation-generating observers under Lorentz transformations"*, [`arXiv:2408.16513v1`](https://arxiv.org/abs/2408.16513) (*Symmetry* 2024, DOI: [`10.3390/sym16101384`](https://doi.org/10.3390/sym16101384)).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Daniel Blixt, Alejandro Jiménez Cano, and Aneta Wojnar, *"Foliation-generating observers under Lorentz transformations"*, [`arXiv:2408.16513v2`](https://arxiv.org/abs/2408.16513) (*Symmetry* 2024, DOI: [`10.3390/sym16101384`](https://doi.org/10.3390/sym16101384)).
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source `mainv2.tex` (`arXiv:2408.16513v1`), under the paper's standing `(-, +, ..., +)` Lorentzian signature convention (`g(u, u) = -1` for every normalized observer field `u`). Each discrepancy listed below is backed by a compiling formal counterexample under the paper's standing hypotheses.
+All references below are to the compiled LaTeX source `mainv2.tex` (`arXiv:2408.16513v2`), under the paper's standing `(-, +, ..., +)` Lorentzian signature convention (`g(u, u) = -1` for every normalized observer field `u`). Each discrepancy listed below is backed by a compiling formal counterexample under the paper's standing hypotheses.
 
 1. **Section 2.2.1, Eq. (5) — Rindler observer normalization**
    - *Printed*: `u^\mu = \left(\frac{x}{x^2 - t^2}, \frac{t}{x^2 - t^2}, 0, \dots, 0\right)`.
@@ -57,14 +59,14 @@ All references below are to the compiled LaTeX source `mainv2.tex` (`arXiv:2408.
 - **Title**: *Foliation-generating observers under Lorentz transformations*
 - **Author(s)**: Daniel Blixt, Alejandro Jiménez Cano, Aneta Wojnar
 - **Copyright**: Copyright © 2024 Daniel Blixt, Alejandro Jiménez Cano, Aneta Wojnar
-- **Source**: https://arxiv.org/abs/2408.16513 (`arXiv:2408.16513v1`); DOI: https://doi.org/10.3390/sym16101384; Symmetry 2024
+- **Source**: https://arxiv.org/abs/2408.16513 (`arXiv:2408.16513v2`); DOI: https://doi.org/10.3390/sym16101384; Symmetry 2024
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All results are verified in Lean 4 (`v4.36.0`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms. Every formalizable mathematical definition, theorem, proposition, physical example, and Appendix A characterization compiled in `mainv2.tex` (`arXiv:2408.16513v1`) is formalized in `namespace Papers.arxiv_2408_16513` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`TauCeti.Manifold.ContMDiffNondegenerateMetric`, `g.leviCivitaConnection`, `TauCeti.Manifold.divVec`, `TauCeti.Manifold.IsLorentzianMetric`, `TauCeti.Manifold.TimeOrientation`, `TauCeti.IsInvolutiveDistribution`, `TauCeti.Foliation`, and `LinearMap.BilinForm.{metricOp, metricTrace, metricContract}`).
+All results are verified in Lean 4 (`v4.36.0`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms. Every formalizable mathematical definition, theorem, proposition, physical example, and Appendix A characterization compiled in `mainv2.tex` (`arXiv:2408.16513v2`) is formalized in `namespace Papers.arxiv_2408_16513` on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`TauCeti.Manifold.ContMDiffNondegenerateMetric`, `g.leviCivitaConnection`, `TauCeti.Manifold.divVec`, `TauCeti.Manifold.IsLorentzianMetric`, `TauCeti.Manifold.TimeOrientation`, `TauCeti.IsInvolutiveDistribution`, `TauCeti.Foliation`, and `LinearMap.BilinForm.{metricOp, metricTrace, metricContract}`).
 
 A few typographical/sign discrepancies in the source preprint are formalized in corrected form alongside compiling counterexamples to the literal printed expressions (see `## Formalization Notes`). In addition, Section 2.2.3's Theorem 2.3 is proved in sharp `↔` form (`ObserverField.spatialDist_isDistFoliation_iff`), generalizing the source's unidirectional phrasing, and Appendix A's configuration tensor is formalized via its exact coordinate-free definition Eq. (81) rather than the index-reordered Eq. (82).
 

@@ -400,7 +400,7 @@ theorem le_ptDecayFactor_add_of_hasDerivWithinAt_ptGain {γ Tbar_s : ℝ} {h : �
     rw [ptGain_def, ite_eq_left_iff.mpr fun hnot ↦ absurd hs_ico hnot]
   simpa only [hgain] using hz_le s hs
 
-/-- **Lemma 6** (`\label{le:limi}`, Eq. (27) `\label{eq:y}`), interval version on
+/-- **Lemma 6** (Eq. (27)), interval version on
 `[t₀, t₁] ⊆ (-∞, Tbar_s)`: if `y` is continuous on `[t₀, t₁]` and satisfies
 $\dot{y}(t) = -(\gamma + \alpha \dot{\rho}(t)/\rho(t)) y(t)$ in the right-derivative sense on
 `[t₀, t₁)`, then $y(t) = (\rho(t)/\rho(t_0))^{-\alpha} e^{-\gamma(t - t_0)} y(t_0)$.
@@ -423,8 +423,7 @@ theorem eq_ptDecayFactor_mul_of_hasDerivWithinAt {γ Tbar_s : ℝ} {h : ℕ} {α
   simp only [sub_zero] at hup hlow
   linarith
 
-/-- **Lemma 6** (`\label{le:limi}`, Eq. (27) `\label{eq:y}`) anchored at `t₀ = 0` on
-`[0, t₁]` with `t₁ < Tbar_s`. -/
+/-- **Lemma 6** (Eq. (27)) anchored at `t₀ = 0` on `[0, t₁]` with `t₁ < Tbar_s`. -/
 theorem eq_ptDecayFactor_mul_of_hasDerivWithinAt_zero {γ Tbar_s : ℝ} {h : ℕ} {α t₁ : ℝ}
     {y : ℝ → ℝ} (hT : 0 < Tbar_s) (ht₁ : t₁ < Tbar_s)
     (hy_cont : ContinuousOn y (Set.Icc 0 t₁))
@@ -436,7 +435,7 @@ theorem eq_ptDecayFactor_mul_of_hasDerivWithinAt_zero {γ Tbar_s : ℝ} {h : ℕ
   have heq := eq_ptDecayFactor_mul_of_hasDerivWithinAt hT ht₁ hy_cont hy_deriv ht
   simpa [ptRho_zero h hT.ne', ptDecayFactor_def] using heq
 
-/-- **Lemma 6** (`\label{le:limi}`, Eq. (27) `\label{eq:y}`) on `[0, Tbar_s)`. -/
+/-- **Lemma 6** (Eq. (27)) on `[0, Tbar_s)`. -/
 theorem eq_ptDecayFactor_mul_of_hasDerivWithinAt_Ico {γ Tbar_s : ℝ} {h : ℕ} {α : ℝ}
     {y : ℝ → ℝ} (hT : 0 < Tbar_s) (hy_cont : ContinuousOn y (Set.Ico 0 Tbar_s))
     (hy_deriv : ∀ t ∈ Set.Ico 0 Tbar_s,

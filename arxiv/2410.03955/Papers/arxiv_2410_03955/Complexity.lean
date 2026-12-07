@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gang Li, Wendi Yu, Yao Yao, Wei Tong,
    Yingbin Liang, Qihang Lin, Tianbao Yang, "A Retention-Centric Framework for Continual
-   Learning with Guaranteed Model Developmental Safety", arXiv:2410.03955 (v1),
+   Learning with Guaranteed Model Developmental Safety", arXiv:2410.03955 (v4),
    https://arxiv.org/abs/2410.03955. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2410_03955.Schedule
 
 This module instantiates the general KKT convergence theorem `penaltyRun_kkt_convergence` of
 `Convergence.lean` with the explicit hyperparameter schedule of `Schedule.lean` to prove
-Theorem 1 of `arXiv:2410.03955v1` under standard Lean axioms.
+Theorem 1 of `arXiv:2410.03955v4` under standard Lean axioms.
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ Theorem 1 of `arXiv:2410.03955v1` under standard Lean axioms.
 
 ## Source correspondence
 
-* `arxiv_version.tex` (`arXiv:2410.03955v1`):
+* `arxiv_version.tex` (`arXiv:2410.03955v4`):
   * Theorem 1 (`\label{theorem}`, lines 826--834, 2084--2094) and Appendix B.3
     (`\label{proof_thm}`, lines 2181--2280): `penaltyRun_scaled_kkt_complexity`,
     `theorem3_retention_penalty_complexity`, `theorem3_unit_kkt_of_scaled_beta`.

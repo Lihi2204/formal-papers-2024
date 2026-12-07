@@ -16,7 +16,7 @@ public import Papers.arxiv_2402_06778.ConstrainedKKT
 # Projected Inverse-Hessian and KKT Lifting Bounds for EC-DQN
 
 Coercivity, upper quadratic bounds, lifting constants, and kernel-projection
-characterizations for the local KKT saddle-point solver in `arXiv:2402.06778v1`.
+characterizations for the local KKT saddle-point solver in `arXiv:2402.06778v2`.
 -/
 
 namespace Papers.arxiv_2402_06778

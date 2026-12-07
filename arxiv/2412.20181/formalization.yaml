@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2412.20181"
     source_category: "arxiv"
     arxiv: "2412.20181"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2025-06-16"
     updated_date: "2025-06-17"
     venue: "arXiv cond-mat.soft (2025)"

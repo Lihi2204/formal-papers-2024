@@ -27,10 +27,10 @@ import TauCeti.Probability.Distributions.Gamma.PDF
 import TauCeti.Probability.PointProcess.Poisson.Count
 
 /-!
-# Compiled-Source Discrepancies and Sharp Repairs for `arXiv:2403.11443v1`
+# Compiled-Source Discrepancies and Sharp Repairs for `arXiv:2403.11443v2`
 
 This module formalizes counterexamples on genuine carriers (satisfying all standing assumptions of
-Banerjee, Erera, and Toriello, `arXiv:2403.11443v1`) and sharp repaired statements for the five
+Banerjee, Erera, and Toriello, `arXiv:2403.11443v2`) and sharp repaired statements for the five
 discrepancies in the compiled text of `_main.tex`:
 
 1. **Line 272 (Omitted `(0, 1)` transition in `q_{i, j}`)**: The case split for the DTMC
@@ -82,7 +82,7 @@ discrepancies in the compiled text of `_main.tex`:
 
 ## Source correspondence
 
-- `_main.tex` (`arXiv:2403.11443v1`):
+- `_main.tex` (`arXiv:2403.11443v2`):
   - Line 272 & `\eqref{qij_above_to_below}`: `printedMCTransProb`, `repairedMCTransProb`,
     `erratum_line272_counterexample`, `erratum_line272_repaired`.
   - Line 299: `erratum_line299_counterexample`, `erratum_line299_witness`,

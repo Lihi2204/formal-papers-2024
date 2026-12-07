@@ -51,7 +51,7 @@ Formalizes Theorem 4.1 of Section 4 in Wang–Zhou (`arXiv:2403.03784v1`):
 
 ## Source correspondence
 
-* Section 4, Theorem 4.1 (`\label{bound4-1}`, `\label{eq3.1b}`, `main.tex` L1543–1685) of
+* Section 4, Theorem 4.1 (eqs. (4.1)–(4.2), `main.tex` L1543–1685) of
   `arXiv:2403.03784v1`.
 
 ## Formalization notes

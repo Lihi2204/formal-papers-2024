@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michela Mancini, John A. Christian, "On the
-   Intersection of Two Conics", arXiv:2403.08953, https://arxiv.org/abs/2403.08953v1. Original
+   Intersection of Two Conics", arXiv:2403.08953, https://arxiv.org/abs/2403.08953v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ lines 716--742) of Mancini and Christian, *On the Intersection of Two Conics*,
 ## Source correspondence
 
 Corresponds to `template.tex`, Appendix A
-(`\label{sec:pseudocodes}`, lines 695--742) for `arXiv:2403.08953v1`:
+(`\label{sec:pseudocodes}`, lines 695--742) for `arXiv:2403.08953v2`:
 
 * `\label{alg:method2}` (lines 698--713): `canonicalMethodFinset`,
   `coe_canonicalMethodFinset_eq_inter`, `canonicalMethodFinset_card_le_four`,
@@ -55,7 +55,7 @@ Corresponds to `template.tex`, Appendix A
 
 ## Formalization Notes
 
-Errata notes and three compiled counterexamples over $\mathbb{Q}$ for `arXiv:2403.08953v1`,
+Errata notes and three compiled counterexamples over $\mathbb{Q}$ for `arXiv:2403.08953v2`,
 Appendix A:
 
 1. **Algorithm 1 line 704 & line 707**: line 704 writes `\lambda_{1,2,3}`

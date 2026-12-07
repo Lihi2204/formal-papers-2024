@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongxuan Yang, Xiaojun Huang, "A note on
-   weak mean equicontinuity and strong mean sensitivity", arXiv:2401.09741v1,
+   weak mean equicontinuity and strong mean sensitivity", arXiv:2401.09741v2,
    https://arxiv.org/abs/2401.09741. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 # Strong Mean Sensitivity and Strong Sensitivity in the Mean
 
 Formalization of Section 5 of Zhongxuan Yang and Xiaojun Huang, *"A note on weak mean
-equicontinuity and strong mean sensitivity"*, `arXiv:2401.09741v1` (`main.tex:622–871`):
+equicontinuity and strong mean sensitivity"*, `arXiv:2401.09741v2` (`main.tex:622–871`):
 Borel measurability and four-way equivalence of strong mean sensitivity (Proposition 5.1),
 relations with mean sensitivity, strong sensitivity in the mean, and emptiness of
 $\mathscr{E}_\varepsilon, \mathscr{E}^*_\varepsilon$ (Remark 5.2, Proposition 5.3),

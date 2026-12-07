@@ -1,5 +1,7 @@
 # Lean 4 Formalization of "A Strong Direct Sum Theorem for Distributional Query Complexity"
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package formalizes Guy Blanc, Caleb Koch, Carmen Strassle, and Li-Yang Tan, *"A Strong Direct Sum Theorem for Distributional Query Complexity"* (`arXiv:2405.16340v1`), in Lean 4 (`v4.36.0`) inside `namespace Papers.arxiv_2405_16340`, reusing `Cslib.DecisionTree`, `Cslib.RandomizedDecisionTree`, and `Cslib.Probability.PMF` from `CslibFrontier` alongside `Mathlib`.
 
 ## Source & Attribution

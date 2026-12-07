@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-   Márton Marits, "Cover numbers by certain graph families", arXiv:2412.08980v1 (2024-12-12),
-   https://arxiv.org/abs/2412.08980v1. Original paper copyright (c) 2024 Márton Marits, licensed
+   Márton Marits, "Cover numbers by certain graph families", arXiv:2412.08980v2 (2024-12-12),
+   https://arxiv.org/abs/2412.08980v2. Original paper copyright (c) 2024 Márton Marits, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
    and proofs translated and formalized in Lean 4; no endorsement by the original author is
@@ -11,10 +11,10 @@ module
 public import PaperLib.Combinatorics.StructuralDecomposition.Comparability
 
 /-!
-# Hierarchy Separations Among Perfect, GSP, Co-Unipolar, and Bipartite Covers (`arXiv:2412.08980v1`)
+# Hierarchy Separations Among Perfect, GSP, Co-Unipolar, and Bipartite Covers (`arXiv:2412.08980v2`)
 
 Formalization of Theorems `thm:far2`, `thm:far3`, and `thm:far4` from Márton Marits, *Cover numbers
-by certain graph families* (`arXiv:2412.08980v1`, `main.tex`),
+by certain graph families* (`arXiv:2412.08980v2`, `main.tex`),
 together with formal counterexamples documenting the omitted ceiling rounding in `thm:far3` and
 `thm:far4`:
 

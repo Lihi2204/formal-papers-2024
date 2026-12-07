@@ -26,7 +26,7 @@ import Mathlib.Topology.Order.IsLUB
 
 Formalizes Section `\label{sec5}` (`Lemma \ref{L5.1}`, `Lemma \ref{L5.2}`) and `Theorem \ref{T1.1}`
 (sufficiency, push-forward form `\alpha_K^* \# \lambda = \mu`, and repaired necessity under
-`IsInternalCPseudoCone`) of `arXiv:2412.06005v1` under standard Lean axioms.
+`IsInternalCPseudoCone`) of `arXiv:2412.06005v4` under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Formalizes Section `\label{sec5}` (`Lemma \ref{L5.1}`, `Lemma \ref{L5.2}`) and `
 
 ## Source correspondence & errata
 
-`main.tex` (`arXiv:2412.06005v1`): Section `\label{sec5}`
+`main.tex` (`arXiv:2412.06005v4`): Section `\label{sec5}`
 (`L522–586`) and Section `\label{sec1}` (`Theorem \ref{T1.1}`, `L157–161`). Unconditional necessity
 in `Theorem \ref{T1.1}` for arbitrary (non-internal) $C$-pseudo-cones is false, as witnessed in
 `Counterexamples.lean`; necessity holds for all internal $C$-pseudo-cones.

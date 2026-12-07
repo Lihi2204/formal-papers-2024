@@ -32,7 +32,7 @@ import TauCeti.Combinatorics.Graph.Connectivity.Walk.OfSimpleGraph
 
 Formalization of the network-matrix, cographic-matroid, and Ehrhart-polynomial results of Section 2
 (*Tocyclotopes and the Flow Space*) of Eleon Bach, Matthias Beck, and Sophie Rehberg,
-*Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v1`, lines 457–515) under standard Lean axioms.
+*Acyclotopes and Tocyclotopes* (`arXiv:2409.15227v2`, lines 457–515) under standard Lean axioms.
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ Formalization of the network-matrix, cographic-matroid, and Ehrhart-polynomial r
 
 ## Formalization Notes
 
-In `\label{thm:cographicehrhart}` (`arXiv:2409.15227v1`, line 505), the prose states that $d_k$
+In `\label{thm:cographicehrhart}` (`arXiv:2409.15227v2`, line 505), the prose states that $d_k$
 equals the number of forests of size $m - k$ in $G^\Delta$; by cographic–graphic matroid duality,
 the dual forest size is $k$ rather than $m - k$ (as witnessed on $K_4 \cong K_4^\Delta$ at $k = 1$
 in `CographicFlowSpace.lean` and proved for $3$-polytopes in `SteinitzDuality.lean`).

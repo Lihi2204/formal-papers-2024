@@ -1,5 +1,7 @@
 # On the Monogenity of Totally Complex Pure Octic Fields (`arXiv:2402.09293v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, propositions, lemmas, Thue–LLL reduction bounds, and an explicit non-principal ideal class counterexample for István Gaál, *"On the monogenity of totally complex pure octic fields"*, `arXiv:2402.09293v1` (2024).
 
 ## Formalization Notes
@@ -64,15 +66,8 @@ During formalization of Section 4 (`main.tex:318-346`) and Section 4.3 (`main.te
 
 - Every sound definition, algebraic reduction, proposition, parameter census, $Z = 0$ degree-$16$ index classification, Section 4.1 Thue conjugate estimate, and Section 4.2 LLL reduction lemma (Lemma 5) is formalized and proved under standard Lean axioms.
 - The open Conjecture 3 (`main.tex:189-193`) is formalized as the `Prop` definition `NumberField.PureOcticMonogenityConjecture` in `PaperLib/NumberTheory/IndexForm/PureOctic.lean`, with its specialization to $-5000 < m < 0$ proved in `Papers.arxiv_2402_09293.conjecture_implies_canonical_on_neg5000`.
-- Public disproof theorems (under all standing and local hypotheses) and a standing-hypothesis non-vacuity witness on `PureOcticField (-5)` are proved in `Papers/arxiv_2402_09293/Counterexample.lean`, while the downstream Theorem 2 (`main.tex:177-182`) whose proof depends on the refuted unit-scale reduction is omitted (see `## Refuted Key Results` below and `## Formalization Notes`).
+- Public disproof theorems (under all standing and local hypotheses) and a standing-hypothesis non-vacuity witness on `PureOcticField (-5)` are proved in `Papers/arxiv_2402_09293/Counterexample.lean`, while the downstream Theorem 2 (`main.tex:177-182`) whose proof depends on the refuted unit-scale reduction is omitted (see `## Formalization Notes`).
 - Section 5 (`main.tex:529-535`, *"Computational remarks"*) consists solely of Maple runtime notes and carries no mathematical claims beyond the earlier sections.
-
-## Refuted Key Results
-
-- **Equation (13) / Section 4 unit-scale conic parametrization (`main.tex:318-346`)** (unit-scale conic parametrization identity in Equations (13)–(15) of `arXiv:2402.09293v1`, claiming `IsUnit S` in $\mathbb{Z}_M$): Disproved under all standing and local hypotheses by `Papers.arxiv_2402_09293.not_forall_unit_scale_parametrization` (standing-hypothesis non-vacuity witness: `Papers.arxiv_2402_09293.exists_pureOcticField_neg_five`); see `## Formalization Notes`.
-- **Section 4.3 relative monogenizer $Z = 0$ claim (`main.tex:500-510`)** (relative power-integral-basis $Z = 0$ classification claim for $m \ne -1$ in `arXiv:2402.09293v1`): Disproved under all standing and local hypotheses by `Papers.arxiv_2402_09293.not_forall_relative_monogenizer_Z_eq_zero` (standing-hypothesis non-vacuity witness: `Papers.arxiv_2402_09293.exists_pureOcticField_neg_five`); see `## Formalization Notes`.
-
-Downstream results not formalized (depend on the refuted Equation (13) unit-scale conic parametrization (`main.tex:318-346`) and Section 4.3 relative monogenizer $Z = 0$ claim (`main.tex:500-510`)): Theorem 2 (`main.tex:177-182`, `arXiv:2402.09293v1`); see `## Formalization Notes`.
 
 ## Module Map
 

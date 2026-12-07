@@ -1,14 +1,16 @@
-# On the Abelianization of Certain Groups of Formal Power Series (`arXiv:2407.14019v1`)
+# On the Abelianization of Certain Groups of Formal Power Series (`arXiv:2407.14019v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Javier Pavez-Cornejo, *"On the abelianization of certain groups of formal
-power series"*, `arXiv:2407.14019v1` (`2024-07-19`), exported through
+power series"*, `arXiv:2407.14019v2` (`2024-07-19`), exported through
 [`Papers/arxiv_2407_14019.lean`](Papers/arxiv_2407_14019/) inside
 `namespace Papers.arxiv_2407_14019`.
 
 ## Formalization Notes
 
 The notes below record localized statement discrepancies encountered in the compiled TeX source
-(`On_the_abelianization_of_certain_groups_of_formal_power_series.tex`, `arXiv:2407.14019v1`,
+(`On_the_abelianization_of_certain_groups_of_formal_power_series.tex`, `arXiv:2407.14019v2`,
 `2024-07-19`) under the paper's stated standing and local assumptions, together with the
 corresponding Lean counterexamples on genuine carriers and the amended statements proved in
 `namespace Papers.arxiv_2407_14019`. None of these localized typographic or boundary items affect
@@ -16,7 +18,7 @@ the paper's main abelianization theorem over $\mathbb{Z}$ (Theorem 1.2 / Section
 
 1. **Section 3.3.1, Corollary on generators of $[\Gamma_k, \Gamma_k]$ for $k \equiv 0 \pmod{4}$**
    (`On_the_abelianization_of_certain_groups_of_formal_power_series.tex`, lines 959–963,
-   `arXiv:2407.14019v1`):
+   `arXiv:2407.14019v2`):
    - **Source text**: Under the standing Section 3.3.1 assumptions $R = \mathbb{Z}$ and $k \ge 5$,
      item $(d)$ ($k \equiv 0 \pmod{4}$) writes
      $$\langle p'(x+x^{2k}+O(x^{3k+4})),\, p'(x+2x^{2k+1}+O(x^{3k+4})),\, p'(x+x^{2k+2}+O(x^{3k+4})),$$
@@ -33,7 +35,7 @@ the paper's main abelianization theorem over $\mathbb{Z}$ (Theorem 1.2 / Section
 
 2. **Section 3.3.2, Inversion formula in $\Gamma_4(\mathbb{Z})$**
    (`On_the_abelianization_of_certain_groups_of_formal_power_series.tex`, lines 1140–1146,
-   `arXiv:2407.14019v1`):
+   `arXiv:2407.14019v2`):
    - **Source text**: Under $R = \mathbb{Z}$ and $k = 4$ ($d_4 = 12$, $c_4 = 16$), the displayed
      formula for $f^{-1}$ writes
      $+(\alpha_{11} + 12\alpha_8\alpha_4 + 12\alpha_7\alpha_5 + 6\alpha_6^2 - 78\alpha_5\beta_4^2)x^{11}$
@@ -47,7 +49,7 @@ the paper's main abelianization theorem over $\mathbb{Z}$ (Theorem 1.2 / Section
 
 3. **Section 3.3.2, Commutator formula in $\Gamma_4(\mathbb{Z})$**
    (`On_the_abelianization_of_certain_groups_of_formal_power_series.tex`, lines 1148–1154,
-   `arXiv:2407.14019v1`):
+   `arXiv:2407.14019v2`):
    - **Source text**: At exact degree $11 < d_4 = 12$, the displayed formula for $[f, g]$ in
      $\Gamma_4(\mathbb{Z})$ lists the cubic terms as
      $10(\alpha_5\beta_4^2 - \beta_5\alpha_4^2) + 12\alpha_4\beta_4(\beta_5 - \alpha_5)$.
@@ -62,7 +64,7 @@ the paper's main abelianization theorem over $\mathbb{Z}$ (Theorem 1.2 / Section
 
 4. **Section 3.3.3, Multiplication formula in $\Gamma_3(\mathbb{Z})$**
    (`On_the_abelianization_of_certain_groups_of_formal_power_series.tex`, lines 1164–1168,
-   `arXiv:2407.14019v1`):
+   `arXiv:2407.14019v2`):
    - **Source text**: In the product formula for $f, g \in \Gamma_3(\mathbb{Z})$ ($d_3 = 7$,
      $c_3 = 10$), the degree-$3$ term is written as $(\alpha_3 + \beta_4)x^3$ rather than
      $(\alpha_3 + \beta_3)x^3$.
@@ -74,7 +76,7 @@ the paper's main abelianization theorem over $\mathbb{Z}$ (Theorem 1.2 / Section
 
 5. **Section 3.4, Proposition on embedding $\mathcal{J}_k^{2k}(R)$ into $R^k$**
    (`On_the_abelianization_of_certain_groups_of_formal_power_series.tex`, line 1216, under standing
-   assumption *"Let $R$ be a domain"* on line 1188, `arXiv:2407.14019v1`):
+   assumption *"Let $R$ be a domain"* on line 1188, `arXiv:2407.14019v2`):
    - **Source text**: States that $\mathcal{J}_k^{2k}(R)$ is isomorphic to a subgroup of $R^k$ via
      $\psi(x + \sum_{i=k}^{2k-1}\alpha_i x^i + O(x^{2k})) =
      (\alpha_k, \dots, \alpha_{2k-2}, k\alpha_k^2 - 2\alpha_{2k-1})$, deducing $\alpha_{2k-1} = 0$
@@ -90,7 +92,7 @@ the paper's main abelianization theorem over $\mathbb{Z}$ (Theorem 1.2 / Section
 
 6. **Section 4, Inversion formula in $\Gamma_k(R)$, item $(c)$**
    (`On_the_abelianization_of_certain_groups_of_formal_power_series.tex`, line 1514,
-   `arXiv:2407.14019v1`):
+   `arXiv:2407.14019v2`):
    - **Source text**: Under $k \ge 5$ and $R$ a torsion-free domain, item $(c)$ writes the range
      $d_k - 1 \le l \le 3k - 3$ instead of $d_k \le l \le 3k - 3$, overlapping with item $(b)$
      ($2k - 1 \le l \le d_k - 1$) and asserting $\beta_{d_k - 1} = 0$ whenever $d_k - 1$ is even
@@ -103,7 +105,7 @@ the paper's main abelianization theorem over $\mathbb{Z}$ (Theorem 1.2 / Section
 
 7. **Section 4, Commutator formula in $\Gamma_k(R)$, item $7$**
    (`On_the_abelianization_of_certain_groups_of_formal_power_series.tex`, lines 1557–1558, under
-   standing assumption *"Let $R$ be a torsion-free domain"* on line 1252, `arXiv:2407.14019v1`):
+   standing assumption *"Let $R$ be a torsion-free domain"* on line 1252, `arXiv:2407.14019v2`):
    - **Source text**: For $k \ge 5$ with $k \equiv 0 \pmod{2}$, states
      $\delta_{3k+1} \equiv \binom{k+3}{2}(\alpha_{k+3}\beta_k^2 + \beta_{k+3}\alpha_k^2) \pmod{2}$,
      omitting $\binom{k+1}{2}(\alpha_{k+1}\beta_{k+1}^2 + \beta_{k+1}\alpha_{k+1}^2)$ from the
@@ -125,7 +127,7 @@ the paper's main abelianization theorem over $\mathbb{Z}$ (Theorem 1.2 / Section
 - **Title**: *On the abelianization of certain groups of formal power series*
 - **Author(s)**: Javier Pavez-Cornejo
 - **Copyright**: Copyright © 2024 Javier Pavez-Cornejo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.14019 (`arXiv:2407.14019v1`); arXiv math.GR (2024)
+- **Source**: https://arxiv.org/abs/2407.14019 (`arXiv:2407.14019v2`); arXiv math.GR (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -133,7 +135,7 @@ the paper's main abelianization theorem over $\mathbb{Z}$ (Theorem 1.2 / Section
 ## Scope
 
 Every definition, construction, lemma, proposition, theorem, corollary, and proof in Sections 1–4 of
-`arXiv:2407.14019v1` is formalized under **standard Lean axioms** (`propext`, `Classical.choice`,
+`arXiv:2407.14019v2` is formalized under **standard Lean axioms** (`propext`, `Classical.choice`,
 `Quot.sound`), with no external literature axioms or conditional conjecture hypotheses.
 
 For a commutative topological ring $R$ and integer $k \ge 2$, the Jennings group

@@ -30,17 +30,17 @@ Formalizes Section 3 of Palle E. T. Jorgensen and James Tian,
    `H_K` embeds contractively into `H_L` via `j : H_K →L[ℂ] H_L` satisfying `‖j‖ ≤ 1`,
    `j f = f` as functions `S → ℂ`, and `j^* L_s = K_s`.
 2. **Scalar Radon–Nikodym derivative (`scalarRadonNikodymOp`, `existsUnique_scalarRadonNikodymOp`,
-   Proposition 3.2, eq. `\eqref{eq:t4-1}`)**: `T = j j^* : H_L →L[ℂ] H_L` is
+   Proposition 3.2, Eq. (3.1))**: `T = j j^* : H_L →L[ℂ] H_L` is
    the unique operator satisfying `0 ≤ T ≤ 1` and
    `⟪T^{1/2} L_s, T^{1/2} L_t⟫_{H_L} = K(s, t)` for all `s, t : S`.
 3. **Operator-valued kernel Loewner order (`IsOpKernelLe`, `isOpKernelLe_iff_scalarKernel`,
-   Definition 3.3, eqs. `\eqref{eq:c4}`–`\eqref{eq:c5}`)**:
+   Definition 3.3, Eqs. (3.2)–(3.3))**:
    `K ≤ L` for operator-valued positive definite kernels `K, L : S → S → (H →L[ℂ] H)` is
    equivalent to `K̃ ≤ L̃` for their associated scalar kernels on `S × H`.
 4. **Non-commutative Radon–Nikodym theorem (`opRadonNikodymOp`, `aronszajn_comp_factorOp`,
-   `opKernelLe_tfae`, Theorem 3.4, eqs. `\eqref{eq:C4}`–`\eqref{eq:C5}`)**:
+   `opKernelLe_tfae`, Theorem 3.4, Eqs. (3.4)–(3.5))**:
    equivalence of `K ≤ L`, existence and uniqueness of `0 ≤ T ≤ 1` on `H_{L̃}` satisfying
-   `K(s, t) = V_L(s)^* T V_L(t)` (`\eqref{eq:C4}`), and existence of a linear isometry
+   `K(s, t) = V_L(s)^* T V_L(t)` (Eq. (3.4)), and existence of a linear isometry
    `U : H_{K̃} →ₗᵢ[ℂ] H_{L̃}` intertwining `V_K(t)` with `T^{1/2} V_L(t)`.
 
 ## Main declarations
@@ -54,7 +54,7 @@ Formalizes Section 3 of Palle E. T. Jorgensen and James Tian,
 - `Papers.arxiv_2405_09315.IsOpKernelLe`: Loewner order `K ≤ L` on operator-valued kernels
   (Definition 3.3).
 - `Papers.arxiv_2405_09315.isOpKernelLe_iff_scalarKernel`: equivalence `K ≤ L ↔ K̃ ≤ L̃`
-  (eq. `\eqref{eq:c5}`).
+  (Eq. (3.3)).
 - `Papers.arxiv_2405_09315.opRadonNikodymOp`: operator-valued Radon–Nikodym derivative on
   `KernelFactorSpace L`.
 - `Papers.arxiv_2405_09315.aronszajn_comp_factorOp`: identity `j ∘ V_K(t) = T ∘ V_L(t)`.
@@ -69,17 +69,17 @@ Formalizes Section 3 of Palle E. T. Jorgensen and James Tian,
   - Theorem 3.1: `IsScalarKernelLe`, `aronszajnInclusion`,
     `norm_aronszajnInclusion_le`, `norm_aronszajnInclusion_apply_le`, `coe_aronszajnInclusion`,
     `adjoint_aronszajnInclusion_kerFun`.
-  - Proposition 3.2 (`\label{prop:f1}`, eq. `\eqref{eq:t4-1}`): `scalarRadonNikodymOp`,
+  - Proposition 3.2 (Eq. (3.1)): `scalarRadonNikodymOp`,
     `existsUnique_scalarRadonNikodymOp`.
-  - Definition 3.3 (`\label{def:3-3}`, eqs. `\eqref{eq:c4}`–`\eqref{eq:c5}`): `IsOpKernelLe`,
+  - Definition 3.3 (Eqs. (3.2)–(3.3)): `IsOpKernelLe`,
     `isOpKernelLe_def`, `isOpKernelLe_iff`, `isOpKernelLe_iff_scalarKernel`.
-  - Theorem 3.4 (`\label{thm:c4}`, eqs. `\eqref{eq:C4}`–`\eqref{eq:C5}`): `opRadonNikodymOp`,
+  - Theorem 3.4 (Eqs. (3.4)–(3.5)): `opRadonNikodymOp`,
     `aronszajn_comp_factorOp`, `opKernelLe_tfae`, `exists_factorOp_ne_sqrt_factorOp`.
 
 ## Formalization Notes
 
-- **Theorem 3.4, eq. `\eqref{eq:C5}` (`cp.tex`,
-  `arXiv:2405.09315v1`)**: Eq. `\eqref{eq:C5}` writes `V_K(t) = T^{1/2} V_L(t)`, where
+- **Theorem 3.4, Eq. (3.5) (`cp.tex`,
+  `arXiv:2405.09315v2`)**: Eq. (3.5) writes `V_K(t) = T^{1/2} V_L(t)`, where
   `V_K(t) : H → H_{K̃}` and `T^{1/2} V_L(t) : H → H_{L̃}` take values in distinct Hilbert spaces
   (`H_{K̃} ⊂ H_{L̃}`). Even after composing `V_K(t)` on the left with the canonical Aronszajn
   inclusion `j : H_{K̃} →L[ℂ] H_{L̃}`, the identity `j ∘ V_K(t) = T^{1/2} ∘ V_L(t)` does not
@@ -94,7 +94,7 @@ Formalizes Section 3 of Palle E. T. Jorgensen and James Tian,
   (`opKernelLe_tfae`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -110,6 +110,7 @@ universe u
 variable {S : Type u}
 
 /-- Scalar kernel Loewner order `K ≤ L` on `S × S`: `L - K` is positive semidefinite. -/
+@[nolint defsWithUnderscore]
 def IsScalarKernelLe (K L : Matrix S S ℂ) : Prop :=
   (L - K).PosSemidef
 
@@ -254,7 +255,7 @@ private lemma norm_aronszajnInclusionFun_le (K L : Matrix S S ℂ)
 /-- **Aronszajn's inclusion theorem** (Theorem 3.1): if `K ≤ L` for scalar
 positive semidefinite kernels `K, L : Matrix S S ℂ`, then `H_K` embeds contractively into `H_L`
 as a reproducing kernel Hilbert space of functions on `S`. -/
-@[no_expose]
+@[nolint defsWithUnderscore]
 def aronszajnInclusion (K L : Matrix S S ℂ)
     [Fact K.PosSemidef] [Fact L.PosSemidef] (hKL : IsScalarKernelLe K L) :
     RKHS.OfKernel (TauCeti.positiveDefiniteKernelOperator K) →L[ℂ]
@@ -309,13 +310,21 @@ theorem adjoint_aronszajnInclusion_kerFun (K L : Matrix S S ℂ)
 
 /-- Scalar Radon–Nikodym derivative operator `T = j j^* : H_L →L[ℂ] H_L` associated with
 `K ≤ L` (Proposition 3.2). -/
+@[nolint defsWithUnderscore]
 def scalarRadonNikodymOp (K L : Matrix S S ℂ)
     [Fact K.PosSemidef] [Fact L.PosSemidef] (hKL : IsScalarKernelLe K L) :
     RKHS.OfKernel (TauCeti.positiveDefiniteKernelOperator L) →L[ℂ]
       RKHS.OfKernel (TauCeti.positiveDefiniteKernelOperator L) :=
   (aronszajnInclusion K L hKL).comp (aronszajnInclusion K L hKL).adjoint
 
-/-- **Scalar Radon–Nikodym theorem** (Proposition 3.2, eq. `\eqref{eq:t4-1}`):
+/-- Definitional unfolding of `scalarRadonNikodymOp`. -/
+theorem scalarRadonNikodymOp_def (K L : Matrix S S ℂ)
+    [Fact K.PosSemidef] [Fact L.PosSemidef] (hKL : IsScalarKernelLe K L) :
+    scalarRadonNikodymOp K L hKL =
+      (aronszajnInclusion K L hKL).comp (aronszajnInclusion K L hKL).adjoint := by
+  rfl
+
+/-- **Scalar Radon–Nikodym theorem** (Proposition 3.2, Eq. (3.1)):
 if `K ≤ L` for scalar positive semidefinite kernels `K, L : Matrix S S ℂ`, there exists a unique
 operator `T : H_L →L[ℂ] H_L` with `0 ≤ T ≤ 1` such that
 `K(s, t) = ⟪T^{1/2} L_s, T^{1/2} L_t⟫_{H_L}` for all `s, t : S`. -/
@@ -394,7 +403,8 @@ universe u v
 variable {S : Type u} {H : Type v} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- Operator-valued kernel Loewner order `K ≤ L` (Definition 3.3,
-eq. `\eqref{eq:c4}`). -/
+Eq. (3.2)). -/
+@[nolint defsWithUnderscore]
 def IsOpKernelLe (K L : S → S → (H →L[ℂ] H)) : Prop :=
   ∀ (n : ℕ) (s : Fin n → S) (a : Fin n → H),
     (∑ i : Fin n, ∑ j : Fin n, ⟪a i, K (s i) (s j) (a j)⟫_ℂ).re ≤
@@ -463,14 +473,14 @@ private lemma sum_single_quad (M : S × H → S × H → ℂ) (n : ℕ)
   exact sum_single_left M n n s a s a
 
 /-- Equivalence `K ≤ L ↔ K̃ ≤ L̃` between operator-valued kernel Loewner order and associated
-scalar kernel Loewner order (Definition 3.3, eq. `\eqref{eq:c5}`). -/
+scalar kernel Loewner order (Definition 3.3, Eq. (3.3)). -/
 theorem isOpKernelLe_iff_scalarKernel {K L : S → S → (H →L[ℂ] H)}
     (hK : IsOpPosDefKernel K) (hL : IsOpPosDefKernel L) :
     IsOpKernelLe K L ↔ IsScalarKernelLe (scalarKernel K) (scalarKernel L) := by
   constructor
   · intro hKL
     have hdiff : IsOpPosDefKernel (fun s t ↦ L s t - K s t) := by
-      refine ⟨fun s t ↦ ?_, fun n s a ↦ ?_⟩
+      refine (isOpPosDefKernel_iff _).mpr ⟨fun s t ↦ ?_, fun n s a ↦ ?_⟩
       · simp [map_sub, hL.adjoint_apply s t, hK.adjoint_apply s t]
       · have hsum :
             (∑ i : Fin n, ∑ j : Fin n, ⟪a i, (L (s i) (s j) - K (s i) (s j)) (a j)⟫_ℂ) =
@@ -505,12 +515,22 @@ local instance instFactPosSemidefScalarKernelLocal (K : S → S → (H →L[ℂ]
 
 /-- Non-commutative Radon–Nikodym derivative `T : KernelFactorSpace L →L[ℂ] KernelFactorSpace L`
 for operator-valued positive definite kernels `K ≤ L` (Theorem 3.4). -/
+@[nolint defsWithUnderscore]
 def opRadonNikodymOp (K L : S → S → (H →L[ℂ] H))
     [hK : Fact (IsOpPosDefKernel K)] [hL : Fact (IsOpPosDefKernel L)]
     (hKL : IsOpKernelLe K L) :
     KernelFactorSpace L →L[ℂ] KernelFactorSpace L :=
   scalarRadonNikodymOp (scalarKernel K) (scalarKernel L)
     ((isOpKernelLe_iff_scalarKernel hK.out hL.out).mp hKL)
+
+/-- Definitional unfolding of `opRadonNikodymOp`. -/
+theorem opRadonNikodymOp_def (K L : S → S → (H →L[ℂ] H))
+    [hK : Fact (IsOpPosDefKernel K)] [hL : Fact (IsOpPosDefKernel L)]
+    (hKL : IsOpKernelLe K L) :
+    opRadonNikodymOp K L hKL =
+      scalarRadonNikodymOp (scalarKernel K) (scalarKernel L)
+        ((isOpKernelLe_iff_scalarKernel hK.out hL.out).mp hKL) := by
+  rfl
 
 /-- Under the Aronszajn inclusion `j : KernelFactorSpace K →L[ℂ] KernelFactorSpace L`,
 `j ∘ V_K(t) = T ∘ V_L(t)` (Proposition 3.2 and Theorem 3.4). -/
@@ -521,15 +541,11 @@ theorem aronszajn_comp_factorOp (K L : S → S → (H →L[ℂ] H))
         ((isOpKernelLe_iff_scalarKernel hK.out hL.out).mp hKL)).comp (factorOp K t) =
       (opRadonNikodymOp K L hKL).comp (factorOp L t) := by
   refine ContinuousLinearMap.ext fun a ↦ ?_
-  change aronszajnInclusion (scalarKernel K) (scalarKernel L)
-      ((isOpKernelLe_iff_scalarKernel hK.out hL.out).mp hKL)
-      (RKHS.kerFun (KernelFactorSpace K) (t, a) 1) =
-    (opRadonNikodymOp K L hKL) (RKHS.kerFun (KernelFactorSpace L) (t, a) 1)
   simp only [opRadonNikodymOp, scalarRadonNikodymOp, ContinuousLinearMap.comp_apply,
-    adjoint_aronszajnInclusion_kerFun]
+    factorOp_apply, kernelFeature_def, adjoint_aronszajnInclusion_kerFun]
 
 /-- **Non-commutative Radon–Nikodym theorem** (Theorem 3.4,
-eqs. `\eqref{eq:C4}`–`\eqref{eq:C5}`): for operator-valued positive definite kernels
+Eqs. (3.4)–(3.5)): for operator-valued positive definite kernels
 `K, L : S → S → (H →L[ℂ] H)`, the following are equivalent:
 1. `K ≤ L` (`IsOpKernelLe K L`);
 2. There exists a unique operator `T : KernelFactorSpace L →L[ℂ] KernelFactorSpace L` with
@@ -631,8 +647,8 @@ theorem opKernelLe_tfae (K L : S → S → (H →L[ℂ] H))
       constructor
       · intro hfac ⟨s, a⟩ ⟨t, b⟩
         rw [← ContinuousLinearMap.adjoint_inner_right, hsqrt_sa.adjoint_eq,
-          ← ContinuousLinearMap.comp_apply, hsqrt_sq]
-        change ⟪factorOp L s a, T' (factorOp L t b)⟫_ℂ = scalarKernel K (s, a) (t, b)
+          ← ContinuousLinearMap.comp_apply, hsqrt_sq, ← kernelFeature_def, ← factorOp_apply,
+          ← kernelFeature_def, ← factorOp_apply]
         have hcomp := DFunLike.congr_fun (hfac s t) b
         simp only [ContinuousLinearMap.comp_apply] at hcomp
         rw [← ContinuousLinearMap.adjoint_inner_right, hcomp, scalarKernel_apply]
@@ -640,10 +656,8 @@ theorem opKernelLe_tfae (K L : S → S → (H →L[ℂ] H))
         refine ContinuousLinearMap.ext fun b ↦ ext_inner_left ℂ fun a ↦ ?_
         rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_right,
           ← hsqrt_sq, ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
-          ← ContinuousLinearMap.adjoint_inner_left (CFC.sqrt T'), hsqrt_sa.adjoint_eq]
-        change ⟪(CFC.sqrt T') (RKHS.kerFun (KernelFactorSpace L) (s, a) 1),
-            (CFC.sqrt T') (RKHS.kerFun (KernelFactorSpace L) (t, b) 1)⟫_ℂ =
-          ⟪a, K s t b⟫_ℂ
+          ← ContinuousLinearMap.adjoint_inner_left (CFC.sqrt T'), hsqrt_sa.adjoint_eq,
+          factorOp_apply, kernelFeature_def, factorOp_apply, kernelFeature_def]
         simpa [scalarKernel_apply] using hker (s, a) (t, b)
     refine ⟨T, ⟨hT_nonneg, hT_le_one, (h_iff T hT_nonneg).mpr hT_ker⟩, ?_⟩
     rintro T' ⟨hT'_nonneg, hT'_le_one, hT'_fac⟩
@@ -699,7 +713,7 @@ private def counterexampleK : Fin 1 → Fin 1 → (ℂ →L[ℂ] ℂ) :=
   fun _ _ ↦ ((1 / 4 : ℂ) • (1 : ℂ →L[ℂ] ℂ))
 
 private lemma isOpPosDefKernel_counterexampleL : IsOpPosDefKernel counterexampleL := by
-  refine ⟨fun _ _ ↦ ContinuousLinearMap.adjoint_id, fun n s a ↦ ?_⟩
+  refine (isOpPosDefKernel_iff _).mpr ⟨fun _ _ ↦ ContinuousLinearMap.adjoint_id, fun n s a ↦ ?_⟩
   have hsum :
       (∑ i : Fin n, ∑ j : Fin n, ⟪a i, counterexampleL (s i) (s j) (a j)⟫_ℂ) =
         ⟪∑ i : Fin n, a i, ∑ j : Fin n, a j⟫_ℂ := by
@@ -710,7 +724,7 @@ private lemma isOpPosDefKernel_counterexampleL : IsOpPosDefKernel counterexample
   exact inner_self_nonneg (𝕜 := ℂ)
 
 private lemma isOpPosDefKernel_counterexampleK : IsOpPosDefKernel counterexampleK := by
-  refine ⟨fun _ _ ↦ ?_, fun n s a ↦ ?_⟩
+  refine (isOpPosDefKernel_iff _).mpr ⟨fun _ _ ↦ ?_, fun n s a ↦ ?_⟩
   · change ((1 / 4 : ℂ) • ContinuousLinearMap.id ℂ ℂ).adjoint =
       (1 / 4 : ℂ) • ContinuousLinearMap.id ℂ ℂ
     rw [map_smulₛₗ, ContinuousLinearMap.adjoint_id, starRingEnd_apply]
@@ -742,7 +756,7 @@ private instance instFactPosSemidefCounterexampleK :
     Fact (scalarKernel counterexampleK).PosSemidef :=
   ⟨isOpPosDefKernel_counterexampleK.posSemidef_scalarKernel⟩
 
-/-- **Counterexample to literal equality in eq. `\eqref{eq:C5}`**: for `S = Fin 1`, `H = ℂ`,
+/-- **Counterexample to literal equality in Eq. (3.5)**: for `S = Fin 1`, `H = ℂ`,
 `L(0, 0) = 1`, and `K(0, 0) = (1/4) • 1`, we have `K ≤ L` with Radon–Nikodym derivative
 `T = (1/4) • 1` and `T^{1/2} = (1/2) • 1`. Under the Aronszajn inclusion
 `j : KernelFactorSpace K →L[ℂ] KernelFactorSpace L`, `j (V_K(0) 1) = (1/4) • V_L(0) 1`, whereas
@@ -795,22 +809,17 @@ theorem exists_factorOp_ne_sqrt_factorOp :
     subst hs
     rw [ha, ← factorOp_apply, map_smul, inner_smul_left, inner_smul_left]
     congr 1
-    change ⟪RKHS.kerFun (KernelFactorSpace counterexampleL) (0, 1) 1,
-        j (RKHS.kerFun (KernelFactorSpace counterexampleK) (0, 1) 1)⟫_ℂ =
-      ⟪RKHS.kerFun (KernelFactorSpace counterexampleL) (0, 1) 1,
-        (1 / 4 : ℂ) • RKHS.kerFun (KernelFactorSpace counterexampleL) (0, 1) 1⟫_ℂ
-    rw [← ContinuousLinearMap.adjoint_inner_left, adjoint_aronszajnInclusion_kerFun]
+    rw [factorOp_apply, kernelFeature_def, factorOp_apply, kernelFeature_def,
+      ← ContinuousLinearMap.adjoint_inner_left, adjoint_aronszajnInclusion_kerFun]
     have h1 :
         ⟪RKHS.kerFun (KernelFactorSpace counterexampleK) (0, 1) 1,
           RKHS.kerFun (KernelFactorSpace counterexampleK) (0, 1) 1⟫_ℂ = 1 / 4 := by
-      change ⟪factorOp counterexampleK 0 1, factorOp counterexampleK 0 1⟫_ℂ = 1 / 4
-      rw [inner_factorOp]
+      rw [← kernelFeature_def, ← factorOp_apply, inner_factorOp]
       simp [counterexampleK]
     have h2 :
         ⟪RKHS.kerFun (KernelFactorSpace counterexampleL) (0, 1) 1,
           RKHS.kerFun (KernelFactorSpace counterexampleL) (0, 1) 1⟫_ℂ = 1 := by
-      change ⟪factorOp counterexampleL 0 1, factorOp counterexampleL 0 1⟫_ℂ = 1
-      rw [inner_factorOp]
+      rw [← kernelFeature_def, ← factorOp_apply, inner_factorOp]
       simp [counterexampleL]
     rw [inner_smul_right, h1, h2, mul_one]
   have hT_eq :

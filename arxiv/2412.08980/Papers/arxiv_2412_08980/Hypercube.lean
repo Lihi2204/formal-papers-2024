@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-   Márton Marits, "Cover numbers by certain graph families", arXiv:2412.08980v1 (2024-12-12),
-   https://arxiv.org/abs/2412.08980v1. Original paper copyright (c) 2024 Márton Marits, licensed
+   Márton Marits, "Cover numbers by certain graph families", arXiv:2412.08980v2 (2024-12-12),
+   https://arxiv.org/abs/2412.08980v2. Original paper copyright (c) 2024 Márton Marits, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
    and proofs translated and formalized in Lean 4; no endorsement by the original author is
@@ -51,7 +51,7 @@ graph $Q_d = \mathrm{hypercubeGraph}\ d$:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2412.08980v1`):
+Corresponds to `main.tex` (`arXiv:2412.08980v2`):
 - Coordinate-matching unipolar covering and upper bound `≤ d` ↔ `ll. 232–235`.
 - Unipolar subgraph edge bound `2 ^ (d - 1) + 2 * (d - 1)` ↔ `ll. 236–237`.
 - Exponential lower bound and `edgeCoveringNumber SimpleGraph.IsUnipolar = d` for `d ≥ 8` ↔

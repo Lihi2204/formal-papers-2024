@@ -1,5 +1,7 @@
 # Weighted Tensorized Fractional Brownian Textures (`arXiv:2406.03313`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Weighted tensorized fractional Brownian textures* by Céline Esser,
 Claire Launay, Laurent Loosveldt, and Béatrice Vedel (`arXiv:2406.03313`, staged source dated
 2025-04-09), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

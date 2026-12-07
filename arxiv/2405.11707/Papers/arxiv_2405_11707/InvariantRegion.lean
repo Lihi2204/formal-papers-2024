@@ -37,11 +37,10 @@ with $\theta_2 / \theta_1 \ge \theta_0 :=
 
 ## Source correspondence
 
-* `main.tex`: Lemma 2.2 (`\label{le2}`, `\label{9}`,
-  `\label{theta0}`).
+* `main.tex`: Lemma 2.2, Eqs. (2.5)–(2.6).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -54,13 +53,13 @@ section Definitions
 
 variable {n : ℕ}
 
-/-- The critical $L^p$ threshold $\theta_1 := C_*^{-2/(p-2)}$ (`\label{le2}`). -/
-def thetaOne (Ω : Opens (Space n)) (p : ℝ) : ℝ :=
+/-- The critical $L^p$ threshold $\theta_1 := C_*^{-2/(p-2)}$ (Lemma 2.2). -/
+@[expose] def thetaOne (Ω : Opens (Space n)) (p : ℝ) : ℝ :=
   sobolevConst Ω p ^ (-(2 / (p - 2)))
 
 /-- The potential-well ratio
-$\theta_0 := \left(\frac{p}{2} - p C_*^{2p/(p-2)} J(u_0)\right)^{1/(p-2)}$ (`\label{theta0}`). -/
-def thetaZero {Ω : Opens (Space n)} (p : ℝ) (u₀ : H10 Ω) : ℝ :=
+$\theta_0 := \left(\frac{p}{2} - p C_*^{2p/(p-2)} J(u_0)\right)^{1/(p-2)}$ (Eq. (2.6)). -/
+@[expose] def thetaZero {Ω : Opens (Space n)} (p : ℝ) (u₀ : H10 Ω) : ℝ :=
   (p / 2 - p * sobolevConst Ω p ^ (2 * p / (p - 2)) * energyJ p u₀) ^ ((p - 2)⁻¹)
 
 end Definitions
@@ -145,8 +144,8 @@ section InvariantBounds
 
 variable {n : ℕ} {Ω : Opens (Space n)}
 
-/-- Potential-well invariant region lower bounds (Lemma 2.2, `\label{le2}`, `\label{9}`,
-`\label{theta0}`): if $I(u_0) < 0$ and $0 \le J(u_0) < d$, there exists
+/-- Potential-well invariant region lower bounds (Lemma 2.2, Eqs. (2.5)–(2.6)):
+if $I(u_0) < 0$ and $0 \le J(u_0) < d$, there exists
 $\theta_2 > \theta_1 := C_*^{-2/(p-2)}$ such that
 $$\|u(t)\|_p \ge \theta_2, \quad \|\nabla u(t)\|_2 \ge \frac{\theta_2}{C_*}, \quad
 \forall t \in [0, T),$$

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rabin Poudel, Yasemin Sengul, L. Angela
    Mihai, "Deformation localisation in stretched liquid crystal elastomers", arXiv:2406.05476
-   (v1), https://arxiv.org/abs/2406.05476v1, DOI: https://doi.org/10.1007/s42558-024-00063-2.
+   (v2), https://arxiv.org/abs/2406.05476v2, DOI: https://doi.org/10.1007/s42558-024-00063-2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 Kinematics, reduced strain energy, and first and second partial derivatives for shear striping in
 incompressible uniaxial nematic liquid crystal elastomers under uniaxial tensile stretch with
 in-plane director rotation, following Section 3 of Poudel, Şengül, and
-Mihai (`arXiv:2406.05476v1`).
+Mihai (`arXiv:2406.05476v2`).
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ Mihai (`arXiv:2406.05476v1`).
 
 ## Source correspondence
 
-- `LCE-localisation-2024.tex` (`arXiv:2406.05476v1`), Section 3:
+- `LCE-localisation-2024.tex` (`arXiv:2406.05476v2`), Section 3:
   equations (11)–(18), (20)–(22), and (26)–(28).
 
 ## Formalization Notes

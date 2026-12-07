@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yaogan Mensah, "Sobolev spaces of
-   vector-valued functions on compact groups", arXiv:2406.10191v1 (2024-06-14),
-   https://arxiv.org/abs/2406.10191v1. Original paper copyright (c) 2024 the author(s), licensed
+   vector-valued functions on compact groups", arXiv:2406.10191v3 (2024-06-14),
+   https://arxiv.org/abs/2406.10191v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import TauCeti.LinearAlgebra.UnitaryGroup
 
 This module formalizes the Section 2 preliminaries of Yaogan Mensah,
 *"Sobolev spaces of vector-valued functions on compact groups"*
-(`arXiv:2406.10191v1`, 2024-06-14):
+(`arXiv:2406.10191v3`, 2024-06-14):
 
 1. **The compact non-abelian group $SU(2)$**: `SpecialUnitaryTwo`, its explicit $2 \times 2$
    matrix parameterization `mem_specialUnitaryTwo_iff`, and non-commutativity
@@ -83,7 +83,7 @@ This module formalizes the Section 2 preliminaries of Yaogan Mensah,
 
 ## Source correspondence
 
-* Section 2 of `arXiv:2406.10191v1`:
+* Section 2 of `arXiv:2406.10191v3`:
   * $SU(2)$ example (`main.tex:96-99`): `SpecialUnitaryTwo`, `mem_specialUnitaryTwo_iff`,
     `specialUnitaryTwo_noncomm`.
   * Unitary dual $\widehat{G}$, representation spaces $H_\sigma$, dimensions $d_\sigma$, bases
@@ -105,7 +105,7 @@ This module formalizes the Section 2 preliminaries of Yaogan Mensah,
 
 ## Formalization Notes
 
-* In Section 2 (`main.tex:121-123, 137`) of `arXiv:2406.10191v1`, the $L^2(G, E)$ inversion formula
+* In Section 2 (`main.tex:121-123, 137`) of `arXiv:2406.10191v3`, the $L^2(G, E)$ inversion formula
   and isometric Plancherel correspondence $L^2(G, E) \simeq \mathscr{S}_2(\widehat{G}, E)$ cited
   from Assiamoua–Olubummo (`\cite{Assiamoua}`) hold when $E$ is a complex Hilbert space
   (`[InnerProductSpace ℂ E]`), as formalized in `section HilbertPlancherelAndInversion` below.

@@ -1,19 +1,9 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, Lejla
-   Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535,
-   https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, and Lejla
-Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v1),
+Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v2),
 https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
@@ -28,18 +18,18 @@ import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.Integral
 import Mathlib.Analysis.Calculus.SmoothSeries
 
 /-!
-# Explicit Heat Kernels on $\mathbb{Z}$ and Regular Trees $T_{q+1}$ (Section 5 Examples 1 & 2)
+# Explicit Heat Kernels on $\mathbb{Z}$ and Regular Trees $T_{q+1}$ (Section 5 Examples 10 & 11)
 
-This module formalizes Section 5 Examples 1 and 2 (`main.tex:255–260, 826–961`) of
-`arXiv:2404.11535v1`, proved under standard Lean axioms:
+This module formalizes Section 5 Examples 10 and 11 (`main.tex:255–260, 826–961`) of
+`arXiv:2404.11535v2`, proved under standard Lean axioms:
 
-- **Example 1 (`main.tex:826–873`)**: `intLineHeatKernel`, defining
+- **Example 10 (`main.tex:826–873`)**: `intLineHeatKernel`, defining
   $H_{\mathbb{Z}}(x, y; t) = e^{-2t} I_{|x-y|}(2t)$ for $t \ge 0$ (and $0$ for $t < 0$), together
   with the integer-order symmetry `intLineHeatKernel_eq_besselI_sub`, the generating-series /
   multinomial product identity `intLineHeatKernel_series_eq`, verification of `IsHeatKernel`
   (`isHeatKernel_intLineHeatKernel`), and uniqueness (`intLineHeatKernel_eq_of_isHeatKernel`).
-- **Example 2 (`\label{ex. dirac seed tree}`, `\eqref{eq:heat_kernel_tree}`,
-  `main.tex:255–260, 875–961`)**: `regularTreeHeatKernel`, defining
+- **Example 11 (Eq. (21), `main.tex:255–260, 875–961`)**: `regularTreeHeatKernel`,
+  defining
   $$H_{T_{q+1}}(x, y; t) = e^{-(q+1)t}\Bigl(q^{-r/2} I_r(2\sqrt{q}t)
     - (q - 1)\sum_{j=1}^{\infty} q^{-(r+2j)/2} I_{2j+r}(2\sqrt{q}t)\Bigr)$$
   for $r = \mathrm{dist}_{T_{q+1}}(x, y)$ and $t \ge 0$, together with verification of
@@ -48,19 +38,19 @@ This module formalizes Section 5 Examples 1 and 2 (`main.tex:255–260, 826–96
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2404.11535v1`):
-- Section 1.2.4 (`main.tex:255–260`): explicit heat kernel formula on $(q + 1)$-regular trees.
-- Section 5 (`\label{sec. Dirac delta param}`, `main.tex:826–961`): Example 1 ($\mathbb{Z}$) and
-  Example 2 ($T_{q+1}$, `\label{ex. dirac seed tree}`, `\eqref{eq:heat_kernel_tree}`).
+Corresponds to `main.tex` (`arXiv:2404.11535v2`):
+- Section 1.2.1 (`main.tex:249–260`): explicit heat kernel formula on $(q + 1)$-regular trees.
+- Section 5 (`main.tex:742–961`): Example 10 ($\mathbb{Z}$, `main.tex:826–873`) and
+  Example 11 ($T_{q+1}$, Eq. (21), `main.tex:875–961`).
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal Topology Filter Interval
 
 namespace Papers.arxiv_2404_11535
 
-/-! ### 1. Example 1: Explicit Heat Kernel on $\mathbb{Z}$ (`main.tex:826–873`) -/
+/-! ### 1. Example 10: Explicit Heat Kernel on $\mathbb{Z}$ (`main.tex:826–873`) -/
 
 section IntLineExample
 
@@ -72,7 +62,7 @@ noncomputable def intLineHeatKernel (x y : ℤ) (t : ℝ) : ℝ :=
 /-- Definitional unfolding of `intLineHeatKernel`. -/
 lemma intLineHeatKernel_def (x y : ℤ) (t : ℝ) :
     intLineHeatKernel x y t =
-      if t < 0 then 0 else Real.exp (-2 * t) * Real.besselI (|x - y|) (2 * t) := rfl
+      if t < 0 then 0 else Real.exp (-2 * t) * Real.besselI (|x - y|) (2 * t) := by rfl
 
 /-- For $t < 0$, `intLineHeatKernel x y t` vanishes. -/
 lemma intLineHeatKernel_of_neg {x y : ℤ} {t : ℝ} (ht : t < 0) :
@@ -157,7 +147,7 @@ private lemma abs_intLineHeatKernel_le_one (x y : ℤ) (t : ℝ) :
       _ = Real.exp (-2 * t + 2 * t) := (Real.exp_add _ _).symm
       _ = 1 := by simp
 
-/-- **Example 1 (`main.tex:826–873`)**: $H_{\mathbb{Z}}(x, y; t) = e^{-2t} I_{|x - y|}(2t)$ is a
+/-- **Example 10 (`main.tex:826–873`)**: $H_{\mathbb{Z}}(x, y; t) = e^{-2t} I_{|x - y|}(2t)$ is a
 heat kernel on the integer line graph $\mathbb{Z}$ with unit edge and vertex weights. -/
 theorem isHeatKernel_intLineHeatKernel :
     IsHeatKernel (WeightedGraph.simpleGraphWeight SimpleGraph.intLineGraph)
@@ -238,11 +228,11 @@ theorem intLineHeatKernel_series_eq (j : ℕ) (t : ℝ) :
 
 end IntLineExample
 
-/-! ### 2. Example 2: Explicit Heat Kernel on $T_{q+1}$ (`main.tex:875–961`) -/
+/-! ### 2. Example 11: Explicit Heat Kernel on $T_{q+1}$ (`main.tex:875–961`) -/
 
 section RegularTreeExample
 
-/-- The explicit heat kernel on the $(q + 1)$-regular tree $T_{q+1}$ (`\eqref{eq:heat_kernel_tree}`,
+/-- The explicit heat kernel on the $(q + 1)$-regular tree $T_{q+1}$ (Eq. (21),
 `main.tex:256, 948`):
 $$H_{T_{q+1}}(x, y; t) = e^{-(q+1)t}\Bigl(q^{-r/2} I_r(2\sqrt{q}t)
   - (q - 1)\sum_{j=1}^{\infty} q^{-(r+2j)/2} I_{2j+r}(2\sqrt{q}t)\Bigr)$$
@@ -267,7 +257,7 @@ lemma regularTreeHeatKernel_def (q : ℕ)
           ((q : ℝ) ^ (-(r : ℝ) / 2) * Real.besselI r (2 * Real.sqrt q * t) -
             ((q : ℝ) - 1) * ∑' j : ℕ,
               (q : ℝ) ^ (-((r + 2 * (j + 1) : ℝ) / 2)) *
-                Real.besselI (r + 2 * (j + 1)) (2 * Real.sqrt q * t)) := rfl
+                Real.besselI (r + 2 * (j + 1)) (2 * Real.sqrt q * t)) := by rfl
 
 /-- For $t < 0$, `regularTreeHeatKernel q x y t` vanishes. -/
 lemma regularTreeHeatKernel_of_neg (q : ℕ)
@@ -275,7 +265,7 @@ lemma regularTreeHeatKernel_of_neg (q : ℕ)
     regularTreeHeatKernel q x y t = 0 :=
   ite_eq_left_iff.mpr fun h ↦ absurd ht h
 
-/-- Formula `\eqref{eq:heat_kernel_tree}` (`main.tex:948`) for $t \ge 0$. -/
+/-- Formula Eq. (21) (`main.tex:948`) for $t \ge 0$. -/
 lemma regularTreeHeatKernel_eq_of_nonneg (q : ℕ)
     (x y : SimpleGraph.RegularTreeVertex (q + 1)) {t : ℝ} (ht : 0 ≤ t) :
     regularTreeHeatKernel q x y t =
@@ -661,9 +651,9 @@ private lemma abs_regularTreeHeatKernel_le (q : ℕ) (hq : 2 ≤ q)
         mul_le_mul hexp_le hfac (abs_nonneg _) zero_le_one
     _ = (q : ℝ) * Real.exp (2 * Real.sqrt q * T) := one_mul _
 
-/-- **Example 2 (`\label{ex. dirac seed tree}`, `\eqref{eq:heat_kernel_tree}`,
-`main.tex:875–961`)**: for every $q \ge 2$, `regularTreeHeatKernel q` is a heat kernel on the
-$(q + 1)$-regular tree $T_{q+1}$ with unit edge and vertex weights. -/
+/-- **Example 11** (Eq. (21), `main.tex:875–961`): for every $q \ge 2$,
+`regularTreeHeatKernel q` is a heat kernel on the $(q + 1)$-regular tree $T_{q+1}$ with unit edge
+and vertex weights. -/
 theorem isHeatKernel_regularTreeHeatKernel (q : ℕ) (hq : 2 ≤ q) :
     IsHeatKernel (WeightedGraph.simpleGraphWeight (SimpleGraph.regularTreeGraph (q + 1)))
       (fun _ : SimpleGraph.RegularTreeVertex (q + 1) ↦ 1) (regularTreeHeatKernel q) := by
@@ -780,7 +770,7 @@ theorem isHeatKernel_regularTreeHeatKernel (q : ℕ) (hq : 2 ≤ q) :
     exact ⟨(q : ℝ) * Real.exp (2 * Real.sqrt q * T),
       fun x y t ht ↦ abs_regularTreeHeatKernel_le q hq x y ht⟩
 
-/-- **Uniqueness corollary for regular trees (`\eqref{eq:heat_kernel_tree}`, `main.tex:948`)**:
+/-- **Uniqueness corollary for regular trees** (Eq. (21), `main.tex:948`):
 for every $q \ge 2$, any bounded heat kernel on $T_{q+1}$ with unit edge and vertex weights
 coincides with `regularTreeHeatKernel q` for all $t \ge 0$. -/
 theorem regularTreeHeatKernel_eq_of_isHeatKernel (q : ℕ) (hq : 2 ≤ q)

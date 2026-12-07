@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Aamir Sohail, Mohsen Heidari, S.
    Sandeep Pradhan, "Quantum Natural Stochastic Pairwise Coordinate Descent", arXiv:2407.13858
-   (v1), https://arxiv.org/abs/2407.13858v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2407.13858v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Positivity
 # Convergence Analysis of Quantum Natural Gradient Descent (Supplementary Notes 2–3)
 
 This module formalizes Supplementary Notes 2 and 3 of Sohail, Heidari, and Pradhan,
-*Quantum Natural Stochastic Pairwise Coordinate Descent* (`arXiv:2407.13858v1`):
+*Quantum Natural Stochastic Pairwise Coordinate Descent* (`arXiv:2407.13858v2`):
 
 1. **PL and QGI inequalities, quadratic-norm smoothness, and Theorem A.1** (Supplementary Note 2):
    `SatisfiesPL` (bridged to `TauCeti.IsPolyakLojasiewicz` on `EuclideanSpace ℝ (Fin c)`),
@@ -58,7 +58,7 @@ This module formalizes Supplementary Notes 2 and 3 of Sohail, Heidari, and Pradh
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for details on `arXiv:2407.13858v1`:
+See `README.md#formalization-notes` for details on `arXiv:2407.13858v2`:
 - Supplementary Note 2 (`SupplementMaterial_npj.tex:250,288`): Eq. (A.5) omits the square on the
   quadratic norm (forcing any differentiable QGI function on `ℝ` to be constant), and `μ / L = 1`
   is attained on a non-constant quadratic loss.
@@ -68,7 +68,7 @@ See `README.md#formalization-notes` for details on `arXiv:2407.13858v1`:
   `μ₀ = 2 (1 + min(0, cos θ₀))`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -83,6 +83,7 @@ section QNGDTheory
 
 /-- Polyak–Łojasiewicz (PL) inequality on coordinate vectors (Supplementary Note 2, Definition 3,
 `def:PLinequality`, `eqn:PLinequality`). -/
+@[expose]
 def SatisfiesPL {κ : Type*} [Fintype κ] (μ : ℝ) (θStar : κ → ℝ)
     (L : (κ → ℝ) → ℝ) (gradL : (κ → ℝ) → (κ → ℝ)) : Prop :=
   ∀ θ, μ * (L θ - L θStar) ≤ (1 / 2 : ℝ) * (gradL θ ⬝ᵥ gradL θ)
@@ -125,7 +126,7 @@ def quadNormSq {κ : Type*} [Fintype κ] (F : Matrix κ κ ℝ) (v : κ → ℝ)
 
 /-- Definitional unfolding of `quadNormSq`. -/
 lemma quadNormSq_def {κ : Type*} [Fintype κ] (F : Matrix κ κ ℝ) (v : κ → ℝ) :
-    quadNormSq F v = v ⬝ᵥ F.mulVec v := rfl
+    quadNormSq F v = v ⬝ᵥ F.mulVec v := by rfl
 
 /-- Bridge connecting `quadNormSq F⁻¹ v` to the `(0, 0)` entry of `Matrix.quadOverLin`. -/
 lemma quadNormSq_inv_eq_quadOverLin {κ : Type*} [Fintype κ] [DecidableEq κ]
@@ -169,14 +170,15 @@ def qngdIterate {κ : Type*} [Fintype κ] [DecidableEq κ]
 @[simp]
 lemma qngdIterate_zero {κ : Type*} [Fintype κ] [DecidableEq κ]
     (F : (κ → ℝ) → Matrix κ κ ℝ) (gradL : (κ → ℝ) → (κ → ℝ)) (η : ℝ) (θ₀ : κ → ℝ) :
-    qngdIterate F gradL η θ₀ 0 = θ₀ := rfl
+    qngdIterate F gradL η θ₀ 0 = θ₀ := by rfl
 
 @[simp]
 lemma qngdIterate_succ {κ : Type*} [Fintype κ] [DecidableEq κ]
     (F : (κ → ℝ) → Matrix κ κ ℝ) (gradL : (κ → ℝ) → (κ → ℝ)) (η : ℝ) (θ₀ : κ → ℝ) (t : ℕ) :
     qngdIterate F gradL η θ₀ (t + 1) =
       qngdIterate F gradL η θ₀ t -
-        η • (F (qngdIterate F gradL η θ₀ t))⁻¹.mulVec (gradL (qngdIterate F gradL η θ₀ t)) := rfl
+        η • (F (qngdIterate F gradL η θ₀ t))⁻¹.mulVec (gradL (qngdIterate F gradL η θ₀ t)) := by
+  rfl
 
 /-- One-step QNGD contraction inequality at step size `η = Ls⁻¹`
 (`SupplementMaterial_npj.tex:274-285`). -/

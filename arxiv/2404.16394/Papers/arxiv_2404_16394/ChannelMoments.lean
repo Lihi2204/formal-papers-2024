@@ -479,10 +479,10 @@ theorem measurePreserving_neg_row_stdComplexGaussian {K d : ℕ} (i : Fin K) :
 
 theorem integral_eq_zero_of_measurePreserving_neg {Ω E : Type*} [MeasurableSpace Ω]
     [NormedAddCommGroup E] [NormedSpace ℝ E] {P : Measure Ω} {τ : Ω → Ω}
-    (hτ : MeasurePreserving τ P P) {f : Ω → E} (hf : AEStronglyMeasurable f P)
+    (hτ : MeasurePreserving τ P P) {f : Ω → E} (hf : Integrable f P)
     (hodd : ∀ ω, f (τ ω) = -f ω) : ∫ ω, f ω ∂P = 0 := by
   have hneg : ∫ ω, f ω ∂P = -∫ ω, f ω ∂P := by
-    calc ∫ ω, f ω ∂P = ∫ ω, (f ∘ τ) ω ∂P := ((hτ.hasLaw).integral_comp hf).symm
+    calc ∫ ω, f ω ∂P = ∫ ω, (f ∘ τ) ω ∂P := ((hτ.hasLaw).integral_comp hf.aestronglyMeasurable).symm
       _ = ∫ ω, -f ω ∂P := by simp_rw [Function.comp_apply, hodd]
       _ = -∫ ω, f ω ∂P := integral_neg f
   exact (smul_eq_zero.mp (by rw [two_smul, add_eq_zero_iff_eq_neg]; exact hneg :
@@ -502,7 +502,7 @@ theorem integral_norm_sq_add_of_measurePreserving {Ω : Type*} [MeasurableSpace 
       (hf.integrable_norm_sq.add hg.integrable_norm_sq) (ic.const_mul 2),
     integral_add (f := fun ω ↦ ‖f ω‖ ^ 2) (g := fun ω ↦ ‖g ω‖ ^ 2)
       hf.integrable_norm_sq hg.integrable_norm_sq,
-    integral_const_mul, integral_eq_zero_of_measurePreserving_neg hτ ic.aestronglyMeasurable hcross,
+    integral_const_mul, integral_eq_zero_of_measurePreserving_neg hτ ic hcross,
     mul_zero, add_zero]
 
 theorem hasLaw_slice_stdComplexGaussian {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -827,9 +827,8 @@ theorem integral_fastFadingEffBS_eq_zero {M N Q K : ℕ} (βBk : Fin K → ℝ) 
     (Φ : RisRegion → Matrix (Fin N) (Fin N) ℂ) (w : Fin K → RisRegion) (k : Fin K) :
     (∫ ω, fastFadingEffBS βBk βBS βSk Rbs Rris Φ w k ω ∂fastFadingMeasure M N Q K) = 0 := by
   refine integral_eq_zero_of_measurePreserving_neg (measurePreserving_neg_vectors M N Q K)
-    (aestronglyMeasurable_iff_aemeasurable.mpr (aemeasurable_pi_iff.mpr fun m ↦
-      (allMomentsLpVec_fastFadingEffBS βBk βBS βSk Rbs Rris Φ w k m).integrable
-        |>.aestronglyMeasurable.aemeasurable)) fun ω ↦ ?_
+    (integrable_pi_iff.mpr fun m ↦
+      (allMomentsLpVec_fastFadingEffBS βBk βBS βSk Rbs Rris Φ w k m).integrable) fun ω ↦ ?_
   simp only [fastFadingEffBS_def, effChannelBS_def, fastFadingHBS_def, corrRayleighVec_def,
     show (fun m ↦ (-ω.2.1) (k, m)) = -fun m ↦ ω.2.1 (k, m) from rfl,
     show (fun n ↦ (-ω.2.2.1) (k, n)) = -fun n ↦ ω.2.2.1 (k, n) from rfl,
@@ -841,9 +840,8 @@ theorem integral_fastFadingEffRS_eq_zero {M N Q K : ℕ} (βRk : Fin K → ℝ) 
     (Φ : RisRegion → Matrix (Fin N) (Fin N) ℂ) (w : Fin K → RisRegion) (k : Fin K) :
     (∫ ω, fastFadingEffRS βRk βSR βSk Rr Rris Φ w k ω ∂fastFadingMeasure M N Q K) = 0 := by
   refine integral_eq_zero_of_measurePreserving_neg (measurePreserving_neg_vectors M N Q K)
-    (aestronglyMeasurable_iff_aemeasurable.mpr (aemeasurable_pi_iff.mpr fun q ↦
-      (allMomentsLpVec_fastFadingEffRS βRk βSR βSk Rr Rris Φ w k q).integrable
-        |>.aestronglyMeasurable.aemeasurable)) fun ω ↦ ?_
+    (integrable_pi_iff.mpr fun q ↦
+      (allMomentsLpVec_fastFadingEffRS βRk βSR βSk Rr Rris Φ w k q).integrable) fun ω ↦ ?_
   simp only [fastFadingEffRS_def, effChannelRS_def, fastFadingHSR_def, corrRayleighVec_def,
     show (fun q ↦ (-ω.2.2.2.2.2) (k, q)) = -fun q ↦ ω.2.2.2.2.2 (k, q) from rfl,
     show (fun n ↦ (-ω.2.2.1) (k, n)) = -fun n ↦ ω.2.2.1 (k, n) from rfl,

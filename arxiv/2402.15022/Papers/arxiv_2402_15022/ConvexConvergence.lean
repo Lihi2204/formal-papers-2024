@@ -33,7 +33,7 @@ approximations method for smooth constrained minimization problems* (`arXiv:2402
 ## Source correspondence
 
 Compiled TeX `ex_article_rev2.tex` (`arXiv:2402.15022`):
-- Theorem 5.1 (`\label{th:cvx}`, lines 960–1039):
+- Theorem 5.1 (lines 960–1039):
   `mta_convex_one_step_bound`, `mta_convex_sublinear_rate_of_bounds`,
   `mta_convex_sublinear_rate`.
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhrubajyoti Ghosh, Tucker McElroy,
    Soumendra Lahiri, "Polyspectral Mean Estimation of General Nonlinear Processes",
-   arXiv:2410.15187 (v1, arXiv:2410.15187v1), https://arxiv.org/abs/2410.15187. Original paper
+   arXiv:2410.15187 (v1, arXiv:2410.15187v2), https://arxiv.org/abs/2410.15187. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
-# Positivity of BLT Asymptotic Variances and Joint Theorem 2 Witness (`arXiv:2410.15187v1`)
+# Positivity of BLT Asymptotic Variances and Joint Theorem 2 Witness (`arXiv:2410.15187v2`)
 
 Establishes strict positivity of every diagonal BLT asymptotic variance (`asympVar_bltWeight_pos`)
 for nonvanishing linear filters driven by centered `L^6` i.i.d. innovations with `κ_2 > 0` and

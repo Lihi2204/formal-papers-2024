@@ -1,15 +1,17 @@
 # Formalizing Mason--Stothers Theorem and its Corollaries in Lean 4
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-Two minor compiled-source points in `arXiv:2408.15180v1` require qualification in characteristic
+Two minor compiled-source points in `arXiv:2408.15180v2` require qualification in characteristic
 $p > 0$; each is accompanied below by a compiling Lean 4 counterexample on genuine polynomial or
 function-field carriers and the corresponding sharp amended statement (all proved under standard
 Lean axioms).
 
 ### 1. Positive-characteristic example for Theorem 5 (`63davenport.tex`, Section 6.3.1, line 19)
 
-- **Compiled source (`arXiv:2408.15180v1`)**: Immediately after Theorem 5, the paper remarks that characteristic zero is needed
+- **Compiled source (`arXiv:2408.15180v2`)**: Immediately after Theorem 5, the paper remarks that characteristic zero is needed
   and cites $(a, b, c) = (t^{p+1}, -t(1 + t)^p, t)$ as a counterexample whenever
   $\mathrm{char}\,k = p > 0$.
 - **Note**: For every odd prime $p \ge 3$, this triple indeed violates the strict inequality
@@ -34,7 +36,7 @@ Lean axioms).
 
 ### 2. Omitted characteristic-zero / separability hypothesis in Mason's theorem (`8futureworks.tex`, Section 8, lines 15--22)
 
-- **Compiled source (`arXiv:2408.15180v1`)**: In Section 8, the quoted Theorem
+- **Compiled source (`arXiv:2408.15180v2`)**: In Section 8, the quoted Theorem
   (Mason) states that for an algebraically closed field $k$, a smooth projective curve $C / k$ of
   genus $g$, elements $a, b \in k(C)$ with $a + b = 1$, and a finite set $S \subset C(k)$
   containing all zeros and poles of $a$ and $b$, either $a, b \in k^\times$ or
@@ -66,7 +68,7 @@ Lean axioms).
 - **Title**: *Formalizing Mason-Stothers Theorem and its Corollaries in Lean 4*
 - **Author(s)**: Jineon Baek, Seewoo Lee
 - **Copyright**: Copyright © 2025 Jineon Baek, Seewoo Lee (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.15180 (`arXiv:2408.15180v1`); arXiv cs.LO (2025)
+- **Source**: https://arxiv.org/abs/2408.15180 (`arXiv:2408.15180v2`); arXiv cs.LO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -74,7 +76,7 @@ Lean axioms).
 ## Mathematical Scope
 
 This directory provides a complete, self-contained Lean 4 formalization of Jineon Baek and Seewoo
-Lee, *Formalizing Mason--Stothers Theorem and its Corollaries in Lean 4* (`arXiv:2408.15180v1`),
+Lee, *Formalizing Mason--Stothers Theorem and its Corollaries in Lean 4* (`arXiv:2408.15180v2`),
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All definitions, lemmas, theorems, corollaries, counterexamples, amended statements, and

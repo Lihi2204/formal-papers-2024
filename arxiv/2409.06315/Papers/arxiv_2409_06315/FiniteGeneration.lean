@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Montserrat Casals‐Ruiz, Ilya Kazachkov,
    Mallika Roy, "Presentation of kernels of rational characters of right‐angled Artin groups",
-   arXiv:2409.06315, https://arxiv.org/abs/2409.06315, DOI: https://doi.org/10.1112/blms.70090.
+   arXiv:2409.06315v1, https://arxiv.org/abs/2409.06315, DOI: https://doi.org/10.1112/blms.70090.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,16 +49,16 @@ standard Lean axioms. All declarations live inside `namespace Papers.arxiv_2409_
 
 Anchors refer to `main.tex` (lines 645--783):
 
-* `\label{thm:finite_generation}`: `genBound`, `relBound`, `rsGen_mem_closure_of_bound`,
+* Theorem 3.11 (lines 645--650): `genBound`, `relBound`, `rsGen_mem_closure_of_bound`,
   `rsGen_mem_closure_genBound`, `ker_eq_closure_rsGenBounded`,
   `ker_fg_iff_connected_and_isZeroDominating`,
   `ker_fg_iff_isZeroAcyclic_and_isZeroAcyclicDominating`.
 
 ## Formalization Notes
 
-* **Erratum 2 (proof-step gap, lines 717--726 & 748--751)**: The proof step in `main.tex` uses the
-  strict inequality `N ^ 2 < r * N ^ 2` (false at `r = 1`) and a single-sided Type-(2) expansion
-  reaching index `4 ≥ 4` on `(K₂, (1, 2))` (see `erratum2_type2_index_ge_paper_bound` in
+* **Discrepancy 2 (proof-step gap, lines 717--726 & 748--751)**: The proof step in `main.tex` uses
+  the strict inequality `N ^ 2 < r * N ^ 2` (false at `r = 1`) and a single-sided Type-(2)
+  expansion reaching index `4 ≥ 4` on `(K₂, (1, 2))` (see `erratum2_type2_index_ge_paper_bound` in
   `FiniteGenPresentation.lean`). The theorem statement's exact bounds `|m| < ℓ * r * N ^ 2` and
   `|t| < ℓ ^ 2 * r ^ 2 * N ^ 3` nevertheless hold unconditionally for all `ℓ, r, N ≥ 1`, proved
   here via symmetric prefix factorization and tight non-strict upper endpoint bounds.

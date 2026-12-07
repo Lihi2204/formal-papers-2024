@@ -1,5 +1,7 @@
 # The Structure of Tiles in $\mathbb{Z}_{p^n} \times \mathbb{Z}_q$ and $\mathbb{Z}_{p^n} \times \mathbb{Z}_p$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shilei Fan, Mamateli Kadir, and Peishan Li, *"The structure of tiles in $\mathbb{Z}_{p^n}\times\mathbb{Z}_q$ and $\mathbb{Z}_{p^n}\times\mathbb{Z}_p$"* (`arXiv:2411.02696v1`, submitted 2024-11-04), compiling all definitions, examples, lemmas, propositions, and main classification theorems inside `namespace Papers.arxiv_2411_02696`.
 
 ## Source & Attribution

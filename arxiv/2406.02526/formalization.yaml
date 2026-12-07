@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2406.02526"
     source_category: "arxiv"
     arxiv: "2406.02526"
+    arxiv_version: "v3"
     submitted_date: "2026-02-12"
     updated_date: "2026-02-16"
 

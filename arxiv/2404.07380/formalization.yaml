@@ -25,6 +25,7 @@ sources:
     doi: "10.19086/da.144040"
     source_category: "arxiv"
     arxiv: "2404.07380"
+    arxiv_version: "v3"
     language: "en"
 
 related_formalizations:

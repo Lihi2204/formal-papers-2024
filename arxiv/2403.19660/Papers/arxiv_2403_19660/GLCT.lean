@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu Zhang, Bing-Zhao Li, "Discrete Linear
-   Canonical Transform on Graphs: Uncertainty Principle and Sampling", arXiv:2403.19660 (v1),
+   Canonical Transform on Graphs: Uncertainty Principle and Sampling", arXiv:2403.19660 (v3),
    https://arxiv.org/abs/2403.19660. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -45,20 +45,21 @@ transform (GLCT) domain on canonical finite-dimensional complex Euclidean space
 
 ## Source correspondence
 
-Corresponds to `elsarticle-template.tex` (`arXiv:2403.19660v1`):
-- Section `\label{2}` (Preliminaries), Subsection 2.1 (Graph Linear Canonical Transform,
-  Eqs. (1)–(7), Definition 1 `\label{OM}`,
-  Remark 1, Figure 1 `\label{fig1}`)
-- Subsection 2.3 (Sampling on Graph Signals, Eq. (11) `\label{DS}`)
-- Section `\label{3}`, Subsection 3.1 (Localization in Vertex and Spectral Domains,
-  Eq. (12) `\label{DSi}`, Eq. (13) `\label{BMF}`).
+Corresponds to `elsarticle-template.tex` (`arXiv:2403.19660v3`):
+- Section 2 (Preliminaries), Subsection 2.1 (Graph Linear Canonical Transform,
+  Eqs. (1)–(6), Definition 1, Remarks 1–3, Figures 2–3)
+- Subsection 2.3 (Sampling on Graph Signals, Eq. (9))
+- Section 3, Subsection 3.1 (Localization in Vertex and Spectral Domains, Eqs. (10)–(11)).
 
 ## Formalization Notes
 
-- Section 2.1, Definition 1, Eq. (6) (`elsarticle-template.tex:220–222`, parameter relation
-  `α = cos⁻¹(a/β) = sin⁻¹(b/β)`): holds in the first quadrant `0 ≤ a ∧ 0 ≤ b`
-  (`glctAngle_eq_arccos_of_nonneg` and `glctAngle_eq_arcsin_of_nonneg`), while outside the first
-  quadrant `cos⁻¹(a/β)` and `sin⁻¹(b/β)` disagree on `SL(2, ℝ)`; see `Counterexamples.lean` and
+- Section 2.1, Definition 1, Eq. (5) (`elsarticle-template.tex:231–233`, parameter relation
+  `α = (2/π) cos⁻¹(a/β) = (2/π) sin⁻¹(b/β)`): `glctAngle` is defined in radians via
+  `Complex.arg (a + b * I)` (matching Remark 2's rotation convention `a = cos α, b = sin α`
+  without the `2 / π` normalization factor). In the first quadrant `0 ≤ a ∧ 0 ≤ b` it agrees
+  with both principal branches (`glctAngle_eq_arccos_of_nonneg` and
+  `glctAngle_eq_arcsin_of_nonneg`), while outside the first quadrant `cos⁻¹(a/β)` and
+  `sin⁻¹(b/β)` disagree on `SL(2, ℝ)`; see `Counterexamples.lean` and
   `README.md#formalization-notes`.
 -/
 

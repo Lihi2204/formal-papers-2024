@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Ao Chen, Chenghong Zhu, Keming He,
    Yingjian Liu, Xin Wang, "Hypothesis testing of symmetry in quantum dynamics",
-   arXiv:2411.14292 (v1), https://arxiv.org/abs/2411.14292. Original paper copyright (c) 2025
+   arXiv:2411.14292 (v2), https://arxiv.org/abs/2411.14292. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Explicit T-Symmetry Testing Protocols and Naive Repetitions
 
 Formalizes the qubit T-symmetry (real orthogonal group $O(2) \subset U(2)$) parallel testing
-protocols and naive repetition protocols from `arXiv:2411.14292v1`:
+protocols and naive repetition protocols from `arXiv:2411.14292v2`:
 
 1. **Transpose trick and Bell-pair matching states**: the maximally entangled state
    `bellPhiPlus`, the transpose identity `transpose_trick`, general `k`-pair Bell matching states
@@ -67,7 +67,7 @@ protocols and naive repetition protocols from `arXiv:2411.14292v1`:
 
 ## Source correspondence
 
-From `arXiv:2411.14292v1` (`PRA_v2.tex`):
+From `arXiv:2411.14292v2` (`PRA_v2.tex`):
 * Main text (§Explicit Protocols, T-symmetry & Table 1 `\label{table:t_symmetry_input}`):
   `bellPhiPlus`, `transpose_trick`, `tSymState2`, `tSymState4`, `tSymState6`, `tSymRepState`.
 * Appendix `\label{exmp:Tsym}` & Proof for Example `\label{exmp:Tsym}` (Eq. (S31)):
@@ -79,7 +79,7 @@ From `arXiv:2411.14292v1` (`PRA_v2.tex`):
 
 ## Formalization Notes
 
-In `arXiv:2411.14292v1` (`PRA_v2.tex`, Table 1 and Example `\label{exmp:Tsym}`), the first
+In `arXiv:2411.14292v2` (`PRA_v2.tex`, Table 1 and Example `\label{exmp:Tsym}`), the first
 matching term of the 6-slot T-symmetry input state is printed as
 $|\Phi^+\rangle_{05}|\Phi^+\rangle_{13}|\Phi^+\rangle_{24}$. This module formalizes the
 repaired matching $|\Phi^+\rangle_{05}|\Phi^+\rangle_{14}|\Phi^+\rangle_{23}$ (`tSym6Perm051423`),
@@ -975,7 +975,7 @@ $\frac{\sqrt{7}-2}{6}|\Phi^+\rangle_{05}|\Phi^+\rangle_{14}|\Phi^+\rangle_{23} +
 \frac{\sqrt{7}+1}{6}|\Phi^+\rangle_{01}|\Phi^+\rangle_{24}|\Phi^+\rangle_{35} +
 \frac{\sqrt{7}+1}{6}|\Phi^+\rangle_{02}|\Phi^+\rangle_{13}|\Phi^+\rangle_{45}$.
 The first matching `(05)(14)(23)` repairs the single-transposition typo `(05)(13)(24)` in
-`arXiv:2411.14292v1` (Table 1 and Example `\label{exmp:Tsym}`). -/
+`arXiv:2411.14292v2` (Table 1 and Example `\label{exmp:Tsym}`). -/
 def tSymState6 : EuclideanSpace ℂ (Fin 6 → Fin 2) :=
   (((Real.sqrt 7 - 2) / 6 : ℝ) : ℂ) • bellMatchingState (k := 3) tSym6Perm051423 +
     (((Real.sqrt 7 + 1) / 6 : ℝ) : ℂ) • bellMatchingState (k := 3) (Equiv.swap (3 : Fin 6) 4) +

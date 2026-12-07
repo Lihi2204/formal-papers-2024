@@ -41,7 +41,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 Characteristic solution representation and $C^1([0, 1] \times [0, \infty))$ regularity for the
 1D driven transport PDE $w_t - w_x = r(x) q(t)$, Grönwall exponential decay, and the forward and
-backward Volterra backstepping PDE correspondence for `arXiv:2401.02516v1` Section 2.
+backward Volterra backstepping PDE correspondence for `arXiv:2401.02516v2` Section 2.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ backward Volterra backstepping PDE correspondence for `arXiv:2401.02516v1` Secti
 
 ## Source correspondence
 
-* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v1`):
+* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v2`):
   * Backstepping PDE transformation (`\label{eq:hyperbolicBcskTrnsfm}`, L163-200) and driven
     transport representation (`\label{simple-hyper1}`, L290-302):
     `hyperbolicTransportSol_c1_and_pde`, `eq_characteristic_of_hyperbolicPDE`,

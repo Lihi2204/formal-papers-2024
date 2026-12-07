@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Lucas Pesenti, "Fourier
-   Analysis of Iterative Algorithms", arXiv:2404.07881, https://arxiv.org/abs/2404.07881.
+   Analysis of Iterative Algorithms", arXiv:2404.07881v2, https://arxiv.org/abs/2404.07881.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Provides the quotient-level root/floating factorization (`lem:scalar-to-vector`)
 expansion of rooted forests, and the asymptotic Gaussian polynomial space (`ZInfVectorPoly`,
 `ZInfScalarPoly`, `gaussianExpect`, `evalDiagPoly`) used by `Classification.lean` to prove
 Theorems `thm:classification` and `all-moments` from Jones and Pesenti,
-*"Fourier Analysis of Iterative Algorithms"* (`arXiv:2404.07881`).
+*"Fourier Analysis of Iterative Algorithms"* (`arXiv:2404.07881v2`).
 -/
 
 public section
@@ -287,16 +287,14 @@ def FourierDiagram.combExponent (α : FourierDiagram) : ℤ :=
   (α.numNonRoot : ℤ) - (α.edgeWeight : ℤ) + (α.isolatedCard : ℤ)
 
 theorem FourierDiagram.combExponent_mk (a : VectorDiagram) :
-    (FourierDiagram.mk a).combExponent = a.combExponent := by
-  rfl
+    (FourierDiagram.mk a).combExponent = a.combExponent := by rfl
 
 /-- Combinatorial exponent of a `ScalarFourierDiagram`. -/
 def ScalarFourierDiagram.combExponent (α : ScalarFourierDiagram) : ℤ :=
   (α.numVerts : ℤ) - (α.edgeWeight : ℤ) + (α.isolatedCard : ℤ)
 
 theorem ScalarFourierDiagram.combExponent_mk (a : ScalarDiagram) :
-    (ScalarFourierDiagram.mk a).combExponent = a.combExponent := by
-  rfl
+    (ScalarFourierDiagram.mk a).combExponent = a.combExponent := by rfl
 
 /-- Number of isolated connected components of a `ScalarFourierDiagram`. -/
 noncomputable def ScalarFourierDiagram.numIsolatedComponents (α : ScalarFourierDiagram) : ℕ :=
@@ -304,12 +302,10 @@ noncomputable def ScalarFourierDiagram.numIsolatedComponents (α : ScalarFourier
     (fun _ _ ⟨f⟩ ↦ f.numIsolatedComponents_eq)
 
 theorem ScalarFourierDiagram.numIsolatedComponents_mk (a : ScalarDiagram) :
-    (ScalarFourierDiagram.mk a).numIsolatedComponents = a.numIsolatedComponents := by
-  rfl
+    (ScalarFourierDiagram.mk a).numIsolatedComponents = a.numIsolatedComponents := by rfl
 
 theorem ScalarFourierDiagram.numComponents_mk (a : ScalarDiagram) :
-    (ScalarFourierDiagram.mk a).numComponents = a.numComponents := by
-  rfl
+    (ScalarFourierDiagram.mk a).numComponents = a.numComponents := by rfl
 
 /-- Root connected component of a `FourierDiagram`. -/
 noncomputable def FourierDiagram.rootComponent (α : FourierDiagram) : FourierDiagram :=
@@ -322,24 +318,20 @@ noncomputable def FourierDiagram.floatingPart (α : FourierDiagram) : ScalarFour
     (fun _ _ ⟨f⟩ ↦ Quotient.sound ⟨f.floatingPartIso⟩)
 
 theorem FourierDiagram.rootComponent_mk (a : VectorDiagram) :
-    (FourierDiagram.mk a).rootComponent = FourierDiagram.mk a.rootComponent := by
-  rfl
+    (FourierDiagram.mk a).rootComponent = FourierDiagram.mk a.rootComponent := by rfl
 
 theorem FourierDiagram.floatingPart_mk (a : VectorDiagram) :
-    (FourierDiagram.mk a).floatingPart = ScalarFourierDiagram.mk a.floatingPart := by
-  rfl
+    (FourierDiagram.mk a).floatingPart = ScalarFourierDiagram.mk a.floatingPart := by rfl
 
 /-- Number of isolated floating connected components of a `FourierDiagram`. -/
 noncomputable def FourierDiagram.numFloatingIsolatedComponents (α : FourierDiagram) : ℕ :=
   α.floatingPart.numIsolatedComponents
 
 theorem FourierDiagram.numFloatingComponents_mk (a : VectorDiagram) :
-    (FourierDiagram.mk a).numFloatingComponents = a.numFloatingComponents := by
-  rfl
+    (FourierDiagram.mk a).numFloatingComponents = a.numFloatingComponents := by rfl
 
 theorem FourierDiagram.numFloatingIsolatedComponents_mk (a : VectorDiagram) :
-    (FourierDiagram.mk a).numFloatingIsolatedComponents = a.numFloatingIsolatedComponents := by
-  rfl
+    (FourierDiagram.mk a).numFloatingIsolatedComponents = a.numFloatingIsolatedComponents := by rfl
 
 private lemma edgesIn_le {V : Type*} (S : Finset V) (M : Multiset (Sym2 V)) :
     edgesIn S M ≤ M := by

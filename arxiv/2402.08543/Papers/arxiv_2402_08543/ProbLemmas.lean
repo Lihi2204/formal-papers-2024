@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Haolin Zou, Arnab Auddy, Kamiar Rahnama Rad, Arian Maleki, "Theoretical Analysis of Leave-one-out
 Cross Validation for Non-differentiable Penalties under High-dimensional Settings",
-arXiv:2402.08543 (v1), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
+arXiv:2402.08543 (v2), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -33,7 +33,7 @@ import TauCeti.Probability.Distributions.Gaussian.Transforms
 This module formalizes the technical probability lemmas of Appendix A of
 Haolin Zou, Arnab Auddy, Kamiar Rahnama Rad, and Arian Maleki,
 *Theoretical Analysis of Leave-one-out Cross Validation for Non-differentiable Penalties under
-High-dimensional Settings* (`arXiv:2402.08543v1`), together with Gaussian linear-projection
+High-dimensional Settings* (`arXiv:2402.08543v2`), together with Gaussian linear-projection
 moment bounds used throughout the paper.
 
 ## Main declarations
@@ -60,7 +60,7 @@ moment bounds used throughout the paper.
 
 ## Source correspondence
 
-Corresponds to `Consistency_LO.tex` (`arXiv:2402.08543v1`):
+Corresponds to `Consistency_LO.tex` (`arXiv:2402.08543v2`):
 * Appendix A, Lemma `\label{lem:sum_xi_conc}` (lines 920–967):
   `integral_norm_pow_eight_stdGaussian`,
   `integral_norm_pow_eight_le_of_multivariateGaussian`,
@@ -76,7 +76,7 @@ Corresponds to `Consistency_LO.tex` (`arXiv:2402.08543v1`):
 
 ## Formalization notes
 
-In `Consistency_LO.tex` (`arXiv:2402.08543v1`), the displayed
+In `Consistency_LO.tex` (`arXiv:2402.08543v2`), the displayed
 conclusion of Lemma `\label{lem:sum_xi_conc}` (line 934) omits the exponent $4$ on $C_X$,
 stating $\mathbb{E}\|\mathbf{x}_i\|^8 \le 24 C_X$ whereas the proof (line 965) and the
 in-text citation (line 798) yield $24 C_X^4$. This statement discrepancy is witnessed by

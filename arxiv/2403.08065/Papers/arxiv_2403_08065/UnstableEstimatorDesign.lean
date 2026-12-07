@@ -86,7 +86,7 @@ comparison in Section 5 of `main.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -104,7 +104,7 @@ variable {nₓ nᵤ n_y : Type*}
 /-- Augmented state-error transition matrix in coordinates `(x_k, x_k^c, e_k)` with
 `e_k = x_k - x_hat_k` when the observer matrix is restricted to `A_hat = A - B_hat * C`:
 `fromBlocks (Dynamics.closedLoopAugA A B C A_c B_c C_c) 0 0 (A - B_hat * C)`. -/
-def luenbergerClosedLoopErrorA [Fintype nᵤ] [Fintype n_y]
+@[expose] def luenbergerClosedLoopErrorA [Fintype nᵤ] [Fintype n_y]
     (A : Matrix nₓ nₓ ℝ) (B : Matrix nₓ nᵤ ℝ) (C : Matrix n_y nₓ ℝ)
     (A_c : Matrix nₓ nₓ ℝ) (B_c : Matrix nₓ n_y ℝ) (C_c : Matrix nᵤ nₓ ℝ)
     (B_hat : Matrix nₓ n_y ℝ) :
@@ -131,7 +131,7 @@ theorem luenbergerClosedLoopErrorA_apply [Fintype nᵤ] [Fintype n_y]
 /-- Coupled three-block state transition matrix in original coordinates `(x_k, x_k^c, x_hat_k)`
 for the plant, dynamic output-feedback controller `u_k = C_c x_k^c`, and Luenberger-restricted
 observer `x_hat_{k+1} = (A - B_hat * C) x_hat_k + B C_c x_k^c + B_hat y_k^a`. -/
-def luenbergerCoupledA [Fintype nᵤ] [Fintype n_y]
+@[expose] def luenbergerCoupledA [Fintype nᵤ] [Fintype n_y]
     (A : Matrix nₓ nₓ ℝ) (B : Matrix nₓ nᵤ ℝ) (C : Matrix n_y nₓ ℝ)
     (A_c : Matrix nₓ nₓ ℝ) (B_c : Matrix nₓ n_y ℝ) (C_c : Matrix nᵤ nₓ ℝ)
     (B_hat : Matrix nₓ n_y ℝ) :
@@ -160,7 +160,7 @@ theorem luenbergerCoupledA_apply [Fintype nᵤ] [Fintype n_y]
 
 /-- Involutive block-triangular change-of-coordinates matrix mapping `(x, x_c, x_hat)` to
 `(x, x_c, x - x_hat)`. -/
-def luenbergerErrorChangeOfBasis [DecidableEq nₓ] :
+@[expose] def luenbergerErrorChangeOfBasis [DecidableEq nₓ] :
     Matrix ((nₓ ⊕ nₓ) ⊕ nₓ) ((nₓ ⊕ nₓ) ⊕ nₓ) ℝ :=
   fromBlocks 1 0 (fromCols 1 0) (-1)
 
@@ -321,7 +321,7 @@ variable {nₓ nᵤ n_y n_w n_z : Type*}
 
 /-- Linearized estimator error covariance upper-bound LMI `fromBlocks E_bar 1 1 Y_hat`
 enforcing `E = Y_hat⁻¹ < E_bar`. -/
-def channelEstBoundLMI [DecidableEq nₓ] (E_bar Y_hat : Matrix nₓ nₓ ℝ) :
+@[expose] def channelEstBoundLMI [DecidableEq nₓ] (E_bar Y_hat : Matrix nₓ nₓ ℝ) :
     Matrix (nₓ ⊕ nₓ) (nₓ ⊕ nₓ) ℝ :=
   fromBlocks E_bar 1 1 Y_hat
 
@@ -344,7 +344,7 @@ theorem channelEstBoundLMI_posDef_iff [Fintype nₓ] [DecidableEq nₓ]
 
 /-- Linearized Luenberger observer error covariance LMI for an unstable system under a
 communication-channel adversary observing `y_k^a = y_bar_k = C x_k + v_k + v_k^p`. -/
-def channelEstGainLMI [Fintype nₓ] [Fintype n_y] [Fintype n_w]
+@[expose] def channelEstGainLMI [Fintype nₓ] [Fintype n_y] [Fintype n_w]
     [DecidableEq n_y] [DecidableEq n_w]
     (A : Matrix nₓ nₓ ℝ) (B : Matrix nₓ nᵤ ℝ) (C : Matrix n_y nₓ ℝ) (D : Matrix nₓ n_w ℝ)
     (Y_hat : Matrix nₓ nₓ ℝ) (Z_hat : Matrix nₓ n_y ℝ)
@@ -632,7 +632,7 @@ variable {nₓ nᵤ n_y n_w n_z : Type*}
 
 /-- Block-diagonal inverse noise covariance `blockDiag(blockDiag(W⁻¹, Γ_w), V⁻¹)` for the
 direct-sensor adversary observer LMI (omitting `Γ_v`). -/
-def sensorEstNoiseInvCov (W_inv : Matrix n_w n_w ℝ) (Γ_w : Matrix nᵤ nᵤ ℝ)
+@[expose] def sensorEstNoiseInvCov (W_inv : Matrix n_w n_w ℝ) (Γ_w : Matrix nᵤ nᵤ ℝ)
     (V_inv : Matrix n_y n_y ℝ) :
     Matrix ((n_w ⊕ nᵤ) ⊕ n_y) ((n_w ⊕ nᵤ) ⊕ n_y) ℝ :=
   fromBlocks (fromBlocks W_inv 0 0 Γ_w) 0 0 V_inv
@@ -669,7 +669,7 @@ private lemma posDef_sensorEstNoiseInvCov [Finite n_w] [Finite nᵤ] [Finite n_y
 
 /-- Linearized Luenberger observer error covariance LMI for an unstable system under a
 direct-sensor adversary measuring `y_k^a = y_k = C x_k + v_k` directly. -/
-def sensorEstGainLMI [Fintype nₓ] [Fintype n_y] [Fintype n_w]
+@[expose] def sensorEstGainLMI [Fintype nₓ] [Fintype n_y] [Fintype n_w]
     [DecidableEq n_y] [DecidableEq n_w]
     (A : Matrix nₓ nₓ ℝ) (B : Matrix nₓ nᵤ ℝ) (C : Matrix n_y nₓ ℝ) (D : Matrix nₓ n_w ℝ)
     (Y_hat : Matrix nₓ nₓ ℝ) (Z_hat : Matrix nₓ n_y ℝ)

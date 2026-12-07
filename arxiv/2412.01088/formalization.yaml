@@ -23,7 +23,8 @@ sources:
     year: 2024 # arXiv preprint upload year (journal publication year: 2020 via DOI)
     url: "https://arxiv.org/abs/2412.01088v1"
     source_category: "arxiv"
-    arxiv: "2412.01088v1"
+    arxiv: "2412.01088"
+    arxiv_version: "v1"
     doi: "10.1007/s11139-020-00261-2"
 
 related_formalizations:

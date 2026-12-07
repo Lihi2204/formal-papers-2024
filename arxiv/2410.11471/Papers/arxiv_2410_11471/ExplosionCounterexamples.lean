@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quentin Badolle, Ankit Gupta, Mustafa
    Khammash, "Unbiased Estimation of Second-Order Parameter Sensitivities for Stochastic
-   Reaction Networks", arXiv:2410.11471, https://arxiv.org/abs/2410.11471, DOI:
+   Reaction Networks", arXiv:2410.11471v1, https://arxiv.org/abs/2410.11471, DOI:
    https://doi.org/10.1137/24m1710097. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,10 +24,9 @@ import Mathlib.Analysis.PSeries
 # Explosion and Domain-Regularity Counterexamples for Stochastic Reaction Networks
 
 Genuine-carrier counterexamples on `ReactionNetwork` for Badolle–Gupta–Khammash
-(`arXiv:2410.11471`, `main.tex`, Section 3 and Section 5) under
-standard Lean axioms:
+(`arXiv:2410.11471v1`, `main.tex`, Sections 2 and 4) under standard Lean axioms:
 
-1. **Neighborhood explosion under pointwise Assumption 3.1**: `cubicBirthNet` satisfies all
+1. **Neighborhood explosion under pointwise Assumption 2.1**: `cubicBirthNet` satisfies all
    standing stochastic reaction network conditions together with `SatisfiesPropensityDynkinAt` and
    `SatisfiesPropensityRegularityLiteral` at $\theta = 0$, yet explodes almost surely at every
    perturbed parameter $\xi \ne 0$.
@@ -53,10 +52,11 @@ standard Lean axioms:
 ## Source correspondence
 
 * `main.tex`:
-  * `\label{assumption:propensity_dynkin}` (lines 206–220): `cubicBirthNet` shows pointwise
+  * Section 2, Assumption 2.1 (`main.tex:206-220`): `cubicBirthNet` shows pointwise
     linear growth at $\theta$ alone allows explosion on every neighborhood of $\theta$.
-  * `\label{eq:ts}` (lines 854–862): `toggleSwitchLiteralNotGlobalC3` shows rational Hill
-    propensities require domain-restricted $C^3$ regularity on the positive orthant.
+  * Section 4, Example 4.2, Eqs. (39)–(40) (`main.tex:854-862`): `toggleSwitchLiteralNotGlobalC3`
+    shows rational Hill propensities require domain-restricted $C^3$ regularity on the positive
+    orthant.
 -/
 
 public section

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zifeng Zhang, Peng Ding, Wen Zhou, Haonan
    Wang, "With random regressors, least squares inference is robust to correlated errors with
-   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v1. Original
+   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Papers.arxiv_2410_05567.SubgaussianMatrix
 Formalizes the three conditional estimates needed in the proof of **Theorem 3.1** on the
 good-$w$ events $\mathcal{E}_{\mathrm{prop}}$, $\mathcal{E}_3$, and
 $\mathcal{E}_1 \cap \mathcal{E}_2$
-(`ArxivVersionFinal.tex`, `arXiv:2410.05567v1`, Supplementary
+(`ArxivVersionFinal.tex`, `arXiv:2410.05567v2`, Supplementary
 Materials Section C).
 
 ## Main declarations
@@ -45,7 +45,7 @@ Materials Section C).
 
 ## Source correspondence
 
-From `ArxivVersionFinal.tex` (`arXiv:2410.05567v1`):
+From `ArxivVersionFinal.tex` (`arXiv:2410.05567v2`):
 - Lines 2744--2975 (Lemmas S.20--S.22).
 
 ## Formalization Notes
@@ -73,7 +73,7 @@ local instance instNonUnitalCFCMatrixPCB {ι : Type*} [Fintype ι] :
 section LemmaS20
 
 /-- First perturbation threshold $\eta_1 = (C_5 + 1) \max(\sqrt{d}, \gamma) / \sqrt{n}$ in
-Lemma S.20 (`arXiv:2410.05567v1` line 2747), with $C_5 + 1 = \widetilde{C}(K_z) + 4$. -/
+Lemma S.20 (`arXiv:2410.05567v2` line 2747), with $C_5 + 1 = \widetilde{C}(K_z) + 4$. -/
 noncomputable def propPowerEta1 (K_w K_z : ℝ) (n d : ℕ) : ℝ :=
   (matSingValConst K_z + 4) * max (Real.sqrt d) (propWGamma n K_w K_z) / Real.sqrt n
 
@@ -88,7 +88,7 @@ lemma propPowerEta1_nonneg (K_w K_z : ℝ) (n d : ℕ) : 0 ≤ propPowerEta1 K_w
     (Real.sqrt_nonneg _)
 
 /-- Dimensionless constant $C_2 + 1 = 6\sqrt{2}(\widetilde{C}(K_z) + 1) + 4$ for $\eta_2$ in
-Lemma S.20 (`arXiv:2410.05567v1` line 2748). -/
+Lemma S.20 (`arXiv:2410.05567v2` line 2748). -/
 noncomputable def propPowerEta2Const (K_z : ℝ) : ℝ :=
   6 * Real.sqrt 2 * (matSingValConst K_z + 1) + 4
 
@@ -101,7 +101,7 @@ lemma propPowerEta2Const_pos (K_z : ℝ) : 0 < propPowerEta2Const K_z := by
   positivity
 
 /-- Second perturbation threshold $\eta_2 = (C_2 + 1) \max(d, \gamma^2) / \sqrt{n}$ in
-Lemma S.20 (`arXiv:2410.05567v1` line 2748). -/
+Lemma S.20 (`arXiv:2410.05567v2` line 2748). -/
 noncomputable def propPowerEta2 (K_w K_z : ℝ) (n d : ℕ) : ℝ :=
   propPowerEta2Const K_z * max (d : ℝ) (propWGamma n K_w K_z ^ 2) / Real.sqrt n
 
@@ -519,7 +519,7 @@ private lemma prob_power_approx_events_le_aux {n₀ : ℕ} {d : ℕ → ℕ} {Ω
   exact ⟨(measureReal_mono hsub₁ (measure_ne_top _ _)).trans hbadZ_5,
     (measureReal_mono hsub₂ (measure_ne_top _ _)).trans hbadZ_5⟩
 
-/-- **Lemma S.20** (`\label{lemma: E_delta1^w adn E_delta1^w given w}`, `arXiv:2410.05567v1`
+/-- **Lemma S.20** (`\label{lemma: E_delta1^w adn E_delta1^w given w}`, `arXiv:2410.05567v2`
 lines 2744--2863): under Assumption 1 (`RegularityConditions`), there exists $N \ge n_0$ such
 that for all $n \ge N$, $w_0 \in \mathcal{E}_{\mathrm{prop}}$, $j$, and $h > 0$, both conditional
 $Z$-events $\mathcal{E}_{\eta_1}^{w_0}$ and $\mathcal{E}_{\eta_2}^{w_0}$ have probability at most
@@ -640,7 +640,7 @@ lemma condBerryEsseenPowerConst_pos {K_w K_z V_lo V_up : ℝ} (hKw : 0 < K_w) (h
   rw [condBerryEsseenPowerConst_def]
   positivity
 
-/-- **Lemma S.21** (`\label{lemma: berry esseen bd conditional on E_2^c}`, `arXiv:2410.05567v1`
+/-- **Lemma S.21** (`\label{lemma: berry esseen bd conditional on E_2^c}`, `arXiv:2410.05567v2`
 lines 2867--2883): for $w_0 \ne 0$ satisfying $w_0 \in \mathcal{E}_3$, the conditional
 Berry--Esseen supremum $\Delta_{w_0}$ satisfies
 $\Delta_{w_0} \le C_{\Delta} \lambda_{\min}^{-3/2}(V_n) (\log n)^{3/2} n^{-1/2}$. -/
@@ -916,7 +916,7 @@ private lemma gamma_bound_of_mem_E1_E2_aux {n₀ : ℕ} {d : ℕ → ℕ} {Ω : 
     exact mul_le_mul_of_nonneg_left
       (add_le_add (mul_le_mul_of_nonneg_right hs_le hη₁_nn) le_rfl) (Real.sqrt_nonneg _)
 
-/-- **Lemma S.22** (`\label{lemma: Gamma_w,eta1,eta2 bd}`, `arXiv:2410.05567v1` lines 2887--2975):
+/-- **Lemma S.22** (`\label{lemma: Gamma_w,eta1,eta2 bd}`, `arXiv:2410.05567v2` lines 2887--2975):
 under Assumption 1 (`RegularityConditions`), there exist an absolute constant $C_6 > 0$ and
 $N \ge n_0$ such that for all $n \ge N$, all $w_0 \in \mathcal{E}_1 \cap \mathcal{E}_2$, and all
 $h \ge 0$, the tail difference $\Gamma_{w_0, \eta_1, \eta_2}(h)$ is bounded by

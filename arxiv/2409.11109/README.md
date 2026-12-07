@@ -1,15 +1,17 @@
 # `arxiv-2409.11109` — Geometric Formula for 2d Ising Zeros: Examples & Numerics
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, under standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`) formalization of:
 
-> Iñaki Garay and Etera R. Livine, *Geometric Formula for 2d Ising Zeros: Examples & Numerics*, *Journal of Geometry and Physics* **209** (2025), 105406 (`arXiv:2409.11109v2`, DOI `10.1016/j.geomphys.2024.105406`).
+> Iñaki Garay and Etera R. Livine, *Geometric Formula for 2d Ising Zeros: Examples & Numerics*, *Journal of Geometry and Physics* **209** (2025), 105406 (`arXiv:2409.11109v4`, DOI `10.1016/j.geomphys.2024.105406`).
 
 ## Source & Attribution
 
 - **Title**: *Geometric Formula for 2d Ising Zeros: Examples & Numerics*
 - **Author(s)**: Iñaki Garay, Etera R. Livine
 - **Copyright**: Copyright © 2024 Iñaki Garay, Etera R. Livine (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.11109 (`arXiv:2409.11109v2`); DOI: https://doi.org/10.1016/j.geomphys.2024.105406; Journal of Geometry and Physics, Volume 209, March 2025, 105406
+- **Source**: https://arxiv.org/abs/2409.11109 (`arXiv:2409.11109v4`); DOI: https://doi.org/10.1016/j.geomphys.2024.105406; Journal of Geometry and Physics, Volume 209, March 2025, 105406
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

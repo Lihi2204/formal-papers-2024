@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fumio Hiroshima, Noriaki Teranishi,
-   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v1),
+   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v3),
    https://arxiv.org/abs/2404.12286. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ public import Papers.arxiv_2404_12286.UnitCircleOperators
 import Mathlib.Analysis.PSeries
 
 /-!
-# Machine-Checked Counterexamples for Source Discrepancies in `arXiv:2404.12286v1`
+# Machine-Checked Counterexamples for Source Discrepancies in `arXiv:2404.12286v3`
 
 Formal counterexamples on the paper's genuine Hilbert-space carriers (`L²(ℝ)` and `ℓ²(ℕ)`)
 documenting the seven discrepancies found in the compiled LaTeX of Fumio Hiroshima and
-Noriaki Teranishi, *Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v1`),
+Noriaki Teranishi, *Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v3`),
 companion to `README.md#formalization-notes`.
 
 ## Main declarations
@@ -70,7 +70,7 @@ section Errata
 
 /-! ### 1. Definition 4.4 / Lemma 4.5 / Theorem 4.9 Sign Inconsistency -/
 
-/-- **Erratum 1 (`arXiv:2404.12286v1`, Def. 4.4 line 746, Lem. 4.5 line 798, Thm. 4.9 line 988)**:
+/-- **Erratum 1 (`arXiv:2404.12286v3`, Def. 4.4 line 746, Lem. 4.5 line 798, Thm. 4.9 line 988)**:
 On the nonzero vector `φ = e^{(1/4)(a*)²} Ω ∈ 𝒩_0` (with `f = U⁻¹ φ ∈ ℳ_0`), `S_0 φ = L_{A0} φ ≠ 0`,
 so:
 - with the standard `+` series `opArctan`, Lemma 4.5 (`U arctan(q⁻¹ p) U* φ = -S_0 φ`) holds while
@@ -131,7 +131,7 @@ theorem erratum_def44_sign_inconsistency :
 def angleUWT1Paper (φ ψ : opS1.domain) : ℂ :=
   (2 : ℂ)⁻¹ * (⟪opS1 φ, (ψ : ell2)⟫_ℂ + ⟪(ψ : ell2), opS1 φ⟫_ℂ)
 
-/-- **Erratum 2 (`arXiv:2404.12286v1`, lines 902 & 922)**: The printed formula
+/-- **Erratum 2 (`arXiv:2404.12286v3`, lines 902 & 922)**: The printed formula
 `𝒯_1[φ, ψ] = (1/2) {(S_1 φ, ψ) + (ψ, S_1 φ)}` fails `ℂ`-linearity in its second argument on `𝒩_1`
 (specifically for `φ = a* e^{(1/4)(a*)²} Ω ∈ 𝒩_1` and `ψ = i φ`), violating Definition 4.6
 (`\label{def-uwt}`, line 883). Replacing `(ψ, S_1 φ)` with `(φ, S_1 ψ)` yields `angleUWT1` and
@@ -199,7 +199,7 @@ theorem erratum_angleUWT1_not_sesquilinear :
 def kStepFactOpPaper (f : ℕ → ℂ) (k : ℕ) : ell2 →ₗ.[ℂ] ell2 :=
   diagOp (fun n ↦ ∏ m ∈ Finset.range (n / k + 1), f (n - k * m))
 
-/-- **Erratum 3a (`arXiv:2404.12286v1`, Lemma 4.17 `\label{T7}`, lines 1343 & 1357–1363)**:
+/-- **Erratum 3a (`arXiv:2404.12286v3`, Lemma 4.17 `\label{T7}`, lines 1343 & 1357–1363)**:
 With the literal upper limit `m = ⌊n/k⌋` of line 1343, for `h_n = n` and every `k ≥ 1` and
 `j : ℕ`, `h!_k(N) ξ_{j k} = 0`, so `h!_k(N)` annihilates the entire `k`-multiple subspace and
 `h!_k(N)⁻¹` in eq. `\label{te2}` does not exist. -/
@@ -248,7 +248,7 @@ private lemma prod_range_succ_mul_one :
     rw [Finset.prod_range_succ, prod_range_succ_mul_one m, Nat.factorial_succ, mul_one,
       Nat.cast_mul, mul_comm]
 
-/-- **Erratum 3b (`arXiv:2404.12286v1`, Lemma 4.17 `\label{T7}`, eq. `\label{te1}`, line 1359)**:
+/-- **Erratum 3b (`arXiv:2404.12286v3`, Lemma 4.17 `\label{T7}`, eq. `\label{te1}`, line 1359)**:
 At `k = 1` and `α = 1/2 ∈ (0, 1)`, the literal operator `h!_1(N)` of line 1343 is identically
 zero on `ℓ²(ℕ)`, so the RHS of eq. `\label{te1}` vanishes while the LHS `(log L) e^{(1/2) N L*} Ω`
 is nonzero. Excluding the `0`-index factor (`kStepFactOp`) repairs `\label{te3}`, `\label{te1}`,
@@ -342,7 +342,7 @@ theorem erratum_lemma416_te1_fails_literal :
     exact Real.log_ne_zero_of_pos_of_ne_one hα0 (by norm_num) (Complex.ofReal_eq_zero.mp h0')
   exact ⟨hh, h1, hfact, hrhs0, hlhs_ne⟩
 
-/-- **Erratum 3c (`arXiv:2404.12286v1`, Lemma 4.17 `\label{T7}`, eqs. `\label{te1}`–`\label{te2}`,
+/-- **Erratum 3c (`arXiv:2404.12286v3`, Lemma 4.17 `\label{T7}`, eqs. `\label{te1}`–`\label{te2}`,
 lines 1351–1363)**:
 Assuming only `α ∈ (0, 1)` does not ensure `Ω ∈ D(e^{α N (L*)^k})` when `k ≥ 2`: at `k = 2` and
 `α = 1/2 ∈ (0, 1)`, the `j`-th term of `e^{(1/2) N (L*)^2} Ω` equals `ξ_{2 j}` (norm `1`), so the
@@ -387,7 +387,7 @@ theorem erratum_lemma417_te1_diverges_k2 :
     (tendsto_const_nhds.congr fun j ↦ (hnorm1 j).symm) (by simpa using hterm0.norm)
   norm_num at h01
 
-/-- **Erratum 3d (`arXiv:2404.12286v1`, Lemma 4.17 `\label{T7}`, eq. `\label{te3}`,
+/-- **Erratum 3d (`arXiv:2404.12286v3`, Lemma 4.17 `\label{T7}`, eq. `\label{te3}`,
 lines 1351–1356)**:
 For `k = 3`, `α = 3/4 ∈ (0, 1)`, `f_n = 1`, and `g_n = n` (satisfying `f_n g_n = n` and
 `Ω ∈ D(e^{(3/4) (L*)^3})`), the vector `v_1 = e^{(3/4) (L*)^3} Ω` is a nonzero eigenvector of
@@ -471,7 +471,7 @@ private lemma pmap_apply_eq {A B : ell2 →ₗ.[ℂ] ell2} (h : A = B) {x : ell2
     (hx : x ∈ A.domain) (hx' : x ∈ B.domain) : A ⟨x, hx⟩ = B ⟨x, hx'⟩ := by
   subst h; rfl
 
-/-- **Erratum 4 (`arXiv:2404.12286v1`, Theorem 5.9(1) `\label{N_Lg}`, lines 1772–1780)**:
+/-- **Erratum 4 (`arXiv:2404.12286v3`, Theorem 5.9(1) `\label{N_Lg}`, lines 1772–1780)**:
 The literal statement of Theorem 5.9(1) assumes only `|g_n| > 0` for all `n ∈ ℕ` and claims
 `[N, L_g] = -i I` on `D(N L_g) ∩ D(L_g N)`. However, when `∑_{n=0}^∞ |∏_{k < n} g_k|^{-2} < ∞`,
 the inclusion `D(N L_g) ∩ D(L_g N) ⊂ ℓ_1^2(g)` used on line 1790 fails. Specifically, for the
@@ -681,7 +681,7 @@ theorem erratum_thm56_counterexample_const_two :
 
 /-! ### 5. Missing Condition `|ω - 1| < 1` in Theorem 6.2 (`\label{Y2}`, Line 2019) -/
 
-/-- **Erratum 5 (`arXiv:2404.12286v1`, Theorem 6.2 `\label{Y2}`, lines 2017–2026)**:
+/-- **Erratum 5 (`arXiv:2404.12286v3`, Theorem 6.2 `\label{Y2}`, lines 2017–2026)**:
 The statement of Theorem 6.2 assumes only `ω ∈ 𝔻 \ {0}` (`0 < ‖ω‖ < 1`), omitting the condition
 `‖1 - ω‖ < 1` used in the proof on line 2030. For `ω = -1/2 ∈ 𝔻 \ {0}` and any `m ≥ 1`, every
 `c ∈ ℂ` with `‖c‖ < m / 4` satisfies `D(-1/2 - z^m, c) = {0}`. Adding `‖1 - ω‖ < 1` yields the
@@ -723,7 +723,7 @@ theorem erratum_thm62_counterexample_neg_half {m : ℕ} (hm : 0 < m) :
 
 /-! ### 6. Domain Gap in Proof of Corollary 7.4 (Lines 2270–2275) -/
 
-/-- **Erratum 6 (`arXiv:2404.12286v1`, proof of Corollary 7.4, lines 2270–2275)**:
+/-- **Erratum 6 (`arXiv:2404.12286v3`, proof of Corollary 7.4, lines 2270–2275)**:
 While Corollary 7.4 itself (`log(-e^{-i t m} L^m) ≠ log(e^{-i t m}) + log(-L^m)`) is true and
 proved in `opLog_neg_exp_leftShift_pow_ne`, the proof on lines 2270–2275 evaluates
 `T_{0, m} = (i / m) log(-L^m)` on an eigenvector `v_n = ξ_n` of `N`. However, for every `m ≥ 1`
@@ -813,7 +813,7 @@ theorem erratum_cor74_xi_not_mem_domain {m : ℕ} (hm : 0 < m) (n : ℕ) :
 
 /-! ### 7. Missing Complex Conjugation in Lemma 5.11 (`\label{tera1}`, eq. `\label{l2}`) -/
 
-/-- **Erratum 7 (`arXiv:2404.12286v1`, Lemma 5.11 `\label{tera1}`, eq. `\label{l2}`, line 1867)**:
+/-- **Erratum 7 (`arXiv:2404.12286v3`, Lemma 5.11 `\label{tera1}`, eq. `\label{l2}`, line 1867)**:
 For complex-coefficient polynomials `p`, eq. `\label{l2}` prints
 `[N, log(Y_p*)] = -L* p'(L*) (Y_p*)⁻¹` without conjugating the coefficients of `p`.
 For `p(z) = (i / 2) z`, all hypotheses of Lemma 5.11 hold (`Y_p = 1 - (i / 2) L` is injective and

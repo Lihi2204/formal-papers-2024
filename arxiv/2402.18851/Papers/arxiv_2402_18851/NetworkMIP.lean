@@ -74,7 +74,7 @@ under standard Lean axioms:
 
 - Section 3 (`lines 225–238`): `NeuralNetwork.heaviside`,
   `NetworkParams`, `hiddenEval`, `outputLinearEval`, `outputStepEval`.
-- Section 3.1 (`\label{prop:reform_bin}`, `\eqref{h0_define C1}`–`\eqref{zL_define C3}`) and
+- Section 3.1 (Proposition 1, Eqs. (2)–(13)) and
   Appendix B.1 (`lines 740–754`): `IsBilinearMIP`, `IsStepMIP`, `IsNetworkMIP`, `prop_reform_bin`.
 - Section 3.3 (`lines 390–395`, Assumption 3):
   `HasFiniteInputAlphabet`, `paramBox`, `isCompact_paramBox`.
@@ -83,7 +83,7 @@ under standard Lean axioms:
 
 ## Formalization Notes
 
-- Section 3.1 (`\label{prop:reform_bin}`, `\eqref{h0_define C1}`–`\eqref{hL_define C2}`) and
+- Section 3.1 (Proposition 1, Eqs. (2)–(5) and Eqs. (9)–(10)) and
   Appendix B.5 (`line 823`) in `arXiv:2402.18851v1`: for $\varepsilon > 0$, the disjunctive step
   inequalities require $a \le 0$ when $h = 0$ and $a \ge \varepsilon$ when $h = 1$. Hence no
   binary assignment exists when a unit pre-activation lands in $(0, \varepsilon)$
@@ -366,6 +366,19 @@ noncomputable def hiddenEval [Fintype F] (θ : NetworkParams F T K m) (x : F →
           ((∑ k'' : Fin K, hiddenWeights θ ⟨j, h⟩ k' k'' * prev k'') + hiddenBias θ ⟨j, h⟩ k')
       else 0)
     ℓ.1 k
+
+theorem hiddenEval_def [Fintype F] (θ : NetworkParams F T K m) (x : F → ℝ)
+    (ℓ : Fin (m + 1)) (k : Fin K) :
+    hiddenEval θ x ℓ k =
+      Nat.rec
+        (fun k' ↦ NeuralNetwork.heaviside (inputPreactivation θ x k'))
+        (fun j prev k' ↦
+          if h : j < m then
+            NeuralNetwork.heaviside
+              ((∑ k'' : Fin K, hiddenWeights θ ⟨j, h⟩ k' k'' * prev k'') +
+                hiddenBias θ ⟨j, h⟩ k')
+          else 0)
+        ℓ.1 k := by rfl
 
 /-- Pre-activation of hidden unit `k` in interior layer `ℓ.succ` (`ℓ : Fin m`) at input `x`. -/
 noncomputable def hiddenPreactivation [Fintype F] (θ : NetworkParams F T K m) (x : F → ℝ)

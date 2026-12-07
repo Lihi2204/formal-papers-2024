@@ -29,7 +29,7 @@ import TauCeti.Probability.Distributions.Uniform.Support
 
 This module formalizes explicit mathematical counterexamples demonstrating Errata 1–5 of Daunas,
 Esnaola, Perlaza, and Poor (2024), *On the Asymmetry of Relative Entropy Regularization in
-Empirical Risk Minimization* (`arXiv:2410.02833v2`), explaining why the repaired hypotheses and
+Empirical Risk Minimization* (`arXiv:2410.02833v3`), explaining why the repaired hypotheses and
 statements in `Type2Variational.lean`, `Normalization.lean`, `Asymptotics.lean`, and
 `ExpectedRisk.lean` are sharp. Errata 6–7 are formalized in
 `Papers/arxiv-2410.02833/ErrataAsymmetry.lean`, and Erratum 8 (Appendix A

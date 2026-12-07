@@ -1,43 +1,45 @@
-# The Density and Distribution of CM Elliptic Curves over $\mathbb{Q}$ (`arXiv:2411.13526`)
+# The Density and Distribution of CM Elliptic Curves over $\mathbb{Q}$ (`arXiv:2411.13526v1`)
 
-Lean 4 formalization of **Adrian Barquero-Sanchez and Jimmy Calvo-Monge**, *The density and distribution of CM elliptic curves over $\mathbb{Q}$*, `arXiv:2411.13526`, *Journal of Mathematical Analysis and Applications* (2025), DOI: https://doi.org/10.1016/j.jmaa.2024.129192.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Adrian Barquero-Sanchez and Jimmy Calvo-Monge**, *The density and distribution of CM elliptic curves over $\mathbb{Q}$*, `arXiv:2411.13526v1` (2024), published in *Journal of Mathematical Analysis and Applications* (2025), DOI: https://doi.org/10.1016/j.jmaa.2024.129192.
 
 ## Formalization Notes
 
-**Source**: Adrian Barquero-Sanchez and Jimmy Calvo-Monge, *The density and distribution of CM elliptic curves over $\mathbb{Q}$*, `arXiv:2411.13526` (`Densities.tex`), DOI: https://doi.org/10.1016/j.jmaa.2024.129192 (*Journal of Mathematical Analysis and Applications*, 2025).
+**Source**: Adrian Barquero-Sanchez and Jimmy Calvo-Monge, *The density and distribution of CM elliptic curves over $\mathbb{Q}$*, `arXiv:2411.13526v1` (`Densities.tex`), DOI: https://doi.org/10.1016/j.jmaa.2024.129192 (*Journal of Mathematical Analysis and Applications*, 2025).
 
-All main theorems, propositions, corollaries, and asymptotics of `arXiv:2411.13526` hold as stated. During formalization in `Papers.arxiv_2411_13526`, three local algebraic or counting discrepancies in intermediate equations of Section 2.1 were identified, verified with compiling counterexamples on the paper's canonical carriers, and repaired without altering any main asymptotic result.
+All main theorems, propositions, corollaries, and asymptotics of `arXiv:2411.13526v1` hold as stated. During formalization in `Papers.arxiv_2411_13526`, three local algebraic or counting discrepancies in intermediate equations of Section 2.1 were identified, verified with compiling counterexamples on the paper's canonical carriers, and repaired without altering any main asymptotic result.
 
 ---
 
-### 1. Cusp Point $(0, 0)$ in the Non-Asymptotic Bound of Lemma 2.3 (`\label{eq:integral-points-bound}`)
+### 1. Cusp Point $(0, 0)$ in the Non-Asymptotic Bound of Lemma 2.3 (Eq. `(2.10)`)
 
-- **Compiled location**: Section 2.1, Lemma 2.3 (`\label{lemma:technical_lemma}`), equation `(2.10)` (`\label{eq:integral-points-bound}`, `Densities.tex`, lines 715–720) and proof step `(2.15)` (`Densities.tex`, lines 763, 787–790).
-- **Statement in source**: For $a = \frac{p}{q} \in \mathbb{Q}^\times$ with coprime integers $p, q \in \mathbb{Z}$ and every $T > 0$, equation `(2.10)` (`\label{eq:integral-points-bound}`) states
+- **Compiled location**: Section 2.1, Lemma 2.3, Eq. `(2.10)` (`Densities.tex`, lines 715–720) and proof step `(2.15)` (`Densities.tex`, lines 763, 787–790).
+- **Statement in source**: For $a = \frac{p}{q} \in \mathbb{Q}^\times$ with coprime integers $p, q \in \mathbb{Z}$ and every $T > 0$, Eq. `(2.10)` states
   $$\#\{(x_0, y_0) \in \mathcal{C}_a(\mathbb{Z}) \mid |x_0| \le T\} \le 2 \sigma_0(q) \sqrt{|p q|}\, T^{1/2},$$
   where $\mathcal{C}_a : y^2 = a x^3$.
-- **Note**: At line 763 of the proof, the cusp $(0, 0) \in \mathcal{C}_a(\mathbb{Z})$ ($x_0 = 0$, $t_0 = 0$) is set aside before assuming $x_0 \ne 0$, and equation `(2.15)` (`lines 787–790`) counts only nonzero reduced numerators $r_0 \in \mathbb{Z} \setminus \{0\}$, omitting $+ 1$ for $(0, 0)$. For example, at $p = 1$, $q = 1$, and $T = 1$ ($a = 1 \in \mathbb{Q}^\times$, $\gcd(1, 1) = 1$, $T = 1 > 0$), the integral points $(x_0, y_0) \in \mathbb{Z}^2$ on $y^2 = x^3$ with $|x_0| \le 1$ are $(0, 0)$, $(1, 1)$, and $(1, -1)$ (cardinality $3$), whereas $2 \sigma_0(1) \sqrt{|1 \cdot 1|} \cdot 1^{1/2} = 2$.
+- **Note**: At line 763 of the proof, the cusp $(0, 0) \in \mathcal{C}_a(\mathbb{Z})$ ($x_0 = 0$, $t_0 = 0$) is set aside before assuming $x_0 \ne 0$, and Eq. `(2.15)` (`lines 787–790`) counts only nonzero reduced numerators $r_0 \in \mathbb{Z} \setminus \{0\}$, omitting $+ 1$ for $(0, 0)$. For example, at $p = 1$, $q = 1$, and $T = 1$ ($a = 1 \in \mathbb{Q}^\times$, $\gcd(1, 1) = 1$, $T = 1 > 0$), the integral points $(x_0, y_0) \in \mathbb{Z}^2$ on $y^2 = x^3$ with $|x_0| \le 1$ are $(0, 0)$, $(1, 1)$, and $(1, -1)$ (cardinality $3$), whereas $2 \sigma_0(1) \sqrt{|1 \cdot 1|} \cdot 1^{1/2} = 2$.
 - **Counterexample and repair in Lean**:
   - `Papers.arxiv_2411_13526.cuspidalCubicInt_one_le_one`, `Papers.arxiv_2411_13526.ncard_cuspidalCubicInt_one_le_one`, and `Papers.arxiv_2411_13526.not_ncard_cuspidalCubicInt_le_two_mul_sigma_zero` ([`Papers/arxiv_2411_13526/FixedJDistribution.lean`](Papers/arxiv_2411_13526/FixedJDistribution.lean)) refute the unshifted inequality `(2.10)` at $p = q = 1, T = 1$.
-  - `Papers.arxiv_2411_13526.ncard_cuspidalCubicInt_ne_zero_le` proves the exact unshifted bound $2 \sigma_0(|q|) \sqrt{|p q|}\, T^{1/2}$ on nonzero integral points ($x_0 \ne 0$), `Papers.arxiv_2411_13526.ncard_cuspidalCubicInt_le` proves the sharp bound $1 + 2 \sigma_0(|q|) \sqrt{|p q|}\, T^{1/2}$ on all integral points for all $T \ge 0$, and `Papers.arxiv_2411_13526.isBigO_cuspidalCubicInt_ncard` proves Lemma 2.3's asymptotic bound `(2.11)` (`\label{eq:bound_lemma_1}`, $O(T^{1/2})$ as $T \to \infty$) unamended.
+  - `Papers.arxiv_2411_13526.ncard_cuspidalCubicInt_ne_zero_le` proves the exact unshifted bound $2 \sigma_0(|q|) \sqrt{|p q|}\, T^{1/2}$ on nonzero integral points ($x_0 \ne 0$), `Papers.arxiv_2411_13526.ncard_cuspidalCubicInt_le` proves the sharp bound $1 + 2 \sigma_0(|q|) \sqrt{|p q|}\, T^{1/2}$ on all integral points for all $T \ge 0$, and `Papers.arxiv_2411_13526.isBigO_cuspidalCubicInt_ncard` proves Lemma 2.3's asymptotic bound Eq. `(2.11)` ($O(T^{1/2})$ as $T \to \infty$) unamended.
 
 ---
 
 ### 2. Exponent $2^{1/2}$ vs. $2^{1/3}$ in Display Equation `(2.24)` of the Proof of Theorem 2.4
 
-- **Compiled location**: Section 2.1, proof of Theorem 2.4 (`\label{theo:size_of_cm_elliptic_curves_j_inv}`), display equation `(2.24)` (`Densities.tex`, lines 880–882).
+- **Compiled location**: Section 2.1, proof of Theorem 2.4, display Eq. `(2.24)` (`Densities.tex`, lines 880–882).
 - **Statement in source**: In the $j = 1728$ case, line 881 writes
   $$\#\mathcal{E}_{1728}(X) = \frac{2}{2^{2/3}\zeta(4)} X^{1/3} + O(X^{1/12}) = \frac{2^{1/2}}{\zeta(4)} X^{1/3} + O(X^{1/12}).$$
-- **Note**: Because $\frac{2}{2^{2/3}} = 2^{1 - 2/3} = 2^{1/3} \ne 2^{1/2}$, the second equality in line 881 records exponent $1/2$ in place of $1/3$, which changes the $X^{1/3}$ main term by $\frac{2^{1/3} - 2^{1/2}}{\zeta(4)} X^{1/3} \notin O(X^{1/12})$. Both Theorem 1.6 (`\label{thm:asymptotic-for-curves-with-given-j}`, line 470) and Theorem 2.4 (`\label{eq:E-0-1728-asymptotics}`, line 840, and line 903) state the true leading coefficient $\frac{2^{1/3}}{\zeta(4)}$.
+- **Note**: Because $\frac{2}{2^{2/3}} = 2^{1 - 2/3} = 2^{1/3} \ne 2^{1/2}$, the second equality in line 881 records exponent $1/2$ in place of $1/3$, which changes the $X^{1/3}$ main term by $\frac{2^{1/3} - 2^{1/2}}{\zeta(4)} X^{1/3} \notin O(X^{1/12})$. Both Theorem 1.6 (line 470) and Theorem 2.4 (Eq. `(2.18)`, line 840, and line 903) state the true leading coefficient $\frac{2^{1/3}}{\zeta(4)}$.
 - **Counterexample and repair in Lean**:
   - `Papers.arxiv_2411_13526.two_div_two_rpow_two_thirds` and `Papers.arxiv_2411_13526.not_isBigO_minimalShortCurvesOfJLe_1728_ncard_sub_sqrt_two` ([`Papers/arxiv_2411_13526/FixedJDistribution.lean`](Papers/arxiv_2411_13526/FixedJDistribution.lean)) prove directly on `minimalShortCurvesOfJLe 1728` that $\#\mathcal{E}_{1728}(X) - \frac{2^{1/2}}{\zeta(4)} X^{1/3}$ is not $O(X^{1/12})$ as $X \to \infty$.
   - `Papers.arxiv_2411_13526.isBigO_minimalShortCurvesOfJLe_1728_ncard_sub` proves the Theorem 1.6 / Theorem 2.4 asymptotic formula $\#\mathcal{E}_{1728}(X) = \frac{2^{1/3}}{\zeta(4)} X^{1/3} + O(X^{1/12})$ unamended.
 
 ---
 
-### 3. Factor of $4$ in the Cuspidal-Cubic Coefficient `(2.25)` of the Proof of Theorem 2.4 (`\label{eq:cuspidal-cubic}`)
+### 3. Factor of $4$ in the Cuspidal-Cubic Coefficient `(2.25)` of the Proof of Theorem 2.4
 
-- **Compiled location**: Section 2.1, proof of Theorem 2.4 (`\label{theo:size_of_cm_elliptic_curves_j_inv}`), line 886 and equation `(2.25)` (`\label{eq:cuspidal-cubic}`, `Densities.tex`, lines 886–893).
+- **Compiled location**: Section 2.1, proof of Theorem 2.4, line 886 and Eq. `(2.25)` (`Densities.tex`, lines 886–893).
 - **Statement in source**: For $j \in \mathbb{Q} \setminus \{0, 1728\}$ and $E_{A, B} \in \mathcal{E}$, lines 886–892 rewrite $1728 \frac{4 A^3}{4 A^3 + 27 B^2} = j$ as $B^2 = \frac{1728 - 4 j}{27 j} A^3$, i.e., $(A, B)$ lying on the cuspidal cubic $y^2 = \frac{1728 - 4 j}{27 j} x^3$.
 - **Note**: Rearranging $6912 A^3 = j(4 A^3 + 27 B^2)$ yields $27 j B^2 = (6912 - 4 j) A^3 = 4(1728 - j) A^3$, so
   $$B^2 = \frac{4(1728 - j)}{27 j} A^3 = \frac{6912 - 4 j}{27 j} A^3$$
@@ -54,17 +56,17 @@ All declarations in `Papers.arxiv_2411_13526` are verified with zero `sorry`s an
 
 ## Source & Attribution
 
-- **Title**: *The density and distribution of CM elliptic curves over Q*
+- **Title**: *The density and distribution of CM elliptic curves over $\mathbb{Q}$*
 - **Author(s)**: Adrian Barquero-Sanchez, Jimmy Calvo-Monge
-- **Copyright**: Copyright © 2025 Adrian Barquero-Sanchez, Jimmy Calvo-Monge (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.13526 (`arXiv:2411.13526`); DOI: https://doi.org/10.1016/j.jmaa.2024.129192; Journal of Mathematical Analysis and Applications (Rank #118)
+- **Copyright**: Copyright © 2024 Adrian Barquero-Sanchez, Jimmy Calvo-Monge (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2411.13526v1 (`arXiv:2411.13526v1`, submitted 2024-11-20); published in *Journal of Mathematical Analysis and Applications* (2025), DOI: https://doi.org/10.1016/j.jmaa.2024.129192
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, intermediate lemmas, propositions, corollaries, main theorems, and enumeration algorithms of `Densities.tex` (`arXiv:2411.13526`) are formalized inside `namespace Papers.arxiv_2411_13526` — covering the minimal-pair model family $\mathcal{E}$, Table 3's thirteen CM short Weierstrass representatives and exact singular moduli, the thirteen-stratum decomposition and zero-density asymptotics of $\mathcal{E}^{\mathrm{cm}}$ (Theorems 1.1/2.5, 1.3, 1.5/2.6), Brumer's $O(X^{7/12})$ elliptic curve count (Theorems 1.2 & 2.1), Gegenbauer's $k$-free integer asymptotic (Proposition 2.2), the cuspidal-cubic secant parametrization and integral-point bounds (Figure 1 & Lemma 2.3), fixed-$j$ asymptotics $\#\mathcal{E}_j(X) = O(X^{1/m(j)})$, $\#\mathcal{E}_0(X)$, and $\#\mathcal{E}_{1728}(X)$ (Theorems 1.6 & 2.4), Silverman's twist classifications and height scaling (Proposition 3.1, Corollary 3.2, Lemmas 3.3 & 3.4), the twist-family asymptotics and $100\%$ concentration at $j = 0$ in $\mathcal{ET}^{\mathrm{cm}}$ (Theorems 4.4 & 4.7), and Section 5's computable enumeration functions and Algorithms 1 & 2.
+All definitions, intermediate lemmas, propositions, corollaries, main theorems, and enumeration algorithms of `Densities.tex` (`arXiv:2411.13526v1`) are formalized inside `namespace Papers.arxiv_2411_13526` — covering the minimal-pair model family $\mathcal{E}$, Table 3's thirteen CM short Weierstrass representatives and exact singular moduli, the thirteen-stratum decomposition and zero-density asymptotics of $\mathcal{E}^{\mathrm{cm}}$ (Theorems 1.1/2.5, 1.3, 1.5/2.6), Brumer's $O(X^{7/12})$ elliptic curve count (Theorems 1.2 & 2.1), Gegenbauer's $k$-free integer asymptotic (Proposition 2.2), the cuspidal-cubic secant parametrization and integral-point bounds (Figure 1 & Lemma 2.3), fixed-$j$ asymptotics $\#\mathcal{E}_j(X) = O(X^{1/m(j)})$, $\#\mathcal{E}_0(X)$, and $\#\mathcal{E}_{1728}(X)$ (Theorems 1.6 & 2.4), Silverman's twist classifications and height scaling (Proposition 3.1, Corollary 3.2, Lemmas 3.3 & 3.4), the twist-family asymptotics and $100\%$ concentration at $j = 0$ in $\mathcal{ET}^{\mathrm{cm}}$ (Theorems 4.4 & 4.7), and Section 5's computable enumeration functions and Algorithms 1 & 2.
 
 Numerical `SageMath` benchmark rows at large height cutoffs up to $X = 10^{12}$ in Tables 1, 2, 4, 5, and 6 are represented by formalizing the exact Section 5 enumeration functions (`getDistributionFamilyE`, `getDistributionFamilyET`) and proving their equality with `#\mathcal{E}_j(X_{\max})` and `#\mathcal{ET}_j(X_{\max})` for every $X_{\max} \in \mathbb{N}$, alongside certified base-cutoff evaluations ($X = 10$ in Table 1 / Algorithm 1 and $X = 27$ in Algorithm 2) and all thirteen rows of Table 3. Three local intermediate-step discrepancies in Section 2.1 are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdoulaye Ndiaye, "Parallel Execution Fee
-   Mechanisms", arXiv:2410.09555 (v1), https://arxiv.org/abs/2410.09555. Original paper
+   Mechanisms", arXiv:2410.09555 (v2), https://arxiv.org/abs/2410.09555. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.Data.Fintype.BigOperators
 
 Formalization of the $N$-queue capacity-constrained parallel execution blockchain market model
 (Section 3) and the revenue and social welfare maximization objectives and equilibrium concepts
-(Section 4) from Abdoulaye Ndiaye, *Parallel Execution Fee Mechanisms* (`arXiv:2410.09555v1`),
+(Section 4) from Abdoulaye Ndiaye, *Parallel Execution Fee Mechanisms* (`arXiv:2410.09555v2`),
 under standard Lean axioms.
 -/
 

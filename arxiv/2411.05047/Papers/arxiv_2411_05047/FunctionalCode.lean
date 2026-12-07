@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Mahesh Krishna, "Functional
-   Delsarte-Goethals-Seidel-Kabatianskii-Levenshtein-Pfender Bound", arXiv:2411.05047 (v1),
-   https://arxiv.org/abs/2411.05047v1. Original paper copyright (c) 2025 the author(s), licensed
+   Delsarte-Goethals-Seidel-Kabatianskii-Levenshtein-Pfender Bound", arXiv:2411.05047 (v2),
+   https://arxiv.org/abs/2411.05047v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ kissing number problem (`θ = π / 3`), the motivating examples in finite-dimens
 Hilbert spaces (Auerbach systems, equiangular lines, orthonormal bases, unit-vector frames, and
 bi-normalized Banach frames), and the Riesz representation equivalence identifying functional codes
 in real Hilbert spaces and Euclidean spaces `ℝ^d` with spherical codes, from K. Mahesh Krishna,
-*Functional Delsarte-Goethals-Seidel-Kabatianskii-Levenshtein-Pfender Bound* (`arXiv:2411.05047v1`).
+*Functional Delsarte-Goethals-Seidel-Kabatianskii-Levenshtein-Pfender Bound* (`arXiv:2411.05047v2`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ in real Hilbert spaces and Euclidean spaces `ℝ^d` with spherical codes, from K
 
 ## Source correspondence
 
-Read against `CODES.tex` (`arXiv:2411.05047v1`), Section 2:
+Read against `CODES.tex` (`arXiv:2411.05047v2`), Section 2:
 * Definition 2.2: `IsFunctionalCode`, `AdmitsFunctionalCode`, `functionalCodeMax`,
   `functionalKissingNumber`, and `IsFunctionalCode.isMetricCode`.
 * Auerbach-system example (Example 2.3): `isFunctionalCode_of_isAuerbachSystem`,
@@ -80,7 +80,7 @@ Read against `CODES.tex` (`arXiv:2411.05047v1`), Section 2:
 ## Formalization Notes
 
 Two subtle hypothesis omissions appear in the examples of Section 2 of `CODES.tex`
-(`arXiv:2411.05047v1`):
+(`arXiv:2411.05047v2`):
 1. In the Auerbach-system example immediately following Definition 2.2 (Example 2.3), the source
    asserts that an Auerbach system `({f_j}_{j=1}^d, {\tau_j}_{j=1}^d)` forms a
    `(d, θ)`-functional code "for any `θ`". Because off-diagonal pairings vanish

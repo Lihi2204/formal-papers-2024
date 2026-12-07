@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonardo Pacheco, "Collapsing Constructive
-   and Intuitionistic Modal Logics", arXiv:2408.16428 (v1), https://arxiv.org/abs/2408.16428v1.
+   and Intuitionistic Modal Logics", arXiv:2408.16428 (v2), https://arxiv.org/abs/2408.16428v2.
    Original paper copyright (c) 2024 Leonardo Pacheco, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -25,7 +25,7 @@ Bidirectional soundness-completeness equivalences for `CK`, `IK`, and `IKB`, can
 completeness for `CKB`, proof of the coincidence `CKB = IKB`, collapse of logic extensions
 (`CDB = IDB`, `CTB = ITB`, `CKB5 = IKB5`, `CS5 = IS5`), strict inclusions, and `Fin 2` frame
 validation witnesses from Leonardo Pacheco, *Collapsing Constructive and Intuitionistic Modal
-Logics* (`arXiv:2408.16428v1`, `collapsing-c-and-i.tex`),
+Logics* (`arXiv:2408.16428v2`, `collapsing-c-and-i.tex`),
 universe-polymorphically over `P : Type u`.
 
 ## Main declarations

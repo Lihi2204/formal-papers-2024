@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dagur Asgeirsson, "A formal
-   characterization of discrete condensed objects", arXiv:2410.17847 (v1),
+   characterization of discrete condensed objects", arXiv:2410.17847 (v3),
    https://arxiv.org/abs/2410.17847. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2410_17847.LocallyConstant
 # Colimit Characterization of Discrete Condensed Sets and Light Condensed Sets
 
 This module formalizes Section 5 (`5-colimit.tex`) of Dagur Asgeirsson, *"A formal
-characterization of discrete condensed objects"* (`arXiv:2410.17847v1`), proving that a
+characterization of discrete condensed objects"* (`arXiv:2410.17847v3`), proving that a
 condensed set or light condensed set is discrete if and only if its underlying presheaf takes
 profinite (resp. sequential light profinite) limits of finite discrete sets to colimits.
 

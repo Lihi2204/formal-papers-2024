@@ -72,8 +72,8 @@ Mináč–Nguyen–Tân (`arXiv:2409.01922`):
 `perfect_unitary_cayley.tex` (`arXiv:2409.01922`, Section 3):
 * Proposition 3.2: `unitaryCayleyGraphDiagonalEmbedding`,
   `eq_two_or_card_eq_two_of_isPerfect_unitaryCayleyGraph_matrix`.
-* `\label{lem:bipartite}` (Lemma 3.3): `isBipartite_mulCayley_iff_exists_index_two_of_symmetric`.
-* `\label{lem:sum_of_two}` (Lemma 3.4): `exists_isUnit_add_eq_matrix`.
+* Lemma 3.3: `isBipartite_mulCayley_iff_exists_index_two_of_symmetric`.
+* Lemma 3.4: `exists_isUnit_add_eq_matrix`.
 * Proposition 3.5: `not_isBipartite_unitaryCayleyGraph_matrix`.
 * Proposition 3.6: `hasInducedCycle_five_unitaryCayleyGraph_matrix_two_of_ringChar_ne_two`,
   `not_isPerfect_unitaryCayleyGraph_matrix_two_of_ringChar_ne_two`.
@@ -176,7 +176,7 @@ end DiagonalEmbedding
 
 section NotBipartite
 
-/-- **Lemma 3.3 (`\label{lem:bipartite}`)**: let `G` be a nontrivial group and `S` a
+/-- **Lemma 3.3**: let `G` be a nontrivial group and `S` a
 symmetric subset of `G` with `1 ∉ S` such that `SimpleGraph.mulCayley S` is connected. Then
 `SimpleGraph.mulCayley S` is bipartite if and only if there exists an index-`2` subgroup `H` of `G`
 disjoint from `S`. -/
@@ -187,7 +187,7 @@ theorem isBipartite_mulCayley_iff_exists_index_two_of_symmetric
       ∃ H : Subgroup G, H.index = 2 ∧ Disjoint (H : Set G) S :=
   SimpleGraph.isBipartite_mulCayley_iff_exists_index_two_of_notMem hconn h1
 
-/-- **Lemma 3.4 (`\label{lem:sum_of_two}`)**: over any field `F`, if `2 ≤ d`, then every matrix in
+/-- **Lemma 3.4**: over any field `F`, if `2 ≤ d`, then every matrix in
 `Matrix (Fin d) (Fin d) F` can be written as a sum of two invertible matrices. -/
 theorem exists_isUnit_add_eq_matrix {d : ℕ} (hd : 2 ≤ d) {F : Type*} [Field F]
     (M : Matrix (Fin d) (Fin d) F) :

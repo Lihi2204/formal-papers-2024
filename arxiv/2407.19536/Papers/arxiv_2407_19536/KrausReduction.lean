@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. L. Salcedo, "Reduction of unitary
-   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v1),
-   https://arxiv.org/abs/2407.19536v1, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
+   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v2),
+   https://arxiv.org/abs/2407.19536v2, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,7 +49,7 @@ This module formalizes Section 2.4 (`Relation to Kraus operators`, lines 1332-15
 * `paper.v2.tex` Section 2.4 (`Relation to Kraus operators`, lines 1332-1507): `(2.52)` (`eq:1.53`),
   `(2.55)` (`eq:1.55`), Proposition 6 (`pr:10`, `(2.56)` / `eq:1.56`, `(2.57)`-`(2.59)` at lines
   1402-1426), channel `(2.60)` (`eq:2.59`) and POVM `(2.61)` (lines 1441-1447), and Proposition 7
-  (`pr:11`, `(2.62)`-`(2.64)` at lines 1467-1487), `arXiv:2407.19536v1`.
+  (`pr:11`, `(2.62)`-`(2.64)` at lines 1467-1487), `arXiv:2407.19536v2`.
 
 ## Formalization Notes
 

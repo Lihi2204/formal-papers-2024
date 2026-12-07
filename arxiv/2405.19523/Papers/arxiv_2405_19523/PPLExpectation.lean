@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Jansson, Ottmar Cronie, "Comparison
    of Point Process Learning and its special case Takacs-Fiksel estimation", arXiv:2405.19523
-   (v1), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.MeasurableSpace.CountablyGenerated
 # Point Process Learning: Expectation Theory, Sharp Characterization, and Weight Bounds
 
 This module formalizes Section 2.4.3 and Theorem 1 (`\label{thm:ExpectationPredErrs}`) of
-Jansson and Cronie (`arXiv:2405.19523v1`), including the marked Georgii–Nguyen–Zessin relation
+Jansson and Cronie (`arXiv:2405.19523v3`), including the marked Georgii–Nguyen–Zessin relation
 `IsMarkedPapangelouGNZ`, the pull-out compensator identity for marked and independent-thinning PPL
 weights, the expectation formula for prediction errors, the sharp iff characterization of zero-mean
 prediction errors via a countable generating $\pi$-system on `PointConfig S`, and the attractive,
@@ -58,7 +58,7 @@ repulsive, Poisson, and locally stable PPL-weight bounds.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2405.19523v1`), Section 2.4.3 (`\label{s:PPL}`),
+- `main.tex` (`arXiv:2405.19523v3`), Section 2.4.3 (`\label{s:PPL}`),
   Theorem 1 (`\label{thm:ExpectationPredErrs}`, `\label{e:ExpectationInnovation}`,
   `\label{eq:theta0}`, `\label{eq:xi_Vlambda}`, `\label{e:PPLweights}`,
   `\label{e:PPLweightsIndThin}`).

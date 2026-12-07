@@ -21,7 +21,7 @@ import PaperLib.Combinatorics.Matroid.UniformTutte
 /-!
 # Section 5.2 Concrete Examples: Cycles, Alternating Digraphs, and Spanning Trees
 
-This module formalizes the concrete examples of Section 5.2 (*Flowing colourings*) of Luigi
+This module formalizes the concrete examples of Section 5.2 (*Digraph colourings*) of Luigi
 Caputi, Carlo Collari, and Sabino Di Trani, *Multipath matroids, digraph colourings, and the
 Tutte polynomial* (`arXiv:2409.14528v1`, *Discrete Mathematics*, 2026):
 
@@ -39,7 +39,7 @@ Tutte polynomial* (`arXiv:2409.14528v1`, *Discrete Mathematics*, 2026):
   `figSpanningTreeB`) have ranks `3` and `2` and `k (k - 1)^3` and `k (k - 1)^2` flowing
   `k`-colourings respectively (`figSpanningTreeA_spec`, `figSpanningTreeB_spec`).
 
-All declarations live strictly inside `namespace Papers.«arxiv-2409.14528»`.
+All declarations live strictly inside `namespace Papers.arxiv_2409_14528`.
 -/
 
 public section
@@ -464,7 +464,7 @@ theorem alternatingGraph_undirected_colorings_literal_counterexample :
   rw [alternatingGraph_undirected_colorings]
   norm_num
 
-/-! ### 4. Figure `fig:excolorazioni` and Spanning-Tree Example (`fig:spanning tree`) -/
+/-! ### 4. Figure `fig:excolorazioni` and `fig:spanningtreeA` / `fig:spanningtreeB` -/
 
 /-- The 5-vertex, 5-edge digraph of Figure `fig:excolorazioni` (`a1 = 0, a2 = 1, b1 = 2, b2 = 3,
 c2 = 4`; edges `0 : 0 → 1`, `1 : 2 → 3`, `2 : 3 → 4`, `3 : 2 → 0`, `4 : 1 → 4`). -/

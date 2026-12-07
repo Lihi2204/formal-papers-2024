@@ -70,33 +70,38 @@ estimation of ordinary differential equations (`arXiv:2407.14993v1`):
   `reduction_deterministic_dist_const_eq_one`,
   `not_deterministic_general_eq_one_gaussian`.
 - `liftMonotoneLoss`, `liftMonotoneLoss_sq`,
+  `outerLintegral`, `outerLintegral_eq_lintegral`,
+  `mul_meas_ge_le_outerLintegral`,
   `reduction_to_expectation`, `reduction_to_expectation_sq`,
   `reduction_to_expectation_dist`,
   `reduction_to_expectation_dist_sq`,
+  `reduction_to_expectation_outer`,
+  `reduction_to_expectation_sq_outer`,
   `exists_varshamovGilbert_hypercube`.
 
 ## Source correspondence
 
 From `sec_model.tex` and `sec_app_master.tex` (`arXiv:2407.14993v1`):
-- `\label{sec:model}`, `\label{sec:modelDef}` (Notation 2.1(v), Assumption `\assuRef{Noise}`):
+- Section 2, Section 2.2 (Notation 2.1(v), Assumption 2.2 `Noise`):
   `shiftMeasure`, `shiftMeasure_apply`, `HasNoiseKLBound`, `obsLaw`, `klDiv_obsLaw_le`.
-- `\label{rem:noise}` (Remark 2.3(i)): `centered_multivariateGaussian_zero`,
+- Remark 2.3(i) (`sec_model.tex`): `centered_multivariateGaussian_zero`,
   `hasNoiseKLBound_multivariateGaussian`, `hasNoiseKLBound_multivariateGaussian_one`.
 - Section 2.3 (`sec_model.tex`, lines 98–128): `pointwiseLoss`, `supLoss`, `euclideanLpLoss`.
-- `\label{sec:app:lower}`, `\label{thm:lower:reduction:two}`:
+- Appendix B.1, Lemma B.1 (`sec_app_master.tex`, lines 19–36):
   `reduction_two_hypotheses_estim`, `reduction_two_hypotheses`,
   `reduction_two_hypotheses_dist_estim`, `reduction_two_hypotheses_dist`.
-- `\label{thm:lower:reduction:many}`: `reduction_many_hypotheses_estim`,
+- Lemma B.2 (`sec_app_master.tex`, lines 38–60): `reduction_many_hypotheses_estim`,
   `reduction_many_hypotheses`, `reduction_many_hypotheses_dist_estim`,
   `reduction_many_hypotheses_dist`.
-- `\label{thm:lower:deterministic:general}`: `reduction_deterministic_estim`,
+- Lemma B.3 (`sec_app_master.tex`, lines 64–93): `reduction_deterministic_estim`,
   `reduction_deterministic`, `reduction_deterministic_const_eq_one`,
   `reduction_deterministic_dist_estim`, `reduction_deterministic_dist`,
   `reduction_deterministic_dist_const_eq_one`, `not_deterministic_general_eq_one_gaussian`.
-- `\label{thm:lower:reduction:expectation}`: `liftMonotoneLoss`, `reduction_to_expectation`,
-  `reduction_to_expectation_sq`, `reduction_to_expectation_dist`,
-  `reduction_to_expectation_dist_sq`.
-- `\label{thm:lower:master}` (`\label{thm:lower:master:lp}`, `sec_app_master.tex`, lines 380–387):
+- Theorem B.4 (`sec_app_master.tex`, lines 97–125): `liftMonotoneLoss`, `outerLintegral`,
+  `reduction_to_expectation`, `reduction_to_expectation_sq`, `reduction_to_expectation_dist`,
+  `reduction_to_expectation_dist_sq`, `reduction_to_expectation_outer`,
+  `reduction_to_expectation_sq_outer`.
+- Theorem B.6(iii) (`sec_app_master.tex`, lines 380–387):
   `exists_varshamovGilbert_hypercube`.
 
 ## Formalization Notes
@@ -1055,6 +1060,126 @@ theorem reduction_to_expectation_dist_sq [PseudoMetricSpace E]
   have hmono : MonotoneOn (fun u : ℝ ↦ u ^ 2) (Ici 0) :=
     fun u hu _ _ huv ↦ pow_le_pow_left₀ hu huv 2
   exact reduction_to_expectation_dist hP T hs hp hmono (by norm_num) hEstim hmeas hprob
+
+/-- Outer Lebesgue integral
+`outerLintegral μ f = ⨅ (g : α → ℝ≥0∞) (_ : Measurable g) (_ : f ≤ g), ∫⁻ y, g y ∂μ`,
+extending `∫⁻` to arbitrary (possibly non-measurable) functions while preserving Markov's inequality
+and agreeing with `∫⁻ f ∂μ` whenever `AEMeasurable f μ`. -/
+noncomputable def outerLintegral {α : Type*} [MeasurableSpace α] (μ : Measure α)
+    (f : α → ℝ≥0∞) : ℝ≥0∞ :=
+  ⨅ (g : α → ℝ≥0∞) (_ : Measurable g) (_ : f ≤ g), ∫⁻ y, g y ∂μ
+
+theorem outerLintegral_def {α : Type*} [MeasurableSpace α] (μ : Measure α) (f : α → ℝ≥0∞) :
+    outerLintegral μ f = ⨅ (g : α → ℝ≥0∞) (_ : Measurable g) (_ : f ≤ g), ∫⁻ y, g y ∂μ := by
+  rfl
+
+/-- Monotonicity of `outerLintegral` in the integrand. -/
+theorem outerLintegral_mono {α : Type*} [MeasurableSpace α] {μ : Measure α} {f₁ f₂ : α → ℝ≥0∞}
+    (hf : f₁ ≤ f₂) : outerLintegral μ f₁ ≤ outerLintegral μ f₂ :=
+  le_iInf fun g ↦ le_iInf fun hg ↦ le_iInf fun hfg ↦
+    iInf₂_le_of_le g hg (iInf_le _ (hf.trans hfg))
+
+/-- The lower Lebesgue integral `∫⁻` is always bounded above by `outerLintegral`. -/
+theorem lintegral_le_outerLintegral {α : Type*} [MeasurableSpace α] (μ : Measure α)
+    (f : α → ℝ≥0∞) : ∫⁻ y, f y ∂μ ≤ outerLintegral μ f :=
+  le_iInf fun _ ↦ le_iInf fun _ ↦ le_iInf fun hfg ↦ lintegral_mono hfg
+
+/-- For a measurable function `f`, `outerLintegral μ f ≤ ∫⁻ y, f y ∂μ`. -/
+theorem outerLintegral_le_lintegral_of_measurable {α : Type*} [MeasurableSpace α] (μ : Measure α)
+    {f : α → ℝ≥0∞} (hf : Measurable f) : outerLintegral μ f ≤ ∫⁻ y, f y ∂μ :=
+  iInf₂_le_of_le f hf (iInf_le _ le_rfl)
+
+/-- Whenever `AEMeasurable f μ`, `outerLintegral μ f` agrees identically with `∫⁻ y, f y ∂μ`. -/
+theorem outerLintegral_eq_lintegral {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    {f : α → ℝ≥0∞} (hf : AEMeasurable f μ) : outerLintegral μ f = ∫⁻ y, f y ∂μ := by
+  refine le_antisymm ?_ (lintegral_le_outerLintegral μ f)
+  classical
+  let g₀ : α → ℝ≥0∞ := hf.mk f
+  let N : Set α := toMeasurable μ {y | f y ≠ g₀ y}
+  have hN_meas : MeasurableSet N := measurableSet_toMeasurable μ _
+  have hN_zero : μ N = 0 := by
+    rw [measure_toMeasurable]; exact ae_iff.mp hf.ae_eq_mk
+  let g : α → ℝ≥0∞ := fun y ↦ if y ∈ N then ⊤ else g₀ y
+  have hg_meas : Measurable g := Measurable.ite hN_meas measurable_const hf.measurable_mk
+  have hfg : f ≤ g := fun y ↦ by
+    dsimp [g]; split_ifs with hy
+    · exact le_top
+    · have hne : f y = g₀ y := by_contra fun h ↦ hy (subset_toMeasurable μ _ h)
+      exact hne.le
+  refine (iInf₂_le_of_le g hg_meas (iInf_le _ hfg)).trans_eq ?_
+  have hge : g =ᵐ[μ] f := by
+    have hN_ae : ∀ᵐ y ∂μ, y ∉ N := by
+      rw [ae_iff]; simp only [not_not, Set.ofPred_mem_eq]; exact hN_zero
+    filter_upwards [hN_ae, hf.ae_eq_mk] with y hy hyeq
+    dsimp [g, g₀]; split_ifs
+    exact hyeq.symm
+  exact lintegral_congr_ae hge
+
+/-- Markov's inequality for `outerLintegral` without any measurability hypothesis on `f`. -/
+theorem mul_meas_ge_le_outerLintegral {α : Type*} [MeasurableSpace α] (μ : Measure α)
+    (f : α → ℝ≥0∞) (c : ℝ≥0∞) : c * μ {y | c ≤ f y} ≤ outerLintegral μ f :=
+  le_iInf fun g ↦ le_iInf fun hg ↦ le_iInf fun hfg ↦
+    (mul_le_mul_right (measure_mono (s := {y | c ≤ f y}) (t := {y | c ≤ g y})
+      fun y hy ↦ le_trans hy (hfg y)) c).trans (mul_meas_ge_le_lintegral₀ hg.aemeasurable c)
+
+/-- Unrestricted Markov reduction from a minimax tail-probability lower bound `p` at threshold
+`ENNReal.ofReal s` (`0 ≤ s`, `0 ≤ p`) over all estimators `θhat : Y → E` to a minimax
+outer-expectation lower bound `ENNReal.ofReal (p * ν s)`. -/
+theorem reduction_to_expectation_outer {ρ : E → E → ℝ≥0∞}
+    {Θ : Set β} {P : β → Measure Y} (hP : ∀ θ ∈ Θ, IsProbabilityMeasure (P θ)) (T : β → E)
+    {s p : ℝ} (hs : 0 ≤ s) (hp : 0 ≤ p) {ν : ℝ → ℝ} (hν : MonotoneOn ν (Ici 0)) (hν0 : 0 ≤ ν 0)
+    (hprob : p ≤ ⨅ θhat : Y → E, ⨆ θ : Θ,
+      (P θ.1).real {y | ENNReal.ofReal s ≤ ρ (θhat y) (T θ.1)}) :
+    ENNReal.ofReal (p * ν s) ≤
+      ⨅ θhat : Y → E, ⨆ θ : Θ,
+        outerLintegral (P θ.1) (fun y ↦ liftMonotoneLoss ν (ρ (θhat y) (T θ.1))) := by
+  have hνs : 0 ≤ ν s := hν0.trans (hν (le_refl 0) hs hs)
+  refine le_iInf fun θhat ↦ ?_
+  set M : ℝ≥0∞ :=
+    ⨆ θ : Θ, outerLintegral (P θ.1) (fun y ↦ liftMonotoneLoss ν (ρ (θhat y) (T θ.1)))
+  have hpt : ∀ θ : Θ,
+      ENNReal.ofReal ((P θ.1).real {y | ENNReal.ofReal s ≤ ρ (θhat y) (T θ.1)} * ν s) ≤ M := by
+    intro θ; have := hP θ.1 θ.2
+    set g : Y → ℝ≥0∞ := fun y ↦ ρ (θhat y) (T θ.1)
+    have hsub : {y | ENNReal.ofReal s ≤ g y} ⊆
+        {y | ENNReal.ofReal (ν s) ≤ liftMonotoneLoss ν (g y)} :=
+      fun y hy ↦ by rw [← liftMonotoneLoss_ofReal hs]; exact monotone_liftMonotoneLoss hν hy
+    calc ENNReal.ofReal ((P θ.1).real {y | ENNReal.ofReal s ≤ g y} * ν s)
+        = ENNReal.ofReal (ν s) * (P θ.1) {y | ENNReal.ofReal s ≤ g y} := by
+          rw [mul_comm, ENNReal.ofReal_mul hνs, ofReal_measureReal (measure_ne_top (P θ.1) _)]
+      _ ≤ ENNReal.ofReal (ν s) * (P θ.1) {y | ENNReal.ofReal (ν s) ≤ liftMonotoneLoss ν (g y)} :=
+          mul_le_mul_right (measure_mono hsub) _
+      _ ≤ outerLintegral (P θ.1) (fun y ↦ liftMonotoneLoss ν (g y)) :=
+          mul_meas_ge_le_outerLintegral (P θ.1) _ _
+      _ ≤ M :=
+          le_iSup (fun θ' : Θ ↦
+            outerLintegral (P θ'.1) (fun y ↦ liftMonotoneLoss ν (ρ (θhat y) (T θ'.1)))) θ
+  rcases eq_or_lt_of_le hp with rfl | hp_pos; · simp
+  rcases eq_or_lt_of_le hνs with hνs0 | hνs_pos; · simp [← hνs0]
+  by_cases hM : M = ⊤; · rw [hM]; exact le_top
+  let ev : (Y → E) → β → Set Y := fun f θ ↦ {y | ENNReal.ofReal s ≤ ρ (f y) (T θ)}
+  have hb : BddBelow (range fun f : Y → E ↦ ⨆ θ : Θ, (P θ.1).real (ev f θ.1)) :=
+    ⟨0, by rintro _ ⟨_, rfl⟩; exact Real.iSup_nonneg fun _ ↦ measureReal_nonneg⟩
+  have hp_θhat : p ≤ ⨆ θ : Θ, (P θ.1).real (ev θhat θ.1) := hprob.trans (ciInf_le hb θhat)
+  have hΘ_ne : Nonempty Θ := by
+    by_contra hΘ; have : IsEmpty Θ := not_nonempty_iff.mp hΘ
+    rw [Real.iSup_of_isEmpty] at hp_θhat; linarith
+  have hsup_le : (⨆ θ : Θ, (P θ.1).real (ev θhat θ.1)) ≤ M.toReal / ν s :=
+    ciSup_le fun θ ↦ (le_div_iff₀ hνs_pos).mpr ((ENNReal.ofReal_le_iff_le_toReal hM).mp (hpt θ))
+  exact (ENNReal.ofReal_le_iff_le_toReal hM).mpr ((le_div_iff₀ hνs_pos).mp (hp_θhat.trans hsup_le))
+
+/-- Unrestricted squared-loss specialization of `reduction_to_expectation_outer`. -/
+theorem reduction_to_expectation_sq_outer {ρ : E → E → ℝ≥0∞}
+    {Θ : Set β} {P : β → Measure Y} (hP : ∀ θ ∈ Θ, IsProbabilityMeasure (P θ)) (T : β → E)
+    {s p : ℝ} (hs : 0 ≤ s) (hp : 0 ≤ p)
+    (hprob : p ≤ ⨅ θhat : Y → E, ⨆ θ : Θ,
+      (P θ.1).real {y | ENNReal.ofReal s ≤ ρ (θhat y) (T θ.1)}) :
+    ENNReal.ofReal (p * s ^ 2) ≤
+      ⨅ θhat : Y → E, ⨆ θ : Θ, outerLintegral (P θ.1) (fun y ↦ ρ (θhat y) (T θ.1) ^ (2 : ℝ)) := by
+  have hmono : MonotoneOn (fun u : ℝ ↦ u ^ 2) (Ici 0) :=
+    fun u hu _ _ huv ↦ pow_le_pow_left₀ hu huv 2
+  simpa only [liftMonotoneLoss_sq] using
+    reduction_to_expectation_outer hP T hs hp hmono (by norm_num) hprob
 
 end ExpectationReduction
 

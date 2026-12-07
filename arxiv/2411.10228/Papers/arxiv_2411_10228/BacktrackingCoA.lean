@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siddhartha Kumar, Mohammad Hossein
    Moghaddam, Andreas Wolfgang, Tommy Svensson, "Path Assignment in Mesh Networks at the Edge of
-   Wireless Networks", arXiv:2411.10228 (v1), https://arxiv.org/abs/2411.10228v1. Original paper
+   Wireless Networks", arXiv:2411.10228 (v2), https://arxiv.org/abs/2411.10228v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2411_10228.MeshNetwork
 This module formalizes Section III-A, Section III's dependent-tree combination search, Section
 III-B's user grouping search-space reduction, and Section IV's Cost of Algorithm (CoA) objective
 from Kumar, Moghaddam, Wolfgang, and Svensson,
-*Path Assignment in Mesh Networks at the Edge of Wireless Networks* (`arXiv:2411.10228v1`):
+*Path Assignment in Mesh Networks at the Edge of Wireless Networks* (`arXiv:2411.10228v2`):
 
 - **Section III-A**: bottom-up backtracking optimal cost $\bar{C}_i$
   (`SearchTree.subtreeBacktrackCost`, `SearchTree.rootBacktrackCost`) and optimal sub-path

@@ -12,7 +12,6 @@ module
 
 public import Cslib.Probability.PMF
 public import Papers.arxiv_2402_08775.Defs
-import CslibFrontier.Probability.Minimax
 import CslibFrontier.Probability.PMF.Uniform
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.BigOperators.Fin
@@ -23,6 +22,7 @@ import Mathlib.Basic.ENNReal.BigOperators
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Logic.Embedding.Set
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Order.ConditionallyCompleteLattice.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 import Mathlib.Topology.Algebra.InfiniteSum.Order
@@ -340,29 +340,140 @@ noncomputable def bestDetDistCompetitiveRatio [DecidableEq V] {ι : Type*} [Fint
     (ν : PMF ι) (inst : ι → List (Finset V)) : ℝ :=
   sSup {c : ℝ | ∃ A : DetAlg V, c * expectedOpt ν inst ≤ expectedDetSize ν inst A}
 
-/-- Averaging form of Yao's principle using `Cslib.Probability.PMF.exists_mem_support_tsum_mul_le`:
-if every deterministic online algorithm has expected matching size at most `B` under `ν`, then
-every randomized online algorithm has expected matching size at most `B` on some instance in the
-support of `ν`. -/
+/-- Equation lemma for `expectedDetSize`. -/
+theorem expectedDetSize_eq [DecidableEq V] {ι : Type*} [Fintype ι] (ν : PMF ι)
+    (inst : ι → List (Finset V)) (A : DetAlg V) :
+    expectedDetSize ν inst A =
+      ∑ i : ι, (ν i).toReal * ((A.runMatching (inst i)).card : ℝ) := by rfl
+
+/-- Equation lemma for `expectedOpt`. -/
+theorem expectedOpt_eq {ι : Type*} [Fintype ι] (ν : PMF ι)
+    (inst : ι → List (Finset V)) :
+    expectedOpt ν inst = ∑ i : ι, (ν i).toReal * (optMatchingSize (inst i) : ℝ) := by rfl
+
+/-- `expectedOpt ν inst` is strictly positive whenever some instance in `ν.support` has
+positive offline optimum matching size. -/
+theorem expectedOpt_pos {ι : Type*} [Fintype ι] (ν : PMF ι)
+    (inst : ι → List (Finset V)) {i₀ : ι} (hi₀ : i₀ ∈ ν.support)
+    (hpos : 0 < optMatchingSize (inst i₀)) :
+    0 < expectedOpt ν inst := by
+  rw [expectedOpt_eq]
+  have hterm_nn : ∀ i ∈ (Finset.univ : Finset ι),
+      0 ≤ (ν i).toReal * (optMatchingSize (inst i) : ℝ) := fun i _ ↦
+    mul_nonneg ENNReal.toReal_nonneg (Nat.cast_nonneg _)
+  have hterm_pos : 0 < (ν i₀).toReal * (optMatchingSize (inst i₀) : ℝ) := by
+    have hν_pos : 0 < (ν i₀).toReal :=
+      ENNReal.toReal_pos ((PMF.mem_support_iff ν i₀).mp hi₀) (PMF.apply_ne_top ν i₀)
+    exact mul_pos hν_pos (Nat.cast_pos.mpr hpos)
+  exact lt_of_lt_of_le hterm_pos
+    (Finset.single_le_sum hterm_nn (Finset.mem_univ i₀))
+
+/-- Equation lemma for `bestRandCompetitiveRatio`. -/
+theorem bestRandCompetitiveRatio_eq (V : Type*) [DecidableEq V] (k : ℕ) :
+    bestRandCompetitiveRatio V k =
+      sSup {c : ℝ | ∃ μ : RandAlg V, IsRandCompetitive k μ c} := by rfl
+
+/-- Equation lemma for `bestDetDistCompetitiveRatio`. -/
+theorem bestDetDistCompetitiveRatio_eq [DecidableEq V] {ι : Type*} [Fintype ι]
+    (ν : PMF ι) (inst : ι → List (Finset V)) :
+    bestDetDistCompetitiveRatio ν inst =
+      sSup {c : ℝ | ∃ A : DetAlg V, c * expectedOpt ν inst ≤ expectedDetSize ν inst A} := by
+  rfl
+
+private lemma sum_toReal_pmf {ι : Type*} [Fintype ι] (ν : PMF ι) :
+    (∑ i : ι, (ν i).toReal) = 1 := by
+  have htsum : (∑ i : ι, ν i) = 1 := by simpa only [tsum_fintype] using ν.tsum_coe
+  rw [← ENNReal.toReal_sum fun i _ ↦ PMF.apply_ne_top ν i, htsum, ENNReal.toReal_one]
+
+private lemma integrable_expectedDetSize [DecidableEq V] {ι : Type*} [Fintype ι] (ν : PMF ι)
+    (inst : ι → List (Finset V)) (μ : RandAlg V) :
+    let _ : MeasurableSpace μ.Ω := μ.instMeas
+    MeasureTheory.Integrable (fun ω ↦ expectedDetSize ν inst (μ.alg ω)) μ.prob := by
+  let _ : MeasurableSpace μ.Ω := μ.instMeas
+  have hint : ∀ i : ι, MeasureTheory.Integrable
+      (fun ω ↦ (ν i).toReal * (((μ.alg ω).runMatching (inst i)).card : ℝ)) μ.prob :=
+    fun i ↦ (μ.integrable_card (inst i)).const_mul _
+  have hs : ∀ s : Finset ι, MeasureTheory.Integrable
+      (fun ω ↦ ∑ i ∈ s, (ν i).toReal * (((μ.alg ω).runMatching (inst i)).card : ℝ)) μ.prob := by
+    intro s
+    classical
+    induction s using Finset.induction_on with
+    | empty => simp
+    | insert a s ha ih =>
+      simp_rw [Finset.sum_insert ha]
+      exact (hint a).add ih
+  simpa only [expectedDetSize] using hs Finset.univ
+
+private lemma sum_mul_expectedMatchingSize_eq_integral [DecidableEq V] {ι : Type*} [Fintype ι]
+    (ν : PMF ι) (inst : ι → List (Finset V)) (μ : RandAlg V) :
+    let _ : MeasurableSpace μ.Ω := μ.instMeas
+    (∑ i : ι, (ν i).toReal * μ.expectedMatchingSize (inst i)) =
+      ∫ ω, expectedDetSize ν inst (μ.alg ω) ∂μ.prob := by
+  let _ : MeasurableSpace μ.Ω := μ.instMeas
+  have hint : ∀ i : ι, MeasureTheory.Integrable
+      (fun ω ↦ (ν i).toReal * (((μ.alg ω).runMatching (inst i)).card : ℝ)) μ.prob :=
+    fun i ↦ (μ.integrable_card (inst i)).const_mul _
+  have hs_int : ∀ t : Finset ι, MeasureTheory.Integrable
+      (fun ω ↦ ∑ i ∈ t, (ν i).toReal * (((μ.alg ω).runMatching (inst i)).card : ℝ)) μ.prob := by
+    intro t
+    classical
+    induction t using Finset.induction_on with
+    | empty => simp
+    | insert b t hb iht =>
+      simp_rw [Finset.sum_insert hb]
+      exact (hint b).add iht
+  have hsum_int : ∀ s : Finset ι,
+      (∑ i ∈ s, ∫ ω, (ν i).toReal * (((μ.alg ω).runMatching (inst i)).card : ℝ) ∂μ.prob) =
+        ∫ ω, (∑ i ∈ s, (ν i).toReal * (((μ.alg ω).runMatching (inst i)).card : ℝ)) ∂μ.prob := by
+    intro s
+    classical
+    induction s using Finset.induction_on with
+    | empty => simp
+    | insert a s ha ih =>
+      simp_rw [Finset.sum_insert ha]
+      rw [MeasureTheory.integral_add (hint a) (hs_int s), ih]
+  calc ∑ i : ι, (ν i).toReal * μ.expectedMatchingSize (inst i)
+      = ∑ i : ι, ∫ ω, (ν i).toReal * (((μ.alg ω).runMatching (inst i)).card : ℝ) ∂μ.prob := by
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [RandAlg.expectedMatchingSize_eq_integral, ← MeasureTheory.integral_const_mul]
+    _ = ∫ ω, expectedDetSize ν inst (μ.alg ω) ∂μ.prob := by
+        simpa only [expectedDetSize] using hsum_int Finset.univ
+
+/-- Averaging form of Yao's principle: if every deterministic online algorithm has expected matching
+size at most `B` under `ν`, then every randomized online algorithm has expected matching size at
+most `B` on some instance in the support of `ν`. -/
 theorem exists_expectedMatchingSize_le [DecidableEq V] {ι : Type*} [Fintype ι] (ν : PMF ι)
-    (inst : ι → List (Finset V)) {B : ℝ} (hB : 0 ≤ B)
+    (inst : ι → List (Finset V)) {B : ℝ} (_hB : 0 ≤ B)
     (h : ∀ A : DetAlg V, expectedDetSize ν inst A ≤ B) (μ : RandAlg V) :
     ∃ i ∈ ν.support, μ.expectedMatchingSize (inst i) ≤ B := by
-  obtain ⟨i, hi, hle⟩ := Cslib.Probability.PMF.exists_mem_support_tsum_mul_le ν μ
-    (fun i A ↦ ((A.runMatching (inst i)).card : ℝ≥0∞)) (ε := ENNReal.ofReal B) fun A _ ↦ by
-      have hA := h A
-      rw [tsum_fintype]
-      have hsum_ne_top :
-          (∑ i : ι, ν i * ((A.runMatching (inst i)).card : ℝ≥0∞)) ≠ ∞ :=
-        ENNReal.sum_ne_top.mpr fun i _ ↦
-          ENNReal.mul_ne_top (PMF.apply_ne_top ν i) (ENNReal.natCast_ne_top _)
-      rw [← ENNReal.ofReal_toReal hsum_ne_top, ENNReal.ofReal_le_ofReal_iff hB,
-        ENNReal.toReal_sum fun i _ ↦
-          ENNReal.mul_ne_top (PMF.apply_ne_top ν i) (ENNReal.natCast_ne_top _)]
-      simpa only [expectedDetSize, ENNReal.toReal_mul, ENNReal.toReal_natCast] using hA
-  refine ⟨i, hi, ?_⟩
-  rw [RandAlg.expectedMatchingSize_eq_toReal_tsum]
-  exact ENNReal.toReal_le_of_le_ofReal hB hle
+  let _ : MeasurableSpace μ.Ω := μ.instMeas
+  have _ : MeasureTheory.IsProbabilityMeasure μ.prob := μ.isProb
+  have hmean_le : ∑ i : ι, (ν i).toReal * μ.expectedMatchingSize (inst i) ≤ B := by
+    rw [sum_mul_expectedMatchingSize_eq_integral]
+    calc ∫ ω, expectedDetSize ν inst (μ.alg ω) ∂μ.prob
+        ≤ ∫ _ : μ.Ω, B ∂μ.prob :=
+          MeasureTheory.integral_mono (integrable_expectedDetSize ν inst μ)
+            (MeasureTheory.integrable_const B) fun ω ↦ h (μ.alg ω)
+      _ = B := by simp
+  by_contra hnone
+  push Not at hnone
+  obtain ⟨i₀, hi₀⟩ := ν.support_nonempty
+  have hsum_gt : B < ∑ i : ι, (ν i).toReal * μ.expectedMatchingSize (inst i) := by
+    have hlt₀ : (ν i₀).toReal * B < (ν i₀).toReal * μ.expectedMatchingSize (inst i₀) :=
+      mul_lt_mul_of_pos_left (hnone i₀ hi₀)
+        (ENNReal.toReal_pos ((PMF.mem_support_iff ν i₀).mp hi₀) (PMF.apply_ne_top ν i₀))
+    have hle_all : ∀ i ∈ (Finset.univ : Finset ι),
+        (ν i).toReal * B ≤ (ν i).toReal * μ.expectedMatchingSize (inst i) := by
+      intro i _
+      by_cases hi : i ∈ ν.support
+      · exact mul_le_mul_of_nonneg_left (hnone i hi).le ENNReal.toReal_nonneg
+      · have h0 : ν i = 0 := (PMF.apply_eq_zero_iff ν i).mpr hi
+        simp [h0]
+    have hlt_sum : ∑ i : ι, (ν i).toReal * B <
+        ∑ i : ι, (ν i).toReal * μ.expectedMatchingSize (inst i) :=
+      Finset.sum_lt_sum hle_all ⟨i₀, Finset.mem_univ i₀, hlt₀⟩
+    rwa [← Finset.sum_mul, sum_toReal_pmf, one_mul] at hlt_sum
+  linarith
 
 /-- **Lemma (Yao's Principle, `lem:yao`, `main.tex:167-172`)**: if `ν` is a finite distribution
 supported on `k`-uniform instances with strictly positive expected offline optimum, then the best
@@ -373,7 +484,7 @@ theorem yao_principle [DecidableEq V] {k : ℕ} {ι : Type*} [Fintype ι] (ν : 
     (hopt_pos : 0 < expectedOpt ν inst) :
     bestRandCompetitiveRatio V k ≤ bestDetDistCompetitiveRatio ν inst := by
   have hnonempty_rand : {c : ℝ | ∃ μ : RandAlg V, IsRandCompetitive k μ c}.Nonempty := by
-    refine ⟨0, PMF.pure (greedyAlg V), isRandCompetitive_iff.mpr fun arrivals _ ↦ ?_⟩
+    refine ⟨0, RandAlg.pure (greedyAlg V), isRandCompetitive_iff.mpr fun arrivals _ ↦ ?_⟩
     simp
   have hbdd_det :
       BddAbove {c : ℝ | ∃ A : DetAlg V, c * expectedOpt ν inst ≤ expectedDetSize ν inst A} := by
@@ -405,76 +516,29 @@ theorem yao_principle [DecidableEq V] {k : ℕ} {ι : Type*} [Fintype ι] (ν : 
             mul_le_mul_of_nonneg_left (hμ (inst i) (hunif i hi)) ENNReal.toReal_nonneg
       · have h0 : ν i = 0 := (PMF.apply_eq_zero_iff ν i).mpr hi
         simp [h0]
-    have hswap :
-        (∑ i : ι, (ν i).toReal * μ.expectedMatchingSize (inst i)) =
-          (∑' A, μ A * ∑ i : ι, ν i * ((A.runMatching (inst i)).card : ℝ≥0∞)).toReal := by
-      have hterm : ∀ i : ι, (ν i).toReal * μ.expectedMatchingSize (inst i) =
-          (ν i * ∑' A, μ A * ((A.runMatching (inst i)).card : ℝ≥0∞)).toReal := by
-        intro i
-        rw [RandAlg.expectedMatchingSize_eq_toReal_tsum, ENNReal.toReal_mul]
-      have hfin_i : ∀ i : ι,
-          ν i * (∑' A, μ A * ((A.runMatching (inst i)).card : ℝ≥0∞)) ≠ ∞ := by
-        intro i
-        refine ENNReal.mul_ne_top (PMF.apply_ne_top ν i) ?_
-        have hle : (∑' A, μ A * ((A.runMatching (inst i)).card : ℝ≥0∞)) ≤
-            ((inst i).length : ℝ≥0∞) := by
-          calc ∑' A, μ A * ((A.runMatching (inst i)).card : ℝ≥0∞)
-              ≤ ∑' A, μ A * ((inst i).length : ℝ≥0∞) :=
-                tsum_le_tsum fun A ↦ by
-                  gcongr
-                  exact A.card_runMatching_le_length (inst i)
-            _ = ((inst i).length : ℝ≥0∞) := by rw [ENNReal.tsum_mul_right, μ.tsum_coe, one_mul]
-        exact ne_top_of_le_ne_top (ENNReal.natCast_ne_top _) hle
-      calc ∑ i : ι, (ν i).toReal * μ.expectedMatchingSize (inst i)
-          = ∑ i : ι, (ν i * ∑' A, μ A * ((A.runMatching (inst i)).card : ℝ≥0∞)).toReal :=
-            Finset.sum_congr rfl fun i _ ↦ hterm i
-        _ = (∑ i : ι, ν i * ∑' A, μ A * ((A.runMatching (inst i)).card : ℝ≥0∞)).toReal :=
-            (ENNReal.toReal_sum fun i _ ↦ hfin_i i).symm
-        _ = (∑' A, μ A * ∑ i : ι, ν i * ((A.runMatching (inst i)).card : ℝ≥0∞)).toReal := by
-            congr 1
-            simp_rw [← ENNReal.tsum_mul_left]
-            rw [← Summable.tsum_finsetSum (fun _ _ ↦ CompleteLattice.summable)]
-            refine tsum_congr fun A ↦ ?_
-            rw [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun i _ ↦ by ring
     change ∃ A : DetAlg V, c * expectedOpt ν inst ≤ expectedDetSize ν inst A
     by_contra hnone
     push Not at hnone
-    have hlt_enn : ∀ A : DetAlg V,
-        (∑ i : ι, ν i * ((A.runMatching (inst i)).card : ℝ≥0∞)) <
-          ENNReal.ofReal (c * expectedOpt ν inst) := by
-      intro A
-      have hfinA : (∑ i : ι, ν i * ((A.runMatching (inst i)).card : ℝ≥0∞)) ≠ ∞ :=
-        ENNReal.sum_ne_top.mpr fun i _ ↦
-          ENNReal.mul_ne_top (PMF.apply_ne_top ν i) (ENNReal.natCast_ne_top _)
-      rw [← ENNReal.ofReal_toReal hfinA]
-      refine (ENNReal.ofReal_lt_ofReal_iff (mul_pos hc hopt_pos)).mpr ?_
-      rw [ENNReal.toReal_sum fun i _ ↦
-        ENNReal.mul_ne_top (PMF.apply_ne_top ν i) (ENNReal.natCast_ne_top _)]
-      simpa only [expectedDetSize, ENNReal.toReal_mul, ENNReal.toReal_natCast] using hnone A
-    obtain ⟨A₀, hA₀⟩ := μ.support_nonempty
-    have hstrict :
-        (∑' A, μ A * ∑ i : ι, ν i * ((A.runMatching (inst i)).card : ℝ≥0∞)) <
-          ENNReal.ofReal (c * expectedOpt ν inst) := by
-      have htsum_eq :
-          (∑' A, μ A * ENNReal.ofReal (c * expectedOpt ν inst)) =
-            ENNReal.ofReal (c * expectedOpt ν inst) := by
-        rw [ENNReal.tsum_mul_right, μ.tsum_coe, one_mul]
-      have hle_lhs :
-          (∑' A, μ A * ∑ i : ι, ν i * ((A.runMatching (inst i)).card : ℝ≥0∞)) ≤
-            ENNReal.ofReal (c * expectedOpt ν inst) := by
-        rw [← htsum_eq]
-        exact tsum_le_tsum fun A ↦ by gcongr; exact (hlt_enn A).le
-      rw [← htsum_eq]
-      exact ENNReal.tsum_lt_tsum (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hle_lhs)
-        (fun A ↦ by gcongr; exact (hlt_enn A).le)
-        (ENNReal.mul_lt_mul_right ((PMF.mem_support_iff μ A₀).mp hA₀) (PMF.apply_ne_top μ A₀)
-          (hlt_enn A₀))
-    have hreal_lt :
-        (∑' A, μ A * ∑ i : ι, ν i * ((A.runMatching (inst i)).card : ℝ≥0∞)).toReal <
-          c * expectedOpt ν inst := by
-      rw [← ENNReal.toReal_ofReal (mul_pos hc hopt_pos).le]
-      exact (ENNReal.toReal_lt_toReal (ne_top_of_lt hstrict) ENNReal.ofReal_ne_top).mpr hstrict
+    let _ : MeasurableSpace μ.Ω := μ.instMeas
+    have _ : MeasureTheory.IsProbabilityMeasure μ.prob := μ.isProb
+    let g : μ.Ω → ℝ := fun ω ↦ c * expectedOpt ν inst - expectedDetSize ν inst (μ.alg ω)
+    have hg_pos : ∀ ω : μ.Ω, 0 < g ω := fun ω ↦ sub_pos.mpr (hnone (μ.alg ω))
+    have hg_int : MeasureTheory.Integrable g μ.prob :=
+      (MeasureTheory.integrable_const _).sub (integrable_expectedDetSize ν inst μ)
+    have hsupp : Function.support g = Set.univ := by
+      ext ω
+      simp [(hg_pos ω).ne']
+    have hpos_int : 0 < ∫ ω, g ω ∂μ.prob := by
+      rw [MeasureTheory.integral_pos_iff_support_of_nonneg_ae
+        (MeasureTheory.ae_of_all _ fun ω ↦ (hg_pos ω).le) hg_int, hsupp]
+      simp
+    have hg_eval :
+        (∫ ω, g ω ∂μ.prob) =
+          c * expectedOpt ν inst - ∫ ω, expectedDetSize ν inst (μ.alg ω) ∂μ.prob := by
+      rw [MeasureTheory.integral_sub (MeasureTheory.integrable_const _)
+        (integrable_expectedDetSize ν inst μ), MeasureTheory.integral_const]
+      simp
+    rw [hg_eval, ← sum_mul_expectedMatchingSize_eq_integral ν inst μ] at hpos_int
     linarith
 
 end Yao
@@ -525,13 +589,11 @@ def blue (F : PhaseFamily k m V) (c : Fin m → Bool) (p : Fin m) : Finset V :=
 
 /-- Equation lemma for `PhaseFamily.red`. -/
 theorem red_eq (F : PhaseFamily k m V) (c : Fin m → Bool) (p : Fin m) :
-    F.red c p = if c p then F.e0 c p else F.e1 c p := by
-  rfl
+    F.red c p = if c p then F.e0 c p else F.e1 c p := by rfl
 
 /-- Equation lemma for `PhaseFamily.blue`. -/
 theorem blue_eq (F : PhaseFamily k m V) (c : Fin m → Bool) (p : Fin m) :
-    F.blue c p = if c p then F.e1 c p else F.e0 c p := by
-  rfl
+    F.blue c p = if c p then F.e1 c p else F.e0 c p := by rfl
 
 /-- Push a `PhaseFamily` forward along an injective vertex embedding `emb : V ↪ W`. -/
 def map (F : PhaseFamily k m V) (emb : V ↪ W) : PhaseFamily k m W where
@@ -553,13 +615,11 @@ def map (F : PhaseFamily k m V) (emb : V ↪ W) : PhaseFamily k m W where
 
 @[simp]
 theorem map_e0 (F : PhaseFamily k m V) (emb : V ↪ W) (c : Fin m → Bool) (p : Fin m) :
-    (F.map emb).e0 c p = (F.e0 c p).map emb := by
-  rfl
+    (F.map emb).e0 c p = (F.e0 c p).map emb := by rfl
 
 @[simp]
 theorem map_e1 (F : PhaseFamily k m V) (emb : V ↪ W) (c : Fin m → Bool) (p : Fin m) :
-    (F.map emb).e1 c p = (F.e1 c p).map emb := by
-  rfl
+    (F.map emb).e1 c p = (F.e1 c p).map emb := by rfl
 
 /-- The arrival sequence of length `2 * m` generated by `F` on coin realization `c`. -/
 def arrivals (F : PhaseFamily k m V) (c : Fin m → Bool) : List (Finset V) :=
@@ -569,7 +629,7 @@ def arrivals (F : PhaseFamily k m V) (c : Fin m → Bool) : List (Finset V) :=
 @[simp]
 theorem length_arrivals (F : PhaseFamily k m V) (c : Fin m → Bool) :
     (F.arrivals c).length = 2 * m := by
-  simp [arrivals]
+  exact (by simp [arrivals] : (F.arrivals c).length = 2 * m)
 
 /-- Every instance generated by `F` is `k`-uniform. -/
 theorem isKUniform_arrivals (F : PhaseFamily k m V) (c : Fin m → Bool) :
@@ -593,9 +653,10 @@ def blueIdx (F : PhaseFamily k m V) (c : Fin m → Bool) (p : Fin m) : Fin (F.ar
 /-- The `redIdx` entry of `F.arrivals c` is `F.red c p`. -/
 theorem getElem_redIdx (F : PhaseFamily k m V) (c : Fin m → Bool) (p : Fin m) :
     (F.arrivals c)[(F.redIdx c p).1] = F.red c p := by
+  rw [F.red_eq]
   by_cases hc : c p
-  · simp [arrivals, redIdx, red, hc]
-  · simp only [arrivals, redIdx, red, hc, Bool.false_eq_true, ↓reduceIte, List.getElem_ofFn]
+  · simp [arrivals, redIdx, hc]
+  · simp only [arrivals, redIdx, hc, Bool.false_eq_true, ↓reduceIte, List.getElem_ofFn]
     have hmod : (2 * p.1 + 1) % 2 = 1 := by omega
     simp only [hmod, one_ne_zero, ↓reduceIte]
     congr 1
@@ -604,13 +665,14 @@ theorem getElem_redIdx (F : PhaseFamily k m V) (c : Fin m → Bool) (p : Fin m) 
 /-- The `blueIdx` entry of `F.arrivals c` is `F.blue c p`. -/
 theorem getElem_blueIdx (F : PhaseFamily k m V) (c : Fin m → Bool) (p : Fin m) :
     (F.arrivals c)[(F.blueIdx c p).1] = F.blue c p := by
+  rw [F.blue_eq]
   by_cases hc : c p
-  · simp only [arrivals, blueIdx, blue, hc, ↓reduceIte, List.getElem_ofFn]
+  · simp only [arrivals, blueIdx, hc, ↓reduceIte, List.getElem_ofFn]
     have hmod : (2 * p.1 + 1) % 2 = 1 := by omega
     simp only [hmod, one_ne_zero, ↓reduceIte]
     congr 1
     exact Fin.ext (by dsimp only; omega)
-  · simp [arrivals, blueIdx, blue, hc]
+  · simp [arrivals, blueIdx, hc]
 
 /-- Every realization of `F` has exact offline optimum matching size `m`. -/
 theorem optMatchingSize_arrivals (F : PhaseFamily k m V) (c : Fin m → Bool) :

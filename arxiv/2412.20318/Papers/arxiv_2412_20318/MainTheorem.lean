@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junyao Pan, "A note on the Cuntz algebra
-   automorphisms", arXiv:2412.20318v1, https://arxiv.org/abs/2412.20318v1, DOI:
+   automorphisms", arXiv:2412.20318v2, https://arxiv.org/abs/2412.20318v2, DOI:
    https://doi.org/10.1007/s11856-025-2851-x. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -14,11 +14,11 @@ public import Papers.arxiv_2412_20318.DoubleTranspositions
 public import Mathlib.Order.Interval.Set.Basic
 
 /-!
-# Characterization of Rank-1 Stable Fibered Double Transpositions (`arXiv:2412.20318v1`)
+# Characterization of Rank-1 Stable Fibered Double Transpositions (`arXiv:2412.20318v2`)
 
 This module completes the proof of Conjecture 1.1 (`\label{pan1-1}`, Brenti–Conti Conjecture 12.2)
 and Theorem 1.2 of Junyao Pan, *"A note on the Cuntz algebra automorphisms"*
-(`arXiv:2412.20318v1`).
+(`arXiv:2412.20318v2`).
 
 Combining the sufficiency proof (for `(i)` `Disjoint {a₁, a₂} {b₁, b₂, b₃, b₄}` and `(ii)`
 `{a₁, a₂} = {b₁, b₂, b₃, b₄}`) with the set-theoretic dichotomy on `{a₁, a₂} ∩ {b₁, b₂, b₃, b₄}`
@@ -36,7 +36,7 @@ We provide:
    b₃ ≠ b₄` and with the literal 4-element `List.Nodup` hypothesis, as well as the literal
    `({a₁, a₂} ∩ {b₁, b₂, b₃, b₄} = ∅) ∨ ({a₁, a₂} = {b₁, b₂, b₃, b₄})` conclusion).
 2. Direct `[n]` specializations for both `Fin n` (`2 ≤ n`) and `Set.Icc 1 n` (`[n] = {1, …, n}`
-   as defined on line 157 of `arXiv:2412.20318v1`).
+   as defined on line 157 of `arXiv:2412.20318v2`).
 3. Concrete intended-domain non-vacuity and sharpness witnesses on `Fin 2`, `Fin 3`, and `Fin 6`
    instantiating branch `(i)` (with $6$ distinct parameters $a_1, a_2, b_1, b_2, b_3, b_4$ on
    `Fin 6`, realizing the "$6$ degrees of freedom" family noted in the abstract and line 185),

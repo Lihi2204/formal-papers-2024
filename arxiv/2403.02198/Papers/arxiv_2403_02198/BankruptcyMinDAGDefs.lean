@@ -213,6 +213,41 @@ theorem thm1RedCore_restriction {Φ : CNF3Reg} (hΦ : Φ.IsValid) :
       rcases hc with ⟨j, hj, hdj⟩
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hdj
       rcases hdj with rfl | rfl <;> simp only [rank] <;> split_ifs <;> omega
+  have hdag3 : ¬ I.IsDAGWithMaxPathLen 3 := by
+    rintro ⟨rank, hrle, hrlt⟩
+    have hc0ne : Φ.clauses.getD 0 [] ≠ [] := by
+      rw [List.getD_eq_getElem _ _ hm1]
+      rcases (hΦ.2.2.1 _ (List.getElem_mem hm1)).1 with hlen | hlen <;> intro he <;>
+        simp [he] at hlen
+    obtain ⟨l, hl⟩ := List.exists_mem_of_ne_nil _ hc0ne
+    have hl' : l ∈ Φ.clauses[0] := by
+      rwa [List.getD_eq_getElem _ _ hm1] at hl
+    have hl_lt : l.1 < n := (hΦ.2.2.1 _ (List.getElem_mem hm1)).2.2 l hl'
+    have hd1 : (⟨l.1, thm1LitNode n l.1 l.2, 3, 1, 1⟩ : Debt) ∈ I.debts := by
+      simp only [I, thm1RedCore, List.mem_append]; left; left
+      refine List.mem_flatMap.mpr ⟨l.1, List.mem_range.mpr hl_lt, ?_⟩
+      cases hl2 : l.2 <;> simp [n]
+    have hd2 : (⟨thm1LitNode n l.1 l.2, 3 * n + 0,
+        if (Φ.clauses.flatten.filter fun x => x == l).length = 1 then 3
+        else if ((Φ.clauses.take 0).flatten.filter fun x => x == l).length = 0 then 2 else 1,
+        1, 1⟩ : Debt) ∈ I.debts := by
+      simp only [I, thm1RedCore, List.mem_append]; left; right
+      exact List.mem_flatMap.mpr ⟨0, List.mem_range.mpr hm1, List.mem_map.mpr ⟨l, hl, rfl⟩⟩
+    have hd3 : (⟨3 * n + 0, 3 * n + m + 0, 1, 1, 1⟩ : Debt) ∈ I.debts := by
+      simp only [I, thm1RedCore, List.mem_append]; right
+      exact List.mem_flatMap.mpr ⟨0, List.mem_range.mpr hm1, List.mem_cons_self⟩
+    have hd4 : (⟨3 * n + m + 0, 3 * n + 2 * m + 0, 1, 1, 1⟩ : Debt) ∈ I.debts := by
+      simp only [I, thm1RedCore, List.mem_append]; right
+      exact List.mem_flatMap.mpr ⟨0, List.mem_range.mpr hm1,
+        List.mem_cons_of_mem _ List.mem_cons_self⟩
+    have hr1 := hrlt _ hd1
+    have hr2 := hrlt _ hd2
+    have hr3 := hrlt _ hd3
+    have hr4 := hrlt _ hd4
+    have hsink_lt : 3 * n + 2 * m + 0 < I.numNodes := by dsimp only [I, thm1RedCore]; omega
+    have hrle' := hrle _ hsink_lt
+    dsimp only at hr1 hr2 hr3 hr4
+    omega
   -- Helper: flatMap filter length
   have hflat_filter : ∀ {α β : Type} (xs : List α) (f : α → List β) (p : β → Bool),
       ((xs.flatMap f).filter p).length = (xs.map fun a => ((f a).filter p).length).sum := by
@@ -504,7 +539,7 @@ theorem thm1RedCore_restriction {Φ : CNF3Reg} (hΦ : Φ.IsValid) :
     intro a ha
     simp only [I, thm1RedCore, List.mem_append, List.mem_replicate] at ha
     rcases ha with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> omega
-  exact ⟨hlife, hdag, hout, hin, hamt, ha⟩
+  exact ⟨hlife, hdag, hdag3, hout, hin, hamt, ha⟩
 
 /-! ### Outgoing Sum Identity for Literal Nodes -/
 

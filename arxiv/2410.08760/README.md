@@ -1,18 +1,20 @@
-# Unlocking FedNL: Self-Contained Compute-Optimized Implementation (`arXiv:2410.08760v1`)
+# Unlocking FedNL: Self-Contained Compute-Optimized Implementation (`arXiv:2410.08760v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Unlocking FedNL: Self-Contained Compute-Optimized Implementation*
 - **Author(s)**: Konstantin Burlachenko, Peter Richtárik
 - **Copyright**: Copyright © 2024 Konstantin Burlachenko, Peter Richtárik
-- **Source**: https://arxiv.org/abs/2410.08760 (`arXiv:2410.08760v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2410.08760 (`arXiv:2410.08760v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Verification
 
-This directory formalizes the mathematical setup, assumptions, algorithm specifications, logistic regression oracle identities, and compressor theory of Konstantin Burlachenko and Peter Richtárik, *"Unlocking FedNL: Self-Contained Compute-Optimized Implementation"* (`arXiv:2410.08760v1`), strictly inside `namespace Papers.arxiv_2410_08760`, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
+This directory formalizes the mathematical setup, assumptions, algorithm specifications, logistic regression oracle identities, and compressor theory of Konstantin Burlachenko and Peter Richtárik, *"Unlocking FedNL: Self-Contained Compute-Optimized Implementation"* (`arXiv:2410.08760v2`), strictly inside `namespace Papers.arxiv_2410_08760`, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
 
 Specifically, the formalization covers all mathematical components of the paper:
 - **Sections 1–2 & Appendix A**: finite-sum optimization objective (Eq. (1), `finiteSumObj`), Assumptions 1.1–1.2 (Assumption 1.1 via `StrongConvexOn`, Assumption 1.2 via `Matrix.l2OpNorm`, Frobenius `Matrix.Norms.Frobenius`, and `Matrix.entryMaxNorm`), spectral clamping `[H]_μ`, Option 2(b) regularization, and algorithms `FedNL` (Algorithm 1), `FedNL-LS` (Algorithm 2), and `FedNL-PP` (Algorithm 3), including step-existence theorems, Armijo line-search termination, inductive server aggregate invariants, and uniform `H^k + l^k I ≻ 0` invertibility.
@@ -34,19 +36,19 @@ Sections 4–7, 9, and Appendices B, E–O of the preprint concern C++ systems e
 
 ## Formalization Notes
 
-All notes below concern the compiled LaTeX source in `fednl-in-practice.tex` (`arXiv:2410.08760v1`). Every item is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2410_08760`.
+All notes below concern the compiled LaTeX source in `fednl-in-practice.tex` (`arXiv:2410.08760v2`). Every item is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.arxiv_2410_08760`.
 
-1. **Missing sign in the `FedNL-LS` search direction (Algorithm 2, Appendix A, `arXiv:2410.08760v1`)**
+1. **Missing sign in the `FedNL-LS` search direction (Algorithm 2, Appendix A, `arXiv:2410.08760v2`)**
    - **Source text**: Line 11 of Algorithm 2 (`FedNL-LS`) defines the line-search direction as $d^k = [\mathbf{H}^k]_\mu^{-1}\nabla f(x^k)$ without a leading minus sign, which makes $d^k$ an ascent direction rather than a descent direction whenever $\nabla f(x^k) \neq 0$.
    - **Verified counterexample**: `Papers.arxiv_2410_08760.alg_FedNL_LS_unnegated_dir_fails` (`FedNLSetup.lean`) constructs the strongly convex quadratic `f(y) = (1/2)‖y‖²` on `EuclideanSpace ℝ (Fin 1)` at `x = 1` with `H = 1` and `μ = 1`, and proves that Armijo backtracking along `d = +[H]_1⁻¹ ∇f(x)` fails for every `s : ℕ` whenever `c ∈ (0, 1/2]` and `γ ∈ (0, 1)`.
    - **Repair**: `Papers.arxiv_2410_08760.fedNLLSDir` and `Papers.arxiv_2410_08760.FedNLLSStep` use the negated Newton direction $-[\mathbf{H}^k]_\mu^{-1}\nabla f(x^k)$, for which `Papers.arxiv_2410_08760.armijo_backtrack_terminates` proves finite termination of Armijo backtracking.
 
-2. **Top-$K$ worst-case contraction locus and Algorithm 4 boundary guards (Appendix D and Algorithm 4, `arXiv:2410.08760v1`)**
+2. **Top-$K$ worst-case contraction locus and Algorithm 4 boundary guards (Appendix D and Algorithm 4, `arXiv:2410.08760v2`)**
    - **Source text**: Appendix D states that the minimum Top-$K$ contraction factor $\alpha_{\mathrm{opt}} = k/d$ is attained only on the diagonal $\forall i, j,\; x_i = x_j$.
    - **Verified counterexample & sharp characterization**: `Papers.arxiv_2410_08760.sign_flipped_topK_sharpness` (`TopLEK.lean`) exhibits `u = (1, -1, 1, -1) ∈ ℝ⁴` with `k = 2`, which attains `‖TopK₂(u)‖² / ‖u‖² = 2/4` while failing `∀ i j, u i = u j`. `Papers.arxiv_2410_08760.topK_alpha_eq_div_iff_abs_eq` proves that for `1 ≤ k < d` and `u ≠ 0`, the ratio equals `k / d` if and only if `∀ j₁ j₂, |u j₁| = |u j₂|`.
    - **Algorithm 4 guards**: At `x = 0`, the normalized ratio `‖TopK(x) - x‖² / ‖x‖²` is `0/0`, and choosing adjacent indices `(i, j = i - 1)` without requiring strict threshold crossing could yield `α_j - α_i = 0` on tied coordinates. `Papers.arxiv_2410_08760.topLEKUpperK` selects the minimal index `m₂ ≥ 1` with `k / d ≤ α_{m₂}(u)` (`topKAlpha_topLEKUpperK_sub_topKAlpha_topLEKLowerK_pos` proves `α_{m₂}(u) - α_{m₂ - 1}(u) > 0` for `u ≠ 0`), and `topLEKApply` guards `u = 0` explicitly (`topLEKApply_zero_vec`).
 
-3. **Typographical and indexing slips in the logistic regression oracle displays (Section 3, Eqs. (3)–(5), `arXiv:2410.08760v1`)**
+3. **Typographical and indexing slips in the logistic regression oracle displays (Section 3, Eqs. (3)–(5), `arXiv:2410.08760v2`)**
    - **Source text**: Eq. (5) displays the second column of the client design matrix $A_i$ as $b_{i,2} \cdot a_{i,1}$ instead of $b_{i,2} \cdot a_{i,2}$; Eqs. (3) and (4) write unindexed $A$ and $A^{\top}$ in place of client-indexed $A_i$ and $A_i^{\top}$; and Eq. (5) writes $h_k$ on the left-hand side while the right-hand side is indexed by $j$ ($b_{ij} a_{ij}$).
    - **Verified counterexample**: `Papers.arxiv_2410_08760.logReg_col1_typo_discrepancy` (`LogisticRegression.lean`) proves on `m = 2`, `d = 2` with `a = ![e₀, e₁]`, `b = ![1, 1]`, `lam = 1`, `x = 0` that using `b 1 • a 0` for column `1` disagrees with both `gradient (logRegObj a b lam) x` and `euclidHessian (logRegObj a b lam) x`.
    - **Repair**: `Papers.arxiv_2410_08760.logRegDesignMatrix` sets column `j` to `b_j • a_j` and `Papers.arxiv_2410_08760.logRegHessWeights` indexes `h_j` consistently by `j`, proved exact by `hasGradientAt_logRegObj` and `euclidHessian_logRegObj`.

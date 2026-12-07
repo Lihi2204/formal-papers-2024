@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Umut Şimşekli, Mert Gürbüzbalaban, Sinan
    Yıldırım, Lingjiong Zhu, "Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees
-   without Gradient Clipping", arXiv:2403.02051 (v1), https://arxiv.org/abs/2403.02051. Original
+   without Gradient Clipping", arXiv:2403.02051 (v2), https://arxiv.org/abs/2403.02051. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 # KL-to-$V$-Norm Bound, Markov Chain Perturbation, and Dissipative Minimizers
 
 This module formalizes the core perturbation and technical bounds for the privacy analysis of
-noisy GD and minibatch SGD in `arXiv:2403.02051v1` (`main.tex`):
+noisy GD and minibatch SGD in `arXiv:2403.02051v2` (`main.tex`):
 1. **Durmus–Moulines KL-to-$V$-norm inequality** (`lem_vnorm_kl`, Lemma 21, lines 1631–1637).
 2. **Rudolf–Schweizer Markov chain perturbation theorem** (`integrable_iterLaw_of_drift`,
    `lem_perturb_new_with_integrability`, `lem_perturb_new`, Lemma 6, lines 285–307).

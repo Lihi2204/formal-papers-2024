@@ -1,7 +1,9 @@
-# Formalization of `arXiv:2408.09661v1`
+# Formalization of `arXiv:2408.09661v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Mengwei Xu, Yu-Hong Dai, Xin-Wei Liu, and Bo Wang, *"Enhanced
-Barrier-Smoothing Technique for Bilevel Optimization with Nonsmooth Mappings"* (`arXiv:2408.09661v1`).
+Barrier-Smoothing Technique for Bilevel Optimization with Nonsmooth Mappings"* (`arXiv:2408.09661v2`).
 
 ## Scope
 
@@ -68,14 +70,14 @@ Barrier-Smoothing Technique for Bilevel Optimization with Nonsmooth Mappings"* (
 - **Title**: *Enhanced Barrier-Smoothing Technique for Bilevel Optimization with Nonsmooth Mappings*
 - **Authors / Creators**: Mengwei Xu, Yu-Hong Dai, Xin-Wei Liu, Bo Wang
 - **Copyright**: Copyright © 2024 Mengwei Xu, Yu-Hong Dai, Xin-Wei Liu, Bo Wang
-- **Source**: <https://arxiv.org/abs/2408.09661> (`arXiv:2408.09661v1`)
+- **Source**: <https://arxiv.org/abs/2408.09661> (`arXiv:2408.09661v2`)
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (<https://creativecommons.org/licenses/by/4.0/>; legal code:
   <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (see Section 5 of the
   CC BY 4.0 legal code at <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Adaptation Notice**: This AI-generated Lean 4 formalization and accompanying documentation are
-  adapted from the `arXiv:2408.09661v1` LaTeX source (`InteriorPenaltyBL-240820.tex`),
+  adapted from the `arXiv:2408.09661v2` LaTeX source (`InteriorPenaltyBL-240820.tex`),
   translating and formalizing the paper's mathematical definitions, theorems, proofs, and repaired
   statements/counterexamples into Lean 4.
 - **Non-Endorsement**: No endorsement of this formalization by the original authors or arXiv is
@@ -83,7 +85,7 @@ Barrier-Smoothing Technique for Bilevel Optimization with Nonsmooth Mappings"* (
 
 ## Formalization Notes
 
-This note documents mathematical discrepancies observed while formalizing compiled `arXiv:2408.09661v1`
+This note documents mathematical discrepancies observed while formalizing compiled `arXiv:2408.09661v2`
 (`InteriorPenaltyBL-240820.tex`), together with the sharpened
 theorems proved and explicit counterexamples formalized in Lean 4 under standard Lean axioms.
 

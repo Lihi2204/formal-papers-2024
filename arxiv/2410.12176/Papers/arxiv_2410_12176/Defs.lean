@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinran Liu, Rocío Díaz Martín, Yikun Bai,
    Ashkan Shahbazi, Matthew Thorpe, Akram Aldroubi, Soheil Kolouri, "Expected Sliced Transport
-   Plans", arXiv:2410.12176 (v1), https://arxiv.org/abs/2410.12176. Original paper copyright (c)
+   Plans", arXiv:2410.12176 (v2), https://arxiv.org/abs/2410.12176. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Pushforward
 # Sliced Projections, Discrete Probability Measures, and Hyperplane Fibers
 
 Formalizes the sliced optimal-transport preliminaries and the discrete-measure / hyperplane-quotient
-foundations of Liu et al., *Expected Sliced Transport Plans* (`arXiv:2410.12176v1`):
+foundations of Liu et al., *Expected Sliced Transport Plans* (`arXiv:2410.12176v2`):
 
 1. **Directional projections, projected slices, and 1D optimal plans**:
    `sliceProj`, `thetaSlice`, `oneDimOptPlan`, and existence and uniqueness for $1 < p < \infty$
@@ -47,7 +47,7 @@ foundations of Liu et al., *Expected Sliced Transport Plans* (`arXiv:2410.12176v
 
 ## Source correspondence
 
-- `ExpST.tex` (`arXiv:2410.12176v1`):
+- `ExpST.tex` (`arXiv:2410.12176v2`):
   - Section 2.1 (`lines 183–201`, Eq. (2)): `sliceProj`, `thetaSlice`,
     `oneDimOptPlan`, `existsUnique_isOptimalCoupling_thetaSlice`.
   - Section 2.2.2 (`lines 256–268`, Remark 2.1 at `lines 266–268`): `atomMass`, `atomSupport`,

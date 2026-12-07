@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei D. Polyanin, Nikolay A. Kudryashov,
    "Closed-form solutions of the nonlinear Schr\"odinger equation with arbitrary dispersion and
-   potential", arXiv:2411.13713 (v1), https://arxiv.org/abs/2411.13713v1. Original paper copyright
+   potential", arXiv:2411.13713 (v2), https://arxiv.org/abs/2411.13713v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Order.Filter.Basic
 # Nonlinear Superposition of Traveling Waves
 
 Formalization of Section 4 (`\label{s:4}`, equations `\eqref{eq05*}`--`\eqref{eqq41}`, Remarks 4
-and 5, `main.tex:780--850`) of Polyanin and Kudryashov (`arXiv:2411.13713v1`), constructing exact
+and 5, `main.tex:780--850`) of Polyanin and Kudryashov (`arXiv:2411.13713v2`), constructing exact
 solutions of `\eqref{eq01}` of the nonlinear wave-superposition form
 $$r = r(z), \qquad \varphi = C_1 t + C_2 x + \theta(z), \qquad z = x - \lambda t.$$
 
@@ -57,7 +57,7 @@ $$r = r(z), \qquad \varphi = C_1 t + C_2 x + \theta(z), \qquad z = x - \lambda t
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2411.13713v1`), Section 4,
+- `main.tex` (`arXiv:2411.13713v2`), Section 4,
   equations `\eqref{eq05*}`--`\eqref{eqq41}`, Remarks 4 and 5, lines 780--850.
 
 ## Formalization Notes

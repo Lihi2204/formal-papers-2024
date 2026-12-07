@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Andrzej Dudek, Jarosław Grytczuk, Andrzej Ruciński, "Largest bipartite sub-matchings of a random
-ordered matching or a problem with socks", arXiv:2402.02223v1, https://arxiv.org/abs/2402.02223.
+ordered matching or a problem with socks", arXiv:2402.02223v2, https://arxiv.org/abs/2402.02223.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ Gauss words `toGaussWord`, the `ABA` / `ABCADBCDA` benchmark, Gauss-word evaluat
 benchmark matchings `ABBCAC`, `ABCBAC`, and `AABCDDDCBCBA`, and the coincidence with `sockuence`
 and `sockNumber` for `2 ≤ r`, `\mathcal{J} = \{A^r\}` (including `r = 2`, `\mathcal{J} = \{AA\}`)
 from Andrzej Dudek, Jarosław Grytczuk, and Andrzej Ruciński, *Largest bipartite sub-matchings of
-a random ordered matching or a problem with socks* (`arXiv:2402.02223v1`,
+a random ordered matching or a problem with socks* (`arXiv:2402.02223v2`,
 `main.tex`).
 
 ## Main declarations

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Dell'Accio, Alvise Sommariva,
    Marco Vianello, "Unisolvence of random Kansa collocation by Thin-Plate Splines for the
-   Poisson equation", arXiv:2403.06646 (v1), https://arxiv.org/abs/2403.06646v1. Original paper
+   Poisson equation", arXiv:2403.06646 (v2), https://arxiv.org/abs/2403.06646v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 This module completes the proof of almost-sure nonsingularity and unisolvence of unsymmetric
 Thin-Plate Spline (TPS) Kansa collocation matrices for the 2D Poisson equation with Dirichlet
-boundary conditions on planar domains with real-analytic boundary (`arXiv:2403.06646v1`),
+boundary conditions on planar domains with real-analytic boundary (`arXiv:2403.06646v2`),
 building on the inductive zero-measure theorems `volume_singularConfigSet_succ_left`,
 `volume_singularConfigSet_succ_right`, and `volume_singularConfigSet_eq_zero` proved in
 `Papers/arxiv_2403_06646/InductiveStep.lean`:
@@ -79,7 +79,7 @@ building on the inductive zero-measure theorems `volume_singularConfigSet_succ_l
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2403.06646v1`, Section 2):
+`main.tex` (`arXiv:2403.06646v2`, Section 2):
 * Inductive step ($N \to N + 1$, interior and boundary node branches) and complete induction
   for Theorem 1 are proved in `Papers/arxiv_2403_06646/InductiveStep.lean`
   (`volume_singularConfigSet_succ_left`, `volume_singularConfigSet_succ_right`,

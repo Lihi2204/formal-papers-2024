@@ -26,6 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2402.16471"
     source_category: "arxiv"
     arxiv: "2402.16471"
+    arxiv_version: "v1"
     submitted_date: "2024-02-26"
     updated_date: "2025-10-10"
     doi: "10.1103/PhysRevResearch.6.033328"

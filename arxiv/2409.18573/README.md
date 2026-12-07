@@ -1,14 +1,16 @@
 # Optimal Tree-Based Mechanisms for Differentially Private Approximate CDFs (`arXiv:2409.18573`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record mathematical boundary-condition refinements and indexing/typographical notes encountered while formalizing V. Arvind Rameshwar, Anshoo Tandon, and Abhay Sharma, *"Optimal Tree-Based Mechanisms for Differentially Private Approximate CDFs"* (`arXiv:2409.18573v2`, 2024; journal version *IEEE Transactions on Information Theory*, 2026, DOI `10.1109/tit.2026.3704677`, CC BY 4.0) in Lean 4. Every item below is accompanied by a machine-checked counterexample witness in [`Papers/arxiv_2409_18573/ErrataWitnesses.lean`](Papers/arxiv_2409_18573/ErrataWitnesses.lean).
+The notes below record mathematical boundary-condition refinements and indexing/typographical notes encountered while formalizing V. Arvind Rameshwar, Anshoo Tandon, and Abhay Sharma, *"Optimal Tree-Based Mechanisms for Differentially Private Approximate CDFs"* (`arXiv:2409.18573v4`, 2024; journal version *IEEE Transactions on Information Theory*, 2026, DOI `10.1109/tit.2026.3704677`, CC BY 4.0) in Lean 4. Every item below is accompanied by a machine-checked counterexample witness in [`Papers/arxiv_2409_18573/ErrataWitnesses.lean`](Papers/arxiv_2409_18573/ErrataWitnesses.lean).
 
 ---
 
 ### 1. Strict Branching Lower Bound $\overline{n}_i > 1$ and Strict Budget Positivity $\overline{\varepsilon}_i > 0$ in Alternating Optimization (Theorem IV.2)
 
-- **Source location**: `arXiv:2409.18573v2`, Section IV, Theorem IV.2 (`l2-opt.tex:126-133`; see also `l2-opt.tex:172`).
+- **Source location**: `arXiv:2409.18573v4`, Section IV, Theorem IV.2 (`l2-opt.tex:126-133`; see also `l2-opt.tex:172`).
 - **Source statement**:
   1. Part 1 (`l2-opt.tex:126-129`): for fixed $\overline{\mathbf{n}} = (\overline{n}_1, \ldots, \overline{n}_{m-1}) \ge 0$ with $\prod_{i=1}^{m-1} \overline{n}_i = K$, positive real privacy budgets $\varepsilon_1, \ldots, \varepsilon_{m-1} > 0$ summing to $\varepsilon$ minimize $E_2(\mathbf{F}^{\mathrm{tree}}_{\overline{\mathbf{n}}, \boldsymbol{\varepsilon}})$ at $\varepsilon_i^\star = \varepsilon (\overline{n}_i - 1)^{1/3} / \sum_{j=1}^{m-1} (\overline{n}_j - 1)^{1/3}$.
   2. Part 2 (`l2-opt.tex:130-133`): for fixed $\overline{\boldsymbol{\varepsilon}} = (\overline{\varepsilon}_1, \ldots, \overline{\varepsilon}_{m-1}) \ge 0$ with $\sum_{i=1}^{m-1} \overline{\varepsilon}_i = \varepsilon$, positive reals $n_1, \ldots, n_{m-1} > 0$ with $\prod_{i=1}^{m-1} n_i = K$ minimize $E_2(\mathbf{F}^{\mathrm{tree}}_{\mathbf{n}, \overline{\boldsymbol{\varepsilon}}})$ at $n_i^\star = K^{1/(m-1)} \overline{\varepsilon}_i^2 / (\prod_{j=1}^{m-1} \overline{\varepsilon}_j^2)^{1/(m-1)}$. (Similarly, `l2-opt.tex:172` writes $\varepsilon_i \ge 0$ in the denominator of $\overline{E}_2 = \frac{4K}{N^2}\sum \frac{n_i}{\varepsilon_i^2}$.)
@@ -21,7 +23,7 @@ The notes below record mathematical boundary-condition refinements and indexing/
 
 ### 2. Feasibility Condition $K \ge 3^{m-1}$ for Fixed-Height Optimization over $n_i \ge 3$ (Theorem IV.3)
 
-- **Source location**: `arXiv:2409.18573v2`, Section IV, Theorem IV.3 (`l2-opt.tex:203-210`).
+- **Source location**: `arXiv:2409.18573v4`, Section IV, Theorem IV.3 (`l2-opt.tex:203-210`).
 - **Source statement**: Fixing tree height $m \ge 2$, the theorem minimizes $E_2(\mathbf{F}^{\mathrm{tree}}_{\mathbf{n}, \boldsymbol{\varepsilon}})$ jointly over real $n_i \ge 3$ with $\prod_{i=1}^{m-1} n_i = K$ and $\varepsilon_i > 0$ summing to $\varepsilon$, stating that the minimum is attained at $n_i^\star = \beta = K^{1/(m-1)}$ and $\varepsilon_i^\star = \varepsilon / (m - 1)$.
 - **Boundary behavior**: A vector $(n_1, \ldots, n_{m-1})$ with $n_i \ge 3$ and $\prod_{i=1}^{m-1} n_i = K$ exists if and only if $K \ge 3^{m-1}$ (equivalently $\beta = K^{1/(m-1)} \ge 3$). For instance, when $m = 3$ ($h = 2$) and $K = 4 < 3^2$, the constraint set $\{n \in \mathbb{R}^2 : n_1, n_2 \ge 3,\, n_1 n_2 = 4\}$ is empty and $\beta = 4^{1/2} = 2 < 3$ lies outside $[3, \infty)$.
 - **Lean resolution & witness**: `Papers.arxiv_2409_18573.treeSqL2Formula_min_ge_three` takes feasible vectors satisfying `∀ r, 3 ≤ n r` and `∏ r, n r = K` (which automatically imply $\beta = K^{1/h} \ge 3$), and `Papers.arxiv_2409_18573.fixedHeightOptTreeSqL2_eq_log_form` states the logarithmic rewrite under $K > 1$. Witness: `Papers.arxiv_2409_18573.errata_no_branching_ge_three_for_four`.
@@ -30,7 +32,7 @@ The notes below record mathematical boundary-condition refinements and indexing/
 
 ### 3. Positive Semidefiniteness of the Hessian $H(r, \varepsilon)$ at the Boundary $r = \log 3$ (Appendix A)
 
-- **Source location**: `arXiv:2409.18573v2`, Appendix A (`app-convex.tex:16-21`).
+- **Source location**: `arXiv:2409.18573v4`, Appendix A (`app-convex.tex:16-21`).
 - **Source statement**: For $\phi(r, \varepsilon) = (e^r - 1)/\varepsilon^2$ on $\{r \ge \log 3,\, \varepsilon > 0\}$, Appendix A computes $\det(H) = 2 e^r (e^r - 3)/\varepsilon^6 \ge 0$ and $\mathrm{trace}(H) > 0$ for $r \ge \log 3$, and remarks that this implies both eigenvalues of $H$ are positive, making $H$ positive definite.
 - **Boundary behavior**: At the boundary $r = \log 3$ (with $\varepsilon = 1$), $\det H(\log 3, 1) = 0$ while $\mathrm{trace}\, H(\log 3, 1) = 15 > 0$, so one eigenvalue vanishes and the nonzero vector $v = (2, 1)^\top$ satisfies $v^\top H(\log 3, 1) v = 0$. Thus $H(r, \varepsilon)$ is positive semidefinite on $\{r \ge \log 3,\, \varepsilon > 0\}$ and strictly positive definite on $\{r > \log 3,\, \varepsilon > 0\}$; positive semidefiniteness suffices for joint convexity of $\phi$ and $\Phi$ on the full region $\{r \ge \log 3,\, \varepsilon > 0\}$.
 - **Lean resolution & witness**: `Papers.arxiv_2409_18573.logTreeTermHessian_det_nonneg`, `Papers.arxiv_2409_18573.logTreeTermHessian_det_log_three`, `Papers.arxiv_2409_18573.logTreeTermHessian_det_pos`, and `Papers.arxiv_2409_18573.logTreeTermHessian_quadForm_nonneg` formalize both the boundary PSD behavior and interior strict PD behavior, yielding `Papers.arxiv_2409_18573.convexOn_logTreeTermObj` and `Papers.arxiv_2409_18573.convexOn_logTreeSumObj` on all of $\{r \ge \log 3,\, \varepsilon > 0\}$. Witness: `Papers.arxiv_2409_18573.errata_logTreeTermHessian_not_strictly_posDef_at_log_three`.
@@ -39,7 +41,7 @@ The notes below record mathematical boundary-condition refinements and indexing/
 
 ### 4. Upper Index Range $\overline{m} - \rho < i \le \overline{m}$ in Prime-Power Branching (Theorem V.1)
 
-- **Source location**: `arXiv:2409.18573v2`, Section V, Theorem V.1 (`integer.tex:39`).
+- **Source location**: `arXiv:2409.18573v4`, Section V, Theorem V.1 (`integer.tex:39`).
 - **Source statement**: With $\overline{m} = m - 1$, $\tau = \lfloor t / \overline{m} \rfloor$, and $\rho = t \bmod \overline{m}$, the display writes
   $$t_i^\star = \begin{cases} \tau, & \text{for } 1 \le i \le \overline{m} - \rho, \\ \tau + 1, & \text{for } m - \rho < i \le \overline{m}. \end{cases}$$
 - **Boundary behavior**: Because $m = \overline{m} + 1$, the second condition $m - \rho < i \le \overline{m}$ omits the index $i = \overline{m} - \rho + 1$ whenever $\rho \ge 1$ (for example, at $m = 3$, $\overline{m} = 2$, $t = 3$, where $\tau = 1$ and $\rho = 1$, index $i = 2$ satisfies neither $1 \le i \le 1$ nor $2 < i \le 2$), leaving only $\rho - 1$ coordinates equal to $\tau + 1$ instead of $\rho$, as intended by the proof (`integer.tex:48-51`).
@@ -49,7 +51,7 @@ The notes below record mathematical boundary-condition refinements and indexing/
 
 ### 5. Nontrivial Bin Count $\overline{K} \ge 2$ ($b \ge 2$) for Optimal Tree-Height Upper Bounds (Theorem V.2, Corollary V.1)
 
-- **Source location**: `arXiv:2409.18573v2`, Section V, Theorem V.2 (`integer.tex:90`) and Corollary V.1 (`integer.tex:106`).
+- **Source location**: `arXiv:2409.18573v4`, Section V, Theorem V.2 (`integer.tex:90`) and Corollary V.1 (`integer.tex:106`).
 - **Source statement**: Theorem V.2 states that if $b = \overline{K}^{1/\tilde{m}} \in \mathbb{N}$ satisfies $b \le 16$, then $\overline{m}_{\mathrm{OPT}} \le \tilde{m}$; Corollary V.1 states that if $\overline{K} \le 16$, then $\overline{m}_{\mathrm{OPT}} = 1$.
 - **Boundary behavior**: With the paper's convention $\mathbb{N} = \{1, 2, \ldots\}$ (`prelim.tex:3`), at the degenerate single-bin case $\overline{K} = 1$ ($b = 1 \le 16$), every height $\overline{m} \ge 1$ has the unique positive factorization $(1, \ldots, 1)$ with $h(\overline{m}) = \overline{m}^2 \sum_{i=1}^{\overline{m}} (1 - 1) = 0$, so every $\overline{m} \ge 1$ (e.g. $\overline{m}_{\mathrm{OPT}} = 2$) minimizes $h(\overline{m})$.
 - **Lean resolution & witness**: `Papers.arxiv_2409_18573.le_of_isOptimalTreeHeight_of_le_sixteen` assumes `2 ≤ b`, and `Papers.arxiv_2409_18573.eq_one_of_isOptimalTreeHeight_le_sixteen` assumes `2 ≤ KBar`. Witness: `Papers.arxiv_2409_18573.errata_isOptimalTreeHeight_one_unbounded`.
@@ -58,7 +60,7 @@ The notes below record mathematical boundary-condition refinements and indexing/
 
 ### 6. Direct Cubic Comparison at $s = 2$ ($t = 11$) in Non-Common Branching (Lemma V.2, Appendix C)
 
-- **Source location**: `arXiv:2409.18573v2`, Appendix C (`intnoncommon.tex:28`).
+- **Source location**: `arXiv:2409.18573v4`, Appendix C (`intnoncommon.tex:28`).
 - **Source statement**: For prime $t = 4s + 3 \ge 11$ ($s \ge 2$), the proof bounds $(s + 1)^2 (15s + 7) < \frac{1}{3} t^3$ via the intermediate chain
   $$(s + 1)^2 (15s + 7) < 16 s^3 + 48 s^2 < \frac{1}{3}(4s + 3)^3.$$
 - **Boundary behavior**: At $s = 2$ ($t = 11$), the first step evaluates $(2 + 1)^2 (30 + 7) = 333$ whereas $16 \cdot 2^3 + 48 \cdot 2^2 = 320$, so the intermediate inequality reverses ($333 > 320$; it holds for $s \ge 3$). However, the target inequality $(s + 1)^2 (15s + 7) < \frac{1}{3}(4s + 3)^3$ itself holds at $s = 2$ ($333 < \frac{1331}{3} = 443.\overline{6}$) and for all $s \ge 2$ since $(4s + 3)^3 - 3(s + 1)^2(15s + 7) = 19s^3 + 33s^2 + 39s + 6 > 0$.
@@ -68,7 +70,7 @@ The notes below record mathematical boundary-condition refinements and indexing/
 
 ### 7. Arrow Typo $\overleftarrow{\mathcal{I}} = [a, b)$ vs. $\overrightarrow{\mathcal{I}} = [a, b)$ in Right Covering (`honaker.tex:37`)
 
-- **Source location**: `arXiv:2409.18573v2`, Appendix B (`honaker.tex:37`).
+- **Source location**: `arXiv:2409.18573v4`, Appendix B (`honaker.tex:37`).
 - **Source statement**: In describing the right greedy covering $\overline{\mathcal{C}}(\overleftarrow{\mathcal{I}})$ of $\overleftarrow{\mathcal{I}}(v) = [a, b) \setminus \overrightarrow{\mathcal{I}}(v)$, the bullet list states: *"If $\overleftarrow{\mathcal{I}} = [a, b)$, then $\overline{\mathcal{C}}(\overleftarrow{\mathcal{I}})$ is the empty set."*
 - **Boundary behavior**: Because $\overrightarrow{\mathcal{I}}(v)$ always contains the first bin $[a, a + (b - a)/K)$ when $a < b$, the complement $\overleftarrow{\mathcal{I}}(v)$ never equals $[a, b)$. At the last leaf $v = (n_1 - 1, \ldots, n_{m-1} - 1)$, one has $\overrightarrow{\mathcal{I}}(v) = [a, b)$ and therefore $\overleftarrow{\mathcal{I}}(v) = \emptyset$, which is the case where $\overline{\mathcal{C}}(v) = \emptyset$.
 - **Lean resolution & witness**: `Papers.arxiv_2409_18573.rightCumInterval_last_eq_empty` and `Papers.arxiv_2409_18573.rightGreedyCovering_eq_explicit` formalize $\overline{\mathcal{C}}(v) = \emptyset$ at the last leaf where $\overrightarrow{\mathcal{I}}(v) = [a, b)$ ($\overleftarrow{\mathcal{I}}(v) = \emptyset$). Witness: `Papers.arxiv_2409_18573.errata_rightCumInterval_ne_Ico`.
@@ -77,7 +79,7 @@ The notes below record mathematical boundary-condition refinements and indexing/
 
 ### 8. Stage Alignment in Trellis Edge Weights $w(v, v')$ (`consistency.tex:34`)
 
-- **Source location**: `arXiv:2409.18573v2`, Section VI (`consistency.tex:34`).
+- **Source location**: `arXiv:2409.18573v4`, Section VI (`consistency.tex:34`).
 - **Source statement**: For stages $\mathcal{V}_0 = \{\mathsf{root}\}$, $\mathcal{V}_1, \ldots, \mathcal{V}_{K-1} = \{0, \ldots, N\}$, and $\mathcal{V}_K = \{\mathsf{toor}\}$, the prose assigns to each edge $(v, v') \in \mathcal{E}_{i+1}$ ($i \in \{0, \ldots, K - 1\}$) the weight $w(v, v') = d(v, \widehat{h}_i)$.
 - **Boundary behavior**: Since $\widehat{\mathbf{h}} = (\widehat{h}_1, \ldots, \widehat{h}_K)$ is $1$-indexed and $v \in \mathcal{V}_0 = \{\mathsf{root}\}$ is a dummy start vertex, writing $d(v, \widehat{h}_i)$ at $i = 0$ references undefined $\widehat{h}_0$ and $\mathsf{root}$ while omitting $\widehat{h}_K$ at $i = K - 1$ (even identifying $\mathsf{root} = 0$ and shifting $\widehat{h}$ to $\widehat{h}_{i+1}$, summing $d(h_i, \widehat{h}_{i+1})$ on $K = 2, N = 1$, $\widehat{h} = (0, 1)$, $h = (1, 1)$ gives $|0 - 0| + |1 - 1| = 0 \neq 1 = \Delta(h, \widehat{h})$). Weighting $(v, v') \in \mathcal{E}_{i+1}$ by the destination state cost $w(v, v') = d(v', \widehat{h}_{i+1})$ (identifying $\mathsf{toor}$ at stage $K$ with the fixed terminal cumulative count $h_K = N$) makes every root-to-$\mathsf{toor}$ path cost coincide identically with $\Delta(\mathbf{h}, \widehat{\mathbf{h}}) = \sum_{j=1}^K d(h_j, \widehat{h}_j)$ in the Section VI consistency optimization problem and matches the Section VI backward/forward trellis recurrences.
 - **Lean resolution & witness**: `Papers.arxiv_2409_18573.trellisAlpha`, `Papers.arxiv_2409_18573.trellisNext`, and `Papers.arxiv_2409_18573.trellisOptimalCumCount` weight each transition into coordinate $j \in \mathrm{Fin}\,K$ by $d(v', \widehat{h}_j)$ (clamping the terminal coordinate to $N$), proving exact identity `additiveError_trellisOptimalCumCount_eq_alpha` and global optimality `additiveError_trellisOptimalCumCount_le`. Witness: `Papers.arxiv_2409_18573.errata_trellis_unshifted_edge_weight_mismatch`.
@@ -86,8 +88,8 @@ The notes below record mathematical boundary-condition refinements and indexing/
 
 - **Title**: *Optimal Tree-Based Mechanisms for Differentially Private Approximate CDFs*
 - **Author(s)**: V. Arvind Rameshwar, Anshoo Tandon, Abhay Sharma
-- **Copyright**: Copyright © 2024 V. Arvind Rameshwar, Anshoo Tandon, Abhay Sharma (preprint `arXiv:2409.18573v2`, 2024; journal version *IEEE Transactions on Information Theory*, 2026; retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.18573 (`arXiv:2409.18573v2`, 2024); DOI: https://doi.org/10.1109/tit.2026.3704677 (*IEEE Transactions on Information Theory*, 2026)
+- **Copyright**: Copyright © 2024 V. Arvind Rameshwar, Anshoo Tandon, Abhay Sharma (preprint `arXiv:2409.18573v4`, 2024; journal version *IEEE Transactions on Information Theory*, 2026; retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2409.18573 (`arXiv:2409.18573v4`, 2024); DOI: https://doi.org/10.1109/tit.2026.3704677 (*IEEE Transactions on Information Theory*, 2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -96,11 +98,11 @@ The notes below record mathematical boundary-condition refinements and indexing/
 
 ## Overview & Mathematical Scope
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of every compiled mathematical definition, lemma, proposition, theorem, corollary, worked example, and appendix proof in Rameshwar, Tandon, and Sharma (`arXiv:2409.18573v2`), exported via [`Papers/arxiv_2409_18573.lean`](Papers/arxiv_2409_18573/) inside `namespace Papers.arxiv_2409_18573`.
+This directory contains a complete, `sorry`-free Lean 4 formalization of every compiled mathematical definition, lemma, proposition, theorem, corollary, worked example, and appendix proof in Rameshwar, Tandon, and Sharma (`arXiv:2409.18573v4`), exported via [`Papers/arxiv_2409_18573.lean`](Papers/arxiv_2409_18573/) inside `namespace Papers.arxiv_2409_18573`.
 
 - **Axiomatic footprint**: Every declaration in `Papers.arxiv_2409_18573` depends **solely on standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with **zero** `megatheorem` axioms and **zero** assumed conjecture or preprint hypotheses.
 - **Canonical carriers**: Differential privacy, dataset adjacency, product Laplace mechanisms, and single-coordinate Laplace measures are stated directly on `InformationTheory.AdjacentDatasets`, `InformationTheory.IsDifferentiallyPrivate`, `InformationTheory.IsApproxIndistinguishable`, `InformationTheory.laplacePiMeasure` (`PaperLib.InformationTheory.DifferentialPrivacy.LaplaceMechanism`), and `TauCeti.Probability.laplaceMeasure` (`TauCeti.Probability.Distributions.Laplace.Basic`), together with `Mathlib` measure-theoretic Bochner integration, `Matrix.trace` / `Matrix.det`, `ConvexOn`, and `ArithmeticFunction.cardFactors`.
-- **Formalization notes & boundary witnesses**: Eight minor mathematical boundary-condition refinements and indexing/typographical discrepancies in `arXiv:2409.18573v2` are documented in `## Formalization Notes`, each paired with a compiling machine-checked counterexample theorem in [`ErrataWitnesses.lean`](Papers/arxiv_2409_18573/ErrataWitnesses.lean) alongside the end-to-end concrete pipeline instantiation `example_joint_tree_refined_trellis_pipeline`.
+- **Formalization notes & boundary witnesses**: Eight minor mathematical boundary-condition refinements and indexing/typographical discrepancies in `arXiv:2409.18573v4` are documented in `## Formalization Notes`, each paired with a compiling machine-checked counterexample theorem in [`ErrataWitnesses.lean`](Papers/arxiv_2409_18573/ErrataWitnesses.lean) alongside the end-to-end concrete pipeline instantiation `example_joint_tree_refined_trellis_pipeline`.
 
 ---
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rodrigo Santos Monteiro, "Algebraic
    Topology Without Open Sets: A Net Approach to Homotopy Theory in Limit Spaces",
-   arXiv:2412.11011 (v1), https://arxiv.org/abs/2412.11011v1. Original paper copyright (c) 2024
+   arXiv:2412.11011 (v2), https://arxiv.org/abs/2412.11011v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Mathlib.CategoryTheory.Adjunction.Basic
 # Core Filter, Net, and Preconvergence Definitions
 
 Foundational set-theoretic filter, preorder-net, and preconvergence-space definitions, convergence
-axioms, and bundled continuous maps for Chapters 1--3 of `arXiv:2412.11011v1` ("Algebraic Topology
+axioms, and bundled continuous maps for Chapters 1--3 of `arXiv:2412.11011v2` ("Algebraic Topology
 Without Open Sets: A Net Approach to Homotopy Theory in Limit Spaces" by Rodrigo Santos Monteiro).
 
 ## Main declarations
@@ -38,7 +38,7 @@ Without Open Sets: A Net Approach to Homotopy Theory in Limit Spaces" by Rodrigo
 
 ## Source correspondence
 
-- Preprint: Rodrigo Santos Monteiro, `arXiv:2412.11011v1` (`TCC-Arxiv.tex`):
+- Preprint: Rodrigo Santos Monteiro, `arXiv:2412.11011v2` (`TCC-Arxiv.tex`):
   Chapter 1 and Section 2.1.
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # Non-Linear Classification of Finite-Dimensional Simple $C^*$-Algebras
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Bojan Kuzma and Sushil Singla, *Non-linear classification of finite-dimensional simple $C^*$-algebras* (`arXiv:2407.21582`).
 
 ## Formalization Notes
@@ -76,7 +78,7 @@ In the proof at `main.tex:428`, this is justified via:
 - **Title**: *Non-linear classification of finite-dimensional simple $C^*$-algebras*
 - **Author(s)**: Bojan Kuzma, Sushil Singla
 - **Copyright**: Copyright © 2024 Bojan Kuzma, Sushil Singla (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.21582 (`arXiv:2407.21582`); arXiv math.OA (2024)
+- **Source**: https://arxiv.org/abs/2407.21582 (`arXiv:2407.21582v1`); arXiv math.OA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (including `## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

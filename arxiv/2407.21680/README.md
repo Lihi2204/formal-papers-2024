@@ -1,5 +1,7 @@
 # Formalization of *The Pascal Matrix, Commuting Tridiagonal Operators and Fourier Algebras* (`arXiv:2407.21680`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record discrepancies encountered between literal statements in the compiled source `main.tex` (W. Riley Casper & Ignacio Zurrián, *The Pascal Matrix, Commuting Tridiagonal Operators and Fourier Algebras*, `arXiv:2407.21680`, DOI `https://doi.org/10.1016/j.laa.2025.09.023`) and their formalized versions. Every item below refers strictly to the compiled source paper and is backed by both a compiling Lean 4 counterexample on canonical carriers and an amended theorem proved under standard Lean axioms.
@@ -60,7 +62,7 @@ The notes below record discrepancies encountered between literal statements in t
 - **Title**: *The Pascal Matrix, Commuting Tridiagonal Operators and Fourier Algebras*
 - **Author(s)**: W. Riley Casper, Ignacio Zurrián
 - **Copyright**: Copyright © 2026 W. Riley Casper, Ignacio Zurrián (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.21680 (`arXiv:2407.21680`); DOI: https://doi.org/10.1016/j.laa.2025.09.023; *Linear Algebra and its Applications* (Publication Date: 2026-01-01)
+- **Source**: https://arxiv.org/abs/2407.21680 (`arXiv:2407.21680v2`); DOI: https://doi.org/10.1016/j.laa.2025.09.023; *Linear Algebra and its Applications* (Publication Date: 2026-01-01)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

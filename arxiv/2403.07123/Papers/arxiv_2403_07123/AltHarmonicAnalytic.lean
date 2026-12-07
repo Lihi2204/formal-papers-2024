@@ -60,7 +60,7 @@ $\eta_{H^-}(s, a)$ from `C_H_Zeta.tex` (§1, §4, §5).
 
 ## Source correspondence (`C_H_Zeta.tex`)
 
-- Eq. `(11)` (L1478–1482): `integrableOn_etaHMinus`, `analyticOnNhd_etaHMinus_re_pos`,
+- Eq. (31) (L1478–1482): `integrableOn_etaHMinus`, `analyticOnNhd_etaHMinus_re_pos`,
   `hasSum_etaHMinus`.
 - L1553–1564 & L625–626: `iteratedDeriv_etaH_one`, `etaH_one_hasSum_taylor`.
 - L1671–1672: `etaH_two_eq`.

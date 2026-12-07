@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kaïs Ammari, Eric Bonnetier, Alessandro
    Duca, "Networks of sign-changing metamaterials: existence and spectral properties",
-   arXiv:2407.06661 (v1), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
+   arXiv:2407.06661 (v2), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5; see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 # Standard Spectral Representation on Irrational-Length Star Networks
 
 Formalization of Section 5.2 (`\label{weird}`, Proposition `\label{base_bis}`, L1096--1136)
-of Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`) under standard Lean axioms for
+of Ammari--Bonnetier--Duca (`arXiv:2407.06661v2`) under standard Lean axioms for
 `starStdOperator L hL D kMinus` when `1 ≤ D < N`, `kMinus < 0`, and `L i / L j ∉ ℚ` (`i ≠ j`).
 
 ## Main declarations
@@ -51,7 +51,7 @@ of Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`) under standard Lean axioms for
 ## Source correspondence & errata
 
 * Section 5.2 (`\ref{weird}`, `\ref{condis_bis}`, `\ref{disp_relbis}`, `\ref{base_bis}`).
-* Errata in `arXiv:2407.06661v1`: (1) Proposition `\ref{base_bis}` omits the `λ < 0` and
+* Errata in `arXiv:2407.06661v2`: (1) Proposition `\ref{base_bis}` omits the `λ < 0` and
   `λ = 0` branches (both yield nonzero eigenfunctions orthogonal to all `λ > 0` modes);
   (2) L1123 writes `+ √|k^-| ∑ coth(...)` instead of `- √|k^-| ∑ coth(...)` from dropping
   the sign of `k^- < 0`; (3) L1113 assumes `D ≥ 2` instead of using Kirchhoff balance when

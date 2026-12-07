@@ -19,7 +19,7 @@ public import Papers.arxiv_2412_19677.LagrangianDuality
 
 Formalizes genuine-carrier witnesses documenting mathematical boundary conditions in Mihailo
 Stojnic, *"Deep ReLU networks -- injectivity capacity upper bounds"*, `arXiv:2412.19677v1`
-(see `Papers/arxiv_2412_19677/README.md`, `## Formalization Notes`):
+(see `README.md`, `## Formalization Notes`):
 
 1. **Unconstrained random dual outer infimum (`(eq:ta16)`, `(eq:3layta16)`, `(eq:plta16)`)**:
    Without operator-norm ball constraints on `(z, t)`, on the positive-probability Gaussian event
@@ -37,10 +37,11 @@ Stojnic, *"Deep ReLU networks -- injectivity capacity upper bounds"*, `arXiv:241
    distinct negative input `x`, illustrating why weak injectivity holds asymptotically as `n → ∞`
    (proved in `isTypicallyInjectiveByMode_two_of_fRp2_pos`) rather than pointwise at fixed `n`.
 4. **Shared first-layer active support `S₁ = S₂` in `(eq:ex1a4a0a2)`–`(eq:ex1a4a0a3)` (Section 2,
-   L1060–1077)**: When two distinct inputs activate the same first-layer support (`S_{d₁} = S_{d₂} =
-   ∅`), the paired block matrix `[M | -M]` has rank at most `n < 2 n` (`n ≥ 1`), and output support
-   cardinality `|S₀|` can exceed `min(|S₁|, |S₂|)`; `SubspaceInjectivity.lean` instead separates
-   inputs directly on `V₁ ⊔ V₂` of dimension at most `2 n`.
+   L1098–1108)**: When two distinct inputs activate the same first-layer support (`S_{d₁} = S_{d₂}
+   = ∅`), the paired block matrix `[M | -M]` has rank at most `n < 2 n` (`n ≥ 1`), unconditionally
+   refuting `(eq:ex1a4a0a3)`. At `(n, m₁, m₂) = (2, 2, 3)` (using a rank-1 `3 × 2` matrix `A₂`
+   with `|S₀| = 3 < 2 n = 4`), `|S₀|` can also exceed `min(|S₁|, |S₂|)`. `SubspaceInjectivity.lean`
+   instead separates inputs directly on `V₁ ⊔ V₂` of dimension at most `2 n`.
 5. **Inner minimization printed as `\max` in `(eq:hrd9)`, `(eq:hrd11)`, `(eq:plhrd9)`**:
    `fq1InnerObj 0 1 1 1` and `fq2InnerObj 0 1` are unbounded above on `ℝ`.
 6. **Subscript `\gamma` vs. `\gamma_2` in `(eq:3layhrd16)`–`(eq:3layhrd17)`**: replacing
@@ -736,9 +737,9 @@ theorem rank_fromCols_neg_lt_two_mul {k n : ℕ} (hn : 1 ≤ n) (M : Matrix (Fin
   have hle := rank_fromCols_neg_le M
   omega
 
-/-- Explicit `(n, m₁, m₂) = (2, 2, 3)` counterexample to `(eq:ex1a4a0a2)`
-(`|S₀| ≤ min(|S₁|, |S₂|)`) when two distinct inputs `x₁ ≠ x₂` share the same Layer-1 active
-support `S₁ = S₂`: both Layer-1 post-activations have support size `2`,
+/-- Explicit `(n, m₁, m₂) = (2, 2, 3)` witness (using a rank-1 `3 × 2` matrix `A₂` with
+`|S₀| = 3 < 2 n = 4`) where two distinct inputs `x₁ ≠ x₂` share the same Layer-1 active support
+`S₁ = S₂`: both Layer-1 post-activations have support size `2`,
 `reluNet arch223 W x₁ = reluNet arch223 W x₂`, and the shared output has active support size
 `3 > min 2 2`. -/
 theorem exists_same_layer1_support_card_gt_min :

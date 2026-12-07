@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Heinz-Jürgen Schmidt, "Species of structure
-   and physical dimensions", arXiv:2404.19305 (v1), https://arxiv.org/abs/2404.19305v1. Original
+   and physical dimensions", arXiv:2404.19305 (v3), https://arxiv.org/abs/2404.19305v3. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,7 +50,7 @@ specialization `q = 1 / 2` recovering `sqrtQuantity` under standard Lean axioms.
 
 ## Source correspondence
 
-* `SSPDRevision.tex` (`arXiv:2404.19305v1`), Appendix C, Section `sec:RE` (lines 2017–2098):
+* `SSPDRevision.tex` (`arXiv:2404.19305v3`), Appendix C, Section `sec:RE` (lines 2017–2098):
   equations `defMq`, `defQ`, `defRhat`, `canonicaliso`, `R1R0`, and `hatR1`, and specialization
   to `q = 1 / 2`.
 

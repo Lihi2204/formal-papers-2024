@@ -134,7 +134,7 @@ private lemma dirichlet1D_ker_to_eigenpair {ℓ d b c : ℝ} (hℓ : 0 < ℓ)
   refine ⟨g, hg_cd, hg_eq, (SturmLiouville.isDirichletEigenpair1D_iff _ _ _ _ _).mpr
     ⟨hg_cd, fun s _ ↦ hg_ode s, hg0, hgℓ, x₀ 0, hx₀_oo, hg_ne⟩⟩
 
-/-! ### 1. Introductory Unit-Domain Reaction--Diffusion Equation (`\label{eq:linear_rd_sol}`) -/
+/-! ### 1. Introductory Unit-Domain Reaction--Diffusion Equation (Eq. (1.2)) -/
 
 /-- Analytical solution $u(x, t) = \mathrm{e}^{(c_1 - d_1 \pi^2)t} \sin(\pi x_0)$ of
 $u_t = d_1 u_{xx} + c_1 u$ on $(0, 1)$ with homogeneous Dirichlet boundary conditions. -/
@@ -181,7 +181,7 @@ theorem introRDSol_indistinguishable_iff {c₁ d₁ c₂ d₂ T : ℝ} (hT : 0 <
     show Real.pi * (1 / 2) = Real.pi / 2 by ring, Real.sin_pi_div_two, mul_one] at hval
   exact mul_right_cancel₀ (half_pos hT).ne' (Real.exp_injective hval)
 
-/-- Concrete indistinguishable witness from Figure 1b (`\label{fig1}`): $(1, 1/20)$ and
+/-- Concrete indistinguishable witness from Figure 1b (Section 1): $(1, 1/20)$ and
 $(1 + \pi^2 / 10, 3/20)$ are distinct and indistinguishable on $(0, 1) \times (0, T)$. -/
 theorem introRDSol_fig1b_witness {T : ℝ} (hT : 0 < T) :
     AreIndistinguishableOn (openInterval1D 1) T
@@ -323,7 +323,7 @@ theorem dirichlet1D_noDrift_identifiableAuxSet_iff {ℓ d c : ℝ} (hℓ : 0 < �
 
 /-! ### 3. Case I (No Drift), Weak Sobolev Equivalence, and Non-Modal Identifiability -/
 
-/-- Case I (no drift) spectral characterization (`\label{dirichlet_efuns}`). -/
+/-- Case I (no drift) spectral characterization (Section 3.3, Eq. (3.13)). -/
 theorem dirichlet1D_noDrift_eigenvalue_iff {ℓ d c : ℝ} (hd : 0 < d) (hℓ : 0 < ℓ) :
     SturmLiouville.IsDirichletEigenvalue1D ℓ d 0 c ↔
       ∃ n : ℕ, 0 < n ∧ c = d * (n * Real.pi / ℓ) ^ 2 := by
@@ -500,7 +500,7 @@ theorem isLinearParabolicSol_dirichletNoDriftModeSol_pair {ℓ d₁ c₁ d₂ c�
     rw [show c₁ - d₁ * (n * Real.pi / ℓ) ^ 2 = c₂ - d₂ * (n * Real.pi / ℓ) ^ 2 by linarith]
   exact ⟨hsingle d₁ c₁, heq ▸ hsingle d₂ c₂⟩
 
-/-- Case II (constant drift) spectral characterization (`\label{fig3_b}`). -/
+/-- Case II (constant drift) spectral characterization (Section 3.3, Figure 3b). -/
 theorem dirichlet1D_drift_eigenvalue_iff {ℓ d b c : ℝ} (hd : 0 < d) (hℓ : 0 < ℓ) :
     SturmLiouville.IsDirichletEigenvalue1D ℓ d b c ↔
       ∃ n : ℕ, 0 < n ∧ c = SturmLiouville.dirichletEigenval1D ℓ d b n :=
@@ -650,6 +650,7 @@ theorem dirichletParam1D_drift_mem_auxNonIdentifiableSet {ℓ d b : ℝ} {n : �
   refine ⟨hker, param1D (2 * d) (2 * b) lam, param1D d b 0,
     fun x ↦ 1 * SturmLiouville.dirichletEigenfun1D ℓ (2 * d - d) (2 * b - b) n (x 0),
     dirichletDriftModeSol ℓ (2 * d - d) (2 * b - b) (2 * d) lam 1 n,
+    by rw [param1D_fst]; linarith, by rw [param1D_fst]; exact hd,
     fun h ↦ by linarith [(param1D_inj.mp h).1],
     by rw [param1D_sub]; congr 1 <;> ring,
     ⟨x₀, hx₀, by simpa only [one_mul] using hφ_ne⟩, hpair.2.1, hpair.2.2⟩
@@ -663,14 +664,14 @@ theorem dirichletParam1D_noDrift_mem_auxNonIdentifiableSet {ℓ d : ℝ} {n : �
   have h := dirichletParam1D_drift_mem_auxNonIdentifiableSet (b := 0) hd hℓ hn T
   simpa [SturmLiouville.dirichletEigenval1D_apply] using h
 
-/-- Case II Step 4 nonnegative ground-state witness (`\label{fig3_b}`): for $n = 1$, $d > 0$, and
+/-- Case II Step 4 nonnegative ground-state witness (Figure 3b): for $n = 1$, $d > 0$, and
 $\ell > 0$, the shared first-mode drift solution is nonnegative on $(0, \ell) \times [0, T)$. -/
 theorem dirichlet1D_drift_step4_nonneg {ℓ d b : ℝ} (hd : 0 < d) (hℓ : 0 < ℓ) (T : ℝ) :
     let Ω := openInterval1D ℓ
     let bc := dirichletBC (boundary1D ℓ)
     let A := param1D d b (SturmLiouville.dirichletEigenval1D ℓ d b 1)
     A ∈ auxNonIdentifiableSet Ω T bc ∧
-      ∃ A₁ A₂ u₀ u, A₁ ≠ A₂ ∧ A₁ - A₂ = A ∧ (∃ x ∈ Ω, u₀ x ≠ 0) ∧
+      ∃ A₁ A₂ u₀ u, 0 < A₁.1 ∧ 0 < A₂.1 ∧ A₁ ≠ A₂ ∧ A₁ - A₂ = A ∧ (∃ x ∈ Ω, u₀ x ≠ 0) ∧
         (∀ x ∈ Ω, ∀ t ∈ Set.Ico 0 T, 0 ≤ u x t) ∧
         IsLinearParabolicSol Ω T bc A₁ u₀ u ∧ IsLinearParabolicSol Ω T bc A₂ u₀ u := by
   intro Ω bc A
@@ -687,6 +688,7 @@ theorem dirichlet1D_drift_step4_nonneg {ℓ d b : ℝ} (hd : 0 < d) (hℓ : 0 < 
     param1D (2 * d) (2 * b) lam, param1D d b 0,
     fun x ↦ 1 * SturmLiouville.dirichletEigenfun1D ℓ (2 * d - d) (2 * b - b) 1 (x 0),
     dirichletDriftModeSol ℓ (2 * d - d) (2 * b - b) (2 * d) lam 1 1,
+    by rw [param1D_fst]; linarith, by rw [param1D_fst]; exact hd,
     fun h ↦ by linarith [(param1D_inj.mp h).1],
     by rw [param1D_sub]; dsimp [A, lam]; congr 1 <;> ring,
     ⟨x₀, hx₀, by simpa only [one_mul, show 2 * d - d = d by ring,
@@ -697,23 +699,23 @@ theorem dirichlet1D_drift_step4_nonneg {ℓ d b : ℝ} (hd : 0 < d) (hℓ : 0 < 
   exact mul_nonneg (Real.exp_pos _).le
     (SturmLiouville.dirichletEigenfun1D_one_pos hℓ (mem_openInterval1D_iff.mp hx)).le
 
-/-- Case I Step 4 nonnegative ground-state witness (`\label{fig3}`). -/
+/-- Case I Step 4 nonnegative ground-state witness (Figure 3a). -/
 theorem dirichlet1D_noDrift_step4_nonneg {ℓ d : ℝ} (hd : 0 < d) (hℓ : 0 < ℓ) (T : ℝ) :
     let Ω := openInterval1D ℓ
     let bc := dirichletBC (boundary1D ℓ)
     let A := param1D d 0 (d * (Real.pi / ℓ) ^ 2)
     A ∈ auxNonIdentifiableSet Ω T bc ∧
-      ∃ A₁ A₂ u₀ u, A₁ ≠ A₂ ∧ A₁ - A₂ = A ∧ (∃ x ∈ Ω, u₀ x ≠ 0) ∧
+      ∃ A₁ A₂ u₀ u, 0 < A₁.1 ∧ 0 < A₂.1 ∧ A₁ ≠ A₂ ∧ A₁ - A₂ = A ∧ (∃ x ∈ Ω, u₀ x ≠ 0) ∧
         (∀ x ∈ Ω, ∀ t ∈ Set.Ico 0 T, 0 ≤ u x t) ∧
         IsLinearParabolicSol Ω T bc A₁ u₀ u ∧ IsLinearParabolicSol Ω T bc A₂ u₀ u := by
-  simpa [SturmLiouville.dirichletEigenval1D_apply] using dirichlet1D_drift_step4_nonneg
-    (b := 0) hd hℓ T
+  simpa only [SturmLiouville.dirichletEigenval1D_apply, zero_pow two_ne_zero, zero_div, zero_add,
+    Nat.cast_one, one_mul] using dirichlet1D_drift_step4_nonneg (b := 0) hd hℓ T
 
-/-- Case II Step 4 excited-mode sign change (`\label{fig3_b}`): for $n \ge 2$, $\ell > 0$, and
-$c_0 \neq 0$, every spatial slice of `dirichletDriftModeSol` strictly changes sign on $(0, \ell)$.
--/
-theorem dirichletDriftModeSol_sign_change_of_two_le {ℓ : ℝ} (hℓ : 0 < ℓ) (d b d₁ c₁ : ℝ)
-    {c₀ : ℝ} (hc₀ : c₀ ≠ 0) {n : ℕ} (hn : 2 ≤ n) (t : ℝ) :
+/-- Case II Step 4 excited-mode sign change (Figure 3b): for $n \ge 2$, $\ell > 0$, $d \neq 0$,
+and $c_0 \neq 0$, every spatial slice of `dirichletDriftModeSol` strictly changes sign on
+$(0, \ell)$. -/
+theorem dirichletDriftModeSol_sign_change_of_two_le {ℓ : ℝ} (hℓ : 0 < ℓ) (d : ℝ) (_hd : d ≠ 0)
+    (b d₁ c₁ : ℝ) {c₀ : ℝ} (hc₀ : c₀ ≠ 0) {n : ℕ} (hn : 2 ≤ n) (t : ℝ) :
     (∃ x₁ ∈ openInterval1D ℓ, 0 < dirichletDriftModeSol ℓ d b d₁ c₁ c₀ n x₁ t) ∧
       (∃ x₂ ∈ openInterval1D ℓ, dirichletDriftModeSol ℓ d b d₁ c₁ c₀ n x₂ t < 0) := by
   obtain ⟨⟨s₁, hs₁, hpos₁⟩, ⟨s₂, hs₂, hneg₂⟩⟩ :=
@@ -730,12 +732,12 @@ theorem dirichletDriftModeSol_sign_change_of_two_le {ℓ : ℝ} (hℓ : 0 < ℓ)
       ⟨euclideanFin1EquivReal.symm s₂, by simpa using hs₂,
       mul_neg_of_pos_of_neg (mul_pos hc_pos hexp) (by simpa using hneg₂)⟩⟩
 
-/-- Case I Step 4 excited-mode sign change (`\label{fig3}`) for $n \ge 2$ and $c_0 \neq 0$. -/
+/-- Case I Step 4 excited-mode sign change (Figure 3a) for $n \ge 2$ and $c_0 \neq 0$. -/
 theorem dirichletNoDriftModeSol_sign_change_of_two_le {ℓ : ℝ} (hℓ : 0 < ℓ) (d₁ c₁ : ℝ)
     {c₀ : ℝ} (hc₀ : c₀ ≠ 0) {n : ℕ} (hn : 2 ≤ n) (t : ℝ) :
     (∃ x₁ ∈ openInterval1D ℓ, 0 < dirichletNoDriftModeSol ℓ d₁ c₁ c₀ n x₁ t) ∧
       (∃ x₂ ∈ openInterval1D ℓ, dirichletNoDriftModeSol ℓ d₁ c₁ c₀ n x₂ t < 0) := by
-  have h := dirichletDriftModeSol_sign_change_of_two_le hℓ 1 0 d₁ c₁ hc₀ hn t
+  have h := dirichletDriftModeSol_sign_change_of_two_le hℓ 1 one_ne_zero 0 d₁ c₁ hc₀ hn t
   simpa [dirichletDriftModeSol_apply, dirichletNoDriftModeSol_apply,
     SturmLiouville.dirichletEigenval1D_apply, SturmLiouville.dirichletEigenfun1D_apply] using h
 
@@ -748,7 +750,7 @@ theorem dirichlet1D_drift_not_mem_auxNonIdentifiableNonnegSet_of_two_le {ℓ T d
       auxNonIdentifiableNonnegSet (openInterval1D ℓ) T (dirichletBC (boundary1D ℓ)) := by
   intro hmem
   rw [mem_auxNonIdentifiableNonnegSet_iff] at hmem
-  obtain ⟨_, A₁, A₂, u₀, u, _, hsub, hu₀_ne, hunn, h₁, h₂⟩ := hmem
+  obtain ⟨_, A₁, A₂, u₀, u, _, _, _, hsub, hu₀_ne, hunn, h₁, h₂⟩ := hmem
   obtain ⟨t₀, ht₀, x₀, hx₀, hu_ne⟩ := exists_slice_ne_zero_of_isLinearParabolicSol hT hu₀_ne h₁
   have hker := memEllipticKer_slice_of_common_sol h₁ h₂ ht₀
   rw [hsub] at hker

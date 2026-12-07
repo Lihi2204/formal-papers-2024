@@ -20,11 +20,11 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 import Mathlib.Topology.MetricSpace.HausdorffDistance
 
 /-!
-# Subdifferential Quotient Calculus, Smoothing Properties, and Power Bounds for `arXiv:2411.07496`
+# Subdifferential Quotient Calculus, Smoothing Properties, and Power Bounds for `arXiv:2411.07496v2`
 
 Subdifferential quotient rules, critical-point relations, Nesterov smoothing and proximal subproblem
 identities, and step-schedule power bounds for Ganzhao Yuan, *ADMM for Structured Fractional
-Minimization* (`arXiv:2411.07496`).
+Minimization* (`arXiv:2411.07496v2`).
 
 ## Main declarations
 * `IsCalmAt`, `isCalmAt_of_lipschitz`, `frechetSubdiff_extQuotient_eq`,
@@ -38,11 +38,11 @@ Minimization* (`arXiv:2411.07496`).
   `lemma_lp_bounds_2`.
 
 ## Source correspondence
-* `main.tex` (`arXiv:2411.07496`): `main.tex:260-291`, `615`,
-  `890-954`, `1011-1106`.
+* `main.tex` (`arXiv:2411.07496v2`): `main.tex:261–322`, `676–682`,
+  `952–1008`, `1065–1160`.
 
 ## Formalization notes
-* `\label{lemma:nesterov:smoothing}`(b) (`main.tex:276`) states strict `0 < h(y) - h_μ(y)`, refuted
+* Lemma 3.9(b) (`main.tex:280, 287`) states strict `0 < h(y) - h_μ(y)`, refuted
   at `y = 0` for `h(y) = ‖y‖` by `lemma_nesterov_smoothing_strict_pos_counterexample`; we prove
   `0 ≤ h(y) - h_μ(y) ≤ (μ / 2) C_h²`. See `Papers/arxiv_2411_07496/README.md`.
 -/
@@ -180,7 +180,7 @@ private lemma innerFrechetSubdiff_subset_of_calm_mul {F G : X → EReal} {x : X}
           mul_le_mul_of_nonneg_right hz3 (norm_nonneg _))
     nlinarith [hmul, abs_le.1 hq, norm_nonneg (z - x)]
 
-/-- Fréchet subdifferential quotient reduction (`\label{lemma:quotient}`(a)). -/
+/-- Fréchet subdifferential quotient reduction (Lemma A.1(a)). -/
 theorem frechetSubdiff_extQuotient_eq {φ₁ : X → EReal} {φ₂ : X → ℝ} {x : X} (hbot : ∀ z, φ₁ z ≠ ⊥)
     (hx : x ∈ effDom φ₁) (h₂ : 0 < φ₂ x) (hcalm : IsCalmAt φ₂ x) : innerFrechetSubdiff (extQuotient
     φ₁ φ₂) x = ((φ₂ x) ^ 2)⁻¹ • innerFrechetSubdiff (fun z ↦ (φ₂ x : EReal) * φ₁ z - (((φ₁ x).toReal
@@ -232,7 +232,7 @@ theorem frechetSubdiff_extQuotient_eq {φ₁ : X → EReal} {φ₂ : X → ℝ} 
       · rw [hφx, EReal.toReal_coe, hGx, EReal.toReal_zero, sub_zero]; field_simp [h₂.ne', hpos.ne']
     · left; exact extQuotient_of_notMem hzd
 
-/-- Exact Fréchet subdifferential quotient rule (`\label{lemma:quotient}`(b)) for differentiable
+/-- Exact Fréchet subdifferential quotient rule (Lemma A.1(b)) for differentiable
 positive denominator `φ₂`. -/
 theorem frechetSubdiff_extQuotient_of_hasGradientAt [CompleteSpace X] {φ₁ : X → EReal} {φ₂ : X → ℝ}
     {x g₂ : X} (hbot : ∀ z, φ₁ z ≠ ⊥) (hx : x ∈ effDom φ₁) (h₂ : 0 < φ₂ x) (hg : HasGradientAt φ₂ g₂
@@ -252,7 +252,7 @@ theorem frechetSubdiff_extQuotient_of_hasGradientAt [CompleteSpace X] {φ₁ : X
     add_sub_cancel_right _ _⟩, fun hw ↦ ?_⟩
   rcases mem_sub.1 hw with ⟨u, hu, _, hv, rfl⟩; rwa [mem_singleton_iff.1 hv, sub_add_cancel]
 
-/-- Upper-inclusion chain (`\label{lemma:quotient}`(c)) for `∂̂(φ₁ / φ₂)(x)` when
+/-- Upper-inclusion chain (Lemma A.1(c)) for `∂̂(φ₁ / φ₂)(x)` when
 `0 ≤ (φ₁ x).toReal` and `φ₂` is convex and calm at `x`. -/
 theorem frechetSubdiff_extQuotient_subset_of_convexOn [CompleteSpace X] {φ₁ : X → EReal} {φ₂ : X →
     ℝ} {x : X} (hbot : ∀ z, φ₁ z ≠ ⊥) (hx : x ∈ effDom φ₁) (h₁ : 0 ≤ (φ₁ x).toReal) (h₂ : 0 < φ₂ x)
@@ -604,7 +604,7 @@ private lemma isCompact_realSubdiff_of_convexOn {g : X → ℝ} (hg : ConvexOn �
   rw [Metric.mem_closedBall, dist_zero_right, ← (InnerProductSpace.toDual ℝ X).norm_map v]
   exact hK.norm_le_of_mem_clarkeSubdiff hv
 
-/-- Pointwise collapse (`\label{def:c:point:eps}` at `ε = 0`): `x⁺ = x`, `y⁺ = y = A x`,
+/-- Pointwise collapse (Definition 6.1 at `ε = 0`): `x⁺ = x`, `y⁺ = y = A x`,
 `z⁺ = z ∈ ∂h(A x)`, and `IsCriticalPoint f δ g A h d x`. -/
 theorem eq_and_isCriticalPoint_of_isEpsCriticalPoint_zero {f : X → ℝ} {δ : X → EReal} {g : X → ℝ} {A
     : X →L[ℝ] Y} {h : Y → ℝ} {d : X → ℝ} {C_d : ℝ} {x_plus x : X} {y_plus y z_plus z : Y} (hδ_bot :
@@ -744,7 +744,7 @@ theorem lemma_y_subproblem [CompleteSpace Y] {h : Y → ℝ} (hconv : ConvexOn �
     yProxCheck_def h b β μ ▸ norm_proximalMap_nesterovSmooth_sub_le hconv hC hlip hβ hμ b⟩
 end NesterovSmoothingWrappers
 
-/-- Counterexample to strict positivity in `\label{lemma:nesterov:smoothing}`(b) at `y = 0`. -/
+/-- Counterexample to strict positivity in Lemma 3.9(b) at `y = 0`. -/
 theorem lemma_nesterov_smoothing_strict_pos_counterexample : ConvexOn ℝ univ (fun y : EuclideanSpace
     ℝ (Fin 1) ↦ ‖y‖) ∧ (0 : ℝ) ≤ 1 ∧ (∀ y₁ y₂ : EuclideanSpace ℝ (Fin 1), |‖y₁‖ - ‖y₂‖| ≤ 1 * ‖y₁ -
     y₂‖) ∧ (0 : ℝ) < 1 ∧ ‖(0 : EuclideanSpace ℝ (Fin 1))‖ - nesterovSmooth (fun y : EuclideanSpace ℝ
@@ -770,7 +770,7 @@ private lemma rpow_add_one_sub_bounds {x p : ℝ} (hx : 0 < x) (hp : p ∈ Ioo (
   exact ⟨mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos (hx.trans hxc) hc1.le hexp) hp.1.le,
     mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos hx hxc.le hexp) hp.1.le⟩
 
-/-- General-`ξ` schedule ratio bound (`\label{lemma:bound:mumumu}` for `t ≥ 2`). -/
+/-- General-`ξ` schedule ratio bound (Lemma A.3 for `t ≥ 2`). -/
 theorem smoothSeq_ratio_sub_one_sq_le_of_two_le {β₀ ξ p χ : ℝ} (hβ₀ : 0 < β₀) (hξ : 0 < ξ) (hp : p ∈
     Ioo (0 : ℝ) 1) (hχ : 0 < χ) {t : ℕ} (ht : 2 ≤ t) : (smoothSeq β₀ ξ p χ (t - 1) / smoothSeq β₀ ξ
     p χ t - 1) ^ 2 ≤ 6 / (t : ℝ) - 6 / ((t : ℝ) + 1) := by

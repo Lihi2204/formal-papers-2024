@@ -48,13 +48,13 @@ Renard, Rigo, and Whiteland (*$q$-Parikh matrices and $q$-deformed binomial coef
 - `parikh.tex`:
   - Section 1 example (lines 151–153):
     `qBinomialEval_one`, `qBinomial_abaaba_ba`, `qBinomialEval_one_abaaba_ba`.
-  - Section 2 (`\label{thm:powers}`, lines 310–315):
+  - Section 2 (Theorem 2.4, lines 310–315):
     `embeddingWeight`, `qBinomial_eq_sum_subwordEmbedding`, `rightSubwordSets`,
     `qBinomial_eq_sum_rightSubwordSets`, `natDegree_qBinomial_le`,
     `coeff_qBinomial_eq_zero_of_lt`, `toLaurent_qBinomialInt_append`.
-  - Section 2 example (lines 319–321):
+  - Section 2 (Example 2.5, lines 319–321):
     `exists_subwordEmbedding_example_weight`.
-  - Section 2.2 (`\label{cor:reversal}`, lines 461–467):
+  - Section 2.2 (Proposition 2.12, lines 461–467):
     `qBinomial_eq_reflect_reverse`, `coeff_qBinomial_reverse`,
     `toLaurent_qBinomialInt_eq_mul_invEval_reverse`.
 
@@ -63,7 +63,7 @@ Renard, Rigo, and Whiteland (*$q$-Parikh matrices and $q$-deformed binomial coef
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_05657
 
@@ -83,7 +83,7 @@ def embeddingWeight {α : Type*} {u v : List α}
 lemma embeddingWeight_def {α : Type*} {u v : List α}
     (e : SubwordEmbedding (toSubword v) (toSubword u)) :
     embeddingWeight e =
-      ∑ j : Fin v.length, (u.length - 1 - (e j : ℕ) - (v.length - 1 - (j : ℕ))) := rfl
+      ∑ j : Fin v.length, (u.length - 1 - (e j : ℕ) - (v.length - 1 - (j : ℕ))) := by rfl
 
 private lemma embeddingWeight_eq_sum_subword {α : Type*} {u v : List α}
     (e : SubwordEmbedding (toSubword v) (toSubword u)) :
@@ -430,7 +430,7 @@ def rightSubwordSets {α : Type*} [DecidableEq α] (u v : List α) : Finset (Fin
 lemma rightSubwordSets_def {α : Type*} [DecidableEq α] (u v : List α) :
     rightSubwordSets u v =
       ((Finset.Icc 1 u.length).powersetCard v.length).filter fun Y ↦
-        (Y.sort (· ≥ ·)).map (fun y ↦ u.reverse[y - 1]?) = v.map some := rfl
+        (Y.sort (· ≥ ·)).map (fun y ↦ u.reverse[y - 1]?) = v.map some := by rfl
 
 @[simp, grind =] lemma mem_rightSubwordSets {α : Type*} [DecidableEq α] {u v : List α}
     {Y : Finset ℕ} :
@@ -890,8 +890,9 @@ theorem toLaurent_qBinomialInt_eq_mul_invEval_reverse {α : Type*} [DecidableEq 
           ((v.length * (u.length - v.length) : ℕ) : ℤ) := by push_cast [hle]; ring
     rw [hexp]
     let N := v.length * (u.length - v.length)
-    have hdeg : (qBinomialInt u.reverse v.reverse).natDegree ≤ N :=
-      (Polynomial.natDegree_map_le).trans
+    have hdeg : (qBinomialInt u.reverse v.reverse).natDegree ≤ N := by
+      rw [qBinomialInt_def]
+      exact Polynomial.natDegree_map_le.trans
         (by simpa [N] using natDegree_qBinomial_le u.reverse v.reverse)
     have href := Polynomial.eval₂_reflect_mul_pow
       (LaurentPolynomial.C : ℤ →+* ℤ[T;T⁻¹]) (LaurentPolynomial.T (-1)) N

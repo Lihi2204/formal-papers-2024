@@ -48,80 +48,82 @@ summation-range and variable-substitution discrepancies in the source formulas:
 
 ## Main declarations
 
-- `Papers.«arxiv-2406.08503».arrayPoly`, `Papers.«arxiv-2406.08503».arrayPoly_def`,
-  `Papers.«arxiv-2406.08503».arrayPoly_eq_sum_choose`,
-  `Papers.«arxiv-2406.08503».arrayPoly_eq_zero_of_lt`,
-  `Papers.«arxiv-2406.08503».arrayPoly_self`,
-  `Papers.«arxiv-2406.08503».arrayPoly_zero_right`,
-  `Papers.«arxiv-2406.08503».hasSum_arrayPoly_div_factorial`,
-  `Papers.«arxiv-2406.08503».arrayPoly_powerSeries_eq`: array polynomials $S_v^m(x)$ and their
+- `Papers.arxiv_2406_08503.arrayPoly`, `Papers.arxiv_2406_08503.arrayPoly_def`,
+  `Papers.arxiv_2406_08503.arrayPoly_eq_sum_choose`,
+  `Papers.arxiv_2406_08503.arrayPoly_eq_zero_of_lt`,
+  `Papers.arxiv_2406_08503.arrayPoly_self`,
+  `Papers.arxiv_2406_08503.arrayPoly_zero_right`,
+  `Papers.arxiv_2406_08503.hasSum_arrayPoly_div_factorial`,
+  `Papers.arxiv_2406_08503.arrayPoly_powerSeries_eq`: array polynomials $S_v^m(x)$ and their
   exponential generating series.
-- `Papers.«arxiv-2406.08503».bernoulliPolySeries`,
-  `Papers.«arxiv-2406.08503».bernoulliPolySeries_mul_exp_sub_one`,
-  `Papers.«arxiv-2406.08503».bernoulliPolySeries_formal_eq_six_one`,
-  `Papers.«arxiv-2406.08503».bernoulliPolySeries_formal_eq_six_two`,
-  `Papers.«arxiv-2406.08503».hasSum_bernoulli_neg_mul_exp`,
-  `Papers.«arxiv-2406.08503».exp_mul_tsum_bernoulli_neg`,
-  `Papers.«arxiv-2406.08503».hasSum_exp_mul_one_sub_exp_pow_div`,
-  `Papers.«arxiv-2406.08503».exp_mul_tsum_one_sub_exp_pow_div_eq`: formal and complex shifted
+- `Papers.arxiv_2406_08503.bernoulliPolySeries`,
+  `Papers.arxiv_2406_08503.bernoulliPolySeries_mul_exp_sub_one`,
+  `Papers.arxiv_2406_08503.bernoulliPolySeries_formal_eq_six_one`,
+  `Papers.arxiv_2406_08503.bernoulliPolySeries_formal_eq_six_two`,
+  `Papers.arxiv_2406_08503.hasSum_bernoulli_neg_mul_exp`,
+  `Papers.arxiv_2406_08503.exp_mul_tsum_bernoulli_neg`,
+  `Papers.arxiv_2406_08503.hasSum_exp_mul_one_sub_exp_pow_div`,
+  `Papers.arxiv_2406_08503.exp_mul_tsum_one_sub_exp_pow_div_eq`: formal and complex shifted
   Bernoulli and logarithmic generating identities.
-- `Papers.«arxiv-2406.08503».neg_one_pow_mul_factorial_div_succ_eq_sum_signedStirlingFirst`,
-  `Papers.«arxiv-2406.08503».bernoulli_eval_eq_sum_stirlingSecond`,
-  `Papers.«arxiv-2406.08503».errata_theorem3_literal_bounds`,
-  `Papers.«arxiv-2406.08503».sum_arrayPoly_eq_bernoulli_eval`,
-  `Papers.«arxiv-2406.08503».sum_arrayPoly_eq_sum_choose_bernoulli`,
-  `Papers.«arxiv-2406.08503».errata_eq_afI2_literal`,
-  `Papers.«arxiv-2406.08503».sum_stirlingSecond_eq_sum_arrayPoly`,
-  `Papers.«arxiv-2406.08503».errata_eq_afI0_literal`,
-  `Papers.«arxiv-2406.08503».bernoulli_eval_eq_sum_signedStirlingFirst_arrayPoly`,
-  `Papers.«arxiv-2406.08503».sum_choose_I_mul_bernoulli_eq_sum_signedStirlingFirst_arrayPoly`:
+- `Papers.arxiv_2406_08503.neg_one_pow_mul_factorial_div_succ_eq_sum_signedStirlingFirst`,
+  `Papers.arxiv_2406_08503.bernoulli_eval_eq_sum_stirlingSecond`,
+  `Papers.arxiv_2406_08503.errata_theorem3_literal_bounds`,
+  `Papers.arxiv_2406_08503.sum_arrayPoly_eq_bernoulli_eval`,
+  `Papers.arxiv_2406_08503.sum_arrayPoly_eq_sum_choose_bernoulli`,
+  `Papers.arxiv_2406_08503.errata_eq_afI2_literal`,
+  `Papers.arxiv_2406_08503.sum_stirlingSecond_eq_sum_arrayPoly`,
+  `Papers.arxiv_2406_08503.errata_eq_afI0_literal`,
+  `Papers.arxiv_2406_08503.bernoulli_eval_eq_sum_signedStirlingFirst_arrayPoly`,
+  `Papers.arxiv_2406_08503.sum_choose_I_mul_bernoulli_eq_sum_signedStirlingFirst_arrayPoly`:
   Stirling--Bernoulli--array identities and counterexamples to unadjusted source index bounds.
-- `Papers.«arxiv-2406.08503».bernoulliDetMatrix`,
-  `Papers.«arxiv-2406.08503».bernoulliDetMatrix_apply`,
-  `Papers.«arxiv-2406.08503».bernoulli_eq_det`: Hessenberg reciprocal-factorial determinant formula
+- `Papers.arxiv_2406_08503.bernoulliDetMatrix`,
+  `Papers.arxiv_2406_08503.bernoulliDetMatrix_apply`,
+  `Papers.arxiv_2406_08503.bernoulli_eq_det`: Hessenberg reciprocal-factorial determinant formula
   for Bernoulli numbers.
 
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2406.08503v1`):
 
-- Section 1 (`\label{sna}`): `arrayPoly`, `arrayPoly_def`, `arrayPoly_eq_sum_choose`,
-  `arrayPoly_eq_zero_of_lt`, `arrayPoly_self`, `arrayPoly_zero_right`,
+- Section 1, Eq. `(1.5)` (`main.tex:134–137`): `arrayPoly`, `arrayPoly_def`,
+  `arrayPoly_eq_sum_choose`, `arrayPoly_eq_zero_of_lt`, `arrayPoly_self`, `arrayPoly_zero_right`,
   `hasSum_arrayPoly_div_factorial`, `arrayPoly_powerSeries_eq`.
-- Section 6 (`\label{bx11}`, `\label{Ey}`): `bernoulliPolySeries`,
+- Section 6, Eqs. `(6.1)`–`(6.2)` (`main.tex:718–726`): `bernoulliPolySeries`,
   `bernoulliPolySeries_mul_exp_sub_one`, `bernoulliPolySeries_formal_eq_six_one`,
   `bernoulliPolySeries_formal_eq_six_two`, `hasSum_bernoulli_neg_mul_exp`,
   `exp_mul_tsum_bernoulli_neg`, `hasSum_exp_mul_one_sub_exp_pow_div`,
   `exp_mul_tsum_one_sub_exp_pow_div_eq`.
-- Section 6 (`\label{Ey1}`): `bernoulli_eval_eq_sum_stirlingSecond` (repaired bounds $0 \le v \le m$
-  and $1 \le n \le v + 1$), `errata_theorem3_literal_bounds`.
-- Section 6 (`\label{af-I2}`): `sum_arrayPoly_eq_bernoulli_eval`,
+- Section 6, Theorem 3 / Eq. `(6.3)` (`main.tex:748–754`): `bernoulli_eval_eq_sum_stirlingSecond`
+  (repaired bounds $0 \le v \le m$ and $1 \le n \le v + 1$), `errata_theorem3_literal_bounds`.
+- Section 6, Eq. `(6.4)` (`main.tex:767–771`): `sum_arrayPoly_eq_bernoulli_eval`,
   `sum_arrayPoly_eq_sum_choose_bernoulli` (repaired upper limit $m + 1$ and argument $a$),
   `errata_eq_afI2_literal`.
-- Section 6 (`\label{af-I0}`): `sum_stirlingSecond_eq_sum_arrayPoly` (repaired bounds and argument
-  $a$), `errata_eq_afI0_literal`.
-- Section 6 (`\label{dn2}`, `\label{af-I01}`):
+- Section 6, Eq. `(6.5)` (`main.tex:774–778`): `sum_stirlingSecond_eq_sum_arrayPoly` (repaired
+  bounds and argument $a$), `errata_eq_afI0_literal`.
+- Section 6, Eq. `(6.6)` and Theorem 4 / Eq. `(6.7)` (`main.tex:780–797`):
   `neg_one_pow_mul_factorial_div_succ_eq_sum_signedStirlingFirst`,
   `bernoulli_eval_eq_sum_signedStirlingFirst_arrayPoly`,
   `sum_choose_I_mul_bernoulli_eq_sum_signedStirlingFirst_arrayPoly`.
-- Section 6 (unlabelled determinant formula, lines 940--949): `bernoulliDetMatrix`,
+- Section 6, determinant formula (`main.tex:940–949`): `bernoulliDetMatrix`,
   `bernoulliDetMatrix_apply`, `bernoulli_eq_det`.
 
 ## Formalization notes
 
-- In `\label{Ey1}`, the summation limits are written as $\sum_{v=1}^{m} \sum_{n=1}^{v}$ instead of
-  $\sum_{v=0}^{m} \sum_{n=1}^{v+1}$, omitting both the $v = 0$ term ($a^m$) and the diagonal
-  $n = v + 1$ term ($S_2(v, v) = 1$). At $m = 1, a = 1$, the literal sum evaluates to $0$ whereas
-  $B_1(1) = 1/2$ (`errata_theorem3_literal_bounds`).
-- In `\label{af-I2}`, the left-hand sum stops at $n = m$ instead of $n = m + 1$ and evaluates
-  $S_{n-1}^m$ at $x = a + i b$ rather than $a$. At $m = 1, a = b = 1, x = 1 + i$, the literal
-  left-hand side equals $1 + i$ whereas the right-hand side equals $1/2$ (`errata_eq_afI2_literal`).
-- In `\label{af-I0}`, the left-hand side inherits the truncated bounds
-  $\sum_{v=1}^{m} \sum_{n=1}^{v}$ and the right-hand side evaluates $S_n^m$ at $x$ rather than $a$
-  (`errata_eq_afI0_literal`).
+- In Theorem 3 / Eq. `(6.3)` (`main.tex:748–754`), the summation limits are written as
+  $\sum_{v=1}^{m} \sum_{n=1}^{v}$ instead of $\sum_{v=0}^{m} \sum_{n=1}^{v+1}$, omitting both the
+  $v = 0$ term ($a^m$) and the diagonal $n = v + 1$ term ($S_2(v, v) = 1$). At $m = 1, a = 1$, the
+  literal sum evaluates to $0$ whereas $B_1(1) = 1/2$ (`errata_theorem3_literal_bounds`).
+- In Eq. `(6.4)` (`main.tex:767–771`), the left-hand sum stops at $n = m$ instead of $n = m + 1$
+  and evaluates $S_{n-1}^m$ at $x = a + i b$ rather than $a$. At $m = 1, a = b = 1, x = 1 + i$,
+  the literal left-hand side equals $1 + i$ whereas the right-hand side equals $1/2$
+  (`errata_eq_afI2_literal`).
+- In Eq. `(6.5)` (`main.tex:774–778`), the left-hand side inherits the truncated bounds
+  $\sum_{v=1}^{m} \sum_{n=1}^{v}$ and the right-hand side evaluates $S_n^m$ at $x$ rather than $a$.
+  At $m = 1, a = b = 1, x = 1 + i$, the literal left-hand side equals $0$ whereas the right-hand
+  side equals $1/2 + i$ (`errata_eq_afI0_literal`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_08503
 
@@ -136,7 +138,7 @@ noncomputable def arrayPoly {R : Type*} [CommRing R] (m v : ℕ) (x : R) : R :=
 
 /-- Definitional unfolding of `arrayPoly` in terms of `weightedStirlingSecond`. -/
 theorem arrayPoly_def {R : Type*} [CommRing R] (m v : ℕ) (x : R) :
-    arrayPoly m v x = weightedStirlingSecond m v x := rfl
+    arrayPoly m v x = weightedStirlingSecond m v x := by rfl
 
 /-- Binomial-Stirling expansion
 $S_v^m(x) = \sum_{k=0}^{m} \binom{m}{k} S_2(k, v)\, x^{m - k}$. -/
@@ -251,6 +253,13 @@ noncomputable def bernoulliPolySeries (R : Type*) [CommRing R] [Algebra ℚ R] (
     PowerSeries R :=
   PowerSeries.mk fun n ↦
     Polynomial.aeval x (Polynomial.bernoulli n) * algebraMap ℚ R (1 / (n.factorial : ℚ))
+
+/-- Definitional unfolding of `bernoulliPolySeries`. -/
+theorem bernoulliPolySeries_def (R : Type*) [CommRing R] [Algebra ℚ R] (x : R) :
+    bernoulliPolySeries R x =
+      PowerSeries.mk fun n ↦
+        Polynomial.aeval x (Polynomial.bernoulli n) * algebraMap ℚ R (1 / (n.factorial : ℚ)) := by
+  rfl
 
 /-- Fundamental formal generating equation
 $\left(\sum_{n=0}^{\infty} B_n(x) \frac{X^n}{n!}\right)(e^X - 1) = X e^{x X}$ in
@@ -856,33 +865,38 @@ theorem sum_stirlingSecond_eq_sum_arrayPoly {R : Type*} [CommRing R] [Algebra �
     rw [hsub1]
   exact hlhs.trans hrhs.symm
 
-/-- Counterexample showing that the unadjusted summation bounds on the left-hand side of the
-Stirling-second to array-polynomial identity fail at $m = 1, a = x = 1$. -/
+/-- Counterexample showing that the unadjusted summation bounds and evaluation argument $x$ in Eq.
+`(6.5)` (`main.tex:774–778`) fail under the Section 6 standing hypotheses at $m = 1, a = b = 1,
+x = 1 + i$: the left-hand side equals $0$ whereas the right-hand side equals $1/2 + i$. -/
 theorem errata_eq_afI0_literal :
     (∑ v ∈ Finset.Icc 1 1,
       ∑ n ∈ Finset.Icc 1 v,
-        ((-1 : ℚ) ^ (n - 1) * (Nat.choose 1 v : ℚ) * ((n - 1).factorial : ℚ) *
-          (1 : ℚ) ^ (1 - v) * (Nat.stirlingSecond v (n - 1) : ℚ) / (n : ℚ))) = 0 ∧
+        ((-1 : ℂ) ^ (n - 1) * (Nat.choose 1 v : ℂ) * ((n - 1).factorial : ℂ) *
+          (1 : ℂ) ^ (1 - v) * (Nat.stirlingSecond v (n - 1) : ℂ) / (n : ℂ))) = 0 ∧
     (∑ n ∈ Finset.range 2,
-      ((-1 : ℚ) ^ n * (n.factorial : ℚ) / (n + 1 : ℚ)) * arrayPoly 1 n (1 : ℚ)) = 1 / 2 ∧
+      ((-1 : ℂ) ^ n * (n.factorial : ℂ) / (n + 1 : ℂ)) * arrayPoly 1 n (1 + Complex.I)) =
+      1 / 2 + Complex.I ∧
     (∑ v ∈ Finset.Icc 1 1,
       ∑ n ∈ Finset.Icc 1 v,
-        ((-1 : ℚ) ^ (n - 1) * (Nat.choose 1 v : ℚ) * ((n - 1).factorial : ℚ) *
-          (1 : ℚ) ^ (1 - v) * (Nat.stirlingSecond v (n - 1) : ℚ) / (n : ℚ))) ≠
+        ((-1 : ℂ) ^ (n - 1) * (Nat.choose 1 v : ℂ) * ((n - 1).factorial : ℂ) *
+          (1 : ℂ) ^ (1 - v) * (Nat.stirlingSecond v (n - 1) : ℂ) / (n : ℂ))) ≠
       ∑ n ∈ Finset.range 2,
-        ((-1 : ℚ) ^ n * (n.factorial : ℚ) / (n + 1 : ℚ)) * arrayPoly 1 n (1 : ℚ) := by
+        ((-1 : ℂ) ^ n * (n.factorial : ℂ) / (n + 1 : ℂ)) * arrayPoly 1 n (1 + Complex.I) := by
   have h1 : (∑ v ∈ Finset.Icc 1 1,
       ∑ n ∈ Finset.Icc 1 v,
-        ((-1 : ℚ) ^ (n - 1) * (Nat.choose 1 v : ℚ) * ((n - 1).factorial : ℚ) *
-          (1 : ℚ) ^ (1 - v) * (Nat.stirlingSecond v (n - 1) : ℚ) / (n : ℚ))) = 0 := by
+        ((-1 : ℂ) ^ (n - 1) * (Nat.choose 1 v : ℂ) * ((n - 1).factorial : ℂ) *
+          (1 : ℂ) ^ (1 - v) * (Nat.stirlingSecond v (n - 1) : ℂ) / (n : ℂ))) = 0 := by
     simp
   have h2 : (∑ n ∈ Finset.range 2,
-      ((-1 : ℚ) ^ n * (n.factorial : ℚ) / (n + 1 : ℚ)) * arrayPoly 1 n (1 : ℚ)) = 1 / 2 := by
+      ((-1 : ℂ) ^ n * (n.factorial : ℂ) / (n + 1 : ℂ)) * arrayPoly 1 n (1 + Complex.I)) =
+      1 / 2 + Complex.I := by
     simp [Finset.sum_range_succ, arrayPoly_zero_right, arrayPoly_self]
-    norm_num
+    ring
   refine ⟨h1, h2, ?_⟩
   rw [h1, h2]
-  norm_num
+  intro heq
+  have him := congrArg Complex.im heq
+  simp at him
 
 /-- Expansion of Bernoulli polynomials in terms of signed Stirling numbers of the first kind,
 Bernoulli numbers, and array polynomials:
@@ -947,7 +961,7 @@ def bernoulliDetMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℚ :=
 /-- Entrywise evaluation of `bernoulliDetMatrix`. -/
 theorem bernoulliDetMatrix_apply (n : ℕ) (i j : Fin n) :
     bernoulliDetMatrix n i j =
-      if (j : ℕ) ≤ (i : ℕ) + 1 then ((((i : ℕ) + 2 - (j : ℕ)).factorial : ℚ))⁻¹ else 0 := rfl
+      if (j : ℕ) ≤ (i : ℕ) + 1 then ((((i : ℕ) + 2 - (j : ℕ)).factorial : ℚ))⁻¹ else 0 := by rfl
 
 private def bernoulliLowerMatrix (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℚ :=
   Matrix.of fun i j ↦

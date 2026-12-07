@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Aamir Sohail, Mohsen Heidari, S.
    Sandeep Pradhan, "Quantum Natural Stochastic Pairwise Coordinate Descent", arXiv:2407.13858
-   (v1), https://arxiv.org/abs/2407.13858v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2407.13858v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -40,7 +40,7 @@ import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 This module formalizes the sample complexity analysis of 2-QNSCD, the `4π`-periodicity
 obstruction for global Assumption 2 on PQC expected losses, and joint intended-domain non-vacuity
 witnesses for Sohail, Heidari, and Pradhan, *Quantum Natural Stochastic Pairwise Coordinate Descent*
-(`arXiv:2407.13858v1`):
+(`arXiv:2407.13858v2`):
 
 1. **Theorem 4 (`thm:2QNSCDsample-comp`) and Erratum 4**:
    - Elementary contraction inequality `one_sub_pow_le_exp` (`(1 - σ)^k ≤ exp(-k σ)`).
@@ -73,7 +73,7 @@ witnesses for Sohail, Heidari, and Pradhan, *Quantum Natural Stochastic Pairwise
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for details on `arXiv:2407.13858v1`:
+See `README.md#formalization-notes` for details on `arXiv:2407.13858v2`:
 - **Erratum 4 (`ArticleFile_npj.tex:3999-4002`)**: `k ≥ ((1-σ)/σ) ln(r₀/(ε-Δ))` is necessary, not
   sufficient (`erratum4_counterexample`); the sufficient bound is `k ≥ (1/σ) ln(r₀/(ε-Δ))`.
 - **Erratum 5 (`ArticleFile_npj.tex:4265-4294`)**: global Assumption 2 on all of `ℝ^c` forces any

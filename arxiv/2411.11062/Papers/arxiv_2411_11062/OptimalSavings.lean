@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Measure.Prod
 /-!
 # Optimal Savings and Reducible Savings Markov Decision Processes
 
-Formalization of Sections 5.1 and 5.2 of Stachurski, Yang, and Yang (`arXiv:2411.11062`) under
+Formalization of Sections 5.1 and 5.2 of Stachurski, Yang, and Yang (`arXiv:2411.11062v3`) under
 standard Lean axioms:
 - Optimal savings wealth dynamics $w' = \eta'(w - c) + y'$ on $\mathbb{R}_+$, feasible consumption
   correspondence $\Gamma(w) = [0, w]$, and transition kernel $P(w, c, B)$.
@@ -61,17 +61,17 @@ standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `opt.tex` (`arXiv:2411.11062`), Sections 5.1 and 5.2:
-- Equation `\label{eq:wealth_flow}`: `wealthNext`, `rolloutWealth`.
-- Equation `\label{eq:kernel_P}`: `savingsKernel`, `savingsKernel_apply_lintegral`,
+Corresponds to `opt.tex` (`arXiv:2411.11062v3`), Sections 5.1 and 5.2:
+- Equation (9): `wealthNext`, `rolloutWealth`.
+- Equation (10): `savingsKernel`, `savingsKernel_apply_lintegral`,
   `savingsKernel_apply_integral`.
 - Lemma 5.1: `OptimalSavingsModel.isOpenSetIrreducible_kernelPolicy`.
-- Proposition 5.1: `OptimalSavingsModel.existsUnique_optimalPolicy`,
+- Proposition 5.2: `OptimalSavingsModel.existsUnique_optimalPolicy`,
   `OptimalSavingsModel.continuous_optimalPolicy`,
   `OptimalSavingsModel.existsUnique_optimalPolicy_and_continuous`.
-- Equations `\label{eq:v_hat_sigma}` and `\label{eq:loss}`: `mcValueApprox`, `policyLoss`,
+- Equations (11) and (12): `mcValueApprox`, `policyLoss`,
   `isMinOn_policyLoss_iff_isMaxOn_mcValueApprox`, `differentiableAt_policyLoss`.
-- Section 5.2 Proposition (lines 1247–1283) and Figure `\label{fig:lom}`:
+- Proposition 5.3 (lines 1247–1283) and Figure 3:
   `ReducibleSavingsModel.upperStep_iterate_eq`,
   `ReducibleSavingsModel.not_isReachable_above_steadyState`,
   `ReducibleSavingsModel.reducibleSavings_not_irreducible`,
@@ -82,7 +82,7 @@ Corresponds to `opt.tex` (`arXiv:2411.11062`), Sections 5.1 and 5.2:
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped BoundedContinuousFunction ENNReal NNReal Topology
@@ -94,7 +94,7 @@ section SavingsPrimitives
 
 /-- Next-period wealth $w' = \eta'(w - c) + y'$ on $\mathbb{R}_+$ given current wealth $w$,
 consumption $c$, gross return shock $\eta'$, and labor income shock $y'$. -/
-def wealthNext (w c η' y' : ℝ≥0) : ℝ≥0 :=
+@[expose] def wealthNext (w c η' y' : ℝ≥0) : ℝ≥0 :=
   η' * (w - c) + y'
 
 lemma wealthNext_def : wealthNext = fun w c η' y' : ℝ≥0 ↦ η' * (w - c) + y' := rfl
@@ -114,7 +114,7 @@ private lemma continuous_wealthNext_shocks (w c : ℝ≥0) :
   fun_prop
 
 /-- Feasible consumption correspondence $\Gamma(w) = \{c \in \mathbb{R}_+ : c \le w\}$. -/
-def savingsΓ (w : ℝ≥0) : Set ℝ≥0 :=
+@[expose] def savingsΓ (w : ℝ≥0) : Set ℝ≥0 :=
   Set.Iic w
 
 @[simp, grind =]
@@ -176,7 +176,7 @@ lemma lowerHemicontinuous_savingsΓ : LowerHemicontinuous savingsΓ := by
 
 /-- Optimal savings transition kernel $P(w, c, \cdot)$ pushing forward the independent shock
 product measure $\psi \otimes \phi$ under $(\eta', y') \mapsto \eta'(w - c) + y'$. -/
-def savingsKernel (ψ φ : Measure ℝ≥0) (w c : ℝ≥0) : Measure ℝ≥0 :=
+@[expose] def savingsKernel (ψ φ : Measure ℝ≥0) (w c : ℝ≥0) : Measure ℝ≥0 :=
   Measure.map (fun p : ℝ≥0 × ℝ≥0 ↦ wealthNext w c p.1 p.2) (ψ.prod φ)
 
 lemma savingsKernel_def (ψ φ : Measure ℝ≥0) :
@@ -336,7 +336,7 @@ structure OptimalSavingsModel where
 namespace OptimalSavingsModel
 
 /-- Canonical `StandardMDP ℝ≥0 ℝ≥0` associated with an `OptimalSavingsModel`. -/
-def toStandardMDP (M : OptimalSavingsModel) : StandardMDP ℝ≥0 ℝ≥0 where
+@[expose] def toStandardMDP (M : OptimalSavingsModel) : StandardMDP ℝ≥0 ℝ≥0 where
   β := M.β
   hβ_pos := M.hβ_pos
   hβ_lt := M.hβ_lt
@@ -433,7 +433,7 @@ theorem isOpenSetIrreducible_kernelPolicy (M : OptimalSavingsModel)
 /-- State-action Bellman objective
 $B(w, c, v) = u(c) + \beta \iint v(\eta'(w - c) + y')\,\psi(\mathrm{d}\eta')\,\phi(\mathrm{d}y')$
 of the optimal savings MDP. -/
-def bellmanObjective (M : OptimalSavingsModel) (v : ℝ≥0 →ᵇ ℝ) (w c : ℝ≥0) : ℝ :=
+@[expose] def bellmanObjective (M : OptimalSavingsModel) (v : ℝ≥0 →ᵇ ℝ) (w c : ℝ≥0) : ℝ :=
   M.u c + M.β * ∫ p, v (wealthNext w c p.1 p.2) ∂(M.ψ.prod M.φ)
 
 lemma bellmanObjective_def (M : OptimalSavingsModel) (v : ℝ≥0 →ᵇ ℝ) :
@@ -602,7 +602,7 @@ theorem concaveOn_valueFunction (M : OptimalSavingsModel) :
   exact M.concaveOn_bellmanFixedPointCB
 
 /-- Canonical optimal consumption policy $\sigma^*$ of the optimal savings model. -/
-def optimalPolicy (M : OptimalSavingsModel) : FeasiblePolicy M.toStandardMDP :=
+@[expose] def optimalPolicy (M : OptimalSavingsModel) : FeasiblePolicy M.toStandardMDP :=
   M.toStandardMDP.greedyPolicy M.toStandardMDP.bellmanFixedPointCB
 
 lemma optimalPolicy_def (M : OptimalSavingsModel) :
@@ -650,6 +650,7 @@ theorem argmaxCorrespondence_bellmanFixedPointCB_eq_singleton (M : OptimalSaving
 /-- `optimalPolicy` is optimal for `M.toStandardMDP`. -/
 theorem isOptimalPolicy_optimalPolicy (M : OptimalSavingsModel) :
     M.toStandardMDP.IsOptimalPolicy M.optimalPolicy := by
+  rw [StandardMDP.isOptimalPolicy_iff]
   intro w
   rw [optimalPolicy_def, M.toStandardMDP.lifetimeValue_greedy_bellmanFixedPointCB,
     BoundedMeasurable.ofContinuous_apply, M.toStandardMDP.valueFunction_eq_bellmanFixedPointCB]
@@ -658,6 +659,7 @@ theorem isOptimalPolicy_optimalPolicy (M : OptimalSavingsModel) :
 theorem eq_optimalPolicy_of_isOptimalPolicy (M : OptimalSavingsModel)
     {σ : FeasiblePolicy M.toStandardMDP} (hσ : M.toStandardMDP.IsOptimalPolicy σ) :
     σ = M.optimalPolicy := by
+  rw [StandardMDP.isOptimalPolicy_iff] at hσ
   let vstar := M.toStandardMDP.bellmanFixedPointCB
   have hlv_eq : M.toStandardMDP.lifetimeValue σ = BoundedMeasurable.ofContinuous vstar := by
     ext y
@@ -715,7 +717,7 @@ section PolicyGradientRollout
 
 /-- Sample wealth trajectory $w_{i,t}$ starting from initial wealth $\bar w$ under policy map
 $\hat\sigma$ and shock sequence $(\eta_{i,t}, y_{i,t})_{t \in \mathbb{N}}$. -/
-def rolloutWealth (wBar : ℝ≥0) (σHat : ℝ≥0 → ℝ≥0) (shocks : ℕ → ℝ≥0 × ℝ≥0) : ℕ → ℝ≥0
+@[expose] def rolloutWealth (wBar : ℝ≥0) (σHat : ℝ≥0 → ℝ≥0) (shocks : ℕ → ℝ≥0 × ℝ≥0) : ℕ → ℝ≥0
   | 0 => wBar
   | t + 1 =>
       let wt := rolloutWealth wBar σHat shocks t
@@ -734,7 +736,7 @@ lemma rolloutWealth_succ (wBar : ℝ≥0) (σHat : ℝ≥0 → ℝ≥0) (shocks 
 /-- Finite-horizon Monte Carlo approximation
 $\hat v_{\hat\sigma}(\bar w) = \frac{1}{N} \sum_{i=1}^N \sum_{t=0}^{T-1} \beta^t
 u(\hat\sigma(w_{i,t}; \theta))$ of the lifetime value at initial wealth $\bar w$. -/
-def mcValueApprox {P : Type*} (M : OptimalSavingsModel) (N T : ℕ) (wBar : ℝ≥0)
+@[expose] def mcValueApprox {P : Type*} (M : OptimalSavingsModel) (N T : ℕ) (wBar : ℝ≥0)
     (σNet : P → ℝ≥0 → ℝ≥0) (shocks : Fin N → ℕ → ℝ≥0 × ℝ≥0) (θ : P) : ℝ :=
   (1 / (N : ℝ)) * ∑ i : Fin N, ∑ t ∈ Finset.range T,
     M.β ^ t * M.u (σNet θ (rolloutWealth wBar (σNet θ) (shocks i) t))
@@ -747,7 +749,7 @@ lemma mcValueApprox_def {P : Type*} (M : OptimalSavingsModel) (N T : ℕ) (wBar 
 
 /-- Policy-gradient episode loss
 $L(\theta) = -\frac{1}{N} \sum_{i=1}^N \sum_{t=0}^{T-1} \beta^t u(\hat\sigma(w_{i,t}; \theta))$. -/
-def policyLoss {P : Type*} (M : OptimalSavingsModel) (N T : ℕ) (wBar : ℝ≥0)
+@[expose] def policyLoss {P : Type*} (M : OptimalSavingsModel) (N T : ℕ) (wBar : ℝ≥0)
     (σNet : P → ℝ≥0 → ℝ≥0) (shocks : Fin N → ℕ → ℝ≥0 × ℝ≥0) (θ : P) : ℝ :=
   -mcValueApprox M N T wBar σNet shocks θ
 
@@ -763,7 +765,7 @@ theorem isMinOn_policyLoss_iff_isMaxOn_mcValueApprox {P : Type*} (M : OptimalSav
     (S : Set P) (θ : P) :
     IsMinOn (policyLoss M N T wBar σNet shocks) S θ ↔
       IsMaxOn (mcValueApprox M N T wBar σNet shocks) S θ := by
-  simp only [IsMinOn, IsMaxOn, IsMinFilter, IsMaxFilter, policyLoss_apply, neg_le_neg_iff]
+  simp only [IsMinOn, IsMaxOn, IsMinFilter, IsMaxFilter, policyLoss_apply M, neg_le_neg_iff]
 
 /-- Because consumption utility $u$ is differentiable on $(0, \infty)$, the policy loss is
 differentiable at $\theta$ whenever each trajectory consumption path is differentiable at $\theta$
@@ -835,7 +837,7 @@ theorem isOpenPosMeasure_nnrealExpMeasure {r : ℝ} (hr : 0 < r) :
   exact (hpos_Ioc.trans_le (measure_mono hsub)).ne'
 
 /-- Bounded smooth strictly concave exponential utility $u(x) = 1 - e^{-x}$. -/
-def expUtility (x : ℝ) : ℝ :=
+@[expose] def expUtility (x : ℝ) : ℝ :=
   1 - Real.exp (-x)
 
 @[simp, grind =]
@@ -927,39 +929,39 @@ structure ReducibleSavingsModel where
   /-- Uniform reward bound on $\mathbb{R}_+$. -/
   hu_bdd : ∃ C : ℝ, ∀ c : ℝ≥0, |u c| ≤ C
   /-- Lower bound $\underline{\eta}$ on gross return shocks. -/
-  η_low : ℝ≥0
+  ηLow : ℝ≥0
   /-- Upper bound $\overline{\eta}$ on gross return shocks. -/
-  η_high : ℝ≥0
+  ηHigh : ℝ≥0
   /-- Strict positivity $0 < \underline{\eta}$. -/
-  hη_low_pos : 0 < η_low
+  hη_low_pos : 0 < ηLow
   /-- Non-degenerate return interval $\underline{\eta} < \overline{\eta}$. -/
-  hη_lt : η_low < η_high
+  hη_lt : ηLow < ηHigh
   /-- Contractive upper return bound $\overline{\eta} < 1$. -/
-  hη_lt_one : η_high < 1
+  hη_lt_one : ηHigh < 1
   /-- Lower bound $\underline{y}$ on labor income shocks. -/
-  y_low : ℝ≥0
+  yLow : ℝ≥0
   /-- Upper bound $\overline{y}$ on labor income shocks. -/
-  y_high : ℝ≥0
+  yHigh : ℝ≥0
   /-- Non-degenerate labor income interval $\underline{y} < \overline{y}$. -/
-  hy_lt : y_low < y_high
+  hy_lt : yLow < yHigh
   /-- Return shock distribution $\psi$ on $\mathbb{R}_+$. -/
   ψ : Measure ℝ≥0
   /-- Return shock distribution $\psi$ is a probability measure. -/
   hψ_prob : IsProbabilityMeasure ψ
   /-- Return shocks lie almost surely in $[\underline{\eta}, \overline{\eta}]$. -/
-  hψ_supp : ψ (Set.Icc η_low η_high)ᶜ = 0
+  hψ_supp : ψ (Set.Icc ηLow ηHigh)ᶜ = 0
   /-- Labor income shock distribution $\phi$ on $\mathbb{R}_+$. -/
   φ : Measure ℝ≥0
   /-- Labor income shock distribution $\phi$ is a probability measure. -/
   hφ_prob : IsProbabilityMeasure φ
   /-- Labor income shocks lie almost surely in $[\underline{y}, \overline{y}]$. -/
-  hφ_supp : φ (Set.Icc y_low y_high)ᶜ = 0
+  hφ_supp : φ (Set.Icc yLow yHigh)ᶜ = 0
 
 namespace ReducibleSavingsModel
 
 /-- Canonical `StandardMDP ℝ≥0 ℝ≥0` on state space $\mathbb{R}_+$ associated with a
 `ReducibleSavingsModel`. -/
-def toStandardMDP (M : ReducibleSavingsModel) : StandardMDP ℝ≥0 ℝ≥0 where
+@[expose] def toStandardMDP (M : ReducibleSavingsModel) : StandardMDP ℝ≥0 ℝ≥0 where
   β := M.β
   hβ_pos := M.hβ_pos
   hβ_lt := M.hβ_lt
@@ -996,34 +998,34 @@ lemma toStandardMDP_P (M : ReducibleSavingsModel) (w c : ℝ≥0) :
 
 /-- Zero-consumption upper-bound wealth law of motion $w \mapsto \overline{\eta} w + \overline{y}$.
 -/
-def upperStep (M : ReducibleSavingsModel) (w : ℝ≥0) : ℝ≥0 :=
-  M.η_high * w + M.y_high
+@[expose] def upperStep (M : ReducibleSavingsModel) (w : ℝ≥0) : ℝ≥0 :=
+  M.ηHigh * w + M.yHigh
 
 lemma upperStep_def (M : ReducibleSavingsModel) :
-    M.upperStep = fun w ↦ M.η_high * w + M.y_high := rfl
+    M.upperStep = fun w ↦ M.ηHigh * w + M.yHigh := rfl
 
 @[simp, grind =]
 lemma upperStep_apply (M : ReducibleSavingsModel) (w : ℝ≥0) :
-    M.upperStep w = M.η_high * w + M.y_high := rfl
+    M.upperStep w = M.ηHigh * w + M.yHigh := rfl
 
 /-- Monotonicity of the upper-bound wealth map $w \mapsto \overline{\eta} w + \overline{y}$. -/
 lemma monotone_upperStep (M : ReducibleSavingsModel) : Monotone M.upperStep := by
   intro w₁ w₂ hw
-  exact add_le_add_left (mul_le_mul_of_nonneg_left hw zero_le) M.y_high
+  exact add_le_add_left (mul_le_mul_of_nonneg_left hw zero_le) M.yHigh
 
 /-- Steady state $\overline{y} / (1 - \overline{\eta})$ of the upper-bound wealth law of motion. -/
-def steadyStateBound (M : ReducibleSavingsModel) : ℝ≥0 :=
-  M.y_high / (1 - M.η_high)
+@[expose] def steadyStateBound (M : ReducibleSavingsModel) : ℝ≥0 :=
+  M.yHigh / (1 - M.ηHigh)
 
 lemma steadyStateBound_def (M : ReducibleSavingsModel) :
-    M.steadyStateBound = M.y_high / (1 - M.η_high) := rfl
+    M.steadyStateBound = M.yHigh / (1 - M.ηHigh) := rfl
 
 /-- Fixed-point identity $\overline{\eta} w_{\mathrm{ss}} + \overline{y} = w_{\mathrm{ss}}$ for the
 upper steady state $w_{\mathrm{ss}} = \overline{y} / (1 - \overline{\eta})$. -/
 lemma upperStep_steadyStateBound (M : ReducibleSavingsModel) :
     M.upperStep M.steadyStateBound = M.steadyStateBound := by
-  have hlt : (M.η_high : ℝ) < 1 := by exact_mod_cast M.hη_lt_one
-  have hsub_ne : (1 : ℝ) - M.η_high ≠ 0 := sub_ne_zero.mpr hlt.ne'
+  have hlt : (M.ηHigh : ℝ) < 1 := by exact_mod_cast M.hη_lt_one
+  have hsub_ne : (1 : ℝ) - M.ηHigh ≠ 0 := sub_ne_zero.mpr hlt.ne'
   apply NNReal.eq
   simp only [upperStep_apply, steadyStateBound_def, NNReal.coe_add, NNReal.coe_mul,
     NNReal.coe_div, NNReal.coe_sub M.hη_lt_one.le, NNReal.coe_one]
@@ -1035,10 +1037,10 @@ $\mathrm{upperStep}^n(w_0) = \overline{\eta}^n w_0 + \overline{y}\frac{1 - \over
 {1 - \overline{\eta}}$. -/
 theorem upperStep_iterate_eq (M : ReducibleSavingsModel) (w₀ : ℝ≥0) (n : ℕ) :
     ((M.upperStep^[n] w₀ : ℝ≥0) : ℝ) =
-      (M.η_high : ℝ) ^ n * (w₀ : ℝ) +
-        (M.y_high : ℝ) * ((1 - (M.η_high : ℝ) ^ n) / (1 - (M.η_high : ℝ))) := by
-  have hlt : (M.η_high : ℝ) < 1 := by exact_mod_cast M.hη_lt_one
-  have hsub_ne : (1 : ℝ) - M.η_high ≠ 0 := sub_ne_zero.mpr hlt.ne'
+      (M.ηHigh : ℝ) ^ n * (w₀ : ℝ) +
+        (M.yHigh : ℝ) * ((1 - (M.ηHigh : ℝ) ^ n) / (1 - (M.ηHigh : ℝ))) := by
+  have hlt : (M.ηHigh : ℝ) < 1 := by exact_mod_cast M.hη_lt_one
+  have hsub_ne : (1 : ℝ) - M.ηHigh ≠ 0 := sub_ne_zero.mpr hlt.ne'
   induction n with
   | zero =>
     simp
@@ -1067,10 +1069,10 @@ lemma upperStep_iterate_le_add_steadyStateBound (M : ReducibleSavingsModel) (w�
     M.upperStep^[n] w₀ ≤ w₀ + M.steadyStateBound := by
   have hstep : M.upperStep (w₀ + M.steadyStateBound) ≤ w₀ + M.steadyStateBound := by
     calc M.upperStep (w₀ + M.steadyStateBound)
-        = M.η_high * w₀ + M.upperStep M.steadyStateBound := by
+        = M.ηHigh * w₀ + M.upperStep M.steadyStateBound := by
           simp only [upperStep_apply]
           ring
-      _ = M.η_high * w₀ + M.steadyStateBound := by rw [M.upperStep_steadyStateBound]
+      _ = M.ηHigh * w₀ + M.steadyStateBound := by rw [M.upperStep_steadyStateBound]
       _ ≤ 1 * w₀ + M.steadyStateBound :=
           add_le_add_left (mul_le_mul_of_nonneg_right M.hη_lt_one.le zero_le) _
       _ = w₀ + M.steadyStateBound := by rw [one_mul]
@@ -1088,18 +1090,18 @@ private lemma kernelPolicy_Ioi_upperStep_eq_zero (M : ReducibleSavingsModel)
   rw [StandardMDP.kernelPolicy_apply, toStandardMDP_P,
     savingsKernel_apply M.ψ M.φ w (σ w) isOpen_Ioi.measurableSet]
   have hsub : {p : ℝ≥0 × ℝ≥0 | wealthNext w (σ w) p.1 p.2 ∈ Set.Ioi (M.upperStep w)} ⊆
-      (Set.Icc M.η_low M.η_high)ᶜ ×ˢ Set.univ ∪ Set.univ ×ˢ (Set.Icc M.y_low M.y_high)ᶜ := by
+      (Set.Icc M.ηLow M.ηHigh)ᶜ ×ˢ Set.univ ∪ Set.univ ×ˢ (Set.Icc M.yLow M.yHigh)ᶜ := by
     intro p hp
     rw [mem_ofPred_eq, mem_Ioi] at hp
     by_contra hnot
     rw [mem_union, not_or] at hnot
-    have hp1 : p.1 ∈ Set.Icc M.η_low M.η_high := by
+    have hp1 : p.1 ∈ Set.Icc M.ηLow M.ηHigh := by
       by_contra hc1
       exact hnot.1 ⟨hc1, trivial⟩
-    have hp2 : p.2 ∈ Set.Icc M.y_low M.y_high := by
+    have hp2 : p.2 ∈ Set.Icc M.yLow M.yHigh := by
       by_contra hc2
       exact hnot.2 ⟨trivial, hc2⟩
-    have hle1 : p.1 * (w - σ w) ≤ M.η_high * w :=
+    have hle1 : p.1 * (w - σ w) ≤ M.ηHigh * w :=
       mul_le_mul hp1.2 tsub_le_self zero_le zero_le
     have hle : wealthNext w (σ w) p.1 p.2 ≤ M.upperStep w :=
       add_le_add hle1 hp2.2
@@ -1193,7 +1195,7 @@ theorem reducibleSavings_not_irreducible (M : ReducibleSavingsModel)
 end ReducibleSavingsModel
 
 /-- Uniform probability distribution on $[a, b] \subseteq \mathbb{R}_+$ for $a < b$. -/
-def nnrealUniformMeasure (a b : ℝ≥0) : Measure ℝ≥0 :=
+@[expose] def nnrealUniformMeasure (a b : ℝ≥0) : Measure ℝ≥0 :=
   (TauCeti.Probability.uniformMeasure (a : ℝ) (b : ℝ)).map Real.toNNReal
 
 lemma nnrealUniformMeasure_def (a b : ℝ≥0) :
@@ -1234,8 +1236,8 @@ def reducibleBenchmarkModel : ReducibleSavingsModel where
   hu_diff := fun x _ ↦ (hasDerivAt_expUtility x).differentiableAt.differentiableWithinAt
   hu_strictConcave := strictConcaveOn_expUtility
   hu_bdd := ⟨1, abs_expUtility_le_one⟩
-  η_low := 1 / 2
-  η_high := 4 / 5
+  ηLow := 1 / 2
+  ηHigh := 4 / 5
   hη_low_pos := by positivity
   hη_lt := by
     rw [← NNReal.coe_lt_coe]
@@ -1245,8 +1247,8 @@ def reducibleBenchmarkModel : ReducibleSavingsModel where
     rw [← NNReal.coe_lt_coe]
     push_cast
     norm_num
-  y_low := 1
-  y_high := 8
+  yLow := 1
+  yHigh := 8
   hy_lt := by
     rw [← NNReal.coe_lt_coe]
     push_cast

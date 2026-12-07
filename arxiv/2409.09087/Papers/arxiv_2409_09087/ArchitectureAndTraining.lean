@@ -1,14 +1,5 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Carmine Delle Femine, "KKT-Informed Neural
-   Network", arXiv:2409.09087, https://arxiv.org/abs/2409.09087v1. Original paper copyright (c)
-   2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Carmine Delle Femine, "KKT-Informed Neural
@@ -38,9 +29,10 @@ Problems"* (`arXiv:2409.09087v1`), Sections 3 and 4.2:
    batched evaluations (`evalPrimal`, `evalLambda`, `evalNu`, `batchPrimal`, `batchLambda`,
    `batchNu`), dual nonnegativity, continuity, and a multi-layer positive-multiplier witness.
 2. **Jacobian descent and UPGrad update (`Section 3`)**: `lossJacobian` (`J ∈ ℝ^{P × r}`),
-   `upgradUpdateDir`, `jacobianDescentStep`, non-conflicting componentwise non-ascendancy,
-   weak-dominating vanishing characterization, strict componentwise descent, and an explicit
-   `r = 4` separation witness where `∇ L_3 = 0` (`L_C`) stalls MGDA while `upgradUpdateDir ≠ 0`.
+   `upgradAggregator`, `upgradUpdateDir`, `jacobianDescentStep`, non-conflicting componentwise
+   non-ascendancy, weak-dominating vanishing characterization, strict componentwise descent, and an
+   explicit `r = 4` separation witness where `∇ L_3 = 0` (`L_C`) stalls MGDA while
+   `upgradUpdateDir ≠ 0`.
 3. **Residual LeakyReLU(`0.01`) MLP (`Section 4.2`)**: `leakyRelu`, `paperLeakySlope = 1 / 100`,
    skip block `skipEval`, `ResMLP`, `ResKINN`, and `CaseStudyResKINN` (`7 → 512 × 3 → 2 + 7`,
    `796,681` parameters), with dual nonnegativity, continuity, and global Lipschitzness.
@@ -58,6 +50,7 @@ Problems"* (`arXiv:2409.09087v1`), Sections 3 and 4.2:
   `Papers.arxiv_2409_09087.KINNNetwork.batchNu`,
   `Papers.arxiv_2409_09087.exists_multiLayer_kinnNetwork_pos_lambda`.
 - **UPGrad Jacobian descent**: `Papers.arxiv_2409_09087.lossJacobian`,
+  `Papers.arxiv_2409_09087.upgradAggregator`,
   `Papers.arxiv_2409_09087.upgradUpdateDir`,
   `Papers.arxiv_2409_09087.jacobianDescentStep`,
   `Papers.arxiv_2409_09087.upgradUpdateDir_eq_zero_iff`,
@@ -80,17 +73,17 @@ Problems"* (`arXiv:2409.09087v1`), Sections 3 and 4.2:
 ## Source correspondence
 
 Anchored to `Preprint.tex`:
-- `\label{proposed-method}` (lines 268–280): `reluScalar`, `splitKINNHead`, `KINNNetwork`,
+- Section 3 (Proposed method, lines 268–280): `reluScalar`, `splitKINNHead`, `KINNNetwork`,
   `KINNNetwork.evalLambda_nonneg`, `KINNNetwork.batchLambda_nonneg`,
   `KINNNetwork.continuous_eval`, `exists_multiLayer_kinnNetwork_pos_lambda`.
-- `\label{proposed-method}` (lines 298–306): `lossJacobian`, `upgradUpdateDir`,
+- Section 3 (Proposed method, lines 298–306): `lossJacobian`, `upgradAggregator`, `upgradUpdateDir`,
   `jacobianDescentStep`, `inner_gradient_upgradUpdateDir_nonneg`,
   `inner_gradient_jacobianDescentStep_sub_nonpos`, `upgradUpdateDir_eq_zero_iff`,
   `exists_jacobianDescentStep_strict_descent`, `kinnFourTermUpgradVsMgda_witness`.
-- `\label{experimental-results}` (lines 427–439): `leakyRelu`, `paperLeakySlope`, `skipEval`,
+- Section 4.2 (Experimental results, lines 427–439): `leakyRelu`, `paperLeakySlope`, `skipEval`,
   `ResMLP`, `ResKINN`, `CaseStudyResKINN`, `caseStudyResKINN_paramCount`,
   `exists_caseStudyResKINN_pos_lambda`.
-- `\label{training}` (lines 469–479): `expScheduledLr`, `paperInitLr`, `paperLrGamma`,
+- Section 4.2.1 (Training, lines 469–479): `expScheduledLr`, `paperInitLr`, `paperLrGamma`,
   `paperPatience`, `paperTrainSteps`, `scheduledAdamParams`, `paperScheduledAdamParams`,
   `isAdmissible_scheduledAdamParams`, `TriggersEarlyStopping`,
   `not_triggersEarlyStopping_of_lt`, `not_triggersEarlyStopping_at_paperTrainSteps`,
@@ -98,21 +91,24 @@ Anchored to `Preprint.tex`:
 
 ## Formalization Notes
 
-- **Nonnegative matrix notation (`\label{proposed-method}`, line 278;
-  `\label{experimental-results}`, line 434)**: `\mathbb{R}^{0^{B \times m}}_+` and
-  `\mathbb{R}_+^{0^{B \times 7}}` denote entrywise nonnegative `B × m` matrices
-  (`(\mathbb{R}_0^+)^{B \times m}` under `\mathbb{R}_0^+ = [0, \infty)` of line 321), formalized
-  via `0 ≤ M.batchLambda Θ i j`.
-- **Residual input projection (`\label{experimental-results}`, lines 437–439)**: because the input
+- **Nonnegative matrix notation (Section 3, line 278; Section 4.2, line 434)**:
+  `\mathbb{R}^{0^{B \times m}}_+` and `\mathbb{R}_+^{0^{B \times 7}}` denote entrywise
+  nonnegative `B × m` matrices (`(\mathbb{R}_0^+)^{B \times m}` under `\mathbb{R}_0^+ = [0, \infty)`
+  of line 321), formalized via `0 ≤ M.batchLambda Θ i j`.
+- **Uniform-average UPGrad normalization (Section 3, lines 304–306)**:
+  `upgradAggregator` rescales `Multiobjective.upgradMatrixAggregator` by `1 / r` (`0` when `r = 0`),
+  matching the uniform-average UPGrad aggregator `\frac{1}{r} \sum_c \Pi_K(g_c)` of Quinton & Rey
+  (2024).
+- **Residual input projection (Section 4.2, lines 437–439)**: because the input
   dimension is `k = 7` while the three skip-connected hidden layers have width `512` and output
   dimension `9`, `ResMLP inDim width depth outDim` makes explicit the affine input stem
   `inLayer : AffineLayer inDim width` before `depth` residual blocks and `outLayer`.
-- **Early-stopping patience vs. step count (`\label{training}`, lines 473–478)**: the reported
+- **Early-stopping patience vs. step count (Section 4.2.1, lines 473–478)**: the reported
   `3583` training steps are strictly fewer than the `5000`-step no-progress patience window
   (`not_triggersEarlyStopping_at_paperTrainSteps`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_09087
 
@@ -124,7 +120,7 @@ open scoped RealInnerProductSpace
 section FeedforwardKINN
 
 /-- Scalar ReLU `t ↦ max 0 t`, applied entrywise to enforce dual feasibility `λ̂ ≥ 0`. -/
-def reluScalar (t : ℝ) : ℝ := max 0 t
+@[expose] def reluScalar (t : ℝ) : ℝ := max 0 t
 theorem reluScalar_def (t : ℝ) : reluScalar t = max 0 t := rfl
 /-- Nonnegativity `0 ≤ reluScalar t` for all `t : ℝ`. -/
 @[simp] theorem reluScalar_nonneg (t : ℝ) : 0 ≤ reluScalar t := le_max_left 0 t
@@ -145,7 +141,7 @@ theorem lipschitzWith_one_reluScalar : LipschitzWith 1 reluScalar := by
 
 /-- Split a raw KINN output `y : Fin (n + m + p) → ℝ` into primal `x̂ ∈ ℝ^n`, ReLU-activated
 inequality multipliers `λ̂ ∈ ℝ_{\ge 0}^m`, and equality multipliers `ν̂ ∈ ℝ^p`. -/
-def splitKINNHead {n m p : ℕ} (y : Fin (n + m + p) → ℝ) :
+@[expose] def splitKINNHead {n m p : ℕ} (y : Fin (n + m + p) → ℝ) :
     EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin p) :=
   (WithLp.toLp 2 (fun j : Fin n ↦ y (Fin.castAdd p (Fin.castAdd m j))),
    WithLp.toLp 2 (fun j : Fin m ↦ reluScalar (y (Fin.castAdd p (Fin.natAdd n j)))),
@@ -195,46 +191,49 @@ namespace KINNNetwork
 variable {k n m p : ℕ} (M : KINNNetwork k n m p)
 
 /-- Single-instance primal-dual prediction `(x̂, λ̂, ν̂)` of `M` at parameter `θ ∈ ℝ^k`. -/
-def eval (θ : EuclideanSpace ℝ (Fin k)) :
+@[expose] def eval (θ : EuclideanSpace ℝ (Fin k)) :
     EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin p) :=
   splitKINNHead (M.net.realizeAt M.act M.inDim_eq M.outDim_eq θ.ofLp)
 theorem eval_def (θ : EuclideanSpace ℝ (Fin k)) :
     M.eval θ = splitKINNHead (M.net.realizeAt M.act M.inDim_eq M.outDim_eq θ.ofLp) := rfl
 
 /-- Predicted primal vector `x̂ ∈ ℝ^n` at parameter `θ`. -/
-def evalPrimal (θ : EuclideanSpace ℝ (Fin k)) : EuclideanSpace ℝ (Fin n) := (M.eval θ).1
+@[expose] def evalPrimal (θ : EuclideanSpace ℝ (Fin k)) : EuclideanSpace ℝ (Fin n) := (M.eval θ).1
 theorem evalPrimal_def (θ : EuclideanSpace ℝ (Fin k)) : M.evalPrimal θ = (M.eval θ).1 := rfl
 @[simp, grind =] theorem evalPrimal_apply (θ : EuclideanSpace ℝ (Fin k)) (j : Fin n) :
     M.evalPrimal θ j =
       M.net.realizeAt M.act M.inDim_eq M.outDim_eq θ.ofLp (Fin.castAdd p (Fin.castAdd m j)) := rfl
 
 /-- Predicted inequality dual multiplier vector `λ̂ ∈ ℝ_{\ge 0}^m` at parameter `θ`. -/
-def evalLambda (θ : EuclideanSpace ℝ (Fin k)) : EuclideanSpace ℝ (Fin m) := (M.eval θ).2.1
+@[expose] def evalLambda (θ : EuclideanSpace ℝ (Fin k)) : EuclideanSpace ℝ (Fin m) := (M.eval θ).2.1
 theorem evalLambda_def (θ : EuclideanSpace ℝ (Fin k)) : M.evalLambda θ = (M.eval θ).2.1 := rfl
 @[simp, grind =] theorem evalLambda_apply (θ : EuclideanSpace ℝ (Fin k)) (j : Fin m) :
     M.evalLambda θ j = reluScalar (M.net.realizeAt M.act M.inDim_eq M.outDim_eq θ.ofLp
       (Fin.castAdd p (Fin.natAdd n j))) := rfl
 
 /-- Predicted equality dual multiplier vector `ν̂ ∈ ℝ^p` at parameter `θ`. -/
-def evalNu (θ : EuclideanSpace ℝ (Fin k)) : EuclideanSpace ℝ (Fin p) := (M.eval θ).2.2
+@[expose] def evalNu (θ : EuclideanSpace ℝ (Fin k)) : EuclideanSpace ℝ (Fin p) := (M.eval θ).2.2
 theorem evalNu_def (θ : EuclideanSpace ℝ (Fin k)) : M.evalNu θ = (M.eval θ).2.2 := rfl
 @[simp, grind =] theorem evalNu_apply (θ : EuclideanSpace ℝ (Fin k)) (j : Fin p) :
     M.evalNu θ j =
       M.net.realizeAt M.act M.inDim_eq M.outDim_eq θ.ofLp (Fin.natAdd (n + m) j) := rfl
 
 /-- Batched primal output `X̂ ∈ (Fin B → ℝ^n)` on `Θ : Fin B → ℝ^k`. -/
+@[expose]
 def batchPrimal {B : ℕ} (Θ : Fin B → EuclideanSpace ℝ (Fin k)) : Fin B → EuclideanSpace ℝ (Fin n) :=
   fun i ↦ M.evalPrimal (Θ i)
 @[simp, grind =] theorem batchPrimal_apply {B : ℕ} (Θ : Fin B → EuclideanSpace ℝ (Fin k))
     (i : Fin B) : M.batchPrimal Θ i = M.evalPrimal (Θ i) := rfl
 
 /-- Batched inequality multiplier output `Λ̂ ∈ (Fin B → ℝ_{\ge 0}^m)` on `Θ : Fin B → ℝ^k`. -/
+@[expose]
 def batchLambda {B : ℕ} (Θ : Fin B → EuclideanSpace ℝ (Fin k)) : Fin B → EuclideanSpace ℝ (Fin m) :=
   fun i ↦ M.evalLambda (Θ i)
 @[simp, grind =] theorem batchLambda_apply {B : ℕ} (Θ : Fin B → EuclideanSpace ℝ (Fin k))
     (i : Fin B) : M.batchLambda Θ i = M.evalLambda (Θ i) := rfl
 
 /-- Batched equality multiplier output `N̂ ∈ (Fin B → ℝ^p)` on `Θ : Fin B → ℝ^k`. -/
+@[expose]
 def batchNu {B : ℕ} (Θ : Fin B → EuclideanSpace ℝ (Fin k)) : Fin B → EuclideanSpace ℝ (Fin p) :=
   fun i ↦ M.evalNu (Θ i)
 @[simp, grind =] theorem batchNu_apply {B : ℕ} (Θ : Fin B → EuclideanSpace ℝ (Fin k))
@@ -313,7 +312,7 @@ variable {P_net r : ℕ} (L : EuclideanSpace ℝ (Fin P_net) → EuclideanSpace 
 
 /-- Parameter-to-loss Jacobian matrix `J ∈ ℝ^{P_net × r}` whose `(p, c)` entry is the `p`-th
 coordinate of `gradient (fun u ↦ (L u) c) w` (`0` if not differentiable at `w`). -/
-noncomputable def lossJacobian : Matrix (Fin P_net) (Fin r) ℝ :=
+@[expose] noncomputable def lossJacobian : Matrix (Fin P_net) (Fin r) ℝ :=
   Matrix.of fun p c ↦ (gradient (fun u ↦ (L u) c) w) p
 
 theorem lossJacobian_def :
@@ -326,26 +325,36 @@ theorem lossJacobian_col_eq_gradient (c : Fin r) :
     (WithLp.toLp 2 fun p : Fin P_net ↦ lossJacobian L w p c) =
       gradient (fun u ↦ (L u) c) w := by ext p; rfl
 
-/-- Aggregated UPGrad parameter update vector `A_{UPGrad}(J) ∈ ℝ^{P_net}` for loss `L` at `w`. -/
-noncomputable def upgradUpdateDir : EuclideanSpace ℝ (Fin P_net) :=
-  Multiobjective.upgradMatrixAggregator (lossJacobian L w)
-theorem upgradUpdateDir_def :
-    upgradUpdateDir L w = Multiobjective.upgradMatrixAggregator (lossJacobian L w) := rfl
+/-- Uniform-average UPGrad aggregator `A_{UPGrad}(J) = (1 / r) • ∑ c, Π_K(J_c)` (Quinton &
+Rey, 2024; `0` when `r = 0`), rescaling `Multiobjective.upgradMatrixAggregator` by `1 / r`. -/
+@[expose] noncomputable def upgradAggregator {P_net r : ℕ} (J : Matrix (Fin P_net) (Fin r) ℝ) :
+    EuclideanSpace ℝ (Fin P_net) :=
+  (1 / (r : ℝ)) • Multiobjective.upgradMatrixAggregator J
 
-/-- Identification of `upgradUpdateDir L w` with `Multiobjective.upgradDir` on component
-gradients. -/
+theorem upgradAggregator_def {P_net r : ℕ} (J : Matrix (Fin P_net) (Fin r) ℝ) :
+    upgradAggregator J = (1 / (r : ℝ)) • Multiobjective.upgradMatrixAggregator J := rfl
+
+/-- Aggregated UPGrad parameter update vector `A_{UPGrad}(J) ∈ ℝ^{P_net}` for loss `L` at `w`. -/
+@[expose] noncomputable def upgradUpdateDir : EuclideanSpace ℝ (Fin P_net) :=
+  upgradAggregator (lossJacobian L w)
+theorem upgradUpdateDir_def :
+    upgradUpdateDir L w = upgradAggregator (lossJacobian L w) := rfl
+
+/-- Identification of `upgradUpdateDir L w` with `(1 / r) • Multiobjective.upgradDir` on
+component gradients. -/
 theorem upgradUpdateDir_eq_upgradDir :
     upgradUpdateDir L w =
-      Multiobjective.upgradDir (fun c : Fin r ↦ gradient (fun u ↦ (L u) c) w) := by
-  rw [upgradUpdateDir_def, Multiobjective.upgradMatrixAggregator_def,
+      (1 / (r : ℝ)) • Multiobjective.upgradDir (fun c : Fin r ↦ gradient (fun u ↦ (L u) c) w) := by
+  rw [upgradUpdateDir_def, upgradAggregator_def, Multiobjective.upgradMatrixAggregator_def,
     show (fun c : Fin r ↦ WithLp.toLp 2 fun p : Fin P_net ↦ lossJacobian L w p c) =
       fun c : Fin r ↦ gradient (fun u ↦ (L u) c) w from funext (lossJacobian_col_eq_gradient L w)]
 
 /-- Non-conflicting inner-product property on every loss component `c : Fin r`. -/
 theorem inner_gradient_upgradUpdateDir_nonneg (c : Fin r) :
     0 ≤ ⟪gradient (fun u ↦ (L u) c) w, upgradUpdateDir L w⟫ := by
-  rw [upgradUpdateDir_eq_upgradDir]
-  exact Multiobjective.inner_upgradDir_nonneg (fun j : Fin r ↦ gradient (fun u ↦ (L u) j) w) c
+  rw [upgradUpdateDir_eq_upgradDir, inner_smul_right]
+  exact mul_nonneg (by positivity)
+    (Multiobjective.inner_upgradDir_nonneg (fun j : Fin r ↦ gradient (fun u ↦ (L u) j) w) c)
 
 /-- Exact vanishing characterization of `upgradUpdateDir L w` via absence of any weak-dominating
 first-order descent direction `d ∈ ℝ^{P_net}`. -/
@@ -354,33 +363,37 @@ theorem upgradUpdateDir_eq_zero_iff :
       ¬ ∃ d : EuclideanSpace ℝ (Fin P_net),
         (∀ j : Fin r, ⟪gradient (fun u ↦ (L u) j) w, d⟫ ≤ 0) ∧
           ∃ c : Fin r, ⟪gradient (fun u ↦ (L u) c) w, d⟫ < 0 := by
-  rw [upgradUpdateDir_eq_upgradDir, Multiobjective.upgradDir_eq_zero_iff_no_dominating_dir]
+  rcases Nat.eq_zero_or_pos r with rfl | hr
+  · simp [upgradUpdateDir_eq_upgradDir]
+  · have hinv : (1 / (r : ℝ)) ≠ 0 := by positivity
+    rw [upgradUpdateDir_eq_upgradDir, smul_eq_zero, or_iff_right hinv,
+      Multiobjective.upgradDir_eq_zero_iff_no_dominating_dir]
 
 end LossJacobianAPI
 
 variable {P_net r : ℕ}
 
-/-- Under componentwise `HasGradientAt`, `upgradUpdateDir L w = Multiobjective.upgradDir g`. -/
+/-- Under componentwise `HasGradientAt`,
+`upgradUpdateDir L w = (1 / r) • Multiobjective.upgradDir g`. -/
 theorem upgradUpdateDir_of_hasGradientAt
     {L : EuclideanSpace ℝ (Fin P_net) → EuclideanSpace ℝ (Fin r)}
     {g : Fin r → EuclideanSpace ℝ (Fin P_net)} {w : EuclideanSpace ℝ (Fin P_net)}
     (hgrad : ∀ c : Fin r, HasGradientAt (fun u ↦ (L u) c) (g c) w) :
-    upgradUpdateDir L w = Multiobjective.upgradDir g := by
+    upgradUpdateDir L w = (1 / (r : ℝ)) • Multiobjective.upgradDir g := by
   rw [upgradUpdateDir_eq_upgradDir, show (fun c : Fin r ↦ gradient (fun u ↦ (L u) c) w) = g from
     funext fun c ↦ (hgrad c).gradient]
 
 /-- Single Jacobian descent update `w - η • A_{UPGrad}(J)` for step size `η : ℝ`. -/
-noncomputable def jacobianDescentStep (η : ℝ)
+@[expose] noncomputable def jacobianDescentStep (η : ℝ)
     (L : EuclideanSpace ℝ (Fin P_net) → EuclideanSpace ℝ (Fin r))
     (w : EuclideanSpace ℝ (Fin P_net)) : EuclideanSpace ℝ (Fin P_net) :=
-  Multiobjective.jacobianDescentUpdate Multiobjective.upgradMatrixAggregator η w (lossJacobian L w)
+  Multiobjective.jacobianDescentUpdate upgradAggregator η w (lossJacobian L w)
 
 theorem jacobianDescentStep_def (η : ℝ)
     (L : EuclideanSpace ℝ (Fin P_net) → EuclideanSpace ℝ (Fin r))
     (w : EuclideanSpace ℝ (Fin P_net)) :
     jacobianDescentStep η L w =
-      Multiobjective.jacobianDescentUpdate Multiobjective.upgradMatrixAggregator η w
-        (lossJacobian L w) := rfl
+      Multiobjective.jacobianDescentUpdate upgradAggregator η w (lossJacobian L w) := rfl
 
 /-- Vector subtraction form `jacobianDescentStep η L w = w - η • upgradUpdateDir L w`. -/
 theorem jacobianDescentStep_eq_sub (η : ℝ)
@@ -406,9 +419,9 @@ theorem inner_gradient_jacobianDescentStep_sub_nonpos {η : ℝ} (hη : 0 ≤ η
     (L : EuclideanSpace ℝ (Fin P_net) → EuclideanSpace ℝ (Fin r))
     (w : EuclideanSpace ℝ (Fin P_net)) (c : Fin r) :
     ⟪gradient (fun u ↦ (L u) c) w, jacobianDescentStep η L w - w⟫ ≤ 0 := by
-  rw [jacobianDescentStep_eq_sub, sub_sub_cancel_left, ← neg_smul, upgradUpdateDir_eq_upgradDir]
-  exact Multiobjective.inner_neg_smul_upgradDir_nonpos
-    (fun j : Fin r ↦ gradient (fun u ↦ (L u) j) w) hη c
+  rw [jacobianDescentStep_eq_sub, sub_sub_cancel_left, ← neg_smul, inner_smul_right]
+  exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hη)
+    (inner_gradient_upgradUpdateDir_nonneg L w c)
 
 /-- Strict componentwise descent along `jacobianDescentStep η L w` when `HasGradientAt` holds on
 all components and `Multiobjective.upgradComponent g c ≠ 0`. -/
@@ -418,10 +431,15 @@ theorem exists_jacobianDescentStep_strict_descent
     (hgrad : ∀ j : Fin r, HasGradientAt (fun u ↦ (L u) j) (g j) w)
     (hc : Multiobjective.upgradComponent g c ≠ 0) :
     ∃ η₀ > 0, ∀ η ∈ Set.Ioo (0 : ℝ) η₀, (L (jacobianDescentStep η L w)) c < (L w) c := by
+  have hr : (0 : ℝ) < r := Nat.cast_pos.mpr (Fin.pos c)
   rcases Multiobjective.exists_upgrad_strict_descent
       (L := fun j u ↦ (L u) j) hgrad hc with ⟨η₀, hη₀, hlt⟩
-  exact ⟨η₀, hη₀, fun η hη ↦ by
-    rw [jacobianDescentStep_eq_sub, upgradUpdateDir_of_hasGradientAt hgrad]; exact hlt η hη⟩
+  refine ⟨(r : ℝ) * η₀, mul_pos hr hη₀, fun η hη ↦ ?_⟩
+  have hdiv : η / (r : ℝ) ∈ Set.Ioo (0 : ℝ) η₀ :=
+    ⟨div_pos hη.1 hr, (div_lt_iff₀ hr).mpr (by simpa [mul_comm] using hη.2)⟩
+  rw [jacobianDescentStep_eq_sub, upgradUpdateDir_of_hasGradientAt hgrad, smul_smul,
+    mul_one_div]
+  exact hlt (η / (r : ℝ)) hdiv
 
 private lemma hasGradientAt_coord {d : ℕ} (i : Fin d) (w : EuclideanSpace ℝ (Fin d)) :
     HasGradientAt (fun u : EuclideanSpace ℝ (Fin d) ↦ u i) (EuclideanSpace.single i 1) w := by
@@ -433,14 +451,15 @@ private lemma hasGradientAt_coord {d : ℕ} (i : Fin d) (w : EuclideanSpace ℝ 
 
 /-- Four-component (`r = 4`) KINN separation witness modeling `(L_S, L_I, L_E, L_C)` when `L_C`
 (index `3`) has zero gradient while `L_S` (index `0`) has nonzero gradient: MGDA stalls
-(`steepestDescentDir = 0`), whereas `upgradUpdateDir L 0 ≠ 0` strictly decreases `L_S`. -/
+(`steepestDescentDir = 0`), whereas `upgradUpdateDir L 0 = (1 / 4, 1 / 4) ≠ 0` strictly decreases
+`L_S`. -/
 theorem kinnFourTermUpgradVsMgda_witness :
     let L : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 4) :=
       fun u ↦ WithLp.toLp 2 ![u 0, u 1, 0, 0]
     let w : EuclideanSpace ℝ (Fin 2) := 0
     gradient (fun u ↦ (L u) 3) w = 0 ∧
       gradient (fun u ↦ (L u) 0) w ≠ 0 ∧
-      upgradUpdateDir L w = WithLp.toLp 2 ![1, 1] ∧
+      upgradUpdateDir L w = WithLp.toLp 2 ![1 / 4, 1 / 4] ∧
       upgradUpdateDir L w ≠ 0 ∧
       Multiobjective.steepestDescentDir (fun c : Fin 4 ↦ gradient (fun u ↦ (L u) c) w) = 0 ∧
       ∀ η : ℝ, 0 < η → (L (jacobianDescentStep η L w)) 0 < (L w) 0 := by
@@ -463,13 +482,13 @@ theorem kinnFourTermUpgradVsMgda_witness :
     have hc := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h0; simp [e₀] at hc
   have hpair : ∀ j i : Fin 4, 0 ≤ ⟪g j, g i⟫ := fun j i ↦ by
     fin_cases j <;> fin_cases i <;> simp [g, e₀, e₁, PiLp.inner_apply]
-  have hup : upgradUpdateDir L w = WithLp.toLp 2 ![1, 1] := by
+  have hup : upgradUpdateDir L w = WithLp.toLp 2 ![1 / 4, 1 / 4] := by
     rw [upgradUpdateDir_of_hasGradientAt hgrad,
       Multiobjective.upgradDir_eq_sum_of_pairwise_nonneg hpair, Fin.sum_univ_four]
-    ext k; fin_cases k <;> simp [g, e₀, e₁]
+    ext k; fin_cases k <;> norm_num [g, e₀, e₁]
   have hup_ne : upgradUpdateDir L w ≠ 0 := by
     rw [hup]; intro h0
-    have hc := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h0; simp at hc
+    have hc := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h0; norm_num at hc
   have hmgda :
       Multiobjective.steepestDescentDir (fun c : Fin 4 ↦ gradient (fun u ↦ (L u) c) w) = 0 := by
     rw [show (fun c : Fin 4 ↦ gradient (fun u ↦ (L u) c) w) = g from
@@ -477,8 +496,8 @@ theorem kinnFourTermUpgradVsMgda_witness :
     refine ⟨![0, 0, 0, 1], fun c ↦ by fin_cases c <;> norm_num, ?_, ?_⟩ <;>
       rw [Fin.sum_univ_four] <;> simp [g]
   refine ⟨hg3.gradient, hg0_ne, hup, hup_ne, hmgda, fun η hη ↦ ?_⟩
-  have hstep0 : (jacobianDescentStep η L w) 0 = -η := by
-    rw [jacobianDescentStep_apply, hup]; simp [w]
+  have hstep0 : (jacobianDescentStep η L w) 0 = -(η / 4) := by
+    rw [jacobianDescentStep_apply, hup]; simp [w]; ring
   change (jacobianDescentStep η L w) 0 < 0; linarith [hstep0]
 
 end JacobianDescentKINN
@@ -488,9 +507,9 @@ end JacobianDescentKINN
 section ResidualKINN
 
 /-- Scalar LeakyReLU activation with negative-branch slope `α : ℝ`. -/
-noncomputable def leakyRelu (α : ℝ) (t : ℝ) : ℝ := if 0 ≤ t then t else α * t
+@[expose] noncomputable def leakyRelu (α : ℝ) (t : ℝ) : ℝ := if 0 ≤ t then t else α * t
 /-- Negative slope `0.01 = 1 / 100` used for LeakyReLU in Section 4.2. -/
-noncomputable def paperLeakySlope : ℝ := 1 / 100
+@[expose] noncomputable def paperLeakySlope : ℝ := 1 / 100
 theorem leakyRelu_def (α t : ℝ) : leakyRelu α t = if 0 ≤ t then t else α * t := rfl
 theorem paperLeakySlope_def : paperLeakySlope = 1 / 100 := rfl
 
@@ -577,7 +596,7 @@ theorem bijective_leakyRelu {α : ℝ} (hα : 0 < α) : Function.Bijective (leak
 
 /-- Residual hidden block `z ↦ z + LeakyReLU_α(L z)` placing an identity skip connection around a
 width-preserving hidden affine layer `L : AffineLayer width width`. -/
-noncomputable def skipEval (α : ℝ) {width : ℕ} (L : NeuralNetwork.AffineLayer width width)
+@[expose] noncomputable def skipEval (α : ℝ) {width : ℕ} (L : NeuralNetwork.AffineLayer width width)
     (z : Fin width → ℝ) : Fin width → ℝ :=
   z + NeuralNetwork.multidimAct (leakyRelu α) (L.eval z)
 
@@ -595,6 +614,7 @@ theorem continuous_skipEval (α : ℝ) {width : ℕ} (L : NeuralNetwork.AffineLa
     ((NeuralNetwork.continuous_multidimAct (continuous_leakyRelu α)).comp L.continuous_eval)
 
 /-- Explicit `NNReal` Lipschitz constant `∑ i, ∑ j, |W_{i,j}|` of `L.eval` on `(Fin m → ℝ)`. -/
+@[expose]
 noncomputable def affineLipschitzConst {m n : ℕ} (L : NeuralNetwork.AffineLayer m n) : NNReal :=
   Real.toNNReal (∑ i : Fin n, ∑ j : Fin m, |L.weight i j|)
 
@@ -648,7 +668,7 @@ structure ResMLP (inDim width depth outDim : ℕ) where
 namespace ResMLP
 
 /-- Sequential composition of `d` skip-connected LeakyReLU hidden layers on `Fin width → ℝ`. -/
-noncomputable def evalHiddenChain (α : ℝ) {width : ℕ} :
+@[expose] noncomputable def evalHiddenChain (α : ℝ) {width : ℕ} :
     {d : ℕ} → (Fin d → NeuralNetwork.AffineLayer width width) → (Fin width → ℝ) → (Fin width → ℝ)
   | 0, _, z => z
   | _ + 1, Ls, z => evalHiddenChain α (fun i ↦ Ls i.succ) (skipEval α (Ls 0) z)
@@ -667,7 +687,7 @@ private theorem continuous_evalHiddenChain (α : ℝ) {width d : ℕ}
   | succ _ ih => exact (ih (fun i ↦ Ls i.succ)).comp (continuous_skipEval α (Ls 0))
 
 /-- Recursive `NNReal` Lipschitz constant of `evalHiddenChain α Ls`. -/
-noncomputable def hiddenChainLipschitzConst (α : ℝ) {width : ℕ} :
+@[expose] noncomputable def hiddenChainLipschitzConst (α : ℝ) {width : ℕ} :
     {d : ℕ} → (Fin d → NeuralNetwork.AffineLayer width width) → NNReal
   | 0, _ => 1
   | _ + 1, Ls => hiddenChainLipschitzConst α (fun i ↦ Ls i.succ) *
@@ -683,13 +703,13 @@ private theorem lipschitzWith_evalHiddenChain (α : ℝ) {width d : ℕ}
 variable {inDim width depth outDim : ℕ} (M : ResMLP inDim width depth outDim)
 
 /-- Forward evaluation `(Fin inDim → ℝ) → (Fin outDim → ℝ)` of a `ResMLP`. -/
-noncomputable def eval (x : Fin inDim → ℝ) : Fin outDim → ℝ :=
+@[expose] noncomputable def eval (x : Fin inDim → ℝ) : Fin outDim → ℝ :=
   M.outLayer.eval (evalHiddenChain M.slope M.hiddenLayers (M.inLayer.eval x))
 theorem eval_def (x : Fin inDim → ℝ) :
     M.eval x = M.outLayer.eval (evalHiddenChain M.slope M.hiddenLayers (M.inLayer.eval x)) := rfl
 
 /-- Total scalar parameter count of a `ResMLP`. -/
-def paramCount : ℕ :=
+@[expose] def paramCount : ℕ :=
   M.inLayer.paramCount + (∑ i : Fin depth, (M.hiddenLayers i).paramCount) + M.outLayer.paramCount
 theorem paramCount_def : M.paramCount =
     M.inLayer.paramCount + (∑ i : Fin depth, (M.hiddenLayers i).paramCount) +
@@ -707,7 +727,7 @@ theorem continuous_eval : Continuous M.eval :=
     ((continuous_evalHiddenChain M.slope M.hiddenLayers).comp M.inLayer.continuous_eval)
 
 /-- Explicit `NNReal` global Lipschitz constant for `M.eval`. -/
-noncomputable def lipschitzConst : NNReal :=
+@[expose] noncomputable def lipschitzConst : NNReal :=
   affineLipschitzConst M.outLayer *
     (hiddenChainLipschitzConst M.slope M.hiddenLayers * affineLipschitzConst M.inLayer)
 
@@ -747,7 +767,7 @@ namespace ResKINN
 variable {k width depth n m : ℕ} (M : ResKINN k width depth n m)
 
 /-- Total scalar parameter count of `M.mlp`. -/
-def paramCount : ℕ := M.mlp.paramCount
+@[expose] def paramCount : ℕ := M.mlp.paramCount
 theorem paramCount_def : M.paramCount = M.mlp.paramCount := rfl
 @[simp, grind =] theorem paramCount_eq :
     M.paramCount =
@@ -755,31 +775,31 @@ theorem paramCount_def : M.paramCount = M.mlp.paramCount := rfl
   M.mlp.paramCount_eq
 
 /-- Predicted primal vector `x̂ ∈ ℝ^n` at `θ ∈ ℝ^k`. -/
-noncomputable def evalPrimal (θ : EuclideanSpace ℝ (Fin k)) : EuclideanSpace ℝ (Fin n) :=
+@[expose] noncomputable def evalPrimal (θ : EuclideanSpace ℝ (Fin k)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun j : Fin n ↦ M.mlp.eval θ.ofLp (Fin.castAdd m j)
 @[simp, grind =] theorem evalPrimal_apply (θ : EuclideanSpace ℝ (Fin k)) (j : Fin n) :
     M.evalPrimal θ j = M.mlp.eval θ.ofLp (Fin.castAdd m j) := rfl
 
 /-- Predicted inequality multiplier vector `λ̂ ∈ ℝ_{\ge 0}^m` at `θ ∈ ℝ^k`. -/
-noncomputable def evalLambda (θ : EuclideanSpace ℝ (Fin k)) : EuclideanSpace ℝ (Fin m) :=
+@[expose] noncomputable def evalLambda (θ : EuclideanSpace ℝ (Fin k)) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 fun j : Fin m ↦ reluScalar (M.mlp.eval θ.ofLp (Fin.natAdd n j))
 @[simp, grind =] theorem evalLambda_apply (θ : EuclideanSpace ℝ (Fin k)) (j : Fin m) :
     M.evalLambda θ j = reluScalar (M.mlp.eval θ.ofLp (Fin.natAdd n j)) := rfl
 
 /-- Single-instance primal-dual prediction `(x̂, λ̂)` at parameter `θ ∈ ℝ^k`. -/
-noncomputable def eval (θ : EuclideanSpace ℝ (Fin k)) :
+@[expose] noncomputable def eval (θ : EuclideanSpace ℝ (Fin k)) :
     EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) := (M.evalPrimal θ, M.evalLambda θ)
 theorem eval_def (θ : EuclideanSpace ℝ (Fin k)) : M.eval θ = (M.evalPrimal θ, M.evalLambda θ) :=
   rfl
 
 /-- Batched primal output `X̂ ∈ (Fin B → ℝ^n)` on `Θ : Fin B → ℝ^k`. -/
-noncomputable def batchPrimal {B : ℕ} (Θ : Fin B → EuclideanSpace ℝ (Fin k)) :
+@[expose] noncomputable def batchPrimal {B : ℕ} (Θ : Fin B → EuclideanSpace ℝ (Fin k)) :
     Fin B → EuclideanSpace ℝ (Fin n) := fun i ↦ M.evalPrimal (Θ i)
 @[simp, grind =] theorem batchPrimal_apply {B : ℕ} (Θ : Fin B → EuclideanSpace ℝ (Fin k))
     (i : Fin B) : M.batchPrimal Θ i = M.evalPrimal (Θ i) := rfl
 
 /-- Batched inequality multiplier output `Λ̂ ∈ (Fin B → ℝ_{\ge 0}^m)` on `Θ : Fin B → ℝ^k`. -/
-noncomputable def batchLambda {B : ℕ} (Θ : Fin B → EuclideanSpace ℝ (Fin k)) :
+@[expose] noncomputable def batchLambda {B : ℕ} (Θ : Fin B → EuclideanSpace ℝ (Fin k)) :
     Fin B → EuclideanSpace ℝ (Fin m) := fun i ↦ M.evalLambda (Θ i)
 @[simp, grind =] theorem batchLambda_apply {B : ℕ} (Θ : Fin B → EuclideanSpace ℝ (Fin k))
     (i : Fin B) : M.batchLambda Θ i = M.evalLambda (Θ i) := rfl
@@ -857,15 +877,15 @@ end ResidualKINN
 section ScheduledAdamAndEarlyStopping
 
 /-- Exponential learning-rate schedule `t ↦ η₀ * γ ^ t`. -/
-noncomputable def expScheduledLr (η₀ γ : ℝ) (t : ℕ) : ℝ := η₀ * γ ^ t
+@[expose] noncomputable def expScheduledLr (η₀ γ : ℝ) (t : ℕ) : ℝ := η₀ * γ ^ t
 /-- Initial Adam learning rate `10^{-3} = 1 / 1000` in Section 4.2.1. -/
-noncomputable def paperInitLr : ℝ := 1 / 1000
+@[expose] noncomputable def paperInitLr : ℝ := 1 / 1000
 /-- Exponential decay factor `γ = 0.99986 = 99986 / 100000` in Section 4.2.1. -/
-noncomputable def paperLrGamma : ℝ := 99986 / 100000
+@[expose] noncomputable def paperLrGamma : ℝ := 99986 / 100000
 /-- Multi-term early-stopping patience `5000` steps in Section 4.2.1. -/
-def paperPatience : ℕ := 5000
+@[expose] def paperPatience : ℕ := 5000
 /-- Reported training step count `3583` in Section 4.2.1. -/
-def paperTrainSteps : ℕ := 3583
+@[expose] def paperTrainSteps : ℕ := 3583
 
 theorem expScheduledLr_def (η₀ γ : ℝ) (t : ℕ) : expScheduledLr η₀ γ t = η₀ * γ ^ t := rfl
 theorem paperInitLr_def : paperInitLr = 1 / 1000 := rfl
@@ -903,7 +923,7 @@ theorem tendsto_expScheduledLr_atTop_zero (η₀ : ℝ) {γ : ℝ} (hγ : |γ| <
   rw [h]; simpa using (tendsto_pow_atTop_nhds_zero_of_abs_lt_one hγ).const_mul η₀
 
 /-- Adam hyperparameters at step `t` scaling `cfg.lr` via `expScheduledLr cfg.lr γ t`. -/
-noncomputable def scheduledAdamParams (cfg : Optimization.AdamParams) (γ : ℝ) (t : ℕ) :
+@[expose] noncomputable def scheduledAdamParams (cfg : Optimization.AdamParams) (γ : ℝ) (t : ℕ) :
     Optimization.AdamParams := { cfg with lr := expScheduledLr cfg.lr γ t }
 
 theorem scheduledAdamParams_def (cfg : Optimization.AdamParams) (γ : ℝ) (t : ℕ) :
@@ -928,7 +948,7 @@ theorem isAdmissible_scheduledAdamParams {cfg : Optimization.AdamParams} {γ : �
   exact ⟨expScheduledLr_pos hlr hγ t, hb1₀, hb1₁, hb2₀, hb2₁, heps⟩
 
 /-- Section 4.2.1 scheduled Adam parameters (`Optimization.adamDefaultParams` + `paperLrGamma`). -/
-noncomputable def paperScheduledAdamParams (t : ℕ) : Optimization.AdamParams :=
+@[expose] noncomputable def paperScheduledAdamParams (t : ℕ) : Optimization.AdamParams :=
   scheduledAdamParams Optimization.adamDefaultParams paperLrGamma t
 
 theorem paperScheduledAdamParams_def (t : ℕ) :
@@ -951,7 +971,7 @@ theorem isAdmissible_paperScheduledAdamParams (t : ℕ) :
 /-- Multi-objective patience-`W` early stopping criterion at step `T`: `W ≤ T` and across all `W`
 steps `s ∈ (T - W, T]` no constituent loss term `c : Fin r` improved strictly below its prior
 minimum over `[0, T - W]`. -/
-def TriggersEarlyStopping {r : ℕ} (W : ℕ) (hist : ℕ → Fin r → ℝ) (T : ℕ) : Prop :=
+@[expose] def TriggersEarlyStopping {r : ℕ} (W : ℕ) (hist : ℕ → Fin r → ℝ) (T : ℕ) : Prop :=
   W ≤ T ∧ ∀ c : Fin r, ∀ s ∈ Finset.Ioc (T - W) T,
     (Finset.Icc 0 (T - W)).inf' (Finset.nonempty_Icc.mpr (Nat.zero_le (T - W)))
       (fun u ↦ hist u c) ≤ hist s c

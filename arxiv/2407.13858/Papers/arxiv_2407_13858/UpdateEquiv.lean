@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Aamir Sohail, Mohsen Heidari, S.
    Sandeep Pradhan, "Quantum Natural Stochastic Pairwise Coordinate Descent", arXiv:2407.13858
-   (v1), https://arxiv.org/abs/2407.13858v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2407.13858v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -13,12 +13,12 @@ module
 public import PaperLib.Analysis.Matrix.HermitianInverse
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-public import Papers.arxiv_2407_13858.Defs
 public import Papers.arxiv_2407_13858.GradEstimator
 public import Papers.arxiv_2407_13858.QFIMEstimator
 public import Papers.arxiv_2407_13858.QNGDConvergence
 
 import Mathlib.Analysis.Matrix.PosDef
+import Papers.arxiv_2407_13858.Defs
 import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 
 /-!
@@ -26,7 +26,7 @@ import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 
 This module formalizes the block-matrix absolute-value equivalence for the 2-QNSCD update rule
 and the smoothness and regularized QGI assumptions underlying Theorem 3 of Sohail, Heidari, and
-Pradhan, *Quantum Natural Stochastic Pairwise Coordinate Descent* (`arXiv:2407.13858v1`):
+Pradhan, *Quantum Natural Stochastic Pairwise Coordinate Descent* (`arXiv:2407.13858v2`):
 
 1. **Matrix absolute value and update-rule equivalence** (`eq:2QNCD update`,
    `eqn:updaterule2QNSCDfinal`, `eqn:2QNSCDfinalequivalent`, Remark 2 `rem:beta`): `matAbs`,
@@ -688,7 +688,8 @@ theorem satisfiesRegQGI_implies_PL {κ : Type*} [Fintype κ] [DecidableEq κ]
     (hQGI : SatisfiesRegQGI F β μBar θStar L gradL) :
     SatisfiesPL (2 * β * μBar) θStar L gradL := by
   intro θ
-  have h1 := mul_le_mul_of_nonneg_left (hQGI θ) (by positivity : 0 ≤ 2 * β)
+  have h1 := mul_le_mul_of_nonneg_left
+    ((satisfiesRegQGI_iff F β μBar θStar L gradL).mp hQGI θ) (by positivity : 0 ≤ 2 * β)
   have h2 := dotProduct_inv_regEqfiMetric_le hc hβ hPSD θ (gradL θ)
   have hmul := mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ β)
   have hinv_cancel : β * ((2 * β)⁻¹ * (gradL θ ⬝ᵥ gradL θ)) =

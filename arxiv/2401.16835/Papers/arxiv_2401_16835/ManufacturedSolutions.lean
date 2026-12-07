@@ -54,7 +54,7 @@ developed in Section 5.3 of Athanassoulis, Katsaounis, and Kyza (`arXiv:2401.168
 
 ## Formalization Notes
 
-In `arXiv:2401.16835` (`main.tex`, display equation `\eqref{exact}`), the printed formula for the
+In `arXiv:2401.16835` (`main.tex`, display Eq. (5.2)), the printed formula for the
 manufactured NCNLS soliton writes $\exp\bigl(\int_0^t r(s)\,ds\bigr)$ with a positive exponent
 instead of $\exp\bigl(-\int_0^t r(s)\,ds\bigr)$ as specified in the gauge transformation two lines
 earlier. With the negative sign from the gauge transformation, $|u(x,t)|^2 = |w(x,t)|^2

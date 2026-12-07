@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felix Lotter, Rosa Preiß, "Cyclic
-   polytopes through the lens of iterated integrals", arXiv:2412.11283v1,
-   https://arxiv.org/abs/2412.11283v1. Original paper copyright (c) 2025 the author(s), licensed
+   polytopes through the lens of iterated integrals", arXiv:2412.11283v2,
+   https://arxiv.org/abs/2412.11283v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import TauCeti.RingTheory.MvPolynomial.ZariskiClosure
 Formalization of `prop:convex autos even` (L431–449) and `cor:ev dim conv pres` (L453–458) from
 Section 3, together with Zariski density of `PositiveMatrices` and
 `signedVolWord d ∈ Inv^d_n(C^d_n)` (L138, L472) from Felix Lotter and Rosa Preiß,
-*Cyclic polytopes through the lens of iterated integrals* (`arXiv:2412.11283v1`,
+*Cyclic polytopes through the lens of iterated integrals* (`arXiv:2412.11283v2`,
 Le Matematiche 80(1), 2025, 365–385).
 
 ## Main declarations

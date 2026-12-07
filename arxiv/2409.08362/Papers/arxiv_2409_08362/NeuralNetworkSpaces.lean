@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgios Grekas, Charalambos G. Makridakis,
    "Deep Ritz-Finite Element methods: Neural Network Methods trained with Finite Elements",
-   arXiv:2409.08362 (v1), https://arxiv.org/abs/2409.08362, DOI:
+   arXiv:2409.08362 (v4), https://arxiv.org/abs/2409.08362, DOI:
    https://doi.org/10.1016/j.cma.2025.117798. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 # Feedforward and Residual Neural Network Spaces and Abstract Deep Ritz Minimization
 
 Formalization of Sections 1.2, 1.3, and the residual neural network architecture of Section 3 from
-`DeepRitz_FE.tex` (`arXiv:2409.08362v1`):
+`DeepRitz_FE.tex` (`arXiv:2409.08362v4`):
 
 - Feedforward neural network parameterizations `\theta \mapsto u_\theta`, total parameter dimension
   `\sum_{k=0}^{L-1} d_{k+1}(d_k + 1)`, function spaces `V_{\mathcal{N}}`, proof that

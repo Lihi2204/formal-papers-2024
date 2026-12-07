@@ -1,5 +1,7 @@
 # Formalization of *A Liouville type theorem for ancient Lagrangian Mean Curvature flows* (`arXiv:2407.12733`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All compiled mathematical statements in `arXiv:2407.12733` (Section 2 Eq. (2.1) $L u_k = 0$ and Lemma 2.1 / Eq. (2.2), Section 3 Proposition 3.1 / Eq. (3.1) and Corollary 3.1, Section 4 Propositions 4.1–4.2, and Section 1/5 Theorem 1.1) hold as formalized under standard standing assumptions: classical smoothness ($C^\infty$), positive dimension $n \ge 1$ on forward parabolic cylinders of duration $\frac{1}{n}$ (with Theorem 1.1 formalized for all dimensions $n \ge 0$), and $R_0 > 0$ in the antiquity growth denominator $\lVert x \rVert^2 + R_0$.

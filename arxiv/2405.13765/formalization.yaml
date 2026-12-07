@@ -16,7 +16,7 @@ sources:
       - "Sawal Acharya"
       - "Anjali Parashar"
       - "Joseph E. Gaudio"
-      - "Anurdha M. Annaswamy"
+      - "Anuradha M. Annaswamy"
     id: "https://arxiv.org/abs/2405.13765"
     type: "article"
     relationship: "formalizes"
@@ -27,7 +27,7 @@ sources:
     url: "https://arxiv.org/abs/2405.13765"
     source_category: "arxiv"
     arxiv: "2405.13765"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2024-05-22"
     updated_date: "2025-02-03"
     venue: "Transactions on Machine Learning Research (2025)."
@@ -53,9 +53,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

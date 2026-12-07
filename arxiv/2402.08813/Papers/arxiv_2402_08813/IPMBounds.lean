@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Berk Bozkurt, Aditya Mahajan, Ashutosh
    Nayyar, Yi Ouyang, "Model approximation in MDPs with unbounded per-step cost",
-   arXiv:2402.08813, https://arxiv.org/abs/2402.08813. Original paper copyright (c) 2024 the
+   arXiv:2402.08813v1, https://arxiv.org/abs/2402.08813v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,8 +38,8 @@ All declarations use only standard Lean axioms (`propext`, `Classical.choice`, `
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.08813`, Section 5.3 and
-Appendix D): `lem:mismatch_bounds` (`1095-1123`, `1848-1884`) and `thm:weighted_IPM`
+Corresponds to `main.tex` (`arXiv:2402.08813v1`, Section 5.3 and
+Appendix I): `lem:mismatch_bounds` (`1095-1123`, `1848-1884`) and `thm:weighted_IPM`
 (`1128-1179`).
 
 ## Formalization Notes
@@ -56,7 +56,7 @@ open scoped ENNReal NNReal
 
 namespace Papers.arxiv_2402_08813
 
-/-! ### 1. Core IPM Bridges and `Lemma \ref{lem:mismatch_bounds}` -/
+/-! ### 1. Core IPM Bridges and `Lemma 8` -/
 
 section ArithmeticHelpers
 
@@ -413,7 +413,7 @@ section MismatchBounds
 
 variable {S A : Type*} [MeasurableSpace S] [MeasurableSpace A]
 
-/-- `Lemma \ref{lem:mismatch_bounds}`, part 1 (`main.tex:1099-1102`) in `ℝ≥0∞`. -/
+/-- `Lemma 8`, part 1 (`main.tex:1099-1102`) in `ℝ≥0∞`. -/
 theorem ofReal_bellmanMismatchPairAlpha_le_ipm (M Mhat : MDP S A) (hγ : Mhat.γ = M.γ) (α₁ α₂ : ℝ)
     (hα₁ : 0 < α₁) {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) {κ κhat : ℝ} {π πhat : Kernel S A}
     [IsMarkovKernel π] [IsMarkovKernel πhat] (hπ : IsPolicyStable M κ w π)
@@ -431,7 +431,7 @@ theorem ofReal_bellmanMismatchPairAlpha_le_ipm (M Mhat : MDP S A) (hγ : Mhat.γ
     ipm_bound_of_const_vanish h_zero h_top (hπ.policyNextKernel_mem_probWeightedSet s)
       (hπhat.policyNextKernel_mem_probWeightedSet s)
 
-/-- `Lemma \ref{lem:mismatch_bounds}`, part 1 when `minkowskiRel F v ≠ ⊤`. -/
+/-- `Lemma 8`, part 1 when `minkowskiRel F v ≠ ⊤`. -/
 theorem ofReal_bellmanMismatchPairAlpha_le_ipm_of_minkowski_ne_top (M Mhat : MDP S A)
     (hγ : Mhat.γ = M.γ) (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) {κ κhat : ℝ}
     {π πhat : Kernel S A} [IsMarkovKernel π] [IsMarkovKernel πhat] (hπ : IsPolicyStable M κ w π)
@@ -445,7 +445,7 @@ theorem ofReal_bellmanMismatchPairAlpha_le_ipm_of_minkowski_ne_top (M Mhat : MDP
   ofReal_bellmanMismatchPairAlpha_le_ipm M Mhat hγ α₁ α₂ hα₁ hw hπ hπhat F v h_zero
     fun htop _ _ _ ↦ absurd htop h_ne_top
 
-/-- `Lemma \ref{lem:mismatch_bounds}`, part 1 (`main.tex:1099-1102`) in finite `ℝ` form. -/
+/-- `Lemma 8`, part 1 (`main.tex:1099-1102`) in finite `ℝ` form. -/
 theorem bellmanMismatchPairAlpha_le_ipm (M Mhat : MDP S A) (hγ : Mhat.γ = M.γ) (α₁ α₂ : ℝ)
     (hα₁ : 0 < α₁) {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) {κ κhat : ℝ} {π πhat : Kernel S A}
     [IsMarkovKernel π] [IsMarkovKernel πhat] (hπ : IsPolicyStable M κ w π)
@@ -477,7 +477,7 @@ private lemma bellmanOptMismatchERealAlpha_hatOptVal_eq_ofReal_pair {M Mhat : MD
     (affineMDP M α₁ α₂ hα₁) Mhat hw hμ_α hπhat_st (mem_valueSet_iff.mp hDP.hatOptVal_mem).1
     hμ_gr hπhat_gr, ← bellmanMismatchPairAlpha_def]
 
-/-- `Lemma \ref{lem:mismatch_bounds}`, part 2 (`main.tex:1104-1109`) in `ℝ≥0∞`. -/
+/-- `Lemma 8`, part 2 (`main.tex:1104-1109`) in `ℝ≥0∞`. -/
 theorem bellmanOptMismatchERealAlpha_hatOptVal_le_ipm (M Mhat : MDP S A) (α₁ α₂ : ℝ)
     (hα₁ : 0 < α₁) {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) {κ κhat : ℝ} (hDP : AssmDPSolvable M Mhat w)
     {μstar πhatstar : Kernel S A} [IsMarkovKernel μstar] [IsMarkovKernel πhatstar]
@@ -499,7 +499,7 @@ theorem bellmanOptMismatchERealAlpha_hatOptVal_le_ipm (M Mhat : MDP S A) (α₁ 
   exact ofReal_bellmanMismatchPairAlpha_le_ipm M Mhat hDP.γ_eq α₁ α₂ hα₁ hw hμ_st hπhat_st F
     hDP.hatOptValSub h_zero h_top
 
-/-- `Lemma \ref{lem:mismatch_bounds}`, part 2 (`main.tex:1104-1109`) in finite `ℝ` form. -/
+/-- `Lemma 8`, part 2 (`main.tex:1104-1109`) in finite `ℝ` form. -/
 theorem toReal_bellmanOptMismatchERealAlpha_hatOptVal_le_ipm (M Mhat : MDP S A) (α₁ α₂ : ℝ)
     (hα₁ : 0 < α₁) {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) {κ κhat : ℝ} (hDP : AssmDPSolvable M Mhat w)
     {μstar πhatstar : Kernel S A} [IsMarkovKernel μstar] [IsMarkovKernel πhatstar]
@@ -579,7 +579,7 @@ private lemma ofReal_bellmanMismatchPairAlpha_origSmul_le_ipm (M Mhat : MDP S A)
   refine h1.trans_eq ?_; congr 1; simp only [mul_assoc]
   rw [mul_left_comm (ENNReal.ofReal M.γ) (ENNReal.ofReal α₁)]
 
-/-- `Lemma \ref{lem:mismatch_bounds}`, part 3 (`main.tex:1110-1115`) in `ℝ≥0∞`. -/
+/-- `Lemma 8`, part 3 (`main.tex:1110-1115`) in `ℝ≥0∞`. -/
 theorem bellmanOptMismatchERealAlpha_origOptVal_le_ipm (M Mhat : MDP S A) (α₁ α₂ : ℝ)
     (hα₁ : 0 < α₁) {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) {κ κhat : ℝ} (hDP : AssmDPSolvable M Mhat w)
     {πstar μhatstar : Kernel S A} [IsMarkovKernel πstar] [IsMarkovKernel μhatstar]
@@ -602,7 +602,7 @@ theorem bellmanOptMismatchERealAlpha_origOptVal_le_ipm (M Mhat : MDP S A) (α₁
     fun s ↦ ipm_bound_of_const_vanish h_zero h_top (hπ_st.policyNextKernel_mem_probWeightedSet s)
       (hμhat_st.policyNextKernel_mem_probWeightedSet s)
 
-/-- `Lemma \ref{lem:mismatch_bounds}`, part 3 (`main.tex:1110-1115`) in finite `ℝ` form. -/
+/-- `Lemma 8`, part 3 (`main.tex:1110-1115`) in finite `ℝ` form. -/
 theorem toReal_bellmanOptMismatchERealAlpha_origOptVal_le_ipm (M Mhat : MDP S A) (α₁ α₂ : ℝ)
     (hα₁ : 0 < α₁) {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) {κ κhat : ℝ} (hDP : AssmDPSolvable M Mhat w)
     {πstar μhatstar : Kernel S A} [IsMarkovKernel πstar] [IsMarkovKernel μhatstar]
@@ -625,7 +625,7 @@ theorem toReal_bellmanOptMismatchERealAlpha_origOptVal_le_ipm (M Mhat : MDP S A)
     hcost (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top) hmink hker
   rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hα₁.le, ENNReal.toReal_ofReal M.γ_nonneg] at h
 
-/-- `Lemma \ref{lem:mismatch_bounds}`, part 4 (`main.tex:1117-1121`) in `ℝ≥0∞`. -/
+/-- `Lemma 8`, part 4 (`main.tex:1117-1121`) in `ℝ≥0∞`. -/
 theorem bellmanMaxMismatchAlpha_le_ipm (M Mhat : MDP S A) (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) {w : S → ℝ}
     (hw : ∀ s, 1 ≤ w s) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
     (hopen : AssmOpenloop M Mhat κ w hDP) (F : Set (measurableWeightedSubmodule S w))
@@ -642,7 +642,7 @@ theorem bellmanMaxMismatchAlpha_le_ipm (M Mhat : MDP S A) (α₁ α₂ : ℝ) (h
       ((hopen.openLoop_orig a).openLoop_kernel_mem_probWeightedSet s)
       ((hopen.openLoop_hat a).openLoop_kernel_mem_probWeightedSet s)
 
-/-- `Lemma \ref{lem:mismatch_bounds}`, part 4 when `minkowskiRel F v ≠ ⊤`. -/
+/-- `Lemma 8`, part 4 when `minkowskiRel F v ≠ ⊤`. -/
 theorem bellmanMaxMismatchAlpha_le_ipm_of_minkowski_ne_top (M Mhat : MDP S A) (α₁ α₂ : ℝ)
     (hα₁ : 0 < α₁) {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
     (hopen : AssmOpenloop M Mhat κ w hDP) (F : Set (measurableWeightedSubmodule S w))
@@ -654,7 +654,7 @@ theorem bellmanMaxMismatchAlpha_le_ipm_of_minkowski_ne_top (M Mhat : MDP S A) (�
   bellmanMaxMismatchAlpha_le_ipm M Mhat α₁ α₂ hα₁ hw hDP hopen F v h_zero
     fun htop _ _ _ ↦ absurd htop h_ne_top
 
-/-- `Lemma \ref{lem:mismatch_bounds}`, part 4 (`main.tex:1117-1121`) in finite `ℝ` form. -/
+/-- `Lemma 8`, part 4 (`main.tex:1117-1121`) in finite `ℝ` form. -/
 theorem toReal_bellmanMaxMismatchAlpha_le_ipm (M Mhat : MDP S A) (α₁ α₂ : ℝ) (hα₁ : 0 < α₁)
     {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
     (hopen : AssmOpenloop M Mhat κ w hDP) (F : Set (measurableWeightedSubmodule S w))
@@ -674,7 +674,7 @@ theorem toReal_bellmanMaxMismatchAlpha_le_ipm (M Mhat : MDP S A) (α₁ α₂ : 
 
 end MismatchBounds
 
-/-! ### 2. Weighted IPM Approximation Bounds (`Theorem \ref{thm:weighted_IPM}`) -/
+/-! ### 2. Weighted IPM Approximation Bounds (`Theorem 5`) -/
 
 section WeightedIPMTheorem
 
@@ -714,7 +714,7 @@ private lemma thm_weighted_IPM_part1_hat_aux {M Mhat : MDP S A} {w : S → ℝ} 
     (ofReal_bellmanMismatchPairAlpha_le_ipm_aux M Mhat hDP.γ_eq α₁ α₂ hα₁ hw hπstar_st hπhat_stH F
       hDP.hatOptValSub hk2)
 
-/-- `Theorem \ref{thm:weighted_IPM}`, part 1, `\hat V^\star` (`main.tex:1133-1137`) in `ℝ≥0∞`. -/
+/-- `Theorem 5`, part 1, `\hat V^\star` (`main.tex:1133-1137`) in `ℝ≥0∞`. -/
 theorem thm_weighted_IPM_part1_hat {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) (α₁ α₂ : ℝ)
     (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w) {πstar πhatstar : Kernel S A}
     [IsMarkovKernel πstar] [IsMarkovKernel πhatstar]
@@ -741,7 +741,7 @@ theorem thm_weighted_IPM_part1_hat {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ 
       (hπstar_st.policyNextKernel_mem_probWeightedSet s)
       (hπhat_stH.policyNextKernel_mem_probWeightedSet s)
 
-/-- `Theorem \ref{thm:weighted_IPM}`, part 1 (`\hat V^\star` form) in finite `ℝ`. -/
+/-- `Theorem 5`, part 1 (`\hat V^\star` form) in finite `ℝ`. -/
 theorem thm_weighted_IPM_part1_hat_of_ne_top {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s)
     (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
     {πstar πhatstar : Kernel S A} [IsMarkovKernel πstar] [IsMarkovKernel πhatstar]
@@ -799,7 +799,7 @@ private lemma thm_weighted_IPM_part1_orig_aux {M Mhat : MDP S A} {w : S → ℝ}
     (ofReal_bellmanMismatchPairAlpha_origSmul_le_ipm M Mhat α₁ α₂ hα₁ hw hDP hπstar_st hπhat_stH
       F hk2)
 
-/-- `Theorem \ref{thm:weighted_IPM}`, part 1, `V^\star` (`main.tex:1141-1146`) in `ℝ≥0∞`. -/
+/-- `Theorem 5`, part 1, `V^\star` (`main.tex:1141-1146`) in `ℝ≥0∞`. -/
 theorem thm_weighted_IPM_part1_orig {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) (α₁ α₂ : ℝ)
     (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w) {πstar πhatstar : Kernel S A}
     [IsMarkovKernel πstar] [IsMarkovKernel πhatstar]
@@ -828,7 +828,7 @@ theorem thm_weighted_IPM_part1_orig {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀
       (hπstar_st.policyNextKernel_mem_probWeightedSet s)
       (hπhat_stH.policyNextKernel_mem_probWeightedSet s)
 
-/-- `Theorem \ref{thm:weighted_IPM}`, part 1 (`V^\star` form) in finite `ℝ`. -/
+/-- `Theorem 5`, part 1 (`V^\star` form) in finite `ℝ`. -/
 theorem thm_weighted_IPM_part1_orig_of_ne_top {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s)
     (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
     {πstar πhatstar : Kernel S A} [IsMarkovKernel πstar] [IsMarkovKernel πhatstar]
@@ -888,7 +888,7 @@ private lemma thm_weighted_IPM_part2_aux {M Mhat : MDP S A} {w : S → ℝ} (hw 
       exact ofReal_bellmanMismatchPairAlpha_le_ipm_aux M Mhat hDP.γ_eq α₁ α₂ hα₁ hw hμ_st hπhat_stH
         F hDP.hatOptValSub hk2))
 
-/-- `Theorem \ref{thm:weighted_IPM}`, part 2 (`main.tex:1148-1155`) in `ℝ≥0∞`. -/
+/-- `Theorem 5`, part 2 (`main.tex:1148-1155`) in `ℝ≥0∞`. -/
 theorem thm_weighted_IPM_part2 {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) (α₁ α₂ : ℝ)
     (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w) (hStab : AssmStability M Mhat κ w hDP)
     {μstar πhatstar : Kernel S A} [IsMarkovKernel μstar] [IsMarkovKernel πhatstar]
@@ -914,7 +914,7 @@ theorem thm_weighted_IPM_part2 {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1
     fun s ↦ ipm_bound_of_const_vanish h_zero h_top (hμ_st.policyNextKernel_mem_probWeightedSet s)
       (hπhat_stH.policyNextKernel_mem_probWeightedSet s)
 
-/-- `Theorem \ref{thm:weighted_IPM}`, part 2 (`main.tex:1148-1155`) in finite `ℝ`. -/
+/-- `Theorem 5`, part 2 (`main.tex:1148-1155`) in finite `ℝ`. -/
 theorem thm_weighted_IPM_part2_of_ne_top {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s)
     (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
     (hStab : AssmStability M Mhat κ w hDP) {μstar πhatstar : Kernel S A} [IsMarkovKernel μstar]
@@ -979,7 +979,7 @@ private lemma thm_weighted_IPM_part3_aux {M Mhat : MDP S A} {w : S → ℝ} (hw 
       exact ofReal_bellmanMismatchPairAlpha_origSmul_le_ipm M Mhat α₁ α₂ hα₁ hw hDP hπstar_st
         hμhat_st F hk2))
 
-/-- `Theorem \ref{thm:weighted_IPM}`, part 3 (`main.tex:1156-1166`) in `ℝ≥0∞`. -/
+/-- `Theorem 5`, part 3 (`main.tex:1156-1166`) in `ℝ≥0∞`. -/
 theorem thm_weighted_IPM_part3 {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) (α₁ α₂ : ℝ)
     (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w) {πstar πhatstar μhatstar : Kernel S A}
     [IsMarkovKernel πstar] [IsMarkovKernel πhatstar] [IsMarkovKernel μhatstar]
@@ -1010,7 +1010,7 @@ theorem thm_weighted_IPM_part3 {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1
       (hπstar_st.policyNextKernel_mem_probWeightedSet s)
       (hμhat_st.policyNextKernel_mem_probWeightedSet s)
 
-/-- `Theorem \ref{thm:weighted_IPM}`, part 3 (`main.tex:1156-1166`) in finite `ℝ`. -/
+/-- `Theorem 5`, part 3 (`main.tex:1156-1166`) in finite `ℝ`. -/
 theorem thm_weighted_IPM_part3_of_ne_top {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s)
     (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
     {πstar πhatstar μhatstar : Kernel S A} [IsMarkovKernel πstar] [IsMarkovKernel πhatstar]
@@ -1055,7 +1055,7 @@ private lemma thm_weighted_IPM_part4_hat_aux {M Mhat : MDP S A} {w : S → ℝ} 
   gcongr
   exact bellmanMaxMismatchAlpha_le_ipm_aux M Mhat α₁ α₂ hα₁ hw hDP hopen F hDP.hatOptValSub hk
 
-/-- `Theorem \ref{thm:weighted_IPM}`, part 4, `\hat V^\star` (`main.tex:1168-1171`) in `ℝ≥0∞`. -/
+/-- `Theorem 5`, part 4, `\hat V^\star` (`main.tex:1168-1171`) in `ℝ≥0∞`. -/
 theorem thm_weighted_IPM_part4_hat {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) (α₁ α₂ : ℝ)
     (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w) (hStab : AssmStability M Mhat κ w hDP)
     (hopen : AssmOpenloop M Mhat κ w hDP) {πhatstar : Kernel S A} [IsMarkovKernel πhatstar]
@@ -1076,7 +1076,7 @@ theorem thm_weighted_IPM_part4_hat {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ 
       ((hopen.openLoop_orig a).openLoop_kernel_mem_probWeightedSet s)
       ((hopen.openLoop_hat a).openLoop_kernel_mem_probWeightedSet s)
 
-/-- `Theorem \ref{thm:weighted_IPM}`, part 4 (`\hat V^\star` form) in finite `ℝ`. -/
+/-- `Theorem 5`, part 4 (`\hat V^\star` form) in finite `ℝ`. -/
 theorem thm_weighted_IPM_part4_hat_of_ne_top {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s)
     (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
     (hStab : AssmStability M Mhat κ w hDP) (hopen : AssmOpenloop M Mhat κ w hDP)
@@ -1115,7 +1115,7 @@ private lemma thm_weighted_IPM_part4_orig_aux {M Mhat : MDP S A} {w : S → ℝ}
   refine h1.trans (mul_le_mul_of_nonneg_left (h2.trans_eq ?_) zero_le)
   congr 1; simp only [mul_assoc]; rw [mul_left_comm (ENNReal.ofReal M.γ) (ENNReal.ofReal α₁)]
 
-/-- `Theorem \ref{thm:weighted_IPM}`, part 4, `V^\star` (`main.tex:1173-1176`) in `ℝ≥0∞`. -/
+/-- `Theorem 5`, part 4, `V^\star` (`main.tex:1173-1176`) in `ℝ≥0∞`. -/
 theorem thm_weighted_IPM_part4_orig {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s) (α₁ α₂ : ℝ)
     (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w) (hStab : AssmStability M Mhat κ w hDP)
     (hopen : AssmOpenloop M Mhat κ w hDP) {πhatstar : Kernel S A} [IsMarkovKernel πhatstar]
@@ -1137,7 +1137,7 @@ theorem thm_weighted_IPM_part4_orig {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀
       ((hopen.openLoop_orig a).openLoop_kernel_mem_probWeightedSet s)
       ((hopen.openLoop_hat a).openLoop_kernel_mem_probWeightedSet s)
 
-/-- `Theorem \ref{thm:weighted_IPM}`, part 4 (`V^\star` form) in finite `ℝ`. -/
+/-- `Theorem 5`, part 4 (`V^\star` form) in finite `ℝ`. -/
 theorem thm_weighted_IPM_part4_orig_of_ne_top {M Mhat : MDP S A} {w : S → ℝ} (hw : ∀ s, 1 ≤ w s)
     (α₁ α₂ : ℝ) (hα₁ : 0 < α₁) {κ : ℝ} (hDP : AssmDPSolvable M Mhat w)
     (hStab : AssmStability M Mhat κ w hDP) (hopen : AssmOpenloop M Mhat κ w hDP)

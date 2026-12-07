@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gobinda Rakshit, Shashank K. Shukla, Akshay
    S. Rane, "A note on improvement by iteration for the approximate solutions of second kind
-   Fredholm integral equations with Green's kernels", arXiv:2406.12343v1,
+   Fredholm integral equations with Green's kernels", arXiv:2406.12343v2,
    https://arxiv.org/abs/2406.12343, DOI: https://doi.org/10.1007/s41478-025-00882-0. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -63,7 +63,7 @@ machinery for second-kind Fredholm integral equations on $C([0, 1], \mathbb{R})$
 
 ## Source correspondence
 
-* `GR-AR-SS_F.tex` (`arXiv:2406.12343v1`), Section 2: Green's function type kernels on
+* `GR-AR-SS_F.tex` (`arXiv:2406.12343v2`), Section 2: Green's function type kernels on
   $\Omega_1, \Omega_2$, mixed partial
   derivatives $D^{(j, k)} \kappa_i$, constants $C_1$ and $M_l$, and $C^m$-supremum norms
   $\lVert x \rVert_{m, \infty}$.

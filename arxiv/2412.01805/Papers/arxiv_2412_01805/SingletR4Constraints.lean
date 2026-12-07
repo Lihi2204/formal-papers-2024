@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,34 +29,35 @@ import Mathlib.Tactic.Ring
 # Singlet Spectral Polytope V-Representation (`S = 0`, `r = 4`)
 
 Formalization of the eight generating vertices and V-representation of the singlet (`S = 0`)
-spectral polytope for `r = 4` from Section 4.4 (`Eq. (37)`) and Appendix A.2 of
-Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v1`), under standard Lean axioms
+spectral polytope for `r = 4` from Section 4.4 (`Eq. (51)`) and Appendix A.2 of
+Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v2`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`). The H-representation equivalence and hierarchy
 reduction live in `SingletR4HRep.lean`.
 
-1. **Generating vertices (`Eq. (37)`)**: `singletV4_1`–`singletV4_8`, patch-vector forms, and
+1. **Generating vertices (`Eq. (51)`)**: `singletV4_1`, `singletV4_2`, `singletV43`–`singletV48`,
+   patch-vector forms, and
    exact prefix-sum evaluations (`singletV4_1_prefixSum`–`singletV4_8_prefixSum`). Note that the
-   third nonzero coordinate `2 - 2 * w 0 - w 1 - w 2` of `singletV4_5` repairs the typographic
+   third nonzero coordinate `2 - 2 * w 0 - w 1 - w 2` of `singletV45` repairs the typographic
    missing subscript in `w-spin-v5quantum.tex:609`.
 2. **V-representation completeness**: `generatingVertices_singlet_four` showing that under
    `Even N`, `6 ≤ N`, `N / 2 + 3 ≤ d`, and `w 0 + w 1 + w 2 + w 3 = 1`, the generating vertices
-   of `Σ_{N,0}(w)` for `r = 4` are precisely `{singletV4_1, ..., singletV4_8}`.
+   of `Σ_{N,0}(w)` for `r = 4` are precisely `{singletV4_1, ..., singletV48}`.
 
 ## Main declarations
 
-* `Papers.arxiv_2412_01805.singletV4_1`–`singletV4_8`,
+* `Papers.arxiv_2412_01805.singletV4_1`, `singletV4_2`, `singletV43`–`singletV48`,
   `Papers.arxiv_2412_01805.singletV4_1_prefixSum`–`singletV4_8_prefixSum`.
 * `Papers.arxiv_2412_01805.generatingVertices_singlet_four`.
 
 ## Source correspondence
 
-* `w-spin-v5quantum.tex` (`arXiv:2412.01805v1`), Section 4.4
-  (`\label{sec:singlet}`, Eq. (37)) and Appendix A.2.
+* `w-spin-v5quantum.tex` (`arXiv:2412.01805v2`), Section 4.4
+  (`w-spin-v5quantum.tex:557`, Eq. (51)) and Appendix A.2.
 
 ## Formalization Notes
 
 * `w-spin-v5quantum.tex:609` prints `2-2w_1-w-2-w_3` for the third nonzero entry of `v^{(5)}`;
-  `singletV4_5` implements the valid value `2 - 2 * w 0 - w 1 - w 2` (see
+  `singletV45` implements the valid value `2 - 2 * w 0 - w 1 - w 2` (see
   `erratum_singletV4_5_typo_witness` in `SingletR4HRep.lean`).
 -/
 
@@ -69,7 +70,7 @@ open Finset
 section SingletR4Vertices
 
 /-- First generating vertex `(2,...,2, 1+w 0, w 1, w 2, 1-w 0-w 1-w 2, 0,...)` of
-`Σ_{N,0}(w)` for `r = 4` (`Eq. (37)`, lineup `(c₀, c₁, c₂a, c₃a)`). -/
+`Σ_{N,0}(w)` for `r = 4` (`Eq. (51)`, lineup `(c₀, c₁, c₂a, c₃a)`). -/
 def singletV4_1 (N d : ℕ) (w : Fin 4 → ℝ) : Fin d → ℝ :=
   fun i ↦ if i.1 < N / 2 - 1 then 2
     else if i.1 = N / 2 - 1 then 1 + w 0
@@ -100,7 +101,7 @@ theorem singletV4_1_apply (N d : ℕ) (w : Fin 4 → ℝ) (i : Fin d) :
   rw [singletV4_1_def]
 
 /-- Second generating vertex `(2,...,2, 2w 0+w 1+w 2, 2-2w 0-w 1-2w 2, w 2, 0,...)` of
-`Σ_{N,0}(w)` for `r = 4` (`Eq. (37)`, lineup `(c₀, c₁, c₂a, c₂b)`). -/
+`Σ_{N,0}(w)` for `r = 4` (`Eq. (51)`, lineup `(c₀, c₁, c₂a, c₂b)`). -/
 def singletV4_2 (N d : ℕ) (w : Fin 4 → ℝ) : Fin d → ℝ :=
   fun i ↦ if i.1 < N / 2 - 1 then 2
     else if i.1 = N / 2 - 1 then 2 * w 0 + w 1 + w 2
@@ -128,27 +129,27 @@ theorem singletV4_2_apply (N d : ℕ) (w : Fin 4 → ℝ) (i : Fin d) :
   rw [singletV4_2_def]
 
 /-- Third generating vertex `(2,...,2, 1+w 0-w 2, w 1+2w 2, 1-w 0-w 1-w 2, 0,...)` of
-`Σ_{N,0}(w)` for `r = 4` (`Eq. (37)`, lineup `(c₀, c₁, c₂b, c₂a)`). -/
-def singletV4_3 (N d : ℕ) (w : Fin 4 → ℝ) : Fin d → ℝ :=
+`Σ_{N,0}(w)` for `r = 4` (`Eq. (51)`, lineup `(c₀, c₁, c₂b, c₂a)`). -/
+def singletV43 (N d : ℕ) (w : Fin 4 → ℝ) : Fin d → ℝ :=
   fun i ↦ if i.1 < N / 2 - 1 then 2
     else if i.1 = N / 2 - 1 then 1 + w 0 - w 2
     else if i.1 = N / 2 then w 1 + 2 * w 2
     else if i.1 = N / 2 + 1 then 1 - w 0 - w 1 - w 2
     else 0
 
-/-- Definitional expansion of `singletV4_3`. -/
+/-- Definitional expansion of `singletV43`. -/
 theorem singletV4_3_def (N d : ℕ) (w : Fin 4 → ℝ) :
-    singletV4_3 N d w = fun i ↦ if i.1 < N / 2 - 1 then 2
+    singletV43 N d w = fun i ↦ if i.1 < N / 2 - 1 then 2
       else if i.1 = N / 2 - 1 then 1 + w 0 - w 2
       else if i.1 = N / 2 then w 1 + 2 * w 2
       else if i.1 = N / 2 + 1 then 1 - w 0 - w 1 - w 2
       else 0 := by
-  delta singletV4_3; rfl
+  delta singletV43; rfl
 
-/-- Coordinate evaluation of `singletV4_3`. -/
+/-- Coordinate evaluation of `singletV43`. -/
 @[simp, grind =]
 theorem singletV4_3_apply (N d : ℕ) (w : Fin 4 → ℝ) (i : Fin d) :
-    singletV4_3 N d w i = if i.1 < N / 2 - 1 then 2
+    singletV43 N d w i = if i.1 < N / 2 - 1 then 2
       else if i.1 = N / 2 - 1 then 1 + w 0 - w 2
       else if i.1 = N / 2 then w 1 + 2 * w 2
       else if i.1 = N / 2 + 1 then 1 - w 0 - w 1 - w 2
@@ -156,27 +157,27 @@ theorem singletV4_3_apply (N d : ℕ) (w : Fin 4 → ℝ) (i : Fin d) :
   rw [singletV4_3_def]
 
 /-- Fourth generating vertex `(2,...,2, 1+w 0+w 1+w 2, 2-w 1-2w 2, 1-w 0+w 2, 0,...)` of
-`Σ_{N,0}(w)` for `r = 4` (`Eq. (37)`, lineup `(c₀, c₁, c₂b, c₂c)`). -/
-def singletV4_4 (N d : ℕ) (w : Fin 4 → ℝ) : Fin d → ℝ :=
+`Σ_{N,0}(w)` for `r = 4` (`Eq. (51)`, lineup `(c₀, c₁, c₂b, c₂c)`). -/
+def singletV44 (N d : ℕ) (w : Fin 4 → ℝ) : Fin d → ℝ :=
   fun i ↦ if i.1 < N / 2 - 2 then 2
     else if i.1 = N / 2 - 2 then 1 + w 0 + w 1 + w 2
     else if i.1 = N / 2 - 1 then 2 - w 1 - 2 * w 2
     else if i.1 = N / 2 then 1 - w 0 + w 2
     else 0
 
-/-- Definitional expansion of `singletV4_4`. -/
+/-- Definitional expansion of `singletV44`. -/
 theorem singletV4_4_def (N d : ℕ) (w : Fin 4 → ℝ) :
-    singletV4_4 N d w = fun i ↦ if i.1 < N / 2 - 2 then 2
+    singletV44 N d w = fun i ↦ if i.1 < N / 2 - 2 then 2
       else if i.1 = N / 2 - 2 then 1 + w 0 + w 1 + w 2
       else if i.1 = N / 2 - 1 then 2 - w 1 - 2 * w 2
       else if i.1 = N / 2 then 1 - w 0 + w 2
       else 0 := by
-  delta singletV4_4; rfl
+  delta singletV44; rfl
 
-/-- Coordinate evaluation of `singletV4_4`. -/
+/-- Coordinate evaluation of `singletV44`. -/
 @[simp, grind =]
 theorem singletV4_4_apply (N d : ℕ) (w : Fin 4 → ℝ) (i : Fin d) :
-    singletV4_4 N d w i = if i.1 < N / 2 - 2 then 2
+    singletV44 N d w i = if i.1 < N / 2 - 2 then 2
       else if i.1 = N / 2 - 2 then 1 + w 0 + w 1 + w 2
       else if i.1 = N / 2 - 1 then 2 - w 1 - 2 * w 2
       else if i.1 = N / 2 then 1 - w 0 + w 2
@@ -184,27 +185,27 @@ theorem singletV4_4_apply (N d : ℕ) (w : Fin 4 → ℝ) (i : Fin d) :
   rw [singletV4_4_def]
 
 /-- Fifth generating vertex `(2,...,2, 2-w 2, 2w 0+w 1+2w 2, 2-2w 0-w 1-w 2, 0,...)` of
-`Σ_{N,0}(w)` for `r = 4` (`Eq. (37)`, lineup `(c₀, c₁, c₂c, c₂b)`). -/
-def singletV4_5 (N d : ℕ) (w : Fin 4 → ℝ) : Fin d → ℝ :=
+`Σ_{N,0}(w)` for `r = 4` (`Eq. (51)`, lineup `(c₀, c₁, c₂c, c₂b)`). -/
+def singletV45 (N d : ℕ) (w : Fin 4 → ℝ) : Fin d → ℝ :=
   fun i ↦ if i.1 < N / 2 - 2 then 2
     else if i.1 = N / 2 - 2 then 2 - w 2
     else if i.1 = N / 2 - 1 then 2 * w 0 + w 1 + 2 * w 2
     else if i.1 = N / 2 then 2 - 2 * w 0 - w 1 - w 2
     else 0
 
-/-- Definitional expansion of `singletV4_5`. -/
+/-- Definitional expansion of `singletV45`. -/
 theorem singletV4_5_def (N d : ℕ) (w : Fin 4 → ℝ) :
-    singletV4_5 N d w = fun i ↦ if i.1 < N / 2 - 2 then 2
+    singletV45 N d w = fun i ↦ if i.1 < N / 2 - 2 then 2
       else if i.1 = N / 2 - 2 then 2 - w 2
       else if i.1 = N / 2 - 1 then 2 * w 0 + w 1 + 2 * w 2
       else if i.1 = N / 2 then 2 - 2 * w 0 - w 1 - w 2
       else 0 := by
-  delta singletV4_5; rfl
+  delta singletV45; rfl
 
-/-- Coordinate evaluation of `singletV4_5`. -/
+/-- Coordinate evaluation of `singletV45`. -/
 @[simp, grind =]
 theorem singletV4_5_apply (N d : ℕ) (w : Fin 4 → ℝ) (i : Fin d) :
-    singletV4_5 N d w i = if i.1 < N / 2 - 2 then 2
+    singletV45 N d w i = if i.1 < N / 2 - 2 then 2
       else if i.1 = N / 2 - 2 then 2 - w 2
       else if i.1 = N / 2 - 1 then 2 * w 0 + w 1 + 2 * w 2
       else if i.1 = N / 2 then 2 - 2 * w 0 - w 1 - w 2
@@ -212,8 +213,8 @@ theorem singletV4_5_apply (N d : ℕ) (w : Fin 4 → ℝ) (i : Fin d) :
   rw [singletV4_5_def]
 
 /-- Sixth generating vertex `(2,...,2, 1+w 0+w 1+w 2, 2-w 1-w 2, 1-w 0-w 2, w 2, 0,...)` of
-`Σ_{N,0}(w)` for `r = 4` (`Eq. (37)`, lineup `(c₀, c₁, c₂a, c₂c)`). -/
-def singletV4_6 (N d : ℕ) (w : Fin 4 → ℝ) : Fin d → ℝ :=
+`Σ_{N,0}(w)` for `r = 4` (`Eq. (51)`, lineup `(c₀, c₁, c₂a, c₂c)`). -/
+def singletV46 (N d : ℕ) (w : Fin 4 → ℝ) : Fin d → ℝ :=
   fun i ↦ if i.1 < N / 2 - 2 then 2
     else if i.1 = N / 2 - 2 then 1 + w 0 + w 1 + w 2
     else if i.1 = N / 2 - 1 then 2 - w 1 - w 2
@@ -221,20 +222,20 @@ def singletV4_6 (N d : ℕ) (w : Fin 4 → ℝ) : Fin d → ℝ :=
     else if i.1 = N / 2 + 1 then w 2
     else 0
 
-/-- Definitional expansion of `singletV4_6`. -/
+/-- Definitional expansion of `singletV46`. -/
 theorem singletV4_6_def (N d : ℕ) (w : Fin 4 → ℝ) :
-    singletV4_6 N d w = fun i ↦ if i.1 < N / 2 - 2 then 2
+    singletV46 N d w = fun i ↦ if i.1 < N / 2 - 2 then 2
       else if i.1 = N / 2 - 2 then 1 + w 0 + w 1 + w 2
       else if i.1 = N / 2 - 1 then 2 - w 1 - w 2
       else if i.1 = N / 2 then 1 - w 0 - w 2
       else if i.1 = N / 2 + 1 then w 2
       else 0 := by
-  delta singletV4_6; rfl
+  delta singletV46; rfl
 
-/-- Coordinate evaluation of `singletV4_6`. -/
+/-- Coordinate evaluation of `singletV46`. -/
 @[simp, grind =]
 theorem singletV4_6_apply (N d : ℕ) (w : Fin 4 → ℝ) (i : Fin d) :
-    singletV4_6 N d w i = if i.1 < N / 2 - 2 then 2
+    singletV46 N d w i = if i.1 < N / 2 - 2 then 2
       else if i.1 = N / 2 - 2 then 1 + w 0 + w 1 + w 2
       else if i.1 = N / 2 - 1 then 2 - w 1 - w 2
       else if i.1 = N / 2 then 1 - w 0 - w 2
@@ -243,8 +244,8 @@ theorem singletV4_6_apply (N d : ℕ) (w : Fin 4 → ℝ) (i : Fin d) :
   rw [singletV4_6_def]
 
 /-- Seventh generating vertex `(2,...,2, 2-w 2, 1+w 0+w 2, w 1+w 2, 1-w 0-w 1-w 2, 0,...)` of
-`Σ_{N,0}(w)` for `r = 4` (`Eq. (37)`, lineup `(c₀, c₁, c₂c, c₂a)`). -/
-def singletV4_7 (N d : ℕ) (w : Fin 4 → ℝ) : Fin d → ℝ :=
+`Σ_{N,0}(w)` for `r = 4` (`Eq. (51)`, lineup `(c₀, c₁, c₂c, c₂a)`). -/
+def singletV47 (N d : ℕ) (w : Fin 4 → ℝ) : Fin d → ℝ :=
   fun i ↦ if i.1 < N / 2 - 2 then 2
     else if i.1 = N / 2 - 2 then 2 - w 2
     else if i.1 = N / 2 - 1 then 1 + w 0 + w 2
@@ -252,20 +253,20 @@ def singletV4_7 (N d : ℕ) (w : Fin 4 → ℝ) : Fin d → ℝ :=
     else if i.1 = N / 2 + 1 then 1 - w 0 - w 1 - w 2
     else 0
 
-/-- Definitional expansion of `singletV4_7`. -/
+/-- Definitional expansion of `singletV47`. -/
 theorem singletV4_7_def (N d : ℕ) (w : Fin 4 → ℝ) :
-    singletV4_7 N d w = fun i ↦ if i.1 < N / 2 - 2 then 2
+    singletV47 N d w = fun i ↦ if i.1 < N / 2 - 2 then 2
       else if i.1 = N / 2 - 2 then 2 - w 2
       else if i.1 = N / 2 - 1 then 1 + w 0 + w 2
       else if i.1 = N / 2 then w 1 + w 2
       else if i.1 = N / 2 + 1 then 1 - w 0 - w 1 - w 2
       else 0 := by
-  delta singletV4_7; rfl
+  delta singletV47; rfl
 
-/-- Coordinate evaluation of `singletV4_7`. -/
+/-- Coordinate evaluation of `singletV47`. -/
 @[simp, grind =]
 theorem singletV4_7_apply (N d : ℕ) (w : Fin 4 → ℝ) (i : Fin d) :
-    singletV4_7 N d w i = if i.1 < N / 2 - 2 then 2
+    singletV47 N d w i = if i.1 < N / 2 - 2 then 2
       else if i.1 = N / 2 - 2 then 2 - w 2
       else if i.1 = N / 2 - 1 then 1 + w 0 + w 2
       else if i.1 = N / 2 then w 1 + w 2
@@ -274,8 +275,8 @@ theorem singletV4_7_apply (N d : ℕ) (w : Fin 4 → ℝ) (i : Fin d) :
   rw [singletV4_7_def]
 
 /-- Eighth generating vertex `(2,...,2, 1+w 0+w 1+w 2, 2-w 2, 2-w 1, 1-w 0, 0,...)` of
-`Σ_{N,0}(w)` for `r = 4` (`Eq. (37)`, lineup `(c₀, c₁, c₂c, c₃e)`). -/
-def singletV4_8 (N d : ℕ) (w : Fin 4 → ℝ) : Fin d → ℝ :=
+`Σ_{N,0}(w)` for `r = 4` (`Eq. (51)`, lineup `(c₀, c₁, c₂c, c₃e)`). -/
+def singletV48 (N d : ℕ) (w : Fin 4 → ℝ) : Fin d → ℝ :=
   fun i ↦ if i.1 < N / 2 - 3 then 2
     else if i.1 = N / 2 - 3 then 1 + w 0 + w 1 + w 2
     else if i.1 = N / 2 - 2 then 2 - w 2
@@ -283,20 +284,20 @@ def singletV4_8 (N d : ℕ) (w : Fin 4 → ℝ) : Fin d → ℝ :=
     else if i.1 = N / 2 then 1 - w 0
     else 0
 
-/-- Definitional expansion of `singletV4_8`. -/
+/-- Definitional expansion of `singletV48`. -/
 theorem singletV4_8_def (N d : ℕ) (w : Fin 4 → ℝ) :
-    singletV4_8 N d w = fun i ↦ if i.1 < N / 2 - 3 then 2
+    singletV48 N d w = fun i ↦ if i.1 < N / 2 - 3 then 2
       else if i.1 = N / 2 - 3 then 1 + w 0 + w 1 + w 2
       else if i.1 = N / 2 - 2 then 2 - w 2
       else if i.1 = N / 2 - 1 then 2 - w 1
       else if i.1 = N / 2 then 1 - w 0
       else 0 := by
-  delta singletV4_8; rfl
+  delta singletV48; rfl
 
-/-- Coordinate evaluation of `singletV4_8`. -/
+/-- Coordinate evaluation of `singletV48`. -/
 @[simp, grind =]
 theorem singletV4_8_apply (N d : ℕ) (w : Fin 4 → ℝ) (i : Fin d) :
-    singletV4_8 N d w i = if i.1 < N / 2 - 3 then 2
+    singletV48 N d w i = if i.1 < N / 2 - 3 then 2
       else if i.1 = N / 2 - 3 then 1 + w 0 + w 1 + w 2
       else if i.1 = N / 2 - 2 then 2 - w 2
       else if i.1 = N / 2 - 1 then 2 - w 1
@@ -330,9 +331,9 @@ theorem singletV4_2_eq_patchVec {N d : ℕ} (hN2 : 2 ≤ N) (w : Fin 4 → ℝ) 
         show i.1 ≠ N / 2 - 1 by omega, show i.1 ≠ N / 2 by omega,
         show i.1 ≠ N / 2 + 1 by omega])
 
-/-- Patch-vector form of `singletV4_3`. -/
+/-- Patch-vector form of `singletV43`. -/
 theorem singletV4_3_eq_patchVec {N d : ℕ} (hN2 : 2 ≤ N) (w : Fin 4 → ℝ) :
-    singletV4_3 N d w =
+    singletV43 N d w =
       patchVec d (N / 2 - 1) 3 ![1 + w 0 - w 2, w 1 + 2 * w 2, 1 - w 0 - w 1 - w 2] :=
   eq_patchVec_of_cases (fun i hi ↦ by simp [singletV4_3_apply, hi])
     (fun j i hij ↦ by
@@ -343,9 +344,9 @@ theorem singletV4_3_eq_patchVec {N d : ℕ} (hN2 : 2 ≤ N) (w : Fin 4 → ℝ) 
         show i.1 ≠ N / 2 - 1 by omega, show i.1 ≠ N / 2 by omega,
         show i.1 ≠ N / 2 + 1 by omega])
 
-/-- Patch-vector form of `singletV4_4`. -/
+/-- Patch-vector form of `singletV44`. -/
 theorem singletV4_4_eq_patchVec {N d : ℕ} (hN4 : 4 ≤ N) (w : Fin 4 → ℝ) :
-    singletV4_4 N d w =
+    singletV44 N d w =
       patchVec d (N / 2 - 2) 3 ![1 + w 0 + w 1 + w 2, 2 - w 1 - 2 * w 2, 1 - w 0 + w 2] :=
   eq_patchVec_of_cases (fun i hi ↦ by simp [singletV4_4_apply, hi])
     (fun j i hij ↦ by
@@ -356,9 +357,9 @@ theorem singletV4_4_eq_patchVec {N d : ℕ} (hN4 : 4 ≤ N) (w : Fin 4 → ℝ) 
         show i.1 ≠ N / 2 - 2 by omega, show i.1 ≠ N / 2 - 1 by omega,
         show i.1 ≠ N / 2 by omega])
 
-/-- Patch-vector form of `singletV4_5`. -/
+/-- Patch-vector form of `singletV45`. -/
 theorem singletV4_5_eq_patchVec {N d : ℕ} (hN4 : 4 ≤ N) (w : Fin 4 → ℝ) :
-    singletV4_5 N d w =
+    singletV45 N d w =
       patchVec d (N / 2 - 2) 3 ![2 - w 2, 2 * w 0 + w 1 + 2 * w 2, 2 - 2 * w 0 - w 1 - w 2] :=
   eq_patchVec_of_cases (fun i hi ↦ by simp [singletV4_5_apply, hi])
     (fun j i hij ↦ by
@@ -369,9 +370,9 @@ theorem singletV4_5_eq_patchVec {N d : ℕ} (hN4 : 4 ≤ N) (w : Fin 4 → ℝ) 
         show i.1 ≠ N / 2 - 2 by omega, show i.1 ≠ N / 2 - 1 by omega,
         show i.1 ≠ N / 2 by omega])
 
-/-- Patch-vector form of `singletV4_6`. -/
+/-- Patch-vector form of `singletV46`. -/
 theorem singletV4_6_eq_patchVec {N d : ℕ} (hN4 : 4 ≤ N) (w : Fin 4 → ℝ) :
-    singletV4_6 N d w =
+    singletV46 N d w =
       patchVec d (N / 2 - 2) 4 ![1 + w 0 + w 1 + w 2, 2 - w 1 - w 2, 1 - w 0 - w 2, w 2] :=
   eq_patchVec_of_cases (fun i hi ↦ by simp [singletV4_6_apply, hi])
     (fun j i hij ↦ by
@@ -382,9 +383,9 @@ theorem singletV4_6_eq_patchVec {N d : ℕ} (hN4 : 4 ≤ N) (w : Fin 4 → ℝ) 
         show i.1 ≠ N / 2 - 2 by omega, show i.1 ≠ N / 2 - 1 by omega,
         show i.1 ≠ N / 2 by omega, show i.1 ≠ N / 2 + 1 by omega])
 
-/-- Patch-vector form of `singletV4_7`. -/
+/-- Patch-vector form of `singletV47`. -/
 theorem singletV4_7_eq_patchVec {N d : ℕ} (hN4 : 4 ≤ N) (w : Fin 4 → ℝ) :
-    singletV4_7 N d w =
+    singletV47 N d w =
       patchVec d (N / 2 - 2) 4 ![2 - w 2, 1 + w 0 + w 2, w 1 + w 2, 1 - w 0 - w 1 - w 2] :=
   eq_patchVec_of_cases (fun i hi ↦ by simp [singletV4_7_apply, hi])
     (fun j i hij ↦ by
@@ -395,9 +396,9 @@ theorem singletV4_7_eq_patchVec {N d : ℕ} (hN4 : 4 ≤ N) (w : Fin 4 → ℝ) 
         show i.1 ≠ N / 2 - 2 by omega, show i.1 ≠ N / 2 - 1 by omega,
         show i.1 ≠ N / 2 by omega, show i.1 ≠ N / 2 + 1 by omega])
 
-/-- Patch-vector form of `singletV4_8`. -/
+/-- Patch-vector form of `singletV48`. -/
 theorem singletV4_8_eq_patchVec {N d : ℕ} (hN6 : 6 ≤ N) (w : Fin 4 → ℝ) :
-    singletV4_8 N d w =
+    singletV48 N d w =
       patchVec d (N / 2 - 3) 4 ![1 + w 0 + w 1 + w 2, 2 - w 2, 2 - w 1, 1 - w 0] :=
   eq_patchVec_of_cases (fun i hi ↦ by simp [singletV4_8_apply, hi])
     (fun j i hij ↦ by
@@ -442,10 +443,10 @@ theorem singletV4_2_prefixSum {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N 
     Nat.cast_one]
   split_ifs <;> first | omega | ring
 
-/-- Prefix sum of `singletV4_3`. -/
+/-- Prefix sum of `singletV43`. -/
 theorem singletV4_3_prefixSum {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N / 2 + 3 ≤ d)
     (w : Fin 4 → ℝ) (m : ℕ) :
-    TauCeti.prefixSum m (singletV4_3 N d w) =
+    TauCeti.prefixSum m (singletV43 N d w) =
       if m < N / 2 then 2 * (m : ℝ)
       else if m = N / 2 then (N : ℝ) - 1 + w 0 - w 2
       else if m = N / 2 + 1 then (N : ℝ) - 1 + w 0 + w 1 + w 2
@@ -458,10 +459,10 @@ theorem singletV4_3_prefixSum {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N 
     Nat.cast_one]
   split_ifs <;> first | omega | ring
 
-/-- Prefix sum of `singletV4_4`. -/
+/-- Prefix sum of `singletV44`. -/
 theorem singletV4_4_prefixSum {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N / 2 + 3 ≤ d)
     (w : Fin 4 → ℝ) (m : ℕ) :
-    TauCeti.prefixSum m (singletV4_4 N d w) =
+    TauCeti.prefixSum m (singletV44 N d w) =
       if m < N / 2 - 1 then 2 * (m : ℝ)
       else if m = N / 2 - 1 then (N : ℝ) - 3 + w 0 + w 1 + w 2
       else if m = N / 2 then (N : ℝ) - 1 + w 0 - w 2
@@ -474,10 +475,10 @@ theorem singletV4_4_prefixSum {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N 
     Nat.cast_two]
   split_ifs <;> first | omega | ring
 
-/-- Prefix sum of `singletV4_5`. -/
+/-- Prefix sum of `singletV45`. -/
 theorem singletV4_5_prefixSum {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N / 2 + 3 ≤ d)
     (w : Fin 4 → ℝ) (m : ℕ) :
-    TauCeti.prefixSum m (singletV4_5 N d w) =
+    TauCeti.prefixSum m (singletV45 N d w) =
       if m < N / 2 - 1 then 2 * (m : ℝ)
       else if m = N / 2 - 1 then (N : ℝ) - 2 - w 2
       else if m = N / 2 then (N : ℝ) - 2 + 2 * w 0 + w 1 + w 2
@@ -490,10 +491,10 @@ theorem singletV4_5_prefixSum {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N 
     Nat.cast_two]
   split_ifs <;> first | omega | ring
 
-/-- Prefix sum of `singletV4_6`. -/
+/-- Prefix sum of `singletV46`. -/
 theorem singletV4_6_prefixSum {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N / 2 + 3 ≤ d)
     (w : Fin 4 → ℝ) (m : ℕ) :
-    TauCeti.prefixSum m (singletV4_6 N d w) =
+    TauCeti.prefixSum m (singletV46 N d w) =
       if m < N / 2 - 1 then 2 * (m : ℝ)
       else if m = N / 2 - 1 then (N : ℝ) - 3 + w 0 + w 1 + w 2
       else if m = N / 2 then (N : ℝ) - 1 + w 0
@@ -508,10 +509,10 @@ theorem singletV4_6_prefixSum {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N 
     show N / 2 - 2 + 3 = N / 2 + 1 from by omega, Nat.cast_two]
   split_ifs <;> first | omega | ring
 
-/-- Prefix sum of `singletV4_7`. -/
+/-- Prefix sum of `singletV47`. -/
 theorem singletV4_7_prefixSum {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N / 2 + 3 ≤ d)
     (w : Fin 4 → ℝ) (m : ℕ) :
-    TauCeti.prefixSum m (singletV4_7 N d w) =
+    TauCeti.prefixSum m (singletV47 N d w) =
       if m < N / 2 - 1 then 2 * (m : ℝ)
       else if m = N / 2 - 1 then (N : ℝ) - 2 - w 2
       else if m = N / 2 then (N : ℝ) - 1 + w 0
@@ -526,10 +527,10 @@ theorem singletV4_7_prefixSum {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N 
     show N / 2 - 2 + 3 = N / 2 + 1 from by omega, Nat.cast_two]
   split_ifs <;> first | omega | ring
 
-/-- Prefix sum of `singletV4_8`. -/
+/-- Prefix sum of `singletV48`. -/
 theorem singletV4_8_prefixSum {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N) (hd : N / 2 + 3 ≤ d)
     (w : Fin 4 → ℝ) (m : ℕ) :
-    TauCeti.prefixSum m (singletV4_8 N d w) =
+    TauCeti.prefixSum m (singletV48 N d w) =
       if m < N / 2 - 2 then 2 * (m : ℝ)
       else if m = N / 2 - 2 then (N : ℝ) - 5 + w 0 + w 1 + w 2
       else if m = N / 2 - 1 then (N : ℝ) - 3 + w 0 + w 1
@@ -1051,7 +1052,7 @@ private lemma singletV4_2_eq_lineupVertex {N d : ℕ} (hN : Even N) (hN6 : 6 ≤
 
 private lemma singletV4_3_eq_lineupVertex {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N)
     (hd : N / 2 + 3 ≤ d) {w : Fin 4 → ℝ} (hsum : w 0 + w 1 + w 2 + w 3 = 1) :
-    singletV4_3 N d w = lineupVertex w (singletLineup4 hN hN6 hd
+    singletV43 N d w = lineupVertex w (singletLineup4 hN hN6 hd
       (singletState (cfgC2b N d hN (by omega) (by omega))
         (cfgC2b_spin hN (by omega) (by omega)).1 (cfgC2b_spin hN (by omega) (by omega)).2)
       (singletState (cfgC2a N d hN (by omega) (by omega))
@@ -1073,7 +1074,7 @@ private lemma singletV4_3_eq_lineupVertex {N d : ℕ} (hN : Even N) (hN6 : 6 ≤
 
 private lemma singletV4_4_eq_lineupVertex {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N)
     (hd : N / 2 + 3 ≤ d) {w : Fin 4 → ℝ} (hsum : w 0 + w 1 + w 2 + w 3 = 1) :
-    singletV4_4 N d w = lineupVertex w (singletLineup4 hN hN6 hd
+    singletV44 N d w = lineupVertex w (singletLineup4 hN hN6 hd
       (singletState (cfgC2b N d hN (by omega) (by omega))
         (cfgC2b_spin hN (by omega) (by omega)).1 (cfgC2b_spin hN (by omega) (by omega)).2)
       (singletState (cfgC2c N d hN (by omega) (by omega))
@@ -1095,7 +1096,7 @@ private lemma singletV4_4_eq_lineupVertex {N d : ℕ} (hN : Even N) (hN6 : 6 ≤
 
 private lemma singletV4_5_eq_lineupVertex {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N)
     (hd : N / 2 + 3 ≤ d) {w : Fin 4 → ℝ} (hsum : w 0 + w 1 + w 2 + w 3 = 1) :
-    singletV4_5 N d w = lineupVertex w (singletLineup4 hN hN6 hd
+    singletV45 N d w = lineupVertex w (singletLineup4 hN hN6 hd
       (singletState (cfgC2c N d hN (by omega) (by omega))
         (cfgC2c_spin hN (by omega) (by omega)).1 (cfgC2c_spin hN (by omega) (by omega)).2)
       (singletState (cfgC2b N d hN (by omega) (by omega))
@@ -1117,7 +1118,7 @@ private lemma singletV4_5_eq_lineupVertex {N d : ℕ} (hN : Even N) (hN6 : 6 ≤
 
 private lemma singletV4_6_eq_lineupVertex {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N)
     (hd : N / 2 + 3 ≤ d) {w : Fin 4 → ℝ} (hsum : w 0 + w 1 + w 2 + w 3 = 1) :
-    singletV4_6 N d w = lineupVertex w (singletLineup4 hN hN6 hd
+    singletV46 N d w = lineupVertex w (singletLineup4 hN hN6 hd
       (singletState (cfgC2a N d hN (by omega) (by omega))
         (cfgC2a_spin hN (by omega) (by omega)).1 (cfgC2a_spin hN (by omega) (by omega)).2)
       (singletState (cfgC2c N d hN (by omega) (by omega))
@@ -1139,7 +1140,7 @@ private lemma singletV4_6_eq_lineupVertex {N d : ℕ} (hN : Even N) (hN6 : 6 ≤
 
 private lemma singletV4_7_eq_lineupVertex {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N)
     (hd : N / 2 + 3 ≤ d) {w : Fin 4 → ℝ} (hsum : w 0 + w 1 + w 2 + w 3 = 1) :
-    singletV4_7 N d w = lineupVertex w (singletLineup4 hN hN6 hd
+    singletV47 N d w = lineupVertex w (singletLineup4 hN hN6 hd
       (singletState (cfgC2c N d hN (by omega) (by omega))
         (cfgC2c_spin hN (by omega) (by omega)).1 (cfgC2c_spin hN (by omega) (by omega)).2)
       (singletState (cfgC2a N d hN (by omega) (by omega))
@@ -1161,7 +1162,7 @@ private lemma singletV4_7_eq_lineupVertex {N d : ℕ} (hN : Even N) (hN6 : 6 ≤
 
 private lemma singletV4_8_eq_lineupVertex {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N)
     (hd : N / 2 + 3 ≤ d) {w : Fin 4 → ℝ} (hsum : w 0 + w 1 + w 2 + w 3 = 1) :
-    singletV4_8 N d w = lineupVertex w (singletLineup4 hN hN6 hd
+    singletV48 N d w = lineupVertex w (singletLineup4 hN hN6 hd
       (singletState (cfgC2c N d hN (by omega) (by omega))
         (cfgC2c_spin hN (by omega) (by omega)).1 (cfgC2c_spin hN (by omega) (by omega)).2)
       (singletState (cfgC3e N d hN hN6 (by omega))
@@ -1182,14 +1183,14 @@ private lemma singletV4_8_eq_lineupVertex {N d : ℕ} (hN : Even N) (hN6 : 6 ≤
             dsimp <;> split_ifs <;> first | omega | norm_num
   · fin_cases t <;> simp [Fin.sum_univ_four] <;> linarith
 
-/-- **Singlet `r = 4` generating vertices (`Eq. (37)`)**: under `Even N`, `6 ≤ N`,
+/-- **Singlet `r = 4` generating vertices (`Eq. (51)`)**: under `Even N`, `6 ≤ N`,
 `N / 2 + 3 ≤ d`, and `w 0 + w 1 + w 2 + w 3 = 1`, the generating vertices of `Σ_{N,0}(w)` are
-`singletV4_1` through `singletV4_8`. -/
+`singletV4_1` through `singletV48`. -/
 theorem generatingVertices_singlet_four {N d : ℕ} (hN : Even N) (hN6 : 6 ≤ N)
     (hd : N / 2 + 3 ≤ d) {w : Fin 4 → ℝ} (hsum : w 0 + w 1 + w 2 + w 3 = 1) :
     generatingVertices N 0 d 4 w =
-      {singletV4_1 N d w, singletV4_2 N d w, singletV4_3 N d w, singletV4_4 N d w,
-       singletV4_5 N d w, singletV4_6 N d w, singletV4_7 N d w, singletV4_8 N d w} := by
+      {singletV4_1 N d w, singletV4_2 N d w, singletV43 N d w, singletV44 N d w,
+       singletV45 N d w, singletV46 N d w, singletV47 N d w, singletV48 N d w} := by
   ext v
   simp only [generatingVertices_def, Set.mem_ofPred_eq, Set.mem_insert_iff,
     Set.mem_singleton_iff]

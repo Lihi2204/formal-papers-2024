@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Erica Bertolini, Hyungrok Kim, "Strings as
-   Hyper-Fractons", arXiv:2410.11678 (v1), https://arxiv.org/abs/2410.11678, DOI:
+   Hyper-Fractons", arXiv:2410.11678 (v3), https://arxiv.org/abs/2410.11678, DOI:
    https://doi.org/10.1007/JHEP10(2025)058. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,12 +16,12 @@ public import Papers.arxiv_2410_11678.SubrepKernels
 # Scalar-Charge Fractonic Tensor Gauge Theories (Table 1 Models 1–2, Section 3.1 & Appendix A)
 
 This module formalizes the scalar-charge fracton models of `Table 1` (Models 1–2), Section 3.1
-(`eqs. (19)–(24)`), and the exact polynomial cokernel converse to Appendix A (`eq. (43)`) of Erica
-Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"* (`arXiv:2410.11678v1`), proved under
+(`eqs. (21)–(28)`), and the exact polynomial cokernel converse to Appendix A (`eq. (77)`) of Erica
+Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"* (`arXiv:2410.11678v3`), proved under
 standard Lean axioms:
 
 1. **Totally traceless totally symmetric rank-$k$ scalar-charge theory (`Section 3.1`,
-   `eqs. (19)–(24)`)**:
+   `eqs. (21)–(28)`)**:
    `tracelessSymScalarChargeOp` ($\partial_{i_1} \dots \partial_{i_k} E^{i_1 \dots i_k} = \rho$ with
    $E \in \square^{\vee k}$), conservation of radial-harmonic moments
    $Q^{(l-2n, n)} = \int |x|^{2n} H(x) \rho(x)\,dx$ for $2n \le l$ and $l < k + n$
@@ -32,10 +32,10 @@ standard Lean axioms:
 2. **Pretko rank-2 scalar-charge theory without trace constraint (`Table 1`, Model 1)**:
    `sym2ScalarChargeOp` ($\partial_i \partial_j E^{ij} = \rho$ with $E^{ij} = E^{(ij)}$) and
    monopole/dipole conservation (`sym2_scalarCharge_conserved`).
-3. **Exact polynomial cokernel characterizations (`eq. (22)` & Appendix A `eq. (43)`)**:
+3. **Exact polynomial cokernel characterizations (`eq. (26)` & Appendix A `eq. (77)`)**:
    `polyharmonic_traceless_poly_mem_iff` (exact `↔` converse to Appendix A for
    $\Delta^m \partial_{\langle i_1}\dots\partial_{i_{k_0}\rangle}$),
-   `tracelessSymScalarCharge_poly_mem_iff` (`eq. (22)` cokernel decomposition), and
+   `tracelessSymScalarCharge_poly_mem_iff` (`eq. (26)` cokernel decomposition), and
    `tracelessSymScalarCharge_poly_eq_zero_of_gt` (cokernel vanishing for $l > 2k - 2$, $d \ge 2$).
 4. **Intrinsic `GaussKernel` realizations and `IsFractonic` classification**:
    `tracelessSymScalarKernel`, `gaussLawOp_tracelessSymScalarKernel_eq`,
@@ -44,10 +44,10 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* Section 1, `Table 1` (`forme-frattoniche2.tex`, lines 37–57): Pretko rank-2 scalar-charge
+* Section 1, `Table 1` (`forme-frattoniche2.tex`, lines 46–67): Pretko rank-2 scalar-charge
   theories without and with trace constraint.
-* Section 3.1 (`forme-frattoniche2.tex`, lines 217–265): `eqs. (19)–(24)`.
-* Appendix A (`forme-frattoniche2.tex`, lines 488–554): exact vanishing criterion `eq. (43)`.
+* Section 3.1 (`forme-frattoniche2.tex`, lines 217–265): `eqs. (21)–(28)`.
+* Appendix A (`forme-frattoniche2.tex`, lines 488–554): exact vanishing criterion `eq. (77)`.
 
 ## Formalization Notes
 
@@ -63,7 +63,7 @@ namespace Papers.arxiv_2410_11678
 /-! ### 1. Section 3.1: Totally traceless totally symmetric rank-$k$ tensor theory -/
 
 /-- Gauss law operator $\rho(x) = \partial_{i_1} \dots \partial_{i_k} E^{i_1 \dots i_k}(x)$ for a
-totally traceless symmetric rank-$k$ electric field (`eq. (19)`). -/
+totally traceless symmetric rank-$k$ electric field (`eq. (21)`). -/
 noncomputable def tracelessSymScalarChargeOp (d k : ℕ) (E : Space d → Tensor d k)
     (x : Space d) : ℝ :=
   ∑ idx : Fin k → Fin d, iteratedPartial d idx (fun y ↦ E y idx) x
@@ -80,7 +80,7 @@ theorem tracelessSymScalarChargeOp_apply (d k : ℕ) (E : Space d → Tensor d k
       ∑ idx : Fin k → Fin d, iteratedPartial d idx (fun y ↦ E y idx) x := by
   unfold tracelessSymScalarChargeOp; rfl
 
-/-- **Conserved moments of the traceless symmetric rank-$k$ theory (`eq. (23)`)**:
+/-- **Conserved moments of the traceless symmetric rank-$k$ theory (`eq. (27)`)**:
 for any $n, l \in \mathbb{N}$ with $2n \le l$ and $l < k + n$ (i.e. $l - k + 1 \le n \le
 \lfloor l/2 \rfloor$), and any harmonic homogeneous polynomial $H \in \mathcal{H}_{l - 2n}
 (\mathbb{R}^d)$, the multipole moment
@@ -142,7 +142,7 @@ theorem tracelessSymScalarCharge_conserved_moment {d k l n : ℕ}
     rw [hcomm, heval]
   simp [hpointwise]
 
-/-- **Finiteness of conserved moments (`eq. (22)`)**: the index range
+/-- **Finiteness of conserved moments (`eq. (26)`)**: the index range
 $l - k + 1 \le n \le \lfloor l/2 \rfloor$ is nonempty only when $l \le 2k - 2$ (for $k \ge 1$). -/
 theorem tracelessSymScalarCharge_degree_bound {k l n : ℕ} (hk : 1 ≤ k)
     (hnl : 2 * n ≤ l) (hlkn : l < k + n) :
@@ -169,7 +169,7 @@ theorem maxwell_scalarCharge_conserved {d : ℕ} (E : Space d → Tensor d 1)
     (by omega) (by omega) h1 E htr hE_smooth hE_supp
   simpa using hres
 
-/-- **Traceless symmetric rank-2 scalar charge theory ($k = 2$, `eq. (24)`)**:
+/-- **Traceless symmetric rank-2 scalar charge theory ($k = 2$, `eq. (28)`)**:
 conservation of the scalar monopole $Q^{(0,0)} = \int \rho$, vector dipole $Q^{(1,0)i} =
 \int x^i \rho$, and scalar quadrupole $Q^{(0,1)} = \int |x|^2 \rho$. -/
 theorem tracelessSym2_scalarCharge_conserved {d : ℕ} (E : Space d → Tensor d 2)
@@ -868,7 +868,7 @@ private lemma harmonicGenSubmodule_le_ker_fischerBilin {d k₀ : ℕ}
     congrArg Subtype.val ((tracelessSymHarmonicEquiv d k₀).apply_symm_apply ⟨G, hG⟩)
   rw [← hTG, fischerInner_mul_tensorToPoly, hP_ann T.1 T.2, ← fischerBilin_apply, map_zero]
 
-/-- **Exact polynomial cokernel characterization for Appendix A (`eq. (43)`)**:
+/-- **Exact polynomial cokernel characterization for Appendix A (`eq. (77)`)**:
 in spatial dimension $d \ge 2$, a homogeneous polynomial $Q$ of degree $l$ satisfies
 $\sum_{i_1,\dots,i_{k_0}} T^{i_1\dots i_{k_0}} \partial_{i_1}\dots\partial_{i_{k_0}}
 (\Delta^m Q) = 0$ for all $T \in \square^{\vee k_0}$ if and only if $Q$ lies in the
@@ -981,7 +981,7 @@ theorem polyharmonic_traceless_poly_mem_iff {d k₀ m l : ℕ} (hd : 2 ≤ d)
   rw [hQ_high_zero, add_zero] at hQ_sum
   rwa [← hQ_sum]
 
-/-- **Exact polynomial cokernel characterization (`Section 3.1`, `eq. (22)`)**:
+/-- **Exact polynomial cokernel characterization (`Section 3.1`, `eq. (26)`)**:
 in spatial dimension $d \ge 2$, a homogeneous polynomial $Q$ of degree $l$ satisfies
 $\sum_{i_1,\dots,i_k} T^{i_1\dots i_k} \partial_{i_1}\dots\partial_{i_k} Q = 0$ for all
 $T \in \square^{\vee k}$ if and only if
@@ -1010,7 +1010,7 @@ theorem tracelessSymScalarCharge_poly_mem_iff {d k l : ℕ} (hd : 2 ≤ d)
     rw [hiff]
   rw [heq]
 
-/-- **Polynomial cokernel vanishing above degree $2k - 2$ (`Section 3.1`, `eq. (22)`)**:
+/-- **Polynomial cokernel vanishing above degree $2k - 2$ (`Section 3.1`, `eq. (26)`)**:
 in spatial dimension $d \ge 2$, for $k \ge 1$ and any homogeneous polynomial $Q$ of degree
 $l > 2k - 2$, if every totally traceless symmetric rank-$k$ contraction
 $\sum_{i_1,\dots,i_k} T^{i_1\dots i_k} \partial_{i_1}\dots\partial_{i_k} Q$ vanishes for all
@@ -1105,7 +1105,7 @@ private lemma iteratedPartial_finset_sum_const_mul {d : ℕ} {ι : Type*} (s : F
 
 /-- Intrinsic rank-$k$ `GaussKernel` on $\square^{\vee k}$ (`tracelessSymTensor d k`) with scalar
 charge ($n_S = 1$) realizing $\partial_{i_1}\dots\partial_{i_k} E^{i_1\dots i_k} = \rho$
-(`Section 3.1`, `eq. (19)`). -/
+(`Section 3.1`, `eq. (21)`). -/
 noncomputable def tracelessSymScalarKernel (d k : ℕ) :
     GaussKernel d k (Module.finrank ℝ (tracelessSymTensor d k)) 1 :=
   fun idx _ A ↦ ((Module.finBasis ℝ (tracelessSymTensor d k)) A).1 idx
@@ -1223,7 +1223,7 @@ private lemma subrepScalarKernel_annihilates_poly {d k m : ℕ}
   exact Finset.sum_eq_zero fun A _ ↦ by rw [hbasis_ann A, smul_zero]
 
 /-- **`IsFractonic` classification of the traceless symmetric rank-$k$ scalar-charge theory
-(`Section 3.1`, `eq. (22)`)**: for spatial dimension $d \ge 2$ and derivative order $k \ge 2$,
+(`Section 3.1`, `eq. (26)`)**: for spatial dimension $d \ge 2$ and derivative order $k \ge 2$,
 `tracelessSymScalarKernel d k` is fractonic (conserved dipole moments at $l = 1$, and zero
 conserved moments for all $l > 2k - 2$). -/
 theorem isFractonic_tracelessSymScalarKernel {d k : ℕ} (hd : 2 ≤ d) (hk : 2 ≤ k) :

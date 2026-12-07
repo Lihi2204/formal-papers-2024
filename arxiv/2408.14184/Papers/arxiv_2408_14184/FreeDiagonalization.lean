@@ -11,6 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2408_14184.Defs
+public import Mathlib.LinearAlgebra.UnitaryGroup
+
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
 # Orthogonal Diagonalization of the Free $k$-Field Effective Action
@@ -41,9 +44,8 @@ model"* (`arXiv:2408.14184v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.14184v1`), Section 4 (*"Free theory"*,
-  lines 392–425): labels `eq:free`, `eq:diag`, and unlabelled equations at lines 394, 418,
-  and 425.
+- `main.tex` (`arXiv:2408.14184v1`), Section 4 (*"Free theory"*, `main.tex:392–425`):
+  Eqs. (15)–(18).
 -/
 
 namespace Papers.arxiv_2408_14184
@@ -69,7 +71,7 @@ lemma isDiagonalizingOrthogonal_def (k : ℕ) (O : Matrix (Fin k) (Fin k) ℝ) :
         ∀ (hk : 1 ≤ k) (i : Fin k),
           O i ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_one hk⟩ = 1 / Real.sqrt k) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isDiagonalizingOrthogonal_iff (k : ℕ) (O : Matrix (Fin k) (Fin k) ℝ) :
     IsDiagonalizingOrthogonal k O ↔
       O ∈ Matrix.orthogonalGroup (Fin k) ℝ ∧
@@ -229,7 +231,7 @@ lemma IsDiagonalizingOrthogonal.sum_col {k : ℕ} (hk : 1 ≤ k)
           simp [ha, haz]
 
 /-- Conjugation of the rank-one all-ones matrix $J_k$ by a diagonalizing orthogonal matrix $O$
-yields $\mathrm{diag}(k, 0, \dots, 0)$ (Eq. `eq:diag` of `arXiv:2408.14184v1`). -/
+yields $\mathrm{diag}(k, 0, \dots, 0)$ (Eq. (17), `main.tex:404–413`). -/
 theorem orthogonal_conj_allOnesMatrix {k : ℕ} (hk : 1 ≤ k)
     {O : Matrix (Fin k) (Fin k) ℝ} (hO : IsDiagonalizingOrthogonal k O) :
     Oᵀ * allOnesMatrix k * O =
@@ -255,7 +257,7 @@ theorem orthogonal_conj_allOnesMatrix {k : ℕ} (hk : 1 ≤ k)
 
 /-- Exact diagonalization of the free replica-space kernel matrix
 $O^T (\alpha I_k - \sigma^2 J_k) O = \mathrm{diag}(\alpha - k\sigma^2, \alpha, \dots,
-\alpha)$ (Eq. `eq:diag` of `arXiv:2408.14184v1`). -/
+\alpha)$ (Eq. (17), `main.tex:404–413`). -/
 theorem orthogonal_conj_freeMatrix {k : ℕ} (hk : 1 ≤ k)
     {O : Matrix (Fin k) (Fin k) ℝ} (hO : IsDiagonalizingOrthogonal k O) (α σ : ℝ) :
     Oᵀ * (α • (1 : Matrix (Fin k) (Fin k) ℝ) - σ ^ 2 • allOnesMatrix k) * O =
@@ -427,7 +429,7 @@ lemma laplacian_rotateMultiField {d k : ℕ} (O : Matrix (Fin k) (Fin k) ℝ)
   exact hsum Finset.univ
 
 /-- Pointwise free-action integrand identity under orthogonal field rotation $\Phi = O\psi$
-(Eqs. `394`, `eq:free`, and `418` of `arXiv:2408.14184v1`). -/
+(Eqs. (15), (16), and (18), `main.tex:393–422`). -/
 theorem continuumFreeIntegrand_rotateMultiField {d k : ℕ} (hk : 1 ≤ k)
     {O : Matrix (Fin k) (Fin k) ℝ} (hO : IsDiagonalizingOrthogonal k O)
     (m₀ σ : ℝ) {ψ : Fin k → EuclideanSpace ℝ (Fin d) → ℝ}
@@ -484,7 +486,7 @@ theorem continuumFreeIntegrand_rotateMultiField {d k : ℕ} (hk : 1 ≤ k)
   ring
 
 /-- Diagonalization of the continuum free $k$-field effective action on $\mathbb{R}^d$
-(Eq. `418` of `arXiv:2408.14184v1`): under $\Phi = O\psi$ with $O \in \mathcal{O}(k)$
+(Eq. (18), `main.tex:417–422`): under $\Phi = O\psi$ with $O \in \mathcal{O}(k)$
 having first column $(1/\sqrt{k}, \dots, 1/\sqrt{k})$, the free action decouples into a
 longitudinal mode $\phi = \psi_0$ with shifted mass $m_0^2 - k\sigma^2$ and $k - 1$
 transverse modes $\phi_a = \psi_{a+1}$ with unshifted mass $m_0^2$. -/
@@ -751,6 +753,16 @@ noncomputable def orthogonalVecIsometry {k : ℕ} {O : Matrix (Fin k) (Fin k) �
     rw [Finset.sum_comm]
     simp_rw [← Finset.sum_mul, orthogonalGroup_sum_col_mul hO a]
     simp [sq]
+
+@[simp, grind =]
+lemma orthogonalVecIsometry_apply {k : ℕ} {O : Matrix (Fin k) (Fin k) ℝ}
+    (hO : O ∈ Matrix.orthogonalGroup (Fin k) ℝ) (v : EuclideanSpace ℝ (Fin k)) (i : Fin k) :
+    (orthogonalVecIsometry hO v).ofLp i = ∑ a : Fin k, O i a * v.ofLp a := by rfl
+
+@[simp, grind =]
+lemma orthogonalVecIsometry_symm_apply {k : ℕ} {O : Matrix (Fin k) (Fin k) ℝ}
+    (hO : O ∈ Matrix.orthogonalGroup (Fin k) ℝ) (w : EuclideanSpace ℝ (Fin k)) (a : Fin k) :
+    ((orthogonalVecIsometry hO).symm w).ofLp a = ∑ i : Fin k, O i a * w.ofLp i := by rfl
 
 /-- Single-site orthogonal linear transformation $v \mapsto O v$ preserves Lebesgue measure
 on `Fin k → ℝ`. -/

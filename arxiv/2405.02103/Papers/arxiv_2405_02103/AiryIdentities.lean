@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark J. Crumpton, Tim R. Würfel, "Spectral
    density of complex eigenvalues and associated mean eigenvector self-overlaps at the edge of
-   elliptic Ginibre ensembles", arXiv:2405.02103 (v1), https://arxiv.org/abs/2405.02103.
+   elliptic Ginibre ensembles", arXiv:2405.02103 (v2), https://arxiv.org/abs/2405.02103.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic
 
 This module proves the Airy and complementary error function identities, positivity results,
 algebraic reductions, and the literal Eq. (2.4) counterexample needed for Crumpton & Würfel
-(`arXiv:2405.02103v1`):
+(`arXiv:2405.02103v2`):
 
 - Airy ODE, `Ioi 0` integrability and strict positivity of `Ai(x + t)^2` and `t Ai(x + t)^2`,
   the key Proposition 2.6 integral identity
@@ -637,7 +637,7 @@ theorem one_lt_condOverlapWNHEdgeOE {κ y : ℝ} (hκ : 0 < κ) (hy : 0 < y) :
   rw [inv_mul_eq_div, one_lt_div (mul_pos hy herfc_pos)]
   linarith
 
-/-- Erratum counterexample for literal Eq. (2.4) of `arXiv:2405.02103v1`:
+/-- Erratum counterexample for literal Eq. (2.4) of `arXiv:2405.02103v2`:
 for every `N ≥ 2`, `τ ∈ [0, 1)`, and `z` with `Im(z) < 0`, literal Eq. (2.4) is strictly negative
 because it writes `Im(z)` instead of `|Im(z)|`. -/
 theorem rhoEGinOELiteral_neg_of_im_neg {N : ℕ} (hN : 2 ≤ N) {τ : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ < 1)

@@ -1,21 +1,23 @@
 # Formalization of *Learning Truly Monotone Operators with Applications to Nonlinear Inverse Problems*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory in Younes Belkouchi, Jean-Christophe Pesquet,
 Audrey Repetti, and Hugues Talbot, *Learning truly monotone operators with applications to
-nonlinear inverse problems* (`arXiv:2404.00390v1`), proved under standard Lean axioms (`propext`,
+nonlinear inverse problems* (`arXiv:2404.00390v2`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies observed in the compiled LaTeX source of Younes
 Belkouchi, Jean-Christophe Pesquet, Audrey Repetti, and Hugues Talbot, *Learning truly monotone
-operators with applications to nonlinear inverse problems*, `arXiv:2404.00390v1`
+operators with applications to nonlinear inverse problems*, `arXiv:2404.00390v2`
 (`main_learning_monotone.tex`).
 
-### 1. Smoothed Total Variation Gradient Formula (Appendix C, eq. (C.2), `arXiv:2404.00390v1`)
+### 1. Smoothed Total Variation Gradient Formula (Appendix C, eq. (C.2), `arXiv:2404.00390v2`)
 
 - **Location**: Appendix C, eq. (C.2),
-  `main_learning_monotone.tex`, lines 2305–2308 (`arXiv:2404.00390v1`).
+  `main_learning_monotone.tex`, lines 2305–2308 (`arXiv:2404.00390v2`).
 - **Note**: For the smoothed total variation functional
   $$r(x) = \sum_{i=1}^n \sqrt{[\nabla_h x]_i^2 + [\nabla_v x]_i^2 + \varepsilon}$$
   with linear difference operators $\nabla_h, \nabla_v : \mathbb{R}^n \to \mathbb{R}^n$ and
@@ -41,7 +43,7 @@ operators with applications to nonlinear inverse problems*, `arXiv:2404.00390v1`
 - **Title**: *Learning truly monotone operators with applications to nonlinear inverse problems*
 - **Author(s)**: Younes Belkouchi, Jean-Christophe Pesquet, Audrey Repetti, Hugues Talbot
 - **Copyright**: Copyright © 2025 Younes Belkouchi, Jean-Christophe Pesquet, Audrey Repetti, Hugues Talbot (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.00390 (`arXiv:2404.00390v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2404.00390 (`arXiv:2404.00390v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -49,7 +51,7 @@ operators with applications to nonlinear inverse problems*, `arXiv:2404.00390v1`
 ## Scope
 
 All mathematical definitions, lemmas, propositions, remarks, Table 1 monotonicity claims, and
-appendix formulas from Sections 1–4 and Appendices A and C of `arXiv:2404.00390v1` are formalized
+appendix formulas from Sections 1–4 and Appendices A and C of `arXiv:2404.00390v2` are formalized
 inside `namespace Papers.arxiv_2404_00390` and exported by `Papers/arxiv_2404_00390.lean`, under
 standard Lean axioms only (zero `sorry`s, zero extra axioms).
 
@@ -57,7 +59,7 @@ Empirical neural-network training and image-restoration experiments on BSD500/BS
 visualizations, and PyTorch automatic-differentiation pseudocode (Sections 3.3, 4.3–4.5, and
 Appendix B) are empirical/implementation material and are not formalized.
 
-One mathematical discrepancy in Appendix C, eq. (C.2) of `arXiv:2404.00390v1` (the placement of the
+One mathematical discrepancy in Appendix C, eq. (C.2) of `arXiv:2404.00390v2` (the placement of the
 normalization denominator relative to the adjoint operators in the smoothed total variation
 gradient) is documented with a verified Lean counterexample and exact repaired gradient in
 `## Formalization Notes`.

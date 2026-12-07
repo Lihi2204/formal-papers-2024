@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikos G. Evgenidis, Nikos A. Mitsiou,
    Sotiris A. Tegos, Panagiotis D. Diamantoulakis, Panagiotis Sarigiannidis, Ioannis T. Rekanos,
-   George K. Karagiannidis, "Waveform Design for Over-the-Air Computing", arXiv:2405.20877 (v1),
-   https://arxiv.org/abs/2405.20877v1, DOI: https://doi.org/10.1109/TWC.2025.3613838. Original
+   George K. Karagiannidis, "Waveform Design for Over-the-Air Computing", arXiv:2405.20877 (v2),
+   https://arxiv.org/abs/2405.20877v2, DOI: https://doi.org/10.1109/TWC.2025.3613838. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Optimal Power Allocation Under Intersymbol Interference (Problem P2)
 
-This module formalizes Section III-B Problem (P2) of `arXiv:2405.20877v1` under standard Lean
+This module formalizes Section III-B Problem (P2) of `arXiv:2405.20877v2` under standard Lean
 axioms: the Lagrangian, Karush-Kuhn-Tucker (KKT) optimality conditions, optimal transmit policy,
 reduced threshold subproblems, admissible receiver-gain set, and global optimality under
 intersymbol interference (ISI) via `effectiveISIMoment` and `otaMSEISI_eq_otaMSENoISI`, together
@@ -46,7 +46,7 @@ Eq..
 
 ## Source correspondence
 
-Formalized from `arXiv:2405.20877v1` (`Final.tex`):
+Formalized from `arXiv:2405.20877v2` (`Final.tex`):
 - Section III-B (Problem P2): Eqs. (30)–(39) (`\label{eq:optWithISI}`–`\label{eq:criticalISI}`).
 
 ## Formalization Notes

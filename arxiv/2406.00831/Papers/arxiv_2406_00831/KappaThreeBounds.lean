@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,6 +13,7 @@ module
 public import Papers.arxiv_2406_00831.DrawZeroDichotomy
 public import Papers.arxiv_2406_00831.FixedPointThm1
 
+import Mathlib.Analysis.Calculus.FDeriv.Analytic
 import Mathlib.Analysis.Calculus.FDeriv.Extend
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Convex.Deriv
@@ -23,8 +24,8 @@ import Mathlib.Analysis.Convex.Deriv
 This module establishes differentiability and convexity of `TauCeti.Probability.pgf id χ` on
 $[0, 1]$ under finite mean, defines the computable lower/upper bounds $A_{i,j} \le \ell_{i,j}$ and
 $1 - w_{i,j} \le B_{i,j}$ (`kappa3A11`–`kappa3B22`), auxiliary maps `kappa3f1`, `kappa3f2`,
-and the contraction coefficients `kappa3E` (`\eqref{E_{i,j}_defn}`) from `Theorem~\ref{thm:kappa=3}`
-of `arXiv:2406.00831v1`.
+and the contraction coefficients `kappa3E` (Eq. (4.8)) from Theorem 4.5
+of `arXiv:2406.00831v2`.
 
 ## Main declarations
 
@@ -32,20 +33,22 @@ of `arXiv:2406.00831v1`.
   `Papers.arxiv_2406_00831.convexOn_pgf_Icc`,
   `Papers.arxiv_2406_00831.monotoneOn_derivWithin_pgf_Icc`,
   `Papers.arxiv_2406_00831.derivWithin_pgf_Icc_nonneg`,
-  `Papers.arxiv_2406_00831.abs_pgf_sub_le_of_derivWithin`
+  `Papers.arxiv_2406_00831.abs_pgf_sub_le_of_derivWithin`,
+  `Papers.arxiv_2406_00831.pgfDerivENNReal`,
+  `Papers.arxiv_2406_00831.ennreal_abs_pgf_sub_le`
 - `Papers.arxiv_2406_00831.kappa3A11`, `Papers.arxiv_2406_00831.kappa3A12`,
   `Papers.arxiv_2406_00831.kappa3A21`, `Papers.arxiv_2406_00831.kappa3A22`,
   `Papers.arxiv_2406_00831.kappa3B11`, `Papers.arxiv_2406_00831.kappa3B12`,
   `Papers.arxiv_2406_00831.kappa3B21`, `Papers.arxiv_2406_00831.kappa3B22`,
   `Papers.arxiv_2406_00831.kappa3f1`, `Papers.arxiv_2406_00831.kappa3f2`,
-  `Papers.arxiv_2406_00831.kappa3E`
+  `Papers.arxiv_2406_00831.kappa3E`, `Papers.arxiv_2406_00831.kappa3EENNReal`
 - `Papers.arxiv_2406_00831.kappa3_bounds`, `Papers.arxiv_2406_00831.kappa3A_B_mem_Icc`
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §4 (`Theorem~\ref{thm:kappa=3}`, `\eqref{E_{i,j}_defn}`):
+- `arXiv:2406.00831v2` §4 (Theorem 4.5, Eq. (4.8)):
   `kappa3A11`–`kappa3E`.
-- `arXiv:2406.00831v1` §6.7.1 (`\eqref{ell_{2,1}_lower_bound}`–`\eqref{w_{1,2}_lower_bound}`):
+- `arXiv:2406.00831v2` §6.7.1 (§6.7.1, lines 1530–1557):
   `kappa3_bounds`.
 
 ## Formalization Notes
@@ -53,7 +56,7 @@ of `arXiv:2406.00831v1`.
 None in the box bounds `$A_{i,j} \le \ell_{i,j}$` and `$1 - w_{i,j} \le B_{i,j}$` formalized here.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -66,55 +69,29 @@ namespace Papers.arxiv_2406_00831
 
 section PGFCalculus
 
-/-- If the offspring distribution `χ` has finite mean (`Integrable (fun k : ℕ ↦ (k : ℝ)) χ`),
+/-- If a finite measure `χ` on `ℕ` has finite mean (`Integrable (fun k : ℕ ↦ (k : ℝ)) χ`),
 then `pgf id χ` is differentiable on `[0, 1]`. -/
-theorem differentiableOn_pgf_Icc_of_integrable (χ : Measure ℕ)
+theorem differentiableOn_pgf_Icc_of_integrable (χ : Measure ℕ) [IsFiniteMeasure χ]
     (hint : Integrable (fun k : ℕ ↦ (k : ℝ)) χ) :
     DifferentiableOn ℝ (TauCeti.Probability.pgf id χ) (Icc (0 : ℝ) 1) := by
-  by_cases htop : χ {0} = ⊤
-  · have hzero : TauCeti.Probability.pgf id χ = 0 := by
-      funext t
-      have hni : ¬ Integrable (fun k : ℕ ↦ t ^ k) χ := by
-        intro hi
-        have hio : IntegrableOn (fun _ : ℕ ↦ (1 : ℝ)) ({0} : Set ℕ) χ := by
-          refine hi.integrableOn.congr_fun (fun k hk ↦ ?_) (measurableSet_singleton 0)
-          simp [Set.mem_singleton_iff.mp hk]
-        rw [integrableOn_const_iff] at hio
-        exact (hio.resolve_left (by simp)).ne htop
-      simpa [TauCeti.Probability.pgf_def] using integral_undef hni
-    rw [hzero]
-    exact differentiableOn_const 0
-  · have hfin_ici : χ (Set.Ici 1) < ⊤ := by
-      refine lt_of_le_of_lt (measure_mono ?_) (hint.measure_ge_lt_top one_pos)
-      intro k hk
-      simp only [Set.mem_Ici, Set.mem_ofPred_eq] at hk ⊢
-      exact_mod_cast hk
-    have huniv : χ Set.univ < ⊤ := by
-      have hsub : (Set.univ : Set ℕ) ⊆ {0} ∪ Set.Ici 1 := fun k _ ↦ by
-        rcases k with _ | k
-        · exact Or.inl rfl
-        · exact Or.inr (Nat.succ_pos k)
-      exact lt_of_le_of_lt ((measure_mono hsub).trans (measure_union_le _ _))
-        (ENNReal.add_lt_top.mpr ⟨lt_top_iff_ne_top.mpr htop, hfin_ici⟩)
-    have hfm : IsFiniteMeasure χ := ⟨huniv⟩
-    have han := TauCeti.Probability.analyticOnNhd_pgf χ
-    intro x hx
-    rcases eq_or_lt_of_le hx.2 with rfl | hx1
-    · have hcont : ContinuousWithinAt (TauCeti.Probability.pgf id χ) (Ioo (-1 : ℝ) 1) 1 :=
-        (continuousOn_pgf_Icc χ 1 (by simp)).mono Ioo_subset_Icc_self
-      have hlim : Tendsto (fun z : ℝ ↦ deriv (TauCeti.Probability.pgf id χ) z) (𝓝[<] 1)
-          (𝓝 (∫ k : ℕ, (k : ℝ) ∂χ)) := by
-        have h1 :=
-          TauCeti.Probability.tendsto_iteratedDeriv_pgf_nhdsLT_one_of_integrable_pow_natCast
-            (ν := χ) (n := 1) (by simpa using hint)
-        simpa [iteratedDeriv_one, Nat.descFactorial_one] using h1
-      have hleft : HasDerivWithinAt (TauCeti.Probability.pgf id χ)
-          (∫ k : ℕ, (k : ℝ) ∂χ) (Iic 1) 1 :=
-        hasDerivWithinAt_Iic_of_tendsto_deriv han.differentiableOn hcont
-          (Ioo_mem_nhdsLT (by norm_num : (-1 : ℝ) < 1)) hlim
-      exact (hleft.mono Icc_subset_Iic_self).differentiableWithinAt
-    · have hxoo : x ∈ Ioo (-1 : ℝ) 1 := ⟨by linarith [hx.1], hx1⟩
-      exact (han x hxoo).differentiableAt.differentiableWithinAt
+  have han := TauCeti.Probability.analyticOnNhd_pgf χ
+  intro x hx
+  rcases eq_or_lt_of_le hx.2 with rfl | hx1
+  · have hcont : ContinuousWithinAt (TauCeti.Probability.pgf id χ) (Ioo (-1 : ℝ) 1) 1 :=
+      (continuousOn_pgf_Icc χ 1 (by simp)).mono Ioo_subset_Icc_self
+    have hlim : Tendsto (fun z : ℝ ↦ deriv (TauCeti.Probability.pgf id χ) z) (𝓝[<] 1)
+        (𝓝 (∫ k : ℕ, (k : ℝ) ∂χ)) := by
+      have h1 :=
+        TauCeti.Probability.tendsto_iteratedDeriv_pgf_nhdsLT_one_of_integrable_pow_natCast
+          (ν := χ) (n := 1) (by simpa using hint)
+      simpa [iteratedDeriv_one, Nat.descFactorial_one] using h1
+    have hleft : HasDerivWithinAt (TauCeti.Probability.pgf id χ)
+        (∫ k : ℕ, (k : ℝ) ∂χ) (Iic 1) 1 :=
+      hasDerivWithinAt_Iic_of_tendsto_deriv han.differentiableOn hcont
+        (Ioo_mem_nhdsLT (by norm_num : (-1 : ℝ) < 1)) hlim
+    exact (hleft.mono Icc_subset_Iic_self).differentiableWithinAt
+  · have hxoo : x ∈ Ioo (-1 : ℝ) 1 := ⟨by linarith [hx.1], hx1⟩
+    exact (han x hxoo).differentiableAt.differentiableWithinAt
 
 /-- For any finite measure `χ` on `ℕ`, `pgf id χ` is convex on `[0, 1]`. -/
 theorem convexOn_pgf_Icc (χ : Measure ℕ) [IsFiniteMeasure χ] :
@@ -183,6 +160,226 @@ theorem abs_pgf_sub_le_of_derivWithin (χ : Measure ℕ) [IsFiniteMeasure χ]
   simpa only [Real.norm_eq_abs] using
     (convex_Icc a b).norm_image_sub_le_of_norm_hasDerivWithin_le hderiv hbound hv hu
 
+/-- Extended-real derivative $G'(x) = \sum_{k=0}^\infty k\,\chi(\{k\})\,x^{k-1} \in [0, \infty]$
+of `TauCeti.Probability.pgf id χ` for $x \in [0, 1]$, avoiding finite-mean regularity assumptions
+or junk-value totalization at $x = 1$. -/
+def pgfDerivENNReal (χ : Measure ℕ) (x : ℝ) : ℝ≥0∞ :=
+  ∑' k : ℕ, (k : ℝ≥0∞) * χ {k} * (ENNReal.ofReal x) ^ (k - 1)
+
+/-- Definitional unfolding of `pgfDerivENNReal`. -/
+theorem pgfDerivENNReal_def (χ : Measure ℕ) (x : ℝ) :
+    pgfDerivENNReal χ x = ∑' k : ℕ, (k : ℝ≥0∞) * χ {k} * (ENNReal.ofReal x) ^ (k - 1) := by rfl
+
+private lemma deriv_pgf_eq_tsum_Ico (χ : Measure ℕ) [IsProbabilityMeasure χ]
+    {y : ℝ} (hy : |y| < 1) :
+    deriv (TauCeti.Probability.pgf id χ) y =
+      ∑' k : ℕ, (k : ℝ) * χ.real {k} * y ^ (k - 1) := by
+  have hy_ball : ‖y‖ₑ < 1 := by
+    rw [← ofReal_norm, ENNReal.ofReal_lt_one]
+    simpa only [Real.norm_eq_abs] using hy
+  rw [← iteratedDeriv_one,
+    (TauCeti.Probability.hasFPowerSeriesOnBall_pgf χ).iteratedDeriv_eq_tsum_descFactorial_mul_pow
+      hy_ball 1]
+  simp_rw [Nat.descFactorial_one]
+
+private lemma summable_deriv_pgf_Ico (χ : Measure ℕ) [IsProbabilityMeasure χ]
+    {y : ℝ} (hy : |y| < 1) :
+    Summable (fun k : ℕ ↦ (k : ℝ) * χ.real {k} * y ^ (k - 1)) := by
+  have h1 : Summable (fun m : ℕ ↦ (m : ℝ) ^ 1 * |y| ^ m) :=
+    summable_pow_mul_geometric_of_norm_lt_one 1
+      (by simpa only [Real.norm_eq_abs, abs_abs] using hy)
+  have h2 : Summable (fun m : ℕ ↦ |y| ^ m) :=
+    summable_geometric_of_lt_one (abs_nonneg y) hy
+  have hadd : Summable (fun m : ℕ ↦ ((m + 1 : ℕ) : ℝ) * |y| ^ m) := by
+    refine (h1.add h2).congr fun m ↦ ?_
+    push_cast; ring
+  have hmaj : Summable (fun k : ℕ ↦ (k : ℝ) * |y| ^ (k - 1)) :=
+    (summable_nat_add_iff 1).mp (by simpa using hadd)
+  refine Summable.of_norm_bounded hmaj fun k ↦ ?_
+  rw [norm_mul, norm_mul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg k),
+    Real.norm_eq_abs, abs_of_nonneg measureReal_nonneg, norm_pow, Real.norm_eq_abs]
+  exact mul_le_mul_of_nonneg_right
+    (mul_le_of_le_one_right (Nat.cast_nonneg k) measureReal_le_one)
+    (pow_nonneg (abs_nonneg y) _)
+
+/-- On `[0, 1)`, `pgfDerivENNReal χ x` equals `ENNReal.ofReal (deriv (pgf id χ) x)`. -/
+theorem pgfDerivENNReal_eq_ofReal_deriv (χ : Measure ℕ) [IsProbabilityMeasure χ]
+    {x : ℝ} (hx : x ∈ Ico (0 : ℝ) 1) :
+    pgfDerivENNReal χ x = ENNReal.ofReal (deriv (TauCeti.Probability.pgf id χ) x) := by
+  have hx_abs : |x| < 1 := abs_lt.mpr ⟨by linarith [hx.1], hx.2⟩
+  rw [deriv_pgf_eq_tsum_Ico χ hx_abs,
+    ENNReal.ofReal_tsum_of_nonneg
+      (fun k ↦ mul_nonneg (mul_nonneg (Nat.cast_nonneg k) measureReal_nonneg)
+        (pow_nonneg hx.1 _))
+      (summable_deriv_pgf_Ico χ hx_abs),
+    pgfDerivENNReal_def]
+  refine tsum_congr fun k ↦ ?_
+  rw [ENNReal.ofReal_mul (mul_nonneg (Nat.cast_nonneg k) measureReal_nonneg),
+    ENNReal.ofReal_mul (Nat.cast_nonneg k), ENNReal.ofReal_natCast,
+    Measure.real_def, ENNReal.ofReal_toReal (measure_ne_top χ {k}), ENNReal.ofReal_pow hx.1]
+
+private lemma pgfDerivENNReal_one_eq_lintegral (χ : Measure ℕ) :
+    pgfDerivENNReal χ 1 = ∫⁻ k : ℕ, (k : ℝ≥0∞) ∂χ := by
+  rw [pgfDerivENNReal_def, lintegral_countable' (fun k : ℕ ↦ (k : ℝ≥0∞))]
+  refine tsum_congr fun k ↦ ?_
+  simp
+
+/-- Finite `pgfDerivENNReal χ 1` implies finite mean `Integrable (fun k : ℕ ↦ (k : ℝ)) χ`. -/
+theorem integrable_natCast_of_pgfDerivENNReal_one_lt_top (χ : Measure ℕ)
+    (h1 : pgfDerivENNReal χ 1 < ⊤) :
+    Integrable (fun k : ℕ ↦ (k : ℝ)) χ := by
+  refine ⟨measurable_from_top.aestronglyMeasurable, ?_⟩
+  rw [hasFiniteIntegral_iff_eNorm]
+  simp_rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (Nat.cast_nonneg _ : (0 : ℝ) ≤ _),
+    ENNReal.ofReal_natCast]
+  rwa [← pgfDerivENNReal_one_eq_lintegral]
+
+/-- When `pgf id χ` is differentiable on `[0, 1]`, `pgfDerivENNReal χ x` matches
+`ENNReal.ofReal (derivWithin (pgf id χ) (Icc 0 1) x)` for all `x ∈ [0, 1]`. -/
+theorem pgfDerivENNReal_eq_ofReal_derivWithin (χ : Measure ℕ) [IsProbabilityMeasure χ]
+    (hG : DifferentiableOn ℝ (TauCeti.Probability.pgf id χ) (Icc (0 : ℝ) 1))
+    {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
+    pgfDerivENNReal χ x =
+      ENNReal.ofReal (derivWithin (TauCeti.Probability.pgf id χ) (Icc (0 : ℝ) 1) x) := by
+  rcases eq_or_lt_of_le hx.2 with rfl | hx1
+  · have hle_one : pgfDerivENNReal χ 1 ≤
+        ENNReal.ofReal (derivWithin (TauCeti.Probability.pgf id χ) (Icc (0 : ℝ) 1) 1) := by
+      rw [pgfDerivENNReal_def, tsum_eq_iSup_sum]
+      refine iSup_le fun s ↦ ?_
+      have hterm_cont :
+          Continuous (fun t : ℝ ↦ ∑ k ∈ s, (k : ℝ) * χ.real {k} * t ^ (k - 1)) := by
+        fun_prop
+      have hterm_tendsto : Tendsto
+          (fun t : ℝ ↦ ∑ k ∈ s, (k : ℝ) * χ.real {k} * t ^ (k - 1)) (𝓝[<] 1)
+          (𝓝 (∑ k ∈ s, (k : ℝ) * χ.real {k})) := by
+        simpa using (hterm_cont.continuousAt (x := (1 : ℝ))).tendsto.mono_left nhdsWithin_le_nhds
+      have hbd : ∀ᶠ t : ℝ in 𝓝[<] 1,
+          ∑ k ∈ s, (k : ℝ) * χ.real {k} * t ^ (k - 1) ≤
+            derivWithin (TauCeti.Probability.pgf id χ) (Icc (0 : ℝ) 1) 1 := by
+        filter_upwards [Ico_mem_nhdsLT (zero_lt_one : (0 : ℝ) < 1)] with t ht
+        have ht_abs : |t| < 1 := abs_lt.mpr ⟨by linarith [ht.1], ht.2⟩
+        have hdt : derivWithin (TauCeti.Probability.pgf id χ) (Icc (0 : ℝ) 1) t =
+            deriv (TauCeti.Probability.pgf id χ) t := by
+          have hd : DifferentiableAt ℝ (TauCeti.Probability.pgf id χ) t :=
+            (TauCeti.Probability.analyticOnNhd_pgf χ t
+              ⟨by linarith [ht.1], ht.2⟩).differentiableAt
+          exact hd.hasDerivAt.hasDerivWithinAt.derivWithin
+            (uniqueDiffOn_Icc zero_lt_one t ⟨ht.1, ht.2.le⟩)
+        have hsum_le : ∑ k ∈ s, (k : ℝ) * χ.real {k} * t ^ (k - 1) ≤
+            deriv (TauCeti.Probability.pgf id χ) t := by
+          rw [deriv_pgf_eq_tsum_Ico χ ht_abs]
+          exact (summable_deriv_pgf_Ico χ ht_abs).sum_le_tsum s fun k _ ↦
+            mul_nonneg (mul_nonneg (Nat.cast_nonneg k) measureReal_nonneg) (pow_nonneg ht.1 _)
+        exact hsum_le.trans (hdt ▸ monotoneOn_derivWithin_pgf_Icc χ hG ⟨ht.1, ht.2.le⟩
+          ⟨zero_le_one, le_rfl⟩ ht.2.le)
+      have hreal_le : ∑ k ∈ s, (k : ℝ) * χ.real {k} ≤
+          derivWithin (TauCeti.Probability.pgf id χ) (Icc (0 : ℝ) 1) 1 :=
+        le_of_tendsto hterm_tendsto hbd
+      calc ∑ k ∈ s, (k : ℝ≥0∞) * χ {k} * (ENNReal.ofReal 1) ^ (k - 1)
+          = ∑ k ∈ s, ENNReal.ofReal ((k : ℝ) * χ.real {k}) := by
+            refine Finset.sum_congr rfl fun k _ ↦ ?_
+            simp [ENNReal.ofReal_mul (Nat.cast_nonneg k), Measure.real_def,
+              ENNReal.ofReal_toReal (measure_ne_top χ {k})]
+        _ = ENNReal.ofReal (∑ k ∈ s, (k : ℝ) * χ.real {k}) :=
+            (ENNReal.ofReal_sum_of_nonneg fun k _ ↦
+              mul_nonneg (Nat.cast_nonneg k) measureReal_nonneg).symm
+        _ ≤ ENNReal.ofReal (derivWithin (TauCeti.Probability.pgf id χ) (Icc (0 : ℝ) 1) 1) :=
+            ENNReal.ofReal_le_ofReal hreal_le
+    have hlt_top : pgfDerivENNReal χ 1 < ⊤ := lt_of_le_of_lt hle_one ENNReal.ofReal_lt_top
+    have hint := integrable_natCast_of_pgfDerivENNReal_one_lt_top χ hlt_top
+    have han := TauCeti.Probability.analyticOnNhd_pgf χ
+    have hcont : ContinuousWithinAt (TauCeti.Probability.pgf id χ) (Ioo (-1 : ℝ) 1) 1 :=
+      (continuousOn_pgf_Icc χ 1 (by simp)).mono Ioo_subset_Icc_self
+    have hlim : Tendsto (fun z : ℝ ↦ deriv (TauCeti.Probability.pgf id χ) z) (𝓝[<] 1)
+        (𝓝 (∫ k : ℕ, (k : ℝ) ∂χ)) := by
+      have h1 :=
+        TauCeti.Probability.tendsto_iteratedDeriv_pgf_nhdsLT_one_of_integrable_pow_natCast
+          (ν := χ) (n := 1) (by simpa using hint)
+      simpa [iteratedDeriv_one, Nat.descFactorial_one] using h1
+    have hleft : HasDerivWithinAt (TauCeti.Probability.pgf id χ)
+        (∫ k : ℕ, (k : ℝ) ∂χ) (Iic 1) 1 :=
+      hasDerivWithinAt_Iic_of_tendsto_deriv han.differentiableOn hcont
+        (Ioo_mem_nhdsLT (by norm_num : (-1 : ℝ) < 1)) hlim
+    have hdw : derivWithin (TauCeti.Probability.pgf id χ) (Icc (0 : ℝ) 1) 1 =
+        ∫ k : ℕ, (k : ℝ) ∂χ :=
+      (hleft.mono Icc_subset_Iic_self).derivWithin (uniqueDiffOn_Icc zero_lt_one 1 (by simp))
+    rw [hdw, pgfDerivENNReal_one_eq_lintegral]
+    have hcast : (∫⁻ k : ℕ, (k : ℝ≥0∞) ∂χ) = ∫⁻ k : ℕ, ENNReal.ofReal (k : ℝ) ∂χ := by
+      simp [ENNReal.ofReal_natCast]
+    rw [hcast, ← ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun k ↦ Nat.cast_nonneg k)]
+  · have hd : DifferentiableAt ℝ (TauCeti.Probability.pgf id χ) x :=
+      (TauCeti.Probability.analyticOnNhd_pgf χ x ⟨by linarith [hx.1], hx1⟩).differentiableAt
+    rw [pgfDerivENNReal_eq_ofReal_deriv χ ⟨hx.1, hx1⟩,
+      hd.hasDerivAt.hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc zero_lt_one x hx)]
+
+/-- Unconditional extended-real mean-value Lipschitz bound on any subinterval
+`[a, b] ⊆ [0, 1]`, requiring no differentiability or finite-mean assumption at `1`. -/
+theorem ennreal_abs_pgf_sub_le (χ : Measure ℕ) [IsProbabilityMeasure χ]
+    {a b u v : ℝ} (ha0 : 0 ≤ a) (hb1 : b ≤ 1) (hu : u ∈ Icc a b) (hv : v ∈ Icc a b) :
+    ENNReal.ofReal |TauCeti.Probability.pgf id χ u - TauCeti.Probability.pgf id χ v| ≤
+      pgfDerivENNReal χ b * ENNReal.ofReal |u - v| := by
+  by_cases hG1 : pgfDerivENNReal χ 1 < ⊤
+  · have hG := differentiableOn_pgf_Icc_of_integrable χ
+      (integrable_natCast_of_pgfDerivENNReal_one_lt_top χ hG1)
+    have hb_mem : b ∈ Icc (0 : ℝ) 1 := ⟨ha0.trans (hu.1.trans hu.2), hb1⟩
+    have hbd := abs_pgf_sub_le_of_derivWithin χ hG ha0 hb1 hu hv
+    rw [pgfDerivENNReal_eq_ofReal_derivWithin χ hG hb_mem,
+      ← ENNReal.ofReal_mul (derivWithin_pgf_Icc_nonneg χ hG hb_mem)]
+    exact ENNReal.ofReal_le_ofReal hbd
+  · rcases eq_or_lt_of_le hb1 with rfl | hb_lt
+    · have htop : pgfDerivENNReal χ 1 = ⊤ := top_le_iff.mp (not_lt.mp hG1)
+      rw [htop]
+      by_cases huv : u = v
+      · simp [huv]
+      · have hpos : 0 < ENNReal.ofReal |u - v| :=
+          ENNReal.ofReal_pos.mpr (abs_pos.mpr (sub_ne_zero.mpr huv))
+        rw [ENNReal.top_mul hpos.ne']
+        exact le_top
+    · have hb0 : 0 ≤ b := ha0.trans (hu.1.trans hu.2)
+      rcases eq_or_lt_of_le hb0 with rfl | hb_pos
+      · have hu0 : u = 0 := le_antisymm hu.2 (ha0.trans hu.1)
+        have hv0 : v = 0 := le_antisymm hv.2 (ha0.trans hv.1)
+        simp [hu0, hv0]
+      · let G := TauCeti.Probability.pgf id χ
+        have hGb : DifferentiableOn ℝ G (Icc (0 : ℝ) b) := fun x hx ↦
+          (TauCeti.Probability.analyticOnNhd_pgf χ x
+            ⟨by linarith [hx.1], hx.2.trans_lt hb_lt⟩).differentiableAt.differentiableWithinAt
+        have hconv : ConvexOn ℝ (Icc (0 : ℝ) b) G :=
+          (convexOn_pgf_Icc χ).subset (Icc_subset_Icc_right hb_lt.le) (convex_Icc 0 b)
+        have hmono : MonotoneOn (derivWithin G (Icc (0 : ℝ) b)) (Icc (0 : ℝ) b) :=
+          hconv.monotoneOn_derivWithin hGb
+        have hdw_eq : ∀ x ∈ Icc (0 : ℝ) b, derivWithin G (Icc (0 : ℝ) b) x = deriv G x :=
+          fun x hx ↦
+            (TauCeti.Probability.analyticOnNhd_pgf χ x
+              ⟨by linarith [hx.1], hx.2.trans_lt hb_lt⟩).differentiableAt.hasDerivAt
+                |>.hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc hb_pos x hx)
+        have h0_nn : 0 ≤ deriv G 0 := by
+          rw [TauCeti.Probability.deriv_pgf_zero]
+          exact measureReal_nonneg
+        have hsub : Icc a b ⊆ Icc (0 : ℝ) b := Icc_subset_Icc_left ha0
+        have hderiv : ∀ x ∈ Icc a b, HasDerivWithinAt G (deriv G x) (Icc a b) x := fun x hx ↦
+          (TauCeti.Probability.analyticOnNhd_pgf χ x
+            ⟨by linarith [ha0, hx.1], hx.2.trans_lt hb_lt⟩).differentiableAt.hasDerivAt
+              |>.hasDerivWithinAt
+        have hbound : ∀ x ∈ Icc a b, ‖deriv G x‖ ≤ deriv G b := fun x hx ↦ by
+          have hx_mem := hsub hx
+          have hnn : 0 ≤ deriv G x := by
+            have h0x := hmono (left_mem_Icc.mpr hb_pos.le) hx_mem hx_mem.1
+            rw [hdw_eq 0 (left_mem_Icc.mpr hb_pos.le), hdw_eq x hx_mem] at h0x
+            exact h0_nn.trans h0x
+          have hxb := hmono hx_mem (right_mem_Icc.mpr hb_pos.le) hx.2
+          rw [hdw_eq x hx_mem, hdw_eq b (right_mem_Icc.mpr hb_pos.le)] at hxb
+          rwa [Real.norm_eq_abs, abs_of_nonneg hnn]
+        have hbd : |G u - G v| ≤ deriv G b * |u - v| := by
+          simpa only [Real.norm_eq_abs] using
+            (convex_Icc a b).norm_image_sub_le_of_norm_hasDerivWithin_le hderiv hbound hv hu
+        have hdb_nn : 0 ≤ deriv G b := by
+          have h0b := hmono (left_mem_Icc.mpr hb_pos.le) (right_mem_Icc.mpr hb_pos.le) hb_pos.le
+          rw [hdw_eq 0 (left_mem_Icc.mpr hb_pos.le), hdw_eq b (right_mem_Icc.mpr hb_pos.le)] at h0b
+          exact h0_nn.trans h0b
+        rw [pgfDerivENNReal_eq_ofReal_deriv χ ⟨hb0, hb_lt⟩, ← ENNReal.ofReal_mul hdb_nn]
+        exact ENNReal.ofReal_le_ofReal hbd
+
 end PGFCalculus
 
 /-! ### 2. Box bounds `A_{i,j}`, `B_{i,j}`, maps `f_1, f_2`, and Lipschitz entries `E_{i,j}` -/
@@ -202,13 +399,13 @@ def kappa3A21 (χ : Measure ℕ) (pm1 : ℝ) : ℝ :=
   let G := TauCeti.Probability.pgf id χ
   G (pm1 * (1 - G (1 - (1 - pm1) * G pm1)))
 
-/-- Lower bound $A_{2,2}$ for $\ell_{2,2}$ (`Theorem~\ref{thm:kappa=3}`). -/
+/-- Lower bound $A_{2,2}$ for $\ell_{2,2}$ (Theorem 4.5). -/
 def kappa3A22 (χ : Measure ℕ) (pm1 p1 : ℝ) : ℝ :=
   let G := TauCeti.Probability.pgf id χ
   G (pm1 * (1 - G (1 - G pm1))) + G ((1 - p1) * (1 - G (1 - p1))) -
     G (pm1 * (1 - G (1 - p1) - G (1 - G pm1) + G ((1 - p1) * (1 - G pm1))))
 
-/-- Upper bound $B_{1,1}$ for $1 - w_{1,1}$ (`Theorem~\ref{thm:kappa=3}`). -/
+/-- Upper bound $B_{1,1}$ for $1 - w_{1,1}$ (Theorem 4.5). -/
 def kappa3B11 (χ : Measure ℕ) (pm1 p1 : ℝ) : ℝ :=
   let G := TauCeti.Probability.pgf id χ
   G (1 - (1 - pm1) * G pm1) - G ((1 - pm1) * (1 - G pm1) + pm1) +
@@ -236,7 +433,7 @@ def kappa3f1 (χ : Measure ℕ) (p0 p1 x1 x2 : ℝ) : ℝ :=
 def kappa3f2 (χ : Measure ℕ) (pm1 p0 x1 x2 : ℝ) : ℝ :=
   TauCeti.Probability.pgf id χ (p0 + pm1 - p0 * x2 - pm1 * x1)
 
-/-- Contraction matrix entry $E_{i,j}$ (`\eqref{E_{i,j}_defn}`) for $i, j \in \{1, 2\}$, using
+/-- Contraction matrix entry $E_{i,j}$ (Eq. (4.8)) for $i, j \in \{1, 2\}$, using
 `derivWithin (TauCeti.Probability.pgf id χ) (Icc 0 1)` for $G'$ and returning `0` outside
 $\{1, 2\}^2$. -/
 def kappa3E (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (i j : ℕ) : ℝ :=
@@ -263,17 +460,17 @@ def kappa3E (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (i j : ℕ) : ℝ :=
   else 0
 
 theorem kappa3A11_def (χ : Measure ℕ) (pm1 : ℝ) :
-    kappa3A11 χ pm1 = TauCeti.Probability.pgf id χ pm1 := rfl
+    kappa3A11 χ pm1 = TauCeti.Probability.pgf id χ pm1 := by rfl
 
 theorem kappa3A12_def (χ : Measure ℕ) (pm1 : ℝ) :
-    kappa3A12 χ pm1 = TauCeti.Probability.pgf id χ pm1 := rfl
+    kappa3A12 χ pm1 = TauCeti.Probability.pgf id χ pm1 := by rfl
 
 theorem kappa3A21_def (χ : Measure ℕ) (pm1 : ℝ) :
     kappa3A21 χ pm1 =
       TauCeti.Probability.pgf id χ
         (pm1 * (1 - TauCeti.Probability.pgf id χ
           (1 - (1 - pm1) * TauCeti.Probability.pgf id χ pm1))) :=
-  rfl
+  by exact rfl
 
 theorem kappa3A22_def (χ : Measure ℕ) (pm1 p1 : ℝ) :
     kappa3A22 χ pm1 p1 =
@@ -283,7 +480,7 @@ theorem kappa3A22_def (χ : Measure ℕ) (pm1 p1 : ℝ) :
         TauCeti.Probability.pgf id χ (pm1 * (1 - TauCeti.Probability.pgf id χ (1 - p1) -
           TauCeti.Probability.pgf id χ (1 - TauCeti.Probability.pgf id χ pm1) +
           TauCeti.Probability.pgf id χ ((1 - p1) * (1 - TauCeti.Probability.pgf id χ pm1)))) :=
-  rfl
+  by exact rfl
 
 theorem kappa3B11_def (χ : Measure ℕ) (pm1 p1 : ℝ) :
     kappa3B11 χ pm1 p1 =
@@ -292,7 +489,7 @@ theorem kappa3B11_def (χ : Measure ℕ) (pm1 p1 : ℝ) :
         TauCeti.Probability.pgf id χ ((1 - pm1) * (1 - TauCeti.Probability.pgf id χ pm1) + pm1 -
           p1 * TauCeti.Probability.pgf id χ (1 - TauCeti.Probability.pgf id χ (1 - p1)) +
           p1 * TauCeti.Probability.pgf id χ (pm1 * (1 - TauCeti.Probability.pgf id χ (1 - p1)))) :=
-  rfl
+  by exact rfl
 
 /-- Cancellation of the first two terms in `kappa3B11`. -/
 theorem kappa3B11_eq (χ : Measure ℕ) (pm1 p1 : ℝ) :
@@ -307,19 +504,19 @@ theorem kappa3B11_eq (χ : Measure ℕ) (pm1 p1 : ℝ) :
 theorem kappa3B12_def (χ : Measure ℕ) (p1 : ℝ) :
     kappa3B12 χ p1 =
       TauCeti.Probability.pgf id χ (1 - p1 * TauCeti.Probability.pgf id χ
-        ((1 - p1) * (1 - TauCeti.Probability.pgf id χ (1 - p1)))) := rfl
+        ((1 - p1) * (1 - TauCeti.Probability.pgf id χ (1 - p1)))) := by rfl
 
 theorem kappa3B21_def (χ : Measure ℕ) (p1 : ℝ) :
-    kappa3B21 χ p1 = TauCeti.Probability.pgf id χ (1 - p1) := rfl
+    kappa3B21 χ p1 = TauCeti.Probability.pgf id χ (1 - p1) := by rfl
 
 theorem kappa3B22_def (χ : Measure ℕ) (p1 : ℝ) :
-    kappa3B22 χ p1 = TauCeti.Probability.pgf id χ (1 - p1) := rfl
+    kappa3B22 χ p1 = TauCeti.Probability.pgf id χ (1 - p1) := by rfl
 
 theorem kappa3f1_def (χ : Measure ℕ) (p0 p1 x1 x2 : ℝ) :
-    kappa3f1 χ p0 p1 x1 x2 = TauCeti.Probability.pgf id χ (1 - p1 * x2 - p0 * x1) := rfl
+    kappa3f1 χ p0 p1 x1 x2 = TauCeti.Probability.pgf id χ (1 - p1 * x2 - p0 * x1) := by rfl
 
 theorem kappa3f2_def (χ : Measure ℕ) (pm1 p0 x1 x2 : ℝ) :
-    kappa3f2 χ pm1 p0 x1 x2 = TauCeti.Probability.pgf id χ (p0 + pm1 - p0 * x2 - pm1 * x1) := rfl
+    kappa3f2 χ pm1 p0 x1 x2 = TauCeti.Probability.pgf id χ (p0 + pm1 - p0 * x2 - pm1 * x1) := by rfl
 
 theorem kappa3E_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (i j : ℕ) :
     kappa3E χ pm1 p0 p1 i j =
@@ -343,7 +540,66 @@ theorem kappa3E_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (i j : ℕ) :
           pi1 * df2 * G' (1 - p1 * f2B2 - p0 * f2B1) +
           pi2 * df1 * G' (p0 + pm1 - p0 * f1B2 - pm1 * f1B1) +
           pi2 * df2 * G' (p0 + pm1 - p0 * f2B2 - pm1 * f2B1)|
-      else 0 := rfl
+      else 0 := by rfl
+
+/-- Extended-real contraction matrix entry $E_{i,j} \in [0, \infty]$ (Eq. (4.8))
+for $i, j \in \{1, 2\}$, using `pgfDerivENNReal` to avoid finite-mean assumptions or junk-value
+totalization at `1`. -/
+def kappa3EENNReal (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (i j : ℕ) : ℝ≥0∞ :=
+  if (i = 1 ∨ i = 2) ∧ (j = 1 ∨ j = 2) then
+    let G' := pgfDerivENNReal χ
+    let a1 := if i = 1 then kappa3A11 χ pm1 else kappa3A21 χ pm1
+    let a2 := if i = 1 then kappa3A12 χ pm1 else kappa3A22 χ pm1 p1
+    let b11 := kappa3B11 χ pm1 p1
+    let b12 := kappa3B12 χ p1
+    let b21 := kappa3B21 χ p1
+    let b22 := kappa3B22 χ p1
+    let pi1 := ENNReal.ofReal (if i = 1 then p0 else p1)
+    let pi2 := ENNReal.ofReal (if i = 1 then pm1 else p0)
+    let c1 := ENNReal.ofReal (if j = 1 then p0 else p1)
+    let c2 := ENNReal.ofReal (if j = 1 then pm1 else p0)
+    let g1A := G' (1 - p1 * a2 - p0 * a1)
+    let g2A := G' (p0 + pm1 - p0 * a2 - pm1 * a1)
+    let f1B2 := kappa3f1 χ p0 p1 b21 b22
+    let f1B1 := kappa3f1 χ p0 p1 b11 b12
+    let f2B2 := kappa3f2 χ pm1 p0 b21 b22
+    let f2B1 := kappa3f2 χ pm1 p0 b11 b12
+    let o11 := G' (1 - p1 * f1B2 - p0 * f1B1)
+    let o12 := G' (1 - p1 * f2B2 - p0 * f2B1)
+    let o21 := G' (p0 + pm1 - p0 * f1B2 - pm1 * f1B1)
+    let o22 := G' (p0 + pm1 - p0 * f2B2 - pm1 * f2B1)
+    pi1 * (c1 * g1A) * o11 + pi1 * (c2 * g2A) * o12 +
+      pi2 * (c1 * g1A) * o21 + pi2 * (c2 * g2A) * o22
+  else 0
+
+/-- Definitional unfolding of `kappa3EENNReal`. -/
+theorem kappa3EENNReal_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (i j : ℕ) :
+    kappa3EENNReal χ pm1 p0 p1 i j =
+      if (i = 1 ∨ i = 2) ∧ (j = 1 ∨ j = 2) then
+        let G' := pgfDerivENNReal χ
+        let a1 := if i = 1 then kappa3A11 χ pm1 else kappa3A21 χ pm1
+        let a2 := if i = 1 then kappa3A12 χ pm1 else kappa3A22 χ pm1 p1
+        let b11 := kappa3B11 χ pm1 p1
+        let b12 := kappa3B12 χ p1
+        let b21 := kappa3B21 χ p1
+        let b22 := kappa3B22 χ p1
+        let pi1 := ENNReal.ofReal (if i = 1 then p0 else p1)
+        let pi2 := ENNReal.ofReal (if i = 1 then pm1 else p0)
+        let c1 := ENNReal.ofReal (if j = 1 then p0 else p1)
+        let c2 := ENNReal.ofReal (if j = 1 then pm1 else p0)
+        let g1A := G' (1 - p1 * a2 - p0 * a1)
+        let g2A := G' (p0 + pm1 - p0 * a2 - pm1 * a1)
+        let f1B2 := kappa3f1 χ p0 p1 b21 b22
+        let f1B1 := kappa3f1 χ p0 p1 b11 b12
+        let f2B2 := kappa3f2 χ pm1 p0 b21 b22
+        let f2B1 := kappa3f2 χ pm1 p0 b11 b12
+        let o11 := G' (1 - p1 * f1B2 - p0 * f1B1)
+        let o12 := G' (1 - p1 * f2B2 - p0 * f2B1)
+        let o21 := G' (p0 + pm1 - p0 * f1B2 - pm1 * f1B1)
+        let o22 := G' (p0 + pm1 - p0 * f2B2 - pm1 * f2B1)
+        pi1 * (c1 * g1A) * o11 + pi1 * (c2 * g2A) * o12 +
+          pi2 * (c1 * g1A) * o21 + pi2 * (c2 * g2A) * o22
+      else 0 := by rfl
 
 end Kappa3Definitions
 
@@ -366,51 +622,51 @@ private def allChildExistsPosOne : Set GameTree :=
 private lemma measurableSet_allChildNegOne : MeasurableSet allChildNegOne := by
   have heq : allChildNegOne =
       {r : GameTree | ∀ k < r.1 [], (r.2 [k], shiftSubtree [k] r) ∈ ({-1} : Set ℤ) ×ˢ Set.univ} :=
-    rfl
+    by exact rfl
   exact heq ▸ measurableSet_forall_child ((measurableSet_singleton (-1)).prod MeasurableSet.univ)
 
 private lemma rootWeightInvariant_allChildNegOne : RootWeightInvariant allChildNegOne := by
   have heq : allChildNegOne =
       {r : GameTree | ∀ k < r.1 [], (r.2 [k], shiftSubtree [k] r) ∈ ({-1} : Set ℤ) ×ˢ Set.univ} :=
-    rfl
+    by exact rfl
   exact heq ▸ rootWeightInvariant_forall_child
 
 private lemma measurableSet_existsChildPosOne : MeasurableSet existsChildPosOne := by
   have heq : existsChildPosOne =
       {s : GameTree | ∃ v < s.1 [], (s.2 [v], shiftSubtree [v] s) ∈ ({1} : Set ℤ) ×ˢ Set.univ} :=
-    rfl
+    by exact rfl
   exact heq ▸ measurableSet_exists_child ((measurableSet_singleton 1).prod MeasurableSet.univ)
 
 private lemma rootWeightInvariant_existsChildPosOne : RootWeightInvariant existsChildPosOne := by
   have heq : existsChildPosOne =
       {s : GameTree | ∃ v < s.1 [], (s.2 [v], shiftSubtree [v] s) ∈ ({1} : Set ℤ) ×ˢ Set.univ} :=
-    rfl
+    by exact rfl
   exact heq ▸ rootWeightInvariant_exists_child
 
 private lemma measurableSet_existsChildAllNegOne : MeasurableSet existsChildAllNegOne := by
   have heq : existsChildAllNegOne =
       {s : GameTree | ∃ v < s.1 [],
-        (s.2 [v], shiftSubtree [v] s) ∈ Set.univ ×ˢ allChildNegOne} := rfl
+        (s.2 [v], shiftSubtree [v] s) ∈ Set.univ ×ˢ allChildNegOne} := by rfl
   exact heq ▸ measurableSet_exists_child (MeasurableSet.univ.prod measurableSet_allChildNegOne)
 
 private lemma rootWeightInvariant_existsChildAllNegOne :
     RootWeightInvariant existsChildAllNegOne := by
   have heq : existsChildAllNegOne =
       {s : GameTree | ∃ v < s.1 [],
-        (s.2 [v], shiftSubtree [v] s) ∈ Set.univ ×ˢ allChildNegOne} := rfl
+        (s.2 [v], shiftSubtree [v] s) ∈ Set.univ ×ˢ allChildNegOne} := by rfl
   exact heq ▸ rootWeightInvariant_exists_child
 
 private lemma measurableSet_allChildExistsPosOne : MeasurableSet allChildExistsPosOne := by
   have heq : allChildExistsPosOne =
       {s : GameTree | ∀ v < s.1 [],
-        (s.2 [v], shiftSubtree [v] s) ∈ Set.univ ×ˢ existsChildPosOne} := rfl
+        (s.2 [v], shiftSubtree [v] s) ∈ Set.univ ×ˢ existsChildPosOne} := by rfl
   exact heq ▸ measurableSet_forall_child (MeasurableSet.univ.prod measurableSet_existsChildPosOne)
 
 private lemma rootWeightInvariant_allChildExistsPosOne :
     RootWeightInvariant allChildExistsPosOne := by
   have heq : allChildExistsPosOne =
       {s : GameTree | ∀ v < s.1 [],
-        (s.2 [v], shiftSubtree [v] s) ∈ Set.univ ×ˢ existsChildPosOne} := rfl
+        (s.2 [v], shiftSubtree [v] s) ∈ Set.univ ×ˢ existsChildPosOne} := by rfl
   exact heq ▸ rootWeightInvariant_forall_child
 
 section WithParams
@@ -598,12 +854,12 @@ private lemma kappa3A22_eq_prob_and_le :
     shiftSubtree [u] t ∈ existsChildPosOne}
   have hmE₁ : MeasurableSet E₁ := by
     have hE : E₁ = {t | ∀ u < t.1 [],
-        (t.2 [u], shiftSubtree [u] t) ∈ ({-1} : Set ℤ) ×ˢ existsChildAllNegOne} := rfl
+        (t.2 [u], shiftSubtree [u] t) ∈ ({-1} : Set ℤ) ×ˢ existsChildAllNegOne} := by rfl
     exact hE ▸ measurableSet_forall_child
       ((measurableSet_singleton (-1)).prod measurableSet_existsChildAllNegOne)
   have hmE₂ : MeasurableSet E₂ := by
     have hE : E₂ = {t | ∀ u < t.1 [],
-        (t.2 [u], shiftSubtree [u] t) ∈ ({-1, 0} : Set ℤ) ×ˢ existsChildPosOne} := rfl
+        (t.2 [u], shiftSubtree [u] t) ∈ ({-1, 0} : Set ℤ) ×ˢ existsChildPosOne} := by rfl
     exact hE ▸ measurableSet_forall_child
       (((measurableSet_singleton (-1)).union (measurableSet_singleton 0)).prod
         measurableSet_existsChildPosOne)
@@ -692,6 +948,9 @@ private lemma kappa3A22_eq_prob_and_le :
         ⟨ProbabilityTheory.nil_mem_ulamHarrisAliveSet t.1, hu⟩
     rcases ht with ht1 | ht2
     · obtain ⟨hu_w, v, hv, _, hv_neg⟩ := ht1 u hu
+      simp only [shiftSubtree_apply_fst, ProbabilityTheory.ulamHarrisShift_apply] at hv
+      simp only [allChildNegOne, shiftSubtree_apply_fst, shiftSubtree_apply_snd,
+        ProbabilityTheory.ulamHarrisShift_apply, Set.mem_ofPred_eq] at hv_neg
       have hwu : t.2 [u] = -1 := Set.mem_singleton_iff.mp hu_w
       rw [hwu, capStep_neg_one]
       rw [mem_winFinSet_succ_iff (by omega) (by omega) (by omega) (by omega)]
@@ -721,6 +980,8 @@ private lemma kappa3A22_eq_prob_and_le :
         rw [hwt, capStep_one, lossFinSet_of_loss_boundary t 3 1 (by omega) (Or.inr le_rfl)]
         exact huv_al
     · obtain ⟨hu_w, v, hv, hv1, _⟩ := ht2 u hu
+      simp only [shiftSubtree_apply_fst, shiftSubtree_apply_snd,
+        ProbabilityTheory.ulamHarrisShift_apply] at hv hv1
       have hcap_bd : capStep 2 (t.2 [u]) = 1 ∨ capStep 2 (t.2 [u]) = 2 := by
         rcases hu_w with h1 | h0
         · rw [Set.mem_singleton_iff.mp h1, capStep_neg_one]; exact Or.inl rfl
@@ -737,7 +998,8 @@ private lemma kappa3A22_eq_prob_and_le :
   have hle_fin : P.real (E₁ ∪ E₂) ≤ P.real {t : GameTree | [] ∈ lossFinSet t 3 3 2 2} :=
     (ENNReal.toReal_le_toReal (measure_ne_top _ _) (measure_ne_top _ _)).mpr
       (measure_mono_ae hae_sub)
-  exact hle_fin.trans (lossFinProb_le_lossProb χ hpm1 hp0 hp1 hsum 3 3 2 2)
+  exact hle_fin.trans
+    (lossFinProb_def χ pm1 p0 p1 3 3 2 2 ▸ lossFinProb_le_lossProb χ hpm1 hp0 hp1 hsum 3 3 2 2)
 
 private lemma kappa3B11_eq_prob_and_ge :
     kappa3B11 χ pm1 p1 =
@@ -835,7 +1097,10 @@ private lemma kappa3B11_eq_prob_and_ge :
       · exact Or.inl h
       · exact Or.inr (Set.mem_singleton_iff.mp h)
     by_cases hneg1 : shiftSubtree [u] t ∈ allChildNegOne
-    · have hw2 : [] ∈ winFinSet t 3 2 1 1 := by
+    · have hneg1' := hneg1
+      simp only [allChildNegOne, shiftSubtree_apply_fst, shiftSubtree_apply_snd,
+        ProbabilityTheory.ulamHarrisShift_apply, Set.mem_ofPred_eq] at hneg1'
+      have hw2 : [] ∈ winFinSet t 3 2 1 1 := by
         rw [mem_winFinSet_succ_iff (le_refl 1) (by omega) (le_refl 1) (by omega)]
         refine ⟨ProbabilityTheory.nil_mem_ulamHarrisAliveSet t.1, u, hu, ?_⟩
         have hcap : capStep 1 (t.2 [u]) = 1 ∨ capStep 1 (t.2 [u]) = 2 := by
@@ -844,7 +1109,7 @@ private lemma kappa3B11_eq_prob_and_ge :
         have hcap_lt : capStep 1 (t.2 [u]) < 3 := by rcases hcap with h | h <;> omega
         rw [List.nil_append, mem_lossFinSet_succ_iff (le_refl 1) (by omega) hcap_ge hcap_lt]
         refine ⟨hu_al, fun v hv ↦ ?_⟩
-        have hwv : t.2 ([u] ++ [v]) = -1 := Set.mem_singleton_iff.mp (hneg1 v hv).1
+        have hwv : t.2 ([u] ++ [v]) = -1 := Set.mem_singleton_iff.mp (hneg1' v hv).1
         rw [hwv, capStep_neg_one, winFinSet_of_win_boundary t 3 0 (Or.inr rfl)]
         exact ProbabilityTheory.mem_ulamHarrisAliveSet_snoc_iff.mpr ⟨hu_al, hv⟩
       exact winFinSet_mono_horizon t 3 (by decide : 2 ≤ 3) 1 1 hw2
@@ -855,6 +1120,9 @@ private lemma kappa3B11_eq_prob_and_ge :
       have hexPos : shiftSubtree [u] t ∈ allChildExistsPosOne := by
         by_contra hnex
         exact hnu (Or.inr (Or.inr ⟨hwu1, hneg1, hnex⟩))
+      simp only [allChildExistsPosOne, existsChildPosOne, shiftSubtree_apply_fst,
+        shiftSubtree_apply_snd, ProbabilityTheory.ulamHarrisShift_apply,
+        Set.mem_ofPred_eq] at hexPos
       change [] ∈ winFinSet t 3 3 1 1
       rw [mem_winFinSet_succ_iff (le_refl 1) (by omega) (le_refl 1) (by omega)]
       refine ⟨ProbabilityTheory.nil_mem_ulamHarrisAliveSet t.1, u, hu, ?_⟩
@@ -886,8 +1154,8 @@ private lemma kappa3B11_eq_prob_and_ge :
   have hle1 : 1 - winProb χ pm1 p0 p1 3 1 1 ≤ 1 - winFinProb χ pm1 p0 p1 3 3 1 1 :=
     sub_le_sub_left (winFinProb_le_winProb χ hpm1 hp0 hp1 hsum 3 3 1 1) 1
   have hle2 : 1 - winFinProb χ pm1 p0 p1 3 3 1 1 =
-      P.real {t : GameTree | [] ∈ winFinSet t 3 3 1 1}ᶜ :=
-    (probReal_compl_eq_one_sub hm_win).symm
+      P.real {t : GameTree | [] ∈ winFinSet t 3 3 1 1}ᶜ := by
+    rw [winFinProb_def]; exact (probReal_compl_eq_one_sub hm_win).symm
   have hle3 : P.real {t : GameTree | [] ∈ winFinSet t 3 3 1 1}ᶜ ≤ P.real S_not34 :=
     (ENNReal.toReal_le_toReal (measure_ne_top _ _) (measure_ne_top _ _)).mpr
       (measure_mono_ae hae_sub)

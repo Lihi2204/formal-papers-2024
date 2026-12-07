@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Emelyanov, "On collectively L-weakly
-   compact sets of operators", arXiv:2407.10455, https://arxiv.org/abs/2407.10455v1. Original
+   compact sets of operators", arXiv:2407.10455, https://arxiv.org/abs/2407.10455v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Normed.Operator.BanachSteinhaus
 # Duality, Almost Limited Sets, and Operator Domination
 
 Formalization of the duality, almost-limitedness, and domination results from
-`arXiv:2407.10455v1` (Eduard Emelyanov, *On collectively L-weakly compact sets of operators*):
+`arXiv:2407.10455v2` (Eduard Emelyanov, *On collectively L-weakly compact sets of operators*):
 
 - `Theorem \ref{CLW-MW-duality}`: duality between collectively L-weakly compact and collectively
   M-weakly compact sets of operators (`isCollectivelyLwc_iff_dualOpCodom_isCollectivelyMwc`,

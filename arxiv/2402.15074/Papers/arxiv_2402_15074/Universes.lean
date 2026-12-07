@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuta Takahashi, "Interpretation of
-   Inaccessible Sets in Martin-Löf Type Theory with One Mahlo Universe", arXiv:2402.15074 (v1),
-   https://arxiv.org/abs/2402.15074v1, DOI: https://doi.org/10.46298/lmcs-21(4:16)2025. Original
+   Inaccessible Sets in Martin-Löf Type Theory with One Mahlo Universe", arXiv:2402.15074 (v5),
+   https://arxiv.org/abs/2402.15074v5, DOI: https://doi.org/10.46298/lmcs-21(4:16)2025. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Logic.Equiv.Defs
 This module formalizes the type-theoretic universe infrastructure and higher-order universe
 operator constructions of Section 2 of Yuta Takahashi,
 *Interpretation of Inaccessible Sets in Martin-Löf Type Theory with One Mahlo Universe*
-(`arXiv:2402.15074v1`):
+(`arXiv:2402.15074v5`):
 
 1. **Tarski universes and Setzer's Mahlo universe**:
    - `TarskiUniverse`: a universe-polymorphic intensional Tarski-style universe `(U, El)` closed

@@ -16,7 +16,7 @@ public import Papers.arxiv_2411_11062.LocalToGlobal
 # Finite-State Discrete Irreducibility and Two-State Counterexample
 
 Formalization of Section 5.4 of Stachurski, Yang, and Yang
-(`arXiv:2411.11062`):
+(`arXiv:2411.11062v3`):
 - Equivalence between strong irreducibility on $b\mathsf{X}$ and discrete irreducibility
   (mutual accessibility of all pairs of states) on finite state spaces.
 - Explicit two-state, two-action discounted MDP counterexample (`\mathsf{X} = \{1, 2\}`,
@@ -45,8 +45,8 @@ Formalization of Section 5.4 of Stachurski, Yang, and Yang
 
 ## Source correspondence
 
-Corresponds to `opt.tex` (`arXiv:2411.11062`), Section 5.4:
-- Lemma 5.5: `isStronglyIrreducible_iff_isDiscretelyIrreducible`,
+Corresponds to `opt.tex` (`arXiv:2411.11062v3`), Section 5.4:
+- Lemma 5.9: `isStronglyIrreducible_iff_isDiscretelyIrreducible`,
   `StandardMDP.isStronglyIrreducible_kernelPolicy_iff_isDiscretelyIrreducible`.
 - Two-state MDP example: `twoStateMDP`, `twoStatePolicySigma`,
   `twoStatePolicyPi`, `twoState_feasiblePolicy_eq`, `kernelPolicy_twoStatePolicySigma`,
@@ -150,6 +150,7 @@ theorem isStronglyIrreducible_iff_isDiscretelyIrreducible {X : Type*} [Finite X]
       obtain ⟨x_bar, hx_bar⟩ := hex_x
       obtain ⟨m, hm⟩ :=
         isAccessible_iff.mp ((isDiscretelyIrreducible_def Q).mp hDisc x_bar y_bar).1
+      have : IsMarkovKernel (Q ^ m) := isMarkovKernel_pow Q m
       have hm_real : 0 < ((Q ^ m) x_bar).real {y_bar} :=
         ENNReal.toReal_pos hm.ne' (measure_ne_top _ _)
       let c : ℝ := f y_bar * ((Q ^ m) x_bar).real {y_bar}

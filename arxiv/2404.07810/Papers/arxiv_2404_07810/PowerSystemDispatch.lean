@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yingrui Zhuang, Lin Cheng, Ning Qi, Mads R.
    Almassalkhi, Feng Liu, "Problem-Driven Scenario Reduction Framework for Power System
-   Stochastic Operation", arXiv:2404.07810 (v1), https://arxiv.org/abs/2404.07810v1, DOI:
+   Stochastic Operation", arXiv:2404.07810 (v3), https://arxiv.org/abs/2404.07810v3, DOI:
    https://doi.org/10.1109/TPWRS.2024.3523220. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Normed.Field.Basic
 Formalizes Section 3, Appendix B, intended-domain non-vacuity witnesses, and the Appendix A
 strict-inequality boundary counterexample of Zhuang, Cheng, Qi, Almassalkhi, and Liu,
 *Problem-Driven Scenario Reduction Framework for Power System Stochastic Operation*
-(`arXiv:2404.07810v1`):
+(`arXiv:2404.07810v3`):
 
 1. **Two-stage stochastic economic dispatch for active distribution networks (Section 3)**:
    day-ahead transmission trading and energy storage capacity procurement (`AdnFirstStage`),
@@ -59,31 +59,35 @@ strict-inequality boundary counterexample of Zhuang, Cheng, Qi, Almassalkhi, and
 
 ## Source correspondence
 
-Corresponds to `PDSR.tex` (`arXiv:2404.07810v1`, Section III,
+Corresponds to `PDSR.tex` (`arXiv:2404.07810v3`, Section III,
 Appendix A, and Appendix B):
-- `\label{obj}`, `\label{obj in pun}`:
+- Eqs. (17a)–(17d):
   `adnScenarioDayAheadCost`, `adnScenarioBalancingCost`, `adnScenarioPenaltyCost`,
   `adnScenarioTotalCost`, `adnExpectedCost_eq_sum_scenarioObj`,
   `adnScenarioBalancingCost_nonneg`, `adnScenarioPenaltyCost_nonneg`.
-- `\label{pf}`, `\label{overall prob}`:
+- Eqs. (18a)–(23):
   `AdnFirstStage`, `AdnSecondStage`, `IsAdnFirstStageFeasible`, `IsAdnSecondStageFeasible`,
   `adn_charge_discharge_complementarity`, `adn_up_down_regulation_complementarity`,
   `adn_soc_telescoping`, `adn_network_active_power_sum`.
-- `\label{UC}`, `\label{DCpf}`–`\label{state}`:
+- Appendix B (Eqs. (25a)–(26q)):
   `UcFirstStage`, `UcSecondStage`, `IsUcFirstStageFeasible`, `IsUcSecondStageFeasible`,
   `ucDayAheadCost`, `ucScenarioBalancingCost`, `ucScenarioPenaltyCost`,
   `uc_startup_cost_nonneg`, `uc_zero_output_when_off`, `uc_regulation_complementarity`,
   `uc_dc_flow_skew_symm`.
-- `\label{appendix}` (C4 strict-inequality boundary): `c4_strict_zero_objective_counterexample`.
+- Appendix A (Proposition 1, Property C4 strict-inequality boundary):
+  `c4_strict_zero_objective_counterexample`.
 
 ## Formalization Notes
 
-In Appendix A, the strict envelope inequality `d(ζₖ, ξᵢ) < λ(ζₖ) + λ(ξᵢ)`
-with `λ(ξᵢ) = 2 sup_{z ∈ Z} |F(z, ξᵢ)|` fails when `F(z, ξ) ≡ 0`, as demonstrated by
-`c4_strict_zero_objective_counterexample` (see `README.md#formalization-notes`).
+1. In Appendix A, the strict envelope inequality `d(ζₖ, ξᵢ) < λ(ζₖ) + λ(ξᵢ)`
+   with `λ(ξᵢ) = 2 sup_{z ∈ Z} |F(z, ξᵢ)|` fails when `F(z, ξ) ≡ 0`, as demonstrated by
+   `c4_strict_zero_objective_counterexample`.
+2. In Appendix B (`IsUcFirstStageFeasible`), `uInit` specifies the `t = 0` prior commitment and
+   minimum up/down time constraints are enforced on interior windows `t + tOn g < T` and
+   `t + tOff g < T` (see `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 open Optimization
 
@@ -145,7 +149,7 @@ def IsAdnFirstStageFeasible {V : Type*} {T : ℕ} (pTradeMax : ℝ) (eCapMax : V
     (∀ j : V, 0 ≤ x₁.eCap j ∧ x₁.eCap j ≤ eCapMax j)
 
 /-- Operational feasibility predicate for intraday second-stage decisions `x₂` given day-ahead
-decisions `x₁`, encoding Equations (19a)–(23b): LinDistFlow power flow along directed lines
+decisions `x₁`, encoding Equations (18a)–(22b): LinDistFlow power flow along directed lines
 `adj i j` with line resistance `r i j` and reactance `x i j`, RES curtailment and load shedding
 bounds, energy storage SoC dynamics and complementarity, transmission trading limits, and nodal
 power balance. -/
@@ -183,25 +187,25 @@ def IsAdnSecondStageFeasible {V : Type*} [Fintype V] {T : ℕ} (dt : ℝ)
   (∀ j : V, ∀ t : Fin T, x₂.qInj j t = qLoad j t - x₂.qShed j t)
 
 /-- Scenario-specific day-ahead cost
-`∑ t, π^T_{s,t} P^T_t Δt + ∑ j, π^E_j E_j` (Equation 18b). -/
+`∑ t, π^T_{s,t} P^T_t Δt + ∑ j, π^E_j E_j` (Equation 17b). -/
 def adnScenarioDayAheadCost {V : Type*} [Fintype V] {T : ℕ} (dt : ℝ)
     (piTrade : Fin T → ℝ) (piES : V → ℝ) (x₁ : AdnFirstStage V T) : ℝ :=
   ∑ t : Fin T, piTrade t * x₁.pTrade t * dt + ∑ j : V, piES j * x₁.eCap j
 
 /-- Scenario-specific intraday balancing market cost
-`∑ t, Δt * (π^{T+}_{s,t} P^{T+}_{s,t} + π^{T-}_{s,t} P^{T-}_{s,t})` (Equation 18c). -/
+`∑ t, Δt * (π^{T+}_{s,t} P^{T+}_{s,t} + π^{T-}_{s,t} P^{T-}_{s,t})` (Equation 17c). -/
 def adnScenarioBalancingCost {V : Type*} {T : ℕ} (dt : ℝ)
     (piTradeUp piTradeDown : Fin T → ℝ) (x₂ : AdnSecondStage V T) : ℝ :=
   ∑ t : Fin T, dt * (piTradeUp t * x₂.pUp t + piTradeDown t * x₂.pDown t)
 
 /-- Scenario-specific intraday penalty cost for RES curtailment and load shedding
-`∑ t, Δt * (∑ j, π^{R,c} P^{R,c}_{j,s,t} + ∑ j, π^{L,s} P^{L,s}_{j,s,t})` (Equation 18d). -/
+`∑ t, Δt * (∑ j, π^{R,c} P^{R,c}_{j,s,t} + ∑ j, π^{L,s} P^{L,s}_{j,s,t})` (Equation 17d). -/
 def adnScenarioPenaltyCost {V : Type*} [Fintype V] {T : ℕ} (dt piCurt piShed : ℝ)
     (x₂ : AdnSecondStage V T) : ℝ :=
   ∑ t : Fin T, dt * (∑ j : V, piCurt * x₂.pCurt j t + ∑ j : V, piShed * x₂.pShed j t)
 
 /-- Total scenario-specific operation cost `C^{DA}_s + C^{IN,im}_s + C^{IN,p}_s`
-(Equation 18a). -/
+(Equation 17a). -/
 def adnScenarioTotalCost {V : Type*} [Fintype V] {T : ℕ} (dt : ℝ)
     (piTrade piTradeUp piTradeDown : Fin T → ℝ) (piES : V → ℝ) (piCurt piShed : ℝ)
     (x₁ : AdnFirstStage V T) (x₂ : AdnSecondStage V T) : ℝ :=
@@ -247,7 +251,7 @@ theorem adnScenarioPenaltyCost_nonneg {V : Type*} [Fintype V] {T : ℕ} {dt piCu
       (Finset.sum_nonneg fun j _ ↦ mul_nonneg hShedP (hShed j t)))
 
 /-- Simultaneous charging and discharging is excluded by the binary state `dES j t ∈ {0, 1}`
-(Equations 21c–21d): `pCh j t * pDis j t = 0`. -/
+(Equations 20c–20d): `pCh j t * pDis j t = 0`. -/
 theorem adn_charge_discharge_complementarity {d pCh pDis pMax : ℝ}
     (hd : IsBinary d) (hCh : 0 ≤ pCh ∧ pCh ≤ (1 - d) * pMax)
     (hDis : 0 ≤ pDis ∧ pDis ≤ d * pMax) :
@@ -259,7 +263,7 @@ theorem adn_charge_discharge_complementarity {d pCh pDis pMax : ℝ}
     simp [hCh0]
 
 /-- Simultaneous intraday up-regulation and down-regulation is excluded by the binary state
-`dTrade t ∈ {0, 1}` (Equations 22a–22b): `pUp t * pDown t = 0`. -/
+`dTrade t ∈ {0, 1}` (Equations 21a–21b): `pUp t * pDown t = 0`. -/
 theorem adn_up_down_regulation_complementarity {d pUp pDown pMax : ℝ}
     (hd : IsBinary d) (hUp : 0 ≤ pUp ∧ pUp ≤ (1 - d) * pMax)
     (hDown : 0 ≤ pDown ∧ pDown ≤ d * pMax) :
@@ -278,7 +282,7 @@ private lemma sum_fin_succ_sub {T : ℕ} (s : Fin (T + 1) → ℝ) :
     rw [hLast, Fin.castSucc_zero]
     ring
 
-/-- Telescoping state-of-charge periodicity (Equations 21a–21b): if
+/-- Telescoping state-of-charge periodicity (Equations 20a–20b): if
 `soc (t + 1) = soc t + dt * netPower t / eCap` for all `t : Fin T` and
 `∑ t : Fin T, netPower t * dt = 0`, then `soc (Fin.last T) = soc 0`. -/
 theorem adn_soc_telescoping {T : ℕ} (dt eCap : ℝ) (netPower : Fin T → ℝ)
@@ -299,7 +303,7 @@ theorem adn_soc_telescoping {T : ℕ} (dt eCap : ℝ) (netPower : Fin T → ℝ)
       _ = 0 := by rw [hZero, zero_div]
   linarith
 
-/-- Network-wide active power balance (Equation 19b): summing nodal active injections over all
+/-- Network-wide active power balance (Equation 18b): summing nodal active injections over all
 buses `j : V` cancels internal directed line flows `pFlow i j t`, giving `∑ j, pInj j t = 0`. -/
 theorem adn_network_active_power_sum {V : Type*} [Fintype V] (pFlow : V → V → ℝ)
     (pInj : V → ℝ) (hBal : ∀ j : V, pInj j = ∑ i : V, pFlow i j - ∑ l : V, pFlow j l) :
@@ -346,7 +350,7 @@ structure UcSecondStage (V G R L : Type*) (T : ℕ) where
   /-- Line active power flow `P_{ij,s,t}`. -/
   pFlow : V → V → Fin T → ℝ
 
-/-- First-stage feasibility predicate for unit commitment (Equations 25e, 25h, 25k–25n, 25r):
+/-- First-stage feasibility predicate for unit commitment (Equations 26e, 26h, 26k–26n, 26q):
 binary commitment `u_{g,t} ∈ {0, 1}`, generation limits `u_{g,t} P̲_g ≤ P_{g,t} ≤ u_{g,t} P̄_g`,
 day-ahead ramp limits `RD_g ≤ P_{g,t+1} - P_{g,t} ≤ RU_g`, start-up/shut-down cost bounds, and
 minimum up/down time constraints over the scheduling horizon. -/
@@ -374,7 +378,7 @@ def IsUcFirstStageFeasible {G : Type*} {T : ℕ} (pMin pMax rd ru cOn cOff : G �
       ∑ k : Fin (tOff g), (1 - x₁.uBin g ⟨t.val + 1 + k.val, by omega⟩))
 
 /-- Second-stage feasibility predicate for unit commitment with DC power flow
-(Equations 25a–25j, 25o–25r), including nodal DC active power balance (25b) at every bus `b : V`
+(Equations 26a–26j, 26o–26q), including nodal DC active power balance (26b) at every bus `b : V`
 and period `t : Fin T`. -/
 def IsUcSecondStageFeasible {V G R L : Type*} [Fintype V] [Fintype G] [Fintype R] [Fintype L]
     [DecidableEq V] {T : ℕ}
@@ -404,23 +408,23 @@ def IsUcSecondStageFeasible {V G R L : Type*} [Fintype V] [Fintype G] [Fintype R
   (∀ l : L, ∀ t : Fin T, 0 ≤ x₂.pShed l t ∧ x₂.pShed l t ≤ pLoad l t) ∧
   (∀ g : G, ∀ t : Fin T, IsBinary (x₂.dReg g t))
 
-/-- Day-ahead generation, no-load, and start-up/shut-down cost `C^{DA,g}` (Equation 24b). -/
+/-- Day-ahead generation, no-load, and start-up/shut-down cost `C^{DA,g}` (Equation 25b). -/
 def ucDayAheadCost {G : Type*} [Fintype G] {T : ℕ} (cPG cNL : G → ℝ)
     (x₁ : UcFirstStage G T) : ℝ :=
   ∑ t : Fin T, ∑ g : G, (cPG g * x₁.pGen g t + cNL g * x₁.uBin g t + x₁.cStart g t)
 
-/-- Scenario-specific intraday generator regulation cost `C^{IN,g}_s` (Equation 24c). -/
+/-- Scenario-specific intraday generator regulation cost `C^{IN,g}_s` (Equation 25c). -/
 def ucScenarioBalancingCost {V G R L : Type*} [Fintype G] {T : ℕ} (cUp cDown : G → ℝ)
     (x₂ : UcSecondStage V G R L T) : ℝ :=
   ∑ t : Fin T, ∑ g : G, (cUp g * x₂.pUp g t + cDown g * x₂.pDown g t)
 
 /-- Scenario-specific intraday RES curtailment and load shedding penalty cost `C^{IN,p}_s`
-(Equation 24d). -/
+(Equation 25d). -/
 def ucScenarioPenaltyCost {V G R L : Type*} [Fintype R] [Fintype L] {T : ℕ}
     (dt cCurt cShed : ℝ) (x₂ : UcSecondStage V G R L T) : ℝ :=
   ∑ t : Fin T, dt * (∑ r : R, cCurt * x₂.pCurt r t + ∑ l : L, cShed * x₂.pShed l t)
 
-/-- Nonnegativity of start-up/shut-down cost `C^{SC}_{g,t}` from Equation (25k) when
+/-- Nonnegativity of start-up/shut-down cost `C^{SC}_{g,t}` from Equation (26l) when
 `0 ≤ cOn` and `0 ≤ cOff`. -/
 theorem uc_startup_cost_nonneg {v cOn cOff cStart : ℝ}
     (hcOn : 0 ≤ cOn) (hcOff : 0 ≤ cOff)
@@ -433,7 +437,7 @@ theorem uc_startup_cost_nonneg {v cOn cOff cStart : ℝ}
 
 /-- When generator `g` is off (`u_{g,t} = 0`), its scheduled generation `P_{g,t}`, up/down
 regulations `P^+_{g,s,t}, P^-_{g,s,t}`, and intraday output `P_{g,s,t}` all vanish
-(Equations 25d, 25f, 25h). -/
+(Equations 26d, 26f, 26h, 26i). -/
 theorem uc_zero_output_when_off {pGen pUp pDown pGenScen pMin pMax : ℝ}
     (hu : (0 : ℝ) * pMin ≤ pGen ∧ pGen ≤ (0 : ℝ) * pMax)
     (hUp : 0 ≤ pUp ∧ pUp ≤ pMax * 0)
@@ -449,7 +453,7 @@ theorem uc_zero_output_when_off {pGen pUp pDown pGenScen pMin pMax : ℝ}
   ring
 
 /-- Generator up/down regulation complementarity `P^+_{g,s,t} * P^-_{g,s,t} = 0` from
-`D_{g,s,t} ∈ {0, 1}` (Equation 25g). -/
+`D_{g,s,t} ∈ {0, 1}` (Equation 26g). -/
 theorem uc_regulation_complementarity {d pUp pDown pMax : ℝ}
     (hd : IsBinary d) (hUp : 0 ≤ pUp ∧ pUp ≤ pMax * d)
     (hDown : 0 ≤ pDown ∧ pDown ≤ pMax * (1 - d)) :
@@ -461,7 +465,7 @@ theorem uc_regulation_complementarity {d pUp pDown pMax : ℝ}
     simp [hDown0]
 
 /-- Skew-symmetry of DC power flows `P_{ji,s,t} = -P_{ij,s,t}` when `B_{ji} = B_{ij}`
-(Equation 25a). -/
+(Equation 26a). -/
 theorem uc_dc_flow_skew_symm {b ij ji ti tj : ℝ}
     (hij : ij = b * (ti - tj)) (hji : ji = b * (tj - ti)) :
     ji = -ij := by

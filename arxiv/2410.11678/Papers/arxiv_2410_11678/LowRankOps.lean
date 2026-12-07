@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Erica Bertolini, Hyungrok Kim, "Strings as
-   Hyper-Fractons", arXiv:2410.11678 (v1), https://arxiv.org/abs/2410.11678, DOI:
+   Hyper-Fractons", arXiv:2410.11678 (v3), https://arxiv.org/abs/2410.11678, DOI:
    https://doi.org/10.1007/JHEP10(2025)058. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,14 +16,14 @@ public import Papers.arxiv_2410_11678.SubrepKernels
 # Low-Rank Differential Operators and the $(2,1)$ Hook Subrepresentation
 
 This module formalizes the ten $\mathrm{SO}(d)$-irreducible low-rank Gauss-law differential
-operators of Section 4.3 (`Table 2` / `\label{table:low_rank}`) and the $(2,1)$ hook
+operators of Section 4.3 (`Table 2`) and the $(2,1)$ hook
 subrepresentation of Erica Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"*
-(`arXiv:2410.11678v1`), proved under standard Lean axioms:
+(`arXiv:2410.11678v3`), proved under standard Lean axioms:
 
-* `Papers.arxiv_2410_11678.lowRankOp_scalarGrad`, `lowRankOp_scalarLaplacian`,
-  `lowRankOp_scalarTracelessHessian`, `lowRankOp_vectorDiv`, `lowRankOp_vectorCurl`,
-  `lowRankOp_vectorTracelessSym`, `lowRankOp_vectorLaplacian`, `lowRankOp_vectorTracelessDiv`,
-  `lowRankOp_vectorTracelessSym2`, and `lowRankOp_vectorHook`: all ten $\mathrm{SO}(d)$-irreducible
+* `Papers.arxiv_2410_11678.lowRankOpScalarGrad`, `lowRankOpScalarLaplacian`,
+  `lowRankOpScalarTracelessHessian`, `lowRankOpVectorDiv`, `lowRankOpVectorCurl`,
+  `lowRankOpVectorTracelessSym`, `lowRankOpVectorLaplacian`, `lowRankOpVectorTracelessDiv`,
+  `lowRankOpVectorTracelessSym2`, and `lowRankOpVectorHook`: all ten $\mathrm{SO}(d)$-irreducible
   Gauss-law differential operators with at most two spatial derivatives and electric field rank at
   most one.
 * `Papers.arxiv_2410_11678.hookProjector`, `irrepHookTensor`,
@@ -56,84 +56,84 @@ namespace Papers.arxiv_2410_11678
 /-! ### 1. Low-rank differential operators (`Table 2`) and the $(2,1)$ hook subrepresentation -/
 
 /-- Scalar gradient Gauss-law operator $\partial^i E = \rho^i$. -/
-noncomputable def lowRankOp_scalarGrad (d : ℕ) (E : Space d → ℝ) (x : Space d) (i : Fin d) : ℝ :=
+noncomputable def lowRankOpScalarGrad (d : ℕ) (E : Space d → ℝ) (x : Space d) (i : Fin d) : ℝ :=
   partialDeriv d i E x
 
 @[simp]
 theorem lowRankOp_scalarGrad_apply (d : ℕ) (E : Space d → ℝ) (x : Space d) (i : Fin d) :
-    lowRankOp_scalarGrad d E x i = partialDeriv d i E x := by
-  unfold lowRankOp_scalarGrad; rfl
+    lowRankOpScalarGrad d E x i = partialDeriv d i E x := by
+  unfold lowRankOpScalarGrad; rfl
 
 /-- Scalar Laplacian Gauss-law operator $\Delta E = \rho$. -/
-noncomputable def lowRankOp_scalarLaplacian (d : ℕ) (E : Space d → ℝ) (x : Space d) : ℝ :=
+noncomputable def lowRankOpScalarLaplacian (d : ℕ) (E : Space d → ℝ) (x : Space d) : ℝ :=
   laplacianField d E x
 
 @[simp]
 theorem lowRankOp_scalarLaplacian_apply (d : ℕ) (E : Space d → ℝ) (x : Space d) :
-    lowRankOp_scalarLaplacian d E x = laplacianField d E x := by
-  unfold lowRankOp_scalarLaplacian; rfl
+    lowRankOpScalarLaplacian d E x = laplacianField d E x := by
+  unfold lowRankOpScalarLaplacian; rfl
 
 /-- Scalar traceless-Hessian Gauss-law operator
 $\partial^{\langle i}\partial^{j\rangle} E = \rho^{ij}$. -/
-noncomputable def lowRankOp_scalarTracelessHessian (d : ℕ) (E : Space d → ℝ) (x : Space d) :
+noncomputable def lowRankOpScalarTracelessHessian (d : ℕ) (E : Space d → ℝ) (x : Space d) :
     Tensor d 2 :=
   tracelessSym2 d (fun idx ↦ partialDeriv d (idx 0) (partialDeriv d (idx 1) E) x)
 
 @[simp]
 theorem lowRankOp_scalarTracelessHessian_apply (d : ℕ) (E : Space d → ℝ) (x : Space d)
     (idx : Fin 2 → Fin d) :
-    lowRankOp_scalarTracelessHessian d E x idx =
+    lowRankOpScalarTracelessHessian d E x idx =
       tracelessSym2 d (fun p ↦ partialDeriv d (p 0) (partialDeriv d (p 1) E) x) idx := by
-  unfold lowRankOp_scalarTracelessHessian; rfl
+  unfold lowRankOpScalarTracelessHessian; rfl
 
 /-- Vector divergence (Maxwell) Gauss-law operator $\partial_i E^i = \rho$. -/
-noncomputable def lowRankOp_vectorDiv (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d) : ℝ :=
+noncomputable def lowRankOpVectorDiv (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d) : ℝ :=
   ∑ i : Fin d, partialDeriv d i (fun y ↦ E y i) x
 
 @[simp]
 theorem lowRankOp_vectorDiv_apply (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d) :
-    lowRankOp_vectorDiv d E x = ∑ i : Fin d, partialDeriv d i (fun y ↦ E y i) x := by
-  unfold lowRankOp_vectorDiv; rfl
+    lowRankOpVectorDiv d E x = ∑ i : Fin d, partialDeriv d i (fun y ↦ E y i) x := by
+  unfold lowRankOpVectorDiv; rfl
 
 /-- Vector exterior-derivative (curl) Gauss-law operator $\partial^{[i} E^{j]} = \rho^{ij}$. -/
-noncomputable def lowRankOp_vectorCurl (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d) :
+noncomputable def lowRankOpVectorCurl (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d) :
     Tensor d 2 :=
   antisymmetrize2 d (fun idx ↦ partialDeriv d (idx 0) (fun y ↦ E y (idx 1)) x)
 
 @[simp]
 theorem lowRankOp_vectorCurl_apply (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d)
     (idx : Fin 2 → Fin d) :
-    lowRankOp_vectorCurl d E x idx =
+    lowRankOpVectorCurl d E x idx =
       antisymmetrize2 d (fun p ↦ partialDeriv d (p 0) (fun y ↦ E y (p 1)) x) idx := by
-  unfold lowRankOp_vectorCurl; rfl
+  unfold lowRankOpVectorCurl; rfl
 
 /-- Vector traceless-symmetric-gradient Gauss-law operator
 $\partial^{\langle i} E^{j\rangle} = \rho^{ij}$. -/
-noncomputable def lowRankOp_vectorTracelessSym (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d) :
+noncomputable def lowRankOpVectorTracelessSym (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d) :
     Tensor d 2 :=
   tracelessSym2 d (fun idx ↦ partialDeriv d (idx 0) (fun y ↦ E y (idx 1)) x)
 
 @[simp]
 theorem lowRankOp_vectorTracelessSym_apply (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d)
     (idx : Fin 2 → Fin d) :
-    lowRankOp_vectorTracelessSym d E x idx =
+    lowRankOpVectorTracelessSym d E x idx =
       tracelessSym2 d (fun p ↦ partialDeriv d (p 0) (fun y ↦ E y (p 1)) x) idx := by
-  unfold lowRankOp_vectorTracelessSym; rfl
+  unfold lowRankOpVectorTracelessSym; rfl
 
 /-- Vector Laplacian Gauss-law operator $\Delta E^i = \rho^i$. -/
-noncomputable def lowRankOp_vectorLaplacian (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d)
+noncomputable def lowRankOpVectorLaplacian (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d)
     (i : Fin d) : ℝ :=
   laplacianField d (fun y ↦ E y i) x
 
 @[simp]
 theorem lowRankOp_vectorLaplacian_apply (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d)
     (i : Fin d) :
-    lowRankOp_vectorLaplacian d E x i = laplacianField d (fun y ↦ E y i) x := by
-  unfold lowRankOp_vectorLaplacian; rfl
+    lowRankOpVectorLaplacian d E x i = laplacianField d (fun y ↦ E y i) x := by
+  unfold lowRankOpVectorLaplacian; rfl
 
 /-- Vector contracted traceless-Hessian Gauss-law operator
 $\partial^{\langle i}\partial^{j\rangle} E_j = \rho^i$. -/
-noncomputable def lowRankOp_vectorTracelessDiv (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d)
+noncomputable def lowRankOpVectorTracelessDiv (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d)
     (i : Fin d) : ℝ :=
   ∑ j : Fin d,
     (tracelessSym2 d
@@ -142,16 +142,16 @@ noncomputable def lowRankOp_vectorTracelessDiv (d : ℕ) (E : Space d → Fin d 
 @[simp]
 theorem lowRankOp_vectorTracelessDiv_apply (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d)
     (i : Fin d) :
-    lowRankOp_vectorTracelessDiv d E x i =
+    lowRankOpVectorTracelessDiv d E x i =
       ∑ j : Fin d,
         (tracelessSym2 d
           (fun idx ↦ partialDeriv d (idx 0) (partialDeriv d (idx 1) (fun y ↦ E y j)) x))
           ![i, j] := by
-  unfold lowRankOp_vectorTracelessDiv; rfl
+  unfold lowRankOpVectorTracelessDiv; rfl
 
 /-- Rank-3 totally traceless symmetric second-gradient Gauss-law operator
 $\partial^{\langle i}\partial^j E^{k\rangle} = \rho^{ijk}$. -/
-noncomputable def lowRankOp_vectorTracelessSym2 (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d) :
+noncomputable def lowRankOpVectorTracelessSym2 (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d) :
     Tensor d 3 :=
   tracelessSym3 d
     (fun idx ↦ partialDeriv d (idx 0) (partialDeriv d (idx 1) (fun y ↦ E y (idx 2))) x)
@@ -159,10 +159,10 @@ noncomputable def lowRankOp_vectorTracelessSym2 (d : ℕ) (E : Space d → Fin d
 @[simp]
 theorem lowRankOp_vectorTracelessSym2_apply (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d)
     (idx : Fin 3 → Fin d) :
-    lowRankOp_vectorTracelessSym2 d E x idx =
+    lowRankOpVectorTracelessSym2 d E x idx =
       tracelessSym3 d
         (fun p ↦ partialDeriv d (p 0) (partialDeriv d (p 1) (fun y ↦ E y (p 2))) x) idx := by
-  unfold lowRankOp_vectorTracelessSym2; rfl
+  unfold lowRankOpVectorTracelessSym2; rfl
 
 /-- Linear projector $Y_{\square^{\wedge 2}\vee\square} : \square^{\otimes 3} \to
 \square^{\wedge 2} \vee \square$ onto the $\mathrm{SO}(d)$-irreducible $(2,1)$ hook
@@ -220,7 +220,7 @@ theorem hookProjector_apply (d : ℕ) (T : Tensor d 3) (idx : Fin 3 → Fin d) :
 /-- Hook-projected second-gradient Gauss-law operator
 $(Y_{\square^{\wedge 2}\vee\square})^{ijk}_{i'j'k'}
 \partial^{\langle i'}\partial^{j'\rangle} E^{k'} = \rho^{ijk}$. -/
-noncomputable def lowRankOp_vectorHook (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d) :
+noncomputable def lowRankOpVectorHook (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d) :
     Tensor d 3 :=
   hookProjector d
     (fun idx ↦ partialDeriv d (idx 0) (partialDeriv d (idx 1) (fun y ↦ E y (idx 2))) x)
@@ -228,7 +228,7 @@ noncomputable def lowRankOp_vectorHook (d : ℕ) (E : Space d → Fin d → ℝ)
 @[simp]
 theorem lowRankOp_vectorHook_apply (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d)
     (idx : Fin 3 → Fin d) :
-    lowRankOp_vectorHook d E x idx =
+    lowRankOpVectorHook d E x idx =
       let H : Tensor d 3 := fun q ↦
         tracelessSym2 d
           (fun p ↦ partialDeriv d (p 0) (partialDeriv d (p 1) (fun y ↦ E y (q 2))) x)
@@ -240,7 +240,7 @@ theorem lowRankOp_vectorHook_apply (d : ℕ) (E : Space d → Fin d → ℝ) (x 
         ((if idx 0 = idx 1 then 2 * v (idx 2) else 0) -
          (if idx 1 = idx 2 then v (idx 0) else 0) -
          (if idx 2 = idx 0 then v (idx 1) else 0)) := by
-  unfold lowRankOp_vectorHook hookProjector; rfl
+  unfold lowRankOpVectorHook hookProjector; rfl
 
 /-- Submodule $\square^{\wedge 2} \vee \square \le \square^{\otimes 3}$ of totally traceless
 rank-$3$ tensors of $(2,1)$ hook symmetry (symmetric in the first two indices, satisfying the
@@ -413,19 +413,19 @@ theorem hookProjector_mem_irrepHookTensor (d : ℕ) (T : Tensor d 3) :
     exact (irrepHookTensor 1).zero_mem
   · exact mem_irrepHookTensor_iff.2 (hookProjector_isIrrepHook hd T)
 
-/-- For $d \ge 2$, `lowRankOp_vectorHook` is symmetric in its first two indices, satisfies the
+/-- For $d \ge 2$, `lowRankOpVectorHook` is symmetric in its first two indices, satisfies the
 cyclic hook identity, and is totally traceless on all three index pairs. -/
 theorem lowRankOp_vectorHook_isIrrepHook {d : ℕ} (hd : 2 ≤ d)
     (E : Space d → Fin d → ℝ) (x : Space d) :
     (∀ i j k : Fin d,
-      lowRankOp_vectorHook d E x ![i, j, k] = lowRankOp_vectorHook d E x ![j, i, k]) ∧
+      lowRankOpVectorHook d E x ![i, j, k] = lowRankOpVectorHook d E x ![j, i, k]) ∧
     (∀ i j k : Fin d,
-      lowRankOp_vectorHook d E x ![i, j, k] +
-        lowRankOp_vectorHook d E x ![j, k, i] +
-        lowRankOp_vectorHook d E x ![k, i, j] = 0) ∧
-    (∀ k : Fin d, ∑ a : Fin d, lowRankOp_vectorHook d E x ![a, a, k] = 0) ∧
-    (∀ j : Fin d, ∑ a : Fin d, lowRankOp_vectorHook d E x ![a, j, a] = 0) ∧
-    (∀ i : Fin d, ∑ a : Fin d, lowRankOp_vectorHook d E x ![i, a, a] = 0) :=
+      lowRankOpVectorHook d E x ![i, j, k] +
+        lowRankOpVectorHook d E x ![j, k, i] +
+        lowRankOpVectorHook d E x ![k, i, j] = 0) ∧
+    (∀ k : Fin d, ∑ a : Fin d, lowRankOpVectorHook d E x ![a, a, k] = 0) ∧
+    (∀ j : Fin d, ∑ a : Fin d, lowRankOpVectorHook d E x ![a, j, a] = 0) ∧
+    (∀ i : Fin d, ∑ a : Fin d, lowRankOpVectorHook d E x ![i, a, a] = 0) :=
   hookProjector_isIrrepHook hd _
 
 /-- **Dimension sharpness for the $(2,1)$ hook representation**: in spatial dimension $d \le 2$,
@@ -489,34 +489,34 @@ theorem antisymmetrize2_mem_altTensor (d : ℕ) (T : Tensor d 2) :
     simp only [Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one]
     ring
 
-/-- `lowRankOp_scalarTracelessHessian` takes values in `tracelessSymTensor d 2`. -/
+/-- `lowRankOpScalarTracelessHessian` takes values in `tracelessSymTensor d 2`. -/
 theorem lowRankOp_scalarTracelessHessian_mem (d : ℕ) (E : Space d → ℝ) (x : Space d) :
-    lowRankOp_scalarTracelessHessian d E x ∈ tracelessSymTensor d 2 := by
-  unfold lowRankOp_scalarTracelessHessian
+    lowRankOpScalarTracelessHessian d E x ∈ tracelessSymTensor d 2 := by
+  unfold lowRankOpScalarTracelessHessian
   exact tracelessSym2_mem_tracelessSymTensor d _
 
-/-- `lowRankOp_vectorCurl` takes values in `altTensor d 2`. -/
+/-- `lowRankOpVectorCurl` takes values in `altTensor d 2`. -/
 theorem lowRankOp_vectorCurl_mem (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d) :
-    lowRankOp_vectorCurl d E x ∈ altTensor d 2 := by
-  unfold lowRankOp_vectorCurl
+    lowRankOpVectorCurl d E x ∈ altTensor d 2 := by
+  unfold lowRankOpVectorCurl
   exact antisymmetrize2_mem_altTensor d _
 
-/-- `lowRankOp_vectorTracelessSym` takes values in `tracelessSymTensor d 2`. -/
+/-- `lowRankOpVectorTracelessSym` takes values in `tracelessSymTensor d 2`. -/
 theorem lowRankOp_vectorTracelessSym_mem (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d) :
-    lowRankOp_vectorTracelessSym d E x ∈ tracelessSymTensor d 2 := by
-  unfold lowRankOp_vectorTracelessSym
+    lowRankOpVectorTracelessSym d E x ∈ tracelessSymTensor d 2 := by
+  unfold lowRankOpVectorTracelessSym
   exact tracelessSym2_mem_tracelessSymTensor d _
 
-/-- `lowRankOp_vectorTracelessSym2` takes values in `tracelessSymTensor d 3`. -/
+/-- `lowRankOpVectorTracelessSym2` takes values in `tracelessSymTensor d 3`. -/
 theorem lowRankOp_vectorTracelessSym2_mem (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d) :
-    lowRankOp_vectorTracelessSym2 d E x ∈ tracelessSymTensor d 3 := by
-  unfold lowRankOp_vectorTracelessSym2
+    lowRankOpVectorTracelessSym2 d E x ∈ tracelessSymTensor d 3 := by
+  unfold lowRankOpVectorTracelessSym2
   exact tracelessSym3_mem d _
 
-/-- `lowRankOp_vectorHook` takes values in `irrepHookTensor d`. -/
+/-- `lowRankOpVectorHook` takes values in `irrepHookTensor d`. -/
 theorem lowRankOp_vectorHook_mem (d : ℕ) (E : Space d → Fin d → ℝ) (x : Space d) :
-    lowRankOp_vectorHook d E x ∈ irrepHookTensor d := by
-  unfold lowRankOp_vectorHook
+    lowRankOpVectorHook d E x ∈ irrepHookTensor d := by
+  unfold lowRankOpVectorHook
   exact hookProjector_mem_irrepHookTensor d _
 
 end Papers.arxiv_2410_11678

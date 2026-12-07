@@ -341,7 +341,7 @@ theorem delayedDirectedInfo_eq_sum_shiftedUpperTri_infoMat (k : ℕ)
   exact Finset.sum_comm
 
 /-- **Directed information as the upper triangle (including diagonal) of `infoMat`**
-(`\label{eq:di_infomat}`, eq. (4), `ISIT.tex:171-179`):
+(Eq. (4), `ISIT.tex:171-179`):
 $I(X^m \to Y^m) = \sum_{i \le j} \mathrm{I}^{X,Y}_{i,j}$. -/
 theorem directedInfo_eq_sum_upperTri_infoMat
     (X : Fin m → Ω → α) (Y : Fin m → Ω → β) (P : Measure Ω) [IsProbabilityMeasure P]
@@ -353,7 +353,7 @@ theorem directedInfo_eq_sum_upperTri_infoMat
   have hiff : i.1 + 0 ≤ j.1 ↔ i ≤ j := Iff.rfl
   simp only [hiff]
 
-/-- **Massey's conservation law** (`\label{eq:conservation_massey_infomat}`, eq. (5),
+/-- **Massey's conservation law** (Section 2.1, Eq. (5),
 `ISIT.tex:182-184`):
 $I(X^m; Y^m) = I(X^m \to Y^m) + I(\mathsf{D}^1 \circ Y^m \to X^m)$. -/
 theorem massey_conservation
@@ -376,7 +376,7 @@ theorem massey_conservation
   · have hlt : j.1 + 1 ≤ i.1 := by have : ¬ (i.1 ≤ j.1) := hij; omega
     simp [hij, hlt]
 
-/-- **Directed information chain rule at $k = 0$** (`\label{eq:prop_di_chain_mat}`,
+/-- **Directed information chain rule at $k = 0$** (Eq. (14),
 `ISIT.tex:706`):
 $I(X^m \to Y^m) = I_{\mathsf{inst}}(X^m, Y^m) + I(\mathsf{D}^1 \circ X^m \to Y^m)$. -/
 theorem directedInfo_eq_instantaneousInfo_add_delayedDirectedInfo_one
@@ -402,7 +402,7 @@ theorem directedInfo_eq_instantaneousInfo_add_delayedDirectedInfo_one
     · have hle : i ≤ j := hiff.mpr hlt; simp [hij, hlt, hle]
     · have hle : ¬ (i ≤ j) := fun h ↦ hlt (hiff.mp h); simp [hij, hlt, hle]
 
-/-- **Amblard--Michel conservation law** (`\label{eq:conservation_amblard_infomat}`, eq. (7),
+/-- **Amblard--Michel conservation law** (Section 2.1, Eq. (7),
 `ISIT.tex:198-202`):
 $I(X^m; Y^m) = I(\mathsf{D}^1 \circ X^m \to Y^m) + I(\mathsf{D}^1 \circ Y^m \to X^m) +
 I_{\mathsf{inst}}(X^m, Y^m)$. -/
@@ -456,7 +456,7 @@ private lemma condMutualInfoRV_seqPrefix_congr_idx
       condMutualInfoRV (seqPrefix X r₂) (Y j₂) (seqPrefix Y s₂) P := by
   subst hr; subst hj; subst hs; rfl
 
-/-- **Proposition 1 for $k = 1$** (`\label{prop:di_via_te}`, `ISIT.tex:220-247`):
+/-- **Proposition 1 for $k = 1$** (Section 2.2, `ISIT.tex:220-247`):
 $I(\mathsf{D}^1 \circ X^m \to Y^m) = \sum_{i=1}^{m-1} T^{X \to Y}_{i+1}(i, i)$. -/
 theorem delayedDirectedInfo_one_eq_sum_transferEntropy
     (X : Fin m → Ω → α) (Y : Fin m → Ω → β) (P : Measure Ω) [IsProbabilityMeasure P]
@@ -486,7 +486,7 @@ theorem delayedDirectedInfo_one_eq_sum_transferEntropy
     exact condMutualInfoRV_seqPrefix_congr_idx X Y P (by simp only [Fin.val_succ]; omega) rfl rfl
 
 /-- **Corrected general decomposition of $k$-step delayed directed information**
-(`\label{prop:di_via_te}`, `ISIT.tex:220-247`): for all $k \in \mathbb{N}$ (in particular
+(Proposition 1, `ISIT.tex:220-247`): for all $k \in \mathbb{N}$ (in particular
 $1 \le k \le m$),
 $I(\mathsf{D}^k \circ X^m \to Y^m) = \sum_{i=0}^{m-k-1} I(X^{i+1}; Y_{i+k} \mid Y^{i+k})$.
 Unlike Schreiber's contiguous-window transfer entropy
@@ -528,7 +528,7 @@ theorem delayedDirectedInfo_eq_sum_shifted_cmi (k : ℕ)
     exact condMutualInfoRV_seqPrefix_congr_idx X Y P
       (by omega) (by ext; dsimp; omega) (by omega)
 
-/-- **Proposition 2 (Conservation of transfer entropy)** (`\label{prop:te_conservation}`,
+/-- **Proposition 2 (Conservation of transfer entropy)** (Section 2.2, Appendix A,
 `ISIT.tex:251-255`, `681-700`):
 $I(X^m; Y^m) = \sum_{i=1}^{m-1} \bigl(T^{X \to Y}_{i+1}(i, i) + T^{Y \to X}_{i+1}(i, i)\bigr) +
 I_{\mathsf{inst}}(X^m, Y^m)$. -/
@@ -550,7 +550,7 @@ theorem te_conservation
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   by_cases hi : i + 1 < m <;> simp [hi]
 
-/-- **Proposition 3 (Corrected directed information chain rule)** (`\label{prop:di_chain_rule}`,
+/-- **Proposition 3 (Corrected directed information chain rule)** (Section 2.2, Appendix B,
 `ISIT.tex:256-261`, `702-708`):
 $I(\mathsf{D}^k \circ X^m \to Y^m) = I(\mathsf{D}^{k+1} \circ X^m \to Y^m) +
 \sum_{i=k}^{m-1} \mathrm{I}^{X,Y}_{i-k, i}$. -/
@@ -648,7 +648,7 @@ private lemma condMutualInfoRV_eq_zero_of_factor_cond
     (hg.comp measurable_snd)
   rwa [condMutualInfoRV_const_left () hY hU] at hle
 
-/-- **Counterexample to Proposition 1 (`\label{prop:di_via_te}`, `ISIT.tex:223`)** for
+/-- **Counterexample to Proposition 1 (Section 2.2, `ISIT.tex:223`)** for
 $m = 3, k = 2$ on `Bool`-valued sequences under `uniformBoolMeasure`:
 $I(\mathsf{D}^2 \circ X^3 \to Y^3) = \log 2 \ne 0 = \sum_{i=1}^{3-2} T^{X \to Y}_{i+1}(i, i)$. -/
 theorem counterexample_prop_di_via_te :
@@ -693,7 +693,7 @@ theorem counterexample_prop_di_via_te :
     rw [hlhs, hrhs]
     exact ne_of_gt (ENNReal.ofReal_pos.mpr (Real.log_pos one_lt_two))
 
-/-- **Counterexample to Proposition 3 (`\label{prop:di_chain_rule}`, `ISIT.tex:259`)** for
+/-- **Counterexample to Proposition 3 (Section 2.2, `ISIT.tex:259`)** for
 $m = 2, k = 0$ on `Bool`-valued sequences under `uniformBoolMeasure`:
 $I(\mathsf{D}^0 \circ X^2 \to Y^2) = \log 2 \ne \log 2 + \log 2 =
 I(\mathsf{D}^1 \circ X^2 \to Y^2) + \sum_{i=1}^2 I(X_i; Y_i \mid Y^{i-1})$. -/

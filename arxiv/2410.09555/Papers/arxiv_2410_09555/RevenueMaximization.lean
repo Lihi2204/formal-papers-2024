@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdoulaye Ndiaye, "Parallel Execution Fee
-   Mechanisms", arXiv:2410.09555 (v1), https://arxiv.org/abs/2410.09555. Original paper
+   Mechanisms", arXiv:2410.09555 (v2), https://arxiv.org/abs/2410.09555. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2410_09555.Model
 # Revenue Maximization Excludes Lower-Value Queues at Low Capacity
 
 Formalization of Section 4.1 (*Revenue Maximization*, Proposition 1) of Abdoulaye Ndiaye,
-*Parallel Execution Fee Mechanisms* (`arXiv:2410.09555v1`), under standard Lean axioms.
+*Parallel Execution Fee Mechanisms* (`arXiv:2410.09555v2`), under standard Lean axioms.
 
 When queue $1$ (`0 : Fin N`) has strictly higher immediate net value
 $p_1(0) = V_1'(0)\overline{D}_1(0) - \overline{C}_1(0) > p_i(0) > 0$ than every other queue

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Disha Hegde, Mohamed Adil, Jon Cockayne,
-   "Calibrated Computation-Aware Gaussian Processes", arXiv:2410.08796 (v1),
-   https://arxiv.org/abs/2410.08796v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Calibrated Computation-Aware Gaussian Processes", arXiv:2410.08796 (v2),
+   https://arxiv.org/abs/2410.08796v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 
 This module formalizes strong-calibration transfer for computation-aware Gaussian processes
 (CAGPs), subspace Woodbury variance cancellation, unconditional first- and second-moment
-calibration, and the affine cross-covariance corollary from `arXiv:2410.08796v1`, proved under
+calibration, and the affine cross-covariance corollary from `arXiv:2410.08796v2`, proved under
 standard Lean axioms.
 
 For any measurable probabilistic linear solver (PLS) learning procedure `b ↦ v̂(b)` acting on
@@ -75,7 +75,7 @@ residual independence (`thm_itergp_calib_of_indepResidual`) or joint Gaussianity
   `isStronglyCalibrated_cagp_bpls`.
 
 ## Formalization Notes
-* Display typos in the proof of `\label{thm:itergp_calib}` (`arXiv:2410.08796v1`):
+* Display typos in the proof of `\label{thm:itergp_calib}` (`arXiv:2410.08796v2`):
   `supplement.tex:234-235` writes `- 2 Cov(...)` for `+ 2 Cov(...)`, and `supplement.tex:305`
   writes `G⁻¹ k(X', X)` for `k(X', X) G⁻¹` (both terms cancel identically).
 -/

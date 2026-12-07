@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomasz Bochacik, Paweł Przybyłowicz,
    "Convergence and stability of randomized implicit two-stage Runge-Kutta schemes",
-   arXiv:2404.19059, https://arxiv.org/abs/2404.19059v1, DOI:
+   arXiv:2404.19059, https://arxiv.org/abs/2404.19059v3, DOI:
    https://doi.org/10.1007/s10543-024-01050-9. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -38,7 +38,7 @@ the Lipschitz–step-size condition `L * h < 1`, proved under standard Lean axio
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2404.19059v1`):
+- `main.tex` (`arXiv:2404.19059v3`):
   - Section 1: `\eqref{eq:detS1}`, `\eqref{eq:detS2}`.
   - Section 2.2: existence, uniqueness
     up to a null event, and `\mathcal{F}_j`-measurability of `(S1)` and `(S2)`.

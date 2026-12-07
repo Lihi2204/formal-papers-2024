@@ -22,7 +22,7 @@ import TauCeti.Algebra.Polynomial.Bivariate
 /-!
 # Abel's Modern Differential Formula for $dv$
 
-Core Section 3 differential theory (`\label{Abeldv}`, `\label{ATModern}`--`\label{AThmdv}`) and
+Core Section 3 differential theory (Equation (3.2) through Theorem 3.9) and
 Section 6.2 specialization for David A. Cox, *Notes on Three Formulas of Abel*
 (`arXiv:2410.03745v1`), formalized under standard Lean axioms. Curve/resultant preliminaries live
 in `Papers/arxiv_2410_03745/ResultantCurve.lean`, Appendix A.2--A.4 formulas in

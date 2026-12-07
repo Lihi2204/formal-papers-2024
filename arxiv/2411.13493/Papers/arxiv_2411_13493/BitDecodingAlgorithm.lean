@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emmanuel Abbe, Colin Sandon, Vladyslav
    Shashkov, Maryna Viazovska, "Polynomial Freiman-Ruzsa, Reed-Muller codes and Shannon
-   capacity", arXiv:2411.13493 (v1), https://arxiv.org/abs/2411.13493. Original paper copyright
+   capacity", arXiv:2411.13493 (v2), https://arxiv.org/abs/2411.13493. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Formal Six-Step BSC Decoding Algorithm and Bit-Error Bound (Section 6.3)
 
 Formalization of the 6-step randomized list-decoding algorithm and the entropy-to-bit-error
-theorem (`main-2.tex:1295–1437`, Theorem 6.28) from `arXiv:2411.13493v1` by Emmanuel Abbe,
+theorem (`main-2.tex:1295–1437`, Theorem 6.28) from `arXiv:2411.13493v2` by Emmanuel Abbe,
 Colin Sandon, Vladyslav Shashkov, and Maryna Viazovska, *Polynomial Freiman-Ruzsa, Reed-Muller
 codes and Shannon capacity*.
 

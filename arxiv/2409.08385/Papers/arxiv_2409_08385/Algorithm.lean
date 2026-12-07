@@ -101,31 +101,31 @@ Decision-Dependent Probability Distributions* (`arXiv:2409.08385v1`), building o
 ## Source correspondence
 
 - `main.tex` (`arXiv:2409.08385v1`):
-  - Section 5:
-    - `(13)` `\eqref{mod:defender-epi-resticted}`: `defenderMasterFeasible`,
+  - Section 5 (`main.tex:380–458`):
+    - `(13)` (`main.tex:384–389`): `defenderMasterFeasible`,
       `defenderMasterFeasible.partitionLowerBound_le`.
-    - `(14)` `\eqref{mod:attacker}`: `attackerCellDualFeasible`, `attackerCellDual_weak_duality`,
+    - `(14)` (`main.tex:393–396`): `attackerCellDualFeasible`, `attackerCellDual_weak_duality`,
       `attackerPartitionDualFeasible`, `attackerPartitionDualFeasible.le_partitionLowerBound`,
       `exists_benders_cut_plus_sign_counterexample`, `exists_literal_attacker_dual_discrepancy`.
-    - `(15)` `\eqref{mod:ub-1}`, `(16)` `\eqref{eqn:approx-error-cell}`:
+    - `(15)` (`main.tex:401–404`), `(16)` (`main.tex:410–413`):
       `expectedRecourse_bracket_of_cellUB`, `dadCellError`, `dadCellError_nonneg`,
       `expectedRecourse_sub_partitionLowerBound_le`.
-    - Section 5.2: `refineCoord`, `refineCoord_def`,
+    - Section 5.2 (`main.tex:451–458`): `refineCoord`, `refineCoord_def`,
       `refineCoord_parts`, `refineCoord_le`, `isStrictRefinement_refineCoord`,
       `card_parts_refineCoord`.
-  - Section 6:
-    - `(19)` `\eqref{mod:epi-attacker}`: `attackerPenaltyDualFeasible`,
+  - Section 6 (`main.tex:460–562`):
+    - `(19)` (`main.tex:476–481`): `attackerPenaltyDualFeasible`,
       `attackerPenaltyDual_weak_duality`, `exists_attacker_penalty_dual_sign_counterexample`,
       `exists_attacker_penalty_dual_needs_box_multipliers`,
       `treeAttackerDualFeasible`, `treeAttackerDualFeasible.le_partitionUpperBound`.
-    - `(20)` `\eqref{mod:epi-defender-benders}`: `bendersLeafCut`, `bendersLeafCut_valid`,
+    - `(20)` (`main.tex:502–507`): `bendersLeafCut`, `bendersLeafCut_valid`,
       `treeDefenderBendersFeasible`,
       `treeDefenderBendersFeasible.treeEpiEval_le_partitionLowerBound`.
-    - `(21)` `\eqref{mod:multi-program}`, `(22)` `\eqref{mod:multi-program-attack}`:
+    - `(21)` (`main.tex:546–551`), `(22)` (`main.tex:555–559`):
       `defMasterFeasible`, `defMasterFeasible.expectedRecourse_le`, `defProductMasterFeasible`,
       `defProductMasterFeasible.to_defMasterFeasible`, `defAttackerFeasible`,
       `defAttackerFeasible.expectedRecourse_le_obj`.
-  - Algorithms 1–4 and Appendix A (`main.tex:957–995`):
+  - Algorithms 1–4 and Appendix A (`main.tex:487–526, 957–995`):
     `dadPartitionLowerBound_le_dadMinimaxValue`, `sra_eps_gap_certificate`,
     `sra_relative_eps_gap_certificate`, `sra_attacker_eps_certificate`,
     `sra_finite_support_exact_termination`, `card_parts_le_card_support`.
@@ -133,19 +133,19 @@ Decision-Dependent Probability Distributions* (`arXiv:2409.08385v1`), building o
 ## Formalization Notes
 
 See `README.md#formalization-notes` for:
-1. Equation `(14)` (`\eqref{mod:attacker}`, `main.tex:393–396`): dropped `β` dual variable,
-   constraint `A^T α + ξ̄ ≥ q`, and `+ d^T ξ̄` objective term, verified by
+1. Equation `(14)` (`main.tex:393–396`): dropped `β` dual variable, constraint
+   `A^T α + ξ̄ ≥ q`, and `+ d^T ξ̄` objective term, verified by
    `exists_literal_attacker_dual_discrepancy`.
-2. Equation `(14)` (`\eqref{mod:attacker}`, `main.tex:393–396`) and equation `(20d)`
-   (`\eqref{eqn:leaf-cut-benders}`, `main.tex:506`): dual objective/cut sign `- β ⬝ᵥ rhsUB ξ` vs.
-   `+`, verified by `exists_benders_cut_plus_sign_counterexample`.
-3. Equation `(19d)` (`\eqref{eqn:leaf-constr-attacker}`, `main.tex:480`): dual constraint
-   `A^T α - β ≤ q + M ⊙ (1 - \bar{ξ})` vs. `A^T α ≥ q + M \bar{ξ}` (and box multipliers
-   `β ≥ 0` over `[0, cap]`), verified by `exists_attacker_penalty_dual_sign_counterexample` and
+2. Equation `(14)` (`main.tex:393–396`) and equation `(20d)` (`main.tex:506`): dual
+   objective/cut sign `- β ⬝ᵥ rhsUB ξ` vs. `+`, verified by
+   `exists_benders_cut_plus_sign_counterexample`.
+3. Equation `(19d)` (`main.tex:480`): dual constraint `A^T α - β ≤ q + M ⊙ (1 - \bar{ξ})` vs.
+   `A^T α ≥ q + M \bar{ξ}` (and box multipliers `β ≥ 0` over `[0, cap]`), verified by
+   `exists_attacker_penalty_dual_sign_counterexample` and
    `exists_attacker_penalty_dual_needs_box_multipliers`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_08385
 
@@ -160,7 +160,7 @@ variable {Def Att ι₁ ι₂ ι₃ : Type*} [Fintype ι₁] [Fintype ι₂]
 
 /-- Restricted defender epigraph master feasibility for finite attacker plan set `Vfin : Finset Att`
 and support partition `Φ : Finpartition G.support`. -/
-def defenderMasterFeasible [DecidableEq (ι₃ → ℝ)]
+@[expose] def defenderMasterFeasible [DecidableEq (ι₃ → ℝ)]
     (D : RecourseLP ι₁ ι₂ ι₃) (G : TriLevelGame Def Att (ι₃ → ℝ))
     (Φ : Finpartition G.support) (Vfin : Finset Att)
     (x : Def) (θ : ℝ) (y : Finset (ι₃ → ℝ) → Att → ι₂ → ℝ) : Prop :=
@@ -215,7 +215,7 @@ theorem defenderMasterFeasible.partitionLowerBound_le [DecidableEq (ι₃ → �
 
 /-- Dual feasibility for `lpRecourse D ξ` when `D.domain ⊆ Set.Ici 0`: multipliers `(α, β)` with
 `β ≥ 0` and `(D.matᵀ *ᵥ α - β) j ≤ D.cost j` for all `j`. -/
-def attackerCellDualFeasible (D : RecourseLP ι₁ ι₂ ι₃) (α : ι₁ → ℝ) (β : ι₂ → ℝ) : Prop :=
+@[expose] def attackerCellDualFeasible (D : RecourseLP ι₁ ι₂ ι₃) (α : ι₁ → ℝ) (β : ι₂ → ℝ) : Prop :=
   (∀ j, 0 ≤ β j) ∧ ∀ j, (D.matᵀ *ᵥ α - β) j ≤ D.cost j
 
 lemma attackerCellDualFeasible_def (D : RecourseLP ι₁ ι₂ ι₃) (α : ι₁ → ℝ) (β : ι₂ → ℝ) :
@@ -253,7 +253,7 @@ theorem attackerCellDual_weak_duality (D : RecourseLP ι₁ ι₂ ι₃)
 /-- Partition-level dualized attacker feasibility for fixed defender decision `x`:
 `v ∈ G.attackerSet` together with dual multipliers `(α Δ, β Δ)` feasible in every cell
 `Δ ∈ Φ.parts`. -/
-def attackerPartitionDualFeasible [DecidableEq (ι₃ → ℝ)]
+@[expose] def attackerPartitionDualFeasible [DecidableEq (ι₃ → ℝ)]
     (D : RecourseLP ι₁ ι₂ ι₃) (G : TriLevelGame Def Att (ι₃ → ℝ))
     (Φ : Finpartition G.support) (v : Att)
     (α : Finset (ι₃ → ℝ) → ι₁ → ℝ) (β : Finset (ι₃ → ℝ) → ι₂ → ℝ) : Prop :=
@@ -415,7 +415,7 @@ theorem expectedRecourse_bracket_of_cellUB [DecidableEq E]
 
 /-- Probability-weighted cell approximation error
 `cellProb (G.prob x v) Δ * (cellUB Δ - G.recourse (cellMean (G.prob x v) Δ))`. -/
-noncomputable def dadCellError (G : TriLevelGame Def Att E)
+@[expose] noncomputable def dadCellError (G : TriLevelGame Def Att E)
     (cellUB : Finset E → ℝ) (Δ : Finset E) (x : Def) (v : Att) : ℝ :=
   cellApproxError (G.prob x v) G.recourse cellUB Δ
 
@@ -458,7 +458,8 @@ variable {ι₃ : Type*}
 
 /-- Rectangular coordinate refinement splitting a cell `Δ₀ ∈ Φ.parts` along coordinate `k` at
 threshold `c`. -/
-noncomputable def refineCoord [DecidableEq (ι₃ → ℝ)] {Ξ : Finset (ι₃ → ℝ)} (Φ : Finpartition Ξ)
+@[expose] noncomputable def refineCoord [DecidableEq (ι₃ → ℝ)] {Ξ : Finset (ι₃ → ℝ)}
+    (Φ : Finpartition Ξ)
     (Δ₀ : Finset (ι₃ → ℝ)) (hΔ₀ : Δ₀ ∈ Φ.parts) (k : ι₃) (c : ℝ)
     (h0 : (Δ₀.filter fun ξ ↦ ¬ (c ≤ ξ k)).Nonempty)
     (h1 : (Δ₀.filter fun ξ ↦ c ≤ ξ k).Nonempty) :
@@ -515,7 +516,7 @@ variable {Def Att ι₁ ι₂ ι₃ : Type*} [Fintype ι₁] [Fintype ι₂]
 /-- Dual feasibility for `lpBinaryPenaltyRecourse D M ξ` when
 `D.domain ⊆ {y | ∀ j, 0 ≤ y j ∧ y j ≤ cap j}`: multipliers `(α, β)` with `β ≥ 0` and
 `(D.matᵀ *ᵥ α - β) j ≤ D.cost j + M j * (1 - ξ j)` for all `j`. -/
-def attackerPenaltyDualFeasible (D : RecourseLP ι₁ ι₂ ι₂) (M ξ : ι₂ → ℝ)
+@[expose] def attackerPenaltyDualFeasible (D : RecourseLP ι₁ ι₂ ι₂) (M ξ : ι₂ → ℝ)
     (α : ι₁ → ℝ) (β : ι₂ → ℝ) : Prop :=
   (∀ j, 0 ≤ β j) ∧ ∀ j, (D.matᵀ *ᵥ α - β) j ≤ D.cost j + M j * (1 - ξ j)
 
@@ -670,7 +671,7 @@ theorem exists_attacker_penalty_dual_needs_box_multipliers :
 `lpBinaryPenaltyRecourse D M (cellMean (G.prob x v) Δ)` over `D.domain ⊆ [0, cap]` with leaf
 bound `leafVal Δ ≤ α Δ ⬝ᵥ D.rhs - β Δ ⬝ᵥ cap`, and the root objective satisfies
 `θ₀ ≤ PartTree.treeEpiEval (G.prob x v) leafVal T`. -/
-def treeAttackerDualFeasible
+@[expose] def treeAttackerDualFeasible
     (D : RecourseLP ι₁ ι₂ ι₂) (cap M : ι₂ → ℝ) (G : TriLevelGame Def Att (ι₂ → ℝ))
     (T : PartTree (ι₂ → ℝ)) (x : Def)
     (v : Att) (θ₀ : ℝ) (leafVal : Finset (ι₂ → ℝ) → ℝ)
@@ -731,7 +732,8 @@ theorem treeAttackerDualFeasible.le_partitionUpperBound [DecidableEq (ι₂ → 
   exact hFeas.2.2.trans hmono
 
 /-- Affine Benders dual-multiplier leaf cut `ξ ↦ α ⬝ᵥ D.rhs - β ⬝ᵥ D.rhsUB ξ` for `lpRecourse D`. -/
-def bendersLeafCut (D : RecourseLP ι₁ ι₂ ι₃) (α : ι₁ → ℝ) (β : ι₂ → ℝ) (ξ : ι₃ → ℝ) : ℝ :=
+@[expose] def bendersLeafCut (D : RecourseLP ι₁ ι₂ ι₃) (α : ι₁ → ℝ) (β : ι₂ → ℝ)
+    (ξ : ι₃ → ℝ) : ℝ :=
   α ⬝ᵥ D.rhs - β ⬝ᵥ D.rhsUB ξ
 
 lemma bendersLeafCut_def (D : RecourseLP ι₁ ι₂ ι₃) (α : ι₁ → ℝ) (β : ι₂ → ℝ) (ξ : ι₃ → ℝ) :
@@ -750,7 +752,7 @@ theorem bendersLeafCut_valid (D : RecourseLP ι₁ ι₂ ι₃) (hNonneg : D.dom
 
 /-- Defender tree-epigraph Benders master feasibility for partition tree `T`, finite attacker plan
 set `Vfin`, and dual leaf cuts `(α Δ v, β Δ v)`. -/
-def treeDefenderBendersFeasible
+@[expose] def treeDefenderBendersFeasible
     (D : RecourseLP ι₁ ι₂ ι₃) (G : TriLevelGame Def Att (ι₃ → ℝ))
     (T : PartTree (ι₃ → ℝ)) (Vfin : Finset Att)
     (α : Finset (ι₃ → ℝ) → Att → ι₁ → ℝ) (β : Finset (ι₃ → ℝ) → Att → ι₂ → ℝ)
@@ -828,7 +830,7 @@ theorem treeDefenderBendersFeasible.treeEpiEval_le_partitionLowerBound [Decidabl
 
 /-- Deterministic Equivalent Formulation (DEF) epigraph feasibility for the defender over scenario
 support `G.support` and finite attacker plan set `Vfin`. -/
-def defMasterFeasible (D : RecourseLP ι₁ ι₂ ι₃) (G : TriLevelGame Def Att (ι₃ → ℝ))
+@[expose] def defMasterFeasible (D : RecourseLP ι₁ ι₂ ι₃) (G : TriLevelGame Def Att (ι₃ → ℝ))
     (Vfin : Finset Att) (x : Def) (θ : ℝ) (y : (ι₃ → ℝ) → Att → ι₂ → ℝ) : Prop :=
   x ∈ G.defenderSet ∧
   (∀ v ∈ Vfin, ∀ ξ ∈ G.support, lpPrimalFeasible D ξ (y ξ v)) ∧
@@ -871,7 +873,7 @@ theorem defMasterFeasible.expectedRecourse_le (D : RecourseLP ι₁ ι₂ ι₃)
 
 /-- Binary-allocation multilinear DEF defender feasibility with product probabilities
 `∏ k, binaryLevelProb L L' f x v k (ξ k)`. -/
-def defProductMasterFeasible [Fintype ι₃] (L L' : ℕ) (B : ℝ)
+@[expose] def defProductMasterFeasible [Fintype ι₃] (L L' : ℕ) (B : ℝ)
     (f : ι₃ → ℝ → Fin (L + 1) → Fin (L' + 1) → ℝ)
     (D : RecourseLP ι₁ ι₂ ι₃) (G : TriLevelGame (ι₃ → Fin (L + 1) → ℝ)
       (ι₃ → Fin (L' + 1) → ℝ) (ι₃ → ℝ))
@@ -934,7 +936,7 @@ theorem defProductMasterFeasible.to_defMasterFeasible [Fintype ι₃] {L L' : �
 /-- Deterministic Equivalent Formulation (DEF) feasibility for the attacker's subproblem at fixed
 defender decision `x`: `v ∈ G.attackerSet` and scenario recourse decisions `y ξ` are primal
 feasible for every `ξ ∈ G.support`. -/
-def defAttackerFeasible (D : RecourseLP ι₁ ι₂ ι₃) (G : TriLevelGame Def Att (ι₃ → ℝ))
+@[expose] def defAttackerFeasible (D : RecourseLP ι₁ ι₂ ι₃) (G : TriLevelGame Def Att (ι₃ → ℝ))
     (v : Att) (y : (ι₃ → ℝ) → ι₂ → ℝ) : Prop :=
   v ∈ G.attackerSet ∧ ∀ ξ ∈ G.support, lpPrimalFeasible D ξ (y ξ)
 

@@ -1,10 +1,12 @@
 # Approaching Maximum Likelihood Decoding Performance via Reshuffling ORBGRAND
 
-Formalization in Lean 4 of all mathematical definitions, equations, theorems, lemmas, corollaries, and propositions from Li Wan and Wenyi Zhang, *Approaching Maximum Likelihood Decoding Performance via Reshuffling ORBGRAND* (`arXiv:2401.15946v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of all mathematical definitions, equations, theorems, lemmas, corollaries, and propositions from Li Wan and Wenyi Zhang, *Approaching Maximum Likelihood Decoding Performance via Reshuffling ORBGRAND* (`arXiv:2401.15946v3`).
 
 ## Formalization Notes
 
-The notes below record mathematical and index-ordering discrepancies identified in the compiled LaTeX source (`Approaching_Maximum_Likelihood_Decoding_Performance_via_Reshuffling_ORBGRAND.tex`, `arXiv:2401.15946v1`), together with compiling counterexamples on the genuine BPSK-AWGN channel model and the corresponding repaired formalizations in `Papers.arxiv_2401_15946`.
+The notes below record mathematical and index-ordering discrepancies identified in the compiled LaTeX source (`Approaching_Maximum_Likelihood_Decoding_Performance_via_Reshuffling_ORBGRAND.tex`, `arXiv:2401.15946v3`), together with compiling counterexamples on the genuine BPSK-AWGN channel model and the corresponding repaired formalizations in `Papers.arxiv_2401_15946`.
 
 ### 1. Index Swap in the `i > j` Branch of Pairwise Excess Matrix $\mathcal{R}$ (Section III-C, Equation (8) `\label{eq:m_ij}`, lines 448–455)
 
@@ -34,27 +36,27 @@ The notes below record mathematical and index-ordering discrepancies identified 
 - **Title**: *Approaching Maximum Likelihood Decoding Performance via Reshuffling ORBGRAND*
 - **Author(s)**: Li Wan, Wenyi Zhang
 - **Copyright**: Copyright © 2024 Li Wan, Wenyi Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.15946 (`arXiv:2401.15946v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2401.15946 (`arXiv:2401.15946v3`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Formalization Scope
 
-All mathematical claims and proofs in Sections II and III of `arXiv:2401.15946v1` are formalized inside `namespace Papers.arxiv_2401_15946` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s (see `## Formalization Notes` for three index-ordering typos in the compiled preprint together with compiling counterexamples and amended statements):
+All mathematical claims and proofs in Sections II and III of `arXiv:2401.15946v3` are formalized inside `namespace Papers.arxiv_2401_15946` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s (see `## Formalization Notes` for three index-ordering typos in the compiled preprint together with compiling counterexamples and amended statements):
 
 - **Channel & Posterior Model (Section II.A)**: Binary block codes on `Fin n → ZMod 2` (with bridge from `TauCeti.LinearCode`), BPSK modulation, AWGN channel densities (`ProbabilityTheory.gaussianPDFReal`), log-likelihood ratios, hard decisions, single-bit posterior flip probabilities, and Bayes disintegration over the joint measure.
 - **GRAND Policies & Idealized Search Setup (Section II.B `\label{2.2}`, Section III.A `\label{Question setting}`)**: Full and truncated GRAND decoders (`grandDecode`, `grandDecodeTrunc`), measurable ordering policies, reliability-ordered policies, unique stopping step `searchQueryStep`, and 1-based query count `searchQueries`.
 - **Search Analysis, Monotonicity & SGRAND Optimality (Section III.B)**: Expected query count identity **Theorem 1**, i.i.d. uniform product decomposition **Lemma 1**, **Corollary 1** showing that minimizing expected queries over fixed outer permutations (or all measurable policies) forces `t ↦ 𝔼_Y[S_t]` to be monotonically non-increasing, and **Proposition 1** characterizing SGRAND policies as those rendering `t ↦ S_t(y)` monotonically non-increasing for every channel output `y`.
 - **Reshuffled ORBGRAND & Excess Queries (Section III.C)**: ORB-type policies, offline reshuffling (`rsOrbgrandPolicy`) and truncated prefix reshuffling (`rsOrbgrandTruncPolicy`), preservation of the ORB-type property and reduction of expected queries, **Proposition 2** expressing the excess expected queries relative to SGRAND as `ΔQ = 𝔼_Y[∑_{i < j : S_i < S_j} (S_j - S_i)]`, the pairwise excess matrix `ℛ` with `ℛ_{j, i} ≤ ℛ_{i, j}` and normalized entry `≤ 1 / 2` after reshuffling, compiling counterexamples for the three formalization notes, and strict-improvement non-vacuity witnesses on a 2-bit BPSK-AWGN channel.
 
-Section IV of `arXiv:2401.15946v1` presents empirical Monte Carlo simulation plots (BLER and average query counts) without mathematical theorem statements.
+Section IV of `arXiv:2401.15946v3` presents empirical Monte Carlo simulation plots (BLER and average query counts) without mathematical theorem statements.
 
 ## Module Map
 
 | File | Summary & Key Declarations | Source Correspondence |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2401_15946.lean` | Umbrella module re-exporting all submodules. | Full paper (`arXiv:2401.15946v1`) |
+| `Papers/arxiv_2401_15946.lean` | Umbrella module re-exporting all submodules. | Full paper (`arXiv:2401.15946v3`) |
 | `Papers/arxiv_2401_15946/ChannelModel.lean` | `BlockCode`, `LinearCode.toBlockCode`, `bpsk`, `awgnDensity`, `llr`, `llr_eq`, `hardDecision`, `bitPosterior`, `bitPosterior_ne_hardDecision`, `jointMeasure`, `outputMeasure`, `vecPosterior`, `integral_jointMeasure_eq_integral_posterior`. | Section II.A, `\label{eq:p_error}` |
 | `Papers/arxiv_2401_15946/SearchProblem.lean` | `PatternTable`, `OrderingPolicy`, `IsMeasurablePolicy`, `grandDecode`, `grandDecodeTrunc`, `searchQueryStep`, `searchQueries`, `posteriorQueryProb`, `expectedPosterior`, `expectedQueries`, `expectedQueries_eq_sum`, `posteriorQueryProb_uniform_eq_prod`. | Section II.B, Section III.A, **Theorem 1**, **Lemma 1** |
 | `Papers/arxiv_2401_15946/MonotonicityAndSGRAND.lean` | `antitone_of_min_weighted_sum`, `sum_mul_sortDesc_le`, `expectedPosterior_antitone_of_isMinReshuffling`, `expectedPosterior_antitone_of_isMinGlobal`, `sgrandReliability`, `IsSGRANDOrdered`, `sgrandPolicy`, `antitone_posteriorQueryProb_iff_isSGRANDOrdered`, `posteriorQueryProb_sgrand_eq_sortDesc`, `literalEq2_not_antitone_counterexample`. | Section III.B, **Corollary 1**, **Proposition 1** |

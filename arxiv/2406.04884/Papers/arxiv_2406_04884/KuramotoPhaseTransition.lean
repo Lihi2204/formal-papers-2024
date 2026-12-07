@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedetta Bertoli, Benjamin D. Goddard,
    Grigorios A. Pavliotis, "Stability of stationary states for mean field models with
-   multichromatic interaction potentials", arXiv:2406.04884 (v1),
-   https://arxiv.org/abs/2406.04884v1. Original paper copyright (c) 2025 the author(s), licensed
+   multichromatic interaction potentials", arXiv:2406.04884 (v3),
+   https://arxiv.org/abs/2406.04884v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -65,13 +65,13 @@ one-dimensional torus `AddCircle (2 * π)`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.04884v1`):
+- `main.tex` (`arXiv:2406.04884v3`):
   Section 2.1, `prop:kura` (generalized Kuramoto model `W(x) = -cos(k x)`), formalized under
   standard Lean axioms.
 
 ## Formalization Notes
 
-In `arXiv:2406.04884v1` (`prop:kura`), the stationary-state equation is written as
+In `arXiv:2406.04884v3` (`prop:kura`), the stationary-state equation is written as
 `F(ρ, β, κ) = 0` (vanishing of the free energy functional itself rather than vanishing of its
 first variation / the Kirkwood–Monroe fixed-point equation). For every `β > 0` and `k ≥ 1`, the
 uniform stationary state has free energy `-log(2π) / β < 0` (`freeEnergy_uniformDensity_neg`),

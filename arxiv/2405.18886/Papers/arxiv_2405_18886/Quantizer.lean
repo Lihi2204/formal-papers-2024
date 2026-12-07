@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rajarshi Saha, Naomi Sagan, Varun
    Srivastava, Andrea J. Goldsmith, Mert Pilanci, "Compressing Large Language Models using Low
-   Rank and Low Precision Decomposition", arXiv:2405.18886 (v1),
+   Rank and Low Precision Decomposition", arXiv:2405.18886 (v2),
    https://arxiv.org/abs/2405.18886. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Probability.Independence.Integration
 Formalizes discrete uniform codebooks, saturation predicates, entrywise and spectral norm bridges,
 uniformly dithered scalar and matrix quantizers, unbiasedness and variance bounds, product-measure
 independence, quadratic Frobenius expectation identities, and per-parameter bit-budget formulas
-for `arXiv:2405.18886v1`.
+for `arXiv:2405.18886v2`.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ for `arXiv:2405.18886v1`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.18886v1`):
+* `main.tex` (`arXiv:2405.18886v2`):
   `\label{eq:caldera_minimization_problem}` (lines 358--372),
   `\label{eq:approx-error-data-aware-lplr-2}` and `\label{eq:approx-error-data-aware-lplr-8}`
   (lines 1550--1623), `\label{subapp:computation_of_per_parameter_bit_budget}` (lines 2003--2019),

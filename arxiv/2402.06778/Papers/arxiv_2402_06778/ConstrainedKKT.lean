@@ -18,7 +18,7 @@ public import Papers.arxiv_2402_06778.MixingAndQuasiNewton
 
 Formalizes the equality-constrained distributed optimization problem, Lagrangian and KKT
 equivalence, local saddle-point Schur complement solver, and projected inverse-Hessian
-operator-norm bound for `arXiv:2402.06778v1` (*Distributed Quasi-Newton Method for Multi-Agent
+operator-norm bound for `arXiv:2402.06778v2` (*Distributed Quasi-Newton Method for Multi-Agent
 Optimization*, Ola Shorinwa & Mac Schwager), under standard Lean axioms.
 
 ## Main declarations
@@ -33,7 +33,7 @@ Optimization*, Ola Shorinwa & Mac Schwager), under standard Lean axioms.
 
 ## Source correspondence
 
-* `sections/distributed_constrained_optimization.tex` (`arXiv:2402.06778v1`):
+* `sections/distributed_constrained_optimization.tex` (`arXiv:2402.06778v2`):
   `eqConstrainedProgram` (`\label{eq:global_prob_cons}`), `hasGradientAt_constrainedLagrangian`
   (`\label{eq:lagrangian}`), `isConstrainedKKT_implies_isMinOn` /
   `existsUnique_isConstrainedKKT_of_isMinOn` (`\label{eq:KKT_stationarity}`–

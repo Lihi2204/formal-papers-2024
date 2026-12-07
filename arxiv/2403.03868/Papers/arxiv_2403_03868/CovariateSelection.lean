@@ -39,16 +39,15 @@ joint-quantile, and calibration-quantile (**Proposition 7**) selection rules.
   `Papers.arxiv_2403_03868.cqRefSet`, `Papers.arxiv_2403_03868.refSet_cqSelection_eq`
 
 ## Source correspondence
-- `\label{sec:covariate}`, `\label{alg:PI_cond_cov}` (`implementation.tex:25-136`):
+- Section 4.1, **Algorithm 1** (`implementation.tex:25-136`):
   `IsCovariateDependent`, `liftCovSelection`, `covRefSet`, `covJomiPredictionSet`,
   `covJomiRandPredictionSet`, `budgetSelection`.
 - `appendix.tex:180`: `covScorePool`, `covScorePool_swap`.
-- **Proposition 6** (`\label{eq:topK_ref_set}`, `appendix.tex:184-213`,
-  `appendix.tex:2206-2280`): `topKThreshold`, `topKSelection`, `topKRefSet`,
-  `refSet_topKSelection_eq`, `card_topKSelection_eq`.
+- **Proposition 6** (`appendix.tex:184-213`, `appendix.tex:2206-2280`): `topKThreshold`,
+  `topKSelection`, `topKRefSet`, `refSet_topKSelection_eq`, `card_topKSelection_eq`.
 - `appendix.tex:215-233`: `jqThreshold`, `jqSelection`, `jqRefSet`, `refSet_jqSelection_eq`.
-- **Proposition 7** (`\label{eq:cq_selection}`, `appendix.tex:235-267`,
-  `appendix.tex:2283-2331`): `cqThreshold`, `cqSelection`, `cqRefSet`, `refSet_cqSelection_eq`.
+- **Proposition 7** (`appendix.tex:235-267`, `appendix.tex:2283-2331`): `cqThreshold`,
+  `cqSelection`, `cqRefSet`, `refSet_cqSelection_eq`.
 -/
 
 public section
@@ -143,7 +142,7 @@ private lemma swapSelection_liftCovSelection (Scov : (Fin n → 𝒳) → (Fin m
   · subst hk; simp [swapCalib_self]
   · simp [swapCalib_of_ne dc dt j y hk, hk]
 
-/-- **Outcome-independent covariate JOMI reference set** (`\label{alg:PI_cond_cov}`,
+/-- **Outcome-independent covariate JOMI reference set** (**Algorithm 1**,
 `implementation.tex:57-61`). -/
 noncomputable def covRefSet (Scov : (Fin n → 𝒳) → (Fin m → 𝒳) → Finset (Fin m))
     (𝔖 : Set (Finset (Fin m))) (xc : Fin n → 𝒳) (dt : Fin m → 𝒳) (j : Fin m) : Finset (Fin n) :=
@@ -160,7 +159,7 @@ theorem mem_covRefSet_iff (Scov : (Fin n → 𝒳) → (Fin m → 𝒳) → Fins
         Scov (Function.update xc i (dt j)) (Function.update dt j (xc i)) ∈ 𝔖 := by
   simp [covRefSet]
 
-/-- **Deterministic covariate JOMI prediction set** (`\label{alg:PI_cond_cov}`,
+/-- **Deterministic covariate JOMI prediction set** (**Algorithm 1**,
 `implementation.tex:64-69`). -/
 def covJomiPredictionSet (V : 𝒳 → 𝒴 → ℝ) (Scov : (Fin n → 𝒳) → (Fin m → 𝒳) → Finset (Fin m))
     (𝔖 : Set (Finset (Fin m))) (dc : Fin n → 𝒳 × 𝒴) (dt : Fin m → 𝒳) (α : ℝ) (j : Fin m) :
@@ -178,7 +177,7 @@ theorem mem_covJomiPredictionSet_iff (V : 𝒳 → 𝒴 → ℝ)
         augmentedQuantile (1 - α) (covRefSet Scov 𝔖 (fun i ↦ (dc i).1) dt j)
           (fun i : Fin n ↦ V (dc i).1 (dc i).2) := by rfl
 
-/-- **Randomized covariate JOMI prediction set** (`\label{alg:PI_cond_cov}`,
+/-- **Randomized covariate JOMI prediction set** (**Algorithm 1**,
 `implementation.tex:70-76`). -/
 def covJomiRandPredictionSet (V : 𝒳 → 𝒴 → ℝ) (Scov : (Fin n → 𝒳) → (Fin m → 𝒳) → Finset (Fin m))
     (𝔖 : Set (Finset (Fin m))) (dc : Fin n → 𝒳 × 𝒴) (dt : Fin m → 𝒳)
@@ -190,7 +189,7 @@ def covJomiRandPredictionSet (V : 𝒳 → 𝒴 → ℝ) (Scov : (Fin n → 𝒳
       u * (1 + (#(@Finset.filter (Fin n) (fun i ↦ V (dt j) y = V (dc i).1 (dc i).2)
         (Classical.decPred _) R) : ℝ))) / (1 + (#R : ℝ))) ≤ 1 - α}
 
-/-- `refSet` for `liftCovSelection Scov` coincides with `covRefSet` (`\label{alg:PI_cond_cov}`,
+/-- `refSet` for `liftCovSelection Scov` coincides with `covRefSet` (**Algorithm 1**,
 `implementation.tex:28-30, 57-61`). -/
 theorem refSet_liftCovSelection_eq (Scov : (Fin n → 𝒳) → (Fin m → 𝒳) → Finset (Fin m))
     (𝔖 : Set (Finset (Fin m))) (dc : Fin n → 𝒳 × 𝒴) (dt : Fin m → 𝒳) (j : Fin m) (y : 𝒴) :
@@ -198,7 +197,7 @@ theorem refSet_liftCovSelection_eq (Scov : (Fin n → 𝒳) → (Fin m → 𝒳)
   ext i; simp only [mem_refSet_iff, mem_covRefSet_iff, swapSelection_liftCovSelection]
 
 /-- `jomiPredictionSet` for `liftCovSelection Scov` coincides with `covJomiPredictionSet`
-(`\label{alg:PI_cond_cov}`, `implementation.tex:64-69`). -/
+(**Algorithm 1**, `implementation.tex:64-69`). -/
 theorem jomiPredictionSet_liftCovSelection_eq (V : 𝒳 → 𝒴 → ℝ)
     (Scov : (Fin n → 𝒳) → (Fin m → 𝒳) → Finset (Fin m))
     (𝔖 : Set (Finset (Fin m))) (dc : Fin n → 𝒳 × 𝒴) (dt : Fin m → 𝒳) (α : ℝ) (j : Fin m) :
@@ -207,7 +206,7 @@ theorem jomiPredictionSet_liftCovSelection_eq (V : 𝒳 → 𝒴 → ℝ)
   ext y; simp [mem_jomiPredictionSet_iff, refSet_liftCovSelection_eq]
 
 /-- `jomiRandPredictionSet` for `liftCovSelection Scov` coincides with `covJomiRandPredictionSet`
-(`\label{alg:PI_cond_cov}`, `implementation.tex:70-76`). -/
+(**Algorithm 1**, `implementation.tex:70-76`). -/
 theorem jomiRandPredictionSet_liftCovSelection_eq (V : 𝒳 → 𝒴 → ℝ)
     (Scov : (Fin n → 𝒳) → (Fin m → 𝒳) → Finset (Fin m)) (𝔖 : Set (Finset (Fin m)))
     (dc : Fin n → 𝒳 × 𝒴) (dt : Fin m → 𝒳) (α : ℝ) (j : Fin m) (u : ℝ) :
@@ -419,7 +418,7 @@ theorem mem_topKSelection_iff (score : 𝒳 → ℝ) (K : ℕ) (xc : Fin n → �
       topKThreshold score K xc dt < (score (dt j) : WithTop ℝ) := by simp [topKSelection]
 
 /-- **Universal top-`K` reference set** `\widehat{\mathcal{R}}_{\mathrm{topk}}`
-(`\label{eq:topK_ref_set}`, `appendix.tex:193`). -/
+(Appendix B.1, `appendix.tex:193`). -/
 noncomputable def topKRefSet (score : 𝒳 → ℝ) (K : ℕ) (xc : Fin n → 𝒳) (dt : Fin m → 𝒳) :
     Finset (Fin n) := aboveThreshold score (topKThreshold score K xc dt) xc
 
@@ -454,7 +453,7 @@ private lemma topKThreshold_le_proxy (score : 𝒳 → ℝ) (K : ℕ) (xc : Fin 
   exact_mod_cast Finset.card_le_card (Finset.filter_subset_filter _ (Finset.erase_subset j _))
 
 /-- Whenever `topKThreshold < score (dt j)`, `topKThreshold` equals `topKProxyThreshold`
-(`\label{eq:topk_ttj}`, `appendix.tex:2225-2240`). -/
+(Appendix D.6, `appendix.tex:2225-2240`). -/
 theorem topKThreshold_eq_proxy_of_lt (score : 𝒳 → ℝ) (K : ℕ) (xc : Fin n → 𝒳) (dt : Fin m → 𝒳)
     {j : Fin m} (hj : topKThreshold score K xc dt < (score (dt j) : WithTop ℝ)) :
     topKThreshold score K xc dt = topKProxyThreshold score K xc dt j := by
@@ -473,7 +472,7 @@ theorem topKThreshold_eq_proxy_of_lt (score : 𝒳 → ℝ) (K : ℕ) (xc : Fin 
   rw [← ht₀_eq, topKProxyThreshold]
   exact finiteThresholdInf_le_coe_of_mem ht₀_mem (hfilter ▸ hPt₀)
 
-/-- **Closed-form JOMI reference set for top-`K` selection** (`\label{prop:topK}`,
+/-- **Closed-form JOMI reference set for top-`K` selection** (**Proposition 6**,
 `appendix.tex:203-209`, `appendix.tex:2206-2280`). -/
 theorem refSet_topKSelection_eq (score : 𝒳 → ℝ) (K : ℕ) (𝔖 : Set (Finset (Fin m)))
     (dc : Fin n → 𝒳 × 𝒴) (dt : Fin m → 𝒳) {j : Fin m}
@@ -648,8 +647,7 @@ theorem refSet_jqSelection_eq (score : 𝒳 → ℝ) (q : ℝ) (𝔖 : Set (Fins
 
 /-! ### Selection based on calibration quantiles and closed-form reference set -/
 
-/-- **Calibration-quantile threshold** `T_{\mathrm{cq}}` (`\label{eq:cq_selection}`,
-`appendix.tex:241`). -/
+/-- **Calibration-quantile threshold** `T_{\mathrm{cq}}` (Appendix B.2, `appendix.tex:241`). -/
 noncomputable def cqThreshold (score : 𝒳 → ℝ) (q : ℝ) (xc : Fin n → 𝒳) (dt : Fin m → 𝒳) :
     WithTop ℝ :=
   finiteThresholdInf (covScorePool score xc dt) fun t ↦ q * (n : ℝ) ≤
@@ -665,7 +663,7 @@ noncomputable def cqProxyThreshold (score : 𝒳 → ℝ) (q : ℝ) (xc : Fin n 
       (Classical.decPred _) Finset.univ) : ℝ)
 
 /-- **Calibration-quantile selection set** `\widehat{\mathcal{S}}_{\mathrm{cq}}`
-(`\label{eq:cq_selection}`, `appendix.tex:240`). -/
+(Appendix B.2, `appendix.tex:240`). -/
 noncomputable def cqSelection (score : 𝒳 → ℝ) (q : ℝ) (xc : Fin n → 𝒳) (dt : Fin m → 𝒳) :
     Finset (Fin m) := aboveThreshold score (cqThreshold score q xc dt) dt
 
@@ -760,14 +758,14 @@ private lemma cqThreshold_eq_proxy_of_proxy_lt (score : 𝒳 → ℝ) (q : ℝ) 
   exact finiteThresholdInf_le_coe_of_mem ht₀_mem (by rwa [heq, Finset.card_map] at hPt₀)
 
 /-- Whenever `cqThreshold < score (dt j)`, `cqThreshold` equals `cqProxyThreshold`
-(`\label{eq:cq_ttj}`, `appendix.tex:2293-2305, 2320`). -/
+(Appendix D.7, `appendix.tex:2293-2305, 2320`). -/
 theorem cqThreshold_eq_proxy_of_lt (score : 𝒳 → ℝ) (q : ℝ) (xc : Fin n → 𝒳) (dt : Fin m → 𝒳)
     {j : Fin m} (hj : cqThreshold score q xc dt < (score (dt j) : WithTop ℝ)) :
     cqThreshold score q xc dt = cqProxyThreshold score q xc dt j :=
   cqThreshold_eq_proxy_of_proxy_lt score q xc dt
     ((cqProxyThreshold_le_cqThreshold score q xc dt j).trans_lt hj)
 
-/-- **Closed-form JOMI reference set for calibration-quantile selection** (`\label{prop:cq}`,
+/-- **Closed-form JOMI reference set for calibration-quantile selection** (**Proposition 7**,
 `appendix.tex:251-258`, `appendix.tex:2283-2331`). -/
 theorem refSet_cqSelection_eq (score : 𝒳 → ℝ) (q : ℝ) (𝔖 : Set (Finset (Fin m)))
     (dc : Fin n → 𝒳 × 𝒴) (dt : Fin m → 𝒳) {j : Fin m}

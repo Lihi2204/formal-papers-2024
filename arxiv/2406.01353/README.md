@@ -1,5 +1,7 @@
 # Bohr Recurrence and Density of Non-Lacunary Semigroups of $\mathbb{N}$
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 under standard Lean axioms of all definitions, lemmas, propositions,
 theorems, corollaries, and counterexamples in Nikos Frantzikinakis, Bernard Host, and Bryna Kra,
 *Bohr recurrence and density of non-lacunary semigroups of $\mathbb{N}$*
@@ -10,7 +12,7 @@ theorems, corollaries, and counterexamples in Nikos Frantzikinakis, Bernard Host
 - **Title**: *Bohr recurrence and density of non-lacunary semigroups of ℕ*
 - **Author(s)**: Nikos Frantzikinakis, Bernard Host, Bryna Kra
 - **Copyright**: Copyright © 2024 Nikos Frantzikinakis, Bernard Host, Bryna Kra (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.01353 (`arXiv:2406.01353v2`); DOI: https://doi.org/10.1090/proc/17006; Proceedings of the American Mathematical Society
+- **Source**: https://arxiv.org/abs/2406.01353 (`arXiv:2406.01353v3`); DOI: https://doi.org/10.1090/proc/17006; Proceedings of the American Mathematical Society
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,5 +1,7 @@
 # From Sontag's to Cardano-Lyapunov Formula for Systems Not Affine in the Control: Convection-Enabled PDE Stabilization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of **Mohamed Camil Belhadjoudja, Miroslav Krstić, Mohamed Maghenem, and Emmanuel Witrant**, *"From Sontag's to Cardano-Lyapunov Formula for Systems Not Affine in the Control: Convection-Enabled PDE Stabilization"* (`arXiv:2403.18071v1`).
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Levin, José M. Ramón, Juan
    Ruiz-Alvarez, Dionisio F. Yáñez, "Weighted Essentially Non-Oscillatory Shepard method",
-   arXiv:2412.02286, https://arxiv.org/abs/2412.02286v3. Original paper copyright (c) 2024 the
+   arXiv:2412.02286, https://arxiv.org/abs/2412.02286v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -65,7 +65,7 @@ properties for the WENO-Shepard method:
 
 ## Source correspondence
 
-`nonlinearshepard_v3.tex` (`arXiv:2412.02286v3`):
+`nonlinearshepard_v3.tex` (`arXiv:2412.02286v1`):
 * Stencils $\mathcal{S}_i$: `stencil`, `self_mem_stencil`, `card_stencil_pos`,
   `card_stencil_le`.
 * Linear least squares over $\Pi_1(\mathbb{R}^n)$ and smoothness indicators $I_i$:
@@ -79,7 +79,7 @@ properties for the WENO-Shepard method:
 
 ## Formalization Notes
 
-Statement discrepancies in `arXiv:2412.02286v3` are documented with standing-assumption
+Statement discrepancies in `arXiv:2412.02286v1` are documented with standing-assumption
 counterexamples and sharp repairs in `README.md#formalization-notes`. In particular, Property
 P2 (`\label{P2sm1d}`, asserting $I_i \nrightarrow 0$ as $h \to 0$ when a discontinuity crosses
 $\mathcal{S}_i$) requires $\mathcal{S}_i$ to contain a $\Pi_1(\mathbb{R}^n)$-unisolvent sub-stencil

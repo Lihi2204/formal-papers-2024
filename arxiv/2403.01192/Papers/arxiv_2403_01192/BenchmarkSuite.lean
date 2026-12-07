@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maojiang Tian, Minyang Chen, Wei Du, Yang
    Tang, Yaochu Jin, Gary G. Yen, "A Composite Decomposition Method for Large-Scale Global
-   Optimization", arXiv:2403.01192 (v1), https://arxiv.org/abs/2403.01192v1. Original paper
+   Optimization", arXiv:2403.01192 (v2), https://arxiv.org/abs/2403.01192v2. Original paper
    copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,12 +22,12 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# BMS Benchmark Suite `f₁`–`f₁₅` (`arXiv:2403.01192v1`, Section IV.A, Table II)
+# BMS Benchmark Suite `f₁`–`f₁₅` (`arXiv:2403.01192v2`, Section IV.A, Table II)
 
 Formalization of the 15 Benchmark based on Multiple Separability (BMS) test functions
 `bmsF1`–`bmsF15` and regularized `bmsF15Shifted` from Section IV.A, Table II
 of Tian, Chen, Du, Tang, Jin, and Yen, *"A Composite Decomposition Method for Large-Scale Global
-Optimization"* (`arXiv:2403.01192v1`):
+Optimization"* (`arXiv:2403.01192v2`):
 1. **Benchmark slice arithmetic and definitions**: `bmsBlock_le_quarter`, `bmsBlock_le_D`,
    `bms_slice_lengths_exact`, `bmsF1`–`bmsF9` (fully separable), `bmsF10` (`bmsF10OptVec`),
    `bmsF11`–`bmsF15` (partially separable), and regularized `bmsF15Shifted`, with `_def` and
@@ -59,7 +59,7 @@ Optimization"* (`arXiv:2403.01192v1`):
 
 ## Source correspondence
 
-Anchored to `TAI_template.tex` (`arXiv:2403.01192v1`, Section IV.A,
+Anchored to `TAI_template.tex` (`arXiv:2403.01192v2`, Section IV.A,
 Table II `\label{tab BMS}`, lines 887–964):
 - `bmsF1`–`bmsF6` (`f₁`–`f₆`, lines 896–901); `bmsF7`–`bmsF9` (`f₇`–`f₉`, lines 903–905);
   `bmsF10`–`bmsF15` (`f₁₀`–`f₁₅`, lines 907–912); slice dimensions `D ∈ {1000, …, 5000}`, `m = 50`

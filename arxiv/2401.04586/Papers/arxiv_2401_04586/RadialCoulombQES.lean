@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: C. Quesne, "Quasi-exactly solvable
-   potentials in Wigner-Dunkl quantum mechanics", arXiv:2401.04586 (v1),
+   potentials in Wigner-Dunkl quantum mechanics", arXiv:2401.04586 (v2),
    https://arxiv.org/abs/2401.04586. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Radial Coulomb and Quasi-Exactly Solvable Radial Coulomb Eigenstates
 
 Formalizes the three-dimensional radial Coulomb reduction in Section 4 of Quesne (2024),
-`arXiv:2401.04586v1` (`main.tex` lines 234–259, Eqs. (20)–(22)):
+`arXiv:2401.04586v2` (`main.tex` lines 234–259, Eqs. (20)–(22)):
 1. The exactly solvable (ES) radial Coulomb Hamiltonian (Eq. (20)) and its generalized Laguerre
    eigenfunctions, regularity, and `L²(0, ∞)` integrability for `0 < α` and `-1 < l`.
 2. The `n`-th quasi-exactly solvable (QES) radial Coulomb polynomial operator (Eqs. (21)–(22)),

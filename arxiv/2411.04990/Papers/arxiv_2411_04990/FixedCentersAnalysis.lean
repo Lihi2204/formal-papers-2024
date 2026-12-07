@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Karagodin, Yury Polyanskiy, Philippe
-   Rigollet, "Clustering in Causal Attention Masking", arXiv:2411.04990 (v1),
+   Rigollet, "Clustering in Causal Attention Masking", arXiv:2411.04990 (v2),
    https://arxiv.org/abs/2411.04990. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 Analytic foundations, interaction-potential estimates, circular wrapping, and isolated 1D
 critical points for causal attention dynamics with frozen tokens (Theorem 5.1 and Remark 2)
-from Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v1`).
+from Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v2`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ from Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v1`).
 
 ## Source correspondence
 
-Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`), lines
+Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v2`), lines
 721–746, 781–794, and 1681–1752. Note that `fixedCentersE` includes the $-\beta^{-1}$ scaling
 omitted in line 1686 (`neg_inv_Z_mul_deriv_fixedCentersE_eq_field`).
 -/

@@ -28,7 +28,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 
 This module completes the proof of Proposition 6 (`prop:loosely`) and Appendix C (`app:loose`)
 from Eugenio Clerico, *Optimal e-value testing for properly constrained hypotheses*
-(`arXiv:2412.21125v2`), on general closed domains `X ⊆ ℝⁿ`, under standard Lean axioms:
+(`arXiv:2412.21125v3`), on general closed domains `X ⊆ ℝⁿ`, under standard Lean axioms:
 
 - Projecting `(Φ', Φ'')` onto `Span (pairConstraint Φ' Φ'')` produces a minimal tight
   constraint `Ψ` for the auxiliary sub-hypothesis `H' = {P ∈ 𝒫_Φ | ⟨P, Φ⟩ = 0}` with a

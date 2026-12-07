@@ -1,12 +1,14 @@
-# Formalization of *On properties of Schmidt Decomposition* (`arXiv:2411.05703v1`)
+# Formalization of *On properties of Schmidt Decomposition* (`arXiv:2411.05703v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a complete Lean 4 formalization under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) of Mithilesh Kumar's paper *"On properties of Schmidt
-Decomposition"* (`arXiv:2411.05703v1`), covering all definitions, observations, lemmas,
+Decomposition"* (`arXiv:2411.05703v2`), covering all definitions, observations, lemmas,
 theorems, and corollaries across Sections I–III of `main.tex`
 and the local-unitary Schmidt-basis diagram `Schmidt.png`.
 
-Three literal statements in `arXiv:2411.05703v1` (Theorems 1, 2, and 8) omit boundary/normality
+Three literal statements in `arXiv:2411.05703v2` (Theorems 1, 2, and 8) omit boundary/normality
 hypotheses needed as stated; each discrepancy is verified by an explicit counterexample theorem
 under standard Lean axioms and proved in its sharp repaired form (logged in
 [Formalization Notes](#formalization-notes)).
@@ -16,14 +18,14 @@ under standard Lean axioms and proved in its sharp repaired form (logged in
 - **Title**: *On properties of Schmidt Decomposition*
 - **Author(s)**: Mithilesh Kumar
 - **Copyright**: Copyright © 2024 Mithilesh Kumar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.05703 (`arXiv:2411.05703v1`); arXiv quant-ph (2024)
+- **Source**: https://arxiv.org/abs/2411.05703 (`arXiv:2411.05703v2`); arXiv quant-ph (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2411.05703v1` (`main.tex`,
+- **Formalized version**: `arXiv:2411.05703v2` (`main.tex`,
   493 lines, plus Figure 1 `Schmidt.png`).
 - **Namespace**: All declarations live in `Papers.arxiv_2411_05703` and are re-exported by
   [`Papers/arxiv-2411.05703.lean`](Papers/arxiv_2411_05703/).
@@ -60,7 +62,7 @@ under standard Lean axioms and proved in its sharp repaired form (logged in
 ## Formalization Notes
 
 This document records the statement discrepancies identified while formalizing Mithilesh Kumar,
-*"On properties of Schmidt Decomposition"* (`arXiv:2411.05703v1`), in
+*"On properties of Schmidt Decomposition"* (`arXiv:2411.05703v2`), in
 `main.tex`. Every counterexample theorem below is proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on normalized quantum states,
 and each theorem has a sharp repaired formalization in `Papers.arxiv_2411_05703`.

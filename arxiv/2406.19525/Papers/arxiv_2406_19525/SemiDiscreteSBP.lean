@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Nordström, Arnaud. G. Malan, "An Energy
-   Stable Nonlinear Incompressible Multi-Phase Flow Formulation", arXiv:2406.19525,
+   Stable Nonlinear Incompressible Multi-Phase Flow Formulation", arXiv:2406.19525v2,
    https://arxiv.org/abs/2406.19525, DOI: https://doi.org/10.1016/j.jcp.2024.113685. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 
 Formalization of Section 4 (`A stable straightforward nonlinear numerical approximation`) of Jan
 Nordström and Arnaud G. Malan, *An Energy Stable Nonlinear Incompressible Multi-Phase Flow
-Formulation* (`arXiv:2406.19525`), constructed on Kronecker-product summation-by-parts (SBP)
+Formulation* (`arXiv:2406.19525v2`), constructed on Kronecker-product summation-by-parts (SBP)
 matrices over rectangular 2D nodal grids `Fin N × Fin M` and 4-component state vectors
 `Fin 4 × (Fin N × Fin M) → ℝ`.
 
@@ -50,21 +50,21 @@ matrices over rectangular 2D nodal grids `Fin N × Fin M` and 4-component state 
 
 ## Source correspondence
 
-- `VOF.v15.tex`, Section 4 (`\label{numerics}`, lines 423–470):
-  - `\label{illustration}` (lines 431–447, 461): `nodalBlockMatrix`,
-    `nodalBlockMatrix_subblock_eq_diagonal`, `isSymm_nodalBlockMatrix`,
-    `nodalBlockMatrix_mul_one_kronecker_diagonal`, `nodalBlockMatrix_mul_sbpSystemP`.
-  - `\label{Multi-SBP}` (lines 431, 448–457): `IsOneDimSBPOperator`,
+- `VOF.v21_clean.tex`, Section 4 (lines 439–495):
+  - Eq. (4.2) (lines 451–468): `nodalBlockMatrix`, `nodalBlockMatrix_subblock_eq_diagonal`,
+    `isSymm_nodalBlockMatrix`, `nodalBlockMatrix_mul_one_kronecker_diagonal`,
+    `nodalBlockMatrix_mul_sbpSystemP`.
+  - Eqs. (4.1)–(4.2) (lines 446–479): `IsOneDimSBPOperator`,
     `isOneDimSBPOperator_of_isFSBPOperator`, `gridIdentity`,
     `discreteTildeI`, `gridP`, `sbpSystemP`, `tildeSystemP`, `gridDiff`, `sbpSystemDiff`,
     `gridBoundary`, `sbpSystemBoundary`, `grid_sbp_ibp`, `sbpSystem_sbp_ibp`,
     `dotProduct_gridBoundary_zero_mulVec`, `dotProduct_gridBoundary_one_mulVec`,
     `dotProduct_sbpSystemBoundary_zero_mulVec`, `dotProduct_sbpSystemBoundary_one_mulVec`.
-  - `\label{SWE_Disc}` (lines 429–431): `discreteVelocity`, `discretePressure`, `discreteA`,
+  - Eq. (4.1) (lines 446–450): `discreteVelocity`, `discretePressure`, `discreteA`,
     `discreteB`, `discreteTotalStress`, `discreteFluxS`, `IsSemiDiscreteVOFAt`.
-  - `\label{SWE_Disc_energy}` (lines 458–461): `discreteA_mul_sbpSystemP`,
+  - Eq. (4.3) (lines 482–486): `discreteA_mul_sbpSystemP`,
     `discreteB_mul_sbpSystemP`, `semiDiscrete_energy_intermediate`.
-  - `\label{Disc_energy_final}` (lines 462–466): `discreteEnergySq`, `discreteEnergySq_nonneg`,
+  - Eq. (4.4) (lines 487–491): `discreteEnergySq`, `discreteEnergySq_nonneg`,
     `hasDerivAt_discreteEnergySq_of_isSemiDiscreteVOF`,
     `deriv_discreteEnergySq_add_eq_zero_of_isSemiDiscreteVOF`, `discreteViscousStress`,
     `discrete_viscous_dissipation_eq`, `discrete_viscous_dissipation_nonneg`.
@@ -74,7 +74,7 @@ matrices over rectangular 2D nodal grids `Fin N × Fin M` and 4-component state 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_19525
 
@@ -93,10 +93,10 @@ def nodalBlockMatrix (C : (Fin N × Fin M) → Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n × (Fin N × Fin M)) (Fin n × (Fin N × Fin M)) ℝ :=
   Matrix.of fun (a, q₁) (b, q₂) ↦ if q₁ = q₂ then C q₁ a b else 0
 theorem nodalBlockMatrix_def (C : (Fin N × Fin M) → Matrix (Fin n) (Fin n) ℝ) :
-    nodalBlockMatrix C = Matrix.of fun (a, q₁) (b, q₂) ↦ if q₁ = q₂ then C q₁ a b else 0 := rfl
+    nodalBlockMatrix C = Matrix.of fun (a, q₁) (b, q₂) ↦ if q₁ = q₂ then C q₁ a b else 0 := by rfl
 @[simp, grind =] theorem nodalBlockMatrix_apply (C : (Fin N × Fin M) → Matrix (Fin n) (Fin n) ℝ)
     (a b : Fin n) (q₁ q₂ : Fin N × Fin M) :
-    nodalBlockMatrix C (a, q₁) (b, q₂) = if q₁ = q₂ then C q₁ a b else 0 := rfl
+    nodalBlockMatrix C (a, q₁) (b, q₂) = if q₁ = q₂ then C q₁ a b else 0 := by rfl
 
 /-- Extracting the $(a, b)$ block of `nodalBlockMatrix C` recovers $\mathrm{diag}(c_{ab}(q))$. -/
 theorem nodalBlockMatrix_subblock_eq_diagonal
@@ -145,11 +145,11 @@ def IsOneDimSBPOperator {N : ℕ} (p : Fin N → ℝ) (Q D : Matrix (Fin N) (Fin
   (∀ i, 0 < p i) ∧ Q + Qᵀ = sbpBoundaryOp N ∧ D = Matrix.diagonal (fun i ↦ (p i)⁻¹) * Q
 theorem isOneDimSBPOperator_def {N : ℕ} (p : Fin N → ℝ) (Q D : Matrix (Fin N) (Fin N) ℝ) :
     IsOneDimSBPOperator p Q D = ((∀ i, 0 < p i) ∧ Q + Qᵀ = sbpBoundaryOp N ∧
-      D = Matrix.diagonal (fun i ↦ (p i)⁻¹) * Q) := rfl
-@[simp, grind =] theorem isOneDimSBPOperator_iff {N : ℕ} (p : Fin N → ℝ)
+      D = Matrix.diagonal (fun i ↦ (p i)⁻¹) * Q) := by rfl
+@[grind =] theorem isOneDimSBPOperator_iff {N : ℕ} (p : Fin N → ℝ)
     (Q D : Matrix (Fin N) (Fin N) ℝ) :
     IsOneDimSBPOperator p Q D ↔ (∀ i, 0 < p i) ∧ Q + Qᵀ = sbpBoundaryOp N ∧
-      D = Matrix.diagonal (fun i ↦ (p i)⁻¹) * Q := Iff.rfl
+      D = Matrix.diagonal (fun i ↦ (p i)⁻¹) * Q := by exact Iff.rfl
 
 namespace IsOneDimSBPOperator
 variable {N : ℕ} {p : Fin N → ℝ} {Q D : Matrix (Fin N) (Fin N) ℝ}
@@ -199,7 +199,7 @@ section KroneckerSBP
 def gridIdentity (N M : ℕ) : Matrix (Fin N × Fin M) (Fin N × Fin M) ℝ :=
   (1 : Matrix (Fin N) (Fin N) ℝ) ⊗ₖ (1 : Matrix (Fin M) (Fin M) ℝ)
 theorem gridIdentity_def (N M : ℕ) :
-    gridIdentity N M = (1 : Matrix (Fin N) (Fin N) ℝ) ⊗ₖ (1 : Matrix (Fin M) (Fin M) ℝ) := rfl
+    gridIdentity N M = (1 : Matrix (Fin N) (Fin N) ℝ) ⊗ₖ (1 : Matrix (Fin M) (Fin M) ℝ) := by rfl
 @[simp, grind =] theorem gridIdentity_eq_one (N M : ℕ) : gridIdentity N M = 1 :=
   Matrix.one_kronecker_one
 
@@ -208,7 +208,7 @@ theorem gridIdentity_def (N M : ℕ) :
 def discreteTildeI (N M : ℕ) : Matrix (Fin 4 × (Fin N × Fin M)) (Fin 4 × (Fin N × Fin M)) ℝ :=
   Matrix.diagonal (![1, 1, 1, 0] : Fin 4 → ℝ) ⊗ₖ gridIdentity N M
 theorem discreteTildeI_def (N M : ℕ) :
-    discreteTildeI N M = Matrix.diagonal (![1, 1, 1, 0] : Fin 4 → ℝ) ⊗ₖ gridIdentity N M := rfl
+    discreteTildeI N M = Matrix.diagonal (![1, 1, 1, 0] : Fin 4 → ℝ) ⊗ₖ gridIdentity N M := by rfl
 private lemma discreteTildeI_eq_diagonal (N M : ℕ) : discreteTildeI N M =
     Matrix.diagonal (fun x : Fin 4 × (Fin N × Fin M) ↦ (![1, 1, 1, 0] : Fin 4 → ℝ) x.1) := by
   rw [discreteTildeI_def, gridIdentity_eq_one, ← Matrix.diagonal_one,
@@ -223,7 +223,7 @@ variable {N M : ℕ} (px : Fin N → ℝ) (py : Fin M → ℝ)
 
 /-- Scalar 2D quadrature matrix $\mathbb{P} = P_x \otimes P_y$. -/
 def gridP : Matrix (Fin N × Fin M) (Fin N × Fin M) ℝ := Matrix.diagonal px ⊗ₖ Matrix.diagonal py
-theorem gridP_def : gridP px py = Matrix.diagonal px ⊗ₖ Matrix.diagonal py := rfl
+theorem gridP_def : gridP px py = Matrix.diagonal px ⊗ₖ Matrix.diagonal py := by rfl
 private lemma gridP_eq_diagonal :
     gridP px py = Matrix.diagonal (fun q : Fin N × Fin M ↦ px q.1 * py q.2) :=
   Matrix.diagonal_kronecker_diagonal px py
@@ -236,7 +236,7 @@ private lemma isSymm_gridP : (gridP px py).IsSymm := by
 /-- System 4-component 2D quadrature matrix $\mathbf{P} = I_4 \otimes \mathbb{P}$. -/
 def sbpSystemP : Matrix (Fin 4 × (Fin N × Fin M)) (Fin 4 × (Fin N × Fin M)) ℝ :=
   (1 : Matrix (Fin 4) (Fin 4) ℝ) ⊗ₖ gridP px py
-theorem sbpSystemP_def : sbpSystemP px py = (1 : Matrix (Fin 4) (Fin 4) ℝ) ⊗ₖ gridP px py := rfl
+theorem sbpSystemP_def : sbpSystemP px py = (1 : Matrix (Fin 4) (Fin 4) ℝ) ⊗ₖ gridP px py := by rfl
 private lemma sbpSystemP_eq_diagonal : sbpSystemP px py =
     Matrix.diagonal (fun x : Fin 4 × (Fin N × Fin M) ↦ px x.2.1 * py x.2.2) := by
   rw [sbpSystemP_def, gridP_eq_diagonal, ← Matrix.diagonal_one,
@@ -250,7 +250,7 @@ private lemma isSymm_sbpSystemP : (sbpSystemP px py).IsSymm := by
 /-- Modified singular quadrature matrix $\mathbf{\tilde P} = \mathbf{P} \mathbf{\tilde I}$. -/
 def tildeSystemP : Matrix (Fin 4 × (Fin N × Fin M)) (Fin 4 × (Fin N × Fin M)) ℝ :=
   sbpSystemP px py * discreteTildeI N M
-theorem tildeSystemP_def : tildeSystemP px py = sbpSystemP px py * discreteTildeI N M := rfl
+theorem tildeSystemP_def : tildeSystemP px py = sbpSystemP px py * discreteTildeI N M := by rfl
 private lemma tildeSystemP_eq_diagonal : tildeSystemP px py =
     Matrix.diagonal (fun x : Fin 4 × (Fin N × Fin M) ↦
       (px x.2.1 * py x.2.2) * (![1, 1, 1, 0] : Fin 4 → ℝ) x.1) := by
@@ -267,18 +267,19 @@ private lemma isSymm_tildeSystemP : (tildeSystemP px py).IsSymm := by
 def gridBoundary (j : Fin 2) : Matrix (Fin N × Fin M) (Fin N × Fin M) ℝ := match j with
   | 0 => sbpBoundaryOp N ⊗ₖ Matrix.diagonal py | 1 => Matrix.diagonal px ⊗ₖ sbpBoundaryOp M
 theorem gridBoundary_def (j : Fin 2) : gridBoundary px py j = match j with
-  | 0 => sbpBoundaryOp N ⊗ₖ Matrix.diagonal py | 1 => Matrix.diagonal px ⊗ₖ sbpBoundaryOp M := rfl
+  | 0 => sbpBoundaryOp N ⊗ₖ Matrix.diagonal py | 1 => Matrix.diagonal px ⊗ₖ sbpBoundaryOp M :=
+  by rfl
 @[simp, grind =] theorem gridBoundary_zero :
-    gridBoundary px py 0 = sbpBoundaryOp N ⊗ₖ Matrix.diagonal py := rfl
+    gridBoundary px py 0 = sbpBoundaryOp N ⊗ₖ Matrix.diagonal py := by rfl
 @[simp, grind =] theorem gridBoundary_one :
-    gridBoundary px py 1 = Matrix.diagonal px ⊗ₖ sbpBoundaryOp M := rfl
+    gridBoundary px py 1 = Matrix.diagonal px ⊗ₖ sbpBoundaryOp M := by rfl
 
 /-- Four-component 2D directional SBP boundary matrices $\mathbf{B}_{x_j} = I_4 \otimes
 \mathbb{B}_{x_j}$. -/
 def sbpSystemBoundary (j : Fin 2) : Matrix (Fin 4 × (Fin N × Fin M)) (Fin 4 × (Fin N × Fin M)) ℝ :=
   (1 : Matrix (Fin 4) (Fin 4) ℝ) ⊗ₖ gridBoundary px py j
 theorem sbpSystemBoundary_def (j : Fin 2) :
-    sbpSystemBoundary px py j = (1 : Matrix (Fin 4) (Fin 4) ℝ) ⊗ₖ gridBoundary px py j := rfl
+    sbpSystemBoundary px py j = (1 : Matrix (Fin 4) (Fin 4) ℝ) ⊗ₖ gridBoundary px py j := by rfl
 @[simp, grind =] theorem sbpSystemBoundary_apply (j : Fin 2) (a b : Fin 4) (q₁ q₂ : Fin N × Fin M) :
     sbpSystemBoundary px py j (a, q₁) (b, q₂) =
       if a = b then gridBoundary px py j q₁ q₂ else 0 := by
@@ -300,18 +301,18 @@ variable {N M : ℕ} (Dx : Matrix (Fin N) (Fin N) ℝ) (Dy : Matrix (Fin M) (Fin
 def gridDiff (j : Fin 2) : Matrix (Fin N × Fin M) (Fin N × Fin M) ℝ := match j with
   | 0 => Dx ⊗ₖ (1 : Matrix (Fin M) (Fin M) ℝ) | 1 => (1 : Matrix (Fin N) (Fin N) ℝ) ⊗ₖ Dy
 theorem gridDiff_def (j : Fin 2) : gridDiff Dx Dy j = match j with
-  | 0 => Dx ⊗ₖ (1 : Matrix (Fin M) (Fin M) ℝ) | 1 => (1 : Matrix (Fin N) (Fin N) ℝ) ⊗ₖ Dy := rfl
+  | 0 => Dx ⊗ₖ (1 : Matrix (Fin M) (Fin M) ℝ) | 1 => (1 : Matrix (Fin N) (Fin N) ℝ) ⊗ₖ Dy := by rfl
 @[simp, grind =] theorem gridDiff_zero : gridDiff Dx Dy 0 = Dx ⊗ₖ (1 : Matrix (Fin M) (Fin M) ℝ) :=
-  rfl
+  by rfl
 @[simp, grind =] theorem gridDiff_one : gridDiff Dx Dy 1 = (1 : Matrix (Fin N) (Fin N) ℝ) ⊗ₖ Dy :=
-  rfl
+  by rfl
 
 /-- Four-component 2D directional SBP differentiation matrices $\mathbf{D}_{x_j} = I_4 \otimes
 \mathbb{D}_{x_j}$. -/
 def sbpSystemDiff (j : Fin 2) : Matrix (Fin 4 × (Fin N × Fin M)) (Fin 4 × (Fin N × Fin M)) ℝ :=
   (1 : Matrix (Fin 4) (Fin 4) ℝ) ⊗ₖ gridDiff Dx Dy j
 theorem sbpSystemDiff_def (j : Fin 2) :
-    sbpSystemDiff Dx Dy j = (1 : Matrix (Fin 4) (Fin 4) ℝ) ⊗ₖ gridDiff Dx Dy j := rfl
+    sbpSystemDiff Dx Dy j = (1 : Matrix (Fin 4) (Fin 4) ℝ) ⊗ₖ gridDiff Dx Dy j := by rfl
 @[simp, grind =] theorem sbpSystemDiff_apply (j : Fin 2) (a b : Fin 4) (q₁ q₂ : Fin N × Fin M) :
     sbpSystemDiff Dx Dy j (a, q₁) (b, q₂) = if a = b then gridDiff Dx Dy j q₁ q₂ else 0 := by
   simp [sbpSystemDiff_def, Matrix.one_apply]
@@ -466,31 +467,31 @@ variable {N M : ℕ}
 noncomputable def discreteVelocity (Φ : Fin 4 × (Fin N × Fin M) → ℝ)
     (i : Fin 2) (q : Fin N × Fin M) : ℝ := Φ (⟨i.1 + 1, by omega⟩, q) / Φ (0, q)
 theorem discreteVelocity_def (Φ : Fin 4 × (Fin N × Fin M) → ℝ) (i : Fin 2) (q : Fin N × Fin M) :
-    discreteVelocity Φ i q = Φ (⟨i.1 + 1, by omega⟩, q) / Φ (0, q) := rfl
+    discreteVelocity Φ i q = Φ (⟨i.1 + 1, by omega⟩, q) / Φ (0, q) := by rfl
 @[simp, grind =] theorem discreteVelocity_zero (Φ : Fin 4 × (Fin N × Fin M) → ℝ)
-    (q : Fin N × Fin M) : discreteVelocity Φ 0 q = Φ (1, q) / Φ (0, q) := rfl
+    (q : Fin N × Fin M) : discreteVelocity Φ 0 q = Φ (1, q) / Φ (0, q) := by rfl
 @[simp, grind =] theorem discreteVelocity_one (Φ : Fin 4 × (Fin N × Fin M) → ℝ)
-    (q : Fin N × Fin M) : discreteVelocity Φ 1 q = Φ (2, q) / Φ (0, q) := rfl
+    (q : Fin N × Fin M) : discreteVelocity Φ 1 q = Φ (2, q) / Φ (0, q) := by rfl
 
 /-- Nodal pressure $p(q) = \phi_3(q)$ recovered from the fourth component of $\vec\Phi$. -/
 def discretePressure (Φ : Fin 4 × (Fin N × Fin M) → ℝ) (q : Fin N × Fin M) : ℝ := Φ (3, q)
 theorem discretePressure_def (Φ : Fin 4 × (Fin N × Fin M) → ℝ) :
-    discretePressure Φ = fun q ↦ Φ (3, q) := rfl
+    discretePressure Φ = fun q ↦ Φ (3, q) := by rfl
 @[simp, grind =] theorem discretePressure_apply (Φ : Fin 4 × (Fin N × Fin M) → ℝ)
-    (q : Fin N × Fin M) : discretePressure Φ q = Φ (3, q) := rfl
+    (q : Fin N × Fin M) : discretePressure Φ q = Φ (3, q) := by rfl
 
 /-- Nodal convective block matrix $\mathbf{A}_j$ injecting $\mathrm{diag}(u_j, u_j, u_j, 0)$. -/
 def discreteA (u : Fin 2 → (Fin N × Fin M) → ℝ) (j : Fin 2) :
     Matrix (Fin 4 × (Fin N × Fin M)) (Fin 4 × (Fin N × Fin M)) ℝ :=
   nodalBlockMatrix fun q ↦ Matrix.diagonal ![u j q, u j q, u j q, 0]
 theorem discreteA_def (u : Fin 2 → (Fin N × Fin M) → ℝ) (j : Fin 2) :
-    discreteA u j = nodalBlockMatrix fun q ↦ Matrix.diagonal ![u j q, u j q, u j q, 0] := rfl
+    discreteA u j = nodalBlockMatrix fun q ↦ Matrix.diagonal ![u j q, u j q, u j q, 0] := by rfl
 private lemma discreteA_eq_diagonal (u : Fin 2 → (Fin N × Fin M) → ℝ) (j : Fin 2) :
     discreteA u j = Matrix.diagonal (fun x : Fin 4 × (Fin N × Fin M) ↦
       ![u j x.2, u j x.2, u j x.2, 0] x.1) := nodalBlockMatrix_diagonal _
 @[simp, grind =] theorem discreteA_apply (u : Fin 2 → (Fin N × Fin M) → ℝ) (j : Fin 2)
     (a b : Fin 4) (q₁ q₂ : Fin N × Fin M) : discreteA u j (a, q₁) (b, q₂) =
-      if q₁ = q₂ then Matrix.diagonal ![u j q₁, u j q₁, u j q₁, 0] a b else 0 := rfl
+      if q₁ = q₂ then Matrix.diagonal ![u j q₁, u j q₁, u j q₁, 0] a b else 0 := by rfl
 /-- Symmetry of the nodal convective matrix $\mathbf{A}_j$. -/
 theorem isSymm_discreteA (u : Fin 2 → (Fin N × Fin M) → ℝ) (j : Fin 2) : (discreteA u j).IsSymm :=
   isSymm_nodalBlockMatrix fun _ ↦ Matrix.isSymm_diagonal _
@@ -505,13 +506,13 @@ noncomputable def discreteB (φ₀ : (Fin N × Fin M) → ℝ) :
     Matrix (Fin 4 × (Fin N × Fin M)) (Fin 4 × (Fin N × Fin M)) ℝ :=
   nodalBlockMatrix fun q ↦ Matrix.diagonal ![0, 1 / φ₀ q, 1 / φ₀ q, 1]
 theorem discreteB_def (φ₀ : (Fin N × Fin M) → ℝ) :
-    discreteB φ₀ = nodalBlockMatrix fun q ↦ Matrix.diagonal ![0, 1 / φ₀ q, 1 / φ₀ q, 1] := rfl
+    discreteB φ₀ = nodalBlockMatrix fun q ↦ Matrix.diagonal ![0, 1 / φ₀ q, 1 / φ₀ q, 1] := by rfl
 private lemma discreteB_eq_diagonal (φ₀ : (Fin N × Fin M) → ℝ) :
     discreteB φ₀ = Matrix.diagonal (fun x : Fin 4 × (Fin N × Fin M) ↦
       ![0, 1 / φ₀ x.2, 1 / φ₀ x.2, 1] x.1) := nodalBlockMatrix_diagonal _
 @[simp, grind =] theorem discreteB_apply (φ₀ : (Fin N × Fin M) → ℝ)
     (a b : Fin 4) (q₁ q₂ : Fin N × Fin M) : discreteB φ₀ (a, q₁) (b, q₂) =
-      if q₁ = q₂ then Matrix.diagonal ![0, 1 / φ₀ q₁, 1 / φ₀ q₁, 1] a b else 0 := rfl
+      if q₁ = q₂ then Matrix.diagonal ![0, 1 / φ₀ q₁, 1 / φ₀ q₁, 1] a b else 0 := by rfl
 /-- Symmetry of the nodal scaling matrix $\mathbf{B}$. -/
 theorem isSymm_discreteB (φ₀ : (Fin N × Fin M) → ℝ) : (discreteB φ₀).IsSymm :=
   isSymm_nodalBlockMatrix fun _ ↦ Matrix.isSymm_diagonal _
@@ -527,23 +528,23 @@ variable (τStar : Fin 2 → Fin 2 → (Fin N × Fin M) → ℝ) (p : (Fin N × 
 def discreteTotalStress (i j : Fin 2) (q : Fin N × Fin M) : ℝ :=
   τStar i j q - if i = j then p q else 0
 theorem discreteTotalStress_def (i j : Fin 2) (q : Fin N × Fin M) :
-    discreteTotalStress τStar p i j q = τStar i j q - if i = j then p q else 0 := rfl
-@[simp, grind =] theorem discreteTotalStress_apply (i j : Fin 2) (q : Fin N × Fin M) :
-    discreteTotalStress τStar p i j q = τStar i j q - if i = j then p q else 0 := rfl
+    discreteTotalStress τStar p i j q = τStar i j q - if i = j then p q else 0 := by rfl
+@[grind =] theorem discreteTotalStress_apply (i j : Fin 2) (q : Fin N × Fin M) :
+    discreteTotalStress τStar p i j q = τStar i j q - if i = j then p q else 0 := by rfl
 variable (u : Fin 2 → (Fin N × Fin M) → ℝ) (j : Fin 2)
 /-- Discrete right-hand-side flux vector $\mathbf{S}_j = (0, \tau_{1j}, \tau_{2j}, -u_j)^T$. -/
 def discreteFluxS : Fin 4 × (Fin N × Fin M) → ℝ :=
   fun (a, q) ↦ ![0, discreteTotalStress τStar p 0 j q, discreteTotalStress τStar p 1 j q, -u j q] a
 theorem discreteFluxS_def : discreteFluxS τStar p u j = fun (a, q) ↦
-  ![0, discreteTotalStress τStar p 0 j q, discreteTotalStress τStar p 1 j q, -u j q] a := rfl
+  ![0, discreteTotalStress τStar p 0 j q, discreteTotalStress τStar p 1 j q, -u j q] a := by rfl
 @[simp, grind =] theorem discreteFluxS_zero (q : Fin N × Fin M) :
-    discreteFluxS τStar p u j (0, q) = 0 := rfl
+    discreteFluxS τStar p u j (0, q) = 0 := by rfl
 @[simp, grind =] theorem discreteFluxS_one (q : Fin N × Fin M) :
-    discreteFluxS τStar p u j (1, q) = discreteTotalStress τStar p 0 j q := rfl
+    discreteFluxS τStar p u j (1, q) = discreteTotalStress τStar p 0 j q := by rfl
 @[simp, grind =] theorem discreteFluxS_two (q : Fin N × Fin M) :
-    discreteFluxS τStar p u j (2, q) = discreteTotalStress τStar p 1 j q := rfl
+    discreteFluxS τStar p u j (2, q) = discreteTotalStress τStar p 1 j q := by rfl
 @[simp, grind =] theorem discreteFluxS_three (q : Fin N × Fin M) :
-    discreteFluxS τStar p u j (3, q) = -u j q := rfl
+    discreteFluxS τStar p u j (3, q) = -u j q := by rfl
 end Flux
 
 /-- Squared discrete energy seminorm $\|\vec\Phi\|_{\mathbf{\tilde P}}^2 = \vec\Phi^T
@@ -552,7 +553,7 @@ def discreteEnergySq (px : Fin N → ℝ) (py : Fin M → ℝ) (Φ : Fin 4 × (F
   Φ ⬝ᵥ (tildeSystemP px py *ᵥ Φ)
 theorem discreteEnergySq_def (px : Fin N → ℝ) (py : Fin M → ℝ)
     (Φ : Fin 4 × (Fin N × Fin M) → ℝ) :
-    discreteEnergySq px py Φ = Φ ⬝ᵥ (tildeSystemP px py *ᵥ Φ) := rfl
+    discreteEnergySq px py Φ = Φ ⬝ᵥ (tildeSystemP px py *ᵥ Φ) := by rfl
 
 /-- Nodal quadrature expansion $\|\vec\Phi\|_{\mathbf{\tilde P}}^2 = \sum_q p_x(q_1) p_y(q_2)
 (\phi_0(q)^2 + \phi_1(q)^2 + \phi_2(q)^2)$. -/
@@ -592,14 +593,15 @@ theorem isSemiDiscreteVOFAt_def : IsSemiDiscreteVOFAt Dx Dy Φ τStar t =
         (sbpSystemDiff Dx Dy j *ᵥ (discreteA (discreteVelocity (Φ t)) j *ᵥ Φ t) +
           discreteA (discreteVelocity (Φ t)) j *ᵥ (sbpSystemDiff Dx Dy j *ᵥ Φ t)) =
         discreteB (fun q ↦ Φ t (0, q)) *ᵥ ∑ j : Fin 2, (sbpSystemDiff Dx Dy j *ᵥ
-          discreteFluxS (τStar t) (discretePressure (Φ t)) (discreteVelocity (Φ t)) j)) := rfl
-@[simp, grind =] theorem isSemiDiscreteVOFAt_iff : IsSemiDiscreteVOFAt Dx Dy Φ τStar t ↔
+          discreteFluxS (τStar t) (discretePressure (Φ t)) (discreteVelocity (Φ t)) j)) := by rfl
+@[grind =] theorem isSemiDiscreteVOFAt_iff : IsSemiDiscreteVOFAt Dx Dy Φ τStar t ↔
     DifferentiableAt ℝ Φ t ∧ (∀ q : Fin N × Fin M, 0 < Φ t (0, q)) ∧
       discreteTildeI N M *ᵥ deriv Φ t + (1 / 2 : ℝ) • ∑ j : Fin 2,
         (sbpSystemDiff Dx Dy j *ᵥ (discreteA (discreteVelocity (Φ t)) j *ᵥ Φ t) +
           discreteA (discreteVelocity (Φ t)) j *ᵥ (sbpSystemDiff Dx Dy j *ᵥ Φ t)) =
         discreteB (fun q ↦ Φ t (0, q)) *ᵥ ∑ j : Fin 2, (sbpSystemDiff Dx Dy j *ᵥ
-          discreteFluxS (τStar t) (discretePressure (Φ t)) (discreteVelocity (Φ t)) j) := Iff.rfl
+          discreteFluxS (τStar t) (discretePressure (Φ t)) (discreteVelocity (Φ t)) j) :=
+  by exact Iff.rfl
 end SemiDiscretePDE
 
 namespace IsSemiDiscreteVOFAt
@@ -836,10 +838,10 @@ def discreteViscousStress (i j : Fin 2) (q : Fin N × Fin M) : ℝ :=
   μ q * ((gridDiff Dx Dy j *ᵥ u i) q + (gridDiff Dx Dy i *ᵥ u j) q)
 theorem discreteViscousStress_def (i j : Fin 2) (q : Fin N × Fin M) :
     discreteViscousStress Dx Dy μ u i j q =
-      μ q * ((gridDiff Dx Dy j *ᵥ u i) q + (gridDiff Dx Dy i *ᵥ u j) q) := rfl
-@[simp, grind =] theorem discreteViscousStress_apply (i j : Fin 2) (q : Fin N × Fin M) :
+      μ q * ((gridDiff Dx Dy j *ᵥ u i) q + (gridDiff Dx Dy i *ᵥ u j) q) := by rfl
+@[grind =] theorem discreteViscousStress_apply (i j : Fin 2) (q : Fin N × Fin M) :
     discreteViscousStress Dx Dy μ u i j q =
-      μ q * ((gridDiff Dx Dy j *ᵥ u i) q + (gridDiff Dx Dy i *ᵥ u j) q) := rfl
+      μ q * ((gridDiff Dx Dy j *ᵥ u i) q + (gridDiff Dx Dy i *ᵥ u j) q) := by rfl
 /-- Symmetry $\tau^*_{ij}(q) = \tau^*_{ji}(q)$ of the discrete viscous stress tensor. -/
 theorem discreteViscousStress_symm (i j : Fin 2) (q : Fin N × Fin M) :
     discreteViscousStress Dx Dy μ u i j q = discreteViscousStress Dx Dy μ u j i q := by
@@ -880,9 +882,9 @@ theorem isOneDimSBPOperator_trapezoidal :
 def trapezoidalCouetteState : ℝ → Fin 4 × (Fin 2 × Fin 2) → ℝ :=
   fun _ (a, (_, k)) ↦ ![1, trapezoidalGrid k, 0, 0] a
 theorem trapezoidalCouetteState_def :
-    trapezoidalCouetteState = fun _ (a, (_, k)) ↦ ![1, trapezoidalGrid k, 0, 0] a := rfl
+    trapezoidalCouetteState = fun _ (a, (_, k)) ↦ ![1, trapezoidalGrid k, 0, 0] a := by rfl
 @[simp, grind =] theorem trapezoidalCouetteState_apply (s : ℝ) (a : Fin 4) (q : Fin 2 × Fin 2) :
-    trapezoidalCouetteState s (a, q) = ![1, trapezoidalGrid q.2, 0, 0] a := rfl
+    trapezoidalCouetteState s (a, q) = ![1, trapezoidalGrid q.2, 0, 0] a := by rfl
 
 /-- Discrete Newtonian viscous stress for `trapezoidalCouetteState` at $\mu \equiv 1$. -/
 noncomputable def trapezoidalCouetteStress : ℝ → Fin 2 → Fin 2 → (Fin 2 × Fin 2) → ℝ :=
@@ -890,11 +892,11 @@ noncomputable def trapezoidalCouetteStress : ℝ → Fin 2 → Fin 2 → (Fin 2 
     (discreteVelocity (trapezoidalCouetteState s))
 theorem trapezoidalCouetteStress_def : trapezoidalCouetteStress =
     fun s ↦ discreteViscousStress trapezoidalDiff trapezoidalDiff (fun _ ↦ 1)
-      (discreteVelocity (trapezoidalCouetteState s)) := rfl
+      (discreteVelocity (trapezoidalCouetteState s)) := by rfl
 theorem trapezoidalCouetteStress_apply (s : ℝ) (i j : Fin 2) (q : Fin 2 × Fin 2) :
     trapezoidalCouetteStress s i j q =
       discreteViscousStress trapezoidalDiff trapezoidalDiff (fun _ ↦ 1)
-        (discreteVelocity (trapezoidalCouetteState s)) i j q := rfl
+        (discreteVelocity (trapezoidalCouetteState s)) i j q := by rfl
 
 /-- The Couette horizontal velocity field on `Fin 2 × Fin 2` is genuinely non-constant across grid
 nodes ($u_1(0, 0) = 0 \ne 1 = u_1(0, 1)$). -/
@@ -982,7 +984,7 @@ theorem isSemiDiscreteVOFAt_trapezoidalCouette (t : ℝ) :
     refine sbpSystemDiff_one_eq_zero_of_indep_second fun a ↦ ?_
     obtain rfl | rfl | rfl | rfl : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 := by fin_cases a <;> simp
     · exact ⟨fun _ ↦ 0, fun _ ↦ rfl⟩
-    · exact ⟨fun _ ↦ 1, fun q ↦ by simp [hp, htau01 q]⟩
+    · exact ⟨fun _ ↦ 1, fun q ↦ by simp [discreteTotalStress_apply, hp, htau01 q]⟩
     · exact ⟨fun _ ↦ 0, fun q ↦ by
         rw [discreteFluxS_two, discreteTotalStress_apply, trapezoidalCouetteStress_apply,
           discreteViscousStress_apply, couette_u1, hp]; simp⟩

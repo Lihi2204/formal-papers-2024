@@ -1,5 +1,7 @@
 # Claims processing and costs under capacity constraints (`arXiv:2409.09091v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Filip Lindskog and Mario V. Wüthrich, *"Claims processing and costs under capacity constraints"* (`arXiv:2409.09091v1`, 2024). All results in `Papers/arxiv-2409.09091/` are proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -11,13 +13,6 @@ Lean 4 formalization of Filip Lindskog and Mario V. Wüthrich, *"Claims processi
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Two discrepancies in Section 5 of `Backlog_v5.tex` (`arXiv:2409.09091v1`) are refuted by standing-hypothesis counterexamples and paired with sharp repaired theorems (see [Formalization Notes](#formalization-notes)):
-
-1. **Theorem 5.6 (equations `(19)`–`(20)` at `Backlog_v5.tex:625–626` and remark at `Backlog_v5.tex:629`, `arXiv:2409.09091v1`)**: Under random period capacity $C_\tau$, $F_\tau$ and $G_\tau$ need not factor out of conditional expectations with $\prod_{l=1}^k G_{\tau+l}$ given $\mathcal{E}_\tau$ or $\mathcal{G}_\tau$. Refuted by `Papers.arxiv_2409_09091.thm56_eq12_refuted`, `Papers.arxiv_2409_09091.thm56_eq12_calG_refuted`, `Papers.arxiv_2409_09091.thm56_eq13_refuted`, and `Papers.arxiv_2409_09091.thm56_eq13_calG_refuted` (using witness `Papers.arxiv_2409_09091.giG1Errata_admissible`). Repaired via joint conditional expectations in `Papers.arxiv_2409_09091.thm_cond_backlog_exp` and `Papers.arxiv_2409_09091.thm_cond_backlog_exp_calG` (and unconditional $k = 0$ form `Papers.arxiv_2409_09091.thm_cond_backlog_exp_zero`).
-2. **Sufficiency of Assumption 5.1(ii) (`Backlog_v5.tex:459`) for multi-lag Theorem 5.6 and Corollary 5.9 (`Backlog_v5.tex:616–661`, `arXiv:2409.09091v1`)**: Conditioning $R_{i,j}$ only on $\mathcal{F}_{i+j}$ does not control $\mathbb{E}[R_{i,j} \mid \mathcal{F}_{i+j} \vee \mathcal{G}_\tau]$ for $\tau < i + j$, even under deterministic constant capacity $C_t = c$. Refuted by `Papers.arxiv_2409_09091.assumption51_ii_not_implies_hCellPast`, `Papers.arxiv_2409_09091.thm56_without_hCellPast_refuted`, `Papers.arxiv_2409_09091.thm56_calG_without_hCellPast_refuted`, and `Papers.arxiv_2409_09091.cor59_without_hCellPast_refuted` (using witness `Papers.arxiv_2409_09091.assump51_counterexample_admissible`). Repaired by adding past-cell proportionality `hCellPast` (derived from cell independence in `Papers.arxiv_2409_09091.condExp_reported_calF_sup_calG_of_indep`) in `Papers.arxiv_2409_09091.thm_cond_backlog_exp`, `Papers.arxiv_2409_09091.thm_cond_backlog_exp_calG`, and `Papers.arxiv_2409_09091.cor_cond_backlog_exp`.
 
 ## Scope & Coverage
 
@@ -44,7 +39,7 @@ Two discrepancies in Section 5 of `Backlog_v5.tex` (`arXiv:2409.09091v1`) are re
 
 ## Formalization Notes
 
-This document logs verified mathematical discrepancies found while formalizing Filip Lindskog and Mario V. Wüthrich, *"Claims processing and costs under capacity constraints"* (`arXiv:2409.09091v1`, `Backlog_v5.tex`), together with the machine-checked counterexamples and repaired formulations proved under standard Lean axioms.
+This document logs verified mathematical discrepancies found in Section 5 of `Backlog_v5.tex` (`arXiv:2409.09091v1`) while formalizing Filip Lindskog and Mario V. Wüthrich, *"Claims processing and costs under capacity constraints"* (`arXiv:2409.09091v1`, `Backlog_v5.tex`), together with the machine-checked counterexamples and sharp repaired formulations proved under standard Lean axioms.
 
 ### 1. Theorem 5.6 Factorizations Under Random Capacity (`Backlog_v5.tex:625–626, 629`)
 
@@ -52,22 +47,22 @@ This document logs verified mathematical discrepancies found while formalizing F
 - **Discrepancy**: Equations `(19)` and `(20)` factor the joint conditional expectations
   $$\mathbb{E}\!\left[F_\tau \prod_{l=1}^k G_{\tau+l} \,\middle|\, \mathcal{E}_\tau\right] \quad \text{and} \quad \mathbb{E}\!\left[G_\tau \prod_{l=1}^k G_{\tau+l} \,\middle|\, \mathcal{E}_\tau\right]$$
   (and likewise given $\mathcal{G}_\tau$) into $\mathbb{E}[F_\tau \mid \mathcal{E}_\tau]\,\mathbb{E}[\prod_{l=1}^k G_{\tau+l} \mid \mathcal{E}_\tau]$ and $\mathbb{E}[G_\tau \mid \mathcal{E}_\tau]\,\mathbb{E}[\prod_{l=1}^k G_{\tau+l} \mid \mathcal{E}_\tau]$. Because a random capacity $C_\tau$ is neither $\mathcal{E}_\tau$- nor $\mathcal{G}_\tau$-measurable (`capacity_not_measurable_calH_witness`) and enters both $(F_\tau, G_\tau)$ and $B_{\tau+1} = \max(B_\tau + R_\tau - C_\tau, 0)$ (hence $G_{\tau+1}$), $F_\tau$ and $G_\tau$ are in general conditionally correlated with $\prod_{l=1}^k G_{\tau+l}$ given $\mathcal{E}_\tau$ or $\mathcal{G}_\tau$.
-- **Machine-checked refutations (`Theorem56Errata.lean`)**:
+- **Machine-checked counterexamples (`Theorem56Errata.lean`)**:
   - `Papers.arxiv_2409_09091.giG1Errata_admissible` constructs a stationary $GI/G/1$ claims runoff system (`i₀ = 0`, `J = 0`, `R_{i,0} = 2` for `i ≥ 0`, i.i.d. fair Bernoulli `C_t ∈ {1/2, 4}`) satisfying `IsClaimsRunoff`, `IsBacklogFirstSharing`, `IsStationaryClaimsRunoff`, and past-cell proportionality `hCellPast`.
   - `Papers.arxiv_2409_09091.giG1Errata_eq12_discrepancy` evaluates `i = 0, τ = 0, k = 1`: $\mathbb{E}[B_{0,2} \mid \mathcal{G}_0] = 1/4$ a.s., whereas $\mathbb{E}[F_0 \mid \mathcal{E}_0]\,\mathbb{E}[G_1 \mid \mathcal{E}_0] = (3/4)(1/6) = 1/8$ a.s., yielding universal disproofs `Papers.arxiv_2409_09091.thm56_eq12_refuted` and `Papers.arxiv_2409_09091.thm56_eq12_calG_refuted`.
   - `Papers.arxiv_2409_09091.giG1Errata_eq13_discrepancy` evaluates `i = 0, τ = 1, k = 1` on `{C_0 = 1/2}` (probability `1/2`): $\mathbb{E}[B_{0,3} \mid \mathcal{G}_1] = 5/24$ a.s., whereas $B_{0,1}\,\mathbb{E}[G_1 \mid \mathcal{E}_1]\,\mathbb{E}[G_2 \mid \mathcal{E}_1] = (3/2)(1/3)(5/24) = 5/48$ a.s., yielding universal disproofs `Papers.arxiv_2409_09091.thm56_eq13_refuted` and `Papers.arxiv_2409_09091.thm56_eq13_calG_refuted`.
 - **Repairs (`BacklogExpectations.lean`, `ConditionalBacklog.lean`)**:
-  - For `k = 0`, no future retention product appears and the original formula holds unconditionally (`thm_cond_backlog_exp_zero`).
+  - For `k = 0`, no future retention product appears and the original formula holds unconditionally (`Papers.arxiv_2409_09091.thm_cond_backlog_exp_zero`).
   - For general `k ≥ 0`, `Papers.arxiv_2409_09091.thm_cond_backlog_exp` and `Papers.arxiv_2409_09091.thm_cond_backlog_exp_calG` retain the joint conditional expectations $\mathbb{E}[F_\tau \prod_{l=1}^k G_{\tau+l} \mid \mathcal{E}_\tau]$ and $\mathbb{E}[G_\tau \prod_{l=1}^k G_{\tau+l} \mid \mathcal{E}_\tau]$ (or $\mid \mathcal{G}_\tau$). When $C_t = c$ is deterministic and constant, $F_\tau$ and $G_\tau$ become $\mathcal{E}_\tau$-measurable and factor out cleanly, recovering the exact formula of Corollary 5.9 (`Papers.arxiv_2409_09091.cor_cond_backlog_exp`).
 
 ### 2. Insufficiency of Assumption 5.1(ii) for Multi-Lag Conditional Expectations (`Backlog_v5.tex:459, 616–661`)
 
 - **Source location**: Assumption 5.1(ii) (`Backlog_v5.tex:459`), Theorem 5.6 (`Backlog_v5.tex:616–630`), and Corollary 5.9 (`Backlog_v5.tex:652–661` in `arXiv:2409.09091v1`).
 - **Discrepancy**: Assumption 5.1(ii) only requires $\mathbb{E}[R_{i,j} \mid \mathcal{F}_{i+j}] = \mathbb{E}[R_{i,j} \mid R_{i+j}] = (\mu_j/\mu) R_{i+j}$, conditioning on the aggregate history $\mathcal{F}_{i+j}$ rather than the larger history $\mathcal{F}_{i+j} \vee \mathcal{G}_\tau$ ($\tau < i+j$) containing past period-by-period cell splits. Consequently, Assumption 5.1(ii) does not determine $\mathbb{E}[R_{\tau-i+m} \text{ cell} \mid \mathcal{F}_{\tau+m} \vee \mathcal{G}_\tau]$ in the inductive tower step of Theorem 5.6 and Corollary 5.9 for $k \ge 1$, even when $C_t = c$ is deterministic and constant.
-- **Machine-checked refutations (`Assumption51Errata.lean`)**:
+- **Machine-checked counterexamples (`Assumption51Errata.lean`)**:
   - `Papers.arxiv_2409_09091.assump51_counterexample_admissible` constructs a stationary claims runoff system (`i₀ = 0`, `J = 1`, `μ_dev 0 = μ_dev 1 = 1/2`, deterministic `C_t = 3/2`) satisfying `IsClaimsRunoff`, `IsBacklogFirstSharing`, and `IsStationaryClaimsRunoff`, in which `R_{1,0}` correlates with past cell splits while aggregate `R_t` remain i.i.d. `{0, 2}` and every cell satisfies Assumption 5.1(ii).
   - `Papers.arxiv_2409_09091.assump51_hCellPast_discrepancy` exhibits an event `S ∈ calF_2 ⊔ calG_1` of probability `1/8` on which $\int_S R_{1,1} = 0 \neq 1/8 = \int_S (\mu_1 / \mu) R_2$, proving `Papers.arxiv_2409_09091.assumption51_ii_not_implies_hCellPast`.
   - `Papers.arxiv_2409_09091.assump51_cor59_discrepancy` evaluates `i = 1, τ = 1, k = 1` on `E₂ ∈ calG_1` of probability `1/8`, finding $\mathbb{E}[B_{1,2} \mid \mathcal{G}_1] = 0$ a.s. on `E₂` while $(\mu_1 / \mu)\mathbb{E}[F_2 \mid B_2] = 1/4$ a.s. on `E₂`, yielding universal disproofs `Papers.arxiv_2409_09091.thm56_without_hCellPast_refuted`, `Papers.arxiv_2409_09091.thm56_calG_without_hCellPast_refuted`, and `Papers.arxiv_2409_09091.cor59_without_hCellPast_refuted`.
 - **Repairs (`ConditionalBacklog.lean`, `NegativeBinomialWitness.lean`)**:
-  - `Papers.arxiv_2409_09091.thm_cond_backlog_exp`, `thm_cond_backlog_exp_calG`, `thm_cond_backlog_exp_of_lt`, and `cor_cond_backlog_exp` include the explicit past-cell proportionality hypothesis `hCellPast`: $\mathbb{E}[R_{i',j} \mid \mathcal{F}_{i'+j} \vee \mathcal{G}_{t_p}] = (\mu_j/\mu) R_{i'+j}$ a.s. for $t_p < i' + j$.
+  - `Papers.arxiv_2409_09091.thm_cond_backlog_exp`, `Papers.arxiv_2409_09091.thm_cond_backlog_exp_calG`, `thm_cond_backlog_exp_of_lt`, and `Papers.arxiv_2409_09091.cor_cond_backlog_exp` include the explicit past-cell proportionality hypothesis `hCellPast`: $\mathbb{E}[R_{i',j} \mid \mathcal{F}_{i'+j} \vee \mathcal{G}_{t_p}] = (\mu_j/\mu) R_{i'+j}$ a.s. for $t_p < i' + j$.
   - `Papers.arxiv_2409_09091.condExp_reported_calF_sup_calG_of_indep` proves `hCellPast` from `IsStationaryClaimsRunoff` whenever the period-$t$ reporting vector $(R_{t-l, l})_{l \le J}$ is independent of $\mathcal{H}_{t-1} \vee \sigma(C_t)$, which holds in independent-cell models such as the negative binomial model (`negBin_claimsRunoff_joint_witness`).

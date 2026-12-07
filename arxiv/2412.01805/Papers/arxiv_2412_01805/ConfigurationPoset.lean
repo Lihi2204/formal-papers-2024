@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,14 +30,14 @@ import Mathlib.Tactic.Ring
 # Orbital Configuration Poset and Monotone-Energy Partial Order
 
 Formalization of orbital configurations and their componentwise Hasse partial order in Section 3.1
-of Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v1`), under standard Lean axioms
+of Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v2`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Orbital configurations (`OrbitalConfig`)**: nondecreasing tuples `Fin N → Fin d` with spatial
    orbital occupation numbers `occ ≤ 2`, real occupation vectors `occVec`, prefix-sum and
    monotone-energy partial-order characterizations, reconstruction `ofOcc`, and transposition
    `swapOcc`.
-2. **Source erratum witness**: explicit genuine-carrier refutations showing that the total-index
+2. **Source discrepancy witness**: explicit genuine-carrier refutations showing that the total-index
    sum relation written at line 358 of `w-spin-v5quantum.tex` fails antisymmetry and disagrees
    with monotone single-particle energy ordering.
 
@@ -57,9 +57,9 @@ of Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v1`), un
 
 ## Source correspondence
 
-* `w-spin-v5quantum.tex` (`arXiv:2412.01805v1`), Section 3.1: orbital configurations `i = (i_1,
+* `w-spin-v5quantum.tex` (`arXiv:2412.01805v2`), Section 3.1: orbital configurations `i = (i_1,
   ..., i_N)`, occupation bounds
-  `n_i ∈ {0, 1, 2}`, componentwise Hasse partial order, and line 358 erratum witness.
+  `n_i ∈ {0, 1, 2}`, componentwise Hasse partial order, and line 358 discrepancy witness.
 
 ## Formalization Notes
 
@@ -127,7 +127,7 @@ theorem orbitalConfig_lt_iff {N d : ℕ} {c₁ c₂ : OrbitalConfig N d} :
 
 /-- Definitional expansion of `OrbitalConfig.occ`. -/
 theorem OrbitalConfig.occ_def {N d : ℕ} (c : OrbitalConfig N d) (i : Fin d) :
-    c.occ i = (Finset.univ.filter fun a ↦ c.tuple a = i).card := by rw [OrbitalConfig.occ]
+    c.occ i = (Finset.univ.filter fun a ↦ c.tuple a = i).card := rfl
 
 /-- Every spatial orbital in an `OrbitalConfig` has occupation number at most `2`. -/
 theorem OrbitalConfig.occ_le_two {N d : ℕ} (c : OrbitalConfig N d) (i : Fin d) :
@@ -147,27 +147,30 @@ def OrbitalConfig.occVec {N d : ℕ} (c : OrbitalConfig N d) : Fin d → ℝ :=
 
 /-- Definitional expansion of `OrbitalConfig.occVec`. -/
 theorem OrbitalConfig.occVec_def {N d : ℕ} (c : OrbitalConfig N d) :
-    c.occVec = fun i ↦ (c.occ i : ℝ) := by delta OrbitalConfig.occVec; rfl
+    c.occVec = fun i ↦ (c.occ i : ℝ) := by
+  show c.occVec = fun i ↦ (c.occ i : ℝ)
+  delta OrbitalConfig.occVec
+  rfl
 
 /-- Pointwise evaluation of `OrbitalConfig.occVec`. -/
 @[simp, grind =]
 theorem OrbitalConfig.occVec_apply {N d : ℕ} (c : OrbitalConfig N d) (i : Fin d) :
-    c.occVec i = (c.occ i : ℝ) := by rw [OrbitalConfig.occVec_def]
+    c.occVec i = (c.occ i : ℝ) := by rw [c.occVec_def]
 
 /-- Nonnegativity of `OrbitalConfig.occVec`. -/
 theorem OrbitalConfig.occVec_nonneg {N d : ℕ} (c : OrbitalConfig N d) (i : Fin d) :
-    0 ≤ c.occVec i := by rw [OrbitalConfig.occVec_apply]; exact Nat.cast_nonneg _
+    0 ≤ c.occVec i := by rw [c.occVec_apply]; exact Nat.cast_nonneg _
 
 /-- Upper bound `2` on coordinates of `OrbitalConfig.occVec`. -/
 theorem OrbitalConfig.occVec_le_two {N d : ℕ} (c : OrbitalConfig N d) (i : Fin d) :
     c.occVec i ≤ 2 := by
-  rw [OrbitalConfig.occVec_apply]
+  rw [c.occVec_apply]
   exact_mod_cast c.occ_le_two i
 
 /-- Total particle number normalization of `OrbitalConfig.occVec`. -/
 theorem OrbitalConfig.sum_occVec {N d : ℕ} (c : OrbitalConfig N d) :
     ∑ i : Fin d, c.occVec i = (N : ℝ) := by
-  simp only [OrbitalConfig.occVec_apply, ← Nat.cast_sum, OrbitalConfig.sum_occ]
+  simp only [c.occVec_apply, ← Nat.cast_sum, c.sum_occ]
 
 /-- Prefix sums of occupation numbers count particles in orbitals `≤ k`. -/
 theorem OrbitalConfig.sum_Iic_occ_eq_card_filter_le {N d : ℕ}
@@ -344,7 +347,8 @@ theorem OrbitalConfig.occ_ofOcc {N d : ℕ} (n : Fin d → ℕ) (hn : ∀ i : Fi
 /-- Applying `OrbitalConfig.ofOcc` to `c.occ` recovers `c`. -/
 theorem OrbitalConfig.ofOcc_occ {N d : ℕ} (c : OrbitalConfig N d) :
     OrbitalConfig.ofOcc c.occ c.occ_le_two c.sum_occ = c :=
-  OrbitalConfig.occ_injective (funext fun i ↦ OrbitalConfig.occ_ofOcc _ _ _ i)
+  OrbitalConfig.occ_injective
+    (funext fun i ↦ OrbitalConfig.occ_ofOcc c.occ c.occ_le_two c.sum_occ i)
 
 /-- Rewriting the sum of single-particle orbital values along `c.tuple` via `c.occVec`. -/
 theorem OrbitalConfig.sum_h_tuple_eq_sum_occVec_mul {N d : ℕ} (c : OrbitalConfig N d)
@@ -425,13 +429,14 @@ def OrbitalConfig.swapOcc {N d : ℕ} (c : OrbitalConfig N d) (i j : Fin d) : Or
 @[simp]
 theorem OrbitalConfig.swapOcc_occ {N d : ℕ} (c : OrbitalConfig N d) (i j k : Fin d) :
     (c.swapOcc i j).occ k = c.occ (Equiv.swap i j k) :=
-  OrbitalConfig.occ_ofOcc _ _ _ k
+  OrbitalConfig.occ_ofOcc (c.occ ∘ Equiv.swap i j) (fun _ ↦ c.occ_le_two _) _ k
 
 /-- Involution law for `OrbitalConfig.swapOcc`. -/
 @[simp]
 theorem OrbitalConfig.swapOcc_swapOcc {N d : ℕ} (c : OrbitalConfig N d) (i j : Fin d) :
     (c.swapOcc i j).swapOcc i j = c :=
-  OrbitalConfig.occ_injective (funext fun k ↦ by simp [OrbitalConfig.swapOcc_occ])
+  OrbitalConfig.occ_injective (funext fun k ↦ by
+    simp [c.swapOcc_occ, (c.swapOcc i j).swapOcc_occ])
 
 private lemma sum_Iic_swapOcc_helper {d : ℕ} {i j k : Fin d} (hij : i < j) (f : Fin d → ℕ) :
     ∑ m ∈ Finset.Iic k, f m =
@@ -485,7 +490,7 @@ theorem sumOrder_def {N d : ℕ} (c₁ c₂ : OrbitalConfig N d) :
     sumOrder c₁ c₂ ↔ ∑ a : Fin N, (c₁.tuple a).1 ≤ ∑ a : Fin N, (c₂.tuple a).1 := by
   rw [sumOrder]
 
-/-- **Erratum disproof (line 358 of `w-spin-v5quantum.tex`)**: the total-sum relation `sumOrder`
+/-- **Discrepancy disproof (line 358 of `w-spin-v5quantum.tex`)**: the total-sum relation `sumOrder`
 is not a partial order (fails antisymmetry) and disagrees with monotone single-particle energy
 ordering, witnessed explicitly on configurations in `OrbitalConfig 6 6` (`S = 0`) and
 `OrbitalConfig 7 7` (`S = 3/2`):

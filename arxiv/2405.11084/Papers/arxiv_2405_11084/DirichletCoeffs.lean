@@ -40,13 +40,13 @@ near-diagonal series bound from W. D. Banks,
 
 ## Source correspondence
 
-* `\eqref{eq:Dyn lower bound}`: `shiftDirichletCoeff_prime`
-* `\eqref{eq:Dyn upper bound}`: `norm_shiftDirichletCoeff_le`
-* `\label{lem:series bound}` (`\eqref{eq:S}`): `series_bound_near_diagonal`
+* Eq. (1.1): `shiftDirichletCoeff_prime`
+* Eq. (2.2): `norm_shiftDirichletCoeff_le`
+* Lemma 2.2 (eq. (2.1)): `series_bound_near_diagonal`
 
 ## Formalization Notes
 
-* `\label{lem:series bound}` (`\eqref{eq:S}`, `arXiv:2405.11084v2`): The statement in the source
+* Lemma 2.2 (eq. (2.1), `arXiv:2405.11084v2`): The statement in the source
   permits arbitrary real $x \ge 10$, whereas the proof treats $x$ as an integer (matching the
   prime parameter $x$ in the main theorem). For non-integer $x \to m^+$ with $m \ge 10$ and
   $D_y(m) \ne 0$ (such as $y = 0$, $m = 10$), the $n = m$ term grows like $|x - m|^{-1}$ while
@@ -54,7 +54,7 @@ near-diagonal series bound from W. D. Banks,
   $x = m \ge 10$, and `series_bound_near_diagonal_counterexample` refutes the real-$x$ statement.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_11084
 
@@ -65,7 +65,7 @@ open scoped ArithmeticFunction.vonMangoldt LSeries.notation
 
 /-- The $n$-th Dirichlet series coefficient $D_y(n) = -\sum_{ab=n} \Lambda(a) b^{-iy}$ of
 $\mathscr{D}_y(s) = (\zeta'/\zeta)(s)\zeta(s+iy)$, set to $0$ at $n = 0$. -/
-noncomputable def shiftDirichletCoeff (y : ℝ) (n : ℕ) : ℂ :=
+@[expose] noncomputable def shiftDirichletCoeff (y : ℝ) (n : ℕ) : ℂ :=
   if n = 0 then 0
   else -∑ d ∈ n.divisors,
     (Λ d : ℂ) * ((n / d : ℕ) : ℂ) ^ (-(y : ℂ) * Complex.I)
@@ -141,7 +141,7 @@ theorem shiftDirichletCoeff_mul_cpow_im (y : ℝ) {n : ℕ} (hn : 1 ≤ n) :
 /-! ### Meromorphic product $\mathscr{D}_y(s)$ and Dirichlet series identities -/
 
 /-- The meromorphic function $\mathscr{D}_y(s) = (\zeta'/\zeta)(s)\zeta(s+iy)$. -/
-noncomputable def shiftZetaMeromorphic (y : ℝ) (s : ℂ) : ℂ :=
+@[expose] noncomputable def shiftZetaMeromorphic (y : ℝ) (s : ℂ) : ℂ :=
   logDeriv riemannZeta s * riemannZeta (s + (y : ℂ) * Complex.I)
 
 lemma shiftZetaMeromorphic_def (y : ℝ) (s : ℂ) :

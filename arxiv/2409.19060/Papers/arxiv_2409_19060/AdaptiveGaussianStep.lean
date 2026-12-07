@@ -27,7 +27,7 @@ public section
 /-!
 # Algorithm 2 (`Adaptive Priv-Minimize`) and Cumulative Analytic Gaussian Privacy
 
-Formalizes Section 3.2, Algorithm 2 (`\label{CURATE_algo}`, `main.tex:350–374`,
+Formalizes Section 3.2, Algorithm 2 (`main.tex:350–374`,
 `arXiv:2409.19060v1`): `algo2Schedule`, `algo2_total_budget`, kernel measurability, post-noise
 (`Δ₂ = d * s / n`) and pre-noise (`Δ₂ = √(d (d - 1)) * s / n`, `main.tex:216`) Analytic Gaussian
 steps, `I`-step composition, and NOTEARS (`notearsSampleGrad`).

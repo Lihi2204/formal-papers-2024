@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Tasbihi, Frank R. Kschischang, "On
-   Binary Shadow Codes", arXiv:2408.09287 (v1), https://arxiv.org/abs/2408.09287. Original paper
+   Binary Shadow Codes", arXiv:2408.09287 (v3), https://arxiv.org/abs/2408.09287. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 # Binary Shadow Codes: Construction and Linear Structure
 
 This module formalizes the core definitions and Theorem 3(a)–(b) of Subsection 3.1 of Amir Tasbihi
-and Frank R. Kschischang, *"On Binary Shadow Codes"* (`arXiv:2408.09287v1`).
+and Frank R. Kschischang, *"On Binary Shadow Codes"* (`arXiv:2408.09287v3`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ and Frank R. Kschischang, *"On Binary Shadow Codes"* (`arXiv:2408.09287v1`).
 
 ## Source correspondence
 - Subsection 3.1 (`main.tex` lines 235–321), Eqs. (2)–(6), Definition 1, and Theorem 3(a)–(b)
-  (`thm:shadow code properties`), `arXiv:2408.09287v1`.
+  (`thm:shadow code properties`), `arXiv:2408.09287v3`.
 
 ## Formalization Notes
 None.

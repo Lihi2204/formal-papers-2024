@@ -1,23 +1,25 @@
-# Communication-Efficient Adaptive Batch Size Strategies for Distributed Local Gradient Methods (`arXiv:2406.13936v1`)
+# Communication-Efficient Adaptive Batch Size Strategies for Distributed Local Gradient Methods (`arXiv:2406.13936v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, algorithms, technical lemmas, convergence theorems, and non-degeneracy / sharpness witnesses of:
 
 - **Authors**: Tim Tsz-Kit Lau, Weijian Li, Chenwei Xu, Han Liu, and Mladen Kolar
 - **Title**: *Communication-Efficient Adaptive Batch Size Strategies for Distributed Local Gradient Methods*
-- **Preprint**: `arXiv:2406.13936v1` (https://arxiv.org/abs/2406.13936)
+- **Preprint**: `arXiv:2406.13936v2` (https://arxiv.org/abs/2406.13936)
 
 ## Formalization Notes
 
-- **Paper**: Tim Tsz-Kit Lau, Weijian Li, Chenwei Xu, Han Liu, and Mladen Kolar, *Communication-Efficient Adaptive Batch Size Strategies for Distributed Local Gradient Methods*, `arXiv:2406.13936v1` (https://arxiv.org/abs/2406.13936).
+- **Paper**: Tim Tsz-Kit Lau, Weijian Li, Chenwei Xu, Han Liu, and Mladen Kolar, *Communication-Efficient Adaptive Batch Size Strategies for Distributed Local Gradient Methods*, `arXiv:2406.13936v2` (https://arxiv.org/abs/2406.13936).
 
-The notes below record two mathematical discrepancies in compiled statements of `arXiv:2406.13936v1`, together with formal counterexamples and amended theorems verified in Lean 4 under standard Lean axioms.
+The notes below record two mathematical discrepancies in compiled statements of `arXiv:2406.13936v2`, together with formal counterexamples and amended theorems verified in Lean 4 under standard Lean axioms.
 
 ---
 
 ### 1. Constant Factor in the Exponential Decay Rate of Theorem 1
 
-- **Compiled location**: Section 5, Theorem 1 (`\label{thm:conv_strong_cvx}`, `main_batch_local.tex:926-934`), and Appendix B.2, proof of Theorem 1 (`main_batch_local.tex:1455-1478`) in `arXiv:2406.13936v1`.
-- **Statement in `arXiv:2406.13936v1`**: Under Assumption 1 ($L$-Lipschitz smoothness) and Assumption 2 ($\mu$-strong convexity with $\mu > 0$), for Local SGD with the exact-variance local norm test, $\eta_m \equiv \eta \in (0, 1)$, constant step size $\alpha \le \frac{1}{10 L (H M + \eta^2)}$, and randomized output $x_{\mathrm{out}} \in \{x_k^m\}_{0 \le k \le K - 1, \, m \in \llbracket M \rrbracket}$ sampled with probability proportional to $(1 - \mu \alpha / 2)^{-k}$ uniformly over $m \in \llbracket M \rrbracket$, Theorem 1 displays
+- **Compiled location**: Section 5, Theorem 1 (`\label{thm:conv_strong_cvx}`, `main_batch_local.tex:926-934`), and Appendix B.2, proof of Theorem 1 (`main_batch_local.tex:1455-1478`) in `arXiv:2406.13936v2`.
+- **Statement in `arXiv:2406.13936v2`**: Under Assumption 1 ($L$-Lipschitz smoothness) and Assumption 2 ($\mu$-strong convexity with $\mu > 0$), for Local SGD with the exact-variance local norm test, $\eta_m \equiv \eta \in (0, 1)$, constant step size $\alpha \le \frac{1}{10 L (H M + \eta^2)}$, and randomized output $x_{\mathrm{out}} \in \{x_k^m\}_{0 \le k \le K - 1, \, m \in \llbracket M \rrbracket}$ sampled with probability proportional to $(1 - \mu \alpha / 2)^{-k}$ uniformly over $m \in \llbracket M \rrbracket$, Theorem 1 displays
   $$\mathbb{E}[F(x_{\mathrm{out}})] - F^\star = \tilde{\mathcal{O}}\!\left(L (H M + \eta^2) \exp\!\left(-\frac{\mu K}{10 L (H M + \eta^2)}\right) \|x_0 - x^\star\|^2\right).$$
 - **Note**: In Lemma B.8 (`\label{lemma:descent_strong_cvx}`, `main_batch_local.tex:1324-1325`), the per-step contraction factor on $\mathbb{E}\|\bar{x}_k - x^\star\|^2$ is $1 - \frac{\mu \alpha}{2}$ (corresponding to $\chi = \mu / 2$ in Technical Lemma B.6). As noted in `main_batch_local.tex:1477`, $\alpha \le \frac{1}{10 L (H M + \eta^2)}$ yields $1 - \frac{\mu \alpha}{2} \ge 1 - \frac{\mu}{20 L (H M + \eta^2)}$, with denominator $20$ rather than $10$. Because `geometricOutputMeasure` assigns probability weight $1 / Z_K$ to the initial iterate $x_0^m = x_0$, where $Z_K = M \sum_{k=0}^{K-1} (1 - \mu \alpha / 2)^{-k} < \frac{2 M}{\mu \alpha} (1 - \mu \alpha / 2)^{1 - K}$, $\mathbb{E}[F(x_{\mathrm{out}})] - F^\star$ cannot decay faster than $(1 - \mu \alpha / 2)^K$ when $\alpha$ is bounded away from $0$, nor decay exponentially when $\alpha \to 0$.
 - **Counterexample in Lean**: `Papers.arxiv_2406_13936.scalar_unrepaired_exponent_lower_bound` and `Papers.arxiv_2406_13936.not_conv_strong_convex_unrepaired_exponent` (in `Papers/arxiv_2406_13936/StochasticMinibatch.lean`) instantiate $d = 1$, $M = 1$, $H = 1$, $L = 1$, $\mu = 1$, $\eta = 1/2$, $F(x) = \frac{1}{2}\|x\|^2$, $x^\star = 0$, and $\|x_0\| = 1$ with exact gradients ($\mathbb{E}[\|g_k^0 - \nabla F(x_k^0)\|^2 \mid \mathcal{F}_k] = 0 \le \eta^2 \|\nabla F(x_k^0)\|^2$). For every $K \ge 1$ and every admissible step size $0 < \alpha \le \frac{1}{10 L (H M + \eta^2)} = \frac{2}{25}$, $\mathbb{E}[F(x_{\mathrm{out}})] - F^\star \ge \frac{1}{120 K} (24 / 25)^K$, whereas $\exp\!\left(-\frac{\mu K}{10 L (H M + \eta^2)}\right) = \exp(-2 K / 25) \le (25 / 27)^K$. Since $24 / 25 > 25 / 27$, no constant $C > 0$ and polylogarithmic degree $p \in \mathbb{N}$ can bound $\mathbb{E}[F(x_{\mathrm{out}})] - F^\star$ by $C (\ln(K + 2))^p L (H M + \eta^2) \exp\!\left(-\frac{\mu K}{10 L (H M + \eta^2)}\right) \|x_0 - x^\star\|^2$ for all $K \ge 1$.
@@ -28,10 +30,10 @@ The notes below record two mathematical discrepancies in compiled statements of 
 
 ### 2. Zero-Initialization Boundary Case in Technical Lemma B.7
 
-- **Compiled location**: Appendix B.1, Technical Lemma B.7 (`\label{lemma:sublinear}`, `main_batch_local.tex:1308-1312` in `arXiv:2406.13936v1`, adapting Lemma 14 of Sebastian U. Stich, *Error-Feedback Squeezes the Communication Complexity*, `arXiv:2006.05940`, 2020).
-- **Statement in `arXiv:2406.13936v1`**: For any nonnegative sequence $(u_k)_{k \in \mathbb{N}}$ and parameters $\kappa \ge 0$, $\sigma \ge 0$, and $K \in \mathbb{N}$, there exists a constant learning rate $\alpha \le 1 / \kappa$ (`\alpha > 0` in the denominator of $u_k / \alpha$) such that
+- **Compiled location**: Appendix B.1, Technical Lemma B.7 (`\label{lemma:sublinear}`, `main_batch_local.tex:1308-1312` in `arXiv:2406.13936v2`, adapting Lemma 14 of Sebastian U. Stich, *Error-Feedback Squeezes the Communication Complexity*, `arXiv:2006.05940`, 2020).
+- **Statement in `arXiv:2406.13936v2`**: For any nonnegative sequence $(u_k)_{k \in \mathbb{N}}$ and parameters $\kappa \ge 0$, $\sigma \ge 0$, and $K \in \mathbb{N}$, there exists a constant learning rate $\alpha \le 1 / \kappa$ (`\alpha > 0` in the denominator of $u_k / \alpha$) such that
   $$\Psi_K \coloneqq \frac{1}{K + 1} \sum_{k = 0}^K \left(\frac{u_k}{\alpha} - \frac{u_{k + 1}}{\alpha} + \sigma \alpha\right) \le \frac{\kappa u_0}{K + 1} + 2 \sqrt{\frac{\sigma u_0}{K + 1}}.$$
-- **Note**: When $u_0 = 0$ and $\sigma > 0$, the stated upper bound evaluates to $0$, whereas for $u_1 = 0$ and $K = 0$, $\Psi_0 = \sigma \alpha > 0$ for every positive step size $0 < \alpha \le 1 / \kappa$ (the infimum $0$ over $\alpha > 0$ is approached as $\alpha \downarrow 0$ rather than attained at a positive $\alpha$). Note that in `arXiv:2406.13936v1`, Technical Lemma B.7 is applied in Theorems 2 and 3 exclusively with $\sigma = 0$, where $\alpha = 1 / \kappa$ attains the exact bound even when $u_0 = 0$.
+- **Note**: When $u_0 = 0$ and $\sigma > 0$, the stated upper bound evaluates to $0$, whereas for $u_1 = 0$ and $K = 0$, $\Psi_0 = \sigma \alpha > 0$ for every positive step size $0 < \alpha \le 1 / \kappa$ (the infimum $0$ over $\alpha > 0$ is approached as $\alpha \downarrow 0$ rather than attained at a positive $\alpha$). Note that in `arXiv:2406.13936v2`, Technical Lemma B.7 is applied in Theorems 2 and 3 exclusively with $\sigma = 0$, where $\alpha = 1 / \kappa$ attains the exact bound even when $u_0 = 0$.
 - **Counterexample in Lean**: `Papers.arxiv_2406_13936.not_sublinear_recurrence_bound_at_zero_init` (in `Papers/arxiv_2406_13936/TechnicalLemmas.lean`) exhibits $u = (0, 0, 1, 1, \dots) \ge 0$, $\kappa = 1 > 0$, $\sigma = 1 \ge 0$, and $K = 0$, showing that $\Psi_0 = \alpha > 0$ strictly exceeds $\frac{\kappa u_0}{K + 1} + 2 \sqrt{\frac{\sigma u_0}{K + 1}} = 0$ for every $0 < \alpha \le 1 / \kappa$.
 - **Amended theorems in Lean**: `Papers.arxiv_2406_13936.sublinear_recurrence_bound` proves the exact bound under $0 < u_0 \lor \sigma = 0$ (with $\kappa > 0$), and `Papers.arxiv_2406_13936.sublinear_recurrence_bound_eps` proves that for arbitrary $u \ge 0$, $\kappa > 0$, $\sigma \ge 0$, $K \in \mathbb{N}$, and $\varepsilon > 0$, there exists $0 < \alpha \le 1 / \kappa$ achieving $\Psi_K \le \frac{\kappa u_0}{K + 1} + 2 \sqrt{\frac{\sigma u_0}{K + 1}} + \varepsilon$.
 
@@ -40,7 +42,7 @@ The notes below record two mathematical discrepancies in compiled statements of 
 - **Title**: *Communication-Efficient Adaptive Batch Size Strategies for Distributed Local Gradient Methods*
 - **Author(s)**: Tim Tsz-Kit Lau, Weijian Li, Chenwei Xu, Han Liu, Mladen Kolar
 - **Copyright**: Copyright © 2024 Tim Tsz-Kit Lau, Weijian Li, Chenwei Xu, Han Liu, Mladen Kolar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.13936 (`arXiv:2406.13936v1`); arXiv stat.ML (2024)
+- **Source**: https://arxiv.org/abs/2406.13936 (`arXiv:2406.13936v2`); arXiv stat.ML (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -50,7 +52,7 @@ The notes below record two mathematical discrepancies in compiled statements of 
 All Lean declarations in `Papers/arxiv_2406_13936/` live in `namespace Papers.arxiv_2406_13936` and are verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, megatheorems, or external conjecture hypotheses:
 
 - **Sections 3–5 and Appendices A–B** (`main_batch_local.tex:761-962, 1181-1499`): Every mathematical definition, assumption (Assumptions 1–2), adaptive batch-size rule, algorithm schedule (Algorithms 1–2), preparatory lemma (Definition B.1 and Technical Lemmas B.1–B.10), convergence theorem (Theorems 1–3), and analytical trade-off remark (Remark 1) is formalized on canonical Euclidean, calculus, convexity, finite-population sampling, and filtered probability carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
-- **Formalization notes and sharpness**: Two discrepancies in compiled statements of `arXiv:2406.13936v1` (the factor $1/2$ in the exponential rate of Theorem 1 and the $u_0 = 0, \sigma > 0$ boundary of Technical Lemma B.7) are documented in `## Formalization Notes` alongside machine-checked counterexamples and amended theorems.
+- **Formalization notes and sharpness**: Two discrepancies in compiled statements of `arXiv:2406.13936v2` (the factor $1/2$ in the exponential rate of Theorem 1 and the $u_0 = 0, \sigma > 0$ boundary of Technical Lemma B.7) are documented in `## Formalization Notes` alongside machine-checked counterexamples and amended theorems.
 - **Empirical neural-network experiments**: Section 6 (`main_batch_local.tex:967-1133`) and Appendix C (`main_batch_local.tex:1502-1932`) report empirical deep-learning training runs (ResNet-50 on CIFAR-10, MicroLlama 300M on C4, and ResNet-101 on ImageNet) and contain no mathematical theorem, proposition, lemma, or corollary statements.
 
 ## Module Map

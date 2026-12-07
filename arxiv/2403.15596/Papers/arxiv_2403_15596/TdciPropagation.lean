@@ -39,7 +39,7 @@ This module formalizes the TDCI 1-electron reduced density matrix (1RDM) time-de
 equations, symmetry/trace constraint preservation, and error metrics from
 `mainREVISED.tex` (Harish S. Bhat, Hardeep Bassi, Karnamohit Ranka,
 and Christine M. Isborn, *Incorporating Memory into Propagation of 1-Electron Reduced Density
-Matrices*, `arXiv:2403.15596v2`), proved under standard Lean axioms:
+Matrices*, `arXiv:2403.15596v4`), proved under standard Lean axioms:
 
 1. **TDCI superoperator propagator and backward Kronecker factors** (Section 3.2, Section 4.3,
    Appendix A.2): `tdciHamiltonian`, `tdciStepPropagator`, `tdciCProd`, `tdciAProd`, `tdciDBlock`,

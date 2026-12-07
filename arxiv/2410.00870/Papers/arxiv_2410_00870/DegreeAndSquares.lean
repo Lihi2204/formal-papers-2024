@@ -47,7 +47,7 @@ conditions under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v2`),
+Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v3`),
 Section `\label{G12}` / Subsection `\label{G12a}`:
 
 - `\label{lem1}`: `dodecicTrinomial_discr_eq`, `dodecicTrinomial_discr_eq_mul_sq`,

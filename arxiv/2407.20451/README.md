@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2407.20451v1`
+# Formalization of `arXiv:2407.20451v3`
 
-Lean 4 formalization of Sarah K. Wyse and Eric Foxall, *Opinion response functions are key to understanding tipping of social conventions* (`arXiv:2407.20451v1`, *J. Stat. Mech.* (2024) 113403).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Sarah K. Wyse and Eric Foxall, *Opinion response functions are key to understanding tipping of social conventions* (`arXiv:2407.20451v3`, *J. Stat. Mech.* (2024) 113403).
 
 ## Formalization Notes
 
-The following discrepancies between the compiled source text (`main.tex`, `arXiv:2407.20451v1`) and the formalized mathematical statements were identified and resolved during formalization:
+The following discrepancies between the compiled source text (`main.tex`, `arXiv:2407.20451v3`) and the formalized mathematical statements were identified and resolved during formalization:
 
 1. **Index orientation in population mass sums (`Section 2.3`, equations `(3)`–`(4)`, `main.tex` lines 139 and 142)**
    - **Source text**: Equations `(3)` and `(4)` define $P_A, p_A(y)$ as sums over states with $N(x) < M/2$ and $P_B, p_B(y)$ as sums over states with $N(x) > M/2$.
@@ -31,14 +33,14 @@ The following discrepancies between the compiled source text (`main.tex`, `arXiv
 - **Title**: *Opinion response functions are key to understanding tipping of social conventions*
 - **Author(s)**: Sarah K. Wyse, Eric Foxall
 - **Copyright**: Copyright © 2024 Sarah K. Wyse, Eric Foxall (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.20451 (`arXiv:2407.20451v1`); DOI: https://doi.org/10.1088/1742-5468/ad86b6; J. Stat. Mech. (2024) 113403
+- **Source**: https://arxiv.org/abs/2407.20451 (`arXiv:2407.20451v3`); DOI: https://doi.org/10.1088/1742-5468/ad86b6; J. Stat. Mech. (2024) 113403
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All analytical definitions, lemmas, propositions, theorems, and appendix derivations in `arXiv:2407.20451v1` (`main.tex`) are formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+All analytical definitions, lemmas, propositions, theorems, and appendix derivations in `arXiv:2407.20451v3` (`main.tex`) are formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Mean-field ODE & decoupled Markov chain framework** (`Sections 2.1–2.4`, `Lemma 2.1`, `Definition 2.1`, `Theorem 2.1`): state space $\{A, B\}^M$, FIFO update $\sigma_O$, group masses $p_A, p_U, p_B$, speaking/listening rates $r_A, r_B$, identity $r_B(y) = 1 - r_A(y)$ on the simplex $\sum_x y_x = 1 - \mathcal{C_M}$, equivalence of the density-dependent jump-rate vector field with the inflow-outflow ODE system, and the one-to-one correspondence $y = (1 - \mathcal{C_M})\pi_r$ between simplex ODE equilibria and fixed points $r = \Psi_{\mathcal{C_M}}(r)$.
 - **Explicit low-memory models** (`Sections 2.3.1–2.3.4`, `3.2.1–3.2.4`, `Appendix A`, `Appendix B`): $M = 1$ ODEs, closed-form exponential solution, and asymptotic consensus for $\mathcal{C_M} > 0$; $M = 2$ four-compartment ODEs and unique consensus equilibrium for $\mathcal{C_M} > 0$; modified $M = 2$ model with combined undecided compartment $U$, detailed balance, equilibrium characterization, and sigmoid analysis of $\Phi^{\mathrm{mod}}(r) = \frac{r^2 + r}{2(r^2 - r + 1)}$; and $M = 3$ rates and $\Phi_3(r) = 3r^2 - 2r^3$.

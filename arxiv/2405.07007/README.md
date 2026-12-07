@@ -1,5 +1,7 @@
 # Formalization of arXiv:2405.07007
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of P. R. Mishra, Yogesh Kumar, Susanta Samanta, and Atul Gaur,
 *"A New Algorithm for Computing Branch Number of Non-Singular Matrices over Finite Fields"*
 (`arXiv:2405.07007`, DOI `10.1007/978-3-031-71073-5_9`).
@@ -15,7 +17,7 @@ Subsection 4.1 complexity theorem.
 - **Title**: *A New Algorithm for Computing Branch Number of Non-Singular Matrices over Finite Fields*
 - **Author(s)**: P. R. Mishra, Yogesh Kumar, Susanta Samanta, Atul Gaur
 - **Copyright**: Copyright © 2024 P. R. Mishra, Yogesh Kumar, Susanta Samanta, Atul Gaur (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.07007 (`arXiv:2405.07007`); DOI: https://doi.org/10.1007/978-3-031-71073-5_9
+- **Source**: https://arxiv.org/abs/2405.07007 (`arXiv:2405.07007v2`); DOI: https://doi.org/10.1007/978-3-031-71073-5_9
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

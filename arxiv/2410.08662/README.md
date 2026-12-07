@@ -1,5 +1,7 @@
 # Metric Dimension of Villarceau Grids (`arXiv:2410.08662`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to `MDVG22.tex` (`arXiv:2410.08662`, `v1`, 2024-10-11). Note that in the LaTeX preamble (`\newtheorem{lem}[thm]{Lemma}`), lemmas share the theorem counter, giving the compiled sequence Theorem 1, Lemma 2, Lemma 3, Lemma 4, Lemma 5, Theorem 6, Lemma 7, Lemma 8, Lemma 9, Theorem 10, and Conjecture 1.
@@ -45,7 +47,7 @@ All references below are to `MDVG22.tex` (`arXiv:2410.08662`, `v1`, 2024-10-11).
 - **Title**: *Metric Dimension of Villarceau Grids*
 - **Author(s)**: S. Prabhu, D. Sagaya Rani Jeba, Paul Manuel, Akbar Davoodi
 - **Copyright**: Copyright © 2024 S. Prabhu, D. Sagaya Rani Jeba, Paul Manuel, Akbar Davoodi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.08662 (`arXiv:2410.08662`, `v1`, 2024-10-11); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2410.08662 (`arXiv:2410.08662v1`, `v1`, 2024-10-11); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

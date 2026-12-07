@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhengyang Tang, Shuqiang Zhu, "On the
    Nonexistence of Centered Co-Circular Central Configurations With Three Unequal masses",
-   arXiv:2407.04702 (v1), https://arxiv.org/abs/2407.04702v1. Original paper copyright (c) 2024
+   arXiv:2407.04702 (v2), https://arxiv.org/abs/2407.04702v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Co-Circular Angle Ordering, Planar Normalization, and Cors–Hall–Roberts Equations
 
-Foundational unit-circle setup for `arXiv:2407.04702v1` (*On the Nonexistence of Centered
+Foundational unit-circle setup for `arXiv:2407.04702v2` (*On the Nonexistence of Centered
 Co-Circular Central Configurations With Three Unequal masses*, Zhengyang Tang & Shuqiang Zhu),
 built directly on `PaperLib.Dynamics.NBody.PowerLaw` and
 `PaperLib.Dynamics.NBodyGeometry.Cocircular`.
@@ -44,7 +44,7 @@ built directly on `PaperLib.Dynamics.NBody.PowerLaw` and
 
 ## Source correspondence
 
-From `n+3_20241009.tex` (`arXiv:2407.04702v1`):
+From `n+3_20241009.tex` (`arXiv:2407.04702v2`):
 - Section `\label{sec:basic}` (L100–149): $\mathcal{K}_0$, $\mathcal{CC}_0$, chord lengths
   $r_{jk} = |2 \sin((\theta_j - \theta_k)/2)|$, and `\label{eq:cce2}`.
 

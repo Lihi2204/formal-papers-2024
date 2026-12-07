@@ -1,5 +1,7 @@
 # Modeling the Distribution of Insulin in Pancreas (`arXiv:2406.00458v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Changbing Hu, Junyuan Yang, James D. Johnson, and Jiaxu Li, *"Modeling the distribution of insulin in pancreas"* (`arXiv:2406.00458v1`), covering all analytical sections (Sections 2, 3.1, 3.2, 3.3, and Appendices A.1–A.5) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Map

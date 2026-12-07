@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgios Grekas, Charalambos G. Makridakis,
    "Deep Ritz-Finite Element methods: Neural Network Methods trained with Finite Elements",
-   arXiv:2409.08362 (v1), https://arxiv.org/abs/2409.08362, DOI:
+   arXiv:2409.08362 (v4), https://arxiv.org/abs/2409.08362, DOI:
    https://doi.org/10.1016/j.cma.2025.117798. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ and `TauCeti.TendstoGamma`), convergence of discrete minimizers `\eqref{ConvOfDi
 strong `L^2(\Omega)` and weak `H^1(\Omega)` together with minimum energies, and the adaptive
 single-solution recovery refinement of Remark `\label{Rmk:NNapproximation}` and Remark
 `\label{adapt_conv}` (Section 2.2, lines 988–998, 1039–1338) from
-`DeepRitz_FE.tex` (`arXiv:2409.08362v1`):
+`DeepRitz_FE.tex` (`arXiv:2409.08362v4`):
 
 - `\liminf` inequality `feDeepRitz_liminf_ineq` (`\eqref{liminf_Th}`, `L1053–L1130`) and
   divergence `feDeepRitz_liminf_eq_top_of_not_mem_range_valueL` outside `H^1_0(\Omega)`.

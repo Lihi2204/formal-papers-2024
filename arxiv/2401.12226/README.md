@@ -1,10 +1,12 @@
-# High Order Multiscale Methods for Advection-Diffusion Equation in Highly Oscillatory Regimes (`arXiv:2401.12226v1`)
+# High Order Multiscale Methods for Advection-Diffusion Equation in Highly Oscillatory Regimes (`arXiv:2401.12226v2`)
 
-Lean 4 formalization of the mathematical definitions, spatial finite-difference and ghost-point discretizations, and uniform-in-$\varepsilon$ time-integration propositions of Clarissa Astuto, *"High order multiscale methods for advection-diffusion equation in highly oscillatory regimes: application to surfactant diffusion and generalization to arbitrary domains"* (`arXiv:2401.12226v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, spatial finite-difference and ghost-point discretizations, and uniform-in-$\varepsilon$ time-integration propositions of Clarissa Astuto, *"High order multiscale methods for advection-diffusion equation in highly oscillatory regimes: application to surfactant diffusion and generalization to arbitrary domains"* (`arXiv:2401.12226v2`).
 
 ## Formalization Notes
 
-Source inspected: `paper_final.tex` (`arXiv:2401.12226v1`, Clarissa Astuto, 2024).
+Source inspected: `paper_final.tex` (`arXiv:2401.12226v2`, Clarissa Astuto, 2024).
 
 During formalization in `namespace Papers.arxiv_2401_12226`, five mathematical formula and operator-ordering discrepancies were noted in compiled sections of `paper_final.tex`. Each item below records the compiled source location, the mathematical discrepancy, the compiling counterexample on canonical carriers, and the amended statement proved in Lean.
 
@@ -79,7 +81,7 @@ During formalization in `namespace Papers.arxiv_2401_12226`, five mathematical f
 - **Title**: *High order multiscale methods for advection-diffusion equation in highly oscillatory regimes: application to surfactant diffusion and generalization to arbitrary domains*
 - **Author(s)**: Clarissa Astuto
 - **Copyright**: Copyright © 2024 Clarissa Astuto (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.12226 (`arXiv:2401.12226`, `arXiv:2401.12226v1`); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2401.12226 (`arXiv:2401.12226`, `arXiv:2401.12226v2`); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. Mathematical statements, discretizations, and proofs have been translated into Lean 4, with formula and operator-ordering discrepancies documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -94,7 +96,7 @@ During formalization in `namespace Papers.arxiv_2401_12226`, five mathematical f
   - **Section 2.3 (Uniformly accurate multiscale time integration)**: Exact semi-discrete linear oscillatory solutions via `TauCeti.dysonSeriesLeft`, $\varepsilon$-uniform Grönwall and time-derivative bounds, recursive backward-Duhamel expansions, shifted geometric error recurrences, and Propositions 1, 2, and 3 (`pro_1st`, `pro_2nd`, `pro_3rd`) establishing $\varepsilon$-uniform invertibility and $O(\Delta t)$, $O(\Delta t^2)$, and $O(\Delta t^3)$ global convergence on both the regular Cartesian fourth-order system and the coupled ghost-point active-grid system (in both general non-commuting operator-integral form and space-time separable scalar-modulated form).
   - **Section 3 (Benchmark operators, level sets, and non-vacuity)**: Crank–Nicolson manufactured-solution residuals, ellipsoidal, flower-shaped, and cardioid-shaped level-set functions, oscillatory test velocities (`cubicOscVelocity` and `radialOscVelocity`), Gaussian initial profiles, and joint intended-domain non-vacuity theorems on $[-1, 1]^2$ and the perforated bubble domain $[-1, 1]^2 \setminus \mathcal{B}((0,0), 3/10)$.
 - **Simulation benchmarks**: Alongside the formalized Section 3 manufactured-solution residuals, benchmark operators, level-set geometries, and non-vacuity theorems above, Section 3 reports empirical Matlab simulation data (floating-point convergence Tables 1–3, error and detector-concentration figures, and CPU runtime measurements) illustrating the schemes.
-- **Statement discrepancies**: Five formula and operator-ordering notes in compiled `paper_final.tex` (`arXiv:2401.12226v1`) are recorded with compiling counterexamples and amended statements in `## Formalization Notes`.
+- **Statement discrepancies**: Five formula and operator-ordering notes in compiled `paper_final.tex` (`arXiv:2401.12226v2`) are recorded with compiling counterexamples and amended statements in `## Formalization Notes`.
 
 ## Module Map
 

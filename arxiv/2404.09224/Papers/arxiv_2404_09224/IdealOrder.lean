@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Niklas Ludwig, "Quotient Modules of Finite
-   Length and Their Relation to Fredholm Elements in Semiprime Rings", arXiv:2404.09224 (v1),
-   https://arxiv.org/abs/2404.09224v1. Original paper copyright (c) 2024 the author(s), licensed
+   Length and Their Relation to Fredholm Elements in Semiprime Rings", arXiv:2404.09224 (v2),
+   https://arxiv.org/abs/2404.09224v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import TauCeti.RingTheory.SimpleModule.Socle
 Formalizes the order-equals-length theorem (`order_len`), length invariants `varrho` and `xi`
 (and left/right counterparts), equal orders of `a A` and `A a` in the socle, and semi-maximality
 from Section 3 (`Fredholm Ideals`) of Niklas Ludwig, *"Quotient Modules of Finite Length and Their
-Relation to Fredholm Elements in Semiprime Rings"*, `arXiv:2404.09224v1`.
+Relation to Fredholm Elements in Semiprime Rings"*, `arXiv:2404.09224v2`.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Relation to Fredholm Elements in Semiprime Rings"*, `arXiv:2404.09224v1`.
 
 ## Source correspondence
 
-- `article.tex` (`arXiv:2404.09224v1`): Section 3, Lemma `order_len`
+- `article.tex` (`arXiv:2404.09224v2`): Section 3, Lemma `order_len`
   (`L126-L143`), Definition `L145-L150`, Lemma `L152-L160`, and Definition `L195-L197`.
 
 ## Formalization Notes

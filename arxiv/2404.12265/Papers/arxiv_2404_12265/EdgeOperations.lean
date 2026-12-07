@@ -75,7 +75,7 @@ All declarations in this file are proved under standard Lean axioms (`propext`,
 - Lemma 8 (`triangulations.tex`, lines 837--843): `stronglyInduced_edgeSubd_biasedDerived`.
 -/
 
-@[expose] public section
+public section
 
 open Finset PreAbstractSimplicialComplex
 
@@ -160,7 +160,7 @@ vertex `v`): facets are the `2`-simplices `{1, 2, 4}`, `{1, 3, 4}`, `{0, 1, 4}` 
 `{2, 3, 5}`, `{2, 4, 5}`, `{1, 2, 5}`) together with the two hollow boundary edges `{0, 5}`,
 `{1, 5}` (corresponding to `{1, 6}`, `{2, 6}`) forming the missing triangle `{0, 1, 5}`
 (`{1, 2, 6}`). -/
-def figure3AmbientComplex : PreAbstractSimplicialComplex (Fin 7) :=
+@[expose] def figure3AmbientComplex : PreAbstractSimplicialComplex (Fin 7) :=
   ofFacetFinset {{1, 2, 4}, {1, 3, 4}, {0, 1, 4}, {0, 5}, {1, 5}}
 
 /-- Definitional unfolding of `figure3AmbientComplex`. -/
@@ -178,7 +178,7 @@ theorem figure3AmbientComplex_def :
 
 /-- The subcomplex `Γ ≤ Δ` from Figure 3 with top-dimensional faces `{1, 4}` and `{3, 4}`
 (corresponding to 1-indexed `{2, 5}` and `{4, 5}`). -/
-def figure3Subcomplex : PreAbstractSimplicialComplex (Fin 7) :=
+@[expose] def figure3Subcomplex : PreAbstractSimplicialComplex (Fin 7) :=
   ofFacetFinset {{1, 4}, {3, 4}}
 
 /-- Definitional unfolding of `figure3Subcomplex`. -/

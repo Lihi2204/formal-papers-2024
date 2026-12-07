@@ -23,8 +23,7 @@ import Mathlib.Tactic.Ring
 This module formalizes unconditional, general-position counterexamples refuting the first two core
 geometric and algorithmic claims in Section 2 of Chhabra and Inkulu (`arXiv:2411.10043`,
 `main.tex`, lines 228–263), which directly affect Theorem 1
-(`\label{proof:simpinsimp}`, `main.tex:289-291`) and Section 3 Lemma 1 (`\label{lem:caseianal}`,
-`main.tex:379-382`):
+(`main.tex:289-291`) and Section 3 Lemma 1 (`main.tex:379-382`):
 
 1. **Literal `P'' = P' \ rint(Q)` inversion (`main.tex:228-229`)**: for a simple chevron `P`
    strictly inside a convex polygon `Q` (`P ⊂ rint(Q)`), the pocket lid `p₁p₂` intersects

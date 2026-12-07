@@ -49,7 +49,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `arxiv.tex` (lines 292–384, `arXiv:2410.16968v1`):
+Corresponds to `arxiv.tex` (lines 292–384, `arXiv:2410.16968v2`):
 `\label{e:R}`, and `\label{t:Rformula}`.
 
 ## Formalization Notes

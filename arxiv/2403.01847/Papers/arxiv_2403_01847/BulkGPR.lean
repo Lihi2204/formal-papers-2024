@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Three-Dimensional Bulk GPR Constitutive Laws and Closures (`arxiv-2403.01847`)
 
-Lean 4 formalization of Section 2.1 (`\label{eq:heatflux}`–`\label{eq:tau_thermo}`) and the bulk
+Lean 4 formalization of Section 2.1 (Eqs. (4)–(12)) and the bulk
 relaxation source terms of Pascal
 Mossier, Steven Jöns, Simone Chiocchetti, Andrea D. Beck, and Claus-Dieter Munz, *Numerical
 Simulation of Phase Transition with the Hyperbolic Godunov-Peshkov-Romenski Model*
@@ -58,23 +58,23 @@ Corresponds to `gpr_paper_23.tex` (`arXiv:2403.01847v1`):
 
 ## Formalization Notes
 
-1. **Entropy source term signs and `\alpha` exponents (`\label{eq:HPR_equations_3}`, line 173;
-   `\label{eq:source_entropy}`, line 292)**: The printed RHSs carry negative signs
+1. **Entropy source term signs and `\alpha` exponents (Eq. (1c), line 173;
+   Eq. (16), line 292)**: The printed RHSs carry negative signs
    `-\frac{\rho}{\theta T} \alpha^2 \mathbf{j}\cdot\mathbf{j}` and
    `-\frac{\rho}{\Theta T} \alpha^4 \mathbf{j}\mathbf{j}` despite claiming equality with
    `-S_{\rho j}\frac{\alpha^2 \mathbf{j}}{T} =`
    `+\frac{\rho}{\Theta T}\alpha^4 \|\mathbf{j}\|^2 \ge 0`;
    negative entropy production violates the Second Law and breaks energy conservation, and line 173
    also prints `\alpha^2` instead of `\alpha^4`.
-2. **Non-equilibrium thermal energy exponent (`\label{eq:totalenergy}`, line 208; prose lines
+2. **Non-equilibrium thermal energy exponent (Eq. (6), line 208; prose lines
    206, 759, 804)**: The displayed formula prints `\frac{1}{2}\alpha \mathbf{j}\cdot\mathbf{j}`
    instead of `\frac{1}{2}\alpha^2 \mathbf{j}\cdot\mathbf{j}` (and the prose on line 205 also
    refers to internal energy as `u` instead of `\epsilon`).
-3. **Fourier stiff-limit sign (`\label{eq:hpr_fourier_limit}`, line 230)**: The middle expression
+3. **Fourier stiff-limit sign (Eq. (9), line 230)**: The middle expression
    omits the minus sign before `\tau \alpha^2 \frac{T_0}{\rho_0} \nabla T`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_01847
 
@@ -83,6 +83,7 @@ open scoped RealInnerProductSpace
 /-! ### Section 2.1: Constitutive Relations, Energy Potential & Discrepancy Witnesses -/
 
 /-- Heat flux vector $\mathbf{q} = \alpha^2 T \mathbf{j}$ in $\mathbb{R}^3$. -/
+@[expose]
 noncomputable def gprHeatFlux (α T : ℝ) (j : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   (α ^ 2 * T) • j
@@ -92,6 +93,7 @@ theorem gprHeatFlux_def (α T : ℝ) (j : EuclideanSpace ℝ (Fin 3)) :
     gprHeatFlux α T j = (α ^ 2 * T) • j := rfl
 
 /-- Thermo-acoustic wave speed $c_h = \frac{\alpha}{\rho} \sqrt{\frac{T}{c_v}}$. -/
+@[expose]
 noncomputable def thermoAcousticSpeed (α ρ T cv : ℝ) : ℝ :=
   (α / ρ) * Real.sqrt (T / cv)
 
@@ -102,6 +104,7 @@ theorem thermoAcousticSpeed_def (α ρ T cv : ℝ) :
 /-- Repaired specific total energy potential
 $e = \varepsilon + \frac{1}{2}\alpha^2 \mathbf{j}\cdot\mathbf{j} +
 \frac{1}{2}\mathbf{u}\cdot\mathbf{u}$ in $\mathbb{R}^3$. -/
+@[expose]
 noncomputable def gprTotalEnergy (ε α : ℝ) (u j : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   ε + (1 / 2 : ℝ) * α ^ 2 * ‖j‖ ^ 2 + (1 / 2 : ℝ) * ‖u‖ ^ 2
 
@@ -112,6 +115,7 @@ theorem gprTotalEnergy_def (ε α : ℝ) (u j : EuclideanSpace ℝ (Fin 3)) :
 /-- Literal printed specific total energy formula
 $e_{\mathrm{print}} = \varepsilon + \frac{1}{2}\alpha \mathbf{j}\cdot\mathbf{j} +
 \frac{1}{2}\mathbf{u}\cdot\mathbf{u}$ with exponent $1$ on $\alpha$. -/
+@[expose]
 noncomputable def printedTotalEnergy (ε α : ℝ) (u j : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   ε + (1 / 2 : ℝ) * α * ‖j‖ ^ 2 + (1 / 2 : ℝ) * ‖u‖ ^ 2
 
@@ -167,6 +171,7 @@ theorem fderiv_gprTotalEnergy_j_apply (ε α : ℝ) (u j δj : EuclideanSpace �
   ring
 
 /-- Thermal relaxation function $\theta(\tau) = \tau \alpha^2 \frac{\rho}{\rho_0} \frac{T_0}{T}$. -/
+@[expose]
 noncomputable def gprTheta (τ α ρ ρ₀ T₀ T : ℝ) : ℝ :=
   τ * α ^ 2 * (ρ / ρ₀) * (T₀ / T)
 
@@ -175,6 +180,7 @@ theorem gprTheta_def (τ α ρ ρ₀ T₀ T : ℝ) :
     gprTheta τ α ρ ρ₀ T₀ T = τ * α ^ 2 * (ρ / ρ₀) * (T₀ / T) := rfl
 
 /-- Thermal conductivity $\lambda = \alpha^2 \tau \frac{T_0}{\rho_0}$ in the stiff limit. -/
+@[expose]
 noncomputable def gprConductivity (α τ T₀ ρ₀ : ℝ) : ℝ :=
   α ^ 2 * τ * (T₀ / ρ₀)
 
@@ -184,6 +190,7 @@ theorem gprConductivity_def (α τ T₀ ρ₀ : ℝ) :
 
 /-- Thermal relaxation source term $\mathbf{S}_{\rho j} = -\frac{\alpha^2 \rho}{\theta}
 \mathbf{j}$ in $\mathbb{R}^3$. -/
+@[expose]
 noncomputable def gprThermalSource (α ρ θ : ℝ) (j : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   -(α ^ 2 * ρ / θ) • j
@@ -195,6 +202,7 @@ theorem gprThermalSource_def (α ρ θ : ℝ) (j : EuclideanSpace ℝ (Fin 3)) :
 /-- Repaired non-negative entropy production source term
 $S_{\rho\chi} = -\mathbf{S}_{\rho j} \cdot \frac{\alpha^2 \mathbf{j}}{T} =
 \frac{\rho}{\theta T} \alpha^4 \|\mathbf{j}\|^2 \ge 0$. -/
+@[expose]
 noncomputable def gprEntropySource (α ρ θ T : ℝ) (j : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   (ρ / (θ * T)) * α ^ 4 * ‖j‖ ^ 2
 
@@ -223,6 +231,7 @@ theorem gprEntropySource_eq_neg_inner_thermalSource {α ρ θ T : ℝ} (hθ : θ
 
 /-- Literal printed entropy source term $S_{\rho\chi,\mathrm{print}} = -\frac{\rho}{\theta T}
 \alpha^4 \|\mathbf{j}\|^2$ carrying the erroneous minus sign. -/
+@[expose]
 noncomputable def printedEntropySource (α ρ θ T : ℝ) (j : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   -(ρ / (θ * T)) * α ^ 4 * ‖j‖ ^ 2
 
@@ -232,6 +241,7 @@ theorem printedEntropySource_def (α ρ θ T : ℝ) (j : EuclideanSpace ℝ (Fin
 
 /-- Literal printed entropy PDE source term $-\frac{\rho}{\theta T} \alpha^2 \|\mathbf{j}\|^2$
 with $\alpha^2$ instead of $\alpha^4$. -/
+@[expose]
 noncomputable def printedEq3EntropySource (α ρ θ T : ℝ) (j : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   -(ρ / (θ * T)) * α ^ 2 * ‖j‖ ^ 2
 
@@ -279,6 +289,7 @@ theorem printedEq3Source_ne_printedSourceEntropy {α ρ θ T : ℝ} (hα : α �
 /-! ### Stiff Fourier Limit & Relaxation-Time Closures -/
 
 /-- Fourier heat flux $-\lambda \nabla T$ in $\mathbb{R}^3$. -/
+@[expose]
 noncomputable def fourierHeatFlux (lam : ℝ) (gradT : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   -lam • gradT
@@ -289,6 +300,7 @@ theorem fourierHeatFlux_def (lam : ℝ) (gradT : EuclideanSpace ℝ (Fin 3)) :
 
 /-- Literal printed stiff-limit expression $\tau \alpha^2 \frac{T_0}{\rho_0} \nabla T$
 omitting the leading minus sign. -/
+@[expose]
 noncomputable def printedFourierFlux (τ α T₀ ρ₀ : ℝ) (gradT : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   (τ * α ^ 2 * (T₀ / ρ₀)) • gradT
@@ -340,6 +352,7 @@ theorem gprHeatFlux_stiff_fourier {τ α ρ ρ₀ T₀ T : ℝ}
 /-- Jordan kinetic-theory thermal relaxation time
 $\tau_{\mathrm{kin}} = \frac{3}{c_s^2} \frac{\lambda}{\rho c_v} \frac{T}{T_0} \frac{\rho_0}{\rho}$.
 -/
+@[expose]
 noncomputable def jordanRelaxationTime (cs lam ρ cv T T₀ ρ₀ : ℝ) : ℝ :=
   (3 / cs ^ 2) * (lam / (ρ * cv)) * (T / T₀) * (ρ₀ / ρ)
 
@@ -350,6 +363,7 @@ theorem jordanRelaxationTime_def (cs lam ρ cv T T₀ ρ₀ : ℝ) :
 
 /-- Thermomass-theory thermal relaxation time
 $\tau_{\mathrm{thermo}} = \frac{\lambda}{\rho c_v} \frac{1}{2 c_p T}$. -/
+@[expose]
 noncomputable def thermomassRelaxationTime (lam ρ cv cp T : ℝ) : ℝ :=
   (lam / (ρ * cv)) * (1 / (2 * cp * T))
 
@@ -396,6 +410,7 @@ theorem thermoAcousticSpeed_jordan_eq {α cs lam ρ cv T T₀ ρ₀ : ℝ}
 /-- Directional projection of a 3D bulk GPR state onto a unit interface normal
 $\mathbf{n} \in \mathbb{R}^3$, constructing a `NormalFluidState` for interfacial Riemann
 problems. -/
+@[expose]
 noncomputable def bulkStateToNormal (n : EuclideanSpace ℝ (Fin 3))
     (ρ p ε T α : ℝ) (u j : EuclideanSpace ℝ (Fin 3)) : NormalFluidState where
   ρ := ρ

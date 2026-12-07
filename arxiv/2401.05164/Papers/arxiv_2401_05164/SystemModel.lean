@@ -96,7 +96,7 @@ signal model of Alberto Tarable, Laura Dossi, Giuseppe Virone, and Alessandro No
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_05164
 
@@ -108,7 +108,7 @@ open scoped Matrix ComplexOrder
 /-- Frequency response $\zeta_\ell(f) = \widetilde{\zeta}(f) e^{j \theta}$ of an intelligent
 reflecting surface (IRS) element with controllable phase shift $\theta \in \mathbb{R}$ and
 non-controllable base complex frequency response $\widetilde{\zeta}(f)$. -/
-noncomputable def irsElementResponse (ζTilde : ℝ → ℂ) (θ : ℝ) (f : ℝ) : ℂ :=
+@[expose] noncomputable def irsElementResponse (ζTilde : ℝ → ℂ) (θ : ℝ) (f : ℝ) : ℂ :=
   ζTilde f * Complex.exp (Complex.I * (θ : ℂ))
 
 theorem irsElementResponse_def (ζTilde : ℝ → ℂ) (θ : ℝ) (f : ℝ) :
@@ -130,7 +130,7 @@ theorem irsElementResponse_one (θ : ℝ) (f : ℝ) :
 
 /-- Vector of complex phase-shift coefficients $\gamma_\ell = e^{j \theta_\ell}$ across the $L$
 reflective elements of the IRS. -/
-noncomputable def phaseShiftVector {L : ℕ} (θ : Fin L → ℝ) : Fin L → ℂ :=
+@[expose] noncomputable def phaseShiftVector {L : ℕ} (θ : Fin L → ℝ) : Fin L → ℂ :=
   fun ℓ ↦ Complex.exp (Complex.I * (θ ℓ : ℂ))
 
 theorem phaseShiftVector_def {L : ℕ} (θ : Fin L → ℝ) :
@@ -157,7 +157,7 @@ theorem star_phaseShiftVector_apply {L : ℕ} (θ : Fin L → ℝ) (ℓ : Fin L)
 
 /-- The unimodular constraint $|\gamma_\ell| = 1$ for all $\ell \in \{1, \dots, L\}$ on an IRS
 reflection coefficient vector $\boldsymbol{\gamma} \in \mathbb{C}^L$. -/
-def IsUnimodular {L : ℕ} (γ : Fin L → ℂ) : Prop :=
+@[expose] def IsUnimodular {L : ℕ} (γ : Fin L → ℂ) : Prop :=
   ∀ ℓ : Fin L, ‖γ ℓ‖ = 1
 
 theorem isUnimodular_def {L : ℕ} (γ : Fin L → ℂ) :
@@ -251,6 +251,7 @@ private theorem setIntegral_nonneg_of_forall_mem {B : Set ℝ} {g : ℝ → ℝ}
 /-- Total base-station transmit power
 $P^{\mathrm{tx}} = \int_{\mathcal{B}} \mathrm{tr}\{\mathbf{G}(f)\}\,\mathrm{d}f$ over the signal
 frequency support $\mathcal{B} \subseteq \mathbb{R}$. -/
+@[expose]
 noncomputable def transmitPower {M₁ : ℕ} (B : Set ℝ) (G : ℝ → Matrix (Fin M₁) (Fin M₁) ℂ) : ℝ :=
   ∫ f in B, (G f).trace.re
 
@@ -280,7 +281,7 @@ $\boldsymbol{\gamma} \in \mathbb{C}^L$. Row indices in `Fin M₂` represent the 
 (UE) receive antennas and column indices in `Fin M₁` represent the $M_1$ base-station (BS) transmit
 antennas, matching $\mathbf{Q}(f,\boldsymbol{\theta}) = \mathbf{H}(f,\boldsymbol{\theta})
 \mathbf{G}(f)\mathbf{H}^{\mathsf{H}}(f,\boldsymbol{\theta}) \in \mathbb{C}^{M_2 \times M_2}$. -/
-def channelMatrixFromGamma {M₁ M₂ L : ℕ} (H : Fin L → ℝ → Matrix (Fin M₂) (Fin M₁) ℂ)
+@[expose] def channelMatrixFromGamma {M₁ M₂ L : ℕ} (H : Fin L → ℝ → Matrix (Fin M₂) (Fin M₁) ℂ)
     (HBar : ℝ → Matrix (Fin M₂) (Fin M₁) ℂ) (f : ℝ) (γ : Fin L → ℂ) :
     Matrix (Fin M₂) (Fin M₁) ℂ :=
   ∑ ℓ : Fin L, γ ℓ • H ℓ f + HBar f
@@ -305,7 +306,7 @@ theorem channelMatrixFromGamma_zero_multipath {M₁ M₂ L : ℕ}
 $\mathbf{H}(f, \boldsymbol{\theta}) = \sum_{\ell=1}^L e^{j \theta_\ell} \mathbf{H}_\ell(f)
 + \bar{\mathbf{H}}(f)$ as a function of the IRS phase-shift vector
 $\boldsymbol{\theta} \in \mathbb{R}^L$. -/
-noncomputable def channelMatrix {M₁ M₂ L : ℕ} (H : Fin L → ℝ → Matrix (Fin M₂) (Fin M₁) ℂ)
+@[expose] noncomputable def channelMatrix {M₁ M₂ L : ℕ} (H : Fin L → ℝ → Matrix (Fin M₂) (Fin M₁) ℂ)
     (HBar : ℝ → Matrix (Fin M₂) (Fin M₁) ℂ) (f : ℝ) (θ : Fin L → ℝ) :
     Matrix (Fin M₂) (Fin M₁) ℂ :=
   channelMatrixFromGamma H HBar f (phaseShiftVector θ)
@@ -328,7 +329,7 @@ theorem channelMatrix_apply {M₁ M₂ L : ℕ} (H : Fin L → ℝ → Matrix (F
 
 /-- Effective area $A \cos(\phi)$ of an IRS meta-atom of physical area $A$ observed at angle
 $\phi$ measured with respect to the surface normal. -/
-noncomputable def effectiveArea (A φ : ℝ) : ℝ := A * Real.cos φ
+@[expose] noncomputable def effectiveArea (A φ : ℝ) : ℝ := A * Real.cos φ
 
 theorem effectiveArea_def (A φ : ℝ) : effectiveArea A φ = A * Real.cos φ := rfl
 
@@ -338,13 +339,13 @@ theorem effectiveArea_nonneg {A φ : ℝ} (hA : 0 ≤ A)
 
 /-- Total cascade path length $d_{i,j,\ell} = d^{(1)}_{i,\ell} + d^{(2)}_{j,\ell}$ from BS antenna
 $i$ to UE antenna $j$ through IRS element $\ell$. -/
-def pathDistance (d₁ d₂ : ℝ) : ℝ := d₁ + d₂
+@[expose] def pathDistance (d₁ d₂ : ℝ) : ℝ := d₁ + d₂
 
 theorem pathDistance_def (d₁ d₂ : ℝ) : pathDistance d₁ d₂ = d₁ + d₂ := rfl
 
 /-- Total cascade propagation delay $\tau_{i,j,\ell} = (d^{(1)}_{i,\ell} + d^{(2)}_{j,\ell}) / c$
 at propagation speed $c$. -/
-noncomputable def pathDelay (c d₁ d₂ : ℝ) : ℝ := (d₁ + d₂) / c
+@[expose] noncomputable def pathDelay (c d₁ d₂ : ℝ) : ℝ := (d₁ + d₂) / c
 
 theorem pathDelay_def (c d₁ d₂ : ℝ) : pathDelay c d₁ d₂ = (d₁ + d₂) / c := rfl
 
@@ -359,7 +360,7 @@ through the $\ell$-th IRS element, incorporating antenna gains and shadowing
 $\widetilde{\zeta}(f)$, propagation phase delay $\tau_{i,j,\ell} = (d^{(1)}_{i,\ell} +
 d^{(2)}_{j,\ell}) / c$, molecular absorption coefficient $\kappa(f)$, and effective meta-atom
 areas $A^{(1)}_{i,\ell}$, $A^{(2)}_{j,\ell}$. -/
-noncomputable def irsPathMatrix {M₁ M₂ L : ℕ}
+@[expose] noncomputable def irsPathMatrix {M₁ M₂ L : ℕ}
     (α₁ : Fin M₁ → Fin L → ℂ) (α₂ : Fin M₂ → Fin L → ℂ) (ζTilde : ℝ → ℂ) (κ : ℝ → ℝ) (c : ℝ)
     (A₁ : Fin M₁ → Fin L → ℝ) (A₂ : Fin M₂ → Fin L → ℝ)
     (d₁ : Fin M₁ → Fin L → ℝ) (d₂ : Fin M₂ → Fin L → ℝ) (ℓ : Fin L) (f : ℝ) :
@@ -396,7 +397,7 @@ theorem irsPathMatrix_apply {M₁ M₂ L : ℕ}
 /-- IRS-to-UE hop factor vector $\mathbf{v}_\ell(f) \in \mathbb{C}^{M_2}$ in the rank-$1$
 decomposition $\mathbf{H}_\ell(f) = \mathbf{v}_\ell(f)\mathbf{w}_\ell(f)^{\mathsf{T}}$ of the
 $\ell$-th IRS path matrix. -/
-noncomputable def irsReceiveVector {M₂ L : ℕ}
+@[expose] noncomputable def irsReceiveVector {M₂ L : ℕ}
     (α₂ : Fin M₂ → Fin L → ℂ) (ζTilde : ℝ → ℂ) (κ : ℝ → ℝ) (c : ℝ)
     (A₂ : Fin M₂ → Fin L → ℝ) (d₂ : Fin M₂ → Fin L → ℝ) (ℓ : Fin L) (f : ℝ) : Fin M₂ → ℂ :=
   fun j ↦
@@ -425,7 +426,7 @@ theorem irsReceiveVector_apply {M₂ L : ℕ}
 /-- BS-to-IRS hop factor vector $\mathbf{w}_\ell(f) \in \mathbb{C}^{M_1}$ in the rank-$1$
 decomposition $\mathbf{H}_\ell(f) = \mathbf{v}_\ell(f)\mathbf{w}_\ell(f)^{\mathsf{T}}$ of the
 $\ell$-th IRS path matrix. -/
-noncomputable def irsTransmitVector {M₁ L : ℕ}
+@[expose] noncomputable def irsTransmitVector {M₁ L : ℕ}
     (α₁ : Fin M₁ → Fin L → ℂ) (κ : ℝ → ℝ) (c : ℝ)
     (A₁ : Fin M₁ → Fin L → ℝ) (d₁ : Fin M₁ → Fin L → ℝ) (ℓ : Fin L) (f : ℝ) : Fin M₁ → ℂ :=
   fun i ↦
@@ -503,7 +504,7 @@ $\bar{\mathbf{H}}_p(f) \in \mathbb{C}^{M_2 \times M_1}$ for reflector $p \in \{1
 derived from the image theorem, with reflection coefficient $\rho_p$, shadowing factors
 $\alpha_{p,j,i}$, path length $d_{p,j,i}$, travel time $\tau_{p,j,i} = d_{p,j,i} / c$, and
 molecular absorption $\kappa(f)$. -/
-noncomputable def reflectorPathMatrix {M₁ M₂ P : ℕ}
+@[expose] noncomputable def reflectorPathMatrix {M₁ M₂ P : ℕ}
     (ρ : Fin P → ℂ) (α : Fin P → Fin M₂ → Fin M₁ → ℂ)
     (d : Fin P → Fin M₂ → Fin M₁ → ℝ) (κ : ℝ → ℝ) (c : ℝ) (p : Fin P) (f : ℝ) :
     Matrix (Fin M₂) (Fin M₁) ℂ :=
@@ -533,7 +534,7 @@ theorem reflectorPathMatrix_apply {M₁ M₂ P : ℕ}
 
 /-- Total NLoS multipath channel matrix
 $\bar{\mathbf{H}}(f) = \sum_{p=1}^P \bar{\mathbf{H}}_p(f)$ aggregated over $P$ reflected rays. -/
-def multipathMatrix {M₁ M₂ P : ℕ}
+@[expose] def multipathMatrix {M₁ M₂ P : ℕ}
     (HBarP : Fin P → ℝ → Matrix (Fin M₂) (Fin M₁) ℂ) (f : ℝ) : Matrix (Fin M₂) (Fin M₁) ℂ :=
   ∑ p : Fin P, HBarP p f
 
@@ -553,7 +554,7 @@ theorem multipathMatrix_apply {M₁ M₂ P : ℕ}
 $\mathbf{Q} = \mathbf{H}\mathbf{G}\mathbf{H}^{\mathsf{H}} \in \mathbb{C}^{M_2 \times M_2}$ at the
 $M_2$ UE antennas for channel transfer matrix $\mathbf{H} \in \mathbb{C}^{M_2 \times M_1}$ and
 transmit PSD matrix $\mathbf{G} \in \mathbb{C}^{M_1 \times M_1}$. -/
-def receivedCovariance {M₁ M₂ : ℕ}
+@[expose] def receivedCovariance {M₁ M₂ : ℕ}
     (H : Matrix (Fin M₂) (Fin M₁) ℂ) (G : Matrix (Fin M₁) (Fin M₁) ℂ) :
     Matrix (Fin M₂) (Fin M₂) ℂ :=
   H * G * Hᴴ
@@ -608,7 +609,7 @@ $R(\boldsymbol{\theta}) = \int_{\mathcal{B}} \log \left|\mathbf{I}_{M_2} +
 \frac{1}{N_0}\mathbf{H}(f,\boldsymbol{\theta})\mathbf{G}(f)
 \mathbf{H}^{\mathsf{H}}(f,\boldsymbol{\theta})\right|\,\mathrm{d}f$ with noise power spectral
 density $N_0$. -/
-noncomputable def achievableRate {M₁ M₂ L : ℕ} (B : Set ℝ) (N₀ : ℝ)
+@[expose] noncomputable def achievableRate {M₁ M₂ L : ℕ} (B : Set ℝ) (N₀ : ℝ)
     (H : Fin L → ℝ → Matrix (Fin M₂) (Fin M₁) ℂ) (HBar : ℝ → Matrix (Fin M₂) (Fin M₁) ℂ)
     (G : ℝ → Matrix (Fin M₁) (Fin M₁) ℂ) (θ : Fin L → ℝ) : ℝ :=
   ∫ f in B,
@@ -627,7 +628,7 @@ $P^{\mathrm{rx}}(\boldsymbol{\gamma}) = \int_{\mathcal{B}}
 \mathrm{tr}\{\mathbf{H}(f,\boldsymbol{\gamma})\mathbf{G}(f)
 \mathbf{H}^{\mathsf{H}}(f,\boldsymbol{\gamma})\}\,\mathrm{d}f$ parameterized by complex IRS
 reflection coefficients $\boldsymbol{\gamma} \in \mathbb{C}^L$. -/
-noncomputable def receivedPowerFromGamma {M₁ M₂ L : ℕ} (B : Set ℝ)
+@[expose] noncomputable def receivedPowerFromGamma {M₁ M₂ L : ℕ} (B : Set ℝ)
     (H : Fin L → ℝ → Matrix (Fin M₂) (Fin M₁) ℂ) (HBar : ℝ → Matrix (Fin M₂) (Fin M₁) ℂ)
     (G : ℝ → Matrix (Fin M₁) (Fin M₁) ℂ) (γ : Fin L → ℂ) : ℝ :=
   ∫ f in B, (receivedCovariance (channelMatrixFromGamma H HBar f γ) (G f)).trace.re
@@ -649,7 +650,7 @@ $P^{\mathrm{rx}}(\boldsymbol{\theta}) = \int_{\mathcal{B}}
 \mathrm{tr}\{\mathbf{H}(f,\boldsymbol{\theta})\mathbf{G}(f)
 \mathbf{H}^{\mathsf{H}}(f,\boldsymbol{\theta})\}\,\mathrm{d}f$ as a function of the IRS phase-shift
 vector $\boldsymbol{\theta} \in \mathbb{R}^L$. -/
-noncomputable def receivedPower {M₁ M₂ L : ℕ} (B : Set ℝ)
+@[expose] noncomputable def receivedPower {M₁ M₂ L : ℕ} (B : Set ℝ)
     (H : Fin L → ℝ → Matrix (Fin M₂) (Fin M₁) ℂ) (HBar : ℝ → Matrix (Fin M₂) (Fin M₁) ℂ)
     (G : ℝ → Matrix (Fin M₁) (Fin M₁) ℂ) (θ : Fin L → ℝ) : ℝ :=
   receivedPowerFromGamma B H HBar G (phaseShiftVector θ)
@@ -674,7 +675,7 @@ theorem receivedPower_nonneg {M₁ M₂ L : ℕ} (B : Set ℝ)
 /-- $L \times L$ IRS spatial-frequency correlation matrix $\mathbf{T}$ with entries
 $[\mathbf{T}]_{\ell, \ell'} = \int_{\mathcal{B}}
 \mathrm{tr}\{\mathbf{H}_\ell(f)\mathbf{G}(f)\mathbf{H}_{\ell'}^{\mathsf{H}}(f)\}\,\mathrm{d}f$. -/
-noncomputable def irsCorrelationMatrix {M₁ M₂ L : ℕ} (B : Set ℝ)
+@[expose] noncomputable def irsCorrelationMatrix {M₁ M₂ L : ℕ} (B : Set ℝ)
     (H : Fin L → ℝ → Matrix (Fin M₂) (Fin M₁) ℂ)
     (G : ℝ → Matrix (Fin M₁) (Fin M₁) ℂ) : Matrix (Fin L) (Fin L) ℂ :=
   Matrix.of fun ℓ ℓ' ↦ ∫ f in B, (H ℓ f * G f * (H ℓ' f)ᴴ).trace
@@ -708,7 +709,7 @@ theorem isHermitian_irsCorrelationMatrix {M₁ M₂ L : ℕ} (B : Set ℝ)
 /-- Total NLoS multipath power contribution
 $w = \int_{\mathcal{B}}
 \mathrm{tr}\{\bar{\mathbf{H}}(f)\mathbf{G}(f)\bar{\mathbf{H}}^{\mathsf{H}}(f)\}\,\mathrm{d}f$. -/
-noncomputable def multipathPower {M₁ M₂ : ℕ} (B : Set ℝ)
+@[expose] noncomputable def multipathPower {M₁ M₂ : ℕ} (B : Set ℝ)
     (HBar : ℝ → Matrix (Fin M₂) (Fin M₁) ℂ) (G : ℝ → Matrix (Fin M₁) (Fin M₁) ℂ) : ℝ :=
   ∫ f in B, (receivedCovariance (HBar f) (G f)).trace.re
 
@@ -729,7 +730,7 @@ theorem multipathPower_zero {M₁ M₂ : ℕ} (B : Set ℝ) (G : ℝ → Matrix 
 /-- Length-$L$ IRS-multipath cross-correlation vector $\mathbf{q} \in \mathbb{C}^L$ defined by
 $q_\ell^* = \int_{\mathcal{B}}
 \mathrm{tr}\{\mathbf{H}_\ell(f)\mathbf{G}(f)\bar{\mathbf{H}}^{\mathsf{H}}(f)\}\,\mathrm{d}f$. -/
-noncomputable def crossCorrelationVector {M₁ M₂ L : ℕ} (B : Set ℝ)
+@[expose] noncomputable def crossCorrelationVector {M₁ M₂ L : ℕ} (B : Set ℝ)
     (H : Fin L → ℝ → Matrix (Fin M₂) (Fin M₁) ℂ) (HBar : ℝ → Matrix (Fin M₂) (Fin M₁) ℂ)
     (G : ℝ → Matrix (Fin M₁) (Fin M₁) ℂ) : Fin L → ℂ :=
   fun ℓ ↦ star (∫ f in B, (H ℓ f * G f * (HBar f)ᴴ).trace)
@@ -762,7 +763,7 @@ theorem crossCorrelationVector_zero {M₁ M₂ L : ℕ} (B : Set ℝ)
 /-- Measure $B_m = \int_{\mathcal{B}} \mathbf{1}\{r_Q(f) \ge m\}\,\mathrm{d}f$ of the subset of
 frequencies in $\mathcal{B}$ supporting at least $m$ spatial eigenmodes under a frequency-dependent
 rank bound $r_Q(f)$. -/
-noncomputable def rankModeMeasure (B : Set ℝ) (rQ : ℝ → ℕ) (m : ℕ) : ℝ :=
+@[expose] noncomputable def rankModeMeasure (B : Set ℝ) (rQ : ℝ → ℕ) (m : ℕ) : ℝ :=
   ∫ f in B, if m ≤ rQ f then (1 : ℝ) else 0
 
 theorem rankModeMeasure_def (B : Set ℝ) (rQ : ℝ → ℕ) (m : ℕ) :
@@ -785,7 +786,7 @@ theorem rankModeMeasure_eq_zero_of_lt {B : Set ℝ} {rQ : ℝ → ℕ} {m : ℕ}
 /-- Unimodular-Constraint Quadratic Problem (UCQP) objective
 $\mathrm{Re}\{\boldsymbol{\gamma}^{\mathsf{H}}\mathbf{T}\boldsymbol{\gamma}\} + w
 + 2\,\mathrm{Re}\{\mathbf{q}^{\mathsf{H}}\boldsymbol{\gamma}\}$. -/
-def ucqpObjective {L : ℕ} (T : Matrix (Fin L) (Fin L) ℂ) (w : ℝ) (q γ : Fin L → ℂ) : ℝ :=
+@[expose] def ucqpObjective {L : ℕ} (T : Matrix (Fin L) (Fin L) ℂ) (w : ℝ) (q γ : Fin L → ℂ) : ℝ :=
   (star γ ⬝ᵥ (T *ᵥ γ)).re + w + 2 * (star q ⬝ᵥ γ).re
 
 theorem ucqpObjective_def {L : ℕ} (T : Matrix (Fin L) (Fin L) ℂ) (w : ℝ) (q γ : Fin L → ℂ) :
@@ -812,7 +813,7 @@ theorem sum_smul_vecMulVec_eq_mul_diagonal_mul_transpose {m n K : ℕ}
 $\mathbf{G}(f) = \sum_{k=1}^K g_k(f)\mathbf{v}_k(f)\mathbf{v}_k^{\mathsf{H}}(f) \in
 \mathbb{C}^{M_1 \times M_1}$ generated by $K$ beams with scalar PSDs $g_k(f)$ and beamforming
 vectors $\mathbf{v}_k(f) \in \mathbb{C}^{M_1}$. -/
-def multiBeamPsd {M₁ K : ℕ}
+@[expose] def multiBeamPsd {M₁ K : ℕ}
     (g : Fin K → ℝ → ℝ) (v : Fin K → ℝ → Fin M₁ → ℂ) (f : ℝ) : Matrix (Fin M₁) (Fin M₁) ℂ :=
   ∑ k : Fin K, (g k f : ℂ) • Matrix.vecMulVec (v k f) (star (v k f))
 
@@ -887,7 +888,7 @@ theorem transmitPower_multiBeamPsd {M₁ K : ℕ}
 
 /-- Rectangular frequency pulse $\Pi_{\bar{B}}(f) = \mathbf{1}\{|f| \le \bar{B}/2\}$ of sub-band
 bandwidth $\bar{B}$. -/
-noncomputable def rectPulse (BBar f : ℝ) : ℝ :=
+@[expose] noncomputable def rectPulse (BBar f : ℝ) : ℝ :=
   if |f| ≤ BBar / 2 then 1 else 0
 
 theorem rectPulse_def (BBar f : ℝ) :
@@ -906,7 +907,7 @@ theorem rectPulse_neg (BBar f : ℝ) : rectPulse BBar (-f) = rectPulse BBar f :=
 /-- Center frequency $f_s = f_c + \bar{B}\left(s - \frac{S+1}{2}\right)$ of the $s$-th sub-band
 (for $1$-indexed sub-band index $s = \text{val} + 1 \in \{1, \dots, S\}$) around central frequency
 $f_c$ with sub-band width $\bar{B}$. -/
-noncomputable def subbandCenterFreq (fc BBar : ℝ) (S : ℕ) (s : Fin S) : ℝ :=
+@[expose] noncomputable def subbandCenterFreq (fc BBar : ℝ) (S : ℕ) (s : Fin S) : ℝ :=
   fc + BBar * ((s.val + 1 : ℝ) - ((S : ℝ) + 1) / 2)
 
 theorem subbandCenterFreq_def (fc BBar : ℝ) (S : ℕ) (s : Fin S) :
@@ -915,7 +916,7 @@ theorem subbandCenterFreq_def (fc BBar : ℝ) (S : ℕ) (s : Fin S) :
 /-- Multi-sub-band scalar power spectral density
 $g_k(f) = \sum_{s=1}^S \frac{P^{\mathrm{tx}}_{k,s}}{\bar{B}} \Pi_{\bar{B}}(f - f_s)$ of beam $k$
 across $S$ sub-bands of width $\bar{B}$. -/
-noncomputable def subbandPsd {K S : ℕ}
+@[expose] noncomputable def subbandPsd {K S : ℕ}
     (fc BBar : ℝ) (Ptx : Fin K → Fin S → ℝ) (k : Fin K) (f : ℝ) : ℝ :=
   ∑ s : Fin S, (Ptx k s / BBar) * rectPulse BBar (f - subbandCenterFreq fc BBar S s)
 
@@ -967,6 +968,7 @@ theorem integral_subbandPsd {K S : ℕ} {fc BBar : ℝ} (hB : 0 < BBar)
 
 /-- Equal power loading $P^{\mathrm{tx}}_{k,s} = P^{\mathrm{tx}}_k / |\mathcal{S}_k|$ for allocated
 sub-bands $s \in \mathcal{S}_k$ and $0$ for unallocated sub-bands $s \notin \mathcal{S}_k$. -/
+@[expose]
 noncomputable def equalPowerLoading {S : ℕ} (Sk : Finset (Fin S)) (Pk : ℝ) (s : Fin S) : ℝ :=
   if s ∈ Sk then Pk / (Sk.card : ℝ) else 0
 
@@ -994,7 +996,7 @@ theorem sum_equalPowerLoading {S : ℕ} {Sk : Finset (Fin S)} (hSk : Sk.Nonempty
 $[\mathbf{v}_k]_m = \frac{1}{\sqrt{M_1}} e^{j 2\pi m (\Delta / c) f_0 \sin(\beta)}$ tuned to
 reference frequency $f_0$ ($f_0 = f_c$ for central beamforming, or $f_0 = f_s$ for sub-band adapted
 beamforming) and steering angle $\beta$ across $m \in \{0, \dots, M_1 - 1\}$. -/
-noncomputable def ulaSteeringVector (M₁ : ℕ) (Δ c f0 β : ℝ) : Fin M₁ → ℂ :=
+@[expose] noncomputable def ulaSteeringVector (M₁ : ℕ) (Δ c f0 β : ℝ) : Fin M₁ → ℂ :=
   fun m ↦
     ((1 / Real.sqrt (M₁ : ℝ) : ℝ) : ℂ) *
       Complex.exp (Complex.I * (2 * Real.pi * (m.val : ℝ) * (Δ / c) * f0 * Real.sin β))

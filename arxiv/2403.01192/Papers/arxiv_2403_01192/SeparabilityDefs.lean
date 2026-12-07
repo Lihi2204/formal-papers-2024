@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maojiang Tian, Minyang Chen, Wei Du, Yang
    Tang, Yaochu Jin, Gary G. Yen, "A Composite Decomposition Method for Large-Scale Global
-   Optimization", arXiv:2403.01192 (v1), https://arxiv.org/abs/2403.01192v1. Original paper
+   Optimization", arXiv:2403.01192 (v2), https://arxiv.org/abs/2403.01192v2. Original paper
    copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,10 +23,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Separability Taxonomy and Hierarchical Examples (`arXiv:2403.01192v1`, Section II.A)
+# Separability Taxonomy and Hierarchical Examples (`arXiv:2403.01192v2`, Section II.A)
 
 Formalization of Section II.A (*Basic Definitions*) of Tian, Chen, Du, Tang, Jin, and Yen,
-*"A Composite Decomposition Method for Large-Scale Global Optimization"* (`arXiv:2403.01192v1`),
+*"A Composite Decomposition Method for Large-Scale Global Optimization"* (`arXiv:2403.01192v2`),
 on finite-dimensional vector spaces `Fin n → ℝ` and rectangular box domains `boxDomain lb ub`:
 1. **Box domain and midpoint context**: `boxDomain`, `midpointContext`, membership, nonemptiness,
    and closure under coordinate splicing and single-coordinate replacement.
@@ -62,7 +62,7 @@ on finite-dimensional vector spaces `Fin n → ℝ` and rectangular box domains 
 
 ## Source correspondence
 
-Anchored to `TAI_template.tex` (`arXiv:2403.01192v1`, Section II.A, lines 275–356):
+Anchored to `TAI_template.tex` (`arXiv:2403.01192v2`, Section II.A, lines 275–356):
 - `\label{defn:Separability}` and Remarks 1–2 (lines 279–300): `IsGroupPartition`,
   `IsGroupPartition.le_dim`, `IsGroupPartition.exists_eq_singleton_of_eq`,
   `IsGroupPartition.eq_or_lt_dim`, `singletonPartition`, `IsLSGOSeparableOn`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Aamir Sohail, Mohsen Heidari, S.
    Sandeep Pradhan, "Quantum Natural Stochastic Pairwise Coordinate Descent", arXiv:2407.13858
-   (v1), https://arxiv.org/abs/2407.13858v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2407.13858v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -35,7 +35,7 @@ import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 This module formalizes the ensemble distance properties, the Ensemble Quantum Fisher Information
 Metric (E-QFIM), its specialization to layered parameterized quantum circuits (PQCs), and the
 explicit 2-qubit PQC counterexample for Equation (5) / Supplementary Note 4 of Sohail, Heidari,
-and Pradhan, *Quantum Natural Stochastic Pairwise Coordinate Descent* (`arXiv:2407.13858v1`):
+and Pradhan, *Quantum Natural Stochastic Pairwise Coordinate Descent* (`arXiv:2407.13858v2`):
 
 1. **Ensemble distance properties & repaired Eq. (5)** (Eq. (5), `eqn:lowerbound_UhlmannFidelity`,
    and Supplementary Note 4):
@@ -77,7 +77,7 @@ and Pradhan, *Quantum Natural Stochastic Pairwise Coordinate Descent* (`arXiv:24
   `pqcEqfi_posSemidef`
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -406,6 +406,7 @@ private lemma sum_qubitIdx_two {α : Type*} [AddCommMonoid α] (f : QubitIdx 2 �
   simp [Finset.sum_insert, add_assoc]
 
 /-- Two-qubit CNOT basis permutation `(a, b) ↦ (a, a ⊕ b)` on `QubitIdx 2`. -/
+@[expose]
 def cnotPerm (x : QubitIdx 2) : QubitIdx 2 :=
   fun q ↦ if q = 0 then x 0 else x 0 + x 1
 
@@ -413,6 +414,7 @@ private lemma cnotPerm_involutive (x : QubitIdx 2) : cnotPerm (cnotPerm x) = x :
   rcases qubitIdx_two_cases x with rfl | rfl | rfl | rfl <;> ext q <;> fin_cases q <;> decide
 
 /-- Explicit `4 × 4` two-qubit CNOT matrix on `QubitIdx 2`. -/
+@[expose]
 def cnotMatrix : Matrix (QubitIdx 2) (QubitIdx 2) ℂ :=
   Matrix.of fun x y ↦ if x = cnotPerm y then 1 else 0
 
@@ -432,17 +434,20 @@ lemma cnotMatrix_mem_unitaryGroup : cnotMatrix ∈ Matrix.unitaryGroup (QubitIdx
   simp [heq]
 
 /-- Two-qubit CNOT unitary element in `Matrix.unitaryGroup (QubitIdx 2) ℂ`. -/
+@[expose]
 def cnotUnitary : Matrix.unitaryGroup (QubitIdx 2) ℂ :=
   ⟨cnotMatrix, cnotMatrix_mem_unitaryGroup⟩
 
 /-- 2-qubit, 2-layer PQC witness for Erratum 1: CNOT entangling layer 0, identity fixed gate on
 layer 1, and `PauliAxis.Z` rotations. -/
+@[expose]
 def erratum1PQC : LayeredPQC 2 2 where
   pauli := fun _ _ ↦ PauliAxis.Z
   fixedGate := ![cnotUnitary, 1]
 
 /-- 2-state pure ensemble on 2 qubits with equal weights `1/2`, `|φ₀⟩ = |00⟩`, and
 `|φ₁⟩ = (|01⟩ + |11⟩) / √2`. -/
+@[expose]
 def erratum1Ensemble : PureEnsemble (Fin 2) (QubitIdx 2) where
   prob := ![1 / 2, 1 / 2]
   prob_nonneg x := by fin_cases x <;> norm_num
@@ -697,7 +702,7 @@ def eqfiGenerator [Fintype ι] [DecidableEq κ]
 /-- Definitional unfolding of `eqfiGenerator`. -/
 lemma eqfiGenerator_def [Fintype ι] [DecidableEq κ]
     (U : (κ → ℝ) → Matrix ι ι ℂ) (θ : κ → ℝ) (k : κ) :
-    eqfiGenerator U θ k = Complex.I • ((U θ)ᴴ * partialDerivMat U θ k) := rfl
+    eqfiGenerator U θ k = Complex.I • ((U θ)ᴴ * partialDerivMat U θ k) := by rfl
 
 private lemma deriv_unitary_conjTranspose_mul_self [Fintype ι] [DecidableEq ι]
     {f : ℝ → Matrix ι ι ℂ} {f' : Matrix ι ι ℂ} {t₀ : ℝ}
@@ -754,14 +759,14 @@ def eqfiMatrix [Fintype χ] [Fintype ι] [DecidableEq κ]
 lemma eqfiMatrix_def [Fintype χ] [Fintype ι] [DecidableEq κ]
     (U : (κ → ℝ) → Matrix ι ι ℂ) (E : PureEnsemble χ ι) (θ : κ → ℝ) :
     eqfiMatrix U E θ =
-      Matrix.of fun i j ↦ observableCov (eqfiGenerator U θ i) (eqfiGenerator U θ j) E.density :=
-  rfl
+      Matrix.of fun i j ↦
+        observableCov (eqfiGenerator U θ i) (eqfiGenerator U θ j) E.density := by rfl
 
 /-- `eqfiMatrix U E θ` is symmetric. -/
 lemma eqfiMatrix_isSymm [Fintype χ] [Fintype ι] [DecidableEq κ]
     (U : (κ → ℝ) → Matrix ι ι ℂ) (E : PureEnsemble χ ι) (θ : κ → ℝ) :
     (eqfiMatrix U E θ).IsSymm := by
-  ext i j; simp [eqfiMatrix, observableCov_comm]
+  ext i j; simp [eqfiMatrix, observableCov_comm _ _ E.density]
 
 /-- `eqfiMatrix U E θ` is real symmetric positive semidefinite for any differentiable unitary
 family `U`. -/
@@ -1033,8 +1038,10 @@ private lemma half_mixed_partial_ensembleDistSq [Fintype χ] [Fintype ι] [Decid
       linear_combination hrc
     have hconj_tr : (D2ᴴ * U θ * E.density).trace.re = wts0.re := by
       have hstar : (D2ᴴ * U θ * E.density).trace = star wts0 := by
-        simp only [wts0, star_trace_eq_trace_conjTranspose, Matrix.conjTranspose_mul,
-          Matrix.conjTranspose_conjTranspose, E.density_isDensityMatrix.isHermitian.eq]
+        dsimp only [wts0]
+        rw [← Matrix.trace_conjTranspose]
+        simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+          E.density_isDensityMatrix.isHermitian.eq]
         rw [Matrix.trace_mul_comm]
       rw [hstar, Complex.star_def, Complex.conj_re]
     have htr_lhs : ((D2ᴴ * U θ + (U θ)ᴴ * D2) * E.density).trace.re = 2 * wts0.re := by
@@ -1285,7 +1292,7 @@ theorem LayeredPQC.eqfiMatrix_apply {χ : Type*} [Fintype χ] {d L : ℕ}
     (C : LayeredPQC d L) (E : PureEnsemble χ (QubitIdx d))
     (θ : Fin L × Fin d → ℝ) (k l : Fin L × Fin d) :
     eqfiMatrix C.unitary E θ k l = observableCov (C.generator θ k) (C.generator θ l) E.density := by
-  simp [eqfiMatrix, C.generator_eq_eqfiGenerator]
+  simp [eqfiMatrix_def C.unitary E θ, C.generator_eq_eqfiGenerator]
 
 /-- **Diagonal E-QFIM formula (`eq:2x2_EQFI`)**: for every PQC parameter coordinate `k`,
 `F_{(k,k)}(θ) = 1/4 - (Re Tr(Υ_k ρ))²`. -/
@@ -1298,6 +1305,7 @@ theorem LayeredPQC.eqfiMatrix_diag {χ : Type*} [Fintype χ] {d L : ℕ}
     (C.generator_mul_self θ k) E.density_isDensityMatrix
 
 /-- Packaged E-QFIM `F(θ)` for a layered PQC `C` and pure ensemble `E`. -/
+@[expose]
 def pqcEqfi {χ : Type*} [Fintype χ] {d L : ℕ}
     (C : LayeredPQC d L) (E : PureEnsemble χ (QubitIdx d))
     (θ : Fin L × Fin d → ℝ) : Matrix (Fin L × Fin d) (Fin L × Fin d) ℝ :=
@@ -1307,7 +1315,7 @@ def pqcEqfi {χ : Type*} [Fintype χ] {d L : ℕ}
 lemma pqcEqfi_def {χ : Type*} [Fintype χ] {d L : ℕ}
     (C : LayeredPQC d L) (E : PureEnsemble χ (QubitIdx d))
     (θ : Fin L × Fin d → ℝ) :
-    pqcEqfi C E θ = eqfiMatrix C.unitary E θ := rfl
+    pqcEqfi C E θ = eqfiMatrix C.unitary E θ := by rfl
 
 /-- The PQC E-QFIM `pqcEqfi C E θ` is symmetric. -/
 lemma pqcEqfi_isSymm {χ : Type*} [Fintype χ] {d L : ℕ}

@@ -1,5 +1,7 @@
 # The Detection and Correction of Silent Errors in Pipelined Krylov Subspace Methods
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Erin Claire Carson and Jakub Hercík, *The Detection and Correction of Silent Errors in Pipelined Krylov Subspace Methods* (`arXiv:2409.16796`, 2025-03-27), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero `megatheorem` axioms, and zero open-conjecture hypotheses.
 
 ## Formalization Notes
@@ -34,7 +36,7 @@ The following benign typographical slips in `main.tex` are noted for completenes
 - **Title**: *The Detection and Correction of Silent Errors in Pipelined Krylov Subspace Methods*
 - **Author(s)**: Erin Claire Carson, Jakub Hercík
 - **Copyright**: Copyright © 2025 Erin Claire Carson, Jakub Hercík (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.16796 (`arXiv:2409.16796`, dated 2025-03-27); arXiv math.NA (2025)
+- **Source**: https://arxiv.org/abs/2409.16796 (`arXiv:2409.16796v2`, dated 2025-03-27); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

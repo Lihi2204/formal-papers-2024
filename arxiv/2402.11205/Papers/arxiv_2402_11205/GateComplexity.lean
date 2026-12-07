@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Diyi Liu, Weijie Du, Lin Lin, James P.
    Vary, Chao Yang, "An Efficient Quantum Circuit for Block Encoding a Pairing Hamiltonian",
-   arXiv:2402.11205 (v1), https://arxiv.org/abs/2402.11205. Original paper copyright (c) 2024
+   arXiv:2402.11205 (v3), https://arxiv.org/abs/2402.11205. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,31 +13,33 @@ module
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Nat.Log
-public import Papers.arxiv_2402_11205.CompleteCircuitAndComplexity
+public import Papers.arxiv_2402_11205.CircuitSynthesis
 
 /-!
-# Four-CNOT Pair Swap, Gate-Count Synthesis, and Asymptotic Complexity (`arXiv:2402.11205v1`)
+# Four-CNOT Pair Swap, Gate-Count Synthesis, and Asymptotic Complexity (`arXiv:2402.11205v3`)
 
 This module formalizes the four-CNOT fermion-pair controlled-swap decomposition of Section 5.2.1
 (`examples.tex:253`) and the elementary CNOT / $T$-gate count synthesis and asymptotic complexity
 scaling of Section 4.4 (`circuit.tex:588-595`) and Section 6 (`conclusion.tex:4-8`) of D. Liu,
 W. Du, L. Lin, J. P. Vary, and C. Yang, *"An Efficient Quantum Circuit for Block Encoding a
-Pairing Hamiltonian"* (`arXiv:2402.11205v1`) under standard Lean axioms:
+Pairing Hamiltonian"* (`arXiv:2402.11205v3`) under standard Lean axioms:
 
 1. **Four-CNOT Fermion-Pair Swap (`examples.tex:253`)**:
    `four_cnotAToFock_eq_fermionPairSwap` proves that on any $2n$-spin-orbital Fock state where
    orbital pair `p` is doubly vacant and pair `q` (`p ≠ q`) is doubly occupied, four standard CNOTs
    controlled on `a = true` act identically to the controlled two-pair swap `twoQubitPairSwap p q`.
-2. **Per-Block and Complete-Circuit Gate Counts (`circuit.tex:592`)**:
+2. **Per-Block, Complete-Circuit, and Syntactic Gate Counts (`circuit.tex:592`)**:
    `mcxToffoliCount`, `toffoliCNOTCount`, `toffoliTGateCount`, `uBlockPaper_gate_counts`
    (`12 * m + 22` CNOTs and `14 * m + 21` $T$-gates per $U_\ell$ block),
    `completeCircuitPaper_gate_counts` (`12 * L * m + 23 * L` two-qubit gates and
-   `14 * L * m + 21 * L` $T$-gates), and `completeCircuitRepaired_gate_counts` (with selection
-   control $C_\ell$ restored on Slice 4).
+   `14 * L * m + 21 * L` $T$-gates), `completeCircuitRepaired_gate_counts`, and syntactic bridges
+   tying these closed forms directly to `twoQubitCount`, `cnotCount`, `mcryCount`, and `tGateCount`
+   of the verified Clifford+$T$+$CR_y$ compilations in `CircuitSynthesis.lean`.
 3. **Logarithmic Ancilla Count and $\mathcal{O}(\mathrm{poly}(n)\log n)$ Complexity
    (`circuit.tex:592-594`, `conclusion.tex:4-8`)**:
    `uhCompleteCircuit_clog_isExactQubitBlockEncoding`, `completeCircuit_gate_complexity_isBigO`,
-   and `pairingModel_quadratic_gate_complexity_isBigO`.
+   `completeCircuit_syntactic_gate_complexity_isBigO`, and
+   `pairingModel_quadratic_gate_complexity_isBigO`.
 -/
 
 public section
@@ -363,5 +365,141 @@ theorem pairingModel_quadratic_gate_complexity_isBigO :
   have h := completeCircuit_gate_complexity_isBigO (C := 1) (d := 2) (L := fun n ↦ n ^ 2)
     (fun _ ↦ by simp)
   exact ⟨h.1, h.2.1, h.2.2.1⟩
+
+/-- **Exact Syntactic Bridge for Literal Figure 6 Gate Counts (`circuit.tex:592`)**:
+for any off-diagonal term tuple `terms`, the syntactic counters `twoQubitCount`, `cnotCount`,
+`mcryCount`, and `tGateCount` of the compiled Clifford+$T$+$CR_y$ circuit
+`completeCircuitTwoCNOTLiteralGates m n terms v` equal `completeCircuitPaperTwoQubitCount L m`
+(`12 * L * m + 23 * L`), `12 * L * m + 22 * L`, `L`, and `completeCircuitPaperTGateCount L m`
+(`14 * L * m + 21 * L`). -/
+theorem completeCircuitPaper_counts_eq_syntactic_offDiag {L : ℕ} (m n : ℕ)
+    (terms : Fin L → Fin n × Fin n) (hoff : ∀ k : Fin L, (terms k).1 ≠ (terms k).2)
+    (v : Fin L → ℝ) :
+    twoQubitCount (completeCircuitTwoCNOTLiteralGates m n terms v) =
+        completeCircuitPaperTwoQubitCount L m ∧
+      cnotCount (completeCircuitTwoCNOTLiteralGates m n terms v) = 12 * L * m + 22 * L ∧
+      mcryCount (completeCircuitTwoCNOTLiteralGates m n terms v) = L ∧
+      tGateCount (completeCircuitTwoCNOTLiteralGates m n terms v) =
+        completeCircuitPaperTGateCount L m := by
+  have hs := completeCircuitTwoCNOTLiteralGates_counts_of_offDiag m n terms hoff v
+  have hp := completeCircuitPaper_gate_counts L m
+  exact ⟨hs.1.trans hp.1.symm, hs.2.1, hs.2.2.1, hs.2.2.2.trans hp.2.symm⟩
+
+/-- **General Syntactic Dominance for Literal Figure 6 Gate Counts**:
+for every `terms : Fin L → Fin n × Fin n` (including diagonal terms `p = q`), the syntactic gate
+counts of `completeCircuitTwoCNOTLiteralGates m n terms v` are bounded above by
+`completeCircuitPaperTwoQubitCount L m` and `completeCircuitPaperTGateCount L m`. -/
+theorem completeCircuitPaper_counts_le_syntactic {L : ℕ} (m n : ℕ)
+    (terms : Fin L → Fin n × Fin n) (v : Fin L → ℝ) :
+    twoQubitCount (completeCircuitTwoCNOTLiteralGates m n terms v) ≤
+        completeCircuitPaperTwoQubitCount L m ∧
+      cnotCount (completeCircuitTwoCNOTLiteralGates m n terms v) ≤ 12 * L * m + 22 * L ∧
+      mcryCount (completeCircuitTwoCNOTLiteralGates m n terms v) = L ∧
+      tGateCount (completeCircuitTwoCNOTLiteralGates m n terms v) ≤
+        completeCircuitPaperTGateCount L m := by
+  have hs := completeCircuitTwoCNOTLiteralGates_counts_le m n terms v
+  have hp := completeCircuitPaper_gate_counts L m
+  exact ⟨hs.1.trans_eq hp.1.symm, hs.2.1, hs.2.2.1, hs.2.2.2.trans_eq hp.2.symm⟩
+
+/-- **Exact Syntactic Bridge for Repaired Slice-4 Gate Counts**:
+links the verified V-chain compilation `completeCircuitTwoCNOTGates m n terms v` (for off-diagonal
+`terms`) directly to `completeCircuitRepairedTwoQubitCount L m` and
+`completeCircuitRepairedTGateCount L m` for both `m = 0` and `1 ≤ m`. -/
+theorem completeCircuitRepaired_counts_eq_syntactic_offDiag {L : ℕ} (m n : ℕ)
+    (terms : Fin L → Fin n × Fin n) (hoff : ∀ k : Fin L, (terms k).1 ≠ (terms k).2)
+    (v : Fin L → ℝ) :
+    twoQubitCount (completeCircuitTwoCNOTGates m n terms v) =
+        completeCircuitRepairedTwoQubitCount L m ∧
+      mcryCount (completeCircuitTwoCNOTGates m n terms v) = L ∧
+      tGateCount (completeCircuitTwoCNOTGates m n terms v) =
+        completeCircuitRepairedTGateCount L m := by
+  by_cases hm : m = 0
+  · subst hm
+    have hs := completeCircuitTwoCNOTGates_zero_counts_of_offDiag n terms hoff v
+    have hr := completeCircuitRepaired_zero_gate_counts L
+    exact ⟨hs.1.trans hr.2.2.1.symm, hs.2.2.1, hs.2.2.2.trans hr.2.2.2.symm⟩
+  · have hm1 : 1 ≤ m := Nat.pos_of_ne_zero hm
+    have hs := completeCircuitTwoCNOTGates_counts_of_offDiag hm1 n terms hoff v
+    have hr := completeCircuitRepaired_gate_counts L hm1
+    exact ⟨hs.1.trans hr.2.2.2.1.symm, hs.2.2.1, hs.2.2.2.trans hr.2.2.2.2.symm⟩
+
+/-- **General Syntactic Dominance for Repaired Slice-4 Gate Counts**:
+for every `terms : Fin L → Fin n × Fin n` (including diagonal terms), the syntactic gate counts
+of `completeCircuitTwoCNOTGates m n terms v` are bounded above by
+`completeCircuitRepairedTwoQubitCount L m` and `completeCircuitRepairedTGateCount L m`. -/
+theorem completeCircuitRepaired_counts_le_syntactic {L : ℕ} (m n : ℕ)
+    (terms : Fin L → Fin n × Fin n) (v : Fin L → ℝ) :
+    twoQubitCount (completeCircuitTwoCNOTGates m n terms v) ≤
+        completeCircuitRepairedTwoQubitCount L m ∧
+      mcryCount (completeCircuitTwoCNOTGates m n terms v) = L ∧
+      tGateCount (completeCircuitTwoCNOTGates m n terms v) ≤
+        completeCircuitRepairedTGateCount L m := by
+  have hs := completeCircuitTwoCNOTGates_counts_le m n terms v
+  by_cases hm : m = 0
+  · subst hm
+    have hr := completeCircuitRepaired_zero_gate_counts L
+    have hs0 := hs.1 rfl
+    exact ⟨hs0.1.trans_eq hr.2.2.1.symm, hs0.2.2.1, hs0.2.2.2.trans_eq hr.2.2.2.symm⟩
+  · have hm1 : 1 ≤ m := Nat.pos_of_ne_zero hm
+    have hr := completeCircuitRepaired_gate_counts L hm1
+    have hs1 := hs.2 hm1
+    exact ⟨hs1.1.trans_eq hr.2.2.2.1.symm, hs1.2.2.1, hs1.2.2.2.trans_eq hr.2.2.2.2.symm⟩
+
+/-- **Asymptotic Complexity of Compiled Syntactic Gate Lists (`circuit.tex:592-594`)**:
+when `L n ≤ C * n ^ d` and `m n = Nat.clog 2 (L n)`, the actual syntactic `twoQubitCount` and
+`tGateCount` of BOTH `completeCircuitTwoCNOTLiteralGates (m n) n (terms n) (v n)` and the
+repaired `completeCircuitTwoCNOTGates (m n) n (terms n) (v n)` scale as
+$\mathcal{O}(n^d \log n)$. -/
+theorem completeCircuit_syntactic_gate_complexity_isBigO {C d : ℕ} {L : ℕ → ℕ}
+    (hL : ∀ n, L n ≤ C * n ^ d)
+    (terms : ∀ n : ℕ, Fin (L n) → Fin n × Fin n) (v : ∀ n : ℕ, Fin (L n) → ℝ) :
+    ((fun n : ℕ ↦
+        (twoQubitCount (completeCircuitTwoCNOTLiteralGates
+          (Nat.clog 2 (L n)) n (terms n) (v n)) : ℝ))
+      =O[Filter.atTop] fun n : ℕ ↦ (n : ℝ) ^ d * Real.log (n : ℝ)) ∧
+    ((fun n : ℕ ↦
+        (tGateCount (completeCircuitTwoCNOTLiteralGates
+          (Nat.clog 2 (L n)) n (terms n) (v n)) : ℝ))
+      =O[Filter.atTop] fun n : ℕ ↦ (n : ℝ) ^ d * Real.log (n : ℝ)) ∧
+    ((fun n : ℕ ↦
+        (twoQubitCount (completeCircuitTwoCNOTGates
+          (Nat.clog 2 (L n)) n (terms n) (v n)) : ℝ))
+      =O[Filter.atTop] fun n : ℕ ↦ (n : ℝ) ^ d * Real.log (n : ℝ)) ∧
+    ((fun n : ℕ ↦
+        (tGateCount (completeCircuitTwoCNOTGates
+          (Nat.clog 2 (L n)) n (terms n) (v n)) : ℝ))
+      =O[Filter.atTop] fun n : ℕ ↦ (n : ℝ) ^ d * Real.log (n : ℝ)) := by
+  have hbig := completeCircuit_gate_complexity_isBigO hL
+  have hlit_le : ∀ n : ℕ,
+      twoQubitCount (completeCircuitTwoCNOTLiteralGates
+          (Nat.clog 2 (L n)) n (terms n) (v n)) ≤
+        completeCircuitPaperTwoQubitCount (L n) (Nat.clog 2 (L n)) ∧
+      tGateCount (completeCircuitTwoCNOTLiteralGates
+          (Nat.clog 2 (L n)) n (terms n) (v n)) ≤
+        completeCircuitPaperTGateCount (L n) (Nat.clog 2 (L n)) := fun n ↦
+    let h := completeCircuitPaper_counts_le_syntactic (Nat.clog 2 (L n)) n (terms n) (v n)
+    ⟨h.1, h.2.2.2⟩
+  have hrep_le : ∀ n : ℕ,
+      twoQubitCount (completeCircuitTwoCNOTGates
+          (Nat.clog 2 (L n)) n (terms n) (v n)) ≤
+        completeCircuitRepairedTwoQubitCount (L n) (Nat.clog 2 (L n)) ∧
+      tGateCount (completeCircuitTwoCNOTGates
+          (Nat.clog 2 (L n)) n (terms n) (v n)) ≤
+        completeCircuitRepairedTGateCount (L n) (Nat.clog 2 (L n)) := fun n ↦
+    let h := completeCircuitRepaired_counts_le_syntactic (Nat.clog 2 (L n)) n (terms n) (v n)
+    ⟨h.1, h.2.2⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact (Asymptotics.isBigO_of_le Filter.atTop fun n ↦ by
+      rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (Nat.cast_nonneg _)]
+      exact_mod_cast (hlit_le n).1).trans hbig.2.1
+  · exact (Asymptotics.isBigO_of_le Filter.atTop fun n ↦ by
+      rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (Nat.cast_nonneg _)]
+      exact_mod_cast (hlit_le n).2).trans hbig.2.2.1
+  · exact (Asymptotics.isBigO_of_le Filter.atTop fun n ↦ by
+      rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (Nat.cast_nonneg _)]
+      exact_mod_cast (hrep_le n).1).trans hbig.2.2.2.1
+  · exact (Asymptotics.isBigO_of_le Filter.atTop fun n ↦ by
+      rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (Nat.cast_nonneg _)]
+      exact_mod_cast (hrep_le n).2).trans hbig.2.2.2.2
 
 end Papers.arxiv_2402_11205

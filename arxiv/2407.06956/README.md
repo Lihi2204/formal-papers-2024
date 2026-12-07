@@ -1,12 +1,14 @@
-# Continuous and Algebraic Domains in Univalent Foundations (`arXiv:2407.06956`)
+# Continuous and Algebraic Domains in Univalent Foundations (`arXiv:2407.06956v5`)
+
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Continuous and algebraic domains in univalent foundations* by Tom de Jong
-and Martín Hötzel Escardó (`arXiv:2407.06956`, *Journal of Pure and Applied Algebra*, 2025).
+and Martín Hötzel Escardó (`arXiv:2407.06956v5`, *Journal of Pure and Applied Algebra*, 2025).
 
 ## Formalization Notes
 
 Source paper: Tom de Jong and Martín Hötzel Escardó, *Continuous and algebraic domains in univalent
-foundations*, `arXiv:2407.06956` (`submission.tex`), *Journal of
+foundations*, `arXiv:2407.06956v5` (`submission.tex`), *Journal of
 Pure and Applied Algebra* (2025), DOI: https://doi.org/10.1016/j.jpaa.2025.108072.
 
 All discrepancies recorded below concern minor wording slips in `submission.tex`; in each case the
@@ -50,14 +52,14 @@ counterexample to the literal wording on the paper's carriers.
 - **Title**: *Continuous and algebraic domains in univalent foundations*
 - **Author(s)**: Tom de Jong, Martín Hötzel Escardó
 - **Copyright**: Copyright © 2025 Tom de Jong, Martín Hötzel Escardó (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.06956 (`arXiv:2407.06956`); DOI: https://doi.org/10.1016/j.jpaa.2025.108072; Journal of Pure and Applied Algebra
+- **Source**: https://arxiv.org/abs/2407.06956 (`arXiv:2407.06956v5`); DOI: https://doi.org/10.1016/j.jpaa.2025.108072; Journal of Pure and Applied Algebra
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundational Notes
 
-All declarations across `Papers/arxiv-2407.06956/` are proved under standard Lean axioms
+All declarations across `Papers/arxiv_2407_06956/` are proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or megatheorems.
 
 Because the source paper develops predicative and constructive domain theory in univalent
@@ -76,72 +78,91 @@ three-universe stratification explicitly inside Lean 4's Calculus of Inductive C
   data types is established explicitly (`continuityData_not_isProp_example`,
   `smallCompactBasis_not_isProp_example`).
 - **Foundational principles and Lean 4's `Prop`**: Where the paper states meta-theorems conditioned
-  on `PropositionalResizing`, `SetReplacement`, or `TypeTheoreticChoice` (e.g., Sections 2.5, 6.2,
-  7.3, and 7.4), those principles are defined explicitly and passed as hypotheses in the
+  on `PropositionalResizing`, `setReplacement`, or `TypeTheoreticChoice` (e.g., Sections 2.5, 6.2,
+  and 7.3), those principles are defined explicitly and passed as hypotheses in the
   corresponding equivalences, alongside separate declarations noting when Lean 4's impredicative
-  `Prop` or `Classical.choice` discharges them ambiently. For Proposition 6.5
-  (Section 6.1), Lean's built-in `Eq` satisfies uniqueness
-  of identity proofs (`UIP`) and therefore cannot be equivalent to `DCPOIso` on domains with
-  nontrivial automorphisms (`dcpoIso_not_isProp_continuous_example`); the constructive content is
-  formalized via the equivalence `dcpoIso_equiv_orderEquiv` between dcpo isomorphisms and poset
-  order-equivalences together with `continuousDCPO_eq_iff` and `dcpo_eq_iff_toPoset_eq`.
+  `Prop` or `Classical.choice` discharges them ambiently. In particular:
+  - **Choice-free core vs. `Prop`-to-`Type` bridges**: `bilimitRho`, `bilimitEmb`, and
+    `bilimitEPPair` (`Bilimits.lean`) are choice-free via `IsDirectedIndexPreorderTrunc`
+    (`DirectedEPDiagram.directedTrunc`), alongside `liftingPoset`, `dcpoExp`, and core
+    constructive results (`leftAdjointQuotOfPseudocontinuousTrunc`, `canonicalSmallCompactBasis`,
+    `isPseudocontinuous_iff_isContinuous_of_choice`). Because Lean 4's `Prop` cannot eliminate into
+    arbitrary `Type`-valued data, `Classical.choice` is still used to bridge `Prop`-level
+    `IsDirected`, `IsSmall`, and `LocalSmall` into `PropTrunc` / `IsSmall` in `liftingDCPO`,
+    `discreteDCPO`, and `compactElementsSmallOfHasSmallCompactBasisTrunc` /
+    `smallCompactBasisOfHasSmallCompactBasisTrunc` (Lemma 7.21 / Section 7.3, where HoTT
+    univalence makes `IsSmall` a proposition).
+  - **Predicative universe levels**: `liftingPoset`, `liftingDCPO`, `ScottContinuousHom`,
+    `dcpoExp`, and `pointedDcpoExp` (`BasicDomainTheory.lean`) carry the exact predicative
+    universe levels from Propositions 3.24–3.25 and Remark 3.27 (`liftingPoset`/`liftingDCPO`
+    place order truth values in `max u (v + 1)` with `liftingDCPOLocallySmall` establishing
+    `LocalSmall.{v, v + 1, v + 1}` for `X : Type v`, and `ScottContinuousHom`/`dcpoExp` place
+    carriers in `Type (max (v + 1) u t u' t')`). Predicative local smallness of $D_\infty$ is
+    established via `scottDInftyStageZeroLocallySmall` (`ScottDInfty.lean`),
+    `scottDInftySmallCompactBasis`, and `scottDInftyLocallySmallPredicative`
+    (`ExponentialBases.lean`).
+  - **Proposition 6.5 (Section 6.1, `submission.tex:2256-2266`)**: Lean's `Prop`-valued `Eq`
+    satisfies uniqueness of identity proofs (`UIP`) and therefore cannot be equivalent to `DCPOIso`
+    on domains with nontrivial automorphisms (`dcpoIso_not_isProp_continuous_example`,
+    `not_continuousDCPO_eq_equiv_dcpoIso`); the constructive SIP content is formalized via
+    `dcpoIsoEquivOrderEquiv`, `continuousDCPO_eq_iff`, and `dcpo_eq_iff_toPoset_eq`.
 
 See `## Formalization Notes` for two minor statement discrepancies in `submission.tex` (Section 3.1
 and Section 8.2) together with their formalized counterexamples and repairs.
 
 ## Module Map
 
-- `Papers/arxiv-2407.06956.lean` — Top-level umbrella exporting all 15 modules.
-- `Papers/arxiv-2407.06956/Foundations.lean` — Section 2: finite
+- `Papers/arxiv_2407_06956/Foundations.lean` — Section 2: finite
   universe-lifted types, `IsProp`, `IsSet`, `PropTrunc`, constant-map factorization through
   truncation, `IsSmall`, `Omega`, `Powerset`, `TotalSpace`, set replacement, and propositional
   resizing.
-- `Papers/arxiv-2407.06956/BasicDomainTheory.lean` — Sections 3.1–3.4: `Preorder`, `Poset`,
+- `Papers/arxiv_2407_06956/BasicDomainTheory.lean` — Sections 3.1–3.5: `Preorder`, `Poset`,
   `posets_are_sets`, `DCPO`,
   `PointedDCPO`, `LocalSmall`, `omegaDCPO`, `powersetDCPO`, `discreteDCPO`, `ScottContinuous`,
   `SemidirectedComplete`, `DCPOIso`, `ContinuousRetract`, `Lifting` (`liftingPoset`, `liftingDCPO`),
   `dcpoProd`, and `dcpoExp` (`exponential_universal_property`).
-- `Papers/arxiv-2407.06956/Bilimits.lean` — Section 3.5: `IsDeflation`,
+- `Papers/arxiv_2407_06956/Bilimits.lean` — Section 3.6: `IsDeflation`,
   `EPPair`, `DirectedEPDiagram`, `bilimitDCPO`, `bilimitProj`, `bilimitKappa`, `bilimitRho`,
   `bilimitEmb`, `bilimitEPPair`, universal limit and colimit theorems (`bilimit_isLimit`,
-  `bilimit_isColimit`), and `locally_small_bilimit`.
-- `Papers/arxiv-2407.06956/ScottDInfty.lean` — Section 3.6: stages
+  `bilimit_isColimit`), and `locallySmallBilimit`.
+- `Papers/arxiv_2407_06956/ScottDInfty.lean` — Section 3.7: stages
   `scottDInftyStage`, transition ep-pairs, `scottDInfty`, self-exponential isomorphism
-  `scottDInfty_iso_selfExp` ($D_\infty \cong D_\infty^{D_\infty}$), and `scottDInfty_nontrivial`.
-- `Papers/arxiv-2407.06956/WayBelow.lean` — Section 4: `WayBelow`,
+  `scottDInftyIsoSelfExp` ($D_\infty \cong D_\infty^{D_\infty}$), and `scottDInfty_nontrivial`.
+- `Papers/arxiv_2407_06956/WayBelow.lean` — Section 4: `WayBelow`,
   `IsCompact`, compact elements in `Omega`, `Lifting`, and `Powerset`, `binaryJoin_isCompact`,
   Kuratowski finiteness and induction, and way-below preservation/reflection along retracts and
   ep-pairs.
-- `Papers/arxiv-2407.06956/IndCompletion.lean` — Section 5 (core):
+- `Papers/arxiv_2407_06956/IndCompletion.lean` — Section 5 (core):
   `IndFam`, `Exceeds`, `indPreorder`, directed completeness of `Ind_v(X)`, `indSupMap`,
   monotonicity, and left-adjunct families.
-- `Papers/arxiv-2407.06956/Continuity.lean` — Section 5 (end) and Sections 6.1, 6.3:
+- `Papers/arxiv_2407_06956/Continuity.lean` — Section 5 (end) and Sections 6.1, 6.3:
   `Approximates`, coincidence with
   left adjoints to `⊔`, `ContinuityData`, `IsContinuous`, nullary/unary/binary interpolation,
   closure under retracts, `WayBelowSmall`, `AlgebraicityData`, and `IsAlgebraic`.
-- `Papers/arxiv-2407.06956/Pseudocontinuity.lean` — Section 6.2:
+- `Papers/arxiv_2407_06956/Pseudocontinuity.lean` — Section 6.2:
   `PosetReflection`, `indQuotPoset`, `indSupQuotMap`, `IsPseudocontinuous`, comparison with
   `IsContinuous` under `TypeTheoreticChoice`, and unique left adjoint on `Ind_v(D)/≈`.
-- `Papers/arxiv-2407.06956/SmallBases.lean` — Section 7: `SmallBasis`,
+- `Papers/arxiv_2407_06956/SmallBases.lean` — Section 7: `SmallBasis`,
   `SmallCompactBasis`, basis interpolation, `subbasis_lemma`, retract closure, `dcpoExp_locallySmall`,
   small compact bases for `Omega`, `Lifting`, and `Powerset`, the large algebraic dcpo `ordinalDCPO`
   having no small basis, and the canonical basis of compact elements.
-- `Papers/arxiv-2407.06956/Dyadics.lean` — Section 8.2: inductive dyadic
+- `Papers/arxiv_2407_06956/Dyadics.lean` — Section 8.2: inductive dyadic
   rationals `Dyadic`, decidable equality, sethood, and order properties (`dyadics_order_properties`).
-- `Papers/arxiv-2407.06956/RoundIdealCompletion.lean` — Sections 8.1–8.2:
+- `Papers/arxiv_2407_06956/RoundIdealCompletion.lean` — Sections 8–8.2:
   `AbstractBasis`, `RoundIdeal`, `idlDCPO`,
   `principalIdeal`, way-below characterization in `Idl_v(B, ≺)`, reflexive abstract bases,
   `idlMediatingMap`, and `dyadicsAbstractBasis`.
-- `Papers/arxiv-2407.06956/IdealPresentations.lean` — Sections 8.1–8.3:
+- `Papers/arxiv_2407_06956/IdealPresentations.lean` — Sections 8–8.3:
   bundled small (compact) bases of `idlDCPO`,
   continuous non-algebraicity of `Idl_{U_0}(Dyadic, ≺)`, `SmallBasis.idlWayBelowIso`,
   `SmallBasis.idlLeEPPair`, `SmallCompactBasis.idlLeIso`, and presentation corollaries.
-- `Papers/arxiv-2407.06956/ContinuousBilimits.lean` — Section 9.1:
-  `bilimitDCPO_continuityData`,
-  `bilimitDCPO_algebraicityData`, `bilimitDCPO_smallBasis`, and `bilimitDCPO_smallCompactBasis`.
-- `Papers/arxiv-2407.06956/StepFunctions.lean` — Sections 9.2.1–9.2.2 & Section 10 remark:
+- `Papers/arxiv_2407_06956/ContinuousBilimits.lean` — Section 9.1:
+  `bilimitDCPOContinuityData`,
+  `bilimitDCPOAlgebraicityData`, `bilimitDCPOSmallBasis`, and `bilimitDCPOSmallCompactBasis`.
+- `Papers/arxiv_2407_06956/StepFunctions.lean` — Sections 9.2.1–9.2.2 & Section 10 remark:
   `singleStepFun`, `singleStepHom`, `SupComplete`, `FiniteJoins`, `directification`,
-  `dcpoExp_smallCompactBasis`, and `liftingNat_not_isSupComplete`.
-- `Papers/arxiv-2407.06956/ExponentialBases.lean` — Section 9.2.3: `FiniteJoinClosedBasis`,
+  `dcpoExpSmallCompactBasis`, and `liftingNat_not_isSupComplete`.
+- `Papers/arxiv_2407_06956/ExponentialBases.lean` — Section 9.2.3: `FiniteJoinClosedBasis`,
   `SmallBasis.directificationSmallBasis`, `FiniteJoinClosedBasis.idlSupComplete`,
-  `dcpoExp_smallBasis`, `scottDInfty_smallCompactBasis`, and `scottDInfty_isAlgebraic`.
+  `dcpoExpSmallBasis`, `scottDInftySmallCompactBasis`, `scottDInftyLocallySmallPredicative`,
+  and `scottDInfty_isAlgebraic`.

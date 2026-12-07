@@ -46,8 +46,8 @@ Arrangements Via Levels of Regions*).
 
 ## Source correspondence
 
-- `main.tex` Section 1 (`\label{typeA}`,
-  Remark 1.2, Example 1.3) and Section 3.1 (`\label{lemma:nonde}`, proof of `\label{thm:typeA}`).
+- `main.tex` Section 1 (Eq. (1), Theorem 1.1, Remark 1.2, Example 1.3) and Section 3.1
+  (Lemma 3.1, proof of Theorem 1.1).
 -/
 
 public section

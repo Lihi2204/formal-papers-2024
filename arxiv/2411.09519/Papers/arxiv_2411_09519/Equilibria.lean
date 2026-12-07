@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nataliya A. Balabanova, Manh Hong Duong,
    "Adaptive dynamics for individual payoff game-theoretic models of vaccination",
-   arXiv:2411.09519 (v1), https://arxiv.org/abs/2411.09519. Original paper copyright (c) 2024 the
+   arXiv:2411.09519 (v3), https://arxiv.org/abs/2411.09519. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ import Mathlib.Topology.Order.IntermediateValue
 This module formalizes under standard Lean axioms the equilibrium existence theory, the complete
 analytical theory for convex infection-probability functions, and the parity and alternating
 stability of nondegenerate equilibria for the vaccination adaptive-dynamics model studied by
-Balabanova and Duong (`arXiv:2411.09519v1`, Section 3).
+Balabanova and Duong (`arXiv:2411.09519v3`, Section 3).
 
 ## Main declarations
 
@@ -73,7 +73,7 @@ Balabanova and Duong (`arXiv:2411.09519v1`, Section 3).
 
 ## Formalization Notes
 
-* In `arXiv:2411.09519v1`, Section 3, Theorem `\label{st: existence of zeros}`(ii) (lines 150–152
+* In `arXiv:2411.09519v3`, Section 3, Theorem `\label{st: existence of zeros}`(ii) (lines 150–152
   and 229–254), after deriving the valid chord upper-bound root `P̄ ∈ (0, pStar)` of
   `1 - P̄ / pStar - r - ε π'(P̄)(1 - P̄) = 0` (`P₀ ≤ P̄`), Eq. (3.3) evaluates the auxiliary
   rational expression at `P = 0` with an inverted sign to obtain `π'(P̄) ≤ (1 - r) / ε` and writes
@@ -81,11 +81,11 @@ Balabanova and Duong (`arXiv:2411.09519v1`, Section 3).
   lies outside the range of `π'`; here we formalize the sharp valid enclosure
   `P₀ ∈ [π⁻¹(r), P̄] ⊆ [π⁻¹(r), pStar)`, and the algebraic sign discrepancy is documented with a
   counterexample in `Papers/arxiv_2411_09519/Errata.lean` and `README.md#formalization-notes`.
-* In `arXiv:2411.09519v1`, Section 3, Remark 3.2 (line 269) writes `P₀ → 0` as `r → 1`, whereas
+* In `arXiv:2411.09519v3`, Section 3, Remark 3.2 (line 269) writes `P₀ → 0` as `r → 1`, whereas
   Section 4.1 (line 321) notes that the `r = 1` equilibria solve `π(P) - 1 = ε π'(P)(1 - P)`.
   When `ε = 0` (or jointly `(r, ε) → (1, 0)`), `P₀ → 0`, whereas for fixed `ε ∈ (0, 1]` under
   convexity of `π`, `P₀` converges to the unique root `P₁ ∈ (0, pStar)` of `equilibria π 1 ε`.
-* In `arXiv:2411.09519v1`, Section 3, Lemma `\label{st: number of equilibria}`(1) (line 282),
+* In `arXiv:2411.09519v3`, Section 3, Lemma `\label{st: number of equilibria}`(1) (line 282),
   the oddness of the number of nondegenerate equilibria uses transversality at every intersection
   (matching item (2), line 283); `odd_ncard_equilibria_of_forall_nonDegenerate` states this
   hypothesis explicitly.

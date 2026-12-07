@@ -56,14 +56,14 @@ standard axioms.
   `ex3LSNSpec`, `ex3_slot1_sat1_availableActions`, `ex3_slot2_sat1_availableActions`,
   `ex3_slot2_sat2_execute_permitted`, `ex3_slot3_forwards_permitted`,
   `ex3_slot4_sat3_buffer_verified`.
-- Section IV-B (Agent's Action, Eq. (14) `\label{eq:action_sequence}`, `(A1)`–`(A4)`):
+- Section IV-B (Agent's Action, Eq. (14), `(A1)`–`(A4)`):
   `SatSubAction`, `satSubActionEquivFin`, `SubActionPermitted`, `availableActions`,
   `availableActions_nonempty`, `availableActions_eq_periodSlot`,
   `availableActions_add_networkPeriod`.
 - Section IV-B (Instant Cost and Eq. (15)): `instantCost`, `agentTotalCost`,
   `agentTotalCost_nonneg`, `agentTotalCost_le_card_mul`, `agentTotalCost_le_geom`.
-- Section IV-B (Learning Mechanism, Eqs. (17)–(18)) and Algorithm 1 (`\label{algo:MAQL}`,
-  lines 5–9): `nextRequestState`, `QTableSpec`, `sharedMinQ`, `maqlQUpdate`,
+- Section IV-B (Learning Mechanism, Eqs. (17)–(18)) and Algorithm 1 (lines 5–9):
+  `nextRequestState`, `QTableSpec`, `sharedMinQ`, `maqlQUpdate`,
   `maqlQUpdate_mem_Icc`, `maqlQUpdate_error_abs`, `maqlUpdatedQVal`, `maqlBestAction`,
   `algo1AvailableActions`, `availableActions_subset_algo1AvailableActions`.
 
@@ -74,17 +74,17 @@ standard axioms.
   the cost indicator: $g^{h_i}_{l_{h_i} + 1}$ is out of bounds (`rawForwardStorReq?_eq_none_iff`),
   and at $f_i = 2$ on SFC `[0, 1]` with `g = ![3, 1]` and receiver storage $2$, literal checks
   falsely permit forwarding at cost $1$ instead of penalty $C_p$ (`storErr_separation_at_two`).
-- Section IV-B (`arXiv:2409.05025v1`, Eq. (17) `\label{eq:maql_Qupdate}`, line 608) writes
+- Section IV-B (`arXiv:2409.05025v1`, Eq. (17), line 608) writes
   $\hat{Q} = \min_{a' \in \mathbb{A}_w(\mathbf{y}')} Q_v^{(\zeta)}(\mathbf{y}', a')$, using
   local $v$ instead of $w$ and omitting $Q_{\mathrm{init}}$
   (`sharedMinQ_ne_literalSelfTableHatQ_populated`,
   `sharedMinQ_ne_literalSelfTableHatQ_unpopulated`).
-- Section IV-B Algorithm 1 (`\label{algo:MAQL}`, lines 5–9) omits storage and compute resource
+- Section IV-B Algorithm 1 (lines 5–9) omits storage and compute resource
   guards (`availableActions_subset_algo1AvailableActions`,
   `storErr_algo1_includes_infeasible_forward`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_05025
 
@@ -111,7 +111,7 @@ def MAQLRequest.oneBasedNextVnf {spec : LSNSpec} (y : MAQLRequest spec) : ℕ :=
 
 /-- Unfolding formula for `MAQLRequest.oneBasedNextVnf`. -/
 lemma MAQLRequest.oneBasedNextVnf_def {spec : LSNSpec} (y : MAQLRequest spec) :
-    y.oneBasedNextVnf = y.nextVnf.val + 1 := rfl
+    y.oneBasedNextVnf = y.nextVnf.val + 1 := by rfl
 
 /-- `MAQLRequest.oneBasedNextVnf` satisfies $1 \le f \le l_h + 1$. -/
 lemma MAQLRequest.oneBasedNextVnf_bounds {spec : LSNSpec} (y : MAQLRequest spec) :
@@ -124,17 +124,17 @@ def MAQLRequest.allExecuted {spec : LSNSpec} (y : MAQLRequest spec) : Prop :=
 
 /-- Unfolding formula for `MAQLRequest.allExecuted`. -/
 lemma MAQLRequest.allExecuted_def {spec : LSNSpec} (y : MAQLRequest spec) :
-    y.allExecuted = (y.nextVnf.val = (spec.chains y.sfc).vnfs.length) := rfl
+    y.allExecuted = (y.nextVnf.val = (spec.chains y.sfc).vnfs.length) := by rfl
 
 /-- Characterization of `MAQLRequest.allExecuted`. -/
 @[simp, grind =]
 lemma MAQLRequest.allExecuted_iff {spec : LSNSpec} (y : MAQLRequest spec) :
-    y.allExecuted ↔ y.nextVnf.val = (spec.chains y.sfc).vnfs.length := Iff.rfl
+    y.allExecuted ↔ y.nextVnf.val = (spec.chains y.sfc).vnfs.length := by rfl
 
 /-- Characterization of `MAQLRequest.allExecuted` via `oneBasedNextVnf`. -/
 lemma MAQLRequest.allExecuted_iff_oneBasedNextVnf {spec : LSNSpec} (y : MAQLRequest spec) :
     y.allExecuted ↔ y.oneBasedNextVnf = (spec.chains y.sfc).vnfs.length + 1 := by
-  rw [allExecuted_iff, oneBasedNextVnf_def]; omega
+  rw [MAQLRequest.allExecuted_iff y, MAQLRequest.oneBasedNextVnf_def y]; omega
 
 /-- Decidability of `MAQLRequest.allExecuted`. -/
 instance {spec : LSNSpec} (y : MAQLRequest spec) : Decidable y.allExecuted :=
@@ -163,7 +163,7 @@ def IsTimestampOrdered {spec : LSNSpec} (buffer : List (MAQLRequest spec)) : Pro
 lemma isTimestampOrdered_def {spec : LSNSpec} (buffer : List (MAQLRequest spec)) :
     IsTimestampOrdered buffer =
       (∀ i j (hi : i < buffer.length) (hj : j < buffer.length),
-        i < j → buffer[i].initSlot < buffer[j].initSlot) := rfl
+        i < j → buffer[i].initSlot < buffer[j].initSlot) := by rfl
 
 /-- Equivalence between `IsTimestampOrdered` and pairwise strict `<` ordering on `initSlot`. -/
 @[simp, grind =]
@@ -182,7 +182,7 @@ lemma isTimestampOrdered_cons {spec : LSNSpec} (y : MAQLRequest spec)
     (ys : List (MAQLRequest spec)) :
     IsTimestampOrdered (y :: ys) ↔
       (∀ y' ∈ ys, y.initSlot < y'.initSlot) ∧ IsTimestampOrdered ys := by
-  simp only [isTimestampOrdered_iff_pairwise, List.pairwise_cons]
+  have _ := y.initSlot; simp only [isTimestampOrdered_iff_pairwise, List.pairwise_cons]
 
 /-- In a timestamp-ordered buffer, earlier timestamps correspond strictly to earlier indices. -/
 lemma IsTimestampOrdered.index_lt_of_initSlot_lt {spec : LSNSpec}
@@ -269,24 +269,24 @@ def SatSubAction.IsReject {V : ℕ} (a : SatSubAction V) : Prop := a = .reject
 def SatSubAction.IsStall {V : ℕ} (v : Fin V) (a : SatSubAction V) : Prop := a = .transfer v
 
 /-- Characterization of `SatSubAction.IsForward`. -/
-@[simp, grind =]
+@[grind =]
 lemma SatSubAction.isForward_iff {V : ℕ} (v : Fin V) (a : SatSubAction V) :
-    a.IsForward v ↔ ∃ u : Fin V, u ≠ v ∧ a = .transfer u := Iff.rfl
+    a.IsForward v ↔ ∃ u : Fin V, u ≠ v ∧ a = .transfer u := by rfl
 
 /-- Characterization of `SatSubAction.IsExecute`. -/
 @[simp, grind =]
 lemma SatSubAction.isExecute_iff {V : ℕ} (a : SatSubAction V) :
-    a.IsExecute ↔ a = .execute := Iff.rfl
+    a.IsExecute ↔ a = .execute := by rfl
 
 /-- Characterization of `SatSubAction.IsReject`. -/
 @[simp, grind =]
 lemma SatSubAction.isReject_iff {V : ℕ} (a : SatSubAction V) :
-    a.IsReject ↔ a = .reject := Iff.rfl
+    a.IsReject ↔ a = .reject := by rfl
 
 /-- Characterization of `SatSubAction.IsStall`. -/
 @[simp, grind =]
 lemma SatSubAction.isStall_iff {V : ℕ} (v : Fin V) (a : SatSubAction V) :
-    a.IsStall v ↔ a = .transfer v := Iff.rfl
+    a.IsStall v ↔ a = .transfer v := by rfl
 
 /-- Every sub-action belongs to at least one of `(A1)`–`(A4)`. -/
 lemma satSubAction_exhaustive {V : ℕ} (v : Fin V) (a : SatSubAction V) :
@@ -319,9 +319,10 @@ lemma satSubAction_partition_disjoint {V : ℕ} (v : Fin V) (a : SatSubAction V)
 /-- Decidability of `SatSubAction.IsForward`. -/
 instance {V : ℕ} (v : Fin V) (a : SatSubAction V) : Decidable (a.IsForward v) :=
   match a with
-  | .transfer dest => decidable_of_iff (dest ≠ v)
-      ⟨fun h ↦ ⟨dest, h, rfl⟩,
-       fun ⟨_, huv, heq⟩ ↦ by cases SatSubAction.transfer.inj heq; exact huv⟩
+  | .transfer dest => decidable_of_iff (dest ≠ v) (by
+      rw [SatSubAction.isForward_iff]
+      exact ⟨fun h ↦ ⟨dest, h, rfl⟩,
+        fun ⟨_, huv, heq⟩ ↦ by cases SatSubAction.transfer.inj heq; exact huv⟩)
   | .execute => isFalse (by rintro ⟨_, _, h⟩; cases h)
   | .reject => isFalse (by rintro ⟨_, _, h⟩; cases h)
 
@@ -352,7 +353,7 @@ def forwardedStorReq {spec : LSNSpec} (y : MAQLRequest spec) : ℕ :=
 lemma forwardedStorReq_def {spec : LSNSpec} (y : MAQLRequest spec) :
     forwardedStorReq y =
       if h0 : y.nextVnf.val = 0 then 0
-      else (spec.chains y.sfc).storReq ⟨y.nextVnf.val - 1, by have := y.nextVnf.isLt; omega⟩ :=
+      else (spec.chains y.sfc).storReq ⟨y.nextVnf.val - 1, by have := y.nextVnf.isLt; omega⟩ := by
   rfl
 
 /-- Before the first VNF executes (`nextVnf.val = 0`), forwarding requires $0$ storage. -/
@@ -382,7 +383,7 @@ lemma rawForwardStorReq?_def {spec : LSNSpec} (y : MAQLRequest spec) :
     rawForwardStorReq? y =
       if h : y.nextVnf.val < (spec.chains y.sfc).vnfs.length then
         some ((spec.chains y.sfc).storReq ⟨y.nextVnf.val, h⟩)
-      else none := rfl
+      else none := by rfl
 
 /-- `rawForwardStorReq? y = none` precisely when all VNFs of `y.sfc` have executed. -/
 @[simp, grind =]
@@ -405,7 +406,7 @@ def rawForwardStorReq {spec : LSNSpec} (y : MAQLRequest spec) : ℕ :=
 
 /-- Unfolding formula for `rawForwardStorReq`. -/
 lemma rawForwardStorReq_def {spec : LSNSpec} (y : MAQLRequest spec) :
-    rawForwardStorReq y = (rawForwardStorReq? y).getD 0 := rfl
+    rawForwardStorReq y = (rawForwardStorReq? y).getD 0 := by rfl
 
 /-- Repaired feasibility predicate determining whether satellite `v` may perform sub-action `a`
 on request `y` at slot `t` under per-satellite states `states`. -/
@@ -434,13 +435,18 @@ lemma subActionPermitted_def (spec : LSNSpec) (t : ℕ) (v : Fin spec.satCount)
           ∃ h : y.nextVnf.val < (spec.chains y.sfc).vnfs.length,
             (spec.chains y.sfc).vnfs[y.nextVnf.val]'h ∈ spec.cached v ∧
             (spec.chains y.sfc).compReq ⟨y.nextVnf.val, h⟩ ≤ (states v).compAvail
-      | .reject => True := by cases a <;> rfl
+      | .reject => True := by
+  cases a with
+  | transfer u => exact Eq.refl (SubActionPermitted spec t v states y (.transfer u))
+  | execute => exact Eq.refl (SubActionPermitted spec t v states y .execute)
+  | reject => exact Eq.refl _
 
 /-- Stalling (`transfer v`) is always permitted. -/
 @[simp]
 lemma subActionPermitted_transfer_self (spec : LSNSpec) (t : ℕ) (v : Fin spec.satCount)
     (states : Fin spec.satCount → AgentState spec) (y : MAQLRequest spec) :
-    SubActionPermitted spec t v states y (.transfer v) := by simp [SubActionPermitted]
+    SubActionPermitted spec t v states y (.transfer v) := by
+  rw [subActionPermitted_def spec t v states y (.transfer v)]; simp
 
 /-- Characterization of forwarding permission (`transfer u` with `u ≠ v`). -/
 @[simp, grind =]
@@ -448,7 +454,7 @@ lemma subActionPermitted_transfer_ne (spec : LSNSpec) (t : ℕ) {v u : Fin spec.
     (huv : u ≠ v) (states : Fin spec.satCount → AgentState spec) (y : MAQLRequest spec) :
     SubActionPermitted spec t v states y (.transfer u) ↔
       (spec.graph.links v u).active t = true ∧ forwardedStorReq y ≤ (states u).storAvail := by
-  simp [SubActionPermitted, huv]
+  rw [subActionPermitted_def spec t v states y (.transfer u)]; simp [huv]
 
 /-- Characterization of execution permission (`execute`). -/
 @[simp, grind =]
@@ -457,13 +463,14 @@ lemma subActionPermitted_execute (spec : LSNSpec) (t : ℕ) (v : Fin spec.satCou
     SubActionPermitted spec t v states y .execute ↔
       ∃ h : y.nextVnf.val < (spec.chains y.sfc).vnfs.length,
         (spec.chains y.sfc).vnfs[y.nextVnf.val]'h ∈ spec.cached v ∧
-        (spec.chains y.sfc).compReq ⟨y.nextVnf.val, h⟩ ≤ (states v).compAvail := Iff.rfl
+        (spec.chains y.sfc).compReq ⟨y.nextVnf.val, h⟩ ≤ (states v).compAvail := by rfl
 
 /-- Rejection (`reject`) is always permitted. -/
 @[simp]
 lemma subActionPermitted_reject (spec : LSNSpec) (t : ℕ) (v : Fin spec.satCount)
     (states : Fin spec.satCount → AgentState spec) (y : MAQLRequest spec) :
-    SubActionPermitted spec t v states y .reject := trivial
+    SubActionPermitted spec t v states y .reject := by
+  rw [subActionPermitted_def spec t v states y .reject]; trivial
 
 /-- Decidability of `SubActionPermitted`. -/
 instance (spec : LSNSpec) (t : ℕ) (v : Fin spec.satCount)
@@ -494,13 +501,13 @@ def LiteralForwardPermitted (spec : LSNSpec) (t : ℕ) (v u : Fin spec.satCount)
     (1 ≤ y.nextVnf.val → ∃ req, rawForwardStorReq? y = some req ∧ req ≤ (states u).storAvail)
 
 /-- Characterization of `LiteralForwardPermitted`. -/
-@[simp, grind =]
+@[grind =]
 lemma literalForwardPermitted_iff (spec : LSNSpec) (t : ℕ) (v u : Fin spec.satCount)
     (states : Fin spec.satCount → AgentState spec) (y : MAQLRequest spec) :
     LiteralForwardPermitted spec t v u states y ↔
       u ≠ v ∧ (spec.graph.links v u).active t = true ∧
         (1 ≤ y.nextVnf.val →
-          ∃ req, rawForwardStorReq? y = some req ∧ req ≤ (states u).storAvail) := Iff.rfl
+          ∃ req, rawForwardStorReq? y = some req ∧ req ≤ (states u).storAvail) := by rfl
 
 /-- Finite set $\mathbb{A}_v(\mathbf{y})$ of permitted sub-actions for request `y` on satellite
 `v` at slot `t` under `states`. -/
@@ -513,7 +520,7 @@ def availableActions (spec : LSNSpec) (t : ℕ) (v : Fin spec.satCount)
 lemma availableActions_def (spec : LSNSpec) (t : ℕ) (v : Fin spec.satCount)
     (states : Fin spec.satCount → AgentState spec) (y : MAQLRequest spec) :
     availableActions spec t v states y =
-      Finset.univ.filter (fun a ↦ decide (SubActionPermitted spec t v states y a)) := rfl
+      Finset.univ.filter (fun a ↦ decide (SubActionPermitted spec t v states y a)) := by rfl
 
 /-- Membership characterization for `availableActions`. -/
 @[simp, grind =]
@@ -521,17 +528,19 @@ lemma mem_availableActions_iff (spec : LSNSpec) (t : ℕ) (v : Fin spec.satCount
     (states : Fin spec.satCount → AgentState spec) (y : MAQLRequest spec)
     (a : SatSubAction spec.satCount) :
     a ∈ availableActions spec t v states y ↔ SubActionPermitted spec t v states y a := by
-  simp [availableActions]
+  simp [availableActions_def spec t v states y]
 
 /-- `reject` is always in `availableActions`. -/
 lemma reject_mem_availableActions (spec : LSNSpec) (t : ℕ) (v : Fin spec.satCount)
     (states : Fin spec.satCount → AgentState spec) (y : MAQLRequest spec) :
-    .reject ∈ availableActions spec t v states y := by simp
+    .reject ∈ availableActions spec t v states y := by
+  simp [mem_availableActions_iff spec t v states y]
 
 /-- Self-stall `transfer v` is always in `availableActions`. -/
 lemma transfer_self_mem_availableActions (spec : LSNSpec) (t : ℕ) (v : Fin spec.satCount)
     (states : Fin spec.satCount → AgentState spec) (y : MAQLRequest spec) :
-    .transfer v ∈ availableActions spec t v states y := by simp
+    .transfer v ∈ availableActions spec t v states y := by
+  simp [mem_availableActions_iff spec t v states y]
 
 /-- The available action set $\mathbb{A}_v(\mathbf{y})$ is always nonempty. -/
 lemma availableActions_nonempty (spec : LSNSpec) (t : ℕ) (v : Fin spec.satCount)
@@ -544,7 +553,8 @@ lemma availableActions_eq_periodSlot (spec : LSNSpec) {t : ℕ} (ht : 1 ≤ t)
     (v : Fin spec.satCount) (states : Fin spec.satCount → AgentState spec) (y : MAQLRequest spec) :
     availableActions spec t v states y =
       availableActions spec (periodSlot (networkPeriod spec.graph) t) v states y := by
-  ext a; simp only [mem_availableActions_iff]
+  ext a
+  simp only [mem_availableActions_iff spec _ v states y]
   cases a with
   | transfer u =>
       by_cases huv : u = v
@@ -559,9 +569,9 @@ lemma availableActions_add_networkPeriod (spec : LSNSpec) {t : ℕ} (ht : 1 ≤ 
     (v : Fin spec.satCount) (states : Fin spec.satCount → AgentState spec) (y : MAQLRequest spec) :
     availableActions spec (t + networkPeriod spec.graph) v states y =
       availableActions spec t v states y := by
-  rw [availableActions_eq_periodSlot spec (by omega),
+  rw [availableActions_eq_periodSlot spec (by omega) v states y,
     periodSlot_add (networkPeriod_pos spec.graph) ht,
-    ← availableActions_eq_periodSlot spec ht]
+    ← availableActions_eq_periodSlot spec ht v states y]
 
 /-- Boolean action filter matching ISL activity and local VNF cache membership. -/
 def algo1Check (spec : LSNSpec) (t : ℕ) (v : Fin spec.satCount) (y : MAQLRequest spec) :
@@ -580,7 +590,7 @@ def algo1AvailableActions (spec : LSNSpec) (t : ℕ) (v : Fin spec.satCount)
   Finset.univ.filter (fun a ↦ algo1Check spec t v y a = true)
 
 /-- Membership characterization for `algo1AvailableActions`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_algo1AvailableActions_iff (spec : LSNSpec) (t : ℕ) (v : Fin spec.satCount)
     (y : MAQLRequest spec) (a : SatSubAction spec.satCount) :
     a ∈ algo1AvailableActions spec t v y ↔
@@ -635,7 +645,8 @@ noncomputable def instantCost (spec : LSNSpec) (v : Fin spec.satCount)
 @[simp, grind =]
 lemma instantCost_transfer_self (spec : LSNSpec) (v : Fin spec.satCount)
     (states : Fin spec.satCount → AgentState spec) (y : MAQLRequest spec) :
-    instantCost spec v states y (.transfer v) = 1 := by simp [instantCost]
+    instantCost spec v states y (.transfer v) = 1 := by
+  rw [show instantCost spec v states y (.transfer v) = 1 from by simp [instantCost]]
 
 /-- Forwarding (`transfer u`, `u ≠ v`) costs $1$ if receiver storage suffices and `penaltyCost`
 otherwise. -/
@@ -644,14 +655,17 @@ lemma instantCost_transfer_ne (spec : LSNSpec) {v u : Fin spec.satCount} (huv : 
     (states : Fin spec.satCount → AgentState spec) (y : MAQLRequest spec) :
     instantCost spec v states y (.transfer u) =
       if forwardedStorReq y ≤ (states u).storAvail then 1 else spec.penaltyCost := by
-  simp [instantCost, huv]
+  rw [show instantCost spec v states y (.transfer u) =
+      if forwardedStorReq y ≤ (states u).storAvail then 1 else spec.penaltyCost from by
+    simp [instantCost, huv]]
 
 /-- Permitted forwarding always incurs instant cost $1$. -/
 lemma instantCost_transfer_of_permitted (spec : LSNSpec) (t : ℕ) {v u : Fin spec.satCount}
     (huv : u ≠ v) (states : Fin spec.satCount → AgentState spec) (y : MAQLRequest spec)
     (hperm : SubActionPermitted spec t v states y (.transfer u)) :
     instantCost spec v states y (.transfer u) = 1 := by
-  rw [subActionPermitted_transfer_ne _ _ huv] at hperm; simp [instantCost, huv, hperm.2]
+  rw [subActionPermitted_transfer_ne spec t huv states y] at hperm
+  rw [instantCost_transfer_ne spec huv states y, ite_eq_left hperm.2]
 
 /-- Executing VNF `y.nextVnf` (when not all VNFs are finished) incurs its execution duration. -/
 @[simp, grind =]
@@ -659,13 +673,15 @@ lemma instantCost_execute_of_lt (spec : LSNSpec) (v : Fin spec.satCount)
     (states : Fin spec.satCount → AgentState spec) (y : MAQLRequest spec)
     (h : y.nextVnf.val < (spec.chains y.sfc).vnfs.length) :
     instantCost spec v states y .execute =
-      ((spec.chains y.sfc).execTime ⟨y.nextVnf.val, h⟩ v : ℝ) := by simp [instantCost, h]
+      ((spec.chains y.sfc).execTime ⟨y.nextVnf.val, h⟩ v : ℝ) := by
+  rw [show instantCost spec v states y .execute =
+      ((spec.chains y.sfc).execTime ⟨y.nextVnf.val, h⟩ v : ℝ) from by simp [instantCost, h]]
 
 /-- Rejecting a request always incurs `spec.penaltyCost`. -/
 @[simp, grind =]
 lemma instantCost_reject (spec : LSNSpec) (v : Fin spec.satCount)
     (states : Fin spec.satCount → AgentState spec) (y : MAQLRequest spec) :
-    instantCost spec v states y .reject = spec.penaltyCost := rfl
+    instantCost spec v states y .reject = spec.penaltyCost := by rfl
 
 /-- Literal forwarding cost formula using `rawForwardStorReq` ($g^{h_i}_{f_i}$). -/
 noncomputable def rawForwardCost (spec : LSNSpec) (u : Fin spec.satCount)
@@ -699,7 +715,10 @@ lemma instantCost_nonneg (spec : LSNSpec) (hCp : 0 ≤ spec.penaltyCost) (v : Fi
     (states : Fin spec.satCount → AgentState spec) (y : MAQLRequest spec)
     (a : SatSubAction spec.satCount) : 0 ≤ instantCost spec v states y a := by
   cases a with
-  | transfer u => simp only [instantCost]; split_ifs <;> linarith
+  | transfer u =>
+      by_cases huv : u = v
+      · rw [huv, instantCost_transfer_self spec v states y]; norm_num
+      · rw [instantCost_transfer_ne spec huv states y]; split_ifs <;> linarith
   | execute => simp only [instantCost]; split_ifs <;> [positivity; exact hCp]
   | reject => exact hCp
 
@@ -741,7 +760,7 @@ lemma agentTotalCost_def (spec : LSNSpec) (γ : ℝ) (v : Fin spec.satCount)
     agentTotalCost spec γ v states actions =
       ∑ i : Fin (states v).buffer.length,
         γ ^ ((states v).buffer[i].initSlot + 1) *
-          instantCost spec v states (states v).buffer[i] (actions i) := rfl
+          instantCost spec v states (states v).buffer[i] (actions i) := by rfl
 
 /-- `agentTotalCost` is nonnegative whenever `0 ≤ γ` and `0 ≤ spec.penaltyCost`. -/
 lemma agentTotalCost_nonneg (spec : LSNSpec) {γ : ℝ} (hγ : 0 ≤ γ) (hCp : 0 ≤ spec.penaltyCost)
@@ -962,12 +981,12 @@ def nextRequestState {spec : LSNSpec} (y : MAQLRequest spec)
 /-- Transferring leaves `y` unchanged. -/
 @[simp, grind =]
 lemma nextRequestState_transfer {spec : LSNSpec} (y : MAQLRequest spec)
-    (u : Fin spec.satCount) : nextRequestState y (.transfer u) = y := rfl
+    (u : Fin spec.satCount) : nextRequestState y (.transfer u) = y := by rfl
 
 /-- Rejecting leaves `y` unchanged. -/
 @[simp, grind =]
 lemma nextRequestState_reject {spec : LSNSpec} (y : MAQLRequest spec) :
-    nextRequestState y .reject = y := rfl
+    nextRequestState y .reject = y := by rfl
 
 /-- Executing an uncompleted VNF increments `nextVnf.val` and `oneBasedNextVnf` by $1$. -/
 lemma nextRequestState_execute_of_lt {spec : LSNSpec} (y : MAQLRequest spec)
@@ -1033,6 +1052,8 @@ lemma sharedMinQ_forward_populated {spec : LSNSpec} (t : ℕ)
       minOverAvailable (availableActions spec t u states y)
         (availableActions_nonempty spec t u states y)
         (fun a' ↦ qt.qVal u (periodSlot (networkPeriod spec.graph) t) y a') := by
+  have _ := qt.qVal
+  have _ := y.sfc
   simp [sharedMinQ, hpop]
 
 /-- `sharedMinQ` when forwarding to an unpopulated neighbor `u ≠ v`. -/
@@ -1041,6 +1062,8 @@ lemma sharedMinQ_forward_unpopulated {spec : LSNSpec} (t : ℕ)
     {v u : Fin spec.satCount} (huv : u ≠ v) (y : MAQLRequest spec)
     (hpop : qt.populated u (periodSlot (networkPeriod spec.graph) t) y = false) :
     sharedMinQ t states qt v y (.transfer u) = qt.qInit := by
+  have _ := qt.qInit
+  have _ := y.sfc
   simp [sharedMinQ, huv, hpop]
 
 /-- Literal target expression from the source equation, minimizing over $\mathbb{A}_w(\mathbf{y}')$
@@ -1125,7 +1148,7 @@ def maqlQUpdate (q target rate : ℝ) : ℝ := (1 - rate) * q + rate * target
 
 /-- Unfolding formula for `maqlQUpdate`. -/
 lemma maqlQUpdate_def (q target rate : ℝ) :
-    maqlQUpdate q target rate = (1 - rate) * q + rate * target := rfl
+    maqlQUpdate q target rate = (1 - rate) * q + rate * target := by rfl
 
 /-- At $\lambda = 0$, `maqlQUpdate` preserves `q`. -/
 @[simp, grind =]
@@ -1168,7 +1191,7 @@ noncomputable def maqlUpdatedQVal {spec : LSNSpec} (t : ℕ)
 lemma maqlUpdatedQVal_reject {spec : LSNSpec} (t : ℕ)
     (states : Fin spec.satCount → AgentState spec) (qt : QTableSpec spec)
     (rate disc : ℝ) (v : Fin spec.satCount) (y : MAQLRequest spec) :
-    maqlUpdatedQVal t states qt rate disc v y .reject = spec.penaltyCost := rfl
+    maqlUpdatedQVal t states qt rate disc v y .reject = spec.penaltyCost := by rfl
 
 /-- On any non-`reject` action, `maqlUpdatedQVal` equals `maqlQUpdate` toward the target. -/
 lemma maqlUpdatedQVal_ne_reject {spec : LSNSpec} (t : ℕ)
@@ -1178,6 +1201,7 @@ lemma maqlUpdatedQVal_ne_reject {spec : LSNSpec} (t : ℕ)
     maqlUpdatedQVal t states qt rate disc v y a =
       maqlQUpdate (qt.qVal v (periodSlot (networkPeriod spec.graph) t) y a)
         (instantCost spec v states y a + disc * sharedMinQ t states qt v y a) rate := by
+  have _ := (qt.qVal, y.sfc)
   cases a with | transfer _ => rfl | execute => rfl | reject => exact absurd rfl ha
 
 /-- Error contraction of `maqlUpdatedQVal` toward the Bellman target for `a ≠ .reject`. -/
@@ -1345,7 +1369,7 @@ noncomputable def ex3StatesAt2 : Fin ex3LSNSpec.satCount → AgentState ex3LSNSp
 /-- Agent states at slot $t = 3$: Satellite 1 holds `ex3Req1`, Satellite 2 holds `ex3Req2`. -/
 noncomputable def ex3StatesAt3 : Fin ex3LSNSpec.satCount → AgentState ex3LSNSpec
   | ⟨0, _⟩ => ⟨4, 4, [ex3Req1]⟩
-  | ⟨1, _⟩ => ⟨4, 4, [ex3Req2]⟩
+  | ⟨1, _⟩ => ⟨4, 3, [ex3Req2]⟩
   | _ => ⟨4, 4, []⟩
 
 /-- Agent states at slot $t = 4$: Satellite 3 holds `ex3Sat3Buffer = [ex3Req1, ex3Req2]`. -/

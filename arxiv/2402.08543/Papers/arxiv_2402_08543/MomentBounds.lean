@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Haolin Zou, Arnab Auddy, Kamiar Rahnama Rad, Arian Maleki, "Theoretical Analysis of Leave-one-out
 Cross Validation for Non-differentiable Penalties under High-dimensional Settings",
-arXiv:2402.08543 (v1), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
+arXiv:2402.08543 (v2), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import TauCeti.Probability.Independence.DisjointBlocks
 # Moment Bounds for Loss Functions, Derivatives, and R-ERM Minimizers
 
 This module formalizes Lemmas `lem:mean_dphi0` and `lem:assumption_a5` of Section 3.2 and
-Appendix C of Zou, Auddy, Rahnama Rad, and Maleki (`arXiv:2402.08543v1`), together with the
+Appendix C of Zou, Auddy, Rahnama Rad, and Maleki (`arXiv:2402.08543v2`), together with the
 measurability, independence, and product-integration helpers used in the `V₁`/`V₂` variance
 analysis:
 
@@ -74,7 +74,7 @@ analysis:
 
 ## Source correspondence
 
-Corresponds to `Consistency_LO.tex` (`arXiv:2402.08543v1`):
+Corresponds to `Consistency_LO.tex` (`arXiv:2402.08543v2`):
 - Section 3.2, `\label{lem:mean_dphi0}` (lines 699–725) and Appendix
   `\label{subsec:proof_mean_dphi0}` (lines 1575–1603).
 - Section 3.2, `\label{lem:assumption_a5}` (lines 786–796) and Appendix `\label{subsec:assn_a5}`

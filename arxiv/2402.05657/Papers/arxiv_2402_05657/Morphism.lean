@@ -60,7 +60,7 @@ Rigo, and Whiteland (*$q$-Parikh matrices and $q$-deformed binomial coefficients
   `qBinomial_flatMap_eq_sum_of_uniform`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_05657
 
@@ -110,7 +110,7 @@ def listConsEmb {γ : Type*} (x : γ) : List γ ↪ List γ where
   inj' _ _ h := (List.cons.inj h).2
 
 @[simp] lemma listConsEmb_apply {γ : Type*} (x : γ) (xs : List γ) :
-    listConsEmb x xs = x :: xs := rfl
+    listConsEmb x xs = x :: xs := by rfl
 
 /-- Prepended-block images `f k` mapped by `listConsEmb (u.take k)` are pairwise disjoint over
 `1 ≤ k ≤ u.length`. -/
@@ -140,7 +140,7 @@ def nonemptyFactorizations {β : Type*} : ℕ → List β → Finset (List (List
 
 /-- Base unfolding of `nonemptyFactorizations 0`. -/
 lemma nonemptyFactorizations_zero_def {β : Type*} (u : List β) :
-    nonemptyFactorizations 0 u = match u with | [] => {[]} | _ :: _ => ∅ := rfl
+    nonemptyFactorizations 0 u = match u with | [] => {[]} | _ :: _ => ∅ := by rfl
 
 private lemma nonemptyFactorizations_succ_def {β : Type*} (ℓ : ℕ) (u : List β) :
     nonemptyFactorizations (ℓ + 1) u =
@@ -223,13 +223,13 @@ def pointedTail {α : Type*} (aws : List (α × List α)) : List α :=
 
 /-- Definitional unfolding of `pointedTail`. -/
 lemma pointedTail_def {α : Type*} (aws : List (α × List α)) :
-    pointedTail aws = aws.flatMap fun p ↦ p.1 :: p.2 := rfl
+    pointedTail aws = aws.flatMap fun p ↦ p.1 :: p.2 := by rfl
 
-@[simp, grind =] lemma pointedTail_nil {α : Type*} : pointedTail ([] : List (α × List α)) = [] :=
+@[simp, grind =] lemma pointedTail_nil {α : Type*} : pointedTail ([] : List (α × List α)) = [] := by
   rfl
 
 @[simp, grind =] lemma pointedTail_cons {α : Type*} (p : α × List α) (aws : List (α × List α)) :
-    pointedTail (p :: aws) = p.1 :: (p.2 ++ pointedTail aws) := rfl
+    pointedTail (p :: aws) = p.1 :: (p.2 ++ pointedTail aws) := by rfl
 
 @[simp, grind =] lemma pointedTail_append {α : Type*} (xs ys : List (α × List α)) :
     pointedTail (xs ++ ys) = pointedTail xs ++ pointedTail ys := by
@@ -340,7 +340,7 @@ lemma morphismFactorProd_def {α β : Type*} [DecidableEq β] (φ : α → List 
     morphismFactorProd φ us aws =
       ∏ i : Fin (min us.length aws.length),
         qBinomial (φ (aws[(i : ℕ)]'(Nat.lt_of_lt_of_le i.isLt (Nat.min_le_right _ _))).1)
-          (us[(i : ℕ)]'(Nat.lt_of_lt_of_le i.isLt (Nat.min_le_left _ _))) := rfl
+          (us[(i : ℕ)]'(Nat.lt_of_lt_of_le i.isLt (Nat.min_le_left _ _))) := by rfl
 
 @[simp, grind =] lemma morphismFactorProd_nil_left {α β : Type*} [DecidableEq β] (φ : α → List β)
     (aws : List (α × List α)) : morphismFactorProd φ [] aws = 1 := by
@@ -377,7 +377,7 @@ lemma morphismExponent_def {α β : Type*} (φ : α → List β)
         (us[(i : ℕ)]'(Nat.lt_of_lt_of_le i.isLt (Nat.min_le_left _ _))).length *
           ((((aws[(i : ℕ)]'(Nat.lt_of_lt_of_le i.isLt (Nat.min_le_right _ _))).2 ++
                 pointedTail (aws.drop ((i : ℕ) + 1))).flatMap φ).length -
-            (us.drop ((i : ℕ) + 1)).flatten.length) := rfl
+            (us.drop ((i : ℕ) + 1)).flatten.length) := by rfl
 
 @[simp, grind =] lemma morphismExponent_nil_left {α β : Type*} (φ : α → List β)
     (aws : List (α × List α)) : morphismExponent φ [] aws = 0 := by
@@ -417,7 +417,7 @@ lemma uniformMorphismExponent_def {α β : Type*} (r : ℕ)
         (us[(i : ℕ)]'(Nat.lt_of_lt_of_le i.isLt (Nat.min_le_left _ _))).length *
           (r * (min us.length aws.length - 1 - (i : ℕ)) +
             r * ((aws.drop (i : ℕ)).map Prod.snd).flatten.length -
-            (us.drop ((i : ℕ) + 1)).flatten.length) := rfl
+            (us.drop ((i : ℕ) + 1)).flatten.length) := by rfl
 
 private lemma length_flatMap_of_uniform {α β : Type*} {φ : α → List β} {r : ℕ}
     (hφ : ∀ a, (φ a).length = r) (w : List α) :

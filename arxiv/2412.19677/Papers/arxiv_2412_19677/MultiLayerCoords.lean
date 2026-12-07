@@ -27,7 +27,7 @@ upper bounds"*, `arXiv:2412.19677v1` (Section 3.2).
 ## Source Correspondence
 
 - `GaussianDualMulti`, `gaussianDualMultiMeasure`, `phiRdMulti`, `fRpMultiBall`, `fRdMultiBall`,
-  `phi0_MultiBall`: Multi-layer RDT minimax programs generalizing `(eq:ta11)`, `(eq:ta16)`,
+  `phi0MultiBall`: Multi-layer RDT minimax programs generalizing `(eq:ta11)`, `(eq:ta16)`,
   `(eq:3layta11)`, and `(eq:3layta16)` to `(d + 2)` layers.
 - `sSup_phiRpMulti_eq`, `sSup_phiRdMulti_eq`, `fRpMulti_eq_sInf_norm`, `fRpMultiBall_eq_sInf_norm`,
   `fRdMultiBall_eq_sInf_norm`: Closed Euclidean-norm forms of the multi-layer primal and dual
@@ -152,17 +152,17 @@ theorem fRdMultiBall_def (mode : InjectivityMode) {d : ℕ} (R : Fin (d + 2) →
   unfold fRdMultiBall; rfl
 
 /-- Asymptotic expected ball-regularized `(d + 2)`-layer random dual value `ϕ₀^{ball}`. -/
-noncomputable def phi0_MultiBall (mode : InjectivityMode) {d : ℕ} (R : Fin (d + 2) → ℝ)
+noncomputable def phi0MultiBall (mode : InjectivityMode) {d : ℕ} (R : Fin (d + 2) → ℝ)
     (m : ℕ → Fin (d + 3) → ℕ) : ℝ :=
   limUnder atTop fun n : ℕ ↦
     ∫ G, fRdMultiBall mode R (m n) G ∂(gaussianDualMultiMeasure (m n))
 
-/-- Unfolding lemma for `phi0_MultiBall`. -/
+/-- Unfolding lemma for `phi0MultiBall`. -/
 theorem phi0_MultiBall_def (mode : InjectivityMode) {d : ℕ} (R : Fin (d + 2) → ℝ)
     (m : ℕ → Fin (d + 3) → ℕ) :
-    phi0_MultiBall mode R m = limUnder atTop fun n : ℕ ↦
+    phi0MultiBall mode R m = limUnder atTop fun n : ℕ ↦
       ∫ G, fRdMultiBall mode R (m n) G ∂(gaussianDualMultiMeasure (m n)) := by
-  unfold phi0_MultiBall; rfl
+  unfold phi0MultiBall; rfl
 
 end
 

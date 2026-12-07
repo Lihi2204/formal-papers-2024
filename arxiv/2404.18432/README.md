@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2404.18432v1`: Structure-Preserving Particle Methods for the Landau Collision Operator
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Structure-preserving particle methods for the Landau collision operator using the metriplectic framework*

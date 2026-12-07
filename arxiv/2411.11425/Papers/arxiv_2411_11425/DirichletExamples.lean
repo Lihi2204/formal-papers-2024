@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Frank Redig and Berend van Tol,
-"Non-equilibrium steady states with a spatial Markov structure", arXiv:2411.11425 (v1),
+"Non-equilibrium steady states with a spatial Markov structure", arXiv:2411.11425 (v2),
 https://arxiv.org/abs/2411.11425. Original paper copyright (c) 2025 Frank Redig and
 Berend van Tol, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -28,7 +28,7 @@ import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 Boundary coordinate extensions, Euler Beta integration on `Set.uIoo`, and Example 4.10
 (ordered Dirichlet $n$-site density family `orderedDirichletFamily s` with recursive factors
 $f_n, g_n, h_n$) from Section 4 of Frank Redig and Berend van Tol, *"Non-equilibrium steady
-states with a spatial Markov structure"* (`arXiv:2411.11425v1`), formalized under standard Lean
+states with a spatial Markov structure"* (`arXiv:2411.11425v2`), formalized under standard Lean
 axioms.
 
 ## Main declarations

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Fritz Gesztesy, Michael M. H. Pang, and Jonathan Stanfill,
 "Logarithmic Refinements of a Power Weighted Hardy--Rellich-Type Inequality",
-arXiv:2407.05212 (v1, 2024-07-06 preprint), https://arxiv.org/abs/2407.05212v1.
+arXiv:2407.05212 (v1, 2024-07-06 preprint), https://arxiv.org/abs/2407.05212v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Analysis.RCLike.Lemmas
 
 This module defines the sharp constants, spherical harmonic mode basis, spherical Fourier modes,
 and ambient/spherical gradient squared norms needed for the logarithmic refinement of the power
-weighted Hardy--Rellich inequality on $n$-dimensional balls (`arXiv:2407.05212v1`).
+weighted Hardy--Rellich inequality on $n$-dimensional balls (`arXiv:2407.05212v2`).
 
 ## Main declarations
 
@@ -83,7 +83,7 @@ weighted Hardy--Rellich inequality on $n$-dimensional balls (`arXiv:2407.05212v1
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2407.05212v1`, Section 1–2):
+* `main.tex` (`arXiv:2407.05212v2`, Section 1–2):
   * `(1.2)`: `Papers.arxiv_2407_05212.caldiroliMusinaTerm`,
     `Papers.arxiv_2407_05212.caldiroliMusinaConst`.
   * `(1.4)`–`(1.5)` / `(2.8a)`–`(2.8b)`: `Papers.arxiv_2407_05212.hardyRellichModeCoeff`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ingvar Ziemann, "A Vector Bernstein
    Inequality for Self-Normalized Martingales", arXiv:2412.20949 (v1, 2024-12-30),
-   https://arxiv.org/abs/2412.20949v1. Original paper copyright (c) 2024 Ingvar Ziemann, licensed
+   https://arxiv.org/abs/2412.20949v2. Original paper copyright (c) 2024 Ingvar Ziemann, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ centered and shifted ellipsoids in $\mathbb{R}^d$ (for all $d \in \mathbb{N}$, i
 proves the ellipsoid covariance formula, the Kullback-Leibler volume-ratio identity for nested
 ellipsoids, the expectation of the regularized self-normalized quadratic form, and the posterior-in-
 prior ellipsoid inclusion governed by the weight $\alpha$ under standard Lean axioms for
-arXiv:2412.20949v1.
+arXiv:2412.20949v2.
 
 Note that Mathlib's `ProbabilityTheory.uniformOn` conditions counting measure (`Measure.count[|s]`),
 whereas continuous uniform distributions with respect to Lebesgue measure on $\mathbb{R}^d$ are

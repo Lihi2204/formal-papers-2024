@@ -1,5 +1,7 @@
 # Computing `φ(N)` for an RSA Module with a Single Quantum Query (`arXiv:2406.04061`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Computing $\varphi(N)$ for an RSA module with a single quantum query*
 by Luis Víctor Dieulefait and Jorge Urróz (`arXiv:2406.04061`). Every definition, lemma,
 corollary, theorem, and algorithm in the paper is formalized unconditionally under standard Lean
@@ -12,7 +14,7 @@ probability mass function semantics (`Cslib.Probability.PMF.uniformOfFinset`).
 - **Title**: *Computing $φ(N)$ for an RSA module with a single quantum query*
 - **Author(s)**: Luis Víctor Dieulefait, Jorge Urróz
 - **Copyright**: Copyright © 2024 Luis Víctor Dieulefait, Jorge Urróz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.04061 (`arXiv:2406.04061`)
+- **Source**: https://arxiv.org/abs/2406.04061 (`arXiv:2406.04061v4`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

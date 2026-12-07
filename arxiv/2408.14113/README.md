@@ -1,5 +1,7 @@
 # Fast Low Level Disk Encryption Using FPGAs (`arXiv:2408.14113`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical constructions, algebraic identities,
 arithmetic complexity bounds, almost-XOR-universal (`Δ`-universal) hash bounds, and inverse-free
 tweakable enciphering scheme (TES) bijectivity properties from *Fast Low Level Disk Encryption
@@ -11,7 +13,7 @@ Using FPGAs* (`arXiv:2408.14113`), proved strictly under standard Lean axioms (`
 - **Title**: *Fast Low Level Disk Encryption Using FPGAs*
 - **Author(s)**: Debrup Chakraborty, Sebati Ghosh, Cuauhtemoc Mancillas-Lopez, Palash Sarkar
 - **Copyright**: Copyright © 2024 Debrup Chakraborty, Sebati Ghosh, Cuauhtemoc Mancillas-Lopez, Palash Sarkar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.14113 (`arXiv:2408.14113`)
+- **Source**: https://arxiv.org/abs/2408.14113 (`arXiv:2408.14113v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

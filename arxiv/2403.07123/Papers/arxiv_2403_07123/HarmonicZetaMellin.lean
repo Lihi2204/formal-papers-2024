@@ -38,7 +38,7 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 Formalizes the upper Mellin tail $G_a(x)$, regularized constant $c(a) = -\psi(a) - \gamma$,
 Bernoulli generating-kernel remainder estimates on $(0, 1]$, holomorphy of the `(0, 1)` and
 `(1, ∞)` regularized Mellin integrals for `zetaH3With`, and the right half-plane Mellin
-representation of `zetaH3With` from `C_H_Zeta.tex` (§1, §6).
+representation of `zetaH3With` from `C_H_Zeta.tex` (§1, §5).
 
 ## Main declarations
 

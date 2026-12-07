@@ -44,7 +44,7 @@ representation.
   `Papers.arxiv_2409_04845.atomSetMeasure_principalIdeal_nonneg`: strict sign
   $(-1)^{|S|}\mu_w(S) > 0$ and $(-1)^{|S|}\mu_w(\langle S \rangle_U) > 0$.
 - `Papers.arxiv_2409_04845.interiorLoss_iteratedDeriv_sign`
-  (`\label{THEOREM_AlternatingDerivatives}`, repaired): strict alternating derivative signs
+  (Theorem 37, repaired): strict alternating derivative signs
   $(-1)^{m + |S| - 1}\frac{\partial^m}{\partial x^m}\mu(x, p_2, \dots, p_n) > 0$ for $m \ge 1$.
 - `Papers.arxiv_2409_04845.tendsto_interiorLoss_atTop` and
   `Papers.arxiv_2409_04845.abs_interiorLoss_insert_lt`:
@@ -54,7 +54,7 @@ representation.
 
 namespace Papers.arxiv_2409_04845
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -213,7 +213,7 @@ theorem interiorLoss_smul {Ω : Type*} (w : Ω → ℝ) {S : Finset Ω} (hS : 2 
     ring
 
 /-- Vanishing of $\mu_w(S)$ when $|S| \ge 2$ and some constituent outcome $\omega_0 \in S$ has
-zero weight (`\label{LEMMA_InteriorLossAt0}`, static form). -/
+zero weight (Lemma 35, `main.tex:652-658`, static form). -/
 theorem interiorLoss_eq_zero_of_mem_eq_zero {Ω : Type*} {w : Ω → ℝ} {S : Finset Ω}
     (hS : 2 ≤ S.card) {ω₀ : Ω} (hω₀ : ω₀ ∈ S) (hw₀ : w ω₀ = 0) :
     interiorLoss w S = 0 := by
@@ -1133,7 +1133,7 @@ end LaplaceRepresentation
 section MainTheorems
 
 /-- Strict alternating sign $(-1)^{|S|}\mu_w(S) > 0$ for every atom $|S| \ge 2$ with strictly
-positive weights on $S$ (`\label{THEOREM_AlternatingDerivatives}`, $m = 0$). -/
+positive weights on $S$ (Theorem 37, $m = 0$). -/
 theorem interiorLoss_pos {Ω : Type*} {w : Ω → ℝ} {S : Finset Ω}
     (hS : 2 ≤ S.card) (hw : ∀ ω ∈ S, 0 < w ω) :
     0 < ((-1 : ℝ) ^ S.card) * interiorLoss w S := by
@@ -1186,7 +1186,7 @@ theorem atomSetMeasure_principalIdeal_nonneg {Ω : Type*} [Fintype Ω] [Decidabl
 
 /-- Strict alternating derivative sign
 $(-1)^{m + |S| - 1} \frac{\partial^m}{\partial x^m} \mu(x, p_2, \dots, p_n) > 0$
-for all $m \ge 1$ and $x > 0$ (`\label{THEOREM_AlternatingDerivatives}`, repaired). -/
+for all $m \ge 1$ and $x > 0$ (Theorem 37, repaired). -/
 theorem interiorLoss_iteratedDeriv_sign {Ω : Type*} [DecidableEq Ω] {w : Ω → ℝ}
     {S : Finset Ω} (hS : 2 ≤ S.card) {ω₀ : Ω} (hω₀ : ω₀ ∈ S)
     (hw : ∀ ω ∈ S.erase ω₀, 0 < w ω) {x : ℝ} (hx : 0 < x) {m : ℕ} (hm : 1 ≤ m) :

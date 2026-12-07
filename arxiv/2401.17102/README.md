@@ -1,5 +1,7 @@
 # Linear Stability Analysis of the Couette Flow for the 2D Euler–Poisson System
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Xueke Pu, Wenli Zhou, and Dongfen Bian, *"Linear stability analysis of the Couette flow for the 2D Euler-Poisson system"*, `arXiv:2401.17102` (v1, submitted 2024-01-30, `CC0 1.0`), verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero axiomatized external theorems.
 
 **Scope and refutations:** All sound definitions, Couette steady states, linearized PDE-to-Duhamel reductions, symmetrized $2 \times 2$ ODE energy estimates (Lemma 3.1, Lemma 4.1), inviscid damping and $\langle t \rangle^{1/2}$ growth estimates (Theorem 1.1 and Theorem 1.3), and the negative-order Sobolev $H^{-r}$ extensions of Remark 1.2 are proved in full under standard Lean axioms. By contrast, Theorem 1.2 and Theorem 1.4 as stated are **formally refuted** under standard Lean axioms via explicit smooth mode-$\pm 1$ vanishing wavepackets (`Papers.arxiv_2401_17102.ion_lower_bound_not_timeIndependent`, `Papers.arxiv_2401_17102.ion_lower_bound_not_initialNormFunction`, `Papers.arxiv_2401_17102.electron_lower_bound_not_timeIndependent`, `Papers.arxiv_2401_17102.electron_lower_bound_not_initialNormFunction`), and sharp time-dependent Duhamel residual lower bounds (`ion_que_repaired`, `electron_que_repaired`) plus exact $t = 0$ bounds (`ion_que_at_zero`, `electron_que_at_zero`) are proved in their place. See [Formalization Notes](#formalization-notes).
@@ -9,19 +11,10 @@ Lean 4 formalization of Xueke Pu, Wenli Zhou, and Dongfen Bian, *"Linear stabili
 - **Title**: *Linear stability analysis of the Couette flow for the 2D Euler-Poisson system*
 - **Author(s)**: Xueke Pu, Wenli Zhou, Dongfen Bian
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2401.17102 (`arXiv:2401.17102` v1); arXiv math.AP (2024-01-30)
+- **Source**: https://arxiv.org/abs/2401.17102 (`arXiv:2401.17102v1` v1); arXiv math.AP (2024-01-30)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-The following two compiled main theorems are false as stated across all $t \ge 0$ and are formally disproved inside `namespace Papers.arxiv_2401_17102` under standard Lean axioms with all standing and local hypotheses retained:
-
-- **Theorem 1.2** (Section 1.1, `arXiv:2401.17102` v1): asserts a lower bound $\ge \mathcal{C}^{in}_\delta(\eta^{in}_+, \psi^{in}_+, \omega^{in}_+) \langle t \rangle^{1/2}$ with a positive time-independent prefactor determined by initial Sobolev norms ($\|\eta^{in}_+\|_{L^2_x H^{-1/2}_y}$, $\|\psi^{in}_+\|_{H^{-3/2}_x H^{-2}_y}$, $\|\omega^{in}_+\|_{L^2_x H^{-1/2}_y}$). Refuted by `Papers.arxiv_2401_17102.ion_lower_bound_not_timeIndependent` and `Papers.arxiv_2401_17102.ion_lower_bound_not_initialNormFunction` (joint standing-hypothesis non-vacuity proved in `Papers.arxiv_2401_17102.ionStability_hypotheses_nonvacuous`); repaired residual bound in `Papers.arxiv_2401_17102.ion_que_repaired` and $t = 0$ bound in `Papers.arxiv_2401_17102.ion_que_at_zero`. See [Formalization Notes](#formalization-notes).
-- **Theorem 1.4** (Section 1.2, `arXiv:2401.17102` v1): asserts the analogous lower bound $\ge \mathcal{C}^{in}_\sigma(\eta^{in}_-, \psi^{in}_-, \omega^{in}_-) \langle t \rangle^{1/2}$ for the electron system. Refuted by `Papers.arxiv_2401_17102.electron_lower_bound_not_timeIndependent` and `Papers.arxiv_2401_17102.electron_lower_bound_not_initialNormFunction` (joint standing-hypothesis non-vacuity proved in `Papers.arxiv_2401_17102.electronStability_hypotheses_nonvacuous`); repaired residual bound in `Papers.arxiv_2401_17102.electron_que_repaired` and $t = 0$ bound in `Papers.arxiv_2401_17102.electron_que_at_zero`. See [Formalization Notes](#formalization-notes).
-
-**Downstream results not formalized (depend on refuted Theorem 1.2, Theorem 1.4):** None. No subsequent theorem in the paper relies on Theorem 1.2 or Theorem 1.4.
 
 ## Formalized Coverage of Sections & Claims
 
@@ -64,7 +57,7 @@ The following two compiled main theorems are false as stated across all $t \ge 0
 
 Source paper: Xueke Pu, Wenli Zhou, Dongfen Bian, *"Linear stability analysis of the Couette flow for the 2D Euler-Poisson system"*, `arXiv:2401.17102` (v1, submitted 2024-01-30, `CC0 1.0`).
 
-All counterexample and refutation theorems below are proved inside `namespace Papers.arxiv_2401_17102` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) using the full smooth PDE solution structures `IonLinearizedSolution` and `ElectronLinearizedSolution` and retaining all standing zero-$x$-mean and Sobolev hypotheses.
+All counterexample and refutation theorems below are proved inside `namespace Papers.arxiv_2401_17102` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) using the full smooth PDE solution structures `IonLinearizedSolution` and `ElectronLinearizedSolution` and retaining all standing zero-$x$-mean and Sobolev hypotheses. No subsequent theorem in the paper relies on Theorem 1.2 or Theorem 1.4, so no strictly dependent downstream results are left unformalized.
 
 ### 1. Theorem 1.2 (Section 1.1, `main.tex:241-249`; proof in Section 3, `main.tex:595-619`)
 
@@ -72,7 +65,7 @@ All counterexample and refutation theorems below are proved inside `namespace Pa
 
 $$\|\mathbb{Q}[u_+](t)\|_{L^2} + \sqrt{\frac{T_+}{m_+}}\|\eta_+(t)\|_{L^2} \gtrsim \mathcal{C}^{in}_\delta(\eta^{in}_+, \psi^{in}_+, \omega^{in}_+) \langle t \rangle^{1/2},$$
 
-where $\mathcal{C}^{in}_\delta$ is described as a constant depending only on the initial Sobolev norms $\|\eta^{in}_+\|_{L^2_x H^{-1/2}_y}$, $\|\psi^{in}_+\|_{H^{-3/2}_x H^{-2}_y}$, and $\|\omega^{in}_+\|_{L^2_x H^{-1/2}_y}$.
+where $\mathcal{C}^{in}_\delta$ is described as a positive time-independent prefactor determined by the initial Sobolev norms $\|\eta^{in}_+\|_{L^2_x H^{-1/2}_y}$, $\|\psi^{in}_+\|_{H^{-3/2}_x H^{-2}_y}$, and $\|\omega^{in}_+\|_{L^2_x H^{-1/2}_y}$. The literal statement as formalized is false across all $t \ge 0$ and is negated under standard Lean axioms.
 
 **Mathematical explanation.** In the proof (Section 3), the authors introduce the time-dependent backward-propagated Duhamel residual
 
@@ -81,9 +74,9 @@ $$\mathcal{R}_+(t, A^{in}, F^{in}_+) = A^{in} + \int_0^t S_L(0, s) M_+(s) \wideh
 satisfying $A_+(t) = S_L(t, 0)\mathcal{R}_+(t)$, and correctly derive the lower bound in terms of $\langle t \rangle^{1/2} \|\mathcal{R}_+(t)\|_{L^2_x H^{-1/2}_y}$. Because the Duhamel forcing integral evolves with $t$, $\mathcal{R}_+(t)$ can vanish identically at a positive time $t_0 > 0$ even when the initial data and all initial Sobolev norms are strictly positive (so $Q[u_+](t_0) = 0$ and $\eta_+(t_0) = 0$ while $P[u_+](t_0) \neq 0$). Consequently, no positive constant independent of $t$ or determined solely by initial Sobolev norms can bound the left-hand side from below uniformly for all $t \ge 0$. (The prose remark following Theorem 1.2 itself notes that the right-hand side may vanish at some positive time $t > 0$, which is incompatible with the positive time-independent prefactor stated in Theorem 1.2.)
 
 **Formalized refutations and repair.**
-- **Time-independent counterexample (`ion_lower_bound_not_timeIndependent`)** and **initial-norm function refutation (`ion_lower_bound_not_initialNormFunction`)** in `Papers/arxiv_2401_17102/IonStability/Lower.lean`: using `ionVanishingWavepacket p` (`Wavepackets.lean`), constructs a smooth zero-$x$-mean solution $s$ to `IonLinearizedSolution p` with strictly positive anisotropic and isotropic Sobolev norms in every $(r, r')$ and $s.\mathrm{helmholtzP}(t_0) \ne 0$ at some $t_0 > 0$, yet $Q[u_+](t_0) = 0$ and $\eta_+(t_0) = 0$.
-- **Standing-hypothesis non-vacuity (`ionStability_hypotheses_nonvacuous`)**: exhibits an explicit inhabited smooth solution satisfying all standing zero-$x$-mean and Sobolev hypotheses jointly.
-- **Repaired residual and $t = 0$ bounds (`ion_que_repaired`, `ion_que_at_zero`)**: proves the sharp time-dependent lower bound $\mathrm{ionQueLowerC}(p) \langle t \rangle^{1/2} \|\mathcal{R}_+(t)\|_{L^2_x H^{-1/2}_y} \le \|Q[u_+](t)\|_{L^2} + \sqrt{T_+/m_+}\|\eta_+(t)\|_{L^2}$ for all $t \in \mathbb{R}$, as well as the exact initial-data inequality at $t = 0$ under the paper's stated spaces $\eta^{in}_+ \in L^2_x H^{-1/2}_y$ and $\psi^{in}_+ \in H^{-3/2}_x H^{-2}_y$.
+- **Time-independent counterexample (`Papers.arxiv_2401_17102.ion_lower_bound_not_timeIndependent`)** and **initial-norm function refutation (`Papers.arxiv_2401_17102.ion_lower_bound_not_initialNormFunction`)** in `Papers/arxiv_2401_17102/IonStability/Lower.lean`: using `ionVanishingWavepacket p` (`Wavepackets.lean`), constructs a smooth zero-$x$-mean solution $s$ to `IonLinearizedSolution p` with strictly positive anisotropic and isotropic Sobolev norms in every $(r, r')$ and $s.\mathrm{helmholtzP}(t_0) \ne 0$ at some $t_0 > 0$, yet $Q[u_+](t_0) = 0$ and $\eta_+(t_0) = 0$.
+- **Standing-hypothesis non-vacuity (`Papers.arxiv_2401_17102.ionStability_hypotheses_nonvacuous`)**: exhibits an explicit inhabited smooth solution satisfying all standing zero-$x$-mean and Sobolev hypotheses jointly.
+- **Repaired residual and $t = 0$ bounds (`Papers.arxiv_2401_17102.ion_que_repaired`, `Papers.arxiv_2401_17102.ion_que_at_zero`)**: proves the sharp time-dependent lower bound $\mathrm{ionQueLowerC}(p) \langle t \rangle^{1/2} \|\mathcal{R}_+(t)\|_{L^2_x H^{-1/2}_y} \le \|Q[u_+](t)\|_{L^2} + \sqrt{T_+/m_+}\|\eta_+(t)\|_{L^2}$ for all $t \in \mathbb{R}$, as well as the exact initial-data inequality at $t = 0$ under the paper's stated spaces $\eta^{in}_+ \in L^2_x H^{-1/2}_y$ and $\psi^{in}_+ \in H^{-3/2}_x H^{-2}_y$.
 
 ### 2. Theorem 1.4 (Section 1.2, `main.tex:319-325`; proof referenced in Section 4, `main.tex:824`)
 
@@ -91,12 +84,12 @@ satisfying $A_+(t) = S_L(t, 0)\mathcal{R}_+(t)$, and correctly derive the lower 
 
 $$\|\mathbb{Q}[u_-](t)\|_{L^2} + \sqrt{\frac{1}{m_-}}\|\eta_-(t)\|_{L^2} \gtrsim \mathcal{C}^{in}_\sigma(\eta^{in}_-, \psi^{in}_-, \omega^{in}_-) \langle t \rangle^{1/2},$$
 
-with a positive constant $\mathcal{C}^{in}_\sigma$ depending on initial Sobolev norms. For the identical Duhamel-cancellation reason, no positive time-independent or initial-norm-only prefactor holds uniformly for $t \ge 0$.
+with a positive constant $\mathcal{C}^{in}_\sigma$ depending on initial Sobolev norms. For the identical Duhamel-cancellation reason, no positive time-independent or initial-norm-only prefactor holds uniformly for $t \ge 0$, and the literal statement as formalized is negated under standard Lean axioms.
 
 **Formalized refutations and repair.**
-- **Time-independent counterexample (`electron_lower_bound_not_timeIndependent`)** and **initial-norm function refutation (`electron_lower_bound_not_initialNormFunction`)** in `Papers/arxiv_2401_17102/ElectronStability/Lower.lean` via `electronVanishingWavepacket p`.
-- **Standing-hypothesis non-vacuity (`electronStability_hypotheses_nonvacuous`)**.
-- **Repaired residual and $t = 0$ bounds (`electron_que_repaired`, `electron_que_at_zero`)**.
+- **Time-independent counterexample (`Papers.arxiv_2401_17102.electron_lower_bound_not_timeIndependent`)** and **initial-norm function refutation (`Papers.arxiv_2401_17102.electron_lower_bound_not_initialNormFunction`)** in `Papers/arxiv_2401_17102/ElectronStability/Lower.lean` via `electronVanishingWavepacket p`.
+- **Standing-hypothesis non-vacuity (`Papers.arxiv_2401_17102.electronStability_hypotheses_nonvacuous`)**.
+- **Repaired residual and $t = 0$ bounds (`Papers.arxiv_2401_17102.electron_que_repaired`, `Papers.arxiv_2401_17102.electron_que_at_zero`)**.
 
 ### 3. Initial Divergence Regularity for Residual Finiteness (Theorems 1.2 and 1.4; `main.tex:242`, `main.tex:246`, `main.tex:320`)
 

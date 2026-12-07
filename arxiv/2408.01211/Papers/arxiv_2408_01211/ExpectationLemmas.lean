@@ -47,7 +47,7 @@ inversions in powers of permutations* (`arXiv:2408.01211`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.01211v1`):
+- `main.tex` (`arXiv:2408.01211v2`):
   - Type-1 formula (line 147): `card_pow_pair_eq_typeOne_int`.
   - Lemma `\label{itoi}` (lines 164--180): `card_pow_pair_eq_itoi_int`.
   - Lemma `\label{itoj}` (lines 182--195): `card_pow_pair_eq_itoj_int`.

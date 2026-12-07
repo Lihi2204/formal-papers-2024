@@ -57,7 +57,7 @@ linear operators* (`arXiv:2409.19687v1`).
 
 ## Source correspondence
 
-* Section 2, Theorem `\label{PF}` (lines 537–547):
+* Section 2, Theorem 1 (lines 537–547):
   `perronFrobenius_irreducible` (irreducible case with weak peripheral modulus bound and
   sign-changing real eigenvectors for real eigenvalues `\mu \neq \lambda_{\max}`) and
   `perronFrobenius_primitive` (primitive strengthening with strict peripheral modulus
@@ -73,7 +73,7 @@ linear operators* (`arXiv:2409.19687v1`).
   `existsUnique_stationary_stdSimplex_of_isIrreducible_rowStochastic`,
   `perronRoot_eq_one_of_isIrreducible_colStochastic`, and
   `existsUnique_stationary_stdSimplex_of_isIrreducible_colStochastic`.
-* Section 2, Perron projection limit `\label{PP}` and trajectory limit `\label{oo}`
+* Section 2, Perron projection limit Eq. (2.8) and trajectory limit Eq. (2.9)
   (lines 564–588):
   `existsUnique_pos_left_eigenvector_dotProduct_eq_one`,
   `tendsto_pow_div_perronRoot_eq_vecMulVec`,
@@ -86,22 +86,22 @@ linear operators* (`arXiv:2409.19687v1`).
 
 Section 2 contains three classical Perron–Frobenius statement discrepancies when hypotheses are
 stated solely under irreducibility rather than primitivity:
-1. In `\label{PF}` part 2, strict inequality `|\lambda| < \lambda_{\max}` for every eigenvalue
+1. In Theorem 1 part 2, strict inequality `|\lambda| < \lambda_{\max}` for every eigenvalue
    `\lambda \neq \lambda_{\max}` requires primitivity (`P.IsPrimitive`); under irreducibility alone,
    the sharp complex spectrum bound is `|\lambda| \le \lambda_{\max}`, as witnessed on `Fin 2` by
    `exists_irreducible_stochastic_eigenvalue_norm_eq_perronRoot`.
-2. In `\label{PF}` part 3, the assertion that eigenvectors for eigenvalues `\lambda \neq
+2. In Theorem 1 part 3, the assertion that eigenvectors for eigenvalues `\lambda \neq
    \lambda_{\max}` have both positive and negative coordinates applies to real eigenvectors of real
    eigenvalues; an irreducible stochastic matrix on `Fin 3` can possess non-real complex eigenvalues
    on the peripheral circle with no real eigenvectors at all, as witnessed by
    `exists_irreducible_stochastic_nonreal_eigenvalue_no_real_eigenvector`.
-3. In `\label{PP}`, convergence of `A^k / \lambda_{\max}^k` to `v w^T` requires primitivity (which
+3. In Eq. (2.8), convergence of `A^k / \lambda_{\max}^k` to `v w^T` requires primitivity (which
    holds in the paper's downstream application where `B_c` has strictly positive entries); for
    periodic irreducible stochastic matrices the rescaled powers oscillate without converging, also
    witnessed by `exists_irreducible_stochastic_eigenvalue_norm_eq_perronRoot`.
 -/
 
-@[expose] public section
+public section
 
 open Convexity Matrix Filter Polynomial
 open scoped Matrix Topology

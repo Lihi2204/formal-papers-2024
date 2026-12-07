@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anastasios Vlachos, Anastasios Tsiamis,
    Aren Karapetyan, Efe C. Balta, John Lygeros, "Online Residual Learning from Offline Experts
-   for Pedestrian Tracking", arXiv:2409.04069 (v1), https://arxiv.org/abs/2409.04069. Original
+   for Pedestrian Tracking", arXiv:2409.04069 (v2), https://arxiv.org/abs/2409.04069. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2409_04069.RLSAnalysis
 
 This module proves the multi-expert regret theorems and baseline corollaries of Vlachos, Tsiamis,
 Karapetyan, Balta, and Lygeros (*Online Residual Learning from Offline Experts for Pedestrian
-Tracking*, `arXiv:2409.04069v1`, `Section 4`, `Section 5.3`, and `Appendix A`):
+Tracking*, `arXiv:2409.04069v2`, `Section 4`, `Section 5.3`, and `Appendix A`):
 
 1. **Multi-expert Hedge regret and exponential concavity of squared loss**
    (`Appendix A`, `Lemma 1` / `lem:MOE` and `Lemma 2` / `lem:exp_concavity`):

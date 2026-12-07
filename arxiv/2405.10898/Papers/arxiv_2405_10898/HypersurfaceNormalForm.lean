@@ -20,10 +20,10 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
 
 /-!
-# Normal Form Expansion for the 3-Dimensional Quadric Hypersurface (Example 4.2)
+# Normal Form Expansion for the 3-Dimensional Quadric Hypersurface (Example 1.2)
 
 This module formalizes the unique normal form expansion in $\mathbb{C}\llbracket x, y, z \rrbracket$
-for Example 4.2 (`\label{ex:2}`) of Némethi and Veys on the $3$-dimensional quadric hypersurface
+for Example 1.2 of Némethi and Veys on the $3$-dimensional quadric hypersurface
 $(S, o) = \{xy - z^2 = 0\} \subset (\mathbb{C}^3, o)$, writing every formal power series uniquely as
 $$f(x, y, z) = \sum_{i, j \ge 0,\; k \in \{0, 1\},\; l \ge 0} a_{i, j, k, l}\,
   x^i y^j z^k (x y - z^2)^l.$$
@@ -44,12 +44,12 @@ $$f(x, y, z) = \sum_{i, j \ge 0,\; k \in \{0, 1\},\; l \ge 0} a_{i, j, k, l}\,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.10898`, Section `\label{s:ex}`,
-  Example `\label{ex:2}`, lines 898–906): `varX`, `varY`, `varZ`, `quadricEq`, `quadricIdeal`,
+* `main.tex` (`arXiv:2405.10898`, Section 4,
+  Example 1.2, lines 898–906): `varX`, `varY`, `varZ`, `quadricEq`, `quadricIdeal`,
   `normalBasisElem`, `existsUnique_normalForm`, `normalCoeff`, `normalCoeff_quadricEq_mul`.
 -/
 
-@[expose] public section
+public section
 
 open scoped MvPowerSeries.WithPiTopology BigOperators
 
@@ -58,21 +58,25 @@ namespace Papers.arxiv_2405_10898
 /-! ### 4.2.1 Ambient Space $(\mathbb{C}^3, o)$ and Quadric Hypersurface $(S, o)$ -/
 
 /-- Coordinate variable $x$ in $\mathbb{C}\llbracket x, y, z \rrbracket$. -/
+@[expose]
 noncomputable def varX : MvPowerSeries (Fin 3) ℂ := MvPowerSeries.X 0
 
 /-- Coordinate variable $y$ in $\mathbb{C}\llbracket x, y, z \rrbracket$. -/
+@[expose]
 noncomputable def varY : MvPowerSeries (Fin 3) ℂ := MvPowerSeries.X 1
 
 /-- Coordinate variable $z$ in $\mathbb{C}\llbracket x, y, z \rrbracket$. -/
+@[expose]
 noncomputable def varZ : MvPowerSeries (Fin 3) ℂ := MvPowerSeries.X 2
 
 /-- Defining equation $h = xy - z^2$ of the quadric hypersurface $(S, o) \subset (\mathbb{C}^3, o)$
-(`arXiv:2405.10898`, Example 4.2). -/
+(`arXiv:2405.10898`, Example 1.2). -/
 noncomputable def quadricEq : MvPowerSeries (Fin 3) ℂ := varX * varY - varZ ^ 2
 
-theorem quadricEq_def : quadricEq = varX * varY - varZ ^ 2 := rfl
+theorem quadricEq_def : quadricEq = varX * varY - varZ ^ 2 := by rfl
 
 /-- Defining ideal $(xy - z^2) \subset \mathbb{C}\llbracket x, y, z \rrbracket$ of $(S, o)$. -/
+@[expose]
 noncomputable def quadricIdeal : Ideal (MvPowerSeries (Fin 3) ℂ) := Ideal.span {quadricEq}
 
 /-- Normal form basis element $x^i y^j z^k (xy - z^2)^l$ for
@@ -82,7 +86,7 @@ noncomputable def normalBasisElem (idx : ℕ × ℕ × Fin 2 × ℕ) : MvPowerSe
 
 theorem normalBasisElem_def (idx : ℕ × ℕ × Fin 2 × ℕ) :
     normalBasisElem idx =
-      varX ^ idx.1 * varY ^ idx.2.1 * varZ ^ (idx.2.2.1 : ℕ) * quadricEq ^ idx.2.2.2 :=
+      varX ^ idx.1 * varY ^ idx.2.1 * varZ ^ (idx.2.2.1 : ℕ) * quadricEq ^ idx.2.2.2 := by
   rfl
 
 /-- Total homogeneous degree $i + j + k + 2l$ of $x^i y^j z^k (xy - z^2)^l$. -/
@@ -90,7 +94,7 @@ def normalBasisDeg (idx : ℕ × ℕ × Fin 2 × ℕ) : ℕ :=
   idx.1 + idx.2.1 + (idx.2.2.1 : ℕ) + 2 * idx.2.2.2
 
 theorem normalBasisDeg_def (idx : ℕ × ℕ × Fin 2 × ℕ) :
-    normalBasisDeg idx = idx.1 + idx.2.1 + (idx.2.2.1 : ℕ) + 2 * idx.2.2.2 :=
+    normalBasisDeg idx = idx.1 + idx.2.1 + (idx.2.2.1 : ℕ) + 2 * idx.2.2.2 := by
   rfl
 
 /-- Exponent vector $(a, b, c) \in (\mathrm{Fin}\,3 \to_0 \mathbb{N})$ for a triple `(a, b, c)`. -/
@@ -98,7 +102,7 @@ noncomputable def exp3 (a b c : ℕ) : Fin 3 →₀ ℕ :=
   Finsupp.single 0 a + Finsupp.single 1 b + Finsupp.single 2 c
 
 theorem exp3_def (a b c : ℕ) :
-    exp3 a b c = Finsupp.single 0 a + Finsupp.single 1 b + Finsupp.single 2 c :=
+    exp3 a b c = Finsupp.single 0 a + Finsupp.single 1 b + Finsupp.single 2 c := by
   rfl
 
 @[simp] lemma exp3_apply_zero (a b c : ℕ) : exp3 a b c 0 = a := by simp [exp3]
@@ -380,7 +384,7 @@ theorem normalForm_summable (a : ℕ × ℕ × Fin 2 × ℕ → ℂ) :
   rw [MvPowerSeries.WithPiTopology.summable_iff_summable_coeff]
   intro e; exact (hasSum_coeff_normalForm_deg a e).summable
 
-/-- **Unique normal form expansion** (`arXiv:2405.10898`, Example 4.2, lines 905–906):
+/-- **Unique normal form expansion** (`arXiv:2405.10898`, Example 1.2, lines 905–906):
 every formal power series $f \in \mathbb{C}\llbracket x, y, z \rrbracket$ admits a unique
 coefficient family
 $a : \mathbb{N} \times \mathbb{N} \times \mathrm{Fin}\,2 \times \mathbb{N} \to \mathbb{C}$

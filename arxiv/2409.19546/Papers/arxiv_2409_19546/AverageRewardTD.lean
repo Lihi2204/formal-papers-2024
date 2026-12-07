@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Function.L2Space
 # Almost Sure Convergence of Tabular Average-Reward Temporal Difference Learning
 
 Formalization of `thm:avg_rew_td` from Section 5.2 (`sec:avg reward td`) of Blaser–Zhang
-(`arXiv:2409.19546v1`), proving almost sure convergence of tabular average-reward TD learning
+(`arXiv:2409.19546v5`), proving almost sure convergence of tabular average-reward TD learning
 under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`).
 
 Rather than citing external linear-TD or law-of-the-iterated-logarithm results, we establish both

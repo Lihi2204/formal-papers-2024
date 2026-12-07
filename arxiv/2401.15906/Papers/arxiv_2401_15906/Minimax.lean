@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. Arvind Rameshwar, Anshoo Tandon,
    Prajjwal Gupta, Aditya Vikram Singh, Novoneel Chakraborty, Abhay Sharma, "Mean Estimation
-   with User-Level Privacy for Spatio-Temporal IoT Datasets", arXiv:2401.15906 (v1),
+   with User-Level Privacy for Spatio-Temporal IoT Datasets", arXiv:2401.15906 (v7),
    https://arxiv.org/abs/2401.15906. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 # Minimax Error Analysis for Pseudo-User Mean Estimation
 
 Formalization of Section V (`minimax.tex`) of *Mean Estimation with
-User-Level Privacy for Spatio-Temporal IoT Datasets* (`arXiv:2401.15906v1`). Under the full-array
+User-Level Privacy for Spatio-Temporal IoT Datasets* (`arXiv:2401.15906v7`). Under the full-array
 idealization `\overline{K} = (\sum_{\ell=1}^L \min\{m_\ell, m\}) / m`, this module characterizes
 the worst-case clipping bias `E_1`, Laplace noise error `E_2^{(\varepsilon)}`, minimax error
 `E^{(\varepsilon)}`, piecewise concavity on sorted count intervals, support of `m^{(\varepsilon)}`

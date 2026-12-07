@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Baradaran, L. M. Nieto, S. Zarrinkamar,
    "Dirac Equation with Space Contributions Embedded in a Quantum-Corrected Gravitational
-   Field", arXiv:2408.10598 (v1), https://arxiv.org/abs/2408.10598v1, DOI:
+   Field", arXiv:2408.10598 (v3), https://arxiv.org/abs/2408.10598v3, DOI:
    https://doi.org/10.1016/j.aop.2025.170033. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -32,7 +32,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Appendix A: Doubly Confluent Heun Reduction, `sl(2)` QES Obstruction, and Laplace Transforms
 
-This module formalizes Appendix A of Baradaran, Nieto, and Zarrinkamar (`arXiv:2408.10598v1`,
+This module formalizes Appendix A of Baradaran, Nieto, and Zarrinkamar (`arXiv:2408.10598v3`,
 Ann. Phys. 478, 170033 (2025)), establishing why standard analytical approaches do not solve
 the quantum-corrected curved-spacetime Dirac problem ($w \neq 0$) without the Bethe ansatz:
 
@@ -54,7 +54,7 @@ the quantum-corrected curved-spacetime Dirac problem ($w \neq 0$) without the Be
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.10598v1`):
+* `main.tex` (`arXiv:2408.10598v3`):
   - Appendix `\label{appendix}`: Eq. (A.1) in Section A.1; Eqs. `\label{QESLie}` (A.2),
     `\label{GenerJJJ}` (A.3), and `\label{cplusplus}` (A.4) in Section A.2;
     Eqs. `\label{TL}` (A.5)–(A.6) and order escalation in Section A.3.

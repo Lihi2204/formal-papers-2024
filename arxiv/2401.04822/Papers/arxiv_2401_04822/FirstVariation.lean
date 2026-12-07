@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Otis Chodosh, Ian Ruohoniemi, "On
-   minimizers in the liquid drop model", arXiv:2401.04822, https://arxiv.org/abs/2401.04822.
-   Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   minimizers in the liquid drop model", arXiv:2401.04822v2, https://arxiv.org/abs/2401.04822.
+   Original paper copyright (c) 2024 Otis Chodosh, Ian Ruohoniemi, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,10 +19,9 @@ import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # First Variation of Liquid-Drop Energy, Euler–Lagrange Multiplier, and Mean-Convexity
 
-Complete formalization (under standard Lean axioms) of Section 5 (`\section{The first variation of
-energy}`
-`\label{sec:first-var}`, lines 559–603) of O. Chodosh and I. Ruohoniemi, *On minimizers in the
-liquid drop model* (`arXiv:2401.04822`), establishing the first-variation calculus of Gamow's
+Complete formalization (under standard Lean axioms) of Section 5 (*The first variation of energy*,
+lines 559–603) of O. Chodosh and I. Ruohoniemi, *On minimizers in the
+liquid drop model* (`arXiv:2401.04822v2`), establishing the first-variation calculus of Gamow's
 three-dimensional liquid-drop energy `PaperLib.LiquidDrop.liquidDropEnergyReal`, its
 volume-constrained
 Euler–Lagrange equation and integrated virial-boundary identity, and strict mean-convexity and
@@ -45,7 +44,7 @@ boundary connectedness below `(4 / 3) * (10 / 3) ^ (1 / 2) ≈ 2.43`:
    volume-`V` minimizer `PaperLib.LiquidDrop.IsLiquidDropMinimizer V Ω`, accompanied by empty,
    closed-ball, and
    spherical-shell witnesses.
-3. **Euler–Lagrange multiplier and integrated boundary identity (`Lemma \ref{lemm:first-var}`:
+3. **Euler–Lagrange multiplier and integrated boundary identity (Lemma 13:
    `boundaryMeanCurvature_add_newtonianPotential_eq`,
    `isVolumeConstrainedLiquidDropStationary_iff_eulerLagrange`,
    `integral_boundaryMeanCurvature_add_boundaryCoulombInteraction_eq_of_stationary`,
@@ -54,7 +53,7 @@ boundary connectedness below `(4 / 3) * (10 / 3) ^ (1 / 2) ≈ 2.43`:
    `H_{∂Ω} + v_Ω = 2 P(Ω) / (3 |Ω|) + 5 D(Ω) / (3 |Ω|)` identically on `frontier Ω`, and
    integrating over `∂Ω` yields
    `∫_{∂Ω} H_{∂Ω} dσ + D^∂(Ω) = 2 P(Ω)² / (3 |Ω|) + 5 P(Ω) D(Ω) / (3 |Ω|)`.
-4. **Strict mean-convexity and boundary connectedness (`Proposition \ref{prop:mean-convex}`:
+4. **Strict mean-convexity and boundary connectedness (Proposition 14:
    `isStrictlyMeanConvex_of_stationary_le`, `isConnected_compl_of_stationary_le`,
    `isConnected_frontier_iff_isConnected_of_stationary_le`,
    `isConnected_frontier_and_isStrictlyMeanConvex_of_stationary_le`)**:
@@ -91,7 +90,7 @@ boundary connectedness below `(4 / 3) * (10 / 3) ^ (1 / 2) ≈ 2.43`:
 ## Source correspondence
 
 * `Chodosh_Ruohoniemi_-_Liquid_Drop.tex`:
-  - Section `\ref{sec:first-var}` (lines 559–603), Lemma `\ref{lemm:first-var}` (lines 565–586):
+  - Section 5 (lines 559–603), Lemma 13 (lines 565–586):
     `hasDerivAt_liquidDropEnergyReal_deformation`,
     `hasDerivAt_liquidDropEnergyReal_volume_rescaled`, `IsVolumeConstrainedLiquidDropStationary`,
     `isVolumeConstrainedLiquidDropStationary_iff_volume_rescaled`,
@@ -100,7 +99,7 @@ boundary connectedness below `(4 / 3) * (10 / 3) ^ (1 / 2) ≈ 2.43`:
     `isVolumeConstrainedLiquidDropStationary_iff_eulerLagrange`,
     `integral_boundaryMeanCurvature_add_boundaryCoulombInteraction_eq_of_stationary`,
     `integral_boundaryMeanCurvature_add_boundaryCoulombInteraction_eq`
-  - Proposition `\ref{prop:mean-convex}` (lines 590–602):
+  - Proposition 14 (lines 590–602):
     `meanConvexThreshold_mem_Ioo`, `isStrictlyMeanConvex_of_stationary_le`,
     `isConnected_compl_of_stationary_le`, `isConnected_frontier_iff_isConnected_of_stationary_le`,
     `isConnected_frontier_and_isStrictlyMeanConvex_of_stationary_le`,
@@ -110,8 +109,7 @@ boundary connectedness below `(4 / 3) * (10 / 3) ^ (1 / 2) ≈ 2.43`:
 ## Formalization notes
 
 * **Missing connectedness hypothesis `IsConnected Ω` for boundary connectedness in Proposition
-  `\ref{prop:mean-convex}`** (`Chodosh_Ruohoniemi_-_Liquid_Drop.tex`,
-  lines 590–602):
+  14** (`Chodosh_Ruohoniemi_-_Liquid_Drop.tex`, lines 590–602):
   1. While the strict curvature inequality `H_{∂Ω} > 0` on `frontier Ω` (lines 594–599) and
      connectedness of the exterior complement `ℝ³ \ Ω` hold unconditionally for every compact
      smooth-boundary stationary set `Ω ⊆ ℝ³` with `|Ω| ≤ (4 / 3) * (10 / 3) ^ (1 / 2)`

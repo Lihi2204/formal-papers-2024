@@ -12,7 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2405_14827.ErrorCorollaries
-public import Papers.arxiv_2405_14827.InexactTrustRegion
+public import Papers.arxiv_2405_14827.HyperreducedTrustRegion
+
+import Papers.arxiv_2405_14827.GlobconvCounterexample
 
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Comp
@@ -46,95 +48,78 @@ local notation "E(" d ")" => EuclideanSpace ℝ (Fin d)
 private lemma eqpResidual_eq (P : ParametricHDM) {n : ℕ} (Phi : Matrix (Fin P.Nu) (Fin n) ℝ)
     (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) : eqpResidual P Phi y μ ρ = ∑ e : Fin P.Ne,
       ρ e • matToCLM (romElemBasis P Phi e)ᵀ (P.re e (matToCLM (romElemBasis P Phi e) y)
-        (matToCLM (romNeighborBasis P Phi e) y) μ) := rfl
+        (matToCLM (romNeighborBasis P Phi e) y) μ) := by rw [eqpResidual_def]
 private lemma eqpQoi_eq (P : ParametricHDM) {n : ℕ} (Phi : Matrix (Fin P.Nu) (Fin n) ℝ)
     (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) : eqpQoi P Phi y μ ρ =
-      ∑ e : Fin P.Ne, ρ e * P.je e (matToCLM (romElemBasis P Phi e) y) μ := rfl
+      ∑ e : Fin P.Ne, ρ e * P.je e (matToCLM (romElemBasis P Phi e) y) μ := by rw [eqpQoi_def]
 private lemma eqpSideConstraint_eq (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) :
-    eqpSideConstraint P Phi y μ ρ =
-      ∑ e : Fin P.Ne, ρ e • P.ce e (matToCLM (romElemBasis P Phi e) y) μ := rfl
+    eqpSideConstraint P Phi y μ ρ = ∑ e : Fin P.Ne,
+      ρ e • P.ce e (matToCLM (romElemBasis P Phi e) y) μ := by rw [eqpSideConstraint_def]
 private lemma eqpAugLagLagrangian_eq (P : ParametricHDM) {n : ℕ}
-    (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne))
-    (θ : E(P.Nc)) : eqpAugLagLagrangian P Phi y μ ρ θ =
-      eqpQoi P Phi y μ ρ - ⟪θ, eqpSideConstraint P Phi y μ ρ⟫_ℝ := rfl
+    (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) :
+    eqpAugLagLagrangian P Phi y μ ρ θ =
+      eqpQoi P Phi y μ ρ - ⟪θ, eqpSideConstraint P Phi y μ ρ⟫_ℝ := by rw [eqpAugLagLagrangian_def]
 private lemma eqpAugLag_eq (P : ParametricHDM) {n : ℕ} (Phi : Matrix (Fin P.Nu) (Fin n) ℝ)
     (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) (τ : ℝ) : eqpAugLag P Phi y μ ρ θ τ =
-      eqpAugLagLagrangian P Phi y μ ρ θ + (τ / 2) * ‖eqpSideConstraint P Phi y μ ρ‖ ^ 2 := rfl
+      eqpAugLagLagrangian P Phi y μ ρ θ + (τ / 2) * ‖eqpSideConstraint P Phi y μ ρ‖ ^ 2 := by
+  rw [eqpAugLag_def]
 private lemma eqpReducedAugLag_eq (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (yStar : E(P.Nμ) → E(n)) (μ : E(P.Nμ))
-    (ρ : E(P.Ne)) (θ : E(P.Nc)) (τ : ℝ) :
-    eqpReducedAugLag P Phi yStar μ ρ θ τ = eqpAugLag P Phi (yStar μ) μ ρ θ τ := rfl
-private lemma eqpAdjointResidual_eq (P : ParametricHDM) {n : ℕ}
-    (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (z y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne))
-    (θ : E(P.Nc)) (τ : ℝ) : eqpAdjointResidual P Phi z y μ ρ θ τ =
-      (fderiv ℝ (fun w ↦ eqpResidual P Phi w μ ρ) y).adjoint z -
-        gradient (fun w ↦ eqpAugLag P Phi w μ ρ θ τ) y := rfl
+    (ρ : E(P.Ne)) (θ : E(P.Nc)) (τ : ℝ) : eqpReducedAugLag P Phi yStar μ ρ θ τ =
+      eqpAugLag P Phi (yStar μ) μ ρ θ τ := by rw [eqpReducedAugLag_def]
 private lemma eqpAdjointLagrangian_eq (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (z y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne))
     (θ : E(P.Nc)) : eqpAdjointLagrangian P Phi z y μ ρ θ =
       (fderiv ℝ (fun w ↦ eqpResidual P Phi w μ ρ) y).adjoint z -
         gradient (fun w ↦ eqpQoi P Phi w μ ρ) y +
-        (fderiv ℝ (fun w ↦ eqpSideConstraint P Phi w μ ρ) y).adjoint θ := rfl
-private lemma eqpGradReconstruct_eq (P : ParametricHDM) {n : ℕ}
-    (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (z y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne))
-    (θ : E(P.Nc)) (τ : ℝ) : eqpGradReconstruct P Phi z y μ ρ θ τ =
-      fderiv ℝ (fun ν ↦ eqpAugLag P Phi y ν ρ θ τ) μ -
-        (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ eqpResidual P Phi y ν ρ) μ) := rfl
+        (fderiv ℝ (fun w ↦ eqpSideConstraint P Phi w μ ρ) y).adjoint θ := by
+  rw [eqpAdjointLagrangian_def]
 private lemma eqpGradReconstructLagrangian_eq (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (z y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne))
     (θ : E(P.Nc)) : eqpGradReconstructLagrangian P Phi z y μ ρ θ =
       fderiv ℝ (fun ν ↦ eqpQoi P Phi y ν ρ) μ -
         (innerSL ℝ θ).comp (fderiv ℝ (fun ν ↦ eqpSideConstraint P Phi y ν ρ) μ) -
-        (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ eqpResidual P Phi y ν ρ) μ) := rfl
+        (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ eqpResidual P Phi y ν ρ) μ) := by
+  rw [eqpGradReconstructLagrangian_def]
 private lemma eqpSensResidual_eq (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (w : E(P.Nμ) →L[ℝ] E(n)) (y : E(n))
     (μ : E(P.Nμ)) (ρ : E(P.Ne)) : eqpSensResidual P Phi w y μ ρ =
       (fderiv ℝ (fun v ↦ eqpResidual P Phi v μ ρ) y).comp w +
-        fderiv ℝ (fun ν ↦ eqpResidual P Phi y ν ρ) μ := rfl
+        fderiv ℝ (fun ν ↦ eqpResidual P Phi y ν ρ) μ := by rw [eqpSensResidual_def]
 private lemma isUniqueEqpPrimalSol_eq (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (ρ : E(P.Ne)) (yStar : E(P.Nμ) → E(n)) :
     IsUniqueEqpPrimalSol P Phi ρ yStar = ∀ μ ∈ P.Dcal,
-      eqpResidual P Phi (yStar μ) μ ρ = 0 ∧ ∀ y, eqpResidual P Phi y μ ρ = 0 → y = yStar μ := rfl
+      eqpResidual P Phi (yStar μ) μ ρ = 0 ∧ ∀ y, eqpResidual P Phi y μ ρ = 0 → y = yStar μ :=
+  propext (isUniqueEqpPrimalSol_iff P Phi ρ yStar)
 private lemma romAugLagLagrangian_eq (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) :
-    romAugLagLagrangian P Phi y μ θ = augLagLagrangian P (matToCLM Phi y) μ θ := rfl
+    romAugLagLagrangian P Phi y μ θ =
+      augLagLagrangian P (matToCLM Phi y) μ θ := by rw [romAugLagLagrangian_def]
 private lemma romAugLag_eq (P : ParametricHDM) {n : ℕ} (Phi : Matrix (Fin P.Nu) (Fin n) ℝ)
     (y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ) :
-    romAugLag P Phi y μ θ τ = augLag P (matToCLM Phi y) μ θ τ := rfl
-private lemma romAdjointResidual_eq (P : ParametricHDM) {n : ℕ}
-    (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (z y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ) :
-    romAdjointResidual P Phi z y μ θ τ =
-      (fderiv ℝ (fun w ↦ romResidual P Phi w μ) y).adjoint z -
-        gradient (fun w ↦ romAugLag P Phi w μ θ τ) y := rfl
+    romAugLag P Phi y μ θ τ = augLag P (matToCLM Phi y) μ θ τ := by rw [romAugLag_def]
 private lemma romAdjointLagrangian_eq (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (z y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) :
     romAdjointLagrangian P Phi z y μ θ =
       (fderiv ℝ (fun w ↦ romResidual P Phi w μ) y).adjoint z -
         gradient (fun w ↦ romQoi P Phi w μ) y +
-        (fderiv ℝ (fun w ↦ romSideConstraint P Phi w μ) y).adjoint θ := rfl
-private lemma romGradReconstruct_eq (P : ParametricHDM) {n : ℕ}
-    (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (z y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ) :
-    romGradReconstruct P Phi z y μ θ τ =
-      fderiv ℝ (fun ν ↦ romAugLag P Phi y ν θ τ) μ -
-        (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ romResidual P Phi y ν) μ) := rfl
+        (fderiv ℝ (fun w ↦ romSideConstraint P Phi w μ) y).adjoint θ := by
+  rw [romAdjointLagrangian_def]
 private lemma romGradReconstructLagrangian_eq (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (z y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) :
     romGradReconstructLagrangian P Phi z y μ θ =
       fderiv ℝ (fun ν ↦ romQoi P Phi y ν) μ -
         (innerSL ℝ θ).comp (fderiv ℝ (fun ν ↦ romSideConstraint P Phi y ν) μ) -
-        (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ romResidual P Phi y ν) μ) := rfl
+        (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ romResidual P Phi y ν) μ) := by
+  rw [romGradReconstructLagrangian_def]
 private lemma romSensResidual_eq (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (w : E(P.Nμ) →L[ℝ] E(n)) (y : E(n)) (μ : E(P.Nμ)) :
     romSensResidual P Phi w y μ = (fderiv ℝ (fun v ↦ romResidual P Phi v μ) y).comp w +
-      fderiv ℝ (fun ν ↦ romResidual P Phi y ν) μ := rfl
+      fderiv ℝ (fun ν ↦ romResidual P Phi y ν) μ := by rw [romSensResidual_def]
 private lemma romElemBasis_eq (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (e : Fin P.Ne) :
-    romElemBasis P Phi e = (P.Pe e)ᵀ * Phi := rfl
-private lemma adjointSolOfInvertible_eq (P : ParametricHDM) (u : E(P.Nu))
-    (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ) : adjointSolOfInvertible P u μ θ τ =
-      (fderiv ℝ (fun v ↦ residual P v μ) u).adjoint.inverse
-        (gradient (fun v ↦ augLag P v μ θ τ) u) := rfl
+    romElemBasis P Phi e = (P.Pe e)ᵀ * Phi := by rw [romElemBasis_def]
 private lemma mem_eqpConstraintIntersection_eq (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (Xi : Set E(P.Nμ)) (yStar lamStar : E(P.Nμ) → E(n))
     (dyStar : E(P.Nμ) → (E(P.Nμ) →L[ℝ] E(n))) (θ : E(P.Nc)) (τ domainVol : ℝ)
@@ -145,21 +130,14 @@ private lemma mem_eqpConstraintIntersection_eq (P : ParametricHDM) {n : ℕ}
         eqpLagGradSet P Phi Xi yStar lamStar θ δ.δlga ∩
         eqpConstraintSet P Phi Xi yStar τ δ.δc ∩ eqpDcdmuSet P Phi Xi yStar τ δ.δdcμ ∩
         eqpDcdySet P Phi Xi yStar τ δ.δdcy ∩ eqpSensResSet P Phi Xi yStar dyStar δ.δrs ∩
-        eqpLagQoiSet P Phi Xi yStar θ δ.δlq) := rfl
+        eqpLagQoiSet P Phi Xi yStar θ δ.δlq) := by rw [eqpConstraintIntersection_def]
 private lemma eqpFeasibleWeights_eq (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (Xi : Set E(P.Nμ)) (yStar lamStar : E(P.Nμ) → E(n))
     (dyStar : E(P.Nμ) → (E(P.Nμ) →L[ℝ] E(n))) (θ : E(P.Nc)) (τ domainVol : ℝ)
     (elemVol : Fin P.Ne → ℝ) (δ : EqpTolerances) :
-    eqpFeasibleWeights P Phi Xi yStar lamStar dyStar θ τ domainVol elemVol δ =
-      eqpNonnegSet P.Ne ∩
-        eqpConstraintIntersection P Phi Xi yStar lamStar dyStar θ τ domainVol elemVol δ := rfl
-private lemma isEqpOptimalWeights_eq (P : ParametricHDM) {n : ℕ}
-    (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (Xi : Set E(P.Nμ)) (yStar lamStar : E(P.Nμ) → E(n))
-    (dyStar : E(P.Nμ) → (E(P.Nμ) →L[ℝ] E(n))) (θ : E(P.Nc)) (τ domainVol : ℝ)
-    (elemVol : Fin P.Ne → ℝ) (δ : EqpTolerances) (ρStar : E(P.Ne)) :
-    IsEqpOptimalWeights P Phi Xi yStar lamStar dyStar θ τ domainVol elemVol δ ρStar =
-      (let S := eqpFeasibleWeights P Phi Xi yStar lamStar dyStar θ τ domainVol elemVol δ
-      ρStar ∈ S ∧ IsMinOn (fun ρ ↦ ∑ e : Fin P.Ne, ρ e) S ρStar) := rfl
+    eqpFeasibleWeights P Phi Xi yStar lamStar dyStar θ τ domainVol elemVol δ = eqpNonnegSet P.Ne ∩
+      eqpConstraintIntersection P Phi Xi yStar lamStar dyStar θ τ domainVol elemVol δ := by
+  rw [eqpFeasibleWeights_def]
 
 /-! ### Private Euclidean, calculus, invertibility, and regularity helpers -/
 
@@ -498,7 +476,7 @@ theorem counterexample_the_qoi_errbnd_unif_tau :
       ⟨|(2 : ℝ)⁻¹|, by positivity, fun u₁ _ u₂ _ μ _ ↦ by
         rw [hdmJacobianAvg_of_linear _ _ hres]; exact D_inv_smul_id 1 2 (by norm_num)⟩,
       ⟨hu_sol, (Bornology.isBounded_singleton (x := halfVec)).subset fun x ⟨μ, _, hμ⟩ ↦ by
-        simp [← hμ, uStar]⟩⟩, fun ρ hρ ↦ ?_⟩
+        simp [← hμ, uStar]⟩⟩, (eqpRegularity_iff P Phi Rcal Ycal θ τ yTildeStar).mpr fun ρ hρ ↦ ?_⟩
     rcases hρ with rfl | rfl
     · have hne : allOnesWeights 2 ≠ ρ₀ := fun h ↦ by
         have h1 := congrArg (fun v : E(2) ↦ v 1) h; simp [ρ₀] at h1
@@ -532,13 +510,15 @@ theorem counterexample_the_qoi_errbnd_unif_tau :
     Metric.isOpen_ball, convex_ball 0 2, Metric.isBounded_ball,
     Metric.isOpen_ball, convex_ball 0 2, Metric.isBounded_ball,
     Metric.isOpen_ball, by rw [hΦ]; exact Function.injective_id,
-    Or.inl rfl, hreg, paramDeriv_const_zero _ _ _ (fun u ↦ ⟨_, hres u⟩),
-    fun ρ _ ↦ paramDeriv_const_zero _ _ _ (fun y ↦ ⟨_, heqp_res ρ y⟩), ?_, ?_, ?_⟩
+    Or.inl rfl, hreg,
+    (hdmParamDerivBounded_iff P Ucal).mpr (paramDeriv_const_zero _ _ _ (fun u ↦ ⟨_, hres u⟩)),
+    fun ρ _ ↦ (eqpParamDerivBounded_iff P Phi Ycal ρ).mpr
+      (paramDeriv_const_zero _ _ _ (fun y ↦ ⟨_, heqp_res ρ y⟩)), ?_, ?_, ?_⟩
   · rw [isUniqueRomPrimalSol_iff]; intro μ hμ
     have hr_eq : ∀ y, romResidual P Phi y μ = residual P y μ := fun y ↦ by
       rw [romResidual_def, hΦ, ContinuousLinearMap.id_apply, Matrix.transpose_one,
         matToCLM_one, ContinuousLinearMap.id_apply]
-    simp_rw [hr_eq]; exact hu_sol μ hμ
+    simp_rw [hr_eq]; exact (isUniquePrimalSol_iff P).mp hu_sol μ hμ
   · have hhalf : halfVec ∈ Metric.ball (0 : E(1)) 2 := by
       rw [Metric.mem_ball, dist_zero_right, norm_fin1]; norm_num [halfVec, oneVec]
     have htwoThird : twoThirdVec ∈ Metric.ball (0 : E(1)) 2 := by
@@ -557,7 +537,7 @@ theorem counterexample_the_qoi_errbnd_unif_tau :
       rw [eqpReducedAugLag_eq, heqp_al, norm_fin1]
       simp [yTildeStar, twoThirdVec, oneVec, hρ₀0]; ring
     have hr_zero : residual P (matToCLM Phi (yHatStar 0)) 0 = 0 := by
-      rw [hΦ]; exact (hu_sol 0 hμ0).1
+      rw [hΦ]; exact ((isUniquePrimalSol_iff P).mp hu_sol 0 hμ0).1
     have hr_eqp : ‖eqpResidual P Phi (yHatStar 0) 0 ρ₀‖ = 1 / 2 := by
       rw [heqp_ρ₀, norm_fin1]; simp [yHatStar, uStar, halfVec, oneVec]; norm_num
     have hrom_eqp : |romAugLag P Phi (yHatStar 0) 0 0 τ -
@@ -589,6 +569,7 @@ theorem counterexample_the_qoi_grad_errbnd_unbounded_dmu :
       HdmRegularity P Ucal θ τ uStar ∧
       EqpRegularity P Phi Rcal Ycal θ τ yTildeStar ∧
       IsUniqueRomPrimalSol P Phi yHatStar ∧
+      (∀ μ ∈ P.Dcal, romAdjointResidual P Phi (lamHatStar μ) (yHatStar μ) μ θ τ = 0) ∧
       DifferentiableOn ℝ uStar P.Dcal ∧
       (∀ ρ ∈ Rcal, DifferentiableOn ℝ (yTildeStar ρ) P.Dcal) ∧
       (∀ μ ∈ P.Dcal, uStar μ ∈ Ucal ∧ matToCLM Phi (yHatStar μ) ∈ Ucal ∧
@@ -657,7 +638,10 @@ theorem counterexample_the_qoi_grad_errbnd_unbounded_dmu :
     ((((Real.hasDerivAt_sqrt hμ.1.ne').hasFDerivAt.comp μ
       (coordCLM 0).hasFDerivAt).smul_const oneVec).differentiableAt).differentiableWithinAt
   have heqp_reg : ∀ ρ ∈ Rcal, EqpRegularityAt P Phi ρ Ycal θ τ uStar := fun ρ hρ ↦ by
-    have hρ0 : ρ 0 = 1 := by rcases hρ with rfl | rfl <;> rfl
+    have hρ0 : ρ 0 = 1 := by
+      rcases hρ with rfl | rfl
+      · exact allOnesWeights_apply 2 0
+      · rfl
     exact ⟨eqpCore_of_clm_quad Phi ρ (ContinuousLinearMap.id ℝ E(1)) b 0 θ τ oneVec
         (ρ 0 + ρ 1) 0 (fun _ ↦ 0) hb_cd contDiffOn_const (fun y μ ↦ heqp_res_all ρ y μ hρ0)
         (heqp_side ρ) (heqp_al ρ),
@@ -665,7 +649,8 @@ theorem counterexample_the_qoi_grad_errbnd_unbounded_dmu :
         rw [eqpJacobianAvg_of_linear _ _ _ _ (fun y μ ↦ heqp_res_all ρ y μ hρ0)]
         simpa only [one_smul, inv_one, abs_one] using D_inv_smul_id 1 1 one_ne_zero⟩,
       ⟨by rw [isUniqueEqpPrimalSol_eq]; intro μ hμ
-          simp_rw [heqp_res_all ρ _ μ hρ0, ← hres]; exact hu_sol μ hμ,
+          simp_rw [heqp_res_all ρ _ μ hρ0, ← hres]
+          exact (isUniquePrimalSol_iff P).mp hu_sol μ hμ,
         Metric.isBounded_ball.subset fun x ⟨μ, hμ, h⟩ ↦ h ▸ hu_mem μ hμ⟩⟩
   refine ⟨P, 1, Phi, Ucal, Ycal, Rcal, θ, τ, uStar, yHatStar, lamHatStar, yTildeStar,
     by decide, by decide, by decide, by decide, by decide, one_pos,
@@ -678,15 +663,30 @@ theorem counterexample_the_qoi_grad_errbnd_unbounded_dmu :
         rw [hdmJacobianAvg_of_linear _ _ hres]
         simpa only [one_smul, inv_one, abs_one] using D_inv_smul_id 1 1 one_ne_zero⟩,
       ⟨hu_sol, Metric.isBounded_ball.subset fun x ⟨μ, hμ, h⟩ ↦ h ▸ hu_mem μ hμ⟩⟩,
-    fun ρ hρ ↦ heqp_reg ρ hρ, ?_, hu_diff, fun ρ _ ↦ hu_diff,
+    (eqpRegularity_iff P Phi Rcal Ycal θ τ yTildeStar).mpr fun ρ hρ ↦ heqp_reg ρ hρ,
+    ?_, ?_, hu_diff, fun ρ _ ↦ hu_diff,
     fun μ hμ ↦ ⟨hu_mem μ hμ, by rw [hΦ]; exact hu_mem μ hμ, hu_mem μ hμ,
       fun ρ _ ↦ hu_mem μ hμ⟩, ?_, ?_⟩
   · rw [isUniqueRomPrimalSol_iff]; intro μ hμ
     have hr_eq : ∀ y, romResidual P Phi y μ = residual P y μ := fun y ↦ by
       rw [romResidual_def, hΦ, ContinuousLinearMap.id_apply, Matrix.transpose_one,
         matToCLM_one, ContinuousLinearMap.id_apply]
-    simp_rw [hr_eq]; exact hu_sol μ hμ
-  · rintro ⟨M, hM, hbnd⟩
+    simp_rw [hr_eq]; exact (isUniquePrimalSol_iff P).mp hu_sol μ hμ
+  · intro μ _
+    have hr_eq : (fun w ↦ romResidual P Phi w μ) =
+        fun w ↦ ContinuousLinearMap.id ℝ E(1) w + b μ := funext fun w ↦ by
+      have h1 : romResidual P Phi w μ = residual P w μ := by
+        rw [romResidual_def, hΦ, ContinuousLinearMap.id_apply, Matrix.transpose_one,
+          matToCLM_one, ContinuousLinearMap.id_apply]
+      exact h1.trans (hres w μ)
+    have hal_eq : (fun w ↦ romAugLag P Phi w μ θ τ) = fun w ↦ 2 * w 0 := funext fun w ↦ by
+      rw [romAugLag_eq, hΦ, ContinuousLinearMap.id_apply, hal]; simp [inner_fin1, oneVec]
+    rw [romAdjointResidual_def, hr_eq, hal_eq, fderiv_clm_add_const,
+      ContinuousLinearMap.adjoint_id, gradient_fin1_of_hasDerivAt (g := fun x ↦ 2 * x)
+        (fun _ ↦ rfl) (by simpa using hasDerivAt_const_mul_fn 2 (hasDerivAt_id _))]
+    ext i; fin_cases i; simp [lamHatStar, oneVec]
+  · intro hB_hdm
+    obtain ⟨M, hM, hbnd⟩ := (hdmParamDerivBounded_iff P Ucal).mp hB_hdm
     let μ₀ : ℝ := 1 / ((2 * (M + 1)) ^ 2 + 4); have hμ₀_pos : 0 < μ₀ := by positivity
     have hμ₀_lt : μ₀ < 1 := (div_lt_one (by positivity)).mpr (by linarith [sq_nonneg (2 * (M + 1))])
     let μ : E(1) := μ₀ • oneVec
@@ -755,9 +755,10 @@ theorem counterexample_the_qoi_grad_errbnd_unbounded_dmu :
         rw [eqpReducedAugLag_eq, heqp_al]
         simp [yTildeStar, uStar, inner_fin1, oneVec, hρ₀0, hρ₀1]; norm_num) hd]
       ext i; fin_cases i; simp [oneVec]
-    have hr_hdm : residual P (matToCLM Phi (yHatStar μ)) μ = 0 := by rw [hΦ]; exact (hu_sol μ hμ).1
+    have hr_hdm : residual P (matToCLM Phi (yHatStar μ)) μ = 0 := by
+      rw [hΦ]; exact ((isUniquePrimalSol_iff P).mp hu_sol μ hμ).1
     have hr_eqp : eqpResidual P Phi (yHatStar μ) μ ρ₀ = 0 := by
-      rw [heqp_res_all ρ₀ _ μ hρ₀0, ← hres]; exact (hu_sol μ hμ).1
+      rw [heqp_res_all ρ₀ _ μ hρ₀0, ← hres]; exact ((isUniquePrimalSol_iff P).mp hu_sol μ hμ).1
     have hadj_hdm : adjointResidual P (matToCLM Phi (lamHatStar μ))
         (matToCLM Phi (yHatStar μ)) μ θ τ = 0 := by
       rw [adjointResidual_def, hΦ, ContinuousLinearMap.id_apply,
@@ -768,7 +769,7 @@ theorem counterexample_the_qoi_grad_errbnd_unbounded_dmu :
           (by simpa using hasDerivAt_const_mul_fn 2 (hasDerivAt_id _))]
       ext i; fin_cases i; simp [lamHatStar, oneVec]
     have hadj_eqp : ‖eqpAdjointResidual P Phi (lamHatStar μ) (yHatStar μ) μ ρ₀ θ τ‖ = 1 := by
-      rw [eqpAdjointResidual_eq,
+      rw [eqpAdjointResidual_def,
         show (fun w ↦ eqpResidual P Phi w μ ρ₀) =
           fun w ↦ ContinuousLinearMap.id ℝ E(1) w + b μ from
           funext fun w ↦ heqp_res_all ρ₀ w μ hρ₀0, fderiv_clm_add_const,
@@ -778,7 +779,7 @@ theorem counterexample_the_qoi_grad_errbnd_unbounded_dmu :
       simp [lamHatStar, oneVec]; norm_num
     have hgrad_rec : romGradReconstruct P Phi (lamHatStar μ) (yHatStar μ) μ θ τ -
         eqpGradReconstruct P Phi (lamHatStar μ) (yHatStar μ) μ ρ₀ θ τ = 0 := by
-      rw [romGradReconstruct_eq, eqpGradReconstruct_eq,
+      rw [romGradReconstruct_def, eqpGradReconstruct_def,
         show (fun ν ↦ romAugLag P Phi (yHatStar μ) ν θ τ) =
           fun _ ↦ 2 * ⟪oneVec, yHatStar μ⟫_ℝ from
           funext fun ν ↦ by rw [romAugLag_eq, hΦ, hal]; simp,
@@ -821,9 +822,10 @@ theorem counterexample_the_qoi_grad_errbnd_unbounded_dmu :
 
 /-- **Erratum 3 counterexample (`hyperreduction.tex:527, 548`)**: disproves the unit coefficient
 `1` on `δ.δlga` in Corollaries 1.2 and 1.3 when `P.Nμ = 2` (showing `Real.sqrt P.Nμ` is sharp).
-With `Nu = Nc = n = 1`, `Nμ = Ne = 2`, `r₀ = u`, `r₁ = 0`, `j₀ = j₁ = μ₀ + μ₁`, `c = 0`,
+With `Nu = Nc = n = 1`, `Nμ = Ne = 2`, `r₀ = r₁ = u`, `j₀ = j₁ = μ₀ + μ₁`, `c = 0`,
 `ρ₀ = (1, 0)`, and `δ = (0, 0, 0, 1, 0, 0, 0, 0, 0)`, all hypotheses of Corollaries 1.2 and 1.3
-(including LP optimality `IsEqpOptimalWeights`) hold, yet the gradient error is `√2 > 1`. -/
+(including LP optimality `IsEqpOptimalWeights` and full constraint-intersection containment in
+`Rcal`) hold, yet the gradient error is `√2 > 1`. -/
 theorem counterexample_cor_qoi_grad_errbnd_unit_lga :
     ∃ (P : ParametricHDM) (n : ℕ) (Phi : Matrix (Fin P.Nu) (Fin n) ℝ)
       (Rcal : Set E(P.Ne)) (Ucal : Set E(P.Nu)) (Ycal : Set E(n))
@@ -837,6 +839,12 @@ theorem counterexample_cor_qoi_grad_errbnd_unit_lga :
       IsOpen Ycal ∧ Convex ℝ Ycal ∧ Bornology.IsBounded Ycal ∧
       IsOpen P.Dcal ∧ Function.Injective (matToCLM Phi) ∧
       allOnesWeights P.Ne ∈ Rcal ∧ ρ₀ ∈ Rcal ∧
+      (eqpPrimalResSet P Phi Xi yHatStar δ.δrp ∩
+        eqpLagAdjResSet P Phi Xi yHatStar lamHatStar θ δ.δlra ∩
+        eqpLagGradSet P Phi Xi yHatStar lamHatStar θ δ.δlga ∩
+        eqpConstraintSet P Phi Xi yHatStar τ δ.δc ∩
+        eqpDcdmuSet P Phi Xi yHatStar τ δ.δdcμ ∩
+        eqpDcdySet P Phi Xi yHatStar τ δ.δdcy ⊆ Rcal) ∧
       HdmRegularity P Ucal θ τ uStar ∧ HdmParamDerivBounded P Ucal ∧
       EqpRegularity P Phi Rcal Ycal θ τ yTildeStar ∧
       (∀ ρ ∈ Rcal, EqpParamDerivBounded P Phi Ycal ρ) ∧
@@ -866,13 +874,13 @@ theorem counterexample_cor_qoi_grad_errbnd_unit_lga :
     Nu := 1, Nμ := 2, Nc := 1, Ne := 2, Nue := fun _ ↦ 1, Nue' := fun _ ↦ 1,
     Dcal := Metric.ball (0 : E(2)) 2, μl := fun _ ↦ -1 / 2, μu := fun _ ↦ 1 / 2,
     Pe := fun _ ↦ 1, Pe' := fun _ ↦ 1,
-    re := fun e u _ _ ↦ if e = 0 then u else 0,
+    re := fun _ u _ _ ↦ u,
     je := fun _ _ μ ↦ μ 0 + μ 1, ce := fun _ _ _ ↦ 0 }
   let Phi : Matrix (Fin P.Nu) (Fin 1) ℝ := 1
   let Ucal : Set E(P.Nu) := Metric.ball (0 : E(1)) 2
   let Ycal : Set E(1) := Metric.ball (0 : E(1)) 2
   let ρ₀ : E(P.Ne) := WithLp.toLp 2 ![1, 0]
-  let Rcal : Set E(P.Ne) := {allOnesWeights 2, ρ₀}
+  let Rcal : Set E(P.Ne) := {ρ : E(P.Ne) | 1 ≤ ρ 0 + ρ 1 ∧ ρ 0 + ρ 1 ≤ 3}
   let θ : E(P.Nc) := 0; let τ : ℝ := 1; let domainVol : ℝ := 1; let Xi : Set E(P.Nμ) := {0}
   let elemVol : Fin P.Ne → ℝ := fun e ↦ if e = 0 then 1 else 0
   let uStar : E(P.Nμ) → E(P.Nu) := fun _ ↦ 0; let yHatStar : E(P.Nμ) → E(1) := fun _ ↦ 0
@@ -882,8 +890,8 @@ theorem counterexample_cor_qoi_grad_errbnd_unit_lga :
   have hg₁ : coordCLM 0 + coordCLM 1 = innerSL ℝ g₁ := by
     ext v; simp [coordCLM_apply, inner_fin2, g₁]
   have hΦ : matToCLM Phi = ContinuousLinearMap.id ℝ E(1) := matToCLM_one 1
-  have hres : ∀ u μ, residual P u μ = ContinuousLinearMap.id ℝ E(1) u + 0 := fun u μ ↦ by
-    rw [residual_def, Fin.sum_univ_two]; simp [P, elemState_def, matToCLM_one]
+  have hres : ∀ u μ, residual P u μ = (2 : ℝ) • ContinuousLinearMap.id ℝ E(1) u + 0 := fun u μ ↦ by
+    rw [residual_def, Fin.sum_univ_two]; simp [P, elemState_def, matToCLM_one, two_smul]
   have hside : ∀ u μ, sideConstraint P u μ = (0 : E(P.Nu) →L[ℝ] E(P.Nc)) u := fun u μ ↦ by
     rw [sideConstraint_def, Fin.sum_univ_two]; simp [P]
   have hrom_side : ∀ y μ, romSideConstraint P Phi y μ = 0 := fun y μ ↦ by
@@ -894,11 +902,11 @@ theorem counterexample_cor_qoi_grad_errbnd_unit_lga :
     rw [qoi_def, Fin.sum_univ_two]; simp [P]; ring
   have hal : ∀ u μ, augLag P u μ θ τ = 0 * ⟪(0 : E(1)), u⟫_ℝ + 0 * ‖u‖ ^ 2 + 2 * (μ 0 + μ 1) :=
     fun u μ ↦ by rw [augLag_def, augLagLagrangian_def, hqoi, hside]; simp
-  have heqp_res : ∀ ρ ∈ Rcal, ∀ y μ,
-      eqpResidual P Phi y μ ρ = ContinuousLinearMap.id ℝ E(1) y + 0 := fun ρ hρ y μ ↦ by
-    have hρ0 : ρ 0 = 1 := by rcases hρ with rfl | rfl <;> rfl
-    rw [eqpResidual_eq, Fin.sum_univ_two]
-    simp [P, Phi, romElemBasis_eq, matToCLM_one, hρ0]
+  have heqp_res : ∀ ρ y μ,
+      eqpResidual P Phi y μ ρ = ((ρ 0 + ρ 1) • ContinuousLinearMap.id ℝ E(1)) y + 0 :=
+    fun ρ y μ ↦ by
+      rw [eqpResidual_eq, Fin.sum_univ_two]
+      simp [P, Phi, romElemBasis_eq, matToCLM_one, add_smul]
   have heqp_side : ∀ ρ y μ,
       eqpSideConstraint P Phi y μ ρ = (0 : E(1) →L[ℝ] E(P.Nc)) y := fun ρ y μ ↦ by
     rw [eqpSideConstraint_eq, Fin.sum_univ_two]; simp [P]
@@ -912,11 +920,43 @@ theorem counterexample_cor_qoi_grad_errbnd_unit_lga :
   have hu_sol : IsUniquePrimalSol P uStar := by
     rw [isUniquePrimalSol_iff]
     refine fun μ _ ↦ ⟨by rw [hres]; simp [uStar], fun u hu ↦ ?_⟩
-    rw [hres] at hu; simpa [uStar] using hu
-  have hrom_res_eq : ∀ y μ, romResidual P Phi y μ = y := fun y μ ↦ by
+    rw [hres, add_zero, smul_eq_zero] at hu
+    exact hu.resolve_left two_ne_zero
+  have hrom_res_eq : ∀ y μ, romResidual P Phi y μ = (2 : ℝ) • y := fun y μ ↦ by
     rw [romResidual_def, hΦ, ContinuousLinearMap.id_apply, Matrix.transpose_one,
       matToCLM_one, ContinuousLinearMap.id_apply, hres]
     simp
+  have hlga_eq : ∀ ρ : E(P.Ne),
+      (InnerProductSpace.toDual ℝ E(2)).symm
+        (romGradReconstructLagrangian P Phi (lamHatStar 0) (yHatStar 0) 0 θ -
+          eqpGradReconstructLagrangian P Phi (lamHatStar 0) (yHatStar 0) 0 ρ θ) =
+      (2 - (ρ 0 + ρ 1)) • g₁ := fun ρ ↦ by
+    rw [romGradReconstructLagrangian_eq, eqpGradReconstructLagrangian_eq]
+    simp_rw [show (fun ν ↦ romQoi P Phi (yHatStar 0) ν) =
+          ⇑((2 : ℝ) • (coordCLM 0 + coordCLM 1) : E(2) →L[ℝ] ℝ) from
+        funext fun ν ↦ by rw [romQoi_def, hqoi]; simp [coordCLM_apply]; ring,
+      show (fun ν ↦ eqpQoi P Phi (yHatStar 0) ν ρ) =
+          ⇑((ρ 0 + ρ 1) • (coordCLM 0 + coordCLM 1) : E(2) →L[ℝ] ℝ) from
+        funext fun ν ↦ by rw [heqp_qoi]; simp [coordCLM_apply]; ring,
+      hrom_side, heqp_side0,
+      show (fun ν ↦ romResidual P Phi (yHatStar 0) ν) = fun _ ↦ 0 from funext fun ν ↦ by
+        rw [hrom_res_eq]; simp [yHatStar],
+      show (fun ν ↦ eqpResidual P Phi (yHatStar 0) ν ρ) = fun _ ↦ 0 from funext fun ν ↦ by
+        rw [heqp_res]; simp [yHatStar],
+      ContinuousLinearMap.fderiv, fderiv_const_zero, ContinuousLinearMap.comp_zero, sub_zero]
+    rw [← sub_smul, hg₁,
+      show innerSL ℝ g₁ = InnerProductSpace.toDual ℝ E(2) g₁ from rfl,
+      map_smul, LinearIsometryEquiv.symm_apply_apply]
+  have hmem_Rcal_of_lga : ∀ {ρ : E(P.Ne)},
+      ρ ∈ eqpLagGradSet P Phi Xi yHatStar lamHatStar θ δ.δlga → ρ ∈ Rcal := by
+    intro ρ hρ
+    have h1 := (mem_eqpLagGradSet_iff P Phi Xi yHatStar).mp hρ 0 (mem_singleton 0)
+    rw [hlga_eq ρ, linfVecNorm_le_iff zero_le_one] at h1
+    have h10 := h1 0
+    simp only [PiLp.smul_apply, smul_eq_mul, g₁, Matrix.cons_val_zero, mul_one,
+      Real.norm_eq_abs] at h10
+    have habs := abs_le.mp h10
+    exact ⟨by linarith, by linarith⟩
   have hmem0 : (0 : E(1)) ∈ Metric.ball (0 : E(1)) 2 := by simp
   have hfeas : ρ₀ ∈ eqpFeasibleWeights P Phi Xi yHatStar lamHatStar (fun _ ↦ 0)
       θ τ domainVol elemVol δ := by
@@ -928,7 +968,7 @@ theorem counterexample_cor_qoi_grad_errbnd_unit_lga :
       have h0 : ρ₀ 0 = 1 := rfl; have h1 : ρ₀ 1 = 0 := rfl
       simp [elemVol, domainVol, h0, h1, δ]
     · rw [mem_eqpPrimalResSet_iff]; intro μ hμ; rw [mem_singleton_iff.mp hμ]
-      rw [hrom_res_eq, heqp_res ρ₀ (Or.inr rfl)]; simp [yHatStar, δ]
+      rw [hrom_res_eq, heqp_res]; simp [yHatStar, δ]
     · rw [mem_eqpLagAdjResSet_iff]; intro μ hμ; rw [mem_singleton_iff.mp hμ]
       rw [romAdjointLagrangian_eq, eqpAdjointLagrangian_eq]
       simp_rw [show (fun w ↦ romQoi P Phi w 0) = fun _ ↦ 0 from funext fun w ↦ by
@@ -937,25 +977,11 @@ theorem counterexample_cor_qoi_grad_errbnd_unit_lga :
           rw [heqp_qoi]; simp, hrom_side, heqp_side0]
       simp [lamHatStar, δ]
     · rw [mem_eqpLagGradSet_iff]; intro μ hμ; rw [mem_singleton_iff.mp hμ]
-      rw [romGradReconstructLagrangian_eq, eqpGradReconstructLagrangian_eq]
-      simp_rw [show (fun ν ↦ romQoi P Phi (yHatStar 0) ν) =
-            ⇑((2 : ℝ) • (coordCLM 0 + coordCLM 1) : E(2) →L[ℝ] ℝ) from
-          funext fun ν ↦ by rw [romQoi_def, hqoi]; simp [coordCLM_apply]; ring,
-        show (fun ν ↦ eqpQoi P Phi (yHatStar 0) ν ρ₀) =
-            ⇑((1 : ℝ) • (coordCLM 0 + coordCLM 1) : E(2) →L[ℝ] ℝ) from
-          funext fun ν ↦ by
-            rw [heqp_qoi]; have h0 : ρ₀ 0 = 1 := rfl; have h1 : ρ₀ 1 = 0 := rfl
-            simp [h0, h1, coordCLM_apply],
-        hrom_side, heqp_side0,
-        show (fun ν ↦ romResidual P Phi (yHatStar 0) ν) = fun _ ↦ 0 from funext fun ν ↦ by
-          rw [hrom_res_eq],
-        show (fun ν ↦ eqpResidual P Phi (yHatStar 0) ν ρ₀) = fun _ ↦ 0 from funext fun ν ↦ by
-          rw [heqp_res ρ₀ (Or.inr rfl)]; simp [yHatStar],
-        ContinuousLinearMap.fderiv, fderiv_const_zero, ContinuousLinearMap.comp_zero, sub_zero]
-      rw [two_smul, one_smul, add_sub_cancel_right, hg₁,
-        show innerSL ℝ g₁ = InnerProductSpace.toDual ℝ E(2) g₁ from rfl,
-        LinearIsometryEquiv.symm_apply_apply]
-      rw [linfVecNorm_le_iff zero_le_one]; intro i; fin_cases i <;> norm_num [g₁]
+      rw [hlga_eq ρ₀]
+      have h0 : ρ₀ 0 = 1 := rfl; have h1 : ρ₀ 1 = 0 := rfl
+      rw [h0, h1, show (2 : ℝ) - (1 + 0) = 1 by norm_num, one_smul,
+        linfVecNorm_le_iff zero_le_one]
+      intro i; fin_cases i <;> norm_num [g₁]
     · rw [mem_eqpConstraintSet_iff]; intro μ hμ; rw [mem_singleton_iff.mp hμ]
       rw [hrom_side, heqp_side0]; simp [δ]
     · rw [mem_eqpDcdmuSet_iff]; intro μ hμ; rw [mem_singleton_iff.mp hμ]
@@ -965,9 +991,9 @@ theorem counterexample_cor_qoi_grad_errbnd_unit_lga :
     · rw [mem_eqpSensResSet_iff]; intro μ hμ; rw [mem_singleton_iff.mp hμ]
       rw [romSensResidual_eq, eqpSensResidual_eq,
         show (fun ν ↦ romResidual P Phi (yHatStar 0) ν) = fun _ ↦ 0 from funext fun ν ↦ by
-          rw [hrom_res_eq],
+          rw [hrom_res_eq]; simp [yHatStar],
         show (fun ν ↦ eqpResidual P Phi (yHatStar 0) ν ρ₀) = fun _ ↦ 0 from funext fun ν ↦ by
-          rw [heqp_res ρ₀ (Or.inr rfl)]; simp [yHatStar], fderiv_const_zero]
+          rw [heqp_res]; simp [yHatStar], fderiv_const_zero]
       simp [δ]
     · rw [mem_eqpLagQoiSet_iff]; intro μ hμ; rw [mem_singleton_iff.mp hμ]
       rw [romAugLagLagrangian_eq, eqpAugLagLagrangian_eq, augLagLagrangian_def,
@@ -975,7 +1001,7 @@ theorem counterexample_cor_qoi_grad_errbnd_unit_lga :
       simp [δ]
   have hopt : IsEqpOptimalWeights P Phi Xi yHatStar lamHatStar (fun _ ↦ 0)
       θ τ domainVol elemVol δ ρ₀ := by
-    rw [isEqpOptimalWeights_eq]; refine ⟨hfeas, fun ρ hρ ↦ ?_⟩
+    rw [isEqpOptimalWeights_iff]; refine ⟨hfeas, fun ρ hρ ↦ ?_⟩
     rw [eqpFeasibleWeights_eq, mem_inter_iff, mem_eqpNonnegSet_iff,
       mem_eqpConstraintIntersection_eq] at hρ
     have hdv := hρ.2.1.1.1.1.1.1.1.1
@@ -987,7 +1013,11 @@ theorem counterexample_cor_qoi_grad_errbnd_unit_lga :
     rw [Fin.sum_univ_two, Fin.sum_univ_two, hρ0_eq]
     have h0 : ρ₀ 0 = 1 := rfl; have h1 : ρ₀ 1 = 0 := rfl
     rw [h0, h1]; linarith [hρ.1 1]
-  have hfeas_sub := hfeas.2
+  have hfeas_sub : ρ₀ ∈ eqpConstraintIntersection P Phi Xi yHatStar lamHatStar (fun _ ↦ 0)
+      θ τ domainVol elemVol δ := by
+    have h := hfeas
+    rw [eqpFeasibleWeights_eq, mem_inter_iff] at h
+    exact h.2
   rw [mem_eqpConstraintIntersection_eq] at hfeas_sub
   rcases hfeas_sub with ⟨⟨⟨⟨⟨⟨⟨⟨_, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, _⟩, h9⟩
   refine ⟨P, 1, Phi, Rcal, Ucal, Ycal, θ, τ, domainVol, elemVol, Xi,
@@ -996,43 +1026,50 @@ theorem counterexample_cor_qoi_grad_errbnd_unit_lga :
     fun μ hμ ↦ by rw [mem_singleton_iff.mp hμ]; simp [P], rfl,
     Metric.isOpen_ball, convex_ball 0 2, Metric.isBounded_ball,
     Metric.isOpen_ball, convex_ball 0 2, Metric.isBounded_ball,
-    Metric.isOpen_ball, by rw [hΦ]; exact Function.injective_id, Or.inl rfl, Or.inr rfl,
-    ⟨hdmCore_of_clm_quad (ContinuousLinearMap.id ℝ E(1)) (fun _ ↦ 0) 0 θ τ 0 0 0
+    Metric.isOpen_ball, by rw [hΦ]; exact Function.injective_id,
+    ⟨by simp [allOnesWeights_apply], by simp [allOnesWeights_apply]; norm_num⟩,
+    ⟨by simp [ρ₀], by simp [ρ₀]⟩,
+    fun ρ hρ ↦ hmem_Rcal_of_lga hρ.1.1.1.2,
+    ⟨hdmCore_of_clm_quad ((2 : ℝ) • ContinuousLinearMap.id ℝ E(1)) (fun _ ↦ 0) 0 θ τ 0 0 0
         (fun μ ↦ 2 * (μ 0 + μ 1)) contDiffOn_const (hcd_lin 2) hres hside hal,
       ⟨1, zero_le_one, fun u₁ _ u₂ _ μ _ ↦ by
-        rw [hdmJacobianAvg_of_linear _ _ hres]
-        simpa only [one_smul, inv_one, abs_one] using D_inv_smul_id 1 1 one_ne_zero⟩,
+        rw [hdmJacobianAvg_of_linear ((2 : ℝ) • ContinuousLinearMap.id ℝ E(1)) (fun _ ↦ 0) hres]
+        have hd := D_inv_smul_id 1 2 two_ne_zero
+        exact ⟨hd.1, hd.2.trans (by norm_num)⟩⟩,
       ⟨hu_sol, (Bornology.isBounded_singleton (x := (0 : E(1)))).subset fun x ⟨μ, _, hμ⟩ ↦ by
         simp [← hμ, uStar]⟩⟩,
-    paramDeriv_const_zero _ _ _ (fun u ↦ ⟨_, hres u⟩),
-    fun ρ hρ ↦ ⟨eqpCore_of_clm_quad Phi ρ (ContinuousLinearMap.id ℝ E(1)) (fun _ ↦ 0) 0 θ τ 0 0 0
-        (fun μ ↦ (ρ 0 + ρ 1) * (μ 0 + μ 1)) contDiffOn_const (hcd_lin (ρ 0 + ρ 1))
-        (heqp_res ρ hρ) (heqp_side ρ) (heqp_al ρ),
-      ⟨1, zero_le_one, fun y₁ _ y₂ _ μ _ ↦ by
-        rw [eqpJacobianAvg_of_linear _ _ _ _ (heqp_res ρ hρ)]
-        simpa only [one_smul, inv_one, abs_one] using D_inv_smul_id 1 1 one_ne_zero⟩,
+    (hdmParamDerivBounded_iff P Ucal).mpr (paramDeriv_const_zero _ _ _ (fun u ↦ ⟨_, hres u⟩)),
+    (eqpRegularity_iff P Phi Rcal Ycal θ τ yTildeStar).mpr fun ρ hρ ↦
+      have hρ_pos : ρ 0 + ρ 1 ≠ 0 := by linarith [hρ.1]
+      ⟨eqpCore_of_clm_quad Phi ρ ((ρ 0 + ρ 1) • ContinuousLinearMap.id ℝ E(1))
+        (fun _ ↦ 0) 0 θ τ 0 0 0 (fun μ ↦ (ρ 0 + ρ 1) * (μ 0 + μ 1))
+        contDiffOn_const (hcd_lin (ρ 0 + ρ 1)) (heqp_res ρ) (heqp_side ρ) (heqp_al ρ),
+      ⟨|(ρ 0 + ρ 1)⁻¹|, by positivity, fun y₁ _ y₂ _ μ _ ↦ by
+        rw [eqpJacobianAvg_of_linear _ _ _ (fun _ ↦ 0) (heqp_res ρ)]
+        exact D_inv_smul_id 1 (ρ 0 + ρ 1) hρ_pos⟩,
       ⟨by rw [isUniqueEqpPrimalSol_eq]; refine fun μ _ ↦ ⟨?_, fun y hy ↦ ?_⟩
-          · rw [heqp_res ρ hρ]; simp [yTildeStar]
-          · rw [heqp_res ρ hρ] at hy; simpa [yTildeStar] using hy,
+          · rw [heqp_res ρ]; simp [yTildeStar]
+          · rw [heqp_res ρ, add_zero, smul_apply, ContinuousLinearMap.id_apply, smul_eq_zero] at hy
+            exact hy.resolve_left hρ_pos,
         (Bornology.isBounded_singleton (x := (0 : E(1)))).subset fun x ⟨μ, _, hμ⟩ ↦ by
           simp [← hμ, yTildeStar]⟩⟩,
-    fun ρ hρ ↦ paramDeriv_const_zero _ _ _ (fun y ↦ ⟨_, heqp_res ρ hρ y⟩),
+    fun ρ _ ↦ (eqpParamDerivBounded_iff P Phi Ycal ρ).mpr
+      (paramDeriv_const_zero _ _ _ (fun y ↦ ⟨_, heqp_res ρ y⟩)),
     by
-      rw [isUniqueRomPrimalSol_iff]; intro μ hμ; simp_rw [hrom_res_eq]
-      have hsol := hu_sol μ hμ
-      simp only [hres, ContinuousLinearMap.id_apply, add_zero] at hsol
-      dsimp [uStar, yHatStar] at hsol ⊢; exact hsol,
+      rw [isUniqueRomPrimalSol_iff]; intro μ _; simp_rw [hrom_res_eq]
+      exact ⟨by simp [yHatStar], fun y hy ↦ (smul_eq_zero.mp hy).resolve_left two_ne_zero⟩,
     fun μ hμ ↦ by
-      rw [mem_singleton_iff.mp hμ, romAdjointResidual_eq,
+      rw [mem_singleton_iff.mp hμ, romAdjointResidual_def,
         show (fun w ↦ romAugLag P Phi w 0 θ τ) = fun _ ↦ 0 from funext fun w ↦ by
           rw [romAugLag_eq, hal]; simp]
       simp [lamHatStar],
     differentiableOn_const _, fun ρ _ ↦ differentiableOn_const _,
-    fun μ _ ↦ ⟨hmem0, by rw [hΦ]; exact hmem0, hmem0, fun ρ _ ↦ hmem0⟩, ⟨0, by simp [uStar]⟩, ?_,
-    by repeat' refine ⟨by norm_num [δ], ?_⟩; norm_num [δ],
+    fun μ _ ↦ ⟨hmem0, by rw [hΦ]; exact hmem0, hmem0, fun ρ _ ↦ hmem0⟩,
+    (mem_romBasisRange_iff Phi (uStar 0)).mpr ⟨0, by simp [uStar]⟩, ?_,
+    (EqpTolerances.nonneg_iff δ).mpr (by repeat' refine ⟨by norm_num [δ], ?_⟩; norm_num [δ]),
     hopt, ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h9⟩, ?_⟩
-  · refine ⟨0, ?_⟩
-    rw [adjointSolOfInvertible_eq,
+  · refine (mem_romBasisRange_iff Phi _).mpr ⟨0, ?_⟩
+    rw [adjointSolOfInvertible_def,
       show (fun v ↦ augLag P v 0 θ τ) = fun _ ↦ 0 from funext fun v ↦ by rw [hal]; simp,
       (hasGradientAt_const (uStar 0) (0 : ℝ)).gradient, map_zero, map_zero]
   · rintro ⟨c₃', _, c₄', _, c₅', _, c₆', _, c₇', hbound⟩
@@ -1069,7 +1106,10 @@ theorem counterexample_appendixB_remark_AR10 :
       HdmRegularity P Ucal θ τ uStar ∧
       EqpCoreRegularityAt P Phi (allOnesWeights P.Ne) Ycal θ τ ∧
       (∀ μ ∈ P.Dcal, uStar μ ∈ Ucal) ∧
-      ¬ (eqpJacobianAvg P Phi 0 0 0 (allOnesWeights P.Ne)).IsInvertible := by
+      (0 : E(n)) ∈ Ycal ∧ (0 : E(P.Nμ)) ∈ P.Dcal ∧
+      ¬ (eqpJacobianAvg P Phi 0 0 0 (allOnesWeights P.Ne)).IsInvertible ∧
+      ¬ (∀ y₁ ∈ Ycal, ∀ y₂ ∈ Ycal, ∀ μ ∈ P.Dcal,
+        (eqpJacobianAvg P Phi y₁ y₂ μ (allOnesWeights P.Ne)).IsInvertible) := by
   let J : E(2) →L[ℝ] E(2) := LinearMap.toContinuousLinearMap {
     toFun := fun u ↦ WithLp.toLp 2 ![u 1, -u 0],
     map_add' := fun u v ↦ by ext i; fin_cases i <;> simp [add_comm],
@@ -1131,358 +1171,89 @@ theorem counterexample_appendixB_remark_AR10 :
     Metric.isOpen_ball, hPhi_inj, hsub, hAH,
     eqp_regularity_one_to_nine_of_hdm P Phi Metric.isOpen_ball Metric.isOpen_ball hsub
       hAH.toHdmCoreRegularity,
-    fun μ _ ↦ by simp [Ucal, uStar], ?_⟩
-  rw [eqpJacobianAvg_of_linear _ _ _ _ heqp_zero]
-  exact isInvertible_not_zero 1 Nat.one_pos
+    fun μ _ ↦ by simp [Ucal, uStar], by simp [Ycal], by simp [P], ?_, ?_⟩
+  · rw [eqpJacobianAvg_of_linear _ _ _ _ heqp_zero]
+    exact isInvertible_not_zero 1 Nat.one_pos
+  · intro hinv
+    have h0 := hinv 0 (by simp [Ycal]) 0 (by simp [Ycal]) 0 (by simp [P])
+    rw [eqpJacobianAvg_of_linear _ _ _ _ heqp_zero] at h0
+    exact isInvertible_not_zero 1 Nat.one_pos h0
 
 /-! ### Counterexample 5: Pointwise `(AR)` breaks `thm:globconv` -/
 
-/-- **Erratum 5 counterexample (`trammo.tex:334-355`)**: shows `thm:globconv` fails when `(AR)`
+/-- **Erratum 5 counterexample (`trammo.tex:334-356`)**: shows `thm:globconv` fails when `(AR)`
 (`EqpRegularity`, `EqpParamDerivBounded`) holds only pointwise across `ρ ∈ Rcal` without
-uniform-in-`k` EQP bounds. At `μ_k = 0`, `Δ_k = 1`, `ρ_k = (1/(k+1), 1/(k+1)^2, 1)`, the EQP
-models satisfy all pointwise `(AH)`/`(AR)` hypotheses, `InexactTRBaseAssumptions`, and the
-`eqn:eqp_tol_cond` tolerance condition at `Ξ_k = {0}`, and `liminf ‖χ_m(μ_k)‖ = 0`, yet
-`(AT4)` fails and `liminf ‖χ(μ_k)‖ = 1 / 2 ≠ 0`. -/
+uniform-in-`k` EQP bounds. On `ce5P` (`Nu = 2, Nμ = 1, Nc = 1, Ne = 2`), Algorithm 3
+(`IsHyperreducedTRSeq`) with Gram–Schmidt reduced bases `reducedBasis`, quadratic models
+`hyperreducedQuadModel`, tolerances `EqpTolCond`, and nonnegative LP-optimal EQP weights
+`IsEqpOptimalWeights` satisfies all standing `(AH)`/`(AR)`/regularity/differentiability hypotheses
+pointwise in `ρ ∈ Rcal` while `M_{D̃, k}` grows as `4^{k+1}/2304` faster than
+`Δ_k^{-1} = 2^{k+2}`; every generalized Cauchy step is accepted (`μ_k = 2^{-(k+1)}`,
+`Δ_k = 2^{-(k+2)}`), `(AT4)` fails, and `liminf ‖χ_F(μ_k)‖ = 1 / 2 ≠ 0`. -/
 theorem counterexample_thm_globconv_pointwise_AR :
-    ∃ (P : ParametricHDM) (n : ℕ) (Phi : Matrix (Fin P.Nu) (Fin n) ℝ)
-      (Ucal : Set E(P.Nu)) (Ycal : Set E(n)) (Rcal : Set E(P.Ne))
-      (θ : E(P.Nc)) (τ domainVol : ℝ) (elemVol : Fin P.Ne → ℝ)
-      (uStar : E(P.Nμ) → E(P.Nu)) (yHatStar lamHatStar : E(P.Nμ) → E(n))
-      (yTildeStar : E(P.Ne) → E(P.Nμ) → E(n)) (ρSeq : ℕ → E(P.Ne))
-      (μSeq : ℕ → E(P.Nμ)) (ΔSeq : ℕ → ℝ) (δSeq : ℕ → EqpTolerances),
-      0 < P.Nu ∧ 0 < P.Nμ ∧ 0 < P.Nc ∧ 0 < P.Ne ∧ 0 < n ∧ 0 < τ ∧
-      (∀ i, P.μl i ≤ P.μu i) ∧ Optimization.euclideanBox P.μl P.μu ⊆ P.Dcal ∧
+    ∃ (P : ParametricHDM) (uStar : E(P.Nμ) → E(P.Nu)) (θ : E(P.Nc)) (τ : ℝ)
+      (γ₁ γ₂ Δmax η₁ η₂ κhat κ₁ κ₂ κ₃ κ₄ κ₅ κ₆ domainVol : ℝ)
+      (elemVol : Fin P.Ne → ℝ) (Rcal : Set E(P.Ne)) (Xi : ℕ → Set E(P.Nμ))
+      (μSeq checkμSeq : ℕ → E(P.Nμ)) (ΔSeq ϱSeq : ℕ → ℝ) (p q : ℕ → ℕ)
+      (hp : ∀ k, p k ≤ k) (hq : ∀ k, q k ≤ k)
+      (yHatStar lamHatStar : ∀ k, E(P.Nμ) →
+        E(reducedBasisDim P uStar μSeq θ τ k (hp k) (hq k)))
+      (dyHatStar : ∀ k, E(P.Nμ) →
+        (E(P.Nμ) →L[ℝ] E(reducedBasisDim P uStar μSeq θ τ k (hp k) (hq k))))
+      (yTildeStar : ∀ k, E(P.Ne) → E(P.Nμ) →
+        E(reducedBasisDim P uStar μSeq θ τ k (hp k) (hq k)))
+      (δSeq : ℕ → EqpTolerances) (ρSeq : ℕ → E(P.Ne))
+      (Ucal : Set E(P.Nu))
+      (Ycal : ∀ k, Set E(reducedBasisDim P uStar μSeq θ τ k (hp k) (hq k))),
+      0 < P.Nu ∧ 0 < P.Nμ ∧ 0 < P.Nc ∧ 0 < P.Ne ∧
       IsOpen Ucal ∧ Convex ℝ Ucal ∧ Bornology.IsBounded Ucal ∧
-      IsOpen Ycal ∧ Convex ℝ Ycal ∧ Bornology.IsBounded Ycal ∧
-      IsOpen P.Dcal ∧ Function.Injective (matToCLM Phi) ∧
+      (∀ k, IsOpen (Ycal k) ∧ Convex ℝ (Ycal k) ∧ Bornology.IsBounded (Ycal k)) ∧
+      IsHyperreducedTRSeq P uStar θ τ γ₁ γ₂ Δmax η₁ η₂ κhat κ₁ κ₂ κ₃ κ₄ κ₅ κ₆
+        domainVol elemVol Rcal Xi μSeq checkμSeq ΔSeq ϱSeq p q hp hq yHatStar lamHatStar
+        dyHatStar yTildeStar δSeq ρSeq ∧
+      ContDiffOn ℝ 2 (fun ν ↦ reducedAugLag P uStar ν θ τ) P.Dcal ∧
+      BddBelow ((fun ν ↦ reducedAugLag P uStar ν θ τ) ''
+        Optimization.euclideanBox P.μl P.μu) ∧
+      (∃ ζ₁ > 0, ∃ ζ₂ > 1,
+        (∀ x ∈ P.Dcal, ‖Optimization.gradHessian (fun ν ↦ reducedAugLag P uStar ν θ τ) x‖ ≤ ζ₁) ∧
+        (∀ k, ‖Optimization.gradHessian (fun ν ↦ eqpReducedAugLag P
+          (reducedBasis P uStar μSeq θ τ k (hp k) (hq k))
+          (yTildeStar k (ρSeq k)) ν (ρSeq k) θ τ) (μSeq k)‖ ≤ ζ₂ - 1)) ∧
       HdmRegularity P Ucal θ τ uStar ∧ HdmParamDerivBounded P Ucal ∧
-      EqpRegularity P Phi Rcal Ycal θ τ yTildeStar ∧
-      (∀ ρ ∈ Rcal, EqpParamDerivBounded P Phi Ycal ρ) ∧ allOnesWeights P.Ne ∈ Rcal ∧
-      IsUniqueRomPrimalSol P Phi yHatStar ∧
-      DifferentiableOn ℝ uStar P.Dcal ∧
-      (∀ ρ ∈ Rcal, DifferentiableOn ℝ (yTildeStar ρ) P.Dcal) ∧
-      (∀ μ ∈ P.Dcal, uStar μ ∈ Ucal ∧ matToCLM Phi (yHatStar μ) ∈ Ucal ∧
-        yHatStar μ ∈ Ycal ∧ ∀ ρ ∈ Rcal, yTildeStar ρ μ ∈ Ycal) ∧
-      let F := fun ν ↦ reducedAugLag P uStar ν θ τ
-      let m := fun k ν ↦ eqpReducedAugLag P Phi (yTildeStar (ρSeq k)) ν (ρSeq k) θ τ
-      InexactTRBaseAssumptions F m (Optimization.euclideanBox P.μl P.μu) P.Dcal μSeq ΔSeq ∧
-      (∀ k, (δSeq k).Nonneg ∧ ρSeq k ∈ Rcal ∧
-        ρSeq k ∈ eqpConstraintIntersection P Phi {μSeq k} yHatStar lamHatStar (fun _ ↦ 0)
-          θ τ domainVol elemVol (δSeq k) ∧
-        (δSeq k).δrp ≤ (6 / (6 * 1)) * min ‖critMeasure (m k) P.μl P.μu (μSeq k)‖ (ΔSeq k) ∧
-        (δSeq k).δlra = 0 ∧ (δSeq k).δlga = 0 ∧ (δSeq k).δc = 0 ∧
-        (δSeq k).δdcy = 0 ∧ (δSeq k).δdcμ = 0) ∧
-      (¬ ∃ ξ > 0, ∀ k, ‖gradient (m k) (μSeq k) - gradient F (μSeq k)‖ ≤
-        ξ * min ‖critMeasure (m k) P.μl P.μu (μSeq k)‖ (ΔSeq k)) ∧
-      Filter.liminf (fun k ↦ ‖critMeasure (m k) P.μl P.μu (μSeq k)‖) Filter.atTop = 0 ∧
-      Filter.liminf (fun k ↦ ‖critMeasure F P.μl P.μu (μSeq k)‖) Filter.atTop ≠ 0 := by
-  let oneVec : E(1) := WithLp.toLp 2 (fun _ ↦ 1)
-  let P : ParametricHDM := {
-    Nu := 1, Nμ := 1, Nc := 1, Ne := 3, Nue := fun _ ↦ 1, Nue' := fun _ ↦ 1,
-    Dcal := Metric.ball (0 : E(1)) 2, μl := fun _ ↦ -1 / 2, μu := fun _ ↦ 1 / 2,
-    Pe := fun _ ↦ 1, Pe' := fun _ ↦ 1,
-    re := fun e u _ _ ↦ if e = 0 then u else if e = 1 then -oneVec else 0,
-    je := fun e u μ ↦ if e = 2 then u 0 * μ 0 else 0, ce := fun _ _ _ ↦ 0 }
-  let Phi : Matrix (Fin P.Nu) (Fin 1) ℝ := 1
-  let Ucal : Set E(P.Nu) := Metric.ball (0 : E(1)) 2
-  let Ycal : Set E(1) := Metric.ball (0 : E(1)) 2
-  let θ : E(P.Nc) := 0; let τ : ℝ := 1; let domainVol : ℝ := 1
-  let elemVol : Fin P.Ne → ℝ := fun e ↦ if e = 2 then 1 else 0
-  let ρSeq : ℕ → E(P.Ne) := fun k ↦ WithLp.toLp 2 ![1 / (k + 1 : ℝ), 1 / ((k + 1 : ℝ) ^ 2), 1]
-  let Rcal : Set E(P.Ne) := {allOnesWeights 3} ∪ Set.range ρSeq
-  let uStar : E(P.Nμ) → E(P.Nu) := fun _ ↦ oneVec; let yHatStar : E(P.Nμ) → E(1) := uStar
-  let lamHatStar : E(P.Nμ) → E(1) := fun μ ↦ μ; let μSeq : ℕ → E(P.Nμ) := fun _ ↦ 0
-  let yTildeStar : E(P.Ne) → E(P.Nμ) → E(1) := fun ρ _ ↦ (ρ 1 / ρ 0) • oneVec
-  let ΔSeq : ℕ → ℝ := fun _ ↦ 1
-  let δSeq : ℕ → EqpTolerances := fun k ↦ ⟨0, (k : ℝ) / ((k + 1 : ℝ) ^ 2), 0, 0, 0, 0, 0, 0, 0⟩
-  have hΦ : matToCLM Phi = ContinuousLinearMap.id ℝ E(1) := matToCLM_one 1
-  have hres : ∀ u μ, residual P u μ = ContinuousLinearMap.id ℝ E(1) u + (-oneVec) := fun u μ ↦ by
-    rw [residual_def, Fin.sum_univ_three]; simp [P, elemState_def, matToCLM_one]
-  have hside : ∀ u μ, sideConstraint P u μ = (0 : E(P.Nu) →L[ℝ] E(P.Nc)) u := fun u μ ↦ by
-    rw [sideConstraint_def, Fin.sum_univ_three]; simp [P]
-  have hrom_side : ∀ y μ, romSideConstraint P Phi y μ = 0 := fun y μ ↦ by
-    rw [romSideConstraint_def, hside]; simp
-  have heqp_side0 : ∀ y μ ρ, eqpSideConstraint P Phi y μ ρ = 0 := fun y μ ρ ↦ by
-    rw [eqpSideConstraint_eq, Fin.sum_univ_three]; simp [P]
-  have hal : ∀ u μ, augLag P u μ θ τ = u 0 * μ 0 := fun u μ ↦ by
-    rw [augLag_def, augLagLagrangian_def, qoi_def, hside, Fin.sum_univ_three]
-    simp [P, elemState_def, matToCLM_one]
-  have hρ_prop : ∀ ρ ∈ Rcal, ρ 0 ≠ 0 ∧ 0 < ρ 0 ∧ ρ 2 = 1 ∧ |ρ 1 / ρ 0| ≤ 1 := by
-    intro ρ hρ
-    rcases hρ with rfl | ⟨k, rfl⟩
-    · simp
-    · have hk1 : (0 : ℝ) < k + 1 := by positivity
-      have h0 : ρSeq k 0 = 1 / (k + 1 : ℝ) := rfl; have h2 : ρSeq k 2 = 1 := rfl
-      have h1 : ρSeq k 1 = 1 / ((k + 1 : ℝ) ^ 2) := rfl
-      rw [h0, h1, h2]
-      have hq : (1 / ((k + 1 : ℝ) ^ 2)) / (1 / (k + 1 : ℝ)) = 1 / (k + 1 : ℝ) := by
-        field_simp [hk1.ne']
-      rw [hq, abs_of_pos (one_div_pos.mpr hk1)]
-      exact ⟨(one_div_pos.mpr hk1).ne', one_div_pos.mpr hk1, rfl,
-        div_le_one_of_le₀ (by linarith) hk1.le⟩
-  have heqp_res : ∀ ρ y μ, eqpResidual P Phi y μ ρ =
-      (ρ 0 • ContinuousLinearMap.id ℝ E(1)) y + (-(ρ 1 • oneVec)) := fun ρ y μ ↦ by
-    rw [eqpResidual_eq, Fin.sum_univ_three]; simp [P, Phi, romElemBasis_eq, matToCLM_one]
-  have heqp_side : ∀ ρ y μ,
-      eqpSideConstraint P Phi y μ ρ = (0 : E(1) →L[ℝ] E(P.Nc)) y := fun ρ y μ ↦ by
-    rw [eqpSideConstraint_eq, Fin.sum_univ_three]; simp [P]
-  have heqp_al : ∀ ρ ∈ Rcal, ∀ y μ, eqpAugLag P Phi y μ ρ θ τ = y 0 * μ 0 := fun ρ hρ y μ ↦ by
-    rw [eqpAugLag_eq, eqpAugLagLagrangian_eq, eqpQoi_eq, heqp_side, Fin.sum_univ_three]
-    simp [P, Phi, romElemBasis_eq, matToCLM_one, (hρ_prop ρ hρ).2.2.1]
-  have mul0_core : ∀ (R : E(1) → E(1) → E(1)) (L : E(1) → E(1) → ℝ) (C : E(1) → E(1) → E(1))
-      (a : ℝ) (b : E(1)), (∀ x μ, R x μ = (a • ContinuousLinearMap.id ℝ E(1)) x + b) →
-      (∀ x μ, C x μ = (0 : E(1) →L[ℝ] E(1)) x) → (∀ x μ, L x μ = x 0 * μ 0) →
-      ContDiffOn ℝ 1 (fun p : E(1) × E(1) ↦ L p.1 p.2) (Metric.ball 0 2 ×ˢ Metric.ball 0 2) ∧
-      (∃ K : NNReal, ∀ μ ∈ Metric.ball (0 : E(1)) 2,
-        LipschitzOnWith K (fun x ↦ L x μ) (Metric.ball 0 2)) ∧
-      (∃ K : NNReal, ∀ μ ∈ Metric.ball (0 : E(1)) 2,
-        LipschitzOnWith K (fun x ↦ fderiv ℝ (fun v ↦ L v μ) x) (Metric.ball 0 2)) ∧
-      (∃ K : NNReal, ∀ μ ∈ Metric.ball (0 : E(1)) 2,
-        LipschitzOnWith K (fun x ↦ fderiv ℝ (fun ν ↦ L x ν) μ) (Metric.ball 0 2)) := by
-    intro R L C a b _ _ hL
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [show (fun p : E(1) × E(1) ↦ L p.1 p.2) = fun p ↦ p.1 0 * p.2 0 from
-        funext fun p ↦ hL p.1 p.2]
-      exact (((coordCLM 0).comp (fst ℝ E(1) E(1))).contDiff.contDiffOn).mul
-        (((coordCLM 0).comp (snd ℝ E(1) E(1))).contDiff.contDiffOn)
-    · refine ⟨2, fun μ hμ ↦ lipschitzOnWith_iff_norm_sub_le.mpr fun x _ y _ ↦ ?_⟩
-      rw [Metric.mem_ball, dist_zero_right, norm_fin1] at hμ
-      rw [Real.norm_eq_abs, hL x μ, hL y μ, show x 0 * μ 0 - y 0 * μ 0 = (x - y) 0 * μ 0 by
-        simp; ring, abs_mul, ← norm_fin1]
-      exact (mul_le_mul_of_nonneg_left hμ.le (norm_nonneg _)).trans_eq (by norm_num; ring)
-    · refine ⟨0, fun μ _ ↦ ?_⟩
-      simp_rw [show ∀ x, fderiv ℝ (fun v ↦ L v μ) x = μ 0 • coordCLM 0 from fun x ↦ by
-        rw [show (fun v ↦ L v μ) = ⇑(μ 0 • coordCLM 0) from funext fun v ↦ by
-          rw [hL]; simp [coordCLM_apply, mul_comm]]
-        exact ContinuousLinearMap.fderiv _]
-      exact lipschitzOnWith_const_zero _ _
-    · refine ⟨1, fun μ _ ↦ lipschitzOnWith_iff_norm_sub_le.mpr fun x _ y _ ↦ ?_⟩
-      simp_rw [show ∀ x, fderiv ℝ (fun ν ↦ L x ν) μ = x 0 • coordCLM 0 from fun x ↦ by
-        rw [show (fun ν ↦ L x ν) = ⇑(x 0 • coordCLM 0) from funext fun ν ↦ by
-          rw [hL]; simp [coordCLM_apply]]
-        exact ContinuousLinearMap.fderiv _]
-      rw [← sub_smul, norm_smul, Real.norm_eq_abs, show |(x 0 - y 0)| = ‖x - y‖ from by
-        rw [norm_fin1]; rfl]
-      simpa using mul_le_mul_of_nonneg_left (norm_coordCLM_le 0) (norm_nonneg (x - y))
-  have hu_sol : IsUniquePrimalSol P uStar := by
-    rw [isUniquePrimalSol_iff]; refine fun μ _ ↦ ⟨?_, fun u hu ↦ ?_⟩
-    · rw [hres]; simp [uStar]
-    · rw [hres] at hu; simpa [uStar, add_eq_zero_iff_eq_neg] using hu
-  obtain ⟨h1, _, _, h4, h5, h6, _, h8, _⟩ := coreProps_of_clm_quad (residual P)
-    (fun _ _ ↦ (0 : ℝ)) (sideConstraint P) (ContinuousLinearMap.id ℝ E(1))
-    (fun _ ↦ -oneVec) 0 0 0 0 (fun _ ↦ 0) contDiffOn_const contDiffOn_const
-    hres hside (fun _ _ ↦ by simp)
-  obtain ⟨hl1, hl2, hl3, hl4⟩ := mul0_core (residual P) (fun u μ ↦ augLag P u μ θ τ)
-    (sideConstraint P) 1 (-oneVec) (by simpa using hres) hside hal
-  have hAH : HdmRegularity P Ucal θ τ uStar :=
-    ⟨⟨h1, hl1, hl2, h4, h5, h6, hl3, h8, hl4⟩,
-      ⟨1, zero_le_one, fun u₁ _ u₂ _ μ _ ↦ by
-        rw [hdmJacobianAvg_of_linear _ _ hres]
-        simpa only [one_smul, inv_one, abs_one] using D_inv_smul_id 1 1 one_ne_zero⟩,
-      ⟨hu_sol, (Bornology.isBounded_singleton (x := oneVec)).subset fun x ⟨μ, _, hμ⟩ ↦ by
-        simp [← hμ, uStar]⟩⟩
-  have hAR : EqpRegularity P Phi Rcal Ycal θ τ yTildeStar := fun ρ hρ ↦ by
-    obtain ⟨hρne, _, _, _⟩ := hρ_prop ρ hρ
-    obtain ⟨g1, _, _, g4, g5, g6, _, g8, _⟩ := coreProps_of_clm_quad
-      (fun y μ ↦ eqpResidual P Phi y μ ρ) (fun _ _ ↦ (0 : ℝ))
-      (fun y μ ↦ eqpSideConstraint P Phi y μ ρ) (ρ 0 • ContinuousLinearMap.id ℝ E(1))
-      (fun _ ↦ -(ρ 1 • oneVec)) 0 0 0 0 (fun _ ↦ 0) contDiffOn_const contDiffOn_const
-      (heqp_res ρ) (heqp_side ρ) (fun _ _ ↦ by simp)
-    obtain ⟨gl1, gl2, gl3, gl4⟩ := mul0_core (fun y μ ↦ eqpResidual P Phi y μ ρ)
-      (fun y μ ↦ eqpAugLag P Phi y μ ρ θ τ) (fun y μ ↦ eqpSideConstraint P Phi y μ ρ)
-      (ρ 0) (-(ρ 1 • oneVec)) (heqp_res ρ) (heqp_side ρ) (heqp_al ρ hρ)
-    refine ⟨⟨g1, gl1, gl2, g4, g5, g6, gl3, g8, gl4⟩,
-      ⟨|(ρ 0)⁻¹|, by positivity, fun y₁ _ y₂ _ μ _ ↦ by
-        rw [eqpJacobianAvg_of_linear _ _ _ _ (heqp_res ρ)]; exact D_inv_smul_id 1 (ρ 0) hρne⟩,
-      ⟨by rw [isUniqueEqpPrimalSol_eq]; refine fun μ _ ↦ ⟨?_, fun y hy ↦ ?_⟩
-          · rw [heqp_res]
-            exact (unique_smul_sub (ρ 0) hρne (ρ 1 • oneVec) (yTildeStar ρ μ)).mpr
-              (by simp [yTildeStar, smul_smul, div_eq_inv_mul])
-          · rw [heqp_res] at hy
-            simpa [yTildeStar, smul_smul, div_eq_inv_mul] using
-              (unique_smul_sub (ρ 0) hρne (ρ 1 • oneVec) y).mp hy,
-        (Bornology.isBounded_singleton (x := (ρ 1 / ρ 0) • oneVec)).subset
-          fun x ⟨μ, _, hμ⟩ ↦ by simp [← hμ, yTildeStar]⟩⟩
-  have hmem1 : oneVec ∈ Metric.ball (0 : E(1)) 2 := by
-    rw [Metric.mem_ball, dist_zero_right, norm_fin1]; norm_num [oneVec]
-  let F := fun ν ↦ reducedAugLag P uStar ν θ τ
-  let m := fun k ν ↦ eqpReducedAugLag P Phi (yTildeStar (ρSeq k)) ν (ρSeq k) θ τ
-  have hF_eq : ∀ ν, F ν = ν 0 := fun ν ↦ by
-    rw [show F ν = reducedAugLag P uStar ν θ τ from rfl, reducedAugLag_def, hal]
-    simp [uStar, oneVec]
-  have hm_eq : ∀ k ν, m k ν = (1 / (k + 1 : ℝ)) * ν 0 := fun k ν ↦ by
-    have hk_in : ρSeq k ∈ Rcal := Or.inr ⟨k, rfl⟩
-    rw [show m k ν = eqpReducedAugLag P Phi (yTildeStar (ρSeq k)) ν (ρSeq k) θ τ from rfl,
-      eqpReducedAugLag_eq, heqp_al _ hk_in]
-    have h0 : ρSeq k 0 = 1 / (k + 1 : ℝ) := rfl; have h1 : ρSeq k 1 = 1 / ((k + 1 : ℝ) ^ 2) := rfl
-    have hk1 : (0 : ℝ) < k + 1 := by positivity
-    simp only [yTildeStar, oneVec, PiLp.smul_apply, smul_eq_mul, mul_one, h0, h1]
-    field_simp [hk1.ne']
-  have hgradF : ∀ x, gradient F x = oneVec := fun x ↦
-    gradient_fin1_of_hasDerivAt hF_eq (hasDerivAt_id (x 0))
-  have hgradm : ∀ k x, gradient (m k) x = (1 / (k + 1 : ℝ)) • oneVec := fun k x ↦ by
-    rw [gradient_fin1_of_hasDerivAt (hm_eq k)
-      (by simpa using hasDerivAt_const_mul_fn _ (hasDerivAt_id (x 0)))]
-    ext i; fin_cases i; simp [oneVec]
-  have hlu : ∀ i : Fin 1, P.μl i ≤ P.μu i := fun _ ↦ by norm_num [P]
-  have hχ_m : ∀ k ≥ 1, ‖critMeasure (m k) P.μl P.μu (μSeq k)‖ = 1 / (k + 1 : ℝ) := fun k hk ↦ by
-    dsimp only [μSeq]
-    rw [critMeasure_def, sub_zero, norm_fin1, boxProj_apply_eq_max_min hlu, hgradm]
-    have hle1 : 1 / (k + 1 : ℝ) ≤ 1 / 2 := by
-      rw [one_div_le (by positivity) (by norm_num)]; norm_num
-      exact_mod_cast (by omega : 2 ≤ k + 1)
-    have hpos : (0 : ℝ) < 1 / (k + 1 : ℝ) := by positivity
-    have hval : (0 - (1 / (k + 1 : ℝ)) • oneVec) 0 = -(1 / (k + 1 : ℝ)) := by simp [oneVec]
-    rw [hval, min_eq_left (by rw [show P.μu 0 = 1 / 2 by rfl]; linarith),
-      max_eq_left (by rw [show P.μl 0 = -1 / 2 by rfl]; linarith), abs_neg, abs_of_pos hpos]
-  have hχ_m0 : ‖critMeasure (m 0) P.μl P.μu (μSeq 0)‖ = 1 / 2 := by
-    dsimp only [μSeq]; rw [critMeasure_def, sub_zero, norm_fin1, (boxProj_apply_eq_cases hlu _ 0).1]
-    · norm_num [P]
-    · rw [hgradm]; norm_num [P, oneVec]
-  have hχ_F : ∀ k, ‖critMeasure F P.μl P.μu (μSeq k)‖ = 1 / 2 := fun k ↦ by
-    dsimp only [μSeq]; rw [critMeasure_def, sub_zero, norm_fin1, (boxProj_apply_eq_cases hlu _ 0).1]
-    · norm_num [P]
-    · rw [hgradF]; norm_num [P, oneVec]
-  refine ⟨P, 1, Phi, Ucal, Ycal, Rcal, θ, τ, domainVol, elemVol, uStar, yHatStar, lamHatStar,
-    yTildeStar, ρSeq, μSeq, ΔSeq, δSeq,
-    by decide, by decide, by decide, by decide, by decide, one_pos, hlu, ?_,
-    Metric.isOpen_ball, convex_ball 0 2, Metric.isBounded_ball,
-    Metric.isOpen_ball, convex_ball 0 2, Metric.isBounded_ball,
-    Metric.isOpen_ball, by rw [hΦ]; exact Function.injective_id,
-    hAH, paramDeriv_const_zero _ _ _ (fun u ↦ ⟨_, hres u⟩), hAR,
-    fun ρ _ ↦ paramDeriv_const_zero _ _ _ (fun y ↦ ⟨_, heqp_res ρ y⟩),
-    Or.inl rfl, ?_, differentiableOn_const _, fun ρ _ ↦ differentiableOn_const _, ?_,
-    ?_, ?_, ?_, ?_, ?_⟩
-  · intro μ hμ; rw [Optimization.mem_euclideanBox_iff] at hμ
-    rw [Metric.mem_ball, dist_zero_right, norm_fin1]
-    have h0 := hμ 0; dsimp [P] at h0; exact abs_lt.mpr ⟨by linarith, by linarith⟩
-  · rw [isUniqueRomPrimalSol_iff]; intro μ hμ
-    have hr_eq : ∀ y, romResidual P Phi y μ = residual P y μ := fun y ↦ by
-      rw [romResidual_def, hΦ, ContinuousLinearMap.id_apply, Matrix.transpose_one,
-        matToCLM_one, ContinuousLinearMap.id_apply]
-    simp_rw [hr_eq]; exact hu_sol μ hμ
-  · refine fun μ _ ↦ ⟨hmem1, by rw [hΦ]; exact hmem1, hmem1, fun ρ hρ ↦ ?_⟩
-    rw [Metric.mem_ball, dist_zero_right, norm_fin1, show yTildeStar ρ μ 0 = ρ 1 / ρ 0 by
-      simp [yTildeStar, oneVec]]
-    exact lt_of_le_of_lt (hρ_prop ρ hρ).2.2.2 one_lt_two
-  · have hm_grad : ∀ k,
-        gradient (fun ν ↦ eqpReducedAugLag P Phi (yTildeStar (ρSeq k)) ν (ρSeq k) θ τ) =
-          fun _ ↦ (1 / (k + 1 : ℝ)) • oneVec := fun k ↦ funext (hgradm k)
-    refine {
-      F_contDiffOn := by
-        rw [show (fun ν ↦ reducedAugLag P uStar ν θ τ) = ⇑(coordCLM 0) from funext hF_eq]
-        exact (coordCLM 0).contDiff.contDiffOn
-      F_bddBelow := ⟨-1 / 2, by
-        rintro _ ⟨μ, hμ, rfl⟩; change -1 / 2 ≤ F μ; rw [hF_eq μ]
-        exact (Optimization.mem_euclideanBox_iff.mp hμ 0).1⟩
-      m_contDiffOn := fun k ↦ by
-        rw [show (fun ν ↦ eqpReducedAugLag P Phi (yTildeStar (ρSeq k)) ν (ρSeq k) θ τ) =
-          ⇑((1 / (k + 1 : ℝ)) • coordCLM 0) from funext (hm_eq k)]
-        exact ((1 / (k + 1 : ℝ)) • coordCLM 0).contDiff.contDiffOn
-      exists_hessian_bounds := ⟨1, zero_lt_one, 2, one_lt_two,
-        fun x _ ↦ by
-          have hg : gradient (fun ν ↦ reducedAugLag P uStar ν θ τ) = fun _ ↦ oneVec :=
-            funext hgradF
-          rw [Optimization.gradHessian_eq_of_hasFDerivAt (H := 0)
-            (by rw [hg]; exact hasFDerivAt_const oneVec x), norm_zero]; norm_num,
-        fun k x _ ↦ by
-          rw [Optimization.gradHessian_eq_of_hasFDerivAt (H := 0)
-            (by rw [hm_grad k]; exact hasFDerivAt_const _ x), norm_zero]; norm_num⟩
-      exists_beta_bound := ⟨1, one_pos, fun k ↦ by
-        simpa only [add_zero] using betaCurvature_le_of_hess_le le_rfl fun x _ ↦ by
-          rw [Optimization.gradHessian_eq_of_hasFDerivAt (H := 0)
-            (by rw [hm_grad k]; exact hasFDerivAt_const _ x), norm_zero]⟩ }
-  · intro k
-    have hk_in : ρSeq k ∈ Rcal := Or.inr ⟨k, rfl⟩
-    refine ⟨⟨le_rfl, by positivity, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl, le_rfl⟩,
-      hk_in, ?_, ?_, rfl, rfl, rfl, rfl, rfl⟩
-    · rw [mem_eqpConstraintIntersection_eq]
-      refine ⟨⟨⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-      · rw [mem_eqpDomainVolSet_iff, Fin.sum_univ_three]
-        have h2 : ρSeq k 2 = 1 := rfl; simp [domainVol, elemVol, h2, δSeq]
-      · rw [mem_eqpPrimalResSet_iff]; intro μ hμ; rw [mem_singleton_iff.mp hμ]
-        rw [romResidual_def, hΦ, ContinuousLinearMap.id_apply, Matrix.transpose_one,
-          matToCLM_one, ContinuousLinearMap.id_apply, hres, heqp_res]
-        simp only [μSeq, yHatStar, uStar]
-        have h0 : ρSeq k 0 = 1 / (k + 1 : ℝ) := rfl; have hk1 : (0 : ℝ) < k + 1 := by positivity
-        have h1 : ρSeq k 1 = 1 / ((k + 1 : ℝ) ^ 2) := rfl
-        rw [linfVecNorm_le_iff (by positivity)]; intro i; fin_cases i
-        simp only [oneVec, h0, h1, δSeq, Fin.zero_eta, Fin.isValue, ContinuousLinearMap.id_apply,
-          add_neg_cancel, smul_apply, zero_sub, neg_add_rev, neg_neg, PiLp.add_apply,
-          PiLp.smul_apply, smul_eq_mul, PiLp.neg_apply, Real.norm_eq_abs, one_div, mul_one]
-        rw [show ((k + 1 : ℝ) ^ 2)⁻¹ + -((k + 1 : ℝ)⁻¹) = -((k : ℝ) / ((k + 1 : ℝ) ^ 2)) by
-          field_simp [hk1.ne']; ring, abs_neg, abs_of_nonneg (by positivity)]
-      · rw [mem_eqpLagAdjResSet_iff]; intro μ hμ; rw [mem_singleton_iff.mp hμ]
-        rw [romAdjointLagrangian_eq, eqpAdjointLagrangian_eq]
-        simp_rw [show (fun w ↦ romQoi P Phi w (μSeq k)) = fun _ ↦ 0 from funext fun w ↦ by
-            rw [romQoi_def, qoi_def, Fin.sum_univ_three]; simp [P, μSeq],
-          show (fun w ↦ eqpQoi P Phi w (μSeq k) (ρSeq k)) = fun _ ↦ 0 from funext fun w ↦ by
-            rw [eqpQoi_eq, Fin.sum_univ_three]; simp [P, μSeq], hrom_side, heqp_side0]
-        simp [lamHatStar, μSeq, δSeq]
-      · rw [mem_eqpLagGradSet_iff]; intro μ hμ; rw [mem_singleton_iff.mp hμ]
-        rw [romGradReconstructLagrangian_eq, eqpGradReconstructLagrangian_eq]
-        simp_rw [show (fun ν ↦ romQoi P Phi (yHatStar (μSeq k)) ν) = ⇑(coordCLM 0) from
-            funext fun ν ↦ by
-              rw [romQoi_def, qoi_def, Fin.sum_univ_three]
-              simp [P, Phi, yHatStar, uStar, oneVec, elemState_def, matToCLM_one, coordCLM_apply],
-          show (fun ν ↦ eqpQoi P Phi (yHatStar (μSeq k)) ν (ρSeq k)) = ⇑(coordCLM 0) from
-            funext fun ν ↦ by
-              rw [eqpQoi_eq, Fin.sum_univ_three]; have h2 : ρSeq k 2 = 1 := rfl
-              simp [P, Phi, yHatStar, uStar, oneVec, romElemBasis_eq, matToCLM_one,
-                h2, coordCLM_apply],
-          hrom_side, heqp_side0, lamHatStar, μSeq, map_zero, ContinuousLinearMap.zero_comp,
-          sub_zero, sub_self]
-        simp [δSeq]
-      · rw [mem_eqpConstraintSet_iff]; intro μ hμ; rw [mem_singleton_iff.mp hμ]
-        rw [hrom_side, heqp_side0]; simp [δSeq]
-      · rw [mem_eqpDcdmuSet_iff]; intro μ hμ; rw [mem_singleton_iff.mp hμ]
-        simp_rw [hrom_side, heqp_side0]; simp [δSeq]
-      · rw [mem_eqpDcdySet_iff]; intro μ hμ; rw [mem_singleton_iff.mp hμ]
-        simp_rw [hrom_side, heqp_side0]; simp [δSeq]
-      · rw [mem_eqpSensResSet_iff]; intro μ hμ; rw [mem_singleton_iff.mp hμ]
-        rw [romSensResidual_eq, eqpSensResidual_eq,
-          show (fun ν ↦ romResidual P Phi (yHatStar (μSeq k)) ν) = fun _ ↦ 0 from funext fun ν ↦ by
-            rw [romResidual_def, hΦ, ContinuousLinearMap.id_apply, Matrix.transpose_one,
-              matToCLM_one, ContinuousLinearMap.id_apply, hres]; simp [yHatStar, uStar],
-          show (fun ν ↦ eqpResidual P Phi (yHatStar (μSeq k)) ν (ρSeq k)) =
-            fun _ ↦ (ρSeq k 0 • ContinuousLinearMap.id ℝ E(1)) (yHatStar (μSeq k)) +
-              -(ρSeq k 1 • oneVec) from funext fun ν ↦ heqp_res _ _ ν,
-          fderiv_const_zero, fderiv_const_zero]
-        simp [δSeq]
-      · rw [mem_eqpLagQoiSet_iff]; intro μ hμ; rw [mem_singleton_iff.mp hμ]
-        rw [romAugLagLagrangian_eq, eqpAugLagLagrangian_eq, augLagLagrangian_def,
-          qoi_def, eqpQoi_eq, hside, heqp_side, Fin.sum_univ_three, Fin.sum_univ_three]
-        simp [P, μSeq, δSeq]
-    · rw [show (6 : ℝ) / (6 * 1) = 1 by norm_num, one_mul]
-      rcases k with _ | k
-      · rw [hχ_m0]; dsimp [δSeq, ΔSeq]; norm_num
-      · rw [hχ_m (k + 1) (by omega)]
-        have hk1 : (0 : ℝ) < (k + 1 : ℕ) + 1 := by positivity
-        rw [min_eq_left ((one_div_le hk1 one_pos).mpr (by push_cast; linarith))]
-        dsimp [δSeq]
-        have hnum : ((k + 1 : ℕ) : ℝ) ≤ ((k + 1 : ℕ) + 1 : ℝ) := by linarith
-        exact (div_le_div_of_nonneg_right hnum (sq_nonneg _)).trans_eq (by field_simp [hk1.ne'])
-  · rintro ⟨ξ, hξ, hbound⟩
-    obtain ⟨k, hk⟩ := exists_nat_gt ξ
-    have h := hbound (k + 1)
-    have hle1 : 1 / ((k + 1 : ℕ) + 1 : ℝ) ≤ 1 := by
-      rw [one_div_le (by positivity) one_pos]; push_cast; linarith
-    rw [hχ_m (k + 1) (by omega), hgradm, hgradF, min_eq_left hle1, norm_fin1] at h
-    simp only [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, oneVec, mul_one] at h
-    have hk1 : (0 : ℝ) < (k + 1 : ℕ) + 1 := by positivity
-    rw [show 1 / ((k + 1 : ℕ) + 1 : ℝ) - 1 = -((k + 1 : ℝ) / ((k + 1 : ℕ) + 1 : ℝ)) by
-          push_cast; field_simp [hk1.ne']; ring,
-      abs_neg, abs_of_pos (by positivity)] at h
-    have hmul := (mul_le_mul_of_nonneg_right h hk1.le).trans_eq (by field_simp [hk1.ne'])
-    rw [div_mul_cancel₀ _ hk1.ne'] at hmul
-    linarith
-  · have h_ev : (fun k ↦ ‖critMeasure (m k) P.μl P.μu (μSeq k)‖) =ᶠ[Filter.atTop]
-        fun k : ℕ ↦ 1 / (k + 1 : ℝ) :=
-      Filter.eventually_atTop.mpr ⟨1, fun k hk ↦ hχ_m k hk⟩
-    exact ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).congr' h_ev.symm).liminf_eq
-  · rw [show (fun k ↦ ‖critMeasure (fun ν ↦ reducedAugLag P uStar ν θ τ) P.μl P.μu (μSeq k)‖) =
-      fun _ ↦ 1 / 2 from funext hχ_F, Filter.liminf_const]
-    norm_num
+      DifferentiableOn ℝ uStar P.Dcal ∧ (∀ ν ∈ P.Dcal, uStar ν ∈ Ucal) ∧
+      (∀ k, EqpRegularity P (reducedBasis P uStar μSeq θ τ k (hp k) (hq k))
+        Rcal (Ycal k) θ τ (yTildeStar k)) ∧
+      (∀ k, ∀ ρ ∈ Rcal, EqpParamDerivBounded P
+        (reducedBasis P uStar μSeq θ τ k (hp k) (hq k)) (Ycal k) ρ) ∧
+      (∀ k, ∀ ρ ∈ Rcal, DifferentiableOn ℝ (yTildeStar k ρ) P.Dcal) ∧
+      (∀ k, IsUniqueRomPrimalSol P
+        (reducedBasis P uStar μSeq θ τ k (hp k) (hq k)) (yHatStar k)) ∧
+      (∀ k, ∀ ν ∈ Xi k, romAdjointResidual P
+        (reducedBasis P uStar μSeq θ τ k (hp k) (hq k))
+        (lamHatStar k ν) (yHatStar k ν) ν θ τ = 0) ∧
+      (∀ k, ∀ ν ∈ Xi k, yHatStar k ν ∈ Ycal k) ∧
+      (∀ k, ∀ ρ ∈ Rcal, ∀ ν ∈ P.Dcal, yTildeStar k ρ ν ∈ Ycal k) ∧
+      (∀ k, uStar (μSeq k) ∈
+        romBasisRange (reducedBasis P uStar μSeq θ τ k (hp k) (hq k)) ∧
+        adjointSolOfInvertible P (uStar (μSeq k)) (μSeq k) θ τ ∈
+          romBasisRange (reducedBasis P uStar μSeq θ τ k (hp k) (hq k))) ∧
+      ¬ UniformEqpBounds P θ τ
+        (fun k ↦ reducedBasis P uStar μSeq θ τ k (hp k) (hq k)) Ycal ρSeq ∧
+      (let F := fun ν ↦ reducedAugLag P uStar ν θ τ
+       let m := fun k ↦ hyperreducedQuadModel P
+         (reducedBasis P uStar μSeq θ τ k (hp k) (hq k))
+         (yTildeStar k (ρSeq k)) (μSeq k) (ρSeq k) θ τ
+       (¬ ∃ ξ > 0, ∀ k, ‖gradient (m k) (μSeq k) - gradient F (μSeq k)‖ ≤
+         ξ * min ‖critMeasure (m k) P.μl P.μu (μSeq k)‖ (ΔSeq k)) ∧
+       Filter.liminf (fun k ↦ ‖critMeasure F P.μl P.μu (μSeq k)‖) Filter.atTop ≠ 0) := by
+  obtain ⟨P, uStar, θ, τ, γ₁, γ₂, Δmax, η₁, η₂, κhat, κ₁, κ₂, κ₃, κ₄, κ₅, κ₆, domainVol,
+    elemVol, Rcal, Xi, μSeq, checkμSeq, ΔSeq, ϱSeq, p, q, hp, hq, yHatStar, lamHatStar,
+    dyHatStar, yTildeStar, δSeq, ρSeq, Ucal, Ycal, hNu, hNμ, hNc, hNe, hUo, hUc, hUb, hY,
+    hseq, _, _, hrest⟩ := ce5_pointwise_AR_counterexample
+  exact ⟨P, uStar, θ, τ, γ₁, γ₂, Δmax, η₁, η₂, κhat, κ₁, κ₂, κ₃, κ₄, κ₅, κ₆, domainVol,
+    elemVol, Rcal, Xi, μSeq, checkμSeq, ΔSeq, ϱSeq, p, q, hp, hq, yHatStar, lamHatStar,
+    dyHatStar, yTildeStar, δSeq, ρSeq, Ucal, Ycal, hNu, hNμ, hNc, hNe, hUo, hUc, hUb, hY,
+    hseq, hrest⟩
 
 end
 

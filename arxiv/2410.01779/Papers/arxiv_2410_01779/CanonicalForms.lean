@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuandong Tian, "Composing Global Solutions
-   to Reasoning Tasks via Algebraic Objects in Neural Nets", arXiv:2410.01779 (v1),
-   https://arxiv.org/abs/2410.01779v1. Original paper copyright (c) 2025 the author(s), licensed
+   to Reasoning Tasks via Algebraic Objects in Neural Nets", arXiv:2410.01779 (v4),
+   https://arxiv.org/abs/2410.01779v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Canonical Forms, Low-Order Necessary Conditions, and Order-3 Characterization
 
-This module formalizes Appendix D.3 (`sec:canonical-form`) of `arXiv:2410.01779v1` under standard
+This module formalizes Appendix D.3 (`sec:canonical-form`) of `arXiv:2410.01779v4` under standard
 Lean axioms: the canonical form predicate $\mathbf{z} \in \mathcal{C}_{k_0}$ and canonical
 decomposition $\mathbf{z} = \mathbf{z}' * \mathbf{y}$, the necessary conditions forcing
 $r_{kkk}(\mathbf{z}) = 0$ on order-$1$ and order-$2$ weights satisfying $R_{\mathrm{c}}$ (with the
@@ -69,14 +69,14 @@ complete characterization of minimal-norm and $L_2$-regularized order-$3$ canoni
 
 ## Formalization Notes
 
-* Appendix D.3, Lemma 4 (`lemma:order12-necessary`, `proofs2.tex:336` in `arXiv:2410.01779v1`):
+* Appendix D.3, Lemma 4 (`lemma:order12-necessary`, `proofs2.tex:336` in `arXiv:2410.01779v4`):
   states $r_{kkk} = 0$ "for all $k$" using $(k, -k, k) \in R_{\mathrm{c}}$ (`proofs2.tex:340`)
   under the tacit assumption $k \neq -k$. For even $d$ at $k = d / 2$ ($k = -k$), $(k, -k, k) =
   (k, k, k) \notin R_{\mathrm{c}}$ (`ord_one_two_nyquist_counterexample` on $\mathbb{Z}/4$ at
   $k = 2$: $r_{222}(\mathbf{1}_2) = 1$ and $r_{222}(\mathbf{z}_{\mathbf{1}}^{(2)}) = 2$). The
   sharp hypothesis is $k \neq -k$ (`order_le_two_spCross_eq_zero_of_hasZeroSet_setRc`), which
   holds unconditionally under zero DC when $d$ is odd (`order_le_two_spCross_eq_zero_of_odd`).
-* Appendix D.3, Lemma 5 (`lemma:order3-necessary`, `proofs2.tex:442-466` in `arXiv:2410.01779v1`):
+* Appendix D.3, Lemma 5 (`lemma:order3-necessary`, `proofs2.tex:442-466` in `arXiv:2410.01779v4`):
   maximizing $2\,\mathrm{Re}\,r_{k_0 k_0 k_0} - \epsilon \sum_j m_j^2$
   ($m_j = \|z_{a k_0 j}\| \|z_{b k_0 j}\| \|z_{c k_0 j}\|$) with claimed optimum $m_j = 1/\epsilon$
   fails for $\epsilon \neq 1$ since canonicality forces $m_0 = 1$

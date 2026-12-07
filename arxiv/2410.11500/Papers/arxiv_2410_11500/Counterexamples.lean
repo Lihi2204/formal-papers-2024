@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lan V. Truong, "On Generalization Error
    Bounds for Transformers" ("On Generalisation Error Bounds for Transformers"),
-   arXiv:2410.11500 (IT2026_Transformerv6.tex; metadata v1),
+   arXiv:2410.11500v2 (IT2026_Transformerv6.tex),
    https://arxiv.org/abs/2410.11500. Original paper copyright (c) 2026 Lan V. Truong,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,15 +11,15 @@ module
    the original authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Papers.arxiv_2410_11500.Defs
 
 /-!
-# Counterexamples for Statement Discrepancies in `arXiv:2410.11500`
+# Counterexamples for Statement Discrepancies in `arXiv:2410.11500v2`
 
 Compiling Lean 4 counterexamples on genuine carriers (satisfying every standing and local
 assumption of the source preprint) for all four literal statement discrepancies in Lan V. Truong,
-*"On Generalization Error Bounds for Transformers"* (`arXiv:2410.11500v1`,
+*"On Generalization Error Bounds for Transformers"* (`arXiv:2410.11500v2`,
 `IT2026_Transformerv6.tex`), under standard Lean axioms:
 
 1. **Discrepancy 1 (Reversed covering quantifier order in Dudley's bound)**:
@@ -63,17 +63,17 @@ assumption of the source preprint) for all four literal statement discrepancies 
 
 ## Main declarations
 
-- `Papers.«arxiv-2410.11500».erratum1_reversed_covering_le_three`
-- `Papers.«arxiv-2410.11500».erratum1_dudley_counterexample`
-- `Papers.«arxiv-2410.11500».erratum2_l21_covering_ge`
-- `Papers.«arxiv-2410.11500».erratum2_l21_covering_counterexample`
-- `Papers.«arxiv-2410.11500».erratum2_subspace_worstCase_l21_covering_counterexample`
-- `Papers.«arxiv-2410.11500».erratum2_rank_l21_covering_counterexample`
-- `Papers.«arxiv-2410.11500».erratum2_lem_aux2b_unrestricted_counterexample`
-- `Papers.«arxiv-2410.11500».erratum3_stiefel_diagonal_counterexample`
-- `Papers.«arxiv-2410.11500».erratum4_missing_log2d_counterexample`
-- `Papers.«arxiv-2410.11500».erratum4_eq2_norm_transposition`
-- `Papers.«arxiv-2410.11500».erratum4_double_BWc_and_unnormalized_counterexample`
+- `Papers.arxiv_2410_11500.erratum1_reversed_covering_le_three`
+- `Papers.arxiv_2410_11500.erratum1_dudley_counterexample`
+- `Papers.arxiv_2410_11500.erratum2_l21_covering_ge`
+- `Papers.arxiv_2410_11500.erratum2_l21_covering_counterexample`
+- `Papers.arxiv_2410_11500.erratum2_subspace_worstCase_l21_covering_counterexample`
+- `Papers.arxiv_2410_11500.erratum2_rank_l21_covering_counterexample`
+- `Papers.arxiv_2410_11500.erratum2_lem_aux2b_unrestricted_counterexample`
+- `Papers.arxiv_2410_11500.erratum3_stiefel_diagonal_counterexample`
+- `Papers.arxiv_2410_11500.erratum4_missing_log2d_counterexample`
+- `Papers.arxiv_2410_11500.erratum4_eq2_norm_transposition`
+- `Papers.arxiv_2410_11500.erratum4_double_BWc_and_unnormalized_counterexample`
 
 ## Source correspondence
 
@@ -82,24 +82,23 @@ assumption of the source preprint) for all four literal statement discrepancies 
     (Eq. 41, lines 1426–1431):
     `erratum1_reversed_covering_le_three`, `erratum1_dudley_counterexample`.
   - Section III-A, Theorem `thm:main1` (unnumbered display, lines 579–588) and Lemma `lem:aux2`
-    (Eq. 8, `\label{askme}`, line 604), and Section III-B, Lemma `lem:aux2b`
-    (line 1158, Eq. 29, `\label{askmeb}`, line 1171, and Eq. 34, line 1233):
+    (Eq. 8, `askme`, line 604), and Section III-B, Lemma `lem:aux2b`
+    (line 1158, Eq. 29, `askmeb`, line 1171, and Eq. 34, line 1233):
     `erratum2_l21_covering_ge`, `erratum2_l21_covering_counterexample`,
     `erratum2_subspace_worstCase_l21_covering_counterexample`,
     `erratum2_rank_l21_covering_counterexample`,
     `erratum2_lem_aux2b_unrestricted_counterexample`.
-  - Section III-B, proof of Theorem `thm:main0b`, Eq. (15) (`\label{eq:stiefel-cover}`,
+  - Section III-B, proof of Theorem `thm:main0b`, Eq. (15) (`eq:stiefel-cover`,
     lines 826–840): `erratum3_stiefel_diagonal_counterexample`.
   - Section V-A, Theorem `thm:main` (Eq. 42, lines 1437–1443; Eq. 43, line 1448), Proof Eq. (46)
-    (`\label{tfact2}`, line 1479), Corollaries `cor:18` and `cor:18b` (Eqs. 54, 56, lines 1554,
-    1561, 1572), and Section II-A, unnumbered display (lines 150–153):
+    (`tfact2`, line 1479; unnumbered display, line 1554), Corollaries `cor:18` and `cor:18b`
+    (Eqs. 54, 56, lines 1561, 1572), and Section II-A, unnumbered display (lines 150–153):
     `erratum4_missing_log2d_counterexample`, `erratum4_eq2_norm_transposition`,
     `erratum4_double_BWc_and_unnormalized_counterexample`.
 
 ## Statement Discrepancies
 
-See `Papers/arxiv-2410.11500/README.md` (`## Formalization Notes`) for full discussion and sharp
-repaired statements.
+See `README.md` (`## Formalization Notes`) for full discussion and sharp repaired statements.
 -/
 
 public section
@@ -576,7 +575,7 @@ theorem erratum2_l21_covering_counterexample :
 
 /-- Counterexample refuting both the $\log(r_w d)$ bound in Theorem `thm:main1`
 (`IT2026_Transformerv6.tex`, lines 579–588) and the combined minimum bound in Lemma `lem:aux2`
-(`IT2026_Transformerv6.tex`, Eq. 8 `\label{askme}`, line 604) on
+(`IT2026_Transformerv6.tex`, Eq. 8 `askme`, line 604) on
 `worstCaseEmpSupL1CoveringNumber (subspaceL21LinearClass k 1 ⊤ 1) (1 / 2) 1 1`: at
 $k = r_w = 1, d = 1, B_w = B_x = 1, N = 1, \varepsilon = 1/2$, the $\log(r_w d)$ term vanishes
 for every $C \in \mathbb{R}$ while the actual log-covering number is at least $\log 2 > 0$; and
@@ -700,7 +699,7 @@ private lemma erratum2_rank_square_l21_covering_ge {k r_w : ℕ} (hk : 1 ≤ k) 
   exact log_toReal_ge_mul_log_two hwc_ge hwc_lt
 
 /-- Counterexample refuting the $\log(k d)$ metric-entropy upper bound in Lemma `lem:aux2b`
-(`IT2026_Transformerv6.tex`, Eq. 29 `\label{askmeb}`, line 1171) on
+(`IT2026_Transformerv6.tex`, Eq. 29 `askmeb`, line 1171) on
 `worstCaseEmpSupL1CoveringNumber` while satisfying every Section III-B standing hypothesis
 ($1 \le r_w \le \min(d, k)$, $0 < \varepsilon \le B_x B_w$):
 - at $k = d = r_w = 1, B_w = B_x = 1, n = 1, \varepsilon = 1/2$, the claimed $\log(k d)$ bound
@@ -1233,7 +1232,8 @@ private lemma erratum4_expect_abs_sum_fin2 {inst : Fintype (Fin 2 → ℤˣ)} :
 
 /-- Counterexample refuting both the literal double-$B_{W_c}$ coefficient
 ($B_w B_{W_c} L_\sigma B_{W_c}$ in Eqs. 42, 43, 54, and 56, `IT2026_Transformerv6.tex`,
-lines 1441, 1448, 1554, 1561, 1572) and the unnormalized Rademacher expectation omitting $1/n$
+lines 1441, 1448, 1561, 1572, and unnumbered proof display at line 1554) and the unnormalized
+Rademacher expectation omitting $1/n$
 in Eq. (42) (`IT2026_Transformerv6.tex`, line 1439):
 (a) At $d = 2, k = 1, T = 1, n = 1$, $B_w = 1, B_{W_c} = 1/100, B_{W_v} = 100, L_\sigma = 1,
 B_x = 1$, $\sigma = \mathrm{id}$, $x_{\mathrm{[CLS]}} = (1, 0)$, $X_0 = \begin{pmatrix} 1 & 0

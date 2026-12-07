@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ This module defines the finite-horizon winning, losing, and drawing vertex sets
 $W^{(n)}_{i,j}(t)$, $L^{(n)}_{i,j}(t)$, and $D^{(n)}_{i,j}(t)$ via `finHorizonPair`, proves
 disjointness and alive-set partitions at both finite and infinite horizons, proves subtree-shift
 invariance for outcome sets and `gameDuration`, and proves finite-horizon capital monotonicity
-(`Lemma~\ref{lem:containment}` at finite depth).
+(Lemma 1 at finite depth).
 
 ## Main declarations
 
@@ -44,9 +44,9 @@ invariance for outcome sets and `gameDuration`, and proves finite-horizon capita
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §6.1: `winFinSet`, `lossFinSet`,
+- `arXiv:2406.00831v2` §6.1: `winFinSet`, `lossFinSet`,
   `drawFinSet`.
-- `arXiv:2406.00831v1` §6.1: `winFinSet_mono_left`,
+- `arXiv:2406.00831v2` §6.1: `winFinSet_mono_left`,
   `winFinSet_antitone_right`, `lossFinSet_antitone_left`, `lossFinSet_mono_right`.
 
 ## Formalization Notes
@@ -54,7 +54,7 @@ invariance for outcome sets and `gameDuration`, and proves finite-horizon capita
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_00831
 
@@ -89,7 +89,7 @@ theorem finHorizonPair_zero (leafLoss : Bool) (t : GameTree) (κ i j : ℕ) :
       (if κ ≤ i ∨ j = 0 then (ProbabilityTheory.ulamHarrisAliveSet t.1, ∅)
        else if i = 0 ∨ κ ≤ j then (∅, ProbabilityTheory.ulamHarrisAliveSet t.1)
        else (∅, if leafLoss then {u ∈ ProbabilityTheory.ulamHarrisAliveSet t.1 | t.1 u = 0}
-         else ∅)) := rfl
+         else ∅)) := by rfl
 
 /-- Successor-horizon unfolding of `finHorizonPair`. -/
 theorem finHorizonPair_succ (leafLoss : Bool) (t : GameTree) (κ m i j : ℕ) :
@@ -101,7 +101,7 @@ theorem finHorizonPair_succ (leafLoss : Bool) (t : GameTree) (κ m i j : ℕ) :
             (u ++ [k]) ∈ (finHorizonPair leafLoss t κ m j (capStep i (t.2 (u ++ [k])))).2},
           {u ∈ ProbabilityTheory.ulamHarrisAliveSet t.1 | ∀ k < t.1 u,
             (u ++ [k]) ∈ (finHorizonPair leafLoss t κ m j (capStep i (t.2 (u ++ [k])))).1})) :=
-  rfl
+  by exact rfl
 
 /-- Finite-horizon winning vertex set $W^{(n)}_{i,j}(t)$. -/
 def winFinSet (t : GameTree) (κ n i j : ℕ) : Set (List ℕ) := (finHorizonPair false t κ n i j).1
@@ -115,17 +115,17 @@ def drawFinSet (t : GameTree) (κ n i j : ℕ) : Set (List ℕ) :=
 
 /-- Definitional unfolding of `winFinSet`. -/
 theorem winFinSet_def (t : GameTree) (κ n i j : ℕ) :
-    winFinSet t κ n i j = (finHorizonPair false t κ n i j).1 := rfl
+    winFinSet t κ n i j = (finHorizonPair false t κ n i j).1 := by rfl
 
 /-- Definitional unfolding of `lossFinSet`. -/
 theorem lossFinSet_def (t : GameTree) (κ n i j : ℕ) :
-    lossFinSet t κ n i j = (finHorizonPair false t κ n i j).2 := rfl
+    lossFinSet t κ n i j = (finHorizonPair false t κ n i j).2 := by rfl
 
 /-- Definitional unfolding of `drawFinSet`. -/
 theorem drawFinSet_def (t : GameTree) (κ n i j : ℕ) :
     drawFinSet t κ n i j =
       ProbabilityTheory.ulamHarrisAliveSet t.1 \ (winFinSet t κ n i j ∪ lossFinSet t κ n i j) :=
-  rfl
+  by exact rfl
 
 /-- Boundary value of `finHorizonPair` when `P_1` wins immediately (`κ ≤ i ∨ j = 0`). -/
 theorem finHorizonPair_win_boundary (leafLoss : Bool) (t : GameTree) (κ n : ℕ) {i j : ℕ}
@@ -297,20 +297,23 @@ theorem drawFinSet_antitone_horizon (t : GameTree) (κ : ℕ) {n₁ n₂ : ℕ} 
 
 /-- Every vertex in `winSet` is alive. -/
 theorem winSet_subset_alive (t : GameTree) (κ i j : ℕ) :
-    winSet t κ i j ⊆ ProbabilityTheory.ulamHarrisAliveSet t.1 := fun _ h ↦ h.1
+    winSet t κ i j ⊆ ProbabilityTheory.ulamHarrisAliveSet t.1 := fun _ h ↦ (mem_winSet_iff.mp h).1
 
 /-- Every vertex in `lossSet` is alive. -/
 theorem lossSet_subset_alive (t : GameTree) (κ i j : ℕ) :
-    lossSet t κ i j ⊆ ProbabilityTheory.ulamHarrisAliveSet t.1 := fun _ h ↦ h.1
+    lossSet t κ i j ⊆ ProbabilityTheory.ulamHarrisAliveSet t.1 := fun _ h ↦ (mem_lossSet_iff.mp h).1
 
 /-- Every vertex in `drawSet` is alive. -/
 theorem drawSet_subset_alive (t : GameTree) (κ i j : ℕ) :
-    drawSet t κ i j ⊆ ProbabilityTheory.ulamHarrisAliveSet t.1 := Set.sdiff_subset
+    drawSet t κ i j ⊆ ProbabilityTheory.ulamHarrisAliveSet t.1 := by
+  rw [drawSet_def]; exact Set.sdiff_subset
 
 /-- Infinite-horizon winning and losing vertex sets are disjoint. -/
 theorem disjoint_winSet_lossSet (t : GameTree) (κ i j : ℕ) :
     Disjoint (winSet t κ i j) (lossSet t κ i j) := by
-  rw [Set.disjoint_left]; rintro u ⟨_, σ, hσ⟩ ⟨_, τ, hτ⟩
+  rw [Set.disjoint_left]; intro u huW huL
+  rcases mem_winSet_iff.mp huW with ⟨_, σ, hσ⟩
+  rcases mem_lossSet_iff.mp huL with ⟨_, τ, hτ⟩
   rcases hσ τ with ⟨r₁, hr₁⟩; rcases hτ σ with ⟨r₂, hr₂⟩
   exact not_isP1Wins_and_isP2Wins hr₁ hr₂
 

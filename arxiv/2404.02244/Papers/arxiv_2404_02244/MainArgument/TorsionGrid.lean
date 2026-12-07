@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: W. T. Gowers, Ben Green, Freddie Manners,
    Terence Tao, "Marton's Conjecture in abelian groups with bounded torsion", arXiv:2404.02244,
-   https://arxiv.org/abs/2404.02244v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2404.02244v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2404_02244.MainArgument.MutualInfoBound
 # Torsion Grid Construction and Pairwise Mutual Information Bounds
 
 Formalization of the Section 5.2 torsion-grid setup, pairwise conditional mutual information
-bounds, and Ruzsa calculus estimates for $W$ and $Z_2$ from `arXiv:2404.02244v1`:
+bounds, and Ruzsa calculus estimates for $W$ and $Z_2$ from `arXiv:2404.02244v2`:
 - `Papers.arxiv_2404_02244.GridΩ`, `Papers.arxiv_2404_02244.gridPMF`,
   `Papers.arxiv_2404_02244.gridTotalSum` ($W$), `Papers.arxiv_2404_02244.gridZ1` ($Z_1$),
   `Papers.arxiv_2404_02244.gridZ2` ($Z_2$), `Papers.arxiv_2404_02244.gridZ3` ($Z_3$),

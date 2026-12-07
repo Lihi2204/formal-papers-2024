@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Umut Şimşekli, Mert Gürbüzbalaban, Sinan
    Yıldırım, Lingjiong Zhu, "Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees
-   without Gradient Clipping", arXiv:2403.02051 (v1), https://arxiv.org/abs/2403.02051. Original
+   without Gradient Clipping", arXiv:2403.02051 (v2), https://arxiv.org/abs/2403.02051. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Integral.Bind
 import TauCeti.Probability.Distributions.Gaussian.Multivariate
 
 /-!
-# Witness Counterexamples for Source Discrepancies in `arXiv:2403.02051v1`
+# Witness Counterexamples for Source Discrepancies in `arXiv:2403.02051v2`
 
 Provides self-contained Lean witnesses under standard Lean axioms (`[propext, Classical.choice,
 Quot.sound]`) documenting the mathematical discrepancies in
@@ -54,7 +54,7 @@ Quot.sound]`) documenting the mathematical discrepancies in
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2403.02051v1`), lines 847–848, 891, 1162,
+`main.tex` (`arXiv:2403.02051v2`), lines 847–848, 891, 1162,
 1348–1350, 1494, and 1608.
 -/
 

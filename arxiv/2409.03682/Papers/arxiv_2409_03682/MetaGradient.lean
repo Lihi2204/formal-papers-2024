@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: El Mahdi Chayti, Martin Jaggi, "A New
-   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v1),
+   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v2),
    https://arxiv.org/abs/2409.03682. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -78,19 +78,19 @@ and First-Order Bi-Level MAML (FO-B-MAML) on a complete real Hilbert space `H`:
 
 ## Source correspondence
 
-* `arXiv:2409.03682v1`, Section 3.3 (`eq:MetaGrad`, `eq:linsys`) & Appendix C.2 (`eq:A3`):
+* `arXiv:2409.03682v2`, Section 3.3 (`eq:MetaGrad`, `eq:linsys`) & Appendix C.2 (`eq:A3`):
   `hasFDerivAt_innerSol`, `hasGradientAt_bmamlTaskObj`, `gradient_bmamlTaskObj`,
   `gradient_bmamlTaskObj_eq_inverse_id_add`, `gradient_bmamlTaskObj_linear_system_iff`,
   `gradient_bmamlTaskObj_fixedPoint`, `norm_gradient_bmamlTaskObj_le`, `gradient_bmamlObj`.
-* `arXiv:2409.03682v1`, Section 4 (`prop:1`) & Appendix C.1–C.3 (`eq:App1`, `eq:A1'`,
+* `arXiv:2409.03682v2`, Section 4 (`prop:1`) & Appendix C.1–C.3 (`eq:App1`, `eq:A1'`,
   `eq:A_nu_Smoothness`, `eq:Implicit1`): `innerSol_fixedPoint_eq`, `perturbedSol_fixedPoint_eq`,
   `norm_innerSol_sub_le`, `norm_perturbedSol_sub_innerSol_le`, `norm_perturbedSol_sub_le`,
   `hasDerivAt_perturbedSol_zero`, `gradient_bmamlTaskObj_eq_neg_smul_deriv_perturbedSol`,
   `hasDerivAt_perturbedSol`, `norm_deriv_perturbedSol_le`.
-* `arXiv:2409.03682v1`, Section 7 (`eq:generalInner`):
+* `arXiv:2409.03682v2`, Section 7 (`eq:generalInner`):
   `hasGradientAt_general_bilevel_perturbation`,
   `gradient_general_bilevel_perturbation_eq_deriv`.
-* `arXiv:2409.03682v1`, Appendix D.1 (`Sec:App_Exp`): `quadTaskObj`, `hasGradientAt_quadTaskObj`,
+* `arXiv:2409.03682v2`, Appendix D.1 (`Sec:App_Exp`): `quadTaskObj`, `hasGradientAt_quadTaskObj`,
   `perturbedSol_quadTaskObj_eq`, `innerSol_quadTaskObj_eq`,
   `gradient_bmamlTaskObj_quadTaskObj_eq`.
 

@@ -43,16 +43,16 @@ dynamical systems and Gaussian radial-basis kernel controller studied in `arXiv:
 
 Anchored to `main.tex` (`arXiv:2405.11406`):
 
-- Section 4.1 (`\label{step1 safe}`): `monotonicIntegralClassK`, `umnnClassK`.
-- Section 6.2 & Appendix B.1 (`\label{appen_details}`): `eluActivation`, `icnnPotential`,
+- Section 4.1: `monotonicIntegralClassK`, `umnnClassK`.
+- Section 6.2 & Appendix B.1: `eluActivation`, `icnnPotential`,
   `mlpClassK`, `maskedZeroEquilibriumControl`, `mlpZeroEquilibriumControl`.
-- Section 6.1 & Appendix B.2 (`\label{experiment1}`): `doublePendulumDrift`,
+- Section 6.1 & Appendix B.2: `doublePendulumDrift`,
   `doublePendulumDiff`, `doublePendulumZBF`.
-- Section 6.1 & Appendix B.3 (`\label{experiment2}`): `kinematicBicycleDrift`,
+- Section 6.1 & Appendix B.3: `kinematicBicycleDrift`,
   `kinematicBicycleDiff`, `kinematicBicycleZBF`.
-- Section 6.2 & Appendix B.4 (`\label{experiment3}`): `fhnSingleDrift`, `coupledFHNDrift`,
+- Section 6.2 & Appendix B.4: `fhnSingleDrift`, `coupledFHNDrift`,
   `coupledFHNVarianceDrift`, `coupledFHNLinearVarianceDrift`, `coupledFHNDiff`, `coupledFHNZBF`.
-- Appendix B.5 (`\label{experiment 4}`): `threeLinkInertiaCoeff`, `threeLinkInertiaMatrix`,
+- Appendix B.5: `threeLinkInertiaCoeff`, `threeLinkInertiaMatrix`,
   `threeLinkCoriolisMatrix`, `threeLinkGravityVec`, `threeLinkDrift`, `threeLinkDiff`,
   `threeLinkZBF`, `rbfKernelController`, `fessKernelController`.
 

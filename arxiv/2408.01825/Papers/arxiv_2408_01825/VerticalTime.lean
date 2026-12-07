@@ -30,7 +30,7 @@ import Papers.arxiv_2408_01825.PoissonThinningLaw
 
 Probabilistic distribution of the vertical occupation time
 `T(t) = ∫_0^t 1_{D(τ) ∈ {d_1, d_3}} dτ` (`verticalTime t`) under `motionMeasure lam p t` for
-Section 4 (and Eq. `\label{introTdens}`) of Marchione and Orsingher,
+Section 4 (and Eq. (4)) of Marchione and Orsingher,
 *On a planar random motion with asymptotically correlated components* (`arXiv:2408.01825`):
 
 * **Pathwise affine law (`map_verticalTime_eq_map_telegraphLaw`)**: from the exact identity
@@ -41,12 +41,12 @@ Section 4 (and Eq. `\label{introTdens}`) of Marchione and Orsingher,
 * **Boundary point masses**: exact atomic masses
   `ℙ(T(t) = 0) = ℙ(T(t) = t) = (1 / 2) e^{-λ t}` and continuous interior mass
   `ℙ(T(t) ∈ (0, t)) = 1 - e^{-λ t}`;
-* **Theorem 7 (`\label{verticaldistrthm}`, Eqs. `\label{hdef}`)**: exact
+* **Theorem 7 (Eqs. (39), (42))**: exact
   Radon–Nikodym density `2 * Real.telegraphKernel lam 1 t (2 * s - t)` of `T(t)` on `(0, t)`, its
   explicit modified Bessel expansion (`two_mul_telegraphKernel_eq_bessel`), and a genuine-carrier
   counterexample (`map_verticalTime_restrict_Ioo_ne_verticalTimeDensity`) demonstrating the
   asymmetry in the paper's formula `verticalTimeDensity`;
-* **Theorem 8 (`\label{italo70}`, Eq. `\label{verticalchf}`)**: exact characteristic function
+* **Theorem 8 (Eq. (46))**: exact characteristic function
   `E[e^{i α T(t)}] = verticalChfFormula lam alpha t` for all `α ∈ ℝ`, together with the literal
   square-root quotient formula when `4 λ² - α² ≠ 0`;
 * **Hydrodynamic limit**: weak convergence `T(t) ⇒ δ_{t / 2}` as
@@ -69,29 +69,28 @@ Section 4 (and Eq. `\label{introTdens}`) of Marchione and Orsingher,
   counterexample to the asymmetric formula `verticalTimeDensity`.
 * `Papers.arxiv_2408_01825.charFun_verticalTime`,
   `Papers.arxiv_2408_01825.integral_cexp_verticalTime`,
-  `Papers.arxiv_2408_01825.charFun_verticalTime_eq_div`: Theorem 8 (`\label{italo70}`,
-  Eq. `\label{verticalchf}`).
+  `Papers.arxiv_2408_01825.charFun_verticalTime_eq_div`: Theorem 8 (Eq. (46)).
 * `Papers.arxiv_2408_01825.tendsto_charFun_verticalTime_hydrodynamic`: hydrodynamic convergence
   of characteristic functions to `Measure.dirac (t / 2)`.
 
 ## Source correspondence
 
 * `MarchioneOrsingher_-_Arxiv.tex` (`arXiv:2408.01825`):
-  - Section 1, Eq. `\label{introTdens}` (lines 114–115) & Section 4, Theorem 7
-    (`\label{verticaldistrthm}`, Eq. `\label{hdef}`, lines 288, 299–307):
+  - Section 1, Eq. (4) (lines 114–115) & Section 4, Theorem 7
+    (Eqs. (39), (42), lines 288, 299–307):
     `two_mul_telegraphKernel_eq_bessel`, `map_verticalTime_restrict_Ioo`,
     `map_verticalTime_restrict_Ioo_ne_verticalTimeDensity`.
-  - Section 4, Eq. `\label{verticalboundary}` (lines 285–286):
+  - Section 4, Eq. (38) (lines 285–286):
     `prob_verticalTime_eq_zero`, `prob_verticalTime_eq_time`, `prob_verticalTime_mem_Ioo`.
-  - Section 4, Theorem 8 (`\label{italo70}`, Eq. `\label{verticalchf}`, lines 311–320):
+  - Section 4, Theorem 8 (Eq. (46), lines 311–320):
     `charFun_verticalTime`, `integral_cexp_verticalTime`, `charFun_verticalTime_eq_div`.
-  - Section 4, Eq. `\label{gpdelimit}` (lines 321–322):
+  - Section 4, Eq. (48) (lines 321–322):
     `tendsto_charFun_verticalTime_hydrodynamic`.
 
 ## Formalization Notes
 
-* In `MarchioneOrsingher_-_Arxiv.tex` (`arXiv:2408.01825`), Eq. `\label{introTdens}` (line 115)
-  and Theorem 7 (`\label{verticaldistrthm}`, Eq. `\label{hdef}`, lines 288 and 300) write the
+* In `MarchioneOrsingher_-_Arxiv.tex` (`arXiv:2408.01825`), Eq. (4) (line 115)
+  and Theorem 7 (Eqs. (39), (42), lines 288 and 300) write the
   interior density of `T(t)` on `s ∈ (0, t)` as
   `h(s, t) = e^{-λ t} [λ I_0(2 λ √(s(t - s))) + (∂/∂t) I_0(2 λ √(s(t - s)))]`
   (`verticalTimeDensity lam s t`), whose second term evaluates to
@@ -327,7 +326,7 @@ private lemma measurable_telegraphKernel_ENNReal (mu v t : ℝ) :
 
 /-- Explicit modified Bessel representation of the shifted symmetric telegraph kernel
 `2 * Real.telegraphKernel lam 1 t (2 * s - t)` on `0 < s < t` (matching
-Eq. `\label{verticaldistrthm}` with `t / 2` in place of `s` in the coefficient of `I_1`). -/
+Theorem 7 (Eq. (42)) with `t / 2` in place of `s` in the coefficient of `I_1`). -/
 theorem two_mul_telegraphKernel_eq_bessel (lam : ℝ) {s t : ℝ} (hs : 0 < s) (hst : s < t) :
     2 * Real.telegraphKernel lam 1 t (2 * s - t) =
       Real.exp (-lam * t) *
@@ -346,7 +345,7 @@ theorem two_mul_telegraphKernel_eq_bessel (lam : ℝ) {s t : ℝ} (hs : 0 < s) (
       (lam * (t / 2) / Real.sqrt (s * (t - s))) *
       Real.besselI 1 (2 * lam * Real.sqrt (s * (t - s))) by ring]
 
-/-- **Theorem 7 (`\label{verticaldistrthm}`, sharp density on `(0, t)`)**: for `0 ≤ lam`, `0 < t`,
+/-- **Theorem 7 (Eq. (42), sharp density on `(0, t)`)**: for `0 ≤ lam`, `0 < t`,
 and any `p : ℝ`, the continuous component of `T(t)` on `Ioo 0 t` has exact Lebesgue density
 `s ↦ 2 * Real.telegraphKernel lam 1 t (2 * s - t)`. -/
 theorem map_verticalTime_restrict_Ioo {lam p t : ℝ} (hlam : 0 ≤ lam) (ht : 0 < t) :
@@ -407,7 +406,7 @@ theorem map_verticalTime_restrict_Ioo {lam p t : ℝ} (hlam : 0 ≤ lam) (ht : 0
   · rw [← ENNReal.ofReal_ofNat, ← ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2)]
   · simp
 
-/-- **Counterexample to Eq. `\label{introTdens}` / Theorem 7**:
+/-- **Counterexample to Eq. (4) / Theorem 7**:
 for every `0 < lam`, `0 < t`, and `p : ℝ`, the paper's candidate density `verticalTimeDensity`
 does not equal the Radon–Nikodym density of `T(t)` on `(0, t)`. -/
 theorem map_verticalTime_restrict_Ioo_ne_verticalTimeDensity {lam : ℝ} (hlam : 0 < lam)
@@ -524,7 +523,7 @@ theorem map_verticalTime_restrict_Ioo_ne_verticalTimeDensity {lam : ℝ} (hlam :
     ← ofReal_integral_eq_lintegral_ofReal hf2_int hf2_nonneg] at hval
   exact ((ENNReal.ofReal_lt_ofReal_iff (hint1_nonneg.trans_lt hint_lt)).mpr hint_lt).ne hval
 
-/-! ### 4. Theorem 8 (`\label{italo70}`, Eq. `\label{verticalchf}`): characteristic function -/
+/-! ### 4. Theorem 8 (Eq. (46)): characteristic function -/
 
 private lemma complex_sqrt_four_mul (w : ℂ) :
     Complex.sqrt (4 * w) = 2 * Complex.sqrt w := by
@@ -560,7 +559,7 @@ private lemma complex_sqrt_four_mul (w : ℂ) :
     change a = 2 * Complex.sqrt w
     rw [ha_zero, hzero, mul_zero]
 
-/-- **Theorem 8 (`\label{italo70}`, Eq. `\label{verticalchf}`)**: for `0 ≤ lam`, `0 < t`, and all
+/-- **Theorem 8 (Eq. (46))**: for `0 ≤ lam`, `0 < t`, and all
 `p, alpha : ℝ`, the characteristic function of the vertical occupation time `T(t)` equals
 `verticalChfFormula lam alpha t`. -/
 theorem charFun_verticalTime {lam : ℝ} (hlam : 0 ≤ lam) {t : ℝ} (ht : 0 < t)

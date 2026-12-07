@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sixin Zhang, "Local convergence of
    simultaneous min-max algorithms to differential equilibrium on Riemannian manifold",
-   arXiv:2405.13392 (v1), https://arxiv.org/abs/2405.13392v1. Original paper copyright (c) 2025
+   arXiv:2405.13392 (v3), https://arxiv.org/abs/2405.13392v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # Orthogonal Wasserstein GAN Models, Smooth Non-Linearities, and Stiefel Geometry
 
 Formalizes Section 4 (`sec:wgans`, lines 901–1048) and Appendix M (`sec:gandiscdetail`,
-lines 2952–3055) of `arXiv:2405.13392v1`:
+lines 2952–3055) of `arXiv:2405.13392v3`:
 * Smooth non-linearities (`smoothAbs`, `smoothReLU`, `smoothModulus`), `C^∞` regularity (`ε ≠ 0`),
   1st/2nd derivatives, `1`-Lipschitz bounds, and Appendix M.2 erratum counterexample + repair.
 * Stiefel matrix-frame bridge (`stiefelRowMatrix`), Bessel contraction (`stiefelInnerFeature`),
@@ -49,7 +49,7 @@ lines 2952–3055) of `arXiv:2405.13392v1`:
   Appendix M.4 (3047–3054).
 
 ## Formalization Notes
-* `app:nonlin` (line 2967, `arXiv:2405.13392v1`): `σ''(a) = ε² / (a² + ε²)^{3/2}` without the
+* `app:nonlin` (line 2967, `arXiv:2405.13392v3`): `σ''(a) = ε² / (a² + ε²)^{3/2}` without the
   spurious factor `2` in the denominator (`smoothAbs_paper_secondDeriv_counterexample`).
 -/
 

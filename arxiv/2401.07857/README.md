@@ -1,5 +1,7 @@
 # Formalization of Borobia & Canogar (`arXiv:2401.07857v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *"A simplification of the C-realizability criterion for the Nonnegative Inverse Eigenvalue Problem for integers"* by Alberto Borobia and Roberto Canogar (`arXiv:2401.07857v1`).
 
 ## Formalization Notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hristina Topalova and Nadia Zlateva, "Generic continuity of the perturbed minima of certain
-parametric optimization problems", arXiv:2410.09526 (v1), https://arxiv.org/abs/2410.09526v1.
+parametric optimization problems", arXiv:2410.09526 (v2), https://arxiv.org/abs/2410.09526v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import PaperLib.Optimization.Convex.IsPerturbationSpace.Basic
 
 Core definitions and foundational characterizations for parametric optimization on metric spaces
 following Hristina Topalova and Nadia Zlateva, *Generic continuity of the perturbed minima of
-certain parametric optimization problems* (`arXiv:2410.09526v1`), instantiated from the general
+certain parametric optimization problems* (`arXiv:2410.09526v2`), instantiated from the general
 library module `PaperLib.Optimization.Convex.IsPerturbationSpace.Basic`:
 
 - Proper bounded-below extended-real objectives
@@ -107,7 +107,7 @@ library module `PaperLib.Optimization.Convex.IsPerturbationSpace.Basic`:
 
 ## Formalization Notes
 
-- In `arXiv:2410.09526v1`, `intro-a.tex` states condition (iii) on a convex
+- In `arXiv:2410.09526v2`, `intro-a.tex` states condition (iii) on a convex
   cone `G` only at the origin (`‖g_p‖_∞ ≤ c(p) ρ(g, 0)`), whereas the openness step in `var.tex`
   (lines 64–70) applies this bound to differences `g'_p - g_p` for `g, g' ∈ G`. On additive groups
   the two conditions coincide (`IsWeakPerturbationSpace.toPerturbationSpace_of_addCommGroup`), while

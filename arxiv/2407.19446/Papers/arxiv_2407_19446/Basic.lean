@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tianming Wang, Ke Wei, "Leave-One-Out
    Analysis for Nonconvex Robust Matrix Completion with General Thresholding Functions",
-   arXiv:2407.19446 (v1), https://arxiv.org/abs/2407.19446v1. Original paper copyright (c) 2025
+   arXiv:2407.19446 (v2), https://arxiv.org/abs/2407.19446v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2407_19446.Observations
 import PaperLib.Analysis.Matrix.MatrixSign.EckartYoung
 
 /-!
-# General Thresholding, RMC Model, and Algorithm 1 LOO Iterates (`arXiv:2407.19446v1`)
+# General Thresholding, RMC Model, and Algorithm 1 LOO Iterates (`arXiv:2407.19446v2`)
 
 General thresholding properties `(P.1)`–`(P.3)`, verification for soft-thresholding and SCAD,
 ground-truth RMC problem model (`RMCProblem`) with Assumption 1 incoherence and Assumption 3
@@ -36,7 +36,7 @@ perturbation errors.
 
 ## Source correspondence
 
-Compiled source `main.tex` (`arXiv:2407.19446v1`):
+Compiled source `main.tex` (`arXiv:2407.19446v2`):
 * Section 1.2 (`Assumptions 1, 3`), Section 2.1 (`Algorithm 1`, `P.1`–`P.3`), Section 3
   (`Proof Outline`), and Appendix A.1.
 

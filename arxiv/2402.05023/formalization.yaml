@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2402.05023"
     source_category: "arxiv"
     arxiv: "2402.05023"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     doi: "10.1016/j.ifacol.2024.10.176"
 
 related_formalizations:

@@ -18,7 +18,7 @@ import Papers.arxiv_2404_19647.RationalEvaluation
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Conrey, "Character Sums and the
-   Riemann Hypothesis", arXiv:2404.19647, https://arxiv.org/abs/2404.19647. Original paper
+   Riemann Hypothesis", arXiv:2404.19647v1, https://arxiv.org/abs/2404.19647v1. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,10 +27,10 @@ import Papers.arxiv_2404_19647.RationalEvaluation
 -/
 
 /-!
-# Rational Evaluations at `a / q`, Irrational Zeros, and Errata for `arXiv:2404.19647`
+# Rational Evaluations at `a / q`, Irrational Zeros, and Errata for `arXiv:2404.19647v1`
 
 Formalization of the remainder of Section 6 of Brian Conrey's paper *"Character Sums and the
-Riemann Hypothesis"* (`arXiv:2404.19647`, compiled lines 481–537):
+Riemann Hypothesis"* (`arXiv:2404.19647v1`, compiled lines 481–537):
 `conrey_corollary_three`, `conrey_theorem_six`, `two_sub_jacobiSym_two_mul_conreySq_half`,
 `sum_Icc_mul_jacobiSym_eq_zero_of_modEq_eight`, `conreySq_half_eq_sum_of_modEq_eight`,
 `conrey_fq_div_q_repaired`, `conrey_fq_div_q_mod_eight`, `conrey_sum_comparison_repaired`,

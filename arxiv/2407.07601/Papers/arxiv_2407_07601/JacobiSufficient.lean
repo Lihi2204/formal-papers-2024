@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Prasad Chakri Dhanakoti, "Stability of
-   Cantilever-like Structures with Applications to Soft Robot Arms", arXiv:2407.07601 (v1),
+   Cantilever-like Structures with Applications to Soft Robot Arms", arXiv:2407.07601 (v3),
    https://arxiv.org/abs/2407.07601, DOI: https://doi.org/10.1098/rspa.2024.0561. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,7 +33,7 @@ import Mathlib.Topology.Instances.Matrix
 
 Formalization of the sufficient conjugate-point instability theorem for fixed-free variational
 problems in S. P. C. Dhanakoti, *Stability of Cantilever-like Structures with Applications to Soft
-Robot Arms*, `arXiv:2407.07601v1` (*Proc. R. Soc. A* **481**, 20240561, 2025).
+Robot Arms*, `arXiv:2407.07601v3` (*Proc. R. Soc. A* **481**, 20240561, 2025).
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ Robot Arms*, `arXiv:2407.07601v1` (*Proc. R. Soc. A* **481**, 20240561, 2025).
 
 ## Source correspondence
 
-Read against `Arxiv.tex` (`arXiv:2407.07601v1`, Section 2.1.2,
+Read against `Arxiv.tex` (`arXiv:2407.07601v3`, Section 2.1.2,
 lines 248–281):
 * `\label{fig:Broken_Extremal}` (lines 255–278): `continuousOn_brokenExtremal`,
   `tail_secondVariation_eq_zero_of_conjugate_witness`, `secondVariation_brokenExtremal_eq_zero`,

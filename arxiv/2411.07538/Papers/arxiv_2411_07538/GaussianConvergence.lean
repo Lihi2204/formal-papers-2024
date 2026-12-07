@@ -30,13 +30,13 @@ import TauCeti.Analysis.InnerProductSpace.SingularValues
 # Query-Only Gradient Descent Dynamics: Gaussian Convergence vs. Softmax Vanishing Gradients
 
 This module formalizes the query-only (`W^Q`) gradient descent results in Song et al.
-(`arXiv:2411.07538v1`, Section 3.2, Appendix 1.4, and Appendix 1.5) under standard Lean axioms,
+(`arXiv:2411.07538v1`, Section 4.2, Appendix 1.4, and Appendix 1.5) under standard Lean axioms,
 contrasting linear global convergence for Gaussian kernel attention against stationary-point
 descent and vanishing gradients for Softmax kernel attention.
 
 ## Main declarations
 
-- Joint `(W^Q, W^K, W^V)` Gaussian gradient smoothness (`\label{lemma:gaussiangap}`(2)):
+- Joint `(W^Q, W^K, W^V)` Gaussian gradient smoothness (Lemma 8(2)):
   `lipschitz_gaussianLoss_grad_QKV`.
 - Score-Jacobian multi-head rank obstruction and initialization counterexample:
   `minRowSingularValue_gaussianScoreJacAllWQ_eq_zero`, `thm_Q_initial_cond_counterexample`.
@@ -52,28 +52,28 @@ descent and vanishing gradients for Softmax kernel attention.
 
 ## Source correspondence
 
-- Appendix 1.4 (`\label{lemma:gaussiangap}`(2)): `lipschitz_gaussianLoss_grad_QKV`.
-- Section 3.2 (`\label{thm:Q}`(1), `\label{eq:initialQ}`, `\label{eq:Gaussian_w_q}`) and
-  Appendix 1.5 (`\label{qinduction}`, `\label{eq:iniq}`): `gaussianWQInitBound`,
+- Appendix 1.4 (Lemma 8(2)): `lipschitz_gaussianLoss_grad_QKV`.
+- Section 4.2 (Theorem 3(1), Eq. (14), Eq. (15)) and
+  Appendix 1.5 (Eq. (62), Eq. (66)): `gaussianWQInitBound`,
   `gaussianLoss_gdGaussianQTraj_le`.
-- Section 3.2 (`\label{thm:Q}`(2)) and Appendix 1.5: `softmaxLoss_gdSoftmaxQTraj_descent`.
-- Section 3.2 (`\label{eq:equalloss}`): `softmaxVanishing_scoreGrad_eq_zero`,
+- Section 4.2 (Theorem 3(2)) and Appendix 1.5: `softmaxLoss_gdSoftmaxQTraj_descent`.
+- Section 4.2 (Eq. (17)): `softmaxVanishing_scoreGrad_eq_zero`,
   `softmaxVanishing_gradWQ_eq_zero`, `softmaxVanishing_gdSoftmaxQTraj_const`,
   `softmaxVanishing_nonoptimal_and_init_satisfied`, `softmaxVanishing_literal_init_satisfied`.
 
 ## Formalization notes
 
-1. In `\label{thm:Q}`(1), the main-text initialization condition `\label{eq:initialQ}` (with
-   `\nu' = 1 / 8` from Appendix 1.5) omits the `\delta_h^2` factor present in the Appendix 1.5
-   derivation `\label{eq:iniq}`. `thm_Q_initial_cond_counterexample` constructs a non-degenerate
+1. In Theorem 3(1), the main-text initialization condition Eq. (14) (with
+   `ν' = 1 / 8` from Appendix 1.5) omits the `δ_h^2` factor present in the Appendix 1.5
+   derivation Eq. (66). `thm_Q_initial_cond_counterexample` constructs a non-degenerate
    `1 × 1` single-head Gaussian Transformer (`N = n = H = D = d = 1`) satisfying literal
-   `\label{eq:initialQ}` with `\nu' = 1 / 8` (under both `σ_max(W_0^V)` and
+   Eq. (14) with `ν' = 1 / 8` (under both `σ_max(W_0^V)` and
    `(2 / 3) (1 + σ_max(W_0^V))` conventions) whose Gaussian objective remains bounded below by
    `(1 / 2) δ^4 > 0` for all stepsizes and iterations. `gaussianLoss_gdGaussianQTraj_le` proves
    the sharp repaired linear convergence result under `gaussianWQInitBound`.
-2. In `\label{thm:Q}`, `\delta_h` is written with the full score Jacobian
-   `\partial C / \partial W_h^Q` in the main text and the per-head score Jacobian
-   `\partial C_h / \partial W_h^Q` in Appendix 1.5. The theorem
+2. In Theorem 3, `δ_h` is written with the full score Jacobian
+   `∂C / ∂W_h^Q` in the main text and the per-head score Jacobian
+   `∂C_h / ∂W_h^Q` in Appendix 1.5. The theorem
    `minRowSingularValue_gaussianScoreJacAllWQ_eq_zero` shows that the full Jacobian has
    identically zero rows on heads `h' ≠ h` whenever `2 ≤ H`, so per-head `gaussianScoreJacWQ`
    is required.
@@ -420,7 +420,7 @@ theorem lipschitz_gaussianLoss_grad_QKV {N n H D d : ℕ}
 
 end GaussianGap
 
-/-! ### 2. Gaussian `W^Q` Errata Disproofs and Repaired Global Convergence -/
+/-! ### 2. Gaussian `W^Q` Discrepancy Counterexamples and Repaired Global Convergence -/
 
 section GaussianWQConvergence
 

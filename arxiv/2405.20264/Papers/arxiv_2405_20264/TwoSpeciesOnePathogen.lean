@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clotilde Djuikem, Julien Arino,
-   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v1),
+   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v2),
    https://arxiv.org/abs/2405.20264, DOI: https://doi.org/10.1007/s11538-025-01469-3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Positivity
 
 /-!
-# Two Species and One Pathogen (`arXiv:2405.20264v1`, Sections 3.1–3.2)
+# Two Species and One Pathogen (`arXiv:2405.20264v2`, Sections 3.1–3.2)
 
 This module formalizes Sections 3.1–3.2 (`main.tex:513-805`) of Clotilde Djuikem & Julien Arino,
 "Transmission of multiple pathogens across species", specializing the multi-species multi-pathogen

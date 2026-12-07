@@ -40,8 +40,10 @@ and Algorithms 4–6 from matrices to arbitrary-order tensors `a ∈ ℝ^{⊗ n}
 - `tensorSignedCutNorm_eq_axialCut`: equivalence of `TensorSgnCut(a)` and `AxialCut_i(a)` for
   every mode `i` (Section 5.1).
 - `axialGreedySweep`, `axialGreedyIter`, `axialGreedyStopTime`, `axialGreedyCut`: Algorithm 12
-  with monotonicity, finite termination, fixed-point multi-axial optimality, and specialization
-  to Algorithm 4 at order 2.
+  with monotonicity, finite termination, `axialGreedyCut_last_mode_optimal`,
+  `axialGreedyCut_prev_mode0_and_last_optimal`,
+  `axialGreedyCut_output_multi_axial_optimal_of_nonzero`, and specialization to Algorithm 4 at
+  order 2.
 - `tensorGreedyStep`, `tensorGreedyResidual`, `tensorGreedyDecomp`: Algorithm 13 with
   orthogonality, Pythagorean decay, telescoping formula, and exponential convergence
   (Section 5.2).
@@ -618,6 +620,273 @@ theorem axialGreedy_multi_axial_optimal {k : ℕ} {n : Fin k → ℕ} (a : Tenso
   rw [hfix i] at h
   exact h
 
+/-- If a single-axis update does not improve `⟨s, a⟩` and `a ×_i s_{\neq i}` has no zero
+entries, then mode `i` of `s` is already at its fixed point `axialUpdateMode a i s = s`. -/
+private theorem axialUpdateMode_eq_self_of_inner_eq_l1Norm_of_nonzero {k : ℕ} {n : Fin k → ℕ}
+    (a : Tensor n) (i : Fin k) (s : SignTensorFactors n)
+    (heq : ⟪rankOneSignTensor s, a⟫ = l1Norm (modeContract a i s))
+    (hnz : ∀ r : Fin (n i), modeContract a i s r ≠ 0) :
+    axialUpdateMode a i s = s := by
+  have hdot : signVecToReal (s i) ⬝ᵥ modeContract a i s = l1Norm (modeContract a i s) := by
+    rw [modeContract_dotProduct]
+    exact heq
+  have hdiff_zero :
+      ∑ r : Fin (n i), (|modeContract a i s r| -
+        signVecToReal (s i) r * modeContract a i s r) = 0 := by
+    rw [Finset.sum_sub_distrib, ← l1Norm_eq_sum]
+    change l1Norm (modeContract a i s) - signVecToReal (s i) ⬝ᵥ modeContract a i s = 0
+    linarith
+  have hle_all : ∀ r ∈ (Finset.univ : Finset (Fin (n i))),
+      signVecToReal (s i) r * modeContract a i s r ≤ |modeContract a i s r| := by
+    intro r _
+    rw [signVecToReal_apply]
+    exact signBitToReal_mul_le_abs (s i r) _
+  funext j
+  by_cases hj : j = i
+  · subst hj
+    rw [axialUpdateMode, Function.update_self]
+    ext r
+    rw [signBitsetOfVec_apply]
+    have hterm_zero := (Finset.sum_eq_zero_iff_of_nonneg fun r hr ↦
+      sub_nonneg.mpr (hle_all r hr)).mp hdiff_zero r (Finset.mem_univ r)
+    have hterm_eq : signVecToReal (s j) r * modeContract a j s r = |modeContract a j s r| := by
+      linarith
+    set v := modeContract a j s r
+    have hv : v ≠ 0 := hnz r
+    cases hs : s j r
+    · simp only [signVecToReal_apply, hs, signBitToReal_false, one_mul] at hterm_eq
+      have hv_nonneg : 0 ≤ v := by
+        by_contra hlt
+        push Not at hlt
+        rw [abs_of_neg hlt] at hterm_eq
+        linarith
+      exact signBitOfReal_of_nonneg hv_nonneg
+    · simp only [signVecToReal_apply, hs, signBitToReal_true, neg_one_mul] at hterm_eq
+      have hv_neg : v < 0 := by
+        by_contra hge
+        push Not at hge
+        rw [abs_of_nonneg hge] at hterm_eq
+        exact hv (by linarith)
+      exact signBitOfReal_of_neg hv_neg
+  · exact Function.update_of_ne hj _ s
+
+/-- At the stopping sweep `j = axialGreedyStopTime a s₀`, the pre-termination iterate
+`p = axialGreedyIter a s₀ j` attains the exact cut value returned by `axialGreedyCut a s₀`. -/
+theorem axialGreedy_stop_val_eq {k : ℕ} {n : Fin k → ℕ} (a : Tensor n)
+    (s₀ : SignTensorFactors n) :
+    let j := axialGreedyStopTime a s₀
+    let p := axialGreedyIter a s₀ j
+    ⟪rankOneSignTensor p, a⟫ = (axialGreedyCut a s₀).1 := by
+  classical
+  intro j p
+  have hstop :
+      ⟪rankOneSignTensor (axialGreedyIter a s₀ (j + 1)), a⟫ ≤ ⟪rankOneSignTensor p, a⟫ :=
+    Nat.find_spec (exists_axialGreedy_stop a s₀)
+  have hge : ⟪rankOneSignTensor p, a⟫ ≤ ⟪rankOneSignTensor (axialGreedyIter a s₀ (j + 1)), a⟫ :=
+    axialGreedySweep_ge a p
+  exact le_antisymm hge hstop
+
+/-- For positive tensor order `k > 0`, the last mode `k - 1` of the output of Algorithm 12
+(`axialGreedyCut a s₀`) is always unconditionally optimal. -/
+theorem axialGreedyCut_last_mode_optimal {k : ℕ} {n : Fin k → ℕ} (hk : 0 < k)
+    (a : Tensor n) (s₀ : SignTensorFactors n) :
+    let iLast : Fin k := ⟨k - 1, Nat.sub_lt hk Nat.zero_lt_one⟩
+    (axialGreedyCut a s₀).1 = l1Norm (modeContract a iLast (axialGreedyCut a s₀).2) := by
+  intro iLast
+  have hsweep_last : ∀ s : SignTensorFactors n,
+      ⟪rankOneSignTensor (axialGreedySweep a s), a⟫ =
+        l1Norm (modeContract a iLast (axialGreedySweep a s)) := by
+    intro s
+    obtain ⟨k', hk'⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hk)
+    let hm_succ : k' + 1 ≤ k := hk'.symm ▸ le_rfl
+    have hprefix : axialGreedySweepPrefix a (k' + 1) hm_succ s = axialGreedySweep a s := by
+      unfold axialGreedySweep
+      subst hk'
+      rfl
+    let u := axialGreedySweepPrefix a k' (Nat.le_of_succ_le hm_succ) s
+    have hupd : axialGreedySweep a s = axialUpdateMode a iLast u := by
+      rw [← hprefix]
+      have hi : (⟨k', hm_succ⟩ : Fin k) = iLast := by
+        ext
+        simp [iLast, hk']
+      simp only [axialGreedySweepPrefix, hi, u]
+    have hcongr : modeContract a iLast (axialGreedySweep a s) = modeContract a iLast u := by
+      rw [hupd]
+      apply modeContract_congr
+      intro j hj
+      exact Function.update_of_ne hj _ u
+    rw [hcongr, hupd]
+    exact (axialUpdateMode_eq_l1Norm_and_ge a iLast u).1
+  exact hsweep_last (axialGreedyIter a s₀ (axialGreedyStopTime a s₀))
+
+/-- At termination of Algorithm 12 (`k > 0`), the pre-termination iterate
+`p = axialGreedyIter a s₀ (axialGreedyStopTime a s₀)` is optimal along both the first mode `0`
+and the last mode `k - 1`, mirroring `greedySignedCut_prev_bimaximal` at order `2`. -/
+theorem axialGreedyCut_prev_mode0_and_last_optimal {k : ℕ} {n : Fin k → ℕ} (hk : 0 < k)
+    (a : Tensor n) (s₀ : SignTensorFactors n) :
+    let j := axialGreedyStopTime a s₀
+    let p := axialGreedyIter a s₀ j
+    let iLast : Fin k := ⟨k - 1, Nat.sub_lt hk Nat.zero_lt_one⟩
+    ⟪rankOneSignTensor p, a⟫ = (axialGreedyCut a s₀).1 ∧
+      ⟪rankOneSignTensor p, a⟫ = l1Norm (modeContract a ⟨0, hk⟩ p) ∧
+      ⟪rankOneSignTensor p, a⟫ = l1Norm (modeContract a iLast p) := by
+  intro j p iLast
+  have hval := axialGreedy_stop_val_eq a s₀
+  have hmode0 : ⟪rankOneSignTensor p, a⟫ = l1Norm (modeContract a ⟨0, hk⟩ p) := by
+    have h1 : ⟪rankOneSignTensor p, a⟫ ≤
+        ⟪rankOneSignTensor (axialUpdateMode a ⟨0, hk⟩ p), a⟫ :=
+      (axialUpdateMode_eq_l1Norm_and_ge a ⟨0, hk⟩ p).2
+    have h2 : ⟪rankOneSignTensor (axialUpdateMode a ⟨0, hk⟩ p), a⟫ ≤
+        ⟪rankOneSignTensor (axialGreedySweep a p), a⟫ := by
+      have hpf : axialUpdateMode a ⟨0, hk⟩ p = axialGreedySweepPrefix a 1 hk p := rfl
+      rw [hpf]
+      clear hpf
+      have hind : ∀ (m : ℕ) (hm1 : 1 ≤ m) (hm : m ≤ k),
+          ⟪rankOneSignTensor (axialGreedySweepPrefix a 1 hk p), a⟫ ≤
+            ⟪rankOneSignTensor (axialGreedySweepPrefix a m hm p), a⟫ := by
+        intro m hm1 hm
+        induction m with
+        | zero => omega
+        | succ m ih =>
+          by_cases hm0 : m = 0
+          · subst hm0; rfl
+          · have hprev := ih (Nat.pos_of_ne_zero hm0) (Nat.le_of_succ_le hm)
+            exact le_trans hprev (axialUpdateMode_eq_l1Norm_and_ge a ⟨m, hm⟩ _).2
+      exact hind k hk le_rfl
+    have h3 : ⟪rankOneSignTensor (axialGreedySweep a p), a⟫ = ⟪rankOneSignTensor p, a⟫ := by
+      exact hval.symm
+    have heq : ⟪rankOneSignTensor (axialUpdateMode a ⟨0, hk⟩ p), a⟫ =
+        ⟪rankOneSignTensor p, a⟫ := by linarith
+    rw [← heq]
+    exact (axialUpdateMode_eq_l1Norm_and_ge a ⟨0, hk⟩ p).1
+  have hlast : ⟪rankOneSignTensor p, a⟫ = l1Norm (modeContract a iLast p) := by
+    obtain ⟨k', hk'⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hk)
+    let hm_succ : k' + 1 ≤ k := hk'.symm ▸ le_rfl
+    have hsweep_last : ∀ s : SignTensorFactors n,
+        ⟪rankOneSignTensor (axialGreedySweep a s), a⟫ =
+          l1Norm (modeContract a iLast (axialGreedySweep a s)) := by
+      intro s
+      have hprefix : axialGreedySweepPrefix a (k' + 1) hm_succ s = axialGreedySweep a s := by
+        unfold axialGreedySweep
+        subst hk'
+        rfl
+      let u := axialGreedySweepPrefix a k' (Nat.le_of_succ_le hm_succ) s
+      have hupd : axialGreedySweep a s = axialUpdateMode a iLast u := by
+        rw [← hprefix]
+        have hi : (⟨k', hm_succ⟩ : Fin k) = iLast := by
+          ext
+          simp [iLast, hk']
+        simp only [axialGreedySweepPrefix, hi, u]
+      have hcongr : modeContract a iLast (axialGreedySweep a s) = modeContract a iLast u := by
+        rw [hupd]
+        apply modeContract_congr
+        intro r hr
+        exact Function.update_of_ne hr _ u
+      rw [hcongr, hupd]
+      exact (axialUpdateMode_eq_l1Norm_and_ge a iLast u).1
+    dsimp only [p]
+    cases hj : j with
+    | zero =>
+      exact hsweep_last s₀
+    | succ j' =>
+      exact hsweep_last (axialGreedyIter a s₀ j')
+  exact ⟨hval, hmode0, hlast⟩
+
+/-- Connection of `axialGreedy_multi_axial_optimal` to termination of Algorithm 12
+(`axialGreedyCut a s₀`): if at the stopping sweep `j = axialGreedyStopTime a s₀`, the mode
+contractions `a ×_i p_{\neq i}` of `p = axialGreedyIter a s₀ j` have no zero entries, then
+`axialGreedySweep a p = p`, the returned output `(axialGreedyCut a s₀).2` equals `p` and is a
+fixed point of `axialUpdateMode a i` for every axis `i`, and is multi-axially optimal in every
+mode `i : Fin k`. -/
+theorem axialGreedyCut_output_multi_axial_optimal_of_nonzero {k : ℕ} {n : Fin k → ℕ}
+    (a : Tensor n) (s₀ : SignTensorFactors n)
+    (hnz : ∀ (i : Fin k) (r : Fin (n i)),
+      modeContract a i (axialGreedyIter a s₀ (axialGreedyStopTime a s₀)) r ≠ 0) :
+    let p := axialGreedyIter a s₀ (axialGreedyStopTime a s₀)
+    (axialGreedyCut a s₀).2 = p ∧
+      (∀ i : Fin k, axialUpdateMode a i (axialGreedyCut a s₀).2 = (axialGreedyCut a s₀).2) ∧
+      (∀ i : Fin k, (axialGreedyCut a s₀).1 = l1Norm (modeContract a i (axialGreedyCut a s₀).2)) ∧
+      (∀ (i : Fin k) (sᵢ : SignBitset (n i)),
+        ⟪rankOneSignTensor (Function.update (axialGreedyCut a s₀).2 i sᵢ), a⟫ ≤
+          (axialGreedyCut a s₀).1) := by
+  classical
+  intro p
+  have hstop :
+      ⟪rankOneSignTensor (axialGreedySweep a p), a⟫ ≤ ⟪rankOneSignTensor p, a⟫ :=
+    Nat.find_spec (exists_axialGreedy_stop a s₀)
+  have hprefix_eq : ∀ (m : ℕ) (hm : m ≤ k), axialGreedySweepPrefix a m hm p = p := by
+    intro m hm
+    induction m with
+    | zero => rfl
+    | succ m ih =>
+      have hm_le : m ≤ k := Nat.le_of_succ_le hm
+      rw [axialGreedySweepPrefix, ih hm_le]
+      have hge1 : ⟪rankOneSignTensor p, a⟫ ≤
+          ⟪rankOneSignTensor (axialUpdateMode a ⟨m, hm⟩ p), a⟫ :=
+        (axialUpdateMode_eq_l1Norm_and_ge a ⟨m, hm⟩ p).2
+      have hge2 :
+          ⟪rankOneSignTensor (axialUpdateMode a ⟨m, hm⟩ p), a⟫ ≤
+            ⟪rankOneSignTensor (axialGreedySweep a p), a⟫ := by
+        have hstep : ∀ (t : ℕ) (ht0 : m + 1 ≤ t) (ht : t ≤ k),
+            ⟪rankOneSignTensor (axialGreedySweepPrefix a (m + 1) hm p), a⟫ ≤
+              ⟪rankOneSignTensor (axialGreedySweepPrefix a t ht p), a⟫ := by
+          intro t ht0 ht
+          induction t with
+          | zero => omega
+          | succ t ih_t =>
+            by_cases htm : t = m
+            · subst htm
+              exact le_rfl
+            · have ht_ge : m + 1 ≤ t := by omega
+              exact le_trans (ih_t ht_ge (Nat.le_of_succ_le ht))
+                (axialUpdateMode_eq_l1Norm_and_ge a ⟨t, ht⟩ _).2
+        have hle := hstep k hm le_rfl
+        rw [axialGreedySweepPrefix, ih hm_le] at hle
+        exact hle
+      have heq_upd :
+          ⟪rankOneSignTensor (axialUpdateMode a ⟨m, hm⟩ p), a⟫ = ⟪rankOneSignTensor p, a⟫ := by
+        linarith
+      have heq_l1 : ⟪rankOneSignTensor p, a⟫ = l1Norm (modeContract a ⟨m, hm⟩ p) := by
+        rw [← heq_upd]
+        exact (axialUpdateMode_eq_l1Norm_and_ge a ⟨m, hm⟩ p).1
+      exact axialUpdateMode_eq_self_of_inner_eq_l1Norm_of_nonzero a ⟨m, hm⟩ p heq_l1
+        (hnz ⟨m, hm⟩)
+  have hsweep_eq : axialGreedySweep a p = p := hprefix_eq k le_rfl
+  have hfix : ∀ i : Fin k, axialUpdateMode a i p = p := by
+    intro i
+    have h1 := hprefix_eq (i.1 + 1) i.2
+    rw [axialGreedySweepPrefix, hprefix_eq i.1 (Nat.le_of_succ_le i.2)] at h1
+    exact h1
+  have hout : (axialGreedyCut a s₀).2 = p := by
+    change axialGreedySweep a p = p
+    exact hsweep_eq
+  have hval : (axialGreedyCut a s₀).1 = ⟪rankOneSignTensor p, a⟫ := by
+    rw [axialGreedyCut]
+    dsimp only
+    rw [show axialGreedyIter a s₀ (axialGreedyStopTime a s₀ + 1) = axialGreedySweep a p from rfl,
+      hsweep_eq]
+  have hopt : ∀ i : Fin k,
+      (axialGreedyCut a s₀).1 = l1Norm (modeContract a i (axialGreedyCut a s₀).2) := by
+    intro i
+    rw [hout, hval]
+    exact axialGreedy_multi_axial_optimal a p hfix i
+  refine ⟨hout, ?_, hopt, ?_⟩
+  · intro i
+    rw [hout]
+    exact hfix i
+  · intro i sᵢ
+    rw [hopt i]
+    have hcongr :
+        modeContract a i (Function.update (axialGreedyCut a s₀).2 i sᵢ) =
+          modeContract a i (axialGreedyCut a s₀).2 := by
+      apply modeContract_congr
+      intro j hj
+      exact Function.update_of_ne hj _ _
+    rw [← modeContract_dotProduct a i (Function.update (axialGreedyCut a s₀).2 i sᵢ),
+      hcongr, Function.update_self]
+    exact dotProduct_signVecToReal_le_l1Norm sᵢ _
+
+
 /-- Order-2 specialization: Algorithm 12's sweep on `matrixTensorEquiv m n A` coincides
 identically with Algorithm 4's `greedyCutStep A`. -/
 theorem axialGreedySweep_fin2_eq_greedyCutStep {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
@@ -698,6 +967,12 @@ noncomputable def tensorGreedyStep {k : ℕ} {n : Fin k → ℕ} (r : Tensor n)
     (s : SignTensorFactors n) : Tensor n :=
   r - (⟪rankOneSignTensor s, r⟫ / ∏ i : Fin k, (n i : ℝ)) • rankOneSignTensor s
 
+/-- Unfolding formula for `tensorGreedyStep`. -/
+theorem tensorGreedyStep_def {k : ℕ} {n : Fin k → ℕ} (r : Tensor n) (s : SignTensorFactors n) :
+    tensorGreedyStep r s =
+      r - (⟪rankOneSignTensor s, r⟫ / ∏ i : Fin k, (n i : ℝ)) • rankOneSignTensor s := by
+  rfl
+
 /-- Algorithm 13 orthogonality: the updated remainder `r_{k+1}` is orthogonal to `s_{k+1}`. -/
 theorem tensorGreedyStep_orthogonal {k : ℕ} {n : Fin k → ℕ} (hn : ∀ i, 0 < n i)
     (r : Tensor n) (s : SignTensorFactors n) :
@@ -736,6 +1011,11 @@ noncomputable def tensorGreedyResidual {k : ℕ} {n : Fin k → ℕ} (a : Tensor
     let r := tensorGreedyResidual a oracle j
     tensorGreedyStep r (oracle r)
 
+/-- Initial remainder of Algorithm 13 equals the input tensor `a`. -/
+theorem tensorGreedyResidual_zero {k : ℕ} {n : Fin k → ℕ} (a : Tensor n)
+    (oracle : Tensor n → SignTensorFactors n) :
+    tensorGreedyResidual a oracle 0 = a := by rfl
+
 /-- Width-`w` tensor signed cut decomposition produced by Algorithm 13 (Section 5.2). -/
 noncomputable def tensorGreedyDecomp {k : ℕ} {n : Fin k → ℕ} (a : Tensor n)
     (oracle : Tensor n → SignTensorFactors n) (w : ℕ) : TensorSignedCutDecomp n w where
@@ -743,6 +1023,12 @@ noncomputable def tensorGreedyDecomp {k : ℕ} {n : Fin k → ℕ} (a : Tensor n
     let r := tensorGreedyResidual a oracle j.1
     ⟪rankOneSignTensor (oracle r), r⟫ / ∏ i : Fin k, (n i : ℝ)
   factors j := oracle (tensorGreedyResidual a oracle j.1)
+
+/-- Sign tensor factor `j` produced by Algorithm 13 equals `oracle (r_j)`. -/
+theorem tensorGreedyDecomp_factors {k : ℕ} {n : Fin k → ℕ} (a : Tensor n)
+    (oracle : Tensor n → SignTensorFactors n) (w : ℕ) (j : Fin w) :
+    (tensorGreedyDecomp a oracle w).factors j = oracle (tensorGreedyResidual a oracle j.1) := by
+  rfl
 
 /-- Algorithm 13 decomposition invariant: `a - ∑_{j < w} (c_j / ∏ n_i) s_j = r_w`. -/
 theorem tensorGreedyDecomp_residual_eq {k : ℕ} {n : Fin k → ℕ} (a : Tensor n)
@@ -799,18 +1085,21 @@ theorem tensorGreedyDecomp_exp_decay {k : ℕ} {n : Fin k → ℕ} (hn : ∀ i, 
   set P : ℝ := ∏ i : Fin k, (n i : ℝ)
   have hPpos : 0 < P :=
     Finset.prod_pos fun i _ ↦ Nat.cast_pos.mpr (hn i)
-  have hstep_dec : ∀ j < w,
-      ‖tensorGreedyResidual a oracle (j + 1)‖ ^ 2 ≤
-        (1 - α ^ 2 / P) * ‖tensorGreedyResidual a oracle j‖ ^ 2 := by
-    intro j hj
-    change ‖tensorGreedyStep (tensorGreedyResidual a oracle j)
-      (oracle (tensorGreedyResidual a oracle j))‖ ^ 2 ≤ _
+  refine geometricDecay_of_step (f := fun j ↦ ‖tensorGreedyResidual a oracle j‖ ^ 2)
+    (fun j ↦ sq_nonneg _) (fun j _ ↦ ?_) (fun j hj ↦ ?_)
+  · change ‖tensorGreedyStep (tensorGreedyResidual a oracle j)
+        (oracle (tensorGreedyResidual a oracle j))‖ ^ 2 ≤ _
+    rw [tensorGreedyStep_norm_sq hn]
+    have hnn : 0 ≤ ⟪rankOneSignTensor (oracle (tensorGreedyResidual a oracle j)),
+        tensorGreedyResidual a oracle j⟫ ^ 2 / P := by positivity
+    linarith
+  · change ‖tensorGreedyStep (tensorGreedyResidual a oracle j)
+        (oracle (tensorGreedyResidual a oracle j))‖ ^ 2 ≤ _
     rw [tensorGreedyStep_norm_sq hn]
     have hsq : (α * ‖tensorGreedyResidual a oracle j‖) ^ 2 ≤
         ⟪rankOneSignTensor (oracle (tensorGreedyResidual a oracle j)),
           tensorGreedyResidual a oracle j⟫ ^ 2 := by
-      have h1 := mul_self_le_mul_self (mul_nonneg hα (norm_nonneg _)) (hprop j hj)
-      simpa [sq, sq_abs] using h1
+      simpa [sq, sq_abs] using mul_self_le_mul_self (mul_nonneg hα (norm_nonneg _)) (hprop j hj)
     have hdiv : (α * ‖tensorGreedyResidual a oracle j‖) ^ 2 / P ≤
         ⟪rankOneSignTensor (oracle (tensorGreedyResidual a oracle j)),
           tensorGreedyResidual a oracle j⟫ ^ 2 / P :=
@@ -819,56 +1108,6 @@ theorem tensorGreedyDecomp_exp_decay {k : ℕ} {n : Fin k → ℕ} (hn : ∀ i, 
         (α * ‖tensorGreedyResidual a oracle j‖) ^ 2 / P =
         (1 - α ^ 2 / P) * ‖tensorGreedyResidual a oracle j‖ ^ 2 := by ring
     linarith
-  by_cases ha0 : ‖a‖ = 0
-  · have hzero : ∀ j ≤ w, ‖tensorGreedyResidual a oracle j‖ ^ 2 = 0 := by
-      intro j hj
-      induction j with
-      | zero => simp [tensorGreedyResidual, ha0]
-      | succ m ih =>
-        have hle : ‖tensorGreedyResidual a oracle (m + 1)‖ ^ 2 ≤
-            ‖tensorGreedyResidual a oracle m‖ ^ 2 := by
-          change ‖tensorGreedyStep (tensorGreedyResidual a oracle m)
-            (oracle (tensorGreedyResidual a oracle m))‖ ^ 2 ≤ _
-          rw [tensorGreedyStep_norm_sq hn]
-          have hnn : 0 ≤ ⟪rankOneSignTensor (oracle (tensorGreedyResidual a oracle m)),
-              tensorGreedyResidual a oracle m⟫ ^ 2 / P := by positivity
-          linarith
-        have hprev := ih (Nat.le_of_succ_le hj)
-        nlinarith [sq_nonneg ‖tensorGreedyResidual a oracle (m + 1)‖]
-    rw [hzero w le_rfl, ha0]
-    simp
-  · by_cases hw0 : w = 0
-    · subst hw0; simp [tensorGreedyResidual]
-    · have hapos : 0 < ‖a‖ := lt_of_le_of_ne (norm_nonneg a) (Ne.symm ha0)
-      have hrate_nonneg : 0 ≤ 1 - α ^ 2 / P := by
-        have h0 := hprop 0 (Nat.pos_of_ne_zero hw0)
-        simp only [tensorGreedyResidual] at h0
-        have hcs : |⟪rankOneSignTensor (oracle a), a⟫| ≤ Real.sqrt P * ‖a‖ := by
-          have h1 := abs_real_inner_le_norm (rankOneSignTensor (oracle a)) a
-          have hns : ‖rankOneSignTensor (oracle a)‖ = Real.sqrt P := by
-            rw [← Real.sqrt_sq (norm_nonneg _), rankOneSignTensor_norm_sq]
-          simpa [hns] using h1
-        have hα_le : α ≤ Real.sqrt P := by nlinarith
-        have hα_sq : α ^ 2 ≤ P := by
-          have hmul := mul_self_le_mul_self hα hα_le
-          rw [Real.mul_self_sqrt (le_of_lt hPpos)] at hmul
-          simpa [sq] using hmul
-        have hdiv_le : α ^ 2 / P ≤ 1 := (div_le_one hPpos).mpr hα_sq
-        linarith
-      have hind : ∀ j ≤ w, ‖tensorGreedyResidual a oracle j‖ ^ 2 ≤
-          (1 - α ^ 2 / P) ^ j * ‖a‖ ^ 2 := by
-        intro j hj
-        induction j with
-        | zero => simp [tensorGreedyResidual]
-        | succ m ih =>
-          calc
-            ‖tensorGreedyResidual a oracle (m + 1)‖ ^ 2
-              ≤ (1 - α ^ 2 / P) * ‖tensorGreedyResidual a oracle m‖ ^ 2 :=
-                hstep_dec m (Nat.lt_of_succ_le hj)
-            _ ≤ (1 - α ^ 2 / P) * ((1 - α ^ 2 / P) ^ m * ‖a‖ ^ 2) :=
-                mul_le_mul_of_nonneg_left (ih (Nat.le_of_succ_le hj)) hrate_nonneg
-            _ = (1 - α ^ 2 / P) ^ (m + 1) * ‖a‖ ^ 2 := by ring
-      exact hind w le_rfl
 
 /-- Unconditional exponential decay for Algorithm 13 under a `γ`-approximate tensor signed cut
 oracle (for `k > 0` and positive mode sizes `n_i > 0`). -/
@@ -892,6 +1131,12 @@ theorem approxCut_tensorGreedyDecomp_exp_decay {k : ℕ} {n : Fin k → ℕ}
 def tensorGram {k : ℕ} {n : Fin k → ℕ} {w : ℕ}
     (factors : Fin w → SignTensorFactors n) : Matrix (Fin w) (Fin w) ℝ :=
   Matrix.of fun a b ↦ ∏ i : Fin k, (signVecToReal (factors a i) ⬝ᵥ signVecToReal (factors b i))
+
+/-- Entrywise formula for `tensorGram`. -/
+theorem tensorGram_apply {k : ℕ} {n : Fin k → ℕ} {w : ℕ}
+    (factors : Fin w → SignTensorFactors n) (a b : Fin w) :
+    tensorGram factors a b =
+      ∏ i : Fin k, (signVecToReal (factors a i) ⬝ᵥ signVecToReal (factors b i)) := by rfl
 
 /-- The right-hand side vector `S_wᵀ a ∈ ℝ^w` with `j`-th entry `⟨s_j, a⟩` (Section 5.3). -/
 noncomputable def tensorRhs {k : ℕ} {n : Fin k → ℕ} {w : ℕ} (a : Tensor n)

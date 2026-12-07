@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Linfeng Ye, Shayan Mohajer Hamidi, Renhao
    Tan, En-Hui Yang, "Bayes Conditional Distribution Estimation for Knowledge Distillation Based
-   on Conditional Mutual Information", arXiv:2401.08732 (v1), https://arxiv.org/abs/2401.08732v1.
+   on Conditional Mutual Information", arXiv:2401.08732 (v2), https://arxiv.org/abs/2401.08732v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Empirical conditional mutual information (CMI) realization under dataset measure
 concentration characterizations, temperature-softmax argmax invariance, low- and high-temperature
 asymptotics, interior CMI peaking, and the frozen-centroid fine-tuning KL decomposition and
 equality characterization for maximum conditional mutual information (MCMI) estimation in
-`arXiv:2401.08732v1`, formalized under standard Lean axioms.
+`arXiv:2401.08732v2`, formalized under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ equality characterization for maximum conditional mutual information (MCMI) esti
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2401.08732v1`):
+In `main.tex` (`arXiv:2401.08732v2`):
 * Section 4.2, `\label{eq:emp_CMI}` and `\label{eq:Qemp}` (`main.tex:249-253`):
   `classCentroid_empDatasetMeasure`, `modelCMI_empDatasetMeasure`, `empCMI_eq_avg_sum`,
   `empCMI_nonneg`, `empCMI_eq_zero_iff`.

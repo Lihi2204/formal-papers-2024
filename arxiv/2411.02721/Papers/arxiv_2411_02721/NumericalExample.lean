@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.NoncentralChiSquared.Gaussian
 # Section 5 Numerical Example: Symmetric Beta–Gaussian Mixture
 
 Formalizes the two-dimensional multimodal Gaussian mixture example of Section 5
-(`\label{Section_Nume}`) of `arXiv:2411.02721` (2026-07-08):
+of `arXiv:2411.02721` (2026-07-08):
 
 * Symmetric `Beta(δ, δ)` mixing density `betaMixPDFReal` and probability measure `betaMixMeasure`
   on `(-1, 1)` obtained from `D = (C + 1) / 2 ~ Beta(δ, δ)`.
@@ -499,6 +499,11 @@ section NoncentralChiSquaredRepresentation
 def numNoncentrality (c : ℝ) : ℝ≥0 :=
   ⟨max 0 (c ^ 2 / (1 - c ^ 2)), le_max_left 0 _⟩
 
+/-- Definitional unfolding of `numNoncentrality`. -/
+theorem numNoncentrality_def (c : ℝ) :
+    numNoncentrality c = ⟨max 0 (c ^ 2 / (1 - c ^ 2)), le_max_left 0 _⟩ := by
+  rw [numNoncentrality]
+
 /-- For `c ∈ (-1, 1)`, `(numNoncentrality c : ℝ) = c ^ 2 / (1 - c ^ 2)`. -/
 @[simp, grind =]
 theorem coe_numNoncentrality {c : ℝ} (hc : c ∈ Ioo (-1 : ℝ) 1) :
@@ -560,11 +565,11 @@ theorem section5_map_norm_sq_div_eq_noncentralChiSquared {c : ℝ} (hc : c ∈ I
 `φ_c(x) = F_χ^{2, c²/(1 - c²)}((‖x‖² + 2) / (1 - c²))`. -/
 theorem section5_condProb_eq_noncentralChiSquared {n : ℕ} {c : ℝ} (hc : c ∈ Ioo (-1 : ℝ) 1)
     (x : EuclideanSpace ℝ (Fin n)) :
-    condProb numMean numChol (g_num (n := n)) c x =
+    condProb numMean numChol (gNum (n := n)) c x =
       (TauCeti.Probability.noncentralChiSquaredMeasure 2 (numNoncentrality c)).real
         (Iic ((‖x‖ ^ 2 + 2) / (1 - c ^ 2))) := by
   have h1c : 0 < 1 - c ^ 2 := by nlinarith [hc.1, hc.2]
-  have hset : {ξ : EuclideanSpace ℝ (Fin 2) | g_num x ξ ≤ 0} =
+  have hset : {ξ : EuclideanSpace ℝ (Fin 2) | gNum x ξ ≤ 0} =
       (fun ξ : EuclideanSpace ℝ (Fin 2) ↦ ‖ξ‖ ^ 2 / (1 - c ^ 2)) ⁻¹'
         Iic ((‖x‖ ^ 2 + 2) / (1 - c ^ 2)) := by
     ext ξ
@@ -579,7 +584,7 @@ theorem section5_condProb_eq_noncentralChiSquared {n : ℕ} {c : ℝ} (hc : c �
 `Φ(x) = ∫_{(-1, 1)} m(c) F_χ^{2, c²/(1 - c²)}((‖x‖² + 2) / (1 - c²)) dc`. -/
 theorem section5_probFun_eq_integral_noncentralChiSquared {n : ℕ} {δ : ℝ} (hδ : 0 < δ)
     (x : EuclideanSpace ℝ (Fin n)) :
-    probFun (betaMixMeasure δ) numMean numChol (g_num (n := n)) x =
+    probFun (betaMixMeasure δ) numMean numChol (gNum (n := n)) x =
       ∫ c in Ioo (-1 : ℝ) 1,
         betaMixPDFReal δ c *
           (TauCeti.Probability.noncentralChiSquaredMeasure 2 (numNoncentrality c)).real
@@ -618,31 +623,106 @@ private lemma noncentralChiSquaredPDFReal_two_eq_besselI (l : ℝ≥0) {u : ℝ}
     rw [TauCeti.Probability.noncentralChiSquaredPDFReal_eq_besselI (by norm_num) hlpos' hu]
     norm_num
 
-private lemma noncentralChiSquaredPDFReal_two_le_half (l : ℝ≥0) {u : ℝ} (hu : 0 < u) :
-    TauCeti.Probability.noncentralChiSquaredPDFReal 2 l u ≤ 1 / 2 := by
-  rw [noncentralChiSquaredPDFReal_two_eq_besselI l hu]
-  have hbes := besselI_zero_le_exp (Real.sqrt_nonneg ((l : ℝ) * u))
-  have h1 : (1 / 2 : ℝ) * Real.exp (-(u + (l : ℝ)) / 2) *
-      Real.besselI 0 (Real.sqrt ((l : ℝ) * u)) ≤
-      (1 / 2 : ℝ) * (Real.exp (-(u + (l : ℝ)) / 2) *
-        Real.exp (Real.sqrt ((l : ℝ) * u))) := by
-    rw [← mul_assoc]
-    exact mul_le_mul_of_nonneg_left hbes (by positivity)
-  have hexp_comb : Real.exp (-(u + (l : ℝ)) / 2) * Real.exp (Real.sqrt ((l : ℝ) * u)) =
-      Real.exp (-(Real.sqrt u - Real.sqrt (l : ℝ)) ^ 2 / 2) := by
-    rw [← Real.exp_add]
-    congr 1
-    have hsq1 : Real.sqrt u ^ 2 = u := Real.sq_sqrt hu.le
-    have hsq2 : Real.sqrt (l : ℝ) ^ 2 = (l : ℝ) := Real.sq_sqrt l.2
-    have hsqrt_mul : Real.sqrt ((l : ℝ) * u) = Real.sqrt (l : ℝ) * Real.sqrt u :=
-      Real.sqrt_mul l.2 u
-    rw [hsqrt_mul]
-    nlinarith [hsq1, hsq2]
-  rw [hexp_comb] at h1
-  have hexp_le : Real.exp (-(Real.sqrt u - Real.sqrt (l : ℝ)) ^ 2 / 2) ≤ 1 :=
-    Real.exp_le_one_iff.mpr (div_nonpos_of_nonpos_of_nonneg
-      (neg_nonpos.mpr (sq_nonneg _)) (by norm_num))
-  nlinarith
+private lemma rpow_sub_two_mul_noncentralChiSquaredPDFReal_le {n : ℕ} {δ : ℝ} (hδ : 0 < δ)
+    {c : ℝ} (hc : c ∈ Ioo (-1 : ℝ) 1) (y : EuclideanSpace ℝ (Fin n)) :
+    (1 - c ^ 2) ^ (δ - 2) *
+      TauCeti.Probability.noncentralChiSquaredPDFReal 2 (numNoncentrality c)
+        ((‖y‖ ^ 2 + 2) / (1 - c ^ 2)) ≤ 324 := by
+  have h1c : 0 < 1 - c ^ 2 := by nlinarith [hc.1, hc.2]
+  have h1c_le : 1 - c ^ 2 ≤ 1 := by nlinarith [sq_nonneg c]
+  have hu : 0 < (‖y‖ ^ 2 + 2) / (1 - c ^ 2) := by positivity
+  have hexp_bound :
+      TauCeti.Probability.noncentralChiSquaredPDFReal 2 (numNoncentrality c)
+        ((‖y‖ ^ 2 + 2) / (1 - c ^ 2)) ≤
+        (1 / 2 : ℝ) * Real.exp (-(1 / (18 * (1 - c ^ 2)))) := by
+    rw [noncentralChiSquaredPDFReal_two_eq_besselI (numNoncentrality c) hu]
+    have hbes := besselI_zero_le_exp
+      (Real.sqrt_nonneg ((numNoncentrality c : ℝ) * ((‖y‖ ^ 2 + 2) / (1 - c ^ 2))))
+    have h1 : (1 / 2 : ℝ) *
+        Real.exp (-(((‖y‖ ^ 2 + 2) / (1 - c ^ 2)) + (numNoncentrality c : ℝ)) / 2) *
+        Real.besselI 0 (Real.sqrt ((numNoncentrality c : ℝ) * ((‖y‖ ^ 2 + 2) / (1 - c ^ 2)))) ≤
+        (1 / 2 : ℝ) *
+          (Real.exp (-(((‖y‖ ^ 2 + 2) / (1 - c ^ 2)) + (numNoncentrality c : ℝ)) / 2) *
+            Real.exp (Real.sqrt ((numNoncentrality c : ℝ) * ((‖y‖ ^ 2 + 2) / (1 - c ^ 2))))) := by
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_left hbes (by positivity)
+    have hexp_comb :
+        Real.exp (-(((‖y‖ ^ 2 + 2) / (1 - c ^ 2)) + (numNoncentrality c : ℝ)) / 2) *
+          Real.exp (Real.sqrt ((numNoncentrality c : ℝ) * ((‖y‖ ^ 2 + 2) / (1 - c ^ 2)))) =
+          Real.exp (-(Real.sqrt ((‖y‖ ^ 2 + 2) / (1 - c ^ 2)) -
+            Real.sqrt (numNoncentrality c : ℝ)) ^ 2 / 2) := by
+      rw [← Real.exp_add]
+      congr 1
+      have hsq1 : Real.sqrt ((‖y‖ ^ 2 + 2) / (1 - c ^ 2)) ^ 2 =
+          (‖y‖ ^ 2 + 2) / (1 - c ^ 2) := Real.sq_sqrt hu.le
+      have hsq2 : Real.sqrt (numNoncentrality c : ℝ) ^ 2 = (numNoncentrality c : ℝ) :=
+        Real.sq_sqrt (numNoncentrality c).2
+      have hsqrt_mul :
+          Real.sqrt ((numNoncentrality c : ℝ) * ((‖y‖ ^ 2 + 2) / (1 - c ^ 2))) =
+            Real.sqrt (numNoncentrality c : ℝ) * Real.sqrt ((‖y‖ ^ 2 + 2) / (1 - c ^ 2)) :=
+        Real.sqrt_mul (numNoncentrality c).2 _
+      rw [hsqrt_mul]
+      nlinarith [hsq1, hsq2]
+    rw [hexp_comb] at h1
+    have hsqrt_u : Real.sqrt ((‖y‖ ^ 2 + 2) / (1 - c ^ 2)) =
+        Real.sqrt (‖y‖ ^ 2 + 2) / Real.sqrt (1 - c ^ 2) :=
+      Real.sqrt_div (by positivity) _
+    have hsqrt_l : Real.sqrt (numNoncentrality c : ℝ) = |c| / Real.sqrt (1 - c ^ 2) := by
+      rw [coe_numNoncentrality hc, Real.sqrt_div (sq_nonneg c), Real.sqrt_sq_eq_abs]
+    have h43 : (4 / 3 : ℝ) ≤ Real.sqrt (‖y‖ ^ 2 + 2) :=
+      Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg ‖y‖])
+    have hc_abs : |c| ≤ 1 := abs_le.mpr ⟨hc.1.le, hc.2.le⟩
+    have hdiff : (1 / 3 : ℝ) / Real.sqrt (1 - c ^ 2) ≤
+        Real.sqrt ((‖y‖ ^ 2 + 2) / (1 - c ^ 2)) - Real.sqrt (numNoncentrality c : ℝ) := by
+      rw [hsqrt_u, hsqrt_l, ← sub_div]
+      exact div_le_div_of_nonneg_right (by linarith) (Real.sqrt_nonneg _)
+    have hsq_ge : 1 / (9 * (1 - c ^ 2)) ≤
+        (Real.sqrt ((‖y‖ ^ 2 + 2) / (1 - c ^ 2)) - Real.sqrt (numNoncentrality c : ℝ)) ^ 2 := by
+      have hsq := pow_le_pow_left₀ (by positivity) hdiff 2
+      have heq : ((1 / 3 : ℝ) / Real.sqrt (1 - c ^ 2)) ^ 2 = 1 / (9 * (1 - c ^ 2)) := by
+        rw [div_pow, Real.sq_sqrt h1c.le]
+        field_simp [h1c.ne']
+        norm_num
+      linarith
+    have hhalf : 1 / (18 * (1 - c ^ 2)) = (1 / (9 * (1 - c ^ 2))) / 2 := by
+      field_simp [h1c.ne']
+      norm_num
+    have hexp_le : Real.exp (-(Real.sqrt ((‖y‖ ^ 2 + 2) / (1 - c ^ 2)) -
+        Real.sqrt (numNoncentrality c : ℝ)) ^ 2 / 2) ≤ Real.exp (-(1 / (18 * (1 - c ^ 2)))) :=
+      Real.exp_le_exp.mpr (by linarith)
+    exact h1.trans (mul_le_mul_of_nonneg_left hexp_le (by norm_num))
+  have hrpow_le : (1 - c ^ 2) ^ (δ - 2) ≤ (1 - c ^ 2) ^ (-2 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_ge h1c h1c_le (by linarith)
+  have hneg2 : (1 - c ^ 2) ^ (-2 : ℝ) = ((1 - c ^ 2) ^ 2)⁻¹ := by
+    rw [show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg h1c.le, Real.rpow_natCast]
+  have hw_pos : 0 < 1 / (18 * (1 - c ^ 2)) := by positivity
+  have hexp_w : (1 / (18 * (1 - c ^ 2))) ^ 2 / (Nat.factorial 2 : ℝ) ≤
+      Real.exp (1 / (18 * (1 - c ^ 2))) :=
+    Real.pow_div_factorial_le_exp _ hw_pos.le 2
+  have hexp_inv : Real.exp (-(1 / (18 * (1 - c ^ 2)))) ≤ 648 * (1 - c ^ 2) ^ 2 := by
+    rw [Real.exp_neg]
+    have hden : 0 < (1 / (18 * (1 - c ^ 2))) ^ 2 / (Nat.factorial 2 : ℝ) := by positivity
+    have hinv := inv_anti₀ hden hexp_w
+    have heq : ((1 / (18 * (1 - c ^ 2))) ^ 2 / (Nat.factorial 2 : ℝ))⁻¹ =
+        648 * (1 - c ^ 2) ^ 2 := by
+      rw [Nat.factorial_two]
+      field_simp [h1c.ne']
+      norm_num
+    linarith
+  calc (1 - c ^ 2) ^ (δ - 2) *
+        TauCeti.Probability.noncentralChiSquaredPDFReal 2 (numNoncentrality c)
+          ((‖y‖ ^ 2 + 2) / (1 - c ^ 2))
+      ≤ (1 - c ^ 2) ^ (-2 : ℝ) * ((1 / 2 : ℝ) * Real.exp (-(1 / (18 * (1 - c ^ 2))))) := by
+        exact mul_le_mul hrpow_le hexp_bound
+          (TauCeti.Probability.noncentralChiSquaredPDFReal_nonneg 2 _ _)
+          (Real.rpow_nonneg h1c.le _)
+    _ ≤ ((1 - c ^ 2) ^ 2)⁻¹ * ((1 / 2 : ℝ) * (648 * (1 - c ^ 2) ^ 2)) := by
+        rw [hneg2]
+        exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hexp_inv (by norm_num))
+          (by positivity)
+    _ = 324 := by
+        field_simp [h1c.ne']
+        norm_num
 
 private lemma hasDerivAt_noncentralChiSquared_cdf_two (l : ℝ≥0) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun s : ℝ ↦ (TauCeti.Probability.noncentralChiSquaredMeasure 2 l).real (Iic s))
@@ -713,18 +793,18 @@ private lemma hasFDerivAt_norm_sq_sec5 {n : ℕ} (x : EuclideanSpace ℝ (Fin n)
     id_eq, real_inner_smul_left, real_inner_comm x w]
   ring
 
-/-- **Repaired gradient formula for `Φ(x)` (Section 5, `δ > 1`)**:
+/-- **Repaired gradient formula for `Φ(x)` (Section 5, `δ > 0`)**:
 `∇Φ(x) = ((Γ(2δ) / (2^{2δ - 2} Γ(δ)²))`
 `∫_{(-1, 1)} (1 - c²)^{δ - 2} f_χ^{2, c²/(1 - c²)}((‖x‖² + 2) / (1 - c²)) dc) x`. -/
-theorem section5_gradient_probFun_eq {n : ℕ} {δ : ℝ} (hδ : 1 < δ)
+theorem section5_gradient_probFun_eq {n : ℕ} {δ : ℝ} (hδ : 0 < δ)
     (x : EuclideanSpace ℝ (Fin n)) :
-    gradient (probFun (betaMixMeasure δ) numMean numChol (g_num (n := n))) x =
+    gradient (probFun (betaMixMeasure δ) numMean numChol (gNum (n := n))) x =
       ((Real.Gamma (2 * δ) / ((2 : ℝ) ^ (2 * δ - 2) * Real.Gamma δ ^ 2)) *
         ∫ c in Ioo (-1 : ℝ) 1,
           (1 - c ^ 2) ^ (δ - 2) *
             TauCeti.Probability.noncentralChiSquaredPDFReal 2 (numNoncentrality c)
               ((‖x‖ ^ 2 + 2) / (1 - c ^ 2))) • x := by
-  have hδ0 : 0 < δ := zero_lt_one.trans hδ
+  have hδ0 : 0 < δ := hδ
   let μ : Measure ℝ := volume.restrict (Ioo (-1 : ℝ) 1)
   let F : EuclideanSpace ℝ (Fin n) → ℝ → ℝ := fun y c ↦
     betaMixPDFReal δ c *
@@ -738,7 +818,7 @@ theorem section5_gradient_probFun_eq {n : ℕ} {δ : ℝ} (hδ : 1 < δ)
   let F' : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ := fun y c ↦
     (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin n))) (scalarDeriv y c • y)
   have hF_eq : ∀ y : EuclideanSpace ℝ (Fin n),
-      probFun (betaMixMeasure δ) numMean numChol (g_num (n := n)) y = ∫ c, F y c ∂μ := fun y ↦
+      probFun (betaMixMeasure δ) numMean numChol (gNum (n := n)) y = ∫ c, F y c ∂μ := fun y ↦
     section5_probFun_eq_integral_noncentralChiSquared hδ0 y
   have hpoint_deriv : ∀ y : EuclideanSpace ℝ (Fin n), ∀ c ∈ Ioo (-1 : ℝ) 1,
       HasFDerivAt (fun z ↦ F z c) (F' y c) y := by
@@ -849,18 +929,17 @@ theorem section5_gradient_probFun_eq {n : ℕ} {δ : ℝ} (hδ : 1 < δ)
     have hvec_meas : Measurable (fun c : ℝ ↦ scalarDeriv x c • x) := hsc_meas.smul measurable_const
     exact ((InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin n))).continuous.measurable.comp
       hvec_meas).aestronglyMeasurable
+  have : IsFiniteMeasure μ := ⟨by rw [Measure.restrict_apply_univ]; exact measure_Ioo_lt_top⟩
   let C_pref : ℝ := |Real.Gamma (2 * δ) / ((2 : ℝ) ^ (2 * δ - 2) * Real.Gamma δ ^ 2)| *
-    (1 / 2) * (‖x‖ + 1)
-  let bound : ℝ → ℝ := fun c ↦ C_pref * (1 - c ^ 2) ^ (δ - 2)
-  have hbound_int : Integrable bound μ :=
-    (integrableOn_one_sub_sq_rpow_sub_two hδ).const_mul C_pref
+    324 * (‖x‖ + 1)
+  let bound : ℝ → ℝ := fun _ ↦ C_pref
+  have hbound_int : Integrable bound μ := integrable_const C_pref
   have hbound_le : ∀ᵐ c ∂μ, ∀ y ∈ ball x 1, ‖F' y c‖ ≤ bound c := by
     refine ae_restrict_of_forall_mem measurableSet_Ioo fun c hc y hy ↦ ?_
     have h1c : 0 < 1 - c ^ 2 := by nlinarith [hc.1, hc.2]
-    have ht_pos : 0 < (‖y‖ ^ 2 + 2) / (1 - c ^ 2) := by positivity
     have hpdf_nn := TauCeti.Probability.noncentralChiSquaredPDFReal_nonneg 2
       (numNoncentrality c) ((‖y‖ ^ 2 + 2) / (1 - c ^ 2))
-    have hpdf_le := noncentralChiSquaredPDFReal_two_le_half (numNoncentrality c) ht_pos
+    have hprod_le := rpow_sub_two_mul_noncentralChiSquaredPDFReal_le hδ hc y
     have hy_le : ‖y‖ ≤ ‖x‖ + 1 := by
       have hdist : ‖y - x‖ < 1 := by simpa only [mem_ball, dist_eq_norm] using hy
       have htri : ‖y‖ ≤ ‖y - x‖ + ‖x‖ := by
@@ -873,26 +952,27 @@ theorem section5_gradient_probFun_eq {n : ℕ} {δ : ℝ} (hδ : 1 < δ)
     dsimp only [scalarDeriv, bound, C_pref]
     rw [abs_mul, abs_mul, abs_of_pos (Real.rpow_pos_of_pos h1c _), abs_of_nonneg hpdf_nn]
     have h1 : |Real.Gamma (2 * δ) / ((2 : ℝ) ^ (2 * δ - 2) * Real.Gamma δ ^ 2)| *
-        (1 - c ^ 2) ^ (δ - 2) *
-        TauCeti.Probability.noncentralChiSquaredPDFReal 2 (numNoncentrality c)
-          ((‖y‖ ^ 2 + 2) / (1 - c ^ 2)) ≤
-        |Real.Gamma (2 * δ) / ((2 : ℝ) ^ (2 * δ - 2) * Real.Gamma δ ^ 2)| *
-          (1 - c ^ 2) ^ (δ - 2) * (1 / 2) :=
-      mul_le_mul_of_nonneg_left hpdf_le (by positivity [Real.rpow_pos_of_pos h1c (δ - 2)])
+        ((1 - c ^ 2) ^ (δ - 2) *
+          TauCeti.Probability.noncentralChiSquaredPDFReal 2 (numNoncentrality c)
+            ((‖y‖ ^ 2 + 2) / (1 - c ^ 2))) ≤
+        |Real.Gamma (2 * δ) / ((2 : ℝ) ^ (2 * δ - 2) * Real.Gamma δ ^ 2)| * 324 :=
+      mul_le_mul_of_nonneg_left hprod_le (abs_nonneg _)
     calc |Real.Gamma (2 * δ) / ((2 : ℝ) ^ (2 * δ - 2) * Real.Gamma δ ^ 2)| *
           (1 - c ^ 2) ^ (δ - 2) *
           TauCeti.Probability.noncentralChiSquaredPDFReal 2 (numNoncentrality c)
             ((‖y‖ ^ 2 + 2) / (1 - c ^ 2)) * ‖y‖
-        ≤ (|Real.Gamma (2 * δ) / ((2 : ℝ) ^ (2 * δ - 2) * Real.Gamma δ ^ 2)| *
-            (1 - c ^ 2) ^ (δ - 2) * (1 / 2)) * (‖x‖ + 1) :=
-          mul_le_mul h1 hy_le (norm_nonneg y) (by positivity [Real.rpow_pos_of_pos h1c (δ - 2)])
-      _ = |Real.Gamma (2 * δ) / ((2 : ℝ) ^ (2 * δ - 2) * Real.Gamma δ ^ 2)| *
-            (1 / 2) * (‖x‖ + 1) * (1 - c ^ 2) ^ (δ - 2) := by ring
+        = |Real.Gamma (2 * δ) / ((2 : ℝ) ^ (2 * δ - 2) * Real.Gamma δ ^ 2)| *
+            ((1 - c ^ 2) ^ (δ - 2) *
+              TauCeti.Probability.noncentralChiSquaredPDFReal 2 (numNoncentrality c)
+                ((‖y‖ ^ 2 + 2) / (1 - c ^ 2))) * ‖y‖ := by ring
+      _ ≤ (|Real.Gamma (2 * δ) / ((2 : ℝ) ^ (2 * δ - 2) * Real.Gamma δ ^ 2)| * 324) *
+            (‖x‖ + 1) :=
+          mul_le_mul h1 hy_le (norm_nonneg y) (by positivity)
   have hdiff_ae : ∀ᵐ c ∂μ, ∀ y ∈ ball x 1, HasFDerivAt (fun z ↦ F z c) (F' y c) y :=
     ae_restrict_of_forall_mem measurableSet_Ioo fun c hc y _ ↦ hpoint_deriv y c hc
   have hfd_int := hasFDerivAt_integral_of_dominated_of_fderiv_le (ball_mem_nhds x zero_lt_one)
     (Filter.Eventually.of_forall hF_meas) hF_int hF'_meas hbound_le hbound_int hdiff_ae
-  have hfd_prob : HasFDerivAt (probFun (betaMixMeasure δ) numMean numChol (g_num (n := n)))
+  have hfd_prob : HasFDerivAt (probFun (betaMixMeasure δ) numMean numChol (gNum (n := n)))
       (∫ c, F' x c ∂μ) x :=
     hfd_int.congr_of_eventuallyEq (Filter.Eventually.of_forall hF_eq)
   have hint_F' : Integrable (F' x) μ := by
@@ -908,8 +988,7 @@ theorem section5_gradient_probFun_eq {n : ℕ} {δ : ℝ} (hδ : 1 < δ)
       ext c; dsimp only [scalarDeriv]; ring
     rw [heq]
     refine Integrable.const_mul ?_ _
-    refine Integrable.mono' ((integrableOn_one_sub_sq_rpow_sub_two hδ).const_mul (1 / 2 : ℝ))
-      ?_ ?_
+    refine Integrable.mono' (integrable_const (324 : ℝ)) ?_ ?_
     · refine ((measurable_const.sub (measurable_id.pow_const 2)).pow_const (δ - 2)).mul ?_
         |>.aestronglyMeasurable
       have hnc : Measurable numNoncentrality := by
@@ -921,13 +1000,11 @@ theorem section5_gradient_probFun_eq {n : ℕ} {δ : ℝ} (hδ : 1 < δ)
           (measurable_const.div (measurable_const.sub (measurable_id.pow_const 2))))
     · refine ae_restrict_of_forall_mem measurableSet_Ioo fun c hc ↦ ?_
       have h1c : 0 < 1 - c ^ 2 := by nlinarith [hc.1, hc.2]
-      have ht_pos : 0 < (‖x‖ ^ 2 + 2) / (1 - c ^ 2) := by positivity
       have hpdf_nn := TauCeti.Probability.noncentralChiSquaredPDFReal_nonneg 2
         (numNoncentrality c) ((‖x‖ ^ 2 + 2) / (1 - c ^ 2))
-      have hpdf_le := noncentralChiSquaredPDFReal_two_le_half (numNoncentrality c) ht_pos
       rw [Real.norm_eq_abs, abs_mul, abs_of_pos (Real.rpow_pos_of_pos h1c _), abs_of_nonneg hpdf_nn]
-      nlinarith [Real.rpow_pos_of_pos h1c (δ - 2)]
-  have hgrad_int : gradient (probFun (betaMixMeasure δ) numMean numChol (g_num (n := n))) x =
+      exact rpow_sub_two_mul_noncentralChiSquaredPDFReal_le hδ hc x
+  have hgrad_int : gradient (probFun (betaMixMeasure δ) numMean numChol (gNum (n := n))) x =
       (∫ c, scalarDeriv x c ∂μ) • x := by
     rw [gradient, hfd_prob.fderiv]
     let L_map : (EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ) →L[ℝ] EuclideanSpace ℝ (Fin n) :=
@@ -956,10 +1033,10 @@ end NoncentralChiSquaredRepresentation
 section SphericalRadialExplicit
 
 /-- **Section 5 Slater condition (`γ₀ = 1/2`)**:
-Since `g_num(x, (0, c)ᵀ) = c² - ‖x‖² - 2 < -1 < -1/2` for all `x ∈ ℝⁿ` and `c ∈ (-1, 1)`,
-`IsUniformSlaterAt (betaMixMeasure δ) numMean (g_num (n := n)) xBar` holds everywhere. -/
+Since `gNum(x, (0, c)ᵀ) = c² - ‖x‖² - 2 < -1 < -1/2` for all `x ∈ ℝⁿ` and `c ∈ (-1, 1)`,
+`IsUniformSlaterAt (betaMixMeasure δ) numMean (gNum (n := n)) xBar` holds everywhere. -/
 theorem section5_isUniformSlaterAt {n : ℕ} (δ : ℝ) (xBar : EuclideanSpace ℝ (Fin n)) :
-    IsUniformSlaterAt (betaMixMeasure δ) numMean (g_num (n := n)) xBar := by
+    IsUniformSlaterAt (betaMixMeasure δ) numMean (gNum (n := n)) xBar := by
   rw [isUniformSlaterAt_iff]
   refine ⟨Set.univ, isOpen_univ, mem_univ xBar, 1 / 2, by norm_num, ?_⟩
   filter_upwards [ae_mem_Ioo_betaMixMeasure δ] with c hc x _
@@ -972,9 +1049,9 @@ theorem section5_isUniformSlaterAt {n : ℕ} (δ : ℝ) (xBar : EuclideanSpace �
   linarith
 
 /-- **Section 5 local exponential growth (`HasExpGrowthAt`)**:
-`g_num(x, ξ) = ‖ξ‖² - ‖x‖² - 2` satisfies `HasExpGrowthAt` at every `x̄ ∈ ℝⁿ`. -/
+`gNum(x, ξ) = ‖ξ‖² - ‖x‖² - 2` satisfies `HasExpGrowthAt` at every `x̄ ∈ ℝⁿ`. -/
 theorem section5_hasExpGrowthAt {n : ℕ} (xBar : EuclideanSpace ℝ (Fin n)) :
-    HasExpGrowthAt (g_num (n := n)) xBar :=
+    HasExpGrowthAt (gNum (n := n)) xBar :=
   erratum5_local_exp_growth_repair xBar
 
 private lemma sphere_fin2_sq_sum (v : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) :
@@ -995,7 +1072,7 @@ private lemma section5_disc_gt_one {n : ℕ} {c : ℝ} (hc : c ∈ Ioo (-1 : ℝ
 
 private lemma section5_ray_eval_eq {n : ℕ} {c : ℝ} (hc : c ∈ Ioo (-1 : ℝ) 1)
     (x : EuclideanSpace ℝ (Fin n)) (v : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) (r : ℝ) :
-    g_num x (numMean c + r • (numChol c).toEuclideanLin (v : EuclideanSpace ℝ (Fin 2))) =
+    gNum x (numMean c + r • (numChol c).toEuclideanLin (v : EuclideanSpace ℝ (Fin 2))) =
       (1 - c ^ 2) * r ^ 2 +
         2 * c * Real.sqrt (1 - c ^ 2) * ((v : EuclideanSpace ℝ (Fin 2)) 1) * r -
         (‖x‖ ^ 2 + 2 - c ^ 2) := by
@@ -1027,7 +1104,7 @@ private lemma section5_ray_factor_eq {n : ℕ} {c : ℝ} (hc : c ∈ Ioo (-1 : �
     let D := ‖x‖ ^ 2 + 2 - c ^ 2 * ((v : EuclideanSpace ℝ (Fin 2)) 0) ^ 2
     let r₀ := (-c * ((v : EuclideanSpace ℝ (Fin 2)) 1) + Real.sqrt D) / Real.sqrt (1 - c ^ 2)
     let r₁ := (c * ((v : EuclideanSpace ℝ (Fin 2)) 1) + Real.sqrt D) / Real.sqrt (1 - c ^ 2)
-    g_num x (numMean c + r • (numChol c).toEuclideanLin (v : EuclideanSpace ℝ (Fin 2))) =
+    gNum x (numMean c + r • (numChol c).toEuclideanLin (v : EuclideanSpace ℝ (Fin 2))) =
       (1 - c ^ 2) * (r - r₀) * (r + r₁) := by
   intro D r₀ r₁
   have h1c : 0 < 1 - c ^ 2 := by nlinarith [hc.1, hc.2]
@@ -1103,7 +1180,7 @@ private lemma section5_r₁_pos {n : ℕ} {c : ℝ} (hc : c ∈ Ioo (-1 : ℝ) 1
 /-- Every direction `(v, c)` with `c ∈ (-1, 1)` lies in the finite radial direction set `F(x)`. -/
 theorem section5_mem_finDirSet {n : ℕ} {c : ℝ} (hc : c ∈ Ioo (-1 : ℝ) 1)
     (x : EuclideanSpace ℝ (Fin n)) (v : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) :
-    (v, c) ∈ finDirSet numMean numChol (g_num (n := n)) x := by
+    (v, c) ∈ finDirSet numMean numChol (gNum (n := n)) x := by
   rw [mem_finDirSet_iff]
   let D := ‖x‖ ^ 2 + 2 - c ^ 2 * ((v : EuclideanSpace ℝ (Fin 2)) 0) ^ 2
   let r₀ := (-c * ((v : EuclideanSpace ℝ (Fin 2)) 1) + Real.sqrt D) / Real.sqrt (1 - c ^ 2)
@@ -1122,7 +1199,7 @@ theorem section5_mem_finDirSet {n : ℕ} {c : ℝ} (hc : c ∈ Ioo (-1 : ℝ) 1)
 `ρ_c(x, v) = (-c v₂ + √(‖x‖² + 2 - c² v₁²)) / √(1 - c²)`. -/
 theorem section5_radialRadius_eq {n : ℕ} {c : ℝ} (hc : c ∈ Ioo (-1 : ℝ) 1)
     (x : EuclideanSpace ℝ (Fin n)) (v : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) :
-    (radialRadius numMean numChol (g_num (n := n)) c x v).toReal =
+    (radialRadius numMean numChol (gNum (n := n)) c x v).toReal =
       (-c * (v : EuclideanSpace ℝ (Fin 2)) 1 +
         Real.sqrt (‖x‖ ^ 2 + 2 - c ^ 2 * ((v : EuclideanSpace ℝ (Fin 2)) 0) ^ 2)) /
         Real.sqrt (1 - c ^ 2) := by
@@ -1132,7 +1209,7 @@ theorem section5_radialRadius_eq {n : ℕ} {c : ℝ} (hc : c ∈ Ioo (-1 : ℝ) 
   have hr₁ : 0 < (c * ((v : EuclideanSpace ℝ (Fin 2)) 1) + Real.sqrt D) / Real.sqrt (1 - c ^ 2) :=
     section5_r₁_pos hc x v
   have h1c : 0 < 1 - c ^ 2 := by nlinarith [hc.1, hc.2]
-  have hset : {r : ℝ | 0 ≤ r ∧ g_num x (numMean c + r • (numChol c).toEuclideanLin (v : _)) ≤ 0} =
+  have hset : {r : ℝ | 0 ≤ r ∧ gNum x (numMean c + r • (numChol c).toEuclideanLin (v : _)) ≤ 0} =
       Icc (0 : ℝ) r₀ := by
     ext r
     simp only [mem_ofPred_eq, mem_Icc, section5_ray_factor_eq hc x v r]
@@ -1153,7 +1230,7 @@ theorem section5_radialRadius_eq {n : ℕ} {c : ℝ} (hc : c ∈ Ioo (-1 : ℝ) 
           (r - r₀) ≤ 0 :=
         mul_nonpos_of_nonneg_of_nonpos hfac_pos.le (sub_nonpos.mpr hle)
       linarith
-  have henn : radialRadius numMean numChol (g_num (n := n)) c x v = ENNReal.ofReal r₀ := by
+  have henn : radialRadius numMean numChol (gNum (n := n)) c x v = ENNReal.ofReal r₀ := by
     rw [radialRadius_apply, hset]
     refine le_antisymm ?_ (le_sSup ⟨r₀, ⟨hr₀.le, le_rfl⟩, rfl⟩)
     refine sSup_le ?_
@@ -1165,13 +1242,13 @@ theorem section5_radialRadius_eq {n : ℕ} {c : ℝ} (hc : c ∈ Ioo (-1 : ℝ) 
 `e_c(x, v) = 1 - exp(-ρ_c(x, v)² / 2)`. -/
 theorem section5_radialProb_eq {n : ℕ} {c : ℝ} (hc : c ∈ Ioo (-1 : ℝ) 1)
     (x : EuclideanSpace ℝ (Fin n)) (v : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) :
-    radialProb numMean numChol (g_num (n := n)) c x v =
-      1 - Real.exp (-((radialRadius numMean numChol (g_num (n := n)) c x v).toReal) ^ 2 / 2) := by
-  have hg_cont : Continuous (g_num x) := by
-    rw [show g_num x = fun ξ : EuclideanSpace ℝ (Fin 2) ↦ ‖ξ‖ ^ 2 - ‖x‖ ^ 2 - 2 by
+    radialProb numMean numChol (gNum (n := n)) c x v =
+      1 - Real.exp (-((radialRadius numMean numChol (gNum (n := n)) c x v).toReal) ^ 2 / 2) := by
+  have hg_cont : Continuous (gNum x) := by
+    rw [show gNum x = fun ξ : EuclideanSpace ℝ (Fin 2) ↦ ‖ξ‖ ^ 2 - ‖x‖ ^ 2 - 2 by
       ext ξ; exact g_num_apply x ξ]
     fun_prop
-  have hg_cvx : ConvexOn ℝ Set.univ (g_num x) := by
+  have hg_cvx : ConvexOn ℝ Set.univ (gNum x) := by
     refine ⟨convex_univ, fun ξ₁ _ ξ₂ _ a b ha hb hab ↦ ?_⟩
     simp only [g_num_apply, smul_eq_mul]
     have hnorm_cvx := convexOn_univ_norm.2 (mem_univ ξ₁) (mem_univ ξ₂) ha hb hab
@@ -1189,13 +1266,13 @@ theorem section5_radialProb_eq {n : ℕ} {c : ℝ} (hc : c ∈ Ioo (-1 : ℝ) 1)
     calc ‖a • ξ₁ + b • ξ₂‖ ^ 2 - ‖x‖ ^ 2 - 2
         ≤ a * ‖ξ₁‖ ^ 2 + b * ‖ξ₂‖ ^ 2 - (a + b) * (‖x‖ ^ 2 + 2) := by rw [hab]; linarith
       _ = a * (‖ξ₁‖ ^ 2 - ‖x‖ ^ 2 - 2) + b * (‖ξ₂‖ ^ 2 - ‖x‖ ^ 2 - 2) := by ring
-  have hneg : g_num x (numMean c) < 0 := by
+  have hneg : gNum x (numMean c) < 0 := by
     rw [g_num_apply, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, numMean_apply_zero,
       numMean_apply_one]
     simp only [Real.norm_eq_abs, sq_abs, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
       zero_add]
     nlinarith [hc.1, hc.2, sq_nonneg ‖x‖]
-  let r₀ := (radialRadius numMean numChol (g_num (n := n)) c x v).toReal
+  let r₀ := (radialRadius numMean numChol (gNum (n := n)) c x v).toReal
   have hr₀ : 0 < r₀ := by
     dsimp only [r₀]
     rw [section5_radialRadius_eq hc x v]
@@ -1229,9 +1306,9 @@ theorem section5_radialProb_eq {n : ℕ} {c : ℝ} (hc : c ∈ Ioo (-1 : ℝ) 1)
 `∇_x e_c(x, v) = ((ρ_c(x, v) exp(-ρ_c(x, v)² / 2)) / √((1 - c²)(‖x‖² + 2 - c² v₁²))) x`. -/
 theorem section5_gradient_radialProb_eq {n : ℕ} {c : ℝ} (hc : c ∈ Ioo (-1 : ℝ) 1)
     (x : EuclideanSpace ℝ (Fin n)) (v : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) :
-    gradient (fun y ↦ radialProb numMean numChol (g_num (n := n)) c y v) x =
-      (((radialRadius numMean numChol (g_num (n := n)) c x v).toReal *
-          Real.exp (-((radialRadius numMean numChol (g_num (n := n)) c x v).toReal) ^ 2 / 2)) /
+    gradient (fun y ↦ radialProb numMean numChol (gNum (n := n)) c y v) x =
+      (((radialRadius numMean numChol (gNum (n := n)) c x v).toReal *
+          Real.exp (-((radialRadius numMean numChol (gNum (n := n)) c x v).toReal) ^ 2 / 2)) /
         Real.sqrt ((1 - c ^ 2) *
           (‖x‖ ^ 2 + 2 - c ^ 2 * ((v : EuclideanSpace ℝ (Fin 2)) 0) ^ 2))) • x := by
   have h1c : 0 < 1 - c ^ 2 := by nlinarith [hc.1, hc.2]
@@ -1240,7 +1317,7 @@ theorem section5_gradient_radialProb_eq {n : ℕ} {c : ℝ} (hc : c ∈ Ioo (-1 
   have hD_pos : 0 < D x := zero_lt_one.trans (section5_disc_gt_one hc x v)
   let ρ_fun : EuclideanSpace ℝ (Fin n) → ℝ := fun y ↦
     (-c * ((v : EuclideanSpace ℝ (Fin 2)) 1) + Real.sqrt (D y)) / Real.sqrt (1 - c ^ 2)
-  have hcongr : (fun y ↦ radialProb numMean numChol (g_num (n := n)) c y v) =
+  have hcongr : (fun y ↦ radialProb numMean numChol (gNum (n := n)) c y v) =
       fun y ↦ 1 - Real.exp (-(ρ_fun y) ^ 2 / 2) := by
     ext y
     rw [section5_radialProb_eq hc y v, section5_radialRadius_eq hc y v]
@@ -1289,7 +1366,7 @@ theorem section5_gradient_radialProb_eq {n : ℕ} {c : ℝ} (hc : c ∈ Ioo (-1 
       InnerProductSpace.toDual_apply_apply, real_inner_smul_left, smul_eq_mul]
     ring
   rw [hcongr, (hasGradientAt_iff_hasFDerivAt.mpr htotal).gradient]
-  have hρ_eq : ρ_fun x = (radialRadius numMean numChol (g_num (n := n)) c x v).toReal :=
+  have hρ_eq : ρ_fun x = (radialRadius numMean numChol (gNum (n := n)) c x v).toReal :=
     (section5_radialRadius_eq hc x v).symm
   have hsqrt_mul : Real.sqrt (1 - c ^ 2) * Real.sqrt (D x) =
       Real.sqrt ((1 - c ^ 2) * D x) :=

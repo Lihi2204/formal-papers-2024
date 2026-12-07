@@ -1,11 +1,13 @@
-# Sorting Inversion Sequences (`arXiv:2401.06662v2`)
+# Sorting Inversion Sequences (`arXiv:2401.06662v6`)
+
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Sorting inversion sequences*
 - **Author(s)**: Toufik Mansour, Howard Skogman, Rebecca Smith
 - **Copyright**: Copyright © 2024 Toufik Mansour, Howard Skogman, Rebecca Smith (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.06662 (`arXiv:2401.06662v2`); DOI: https://doi.org/10.46298/dmtcs.14010; Discrete Mathematics & Theoretical Computer Science, vol. 27:1, Permutation Patterns 2024, Special issues (February 11, 2025) dmtcs:14010
+- **Source**: https://arxiv.org/abs/2401.06662 (`arXiv:2401.06662v6`); DOI: https://doi.org/10.46298/dmtcs.14010; Discrete Mathematics & Theoretical Computer Science, vol. 27:1, Permutation Patterns 2024, Special issues (February 11, 2025) dmtcs:14010
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source article (`InvSeqFinal.tex`). No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,12 +15,12 @@
 ## Overview
 
 This directory provides a machine-checked Lean 4 formalization of *Sorting inversion
-sequences* (`arXiv:2401.06662v2`, `InvSeqFinal.tex`) in
+sequences* (`arXiv:2401.06662v6`, `InvSeqFinal.tex`) in
 `namespace Papers.arxiv_2401_06662`, exported via `Papers/arxiv_2401_06662.lean`.
 
 The formalization covers every definition, sorting algorithm, nondeterministic machine model,
 pattern-avoidance characterization, combinatorial enumeration, generating-tree succession rule,
-and formal power-series / kernel-method equation in `InvSeqFinal.tex` (`arXiv:2401.06662v2`)
+and formal power-series / kernel-method equation in `InvSeqFinal.tex` (`arXiv:2401.06662v6`)
 with `0 sorry` under standard Lean axioms, replacing four printed statement discrepancies with
 sharp repaired theorems (paired with machine-checked counterexample disproofs, documented in
 `## Formalization Notes`). It also provides canonical `PaperLib` carrier bridges using
@@ -60,7 +62,7 @@ and `List.exactOccSetWords`, including the `n : ℕ` canonical `n`-layer pop-sta
 
 ## Formalization Notes
 
-During formalization of `InvSeqFinal.tex` (`arXiv:2401.06662v2`,
+During formalization of `InvSeqFinal.tex` (`arXiv:2401.06662v6`,
 DMTCS vol. 27:1), four mathematical statement discrepancies in Sections 3.1 and 4.1 were verified by
 machine-checked counterexamples and paired with sharp repaired theorems, and two minor prose notation
 notes in Sections 3.2 and 4.3 were resolved:

@@ -2,35 +2,35 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaoyang Pang, Wanchun Liu, Dusit Niyato,
    Daniel Quevedo, Branka Vucetic, Yonghui Li, "Wireless Human-Machine Collaboration in Industry
-   5.0", arXiv:2410.14153 (v1), https://arxiv.org/abs/2410.14153. Original paper copyright (c)
+   5.0", arXiv:2410.14153 (v2), https://arxiv.org/abs/2410.14153. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2410_14153.Defs
 public import Papers.arxiv_2410_14153.HarqChannelDistributions
 public import PaperLib.Probability.MarkovChain.ReversibleBernstein
 public import PaperLib.Probability.MarkovProcess.IntertwiningDuality
 public import PaperLib.Probability.ProbabilityMassFunction.Basic
 public import TauCeti.Probability.Process.MarkovChain
 public import Mathlib.Probability.Distributions.Geometric
+import Papers.arxiv_2410_14153.Defs
 
 /-!
 # Stochastic Human Control Loop Cycle-Length Distributions
 
 Stochastic cycle-length distributions between consecutive closed human control loops in Section
-III-A.3 (`Human_Machine_Collaboration.tex`, `arXiv:2410.14153v1`, equations (14)--(19)):
+III-A.3 (`Human_Machine_Collaboration.tex`, `arXiv:2410.14153v2`, equations (15)--(20)):
 
-1. **Consecutive human control loop count (`openHumanCountProb`, eq. 16)**: shifted geometric PMF
+1. **Consecutive human control loop count (`openHumanCountProb`, eq. 17)**: shifted geometric PMF
    $m \mapsto (1 - \bar{p}_H)\bar{p}_H^{m-1}$, normalization, moments, and `geometricMeasure`.
-2. **SH delay sum convolution (`shDelayConv` vs `paperShDelayConv`, eq. 17)**: exact $m$-fold
+2. **SH delay sum convolution (`shDelayConv` vs `paperShDelayConv`, eq. 18)**: exact $m$-fold
    convolution, shift erratum (`paperShDelayConv_eq_shDelayConv_shift`), and independent-sum law.
-3. **Markovian human lag sum (`lagSumProb`, eq. 18)**: finite-path sum probabilities over
+3. **Markovian human lag sum (`lagSumProb`, eq. 19)**: finite-path sum probabilities over
    `TauCeti.Probability.markovChainLaw` and stationary marginal invariance.
 4. **Conditional and marginal cycle length (`closedLoopIntervalCondProb`,
-   `closedLoopIntervalProb`, eqs. 15 & 19)**: Tonelli normalization, support on $l \ge 3$,
+   `closedLoopIntervalProb`, eqs. 16 & 20)**: Tonelli normalization, support on $l \ge 3$,
    error-free specialization, and finite mean plus exponential moment summability.
 
 ## Main declarations
@@ -49,13 +49,13 @@ III-A.3 (`Human_Machine_Collaboration.tex`, `arXiv:2410.14153v1`, equations (14)
 
 ## Source correspondence
 
-* `Human_Machine_Collaboration.tex` (`arXiv:2410.14153v1`), Section III-A.3, eqs. (14)--(19).
+* `Human_Machine_Collaboration.tex` (`arXiv:2410.14153v2`), Section III-A.3, eqs. (15)--(20).
 
 ## Formalization Notes
 
-* `\label{eq:DistriS-H}` (eq. 17) writes $w_{k-i+1}$ instead of $w_{k-i}$, shifting indices by
-  $m - 1$ (`paperShDelayConv_eq_shDelayConv_shift`). `\label{eq:CondiProb}` (eq. 19) similarly
-  writes $v_{l-m-k+1,m}$ instead of $v_{l-m-k,m}$. Both exact and verbatim forms are formalized.
+* Eq. (18) writes $w_{k-i+1}$ instead of $w_{k-i}$, shifting indices by $m - 1$
+  (`paperShDelayConv_eq_shDelayConv_shift`). Eq. (20) similarly writes $v_{l-m-k+1,m}$ instead
+  of $v_{l-m-k,m}$. Both exact and verbatim forms are formalized.
 -/
 
 public section
@@ -65,11 +65,11 @@ namespace Papers.arxiv_2410_14153
 open Function MeasureTheory ProbabilityTheory Filter Topology BigOperators Matrix
 open scoped ENNReal NNReal unitInterval
 
-/-! ### 1. Consecutive Human Control Loop Count Distribution (Equation 16) -/
+/-! ### 1. Consecutive Human Control Loop Count Distribution (Equation 17) -/
 
 section OpenHumanCount
 
-/-- Equation (16): probability $\mathbb{P}[M = m] = (1 - \bar{p}_H)
+/-- Equation (17): probability $\mathbb{P}[M = m] = (1 - \bar{p}_H)
 \bar{p}_H^{m-1}$ for $m \ge 1$ (and $0$ at $m = 0$) of $m$ human control loops per cycle. -/
 def openHumanCountProb (pBarH : ℝ) (m : ℕ) : ℝ :=
   if m = 0 then 0 else (1 - pBarH) * pBarH ^ (m - 1)
@@ -156,11 +156,11 @@ theorem openHumanCountProb_eq_geometricMeasure {pBarH : ℝ} (hp0 : 0 ≤ pBarH)
 
 end OpenHumanCount
 
-/-! ### 2. SH Delay Sum Convolution (Equation 17) -/
+/-! ### 2. SH Delay Sum Convolution (Equation 18) -/
 
 section ShDelayConvolution
 
-/-- Corrected $m$-fold discrete convolution $w_{k,m}$ of an SH delay PMF `w` (eq. 17). -/
+/-- Corrected $m$-fold discrete convolution $w_{k,m}$ of an SH delay PMF `w` (eq. 18). -/
 def shDelayConv (w : ℕ → ℝ) : ℕ → ℕ → ℝ
   | 0 => fun k ↦ if k = 0 then 1 else 0
   | 1 => w
@@ -186,7 +186,7 @@ lemma shDelayConv_succ_apply (w : ℕ → ℝ) {m : ℕ} (hm : 1 ≤ m) (k : ℕ
     shDelayConv w (m + 1) k = ∑ i ∈ Finset.Icc 1 k, shDelayConv w m i * w (k - i) := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hm; rfl
 
-/-- Verbatim formula in `\label{eq:DistriS-H}` (eq. 17) with shifted index `w (k - i + 1)`. -/
+/-- Verbatim formula in eq. (18) with shifted index `w (k - i + 1)`. -/
 def paperShDelayConv (w : ℕ → ℝ) : ℕ → ℕ → ℝ
   | 0 => fun k ↦ if k = 0 then 1 else 0
   | 1 => w
@@ -238,7 +238,7 @@ lemma shDelayConv_succ_eq_sum_range {w : ℕ → ℝ} (hw0 : w 0 = 0) {m : ℕ} 
   rw [shDelayConv_succ_apply w hm, Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot (by omega),
     shDelayConv_zero_of_lt hw0 hm, zero_mul, zero_add]; rfl
 
-/-- Shift relation between verbatim `paperShDelayConv` (eq. 17) and `shDelayConv`: for $m \ge 1$
+/-- Shift relation between verbatim `paperShDelayConv` (eq. 18) and `shDelayConv`: for $m \ge 1$
 and $w_0 = 0$, $w_{k,m}^{\mathrm{paper}} = w_{k + m - 1, m}$ for all $k \in \mathbb{N}$. -/
 theorem paperShDelayConv_eq_shDelayConv_shift {w : ℕ → ℝ} (hw0 : w 0 = 0) {m : ℕ} (hm : 1 ≤ m)
     (k : ℕ) :
@@ -373,11 +373,11 @@ theorem pmf_sum_eq_shDelayConv {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
 
 end ShDelayConvolution
 
-/-! ### 3. Markovian Human Control Lag Sum Distribution (Equation 18) -/
+/-! ### 3. Markovian Human Control Lag Sum Distribution (Equation 19) -/
 
 section MarkovLagSum
 
-/-- Equation (18): probability $v_{k,m}$ that `m` consecutive steps of a
+/-- Equation (19): probability $v_{k,m}$ that `m` consecutive steps of a
 finite-state Markovian human lag chain `(M, v)` with state lag `lag : S → ℕ` sum to `k`. -/
 def lagSumProb {S : Type*} [Fintype S] (M : Matrix S S ℝ) (v : S → ℝ) (lag : S → ℕ) :
     ℕ → ℕ → ℝ
@@ -542,11 +542,11 @@ theorem markovChainLaw_eval_eq_of_isStationaryMeasure {S : Type*} [Fintype S] [D
 
 end MarkovLagSum
 
-/-! ### 4. Conditional and Marginal Cycle-Length Distributions (Equations 15 & 19) -/
+/-! ### 4. Conditional and Marginal Cycle-Length Distributions (Equations 16 & 20) -/
 
 section CycleLengthDistributions
 
-/-- Equation (19), corrected convolution index: conditional probability
+/-- Equation (20), corrected convolution index: conditional probability
 $z_{l,m} = \mathbb{P}[L = l \mid M = m] = \sum_{k=1}^{l-m} w_{k,m} v_{l-m-k,m}$ for $l > m$. -/
 def closedLoopIntervalCondProb (w v : ℕ → ℕ → ℝ) (m l : ℕ) : ℝ :=
   if l ≤ m then 0 else ∑ k ∈ Finset.Icc 1 (l - m), w m k * v m (l - m - k)
@@ -555,7 +555,7 @@ lemma closedLoopIntervalCondProb_def (w v : ℕ → ℕ → ℝ) (m l : ℕ) :
     closedLoopIntervalCondProb w v m l =
       if l ≤ m then 0 else ∑ k ∈ Finset.Icc 1 (l - m), w m k * v m (l - m - k) := by rfl
 
-/-- Verbatim formula in `\label{eq:CondiProb}` (eq. 19) with `v m (l - m - k + 1)`. -/
+/-- Verbatim formula in eq. (20) with `v m (l - m - k + 1)`. -/
 def paperClosedLoopIntervalCondProb (w v : ℕ → ℕ → ℝ) (m l : ℕ) : ℝ :=
   if l ≤ m then 0 else ∑ k ∈ Finset.Icc 1 (l - m), w m k * v m (l - m - k + 1)
 
@@ -563,7 +563,7 @@ lemma paperClosedLoopIntervalCondProb_def (w v : ℕ → ℕ → ℝ) (m l : ℕ
     paperClosedLoopIntervalCondProb w v m l =
       if l ≤ m then 0 else ∑ k ∈ Finset.Icc 1 (l - m), w m k * v m (l - m - k + 1) := by rfl
 
-/-- Equation (15): marginal cycle-length probability
+/-- Equation (16): marginal cycle-length probability
 $z_l = \mathbb{P}[L = l] = \sum_{m=0}^\infty z_{l,m}\mathbb{P}[M = m]$. -/
 noncomputable def closedLoopIntervalProb (w v : ℕ → ℕ → ℝ) (pBarH : ℝ) (l : ℕ) : ℝ :=
   ∑' m : ℕ, closedLoopIntervalCondProb w v m l * openHumanCountProb pBarH m

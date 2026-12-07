@@ -1,8 +1,10 @@
 # Formalization of `arXiv:2403.11825`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Title**: *Beyond directed hypergraphs: heterogeneous hypergraphs and spectral centralities*  
 **Authors**: Gonzalo Contreras-Aso, Regino Criado, Miguel Romance  
-**Source**: [arXiv:2403.11825](https://arxiv.org/abs/2403.11825)  
+**Source**: [arXiv:2403.11825v2](https://arxiv.org/abs/2403.11825)  
 **Lean umbrella**: `Papers.arxiv_2403_11825` (`Papers/arxiv_2403_11825.lean`)
 
 ## Formalization Notes

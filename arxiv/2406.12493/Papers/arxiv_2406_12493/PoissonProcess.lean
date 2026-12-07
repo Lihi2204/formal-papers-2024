@@ -40,8 +40,7 @@ All results are proved under standard Lean axioms.
 ## Source correspondence
 
 - `Large-Deviations-Calcium-Channels-Final--3.tex`
-  (`arXiv:2406.12493v1`), Section 1 Eqs. (359)–(369) (`\label{eq: Z definition}`–
-  `\label{eq: Z definition next}`) and Section 4.
+  (`arXiv:2406.12493v1`), Section 1 Eqs. (19)–(22) and Section 4.
 -/
 
 public section
@@ -146,9 +145,14 @@ theorem isPoissonRandomMeasure_poissonChannel :
     IsPoissonRandomMeasure poissonChannelMeasure
       (TauCeti.Probability.renewalArrivalMeasure (fun n (ω : PoissonChannelOmega) ↦ ω n))
       nnvolume := by
+  have hmeas : ∀ n : ℕ, Measurable (poissonCoord n) := fun n ↦ measurable_pi_apply n
+  have hindep : ProbabilityTheory.iIndepFun poissonCoord poissonChannelMeasure :=
+    iIndepFun_poissonCoord
+  have hlaw : ∀ n : ℕ, HasLaw (fun ω : PoissonChannelOmega ↦ (poissonCoord n ω : ℝ))
+      (expMeasure (1 : ℝ≥0)) poissonChannelMeasure :=
+    hasLaw_poissonCoord_coe
   have h := TauCeti.Probability.isPoissonRandomMeasure_renewalArrivalMeasure_of_expMeasure
-    (T := poissonCoord) (r := (1 : ℝ≥0)) (fun n ↦ measurable_pi_apply n)
-    iIndepFun_poissonCoord hasLaw_poissonCoord_coe
+    (T := poissonCoord) (r := (1 : ℝ≥0)) hmeas hindep hlaw
   simpa using h
 
 /-- Good-sample-path predicate on `PoissonChannelOmega`: every inter-arrival time is strictly

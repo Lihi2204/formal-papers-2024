@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pedro Areias, Charles dos Santos, Rui Melicio,
    and Nuno Silvestre, "An implicit staggered algorithm for CPFEM-based analysis of aluminum",
-   arXiv:2401.15962 (v1), https://arxiv.org/abs/2401.15962. Original paper copyright (c) 2024 the
+   arXiv:2401.15962 (v2), https://arxiv.org/abs/2401.15962. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 
 This module formalizes Section 5 of Pedro Areias, Charles dos Santos, Rui Melicio, and Nuno
 Silvestre, *An implicit staggered algorithm for CPFEM-based analysis of aluminum*,
-`arXiv:2401.15962v1`.
+`arXiv:2401.15962v2`.
 
 To strongly couple the flow-law increment $\Delta\boldsymbol{\gamma} = \Gamma(\boldsymbol{\xi})$ and
 the linear hardening evolution $\widetilde{\boldsymbol{\xi}} = \Xi(\Delta\boldsymbol{\gamma},

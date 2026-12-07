@@ -1,5 +1,7 @@
 # Endpoint Estimates of Discrete Fractional Operators on Discrete Weighted Lebesgue Spaces (`arXiv:2412.19402v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Authors:** Xiong Hu, Xuebing Hao, Baode Li  
 **Source:** `arXiv:2412.19402v1` (`main.tex`)  
 **Lean Modules:** `Papers.arxiv_2412_19402.*` ([`Papers/arxiv_2412_19402/`](Papers/arxiv_2412_19402/))

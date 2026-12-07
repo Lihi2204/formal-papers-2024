@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2408.17093`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vladan Jaguzović, *"On Hollenbeck-Verbitsky conjecture for
 $4/3 < p < 2$ and reverse Riesz-type inequalities for $2<p<4$"* (`arXiv:2408.17093`).
 
@@ -8,7 +10,7 @@ $4/3 < p < 2$ and reverse Riesz-type inequalities for $2<p<4$"* (`arXiv:2408.170
 - **Title**: *On Hollenbeck-Verbitsky conjecture for $4/3 < p < 2$ and reverse Riesz-type inequalities for $2<p<4$*
 - **Author(s)**: Vladan Jaguzović
 - **Copyright**: Copyright © 2024 Vladan Jaguzović (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.17093 (`arXiv:2408.17093v1`); arXiv math.CV (2024)
+- **Source**: https://arxiv.org/abs/2408.17093 (`arXiv:2408.17093v2`); arXiv math.CV (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -106,7 +108,7 @@ lake exe axioms --module Papers.arxiv_2408_17093
 
 Source checked:
 `Riesz-inequalities-and-reverse-Riesz-inequalities.tex`
-(779 compiled lines; `arXiv:2408.17093v1`). All discrepancies are reported collegially;
+(779 compiled lines; `arXiv:2408.17093v2`). All discrepancies are reported collegially;
 Theorems 1 and 2 and Lemmas 3–8 remain completely valid as proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 

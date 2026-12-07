@@ -44,9 +44,10 @@ hydrodynamic stellar wind equilibrium.
 * `wind_separable_harmonic_and_curl_free`: harmonicity $\Delta p_0(x) = 0$ and irrotationality of
   the mass flux $\nabla \times (\rho_0 v_0)(x) = 0$ whenever the separated Euler balance holds in
   a neighborhood of $x$ with $p_1(t) - v_1(t)^2 \ne 0$ and $\dot{v}_1(t) \ne 0$.
-* `harmonic_potential_mass_current`, `wind_separable_riccati_ode`: potential representation
-  $\rho_0 v_0 = \nabla \varphi_0$, $p_0 = v_{00}\varphi_0$ ($v_{00} < 0$) and derivation of the
-  temporal Riccati ODE $p_1(t) - v_1(t)^2 = -(1/v_{00})\dot{v}_1(t)$.
+* `exists_harmonic_potential_of_wind_separable`, `harmonic_potential_mass_current`,
+  `wind_separable_riccati_ode`: potential representation $\rho_0 v_0 = \nabla \varphi_0$,
+  $p_0 = v_{00}\varphi_0$ ($v_{00} < 0$) and derivation of the temporal Riccati ODE
+  $p_1(t) - v_1(t)^2 = -(1/v_{00})\dot{v}_1(t)$.
 * `riccati_pressureless_blowup`: pressureless ($p_1 = 0$) inverse-time blow-up solution
   $v_1(t) = (|v_{00}|(t - t_0))^{-1} = -(|v_{00}|(t_0 - t))^{-1}$.
 * `arcoth`, `arcoth_pos_of_one_lt`, `coth_arcoth`, `arcoth_coth`, `hasDerivAt_arcoth`,
@@ -64,26 +65,26 @@ hydrodynamic stellar wind equilibrium.
 ## Source correspondence
 
 * `ms.tex`, Section 4:
-  - `\eqref{eu1}`, `\eqref{eu2}`: `IsStationaryWindEquilibrium`.
-  - `\eqref{mc2}` and unnumbered consequence: `wind_separable_continuity_eval`,
+  - Eqs. (62)–(63): `IsStationaryWindEquilibrium`.
+  - Eq. (64) and eq. (65) consequence: `wind_separable_continuity_eval`,
     `wind_separable_continuity`.
-  - `\eqref{eu2a}` and unnumbered divergence/curl consequences:
+  - Eq. (66) and eq. (67) divergence/curl consequences:
     `wind_separable_euler_factorization`, `wind_separable_harmonic_and_curl_free`.
-  - `\eqref{blowup}`, `\eqref{blowup1}`: `harmonic_potential_mass_current`,
-    `wind_separable_riccati_ode`.
-  - Unnumbered $p_1 = 0$ discussion: `riccati_pressureless_blowup`.
-  - Unnumbered quadrature, `\eqref{zeit1}`, `\eqref{zeit2}`, and unnumbered $C^2$ definition:
+  - Eqs. (68)–(69): `exists_harmonic_potential_of_wind_separable`,
+    `harmonic_potential_mass_current`, `wind_separable_riccati_ode`.
+  - Unnumbered $p_1 = 0$ discussion (`ms.tex:1004-1007`): `riccati_pressureless_blowup`.
+  - Eq. (70) quadrature, eqs. (71)–(73), and eq. (74) $C^2$ definition:
     `arcoth`, `riccati_const_pressure_integral`, `windRelaxationAmplitude`,
     `riccati_const_pressure_coth_solution`.
-  - Unnumbered quadratic-pressure ODE, explicit $v_1(t)$, and $t_{\mathrm{crit}}$:
+  - Eqs. (75)–(77) quadratic-pressure ODE, explicit $v_1(t)$, and $t_{\mathrm{crit}}$:
     `windBlowupCritTime`, `windBlowupAmplitude`, `riccati_quadratic_pressure_blowup`.
 
 ## Formalization Notes
 
-None. (In the unnumbered $p_1 = 0$ remark following `\eqref{blowup1}`, the source writes
+In the unnumbered $p_1 = 0$ remark following the Riccati ODE in Section 4, the source writes
 $v_1 \propto 1/(t_0 - t)$; fixing the proportionality constant to satisfy
 $0 - v_1^2 = -(1/v_{00})\dot{v}_1$ with $v_{00} < 0$ yields
-$v_1(t) = -(|v_{00}|(t_0 - t))^{-1} = (|v_{00}|(t - t_0))^{-1}$.)
+$v_1(t) = -(|v_{00}|(t_0 - t))^{-1} = (|v_{00}|(t - t_0))^{-1}$.
 -/
 
 public section
@@ -206,7 +207,7 @@ lemma isStationaryWindEquilibrium_def (ρ₀ p₀ : Vec3 → ℝ) (v₀ : Vec3 �
 
 /-- Characterization of `IsStationaryWindEquilibrium` as stationary momentum balance together with
 zero divergence of the mass flux. -/
-@[simp, grind =]
+@[grind =]
 lemma isStationaryWindEquilibrium_iff {ρ₀ p₀ : Vec3 → ℝ} {v₀ : Vec3 → Vec3} {x : Vec3} :
     IsStationaryWindEquilibrium ρ₀ p₀ v₀ x ↔
       ∇ p₀ x = -(ρ₀ x • directionalConvection v₀ v₀ x) ∧
@@ -326,6 +327,68 @@ theorem wind_separable_harmonic_and_curl_free {ρ₀ p₀ : Vec3 → ℝ} {v₀ 
     rw [vecCurl_const_smul, vecCurl_const_smul, vecCurl_gradient_eq_zero hp₀, smul_zero,
       eq_comm, smul_eq_zero] at hcurl_eq
     exact hcurl_eq.resolve_left (neg_ne_zero.mpr hdv)
+
+/-- **Existence of a harmonic velocity-flux potential from the separated Euler equation**
+(Section 4, eq. (68), `ms.tex:985-989`).
+If $p_0$ is $C^2$ at $x$, the separated Euler balance
+$(p_1(t) - v_1(t)^2)\nabla p_0(y) = -(\rho_0(y)\dot{v}_1(t))v_0(y)$ holds in a neighborhood of
+$x$ with $\mathrm{div}(\rho_0 v_0)(x) = 0$, $p_1(t) - v_1(t)^2 \ne 0$, and
+$\dot{v}_1(t) \ne 0$, then there exist a harmonic potential $\varphi_0$ ($\Delta \varphi_0(x) = 0$)
+and a nonzero constant $v_{00}$ such that $p_0 = v_{00}\varphi_0$ and
+$v_{00}\nabla \varphi_0 = v_{00}\rho_0 v_0 = \nabla p_0$ near $x$. -/
+theorem exists_harmonic_potential_of_wind_separable {ρ₀ p₀ : Vec3 → ℝ} {v₀ : Vec3 → Vec3}
+    {p₁ v₁ : ℝ → ℝ} {t : ℝ} {x : Vec3}
+    (hp₀ : ContDiffAt ℝ 2 p₀ x)
+    (heuler_nhd : ∀ᶠ y in 𝓝 x,
+      (p₁ t - (v₁ t) ^ 2) • ∇ p₀ y = -((ρ₀ y * deriv v₁ t) • v₀ y))
+    (hdiv : pointwiseDiv (fun y ↦ ρ₀ y • v₀ y) x = 0)
+    (hpv : p₁ t - (v₁ t) ^ 2 ≠ 0) (hdv : deriv v₁ t ≠ 0) :
+    ∃ (φ₀ : Vec3 → ℝ) (v₀₀ : ℝ),
+      v₀₀ ≠ 0 ∧
+      ContDiffAt ℝ 2 φ₀ x ∧
+      Δ φ₀ x = 0 ∧
+      (∀ y : Vec3, p₀ y = v₀₀ * φ₀ y) ∧
+      (∀ᶠ y in 𝓝 x, v₀₀ • ∇ φ₀ y = v₀₀ • (ρ₀ y • v₀ y) ∧
+        v₀₀ • (ρ₀ y • v₀ y) = ∇ p₀ y) ∧
+      (∀ᶠ y in 𝓝 x, ρ₀ y • v₀ y = ∇ φ₀ y) := by
+  have hharm_p := (wind_separable_harmonic_and_curl_free hp₀ heuler_nhd hdiv hpv hdv).1
+  let v₀₀ : ℝ := -(deriv v₁ t / (p₁ t - (v₁ t) ^ 2))
+  let φ₀ : Vec3 → ℝ := fun y ↦ v₀₀⁻¹ * p₀ y
+  have hv₀₀_ne : v₀₀ ≠ 0 := neg_ne_zero.mpr (div_ne_zero hdv hpv)
+  have hφ₀_cd : ContDiffAt ℝ 2 φ₀ x := contDiffAt_const.mul hp₀
+  have hφ₀_lap : Δ φ₀ x = 0 := by
+    change Δ (v₀₀⁻¹ • p₀) x = 0
+    have hf1 : fderiv ℝ (v₀₀⁻¹ • p₀) = fun y ↦ v₀₀⁻¹ • fderiv ℝ p₀ y :=
+      funext fun y ↦ fderiv_const_smul_at v₀₀⁻¹ p₀ y
+    rw [TauCeti.laplacian_eq_traceL, hf1, fderiv_const_smul_at, map_smul,
+      ← TauCeti.laplacian_eq_traceL, hharm_p, smul_zero]
+  have hp₀_eq : ∀ y : Vec3, p₀ y = v₀₀ * φ₀ y := fun y ↦ by
+    dsimp only [φ₀]
+    field_simp [hv₀₀_ne]
+  have hgrad_φ : ∀ y : Vec3, ∇ φ₀ y = v₀₀⁻¹ • ∇ p₀ y := fun y ↦ by
+    change ∇ (v₀₀⁻¹ • p₀) y = _
+    simpa [Pi.smul_def, smul_eq_mul] using
+      TauCeti.gradient_const_smul (f := p₀) (x := y) v₀₀⁻¹
+  have heq_nhd : ∀ᶠ y in 𝓝 x, v₀₀ • (ρ₀ y • v₀ y) = ∇ p₀ y := by
+    refine heuler_nhd.mono fun y hy ↦ ?_
+    have hrhs : -((ρ₀ y * deriv v₁ t) • v₀ y) =
+        (-(ρ₀ y * deriv v₁ t)) • v₀ y := (neg_smul _ _).symm
+    have hdiv_smul : ∇ p₀ y = (p₁ t - (v₁ t) ^ 2)⁻¹ • (-((ρ₀ y * deriv v₁ t) • v₀ y)) := by
+      rw [← hy, smul_smul, inv_mul_cancel₀ hpv, one_smul]
+    rw [smul_smul, hdiv_smul, hrhs, smul_smul]
+    congr 1
+    dsimp only [v₀₀]
+    ring
+  refine ⟨φ₀, v₀₀, hv₀₀_ne, hφ₀_cd, hφ₀_lap, hp₀_eq, ?_, ?_⟩
+  · refine heq_nhd.mono fun y hy ↦ ?_
+    have hvg : v₀₀ • ∇ φ₀ y = ∇ p₀ y := by
+      rw [hgrad_φ y, smul_smul, mul_inv_cancel₀ hv₀₀_ne, one_smul]
+    exact ⟨hvg.trans hy.symm, hy⟩
+  · refine heq_nhd.mono fun y hy ↦ ?_
+    calc ρ₀ y • v₀ y = v₀₀⁻¹ • (v₀₀ • (ρ₀ y • v₀ y)) := by
+          rw [smul_smul, inv_mul_cancel₀ hv₀₀_ne, one_smul]
+      _ = v₀₀⁻¹ • ∇ p₀ y := by rw [hy]
+      _ = ∇ φ₀ y := (hgrad_φ y).symm
 
 /-- **Harmonic potential mass-current identities.** If $\rho_0 v_0 = \nabla \varphi_0$ and
 $p_0 = v_{00}\varphi_0$ with $\varphi_0$ of class $C^2$ at $x$ and harmonic
@@ -757,6 +820,7 @@ curl-free mass flux, Riccati ODE, and asymptotic relaxation theorems simultaneou
 theorem exists_nontrivial_separable_wind_relaxation :
     ∃ (ρ₀ p₀ φ₀ : Vec3 → ℝ) (v₀ : Vec3 → Vec3) (v₀₀ : ℝ) (p₁ v₁ : ℝ → ℝ) (x : Vec3),
       v₀₀ < 0 ∧
+      ContDiffAt ℝ 2 φ₀ x ∧
       IsStationaryWindEquilibrium ρ₀ p₀ v₀ x ∧
       ρ₀ x ≠ 0 ∧
       Δ φ₀ x = 0 ∧
@@ -765,6 +829,9 @@ theorem exists_nontrivial_separable_wind_relaxation :
       (∀ y : Vec3, p₀ y = v₀₀ * φ₀ y) ∧
       Δ p₀ x = 0 ∧
       vecCurl (fun y ↦ ρ₀ y • v₀ y) x = 0 ∧
+      1 < v₁ 0 ∧
+      deriv v₁ 0 < 0 ∧
+      p₁ 0 - (v₁ 0) ^ 2 ≠ 0 ∧
       (∀ t : ℝ, 0 ≤ t →
         p₁ t - (v₁ t) ^ 2 = -(1 / v₀₀) * deriv v₁ t ∧
         (p₁ t - (v₁ t) ^ 2) • ∇ p₀ x = -((ρ₀ x * deriv v₁ t) • v₀ x)) ∧
@@ -842,6 +909,20 @@ theorem exists_nontrivial_separable_wind_relaxation :
     dsimp only [p₁, v₁, v₀₀] at hdt ⊢
     rw [habs1] at hdt
     linarith
+  have hv₁0_gt : 1 < v₁ 0 := by
+    have hv0 : v₁ 0 = 2 := hrel.1
+    linarith
+  have hdv₁0_lt : deriv v₁ 0 < 0 := by
+    have hd0 := hode_all 0 le_rfl
+    have hv0 : v₁ 0 = 2 := hrel.1
+    dsimp only [p₁, v₀₀] at hd0
+    rw [hv0] at hd0
+    linarith
+  have hpv₁0_ne : p₁ 0 - (v₁ 0) ^ 2 ≠ 0 := by
+    have hv0 : v₁ 0 = 2 := hrel.1
+    dsimp only [p₁]
+    rw [hv0]
+    norm_num
   have heuler_nhd : ∀ᶠ y in 𝓝 (0 : Vec3),
       (p₁ 0 - (v₁ 0) ^ 2) • ∇ p₀ y = -((ρ₀ y * deriv v₁ 0) • v₀ y) :=
     hflux_ev.mono fun y hy ↦ by
@@ -858,18 +939,7 @@ theorem exists_nontrivial_separable_wind_relaxation :
     simp only [pointwiseDiv_apply, hflux_ev.fderiv_eq, fderiv_fun_const, Pi.zero_apply]
     exact map_zero _
   have hharm_curl := wind_separable_harmonic_and_curl_free (p₀ := p₀)
-    (hp₀_cd.contDiffAt (x := 0)) heuler_nhd hdiv0
-    (by
-      have hv0 : v₁ 0 = 2 := hrel.1
-      dsimp only [p₁]
-      rw [hv0]
-      norm_num)
-    (by
-      have hd0 := hode_all 0 le_rfl
-      have hv0 : v₁ 0 = 2 := hrel.1
-      dsimp only [p₁, v₀₀] at hd0
-      rw [hv0] at hd0
-      linarith)
+    (hp₀_cd.contDiffAt (x := 0)) heuler_nhd hdiv0 hpv₁0_ne hdv₁0_lt.ne
   have heq0 : IsStationaryWindEquilibrium ρ₀ p₀ v₀ 0 := by
     refine ⟨?_, hdiv0⟩
     rw [hgp₀ 0, hgrad_const 0, hconv0]
@@ -879,9 +949,10 @@ theorem exists_nontrivial_separable_wind_relaxation :
   have hcurr0 : ρ₀ 0 • v₀ 0 = ∇ φ₀ 0 := by
     dsimp only [ρ₀, v₀]
     rw [hf0, inv_one, one_smul, one_smul, hgrad_const 0]
-  refine ⟨ρ₀, p₀, φ₀, v₀, v₀₀, p₁, v₁, 0, by norm_num [v₀₀], heq0,
+  refine ⟨ρ₀, p₀, φ₀, v₀, v₀₀, p₁, v₁, 0, by norm_num [v₀₀], hφ₀_cd.contDiffAt (x := 0), heq0,
     by dsimp only [ρ₀]; rw [hf0]; norm_num, hharm 0,
-    by rw [hgrad_const 0]; exact hu₀_ne, hcurr0, fun _ ↦ rfl, ?_, hharm_curl.2, ?_, ?_⟩
+    by rw [hgrad_const 0]; exact hu₀_ne, hcurr0, fun _ ↦ rfl, ?_, hharm_curl.2,
+    hv₁0_gt, hdv₁0_lt, hpv₁0_ne, ?_, ?_⟩
   · have hp₀_fn : p₀ = v₀₀ • φ₀ := rfl
     have hf1_p₀ : fderiv ℝ (v₀₀ • φ₀) = fun _ ↦ v₀₀ • L :=
       funext fun y ↦ (fderiv_const_smul_at v₀₀ φ₀ y).trans (by rw [hf1])

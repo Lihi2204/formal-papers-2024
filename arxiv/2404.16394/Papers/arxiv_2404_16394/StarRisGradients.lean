@@ -28,7 +28,7 @@ import TauCeti.Analysis.Calculus.FDeriv.OfReal
 # STAR-RIS Quadratic Trace Derivatives and Sum-SE Gradients
 
 Closed-form Wirtinger and real-coordinate gradients for STAR-RIS passive beamforming in
-Proposition 1 (`\label{LemmaGradients}`) and Appendix C (`\label{lem2}`) under standard Lean
+Proposition 1 and Appendix C under standard Lean
 axioms (`arXiv:2404.16394v1`).
 -/
 
@@ -232,7 +232,7 @@ private theorem comp_regionQuad_bundle {N : ℕ} (Rris : Matrix (Fin N) (Fin N) 
       g .trans ∘ (fun b ↦ risQuadTrace Rris (passiveBeamforming b θt)) ∧ (fun b ↦ Φ (regionQuad
       Rris βt b θt θr)) = g .refl ∘ (fun b ↦ risQuadTrace Rris (passiveBeamforming b θr)) := by
     refine ⟨?_, ?_, ?_, ?_⟩ <;> exact funext fun _ ↦ congrArg Φ (funext fun r ↦ by
-      cases r <;> simp [q₀, regionQuad])
+      rcases risRegion_eq_trans_or_refl r with rfl | rfl <;> simp [q₀, regionQuad])
   obtain ⟨hz_t, hz_r, hb_t, hb_r⟩ := heq
   have hDt := axis βt θt .trans (by simpa [regionQuad, modeSelect_trans] using hΦ .trans)
   have hDr := axis βr θr .refl (by simpa [regionQuad, modeSelect_refl] using hΦ .refl)
@@ -749,7 +749,7 @@ variable (hI_pos : ∀ k, 0 < starRisInterfGauss βBk βBSk βRk βRSk Rbs Rris 
   (hγ_pos : ∀ k, 0 < 1 + starRisSigPower βBk βBSk Rbs Rris w βt βr θt θr k /
     starRisInterfGauss βBk βBSk βRk βRSk Rbs Rris Rr uBar w ρ σcSq L βt βr θt θr k)
 include hI_pos hγ_pos
-/-- Prop 1 (`\label{LemmaGradients}`): `θ`-Wirtinger gradients of `starRisSumSEGauss`. -/
+/-- Proposition 1: `θ`-Wirtinger gradients of `starRisSumSEGauss`. -/
 theorem conjWirtingerGrad_starRisSumSEGauss :
     let Rbsi := userCovBSk βBk βBSk Rbs Rris w βt βr θt θr
     let Rrsk := userCovRSk βRk βRSk Rr Rris w βt βr θt θr
@@ -771,7 +771,7 @@ theorem conjWirtingerGrad_starRisSumSEGauss :
   simpa only [modeSelect_trans, modeSelect_refl] using (starRisSumSE_bundle hRris hτc βBk βBSk Rbs
     w βt βr θt θr (fun k ↦ starRisInterfGauss_bundle βBk βBSk βRk βRSk Rbs Rr uBar w ρ σcSq L βt
       βr θt θr k hlam hρ hZ hL) hI_pos hγ_pos).1
-/-- Prop 1 (`\label{LemmaGradients}`): `β`-coordinate gradients of `starRisSumSEGauss`. -/
+/-- Proposition 1: `β`-coordinate gradients of `starRisSumSEGauss`. -/
 theorem realCoordGrad_starRisSumSEGauss :
     let Rbsi := userCovBSk βBk βBSk Rbs Rris w βt βr θt θr
     let Rrsk := userCovRSk βRk βRSk Rr Rris w βt βr θt θr
@@ -800,7 +800,7 @@ variable (hI_pos : ∀ k, 0 < starRisInterfLiteral βBk βBSk βRk βRSk Rbs Rri
   (hγ_pos : ∀ k, 0 < 1 + starRisSigPower βBk βBSk Rbs Rris w βt βr θt θr k /
     starRisInterfLiteral βBk βBSk βRk βRSk Rbs Rris Rr uBar w ρ σcSq L βt βr θt θr k)
 include hI_pos hγ_pos
-/-- Prop 1 (`\label{LemmaGradients}`): `θ`-Wirtinger gradients of `starRisSumSELiteral`. -/
+/-- Proposition 1: `θ`-Wirtinger gradients of `starRisSumSELiteral`. -/
 theorem conjWirtingerGrad_starRisSumSELiteral :
     let Rbsi := userCovBSk βBk βBSk Rbs Rris w βt βr θt θr
     let Rrsk := userCovRSk βRk βRSk Rr Rris w βt βr θt θr
@@ -822,7 +822,7 @@ theorem conjWirtingerGrad_starRisSumSELiteral :
   simpa only [modeSelect_trans, modeSelect_refl] using (starRisSumSE_bundle hRris hτc βBk βBSk Rbs
     w βt βr θt θr (fun k ↦ starRisInterfLiteral_bundle βBk βBSk βRk βRSk Rbs Rr uBar w ρ σcSq L
       βt βr θt θr k hlam hρ hZ hL) hI_pos hγ_pos).1
-/-- Prop 1 (`\label{LemmaGradients}`): `β`-coordinate gradients of `starRisSumSELiteral`. -/
+/-- Proposition 1: `β`-coordinate gradients of `starRisSumSELiteral`. -/
 theorem realCoordGrad_starRisSumSELiteral :
     let Rbsi := userCovBSk βBk βBSk Rbs Rris w βt βr θt θr
     let Rrsk := userCovRSk βRk βRSk Rr Rris w βt βr θt θr

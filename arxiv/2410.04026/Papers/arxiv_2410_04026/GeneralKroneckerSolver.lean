@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmad Y. Al-Dweik, Abdallah Sayyed-Ahmad,
    "Efficient tensor-based approach to solving linear systems involving Kronecker sum of
-   matrices", arXiv:2410.04026 (v1), https://arxiv.org/abs/2410.04026. Original paper copyright
+   matrices", arXiv:2410.04026 (v2), https://arxiv.org/abs/2410.04026. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import TauCeti.LinearAlgebra.Eigenspace.Matrix
 This module formalizes the recursive nilpotent Schur-form Kronecker-sum solvers and spectral
 uniqueness characterizations of Ahmad Y. Al-Dweik and Abdallah Sayyed-Ahmad, *"Efficient
 tensor-based approach to solving linear systems involving Kronecker sum of matrices"*
-(`arXiv:2410.04026v1`).
+(`arXiv:2410.04026v2`).
 
 ## Main declarations
 
@@ -51,18 +51,18 @@ tensor-based approach to solving linear systems involving Kronecker sum of matri
 
 ## Source correspondence
 
-* Abstract, Section 1 Introduction, and Section 6 Conclusion (`arXiv:2410.04026v1`, lines 40,
+* Abstract, Section 1 Introduction, and Section 6 Conclusion (`arXiv:2410.04026v2`, lines 40,
   47, 50, 646).
-* Section 4.2, Theorem `\label{th2}` (`arXiv:2410.04026v1`, lines 309–379).
-* Section 4.2, Remark 4.6 (`arXiv:2410.04026v1`, lines 381–383).
-* Section 4.2, Corollary `\label{co2}` (`arXiv:2410.04026v1`, lines 385–408).
+* Section 4.2, Theorem 4.5 (`arXiv:2410.04026v2`, lines 309–379).
+* Section 4.2, Remark 4.6 (`arXiv:2410.04026v2`, lines 381–383).
+* Section 4.2, Corollary 4.7 (`arXiv:2410.04026v2`, lines 385–408).
 
 ## Formalization Notes
 
-* In Corollary `\label{co2}` (`arXiv:2410.04026v1`, line 401), the second-mode recursion term is
+* In Corollary 4.7 (`arXiv:2410.04026v2`, line 401), the second-mode recursion term is
   printed as `K_j \tilde{T}^{(1)^T}` instead of `K_j \tilde{T}^{(2)^T}`, and over `ℂ` the 2-mode
   identity `Y ×₂ U⁽²⁾* = Y \overline{U⁽²⁾}` conjugates `U⁽²⁾` (`U⁽²⁾.map star`) just as in
-  Corollary `\label{co1}`. The repaired recursion is proved in `generalKroneckerSum2_solve_iff`
+  Corollary 4.3. The repaired recursion is proved in `generalKroneckerSum2_solve_iff`
   and `generalKroneckerSum2_solve_real_iff`, while `corollary2_literal_counterexample` exhibits an
   explicit `2 × 2` real upper-triangular non-normal system where the literal `K_j \tilde{T}^{(1)^T}`
   formula fails.
@@ -398,9 +398,10 @@ theorem generalKroneckerSum3_solve_of_schur {n₁ n₂ n₃ : ℕ}
       T₁.IsUpperTriangular ∧ T₂.IsUpperTriangular ∧ T₃.IsUpperTriangular ∧
       A₁ = U₁ * T₁ * U₁ᴴ ∧ A₂ = U₂ * T₂ * U₂ᴴ ∧ A₃ = U₃ * T₃ * U₃ᴴ ∧
       ((∀ i j k, T₁ i i + T₂ j j + T₃ k k ≠ 0) →
-        ∀ Y : Tensor3 n₁ n₂ n₃ ℂ, ∃! X : Tensor3 n₁ n₂ n₃ ℂ,
-          kroneckerSum3 A₃ A₂ A₁ *ᵥ vec3 X = vec3 Y ∧
-            X = generalTensorSolver3 U₁ U₂ U₃ T₁ T₂ T₃ (n₁ * n₂ * n₃) Y) := by
+        ∀ Y : Tensor3 n₁ n₂ n₃ ℂ,
+          (∃! X : Tensor3 n₁ n₂ n₃ ℂ, kroneckerSum3 A₃ A₂ A₁ *ᵥ vec3 X = vec3 Y) ∧
+            kroneckerSum3 A₃ A₂ A₁ *ᵥ
+              vec3 (generalTensorSolver3 U₁ U₂ U₃ T₁ T₂ T₃ (n₁ * n₂ * n₃) Y) = vec3 Y) := by
   obtain ⟨U₁, hU₁, hT₁⟩ := Matrix.exists_mem_unitaryGroup_isUpperTriangular A₁
   obtain ⟨U₂, hU₂, hT₂⟩ := Matrix.exists_mem_unitaryGroup_isUpperTriangular A₂
   obtain ⟨U₃, hU₃, hT₃⟩ := Matrix.exists_mem_unitaryGroup_isUpperTriangular A₃
@@ -421,9 +422,13 @@ theorem generalKroneckerSum3_solve_of_schur {n₁ n₂ n₃ : ℕ}
     rw [← Matrix.mul_assoc U₃, hu, Matrix.one_mul]
   refine ⟨U₁, hU₁, U₂, hU₂, U₃, hU₃, T₁, T₂, T₃, hT₁, hT₂, hT₃, hA₁, hA₂, hA₃, ?_⟩
   intro hsum Y
-  refine ⟨generalTensorSolver3 U₁ U₂ U₃ T₁ T₂ T₃ (n₁ * n₂ * n₃) Y, ?_, fun X ⟨_, hX⟩ ↦ hX⟩
-  exact ⟨(generalKroneckerSum3_solve_iff A₁ A₂ A₃ U₁ U₂ U₃ T₁ T₂ T₃
-    hU₁ hU₂ hU₃ hT₁ hT₂ hT₃ hA₁ hA₂ hA₃ hsum _ Y).mpr rfl, rfl⟩
+  have hsol : kroneckerSum3 A₃ A₂ A₁ *ᵥ
+      vec3 (generalTensorSolver3 U₁ U₂ U₃ T₁ T₂ T₃ (n₁ * n₂ * n₃) Y) = vec3 Y :=
+    (generalKroneckerSum3_solve_iff A₁ A₂ A₃ U₁ U₂ U₃ T₁ T₂ T₃
+      hU₁ hU₂ hU₃ hT₁ hT₂ hT₃ hA₁ hA₂ hA₃ hsum _ Y).mpr rfl
+  refine ⟨⟨generalTensorSolver3 U₁ U₂ U₃ T₁ T₂ T₃ (n₁ * n₂ * n₃) Y, hsol, fun X hX ↦ ?_⟩, hsol⟩
+  exact (generalKroneckerSum3_solve_iff A₁ A₂ A₃ U₁ U₂ U₃ T₁ T₂ T₃
+    hU₁ hU₂ hU₃ hT₁ hT₂ hT₃ hA₁ hA₂ hA₃ hsum X Y).mp hX
 
 private lemma mem_spectrum_iff_exists_diag_schur {n : ℕ}
     {M U T : Matrix (Fin n) (Fin n) ℂ}
@@ -530,13 +535,9 @@ theorem sylvesterTensor_existsUnique_iff {n₁ n₂ n₃ : ℕ}
       hspec (T₁ i i) ((mem_spectrum_iff_exists_diag_schur hU₁ hT₁ hC (T₁ i i)).mpr ⟨i, rfl⟩)
         (T₂ j j) ((mem_spectrum_iff_exists_diag_schur hU₂ hT₂ hB (T₂ j j)).mpr ⟨j, rfl⟩)
         (T₃ k k) ((mem_spectrum_iff_exists_diag_schur hU₃ hT₃ hA (T₃ k k)).mpr ⟨k, rfl⟩)
-    obtain ⟨X₀, ⟨hX₀, _⟩, huniq⟩ := hsolve hsum Y
-    refine ⟨X₀, ?_, fun X hX ↦ ?_⟩
-    · exact (kroneckerSum3_mulVec_vec3_iff_sylvesterTensor A B C X₀ Y).mp hX₀
-    · exact huniq X ⟨(kroneckerSum3_mulVec_vec3_iff_sylvesterTensor A B C X Y).mpr hX,
-        ((generalKroneckerSum3_solve_iff C B A U₁ U₂ U₃ T₁ T₂ T₃
-          hU₁ hU₂ hU₃ hT₁ hT₂ hT₃ hC hB hA hsum X Y).mp
-          ((kroneckerSum3_mulVec_vec3_iff_sylvesterTensor A B C X Y).mpr hX))⟩
+    obtain ⟨⟨X₀, hX₀, huniq⟩, _⟩ := hsolve hsum Y
+    refine ⟨X₀, (kroneckerSum3_mulVec_vec3_iff_sylvesterTensor A B C X₀ Y).mp hX₀,
+      fun X hX ↦ huniq X ((kroneckerSum3_mulVec_vec3_iff_sylvesterTensor A B C X Y).mpr hX)⟩
 
 end GeneralSolver3
 
@@ -774,9 +775,10 @@ theorem generalKroneckerSum2_solve_of_schur {n₁ n₂ : ℕ}
       T₁.IsUpperTriangular ∧ T₂.IsUpperTriangular ∧
       A₁ = U₁ * T₁ * U₁ᴴ ∧ A₂ = U₂ * T₂ * U₂ᴴ ∧
       ((∀ i j, T₁ i i + T₂ j j ≠ 0) →
-        ∀ Y : Matrix (Fin n₁) (Fin n₂) ℂ, ∃! X : Matrix (Fin n₁) (Fin n₂) ℂ,
-          kroneckerSum A₂ A₁ *ᵥ X.vec = Y.vec ∧
-            X = generalMatrixSolver2 U₁ (U₂.map star) T₁ T₂ (n₁ * n₂) Y) := by
+        ∀ Y : Matrix (Fin n₁) (Fin n₂) ℂ,
+          (∃! X : Matrix (Fin n₁) (Fin n₂) ℂ, kroneckerSum A₂ A₁ *ᵥ X.vec = Y.vec) ∧
+            kroneckerSum A₂ A₁ *ᵥ
+              (generalMatrixSolver2 U₁ (U₂.map star) T₁ T₂ (n₁ * n₂) Y).vec = Y.vec) := by
   obtain ⟨U₁, hU₁, hT₁⟩ := Matrix.exists_mem_unitaryGroup_isUpperTriangular A₁
   obtain ⟨U₂, hU₂, hT₂⟩ := Matrix.exists_mem_unitaryGroup_isUpperTriangular A₂
   let T₁ := star U₁ * A₁ * U₁
@@ -791,9 +793,13 @@ theorem generalKroneckerSum2_solve_of_schur {n₁ n₂ : ℕ}
     rw [← Matrix.mul_assoc U₂, hu, Matrix.one_mul]
   refine ⟨U₁, hU₁, U₂, hU₂, T₁, T₂, hT₁, hT₂, hA₁, hA₂, ?_⟩
   intro hsum Y
-  refine ⟨generalMatrixSolver2 U₁ (U₂.map star) T₁ T₂ (n₁ * n₂) Y, ?_, fun X ⟨_, hX⟩ ↦ hX⟩
-  exact ⟨(generalKroneckerSum2_solve_iff A₁ A₂ U₁ U₂ T₁ T₂ hU₁ hU₂ hT₁ hT₂ hA₁ hA₂ hsum _ Y).mpr
-    rfl, rfl⟩
+  have hsol : kroneckerSum A₂ A₁ *ᵥ
+      (generalMatrixSolver2 U₁ (U₂.map star) T₁ T₂ (n₁ * n₂) Y).vec = Y.vec :=
+    (generalKroneckerSum2_solve_iff A₁ A₂ U₁ U₂ T₁ T₂
+      hU₁ hU₂ hT₁ hT₂ hA₁ hA₂ hsum _ Y).mpr rfl
+  refine ⟨⟨generalMatrixSolver2 U₁ (U₂.map star) T₁ T₂ (n₁ * n₂) Y, hsol, fun X hX ↦ ?_⟩, hsol⟩
+  exact (generalKroneckerSum2_solve_iff A₁ A₂ U₁ U₂ T₁ T₂
+    hU₁ hU₂ hT₁ hT₂ hA₁ hA₂ hsum X Y).mp hX
 
 /-- Spectral uniqueness criterion for the two-factor Sylvester equation:
 `X * Aᵀ + B * X = Y` admits a unique solution `X` for every right-hand side `Y` if and only if
@@ -849,13 +855,9 @@ theorem sylvester_existsUnique_iff {m n : ℕ}
     have hsum : ∀ i j, T₁ i i + T₂ j j ≠ 0 := fun i j ↦
       hspec (T₁ i i) ((mem_spectrum_iff_exists_diag_schur hU₁ hT₁ hB (T₁ i i)).mpr ⟨i, rfl⟩)
         (T₂ j j) ((mem_spectrum_iff_exists_diag_schur hU₂ hT₂ hA (T₂ j j)).mpr ⟨j, rfl⟩)
-    obtain ⟨X₀, ⟨hX₀, _⟩, huniq⟩ := hsolve hsum Y
-    refine ⟨X₀, ?_, fun X hX ↦ ?_⟩
-    · exact (kroneckerSum_mulVec_vec_iff_sylvester A B X₀ Y).mp hX₀
-    · exact huniq X ⟨(kroneckerSum_mulVec_vec_iff_sylvester A B X Y).mpr hX,
-        ((generalKroneckerSum2_solve_iff B A U₁ U₂ T₁ T₂
-          hU₁ hU₂ hT₁ hT₂ hB hA hsum X Y).mp
-          ((kroneckerSum_mulVec_vec_iff_sylvester A B X Y).mpr hX))⟩
+    obtain ⟨⟨X₀, hX₀, huniq⟩, _⟩ := hsolve hsum Y
+    refine ⟨X₀, (kroneckerSum_mulVec_vec_iff_sylvester A B X₀ Y).mp hX₀,
+      fun X hX ↦ huniq X ((kroneckerSum_mulVec_vec_iff_sylvester A B X Y).mpr hX)⟩
 
 /-- Unrepaired `K_j` recursion using `K_j * T̃₁ᵀ` instead of `K_j * T̃₂ᵀ` in the second term. -/
 def literalCo2K {n : ℕ} {K : Type*} [CommRing K] [StarRing K] [Inv K]

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nataliya A. Balabanova, Manh Hong Duong,
    Christian Hilbe, "Adaptive dynamics of direct reciprocity with N rounds of memory",
-   arXiv:2411.09535 (v1), https://arxiv.org/abs/2411.09535v1. Original paper copyright (c) 2024
+   arXiv:2411.09535 (v2), https://arxiv.org/abs/2411.09535v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Perturbation Dynamics, Mean-Value Bounds, and 4D Memory-1 Escape (Section 4.2.3)
 
 Formalizes the general perturbation toolkit and four-dimensional memory-1 donation-game analysis
-of Section 4.2.3 (`main.tex:1517-1617`) of `arXiv:2411.09535v1` under standard Lean axioms (with
+of Section 4.2.3 (`main.tex:1517-1617`) of `arXiv:2411.09535v2` under standard Lean axioms (with
 the three-dimensional counting-strategy analysis in `CountingPerturbation.lean`):
 
 * **Lemma 4.9 (`\label{st: lemma perturbation}`, `main.tex:1558-1565`)**:

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shlomi Vituri, Meir Feder, "Universal Batch
-   Learning Under The Misspecification Setting", arXiv:2405.07252 (v1),
+   Learning Under The Misspecification Setting", arXiv:2405.07252 (v2),
    https://arxiv.org/abs/2405.07252. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Arimoto-Blahut Algorithm Extension and Add-$\beta$ Analysis
 
-Formalization of Section IV (`Arimoto Blahut Algorithm Extension`) of `arXiv:2405.07252v1`:
+Formalization of Section IV (`Arimoto Blahut Algorithm Extension`) of `arXiv:2405.07252v2`:
 Theorem 3, Algorithm 1, and the
 Section IV-B-2 add-$\beta$ factor equivalence (`main.tex:637-651`).
 -/
@@ -37,7 +37,7 @@ section ArimotoBlahutBounds
 variable {Y : Type*}
 
 /-- Lower bound $R_L \equiv E_{\pi(\phi)}\{D_{c,N}(P_\phi \| Q_\pi) - D_{c,N}(P_\phi \| \Theta)\}$
-on the min-max regret (`arXiv:2405.07252v1`, Theorem 3, eq. 29). -/
+on the min-max regret (`arXiv:2405.07252v2`, Theorem 3, eq. 29). -/
 @[expose] def abLowerBound [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     (Θ : Set (PMF (Fin N → Y))) (p : PMF (PMF (Fin N → Y))) : EReal :=
   (priorExpectation p (fun P_φ ↦ condKLDiv hN P_φ (mixturePredictor hN p)) : EReal) -
@@ -51,7 +51,7 @@ lemma abLowerBound_def [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
         (priorExpectation p (fun P_φ ↦ condSetDiv hN P_φ Θ) : EReal) := rfl
 
 /-- Upper bound $R_U \equiv \sup_{P_\phi \in \Phi} (D_{c,N}(P_\phi \| Q_\pi) -
-D_{c,N}(P_\phi \| \Theta))$ on the min-max regret (`arXiv:2405.07252v1`, Theorem 3, eq. 30). -/
+D_{c,N}(P_\phi \| \Theta))$ on the min-max regret (`arXiv:2405.07252v2`, Theorem 3, eq. 30). -/
 @[expose] def abUpperBound [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     (Θ Φ : Set (PMF (Fin N → Y))) (p : PMF (PMF (Fin N → Y))) : EReal :=
   ⨆ P_φ ∈ Φ,
@@ -227,7 +227,7 @@ private lemma priorExpectation_mixturePredictor_le_condKLDiv [Fintype Y] [Nonemp
       condProb_def, batchPrefix_snocSeq, hmix0, ENNReal.toReal_zero, zero_div]
 
 /-- Lower bound $R_L \le R^*_N(\Theta, \Phi)$ for any finitely supported prior $\pi$ on $\Phi$
-when $\Theta$ is nonempty (`arXiv:2405.07252v1`, Theorem 3, left inequality). -/
+when $\Theta$ is nonempty (`arXiv:2405.07252v2`, Theorem 3, left inequality). -/
 theorem abLowerBound_le_minimaxBatchRegret [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     {Θ Φ : Set (PMF (Fin N → Y))} (hΘ : Θ.Nonempty)
     {p : PMF (PMF (Fin N → Y))} (hp : IsFinPriorOn Φ p) :
@@ -357,7 +357,7 @@ theorem abLowerBound_le_minimaxBatchRegret [Fintype Y] [Nonempty Y] {N : ℕ} (h
           _ = M.toReal := by rw [hp_sum, one_mul]
       exact hobj_le.trans hexp_le
 
-/-- Upper bound $R^*_N(\Theta, \Phi) \le R_U$ (`arXiv:2405.07252v1`, Theorem 3, right
+/-- Upper bound $R^*_N(\Theta, \Phi) \le R_U$ (`arXiv:2405.07252v2`, Theorem 3, right
 inequality). -/
 theorem minimaxBatchRegret_le_abUpperBound [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     (Θ Φ : Set (PMF (Fin N → Y))) (p : PMF (PMF (Fin N → Y))) :
@@ -371,7 +371,7 @@ theorem minimaxBatchRegret_le_abUpperBound [Fintype Y] [Nonempty Y] {N : ℕ} (h
     EReal.coe_ennreal_le_coe_ennreal_iff.mpr (condSetDiv_le_of_mem hN P_φ hθ)
   exact EReal.sub_le_sub le_rfl hle
 
-/-- **Theorem 3** (`\label{thmArimotoBlahut}`, `main.tex:486-508`, `arXiv:2405.07252v1`):
+/-- **Theorem 3** (`\label{thmArimotoBlahut}`, `main.tex:486-508`, `arXiv:2405.07252v2`):
 for any model sets $\Theta, \Phi$ with $\Theta$ nonempty and any finitely supported prior $\pi$ on
 $\Phi$, $R_L \le R^*_N(\Theta, \Phi) \le R_U$. -/
 theorem thmArimotoBlahut_sandwich [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
@@ -388,7 +388,7 @@ section ArimotoBlahutAlgorithm
 variable {Y : Type*}
 
 /-- Unnormalized multiplicative-weights update $\tilde{\pi}(\phi)_{i+1} = \pi_i(\phi)
-\exp(\lambda(D_{c,N}(P_\phi \| Q_{\pi_i}) - D_{c,N}(P_\phi \| \Theta)))$ (`arXiv:2405.07252v1`,
+\exp(\lambda(D_{c,N}(P_\phi \| Q_{\pi_i}) - D_{c,N}(P_\phi \| \Theta)))$ (`arXiv:2405.07252v2`,
 Algorithm 1, line 548). -/
 @[expose] def abUnnormWeight [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     (Θ : Set (PMF (Fin N → Y))) (lam : ℝ) (p : PMF (PMF (Fin N → Y)))
@@ -417,7 +417,7 @@ private lemma abUnnormWeight_eq_zero_of_apply_eq_zero [Fintype Y] [Nonempty Y] {
   exact ite_eq_left (Or.inl hP)
 
 /-- Normalized multiplicative-weights Arimoto-Blahut update step $\pi_{i+1}(\phi) =
-\tilde{\pi}(\phi)_{i+1} / \sum_{\phi'} \tilde{\pi}(\phi')_{i+1}$ (`arXiv:2405.07252v1`,
+\tilde{\pi}(\phi)_{i+1} / \sum_{\phi'} \tilde{\pi}(\phi')_{i+1}$ (`arXiv:2405.07252v2`,
 Algorithm 1, `main.tex:547-549`). -/
 @[expose] def abUpdateStep [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     (Θ : Set (PMF (Fin N → Y))) (lam : ℝ) (p : PMF (PMF (Fin N → Y))) :
@@ -492,7 +492,7 @@ theorem isFinPriorOn_abUpdateStep [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤
     exact hP (abUpdateStep_apply_eq_zero_of_apply_eq_zero hN Θ lam p hP0)
   exact ⟨hp.1.subset hsub_supp, hsub_supp.trans hp.2⟩
 
-/-- $n$-step Arimoto-Blahut iteration starting from initial prior $\pi_0$ (`arXiv:2405.07252v1`,
+/-- $n$-step Arimoto-Blahut iteration starting from initial prior $\pi_0$ (`arXiv:2405.07252v2`,
 Algorithm 1, `main.tex:534-557`). -/
 @[expose] def abIter [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     (Θ : Set (PMF (Fin N → Y))) (lam : ℝ) (p₀ : PMF (PMF (Fin N → Y))) :
@@ -525,7 +525,7 @@ theorem isFinPriorOn_abIter [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
   | zero => exact hp₀
   | succ n ih => exact isFinPriorOn_abUpdateStep hN Θ lam ih
 
-/-- **Stopping-gap corollary** (`arXiv:2405.07252v1`, Algorithm 1, `main.tex:530,545`): once
+/-- **Stopping-gap corollary** (`arXiv:2405.07252v2`, Algorithm 1, `main.tex:530,545`): once
 $R_U - R_L \le \varepsilon$, $R^*_N(\Theta, \Phi)$ lies within $\varepsilon$ of $R_L$ and $R_U$. -/
 theorem abStopping_regret_gap [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     {Θ Φ : Set (PMF (Fin N → Y))} (hΘ : Θ.Nonempty)
@@ -536,7 +536,7 @@ theorem abStopping_regret_gap [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
   obtain ⟨hL, hU⟩ := thmArimotoBlahut_sandwich hN hΘ hp
   exact ⟨(EReal.sub_le_sub hU le_rfl).trans hstop, (EReal.sub_le_sub le_rfl hL).trans hstop⟩
 
-/-- **Midpoint estimator bound** (`arXiv:2405.07252v1`, `main.tex:530`): when $R_L$ and $R_U$ are
+/-- **Midpoint estimator bound** (`arXiv:2405.07252v2`, `main.tex:530`): when $R_L$ and $R_U$ are
 finite and $R_U - R_L \le \varepsilon$, $(R_L + R_U)/2$ approximates $R^*_N(\Theta, \Phi)$ within
 $\varepsilon / 2$. -/
 theorem abStopping_midpoint_error [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
@@ -568,7 +568,7 @@ end ArimotoBlahutAlgorithm
 section AddBetaAnalysis
 
 /-- Empirical mean $P_{\mathrm{emp}} \equiv \frac{\sum_{n=1}^{N-1} y_n}{N-1}$ of a binary
-training prefix $y^{N-1} \in \{0,1\}^{N-1}$ (`arXiv:2405.07252v1`, Section IV-B-2, `main.tex:638`).
+training prefix $y^{N-1} \in \{0,1\}^{N-1}$ (`arXiv:2405.07252v2`, Section IV-B-2, `main.tex:638`).
 -/
 @[expose] def empiricalMean {N : ℕ} (u : Fin (N - 1) → Fin 2) : ℝ :=
   (∑ i : Fin (N - 1), ((u i).1 : ℝ)) / ((N - 1 : ℕ) : ℝ)
@@ -590,7 +590,7 @@ lemma empiricalMean_le_one {N : ℕ} (hN : 2 ≤ N) (u : Fin (N - 1) → Fin 2) 
   simpa using hsum
 
 /-- Add-$\beta$ predictive probability $\frac{P_{\mathrm{emp}}(N-1) + \beta}{N - 1 + 2\beta}$ for
-next-symbol outcome $y_N = 1$ (`arXiv:2405.07252v1`, eq. 36). -/
+next-symbol outcome $y_N = 1$ (`arXiv:2405.07252v2`, eq. 36). -/
 @[expose] def addBetaPredictor (N : ℕ) (pEmp beta : ℝ) : ℝ :=
   (pEmp * ((N - 1 : ℕ) : ℝ) + beta) / (((N - 1 : ℕ) : ℝ) + 2 * beta)
 
@@ -601,7 +601,7 @@ lemma addBetaPredictor_def (N : ℕ) (pEmp beta : ℝ) :
 
 /-- Implied add-$\beta$ bias factor $\beta(P_{\mathrm{emp}}) =
 (N - 1) \frac{Q_\pi(y_N = 1 \mid P_{\mathrm{emp}}) - P_{\mathrm{emp}}}{1 -
-2 Q_\pi(y_N = 1 \mid P_{\mathrm{emp}})}$ (`arXiv:2405.07252v1`, eq. 37). -/
+2 Q_\pi(y_N = 1 \mid P_{\mathrm{emp}})}$ (`arXiv:2405.07252v2`, eq. 37). -/
 @[expose] def addBetaFactor (N : ℕ) (pEmp q : ℝ) : ℝ :=
   ((N - 1 : ℕ) : ℝ) * ((q - pEmp) / (1 - 2 * q))
 
@@ -610,7 +610,7 @@ lemma addBetaFactor_def (N : ℕ) (pEmp q : ℝ) :
     addBetaFactor N pEmp q = ((N - 1 : ℕ) : ℝ) * ((q - pEmp) / (1 - 2 * q)) := rfl
 
 /-- Exact algebraic equivalence between the add-$\beta$ predictive formula (eq. 36) and the
-implied $\beta(P_{\mathrm{emp}})$ factor (eq. 37) (`arXiv:2405.07252v1`, `main.tex:637-651`). -/
+implied $\beta(P_{\mathrm{emp}})$ factor (eq. 37) (`arXiv:2405.07252v2`, `main.tex:637-651`). -/
 theorem addBetaPredictor_eq_iff_addBetaFactor {N : ℕ} {pEmp q beta : ℝ}
     (hden1 : ((N - 1 : ℕ) : ℝ) + 2 * beta ≠ 0) (hden2 : 1 - 2 * q ≠ 0) :
     q = addBetaPredictor N pEmp beta ↔ beta = addBetaFactor N pEmp q := by
@@ -629,7 +629,7 @@ theorem addBetaPredictor_eq_iff_addBetaFactor {N : ℕ} {pEmp q beta : ℝ}
 
 /-- Specialization of `addBetaPredictor_eq_iff_addBetaFactor` to the binary Bayesian mixture
 predictor $Q_\pi(y_N = 1 \mid y^{N-1})$ and empirical mean $P_{\mathrm{emp}}(y^{N-1})$
-(`arXiv:2405.07252v1`, eqs. 36-37). -/
+(`arXiv:2405.07252v2`, eqs. 36-37). -/
 theorem mixturePredictor_one_eq_iff_addBetaFactor {N : ℕ} (hN : 1 ≤ N)
     (p : PMF (PMF (Fin N → Fin 2))) (u : Fin (N - 1) → Fin 2) {beta : ℝ}
     (hden1 : ((N - 1 : ℕ) : ℝ) + 2 * beta ≠ 0)

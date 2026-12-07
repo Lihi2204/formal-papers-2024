@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarah Boufelja Y., Anthony Quinn, Robert
    Shorten, "Randomized Transport Plans via Hierarchical Fully Probabilistic Design",
-   arXiv:2408.02701 (v1), https://arxiv.org/abs/2408.02701. Original paper copyright (c) 2025
+   arXiv:2408.02701 (v2), https://arxiv.org/abs/2408.02701. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.InformationTheory.KullbackLeibler.Convex
 # Hierarchical FPD-OT Primal Reduction, Adapted Hyperprior, and Weak Duality
 
 Variational reduction of Hierarchical Fully Probabilistic Design for Optimal Transport
-(`arXiv:2408.02701v1`) under standard Lean axioms: conditional chain-rule decomposition of
+(`arXiv:2408.02701v2`) under standard Lean axioms: conditional chain-rule decomposition of
 `hfpdPrimalObjective`, two-step information-processing reduction to `normalizedAdaptedHyperprior`
 and `gibbsHyperprior`, strict-convexity primal uniqueness, and unconditional weak duality.
 
@@ -45,7 +45,7 @@ and `gibbsHyperprior`, strict-convexity primal uniqueness, and unconditional wea
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2408.02701v1`):
+Read against `main.tex` (`arXiv:2408.02701v2`):
 * `\label{eq:primal}`, `\label{set:hierachical_model}` (lines 298–319):
   `hfpdPrimalObjective_eq_klDiv_add_lintegral`, `eq_of_isMinOn_hfpdPrimalObjective`.
 * `\label{main_theorem}`,

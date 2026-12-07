@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jelena Diakonikolas, "A Block Coordinate
    and Variance-Reduced Method for Generalized Variational Inequalities of Minty Type",
-   arXiv:2411.00979v1, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
+   arXiv:2411.00979v2, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -47,7 +47,7 @@ factorization, and conditional expectation / expectation identities for independ
 ## Source correspondence
 
 Read against `main.tex` (`sec:algo`, `sec:gap-est-conv-analysis`,
-`arXiv:2411.00979v1`):
+`arXiv:2411.00979v2`):
 
 - `Algorithm 1`, lines 5 and 9: `IsRemSampling`, `isRemSampling_canon`,
   `remX`, `remZ`, `remFhat`, `remFtildeEntry`, `remFtilde`, `remAvgX`.

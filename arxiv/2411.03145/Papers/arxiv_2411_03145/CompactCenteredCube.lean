@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philipp J. di Dio, "Absolutely Continuous
    Representing Measures of Moment Sequences with an Emphasis on the Regularity of the
-   Densities", arXiv:2411.03145v1, https://arxiv.org/abs/2411.03145. Original paper copyright (c)
+   Densities", arXiv:2411.03145v2, https://arxiv.org/abs/2411.03145. Original paper copyright (c)
    2024 Philipp J. di Dio, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode, Sec. 5).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -39,12 +39,12 @@ import TauCeti.MeasureTheory.VectorMeasure.WithDensity
 
 Formalizes Theorem 3.7 (`\label{cor:CrAbsContGeneral}`, lines 717–809) of
 Philipp J. di Dio, *"Absolutely Continuous Representing Measures of Moment Sequences with an
-Emphasis on the Regularity of the Densities"* (`arXiv:2411.03145v1`), under standard Lean axioms,
+Emphasis on the Regularity of the Densities"* (`arXiv:2411.03145v2`), under standard Lean axioms,
 building on `Papers.arxiv_2411_03145.CompactCenteredCubeDefs`.
 
 ## Formalization notes
 
-* **Theorem 3.7 (`\label{cor:CrAbsContGeneral}`, lines 728–765, `arXiv:2411.03145v1`)**:
+* **Theorem 3.7 (`\label{cor:CrAbsContGeneral}`, lines 728–765, `arXiv:2411.03145v2`)**:
   Condition (i) omits boundary vanishing on `∂([-1/2, 1/2]^n)`. For `n = 1, r = 0`, `f ≡ 1` is `C^∞`
   with zero interior 2nd derivative yet admits no reflected centered-Bernstein decomposition
   (`crAbsContGeneral_const_one_counterexample`). Requiring `f` to vanish outside `(-1/2, 1/2)^n`

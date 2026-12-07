@@ -81,27 +81,26 @@ Arnold–Falk positive-(semi)definiteness constraints under standard Lean axioms
 ## Source correspondence
 
 - `ElectricEngine.tex` (`arXiv:2405.06388v1`, Section 2.2):
-  6-component Voigt convention and Hooke stiffness/compliance laws (`eq:Hookes_stiff`,
-  `eq:Hookes_comp`), isotropic compliance matrix, Lamé stress-strain and strain-stress laws, and
-  incompressible limit (`eq:stress_strain_isotropic`, `eq:strain_stress_isotropic`), and
-  five-parameter transversely isotropic compliance model with $z$-axis rotational invariance
-  (`eq:comp_tIsotropic`).
+  6-component Voigt convention and Hooke stiffness/compliance laws (Eqs. (2.6)–(2.7)), isotropic
+  compliance matrix, Lamé stress-strain and strain-stress laws, and incompressible limit
+  (Eqs. (2.9), (2.11)), and five-parameter transversely isotropic compliance model with $z$-axis
+  rotational invariance (Eq. (2.12)).
 - `numerical_methods.tex` (`arXiv:2405.06388v1`, Section 4):
   benchmark rotor parameters $\mathbf{p}_{\mathrm{true}}$, simplified Arnold–Falk positive
-  semidefiniteness constraints (`eq:cons_simp`), admissible $E_x$ interval
+  semidefiniteness constraints (Eq. (4.1)), admissible $E_x$ interval
   $[2.36 \times 10^9, 3.076 \times 10^{11}]$, and non-positive-semidefinite breakdown at
   $E_x = 3.1 \times 10^{11}$.
 
 ## Formalization Notes
 
-- In `ElectricEngine.tex` (`arXiv:2405.06388v1`, Section 2.2.2,
-  `eq:comp_tIsotropic`), the off-diagonal normal-axial compliance entries are printed as
-  $-\nu_{xz} / E_z$ in rows 1–2 and $-\nu_{zx} / E_x$ in row 3 together with the relation
-  $\nu_{zx} / E_x = \nu_{xz} / E_z$, placing $-\nu_{xz} / E_z = -p_4 / p_1$ in all four
-  normal-axial positions (`transIsoComplianceVoigtLiteral`). Under standard Maxwell–Betti
-  reciprocity $\nu_{zx} / E_z = \nu_{xz} / E_x$ matching Section 4 (`eq:cons_simp`), those four
-  entries equal $-\nu_{xz} / E_x = -p_4 / p_0$ (`transIsoComplianceVoigt`). At the paper's
-  benchmark `groundTruthParams`, `SatisfiesStrictPaperConstraint groundTruthParams` holds while
+- In `ElectricEngine.tex` (`arXiv:2405.06388v1`, Section 2.2.2, Eq. (2.12)), the off-diagonal
+  normal-axial compliance entries are printed as $-\nu_{xz} / E_z$ in rows 1–2 and
+  $-\nu_{zx} / E_x$ in row 3 together with the relation $\nu_{zx} / E_x = \nu_{xz} / E_z$,
+  placing $-\nu_{xz} / E_z = -p_4 / p_1$ in all four normal-axial positions
+  (`transIsoComplianceVoigtLiteral`). Under standard Maxwell–Betti reciprocity
+  $\nu_{zx} / E_z = \nu_{xz} / E_x$ matching Section 4 (Eq. (4.1)), those four entries equal
+  $-\nu_{xz} / E_x = -p_4 / p_0$ (`transIsoComplianceVoigt`). At the paper's benchmark
+  `groundTruthParams`, `SatisfiesStrictPaperConstraint groundTruthParams` holds while
   `transIsoComplianceVoigtLiteral groundTruthParams` is not positive semidefinite
   (`not_posSemidef_transIsoComplianceVoigtLiteral_groundTruthParams`); the Maxwell–Betti matrix
   `transIsoComplianceVoigt` satisfies the constraint theorem and is strictly positive definite on

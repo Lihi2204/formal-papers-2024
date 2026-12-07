@@ -68,7 +68,7 @@ constrained hypotheses* (`arXiv:2412.21125`), under standard Lean axioms:
 
 ## Formalization Notes
 
-- In `lemma:convP` (`main.tex:825–832`, `arXiv:2412.21125v2`), the first claim holds for all Borel
+- In `lemma:convP` (`main.tex:825–832`, `arXiv:2412.21125v3`), the first claim holds for all Borel
   `Φ` (`lemma_convP_zero_mem`). In the second claim, discontinuous Borel `Φ` need not have closed
   hyperplane preimages, so `P`-null points in `supp P` can map into `relint(conv Φ(X))`
   (`lemma_convP_borel_counterexample`, `README.md#formalization-notes`). Both the Borel a.e. repair

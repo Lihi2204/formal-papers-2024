@@ -23,7 +23,10 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 # Conditional Density Estimation Rates: Conditional MLE
 
 Non-asymptotic convergence rates and conditional expectation operator error bounds for Stage-1
-conditional density estimation via conditional MLE from Section 4 and Appendices G–H of Li, Lan,
+conditional density estimation via conditional MLE (`sqHellinger_le_two_klDiv`,
+`mle_wellSpecified_good_subset`, `mle_misspecified_good_subset`,
+`mle_hellinger_convergence_wellSpecified`, `mle_hellinger_convergence_misspecified`, and their
+complement tail bounds `*_compl_le`) from Section 6 (Lemma 10) and Appendices G–H of Li, Lan,
 Syrgkanis, Wang, and Uehara (`arXiv:2403.04236v1`).
 
 Conditional $\chi^2$-MLE definitions and convergence rates live in
@@ -626,6 +629,140 @@ private lemma mleMixLoss_localized_prob {n : ℕ} (hn : 0 < n) {g₀ gRef : 𝒳
       (hg₀.measurable.const_mul 2)).log).const_mul (-(1 / 2)))
     (L := 1 / (2 * C₀)) (by positivity)
     (fun p u v ↦ mleMixLoss_lipschitz hC₀ (hg₀_lb p.1 p.2) u v) hcrit hnδ
+
+private lemma measurableSet_mleMixLoss_good {n : ℕ} {g₀ gRef : 𝒳 → 𝒵 → ℝ}
+    {𝒢 : Set (𝒳 → 𝒵 → ℝ)} {C₀ C_G δ_G : ℝ} (hg₀ : IsCondDensity μX g₀) (hC₀ : 0 < C₀)
+    (hg₀_lb : ∀ x z, C₀ ≤ g₀ x z)
+    (h𝒢 : ∀ g ∈ 𝒢, IsCondDensity μX g ∧ ∀ x z, g x z ≤ C_G) (hgRef : gRef ∈ 𝒢)
+    (hsep : HasCountablePointwiseDense (Function.uncurry '' 𝒢)) :
+    MeasurableSet { ω : Fin n → 𝒳 × 𝒵 | ∀ f ∈ Function.uncurry '' 𝒢,
+      |empiricalExpectation ω (fun p ↦ mleMixLoss g₀ p (f p) -
+          mleMixLoss g₀ p (Function.uncurry gRef p)) -
+        ∫ p, (mleMixLoss g₀ p (f p) -
+          mleMixLoss g₀ p (Function.uncurry gRef p)) ∂(jointXZMeasure μX PZ g₀)| ≤
+        32 * (1 / (2 * C₀)) *
+          (δ_G * l2Norm (jointXZMeasure μX PZ g₀) (f - Function.uncurry gRef) + δ_G ^ 2) } := by
+  have := isProbabilityMeasure_jointXZMeasure μX PZ hg₀
+  let P := jointXZMeasure μX PZ g₀
+  have hL : 0 < 1 / (2 * C₀) := by positivity
+  have hℓ_lip : ∀ p u v, |mleMixLoss g₀ p u - mleMixLoss g₀ p v| ≤ (1 / (2 * C₀)) * |u - v| :=
+    fun p u v ↦ mleMixLoss_lipschitz hC₀ (hg₀_lb p.1 p.2) u v
+  have hfm : ∀ f ∈ Function.uncurry '' 𝒢, Measurable f := by
+    rintro _ ⟨g, hg, rfl⟩; exact (h𝒢 g hg).1.measurable
+  have hfb : ∀ f ∈ Function.uncurry '' 𝒢, ∀ p, |f p| ≤ C_G := by
+    rintro _ ⟨g, hg, rfl⟩ p
+    exact (abs_of_nonneg ((h𝒢 g hg).1.nonneg p.1 p.2)).symm ▸ (h𝒢 g hg).2 p.1 p.2
+  have hℓm : ∀ f ∈ Function.uncurry '' 𝒢, Measurable (fun p ↦ mleMixLoss g₀ p (f p)) := fun f hf ↦
+    ((((measurable_const.max (hfm f hf)).add hg₀.measurable).div
+      (hg₀.measurable.const_mul 2)).log).const_mul _
+  obtain ⟨𝒟, hsub, hcnt, hlim⟩ := hsep
+  let f₀ := Function.uncurry gRef
+  have hf₀ : f₀ ∈ Function.uncurry '' 𝒢 := mem_image_of_mem _ hgRef
+  have heq : { ω : Fin n → 𝒳 × 𝒵 | ∀ f ∈ Function.uncurry '' 𝒢,
+        |empiricalExpectation ω (fun p ↦ mleMixLoss g₀ p (f p) - mleMixLoss g₀ p (f₀ p)) -
+          ∫ p, (mleMixLoss g₀ p (f p) - mleMixLoss g₀ p (f₀ p)) ∂P| ≤
+          32 * (1 / (2 * C₀)) * (δ_G * l2Norm P (f - f₀) + δ_G ^ 2) } =
+      ⋂ f ∈ 𝒟, { ω : Fin n → 𝒳 × 𝒵 |
+        |empiricalExpectation ω (fun p ↦ mleMixLoss g₀ p (f p) - mleMixLoss g₀ p (f₀ p)) -
+          ∫ p, (mleMixLoss g₀ p (f p) - mleMixLoss g₀ p (f₀ p)) ∂P| ≤
+          32 * (1 / (2 * C₀)) * (δ_G * l2Norm P (f - f₀) + δ_G ^ 2) } := by
+    ext ω; simp only [mem_ofPred_eq, mem_iInter]
+    refine ⟨fun hω f hf ↦ hω f (hsub hf), fun hω f hf ↦ ?_⟩
+    obtain ⟨u, hu, hu_lim⟩ := hlim f hf
+    have hℓ_lim : ∀ p, Tendsto (fun k ↦ mleMixLoss g₀ p (u k p) - mleMixLoss g₀ p (f₀ p))
+        atTop (𝓝 (mleMixLoss g₀ p (f p) - mleMixLoss g₀ p (f₀ p))) := fun p ↦ by
+      refine tendsto_iff_norm_sub_tendsto_zero.mpr ?_
+      have h0 : Tendsto (fun k ↦ (1 / (2 * C₀)) * |u k p - f p|) atTop (𝓝 0) := by
+        simpa using ((hu_lim p).sub (tendsto_const_nhds (x := f p))).abs.const_mul (1 / (2 * C₀))
+      exact squeeze_zero (fun _ ↦ norm_nonneg _)
+        (fun k ↦ by rw [Real.norm_eq_abs, sub_sub_sub_cancel_right]; exact hℓ_lip p (u k p) (f p))
+        h0
+    have hemp_lim : Tendsto (fun k ↦ empiricalExpectation ω (fun p ↦
+          mleMixLoss g₀ p (u k p) - mleMixLoss g₀ p (f₀ p))) atTop
+        (𝓝 (empiricalExpectation ω (fun p ↦ mleMixLoss g₀ p (f p) - mleMixLoss g₀ p (f₀ p)))) := by
+      simp_rw [empiricalExpectation_def]
+      exact tendsto_const_nhds.mul (tendsto_finsetSum Finset.univ fun i _ ↦ hℓ_lim (ω i))
+    have hint_lim : Tendsto (fun k ↦ ∫ p, (mleMixLoss g₀ p (u k p) - mleMixLoss g₀ p (f₀ p)) ∂P)
+        atTop (𝓝 (∫ p, (mleMixLoss g₀ p (f p) - mleMixLoss g₀ p (f₀ p)) ∂P)) :=
+      tendsto_integral_of_dominated_convergence (fun _ ↦ (1 / (2 * C₀)) * (2 * C_G))
+        (fun k ↦ ((hℓm _ (hsub (hu k))).sub (hℓm f₀ hf₀)).aestronglyMeasurable)
+        (integrable_const _) (fun k ↦ ae_of_all P fun p ↦ by
+          rw [Real.norm_eq_abs]; exact (hℓ_lip p _ _).trans (mul_le_mul_of_nonneg_left
+            (by linarith [abs_sub (u k p) (f₀ p), hfb _ (hsub (hu k)) p, hfb f₀ hf₀ p]) hL.le))
+        (ae_of_all P hℓ_lim)
+    have hl2_lim : Tendsto (fun k ↦ l2Norm P (u k - f₀)) atTop (𝓝 (l2Norm P (f - f₀))) :=
+      Real.continuous_sqrt.continuousAt.tendsto.comp <|
+        tendsto_integral_of_dominated_convergence (fun _ ↦ (2 * C_G) ^ 2)
+          (fun k ↦ (((hfm _ (hsub (hu k))).sub (hfm f₀ hf₀)).pow_const 2).aestronglyMeasurable)
+          (integrable_const _) (fun k ↦ ae_of_all P fun p ↦ by
+            rw [Real.norm_of_nonneg (sq_nonneg _), ← sq_abs]
+            exact pow_le_pow_left₀ (abs_nonneg _) (by
+              dsimp only [Pi.sub_apply]
+              linarith [abs_sub (u k p) (f₀ p), hfb _ (hsub (hu k)) p, hfb f₀ hf₀ p]) 2)
+          (ae_of_all P fun p ↦ ((hu_lim p).sub tendsto_const_nhds).pow 2)
+    exact le_of_tendsto_of_tendsto (hemp_lim.sub hint_lim).abs
+      (((hl2_lim.const_mul δ_G).add tendsto_const_nhds).const_mul (32 * (1 / (2 * C₀))))
+      (Eventually.of_forall fun k ↦ hω (u k) (hu k))
+  rw [heq]
+  exact MeasurableSet.biInter hcnt fun f hf ↦ measurableSet_le
+    (continuous_abs.measurable.comp ((measurable_empiricalExpectation
+      ((hℓm f (hsub hf)).sub (hℓm f₀ hf₀))).sub measurable_const)) measurable_const
+
+/-- Measurable Stage-1 good event and complement tail bound for well-specified conditional MLE
+squared Hellinger convergence. -/
+theorem mle_wellSpecified_good_subset {n : ℕ} (hn : 0 < n) {g₀ : 𝒳 → 𝒵 → ℝ}
+    {𝒢 : Set (𝒳 → 𝒵 → ℝ)} {C₀ C_G δ_G : ℝ} (hg₀_mem : g₀ ∈ 𝒢) (hC₀ : 0 < C₀)
+    (hg₀_lb : ∀ x z, C₀ ≤ g₀ x z) (h𝒢 : ∀ g ∈ 𝒢, IsCondDensity μX g ∧ ∀ x z, g x z ≤ C_G)
+    (hsep : HasCountablePointwiseDense (Function.uncurry '' 𝒢))
+    (hcrit : IsCriticalRadius (jointXZMeasure μX PZ g₀) n (Function.uncurry '' 𝒢) δ_G)
+    (hnδ : 2 * Real.log (2 + C_G / δ_G) ≤ (n : ℝ) * δ_G ^ 2) :
+    ∃ M_good : Set (Fin n → 𝒳 × 𝒵), MeasurableSet M_good ∧
+      (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real M_goodᶜ ≤
+        2 * Real.exp (-(1 / 40 : ℝ) * (n : ℝ) * δ_G ^ 2 / (1 + C_G)) ∧
+      M_good ⊆ { ω | ∀ gHat, IsConditionalMLE ω 𝒢 gHat →
+        condSqHellinger μX PZ g₀ gHat ≤ ((1024 * C_G / C₀) ^ 2 + 1024 / C₀) * δ_G ^ 2 } := by
+  have hg₀ := (h𝒢 g₀ hg₀_mem).1; have hg₀_ub := (h𝒢 g₀ hg₀_mem).2
+  have hCG := pos_of_isCondDensity_le PZ hg₀ hg₀_ub
+  have := isProbabilityMeasure_jointXZMeasure μX PZ hg₀
+  let M_good : Set (Fin n → 𝒳 × 𝒵) := { ω | ∀ f ∈ Function.uncurry '' 𝒢,
+    |empiricalExpectation ω (fun p ↦ mleMixLoss g₀ p (f p) -
+        mleMixLoss g₀ p (Function.uncurry g₀ p)) -
+      ∫ p, (mleMixLoss g₀ p (f p) -
+        mleMixLoss g₀ p (Function.uncurry g₀ p)) ∂(jointXZMeasure μX PZ g₀)| ≤
+      32 * (1 / (2 * C₀)) *
+        (δ_G * l2Norm (jointXZMeasure μX PZ g₀) (f - Function.uncurry g₀) + δ_G ^ 2) }
+  have hM_m : MeasurableSet M_good :=
+    measurableSet_mleMixLoss_good μX PZ hg₀ hC₀ hg₀_lb h𝒢 hg₀_mem hsep
+  refine ⟨M_good, hM_m, ?_, ?_⟩
+  · rw [probReal_compl_eq_one_sub hM_m]
+    linarith [mleMixLoss_localized_prob μX PZ hn hg₀ hC₀ hCG hg₀_lb h𝒢 hg₀_mem hsep hcrit hnδ]
+  · intro ω hω gHat hmle
+    have hgHat := (h𝒢 gHat hmle.1).1; have hgHat_ub := (h𝒢 gHat hmle.1).2
+    have hgHat_pos := hmle.pos_of_exists_pos ⟨g₀, hg₀_mem, fun i ↦ hC₀.trans_le (hg₀_lb _ _)⟩
+    have hloc := (neg_le_abs _).trans (hω (Function.uncurry gHat) (mem_image_of_mem _ hmle.1))
+    simp_rw [show ∀ p, mleMixLoss g₀ p (Function.uncurry g₀ p) = 0 from
+      fun p ↦ mleMixLoss_self (hC₀.trans_le (hg₀_lb p.1 p.2)), sub_zero] at hloc
+    have hle := hmle.empiricalExpectation_neg_log_le hg₀_mem (fun i ↦ hC₀.trans_le (hg₀_lb _ _))
+    have hemp : empiricalExpectation ω (fun p ↦ mleMixLoss g₀ p (gHat p.1 p.2)) ≤ 0 :=
+      (emp_mleMixLoss_le_quarter_sub hn ω (fun x z ↦ hC₀.trans_le (hg₀_lb x z)) hgHat_pos).trans
+        (by linarith)
+    set x := Real.sqrt (condSqHellinger μX PZ g₀ gHat)
+    have hx_sq : x ^ 2 = condSqHellinger μX PZ g₀ gHat :=
+      Real.sq_sqrt (condSqHellinger_nonneg μX PZ g₀ gHat)
+    have hl2 : l2Norm (jointXZMeasure μX PZ g₀) (Function.uncurry gHat - Function.uncurry g₀) ≤
+        2 * C_G * x := l2Norm_sub_le_sqrt_hellinger μX PZ hg₀ hgHat hg₀_ub hgHat_ub
+    have h1 := mul_le_mul_of_nonneg_left (add_le_add_left (mul_le_mul_of_nonneg_left hl2 hcrit.1.le)
+      (δ_G ^ 2)) (show 0 ≤ 16 / C₀ by positivity)
+    rw [show 32 * (1 / (2 * C₀)) = 16 / C₀ by ring] at hloc
+    change -(empiricalExpectation ω (fun p ↦ mleMixLoss g₀ p (gHat p.1 p.2)) -
+      ∫ p, mleMixLoss g₀ p (gHat p.1 p.2) ∂(jointXZMeasure μX PZ g₀)) ≤ _ at hloc
+    have h2 := hx_sq.symm ▸ condSqHellinger_le_mul_integral_mleMixLoss μX PZ hg₀ hgHat
+      (fun x z ↦ hC₀.trans_le (hg₀_lb x z))
+    exact hx_sq ▸ (quad_rate_bound (show x ^ 2 ≤
+        (1024 * C_G / C₀) * δ_G * x + (512 / C₀) * δ_G ^ 2 by
+      linarith [show 32 * ((16 / C₀) * (δ_G * (2 * C_G * x) + δ_G ^ 2)) =
+        (1024 * C_G / C₀) * δ_G * x + (512 / C₀) * δ_G ^ 2 by ring])).trans_eq (by ring)
+
 /-- Well-specified conditional MLE Hellinger convergence rate. -/
 theorem mle_hellinger_convergence_wellSpecified {n : ℕ} (hn : 0 < n) {g₀ : 𝒳 → 𝒵 → ℝ}
     {𝒢 : Set (𝒳 → 𝒵 → ℝ)} {C₀ C_G δ_G : ℝ} (hg₀_mem : g₀ ∈ 𝒢) (hC₀ : 0 < C₀)
@@ -637,35 +774,29 @@ theorem mle_hellinger_convergence_wellSpecified {n : ℕ} (hn : 0 < n) {g₀ : �
       (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real
         { ω | ∀ gHat, IsConditionalMLE ω 𝒢 gHat →
           condSqHellinger μX PZ g₀ gHat ≤ ((1024 * C_G / C₀) ^ 2 + 1024 / C₀) * δ_G ^ 2 } := by
-  have hg₀ := (h𝒢 g₀ hg₀_mem).1; have hg₀_ub := (h𝒢 g₀ hg₀_mem).2
-  have hCG := pos_of_isCondDensity_le PZ hg₀ hg₀_ub
-  have := isProbabilityMeasure_jointXZMeasure μX PZ hg₀
-  refine (mleMixLoss_localized_prob μX PZ hn hg₀ hC₀ hCG hg₀_lb h𝒢 hg₀_mem hsep hcrit hnδ).trans
-    (measureReal_mono fun ω hω gHat hmle ↦ ?_)
-  have hgHat := (h𝒢 gHat hmle.1).1; have hgHat_ub := (h𝒢 gHat hmle.1).2
-  have hgHat_pos := hmle.pos_of_exists_pos ⟨g₀, hg₀_mem, fun i ↦ hC₀.trans_le (hg₀_lb _ _)⟩
-  have hloc := (neg_le_abs _).trans (hω (Function.uncurry gHat) (mem_image_of_mem _ hmle.1))
-  simp_rw [show ∀ p, mleMixLoss g₀ p (Function.uncurry g₀ p) = 0 from
-    fun p ↦ mleMixLoss_self (hC₀.trans_le (hg₀_lb p.1 p.2)), sub_zero] at hloc
-  have hle := hmle.empiricalExpectation_neg_log_le hg₀_mem (fun i ↦ hC₀.trans_le (hg₀_lb _ _))
-  have hemp : empiricalExpectation ω (fun p ↦ mleMixLoss g₀ p (gHat p.1 p.2)) ≤ 0 :=
-    (emp_mleMixLoss_le_quarter_sub hn ω (fun x z ↦ hC₀.trans_le (hg₀_lb x z)) hgHat_pos).trans
-      (by linarith)
-  set x := Real.sqrt (condSqHellinger μX PZ g₀ gHat)
-  have hx_sq : x ^ 2 = condSqHellinger μX PZ g₀ gHat :=
-    Real.sq_sqrt (condSqHellinger_nonneg μX PZ g₀ gHat)
-  have hl2 : l2Norm (jointXZMeasure μX PZ g₀) (Function.uncurry gHat - Function.uncurry g₀) ≤
-      2 * C_G * x := l2Norm_sub_le_sqrt_hellinger μX PZ hg₀ hgHat hg₀_ub hgHat_ub
-  have h1 := mul_le_mul_of_nonneg_left (add_le_add_left (mul_le_mul_of_nonneg_left hl2 hcrit.1.le)
-    (δ_G ^ 2)) (show 0 ≤ 16 / C₀ by positivity)
-  rw [show 32 * (1 / (2 * C₀)) = 16 / C₀ by ring] at hloc
-  change -(empiricalExpectation ω (fun p ↦ mleMixLoss g₀ p (gHat p.1 p.2)) -
-    ∫ p, mleMixLoss g₀ p (gHat p.1 p.2) ∂(jointXZMeasure μX PZ g₀)) ≤ _ at hloc
-  have h2 := hx_sq.symm ▸ condSqHellinger_le_mul_integral_mleMixLoss μX PZ hg₀ hgHat
-    (fun x z ↦ hC₀.trans_le (hg₀_lb x z))
-  exact hx_sq ▸ (quad_rate_bound (show x ^ 2 ≤ (1024 * C_G / C₀) * δ_G * x + (512 / C₀) * δ_G ^ 2 by
-    linarith [show 32 * ((16 / C₀) * (δ_G * (2 * C_G * x) + δ_G ^ 2)) =
-      (1024 * C_G / C₀) * δ_G * x + (512 / C₀) * δ_G ^ 2 by ring])).trans_eq (by ring)
+  have := isProbabilityMeasure_jointXZMeasure μX PZ (h𝒢 g₀ hg₀_mem).1
+  obtain ⟨M_good, hMm, hMc, hsub⟩ :=
+    mle_wellSpecified_good_subset μX PZ hn hg₀_mem hC₀ hg₀_lb h𝒢 hsep hcrit hnδ
+  have hM : 1 - 2 * Real.exp (-(1 / 40 : ℝ) * (n : ℝ) * δ_G ^ 2 / (1 + C_G)) ≤
+      (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real M_good := by
+    rw [probReal_compl_eq_one_sub hMm] at hMc; linarith
+  exact hM.trans (measureReal_mono hsub)
+
+/-- Complement tail bound for well-specified conditional MLE Hellinger convergence. -/
+theorem mle_hellinger_convergence_wellSpecified_compl_le {n : ℕ} (hn : 0 < n) {g₀ : 𝒳 → 𝒵 → ℝ}
+    {𝒢 : Set (𝒳 → 𝒵 → ℝ)} {C₀ C_G δ_G : ℝ} (hg₀_mem : g₀ ∈ 𝒢) (hC₀ : 0 < C₀)
+    (hg₀_lb : ∀ x z, C₀ ≤ g₀ x z) (h𝒢 : ∀ g ∈ 𝒢, IsCondDensity μX g ∧ ∀ x z, g x z ≤ C_G)
+    (hsep : HasCountablePointwiseDense (Function.uncurry '' 𝒢))
+    (hcrit : IsCriticalRadius (jointXZMeasure μX PZ g₀) n (Function.uncurry '' 𝒢) δ_G)
+    (hnδ : 2 * Real.log (2 + C_G / δ_G) ≤ (n : ℝ) * δ_G ^ 2) :
+    (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real
+        { ω | ∀ gHat, IsConditionalMLE ω 𝒢 gHat →
+          condSqHellinger μX PZ g₀ gHat ≤ ((1024 * C_G / C₀) ^ 2 + 1024 / C₀) * δ_G ^ 2 }ᶜ ≤
+      2 * Real.exp (-(1 / 40 : ℝ) * (n : ℝ) * δ_G ^ 2 / (1 + C_G)) := by
+  have := isProbabilityMeasure_jointXZMeasure μX PZ (h𝒢 g₀ hg₀_mem).1
+  obtain ⟨M_good, _, hMc, hsub⟩ :=
+    mle_wellSpecified_good_subset μX PZ hn hg₀_mem hC₀ hg₀_lb h𝒢 hsep hcrit hnδ
+  exact (measureReal_mono (compl_subset_compl.mpr hsub)).trans hMc
 private lemma bernstein_mle_remainder_tail {n : ℕ} (hn : 0 < n) {g₀ gD : 𝒳 → 𝒵 → ℝ}
     {C₀ C_G δ_G ε_G : ℝ} (hg₀ : IsCondDensity μX g₀) (hgD : IsCondDensity μX gD) (hC₀ : 0 < C₀)
     (hg₀_lb : ∀ x z, C₀ ≤ g₀ x z) (hg₀_ub : ∀ x z, g₀ x z ≤ C_G)
@@ -781,9 +912,9 @@ private lemma bernstein_mle_remainder_tail {n : ℕ} (hn : 0 < n) {g₀ gD : �
         (3 / 2) * (n : ℝ) * (δ_G ^ 2 + ε_G) =
           ((n : ℝ) * t) ^ 2 / ((2 / 3) * (C_G / C₀) * ((n : ℝ) * t))) ▸
         div_le_div_of_nonneg_left (sq_nonneg _) (by positivity) hden))
-/-- Misspecified conditional MLE Hellinger convergence rate with explicit lower bound
-`C₀ ≤ gDagger` and KL misspecification `condKLDiv μX PZ g₀ gDagger ≤ ENNReal.ofReal ε_G`. -/
-theorem mle_hellinger_convergence_misspecified {n : ℕ} (hn : 0 < n) {g₀ gDagger : 𝒳 → 𝒵 → ℝ}
+/-- Measurable Stage-1 good event and complement tail bound for misspecified conditional MLE
+squared Hellinger convergence. -/
+theorem mle_misspecified_good_subset {n : ℕ} (hn : 0 < n) {g₀ gDagger : 𝒳 → 𝒵 → ℝ}
     {𝒢 : Set (𝒳 → 𝒵 → ℝ)} {C₀ C_G δ_G ε_G : ℝ} (hg₀ : IsCondDensity μX g₀) (hC₀ : 0 < C₀)
     (hg₀_lb : ∀ x z, C₀ ≤ g₀ x z) (hg₀_ub : ∀ x z, g₀ x z ≤ C_G)
     (h𝒢 : ∀ g ∈ 𝒢, IsCondDensity μX g ∧ ∀ x z, g x z ≤ C_G)
@@ -792,11 +923,12 @@ theorem mle_hellinger_convergence_misspecified {n : ℕ} (hn : 0 < n) {g₀ gDag
     (hsep : HasCountablePointwiseDense (Function.uncurry '' 𝒢))
     (hcrit : IsCriticalRadius (jointXZMeasure μX PZ g₀) n (Function.uncurry '' 𝒢) δ_G)
     (hnδ : 2 * Real.log (2 + C_G / δ_G) ≤ (n : ℝ) * δ_G ^ 2) :
-    1 - 3 * Real.exp (-(1 / 40 : ℝ) * (n : ℝ) * δ_G ^ 2 / (1 + C_G)) ≤
-      (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real
-        { ω | ∀ gHat, IsConditionalMLE ω 𝒢 gHat →
-          condSqHellinger μX PZ g₀ gHat ≤
-            ((1024 * C_G / C₀) ^ 2 + (1088 * C_G + 1024) / C₀ + 16) * (δ_G ^ 2 + ε_G) } := by
+    ∃ M_good : Set (Fin n → 𝒳 × 𝒵), MeasurableSet M_good ∧
+      (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real M_goodᶜ ≤
+        3 * Real.exp (-(1 / 40 : ℝ) * (n : ℝ) * δ_G ^ 2 / (1 + C_G)) ∧
+      M_good ⊆ { ω | ∀ gHat, IsConditionalMLE ω 𝒢 gHat →
+        condSqHellinger μX PZ g₀ gHat ≤
+          ((1024 * C_G / C₀) ^ 2 + (1088 * C_G + 1024) / C₀ + 16) * (δ_G ^ 2 + ε_G) } := by
   have hgD := (h𝒢 gDagger hgD_mem).1; have hgD_ub := (h𝒢 gDagger hgD_mem).2
   have hCG := pos_of_isCondDensity_le PZ hg₀ hg₀_ub
   have := isProbabilityMeasure_jointXZMeasure μX PZ hg₀; let P := jointXZMeasure μX PZ g₀
@@ -835,72 +967,139 @@ theorem mle_hellinger_convergence_misspecified {n : ℕ} (hn : 0 < n) {g₀ gDag
         exact integral_congr_ae (ae_of_all PZ fun z ↦ toReal_klDiv_withDensity_eq (meas_x hg₀ z)
           (meas_x hgD z) hC₀ (fun x ↦ ⟨hg₀_lb x z, hg₀_ub x z⟩) (fun x ↦ ⟨hgD_lb x z, hgD_ub x z⟩)
           (hg₀.integral_eq_one z) (hgD.integral_eq_one z))]; linarith
-  refine ((by linarith : 1 - 3 * Real.exp (-(1 / 40 : ℝ) * (n : ℝ) * δ_G ^ 2 / (1 + C_G)) ≤
-      _).trans (measureReal_inter_ge_of_ge_of_compl_le
-      (E₂ := { ω | empiricalExpectation ω r - ∫ p, r p ∂P ≤ (C_G / C₀) * (δ_G ^ 2 + ε_G) })
-      (mleMixLoss_localized_prob μX PZ hn hg₀ hC₀ hCG hg₀_lb h𝒢 hgD_mem hsep hcrit hnδ)
-      (by rw [show { ω | empiricalExpectation ω r - ∫ p, r p ∂P ≤ (C_G / C₀) * (δ_G ^ 2 + ε_G) }ᶜ =
-            { ω | (C_G / C₀) * (δ_G ^ 2 + ε_G) < empiricalExpectation ω r - ∫ p, r p ∂P } by
-          ext; simp only [mem_compl_iff, mem_ofPred_eq, not_le]]
-          exact bernstein_mle_remainder_tail μX PZ hn hg₀ hgD hC₀ hg₀_lb hg₀_ub hgD_lb hgD_ub hεG
-            hkl hcrit.1))).trans (measureReal_mono fun ω ⟨hω1, hω2⟩ gHat hmle ↦ ?_)
-  have hgHat := (h𝒢 gHat hmle.1).1; have hgHat_ub := (h𝒢 gHat hmle.1).2
-  have hgHat_pos := hmle.pos_of_exists_pos ⟨gDagger, hgD_mem, fun i ↦ hC₀.trans_le (hgD_lb _ _)⟩
-  let Δℓ : 𝒳 × 𝒵 → ℝ := fun p ↦ mleMixLoss g₀ p (gHat p.1 p.2) - mleMixLoss g₀ p (gDagger p.1 p.2)
-  have hemp_le : empiricalExpectation ω Δℓ ≤ empiricalExpectation ω r := by
-    have h1 := (emp_mleMixLoss_le_quarter_sub hn ω (fun x z ↦ hC₀.trans_le (hg₀_lb x z))
-      hgHat_pos).trans (mul_le_mul_of_nonneg_left (sub_le_sub_right
-        (hmle.empiricalExpectation_neg_log_le hgD_mem (fun i ↦ hC₀.trans_le (hgD_lb _ _))) _)
-        (by norm_num))
-    have h2 : ∑ i : Fin n, ((1 / 4 : ℝ) * Real.log (g₀ (ω i).1 (ω i).2 / gDagger (ω i).1 (ω i).2)) =
-        (1 / 4) * (∑ i : Fin n, -Real.log (gDagger (ω i).1 (ω i).2) -
-          ∑ i : Fin n, -Real.log (g₀ (ω i).1 (ω i).2)) := by
-      rw [← Finset.mul_sum, ← Finset.sum_sub_distrib]; congr 1
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [Real.log_div (hC₀.trans_le (hg₀_lb _ _)).ne' (hC₀.trans_le (hgD_lb _ _)).ne']; ring
-    simp only [r, Δℓ, empiricalExpectation_def, Fintype.card_fin,
-      Finset.sum_sub_distrib, mul_sub] at h1 ⊢
-    rw [h2, mul_left_comm ((n : ℝ)⁻¹) (1 / 4 : ℝ), mul_sub, mul_sub]; linarith
-  set x := Real.sqrt (condSqHellinger μX PZ g₀ gHat)
-  have hx_sq : x ^ 2 = condSqHellinger μX PZ g₀ gHat := Real.sq_sqrt (condSqHellinger_nonneg ..)
-  have hl2_tri : l2Norm P (Function.uncurry gHat - Function.uncurry gDagger) ≤
-      2 * C_G * x + 2 * C_G * Real.sqrt ε_G := by
-    have hmem : ∀ g ∈ 𝒢, MemLp (fun p : 𝒳 × 𝒵 ↦ g p.1 p.2 - g₀ p.1 p.2) 2 P := fun g hg ↦
-      memLp_two_of_abs_le ((h𝒢 g hg).1.measurable.sub hg₀.measurable) fun p ↦
-        abs_sub_le_of_nonneg_le ((h𝒢 g hg).1.nonneg p.1 p.2) (hg₀.nonneg p.1 p.2)
-          ((h𝒢 g hg).2 p.1 p.2) (hg₀_ub p.1 p.2)
-    rw [show Function.uncurry gHat - Function.uncurry gDagger =
-      (fun p ↦ gHat p.1 p.2 - g₀ p.1 p.2) - (fun p ↦ gDagger p.1 p.2 - g₀ p.1 p.2) by
-        ext p; dsimp only [Pi.sub_apply, Function.uncurry]; ring]
-    exact (l2Norm_sub_le (hmem gHat hmle.1) (hmem gDagger hgD_mem)).trans (add_le_add
-      (l2Norm_sub_le_sqrt_hellinger μX PZ hg₀ hgHat hg₀_ub hgHat_ub)
-      ((l2Norm_sub_le_sqrt_hellinger μX PZ hg₀ hgD hg₀_ub hgD_ub).trans
-        (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hhell_gD) (by positivity))))
-  have h1 := (neg_le_abs _).trans (hω1 (Function.uncurry gHat) (mem_image_of_mem _ hmle.1))
-  change -(empiricalExpectation ω Δℓ - ∫ p, Δℓ p ∂P) ≤ _ at h1
-  rw [show 32 * (1 / (2 * C₀)) = 16 / C₀ by ring, show ∫ p, Δℓ p ∂P =
-    ∫ p, mleMixLoss g₀ p (gHat p.1 p.2) ∂P - ∫ p, mleMixLoss g₀ p (gDagger p.1 p.2) ∂P from
-    integral_sub (hmix_int gHat hmle.1) (hmix_int gDagger hgD_mem)] at h1
-  have hlip := mul_le_mul_of_nonneg_left (add_le_add_left (mul_le_mul_of_nonneg_left hl2_tri
-    hcrit.1.le) (δ_G ^ 2)) (show 0 ≤ 16 / C₀ by positivity)
-  change empiricalExpectation ω r - ∫ p, r p ∂P ≤ (C_G / C₀) * (δ_G ^ 2 + ε_G) at hω2
-  have hsc := hx_sq.symm ▸ condSqHellinger_le_mul_integral_mleMixLoss μX PZ hg₀ hgHat
-    (fun x z ↦ hC₀.trans_le (hg₀_lb x z))
-  have ham : 512 * (C_G / C₀) * (2 * δ_G * Real.sqrt ε_G) ≤ 512 * (C_G / C₀) * (δ_G ^ 2 + ε_G) :=
-    mul_le_mul_of_nonneg_left (by
-      have := sq_nonneg (δ_G - Real.sqrt ε_G); rw [sub_sq, Real.sq_sqrt hεG] at this; linarith)
-      (by positivity)
-  have hq := quad_rate_bound (show x ^ 2 ≤ (1024 * C_G / C₀) * δ_G * x + (544 * (C_G / C₀) *
-      (δ_G ^ 2 + ε_G) + (512 / C₀) * δ_G ^ 2 + 8 * ε_G) by
-    linarith [show 32 * ((C_G / C₀) * (δ_G ^ 2 + ε_G) + (1 / 4) * ε_G + (16 / C₀) * (δ_G *
-        (2 * C_G * x + 2 * C_G * Real.sqrt ε_G) + δ_G ^ 2)) = (1024 * C_G / C₀) * δ_G * x +
-        512 * (C_G / C₀) * (2 * δ_G * Real.sqrt ε_G) + 32 * (C_G / C₀) * (δ_G ^ 2 + ε_G) +
-        (512 / C₀) * δ_G ^ 2 + 8 * ε_G by ring])
-  rw [← hx_sq]; linarith [show ((1024 * C_G / C₀) * δ_G) ^ 2 + 2 * (544 * (C_G / C₀) *
-      (δ_G ^ 2 + ε_G) + (512 / C₀) * δ_G ^ 2 + 8 * ε_G) + ((1024 * C_G / C₀) ^ 2 * ε_G +
-      (1024 / C₀) * ε_G + 16 * δ_G ^ 2) = ((1024 * C_G / C₀) ^ 2 + (1088 * C_G + 1024) / C₀ + 16) *
-      (δ_G ^ 2 + ε_G) by ring,
-    show 0 ≤ (1024 * C_G / C₀) ^ 2 * ε_G + (1024 / C₀) * ε_G + 16 * δ_G ^ 2 by positivity]
+  let E₁ : Set (Fin n → 𝒳 × 𝒵) := { ω | ∀ f ∈ Function.uncurry '' 𝒢,
+    |empiricalExpectation ω (fun p ↦ mleMixLoss g₀ p (f p) -
+        mleMixLoss g₀ p (Function.uncurry gDagger p)) -
+      ∫ p, (mleMixLoss g₀ p (f p) -
+        mleMixLoss g₀ p (Function.uncurry gDagger p)) ∂(jointXZMeasure μX PZ g₀)| ≤
+      32 * (1 / (2 * C₀)) *
+        (δ_G * l2Norm (jointXZMeasure μX PZ g₀) (f - Function.uncurry gDagger) + δ_G ^ 2) }
+  have hE1_m : MeasurableSet E₁ :=
+    measurableSet_mleMixLoss_good μX PZ hg₀ hC₀ hg₀_lb h𝒢 hgD_mem hsep
+  have hr_meas : Measurable r := ((hg₀.measurable.div hgD.measurable).log.const_mul _).sub
+    (((((measurable_const.max hgD.measurable).add hg₀.measurable).div
+      (hg₀.measurable.const_mul 2)).log).const_mul _)
+  let E₂ : Set (Fin n → 𝒳 × 𝒵) :=
+    { ω | empiricalExpectation ω r - ∫ p, r p ∂P ≤ (C_G / C₀) * (δ_G ^ 2 + ε_G) }
+  have hE2_m : MeasurableSet E₂ := measurableSet_le
+    ((measurable_empiricalExpectation hr_meas).sub measurable_const) measurable_const
+  have hE1_c : (Measure.pi fun _ : Fin n ↦ P).real E₁ᶜ ≤
+      2 * Real.exp (-(1 / 40 : ℝ) * (n : ℝ) * δ_G ^ 2 / (1 + C_G)) := by
+    rw [probReal_compl_eq_one_sub hE1_m]
+    linarith [mleMixLoss_localized_prob μX PZ hn hg₀ hC₀ hCG hg₀_lb h𝒢 hgD_mem hsep hcrit hnδ]
+  have hE2_c : (Measure.pi fun _ : Fin n ↦ P).real E₂ᶜ ≤
+      Real.exp (-(1 / 40 : ℝ) * (n : ℝ) * δ_G ^ 2 / (1 + C_G)) := by
+    rw [show E₂ᶜ = { ω | (C_G / C₀) * (δ_G ^ 2 + ε_G) < empiricalExpectation ω r - ∫ p, r p ∂P } by
+      ext; simp only [E₂, mem_compl_iff, mem_ofPred_eq, not_le]]
+    exact bernstein_mle_remainder_tail μX PZ hn hg₀ hgD hC₀ hg₀_lb hg₀_ub hgD_lb hgD_ub hεG hkl
+      hcrit.1
+  refine ⟨E₁ ∩ E₂, hE1_m.inter hE2_m, ?_, ?_⟩
+  · rw [compl_inter]
+    exact (measureReal_union_le _ _).trans (by linarith)
+  · intro ω ⟨hω1, hω2⟩ gHat hmle
+    have hgHat := (h𝒢 gHat hmle.1).1; have hgHat_ub := (h𝒢 gHat hmle.1).2
+    have hgHat_pos := hmle.pos_of_exists_pos ⟨gDagger, hgD_mem, fun i ↦ hC₀.trans_le (hgD_lb _ _)⟩
+    let Δℓ : 𝒳 × 𝒵 → ℝ := fun p ↦ mleMixLoss g₀ p (gHat p.1 p.2) - mleMixLoss g₀ p (gDagger p.1 p.2)
+    have hemp_le : empiricalExpectation ω Δℓ ≤ empiricalExpectation ω r := by
+      have h1 := (emp_mleMixLoss_le_quarter_sub hn ω (fun x z ↦ hC₀.trans_le (hg₀_lb x z))
+        hgHat_pos).trans (mul_le_mul_of_nonneg_left (sub_le_sub_right
+          (hmle.empiricalExpectation_neg_log_le hgD_mem (fun i ↦ hC₀.trans_le (hgD_lb _ _))) _)
+          (by norm_num))
+      have h2 : ∑ i : Fin n,
+          ((1 / 4 : ℝ) * Real.log (g₀ (ω i).1 (ω i).2 / gDagger (ω i).1 (ω i).2)) =
+          (1 / 4) * (∑ i : Fin n, -Real.log (gDagger (ω i).1 (ω i).2) -
+            ∑ i : Fin n, -Real.log (g₀ (ω i).1 (ω i).2)) := by
+        rw [← Finset.mul_sum, ← Finset.sum_sub_distrib]; congr 1
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [Real.log_div (hC₀.trans_le (hg₀_lb _ _)).ne' (hC₀.trans_le (hgD_lb _ _)).ne']; ring
+      simp only [r, Δℓ, empiricalExpectation_def, Fintype.card_fin,
+        Finset.sum_sub_distrib, mul_sub] at h1 ⊢
+      rw [h2, mul_left_comm ((n : ℝ)⁻¹) (1 / 4 : ℝ), mul_sub, mul_sub]; linarith
+    set x := Real.sqrt (condSqHellinger μX PZ g₀ gHat)
+    have hx_sq : x ^ 2 = condSqHellinger μX PZ g₀ gHat := Real.sq_sqrt (condSqHellinger_nonneg ..)
+    have hl2_tri : l2Norm P (Function.uncurry gHat - Function.uncurry gDagger) ≤
+        2 * C_G * x + 2 * C_G * Real.sqrt ε_G := by
+      have hmem : ∀ g ∈ 𝒢, MemLp (fun p : 𝒳 × 𝒵 ↦ g p.1 p.2 - g₀ p.1 p.2) 2 P := fun g hg ↦
+        memLp_two_of_abs_le ((h𝒢 g hg).1.measurable.sub hg₀.measurable) fun p ↦
+          abs_sub_le_of_nonneg_le ((h𝒢 g hg).1.nonneg p.1 p.2) (hg₀.nonneg p.1 p.2)
+            ((h𝒢 g hg).2 p.1 p.2) (hg₀_ub p.1 p.2)
+      rw [show Function.uncurry gHat - Function.uncurry gDagger =
+        (fun p ↦ gHat p.1 p.2 - g₀ p.1 p.2) - (fun p ↦ gDagger p.1 p.2 - g₀ p.1 p.2) by
+          ext p; dsimp only [Pi.sub_apply, Function.uncurry]; ring]
+      exact (l2Norm_sub_le (hmem gHat hmle.1) (hmem gDagger hgD_mem)).trans (add_le_add
+        (l2Norm_sub_le_sqrt_hellinger μX PZ hg₀ hgHat hg₀_ub hgHat_ub)
+        ((l2Norm_sub_le_sqrt_hellinger μX PZ hg₀ hgD hg₀_ub hgD_ub).trans
+          (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hhell_gD) (by positivity))))
+    have h1 := (neg_le_abs _).trans (hω1 (Function.uncurry gHat) (mem_image_of_mem _ hmle.1))
+    change -(empiricalExpectation ω Δℓ - ∫ p, Δℓ p ∂P) ≤ _ at h1
+    rw [show 32 * (1 / (2 * C₀)) = 16 / C₀ by ring, show ∫ p, Δℓ p ∂P =
+      ∫ p, mleMixLoss g₀ p (gHat p.1 p.2) ∂P - ∫ p, mleMixLoss g₀ p (gDagger p.1 p.2) ∂P from
+      integral_sub (hmix_int gHat hmle.1) (hmix_int gDagger hgD_mem)] at h1
+    have hlip := mul_le_mul_of_nonneg_left (add_le_add_left (mul_le_mul_of_nonneg_left hl2_tri
+      hcrit.1.le) (δ_G ^ 2)) (show 0 ≤ 16 / C₀ by positivity)
+    change empiricalExpectation ω r - ∫ p, r p ∂P ≤ (C_G / C₀) * (δ_G ^ 2 + ε_G) at hω2
+    have hsc := hx_sq.symm ▸ condSqHellinger_le_mul_integral_mleMixLoss μX PZ hg₀ hgHat
+      (fun x z ↦ hC₀.trans_le (hg₀_lb x z))
+    have ham : 512 * (C_G / C₀) * (2 * δ_G * Real.sqrt ε_G) ≤
+        512 * (C_G / C₀) * (δ_G ^ 2 + ε_G) :=
+      mul_le_mul_of_nonneg_left (by
+        have := sq_nonneg (δ_G - Real.sqrt ε_G); rw [sub_sq, Real.sq_sqrt hεG] at this; linarith)
+        (by positivity)
+    have hq := quad_rate_bound (show x ^ 2 ≤ (1024 * C_G / C₀) * δ_G * x + (544 * (C_G / C₀) *
+        (δ_G ^ 2 + ε_G) + (512 / C₀) * δ_G ^ 2 + 8 * ε_G) by
+      linarith [show 32 * ((C_G / C₀) * (δ_G ^ 2 + ε_G) + (1 / 4) * ε_G + (16 / C₀) * (δ_G *
+          (2 * C_G * x + 2 * C_G * Real.sqrt ε_G) + δ_G ^ 2)) = (1024 * C_G / C₀) * δ_G * x +
+          512 * (C_G / C₀) * (2 * δ_G * Real.sqrt ε_G) + 32 * (C_G / C₀) * (δ_G ^ 2 + ε_G) +
+          (512 / C₀) * δ_G ^ 2 + 8 * ε_G by ring])
+    rw [← hx_sq]; linarith [show ((1024 * C_G / C₀) * δ_G) ^ 2 + 2 * (544 * (C_G / C₀) *
+        (δ_G ^ 2 + ε_G) + (512 / C₀) * δ_G ^ 2 + 8 * ε_G) + ((1024 * C_G / C₀) ^ 2 * ε_G +
+        (1024 / C₀) * ε_G + 16 * δ_G ^ 2) =
+        ((1024 * C_G / C₀) ^ 2 + (1088 * C_G + 1024) / C₀ + 16) * (δ_G ^ 2 + ε_G) by ring,
+      show 0 ≤ (1024 * C_G / C₀) ^ 2 * ε_G + (1024 / C₀) * ε_G + 16 * δ_G ^ 2 by positivity]
+
+/-- Misspecified conditional MLE Hellinger convergence rate with explicit lower bound
+`C₀ ≤ gDagger` and KL misspecification `condKLDiv μX PZ g₀ gDagger ≤ ENNReal.ofReal ε_G`. -/
+theorem mle_hellinger_convergence_misspecified {n : ℕ} (hn : 0 < n) {g₀ gDagger : 𝒳 → 𝒵 → ℝ}
+    {𝒢 : Set (𝒳 → 𝒵 → ℝ)} {C₀ C_G δ_G ε_G : ℝ} (hg₀ : IsCondDensity μX g₀) (hC₀ : 0 < C₀)
+    (hg₀_lb : ∀ x z, C₀ ≤ g₀ x z) (hg₀_ub : ∀ x z, g₀ x z ≤ C_G)
+    (h𝒢 : ∀ g ∈ 𝒢, IsCondDensity μX g ∧ ∀ x z, g x z ≤ C_G)
+    (hgD_mem : gDagger ∈ 𝒢) (hgD_lb : ∀ x z, C₀ ≤ gDagger x z)
+    (hεG : 0 ≤ ε_G) (hkl : condKLDiv μX PZ g₀ gDagger ≤ ENNReal.ofReal ε_G)
+    (hsep : HasCountablePointwiseDense (Function.uncurry '' 𝒢))
+    (hcrit : IsCriticalRadius (jointXZMeasure μX PZ g₀) n (Function.uncurry '' 𝒢) δ_G)
+    (hnδ : 2 * Real.log (2 + C_G / δ_G) ≤ (n : ℝ) * δ_G ^ 2) :
+    1 - 3 * Real.exp (-(1 / 40 : ℝ) * (n : ℝ) * δ_G ^ 2 / (1 + C_G)) ≤
+      (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real
+        { ω | ∀ gHat, IsConditionalMLE ω 𝒢 gHat →
+          condSqHellinger μX PZ g₀ gHat ≤
+            ((1024 * C_G / C₀) ^ 2 + (1088 * C_G + 1024) / C₀ + 16) * (δ_G ^ 2 + ε_G) } := by
+  have := isProbabilityMeasure_jointXZMeasure μX PZ hg₀
+  obtain ⟨M_good, hMm, hMc, hsub⟩ := mle_misspecified_good_subset μX PZ hn hg₀ hC₀ hg₀_lb hg₀_ub
+    h𝒢 hgD_mem hgD_lb hεG hkl hsep hcrit hnδ
+  have hM : 1 - 3 * Real.exp (-(1 / 40 : ℝ) * (n : ℝ) * δ_G ^ 2 / (1 + C_G)) ≤
+      (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real M_good := by
+    rw [probReal_compl_eq_one_sub hMm] at hMc; linarith
+  exact hM.trans (measureReal_mono hsub)
+
+/-- Complement tail bound for misspecified conditional MLE Hellinger convergence. -/
+theorem mle_hellinger_convergence_misspecified_compl_le {n : ℕ} (hn : 0 < n)
+    {g₀ gDagger : 𝒳 → 𝒵 → ℝ} {𝒢 : Set (𝒳 → 𝒵 → ℝ)} {C₀ C_G δ_G ε_G : ℝ}
+    (hg₀ : IsCondDensity μX g₀) (hC₀ : 0 < C₀) (hg₀_lb : ∀ x z, C₀ ≤ g₀ x z)
+    (hg₀_ub : ∀ x z, g₀ x z ≤ C_G) (h𝒢 : ∀ g ∈ 𝒢, IsCondDensity μX g ∧ ∀ x z, g x z ≤ C_G)
+    (hgD_mem : gDagger ∈ 𝒢) (hgD_lb : ∀ x z, C₀ ≤ gDagger x z)
+    (hεG : 0 ≤ ε_G) (hkl : condKLDiv μX PZ g₀ gDagger ≤ ENNReal.ofReal ε_G)
+    (hsep : HasCountablePointwiseDense (Function.uncurry '' 𝒢))
+    (hcrit : IsCriticalRadius (jointXZMeasure μX PZ g₀) n (Function.uncurry '' 𝒢) δ_G)
+    (hnδ : 2 * Real.log (2 + C_G / δ_G) ≤ (n : ℝ) * δ_G ^ 2) :
+    (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real
+        { ω | ∀ gHat, IsConditionalMLE ω 𝒢 gHat →
+          condSqHellinger μX PZ g₀ gHat ≤
+            ((1024 * C_G / C₀) ^ 2 + (1088 * C_G + 1024) / C₀ + 16) * (δ_G ^ 2 + ε_G) }ᶜ ≤
+      3 * Real.exp (-(1 / 40 : ℝ) * (n : ℝ) * δ_G ^ 2 / (1 + C_G)) := by
+  have := isProbabilityMeasure_jointXZMeasure μX PZ hg₀
+  obtain ⟨M_good, _, hMc, hsub⟩ := mle_misspecified_good_subset μX PZ hn hg₀ hC₀ hg₀_lb hg₀_ub
+    h𝒢 hgD_mem hgD_lb hεG hkl hsep hcrit hnδ
+  exact (measureReal_mono (compl_subset_compl.mpr hsub)).trans hMc
 /-- Deterministic $L^1(P_Z)$ operator error bound from conditional squared Hellinger risk. -/
 theorem mle_operator_l1_error_of_hellinger {g₀ gHat : 𝒳 → 𝒵 → ℝ} {C₀ C_G : ℝ}
     (hg₀ : IsCondDensity μX g₀) (hgHat : IsCondDensity μX gHat) (hC₀ : 0 < C₀)

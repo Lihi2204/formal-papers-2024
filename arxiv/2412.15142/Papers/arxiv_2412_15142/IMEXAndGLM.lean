@@ -14,13 +14,17 @@ module
 public import Papers.arxiv_2412_15142.IMEXDefs
 public import PaperLib.Analysis.KineticTransport.MaxwellianBGK
 
+import Mathlib.Analysis.Calculus.Rademacher
+import Mathlib.Analysis.Convex.Continuous
+
 /-!
 # BGK Model and Strong-Stability Theory for IMEX-MDRK and IMEX-GLM Methods
 
 Formalization of the BGK kinetic relaxation example, strong-stability preservation theory (Theorem 5
-and Theorem 6, with explicit counterexamples and repaired sufficient hypotheses), Remark 4, and
-concrete Section 4.1 IMEX-MDRK methods from Sections 4 and 5 of `arXiv:2412.15142v1` under
-standard Lean axioms.
+and Theorem 6, together with discontinuous-operator witnesses showing necessity of the tacit ODE
+continuity hypothesis, and the missing row-sum preconsistency counterexample and repair for Theorem
+6), Remark 4, and concrete Section 4.1 IMEX-MDRK methods from Sections 4 and 5 of
+`arXiv:2412.15142v1` under standard Lean axioms.
 
 ## Main declarations
 
@@ -29,19 +33,21 @@ standard Lean axioms.
   `maxwellian_second_centered_moment`, `bgkIm`, `bgkIm_eq_bgkOperator_apply`,
   `satisfiesBackwardEuler_bgkIm_of_nonneg`, `bgkIm_deriv_eq`,
   `bgkIm_second_deriv_ne_neg_bgkIm`.
-- Section 4 (Theorem 5 — IMEX-MDRK SSP theory, erratum & repair): `maxAbsPair`, `counterFim`,
-  `counterFimdot`, `imexSSP_counterexample_method`, `not_ssp_without_combined_implicit_cond`,
-  `imex_mdrk_ssp_repaired`, `imex_mdrk_ssp_of_linear_implicit_deriv`,
-  `IMEXMDRKMethod.exists_isStageSolution_bgkIm`.
+- Section 4 (Theorem 5 — IMEX-MDRK SSP theory & continuity necessity witness): `maxAbsPair`,
+  `counterFim`, `counterFimdot`, `counterFim_not_continuousAt`, `counterFimdot_not_continuousAt`,
+  `imexSSPCounterexampleMethod`, `not_ssp_without_combined_implicit_cond`,
+  `combined_implicit_step_le`, `imex_mdrk_ssp`, `imex_mdrk_ssp_repaired`,
+  `imex_mdrk_ssp_of_linear_implicit_deriv`, `IMEXMDRKMethod.exists_isStageSolution_bgkIm`.
 - Section 4.1 (IMEX-MDRK methods): `imex2d3s2p`, `imex2d3s2p_isValidCoeffs`,
   `not_imex2d3s2p_isAsymptoticPreservingCoeffs`, `imex2d3s2p_isOrderTwo`, `imex6s3pPrinted`,
   `not_imex6s3pPrinted_isValidCoeffs`, `imex6s3pPrinted_orderThreeMaxResidual_gt`,
   `imex6s3pRepaired`, `imex6s3pRepaired_isValidCoeffs`,
   `not_imex6s3pRepaired_isAsymptoticPreservingCoeffs`, `imex6s3pRepaired_orderThreeMaxResidual_lt`.
-- Section 5 (Theorem 6 — IMEX-GLM SSP theory, errata & repair): `IMEXMDRKMethod.toIMEXGLM`,
-  `imex_glm_counterexample_inconsistent_rows`, `imex_glm_counterexample_combined_implicit`,
-  `imex_glm_ssp_repaired`, `imex_glm_ssp_repaired_fin`,
-  `imex_glm_ssp_of_linear_implicit_deriv`, `IMEXGLMMethod.exists_isStageSolution_bgkIm`.
+- Section 5 (Theorem 6 — IMEX-GLM SSP theory, row-consistency erratum & repair):
+  `IMEXMDRKMethod.toIMEXGLM`, `imex_glm_counterexample_inconsistent_rows`,
+  `imex_glm_counterexample_combined_implicit`, `imex_glm_ssp_repaired`,
+  `imex_glm_ssp_repaired_fin`, `imex_glm_ssp_of_linear_implicit_deriv`,
+  `IMEXGLMMethod.exists_isStageSolution_bgkIm`.
 
 ## Source correspondence
 
@@ -50,17 +56,17 @@ standard Lean axioms.
     `maxwellian_first_coord_moment`, `maxwellian_first_moment`,
     `maxwellian_second_centered_moment`, `bgkIm`, `bgkIm_eq_bgkOperator_apply`,
     `satisfiesBackwardEuler_bgkIm_of_nonneg`, `bgkIm_deriv_eq`, `bgkIm_second_deriv_ne_neg_bgkIm`.
-  - Section 4, Theorem 5 (`\label{thm:SSP}`, lines 1176–1186):
-    `not_ssp_without_combined_implicit_cond`, `imex_mdrk_ssp_repaired`,
-    `imex_mdrk_ssp_of_linear_implicit_deriv`, `IMEXMDRKMethod.exists_isStageSolution_bgkIm`.
-  - Section 4.1 (`\label{sec:2D-RK-IMEXmethods}`, lines 1189–1255): `imex2d3s2p`
-    (`\eqref{IMEX2d3s2p}`), `imex2d3s2p_isValidCoeffs`,
+  - Section 4, Theorem 5 (lines 1176–1186):
+    `combined_implicit_step_le`, `imex_mdrk_ssp`, `imex_mdrk_ssp_of_linear_implicit_deriv`,
+    `not_ssp_without_combined_implicit_cond`, `IMEXMDRKMethod.exists_isStageSolution_bgkIm`.
+  - Section 4.1 (lines 1189–1255): `imex2d3s2p`
+    (Eq. (37)), `imex2d3s2p_isValidCoeffs`,
     `not_imex2d3s2p_isAsymptoticPreservingCoeffs`, `imex2d3s2p_isOrderTwo`, `imex6s3pPrinted`,
     `not_imex6s3pPrinted_isValidCoeffs`, `imex6s3pPrinted_orderThreeMaxResidual_gt`,
     `imex6s3pRepaired`, `imex6s3pRepaired_isValidCoeffs`,
     `not_imex6s3pRepaired_isAsymptoticPreservingCoeffs`,
     `imex6s3pRepaired_orderThreeMaxResidual_lt`.
-  - Section 5, Remark 4 and Theorem 6 (`\label{thm:GLM}`, lines 1284–1361):
+  - Section 5, Remark 4 and Theorem 6 (lines 1284–1361):
     `IMEXMDRKMethod.toIMEXGLM`, `imex_glm_counterexample_inconsistent_rows`,
     `imex_glm_counterexample_combined_implicit`, `imex_glm_ssp_repaired`,
     `imex_glm_ssp_repaired_fin`, `imex_glm_ssp_of_linear_implicit_deriv`,
@@ -72,11 +78,13 @@ standard Lean axioms.
   $\dot{F}_{\mathrm{im}}(u) = -F_{\mathrm{im}}(u)$ instead of
   $\dot{F}_{\mathrm{im}}(u) = -\frac{1}{\varepsilon} F_{\mathrm{im}}(u)$
   (`bgkIm_second_deriv_ne_neg_bgkIm`, `bgkIm_deriv_eq`).
-- Section 4, Theorem 5 (`\label{thm:SSP}`, lines 1176–1186): assumes separate backward-Euler and
-  implicit negative-derivative conditions on $F_{\mathrm{im}}$ and $\dot{F}_{\mathrm{im}}$, which
-  fail to preserve convex stability without a combined implicit-stage hypothesis
-  (`not_ssp_without_combined_implicit_cond`, `imex_mdrk_ssp_repaired`,
-  `imex_mdrk_ssp_of_linear_implicit_deriv`).
+- Section 4, Theorem 5 (lines 1176–1186): in the paper's finite-dimensional ODE setting with
+  tacitly continuous operators $F_{\mathrm{im}}$ and $\dot{F}_{\mathrm{im}}$, separate
+  `SatisfiesBackwardEuler` and `SatisfiesImplicitNegDeriv` do imply combined implicit-stage
+  monotonicity (`combined_implicit_step_le`) and hence Theorem 5 (`imex_mdrk_ssp`). The
+  discontinuous witness `not_ssp_without_combined_implicit_cond` (`counterFim_not_continuousAt`,
+  `counterFimdot_not_continuousAt`) shows that the paper's tacit continuity assumption on
+  $F_{\mathrm{im}}$ and $\dot{F}_{\mathrm{im}}$ cannot be dropped in abstract spaces.
 - Section 4.1 header (line 1192): asserts that the Section 4.1 methods satisfy
   $d_{ii} + \dot{d}_{ii} > 0$ at every stage, whereas Stage 2 of `imex2d3s2p` has
   $d_{22} + \dot{d}_{22} = -1/2 < 0$ (`not_imex2d3s2p_isAsymptoticPreservingCoeffs`) and
@@ -86,10 +94,13 @@ standard Lean axioms.
   $+\dot{d}_{11} \frac{1}{2} \Delta t\,F_{\mathrm{im}}(u^{(1)})$ instead of
   $+\dot{d}_{11} \Delta t^2\,\dot{F}_{\mathrm{im}}(u^{(1)})$ (`not_imex6s3pPrinted_isValidCoeffs`,
   `imex6s3pPrinted_orderThreeMaxResidual_gt`, `imex6s3pRepaired_orderThreeMaxResidual_lt`).
-- Section 5.1, Theorem 6 (`\label{thm:GLM}`, lines 1294–1361): omits row-sum preconsistency
-  (`hasConsistentRows`) from `\eqref{coefIMEXGLM}` and assumes separate rather than combined
-  implicit monotonicity (`imex_glm_counterexample_inconsistent_rows`,
-  `imex_glm_counterexample_combined_implicit`, `imex_glm_ssp_repaired`).
+- Section 5, Theorem 6 (lines 1294–1361): omits row-sum preconsistency
+  (`hasConsistentRows`) from Eq. (42) (`imex_glm_counterexample_inconsistent_rows`). Once
+  `hasConsistentRows` is supplied together with the paper's tacit ODE continuity of
+  $F_{\mathrm{im}}$ and $\dot{F}_{\mathrm{im}}$ on finite-dimensional `E`, Theorem 6 holds under
+  separate `SatisfiesBackwardEuler` and `SatisfiesImplicitNegDeriv` (`imex_glm_ssp_repaired`,
+  `imex_glm_ssp_repaired_fin`), while `imex_glm_counterexample_combined_implicit` shows necessity
+  of continuity.
 -/
 
 public section
@@ -278,9 +289,55 @@ lemma satisfiesImplicitNegDeriv_counterFimdot :
     rw [maxAbsPair_def, max_eq_left (le_of_not_ge h)]
     exact h1le.trans (le_max_left _ _)
 
-/-- 1-stage valid IMEX-MDRK method (`r = 1, P = 0, W = 0, d = ![1], ddot = ![-1]`) witnessing that
-separate backward-Euler and implicit negative-derivative hypotheses do not guarantee IMEX SSP. -/
-def imexSSP_counterexample_method : IMEXMDRKMethod 1 where
+/-- `counterFim` has a jump discontinuity at `(1, 1)`. -/
+theorem counterFim_not_continuousAt : ¬ ContinuousAt counterFim (1, 1) := by
+  intro hc
+  have h1lim : Filter.Tendsto (fun n : ℕ ↦ (1 : ℝ) + 1 / ((n : ℝ) + 1)) Filter.atTop (nhds 1) := by
+    simpa using (tendsto_const_nhds (x := (1 : ℝ))).add tendsto_one_div_add_atTop_nhds_zero_nat
+  have ht : Filter.Tendsto (fun n : ℕ ↦ counterFim (1, 1 + 1 / ((n : ℝ) + 1))) Filter.atTop
+      (nhds (counterFim (1, 1))) :=
+    hc.tendsto.comp (tendsto_const_nhds.prodMk_nhds h1lim)
+  have hval : ∀ n : ℕ, counterFim (1, 1 + 1 / ((n : ℝ) + 1)) = (0, -(1 + 1 / ((n : ℝ) + 1))) := by
+    intro n
+    have hlt : |(1 : ℝ)| < |1 + 1 / ((n : ℝ) + 1)| := by
+      have hn : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+      rw [abs_of_pos zero_lt_one, abs_of_pos (by linarith)]
+      linarith
+    simp only [counterFim, not_le.mpr hlt, ↓reduceIte]
+  have hf : counterFim (1, 1) = (-1 / 10, 1) := by simp [counterFim]
+  simp_rw [hval] at ht
+  rw [hf] at ht
+  have hfst : Filter.Tendsto (fun _ : ℕ ↦ (0 : ℝ)) Filter.atTop (nhds (-1 / 10)) :=
+    (continuous_fst.tendsto _).comp ht
+  have h0 : (0 : ℝ) = -1 / 10 := tendsto_nhds_unique tendsto_const_nhds hfst
+  norm_num at h0
+
+/-- `counterFimdot` has a jump discontinuity at `(1, 1)`. -/
+theorem counterFimdot_not_continuousAt : ¬ ContinuousAt counterFimdot (1, 1) := by
+  intro hc
+  have h1lim : Filter.Tendsto (fun n : ℕ ↦ (1 : ℝ) + 1 / ((n : ℝ) + 1)) Filter.atTop (nhds 1) := by
+    simpa using (tendsto_const_nhds (x := (1 : ℝ))).add tendsto_one_div_add_atTop_nhds_zero_nat
+  have ht : Filter.Tendsto (fun n : ℕ ↦ counterFimdot (1 + 1 / ((n : ℝ) + 1), 1)) Filter.atTop
+      (nhds (counterFimdot (1, 1))) :=
+    hc.tendsto.comp (h1lim.prodMk_nhds tendsto_const_nhds)
+  have hval : ∀ n : ℕ, counterFimdot (1 + 1 / ((n : ℝ) + 1), 1) = (1 + 1 / ((n : ℝ) + 1), 0) := by
+    intro n
+    have hlt : |(1 : ℝ)| < |1 + 1 / ((n : ℝ) + 1)| := by
+      have hn : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+      rw [abs_of_pos zero_lt_one, abs_of_pos (by linarith)]
+      linarith
+    simp only [counterFimdot, not_le.mpr hlt, ↓reduceIte]
+  have hf : counterFimdot (1, 1) = (-1, 1 / 10) := by simp [counterFimdot]
+  simp_rw [hval] at ht
+  rw [hf] at ht
+  have hfst : Filter.Tendsto (fun n : ℕ ↦ (1 : ℝ) + 1 / ((n : ℝ) + 1)) Filter.atTop (nhds (-1)) :=
+    (continuous_fst.tendsto _).comp ht
+  have h0 : (1 : ℝ) = -1 := tendsto_nhds_unique h1lim hfst
+  norm_num at h0
+
+/-- 1-stage valid IMEX-MDRK method (`r = 1, P = 0, W = 0, d = ![1], ddot = ![-1]`) used to
+witness necessity of operator continuity in Theorem 5. -/
+def imexSSPCounterexampleMethod : IMEXMDRKMethod 1 where
   r := 1
   P := 0
   W := 0
@@ -288,43 +345,176 @@ def imexSSP_counterexample_method : IMEXMDRKMethod 1 where
   d := ![1]
   ddot := ![-1]
 
-/-- `imexSSP_counterexample_method` satisfies all IMEX-MDRK sign conditions (`isValidCoeffs`). -/
+/-- `imexSSPCounterexampleMethod` satisfies all IMEX-MDRK sign conditions (`isValidCoeffs`). -/
 theorem imexSSP_counterexample_method_isValid :
-    imexSSP_counterexample_method.isValidCoeffs := by
+    imexSSPCounterexampleMethod.isValidCoeffs := by
   rw [IMEXMDRKMethod.isValidCoeffs_iff]
-  refine ⟨by norm_num [imexSSP_counterexample_method], ?_, ?_, ?_, ?_, ?_⟩
-  · intro i; fin_cases i; simp [imexSSP_counterexample_method]
-  · intro i j; simp [imexSSP_counterexample_method]
-  · intro i j; simp [imexSSP_counterexample_method]
-  · intro i; fin_cases i; norm_num [imexSSP_counterexample_method]
-  · intro i; fin_cases i; norm_num [imexSSP_counterexample_method]
+  refine ⟨by norm_num [imexSSPCounterexampleMethod], ?_, ?_, ?_, ?_, ?_⟩
+  · intro i; fin_cases i; simp [imexSSPCounterexampleMethod]
+  · intro i j; simp [imexSSPCounterexampleMethod]
+  · intro i j; simp [imexSSPCounterexampleMethod]
+  · intro i; fin_cases i; norm_num [imexSSPCounterexampleMethod]
+  · intro i; fin_cases i; norm_num [imexSSPCounterexampleMethod]
 
-/-- Counterexample showing separate `SatisfiesBackwardEuler` and `SatisfiesImplicitNegDeriv` do
-not prevent norm growth on a 1-stage valid IMEX-MDRK method even with `Fex = 0` and `dt = 1`. -/
+/-- Witness showing that the tacit continuity hypothesis on `Fim, Fimdot` in Theorem 5 cannot be
+dropped: discontinuous operators `counterFim` and `counterFimdot` satisfy separate
+`SatisfiesBackwardEuler` and `SatisfiesImplicitNegDeriv` on `(ℝ × ℝ, maxAbsPair)` yet allow norm
+growth on a 1-stage valid IMEX-MDRK method with `Fex = 0` and `dt = 1`. -/
 theorem not_ssp_without_combined_implicit_cond :
     ∃ (M : IMEXMDRKMethod 1) (J : (ℝ × ℝ) → ℝ) (Fex Fim Fimdot : (ℝ × ℝ) → (ℝ × ℝ))
       (dt dtFE : ℝ) (u0 u1 : ℝ × ℝ) (y : Fin 1 → ℝ × ℝ),
       ConvexOn ℝ Set.univ J ∧ 0 < dtFE ∧ dt ≤ M.r * dtFE ∧ 0 ≤ dt ∧
       M.isValidCoeffs ∧ SatisfiesForwardEuler J Fex dtFE ∧
       SatisfiesBackwardEuler J Fim ∧ SatisfiesImplicitNegDeriv J Fimdot ∧
+      ¬ Continuous Fim ∧ ¬ Continuous Fimdot ∧
       M.IsStageSolution Fex Fim Fimdot dt u0 y u1 ∧ J u0 < J u1 := by
   let u0 : ℝ × ℝ := (1 / 10, 1 / 10)
   let u1 : ℝ × ℝ := (1, 1)
-  refine ⟨imexSSP_counterexample_method, maxAbsPair, 0, counterFim, counterFimdot, 1, 1,
+  refine ⟨imexSSPCounterexampleMethod, maxAbsPair, 0, counterFim, counterFimdot, 1, 1,
     u0, u1, fun _ ↦ u1, convexOn_maxAbsPair, zero_lt_one,
-    by norm_num [imexSSP_counterexample_method], zero_le_one,
+    by norm_num [imexSSPCounterexampleMethod], zero_le_one,
     imexSSP_counterexample_method_isValid, (zero_satisfies_all_stability _ _).1,
-    satisfiesBackwardEuler_counterFim, satisfiesImplicitNegDeriv_counterFimdot, ?_, ?_⟩
+    satisfiesBackwardEuler_counterFim, satisfiesImplicitNegDeriv_counterFimdot,
+    fun h ↦ counterFim_not_continuousAt h.continuousAt,
+    fun h ↦ counterFimdot_not_continuousAt h.continuousAt, ?_, ?_⟩
   · rw [IMEXMDRKMethod.isStageSolution_iff]
     refine ⟨fun i ↦ ?_, rfl⟩
     fin_cases i
-    simp only [imexSSP_counterexample_method, IMEXMDRKMethod.rVec_apply, Matrix.zero_apply,
+    simp only [imexSSPCounterexampleMethod, IMEXMDRKMethod.rVec_apply, Matrix.zero_apply,
       add_zero, Finset.sum_const_zero, sub_zero, one_smul, Pi.zero_apply, smul_zero, zero_smul,
       one_mul, one_pow]
     ext
     · simp [counterFim, counterFimdot, u0, u1]; norm_num
     · simp [counterFim, counterFimdot, u0, u1]
   · norm_num [maxAbsPair_def, u0, u1]
+
+/-- **Combined implicit-stage monotonicity for continuous operators**: on any finite-dimensional
+real normed space `E`, for any convex functional `J : E → ℝ` and any continuous operators
+`Fim, Fimdot : E → E` satisfying `SatisfiesBackwardEuler J Fim` and
+`SatisfiesImplicitNegDeriv J Fimdot`, every combined implicit stage
+`v = u + α • Fim v + (-β) • Fimdot v` with `α ≥ 0` and `β ≥ 0` satisfies `J v ≤ J u`. -/
+theorem combined_implicit_step_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {J : E → ℝ} (hJ : ConvexOn ℝ Set.univ J)
+    {Fim Fimdot : E → E} (hFim : Continuous Fim) (hFimdot : Continuous Fimdot)
+    (hBE : SatisfiesBackwardEuler J Fim) (hND : SatisfiesImplicitNegDeriv J Fimdot)
+    {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) {u v : E}
+    (hv : v = u + α • Fim v + (-β) • Fimdot v) :
+    J v ≤ J u := by
+  have hJ_loc : LocallyLipschitz J := hJ.locallyLipschitz
+  have hJ_cont : Continuous J := hJ_loc.continuous
+  obtain ⟨K, s, hs_nhds, hlip_s⟩ := hJ_loc v
+  obtain ⟨r, hr_pos, hr_sub⟩ := Metric.mem_nhds_iff.mp hs_nhds
+  have hlip : LipschitzOnWith K J (Metric.ball v r) := hlip_s.mono hr_sub
+  let _ : MeasurableSpace E := borel E
+  have _ : BorelSpace E := ⟨rfl⟩
+  let b := Module.Basis.ofVectorSpace ℝ E
+  let μ : MeasureTheory.Measure E := b.addHaar
+  have hae : ∀ᵐ x ∂μ, x ∈ Metric.ball v r → DifferentiableWithinAt ℝ J (Metric.ball v r) x :=
+    hlip.ae_differentiableWithinAt_of_mem
+  have hstep : ∀ n : ℕ, ∃ z : E, z ∈ Metric.ball v (min r (1 / ((n : ℝ) + 1))) ∧
+      DifferentiableAt ℝ J z := by
+    intro n
+    have hδ : 0 < min r (1 / ((n : ℝ) + 1)) := lt_min hr_pos (by positivity)
+    have hpos : μ (Metric.ball v (min r (1 / ((n : ℝ) + 1)))) ≠ 0 :=
+      (Metric.isOpen_ball.measure_pos μ ⟨v, Metric.mem_ball_self hδ⟩).ne'
+    obtain ⟨z, hz_mem, hz_diff⟩ :=
+      MeasureTheory.Measure.exists_mem_of_measure_ne_zero_of_ae hpos
+        (MeasureTheory.ae_restrict_of_ae hae)
+    have hz_ball : z ∈ Metric.ball v r := Metric.ball_subset_ball (min_le_left _ _) hz_mem
+    exact ⟨z, hz_mem, (hz_diff hz_ball).differentiableAt (Metric.isOpen_ball.mem_nhds hz_ball)⟩
+  choose z hz_mem hz_diff using hstep
+  have hz_ball : ∀ n : ℕ, z n ∈ Metric.ball v r := fun n ↦
+    Metric.ball_subset_ball (min_le_left _ _) (hz_mem n)
+  have hnorm_bd : ∀ n : ℕ, fderiv ℝ J (z n) ∈ Metric.closedBall (0 : StrongDual ℝ E) K := fun n ↦ by
+    rw [Metric.mem_closedBall, dist_zero_right]
+    exact norm_fderiv_le_of_lipschitzOn ℝ (Metric.isOpen_ball.mem_nhds (hz_ball n)) hlip
+  obtain ⟨g, _, φ, hφ_mono, hφ_lim⟩ :=
+    (isCompact_closedBall (0 : StrongDual ℝ E) K).tendsto_subseq hnorm_bd
+  have hz_lim : Filter.Tendsto (fun k ↦ z (φ k)) Filter.atTop (nhds v) := by
+    refine Metric.tendsto_atTop.mpr fun ε hε ↦ ?_
+    obtain ⟨N, hN⟩ := exists_nat_one_div_lt hε
+    refine ⟨N, fun k hk ↦ ?_⟩
+    have h1 : dist (z (φ k)) v < 1 / ((φ k : ℝ) + 1) :=
+      (Metric.mem_ball.mp (hz_mem (φ k))).trans_le (min_le_right _ _)
+    have h2 : (1 : ℝ) / ((φ k : ℝ) + 1) ≤ 1 / ((N : ℝ) + 1) :=
+      one_div_le_one_div_of_le (by positivity) (by gcongr; exact hk.trans (hφ_mono.id_le k))
+    linarith
+  have hdiff_ineqs : ∀ x : E, DifferentiableAt ℝ J x →
+      fderiv ℝ J x (Fim x) ≤ 0 ∧ 0 ≤ fderiv ℝ J x (Fimdot x) ∧
+        ∀ w : E, fderiv ℝ J x (w - x) ≤ J w - J x := by
+    intro x hx
+    have hline : ∀ d : E,
+        Filter.Tendsto (fun t : ℝ ↦ t⁻¹ * (J (x + t • d) - J x)) (nhdsWithin 0 (Set.Ioi 0))
+          (nhds (fderiv ℝ J x d)) := fun d ↦ by
+      simpa [smul_eq_mul] using (hx.hasFDerivAt.hasLineDerivAt d).tendsto_slope_zero_right
+    refine ⟨?_, ?_, ?_⟩
+    · have hnonneg : ∀ᶠ t : ℝ in nhdsWithin 0 (Set.Ioi 0),
+          0 ≤ t⁻¹ * (J (x + t • (-Fim x)) - J x) := by
+        filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
+        have hstep := satisfiesBackwardEuler_iff.mp hBE t ht (x + t • (-Fim x)) x
+          (by rw [smul_neg, add_assoc, neg_add_cancel, add_zero])
+        exact mul_nonneg (inv_nonneg.mpr ht.le) (sub_nonneg.mpr hstep)
+      have h0 : 0 ≤ fderiv ℝ J x (-Fim x) := ge_of_tendsto (hline (-Fim x)) hnonneg
+      rw [map_neg] at h0
+      linarith
+    · have hnonneg : ∀ᶠ t : ℝ in nhdsWithin 0 (Set.Ioi 0),
+          0 ≤ t⁻¹ * (J (x + t • Fimdot x) - J x) := by
+        filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
+        have hsqrt : 0 < Real.sqrt t := Real.sqrt_pos.mpr ht
+        have hstep := satisfiesImplicitNegDeriv_iff.mp hND (Real.sqrt t) hsqrt (x + t • Fimdot x) x
+          (by rw [Real.sq_sqrt ht.le, add_sub_cancel_right])
+        exact mul_nonneg (inv_nonneg.mpr ht.le) (sub_nonneg.mpr hstep)
+      exact ge_of_tendsto (hline (Fimdot x)) hnonneg
+    · intro w
+      have hle : ∀ᶠ t : ℝ in nhdsWithin 0 (Set.Ioi 0),
+          t⁻¹ * (J (x + t • (w - x)) - J x) ≤ J w - J x := by
+        filter_upwards [Ioc_mem_nhdsGT zero_lt_one] with t ht
+        have ht0 : 0 < t := ht.1
+        have ht1 : t ≤ 1 := ht.2
+        have hpt : x + t • (w - x) = (1 - t) • x + t • w := by module
+        have hcv := hJ.2 (Set.mem_univ x) (Set.mem_univ w) (sub_nonneg.mpr ht1) ht0.le (by ring)
+        rw [← hpt] at hcv
+        simp only [smul_eq_mul] at hcv
+        rw [inv_mul_le_iff₀ ht0]
+        linarith
+      exact le_of_tendsto (hline (w - x)) hle
+  have heval_cont : Continuous (fun p : StrongDual ℝ E × E ↦ p.1 p.2) :=
+    continuous_fst.clm_apply continuous_snd
+  have hg_Fim : g (Fim v) ≤ 0 := by
+    have htend :
+        Filter.Tendsto (fun k ↦ fderiv ℝ J (z (φ k)) (Fim (z (φ k)))) Filter.atTop
+          (nhds (g (Fim v))) :=
+      (heval_cont.tendsto (g, Fim v)).comp
+        (hφ_lim.prodMk_nhds (hFim.continuousAt.tendsto.comp hz_lim))
+    exact le_of_tendsto htend
+      (Filter.Eventually.of_forall fun k ↦ (hdiff_ineqs (z (φ k)) (hz_diff (φ k))).1)
+  have hg_Fimdot : 0 ≤ g (Fimdot v) := by
+    have htend :
+        Filter.Tendsto (fun k ↦ fderiv ℝ J (z (φ k)) (Fimdot (z (φ k)))) Filter.atTop
+          (nhds (g (Fimdot v))) :=
+      (heval_cont.tendsto (g, Fimdot v)).comp
+        (hφ_lim.prodMk_nhds (hFimdot.continuousAt.tendsto.comp hz_lim))
+    exact ge_of_tendsto htend
+      (Filter.Eventually.of_forall fun k ↦ (hdiff_ineqs (z (φ k)) (hz_diff (φ k))).2.1)
+  have hg_sub : g (u - v) ≤ J u - J v := by
+    have hlhs :
+        Filter.Tendsto (fun k ↦ fderiv ℝ J (z (φ k)) (u - z (φ k))) Filter.atTop
+          (nhds (g (u - v))) :=
+      (heval_cont.tendsto (g, u - v)).comp
+        (hφ_lim.prodMk_nhds (tendsto_const_nhds.sub hz_lim))
+    have hrhs : Filter.Tendsto (fun k ↦ J u - J (z (φ k))) Filter.atTop (nhds (J u - J v)) :=
+      tendsto_const_nhds.sub (hJ_cont.continuousAt.tendsto.comp hz_lim)
+    exact le_of_tendsto_of_tendsto hlhs hrhs
+      (Filter.Eventually.of_forall fun k ↦ (hdiff_ineqs (z (φ k)) (hz_diff (φ k))).2.2 u)
+  have huv : u - v = (-α) • Fim v + β • Fimdot v := by
+    calc u - v = u - (u + α • Fim v + (-β) • Fimdot v) := by rw [← hv]
+      _ = (-α) • Fim v + β • Fimdot v := by module
+  rw [huv, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul] at hg_sub
+  have hnonneg : 0 ≤ (-α) * g (Fim v) + β * g (Fimdot v) := by
+    have h1 : 0 ≤ (-α) * g (Fim v) := mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr hα) hg_Fim
+    have h2 : 0 ≤ β * g (Fimdot v) := mul_nonneg hβ hg_Fimdot
+    linarith
+  linarith
 
 lemma convex_finset_two_sum_le {E : Type*} [AddCommGroup E] [Module ℝ E]
     {J : E → ℝ} (hJ : ConvexOn ℝ Set.univ J) {ι₁ ι₂ : Type*}
@@ -367,13 +557,10 @@ lemma sum_strictLower_eq_filter_lt {s : ℕ} {M : Type*} [AddCommMonoid M]
   refine Finset.sum_subset (Finset.filter_subset _ _) fun j _ hj ↦ ?_
   exact hf j (le_of_not_gt fun hlt ↦ hj (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩))
 
-/-- Combined implicit-stage SSP theorem for modified Shu–Osher IMEX-MDRK methods: assuming
-`∀ i u v, v = u + (dt * M.d i) • Fim v + (dt ^ 2 * M.ddot i) • Fimdot v → J v ≤ J u` yields
-strong stability `J (y i) ≤ J u0` and `J u1 ≤ J u0` under `0 ≤ dt ≤ M.r * dtFE`. -/
-theorem imex_mdrk_ssp_repaired {s : ℕ} [NeZero s] {E : Type*} [AddCommGroup E] [Module ℝ E]
-    {M : IMEXMDRKMethod s} {J : E → ℝ} (hJ : ConvexOn ℝ Set.univ J)
-    {Fex Fim Fimdot : E → E} {dt dtFE : ℝ} {u0 u1 : E} {y : Fin s → E}
-    (hValid : M.isValidCoeffs) (hFE : SatisfiesForwardEuler J Fex dtFE)
+private lemma imex_mdrk_ssp_of_combined_implicit {s : ℕ} [NeZero s] {E : Type*}
+    [AddCommGroup E] [Module ℝ E] {M : IMEXMDRKMethod s} {J : E → ℝ}
+    (hJ : ConvexOn ℝ Set.univ J) {Fex Fim Fimdot : E → E} {dt dtFE : ℝ} {u0 u1 : E}
+    {y : Fin s → E} (hValid : M.isValidCoeffs) (hFE : SatisfiesForwardEuler J Fex dtFE)
     (hdt_nonneg : 0 ≤ dt) (hdt_le : dt ≤ M.r * dtFE)
     (hComb : ∀ (i : Fin s) (u v : E),
       v = u + (dt * M.d i) • Fim v + (dt ^ 2 * M.ddot i) • Fimdot v → J v ≤ J u)
@@ -443,8 +630,47 @@ theorem imex_mdrk_ssp_repaired {s : ℕ} [NeZero s] {E : Type*} [AddCommGroup E]
   rw [hSol.2]
   exact hstage (lastIdx s).1 (lastIdx s).2
 
+/-- **Theorem 5**: For any finite-dimensional real normed space `E`, convex functional `J : E → ℝ`,
+explicit operator `Fex` satisfying `SatisfiesForwardEuler J Fex dtFE`, and continuous implicit
+operators `Fim, Fimdot : E → E` satisfying `SatisfiesBackwardEuler J Fim` and
+`SatisfiesImplicitNegDeriv J Fimdot`, every valid modified Shu–Osher IMEX-MDRK method
+(`M.isValidCoeffs`) preserves `J (y i) ≤ J u0` and `J u1 ≤ J u0` for all `0 ≤ dt ≤ M.r * dtFE`. -/
+theorem imex_mdrk_ssp {s : ℕ} [NeZero s] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {M : IMEXMDRKMethod s} {J : E → ℝ} (hJ : ConvexOn ℝ Set.univ J)
+    {Fex Fim Fimdot : E → E} (hFim : Continuous Fim) (hFimdot : Continuous Fimdot)
+    {dt dtFE : ℝ} {u0 u1 : E} {y : Fin s → E}
+    (hValid : M.isValidCoeffs) (hFE : SatisfiesForwardEuler J Fex dtFE)
+    (hBE : SatisfiesBackwardEuler J Fim) (hND : SatisfiesImplicitNegDeriv J Fimdot)
+    (hdt_nonneg : 0 ≤ dt) (hdt_le : dt ≤ M.r * dtFE)
+    (hSol : M.IsStageSolution Fex Fim Fimdot dt u0 y u1) :
+    (∀ i : Fin s, J (y i) ≤ J u0) ∧ J u1 ≤ J u0 := by
+  refine imex_mdrk_ssp_of_combined_implicit hJ hValid hFE hdt_nonneg hdt_le ?_ hSol
+  rw [IMEXMDRKMethod.isValidCoeffs_iff] at hValid
+  obtain ⟨_, _, _, _, hd, hddot⟩ := hValid
+  intro i u v hv
+  refine combined_implicit_step_le hJ hFim hFimdot hBE hND
+    (mul_nonneg hdt_nonneg (hd i))
+    (neg_nonneg.mpr (mul_nonpos_of_nonneg_of_nonpos (sq_nonneg dt) (hddot i))) ?_
+  simpa only [neg_neg] using hv
+
+/-- Preserved Theorem 5 declaration (`imex_mdrk_ssp_repaired`), updated to assume continuous
+operators `Fim, Fimdot : E → E` on finite-dimensional `E` together with separate
+`SatisfiesBackwardEuler J Fim` and `SatisfiesImplicitNegDeriv J Fimdot`. -/
+theorem imex_mdrk_ssp_repaired {s : ℕ} [NeZero s] {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] {M : IMEXMDRKMethod s} {J : E → ℝ}
+    (hJ : ConvexOn ℝ Set.univ J) {Fex Fim Fimdot : E → E}
+    (hFim : Continuous Fim) (hFimdot : Continuous Fimdot)
+    {dt dtFE : ℝ} {u0 u1 : E} {y : Fin s → E}
+    (hValid : M.isValidCoeffs) (hFE : SatisfiesForwardEuler J Fex dtFE)
+    (hBE : SatisfiesBackwardEuler J Fim) (hND : SatisfiesImplicitNegDeriv J Fimdot)
+    (hdt_nonneg : 0 ≤ dt) (hdt_le : dt ≤ M.r * dtFE)
+    (hSol : M.IsStageSolution Fex Fim Fimdot dt u0 y u1) :
+    (∀ i : Fin s, J (y i) ≤ J u0) ∧ J u1 ≤ J u0 :=
+  imex_mdrk_ssp hJ hFim hFimdot hValid hFE hBE hND hdt_nonneg hdt_le hSol
+
 /-- When `Fimdot = fun x ↦ (-c) • Fim x` with `0 ≤ c` (including BGK relaxation with `c = 1/ε`),
-`SatisfiesBackwardEuler J Fim` alone implies the combined implicit-stage hypothesis. -/
+`SatisfiesBackwardEuler J Fim` alone implies strong stability in arbitrary real vector spaces
+without continuity or finite-dimensionality assumptions. -/
 theorem imex_mdrk_ssp_of_linear_implicit_deriv {s : ℕ} [NeZero s] {E : Type*} [AddCommGroup E]
     [Module ℝ E] {M : IMEXMDRKMethod s} {J : E → ℝ} (hJ : ConvexOn ℝ Set.univ J)
     {Fex Fim : E → E} {c dt dtFE : ℝ} (hc : 0 ≤ c) (hValid : M.isValidCoeffs)
@@ -453,7 +679,7 @@ theorem imex_mdrk_ssp_of_linear_implicit_deriv {s : ℕ} [NeZero s] {E : Type*} 
     {u0 u1 : E} {y : Fin s → E}
     (hSol : M.IsStageSolution Fex Fim (fun x ↦ (-c) • Fim x) dt u0 y u1) :
     (∀ i : Fin s, J (y i) ≤ J u0) ∧ J u1 ≤ J u0 := by
-  refine imex_mdrk_ssp_repaired hJ hValid hFE hdt_nonneg hdt_le ?_ hSol
+  refine imex_mdrk_ssp_of_combined_implicit hJ hValid hFE hdt_nonneg hdt_le ?_ hSol
   rw [IMEXMDRKMethod.isValidCoeffs_iff] at hValid
   obtain ⟨_, _, _, _, hd, hddot⟩ := hValid
   intro i u v hv
@@ -857,9 +1083,10 @@ theorem imex_glm_counterexample_inconsistent_rows :
   · rw [IMEXGLMMethod.isStageSolution_iff]
     refine ⟨fun i ↦ ?_, ?_⟩ <;> simp [M]
 
-/-- Counterexample showing `isValidCoeffs`, `hasConsistentRows`, and separate
-`SatisfiesBackwardEuler` and `SatisfiesImplicitNegDeriv` fail to preserve `J` on `(ℝ × ℝ, max |x|
-|y|)`. -/
+/-- Witness showing that the tacit continuity hypothesis on `Fim, Fimdot` in Theorem 6 cannot be
+dropped: discontinuous operators `counterFim` and `counterFimdot` satisfy `isValidCoeffs`,
+`hasConsistentRows`, and separate `SatisfiesBackwardEuler` and `SatisfiesImplicitNegDeriv` on
+`(ℝ × ℝ, maxAbsPair)` yet allow norm growth. -/
 theorem imex_glm_counterexample_combined_implicit :
     ∃ (M : IMEXGLMMethod 1 1) (J : (ℝ × ℝ) → ℝ) (Fex Fim Fimdot : (ℝ × ℝ) → (ℝ × ℝ))
       (dt dtFE : ℝ) (U : Fin 1 → ℝ × ℝ) (Y : Fin 1 → ℝ × ℝ) (u1 : ℝ × ℝ),
@@ -867,22 +1094,25 @@ theorem imex_glm_counterexample_combined_implicit :
       M.isValidCoeffs ∧ M.hasConsistentRows ∧
       SatisfiesForwardEuler J Fex dtFE ∧ SatisfiesBackwardEuler J Fim ∧
       SatisfiesImplicitNegDeriv J Fimdot ∧
+      ¬ Continuous Fim ∧ ¬ Continuous Fimdot ∧
       M.IsStageSolution Fex Fim Fimdot dt U Y u1 ∧ J (U 0) < J u1 := by
-  let M := imexSSP_counterexample_method.toIMEXGLM
+  let M := imexSSPCounterexampleMethod.toIMEXGLM
   let u0 : ℝ × ℝ := (1 / 10, 1 / 10)
   let u1 : ℝ × ℝ := (1, 1)
   refine ⟨M, maxAbsPair, 0, counterFim, counterFimdot, 1, 1, fun _ ↦ u0, fun _ ↦ u1, u1,
     convexOn_maxAbsPair, zero_lt_one, by norm_num [M, IMEXMDRKMethod.toIMEXGLM,
-      imexSSP_counterexample_method], zero_le_one,
-    (imexSSP_counterexample_method.toIMEXGLM_isValidCoeffs).mpr
+      imexSSPCounterexampleMethod], zero_le_one,
+    (imexSSPCounterexampleMethod.toIMEXGLM_isValidCoeffs).mpr
       imexSSP_counterexample_method_isValid,
-    imexSSP_counterexample_method.toIMEXGLM_hasConsistentRows,
+    imexSSPCounterexampleMethod.toIMEXGLM_hasConsistentRows,
     (zero_satisfies_all_stability _ _).1,
-    satisfiesBackwardEuler_counterFim, satisfiesImplicitNegDeriv_counterFimdot, ?_, ?_⟩
+    satisfiesBackwardEuler_counterFim, satisfiesImplicitNegDeriv_counterFimdot,
+    fun h ↦ counterFim_not_continuousAt h.continuousAt,
+    fun h ↦ counterFimdot_not_continuousAt h.continuousAt, ?_, ?_⟩
   · rw [IMEXMDRKMethod.toIMEXGLM_isStageSolution, IMEXMDRKMethod.isStageSolution_iff]
     refine ⟨fun i ↦ ?_, rfl⟩
     fin_cases i
-    simp only [imexSSP_counterexample_method, IMEXMDRKMethod.rVec_apply, Matrix.zero_apply,
+    simp only [imexSSPCounterexampleMethod, IMEXMDRKMethod.rVec_apply, Matrix.zero_apply,
       add_zero, Finset.sum_const_zero, sub_zero, one_smul, Pi.zero_apply, smul_zero, zero_smul,
       one_mul, one_pow]
     ext
@@ -890,12 +1120,8 @@ theorem imex_glm_counterexample_combined_implicit :
     · simp [counterFim, counterFimdot, u0, u1]
   · norm_num [maxAbsPair_def, u0, u1]
 
-/-- Combined implicit-stage SSP theorem for `k`-step `s`-stage IMEX-GLMs: assuming
-`isValidCoeffs`, `hasConsistentRows`, `0 ≤ dt ≤ M.r * dtFE`, `SatisfiesForwardEuler`, and
-combined implicit-stage monotonicity, every stage `Y i` and next step `u1` satisfies any common
-bound `Mmax` on the prior steps `U l`. -/
-theorem imex_glm_ssp_repaired {k s : ℕ} {E : Type*} [AddCommGroup E] [Module ℝ E]
-    {M : IMEXGLMMethod k s} {J : E → ℝ} (hJ : ConvexOn ℝ Set.univ J)
+private lemma imex_glm_ssp_of_combined_implicit {k s : ℕ} {E : Type*} [AddCommGroup E]
+    [Module ℝ E] {M : IMEXGLMMethod k s} {J : E → ℝ} (hJ : ConvexOn ℝ Set.univ J)
     {Fex Fim Fimdot : E → E} {dt dtFE : ℝ} {U : Fin k → E} {Y : Fin s → E} {u1 : E}
     (hValid : M.isValidCoeffs) (hRows : M.hasConsistentRows)
     (hFE : SatisfiesForwardEuler J Fex dtFE)
@@ -974,22 +1200,53 @@ theorem imex_glm_ssp_repaired {k s : ℕ} {E : Type*} [AddCommGroup E] [Module �
     · exact hU l
     · exact hY j
 
-/-- Maximum-norm SSP bound for `k`-step `s`-stage IMEX-GLMs (`k ≥ 1`). -/
-theorem imex_glm_ssp_repaired_fin {k s : ℕ} [NeZero k] {E : Type*} [AddCommGroup E] [Module ℝ E]
-    {M : IMEXGLMMethod k s} {J : E → ℝ} (hJ : ConvexOn ℝ Set.univ J)
-    {Fex Fim Fimdot : E → E} {dt dtFE : ℝ} {U : Fin k → E} {Y : Fin s → E} {u1 : E}
+/-- **Theorem 6 (Repaired with `hasConsistentRows`)**: for any finite-dimensional real normed
+space `E`, convex functional `J : E → ℝ`, explicit operator `Fex` satisfying
+`SatisfiesForwardEuler`, and continuous implicit operators `Fim, Fimdot : E → E` satisfying
+`SatisfiesBackwardEuler J Fim` and `SatisfiesImplicitNegDeriv J Fimdot`, every valid row-consistent
+`k`-step `s`-stage IMEX-GLM (`M.isValidCoeffs`, `M.hasConsistentRows`) preserves any common bound
+`Mmax` on the prior steps `U l` across all stages `Y i` and the next step `u1` for
+`0 ≤ dt ≤ M.r * dtFE`. -/
+theorem imex_glm_ssp_repaired {k s : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {M : IMEXGLMMethod k s} {J : E → ℝ} (hJ : ConvexOn ℝ Set.univ J)
+    {Fex Fim Fimdot : E → E} (hFim : Continuous Fim) (hFimdot : Continuous Fimdot)
+    {dt dtFE : ℝ} {U : Fin k → E} {Y : Fin s → E} {u1 : E}
     (hValid : M.isValidCoeffs) (hRows : M.hasConsistentRows)
     (hFE : SatisfiesForwardEuler J Fex dtFE)
+    (hBE : SatisfiesBackwardEuler J Fim) (hND : SatisfiesImplicitNegDeriv J Fimdot)
     (hdt_nonneg : 0 ≤ dt) (hdt_le : dt ≤ M.r * dtFE)
-    (hComb : ∀ (i : Fin s) (u v : E),
-      v = u + (dt * M.d i) • Fim v + (dt ^ 2 * M.ddot i) • Fimdot v → J v ≤ J u)
+    (hSol : M.IsStageSolution Fex Fim Fimdot dt U Y u1)
+    {Mmax : ℝ} (hU : ∀ l : Fin k, J (U l) ≤ Mmax) :
+    (∀ i : Fin s, J (Y i) ≤ Mmax) ∧ J u1 ≤ Mmax := by
+  refine imex_glm_ssp_of_combined_implicit hJ hValid hRows hFE hdt_nonneg hdt_le ?_ hSol hU
+  rw [IMEXGLMMethod.isValidCoeffs_iff] at hValid
+  obtain ⟨_, _, _, _, hd, hddot, _, _, _⟩ := hValid
+  intro i u v hv
+  refine combined_implicit_step_le hJ hFim hFimdot hBE hND
+    (mul_nonneg hdt_nonneg (hd i))
+    (neg_nonneg.mpr (mul_nonpos_of_nonneg_of_nonpos (sq_nonneg dt) (hddot i))) ?_
+  simpa only [neg_neg] using hv
+
+/-- **Theorem 6 (Maximum-norm form, `k ≥ 1`)**: strong stability `J u1 ≤ max_{l} J (U l)` for
+`k`-step `s`-stage IMEX-GLMs with `isValidCoeffs`, `hasConsistentRows`, and continuous operators
+`Fim, Fimdot` on finite-dimensional `E`. -/
+theorem imex_glm_ssp_repaired_fin {k s : ℕ} [NeZero k] {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] {M : IMEXGLMMethod k s} {J : E → ℝ}
+    (hJ : ConvexOn ℝ Set.univ J)
+    {Fex Fim Fimdot : E → E} (hFim : Continuous Fim) (hFimdot : Continuous Fimdot)
+    {dt dtFE : ℝ} {U : Fin k → E} {Y : Fin s → E} {u1 : E}
+    (hValid : M.isValidCoeffs) (hRows : M.hasConsistentRows)
+    (hFE : SatisfiesForwardEuler J Fex dtFE)
+    (hBE : SatisfiesBackwardEuler J Fim) (hND : SatisfiesImplicitNegDeriv J Fimdot)
+    (hdt_nonneg : 0 ≤ dt) (hdt_le : dt ≤ M.r * dtFE)
     (hSol : M.IsStageSolution Fex Fim Fimdot dt U Y u1) :
     J u1 ≤ Finset.univ.sup' Finset.univ_nonempty (fun l ↦ J (U l)) :=
-  (imex_glm_ssp_repaired hJ hValid hRows hFE hdt_nonneg hdt_le hComb hSol
+  (imex_glm_ssp_repaired hJ hFim hFimdot hValid hRows hFE hBE hND hdt_nonneg hdt_le hSol
     (fun l ↦ Finset.le_sup' (fun m ↦ J (U m)) (Finset.mem_univ l))).2
 
 /-- When `Fimdot = fun x ↦ (-c) • Fim x` with `0 ≤ c` (including BGK relaxation with `c = 1/ε`),
-`SatisfiesBackwardEuler J Fim` alone implies the combined IMEX-GLM implicit-stage hypothesis. -/
+`SatisfiesBackwardEuler J Fim` alone implies strong stability for row-consistent IMEX-GLMs in
+arbitrary real vector spaces without continuity or finite-dimensionality assumptions. -/
 theorem imex_glm_ssp_of_linear_implicit_deriv {k s : ℕ} {E : Type*} [AddCommGroup E]
     [Module ℝ E] {M : IMEXGLMMethod k s} {J : E → ℝ} (hJ : ConvexOn ℝ Set.univ J)
     {Fex Fim : E → E} {c dt dtFE : ℝ} (hc : 0 ≤ c) (hValid : M.isValidCoeffs)
@@ -999,7 +1256,7 @@ theorem imex_glm_ssp_of_linear_implicit_deriv {k s : ℕ} {E : Type*} [AddCommGr
     (hSol : M.IsStageSolution Fex Fim (fun x ↦ (-c) • Fim x) dt U Y u1)
     {Mmax : ℝ} (hU : ∀ l : Fin k, J (U l) ≤ Mmax) :
     (∀ i : Fin s, J (Y i) ≤ Mmax) ∧ J u1 ≤ Mmax := by
-  refine imex_glm_ssp_repaired hJ hValid hRows hFE hdt_nonneg hdt_le ?_ hSol hU
+  refine imex_glm_ssp_of_combined_implicit hJ hValid hRows hFE hdt_nonneg hdt_le ?_ hSol hU
   rw [IMEXGLMMethod.isValidCoeffs_iff] at hValid
   obtain ⟨_, _, _, _, hd, hddot, _, _, _⟩ := hValid
   intro i u v hv

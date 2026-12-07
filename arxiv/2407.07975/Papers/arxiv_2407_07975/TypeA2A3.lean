@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert Nicolaides, Peter Rowley, "The
    Bruhat Order of a Finite Coxeter Group and Elnitsky Tilings", arXiv:2407.07975,
-   https://arxiv.org/abs/2407.07975v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2407.07975v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 
 Formalizes Section 4.2 (`\subsection{Tilings of finite reducible Coxeter groups}`) of Robert
 Nicolaides and Peter Rowley, *The Bruhat Order of a Finite Coxeter Group and Elnitsky Tilings*
-(`arXiv:2407.07975v1`):
+(`arXiv:2407.07975v2`):
 
 1. Direct-product Coxeter system `coxeterSystemA2xA3` for `W = A₂ × A₃` on
    `Equiv.Perm (Fin 3) × Equiv.Perm (Fin 4)` via `CoxeterSystem.ofExchange`.

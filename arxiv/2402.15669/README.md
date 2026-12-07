@@ -1,5 +1,7 @@
 # Formalization of *Solution to an open problem on Laplacian ratio* (`arXiv:2402.15669v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tingzeng Wu, Xiangshuai Dong, Hong-Jian Lai, and Xiaolin Zeng,
 *Solution to an open problem on Laplacian ratio* (`arXiv:2402.15669v1`), resolving Brualdi and
 Goldwasser's 1984 open problem on the minimum Laplacian ratio $\pi(T) = \operatorname{per} L(T) /

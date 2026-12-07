@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gleb Smirnov,
-   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v1),
+   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v2),
    https://arxiv.org/abs/2408.06166. Original paper copyright (c) 2024 Gleb Smirnov,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ This module formalizes the `n`-dimensional coordinatewise stationary Markov chai
 `EuclideanSpace ℝ (Fin n)` preserving `stdGaussian (EuclideanSpace ℝ (Fin n))`, together with the
 resulting undetectable adaptive sparse ternary and hypercube adversarial attacks in Section 5
 (`\label{generator}`) and Section 1 (`\label{intro}`) of Gleb Smirnov, *Detecting adversarial
-attacks on random samples* (`arXiv:2408.06166v1`).
+attacks on random samples* (`arXiv:2408.06166v2`).
 
 Evolving each coordinate independently via `gaussianStepKernel a` yields the stationary Markov
 kernel `gaussianVecStepKernel n a` on `EuclideanSpace ℝ (Fin n)`. Under the stationary one-step
@@ -55,7 +55,7 @@ the Gaussian Minkowski-sum volume lower bound with hypercube vertices.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2408.06166v1`):
+Corresponds to `main.tex` (`arXiv:2408.06166v2`):
 
 * Section 1 (`\label{intro}`):
   - `\label{t_main}` part (2) and `\label{errors_sum}` (lines 224–234):

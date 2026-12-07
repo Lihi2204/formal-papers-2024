@@ -1,5 +1,7 @@
 # Nonlinear Identifiability of Directed Acyclic Graphs with Partial Excitation and Measurement
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2409.03559v1` (*Nonlinear identifiability of directed acyclic graphs with partial excitation and measurement*, submitted `2024-09-05`), exported via [`Papers/arxiv_2409_03559.lean`](Papers/arxiv_2409_03559/).
 
 ## Formalization Notes

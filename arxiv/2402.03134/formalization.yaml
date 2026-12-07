@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2402.03134"
     source_category: "arxiv"
     arxiv: "2402.03134"
+    arxiv_version: "v2"
     doi: "10.1017/S0960129525000088"
     venue: "Math. Struct. Comp. Sci. 35 (2025) e18"
     note: "Staged arXiv source provenance omits an explicit vN suffix (records Publication Date 2024-05-02; published in Math. Struct. Comp. Sci. 35, 2025, e18), so arxiv_version is intentionally unpinned."

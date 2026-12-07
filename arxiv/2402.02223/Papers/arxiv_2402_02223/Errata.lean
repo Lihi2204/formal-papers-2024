@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Andrzej Dudek, Jarosław Grytczuk, Andrzej Ruciński, "Largest bipartite sub-matchings of a random
-ordered matching or a problem with socks", arXiv:2402.02223v1, https://arxiv.org/abs/2402.02223.
+ordered matching or a problem with socks", arXiv:2402.02223v2, https://arxiv.org/abs/2402.02223.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ public import Papers.arxiv_2402_02223.Sockuence
 Formalizes the counterexamples and sharp characterization corresponding to the proof of the
 `y(M) = n - 1` case in Andrzej Dudek, Jarosław Grytczuk, and Andrzej Ruciński,
 *Largest bipartite sub-matchings of a random ordered matching or a problem with socks*
-(`arXiv:2402.02223v1`, `main.tex`).
+(`arXiv:2402.02223v2`, `main.tex`).
 
 In that proof, the text states:
 > We have `y(M) = n - 1` if and only if there is exactly one edge `e ∈ M` with both ends in `[n]`,
@@ -63,7 +63,7 @@ the remainder of the proof.
 
 ## Formalization Notes
 
-- Statement discrepancy in the proof of the `y(M) = n - 1` characterization (`arXiv:2402.02223v1`):
+- Statement discrepancy in the proof of the `y(M) = n - 1` characterization (`arXiv:2402.02223v2`):
   the asserted equivalence between `y(M) = n - 1` and having a unique edge `e ⊆ [n]` holds in the
   `⇒` direction for `n ≥ 2`, but fails in the `⇐` direction for all `n ≥ 3` (refuted by
   `counterexampleM3` and `counterexampleFamily`). Adding the condition that either `[n - 1]` or

@@ -15,17 +15,16 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Mathlib.NumberTheory.LSeries.RiemannZetaLogDeriv
-public import Papers.arxiv_2405_11084.DirichletCoeffs
-
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import Papers.arxiv_2405_11084.DirichletCoeffs
 import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Basic
 
 /-!
 # Functional-Equation Factor `PaperLib.RiemannZeta.chiFactor` and Uniform Stirling Asymptotics
 
-This module establishes the extended asymmetric functional equation `\eqref{eq:fun1}`, the
-digamma logarithmic-derivative identity `\eqref{eq:fun2}`, and the uniform Stirling asymptotic
-expansion `\label{lem:X expansion}` (`\eqref{eq:spray}`) for
+This module establishes the extended asymmetric functional equation (2.7), the
+digamma logarithmic-derivative identity (2.8), and the uniform Stirling asymptotic
+expansion Lemma 2.7 (eq. (2.10)) for
 `PaperLib.RiemannZeta.chiFactor (1 - σ + it)` on bounded horizontal strips `a ≤ σ ≤ b` for
 `t ≥ 1`.
 
@@ -43,11 +42,11 @@ expansion `\label{lem:X expansion}` (`\eqref{eq:spray}`) for
 
 All references are to `arXiv:2405.11084v2`:
 
-- `\eqref{eq:barchetta}`, `\eqref{eq:fun1}`: `PaperLib.RiemannZeta.chiFactor`
+- Eq. (2.9), (2.7): `PaperLib.RiemannZeta.chiFactor`
   (`PaperLib.NumberTheory.ExplicitPrimeAbundancy.DivisorMeanValue`) and
   `riemannZeta_eq_riemannZeta_one_sub_mul_chiFactor`.
-- `\eqref{eq:fun2}`: `logDeriv_riemannZeta_eq_neg_logDeriv_one_sub_add_digamma`.
-- `\label{lem:X expansion}` and `\eqref{eq:spray}`:
+- Eq. (2.8): `logDeriv_riemannZeta_eq_neg_logDeriv_one_sub_add_digamma`.
+- Lemma 2.7 and eq. (2.10):
   `chiFactor_one_sub_add_mul_I_asymptotic`.
 
 ## Formalization Notes
@@ -55,7 +54,7 @@ All references are to `arXiv:2405.11084v2`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Topology
 open scoped Real

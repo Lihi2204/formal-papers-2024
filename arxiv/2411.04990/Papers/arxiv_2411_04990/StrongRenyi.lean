@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Karagodin, Yury Polyanskiy, Philippe
-   Rigollet, "Clustering in Causal Attention Masking", arXiv:2411.04990 (v1),
+   Rigollet, "Clustering in Causal Attention Masking", arXiv:2411.04990 (v2),
    https://arxiv.org/abs/2411.04990. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ Two-dimensional polar-coordinate reduction of causal self-attention (`Eq. (CSA-2
 metastable stationarity of strong Rényi centers (`Lemma 2` and its parameter
 remark), and the expected number of strong Rényi parking centers for general i.i.d. spherical
 sequences and uniform laws in dimensions two and three (Appendix D.4) from Karagodin, Polyanskiy,
-and Rigollet (`arXiv:2411.04990v1`).
+and Rigollet (`arXiv:2411.04990v2`).
 
 ## Main declarations
 

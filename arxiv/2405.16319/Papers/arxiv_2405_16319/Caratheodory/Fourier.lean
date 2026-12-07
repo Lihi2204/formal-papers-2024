@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ Discrete root-of-unity Fourier extraction, coefficient uniqueness and positivity
 double power-series kernels, Euclidean matrix operator-norm lemmas for Carathéodory block matrices,
 and a Szegő counterexample separating literal block positivity from contractivity for McCullough
 and Tsikalas, *"The complete Pick property for pairs of kernels and Shimorin's factorization"*
-(`arXiv:2405.16319v2`).
+(`arXiv:2405.16319v3`).
 
 ## Main declarations
 * `IsDiagHolomorphicKernelOn.posSemidef`, `IsDiagHolomorphicKernelOn.diag_pos`,
@@ -41,17 +41,17 @@ and Tsikalas, *"The complete Pick property for pairs of kernels and Shimorin's f
 ## Source correspondence
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\eqref{serexp}`: `IsDiagHolomorphicKernelOn.coeff_unique`,
+* Eq. (1.4) (serexp): `IsDiagHolomorphicKernelOn.coeff_unique`,
   `nonneg_coeff_of_posSemidef_diagSeries`, `posSemidef_coeff_of_posSemidef_doubleSeries`.
-* `\label{CCdef}`, `\eqref{data1}`: `matrix_opNorm_le_one_iff_posSemidef`,
+* Definition 2.14 (CCdef), Eq. (2.4) (data1): `matrix_opNorm_le_one_iff_posSemidef`,
   `opNorm_le_one_of_submatrix`, `opNorm_reindex_eq`,
   `errata_ccdef_literal_positivity_counterexample`.
 
 ## Formalization Notes
-* In `\label{CCdef}` (`arXiv:2405.16319v2`, line 723), the text literally writes "positivity of
-  the block upper-triangular matrix $C$"; as in the Introduction (line 328) and `\label{d:ccp}`
-  (line 744), the intended condition is contractivity `‖C‖ ≤ 1`, witnessed on the Szegő kernel by
-  `errata_ccdef_literal_positivity_counterexample`.
+* In Definition 2.14 (CCdef) (`arXiv:2405.16319v3`, line 723), the text literally writes
+  "positivity of the block upper-triangular matrix $C$"; as in the Introduction (line 328) and
+  Proposition 2.15 (d:ccp) (line 744), the intended condition is contractivity `‖C‖ ≤ 1`,
+  witnessed on the Szegő kernel by `errata_ccdef_literal_positivity_counterexample`.
 -/
 
 public section
@@ -189,8 +189,8 @@ theorem rootGrid_def (ρ : ℝ) (M : ℕ) (m : Fin g → Fin M) : rootGrid ρ M 
     fun j ↦ (ρ : ℂ) * Complex.exp (2 * Real.pi * Complex.I * (m j : ℂ) / (M : ℂ)) := by rfl
 
 /-- Every point of `rootGrid ρ M` lies in `Metric.ball 0 r` whenever `0 ≤ ρ < r`. -/
-theorem rootGrid_mem_ball {ρ r : ℝ} (hρ0 : 0 ≤ ρ) (hρr : ρ < r) (M : ℕ) (m : Fin g → Fin M) :
-    rootGrid ρ M m ∈ ball (0 : Fin g → ℂ) r := by
+theorem rootGrid_mem_ball {ρ : ℝ} (r : ℝ) (hρ0 : 0 ≤ ρ) (hρr : ρ < r) (M : ℕ)
+    (m : Fin g → Fin M) : rootGrid ρ M m ∈ ball (0 : Fin g → ℂ) r := by
   rw [mem_ball_zero_iff, pi_norm_lt_iff (hρ0.trans_lt hρr)]; intro j
   rwa [rootGrid, norm_mul, Complex.norm_real, Real.norm_of_nonneg hρ0, norm_exp_two_pi_I_div,
     mul_one]
@@ -353,10 +353,10 @@ theorem IsDiagHolomorphicKernelOn.coeff_unique {Ω : Set (Fin g → ℂ)}
       fun M : ℕ ↦ ∑ m₁ : Fin g → Fin M, ∑ m₂ : Fin g → Fin M, star (rootWeight M a m₁) *
         Complex.diagSeriesKernel kc₂ (rootGrid ρ M m₁) (rootGrid ρ M m₂) * rootWeight M a m₂ := by
     funext M; refine Finset.sum_congr rfl fun m₁ _ ↦ Finset.sum_congr rfl fun m₂ _ ↦ ?_
-    rw [← hk₁.eq_diagSeriesKernel (hball (rootGrid_mem_ball hρpos.le hρr M m₁))
-          (hball (rootGrid_mem_ball hρpos.le hρr M m₂)),
-        hk₂.eq_diagSeriesKernel (hball (rootGrid_mem_ball hρpos.le hρr M m₁))
-          (hball (rootGrid_mem_ball hρpos.le hρr M m₂))]
+    rw [← hk₁.eq_diagSeriesKernel (hball (rootGrid_mem_ball r hρpos.le hρr M m₁))
+          (hball (rootGrid_mem_ball r hρpos.le hρr M m₂)),
+        hk₂.eq_diagSeriesKernel (hball (rootGrid_mem_ball r hρpos.le hρr M m₁))
+          (hball (rootGrid_mem_ball r hρpos.le hρr M m₂))]
   rw [hfun_eq] at hlim₁
   have heq_prod := tendsto_nhds_unique hlim₁ hlim₂; simp only [↓reduceIte] at heq_prod
   exact Complex.ofReal_injective (mul_right_cancel₀
@@ -380,7 +380,7 @@ theorem nonneg_coeff_of_posSemidef_diagSeries {c : (Fin g → ℕ) → ℝ} {r :
   have hnonneg (M : ℕ) : 0 ≤ (∑ m₁ : Fin g → Fin M, ∑ m₂ : Fin g → Fin M, star (rootWeight M a m₁) *
       Complex.diagSeriesKernel c (rootGrid ρ M m₁) (rootGrid ρ M m₂) * rootWeight M a m₂).re := by
     let p : (Fin g → Fin M) → ball (0 : Fin g → ℂ) r :=
-      fun m ↦ ⟨rootGrid ρ M m, rootGrid_mem_ball hρpos.le hρr M m⟩
+      fun m ↦ ⟨rootGrid ρ M m, rootGrid_mem_ball r hρpos.le hρr M m⟩
     have hq := (hpsd.submatrix p).re_dotProduct_nonneg (rootWeight M a)
     rwa [show star (rootWeight M a) ⬝ᵥ (Matrix.submatrix (fun z w : ball (0 : Fin g → ℂ) r ↦
           Complex.diagSeriesKernel c z.1 w.1) p p).mulVec (rootWeight M a) =

@@ -1,5 +1,7 @@
 # Line-Constrained Nearest-Neighbor Distance Distributions and Two-Turn Bounds for Poisson Line Cox Processes (`arXiv:2411.16441v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Line-constrained nearest-neighbor distance distributions and two-turn bounds for Poisson line Cox processes*

@@ -16,7 +16,7 @@ public import Papers.arxiv_2402_06778.UnconstrainedDescent
 # Coupled Cumulative Disagreement Bounds for Unconstrained DQN
 
 Proves the coupled linear cumulative disagreement bounds (`linear_cum_bounds`) for
-unconstrained DQN in `arXiv:2402.06778v1` (Lemma 1).
+unconstrained DQN in `arXiv:2402.06778v2` (Lemma 1).
 -/
 
 namespace Papers.arxiv_2402_06778

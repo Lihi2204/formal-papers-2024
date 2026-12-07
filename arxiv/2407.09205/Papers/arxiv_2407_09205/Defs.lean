@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitaly Makogin, Evgeny Spodarev, "A short
-   memory condition for infinitely divisible random fields", arXiv:2407.09205 (v1),
+   memory condition for infinitely divisible random fields", arXiv:2407.09205 (v2),
    https://arxiv.org/abs/2407.09205. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import PaperLib.Probability.StochasticProcess.MeasurableField
 # Definitions for Short-Range Dependence of Infinitely Divisible Random Fields
 
 Core definitions and elementary bounds from Sections 1–3 of Vitalii Makogin and Evgeny Spodarev,
-*A short memory condition for infinitely divisible random fields* (`arXiv:2407.09205v1`).
+*A short memory condition for infinitely divisible random fields* (`arXiv:2407.09205v2`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Core definitions and elementary bounds from Sections 1–3 of Vitalii Makogin an
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2407.09205v1`):
+* `main.tex` (`arXiv:2407.09205v2`):
   * Section 1, Definition 1 — `IsMeasurableStationaryField`,
     `levelSetCovThresholdAvg`, `IsShortRangeDependent`, `IsLongRangeDependent`.
   * Section 2, Definition 2 — `IsLambdaIntegrable`.

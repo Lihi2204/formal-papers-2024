@@ -1,13 +1,16 @@
 module
 
+public import PaperLib.Probability.RandomMatrix.RealGaussianSeries
+public import Mathlib.Analysis.Complex.Hadamard
 public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.Data.Nat.Choose.Basic
-public import Papers.arxiv_2412_12413.Concentration
 public import Papers.arxiv_2412_12413.Defs
-public import Papers.arxiv_2412_12413.Interpolation
 public import Papers.arxiv_2412_12413.ParsevalCycles
 
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Tactic.FinCases
+import Papers.arxiv_2412_12413.Concentration
+import Papers.arxiv_2412_12413.Interpolation
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Albert Senen-Cerda, "The suboptimality
@@ -22,8 +25,8 @@ import Mathlib.Tactic.FinCases
 /-!
 # Explicit Counterexamples for Source Discrepancies
 
-Formalization in Lean with standard axioms of explicit, self-contained counterexamples on
-genuine mathematical carriers witnessing all five genuine mathematical errata in Albert
+Formalization under standard Lean axioms of explicit, self-contained counterexamples on
+standard mathematical carriers witnessing all five source statement discrepancies in Albert
 Senen-Cerda, *"The suboptimality ratio of projective measurements restricted to low-rank
 subspaces"*, `arXiv:2412.12413v1`.
 
@@ -57,23 +60,20 @@ subspaces"*, `arXiv:2412.12413v1`.
 
 - Source LaTeX (`arXiv:2412.12413v1`),
   `Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex`:
-  - Section 3, Corollary `\ref{cor:approximation_inequality}`
-    (Eq. `\eqref{eqn:approximation_inequality}`):
+  - Section 3, Corollary 1 (line 913, Eq. (22) at line 915):
     `erratum_cor_approximation_inequality_r_one`.
-  - Section 4.4, Lemma `\ref{lem:concentration_matrix_gaussian}` (Eq. (42)):
+  - Section 4.4, Lemma 7 (line 1372, Eq. (70) at line 1380):
     `erratum_lem_concentration_matrix_gaussian_missing_two`.
-  - Section 4.5, Lemma `\ref{lemma:hadamard_three_lines}` (Eq. (49)):
+  - Section 4.5, Lemma 10 (line 1519, conclusion at line 1525):
     `erratum_hadamard_three_lines_transposed_exponents`.
-  - Appendix A.2, Lemma `\ref{lem:stirling}`
-    (Eq. (64) and Eq. `\eqref{eqn:proof_lemma_bound_prob_cycle_3}`):
+  - Appendix A.2, Lemma 13 (line 2252, Eq. (117) at line 2255 and proof display at line 2383):
     `erratum_lem_stirling_binomial`.
-  - Appendix A.2, Lemma `\ref{lem:bound_prob_cycle}`, Part (i)
-    (Eq. `\eqref{eqn:proof_lemma_bound_prob_cycle_2}`):
+  - Appendix A.2, Lemma 14, Part (i) (line 2287, Eq. (128) at line 2294 and line 2398):
     `lemma_bound_prob_cycle_counterexample`.
 
 ## Formalization Notes
 
-All five items above are formalized with explicit Lean 4 counterexamples on genuine carriers in
+All five items above are formalized with explicit Lean 4 counterexamples on canonical carriers in
 this module. Note on Item 5: at $k = 3$ with $T = 2, r = 3, \ell = (0, 0, 1)$, and
 $V = (0, 1)(1, 0)(3, 3)$, only $72$ permutations in $S_6$ realize $V$ (giving probability
 $1/10 \le 3/20$); the minimal counterexample to the printed Part (i) bound occurs at $k = 4$
@@ -81,7 +81,7 @@ with $\ell = (0, 0, 1, 1)$ and $V = (0, 1)(1, 0)(3, 4)(4, 3)$, which has $n(\Gam
 $n(V) = 4$, $d(V) = 2$, printed bound $3/20$, and exact occurrence probability $144 / 720 = 1/5$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -123,20 +123,27 @@ every $c \in \mathbb{R}$ and every rank-one projective measurement $\mathcal{Q}$
 (including the unique minimizer $\mathcal{Q}_0 = \mathrm{id}_{\mathcal{S}}$), the ambient
 Procrustes minimum equals $0$ while the penalized subspace expression evaluates to $2$. -/
 theorem erratum_cor_approximation_inequality_r_one :
-    let H := EuclideanSpace ℂ (Fin 1)
-    let S : Submodule ℂ H := ⊤
-    let ρ : H →ₗ[ℂ] H := 1
-    let τ : H →ₗ[ℂ] H := 1
-    Module.finrank ℂ S = 1 ∧
-      IsDensityOperator ρ ∧ IsSupportedOnSubspace S ρ ∧
-      IsDensityOperator τ ∧ IsSupportedOnSubspace S τ ∧
-      ∀ (c : ℝ) (Q : Fin 1 → (S →ₗ[ℂ] S)), IsRankOnePMFamily Q →
-        procrustesMinOpt H ρ τ <
-          procrustesExpectedDistSq Q (restrictSubmodule S ρ) (restrictSubmodule S τ) -
+    Module.finrank ℂ (⊤ : Submodule ℂ (EuclideanSpace ℂ (Fin 1))) = 1 ∧
+      IsDensityOperator (1 : EuclideanSpace ℂ (Fin 1) →ₗ[ℂ] EuclideanSpace ℂ (Fin 1)) ∧
+      IsSupportedOnSubspace (⊤ : Submodule ℂ (EuclideanSpace ℂ (Fin 1)))
+        (1 : EuclideanSpace ℂ (Fin 1) →ₗ[ℂ] EuclideanSpace ℂ (Fin 1)) ∧
+      ∀ (c : ℝ)
+        (Q : Fin 1 → ((⊤ : Submodule ℂ (EuclideanSpace ℂ (Fin 1))) →ₗ[ℂ]
+          (⊤ : Submodule ℂ (EuclideanSpace ℂ (Fin 1))))),
+        IsRankOnePMFamily Q →
+        procrustesMinOpt (EuclideanSpace ℂ (Fin 1)) 1 1 <
+          procrustesExpectedDistSq Q
+              (restrictSubmodule (⊤ : Submodule ℂ (EuclideanSpace ℂ (Fin 1))) 1)
+              (restrictSubmodule (⊤ : Submodule ℂ (EuclideanSpace ℂ (Fin 1))) 1) -
             2 * (c * (Real.log 1) ^ 4 - 1) *
-              (LinearMap.trace ℂ S
-                (restrictSubmodule S τ * pmChannel Q (restrictSubmodule S ρ))).re := by
-  intro H S ρ τ
+              (LinearMap.trace ℂ (⊤ : Submodule ℂ (EuclideanSpace ℂ (Fin 1)))
+                (restrictSubmodule (⊤ : Submodule ℂ (EuclideanSpace ℂ (Fin 1))) 1 *
+                  pmChannel Q
+                    (restrictSubmodule (⊤ : Submodule ℂ (EuclideanSpace ℂ (Fin 1))) 1))).re := by
+  let H := EuclideanSpace ℂ (Fin 1)
+  let S : Submodule ℂ H := ⊤
+  let ρ : H →ₗ[ℂ] H := 1
+  let τ : H →ₗ[ℂ] H := 1
   have hdimH : Module.finrank ℂ H = 1 := finrank_euclideanSpace_fin
   have hdimS : Module.finrank ℂ S = 1 := by rw [finrank_top, hdimH]
   have htrH : LinearMap.trace ℂ H (1 : H →ₗ[ℂ] H) = 1 := by
@@ -174,8 +181,7 @@ theorem erratum_cor_approximation_inequality_r_one :
     rw [procrustesMinOpt_def]
     change sInf A = 0
     rw [hA_eq, csInf_singleton]
-  refine ⟨hdimS, hρ, isSupportedOnSubspace_top ρ, hτ, isSupportedOnSubspace_top τ,
-    fun c Q hQ ↦ ?_⟩
+  refine ⟨hdimS, hρ, isSupportedOnSubspace_top ρ, fun c Q hQ ↦ ?_⟩
   have hQ0 : Q 0 = 1 := eq_one_of_isRankOnePMFamily_fin_one hQ 0
   have hres : restrictSubmodule S (1 : H →ₗ[ℂ] H) = 1 := restrictSubmodule_top_one
   have hdist : procrustesExpectedDistSq Q (restrictSubmodule S ρ) (restrictSubmodule S τ) = 0 := by

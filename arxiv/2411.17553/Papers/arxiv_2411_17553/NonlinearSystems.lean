@@ -30,6 +30,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Topology.Connected.TotallyDisconnected
 import Mathlib.Topology.Order.IntermediateValue
+import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Analysis.Calculus.Gradient
 import TauCeti.Analysis.ODE.Gronwall.TwoSided
 
@@ -37,12 +38,12 @@ import TauCeti.Analysis.ODE.Gronwall.TwoSided
 # Nonlinear Scalar Reaction--Diffusion Equations and Gauss--Green Logistic Identifiability
 
 Formalizes the abstract nonlinear scalar reaction--diffusion framework of Section 4.1
-(`arXiv:2411.17553`, `\label{sec:inhomogeneous_pde}`, `\label{thm:nonlinear_scalar}`) and
-Gauss--Green logistic identifiability (`\label{ex:constant_logistic}`, `\label{ex:hetero_logistic}`)
+(`arXiv:2411.17553`, Section 4, Theorem 4.1) and
+Gauss--Green logistic identifiability (Examples 4.1--4.2)
 under standard Lean axioms. One-dimensional and periodic logistic identifiability are proved in
 `LogisticInterval1D` and `LogisticQuadDistortion`, and Section 4.2 in `CellMotility`:
 
-1. **Nonlinear scalar framework (`\label{thm:nonlinear_scalar}`)**: `IsNonlinearRDSol` (space-time
+1. **Nonlinear scalar framework (Theorem 4.1)**: `IsNonlinearRDSol` (space-time
    joint continuity on $\overline{\Omega} \times [0, T)$ and $C^2(\Omega) \cap C(\overline{\Omega})$
    spatial slices), `IsAuxNonlinearEllipticSol`, `nonlinearUniqueSet`, `nonlinearDiscreteSet`,
    `nonlinearContinuousSet`, `zero_mem_nonlinearContinuousSet_of_nonstationary`,
@@ -86,13 +87,12 @@ under standard Lean axioms. One-dimensional and periodic logistic identifiabilit
 
 Formalizes `arXiv:2411.17553` (`main.tex`), Section 4.1
 (`main.tex:689--751`; the `\iffalse ... \fi` block at lines 774--841 is uncompiled and excluded):
-* `\label{eq:nonlinear_PDE}`, `\label{identifiable_nonlinear_R}`,
-  `\label{identifiable_nonlinear_A}`, `\label{thm:nonlinear_scalar}` -- `IsNonlinearRDSol`,
+* Eqs. (4.1)--(4.3), Theorem 4.1 -- `IsNonlinearRDSol`,
   `IsAuxNonlinearEllipticSol`, `nonlinearUniqueSet`, `nonlinearDiscreteSet`,
   `nonlinearContinuousSet`, `zero_mem_nonlinearContinuousSet_of_nonstationary`,
   `thm_nonlinear_scalar`, `thm_nonlinear_scalar_global_of_continuous_empty`,
   `thm_nonlinear_scalar_global_nonvacuity_witness`, `remark_nonlinear_initial_ne_aux_sol`.
-* `\label{ex:constant_logistic}`, `\label{ex:hetero_logistic}` -- `logisticReaction`,
+* Examples 4.1--4.2 -- `logisticReaction`,
   `heteroLogisticReaction`, `logistic_identifiable_zero_diff`,
   `hetero_logistic_gaussGreen_identifiable`, `hetero_logistic_neg_gaussGreen_identifiable`,
   `hetero_logistic_adm_eq_diff_b_identifiable`, `logistic_ball3_gaussGreen_witness`.
@@ -442,17 +442,65 @@ theorem logistic_identifiable_zero_diff {n : ℕ} {Ω : Set (EuclideanSpace ℝ 
     rw [hb_eq, sub_self, zero_mul, sub_zero] at h0
     exact (mul_ne_zero (sub_ne_zero.mpr hm_ne) (hu_ne t₀ ht₀)) h0
 
-/-- Admissible $C^2(\mathbb{R}^n)$ profiles nonnegative on $\overline{\Omega}$ and positive in
-$\Omega$. -/
+/-- Admissible $C^2(\overline{\Omega})$ profiles (twice continuously differentiable on an open
+neighborhood of $\overline{\Omega}$) nonnegative on $\overline{\Omega}$ and positive in $\Omega$.
+-/
 def logisticPosGaussGreenAdm {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) :
     Set (EuclideanSpace ℝ (Fin n) → ℝ) :=
-  {ψ | ContDiff ℝ 2 ψ ∧ (∀ x ∈ closure Ω, 0 ≤ ψ x) ∧ ∀ x ∈ Ω, 0 < ψ x}
+  {ψ | (∀ x ∈ closure Ω, ContDiffAt ℝ 2 ψ x) ∧ (∀ x ∈ closure Ω, 0 ≤ ψ x) ∧ ∀ x ∈ Ω, 0 < ψ x}
 
-/-- Admissible $C^2(\mathbb{R}^n)$ profiles nonpositive on $\overline{\Omega}$ and negative in
-$\Omega$. -/
+/-- Unapplied definitional equality for `logisticPosGaussGreenAdm`. -/
+theorem logisticPosGaussGreenAdm_def {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) :
+    logisticPosGaussGreenAdm Ω =
+      {ψ | (∀ x ∈ closure Ω, ContDiffAt ℝ 2 ψ x) ∧ (∀ x ∈ closure Ω, 0 ≤ ψ x) ∧
+        ∀ x ∈ Ω, 0 < ψ x} := by rfl
+
+@[simp, grind =]
+theorem mem_logisticPosGaussGreenAdm_iff {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin n))}
+    {ψ : EuclideanSpace ℝ (Fin n) → ℝ} :
+    ψ ∈ logisticPosGaussGreenAdm Ω ↔
+      (∀ x ∈ closure Ω, ContDiffAt ℝ 2 ψ x) ∧ (∀ x ∈ closure Ω, 0 ≤ ψ x) ∧
+        ∀ x ∈ Ω, 0 < ψ x := by
+  exact Iff.rfl
+
+/-- Admissible $C^2(\overline{\Omega})$ profiles (twice continuously differentiable on an open
+neighborhood of $\overline{\Omega}$) nonpositive on $\overline{\Omega}$ and negative in $\Omega$.
+-/
 def logisticNegGaussGreenAdm {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) :
     Set (EuclideanSpace ℝ (Fin n) → ℝ) :=
-  {ψ | ContDiff ℝ 2 ψ ∧ (∀ x ∈ closure Ω, ψ x ≤ 0) ∧ ∀ x ∈ Ω, ψ x < 0}
+  {ψ | (∀ x ∈ closure Ω, ContDiffAt ℝ 2 ψ x) ∧ (∀ x ∈ closure Ω, ψ x ≤ 0) ∧ ∀ x ∈ Ω, ψ x < 0}
+
+/-- Unapplied definitional equality for `logisticNegGaussGreenAdm`. -/
+theorem logisticNegGaussGreenAdm_def {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) :
+    logisticNegGaussGreenAdm Ω =
+      {ψ | (∀ x ∈ closure Ω, ContDiffAt ℝ 2 ψ x) ∧ (∀ x ∈ closure Ω, ψ x ≤ 0) ∧
+        ∀ x ∈ Ω, ψ x < 0} := by rfl
+
+@[simp, grind =]
+theorem mem_logisticNegGaussGreenAdm_iff {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin n))}
+    {ψ : EuclideanSpace ℝ (Fin n) → ℝ} :
+    ψ ∈ logisticNegGaussGreenAdm Ω ↔
+      (∀ x ∈ closure Ω, ContDiffAt ℝ 2 ψ x) ∧ (∀ x ∈ closure Ω, ψ x ≤ 0) ∧
+        ∀ x ∈ Ω, ψ x < 0 := by
+  exact Iff.rfl
+
+private lemma contDiff_cutoff_of_contDiffAt_closure {n : ℕ}
+    {Ω : Set (EuclideanSpace ℝ (Fin n))} (hΩ_bdd : Bornology.IsBounded Ω)
+    {ψ : EuclideanSpace ℝ (Fin n) → ℝ} (hψ : ∀ x ∈ closure Ω, ContDiffAt ℝ 2 ψ x) :
+    ∃ φ : EuclideanSpace ℝ (Fin n) → ℝ, ContDiff ℝ 2 φ ∧ ∀ x ∈ closure Ω, φ =ᶠ[𝓝 x] ψ := by
+  let U : Set (EuclideanSpace ℝ (Fin n)) := interior {x | ContDiffAt ℝ 2 ψ x}
+  have hU_open : IsOpen U := isOpen_interior
+  have hclU : closure Ω ⊆ U := fun x hx ↦ mem_interior_iff_mem_nhds.mpr
+    ((hψ x hx).eventually (by decide))
+  obtain ⟨χ, hχ_cd, -, hχ_one, -, hχ_tsupp⟩ :=
+    hΩ_bdd.isCompact_closure.exists_contDiff_cutoff_eventuallyEq_one hU_open hclU
+  refine ⟨fun x ↦ χ x * ψ x, contDiff_iff_contDiffAt.mpr fun x ↦ ?_, fun x hx ↦ ?_⟩
+  · by_cases hx_s : x ∈ tsupport χ
+    · exact ((hχ_cd.of_le (by simp)).contDiffAt).mul (interior_subset (hχ_tsupp hx_s))
+    · have hχ0 : χ =ᶠ[𝓝 x] 0 := notMem_tsupport_iff_eventuallyEq.mp hx_s
+      exact (contDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq
+        (by filter_upwards [hχ0] with y hy; simp [hy])
+  · filter_upwards [hχ_one x hx] with y hy; simp [hy]
 
 /-- On a bounded open $C^1$ Gauss--Green domain $D$, $(d, m, b)$ ($d, b > 0$,
 $m \in C(\overline{\Omega})$) lies in `nonlinearUniqueSet` under Dirichlet, Neumann, and Robin
@@ -479,33 +527,65 @@ theorem hetero_logistic_gaussGreen_identifiable {n : ℕ} {D : GaussGreenBundle 
   dsimp only; set Ω := D.interiorSet; set adm := logisticPosGaussGreenAdm Ω
   set f : EuclideanSpace ℝ (Fin n) → ℝ → (EuclideanSpace ℝ (Fin n) → ℝ) × ℝ → ℝ :=
     fun x z B ↦ heteroLogisticReaction B x z
+  have hBnd : D.boundarySet = frontier Ω := (isGaussGreenBoundaryDomain_iff.mp hD).2.1
   have hmem (d b : ℝ) (m : EuclideanSpace ℝ (Fin n) → ℝ) (hd : 0 < d) (hb : 0 < b)
       (hm : ContinuousOn m (closure Ω)) :
       (d, (m, b)) ∈ nonlinearUniqueSet Ω (dirichletBC D.boundarySet) adm f ∧
       (d, (m, b)) ∈ nonlinearUniqueSet Ω (neumannBC D.boundarySet D.outwardNormal) adm f ∧
       (d, (m, b)) ∈ nonlinearUniqueSet Ω (robinBC D.boundarySet D.outwardNormal σ) adm f := by
     have hsub {bc : (EuclideanSpace ℝ (Fin n) → ℝ) → Prop}
-        (hU : ∀ ⦃ψ₁ ψ₂ : EuclideanSpace ℝ (Fin n) → ℝ⦄, ContDiff ℝ 2 ψ₁ → ContDiff ℝ 2 ψ₂ →
-          (∀ y ∈ closure Ω, 0 ≤ ψ₁ y ∧ 0 ≤ ψ₂ y) → (∀ y ∈ Ω, 0 < ψ₁ y ∧ 0 < ψ₂ y) →
-          (∀ y ∈ Ω, -d * Δ ψ₁ y = f y (ψ₁ y) (m, b)) →
-          (∀ y ∈ Ω, -d * Δ ψ₂ y = f y (ψ₂ y) (m, b)) → bc ψ₁ → bc ψ₂ → ∀ x ∈ Ω, ψ₁ x = ψ₂ x) :
+        (hU : ∀ ⦃φ₁ φ₂ ψ₁ ψ₂ : EuclideanSpace ℝ (Fin n) → ℝ⦄,
+          ContDiff ℝ 2 φ₁ → ContDiff ℝ 2 φ₂ →
+          (∀ y ∈ closure Ω, 0 ≤ φ₁ y ∧ 0 ≤ φ₂ y) → (∀ y ∈ Ω, 0 < φ₁ y ∧ 0 < φ₂ y) →
+          (∀ y ∈ Ω, -d * Δ φ₁ y = f y (φ₁ y) (m, b)) →
+          (∀ y ∈ Ω, -d * Δ φ₂ y = f y (φ₂ y) (m, b)) →
+          bc ψ₁ → bc ψ₂ →
+          (∀ y ∈ D.boundarySet, φ₁ y = ψ₁ y ∧ ∇ φ₁ y = ∇ ψ₁ y ∧
+            φ₂ y = ψ₂ y ∧ ∇ φ₂ y = ∇ ψ₂ y) →
+          ∀ x ∈ Ω, φ₁ x = φ₂ x) :
         (d, (m, b)) ∈ nonlinearUniqueSet Ω bc adm f := ⟨hd.le, by
       rintro g₁ ⟨ψ₁, ⟨h₁, n₁, p₁⟩, ⟨_, _, b₁, e₁⟩, hg₁⟩
         g₂ ⟨ψ₂, ⟨h₂, n₂, p₂⟩, ⟨_, _, b₂, e₂⟩, hg₂⟩
-      ext x; rw [hg₁ x, hg₂ x]; exact hU h₁ h₂ (fun y hy ↦ ⟨n₁ y hy, n₂ y hy⟩)
-        (fun y hy ↦ ⟨p₁ y hy, p₂ y hy⟩) e₁ e₂ b₁ b₂ x.1 x.2⟩
-    refine ⟨hsub fun _ _ h₁ h₂ hn hp e₁ e₂ b₁ b₂ ↦
+      obtain ⟨φ₁, hφ₁_cd, hφ₁_ev⟩ := contDiff_cutoff_of_contDiffAt_closure hΩ_bdd h₁
+      obtain ⟨φ₂, hφ₂_cd, hφ₂_ev⟩ := contDiff_cutoff_of_contDiffAt_closure hΩ_bdd h₂
+      have heq_cl₁ : ∀ y ∈ closure Ω, φ₁ y = ψ₁ y := fun y hy ↦ (hφ₁_ev y hy).eq_of_nhds
+      have heq_cl₂ : ∀ y ∈ closure Ω, φ₂ y = ψ₂ y := fun y hy ↦ (hφ₂_ev y hy).eq_of_nhds
+      have hpde₁ : ∀ y ∈ Ω, -d * Δ φ₁ y = f y (φ₁ y) (m, b) := fun y hy ↦ by
+        have hlap := (InnerProductSpace.laplacian_congr_nhds
+          (hφ₁_ev y (subset_closure hy))).eq_of_nhds
+        rw [hlap, heq_cl₁ y (subset_closure hy)]; exact e₁ y hy
+      have hpde₂ : ∀ y ∈ Ω, -d * Δ φ₂ y = f y (φ₂ y) (m, b) := fun y hy ↦ by
+        have hlap := (InnerProductSpace.laplacian_congr_nhds
+          (hφ₂_ev y (subset_closure hy))).eq_of_nhds
+        rw [hlap, heq_cl₂ y (subset_closure hy)]; exact e₂ y hy
+      have hbd : ∀ y ∈ D.boundarySet, φ₁ y = ψ₁ y ∧ ∇ φ₁ y = ∇ ψ₁ y ∧
+          φ₂ y = ψ₂ y ∧ ∇ φ₂ y = ∇ ψ₂ y := fun y hy ↦ by
+        have hy_cl : y ∈ closure Ω := frontier_subset_closure (hBnd ▸ hy)
+        exact ⟨heq_cl₁ y hy_cl, (hφ₁_ev y hy_cl).gradient_eq,
+          heq_cl₂ y hy_cl, (hφ₂_ev y hy_cl).gradient_eq⟩
+      ext x; rw [hg₁ x, hg₂ x]
+      rw [← heq_cl₁ x.1 (subset_closure x.2), ← heq_cl₂ x.1 (subset_closure x.2)]
+      exact hU hφ₁_cd hφ₂_cd
+        (fun y hy ↦ ⟨(heq_cl₁ y hy).symm ▸ n₁ y hy, (heq_cl₂ y hy).symm ▸ n₂ y hy⟩)
+        (fun y hy ↦ ⟨(heq_cl₁ y (subset_closure hy)).symm ▸ p₁ y hy,
+          (heq_cl₂ y (subset_closure hy)).symm ▸ p₂ y hy⟩)
+        hpde₁ hpde₂ b₁ b₂ hbd x.1 x.2⟩
+    refine ⟨hsub fun _ _ _ _ h₁ h₂ hn hp e₁ e₂ b₁ b₂ hbd ↦
         SemilinearElliptic.unique_pos_dirichlet_logistic_elliptic hΩ_open hΩ_bdd hD hd hb hm h₁ h₂
           hn hp e₁ e₂ fun y hy ↦
-            ⟨(dirichletBC_iff _ _).mp b₁ y hy, (dirichletBC_iff _ _).mp b₂ y hy⟩,
-      hsub fun _ _ h₁ h₂ hn hp e₁ e₂ b₁ b₂ ↦
+            ⟨(hbd y hy).1.trans ((dirichletBC_iff _ _).mp b₁ y hy),
+             (hbd y hy).2.2.1.trans ((dirichletBC_iff _ _).mp b₂ y hy)⟩,
+      hsub fun _ _ _ _ h₁ h₂ hn hp e₁ e₂ b₁ b₂ hbd ↦
         SemilinearElliptic.unique_pos_neumann_logistic_elliptic hΩ_open hΩ_bdd hD hd hb hm h₁ h₂
           hn hp e₁ e₂ fun y hy ↦
-            ⟨((neumannBC_iff _ _ _).mp b₁ y hy).2, ((neumannBC_iff _ _ _).mp b₂ y hy).2⟩,
-      hsub fun _ _ h₁ h₂ hn hp e₁ e₂ b₁ b₂ ↦
+            ⟨(hbd y hy).2.1 ▸ ((neumannBC_iff _ _ _).mp b₁ y hy).2,
+             (hbd y hy).2.2.2 ▸ ((neumannBC_iff _ _ _).mp b₂ y hy).2⟩,
+      hsub fun _ _ _ _ h₁ h₂ hn hp e₁ e₂ b₁ b₂ hbd ↦
         SemilinearElliptic.unique_pos_robin_logistic_elliptic hΩ_open hΩ_bdd hD hd hb hσ hm h₁ h₂
           hn hp e₁ e₂ fun y hy ↦
-            ⟨((robinBC_iff _ _ _ _).mp b₁ y hy).2, ((robinBC_iff _ _ _ _).mp b₂ y hy).2⟩⟩
+            ⟨by rw [(hbd y hy).1, (hbd y hy).2.1]; exact ((robinBC_iff _ _ _ _).mp b₁ y hy).2,
+             by rw [(hbd y hy).2.2.1, (hbd y hy).2.2.2]
+                exact ((robinBC_iff _ _ _ _).mp b₂ y hy).2⟩⟩
   refine ⟨hmem, fun bc hbc_mem T d₁ d₂ B₁ B₂ u₀ u hord hm h₁ h₂ hadm hut ↦ ?_⟩
   rcases hord with ⟨hd, hb⟩ | ⟨hd, hb⟩
   · have htr := hmem (d₁ - d₂) (B₁.2 - B₂.2) (B₁.1 - B₂.1) (sub_pos.mpr hd) (sub_pos.mpr hb) hm
@@ -545,19 +625,21 @@ theorem hetero_logistic_neg_gaussGreen_identifiable {n : ℕ} {D : GaussGreenBun
   dsimp only; set Ω := D.interiorSet; set adm := logisticNegGaussGreenAdm Ω
   set f : EuclideanSpace ℝ (Fin n) → ℝ → (EuclideanSpace ℝ (Fin n) → ℝ) × ℝ → ℝ :=
     fun x z B ↦ heteroLogisticReaction B x z
-  have hlap_neg {ψ : EuclideanSpace ℝ (Fin n) → ℝ} (hψ : ContDiff ℝ 2 ψ) (y) :
-      Δ (-ψ) y = -Δ ψ y := by
+  have hBnd : D.boundarySet = frontier Ω := (isGaussGreenBoundaryDomain_iff.mp hD).2.1
+  have hlap_neg {ψ : EuclideanSpace ℝ (Fin n) → ℝ} {y : EuclideanSpace ℝ (Fin n)}
+      (hψ : ContDiffAt ℝ 2 ψ y) : Δ (-ψ) y = -Δ ψ y := by
     have hsm : Δ ((-1 : ℝ) • ψ) y = (-1 : ℝ) * Δ ψ y :=
-      InnerProductSpace.laplacian_smul (-1) (hψ.contDiffAt (x := y))
+      InnerProductSpace.laplacian_smul (-1) hψ
     simpa [neg_one_smul] using hsm
   have hgrad_neg {ψ : EuclideanSpace ℝ (Fin n) → ℝ} (y) : ∇ (-ψ) y = -∇ ψ y := by
     rw [show -ψ = (-1 : ℝ) • ψ from (neg_one_smul ℝ ψ).symm,
       TauCeti.gradient_const_smul (-1 : ℝ)]
     simp
-  have hpde_neg {d b : ℝ} {m ψ : EuclideanSpace ℝ (Fin n) → ℝ} (hψ : ContDiff ℝ 2 ψ)
+  have hpde_neg {d b : ℝ} {m ψ : EuclideanSpace ℝ (Fin n) → ℝ}
+      (hψ : ∀ y ∈ closure Ω, ContDiffAt ℝ 2 ψ y)
       (he : ∀ y ∈ Ω, -d * Δ ψ y = f y (ψ y) (m, b)) :
       ∀ y ∈ Ω, -d * Δ (-ψ) y = m y * (-ψ y) - (-b) * (-ψ y) ^ 2 := fun y hy ↦ by
-    rw [hlap_neg hψ y]; have h' := he y hy; dsimp [f] at h'
+    rw [hlap_neg (hψ y (subset_closure hy))]; have h' := he y hy; dsimp [f] at h'
     rw [heteroLogisticReaction_apply] at h'; linarith
   have hmem (d b : ℝ) (m : EuclideanSpace ℝ (Fin n) → ℝ) (hd : 0 < d) (hb : b < 0)
       (hm : ContinuousOn m (closure Ω)) :
@@ -565,37 +647,68 @@ theorem hetero_logistic_neg_gaussGreen_identifiable {n : ℕ} {D : GaussGreenBun
       (d, (m, b)) ∈ nonlinearUniqueSet Ω (neumannBC D.boundarySet D.outwardNormal) adm f ∧
       (d, (m, b)) ∈ nonlinearUniqueSet Ω (robinBC D.boundarySet D.outwardNormal σ) adm f := by
     have hneg_adm {bc : (EuclideanSpace ℝ (Fin n) → ℝ) → Prop}
-        (hU : ∀ ⦃ψ₁ ψ₂ : EuclideanSpace ℝ (Fin n) → ℝ⦄, ContDiff ℝ 2 ψ₁ → ContDiff ℝ 2 ψ₂ →
-          (∀ y ∈ closure Ω, 0 ≤ (-ψ₁) y ∧ 0 ≤ (-ψ₂) y) →
-          (∀ y ∈ Ω, 0 < (-ψ₁) y ∧ 0 < (-ψ₂) y) →
-          (∀ y ∈ Ω, -d * Δ (-ψ₁) y = m y * (-ψ₁) y - (-b) * (-ψ₁) y ^ 2) →
-          (∀ y ∈ Ω, -d * Δ (-ψ₂) y = m y * (-ψ₂) y - (-b) * (-ψ₂) y ^ 2) →
-          bc ψ₁ → bc ψ₂ → ∀ x ∈ Ω, (-ψ₁) x = (-ψ₂) x) :
+        (hU : ∀ ⦃φ₁ φ₂ ψ₁ ψ₂ : EuclideanSpace ℝ (Fin n) → ℝ⦄,
+          ContDiff ℝ 2 φ₁ → ContDiff ℝ 2 φ₂ →
+          (∀ y ∈ closure Ω, 0 ≤ φ₁ y ∧ 0 ≤ φ₂ y) →
+          (∀ y ∈ Ω, 0 < φ₁ y ∧ 0 < φ₂ y) →
+          (∀ y ∈ Ω, -d * Δ φ₁ y = m y * φ₁ y - (-b) * φ₁ y ^ 2) →
+          (∀ y ∈ Ω, -d * Δ φ₂ y = m y * φ₂ y - (-b) * φ₂ y ^ 2) →
+          bc ψ₁ → bc ψ₂ →
+          (∀ y ∈ D.boundarySet, φ₁ y = (-ψ₁) y ∧ ∇ φ₁ y = ∇ (-ψ₁) y ∧
+            φ₂ y = (-ψ₂) y ∧ ∇ φ₂ y = ∇ (-ψ₂) y) →
+          ∀ x ∈ Ω, φ₁ x = φ₂ x) :
         (d, (m, b)) ∈ nonlinearUniqueSet Ω bc adm f := ⟨hd.le, by
       rintro g₁ ⟨ψ₁, ⟨h₁, n₁, p₁⟩, ⟨_, _, b₁, e₁⟩, hg₁⟩
         g₂ ⟨ψ₂, ⟨h₂, n₂, p₂⟩, ⟨_, _, b₂, e₂⟩, hg₂⟩
+      obtain ⟨φ₁, hφ₁_cd, hφ₁_ev⟩ :=
+        contDiff_cutoff_of_contDiffAt_closure hΩ_bdd fun y hy ↦ (h₁ y hy).neg
+      obtain ⟨φ₂, hφ₂_cd, hφ₂_ev⟩ :=
+        contDiff_cutoff_of_contDiffAt_closure hΩ_bdd fun y hy ↦ (h₂ y hy).neg
+      have heq_cl₁ : ∀ y ∈ closure Ω, φ₁ y = (-ψ₁) y := fun y hy ↦ (hφ₁_ev y hy).eq_of_nhds
+      have heq_cl₂ : ∀ y ∈ closure Ω, φ₂ y = (-ψ₂) y := fun y hy ↦ (hφ₂_ev y hy).eq_of_nhds
+      have hpde₁ : ∀ y ∈ Ω, -d * Δ φ₁ y = m y * φ₁ y - (-b) * φ₁ y ^ 2 := fun y hy ↦ by
+        have hlap := (InnerProductSpace.laplacian_congr_nhds
+          (hφ₁_ev y (subset_closure hy))).eq_of_nhds
+        rw [hlap, heq_cl₁ y (subset_closure hy)]; exact hpde_neg h₁ e₁ y hy
+      have hpde₂ : ∀ y ∈ Ω, -d * Δ φ₂ y = m y * φ₂ y - (-b) * φ₂ y ^ 2 := fun y hy ↦ by
+        have hlap := (InnerProductSpace.laplacian_congr_nhds
+          (hφ₂_ev y (subset_closure hy))).eq_of_nhds
+        rw [hlap, heq_cl₂ y (subset_closure hy)]; exact hpde_neg h₂ e₂ y hy
+      have hbd : ∀ y ∈ D.boundarySet, φ₁ y = (-ψ₁) y ∧ ∇ φ₁ y = ∇ (-ψ₁) y ∧
+          φ₂ y = (-ψ₂) y ∧ ∇ φ₂ y = ∇ (-ψ₂) y := fun y hy ↦ by
+        have hy_cl : y ∈ closure Ω := frontier_subset_closure (hBnd ▸ hy)
+        exact ⟨heq_cl₁ y hy_cl, (hφ₁_ev y hy_cl).gradient_eq,
+          heq_cl₂ y hy_cl, (hφ₂_ev y hy_cl).gradient_eq⟩
       ext x; rw [hg₁ x, hg₂ x]
-      exact neg_inj.mp (hU h₁ h₂ (fun y hy ↦ ⟨neg_nonneg.mpr (n₁ y hy), neg_nonneg.mpr (n₂ y hy)⟩)
-        (fun y hy ↦ ⟨neg_pos.mpr (p₁ y hy), neg_pos.mpr (p₂ y hy)⟩)
-        (hpde_neg h₁ e₁) (hpde_neg h₂ e₂) b₁ b₂ x.1 x.2)⟩
-    refine ⟨hneg_adm fun _ _ h₁ h₂ hn hp e₁ e₂ b₁ b₂ ↦
+      exact neg_inj.mp (by
+        change (-ψ₁) x.1 = (-ψ₂) x.1
+        rw [← heq_cl₁ x.1 (subset_closure x.2), ← heq_cl₂ x.1 (subset_closure x.2)]
+        exact hU hφ₁_cd hφ₂_cd
+          (fun y hy ↦ ⟨(heq_cl₁ y hy).symm ▸ neg_nonneg.mpr (n₁ y hy),
+            (heq_cl₂ y hy).symm ▸ neg_nonneg.mpr (n₂ y hy)⟩)
+          (fun y hy ↦ ⟨(heq_cl₁ y (subset_closure hy)).symm ▸ neg_pos.mpr (p₁ y hy),
+            (heq_cl₂ y (subset_closure hy)).symm ▸ neg_pos.mpr (p₂ y hy)⟩)
+          hpde₁ hpde₂ b₁ b₂ hbd x.1 x.2)⟩
+    refine ⟨hneg_adm fun _ _ _ _ h₁ h₂ hn hp e₁ e₂ b₁ b₂ hbd ↦
         SemilinearElliptic.unique_pos_dirichlet_logistic_elliptic hΩ_open hΩ_bdd hD hd
-          (neg_pos.mpr hb) hm h₁.neg h₂.neg hn hp e₁ e₂ fun y hy ↦
-            ⟨neg_eq_zero.mpr ((dirichletBC_iff _ _).mp b₁ y hy),
-             neg_eq_zero.mpr ((dirichletBC_iff _ _).mp b₂ y hy)⟩,
-      hneg_adm fun _ _ h₁ h₂ hn hp e₁ e₂ b₁ b₂ ↦
+          (neg_pos.mpr hb) hm h₁ h₂ hn hp e₁ e₂ fun y hy ↦
+            ⟨(hbd y hy).1.trans (neg_eq_zero.mpr ((dirichletBC_iff _ _).mp b₁ y hy)),
+             (hbd y hy).2.2.1.trans (neg_eq_zero.mpr ((dirichletBC_iff _ _).mp b₂ y hy))⟩,
+      hneg_adm fun _ _ _ _ h₁ h₂ hn hp e₁ e₂ b₁ b₂ hbd ↦
         SemilinearElliptic.unique_pos_neumann_logistic_elliptic hΩ_open hΩ_bdd hD hd
-          (neg_pos.mpr hb) hm h₁.neg h₂.neg hn hp e₁ e₂ fun y hy ↦
-            ⟨by rw [hgrad_neg, inner_neg_left, ((neumannBC_iff _ _ _).mp b₁ y hy).2, neg_zero],
-             by rw [hgrad_neg, inner_neg_left, ((neumannBC_iff _ _ _).mp b₂ y hy).2, neg_zero]⟩,
-      hneg_adm fun _ _ h₁ h₂ hn hp e₁ e₂ b₁ b₂ ↦
+          (neg_pos.mpr hb) hm h₁ h₂ hn hp e₁ e₂ fun y hy ↦
+            ⟨by rw [(hbd y hy).2.1, hgrad_neg, inner_neg_left,
+                  ((neumannBC_iff _ _ _).mp b₁ y hy).2, neg_zero],
+             by rw [(hbd y hy).2.2.2, hgrad_neg, inner_neg_left,
+                  ((neumannBC_iff _ _ _).mp b₂ y hy).2, neg_zero]⟩,
+      hneg_adm fun _ _ _ _ h₁ h₂ hn hp e₁ e₂ b₁ b₂ hbd ↦
         SemilinearElliptic.unique_pos_robin_logistic_elliptic hΩ_open hΩ_bdd hD hd
-          (neg_pos.mpr hb) hσ hm h₁.neg h₂.neg hn hp e₁ e₂ fun y hy ↦
+          (neg_pos.mpr hb) hσ hm h₁ h₂ hn hp e₁ e₂ fun y hy ↦
             ⟨by
-              rw [Pi.neg_apply, hgrad_neg, inner_neg_left]
+              rw [(hbd y hy).1, (hbd y hy).2.1, Pi.neg_apply, hgrad_neg, inner_neg_left]
               linear_combination -((robinBC_iff _ _ _ _).mp b₁ y hy).2,
              by
-              rw [Pi.neg_apply, hgrad_neg, inner_neg_left]
+              rw [(hbd y hy).2.2.1, (hbd y hy).2.2.2, Pi.neg_apply, hgrad_neg, inner_neg_left]
               linear_combination -((robinBC_iff _ _ _ _).mp b₂ y hy).2⟩⟩
   refine ⟨hmem, fun bc hbc_mem T d₁ d₂ B₁ B₂ u₀ u hord hm h₁ h₂ hadm hut ↦ ?_⟩
   rcases hord with ⟨hd, hb⟩ | ⟨hd, hb⟩
@@ -654,7 +767,7 @@ theorem logistic_ball3_gaussGreen_witness :
       (ballGaussGreenBundle3_interiorSet 0 1 ▸ Metric.isOpen_ball)
       (ballGaussGreenBundle3_interiorSet 0 1 ▸ Metric.isBounded_ball) hGG zero_lt_one).1
       1 1 (fun _ ↦ 1) zero_lt_one zero_lt_one continuousOn_const).2.1,
-    ⟨fun _ ↦ 1, ⟨hpsi1.1, hpsi1.2.1, hpsi1.2.2.1⟩,
+    ⟨fun _ ↦ 1, ⟨fun _ _ ↦ hpsi1.1.contDiffAt, hpsi1.2.1, hpsi1.2.2.1⟩,
       ⟨hpsi1.1.continuous.continuousOn, hpsi1.1.contDiffOn,
         (neumannBC_iff _ _ _).mpr fun x hx ↦
           ⟨hpsi1.1.differentiable (by norm_num) x, hpsi1.2.2.2.2 x hx⟩,

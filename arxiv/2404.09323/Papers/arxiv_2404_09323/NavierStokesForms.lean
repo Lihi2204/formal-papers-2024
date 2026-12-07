@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuejian Li, John R. Singler, Xiaoming He,
    "Incremental data compression for PDE-constrained optimization with a data assimilation
-   application", arXiv:2404.09323, https://arxiv.org/abs/2404.09323. Original paper copyright
+   application", arXiv:2404.09323v3, https://arxiv.org/abs/2404.09323v3. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,10 +19,10 @@ import PaperLib.Analysis.EllipticBoundarySystems.KornElasticity
 # Navier–Stokes Variational Forms, Korn's Inequality, and Trilinear Bounds
 
 Formalization of the finite-element velocity space `divFreeFESubspace`, viscous symmetric-strain
-form `nsViscousForm`, Korn coercivity (`\label{Korn}`), Layton–Temam trilinear convective bounds
-(`\label{NSe5}`), and the `H^1(Ω)` Korn sharpness counterexample from Section 4.2.2 (`\label{NGD}`)
-of Xuejian Li, John R. Singler, and Xiaoming He, "Incremental data compression for PDE-constrained
-optimization with a data assimilation application" (`arXiv:2404.09323`).
+form `nsViscousForm`, Korn coercivity (eq. (37)), Layton–Temam trilinear convective bounds
+(eq. (46)), and the `H^1(Ω)` Korn sharpness counterexample from Section 4.2.2 of Xuejian Li,
+John R. Singler, and Xiaoming He, "Incremental data compression for PDE-constrained optimization
+with a data assimilation application" (`arXiv:2404.09323v3`).
 
 ## Main declarations
 
@@ -40,14 +40,14 @@ optimization with a data assimilation application" (`arXiv:2404.09323`).
 
 ## Source correspondence
 
-Section 4.2.2 (`\label{NGD}`) of `sn-article.tex`:
-* `\label{NSeqnfordv}` (`divFreeFESubspace`), `\label{Korn}` (`nsViscousForm`,
+Section 4.2.2 of `sn-article.tex`:
+* Eq. (36) (`divFreeFESubspace`), eq. (37) (`nsViscousForm`,
   `nsViscousForm_korn_lower_bound`, `nsViscousForm_h1_korn_counterexample`).
-* `\label{NSe5}` (`exists_ns_trilinear_constants`, `ns_trilinear_young_self_bound`).
+* Eq. (46) (`exists_ns_trilinear_constants`, `ns_trilinear_young_self_bound`).
 
 ## Formalization notes
 
-* `\label{Korn}` states `a(v, v) ≥ ν C_K ‖∇v‖_{L²}²` for all `v ∈ H¹(Ω)` rather than
+* Eq. (37) states `a(v, v) ≥ ν C_K ‖∇v‖_{L²}²` for all `v ∈ H¹(Ω)` rather than
   `v ∈ H¹₀(Ω)` (or `V_h ⊂ H¹₀(Ω)`). On `SobolevH1Vec Ω` over `B(0, R) ⊆ ℝ^d` (`d ≥ 2`),
   infinitesimal rigid rotations satisfy `ε(u) = 0` with `‖∇u‖ > 0`
   (`nsViscousForm_h1_korn_counterexample`), while Korn's first inequality holds on `H¹₀(Ω)`
@@ -57,7 +57,7 @@ Section 4.2.2 (`\label{NGD}`) of `sn-article.tex`:
   that skew-symmetry `b(·, v, v) = 0` holds unconditionally on `V_h^{div} ⊂ H¹₀(Ω)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -188,7 +188,7 @@ private lemma ns_self_step2_aux
           ‖sobolevH10VecGradL e‖ ^ (3 / 2 : ℝ) * ‖sobolevH10VecGradL w‖ :=
   sqrt_rpow_four_mul (norm_nonneg _) (ns_self_step2a_aux hb hd1 hd3 e w)
 
-/-- **Layton trilinear convective bounds** (`\label{NSe5}`): on bounded open `Ω ⊆ ℝ^d`
+/-- **Layton trilinear convective bounds** (eq. (46)): on bounded open `Ω ⊆ ℝ^d`
 (`1 ≤ d ≤ 3`), there exist `C₁, C₂ > 0` bounding `temamTrilinearForm` in `H¹₀` and `L²–H¹₀`. -/
 theorem exists_ns_trilinear_constants
     (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d)))) (hd1 : 1 ≤ d) (hd3 : d ≤ 3) :
@@ -255,7 +255,7 @@ private lemma young_four_thirds_scaled {a b g c2 ν : ℝ}
     field_simp [hν.ne']; ring
   rw [hcoef]; ring
 
-/-- **Generalized `(4, 4/3)` Young absorption bound** (`\label{NSe5}`, eq. 3). -/
+/-- **Generalized `(4, 4/3)` Young absorption bound** (eq. (46c)). -/
 theorem ns_trilinear_young_self_bound (hb : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin d))))
     (hd1 : 1 ≤ d) (hd3 : d ≤ 3) {ν : ℝ} (hν : 0 < ν) (e w : SobolevH10Vec Ω) :
     |temamTrilinearForm hb hd1 hd3 e w e| ≤
@@ -267,7 +267,7 @@ theorem ns_trilinear_young_self_bound (hb : IsBounded (Ω : Set (EuclideanSpace 
       (nsTrilinearConst₂_pos hb hd1 hd3))
 
 /-- Viscous symmetric-strain bilinear form `a(u, v) = ν ⟪D(u), D(v)⟫_{L²(Ω)}` on `H¹₀(Ω; ℝ^d)`. -/
-def nsViscousForm (Ω : Opens (EuclideanSpace ℝ (Fin d))) (ν : ℝ) :
+@[expose] def nsViscousForm (Ω : Opens (EuclideanSpace ℝ (Fin d))) (ν : ℝ) :
     SobolevH10Vec Ω →ₗ[ℝ] SobolevH10Vec Ω →ₗ[ℝ] ℝ :=
   ν • (innerₗ _).compl₁₂
     (sobolevSymmStrainL.comp (sobolevH10VecInclL (Ω := Ω))).toLinearMap
@@ -299,14 +299,14 @@ private lemma nsViscousForm_self_eq (ν : ℝ) (v : SobolevH10Vec Ω) :
     nsViscousForm Ω ν v v = ν * ‖sobolevSymmStrainL (sobolevH10VecInclL v)‖ ^ 2 := by
   rw [nsViscousForm_apply, real_inner_self_eq_norm_sq]
 
-/-- **Korn's first inequality for `nsViscousForm`** (`\label{Korn}`): `ν (1/2) ‖∇v‖² ≤ a(v, v)`. -/
+/-- **Korn's first inequality for `nsViscousForm`** (eq. (37)): `ν (1/2) ‖∇v‖² ≤ a(v, v)`. -/
 theorem nsViscousForm_korn_lower_bound {ν : ℝ} (hν : 0 ≤ ν) (v : SobolevH10Vec Ω) :
     ν * (1 / 2 : ℝ) * ‖sobolevH10VecGradL v‖ ^ 2 ≤ nsViscousForm Ω ν v v := by
   have hkorn := @korn_first_inequality_H10 d Ω v
   rw [← ContinuousLinearMap.comp_apply, ← sobolevH10VecGradL_def] at hkorn
   exact (mul_half_sq_le_mul_sq hν hkorn).trans_eq (nsViscousForm_self_eq ν v).symm
 
-/-- **Sharpness counterexample to `\label{Korn}` on all of `H¹(Ω)`**:
+/-- **Sharpness counterexample to eq. (37) on all of `H¹(Ω)`**:
 on any open Euclidean ball `B(0, R) ⊆ ℝ^d` (`2 ≤ d`, `0 < R`) and any viscosity `ν > 0`,
 infinitesimal rigid rotations yield a nonzero `u : SobolevH1Vec Ω` with vanishing symmetric
 strain energy `ν ‖ε(u)‖^2 = 0` yet `0 < ‖∇u‖`, refuting `a(v, v) ≥ ν C_K ‖∇v‖^2` on `H¹(Ω)`

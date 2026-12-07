@@ -28,7 +28,7 @@ import TauCeti.Analysis.Calculus.DifferentialForm.Stokes
 This module develops, in Lean under standard Lean axioms, the planar geometry, polar
 parameterizations, boundary-intersection asymptotics, and outward-flux divergence theorem for the
 cusped lens domain `\Omega(c_2, c_1)` and its origin-punctured counterpart `\Omega_a(c_2, c_1)`
-studied by Gimperlein, Grinfeld, Knops, and Slemrod (`arXiv:2409.07954v1`).
+studied by Gimperlein, Grinfeld, Knops, and Slemrod (`arXiv:2409.07954v2`).
 
 ## Main declarations
 

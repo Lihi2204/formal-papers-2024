@@ -1,5 +1,7 @@
 # Weakly Negative Circles Versus Best Clustering in Signed Graphs (`arXiv:2405.03114`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Weakly Negative Circles Versus Best Clustering in Signed Graphs* by
 Michael G. Gottstein, Leila Parsaei-Majd, and Thomas Zaslavsky.
 
@@ -8,7 +10,7 @@ Michael G. Gottstein, Leila Parsaei-Majd, and Thomas Zaslavsky.
 - **Title**: *Weakly Negative Circles Versus Best Clustering in Signed Graphs*
 - **Authors**: Michael G. Gottstein, Leila Parsaei-Majd, Thomas Zaslavsky
 - **Source**: [https://arxiv.org/abs/2405.03114](https://arxiv.org/abs/2405.03114)
-  (`arXiv:2405.03114`, published 2024-05-05; staged TeX source: `main.tex`;
+  (`arXiv:2405.03114v1`, published 2024-05-05; staged TeX source: `main.tex`;
   no DOI supplied)
 - **Copyright**: Copyright © 2024 Michael G. Gottstein, Leila Parsaei-Majd, Thomas Zaslavsky
   (retained under CC BY 4.0)

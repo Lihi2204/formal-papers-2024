@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antônio H. Ribeiro, Thomas B. Schön, Dave
    Zachariah, Francis Bach, "Efficient Optimization Algorithms for Linear Adversarial Training",
-   arXiv:2410.12677 (v1), https://arxiv.org/abs/2410.12677. Original paper copyright (c) 2025
+   arXiv:2410.12677 (v2), https://arxiv.org/abs/2410.12677. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.Algebra.Order.Chebyshev
 # Adversarial Reformulation and Regression Guarantees
 
 Formalization of Appendix A of *Efficient Optimization Algorithms for Linear Adversarial Training*
-(`arXiv:2410.12677v1`), establishing the closed-form reformulation of the inner maximization for
+(`arXiv:2410.12677v2`), establishing the closed-form reformulation of the inner maximization for
 convex losses, specializations to regression and binary classification, the zero-solution
 threshold, and the slow-rate $\ell_\infty$ prediction error bound.
 
@@ -40,7 +40,7 @@ threshold, and the slow-rate $\ell_\infty$ prediction error bound.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2410.12677v1`), Appendix A
+Corresponds to `main.tex` (`arXiv:2410.12677v2`), Appendix A
 (`main.tex:941-1011`). Because any finite real-valued convex function on `univ : Set ℝ` is
 continuous (`ConvexOn.continuousOn_isOpen`) and hence lower-semicontinuous, no extra redundant
 lower-semicontinuity hypothesis is required in `advSampleLoss_eq_max_endpoints`.

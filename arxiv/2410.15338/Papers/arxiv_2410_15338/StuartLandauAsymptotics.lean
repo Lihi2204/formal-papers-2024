@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timoteo Carletti, Lorenzo Giambagli,
    Riccardo Muolo, Ginestra Bianconi, "Global Topological Dirac Synchronization",
-   arXiv:2410.15338 (v1), https://arxiv.org/abs/2410.15338, DOI:
+   arXiv:2410.15338 (v2), https://arxiv.org/abs/2410.15338, DOI:
    https://doi.org/10.1088/2632-072X/add0fe. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Topology.MetricSpace.Basic
 
 Formalizes the small-`b` perturbation theory and `O(|b| ^ 3)` eigenvalue localization for the
 `4 × 4` Stuart–Landau Dirac mode Jacobian `slModeMatrix` from *Global Topological Dirac
-Synchronization* (`arXiv:2410.15338v1`) under standard Lean axioms:
+Synchronization* (`arXiv:2410.15338v2`) under standard Lean axioms:
 
 1. **Unperturbed `b = 0` spectrum**: `slRoot_charpoly_zero`, `slRoot_roots_charpoly_zero`,
    `slRoot_aeval_charpoly_zero_iff`, `slRoot_rootMultiplicity_zero_at_zero`,
@@ -41,7 +41,7 @@ Synchronization* (`arXiv:2410.15338v1`) under standard Lean axioms:
 
 ## Source correspondence
 
-- `Global_Dirac_resubmission_final.tex` (`arXiv:2410.15338v1`):
+- `Global_Dirac_resubmission_final.tex` (`arXiv:2410.15338v2`):
   Sec. 7.2 (`\label{eq:rootapprox}`, L618–640) and App. D (`\label{sec:perturbcalc}`, L908–970).
 -/
 

@@ -41,7 +41,7 @@ bump perturbations `g(x) = x + L * r^(β + 1) * K((x - z) / r)` (`arXiv:2407.149
 
 ## Source correspondence
 
-* `\label{lmm:chain:remainder}` (`sec_app_stubble.tex`, lines 144–168) —
+* Lemma C.2 (`sec_app_stubble.tex`, lines 144–168) —
   `chain_remainder_mem_holderClassScalar`.
 
 ## Formalization Notes

@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Berg, "A complete Bernstein
    function related to the fractal dimension of Pascal's pyramid modulo a prime",
-   arXiv:2402.08378v2, https://arxiv.org/abs/2402.08378v2. Original paper copyright (c) 2024 the
+   arXiv:2402.08378v3, https://arxiv.org/abs/2402.08378v3. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ anti-monotonicity, strict convexity, pole limit at $-1/r$), `eq:2cor2`, and Rema
 
 ## Source correspondence
 
-Corresponds to `berg133arxiv2.tex` (`arXiv:2402.08378v2`):
+Corresponds to `berg133arxiv2.tex` (`arXiv:2402.08378v3`):
 * Section 1: `\label{thm:main0}`,
   `\label{thm:Rem2}`.
 * Section 3: proof of `\label{thm:main2}` and Corollary `\label{eq:2cor2}`.

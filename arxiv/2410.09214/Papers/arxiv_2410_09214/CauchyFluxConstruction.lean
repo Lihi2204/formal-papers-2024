@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Construction of the Representing Divergence-Measure Field from a Cauchy Flux
 
-This module formalizes Section 8.1, Theorem 8.1 (`\label{thm:flux_construct}`, lines 3533–3563)
+This module formalizes Section 8.1, Theorem 8.1 (lines 3533–3563)
 of Gui-Qiang G. Chen, Christopher Irving, and Monica Torres, *Extended Divergence-Measure Fields,
 the Gauss-Green Formula and Cauchy Fluxes* (`arXiv:2410.09214v1`), under standard Lean axioms.
 
@@ -29,8 +29,7 @@ the Gauss-Green Formula and Cauchy Fluxes* (`arXiv:2410.09214v1`), under standar
   `variation_vectorMeasureOfCoords_le_sum`, `integral_innerSL_eq_sum_coordSignedMeasure`.
 - **Signed-measure Jordan Fubini helpers**:
   `integral_mulRR_eq_sub_jordan`, `integral_integral_mulRR_swap`, `integral_sub_left_volume`.
-- **Theorem 8.1 (`\label{thm:flux_construct}`, `\label{eq:flux_general_integral}`,
-  `\label{eq:Fj_eta_bound}`, lines 3533–3563)**:
+- **Theorem 8.1 (lines 3533–3563)**:
   `hyperplaneFluxSliceMeasure`, `constructedFluxCoordMeasure`, `constructedFluxField`,
   `constructedFluxCoordMeasure_apply`, `constructedFluxField_ofLp_apply`,
   `abs_constructedFluxCoordMeasure_apply_le`, `variation_constructedFluxCoordMeasure_le`,
@@ -383,8 +382,8 @@ private noncomputable def constructedFluxCoordMeasureAux {Ω : Set (Euc (Fin n))
   rw [hdiff, norm_neg, Real.norm_eq_abs]
   exact hbound (hR_m M)
 
-/-- **$j$-th coordinate signed measure $F_j$ of the constructed field** (Theorem 8.1,
-`\label{thm:flux_construct}`, `\label{eq:flux_general_integral}`), totalized to `0` outside
+/-- **$j$-th coordinate signed measure $F_j$ of the constructed field** (Theorem 8.1
+), totalized to `0` outside
 `IsCauchyFlux`. -/
 noncomputable def constructedFluxCoordMeasure (Ω : Set (Euc (Fin n))) (σ : SignM n)
     (μ : Measure (Euc (Fin n))) (ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ)
@@ -401,7 +400,7 @@ theorem constructedFluxCoordMeasure_of_not_isCauchyFlux {Ω : Set (Euc (Fin n))}
   exact dite_eq_right hℱ
 
 /-- **Vector measure $\mathbf{F} = (F_1, \dots, F_n)$ constructed from a Cauchy flux**
-(Theorem 8.1, `\label{thm:flux_construct}`). -/
+(Theorem 8.1). -/
 noncomputable def constructedFluxField (Ω : Set (Euc (Fin n))) (σ : SignM n)
     (μ : Measure (Euc (Fin n))) (ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ) : VecM n :=
   vectorMeasureOfCoords (constructedFluxCoordMeasure Ω σ μ ℱ)
@@ -429,7 +428,7 @@ theorem constructedFluxCoordMeasure_apply_eq_integral_map {Ω S : Set (Euc (Fin 
   change (if MeasurableSet S then ∫ t : ℝ, hyperplaneFluxMap Ω σ μ ℱ j S t ∂volume else 0) = _
   rw [ite_eq_left hS]
 
-/-- **Equation (8.2) (`\label{eq:flux_general_integral}`)**: evaluation of $F_j(S)$ by integrating
+/-- **Equation (8.2) **: evaluation of $F_j(S)$ by integrating
 hyperplane slice fluxes over $t \in \mathbb{R}$. -/
 theorem constructedFluxCoordMeasure_apply {Ω S : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
@@ -440,7 +439,7 @@ theorem constructedFluxCoordMeasure_apply {Ω S : Set (Euc (Fin n))} {σ : SignM
   rw [constructedFluxCoordMeasure_apply_eq_integral_map hℱ j hS]
   exact integral_congr_ae (hyperplaneFluxMap_ae_eq hℱ j)
 
-/-- Coordinate evaluation formula `\eqref{eq:flux_general_integral}` for `constructedFluxField`. -/
+/-- Coordinate evaluation formula Eq. (8.2) for `constructedFluxField`. -/
 theorem constructedFluxField_ofLp_apply {Ω S : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
     (hℱ : IsCauchyFlux Ω σ μ ℱ) (j : Fin n) (hS : MeasurableSet S) :
@@ -450,7 +449,7 @@ theorem constructedFluxField_ofLp_apply {Ω S : Set (Euc (Fin n))} {σ : SignM n
   rw [constructedFluxField_def, vectorMeasureOfCoords_ofLp_apply,
     constructedFluxCoordMeasure_apply hℱ j hS]
 
-/-- **Equation (8.3) (`\label{eq:Fj_eta_bound}`)**: $|F_j(S)| \le \mu(S)$ for all Borel $S$. -/
+/-- **Equation (8.3) **: $|F_j(S)| \le \mu(S)$ for all Borel $S$. -/
 theorem abs_constructedFluxCoordMeasure_apply_le {Ω S : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
     (hℱ : IsCauchyFlux Ω σ μ ℱ) (j : Fin n) (hS : MeasurableSet S) :
@@ -458,7 +457,7 @@ theorem abs_constructedFluxCoordMeasure_apply_le {Ω S : Set (Euc (Fin n))} {σ 
   rw [constructedFluxCoordMeasure_apply_eq_integral_map hℱ j hS]
   exact abs_integral_le_integral_abs.trans (integral_abs_hyperplaneFluxMap_le hℱ j hS)
 
-/-- **Total-variation bound $|F_j| \le \mu$** (Theorem 8.1, `\label{thm:flux_construct}`). -/
+/-- **Total-variation bound $|F_j| \le \mu$** (Theorem 8.1). -/
 theorem variation_constructedFluxCoordMeasure_le {Ω : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
     (hℱ : IsCauchyFlux Ω σ μ ℱ) (j : Fin n) :
@@ -493,9 +492,9 @@ theorem variation_constructedFluxField_le {Ω : Set (Euc (Fin n))} {σ : SignM n
       ≤ ∑ _ : Fin n, μ := Finset.sum_le_sum fun j _ ↦ variation_constructedFluxCoordMeasure_le hℱ j
     _ = n • μ := by simp
 
-/-- **Theorem 8.1 (`\label{thm:flux_construct}`)**: existence of $\mathbf{F} \in
+/-- **Theorem 8.1 **: existence of $\mathbf{F} \in
 \mathcal{M}(\Omega, \mathbb{R}^n)$ with $|F_j| \le \mu$ and integral formula
-`\eqref{eq:flux_general_integral}`. -/
+Eq. (8.2). -/
 theorem exists_representing_vectorMeasure_of_isCauchyFlux {Ω : Set (Euc (Fin n))} {σ : SignM n}
     {μ : Measure (Euc (Fin n))} {ℱ : Set (Euc (Fin n)) → Set (Euc (Fin n)) → ℝ}
     (hℱ : IsCauchyFlux Ω σ μ ℱ) :

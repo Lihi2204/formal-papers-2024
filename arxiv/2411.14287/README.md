@@ -1,5 +1,7 @@
 # Constructing Strictly Sign Regular Matrices of All Sizes and Sign Patterns
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Projesh Nath Choudhury and Shivangi Yadav**, *"Constructing strictly sign regular matrices of all sizes and sign patterns"* (`arXiv:2411.14287v2`).
 
 ## Formalization Notes

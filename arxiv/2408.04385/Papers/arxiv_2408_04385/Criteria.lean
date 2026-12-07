@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Dima, Simon Fischer, Jobst Heitzig,
    Joss Oliver, "Non-maximizing policies that fulfill multi-criterion aspirations in
-   expectation", arXiv:2408.04385 (v1), https://arxiv.org/abs/2408.04385, DOI:
+   expectation", arXiv:2408.04385 (v2), https://arxiv.org/abs/2408.04385, DOI:
    https://doi.org/10.1007/978-3-031-73903-3_8. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ Myopic and farsighted performance criteria (Hausdorff distance between aspiratio
 raw moment $M^\pi$, and total variance $\mathrm{Var}$), softmin action selection, disordering
 potential via trajectory Shannon entropy and softmax optimality, and expected Kullback–Leibler
 divergence from a default Markovian policy, formalizing Section 6 of Dima, Fischer, Heitzig, and
-Oliver (`arXiv:2408.04385v1`) under standard Lean axioms.
+Oliver (`arXiv:2408.04385v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ Oliver (`arXiv:2408.04385v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-`MAIN.tex` (`arXiv:2408.04385v1`, Section 6, lines 835–899):
+`MAIN.tex` (`arXiv:2408.04385v2`, Section 6, lines 835–899):
 - Hausdorff distance (line 849): `aspirationHausdorffDist`, `aspirationHausdorffDist_eq_zero_iff`.
 - Second moment & variance (lines 851–857, Equations 12–13): `stateSecondMoment`,
   `actionSecondMoment`, `actionTotalVariance`, `actionSecondMoment_eq_bellman`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ken Yamamoto, Takashi Bando, Hirokazu
    Yanagawa, Yoshihiro Yamazaki, "Deformation of power law in the double Pareto distribution
-   using uniformly distributed observation time", arXiv:2403.12091 (v1),
+   using uniformly distributed observation time", arXiv:2403.12091 (v2),
    https://arxiv.org/abs/2403.12091, DOI: https://doi.org/10.1088/1742-5468/ad3a5c. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Unimodality of Uniform-Time Geometric Brownian Motion (`arXiv:2403.12091` v1, Appendix A)
 
-Formalization of Appendix A of Yamamoto, Bando, Yanagawa, and Yamazaki (`arXiv:2403.12091v1`),
+Formalization of Appendix A of Yamamoto, Bando, Yanagawa, and Yamazaki (`arXiv:2403.12091v2`),
 proving strict convexity of $Q(w) = \ln(e^{w^2}\mathrm{erfc}(w))$, deriving the critical-point
 equations for $f_{\mathrm{uni}}(x)$ away from $S_0$, and establishing that $f_{\mathrm{uni}}(x)$
 is strictly unimodal on $(0, \infty)$ with a unique mode $x_{\mathrm{mode}} \in (0, S_0]$
@@ -46,7 +46,7 @@ located at $x_{\mathrm{mode}} = S_0$ if and only if $f_{\mathrm{uni}}'(S_0^-) \g
 
 ## Source correspondence
 
-`manuscript.tex` (`arXiv:2403.12091v1`, Appendix A, lines 588–719).
+`manuscript.tex` (`arXiv:2403.12091v2`, Appendix A, lines 588–719).
 
 ## Formalization Notes
 

@@ -1,18 +1,20 @@
-# Planar Bilipschitz Extension from Separated Nets (`arXiv:2410.22294v2`)
+# Planar Bilipschitz Extension from Separated Nets (`arXiv:2410.22294v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Planar bilipschitz extension from separated nets*
 - **Author(s)**: Michael Dymond, Vojtěch Kaluža
 - **Copyright**: Copyright © 2026 Michael Dymond, Vojtěch Kaluža (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.22294 (`arXiv:2410.22294v2`); DOI: https://doi.org/10.1112/jlms.70540; Journal of the London Mathematical Society
+- **Source**: https://arxiv.org/abs/2410.22294 (`arXiv:2410.22294v3`); DOI: https://doi.org/10.1112/jlms.70540; Journal of the London Mathematical Society
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Verification Scope
 
-This directory contains a `sorry`-free Lean 4 formalization of every compiled definition, lemma, proposition, claim, theorem, and corollary in `2d_p.tex` (`arXiv:2410.22294v2`). The intermediate modules (`StripEquivalence.lean`, `InitialShore.lean`, `SeparationSquareWave.lean`, `SeparationDetour.lean`, and `CurveSeparation.lean`) and the gluing, trapezium, bisector, bridge, and ladder results hold under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) alone, while the main extension theorems (`exists_unitSquare_boundary_extension`, `exists_line_straightening`, `exists_strips_extension_of_one_horizontal_line`, `exists_one_horizontal_line_extension`, `exists_strips_extension`, `exists_deformed_square_extension`, `exists_strip_extension`, and the main results in `MainResults.lean`) additionally depend on Kovalev's two published planar bi-Lipschitz extension `megatheorem`s in `PaperLib` (`PaperLib.EuclideanSpace.exists_kovalev_circle_extension` from Kovalev 2019 and `PaperLib.EuclideanSpace.exists_kovalev_line_extension` from Kovalev 2012). All declarations live inside `namespace Papers.arxiv_2410_22294` and are built on shared canonical metric and Euclidean carriers (`EuclideanSpace ℝ (Fin 2)`, `Metric.SymmBiLipschitzWith`, `Metric.SymmBiLipschitzOnWith`, `Metric.IsSeparatedNet`, `EuclideanSpace.intLattice2`).
+This directory contains a `sorry`-free Lean 4 formalization of every compiled definition, lemma, proposition, claim, theorem, and corollary in `2d_p.tex` (`arXiv:2410.22294v3`). The intermediate modules (`StripEquivalence.lean`, `InitialShore.lean`, `SeparationSquareWave.lean`, `SeparationDetour.lean`, and `CurveSeparation.lean`) and the gluing, trapezium, bisector, bridge, and ladder results hold under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) alone, while the main extension theorems (`exists_unitSquare_boundary_extension`, `exists_line_straightening`, `exists_strips_extension_of_one_horizontal_line`, `exists_one_horizontal_line_extension`, `exists_strips_extension`, `exists_deformed_square_extension`, `exists_strip_extension`, and the main results in `MainResults.lean`) additionally depend on Kovalev's two published planar bi-Lipschitz extension `megatheorem`s in `PaperLib` (`PaperLib.EuclideanSpace.exists_kovalev_circle_extension` from Kovalev 2019 and `PaperLib.EuclideanSpace.exists_kovalev_line_extension` from Kovalev 2012). All declarations live inside `namespace Papers.arxiv_2410_22294` and are built on shared canonical metric and Euclidean carriers (`EuclideanSpace ℝ (Fin 2)`, `Metric.SymmBiLipschitzWith`, `Metric.SymmBiLipschitzOnWith`, `Metric.IsSeparatedNet`, `EuclideanSpace.intLattice2`).
 
 ## Module Map
 
@@ -39,7 +41,7 @@ Reusable, paper-independent planar bi-Lipschitz and separated-set theory lives i
 
 ## Formalization Notes
 
-Source: Michael Dymond, Vojtěch Kaluža, *Planar bilipschitz extension from separated nets*, `arXiv:2410.22294v2` (`2d_p.tex`, DOI `10.1112/jlms.70540`).
+Source: Michael Dymond, Vojtěch Kaluža, *Planar bilipschitz extension from separated nets*, `arXiv:2410.22294v3` (`2d_p.tex`, DOI `10.1112/jlms.70540`).
 
 ### 1. Missing lower bound $C \ge 1$ in Lemma 2.6 (`lem:gluing_lip`)
 

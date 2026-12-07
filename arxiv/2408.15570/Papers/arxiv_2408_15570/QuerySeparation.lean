@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Suruga, "Direct sum theorems beyond
-   query complexity", arXiv:2408.15570, https://arxiv.org/abs/2408.15570, DOI:
+   query complexity", arXiv:2408.15570v1, https://arxiv.org/abs/2408.15570, DOI:
    https://doi.org/10.1109/ISIT63088.2025.11195428. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ import Mathlib.Data.Fintype.Powerset
 
 This module formalizes Section 1 Corollary 1 (`Cor_separation_FKNN`, `Introduction.tex:171–177`)
 and the negative resolution of Blais and Brody's open question (`Introduction.tex:205`) of Daiki
-Suruga, *Direct sum theorems beyond query complexity* (`arXiv:2408.15570`), both for total Boolean
+Suruga, *Direct sum theorems beyond query complexity* (`arXiv:2408.15570v1`), both for total Boolean
 functions via the upstream `Cslib.QueryComplexity.andOrTree` (`O(Det(f)^{0.7537})` vs `Det(f)`) and
 for promise Boolean functions (`Preliminaries.tex:131, 134`) achieving the exact quadratic
 `Θ(√Det(f))` vs `Det(f)` separation.

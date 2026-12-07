@@ -1,24 +1,26 @@
 # Formalization of *Canonical theorems in geometric Ramsey theory* (`arXiv:2404.11454`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Canonical theorems in geometric Ramsey theory*
 - **Author(s)**: Panna Gehér, Arsenii Sagdeev, Géza Tóth
 - **Copyright**: Copyright © 2025 Panna Gehér, Arsenii Sagdeev, Géza Tóth (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.11454 (`arXiv:2404.11454v3`, updated 2026-02-03); DOI: https://doi.org/10.5070/C65465673; *Combinatorial Theory*, Vol. 5, No. 4, #7 (2025)
+- **Source**: https://arxiv.org/abs/2404.11454 (`arXiv:2404.11454v2`, updated 2026-02-03); DOI: https://doi.org/10.5070/C65465673; *Combinatorial Theory*, Vol. 5, No. 4, #7 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, intermediate claims, lemmas, propositions, theorems, and corollaries compiled in `geher_sagdeev_toth_canonical_theorems_in_geometric_ramsey_theory.tex` (`arXiv:2404.11454v3`) are formalized unconditionally **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero megatheorems, and zero conditional conjecture hypotheses.
+All mathematical definitions, intermediate claims, lemmas, propositions, theorems, and corollaries compiled in `geher_sagdeev_toth_canonical_theorems_in_geometric_ramsey_theory.tex` (`arXiv:2404.11454v2`) are formalized unconditionally **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero megatheorems, and zero conditional conjecture hypotheses.
 
 Every declaration for this paper resides in `namespace Papers.arxiv_2404_11454` and is built on shared paper-independent definitions and theorems in `Mathlib` and `PaperLib/`. Open problems, historical commentary, and unproved quantitative remarks posed in Section 4 — such as the unproved upper bounds $\exp_2^{2m-1}(O(m))$, $\exp_2^4(O(m))$, $n(2) \le 1001$, and $O(b/a)$ for max-norm rectangles — are outside the theorem scope.
 
 ## Formalization Notes
 
-None. All compiled mathematical definitions, intermediate claims, lemmas, propositions, theorems, and corollaries in Panna Gehér, Arsenii Sagdeev, and Géza Tóth, *Canonical theorems in geometric Ramsey theory* (`arXiv:2404.11454v3`, DOI `10.5070/C65465673`) hold as stated and are formalized without modification to the mathematical claims.
+None. All compiled mathematical definitions, intermediate claims, lemmas, propositions, theorems, and corollaries in Panna Gehér, Arsenii Sagdeev, and Géza Tóth, *Canonical theorems in geometric Ramsey theory* (`arXiv:2404.11454v2`, DOI `10.5070/C65465673`) hold as stated and are formalized without modification to the mathematical claims.
 
 ## Module Map
 

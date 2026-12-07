@@ -25,7 +25,7 @@ This module develops classical clique counts, pointwise `L¹`/`L²` error bounds
 `chromaticNum Gᶜ`, `4`-clique first and second moment bounds in `G(Fin n, q)`, `whp` and
 superpolynomial decay helpers, the smooth probability condition (`IsSmoothProb`, Definition 1.2),
 the power-law non-vacuity witness (`witnessProb = powerLawProb (4 / 5)`), and the open conjectures
-of Section 8 of `arXiv:2405.13914v1`:
+of Section 8 of `arXiv:2405.13914v2`:
 
 1. **Classical clique counts and pointwise chromatic error bounds**:
    decidability-free `r`-clique count `cliqueNum r G` and deterministic error bounds
@@ -829,7 +829,7 @@ theorem witnessProb_isLittleO_rpow_neg_two_thirds :
 /-! ### 4. Open conjectures (Section 8) -/
 
 /-- Open conjecture on `K_{r-1}`-matchings in the remainder graph
-(Zhifei Yan, `arXiv:2405.13914v1`): for `n^{-2/(r-1)} (log n)^{1/\binom{r-1}{2}} ≪ q ≪ n^{-2/r}`,
+(Zhifei Yan, `arXiv:2405.13914v2`): for `n^{-2/(r-1)} (log n)^{1/\binom{r-1}{2}} ≪ q ≪ n^{-2/r}`,
 with high probability `G - S_r(G)` contains a `K_{r-1}`-matching covering all but `o(√μ_r)`
 vertices of `V(G) \ S_r(G)`. -/
 def CliqueMatchingRemainderConjecture (r : ℕ) : Prop :=
@@ -861,7 +861,7 @@ theorem cliqueMatchingRemainderConjecture_def (r : ℕ) :
             atTop (𝓝 1) := Iff.rfl
 
 /-- Quantified `K_{r-1}`-matching remainder conjecture for all `r ≥ 4`
-(Zhifei Yan, `arXiv:2405.13914v1`). -/
+(Zhifei Yan, `arXiv:2405.13914v2`). -/
 def ForallCliqueMatchingRemainderConjecture : Prop :=
   ∀ r : ℕ, 4 ≤ r → CliqueMatchingRemainderConjecture r
 
@@ -871,7 +871,7 @@ theorem forallCliqueMatchingRemainderConjecture_def :
       ∀ r : ℕ, 4 ≤ r → CliqueMatchingRemainderConjecture r := Iff.rfl
 
 /-- Open conjecture on chromatic fluctuations in the logarithmic regime
-(Zhifei Yan, `arXiv:2405.13914v1`): when `n⁻¹ ≪ q = 1 - p ≪ n⁻¹ log n`, the typical deviation of
+(Zhifei Yan, `arXiv:2405.13914v2`): when `n⁻¹ ≪ q = 1 - p ≪ n⁻¹ log n`, the typical deviation of
 `χ(G(n, p))` from `𝔼[χ(G(n, p))]` is `Θ(√n · exp(-n q / 2))` (both upper tightness and lower
 anti-concentration at that scale). -/
 def LogRegimeChromaticFluctuationConjecture : Prop :=

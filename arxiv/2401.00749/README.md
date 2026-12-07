@@ -1,13 +1,15 @@
-# Properties of the Generalized Inverse Gaussian with Applications to Monte Carlo Simulation and Distribution Function Evaluation (`arXiv:2401.00749v1`)
+# Properties of the Generalized Inverse Gaussian with Applications to Monte Carlo Simulation and Distribution Function Evaluation (`arXiv:2401.00749v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Víctor Peña and Michael Jauch's paper on continuous inverse Gaussian scale-location mixtures, data-augmented Gibbs sampling, half-integer order recursions, and exact distribution function evaluation for the generalized inverse Gaussian ($\mathrm{GIG}$) distribution.
 
 - **Status & Axioms**: Verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only, with zero custom axioms and zero `sorry`s.
-- **Scope**: Formalizes all mathematical definitions, propositions (`prop:mixt1`, `prop:cond`, `prop:geo`, `prop:mixt2`, `prop:CDF`), algorithms (`alg:gibbs`, `alg:rgig.half`, `alg:CDF`), and appendix derivations (Appendices A.1–A.2 and B.1–B.3, corresponding to Sections 1–4 in the authors' appendix roadmap) in `arXiv:2401.00749v1`, together with compiling counterexamples for five source discrepancies in `## Formalization Notes`. Numerical simulation experiments and runtime comparison tables/figures (Section 3 and Appendix B.4, Section 5 in the authors' appendix roadmap) are empirical benchmarks and are not formalized.
+- **Scope**: Formalizes all mathematical definitions, propositions (`prop:mixt1`, `prop:cond`, `prop:geo`, `prop:mixt2`, `prop:CDF`), algorithms (`alg:gibbs`, `alg:rgig.half`, `alg:CDF`), and appendix derivations (Appendices A.1–A.2 and B.1–B.3, corresponding to Sections 1–4 in the authors' appendix roadmap) in `arXiv:2401.00749v3`, together with compiling counterexamples for five source discrepancies in `## Formalization Notes`. Numerical simulation experiments and runtime comparison tables/figures (Section 3 and Appendix B.4, Section 5 in the authors' appendix roadmap) are empirical benchmarks and are not formalized.
 
 ## Formalization Notes
 
-This document records mathematical discrepancies identified in the compiled LaTeX source (`output.tex`, `arXiv:2401.00749v1`) of Víctor Peña and Michael Jauch, *Properties of the generalized inverse Gaussian with applications to Monte Carlo simulation and distribution function evaluation*, together with the adjusted formulations used in the formalization and compiling counterexamples in `Papers/arxiv_2401_00749/ErrataWitnesses.lean`.
+This document records mathematical discrepancies identified in the compiled LaTeX source (`output.tex`, `arXiv:2401.00749v3`) of Víctor Peña and Michael Jauch, *Properties of the generalized inverse Gaussian with applications to Monte Carlo simulation and distribution function evaluation*, together with the adjusted formulations used in the formalization and compiling counterexamples in `Papers/arxiv_2401_00749/ErrataWitnesses.lean`.
 
 ### 1. Foster–Lyapunov Drift Proof in Proposition 3 (`prop:geo`, Appendix A.1, lines 415–508)
 
@@ -57,7 +59,7 @@ In Appendix B.3, the joint density proportional to $\exp(-b y / 2) \, x^{p - 1} 
 - **Title**: *Properties of the generalized inverse Gaussian with applications to Monte Carlo simulation and distribution function evaluation*
 - **Author(s)**: Victor Peña, Michael Jauch
 - **Copyright**: Copyright © 2024 Victor Peña, Michael Jauch (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.00749 (`arXiv:2401.00749v1`); arXiv stat.CO (2024)
+- **Source**: https://arxiv.org/abs/2401.00749 (`arXiv:2401.00749v3`); arXiv stat.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -78,7 +80,7 @@ In Appendix B.3, the joint density proportional to $\exp(-b y / 2) \, x^{p - 1} 
 
 ## Paper-to-Lean Correspondence
 
-| Source Location (`arXiv:2401.00749v1`) | Lean Declaration(s) |
+| Source Location (`arXiv:2401.00749v3`) | Lean Declaration(s) |
 |:--- |:--- |
 | Section 1 & 1.1: $\mathrm{GIG}$ density, Gamma / InvGamma limits, $p = \pm 1/2$, reciprocity | `gigPDFReal_eq_rpow_div`, `gigKernel_zero_right_eq_mul_gammaPDFReal`, `gigKernel_zero_left_eq_mul_inverseGammaPDFReal`, `gigMeasure_neg_one_half`, `gigMeasure_one_half`, `hasLaw_inv_gigMeasure` |
 | Section 2, Proposition 1 (`prop:mixt1`) | `gigPDFReal_eq_integral_invGauss_neg`, `isProbabilityMeasure_mixtNegMeasure`, `gibbsNegXCondY_comp_mixtNegIoi`, `gigPDFReal_eq_integral_invGauss_pos`, `isProbabilityMeasure_mixtPosMeasure`, `gibbsPosXCondY_comp_mixtPosIoi` |

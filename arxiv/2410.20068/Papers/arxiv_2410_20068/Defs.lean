@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juntong Chen, Johannes Schmidt-Hieber,
    Claire Donnat, Olga Klopp, "Understanding the Effect of GCN Convolutions in Regression
-   Tasks", arXiv:2410.20068 (v1), https://arxiv.org/abs/2410.20068v1. Original paper copyright (c)
+   Tasks", arXiv:2410.20068 (v2), https://arxiv.org/abs/2410.20068v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ and Frobenius matrix norm bridges, deep ReLU and linear GCN architectures, least
 estimator $\mathbf{\hat{f}}_L = \widehat{W} P^L \mathbf{Y}$, graph regularization objectives,
 signal roughness functionals, the fixed-design regression noise model, smoothness assumptions, and
 local graph topology predicates from Sections 1--6 of Chen, Schmidt-Hieber, Donnat, and Klopp
-(`arXiv:2410.20068v1`).
+(`arXiv:2410.20068v2`).
 
 ## Main declarations
 

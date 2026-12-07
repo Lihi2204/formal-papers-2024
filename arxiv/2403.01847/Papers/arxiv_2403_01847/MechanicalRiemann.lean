@@ -45,7 +45,7 @@ Mossier–Jöns–Chiocchetti–Beck–Munz
 ## Source correspondence
 
 Corresponds to `gpr_paper_23.tex` (`arXiv:2403.01847v1`),
-Section 3.4 (`\label{subsec:TwoPhaseRP}`, lines 671–708).
+Section 3.4 (lines 671–708).
 
 ## Formalization Notes
 
@@ -54,7 +54,7 @@ None for the mechanical jump subsystem (lines 671–708); thermodynamic jump dis
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_01847
 
@@ -65,6 +65,7 @@ open NumericalAnalysis.FiniteVolume
 section DavisWaveSpeeds
 
 /-- Davis left outer wave-speed estimate $s_l = u_l - c_{s,l}$. -/
+@[expose]
 def davisWaveSpeedLeft (uL csL : ℝ) : ℝ :=
   uL - csL
 
@@ -73,6 +74,7 @@ theorem davisWaveSpeedLeft_def (uL csL : ℝ) :
     davisWaveSpeedLeft uL csL = uL - csL := rfl
 
 /-- Davis right outer wave-speed estimate $s_v = u_v + c_{s,v}$. -/
+@[expose]
 def davisWaveSpeedRight (uV csV : ℝ) : ℝ :=
   uV + csV
 
@@ -81,6 +83,7 @@ theorem davisWaveSpeedRight_def (uV csV : ℝ) :
     davisWaveSpeedRight uV csV = uV + csV := rfl
 
 /-- Left outer wave mass flux $\dot{m}_l = \rho_l (u_l - s_l)$. -/
+@[expose]
 def outerMassFluxLeft (ρL uL sL : ℝ) : ℝ :=
   ρL * (uL - sL)
 
@@ -89,6 +92,7 @@ theorem outerMassFluxLeft_def (ρL uL sL : ℝ) :
     outerMassFluxLeft ρL uL sL = ρL * (uL - sL) := rfl
 
 /-- Right outer wave mass flux $\dot{m}_v = \rho_v (u_v - s_v)$. -/
+@[expose]
 def outerMassFluxRight (ρV uV sV : ℝ) : ℝ :=
   ρV * (uV - sV)
 
@@ -153,6 +157,7 @@ section MechanicalSystem
 mass and momentum Rankine–Hugoniot balances across the left outer wave $s_l$, the right outer wave
 $s_v$, and the phase interface $s^{\#}$ with surface-tension pressure jump $\Delta p_\sigma$ and
 interfacial mass flux $\dot{m}^*$. -/
+@[expose]
 def SatisfiesMechanicalJump
     (ρL uL pL sL ρV uV pV sV mDotStar ΔpSigma
       ρStarL ρStarV uStarL uStarV pStarL pStarV sSharp : ℝ) : Prop :=
@@ -185,6 +190,7 @@ theorem satisfiesMechanicalJump_def
 /-- Closed-form phase-interface velocity $s^{\#}$ solving the HLLP mechanical jump system:
 $$s^{\#} = \frac{p_l - p_v + \dot{m}_l u_l - \dot{m}_v u_v + \Delta p_\sigma
   + \dot{m}^*(s_l - s_v)}{\dot{m}_l - \dot{m}_v}.$$ -/
+@[expose]
 noncomputable def hllpInterfaceSpeed
     (ρL uL pL sL ρV uV pV sV mDotStar ΔpSigma : ℝ) : ℝ :=
   let mL := outerMassFluxLeft ρL uL sL
@@ -199,6 +205,7 @@ theorem hllpInterfaceSpeed_def (ρL uL pL sL ρV uV pV sV mDotStar ΔpSigma : �
         (outerMassFluxLeft ρL uL sL - outerMassFluxRight ρV uV sV) := rfl
 
 /-- Closed-form left star density $\rho^*_l = (\dot{m}_l - \dot{m}^*) / (s^{\#} - s_l)$. -/
+@[expose]
 noncomputable def hllpStarDensityLeft (ρL uL sL sSharp mDotStar : ℝ) : ℝ :=
   (outerMassFluxLeft ρL uL sL - mDotStar) / (sSharp - sL)
 
@@ -208,6 +215,7 @@ theorem hllpStarDensityLeft_def (ρL uL sL sSharp mDotStar : ℝ) :
       (outerMassFluxLeft ρL uL sL - mDotStar) / (sSharp - sL) := rfl
 
 /-- Closed-form right star density $\rho^*_v = (\dot{m}_v - \dot{m}^*) / (s^{\#} - s_v)$. -/
+@[expose]
 noncomputable def hllpStarDensityRight (ρV uV sV sSharp mDotStar : ℝ) : ℝ :=
   (outerMassFluxRight ρV uV sV - mDotStar) / (sSharp - sV)
 
@@ -218,6 +226,7 @@ theorem hllpStarDensityRight_def (ρV uV sV sSharp mDotStar : ℝ) :
 
 /-- Closed-form left star velocity
 $u^*_l = (\dot{m}_l s^{\#} - \dot{m}^* s_l) / (\dot{m}_l - \dot{m}^*)$. -/
+@[expose]
 noncomputable def hllpStarVelocityLeft (ρL uL sL sSharp mDotStar : ℝ) : ℝ :=
   let mL := outerMassFluxLeft ρL uL sL
   (mL * sSharp - mDotStar * sL) / (mL - mDotStar)
@@ -230,6 +239,7 @@ theorem hllpStarVelocityLeft_def (ρL uL sL sSharp mDotStar : ℝ) :
 
 /-- Closed-form right star velocity
 $u^*_v = (\dot{m}_v s^{\#} - \dot{m}^* s_v) / (\dot{m}_v - \dot{m}^*)$. -/
+@[expose]
 noncomputable def hllpStarVelocityRight (ρV uV sV sSharp mDotStar : ℝ) : ℝ :=
   let mV := outerMassFluxRight ρV uV sV
   (mV * sSharp - mDotStar * sV) / (mV - mDotStar)
@@ -242,6 +252,7 @@ theorem hllpStarVelocityRight_def (ρV uV sV sSharp mDotStar : ℝ) :
 
 /-- Left star pressure $p^*_l = p_l + \dot{m}_l (u_l - u^*_l)$ from the left outer momentum
 jump relation. -/
+@[expose]
 def hllpStarPressureLeft (ρL uL pL sL uStarL : ℝ) : ℝ :=
   pL + outerMassFluxLeft ρL uL sL * (uL - uStarL)
 
@@ -252,6 +263,7 @@ theorem hllpStarPressureLeft_def (ρL uL pL sL uStarL : ℝ) :
 
 /-- Right star pressure $p^*_v = p_v + \dot{m}_v (u_v - u^*_v)$ from the right outer momentum
 jump relation. -/
+@[expose]
 def hllpStarPressureRight (ρV uV pV sV uStarV : ℝ) : ℝ :=
   pV + outerMassFluxRight ρV uV sV * (uV - uStarV)
 

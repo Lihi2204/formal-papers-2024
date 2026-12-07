@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Unique Subedi, Ambuj Tewari, "Controlling
    Statistical, Discretization, and Truncation Errors in Learning Fourier Linear Operators",
-   arXiv:2408.09004 (v1), https://arxiv.org/abs/2408.09004v1. Original paper copyright (c) 2024
+   arXiv:2408.09004 (v2), https://arxiv.org/abs/2408.09004v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 # Truncation and Discretization Error Bounds
 
 This module formalizes Appendix D.1 (`main.tex:884-906`) and Appendix D.2
-(`\label{sec:discretization_proof}`, `main.tex:920-1008`) of `arXiv:2408.09004v1`: the truncation
+(`\label{sec:discretization_proof}`, `main.tex:920-1008`) of `arXiv:2408.09004v2`: the truncation
 risk gap `truncGap` with its $(2\pi(K + 1))^{-2s}$ and $K^{-2s}$ bounds, the empirical-to-discrete
 risk deviation `discSup` with exact high-mode cancellation and Borel measurability, the low-mode
 $\ell^2$ DFT aliasing bound, and the pointwise and expected discretization error bounds.
@@ -43,12 +43,12 @@ $\ell^2$ DFT aliasing bound, and the pointwise and expected discretization error
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09004v1`), Appendix D.1
+* `main.tex` (`arXiv:2408.09004v2`), Appendix D.1
   (`main.tex:884-906`) and Appendix D.2 (`\label{sec:discretization_proof}`, `main.tex:920-1008`).
 
 ## Formalization Notes
 
-In `arXiv:2408.09004v1`, Appendix D.2 (`main.tex:972-1007`), retaining the $(2\pi)^{2s}$ factor
+In `arXiv:2408.09004v2`, Appendix D.2 (`main.tex:972-1007`), retaining the $(2\pi)^{2s}$ factor
 from the Sobolev norm (`tsum_two_pi_maxNorm_mul_fourier_sq_le`) together with the repaired lattice
 sum bound $\pi^2 (3^d - 1) / 6$ (`lemma7_lattice_sum_repaired`) and applying Minkowski's inequality
 on `modesLe d K` to separate $v_i$ and $w_i$ yields the discretization bound directly for all $d$

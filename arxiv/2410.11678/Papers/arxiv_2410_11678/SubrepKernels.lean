@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Erica Bertolini, Hyungrok Kim, "Strings as
-   Hyper-Fractons", arXiv:2410.11678 (v1), https://arxiv.org/abs/2410.11678, DOI:
+   Hyper-Fractons", arXiv:2410.11678 (v3), https://arxiv.org/abs/2410.11678, DOI:
    https://doi.org/10.1007/JHEP10(2025)058. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Algebra.Polynomial.Identities
 
 This module bridges the $\mathrm{SO}(d)$ representation theory of Section 1.1 and the general
 Gauss-law framework of Section 2 of Erica Bertolini and Hyungrok Kim, *"Strings as
-Hyper-Fractons"* (`arXiv:2410.11678v1`), proved under standard Lean axioms:
+Hyper-Fractons"* (`arXiv:2410.11678v3`), proved under standard Lean axioms:
 
 * `Papers.arxiv_2410_11678.tensorRep`, `tracelessSymRep`, `harmonicRep`, and
   `tracelessSymHarmonicRepEquiv`: $\mathrm{SO}(d)$ representations on rank-$k$ tensors, totally
@@ -559,29 +559,7 @@ theorem polyToField_eq_zero_iff {d : ℕ} {p : MvPolynomial (Fin d) ℝ} :
   rw [← MvPolynomial.sum_homogeneousComponent p]
   exact Finset.sum_eq_zero hcomp_zero
 
-private lemma tsupport_partialDeriv_subset {d : ℕ} (i : Fin d) (F : Space d → ℝ) :
-    tsupport (partialDeriv d i F) ⊆ tsupport F := by
-  refine Set.Subset.trans (closure_mono ?_) (tsupport_fderiv_subset ℝ)
-  intro w hw
-  rw [Function.mem_support] at hw ⊢
-  intro h0
-  exact hw (by simp [partialDeriv_apply, h0])
-
-private lemma tsupport_iteratedPartial_subset {d : ℕ} :
-    ∀ {k : ℕ} (idx : Fin k → Fin d) (F : Space d → ℝ),
-      tsupport (iteratedPartial d idx F) ⊆ tsupport F
-  | 0, _, F => by simp [iteratedPartial_zero]
-  | _ + 1, idx, F => by
-    rw [iteratedPartial_succ]
-    exact (tsupport_partialDeriv_subset _ _).trans
-      (tsupport_iteratedPartial_subset (fun s ↦ idx s.succ) F)
-
-private lemma iteratedPartial_eq_zero_of_notMem_tsupport {d k : ℕ}
-    (idx : Fin k → Fin d) {F : Space d → ℝ} {x : Space d} (hx : x ∉ tsupport F) :
-    iteratedPartial d idx F x = 0 :=
-  image_eq_zero_of_notMem_tsupport fun hmem ↦ hx (tsupport_iteratedPartial_subset idx F hmem)
-
-/-- **Regional multipole conservation (`Section 2`, `eqs. (6)–(9)`)**: when the electric field $E$
+/-- **Regional multipole conservation (`Section 2`, `eqs. (7)–(9)`)**: when the electric field $E$
 is supported inside a spatial region $U \subseteq \mathbb{R}^d$ (so the boundary flux through
 $\partial U$ vanishes), the regional multipole moment `chargeMoment U P (gaussLawOp Y E)` equals
 the full-space moment `chargeMoment Set.univ P (gaussLawOp Y E)`. -/

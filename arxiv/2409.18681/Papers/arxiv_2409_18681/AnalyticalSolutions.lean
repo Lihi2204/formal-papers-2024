@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bryan Glaz, "Efficient pseudometrics for
-   data-driven comparisons of nonlinear dynamical systems", arXiv:2409.18681,
+   data-driven comparisons of nonlinear dynamical systems", arXiv:2409.18681v6,
    https://arxiv.org/abs/2409.18681, DOI: https://doi.org/10.1007/s11071-025-11085-4. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -12,15 +12,16 @@ module
 -/
 
 public import Papers.arxiv_2409_18681.Basic
-public import TauCeti.Analysis.Matrix.SingularValues
-public import Mathlib.Analysis.Convex.Birkhoff
+public import TauCeti.LinearAlgebra.Matrix.UnitaryGroup.Basic
+import TauCeti.Analysis.Matrix.SingularValues
+import Mathlib.Analysis.Convex.Birkhoff
 
 /-!
 # Analytical Solutions in Eigenfunction and Observable Spaces
 
 This module formalizes Sections 4.3 and 4.4 of Bryan Glaz,
 *Efficient pseudometrics for data-driven comparisons of nonlinear dynamical systems*
-(`arXiv:2409.18681`), deriving closed-form unitary solutions $C_{r_1}$ and $C_{r_2}$ in
+(`arXiv:2409.18681v6`), deriving closed-form unitary solutions $C_{r_1}$ and $C_{r_2}$ in
 eigenfunction ($\Phi$) space and the recovered observable-space transformation $T_C$ in
 $\Psi$-space.
 
@@ -34,8 +35,11 @@ $\Psi$-space.
   $r_2(C) = \|\Lambda_f - C^* \Lambda_g C\|_F$ to the linear
   assignment problem via Birkhoff's theorem (`doublyStochastic_eq_convexHull_permMatrix`).
 - `polarDiagUnitary`, `polarDiagUnitary_isMin`, `phaseAlignedPerm_dominates_perm`: optimal
-  diagonal unitary phase alignment $\Gamma$ and $C_{r_2} = \Gamma P$, showing $r_2(C_{r_2}) =
-  r_2(P)$ and $r_1(C_{r_2}) \le r_1(P)$.
+  diagonal unitary phase alignment $\Gamma$ and $C_{r_2} = \Gamma P$ using $d_i =
+  (\Phi_g (P \Phi_f)^*)_{ii}$, showing $r_2(C_{r_2}) = r_2(P)$ and $r_1(C_{r_2}) \le r_1(P)$.
+- `moorePenrose_diagPhase_suboptimal`: explicit $2 \times 2$ counterexample showing that the
+  Moore–Penrose pseudoinverse formula $\tilde{\Gamma} = \Phi_g (P \Phi_f)^\dagger$ in Eqs.
+  (39)–(40) is suboptimal when rows of $P \Phi_f$ are non-orthogonal.
 - `recoverObsTransform`, `recoverObsTransform_isUnit`, `recoverObsTransform_diagonal_eq`,
   `recoverObsTransform_conjugate_of_unitary`: observable-space recovery
   $T_C = (\Omega W_g)^{-1} C W_f$, invertibility, and preservation of zero
@@ -44,10 +48,21 @@ $\Psi$-space.
 ## Source correspondence
 
 - `metrics_paper_arxiv.tex`:
-  - Section 4.3 (`\label{solns}`, lines 653–694): Eqs. `\label{phi_1procrustes}`, and Pareto
-    dominance of
+  - Section 4.3 (lines 653–694): Eqs. (35)–(37), (39)–(40), and Pareto dominance of
     $C_{r_2} = \Gamma P$ over $P$.
-  - Section 4.4 (lines 696–721): Eq. `\label{TfromC}` and observable-space recovery.
+  - Section 4.4 (lines 696–721): Eq. (41) and observable-space recovery.
+
+## Formalization Notes
+
+- Section 4.3 (`metrics_paper_arxiv.tex`, lines 677–693, Eqs. (39)–(40))
+  computes the diagonal unitary phase alignment $\Gamma$ by taking the polar factor of
+  $\mathrm{Diag}(\Phi_g (P \Phi_f)^\dagger)$, using the Moore–Penrose pseudoinverse
+  $(P \Phi_f)^\dagger$. When the rows of $P \Phi_f$ are not mutually orthogonal, this formula
+  need not minimize $\|\Phi_g - \Gamma P \Phi_f\|_F$ and can even give a strictly worse
+  residual than $\Gamma = I$ (`moorePenrose_diagPhase_suboptimal`). Expanding
+  $\|\Phi_g - \Gamma P \Phi_f\|_F^2$ shows that the exact global minimizer over diagonal unitary
+  $\Gamma$ is `polarDiagUnitary` applied to $d_i = (\Phi_g (P \Phi_f)^*)_{ii}$
+  (`polarDiagUnitary_isMin`, `phaseAlignedPerm_dominates_perm`).
 -/
 
 public section
@@ -197,7 +212,7 @@ theorem unitaryProcrustes_isMin (Φ_f Φ_g : Matrix ι κ ℂ)
   linarith
 
 /-- Existence of a unitary Procrustes minimizer $C_{r_1} \in U(n)$ solving
-Eq. `\label{phi_1procrustes}` on `Fin n` via singular value decomposition of
+Eq. (35) on `Fin n` via singular value decomposition of
 $\Phi_g \Phi_f^*$. -/
 theorem exists_unitaryProcrustes_minimizer {n : ℕ} (Φ_f Φ_g : Matrix (Fin n) κ ℂ) :
     ∃ C_r1 : Matrix.unitaryGroup (Fin n) ℂ,
@@ -252,7 +267,7 @@ private lemma unitarySqMatrix_mem_doublyStochastic (C : Matrix.unitaryGroup ι �
   rw [mem_doublyStochastic_iff_sum]
   exact ⟨fun i j ↦ sq_nonneg _, unitary_col_norm_sq_sum C, unitary_row_norm_sq_sum C⟩
 
-/-- **Birkhoff-von Neumann lower bound for Eq. `\label{phi_2procrustes}`**: for any unitary matrix
+/-- **Birkhoff-von Neumann lower bound for Eq. (37)**: for any unitary matrix
 $C \in U(N_\Psi)$, the matrix $M_{ij} = |C_{ji}|^2$ is doubly stochastic, so by Birkhoff's
 theorem (`doublyStochastic_eq_convexHull_permMatrix`) there exists a permutation
 $\sigma \in S_{N_\Psi}$ with
@@ -303,7 +318,7 @@ theorem unitaryDiagConj_ge_perm_sum_sq (lam_f lam_g : ι → ℂ)
   rw [← Finset.sum_mul, hw_sum, one_mul, ← hS_conv] at hstrict
   exact lt_irrefl S hstrict
 
-/-- **Existence of optimal permutation minimizer for Eq. `\label{phi_2procrustes}`**: there exists
+/-- **Existence of optimal permutation minimizer for Eq. (37)**: there exists
 a permutation $\sigma \in S_{N_\Psi}$ whose permutation unitary matrix achieves the minimum of
 $r_2(C) = \|\Lambda_f - C^* \Lambda_g C\|_F$ over all $C \in U(N_\Psi)$. -/
 theorem exists_perm_unitaryEigSystemResidual_isMin (lam_f lam_g : ι → ℂ) :
@@ -376,8 +391,10 @@ private lemma polar_entry_norm_eq_one (z : ℂ) :
 
 /-- **Diagonal unitary polar factor**: given a diagonal vector
 $d \in \mathbb{C}^\iota$, `polarDiagUnitary d` is the diagonal unitary matrix
-$\Gamma = U_{\Delta_{\tilde{\Gamma}}} V_{\Delta_{\tilde{\Gamma}}}^*$
-with entries $\Gamma_{ii} = d_i / |d_i|$ when $d_i \ne 0$ and $\Gamma_{ii} = 1$ when $d_i = 0$. -/
+with entries $\Gamma_{ii} = d_i / |d_i|$ when $d_i \ne 0$ and $\Gamma_{ii} = 1$ when $d_i = 0$.
+In Section 4.3, applying this to the conjugate-transpose diagonal $d_i = (\Phi_g (P \Phi_f)^*)_{ii}$
+(correcting the Moore–Penrose pseudoinverse $(P \Phi_f)^\dagger$ in Eq. (39))
+yields the exact diagonal unitary minimizer of $\|\Phi_g - \Gamma P \Phi_f\|_F$. -/
 @[expose] noncomputable def polarDiagUnitary (d : ι → ℂ) : Matrix.unitaryGroup ι ℂ :=
   ⟨Matrix.diagonal fun i ↦ if d i = 0 then 1 else d i / (‖d i‖ : ℂ), by
     rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
@@ -465,7 +482,7 @@ theorem polarDiagUnitary_isMin (Φ_f Φ_g : Matrix ι κ ℂ) (P : Matrix ι ι 
         _ = ‖d i‖ := by rw [hγ i, norm_star, one_mul]
   linarith
 
-/-- **Pareto dominance of $C_{r_2} = \Gamma P$ over $P$ (`\label{Cr2}`, Section 4.3)**:
+/-- **Pareto dominance of $C_{r_2} = \Gamma P$ over $P$ (Eq. (40), Section 4.3)**:
 setting $C_{r_2} = \Gamma P$ where $\Gamma = \mathrm{polarDiagUnitary}(d)$ with
 $d_i = (\Phi_g (P \Phi_f)^*)_{ii}$ leaves the diagonal eigenvalue residual unchanged,
 $r_2(C_{r_2}) = r_2(P)$, while improving or preserving the trajectory residual,
@@ -513,6 +530,195 @@ theorem phaseAlignedPerm_dominates_perm (Φ_f Φ_g : Matrix ι κ ℂ)
     have h1 := polarDiagUnitary_isMin Φ_f Φ_g (P : Matrix ι ι ℂ)
       (γ := fun _ ↦ (1 : ℂ)) (fun _ ↦ norm_one)
     simpa only [Submonoid.coe_mul, Matrix.mul_assoc, Matrix.diagonal_one, Matrix.one_mul] using h1
+
+/-- **Suboptimality of the Moore–Penrose diagonal phase formula (Section 4.3, Eqs.
+(39)–(40), `metrics_paper_arxiv.tex:677–693`)**:
+when rows of $P \Phi_f$ are non-orthogonal, forming $\tilde{\Gamma} = \Phi_g (P \Phi_f)^\dagger$
+and taking the polar factor $U V$ of $\Delta_{\tilde{\Gamma}} = \mathrm{Diag}(\tilde{\Gamma})$ need
+not minimize $\|\Phi_g - \Gamma (P \Phi_f)\|_F$ over diagonal unitary $\Gamma$, and can violate
+$r_1(C_{r_2}) \le r_1(P)$. Explicitly, for $\Phi_f = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$,
+$\Phi_g = \begin{pmatrix} -1 & 2 \\ 0 & 1 \end{pmatrix}$, and $P = I_2$, the unique Moore–Penrose
+pseudoinverse is $G = (P \Phi_f)^{-1} = \begin{pmatrix} 1 & -1 \\ 0 & 1 \end{pmatrix}$,
+$\Delta_{\tilde{\Gamma}} = \mathrm{diag}(-1, 1)$ is already unitary (so every SVD
+$U \mathrm{diag}(\sigma) V = \Delta_{\tilde{\Gamma}}$ has $U V = \mathrm{diag}(-1, 1)$), and
+$r_1(U V P) = 3 > \sqrt{5} = r_1(P) = r_1(\Gamma_{\mathrm{opt}} P)$. -/
+theorem moorePenrose_diagPhase_suboptimal :
+    ∃ (Φ_f Φ_g : Matrix (Fin 2) (Fin 2) ℂ) (P : Matrix.unitaryGroup (Fin 2) ℂ),
+      let A : Matrix (Fin 2) (Fin 2) ℂ := (P : Matrix (Fin 2) (Fin 2) ℂ) * Φ_f
+      (∃ G : Matrix (Fin 2) (Fin 2) ℂ,
+          A * G * A = A ∧ G * A * G = G ∧ (A * G)ᴴ = A * G ∧ (G * A)ᴴ = G * A) ∧
+      (∀ (G : Matrix (Fin 2) (Fin 2) ℂ),
+          A * G * A = A → G * A * G = G → (A * G)ᴴ = A * G → (G * A)ᴴ = G * A →
+          ∃ (U V : Matrix.unitaryGroup (Fin 2) ℂ) (σ : Fin 2 → ℝ),
+            (∀ i, 0 ≤ σ i) ∧
+            Matrix.diagonal (fun i ↦ (Φ_g * G) i i) =
+              (U : Matrix (Fin 2) (Fin 2) ℂ) * Matrix.diagonal (fun i ↦ (σ i : ℂ)) *
+                (V : Matrix (Fin 2) (Fin 2) ℂ)) ∧
+      (∀ (G : Matrix (Fin 2) (Fin 2) ℂ) (U V : Matrix.unitaryGroup (Fin 2) ℂ) (σ : Fin 2 → ℝ),
+          A * G * A = A → G * A * G = G → (A * G)ᴴ = A * G → (G * A)ᴴ = G * A →
+          (∀ i, 0 ≤ σ i) →
+          Matrix.diagonal (fun i ↦ (Φ_g * G) i i) =
+            (U : Matrix (Fin 2) (Fin 2) ℂ) * Matrix.diagonal (fun i ↦ (σ i : ℂ)) *
+              (V : Matrix (Fin 2) (Fin 2) ℂ) →
+          eigTrajResidual Φ_f Φ_g
+              (polarDiagUnitary (fun i ↦ (Φ_g * Aᴴ) i i) * P) <
+            eigTrajResidual Φ_f Φ_g ((U * V) * P) ∧
+          eigTrajResidual Φ_f Φ_g P < eigTrajResidual Φ_f Φ_g ((U * V) * P)) := by
+  let Φ_f : Matrix (Fin 2) (Fin 2) ℂ := !![1, 1; 0, 1]
+  let Φ_g : Matrix (Fin 2) (Fin 2) ℂ := !![-1, 2; 0, 1]
+  let P : Matrix.unitaryGroup (Fin 2) ℂ := 1
+  let G₀ : Matrix (Fin 2) (Fin 2) ℂ := !![1, -1; 0, 1]
+  let D : Matrix.unitaryGroup (Fin 2) ℂ :=
+    ⟨Matrix.diagonal ![-1, 1], diagonal_mem_unitaryGroup_of_norm_eq_one (fun i ↦ by
+      fin_cases i <;> simp)⟩
+  have hAG₀ : Φ_f * G₀ = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Φ_f, G₀, Matrix.mul_apply, Fin.sum_univ_two]
+  have hG₀A : G₀ * Φ_f = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Φ_f, G₀, Matrix.mul_apply, Fin.sum_univ_two]
+  have hG_eq : ∀ G : Matrix (Fin 2) (Fin 2) ℂ, Φ_f * G * Φ_f = Φ_f → G = G₀ := by
+    intro G hAGA
+    calc G = (G₀ * Φ_f) * G * (Φ_f * G₀) := by rw [hG₀A, hAG₀, Matrix.one_mul, Matrix.mul_one]
+      _ = G₀ * (Φ_f * G * Φ_f) * G₀ := by simp only [Matrix.mul_assoc]
+      _ = G₀ * (Φ_f * G₀) := by rw [hAGA, Matrix.mul_assoc]
+      _ = G₀ := by rw [hAG₀, Matrix.mul_one]
+  have hdiag_G₀ : Matrix.diagonal (fun i ↦ (Φ_g * G₀) i i) = (D : Matrix (Fin 2) (Fin 2) ℂ) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [D, Φ_g, G₀, Matrix.mul_apply, Fin.sum_univ_two]
+  have hopt_d : (fun i ↦ (Φ_g * Φ_fᴴ) i i) = (fun _ ↦ (1 : ℂ)) := by
+    ext i
+    fin_cases i <;>
+      simp [Φ_g, Φ_f, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two]; norm_num
+  have hpolar_one : polarDiagUnitary (fun _ : Fin 2 ↦ (1 : ℂ)) = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+  have hr1_one_sq : eigTrajResidual Φ_f Φ_g (1 : Matrix (Fin 2) (Fin 2) ℂ) ^ 2 = 5 := by
+    rw [eigTrajResidual_def, Matrix.frobenius_norm_sq_eq_sum_normSq]
+    simp only [Fin.sum_univ_two, Matrix.sub_apply, Matrix.one_mul, Φ_g, Φ_f,
+      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+    norm_num
+  have hr1_D_sq : eigTrajResidual Φ_f Φ_g (D : Matrix (Fin 2) (Fin 2) ℂ) ^ 2 = 9 := by
+    rw [eigTrajResidual_def, Matrix.frobenius_norm_sq_eq_sum_normSq]
+    simp only [Fin.sum_univ_two, Matrix.sub_apply, Matrix.mul_apply, D, Φ_g, Φ_f,
+      Matrix.diagonal_apply, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      ↓reduceIte, zero_ne_one, one_ne_zero]
+    norm_num
+  have hlt_norm :
+      eigTrajResidual Φ_f Φ_g (1 : Matrix (Fin 2) (Fin 2) ℂ) <
+        eigTrajResidual Φ_f Φ_g (D : Matrix (Fin 2) (Fin 2) ℂ) := by
+    have hnonneg1 : 0 ≤ eigTrajResidual Φ_f Φ_g (1 : Matrix (Fin 2) (Fin 2) ℂ) := norm_nonneg _
+    have hnonneg2 : 0 ≤ eigTrajResidual Φ_f Φ_g (D : Matrix (Fin 2) (Fin 2) ℂ) := norm_nonneg _
+    nlinarith
+  refine ⟨Φ_f, Φ_g, P, ?_, ?_, ?_⟩
+  · refine ⟨G₀, ?_, ?_, ?_, ?_⟩
+    · simp [P, hAG₀]
+    · simp [P, hG₀A]
+    · simp [P, hAG₀]
+    · simp [P, hG₀A]
+  · intro G hAGA _ _ _
+    have hG : G = G₀ := hG_eq G (by simpa [P] using hAGA)
+    refine ⟨D, 1, fun _ ↦ 1, fun _ ↦ zero_le_one, ?_⟩
+    rw [hG, hdiag_G₀]
+    simp
+  · intro G U V σ hAGA _ _ _ hσ hSVD
+    have hG : G = G₀ := hG_eq G (by simpa [P] using hAGA)
+    have hD_SVD : (D : Matrix (Fin 2) (Fin 2) ℂ) =
+        (U : Matrix (Fin 2) (Fin 2) ℂ) * Matrix.diagonal (fun i ↦ (σ i : ℂ)) *
+          (V : Matrix (Fin 2) (Fin 2) ℂ) := by
+      rwa [hG, hdiag_G₀] at hSVD
+    have hD_gram :
+        (D : Matrix (Fin 2) (Fin 2) ℂ)ᴴ * (D : Matrix (Fin 2) (Fin 2) ℂ) = 1 :=
+      unitary_conjTranspose_mul D
+    have hgram_eq :
+        (V : Matrix (Fin 2) (Fin 2) ℂ)ᴴ * Matrix.diagonal (fun i ↦ ((σ i : ℂ) ^ 2)) *
+            (V : Matrix (Fin 2) (Fin 2) ℂ) = 1 := by
+      have hU_mul := unitary_conjTranspose_mul U
+      have hdiag_conj :
+          (Matrix.diagonal fun i ↦ (σ i : ℂ))ᴴ = Matrix.diagonal fun i ↦ (σ i : ℂ) := by
+        rw [Matrix.diagonal_conjTranspose]
+        congr 1
+        ext i
+        simp
+      calc (V : Matrix (Fin 2) (Fin 2) ℂ)ᴴ * Matrix.diagonal (fun i ↦ ((σ i : ℂ) ^ 2)) *
+              (V : Matrix (Fin 2) (Fin 2) ℂ)
+          = (V : Matrix (Fin 2) (Fin 2) ℂ)ᴴ *
+              ((Matrix.diagonal (fun i ↦ (σ i : ℂ)))ᴴ *
+                ((U : Matrix (Fin 2) (Fin 2) ℂ)ᴴ * (U : Matrix (Fin 2) (Fin 2) ℂ)) *
+                Matrix.diagonal (fun i ↦ (σ i : ℂ))) *
+              (V : Matrix (Fin 2) (Fin 2) ℂ) := by
+            rw [hU_mul, Matrix.mul_one, hdiag_conj, Matrix.diagonal_mul_diagonal]
+            congr 2
+            ext i j
+            simp [Matrix.diagonal_apply, sq]
+        _ = ((U : Matrix (Fin 2) (Fin 2) ℂ) * Matrix.diagonal (fun i ↦ (σ i : ℂ)) *
+                (V : Matrix (Fin 2) (Fin 2) ℂ))ᴴ *
+              ((U : Matrix (Fin 2) (Fin 2) ℂ) * Matrix.diagonal (fun i ↦ (σ i : ℂ)) *
+                (V : Matrix (Fin 2) (Fin 2) ℂ)) := by
+            simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+        _ = (D : Matrix (Fin 2) (Fin 2) ℂ)ᴴ * (D : Matrix (Fin 2) (Fin 2) ℂ) := by
+            rw [← hD_SVD]
+        _ = 1 := hD_gram
+    have hdiag_sq : Matrix.diagonal (fun i ↦ ((σ i : ℂ) ^ 2)) = 1 := by
+      have hV_mul := unitary_mul_conjTranspose V
+      calc Matrix.diagonal (fun i ↦ ((σ i : ℂ) ^ 2))
+          = ((V : Matrix (Fin 2) (Fin 2) ℂ) * (V : Matrix (Fin 2) (Fin 2) ℂ)ᴴ) *
+              Matrix.diagonal (fun i ↦ ((σ i : ℂ) ^ 2)) *
+              ((V : Matrix (Fin 2) (Fin 2) ℂ) * (V : Matrix (Fin 2) (Fin 2) ℂ)ᴴ) := by
+            rw [hV_mul, Matrix.one_mul, Matrix.mul_one]
+        _ = (V : Matrix (Fin 2) (Fin 2) ℂ) *
+              ((V : Matrix (Fin 2) (Fin 2) ℂ)ᴴ * Matrix.diagonal (fun i ↦ ((σ i : ℂ) ^ 2)) *
+                (V : Matrix (Fin 2) (Fin 2) ℂ)) *
+              (V : Matrix (Fin 2) (Fin 2) ℂ)ᴴ := by
+            simp only [Matrix.mul_assoc]
+        _ = 1 := by rw [hgram_eq, Matrix.mul_one, hV_mul]
+    have hσ_one : ∀ i, σ i = 1 := by
+      intro i
+      have hentry := congr_arg Complex.re (congr_fun (congr_fun hdiag_sq i) i)
+      simp only [Matrix.diagonal_apply_eq, Matrix.one_apply_eq, Complex.one_re] at hentry
+      have hsq : σ i ^ 2 = 1 := by
+        simpa [← Complex.ofReal_pow] using hentry
+      nlinarith [hσ i]
+    have hSigma_one : Matrix.diagonal (fun i ↦ (σ i : ℂ)) = 1 := by
+      ext i j
+      simp only [Matrix.diagonal_apply, Matrix.one_apply, hσ_one]
+      split_ifs <;> simp
+    have hUV : ((U * V : Matrix.unitaryGroup (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = D := by
+      calc ((U * V : Matrix.unitaryGroup (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ)
+          = (U : Matrix (Fin 2) (Fin 2) ℂ) * 1 * (V : Matrix (Fin 2) (Fin 2) ℂ) := by
+            simp only [Submonoid.coe_mul, Matrix.mul_one]
+        _ = (D : Matrix (Fin 2) (Fin 2) ℂ) := by rw [← hSigma_one, ← hD_SVD]
+    have hP1 : (P : Matrix (Fin 2) (Fin 2) ℂ) = 1 := rfl
+    have hopt_coe :
+        (polarDiagUnitary (fun i ↦ (Φ_g * ((P : Matrix (Fin 2) (Fin 2) ℂ) * Φ_f)ᴴ) i i) :
+            Matrix (Fin 2) (Fin 2) ℂ) * (P : Matrix (Fin 2) (Fin 2) ℂ) = 1 := by
+      simp [hopt_d, hpolar_one, hP1]
+    have hUVP_coe :
+        (U : Matrix (Fin 2) (Fin 2) ℂ) * (V : Matrix (Fin 2) (Fin 2) ℂ) *
+          (P : Matrix (Fin 2) (Fin 2) ℂ) = D := by
+      simpa [Submonoid.coe_mul, hP1] using hUV
+    have h_res_opt :
+        eigTrajResidual Φ_f Φ_g
+            (polarDiagUnitary (fun i ↦ (Φ_g * ((P : Matrix (Fin 2) (Fin 2) ℂ) * Φ_f)ᴴ) i i) *
+              P) =
+          eigTrajResidual Φ_f Φ_g (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+      rw [hopt_coe]
+    have h_res_mp :
+        eigTrajResidual Φ_f Φ_g ((U * V) * P) =
+          eigTrajResidual Φ_f Φ_g (D : Matrix (Fin 2) (Fin 2) ℂ) := by
+      rw [hUVP_coe]
+    have h_res_P :
+        eigTrajResidual Φ_f Φ_g P =
+          eigTrajResidual Φ_f Φ_g (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+      rw [hP1]
+    refine ⟨?_, ?_⟩
+    · rw [h_res_opt, h_res_mp]
+      exact hlt_norm
+    · rw [h_res_P, h_res_mp]
+      exact hlt_norm
 
 end PolarPhaseAlignment
 
@@ -566,7 +772,7 @@ theorem recoverObsTransform_diagonal_eq {ω : ι → ℂ} (hω : ∀ i, ω i ≠
       _ = 1 := by rw [hWg_mul, Matrix.mul_one, hΩ_mul]
   rw [recoverObsTransform_def, hinv]
 
-/-- **Exact conjugacy recovery in $\Psi$-space (`\label{TfromC}`, Proposition 1)**:
+/-- **Exact conjugacy recovery in $\Psi$-space (Eq. (41), Proposition 1)**:
 when $\Omega = I$, $K_f = W_f^{-1} \Lambda_f W_f$, $K_g = W_g^{-1} \Lambda_g W_g$,
 $\Phi_f = W_f \Psi_f$, $\Phi_g = W_g \Psi_g$ with $W_f, W_g$ invertible, any unitary matrix
 $C \in U(N_\Psi)$ with zero eigenfunction residuals $r_1(C) = 0$ and $r_2(C) = 0$ induces

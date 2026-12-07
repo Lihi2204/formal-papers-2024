@@ -371,19 +371,19 @@ theorem isUpperSet_coverSpecZ {L : Type u} {Γ : Type v} {d : ℕ}
   exact Bool.eq_true_of_true_le hle_l
 
 /-- **Corollary 3 (Soundness & Completeness of Algorithm 2 / PRA)**: under unit updates and
-unit-separated thresholds, Algorithm 2 finds a non-spurious error path in `praErrGraph` if and
+interval integer-nonemptiness, Algorithm 2 finds a non-spurious error path in `praErrGraph` if and
 only if `CS(A)` satisfies the reachability specification `spec`. -/
 theorem cor_paramMC_sound_complete {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
     [Fintype L] [DecidableEq L] [Fintype Γ] [DecidableEq Γ] [Fintype P]
     {A : ThresholdAutomaton L Γ P} {N : (P → ℕ) → ℕ} {D : ThresholdDomain P d}
-    (hcov : D.CoversTA A) (hsep : D.UnitSeparated A.resilience) (hunit : A.UnitUpdates)
+    (hcov : D.CoversTA A) (hnonempty : D.IntervalsNonempty A.resilience) (hunit : A.UnitUpdates)
     (spec : ReachSpec L) :
     CSSatisfiesReach A N spec ↔
       ∃ (z₀ : ZConfig L Γ d) (rs : List (AbsRule L Γ d))
         (zₘ : ZConfig L Γ d) (zs : List (ZConfig L Γ d)),
         PRAErrGraphPath (A.toAbsTA D) (reachSpecERR spec) z₀ rs zₘ zs ∧
         IsNonSpuriousZReach A N D rs (zs.map ZConfig.g) zₘ.k := by
-  rw [← zcs_nonspurious_reach_iff_cs hcov hsep hunit spec]
+  rw [← zcs_nonspurious_reach_iff_cs hcov hnonempty hunit spec]
   constructor
   · rintro ⟨z₀, rs, zₘ, zs, hzcs, hsat, hns⟩
     exact ⟨z₀, rs, zₘ, zs, praErrGraph_path_iff_zcsPath.mpr ⟨hzcs, mem_reachSpecERR_iff.mpr hsat⟩,
@@ -398,7 +398,7 @@ for `CS(A)`. -/
 theorem cor_paramMC_cover_sound_complete {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
     [Fintype L] [DecidableEq L] [Fintype Γ] [DecidableEq Γ] [Fintype P]
     {A : ThresholdAutomaton L Γ P} {N : (P → ℕ) → ℕ} {D : ThresholdDomain P d}
-    (hcov : D.CoversTA A) (hsep : D.UnitSeparated A.resilience) (hunit : A.UnitUpdates)
+    (hcov : D.CoversTA A) (hnonempty : D.IntervalsNonempty A.resilience) (hunit : A.UnitUpdates)
     (Lpos : CoverSpec L) :
     CSSatisfiesCover A N Lpos ↔
       ∃ (z₀ : ZConfig L Γ d) (rs : List (AbsRule L Γ d))
@@ -408,7 +408,7 @@ theorem cor_paramMC_cover_sound_complete {L : Type u} {Γ : Type v} {P : Type w}
   have hcov_iff : CSSatisfiesCover A N Lpos ↔ CSSatisfiesReach A N Lpos.toReachSpec := by
     simp only [csSatisfiesCover_iff, csSatisfiesReach_iff, satisfiesReach_toReachSpec_iff]
   rw [hcov_iff, coverSpecERR]
-  exact cor_paramMC_sound_complete hcov hsep hunit Lpos.toReachSpec
+  exact cor_paramMC_sound_complete hcov hnonempty hunit Lpos.toReachSpec
 
 /-! ### Termination Properties & Repaired Theorem 2 (`th:ParamMC-Term`) -/
 
@@ -496,15 +496,15 @@ theorem paramMC_acyclic_errGraph_path_length_le {L : Type u} {Γ : Type v} {d : 
   · exact hcycle j i hgt' hval_eq.symm
 
 /-- **Repaired Theorem 2 (`th:ParamMC-Term`)**: for every monotone (`uv ≥ 0, τ = ∅`) control-flow
-acyclic threshold automaton with unit updates and unit-separated thresholds, `CS(A)` satisfies a
-reachability specification `spec` if and only if `praErrGraph` contains a non-spurious error path
+acyclic threshold automaton with unit updates and interval integer-nonemptiness, `CS(A)` satisfies
+a reachability specification `spec` if and only if `praErrGraph` contains a non-spurious error path
 of length at most `monotoneAcyclicBound A d`.
 Consequently, bounded-depth exploration of `praErrGraph` up to `monotoneAcyclicBound A d` is a
 terminating, sound, and complete decision procedure for parameterized reachability. -/
 theorem th_paramMC_term_repaired {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
     [Fintype L] [DecidableEq L] [Fintype Γ] [DecidableEq Γ] [Fintype P]
     {A : ThresholdAutomaton L Γ P} {N : (P → ℕ) → ℕ} {D : ThresholdDomain P d}
-    (hcov : D.CoversTA A) (hsep : D.UnitSeparated A.resilience) (hunit : A.UnitUpdates)
+    (hcov : D.CoversTA A) (hnonempty : D.IntervalsNonempty A.resilience) (hunit : A.UnitUpdates)
     (hmono : A.IsMonotone) (hacyc : A.ControlFlowAcyclic)
     (spec : ReachSpec L) :
     CSSatisfiesReach A N spec ↔
@@ -520,9 +520,9 @@ theorem th_paramMC_term_repaired {L : Type u} {Γ : Type v} {P : Type w} {d : �
     obtain ⟨hinit, hex0⟩ := csPath_iff.mp hcs
     have hadm : A.Admissible σ₀.p := (isInitialConfig_iff.mp hinit).1
     obtain ⟨run, hrun_len⟩ :=
-      monotone_acyclic_compress hcov hsep hunit hmono hacyc hadm hex0
+      monotone_acyclic_compress hcov hnonempty hunit hmono hacyc hadm hex0
     obtain ⟨z₀, zₘ, zs, hzcs, hzₘ_eq, w, hw_last⟩ :=
-      run.toZCSPath_and_witness hcov hsep.strictlyOrdered hinit
+      run.toZCSPath_and_witness hcov hnonempty.strictlyOrdered hinit
     have hzₘ_sat : SatisfiesReachZ spec zₘ.k := by
       rw [hzₘ_eq, satisfiesReachZ_toZConfig_iff]
       exact hsat
@@ -534,7 +534,7 @@ theorem th_paramMC_term_repaired {L : Type u} {Γ : Type v} {P : Type w} {d : �
       rw [hw_last, hzₘ_eq, AbsConfig.toZConfig_k, Config.toAbsConfig_k, decide_eq_true_eq]
     exact ⟨z₀, run.crs.map D.absRule, zₘ, zs, by simpa using hrun_len, hpath, hns⟩
   · rintro ⟨z₀, rs, zₘ, zs, _, hpath, hns⟩
-    exact (cor_paramMC_sound_complete hcov hsep hunit spec).mpr ⟨z₀, rs, zₘ, zs, hpath, hns⟩
+    exact (cor_paramMC_sound_complete hcov hnonempty hunit spec).mpr ⟨z₀, rs, zₘ, zs, hpath, hns⟩
 
 /-- **Repaired Theorem 2 for Coverability (Appendix C)**: bounded-depth exploration of `praErrGraph`
 up to `monotoneAcyclicBound A d` is also terminating, sound, and complete for coverability
@@ -542,7 +542,7 @@ specifications `Lpos`. -/
 theorem th_paramMC_cover_term_repaired {L : Type u} {Γ : Type v} {P : Type w} {d : ℕ}
     [Fintype L] [DecidableEq L] [Fintype Γ] [DecidableEq Γ] [Fintype P]
     {A : ThresholdAutomaton L Γ P} {N : (P → ℕ) → ℕ} {D : ThresholdDomain P d}
-    (hcov : D.CoversTA A) (hsep : D.UnitSeparated A.resilience) (hunit : A.UnitUpdates)
+    (hcov : D.CoversTA A) (hnonempty : D.IntervalsNonempty A.resilience) (hunit : A.UnitUpdates)
     (hmono : A.IsMonotone) (hacyc : A.ControlFlowAcyclic)
     (Lpos : CoverSpec L) :
     CSSatisfiesCover A N Lpos ↔
@@ -554,6 +554,6 @@ theorem th_paramMC_cover_term_repaired {L : Type u} {Γ : Type v} {P : Type w} {
   have hcov_iff : CSSatisfiesCover A N Lpos ↔ CSSatisfiesReach A N Lpos.toReachSpec := by
     simp only [csSatisfiesCover_iff, csSatisfiesReach_iff, satisfiesReach_toReachSpec_iff]
   rw [hcov_iff, coverSpecERR]
-  exact th_paramMC_term_repaired hcov hsep hunit hmono hacyc Lpos.toReachSpec
+  exact th_paramMC_term_repaired hcov hnonempty hunit hmono hacyc Lpos.toReachSpec
 
 end Papers.arxiv_2406_19880

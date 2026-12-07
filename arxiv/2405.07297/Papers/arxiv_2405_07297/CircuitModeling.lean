@@ -7,8 +7,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Matteo Nerini, Shanpu Shen,
    Bruno Clerckx, "Beyond Diagonal Reconfigurable Intelligent Surfaces in Wideband OFDM
-   Communications: Circuit-Based Modeling and Optimization", arXiv:2405.07297 (v1),
-   https://arxiv.org/abs/2405.07297v1. Original paper copyright (c) 2024 the author(s), licensed
+   Communications: Circuit-Based Modeling and Optimization", arXiv:2405.07297 (v2),
+   https://arxiv.org/abs/2405.07297v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ public import Papers.arxiv_2405_07297.Defs
 
 This module formalizes the circuit-based admittance modeling and structural results for
 group-connected and forest-connected beyond-diagonal reconfigurable intelligent surfaces (BD-RIS)
-in wideband OFDM systems, following Li, Nerini, Shen, and Clerckx (`arXiv:2405.07297v1`).
+in wideband OFDM systems, following Li, Nerini, Shen, and Clerckx (`arXiv:2405.07297v2`).
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ in wideband OFDM systems, following Li, Nerini, Shen, and Clerckx (`arXiv:2405.0
 
 ## Source correspondence
 
-- `FINAL_VERSION.tex` (`arXiv:2405.07297v1`, Section III, Remarks 3–5, eqs. (9)–(19)):
+- `FINAL_VERSION.tex` (`arXiv:2405.07297v2`, Section III, Remarks 3–5, eqs. (9)–(19)):
   - `\label{eq:Y_blkdiag}`, `\label{eq:Y_calculate}` (eqs. (9)–(11)):
     `groupLaplacian` linearity, involution, symmetry equivalence, row-sum identity, and
     block-diagonal lossless symmetric admittance matrices.

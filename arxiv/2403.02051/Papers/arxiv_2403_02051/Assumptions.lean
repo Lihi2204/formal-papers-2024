@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Umut Şimşekli, Mert Gürbüzbalaban, Sinan
    Yıldırım, Lingjiong Zhu, "Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees
-   without Gradient Clipping", arXiv:2403.02051 (v1), https://arxiv.org/abs/2403.02051. Original
+   without Gradient Clipping", arXiv:2403.02051 (v2), https://arxiv.org/abs/2403.02051. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -58,7 +58,7 @@ explicitly, and sets up the Lyapunov functions $V_p$.
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2403.02051v1`):
+`main.tex` (`arXiv:2403.02051v2`):
 * Assumption 1 (Eq. (11)): `IsPseudoLipschitzGrad`.
 * Assumption 2: `IsDissipativeLoss`.
 * Assumption 3, Example 1, Example 2: `HasUniversalStablePoint`,

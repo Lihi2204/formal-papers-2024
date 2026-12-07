@@ -1,5 +1,7 @@
 # The Zoo of Combinatorial Banach Spaces (`arXiv:2404.01733`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *The zoo of combinatorial Banach spaces* by Piotr Borodulin-Nadzieja,
 Barnabás Farkas, Sebastian Jachimek, and Anna Pelczar-Barwacz (`arXiv:2404.01733v1`, 2024;
 published in *Studia Mathematica*, 2025, DOI `https://doi.org/10.4064/sm240407-14-1`).

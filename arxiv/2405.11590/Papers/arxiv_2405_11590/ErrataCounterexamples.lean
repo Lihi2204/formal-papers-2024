@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youbang Sun, Shixiang Chen, Alfredo Garcia,
    Shahin Shahrampour, "Retraction-Free Decentralized Non-convex Optimization with Orthogonal
-   Constraints", arXiv:2405.11590 (v1), https://arxiv.org/abs/2405.11590. Original paper
+   Constraints", arXiv:2405.11590 (v2), https://arxiv.org/abs/2405.11590. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Papers.arxiv_2405_11590.MeritCalculus
 
 /-!
-# Genuine-Carrier Counterexamples for Warm-Start and Uncoupled Safety (`arXiv:2405.11590v1`)
+# Genuine-Carrier Counterexamples for Warm-Start and Uncoupled Safety (`arXiv:2405.11590v2`)
 
 Concrete counterexamples on `Matrix (Fin 2) (Fin 1) ℝ` satisfying all standing assumptions
 (`IsConnectedMixingNetwork`, `HasSmoothLocalObjectives`, and positive safe step sizes),
@@ -283,7 +283,7 @@ private theorem landingField_warmObj_eCol0 (lam : ℝ) (i : Fin 2) :
 
 /-- Genuine-carrier counterexample to the literal Algorithm 1 warm-start (`root.tex:399`) and
 omitted initial tracking heterogeneity in Lemma 4.3 (`lem:bound_y`), Corollary 4.6 (`cor:sum_x`),
-and Theorem 4.7 (`thm:ergodic` in `arXiv:2405.11590v1`): on a connected 2-agent mixing network with
+and Theorem 4.7 (`thm:ergodic` in `arXiv:2405.11590v2`): on a connected 2-agent mixing network with
 `σ_W = 0` and smooth local objectives `f 0 x = sin (x 1 0)`, `f 1 x = -sin (x 1 0)` (`L = 1`,
 `G = 1`, `ε = 1 / 2`) initialized at `x₀ ∈ St(2, 1)`, for all `lam > 0`, `γ ≥ gammaLowerBound ...`,
 and `α > 0` (including all safe step sizes `0 < α ≤ safeStepSize ...`):
@@ -440,7 +440,7 @@ private theorem quadObj_smooth : HasSmoothLocalObjectives 1 1 (1 / 2) quadObj :=
     simpa [quadObj] using (sq_le_sq₀ (norm_nonneg _) (by norm_num)).mp hsq
 
 /-- Genuine-carrier counterexample to the uncoupled single-step statement of Proposition 4.1
-(`prop:safe_dist`, `root.tex:442-469` in `arXiv:2405.11590v1`): on a connected 2-agent network
+(`prop:safe_dist`, `root.tex:442-469` in `arXiv:2405.11590v2`): on a connected 2-agent network
 with smooth quadratic local objectives (`L = 1`, `G = 1`, `ε = 1 / 2`, `lam = 1`), for every
 `γ : ℝ` and every safe step size `0 < α ≤ safeStepSize 2 σW 1 1 (1 / 2) Lp`, there exists a
 network state `st` on `St(2, 1)` with zero consensus error and exact tracking-average

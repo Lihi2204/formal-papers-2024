@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiale Chen, Dingling Yao, Adeel Pervez, Dan
    Alistarh, Francesco Locatello, "Scalable Mechanistic Neural Networks for Differential
-   Equations and Machine Learning", arXiv:2410.06074 (v1), https://arxiv.org/abs/2410.06074v1.
+   Equations and Machine Learning", arXiv:2410.06074 (v3), https://arxiv.org/abs/2410.06074v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.Tactic.Ring
 
 /-!
-# S-MNN Overdetermined Linear System and Block-Tridiagonal Definitions (`arXiv:2410.06074v1`)
+# S-MNN Overdetermined Linear System and Block-Tridiagonal Definitions (`arXiv:2410.06074v3`)
 
 Formalization of the overdetermined linear system formulation and block-tridiagonal matrix and
 right-hand side definitions for Scalable Mechanistic Neural Networks (S-MNN):
@@ -54,7 +54,7 @@ least-squares solver integration are established in `Papers.arxiv_2410_06074.Nor
 
 ## Source correspondence
 
-Corresponds to `arXiv:2410.06074v1` (`main.tex`), Section 3.1 and Appendix A:
+Corresponds to `arXiv:2410.06074v3` (`main.tex`), Section 3.1 and Appendix A:
 * `\label{eq:constraints_eq}`,
   `\label{eq:constraints_sb}`: `smnnA_mulVec_gov`, `smnnA_mulVec_init`, `smnnA_mulVec_sf`,
   `smnnA_mulVec_sb`, `smnnA_mulVec_eq_smnnB_iff`.

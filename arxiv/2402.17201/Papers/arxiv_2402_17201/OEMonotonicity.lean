@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmed S. Alahmed, Guido Cavraro, Andrey
    Bernstein, Lang Tong, "A Decentralized Market Mechanism for Energy Communities under
-   Operating Envelopes", arXiv:2402.17201 (v1), https://arxiv.org/abs/2402.17201v1. Original paper
+   Operating Envelopes", arXiv:2402.17201 (v3), https://arxiv.org/abs/2402.17201v3. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ when the varied aggregate operating envelope is non-binding (`r_𝒩 > σ_1` for
 for `z̲_𝒩`), and monotonicity of `communityVoC`, `expectedCommunityVoC`, and conditionally of
 `memberVoC` with respect to `(z̄_𝒩, z̲_𝒩)`, formalizing Proposition 2,
 the 40 `0` ("unchanged") OE entries of Table I, and
-`appendixB_v2/CompStatics.tex:3-21` of `arXiv:2402.17201v1`.
+`appendixB_v2/CompStatics.tex:3-21` of `arXiv:2402.17201v3`.
 
 ## Main declarations
 

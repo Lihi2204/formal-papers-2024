@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu Zhang, Bing-Zhao Li, "The Graph
-   Fractional Fourier Transform in Hilbert Space", arXiv:2403.10527 (v1),
+   Fractional Fourier Transform in Hilbert Space", arXiv:2403.10527 (v4),
    https://arxiv.org/abs/2403.10527. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Analysis.InnerProductSpace.TensorProduct.Basic
 # Hilbert Space Graph Fractional Fourier Transform: Core Definitions
 
 Core definitions and API for Yu Zhang and Bing-Zhao Li, *"The Graph Fractional Fourier Transform
-in Hilbert Space"* (`arXiv:2403.10527v1`, Sections II–IV.1).
+in Hilbert Space"* (`arXiv:2403.10527v4`, Sections II–IV.1).
 
 We model vertex-indexed Hilbert-space graph signals `f : V → H` on canonical shared carriers via
 `SignalSpace H V := PiLp 2 (fun _ : V ↦ H)` and the completed tensor product

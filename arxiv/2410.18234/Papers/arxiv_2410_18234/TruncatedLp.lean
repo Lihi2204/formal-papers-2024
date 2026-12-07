@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashish Khisti, M. Reza Ebrahimi, Hassan
    Dbouk, Arash Behboodi, Roland Memisevic, Christos Louizos, "Multi-Draft Speculative Sampling:
-   Canonical Decomposition and Theoretical Limits", arXiv:2410.18234 (v1),
+   Canonical Decomposition and Theoretical Limits", arXiv:2410.18234 (v2),
    https://arxiv.org/abs/2410.18234. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,11 +20,11 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
 /-!
-# Symmetric Two-Draft Linear Program and Truncated LP Approximation (`arXiv:2410.18234v1`)
+# Symmetric Two-Draft Linear Program and Truncated LP Approximation (`arXiv:2410.18234v2`)
 
 This module formalizes the symmetric `K = 2` linear-programming formulation, Algorithm 2's
 truncated linear program, prefix-objective reduction, greedy sorting optimality, and Appendix F's
-acceptance-probability suboptimality guarantee from `arXiv:2410.18234v1`:
+acceptance-probability suboptimality guarantee from `arXiv:2410.18234v2`:
 
 1. **Symmetric `K = 2` LP**: `IsSymmPairWeightMatrix`, `symmPairWeightsKernel`,
    `symmPairWeightsMarginal`, marginal equivalence with two-draft importance-weighted kernels,

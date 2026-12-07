@@ -32,7 +32,12 @@ standing paper assumptions for the mathematical errata documented in
      $2 \times 2$ SDP ($A_0 = E_{00}, b = (1), C = E_{11}$, KKT pair $(E_{00}, 0)$), the $(1, 1)$
      entry satisfies $X^k_{11} \ge k \alpha_{\min} \to +\infty$ and never converges to a KKT pair.
    - `erratum_alg2_zero_stepsize_not_kkt`: omitting $\alpha_0 > 0, \beta_0 > 0$ allows
-     $\alpha_0 = \beta_0 = 0$, stalling at $(0, 0)$ which is primal infeasible.
+     $\alpha_k = \beta_k = 0$, stalling the PDHG updates at $(0, 0)$ (primal infeasible, without
+     evaluating singular residual ratios $0/0$).
+   - `erratum_alg2_negative_stepsize_not_kkt`: omitting $\alpha_0 > 0, \beta_0 > 0$ also allows
+     $\alpha_0 = 1, \beta_0 = -1$ (satisfying $\alpha_0 \beta_0 \lVert \mathcal{A}
+     \rVert_{\mathrm{op}}^2 = -1 < 1$), keeping $(X^k)$ stuck at $0$ (primal infeasible) with
+     non-zero step sizes $\alpha_k > 0, \beta_k < 0$ at every step.
    - `erratum_appendix_kstar_inequality_reversed`: `Appendix.tex` line 226 writes $k^* > k$
      instead of $k > k^*$ when dividing by $\log \eta < 0$; false at $\epsilon_0 = 3/4, \eta = 1/2,
      k = 1$.
@@ -41,7 +46,8 @@ standing paper assumptions for the mathematical errata documented in
      explicit $2 \times 2$ feasible SDP trajectories where
      $\alpha_2 > \theta_{\max} \alpha_0 = 10^5$ and $\alpha_3 < \theta_{\min} \alpha_0 = 10^{-5}$,
      refuting `Appendix.tex` line 278.
-   - `erratum_alg5_undamped_theta_mismatch`: at $k = 1$, using the un-damped $\theta_1$ printed on
+   - `erratum_alg5_undamped_theta_mismatch`: at $k = 1$ (with $C = E_{00}, X^0 = 4 E_{00},
+     y^1 = (1)$ and nonzero ratio denominator), using the un-damped $\theta_1$ printed on
      `Algm_Conv.tex` line 179 disagrees with the DRS-coupled update using $\alpha_1 / \alpha_0 =
      1 - \omega_1 + \omega_1 \theta_1$.
 
@@ -51,7 +57,8 @@ Unless prefixed by a root namespace, declarations live in namespace `Papers.arxi
 
 - `erratum_lemma1_fails_without_R_bound`, `erratum_lemma1_fails_without_m_le_n_sq`.
 - `pdhgWrongSignStep`, `bpdrWrongSignIter`, `bpdrWrongSignSeq`, `erratum_alg2_wrong_sign_diverges`,
-  `erratum_alg2_zero_stepsize_not_kkt`, `erratum_appendix_kstar_inequality_reversed`.
+  `erratum_alg2_zero_stepsize_not_kkt`, `erratum_alg2_negative_stepsize_not_kkt`,
+  `erratum_appendix_kstar_inequality_reversed`.
 - `erratum_appendix_alpha_upper_bound_fails`, `erratum_appendix_alpha_lower_bound_fails`,
   `erratum_alg5_undamped_theta_mismatch`.
 
@@ -166,7 +173,7 @@ theorem erratum_lemma1_fails_without_m_le_n_sq :
 
 end Lemma1Errata
 
-/-! ### 2. Algorithms 2 & 3 (`- C` Proximal Sign, Zero Stepsizes) and Appendix `k^*` Inequality -/
+/-! ### 2. Algorithms 2 & 3 (`- C` Sign, Negative Stepsizes) and Appendix `k^*` Inequality -/
 
 section BalancingErrata
 
@@ -325,46 +332,146 @@ theorem erratum_alg2_wrong_sign_diverges :
   have hk4 : XStar.toMatrix 1 1 + 1 < (k : ℝ) * αMin := (div_lt_iff₀ hαMin).mp hk3
   linarith
 
+private lemma proj_psdCone_nonpos_symmSingle {c : ℝ} (hc : c ≤ 0) :
+    (ProperCone.psdCone (Fin 1)).proj
+      (c • Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0) = 0 := by
+  symm
+  rw [ProperCone.eq_proj_iff, ProperCone.mem_polar_psdCone_iff]
+  refine ⟨(ProperCone.psdCone (Fin 1)).zero_mem, by simp, ?_⟩
+  rw [sub_zero, ← neg_smul]
+  exact (ProperCone.psdCone (Fin 1)).smul_mem
+    (ProperCone.symmSingle_self_mem_psdCone 0) (neg_nonneg.mpr hc)
+
 /-- Counterexample showing that omitting $\alpha_0 > 0, \beta_0 > 0$ in Algorithms 2 and 3
 (`Algm_Conv.tex` lines 98 and 122, which write only $\alpha_0 \beta_0 < 1/\lambda_{\max}
-(\mathcal{A}^T \mathcal{A})$) allows $\alpha_0 = \beta_0 = 0$, stalling at $(0, 0)$ which is
-primal infeasible. -/
+(\mathcal{A}^T \mathcal{A})$) allows zero step sizes $\alpha_k = \beta_k = 0$: without evaluating
+singular residual ratios $0/0$, the PDHG updates (under either $+ C$ or the printed $- C$ sign)
+stall at $(0, 0)$, which is primal infeasible even though $(E_{00}, 0)$ is a KKT pair. -/
 theorem erratum_alg2_zero_stepsize_not_kkt :
     let A : Fin 1 → Matrix.SymmFrobenius (Fin 2) := ![Matrix.SymmFrobenius.symmSingle 0 0]
     let b : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
     let C : Matrix.SymmFrobenius (Fin 2) := Matrix.SymmFrobenius.symmSingle 1 1
-    ((0 : ℝ) * 0) * sdpOpNormSq A < 1 ∧
-      (∀ k : ℕ, bpdrSeq A b C 1 (1 / 2) (1 / 2) 0 0 1 0 0 k = (0, 0)) ∧
+    IsSdpKktPair A b C (Matrix.SymmFrobenius.symmSingle 0 0) 0 ∧
+      ((0 : ℝ) * 0) * sdpOpNormSq A < 1 ∧
+      (∀ k : ℕ, pdhgSeq A b C (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 1) 0 0 k = (0, 0)) ∧
+      pdhgWrongSignStep A b C 0 0 1 0 0 = (0, 0) ∧
       ¬ ∃ yStar, IsSdpKktPair A b C 0 yStar := by
   intro A b C
-  refine ⟨by norm_num, ?_, ?_⟩
-  · have hαβ : ∀ k : ℕ,
-        bpdrAlpha A b C 1 (1 / 2) (1 / 2) 0 0 1 0 0 k = 0 ∧
-        bpdrBeta A b C 1 (1 / 2) (1 / 2) 0 0 1 0 0 k = 0 := by
-      intro k
-      induction k with
-      | zero => exact ⟨bpdrAlpha_zero _ _ _ _ _ _ _ _ _ _ _, bpdrBeta_zero _ _ _ _ _ _ _ _ _ _ _⟩
-      | succ k ih =>
-        refine ⟨?_, ?_⟩
-        · rw [bpdrAlpha_succ, ih.1, ih.2]
-          dsimp only
-          rw [bpdrNextParams_def]
-          simp only [zero_div, zero_mul]
-          split_ifs <;> rfl
-        · rw [bpdrBeta_succ, ih.1, ih.2]
-          dsimp only
-          rw [bpdrNextParams_def]
-          simp only [zero_div, zero_mul]
-          split_ifs <;> rfl
+  have hkkt : IsSdpKktPair A b C (Matrix.SymmFrobenius.symmSingle 0 0) 0 := by
+    rw [isSdpKktPair_iff]
+    refine ⟨ProperCone.symmSingle_self_mem_psdCone 0, ?_, ?_, ?_⟩
+    · ext i
+      fin_cases i
+      simp [A, b, sdpForwardOp_apply, Matrix.SymmFrobenius.norm_sq_eq_sum_sq,
+        Matrix.SymmFrobenius.toMatrix_symmSingle_self]
+    · simpa [C] using ProperCone.symmSingle_self_mem_psdCone (1 : Fin 2)
+    · simp [C, Matrix.SymmFrobenius.toMatrix_symmSingle_self]
+  refine ⟨hkkt, by norm_num, ?_, ?_, ?_⟩
+  · intro k
+    induction k with
+    | zero => exact pdhgSeq_zero A b C (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 1) 0 0
+    | succ k ih =>
+      rw [pdhgSeq_succ, ih]
+      exact Prod.ext (by simp) (by simp)
+  · simp [pdhgWrongSignStep]
+  · rintro ⟨yStar, hkkt'⟩
+    have hb := (isSdpKktPair_iff.mp hkkt').2.1
+    rw [map_zero] at hb
+    have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 1) ↦ v.ofLp 0) hb
+    simp [b] at h0
+
+/-- Counterexample showing that omitting $\alpha_0 > 0, \beta_0 > 0$ in Algorithms 2 and 3
+(`Algm_Conv.tex` lines 98 and 122, which write only $\alpha_0 \beta_0 < 1/\lambda_{\max}
+(\mathcal{A}^T \mathcal{A})$) allows $\alpha_0 = 1, \beta_0 = -1$ (satisfying
+$\alpha_0 \beta_0 \lVert \mathcal{A} \rVert_{\mathrm{op}}^2 = -1 < 1$, with non-zero step sizes
+$\alpha_k > 0, \beta_k < 0$ at every iteration), under which the primal iterates stay stuck at
+$X^k = 0$ (primal infeasible) and never converge to a KKT pair. -/
+theorem erratum_alg2_negative_stepsize_not_kkt :
+    let A : Fin 1 → Matrix.SymmFrobenius (Fin 1) := ![Matrix.SymmFrobenius.symmSingle 0 0]
+    let b : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
+    let C : Matrix.SymmFrobenius (Fin 1) := 0
+    let α₀ : ℝ := 1
+    let β₀ : ℝ := -1
+    IsSdpKktPair A b C (Matrix.SymmFrobenius.symmSingle 0 0) 0 ∧
+      (α₀ * β₀) * sdpOpNormSq A < 1 ∧
+      (∀ k : ℕ,
+        0 < bpdrAlpha A b C 1 (1 / 2) (1 / 2) α₀ β₀ 1 0 0 k ∧
+        bpdrBeta A b C 1 (1 / 2) (1 / 2) α₀ β₀ 1 0 0 k < 0 ∧
+        (bpdrSeq A b C 1 (1 / 2) (1 / 2) α₀ β₀ 1 0 0 k).1 = 0) ∧
+      ¬ ∃ XStar yStar, IsSdpKktPair A b C XStar yStar ∧
+        Tendsto (fun k ↦ (bpdrSeq A b C 1 (1 / 2) (1 / 2) α₀ β₀ 1 0 0 k).1) atTop (𝓝 XStar) := by
+  intro A b C α₀ β₀
+  have hkkt : IsSdpKktPair A b C (Matrix.SymmFrobenius.symmSingle 0 0) 0 := by
+    rw [isSdpKktPair_iff]
+    refine ⟨ProperCone.symmSingle_self_mem_psdCone 0, ?_, by simp [C], by simp [C]⟩
+    ext i
+    fin_cases i
+    simp [A, b, sdpForwardOp_apply, Matrix.SymmFrobenius.norm_sq_eq_sum_sq,
+      Matrix.SymmFrobenius.toMatrix_symmSingle_self]
+  have hRA : (α₀ * β₀) * sdpOpNormSq A < 1 := by
+    rw [sdpOpNormSq_def]
+    dsimp only [α₀, β₀]
+    nlinarith [sq_nonneg ‖sdpForwardOp A‖]
+  have hstate : ∀ k : ℕ,
+      0 < bpdrAlpha A b C 1 (1 / 2) (1 / 2) α₀ β₀ 1 0 0 k ∧
+      bpdrBeta A b C 1 (1 / 2) (1 / 2) α₀ β₀ 1 0 0 k < 0 ∧
+      (bpdrSeq A b C 1 (1 / 2) (1 / 2) α₀ β₀ 1 0 0 k).1 = 0 ∧
+      0 ≤ ((bpdrSeq A b C 1 (1 / 2) (1 / 2) α₀ β₀ 1 0 0 k).2).ofLp 0 := by
     intro k
     induction k with
-    | zero => exact bpdrSeq_zero A b C 1 (1 / 2) (1 / 2) 0 0 1 0 0
+    | zero =>
+      rw [bpdrAlpha_zero, bpdrBeta_zero, bpdrSeq_zero]
+      refine ⟨by norm_num [α₀], by norm_num [β₀], rfl, by simp⟩
     | succ k ih =>
-      rw [bpdrSeq_eq_pdhgSeq, pdhgSeq_succ, ← bpdrSeq_eq_pdhgSeq, ih, (hαβ k).1, (hαβ k).2]
-      exact Prod.ext (by simp) (by simp)
-  · rintro ⟨yStar, -, hb, -, -⟩
-    have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 1) ↦ v.ofLp 0) hb
-    simp [A, b] at h0
+      rcases ih with ⟨hα, hβ, hX, hy⟩
+      set xy := bpdrSeq A b C 1 (1 / 2) (1 / 2) α₀ β₀ 1 0 0 k
+      set αk := bpdrAlpha A b C 1 (1 / 2) (1 / 2) α₀ β₀ 1 0 0 k
+      set βk := bpdrBeta A b C 1 (1 / 2) (1 / 2) α₀ β₀ 1 0 0 k
+      set θk := bpdrTheta A b C 1 (1 / 2) (1 / 2) α₀ β₀ 1 0 0 k
+      have hadj : sdpAdjointOp A xy.2 =
+          (xy.2.ofLp 0) • Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0 := by
+        ext i j
+        fin_cases i
+        fin_cases j
+        simp [A, sdpAdjointOp_apply]
+      have hXnext : (pdhgStep A b C αk βk θk xy.1 xy.2).1 = 0 := by
+        rw [pdhgStep_fst, hX, add_zero, hadj, zero_sub, smul_smul, ← neg_smul]
+        exact proj_psdCone_nonpos_symmSingle (by nlinarith)
+      have hynext : 0 ≤ ((pdhgStep A b C αk βk θk xy.1 xy.2).2).ofLp 0 := by
+        rw [pdhgStep_snd, hXnext, hX]
+        simp [A, b]
+        linarith
+      have hpow : (1 / 2 : ℝ) ^ k ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
+      have h1mε : 0 < 1 - (1 / 2 : ℝ) * (1 / 2 : ℝ) ^ k := by linarith
+      refine ⟨?_, ?_, ?_, ?_⟩
+      · rw [bpdrAlpha_succ]
+        dsimp only
+        rw [bpdrNextParams_def]
+        split_ifs
+        · exact div_pos hα h1mε
+        · exact hα
+        · exact mul_pos hα h1mε
+      · rw [bpdrBeta_succ]
+        dsimp only
+        rw [bpdrNextParams_def]
+        split_ifs
+        · exact mul_neg_of_neg_of_pos hβ h1mε
+        · exact hβ
+        · exact div_neg_of_neg_of_pos hβ h1mε
+      · rw [bpdrSeq_eq_pdhgSeq, pdhgSeq_succ, ← bpdrSeq_eq_pdhgSeq]
+        exact hXnext
+      · rw [bpdrSeq_eq_pdhgSeq, pdhgSeq_succ, ← bpdrSeq_eq_pdhgSeq]
+        exact hynext
+  refine ⟨hkkt, hRA, fun k ↦ ⟨(hstate k).1, (hstate k).2.1, (hstate k).2.2.1⟩, ?_⟩
+  rintro ⟨XStar, yStar, hkkt', hX⟩
+  have hb := (isSdpKktPair_iff.mp hkkt').2.1
+  have hconst : (fun k ↦ (bpdrSeq A b C 1 (1 / 2) (1 / 2) α₀ β₀ 1 0 0 k).1) = fun _ ↦ 0 :=
+    funext fun k ↦ (hstate k).2.2.1
+  rw [hconst] at hX
+  have hX0 : XStar = 0 := tendsto_nhds_unique hX tendsto_const_nhds
+  rw [hX0, map_zero] at hb
+  have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 1) ↦ v.ofLp 0) hb
+  simp [b] at h0
 
 /-- Counterexample to `Appendix.tex` line 226, which asserts
 $1 - \epsilon_0 \eta^k > \frac{1}{2} \iff \log(\frac{1}{2\epsilon_0}) > k \log \eta \iff k^* > k$
@@ -741,62 +848,103 @@ theorem erratum_appendix_alpha_lower_bound_fails :
 /-- Discrepancy at $k = 1$ between the literal un-damped extrapolation $\theta_1$ printed on
 `Algm_Conv.tex` line 179 and the DRS-coupled extrapolation $\alpha_1 / \alpha_0 = 1 - \omega_1 +
 \omega_1 \theta_1$ required by `Appendix.tex` line 154: on $n = 1, m = 1, A_0 = E_{00}, b = (1),
-C = 0, \epsilon = 1, X^0 = 2 E_{00}, y^1 = (1)$, the two $y^2$ updates differ strictly. -/
+C = E_{00}, \epsilon = 1, X^0 = 4 E_{00}, y^1 = (1)$ (where the ratio denominator equals $1 \ne 0$
+and $(E_{00}, (-1))$ is a KKT pair), the two $y^2$ updates differ strictly. -/
 theorem erratum_alg5_undamped_theta_mismatch :
     let A : Fin 1 → Matrix.SymmFrobenius (Fin 1) :=
       ![Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0]
     let b : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
+    let C : Matrix.SymmFrobenius (Fin 1) := Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0
     let X₀ : Matrix.SymmFrobenius (Fin 1) :=
-      (2 : ℝ) • Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0
+      (4 : ℝ) • Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0
     let y₁ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1]
-    let X₁ := (ProperCone.psdCone (Fin 1)).proj (X₀ - (1 : ℝ) • (sdpAdjointOp A y₁ + 0))
+    let X₁ := (ProperCone.psdCone (Fin 1)).proj (X₀ - (1 : ℝ) • (sdpAdjointOp A y₁ + C))
     let θ₁ := tuningFreeTheta A tuningFreeThetaMin tuningFreeThetaMax 1 X₀ X₁ y₁
     let α₁ := tuningFreeFactor (omegaSeq 1) θ₁ * 1
     let β₁ := (1 * α₁)⁻¹
     let y₂_literal := y₁ + β₁ • (sdpForwardOp A (X₁ + θ₁ • (X₁ - X₀)) - b)
-    let y₂_drs := (pdhgDrsOrderStep A b 0 1⁻¹ 1 α₁ X₀ y₁).2
-    y₂_literal ≠ y₂_drs := by
-  intro A b X₀ y₁ X₁ θ₁ α₁ β₁ y₂_literal y₂_drs
-  have hX₁ : X₁ = Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0 := by
-    have harg : X₀ - (1 : ℝ) • (sdpAdjointOp A y₁ + 0) =
-        Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0 := by
+    let y₂_drs := (pdhgDrsOrderStep A b C 1⁻¹ 1 α₁ X₀ y₁).2
+    IsSdpKktPair A b C (Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0) (WithLp.toLp 2 ![-1]) ∧
+      ‖X₁ - X₀ + (1 : ℝ) • sdpAdjointOp A y₁‖ ≠ 0 ∧
+      y₂_literal ≠ y₂_drs := by
+  intro A b C X₀ y₁ X₁ θ₁ α₁ β₁ y₂_literal y₂_drs
+  have hkkt :
+      IsSdpKktPair A b C (Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0)
+        (WithLp.toLp 2 ![-1]) := by
+    rw [isSdpKktPair_iff]
+    refine ⟨ProperCone.symmSingle_self_mem_psdCone 0, ?_, ?_, ?_⟩
+    · ext i
+      fin_cases i
+      simp [A, b, sdpForwardOp_apply, Matrix.SymmFrobenius.norm_sq_eq_sum_sq,
+        Matrix.SymmFrobenius.toMatrix_symmSingle_self]
+    · have hzero : C + sdpAdjointOp A (WithLp.toLp 2 ![-1]) = 0 := by
+        ext i j
+        fin_cases i
+        fin_cases j
+        simp [C, A, sdpAdjointOp_apply]
+      rw [hzero]
+      exact (ProperCone.psdCone (Fin 1)).zero_mem
+    · have hzero : C + sdpAdjointOp A (WithLp.toLp 2 ![-1]) = 0 := by
+        ext i j
+        fin_cases i
+        fin_cases j
+        simp [C, A, sdpAdjointOp_apply]
+      rw [hzero, inner_zero_left]
+  have hX₁ : X₁ = (2 : ℝ) • Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0 := by
+    have harg : X₀ - (1 : ℝ) • (sdpAdjointOp A y₁ + C) =
+        (2 : ℝ) • Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0 := by
       ext i j
       fin_cases i
       fin_cases j
-      simp [X₀, A, y₁, sdpAdjointOp_apply]
+      simp [X₀, A, y₁, C, sdpAdjointOp_apply]
       norm_num
     dsimp only [X₁]
     rw [harg]
-    exact ProperCone.proj_of_mem (ProperCone.symmSingle_self_mem_psdCone 0)
-  have hproj : (ProperCone.psdCone (Fin 1)).proj (X₀ - (1 : ℝ) • (sdpAdjointOp A y₁ + 0)) =
-      Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0 := hX₁
-  have hθ₁ : θ₁ = tuningFreeThetaMin := by
+    exact ProperCone.proj_of_mem
+      ((ProperCone.psdCone (Fin 1)).smul_mem (ProperCone.symmSingle_self_mem_psdCone 0)
+        (by norm_num))
+  have hproj : (ProperCone.psdCone (Fin 1)).proj (X₀ - (1 : ℝ) • (sdpAdjointOp A y₁ + C)) =
+      (2 : ℝ) • Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0 := hX₁
+  have he00_norm : ‖Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0‖ = 1 := by
+    have hsq : ‖Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0‖ ^ 2 = 1 := by
+      rw [Matrix.SymmFrobenius.norm_sq_eq_sum_sq]
+      simp [Matrix.SymmFrobenius.toMatrix_symmSingle_self]
+    exact (sq_eq_one_iff.mp hsq).resolve_right
+      (by linarith [norm_nonneg (Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0)])
+  have hden_vec : X₁ - X₀ + (1 : ℝ) • sdpAdjointOp A y₁ =
+      -(Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0) := by
+    ext i j
+    fin_cases i
+    fin_cases j
+    simp [hX₁, X₀, A, y₁, sdpAdjointOp_apply]
+    ring
+  have hden_norm : ‖X₁ - X₀ + (1 : ℝ) • sdpAdjointOp A y₁‖ = 1 := by
+    rw [hden_vec, norm_neg, he00_norm]
+  have hnum_norm : ‖X₁‖ = 2 := by
+    rw [hX₁, norm_smul, Real.norm_of_nonneg (by norm_num), he00_norm, mul_one]
+  have hθ₁ : θ₁ = 2 := by
     dsimp only [θ₁]
-    rw [tuningFreeTheta_def, tuningFreeRatio_def, hX₁, tuningFreeThetaMin_def,
-      tuningFreeThetaMax_def]
-    have hden : Matrix.SymmFrobenius.symmSingle (0 : Fin 1) 0 - X₀ +
-        (1 : ℝ) • sdpAdjointOp A y₁ = 0 := by
-      ext i j
-      fin_cases i
-      fin_cases j
-      simp [X₀, A, y₁, sdpAdjointOp_apply]
-      ring
-    rw [hden, norm_zero, div_zero]
+    rw [tuningFreeTheta_def, tuningFreeRatio_def, hnum_norm, hden_norm,
+      tuningFreeThetaMin_def, tuningFreeThetaMax_def]
     norm_num
-  have hα₁_gt : θ₁ < α₁ := by
+  have hα₁_lt : α₁ < θ₁ := by
     dsimp only [α₁]
-    rw [hθ₁, tuningFreeFactor_def, tuningFreeThetaMin_def]
+    rw [hθ₁, tuningFreeFactor_def]
     have hω : omegaSeq 1 < 1 := by
       rw [omegaSeq_def]
       exact Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (by norm_num)
     nlinarith [omegaSeq_pos 1]
+  have hα₁_pos : 0 < α₁ := by
+    dsimp only [α₁]
+    rw [hθ₁, tuningFreeFactor_def]
+    nlinarith [omegaSeq_pos 1]
   have hβ₁_pos : 0 < β₁ := by
     dsimp only [β₁]
-    have hθ_pos : 0 < θ₁ := by rw [hθ₁, tuningFreeThetaMin_def]; norm_num
-    exact inv_pos.mpr (mul_pos zero_lt_one (by linarith))
+    exact inv_pos.mpr (mul_pos zero_lt_one hα₁_pos)
   have hβ_eq : β₁ = 1⁻¹ / α₁ := by
     dsimp only [β₁]
     ring
+  refine ⟨hkkt, by rw [hden_norm]; norm_num, ?_⟩
   intro heq
   have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 1) ↦ v.ofLp 0) heq
   dsimp only [y₂_literal, y₂_drs] at h0
@@ -806,8 +954,10 @@ theorem erratum_alg5_undamped_theta_mismatch :
     hX₁, hproj, A, b, X₀, Matrix.cons_val_zero, map_add, map_smul, map_sub,
     Matrix.SymmFrobenius.inner_symmSingle_self_left,
     Matrix.SymmFrobenius.toMatrix_symmSingle_apply_left, div_one] at h0
-  rw [hβ_eq] at h0
-  nlinarith
+  rw [hβ_eq, hθ₁] at h0
+  have hmul : α₁ * (1⁻¹ / α₁) = 1 := by
+    field_simp [hα₁_pos.ne']
+  nlinarith [hα₁_lt, hmul]
 
 end TuningFreeErrata
 

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alex Kalbach, Ted Chinburg,
-"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v1),
-https://arxiv.org/abs/2410.22196v1. Original paper copyright (c) 2024 the author(s),
+"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v2),
+https://arxiv.org/abs/2410.22196v2. Original paper copyright (c) 2024 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -20,7 +20,7 @@ adjacent-swap size decrease when the Lovász ordering condition fails, logarithm
 swap counts, binary bit-length bounds on vector norms and `S(B)` for `c`-bit integer bases, and the
 denominator-clearing least-common-multiple construction scaling `c`-bit rational bases to integer
 bases from Section 4 of Alex Kalbach and Ted Chinburg, *LLL Algorithm for Lattice Basis Reduction*
-(`arXiv:2410.22196v1`).
+(`arXiv:2410.22196v2`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ bases from Section 4 of Alex Kalbach and Ted Chinburg, *LLL Algorithm for Lattic
 
 ## Source correspondence
 
-Corresponds to Section 4 of `main.tex` (`arXiv:2410.22196v1`):
+Corresponds to Section 4 of `main.tex` (`arXiv:2410.22196v2`):
 - Section 4, Lemma 4.4 (`main.tex:525-531`):
   `Papers.arxiv_2410_22196.IsIntBasis.exists_pos_nat_basisSize`,
   `Papers.arxiv_2410_22196.IsIntBasis.one_le_basisSize`.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Mahesh Krishna, "Noncommutative
    Donoho-Stark-Elad-Bruckstein-Ricaud-Torr\'{e}sani Uncertainty Principle", arXiv:2406.08504,
-   https://arxiv.org/abs/2406.08504v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2406.08504v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 
 Formalization of the classical finite-dimensional uncertainty principles presented in the
 introductory section of K. Mahesh Krishna, *Noncommutative
-Donoho-Stark-Elad-Bruckstein-Ricaud-Torrésani Uncertainty Principle* (`arXiv:2406.08504v1`),
+Donoho-Stark-Elad-Bruckstein-Ricaud-Torrésani Uncertainty Principle* (`arXiv:2406.08504v2`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence (`UNCERTAINTY.tex`, lines 105–136)

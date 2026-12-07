@@ -46,26 +46,34 @@ Zhang, and Xiong (`arXiv:2401.15941v1`, 2024-01-29).
   `correctorQMatrixQ0_isNonsingularMMatrix`, `correctorEMatrixQ0_isNonsingularMMatrix`.
 - **Source-discrepancy counterexamples and intended-domain witnesses**:
   `predictorSignTypo_not_isZMatrix_witness`, `predictorNegAii_not_isZMatrix_witness`,
-  `predictorNegTemp_not_isZMatrix_witness`, `predictorAtomicScale_discrepancy_witness`,
-  `witness_theorem1_periodic1D_two`.
+  `predictorNegAlpha_not_isZMatrix_witness`, `predictorNegBeta_not_isZMatrix_witness`,
+  `predictorNegZ_not_isZMatrix_witness`, `predictorNegTemp_not_isZMatrix_witness`,
+  `predictorAtomicScale_discrepancy_witness`, `witness_theorem1_periodic1D_two`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2401.15941v1`, 2024-01-29):
-  - , , ,
-     (lines 618–706), Theorem 1  (lines 713–718), and Appendix A
+  - Section 3.4, Eqs. (3.7a)–(3.12a) (lines 618–706), Theorem 1 (lines 713–718), and Appendix A
     Tableaux A.1–A.3.
 
 ## Formalization Notes
 
-- `\eqref{full_PDE_final_1st}` and `\eqref{full_PDE_immediate}` write $z^3(B - E)$ in the
-  predictor `B`-equation instead of $4 z^3(E - B)$ from `\eqref{RDE_2D}`, whereas
-  `\eqref{Simplified form_2}` writes `-a_{ii} Z_h` on the left-hand side. Assembling the
-  reversed-sign source into `M₃ = +a_{ii} Z_h` breaks `IsZMatrix` and `IsNonsingularMMatrix`
-  (`predictorSignTypo_not_isZMatrix_witness`).
-- `\eqref{Simplified form_2}` defines $Z_h$ with entries $z^3$ omitting the factor `4` from
-  $4 z^3(E - B)$ in `\eqref{RDE_2D}` (`predictorAtomicScale_discrepancy_witness`). Both `4 z^3`
-  and `z^3` couplings are covered by the general `cB ≥ 0` parameter and concrete specializations.
+- Eq. (3.1b) and Eq. (3.4b) write $z^3(B - E)$ in the predictor `B`-equation instead of
+  $4 z^3(E - B)$ from Eq. (2.1b), whereas Eq. (3.7b) writes `-a_{ii} Z_h` on the left-hand side.
+  Assembling the reversed-sign source into `M₃ = +a_{ii} Z_h` breaks `IsZMatrix` and
+  `IsNonsingularMMatrix` (`predictorSignTypo_not_isZMatrix_witness`).
+- Eq. (3.7b) defines $Z_h$ with entries $z^3$ omitting the factor `4` from $4 z^3(E - B)$ in
+  Eq. (2.1b) (`predictorAtomicScale_discrepancy_witness`). Both `4 z^3` and `z^3` couplings are
+  covered by the general `cB ≥ 0` parameter and concrete specializations.
+- Theorem 1 (`main.tex`, line 715) writes $\tilde{U}^{(i)} \ge 0$, whereas $\sigma(\tilde{T}) =
+  z^3 / \tilde{T}^3$ (Eq. (1.2)) divides by zero at $\tilde{T} = \tilde{B}^{1/4} = 0$ (where
+  Requirement III in Section 1 assumes $T > 0$). Thus `predictorMatrixQ0_isNonsingularMMatrix`
+  covers all $\sigma \ge 0$ and $c_B \ge 0$, while `predictorMatrixQ0OfTemp_isNonsingularMMatrix`
+  and `predictorMatrixQ0OfTemp_fourth_root_isNonsingularMMatrix` require the classical domain
+  guard $0 < \tilde{T}$ ($0 < \tilde{B}$) together with explicit $0 < \mathrm{vol}, \Delta t$ and
+  $0 \le a_{ii}, \alpha_0, \beta_0, z$ (witnessed sharp by `predictorNegAii_not_isZMatrix_witness`,
+  `predictorNegAlpha_not_isZMatrix_witness`, `predictorNegBeta_not_isZMatrix_witness`,
+  `predictorNegZ_not_isZMatrix_witness`, and `predictorNegTemp_not_isZMatrix_witness`).
 -/
 
 public section
@@ -657,6 +665,72 @@ theorem predictorNegAii_not_isZMatrix_witness :
   intro A
   have hentry : A (Sum.inl 0) (Sum.inr 0) = 1 := by
     simp [A, predictorMatrixQ0_def, predictorBlock12_def, absorptionMatrixQ0_apply]
+  have hnotZ : ¬ A.IsZMatrix := fun hZ ↦ by
+    linarith [hentry, hZ.offDiag_nonpos (Sum.inl_ne_inr (a := (0 : ZMod 2)) (b := (0 : ZMod 2)))]
+  exact ⟨by linarith [hentry], hnotZ, fun hM ↦ hnotZ hM.isZMatrix, fun hM ↦ hnotZ hM.isZMatrix⟩
+
+/-- Sharpness in `0 ≤ α₀`: when the linear diffusion stabilization weight is negative (`α₀ = -1`),
+`predictorMatrixQ0` has a strictly positive off-diagonal entry in `M₁` and fails `IsZMatrix`,
+`IsMMatrix`, and `IsNonsingularMMatrix`. -/
+theorem predictorNegAlpha_not_isZMatrix_witness :
+    let A := predictorMatrixQ0 (ι := ZMod 2) 1 1 1 (-1) 1
+      (stiffnessQ0Periodic1D 2 1) (fun _ ↦ 1) (fun _ ↦ 4)
+    (0 : ℝ) < A (Sum.inl 0) (Sum.inl 1) ∧
+      ¬ A.IsZMatrix ∧ ¬ A.IsMMatrix ∧ ¬ A.IsNonsingularMMatrix := by
+  intro A
+  have hstiff01 : (-stiffnessQ0Periodic1D 2 1) (0 : ZMod 2) 1 = -2 := by
+    simp only [stiffnessQ0Periodic1D_apply, Matrix.neg_apply, Matrix.periodicLaplacian_apply,
+      ite_eq_right (by decide : (1 : ZMod 2) ≠ 0),
+      ite_eq_left (by decide : (1 : ZMod 2) = 0 - 1)]
+    norm_num
+  have hentry : A (Sum.inl 0) (Sum.inl 1) = 2 := by
+    simp only [A, predictorMatrixQ0_def, Matrix.fromBlocks_apply₁₁,
+      predictorBlock11_eq_diag_add_smul, Matrix.add_apply,
+      Matrix.diagonal_apply_ne _ (by decide : (0 : ZMod 2) ≠ 1), zero_add,
+      Matrix.smul_apply, smul_eq_mul, hstiff01]
+    norm_num
+  have hnotZ : ¬ A.IsZMatrix := fun hZ ↦ by
+    linarith [hentry, hZ.offDiag_nonpos
+      (Sum.inl_injective.ne (by decide : (0 : ZMod 2) ≠ 1))]
+  exact ⟨by linarith [hentry], hnotZ, fun hM ↦ hnotZ hM.isZMatrix, fun hM ↦ hnotZ hM.isZMatrix⟩
+
+/-- Sharpness in `0 ≤ β₀`: when the `B`-equation linear diffusion stabilization weight is negative
+(`β₀ = -1`), `predictorMatrixQ0` has a strictly positive off-diagonal entry in `M₄` and fails
+`IsZMatrix`, `IsMMatrix`, and `IsNonsingularMMatrix`. -/
+theorem predictorNegBeta_not_isZMatrix_witness :
+    let A := predictorMatrixQ0 (ι := ZMod 2) 1 1 1 1 (-1)
+      (stiffnessQ0Periodic1D 2 1) (fun _ ↦ 1) (fun _ ↦ 4)
+    (0 : ℝ) < A (Sum.inr 0) (Sum.inr 1) ∧
+      ¬ A.IsZMatrix ∧ ¬ A.IsMMatrix ∧ ¬ A.IsNonsingularMMatrix := by
+  intro A
+  have hstiff01 : (-stiffnessQ0Periodic1D 2 1) (0 : ZMod 2) 1 = -2 := by
+    simp only [stiffnessQ0Periodic1D_apply, Matrix.neg_apply, Matrix.periodicLaplacian_apply,
+      ite_eq_right (by decide : (1 : ZMod 2) ≠ 0),
+      ite_eq_left (by decide : (1 : ZMod 2) = 0 - 1)]
+    norm_num
+  have hentry : A (Sum.inr 0) (Sum.inr 1) = 2 := by
+    simp only [A, predictorMatrixQ0_def, Matrix.fromBlocks_apply₂₂,
+      predictorBlock22_eq_diag_add_smul, Matrix.add_apply,
+      Matrix.diagonal_apply_ne _ (by decide : (0 : ZMod 2) ≠ 1), zero_add,
+      Matrix.smul_apply, smul_eq_mul, hstiff01]
+    norm_num
+  have hnotZ : ¬ A.IsZMatrix := fun hZ ↦ by
+    linarith [hentry, hZ.offDiag_nonpos
+      (Sum.inr_injective.ne (by decide : (0 : ZMod 2) ≠ 1))]
+  exact ⟨by linarith [hentry], hnotZ, fun hM ↦ hnotZ hM.isZMatrix, fun hM ↦ hnotZ hM.isZMatrix⟩
+
+/-- Sharpness in `0 ≤ z`: when atomic mass number is negative (`z = -1 < 0`) at positive
+temperature `T̃ = 1`, `σ(-1, 1) = -1 < 0` produces a positive off-diagonal entry in `M₂` so
+`predictorMatrixQ0OfTemp` fails `IsZMatrix`, `IsMMatrix`, and `IsNonsingularMMatrix`. -/
+theorem predictorNegZ_not_isZMatrix_witness :
+    let A := predictorMatrixQ0OfTemp (ι := ZMod 2) 1 1 1 1 1
+      (stiffnessQ0Periodic1D 2 1) (fun _ ↦ -1) (fun _ ↦ 1) (fun _ ↦ -4)
+    (0 : ℝ) < A (Sum.inl 0) (Sum.inr 0) ∧
+      ¬ A.IsZMatrix ∧ ¬ A.IsMMatrix ∧ ¬ A.IsNonsingularMMatrix := by
+  intro A
+  have hentry : A (Sum.inl 0) (Sum.inr 0) = 1 := by
+    simp [A, predictorMatrixQ0OfTemp_def, predictorMatrixQ0_def, predictorBlock12_def,
+      absorptionMatrixQ0_apply, absorptionCrossSection_def]; norm_num
   have hnotZ : ¬ A.IsZMatrix := fun hZ ↦ by
     linarith [hentry, hZ.offDiag_nonpos (Sum.inl_ne_inr (a := (0 : ZMod 2)) (b := (0 : ZMod 2)))]
   exact ⟨by linarith [hentry], hnotZ, fun hM ↦ hnotZ hM.isZMatrix, fun hM ↦ hnotZ hM.isZMatrix⟩

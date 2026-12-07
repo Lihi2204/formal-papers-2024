@@ -21,9 +21,9 @@ import Mathlib.RingTheory.SimpleModule.WedderburnArtin
 /-!
 # Section 2: Reduction to the Semisimple Case
 
-Formalization of Section 2 (`\label{sec:reduction}`) of Mináč–Nguyen–Tân (`arXiv:2409.01922`):
+Formalization of Section 2 of Mináč–Nguyen–Tân (`arXiv:2409.01922`):
 
-1. **One-sided vs. two-sided invertibility in finite rings (`\label{prop:left-right}`)**:
+1. **One-sided vs. two-sided invertibility in finite rings (Proposition 2.1)**:
    `isUnit_tfae_of_finite`, `isUnit_iff_exists_mul_left`, `isUnit_iff_exists_mul_right`, and
    `exists_mul_left_iff_exists_mul_right`.
 2. **Jacobson radical and wreath/lexicographic product decomposition**:
@@ -51,14 +51,16 @@ Formalization of Section 2 (`\label{sec:reduction}`) of Mináč–Nguyen–Tân 
 ## Source correspondence
 
 `perfect_unitary_cayley.tex` (`arXiv:2409.01922`, Section 2):
-* `\label{prop:left-right}`: `isUnit_tfae_of_finite`, `isUnit_iff_exists_mul_left`,
+* Proposition 2.1: `isUnit_tfae_of_finite`, `isUnit_iff_exists_mul_left`,
   `isUnit_iff_exists_mul_right`, `exists_mul_left_iff_exists_mul_right`.
-* Equation (2.1) and Proposition 2.4: `unitaryCayleyGraph_iso_quotient_jacobson_lexProd`,
+* Section 2 wreath-product display (`G_R ≅ G_{R^{ss}} * E_n`) and Proposition 2.4:
+  `unitaryCayleyGraph_iso_quotient_jacobson_lexProd`,
   `isPerfect_unitaryCayleyGraph_iff_quotient_jacobson`.
-* Equation (2.2): `nonempty_semisimpleWedderburnData`.
+* Section 2 Artin–Wedderburn display (`R = ∏ R_i × ∏ M_{d_j}(F_j)`):
+  `nonempty_semisimpleWedderburnData`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_01922
 
@@ -66,7 +68,7 @@ section FiniteUnits
 
 variable {R : Type*} [Ring R] [Finite R]
 
-/-- **Proposition 2.1 (`\label{prop:left-right}`)**: in a finite unital associative ring `R`,
+/-- **Proposition 2.1**: in a finite unital associative ring `R`,
 two-sided invertibility, left invertibility, and right invertibility are equivalent. -/
 theorem isUnit_tfae_of_finite (r : R) :
     List.TFAE [IsUnit r, ∃ s : R, s * r = 1, ∃ s : R, r * s = 1] := by
@@ -179,8 +181,8 @@ theorem isUnit_iff_isUnit_quotient_jacobson {R : Type*} [Ring R] [Finite R] (x :
   obtain ⟨w, hw⟩ := (isUnit_iff_exists_mul_left (y * x)).1 hyx_unit
   exact (isUnit_iff_exists_mul_left x).2 ⟨w * y, by rwa [mul_assoc]⟩
 
-/-- **Equation (2.1)**: for any finite ring `R`, the unitary Cayley graph `unitaryCayleyGraph R`
-is isomorphic to the lexicographic product
+/-- **Section 2 wreath-product display (`G_R ≅ G_{R^{ss}} * E_n`)**: for any finite ring `R`,
+the unitary Cayley graph `unitaryCayleyGraph R` is isomorphic to the lexicographic product
 `(unitaryCayleyGraph (R ⧸ Ring.jacobson R)).lexProd (⊥ : SimpleGraph (Ring.jacobson R))`. -/
 noncomputable def unitaryCayleyGraph_iso_quotient_jacobson_lexProd
     (R : Type*) [Ring R] [Finite R] :

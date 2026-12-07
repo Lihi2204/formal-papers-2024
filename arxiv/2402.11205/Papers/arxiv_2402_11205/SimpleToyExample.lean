@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Diyi Liu, Weijie Du, Lin Lin, James P.
    Vary, Chao Yang, "An Efficient Quantum Circuit for Block Encoding a Pairing Hamiltonian",
-   arXiv:2402.11205 (v1), https://arxiv.org/abs/2402.11205. Original paper copyright (c) 2024
+   arXiv:2402.11205 (v3), https://arxiv.org/abs/2402.11205. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2402_11205.SparseAndSelectCircuit
 
 /-!
-# Section 5.1: Four-Term Simple Pairing Toy Example (`arXiv:2402.11205v1`)
+# Section 5.1: Four-Term Simple Pairing Toy Example (`arXiv:2402.11205v3`)
 
 This module formalizes Section 5.1 (`examples.tex:5-166`) of D. Liu, W. Du, L. Lin, J. P. Vary,
 and C. Yang, *"An Efficient Quantum Circuit for Block Encoding a Pairing Hamiltonian"*
-(`arXiv:2402.11205v1`) under standard Lean axioms.
+(`arXiv:2402.11205v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,19 +49,19 @@ and C. Yang, *"An Efficient Quantum Circuit for Block Encoding a Pairing Hamilto
 
 ## Source correspondence
 
-- `examples.tex:6-15`, `\label{eq:hsimple}` (Eq. (25)): `simpleToyHamiltonian`,
+- `Eq. (25)` (`examples.tex:6-15`): `simpleToyHamiltonian`,
   `simpleToyHamiltonian_eq_sum_hop`, `bitsToNat_fin_two`,
   `natToBits_two_zero`–`natToBits_two_three`,
   `simpleToyFermionHamiltonian_mulVec_single_eq_zero_iff`,
   `simpleToyFermionHamiltonian_pairEmbed_entry`.
-- `examples.tex:45-126`, `\label{fig:u01new}`, `\label{fig:u23new}` (Figures 11–12):
+- `Figures 11–12` (`examples.tex:45-126`):
   `simpleToyU0`–`simpleToyU3`, `ocGateCircuit_simpleToyTerms`.
-- `examples.tex:129-165`, `\label{fig:udetailnew}` (Figure 13):
+- `Figure 13` (`examples.tex:129-165`):
   `simpleToyU1_slice1_mulVec`–`simpleToyU1_slice4_mulVec`, `simpleToyU1_mulVec_udetail`.
 
 ## Formalization notes
 
-In Figures 11–13 (`\label{fig:u01new}`, `\label{fig:u23new}`, `\label{fig:udetailnew}`), the final
+In Figures 11–13 (`examples.tex:45-165`), the final
 open-control CNOT uncomputing the controlling ancilla $a$ in the off-diagonal blocks $U_1$ and
 $U_2$ is drawn without selection-register controls on $|l_0, l_1\rangle$. As proved in
 `simpleToyLiteralOC_corrupts_udetail`, omitting selection control causes $U_2$'s final CNOT to

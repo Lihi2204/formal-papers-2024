@@ -75,7 +75,7 @@ Formalizes Section 5.1, Section 5.2, and all seven counterexamples in
 `arXiv:2412.17230v1`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Topology Matrix MatrixOrder
@@ -102,7 +102,7 @@ private lemma posDef_of_isSymm_of_forall_pos {n : Type*} [Fintype n]
   Matrix.PosDef.of_dotProduct_mulVec_pos (Matrix.isHermitian_iff_isSymm.mpr hS) fun x hx ↦ by
     simpa using h x hx
 
-private lemma posSemidef_transpose_mul_mul {n m : Type*} [Finite n] [Fintype m] (M : Matrix m n ℝ)
+private lemma posSemidef_transpose_mul_mul {n m : Type*} [Fintype m] (M : Matrix m n ℝ)
     {S : Matrix m m ℝ} (hS : S.PosSemidef) : (Mᵀ * S * M).PosSemidef := by
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
   exact hS.conjTranspose_mul_mul_same M
@@ -219,7 +219,7 @@ section Example2
 
 /-- Open-loop unstable $4 \times 4$ state transition matrix for the four-dimensional numerical
 benchmark. -/
-noncomputable def ex2A : Matrix (Fin 4) (Fin 4) ℝ :=
+@[expose] noncomputable def ex2A : Matrix (Fin 4) (Fin 4) ℝ :=
   !![0.3, 0.4, 0.2, 0.2;
      0.2, 0.3, 0.3, 0.2;
      0.2, 0.2, 0.4, 0.4;
@@ -231,14 +231,14 @@ theorem ex2A_def :
               0.2, 0.2, 0.4, 0.4; 0.4, 0.2, 0.2, 0.4] := rfl
 
 /-- Input matrix $B = I_4$ for the four-dimensional numerical benchmark. -/
-def ex2B : Matrix (Fin 4) (Fin 4) ℝ := 1
+@[expose] def ex2B : Matrix (Fin 4) (Fin 4) ℝ := 1
 
 /-- Definitional formula for `ex2B`. -/
 theorem ex2B_def : ex2B = (1 : Matrix (Fin 4) (Fin 4) ℝ) := rfl
 
 /-- State cost weight matrix for the four-dimensional numerical benchmark (identity plus the
 $C_4$ cycle Laplacian). -/
-noncomputable def ex2Q : Matrix (Fin 4) (Fin 4) ℝ :=
+@[expose] noncomputable def ex2Q : Matrix (Fin 4) (Fin 4) ℝ :=
   !![3, -1, 0, -1; -1, 3, -1, 0; 0, -1, 3, -1; -1, 0, -1, 3]
 
 /-- Definitional formula for `ex2Q`. -/
@@ -246,32 +246,32 @@ theorem ex2Q_def :
     ex2Q = !![3, -1, 0, -1; -1, 3, -1, 0; 0, -1, 3, -1; -1, 0, -1, 3] := rfl
 
 /-- Control cost weight matrix $R = I_4$ for the four-dimensional numerical benchmark. -/
-def ex2R : Matrix (Fin 4) (Fin 4) ℝ := 1
+@[expose] def ex2R : Matrix (Fin 4) (Fin 4) ℝ := 1
 
 /-- Definitional formula for `ex2R`. -/
 theorem ex2R_def : ex2R = (1 : Matrix (Fin 4) (Fin 4) ℝ) := rfl
 
 /-- Discount factor $r = 4 / 5$ for the four-dimensional numerical benchmark. -/
-noncomputable def ex2r : ℝ := 4 / 5
+@[expose] noncomputable def ex2r : ℝ := 4 / 5
 
 /-- Definitional formula for `ex2r`. -/
 theorem ex2r_def : ex2r = 4 / 5 := rfl
 
 /-- Initial-state mean vector $[1, 2, 3, 4]^\top$ for the four-dimensional numerical benchmark. -/
-def ex2Mu₀ : Fin 4 → ℝ := ![1, 2, 3, 4]
+@[expose] def ex2Mu₀ : Fin 4 → ℝ := ![1, 2, 3, 4]
 
 /-- Definitional formula for `ex2Mu₀`. -/
 theorem ex2Mu₀_def : ex2Mu₀ = ![1, 2, 3, 4] := rfl
 
 /-- Initial-state covariance matrix $5 I_4$ for the four-dimensional numerical benchmark. -/
-def ex2Sigma₀ : Matrix (Fin 4) (Fin 4) ℝ := (5 : ℝ) • 1
+@[expose] def ex2Sigma₀ : Matrix (Fin 4) (Fin 4) ℝ := (5 : ℝ) • 1
 
 /-- Definitional formula for `ex2Sigma₀`. -/
 theorem ex2Sigma₀_def : ex2Sigma₀ = (5 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) := rfl
 
 /-- Additive noise covariance matrix $\frac{1}{100} I_4$ for the four-dimensional numerical
 benchmark. -/
-noncomputable def ex2Sigma : Matrix (Fin 4) (Fin 4) ℝ := (1 / 100 : ℝ) • 1
+@[expose] noncomputable def ex2Sigma : Matrix (Fin 4) (Fin 4) ℝ := (1 / 100 : ℝ) • 1
 
 /-- Definitional formula for `ex2Sigma`. -/
 theorem ex2Sigma_def : ex2Sigma = (1 / 100 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) := rfl
@@ -459,7 +459,7 @@ section Example1
 
 /-- Continuous-time state matrix $A_c \in \mathbb{R}^{6 \times 6}$ of the turbocharged diesel
 engine with exhaust gas recirculation. -/
-noncomputable def ex1Ac : Matrix (Fin 6) (Fin 6) ℝ :=
+@[expose] noncomputable def ex1Ac : Matrix (Fin 6) (Fin 6) ℝ :=
   !![-0.4125, -0.0248, 0.0741, 0.0089, 0, 0;
      101.5873, -7.2651, 2.7608, 2.8068, 0, 0;
      0.0704, 0.0085, -0.0741, -0.0089, 0, 0.0200;
@@ -478,7 +478,7 @@ theorem ex1Ac_def :
 
 /-- Continuous-time input matrix $B_c \in \mathbb{R}^{6 \times 2}$ of the turbocharged diesel
 engine. -/
-noncomputable def ex1Bc : Matrix (Fin 6) (Fin 2) ℝ :=
+@[expose] noncomputable def ex1Bc : Matrix (Fin 6) (Fin 2) ℝ :=
   !![-0.0042, 0.0064; -1.0360, 1.5849; 0.0042, 0; 0.1261, 0; 0, -0.0168; 0, 0]
 
 /-- Definitional formula for `ex1Bc`. -/
@@ -487,19 +487,20 @@ theorem ex1Bc_def :
                0.1261, 0; 0, -0.0168; 0, 0] := rfl
 
 /-- Zero-order-hold discretized state matrix `Dynamics.zohStateMat ex1Ac (1 / 10)`. -/
-noncomputable def ex1A : Matrix (Fin 6) (Fin 6) ℝ := Dynamics.zohStateMat ex1Ac (1 / 10)
+@[expose] noncomputable def ex1A : Matrix (Fin 6) (Fin 6) ℝ := Dynamics.zohStateMat ex1Ac (1 / 10)
 
 /-- Definitional formula for `ex1A`. -/
 theorem ex1A_def : ex1A = Dynamics.zohStateMat ex1Ac (1 / 10) := rfl
 
 /-- Zero-order-hold discretized input matrix `Dynamics.zohInputMat ex1Ac ex1Bc (1 / 10)`. -/
-noncomputable def ex1B : Matrix (Fin 6) (Fin 2) ℝ := Dynamics.zohInputMat ex1Ac ex1Bc (1 / 10)
+@[expose] noncomputable def ex1B : Matrix (Fin 6) (Fin 2) ℝ :=
+  Dynamics.zohInputMat ex1Ac ex1Bc (1 / 10)
 
 /-- Definitional formula for `ex1B`. -/
 theorem ex1B_def : ex1B = Dynamics.zohInputMat ex1Ac ex1Bc (1 / 10) := rfl
 
 /-- State cost weight matrix `diag(1, 1, 0.1, 0.1, 0.1, 0.1)` for the diesel-engine benchmark. -/
-noncomputable def ex1Q : Matrix (Fin 6) (Fin 6) ℝ :=
+@[expose] noncomputable def ex1Q : Matrix (Fin 6) (Fin 6) ℝ :=
   Matrix.diagonal ![1, 1, 1 / 10, 1 / 10, 1 / 10, 1 / 10]
 
 /-- Definitional formula for `ex1Q`. -/
@@ -507,31 +508,31 @@ theorem ex1Q_def :
     ex1Q = Matrix.diagonal ![1, 1, 1 / 10, 1 / 10, 1 / 10, 1 / 10] := rfl
 
 /-- Control cost weight matrix $R = I_2$ for the diesel-engine benchmark. -/
-def ex1R : Matrix (Fin 2) (Fin 2) ℝ := 1
+@[expose] def ex1R : Matrix (Fin 2) (Fin 2) ℝ := 1
 
 /-- Definitional formula for `ex1R`. -/
 theorem ex1R_def : ex1R = (1 : Matrix (Fin 2) (Fin 2) ℝ) := rfl
 
 /-- Discount factor $r = 4 / 5$ for the diesel-engine benchmark. -/
-noncomputable def ex1r : ℝ := 4 / 5
+@[expose] noncomputable def ex1r : ℝ := 4 / 5
 
 /-- Definitional formula for `ex1r`. -/
 theorem ex1r_def : ex1r = 4 / 5 := rfl
 
 /-- Initial-state mean vector $[1, 2, 3, 4, 5, 6]^\top$ for the diesel-engine benchmark. -/
-def ex1Mu₀ : Fin 6 → ℝ := ![1, 2, 3, 4, 5, 6]
+@[expose] def ex1Mu₀ : Fin 6 → ℝ := ![1, 2, 3, 4, 5, 6]
 
 /-- Definitional formula for `ex1Mu₀`. -/
 theorem ex1Mu₀_def : ex1Mu₀ = ![1, 2, 3, 4, 5, 6] := rfl
 
 /-- Initial-state covariance matrix $5 I_6$ for the diesel-engine benchmark. -/
-def ex1Sigma₀ : Matrix (Fin 6) (Fin 6) ℝ := (5 : ℝ) • 1
+@[expose] def ex1Sigma₀ : Matrix (Fin 6) (Fin 6) ℝ := (5 : ℝ) • 1
 
 /-- Definitional formula for `ex1Sigma₀`. -/
 theorem ex1Sigma₀_def : ex1Sigma₀ = (5 : ℝ) • (1 : Matrix (Fin 6) (Fin 6) ℝ) := rfl
 
 /-- Additive noise covariance matrix $\frac{1}{1000} I_6$ for the diesel-engine benchmark. -/
-noncomputable def ex1Sigma : Matrix (Fin 6) (Fin 6) ℝ := (1 / 1000 : ℝ) • 1
+@[expose] noncomputable def ex1Sigma : Matrix (Fin 6) (Fin 6) ℝ := (1 / 1000 : ℝ) • 1
 
 /-- Definitional formula for `ex1Sigma`. -/
 theorem ex1Sigma_def : ex1Sigma = (1 / 1000 : ℝ) • (1 : Matrix (Fin 6) (Fin 6) ℝ) := rfl
@@ -969,19 +970,16 @@ theorem erratum5_problem4_singular_optimal_fin_one :
   intro A B Q R r Pstar Lstar F₀
   have hr : r ∈ Set.Ioo (0 : ℝ) 1 := by norm_num [r]
   have hr_ioc : r ∈ Set.Ioc (0 : ℝ) 1 := Set.Ioo_subset_Ioc_self hr
-  have hQ : Q.PosDef := Matrix.PosDef.one
-  have hR : R.PosDef := Matrix.PosDef.one
+  have hQ : Q.PosDef := Matrix.PosDef.one; have hR : R.PosDef := Matrix.PosDef.one
   have hstab : Matrix.IsStabilizable A B :=
     Matrix.isStabilizable_iff.mpr ⟨1, by simpa [A, B] using Matrix.isSchurStable_zero⟩
   have hdet : Matrix.IsDetectable A (CFC.sqrt Q) := isDetectable_cfc_sqrt_of_posDef A hQ
   obtain ⟨_, _, hL_ne, _, _, _, _, _, _, _⟩ :=
     exists_problem4_singular_optimal_and_nonunique_fin_one hr
-  obtain ⟨hP4_sing, _, hnot22_sing⟩ :=
-    problem4Feasible_singular_zero_optimal hr_ioc hQ.posSemidef hR hstab
-  refine ⟨hL_ne, hP4_sing, fun F' M' h' ↦ problem4_trace_le hr_ioc hQ.posSemidef hR hstab hdet h',
-    hnot22_sing ⟨0⟩, ?_⟩
-  rw [Matrix.toBlocks_fromBlocks₁₂, Matrix.transpose_zero, Matrix.mul_zero]
-  exact hL_ne.symm
+  obtain ⟨hP4_sing, htr_sing, hnot22_sing⟩ :=
+    problem4Feasible_singular_zero_optimal hr_ioc hQ.posSemidef hR hstab hdet
+  refine ⟨hL_ne, hP4_sing, htr_sing, hnot22_sing ⟨0⟩, ?_⟩
+  rw [Matrix.toBlocks_fromBlocks₁₂, Matrix.transpose_zero, Matrix.mul_zero]; exact hL_ne.symm
 
 /-- One-dimensional witness of non-uniqueness of the optimal `F` variable in the Schur-complement
 dual SDP: on `(A = 1, B = 1, Q = 1, R = 1, r = 1 / 2)`, there exists an optimal `F₁ ≠ H*`
@@ -1017,73 +1015,139 @@ private lemma integral_mul_eq_zero_of_indep_mean_zero {Ω : Type*} [MeasurableSp
   rw [IndepFun.integral_fun_mul_eq_mul_integral hfg hf.aestronglyMeasurable
     hg.aestronglyMeasurable, show P[g] = ∫ ω, g ω ∂P from rfl, hmean, mul_zero]
 
-/-- Off-diagonal second-moment cross-term witness on `N = 2` with `A = 1`, `B = 0`, `Sw = 1`,
-`x₀ = 0`, `u = 0`, and `S = 1`: `∫ ω, (Yᵀ * S * Y) 1 0 ∂P = 1`, whereas the decoupled expectation
-formula without cross-terms evaluates to `0`. -/
+private noncomputable def erratum7Prob : Measure (Option ℕ → EuclideanSpace ℝ (Fin 1)) :=
+  Measure.infinitePi fun i : Option ℕ ↦
+    Option.elim i (multivariateGaussian (WithLp.toLp 2 (0 : Fin 1 → ℝ)) 1)
+      (fun _ ↦ multivariateGaussian 0 1)
+
+private lemma integrable_mul' {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {f g : Ω → ℝ}
+    (hf : MemLp f 2 P) (hg : MemLp g 2 P) : Integrable (fun ω ↦ f ω * g ω) P := hf.integrable_mul hg
+
+private lemma integrable_add' {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {f g : Ω → ℝ}
+    (hf : Integrable f P) (hg : Integrable g P) : Integrable (fun ω ↦ f ω + g ω) P := hf.add hg
+
+private lemma erratum7_canonical_moments :
+    let x₀ : (Option ℕ → EuclideanSpace ℝ (Fin 1)) → Fin 1 → ℝ := fun ω ↦ (ω none).ofLp
+    let w : ℕ → (Option ℕ → EuclideanSpace ℝ (Fin 1)) → Fin 1 → ℝ := fun k ω ↦ (ω (some k)).ofLp
+    IsProbabilityMeasure erratum7Prob ∧ Assumption1 erratum7Prob 0 1 1 x₀ w ∧
+      MemLp (fun ω ↦ (ω none).ofLp 0) 2 erratum7Prob ∧
+      MemLp (fun ω ↦ (ω (some 0)).ofLp 0) 2 erratum7Prob ∧
+      MemLp (fun ω ↦ (ω (some 1)).ofLp 0) 2 erratum7Prob ∧
+      (∫ ω, (ω none).ofLp 0 * (ω none).ofLp 0 ∂erratum7Prob = 1) ∧
+      (∫ ω, (ω (some 0)).ofLp 0 * (ω (some 0)).ofLp 0 ∂erratum7Prob = 1) ∧
+      (∫ ω, (ω none).ofLp 0 ∂erratum7Prob = 0) ∧ (∫ ω, (ω (some 0)).ofLp 0 ∂erratum7Prob = 0) ∧
+      (∫ ω, (ω (some 1)).ofLp 0 ∂erratum7Prob = 0) ∧
+      (∫ ω, (ω none).ofLp 0 * (ω (some 0)).ofLp 0 ∂erratum7Prob = 0) ∧
+      (∫ ω, (ω none).ofLp 0 * (ω (some 1)).ofLp 0 ∂erratum7Prob = 0) ∧
+      (∫ ω, (ω (some 0)).ofLp 0 * (ω (some 1)).ofLp 0 ∂erratum7Prob = 0) ∧
+      (∀ᵐ ω ∂erratum7Prob, (ω none).ofLp 0 ≠ 0) := by
+  intro x₀ w
+  let c := canonicalAssumption1 (0 : Fin 1 → ℝ) (Matrix.PosDef.one (n := Fin 1))
+    (Matrix.PosDef.one (n := Fin 1)).posSemidef
+  have hProb : IsProbabilityMeasure erratum7Prob := c.1
+  have hA1 : Assumption1 erratum7Prob 0 1 1 x₀ w := c.2
+  have hx₀ := memLp_two_x₀ hA1 0; have hw0 := memLp_two_w hA1 0 0; have hw1 := memLp_two_w hA1 1 0
+  have hx₀m : ∫ ω, x₀ ω 0 ∂erratum7Prob = 0 := by
+    simpa [vecMean_apply] using congrFun (vecMean_x₀_eq hA1) 0
+  have hw0m : ∫ ω, w 0 ω 0 ∂erratum7Prob = 0 := by
+    simpa [vecMean_apply] using congrFun (vecMean_w_eq hA1 0) 0
+  have hw1m : ∫ ω, w 1 ω 0 ∂erratum7Prob = 0 := by
+    simpa [vecMean_apply] using congrFun (vecMean_w_eq hA1 1) 0
+  have hLaw : HasLaw (fun ω ↦ WithLp.toLp 2 (x₀ ω))
+      (multivariateGaussian (WithLp.toLp 2 (0 : Fin 1 → ℝ)) 1) erratum7Prob :=
+    ⟨((PiLp.continuous_toLp 2 (fun _ : Fin 1 ↦ ℝ)).measurable.comp hA1.measurable_x₀).aemeasurable,
+      hA1.law_x₀⟩
+  have h0_law : HasLaw (fun ω ↦ x₀ ω 0) (gaussianReal 0 1) erratum7Prob := by
+    simpa [Function.comp_def] using (measurePreserving_eval_multivariateGaussian
+      (μ := WithLp.toLp 2 (0 : Fin 1 → ℝ)) Matrix.PosDef.one.posSemidef
+      (i := (0 : Fin 1))).hasLaw.comp hLaw
+  have hnull : erratum7Prob {ω | x₀ ω 0 = 0} = 0 := by
+    rw [show {ω | x₀ ω 0 = 0} = ((fun f : Fin 1 → ℝ ↦ f 0) ∘ x₀) ⁻¹' {(0 : ℝ)} from rfl,
+      ← Measure.map_apply ((measurable_pi_apply 0).comp hA1.measurable_x₀)
+        (MeasurableSet.singleton (0 : ℝ)),
+      show Measure.map ((fun f : Fin 1 → ℝ ↦ f 0) ∘ x₀) erratum7Prob = gaussianReal 0 1 from
+        h0_law.map_eq]
+    have := nullSingletonClass_gaussianReal (μ := (0 : ℝ)) one_ne_zero; exact measure_singleton 0
+  refine ⟨hProb, hA1, hx₀, hw0, hw1,
+    by simpa [vecSecondMoment_apply] using congrFun (congrFun (vecSecondMoment_x₀_eq hA1) 0) 0,
+    by simpa [vecSecondMoment_apply] using congrFun (congrFun (vecSecondMoment_w_eq hA1 0) 0) 0,
+    hx₀m, hw0m, hw1m,
+    integral_mul_eq_zero_of_indep_mean_zero ((hA1.indep.indepFun (i := none) (j := some 0)
+      (by simp)).comp (measurable_pi_apply 0) (measurable_pi_apply 0)) hx₀ hw0 hw0m,
+    integral_mul_eq_zero_of_indep_mean_zero ((hA1.indep.indepFun (i := none) (j := some 1)
+      (by simp)).comp (measurable_pi_apply 0) (measurable_pi_apply 0)) hx₀ hw1 hw1m,
+    integral_mul_eq_zero_of_indep_mean_zero ((hA1.indep.indepFun (i := some 0) (j := some 1)
+      (by simp)).comp (measurable_pi_apply 0) (measurable_pi_apply 0)) hw0 hw1 hw1m,
+    by rw [ae_iff]; simpa only [not_not] using hnull⟩
+
+/-- Off-diagonal second-moment cross-term witness on `N = 2` with `A = 1`, `B = 1`, `Sw = 1`,
+`x₀ ~ N(0, 1)`, `u = 0`, and `S = 1`: `Assumption1` and `IsStabilizable A B` hold,
+`∫ ω, (Yᵀ * S * Y) 1 0 ∂P = 2`, whereas the decoupled expectation formula evaluates to `1`. -/
 theorem erratum7_off_diagonal_crossterm_fin_one :
     let A : Matrix (Fin 1) (Fin 1) ℝ := 1
-    let B : Matrix (Fin 1) (Fin 1) ℝ := 0
+    let B : Matrix (Fin 1) (Fin 1) ℝ := 1
+    let S₀ : Matrix (Fin 1) (Fin 1) ℝ := 1
     let Sw : Matrix (Fin 1) (Fin 1) ℝ := 1
     let S : Matrix (Fin 1) (Fin 1) ℝ := 1
     let Ω := Option ℕ → EuclideanSpace ℝ (Fin 1)
     let P : Measure Ω := Measure.infinitePi fun i : Option ℕ ↦
-      Option.elim i (multivariateGaussian (WithLp.toLp 2 (0 : Fin 1 → ℝ)) 1)
+      Option.elim i (multivariateGaussian (WithLp.toLp 2 (0 : Fin 1 → ℝ)) S₀)
         (fun _ ↦ multivariateGaussian 0 Sw)
+    let x₀ : Ω → Fin 1 → ℝ := fun ω ↦ (ω none).ofLp
     let w : ℕ → Ω → Fin 1 → ℝ := fun k ω ↦ (ω (some k)).ofLp
-    let x : ℕ → Ω → Fin 1 → ℝ := slqState A B (0 : Ω → Fin 1 → ℝ) 0 w
+    let x : ℕ → Ω → Fin 1 → ℝ := slqState A B x₀ 0 w
     let Y : Ω → Matrix (Fin 1) (Fin 2) ℝ := fun ω ↦ Matrix.of fun i k ↦ x (k.1 + 1) ω i
     let Z : Ω → Matrix (Fin 1 ⊕ Fin 1) (Fin 2) ℝ := fun ω ↦
       Matrix.of fun row k ↦ Sum.elim (x k.1 ω) ((0 : ℕ → Ω → Fin 1 → ℝ) k.1 ω) row
-    IsProbabilityMeasure P ∧
-      (∫ ω, ((Y ω)ᵀ * S * Y ω) 1 0 ∂P = 1) ∧
+    IsProbabilityMeasure P ∧ Assumption1 P 0 S₀ Sw x₀ w ∧
+      Matrix.IsStabilizable A B ∧ S.PosDef ∧
+      (∫ ω, ((Y ω)ᵀ * S * Y ω) 1 0 ∂P = 2) ∧
       (∫ ω, ((Z ω)ᵀ * (Matrix.fromCols A B)ᵀ * S * Matrix.fromCols A B * Z ω) 1 0 ∂P +
-        (S * Sw).trace * (1 : Matrix (Fin 2) (Fin 2) ℝ) 1 0 = 0) ∧
+        (S * Sw).trace * (1 : Matrix (Fin 2) (Fin 2) ℝ) 1 0 = 1) ∧
       (∫ ω, ((Y ω)ᵀ * S * Y ω) 1 0 ∂P ≠
         ∫ ω, ((Z ω)ᵀ * (Matrix.fromCols A B)ᵀ * S * Matrix.fromCols A B * Z ω) 1 0 ∂P +
           (S * Sw).trace * (1 : Matrix (Fin 2) (Fin 2) ℝ) 1 0) := by
-  intro A B Sw S Ω P w x Y Z
-  let c := canonicalAssumption1 (0 : Fin 1 → ℝ) (Matrix.PosDef.one (n := Fin 1))
-    (Matrix.PosDef.one (n := Fin 1)).posSemidef
-  have hProb : IsProbabilityMeasure P := c.1
-  have hA1 : Assumption1 P 0 1 Sw (fun ω ↦ (ω none).ofLp) w := c.2
-  have hw0_mem : MemLp (fun ω ↦ w 0 ω 0) 2 P := memLp_two_w hA1 0 0
-  have hw1_mem : MemLp (fun ω ↦ w 1 ω 0) 2 P := memLp_two_w hA1 1 0
-  have hw01_ind : (fun ω ↦ w 1 ω 0) ⟂ᵢ[P] (fun ω ↦ w 0 ω 0) :=
-    (hA1.indep.indepFun (i := some 1) (j := some 0) (by simp)).comp
-      (measurable_pi_apply 0) (measurable_pi_apply 0)
-  have hw0_sq : ∫ ω, w 0 ω 0 * w 0 ω 0 ∂P = 1 := by
-    simpa [vecSecondMoment_apply, Sw] using congrFun (congrFun (vecSecondMoment_w_eq hA1 0) 0) 0
-  have hw0_mean : ∫ ω, w 0 ω 0 ∂P = 0 := by
-    simpa [vecMean_apply] using congrFun (vecMean_w_eq hA1 0) 0
-  have hw10_zero : ∫ ω, w 1 ω 0 * w 0 ω 0 ∂P = 0 :=
-    integral_mul_eq_zero_of_indep_mean_zero hw01_ind hw1_mem hw0_mem hw0_mean
-  have hY_pt : ∀ ω, ((Y ω)ᵀ * S * Y ω) 1 0 = w 0 ω 0 * w 0 ω 0 + w 1 ω 0 * w 0 ω 0 := fun ω ↦ by
-    have hx1 : x 1 ω 0 = w 0 ω 0 := by simp [x, A, B]
-    have hx2 : x 2 ω 0 = w 0 ω 0 + w 1 ω 0 := by simp [x, A, B]
+  intro A B S₀ Sw S Ω P x₀ w x Y Z
+  obtain ⟨hProb, hA1, hx₀, hw0, hw1, hx₀_sq, hw0_sq, _, _, _, hx₀w0, hx₀w1, hw0w1, _⟩ :=
+    erratum7_canonical_moments
+  have hstab : Matrix.IsStabilizable A B := ⟨1, by simpa [A, B] using Matrix.isSchurStable_zero⟩
+  have hY_pt : ∀ ω, ((Y ω)ᵀ * S * Y ω) 1 0 = x₀ ω 0 * x₀ ω 0 + 2 * (x₀ ω 0 * w 0 ω 0) +
+      w 0 ω 0 * w 0 ω 0 + (x₀ ω 0 * w 1 ω 0 + w 0 ω 0 * w 1 ω 0) := fun ω ↦ by
+    have hx1 : x 1 ω 0 = x₀ ω 0 + w 0 ω 0 := by simp [x, A, B]
+    have hx2 : x 2 ω 0 = x₀ ω 0 + w 0 ω 0 + w 1 ω 0 := by simp [x, A, B]
     simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_one, Y, Matrix.of_apply,
       S, Matrix.one_apply_eq, Fin.val_one, Fin.val_zero, Nat.zero_add,
-      show (1 : ℕ) + 1 = 2 from rfl, hx1, hx2]
-    ring
-  have hi1 : Integrable (fun ω ↦ w 0 ω 0 * w 0 ω 0) P := hw0_mem.integrable_mul hw0_mem
-  have hi2 : Integrable (fun ω ↦ w 1 ω 0 * w 0 ω 0) P := hw1_mem.integrable_mul hw0_mem
-  have hY_int : ∫ ω, ((Y ω)ᵀ * S * Y ω) 1 0 ∂P = 1 := by
-    simp_rw [hY_pt]; rw [MeasureTheory.integral_add hi1 hi2, hw0_sq, hw10_zero, add_zero]
+      show (1 : ℕ) + 1 = 2 from rfl, hx1, hx2]; ring
+  have h1 := integrable_mul' hx₀ hx₀; have h2 := (integrable_mul' hx₀ hw0).const_mul 2
+  have h3 := integrable_mul' hw0 hw0; have h4 := integrable_mul' hx₀ hw1
+  have h5 := integrable_mul' hw0 hw1
+  have hY_int : ∫ ω, ((Y ω)ᵀ * S * Y ω) 1 0 ∂P = 2 := by
+    simp_rw [hY_pt]; dsimp only [x₀, w]
+    rw [show P = erratum7Prob from rfl,
+      MeasureTheory.integral_add (integrable_add' (integrable_add' h1 h2) h3)
+        (integrable_add' h4 h5),
+      MeasureTheory.integral_add (integrable_add' h1 h2) h3,
+      MeasureTheory.integral_add h1 h2, MeasureTheory.integral_add h4 h5,
+      integral_const_mul, hx₀_sq, hx₀w0, hw0_sq, hx₀w1, hw0w1]; norm_num
   have hZ_pt : ∀ ω, ((Z ω)ᵀ * (Matrix.fromCols A B)ᵀ * S * Matrix.fromCols A B * Z ω) 1 0 =
-      0 := fun ω ↦ by
-    have hx0 : x 0 ω 0 = 0 := by simp [x]
-    simp [Matrix.mul_apply, Fintype.sum_sum_type, Z, hx0]
+      x₀ ω 0 * x₀ ω 0 + x₀ ω 0 * w 0 ω 0 := fun ω ↦ by
+    have hx0 : x 0 ω 0 = x₀ ω 0 := by simp [x]
+    have hx1 : x 1 ω 0 = x₀ ω 0 + w 0 ω 0 := by simp [x, A, B]
+    simp [Matrix.mul_apply, Fintype.sum_sum_type, Function.swap, Z, A, B, S, hx0, hx1]; ring
   have hZ_int :
       ∫ ω, ((Z ω)ᵀ * (Matrix.fromCols A B)ᵀ * S * Matrix.fromCols A B * Z ω) 1 0 ∂P +
-        (S * Sw).trace * (1 : Matrix (Fin 2) (Fin 2) ℝ) 1 0 = 0 := by
-    simp_rw [hZ_pt]; simp
-  exact ⟨hProb, hY_int, hZ_int, by rw [hY_int, hZ_int]; norm_num⟩
+        (S * Sw).trace * (1 : Matrix (Fin 2) (Fin 2) ℝ) 1 0 = 1 := by
+    simp_rw [hZ_pt]; dsimp only [x₀, w]
+    rw [show P = erratum7Prob from rfl,
+      MeasureTheory.integral_add h1 (integrable_mul' hx₀ hw0), hx₀_sq, hx₀w0]; simp
+  exact ⟨hProb, hA1, hstab, Matrix.PosDef.one, hY_int, hZ_int, by rw [hY_int, hZ_int]; norm_num⟩
 
-/-- Full `Assumption1` variant of the off-diagonal cross-term witness with almost-surely full-row-
-rank data matrix `Z(ω)` (`u₀ = 0`, `u₁ = 1`): `∫ ω, (Yᵀ * S * Y) 1 0 ∂P = 2`, whereas the
-decoupled formula evaluates to `1`. -/
+/-- Full `Assumption1` and stabilizable variant (`A = 1`, `B = 1`, `S = 1`) of the off-diagonal
+cross-term witness with almost-surely full-row-rank data matrix `Z(ω)` (`u₀ = 0`, `u₁ = 1`):
+`∫ ω, (Yᵀ * S * Y) 1 0 ∂P = 2`, whereas the decoupled formula evaluates to `1`. -/
 theorem erratum7_off_diagonal_crossterm_assumption1_fin_one :
     let A : Matrix (Fin 1) (Fin 1) ℝ := 1
-    let B : Matrix (Fin 1) (Fin 1) ℝ := 0
+    let B : Matrix (Fin 1) (Fin 1) ℝ := 1
     let S₀ : Matrix (Fin 1) (Fin 1) ℝ := 1
     let Sw : Matrix (Fin 1) (Fin 1) ℝ := 1
     let S : Matrix (Fin 1) (Fin 1) ℝ := 1
@@ -1099,6 +1163,7 @@ theorem erratum7_off_diagonal_crossterm_assumption1_fin_one :
     let Z : Ω → Matrix (Fin 1 ⊕ Fin 1) (Fin 2) ℝ := fun ω ↦
       Matrix.of fun row k ↦ Sum.elim (x k.1 ω) (u k.1 ω) row
     IsProbabilityMeasure P ∧ Assumption1 P 0 S₀ Sw x₀ w ∧
+      Matrix.IsStabilizable A B ∧ S.PosDef ∧
       (∀ᵐ ω ∂P, IsUnit ((Z ω).submatrix finSumFinEquiv.symm id)) ∧
       (∫ ω, ((Y ω)ᵀ * S * Y ω) 1 0 ∂P = 2) ∧
       (∫ ω, ((Z ω)ᵀ * (Matrix.fromCols A B)ᵀ * S * Matrix.fromCols A B * Z ω) 1 0 ∂P +
@@ -1107,102 +1172,56 @@ theorem erratum7_off_diagonal_crossterm_assumption1_fin_one :
         ∫ ω, ((Z ω)ᵀ * (Matrix.fromCols A B)ᵀ * S * Matrix.fromCols A B * Z ω) 1 0 ∂P +
           (S * Sw).trace * (1 : Matrix (Fin 2) (Fin 2) ℝ) 1 0) := by
   intro A B S₀ Sw S Ω P x₀ w u x Y Z
-  let c := canonicalAssumption1 (0 : Fin 1 → ℝ) (Matrix.PosDef.one (n := Fin 1))
-    (Matrix.PosDef.one (n := Fin 1)).posSemidef
-  have hProb : IsProbabilityMeasure P := c.1
-  have hA1 : Assumption1 P 0 S₀ Sw x₀ w := c.2
-  have hx₀_mem : MemLp (fun ω ↦ x₀ ω 0) 2 P := memLp_two_x₀ hA1 0
-  have hw0_mem : MemLp (fun ω ↦ w 0 ω 0) 2 P := memLp_two_w hA1 0 0
-  have hw1_mem : MemLp (fun ω ↦ w 1 ω 0) 2 P := memLp_two_w hA1 1 0
-  have hx₀_sq : ∫ ω, x₀ ω 0 * x₀ ω 0 ∂P = 1 := by
-    simpa [vecSecondMoment_apply, S₀] using congrFun (congrFun (vecSecondMoment_x₀_eq hA1) 0) 0
-  have hw0_sq : ∫ ω, w 0 ω 0 * w 0 ω 0 ∂P = 1 := by
-    simpa [vecSecondMoment_apply, Sw] using congrFun (congrFun (vecSecondMoment_w_eq hA1 0) 0) 0
-  have hw0_mean : ∫ ω, w 0 ω 0 ∂P = 0 := by
-    simpa [vecMean_apply] using congrFun (vecMean_w_eq hA1 0) 0
-  have hw1_mean : ∫ ω, w 1 ω 0 ∂P = 0 := by
-    simpa [vecMean_apply] using congrFun (vecMean_w_eq hA1 1) 0
-  have hx₀_w0_ind : (fun ω ↦ x₀ ω 0) ⟂ᵢ[P] (fun ω ↦ w 0 ω 0) :=
-    (hA1.indep.indepFun (i := none) (j := some 0) (by simp)).comp
-      (measurable_pi_apply 0) (measurable_pi_apply 0)
-  have hx₀_w1_ind : (fun ω ↦ x₀ ω 0) ⟂ᵢ[P] (fun ω ↦ w 1 ω 0) :=
-    (hA1.indep.indepFun (i := none) (j := some 1) (by simp)).comp
-      (measurable_pi_apply 0) (measurable_pi_apply 0)
-  have hw0_w1_ind : (fun ω ↦ w 0 ω 0) ⟂ᵢ[P] (fun ω ↦ w 1 ω 0) :=
-    (hA1.indep.indepFun (i := some 0) (j := some 1) (by simp)).comp
-      (measurable_pi_apply 0) (measurable_pi_apply 0)
-  have hx₀w0_zero : ∫ ω, x₀ ω 0 * w 0 ω 0 ∂P = 0 :=
-    integral_mul_eq_zero_of_indep_mean_zero hx₀_w0_ind hx₀_mem hw0_mem hw0_mean
-  have hx₀w1_zero : ∫ ω, x₀ ω 0 * w 1 ω 0 ∂P = 0 :=
-    integral_mul_eq_zero_of_indep_mean_zero hx₀_w1_ind hx₀_mem hw1_mem hw1_mean
-  have hw0w1_zero : ∫ ω, w 0 ω 0 * w 1 ω 0 ∂P = 0 :=
-    integral_mul_eq_zero_of_indep_mean_zero hw0_w1_ind hw0_mem hw1_mem hw1_mean
-  have hY_pt : ∀ ω, ((Y ω)ᵀ * S * Y ω) 1 0 =
-      x₀ ω 0 * x₀ ω 0 + 2 * (x₀ ω 0 * w 0 ω 0) + w 0 ω 0 * w 0 ω 0 +
-        (x₀ ω 0 * w 1 ω 0 + w 0 ω 0 * w 1 ω 0) := fun ω ↦ by
-    have hx1 : x 1 ω 0 = x₀ ω 0 + w 0 ω 0 := by simp [x, A, B]
-    have hx2 : x 2 ω 0 = x₀ ω 0 + w 0 ω 0 + w 1 ω 0 := by simp [x, A, B]
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_one, Y, Matrix.of_apply,
-      S, Matrix.one_apply_eq, Fin.val_one, Fin.val_zero, Nat.zero_add,
-      show (1 : ℕ) + 1 = 2 from rfl, hx1, hx2]
-    ring
-  have h1 : Integrable (fun ω ↦ x₀ ω 0 * x₀ ω 0) P := hx₀_mem.integrable_mul hx₀_mem
-  have h2 : Integrable (fun ω ↦ 2 * (x₀ ω 0 * w 0 ω 0)) P :=
-    (hx₀_mem.integrable_mul hw0_mem).const_mul 2
-  have h3 : Integrable (fun ω ↦ w 0 ω 0 * w 0 ω 0) P := hw0_mem.integrable_mul hw0_mem
-  have h4 : Integrable (fun ω ↦ x₀ ω 0 * w 1 ω 0) P := hx₀_mem.integrable_mul hw1_mem
-  have h5 : Integrable (fun ω ↦ w 0 ω 0 * w 1 ω 0) P := hw0_mem.integrable_mul hw1_mem
-  have h12 : Integrable (fun ω ↦ x₀ ω 0 * x₀ ω 0 + 2 * (x₀ ω 0 * w 0 ω 0)) P := h1.add h2
-  have h123 : Integrable (fun ω ↦ x₀ ω 0 * x₀ ω 0 + 2 * (x₀ ω 0 * w 0 ω 0) +
-      w 0 ω 0 * w 0 ω 0) P := h12.add h3
-  have h45 : Integrable (fun ω ↦ x₀ ω 0 * w 1 ω 0 + w 0 ω 0 * w 1 ω 0) P := h4.add h5
+  obtain ⟨hProb, hA1, hx₀, hw0, hw1, hx₀_sq, hw0_sq, hx₀m, hw0m, _, hx₀w0, hx₀w1, hw0w1, hae⟩ :=
+    erratum7_canonical_moments
+  have hstab : Matrix.IsStabilizable A B := ⟨1, by simpa [A, B] using Matrix.isSchurStable_zero⟩
+  have hY_pt : ∀ ω, ((Y ω)ᵀ * S * Y ω) 1 0 = x₀ ω 0 * x₀ ω 0 + 2 * (x₀ ω 0 * w 0 ω 0) +
+      w 0 ω 0 * w 0 ω 0 + (x₀ ω 0 + w 0 ω 0) + (x₀ ω 0 * w 1 ω 0 + w 0 ω 0 * w 1 ω 0) :=
+    fun ω ↦ by
+      have hx1 : x 1 ω 0 = x₀ ω 0 + w 0 ω 0 := by simp [x, u, A, B]
+      have hx2 : x 2 ω 0 = x₀ ω 0 + w 0 ω 0 + 1 + w 1 ω 0 := by simp [x, u, A, B]
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_one, Y, Matrix.of_apply,
+        S, Matrix.one_apply_eq, Fin.val_one, Fin.val_zero, Nat.zero_add,
+        show (1 : ℕ) + 1 = 2 from rfl, hx1, hx2]; ring
+  have h1 := integrable_mul' hx₀ hx₀; have h2 := (integrable_mul' hx₀ hw0).const_mul 2
+  have h3 := integrable_mul' hw0 hw0; have h4 := integrable_mul' hx₀ hw1
+  have h5 := integrable_mul' hw0 hw1
+  have h3' := integrable_add' (hx₀.integrable one_le_two) (hw0.integrable one_le_two)
   have hY_int : ∫ ω, ((Y ω)ᵀ * S * Y ω) 1 0 ∂P = 2 := by
-    simp_rw [hY_pt]
-    rw [MeasureTheory.integral_add h123 h45, MeasureTheory.integral_add h12 h3,
-      MeasureTheory.integral_add h1 h2, MeasureTheory.integral_add h4 h5, integral_const_mul,
-      hx₀_sq, hx₀w0_zero, hw0_sq, hx₀w1_zero, hw0w1_zero]
-    norm_num
+    simp_rw [hY_pt]; dsimp only [x₀, w]
+    rw [show P = erratum7Prob from rfl,
+      MeasureTheory.integral_add
+        (integrable_add' (integrable_add' (integrable_add' h1 h2) h3) h3')
+        (integrable_add' h4 h5),
+      MeasureTheory.integral_add (integrable_add' (integrable_add' h1 h2) h3) h3',
+      MeasureTheory.integral_add (integrable_add' h1 h2) h3, MeasureTheory.integral_add h1 h2,
+      MeasureTheory.integral_add (hx₀.integrable one_le_two) (hw0.integrable one_le_two),
+      MeasureTheory.integral_add h4 h5, integral_const_mul,
+      hx₀_sq, hx₀w0, hw0_sq, hx₀m, hw0m, hx₀w1, hw0w1]; norm_num
   have hZ_pt : ∀ ω, ((Z ω)ᵀ * (Matrix.fromCols A B)ᵀ * S * Matrix.fromCols A B * Z ω) 1 0 =
-      x₀ ω 0 * x₀ ω 0 + x₀ ω 0 * w 0 ω 0 := fun ω ↦ by
+      x₀ ω 0 * x₀ ω 0 + x₀ ω 0 * w 0 ω 0 + x₀ ω 0 := fun ω ↦ by
     have hx0 : x 0 ω 0 = x₀ ω 0 := by simp [x]
-    have hx1 : x 1 ω 0 = x₀ ω 0 + w 0 ω 0 := by simp [x, A, B]
-    simp [Matrix.mul_apply, Fintype.sum_sum_type, Function.swap, Z, A, B, S, hx0, hx1]; ring
+    have hx1 : x 1 ω 0 = x₀ ω 0 + w 0 ω 0 := by simp [x, u, A, B]
+    simp [Matrix.mul_apply, Fintype.sum_sum_type, Function.swap, Z, A, B, S, u, hx0, hx1]; ring
   have hZ_int :
       ∫ ω, ((Z ω)ᵀ * (Matrix.fromCols A B)ᵀ * S * Matrix.fromCols A B * Z ω) 1 0 ∂P +
         (S * Sw).trace * (1 : Matrix (Fin 2) (Fin 2) ℝ) 1 0 = 1 := by
-    simp_rw [hZ_pt]
-    have h1w : Integrable (fun ω ↦ x₀ ω 0 * w 0 ω 0) P := hx₀_mem.integrable_mul hw0_mem
-    rw [MeasureTheory.integral_add h1 h1w, hx₀_sq, hx₀w0_zero]; simp
+    simp_rw [hZ_pt]; dsimp only [x₀, w]
+    rw [show P = erratum7Prob from rfl,
+      MeasureTheory.integral_add (integrable_add' h1 (integrable_mul' hx₀ hw0))
+        (hx₀.integrable one_le_two),
+      MeasureTheory.integral_add h1 (integrable_mul' hx₀ hw0), hx₀_sq, hx₀w0, hx₀m]; simp
   have hrank_ae : ∀ᵐ ω ∂P, IsUnit ((Z ω).submatrix finSumFinEquiv.symm id) := by
-    have hLaw : HasLaw (fun ω ↦ WithLp.toLp 2 (x₀ ω))
-        (multivariateGaussian (WithLp.toLp 2 (0 : Fin 1 → ℝ)) S₀) P :=
-      ⟨((PiLp.continuous_toLp 2 (fun _ : Fin 1 ↦ ℝ)).measurable.comp
-        hA1.measurable_x₀).aemeasurable, hA1.law_x₀⟩
-    have h0_law : HasLaw (fun ω ↦ x₀ ω 0) (gaussianReal 0 1) P := by
-      have hmp := measurePreserving_eval_multivariateGaussian (μ := WithLp.toLp 2 (0 : Fin 1 → ℝ))
-        Matrix.PosDef.one.posSemidef (i := (0 : Fin 1))
-      have hcomp : HasLaw (fun ω ↦ x₀ ω 0)
-          (gaussianReal ((WithLp.toLp 2 (0 : Fin 1 → ℝ)).ofLp 0) (S₀ 0 0).toNNReal) P :=
-        hmp.hasLaw.comp hLaw
-      simpa [S₀] using hcomp
-    have hnull : P {ω | x₀ ω 0 = 0} = 0 := by
-      have hmap : P {ω | x₀ ω 0 = 0} = (P.map (fun ω ↦ x₀ ω 0)) {(0 : ℝ)} :=
-        (Measure.map_apply ((measurable_pi_apply 0).comp hA1.measurable_x₀)
-          (MeasurableSet.singleton (0 : ℝ))).symm
-      rw [hmap, h0_law.map_eq]
-      have : NullSingletonClass (gaussianReal 0 (1 : NNReal)) :=
-        nullSingletonClass_gaussianReal one_ne_zero
-      exact measure_singleton 0
-    have hae_ne : ∀ᵐ ω ∂P, x₀ ω 0 ≠ 0 := by rw [ae_iff]; simpa only [not_not] using hnull
-    filter_upwards [hae_ne] with ω hne
+    filter_upwards [hae] with ω hne
     rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_fin_two]
     have h0 : (finSumFinEquiv (m := 1) (n := 1)).symm 0 = Sum.inl 0 := by decide
     have h1' : (finSumFinEquiv (m := 1) (n := 1)).symm 1 = Sum.inr 0 := by decide
-    simp [Z, x, u, h0, h1', hne]
-  exact ⟨hProb, hA1, hrank_ae, hY_int, hZ_int, by rw [hY_int, hZ_int]; norm_num⟩
+    simpa [Z, x, u, h0, h1', x₀] using Set.mem_ofPred.mp hne
+  exact ⟨hProb, hA1, hstab, Matrix.PosDef.one, hrank_ae, hY_int, hZ_int,
+    by rw [hY_int, hZ_int]; norm_num⟩
 
 /-- Averaged Schur-complement data-driven LMI matrix across an ensemble of trajectories. -/
-noncomputable def witnessProblem5AvgLMI {ι N n m : Type*} [Fintype ι] [DecidableEq N]
+@[expose] noncomputable def witnessProblem5AvgLMI {ι N n m : Type*} [Fintype ι] [DecidableEq N]
     [Fintype n] [Fintype m] [DecidableEq m]
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ) (Sw : Matrix n n ℝ)
     (Y : ι → Matrix n N ℝ) (Z : ι → Matrix (n ⊕ m) N ℝ)
@@ -1225,7 +1244,7 @@ theorem witnessProblem5AvgLMI_def {ι N n m : Type*} [Fintype ι] [DecidableEq N
   rfl
 
 /-- Block-diagonal matrix builder assembling an indexed family of matrices along the diagonal. -/
-def witnessBlockDiag {ι α β : Type*} [DecidableEq ι] (M : ι → Matrix α β ℝ) :
+@[expose] def witnessBlockDiag {ι α β : Type*} [DecidableEq ι] (M : ι → Matrix α β ℝ) :
     Matrix (ι × α) (ι × β) ℝ :=
   Matrix.of fun p q ↦ if p.1 = q.1 then M p.1 p.2 q.2 else 0
 
@@ -1235,7 +1254,7 @@ theorem witnessBlockDiag_def {ι α β : Type*} [DecidableEq ι] (M : ι → Mat
 
 /-- Block-matrix data-driven LMI matrix across an ensemble of trajectories before Schur
 elimination. -/
-noncomputable def witnessProblem5BlockLMI {ι N n m : Type*} [Fintype ι] [DecidableEq ι]
+@[expose] noncomputable def witnessProblem5BlockLMI {ι N n m : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype N] [DecidableEq N] [Fintype n] [Fintype m] [DecidableEq m]
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ) (Sw : Matrix n n ℝ)
     (Y : ι → Matrix n N ℝ) (Z : ι → Matrix (n ⊕ m) N ℝ)
@@ -1258,8 +1277,7 @@ theorem witnessProblem5BlockLMI_def {ι N n m : Type*} [Fintype ι] [DecidableEq
     (Y : ι → Matrix n N ℝ) (Z : ι → Matrix (n ⊕ m) N ℝ)
     (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) :
     witnessProblem5BlockLMI Q R r Sw Y Z F =
-      let l : ℝ := (Fintype.card ι : ℝ)
-      let Dtilde := witnessBlockDiag Y
+      let l : ℝ := (Fintype.card ι : ℝ); let Dtilde := witnessBlockDiag Y
       let Ftilde11 := witnessBlockDiag (fun _ : ι ↦ F.toBlocks₁₁)
       let Ftilde12 := witnessBlockDiag (fun _ : ι ↦ F.toBlocks₁₂)
       let Ftilde22 := witnessBlockDiag (fun _ : ι ↦ F.toBlocks₂₂)
@@ -1267,8 +1285,7 @@ theorem witnessProblem5BlockLMI_def {ι N n m : Type*} [Fintype ι] [DecidableEq
       let eMat : Matrix N N ℝ := -(r * l * (schurElim F * Sw).trace) • (1 : Matrix N N ℝ) -
         ∑ i : ι, (Z i)ᵀ * (F - augmentedWeightMatrix Q R) * Z i
       Matrix.fromBlocks (r • (Itilde * Dtildeᵀ * Ftilde11 * Dtilde * Itildeᵀ) + eMat)
-        (√r • (Itilde * Dtildeᵀ * Ftilde12)) (√r • (Ftilde12ᵀ * Dtilde * Itildeᵀ)) Ftilde22 :=
-  rfl
+        (√r • (Itilde * Dtildeᵀ * Ftilde12)) (√r • (Ftilde12ᵀ * Dtilde * Itildeᵀ)) Ftilde22 := rfl
 
 private lemma itilde_bdiag_mul {ι N n k : Type*} [Fintype ι] [DecidableEq ι] [Fintype N]
     [DecidableEq N] [Fintype n] (Y : ι → Matrix n N ℝ) (M : Matrix n k ℝ) :
@@ -1316,10 +1333,10 @@ private lemma witnessProblem5BlockLMI_posSemidef_iff {ι N n m : Type*} [Fintype
       rw [Finset.sum_eq_single i (fun j _ hj ↦ by simp [hj.symm])
         (fun h ↦ (h (Finset.mem_univ _)).elim)]; simp
     rw [hquad]; obtain ⟨⟨i₀, u₀⟩, hi₀⟩ := Function.ne_iff.mp hx
-    exact Finset.sum_pos' (fun i _ ↦ by
-      simpa using hF22.posSemidef.dotProduct_mulVec_nonneg (fun u ↦ x (i, u)))
-      ⟨i₀, Finset.mem_univ i₀, by
-        simpa using hF22.dotProduct_mulVec_pos (fun h0 ↦ hi₀ (congrFun h0 u₀))⟩
+    exact Finset.sum_pos'
+      (fun i _ ↦ by simpa using hF22.posSemidef.dotProduct_mulVec_nonneg _)
+      ⟨i₀, Finset.mem_univ i₀,
+        by simpa using hF22.dotProduct_mulVec_pos (fun h0 ↦ hi₀ (congrFun h0 u₀))⟩
   have hFtilde22_inv : Ftilde22⁻¹ = Ftilde22Inv := by
     refine Matrix.inv_eq_right_inv ?_; ext ⟨i, u⟩ ⟨j, v⟩
     simp only [Matrix.mul_apply, Fintype.sum_prod_type, Ftilde22, Ftilde22Inv, witnessBlockDiag,
@@ -1333,9 +1350,8 @@ private lemma witnessProblem5BlockLMI_posSemidef_iff {ι N n m : Type*} [Fintype
           ((Matrix.isUnit_iff_isUnit_det _).mp hF22.isUnit)) u) v
     · simp only [Matrix.one_apply, Prod.mk.injEq, hij, false_and, ↓reduceIte]
       refine Finset.sum_eq_zero fun k _ ↦ ?_
-      by_cases hik : i = k
-      · subst hik; simp [hij]
-      · simp [hik]
+      by_cases hik : i = k <;> [subst hik; simp [hik]]
+      simp [hij]
   have hright : ∀ i b s, (Dtilde * Itildeᵀ) (i, b) s = (Y i) b s := fun i b s ↦ by
     simp only [Matrix.mul_apply, Fintype.sum_prod_type, Itilde, Dtilde, witnessBlockDiag,
       Matrix.transpose_apply, Matrix.of_apply]
@@ -1363,17 +1379,15 @@ private lemma witnessProblem5BlockLMI_posSemidef_iff {ι N n m : Type*} [Fintype
         rw [Matrix.mul_apply (M := Itilde * Dtildeᵀ * Ftilde12), Fintype.sum_prod_type,
           Finset.sum_eq_single i
             (fun j _ hj ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [Ftilde22Inv, witnessBlockDiag, hj])
-            (fun h ↦ (h (Finset.mem_univ _)).elim)]
-        have hmid : (∑ u : m, (Itilde * Dtildeᵀ * Ftilde12) t (i, u) * Ftilde22Inv (i, u) (i, v)) =
-            ((Y i)ᵀ * F.toBlocks₁₂ * F.toBlocks₂₂⁻¹) t v := by
-          simp [Ftilde22Inv, witnessBlockDiag, hY12, Matrix.mul_apply]
-        rw [hmid, Matrix.transpose_apply, Matrix.transpose_apply]
-        rw [hY12 s i v]
+            (fun h ↦ (h (Finset.mem_univ _)).elim),
+          show (∑ u : m, (Itilde * Dtildeᵀ * Ftilde12) t (i, u) * Ftilde22Inv (i, u) (i, v)) =
+              ((Y i)ᵀ * F.toBlocks₁₂ * F.toBlocks₂₂⁻¹) t v from by
+            simp [Ftilde22Inv, witnessBlockDiag, hY12, Matrix.mul_apply],
+          Matrix.transpose_apply, Matrix.transpose_apply, hY12 s i v]
     rw [hterm, ← Matrix.mul_apply, Matrix.transpose_mul, Matrix.transpose_transpose]
     simp only [Matrix.mul_assoc]
   have hB12 : (√r • (Itilde * Dtildeᵀ * Ftilde12))ᵀ = √r • (Ftilde12ᵀ * Dtilde * Itildeᵀ) := by
-    simp only [Matrix.transpose_smul, Matrix.transpose_mul, Matrix.transpose_transpose,
-      Matrix.mul_assoc]
+    simp [Matrix.mul_assoc]
   have hschur_sum : (r • (Itilde * Dtildeᵀ * Ftilde11 * Dtilde * Itildeᵀ) + eMat) -
       (√r • (Itilde * Dtildeᵀ * Ftilde12)) * Ftilde22⁻¹ *
         (√r • (Itilde * Dtildeᵀ * Ftilde12))ᵀ = l • witnessProblem5AvgLMI Q R r Sw Y Z F := by
@@ -1383,18 +1397,13 @@ private lemma witnessProblem5BlockLMI_posSemidef_iff {ι N n m : Type*} [Fintype
         r • (∑ i : ι, (Y i)ᵀ * (F.toBlocks₁₂ * F.toBlocks₂₂⁻¹ * F.toBlocks₁₂ᵀ) * Y i) =
         ∑ i : ι, r • ((Y i)ᵀ * schurElim F * Y i) := by
       rw [← smul_sub, ← Finset.sum_sub_distrib, Finset.smul_sum]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_; rw [schurElim_def, Matrix.mul_sub, Matrix.sub_mul]
+      exact Finset.sum_congr rfl fun i _ ↦ by rw [schurElim_def, Matrix.mul_sub, Matrix.sub_mul]
     rw [add_sub_right_comm, hdiff]; dsimp only [eMat]; have hl_ne : l ≠ 0 := hl_pos.ne'
     ext t s; simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply,
       smul_eq_mul]; field_simp [hl_ne]; ring
-  rw [witnessProblem5BlockLMI_def]
-  change (Matrix.fromBlocks (r • (Itilde * Dtildeᵀ * Ftilde11 * Dtilde * Itildeᵀ) + eMat)
-    (√r • (Itilde * Dtildeᵀ * Ftilde12)) (√r • (Ftilde12ᵀ * Dtilde * Itildeᵀ))
-    Ftilde22).PosSemidef ↔ _
-  rw [posSemidef_iff_neg_le_zero, ← hB12, Matrix.fromBlocks_neg, ← Matrix.transpose_neg,
-    Matrix.fromBlocks_le_zero_iff_of_posDef₂₂
-      (-(r • (Itilde * Dtildeᵀ * Ftilde11 * Dtilde * Itildeᵀ) + eMat))
-      (-(√r • (Itilde * Dtildeᵀ * Ftilde12))) hF22t_pos]
+  rw [witnessProblem5BlockLMI_def]; dsimp only
+  rw [posSemidef_iff_neg_le_zero, ← hB12, Matrix.fromBlocks_neg,
+    ← Matrix.transpose_neg, Matrix.fromBlocks_le_zero_iff_of_posDef₂₂ _ _ hF22t_pos]
   simp only [Matrix.transpose_neg, Matrix.neg_mul, Matrix.mul_neg, neg_neg]
   rw [show -(r • (Itilde * Dtildeᵀ * Ftilde11 * Dtilde * Itildeᵀ) + eMat) +
       (√r • (Itilde * Dtildeᵀ * Ftilde12)) * Ftilde22⁻¹ *
@@ -1438,8 +1447,9 @@ theorem erratum7_averaged_l2_counterexample_fin_one :
     have hDARE : IsStabilizingDiscountedDARE A B Q R r 1 := by
       refine isStabilizingDiscountedDARE_iff.mpr ⟨Matrix.PosDef.one.posSemidef, ?_, ?_⟩
       · simp [discountedRiccatiStep_def, A, Q]
-      · have hgain : discountedGain A B R r 1 = 0 := by simp [discountedGain_def, A]
-        rw [isDiscountAdmissibleGain_iff, hgain, Matrix.mul_zero, add_zero]
+      · rw [isDiscountAdmissibleGain_iff,
+          show discountedGain A B R r 1 = 0 from by simp [discountedGain_def, A],
+          Matrix.mul_zero, add_zero]
         dsimp only [A]; rw [smul_zero]; exact Matrix.isSchurStable_zero
     exact ((existsUnique_isStabilizingDiscountedDARE hQ.posSemidef hR hstab hdet hr).unique
       (isStabilizingDiscountedDARE_discountedPStar hQ.posSemidef hR hstab hdet hr) hDARE)
@@ -1448,21 +1458,17 @@ theorem erratum7_averaged_l2_counterexample_fin_one :
       (Z i) (Sum.inl 0) 1 = (Y i) 0 0 := fun i ↦ by
     have h0 : (finSumFinEquiv (m := 1) (n := 1)).symm 0 = Sum.inl 0 := by decide
     have h1 : (finSumFinEquiv (m := 1) (n := 1)).symm 1 = Sum.inr 0 := by decide
-    fin_cases i
-    · exact ⟨by rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_fin_two]; simp [Z, h0, h1],
-        by simp [Z, Y, A, B, Matrix.mul_apply, Fintype.sum_sum_type]⟩
-    · exact ⟨by rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_fin_two]; simp [Z, h0, h1],
-        by simp [Z, Y, A, B, Matrix.mul_apply, Fintype.sum_sum_type]⟩
+    fin_cases i <;> exact ⟨by
+        rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_fin_two]; simp [Z, h0, h1],
+      by simp [Z, Y, A, B, Matrix.mul_apply, Fintype.sum_sum_type]⟩
   have hF_symm : F.IsSymm := by ext (i | i) (j | j) <;> (fin_cases i; fin_cases j; simp [F])
   have hM_symm : M.IsSymm := by ext i j; fin_cases i; fin_cases j; simp [M]
   have hF22 : F.toBlocks₂₂.PosDef := by
-    change ((1 / 20 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ)).PosDef
-    exact Matrix.PosDef.one.smul (by norm_num)
+    simpa [F] using Matrix.PosDef.one.smul (by norm_num : (0 : ℝ) < 1 / 20)
   have hschur_F : schurElim F = M := by
-    rw [schurElim_def]
-    have h22_inv : F.toBlocks₂₂⁻¹ = (20 : ℝ) • 1 := by
-      refine Matrix.inv_eq_right_inv ?_; ext i j; fin_cases i; fin_cases j; simp [F]
-    rw [h22_inv]; (ext i j; fin_cases i; fin_cases j; simp [F, M]); norm_num
+    rw [schurElim_def, show F.toBlocks₂₂⁻¹ = (20 : ℝ) • 1 from Matrix.inv_eq_right_inv (by
+      ext i j; fin_cases i; fin_cases j; simp [F])]
+    (ext i j; fin_cases i; fin_cases j; simp [F, M]); norm_num
   have hC2_psd : (problem4Constraint2 F M).PosSemidef := by
     rw [posSemidef_iff_neg_le_zero, problem4Constraint2_def, Matrix.fromBlocks_neg,
       ← Matrix.transpose_neg,

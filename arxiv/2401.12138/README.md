@@ -1,8 +1,10 @@
 # Formalization of `arXiv:2401.12138`: *Gradient Preserving Operator Inference: Data-Driven Reduced-Order Models for Equations with Gradient Structure*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record compiled mathematical statement discrepancies and formalization notes encountered when formalizing Yuwei Geng, Jasdeep Singh, Lili Ju, Boris Kramer, and Zhu Wang, *Gradient Preserving Operator Inference: Data-Driven Reduced-Order Models for Equations with Gradient Structure*, `arXiv:2401.12138` (`manuscript_R1.tex`, compiled text strictly before `\end{document}` at line 1907) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All counterexamples below are proved in Lean 4 on genuine canonical matrix and Euclidean spaces satisfying every standing and local hypothesis of the corresponding source statement.
+The notes below record compiled mathematical statement discrepancies and formalization notes encountered when formalizing Yuwei Geng, Jasdeep Singh, Lili Ju, Boris Kramer, and Zhu Wang, *Gradient Preserving Operator Inference: Data-Driven Reduced-Order Models for Equations with Gradient Structure*, `arXiv:2401.12138v2` (`manuscript_R1.tex`, compiled text strictly before `\end{document}` at line 1907) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All counterexamples below are proved in Lean 4 on genuine canonical matrix and Euclidean spaces satisfying every standing and local hypothesis of the corresponding source statement.
 
 ---
 

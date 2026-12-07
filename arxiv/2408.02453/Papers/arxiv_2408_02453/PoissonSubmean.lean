@@ -29,7 +29,7 @@ plurisubharmonicity and circle-average nonnegativity of the Riesz minorants `Φ�
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.02453v1`, Section 3, lines 259–262 and
+* `main.tex` (`arXiv:2408.02453v3`, Section 3, lines 259–262 and
   271–278: analytic submean / plurisubharmonic circle-integral step).
 
 ## Formalization Notes

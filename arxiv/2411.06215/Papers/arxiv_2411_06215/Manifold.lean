@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Peter Grindrod and Ka Man Yim, "Dynamical Systems On Generalised Klein Bottles",
-   arXiv:2411.06215 (v1), https://arxiv.org/abs/2411.06215. Original paper copyright (c) 2024
+   arXiv:2411.06215 (v2), https://arxiv.org/abs/2411.06215. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -50,14 +50,13 @@ $G = \mathbb{Z}^{k_1} \rtimes_\varphi \mathbb{Z}^{k_2}$.
 ## Source correspondence
 
 Anchored to `main.tex`:
-- Section 2 (`lines 140–196`, `\label{summy}`): `diagonalKleinTwist`, `DiagonalKleinBottle`,
+- Section 2 (`lines 140–196`, Eq. (1)): `diagonalKleinTwist`, `DiagonalKleinBottle`,
   `unitClosedCube`, `unitHalfOpenCube`, `existsUnique_mem_unitHalfOpenCube_quotientMk_eq`,
   `image_quotientMk_unitClosedCube`, `diagQuotientMk_add_intVec`,
   `homeomorphUnitAddTorusZero`, `standardKleinBottleHomeomorphMappingTorus`,
   `diagonalKleinBottleBlockDiagHomeomorphProd`.
-- Section 3 (`lines 198–232, 311–317`, `\label{diggy1}`, `\label{diggy2}`, `\label{diggy3}`,
-  `\label{diggy4}`, `\label{eq:equiv_klein}`, `\label{eq:general_symmetry_f}`) and Appendix A
-  (`lines 551–557`, `\label{appA}`): `glIntAction`, `kleinTwistOfCommuting`,
+- Section 3 (`lines 198–232, 311–317`, Eqs. (2)–(6), (17)) and Appendix A
+  (`lines 551–557`): `glIntAction`, `kleinTwistOfCommuting`,
   `diagonalIntKleinTwist`, `KleinDeckGroup`, `KleinCover`, `GeneralizedKleinBottle`,
   `lift`, `comp_quotientMk_deck_invariant`, `existsUnique_comp_quotientMk_eq_iff`,
   `existsUnique_comp_diagQuotientMk_eq_iff`, `isQuotientCoveringMap_orbitQuotientMk`,
@@ -65,7 +64,7 @@ Anchored to `main.tex`:
   `printedEquivRel`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Set Filter Topology
@@ -80,7 +79,7 @@ section IntVec
 variable {d : ℕ}
 
 /-- Embeds an integer vector in $\mathbb{Z}^d$ into Euclidean space $\mathbb{R}^d$. -/
-def intVec (a : Fin d → ℤ) : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 fun i ↦ (a i : ℝ)
+@[expose] def intVec (a : Fin d → ℤ) : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 fun i ↦ (a i : ℝ)
 theorem intVec_def (a : Fin d → ℤ) : intVec a = WithLp.toLp 2 fun i ↦ (a i : ℝ) := rfl
 @[simp, grind =] theorem intVec_apply (a : Fin d → ℤ) (i : Fin d) : intVec a i = (a i : ℝ) := rfl
 @[simp, grind =] theorem intVec_zero : intVec (0 : Fin d → ℤ) = 0 := by ext i; simp
@@ -114,7 +113,7 @@ private lemma map_intCast_mul_eq_one {A B : Matrix (Fin k₁) (Fin k₁) ℤ} (h
 
 /-- Continuous linear equivalence action of $\mathrm{GL}(k_1, \mathbb{Z})$ on
 `EuclideanSpace ℝ (Fin k₁)` by integer matrix multiplication. -/
-def glIntAction (M : Matrix.GeneralLinearGroup (Fin k₁) ℤ) :
+@[expose] def glIntAction (M : Matrix.GeneralLinearGroup (Fin k₁) ℤ) :
     EuclideanSpace ℝ (Fin k₁) ≃L[ℝ] EuclideanSpace ℝ (Fin k₁) :=
   LinearEquiv.toContinuousLinearEquiv
     { toLinearMap := Matrix.toEuclideanLin (M.1.map (Int.cast : ℤ → ℝ))
@@ -211,7 +210,7 @@ variable {k₁ k₂ : ℕ}
 
 /-- Constructs a group homomorphism $\mathbb{Z}^{k_2} \to \mathrm{GL}(k_1, \mathbb{Z})$ from
 pairwise commuting matrices $M_1, \ldots, M_{k_2}$ by ordered matrix power multiplication. -/
-def kleinTwistOfCommuting (M : Fin k₂ → Matrix.GeneralLinearGroup (Fin k₁) ℤ)
+@[expose] def kleinTwistOfCommuting (M : Fin k₂ → Matrix.GeneralLinearGroup (Fin k₁) ℤ)
     (hcomm : Pairwise fun i j ↦ Commute (M i) (M j)) :
     Multiplicative (Fin k₂ → ℤ) →* Matrix.GeneralLinearGroup (Fin k₁) ℤ where
   toFun g := (List.ofFn fun j : Fin k₂ ↦ M j ^ (Multiplicative.toAdd g j)).prod
@@ -240,7 +239,8 @@ theorem kleinTwistOfCommuting_def (M : Fin k₂ → Matrix.GeneralLinearGroup (F
   · intro i hij; simp [Pi.single_eq_of_ne hij]
 
 /-- The $j$-th coordinate generator matrix $\varphi(e_j)$ of a twist homomorphism $\varphi$. -/
-def twistGenerator (φ : Multiplicative (Fin k₂ → ℤ) →* Matrix.GeneralLinearGroup (Fin k₁) ℤ)
+@[expose] def twistGenerator
+    (φ : Multiplicative (Fin k₂ → ℤ) →* Matrix.GeneralLinearGroup (Fin k₁) ℤ)
     (j : Fin k₂) : Matrix.GeneralLinearGroup (Fin k₁) ℤ := φ (Multiplicative.ofAdd (Pi.single j 1))
 theorem twistGenerator_def
     (φ : Multiplicative (Fin k₂ → ℤ) →* Matrix.GeneralLinearGroup (Fin k₁) ℤ) (j : Fin k₂) :
@@ -301,7 +301,7 @@ theorem twist_ofAdd_eq_prod_zpow
 
 /-- Diagonal sign twist homomorphism $\mathbb{Z}^{k_2} \to \mathrm{GL}(k_1, \mathbb{Z})$ attached
 to $B \in \mathbb{Z}^{k_1 \times k_2}$, sending $b$ to $\mathrm{Diag}\{(-1)^{(B \cdot b)_i}\}$. -/
-def diagonalIntKleinTwist (B : Matrix (Fin k₁) (Fin k₂) ℤ) :
+@[expose] def diagonalIntKleinTwist (B : Matrix (Fin k₁) (Fin k₂) ℤ) :
     Multiplicative (Fin k₂ → ℤ) →* Matrix.GeneralLinearGroup (Fin k₁) ℤ where
   toFun g :=
     { val := Matrix.diagonal fun i ↦
@@ -325,7 +325,7 @@ theorem diagonalIntKleinTwist_def (B : Matrix (Fin k₁) (Fin k₂) ℤ) (b : Fi
 
 /-- Diagonal sign twist homomorphism $\mathbb{Z}^{k_2} \to \mathrm{GL}(k_1, \mathbb{Z})$ attached
 to $B \in (\mathbb{Z}/2\mathbb{Z})^{k_1 \times k_2}$ via `ZMod.val`. -/
-def diagonalKleinTwist (B : Matrix (Fin k₁) (Fin k₂) (ZMod 2)) :
+@[expose] def diagonalKleinTwist (B : Matrix (Fin k₁) (Fin k₂) (ZMod 2)) :
     Multiplicative (Fin k₂ → ℤ) →* Matrix.GeneralLinearGroup (Fin k₁) ℤ :=
   diagonalIntKleinTwist ((B.map ZMod.val).map Nat.cast)
 theorem diagonalKleinTwist_def (B : Matrix (Fin k₁) (Fin k₂) (ZMod 2)) :
@@ -433,7 +433,7 @@ theorem natCard_range_diagonalIntKleinTwist_le (B : Matrix (Fin k₁) (Fin k₂)
 theorem natCard_range_diagonalKleinTwist_le (B : Matrix (Fin k₁) (Fin k₂) (ZMod 2)) :
     Nat.card (diagonalKleinTwist B).range ≤ 2 ^ k₁ := natCard_range_diagonalIntKleinTwist_le _
 /-- The $j$-th diagonal generator matrix $D_j \in \mathrm{GL}(k_1, \mathbb{Z})$ of $B$. -/
-def diagonalColumnGL (B : Matrix (Fin k₁) (Fin k₂) (ZMod 2)) (j : Fin k₂) :
+@[expose] def diagonalColumnGL (B : Matrix (Fin k₁) (Fin k₂) (ZMod 2)) (j : Fin k₂) :
     Matrix.GeneralLinearGroup (Fin k₁) ℤ :=
   diagonalKleinTwist B (Multiplicative.ofAdd (Pi.single j 1))
 theorem diagonalColumnGL_def (B : Matrix (Fin k₁) (Fin k₂) (ZMod 2)) (j : Fin k₂) :
@@ -467,7 +467,8 @@ variable {k₁ k₂ : ℕ}
   (φ : Multiplicative (Fin k₂ → ℤ) →* Matrix.GeneralLinearGroup (Fin k₁) ℤ)
 
 /-- Multiplicative automorphism action of $\mathbb{Z}^{k_2}$ on $\mathbb{Z}^{k_1}$ via $\varphi$. -/
-def kleinMulAut : Multiplicative (Fin k₂ → ℤ) →* MulAut (Multiplicative (Fin k₁ → ℤ)) where
+@[expose] def kleinMulAut :
+    Multiplicative (Fin k₂ → ℤ) →* MulAut (Multiplicative (Fin k₁ → ℤ)) where
   toFun g :=
     { toFun := fun a ↦ Multiplicative.ofAdd ((φ g).1.mulVec (Multiplicative.toAdd a))
       invFun := fun a ↦ Multiplicative.ofAdd (((φ g)⁻¹).1.mulVec (Multiplicative.toAdd a))
@@ -488,7 +489,7 @@ abbrev KleinDeckGroup : Type :=
   Multiplicative (Fin k₁ → ℤ) ⋊[kleinMulAut φ] Multiplicative (Fin k₂ → ℤ)
 
 /-- Constructs an element $(a, b) \in \mathbb{Z}^{k_1} \rtimes_\varphi \mathbb{Z}^{k_2}$. -/
-def deckMk (a : Fin k₁ → ℤ) (b : Fin k₂ → ℤ) : KleinDeckGroup φ :=
+@[expose] def deckMk (a : Fin k₁ → ℤ) (b : Fin k₂ → ℤ) : KleinDeckGroup φ :=
   ⟨Multiplicative.ofAdd a, Multiplicative.ofAdd b⟩
 theorem deckMk_def (a : Fin k₁ → ℤ) (b : Fin k₂ → ℤ) :
     deckMk φ a b = ⟨Multiplicative.ofAdd a, Multiplicative.ofAdd b⟩ := rfl
@@ -516,7 +517,8 @@ theorem deckMk_surjective (g : KleinDeckGroup φ) :
 
 /-- Type synonym of $\mathbb{R}^{k_1} \times \mathbb{R}^{k_2}$ carrying the deck action of
 `KleinDeckGroup φ`. -/
-def KleinCover (_φ : Multiplicative (Fin k₂ → ℤ) →* Matrix.GeneralLinearGroup (Fin k₁) ℤ) : Type :=
+@[expose] def KleinCover
+    (_φ : Multiplicative (Fin k₂ → ℤ) →* Matrix.GeneralLinearGroup (Fin k₁) ℤ) : Type :=
   EuclideanSpace ℝ (Fin k₁) × EuclideanSpace ℝ (Fin k₂)
 /-- Euclidean product topology on `KleinCover φ`. -/
 instance instTopologicalSpaceKleinCover : TopologicalSpace (KleinCover φ) :=
@@ -548,7 +550,8 @@ instance instIsManifoldKleinCover {n : ℕ∞ω} :
       (EuclideanSpace ℝ (Fin k₁) × EuclideanSpace ℝ (Fin k₂)))
 
 /-- Identification of the Euclidean product with `KleinCover φ`. -/
-def ofProd : (EuclideanSpace ℝ (Fin k₁) × EuclideanSpace ℝ (Fin k₂)) ≃ KleinCover φ := Equiv.refl _
+@[expose] def ofProd :
+    (EuclideanSpace ℝ (Fin k₁) × EuclideanSpace ℝ (Fin k₂)) ≃ KleinCover φ := Equiv.refl _
 theorem ofProd_def :
     ofProd φ = Equiv.refl (EuclideanSpace ℝ (Fin k₁) × EuclideanSpace ℝ (Fin k₂)) := rfl
 /-- `ofProd φ` is continuous. -/
@@ -565,7 +568,7 @@ theorem contMDiff_ofProd_symm (n : ℕ∞ω) :
       𝓘(ℝ, EuclideanSpace ℝ (Fin k₁) × EuclideanSpace ℝ (Fin k₂)) n (ofProd φ).symm := contMDiff_id
 
 /-- Identification of the Euclidean product with `KleinCover φ` as a $C^n$ diffeomorphism. -/
-def ofProdDiffeomorph (n : ℕ∞ω) :
+@[expose] def ofProdDiffeomorph (n : ℕ∞ω) :
     (EuclideanSpace ℝ (Fin k₁) × EuclideanSpace ℝ (Fin k₂))
       ≃ₘ^n⟮𝓘(ℝ, EuclideanSpace ℝ (Fin k₁) × EuclideanSpace ℝ (Fin k₂)),
         𝓘(ℝ, EuclideanSpace ℝ (Fin k₁) × EuclideanSpace ℝ (Fin k₂))⟯ KleinCover φ where
@@ -687,18 +690,18 @@ end GeneralizedKleinBottle
 
 /-- The generalised Klein bottle $\mathbb{K}(k_1, k_2; \varphi)$, defined as the orbit space of
 $\mathbb{R}^{k_1} \times \mathbb{R}^{k_2}$ under `GeneralizedKleinBottle.KleinDeckGroup φ`. -/
-def GeneralizedKleinBottle {k₁ k₂ : ℕ}
+@[expose] def GeneralizedKleinBottle {k₁ k₂ : ℕ}
     (φ : Multiplicative (Fin k₂ → ℤ) →* Matrix.GeneralLinearGroup (Fin k₁) ℤ) : Type :=
   MulAction.orbitRel.Quotient
     (GeneralizedKleinBottle.KleinDeckGroup φ) (GeneralizedKleinBottle.KleinCover φ)
 
 namespace GeneralizedKleinBottle
 /-- The binary diagonal generalised Klein bottle $\mathbb{K}(k_1, k_2, B)$. -/
-def DiagonalKleinBottle {k₁ k₂ : ℕ} (B : Matrix (Fin k₁) (Fin k₂) (ZMod 2)) : Type :=
+@[expose] def DiagonalKleinBottle {k₁ k₂ : ℕ} (B : Matrix (Fin k₁) (Fin k₂) (ZMod 2)) : Type :=
   GeneralizedKleinBottle (diagonalKleinTwist B)
 /-- Canonical quotient projection $\mathbb{R}^{k_1} \times \mathbb{R}^{k_2} \to
 \mathbb{K}(k_1, k_2; \varphi)$. -/
-def quotientMk {k₁ k₂ : ℕ}
+@[expose] def quotientMk {k₁ k₂ : ℕ}
     (φ : Multiplicative (Fin k₂ → ℤ) →* Matrix.GeneralLinearGroup (Fin k₁) ℤ)
     (p : EuclideanSpace ℝ (Fin k₁) × EuclideanSpace ℝ (Fin k₂)) : GeneralizedKleinBottle φ :=
   Quotient.mk _ (ofProd φ p)
@@ -709,7 +712,7 @@ theorem quotientMk_def {k₁ k₂ : ℕ}
       (ofProd φ p) := rfl
 /-- Canonical quotient projection $\mathbb{R}^{k_1} \times \mathbb{R}^{k_2} \to
 \mathbb{K}(k_1, k_2, B)$. -/
-def diagQuotientMk {k₁ k₂ : ℕ} (B : Matrix (Fin k₁) (Fin k₂) (ZMod 2))
+@[expose] def diagQuotientMk {k₁ k₂ : ℕ} (B : Matrix (Fin k₁) (Fin k₂) (ZMod 2))
     (p : EuclideanSpace ℝ (Fin k₁) × EuclideanSpace ℝ (Fin k₂)) : DiagonalKleinBottle B :=
   quotientMk (diagonalKleinTwist B) p
 theorem diagQuotientMk_def {k₁ k₂ : ℕ} (B : Matrix (Fin k₁) (Fin k₂) (ZMod 2))
@@ -756,7 +759,8 @@ instance instIsManifoldGeneralizedKleinBottle {n : ℕ∞ω} :
     (n := n) (G := KleinDeckGroup φ) (M := KleinCover φ)
 
 /-- Quotient topology on `DiagonalKleinBottle B`. -/
-instance instTopologicalSpaceDiagonalKleinBottle : TopologicalSpace (DiagonalKleinBottle B) :=
+instance instTopologicalSpaceDiagonalKleinBottle :
+    TopologicalSpace (DiagonalKleinBottle B) :=
   instTopologicalSpaceGeneralizedKleinBottle (diagonalKleinTwist B)
 /-- `DiagonalKleinBottle B` is Hausdorff. -/
 instance instT2SpaceDiagonalKleinBottle : T2Space (DiagonalKleinBottle B) :=
@@ -818,13 +822,15 @@ theorem diagQuotientMk_eq_iff {x₁ x₂ : EuclideanSpace ℝ (Fin k₁)}
   quotientMk_eq_iff (diagonalKleinTwist B)
 
 /-- Closed unit cube $[0, 1]^d \subseteq \mathbb{R}^d$ in `EuclideanSpace ℝ (Fin d)`. -/
-def unitClosedCube (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) := {x | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1}
+@[expose] def unitClosedCube (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
+  {x | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1}
 theorem unitClosedCube_def (d : ℕ) : unitClosedCube d = {x | ∀ i, x i ∈ Set.Icc (0 : ℝ) 1} := rfl
 @[simp, grind =] theorem mem_unitClosedCube_iff {d : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ unitClosedCube d ↔ ∀ i, x i ∈ Set.Icc (0 : ℝ) 1 := Iff.rfl
 
 /-- Half-open unit cube $[0, 1)^d \subseteq \mathbb{R}^d$ in `EuclideanSpace ℝ (Fin d)`. -/
-def unitHalfOpenCube (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) := {x | ∀ i, x i ∈ Set.Ico (0 : ℝ) 1}
+@[expose] def unitHalfOpenCube (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
+  {x | ∀ i, x i ∈ Set.Ico (0 : ℝ) 1}
 theorem unitHalfOpenCube_def (d : ℕ) :
     unitHalfOpenCube d = {x | ∀ i, x i ∈ Set.Ico (0 : ℝ) 1} := rfl
 @[simp, grind =] theorem mem_unitHalfOpenCube_iff {d : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
@@ -903,7 +909,7 @@ theorem isQuotientMap_quotientMk : IsQuotientMap (quotientMk φ) :=
   (isOpenQuotientMap_quotientMk φ).isQuotientMap
 /-- Universal property of `GeneralizedKleinBottle φ`: a deck-invariant function on
 $\mathbb{R}^{k_1} \times \mathbb{R}^{k_2}$ descends to `GeneralizedKleinBottle φ`. -/
-def lift {β : Sort*} (f : EuclideanSpace ℝ (Fin k₁) × EuclideanSpace ℝ (Fin k₂) → β)
+@[expose] def lift {β : Sort*} (f : EuclideanSpace ℝ (Fin k₁) × EuclideanSpace ℝ (Fin k₂) → β)
     (hf : ∀ (a : Fin k₁ → ℤ) (b : Fin k₂ → ℤ)
       (x : EuclideanSpace ℝ (Fin k₁)) (y : EuclideanSpace ℝ (Fin k₂)),
       f (glIntAction (φ (Multiplicative.ofAdd b)) x + intVec a, y + intVec b) = f (x, y)) :
@@ -953,7 +959,7 @@ theorem comp_diagQuotientMk_deck_invariant {β : Sort*} (f : DiagonalKleinBottle
         (f ∘ quotientMk φ) (x, y)) :
     lift φ (f ∘ quotientMk φ) hf = f :=
   (quotientMk_surjective φ).injective_comp_right (funext (lift_quotientMk φ (f ∘ quotientMk φ) hf))
-/-- Unique universal-cover lift characterization (`\label{eq:general_symmetry_f}`): a map
+/-- Unique universal-cover lift characterization (Eq. (17)): a map
 $F : \mathbb{R}^{k_1} \times \mathbb{R}^{k_2} \to \beta$ factors uniquely through `quotientMk φ`
 if and only if $F$ is deck-invariant. -/
 theorem existsUnique_comp_quotientMk_eq_iff {β : Sort*}
@@ -966,7 +972,7 @@ theorem existsUnique_comp_quotientMk_eq_iff {β : Sort*}
     fun f hf ↦ (quotientMk_surjective φ).injective_comp_right
       (hf.trans (funext (lift_quotientMk φ F hF)).symm)⟩⟩
   rw [← hf]; exact comp_quotientMk_deck_invariant φ f a b x y
-/-- Binary diagonal universal-cover lift characterization (`\label{eq:general_symmetry_f}`): a map
+/-- Binary diagonal universal-cover lift characterization (Eq. (17)): a map
 $F : \mathbb{R}^{k_1} \times \mathbb{R}^{k_2} \to \beta$ factors uniquely through
 `diagQuotientMk B` if and only if $F$ is deck-invariant. -/
 theorem existsUnique_comp_diagQuotientMk_eq_iff {β : Sort*}
@@ -1139,7 +1145,7 @@ theorem diagQuotientMk_standard_quarter_ne :
 /-! #### Special cases and coordinate-swap Klein bottle -/
 
 /-- When $k_2 = 0$, $\mathbb{K}(k_1, 0; \varphi)$ is homeomorphic to `UnitAddTorus (Fin k₁)`. -/
-def homeomorphUnitAddTorusZero {k₁ : ℕ}
+@[expose] def homeomorphUnitAddTorusZero {k₁ : ℕ}
     (φ : Multiplicative (Fin 0 → ℤ) →* Matrix.GeneralLinearGroup (Fin k₁) ℤ) :
     GeneralizedKleinBottle φ ≃ₜ UnitAddTorus (Fin k₁) :=
   Continuous.homeoOfEquivCompactToT2
@@ -1198,7 +1204,7 @@ private lemma standard_mulVec_apply (b : Fin 1 → ℤ) (i : Fin 1) :
 
 /-- Homeomorphism between the standard $2$-dimensional Klein bottle $\mathbb{K}(1, 1, (1))$ and
 `TauCeti.MappingTorus (Homeomorph.neg UnitAddCircle)`. -/
-def standardKleinBottleHomeomorphMappingTorus :
+@[expose] def standardKleinBottleHomeomorphMappingTorus :
     DiagonalKleinBottle (Matrix.of fun (_ : Fin 1) (_ : Fin 1) ↦ (1 : ZMod 2)) ≃ₜ
       TauCeti.MappingTorus (Homeomorph.neg UnitAddCircle) where
   toFun := lift (diagonalKleinTwist (Matrix.of fun (_ : Fin 1) (_ : Fin 1) ↦ (1 : ZMod 2)))
@@ -1343,7 +1349,7 @@ private lemma diagQuotientMk_blockDiag_eq_iff {k₁ k₂ k₁' k₂' : ℕ}
 
 /-- Product decomposition of `DiagonalKleinBottle` for a block-diagonal coupling matrix
 `Matrix.fromBlocks B₁ 0 0 B₂` (reindexed along `finSumFinEquiv`). -/
-def diagonalKleinBottleBlockDiagHomeomorphProd {k₁ k₂ k₁' k₂' : ℕ}
+@[expose] def diagonalKleinBottleBlockDiagHomeomorphProd {k₁ k₂ k₁' k₂' : ℕ}
     (B₁ : Matrix (Fin k₁) (Fin k₂) (ZMod 2)) (B₂ : Matrix (Fin k₁') (Fin k₂') (ZMod 2)) :
     DiagonalKleinBottle
         (Matrix.reindex finSumFinEquiv finSumFinEquiv (Matrix.fromBlocks B₁ 0 0 B₂)) ≃ₜ
@@ -1446,7 +1452,7 @@ def diagonalKleinBottleBlockDiagHomeomorphProd {k₁ k₂ k₁' k₂' : ℕ}
 
 /-- The $2 \times 2$ coordinate-swap matrix $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ in
 $\mathrm{GL}(2, \mathbb{Z})$. -/
-def swapGL2 : Matrix.GeneralLinearGroup (Fin 2) ℤ where
+@[expose] def swapGL2 : Matrix.GeneralLinearGroup (Fin 2) ℤ where
   val := Matrix.of fun i j : Fin 2 ↦ if i = j then 0 else 1
   inv := Matrix.of fun i j : Fin 2 ↦ if i = j then 0 else 1
   val_inv := by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]

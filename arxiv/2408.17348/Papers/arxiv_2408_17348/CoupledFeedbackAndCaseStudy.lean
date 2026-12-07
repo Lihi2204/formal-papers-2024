@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Moritz Heinlein, Sankaranarayanan
    Subramanian, Sergio Lucia, "Robust Model Predictive Control Exploiting Monotonicity
-   Properties", arXiv:2408.17348 (v1), https://arxiv.org/abs/2408.17348, DOI:
+   Properties", arXiv:2408.17348 (v3), https://arxiv.org/abs/2408.17348, DOI:
    https://doi.org/10.1109/TAC.2025.3558137. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes Section IV-B (general feedback policies with coupled state-input constraints,
 Assumption 5, and Corollary 1) and Section V (the nonlinear, non-monotone `n_R`-reactor CSTR
-cascade benchmark) of Heinlein, Subramanian, and Lucia (`arXiv:2408.17348v1`), together with a
+cascade benchmark) of Heinlein, Subramanian, and Lucia (`arXiv:2408.17348v3`), together with a
 sharpness counterexample demonstrating why Corollary 1 requires the terminal coupled-constraint
 inequality `∀ s, d_g xRCISMax (vRCIS s) xRCISMin ≤ 0`.
 
@@ -50,13 +50,13 @@ inequality `∀ s, d_g xRCISMax (vRCIS s) xRCISMin ≤ 0`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2408.17348v1`):
+Corresponds to `main.tex` (`arXiv:2408.17348v3`):
 - Section IV-B (`\label{ass:constraint_function}`, lines 1221–1245): Section 1 and Section 2 below.
 - Section V (`\label{sec:Case}`, Table I, lines 1254–1425): Section 3 below.
 
 ## Formalization Notes
 
-In Corollary 1 (lines 1237–1245 of `arXiv:2408.17348v1`), the paper omits the terminal
+In Corollary 1 (lines 1237–1245 of `arXiv:2408.17348v3`), the paper omits the terminal
 coupled-constraint bound `d_g(x_{RCIS}^+, v_{RCIS}^s, x_{RCIS}^-) ≤ 0` when shifting the horizon;
 `exists_uncoupledTerminal_coupledFeedbackMPC_infeasible_witness` constructs an explicit 1D linear
 counterexample where `k = 0` is uniquely solved with `v_0^* = 1/2` while `x_1 = 1` is infeasible.

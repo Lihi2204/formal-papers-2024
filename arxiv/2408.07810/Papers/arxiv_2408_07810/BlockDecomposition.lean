@@ -18,7 +18,7 @@ public import Mathlib.Order.Interval.Finset.Fin
 # Maximal Contiguous Block and Gap Decompositions on `Fin n`
 
 Formalizes the block and gap decompositions of subsets of `Fin n` from Section 2.1 of Ethan
-Partida, *Shifted and threshold matroids* (`arXiv:2408.07810v2`, Definition `\label{defn:blocks}`),
+Partida, *Shifted and threshold matroids* (`arXiv:2408.07810v2`, Definition 2.9),
 under standard Lean axioms: contiguous subsets (`IsContiguousFinset`), maximal blocks
 (`IsMaximalBlockOf`), left-to-right block and gap lists (`blocks`, `gaps`), uniqueness
 (`eq_blocks_iff`), and block-suffix subsets (`blockSuffix`).
@@ -35,7 +35,7 @@ under standard Lean axioms: contiguous subsets (`IsContiguousFinset`), maximal b
 ## Source correspondence
 
 - `submission.tex` (`arXiv:2408.07810v2`, Section 2.1, L292–299):
-  `\label{defn:blocks}`.
+  Definition 2.9.
 -/
 
 public section
@@ -52,7 +52,7 @@ theorem isContiguousFinset_def {n : ℕ} (B : Finset (Fin n)) :
       (B.Nonempty ∧ ∀ ⦃x y z : Fin n⦄, x ∈ B → z ∈ B → x ≤ y → y ≤ z → y ∈ B) := by rfl
 
 /-- Equivalence characterization of `IsContiguousFinset`. -/
-@[simp] theorem isContiguousFinset_iff {n : ℕ} {B : Finset (Fin n)} :
+theorem isContiguousFinset_iff {n : ℕ} {B : Finset (Fin n)} :
     IsContiguousFinset B ↔
       B.Nonempty ∧ ∀ ⦃x y z : Fin n⦄, x ∈ B → z ∈ B → x ≤ y → y ≤ z → y ∈ B := Iff.rfl
 
@@ -97,7 +97,7 @@ theorem isMaximalBlockOf_def {n : ℕ} (T B : Finset (Fin n)) :
       ∀ ⦃B' : Finset (Fin n)⦄, B ⊆ B' → B' ⊆ T → IsContiguousFinset B' → B' = B) := by rfl
 
 /-- Equivalence characterization of `IsMaximalBlockOf`. -/
-@[simp] theorem isMaximalBlockOf_iff {n : ℕ} {T B : Finset (Fin n)} :
+theorem isMaximalBlockOf_iff {n : ℕ} {T B : Finset (Fin n)} :
     IsMaximalBlockOf T B ↔ B ⊆ T ∧ IsContiguousFinset B ∧
       ∀ ⦃B' : Finset (Fin n)⦄, B ⊆ B' → B' ⊆ T → IsContiguousFinset B' → B' = B := Iff.rfl
 

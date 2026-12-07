@@ -30,7 +30,7 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 
 Foundational spaces, endpoint strip/cone geometry, standing hypotheses $(H_\Phi)$, $(H_F)$, $(H_j)$,
 and Legendre–Fenchel conjugate calculus $\Phi^*$ for Petru Jebelean, *Potential systems with
-singular $\phi$-Laplacian*, `arXiv:2406.09090v1` (`main.tex`,
+singular $\phi$-Laplacian*, `arXiv:2406.09090v2` (`main.tex`,
 Section 1, with geometric sets from Section 4). All declarations are proved under standard Lean
 axioms.
 

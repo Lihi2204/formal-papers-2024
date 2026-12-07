@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muthu Chidambaram, Rong Ge, "Reassessing
    How to Compare and Improve the Calibration of Machine Learning Models", arXiv:2406.04068
-   (v1), https://arxiv.org/abs/2406.04068v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.04068v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,16 +26,16 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 This module formalizes Section 4 (`sec:maintheory`) and Appendix A (`sec:backgroundproofs`) of
 Chidambaram and Ge (2024), *"Reassessing How to Compare and Improve the Calibration of Machine
-Learning Models"* (`arXiv:2406.04068v1`):
+Learning Models"* (`arXiv:2406.04068v2`):
 
 1. Bregman divergence covariance-matching pull-out (`bregmanDivergence_condExp_pullout`),
    conditional and unconditional Bregman calibration-sharpness decomposition
    (`bregmanDivergence_decomp`, `bregmanDivergence_decomp_simplex`, Lemma `bregmandecomp` /
-   `\eqref{decompdef}`), and conditional Jensen bound (`bregmanDivergence_condExp_le`,
+   Eq. (4.2)), and conditional Jensen bound (`bregmanDivergence_condExp_le`,
    `bregmanDivergence_condExp_le_simplex`).
 2. Sharpness monotonicity under finer $\sigma$-algebras (`resolution`, Proposition `resolution` /
-   `\eqref{resbound}`) and upper bound by the constant marginal predictor (`lossub`,
-   Proposition `lossub` / `\eqref{lossbound}`).
+   Eq. (4.3)) and upper bound by the constant marginal predictor (`lossub`,
+   Proposition `lossub` / Eq. (4.4)).
 3. Characterization of symmetric $C^2$ Bregman divergences via constant Hessians
    (`symmetric_bregmanDivergence_iff_const_hessian`, Lemma 2 of Boissonnat et al. 2010), and the
    $L^q$ ECE characterization showing that among integers $q \ge 1$ (for $k \ge 2$), only $L^2$ ECE
@@ -43,7 +43,7 @@ Learning Models"* (`arXiv:2406.04068v1`):
    `not_exists_bregmanDivergence_eq_fullLqECE`, Proposition `lpece`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal Topology
@@ -140,7 +140,7 @@ lemma bregmanDivergence_condExp_decomp {m : MeasurableSpace Ω} [MeasurableSpace
   rw [hsub, h1, h2, hW, hWW, hp, bregmanDivergence_def, fderiv_apply_sub]
   ring
 
-/-- **Bregman divergence decomposition (`\eqref{decompdef}`, Lemma `bregmandecomp`)** with respect
+/-- **Bregman divergence decomposition (Eq. (4.2), Lemma `bregmandecomp`)** with respect
 to a general sub-$\sigma$-algebra `m ≤ mΩ` for which `fderiv ℝ φ ∘ W` is `m`-a.e. strongly
 measurable. -/
 theorem bregmanDivergence_decomp_of_le {m : MeasurableSpace Ω} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -194,7 +194,7 @@ theorem bregmanDivergence_decomp_of_le {m : MeasurableSpace Ω} [MeasurableSpace
   rw [hLHS, hRHS_breg, hint_eq]
   ring
 
-/-- **Lemma `bregmandecomp` (`\eqref{decompdef}`, Bregman Divergence Decomposition)**:
+/-- **Lemma `bregmandecomp` (Eq. (4.2), Bregman Divergence Decomposition)**:
 for random variables `Z` and `W` on the same probability space,
 $$\mathbb{E}[d_\phi(Z, W)] = \bigl(\mathbb{E}[\phi(Z)]
   - \mathbb{E}[\phi(\mathbb{E}[Z \mid W])]\bigr)
@@ -216,7 +216,7 @@ theorem bregmanDivergence_decomp [MeasurableSpace Ω] [MeasurableSpace E] {μ : 
           (μ[Z | MeasurableSpace.comap W inferInstance] ω) (W ω) ∂μ :=
   bregmanDivergence_decomp_of_le hW.comap_le hfW_meas hZ hφZ hφW hφEZ hfWZ hfWW
 
-/-- Conditional Jensen lower bound (`\eqref{conditionlb}`) for Bregman divergences: if
+/-- Conditional Jensen lower bound (Eq. (C.1)) for Bregman divergences: if
 `m₁ ≤ m ≤ mΩ`, `φ` is convex and lower semicontinuous on a closed convex set `s`, `Z ω ∈ s` a.e.,
 and `φ ∘ W`, `fderiv ℝ φ ∘ W` are `m`-a.e. strongly measurable, then
 $$\mathbb{E}[d_\phi(\mathbb{E}[Z \mid m], W) \mid m_1] \le
@@ -322,7 +322,7 @@ private lemma integrable_fderiv_eval_simplex [MeasurableSpace Ω] (μ : Measure 
     _ ≤ C * √(k : ℝ) := mul_le_mul (hC (W ω) hWω) (norm_le_sqrt_of_mem_simplexSet hZω)
         (norm_nonneg _) ((norm_nonneg _).trans (hC (W ω) hWω))
 
-/-- Clean simplex-valued specialization of `bregmanDivergence_decomp` (`\eqref{decompdef}`) for
+/-- Clean simplex-valued specialization of `bregmanDivergence_decomp` (Eq. (4.2)) for
 any `C^1` potential `φ` on an open neighborhood `U ⊇ simplexSet k` and measurable simplex-valued
 random vectors `Z, W : Ω → EuclideanSpace ℝ (Fin k)`. -/
 theorem bregmanDivergence_decomp_simplex [MeasurableSpace Ω] (μ : Measure Ω)
@@ -364,7 +364,7 @@ theorem bregmanDivergence_decomp_simplex [MeasurableSpace Ω] (μ : Measure Ω)
       hW_mem hW_mem
   exact bregmanDivergence_decomp hW hfW_m hZ_int hφZ_int hφW_int hφEZ_int hfWZ_int hfWW_int
 
-/-- Simplex-valued specialization of `bregmanDivergence_condExp_le` (`\eqref{conditionlb}`) for
+/-- Simplex-valued specialization of `bregmanDivergence_condExp_le` (Eq. (C.1)) for
 any convex `C^1` potential `φ` on an open neighborhood `U ⊇ simplexSet k`. -/
 lemma bregmanDivergence_condExp_le_simplex {m₁ : MeasurableSpace Ω} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsFiniteMeasure μ] {k : ℕ} {φ : EuclideanSpace ℝ (Fin k) → ℝ}
@@ -420,7 +420,7 @@ section ResolutionAndLossBound
 
 variable {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
 
-/-- **Proposition `resolution` (`\eqref{resbound}`)**: if $\sigma(g_1(X)) \subseteq \sigma(g_2(X))$
+/-- **Proposition `resolution` (Eq. (4.3))**: if $\sigma(g_1(X)) \subseteq \sigma(g_2(X))$
 and $\phi$ is convex and lower semicontinuous on $\Delta^{k - 1}$, then
 $$\mathbb{E}\bigl[\phi(\mathbb{E}[\pi_{Y \mid X} \mid g_1(X)])\bigr] \le
   \mathbb{E}\bigl[\phi(\mathbb{E}[\pi_{Y \mid X} \mid g_2(X)])\bigr].$$ -/
@@ -514,7 +514,7 @@ private lemma condExp_condProbVec_bot_ae_eq (μ : Measure Ω) [IsProbabilityMeas
     rw [condExp_bot, integral_oneHotSimplex_eq_marginalVec μ hY]
   exact h1.trans h2
 
-/-- **Proposition `lossub` (`\eqref{lossbound}`)**: every fully calibrated predictor `g` achieves
+/-- **Proposition `lossub` (Eq. (4.4))**: every fully calibrated predictor `g` achieves
 expected Bregman divergence at most that of the constant marginal predictor $\pi_Y$:
 $$\mathbb{E}\bigl[d_\phi(\pi_{Y \mid X}, g(X))\bigr] \le
   \mathbb{E}\bigl[d_\phi(\pi_{Y \mid X}, \pi_Y)\bigr].$$ -/
@@ -963,7 +963,7 @@ theorem lpece_of_contDiff {k : ℕ} (hk : 2 ≤ k) {q : ℕ} (hq : 1 ≤ q)
     exact (pow_right_strictMono₀ (by norm_num : (1 : ℝ) < 2)).injective hpow2
   exact hinj hpow
 
-/-- Distributional impossibility (`\ref{lpece}`) on fixed Euclidean covariates
+/-- Distributional impossibility (Proposition 4.4, `lpece`) on fixed Euclidean covariates
 `EuclideanSpace ℝ (Fin d)`: for `k ≥ 2` and any integer `q ≠ 2`, no potential `φ` induces
 `fullLqECE q` across all probability distributions on `Fin k` and simplex predictors
 `EuclideanSpace ℝ (Fin d) → Δ^{k - 1}`. -/
@@ -1004,7 +1004,7 @@ theorem not_exists_bregmanDivergence_eq_fullLqECE_euclidean (d : ℕ) {k : ℕ} 
   rw [hm_const, hcond] at hfull
   simpa [integral_const, probReal_univ, one_smul] using hfull.symm
 
-/-- Distributional impossibility (`\ref{lpece}`): for `k ≥ 2` and any integer `q ≠ 2`, no
+/-- Distributional impossibility (Proposition 4.4, `lpece`): for `k ≥ 2` and any integer `q ≠ 2`, no
 potential `φ` has `fullLqECE q μ X Y g` equal to `E[d_φ(E[e_Y | g(X)], g(X))]` across all
 probability spaces `(Ω, μ)`, covariates `X`, labels `Y`, and simplex predictors `g`. -/
 theorem not_exists_bregmanDivergence_eq_fullLqECE {k : ℕ} (hk : 2 ≤ k) {q : ℕ} (hq : q ≠ 2) :

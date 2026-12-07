@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youbang Sun, Shixiang Chen, Alfredo Garcia,
    Shahin Shahrampour, "Retraction-Free Decentralized Non-convex Optimization with Orthogonal
-   Constraints", arXiv:2405.11590 (v1), https://arxiv.org/abs/2405.11590. Original paper
+   Constraints", arXiv:2405.11590 (v2), https://arxiv.org/abs/2405.11590. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,11 +22,11 @@ public import Mathlib.Topology.MetricSpace.Thickening
 public import TauCeti.Geometry.Manifold.Instances.Stiefel
 
 /-!
-# Core Definitions and Dynamical System Model for DRFGT (`arXiv:2405.11590v1`)
+# Core Definitions and Dynamical System Model for DRFGT (`arXiv:2405.11590v2`)
 
 This module defines the geometric, analytical, network, and algorithmic objects for
 Decentralized Retraction-Free Gradient Tracking (DRFGT) on the Stiefel manifold from
-`arXiv:2405.11590v1` (`root.tex`, Sections 3 and 4):
+`arXiv:2405.11590v2` (`root.tex`, Sections 3 and 4):
 
 ## Main declarations
 

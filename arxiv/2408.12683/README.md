@@ -1,5 +1,7 @@
 # Quantum Sample Complexity of Measurement Classes (`arXiv:2408.12683v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record five mathematical issues identified in the compiled source of Mohsen Heidari and Wojciech Szpankowski, *"New Bounds on Quantum Sample Complexity of Measurement Classes"*, `arXiv:2408.12683v1` (`main.tex`), together with the benign ensemble specialization used in the formalization. Each mathematical discrepancy is accompanied by a compiling single-qubit counterexample in `Papers/arxiv_2408_12683/Examples.lean` or `Papers/arxiv_2408_12683/Corollary1Counterexample.lean` and the amended statement proved in the formalization.

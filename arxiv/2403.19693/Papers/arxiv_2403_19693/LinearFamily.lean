@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milos Micovic, Branko Malesevic,
-   "Jordan-Type Inequalities and Stratification", arXiv:2403.19693 (v1),
-   https://arxiv.org/abs/2403.19693v1, DOI: https://doi.org/10.3390/axioms13040262. Original paper
+   "Jordan-Type Inequalities and Stratification", arXiv:2403.19693 (v2),
+   https://arxiv.org/abs/2403.19693v2, DOI: https://doi.org/10.3390/axioms13040262. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ This module formalizes the sharp Jordan-type lower and upper bounds, concavity, 
 zero crossing, extremum structure, equioscillation equation, minimax optimality, and certified
 decimal enclosures for the `q = 1` linear Jordan-type family
 `φ_{p, 1}(x) = sinc x - 2 / π - p (π - 2x)` on `(0, π / 2)` from Miloš Mićović and Branko
-Malešević, *"Jordan-Type Inequalities and Stratification"* (`arXiv:2403.19693v1`), proved under
+Malešević, *"Jordan-Type Inequalities and Stratification"* (`arXiv:2403.19693v2`), proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -73,7 +73,7 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-* In Statement 4(iv) (`\label{statement_T1}`, `arXiv:2403.19693v1`, line 1206), the parameter
+* In Statement 4(iv) (`\label{statement_T1}`, `arXiv:2403.19693v2`, line 1206), the parameter
   range for the existence of a unique maximum of `φ_{p, 1}` on `(0, π / 2)` is written as the
   half-open interval `(p₁, p₂]` with `p₂ = 2 / π²`, whereas the proof in lines 1255–1323 works
   on the open interval `(p₁, p₂)` using `(∂φ_{p, 1} / ∂x)(π / 2) = -4 / π² + 2p < 0`. At the

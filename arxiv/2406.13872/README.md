@@ -1,5 +1,7 @@
 # Least SQuares Discretizations (LSQD): Lean 4 Formalization
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 (`v4.36.0`, `module` system) formalization of the mathematical foundations, discretization operators, linear system assembly, preconditioning, stabilization, and *a posteriori* error estimator of the Least SQuares Discretizations (LSQD) method from:
 
 - **Anna Kucherova, Gbocho M. Terasaki, Selma Strango, Maxime Theillard**, *Least SQuares Discretizations (LSQD): a robust and versatile meshless paradigm for solving elliptic PDEs*, `arXiv:2406.13872` (submitted 2024-06-19).
@@ -71,7 +73,7 @@ The notes below record three mathematical discrepancies identified in the compil
 - **Title**: *Least SQuares Discretizations (LSQD): a robust and versatile meshless paradigm for solving elliptic PDEs*
 - **Author(s)**: Anna Kucherova, Gbocho M. Terasaki, Selma Strango, Maxime Theillard
 - **Copyright**: Copyright © 2024 Anna Kucherova, Gbocho M. Terasaki, Selma Strango, Maxime Theillard (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.13872 (`arXiv:2406.13872`); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2406.13872 (`arXiv:2406.13872v1`); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

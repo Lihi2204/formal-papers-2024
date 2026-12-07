@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taichiro Takagi, "A polynomial bosonic form
    of statistical configuration sums and the odd/even minimal excludant in integer partitions",
-   arXiv:2412.19503 (v2), https://arxiv.org/abs/2412.19503, DOI:
+   arXiv:2412.19503 (v4), https://arxiv.org/abs/2412.19503, DOI:
    https://doi.org/10.1007/s00026-025-00792-9. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2412_19503.SqrankRerank
 
 Formalization of Examples 1, 2, 3, and 8 and Tables 1 and 2 from Sections 2 and 7 of Taichiro
 Takagi, *A polynomial bosonic form of statistical configuration sums and the odd/even minimal
-excludant in integer partitions* (`arXiv:2412.19503v2`, `takagi2024_2_revised_eps.tex`):
+excludant in integer partitions* (`arXiv:2412.19503v4`, `takagi2024_2_revised_eps.tex`):
 - **Examples 1, 2, and 8** (`ex1Diag`, `example1_example8_durfeeRect_zero`,
   `example2_example8_durfeeRect_one`): $\lambda = (19, 16, 9, 2, 1)$ with $n_0 = n_1 = 3$,
   $D_0 = (3, 3, 3)$, $A_0 = (16, 13, 6)$, $L_0 = (2, 1)$, $R_0 = (1, 1)$, $\mathrm{sqrank} = 2$,
@@ -36,7 +36,7 @@ excludant in integer partitions* (`arXiv:2412.19503v2`, `takagi2024_2_revised_ep
 
 ## Source correspondence
 
-- `takagi2024_2_revised_eps.tex` (`arXiv:2412.19503v2`):
+- `takagi2024_2_revised_eps.tex` (`arXiv:2412.19503v4`):
   - Section 2, Examples 1–2 and Section 7, Example 8:
     `ex1Diag`, `example1_example8_durfeeRect_zero`, `example2_example8_durfeeRect_one`.
   - Section 2, Example 3, Table 1, and Table 2:

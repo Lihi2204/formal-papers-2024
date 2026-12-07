@@ -33,9 +33,10 @@ This module formalizes Section 5 practical identifiability and the Section 6 mul
 Dirichlet recovery theorem of `arXiv:2411.17553` under standard Lean axioms using unified
 `Interval1DBridge` carriers:
 
-1. **Truncated sine model & Section 5 errata**: `practicalTruncatedIC`, `practicalTruncatedSol`,
-   `isLinearParabolicSol_practicalTruncatedSol`, `practicalTruncatedSol_identifiable_of_two_modes`,
-   `practicalTruncatedSol_dominant_decay`, and `practical_printed_exp_counterexample`.
+1. **Truncated sine model & Section 5 statement clarifications**: `practicalTruncatedIC`,
+   `practicalTruncatedSol`, `isLinearParabolicSol_practicalTruncatedSol`,
+   `practicalTruncatedSol_identifiable_of_two_modes`, `practicalTruncatedSol_dominant_decay`, and
+   `practical_printed_exp_counterexample`.
 2. **Two-experiment Dirichlet recovery on `(0, ℓ)`**: `dirichlet_two_experiment_identifiable` and
    `dirichlet_two_experiment_parabolic_identifiable`.
 
@@ -50,8 +51,8 @@ Dirichlet recovery theorem of `arXiv:2411.17553` under standard Lean axioms usin
 ## Source correspondence
 
 Formalizes `arXiv:2411.17553` (`main.tex`), Section 5
-(`\label{sec:practical}`, `\label{practical_ic}`, lines 843--882) and Section 6
-(`\label{sec:discussion}`, lines 884--893). (Section 3.1 summary hierarchy theorems are proved in
+(Eq. (5.1), lines 843--882) and Section 6
+(lines 884--893). (Section 3.1 summary hierarchy theorems are proved in
 `Papers.«arxiv-2411.17553».FlowIdentifiability`.)
 
 ## Formalization notes
@@ -60,7 +61,7 @@ Statement formalization notes (detailed in `README.md#formalization-notes`):
 1. In Section 5 (`main.tex:865`), the printed formula $u(x,t) = \sum_{n=1}^N C_n
    \mathrm{e}^{\lambda_n t}\phi_n(x)$ prints positive $\lambda_n = (n\pi/\ell)^2$ in the
    exponent instead of $c - d(n\pi/\ell)^2$, and `main.tex:868, 881` write $\{C_n\}_{n=0}^N$
-   whereas `\label{practical_ic}` starts at $n = 1$ (`practical_printed_exp_counterexample`).
+   whereas Eq. (5.1) starts at $n = 1$ (`practical_printed_exp_counterexample`).
 -/
 
 public section
@@ -89,9 +90,9 @@ private lemma prac_param1D_eq_triple (A : ℝ × EuclideanSpace ℝ (Fin 1) × �
   refine Prod.ext (param1D_fst ..).symm (Prod.ext ?_ (param1D_growth ..).symm)
   ext i; fin_cases i; exact (param1D_drift_zero ..).symm
 
-/-! ### 1. Practical Truncated Sine Model and Analytical Solution (`\label{practical_ic}`) -/
+/-! ### 1. Practical Truncated Sine Model and Analytical Solution (Eq. (5.1)) -/
 
-/-- $N$-mode truncated Dirichlet sine expansion (`\label{practical_ic}`). -/
+/-- $N$-mode truncated Dirichlet sine expansion (Eq. (5.1)). -/
 def practicalTruncatedIC (ℓ : ℝ) (N : ℕ) (C : ℕ → ℝ) : EuclideanSpace ℝ (Fin 1) → ℝ :=
   fun x ↦ ∑ n ∈ Finset.Icc 1 N, C n * Real.sin (n * Real.pi * x 0 / ℓ)
 
@@ -239,7 +240,7 @@ private lemma prac_integral_sin_orthog {ℓ : ℝ} (hℓ : 0 < ℓ) {m n : ℕ} 
       prac_integral_cos_int_pi hℓ (by dsimp [q]; omega)]
     ring
 
-/-- Multi-mode structural identifiability (`\label{sec:practical}`): if $1 \le m < k \le N$ satisfy
+/-- Multi-mode structural identifiability (Section 5): if $1 \le m < k \le N$ satisfy
 $C_m \neq 0$ and $C_k \neq 0$, then agreement of `practicalTruncatedSol` on
 `openInterval1D ℓ ×ˢ Set.Ioo 0 T` ($\ell > 0, T > 0$) uniquely determines $d_1 = d_2$ and
 $c_1 = c_2$. -/
@@ -317,7 +318,7 @@ theorem practicalTruncatedSol_identifiable_of_two_modes {ℓ d₁ c₁ d₂ c₂
   have hd_eq : d₁ = d₂ := sub_eq_zero.mp ((mul_eq_zero.mp hdiff).resolve_right (by nlinarith))
   exact ⟨hd_eq, by subst hd_eq; linarith⟩
 
-/-- Dominant-mode exponential decay (`\label{sec:practical}`): for $d > 0$, $\ell > 0$, and
+/-- Dominant-mode exponential decay (Section 5): for $d > 0$, $\ell > 0$, and
 $N \ge 1$, rescaling `practicalTruncatedSol` by $\mathrm{e}^{-(c - d(\pi / \ell)^2)t}$ converges at
 rate $\mathrm{e}^{-3d(\pi / \ell)^2 t}$ toward $C_1 \sin(\pi x_0 / \ell)$ as $t \to \infty$. -/
 theorem practicalTruncatedSol_dominant_decay {ℓ d : ℝ} (hd : 0 < d) (hℓ : 0 < ℓ) (c : ℝ)
@@ -449,7 +450,7 @@ theorem practical_printed_exp_counterexample :
 /-! ### 2. Two-Experiment Dirichlet Identifiability on `openInterval1D ℓ` -/
 
 /-- Two-experiment identifiability in 1D Dirichlet Sturm--Liouville kernels
-(`\label{sec:discussion}`): if $\ell > 0$ and $u_{0,1}, u_{0,2} \in C^2(\mathbb{R})$ vanish at
+(Section 6): if $\ell > 0$ and $u_{0,1}, u_{0,2} \in C^2(\mathbb{R})$ vanish at
 $0, \ell$ and are linearly independent on $[0, \ell]$, no distinct parameter triples can place both
 $u_{0,1}$ and $u_{0,2}$ in the 1D Dirichlet kernel of their difference on $[0, \ell]$. -/
 theorem dirichlet_two_experiment_identifiable {ℓ : ℝ} (hℓ : 0 < ℓ) {u₀₁ u₀₂ : ℝ → ℝ}

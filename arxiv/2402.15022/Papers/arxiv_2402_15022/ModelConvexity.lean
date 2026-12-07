@@ -48,12 +48,12 @@ simultaneously on `EuclideanSpace ℝ (Fin 2)`.
 ## Source correspondence
 
 Compiled TeX `ex_article_rev2.tex` (`arXiv:2402.15022`):
-- Section 2 (`\label{eq:TayAppG2}`, line 190): `abs_secondDeriv_sub_highOrderTaylorPoly_le`,
+- Section 2 (`(2.4)`, line 190): `abs_secondDeriv_sub_highOrderTaylorPoly_le`,
   `norm_iteratedFDeriv_two_sub_highOrderTaylorPoly_le`.
 - Section 3 (lines 296–298) & Section 5 (lines 957–958), citing Nesterov 2021 Theorem 2:
   `deriv2_regPowerTerm_ge`, `convexOn_mtaConModel_of_convexOn`, `convexOn_regPowerTerm`,
   `convexOn_mtaObjModel_of_convexOn`.
-- Joint satisfiability of `\label{ass:1}`, `\label{ass:3}` and Section 5 convexity
+- Joint satisfiability of Assumption 1, Assumption 3, and Section 5 convexity
   hypotheses: `exists_mta_intended_domain_witness`.
 
 ## Formalization Notes
@@ -689,7 +689,7 @@ theorem exists_mta_intended_domain_witness :
       rw [(hF₁_grad x).gradient, inner_neg_right, real_inner_self_eq_norm_sq]
       linarith [pow_pos (norm_pos_iff.mpr hx0) 2]
   · rw [isUniformlyConvexOfOrder_iff]
-    refine ⟨by norm_num, zero_lt_one, fun x y ↦ ?_⟩
+    refine ⟨by norm_num, zero_lt_one, fun x y ↦ ?_, hF₀_cd.differentiable (by decide)⟩
     rw [(hF₀_grad x).gradient, Real.rpow_two, norm_sub_sq_real, inner_sub_right,
       real_inner_self_eq_norm_sq, real_inner_comm x y]
     simp only [F₀]

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Pallage, Antoine Lesage-Landry,
-   "Wasserstein Distributionally Robust Shallow Convex Neural Networks", arXiv:2407.16800 (v1),
+   "Wasserstein Distributionally Robust Shallow Convex Neural Networks", arXiv:2407.16800 (v3),
    https://arxiv.org/abs/2407.16800. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.Probability.Independence.Basic
 # Linear-Regression Decoupling and Wasserstein DRO Reformulations for SCNNs
 
 Formalization of Section 3 (`\label{sec:wdroscnn}`, `main.tex:428–551`) and Appendix A
-(`\label{sec:AnnA}`, `main.tex:1065–1116`) of `arXiv:2407.16800v1`: Assumption 1
+(`\label{sec:AnnA}`, `main.tex:1065–1116`) of `arXiv:2407.16800v3`: Assumption 1
 (`ProbabilityTheory.IsIIDSample`) and measurability of modified-sample maps; Lemma 1,
 LASSO/Ridge/separable equivalences, and
 `exists_colVec_rowWeightMatrix_ne_scnnPredict`; Lemma 2 and Example 1;

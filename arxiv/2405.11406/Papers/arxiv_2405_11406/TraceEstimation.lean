@@ -42,9 +42,9 @@ standard Lean axioms.
 
 Anchored to `main.tex` (`arXiv:2405.11406`):
 
-- Sections 3.1, 4.1 & Algorithm 1 (`\label{loss1}`, `\label{loss2}`, `\label{algo1}`):
+- Sections 3.1, 4.1 & Algorithm 1 (Definitions 3.1 & 4.2, Eqs. (5), (8)):
   supervision loss nonnegativity and zero-loss pointwise generator certificates.
-- Section 5 (`\label{acceleration section}`, `\label{hutch1}`, `\label{hutch2}`):
+- Section 5 (Eqs. (10)–(11)):
   vector-Jacobian Hutchinson unbiasedness and exact detached rank-one Hessian trace identity.
 
 ## Formalization notes

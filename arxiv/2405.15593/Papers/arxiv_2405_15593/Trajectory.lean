@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Vlad Modoranu, Mher Safaryan, Grigory
    Malinovsky, Eldar Kurtic, Thomas Robert, Peter Richtarik, Dan Alistarh, "MicroAdam: Accurate
    Adaptive Optimization with Low Space Overhead and Provable Convergence", arXiv:2405.15593
-   (v1), https://arxiv.org/abs/2405.15593v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.15593v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import Mathlib.Probability.ProductMeasure
 # Analytical MicroAdam Trajectory and Stepwise Recurrences
 
 Sample space, infinite-product probability measure, state recurrences, moving-average sequences,
-and virtual iterates for Analytical MicroAdam (Algorithm 3 of `arXiv:2405.15593v1`), formalized
+and virtual iterates for Analytical MicroAdam (Algorithm 3 of `arXiv:2405.15593v2`), formalized
 under standard Lean axioms.
 
 ## Main declarations
@@ -33,7 +33,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v1`):
+- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v2`):
   - `\label{alg:microAdam}` (Algorithm 3, lines 465–479) and Appendix E (lines 843–857,
     1065–1071).
 

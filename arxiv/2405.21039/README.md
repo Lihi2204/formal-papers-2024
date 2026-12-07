@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2405.21039v1` in Lean 4
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All main results of Pablo José Vega Esparza, *Fibonacci sequence and Pythagorean triples in the composition of functions for integer solutions from certain operator* (`arXiv:2405.21039v1`), including Formula (1), the Fibonacci Pythagorean-triple theorem, the $(3, 4, 5)$ family formulas, and Vega's Theorem 3, hold as stated and are formalized directly. The following minor notational and edge-case notes were recorded during formalization of `main.tex` (`arXiv:2405.21039v1`):

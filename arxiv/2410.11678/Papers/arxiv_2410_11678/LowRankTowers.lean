@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Erica Bertolini, Hyungrok Kim, "Strings as
-   Hyper-Fractons", arXiv:2410.11678 (v1), https://arxiv.org/abs/2410.11678, DOI:
+   Hyper-Fractons", arXiv:2410.11678 (v3), https://arxiv.org/abs/2410.11678, DOI:
    https://doi.org/10.1007/JHEP10(2025)058. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,8 +17,8 @@ public import Papers.arxiv_2410_11678.LowRankOps
 
 This module formalizes the non-fractonicity of Maxwell's divergence Gauss law and the explicit
 infinite multipole moment towers for the nine non-Maxwell $\mathrm{SO}(d)$-irreducible low-rank
-operators of Section 4.3 (`Table 2` / `\label{table:low_rank}`) of Erica Bertolini and Hyungrok
-Kim, *"Strings as Hyper-Fractons"* (`arXiv:2410.11678v1`), proved under standard Lean axioms:
+operators of Section 4.3 (`Table 2`) of Erica Bertolini and Hyungrok
+Kim, *"Strings as Hyper-Fractons"* (`arXiv:2410.11678v3`), proved under standard Lean axioms:
 
 * `Papers.arxiv_2410_11678.lowRank_table2_vectorDiv_nonFractonic` and
   `isNonFractonic_maxwellKernel`: proof that `maxwellKernel d` ($\partial_i E^i = \rho$) admits
@@ -331,13 +331,13 @@ dimension $d \ge 3$. -/
 theorem lowRank_table2_hyperFractonic_towers {d : ℕ} (hd : 3 ≤ d) (l : ℕ) :
     (∀ (a b : Fin d), a ≠ b → ∀ (E : Space d → ℝ),
       ContDiff ℝ 1 E → HasCompactSupport E →
-      (∫ x : Space d, (x.ofLp a) ^ l * lowRankOp_scalarGrad d E x b) = 0) ∧
+      (∫ x : Space d, (x.ofLp a) ^ l * lowRankOpScalarGrad d E x b) = 0) ∧
     (∀ {H : MvPolynomial (Fin d) ℝ}, H ∈ MvPolynomial.harmonicSubmodule (Fin d) ℝ l →
       ∀ (E : Space d → ℝ), ContDiff ℝ 2 E → HasCompactSupport E →
-      (∫ x : Space d, polyToField H x * lowRankOp_scalarLaplacian d E x) = 0) ∧
+      (∫ x : Space d, polyToField H x * lowRankOpScalarLaplacian d E x) = 0) ∧
     (∀ (a b : Fin d), a ≠ b → ∀ (E : Space d → ℝ),
       ContDiff ℝ 2 E → HasCompactSupport E →
-      (∫ x : Space d, (x.ofLp a) ^ l * lowRankOp_scalarTracelessHessian d E x ![a, b]) = 0) ∧
+      (∫ x : Space d, (x.ofLp a) ^ l * lowRankOpScalarTracelessHessian d E x ![a, b]) = 0) ∧
     (∀ {H : MvPolynomial (Fin (d - 1)) ℝ},
       H ∈ MvPolynomial.harmonicSubmodule (Fin (d - 1)) ℝ (l + 1) →
       ∀ (E : Space d → Fin d → ℝ),
@@ -347,15 +347,15 @@ theorem lowRank_table2_hyperFractonic_towers {d : ℕ} (hd : 3 ≤ d) (l : ℕ) 
         ∑ i : Fin d,
           partialDeriv d i
             (polyToField (MvPolynomial.rename (fun r : Fin (d - 1) ↦ r.castLE (by omega)) H)) x *
-            lowRankOp_vectorCurl d E x ![i, ⟨d - 1, by omega⟩]) = 0) ∧
+            lowRankOpVectorCurl d E x ![i, ⟨d - 1, by omega⟩]) = 0) ∧
     (∀ (a b c : Fin d), a ≠ b → a ≠ c → b ≠ c → ∀ (E : Space d → Fin d → ℝ),
       (∀ j : Fin d, ContDiff ℝ 1 (fun x ↦ E x j)) →
       (∀ j : Fin d, HasCompactSupport (fun x ↦ E x j)) →
-      (∫ x : Space d, (x.ofLp c) ^ l * lowRankOp_vectorTracelessSym d E x ![a, b]) = 0) ∧
+      (∫ x : Space d, (x.ofLp c) ^ l * lowRankOpVectorTracelessSym d E x ![a, b]) = 0) ∧
     (∀ (a : Fin d) {H : MvPolynomial (Fin d) ℝ}, H ∈ MvPolynomial.harmonicSubmodule (Fin d) ℝ l →
       ∀ (E : Space d → Fin d → ℝ),
       ContDiff ℝ 2 (fun x ↦ E x a) → HasCompactSupport (fun x ↦ E x a) →
-      (∫ x : Space d, polyToField H x * lowRankOp_vectorLaplacian d E x a) = 0) ∧
+      (∫ x : Space d, polyToField H x * lowRankOpVectorLaplacian d E x a) = 0) ∧
     (∀ {H : MvPolynomial (Fin (d - 1)) ℝ},
       H ∈ MvPolynomial.harmonicSubmodule (Fin (d - 1)) ℝ l →
       ∀ (E : Space d → Fin d → ℝ),
@@ -364,15 +364,15 @@ theorem lowRank_table2_hyperFractonic_towers {d : ℕ} (hd : 3 ≤ d) (l : ℕ) 
       (∫ x : Space d,
         MvPolynomial.eval
             (fun r : Fin (d - 1) ↦ x.ofLp (r.castLE (by omega))) H *
-          lowRankOp_vectorTracelessDiv d E x ⟨d - 1, by omega⟩) = 0) ∧
+          lowRankOpVectorTracelessDiv d E x ⟨d - 1, by omega⟩) = 0) ∧
     (∀ (a b c : Fin d), a ≠ b → a ≠ c → b ≠ c → ∀ (E : Space d → Fin d → ℝ),
       (∀ j : Fin d, ContDiff ℝ 2 (fun x ↦ E x j)) →
       (∀ j : Fin d, HasCompactSupport (fun x ↦ E x j)) →
-      (∫ x : Space d, (x.ofLp c) ^ l * lowRankOp_vectorTracelessSym2 d E x ![a, b, c]) = 0) ∧
+      (∫ x : Space d, (x.ofLp c) ^ l * lowRankOpVectorTracelessSym2 d E x ![a, b, c]) = 0) ∧
     (∀ (a b c : Fin d), a ≠ b → a ≠ c → b ≠ c → ∀ (E : Space d → Fin d → ℝ),
       (∀ j : Fin d, ContDiff ℝ 2 (fun x ↦ E x j)) →
       (∀ j : Fin d, HasCompactSupport (fun x ↦ E x j)) →
-      (∫ x : Space d, (x.ofLp c) ^ l * lowRankOp_vectorHook d E x ![a, b, c]) = 0) := by
+      (∫ x : Space d, (x.ofLp c) ^ l * lowRankOpVectorHook d E x ![a, b, c]) = 0) := by
   have : NeZero d := ⟨by omega⟩
   let IZ : (Space d → ℝ) → Prop := fun g ↦ MeasureTheory.Integrable g ∧ ((∫ x, g x) = 0)
   have hIZ_add : ∀ {g₁ g₂ : Space d → ℝ}, IZ g₁ → IZ g₂ → IZ (fun x ↦ g₁ x + g₂ x) :=
@@ -486,12 +486,12 @@ theorem lowRank_table2_hyperFractonic_towers {d : ℕ} (hd : 3 ≤ d) (l : ℕ) 
       exact (h1_cont.mul h2_cont).integrable_of_hasCompactSupport h2_supp.mul_left
     have hrew_i : ∀ i : Fin d,
         (∫ x : Space d,
-          partialDeriv d i (polyToField Hlift) x * lowRankOp_vectorCurl d E x ![i, idxLast]) =
+          partialDeriv d i (polyToField Hlift) x * lowRankOpVectorCurl d E x ![i, idxLast]) =
         -∫ x : Space d,
           polyToField (MvPolynomial.pderiv i (MvPolynomial.pderiv i Hlift)) x * E x idxLast := by
       intro i
       have hpw : ∀ x : Space d,
-          partialDeriv d i (polyToField Hlift) x * lowRankOp_vectorCurl d E x ![i, idxLast] =
+          partialDeriv d i (polyToField Hlift) x * lowRankOpVectorCurl d E x ![i, idxLast] =
             partialDeriv d i (polyToField Hlift) x * partialDeriv d i (fun y ↦ E y idxLast) x -
               partialDeriv d i (polyToField Hlift) x *
                 partialDeriv d idxLast (fun y ↦ E y i) x := fun x ↦ by
@@ -514,12 +514,12 @@ theorem lowRank_table2_hyperFractonic_towers {d : ℕ} (hd : 3 ≤ d) (l : ℕ) 
     have hint_outer : ∀ i : Fin d,
         MeasureTheory.Integrable
           (fun x : Space d ↦
-            partialDeriv d i (polyToField Hlift) x * lowRankOp_vectorCurl d E x ![i, idxLast]) :=
+            partialDeriv d i (polyToField Hlift) x * lowRankOpVectorCurl d E x ![i, idxLast]) :=
       fun i ↦ ((hint_term i i idxLast).sub (hint_term i idxLast i)).congr
         (Filter.Eventually.of_forall fun x ↦ by
           simp [lowRankOp_vectorCurl_apply, antisymmetrize2_apply, mul_sub])
     change (∫ x : Space d, ∑ i : Fin d,
-      partialDeriv d i (polyToField Hlift) x * lowRankOp_vectorCurl d E x ![i, idxLast]) = 0
+      partialDeriv d i (polyToField Hlift) x * lowRankOpVectorCurl d E x ![i, idxLast]) = 0
     rw [MeasureTheory.integral_finsetSum Finset.univ fun i _ ↦ hint_outer i]
     simp_rw [hrew_i, Finset.sum_neg_distrib, neg_eq_zero]
     have hint_lap : ∀ i : Fin d,
@@ -679,7 +679,7 @@ theorem lowRank_table2_hyperFractonic_towers {d : ℕ} (hd : 3 ≤ d) (l : ℕ) 
         · ring
       exact ⟨hsub.1.congr (Filter.Eventually.of_forall fun x ↦ (hpw x).symm),
         hIZ_congr hsub hpw⟩
-    change (∫ x : Space d, polyToField Hlift x * lowRankOp_vectorTracelessDiv d E x idxLast) = 0
+    change (∫ x : Space d, polyToField Hlift x * lowRankOpVectorTracelessDiv d E x idxLast) = 0
     simp only [lowRankOp_vectorTracelessDiv_apply, Finset.mul_sum]
     rw [MeasureTheory.integral_finsetSum Finset.univ fun j _ ↦ (hIZ_j j).1]
     exact Finset.sum_eq_zero fun j _ ↦ (hIZ_j j).2

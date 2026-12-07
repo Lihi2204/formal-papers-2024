@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2405.16131"
     source_category: "arxiv"
     arxiv: "2405.16131"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2025-07-12"
     doi: "10.1007/978-3-031-75326-8_17"
     venue: "Springer Proceedings in Mathematics & Statistics (vol. 477, 2025, 381-389)"

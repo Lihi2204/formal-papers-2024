@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Peter Grindrod and Ka Man Yim, "Dynamical Systems On Generalised Klein Bottles",
-   arXiv:2411.06215 (v1), https://arxiv.org/abs/2411.06215. Original paper copyright (c) 2024
+   arXiv:2411.06215 (v2), https://arxiv.org/abs/2411.06215. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -64,7 +64,7 @@ convenience specializations to `diagonalKleinTwist B`.
 ## Source correspondence
 
 Anchored to `main.tex`:
-* Appendix A (`\label{appA}`, lines 558–570): normal subgroup
+* Appendix A (`lines 558–570`): normal subgroup
   $H = \mathbb{Z}^{k_1} \times (2\mathbb{Z})^{k_2}$, pure lattice action on $\mathbb{R}^n$,
   $1{:}2$-aspect-ratio torus diffeomorphism $\mathbb{R}^n / H \cong \mathbb{T}$, quotient deck
   group $G / H \cong (\mathbb{Z}/2\mathbb{Z})^{k_2}$, multiplicative circle coordinates, and
@@ -76,17 +76,17 @@ Anchored to `main.tex`:
   `coe_toCircle_kleinTorusAction_euclidToTorus_inr`, `torusOrbitQuotientDiffeomorph`,
   `torusToKlein`, `torusToKlein_euclidToTorus`, `isCoveringMap_torusToKlein`,
   `isLocalDiffeomorph_torusToKlein`.
-* Appendix A (`\label{appA}`, lines 571–574): pullback $q^* f = f \circ q$, injectivity of $q^*$,
+* Appendix A (`lines 571–574`): pullback $q^* f = f \circ q$, injectivity of $q^*$,
   and orbit-invariance characterization of descended functions: `torusPullback`,
   `torusPullback_injective`, `exists_torusPullback_eq_iff`, `torusDescend`,
   `torusPullbackContinuousLinearEquiv`, `contMDiff_torusDescend_iff`.
-* Appendix B (`\label{appB}`, lines 691–698): block-diagonal Jacobian
+* Appendix B (`lines 691–698`): block-diagonal Jacobian
   $A(\beta) = \varphi(\beta) \oplus I_{k_2}$ of the torus deck transformation:
   `mfderiv_kleinTorusAction_apply`.
 
 ## Formalization notes
 
-* In Appendix A (`\label{appA}`, line 571), the fiber of the covering projection
+* In Appendix A (`line 571`), the fiber of the covering projection
   $q : \mathbb{T} \to \mathbb{K}$ over $y \in \mathbb{K}$ is written $f^{-1}(y)$ (where
   $f : \mathbb{K} \to \mathbb{C}$ is the function being pulled back) in place of $q^{-1}(y)$, and
   the displayed orbit-invariance condition on line 573 writes $g \in G$ for elements of the

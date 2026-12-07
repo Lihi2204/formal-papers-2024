@@ -60,8 +60,7 @@ Vivek Kaushik, *Cyclicity Analysis of the Ornstein-Uhlenbeck Process* (`arXiv:24
 ## Source correspondence
 
 Corresponds to `Chapter3/ch3-ouprocess.tex` (`arXiv:2409.12102v1`,
-§3.2 Theorem 3.6 `\label{thm: OU Process Ergodicity}` and §3.3 Theorem 3.7
-`\label{thm: Lead Process Law of Large Numbers Identity}`).
+§3.2 Theorem 3.6 and §3.3 Theorem 3.7).
 
 ## Formalization notes
 

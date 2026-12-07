@@ -23,29 +23,29 @@ import Mathlib.Topology.Order.IntermediateValue
 This module formalizes Appendix A (Lemma A.2 and Theorem A.1) and Section 3 (Theorem 3.1, the
 upper-boundary criterion, and Remarks 3.2, 3.3, and 3.4) of
 `ManuskriptPoisson.tex` strictly inside
-`namespace Papers.«arxiv-2403.18432»` under standard Lean axioms.
+`namespace Papers.arxiv_2403_18432` under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2403.18432».not_four_roots_sensitivity_eq`,
-  `Papers.«arxiv-2403.18432».roots_sensitivity_eq_le_three`,
-  `Papers.«arxiv-2403.18432».volume_sensitivity_eq_zero`,
-  `Papers.«arxiv-2403.18432».measure_eq_zero_sensitivity_eq`:
+* `Papers.arxiv_2403_18432.not_four_roots_sensitivity_eq`,
+  `Papers.arxiv_2403_18432.roots_sensitivity_eq_le_three`,
+  `Papers.arxiv_2403_18432.volume_sensitivity_eq_zero`,
+  `Papers.arxiv_2403_18432.measure_eq_zero_sensitivity_eq`:
   Lemma A.2 establishing that $\psi(x, \xi, \beta_1) = s$ has at most three real roots and
   vanishes on a Lebesgue- and $P_X$-null set (Condition `(A)`).
-* `Papers.«arxiv-2403.18432».isLocallyDOptimalSubsampling_iff_threshold`:
+* `Papers.arxiv_2403_18432.isLocallyDOptimalSubsampling_iff_threshold`:
   Theorem A.1 characterizing local $D$-optimality via threshold indicator designs
   $f_{\xi^*} = f_X \mathbf{1}_{\mathcal{X}^*}$ with $\psi \ge s^*$ on $\mathcal{X}^*$ and
   $\psi < s^*$ outside $\mathcal{X}^*$.
-* `Papers.«arxiv-2403.18432».isLocallyDOptimalSubsampling_iff_negSlope_general`,
-  `Papers.«arxiv-2403.18432».isLocallyDOptimalSubsampling_iff_negSlope`,
-  `Papers.«arxiv-2403.18432».isLocallyDOptimalSubsampling_of_upperBound`:
+* `Papers.arxiv_2403_18432.isLocallyDOptimalSubsampling_iff_negSlope_general`,
+  `Papers.arxiv_2403_18432.isLocallyDOptimalSubsampling_iff_negSlope`,
+  `Papers.arxiv_2403_18432.isLocallyDOptimalSubsampling_of_upperBound`:
   Theorem 3.1 characterizing the one-interval and two-interval support regimes for $\beta_1 < 0$,
   together with the upper-boundary criterion when $\mathrm{ess}\sup(X_i) = x_{\max} < \infty$.
-* `Papers.«arxiv-2403.18432».designInfoMatrix_eq_of_isLocallyDOptimalSubsampling`,
-  `Papers.«arxiv-2403.18432».ae_eq_of_isLocallyDOptimalSubsampling`,
-  `Papers.«arxiv-2403.18432».left_endpoint_gt_essInf`,
-  `Papers.«arxiv-2403.18432».isLocallyDOptimalSubsampling_zeroSlope`:
+* `Papers.arxiv_2403_18432.designInfoMatrix_eq_of_isLocallyDOptimalSubsampling`,
+  `Papers.arxiv_2403_18432.ae_eq_of_isLocallyDOptimalSubsampling`,
+  `Papers.arxiv_2403_18432.left_endpoint_gt_essInf`,
+  `Papers.arxiv_2403_18432.isLocallyDOptimalSubsampling_zeroSlope`:
   Remarks 3.2 (uniqueness of optimal design and information matrix), 3.3 (strict interior lower
   endpoint $a_1 > x_{\min}$), and 3.4 (two-tail support characterization for $\beta_1 = 0$).
 
@@ -53,19 +53,18 @@ upper-boundary criterion, and Remarks 3.2, 3.3, and 3.4) of
 
 From `ManuskriptPoisson.tex`:
 
-- Appendix A, Lemma A.2 (`\label{Lemma:roots}`, lines 862–879): `not_four_roots_sensitivity_eq`,
+- Appendix A, Lemma A.2 (lines 862–879): `not_four_roots_sensitivity_eq`,
   `roots_sensitivity_eq_le_three`, `volume_sensitivity_eq_zero`, `measure_eq_zero_sensitivity_eq`.
-- Appendix A, Theorem A.1 (`\label{theorem:opt-design}`, lines 845–859):
+- Appendix A, Theorem A.1 (lines 845–859):
   `isLocallyDOptimalSubsampling_iff_threshold`.
-- Section 3, Theorem 3.1 (`\label{theo:support}`, lines 263–299 & 880–890):
+- Section 3, Theorem 3.1 (lines 263–299 & 880–890):
   `isLocallyDOptimalSubsampling_iff_negSlope_general`,
   `isLocallyDOptimalSubsampling_iff_negSlope`.
 - Section 3, upper-boundary criterion (lines 328–330):
   `isLocallyDOptimalSubsampling_of_upperBound`.
-- Section 3, Remarks 3.2, 3.3, 3.4 (`\label{rem:unique}`, `\label{rem:left-interval}`, lines
-  317–354 & 892–903): `designInfoMatrix_eq_of_isLocallyDOptimalSubsampling`,
-  `ae_eq_of_isLocallyDOptimalSubsampling`, `left_endpoint_gt_essInf`,
-  `isLocallyDOptimalSubsampling_zeroSlope`.
+- Section 3, Remarks 3.2, 3.3, 3.4 (lines 317–354 & 892–903):
+  `designInfoMatrix_eq_of_isLocallyDOptimalSubsampling`, `ae_eq_of_isLocallyDOptimalSubsampling`,
+  `left_endpoint_gt_essInf`, `isLocallyDOptimalSubsampling_zeroSlope`.
 -/
 
 public section
@@ -133,7 +132,7 @@ private lemma hasDerivAt_sensitivity (f_ξ : ℝ → ℝ) (β₁ x : ℝ) :
   convert ((hexp.const_mul (stdDet f_ξ β₁)⁻¹).mul hq) using 1
   rw [sensitivityQuad_def]; ring
 
-/-- **Lemma A.2 (`\label{Lemma:roots}`)**: for any subsampling design $f_\xi$ with $\alpha > 0$ and
+/-- **Lemma A.2 (lines 862–865)**: for any subsampling design $f_\xi$ with $\alpha > 0$ and
 any threshold $s \in \mathbb{R}$, the equation $\psi(x, \xi, \beta_1) = s$ cannot have four
 distinct real solutions $x_1 < x_2 < x_3 < x_4$. -/
 theorem not_four_roots_sensitivity_eq {f_X : ℝ → ℝ} {α β₁ : ℝ} {f_ξ : ℝ → ℝ}
@@ -238,7 +237,7 @@ private lemma not_exists_finset_card_four_roots {f_X : ℝ → ℝ} {α β₁ : 
   | [] | [_] | [_, _] | [_, _, _] | _ :: _ :: _ :: _ :: _ :: _ =>
     simp at hlen
 
-/-- **Lemma A.2 (`\label{Lemma:roots}`)**: for every subsampling design $f_\xi$ with $\alpha > 0$
+/-- **Lemma A.2 (lines 862–865)**: for every subsampling design $f_\xi$ with $\alpha > 0$
 and every $s \in \mathbb{R}$, the level set $\{x \in \mathbb{R} \mid \psi(x, \xi, \beta_1) = s\}$
 is finite and has at most three elements. -/
 theorem roots_sensitivity_eq_le_three {f_X : ℝ → ℝ} {α β₁ : ℝ} {f_ξ : ℝ → ℝ}
@@ -554,7 +553,7 @@ private lemma ae_eq_indicator_of_threshold_ineq {f_X : ℝ → ℝ} {α : ℝ} (
   · exact False.elim (hxs (sub_eq_zero.mp h1))
   · exact (sub_eq_zero.mp h2).symm
 
-/-- **Theorem A.1 (`\label{theorem:opt-design}`)**: under Assumptions `(A1)` and `(A2)` and
+/-- **Theorem A.1 (lines 845–859)**: under Assumptions `(A1)` and `(A2)` and
 $0 < \alpha < 1$, a subsampling design $f_{\xi^*}$ is locally $D$-optimal at $\boldsymbol{\beta}$
 if and only if there exist a measurable set $\mathcal{X}^*$ and a threshold $s^* > 0$ such that
 $f_{\xi^*} = f_X \mathbf{1}_{\mathcal{X}^*}$ almost everywhere, $\psi(x, \xi^*, \beta_1) \ge s^*$
@@ -874,7 +873,7 @@ private lemma three_roots_sign_alternation {f_X : ℝ → ℝ} {α β₁ : ℝ} 
         exact hmax2.hasDerivAt_eq_zero (h_deriv a₂)
       exact not_three_roots_deriv_sensitivity hf hm hξ hα hβ₁.ne hc₁_mem.2 hc₂_mem.1 hc₁ hd_a₂ hc₂
 
-/-- **Theorem 3.1 (`\label{theo:support}`, general distribution form)**: for $\beta_1 < 0$,
+/-- **Theorem 3.1 (lines 263–299, general distribution form)**: for $\beta_1 < 0$,
 $f_{\xi^*}$ is locally $D$-optimal iff $f_{\xi^*} = f_X \mathbf{1}_{\mathcal{X}^*}$ a.e. where
 either (i) $\mathcal{X}^* = (-\infty, a_1] \cup [a_2, a_3]$ with $a_1 < a_2 < a_3$, mass $\alpha$,
 and $\psi(a_1) = \psi(a_2) = \psi(a_3)$, or (ii) $\mathcal{X}^* = (-\infty, a_1]$ with
@@ -1075,7 +1074,7 @@ theorem isLocallyDOptimalSubsampling_iff_negSlope_general {f_X : ℝ → ℝ} {�
       · intro x hx; rw [h𝒳] at hx
         exact hle_hi x (not_le.mp hx)
 
-/-- **Theorem 3.1 (`\label{theo:support}`, unique $\alpha$-quantile form)**: when $q_\alpha$ is
+/-- **Theorem 3.1 (lines 263–299, unique $\alpha$-quantile form)**: when $q_\alpha$ is
 the unique $\alpha$-quantile of $F_X$, scenario (ii) has support $(-\infty, q_\alpha]$. -/
 theorem isLocallyDOptimalSubsampling_iff_negSlope {f_X : ℝ → ℝ} {α : ℝ} (β : Fin 2 → ℝ)
     (hf : IsCovariateDensity f_X) (hm : HasFiniteTiltMoment f_X (β 1))
@@ -1186,7 +1185,7 @@ theorem isLocallyDOptimalSubsampling_of_upperBound {f_X : ℝ → ℝ} {α : ℝ
 
 /-! ### 4. Remarks 3.2, 3.3, and 3.4: Uniqueness, Lower Endpoint, and Zero-Slope Regime -/
 
-/-- **Remark 3.2 (`\label{rem:unique}`, information matrix uniqueness)**: any two locally
+/-- **Remark 3.2 (lines 317–322, information matrix uniqueness)**: any two locally
 $D$-optimal subsampling designs at $\boldsymbol{\beta}$ have the exact same Fisher information
 matrix $\mathbf{M}(\xi_1^*, \boldsymbol{\beta}) = \mathbf{M}(\xi_2^*, \boldsymbol{\beta})$. -/
 theorem designInfoMatrix_eq_of_isLocallyDOptimalSubsampling {f_X : ℝ → ℝ} {α : ℝ} (β : Fin 2 → ℝ)
@@ -1203,7 +1202,7 @@ theorem designInfoMatrix_eq_of_isLocallyDOptimalSubsampling {f_X : ℝ → ℝ} 
     (fun B ⟨f_η, hη, hB⟩ _ ↦ neg_le_neg_iff.mpr (hB ▸ hmax₁ f_η hη))
     (fun B ⟨f_η, hη, hB⟩ _ ↦ neg_le_neg_iff.mpr (hB ▸ hmax₂ f_η hη))
 
-/-- **Remark 3.2 (`\label{rem:unique}`, density uniqueness)**: any two locally $D$-optimal
+/-- **Remark 3.2 (lines 317–322, density uniqueness)**: any two locally $D$-optimal
 subsampling designs at $\boldsymbol{\beta}$ agree Lebesgue-almost everywhere. -/
 theorem ae_eq_of_isLocallyDOptimalSubsampling {f_X : ℝ → ℝ} {α : ℝ} (β : Fin 2 → ℝ)
     (hf : IsCovariateDensity f_X) (hm : HasFiniteTiltMoment f_X (β 1))
@@ -1241,7 +1240,7 @@ theorem ae_eq_of_isLocallyDOptimalSubsampling {f_X : ℝ → ℝ} {α : ℝ} (β
   have hae₂ := ae_eq_indicator_of_threshold_ineq β hf hm hα0 hξ₂ h𝒳 hmass hge₂ hlt₂ hint₂
   exact hae₁.trans hae₂.symm
 
-/-- **Remark 3.3 (`\label{rem:left-interval}`)**: if $\mathrm{ess}\inf(X_i) \ge x_{\min}$ (i.e.
+/-- **Remark 3.3 (lines 332–335)**: if $\mathrm{ess}\inf(X_i) \ge x_{\min}$ (i.e.
 $f_X(x) = 0$ a.e. on $(-\infty, x_{\min}]$), then for $\beta_1 \le 0$ the leftmost boundary point
 $a_1$ in scenario (i) satisfies $x_{\min} < a_1$. -/
 theorem left_endpoint_gt_essInf {f_X : ℝ → ℝ} {α β₁ : ℝ}

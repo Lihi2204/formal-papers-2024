@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhrubajyoti Ghosh, Tucker McElroy,
    Soumendra Lahiri, "Polyspectral Mean Estimation of General Nonlinear Processes",
-   arXiv:2410.15187 (v1, arXiv:2410.15187v1), https://arxiv.org/abs/2410.15187. Original paper
+   arXiv:2410.15187 (v1, arXiv:2410.15187v2), https://arxiv.org/abs/2410.15187. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,9 +16,9 @@ import Mathlib.Probability.Independence.Integration
 import TauCeti.Probability.Distributions.Gaussian.Moments
 
 /-!
-# Section 5.3 Squared Hermite and Section 5.5 Quadratic MA(1) Models (`arXiv:2410.15187v1`)
+# Section 5.3 Squared Hermite and Section 5.5 Quadratic MA(1) Models (`arXiv:2410.15187v2`)
 
-Formalizes the nonlinear simulation processes from Sections 5.3 and 5.5 of `arXiv:2410.15187v1`
+Formalizes the nonlinear simulation processes from Sections 5.3 and 5.5 of `arXiv:2410.15187v2`
 under standard Lean axioms:
 - **Section 5.3 (`Squared Hermite`)**: `ma1Filter`, `sqHermiteProcess`, exact mean `4 / 5 ≠ 0`,
   and exact lag-0 variance `6708 / 25` vs. the Gaussian-Hermite formula (`bj-template.tex:1913`).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rohan Bolle, Ibrahim Jarra, Jeffery A.
    Secrest, "An Exposition on the Kaniadakis \kappa-Deformed Decay Differential Equation",
-   arXiv:2409.16372 (v1), https://arxiv.org/abs/2409.16372. Original paper copyright (c) 2024
+   arXiv:2409.16372 (v2), https://arxiv.org/abs/2409.16372. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,12 +21,12 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Foundations, Taylor Expansions, and the $\kappa$-Decay ODE (`arXiv:2409.16372v1`, §§1–2)
+# Foundations, Taylor Expansions, and the $\kappa$-Decay ODE (`arXiv:2409.16372v2`, §§1–2)
 
 Formalizes the foundational definitions, asymptotic regimes, $\kappa$-deformed algebra,
 fifth-order Taylor expansions of $\exp_\kappa(x)$ and $\ln_\kappa(1 + x)$, and well-posedness of
 the classical and $\kappa$-deformed decay ODEs from Sections 1 and 2 of Bolle, Jarra, and Secrest
-(`arXiv:2409.16372v1`).
+(`arXiv:2409.16372v2`).
 
 ## Main declarations
 
@@ -73,7 +73,7 @@ the classical and $\kappa$-deformed decay ODEs from Sections 1 and 2 of Bolle, J
 
 ## Source correspondence
 
-* `IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v1`):
+* `IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v2`):
   - Lines 63–105 (`eqn:kappa_exp`, `eqn:kappa_ln`): `kExp_eq_rpow`, `kLog_eq_rpow_div`,
     `tendsto_kExp_div_exp_zero`, `isEquivalent_kExp_zero`, `tendsto_kExp_div_rpow_atTop`,
     `isEquivalent_kExp_atTop`, `tendsto_kExp_div_rpow_atBot`, `isEquivalent_kExp_atBot`,
@@ -101,7 +101,7 @@ the classical and $\kappa$-deformed decay ODEs from Sections 1 and 2 of Bolle, J
 ## Source discrepancies
 
 See `Papers/arxiv-2409.16372/README.md` (`## Formalization Notes`) and
-`Papers/arxiv-2409.16372/Counterexamples.lean` for discrepancies in `arXiv:2409.16372v1`
+`Papers/arxiv-2409.16372/Counterexamples.lean` for discrepancies in `arXiv:2409.16372v2`
 (`IOPLaTeXGuidelines.tex` lines 88, 92, 126–129, 169–171).
 -/
 

@@ -17,7 +17,7 @@ public import Papers.arxiv_2405_15762.MovingAverageExistence
 # One-Period Moving-Average Sliding-Mode NES: Finite-Time Convergence
 
 This module establishes the sharp unconditional finite-time convergence theorem for the
-one-period moving-average sliding-mode Nash equilibrium seeking law (Erratum 3 repair for
+one-period moving-average sliding-mode Nash equilibrium seeking law (Discrepancy 3 repair for
 Rodrigues–Oliveira–Krstić–Başar, `arXiv:2405.15762`), combining perturbed Filippov dissipation,
 an `O(T)` moving-average approximation error bound, and the global existence theorem
 `exists_isMovingAvgSol`.
@@ -38,7 +38,7 @@ an `O(T)` moving-average approximation error bound, and the global existence the
 ## Source correspondence
 
 - `VSS_2024_SMC-NES_v10.tex`:
-  - Erratum 3 sharp repair for Theorem 1:
+  - Discrepancy 3 sharp repair for Theorem 1:
     `movingAverage_nonaverage_finiteTime_bound`, `duopolyBenchmark_movingAverage_witness`.
 -/
 
@@ -299,7 +299,7 @@ paper constants `M_θ = ‖H⁻¹‖ ‖H‖ > 0`, `m = ‖H⁻¹‖ (α₀ / 2)
 such that for every `ω ≥ ω₀`:
 1. a global Filippov solution `θ̃` of the one-period moving-average sliding-mode control law exists
    from `θ̃(0) = θ̃₀`, and
-2. every such solution satisfies the exact piecewise bound matching `\label{eq:normTheta_thm2}`
+2. every such solution satisfies the exact piecewise bound matching Eq. (73)
    for all `t ≥ 0` and remains within `p.ditherAmp + C₁ / ω` of `θ*` for all `t ≥ t_s`. -/
 theorem movingAverage_nonaverage_finiteTime_bound {g : DuopolyGame} {K₁ K₂ a₁ a₂ : ℝ}
     (hA1 : Assumption1 g K₁ K₂)

@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Barquero-Sanchez, Jimmy Calvo-Monge,
-   "The density and distribution of CM elliptic curves over Q", arXiv:2411.13526,
-   https://arxiv.org/abs/2411.13526, DOI: https://doi.org/10.1016/j.jmaa.2024.129192. Original
-   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   "The density and distribution of CM elliptic curves over Q", arXiv:2411.13526v1,
+   https://arxiv.org/abs/2411.13526v1, DOI: https://doi.org/10.1016/j.jmaa.2024.129192. Original
+   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,11 +19,11 @@ import Mathlib.Tactic.FinCases
 # The Thirteen Rational CM $j$-Invariants and Table 3 Short Weierstrass Representatives
 
 Formalizes the explicit thirteen-element set $\mathcal{J}^{\mathrm{cm}}$ of rational CM
-$j$-invariants (`\label{eqn:set-of-cm-j-invariants}`) and the thirteen integral minimal-pair short
-Weierstrass representatives in Table 3 (`\label{tab:fixed_cm_curves_table}`), together with their
+$j$-invariants (Eq. `(1.6)`) and the thirteen integral minimal-pair short
+Weierstrass representatives in Table 3, together with their
 exact correspondence with the thirteen imaginary quadratic order discriminants of Picard number one,
 for Adrian Barquero-Sanchez and Jimmy Calvo-Monge, *The density and distribution of CM elliptic
-curves over $\mathbb{Q}$* (`arXiv:2411.13526`, `Densities.tex`,
+curves over $\mathbb{Q}$* (`arXiv:2411.13526v1`, `Densities.tex`,
 Section 1.2).
 
 ## Main declarations
@@ -52,14 +52,14 @@ Section 1.2).
 
 ## Source correspondence
 
-Coverage of `Densities.tex` (`arXiv:2411.13526`), Section 1.2:
+Coverage of `Densities.tex` (`arXiv:2411.13526v1`), Section 1.2:
 - Thirteen rational CM $j$-invariants $\mathcal{J}^{\mathrm{cm}}$
-  (`\label{eqn:set-of-cm-j-invariants}`, `lines 421–426`):
+  (Eq. `(1.6)`, `lines 421–426`):
   `Papers.arxiv_2411_13526.cmJInvariants`,
   `Papers.arxiv_2411_13526.cmJInvariants_eq_rationalCMJInvariants`,
   `Papers.arxiv_2411_13526.card_cmJInvariants`.
-- Table 3 representatives in short Weierstrass form (`\label{tab:fixed_cm_curves_table}`,
-  `lines 382–407`): `Papers.arxiv_2411_13526.table3Entries`,
+- Table 3 representatives in short Weierstrass form
+  (`lines 382–407`): `Papers.arxiv_2411_13526.table3Entries`,
   `Papers.arxiv_2411_13526.orderDiscr_table3Entries_mem_heegnerOrderDiscriminants`,
   `Papers.arxiv_2411_13526.heegnerOrderJValue_table3Entries`,
   `Papers.arxiv_2411_13526.table3Curve`,

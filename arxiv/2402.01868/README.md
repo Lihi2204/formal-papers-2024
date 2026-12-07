@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2402.01868v1`
+# Formalization of `arXiv:2402.01868v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Pratik Rathore, Weimu Lei, Zachary Frangella, Lu Lu, and Madeleine Udell,
-*Challenges in Training PINNs: A Loss Landscape Perspective* (`arXiv:2402.01868v1`).
+*Challenges in Training PINNs: A Loss Landscape Perspective* (`arXiv:2402.01868v2`).
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies found in the compiled text of
-*Challenges in Training PINNs: A Loss Landscape Perspective* (`arXiv:2402.01868v1`) during
+*Challenges in Training PINNs: A Loss Landscape Perspective* (`arXiv:2402.01868v2`) during
 formalization in Lean 4, together with formalized counterexamples and verified repairs.
 
 ### 1. Typographical slip in residual-weighted second-derivative Hessian terms
@@ -98,7 +100,7 @@ formalization in Lean 4, together with formalized counterexamples and verified r
 - **Title**: *Challenges in Training PINNs: A Loss Landscape Perspective*
 - **Author(s)**: Pratik Rathore, Weimu Lei, Zachary Frangella, Lu Lu, Madeleine Udell
 - **Copyright**: Copyright © 2024 Pratik Rathore, Weimu Lei, Zachary Frangella, Lu Lu, Madeleine Udell (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.01868 (`arXiv:2402.01868v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2402.01868 (`arXiv:2402.01868v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

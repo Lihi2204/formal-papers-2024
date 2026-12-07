@@ -1,5 +1,7 @@
 # Explicit Construction of Recurrent Neural Networks Effectively Approximating Discrete Dynamical Systems (`arXiv:2409.19278v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record two mathematical discrepancies in the proof and remark statements of Chikara Nakayama and Tsuyoshi Yoneda, *"Explicit construction of recurrent neural networks effectively approximating discrete dynamical systems"* (`arXiv:2409.19278v1`, `main.tex`). Both counterexamples and their adjusted formulations are formalized and verified under standard Lean axioms in `Papers/arxiv_2409_19278/Errata.lean`, `Papers/arxiv_2409_19278/Discretization.lean`, and `Papers/arxiv_2409_19278/RnnConstruction.lean`.

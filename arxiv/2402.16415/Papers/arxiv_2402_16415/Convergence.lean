@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Anastasios Papazafeiropoulos, Jiancheng An,
    Pandelis Kourtessis, Tharmalingam Ratnarajah, Symeon Chatzinotas, "Achievable Rate
    Optimization for Stacked Intelligent Metasurface-Assisted Holographic MIMO Communications",
-   arXiv:2402.16415 (v1), https://arxiv.org/abs/2402.16415. Original paper copyright (c) 2024
+   arXiv:2402.16415 (v2), https://arxiv.org/abs/2402.16415. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -40,7 +40,7 @@ Erratum 4 in Theorem 2 and Appendix D, and a joint non-vacuity witness on a non-
 
 Corresponds to Section IV.A (Theorem 2 and Armijo–Goldstein backtracking),
 Section IV.B (complexity analysis), and Appendix D of
-`StackedMIMOCapacity.tex`. In `arXiv:2402.16415v1`, Theorem 2 omits
+`StackedMIMOCapacity.tex`. In `arXiv:2402.16415v2`, Theorem 2 omits
 the uniform positive lower bound `0 < μMin ≤ μ_n^q` on step sizes, and Appendix D applies a convex
 variational inequality to the non-convex unit-modulus SIM manifolds `Φ_l, Ψ_k`.
 -/
@@ -298,7 +298,7 @@ end ArmijoBacktracking
 section ComplexityAnalysis
 
 /-- Per-iteration complex-multiplication count `C_{Alg.1, IT}` from Section IV.B `(56)` of
-`arXiv:2402.16415v1`. -/
+`arXiv:2402.16415v2`. -/
 @[expose] def paperAlgoOneComplexity (cfg : SimConfig) : ℝ :=
   (cfg.txAntennas : ℝ) ^ 3 + 2 * (cfg.txAntennas : ℝ) ^ 2 +
     ((cfg.txAntennas : ℝ) ^ 2 + (cfg.txAntennas : ℝ)) * (cfg.txAntennas : ℝ) / 2 +
@@ -435,7 +435,7 @@ end ComplexityAnalysis
 section ConvergenceErrata
 
 /-- **Erratum 4a counterexample**: omitting a uniform positive lower bound `0 < μMin ≤ μ_n^q` in
-Theorem 2 of `arXiv:2402.16415v1` allows vanishing step sizes `0 < μ_n^q ≤ 1 / 4 < 1 / L` whose
+Theorem 2 of `arXiv:2402.16415v2` allows vanishing step sizes `0 < μ_n^q ≤ 1 / 4 < 1 / L` whose
 three-block projected gradient ascent trajectory converges to a non-critical point. -/
 theorem erratum_thm2_vanishing_stepsize_counterexample :
     let X₁ : Set ℝ := Set.Icc 0 1
@@ -461,7 +461,7 @@ theorem erratum_thm2_vanishing_stepsize_counterexample :
         (Optimization.block₁ xStar) :=
   Optimization.not_critical_of_vanishing_stepsize_witness
 
-/-- **Erratum 4b counterexample**: Appendix D of `arXiv:2402.16415v1` applies a
+/-- **Erratum 4b counterexample**: Appendix D of `arXiv:2402.16415v2` applies a
 convex variational inequality `⟪-∇_{φ_l} f(x*), φ - φ*⟫_ℝ ≤ 0` to the non-convex unit-modulus SIM
 manifold `txPhaseSet cfg`. On `unitSimConfig`, at the Riemannian stationary point `φ* = 1` with
 gradient `g = 1` (`Im(conj(g) * φ*) = 0`), choosing `φ = -1 ∈ txPhaseSet unitSimConfig` yields

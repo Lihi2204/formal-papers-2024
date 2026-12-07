@@ -18,7 +18,7 @@ This module defines the root-pair partition structure for three simple linear re
 `U_n + V_m + W_ℓ = 0` (`\eqref{eq22}`) under three-term non-cancellation (`\eqref{eq11}`), proves
 the two-term partition dichotomy, and establishes the repaired Propositions 5.2 and 5.3
 (`\label{thm2prop1}`, `\label{thm2prop2}`) of Darsana N and S. S. Rout, *"Zeros and $S$-units in
-sums of terms of recurrence sequences in function fields"* (`arXiv:2408.09448v1`), all proved
+sums of terms of recurrence sequences in function fields"* (`arXiv:2408.09448v2`), all proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -43,7 +43,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09448v1`):
+* `main.tex` (`arXiv:2408.09448v2`):
   * Section 5, Proposition 5.2 (`\label{thm2prop1}`): `proposition2_twoTerm_ge_add`,
     `proposition2_twoTerm_eq_add_eval`.
   * Section 5, Proposition 5.3 (`\label{thm2prop2}`): `proposition3_twoTerm_lt_add_of_lt`,

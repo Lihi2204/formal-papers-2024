@@ -1,5 +1,7 @@
 # Applications of 0-1 Neural Networks in Prescription and Prediction (`arXiv:2402.18851v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Applications of 0-1 Neural Networks in Prescription and Prediction*
@@ -20,10 +22,9 @@ Sections 4–6, Appendix A.2, and Appendices C–D (`paper_edit_hmc.tex`, lines 
 
 ### Paper Modules (`namespace Papers.arxiv_2402_18851`)
 
-- [Papers/arxiv_2402_18851.lean](Papers/arxiv_2402_18851/): root export module importing all seven paper leaves.
 - [NetworkMIP.lean](Papers/arxiv_2402_18851/NetworkMIP.lean): binary step activation via `NeuralNetwork.heaviside` (`upperSemicontinuous_heaviside`, `not_lowerSemicontinuous_heaviside`), product-space parameter carrier (`NetworkParams`), Assumption 3 (`HasFiniteInputAlphabet`, compact `paramBox`), big-$M$ McCormick and disjunctive step linearizations (`IsBilinearMIP`, `IsStepMIP`), Proposition 1 (`prop_reform_bin`), input-layer SOS1 reformulation (`IsInputLayerSOS1`), and open-strip/boundary counterexamples (`not_exists_isNetworkMIP_of_mem_Ioo`, `exists_isNetworkMIP_ne_outputStepEval_at_zero`).
 - [CausalPrescription.lean](Papers/arxiv_2402_18851/CausalPrescription.lean): Assumptions 1–2 (`IsCondExchangeable`, `HasPositivity`), bridges to `ProbabilityTheory.IsUnconfounded` and `ProbabilityTheory.propensityScore`, identification of IPW/DM/DR estimators (`integral_ipwArm_eq`, `integral_dmArm_eq`, `integral_drScore_eq_of_propensity`, `integral_drScore_eq_of_outcome`), literal Eq. (16) and misspecified-positivity counterexamples (`exists_literalEq3Score_integral_ne`, `exists_misspecified_eHat_pos_drScore_not_integrable`), and Proposition 2 (`prop_pi_obj_no_baseline`, `prop_pi_obj_with_baseline`, `policyContrast_bool_eq`).
-- [PredictionNLL.lean](Papers/arxiv_2402_18851/PredictionNLL.lean): negative log-likelihood (`nllLoss`, `nllLoss_eq_sum`, `nllLoss_nonneg`) built on `InformationTheory.softmax` and `Finset.logSumExp`, linearized epigraph formulation (`linearNllObjWith`, `linearNllObj`), Proposition 7 (`prop_nll`, `prop_nll_inf_feasible`), pairwise diversifying constraints (`IsDiversified`, `IsDiversified.existsUnique_maxLogit`), and linear output layer (`IsLinearOutputLayer`).
+- [PredictionNLL.lean](Papers/arxiv_2402_18851/PredictionNLL.lean): negative log-likelihood (`nllLoss`, `nllLoss_eq_sum`, `nllLoss_nonneg`) built on `softmax` (via `Finset.softmax`) and `Finset.logSumExp`, linearized epigraph formulation (`linearNllObjWith`, `linearNllObj`), Proposition 7 (`prop_nll`, `prop_nll_inf_feasible`), pairwise diversifying constraints (`IsDiversified`, `IsDiversified.existsUnique_maxLogit`), and linear output layer (`IsLinearOutputLayer`).
 - [UnitFeasibility.lean](Papers/arxiv_2402_18851/UnitFeasibility.lean): single-sample (`n = 1`) SOS1-MIP auxiliary witness space (`MIPUnitWitness`, compact `unitWitnessBox`), closed-graph feasible correspondence (`IsUnitFeasible`, `unitFeasibleSet`), compact feasible parameter box (`feasibleParamBox`, `isCompact_feasibleParamBox`), and constructive feasibility lemmas (`exists_isUnitFeasible_zero_eps`, `exists_isUnitFeasible_pos`).
 - [ConsistencyLSC.lean](Papers/arxiv_2402_18851/ConsistencyLSC.lean): parametric SOS1-MIP unit loss (`mipUnitLoss`), direct forward loss (`forwardUnitLoss`), uniform magnitude and score-Lipschitz bounds (`abs_mipUnitLoss_le`, `abs_mipUnitLoss_sub_le`), Proposition 4 (`prop_lsc_mipUnitLoss`), agreement away from threshold hyperplanes (`mipUnitLoss_eq_forwardUnitLoss_of_ne_zero`), and counterexamples (`exists_not_lowerSemicontinuousOn_forwardUnitLoss`, `exists_not_lowerSemicontinuousOn_mipUnitLoss_of_discontinuous_score`, `exists_mem_paramBox_unitFeasibleSet_empty`).
 - [EmpiricalLLN.lean](Papers/arxiv_2402_18851/EmpiricalLLN.lean): Assumption 4 (`IsConsistentNuisanceSeq`, `IsConsistentUniformScoreSeq`, `IsConsistentScoreSeq`, `isConsistentScoreSeq_drScore`), Borel measurability of local open-ball infima (`measurable_indicator_of_lowerSemicontinuousOn`, `measurableOn_localInf_mipUnitLoss`), Proposition 5 (`prop_pointwise_lln`), and Appendix B.5 / Assumption 2–4 counterexamples (`exists_drScore_abs_gt_diam`, `exists_shift_drScore_abs_gt_diam`, `exists_tendstoInMeasure_integral_ne_zero`, `exists_pos_propensity_drScore_unbounded`, `exists_unbounded_mu_eHat_unif_drScore_not_consistent`).
@@ -48,7 +49,7 @@ Sections 4–6, Appendix A.2, and Appendices C–D (`paper_edit_hmc.tex`, lines 
 | Section 3.3 (`lines 423–431`), Proposition 5 | `localEmpInf`, `localPopInf`, `prop_pointwise_lln` |
 | Section 3.3 (`lines 435–438`), Proposition 6 | `empObj`, `popObj`, `lowerSemicontinuousOn_popObj`, `tendsto_localPopInf`, `prop_val_func_lsc` |
 | Section 3.3 (`lines 405–412`), Theorem 3 | `thm_main_consistent_approx`, `thm_main_consistent`, `tendstoInMeasure_sInf_empObj`, `thm_main_consistent_dr`, `consistency_nonvacuous_witness` |
-| Appendix A.1 (`lines 688–713`), Proposition 7 | `InformationTheory.softmax`, `Finset.logSumExp`, `nllLoss`, `linearNllObjWith`, `linearNllObj`, `prop_nll`, `prop_nll_inf_feasible`, `IsDiversified`, `IsLinearOutputLayer` |
+| Appendix A.1 (`lines 688–713`), Proposition 7 | `softmax`, `Finset.logSumExp`, `nllLoss`, `linearNllObjWith`, `linearNllObj`, `prop_nll`, `prop_nll_inf_feasible`, `IsDiversified`, `IsLinearOutputLayer` |
 
 ## Formalization Notes
 

@@ -22,7 +22,7 @@ import Mathlib.Tactic.Positivity
 
 This module develops the algebraic feedback-gain conditions and $2 \times 2$ boundary quadratic form
 matrices for the feedback boundary stabilization of the Hirota–Satsuma system with constant
-time-delay (`arXiv:2408.15705v1`):
+time-delay (`arXiv:2408.15705v2`):
 
 1. **Gain admissibility**: `IsAdmissibleGain α β`, i.e. `0 < 2 * α ^ 2 + (3 / 2) * β < 1 / 2`,
    together with derived bounds `β < 1 / 3`, `|α| < 1 / 2`, and positivity of
@@ -58,7 +58,7 @@ time-delay (`arXiv:2408.15705v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.15705v1`):
+* `main.tex` (`arXiv:2408.15705v2`):
   * `\label{eq:cond}`: `Papers.«arxiv-2408.15705».IsAdmissibleGain`.
   * `\label{eq:D.En.0}`, `\label{eq:D.En}`, `\label{eq:Phi}`, `\label{eq:Diss}`:
     `Papers.«arxiv-2408.15705».boundaryMatrix`, `Papers.«arxiv-2408.15705».dissipationConst`,
@@ -77,7 +77,7 @@ time-delay (`arXiv:2408.15705v1`):
 
 ## Source notes
 
-* In Section 2.1 of `arXiv:2408.15705v1`, expanding $(\alpha \omega_x(L) + \beta \theta(0))^2$ in
+* In Section 2.1 of `arXiv:2408.15705v2`, expanding $(\alpha \omega_x(L) + \beta \theta(0))^2$ in
   $2 \langle A^* (\eta, \omega, \theta), (\eta, \omega, \theta) \rangle_H$ yields off-diagonal
   entries $2 \alpha \beta$ rather than $\alpha \beta$.
   `Papers.«arxiv-2408.15705».adjointBoundaryMatrix` uses the exact off-diagonal entry

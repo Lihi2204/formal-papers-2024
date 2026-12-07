@@ -22,7 +22,7 @@ import TauCeti.Analysis.Convex.Polyhedron.Boundary
 Codimension-1 sheet-crossing bifurcations for concurrent normals of a convex polytope from
 Sections 1–2 (`\label{SecDefPrelim}` and `\label{SectionMorseTheor}`, lines 196–232 and
 308–317) of Nasonov–Panina–Siersma, *Concurrent normals problem for convex polytopes and
-Euclidean distance degree* (`arXiv:2406.01773v1`), formalized under standard Lean axioms:
+Euclidean distance degree* (`arXiv:2406.01773v2`), formalized under standard Lean axioms:
 
 - **Codimension-1 sheet crossing (`\label{PropBirthDeath}` & `\label{PropBifurc}`)**:
   `IsSingleSheetPoint P F H y₀`, unique inward unit normal
@@ -47,7 +47,7 @@ Euclidean distance degree* (`arXiv:2406.01773v1`), formalized under standard Lea
 
 ## Source correspondence
 
-Read against `ConcNormals.tex` (`arXiv:2406.01773v1`):
+Read against `ConcNormals.tex` (`arXiv:2406.01773v2`):
 - Lines 196–232: `IsSingleSheetPoint`,
   `existsUnique_inwardUnitNormal_of_isFacet`, `birthDeath_across_single_sheet`,
   `birthDeath_blue_sheet`, `birthDeath_red_sheet`, `tetrahedron_isSingleSheetPoint_witness`.

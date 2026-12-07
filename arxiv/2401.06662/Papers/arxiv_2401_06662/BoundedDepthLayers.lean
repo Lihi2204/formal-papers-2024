@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Howard Skogman, Rebecca
-   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v2), https://arxiv.org/abs/2401.06662v2,
+   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v6), https://arxiv.org/abs/2401.06662v6,
    DOI: https://doi.org/10.46298/dmtcs.14010. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,7 +16,7 @@ public import Papers.arxiv_2401_06662.BoundedDepth
 
 Formalizes the layered weakly decreasing word and inversion-sequence sets `WD_k(n, a)` and
 `LDI_k(n)` in Section 3.1 of Mansour, Skogman, and Smith, *Sorting inversion sequences*
-(`arXiv:2401.06662v2`), under standard Lean axioms (the first-zero-run sets `LDI_k(n, m_1)` and
+(`arXiv:2401.06662v6`), under standard Lean axioms (the first-zero-run sets `LDI_k(n, m_1)` and
 `LDI_k(n, m_1, a_2)` and equation `(E2)` are formalized in `BoundedDepthRecursion.lean`):
 1. Exact binomial enumeration of `WD_k(n, a)` (`card_wdWords`):
    `|WD_k(n, a)| = 1 + ∑_{j=1}^k \binom{n - 1}{j} \binom{a}{j}` for all `1 ≤ n`.
@@ -48,7 +48,7 @@ Formalizes the layered weakly decreasing word and inversion-sequence sets `WD_k(
 
 ## Source correspondence
 
-Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v2), Section 3.1:
+Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v6), Section 3.1:
 - Lines 476–484 (`WD_k(n, a)` definition and binomial lemma): `wdWords`, `card_wdWords`.
 - Lines 486–491 (`LDI_k(n)` definition and depth-`k` pop-stack lemma): `IsLayeredDepthWord`,
   `ldiSeqs`, `ldiSeqs_ne_depthPopStackSortable`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Havel, Zbyněk Křivka, Alexander
    Meduna, "How to Demonstrate Metalinearness and Regularity by Tree-Restricted General
-   Grammars", arXiv:2409.06972, https://arxiv.org/abs/2409.06972, DOI:
+   Grammars", arXiv:2409.06972v1, https://arxiv.org/abs/2409.06972, DOI:
    https://doi.org/10.4204/EPTCS.407.7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -202,8 +202,7 @@ private theorem cf_derivesN_append_split {N' : Type w} {H : GeneralGrammar T N'}
         rw [hqdrop, ← hR, ← h1, hL]
       have hq : q = U₁.drop (p.length + 1) ++ U₂ := by
         have hdrop := congrArg (List.drop (p.length + 1)) heq
-        rw [List.drop_append, Nat.sub_eq_zero_of_le (by omega), List.drop_zero,
-          List.drop_left' (by simp)] at hdrop
+        rw [List.drop_append_of_le_length (by omega), List.drop_left' (by simp)] at hdrop
         exact hdrop.symm
       have hV : p ++ r.rhs ++ q = (p ++ r.rhs ++ U₁.drop (p.length + 1)) ++ U₂ := by
         rw [hq]; simp [List.append_assoc]
@@ -430,7 +429,7 @@ theorem botRules_isRightLinear {G : GeneralGrammar T N} (hlc : G.IsLeftLinearCor
 /-! ### Phased slow-branching simulation grammar `simGrammar G u k` -/
 
 /-- The repaired two-phase bounded-branching simulation grammar `simGrammar G u k` for
-`arXiv:2409.06972` Theorems 1–4.
+`arXiv:2409.06972v1` Theorems 1–4.
 * Top phase `.top s b` (`b ≤ k`) executes branching rules (splitting budget `b₁ + b₂ + 1 ≤ b`),
   terminal-free unit/context rules preserving `b`, and phase-switch rules `.top s b → .bot s`.
 * Bottom phase `.bot s` executes only the non-branching linear (or right-linear) rules
@@ -469,9 +468,7 @@ noncomputable def simGrammar (G : GeneralGrammar T N) (u k : ℕ) :
 
 /-- The initial symbol of `simGrammar G u k`. -/
 theorem simGrammar_initial (G : GeneralGrammar T N) (u k : ℕ) :
-    (simGrammar G u k).initial = .top (G.initial, [], []) k := by
-  classical
-  rfl
+    (simGrammar G u k).initial = .top (G.initial, [], []) k := by rfl
 
 /-- Exact classification of rules in `simGrammar G u k`. -/
 theorem mem_simGrammar_rules_iff {G : GeneralGrammar T N} {u k : ℕ}

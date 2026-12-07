@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucky Li, "Reinforcement Learning for a
-   Discrete-Time Linear-Quadratic Control Problem with an Application", arXiv:2412.05906 (v1),
-   https://arxiv.org/abs/2412.05906v1. Original paper copyright (c) 2024 the author(s), licensed
+   Discrete-Time Linear-Quadratic Control Problem with an Application", arXiv:2412.05906 (v2),
+   https://arxiv.org/abs/2412.05906v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ public import Papers.arxiv_2412_05906.AlgorithmDesign
 
 This module formalizes the exact entrywise partial derivatives of `repairedParamValueMatrix` and
 `paramValueConst` with respect to `\theta_1, \dots, \theta_5` in Section 4.2
-(`LQMVL20250202.tex:558–575`, `arXiv:2412.05906v1`), together with concrete counterexamples
+(`LQMVL20250202.tex:558–575`, `arXiv:2412.05906v2`), together with concrete counterexamples
 (`param_derivatives_paper_counterexample`) refuting the printed partial-derivative displays.
 
 ## Main declarations
@@ -51,11 +51,11 @@ This module formalizes the exact entrywise partial derivatives of `repairedParam
 ## Source correspondence
 
 * Section 4.2 (`\label{eq:j_theta}`, `\label{eq:dtheta1}`--`\label{eq:dtheta5}`, lines 558--575) of
-  `LQMVL20250202.tex` (`arXiv:2412.05906v1`).
+  `LQMVL20250202.tex` (`arXiv:2412.05906v2`).
 
 ## Formalization Notes
 
-* In `LQMVL20250202.tex:549–575` (`arXiv:2412.05906v1`): (i) `\partial P_{t,12} / \partial \theta_2`
+* In `LQMVL20250202.tex:549–575` (`arXiv:2412.05906v2`): (i) `\partial P_{t,12} / \partial \theta_2`
   omits the minus sign from `-2\theta_2^{T-t} x_t l_t`; (ii) `\partial P_{t,22} / \partial \theta_4`
   writes `\theta_3` instead of `\theta_3^2`; (iii) `\label{eq:dtheta3}`--`\label{eq:dtheta5}` write
   `x_{t+1}^2, x_t^2` instead of `l_{t+1}^2, l_t^2`; and (iv) `\label{eq:dtheta1}` and

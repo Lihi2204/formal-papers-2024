@@ -20,7 +20,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Case-2 Refutation of Lemma `SUBS` (`main.tex:414-425`)
+# Refutation of Lemma `SUBS` (`main.tex:414-425`)
 
 This module establishes the finite and asymptotic refutations of Lemma `SUBS` (`main.tex:414-425`)
 of Daniel Grier and Jackson Morris, *"Quantum Threshold is Powerful"* (`arXiv:2411.04953`):

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chuxiao Liu, Xiao Zhang, "Spherically
    symmetric Einstein-scalar-field equations for slowly particle-like decaying null infinity",
-   arXiv:2404.19493 (v1), https://arxiv.org/abs/2404.19493. Public domain dedication under CC0
+   arXiv:2404.19493 (v2), https://arxiv.org/abs/2404.19493. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -39,7 +39,7 @@ and time-shift invariance, and formalizes the scaling group invariance
 Formalizes the global uniqueness and scaling invariance arguments referenced in Theorem `\ref{M}`
 (lines 845–855, citing `\cite{C1, LZ}`) of Chuxiao Liu and Xiao Zhang, *Spherically symmetric
 Einstein-scalar-field equations for slowly particle-like decaying null infinity*,
-`sesf-lz241221-final.tex` (`arXiv:2404.19493v1`, `CC0 1.0`), under
+`sesf-lz241221-final.tex` (`arXiv:2404.19493v2`, `CC0 1.0`), under
 standard Lean axioms.
 
 ## Formalization notes

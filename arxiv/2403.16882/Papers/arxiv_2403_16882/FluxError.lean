@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgii Oblapenko, Manuel Torrilhon,
-   "Entropy-conservative high-order methods for high-enthalpy gas flows", arXiv:2403.16882 (v1),
-   https://arxiv.org/abs/2403.16882v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Entropy-conservative high-order methods for high-enthalpy gas flows", arXiv:2403.16882 (v2),
+   https://arxiv.org/abs/2403.16882v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Topology.UniformSpace.UniformApproximation
 
 Quantitative inverse-function perturbation estimates and asymptotic $O((\Delta T)^n)$ convergence
 of the two-point entropy-conservative numerical flux under piecewise temperature-grid interpolation
-(`arXiv:2403.16882v1`), proved under standard Lean axioms.
+(`arXiv:2403.16882v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ of the two-point entropy-conservative numerical flux under piecewise temperature
 
 ## Source correspondence
 
-Corresponds to `sn-article.tex` (`arXiv:2403.16882v1`):
+Corresponds to `sn-article.tex` (`arXiv:2403.16882v2`):
 - Section 3.3, Lemma 1 (`\label{lemma-inverse}`, lines 475–487, Eqns. `\label{eq:mvt}` and (45)):
   mean-value bound $|f^{-1}(f_0) - p^{-1}(f_0)| \le (C_1 / A) (\Delta x)^n$ for an interpolant
   $p$ of a differentiable function $f$ satisfying $f'(x) \ge A > 0$.

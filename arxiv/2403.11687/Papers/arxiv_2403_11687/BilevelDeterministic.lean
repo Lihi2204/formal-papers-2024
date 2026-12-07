@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Riccardo Grazzi, Massimiliano Pontil, and Saverio Salzo, "Nonsmooth Implicit Differentiation:
-Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v1),
-https://arxiv.org/abs/2403.11687v1. Original paper copyright (c) 2024 the authors, licensed under
+Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v3),
+https://arxiv.org/abs/2403.11687v3. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -20,7 +20,7 @@ assumptions (`ass:elipgradsel`), the piecewise Lipschitz excess bound for $\D{E}
 bilevel conservative derivatives $\D{f}^{\fix}(\lambda)$ and $\D{f}^{\imp}(\lambda)$, the BITD and
 BAID-FP conservative derivative approximations \eqref{eq:aiditdhg}, and their linear convergence
 rates (`th:aiditdhgrates`, including the repaired $O(\kappa t e^{-t/\kappa})$ rate for BITD) for
-`arXiv:2403.11687v1` (Section 6.1 and Appendix E.1).
+`arXiv:2403.11687v3` (Section 6.1 and Appendix E.1).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ rates (`th:aiditdhgrates`, including the repaired $O(\kappa t e^{-t/\kappa})$ ra
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.11687v1`):
+- `main.tex` (`arXiv:2403.11687v3`):
   - Assumption `ass:elipgradsel` (lines 1491–1493, cf. line 660):
     `Papers.arxiv_2403_11687.AssElipGradsel`.
   - Bilevel conservative derivatives and BITD / BAID-FP \eqref{eq:aiditdhg} (lines 660–676):

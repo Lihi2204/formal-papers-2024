@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Pallage, Antoine Lesage-Landry,
-   "Wasserstein Distributionally Robust Shallow Convex Neural Networks", arXiv:2407.16800 (v1),
+   "Wasserstein Distributionally Robust Shallow Convex Neural Networks", arXiv:2407.16800 (v3),
    https://arxiv.org/abs/2407.16800. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Section 4 Counterexamples and Non-Vacuity Witness for WaDiRo-SCNN Out-of-Sample Bounds
 
 Formalization of the Section 4 (`\label{sec:osp}`, `main.tex:566–636`) errata counterexamples and
-intended-domain non-vacuity witness for `arXiv:2407.16800v1`:
+intended-domain non-vacuity witness for `arXiv:2407.16800v3`:
 
 1. **`rademacher_signed_sum_upper_bound_counterexample`**: refutes the pointwise Rademacher sign-sum
    inequality (`main.tex:627–628`) on `N = 2, P = 1, d = 2` within `scnnLossClass 2 S 1` by
@@ -38,7 +38,7 @@ intended-domain non-vacuity witness for `arXiv:2407.16800v1`:
 
 ## Source correspondence & errata
 
-- `main.tex` (`arXiv:2407.16800v1`), Section 4 (`\label{sec:osp}`, `main.tex:566–636`).
+- `main.tex` (`arXiv:2407.16800v3`), Section 4 (`\label{sec:osp}`, `main.tex:566–636`).
 - See `README.md#formalization-notes` for details of the `√(2Pd + 1)` Rademacher factor in
   `WDR1-SCNNT` and the pointwise signed-sum step at `main.tex:627–628`.
 

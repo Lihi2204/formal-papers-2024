@@ -14,7 +14,7 @@ public import Mathlib.Analysis.Complex.Polynomial.Basic
 import TauCeti.FieldTheory.FunctionField.Place.RatFunc.Order
 
 /-!
-# Joint Non-Vacuity Witnesses and Compiled-Source Counterexamples (`arXiv:2408.09448v1`)
+# Joint Non-Vacuity Witnesses and Compiled-Source Counterexamples (`arXiv:2408.09448v2`)
 
 This module instantiates the hypotheses of Theorems 2.1 and 2.2 (`\label{thm1}`, `\label{thm2}`)
 and Lemma 5.1 (`\label{lemfuchs}`) on non-degenerate linear recurrence sequences over the rational
@@ -45,7 +45,7 @@ documented in `README.md#formalization-notes`, all proved under standard Lean ax
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09448v1`):
+* `main.tex` (`arXiv:2408.09448v2`):
   * Theorem 2.1 (`\label{thm1}`), Lemma 5.1 (`\label{lemfuchs}`), Theorem 2.2 (`\label{thm2}`):
     `nonvacuous_witness_ratFunc`.
   * Theorem 2.2 (`\label{thm2}`): `erratum1_omitted_constant_index_family`,

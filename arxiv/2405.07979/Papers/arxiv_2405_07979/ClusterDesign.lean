@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew Eichhorn, Samir Khan, Johan
    Ugander, Christina Lee Yu, "Low-order outcomes and clustered designs: combining design and
-   analysis for causal inference under network interference", arXiv:2405.07979 (v1),
+   analysis for causal inference under network interference", arXiv:2405.07979 (v5),
    https://arxiv.org/abs/2405.07979. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Data.Fintype.BigOperators
 Cluster transformation identities, design matrix block factorizations, combinatorial block-height
 formula, Moore–Penrose pseudoinverse normalization, cluster-reduced estimator identities, and the
 singular `CRD(1)` counterexample (`3_estimator.tex`, `a1_proof_details.tex` in
-`arXiv:2405.07979v1`).
+`arXiv:2405.07979v5`).
 
 ## Main declarations
 
@@ -36,9 +36,9 @@ singular `CRD(1)` counterexample (`3_estimator.tex`, `a1_proof_details.tex` in
 
 ## Source correspondence
 
-* `3_estimator.tex` (`arXiv:2405.07979v1`): `lem:gcr_pi_design`,
+* `3_estimator.tex` (`arXiv:2405.07979v5`): `lem:gcr_pi_design`,
   `eq:inverse_design_GCR`, `lem:pi_gcr_est_form`.
-* `a1_proof_details.tex` (`arXiv:2405.07979v1`): cross-order
+* `a1_proof_details.tex` (`arXiv:2405.07979v5`): cross-order
   cluster transformation decomposition.
 
 ## Formalization Notes

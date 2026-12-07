@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Peña, Michael Jauch, "Properties of
    the generalized inverse Gaussian with applications to Monte Carlo simulation and distribution
-   function evaluation", arXiv:2401.00749 (v1), https://arxiv.org/abs/2401.00749. Original paper
+   function evaluation", arXiv:2401.00749 (v3), https://arxiv.org/abs/2401.00749. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Probability.Kernel.Composition.Power
 
 Formalization of the data-augmented composition Gibbs sampler kernels on `(0, ∞)` and
 `(0, ∞) × (0, ∞)`, Algorithm 1 (`alg:gibbs`), and stationary invariance for `p < -1 / 2` and
-`-1 / 2 < p` from Peña and Jauch (`arXiv:2401.00749v1`), Section 2 (`prop:geo`), Appendix A.1,
+`-1 / 2 < p` from Peña and Jauch (`arXiv:2401.00749v3`), Section 2 (`prop:geo`), Appendix A.1,
 and Appendix A.2 (`alg:gibbs`), under standard Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ and Appendix A.2 (`alg:gibbs`), under standard Lean axioms.
 
 ## Source correspondence
 
-* `output.tex` (`arXiv:2401.00749v1`):
+* `output.tex` (`arXiv:2401.00749v3`):
   - Section 2 (`prop:geo`, lines 138--141) and Appendix A.1 (lines 412--435).
   - Appendix A.2 (`alg:gibbs`, lines 598--622).
 

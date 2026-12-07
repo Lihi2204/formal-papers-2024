@@ -1,12 +1,14 @@
 # A multitype Galton-Watson model for rejuvenating cells
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-All references below are to the compiled text of Serik Sagitov, Lotta Eriksson, and Marija Cvijovic, *A multitype Galton-Watson model for rejuvenating cells*, `arXiv:2402.07111v1` (`template.tex`, lines 48–594).
+All references below are to the compiled text of Serik Sagitov, Lotta Eriksson, and Marija Cvijovic, *A multitype Galton-Watson model for rejuvenating cells*, `arXiv:2402.07111v2` (`template.tex`, lines 48–594).
 
 ### 1. Boundary Rounding in Proposition `\ref{prog}` (Section 3, line 228)
 
-- **Source statement**: In Proposition `\ref{prog}` (`arXiv:2402.07111v1`, Section 3, line 228), the endpoints of the nonempty rejuvenation interval $\{i \in \{0, \dots, n\} : d_i < 0\}$ in the $(m, \alpha)$-case are written as
+- **Source statement**: In Proposition `\ref{prog}` (`arXiv:2402.07111v2`, Section 3, line 228), the endpoints of the nonempty rejuvenation interval $\{i \in \{0, \dots, n\} : d_i < 0\}$ in the $(m, \alpha)$-case are written as
   $$i_1 = \lceil n y_1 \rceil - m, \qquad i_2 = \lfloor n y_2 \rfloor - m,$$
   where $0 < y_1 < y_2 < 1$ are the two roots of $y - y^{1+\alpha} = \frac{m}{(1-p)n}$.
 - **Note**: A state $i$ is a rejuvenation state if and only if the expected jump satisfies the *strict* inequality $d_i < 0$, which is equivalent to $y_1 < (i + m)/n < y_2$. Whenever $n y_1$ or $n y_2$ is an exact integer, the corresponding boundary index satisfies $(i + m)/n = y_1$ or $(i + m)/n = y_2$ and hence $d_i = 0$ (not a rejuvenation state), whereas $\lceil n y_1 \rceil - m$ or $\lfloor n y_2 \rfloor - m$ includes that boundary index.
@@ -16,7 +18,7 @@ All references below are to the compiled text of Serik Sagitov, Lotta Eriksson, 
 
 ### 2. Strict vs. Non-Strict Discrete Endpoint Inequalities in Proposition `\ref{cop}` (Section 3, lines 244–246)
 
-- **Source statement**: In Proposition `\ref{cop}` (`arXiv:2402.07111v1`, Section 3, lines 244–246), the discrete interval endpoints $i_1(p, m, \alpha)$ and $i_2(p, m, \alpha)$ are stated to satisfy strict inequalities
+- **Source statement**: In Proposition `\ref{cop}` (`arXiv:2402.07111v2`, Section 3, lines 244–246), the discrete interval endpoints $i_1(p, m, \alpha)$ and $i_2(p, m, \alpha)$ are stated to satisfy strict inequalities
   $$i_1(p, m, \alpha) < i_1(p + \epsilon, m, \alpha) < i_2(p + \epsilon, m, \alpha) < i_2(p, m, \alpha),$$
   $$i_1(p, m, \alpha) < i_1(p, m + 1, \alpha) < i_2(p, m + 1, \alpha) < i_2(p, m, \alpha),$$
   $$i_1(p, m, \alpha + \epsilon) < i_1(p, m, \alpha) < i_2(p, m, \alpha) < i_2(p, m, \alpha + \epsilon)$$
@@ -29,8 +31,8 @@ All references below are to the compiled text of Serik Sagitov, Lotta Eriksson, 
 ### 3. Matrix-Transpose Convention in `\eqref{Zt}` (Section 5, line 323) and Entry Positivity in the Proof of Proposition `\ref{linn}` (Section 7, lines 561–563)
 
 - **Source statement**:
-  1. In Section 5 (`arXiv:2402.07111v1`, line 323), the expected population vector is written as $\mathrm{E}(\boldsymbol{Z}_t \mid \boldsymbol{Z}_0) = \mathbb{M}^t \boldsymbol{Z}_0^\intercal$, where $M_{ij} = \mathrm{E}(1_{\{\xi_1 = j\}} + 1_{\{\eta_1 = j\}} \mid \xi_0 = i)$.
-  2. In the proof of Proposition `\ref{linn}` (`arXiv:2402.07111v1`, Section 7, lines 561–563), the text states that all entries of $\mathbb{\hat M}$ are positive.
+  1. In Section 5 (`arXiv:2402.07111v2`, line 323), the expected population vector is written as $\mathrm{E}(\boldsymbol{Z}_t \mid \boldsymbol{Z}_0) = \mathbb{M}^t \boldsymbol{Z}_0^\intercal$, where $M_{ij} = \mathrm{E}(1_{\{\xi_1 = j\}} + 1_{\{\eta_1 = j\}} \mid \xi_0 = i)$.
+  2. In the proof of Proposition `\ref{linn}` (`arXiv:2402.07111v2`, Section 7, lines 561–563), the text states that all entries of $\mathbb{\hat M}$ are positive.
 - **Note**:
   1. With row index $i$ for parent type and column index $j$ for offspring type, the expectation of the row vector $\boldsymbol{Z}_t$ is $\boldsymbol{Z}_0 \mathbb{M}^t$ (equivalently $(\mathbb{M}^\intercal)^t \boldsymbol{Z}_0^\intercal$ in column form). Right-multiplying $\mathbb{M}^t$ by $\boldsymbol{Z}_0^\intercal$ transposes $\mathbb{M}$ and disagrees whenever $\mathbb{M}$ is asymmetric.
   2. In the $(m, \alpha)$-case, $M_{ij} = 0$ whenever $j > i + m$, so $\mathbb{\hat M}$ has zero entries in the upper-right triangle whenever $2m + 1 < n$.
@@ -40,7 +42,7 @@ All references below are to the compiled text of Serik Sagitov, Lotta Eriksson, 
 
 ### 4. Non-Monotonicity of Average Biological Age for Large $\alpha$ in Proposition `\ref{aou}` (Section 6, lines 425–427)
 
-- **Source statement**: In Proposition `\ref{aou}` (`arXiv:2402.07111v1`, Section 6, lines 425–427), the paper states that for a fixed triplet $(n, m, p)$, the average biological age $a = a(\alpha)$ satisfies $a(\alpha) > a(\alpha + \epsilon)$ for any $\epsilon > 0$. (In the preceding paragraph, line 413 also writes "larger values of $a$" where the proposition states decreasing behavior.)
+- **Source statement**: In Proposition `\ref{aou}` (`arXiv:2402.07111v2`, Section 6, lines 425–427), the paper states that for a fixed triplet $(n, m, p)$, the average biological age $a = a(\alpha)$ satisfies $a(\alpha) > a(\alpha + \epsilon)$ for any $\epsilon > 0$. (In the preceding paragraph, line 413 also writes "larger values of $a$" where the proposition states decreasing behavior.)
 - **Note**: While $a(\alpha)$ decreases with $\alpha$ for $(n, m) = (2, 1)$ and for moderate values of $\alpha$ in typical regimes, as $\alpha \to \infty$ the non-division probability $(k / n)^\alpha$ decays slowest at the boundary age $k = n - 1$. Because non-dividing cells from $i = n - m - 1$ transition to the non-reproducing age $n - 1$ whereas dividing cells produce two surviving offspring, increasing $\alpha$ at large values slightly increases the survival weight of higher ages and causes $a(\alpha)$ to attain a strict interior minimum and then increase toward its $\alpha \to \infty$ limit.
 - **Counterexample and amended statement**:
   - For $(n, m, p) = (5, 1, 1/2)$ (in the supercritical regime $r > 1$ at both $\alpha = 13$ and $\alpha = 50$), `counterexample_prop_aou` (`AverageBiologicalAge.lean`) proves $a(13) < 9933/10000 < 99333/100000 < a(50)$, giving a counterexample to $a(\alpha) > a(\alpha + \epsilon)$ for $\alpha = 13$ and $\epsilon = 37$.
@@ -51,16 +53,16 @@ All references below are to the compiled text of Serik Sagitov, Lotta Eriksson, 
 - **Title**: *A multitype Galton-Watson model for rejuvenating cells*
 - **Author(s)**: Serik Sagitov, Lotta Eriksson, Marija Cvijovic
 - **Copyright**: Copyright © 2024 Serik Sagitov, Lotta Eriksson, Marija Cvijovic (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.07111 (`arXiv:2402.07111v1`); arXiv math.PR (2024)
+- **Source**: https://arxiv.org/abs/2402.07111 (`arXiv:2402.07111v2`); arXiv math.PR (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all mathematical definitions, propositions, worked examples, and proofs in Sections 2–7 of Sagitov, Eriksson, and Cvijovic (`arXiv:2402.07111v1`, `template.tex`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All declarations are isolated inside `namespace Papers.arxiv_2402_07111` and built on canonical probability, Markov-kernel, branching-process, and Perron–Frobenius matrix types.
+This formalization covers all mathematical definitions, propositions, worked examples, and proofs in Sections 2–7 of Sagitov, Eriksson, and Cvijovic (`arXiv:2402.07111v2`, `template.tex`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All declarations are isolated inside `namespace Papers.arxiv_2402_07111` and built on canonical probability, Markov-kernel, branching-process, and Perron–Frobenius matrix types.
 
-Where compiled statements in `arXiv:2402.07111v1` require boundary or rounding refinements—specifically integer-root endpoint rounding in Proposition `\ref{prog}`, non-strict discrete endpoint inequalities in Proposition `\ref{cop}`, the matrix-transpose convention in `\eqref{Zt}` and zero entries of $\mathbb{\hat M}$ in Proposition `\ref{linn}`, and large-$\alpha$ non-monotonicity of average biological age in Proposition `\ref{aou}`—the formalization includes compiling counterexamples on genuine carriers alongside sharp amended theorems (see `## Formalization Notes`).
+Where compiled statements in `arXiv:2402.07111v2` require boundary or rounding refinements—specifically integer-root endpoint rounding in Proposition `\ref{prog}`, non-strict discrete endpoint inequalities in Proposition `\ref{cop}`, the matrix-transpose convention in `\eqref{Zt}` and zero entries of $\mathbb{\hat M}$ in Proposition `\ref{linn}`, and large-$\alpha$ non-monotonicity of average biological age in Proposition `\ref{aou}`—the formalization includes compiling counterexamples on genuine carriers alongside sharp amended theorems (see `## Formalization Notes`).
 
 ## Module Overview
 

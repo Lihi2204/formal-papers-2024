@@ -1,5 +1,7 @@
 # Calculation of the Relaxation Modulus in the Andrade Model by Using the Laplace Transform
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Juan Luis González-Santander, Giorgio Spada, Francesco Mainardi, and Alexander Apelblat**, *"Calculation of the Relaxation Modulus in the Andrade Model by Using the Laplace Transform"*, `arXiv:2408.06369v1` (`DOI: 10.3390/fractalfract8080439`, *Fractal and Fractional* 8.8 (2024): 439).
 
 ## Source & Attribution

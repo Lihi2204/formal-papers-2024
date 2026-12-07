@@ -40,7 +40,7 @@ Section 3, and the single-solution Matveev upper bound bounding `m` in terms of 
   `b ≥ 2`, and Matveev's lower bound on the three-logarithm linear form.
 -/
 
-@[expose] public section
+public section
 
 open Real IntermediateField
 
@@ -48,8 +48,8 @@ namespace Papers.arxiv_2406_06191
 
 /-! ### Section 3: Power Equations, `c₁`, and Three-Logarithm Linear Form -/
 
-/-- Auxiliary asymptotic constant `c₁ = 1 + 1/(4 b) + 1/(2 b ε)` from Eq. `eq:epsdelta_bounds`. -/
-noncomputable def cOne (b : ℕ) (ε : ℝ) : ℝ :=
+/-- Auxiliary asymptotic constant `c₁ = 1 + 1/(4 b) + 1/(2 b ε)` from Eq. (6). -/
+@[expose] noncomputable def cOne (b : ℕ) (ε : ℝ) : ℝ :=
   1 + 1 / (4 * (b : ℝ)) + 1 / (2 * (b : ℝ) * ε)
 
 /-- Definitional formula for `cOne`. -/
@@ -82,7 +82,7 @@ private lemma zpow_neg_two_mul_eq_inv_sq_pow {r : ℝ} (m : ℕ) :
   rw [neg_mul, zpow_neg, show (2 * (m : ℤ) : ℤ) = ((m * 2 : ℕ) : ℤ) by push_cast; ring,
     zpow_natCast, pow_mul, inv_pow]
 
-/-- Core algebraic derivation of `\label{eq:epsdelta}` and `\label{eq:linearformbyeps}` from a
+/-- Core algebraic derivation of Eqs. (5)–(7) and (9) from a
 power identity `(δ^m + δ^{-m}) / 2 = (ε^n - ε^{-n}) / (2 √b)` with `1 < ε`, `2 √b < δ`, and
 `m, n ≥ 1`. -/
 theorem pell_diff_bounds_of_power_eq {b m n : ℕ} (hb : 2 ≤ b) (hm : 1 ≤ m) (hn : 1 ≤ n)
@@ -306,7 +306,8 @@ theorem simultaneousSol_power_params {a b x y z : ℕ} (hb : 2 ≤ b) (hba : b <
 
 /-! ### Section 3: Matveev Bound Analysis & Disproof of Literal `0.52` Bound -/
 
-/-- **Counterexample to the literal `0.52` inequality in Section 3** (`main.tex`, line 301):
+/-- **Counterexample to the literal `0.52` inequality in Section 3** (display between Eqs. (7) and
+(8)):
 (1) At `b = 3` and `ε = pellOneUnit 3`, `log(c₁ √3) / log(2 √3) > 0.52` (in fact for all `b ≥ 3`);
 (2) On the genuine simultaneous Pell solution `(a, b, x, y, z) = (120, 119, 11, 1, 120)` with
 `m = 1`, the Matveev `j = 3` weight `|b₃| A₃ / A₁ = log b / log δ_a` exceeds `m + 0.52 = 1.52`. -/
@@ -399,7 +400,7 @@ theorem exists_not_line301_point52_bound :
     push_cast
     nlinarith
 
-/-- Sharp upper bound `log(1 + 1/b) / log δ < 0.39` (`main.tex`, line 309) for `b ≥ 2` and
+/-- Sharp upper bound `log(1 + 1/b) / log δ < 0.39` (Section 3, before Eq. (8)) for `b ≥ 2` and
 `δ > 2 √b`. -/
 lemma log_one_add_inv_div_lt_039 {b : ℕ} (hb : 2 ≤ b) {δ : ℝ} (hδ : 2 * Real.sqrt b < δ) :
     Real.log (1 + 1 / (b : ℝ)) / Real.log δ < 0.39 := by
@@ -493,7 +494,7 @@ private lemma half_lt_log_two : (1 / 2 : ℝ) < Real.log 2 := by
 
 /-- Matveev's explicit lower bound constant `K(b)` (without the `1 + log B` factor) over
 `E = ℚ⟮pellOneUnit a, pellOneUnit b⟯` with `D ≤ 4`. -/
-noncomputable def matveevCoeffConst (b : ℕ) : ℝ :=
+@[expose] noncomputable def matveevCoeffConst (b : ℕ) : ℝ :=
   1.4 * 30 ^ 6 * (3 : ℝ) ^ (4.5 : ℝ) * 16 * (1 + Real.log 4) *
     (2 * (2 * Real.log (pellOneUnit b)) * (4 * Real.log (Real.sqrt b)))
 
@@ -518,7 +519,7 @@ lemma matveevCoeffConst_pos {b : ℕ} (hb : 2 ≤ b) (hsq_b : ¬ IsSquare (b : �
   positivity
 
 /-- Single-solution Matveev bound: applying
-`PaperLib.Real.mul_log_sub_log_lt_of_matveev` to `\label{eq:linearform}` over
+`PaperLib.Real.mul_log_sub_log_lt_of_matveev` to Eq. (7) over
 `E = ℚ⟮pellOneUnit a, pellOneUnit b⟯` (`D ≤ 4`) gives
 `2 * m < matveevCoeffConst b * (1 + Real.log B) + 0.39` whenever `m ≤ B` and `n ≤ B`. -/
 theorem single_solution_matveev_bound {a b m n : ℕ} (hb : 2 ≤ b) (hba : b < a)

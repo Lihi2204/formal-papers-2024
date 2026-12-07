@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark Skandera, Daniel Soskin, "Permanental
    Inequalities for Totally Positive Matrices", arXiv:2406.00963,
-   https://arxiv.org/abs/2406.00963v2, DOI: https://doi.org/10.37236/13098. Original paper
+   https://arxiv.org/abs/2406.00963v1, DOI: https://doi.org/10.37236/13098. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import Mathlib.LinearAlgebra.Matrix.Permanent
 
 Coordinate polynomial evaluations, multiset multiplicities and unions on `Fin r →o Fin n`,
 generalized submatrix permanent scaling, monomial-exponent-marginal bridges, cumulative prefix-sum
-matrices, and real step test matrices for `arXiv:2406.00963` (`arXiv:2406.00963v2`).
+matrices, and real step test matrices for `arXiv:2406.00963` (`arXiv:2406.00963v1`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ matrices, and real step test matrices for `arXiv:2406.00963` (`arXiv:2406.00963v
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.00963v2`):
+* `main.tex` (`arXiv:2406.00963v1`):
   - `\label{eq:poly}`, `\label{eq:tnnpoly}` -> `indeterminateMatrix`, `evalMatrix`,
     `IsTotallyNonnegPoly`
   - `\label{eq:MO}`, `\label{eq:ST0}` -> `multisetMultiplicity`,

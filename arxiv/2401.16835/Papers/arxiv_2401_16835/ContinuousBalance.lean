@@ -72,8 +72,13 @@ open scoped InnerProductSpace Interval
 /-! ### Spatial Measure, Complex Gradient, and Continuous Mass/Energy Functionals -/
 
 /-- Canonical `d`-dimensional Lebesgue measure on `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 def euclideanVolume (d : ℕ) : Measure (EuclideanSpace ℝ (Fin d)) :=
   (Measure.pi fun _ : Fin d ↦ (volume : Measure ℝ)).map (WithLp.toLp 2)
+
+theorem euclideanVolume_def (d : ℕ) :
+    euclideanVolume d = (Measure.pi fun _ : Fin d ↦ (volume : Measure ℝ)).map (WithLp.toLp 2) :=
+  rfl
 
 /-- Complex spatial gradient of a complex-valued function on `EuclideanSpace ℝ (Fin d)`. -/
 @[expose]
@@ -198,7 +203,6 @@ theorem isAugmentedNCNLSPDEAt_def {d : ℕ} :
         Complex.I * (q t : ℂ) * (φ t x : ℂ) * u t x +
         (r t : ℂ) * u t x = 0 ∧ φ t x = ‖u t x‖ ^ 2 := rfl
 
-@[simp]
 theorem isAugmentedNCNLSPDEAt_iff {d : ℕ} (p q r : ℝ → ℝ)
     (u u_t lap_u : ℝ → EuclideanSpace ℝ (Fin d) → ℂ)
     (φ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ)

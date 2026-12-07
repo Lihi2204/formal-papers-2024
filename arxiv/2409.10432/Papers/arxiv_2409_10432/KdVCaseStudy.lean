@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2409_10432.Defs
-public import Papers.arxiv_2409_10432.FullOrderModel
-public import Papers.arxiv_2409_10432.KahanHelpers
+import Papers.arxiv_2409_10432.FullOrderModel
+import Papers.arxiv_2409_10432.KahanHelpers
 
 /-!
 # Case Study II: Korteweg--de Vries (KdV) Equation
@@ -28,9 +28,10 @@ Galerkin-projected reduced-order LIGEP / Kahan schemes, and the KdV Operator Inf
 - `kdvKMat`, `kdvLMat`, `kdvHamiltonian`, `kdvGradS`, `kdvKMat_isSkewSymm`,
   `kdvLMat_isSkewSymm`, `kdv_multisymplectic_equiv`:
   multi-symplectic representation of `u_t + η u u_x + γ² u_{xxx} = 0` (`eqn:KdV-var`).
-- `kdv_ligep_eliminate_aux`:
+- `kdv_ligep_eliminate_aux`, `kdv_ligep_eliminate_aux_null_mode_counterexample`:
   elimination of `(φ, v, w)` in the full-order LIGEP KdV scheme (`eqn:KdV-fom-elem` to
-  `eqn:KdV_LIGEP`).
+  `eqn:KdV_LIGEP`), together with a counterexample showing why an initial-step potential guard
+  is needed to rule out alternating `(-1)^n` null modes.
 - `kdvPolarizedEnergy`, `kdv_polarized_energy_conserved`, `kdvRomPolarizedEnergy`,
   `kdv_rom_polarized_energy_conserved`, `kdvPreprintPolarizedEnergy`:
   repaired full-order and Galerkin-projected reduced-order polarized discrete energy functionals
@@ -41,11 +42,17 @@ Galerkin-projected reduced-order LIGEP / Kahan schemes, and the KdV Operator Inf
 
 ## Source correspondence
 
-- `num.tex` (`\label{subsec:kdv}`, lines 169–245).
+- `num.tex` (Section 4.2, lines 169–245).
 
 ## Formalization Notes
 
-- In `num.tex`, `\label{eqn:KdV-fom-pol-ener}` (line 222) and `\label{eqn:KdV-rom-pol-ener}`
+- In `num.tex`, Eq. (4.12) (line 212) states the time-averaged potential identity
+  `δₓ^{1/2} μₜ φⱼⁿ = μₜ uⱼⁿ` rather than `δₓ^{1/2} φⱼⁿ = uⱼⁿ`. Alone, this permits
+  alternating `(-1)^n` null modes in `δₓ^{1/2} φ - u` (witnessed by
+  `kdv_ligep_eliminate_aux_null_mode_counterexample`). Theorem `kdv_ligep_eliminate_aux`
+  therefore assumes the exact fourth equation of Eq. (4.12) together with the
+  initial-step discrete potential relation `δₓ^{1/2} φⱼ⁰ = uⱼ⁰` (`φ_x = u` at `t₀`).
+- In `num.tex`, Eq. (4.14) (line 222) and Eq. (4.16)
   (line 238) omit the factor `-γ²` on the cross term `2 (D uⁿ)_j (D u^{n+1})_j`. See
   `KdVEnergyCounterexample.lean` for an explicit counterexample to `kdvPreprintPolarizedEnergy`.
 -/
@@ -148,17 +155,40 @@ theorem kdv_multisymplectic_equiv (η γ : ℝ) (z zt zx : ℝ → ℝ → Fin 4
     fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_four, h2, h3] <;> linarith
 
 /-- Elimination of auxiliary variables `(φ, v, w)` in the full-order LIGEP KdV scheme
-(`num.tex`, `\label{eqn:KdV-fom-elem}` to `\label{eqn:KdV_LIGEP}`). -/
+(`num.tex`, Eq. (4.12) to Eq. (4.13)), using the exact
+time-averaged potential equation `δₓ^{1/2} μₜ φⱼⁿ = μₜ uⱼⁿ` together with the initial-step
+potential condition `δₓ^{1/2} φⱼ⁰ = uⱼ⁰` (`φ_x = u` at `t₀`) needed to exclude alternating
+`(-1)^n` null modes. -/
 theorem kdv_ligep_eliminate_aux (dt dx η γ : ℝ) (φ u v w : ℤ → ℤ → ℝ)
     (h1 : ∀ j n, (1 / 2 : ℝ) * deltaT dt u j n + deltaXHalf dx (muT w) j n = 0)
     (h2 : ∀ j n,
       -(1 / 2 : ℝ) * deltaT dt φ j n - γ * deltaXHalf dx (muT v) j n =
         -muT w j n + (η / 2) * (u j n * u j (n + 1)))
     (h3 : ∀ j n, γ * deltaXHalf dx (muT u) j n = muT v j n)
-    (hφ : ∀ j n, deltaXHalf dx φ j n = u j n)
+    (h4 : ∀ j n, deltaXHalf dx (muT φ) j n = muT u j n)
+    (hφ0 : ∀ j, deltaXHalf dx φ j 0 = u j 0)
     (j n : ℤ) :
     deltaT dt u j n + (η / 2) * deltaXHalf dx (fun j' n' ↦ u j' n' * u j' (n' + 1)) j n +
       γ ^ 2 * muT (deltaXHalf dx (deltaXHalf dx (deltaXHalf dx u))) j n = 0 := by
+  have hstep : ∀ k m,
+      deltaXHalf dx φ k (m + 1) - u k (m + 1) = -(deltaXHalf dx φ k m - u k m) := by
+    intro k m
+    have hm := h4 k m
+    rw [← muT_deltaXHalf_comm] at hm
+    simp only [muT_apply] at hm
+    linarith
+  have hφ : ∀ k m, deltaXHalf dx φ k m = u k m := by
+    intro k m
+    have hdiff : deltaXHalf dx φ k m - u k m = 0 := by
+      induction m using Int.induction_on with
+      | zero => exact sub_eq_zero.mpr (hφ0 k)
+      | succ m ih => rw [hstep k m, ih, neg_zero]
+      | pred m ih =>
+        have hpred := hstep k (-↑m - 1)
+        have hidx : (-↑m - 1 : ℤ) + 1 = -↑m := by ring
+        rw [hidx] at hpred
+        linarith
+    exact sub_eq_zero.mp hdiff
   have hmutw : ∀ k m, muT w k m = (1 / 2 : ℝ) * deltaT dt φ k m + γ * deltaXHalf dx (muT v) k m +
       (η / 2) * (u k m * u k (m + 1)) := fun k m ↦ by linarith [h2 k m]
   have hdx_mutw : deltaXHalf dx (muT w) j n = (1 / 2 : ℝ) * deltaXHalf dx (deltaT dt φ) j n +
@@ -190,6 +220,47 @@ theorem kdv_ligep_eliminate_aux (dt dx η γ : ℝ) (φ u v w : ℤ → ℤ → 
   have hmain := h1 j n
   rw [hdx_mutw, hterm1, hterm2] at hmain
   linarith
+
+/-- Without the initial-step potential condition `δₓ^{1/2} φⱼ⁰ = uⱼ⁰`, the four time-averaged
+relations of Eq. (4.12) admit an alternating `(-1)^n` null mode on which
+Eq. (4.13) fails. -/
+theorem kdv_ligep_eliminate_aux_null_mode_counterexample :
+    ∃ (dt dx η γ : ℝ) (φ u v w : ℤ → ℤ → ℝ),
+      dt ≠ 0 ∧ dx ≠ 0 ∧
+      (∀ j n, (1 / 2 : ℝ) * deltaT dt u j n + deltaXHalf dx (muT w) j n = 0) ∧
+      (∀ j n,
+        -(1 / 2 : ℝ) * deltaT dt φ j n - γ * deltaXHalf dx (muT v) j n =
+          -muT w j n + (η / 2) * (u j n * u j (n + 1))) ∧
+      (∀ j n, γ * deltaXHalf dx (muT u) j n = muT v j n) ∧
+      (∀ j n, deltaXHalf dx (muT φ) j n = muT u j n) ∧
+      ∃ j n,
+        deltaT dt u j n + (η / 2) * deltaXHalf dx (fun j' n' ↦ u j' n' * u j' (n' + 1)) j n +
+          γ ^ 2 * muT (deltaXHalf dx (deltaXHalf dx (deltaXHalf dx u))) j n ≠ 0 := by
+  let sgn : ℤ → ℝ := fun n ↦ if n % 2 = 0 then 1 else -1
+  have hsgn : ∀ n, sgn (n + 1) = -sgn n := fun n ↦ by
+    simp only [sgn]
+    split_ifs with h1 h2 <;> first | omega | ring
+  let u : ℤ → ℤ → ℝ := fun _ n ↦ sgn n
+  let φ : ℤ → ℤ → ℝ := fun j n ↦ -sgn n * (j : ℝ)
+  let v : ℤ → ℤ → ℝ := fun _ _ ↦ 0
+  let w : ℤ → ℤ → ℝ := fun j n ↦ -sgn n * (2 * (n : ℝ)) * (j : ℝ)
+  refine ⟨1, 1, 0, 1, φ, u, v, w, one_ne_zero, one_ne_zero, ?_, ?_, ?_, ?_, 0, 0, ?_⟩
+  · intro j n
+    simp only [deltaT_apply, deltaXHalf_apply, muT_apply, u, w, hsgn n]
+    push_cast
+    ring
+  · intro j n
+    simp only [deltaT_apply, deltaXHalf_apply, muT_apply, φ, u, v, w, hsgn n]
+    push_cast
+    ring
+  · intro j n
+    simp only [deltaXHalf_apply, muT_apply, u, v, hsgn n]
+    ring
+  · intro j n
+    simp only [deltaXHalf_apply, muT_apply, φ, u, hsgn n]
+    ring
+  · simp only [deltaT_apply, deltaXHalf_apply, muT_apply, u, sgn]
+    norm_num
 
 /-- Repaired exact discrete polarized energy functional for the full-order LIGEP / Kahan KdV
 scheme (`num.tex`). -/

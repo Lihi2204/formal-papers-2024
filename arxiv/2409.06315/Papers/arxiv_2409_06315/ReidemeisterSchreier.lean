@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Montserrat Casals‐Ruiz, Ilya Kazachkov,
    Mallika Roy, "Presentation of kernels of rational characters of right‐angled Artin groups",
-   arXiv:2409.06315, https://arxiv.org/abs/2409.06315, DOI: https://doi.org/10.1112/blms.70090.
+   arXiv:2409.06315v1, https://arxiv.org/abs/2409.06315, DOI: https://doi.org/10.1112/blms.70090.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,13 +49,13 @@ Anchors refer to `main.tex` (lines 497--584):
 * Setting (lines 497--502): `livingVerts`, `livingGraph`, `vertexWeight`, `signFlipEquiv`,
   `vertexWeight_comp_signFlipEquiv_nonneg`, `livingVerts_comp_signFlipEquiv`,
   `kerEquivSignFlipKer`, `exists_bezout_witness`.
-* `\label{defn:Reidemeister_rewriting}`, `\label{rem:Reidemeister_process}`: `transversalWord`,
+* Definition 3.4 (lines 513--528), Remark 3.6 (lines 542--553): `transversalWord`,
   `transversalElem`, `map_transversalElem_of_bezout`, `charPerm`, `reidemeisterRewrite`,
   `reidemeisterRewrite_three_letter`, `rsGen`, `rsGen_mem_ker`.
-* `\label{lem:trasverse_homomorphism}`: `reidemeisterRewrite_eq_of_mk_eq`, `reidemeisterRewriteFG`,
+* Lemma 3.7 (lines 558--570): `reidemeisterRewrite_eq_of_mk_eq`, `reidemeisterRewriteFG`,
   `reidemeisterRewriteFG_mul`, `reidemeisterRewriteFG_inv`, `reidemeisterRewriteKerHom`,
   `reidemeisterRewriteFG_conj_commutator`.
-* `\label{thm: R-S presentation}`: `rsRelators`, `reidemeisterSchreierEquiv`,
+* Theorem 3.5 (lines 534--540): `rsRelators`, `reidemeisterSchreierEquiv`,
   `reidemeisterSchreierEquiv_of`, `closure_range_rsGen`.
 
 ## Formalization Notes
@@ -457,17 +457,28 @@ private lemma mk_rewrite_charPerm_eq_map (n : V → ℤ) (k : ℤ) (w : TauCeti.
       FreeGroup.map
         (fun p : ℤ × V ↦ (Multiplicative.toAdd (charLift n (FreeGroup.mk u)) + p.1, p.2))
         (reidemeisterRewrite n v) := by
-  rw [reidemeisterRewrite_def, TauCeti.Schreier.rewrite_append, ← FreeGroup.mul_mk,
-    trace_charPerm, zero_add, ← reidemeisterRewrite_def, mk_rewrite_charPerm_eq_map]
+  rw [reidemeisterRewrite_def]
+  rw [TauCeti.Schreier.rewrite_append]
+  rw [← FreeGroup.mul_mk]
+  rw [trace_charPerm]
+  rw [zero_add]
+  rw [← reidemeisterRewrite_def]
+  rw [mk_rewrite_charPerm_eq_map]
 @[simp] theorem reidemeisterRewrite_invRev (n : V → ℤ) (w : TauCeti.PresentationWord V) :
     reidemeisterRewrite n (FreeGroup.invRev w) = FreeGroup.map
       (fun p : ℤ × V ↦ (-Multiplicative.toAdd (charLift n (FreeGroup.mk w)) + p.1, p.2))
       (reidemeisterRewrite n w)⁻¹ := by
   set d : ℤ := Multiplicative.toAdd (charLift n (FreeGroup.mk w))
   have htr : TauCeti.Schreier.trace (charPerm n) (-d) w = 0 := by
-    rw [trace_charPerm]; exact neg_add_cancel d
-  have hrev := TauCeti.Schreier.rewrite_invRev (charPerm n) (-d) w; rw [htr] at hrev
-  rw [reidemeisterRewrite_def, hrev, ← FreeGroup.inv_mk, mk_rewrite_charPerm_eq_map, map_inv]
+    rw [trace_charPerm]
+    exact neg_add_cancel d
+  have hrev := TauCeti.Schreier.rewrite_invRev (charPerm n) (-d) w
+  rw [htr] at hrev
+  rw [reidemeisterRewrite_def]
+  rw [hrev]
+  rw [← FreeGroup.inv_mk]
+  rw [mk_rewrite_charPerm_eq_map]
+  rw [map_inv]
 
 /-- Explicit evaluation of `reidemeisterRewrite` on the three-letter word `v₁ * v₂⁻¹ * v₃`. -/
 theorem reidemeisterRewrite_three_letter (n : V → ℤ) (v₁ v₂ v₃ : V) :
@@ -475,9 +486,13 @@ theorem reidemeisterRewrite_three_letter (n : V → ℤ) (v₁ v₂ v₃ : V) :
       FreeGroup.of (0, v₁) * (FreeGroup.of (n v₁ - n v₂, v₂))⁻¹ *
         FreeGroup.of (n v₁ - n v₂, v₃) := by
   rw [reidemeisterRewrite_def]
-  simp only [TauCeti.Schreier.rewrite_cons_true, TauCeti.Schreier.rewrite_cons_false,
-    TauCeti.Schreier.rewrite_nil, charPerm_apply, charPerm_symm_apply, zero_add]
-  rw [mk_cons_true, mk_cons_false, mk_cons_true, ← FreeGroup.one_eq_mk, mul_one, mul_assoc]
+  rw [TauCeti.Schreier.rewrite_cons_true]
+  rw [TauCeti.Schreier.rewrite_cons_false]
+  rw [TauCeti.Schreier.rewrite_cons_true]
+  rw [TauCeti.Schreier.rewrite_nil]
+  simp only [charPerm_apply, charPerm_symm_apply, zero_add]
+  rw [mk_cons_true, mk_cons_false, mk_cons_true]
+  rw [← FreeGroup.one_eq_mk, mul_one, mul_assoc]
 
 /-- The Reidemeister--Schreier generator `x_{m, v} = w_m * a_v * w_{m + n v}⁻¹`. -/
 noncomputable def rsGen (Γ : SimpleGraph V) {ℓ : ℕ} (a : Fin ℓ → V) (r : Fin ℓ → ℤ)
@@ -508,9 +523,14 @@ theorem lift_rsGen_reidemeisterRewrite (Γ : SimpleGraph V) {ℓ : ℕ} (a : Fin
       FreeGroup.lift Γ.raagGen (FreeGroup.mk w) := by
   have hgen : rsGen Γ a r n =
       TauCeti.Schreier.generator (charPerm n) Γ.raagGen (transversalElem Γ a r) := by
-    funext ⟨m, v⟩; rw [rsGen_def, TauCeti.Schreier.generator_apply, charPerm_apply]
-  rw [hgen, reidemeisterRewrite_def, TauCeti.Schreier.lift_rewrite, trace_charPerm,
-    MonoidHom.mem_ker.mp hw]; simp
+    funext ⟨m, v⟩
+    rw [rsGen_def, TauCeti.Schreier.generator_apply, charPerm_apply]
+  rw [hgen]
+  rw [reidemeisterRewrite_def]
+  rw [TauCeti.Schreier.lift_rewrite]
+  rw [trace_charPerm]
+  rw [MonoidHom.mem_ker.mp hw]
+  simp [toAdd_one, transversalElem_zero]
 
 end Rewriting
 

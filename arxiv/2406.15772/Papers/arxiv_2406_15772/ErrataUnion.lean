@@ -21,7 +21,7 @@ This module establishes compiling Lean 4 counterexamples on the Euclidean subspa
 `Papers.arxiv_2406_15772.TwoLineSpace` and `EuclideanSpace ℝ (Fin 1)` satisfying all standing and
 local assumptions for the Section 5 strict semi-radius claims and the Section 6 Euclidean
 connected-component remark of Badra and Singh, *Center and radius of a subset of metric space*
-(`arXiv:2406.15772v1`), proved under standard Lean axioms.
+(`arXiv:2406.15772v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ connected-component remark of Badra and Singh, *Center and radius of a subset of
 
 ## Source correspondence
 
-- `arXiv:2406.15772v1`, Section 5, Theorem 5.3 (`\label{4.2}`(i)–(ii)) and Theorem 5.6(ii)
+- `arXiv:2406.15772v2`, Section 5, Theorem 5.3 (`\label{4.2}`(i)–(ii)) and Theorem 5.6(ii)
   (`\label{4.3}`(ii)); Section 6, Remark at lines 1015–1017.
 
 ## Formalization Notes

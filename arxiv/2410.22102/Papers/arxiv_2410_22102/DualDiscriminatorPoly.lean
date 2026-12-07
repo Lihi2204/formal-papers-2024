@@ -15,7 +15,7 @@ import Mathlib.Algebra.MvPolynomial.Degrees
 import Mathlib.Algebra.MvPolynomial.Variables
 
 /-!
-# Dual Discriminator: Lemma 4.3 (`lem:GB_of_I_CPC`), Polytime Algorithm 3, and Extension Lemma
+# Dual Discriminator: Lemma 4.3 (`lem:GB of I_CPC_i`), Polytime Algorithm 3, and Extension Lemma
 
 This module proves Lemma 4.3 (`lem_GB_of_I_CPC`: polynomial-time computation of a `degLex`
 Gröbner basis of the chained permutation constraint ideal `I_{CPC_i}`), deterministic multi-tape
@@ -25,7 +25,7 @@ univariate/multivariate vanishing on Cartesian products (`eq_zero_of_eval_produc
 
 ## Main results
 
-* `Papers.arxiv_2410_22102.lem_GB_of_I_CPC`: Lemma 4.3 (`main.tex:897–900`).
+* `Papers.arxiv_2410_22102.lem_GB_of_I_CPC`: Lemma 4.3 (`main.tex:895–897`).
 * `Papers.arxiv_2410_22102.polytime_unaryLe`,
   `Papers.arxiv_2410_22102.polytime_unaryLt`, and
   `Papers.arxiv_2410_22102.polytime_dualDiscRawGB`: unary comparison primitives and
@@ -566,15 +566,16 @@ is satisfiable, `𝒢_CPC` is a `degLex` Gröbner basis of the sum `∑_{X_i ∈
 of all chained permutation constraint ideals, with every generator having total degree at most
 `|D|`. -/
 theorem lem_GB_of_I_CPC {D : Finset ℚ} {Γ : Language D} (hΓ : Γ.IsDualDiscriminatorClosed) :
-    let compute : Instance Γ → List RawPoly := fun C ↦
-      allCPCRawGB D (langProjTable Γ) (instanceToRaw Γ C)
-    ComputableInPolyTime compute (encInstance Γ) (encList encRawPoly) ∧
+    ComputableInPolyTime (fun C ↦ allCPCRawGB D (langProjTable Γ) (instanceToRaw Γ C))
+      (encInstance Γ) (encList encRawPoly) ∧
       ∀ C : Instance Γ, C.solutions.Nonempty →
-        let G : Finset (MvPolynomial (Fin C.numVars) ℚ) :=
-          ((compute C).map (rawToMvPoly C.numVars)).toFinset
-        _root_.MonomialOrder.degLex.IsGroebnerBasis (G : Set _)
+        _root_.MonomialOrder.degLex.IsGroebnerBasis
+          ((((allCPCRawGB D (langProjTable Γ) (instanceToRaw Γ C)).map
+            (rawToMvPoly C.numVars)).toFinset : Finset (MvPolynomial (Fin C.numVars) ℚ)) :
+            Set (MvPolynomial (Fin C.numVars) ℚ))
           ((cpcClasses C).map (cpcClassIdeal C)).sum ∧
-        (∀ g ∈ G, g.totalDegree ≤ D.card) := by
+        (∀ g ∈ ((allCPCRawGB D (langProjTable Γ) (instanceToRaw Γ C)).map
+            (rawToMvPoly C.numVars)).toFinset, g.totalDegree ≤ D.card) := by
   let encLU := encList encUnary
   have hnet : ComputableInPolyTime (fun ri : RawInstance ↦
       (ri.1, stabilizePC D.card (langProjTable Γ) ri))
@@ -702,7 +703,7 @@ theorem lem_GB_of_I_CPC {D : Finset ℚ} {Γ : Language D} (hΓ : Γ.IsDualDiscr
   exact ⟨hGB_tot, fun g hg ↦ (hvars_tot g hg).2⟩
 
 
-/-! ### Polynomial-time computability and correctness of Algorithm 3 (Theorems 4.7 and 1.3) -/
+/-! ### Polynomial-time computability and correctness of Algorithm 3 (Theorems 4.6 and 1.3) -/
 
 
 /-- Poly-time computability of `rawDomainPoly p [a]` (degree 1). -/

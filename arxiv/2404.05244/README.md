@@ -1,12 +1,14 @@
 # On Finite Presentability of Subsemigroups of the Monogenic Free Inverse Semigroup
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Jung Won Cho and Nik Ruškuc
 - **Publication**: *Glasgow Mathematical Journal* (2024), DOI: `10.1017/s0017089524000314`
-- **arXiv**: `arXiv:2404.05244v2` (`main.tex`)
+- **arXiv**: `arXiv:2404.05244v3` (`main.tex`)
 
 ## Formalization Notes
 
-No mathematical divergences from the source preprint were required; all statements are formalized directly as stated in `arXiv:2404.05244v2`.
+No mathematical divergences from the source preprint were required; all statements are formalized directly as stated in `arXiv:2404.05244v3`.
 
 ## Source & Attribution
 
@@ -21,7 +23,7 @@ No mathematical divergences from the source preprint were required; all statemen
 ## Scope
 
 This directory provides a formalization under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`) of the entire paper `arXiv:2404.05244v2`, exported via
+`Classical.choice`, `Quot.sound`) of the entire paper `arXiv:2404.05244v3`, exported via
 `Papers/arxiv_2404_05244.lean`. No `sorry`s, open-conjecture hypotheses, or `megatheorem` axioms
 are used: all cited external theorems in semigroup and inverse-semigroup presentation theory —
 including Schein's presentation and non-finite-presentability theorem for $FI_1$ (1975), Ruškuc's

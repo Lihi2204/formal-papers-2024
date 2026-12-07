@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,13 +15,13 @@ public import PaperLib.Probability.BranchingProcess.Extinction
 public import Mathlib.Data.Matrix.Basic
 
 /-!
-# Matrix Fixed-Point Characterization (`Theorem~\ref{thm:1}`)
+# Matrix Fixed-Point Characterization (Theorem 4.1)
 
 This module defines the $(\kappa-1)\times(\kappa-1)$ matrix space $\mathcal{S}$, entrywise
 matrix order `matLE` ($\preceq$), transition matrix `matP`, matrix operators `matF`, `matG`,
-and `matH` (`\eqref{fixed_point_eq}`, `\eqref{g_composition}`), proves monotonicity
-`Lemma~\ref{lem:monotone_h}`, and proves `Theorem~\ref{thm:1}` (including
-`\eqref{smallest_largest_fixed_point}`).
+and `matH` (Eq. (4.1), Eq. (4.3)), proves monotonicity
+Lemma 3, and proves Theorem 4.1 (including
+Eq. (4.2)).
 
 ## Main declarations
 
@@ -33,16 +33,16 @@ and `matH` (`\eqref{fixed_point_eq}`, `\eqref{g_composition}`), proves monotonic
   `Papers.arxiv_2406_00831.matW`, `Papers.arxiv_2406_00831.matLFin`,
   `Papers.arxiv_2406_00831.matWFin`
 - `Papers.arxiv_2406_00831.matG_antitoneOn`, `Papers.arxiv_2406_00831.matH_monotoneOn`
-  (`Lemma~\ref{lem:monotone_h}`)
-- `Papers.arxiv_2406_00831.thm_1` (`Theorem~\ref{thm:1}`),
+  (Lemma 3)
+- `Papers.arxiv_2406_00831.thm_1` (Theorem 4.1),
   `Papers.arxiv_2406_00831.matG_unique_fixed_point_of_matH_unique`
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §4 (`Theorem~\ref{thm:1}`, `\eqref{fixed_point_eq}`,
-  `\eqref{smallest_largest_fixed_point}`, `\eqref{g_composition}`): `matS`, `matLE`, `matP`,
+- `arXiv:2406.00831v2` §4 (Theorem 4.1, Eq. (4.1),
+  Eq. (4.2), Eq. (4.3)): `matS`, `matLE`, `matP`,
   `matF`, `matG`, `matH`, `matL`, `matW`, `thm_1`.
-- `arXiv:2406.00831v1` §6.3 (`Lemma~\ref{lem:monotone_h}`): `matH_monotoneOn`, `thm_1`,
+- `arXiv:2406.00831v2` §6.3 (Lemma 3): `matH_monotoneOn`, `thm_1`,
   `matG_unique_fixed_point_of_matH_unique`.
 
 ## Formalization Notes
@@ -50,7 +50,7 @@ and `matH` (`\eqref{fixed_point_eq}`, `\eqref{g_composition}`), proves monotonic
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -64,16 +64,16 @@ namespace Papers.arxiv_2406_00831
 section MatrixOperators
 
 /-- Compact unit cube $\mathcal{S} = [0,1]^{(\kappa-1)\times(\kappa-1)}$ of matrices. -/
-def matS (κ : ℕ) : Set (Matrix (Fin (κ - 1)) (Fin (κ - 1)) ℝ) :=
+@[expose] def matS (κ : ℕ) : Set (Matrix (Fin (κ - 1)) (Fin (κ - 1)) ℝ) :=
   {X | ∀ i j, X i j ∈ Icc (0 : ℝ) 1}
 
 /-- Entrywise ordering $A \preceq B$ on $(\kappa-1)\times(\kappa-1)$ real matrices. -/
-def matLE {κ : ℕ} (A B : Matrix (Fin (κ - 1)) (Fin (κ - 1)) ℝ) : Prop :=
+@[expose] def matLE {κ : ℕ} (A B : Matrix (Fin (κ - 1)) (Fin (κ - 1)) ℝ) : Prop :=
   ∀ i j, A i j ≤ B i j
 
 /-- Definitional unfolding of `matLE`. -/
 theorem matLE_def {κ : ℕ} (A B : Matrix (Fin (κ - 1)) (Fin (κ - 1)) ℝ) :
-    matLE A B ↔ ∀ i j, A i j ≤ B i j := Iff.rfl
+    matLE A B ↔ ∀ i j, A i j ≤ B i j := by exact Iff.rfl
 
 theorem matLE_refl {κ : ℕ} (A : Matrix (Fin (κ - 1)) (Fin (κ - 1)) ℝ) : matLE A A :=
   fun _ _ ↦ le_rfl
@@ -142,102 +142,102 @@ def matWFin (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ n : ℕ) :
   Matrix.of fun i j ↦ winFinProb χ pm1 p0 p1 κ n (i.1 + 1) (j.1 + 1)
 
 theorem mem_matS_iff {κ : ℕ} {X : Matrix (Fin (κ - 1)) (Fin (κ - 1)) ℝ} :
-    X ∈ matS κ ↔ ∀ i j, X i j ∈ Icc (0 : ℝ) 1 := Iff.rfl
+    X ∈ matS κ ↔ ∀ i j, X i j ∈ Icc (0 : ℝ) 1 := by exact Iff.rfl
 
-theorem matJ_def (κ : ℕ) : matJ κ = Matrix.of fun _ _ ↦ (1 : ℝ) := rfl
+theorem matJ_def (κ : ℕ) : matJ κ = Matrix.of fun _ _ ↦ (1 : ℝ) := by rfl
 
 @[simp, grind =]
-theorem matJ_apply (κ : ℕ) (i j : Fin (κ - 1)) : matJ κ i j = 1 := rfl
+theorem matJ_apply (κ : ℕ) (i j : Fin (κ - 1)) : matJ κ i j = 1 := by rfl
 
 theorem vecE1_def (κ : ℕ) :
-    vecE1 κ = fun i : Fin (κ - 1) ↦ if (i : ℕ) = 0 then (1 : ℝ) else 0 := rfl
+    vecE1 κ = fun i : Fin (κ - 1) ↦ if (i : ℕ) = 0 then (1 : ℝ) else 0 := by rfl
 
 @[simp, grind =]
 theorem vecE1_apply (κ : ℕ) (i : Fin (κ - 1)) :
-    vecE1 κ i = if (i : ℕ) = 0 then 1 else 0 := rfl
+    vecE1 κ i = if (i : ℕ) = 0 then 1 else 0 := by rfl
 
-theorem vecOne_def (κ : ℕ) : vecOne κ = fun _ : Fin (κ - 1) ↦ (1 : ℝ) := rfl
+theorem vecOne_def (κ : ℕ) : vecOne κ = fun _ : Fin (κ - 1) ↦ (1 : ℝ) := by rfl
 
 @[simp, grind =]
-theorem vecOne_apply (κ : ℕ) (i : Fin (κ - 1)) : vecOne κ i = 1 := rfl
+theorem vecOne_apply (κ : ℕ) (i : Fin (κ - 1)) : vecOne κ i = 1 := by rfl
 
 theorem matP_def (pm1 p0 p1 : ℝ) (κ : ℕ) :
     matP pm1 p0 p1 κ = Matrix.of fun i j : Fin (κ - 1) ↦
       if (i : ℕ) = (j : ℕ) + 1 then pm1
       else if i = j then p0
       else if (i : ℕ) + 1 = (j : ℕ) then p1
-      else 0 := rfl
+      else 0 := by rfl
 
 theorem matP_apply (pm1 p0 p1 : ℝ) (κ : ℕ) (i j : Fin (κ - 1)) :
     matP pm1 p0 p1 κ i j =
       if (i : ℕ) = (j : ℕ) + 1 then pm1
       else if i = j then p0
       else if (i : ℕ) + 1 = (j : ℕ) then p1
-      else 0 := rfl
+      else 0 := by rfl
 
 theorem matF_def (χ : Measure ℕ) {κ : ℕ}
     (X : Matrix (Fin (κ - 1)) (Fin (κ - 1)) ℝ) :
-    matF χ X = Matrix.of fun i j ↦ TauCeti.Probability.pgf id χ (X i j) := rfl
+    matF χ X = Matrix.of fun i j ↦ TauCeti.Probability.pgf id χ (X i j) := by rfl
 
 @[simp, grind =]
 theorem matF_apply (χ : Measure ℕ) {κ : ℕ}
     (X : Matrix (Fin (κ - 1)) (Fin (κ - 1)) ℝ) (i j : Fin (κ - 1)) :
-    matF χ X i j = TauCeti.Probability.pgf id χ (X i j) := rfl
+    matF χ X i j = TauCeti.Probability.pgf id χ (X i j) := by rfl
 
 theorem matG_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) {κ : ℕ}
     (X : Matrix (Fin (κ - 1)) (Fin (κ - 1)) ℝ) :
     matG χ pm1 p0 p1 X =
       matF χ (pm1 • Matrix.vecMulVec (vecE1 κ) (vecOne κ) +
-        matP pm1 p0 p1 κ * (matJ κ - X.transpose)) := rfl
+        matP pm1 p0 p1 κ * (matJ κ - X.transpose)) := by rfl
 
 theorem matG_apply (χ : Measure ℕ) (pm1 p0 p1 : ℝ) {κ : ℕ}
     (X : Matrix (Fin (κ - 1)) (Fin (κ - 1)) ℝ) (i j : Fin (κ - 1)) :
     matG χ pm1 p0 p1 X i j =
       TauCeti.Probability.pgf id χ
         ((pm1 • Matrix.vecMulVec (vecE1 κ) (vecOne κ) +
-          matP pm1 p0 p1 κ * (matJ κ - X.transpose)) i j) := rfl
+          matP pm1 p0 p1 κ * (matJ κ - X.transpose)) i j) := by rfl
 
 theorem matH_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) {κ : ℕ}
     (X : Matrix (Fin (κ - 1)) (Fin (κ - 1)) ℝ) :
-    matH χ pm1 p0 p1 X = matG χ pm1 p0 p1 (matG χ pm1 p0 p1 X) := rfl
+    matH χ pm1 p0 p1 X = matG χ pm1 p0 p1 (matG χ pm1 p0 p1 X) := by rfl
 
 theorem matH_apply (χ : Measure ℕ) (pm1 p0 p1 : ℝ) {κ : ℕ}
     (X : Matrix (Fin (κ - 1)) (Fin (κ - 1)) ℝ) (i j : Fin (κ - 1)) :
-    matH χ pm1 p0 p1 X i j = matG χ pm1 p0 p1 (matG χ pm1 p0 p1 X) i j := rfl
+    matH χ pm1 p0 p1 X i j = matG χ pm1 p0 p1 (matG χ pm1 p0 p1 X) i j := by rfl
 
 theorem matL_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ : ℕ) :
     matL χ pm1 p0 p1 κ =
-      Matrix.of fun i j ↦ lossProb χ pm1 p0 p1 κ (i.1 + 1) (j.1 + 1) := rfl
+      Matrix.of fun i j ↦ lossProb χ pm1 p0 p1 κ (i.1 + 1) (j.1 + 1) := by rfl
 
 @[simp, grind =]
 theorem matL_apply (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ : ℕ) (i j : Fin (κ - 1)) :
-    matL χ pm1 p0 p1 κ i j = lossProb χ pm1 p0 p1 κ (i.1 + 1) (j.1 + 1) := rfl
+    matL χ pm1 p0 p1 κ i j = lossProb χ pm1 p0 p1 κ (i.1 + 1) (j.1 + 1) := by rfl
 
 theorem matW_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ : ℕ) :
     matW χ pm1 p0 p1 κ =
-      Matrix.of fun i j ↦ winProb χ pm1 p0 p1 κ (i.1 + 1) (j.1 + 1) := rfl
+      Matrix.of fun i j ↦ winProb χ pm1 p0 p1 κ (i.1 + 1) (j.1 + 1) := by rfl
 
 @[simp, grind =]
 theorem matW_apply (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ : ℕ) (i j : Fin (κ - 1)) :
-    matW χ pm1 p0 p1 κ i j = winProb χ pm1 p0 p1 κ (i.1 + 1) (j.1 + 1) := rfl
+    matW χ pm1 p0 p1 κ i j = winProb χ pm1 p0 p1 κ (i.1 + 1) (j.1 + 1) := by rfl
 
 theorem matLFin_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ n : ℕ) :
     matLFin χ pm1 p0 p1 κ n =
-      Matrix.of fun i j ↦ lossFinProb χ pm1 p0 p1 κ n (i.1 + 1) (j.1 + 1) := rfl
+      Matrix.of fun i j ↦ lossFinProb χ pm1 p0 p1 κ n (i.1 + 1) (j.1 + 1) := by rfl
 
 @[simp, grind =]
 theorem matLFin_apply (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ n : ℕ) (i j : Fin (κ - 1)) :
-    matLFin χ pm1 p0 p1 κ n i j = lossFinProb χ pm1 p0 p1 κ n (i.1 + 1) (j.1 + 1) := rfl
+    matLFin χ pm1 p0 p1 κ n i j = lossFinProb χ pm1 p0 p1 κ n (i.1 + 1) (j.1 + 1) := by rfl
 
 theorem matWFin_def (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ n : ℕ) :
     matWFin χ pm1 p0 p1 κ n =
-      Matrix.of fun i j ↦ winFinProb χ pm1 p0 p1 κ n (i.1 + 1) (j.1 + 1) := rfl
+      Matrix.of fun i j ↦ winFinProb χ pm1 p0 p1 κ n (i.1 + 1) (j.1 + 1) := by rfl
 
 @[simp, grind =]
 theorem matWFin_apply (χ : Measure ℕ) (pm1 p0 p1 : ℝ) (κ n : ℕ) (i j : Fin (κ - 1)) :
-    matWFin χ pm1 p0 p1 κ n i j = winFinProb χ pm1 p0 p1 κ n (i.1 + 1) (j.1 + 1) := rfl
+    matWFin χ pm1 p0 p1 κ n i j = winFinProb χ pm1 p0 p1 κ n (i.1 + 1) (j.1 + 1) := by rfl
 
-/-- Expansion of `matH` matching `\eqref{fixed_point_eq}`. -/
+/-- Expansion of `matH` matching Eq. (4.1). -/
 theorem matH_eq_formula (χ : Measure ℕ) (pm1 p0 p1 : ℝ) {κ : ℕ}
     (X : Matrix (Fin (κ - 1)) (Fin (κ - 1)) ℝ) :
     matH χ pm1 p0 p1 X =
@@ -344,7 +344,7 @@ private lemma matG_entry_eq_boundary_sum (pm1 p0 p1 : ℝ) {κ : ℕ}
 
 end MatrixOperators
 
-/-! ### 2. Monotonicity and `Theorem~\ref{thm:1}` -/
+/-! ### 2. Monotonicity and Theorem 4.1 -/
 
 section FixedPointLemmas
 
@@ -421,7 +421,7 @@ theorem matG_antitoneOn (κ : ℕ) :
     · exact hle j k
   exact monotoneOn_pgf_Icc χ hm2 hm1 harg_le
 
-/-- Monotonicity of `matH` on $\mathcal{S}$ (`Lemma~\ref{lem:monotone_h}`). -/
+/-- Monotonicity of `matH` on $\mathcal{S}$ (Lemma 3). -/
 theorem matH_monotoneOn (κ : ℕ) :
     ∀ X₁ ∈ matS κ, ∀ X₂ ∈ matS κ, matLE X₁ X₂ →
       matLE (matH χ pm1 p0 p1 X₁) (matH χ pm1 p0 p1 X₂) :=
@@ -532,7 +532,7 @@ private lemma mem_drawFinSet_exists_alive_length {t : GameTree} {κ n i j : ℕ}
     obtain ⟨v, hval, hvlen⟩ := ih hj0 hjκ hc_pos hc_lt hdraw_child
     exact ⟨v, hval, by simp [hvlen]; omega⟩
 
-/-- **`Theorem~\ref{thm:1}`** of `arXiv:2406.00831v1`:
+/-- **Theorem 4.1** of `arXiv:2406.00831v2`:
 1. `L` and `J - W` belong to $\mathcal{S}$ and are fixed points of `h = matH`.
 2. Any fixed point $\hat{X} \in \mathcal{S}$ of `h` satisfies $L \preceq \hat{X} \preceq J - W$.
 3. $d_{i,j} = 0$ for all $i,j \in \{1,\dots,\kappa-1\}$ iff `h` has a unique fixed point in
@@ -708,7 +708,8 @@ theorem thm_1 (χ : Measure ℕ) [IsProbabilityMeasure χ] {pm1 p0 p1 : ℝ}
           rw [hpre, gwEdgeWeightedMeasure_def, Measure.real, Measure.prod_prod, measure_univ,
             mul_one]
           simpa [Measure.real] using hray
-        exact le_antisymm (hle.trans_eq heq_ray) (drawProb_nonneg χ pm1 p0 p1 κ i j)
+        exact le_antisymm ((drawProb_def χ pm1 p0 p1 κ i j).symm ▸ hle.trans_eq heq_ray)
+          (drawProb_nonneg χ pm1 p0 p1 κ i j)
       obtain ⟨Xh, _, hXh_uniq⟩ := hdraw_iff.mp hdraw
       have hL_eq_JW : matL χ pm1 p0 p1 κ = matJ κ - matW χ pm1 p0 p1 κ :=
         (hXh_uniq _ ⟨hLS, hL_fix⟩).trans (hXh_uniq _ ⟨hJWS, hJW_fix⟩).symm
@@ -719,7 +720,7 @@ theorem thm_1 (χ : Measure ℕ) [IsProbabilityMeasure χ] {pm1 p0 p1 : ℝ}
       exact (hXh_uniq _ ⟨hYS, hYh⟩).trans (hXh_uniq _ ⟨hLS, hL_fix⟩).symm
   exact ⟨⟨hLS, hL_fix, hJWS, hJW_fix⟩, hbounds, hdraw_iff, hg_part⟩
 
-/-- Companion to `Theorem~\ref{thm:1}` (§6.3): whenever `h = matH` has a unique fixed point in
+/-- Companion to Theorem 4.1 (§6.3): whenever `h = matH` has a unique fixed point in
 $\mathcal{S}$, `g = matG` also has a unique fixed point in $\mathcal{S}$, and this fixed point
 equals both $L$ and $J - W$. -/
 theorem matG_unique_fixed_point_of_matH_unique (χ : Measure ℕ) [IsProbabilityMeasure χ]

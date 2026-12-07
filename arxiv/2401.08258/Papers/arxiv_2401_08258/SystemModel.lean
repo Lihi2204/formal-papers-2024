@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petar Popovski, "Time, Simultaneity, and
-   Causality in Wireless Networks with Sensing and Communications", arXiv:2401.08258 (v1),
+   Causality in Wireless Networks with Sensing and Communications", arXiv:2401.08258 (v2),
    https://arxiv.org/abs/2401.08258. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Section 2: System Model for Timing, Simultaneity, and Causality
 
 This module formalizes the system model of Section 2 of Petar Popovski, *"Time, Simultaneity,
-and Causality in Wireless Networks with Sensing and Communications"* (`arXiv:2401.08258v1`),
+and Causality in Wireless Networks with Sensing and Communications"* (`arXiv:2401.08258v2`),
 under standard Lean axioms.
 
 ## Main declarations

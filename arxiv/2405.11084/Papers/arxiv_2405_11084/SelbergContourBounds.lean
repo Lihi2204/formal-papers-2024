@@ -40,7 +40,7 @@ used in `arXiv:2405.11084v2`, Lemma 2.6.
 ## Source correspondence
 
 - `shiftzeta_v2.tex` (`arXiv:2405.11084v2`, Lemma 2.6):
-  - Contour segment and zero-tail bounds supporting `\label{lem:MV2}`.
+  - Contour segment and zero-tail bounds supporting Lemma 2.6.
 
 ## Formalization Notes
 
@@ -148,7 +148,6 @@ private lemma norm_logDeriv_riemannZeta_re2_le {z : ℂ} (hz : 2 ≤ z.re) :
 
 /-- Right vertical line integral identity and tail bound for `selbergKernel` on `Re w = 2`. -/
 lemma selberg_right_vertical {X : ℝ} (hX1 : 1 < X) (s : ℂ) (hs : 1 / 2 < s.re) :
-    let C_re2 : ℝ := ∑' n : ℕ, Λ n / (n : ℝ) ^ (2 : ℝ)
     Integrable (fun v : ℝ ↦
       -logDeriv riemannZeta (s + ((2 : ℂ) + (v : ℂ) * I)) *
         selbergKernel X ((2 : ℂ) + (v : ℂ) * I)) ∧
@@ -163,8 +162,8 @@ lemma selberg_right_vertical {X : ℝ} (hX1 : 1 < X) (s : ℂ) (hs : 1 / 2 < s.r
             selbergKernel X ((2 : ℂ) + (v : ℂ) * I))) -
           ∫ v : ℝ in (-T')..T', (-logDeriv riemannZeta (s + ((2 : ℂ) + (v : ℂ) * I)) *
             selbergKernel X ((2 : ℂ) + (v : ℂ) * I))‖ ≤
-        (C_re2 * ((X ^ 2 + X ^ 4) / Real.log X)) / (Real.pi * T') := by
-  dsimp only
+        ((∑' n : ℕ, Λ n / (n : ℝ) ^ (2 : ℝ)) * ((X ^ 2 + X ^ 4) / Real.log X)) /
+          (Real.pi * T') := by
   set C_re2 : ℝ := ∑' n : ℕ, Λ n / (n : ℝ) ^ (2 : ℝ)
   have hC_re2_nn : 0 ≤ C_re2 := tsum_nonneg fun _ ↦ by positivity
   have hX_pos : 0 < X := by linarith

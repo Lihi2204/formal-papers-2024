@@ -1,13 +1,15 @@
 # Two-dimensional Brownian motion with dependent components: turning angle analysis
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model and analytical results in:
 > Michał Balcerek, Adrian Pacheco-Pozo, Agnieszka Wyłomanska, Krzysztof Burnecki, and Diego Krapf,
 > *Two-dimensional Brownian motion with dependent components: turning angle analysis*,
-> `arXiv:2407.06374v1` (2025), DOI `10.1063/5.0227369`.
+> `arXiv:2407.06374v4` (2025), DOI `10.1063/5.0227369`.
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies observed in the compiled source text of `arXiv:2407.06374v1` (`_2025-01-29_article_revised_nored.tex`), together with the corresponding counterexamples and repairs formalized in Lean 4 under standard Lean axioms.
+The notes below record mathematical discrepancies observed in the compiled source text of `arXiv:2407.06374v4` (`_2025-01-29_article_revised_nored.tex`), together with the corresponding counterexamples and repairs formalized in Lean 4 under standard Lean axioms.
 
 1. **Sign discrepancy in the general convolution integral (Section 3.2, eq. (16), `_2025-01-29_article_revised_nored.tex`, lines 302–308)**
    - **Compiled claim**: In Section 3.2, eq. (16) expresses $g_{\hat\phi}(\theta) = (p_\alpha * \overline{p}_{-\alpha})(\theta)$ for $\theta \in (-2\pi, 2\pi)$ as
@@ -20,14 +22,14 @@ The notes below record mathematical discrepancies observed in the compiled sourc
 - **Title**: *Two-dimensional Brownian motion with dependent components: turning angle analysis*
 - **Author(s)**: Michał Balcerek, Adrian Pacheco-Pozo, Agnieszka Wyłomanska, Krzysztof Burnecki, Diego Krapf
 - **Copyright**: Copyright © 2025 Michał Balcerek, Adrian Pacheco-Pozo, Agnieszka Wyłomanska, Krzysztof Burnecki, Diego Krapf (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.06374 (`arXiv:2407.06374v1`); DOI: https://doi.org/10.1063/5.0227369; arXiv cond-mat.stat-mech (2025)
+- **Source**: https://arxiv.org/abs/2407.06374 (`arXiv:2407.06374v4`); DOI: https://doi.org/10.1063/5.0227369; arXiv cond-mat.stat-mech (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers **every** mathematical definition, equation, and analytical theorem in `arXiv:2407.06374v1` (Sections 2, 3, coordinate normalization in Section 4, and Section 5), using canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, strictly inside `namespace Papers.arxiv_2407_06374`, and relying solely on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Section 4 empirical financial/polystyrene-bead data analyses and Monte Carlo histogram figures are empirical simulation/data material outside the theorem inventory; the coordinate standardization identity in Section 4 is formalized in `standardize_coords_eq`. See `## Formalization Notes` for the sign discrepancy in compiled eq. (16) and its formalized counterexample and repair.
+This formalization covers **every** mathematical definition, equation, and analytical theorem in `arXiv:2407.06374v4` (Sections 2, 3, coordinate normalization in Section 4, and Section 5), using canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, strictly inside `namespace Papers.arxiv_2407_06374`, and relying solely on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Section 4 empirical financial/polystyrene-bead data analyses and Monte Carlo histogram figures are empirical simulation/data material outside the theorem inventory; the coordinate standardization identity in Section 4 is formalized in `standardize_coords_eq`. See `## Formalization Notes` for the sign discrepancy in compiled eq. (16) and its formalized counterexample and repair.
 
 ## Module Map
 

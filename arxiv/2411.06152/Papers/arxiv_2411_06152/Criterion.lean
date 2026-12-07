@@ -115,21 +115,32 @@ Corresponds to `main.tex` (`arXiv:2411.06152v1`), Sections 1 and 2:
 
 ## Formalization Notes
 
-Two typographical index slips appear in the proof of the necessary-condition proposition in
-`main.tex` (`arXiv:2411.06152v1`), while the proposition statement
-itself is unaffected:
-1. On line 191, the right-hand numerator of the third inequality is printed as
-   $\bar{\phi}_{i+1}^n - \bar{\phi}_{i-1}^n$ rather than $\bar{\phi}_i^n - \bar{\phi}_{i-1}^n$,
-   which follows from the preceding inequality $\bar{\phi}_{i-1}^n \le c\bar{\phi}_{i-1}^n -
-   c\phi_{i+1/2}^n + \bar{\phi}_i^n$ and yields
-   $\tilde{\phi}_{i+1/2}^n \le \frac{1}{c}\tilde{\phi}_i^n$.
-2. On line 193, from $\bar{\phi}_{i+2}^{n+1} = \bar{\phi}_{i+3}^{n+1} = \bar{\phi}_{i+1}^n$, the
-   interface identity is printed as $\phi_{i+3/2}^n = \phi_{i+1/2}^n = \bar{\phi}_{i+1}^n$ rather
-   than $\phi_{i+5/2}^n = \phi_{i+3/2}^n = \bar{\phi}_{i+1}^n$ (line 195 uses
-   $\phi_{i+3/2}^n = \bar{\phi}_{i+1}^n$ while keeping $\phi_{i+1/2}^n$ general).
+1. **Implicit plateau flux-consistency hypothesis in Proposition 1**: In `main.tex`
+   (`arXiv:2411.06152v1`), Section 2, lines 188–196, the proof of Proposition 1 deduces
+   $\phi_{i-3/2}^n = \phi_{i-1/2}^n = \bar{\phi}_{i-1}^n$ and
+   $\phi_{i+3/2}^n = \phi_{i+1/2}^n$ (i.e., $\phi_{i+3/2}^n = \bar{\phi}_{i+1}^n$) from
+   $\bar{\phi}_{j}^{n+1} = \bar{\phi}_{j}^{n}$ on the far-field plateaus. Because adding any
+   nonzero constant offset to all interface fluxes leaves conservative differences
+   $\phi_{j+1/2} - \phi_{j-1/2}$ (and hence `SatisfiesConvectionBoundedness`) invariant while
+   shifting `normalisedInterfaceVal`, `convectionBoundedness_necessary` explicitly requires the
+   far-field plateau flux-consistency conditions `hexL : ∃ k ≤ i - 1, φHalf k = φ (i - 1)` and
+   `hexR : ∃ k ≥ i + 1, φHalf k = φ (i + 1)`, which are discharged automatically for any
+   finite-stencil, constant-consistent reconstruction scheme in
+   `convectionBoundedness_necessary_of_finiteStencil`.
+2. **Typographical index slips in the proof of Proposition 1**: Two minor index slips appear in
+   `main.tex` lines 191 and 193, while the proposition statement itself is unaffected:
+   - On line 191, the right-hand numerator of the third inequality is printed as
+     $\bar{\phi}_{i+1}^n - \bar{\phi}_{i-1}^n$ rather than $\bar{\phi}_i^n - \bar{\phi}_{i-1}^n$,
+     which follows from the preceding inequality $\bar{\phi}_{i-1}^n \le c\bar{\phi}_{i-1}^n -
+     c\phi_{i+1/2}^n + \bar{\phi}_i^n$ and yields
+     $\tilde{\phi}_{i+1/2}^n \le \frac{1}{c}\tilde{\phi}_i^n$.
+   - On line 193, from $\bar{\phi}_{i+2}^{n+1} = \bar{\phi}_{i+3}^{n+1} = \bar{\phi}_{i+1}^n$, the
+     interface identity is printed as $\phi_{i+3/2}^n = \phi_{i+1/2}^n = \bar{\phi}_{i+1}^n$
+     rather than $\phi_{i+5/2}^n = \phi_{i+3/2}^n = \bar{\phi}_{i+1}^n$ (line 195 uses
+     $\phi_{i+3/2}^n = \bar{\phi}_{i+1}^n$ while keeping $\phi_{i+1/2}^n$ general).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_06152
 
@@ -173,7 +184,7 @@ section AdvectionDiscretization
 /-- Exact spatial cell average
 $\bar{\phi}_i(t) = \frac{1}{h} \int_{x_{i - 1/2}}^{x_{i + 1/2}} \phi(x, t)\,dx$
 over cell `i` of uniform width `h` at time `t`. -/
-noncomputable def cellAvgTime (h : ℝ) (φ : ℝ → ℝ → ℝ) (i : ℤ) (t : ℝ) : ℝ :=
+@[expose] noncomputable def cellAvgTime (h : ℝ) (φ : ℝ → ℝ → ℝ) (i : ℤ) (t : ℝ) : ℝ :=
   cellAverageInt h (fun x ↦ φ x t) i
 
 theorem cellAvgTime_def (h : ℝ) (φ : ℝ → ℝ → ℝ) (i : ℤ) (t : ℝ) :
@@ -278,7 +289,7 @@ theorem semiDiscrete_advection_eq {h u : ℝ} (hh : 0 < h) {φ : ℝ → ℝ →
 /-- Explicit Euler finite-volume advection step
 $\bar{\phi}_i^{n+1} = \bar{\phi}_i^n - c\,(\phi_{i + 1/2} - \phi_{i - 1/2})$
 at Courant number `c`, where `φHalf j` is the reconstructed interface value $\phi_{j + 1/2}$. -/
-def advectionStep (c : ℝ) (φ φHalf : ℤ → ℝ) (i : ℤ) : ℝ :=
+@[expose] def advectionStep (c : ℝ) (φ φHalf : ℤ → ℝ) (i : ℤ) : ℝ :=
   φ i - c * (φHalf i - φHalf (i - 1))
 
 theorem advectionStep_def (c : ℝ) (φ φHalf : ℤ → ℝ) (i : ℤ) :
@@ -286,7 +297,7 @@ theorem advectionStep_def (c : ℝ) (φ φHalf : ℤ → ℝ) (i : ℤ) :
 
 /-- Single explicit Euler finite-volume step driven by a cell-interface reconstruction operator
 `R : (ℤ → ℝ) → ℤ → ℝ`, where `R φ j` is the reconstructed value $\phi_{j + 1/2}$. -/
-def advectionSchemeStep (c : ℝ) (R : (ℤ → ℝ) → ℤ → ℝ) (φ : ℤ → ℝ) (i : ℤ) : ℝ :=
+@[expose] def advectionSchemeStep (c : ℝ) (R : (ℤ → ℝ) → ℤ → ℝ) (φ : ℤ → ℝ) (i : ℤ) : ℝ :=
   advectionStep c φ (R φ) i
 
 theorem advectionSchemeStep_def (c : ℝ) (R : (ℤ → ℝ) → ℤ → ℝ) (φ : ℤ → ℝ) (i : ℤ) :
@@ -294,7 +305,7 @@ theorem advectionSchemeStep_def (c : ℝ) (R : (ℤ → ℝ) → ℤ → ℝ) (�
 
 /-- Multi-step explicit Euler finite-volume evolution after `n` time steps under reconstruction `R`
 at Courant number `c`. -/
-def advectionIter (c : ℝ) (R : (ℤ → ℝ) → ℤ → ℝ) (n : ℕ) (φ : ℤ → ℝ) : ℤ → ℝ :=
+@[expose] def advectionIter (c : ℝ) (R : (ℤ → ℝ) → ℤ → ℝ) (n : ℕ) (φ : ℤ → ℝ) : ℤ → ℝ :=
   (advectionSchemeStep c R)^[n] φ
 
 theorem advectionIter_def (c : ℝ) (R : (ℤ → ℝ) → ℤ → ℝ) (n : ℕ) (φ : ℤ → ℝ) :
@@ -333,7 +344,7 @@ section IsolatedDiscontinuity
 /-- Cell `i` contains an increasing perfect isolated discontinuity if
 $\dotsb = \bar{\phi}_{i-2} = \bar{\phi}_{i-1} \le \bar{\phi}_i < \bar{\phi}_{i+1} =
 \bar{\phi}_{i+2} = \dotsb$. -/
-def IsPerfectIsolatedDiscontinuity (φ : ℤ → ℝ) (i : ℤ) : Prop :=
+@[expose] def IsPerfectIsolatedDiscontinuity (φ : ℤ → ℝ) (i : ℤ) : Prop :=
   (∀ k : ℤ, k ≤ i - 1 → φ k = φ (i - 1)) ∧ φ (i - 1) ≤ φ i ∧ φ i < φ (i + 1) ∧
     (∀ k : ℤ, i + 1 ≤ k → φ k = φ (i + 1))
 
@@ -351,7 +362,7 @@ theorem isPerfectIsolatedDiscontinuity_iff (φ : ℤ → ℝ) (i : ℤ) :
 /-- Cell `i` contains a decreasing perfect isolated discontinuity if
 $\dotsb = \bar{\phi}_{i-2} = \bar{\phi}_{i-1} \ge \bar{\phi}_i > \bar{\phi}_{i+1} =
 \bar{\phi}_{i+2} = \dotsb$. -/
-def IsDecreasingIsolatedDiscontinuity (φ : ℤ → ℝ) (i : ℤ) : Prop :=
+@[expose] def IsDecreasingIsolatedDiscontinuity (φ : ℤ → ℝ) (i : ℤ) : Prop :=
   (∀ k : ℤ, k ≤ i - 1 → φ k = φ (i - 1)) ∧ φ i ≤ φ (i - 1) ∧ φ (i + 1) < φ i ∧
     (∀ k : ℤ, i + 1 ≤ k → φ k = φ (i + 1))
 
@@ -424,7 +435,7 @@ theorem isDecreasingIsolatedDiscontinuity_iff_neg (φ : ℤ → ℝ) (i : ℤ) :
 
 /-- Canonical three-value isolated discontinuity profile taking value `a` on `(-∞, i - 1]`,
 `m` at `i`, and `b` on `[i + 1, +∞)`. -/
-def isolatedDiscontinuityProfile (a m b : ℝ) (i k : ℤ) : ℝ :=
+@[expose] def isolatedDiscontinuityProfile (a m b : ℝ) (i k : ℤ) : ℝ :=
   if k ≤ i - 1 then a else if k = i then m else b
 
 theorem isolatedDiscontinuityProfile_def (a m b : ℝ) (i k : ℤ) :
@@ -491,7 +502,7 @@ $\dotsb = \bar{\phi}_{i-2}^{n+1} = \bar{\phi}_{i-1}^{n+1} \le \bar{\phi}_i^{n+1}
 \bar{\phi}_{i+1}^{n+1} \le \bar{\phi}_{i+2}^{n+1} = \dotsb$
 with undisturbed far-field plateau values $\bar{\phi}_{i-2}^{n+1} = \bar{\phi}_{i-2}^n$ and
 $\bar{\phi}_{i+2}^{n+1} = \bar{\phi}_{i+2}^n$. -/
-def SatisfiesConvectionBoundedness (φ φNext : ℤ → ℝ) (i : ℤ) : Prop :=
+@[expose] def SatisfiesConvectionBoundedness (φ φNext : ℤ → ℝ) (i : ℤ) : Prop :=
   (∀ k : ℤ, k ≤ i - 1 → φNext k = φNext (i - 1)) ∧
     φNext (i - 1) ≤ φNext i ∧ φNext i < φNext (i + 1) ∧ φNext (i + 1) ≤ φNext (i + 2) ∧
     (∀ k : ℤ, i + 2 ≤ k → φNext k = φNext (i + 2)) ∧
@@ -566,7 +577,7 @@ section NormalisedVariables
 /-- Normalised cell average
 $\tilde{\phi}_i = \frac{\bar{\phi}_i - \bar{\phi}_{i-1}}{\bar{\phi}_{i+1} - \bar{\phi}_{i-1}}$
 at cell `i`. -/
-noncomputable def normalisedCellAvg (φ : ℤ → ℝ) (i : ℤ) : ℝ :=
+@[expose] noncomputable def normalisedCellAvg (φ : ℤ → ℝ) (i : ℤ) : ℝ :=
   (φ i - φ (i - 1)) / (φ (i + 1) - φ (i - 1))
 
 theorem normalisedCellAvg_def (φ : ℤ → ℝ) (i : ℤ) :
@@ -575,7 +586,7 @@ theorem normalisedCellAvg_def (φ : ℤ → ℝ) (i : ℤ) :
 /-- Normalised reconstructed interface variable
 $\tilde{\phi}_{i+1/2} = \frac{\phi_{i+1/2} - \bar{\phi}_{i-1}}{\bar{\phi}_{i+1} - \bar{\phi}_{i-1}}$
 at interface $i + 1/2$. -/
-noncomputable def normalisedInterfaceVal (φ : ℤ → ℝ) (φHalf : ℝ) (i : ℤ) : ℝ :=
+@[expose] noncomputable def normalisedInterfaceVal (φ : ℤ → ℝ) (φHalf : ℝ) (i : ℤ) : ℝ :=
   (φHalf - φ (i - 1)) / (φ (i + 1) - φ (i - 1))
 
 theorem normalisedInterfaceVal_def (φ : ℤ → ℝ) (φHalf : ℝ) (i : ℤ) :
@@ -644,7 +655,7 @@ section NVDCharacterization
 
 /-- A cell-interface reconstruction operator `R : (ℤ → ℝ) → ℤ → ℝ` has finite stencil `S : Finset ℤ`
 if `R φ j` depends only on the cell averages `{φ (j + k) | k ∈ S}`. -/
-def HasFiniteStencil (S : Finset ℤ) (R : (ℤ → ℝ) → ℤ → ℝ) : Prop :=
+@[expose] def HasFiniteStencil (S : Finset ℤ) (R : (ℤ → ℝ) → ℤ → ℝ) : Prop :=
   ∀ φ ψ j, (∀ k ∈ S, φ (j + k) = ψ (j + k)) → R φ j = R ψ j
 
 theorem hasFiniteStencil_def (S : Finset ℤ) (R : (ℤ → ℝ) → ℤ → ℝ) :
@@ -656,7 +667,7 @@ theorem hasFiniteStencil_iff (S : Finset ℤ) (R : (ℤ → ℝ) → ℤ → ℝ
 
 /-- A cell-interface reconstruction operator `R` is constant-consistent if it reproduces every
 spatially constant cell-average profile `fun _ ↦ v` identically. -/
-def IsConstantConsistent (R : (ℤ → ℝ) → ℤ → ℝ) : Prop :=
+@[expose] def IsConstantConsistent (R : (ℤ → ℝ) → ℤ → ℝ) : Prop :=
   ∀ v j, R (fun _ ↦ v) j = v
 
 theorem isConstantConsistent_def (R : (ℤ → ℝ) → ℤ → ℝ) :
@@ -899,7 +910,7 @@ theorem satisfiesConvectionBoundedness_iff_nvd {c : ℝ} (hc0 : 0 < c) (hc1 : c 
 
 /-- First-order upwind cell-interface reconstruction $\phi_{j + 1/2} = \bar{\phi}_j$ for positive
 advection speed. -/
-def upwindRecon (φ : ℤ → ℝ) (j : ℤ) : ℝ :=
+@[expose] def upwindRecon (φ : ℤ → ℝ) (j : ℤ) : ℝ :=
   φ j
 
 theorem upwindRecon_def (φ : ℤ → ℝ) (j : ℤ) : upwindRecon φ j = φ j := rfl
@@ -942,7 +953,7 @@ theorem upwind_half_satisfiesConvectionBoundedness :
 /-- Lax–Wendroff cell-interface reconstruction
 $\phi_{j + 1/2} = \frac{1 + c}{2}\bar{\phi}_j + \frac{1 - c}{2}\bar{\phi}_{j+1}$
 at Courant number `c`. -/
-noncomputable def laxWendroffRecon (c : ℝ) (φ : ℤ → ℝ) (j : ℤ) : ℝ :=
+@[expose] noncomputable def laxWendroffRecon (c : ℝ) (φ : ℤ → ℝ) (j : ℤ) : ℝ :=
   ((1 + c) / 2) * φ j + ((1 - c) / 2) * φ (j + 1)
 
 theorem laxWendroffRecon_def (c : ℝ) (φ : ℤ → ℝ) (j : ℤ) :

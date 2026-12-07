@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2412.14198"
-  description: "Lean 4 formalization of \"Accelerating Reductions Using Graph Neural Networks and a New Concurrent Local Search for the Maximum Weight Independent Set Problem\" (arXiv:2412.14198v1)."
+  description: "Lean 4 formalization of \"Accelerating Reductions Using Graph Neural Networks and a New Concurrent Local Search for the Maximum Weight Independent Set Problem\" (arXiv:2412.14198v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2412.14198"
     source_category: "arxiv"
     arxiv: "2412.14198"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     venue: "arXiv math.OC (2025)"
 
 related_formalizations:

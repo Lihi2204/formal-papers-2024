@@ -43,12 +43,12 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Source correspondence
 
 Corresponds to `main.tex`:
-- Theorem `\label{minus4strong}` (Section 1 / Section 3): `theorem_minus4strong`.
-- Corollary `\label{minus4cor}` (Section 1): `theorem_minus4cor`.
+- Theorem 5 (Section 1 / Section 3): `theorem_minus4strong`.
+- Corollary 7 (Section 1): `theorem_minus4cor`.
 - Algorithm 2 and termination (Section 3): `IsAlgo2Trace`, `Algo2Stops`,
   `exists_algo2_termination`.
-- Claim `\label{thm 2 w doesn't move, and edge am}` (Section 3): `algo2_m_never_moves`.
-- Claim `\label{minus4 final adjacencies}` (Section 3): `algo2_final_adjacencies`.
+- Claim 10 (Section 3): `algo2_m_never_moves`.
+- Claim 11 (Section 3): `algo2_final_adjacencies`.
 
 ## Formalization notes
 
@@ -57,7 +57,7 @@ None.
 
 namespace Papers.arxiv_2408_12693
 
-@[expose] public section
+public section
 
 open scoped Finset
 
@@ -70,7 +70,7 @@ step `0` enters one of the two clique parts (`1` or `2`), and each subsequent st
 (`0 < s < T.len`) alternates to `swapIdx (T.dirAt (s - 1))` while requiring every low neighbor
 of `(T.partAt s).special` in `(T.partAt s).part (T.dirAt s)` not to have moved before step `s`.
 -/
-def IsAlgo2Trace {V : Type*} [Finite V] {G : SimpleGraph V} {hG : G.IsVertexCritical 9}
+@[expose] def IsAlgo2Trace {V : Type*} [Finite V] {G : SimpleGraph V} {hG : G.IsVertexCritical 9}
     (T : SwapTrace hG) : Prop :=
   (0 < T.len → T.dirAt 0 = 1 ∨ T.dirAt 0 = 2) ∧
     ∀ s, 0 < s → s < T.len →
@@ -128,7 +128,7 @@ theorem IsAlgo2Trace.not_movedAt_of_step {V : Type*} [Finite V] {G : SimpleGraph
 /-- Stopping condition for Algorithm 2: at least one swap has occurred (`0 < T.len`), and the
 final special vertex `(T.partAt T.len).special` has a low neighbor in the opposite clique part
 `swapIdx (T.dirAt (T.len - 1))` that has already moved. -/
-def Algo2Stops {V : Type*} [Finite V] {G : SimpleGraph V} {hG : G.IsVertexCritical 9}
+@[expose] def Algo2Stops {V : Type*} [Finite V] {G : SimpleGraph V} {hG : G.IsVertexCritical 9}
     (T : SwapTrace hG) : Prop :=
   0 < T.len ∧
     ∃ a' ∈ (T.partAt T.len).part (swapIdx (T.dirAt (T.len - 1))),
@@ -377,7 +377,7 @@ theorem swapCliqueParts_swap233 {V : Type*} [Finite V] {G : SimpleGraph V}
 namespace SwapTrace
 
 /-- Swap the two clique parts `1` (`Y`) and `2` (`Z`) throughout a `SwapTrace`. -/
-def swapClique {V : Type*} [Finite V] {G : SimpleGraph V}
+@[expose] def swapClique {V : Type*} [Finite V] {G : SimpleGraph V}
     {hG : G.IsVertexCritical 9} (T : SwapTrace hG) : SwapTrace hG where
   len := T.len
   partAt := fun k ↦ swapCliqueParts (T.partAt k)
@@ -419,7 +419,7 @@ theorem swapClique_targetAt {V : Type*} [Finite V] {G : SimpleGraph V}
 @[simp]
 theorem swapClique_movedAt_iff {V : Type*} [Finite V] {G : SimpleGraph V}
     {hG : G.IsVertexCritical 9} (T : SwapTrace hG) (k : ℕ) (u : V) :
-    T.swapClique.MovedAt k u ↔ T.MovedAt k u := Iff.rfl
+    T.swapClique.MovedAt k u ↔ T.MovedAt k u := by rfl
 
 end SwapTrace
 

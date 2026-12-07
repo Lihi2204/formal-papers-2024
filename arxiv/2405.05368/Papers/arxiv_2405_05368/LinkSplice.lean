@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marietta Galea, John Baptist Gauci, "The
    minimum orientable genus of the repeated Cartesian product of graphs", arXiv:2405.05368,
-   https://arxiv.org/abs/2405.05368v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2405.05368v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Data.Finset.Card
 
 Unified White–Pisanski handle-link splicing construction (`linkSpliceRot`) on Cartesian box
 products `G □ H` for Marietta Galea and John Baptist Gauci, *"The minimum orientable genus of the
-repeated Cartesian product of graphs"* (`arXiv:2405.05368v1`, `GaleaGauci-final-arxiv.tex`):
+repeated Cartesian product of graphs"* (`arXiv:2405.05368v2`, `GaleaGauci-final-arxiv.tex`):
 
 1. **Mirror-oriented base rotation** (`linkBasePerm`): assigns rotation `ρ` on fibers `(·, w)` with
    `col w = false` and mirror rotation `ρ⁻¹` on fibers with `col w = true`.
@@ -49,7 +49,7 @@ repeated Cartesian product of graphs"* (`arXiv:2405.05368v1`, `GaleaGauci-final-
   `vertexExactFaces_biUnion_edgeHalf_copyUntouched`: disjointness, degree-4, and vertex-exactness
   theorems for alternating handle face sets and untouched fiber face sets.
 
-## Source correspondence (`arXiv:2405.05368v1`, `GaleaGauci-final-arxiv.tex`)
+## Source correspondence (`arXiv:2405.05368v2`, `GaleaGauci-final-arxiv.tex`)
 
 * Section 3 (L249–308, White–Pisanski handle-link method in Lemma `\label{thm:genus2jCubeC2s}`
   and Theorem `\label{thm:mainResult}`): `linkSpliceRot`, `isQuadRotation_linkSpliceRot`,

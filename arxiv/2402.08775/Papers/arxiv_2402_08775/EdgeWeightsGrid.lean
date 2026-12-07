@@ -27,8 +27,8 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 This module provides the step-function integration bridge, the level-by-level private minimum-weight
 cover lemma, and the grid-discretized realization of Algorithm 2 (`alg:weighted_wf`,
-`main.tex:648-664`) with repaired threshold `≤ w_e`, establishing its free-disposal validity
-(`IsValid k`) for all `k ≥ 2`.
+`main.tex:648-664`) with repaired `< w_e` stopping threshold (the discrete counterpart of
+continuous `≤ w_e`), establishing its free-disposal validity (`IsValid k`) for all `k ≥ 2`.
 
 ## Main definitions
 
@@ -39,8 +39,8 @@ cover lemma, and the grid-discretized realization of Algorithm 2 (`alg:weighted_
 * `Papers.arxiv_2402_08775.weightedPrice`: exact integral price
   `∑_{i ∈ e} ∫_0^{w_e} (k ln k)^{f_i(t) - 1} dt` (`main.tex:653`).
 * `Papers.arxiv_2402_08775.weightedWaterFillingAlg`: grid-discretized Algorithm 2
-  (`alg:weighted_wf`, `main.tex:648-664`) with repaired threshold `≤ w_e` and coordinated
-  level-by-level minimal disposal covers.
+  (`alg:weighted_wf`, `main.tex:648-664`) with repaired `< w_e` stopping threshold and
+  coordinated level-by-level minimal disposal covers.
 
 ## Main results
 
@@ -803,8 +803,9 @@ theorem wfGridLoop_succ (k : ℕ) (arrivals : List (Finset V × ℝ)) (e : Finse
 end DiscreteAlgorithm2
 
 /-- Grid-discretized **Algorithm 2** (**Hypergraph Weighted Water-Filling**, `alg:weighted_wf`,
-`main.tex:648-664`) with repaired `while`-threshold `≤ w_e` and coordinated minimal disposal covers.
-For `k < 3`, non-positive edge weights, or empty edges, assigns weight `0` to the arriving edge. -/
+`main.tex:648-664`) with repaired `< w_e` stopping threshold and coordinated minimal disposal
+covers. For `k < 3`, non-positive edge weights, or empty edges, assigns weight `0` to the arriving
+edge. -/
 noncomputable def weightedWaterFillingAlg (V : Type*) [DecidableEq V] (k : ℕ) :
     DetWeightedFreeDisposalAlg V where
   step hist y a :=

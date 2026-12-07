@@ -33,7 +33,7 @@ import TauCeti.Analysis.Complex.Wirtinger.Holomorphic
 This module formalizes in Lean under standard Lean axioms the complex-variable Wirtinger
 formulation of the plane elastostatic Airy stress equation, the elementary integration of the split
 complex Airy system on the right half-plane, and the higher-order radial polynomial generalizations
-together with their exact Schwarz compatibility characterization (`arXiv:2409.07954v1`).
+together with their exact Schwarz compatibility characterization (`arXiv:2409.07954v2`).
 
 Transforming from Cartesian coordinates $(x_1, x_2)$ to $z = x_1 + i x_2$ and $\bar z = x_1 - i x_2$
 expresses the strain ratio $\Lambda = (e_{11} - e_{22}) / e_{12}$ as
@@ -81,16 +81,16 @@ obstructs any $C^4$ solution of the two-sided system for every $m \ge 2$.
 ## Source correspondence
 
 * Section 5, Equations `\eqref{airy}`–`\eqref{airypol}` (`main.tex` lines 627–698
-  in `arXiv:2409.07954v1`): scalar Wirtinger operators, complex strain and $\Lambda(z, \bar z)$,
+  in `arXiv:2409.07954v2`): scalar Wirtinger operators, complex strain and $\Lambda(z, \bar z)$,
   complex Airy PDE reduction, split Airy equations for $J(z, \bar z) = z \bar z + k$, logarithmic
   solution, and polar form.
-* Section 5, Remark 5.1 (`\label{gensolairy}`, `main.tex` lines 679–686 in `arXiv:2409.07954v1`)
+* Section 5, Remark 5.1 (`\label{gensolairy}`, `main.tex` lines 679–686 in `arXiv:2409.07954v2`)
   and Appendix B (`\label{Jgengen}`, Equations `\eqref{Jext}`–`\eqref{genparts}`, `main.tex` lines
   1774–1792): generalized radial source $J_m$, order-$(m + 1)$ vanishing, logarithmic monomial
   derivative identity, single-sided primitive for all $m \ge 1$, and two-sided Schwarz
   compatibility analysis.
 * Appendix A (`\label{airyderiv}`, Equations `\eqref{genJ}`–`\eqref{chi2}`, `main.tex` lines
-  1712–1773 in `arXiv:2409.07954v1`): general integration of $z^2 \chi_{,zz} = z g(\bar z) +
+  1712–1773 in `arXiv:2409.07954v2`): general integration of $z^2 \chi_{,zz} = z g(\bar z) +
   f(\bar z)$ and specialization to $\chi(z, \bar z) = (z \bar z - k) \log(z / \bar z)$.
 
 ## Formalization Notes

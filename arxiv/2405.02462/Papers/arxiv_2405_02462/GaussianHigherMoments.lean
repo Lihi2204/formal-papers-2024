@@ -46,7 +46,7 @@ sample-Gram Inverse-Wishart trace moments. All results are proved under standard
 
 ## Source correspondence
 
-* `arXiv:2405.02462v1` (`ex_article.tex`):
+* `arXiv:2405.02462v2` (`ex_article.tex`):
   * Appendix moment catalog (`\label{sec:identities}`, Identities 3, 8, 9, 10, 11, 12, 20, 21,
     with Identity 12 proved in full rectangular `m × n` generality).
 -/

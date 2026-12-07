@@ -1,5 +1,7 @@
 # Formalization of *Proper splittings of Hilbert space operators* (`arXiv:2403.10247v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This repository contains a complete Lean 4 formalization of *Proper splittings of Hilbert space operators* by Guillermina Fongi and María Celeste Gonzalez (`arXiv:2403.10247v1`, *Journal of Mathematical Analysis and Applications*, 2025, DOI: https://doi.org/10.1016/j.jmaa.2024.129093).
 
 ## Scope

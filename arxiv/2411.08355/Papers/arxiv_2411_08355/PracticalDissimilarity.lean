@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Debankur Mukherjee, Adam
-   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v1),
+   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v2),
    https://arxiv.org/abs/2411.08355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ identities and the dynamic multi-product pricing revenue-maximization reformulat
 Appendix A of:
 
 * Neelkamal Bhuyan, Debankur Mukherjee, and Adam Wierman, *Optimal Decentralized Smoothed Online
-  Convex Optimization*, arXiv:2411.08355v1.
+  Convex Optimization*, arXiv:2411.08355v2.
 
 ## Main declarations
 
@@ -35,17 +35,17 @@ Appendix A of:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2411.08355v1`):
+From `main.tex` (`arXiv:2411.08355v2`):
 
-* Appendix `\ref{appendix_sec: examples}` (`main.tex:589-644`):
-  `\eqref{eqn: dron_diss_cost_1}` (`uav_quad_dissim_decoupling`),
-  `\eqref{eqn: dron_diss_cost_2}` (`uav_norm_dissim_decoupling`),
+* Appendix A (`main.tex:589-644`):
+  Eq. (A.3) (`uav_quad_dissim_decoupling`),
+  Eq. (A.4) (`uav_norm_dissim_decoupling`),
   `dynamic_pricing_soc_reformulation`, `dynamic_pricing_reformulation_counterexample`
   (`main.tex:632-643`).
 
 ## Formalization Notes
 
-* In Appendix `\ref{appendix_sec: examples}` (`main.tex:641, 643`), completing the square in the
+* In Appendix A (`main.tex:641, 643`), completing the square in the
   multi-product pricing objective `-\sum_{t, i} x^i_t d^i_t` yields
   `\xi_t^i (x^i_t - a^i_t / (2 \xi_t^i))^2` rather than `\xi_t^i (x^i_t - a^i_t / \xi_t^i)^2`,
   together with the `x`-independent offset

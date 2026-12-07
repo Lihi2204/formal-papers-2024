@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the deletion of a vertex of valency $2$ in a decorated tree, proves the
 invariance of cell multiplicities $N_w$, global multiplicity $M(\mathcal{T})$, and $F(\mathcal{T})$
 under valency-two deletion, and characterizes determinant-zero edges between vertices under
-standard Lean axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v1`).
+standard Lean axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v3`).
 
 ## Main declarations
 

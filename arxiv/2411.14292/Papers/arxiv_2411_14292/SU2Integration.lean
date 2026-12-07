@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Ao Chen, Chenghong Zhu, Keming He,
    Yingjian Liu, Xin Wang, "Hypothesis testing of symmetry in quantum dynamics",
-   arXiv:2411.14292 (v1), https://arxiv.org/abs/2411.14292. Original paper copyright (c) 2025
+   arXiv:2411.14292 (v2), https://arxiv.org/abs/2411.14292. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -60,7 +60,7 @@ paired-square $S^3$ integrals to weighted $S^1$, $[0, 2\pi]$, and $[0, 1]$ integ
 
 ## Source correspondence
 
-From `arXiv:2411.14292v1` (`PRA_v2.tex`, Appendix):
+From `arXiv:2411.14292v2` (`PRA_v2.tex`, Appendix):
 * `\label{prop:SU2_expansion}` (Eqs. (S23)–(S25)): `pauliExpansionMat`, `su2OfSphere`,
   `su2OfSphereHomeomorph`, `map_su2OfSphere_uniformSphereMeasure`,
   `integral_haarProb_su2_eq_uniformSphere`, `integral_haarProb_u2_abs_sq_pow_eq_uniformSphere`.

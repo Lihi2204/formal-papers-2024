@@ -1,5 +1,7 @@
 # Fine Grained Analysis and Optimization of Large Scale Automotive Radar Networks
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mohammad Taha Shah, Gourab Ghatak, and Shobha Sundar Ram, *"Fine Grained
 Analysis and Optimization of Large Scale Automotive Radar Networks"* (`arXiv:2412.00441v1`,
 `cs.IT` / `eess.SP` / `math.IT`, 2024; source file `main.tex`). All
@@ -15,7 +17,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Source**: https://arxiv.org/abs/2412.00441 (`arXiv:2412.00441v1`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Formalization Overview
 
@@ -65,9 +67,9 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 | [BinomialTargetCount.lean](Papers/arxiv_2412_00441/BinomialTargetCount.lean) | Sec. 3.2 (`def:def_3`, `eq:n_R`, `th:theo2`) | `radarSector`, `radarSector_eq_forwardTargetSector`, `integral_radarSector_blpPlanarDensity_eq`, `blpExpectedTargetCount`, `blpExpectedTargetCount_eq`, `blpExpectedTargetCount_eq_closedForm` |
 | [PoissonLineSector.lean](Papers/arxiv_2412_00441/PoissonLineSector.lean) | Sec. 2.1 (PLP), Sec. 3.1 (`def:def_3`, `th:theo1`, `rem:remark_1`) | `plpDomain`, `plpLineIntensity`, `IsPoissonLineProcess`, `plpExpectedSectorLength`, `plp_expected_sector_length`, `plp_campbell_expected_sector_length`, `isPalmKernel_plp`, `plpExpectedTargetCount`, `theo1_literal_*` |
 | [SignalFractionBasics.lean](Papers/arxiv_2412_00441/SignalFractionBasics.lean) | Sec. 2.3 (`eq:eq_sf`), Sec. 4.1 (`eq:eq_md`, `eq:eq_md2`), Sec. 4.2 | `antennaGainFactor`, `signalPower`, `singleInterfererPower`, `sirRatio`, `signalFraction`, `betaSFPrime`, `condSuccessFactor`, `condSuccessProbFinite`, `prob_signalFraction_gt_eq_condSuccessProbFinite`, `metaDistCCDF`, `plcpInterferingDist`, `blcpInterferingDist` |
-| [PoissonVehicleMoments.lean](Papers/arxiv_2412_00441/PoissonVehicleMoments.lean) | Sec. 4.2 (1D vehicle PPP exponential moments) | `egoFinSet`, `lineVehicleLaw`, `poisson_1d_{complex,real}_moment`, `egoStreet_{complex,real}_moment`, `lineVehicle_{complex,real}_moment`, `intervalIntegrable_condSuccessFactor_rpow_sub` |
-| [SignalFractionMoments.lean](Papers/arxiv_2412_00441/SignalFractionMoments.lean) | Sec. 4.2 Lemma 3 (`le:lemm_md1`) | `plpLineIntensity2D`, `plcpIntensity`, `plcpProb`, `plcpCondSuccessProb`, `plcpMomentExpr`, `plcp_moment_eq_of_re_nonneg`, `plcp_real_moment_eq` |
-| [BinomialMomentsAndDetection.lean](Papers/arxiv_2412_00441/BinomialMomentsAndDetection.lean) | Sec. 4.2 Lemma 4 (`le:lemm_md2`), Remark 2, Cor. 1 (`eq:cor_1`, `eq:cor_2`) | `blpStreetLaw`, `blpSingleStreetLaw`, `blcpProb`, `blcpCondSuccessProb`, `blcpMomentExpr`, `blcp_moment_eq_of_re_nonneg`, `blcp_real_moment_eq`, `plcp_detectionSuccessProb_eq`, `blcp_detectionSuccessProb_eq`, `cor2_literal_*`, `eq_md2_literal_parens_discrepancy` |
+| [PoissonVehicleMoments.lean](Papers/arxiv_2412_00441/PoissonVehicleMoments.lean) | Sec. 4.2 (1D vehicle PPP exponential moments) | `egoFinSet`, `lineVehicleLaw`, `poisson_1d_{complex,real}_moment`, `poisson_1d_complex_moment_of_lt_one`, `egoStreet_{complex,real}_moment`, `egoStreet_complex_moment_of_lt_one`, `lineVehicle_{complex,real}_moment`, `lineVehicle_complex_moment_of_lt_one`, `intervalIntegrable_condSuccessFactor_rpow_sub` |
+| [SignalFractionMoments.lean](Papers/arxiv_2412_00441/SignalFractionMoments.lean) | Sec. 4.2 Lemma 3 (`le:lemm_md1`) | `plpLineIntensity2D`, `plcpIntensity`, `plcpProb`, `plcpCondSuccessProb`, `plcpMomentExpr`, `plcp_moment_eq`, `plcp_moment_eq_of_re_nonneg`, `plcp_real_moment_eq` |
+| [BinomialMomentsAndDetection.lean](Papers/arxiv_2412_00441/BinomialMomentsAndDetection.lean) | Sec. 4.2 Lemma 4 (`le:lemm_md2`), Remark 2, Cor. 1 (`eq:cor_1`, `eq:cor_2`) | `blpStreetLaw`, `blpSingleStreetLaw`, `blcpProb`, `blcpCondSuccessProb`, `blcpMomentExpr`, `blcp_moment_eq`, `blcp_moment_eq_of_re_nonneg`, `blcp_real_moment_eq`, `blcp_moment_eq_of_bounded`, `plcp_moment_eq_of_bounded_support`, `plcp_detectionSuccessProb_eq`, `blcp_detectionSuccessProb_eq`, `cor2_literal_*`, `eq_md2_literal_parens_discrepancy` |
 | [MetaDistributionReconstruction.lean](Papers/arxiv_2412_00441/MetaDistributionReconstruction.lean) | Sec. 4.3 (`charFun` link & $L^1$ CDF inversion, HMP, CM bounds `eq:eq_sol`) | `logSuccessLaw`, `imagMoment_plcpCondSuccessProb_eq_charFun`, `cdf_logSuccessLaw_eq_integral_charFunDensity`, `truncatedMomentClass`, `cm{Lower,Upper}Bound`, `cmReconstructedCDF`, `markov_two_point_witness`, `cm_reconstructed_half_erratum`, `hausdorff_unique_of_all_moments`, `existsUnique_of_isCompletelyMonotoneSeq` |
 | [NetworkOptimization.lean](Papers/arxiv_2412_00441/NetworkOptimization.lean) | Sec. 5.1 (`main.tex:733–773`: detection LB, monotonicity, optimal `Ω*`) | `expectedSuccessfulDetectionsLB`, `plcpDetectionSuccessProb_antitone_R`, `blcpDetectionSuccessProb_antitone_R`, `expectedDetections_radarSector_ge_lb`, `expectedDetections_plp_ge_lb`, `continuousOn_plcpDetectionSuccessProb_omega`, `exists_optimal_beamwidth_plp`, `continuousOn_blpSectorLengthIntegral_omega`, `continuousOn_blcpDetectionSuccessProb_omega`, `exists_optimal_beamwidth_blp` |
 | [MeanLocalDelay.lean](Papers/arxiv_2412_00441/MeanLocalDelay.lean) | Remark 2 (`main.tex:614`), Sec. 5.2 (`main.tex:845–856`: mean local delay & `p*`) | `meanLocalDelay`, `meanLocalDelay_eq_integral_inv_effProb`, `meanLocalDelay_ge_inv_prob`, `integrable_plcpCondSuccessProb_inv`, `meanLocalDelay_plcp_eq`, `meanLocalDelay_plcp_ge_inv_prob`, `integrable_blcpCondSuccessProb_inv`, `meanLocalDelay_blcp_eq`, `meanLocalDelay_blcp_ge_inv_prob`, `continuousOn_meanLocalDelay_plcp_p`, `exists_optimal_transmitProb_plcp`, `continuousOn_meanLocalDelay_blcp_p`, `exists_optimal_transmitProb_blcp` |
@@ -242,16 +244,18 @@ proven in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quo
   casewise lemmas) assumes $0 < R \le R_g$, $0 < \Omega < \pi/2$, and the narrow-beam condition
   $R\sin\Omega \le R_g\cos\Omega$, matching the regime in which the radar sector radius does not
   exceed the BLP generating disk radius $R_g$.
-- **Moment-domain restrictions in Lemmas 3–4 ($0 \le \operatorname{Re}(b)$ complex; $0 < p < 1$
-  real)**: While the paper states Lemmas 3–4 for arbitrary $b \in \mathbb{C}$, the complex-order
-  theorems (`plcp_moment_eq_of_re_nonneg`, `blcp_moment_eq_of_re_nonneg`) require $0 \le b.\mathrm{re}$
-  (with $0 < p \le 1$) so that conditional success factors remain bounded by $1$. For real orders
-  $b \in \mathbb{R}$ including $b < 0$ (`plcp_real_moment_eq`, `blcp_real_moment_eq`), the
-  formalization restricts to $0 < p < 1$ (together with integrability / bounded-support
-  hypotheses), since negative moments can diverge when $p = 1$.
+- **Moment-domain restrictions in Lemmas 3–4 ($0 < p < 1$ for negative real parts)**: The paper
+  states Lemmas 3–4 for arbitrary $b \in \mathbb{C}$. On the right half-plane $0 \le b.\mathrm{re}$,
+  `plcp_moment_eq_of_re_nonneg` and `blcp_moment_eq_of_re_nonneg` hold for all $0 < p \le 1$ since
+  conditional success factors remain bounded by $1$. For arbitrary $b \in \mathbb{C}$ (including
+  non-real $b$ with $b.\mathrm{re} < 0$) and arbitrary real $b \in \mathbb{R}$, the formalization
+  proves both the complex identities (`plcp_moment_eq`, `blcp_moment_eq`) and the real identities
+  (`plcp_real_moment_eq`, `blcp_real_moment_eq`) under $0 < p < 1$ (together with integrability /
+  bounded-support hypotheses), since negative moments can diverge when $p = 1$.
 - **Abstract segment-bound parameterization `(a_P, b_P, a_B, b_B)` in Lemmas 3–4 and
   Corollary 1**: Rather than hard-coding the piecewise interfering-segment endpoints from `[18]`,
   Lemmas 3–4 and Corollary 1 parameterize `(a_P, b_P)` and `(a_B, b_B)` as abstract measurable
   functions `ℝ × ℝ → ℝ` with `a_P x ≤ b_P x` and `a_B x ≤ b_B x`, with bounded-support and
-  bounded-length specializations (`plcp_real_moment_eq_of_bounded_support`,
+  bounded-length specializations (`plcp_moment_eq_of_bounded_support`,
+  `plcp_real_moment_eq_of_bounded_support`, `blcp_moment_eq_of_bounded`,
   `blcp_real_moment_eq_of_bounded`) discharging the outer integrability assumptions.

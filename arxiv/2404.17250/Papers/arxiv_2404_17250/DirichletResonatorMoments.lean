@@ -41,8 +41,8 @@ unconditionally under standard Lean axioms.
 ## Source correspondence
 
 - `PNMLB.tex` (`arXiv:2404.17250v1`), Section 5
-  (`\label{proofthm3}`, equations `\eqref{finalq2}`, `\eqref{finalq5}`, lines 570–633) and
-  Section 6 (`\label{proofthm4}`, lines 655–696).
+  (Eqs. (5.4) and (5.9), lines 570–633) and
+  Section 6 (lines 655–696).
 
 ## Formalization Notes
 

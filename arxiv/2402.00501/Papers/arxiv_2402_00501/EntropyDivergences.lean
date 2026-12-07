@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco Daunas, Iñaki Esnaola, Samir M.
    Perlaza, H. Vincent Poor, "Equivalence of the Empirical Risk Minimization to Regularization
-   on the Family of f-Divergences", arXiv:2402.00501 (v1), https://arxiv.org/abs/2402.00501v1.
+   on the Family of f-Divergences", arXiv:2402.00501 (v2), https://arxiv.org/abs/2402.00501v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 /-!
 # Entropy-Based $f$-Divergence Examples (Kullback–Leibler and Reverse KL)
 
-This module formalizes Subsections III-D1–III-D2 of `arXiv:2402.00501v1`, deriving the closed-form
+This module formalizes Subsections III-D1–III-D2 of `arXiv:2402.00501v2`, deriving the closed-form
 optimal Radon–Nikodym derivatives, canonical `InformationTheory.fDiv`/`klDiv` bridges, unique
 minimizer theorems (real Bochner, unconditional `EReal` `fDiv`, and automatic nonnegative-risk
 `EReal` and Lebesgue-integral `ermFDRObjectiveLIntegral` forms requiring only `0 < lam`,

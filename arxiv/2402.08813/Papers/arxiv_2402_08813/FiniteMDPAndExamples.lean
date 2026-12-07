@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Berk Bozkurt, Aditya Mahajan, Ashutosh
    Nayyar, Yi Ouyang, "Model approximation in MDPs with unbounded per-step cost",
-   arXiv:2402.08813, https://arxiv.org/abs/2402.08813. Original paper copyright (c) 2024 the
+   arXiv:2402.08813v1, https://arxiv.org/abs/2402.08813v1. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -62,7 +62,7 @@ All declarations use only standard Lean axioms (`propext`, `Classical.choice`, `
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.08813`):
+Corresponds to `main.tex` (`arXiv:2402.08813v1`):
 * `main.tex:251, 727`: `isDPSolvable_of_finite`.
 * `main.tex:709-780` (`sec:inventory`, `eq:IM-bound-w`): `InventoryState`, `InventoryParams`,
   `inventoryMDP`, `invOrigParams`, `invHatParams`, `invWeight`, `inv_assmDPSolvable`,
@@ -486,7 +486,7 @@ theorem inventoryCost_def {Smax : ℕ} (P : InventoryParams Smax)
     (sa : InventoryState Smax × Fin (Smax + 1)) :
     inventoryCost P sa =
       P.p * (sa.2 : ℝ) + (if 0 ≤ sa.1.1 then P.ch * (sa.1.1 : ℝ) else -P.cs * (sa.1.1 : ℝ)) :=
-  (rfl)
+  by rfl
 
 /-- The inventory management MDP constructed from `InventoryParams Smax` (`main.tex:710-718`). -/
 def inventoryMDP {Smax : ℕ} (P : InventoryParams Smax) :
@@ -507,19 +507,19 @@ def inventoryMDP {Smax : ℕ} (P : InventoryParams Smax) :
 @[simp]
 theorem inventoryMDP_kernel {Smax : ℕ} (P : InventoryParams Smax) :
     (inventoryMDP P).kernel = inventoryKernel P :=
-  (rfl)
+  by rfl
 
 /-- Per-step cost of `inventoryMDP P`. -/
 @[simp]
 theorem inventoryMDP_cost {Smax : ℕ} (P : InventoryParams Smax) :
     (inventoryMDP P).cost = inventoryCost P :=
-  (rfl)
+  by rfl
 
 /-- Discount factor of `inventoryMDP P`. -/
 @[simp]
 theorem inventoryMDP_γ {Smax : ℕ} (P : InventoryParams Smax) :
     (inventoryMDP P).γ = P.γ :=
-  (rfl)
+  by rfl
 
 /-- True inventory model parameters `(500, 0.75, 10, 0.4, 4.0, 2, 5)` from Section 4.1
 (`main.tex:723`). -/

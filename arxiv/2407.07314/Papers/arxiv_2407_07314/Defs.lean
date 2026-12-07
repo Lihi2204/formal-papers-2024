@@ -61,7 +61,7 @@ Read against `double0629.tex` (`arXiv:2407.07314v1`, Section II):
   `gainSqRD`, `gainSqED`.
 * Eqs. `(3)`–`(8)`: `relayAmp`, `snrD`, `snrE`, `rateD`, `rateE`,
   `eavesdropRate`, `avgEavesdropRate`.
-* Eqs. `(10)`–`(11)`: `horizontalPower`,
+* Eqs. `(9)`–`(10)`: `horizontalPower`,
   `verticalPower`.
 
 ## Formalization Notes
@@ -69,7 +69,7 @@ Read against `double0629.tex` (`arXiv:2407.07314v1`, Section II):
 None in Section II.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_07314
 
@@ -78,13 +78,13 @@ noncomputable def lift3D (q : EuclideanSpace ℝ (Fin 2)) (z : ℝ) : EuclideanS
   !₂[q 0, q 1, z]
 
 @[simp, grind =]
-theorem lift3D_apply_zero (q : EuclideanSpace ℝ (Fin 2)) (z : ℝ) : lift3D q z 0 = q 0 := rfl
+theorem lift3D_apply_zero (q : EuclideanSpace ℝ (Fin 2)) (z : ℝ) : lift3D q z 0 = q 0 := by rfl
 
 @[simp, grind =]
-theorem lift3D_apply_one (q : EuclideanSpace ℝ (Fin 2)) (z : ℝ) : lift3D q z 1 = q 1 := rfl
+theorem lift3D_apply_one (q : EuclideanSpace ℝ (Fin 2)) (z : ℝ) : lift3D q z 1 = q 1 := by rfl
 
 @[simp, grind =]
-theorem lift3D_apply_two (q : EuclideanSpace ℝ (Fin 2)) (z : ℝ) : lift3D q z 2 = z := rfl
+theorem lift3D_apply_two (q : EuclideanSpace ℝ (Fin 2)) (z : ℝ) : lift3D q z 2 = z := by rfl
 
 /-- Squared Euclidean distance in `ℝ³` decomposes orthogonally into horizontal squared distance
 plus vertical squared separation. -/
@@ -228,7 +228,7 @@ theorem IsWellFormed.Hmax_pos {net : RelayNetwork} (h : net.IsWellFormed) : 0 < 
 /-- Time-slot duration `δ_t = T / N`. -/
 noncomputable def dt (net : RelayNetwork) : ℝ := net.T / (net.N : ℝ)
 
-theorem dt_def (net : RelayNetwork) : net.dt = net.T / (net.N : ℝ) := rfl
+theorem dt_def (net : RelayNetwork) : net.dt = net.T / (net.N : ℝ) := by rfl
 
 theorem dt_pos {net : RelayNetwork} (h : net.IsWellFormed) : 0 < net.dt :=
   div_pos h.T_pos (Nat.cast_pos.mpr h.N_pos)
@@ -236,7 +236,7 @@ theorem dt_pos {net : RelayNetwork} (h : net.IsWellFormed) : 0 < net.dt :=
 /-- Effective source SNR normalized by noise power: `ρ_S = P_S / σ²`. -/
 noncomputable def rhoS (net : RelayNetwork) : ℝ := net.PS / net.sigmaSq
 
-theorem rhoS_def (net : RelayNetwork) : net.rhoS = net.PS / net.sigmaSq := rfl
+theorem rhoS_def (net : RelayNetwork) : net.rhoS = net.PS / net.sigmaSq := by rfl
 
 theorem rhoS_pos {net : RelayNetwork} (h : net.IsWellFormed) : 0 < net.rhoS :=
   div_pos h.PS_pos h.sigmaSq_pos
@@ -246,22 +246,25 @@ end RelayNetwork
 section ChannelsAndRates
 
 /-- Squared 3D Euclidean distance `d_{SE} = ‖q_E - q_S‖² + z_E²` from source `S` to UAV `E`. -/
+@[expose]
 noncomputable def distSqSE (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) : ℝ :=
   ‖qE - net.qS‖ ^ 2 + zE ^ 2
 
 /-- Squared 3D Euclidean distance `d_{SR} = ‖q_R - q_S‖² + z_R²` from source `S` to relay `R`. -/
-noncomputable def distSqSR (net : RelayNetwork) : ℝ :=
+@[expose] noncomputable def distSqSR (net : RelayNetwork) : ℝ :=
   ‖net.qR - net.qS‖ ^ 2 + net.zR ^ 2
 
 /-- Squared 3D Euclidean distance `d_{RE} = ‖q_E - q_R‖² + (z_E - z_R)²` from relay `R` to `E`. -/
+@[expose]
 noncomputable def distSqRE (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) : ℝ :=
   ‖qE - net.qR‖ ^ 2 + (zE - net.zR) ^ 2
 
 /-- Squared 3D Euclidean distance `d_{RD} = ‖q_R - q_D‖² + z_R²` from relay `R` to `D`. -/
-noncomputable def distSqRD (net : RelayNetwork) : ℝ :=
+@[expose] noncomputable def distSqRD (net : RelayNetwork) : ℝ :=
   ‖net.qR - net.qD‖ ^ 2 + net.zR ^ 2
 
 /-- Squared 3D Euclidean distance `d_{ED} = ‖q_E - q_D‖² + z_E²` from UAV `E` to `D`. -/
+@[expose]
 noncomputable def distSqED (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) : ℝ :=
   ‖qE - net.qD‖ ^ 2 + zE ^ 2
 
@@ -309,42 +312,48 @@ theorem distSqED_pos (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) {zE 
   add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_ne_zero hz)
 
 /-- LoS channel power gain `h_{SE}² = β₀ / d_{SE}`. -/
+@[expose]
 noncomputable def gainSqSE (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) : ℝ :=
   net.beta0 / distSqSE net qE zE
 
 /-- LoS channel power gain `h_{SR}² = β₀ / d_{SR}`. -/
-noncomputable def gainSqSR (net : RelayNetwork) : ℝ :=
+@[expose] noncomputable def gainSqSR (net : RelayNetwork) : ℝ :=
   net.beta0 / distSqSR net
 
 /-- LoS channel power gain `h_{RE}² = β₀ / d_{RE}`. -/
+@[expose]
 noncomputable def gainSqRE (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) : ℝ :=
   net.beta0 / distSqRE net qE zE
 
 /-- LoS channel power gain `h_{RD}² = β₀ / d_{RD}`. -/
-noncomputable def gainSqRD (net : RelayNetwork) : ℝ :=
+@[expose] noncomputable def gainSqRD (net : RelayNetwork) : ℝ :=
   net.beta0 / distSqRD net
 
 /-- LoS channel power gain `h_{ED}² = β₀ / d_{ED}`. -/
+@[expose]
 noncomputable def gainSqED (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) : ℝ :=
   net.beta0 / distSqED net qE zE
 
 /-- LoS channel amplitude gain `h_{SE} = √(h_{SE}²)`. -/
+@[expose]
 noncomputable def gainSE (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) : ℝ :=
   Real.sqrt (gainSqSE net qE zE)
 
 /-- LoS channel amplitude gain `h_{SR} = √(h_{SR}²)`. -/
-noncomputable def gainSR (net : RelayNetwork) : ℝ :=
+@[expose] noncomputable def gainSR (net : RelayNetwork) : ℝ :=
   Real.sqrt (gainSqSR net)
 
 /-- LoS channel amplitude gain `h_{RE} = √(h_{RE}²)`. -/
+@[expose]
 noncomputable def gainRE (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) : ℝ :=
   Real.sqrt (gainSqRE net qE zE)
 
 /-- LoS channel amplitude gain `h_{RD} = √(h_{RD}²)`. -/
-noncomputable def gainRD (net : RelayNetwork) : ℝ :=
+@[expose] noncomputable def gainRD (net : RelayNetwork) : ℝ :=
   Real.sqrt (gainSqRD net)
 
 /-- LoS channel amplitude gain `h_{ED} = √(h_{ED}²)`. -/
+@[expose]
 noncomputable def gainED (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) : ℝ :=
   Real.sqrt (gainSqED net qE zE)
 
@@ -395,11 +404,11 @@ theorem gainED_sq {net : RelayNetwork} (h : net.IsWellFormed)
   Real.sq_sqrt (gainSqED_pos h qE hz).le
 
 /-- Squared AF relay amplification factor `K² = P_R / (σ² + P_S h_{SR}²)`. -/
-noncomputable def relayAmpSq (net : RelayNetwork) : ℝ :=
+@[expose] noncomputable def relayAmpSq (net : RelayNetwork) : ℝ :=
   net.PR / (net.sigmaSq + net.PS * gainSqSR net)
 
 /-- AF relay amplification factor `K = √(P_R / (σ² + P_S h_{SR}²))`. -/
-noncomputable def relayAmp (net : RelayNetwork) : ℝ :=
+@[expose] noncomputable def relayAmp (net : RelayNetwork) : ℝ :=
   Real.sqrt (relayAmpSq net)
 
 theorem relayAmpSq_pos {net : RelayNetwork} (h : net.IsWellFormed) : 0 < relayAmpSq net :=
@@ -417,12 +426,14 @@ theorem relayAmp_sq {net : RelayNetwork} (h : net.IsWellFormed) :
 /-- Instantaneous SNR at ground destination `D` when UAV `E` is at `(qE, zE)` with jamming
 power `PE`:
 `γ_D = (P_S K² h_{SR}² h_{RD}²) / ((1 + K² h_{RD}²) σ² + P_E h_{ED}²)`. -/
+@[expose]
 noncomputable def snrD (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE PE : ℝ) : ℝ :=
   (net.PS * relayAmpSq net * gainSqSR net * gainSqRD net) /
     ((1 + relayAmpSq net * gainSqRD net) * net.sigmaSq + PE * gainSqED net qE zE)
 
 /-- Instantaneous SNR at aerial eavesdropper `E` at `(qE, zE)`:
 `γ_E = P_S (h_{SE} + K h_{SR} h_{RE})² / ((1 + K² h_{RE}²) σ²)`. -/
+@[expose]
 noncomputable def snrE (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) : ℝ :=
   (net.PS * (gainSE net qE zE + relayAmp net * gainSR net * gainRE net qE zE) ^ 2) /
     ((1 + relayAmpSq net * gainSqRE net qE zE) * net.sigmaSq)
@@ -469,10 +480,10 @@ noncomputable def rateE (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (
   Real.logb 2 (1 + snrE net qE zE)
 
 theorem rateD_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE PE : ℝ) :
-    rateD net qE zE PE = Real.logb 2 (1 + snrD net qE zE PE) := rfl
+    rateD net qE zE PE = Real.logb 2 (1 + snrD net qE zE PE) := by rfl
 
 theorem rateE_def (net : RelayNetwork) (qE : EuclideanSpace ℝ (Fin 2)) (zE : ℝ) :
-    rateE net qE zE = Real.logb 2 (1 + snrE net qE zE) := rfl
+    rateE net qE zE = Real.logb 2 (1 + snrE net qE zE) := by rfl
 
 theorem rateD_pos {net : RelayNetwork} (h : net.IsWellFormed)
     (qE : EuclideanSpace ℝ (Fin 2)) {zE PE : ℝ} (hz : zE ≠ 0) (hPE : 0 ≤ PE) :
@@ -500,7 +511,7 @@ theorem avgEavesdropRate_def (net : RelayNetwork)
     (qE : Fin (net.N + 1) → EuclideanSpace ℝ (Fin 2))
     (zE : Fin (net.N + 1) → ℝ) (PE : Fin (net.N + 1) → ℝ) :
     avgEavesdropRate net qE zE PE =
-      (1 / (net.N : ℝ)) * ∑ n : Fin (net.N + 1), rateD net (qE n) (zE n) (PE n) := rfl
+      (1 / (net.N : ℝ)) * ∑ n : Fin (net.N + 1), rateD net (qE n) (zE n) (PE n) := by rfl
 
 /-- When successful eavesdropping `R_D[n] ≤ R_E[n]` holds in every slot, `avgEavesdropRate` equals
 the average of `eavesdropRate`. -/
@@ -528,8 +539,8 @@ theorem horizontalPower_def (net : RelayNetwork) (v : ℝ) :
     horizontalPower net v =
       net.P0 * (1 + 3 * v ^ 2 / net.Utip ^ 2) +
         (1 / 2 : ℝ) * net.d0 * net.rho * net.s * net.A * v ^ 3 +
-        net.Pi * Real.sqrt (Real.sqrt (1 + v ^ 4 / (4 * net.v0 ^ 4)) - v ^ 2 / (2 * net.v0 ^ 2)) :=
-  rfl
+        net.Pi * Real.sqrt
+          (Real.sqrt (1 + v ^ 4 / (4 * net.v0 ^ 4)) - v ^ 2 / (2 * net.v0 ^ 2)) := by rfl
 
 /-- The inner radicand of the induced power term is strictly positive for every real speed `v`. -/
 theorem horizontalPower_radicand_pos {net : RelayNetwork} (h : net.IsWellFormed) (v : ℝ) :
@@ -547,7 +558,7 @@ noncomputable def verticalPower (net : RelayNetwork) (vz : ℝ) : ℝ :=
   if 0 < vz then net.W * vz else 0
 
 theorem verticalPower_def (net : RelayNetwork) (vz : ℝ) :
-    verticalPower net vz = if 0 < vz then net.W * vz else 0 := rfl
+    verticalPower net vz = if 0 < vz then net.W * vz else 0 := by rfl
 
 /-- `verticalPower net |vz|` simplifies unconditionally to `W * |vz|`. -/
 @[simp]

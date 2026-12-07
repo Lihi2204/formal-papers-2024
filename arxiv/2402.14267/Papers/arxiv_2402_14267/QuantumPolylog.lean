@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Bravetti, Miguel Ángel García
    Ariza, Pablo Padilla, "Asymmetric Relaxations Through the Lens of Information Geometry",
-   arXiv:2402.14267 (v1), https://arxiv.org/abs/2402.14267v1. Original paper copyright (c) 2024
+   arXiv:2402.14267 (v2), https://arxiv.org/abs/2402.14267v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 
 This module provides the quantum statistics selector (`QuantumStat`) and analytic bounds on the
 canonical real polylogarithm `Real.polylog` (`PaperLib.Analysis.SpecialFunctions.RealPolylog`)
-used in Section 6 and Appendix B of `arXiv:2402.14267v1`
+used in Section 6 and Appendix B of `arXiv:2402.14267v2`
 under standard Lean axioms:
 
 - **Quantum statistics sign convention**: `QuantumStat` (`.fermi` / `.bose`), `QuantumStat.sign`,

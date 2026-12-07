@@ -74,29 +74,29 @@ total-energy conservation yields the conservative corrector system.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2401.15941v1`, 2024-01-29):
-  - : `IsTwoTempSolution`.
-  - : `absorptionCrossSection`, `absorptionCrossSection_pos`,
+  - Eq. (1.1): `IsTwoTempSolution`.
+  - Eq. (1.2): `absorptionCrossSection`, `absorptionCrossSection_pos`,
     `absorptionCrossSection_mul_fourth_pow_sub`.
-  - : `fluxLimitedDiffusion`, `fluxLimitedDiffusion_pos`,
+  - Eq. (1.3): `fluxLimitedDiffusion`, `fluxLimitedDiffusion_pos`,
     `fluxLimitedDiffusion_le_inv_three_mul`, `fluxLimitedDiffusion_zero_grad`.
-  - : `materialConduction`, `materialConduction_nonneg`, `materialConduction_pos`.
-  - : `isTwoTempSolution_add_conservation`.
-  - : `isTwoTempSolution_equilibrium_gray`.
-  - , : `nonconservativeConductionOp`,
+  - Eq. (1.4): `materialConduction`, `materialConduction_nonneg`, `materialConduction_pos`.
+  - Eq. (1.5): `isTwoTempSolution_add_conservation`.
+  - Eq. (1.6): `isTwoTempSolution_equilibrium_gray`.
+  - Eqs. (2.1) and (2.3): `nonconservativeConductionOp`,
     `hasDerivAt_pow_four`, `four_mul_cube_mul_div_materialConduction_eq`,
     `IsPredictorReformulation`, `isPredictorReformulation_of_isTwoTempSolution`.
-  - : `IsCorrectorReformulation`,
+  - Eq. (2.4): `IsCorrectorReformulation`,
     `isCorrectorReformulation_iff_isTwoTempSolution`.
 
 ## Formalization Notes
 
-- In  and , multiplying the second equation of
+- In Eq. (2.1b) and Eq. (2.2b), multiplying the second equation of Eq. (1.1)
   by `4 T³` cancels the `T³` denominator of `σ = z³ / T³` and yields `4 z³ (E - B)` on the
   right-hand side of the `B`-equation. In the subsequent multi-stage equations
-  , , and
-  , the factor `4` is omitted (`z³ (E - B)` instead of
-  `4 z³ (E - B)`). Both the exact cancellation (`absorptionCrossSection_mul_fourth_pow_sub`) and
-  the strict inequality `4 z³ (E - B) ≠ z³ (E - B)` for `z ≠ 0` and `E ≠ B`
+  Eq. (2.9b), `RHS_B^{(i)}` (line 360), Eq. (2.11b), and Eq. (2.12b),
+  the factor `4` is omitted (`z³ (E - B)` instead of `4 z³ (E - B)`). Both the exact
+  cancellation (`absorptionCrossSection_mul_fourth_pow_sub`) and the strict inequality
+  `4 z³ (E - B) ≠ z³ (E - B)` for `z ≠ 0` and `E ≠ B`
   (`four_mul_cube_source_ne_cube_source`, `four_mul_cube_source_ne_cube_source_witness`) are
   formalized below.
 -/

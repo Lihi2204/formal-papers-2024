@@ -46,11 +46,11 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
-    - "ProbabilityTheory.ikeda_watanabe_divForm_diffusion_realization"
-    - "ProbabilityTheory.kent_divForm_transition_density"
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - ProbabilityTheory.ikeda_watanabe_divForm_diffusion_realization
+    - ProbabilityTheory.kent_divForm_transition_density
   sorry_count: 0
   sorry_in_definitions: 0
 

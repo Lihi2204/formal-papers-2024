@@ -1,5 +1,7 @@
 # `arxiv-2409.04456`: Pattern Based Learning and Optimisation Through Pricing for Bin Packing Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Huayan Zhang, Ruibin Bai, Tie-Yan Liu,
 Jiawei Li, Bingchen Lin, and Jianfeng Ren, *Pattern based learning and optimisation through pricing
 for bin packing problem*, in **standard Lean axioms** (`propext`, `Classical.choice`,

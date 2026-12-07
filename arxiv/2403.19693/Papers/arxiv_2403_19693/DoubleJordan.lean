@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milos Micovic, Branko Malesevic,
-   "Jordan-Type Inequalities and Stratification", arXiv:2403.19693 (v1),
-   https://arxiv.org/abs/2403.19693v1, DOI: https://doi.org/10.3390/axioms13040262. Original paper
+   "Jordan-Type Inequalities and Stratification", arXiv:2403.19693 (v2),
+   https://arxiv.org/abs/2403.19693v2, DOI: https://doi.org/10.3390/axioms13040262. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Papers.arxiv_2403_19693.StatementB
 This module formalizes the two-sided real-exponent Jordan-type inequalities on `(0, π / 2]`,
 their endpoint equality characterization at `x = π / 2`, their integer-exponent specializations,
 and the classical Jordan-type inequalities from the introduction of Miloš Mićović and Branko
-Malešević, *"Jordan-Type Inequalities and Stratification"* (`arXiv:2403.19693v1`), proved under
+Malešević, *"Jordan-Type Inequalities and Stratification"* (`arXiv:2403.19693v2`), proved under
 standard Lean axioms.
 
 ## Main declarations

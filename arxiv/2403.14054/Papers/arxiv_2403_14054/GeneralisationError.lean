@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Santiago Badia, Wei Li, Alberto F. Martín,
-   "Adaptive Finite Element Interpolated Neural Networks", arXiv:2403.14054 (v1),
-   https://arxiv.org/abs/2403.14054v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Adaptive Finite Element Interpolated Neural Networks", arXiv:2403.14054 (v2),
+   https://arxiv.org/abs/2403.14054v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Basic.ENNReal.Real
 
 This module completes Section 3.2 (`analysis.tex:161-173`) and formalizes Section 3.3
 (`\label{subsec:generalisation-error}`, `analysis.tex:175-207`) of Badia, Li, and Martín
-(`arXiv:2403.14054v1`), establishing exact-emulation global minimisers relative to `feMinSol`,
+(`arXiv:2403.14054v2`), establishing exact-emulation global minimisers relative to `feMinSol`,
 full-sequence quasiminimiser iterate convergence to `feMinSol` under dense/quasi-emulation
 (Remark 2.1), the a priori error estimate for `δ`-emulators (Corollary 3.12, Eq. `(30)`), the
 interpolation equivalence relation and quotient space `N / ~`, the generalisation error
@@ -71,7 +71,7 @@ non-vacuity witness on a genuinely indefinite, non-coercive 2D system.
 
 ## Source correspondence
 
-- `analysis.tex` (`arXiv:2403.14054v1`):
+- `analysis.tex` (`arXiv:2403.14054v2`):
   - Exact-emulation minimisers, Remark 2.1 iterate convergence, and Corollary 3.12 / Eq. `(30)`
     (`analysis.tex:161-173`): `isFEINNMinimizer_iff_eq_feMinSol`,
     `exists_feinnMinimizer_eq_feMinSol`, `feinnMinimizer_apriori_bound`,

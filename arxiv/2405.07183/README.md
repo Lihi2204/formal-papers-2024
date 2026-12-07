@@ -1,5 +1,7 @@
 # Quantitative Bio-Marker Correlations and Optimal Drug Regimen of Type-I Lepra Reaction (`arXiv:2405.07183v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Minor typographical slips in several displayed formulas of Sections 4.1 and 5.1 are documented in

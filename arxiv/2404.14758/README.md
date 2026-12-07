@@ -1,5 +1,7 @@
 # Second-order Information Promotes Mini-Batch Robustness in Variance-Reduced Gradients (`arXiv:2404.14758`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Recorded against the staged LaTeX source (`arXiv:2404.14758v1`, dated `2024-04-23`). Each item below identifies a statement or proof step in the compiled TeX that does not hold as written under the paper's standing assumptions, together with a compiling Lean counterexample on a genuine `FiniteSumProblem` instance in [`ErrataBasic.lean`](Papers/arxiv_2404_14758/ErrataBasic.lean) / [`ErrataWitnesses.lean`](Papers/arxiv_2404_14758/ErrataWitnesses.lean) and the sharp amended statement proved in the formalization.

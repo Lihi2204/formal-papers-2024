@@ -35,7 +35,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 Joint-domain instantiation of every main convergence, finite-sample rate, Borkar extension, and
 tabular average-reward TD theorem on a genuine non-constant 2-state irreducible aperiodic Markov
 chain/MDP, together with standard-Lean-axioms counterexamples for the three genuine errata in
-Blaser–Zhang (`arXiv:2409.19546v1`).
+Blaser–Zhang (`arXiv:2409.19546v5`).
 
 ## Main declarations
 

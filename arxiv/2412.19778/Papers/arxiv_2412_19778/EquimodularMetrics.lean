@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Viktor Mirjanić and Challenger Mishra, "Symbolic Approximations to Ricci-flat Metrics Via Extrinsic
-Symmetries of Calabi-Yau Hypersurfaces", arXiv:2412.19778 (v1), https://arxiv.org/abs/2412.19778.
+Symmetries of Calabi-Yau Hypersurfaces", arXiv:2412.19778 (v2), https://arxiv.org/abs/2412.19778.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -10,23 +10,23 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Papers.arxiv_2412_19778.DeterminantAndWirtinger
 public import Papers.arxiv_2412_19778.ExtrinsicSymmetries
 public import Papers.arxiv_2412_19778.FermatHypersurfaces
 public import Papers.arxiv_2412_19778.FubiniStudyPullback
 public import Papers.arxiv_2412_19778.PseudoOriginMetrics
 
+import Papers.arxiv_2412_19778.DeterminantAndWirtinger
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Exact Flat Metric on the Equimodular Locus (Proposition 6.5)
 
-Formalization of Proposition 6.5 (`\label{prop:equimodular}`, `body.tex:729-738`) of
+Formalization of Proposition 6.5 (`body.tex:729-738`) of
 Viktor Mirjanić and Challenger Mishra, *"Symbolic Approximations to Ricci-flat Metrics Via
-Extrinsic Symmetries of Calabi-Yau Hypersurfaces"* (`arXiv:2412.19778v1`):
+Extrinsic Symmetries of Calabi-Yau Hypersurfaces"* (`arXiv:2412.19778v2`):
 
-## Source correspondence (`arXiv:2412.19778v1`)
+## Source correspondence (`arXiv:2412.19778v2`)
 
 1. **Affine chart characterization of the equimodular locus** (`body.tex:729-730`):
    - `equimodular_chart_norm_eq_one`: every equimodular point `p` (`IsEquimodular p`) lies in the
@@ -36,7 +36,7 @@ Extrinsic Symmetries of Calabi-Yau Hypersurfaces"* (`arXiv:2412.19778v1`):
      `ExtrinsicSymmetriesConjecture (fermatPoly (d + 1)) φ`, the invariant ambient smooth
      extension `φP` satisfies `wirtHessian (fun u ↦ φP ((affineChart 0).symm u)) z = c₀ • g_FS(z)`
      at every point `z` with `∀ k, ‖z k‖ = 1`.
-3. **Pullback determinant, exact flat metric, and non-vacuity** (`\label{prop:equimodular}`):
+3. **Pullback determinant, exact flat metric, and non-vacuity** (Proposition 6.5):
    - `equimodular_pullback_fs_det`: at any equimodular point `z` on `fermatHypersurface (d + 1)`,
      `det(J g_FS^{(π)}(z) Jᴴ) = ((n + 1) π)^{-d}` (`n = d + 1`).
    - `equimodular_flat_metric`: assuming `ExtrinsicSymmetriesConjecture (fermatPoly (d + 1)) φ`,

@@ -16,7 +16,7 @@ import Mathlib.Tactic
 /-!
 # Extended Six-Compartment Cocaine-Heroin SCHR Model with Treatment
 
-This module formalizes Section 7 (`\label{S7}`) and Table 4 (`\label{Tab4}`) of
+This module formalizes Section 7 and Table 4 of
 `arXiv:2405.15532v1`: the 6-compartment reaction-diffusion model `(S, C, U_c, H, U_h, R)`
 incorporating cocaine and heroin treatment compartments `U_c, U_h`, its next-generation matrices
 `T̃` and `K̃`, exact basic reproduction number `tr(-T̃ K̃⁻¹)`, equilibria `E_f` and `E*`,
@@ -38,8 +38,8 @@ finite-horizon and global strong solution predicates, and numerical parameter se
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2405.15532v1`):
-  Section 7 (`\label{S7}`, `\label{E7.1}`–`\label{E7.4}`, Table 2, Section 7.2),
-  Section 8 (`\label{S8}`, Table 4).
+  Section 7 (Eqs. (14)–(17), Table 2, Section 7.2),
+  Section 8 (Table 4).
 -/
 
 public section

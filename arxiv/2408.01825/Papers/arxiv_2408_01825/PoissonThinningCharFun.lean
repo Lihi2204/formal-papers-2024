@@ -45,9 +45,8 @@ one-dimensional telegraph distribution `telegraphLaw mu v t`.
 
 ## Source correspondence
 
-* `MarchioneOrsingher_-_Arxiv.tex` (`arXiv:2408.01825`, Section 2,
-  Theorem 2 `\label{thm:decomp}`): `charFun_map_telegraph1DPath`,
-  `map_telegraph1DPath_eq_telegraphLaw`.
+* `MarchioneOrsingher_-_Arxiv.tex` (`arXiv:2408.01825`, Section 2, Theorem 2):
+  `charFun_map_telegraph1DPath`, `map_telegraph1DPath_eq_telegraphLaw`.
 
 ## Formalization Notes
 

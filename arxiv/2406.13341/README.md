@@ -1,5 +1,7 @@
 # Bootstrap Percolation on the High-Dimensional Hamming Graph (`arXiv:2406.13341v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mihyun Kang, Michael Missethan, and Dominik Schmid, *Bootstrap percolation on the high-dimensional Hamming graph* (`arXiv:2406.13341v1`, *SIAM Journal on Discrete Mathematics*, 2025), establishing the critical probability threshold for 2-neighbour bootstrap percolation on the uniform $n$-dimensional Hamming graph $\square_{i=1}^n K_k$ for all $2 \le k \le 2^{\sqrt{n}}$ up to multiplicative constants.
 
 ## Source & Attribution

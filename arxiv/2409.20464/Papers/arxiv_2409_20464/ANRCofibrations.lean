@@ -16,7 +16,7 @@ public import PaperLib.Topology.InfiniteDimensionalManifolds.NeighborhoodRetract
 public import Mathlib.Topology.Homotopy.Equiv
 public import TauCeti.Topology.Homotopy.Extension.NDRPair
 public import TauCeti.Topology.Homotopy.HurewiczFibration.RelativeLifting
-public import TauCeti.Topology.Homotopy.OpenBoxLifting
+import TauCeti.Topology.Homotopy.OpenBoxLifting
 import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.Topology.UrysohnsLemma
 
@@ -55,7 +55,6 @@ def IsClosedHurewiczCofibration {A X : Type u} [TopologicalSpace A] [Topological
     (f : A → X) : Prop :=
   Topology.IsClosedEmbedding f ∧ TauCeti.HasHomotopyExtensionProperty (Set.range f)
 
-@[simp]
 theorem isClosedHurewiczCofibration_iff {A X : Type u} [TopologicalSpace A] [TopologicalSpace X]
     (f : A → X) :
     IsClosedHurewiczCofibration f ↔
@@ -218,7 +217,6 @@ fibration and a homotopy equivalence. -/
 def IsTrivialHurewiczFibration {E B : TopCat.{u}} (p : E ⟶ B) : Prop :=
   TauCeti.IsHurewiczFibration.{u} p ∧ ∃ e : ContinuousMap.HomotopyEquiv E B, e.toFun = p.hom
 
-@[simp]
 theorem isTrivialHurewiczFibration_iff {E B : TopCat.{u}} (p : E ⟶ B) :
     IsTrivialHurewiczFibration p ↔
       TauCeti.IsHurewiczFibration.{u} p ∧ ∃ e : ContinuousMap.HomotopyEquiv E B, e.toFun = p.hom :=
@@ -426,24 +424,24 @@ theorem inTopANR_iff (X : TopCat.{u}) :
   Iff.rfl
 
 /-- The left lifting class `{M → Λ}^l` computed inside the full subcategory `Top_ANR`. -/
-def m5ToLambda3_llp_ANR : MorphismProperty TopCat.{u} :=
+def m5ToLambda3LlpANR : MorphismProperty TopCat.{u} :=
   fun A X f ↦ InTopANR A ∧ InTopANR X ∧ HasLiftingProperty f m5ToLambda3.{u}
 
-@[simp]
+/-- Characterization of membership in `m5ToLambda3LlpANR`. -/
 theorem m5ToLambda3_llp_ANR_iff {A X : TopCat.{u}} (f : A ⟶ X) :
-    m5ToLambda3_llp_ANR f ↔ InTopANR A ∧ InTopANR X ∧ HasLiftingProperty f m5ToLambda3.{u} :=
+    m5ToLambda3LlpANR f ↔ InTopANR A ∧ InTopANR X ∧ HasLiftingProperty f m5ToLambda3.{u} :=
   Iff.rfl
 
 /-- The class `{M → Λ}^{lr}_{ANR}` computed inside the full subcategory `Top_ANR`. -/
-def m5ToLambda3_lr_ANR : MorphismProperty TopCat.{u} :=
+def m5ToLambda3LrANR : MorphismProperty TopCat.{u} :=
   fun E B p ↦ InTopANR E ∧ InTopANR B ∧
-    ∀ ⦃A X : TopCat.{u}⦄ (f : A ⟶ X), m5ToLambda3_llp_ANR f → HasLiftingProperty f p
+    ∀ ⦃A X : TopCat.{u}⦄ (f : A ⟶ X), m5ToLambda3LlpANR f → HasLiftingProperty f p
 
-@[simp]
+/-- Characterization of membership in `m5ToLambda3LrANR`. -/
 theorem m5ToLambda3_lr_ANR_iff {E B : TopCat.{u}} (p : E ⟶ B) :
-    m5ToLambda3_lr_ANR p ↔
+    m5ToLambda3LrANR p ↔
       InTopANR E ∧ InTopANR B ∧
-        ∀ ⦃A X : TopCat.{u}⦄ (f : A ⟶ X), m5ToLambda3_llp_ANR f → HasLiftingProperty f p :=
+        ∀ ⦃A X : TopCat.{u}⦄ (f : A ⟶ X), m5ToLambda3LlpANR f → HasLiftingProperty f p :=
   Iff.rfl
 
 /-- Every closed `n`-disk `𝔻 n` is a metrizable ANR. -/
@@ -483,7 +481,7 @@ theorem isAbsoluteNeighborhoodRetractForMetrizable_diskBoundary (n : ℕ) :
 
 /-- Every morphism in `{M → Λ}^{lr}_{ANR}` is a trivial Serre fibration. -/
 theorem isTrivialSerreFibration_of_mem_lr_ANR {E B : TopCat.{u}} {p : E ⟶ B}
-    (hp : m5ToLambda3_lr_ANR p) : IsTrivialSerreFibration p := by
+    (hp : m5ToLambda3LrANR p) : IsTrivialSerreFibration p := by
   rw [isTrivialSerreFibration_iff]
   intro n
   refine hp.2.2 (TopCat.diskBoundaryInclusion.{u} n) ⟨?_, ?_, ?_⟩
@@ -704,7 +702,7 @@ private theorem isAbsoluteNeighborhoodRetractForMetrizable_of_finite_discrete
 theorem mem_lr_ANR_of_isTrivialHurewiczFibration {E B : TopCat.{u}} {p : E ⟶ B}
     (hE : IsAbsoluteNeighborhoodRetractForMetrizable E)
     (hB : IsAbsoluteNeighborhoodRetractForMetrizable B)
-    (hp : IsTrivialHurewiczFibration p) : m5ToLambda3_lr_ANR p := by
+    (hp : IsTrivialHurewiczFibration p) : m5ToLambda3LrANR p := by
   have _ : MetrizableSpace E := hE.metrizableSpace
   have _ : MetrizableSpace B := hB.metrizableSpace
   obtain ⟨s, -, hs, -, -, -⟩ := exists_section_and_fiberwise_homotopy hp
@@ -776,5 +774,41 @@ theorem mem_lr_ANR_of_isTrivialHurewiczFibration {E B : TopCat.{u}} {p : E ⟶ B
         ((llp_m5ToLambda3Prop_iff f).mpr hf)
     exact hasLiftingProperty_of_isClosedHurewiczCofibration_of_isTrivialHurewiczFibration
       hf_cofib hp
+
+/-- Concrete non-degenerate witness for `IsClosedHurewiczCofibration`: the boundary inclusion
+`∂𝔻 1 ⟶ 𝔻 1`. -/
+theorem isClosedHurewiczCofibration_diskBoundaryInclusion_one :
+    IsClosedHurewiczCofibration (TopCat.diskBoundaryInclusion.{0} 1) :=
+  isClosedHurewiczCofibration_of_anr
+    (isAbsoluteNeighborhoodRetractForMetrizable_diskBoundary 1)
+    (isAbsoluteNeighborhoodRetractForMetrizable_disk 1)
+    (isClosedEmbedding_diskBoundaryInclusion 1)
+
+/-- Concrete non-degenerate witness for `IsTrivialHurewiczFibration`: the first projection
+`I × I ⟶ I`. -/
+theorem isTrivialHurewiczFibration_fst_unitInterval :
+    IsTrivialHurewiczFibration
+      (TopCat.ofHom ⟨Prod.fst, continuous_fst⟩ : TopCat.of (I × I) ⟶ TopCat.of I) := by
+  refine ⟨TauCeti.isHurewiczFibration_fst I, ?_⟩
+  let f : C(I × I, I) := ⟨Prod.fst, continuous_fst⟩
+  let g : C(I, I × I) := ⟨fun t ↦ (t, 0), continuous_id.prodMk continuous_const⟩
+  let H : ContinuousMap.Homotopy (g.comp f) (ContinuousMap.id (I × I)) :=
+    { toFun := fun (s, p) ↦
+        (p.1, ⟨(s : ℝ) * (p.2 : ℝ), by
+          have hs0 : (0 : ℝ) ≤ s := s.2.1
+          have hs1 : (s : ℝ) ≤ 1 := s.2.2
+          have hp0 : (0 : ℝ) ≤ p.2 := p.2.2.1
+          have hp1 : (p.2 : ℝ) ≤ 1 := p.2.2.2
+          exact ⟨mul_nonneg hs0 hp0, by nlinarith⟩⟩)
+      continuous_toFun := by
+        refine (continuous_fst.comp continuous_snd).prodMk ?_
+        exact Continuous.subtype_mk
+          ((continuous_subtype_val.comp continuous_fst).mul
+            (continuous_subtype_val.comp (continuous_snd.comp continuous_snd))) _
+      map_zero_left := fun p ↦ by
+        ext <;> simp [f, g]
+      map_one_left := fun p ↦ by
+        ext <;> simp }
+  exact ⟨⟨f, g, ⟨H⟩, ContinuousMap.Homotopic.refl _⟩, rfl⟩
 
 end Papers.arxiv_2409_20464

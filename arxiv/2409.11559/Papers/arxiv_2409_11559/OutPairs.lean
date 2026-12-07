@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the path product invariant $\phi(\gamma)$ and $\phi(x, y)$, the directional
 cell sets $Y(x, e)$ and $\bar{Y}(x, e)$, out-pairs and in-pairs in decorated rooted trees, and the
 valency expansion of $p(x, e)$ when $f(\mathcal{A}) \subseteq \{0, 1\}$ (together with its
-converse) under standard Lean axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v1`).
+converse) under standard Lean axioms, following Cassou-Noguès and Daigle (`arXiv:2409.11559v3`).
 
 ## Main declarations
 

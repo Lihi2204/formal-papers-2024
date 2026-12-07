@@ -23,7 +23,7 @@ This module formalizes Section 2.2 (`r_0`) and Subsection `P` of `arXiv:2404.023
 1. **Global minimizer `rMin`** (`paper.tex:L121, L141`): existence and uniqueness of the critical
    point $r_m \in (0, 1)$ with $\mu_t'(r_m) = 0$, strict decrease on $[0, r_m]$, and strict
    increase on $[r_m, 1]$.
-2. **Lemma 3 (`\label{r0}`, `paper.tex:L129-L138`)**: least-element property of $r_0(t)$,
+2. **Lemma 3 (`paper.tex:L129-L138`)**: least-element property of $r_0(t)$,
    containment $r_0(t) \in (0, r_m)$, unique preimage $r_l \in [0, r_0(t))$ for
    $l \in (\frac{1}{a_2}, \frac{1}{a_1}]$, and $\mu_t(r) < l \iff r > r_l$.
 3. **Closed-form identity for $P(t)$ (`paper.tex:L152-L154`)**:
@@ -32,19 +32,19 @@ This module formalizes Section 2.2 (`r_0`) and Subsection `P` of `arXiv:2404.023
 
 ## Source correspondence
 
-- Lemma 3 (`\label{r0}`, `paper.tex:L129-L138`): `isLeast_r0`, `r0Real_mem_Ioo`, `lemma_3_r0`.
+- Lemma 3 (`paper.tex:L129-L138`): `isLeast_r0`, `r0Real_mem_Ioo`, `lemma_3_r0`.
 - Section 2, Subsection $P$ (`paper.tex:L152-L154`): `slopeParam_eq`, `slopeParam_bounds`,
   `one_div_lt_abs_slopeParam_iff_two_lt`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_02310
 
 open scoped ENNReal NNReal
 open Filter Set Topology
 
-/-! ### 4. Global Minimum `rMin`, Lemma 3 (`\label{r0}`), and Closed-Form $P(t)$ -/
+/-! ### 4. Global Minimum `rMin`, Lemma 3, and Closed-Form $P(t)$ -/
 
 /-- The unique critical point / global minimizer $\mathrm{argmin}(\mu_t) \in (0, 1)$ for $t > 1$
 (`paper.tex:L121, L141, L242`). -/
@@ -166,7 +166,7 @@ theorem r0Real_mem_Ioo {a₁ a₂ : ℕ} (ha₁ : 0 < a₁) (ha : a₁ < a₂) {
       linarith
     · exact hlt
 
-/-- **Lemma 3** (`\label{r0}`, `paper.tex:L129-L138`): for all $t \in (1, \infty)$ and
+/-- **Lemma 3** (`paper.tex:L129-L138`): for all $t \in (1, \infty)$ and
 $l \in (\frac{1}{a_2}, \frac{1}{a_1}]$, there exists $r_l \in [0, r_0(t))$ such that
 $\{r \in [0, 1] : \mu_t(r) = l\} = \{r_l\}$ and, for all $r \in [0, 1]$,
 $\mu_t(r) < l \iff r > r_l$. -/

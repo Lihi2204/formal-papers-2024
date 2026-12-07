@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Albert C. Soewongsono, Michael J. Landis,
    "A Diffusion-Based Approach for Simulating Forward-in-Time State-Dependent Speciation and
-   Extinction Dynamics", arXiv:2402.00246 (v1), https://arxiv.org/abs/2402.00246. Original paper
+   Extinction Dynamics", arXiv:2402.00246 (v2), https://arxiv.org/abs/2402.00246. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 Formalization of one-dimensional and multivariate stochastic process transformations, discrete
 single-step ClaSSE jump-measure moments and their infinitesimal $\Delta t \to 0^+$ limits,
 relative state-frequency diffusion parameters, and the binary-state BiSSE specialization
-(`arXiv:2402.00246v1`, Sections 2.2–2.3 and Appendices 8.1–8.3) under standard Lean axioms.
+(`arXiv:2402.00246v2`, Sections 2.2–2.3 and Appendices 8.1–8.3) under standard Lean axioms.
 
 ## Main declarations
 
@@ -82,7 +82,7 @@ relative state-frequency diffusion parameters, and the binary-state BiSSE specia
 ## Formalization Notes
 
 In Section 2.2 Eq. `\label{eq1}` (lines 143–148) and Appendix 8.1 (lines 1218–1234) of
-`arXiv:2402.00246v1`, writing $X$ simultaneously as $g(\sum_i n_i)$ and $\sum_i h(n_i)$ forces
+`arXiv:2402.00246v2`, writing $X$ simultaneously as $g(\sum_i n_i)$ and $\sum_i h(n_i)$ forces
 $h'' \equiv 0$ when $|S| \ge 2$ (`eq1_second_partial_zero_of_nontrivial`) and excludes
 $\Pi_i(n) = n_i / \sum_j n_j$. We prove Eqs. `\label{eq::itomean}`–`\label{eq::itovariance}` for
 arbitrary $C^2$ observables $X$ (`stochastic_transform_mean_variance_on`,

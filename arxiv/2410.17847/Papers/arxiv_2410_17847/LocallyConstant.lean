@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dagur Asgeirsson, "A formal
-   characterization of discrete condensed objects", arXiv:2410.17847 (v1),
+   characterization of discrete condensed objects", arXiv:2410.17847 (v3),
    https://arxiv.org/abs/2410.17847. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.Topology.FiberPartition
 
 This module formalizes the adjunction between the locally constant sheaf functor and the
 underlying-set functor on coherent sheaves over `CompHausLike.{u} P`, together with its
-specializations to condensed sets and light condensed sets, following `arXiv:2410.17847v1`.
+specializations to condensed sets and light condensed sets, following `arXiv:2410.17847v3`.
 
 From the explicit unit, fiber-partition counit, naturality proofs, and triangle identities, we
 obtain the natural isomorphism between the locally constant functor and the constant sheaf

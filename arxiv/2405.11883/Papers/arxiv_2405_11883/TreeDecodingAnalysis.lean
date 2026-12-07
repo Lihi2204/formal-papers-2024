@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tianya Li, Yongpeng Wu, Junyuan Gao, Wenjun
    Zhang, Xiang-Gen Xia, Derrick Wing Kwan Ng, Chengshan Xiao, "Asynchronous MIMO-OFDM Massive
-   Unsourced Random Access with Codeword Collisions", arXiv:2405.11883 (v1),
+   Unsourced Random Access with Codeword Collisions", arXiv:2405.11883 (v2),
    https://arxiv.org/abs/2405.11883. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ the expected parity-check complexity formula (`l. 503`, `main.tex:503`), the can
 random-parity probability space `TreeDecodeSpace` / `treeDecodeMeasure` proving both formulas
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and concrete Scheme 1
 and Scheme 2 evaluations from Tianya Li et al., "Asynchronous MIMO-OFDM Massive Unsourced Random
-Access with Codeword Collisions" (`arXiv:2405.11883v1`).
+Access with Codeword Collisions" (`arXiv:2405.11883v2`).
 
 ## Main results
 

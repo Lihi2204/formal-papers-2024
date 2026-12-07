@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Berkholz, Dietrich Kuske,
    Christian Schwarz, "Boolean basis, formula size, and number of modal operators",
-   arXiv:2408.11651, https://arxiv.org/abs/2408.11651v2, DOI:
+   arXiv:2408.11651, https://arxiv.org/abs/2408.11651v4, DOI:
    https://doi.org/10.46298/lmcs-21(3:10)2025. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -43,7 +43,7 @@ axioms.
   `Papers.arxiv_2408_11651.not_equallySuccinct_extDeMorgan_deMorgan_classK`
 
 ## Source correspondence
-* `final.tex` (`arXiv:2408.11651v2`): Section 4.1
+* `final.tex` (`arXiv:2408.11651v4`): Section 4.1
   (`Two distinct succinctness classes`, lines 1807–2225) and Appendix (`Section A`,
   lines 2694–2892), including `phiSeq` (lines 1815–1820), `evenModalList` / `oddModalList`
   (lines 1832–1855), Lemma 4.1 (`\label{L-E-and-O}`, lines 1859–1871), Lemma 4.2

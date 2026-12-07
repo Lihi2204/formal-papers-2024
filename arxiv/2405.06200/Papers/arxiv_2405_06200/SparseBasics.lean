@@ -77,7 +77,7 @@ varieties"* (`arXiv:2405.06200v1`).
 None for Definitions 1.1–1.5.
 -/
 
-@[expose] public section
+public section
 
 open Finset Real PaperLib
 open scoped BigOperators ENNReal Matrix
@@ -95,7 +95,7 @@ noncomputable def l0Norm [Zero 𝕜] (x : Fin N → 𝕜) : ℕ := by
 
 /-- Definitional equation for `l0Norm`. -/
 lemma l0Norm_def [Zero 𝕜] (x : Fin N → 𝕜) :
-    l0Norm x = by classical exact (Finset.univ.filter fun j : Fin N ↦ x j ≠ 0).card :=
+    l0Norm x = by classical exact (Finset.univ.filter fun j : Fin N ↦ x j ≠ 0).card := by
   rfl
 
 @[simp, grind =]
@@ -145,7 +145,7 @@ def IsSparseVec [Zero 𝕜] (s : ℕ) (x : Fin N → 𝕜) : Prop :=
 
 /-- Definitional equation for `IsSparseVec`. -/
 lemma isSparseVec_def [Zero 𝕜] (s : ℕ) (x : Fin N → 𝕜) :
-    IsSparseVec s x = (l0Norm x ≤ s) := rfl
+    IsSparseVec s x = (l0Norm x ≤ s) := by rfl
 
 @[simp, grind =]
 lemma isSparseVec_iff [Zero 𝕜] {s : ℕ} {x : Fin N → 𝕜} :
@@ -205,7 +205,7 @@ noncomputable def vecLpNorm (p : ℝ) (x : Fin N → 𝕜) : ℝ :=
 
 /-- Definitional equation for `vecLpNorm`. -/
 lemma vecLpNorm_def (p : ℝ) (x : Fin N → 𝕜) :
-    vecLpNorm p x = (∑ j : Fin N, ‖x j‖ ^ p) ^ (1 / p) := rfl
+    vecLpNorm p x = (∑ j : Fin N, ‖x j‖ ^ p) ^ (1 / p) := by rfl
 
 /-- Nonnegativity of `vecLpNorm`. -/
 lemma vecLpNorm_nonneg (p : ℝ) (x : Fin N → 𝕜) : 0 ≤ vecLpNorm p x :=
@@ -216,7 +216,7 @@ noncomputable def vecL1Norm (x : Fin N → 𝕜) : ℝ :=
   ∑ j : Fin N, ‖x j‖
 
 /-- Definitional equation for `vecL1Norm`. -/
-lemma vecL1Norm_def (x : Fin N → 𝕜) : vecL1Norm x = ∑ j : Fin N, ‖x j‖ := rfl
+lemma vecL1Norm_def (x : Fin N → 𝕜) : vecL1Norm x = ∑ j : Fin N, ‖x j‖ := by rfl
 
 @[simp, grind =]
 lemma vecL1Norm_zero : vecL1Norm (0 : Fin N → 𝕜) = 0 := by
@@ -251,7 +251,7 @@ noncomputable def vecL2Norm (x : Fin N → 𝕜) : ℝ :=
 
 /-- Definitional equation for `vecL2Norm`. -/
 lemma vecL2Norm_def (x : Fin N → 𝕜) :
-    vecL2Norm x = Real.sqrt (∑ j : Fin N, ‖x j‖ ^ 2) := rfl
+    vecL2Norm x = Real.sqrt (∑ j : Fin N, ‖x j‖ ^ 2) := by rfl
 
 @[simp, grind =]
 lemma vecL2Norm_zero : vecL2Norm (0 : Fin N → 𝕜) = 0 := by
@@ -308,7 +308,7 @@ noncomputable def vecL2Seminorm : Seminorm 𝕜 (Fin N → 𝕜) :=
 lemma vecL2Seminorm_def :
     (vecL2Seminorm : Seminorm 𝕜 (Fin N → 𝕜)) =
       (normSeminorm 𝕜 (EuclideanSpace 𝕜 (Fin N))).comp
-        (WithLp.linearEquiv 2 𝕜 (Fin N → 𝕜)).symm.toLinearMap := rfl
+        (WithLp.linearEquiv 2 𝕜 (Fin N → 𝕜)).symm.toLinearMap := by rfl
 
 @[simp, grind =]
 lemma vecL2Seminorm_apply (x : Fin N → 𝕜) : vecL2Seminorm x = vecL2Norm x := by
@@ -319,11 +319,11 @@ def restrictVec (S : Finset (Fin N)) (x : Fin N → 𝕜) : Fin N → 𝕜 :=
   fun j ↦ if j ∈ S then x j else 0
 
 lemma restrictVec_def (S : Finset (Fin N)) (x : Fin N → 𝕜) :
-    restrictVec S x = fun j ↦ if j ∈ S then x j else 0 := rfl
+    restrictVec S x = fun j ↦ if j ∈ S then x j else 0 := by rfl
 
 @[simp, grind =]
 lemma restrictVec_apply (S : Finset (Fin N)) (x : Fin N → 𝕜) (j : Fin N) :
-    restrictVec S x j = if j ∈ S then x j else 0 := rfl
+    restrictVec S x j = if j ∈ S then x j else 0 := by rfl
 
 @[simp, grind =]
 lemma restrictVec_zero (S : Finset (Fin N)) : restrictVec S (0 : Fin N → 𝕜) = 0 := by
@@ -428,7 +428,7 @@ noncomputable def bestSparseApproxErr (x : Fin N → 𝕜) (s : ℕ) (p : ℝ) :
 
 lemma bestSparseApproxErr_def (x : Fin N → 𝕜) (s : ℕ) (p : ℝ) :
     bestSparseApproxErr x s p =
-      sInf {r : ℝ | ∃ z : Fin N → 𝕜, IsSparseVec s z ∧ r = vecLpNorm p (x - z)} := rfl
+      sInf {r : ℝ | ∃ z : Fin N → 𝕜, IsSparseVec s z ∧ r = vecLpNorm p (x - z)} := by rfl
 
 lemma bestSparseApproxErr_nonneg (x : Fin N → 𝕜) (s : ℕ) (p : ℝ) :
     0 ≤ bestSparseApproxErr x s p := by
@@ -507,7 +507,7 @@ def HasNullSpacePropertyRel (A : Matrix (Fin m) (Fin N) 𝕜) (S : Finset (Fin N
 lemma hasNullSpacePropertyRel_def (A : Matrix (Fin m) (Fin N) 𝕜) (S : Finset (Fin N)) :
     HasNullSpacePropertyRel A S =
       (∀ v : Fin N → 𝕜, A *ᵥ v = 0 → v ≠ 0 →
-        vecL1Norm (restrictVec S v) < vecL1Norm (restrictVec Sᶜ v)) := rfl
+        vecL1Norm (restrictVec S v) < vecL1Norm (restrictVec Sᶜ v)) := by rfl
 
 @[simp, grind =]
 lemma hasNullSpacePropertyRel_iff {A : Matrix (Fin m) (Fin N) 𝕜} {S : Finset (Fin N)} :
@@ -521,7 +521,7 @@ def HasNullSpaceProperty (A : Matrix (Fin m) (Fin N) 𝕜) (s : ℕ) : Prop :=
 
 lemma hasNullSpaceProperty_def (A : Matrix (Fin m) (Fin N) 𝕜) (s : ℕ) :
     HasNullSpaceProperty A s =
-      (∀ S : Finset (Fin N), S.card ≤ s → HasNullSpacePropertyRel A S) := rfl
+      (∀ S : Finset (Fin N), S.card ≤ s → HasNullSpacePropertyRel A S) := by rfl
 
 @[simp, grind =]
 lemma hasNullSpaceProperty_iff {A : Matrix (Fin m) (Fin N) 𝕜} {s : ℕ} :
@@ -545,7 +545,7 @@ lemma hasStableNullSpacePropertyRel_def (A : Matrix (Fin m) (Fin N) 𝕜) (ρ : 
     HasStableNullSpacePropertyRel A ρ S =
       (0 < ρ ∧ ρ < 1 ∧
         ∀ v : Fin N → 𝕜, A *ᵥ v = 0 →
-          vecL1Norm (restrictVec S v) ≤ ρ * vecL1Norm (restrictVec Sᶜ v)) := rfl
+          vecL1Norm (restrictVec S v) ≤ ρ * vecL1Norm (restrictVec Sᶜ v)) := by rfl
 
 @[simp, grind =]
 lemma hasStableNullSpacePropertyRel_iff {A : Matrix (Fin m) (Fin N) 𝕜} {ρ : ℝ}
@@ -565,7 +565,7 @@ lemma hasStableNullSpaceProperty_def (A : Matrix (Fin m) (Fin N) 𝕜) (s : ℕ)
     HasStableNullSpaceProperty A s ρ =
       (0 < ρ ∧ ρ < 1 ∧
         ∀ S : Finset (Fin N), S.card ≤ s → ∀ v : Fin N → 𝕜, A *ᵥ v = 0 →
-          vecL1Norm (restrictVec S v) ≤ ρ * vecL1Norm (restrictVec Sᶜ v)) := rfl
+          vecL1Norm (restrictVec S v) ≤ ρ * vecL1Norm (restrictVec Sᶜ v)) := by rfl
 
 @[simp, grind =]
 lemma hasStableNullSpaceProperty_iff {A : Matrix (Fin m) (Fin N) 𝕜} {s : ℕ} {ρ : ℝ} :
@@ -620,7 +620,8 @@ lemma hasRobustNullSpacePropertyRel_def (q : Seminorm 𝕜 (Fin m → 𝕜))
     HasRobustNullSpacePropertyRel q A ρ τ S =
       (0 < ρ ∧ ρ < 1 ∧ 0 < τ ∧
         ∀ v : Fin N → 𝕜,
-          vecL1Norm (restrictVec S v) ≤ ρ * vecL1Norm (restrictVec Sᶜ v) + τ * q (A *ᵥ v)) := rfl
+          vecL1Norm (restrictVec S v) ≤ ρ * vecL1Norm (restrictVec Sᶜ v) + τ * q (A *ᵥ v)) := by
+  rfl
 
 @[simp, grind =]
 lemma hasRobustNullSpacePropertyRel_iff {q : Seminorm 𝕜 (Fin m → 𝕜)}
@@ -644,7 +645,7 @@ lemma hasRobustNullSpaceProperty_def (q : Seminorm 𝕜 (Fin m → 𝕜))
     HasRobustNullSpaceProperty q A s ρ τ =
       (0 < ρ ∧ ρ < 1 ∧ 0 < τ ∧
         ∀ S : Finset (Fin N), S.card ≤ s → ∀ v : Fin N → 𝕜,
-          vecL1Norm (restrictVec S v) ≤ ρ * vecL1Norm (restrictVec Sᶜ v) + τ * q (A *ᵥ v)) :=
+          vecL1Norm (restrictVec S v) ≤ ρ * vecL1Norm (restrictVec Sᶜ v) + τ * q (A *ᵥ v)) := by
   rfl
 
 @[simp, grind =]
@@ -686,7 +687,7 @@ def IsUniqueL1Minimizer (A : Matrix (Fin m) (Fin N) 𝕜) (x : Fin N → 𝕜) :
 
 lemma isUniqueL1Minimizer_def (A : Matrix (Fin m) (Fin N) 𝕜) (x : Fin N → 𝕜) :
     IsUniqueL1Minimizer A x =
-      (∀ z : Fin N → 𝕜, A *ᵥ z = A *ᵥ x → z ≠ x → vecL1Norm x < vecL1Norm z) := rfl
+      (∀ z : Fin N → 𝕜, A *ᵥ z = A *ᵥ x → z ≠ x → vecL1Norm x < vecL1Norm z) := by rfl
 
 @[simp, grind =]
 lemma isUniqueL1Minimizer_iff {A : Matrix (Fin m) (Fin N) 𝕜} {x : Fin N → 𝕜} :
@@ -703,7 +704,8 @@ lemma isNoisyL1Minimizer_def (A : Matrix (Fin m) (Fin N) 𝕜) (y : Fin m → �
     (xHash : Fin N → 𝕜) :
     IsNoisyL1Minimizer A y η xHash =
       (vecL2Norm (A *ᵥ xHash - y) ≤ η ∧
-        ∀ z : Fin N → 𝕜, vecL2Norm (A *ᵥ z - y) ≤ η → vecL1Norm xHash ≤ vecL1Norm z) := rfl
+        ∀ z : Fin N → 𝕜, vecL2Norm (A *ᵥ z - y) ≤ η → vecL1Norm xHash ≤ vecL1Norm z) := by
+  rfl
 
 @[simp, grind =]
 lemma isNoisyL1Minimizer_iff {A : Matrix (Fin m) (Fin N) 𝕜} {y : Fin m → 𝕜} {η : ℝ}

@@ -1,5 +1,7 @@
 # iMTSP: Solving Min-Max Multiple Traveling Salesman Problem with Imperative Learning
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, Lemma 1 and its proof, bilevel MTSP
 reformulation, attention/softmax allocation properties, and control-variate gradient-estimator
 identities from Yifan Guo, Zhongqiang Ren, and Chen Wang, *iMTSP: Solving Min-Max Multiple
@@ -16,7 +18,7 @@ scope of formal proof.
 - **Title**: *iMTSP: Solving Min-Max Multiple Traveling Salesman Problem with Imperative Learning*
 - **Author(s)**: Yifan Guo, Zhongqiang Ren, Chen Wang
 - **Copyright**: Copyright © 2024 Yifan Guo, Zhongqiang Ren, Chen Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.00285 (`arXiv:2405.00285`); arXiv:2405.00285
+- **Source**: https://arxiv.org/abs/2405.00285 (`arXiv:2405.00285v4`); arXiv:2405.00285
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

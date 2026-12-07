@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2407.18027"
     source_category: "arxiv"
     arxiv: "2407.18027"
-    arxiv_version: "2024-12-03-qiso-free-group-revision.tex"
+    arxiv_version: "v2"
     submitted_date: "2024-07-25"
     updated_date: "2024-12-21"
 
@@ -48,9 +48,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

@@ -1,10 +1,12 @@
-# Can Neural Networks learn Finite Elements? (`arXiv:2405.06488v1`)
+# Can Neural Networks learn Finite Elements? (`arXiv:2405.06488v2`)
 
-Lean 4 formalization of the mathematical definitions, constructions, and theorems from Julia Novo and Eduardo Terrés, *"Can Neural Networks learn Finite Elements?"*, `arXiv:2405.06488v1` (`NN_fem_v_final_3.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, constructions, and theorems from Julia Novo and Eduardo Terrés, *"Can Neural Networks learn Finite Elements?"*, `arXiv:2405.06488v2` (`NN_fem_v_final_3.tex`).
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source `NN_fem_v_final_3.tex` (`arXiv:2405.06488v1`) of Julia Novo and Eduardo Terrés, *"Can Neural Networks learn Finite Elements?"*.
+All references below are to the compiled LaTeX source `NN_fem_v_final_3.tex` (`arXiv:2405.06488v2`) of Julia Novo and Eduardo Terrés, *"Can Neural Networks learn Finite Elements?"*.
 
 ### 1. Sign of the Diffusion Bracket in Equations (9) and (10)
 
@@ -33,7 +35,7 @@ All references below are to the compiled LaTeX source `NN_fem_v_final_3.tex` (`a
 - **Title**: *Can Neural Networks learn Finite Elements?*
 - **Author(s)**: Julia Novo, Eduardo Terrés
 - **Copyright**: Copyright © 2024 Julia Novo, Eduardo Terrés (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.06488 (`arXiv:2405.06488v1`); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2405.06488 (`arXiv:2405.06488v2`); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -59,4 +61,4 @@ All definitions and theorems in `Papers.arxiv_2405_06488` are proved under **sta
 - [`Papers/arxiv_2405_06488/SUPG.lean`](Papers/arxiv_2405_06488/SUPG.lean): Brooks–Hughes SUPG variational problem, upwind tridiagonal system, uniform-partition equivalence, and non-uniform load discrepancy.
 - [`Papers/arxiv_2405_06488/CostAnalysis.lean`](Papers/arxiv_2405_06488/CostAnalysis.lean): Exact network realization (Proposition 1), literal and repaired discrete cost functionals, global optimality, and $L^2$ weight regularization.
 - [`Papers/arxiv_2405_06488/LearningAnalysis.lean`](Papers/arxiv_2405_06488/LearningAnalysis.lean): Nodal blindness and off-node oscillations in free-hidden networks, unique recovery under fixed hidden-layer parameters, inviscid-limit cost $\mathrm{Cost}(G) = 1$, and joint intended-domain non-vacuity.
-- `## Formalization Notes`: Statement discrepancies and formalization notes for `arXiv:2405.06488v1`.
+- `## Formalization Notes`: Statement discrepancies and formalization notes for `arXiv:2405.06488v2`.

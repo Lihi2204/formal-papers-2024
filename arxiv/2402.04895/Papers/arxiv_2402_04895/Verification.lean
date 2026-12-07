@@ -23,26 +23,26 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 /-!
 # Equilibrium Pareto Strategy and Spike Sensitivity (`Section 4`)
 
-This module formalizes Section 4.1–4.2 (`Definition 4.1`, `\label{def:eps}`, `\label{U}`,
-`\label{C}`) and Appendix B of Hanxiao Wang and Chao Zhou, *Dynamic Coalition Portfolio Selection
+This module formalizes Section 4.1–4.2 (`Definition 4.1`, eq. (4.9),
+eq. (4.10)) and Appendix B of Hanxiao Wang and Chao Zhou, *Dynamic Coalition Portfolio Selection
 with Recursive Utility* (`arXiv:2402.04895v1`):
 
-1. **Spike perturbations and coalition value functional (`\label{def-equilibrium2}`,
-   `\label{def-equilibrium3}`)**:
+1. **Spike perturbations and coalition value functional (eq. (4.2),
+   eq. (4.3))**:
    `spikeControl`, `spikeStrategy`, admissibility preservation `IsAdmissibleStrategy.spike`, and
-   the Markovian coalition value functional `coalitionUtilityAt` (`\label{leader-1}`).
-2. **Equilibrium strategies (`\label{U}`, `\label{C}`) and value-ODE bridge**:
+   the Markovian coalition value functional `coalitionUtilityAt` (eq. (2.9)).
+2. **Equilibrium strategies (eq. (4.9), eq. (4.10)) and value-ODE bridge**:
    `equilibriumPi`, `equilibriumC`, `IsEquilibriumStrategy`, admissibility
    `equilibriumStrategy_isAdmissible`, and `IsEquilibriumOdeSol.isValueOdeSol` showing that any
-   positive solution $\theta$ of the equilibrium ODE `\label{M-HJB}` solves the single-strategy
-   backward value ODE `\label{main1-prop:well-RU}` under $(\bar\pi, \bar c)$.
+   positive solution $\theta$ of the equilibrium ODE eq. (4.11) solves the single-strategy
+   backward value ODE eq. (2.6) under $(\bar\pi, \bar c)$.
 3. **Spike-perturbation ODE sensitivity (`Appendix B`, eqs. `(B.4)`–`(B.6)`)**:
    uniqueness on $[t+\varepsilon, T]$ (`spike_valueOde_eq_on_right`), uniform positive barriers on
    $[t, t+\varepsilon]$ (`spike_valueOde_apriori_bounds`), linear difference quotient bound
    (`spike_valueOde_linear_bound`), and quadratic integral expansion
    (`spike_valueOde_quadratic_expansion`).
 4. **Equilibrium Pareto Investment-Consumption Strategy (EPICS, `Definition 4.1`,
-   `\label{def:eps}`)**:
+   Definition 4.1)**:
    `IsEPICSAt`, `IsEPICS`, and the wealth-invariance equivalence `isEPICS_iff_forall_pos`.
 
 ## Main declarations
@@ -61,14 +61,14 @@ with Recursive Utility* (`arXiv:2402.04895v1`):
 
 * `ES-SP-arxiv.tex` (`arXiv:2402.04895v1`, Section 4.1–4.2 and
   Appendix B):
-  * `Definition 4.1` (`\label{def:eps}`), `\label{def-equilibrium1}`–`\label{def-equilibrium3}`:
+  * `Definition 4.1` (Definition 4.1), eq. (4.1)–eq. (4.3):
     `spikeStrategy`, `IsEPICSAt`, `IsEPICS`.
-  * `\label{U}`, `\label{C}`: `equilibriumPi`, `equilibriumC`, `IsEquilibriumStrategy`.
+  * eq. (4.9), eq. (4.10): `equilibriumPi`, `equilibriumC`, `IsEquilibriumStrategy`.
   * Appendix B (`(B.4)`–`(B.6)`): `IsEquilibriumOdeSol.isValueOdeSol`,
     `spike_valueOde_quadratic_expansion`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,13 +80,14 @@ namespace Papers.arxiv_2402_04895
 /-! ### 1. Spike Perturbations and Coalition Value Functional -/
 
 /-- Spike perturbation of a single control path `φBar` by `φ` on `[t, t + ε)`
-(`\label{def-equilibrium2}`, `\label{def-equilibrium3}`): takes value `φ(s)` on `[t, t + ε)`
+(eq. (4.2), eq. (4.3)): takes value `φ(s)` on `[t, t + ε)`
 and `φBar(s)` otherwise. -/
-def spikeControl (φBar φ : ℝ≥0 → ℝ) (t ε : ℝ) (s : ℝ≥0) : ℝ :=
+@[expose, nolint defsWithUnderscore] def spikeControl (φBar φ : ℝ≥0 → ℝ) (t ε : ℝ) (s : ℝ≥0) : ℝ :=
   if t ≤ (s : ℝ) ∧ (s : ℝ) < t + ε then φ s else φBar s
 
 /-- Componentwise spike perturbation `(π̄^ε, c̄^ε)` of `(π̄, c̄)` by `(π, c)` on `[t, t + ε)`. -/
-def spikeStrategy {N : ℕ} (uBar u : Fin N → ℝ≥0 → ℝ) (t ε : ℝ) (i : Fin N) (s : ℝ≥0) : ℝ :=
+@[expose, nolint defsWithUnderscore] def spikeStrategy {N : ℕ} (uBar u : Fin N → ℝ≥0 → ℝ)
+    (t ε : ℝ) (i : Fin N) (s : ℝ≥0) : ℝ :=
   spikeControl (uBar i) (u i) t ε s
 
 /-- Spike perturbation preserves single-control admissibility in `L₊^∞(0, T)`. -/
@@ -105,11 +106,12 @@ theorem IsAdmissibleControl.spike {T : ℝ≥0} {φBar φ : ℝ≥0 → ℝ}
     · exact hBar.2.1 s hs
   · obtain ⟨B₁, hB₁0, hB₁⟩ := hBar.2.2
     obtain ⟨B₂, hB₂0, hB₂⟩ := hφ.2.2
-    refine ⟨max B₁ B₂, le_max_of_le_left hB₁0, fun s hs ↦ ?_⟩
+    refine ⟨max B₁ B₂, le_max_of_le_left hB₁0, ?_⟩
+    filter_upwards [hB₁, hB₂] with s hs₁ hs₂
     dsimp only [spikeControl]
     split_ifs
-    · exact (hB₂ s hs).trans (le_max_right B₁ B₂)
-    · exact (hB₁ s hs).trans (le_max_left B₁ B₂)
+    · exact hs₂.trans (le_max_right B₁ B₂)
+    · exact hs₁.trans (le_max_left B₁ B₂)
 
 /-- Spike perturbation preserves `N`-agent strategy admissibility `(L₊^∞(0, T))^{2N}`. -/
 theorem IsAdmissibleStrategy.spike {N : ℕ} {T : ℝ≥0} {πBar cBar π c : Fin N → ℝ≥0 → ℝ}
@@ -118,10 +120,10 @@ theorem IsAdmissibleStrategy.spike {N : ℕ} {T : ℝ≥0} {πBar cBar π c : Fi
   ⟨fun i ↦ (hBar.1 i).spike (h.1 i) t ε, fun i ↦ (hBar.2 i).spike (h.2 i) t ε⟩
 
 /-- Equal-weight Markovian coalition utility functional `J^λ(t, x; π, c)` at time `t ≤ T` and
-positive wealth `x` (`\label{leader-1}`, `\label{utility}`), evaluated via the unique positive
-solutions `θ_i` of the backward value ODE `\label{main1-prop:well-RU}` (`Proposition 2.1`). -/
-def coalitionUtilityAt {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (t : ℝ≥0) (x : ℝ) (π c : Fin N → ℝ≥0 → ℝ) : ℝ :=
+positive wealth `x` (eq. (2.9), eq. (2.2)), evaluated via the unique positive
+solutions `θ_i` of the backward value ODE eq. (2.6) (`Proposition 2.1`). -/
+@[expose, nolint defsWithUnderscore] def coalitionUtilityAt {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (t : ℝ≥0) (x : ℝ) (π c : Fin N → ℝ≥0 → ℝ) : ℝ :=
   equalWeightObj N
     (fun (π', c') i ↦
       recursiveUtilityObj pref t x
@@ -151,19 +153,19 @@ theorem coalitionUtilityAt_eq_of_isValueOdeSol {N : ℕ} (mkt : MarketParams)
   dsimp only
   rw [recursiveUtilityObj_def, recursiveUtilityObj_def, h1, h2]
 
-/-! ### 2. Equilibrium Strategies (`\label{U}`, `\label{C}`) and Value-ODE Bridge -/
+/-! ### 2. Equilibrium Strategies (eq. (4.9), eq. (4.10)) and Value-ODE Bridge -/
 
-/-- Canonical equal-split equilibrium investment strategy (`\label{U}`):
+/-- Canonical equal-split equilibrium investment strategy (eq. (4.9)):
 `π̄_i(s) = (μ - ν) / (N γ σ^2)`, summing to `(μ - ν) / (γ σ^2)`. -/
-def equilibriumPi (N : ℕ) (mkt : MarketParams) (pref : CoalitionParams N)
-    (_ : Fin N) (_ : ℝ≥0) : ℝ :=
+@[expose, nolint defsWithUnderscore] def equilibriumPi (N : ℕ) (mkt : MarketParams)
+    (pref : CoalitionParams N) (_ : Fin N) (_ : ℝ≥0) : ℝ :=
   (mkt.mu - mkt.nu) / ((N : ℝ) * pref.gamma * mkt.sigma ^ 2)
 
-/-- Equilibrium consumption strategy (`\label{C}`) generated by a trajectory `θ : ℝ → Fin N → ℝ`:
+/-- Equilibrium consumption strategy (eq. (4.10)) generated by a trajectory `θ : ℝ → Fin N → ℝ`:
 `c̄_i(s) = (∑_j θ_j(s))^{1 / (α - 1)} * θ_i(s)^{(1 - γ - α) / ((1 - α)(1 - γ))}` for `s ≤ T`,
 masked to `0` for `s > T`. -/
-def equilibriumC {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N) (θ : ℝ → Fin N → ℝ)
-    (i : Fin N) (s : ℝ≥0) : ℝ :=
+@[expose, nolint defsWithUnderscore] def equilibriumC {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (θ : ℝ → Fin N → ℝ) (i : Fin N) (s : ℝ≥0) : ℝ :=
   if s ≤ mkt.T then equilibriumConsPolicy pref (θ (s : ℝ)) i else 0
 
 /-- Function-level unfolding of `equilibriumC`. -/
@@ -173,20 +175,24 @@ theorem equilibriumC_def {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams 
       if s ≤ mkt.T then equilibriumConsPolicy pref (θ (s : ℝ)) i else 0 := rfl
 
 /-- Predicate characterizing any equilibrium strategy `(π̄, c̄)` associated with `θ` via
-`\label{U}` and `\label{C}`: `π̄` is admissible with `∑_i π̄_i(s) = (μ - ν) / (γ σ^2)` on `[0, T]`,
+eq. (4.9) and eq. (4.10): `π̄` is admissible with `∑_i π̄_i(s) = (μ - ν) / (γ σ^2)` on `[0, T]`,
 and `c̄_i(s) = equilibriumConsPolicy pref (θ s) i` on `[0, T]`. -/
-def IsEquilibriumStrategy {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (θ : ℝ → Fin N → ℝ) (πBar cBar : Fin N → ℝ≥0 → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsEquilibriumStrategy {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (θ : ℝ → Fin N → ℝ) (πBar cBar : Fin N → ℝ≥0 → ℝ) : Prop :=
   IsAdmissibleStrategy N mkt.T πBar cBar ∧
     (∀ s ≤ mkt.T, ∑ i : Fin N, πBar i s = (mkt.mu - mkt.nu) / (pref.gamma * mkt.sigma ^ 2)) ∧
     (∀ i : Fin N, ∀ s ≤ mkt.T, cBar i s = equilibriumConsPolicy pref (θ s) i)
 
-/-- Sum of `equilibriumPi` across `N > 0` agents equals `(μ - ν) / (γ σ^2)` (`\label{U}`). -/
+/-- Sum of `equilibriumPi` across `N > 0` agents equals `(μ - ν) / (γ σ^2)` (eq. (4.9)). -/
 theorem sum_equilibriumPi {N : ℕ} (hN : 0 < N) (mkt : MarketParams) (pref : CoalitionParams N)
     (s : ℝ≥0) :
     ∑ i : Fin N, equilibriumPi N mkt pref i s =
       (mkt.mu - mkt.nu) / (pref.gamma * mkt.sigma ^ 2) := by
-  simp only [equilibriumPi, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have hpi : ∀ i : Fin N,
+      equilibriumPi N mkt pref i s =
+        (mkt.mu - mkt.nu) / ((N : ℝ) * pref.gamma * mkt.sigma ^ 2) :=
+    fun _ ↦ rfl
+  simp only [hpi, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   have hNne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
   field_simp
 
@@ -261,7 +267,7 @@ private lemma continuousOn_equilibriumConsPolicy {N : ℕ} (hN : 0 < N) (pref : 
   · exact ((continuous_apply i).continuousOn).rpow_const fun y hy ↦ Or.inl (hy i).ne'
 
 /-- The canonical pair `(equilibriumPi, equilibriumC mkt pref θ)` is admissible in
-`(L₊^∞(0, T))^{2N}` and satisfies `IsEquilibriumStrategy` whenever `θ` solves `\label{M-HJB}`. -/
+`(L₊^∞(0, T))^{2N}` and satisfies `IsEquilibriumStrategy` whenever `θ` solves eq. (4.11). -/
 theorem equilibriumStrategy_isAdmissible {N : ℕ} (hN : 0 < N) (mkt : MarketParams)
     (pref : CoalitionParams N) {θ : ℝ → Fin N → ℝ} (hθ : IsEquilibriumOdeSol mkt pref 0 θ) :
     IsEquilibriumStrategy mkt pref θ (equilibriumPi N mkt pref) (equilibriumC mkt pref θ) := by
@@ -292,16 +298,17 @@ theorem equilibriumStrategy_isAdmissible {N : ℕ} (hN : 0 < N) (mkt : MarketPar
       rw [h_eq]
       exact Measurable.dite hcont_Iic.domRestrict.measurable measurable_const measurableSet_Iic
     obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hcont_Icc
-    refine ⟨hmeas, fun s hs ↦ ?_, max M 0, le_max_right M 0, fun s hs ↦ ?_⟩
+    refine ⟨hmeas, fun s hs ↦ ?_, max M 0, le_max_right M 0,
+      (ae_restrict_mem measurableSet_Icc).mono fun s hs ↦ ?_⟩
     · simp only [equilibriumC, hs, ↓reduceIte]
       rw [equilibriumConsPolicy_def]
       have hsI : (s : ℝ) ∈ Icc (0 : ℝ) (mkt.T : ℝ) := ⟨s.coe_nonneg, NNReal.coe_le_coe.mpr hs⟩
       exact mul_nonneg
         (Real.rpow_nonneg (Finset.sum_nonneg fun j _ ↦ (hθ.2.2.1 _ hsI j).le) _)
         (Real.rpow_nonneg (hθ.2.2.1 _ hsI i).le _)
-    · simp only [equilibriumC, hs, ↓reduceIte]
-      have hsI : (s : ℝ) ∈ Icc (0 : ℝ) (mkt.T : ℝ) := ⟨s.coe_nonneg, NNReal.coe_le_coe.mpr hs⟩
-      exact (le_abs_self _).trans ((hM (s : ℝ) hsI).trans (le_max_left M 0))
+    · have hsT : s.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr hs.2
+      simp only [equilibriumC, hsT, ↓reduceIte, Real.coe_toNNReal s hs.1]
+      exact (le_abs_self _).trans ((hM s hs).trans (le_max_left M 0))
   refine ⟨⟨hpi_adm, hc_adm⟩, fun s _ ↦ sum_equilibriumPi hN mkt pref s, fun i s hs ↦ ?_⟩
   simp [equilibriumC, hs]
 
@@ -358,8 +365,8 @@ theorem valueOdeRhs_eq_equilibriumOdeRhs_at {N : ℕ} (mkt : MarketParams)
   rw [valueOdeRhs_def, valueOdeDrift_def, equilibriumOdeRhs_def, hdrift, hcons]
   ring
 
-/-- **Value-ODE bridge**: every positive solution `θ` of the equilibrium ODE `\label{M-HJB}`
-solves the single-strategy backward value ODE `\label{main1-prop:well-RU}` under any associated
+/-- **Value-ODE bridge**: every positive solution `θ` of the equilibrium ODE eq. (4.11)
+solves the single-strategy backward value ODE eq. (2.6) under any associated
 equilibrium strategy `(π̄, c̄)`. -/
 theorem IsEquilibriumOdeSol.isValueOdeSol {N : ℕ} (mkt : MarketParams)
     (pref : CoalitionParams N) {θ : ℝ → Fin N → ℝ} (hθ : IsEquilibriumOdeSol mkt pref 0 θ)
@@ -465,15 +472,23 @@ private lemma spike_valueOde_integral_on_spike {N : ℕ} (mkt : MarketParams)
       isCompact_Icc.exists_isMinOn ⟨(t : ℝ), ⟨le_rfl, by linarith⟩⟩ hθ_cont_sub
     have hδm0 : 0 < θEps y_min := hθEps.2.2.1 y_min ⟨t.coe_nonneg.trans hy_mem.1, hy_mem.2⟩
     let B_rhs : ℝ := Kd_sp * max Mθ 0 + Kc_sp * max ((max Mθ 0) ^ q) ((θEps y_min) ^ q)
+    have hcoeff_sp_all : ∀ᵐ r : ℝ, r ∈ Icc (0 : ℝ) (mkt.T : ℝ) →
+        |valueOdeDrift mkt pref (spikeStrategy πBar π t ε) (spikeStrategy cBar c t ε) i
+            r.toNNReal| ≤ Kd_sp ∧
+          0 ≤ valueOdeConsCoeff pref (spikeStrategy cBar c t ε) i r.toNNReal ∧
+          valueOdeConsCoeff pref (spikeStrategy cBar c t ε) i r.toNNReal ≤ Kc_sp :=
+      (ae_restrict_iff' measurableSet_Icc).mp hcoeff_sp
     refine IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := B_rhs))
       (((ha_meas.aestronglyMeasurable.mul
         ((hθ_cont_sub.mono hsub_uIoc).aestronglyMeasurable measurableSet_uIoc)).add
         (hb_meas.aestronglyMeasurable.mul
           ((hθ_pow_cont.mono hsub_uIoc).aestronglyMeasurable measurableSet_uIoc))).neg)
-      ((ae_restrict_mem measurableSet_uIoc).mono fun r hr ↦ ?_)
+      ?_
+    filter_upwards [ae_restrict_mem measurableSet_uIoc, ae_restrict_of_ae hcoeff_sp_all] with
+      r hr hcr
     rw [uIoc_of_le (by linarith)] at hr
     have hrI : r ∈ Icc (t : ℝ) (mkt.T : ℝ) := ⟨hr.1.le, hr.2⟩
-    have hrT : r.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr hr.2
+    have hcr' := hcr ⟨t.coe_nonneg.trans hrI.1, hrI.2⟩
     have hθpos : 0 < θEps r := hδm0.trans_le (hy_min hrI)
     have hpow_le : (θEps r) ^ q ≤ max ((max Mθ 0) ^ q) ((θEps y_min) ^ q) := by
       by_cases hq0 : 0 ≤ q
@@ -482,7 +497,6 @@ private lemma spike_valueOde_integral_on_spike {N : ℕ} (mkt : MarketParams)
         exact (Real.rpow_le_rpow hθpos.le hleM hq0).trans (le_max_left _ _)
       · push Not at hq0
         exact (Real.rpow_le_rpow_of_nonpos hδm0 (hy_min hrI) hq0.le).trans (le_max_right _ _)
-    dsimp only
     rw [valueOdeRhs_def, Real.norm_eq_abs, abs_neg]
     calc |valueOdeDrift mkt pref (spikeStrategy πBar π t ε)
             (spikeStrategy cBar c t ε) i r.toNNReal * θEps r +
@@ -494,14 +508,14 @@ private lemma spike_valueOde_integral_on_spike {N : ℕ} (mkt : MarketParams)
       _ = |valueOdeDrift mkt pref (spikeStrategy πBar π t ε)
               (spikeStrategy cBar c t ε) i r.toNNReal| * |θEps r| +
           valueOdeConsCoeff pref (spikeStrategy cBar c t ε) i r.toNNReal * (θEps r) ^ q := by
-          rw [abs_mul, abs_mul, abs_of_nonneg (hcoeff_sp r.toNNReal hrT).2.1,
+          rw [abs_mul, abs_mul, abs_of_nonneg hcr'.2.1,
             abs_of_nonneg (Real.rpow_nonneg hθpos.le _)]
       _ ≤ B_rhs := by
           dsimp only [B_rhs]
           gcongr
-          · exact (hcoeff_sp r.toNNReal hrT).1
+          · exact hcr'.1
           · exact (hMθ r hrI).trans (le_max_left Mθ 0)
-          · exact (hcoeff_sp r.toNNReal hrT).2.2
+          · exact hcr'.2.2
   have heq_tε : θEps ((t : ℝ) + ε) = θBar ((t : ℝ) + ε) :=
     spike_valueOde_eq_on_right mkt pref hBar hε htεT i hθBar hθEps ⟨le_rfl, htεT⟩
   intro s hs
@@ -571,16 +585,19 @@ private lemma spike_valueOde_apriori_bounds {N : ℕ} (mkt : MarketParams) (pref
   have hint_eq := spike_valueOde_integral_on_spike mkt pref hBar hπc hε htεT i hθBar hθEps
   let a : ℝ → ℝ := fun r ↦ valueOdeDrift mkt pref π c i r.toNNReal
   let b : ℝ → ℝ := fun r ↦ valueOdeConsCoeff pref c i r.toNNReal
+  have hcoeff_all : ∀ᵐ r : ℝ, r ∈ Icc (0 : ℝ) (mkt.T : ℝ) →
+      |a r| ≤ Kd ∧ 0 ≤ b r ∧ b r ≤ Kc :=
+    (ae_restrict_iff' measurableSet_Icc).mp hcoeff
   have ha_meas : Measurable a :=
     (measurable_valueOdeDrift mkt pref hπc i).comp continuous_real_toNNReal.measurable
   have hb_meas : Measurable b :=
     (measurable_valueOdeConsCoeff mkt pref hπc i).comp continuous_real_toNNReal.measurable
-  have ha_int : IntervalIntegrable a volume (t : ℝ) b_end :=
-    IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := Kd))
-      ha_meas.aestronglyMeasurable
-      ((ae_restrict_mem measurableSet_uIoc).mono fun r hr ↦ by
-        rw [uIoc_of_le htb] at hr
-        exact (hcoeff r.toNNReal (Real.toNNReal_le_iff_le_coe.mpr (hr.2.trans hbT))).1)
+  have ha_int : IntervalIntegrable a volume (t : ℝ) b_end := by
+    refine IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := Kd))
+      ha_meas.aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_uIoc, ae_restrict_of_ae hcoeff_all] with r hr hcr
+    rw [uIoc_of_le htb] at hr
+    exact (hcr ⟨t.coe_nonneg.trans hr.1.le, hr.2.trans hbT⟩).1
   have hsub_tT : Icc (t : ℝ) b_end ⊆ Icc (0 : ℝ) (mkt.T : ℝ) :=
     Icc_subset_Icc t.coe_nonneg hbT
   have hθEps_cont : ContinuousOn θEps (Icc (t : ℝ) b_end) := hθEps.1.mono hsub_tT
@@ -650,10 +667,12 @@ private lemma spike_valueOde_apriori_bounds {N : ℕ} (mkt : MarketParams) (pref
           ((hθEps_cont.mono hsub_uIoc).aestronglyMeasurable measurableSet_uIoc)).add
           (hb_meas.aestronglyMeasurable.mul
             ((hθEps_pow_cont.mono hsub_uIoc).aestronglyMeasurable measurableSet_uIoc)))
-        ((ae_restrict_mem measurableSet_uIoc).mono fun r hr ↦ ?_)
+        ?_
+      filter_upwards [ae_restrict_mem measurableSet_uIoc, ae_restrict_of_ae hcoeff_all]
+        with r hr hcr
       rw [uIoc_of_le htb] at hr
       have hrI : r ∈ Icc (t : ℝ) b_end := ⟨hr.1.le, hr.2⟩
-      have hrT : r.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr (hr.2.trans hbT)
+      have hcr' := hcr (hsub_tT hrI)
       have hθpos : 0 < θEps r := hδm_pos.trans_le (hy_min hrI)
       have hpow_le : (θEps r) ^ q ≤ max ((max Mθ 0) ^ q) ((θEps y_m) ^ q) := by
         by_cases hq0 : 0 ≤ q
@@ -667,13 +686,13 @@ private lemma spike_valueOde_apriori_bounds {N : ℕ} (mkt : MarketParams) (pref
       calc |a r * θEps r + b r * (θEps r) ^ q|
           ≤ |a r * θEps r| + |b r * (θEps r) ^ q| := abs_add_le _ _
         _ = |a r| * |θEps r| + b r * (θEps r) ^ q := by
-            rw [abs_mul, abs_mul, abs_of_nonneg (hcoeff r.toNNReal hrT).2.1,
+            rw [abs_mul, abs_mul, abs_of_nonneg hcr'.2.1,
               abs_of_nonneg (Real.rpow_nonneg hθpos.le _)]
         _ ≤ _ := by
             gcongr
-            · exact (hcoeff r.toNNReal hrT).1
+            · exact hcr'.1
             · exact (hMθ r hrI).trans (le_max_left Mθ 0)
-            · exact (hcoeff r.toNNReal hrT).2.2
+            · exact hcr'.2.2
     let φ_w : ℝ → ℝ :=
       fun r ↦ (θBar b_end + ∫ u in (t : ℝ)..b_end, g_int u) - ∫ u in (t : ℝ)..r, g_int u
     have hφ_w_eq : ∀ r ∈ Icc (t : ℝ) b_end, φ_w r = θEps r := by
@@ -729,7 +748,7 @@ private lemma spike_valueOde_apriori_bounds {N : ℕ} (mkt : MarketParams) (pref
       have huI : u ∈ Icc (t : ℝ) b_end := ⟨hr.1.trans hu.1, hu.2⟩
       have huT : u.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr (hu.2.trans hbT)
       exact mul_nonneg (Real.exp_pos _).le
-        (mul_nonneg (hcoeff u.toNNReal huT).2.1
+        (mul_nonneg (valueOdeConsCoeff_nonneg mkt pref hπc i huT)
           (Real.rpow_nonneg (hθEps.2.2.1 u (hsub_tT huI)).le _))
     have hUb : U b_end = 0 := by
       dsimp only [U, θ_low, b_end]
@@ -747,9 +766,10 @@ private lemma spike_valueOde_apriori_bounds {N : ℕ} (mkt : MarketParams) (pref
         refine intervalIntegral.integral_mono_ae_restrict hr.2 intervalIntegrable_const
           (ha_int.mono_set
             (by rw [Set.uIcc_of_le hr.2, Set.uIcc_of_le htb]; exact Icc_subset_Icc_left hr.1))
-          ((ae_restrict_mem measurableSet_Icc).mono fun u hu ↦ ?_)
-        have huT : u.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr (hu.2.trans hbT)
-        exact neg_le_of_abs_le (hcoeff u.toNNReal huT).1
+          ?_
+        filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae hcoeff_all] with
+          u hu hcu
+        exact neg_le_of_abs_le (hcu ⟨t.coe_nonneg.trans (hr.1.trans hu.1), hu.2.trans hbT⟩).1
       rw [intervalIntegral.integral_const, smul_eq_mul] at h1
       have hlen : b_end - r ≤ (mkt.T : ℝ) := by linarith [t.coe_nonneg.trans hr.1]
       nlinarith
@@ -779,10 +799,12 @@ private lemma spike_valueOde_apriori_bounds {N : ℕ} (mkt : MarketParams) (pref
             (hb_meas.aestronglyMeasurable.mul
               (((hθEps_pow_cont.mono hsub_sb).mono hsub_uIoc).aestronglyMeasurable
                 measurableSet_uIoc)))
-          ((ae_restrict_mem measurableSet_uIoc).mono fun u hu ↦ ?_)
+          ?_
+        filter_upwards [ae_restrict_mem measurableSet_uIoc, ae_restrict_of_ae hcoeff_all] with
+          u hu hcu
         rw [uIoc_of_le hs.2] at hu
         have huI : u ∈ Icc (t : ℝ) b_end := hsub_sb ⟨hu.1.le, hu.2⟩
-        have huT : u.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr (hu.2.trans hbT)
+        have hcu' := hcu (hsub_tT huI)
         have hθpos : 0 < θEps u := hδ₁_pos.trans_le (hlower u huI)
         have hpow_le : (θEps u) ^ q ≤ max ((max Mθ 0) ^ q) (δ₁ ^ q) := by
           by_cases hq0 : 0 ≤ q
@@ -793,18 +815,17 @@ private lemma spike_valueOde_apriori_bounds {N : ℕ} (mkt : MarketParams) (pref
           · push Not at hq0
             exact
               (Real.rpow_le_rpow_of_nonpos hδ₁_pos (hlower u huI) hq0.le).trans (le_max_right _ _)
-        dsimp only
         rw [Real.norm_eq_abs]
         calc |a u * θEps u + b u * (θEps u) ^ q|
             ≤ |a u * θEps u| + |b u * (θEps u) ^ q| := abs_add_le _ _
           _ = |a u| * |θEps u| + b u * (θEps u) ^ q := by
-              rw [abs_mul, abs_mul, abs_of_nonneg (hcoeff u.toNNReal huT).2.1,
+              rw [abs_mul, abs_mul, abs_of_nonneg hcu'.2.1,
                 abs_of_nonneg (Real.rpow_nonneg hθpos.le _)]
           _ ≤ _ := by
               gcongr
-              · exact (hcoeff u.toNNReal huT).1
+              · exact hcu'.1
               · exact (hMθ u huI).trans (le_max_left Mθ 0)
-              · exact (hcoeff u.toNNReal huT).2.2
+              · exact hcu'.2.2
       have hrhs_int : IntervalIntegrable (fun u ↦ (Kd + Kc) * θEps u) volume s b_end :=
         (continuousOn_const.mul (hθEps_cont.mono hsub_sb)).intervalIntegrable_of_Icc hs.2
       have hθs : θEps s = θBar b_end + ∫ u in s..b_end, (a u * θEps u + b u * (θEps u) ^ q) := by
@@ -817,9 +838,11 @@ private lemma spike_valueOde_apriori_bounds {N : ℕ} (mkt : MarketParams) (pref
           ∫ u in s..b_end, (Kc * M_q + (Kd + Kc) * θEps u) := by
         refine intervalIntegral.integral_mono_ae_restrict hs.2 h_ivl
           (intervalIntegrable_const.add hrhs_int)
-          ((ae_restrict_mem measurableSet_Icc).mono fun u hu ↦ ?_)
+          ?_
+        filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae hcoeff_all] with
+          u hu hcu
         have huI : u ∈ Icc (t : ℝ) b_end := hsub_sb hu
-        have huT : u.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr (hu.2.trans hbT)
+        have hcu' := hcu (hsub_tT huI)
         have hθpos : 0 < θEps u := hδ₁_pos.trans_le (hlower u huI)
         have hpow : (θEps u) ^ q ≤ M_q + θEps u := by
           rcases le_total (θEps u) 1 with hle1 | hge1
@@ -838,9 +861,9 @@ private lemma spike_valueOde_apriori_bounds {N : ℕ} (mkt : MarketParams) (pref
         have ha_le : a u * θEps u ≤ Kd * θEps u := by
           calc a u * θEps u ≤ |a u * θEps u| := le_abs_self _
             _ = |a u| * θEps u := by rw [abs_mul, abs_of_pos hθpos]
-            _ ≤ Kd * θEps u := mul_le_mul_of_nonneg_right (hcoeff u.toNNReal huT).1 hθpos.le
+            _ ≤ Kd * θEps u := mul_le_mul_of_nonneg_right hcu'.1 hθpos.le
         have hb_le : b u * (θEps u) ^ q ≤ Kc * (M_q + θEps u) :=
-          mul_le_mul (hcoeff u.toNNReal huT).2.2 hpow (Real.rpow_nonneg hθpos.le _) hKc0
+          mul_le_mul hcu'.2.2 hpow (Real.rpow_nonneg hθpos.le _) hKc0
         nlinarith
       have hconst_le : (∫ _ in s..b_end, Kc * M_q) ≤ Kc * M_q * (mkt.T : ℝ) := by
         rw [intervalIntegral.integral_const, smul_eq_mul]
@@ -876,6 +899,11 @@ private lemma spike_valueOde_increment_bound {N : ℕ} (mkt : MarketParams) (pre
   obtain ⟨δ₁, κ₁, hδ₁_pos, hδ₁κ₁, hbnd_eps⟩ :=
     spike_valueOde_apriori_bounds mkt pref hBar hπc i
   obtain ⟨Kd, Kc, hKd0, hKc0, hbnd_coeff⟩ := exists_bound_valueOdeCoeffs mkt pref hπc i
+  have hcoeff_all : ∀ᵐ u : ℝ, u ∈ Icc (0 : ℝ) (mkt.T : ℝ) →
+      |valueOdeDrift mkt pref π c i u.toNNReal| ≤ Kd ∧
+      0 ≤ valueOdeConsCoeff pref c i u.toNNReal ∧
+      valueOdeConsCoeff pref c i u.toNNReal ≤ Kc :=
+    (ae_restrict_iff' measurableSet_Icc).mp hbnd_coeff
   let q : ℝ := valueOdeExponent pref
   let M_eps : ℝ := Kd * κ₁ + Kc * max (δ₁ ^ q) (κ₁ ^ q)
   have hMeps0 : 0 ≤ M_eps :=
@@ -907,10 +935,11 @@ private lemma spike_valueOde_increment_bound {N : ℕ} (mkt : MarketParams) (pre
         ((hθ_cont_sub.mono hsub_uIoc).aestronglyMeasurable measurableSet_uIoc)).add
         (hb_meas.aestronglyMeasurable.mul
           ((hθ_pow_cont.mono hsub_uIoc).aestronglyMeasurable measurableSet_uIoc))).neg.norm)
-      ((ae_restrict_mem measurableSet_uIoc).mono fun u hu ↦ ?_)
+      ?_
+    filter_upwards [ae_restrict_mem measurableSet_uIoc, ae_restrict_of_ae hcoeff_all] with u hu hcu
     rw [uIoc_of_le hr.2] at hu
     have huI : u ∈ Icc (t : ℝ) b_end := ⟨hr.1.trans hu.1.le, hu.2⟩
-    have huT : u.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr (hu.2.trans hbT)
+    have hcu' := hcu (hsub_rT ⟨hu.1.le, hu.2⟩)
     have hθbnd := hbnd_e u huI
     have hθpos : 0 < θEps u := hδ₁_pos.trans_le hθbnd.1
     have hpow_le : (θEps u) ^ q ≤ max (δ₁ ^ q) (κ₁ ^ q) := by
@@ -918,7 +947,6 @@ private lemma spike_valueOde_increment_bound {N : ℕ} (mkt : MarketParams) (pre
       · exact (Real.rpow_le_rpow hθpos.le hθbnd.2 hq0).trans (le_max_right _ _)
       · push Not at hq0
         exact (Real.rpow_le_rpow_of_nonpos hδ₁_pos hθbnd.1 hq0.le).trans (le_max_left _ _)
-    dsimp only
     rw [valueOdeRhs_def, Real.norm_eq_abs, abs_abs, abs_neg]
     calc |valueOdeDrift mkt pref π c i u.toNNReal * θEps u +
           valueOdeConsCoeff pref c i u.toNNReal * (θEps u) ^ q|
@@ -927,21 +955,21 @@ private lemma spike_valueOde_increment_bound {N : ℕ} (mkt : MarketParams) (pre
           calc _ ≤ |valueOdeDrift mkt pref π c i u.toNNReal * θEps u| +
                 |valueOdeConsCoeff pref c i u.toNNReal * (θEps u) ^ q| := abs_add_le _ _
             _ = _ := by
-                rw [abs_mul, abs_mul, abs_of_nonneg (hbnd_coeff u.toNNReal huT).2.1,
+                rw [abs_mul, abs_mul, abs_of_nonneg hcu'.2.1,
                   abs_of_nonneg (Real.rpow_nonneg hθpos.le _)]
       _ ≤ M_eps := by
           dsimp only [M_eps]
           rw [abs_of_pos hθpos]
           exact add_le_add
-            (mul_le_mul (hbnd_coeff u.toNNReal huT).1 hθbnd.2 hθpos.le hKd0)
-            (mul_le_mul (hbnd_coeff u.toNNReal huT).2.2 hpow_le
+            (mul_le_mul hcu'.1 hθbnd.2 hθpos.le hKd0)
+            (mul_le_mul hcu'.2.2 hpow_le
               (Real.rpow_nonneg hθpos.le _) hKc0)
   have hmono : (∫ u in r..b_end, |valueOdeRhs mkt pref π c i u (θEps u)|) ≤
       ∫ _ in r..b_end, M_eps := by
-    refine intervalIntegral.integral_mono_ae_restrict hr.2 hint_abs intervalIntegrable_const
-      ((ae_restrict_mem measurableSet_Icc).mono fun u hu ↦ ?_)
+    refine intervalIntegral.integral_mono_ae_restrict hr.2 hint_abs intervalIntegrable_const ?_
+    filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae hcoeff_all] with u hu hcu
     have huI : u ∈ Icc (t : ℝ) b_end := ⟨hr.1.trans hu.1, hu.2⟩
-    have huT : u.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr (hu.2.trans hbT)
+    have hcu' := hcu (hsub_rT hu)
     have hθbnd := hbnd_e u huI
     have hθpos : 0 < θEps u := hδ₁_pos.trans_le hθbnd.1
     have hpow_le : (θEps u) ^ q ≤ max (δ₁ ^ q) (κ₁ ^ q) := by
@@ -949,7 +977,6 @@ private lemma spike_valueOde_increment_bound {N : ℕ} (mkt : MarketParams) (pre
       · exact (Real.rpow_le_rpow hθpos.le hθbnd.2 hq0).trans (le_max_right _ _)
       · push Not at hq0
         exact (Real.rpow_le_rpow_of_nonpos hδ₁_pos hθbnd.1 hq0.le).trans (le_max_left _ _)
-    dsimp only
     rw [valueOdeRhs_def, abs_neg]
     calc |valueOdeDrift mkt pref π c i u.toNNReal * θEps u +
           valueOdeConsCoeff pref c i u.toNNReal * (θEps u) ^ q|
@@ -959,13 +986,13 @@ private lemma spike_valueOde_increment_bound {N : ℕ} (mkt : MarketParams) (pre
                 |valueOdeConsCoeff pref c i u.toNNReal * (θEps u) ^ q| := abs_add_le _ _
             _ = _ := by
                 rw [abs_mul, abs_mul, abs_of_pos hθpos,
-                  abs_of_nonneg (hbnd_coeff u.toNNReal huT).2.1,
+                  abs_of_nonneg hcu'.2.1,
                   abs_of_nonneg (Real.rpow_nonneg hθpos.le _)]
       _ ≤ M_eps := by
           dsimp only [M_eps]
           exact add_le_add
-            (mul_le_mul (hbnd_coeff u.toNNReal huT).1 hθbnd.2 hθpos.le hKd0)
-            (mul_le_mul (hbnd_coeff u.toNNReal huT).2.2 hpow_le
+            (mul_le_mul hcu'.1 hθbnd.2 hθpos.le hKd0)
+            (mul_le_mul hcu'.2.2 hpow_le
               (Real.rpow_nonneg hθpos.le _) hKc0)
   rw [intervalIntegral.integral_const, smul_eq_mul] at hmono
   linarith
@@ -1037,6 +1064,11 @@ theorem spike_valueOde_quadratic_expansion {N : ℕ} (mkt : MarketParams)
   obtain ⟨M_eps, hMeps0, hinc_eps⟩ := spike_valueOde_increment_bound mkt pref hBar hπc i
   obtain ⟨M_bar, hMbar0, hinc_bar⟩ := spike_valueOde_increment_bound mkt pref hBar hBar i
   obtain ⟨Kd, Kc, hKd0, hKc0, hbnd_coeff⟩ := exists_bound_valueOdeCoeffs mkt pref hπc i
+  have hcoeff_all : ∀ᵐ u : ℝ, u ∈ Icc (0 : ℝ) (mkt.T : ℝ) →
+      |valueOdeDrift mkt pref π c i u.toNNReal| ≤ Kd ∧
+      0 ≤ valueOdeConsCoeff pref c i u.toNNReal ∧
+      valueOdeConsCoeff pref c i u.toNNReal ≤ Kc :=
+    (ae_restrict_iff' measurableSet_Icc).mp hbnd_coeff
   let q : ℝ := valueOdeExponent pref
   have hq_lt : q < 1 := valueOdeExponent_lt_one pref
   let δ_min : ℝ := min δ₀ δ₁
@@ -1095,17 +1127,17 @@ theorem spike_valueOde_quadratic_expansion {N : ℕ} (mkt : MarketParams)
         ((hθEps_cont_sub.mono hsub_uIoc).aestronglyMeasurable measurableSet_uIoc)).add
         (hb_meas.aestronglyMeasurable.mul
           ((hθ_pow_cont.mono hsub_uIoc).aestronglyMeasurable measurableSet_uIoc))).neg)
-      ((ae_restrict_mem measurableSet_uIoc).mono fun r hr ↦ ?_)
+      ?_
+    filter_upwards [ae_restrict_mem measurableSet_uIoc, ae_restrict_of_ae hcoeff_all] with r hr hcr
     rw [uIoc_of_le htb] at hr
     have hrI : r ∈ Icc (t : ℝ) b_end := ⟨hr.1.le, hr.2⟩
-    have hrT : r.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr (hr.2.trans hbT)
+    have hcr' := hcr (hsub_tT hrI)
     have hθpos : 0 < θEps r := hδ₁_pos.trans_le (hbnd_e r hrI).1
     have hpow_le : (θEps r) ^ q ≤ max (δ₁ ^ q) (κ₁ ^ q) := by
       by_cases hq0 : 0 ≤ q
       · exact (Real.rpow_le_rpow hθpos.le (hbnd_e r hrI).2 hq0).trans (le_max_right _ _)
       · push Not at hq0
         exact (Real.rpow_le_rpow_of_nonpos hδ₁_pos (hbnd_e r hrI).1 hq0.le).trans (le_max_left _ _)
-    dsimp only
     rw [valueOdeRhs_def, Real.norm_eq_abs, abs_neg]
     calc |valueOdeDrift mkt pref π c i r.toNNReal * θEps r +
           valueOdeConsCoeff pref c i r.toNNReal * (θEps r) ^ q|
@@ -1115,13 +1147,13 @@ theorem spike_valueOde_quadratic_expansion {N : ℕ} (mkt : MarketParams)
                 |valueOdeConsCoeff pref c i r.toNNReal * (θEps r) ^ q| := abs_add_le _ _
             _ = _ := by
                 rw [abs_mul, abs_mul, abs_of_pos hθpos,
-                  abs_of_nonneg (hbnd_coeff r.toNNReal hrT).2.1,
+                  abs_of_nonneg hcr'.2.1,
                   abs_of_nonneg (Real.rpow_nonneg hθpos.le _)]
       _ ≤ _ := by
           gcongr
-          · exact (hbnd_coeff r.toNNReal hrT).1
+          · exact hcr'.1
           · exact (hbnd_e r hrI).2
-          · exact (hbnd_coeff r.toNNReal hrT).2.2
+          · exact hcr'.2.2
   have hint_bar_ivl : IntervalIntegrable (fun r ↦ valueOdeRhs mkt pref π c i r (θBar r))
       volume (t : ℝ) b_end := by
     have hθ_pow_cont : ContinuousOn (fun r ↦ (θBar r) ^ q) (Icc (t : ℝ) b_end) :=
@@ -1132,17 +1164,17 @@ theorem spike_valueOde_quadratic_expansion {N : ℕ} (mkt : MarketParams)
         ((hθ_cont_sub.mono hsub_uIoc).aestronglyMeasurable measurableSet_uIoc)).add
         (hb_meas.aestronglyMeasurable.mul
           ((hθ_pow_cont.mono hsub_uIoc).aestronglyMeasurable measurableSet_uIoc))).neg)
-      ((ae_restrict_mem measurableSet_uIoc).mono fun r hr ↦ ?_)
+      ?_
+    filter_upwards [ae_restrict_mem measurableSet_uIoc, ae_restrict_of_ae hcoeff_all] with r hr hcr
     rw [uIoc_of_le htb] at hr
     have hrI : r ∈ Icc (t : ℝ) b_end := ⟨hr.1.le, hr.2⟩
-    have hrT : r.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr (hr.2.trans hbT)
+    have hcr' := hcr (hsub_tT hrI)
     have hθpos : 0 < θBar r := hδ₀_pos.trans_le (hbnd_b r hrI).1
     have hpow_le : (θBar r) ^ q ≤ max (δ₀ ^ q) (κ₀ ^ q) := by
       by_cases hq0 : 0 ≤ q
       · exact (Real.rpow_le_rpow hθpos.le (hbnd_b r hrI).2 hq0).trans (le_max_right _ _)
       · push Not at hq0
         exact (Real.rpow_le_rpow_of_nonpos hδ₀_pos (hbnd_b r hrI).1 hq0.le).trans (le_max_left _ _)
-    dsimp only
     rw [valueOdeRhs_def, Real.norm_eq_abs, abs_neg]
     calc |valueOdeDrift mkt pref π c i r.toNNReal * θBar r +
           valueOdeConsCoeff pref c i r.toNNReal * (θBar r) ^ q|
@@ -1152,13 +1184,13 @@ theorem spike_valueOde_quadratic_expansion {N : ℕ} (mkt : MarketParams)
                 |valueOdeConsCoeff pref c i r.toNNReal * (θBar r) ^ q| := abs_add_le _ _
             _ = _ := by
                 rw [abs_mul, abs_mul, abs_of_pos hθpos,
-                  abs_of_nonneg (hbnd_coeff r.toNNReal hrT).2.1,
+                  abs_of_nonneg hcr'.2.1,
                   abs_of_nonneg (Real.rpow_nonneg hθpos.le _)]
       _ ≤ _ := by
           gcongr
-          · exact (hbnd_coeff r.toNNReal hrT).1
+          · exact hcr'.1
           · exact (hbnd_b r hrI).2
-          · exact (hbnd_coeff r.toNNReal hrT).2.2
+          · exact hcr'.2.2
   have hint_eq_ode : IntervalIntegrable (fun r ↦ equilibriumOdeRhs mkt pref (θ r) i)
       volume (t : ℝ) b_end :=
     (((continuous_apply i).comp_continuousOn
@@ -1180,9 +1212,9 @@ theorem spike_valueOde_quadratic_expansion {N : ℕ} (mkt : MarketParams)
       |valueOdeRhs mkt pref π c i r (θBar r) - valueOdeRhs mkt pref π c i r (θEps r)|) ≤
       ∫ _ in (t : ℝ)..b_end, (C * ε) := by
     refine intervalIntegral.integral_mono_ae_restrict htb
-      (hint_bar_ivl.sub hint_eps_ivl).abs intervalIntegrable_const
-      ((ae_restrict_mem measurableSet_Icc).mono fun r hr ↦ ?_)
-    have hrT : r.toNNReal ≤ mkt.T := Real.toNNReal_le_iff_le_coe.mpr (hr.2.trans hbT)
+      (hint_bar_ivl.sub hint_eps_ivl).abs intervalIntegrable_const ?_
+    filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae hcoeff_all] with r hr hcr
+    have hcr' := hcr (hsub_tT hr)
     have hdiff_r : |θEps r - θBar r| ≤ (M_eps + M_bar) * ε := by
       have ha := hinc_eps t ht hε htεT hθBar hθEps r hr
       have hb := hinc_bar t ht hε htεT hθBar hθBar_sp r hr
@@ -1197,7 +1229,6 @@ theorem spike_valueOde_quadratic_expansion {N : ℕ} (mkt : MarketParams)
       rpow_lipschitzOnWith_Ici hδmin_pos hq_lt
         ((min_le_right _ _).trans (hbnd_e r hr).1)
         ((min_le_left _ _).trans (hbnd_b r hr).1)
-    dsimp only
     rw [valueOdeRhs_def, valueOdeRhs_def, neg_sub_neg]
     have hsplit : (valueOdeDrift mkt pref π c i r.toNNReal * θEps r +
           valueOdeConsCoeff pref c i r.toNNReal * (θEps r) ^ valueOdeExponent pref) -
@@ -1215,11 +1246,11 @@ theorem spike_valueOde_quadratic_expansion {N : ℕ} (mkt : MarketParams)
                 |valueOdeConsCoeff pref c i r.toNNReal * ((θEps r) ^ q - (θBar r) ^ q)| :=
                 abs_add_le _ _
             _ = _ := by
-                rw [abs_mul, abs_mul, abs_of_nonneg (hbnd_coeff r.toNNReal hrT).2.1]
+                rw [abs_mul, abs_mul, abs_of_nonneg hcr'.2.1]
       _ ≤ Kd * |θEps r - θBar r| + Kc * (|q| * δ_min ^ (q - 1) * |θEps r - θBar r|) := by
           exact add_le_add
-            (mul_le_mul_of_nonneg_right (hbnd_coeff r.toNNReal hrT).1 (abs_nonneg _))
-            (mul_le_mul (hbnd_coeff r.toNNReal hrT).2.2 hpow_lip (abs_nonneg _) hKc0)
+            (mul_le_mul_of_nonneg_right hcr'.1 (abs_nonneg _))
+            (mul_le_mul hcr'.2.2 hpow_lip (abs_nonneg _) hKc0)
       _ = L_rhs * |θEps r - θBar r| := by dsimp [L_rhs]; ring
       _ ≤ L_rhs * ((M_eps + M_bar) * ε) := mul_le_mul_of_nonneg_left hdiff_r hLrhs0
       _ = C * ε := by dsimp [C]; ring
@@ -1229,13 +1260,13 @@ theorem spike_valueOde_quadratic_expansion {N : ℕ} (mkt : MarketParams)
   nlinarith
 
 /-! ### 4. Equilibrium Pareto Investment-Consumption Strategy
-(`Definition 4.1`, `\label{def:eps}`) -/
+(`Definition 4.1`) -/
 
-/-- State-wise EPICS inequality (`\label{def-equilibrium1}`) at `(t, x)` with `t < T` and `x > 0`:
+/-- State-wise EPICS inequality (eq. (4.1)) at `(t, x)` with `t < T` and `x > 0`:
 for every admissible deviation `(π, c)`,
 `limsup_{ε → 0⁺} (J^λ(t, x; π̄^ε, c̄^ε) - J^λ(t, x; π̄, c̄)) / ε ≤ 0`. -/
-def IsEPICSAt {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (πBar cBar : Fin N → ℝ≥0 → ℝ) (t : ℝ≥0) (x : ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsEPICSAt {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (πBar cBar : Fin N → ℝ≥0 → ℝ) (t : ℝ≥0) (x : ℝ) : Prop :=
   ∀ π c : Fin N → ℝ≥0 → ℝ, IsAdmissibleStrategy N mkt.T π c →
     Filter.limsup
       (fun ε : ℝ ↦
@@ -1244,11 +1275,11 @@ def IsEPICSAt {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
           coalitionUtilityAt mkt pref t x πBar cBar) / ε)
       (𝓝[>] 0) ≤ 0
 
-/-- **Equilibrium Pareto Investment-Consumption Strategy (EPICS)** (`Definition 4.1`,
-`\label{def:eps}`): `(π̄, c̄)` is admissible in `(L₊^∞(0, T))^{2N}` and satisfies the local
-incentive-compatibility condition `\label{def-equilibrium1}` along the equilibrium wealth
-trajectory `X̄(t, ω) = wealthProcess hW mkt πBar cBar 0 x₀ t ω` for all `t ∈ [0, T)` and `ω`. -/
-def IsEPICS {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
+/-- **Equilibrium Pareto Investment-Consumption Strategy (EPICS)** (`Definition 4.1`): `(π̄, c̄)` is
+admissible in `(L₊^∞(0, T))^{2N}` and satisfies the local incentive-compatibility condition
+eq. (4.1) along the equilibrium wealth trajectory
+`X̄(t, ω) = wealthProcess hW mkt πBar cBar 0 x₀ t ω` for all `t ∈ [0, T)` and `ω`. -/
+@[expose, nolint defsWithUnderscore] def IsEPICS {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hW : IsFilteredPreBrownianReal ℱ W P) (mkt : MarketParams) (pref : CoalitionParams N)
     (x₀ : ℝ) (πBar cBar : Fin N → ℝ≥0 → ℝ) : Prop :=

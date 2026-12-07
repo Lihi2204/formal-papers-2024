@@ -15,25 +15,28 @@ public import Papers.arxiv_2407_20200.GramStructure
 import Mathlib.Topology.Algebra.Monoid
 
 /-!
-# Worked Example and Sharpness Counterexample for `arXiv:2407.20200`
+# Worked Examples and Sharpness Counterexamples for `arXiv:2407.20200`
 
-This module formalizes Section 4.1 (, `output.tex:330-346`) and the
-sharpness counterexample for `d = 4, k = 2` (`output.tex:238-246`) of Mitchell Tong Harris,
-*The structure of Gram matrices of sum of squares polynomials with restricted harmonic support*
-(`arXiv:2407.20200`):
+This module formalizes Example 1 (`output.tex:202-208`), Example 2 (`output.tex:327-349`),
+and the sharpness counterexamples for Theorem 1 (`d₁ = 2, d₂ = 2`) and Corollary 1 (`d = 4, k = 2`)
+(`output.tex:238-247`) of Mitchell Tong Harris, *The structure of Gram matrices of sum of squares
+polynomials with restricted harmonic support* (`arXiv:2407.20200`):
 
-1. **Worked Example 1**: explicit `5 × 5` entries of
+1. **Worked Example 1 (`example_symTensorProd_gram`)**: explicit `4 × 4` product `A \tot B`
+   of Gram matrices for `p = x⁴ + 4 x² y² + 3 y⁴` and `q = x²`.
+2. **Worked Example 2**: explicit `5 × 5` entries of
    `A \tot B` (`example_thmcomputation_gram`), `𝒯_4(A \tot B)`
    (`example_thmcomputation_transvectant_one`), and `𝒯_4^2(A \tot B) = 0`
    (`example_thmcomputation_transvectant_two`).
-2. **Sharpness Counterexample (`erratum_counterexample_k_two`)**: constructs
-   `p(x₀, x₁) = (x₀² + x₁²)² (x₀ - x₁)⁴ ∈ H_{2, 0} ‖x‖⁸ ⊕ H_{2, 2} ‖x‖⁶ ⊕ H_{2, 4} ‖x‖⁴`,
-   proves `IsSumSq p`, and proves that **every** positive semidefinite Gram matrix `Q` of `p`
-   satisfies `𝒯_4^2(Q) ≠ 0` (requiring `k + 1 = 3` irreducible `SL(2)` components rather than
-   `⌈k/2⌉ + 1 = 2`).
+3. **Sharpness Counterexamples (`erratum_counterexample_k_two`, `erratum_counterexample_thm1`)**:
+   for `p(x₀, x₁) = (x₀² + x₁²)² (x₀ - x₁)⁴`, proves `p ∈ H_{2, 0} ‖x‖⁸ ⊕ H_{2, 2} ‖x‖⁶ ⊕
+   H_{2, 4} ‖x‖⁴`, `IsSumEvenPowers 2 2 ((X 0 ^ 2 + X 1 ^ 2) ^ 2)`, `IsSumSq p`, and that
+   **every** positive semidefinite Gram matrix `Q` of `p` satisfies `𝒯_4^2(Q) ≠ 0` (requiring
+   `d₂ + 1 = k + 1 = 3` irreducible `SL(2)` components rather than `⌈d₂/2⌉ + 1 = ⌈k/2⌉ + 1 = 2`).
 
 ## Main declarations
 
+- `Papers.arxiv_2407_20200.example_symTensorProd_gram`
 - `Papers.arxiv_2407_20200.exampleAMatrix`, `Papers.arxiv_2407_20200.exampleBMatrix`,
   `Papers.arxiv_2407_20200.exampleExpectedGram`,
   `Papers.arxiv_2407_20200.exampleExpectedTransvectant`
@@ -41,18 +44,24 @@ sharpness counterexample for `d = 4, k = 2` (`output.tex:238-246`) of Mitchell T
 - `Papers.arxiv_2407_20200.example_thmcomputation_transvectant_one`
 - `Papers.arxiv_2407_20200.example_thmcomputation_transvectant_two`
 - `Papers.arxiv_2407_20200.erratum_counterexample_k_two`
+- `Papers.arxiv_2407_20200.erratum_counterexample_thm1`
 
 ## Source correspondence
 
-Corresponds to `output.tex`, Section 4
-(, lines 330–346) and Theorem 1 / Corollary 1 (lines 238–247).
+Corresponds to `output.tex`:
+- Section 3.2 (Example 1, lines 202–208): `example_symTensorProd_gram`.
+- Section 4 (Example 2, lines 327–349) and Theorem 1 / Corollary 1 (lines 238–247):
+  `example_thmcomputation_gram`, `example_thmcomputation_transvectant_one`,
+  `example_thmcomputation_transvectant_two`, `erratum_counterexample_k_two`,
+  `erratum_counterexample_thm1`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` and `erratum_counterexample_k_two`.
+See `README.md#formalization-notes`, `erratum_counterexample_k_two`, and
+`erratum_counterexample_thm1`.
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial Matrix Filter
 open scoped BigOperators Topology
@@ -72,29 +81,54 @@ private lemma binIndex_add_eq' {d₁ d₂ : ℕ} (r₁ : Fin (d₁ + 1)) (r₂ :
   · simp only [Finsupp.coe_add, Pi.add_apply, show (⟨1, by omega⟩ : Fin 2) = 1 from rfl,
       binIndex_apply_one]
 
-/-- Matrix `A` of Example 1 (`output.tex:330`), the unscaled canonical Gram matrix of
+/-- Matrix `A` of Example 2 (`output.tex:330`), the unscaled canonical Gram matrix of
 `(x₁² + x₂²)³`. -/
-noncomputable def exampleAMatrix : Matrix (HomIndex 2 3) (HomIndex 2 3) ℝ :=
+@[expose] noncomputable def exampleAMatrix : Matrix (HomIndex 2 3) (HomIndex 2 3) ℝ :=
   canonicalGramUnscaled 2 3 ((X 0 ^ 2 + X 1 ^ 2) ^ 3)
 
-/-- Matrix `B` of Example 1 (`output.tex:330`), the unscaled canonical Gram matrix of
+/-- Definitional formula for `exampleAMatrix`. -/
+theorem exampleAMatrix_def :
+    exampleAMatrix = canonicalGramUnscaled 2 3 ((X 0 ^ 2 + X 1 ^ 2) ^ 3) := rfl
+
+/-- Matrix `B` of Example 2 (`output.tex:330`), the unscaled canonical Gram matrix of
 `2x₁² - 2x₁x₂ + 5x₂²`. -/
-noncomputable def exampleBMatrix : Matrix (HomIndex 2 1) (HomIndex 2 1) ℝ :=
+@[expose] noncomputable def exampleBMatrix : Matrix (HomIndex 2 1) (HomIndex 2 1) ℝ :=
   canonicalGramUnscaled 2 1 (2 * X 0 ^ 2 - 2 * X 0 * X 1 + 5 * X 1 ^ 2)
 
-/-- Expected `5 × 5` symmetric tensor product `A \tot B` from Example 1 (`output.tex:330`). -/
-noncomputable def exampleExpectedGram : Matrix (Fin 5) (Fin 5) ℝ :=
+/-- Definitional formula for `exampleBMatrix`. -/
+theorem exampleBMatrix_def :
+    exampleBMatrix =
+      canonicalGramUnscaled 2 1 (2 * X 0 ^ 2 - 2 * X 0 * X 1 + 5 * X 1 ^ 2) := rfl
+
+/-- Expected `5 × 5` symmetric tensor product `A \tot B` from Example 2 (`output.tex:330`). -/
+@[expose] noncomputable def exampleExpectedGram : Matrix (Fin 5) (Fin 5) ℝ :=
   !![2, -1, 6 / 5, -3 / 5, 0;
      -1, 43 / 5, -12 / 5, 21 / 5, -3 / 5;
      6 / 5, -12 / 5, 63 / 5, -12 / 5, 3;
      -3 / 5, 21 / 5, -12 / 5, 11, -1;
      0, -3 / 5, 3, -1, 5]
 
-/-- Expected `3 × 3` matrix `𝒯_4(A \tot B)` from Example 1 (`output.tex:342`). -/
-noncomputable def exampleExpectedTransvectant : Matrix (Fin 3) (Fin 3) ℝ :=
+/-- Definitional formula for `exampleExpectedGram`. -/
+theorem exampleExpectedGram_def :
+    exampleExpectedGram =
+      !![2, -1, 6 / 5, -3 / 5, 0;
+         -1, 43 / 5, -12 / 5, 21 / 5, -3 / 5;
+         6 / 5, -12 / 5, 63 / 5, -12 / 5, 3;
+         -3 / 5, 21 / 5, -12 / 5, 11, -1;
+         0, -3 / 5, 3, -1, 5] := rfl
+
+/-- Expected `3 × 3` matrix `𝒯_4(A \tot B)` from Example 2 (`output.tex:342`). -/
+@[expose] noncomputable def exampleExpectedTransvectant : Matrix (Fin 3) (Fin 3) ℝ :=
   !![-27 / 40, -4 / 40, -7 / 40;
      -4 / 40, -28 / 40, -4 / 40;
      -7 / 40, -4 / 40, -15 / 40]
+
+/-- Definitional formula for `exampleExpectedTransvectant`. -/
+theorem exampleExpectedTransvectant_def :
+    exampleExpectedTransvectant =
+      !![-27 / 40, -4 / 40, -7 / 40;
+         -4 / 40, -28 / 40, -4 / 40;
+         -7 / 40, -4 / 40, -15 / 40] := rfl
 
 private lemma exampleAMatrix_apply (a b : Fin 4) :
     exampleAMatrix (binIndex 3 a) (binIndex 3 b) =
@@ -156,7 +190,101 @@ private lemma binMonomial_eq (d : ℕ) (r : Fin (d + 1)) (c : ℝ) :
   rw [monomial_eq, Finsupp.prod_fintype _ _ (fun _ ↦ pow_zero _), Fin.prod_univ_two]
   simp [mul_assoc]
 
-/-- **Example 1 (, `output.tex:330`)**: verification of the
+/-- **Example 1 (`output.tex:202-208`)**: explicit `4 × 4` symmetric tensor product `A \tot B`
+for `A = [[1, 0, 1], [0, 2, 0], [1, 0, 3]]` (Gram matrix of `x⁴ + 4 x² y² + 3 y⁴`) and
+`B = [[1, 0], [0, 0]]` (Gram matrix of `x²`), giving a Gram matrix of
+`x⁶ + 4 x⁴ y² + 3 x² y⁴ = (x⁴ + 4 x² y² + 3 y⁴) * x²`. -/
+theorem example_symTensorProd_gram :
+    let A : Matrix (HomIndex 2 2) (HomIndex 2 2) ℝ :=
+      Matrix.of fun α β ↦
+        !![1, 0, 1; 0, 2, 0; 1, 0, 3] ((binIndexEquiv 2).symm α) ((binIndexEquiv 2).symm β)
+    let B : Matrix (HomIndex 2 1) (HomIndex 2 1) ℝ :=
+      Matrix.of fun α β ↦
+        !![1, 0; 0, 0] ((binIndexEquiv 1).symm α) ((binIndexEquiv 1).symm β)
+    let expected : Matrix (Fin 4) (Fin 4) ℝ :=
+      !![1, 0, 1, 0; 0, 2, 0, 0; 1, 0, 3, 0; 0, 0, 0, 0]
+    homGramPoly A = X 0 ^ 4 + 4 * X 0 ^ 2 * X 1 ^ 2 + 3 * X 1 ^ 4 ∧
+    homGramPoly B = X 0 ^ 2 ∧
+    (∀ i j : Fin 4, symTensorProd A B (binIndex 3 i) (binIndex 3 j) = expected i j) ∧
+    homGramPoly (symTensorProd A B) =
+      X 0 ^ 6 + 4 * X 0 ^ 4 * X 1 ^ 2 + 3 * X 0 ^ 2 * X 1 ^ 4 := by
+  intro A B expected
+  have hsymm2 (r : Fin 3) : (binIndexEquiv 2).symm (binIndex 2 r) = r :=
+    (binIndexEquiv 2).symm_apply_apply r
+  have hsymm1 (r : Fin 2) : (binIndexEquiv 1).symm (binIndex 1 r) = r :=
+    (binIndexEquiv 1).symm_apply_apply r
+  have hA : homGramPoly A = X 0 ^ 4 + 4 * X 0 ^ 2 * X 1 ^ 2 + 3 * X 1 ^ 4 := by
+    rw [homGramPoly_def, ← Fintype.sum_equiv (binIndexEquiv 2) _ _ fun _ ↦ rfl]
+    have hinner (r : Fin 3) :
+        (∑ β : HomIndex 2 2,
+            C (A (binIndexEquiv 2 r) β) * monomial ((binIndexEquiv 2 r).1 + β.1) 1) =
+          ∑ s : Fin 3,
+            C (A (binIndex 2 r) (binIndex 2 s)) *
+              monomial ((binIndex 2 r).1 + (binIndex 2 s).1) 1 := by
+      rw [← Fintype.sum_equiv (binIndexEquiv 2) _ _ fun _ ↦ rfl]
+      rfl
+    simp_rw [hinner, Fin.sum_univ_three]
+    rw [Fin.sum_univ_three]
+    simp [A, hsymm2, binIndex_add_eq', binMonomial_eq, map_ofNat]
+    ring
+  have hB : homGramPoly B = X 0 ^ 2 := by
+    rw [homGramPoly_def, ← Fintype.sum_equiv (binIndexEquiv 1) _ _ fun _ ↦ rfl]
+    have hinner (r : Fin 2) :
+        (∑ β : HomIndex 2 1,
+            C (B (binIndexEquiv 1 r) β) * monomial ((binIndexEquiv 1 r).1 + β.1) 1) =
+          ∑ s : Fin 2,
+            C (B (binIndex 1 r) (binIndex 1 s)) *
+              monomial ((binIndex 1 r).1 + (binIndex 1 s).1) 1 := by
+      rw [← Fintype.sum_equiv (binIndexEquiv 1) _ _ fun _ ↦ rfl]
+      rfl
+    simp_rw [hinner, Fin.sum_univ_two]
+    rw [Fin.sum_univ_two]
+    simp [B, hsymm1, binIndex_add_eq', binMonomial_eq]
+  refine ⟨hA, hB, ?_, ?_⟩
+  · intro i j
+    simp only [symTensorProd_apply]
+    rw [← Fintype.sum_equiv (binIndexEquiv 2) _ _ fun _ ↦ rfl]
+    have hs₁ (a₁ : Fin 3) :
+        (∑ α₂ : HomIndex 2 1, ∑ β₁ : HomIndex 2 2, ∑ β₂ : HomIndex 2 1,
+            if (binIndexEquiv 2 a₁).1 + α₂.1 = (binIndex 3 i).1 ∧
+                β₁.1 + β₂.1 = (binIndex 3 j).1 then
+              A (binIndexEquiv 2 a₁) β₁ * B α₂ β₂
+            else 0) =
+          ∑ a₂ : Fin 2, ∑ b₁ : Fin 3, ∑ b₂ : Fin 2,
+            if (binIndex 2 a₁).1 + (binIndex 1 a₂).1 = (binIndex 3 i).1 ∧
+                (binIndex 2 b₁).1 + (binIndex 1 b₂).1 = (binIndex 3 j).1 then
+              A (binIndex 2 a₁) (binIndex 2 b₁) * B (binIndex 1 a₂) (binIndex 1 b₂)
+            else 0 := by
+      rw [← Fintype.sum_equiv (binIndexEquiv 1) _ _ fun _ ↦ rfl]
+      refine Finset.sum_congr rfl fun a₂ _ ↦ ?_
+      rw [← Fintype.sum_equiv (binIndexEquiv 2) _ _ fun _ ↦ rfl]
+      refine Finset.sum_congr rfl fun b₁ _ ↦ ?_
+      rw [← Fintype.sum_equiv (binIndexEquiv 1) _ _ fun _ ↦ rfl]
+      rfl
+    simp_rw [hs₁]
+    have hcond (a₁ b₁ : Fin 3) (a₂ b₂ : Fin 2) :
+        ((binIndex 2 a₁).1 + (binIndex 1 a₂).1 = (binIndex 3 i).1 ∧
+          (binIndex 2 b₁).1 + (binIndex 1 b₂).1 = (binIndex 3 j).1) ↔
+          (a₁.1 + a₂.1 = i.1 ∧ b₁.1 + b₂.1 = j.1) := by
+      rw [binIndex_add_eq', binIndex_add_eq']
+      constructor
+      · rintro ⟨ha, hb⟩
+        have ha' := DFunLike.congr_fun ha 1
+        have hb' := DFunLike.congr_fun hb 1
+        simp only [binIndex_apply_one] at ha' hb'
+        exact ⟨ha', hb'⟩
+      · rintro ⟨ha, hb⟩
+        exact ⟨congrArg Subtype.val
+            (congrArg (binIndex 3) (Fin.ext ha : (⟨a₁.1 + a₂.1, by omega⟩ : Fin 4) = i)),
+          congrArg Subtype.val
+            (congrArg (binIndex 3) (Fin.ext hb : (⟨b₁.1 + b₂.1, by omega⟩ : Fin 4) = j))⟩
+    simp_rw [hcond]
+    fin_cases i <;> fin_cases j <;>
+      simp [Fin.sum_univ_three, Fin.sum_univ_two, A, B, expected, hsymm2, hsymm1]
+  · rw [homGramPoly_symTensorProd, hA, hB]
+    ring
+
+/-- **Example 2 (`output.tex:330`)**: verification of the
 explicit `5 × 5` entries of `A \tot B` in the unscaled monomial basis. -/
 theorem example_thmcomputation_gram (i j : Fin 5) :
     symTensorProd exampleAMatrix exampleBMatrix (binIndex 4 i) (binIndex 4 j) =
@@ -203,7 +331,7 @@ theorem example_thmcomputation_gram (i j : Fin 5) :
       hA_val, hB_val, exampleExpectedGram, hc62, hc64] <;>
     norm_num
 
-/-- **Example 1 (, `output.tex:342`)**: verification that
+/-- **Example 2 (`output.tex:342`)**: verification that
 `𝒯_4(A \tot B) = -\frac{1}{40} [[27, 4, 7], [4, 28, 4], [7, 4, 15]]`. -/
 theorem example_thmcomputation_transvectant_one (i j : Fin 3) :
     matrixTransvectant 4 (symTensorProd exampleAMatrix exampleBMatrix)
@@ -218,7 +346,7 @@ theorem example_thmcomputation_transvectant_one (i j : Fin 3) :
       transvectantDiag2_def, transvectantDiag3_def] <;>
     norm_num
 
-/-- **Example 1 (, `output.tex:346`)**: verification that
+/-- **Example 2 (`output.tex:346`)**: verification that
 `𝒯_4^2(A \tot B) = 0`. -/
 theorem example_thmcomputation_transvectant_two :
     iterMatrixTransvectant 4 2 (symTensorProd exampleAMatrix exampleBMatrix) = 0 := by
@@ -740,6 +868,28 @@ theorem erratum_counterexample_k_two :
       Q.PosSemidef → homGramPoly Q = p → iterMatrixTransvectant 4 2 Q ≠ 0 :=
   ⟨counterexamplePoly_mem_harmonic, counterexamplePoly_isSumSq,
    counterexample_no_transvectant_two_zero⟩
+
+/-- **Sharpness / Counterexample to the `⌈d₂/2⌉ + 1` count in Theorem 1
+(`output.tex:238-241`)**: for `d₁ = 2`, `d₂ = 2`, `q₁ = (X₀² + X₁²)²`, and
+`q₂ = (X₀ - X₁)⁴`, `q₁` is a sum of fourth powers of real linear forms, `q₂ ∈ F(2, 4)`, and
+`q₁ * q₂` is a sum of squares, yet **every** positive semidefinite Gram matrix `Q` of `q₁ * q₂`
+has `𝒯_4^2(Q) ≠ 0` (requiring `d₂ + 1 = 3` components rather than `⌈d₂/2⌉ + 1 = 2`). -/
+theorem erratum_counterexample_thm1 :
+    let q₁ : MvPolynomial (Fin 2) ℝ := (X 0 ^ 2 + X 1 ^ 2) ^ 2
+    let q₂ : MvPolynomial (Fin 2) ℝ := (X 0 - X 1) ^ 4
+    IsSumEvenPowers 2 2 q₁ ∧
+    q₂.IsHomogeneous (2 * 2) ∧
+    IsSumSq (q₁ * q₂) ∧
+    ∀ Q : Matrix (HomIndex 2 (2 + 2)) (HomIndex 2 (2 + 2)) ℝ,
+      Q.PosSemidef → homGramPoly Q = q₁ * q₂ → iterMatrixTransvectant (2 + 2) 2 Q ≠ 0 := by
+  refine ⟨?_, ?_, counterexamplePoly_isSumSq, counterexample_no_transvectant_two_zero⟩
+  · have hnorm : ((X 0 ^ 2 + X 1 ^ 2 : MvPolynomial (Fin 2) ℝ) ^ 2) = normSq (Fin 2) ℝ ^ 2 := by
+      simp [normSq_def, Fin.sum_univ_two]
+    rw [hnorm]
+    exact normSq_pow_isSumEvenPowers 2
+  · have hlin : (X 0 - X 1 : MvPolynomial (Fin 2) ℝ).IsHomogeneous 1 :=
+      (isHomogeneous_X ℝ (0 : Fin 2)).sub (isHomogeneous_X ℝ (1 : Fin 2))
+    simpa [show 2 * 2 = 4 * 1 from rfl] using hlin.pow 4
 
 end ExamplesAndCounterexample
 

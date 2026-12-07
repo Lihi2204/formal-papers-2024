@@ -38,7 +38,7 @@ Anne Driemel, Alperen Ergür, and Heiko Röglin, *On the number of iterations of
 * `dba_smoothed_tail_bound` (**Lemma `prob_steps`**, `main.tex:339-348`): high-probability smoothed
   iteration bound.
 * `expected_dba_iterations_bound` (**Theorem `thm:mainsmooth`**, `main.tex:301-304`): smoothed
-  expected iteration bound `O(n² m^(8n/d + 6) d⁴ k⁶ (ln(nm))⁴ / σ²)` for `d ≥ 2`, `k ≤ m`.
+  expected iteration bound `O(n² m^(8n/d + 6) d⁴ k⁶ (ln(nm))⁴ / σ²)` for `d ≥ 2`.
 * `exists_nontrivial_smoothed_instance`: unconditional non-degenerate witness.
 -/
 
@@ -554,19 +554,19 @@ theorem discrete_separation_prob_ge {d n m : ℕ}
 
 /-! ### Part 4: Measurability of `dbaMaxSteps`, Lemma `prob_steps`, and Theorem `thm:mainsmooth` -/
 
-/-- When `m = 1` and `k = 1`, `AssignmentMap n 1 1` is a subsingleton, so `dbaMaxSteps 1 X = 0`. -/
-private theorem dbaMaxSteps_eq_zero_of_m_one {d n : ℕ} (X : PointSeqInstance d n 1) :
-    dbaMaxSteps 1 X = 0 := by
-  have hsub_wp : ∀ w₁ w₂ : WarpingPath 1 1, w₁ = w₂ := fun w₁ w₂ ↦ by
+/-- When `m = 1`, `AssignmentMap n 1 k` is a subsingleton for all `k`, so `dbaMaxSteps k X = 0`. -/
+private theorem dbaMaxSteps_eq_zero_of_m_one {d n k : ℕ} (X : PointSeqInstance d n 1) :
+    dbaMaxSteps k X = 0 := by
+  have hsub_wp : ∀ w₁ w₂ : WarpingPath 1 k, w₁ = w₂ := fun w₁ w₂ ↦ by
     apply WarpingPath.toFinset_injective
     ext ⟨t, c⟩
-    fin_cases t; fin_cases c
-    have hmem : ∀ w : WarpingPath 1 1, ((0 : Fin 1), (0 : Fin 1)) ∈ w.toList := fun w ↦ by
-      have h0 : w.toList.head w.nonempty = (0, 0) :=
-        Prod.ext (Fin.ext w.head_eq.1) (Fin.ext w.head_eq.2)
-      exact h0 ▸ List.head_mem w.nonempty
+    have ht0 : t = 0 := Subsingleton.elim t 0
+    subst ht0
+    have hmem : ∀ w : WarpingPath 1 k, ((0 : Fin 1), c) ∈ w.toList := fun w ↦ by
+      obtain ⟨i, hi⟩ := w.exists_fst_mem c
+      rwa [Subsingleton.elim i 0] at hi
     simp [WarpingPath.mem_toFinset, hmem w₁, hmem w₂]
-  have hno_pos : ∀ T (run : DBARun X 1 T), run.IsIrredundant → T ≤ 0 := by
+  have hno_pos : ∀ T (run : DBARun X k T), run.IsIrredundant → T ≤ 0 := by
     intro T run _
     by_contra hT
     have hpos : 0 < T := by omega
@@ -622,7 +622,7 @@ private theorem measurableSet_le_dbaMaxSteps {d n m k : ℕ} (hn : 1 ≤ n) (t :
         omega
     have heq : {X : PointSeqInstance d n m | t ≤ dbaMaxSteps k X} =
         ⋃ seq : Fin (t + 1) → AssignmentMap n m k,
-          ({X | ∀ r : Fin (t + 1), (seq r).IsIrredundant} ∩
+          ({X | ∀ r : Fin t, (seq r.succ).IsIrredundant} ∩
             ⋂ j : Fin t,
               ((⋂ r : Fin n, ⋂ w' : WarpingPath m k,
                 {X | warpingCost (X r) (meanSeq X (seq j.castSucc)) (seq j.succ r) ≤
@@ -668,7 +668,7 @@ private theorem measurableSet_le_dbaMaxSteps {d n m k : ℕ} (hn : 1 ≤ n) (t :
       simp_rw [totalWarpingDist_eq_sum]
       exact continuous_finset_sum' Finset.univ fun r _ ↦ hcont_wc r α (π r)
     refine MeasurableSet.iUnion fun seq ↦ MeasurableSet.inter ?_ ?_
-    · by_cases h : ∀ r : Fin (t + 1), (seq r).IsIrredundant
+    · by_cases h : ∀ r : Fin t, (seq r.succ).IsIrredundant
       · simp [h]
       · simp [h]
     · refine MeasurableSet.iInter fun j ↦ MeasurableSet.inter ?_ ?_
@@ -682,7 +682,7 @@ private theorem measurableSet_le_dbaMaxSteps {d n m k : ℕ} (hn : 1 ≤ n) (t :
 `s^(-d/2) + ((2n)^(dk) * 2^(8mdk²))⁻¹`, used to prove both Lemma `prob_steps` and Theorem
 `thm:mainsmooth`. -/
 private theorem dba_smoothed_tail_product {d n m k : ℕ}
-    (hd : 2 ≤ d) (hn : 1 ≤ n) (hm : 1 ≤ m) (hk : 1 ≤ k) (hkm : k ≤ m) (hnm : 2 ≤ n * m)
+    (hd : 2 ≤ d) (hn : 1 ≤ n) (hm : 1 ≤ m) (hk : 1 ≤ k) (hnm : 2 ≤ n * m)
     {X' : PointSeqInstance d n m} {σ s : ℝ} (hX' : InUnitCube X') (hσ : 0 < σ) (hσ1 : σ ≤ 1)
     (hs : 1 ≤ s) :
     1 - s ^ (-(d : ℝ) / 2) -
@@ -690,7 +690,7 @@ private theorem dba_smoothed_tail_product {d n m k : ℕ}
       (perturbedLaw X' σ).real
         {X | (dbaMaxSteps k X : ℝ) ≤
           s * (112 * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) *
-            (d : ℝ) ^ 2 * (k : ℝ) ^ 2 * (Real.log ((n * m : ℕ) : ℝ)) ^ 2 / σ ^ 2)} := by
+            (d : ℝ) ^ 2 * (k : ℝ) ^ 3 * (Real.log ((n * m : ℕ) : ℝ)) ^ 2 / σ ^ 2)} := by
   have := isProbabilityMeasure_perturbedLaw X' σ
   set L : ℝ := Real.log ((n * m : ℕ) : ℝ)
   have hL_ge : Real.log 2 ≤ L := Real.log_le_log (by norm_num) (by exact_mod_cast hnm)
@@ -799,9 +799,12 @@ private theorem dba_smoothed_tail_product {d n m k : ℕ}
   -- Compute `B * (m + k) / ε ≤ s * K_tight`!
   have hstep_bound : B * ((m : ℝ) + (k : ℝ)) / ε ≤
       s * (112 * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) *
-        (d : ℝ) ^ 2 * (k : ℝ) ^ 2 * L ^ 2 / σ ^ 2) := by
-    have hmk : (m : ℝ) + (k : ℝ) ≤ 2 * (m : ℝ) := by
-      have : (k : ℝ) ≤ m := by exact_mod_cast hkm
+        (d : ℝ) ^ 2 * (k : ℝ) ^ 3 * L ^ 2 / σ ^ 2) := by
+    have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+    have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    have hmk : (m : ℝ) + (k : ℝ) ≤ 2 * (m : ℝ) * (k : ℝ) := by
+      have hm_le : (m : ℝ) ≤ (m : ℝ) * (k : ℝ) := le_mul_of_one_le_right (by positivity) hk1
+      have hk_le : (k : ℝ) ≤ (m : ℝ) * (k : ℝ) := le_mul_of_one_le_left (by positivity) hm1
       linarith
     have hmpos : (0 : ℝ) < m := Nat.cast_pos.mpr hm
     have hmpow : (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 2) * (m : ℝ) * (m : ℝ) =
@@ -814,16 +817,16 @@ private theorem dba_smoothed_tail_product {d n m k : ℕ}
     have hnum : B * ((m : ℝ) + (k : ℝ)) * (s * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) +
       2)) ≤
         s * (112 * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) *
-          (d : ℝ) ^ 2 * (k : ℝ) ^ 2 * L ^ 2) := by
+          (d : ℝ) ^ 2 * (k : ℝ) ^ 3 * L ^ 2) := by
       calc B * ((m : ℝ) + (k : ℝ)) * (s * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 2))
-          ≤ (56 * (m : ℝ) * (d : ℝ) ^ 2 * (k : ℝ) ^ 2 * L ^ 2) * (2 * (m : ℝ)) *
+          ≤ (56 * (m : ℝ) * (d : ℝ) ^ 2 * (k : ℝ) ^ 2 * L ^ 2) * (2 * (m : ℝ) * (k : ℝ)) *
               (s * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 2)) := by
             refine mul_le_mul_of_nonneg_right (mul_le_mul hB_le hmk (by positivity) (by positivity))
               (by positivity)
         _ = s * (112 * (n : ℝ) ^ 2 * ((m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 2) * (m : ℝ) * (m : ℝ)) *
-              (d : ℝ) ^ 2 * (k : ℝ) ^ 2 * L ^ 2) := by ring
+              (d : ℝ) ^ 2 * (k : ℝ) ^ 3 * L ^ 2) := by ring
         _ = s * (112 * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) *
-              (d : ℝ) ^ 2 * (k : ℝ) ^ 2 * L ^ 2) := by rw [hmpow]
+              (d : ℝ) ^ 2 * (k : ℝ) ^ 3 * L ^ 2) := by rw [hmpow]
     have hdiv := div_le_div_of_nonneg_right hnum (sq_nonneg σ)
     simpa [mul_div_assoc] using hdiv
   -- Compute the `sepep` failure probability: `m^(4n) * (n * m * √ε / σ)^d = s^(-d/2)`!
@@ -875,7 +878,7 @@ private theorem dba_smoothed_tail_product {d n m k : ℕ}
         {X : PointSeqInstance d n m | IsSeparated (k := k) X ε}) ⊆
       {X : PointSeqInstance d n m | (dbaMaxSteps k X : ℝ) ≤
         s * (112 * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) *
-          (d : ℝ) ^ 2 * (k : ℝ) ^ 2 * L ^ 2 / σ ^ 2)} := by
+          (d : ℝ) ^ 2 * (k : ℝ) ^ 3 * L ^ 2 / σ ^ 2)} := by
     intro X ⟨hnorm, hsep⟩
     exact (dbaMaxSteps_le_of_normalized_separated hn hB_pos hε_pos hnorm hsep).trans hstep_bound
   have hmeas_norm : MeasurableSet {X : PointSeqInstance d n m | IsNormalized X B} := by
@@ -943,7 +946,7 @@ theorem dba_smoothed_tail_bound :
   intro d n m k hd hn hm hk hkm X' σ s hX' hσ hσ1 hs
   have := isProbabilityMeasure_perturbedLaw X' σ
   by_cases hnm : 2 ≤ n * m
-  · have hprod := dba_smoothed_tail_product hd hn hm hk hkm hnm hX' hσ hσ1 hs
+  · have hprod := dba_smoothed_tail_product hd hn hm hk hnm hX' hσ hσ1 hs
     have hL_half : (1 / 2 : ℝ) < Real.log ((n * m : ℕ) : ℝ) := by
       have := Real.log_le_log (by norm_num) (show (2 : ℝ) ≤ ((n * m : ℕ) : ℝ) by exact_mod_cast hnm)
       linarith [Real.log_two_gt_d9]
@@ -957,7 +960,7 @@ theorem dba_smoothed_tail_bound :
       linarith [show (0 : ℝ) ≤ ((2 : ℝ) ^ (8 * m * d * k ^ 2))⁻¹ by positivity]
     have hK_le :
         s * (112 * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) *
-          (d : ℝ) ^ 2 * (k : ℝ) ^ 2 * (Real.log ((n * m : ℕ) : ℝ)) ^ 2 / σ ^ 2) ≤
+          (d : ℝ) ^ 2 * (k : ℝ) ^ 3 * (Real.log ((n * m : ℕ) : ℝ)) ^ 2 / σ ^ 2) ≤
         s * (224 * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 5) *
           (d : ℝ) ^ 3 * (k : ℝ) ^ 5 * (Real.log ((n * m : ℕ) : ℝ)) ^ 3 / σ ^ 2) := by
       have hmpos : (0 : ℝ) < m := Nat.cast_pos.mpr hm
@@ -967,11 +970,9 @@ theorem dba_smoothed_tail_bound :
       have h1 : (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) ≤
           (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 5) :=
         Real.rpow_le_rpow_of_exponent_le hm1 (by linarith)
-      have h2 : (d : ℝ) ^ 2 * (k : ℝ) ^ 2 ≤ (d : ℝ) ^ 3 * (k : ℝ) ^ 5 := by
+      have h2 : (d : ℝ) ^ 2 * (k : ℝ) ^ 3 ≤ (d : ℝ) ^ 3 * (k : ℝ) ^ 5 := by
         have hd3 : (d : ℝ) ^ 2 ≤ (d : ℝ) ^ 3 := by nlinarith
-        have hk5 : (k : ℝ) ^ 2 ≤ (k : ℝ) ^ 5 := by
-          have hk3 : (1 : ℝ) ≤ (k : ℝ) ^ 3 := one_le_pow₀ hk1
-          nlinarith
+        have hk5 : (k : ℝ) ^ 3 ≤ (k : ℝ) ^ 5 := pow_le_pow_right₀ hk1 (by norm_num : 3 ≤ 5)
         exact mul_le_mul hd3 hk5 (by positivity) (by positivity)
       have h3 : (112 : ℝ) * (Real.log ((n * m : ℕ) : ℝ)) ^ 2 ≤
           224 * (Real.log ((n * m : ℕ) : ℝ)) ^ 3 := by
@@ -984,7 +985,7 @@ theorem dba_smoothed_tail_bound :
       nlinarith
     have hsub : {X : PointSeqInstance d n m | (dbaMaxSteps k X : ℝ) ≤
           s * (112 * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) *
-            (d : ℝ) ^ 2 * (k : ℝ) ^ 2 * (Real.log ((n * m : ℕ) : ℝ)) ^ 2 / σ ^ 2)} ⊆
+            (d : ℝ) ^ 2 * (k : ℝ) ^ 3 * (Real.log ((n * m : ℕ) : ℝ)) ^ 2 / σ ^ 2)} ⊆
         {X | (dbaMaxSteps k X : ℝ) ≤
           s * (224 * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 5) *
             (d : ℝ) ^ 3 * (k : ℝ) ^ 5 * (Real.log ((n * m : ℕ) : ℝ)) ^ 3 / σ ^ 2)} :=
@@ -1036,7 +1037,7 @@ private theorem expected_dba_step4_assembly {d n m k M_nat : ℕ} {C_wc σ : ℝ
       (2 : ℝ) ^ (8 * m * d * k ^ 2)))) :
     let L := Real.log ((n * m : ℕ) : ℝ)
     let K_tight := 112 * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) *
-      (d : ℝ) ^ 2 * (k : ℝ) ^ 2 * L ^ 2 / σ ^ 2
+      (d : ℝ) ^ 2 * (k : ℝ) ^ 3 * L ^ 2 / σ ^ 2
     let Target := (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 6) *
       (d : ℝ) ^ 4 * (k : ℝ) ^ 6 * L ^ 4 / σ ^ 2
     2 * K_tight + (K_tight * (1 + Real.log (M_nat : ℝ)) + 2 * C_wc) ≤
@@ -1122,9 +1123,9 @@ private theorem expected_dba_step4_assembly {d n m k M_nat : ℕ} {C_wc σ : ℝ
             Real.rpow_add hmpos, Real.rpow_one]
       rw [heq5]
       exact Real.rpow_le_rpow_of_exponent_le hm1 (by linarith)
-    have hdk : (d : ℝ) ^ 3 * (k : ℝ) ^ 4 ≤ (d : ℝ) ^ 4 * (k : ℝ) ^ 6 :=
+    have hdk : (d : ℝ) ^ 3 * (k : ℝ) ^ 5 ≤ (d : ℝ) ^ 4 * (k : ℝ) ^ 6 :=
       mul_le_mul (pow_le_pow_right₀ (by linarith) (by norm_num : 3 ≤ 4))
-        (pow_le_pow_right₀ hk1 (by norm_num : 4 ≤ 6)) (by positivity) (by positivity)
+        (pow_le_pow_right₀ hk1 (by norm_num : 5 ≤ 6)) (by positivity) (by positivity)
     have hL34 : (112 : ℝ) * L ^ 3 ≤ 224 * L ^ 4 := by
       calc (112 : ℝ) * L ^ 3 = 112 * L ^ 3 * 1 := by ring
         _ ≤ 112 * L ^ 3 * (2 * L) := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
@@ -1136,9 +1137,9 @@ private theorem expected_dba_step4_assembly {d n m k M_nat : ℕ} {C_wc σ : ℝ
     have hp2 := mul_le_mul hp1 hdk (by positivity) (by positivity)
     have hp3 := mul_le_mul hp2 hL34 (by positivity) (by positivity)
     calc 112 * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) * (d : ℝ) ^ 2 *
-            (k : ℝ) ^ 2 * L ^ 2 * ((m : ℝ) * (d : ℝ) * (k : ℝ) ^ 2 * L)
+            (k : ℝ) ^ 3 * L ^ 2 * ((m : ℝ) * (d : ℝ) * (k : ℝ) ^ 2 * L)
         = (n : ℝ) ^ 2 * ((m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) * (m : ℝ)) *
-            ((d : ℝ) ^ 3 * (k : ℝ) ^ 4) * (112 * L ^ 3) := by ring
+            ((d : ℝ) ^ 3 * (k : ℝ) ^ 5) * (112 * L ^ 3) := by ring
       _ ≤ (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 6) *
             ((d : ℝ) ^ 4 * (k : ℝ) ^ 6) * (224 * L ^ 4) := hp3
       _ = 224 * ((n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 6) *
@@ -1197,12 +1198,12 @@ private theorem expected_dba_step4_assembly {d n m k M_nat : ℕ} {C_wc σ : ℝ
   linarith
 
 /-- **Theorem `thm:mainsmooth`** (`main.tex:301-304, 351-363`): there exists a universal constant
-`C > 0` such that for all `d ≥ 2`, `1 ≤ n`, `1 ≤ m`, `1 ≤ k ≤ m`, `X' ∈ ([0, 1]^d)^{nm}`, and
+`C > 0` such that for all `d ≥ 2`, `1 ≤ n`, `1 ≤ m`, `1 ≤ k`, `X' ∈ ([0, 1]^d)^{nm}`, and
 `0 < σ ≤ 1`, the expected number of iterations until DBA converges satisfies
 `𝔼[dbaMaxSteps k X] ≤ C * (n² m^(8n/d + 6) d⁴ k⁶ (ln(nm))⁴ / σ²)`. -/
 theorem expected_dba_iterations_bound :
     ∃ C : ℝ, 0 < C ∧
-      ∀ {d n m k : ℕ}, 2 ≤ d → 1 ≤ n → 1 ≤ m → 1 ≤ k → k ≤ m →
+      ∀ {d n m k : ℕ}, 2 ≤ d → 1 ≤ n → 1 ≤ m → 1 ≤ k →
         ∀ {X' : PointSeqInstance d n m} {σ : ℝ},
           InUnitCube X' → 0 < σ → σ ≤ 1 →
           ∫ X, (dbaMaxSteps k X : ℝ) ∂perturbedLaw X' σ ≤
@@ -1215,7 +1216,7 @@ theorem expected_dba_iterations_bound :
   let C_smooth : ℝ := 448 + 224 * (12 + 2 * Real.log (2 * C_wc)) + 2 * C_wc
   have hlog2C_nn : 0 ≤ Real.log (2 * C_wc) := Real.log_nonneg (by linarith)
   refine ⟨C_smooth, by dsimp only [C_smooth]; positivity, ?_⟩
-  intro d n m k hd hn hm hk hkm X' σ hX' hσ hσ1
+  intro d n m k hd hn hm hk X' σ hX' hσ hσ1
   have := isProbabilityMeasure_perturbedLaw X' σ
   by_cases hnm : 2 ≤ n * m
   · set L : ℝ := Real.log ((n * m : ℕ) : ℝ)
@@ -1244,7 +1245,7 @@ theorem expected_dba_iterations_bound :
       have := Nat.ceil_lt_add_one (show 0 ≤ M_wc by linarith)
       linarith
     have hdba_le : ∀ X : PointSeqInstance d n m, dbaMaxSteps k X ≤ M_nat := fun X ↦ by
-      have h1 := hC_wc (by omega : 1 ≤ d) hn hm hk hkm X
+      have h1 := hC_wc (by omega : 1 ≤ d) hn hm hk X
       have h2 : (dbaMaxSteps k X : ℝ) ≤ M_wc := by simpa [M_wc, A, mul_assoc] using h1
       exact_mod_cast h2.trans (Nat.le_ceil M_wc)
     -- Step 1: Exact layer-cake identity `∫ X, dbaMaxSteps k X = ∑ i ∈ Icc 1 M_nat, ℙ(i ≤
@@ -1277,7 +1278,7 @@ theorem expected_dba_iterations_bound :
     rw [hlayer]
     -- Step 2: Split sum at `K_nat := Nat.ceil K_tight`!
     set K_tight : ℝ := 112 * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) *
-      (d : ℝ) ^ 2 * (k : ℝ) ^ 2 * L ^ 2 / σ ^ 2
+      (d : ℝ) ^ 2 * (k : ℝ) ^ 3 * L ^ 2 / σ ^ 2
     have hK_ge1 : 1 ≤ K_tight := by
       dsimp only [K_tight]
       have hm_pow : (1 : ℝ) ≤ (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) :=
@@ -1292,18 +1293,18 @@ theorem expected_dba_iterations_bound :
         calc (1 : ℝ) = 4 * (1 / 4) := by norm_num
           _ ≤ (d : ℝ) ^ 2 * L ^ 2 := mul_le_mul hd2_sq hL2 (by norm_num) (by positivity)
       have hnmk : (1 : ℝ) ≤ 112 * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) *
-          (k : ℝ) ^ 2 :=
+          (k : ℝ) ^ 3 :=
         one_le_mul_of_one_le_of_one_le
           (one_le_mul_of_one_le_of_one_le
             (one_le_mul_of_one_le_of_one_le (by norm_num) (one_le_pow₀ hn1)) hm_pow)
           (one_le_pow₀ hk1)
       have hnum : (1 : ℝ) ≤ 112 * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) *
-          (d : ℝ) ^ 2 * (k : ℝ) ^ 2 * L ^ 2 := by
+          (d : ℝ) ^ 2 * (k : ℝ) ^ 3 * L ^ 2 := by
         calc (1 : ℝ) = 1 * 1 := by ring
-          _ ≤ (112 * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) * (k : ℝ) ^ 2) *
+          _ ≤ (112 * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) * (k : ℝ) ^ 3) *
                 ((d : ℝ) ^ 2 * L ^ 2) := mul_le_mul hnmk hdL (by norm_num) (by positivity)
           _ = 112 * (n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 4) *
-                (d : ℝ) ^ 2 * (k : ℝ) ^ 2 * L ^ 2 := by ring
+                (d : ℝ) ^ 2 * (k : ℝ) ^ 3 * L ^ 2 := by ring
       exact (one_le_div (sq_pos_of_pos hσ)).mpr (hσ2_le.trans hnum)
     set K_nat : ℕ := Nat.ceil K_tight
     have hK_nat_ge1 : 1 ≤ K_nat := Nat.one_le_iff_ne_zero.mpr (by
@@ -1342,7 +1343,7 @@ theorem expected_dba_iterations_bound :
           exact (Nat.le_ceil K_tight).trans h1
         set si : ℝ := ((i : ℝ) - 1) / K_tight
         have hsi_ge1 : 1 ≤ si := (one_le_div (by linarith)).mpr hi1_ge
-        have htail := dba_smoothed_tail_product hd hn hm hk hkm hnm hX' hσ hσ1 hsi_ge1
+        have htail := dba_smoothed_tail_product hd hn hm hk hnm hX' hσ hσ1 hsi_ge1
         have hsiK : si * K_tight = (i : ℝ) - 1 := div_mul_cancel₀ _ (by linarith)
         have hsub : {X : PointSeqInstance d n m | i ≤ dbaMaxSteps k X} ⊆
             {X | (dbaMaxSteps k X : ℝ) ≤ si * K_tight}ᶜ := by
@@ -1420,11 +1421,10 @@ theorem expected_dba_iterations_bound :
           add_le_add hK_nat_le le_rfl
       _ ≤ C_smooth * ((n : ℝ) ^ 2 * (m : ℝ) ^ (8 * (n : ℝ) / (d : ℝ) + 6) *
             (d : ℝ) ^ 4 * (k : ℝ) ^ 6 * L ^ 4 / σ ^ 2) := hstep4
-  · -- Degenerate boundary `n * m = 1` (`n = m = k = 1`): `dbaMaxSteps 1 X = 0` everywhere!
+  · -- Degenerate boundary `n * m = 1` (`n = m = 1`): `dbaMaxSteps k X = 0` everywhere!
     have hm1 : m = 1 := by nlinarith
-    have hk1 : k = 1 := by omega
     have hn1 : n = 1 := by nlinarith
-    subst hm1; subst hk1; subst hn1
+    subst hm1; subst hn1
     simp [dbaMaxSteps_eq_zero_of_m_one]
 
 /-! ### Part 5: Unconditional Non-Degenerate Joint-Hypothesis Witness -/

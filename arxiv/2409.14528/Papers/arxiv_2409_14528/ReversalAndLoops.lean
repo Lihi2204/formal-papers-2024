@@ -24,7 +24,7 @@ This module establishes the structural prerequisites for the classification of m
   `isLinearSource_edgeSpan_iff`);
 - Lemma `lem:C2` (union of a linear sink/source and a unique coherent cycle).
 
-All declarations live strictly inside `namespace Papers.«arxiv-2409.14528»`.
+All declarations live strictly inside `namespace Papers.arxiv_2409_14528`.
 -/
 
 public section
@@ -42,17 +42,17 @@ variable {V E : Type*}
 
 theorem reverse_outEdges (G : MPDigraph V E) (v : V) :
     G.reverse.outEdges v = G.inEdges v := by
-  ext e; simp [mem_outEdges, mem_inEdges]
+  ext e; simp [G.mem_inEdges]
 
 theorem reverse_inEdges (G : MPDigraph V E) (v : V) :
     G.reverse.inEdges v = G.outEdges v := by
-  ext e; simp [mem_outEdges, mem_inEdges]
+  ext e; simp [G.mem_outEdges]
 
 theorem reverse_outdeg (G : MPDigraph V E) (v : V) : G.reverse.outdeg v = G.indeg v := by
-  rw [outdeg_def, indeg_def, reverse_outEdges]
+  rw [outdeg_def, indeg_def, G.reverse_outEdges]
 
 theorem reverse_indeg (G : MPDigraph V E) (v : V) : G.reverse.indeg v = G.outdeg v := by
-  rw [indeg_def, outdeg_def, reverse_inEdges]
+  rw [indeg_def, outdeg_def, G.reverse_inEdges]
 
 theorem reverse_toGraph (G : MPDigraph V E) : G.reverse.toGraph = G.toGraph := by
   ext v : 1
@@ -209,7 +209,7 @@ theorem reverse_satisfiesMP2_iff (G : MPDigraph V E) :
 
 theorem reverse_isMPDigraph_iff (G : MPDigraph V E) :
     G.reverse.IsMPDigraph ↔ G.IsMPDigraph := by
-  rw [isMPDigraph_def, isMPDigraph_def, reverse_satisfiesMP1_iff, reverse_satisfiesMP2_iff]
+  rw [isMPDigraph_def, isMPDigraph_def, G.reverse_satisfiesMP1_iff, G.reverse_satisfiesMP2_iff]
 
 /-- Remark `rmk:looped` (part 1): deleting all loops preserves the set of multipaths. -/
 theorem delLoops_isMultipathSet_iff (G : MPDigraph V E) (I : Set E) :

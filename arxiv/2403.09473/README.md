@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2403.09473`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below refer to the compiled source `main_arxiv.tex` (`arXiv:2403.09473v3`). Each mathematical discrepancy is paired with a compiling counterexample in `namespace Papers.arxiv_2403_09473.Dynamics`.

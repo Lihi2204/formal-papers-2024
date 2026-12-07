@@ -729,6 +729,168 @@ theorem IsVarianceReducedEstimator.mono_theta {n : ℕ} {G : Fin n → E → E}
 
 end VarianceReducedEstimatorOrder
 
+/-! ### With-Replacement Empirical Mini-Batch Average -/
+
+section SampleBatchAvg
+
+/-- Empirical average of a vector family `v : Fin n → E` over a with-replacement mini-batch
+`s : Fin b → Fin n`: `b⁻¹ • ∑ j : Fin b, v (s j)`. -/
+noncomputable def sampleBatchAvg {E : Type*} [AddCommMonoid E] [Module ℝ E] {n b : ℕ}
+    (v : Fin n → E) (s : Fin b → Fin n) : E :=
+  (b : ℝ)⁻¹ • ∑ j : Fin b, v (s j)
+
+theorem sampleBatchAvg_def {E : Type*} [AddCommMonoid E] [Module ℝ E] {n b : ℕ}
+    (v : Fin n → E) (s : Fin b → Fin n) :
+    sampleBatchAvg v s = (b : ℝ)⁻¹ • ∑ j : Fin b, v (s j) := by rfl
+
+@[simp]
+theorem sampleBatchAvg_apply {E : Type*} [AddCommMonoid E] [Module ℝ E] {n b : ℕ}
+    (v : Fin n → E) (s : Fin b → Fin n) :
+    sampleBatchAvg v s = (b : ℝ)⁻¹ • ∑ j : Fin b, v (s j) := by rfl
+
+theorem sampleBatchAvg_add {E : Type*} [AddCommMonoid E] [Module ℝ E] {n b : ℕ}
+    (u v : Fin n → E) (s : Fin b → Fin n) :
+    sampleBatchAvg (fun i ↦ u i + v i) s = sampleBatchAvg u s + sampleBatchAvg v s := by
+  simp only [sampleBatchAvg_def, Finset.sum_add_distrib, smul_add]
+
+theorem sampleBatchAvg_sub {E : Type*} [AddCommGroup E] [Module ℝ E] {n b : ℕ}
+    (u v : Fin n → E) (s : Fin b → Fin n) :
+    sampleBatchAvg (fun i ↦ u i - v i) s = sampleBatchAvg u s - sampleBatchAvg v s := by
+  simp only [sampleBatchAvg_def, Finset.sum_sub_distrib, smul_sub]
+
+theorem sampleBatchAvg_smul {E : Type*} [AddCommMonoid E] [Module ℝ E] {n b : ℕ}
+    (c : ℝ) (v : Fin n → E) (s : Fin b → Fin n) :
+    sampleBatchAvg (fun i ↦ c • v i) s = c • sampleBatchAvg v s := by
+  rw [sampleBatchAvg_def, sampleBatchAvg_def, ← Finset.smul_sum, smul_comm]
+
+theorem sampleBatchAvg_const {E : Type*} [AddCommMonoid E] [Module ℝ E] {n b : ℕ}
+    (hb : 1 ≤ b) (c : E) (s : Fin b → Fin n) :
+    sampleBatchAvg (fun _ ↦ c) s = c := by
+  have hb_ne : (b : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  rw [sampleBatchAvg_def, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, inv_mul_cancel₀ hb_ne, one_smul]
+
+private def piSplit1_equiv {n b : ℕ} (j : Fin b) :
+    (Fin b → Fin n) ≃ Fin n × ({k : Fin b // k ≠ j} → Fin n) where
+  toFun s := (s j, fun k ↦ s k.1)
+  invFun p k := if h : k = j then p.1 else p.2 ⟨k, h⟩
+  left_inv s := funext fun k ↦ by by_cases h : k = j <;> simp [h]
+  right_inv p := Prod.ext (by simp) (funext fun k ↦ by simp [k.2])
+
+private def piSplit2_equiv {n b : ℕ} {j₁ j₂ : Fin b} (hj : j₁ ≠ j₂) :
+    (Fin b → Fin n) ≃ Fin n × Fin n × ({k : Fin b // k ≠ j₁ ∧ k ≠ j₂} → Fin n) where
+  toFun s := (s j₁, s j₂, fun k ↦ s k.1)
+  invFun p k :=
+    if h₁ : k = j₁ then p.1 else if h₂ : k = j₂ then p.2.1 else p.2.2 ⟨k, h₁, h₂⟩
+  left_inv s := funext fun k ↦ by
+    by_cases h₁ : k = j₁ <;> by_cases h₂ : k = j₂ <;> simp [h₁, h₂, hj.symm]
+  right_inv p := Prod.ext (by simp) (Prod.ext (by simp [hj.symm])
+    (funext fun k ↦ by simp [k.2.1, k.2.2]))
+
+private lemma sum_pi_eval_eq {E : Type*} [AddCommMonoid E] [Module ℝ E]
+    {n b : ℕ} (v : Fin n → E) (j : Fin b) :
+    ∑ s : Fin b → Fin n, v (s j) = ((n : ℝ) ^ (b - 1)) • ∑ i : Fin n, v i := by
+  rw [Fintype.sum_equiv (piSplit1_equiv j) (fun s ↦ v (s j)) (fun p ↦ v p.1) (fun _ ↦ rfl)]
+  rw [Fintype.sum_prod_type]
+  have hcard : Fintype.card ({k : Fin b // k ≠ j} → Fin n) = n ^ (b - 1) := by
+    rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_subtype_compl, Fintype.card_fin]
+    have h1 : Fintype.card {k : Fin b // k = j} = 1 := by simp [Fintype.card_unique]
+    rw [h1]
+  simp only [Finset.sum_const, Finset.card_univ, hcard, ← Nat.cast_smul_eq_nsmul ℝ,
+    Nat.cast_pow, Finset.smul_sum]
+
+theorem sampleBatchAvg_unif_sum {E : Type*} [AddCommMonoid E] [Module ℝ E]
+    {n b : ℕ} (hn1 : 1 ≤ n) (hb1 : 1 ≤ b) (v : Fin n → E) :
+    ((n : ℝ) ^ b)⁻¹ • ∑ s : Fin b → Fin n, sampleBatchAvg v s =
+      (n : ℝ)⁻¹ • ∑ i : Fin n, v i := by
+  have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hb_ne : (b : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hpow : (n : ℝ) ^ b = (n : ℝ) * (n : ℝ) ^ (b - 1) := by
+    conv_lhs => rw [← Nat.sub_add_cancel hb1, pow_succ']
+  simp only [sampleBatchAvg_def, ← Finset.smul_sum]
+  rw [Finset.sum_comm]
+  simp_rw [sum_pi_eval_eq v]
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℝ,
+    smul_smul, smul_smul, smul_smul, hpow, mul_inv]
+  congr 1
+  field_simp [hn_ne, hb_ne]
+
+theorem inv_pow_mul_sum_sampleBatchAvg_sub_sq_le {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] {n b : ℕ} (hn1 : 1 ≤ n) (hb1 : 1 ≤ b)
+    (v : Fin n → E) :
+    ((n : ℝ) ^ b)⁻¹ *
+        ∑ s : Fin b → Fin n, ‖sampleBatchAvg v s - (n : ℝ)⁻¹ • ∑ i : Fin n, v i‖ ^ 2 ≤
+      ((n : ℝ) * b)⁻¹ * ∑ i : Fin n, ‖v i‖ ^ 2 := by
+  have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hb_ne : (b : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  let meanV : E := (n : ℝ)⁻¹ • ∑ i : Fin n, v i
+  let y : Fin n → E := fun i ↦ v i - meanV
+  have hsum_y : ∑ i : Fin n, y i = 0 := by
+    simp only [y, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+    dsimp only [meanV]
+    rw [← Nat.cast_smul_eq_nsmul ℝ, smul_smul, mul_inv_cancel₀ hn_ne, one_smul, sub_self]
+  have hsub_eq : ∀ s : Fin b → Fin n, sampleBatchAvg v s - meanV = sampleBatchAvg y s := by
+    intro s
+    rw [show y = fun i ↦ v i - meanV from rfl, sampleBatchAvg_sub, sampleBatchAvg_const hb1]
+  have hnorm_eq : ∀ s : Fin b → Fin n,
+      ‖sampleBatchAvg y s‖ ^ 2 =
+        (b : ℝ)⁻¹ ^ 2 * ∑ j₁ : Fin b, ∑ j₂ : Fin b, ⟪y (s j₁), y (s j₂)⟫_ℝ := by
+    intro s
+    rw [sampleBatchAvg_def, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (Nat.cast_nonneg b)),
+      mul_pow, ← real_inner_self_eq_norm_sq, sum_inner]
+    simp_rw [inner_sum]
+  have hcross : ∀ j₁ j₂ : Fin b, j₁ ≠ j₂ →
+      ∑ s : Fin b → Fin n, ⟪y (s j₁), y (s j₂)⟫_ℝ = 0 := by
+    intro j₁ j₂ hj
+    rw [Fintype.sum_equiv (piSplit2_equiv hj) (fun s ↦ ⟪y (s j₁), y (s j₂)⟫_ℝ)
+      (fun p ↦ ⟪y p.1, y p.2.1⟫_ℝ) (fun _ ↦ rfl)]
+    rw [Fintype.sum_prod_type]
+    simp_rw [Fintype.sum_prod_type, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+      ← Finset.mul_sum]
+    have hzero : ∑ i₁ : Fin n, ∑ i₂ : Fin n, ⟪y i₁, y i₂⟫_ℝ = 0 := by
+      simp_rw [← inner_sum]
+      rw [← sum_inner, hsum_y, inner_zero_left]
+    rw [hzero, mul_zero]
+  have hdiag : ∀ j : Fin b,
+      ∑ s : Fin b → Fin n, ⟪y (s j), y (s j)⟫_ℝ =
+        (n : ℝ) ^ (b - 1) * ∑ i : Fin n, ‖y i‖ ^ 2 := by
+    intro j
+    simp_rw [real_inner_self_eq_norm_sq]
+    have h := sum_pi_eval_eq (fun i ↦ ‖y i‖ ^ 2) j
+    simpa only [smul_eq_mul] using h
+  have hsum_s : ∑ s : Fin b → Fin n, ‖sampleBatchAvg y s‖ ^ 2 =
+      (b : ℝ)⁻¹ * (n : ℝ) ^ (b - 1) * ∑ i : Fin n, ‖y i‖ ^ 2 := by
+    simp_rw [hnorm_eq, ← Finset.mul_sum]
+    rw [Finset.sum_comm]
+    have hinner : ∑ j₁ : Fin b, ∑ s : Fin b → Fin n, ∑ j₂ : Fin b, ⟪y (s j₁), y (s j₂)⟫_ℝ =
+        (b : ℝ) * ((n : ℝ) ^ (b - 1) * ∑ i : Fin n, ‖y i‖ ^ 2) := by
+      have hterm : ∀ j₁ : Fin b,
+          (∑ s : Fin b → Fin n, ∑ j₂ : Fin b, ⟪y (s j₁), y (s j₂)⟫_ℝ) =
+            (n : ℝ) ^ (b - 1) * ∑ i : Fin n, ‖y i‖ ^ 2 := fun j₁ ↦ by
+        rw [Finset.sum_comm, ← Finset.add_sum_erase _ _ (Finset.mem_univ j₁)]
+        rw [Finset.sum_eq_zero fun j₂ hj₂ ↦ hcross j₁ j₂ (Finset.mem_erase.mp hj₂).1.symm,
+          add_zero, hdiag j₁]
+      simp_rw [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    rw [hinner]
+    field_simp [hb_ne]
+  have hpow : (n : ℝ) ^ b = (n : ℝ) * (n : ℝ) ^ (b - 1) := by
+    conv_lhs => rw [← Nat.sub_add_cancel hb1, pow_succ']
+  have hvar_eq : ((n : ℝ) ^ b)⁻¹ *
+      ∑ s : Fin b → Fin n, ‖sampleBatchAvg v s - meanV‖ ^ 2 =
+      ((n : ℝ) * b)⁻¹ * ∑ i : Fin n, ‖v i - meanV‖ ^ 2 := by
+    simp_rw [hsub_eq, hsum_s]
+    dsimp only [y]
+    have hpow_ne : (n : ℝ) ^ (b - 1) ≠ 0 := pow_ne_zero _ hn_ne
+    rw [hpow, mul_inv]
+    field_simp [hn_ne, hb_ne, hpow_ne]
+  have hvar_le : ∑ i : Fin n, ‖v i - meanV‖ ^ 2 ≤ ∑ i : Fin n, ‖v i‖ ^ 2 := by
+    simpa only [meanV, miniBatchAvg_def, Finset.card_univ, Fintype.card_fin] using
+      sum_norm_sub_miniBatchAvg_sq_le Finset.univ v
+  rw [hvar_eq]
+  exact mul_le_mul_of_nonneg_left hvar_le (by positivity)
+
+end SampleBatchAvg
+
 end
 
 end Papers.arxiv_2406_02413

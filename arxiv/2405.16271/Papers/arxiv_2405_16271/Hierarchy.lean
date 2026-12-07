@@ -57,7 +57,7 @@ products for multiple complexes* (`arXiv:2405.16271`, Section 2).
 ## Source correspondence
 
 * `identZ.tex` (Section 2, lines 1756–2057):
-  - Theorem 1 (`\label{buldo}`, `\eqref{pordo}`, `\eqref{hier}`, lines 1756–2022):
+  - Theorem 1 (Eqs. (2.8), (2.9), lines 1756–2022):
     `first_hierarchy_identity`, `hierarchy_identity_of_closedCompletion`,
     `hierarchy_identity_of_vanishesOnSlots`, `hierarchy_step_of_sum_eq_zero`,
     `iterated_deriv_multiProd_eq_zero_of_sum_maxOrd_lt`.
@@ -113,7 +113,7 @@ private def finSuccPiEquiv {α : Type*} (n : ℕ) : (Fin (n + 1) → α) ≃ α 
     · simp
 
 /-- Iterated `l`-ary Leibniz formula on an active slot subset `S` whose completions matching `f`
-outside `S` are closed under all directional differentials (`\eqref{papa}`). -/
+outside `S` are closed under all directional differentials (Eq. (2.4)). -/
 theorem evalDiffWord_dirSeqToWord_multiProd (d : DiffDir → TauCeti.derivationLieAlgebra R A)
     {l : ℕ} {f : Fin l → A} {S : Finset (Fin l)}
     (hcompl : ∀ (a : DiffDir) (g : Fin l → A),
@@ -144,7 +144,7 @@ theorem evalDiffWord_dirSeqToWord_multiProd (d : DiffDir → TauCeti.derivationL
     exact Fintype.sum_equiv (finSuccPiEquiv dirs'.length).symm _ _ fun _ ↦ rfl
 
 /-- Iterated `n`-fold Leibniz expansion of a single derivation `D` on an active slot subset `S`
-whose completions matching `f` outside `S` are `D`-closed (`\eqref{papa}`). -/
+whose completions matching `f` outside `S` are `D`-closed (Eq. (2.4)). -/
 theorem iterated_deriv_multiProd_eq_sum (D : TauCeti.derivationLieAlgebra R A) {l : ℕ}
     {f : Fin l → A} {S : Finset (Fin l)}
     (hcompl : ∀ g : Fin l → A, (∀ j ∈ Sᶜ, g j = f j) → IsClosedCompletion R D g S) (n : ℕ) :
@@ -273,7 +273,7 @@ theorem multiProd_applyWordTuple_eq_zero_of_not_isAdmissibleAssignment
     exact evalDiffWord_eq_zero_of_not_isAdmissibleWord hord hi
   · exact multiProd_eq_zero_of_not_isSubMaxPower hpow hsub
 
-/-- On a closed completion for `S` (`\eqref{papa}`), evaluating `evalDiffWord d (dirSeqToWord dirs)`
+/-- On a closed completion for `S` (Eq. (2.4)), evaluating `evalDiffWord d (dirSeqToWord dirs)`
 on `multiProd R l f` restricts to any finset `F` containing all admissible assignments. -/
 theorem evalDiffWord_dirSeqToWord_multiProd_eq_sum_admissible
     (d : DiffDir → TauCeti.derivationLieAlgebra R A)
@@ -293,7 +293,7 @@ theorem evalDiffWord_dirSeqToWord_multiProd_eq_sum_admissible
   exact multiProd_applyWordTuple_eq_zero_of_not_isAdmissibleAssignment d hord hpow
     fun hadm ↦ hπF (hF π hadm)
 
-/-- General hierarchy identity on a closed completion (`\eqref{papa}`, `\eqref{hier}`): applying any
+/-- General hierarchy identity on a closed completion (Eqs. (2.4), (2.8)): applying any
 sequence of directional differentials `dirs` to a vanishing multiple product whose completions
 matching `f` outside `S` are closed yields a vanishing sum over any finset `F` containing all
 admissible assignments. -/
@@ -470,7 +470,7 @@ theorem iterated_deriv_multiProd_eq_zero_of_sum_maxOrd_lt {D : TauCeti.derivatio
   exact Module.End.pow_map_zero_of_le (by omega) ((hasMaxDiffOrder_iff D _ _).mp (hp i hiS))
 
 /-- Closed-product corollary: any element `Γ` whose derivative `(d a : Module.End R A) Γ` equals
-an admissible hierarchy sum from a vanishing product with closed completions (`\eqref{papa}`) is
+an admissible hierarchy sum from a vanishing product with closed completions (Eq. (2.4)) is
 closed under `d a`. -/
 theorem isClosedProd_of_deriv_eq_hierarchy
     {d : DiffDir → TauCeti.derivationLieAlgebra R A} {a : DiffDir}

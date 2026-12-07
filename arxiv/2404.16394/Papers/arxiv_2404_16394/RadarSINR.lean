@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 # Epoch Signal Energy and Achievable Closed-Form Radar SINR (Theorem 1)
 
 Formalization of the correlated BS–radar link, epoch received signal energy (`L215–218`), and
-Theorem 1 (`\label{Theorem1}`, `\label{SINR10}`, Appendix A `\label{Theor1}`) in both the
+Theorem 1 (eq. (15), Appendix A) in both the
 Gaussian-equivalent effective-channel model and the exact cascaded-Rayleigh model of
 Papazafeiropoulos, Kourtessis, and Chatzinotas (`arXiv:2404.16394v1`).
 
@@ -380,7 +380,7 @@ theorem integral_quadForm_add_of_measurePreserving {Ω : Type*} [MeasurableSpace
       (g := fun ω ↦ 2 * (star (u ω) ⬝ᵥ (M *ᵥ v ω)).re) (iu.add iv) (ic.const_mul 2),
     integral_add (f := fun ω ↦ (star (u ω) ⬝ᵥ (M *ᵥ u ω)).re)
       (g := fun ω ↦ (star (v ω) ⬝ᵥ (M *ᵥ v ω)).re) iu iv,
-    integral_const_mul, integral_eq_zero_of_measurePreserving_neg hτ ic.aestronglyMeasurable hodd,
+    integral_const_mul, integral_eq_zero_of_measurePreserving_neg hτ ic hodd,
     mul_zero, add_zero]
 
 theorem integral_norm_sq_finset_sum_of_odd {K : ℕ} {Ω : Type*} [MeasurableSpace Ω]
@@ -445,7 +445,7 @@ private lemma allMomentsLpMat_fastFadingHSR {M N Q K : ℕ} (βSR : ℝ)
       (allMomentsLpMat_iff _ _).mp
         (allMomentsLpMat_corrRayleigh (hasLaw_fastFading_ZSR M N Q K) βSR Rris Rr) i j
 
-/-! ### 3. Theorem 1 (`\label{Theorem1}`, `\label{SINR10}`, Appendix A) -/
+/-! ### 3. Theorem 1 (eq. (15), Appendix A) -/
 
 private lemma hasLaw_id_fn {α : Type*} [MeasurableSpace α] (μ : Measure α) :
     HasLaw (fun x ↦ x) μ μ := ⟨aemeasurable_id, Measure.map_id⟩
@@ -615,7 +615,7 @@ private lemma theorem1_gauss_t2_val {M N Q K : ℕ}
     Matrix.trace_mul_comm] at hre
   rw [hre]; ring
 
-/-- **Theorem 1 (`\label{Theorem1}`, Gaussian-equivalent model)**: exact closed-form radar SINR
+/-- **Theorem 1 (Gaussian-equivalent model)**: exact closed-form radar SINR
 under `gaussChannelMeasure N Rbsi Rrsk`. -/
 theorem theorem1_radarSINR_gauss {M N Q K : ℕ}
     (Rbsi : Fin K → Matrix (Fin M) (Fin M) ℂ) (Rrsk : Matrix (Fin Q) (Fin Q) ℂ)

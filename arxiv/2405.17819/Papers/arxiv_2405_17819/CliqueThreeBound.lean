@@ -56,11 +56,11 @@ across `A ∪ B ∪ C ∪ T ∪ X₀`, `X₁ ∪ (Z \ Z₁)`, and `(X₂ ∪ X�
 
 ## Source correspondence
 
-- **Section 1, Theorem 1 (`\label{thm:p2p3K4-bnd}`, lines 113–115)**:
+- **Section 1, Theorem 1 (lines 113–115)**:
   `chromaticNumber_le_six_of_isP2P3GemFree_cliqueNum_eq_three`,
   `chromaticNumber_le_six_of_isP2P3GemFree_cliqueNum_le_three`,
   `colorable_six_of_isP2P3GemFree_cliqueFree_four`.
-- **Section 2 (`\label{sec:K4}`, lines 200–226)**:
+- **Section 2 (Proof of Theorem 1, lines 200–226)**:
   `colorable_six_of_isP2P3GemFree_cliqueFree_four_of_diamond_free` (diamond-free branch) combined
   with `colorable_six_of_isP2P3GemFree_cliqueFree_four_of_diamond` (diamond-containing branch).
 
@@ -69,7 +69,7 @@ across `A ∪ B ∪ C ∪ T ∪ X₀`, `X₁ ∪ (Z \ Z₁)`, and `(X₂ ∪ X�
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_17819
 

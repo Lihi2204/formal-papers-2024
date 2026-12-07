@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Minh-Thang Do, Hoang-Long Ngo, Dai Taguchi,
    "Strong solution and approximation of time-dependent radial Dunkl processes with
-   multiplicative noise", arXiv:2410.10457, https://arxiv.org/abs/2410.10457. Original paper
+   multiplicative noise", arXiv:2410.10457 (v1), https://arxiv.org/abs/2410.10457. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,8 +38,8 @@ noise* (`arXiv:2410.10457`).
 
 ## Main Results
 
-- Deterministic estimates \eqref{g_1}–\eqref{g_3} for $g_\varepsilon$ and
-  \eqref{f_1}–\eqref{f_3} for $f_{k,\varepsilon}$, together with the one-sided Lipschitz property
+- Deterministic estimates Eqs. (8)–(10) for $g_\varepsilon$ and
+  Eqs. (12)–(15) for $f_{k,\varepsilon}$, together with the one-sided Lipschitz property
   of $f_k$ on the open Weyl chamber $\mathbb{W}$.
 - Quadratic-form bounds for `sigmaBar` and `pStar`.
 -/
@@ -429,7 +429,7 @@ lemma Assump1.b_linear_growth {Rpos : Finset (EuclideanSpace ℝ (Fin d))} {T : 
     mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg x)
   linarith
 
-/-- Definition of a strong $\mathbb{W}$-valued solution of the radial Dunkl SDE \eqref{SDE_1}
+/-- Definition of a strong $\mathbb{W}$-valued solution of the radial Dunkl SDE Eq. (1)
 on `[0, T]` with deterministic initial condition `ξ ∈ openWeylChamber Rpos`. -/
 def IsRadialDunklSolution {Ω : Type*} [MeasurableSpace Ω]
     {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {P : Measure Ω}
@@ -476,7 +476,7 @@ lemma gEps_le_inv {ε : ℝ} (hε : 0 < ε) (x : ℝ) : gEps ε x ≤ ε⁻¹ :=
 lemma gEps_eq_inv_of_le {ε x : ℝ} (h : ε ≤ x) : gEps ε x = x⁻¹ := by
   simp [gEps, max_eq_right h]
 
-/-- Lipschitz bound \eqref{g_1}:
+/-- Lipschitz bound Eq. (8):
 $|g_\varepsilon(x) - g_\varepsilon(y)| \le \varepsilon^{-2} |x - y|$. -/
 theorem abs_gEps_sub_le {ε : ℝ} (hε : 0 < ε) (x y : ℝ) :
     |gEps ε x - gEps ε y| ≤ ε ^ (-2 : ℤ) * |x - y| := by
@@ -495,7 +495,7 @@ theorem abs_gEps_sub_le {ε : ℝ} (hε : 0 < ε) (x y : ℝ) :
     _ ≤ |x - y| / (ε * ε) :=
         div_le_div_of_nonneg_left (abs_nonneg _) (mul_pos hε hε) hden
 
-/-- Monotonicity \eqref{g_2}: $(x - y)(g_\varepsilon(x) - g_\varepsilon(y)) \le 0$. -/
+/-- Monotonicity Eq. (9): $(x - y)(g_\varepsilon(x) - g_\varepsilon(y)) \le 0$. -/
 theorem mul_sub_gEps_nonpos {ε : ℝ} (hε : 0 < ε) (x y : ℝ) :
     (x - y) * (gEps ε x - gEps ε y) ≤ 0 := by
   rcases le_total x y with hxy | hyx
@@ -506,7 +506,7 @@ theorem mul_sub_gEps_nonpos {ε : ℝ} (hε : 0 < ε) (x y : ℝ) :
       inv_anti₀ (lt_of_lt_of_le hε (le_max_left ε y)) (max_le_max_left ε hyx)
     exact mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hyx) (sub_nonpos.mpr hg)
 
-/-- Truncation error bound \eqref{g_3}: $0 \le x^{-1} - g_\varepsilon(x) \le \varepsilon x^{-2}$
+/-- Truncation error bound Eq. (10): $0 \le x^{-1} - g_\varepsilon(x) \le \varepsilon x^{-2}$
 for $x > 0$. -/
 theorem inv_sub_gEps_bounds {ε x : ℝ} (hε : 0 < ε) (hx : 0 < x) :
     0 ≤ x⁻¹ - gEps ε x ∧ x⁻¹ - gEps ε x ≤ ε * x⁻¹ ^ 2 := by
@@ -571,7 +571,7 @@ lemma measurable_fKEps {Rpos : Finset (EuclideanSpace ℝ (Fin d))}
   exact (h1.mul h2).smul measurable_const
 
 /-- The Lipschitz constant $L_k = \sum_{\alpha \in R_+} \|k(\cdot, \alpha)\|_\infty |\alpha|^2$
-from \eqref{def_L}. -/
+from Eq. (11). -/
 noncomputable def LK (Rpos : Finset (EuclideanSpace ℝ (Fin d))) (T : ℝ≥0)
     (k : ℝ≥0 → EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   ∑ α ∈ Rpos, kSup T k α * ‖α‖ ^ 2
@@ -596,7 +596,7 @@ lemma Assump1.LK_pos {Rpos : Finset (EuclideanSpace ℝ (Fin d))} {T : ℝ≥0}
   exact lt_of_lt_of_le hterm (Finset.single_le_sum (fun β _ ↦
     mul_nonneg (kSup_nonneg T k β) (sq_nonneg _)) hα_mem)
 
-/-- Global spatial Lipschitz bound \eqref{f_1}:
+/-- Global spatial Lipschitz bound Eq. (12):
 $|f_{k,\varepsilon}(t, x) - f_{k,\varepsilon}(t, y)| \le L_k \varepsilon^{-2} |x - y|$. -/
 theorem norm_fKEps_sub_le {Rpos : Finset (EuclideanSpace ℝ (Fin d))} {T : ℝ≥0}
     {b : ℝ≥0 → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
@@ -626,7 +626,7 @@ theorem norm_fKEps_sub_le {Rpos : Finset (EuclideanSpace ℝ (Fin d))} {T : ℝ�
     _ = LK Rpos T k * ε ^ (-2 : ℤ) * ‖x - y‖ := by
         rw [← Finset.sum_mul, LK, mul_assoc]
 
-/-- Radial pairing upper bound \eqref{f_4}:
+/-- Radial pairing upper bound Eq. (13):
 $\langle x, f_{k,\varepsilon}(t, x) \rangle \le
   \sum_{\alpha \in R_+} \|k(\cdot, \alpha)\|_\infty$. -/
 theorem inner_self_fKEps_le {Rpos : Finset (EuclideanSpace ℝ (Fin d))} {T : ℝ≥0}
@@ -645,7 +645,7 @@ theorem inner_self_fKEps_le {Rpos : Finset (EuclideanSpace ℝ (Fin d))} {T : �
     _ = k t α := mul_one _
     _ ≤ kSup T k α := hA.k_le_kSup ht hα
 
-/-- Global one-sided Lipschitz (dissipativity) property \eqref{f_2} of $f_{k,\varepsilon}$:
+/-- Global one-sided Lipschitz (dissipativity) property Eq. (14) of $f_{k,\varepsilon}$:
 $\langle x - y, f_{k,\varepsilon}(t, x) - f_{k,\varepsilon}(t, y) \rangle \le 0$. -/
 theorem inner_sub_fKEps_nonpos {Rpos : Finset (EuclideanSpace ℝ (Fin d))} {T : ℝ≥0}
     {b : ℝ≥0 → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
@@ -662,7 +662,7 @@ theorem inner_sub_fKEps_nonpos {Rpos : Finset (EuclideanSpace ℝ (Fin d))} {T :
   rw [hterm]
   exact mul_nonpos_of_nonneg_of_nonpos (hA.k_pos t ht α hα).le (mul_sub_gEps_nonpos hε _ _)
 
-/-- Approximation error bound \eqref{f_3} on $\mathbb{W}$:
+/-- Approximation error bound Eq. (15) on $\mathbb{W}$:
 $|f_k(t, x) - f_{k,\varepsilon}(t, x)| \le \varepsilon \sum_{\alpha \in R_+}
 \frac{\|k(\cdot, \alpha)\|_\infty |\alpha|}{\langle \alpha, x \rangle^2}$. -/
 theorem norm_fK_sub_fKEps_le {Rpos : Finset (EuclideanSpace ℝ (Fin d))} {T : ℝ≥0}
@@ -800,16 +800,16 @@ lemma exists_real_gt_le_pStar {Rpos : Finset (EuclideanSpace ℝ (Fin d))} {T : 
     have hcoe : ENNReal.ofReal p < ENNReal.ofReal (c : ℝ) := by simpa using hlt
     exact (ENNReal.ofReal_lt_ofReal_iff hc_rpos).mp hcoe
 
-/-- The $1/2$-Hölder continuity in time hypothesis \eqref{def: k 1/2} for Section 4. -/
+/-- The $1/2$-Hölder continuity in time hypothesis Eq. (37) for Section 4. -/
 structure HolderHalf (Rpos : Finset (EuclideanSpace ℝ (Fin d))) (T : ℝ≥0)
     (b : ℝ≥0 → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (σ : ℝ≥0 → EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ)
     (k : ℝ≥0 → EuclideanSpace ℝ (Fin d) → ℝ) : Prop where
-  /-- Uniform $1/2$-Hölder continuity in time for `b`. -/
-  b_holder : ∃ Cb ≥ 0, ∀ s ≤ T, ∀ t ≤ T, ∀ x,
+  /-- Uniform $1/2$-Hölder continuity in time for `b` on $\mathbb{W}$. -/
+  b_holder : ∃ Cb ≥ 0, ∀ s ≤ T, ∀ t ≤ T, ∀ x ∈ openWeylChamber Rpos,
     ‖b t x - b s x‖ ≤ Cb * Real.sqrt |(t : ℝ) - (s : ℝ)|
-  /-- Uniform $1/2$-Hölder continuity in time for `σ` in Frobenius norm. -/
-  sigma_holder : ∃ Cσ ≥ 0, ∀ s ≤ T, ∀ t ≤ T, ∀ x,
+  /-- Uniform $1/2$-Hölder continuity in time for `σ` in Frobenius norm on $\mathbb{W}$. -/
+  sigma_holder : ∃ Cσ ≥ 0, ∀ s ≤ T, ∀ t ≤ T, ∀ x ∈ openWeylChamber Rpos,
     frobNorm (σ t x - σ s x) ≤ Cσ * Real.sqrt |(t : ℝ) - (s : ℝ)|
   /-- Uniform $1/2$-Hölder continuity in time for `k(·, α)`. -/
   k_holder : ∃ Ck ≥ 0, ∀ s ≤ T, ∀ t ≤ T, ∀ α ∈ Rpos,

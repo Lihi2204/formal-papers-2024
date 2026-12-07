@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuping Gao, Songling Shan, Guanghui Wang,
    "Vertex‐Distinguishing and Sum‐Distinguishing Edge Coloring of Regular Graphs",
-   arXiv:2412.05352v1, https://arxiv.org/abs/2412.05352, DOI: https://doi.org/10.1002/jgt.70049.
+   arXiv:2412.05352v2, https://arxiv.org/abs/2412.05352, DOI: https://doi.org/10.1002/jgt.70049.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Combinatorics.SimpleGraph.Acyclic
 # Kempe-Chain Missing-Color Balancing Preserving Bounded Precolorings
 
 This module formalizes under standard Lean axioms Lemma 2.5 (`\label{PartialEC}`) of Gao, Shan, and
-Wang (`arXiv:2412.05352v1`): given an edge-`k`-coloring `φ₀` of a finite loopless multigraph `G`
+Wang (`arXiv:2412.05352v2`): given an edge-`k`-coloring `φ₀` of a finite loopless multigraph `G`
 (or simple graph) and a subset `E₀` of edges in which every color appears at most `m` times, one
 can obtain a proper edge coloring `φ` agreeing with `φ₀` on `E₀` such that the missing-color counts
 of any two colors differ by at most `max (4 * m) 2` (which equals `4 * m` whenever `m ≥ 1`, hence

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cyprien Tamekue, Ruiqi Chen, ShiNung Ching,
-   "On the control of recurrent neural networks using constant inputs", arXiv:2410.17199 (v1),
+   "On the control of recurrent neural networks using constant inputs", arXiv:2410.17199 (v2),
    https://arxiv.org/abs/2410.17199, DOI: https://doi.org/10.1109/TAC.2025.3615934. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 # Flow-Based Solution Representations for Nonlinear Hopfield Networks
 
 This file formalizes the chronological-calculus backward and forward solution representations
-for the controlled Hopfield RNN `x'(t) = N(x(t)) + B u(t)` (`arXiv:2410.17199v1`, Section 2 and
+for the controlled Hopfield RNN `x'(t) = N(x(t)) + B u(t)` (`arXiv:2410.17199v2`, Section 2 and
 Appendix B), including the converse characterization and `C³` regularity, specialization to the
 linear variation-of-constants formula, extension to time-varying `L¹` (`IntervalIntegrable`)
 controls, and the two-piece step-function representation (`stepStateSol` and `PiecewiseControl`).
@@ -61,7 +61,7 @@ controls, and the two-piece step-function representation (`stepStateSol` and `Pi
 
 ## Source correspondence
 
-* `tamekue2024control.tex` (`arXiv:2410.17199v1`):
+* `tamekue2024control.tex` (`arXiv:2410.17199v2`):
   * `\label{thm:backward representation}` (L245–251, proof L1090–1125):
     `stateSol_backward_representation`, `stateSol_of_backward_representation`,
     `contDiffOn_of_backward_representation`.

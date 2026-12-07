@@ -54,31 +54,26 @@ Intuitionistic Modal Logic with an Application to the Logic of Branching Spaceti
 ## Source correspondence
 
 - Compiled source `main.tex` (`arXiv:2410.13078v1`):
-  - `\label{definition:internalinterioroperator}` (Definition 3.1, L879–890): `alexandrovInt`.
-  - `\label{definition:internalclosureoperator}` (Definition 3.4, L1016–1024): `alexandrovCl`.
-  - `\label{corollary:elementwisesubsetcontainment}` (Corollary 3.7, L1097–1102):
-    `elementwise_le_iff_forces_forallProp`, `elementwise_le_iff`.
-  - `\label{proposition:interiorsemantics}` (Proposition 3.8, L1121–1127):
+  - Definition 3.1 (L879–890): `alexandrovInt`.
+  - Definition 3.4 (L1016–1024): `alexandrovCl`.
+  - Corollary 3.7 (L1097–1102): `elementwise_le_iff_forces_forallProp`, `elementwise_le_iff`.
+  - Proposition 3.8 (L1121–1127):
     `forces_memPred_alexandrovInt_iff`, `forces_memPred_alexandrovInt_iff_forallProp`.
-  - `\label{lemma:forcingsemanticsofdirectimage}` (Proposition 3.9, L1166–1172):
-    `forces_existsImage_iff_existsProp`.
-  - `\label{proposition:forcingsemanticsofinternaljoinoperator}` (Proposition 3.10, L1219–1226):
-    `forces_memPred_bigvee_iff_existsProp`.
-  - `\label{corollary:closureforcingsemantics}` (Corollary 3.11, L1297–1304):
+  - Proposition 3.9 (L1166–1172): `forces_existsImage_iff_existsProp`.
+  - Proposition 3.10 (L1219–1226): `forces_memPred_bigvee_iff_existsProp`.
+  - Corollary 3.11 (L1297–1304):
     `forces_memPred_alexandrovCl_iff`, `forces_memPred_alexandrovCl_iff_existsProp`.
   - Lemma 3.13 (L1387–1390): `alexandrovInt_isInternalMonotone`, `alexandrovCl_isInternalMonotone`.
-  - `\label{lemma:reflexivityproof}` (Lemma 3.14, L1406–1409): `alexandrovInt_le_id`.
-  - `\label{proposition:AnOrderedObjectModelsComonadAxioms}` (Proposition 3.15, L1438–1442):
+  - Lemma 3.14 (L1406–1409): `alexandrovInt_le_id`.
+  - Proposition 3.15 (L1438–1442):
     `alexandrovInt_le_comp`, `alexandrovInt_isInternalComonad`, `alexandrovInt_top`,
     `alexandrovInt_meet`.
   - Lemma 3.16 (L1472–1474): `id_le_alexandrovCl`.
-  - `\label{lemma:closure-is-a-monad}` (Lemma 3.17, L1489–1492): `alexandrovCl_comp_le`,
-    `alexandrovCl_isInternalMonad`.
-  - `\label{theorem:ordermodels(IS4)}` (Theorem 3.18, L1509–1513): `alexandrovCl_strength`,
+  - Lemma 3.17 (L1489–1492): `alexandrovCl_comp_le`, `alexandrovCl_isInternalMonad`.
+  - Theorem 3.18 (L1509–1513): `alexandrovCl_strength`,
     `alexandrovIs4OrderAlgebra`, `alexandrovIs4OrderAlgebra_sound`.
-  - `\label{lemma:symmetryimpliesdownsetandupsetareequal}` (Lemma 3.19, L1558–1561):
-    `upsegment_eq_downsegment_of_symmetric`.
-  - `\label{theorem:equivalencerelationmodels(IS5)}` (Theorem 3.21, L1597–1603):
+  - Lemma 3.19 (L1558–1561): `upsegment_eq_downsegment_of_symmetric`.
+  - Theorem 3.21 (L1597–1603):
     `alexandrovCl_adj_alexandrovInt`, `alexandrovInt_idem`, `alexandrovCl_idem`,
     `alexandrovCl_meet_alexandrovInt`, `alexandrovMaoCouple`, `alexandrovIsDistributiveOrderIs4`.
 
@@ -940,6 +935,25 @@ theorem alexandrovIs4OrderAlgebra_sound (𝒞 : Subobject.Classifier C) {X : C}
     (alexandrovIs4OrderAlgebra 𝒞 P_X P_PX P_Ω hr).evalFormula v φ =
       terminal.from W ≫ (powerObjectInternalHeytingAlgebra 𝒞 P_X).topMor :=
   Is4OrderAlgebra.sound (alexandrovIs4OrderAlgebra 𝒞 P_X P_PX P_Ω hr) v hφ
+
+/-- General internal-preorder view `Is4OrderPreorder C P_X.obj` of `alexandrovIs4OrderAlgebra`. -/
+@[expose]
+noncomputable def alexandrovIs4OrderPreorder (𝒞 : Subobject.Classifier C) {X : C}
+    (P_X : PowerObject X) (P_PX : PowerObject P_X.obj) (P_Ω : PowerObject 𝒞.Ω)
+    {r : Subobject (Limits.prod X X)} (hr : r.IsPreorderRel) :
+    Is4OrderPreorder C P_X.obj :=
+  (alexandrovIs4OrderAlgebra 𝒞 P_X P_PX P_Ω hr).toIs4OrderPreorder
+
+/-- Preorder validity of `(IS4)` in `alexandrovIs4OrderPreorder` for any internal preorder `r`. -/
+theorem alexandrovIs4OrderPreorder_sound (𝒞 : Subobject.Classifier C) {X : C}
+    (P_X : PowerObject X) (P_PX : PowerObject P_X.obj) (P_Ω : PowerObject 𝒞.Ω)
+    {r : Subobject (Limits.prod X X)} (hr : r.IsPreorderRel) {W : C}
+    (v : ℕ → (W ⟶ P_X.obj)) {φ : ModalFormula} (hφ : Is4Derivable φ) :
+    (alexandrovIs4OrderPreorder 𝒞 P_X P_PX P_Ω hr).preorder.rel.Factors
+      (Limits.prod.lift
+        (terminal.from W ≫ (alexandrovIs4OrderPreorder 𝒞 P_X P_PX P_Ω hr).preorder.topMor)
+        ((alexandrovIs4OrderPreorder 𝒞 P_X P_PX P_Ω hr).evalFormula v φ)) :=
+  Is4OrderPreorder.sound (alexandrovIs4OrderPreorder 𝒞 P_X P_PX P_Ω hr) v hφ
 
 /-- Idempotence of `alexandrovInt` (`int ∘ int = int`) when `r` is an internal preorder. -/
 theorem alexandrovInt_idem (𝒞 : Subobject.Classifier C) {X : C} (P_X : PowerObject X)

@@ -1,8 +1,10 @@
-# Formalization of *Using Schur Rings to Produce GRRs for Dihedral Groups.* (`arXiv:2401.02305v1`)
+# Formalization of *Using Schur Rings to Produce GRRs for Dihedral Groups.* (`arXiv:2401.02305v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All citations refer to the compiled LaTeX source `Paper1.tex` (`arXiv:2401.02305v1`). Every item below records a discrepancy where the stated inequality, parameter range, or table entry admits an explicit counterexample on genuine `DihedralGroup` / integer carriers under the paper's standing assumptions, together with the compiling Lean 4 counterexample and adjusted formulation.
+All citations refer to the compiled LaTeX source `Paper1.tex` (`arXiv:2401.02305v2`). Every item below records a discrepancy where the stated inequality, parameter range, or table entry admits an explicit counterexample on genuine `DihedralGroup` / integer carriers under the paper's standing assumptions, together with the compiling Lean 4 counterexample and adjusted formulation.
 
 ### 1. Section 2 — `n = 7` Exception in Theorem 2.1 and Corollary 2.1
 
@@ -52,14 +54,14 @@ All citations refer to the compiled LaTeX source `Paper1.tex` (`arXiv:2401.02305
 - **Title**: *Using Schur Rings to Produce GRRs for Dihedral Groups.*
 - **Author(s)**: Jonathan Ebejer, Josef Lauri (University of Malta)
 - **Copyright**: Copyright © 2024 Jonathan Ebejer, Josef Lauri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.02305 (`arXiv:2401.02305v1`); arXiv math.CO
+- **Source**: https://arxiv.org/abs/2401.02305 (`arXiv:2401.02305v2`); arXiv math.CO
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint `arXiv:2401.02305v1`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint `arXiv:2401.02305v2`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, lemmas, propositions, theorems, corollaries, concrete examples, and figure calculations in Sections 1–4 of `arXiv:2401.02305v1` (`Paper1.tex`, lines 1–838) are formalized **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with **zero** `sorry`, **zero** custom axioms, and **zero** external megatheorems.
+All definitions, lemmas, propositions, theorems, corollaries, concrete examples, and figure calculations in Sections 1–4 of `arXiv:2401.02305v2` (`Paper1.tex`, lines 1–838) are formalized **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with **zero** `sorry`, **zero** custom axioms, and **zero** external megatheorems.
 
 Where the preprint's statements omit boundary hypotheses or contain small-$n$ exceptions (`n = 7` in Theorem 2.1, Corollary 2.1, and row 1 of the Section 3.3 table; `n = 7, 13` in Theorem 2.2, Corollary 2.2, and the Section 4 claim for `{a, ab^3, ab^4}`; half-open bounds in Theorem 2.1 of Section 3.2 and Corollary 3.1; and the `p = 67` column-5 typo in Section 3.3), the formalization proves the sharp amended theorem alongside explicit compiling counterexamples documented in `## Formalization Notes`.
 
@@ -67,7 +69,7 @@ All paper-specific declarations live strictly inside `namespace Papers.arxiv_240
 
 ## Module Map
 
-| Module | Coverage in `arXiv:2401.02305v1` | Key Declarations |
+| Module | Coverage in `arXiv:2401.02305v2` | Key Declarations |
 |:--- |:--- |:--- |
 | `Papers/arxiv-2401-02305.lean` | Root paper export | Imports `Foundations`, `DihedralGRR`, `ModularInherit` |
 | `Papers/arxiv-2401-02305/Foundations.lean` | Section 1: GRRs, Cayley graphs, Schur rings, structure constants, $\mathbb{Z}_8$ colour graph (Figs. 1–2), automorphism correspondence (Thms. 1.5.1–1.5.2), Schur–Wielandt principle, $D_7$ GRR example, Observation 1 | `exists_iso_mulCayley_cubic_of_isGRR`, `basicElements_ofMulAutSubgroup`, `basicElements_conjClasses`, `exists_basicSets_partition_of_simpleQuantity_mem`, `cyclicEightSchurRing`, `structConst_cyclicEightB2_cyclicEightB3_cyclicEightB1`, `structConst_cyclicEightB2_cyclicEightB1_cyclicEightB4`, `existsUnique_nonid_basicCayley_adj_cyclicEight`, `dihedralSevenConnSet`, `isTrivial_ofSet_dihedralSevenConnSet`, `isGRR_mulCayley_dihedralSevenConnSet` |

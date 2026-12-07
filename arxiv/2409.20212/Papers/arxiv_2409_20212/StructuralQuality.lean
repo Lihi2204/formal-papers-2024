@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the mathematical properties of the structural quality `q_S` from
 Section 2.3,
 its exact equivalence to the Koopmans–Beckmann QAP objective in Section 4.3,
-and the four-vertex path graph `P_4` LAP degeneracy analysis (`\label{fig:ex_undet_0}`,
+and the four-vertex path graph `P_4` LAP degeneracy analysis (Fig. 1,
 `main.tex:146`) of Raphaël Candelier, *Graph matching based on similarities in structure and
 attributes* (`arXiv:2409.20212`).
 
@@ -353,7 +353,7 @@ theorem directed_trace_discrepancy_le [Fintype V_A] [Fintype V_B]
   exact h
 
 /-- Directed structural quality `q_S` lies in `[0, 1]` for every matching matrix `M`
-(`\label{eq:strucural_quality}`, `main.tex:125-133`). -/
+(Eq. (3), `main.tex:125-133`). -/
 theorem directedStructuralQuality_mem_Icc [Fintype V_A] [Fintype V_B]
     (G_A : Digraph V_A) (G_B : Digraph V_B) [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
     {M : Matrix V_A V_B ℝ} (hM : IsMatchingMatrix M) :
@@ -622,7 +622,7 @@ theorem undirected_trace_discrepancy_le [Fintype V_A] [Fintype V_B]
   rwa [hnat] at h
 
 /-- Undirected structural quality `q_S` lies in `[0, 1]` for every matching matrix `M`
-(`\label{eq:strucural_quality}`, `main.tex:125-133`). -/
+(Eq. (3), `main.tex:125-133`). -/
 theorem undirectedStructuralQuality_mem_Icc [Fintype V_A] [Fintype V_B]
     (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
@@ -981,12 +981,16 @@ theorem path4_lap_degeneracy (a b c : ℝ) (habc : 2 * b < a + c) :
 
 /-- Concrete 2-vertex undirected graph with one non-loop edge `{0, 1}` and one self-loop `{0, 0}`,
 used to witness non-vacuity of self-loop structural quality bounds. -/
-@[expose] def twoVertexLoopGraph : UndirectedGraph (Fin 2) where
-  Adj u v := (u = 0 ∧ v = 0) ∨ u ≠ v
-  symm := ⟨fun _ _ h ↦ by
-    rcases h with ⟨rfl, rfl⟩ | hne
-    · exact Or.inl ⟨rfl, rfl⟩
-    · exact Or.inr hne.symm⟩
+@[expose] def twoVertexLoopGraph : UndirectedGraph (Fin 2) :=
+  UndirectedGraph.mk (fun u v ↦ (u = 0 ∧ v = 0) ∨ u ≠ v)
+    ⟨fun _ _ h ↦ by
+      rcases h with ⟨rfl, rfl⟩ | hne
+      · exact Or.inl ⟨rfl, rfl⟩
+      · exact Or.inr hne.symm⟩
+
+theorem twoVertexLoopGraph_adj_iff (u v : Fin 2) :
+    twoVertexLoopGraph.Adj u v ↔ (u = 0 ∧ v = 0) ∨ u ≠ v :=
+  UndirectedGraph.mk_adj _ _ u v
 
 instance instDecidableRelTwoVertexLoopGraph : DecidableRel twoVertexLoopGraph.Adj :=
   fun u v ↦ inferInstanceAs (Decidable ((u = 0 ∧ v = 0) ∨ u ≠ v))
@@ -1007,14 +1011,14 @@ theorem structuralQuality_nonvacuity_witness :
       induction e using Sym2.ind with
       | _ u v =>
         rw [UndirectedGraph.mem_edgeFinset_iff, UndirectedGraph.hasEdge_mk]
-        fin_cases u <;> fin_cases v <;> simp [twoVertexLoopGraph]
+        fin_cases u <;> fin_cases v <;> simp [twoVertexLoopGraph_adj_iff]
     rw [hset]
     decide
   have hloops : twoVertexLoopGraph.selfLoopCount = 1 := by
     rw [UndirectedGraph.selfLoopCount_eq_card]
     have hset : (Finset.univ.filter fun v : Fin 2 ↦ twoVertexLoopGraph.Adj v v) = {0} := by
       ext v
-      fin_cases v <;> simp [twoVertexLoopGraph]
+      fin_cases v <;> simp [twoVertexLoopGraph_adj_iff]
     rw [hset]
     decide
   refine ⟨isMatchingMatrix_equiv (Equiv.refl (Fin 2)), hedges, hloops, ?_, by norm_num⟩

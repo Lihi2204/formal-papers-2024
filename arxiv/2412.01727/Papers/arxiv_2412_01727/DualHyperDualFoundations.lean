@@ -65,7 +65,7 @@ Derkaoui, F. Hathout, M. Bekar, and Y. Yayli, *Ruled surfaces and hyper-dual tan
 - Section 2.1, Eqs. (3)–(5), Theorem 2: `dualVecNorm`, `sq_dualVecNorm`,
   `eq_dualVecNorm_of_sq_eq`, `UnitDualSphere`, `unitDualSphereEquivTangentSphere`,
   `unitDualSphereEquivIntrinsic`, `orientedLineOverEquiv`, `studyMapEquiv`.
-- Section 3, Eqs. (6)–(10), Eq. (14), Corollary 5: `hyperDualInner_eq_four_components`,
+- Section 3, Eqs. (6)–(10), and Section 4, Eq. (14): `hyperDualInner_eq_four_components`,
   `hyperDualVecSnd_cross`, `hyperDualVecNorm`, `sq_hyperDualVecNorm`,
   `eq_hyperDualVecNorm_of_sq_eq`, `hyperDualVecNorm_snd_snd`,
   `erratum_eq_2_4_printed_norm_counterexample`, `isUnitHyperDualVec_iff_four_components`,
@@ -868,10 +868,11 @@ theorem studyMapEquiv_apply_of_mem (L : OrientedLine3) {p : ℝ³} (hp : p ∈ L
 
 /-- Real part of `studyMapEquiv L` equals the line direction `L.dir`. -/
 theorem dualVecFst_studyMapEquiv (L : OrientedLine3) : dualVecFst (studyMapEquiv L).1 = L.dir := by
-  simp
+  rw [studyMapEquiv_val L, dualVecFst_mkDualVec]
 /-- Dual part of `studyMapEquiv L` equals the Plücker moment `L.moment`. -/
 theorem dualVecSnd_studyMapEquiv (L : OrientedLine3) :
-    dualVecSnd (studyMapEquiv L).1 = L.moment := by simp
+    dualVecSnd (studyMapEquiv L).1 = L.moment := by
+  rw [studyMapEquiv_val L, dualVecSnd_mkDualVec]
 @[simp, grind =] theorem studyMapEquiv_symm_dir (A : UnitDualSphere) :
     (studyMapEquiv.symm A).dir = dualVecFst A.1 := by rfl
 
@@ -1474,13 +1475,13 @@ theorem exists_nondegenerate_unitHyperDualUnitVec :
     linarith
 
 /-- Inhabitedness of `UnitHyperDualUnitSphere`. -/
-instance instNonemptyUnitHyperDualUnitSphere : Nonempty UnitHyperDualUnitSphere :=
+scoped instance instNonemptyUnitHyperDualUnitSphere : Nonempty UnitHyperDualUnitSphere :=
   let ⟨A₂, hA₂, _⟩ := exists_nondegenerate_unitHyperDualUnitVec; ⟨⟨A₂, hA₂⟩⟩
 /-- Inhabitedness of `UnitHyperDualSphere`. -/
-instance instNonemptyUnitHyperDualSphere : Nonempty UnitHyperDualSphere :=
+scoped instance instNonemptyUnitHyperDualSphere : Nonempty UnitHyperDualSphere :=
   let ⟨A₂, hA₂, _⟩ := exists_nondegenerate_unitHyperDualUnitVec; ⟨⟨A₂, hA₂.1⟩⟩
 /-- Inhabitedness of `UnitDualSphere`. -/
-instance instNonemptyUnitDualSphere : Nonempty UnitDualSphere :=
+scoped instance instNonemptyUnitDualSphere : Nonempty UnitDualSphere :=
   let ⟨A₂, hA₂, _⟩ := exists_nondegenerate_unitHyperDualUnitVec; ⟨⟨hyperDualVecSnd A₂, hA₂.2⟩⟩
 
 end Papers.arxiv_2412_01727

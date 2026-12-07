@@ -32,7 +32,7 @@ boundedness of the exact partial gradients `‖∇_y ϕ(x, y)‖ ≤ M` and opti
 
 ## Source correspondence
 
-From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v3`):
+From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v4`):
 - Sion saddle optimality and optimal subgradient norm bound (`SLDC_arxiv_v3.tex` L869--922):
   `isMinOn_dmaxPhi_slice_of_proximalMap`, `norm_proximal_subgradient_le_M`,
   `metricProj_argmax_add_smul`.

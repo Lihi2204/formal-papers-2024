@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Linfeng Ye, Shayan Mohajer Hamidi, Renhao
    Tan, En-Hui Yang, "Bayes Conditional Distribution Estimation for Knowledge Distillation Based
-   on Conditional Mutual Information", arXiv:2401.08732 (v1), https://arxiv.org/abs/2401.08732v1.
+   on Conditional Mutual Information", arXiv:2401.08732 (v2), https://arxiv.org/abs/2401.08732v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.InformationTheory.KullbackLeibler.Finite
 Population conditional mutual information (CMI) identities, label-conditioned output centroids,
 fiberwise and total CMI bridges between `InformationTheory.mutualInfoRV` /
 `InformationTheory.condMutualInfoRV` / `InformationTheory.condMutualInfoRVReal` and `modelCMI`,
-and per-class and global cluster-concentration characterizations for `arXiv:2401.08732v1`.
+and per-class and global cluster-concentration characterizations for `arXiv:2401.08732v2`.
 All results hold under standard Lean axioms.
 
 ## Main declarations
@@ -56,7 +56,7 @@ All results hold under standard Lean axioms.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2401.08732v1`):
+In `main.tex` (`arXiv:2401.08732v2`):
 * Section 4.1 (`main.tex:224-228`): `condEntropyRVReal_modelInputRV_modelTrueLabelRV`,
   `condMutualInfoRVReal_eq_condEntropyReal_sub`, `condMutualInfoRVReal_le_iff_condEntropyRVReal_le`.
 * Section 4.2, and `\label{eq:CMI}` (`main.tex:234-248`):

@@ -35,7 +35,7 @@ simulation model of `arXiv:2405.17318` (under standard Lean axioms):
    witness (`α = 3`, `sinBasisLp`, `paretoMeasure 1 3`, `gaussianReal 0 (1 / 2)`).
 
 Lemmas `l:sim1`, `l:sim2`, and the orthogonal `χ = 1` example (`eq:XY_1`) are formalized in
-`Papers/arxiv-2405.17318/OrthogonalChiModel.lean`.
+`Papers/arxiv_2405_17318/OrthogonalChiModel.lean`.
 -/
 
 public section
@@ -1379,7 +1379,7 @@ theorem nineCoordSingleTail_isRegularlyVaryingAlong_signed {Ω H : Type*} [Measu
 (`ecc.tex:335-350`), taking `φ_j = sinBasisLp j`, `Z ~ paretoMeasure 1 3`, and independent
 `N_m ~ gaussianReal 0 (1 / 2)` for every slot `j₀ : Fin 9`. -/
 theorem nineCoordSingleTail_concrete_L2_witness (j₀ : Fin 9) :
-    let H := MeasureTheory.Lp ℝ 2 (volume.restrict (Set.Icc (0 : ℝ) 1))
+    (let H := MeasureTheory.Lp ℝ 2 (volume.restrict (Set.Icc (0 : ℝ) 1))
     let _ : MeasurableSpace H := borel H
     let P : Measure (ℝ × (Fin 8 → ℝ)) :=
       (paretoMeasure 1 3).prod (Measure.pi fun _ : Fin 8 ↦ gaussianReal 0 (1 / 2))
@@ -1392,7 +1392,7 @@ theorem nineCoordSingleTail_concrete_L2_witness (j₀ : Fin 9) :
       IsRegularlyVaryingAlong P X 3 (fun n : ℕ ↦ (n : ℝ) ^ (3 : ℝ)⁻¹)
         (polarLimitMeasure 3 1 (Measure.dirac ⟨φ j₀, by
           have ho : Orthonormal ℝ φ := orthonormal_sinBasisLp.comp Fin.val Fin.val_injective
-          simp [ho.norm_eq_one j₀]⟩)) := by
+          simp [ho.norm_eq_one j₀]⟩))) := by
   intro H _ P φ X
   have h2_ne : Fact ((2 : ENNReal) ≠ ⊤) := ⟨by norm_num⟩
   have hb : BorelSpace H := ⟨rfl⟩

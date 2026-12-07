@@ -25,7 +25,7 @@ This module formalizes the capacitated facility location results in Section 3
   set `CFLProblem.feasibleSet`, objective `CFLProblem.objective`, continuous constraint matrix
   `cflMatrix`, core bipartite incidence submatrix `cflSubmatrix`, and canonical MILP embedding
   `CFLProblem.toMixedIntegerProblem`.
-- **Theorem 3.6 (`\label{Theorem:CFL:Delta-regular}`, `section_misl.tex:312-319`)**:
+- **Theorem 3.6 (`section_misl.tex:312-319`)**:
   `cfl_isDeltaRegular` and `CFLProblem.toMixedIntegerProblem_A_isDeltaRegular` proving
   `Δ^{CFL} = lcm(|a^1|, …, |a^μ|)`.
 - **Single-sourcing extension (`section_misl.tex:321-323`)**: `cflSingleSourceMatrix` and
@@ -57,10 +57,10 @@ This module formalizes the capacitated facility location results in Section 3
 
 Formalizes `section_misl.tex`, lines 285–330 (`arXiv:2410.22147v1`):
 
-- `\label{eq:CFL}` (`section_misl.tex:296-305`): `CFLProblem`, `CFLProblem.objective`,
+- Eq. (11) (`section_misl.tex:296-305`): `CFLProblem`, `CFLProblem.objective`,
   `CFLProblem.feasibleSet`, `CFLProblem.toMixedIntegerProblem`, `CFLProblem.objective_eq_mip`,
   `CFLProblem.mem_feasibleSet_iff_mem_mip`.
-- `\label{Theorem:CFL:Delta-regular}` (`section_misl.tex:312-319`): `cflDelta`, `cflDelta_pos`,
+- Theorem 3.6 (`section_misl.tex:312-319`): `cflDelta`, `cflDelta_pos`,
   `cflMatrix`, `cflSubmatrix`, `cflSubmatrix_ones_isTotallyUnimodular`,
   `cflSubmatrix_isDeltaRegular`, `cfl_isDeltaRegular`,
   `CFLProblem.toMixedIntegerProblem_A_isDeltaRegular`.
@@ -70,7 +70,10 @@ Formalizes `section_misl.tex`, lines 285–330 (`arXiv:2410.22147v1`):
 
 ## Formalization Notes
 
-None.
+- **Corollary 3.7 (`section_misl.tex:327-329`)**: `cfl_isMinimalDeltaRegular` and
+  `CFLProblem.toMixedIntegerProblem_A_isMinimalDeltaRegular` explicitly assume `hη : 0 < η`
+  (matching the paper's convention `[η] = {1, …, η}` with at least one facility), since at
+  `η = 0` the constraint matrix has empty column index and is `1`-regular regardless of `a`.
 -/
 
 public section

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rohan Bolle, Ibrahim Jarra, Jeffery A.
    Secrest, "An Exposition on the Kaniadakis \kappa-Deformed Decay Differential Equation",
-   arXiv:2409.16372 (v1), https://arxiv.org/abs/2409.16372. Original paper copyright (c) 2024
+   arXiv:2409.16372 (v2), https://arxiv.org/abs/2409.16372. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,10 +24,10 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
-# Numerical Methods for the $\kappa$-Deformed Decay ODE (`arXiv:2409.16372v1`, §8)
+# Numerical Methods for the $\kappa$-Deformed Decay ODE (`arXiv:2409.16372v2`, §8)
 
 Formalizes Section 8 (Numerical Methods: Euler, Adams–Bashforth 2-step, RK4) of Bolle, Jarra,
-and Secrest (`arXiv:2409.16372v1`), under standard Lean axioms.
+and Secrest (`arXiv:2409.16372v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ and Secrest (`arXiv:2409.16372v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-`IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v1`):
+`IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v2`):
 * Lines 570–597 (§8.1 Euler): `norm_kappaDecaySlope_sub_le`,
   `lipschitzWith_kappaDecaySlope`, `kappaEulerStep`, `kappaEulerStep_eq_tangentLine`,
   `kappaEulerSeq`, `kappaEulerSeq_eq_prod`, `kappaEulerSeq_zero_param`,
@@ -83,7 +83,7 @@ and Secrest (`arXiv:2409.16372v1`), under standard Lean axioms.
 
 See `Papers/arxiv-2409.16372/README.md` (`## Formalization Notes`) and
 `Papers/arxiv-2409.16372/Counterexamples.lean` for discrepancies in
-`IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v1`) within §§8.2–8.3
+`IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v2`) within §§8.2–8.3
 (line 605 and lines 622–628).
 -/
 

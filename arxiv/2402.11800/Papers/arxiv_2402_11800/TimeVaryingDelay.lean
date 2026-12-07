@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Arman Adibi, Nicolo Dal Fabbro, Luca
    Schenato, Sanjeev Kulkarni, H. Vincent Poor, George J. Pappas, Hamed Hassani, Aritra Mitra,
    "Stochastic Approximation with Delayed Updates: Finite-Time Rates under Markovian Sampling",
-   arXiv:2402.11800 (v1), https://arxiv.org/abs/2402.11800v1. Original paper copyright (c) 2024
+   arXiv:2402.11800 (v3), https://arxiv.org/abs/2402.11800v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2402_11800.MarkovMixing
 Core recursion, decomposition, measurability, $L^2$ integrability, drift bounds (`th:thm2_l1`),
 and expectation bounds for `tvJ1`, `tvJ2`, and `-tvJ3` (`th:thm2_l2`) for stochastic
 approximation with arbitrary bounded time-varying delays under Markovian sampling
-(`arXiv:2402.11800v1`, Section 4 and Appendix B.2).
+(`arXiv:2402.11800v3`, Section 4 and Appendix B.2).
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ approximation with arbitrary bounded time-varying delays under Markovian samplin
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2402.11800v1`):
+* `main.tex` (`arXiv:2402.11800v3`):
   * `\label{eq:delayedSA}`, `\label{eqdelaymain}`: `timeVaryingDelaySeq`.
   * `\label{eq:analTauMax}`, `\label{eq:3TsVanilla}`: `tvDelayError`, `tvJ1`, `tvJ2`, `tvJ3`,
     `tv_dist_sq_succ`.

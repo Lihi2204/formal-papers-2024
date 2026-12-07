@@ -31,9 +31,10 @@ This module formalizes Section 6 (Theorem 4) of `arXiv:2405.15532v1` under stand
    `(H²(𝒰))⁴` initial data.
 2. Supercritical `E*` global asymptotic stability
    `isEndemicGloballyAsymptoticallyStableL2_endemic_of_one_lt` (`1 < R₀`,
-   `∃ c₀ > 0, c₀ ≤ ψ₀ 1` a.e.) via uniform `S`/`C`-floors, `[1, T]` Volterra dissipation,
-   one-sided Lipschitz Barbălat decay for `S - S*`, shifted integral balance +
-   Poincaré–Wirtinger averaging for `C - C*`, and damped decay for `(H, R)`.
+   `¬ (ψ₀ 1 =ᵐ[μ] 0)`) via Neumann heat-kernel positivity mixing to a positive essential floor,
+   uniform `S`/`C`-floors, `[1, T]` Volterra dissipation, one-sided Lipschitz Barbălat decay for
+   `S - S*`, shifted integral balance + Poincaré–Wirtinger averaging for `C - C*`, and damped
+   decay for `(H, R)`.
 3. Complete dichotomy `schr_global_stability_theorem`.
 
 ## Main declarations
@@ -44,8 +45,7 @@ This module formalizes Section 6 (Theorem 4) of `arXiv:2405.15532v1` under stand
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2405.15532v1`): Section 6 (`\label{S6}`,
-  `\label{E6.1}`–`\label{E6.2}`, Theorem 4).
+- `paper.tex` (`arXiv:2405.15532v1`): Section 6 (Eqs. (12)–(13), Theorem 4).
 -/
 
 public section
@@ -1042,21 +1042,24 @@ theorem isGloballyAsymptoticallyStableL2_drugFree_of_lt_one
   exact tendsto_l2EquilibriumDist_of_components h𝒰 u (drugFreeEquilibrium r) fun i ↦ by
     fin_cases i <;> dsimp only <;> assumption
 
-/-- Supercritical `(L²(𝒰))⁴` global asymptotic stability of the endemic equilibrium `E*` over
-all non-negative `(H²(𝒰))⁴` initial data uniformly bounded below in the active cocaine
-compartment (`∃ c₀ > 0, c₀ ≤ ψ₀ 1` a.e.), whenever `1 < R₀`. -/
-theorem isEndemicGloballyAsymptoticallyStableL2_endemic_of_one_lt
+private lemma schr_endemic_tendsto_of_pos_lower
     {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
     (h𝒰 : IsSmoothConnectedDomain (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
-    (r : EpidemicRates) (hR0 : 1 < basicReproductionNumber r) :
-    IsEndemicGloballyAsymptoticallyStableL2 𝒰 h𝒰.isBounded 4 r.d (schrReaction r)
-      1 (endemicEquilibrium r) := by
+    (r : EpidemicRates) (hR0 : 1 < basicReproductionNumber r)
+    {ψ₀ : Fin 4 → Wkp volume 𝒰 2 2} {u : Fin 4 → ℝ → W1p volume 𝒰 2}
+    (hψ₀ : ∀ i : Fin 4, 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+      (Wkp.value 2 (ψ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ))
+    {c₀ : ℝ} (hc₀ : 0 < c₀)
+    (hc₀_le : (fun _ : EuclideanSpace ℝ (Fin 2) ↦ c₀)
+      ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+      (Wkp.value 2 (ψ₀ 1) : EuclideanSpace ℝ (Fin 2) → ℝ))
+    (hu : IsGlobalStrongReactionDiffusionSolution 𝒰 4 r.d (schrReaction r)
+      (fun i ↦ Wkp.firstOrder 1 (ψ₀ i)) u) :
+    Tendsto (fun t ↦ l2EquilibriumDist 𝒰 h𝒰.isBounded 4
+      (fun i ↦ W1p.value (u i t)) (endemicEquilibrium r)) atTop (𝓝 0) := by
   let _ : IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) :=
     isFiniteMeasure_restrict_of_isBounded h𝒰.isBounded
   let μ := volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))
-  rw [isEndemicGloballyAsymptoticallyStableL2_iff]
-  refine ⟨isLyapunovStableL2_endemic_of_one_lt h𝒰.isSmoothBoundedDomain r hR0,
-    fun ψ₀ u hψ₀ ⟨c₀, hc₀, hc₀_le⟩ hu ↦ ?_⟩
   obtain ⟨K_max, hK_pos, hΛ_le, hbds, hu0_init, hcont⟩ :=
     schr_global_uniform_bounds h𝒰.isSmoothBoundedDomain r hψ₀ hu
   obtain ⟨hint_u0, hint_grad1⟩ := endemic_volterra_integral_bound h𝒰 r hR0 hK_pos hΛ_le hc₀
@@ -1149,14 +1152,56 @@ theorem isEndemicGloballyAsymptoticallyStableL2_endemic_of_one_lt
   exact tendsto_l2EquilibriumDist_of_components h𝒰.isSmoothBoundedDomain u
     (endemicEquilibrium r) fun i ↦ by fin_cases i <;> dsimp only <;> assumption
 
+/-- Supercritical `(L²(𝒰))⁴` global asymptotic stability of the endemic equilibrium `E*` over
+all non-negative `(H²(𝒰))⁴` initial data with non-vanishing active cocaine compartment
+(`¬ (ψ₀ 1 =ᵐ[μ] 0)`), whenever `1 < R₀`. -/
+theorem isEndemicGloballyAsymptoticallyStableL2_endemic_of_one_lt
+    {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
+    (h𝒰 : IsSmoothConnectedDomain (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
+    (r : EpidemicRates) (hR0 : 1 < basicReproductionNumber r) :
+    IsEndemicGloballyAsymptoticallyStableL2 𝒰 h𝒰.isBounded 4 r.d (schrReaction r)
+      1 (endemicEquilibrium r) := by
+  let _ : IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) :=
+    isFiniteMeasure_restrict_of_isBounded h𝒰.isBounded
+  let μ := volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))
+  rw [isEndemicGloballyAsymptoticallyStableL2_iff]
+  refine ⟨isLyapunovStableL2_endemic_of_one_lt h𝒰.isSmoothBoundedDomain r hR0,
+    fun ψ₀ u hψ₀ hψ₀_ne hu ↦ ?_⟩
+  obtain ⟨_, _, hinv⟩ := exists_sum_bound_of_isGlobalStrongSCHRSolution r
+    h𝒰.isSmoothBoundedDomain hψ₀ (isGlobalStrongSCHRSolution_iff.mpr hu)
+  have hnn : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin 4,
+      0 ≤ᵐ[μ] (W1p.value (u i t) : EuclideanSpace ℝ (Fin 2) → ℝ) := fun t ht ↦ (hinv t ht).1
+  have hF_low : ∀ y : Fin 4 → ℝ, (∀ j, 0 ≤ y j) →
+      -(r.η₂ + r.σ + r.γ₁) * y 1 ≤ schrReaction r y 1 := fun y hy ↦ by
+    rw [schrReaction_one]
+    linarith [mul_nonneg (mul_nonneg r.β_pos.le (hy 0)) (hy 1)]
+  obtain ⟨T₂, c₁, ψ₀', u', _, hc₁, hψ₀', hc₁_le, hu', hu'_eq⟩ :=
+    exists_pos_lower_shift_of_ne_ae_zero h𝒰 r.d_pos
+      (by positivity [r.η₂_pos, r.σ_pos, r.γ₁_pos]) (schrReaction r) 1
+      hu hnn hF_low (hψ₀ 1) hψ₀_ne
+  have htend' := schr_endemic_tendsto_of_pos_lower h𝒰 r hR0 hψ₀' hc₁ hc₁_le hu'
+  have hshift_eq : (fun t : ℝ ↦ l2EquilibriumDist 𝒰 h𝒰.isBounded 4
+      (fun i ↦ W1p.value (u' i t)) (endemicEquilibrium r))
+      =ᶠ[atTop] fun t : ℝ ↦ l2EquilibriumDist 𝒰 h𝒰.isBounded 4
+        (fun i ↦ W1p.value (u i (T₂ + t))) (endemicEquilibrium r) := by
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+    congr 1; ext i; rw [hu'_eq i t ht]
+  have htend_shift : Tendsto (fun t : ℝ ↦ l2EquilibriumDist 𝒰 h𝒰.isBounded 4
+      (fun i ↦ W1p.value (u i (T₂ + t))) (endemicEquilibrium r)) atTop (𝓝 0) :=
+    htend'.congr' hshift_eq
+  have hsub_top : Tendsto (fun s : ℝ ↦ s - T₂) atTop atTop :=
+    Filter.tendsto_atTop.mpr fun B ↦ eventually_atTop.mpr ⟨B + T₂, fun s hs ↦ by linarith⟩
+  exact (htend_shift.comp hsub_top).congr' (by
+    filter_upwards [eventually_ge_atTop T₂] with s hs
+    simp only [Function.comp_def, add_sub_cancel])
+
 /-- **Theorem 4 (Global asymptotic stability dichotomy in `(L²(𝒰))⁴`)**: on any smooth bounded
 connected planar domain `𝒰 ⊂ ℝ²`:
 - If `R₀ < 1`, the drug-free equilibrium `E_f` is globally asymptotically stable in `(L²(𝒰))⁴`
   over all non-negative `(H²(𝒰))⁴` initial data.
 - If `1 < R₀`, `E_f` is neither Lyapunov nor globally asymptotically stable, unconditional global
   asymptotic stability of `E*` fails on the `C⁰ = 0` invariant boundary, and `E*` is globally
-  asymptotically stable over all non-negative `(H²(𝒰))⁴` initial data satisfying `c₀ ≤ ψ₀ 1` a.e.
-  for some `c₀ > 0`. -/
+  asymptotically stable over all non-negative `(H²(𝒰))⁴` initial data with `¬ (ψ₀ 1 =ᵐ[μ] 0)`. -/
 theorem schr_global_stability_theorem
     {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
     (h𝒰 : IsSmoothConnectedDomain (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))

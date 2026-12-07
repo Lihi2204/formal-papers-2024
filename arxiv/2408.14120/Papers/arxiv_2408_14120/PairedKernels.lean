@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Cristina Câmara, Jonathan R. Partington,
-   "Kernels of paired operators and their adjoints", arXiv:2408.14120 (v1),
+   "Kernels of paired operators and their adjoints", arXiv:2408.14120 (v2),
    https://arxiv.org/abs/2408.14120. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -72,7 +72,7 @@ kernel-adjoint dichotomies.
 ## Source correspondence
 
 - M. Cristina Câmara and Jonathan R. Partington, *Kernels of paired operators and their adjoints*,
-  `arXiv:2408.14120v1` (`main.tex`, Section 3 `\label{sec:3}`,
+  `arXiv:2408.14120v2` (`main.tex`, Section 3 `\label{sec:3}`,
   lines 535–693):
   - Eq. (3.4) (`main.tex:552-554`):
     `map_orthogonalProjection_ker_pairedOp_eq_quotientToeplitzKer`,

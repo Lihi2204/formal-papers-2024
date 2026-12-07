@@ -1,5 +1,7 @@
 # Asymptotic Lower Bounds for the Feedback Arc Set Problem in Random Graphs
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Harvey Diamond, Mark Kon, and Louise Raphael, *Asymptotic Lower Bounds for the Feedback Arc Set Problem in Random Graphs* (`arXiv:2409.16443`, publication date `2025-07-09`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`, `module` system) formalization of Harvey Diamond, Mark Kon, a
 - **Title**: *Asymptotic Lower Bounds for the Feedback Arc Set Problem in Random Graphs*
 - **Author(s)**: Harvey Diamond, Mark Kon, Louise Raphael
 - **Copyright**: Copyright © 2025 Harvey Diamond, Mark Kon, Louise Raphael (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.16443 (`arXiv:2409.16443`, publication date `2025-07-09`); DOI: https://doi.org/10.61091/jcmcc128-17; *Journal of Combinatorial Mathematics and Combinatorial Computing* 128:267–277, November 2025 (compiled source `main.tex`).
+- **Source**: https://arxiv.org/abs/2409.16443 (`arXiv:2409.16443v3`, publication date `2025-07-09`); DOI: https://doi.org/10.61091/jcmcc128-17; *Journal of Combinatorial Mathematics and Combinatorial Computing* 128:267–277, November 2025 (compiled source `main.tex`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2409_16443/*.lean` and [`Papers/arxiv_2409_16443.lean`](Papers/arxiv_2409_16443/)) and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

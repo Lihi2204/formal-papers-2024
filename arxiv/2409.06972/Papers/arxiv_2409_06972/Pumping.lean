@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Havel, Zbyněk Křivka, Alexander
    Meduna, "How to Demonstrate Metalinearness and Regularity by Tree-Restricted General
-   Grammars", arXiv:2409.06972, https://arxiv.org/abs/2409.06972, DOI:
+   Grammars", arXiv:2409.06972v1, https://arxiv.org/abs/2409.06972, DOI:
    https://doi.org/10.4204/EPTCS.407.7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,8 +28,7 @@ standard-Lean-axioms counterexamples in `Counterexamples.lean`:
 * **`not_isLinearLanguage_L2`:** `L₂ = {a^m b^m c^n d^n | m, n ≥ 1}` is not `1`-linear.
 * **`not_isMetalinear_of_sixAlphabet`:** Any language `L` over `{a, c, d, e, f, b}` satisfying
   `{a^p c^m d^m e^n f^n b^p | p, m, n ≥ 1} ⊆ L ⊆ {a^p c^m d^m e^n f^n b^p | p, m, n ≥ 0}` is not
-  metalinear (used simultaneously for Definition 6 `\label{def:alt}` and unrestricted Definition 3
-  `\label{def:k-lin}`).
+  metalinear (used simultaneously for Definition 7 and unrestricted Definition 3).
 * **`not_isRegular_anbn`:** `{a^n b^n | n ≥ 1}` is not regular (via DFA pigeonhole).
 -/
 

@@ -1,7 +1,9 @@
-# Cover numbers by certain graph families (`arXiv:2412.08980v1`)
+# Cover numbers by certain graph families (`arXiv:2412.08980v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of Márton Marits, *Cover numbers by certain graph families*
-(`arXiv:2412.08980v1`, `2024-12-12`), proved strictly under standard Lean axioms (`propext`,
+(`arXiv:2412.08980v2`, `2024-12-12`), proved strictly under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with sharp edge-case repairs and explicit counterexamples
 documented below under [Formalization Notes](#formalization-notes).
 
@@ -10,7 +12,7 @@ documented below under [Formalization Notes](#formalization-notes).
 - **Title**: *Cover numbers by certain graph families*
 - **Author(s)**: Márton Marits (Yokohama National University)
 - **Copyright**: Copyright © 2024 Márton Marits (retained under CC BY 4.0).
-- **Source**: <https://arxiv.org/abs/2412.08980> (`arXiv:2412.08980v1`, publication date `2024-12-12`)
+- **Source**: <https://arxiv.org/abs/2412.08980> (`arXiv:2412.08980v2`, publication date `2024-12-12`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   <https://creativecommons.org/licenses/by/4.0/> (legal code:
   <https://creativecommons.org/licenses/by/4.0/legalcode>)
@@ -30,7 +32,7 @@ documented below under [Formalization Notes](#formalization-notes).
 
 - Umbrella module: [`Papers/arxiv_2412_08980.lean`](Papers/arxiv_2412_08980/)
   (`'Papers.arxiv_2412_08980'`, all paper declarations in `namespace Papers.arxiv_2412_08980`).
-- Every compiled mathematical claim in `main.tex` (`arXiv:2412.08980v1`)
+- Every compiled mathematical claim in `main.tex` (`arXiv:2412.08980v2`)
   is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)—including
   elementary proofs of Berge perfection for unipolar, co-unipolar, generalized split, and
   comparability graphs and an elementary $3$-uniform Ramsey proof of the unbounded
@@ -56,11 +58,11 @@ Supporting reusable graph-theory infrastructure developed alongside this formali
 ## Formalization Notes
 
 The following four formal statement and proof discrepancies were identified when formalizing Márton
-Marits, *Cover numbers by certain graph families* (`arXiv:2412.08980v1`, `2024-12-12`,
+Marits, *Cover numbers by certain graph families* (`arXiv:2412.08980v2`, `2024-12-12`,
 `main.tex`). Each is accompanied by a compiling counterexample under
 standard Lean axioms and a proved sharp repair.
 
-1. **Edgeless graphs in Theorem `thm:triv` (`main.tex:80–88`, `arXiv:2412.08980v1`)**:
+1. **Edgeless graphs in Theorem `thm:triv` (`main.tex:80–88`, `arXiv:2412.08980v2`)**:
    - *Source statement*: Theorem `thm:triv` states that $\mathcal{P} \subseteq \mathcal{Q}$ if and
      only if $c_{\mathcal{P}}(G) \ge c_{\mathcal{Q}}(G)$ for all graphs $G$, arguing that
      $P \in \mathcal{P}$ satisfies $c_{\mathcal{P}}(P) = 1$, whence $c_{\mathcal{Q}}(P) = 1$ and
@@ -79,7 +81,7 @@ standard Lean axioms and a proved sharp repair.
      Corollary at `main.tex:127–131` holds verbatim and is proved in
      `Papers.arxiv_2412_08980.isChiBoundedClass_iff_forall_ceil_le_edgeCoveringNumber`.)
 
-2. **Disjoint-union construction in the proof of Theorem `thm:far` (`main.tex:204`, `arXiv:2412.08980v1`)**:
+2. **Disjoint-union construction in the proof of Theorem `thm:far` (`main.tex:204`, `arXiv:2412.08980v2`)**:
    - *Source proof*: While the statement of Theorem `thm:far` (`main.tex:152–154`) holds for all
      $0 < k \le \ell$, line 204 of its proof sets $G = Z_{2^\ell} \sqcup K_{2^\ell}$ and writes:
      "If $k = 2$, then we are done. Otherwise take a graph $R_k$ which has
@@ -99,7 +101,7 @@ standard Lean axioms and a proved sharp repair.
      proved cleanly in `Papers.arxiv_2412_08980.exists_edgeCoveringNumber_chiEqOmega_eq_and_le_perfect`
      using $K_{2^\ell} \sqcup Z_{(2^\ell)^k}$ ($\omega = 2^\ell$, $\chi = (2^\ell)^k$).
 
-3. **Omitted ceiling in Theorem `thm:far3` (`main.tex:160–162`, `arXiv:2412.08980v1`)**:
+3. **Omitted ceiling in Theorem `thm:far3` (`main.tex:160–162`, `arXiv:2412.08980v2`)**:
    - *Source statement*: Theorem `thm:far3` asserts that for $0 < k \le \ell$, there exists a GSP
      graph $A_{k,\ell}$ with $c_{\mathbf{coUNIP}}(A_{k,\ell}) = \min\{k, \log \ell\}$.
    - *Formal discrepancy*: For non-power-of-two $\ell$ (such as $k = \ell = 3$), $\log_2 3 \in (1, 2)$
@@ -113,7 +115,7 @@ standard Lean axioms and a proved sharp repair.
      `Papers.arxiv_2412_08980.disjCliques_isGeneralizedSplit_and_edgeCoveringNumber_isCoUnipolar`
      and `Papers.arxiv_2412_08980.exists_isGeneralizedSplit_edgeCoveringNumber_isCoUnipolar`.
 
-4. **Omitted ceiling in Theorem `thm:far4` (`main.tex:164–166`, `arXiv:2412.08980v1`)**:
+4. **Omitted ceiling in Theorem `thm:far4` (`main.tex:164–166`, `arXiv:2412.08980v2`)**:
    - *Source statement*: Theorem `thm:far4` asserts that for $k \ge 1$, there exists a co-unipolar
      graph $B_k$ with $c_{\mathbf{BIP}}(B_k) = \log k$ (omitting the ceiling written in its proof
      at `main.tex:228`).

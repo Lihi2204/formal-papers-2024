@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Monteverdi, Elizabeth
    Winstanley, "Some addition theorems for spin-weighted spherical harmonics", arXiv:2410.23201
-   (v1), https://arxiv.org/abs/2410.23201v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2410.23201v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,10 +17,10 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
-# Formalization Notes Counterexamples for `arXiv:2410.23201v1`
+# Formalization Notes Counterexamples for `arXiv:2410.23201v2`
 
 Formalizes explicit counterexamples on genuine `swsh` and `eulerAngles` carriers refuting the
-sign and phase discrepancies in `swsh.tex` (`arXiv:2410.23201v1`),
+sign and phase discrepancies in `swsh.tex` (`arXiv:2410.23201v2`),
 under standard Lean axioms. Every counterexample states the standing quantum-number admissibility
 and regular spherical-coordinate assumptions explicitly, including `sin θ ≠ 0`, `sin θ' ≠ 0`, and
 `sin (φ - φ') ≠ 0` so the Euler-angle identities (`\label{eq:alpha}`–`\label{eq:gamma}`,
@@ -41,7 +41,7 @@ eqs. `(3.7a)`–`(3.7c)`) hold verbatim.
 
 ## Source correspondence
 
-* `swsh.tex` (`arXiv:2410.23201v1`):
+* `swsh.tex` (`arXiv:2410.23201v2`):
   - Section III, Proposition 6 (`\label{thm:addition}`, eq. `(3.8)`):
     `erratum_eq_swshaddition_counterexample`.
   - Section IV, Proposition 9 (`\label{results}`, `\label{eq:addition1}`–`\label{eq:addition5}`,

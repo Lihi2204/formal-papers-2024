@@ -45,7 +45,7 @@ in Hilbert space*, `arXiv:2408.02491v1`, complementing `TwoLevelModel`, `FourLev
   `fourLevelH_neg`, `fourLevelMetric0_neg`, `fourLevelMetric_neg`,
   `fourLevelMetric_rescaled_zero`, `hasDerivAt_twoLevelSqrt_zero`,
   `fourLevelMetric_rescaled_entry_hasDerivAt_zero`,
-  `fourLevelMetric_rescaled_trace_hasDerivAt_zero`,
+  `fourLevelMetric_rescaled_trace_hasDerivAt_zero`, `fourLevelMetric_rescaled_det`,
   `fourLevelMetric_rescaled_det_hasDerivAt_zero`, `fourLevelMetric_rescaled_hasDerivAt_zero`,
   `fourLevelMetric_rescaled_even_in_t`.
 
@@ -973,11 +973,23 @@ theorem fourLevelMetric_rescaled_trace_hasDerivAt_zero (ρ : ℕ) :
     simpa using HasDerivAt.fun_sum fun i _ ↦ fourLevelMetric_rescaled_entry_hasDerivAt_zero ρ i i
   simpa [Matrix.trace, Matrix.diag] using hsum
 
+/-- Determinant of the rescaled four-level metric $4^{-\rho}\Theta_\rho^{(4)}(t)$:
+$\det(4^{-\rho}\Theta_\rho^{(4)}(t)) = 4^{-4\rho} t^{12} ((16 - 9t^2)(16 - t^2))^\rho$
+(`Section 5.2`, `Figure sizacali`, `13arev.tex:1305-1307, 1321-1335`). -/
+theorem fourLevelMetric_rescaled_det (ρ : ℕ) (t : ℝ) :
+    (((4 : ℂ) ^ (-(ρ : ℤ))) • fourLevelMetric ρ t).det =
+      (((4 : ℝ) ^ (-4 * (ρ : ℤ)) *
+        (t ^ 12 * ((16 - 9 * t ^ 2) * (16 - t ^ 2)) ^ ρ) : ℝ) : ℂ) := by
+  rw [Matrix.det_smul, Fintype.card_fin, fourLevelMetric_det,
+    show ((4 : ℂ) ^ (-(ρ : ℤ))) ^ (4 : ℕ) = (4 : ℂ) ^ (-4 * (ρ : ℤ)) by
+      rw [← zpow_natCast, ← _root_.zpow_mul]; congr 1; ring]
+  push_cast; ring
+
 /-- Vanishing first derivative at $t = 0$ of the rescaled four-level metric determinant
 (`Figure sizacali`, `13arev.tex:1329-1335`). -/
 theorem fourLevelMetric_rescaled_det_hasDerivAt_zero (ρ : ℕ) :
     HasDerivAt
-      (fun t : ℝ ↦ (4 : ℝ) ^ (-(ρ : ℤ)) *
+      (fun t : ℝ ↦ (4 : ℝ) ^ (-4 * (ρ : ℤ)) *
         (t ^ 12 * ((16 - 9 * t ^ 2) * (16 - t ^ 2)) ^ ρ)) 0 0 := by
   have ht12 : HasDerivAt (fun t : ℝ ↦ t ^ 12) 0 0 := by
     simpa using (hasDerivAt_id (0 : ℝ)).fun_pow 12
@@ -993,7 +1005,7 @@ theorem fourLevelMetric_rescaled_det_hasDerivAt_zero (ρ : ℕ) :
       simpa using hA.fun_mul hB
     exact hAB.fun_pow ρ
   have hprod := ht12.fun_mul hfac
-  simpa using hprod.const_mul ((4 : ℝ) ^ (-(ρ : ℤ)))
+  simpa using hprod.const_mul ((4 : ℝ) ^ (-4 * (ρ : ℤ)))
 
 section MatrixNormNearEP
 open scoped Matrix.Norms.Elementwise
@@ -1017,7 +1029,7 @@ theorem fourLevelMetric_rescaled_even_in_t (ρ : ℕ) (t : ℝ) :
     (((4 : ℂ) ^ (-(ρ : ℤ))) • fourLevelMetric ρ 0 = fourLevelMetric0 0) ∧
     HasDerivAt (fun s : ℝ ↦ (((4 : ℂ) ^ (-(ρ : ℤ))) • fourLevelMetric ρ s).trace) 0 0 ∧
     HasDerivAt
-      (fun s : ℝ ↦ (4 : ℝ) ^ (-(ρ : ℤ)) *
+      (fun s : ℝ ↦ (4 : ℝ) ^ (-4 * (ρ : ℤ)) *
         (s ^ 12 * ((16 - 9 * s ^ 2) * (16 - s ^ 2)) ^ ρ)) 0 0 :=
   ⟨by rw [fourLevelMetric_neg], fourLevelMetric_rescaled_zero ρ,
     fourLevelMetric_rescaled_trace_hasDerivAt_zero ρ,

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youbang Sun, Shixiang Chen, Alfredo Garcia,
    Shahin Shahrampour, "Retraction-Free Decentralized Non-convex Optimization with Orthogonal
-   Constraints", arXiv:2405.11590 (v1), https://arxiv.org/abs/2405.11590. Original paper
+   Constraints", arXiv:2405.11590 (v2), https://arxiv.org/abs/2405.11590. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,12 +14,12 @@ public import Papers.arxiv_2405_11590.MeritRegularity
 public import Papers.arxiv_2405_11590.NetworkMixing
 
 /-!
-# Safety, Consensus Tracking, LTI Stability, and Merit Descent (`arXiv:2405.11590v1`)
+# Safety, Consensus Tracking, LTI Stability, and Merit Descent (`arXiv:2405.11590v2`)
 
 This module proves the coupled trajectory safety invariant (`prop:safe_dist`), the landing-field
 network Lipschitz deviation (`eq:lipcont`), the tracking-consensus bound (`lem:bound_y`), the 2D
 LTI consensus stability system (`thm:stable`), and the single-step merit descent lemma
-(`lem:decent`) for DRFGT from `arXiv:2405.11590v1` (`root.tex`, Section 4.1; `appendix.tex`,
+(`lem:decent`) for DRFGT from `arXiv:2405.11590v2` (`root.tex`, Section 4.1; `appendix.tex`,
 Section A.2), under standard Lean axioms.
 
 ## Main declarations

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yehonatan Fridman,
-   "A Random-Player Game and Derangement Numbers", arXiv:2402.10246v1,
+   "A Random-Player Game and Derangement Numbers", arXiv:2402.10246v4,
    https://arxiv.org/abs/2402.10246v1. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -52,7 +52,7 @@ path-measure benchmark at $n = 3$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2402.10246v1`), Section 2.1 (`\label{alter}`):
+* `main.tex` (`arXiv:2402.10246v4`), Section 2.1 (`\label{alter}`):
   * Equation `\label{eq11}`: consumed via `Papers.arxiv_2402_10246.randomWinProb_rec` from
     `Papers.arxiv_2402_10246.Game`.
   * Equation `\label{eq12}` and definition $a_n := R_n - R_{n-1}$: `randomWinDiff`,

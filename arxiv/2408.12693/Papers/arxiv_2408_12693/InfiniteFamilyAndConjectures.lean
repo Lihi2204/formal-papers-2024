@@ -42,25 +42,29 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   `c5BlowupK3_chromaticNumber`, `c5BlowupK3_cliqueFree_eight`: the `15`-vertex triangle blowup of
   `C₅`, showing necessity of `9 ≤ Δ` via `Δ = χ = 8` and `K₈`-freeness.
 - `GluedH.not_containsR1`–`GluedH.not_containsR10`, `GluedH.not_containsQ`,
-  `GluedH.not_containsS`: Lemma `\label{H doesnt have Rs}` for every `GluedH cfg`.
+  `GluedH.not_containsS`, `GluedH.not_containsSOdd`: Section 5's `R₁–R₁₀, Q, S`-freeness lemma
+  (`main.tex:764–776`) for every `GluedH cfg` (covering both readings of `S`).
 - `GluedH.not_containsF`: `F`-freeness of every `GluedH cfg`.
-- `inInfiniteFamilyH_properties`, `exists_inInfiniteFamilyH_of_card_ge`: consolidated properties of
-  every member of `ℋ` (`χ = Δ = 9`, `8.75 < averageDegree`, non-vertex-criticality, and complete
-  freeness from `F, R₁–R₁₀, Q, S`) together with arbitrarily large multi-copy witnesses retaining
+- `inInfiniteFamilyH_properties`, `inInfiniteFamilyH_not_containsSOdd`,
+  `exists_inInfiniteFamilyH_of_card_ge`: consolidated properties of every member of `ℋ` (`χ = Δ =
+  9`, `8.75 < averageDegree`, non-vertex-criticality, and complete freeness from `F, R₁–R₁₀, Q,
+  S`, including `ContainsSOdd`) together with arbitrarily large multi-copy witnesses retaining
   `χ = 9` after cut-vertex deletion.
 
 ## Source correspondence
 
 Corresponds to `main.tex`:
-- Section 1 (`\label{BK}`, `C₅` triangle-blowup `Δ = 8` necessity example at line 87, lines 82–100):
+- Section 1 (Conjecture 1, `C₅` triangle-blowup `Δ = 8` necessity example at line 87, lines
+  82–100):
   `not_isNClique_nine_of_isVertexCritical_of_maxDegree_eq_nine`,
   `borodinKostochkaConjecture_iff_no_nine_vertexCritical`,
   `cranstonRabernConjecture_of_no_nine_vertexCritical`,
   `borodinKostochkaConjecture_iff_forall_clique`, `c5BlowupK3`, `c5BlowupK3_degree`,
   `c5BlowupK3_maxDegree`, `c5BlowupK3_chromaticNumber`, `c5BlowupK3_cliqueFree_eight`.
-- Section 5 (Lemma `\label{H doesnt have Rs}`, `F`-freeness, and family properties,
+- Section 5 (`R₁–R₁₀, Q, S`-freeness lemma, `F`-freeness, and family properties,
   lines 757–779): `GluedH.not_containsR1`–`GluedH.not_containsR10`, `GluedH.not_containsQ`,
-  `GluedH.not_containsS`, `GluedH.not_containsF`, `inInfiniteFamilyH_properties`,
+  `GluedH.not_containsS`, `GluedH.not_containsSOdd`, `GluedH.not_containsF`,
+  `inInfiniteFamilyH_properties`, `inInfiniteFamilyH_not_containsSOdd`,
   `exists_inInfiniteFamilyH_of_card_ge`.
 
 ## Formalization notes
@@ -1077,6 +1081,12 @@ theorem GluedH.not_containsS {n : ℕ} (cfg : HStarGluing n) : ¬ ContainsS (Glu
   exact gluedH_no_low_center_on_inducedOddCycle cfg
     (onInducedOddCycle_of_triangle h36a h64a h34a) hd6 hd3 hd4
 
+/-- No member `GluedH cfg` contains the induced-odd-cycle substructure `S` (`ContainsSOdd`). -/
+theorem GluedH.not_containsSOdd {n : ℕ} (cfg : HStarGluing n) : ¬ ContainsSOdd (GluedH cfg) := by
+  rintro ⟨v1, v2, v3, v4, v5, v6, v7, ⟨_, _, hcyc, _⟩, hd3, hd4, _, hd6⟩
+  rw [GluedH.maxDegree_eq cfg] at hd3 hd4 hd6
+  exact gluedH_no_low_center_on_inducedOddCycle cfg hcyc hd6 hd3 hd4
+
 /-- No member `GluedH cfg` contains the forbidden substructure `R₆`. -/
 theorem GluedH.not_containsR6 {n : ℕ} (cfg : HStarGluing n) : ¬ ContainsR6 (GluedH cfg) := by
   rintro ⟨v1, v2, v3, v4, v5, v6, v7, v8, v9, ⟨hnodup, _, hcl1, _⟩, hd3, hd4, _, hd6⟩
@@ -1363,6 +1373,20 @@ theorem inInfiniteFamilyH_properties {V : Type*} [Fintype V] {G : SimpleGraph V}
     fun h ↦ hS (containsS_of_containsR9 h),
     fun h ↦ hQ (containsQ_of_containsR10 h),
     hQ, hS⟩
+
+/-- Every graph `G` in `InInfiniteFamilyH` also avoids `ContainsSOdd`. -/
+theorem inInfiniteFamilyH_not_containsSOdd {V : Type*} [Fintype V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] (hG : InInfiniteFamilyH G) : ¬ ContainsSOdd G := by
+  obtain ⟨n, cfg, ⟨φ⟩⟩ := hG
+  rintro ⟨v1, v2, v3, v4, v5, v6, v7, ⟨hnodup, hc1, hc2, hc3⟩, hd3, hd4, hd5, hd6⟩
+  have hdeg : ∀ u : V, (GluedH cfg).degree (φ u) = G.degree u := fun u ↦ φ.degree_eq u
+  have hmax : (GluedH cfg).maxDegree = G.maxDegree := φ.maxDegree_eq.symm
+  exact GluedH.not_containsSOdd cfg
+    ⟨φ v1, φ v2, φ v3, φ v4, φ v5, φ v6, φ v7,
+      ⟨hnodup.map φ.injective, onInducedOddCycle_map φ hc1,
+        onInducedOddCycle_map φ hc2, onInducedOddCycle_map φ hc3⟩,
+      by rw [hdeg, hd3, hmax], by rw [hdeg, hd4, hmax],
+      by rw [hdeg, hd5, hmax], by rw [hdeg, hd6, hmax]⟩
 
 /-- For every `N : ℕ`, there exists a multi-copy member `GluedH cfg` (`0 < n`) of
 `InInfiniteFamilyH` with at least `N` vertices, satisfying all properties of

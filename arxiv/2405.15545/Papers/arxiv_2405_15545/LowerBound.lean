@@ -57,7 +57,7 @@ optimality in the large-scale regime $\sqrt{m} \ge n$ under standard Lean axioms
 
 ## Source correspondence
 
-From `neurips_2024.tex` (`arXiv:2405.15545v1`):
+From `neurips_2024.tex` (`arXiv:2405.15545v2`):
 `\eqref{eq:oracle_inside_random}`, `\eqref{eq:lower_compl_time}`, `\eqref{eq:lower_bound_main}`.
 
 ## Formalization Notes

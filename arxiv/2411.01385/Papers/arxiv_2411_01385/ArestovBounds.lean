@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Sheng Tan, "Optimal Cosine Polynomials
-   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v1, https://arxiv.org/abs/2411.01385v1.
+   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v2, https://arxiv.org/abs/2411.01385v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,10 +42,10 @@ interval pruning bounds for degrees `4 ≤ n ≤ 8`.
 
 ## Source correspondence
 
-* `arXiv:2411.01385v1`, Section 4.1 (`\label{th4.1}`,
+* `arXiv:2411.01385v2`, Section 4.1 (`\label{th4.1}`,
   lines 924--1000): positive functional method, linear lower bounds on $\chi_n(a)$, ratio
   monotonicity, and degree-4 left interval pruning.
-* `arXiv:2411.01385v1`, Sections 5--8 (`\label{th5.1}`, and
+* `arXiv:2411.01385v2`, Sections 5--8 (`\label{th5.1}`, and
   Section 8.1 interval reduction, lines 1141--1161, 1356--1407, 1640--1642, 1876--1899):
   left and right interval pruning bounds for $V_5, V_6, V_7, V_8$.
 

@@ -1,5 +1,7 @@
 # Clifford Circuits over Non-Cyclic Abelian Groups (`arXiv:2402.13994v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Milo Moses, Jacek Horecki, Konrad Deka, and Jan Tułowiecki,
 *Clifford circuits over non-cyclic abelian groups* (`arXiv:2402.13994v1`), verified unconditionally
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` and
@@ -10,7 +12,7 @@ is accounted for: nine results are proved faithfully as stated, three claims wit
 discrepancies are documented with compiling counterexamples and sharp repairs
 (`## Formalization Notes`), and the Section 5 universality proposition (Proposition 7, which has
 zero downstream dependents) is formally refuted on $\mathbb{Z}_2 \times \mathbb{Z}_3$
-(`## Refuted Key Results`).
+(`## Formalization Notes`).
 
 ## Source & Attribution
 
@@ -21,12 +23,6 @@ zero downstream dependents) is formally refuted on $\mathbb{Z}_2 \times \mathbb{
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Proposition 7 (`arXiv:2402.13994v1`, Section 5 Universality)**: disproved by `Papers.arxiv_2402_13994.magic_state_universality_refutation` (in `Universality.lean`), with cyclic-subgroup proof-step counterexample `Papers.arxiv_2402_13994.non_quadratic_cyclic_subgroups_counterexample` and standing-hypothesis non-vacuity witness `Papers.arxiv_2402_13994.witness_standing_hyps_magic_state_refutation` (`Witnesses.lean`). Over $G = \mathbb{Z}_2 \times \mathbb{Z}_3$ (order $6$, coprime factors), the single-qudit $T$-gate phase $\xi(a, b) = e^{i\pi a / 4}$ satisfies both hypotheses of the proposition — $b_\xi(k, \cdot)$ is a quadratic form for every $k \in G$, while $\xi$ itself is not a quadratic form — yet every Clifford operator on $G^n$ splits as a tensor product of a $\mathbb{Z}_2^n$-Clifford operator and a $\mathbb{Z}_3^n$-Clifford operator (`Papers.arxiv_2402_13994.cliffordGroup_prod_eq_tensorOp_of_coprime`), and $S_\xi$ acts trivially on the $\mathbb{Z}_3$ factor. Consequently, no circuit built from $\mathrm{Cliff}(G^n)$ and single-qudit $S_\xi$ gates can entangle the $\mathbb{Z}_2$ and $\mathbb{Z}_3$ subsystems, and `Papers.arxiv_2402_13994.entanglingUnitary6` remains at operator-norm distance $> 1/2$ from every such circuit (up to global phase) for every $n \ge 1$. Moreover, on $G = \mathbb{Z}_2^3$, `Papers.arxiv_2402_13994.cczPhase` satisfies the hypotheses while restricting to a character (hence quadratic form) on every cyclic subgroup of $G$, refuting the intermediate cyclic-subgroup reduction step in the proof of Proposition 7.
-
-Downstream results not formalized (depend on refuted Proposition 7): None.
 
 ## Formalization Notes
 
@@ -65,16 +61,26 @@ Downstream results not formalized (depend on refuted Proposition 7): None.
      (`Papers.arxiv_2402_13994.counter_example_one_qudit_and_cx`, `CounterExample.lean`).
 
 3. **Proposition 7 (Section 5 Universality, `arXiv:2402.13994v1`)**:
-   - As detailed under `## Refuted Key Results`, the literal statement does not hold for composite
-     groups with coprime factors such as $G = \mathbb{Z}_2 \times \mathbb{Z}_3$
-     (`Papers.arxiv_2402_13994.magic_state_universality_refutation`, with standing-hypothesis
-     non-vacuity witness `Papers.arxiv_2402_13994.witness_standing_hyps_magic_state_refutation`):
-     by `Papers.arxiv_2402_13994.cliffordGroup_prod_eq_tensorOp_of_coprime`, every Clifford
-     circuit plus single-qudit $T$-phase leaves the $\mathbb{Z}_2$ and $\mathbb{Z}_3$ factors
-     unentangled and bounded away from `Papers.arxiv_2402_13994.entanglingUnitary6`. Moreover,
-     the cyclic-subgroup reduction step in the proof of Proposition 7 fails on $\mathbb{Z}_2^3$ via
-     `Papers.arxiv_2402_13994.cczPhase`
-     (`Papers.arxiv_2402_13994.non_quadratic_cyclic_subgroups_counterexample`).
+   - The literal statement as formalized is negated in
+     `Papers.arxiv_2402_13994.magic_state_universality_refutation` (`Universality.lean`), with
+     cyclic-subgroup proof-step counterexample
+     `Papers.arxiv_2402_13994.non_quadratic_cyclic_subgroups_counterexample` and
+     standing-hypothesis non-vacuity witness
+     `Papers.arxiv_2402_13994.witness_standing_hyps_magic_state_refutation` (`Witnesses.lean`).
+     Over $G = \mathbb{Z}_2 \times \mathbb{Z}_3$ (order $6$, coprime factors), the single-qudit
+     $T$-gate phase $\xi(a, b) = e^{i\pi a / 4}$ satisfies both hypotheses of the proposition —
+     $b_\xi(k, \cdot)$ is a quadratic form for every $k \in G$, while $\xi$ itself is not a
+     quadratic form — yet every Clifford operator on $G^n$ splits as a tensor product of a
+     $\mathbb{Z}_2^n$-Clifford operator and a $\mathbb{Z}_3^n$-Clifford operator
+     (`Papers.arxiv_2402_13994.cliffordGroup_prod_eq_tensorOp_of_coprime`), and $S_\xi$ acts
+     trivially on the $\mathbb{Z}_3$ factor. Consequently, no circuit built from $\mathrm{Cliff}(G^n)$
+     and single-qudit $S_\xi$ gates can entangle the $\mathbb{Z}_2$ and $\mathbb{Z}_3$ subsystems,
+     and `Papers.arxiv_2402_13994.entanglingUnitary6` remains at operator-norm distance $> 1/2$
+     from every such circuit (up to global phase) for every $n \ge 1$. Moreover, on
+     $G = \mathbb{Z}_2^3$, `Papers.arxiv_2402_13994.cczPhase` satisfies the hypotheses while
+     restricting to a character (hence quadratic form) on every cyclic subgroup of $G$, refuting
+     the intermediate cyclic-subgroup reduction step in the proof of Proposition 7. No downstream
+     results depend on Proposition 7.
 
 4. **Symmetry hypothesis on $i$ in Theorem 4(3) (Section 6, `arXiv:2402.13994v1`)**:
    - *Source statement*: Theorem 4(3) writes the split-subgroup identity using an arbitrary

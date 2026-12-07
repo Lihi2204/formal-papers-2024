@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hedy Attouch, Jalal Fadili, and Vyacheslav
    Kungurtsev, "The stochastic Ravine accelerated gradient method with general extrapolation
-   coefficients", arXiv:2403.04860 (v1), https://arxiv.org/abs/2403.04860. Original paper
+   coefficients", arXiv:2403.04860 (v2), https://arxiv.org/abs/2403.04860. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -35,7 +35,7 @@ Canonical-filtration counterexample to the finite-expectation Fubini–Tonelli c
 `(K_2)`/`(K_2^+)` in Theorem 4.1(i), together with a nontrivial canonical-filtration joint
 non-vacuity witness on `H = ℝ` for all four parameter regimes of Section 5 of Hedy Attouch,
 Jalal Fadili, and Vyacheslav Kungurtsev, *"The stochastic Ravine accelerated gradient method with
-general extrapolation coefficients"* (`arXiv:2403.04860v1`).
+general extrapolation coefficients"* (`arXiv:2403.04860v2`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ general extrapolation coefficients"* (`arXiv:2403.04860v1`).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2403.04860v1`):
+From `main.tex` (`arXiv:2403.04860v2`):
 - Canonical filtrations (`snagCanonicalFiltration`, `sragCanonicalFiltration`, lines 815–820, 1135)
   and Theorem 4.1(i) (`\label{thm:SNAG}`, lines 846–854, 981–985):
   `exists_satisfiesK2Plus_not_summable_expectation_norm_sq`.

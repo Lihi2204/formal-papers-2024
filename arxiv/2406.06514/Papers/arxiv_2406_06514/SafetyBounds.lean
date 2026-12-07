@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kimia Kazemian, Yahya Sattar, Sarah Dean,
-   "Random Features Approximation for Control-Affine Systems", arXiv:2406.06514 (v1),
-   https://arxiv.org/abs/2406.06514v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Random Features Approximation for Control-Affine Systems", arXiv:2406.06514 (v2),
+   https://arxiv.org/abs/2406.06514v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ Formalization of the assembled Proposition 2 bounds (,
 `root.tex:855–938`), end-to-end probabilistic `RF-CCF-SOCP` safety guarantees, and
 unconditional non-degenerate joint witnesses (`N = 2`, `D = 2`, `H = EuclideanSpace ℝ (Fin 2)`,
 non-constant kernel/RF maps, control-dependent dynamics, and i.i.d. Rademacher noise on
-`Measure.infinitePi`) of `arXiv:2406.06514v1` (*Random Features Approximation for Control-Affine
+`Measure.infinitePi`) of `arXiv:2406.06514v2` (*Random Features Approximation for Control-Affine
 Systems*, Kazemian–Sattar–Dean, L4DC 2024) in Lean with standard axioms. The
 componentwise-to-compound ADP and AD safety theorems live in
 `Papers/arxiv_2406_06514/CompoundSafetyBounds.lean`.

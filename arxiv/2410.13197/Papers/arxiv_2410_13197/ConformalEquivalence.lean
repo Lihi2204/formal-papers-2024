@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: O. V. Kaptsov, "Representation of Linear
-   Waves in Inhomogeneous Media", arXiv:2410.13197 (v1), https://arxiv.org/abs/2410.13197v1.
+   Waves in Inhomogeneous Media", arXiv:2410.13197 (v2), https://arxiv.org/abs/2410.13197v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -31,7 +31,7 @@ import TauCeti.Geometry.Euclidean.Inversion
 # Two- and Three-Dimensional Conformal Equivalence of Acoustic Wave Equations
 
 Formalization of the two- and three-dimensional conformal equivalence theory in Section 4 of
-O. V. Kaptsov, *Representation of Linear Waves in Inhomogeneous Media* (`arXiv:2410.13197v1`,
+O. V. Kaptsov, *Representation of Linear Waves in Inhomogeneous Media* (`arXiv:2410.13197v2`,
 lines 368–464), using standard Lean axioms.
 
 ## Main declarations
@@ -65,7 +65,7 @@ lines 368–464), using standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex`, Section 4, lines 368–464: `\label{u2D}`, `\label{3Dwave}` (`arXiv:2410.13197v1`).
+* `main.tex`, Section 4, lines 368–464: `\label{u2D}`, `\label{3Dwave}` (`arXiv:2410.13197v2`).
 
 ## Formalization Notes
 

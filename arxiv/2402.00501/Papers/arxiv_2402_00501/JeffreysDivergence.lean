@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco Daunas, Iñaki Esnaola, Samir M.
    Perlaza, H. Vincent Poor, "Equivalence of the Empirical Risk Minimization to Regularization
-   on the Family of f-Divergences", arXiv:2402.00501 (v1), https://arxiv.org/abs/2402.00501v1.
+   on the Family of f-Divergences", arXiv:2402.00501 (v2), https://arxiv.org/abs/2402.00501v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Jeffrey's Divergence Example and Eq. (14b) Discrepancy Analysis
 
-This module formalizes Subsection III-D3 of `arXiv:2402.00501v1`: Jeffrey's divergence generator
+This module formalizes Subsection III-D3 of `arXiv:2402.00501v2`: Jeffrey's divergence generator
 $f(x) = x \log x - \log x$, its Lambert-$W$ inverse derivative via the principal branch
 `Real.lambertW`, canonical `InformationTheory.fDiv`/`jeffreysDiv` bridges, unique minimizer
 theorems (including automatic density and empirical-risk integrability for nonnegative losses), a

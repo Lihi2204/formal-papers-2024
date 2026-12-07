@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eric Bahuaud, Sharmila Gunasekaran, Hari K
    Kunduri, Eric Woolgar, "Extreme 5-dimensional black holes with SU(2)-symmetric horizons",
-   arXiv:2409.00910 (v1), https://arxiv.org/abs/2409.00910. Original paper copyright (c) 2024
+   arXiv:2409.00910 (v2), https://arxiv.org/abs/2409.00910. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Isometry.LeviCivita
 # Non-Berger and Non-Isometry Obstructions on $\mathrm{SU}(2)$
 
 This module formalizes the geometric non-isometry and non-Berger theorems of Section 2.1
-(`main.tex:201`) and Section 3.2 (`main.tex:530`) of `arXiv:2409.00910v1`:
+(`main.tex:201`) and Section 3.2 (`main.tex:530`) of `arXiv:2409.00910v2`:
 1. `not_isBergerSphereMetric_of_pairwise_distinct_ricci`: left-invariant metrics with pairwise
    distinct Ricci eigenvalues cannot be homothetically isometric to any Berger sphere metric.
 2. `ricciEigenvalues_of_sum_sq_eq_one`, `not_isBergerSphereMetric_of_sum_sq_eq_one_ne`, and
@@ -38,7 +38,7 @@ This module formalizes the geometric non-isometry and non-Berger theorems of Sec
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2409.00910v1`):
+In `main.tex` (`arXiv:2409.00910v2`):
 * Section 2.1 (`line 201`): `ricciEigenvalues_of_sum_sq_eq_one`,
   `not_isBergerSphereMetric_of_sum_sq_eq_one_ne`,
   `not_isometric_half_berger_of_sum_sq_eq_one_ne`.

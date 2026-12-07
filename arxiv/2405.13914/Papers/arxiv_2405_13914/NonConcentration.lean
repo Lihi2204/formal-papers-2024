@@ -16,7 +16,7 @@ public import Papers.arxiv_2405_13914.SprinklingCoupling
 /-!
 # Non-Concentration of the Maximum Triangle-Matching Size
 
-This module formalizes Section 7 of `arXiv:2405.13914v1`, combining the multi-step Heckel planted
+This module formalizes Section 7 of `arXiv:2405.13914v2`, combining the multi-step Heckel planted
 triangle coupling (`HeckelCoupling.lean`) and the edge-sprinkling coupling
 (`SprinklingCoupling.lean`) to prove that `maxTriangleMatchingSize` on `G(Fin n, q n)` fails to
 concentrate on intervals of length `O(n ^ (3 / 2) * q(n) ^ (3 / 2))` infinitely often for smooth

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Curcio, G. Dattoli, E. Di Palma, P.
    Natalini, P. E. Ricci, "Nearly cosine series and generalized trigonometric functions",
-   arXiv:2410.22850 (v1), https://arxiv.org/abs/2410.22850. Original paper copyright (c) 2024
+   arXiv:2410.22850 (v2), https://arxiv.org/abs/2410.22850. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 # Power-Umbral Generalized Cosine `os_m^{(ν)}` (Section 3, Eqs 16–18)
 
 Formalization of the power-umbral generalized cosine function `os_m^{(ν)}` in Section 3
-(`main.tex:312-334`) of Curcio, Dattoli, Di Palma, Natalini, and Ricci (`arXiv:2410.22850v1`):
+(`main.tex:312-334`) of Curcio, Dattoli, Di Palma, Natalini, and Ricci (`arXiv:2410.22850v2`):
 
 1. Borel/Laplace representation `nearlyCosPower_eq_borel_integral` (Eq 16).
 2. Eq (17) erratum disproof (`eq17_literal_disproof`; missing `r!`).
@@ -40,7 +40,7 @@ Formalization of the power-umbral generalized cosine function `os_m^{(ν)}` in S
 
 ## Source correspondence & errata
 
-* `main.tex` (`arXiv:2410.22850v1`):
+* `main.tex` (`arXiv:2410.22850v2`):
   `\label{GrindEQ__16_}` (`nearlyCosPowerBorelKernel`, `nearlyCosPower_eq_borel_integral`),
   `\label{GrindEQ__17_}` (`eq17LiteralRHS`, `eq17_literal_disproof`; omits `r!`),
   `\label{GrindEQ__18_}` (`nearlyCosPower_one_two_eq`, `eq18_unrestricted_disproof`,

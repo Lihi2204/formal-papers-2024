@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petar Veličković, Christos
    Perivolaropoulos, Federico Barbero, Razvan Pascanu, "Softmax is not Enough (for Sharp Size
-   Generalisation)", arXiv:2410.01104 (v1), https://arxiv.org/abs/2410.01104v1. Original paper
+   Generalisation)", arXiv:2410.01104 (v3), https://arxiv.org/abs/2410.01104v3. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Convex.Caratheodory
 # Softmax Attention Dispersion Over Finite Token Vocabularies
 
 This module formalizes the theoretical dispersion results of Veličković, Perivolaropoulos, Barbero,
-and Pascanu ("Softmax is not Enough (for Sharp Size Generalisation)", `arXiv:2410.01104v1`) in
+and Pascanu ("Softmax is not Enough (for Sharp Size Generalisation)", `arXiv:2410.01104v3`) in
 standard Lean axioms:
 
 1. **Temperature-scaled and masked softmax**: definitions and basic simplex, positivity, shift, and
@@ -86,10 +86,10 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- Motivation and self-attention preliminaries (`arXiv:2410.01104v1`, Section 1):
+- Motivation and self-attention preliminaries (`arXiv:2410.01104v3`, Section 1):
   temperature-scaled softmax `softmaxTemp`, masked softmax `maskedSoftmaxTemp`, and final-token
   equivalence `causalLastSoftmaxTemp_eq_softmaxTemp` between causal masking and full softmax.
-- Softmax dispersion and finite-vocabulary Transformer dispersion (`arXiv:2410.01104v1`, Section 2):
+- Softmax dispersion and finite-vocabulary Transformer dispersion (`arXiv:2410.01104v3`, Section 2):
   logit spread `logitSpread`, uniform exponential bounds `inv_mul_exp_le_softmaxTemp`,
   `softmaxTemp_le_inv_mul_exp`, `softmaxTemp_bounds_of_logitSpread`, and $\Theta(1/n)$ decay
   `softmaxTemp_isTheta_inv`; compact representation invariance

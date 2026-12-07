@@ -21,7 +21,7 @@ import Mathlib.NumberTheory.FLT.Three
 /-!
 # Rational Norm Parameters $t \in (2, \infty) \cap \mathbb{Q}$ Are Dull (Section 7, Corollary 3)
 
-This module formalizes **Corollary 3** (`\label{FLT}`, `paper.tex:L440-L446`) of
+This module formalizes **Corollary 3** (`paper.tex:L440-L446`) of
 `arXiv:2404.02310v1`:
 
 1. **Morgan's rational-exponent reduction to Fermat's Last Theorem**
@@ -33,18 +33,18 @@ This module formalizes **Corollary 3** (`\label{FLT}`, `paper.tex:L440-L446`) of
 2. **Standard-axiom conditional Corollary 3** (`corollary_3_FLT_of_flt`) and **unconditional
    standard-axiom special cases** (`corollary_3_FLT_of_num_three_or_four`, `isDull_three`,
    `isDull_four`) proved from Mathlib's `fermatLastTheoremThree` and `fermatLastTheoremFour`.
-3. **Unconditional Corollary 3 (`\label{FLT}`, `corollary_3_FLT`)**: every
+3. **Unconditional Corollary 3 (`corollary_3_FLT`)**: every
    $t \in (2, \infty) \cap \mathbb{Q}$ is dull for every 2-generated numerical semigroup
    $S = \langle a_1, a_2 \rangle$, proved from the pre-existing `PaperLib` Wiles–Taylor–Wiles
    pillar `fermatLastTheorem`.
 
 ## Source correspondence
 
-- Corollary 3 (`\label{FLT}`, `paper.tex:L440-L442`): `corollary_3_FLT`, `corollary_3_FLT_of_flt`,
+- Corollary 3 (`paper.tex:L440-L442`): `corollary_3_FLT`, `corollary_3_FLT_of_flt`,
   `no_pos_rat_rpow_sum_of_flt_for`, `isDull_three`, `isDull_four`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_02310
 
@@ -357,7 +357,7 @@ theorem isDull_of_rat_gt_two_of_flt_for {a₁ a₂ : ℕ} (ha₁ : 1 < a₁) (ha
     exact no_pos_rat_rpow_sum_of_flt_for hd_pos hpq_cop hfltp hu_pos hv_pos hw_pos hsum_eq
   exact ⟨hirr, isDull_of_irrational_r0Real ha₁ ha hcop hq1 hirr⟩
 
-/-- Conditional standard-axiom version of **Corollary 3** (`\label{FLT}`, `paper.tex:L440-L442`)
+/-- Conditional standard-axiom version of **Corollary 3** (`paper.tex:L440-L442`)
 assuming `FermatLastTheorem`. -/
 theorem corollary_3_FLT_of_flt (hFLT : FermatLastTheorem)
     {a₁ a₂ : ℕ} (ha₁ : 1 < a₁) (ha : a₁ < a₂) (hcop : a₁.Coprime a₂)
@@ -375,7 +375,7 @@ theorem corollary_3_FLT_of_flt (hFLT : FermatLastTheorem)
     omega
   exact (isDull_of_rat_gt_two_of_flt_for ha₁ ha hcop hq2 (hFLT q.num.toNat hp_ge3)).2
 
-/-- Unconditional standard-Lean-axiom case $t = 3$ of Corollary 3 (`\label{FLT}`), proved directly
+/-- Unconditional standard-Lean-axiom case $t = 3$ of Corollary 3, proved directly
 from Euler's $n = 3$ Fermat theorem (`fermatLastTheoremThree`). -/
 theorem isDull_three {a₁ a₂ : ℕ} (ha₁ : 1 < a₁) (ha : a₁ < a₂) (hcop : a₁.Coprime a₂) :
     IsDull a₁ a₂ 3 := by
@@ -384,7 +384,7 @@ theorem isDull_three {a₁ a₂ : ℕ} (ha₁ : 1 < a₁) (ha : a₁ < a₂) (hc
   exact (isDull_of_rat_gt_two_of_flt_for ha₁ ha hcop (q := 3) (by norm_num)
     fermatLastTheoremThree).2
 
-/-- Unconditional standard-Lean-axiom case $t = 4$ of Corollary 3 (`\label{FLT}`), proved directly
+/-- Unconditional standard-Lean-axiom case $t = 4$ of Corollary 3, proved directly
 from Fermat's $n = 4$ theorem (`fermatLastTheoremFour`). -/
 theorem isDull_four {a₁ a₂ : ℕ} (ha₁ : 1 < a₁) (ha : a₁ < a₂) (hcop : a₁.Coprime a₂) :
     IsDull a₁ a₂ 4 := by
@@ -393,7 +393,7 @@ theorem isDull_four {a₁ a₂ : ℕ} (ha₁ : 1 < a₁) (ha : a₁ < a₂) (hco
   exact (isDull_of_rat_gt_two_of_flt_for ha₁ ha hcop (q := 4) (by norm_num)
     fermatLastTheoremFour).2
 
-/-- **Corollary 3** (`\label{FLT}`, `paper.tex:L440-L442`): if $t \in (2, \infty) \cap \mathbb{Q}$,
+/-- **Corollary 3** (`paper.tex:L440-L442`): if $t \in (2, \infty) \cap \mathbb{Q}$,
 then $t$ is dull for $S = \langle a_1, a_2 \rangle$. -/
 theorem corollary_3_FLT {a₁ a₂ : ℕ} (ha₁ : 1 < a₁) (ha : a₁ < a₂) (hcop : a₁.Coprime a₂)
     {t : ℝ} (ht2 : 2 < t) (hrat : t ∈ Set.range ((↑) : ℚ → ℝ)) :

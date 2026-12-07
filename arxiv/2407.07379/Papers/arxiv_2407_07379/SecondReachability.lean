@@ -53,7 +53,7 @@ In `namespace Papers.arxiv_2407_07379`:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2407.07379`, 2025-07-08):
-  - Section 3.4 (lines 588–596, reachability theorem for `\eqref{pr21}`–`\eqref{pr22}`):
+  - Section 3.4 (lines 588–596, reachability theorem for Eqs. (11)–(12)):
     `reachableSet2_zero_eq`, `reachableSet2_zero_eq_simple`, `reachableSet2_eq_image_symmLeftMul`.
   - Section 3.4 (lines 598–603, existence of Lorentzian length maximizers):
     `exists_isLorentzianMaximizer2`, `exists_isLorentzianMaximizer2_zero`, `lorentzianDist2_lt_top`.
@@ -367,7 +367,9 @@ private lemma z_eq_zero_of_isAdmissible2_zero_y_eq_x {γ : ℝ → ℝ × ℝ ×
     have hz_val : (deriv γ t).2.2 = -(γ t).2.1 * u.1 / 2 + (γ t).1 * u.2.1 / 2 + u.2.2 := by
       change u.2.2 = (deriv γ t).2.2 + (γ t).2.1 * (deriv γ t).1 / 2 -
         (γ t).1 * (deriv γ t).2.1 / 2 at hs
-      rw [show (deriv γ t).1 = u.1 from rfl, show (deriv γ t).2.1 = u.2.1 from rfl] at hs; linarith
+      rw [show (deriv γ t).1 = u.1 from (frameEquiv12_symm_fst (γ t) (deriv γ t)).symm,
+        show (deriv γ t).2.1 = u.2.1 from (frameEquiv12_symm_snd_fst (γ t) (deriv γ t)).symm] at hs
+      linarith
     rw [hz_val, hxy_eq t hc, hu12, hu3]; ring
   rw [hz_ftc.2.1, h0, h1] at hz_zero
   linarith [(by simpa [projZ2] using hz_zero : z₁ - 0 = 0)]
@@ -1150,8 +1152,10 @@ private lemma exists_unitDiskPair_of_isAdmissible2 {L : ℝ} (hL : 0 < L)
     rw [ae_restrict_iff' measurableSet_uIoc]
     filter_upwards [hd] with r hr hrmem
     rw [uIoc_of_le hT] at hrmem; rw [hr (Ioc_subset_Icc_self hrmem), hPg]
-  have hu1_int : IntervalIntegrable u1 volume 0 T := hcoord_int projX2 u1 (fun _ ↦ rfl)
-  have hu2_int : IntervalIntegrable u2 volume 0 T := hcoord_int projY2 u2 (fun _ ↦ rfl)
+  have hu1_int : IntervalIntegrable u1 volume 0 T :=
+    hcoord_int projX2 u1 (fun r ↦ (frameEquiv12_symm_fst (γ r) (deriv γ r)).symm)
+  have hu2_int : IntervalIntegrable u2 volume 0 T :=
+    hcoord_int projY2 u2 (fun r ↦ (frameEquiv12_symm_snd_fst (γ r) (deriv γ r)).symm)
   have hu3_int : IntervalIntegrable u3 volume 0 T := by
     have hz_ftc := lipschitz_coord_ftc le_rfl hT hLip projZ2
     have hγ_c : ContinuousOn γ (uIcc 0 T) := by rw [uIcc_of_le hT]; exact hLip.continuousOn
@@ -1197,8 +1201,10 @@ private lemma exists_unitDiskPair_of_isAdmissible2 {L : ℝ} (hL : 0 < L)
         filter_upwards [hd] with r hr hrmem
         rw [uIoc_of_le hab] at hrmem; rw [hr ⟨ha.trans hrmem.1.le, hrmem.2⟩, hPg]
       rw [hcongr, hf.2.1]
-    have hx_ab : ∫ r in a..b, u1 r = (γ b).1 - (γ a).1 := hcoord_ab projX2 u1 (fun _ ↦ rfl)
-    have hy_ab : ∫ r in a..b, u2 r = (γ b).2.1 - (γ a).2.1 := hcoord_ab projY2 u2 (fun _ ↦ rfl)
+    have hx_ab : ∫ r in a..b, u1 r = (γ b).1 - (γ a).1 :=
+      hcoord_ab projX2 u1 (fun r ↦ (frameEquiv12_symm_fst (γ r) (deriv γ r)).symm)
+    have hy_ab : ∫ r in a..b, u2 r = (γ b).2.1 - (γ a).2.1 :=
+      hcoord_ab projY2 u2 (fun r ↦ (frameEquiv12_symm_snd_fst (γ r) (deriv γ r)).symm)
     have hw_ab : ∫ r in a..b, u3 r = wγ b - wγ a := by
       dsimp only [wγ]
       have h0b := hu3_int.mono_set

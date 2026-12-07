@@ -1,15 +1,17 @@
-# Robust Estimation of Polychoric Correlation (`arXiv:2407.18835v1`)
+# Robust Estimation of Polychoric Correlation (`arXiv:2407.18835v5`)
+
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, constructions, derivatives, consistency,
 sandwich asymptotic normality, Fisher efficiency, and plug-in Wald inference theory of *Robust
 Estimation of Polychoric Correlation* by Max Welz, Patrick Mair, and Andreas Alfons
-(`arXiv:2407.18835v1`).
+(`arXiv:2407.18835v5`).
 
 ## Formalization Notes
 
 - **Title**: *Robust Estimation of Polychoric Correlation*
 - **Authors**: Max Welz, Patrick Mair, Andreas Alfons
-- **Source Version**: `arXiv:2407.18835v1` (`robpolycor.tex`)
+- **Source Version**: `arXiv:2407.18835v5` (`robpolycor.tex`)
 
 All results in this formalization hold under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). One typographical corner-index discrepancy in a displayed second-order derivative formula in Appendix A.2.2 is recorded below together with its Lean counterexample and amended statement.
 
@@ -17,7 +19,7 @@ All results in this formalization hold under standard Lean axioms (`propext`, `C
 
 ### 1. Cross-Threshold Second Partial Derivative in Appendix A.2.2 (`robpolycor.tex`, lines 1288–1299)
 
-- **Source location**: `arXiv:2407.18835v1`, `robpolycor.tex`, Appendix A.2.2 (*Second order terms*), lines 1288–1299.
+- **Source location**: `arXiv:2407.18835v5`, `robpolycor.tex`, Appendix A.2.2 (*Second order terms*), lines 1288–1299.
 - **Note**: For an ordinal cell $(x, y) \in \mathcal{X} \times \mathcal{Y}$, a row threshold index $k \in \{1, \dots, K_X - 1\}$, and a column threshold index $l \in \{1, \dots, K_Y - 1\}$, the displayed formula on lines 1289–1298 writes
   $$
   \frac{\partial^2 p_{xy}(\boldsymbol{\theta})}{\partial a_k \partial b_l}
@@ -49,7 +51,7 @@ All results in this formalization hold under standard Lean axioms (`propext`, `C
 - **Title**: *Robust Estimation of Polychoric Correlation*
 - **Author(s)**: Max Welz, Patrick Mair, Andreas Alfons
 - **Copyright**: Copyright © 2025 Max Welz, Patrick Mair, Andreas Alfons (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.18835 (`arXiv:2407.18835v1`); DOI: https://doi.org/10.1017/psy.2025.10066; *Psychometrika* 91 (2026), 247–278
+- **Source**: https://arxiv.org/abs/2407.18835 (`arXiv:2407.18835v5`); DOI: https://doi.org/10.1017/psy.2025.10066; *Psychometrika* 91 (2026), 247–278
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

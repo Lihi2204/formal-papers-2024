@@ -1,5 +1,7 @@
 # Combinatorics of $q,r$-Analogues of Stirling Numbers of Type $B$ (`arXiv:2401.08365`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Eli Bagno and David Garber, *Combinatorics of $q,r$-analogues of Stirling numbers of type $B$* (`arXiv:2401.08365`, published in *Discrete Mathematics*, DOI `10.1016/j.disc.2025.114876`), formalized from the compiled LaTeX source `main.tex`.
 
 ## Source & Attribution
@@ -7,14 +9,14 @@ Lean 4 formalization of Eli Bagno and David Garber, *Combinatorics of $q,r$-anal
 - **Title**: *Combinatorics of q,r-analogues of Stirling numbers of type B*
 - **Author(s)**: Eli Bagno, David Garber
 - **Copyright**: Copyright © 2026 Eli Bagno, David Garber (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.08365 (`arXiv:2401.08365v2`); DOI: https://doi.org/10.1016/j.disc.2025.114876; *Discrete Mathematics*
+- **Source**: https://arxiv.org/abs/2401.08365 (`arXiv:2401.08365v1`); DOI: https://doi.org/10.1016/j.disc.2025.114876; *Discrete Mathematics*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Source Coverage**: Covers every compiled definition, construction, worked example, lemma, proposition, theorem, and corollary in Sections 1–6 of `main.tex` (up to `\end{document}`; the uncompiled `\begin{comment}` draft corollary block at `main.tex:1407–1419` is excluded as non-compiled). The staged source is `arXiv:2401.08365v2` (published in *Discrete Mathematics*, 2026).
+- **Source Coverage**: Covers every compiled definition, construction, worked example, lemma, proposition, theorem, and corollary in Sections 1–6 of `main.tex` (up to `\end{document}`; the uncompiled `\begin{comment}` draft corollary block at `main.tex:1407–1419` is excluded as non-compiled). The staged source is `arXiv:2401.08365v1` (published in *Discrete Mathematics*, 2026).
 - **Statement Discrepancies Repaired**: Several literal statements in `main.tex` contain minor index shifts, missing distinctness/zero-block hypotheses, or double-counted terms. In each case, the literal claim is refuted by a verified counterexample under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and the sharp repaired statement and all downstream identities are proved in full; see [Formalization Notes](#formalization-notes). Key repaired items include:
   - Type $B$ Stirling boundary $s^B(n, 0) = (2n - 1)!!$ for $n \ge 2$ (`main.tex:292`, `Papers.arxiv_2401_08365.typeBStirlingFirst_two_zero_ne_one`).
   - $r$-distinguished signed set partitions `SignedSetPartition.IsRDistinguished` (`main.tex:315–317`, `Papers.arxiv_2401_08365.literalTypeBRStirlingSecond_1_0_1`, `Papers.arxiv_2401_08365.literalTypeBRStirlingSecond_2_1_2`, `Papers.arxiv_2401_08365.literalTypeBRStirlingSecond_0_0_1`).
@@ -57,7 +59,7 @@ Root import module: [`Papers/arxiv_2401_08365.lean`](Papers/arxiv_2401_08365/) (
 
 ## Formalization Notes
 
-This section documents statement discrepancies observed while formalizing Eli Bagno and David Garber, *Combinatorics of $q,r$-analogues of Stirling numbers of type $B$* (`arXiv:2401.08365v2`, published in *Discrete Mathematics*, DOI `10.1016/j.disc.2025.114876`; compiled source `main.tex`). Each item below is accompanied by a verified counterexample under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and a sharp repaired statement proved in `Papers.arxiv_2401_08365`.
+This section documents statement discrepancies observed while formalizing Eli Bagno and David Garber, *Combinatorics of $q,r$-analogues of Stirling numbers of type $B$* (`arXiv:2401.08365v1`, published in *Discrete Mathematics*, DOI `10.1016/j.disc.2025.114876`; compiled source `main.tex`). Each item below is accompanied by a verified counterexample under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and a sharp repaired statement proved in `Papers.arxiv_2401_08365`.
 
 Note: The `\begin{comment}` corollary draft at `main.tex:1407–1419` is outside the compiled PDF/LaTeX output and is excluded from formalization.
 

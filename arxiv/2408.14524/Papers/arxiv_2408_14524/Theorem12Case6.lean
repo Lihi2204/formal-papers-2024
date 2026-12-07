@@ -19,7 +19,7 @@ import Mathlib.Data.Nat.Factorization.Basic
 
 This module proves the exact index non-divisibility equivalences for all five subcases of
 Case (6) (`p ∤ abc`) of Theorem 1.2 of Chatterjee and Kumar
-(`arXiv:2408.14524v1`):
+(`arXiv:2408.14524v2`):
 
 * Case (6)(I)(i) (`p` odd, `p ∣ (n - 1)`, repaired):
   `prime_not_dvd_index_quadrinomial_case6_odd_sub1`.

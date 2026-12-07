@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Privacy-Induced Kalman Estimation-Error Lower Bounds and Loewner Counterexample
 
-This module formalizes Lemma 3 of Section `\label{s:prob}` in Raman Goyal, Dhrubajit Chowdhury,
+This module formalizes Lemma 3 of Section 3 in Raman Goyal, Dhrubajit Chowdhury,
 and Shantanu Rane, *"System Design Approach for Control of Differentially Private Dynamical
 Systems"* (`arXiv:2403.08065v1`), establishing:
 
@@ -56,7 +56,7 @@ Systems"* (`arXiv:2403.08065v1`), establishing:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2403.08065v1`), Section `\label{s:prob}`:
+From `main.tex` (`arXiv:2403.08065v1`), Section 3:
 
 - Lemma 3 (compiled lines 220–233, Privacy lower bound on estimation error covariance):
   `colNormSqMax`, `kalmanErrorCov_trace_gt_of_privacy_bound`,
@@ -64,7 +64,7 @@ From `main.tex` (`arXiv:2403.08065v1`), Section `\label{s:prob}`:
 
 ## Formalization Notes
 
-- Section `\label{s:prob}`, Lemma 3 (lines 220–233) of `arXiv:2403.08065v1`:
+- Section 3, Lemma 3 (lines 220–233) of `arXiv:2403.08065v1`:
   1. The lemma states that under the privacy bound on $\varepsilon$, the estimation error covariance
      satisfies the strict matrix Loewner inequality $\mathbb{E}[e_k e_k^\top] > \underbar{E}$ in
      addition to $\mathrm{tr}(\mathbb{E}[e_k e_k^\top]) > \mathrm{tr}(\underbar{E})$.
@@ -79,7 +79,7 @@ From `main.tex` (`arXiv:2403.08065v1`), Section `\label{s:prob}`:
      $\Psi = D W D^\top + B W^p B^\top$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -94,7 +94,7 @@ section Lemma3ErrorLowerBound
 
 /-- Maximum squared Euclidean column norm `max_{j} ∑_{i} C_{i, j}^2 = max_{j} (Cᵀ * C)_{j, j}`
 of a measurement matrix `C : Matrix n_y nₓ ℝ` (returning `0` when `nₓ` is empty). -/
-def colNormSqMax {n_y nₓ : Type*} [Fintype n_y] [Fintype nₓ] (C : Matrix n_y nₓ ℝ) : ℝ :=
+@[expose] def colNormSqMax {n_y nₓ : Type*} [Fintype n_y] [Fintype nₓ] (C : Matrix n_y nₓ ℝ) : ℝ :=
   @dite ℝ (Nonempty nₓ) (Classical.propDecidable _)
     (fun _ ↦ Finset.univ.sup' Finset.univ_nonempty (fun j : nₓ ↦ ∑ i : n_y, (C i j) ^ 2))
     (fun _ ↦ 0)

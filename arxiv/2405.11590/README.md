@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2405.11590v1` (DRFGT)
+# Formalization of `arXiv:2405.11590v2` (DRFGT)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of **Youbang Sun, Shixiang Chen, Alfredo Garcia, and
 Shahin Shahrampour**, *Retraction-Free Decentralized Non-convex Optimization with Orthogonal
-Constraints* (`arXiv:2405.11590v1`), proved under **standard Lean axioms**
+Constraints* (`arXiv:2405.11590v2`), proved under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2405_11590`.
 
 ## Scope
@@ -10,11 +12,11 @@ Constraints* (`arXiv:2405.11590v1`), proved under **standard Lean axioms**
 - **Formalized mathematical content**: every compiled mathematical definition, assumption,
   algorithm update (`alg:distributed_update`, both standard gradient-tracking initialization
   `drfgtIter` and literal register-warm-started initialization `drfgtWarmIter`), proposition,
-  theorem, corollary, and appendix lemma of `arXiv:2405.11590v1` (`root.tex` and `appendix.tex`),
+  theorem, corollary, and appendix lemma of `arXiv:2405.11590v2` (`root.tex` and `appendix.tex`),
   including the $O(1/\varepsilon_{\mathrm{tol}})$ global ergodic complexity bound and an explicit
   heterogeneous 3-agent decentralized PCA joint non-vacuity witness (`pcaSection5_joint_witness`).
 - **Statement clarifications & boundary notes**: four statement-level discrepancies identified in
-  `arXiv:2405.11590v1` (the warm-start $k = 0 \to 1$ index shift and omitted
+  `arXiv:2405.11590v2` (the warm-start $k = 0 \to 1$ index shift and omitted
   $\|\mathbf{y}_0 - \bar{\mathbf{y}}_0\|_{\mathrm{F}}^2$ residual in `alg:distributed_update` /
   `lem:bound_y` / `cor:sum_x` / `thm:ergodic`, the coupled inductive invariant needed for
   `prop:safe_dist`, the local basin lower bound $f(x) \ge f_{\mathcal{S}}^*$ needed for
@@ -50,7 +52,7 @@ Root umbrella: [`Papers/arxiv_2405_11590.lean`](Papers/arxiv_2405_11590/)
 | [`ErrataCounterexamples.lean`](Papers/arxiv_2405_11590/ErrataCounterexamples.lean) | Concrete `Matrix`/`SimpleGraph` counterexamples for warm-start heterogeneity (`warmStartHeterogeneousCounterexample`) and uncoupled single-step safety (`uncoupledSingleStepSafetyCounterexample`). |
 | [`ErrataBasinCounterexample.lean`](Papers/arxiv_2405_11590/ErrataBasinCounterexample.lean) | Concrete `C³` Hénon-type counterexample (`omittedBasinMinCounterexample`) for omitted local basin minimality (`HasLocalBasinMinOn`). |
 | [`ErrataHessianCounterexample.lean`](Papers/arxiv_2405_11590/ErrataHessianCounterexample.lean) | Concrete `C²` non-`C^{2,1}` counterexample (`omittedLocallyLipschitzHessianCounterexample`) for omitted locally Lipschitz Hessian (`HasLocallyLipschitzHessian`). |
-| [Formalization Notes](#formalization-notes) | Mathematical discrepancy notes and Lean counterexample references for `arXiv:2405.11590v1`. |
+| [Formalization Notes](#formalization-notes) | Mathematical discrepancy notes and Lean counterexample references for `arXiv:2405.11590v2`. |
 
 ## Verification Commands
 
@@ -68,7 +70,7 @@ lake exe axioms --module Papers.arxiv_2405_11590
 - **Title**: *Retraction-Free Decentralized Non-convex Optimization with Orthogonal Constraints*
 - **Author(s)**: Youbang Sun, Shixiang Chen, Alfredo Garcia, Shahin Shahrampour
 - **Copyright**: Copyright © 2024 Youbang Sun, Shixiang Chen, Alfredo Garcia, Shahin Shahrampour (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.11590 (`arXiv:2405.11590v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2405.11590 (`arXiv:2405.11590v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -78,7 +80,7 @@ lake exe axioms --module Papers.arxiv_2405_11590
 This file documents mathematical statement discrepancies identified while formalizing
 Youbang Sun, Shixiang Chen, Alfredo Garcia, and Shahin Shahrampour,
 *Retraction-Free Decentralized Non-convex Optimization with Orthogonal Constraints*
-(`arXiv:2405.11590v1`). Each entry cites the exact compiled location in
+(`arXiv:2405.11590v2`). Each entry cites the exact compiled location in
 `arXiv:2405.11590`, records the verified Lean 4 counterexample on canonical
 `Matrix` / `SimpleGraph` carriers in [`ErrataCounterexamples.lean`](Papers/arxiv_2405_11590/ErrataCounterexamples.lean),
 [`ErrataBasinCounterexample.lean`](Papers/arxiv_2405_11590/ErrataBasinCounterexample.lean), and
@@ -87,7 +89,7 @@ and describes the repaired statement formalized in the corresponding module.
 
 ### 1. Algorithm 1 Warm-Start and Omitted Initial Tracking Heterogeneity (`alg:distributed_update`, `lem:bound_y`, `cor:sum_x`, `thm:ergodic`)
 
-- **Compiled source location (`arXiv:2405.11590v1`)**: `root.tex:394-419`
+- **Compiled source location (`arXiv:2405.11590v2`)**: `root.tex:394-419`
   (Algorithm 1, line 2: $x_{i,0} = x_0$, $y_{i,0} = 0$,
   $\Lambda_i(x_{i,0}) = 0$), `root.tex:487-498` (Lemma 4.3),
   `root.tex:560-567` (Corollary 4.6), `root.tex:573-592` (Theorem 4.7),
@@ -136,7 +138,7 @@ and describes the repaired statement formalized in the corresponding module.
 
 ### 2. Uncoupled Single-Step Hypotheses in Proposition 4.1 (`prop:safe_dist`)
 
-- **Compiled source location (`arXiv:2405.11590v1`)**: `root.tex:442-469`
+- **Compiled source location (`arXiv:2405.11590v2`)**: `root.tex:442-469`
   (Proposition 4.1) and `appendix.tex:290-317, 431-434`.
 - **Discrepancy**: The compiled statement of Proposition 4.1 assumes only single-step conditions
   at step $k$ ($\bar{x}_k \in \mathrm{St}(d,r)^{\epsilon/2}$,
@@ -170,7 +172,7 @@ and describes the repaired statement formalized in the corresponding module.
 
 ### 3. Local Basin Minimality in Assumption 3.4 and Section 4.3 (`assump:PL`, `lem:KL-QG`, `lem:descent_lemma`, `lem:bound_y_PL`)
 
-- **Compiled source location (`arXiv:2405.11590v1`)**: `root.tex:305-312`
+- **Compiled source location (`arXiv:2405.11590v2`)**: `root.tex:305-312`
   (Assumption 3.4), `root.tex:616-623` (Lemma 4.8),
   `root.tex:646-662` (Lemma 4.10), and `appendix.tex:235-266`
   (Lemma 6.10), `appendix.tex:827-850, 934-958`.
@@ -214,7 +216,7 @@ and describes the repaired statement formalized in the corresponding module.
 
 ### 4. Locally Lipschitz Hessian in Assumption 3.3 and Proposition 3.5 (`assump:Lip`, `prop_L`, `lem:bound_C`)
 
-- **Compiled source location (`arXiv:2405.11590v1`)**: `root.tex:293-302`
+- **Compiled source location (`arXiv:2405.11590v2`)**: `root.tex:293-302`
   (Assumption 3.3 and line 302: *"We further assume that $f$ is $C^2$-smooth."*),
   `root.tex:352-356` (Proposition 3.5, item 1), and `appendix.tex:195-230` (Lemma 6.9).
 - **Discrepancy**: The compiled statement of Assumption 3.3 assumes only that each $f_i$ has

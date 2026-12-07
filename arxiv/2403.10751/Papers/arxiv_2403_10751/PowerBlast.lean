@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sravan Kumar Ankireddy, Krishna Narayanan,
    Hyeji Kim, "LightCode: Light Analytical and Neural Codes for Channels with Feedback",
-   arXiv:2403.10751 (v1), https://arxiv.org/abs/2403.10751v1, DOI:
+   arXiv:2403.10751 (v3), https://arxiv.org/abs/2403.10751v3, DOI:
    https://doi.org/10.1109/JSAC.2025.3531411. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ Formalization of Phase 1 (both the MVUE-initialized analysis of Theorem 1 Eq. (1
 transmit power normalization, Theorem 1 (repaired exact ternary MAP formula, exponential Chernoff
 bound, and discrepancy of the printed Eqs. (13) and (17) expression), and the rate-`3/9` witness
 from Section IV (`powerblast.tex`) of Ankireddy, Narayanan, and Kim, *LightCode: Light Analytical
-and Neural Codes for Channels with Feedback* (`arXiv:2403.10751v1`).
+and Neural Codes for Channels with Feedback* (`arXiv:2403.10751v3`).
 
 ## Main declarations
 

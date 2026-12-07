@@ -1,5 +1,7 @@
 # Non-Convex Relaxation and 1/2-Approximation Algorithm for the Chance-Constrained Binary Knapsack Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Junyoung Kim and Kyungsik Lee**, *"Non-convex relaxation and 1/2-approximation algorithm for the chance-constrained binary knapsack problem"*, `arXiv:2403.06686v1` (2024).
 
 ## Formalization Notes

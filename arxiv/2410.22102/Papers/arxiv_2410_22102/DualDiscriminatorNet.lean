@@ -900,34 +900,30 @@ private theorem netTrueCount_le_of_wf {n m : ℕ} {net : RawNet} (hwf : RawNet.W
   calc netTrueCount net ≤ (n * n) * (m * m) := hwf.1 ▸ hsum net hwf.2
     _ = m * m * n * n := by ring
 
-/-- **Exact soundness and completeness of `stabilizePC`**:
-for every finite domain `D : Finset ℚ`, dual-discriminator-closed language `Γ : Language D`, and
-instance `C : Instance Γ`, `net := stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C)`
-satisfies:
-1. If `netHasEmptyDom C.numVars D.card net = true`, then `C.solutions = ∅`.
-2. If `netHasEmptyDom C.numVars D.card net = false`, then `C.solutions.Nonempty`, every
-   `netDom n net p` equals the exact unary projection `{φ p | φ ∈ C.solutions}` (nonempty),
-   every `netRel n net p q` equals the exact binary projection `{(φ p, φ q) | φ ∈ C.solutions}`
-   and is preserved by `dualDiscriminator` (hence is a permutation, complete, or two-fan), and
-   `φ ∈ C.solutions ↔ ∀ p q, (φ p, φ q) ∈ netRel n net p q`. -/
+/-- Stabilized path-consistency network
+`stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C)`. -/
+noncomputable abbrev pcNet (D : Finset ℚ) {Γ : Language D} (C : Instance Γ) : RawNet :=
+  stabilizePC D.card (langProjTable Γ) (instanceToRaw Γ C)
+
+/-- Exact soundness and completeness of path consistency (`stabilizePC`) on any instance `C` of a
+dual-discriminator-closed language `Γ : Language D`. -/
 theorem stabilizePC_exact {D : Finset ℚ} {Γ : Language D} (hΓ : Γ.IsDualDiscriminatorClosed)
     (C : Instance Γ) (hno0 : 1 ≤ C.numVars ∨
-      rawHasEmptyRel (langProjTable Γ) (instanceToRaw Γ C) = false := by omega) :
-    let n := C.numVars
-    let m := D.card
-    let net := stabilizePC m (langProjTable Γ) (instanceToRaw Γ C)
-    RawNet.WF n m net ∧
-    (netHasEmptyDom n m net = true → C.solutions = ∅) ∧
-    (netHasEmptyDom n m net = false →
+      rawHasEmptyRel (langProjTable Γ) (instanceToRaw Γ C) = false) :
+    RawNet.WF C.numVars D.card (pcNet D C) ∧
+    (netHasEmptyDom C.numVars D.card (pcNet D C) = true → C.solutions = ∅) ∧
+    (netHasEmptyDom C.numVars D.card (pcNet D C) = false →
       C.solutions.Nonempty ∧
-      IsPathConsistentNetwork (netRel (D := D) n net) ∧
-      (∀ p : Fin n, (netDom (D := D) n net p).Nonempty ∧
-        netDom (D := D) n net p = {x | ∃ φ ∈ C.solutions, φ p = x}) ∧
-      (∀ p q : Fin n,
-        IsBinaryPolymorphism (dualDiscriminator : (Fin 3 → D) → D) (netRel (D := D) n net p q) ∧
-        netRel (D := D) n net p q = {pr | ∃ φ ∈ C.solutions, φ p = pr.1 ∧ φ q = pr.2}) ∧
-      (∀ φ : Fin n → D, φ ∈ C.solutions ↔
-        ∀ p q : Fin n, (φ p, φ q) ∈ netRel (D := D) n net p q)) := by
+      IsPathConsistentNetwork (netRel (D := D) C.numVars (pcNet D C)) ∧
+      (∀ p : Fin C.numVars, (netDom (D := D) C.numVars (pcNet D C) p).Nonempty ∧
+        netDom (D := D) C.numVars (pcNet D C) p = {x | ∃ φ ∈ C.solutions, φ p = x}) ∧
+      (∀ p q : Fin C.numVars,
+        IsBinaryPolymorphism (dualDiscriminator : (Fin 3 → D) → D)
+          (netRel (D := D) C.numVars (pcNet D C) p q) ∧
+        netRel (D := D) C.numVars (pcNet D C) p q =
+          {pr | ∃ φ ∈ C.solutions, φ p = pr.1 ∧ φ q = pr.2}) ∧
+      (∀ φ : Fin C.numVars → D, φ ∈ C.solutions ↔
+        ∀ p q : Fin C.numVars, (φ p, φ q) ∈ netRel (D := D) C.numVars (pcNet D C) p q)) := by
   set n := C.numVars
   set m := D.card
   have hinit_all :
@@ -1023,12 +1019,14 @@ theorem stabilizePC_exact {D : Finset ℚ} {Γ : Language D} (hΓ : Γ.IsDualDis
   refine ⟨hwf, fun hemp ↦ ?_, fun hnemp ↦ ?_⟩
   · simp only [netHasEmptyDom, List.any_eq_true, List.mem_range, List.isEmpty_iff] at hemp
     obtain ⟨p, hp, hnil⟩ := hemp
+    change netDomIndices n m net p = [] at hnil
     refine Finset.eq_empty_of_forall_notMem fun φ hφ ↦ ?_
     have hpp := (hsol φ).1 hφ ⟨p, hp⟩ ⟨p, hp⟩
     have hmem : (domToIdx (φ ⟨p, hp⟩)).1 ∈ netDomIndices n m net p :=
       List.mem_filter.2 ⟨List.mem_range.2 (domToIdx (φ ⟨p, hp⟩)).2, hpp⟩
     rw [hnil] at hmem; cases hmem
-  · have hdom_ne : ∀ p : Fin n, (netDom n net p).Nonempty := fun p ↦ by
+  · change netHasEmptyDom n m net = false at hnemp
+    have hdom_ne : ∀ p : Fin n, (netDom n net p).Nonempty := fun p ↦ by
       have hne : (netDomIndices n m net p).isEmpty = false := by
         cases he : (netDomIndices n m net p).isEmpty
         · rfl

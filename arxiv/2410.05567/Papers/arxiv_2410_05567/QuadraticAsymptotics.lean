@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zifeng Zhang, Peng Ding, Wen Zhou, Haonan
    Wang, "With random regressors, least squares inference is robust to correlated errors with
-   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v1. Original
+   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 /-!
 # Quadratic Error Asymptotics, Lyapunov Triangular CLT, and Cramér--Wold Device
 
-Formalizes `arXiv:2410.05567v1` (`ArxivVersionFinal.tex`):
+Formalizes `arXiv:2410.05567v2` (`ArxivVersionFinal.tex`):
 - `lyapunov_triangular_clt`, `exists_rademacher_lyapunov_lim_lt_top_not_gaussian`:
   repaired Lemma S.3 (lines 1680--1688) and Rademacher counterexample showing `< ∞` fails.
 - `cramerWold_euclideanSpace`: Cramér--Wold device (Lemma S.4, lines 1690--1694).
@@ -624,7 +624,7 @@ private lemma tendsto_measureReal_tailQuad_ge
 end ShiftedHelpers
 
 /-- **Appendix Lemma A.2(b)** (`\label{lemma: non stable for non standardized epsilon}`,
-`arXiv:2410.05567v1` lines 1175--1183): under Assumption 1(i)+(iv) (`K ≥ 1`, top `K` eigenvalues
+`arXiv:2410.05567v2` lines 1175--1183): under Assumption 1(i)+(iv) (`K ≥ 1`, top `K` eigenvalues
 `λ_k↓(V_n) / n → α k ∈ (0, 1]` with `∑ k, α k ≤ 1` and tail `λ_K↓(V_n) / n → 0`),
 `errorQuadStat (V n) (w n ω)` converges in distribution to
 `∑ k, α k * Z k ^ 2 + (1 - ∑ k, α k)` for i.i.d. standard Gaussian `Z`. -/

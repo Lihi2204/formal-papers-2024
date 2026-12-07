@@ -30,8 +30,8 @@ analysis"* (`arXiv:2405.08599v1`).
   `Papers.arxiv_2405_08599.minConsensusStep_completeGraph_fin2`,
   `Papers.arxiv_2405_08599.minConsensusIter_fig1_even`,
   `Papers.arxiv_2405_08599.minConsensusIter_fig1_odd`,
-  `Papers.arxiv_2405_08599.minConsensusIter_fig1_ne`: Figure 1 (`\label{fig:example2}`,
-  `example2.png`) 2-node persistent oscillation under discrete-time min-consensus Eq. (2).
+  `Papers.arxiv_2405_08599.minConsensusIter_fig1_ne`: Figure 1 (`example2.png`) 2-node persistent
+  oscillation under discrete-time min-consensus Eq. (2).
 - `Papers.arxiv_2405_08599.fig2Adj`, `Papers.arxiv_2405_08599.fig2Graph`,
   `Papers.arxiv_2405_08599.fig2Weight`, `Papers.arxiv_2405_08599.fig2Sources`,
   `Papers.arxiv_2405_08599.isDBMCGraph_fig2`,
@@ -40,9 +40,8 @@ analysis"* (`arXiv:2405.08599v1`).
   `Papers.arxiv_2405_08599.trueParents_fig2_node6`,
   `Papers.arxiv_2405_08599.mem_longestShortestPathLayer_fig2_node6`,
   `Papers.arxiv_2405_08599.notMem_longestShortestPathLayer_fig2_node6`,
-  `Papers.arxiv_2405_08599.effectiveDiameter_fig2`: Figure 2 (`\label{fig:example1}`,
-  `example1.pdf`) 9-node verification of shortest path distances, true parent sets, layers, and
-  effective diameter $\mathcal{D}(G) = 3$.
+  `Papers.arxiv_2405_08599.effectiveDiameter_fig2`: Figure 2 (`example1.pdf`) 9-node verification
+  of shortest path distances, true parent sets, layers, and effective diameter $\mathcal{D}(G) = 3$.
 - `Papers.arxiv_2405_08599.trueParents_fig2_node8`,
   `Papers.arxiv_2405_08599.fig2_node8_nonParent_ratios`,
   `Papers.arxiv_2405_08599.isNonParentGainRatio_fig2`: Section IV (line 785) verification of
@@ -52,8 +51,8 @@ analysis"* (`arXiv:2405.08599v1`).
 ## Source correspondence
 
 Corresponds to `manuscript.tex`:
-- Figure 1 (`\label{fig:example2}`, `example2.png`): lines 365–370, 384–389.
-- Figure 2 (`\label{fig:example1}`, `example1.pdf`): lines 421–430.
+- Figure 1 (`example2.png`): lines 365–370, 384–389.
+- Figure 2 (`example1.pdf`): lines 421–430.
 - Non-parent ratio $\zeta = 2/3$ verification on Figure 2: line 785.
 -/
 
@@ -65,8 +64,7 @@ open SimpleGraph
 
 section Fig1Benchmark
 
-/-- Initial state $z(0) = (5, 10)$ of the 2-node graph in Figure 1 (`\label{fig:example2}`,
-`example2.png`). -/
+/-- Initial state $z(0) = (5, 10)$ of the 2-node graph in Figure 1 (`example2.png`). -/
 def fig1Init : Fin 2 → ℝ := ![5, 10]
 
 lemma fig1Init_def : fig1Init = ![5, 10] := by rfl
@@ -95,7 +93,7 @@ theorem minConsensusStep_completeGraph_fin2 (z : Fin 2 → ℝ) :
     simp only [neighborFinset_completeGraph_fin2_one, Finset.singleton_nonempty, ↓reduceDIte,
       Finset.inf'_singleton]
 
-/-- Figure 1 (`\label{fig:example2}`, `example2.png`): at every even time step `2 * k`, the
+/-- Figure 1 (`example2.png`): at every even time step `2 * k`, the
 discrete-time min-consensus state on `completeGraph (Fin 2)` from `fig1Init` is `![5, 10]`. -/
 theorem minConsensusIter_fig1_even (k : ℕ) :
     minConsensusIter (completeGraph (Fin 2)) fig1Init (2 * k) = ![5, 10] := by
@@ -107,13 +105,13 @@ theorem minConsensusIter_fig1_even (k : ℕ) :
       minConsensusStep_completeGraph_fin2, minConsensusStep_completeGraph_fin2]
     rfl
 
-/-- Figure 1 (`\label{fig:example2}`, `example2.png`): at every odd time step `2 * k + 1`, the
+/-- Figure 1 (`example2.png`): at every odd time step `2 * k + 1`, the
 discrete-time min-consensus state on `completeGraph (Fin 2)` from `fig1Init` is `![10, 5]`. -/
 theorem minConsensusIter_fig1_odd (k : ℕ) :
     minConsensusIter (completeGraph (Fin 2)) fig1Init (2 * k + 1) = ![10, 5] := by
   rw [minConsensusIter_succ, minConsensusIter_fig1_even, minConsensusStep_completeGraph_fin2]; rfl
 
-/-- Figure 1 (`\label{fig:example2}`, `example2.png`): without the non-increasing property, node 0
+/-- Figure 1 (`example2.png`): without the non-increasing property, node 0
 and node 1 exchange their initial states `5` and `10` forever and never achieve min-consensus. -/
 theorem minConsensusIter_fig1_ne (k : ℕ) :
     minConsensusIter (completeGraph (Fin 2)) fig1Init k 0 ≠
@@ -126,8 +124,8 @@ end Fig1Benchmark
 
 section Fig2Benchmark
 
-/-- Boolean adjacency matrix of the 9-node undirected graph in Figure 2 (`\label{fig:example1}`,
-`example1.pdf`), where `Fin 9` indices `0..8` correspond to 1-indexed nodes `1..9`. -/
+/-- Boolean adjacency matrix of the 9-node undirected graph in Figure 2 (`example1.pdf`), where
+`Fin 9` indices `0..8` correspond to 1-indexed nodes `1..9`. -/
 @[expose] def fig2Adj (i j : Fin 9) : Bool :=
   (i == 0 && j == 1) || (i == 1 && j == 0) ||
   (i == 0 && j == 2) || (i == 2 && j == 0) ||
@@ -157,7 +155,7 @@ lemma fig2Adj_def (i j : Fin 9) :
        (i == 6 && j == 7) || (i == 7 && j == 6) ||
        (i == 7 && j == 8) || (i == 8 && j == 7)) := by rfl
 
-/-- The 9-node undirected benchmark graph of Figure 2 (`\label{fig:example1}`, `example1.pdf`). -/
+/-- The 9-node undirected benchmark graph of Figure 2 (`example1.pdf`). -/
 @[expose] def fig2Graph : SimpleGraph (Fin 9) where
   Adj i j := fig2Adj i j = true
   symm := ⟨fun i j ↦ by revert i j; decide⟩
@@ -169,7 +167,7 @@ local instance instDecidableRelFig2GraphAdj : DecidableRel fig2Graph.Adj :=
     change Decidable (fig2Adj i j = true)
     infer_instance
 
-/-- Edge weights of the 9-node graph in Figure 2 (`\label{fig:example1}`, lines 427–428): all edges
+/-- Edge weights of the 9-node graph in Figure 2 (lines 427–428): all edges
 have weight `1` except $w_{69} = w_{96} = 2$ (0-indexed nodes `5` and `8`). -/
 def fig2Weight (i j : Fin 9) : ℝ :=
   if (i = 5 ∧ j = 8) ∨ (i = 8 ∧ j = 5) then 2 else 1
@@ -267,7 +265,7 @@ private lemma mem_trueParents_fig2_iff (i j : Fin 9) :
   simp only [fig2Sources, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
   norm_cast
 
-/-- Figure 2 (`\label{fig:example1}`, line 427): the true parent set of node 4 (0-indexed `3`) is
+/-- Figure 2 (line 427): the true parent set of node 4 (0-indexed `3`) is
 $\mathcal{P}(4) = \{2, 3\}$ (0-indexed `{1, 2}`). -/
 theorem trueParents_fig2_node4 :
     trueParents fig2Graph fig2Weight fig2Sources 3 = {1, 2} := by
@@ -276,7 +274,7 @@ theorem trueParents_fig2_node4 :
   revert j
   decide
 
-/-- Figure 2 (`\label{fig:example1}`, line 429): the true parent set of node 6 (0-indexed `5`) is
+/-- Figure 2 (line 429): the true parent set of node 6 (0-indexed `5`) is
 $\mathcal{P}(6) = \{8, 9\}$ (0-indexed `{7, 8}`). -/
 theorem trueParents_fig2_node6 :
     trueParents fig2Graph fig2Weight fig2Sources 5 = {7, 8} := by
@@ -338,22 +336,20 @@ private lemma maxShortestPathHops_fig2_eq (i : Fin 9) :
         have hlt := maxShortestPathHops_lt_of_mem_trueParents isDBMCGraph_fig2 hj
         omega
 
-/-- Figure 2 (`\label{fig:example1}`, line 429): node 6 (0-indexed `5`) belongs to layer
-$\mathcal{F}_2$. -/
+/-- Figure 2 (line 429): node 6 (0-indexed `5`) belongs to layer $\mathcal{F}_2$. -/
 theorem mem_longestShortestPathLayer_fig2_node6 :
     (5 : Fin 9) ∈ longestShortestPathLayer fig2Graph fig2Weight fig2Sources 2 := by
   rw [mem_longestShortestPathLayer_iff, maxShortestPathHops_fig2_eq]
   rfl
 
-/-- Figure 2 (`\label{fig:example1}`, line 429): node 6 (0-indexed `5`) does not belong to layer
-$\mathcal{F}_1$. -/
+/-- Figure 2 (line 429): node 6 (0-indexed `5`) does not belong to layer $\mathcal{F}_1$. -/
 theorem notMem_longestShortestPathLayer_fig2_node6 :
     (5 : Fin 9) ∉ longestShortestPathLayer fig2Graph fig2Weight fig2Sources 1 := by
   rw [mem_longestShortestPathLayer_iff, maxShortestPathHops_fig2_eq]
   decide
 
-/-- Figure 2 (`\label{fig:example1}`, line 427): the effective diameter of the 9-node benchmark
-graph is $\mathcal{D}(G) = 3$. -/
+/-- Figure 2 (line 427): the effective diameter of the 9-node benchmark graph is
+$\mathcal{D}(G) = 3$. -/
 theorem effectiveDiameter_fig2 :
     effectiveDiameter fig2Graph fig2Weight fig2Sources = 3 := by
   obtain ⟨i, hi⟩ :=

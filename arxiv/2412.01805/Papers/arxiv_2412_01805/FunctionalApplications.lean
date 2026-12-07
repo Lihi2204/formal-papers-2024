@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,24 +31,24 @@ import TauCeti.Analysis.Matrix.UnitaryGroup.SchurHorn
 # Functional Applications: GOK Ensemble Principle, Spin-Adapted `w`-RDMFT, and Lattice EDFT
 
 Formalization of Sections 5, 5.1, and 5.2 of Liebert–Castillo–Labbé–Maciazek–Schilling
-(`arXiv:2412.01805v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+(`arXiv:2412.01805v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **GOK ensemble variational principle (`Eq. (39)`)**: `gokEnergy`,
+1. **GOK ensemble variational principle (`Eq. (53)`)**: `gokEnergy`,
    `isLeast_re_trace_mul_isoSpectral`, `isLeast_re_trace_mul_majorized`, and
    `gok_variational_principle`.
-2. **Orbital one-body lift and sector GOK energy (`Eq. (40)`)**: `orbitalOneBodyOp` (with spin
+2. **Orbital one-body lift and sector GOK energy (`Eq. (54)`)**: `orbitalOneBodyOp` (with spin
    commutation and sector invariance), `sectorOrbitalHam` (Hermiticity, trace pairing with
    `sectorOrbitalRDMLin`, and diagonal specialization), `gokSectorEnergy`,
    `gokSectorEnergy_eq_sum_eigenvalues`, and concavity (`concaveOn_gokSectorEnergy`,
    `concaveOn_gokSectorEnergy_hermitian`).
-3. **Spin-adapted `w`-RDMFT functionals (`Eqs. (41)–(43)`)**: `pureFunctionalCS`,
+3. **Spin-adapted `w`-RDMFT functionals (`Eqs. (55)–(57)`)**: `pureFunctionalCS`,
    `ensembleFunctionalCS`, `universalFunctionalLF`, exact domain characterizations and minimum
    attainment (`pureFunctionalCS_isLeast`, `ensembleFunctionalCS_isLeast`), convexity
    (`convexOn_ensembleFunctionalCS`), convex envelope theorem
    (`isConvexEnvelopeOf_ensembleFunctionalCS`, `ensembleFunctionalCS_eq_convexEnvelopeOf`),
    Legendre–Fenchel / constrained-search duality (`universalFunctionalLF_eq_ensembleFunctionalCS`),
    and unboundedness outside `relaxedOrbitalRDMs` (`not_bddAbove_universalFunctionalLF_of_notMem`).
-4. **Lattice EDFT domain and Schur–Horn majorization (`Eqs. (44)–(46)`)**: `siteOccs`,
+4. **Lattice EDFT domain and Schur–Horn majorization (`Eqs. (58)–(60)`)**: `siteOccs`,
    `admissibleSiteOccs`, `latticeFunctionalCS` (minimum attainment and convexity),
    `siteOccs_majorizedBy_eigenvalues₀`, domain coincidence (`admissibleSiteOccs_eq_spectralSet`,
    `admissibleSiteOccs_eq_spectralPolytopeVRep`),
@@ -57,10 +57,9 @@ Formalization of Sections 5, 5.1, and 5.2 of Liebert–Castillo–Labbé–Macia
 
 ## Source correspondence
 
-* `w-spin-v5quantum.tex` (`arXiv:2412.01805v1`), Section 5
-  (`\label{sec:appl}`, lines 630–635), Section 5.1 (`\label{sec:rdmft}`, lines 639–660), and
-  Section 5.2
-  (`\label{sec:lattice-DFT}`, lines 661–681).
+* `w-spin-v5quantum.tex` (`arXiv:2412.01805v2`), Section 5
+  (`w-spin-v5quantum.tex:628`, lines 630–635), Section 5.1 (`w-spin-v5quantum.tex:637`,
+  lines 639–660), and Section 5.2 (`w-spin-v5quantum.tex:661`, lines 661–681).
 
 ## Formalization Notes
 
@@ -78,7 +77,7 @@ open Finset
 section GOKVariational
 
 /-- Gross–Oliveira–Kohn `w`-weighted energy `E_w = ∑ k, w k * E_k` of a Hermitian matrix `H`
-with increasingly ordered eigenvalues `hH.eigenvaluesInc` (`Eq. (39)`). -/
+with increasingly ordered eigenvalues `hH.eigenvaluesInc` (`Eq. (53)`). -/
 noncomputable def gokEnergy {m : Type*} [Fintype m] [DecidableEq m] {H : Matrix m m ℂ}
     (hH : H.IsHermitian) (w : Fin (Fintype.card m) → ℝ) : ℝ :=
   ∑ k, w k * hH.eigenvaluesInc k
@@ -130,7 +129,7 @@ theorem isLeast_re_trace_mul_majorized {m : Type*} [Fintype m] [DecidableEq m]
         = ∑ k, hH.eigenvaluesInc k * w k := Finset.sum_congr rfl fun k _ ↦ mul_comm _ _
       _ ≤ RCLike.re (H * Γ).trace := hle
 
-/-- **GOK ensemble variational principle (`Eq. (39)`)**: for any Hermitian matrix `H` and
+/-- **GOK ensemble variational principle (`Eq. (53)`)**: for any Hermitian matrix `H` and
 antitone weights `w`, `gokEnergy hH w` coincides with the infimum of `RCLike.re (H * Γ).trace`
 over both `isoSpectralHermitianSet` and its convex hull `majorizedHermitianSet`. -/
 theorem gok_variational_principle {m : Type*} [Fintype m] [DecidableEq m]
@@ -304,7 +303,7 @@ private lemma sectorOrbitalHam_smul_real (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
   exact smul_assoc _ _ _
 
 /-- Sector GOK ensemble ground-state energy functional `E^{(S,M)}_w(h_l)` for a fixed interaction
-`W` and variable orbital one-body Hamiltonian `h_l` (`Eq. (40)`). -/
+`W` and variable orbital one-body Hamiltonian `h_l` (`Eq. (54)`). -/
 noncomputable def gokSectorEnergy (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
     (hlo : -(twoS : ℤ) ≤ twoM) (hhi : twoM ≤ (twoS : ℤ))
     (hpar : Even ((twoS : ℤ) - twoM))
@@ -353,7 +352,7 @@ theorem gokSectorEnergy_le_re_trace {N twoS : ℕ} {twoM : ℤ} {d : ℕ}
   rw [gokSectorEnergy_def]
   exact csInf_le (bddBelow_re_trace_mul_ensemble _ w) ⟨Γ, hΓ, rfl⟩
 
-/-- **Sector GOK variational principle (`Eq. (40)`)**: for Hermitian `W`, Hermitian `h_l`, and
+/-- **Sector GOK variational principle (`Eq. (54)`)**: for Hermitian `W`, Hermitian `h_l`, and
 zero-padded nonnegative antitone weights `w`, `gokSectorEnergy` equals the `w`-weighted sum of the
 lowest `r` eigenvalues of `H = W + sectorOrbitalHam h_l`, and is attained as the minimum over both
 `pureSpinStates` and `ensembleSpinStates`. -/
@@ -444,7 +443,7 @@ end OrbitalOneBodyAndSectorGOK
 
 section SpinAdaptedRDMFT
 
-/-- Pure / fixed-spectrum constrained-search functional `\mathcal{F}^{(S,M)}(w)` (`Eq. (43)`). -/
+/-- Pure / fixed-spectrum constrained-search functional `\mathcal{F}^{(S,M)}(w)` (`Eq. (57)`). -/
 noncomputable def pureFunctionalCS (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
     (hlo : -(twoS : ℤ) ≤ twoM) (hhi : twoM ≤ (twoS : ℤ))
     (hpar : Even ((twoS : ℤ) - twoM))
@@ -466,7 +465,7 @@ theorem pureFunctionalCS_def (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
         sectorOrbitalRDMLin N twoS twoM d hlo hhi hpar Γ = γ ∧ e = RCLike.re (W * Γ).trace } := by
   rfl
 
-/-- Ensemble constrained-search functional `\overline{\mathcal{F}}^{(S,M)}(w)` (`Eq. (42)`). -/
+/-- Ensemble constrained-search functional `\overline{\mathcal{F}}^{(S,M)}(w)` (`Eq. (56)`). -/
 noncomputable def ensembleFunctionalCS (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
     (hlo : -(twoS : ℤ) ≤ twoM) (hhi : twoM ≤ (twoS : ℤ))
     (hpar : Even ((twoS : ℤ) - twoM))
@@ -489,7 +488,7 @@ theorem ensembleFunctionalCS_def (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
   rfl
 
 /-- Legendre–Fenchel universal interaction functional `\overline{\mathcal{F}}^{(S,M)}(w)`
-(`Eq. (41)`). -/
+(`Eq. (55)`). -/
 noncomputable def universalFunctionalLF (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
     (hlo : -(twoS : ℤ) ≤ twoM) (hhi : twoM ≤ (twoS : ℤ))
     (hpar : Even ((twoS : ℤ) - twoM))
@@ -644,7 +643,7 @@ theorem convexOn_ensembleFunctionalCS (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
     simp only [RCLike.re_to_complex, Complex.re_ofReal_mul]
   exact hle.trans_eq htr
 
-/-- **Convex envelope theorem (`Eq. (43)`)**: `ensembleFunctionalCS` is the lower convex envelope
+/-- **Convex envelope theorem (`Eq. (57)`)**: `ensembleFunctionalCS` is the lower convex envelope
 of `pureFunctionalCS` over `fixedSpecOrbitalRDMs`. -/
 theorem isConvexEnvelopeOf_ensembleFunctionalCS (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
     (hlo : -(twoS : ℤ) ≤ twoM) (hhi : twoM ≤ (twoS : ℤ))
@@ -705,7 +704,7 @@ theorem isConvexEnvelopeOf_ensembleFunctionalCS (N twoS : ℕ) (twoM : ℤ) (d :
     exact hle_pure.trans (hpure_le.trans_eq (hsum_tr.trans htr.symm))
 
 /-- Pointwise equality between `ensembleFunctionalCS` and `Convex.convexEnvelopeOf` on
-`relaxedOrbitalRDMs` (`Eq. (43)`). -/
+`relaxedOrbitalRDMs` (`Eq. (57)`). -/
 theorem ensembleFunctionalCS_eq_convexEnvelopeOf (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
     (hlo : -(twoS : ℤ) ≤ twoM) (hhi : twoM ≤ (twoS : ℤ))
     (hpar : Even ((twoS : ℤ) - twoM))
@@ -794,7 +793,7 @@ private lemma exists_hermitian_re_trace_eq_strongDual {d : ℕ}
     linarith [hskew]
   rw [hhalf, hB_eq]
 
-/-- **Legendre–Fenchel / constrained-search duality (`Eqs. (41)–(42)`)**: on the entire domain
+/-- **Legendre–Fenchel / constrained-search duality (`Eqs. (55)–(56)`)**: on the entire domain
 `relaxedOrbitalRDMs` (including boundary points), `universalFunctionalLF` equals
 `ensembleFunctionalCS`. -/
 theorem universalFunctionalLF_eq_ensembleFunctionalCS {N twoS : ℕ} {twoM : ℤ} {d : ℕ}
@@ -1067,7 +1066,7 @@ theorem mem_admissibleSiteOccs_iff_exists_orbitalRDM {N twoS : ℕ} {twoM : ℤ}
     exact ⟨Γ, hΓ, rfl⟩
 
 /-- Ensemble universal lattice GOK-DFT functional `\overline{\mathcal{G}}^{(S,M)}(ρ)`
-(`Eq. (44)`). -/
+(`Eq. (58)`). -/
 noncomputable def latticeFunctionalCS (N twoS : ℕ) (twoM : ℤ) (d : ℕ)
     (hlo : -(twoS : ℤ) ≤ twoM) (hhi : twoM ≤ (twoS : ℤ))
     (hpar : Even ((twoS : ℤ) - twoM))
@@ -1291,7 +1290,7 @@ theorem admissibleSiteOccs_eq_spectralSet {N twoS : ℕ} (twoM : ℤ) {d r : ℕ
   ext lam
   exact (mem_spectralSet_iff_mem_spectralPolytopeVRep twoM hlo hhi hpar hr hd_ne hw hw0).symm
 
-/-- **Majorization characterization of `spectralPolytopeVRep` (`Eq. (45)`)**: for nonnegative
+/-- **Majorization characterization of `spectralPolytopeVRep` (`Eq. (59)`)**: for nonnegative
 antitone `w`, `lam ∈ spectralPolytopeVRep N twoS d r w` iff `lam` is majorized by a convex
 combination of `generatingVertices N twoS d r w`. -/
 theorem mem_spectralPolytopeVRep_iff_exists_convexComb_majorizedBy {N twoS d r : ℕ}
@@ -1305,7 +1304,7 @@ theorem mem_spectralPolytopeVRep_iff_exists_convexComb_majorizedBy {N twoS d r :
   rcases hv with ⟨l, hl, rfl⟩
   exact lineupVertex_antitone hw hw0 hl
 
-/-- **Majorization chain for lattice site occupations (`Eq. (46)`)**: for any
+/-- **Majorization chain for lattice site occupations (`Eq. (60)`)**: for any
 `Γ ∈ ensembleSpinStates N twoS d (zeroPadWeights hr w)`, letting `γ := sectorOrbitalRDMLin ... Γ`
 and `lam` its sorted eigenvalues, there exists a convex combination `u` of `generatingVertices`
 such that `siteOccs d γ ≺ lam ≺ u`. -/

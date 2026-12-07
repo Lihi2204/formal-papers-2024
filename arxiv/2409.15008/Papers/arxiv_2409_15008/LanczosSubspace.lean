@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Miani, Lorenzo Beretta, Søren
    Hauberg, "Sketched Lanczos uncertainty score: a low-memory summary of the Fisher
-   information", arXiv:2409.15008 (v1), https://arxiv.org/abs/2409.15008. Original paper
+   information", arXiv:2409.15008 (v2), https://arxiv.org/abs/2409.15008. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 
 Formalization of Section 2.2, Section 2.3, and Appendix C of Marco Miani, Lorenzo Beretta, and
 Søren Hauberg, *"Sketched Lanczos uncertainty score: a low-memory summary of the Fisher
-information"* (`arXiv:2409.15008v1`), under standard Lean axioms.
+information"* (`arXiv:2409.15008v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -55,13 +55,13 @@ information"* (`arXiv:2409.15008v1`), under standard Lean axioms.
 
 ## Formalization notes
 
-- `sections/02background.tex:108` (`arXiv:2409.15008v1`): equality $\mathrm{range}(V) =
+- `sections/02background.tex:108` (`arXiv:2409.15008v2`): equality $\mathrm{range}(V) =
   \mathcal{K}_k(G, v)$ requires non-breakdown ($\dim \mathcal{K}_k(G, v) = k$, equivalently nonzero
   subdiagonals $T_{j+1, j} \ne 0$ for $j + 1 < k$); see `README.md` (`## Formalization Notes`).
-- `sections/02background.tex:184` (`arXiv:2409.15008v1`): the prose writes the SRFT prefactor as
+- `sections/02background.tex:184` (`arXiv:2409.15008v2`): the prose writes the SRFT prefactor as
   $1/\sqrt{s p}\, P H D$ rather than $1/\sqrt{s}\, P H_{\mathrm{unnorm}} D =
   \sqrt{p/s}\, P F_p D$; see `complexSRFT_eq_inv_sqrt_smul_unnormalizedDFT` and `README.md`.
-- `sections/02background.tex:189-192` (`\label{thm:woodruff subspace}`, `arXiv:2409.15008v1`):
+- `sections/02background.tex:189-192` (`\label{thm:woodruff subspace}`, `arXiv:2409.15008v2`):
   the sample complexity $s = \Omega((k + \log p)\varepsilon^{-2}\log(k/\delta))$ holds in
   Woodruff's polynomial-failure regime $\delta \ge p^{-\gamma}$ (`_of_poly_delta`), whereas
   unrestricted $\delta \in (0, 1)$ requires $\log(4 p / \delta)$ in place of $\log p$; see

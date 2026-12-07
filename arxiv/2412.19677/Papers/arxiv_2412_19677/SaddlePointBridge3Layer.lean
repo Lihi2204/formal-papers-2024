@@ -30,7 +30,7 @@ concentration, continuum Gordon minimax comparison, and `O(1 / √n)` Lipschitz 
 - `rdtObjectiveMulti_one_eq_rdtObjective3`: `(eq:3layhrd18)`–`(eq:3layhrd20)` at `d = 1`.
 - `tendsto_measureReal_fRp3_pos_of_rdtObjective3_pos`,
   `isTypicallyInjectiveByMode_three_of_rdtObjective3_pos`: Section 3.1.1,
-  `(eq:3layhrd5)`–`(eq:3layhrd17)` and Theorem 3 (`thm:3laythm1`, `(eq:3layta17)`).
+  `(eq:3layhrd5)`–`(eq:3layhrd17)` and Theorem 2 (`thm:3laythm1`, `(eq:3layta17)`).
 -/
 
 namespace Papers.arxiv_2412_19677

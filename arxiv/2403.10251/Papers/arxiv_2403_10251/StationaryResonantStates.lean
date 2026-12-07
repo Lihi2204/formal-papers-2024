@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akinori Nishino, Naomichi Hatano, "Exact
    time-evolving scattering states in open quantum-dot systems with an interaction: Discovery of
-   time-evolving resonant states", arXiv:2403.10251 (v1), https://arxiv.org/abs/2403.10251, DOI:
+   time-evolving resonant states", arXiv:2403.10251 (v3), https://arxiv.org/abs/2403.10251, DOI:
    https://doi.org/10.1088/1751-8121/ad4d31. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Stationary One- and Two-Body Resonant States and Siegert Conditions
 
-This module formalizes Appendix A of Nishino and Hatano (`arXiv:2403.10251v1`), constructing the
+This module formalizes Appendix A of Nishino and Hatano (`arXiv:2403.10251v3`), constructing the
 non-Hermitian effective Hamiltonian, one- and two-body stationary resonant states under Siegert
 outgoing-wave boundary conditions, matching conditions at the lead-dot junctions, stationary
 differential equations, exceptional-point eigenvector coalescence, and spatial $L^2$ divergence.
@@ -82,7 +82,7 @@ differential equations, exceptional-point eigenvector coalescence, and spatial $
 
 ## Source correspondence
 
-In `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v1`):
+In `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v3`):
 - Appendix A.1 (`\label{sec:1-ResonantStates}`, lines 2672–2805) and Section 4.1 (lines 2044–2059):
   one-body stationary Schrödinger equations, Siegert condition, non-Hermitian effective Hamiltonian,
   eigenvalue/eigenvector analysis, exceptional points at $\eta = 0$, and spatial divergence.
@@ -92,7 +92,7 @@ In `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v1`):
 
 ## Formalization Notes
 
-In Appendix A.1 (`arXiv:2403.10251v1`, lines 2750–2759), it is stated that at parameter points
+In Appendix A.1 (`arXiv:2403.10251v3`, lines 2750–2759), it is stated that at parameter points
 satisfying $\eta = 0$, the eigenvectors of the effective Hamiltonian for the merged eigenvalue
 $E_R^{(1)0} = \overline{\epsilon}_{\mathrm{d}} - \mathrm{i}\overline{\Gamma}$ become parallel to
 each other. Strictly speaking, $\eta = 0$ is necessary but not sufficient unless $H_{\mathrm{eff}}$

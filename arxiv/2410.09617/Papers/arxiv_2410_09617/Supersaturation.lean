@@ -248,7 +248,7 @@ theorem GraphParameter.isESSSupersatWrt_def (h : GraphParameter) (k : ℕ) (P : 
         ∀ᶠ n in atTop, ∀ G : SimpleGraph (Fin n),
           (1 + ε) * partitionTuranFun h n P < h G →
             ∃ (W : Type) (_ : Fintype W) (F : SimpleGraph W),
-              P.forbidden F ∧ δ * (n : ℝ) ^ Fintype.card W ≤ (copyCount F G : ℝ) := Iff.rfl
+              P.forbidden F ∧ δ * (n : ℝ) ^ Fintype.card W ≤ (copyCount F G : ℝ) := by rfl
 
 private lemma copyCount_le_two_mul_pow_of_maxDegree_two {W : Type*} [Fintype W]
     {F : SimpleGraph W} (hF : F ≠ ⊥) {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]

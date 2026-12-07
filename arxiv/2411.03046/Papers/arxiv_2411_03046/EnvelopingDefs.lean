@@ -55,23 +55,23 @@ the first half of Section 3 of `arXiv:2411.03046v1`, proved under standard Lean 
 ## Source correspondence
 
 From `main.tex` (`arXiv:2411.03046v1`):
-- `\label{def:Uni-enve-alg}` (`main.tex:1368-1384`, `\label{eq:rela-M-pro}`–
-  `\label{eq:rela-M-unit}`): represented directly by `LinearMap.PoissonEnveloping`,
-  `LinearMap.poissonEnvelopingM`, and `LinearMap.poissonEnvelopingH`.
-- `\label{pro:uni-enve-alg}` (`main.tex:1386-1433`): `envelopingLambdaDiff`,
+- Definition 3.1 (`main.tex:1368-1384`, Equations (11)–(15)): represented directly by
+  `LinearMap.PoissonEnveloping`, `LinearMap.poissonEnvelopingM`, and
+  `LinearMap.poissonEnvelopingH`.
+- Proposition 3.2 (`main.tex:1386-1433`): `envelopingLambdaDiff`,
   `envelopingModLambdaDiff`, `existsUnique_envelopingLambdaDiff`,
   `existsUnique_envelopingModLambdaDiff`.
-- `\label{defi:P-triple}` (`main.tex:1435-1445`) and `\label{rmk:ex-triple}` (`main.tex:1462-1464`):
+- Definition 3.3 (`main.tex:1435-1445`) and Remark 3.4 (`main.tex:1462-1464`):
   `IsLambdaPTriple`, `IsModLambdaPTriple`, `isLambdaPTriple_enveloping`,
   `isModLambdaPTriple_enveloping`.
-- `\label{thm:bi-commute}` (`main.tex:1466-1504`): `lambdaPTripleLift`,
+- Theorem 3.5 (`main.tex:1466-1504`): `lambdaPTripleLift`,
   `existsUnique_lambdaPTriple_hom`, `modLambdaPTripleLift`, `existsUnique_modLambdaPTriple_hom`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes`. In `(P1)` of `\label{defi:P-triple}`, the target algebra
+See `README.md#formalization-notes`. In `(P1)` of Definition 3.3, the target algebra
 must be an associative (not necessarily commutative) (modified) `λ`-differential `R`-algebra so
-that `(A^{ue}, M, H)` in `\label{rmk:ex-triple}` is a valid `P`-triple; see
+that `(A^{ue}, M, H)` in Remark 3.4 is a valid `P`-triple; see
 `darboux_enveloping_noncomm_and_comm_ptriple_subsingleton`.
 -/
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pham Viet Hai, Waleed Noor, Osmar Reis
    Severiano, "Cyclicity of composition operators on the Paley-Wiener spaces", arXiv:2411.01339,
-   https://arxiv.org/abs/2411.01339v1, DOI: https://doi.org/10.5802/crmath.765. Original paper
+   https://arxiv.org/abs/2411.01339v4, DOI: https://doi.org/10.5802/crmath.765. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,7 +50,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2411.01339v1`), Section 3:
+Corresponds to `main.tex` (`arXiv:2411.01339v4`), Section 3:
 - Theorem 3.4 (`\label{cyclic vector}`, `main.tex:525–540`):
   - Non-real shift $b \in \mathbb{C} \setminus \mathbb{R}$ (`main.tex:531–535`):
     `isCyclicVector_compOp_one_reproducingKernel_of_im_ne_zero`.
@@ -68,7 +68,7 @@ Corresponds to `main.tex` (`arXiv:2411.01339v1`), Section 3:
 
 ## Formalization Notes
 
-In `arXiv:2411.01339v1`, Theorem 3.4(2) (`main.tex:528`) writes "never cyclic for $C_\phi$ when
+In `arXiv:2411.01339v4`, Theorem 3.4(2) (`main.tex:528`) writes "never cyclic for $C_\phi$ when
 $|b| = \pi / \sigma$" without repeating the case hypothesis $b \in \mathbb{R}$ introduced in the
 proof (`main.tex:535`: "So now let $b \in \mathbb{R}$"). For non-real shifts with
 $|b| = \pi / \sigma$ (for instance $\sigma = \pi$ and $b = i$, where $|b| = 1 = \pi / \pi$),

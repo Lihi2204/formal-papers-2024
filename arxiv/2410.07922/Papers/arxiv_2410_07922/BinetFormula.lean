@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. R. Mane, "Solutions for $k$-generalized
-   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v1),
-   https://arxiv.org/abs/2410.07922v1. Original paper copyright (c) 2025 the author(s), licensed
+   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v4),
+   https://arxiv.org/abs/2410.07922v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.Lagrange
 # Vandermonde System and Binet Formula for $k$-Generalized Fibonacci Numbers
 
 This module formalizes Section 4 of S. R. Mane, *Solutions for $k$-generalized
-Fibonacci numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v1`):
+Fibonacci numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v4`):
 
 * Nonvanishing of every Fuss-Catalan root $\zeta_j \notin \{0, 1\}$, nonvanishing of the derivative
   factor $(k+1)\zeta_j - 2k$, and two dual evaluations of $B_k'(\zeta_j)$ for $k \ge 2$.
@@ -77,7 +77,7 @@ Fibonacci numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v1`):
 
 ## Formalization Notes
 
-In Remark 4.2 of `arXiv:2410.07922v1`, the identity $F_k(n) = F_{n - k + 2}^{(k)}$ comparing Mane's
+In Remark 4.2 of `arXiv:2410.07922v4`, the identity $F_k(n) = F_{n - k + 2}^{(k)}$ comparing Mane's
 sequence `fibSeq` with the Dresden–Du sequence `dresdenDuFib` holds for all nonnegative integers
 `n : ℕ` ($n \ge 0$). Under Remark 4.1's backward extension `fibSeqInt` to negative integers
 $n < 0$, the equality does not continue to hold: for every $k \ge 2$, `fibSeqInt k ℤ (-1) = 1`,
@@ -359,7 +359,7 @@ private lemma zpow_fibRoot_add_order {k : ℕ} (hk : 2 ≤ k) (j : Fin k) (n : �
   rw [← zpow_add₀ (fibRoot_ne_zero hk j)]
 
 /-- Two-sided Binet formula extending `fibSeq_eq_sum_binetCoeff` to all integers
-$n \in \mathbb{Z}$ (Remark 4.1 of `arXiv:2410.07922v1`). -/
+$n \in \mathbb{Z}$ (Remark 4.1 of `arXiv:2410.07922v4`). -/
 theorem fibSeqInt_eq_sum_binetCoeff {k : ℕ} (hk : 2 ≤ k) (n : ℤ) :
     fibSeqInt k ℂ n = ∑ j : Fin k, binetCoeff k j * fibRoot k j ^ n := by
   let g : ℤ → ℂ := fun m ↦ ∑ j : Fin k, binetCoeff k j * fibRoot k j ^ m
@@ -417,7 +417,7 @@ end BinetFormula
 section DresdenDu
 
 /-- The Dresden–Du $k$-generalized Fibonacci sequence $F_n^{(k)}$ (Remark 4.2 of
-`arXiv:2410.07922v1`): $F_n^{(k)} = 0$ for $n < 1$, $F_1^{(k)} = 1$, and
+`arXiv:2410.07922v4`): $F_n^{(k)} = 0$ for $n < 1$, $F_1^{(k)} = 1$, and
 $F_n^{(k)} = \sum_{i=1}^k F_{n - i}^{(k)}$ for $n \ge 2$ when $k \ge 1$ (totalized to `0` if
 $k = 0$). -/
 def dresdenDuFib (k : ℕ) (R : Type*) [CommSemiring R] (n : ℤ) : R :=
@@ -460,7 +460,7 @@ theorem dresdenDuFib_of_two_le {k : ℕ} (hk : 1 ≤ k) (R : Type*) [CommSemirin
   exact Finset.sum_attach (Finset.Icc 1 k) (fun i ↦ dresdenDuFib k R (n - (i : ℤ)))
 
 /-- Index-shift identity relating Mane's sequence `fibSeq` and Dresden–Du's sequence
-`dresdenDuFib` (Remark 4.2 of `arXiv:2410.07922v1`): $F_k(n) = F_{n - k + 2}^{(k)}$ for all
+`dresdenDuFib` (Remark 4.2 of `arXiv:2410.07922v4`): $F_k(n) = F_{n - k + 2}^{(k)}$ for all
 $k \ge 1$ and $n \in \mathbb{N}$. -/
 theorem fibSeq_eq_dresdenDuFib {k : ℕ} (hk : 1 ≤ k) (R : Type*) [CommSemiring R] (n : ℕ) :
     fibSeq k R n = dresdenDuFib k R ((n : ℤ) - (k : ℤ) + 2) := by
@@ -492,7 +492,7 @@ theorem fibSeq_eq_dresdenDuFib {k : ℕ} (hk : 1 ≤ k) (R : Type*) [CommSemirin
         congr 1
         omega
 
-/-- Dresden–Du's Binet formula (Theorem 1 of Dresden–Du, Remark 4.2 of `arXiv:2410.07922v1`):
+/-- Dresden–Du's Binet formula (Theorem 1 of Dresden–Du, Remark 4.2 of `arXiv:2410.07922v4`):
 for $k \ge 2$ and $n \ge 1$,
 $F_n^{(k)} = \sum_{j=0}^{k-1} \frac{\zeta_j - 1}{(k+1)\zeta_j - 2k} \zeta_j^{n - 1}$. -/
 theorem dresdenDuFib_eq_sum_zpow {k : ℕ} (hk : 2 ≤ k) {n : ℤ} (hn : 1 ≤ n) :

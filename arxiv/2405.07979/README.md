@@ -1,5 +1,7 @@
 # Low-Order Outcomes and Clustered Designs (`arXiv:2405.07979v5`)
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Matthew Eichhorn, Samir Khan, Johan Ugander, and Christina Lee Yu, *"Low-order outcomes and clustered designs: combining design and analysis for causal inference under network interference"* (`arXiv:2405.07979v5`).
 
 ## Formalization Notes

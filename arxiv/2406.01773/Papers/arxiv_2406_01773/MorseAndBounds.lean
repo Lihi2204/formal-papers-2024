@@ -26,7 +26,7 @@ Formalization of the global parity of $\mathcal{N}(P)$, three-dimensional critic
 classification, Lemma `\label{LemmaSad}`, Lemma `\label{LemmaSaddles}`, and Theorem
 `\label{Thm2nplus2}` from Sections 2 and 3.2 (`ConcNormals.tex`, lines 325 and 404–452) of
 Nasonov–Panina–Siersma, *Concurrent normals problem for convex polytopes and Euclidean distance
-degree* (`arXiv:2406.01773v1`), under standard Lean axioms:
+degree* (`arXiv:2406.01773v2`), under standard Lean axioms:
 
 - **Parity of `maxNormalCount P`**: `even_maxNormalCount` (`Even (maxNormalCount P)` for all
   `n ≥ 1` via generic attainment `exists_generic_normalCount_eq_maxNormalCount` and
@@ -60,7 +60,7 @@ degree* (`arXiv:2406.01773v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-Read against `ConcNormals.tex` (`arXiv:2406.01773v1`):
+Read against `ConcNormals.tex` (`arXiv:2406.01773v2`):
 - Line 325: `even_maxNormalCount`.
 - Lines 404–406: `three_properFace_classification`, `three_criticalCountOfIndex_zero_eq`,
   `three_criticalCountOfIndex_one_eq`, `three_criticalCountOfIndex_two_eq`.

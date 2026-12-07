@@ -1,5 +1,7 @@
 # Learned RESESOP for solving inverse problems with inexact forward operator
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, under standard Lean axioms `propext`, `Classical.choice`,
 `Quot.sound`) of all mathematical definitions, constructions, algorithms, lemmas, corollaries,
 remarks, and proofs from `arXiv:2410.23061` (as recorded in `NOTICE`;
@@ -63,7 +65,7 @@ hypotheses and are accompanied by compiling counterexamples on genuine carriers:
 - **Title**: *Learned RESESOP for solving inverse problems with inexact forward operator*
 - **Author(s)**: Mathias S Feinler, Bernadette N Hahn
 - **Copyright**: Copyright © 2025 Mathias S Feinler, Bernadette N Hahn (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.23061 (`arXiv:2410.23061`; `NOTICE` records the base identifier without a version suffix); DOI: https://doi.org/10.1088/1361-6420/adef73; *Inverse Problems* (2025-07-25)
+- **Source**: https://arxiv.org/abs/2410.23061 (`arXiv:2410.23061v2`; `NOTICE` records the base identifier without a version suffix); DOI: https://doi.org/10.1088/1361-6420/adef73; *Inverse Problems* (2025-07-25)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

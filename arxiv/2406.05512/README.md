@@ -1,5 +1,7 @@
 # Optimal $k$-Centers of a Graph: A Control-Theoretic Approach
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Karim Shahbaz, Madhu N. Belur, Chayan Bhawal, and Debasattam Pal, *"Optimal $k$-centers of a graph: a control-theoretic approach"* (`arXiv:2406.05512v1`), inside `namespace Papers.arxiv_2406_05512` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

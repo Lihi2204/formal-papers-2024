@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gary Shiu, Flavio Tonioni, Hung V. Tran,
-   "Analytic bounds on late-time axion-scalar cosmologies", arXiv:2406.17030 (v1),
+   "Analytic bounds on late-time axion-scalar cosmologies", arXiv:2406.17030 (v2),
    https://arxiv.org/abs/2406.17030. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,7 +43,7 @@ import Mathlib.Tactic.FinCases
 # Axion-Scalar Antialignment Late-Time Convergence
 
 Formalizes the axion-scalar antialignment convergence theory from Shiu–Tonioni–Tran
-(`arXiv:2406.17030v1`), under standard Lean axioms:
+(`arXiv:2406.17030v2`), under standard Lean axioms:
 
 * Minimal-face convex-hull representation `exists_weights_chMinimal` (without rank restrictions).
 * Step (i) integrating-factor lower bounds `antialignment_inner_chMinimal_ge` and
@@ -76,7 +76,7 @@ Formalizes the axion-scalar antialignment convergence theory from Shiu–Tonioni
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.17030v1`):
+* `main.tex` (`arXiv:2406.17030v2`):
   - Section 2.1 (`Axion-scalar antialignment`, eqs. 253, 257, line 264).
   - Appendix A.2.1 (`Axion-scalar antialignment`, `theorem: axion-scalar antialignment - X
     convergence`, `corollary: axion-scalar antialignment - W convergence`,

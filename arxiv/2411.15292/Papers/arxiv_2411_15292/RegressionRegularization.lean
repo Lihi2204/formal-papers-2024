@@ -51,14 +51,14 @@ learning"* (`arXiv:2411.15292v2`).
 
 ## Source correspondence
 
-* `rt-preprint.tex` Section 2.1 (`sec:reg-reg`, lines 192–239): Eqs. (1)–(6).
-* `rt-preprint.tex` Section 2.2 (`sec:bayes-cv`, lines 240–470): Gaussian precision MLE, MAP
+* `rt-preprint.tex` Section 2.1 (`sec:reg-reg`, lines 213–267): Eqs. (1)–(6).
+* `rt-preprint.tex` Section 2.2 (`sec:bayes-cv`, lines 269–514): Gaussian precision MLE, MAP
   objective with log-normalizers, and complexity reparametrization.
-* `rt-preprint.tex` Section 3.3 (`sec:obs`, lines 890–928): polynomial design matrix `power(x)`,
+* `rt-preprint.tex` Section 3.3 (`sec:obs`, lines 1041–1111): polynomial design matrix `power(x)`,
   ridge regression normal equations, and regularity tangent.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators InnerProductSpace Matrix
 
@@ -75,8 +75,8 @@ noncomputable def unnormalizedRisk {Z : Type*} (L : Z → EuclideanSpace ℝ (Fi
 
 theorem unnormalizedRisk_def {Z : Type*} (L : Z → EuclideanSpace ℝ (Fin p) → ℝ)
     (z : ι → Z) (θ : EuclideanSpace ℝ (Fin p)) :
-    unnormalizedRisk L z θ = ∑ i : ι, L (z i) θ :=
-  rfl
+    unnormalizedRisk L z θ = ∑ i : ι, L (z i) θ := by
+  unfold unnormalizedRisk; rfl
 
 /-- Normalized empirical risk `(1 / n) * ∑ i, L (z i) θ` on `n` observations. -/
 noncomputable def empiricalRisk {Z : Type*} {n : ℕ} (L : Z → EuclideanSpace ℝ (Fin p) → ℝ)
@@ -85,8 +85,8 @@ noncomputable def empiricalRisk {Z : Type*} {n : ℕ} (L : Z → EuclideanSpace 
 
 theorem empiricalRisk_def {Z : Type*} {n : ℕ} (L : Z → EuclideanSpace ℝ (Fin p) → ℝ)
     (z : Fin n → Z) (θ : EuclideanSpace ℝ (Fin p)) :
-    empiricalRisk L z θ = (n : ℝ)⁻¹ * ∑ i : Fin n, L (z i) θ :=
-  rfl
+    empiricalRisk L z θ = (n : ℝ)⁻¹ * ∑ i : Fin n, L (z i) θ := by
+  unfold empiricalRisk; rfl
 
 /-- Ordinary least squares (OLS) single-sample squared loss `(⟪θ, x⟫ - y) ^ 2`. -/
 noncomputable def olsLoss (z : EuclideanSpace ℝ (Fin p) × ℝ)
@@ -96,8 +96,8 @@ noncomputable def olsLoss (z : EuclideanSpace ℝ (Fin p) × ℝ)
 @[simp]
 theorem olsLoss_apply (x : EuclideanSpace ℝ (Fin p)) (y : ℝ)
     (θ : EuclideanSpace ℝ (Fin p)) :
-    olsLoss (x, y) θ = (⟪θ, x⟫_ℝ - y) ^ 2 :=
-  rfl
+    olsLoss (x, y) θ = (⟪θ, x⟫_ℝ - y) ^ 2 := by
+  unfold olsLoss; rfl
 
 /-- Normalized OLS empirical risk `(1 / n) * ∑ i, (⟪θ, x i⟫ - y i) ^ 2`. -/
 noncomputable def olsRisk {n : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin p)) (y : Fin n → ℝ)
@@ -106,8 +106,8 @@ noncomputable def olsRisk {n : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin p)) (
 
 theorem olsRisk_def {n : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin p)) (y : Fin n → ℝ)
     (θ : EuclideanSpace ℝ (Fin p)) :
-    olsRisk x y θ = (n : ℝ)⁻¹ * ∑ i : Fin n, (⟪θ, x i⟫_ℝ - y i) ^ 2 :=
-  rfl
+    olsRisk x y θ = (n : ℝ)⁻¹ * ∑ i : Fin n, (⟪θ, x i⟫_ℝ - y i) ^ 2 := by
+  unfold olsRisk empiricalRisk olsLoss; rfl
 
 /-- Nonlinear least squares empirical risk `(1 / n) * ∑ i, ‖F (x i) θ - y i‖ ^ 2`. -/
 noncomputable def nonlinearLeastSquaresRisk {X Y : Type*} [NormedAddCommGroup Y] {n : ℕ}
@@ -118,8 +118,8 @@ noncomputable def nonlinearLeastSquaresRisk {X Y : Type*} [NormedAddCommGroup Y]
 theorem nonlinearLeastSquaresRisk_def {X Y : Type*} [NormedAddCommGroup Y] {n : ℕ}
     (F : X → EuclideanSpace ℝ (Fin p) → Y) (x : Fin n → X) (y : Fin n → Y)
     (θ : EuclideanSpace ℝ (Fin p)) :
-    nonlinearLeastSquaresRisk F x y θ = (n : ℝ)⁻¹ * ∑ i : Fin n, ‖F (x i) θ - y i‖ ^ 2 :=
-  rfl
+    nonlinearLeastSquaresRisk F x y θ = (n : ℝ)⁻¹ * ∑ i : Fin n, ‖F (x i) θ - y i‖ ^ 2 := by
+  unfold nonlinearLeastSquaresRisk; rfl
 
 /-- Normalized `L₂`-regularized OLS objective `(1 / n) * (∑ i, (⟪θ, x i⟫ - y i)² + s * ‖θ‖²)`. -/
 noncomputable def l2RegularizedRisk {n : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin p))
@@ -129,8 +129,8 @@ noncomputable def l2RegularizedRisk {n : ℕ} (x : Fin n → EuclideanSpace ℝ 
 theorem l2RegularizedRisk_def {n : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin p))
     (y : Fin n → ℝ) (s : ℝ) (θ : EuclideanSpace ℝ (Fin p)) :
     l2RegularizedRisk x y s θ =
-      (n : ℝ)⁻¹ * (∑ i : Fin n, (⟪θ, x i⟫_ℝ - y i) ^ 2 + s * ‖θ‖ ^ 2) :=
-  rfl
+      (n : ℝ)⁻¹ * (∑ i : Fin n, (⟪θ, x i⟫_ℝ - y i) ^ 2 + s * ‖θ‖ ^ 2) := by
+  unfold l2RegularizedRisk; rfl
 
 /-- Unnormalized regularized training objective `∑ i, L (z i) θ + R s θ`. -/
 noncomputable def unnormalizedRegularizedObjective {Z : Type*}
@@ -141,8 +141,8 @@ noncomputable def unnormalizedRegularizedObjective {Z : Type*}
 theorem unnormalizedRegularizedObjective_def {Z : Type*}
     (L : Z → EuclideanSpace ℝ (Fin p) → ℝ) (R : ℝ → EuclideanSpace ℝ (Fin p) → ℝ)
     (z : ι → Z) (s : ℝ) (θ : EuclideanSpace ℝ (Fin p)) :
-    unnormalizedRegularizedObjective L R z s θ = (∑ i : ι, L (z i) θ) + R s θ :=
-  rfl
+    unnormalizedRegularizedObjective L R z s θ = (∑ i : ι, L (z i) θ) + R s θ := by
+  unfold unnormalizedRegularizedObjective unnormalizedRisk; rfl
 
 /-- Normalized regularized training objective `(1 / n) * (∑ i, L (z i) θ + R s θ)`. -/
 noncomputable def regularizedObjective {Z : Type*} {n : ℕ}
@@ -153,8 +153,8 @@ noncomputable def regularizedObjective {Z : Type*} {n : ℕ}
 theorem regularizedObjective_def {Z : Type*} {n : ℕ}
     (L : Z → EuclideanSpace ℝ (Fin p) → ℝ) (R : ℝ → EuclideanSpace ℝ (Fin p) → ℝ)
     (z : Fin n → Z) (s : ℝ) (θ : EuclideanSpace ℝ (Fin p)) :
-    regularizedObjective L R z s θ = (n : ℝ)⁻¹ * (∑ i : Fin n, L (z i) θ + R s θ) :=
-  rfl
+    regularizedObjective L R z s θ = (n : ℝ)⁻¹ * (∑ i : Fin n, L (z i) θ + R s θ) := by
+  unfold regularizedObjective; rfl
 
 end RiskAndRegularization
 
@@ -165,8 +165,8 @@ noncomputable def gaussianNormConst (α : ℝ) : ℝ :=
   Real.sqrt (Real.pi / α)
 
 theorem gaussianNormConst_def (α : ℝ) :
-    gaussianNormConst α = Real.sqrt (Real.pi / α) :=
-  rfl
+    gaussianNormConst α = Real.sqrt (Real.pi / α) := by
+  unfold gaussianNormConst; rfl
 
 /-- Exact logarithm of the single-observation Gaussian normalizing constant for `α > 0`:
 `log √(π / α) = -(1 / 2) * log α + (1 / 2) * log π`. -/
@@ -183,8 +183,8 @@ noncomputable def gaussianNegLogLik (n : ℕ) (S α : ℝ) : ℝ :=
   α * S - ((n : ℝ) / 2) * Real.log α
 
 theorem gaussianNegLogLik_def (n : ℕ) (S α : ℝ) :
-    gaussianNegLogLik n S α = α * S - ((n : ℝ) / 2) * Real.log α :=
-  rfl
+    gaussianNegLogLik n S α = α * S - ((n : ℝ) / 2) * Real.log α := by
+  unfold gaussianNegLogLik; rfl
 
 /-- Derivative of `α ↦ gaussianNegLogLik n S α` at `α > 0`. -/
 theorem hasDerivAt_gaussianNegLogLik (n : ℕ) (S : ℝ) {α : ℝ} (hα : 0 < α) :
@@ -243,8 +243,8 @@ theorem mapRegularizedObjective_def {p n : ℕ} (x : Fin n → EuclideanSpace �
     (y : Fin n → ℝ) (θ : EuclideanSpace ℝ (Fin p)) (s α : ℝ) :
     mapRegularizedObjective x y θ s α =
       α * ∑ i : Fin n, (⟪θ, x i⟫_ℝ - y i) ^ 2 + α * s * ‖θ‖ ^ 2 -
-        ((n : ℝ) / 2) * Real.log α - ((p : ℝ) / 2) * Real.log (α * s) :=
-  rfl
+        ((n : ℝ) / 2) * Real.log α - ((p : ℝ) / 2) * Real.log (α * s) := by
+  unfold mapRegularizedObjective; rfl
 
 /-- Positive scaling `α > 0` of the data-plus-regularizer objective preserves the optimal `θ`:
 `θ*` minimizes `f` iff `θ*` minimizes `θ ↦ α * f θ + c`. -/
@@ -288,8 +288,8 @@ noncomputable def reparametrizedRegularizer {E : Type*} (t : ℝ → ℝ) (R : E
 
 @[simp]
 theorem reparametrizedRegularizer_apply {E : Type*} (t : ℝ → ℝ) (R : E → ℝ) (s : ℝ) (θ : E) :
-    reparametrizedRegularizer t R s θ = s * t (R θ) :=
-  rfl
+    reparametrizedRegularizer t R s θ = s * t (R θ) := by
+  unfold reparametrizedRegularizer; rfl
 
 /-- Chain-rule gradient identity for a reparametrized regularizer `θ ↦ s * t (R θ)` on a Hilbert
 space: `∇ (fun θ ↦ s * t (R θ)) θ = (s * deriv t (R θ)) • ∇ R θ`. -/
@@ -354,8 +354,8 @@ noncomputable def polyFeature (p : ℕ) (x : ℝ) : EuclideanSpace ℝ (Fin p) :
 
 @[simp]
 theorem polyFeature_apply (p : ℕ) (x : ℝ) (j : Fin p) :
-    polyFeature p x j = x ^ (j : ℕ) :=
-  rfl
+    polyFeature p x j = x ^ (j : ℕ) := by
+  unfold polyFeature; rfl
 
 /-- Polynomial Vandermonde-style design matrix `X_{i,j} = (x i) ^ j` for sample nodes `x`. -/
 def polyDesignMatrix {n : ℕ} (p : ℕ) (x : Fin n → ℝ) : Matrix (Fin n) (Fin p) ℝ :=
@@ -363,16 +363,16 @@ def polyDesignMatrix {n : ℕ} (p : ℕ) (x : Fin n → ℝ) : Matrix (Fin n) (F
 
 @[simp]
 theorem polyDesignMatrix_apply {n : ℕ} (p : ℕ) (x : Fin n → ℝ) (i : Fin n) (j : Fin p) :
-    polyDesignMatrix p x i j = (x i) ^ (j : ℕ) :=
-  rfl
+    polyDesignMatrix p x i j = (x i) ^ (j : ℕ) := by
+  unfold polyDesignMatrix; rfl
 
 /-- Ridge-regularized normal matrix `Xᵀ * X + s • 1` in `Matrix (Fin p) (Fin p) ℝ`. -/
 def ridgeMatrix {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (s : ℝ) : Matrix (Fin p) (Fin p) ℝ :=
   Xᵀ * X + s • (1 : Matrix (Fin p) (Fin p) ℝ)
 
 theorem ridgeMatrix_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (s : ℝ) :
-    ridgeMatrix X s = Xᵀ * X + s • (1 : Matrix (Fin p) (Fin p) ℝ) :=
-  rfl
+    ridgeMatrix X s = Xᵀ * X + s • (1 : Matrix (Fin p) (Fin p) ℝ) := by
+  unfold ridgeMatrix; rfl
 
 private theorem dotProduct_transpose_mul_self {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ)
     (u v : Fin p → ℝ) :
@@ -446,8 +446,8 @@ def ridgeObjective {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → �
 theorem ridgeObjective_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (s : ℝ)
     (θ : Fin p → ℝ) :
     ridgeObjective X y s θ =
-      ∑ i : Fin n, ((X *ᵥ θ) i - y i) ^ 2 + s * ∑ j : Fin p, θ j ^ 2 :=
-  rfl
+      ∑ i : Fin n, ((X *ᵥ θ) i - y i) ^ 2 + s * ∑ j : Fin p, θ j ^ 2 := by
+  unfold ridgeObjective; rfl
 
 /-- Exact coordinate gradient of `ridgeObjective X y s` at `θ`:
 `2 • ((Xᵀ * X + s • 1) *ᵥ θ - Xᵀ *ᵥ y)`. -/
@@ -457,8 +457,8 @@ def ridgeGradient {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → �
 
 theorem ridgeGradient_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (s : ℝ)
     (θ : Fin p → ℝ) :
-    ridgeGradient X y s θ = (2 : ℝ) • ((ridgeMatrix X s) *ᵥ θ - Xᵀ *ᵥ y) :=
-  rfl
+    ridgeGradient X y s θ = (2 : ℝ) • ((ridgeMatrix X s) *ᵥ θ - Xᵀ *ᵥ y) := by
+  unfold ridgeGradient; rfl
 
 private theorem sum_sq_mulVec_sub_eq {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (θ : Fin p → ℝ) :
@@ -610,8 +610,8 @@ noncomputable def ridgeNormalSolution {n p : ℕ} (X : Matrix (Fin n) (Fin p) �
 
 theorem ridgeNormalSolution_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (s : ℝ) :
-    ridgeNormalSolution X y s = (ridgeMatrix X s)⁻¹ *ᵥ (Xᵀ *ᵥ y) :=
-  rfl
+    ridgeNormalSolution X y s = (ridgeMatrix X s)⁻¹ *ᵥ (Xᵀ *ᵥ y) := by
+  unfold ridgeNormalSolution; rfl
 
 /-- Stationarity equivalence for ridge regression (`s > 0`):
 `ridgeGradient X y s θ = 0` iff `(Xᵀ * X + s • 1) *ᵥ θ = Xᵀ *ᵥ y` iff
@@ -650,6 +650,10 @@ theorem ridge_stationarity_iff_normal_eq {n p : ℕ} (X : Matrix (Fin n) (Fin p)
 def ridgeHessian {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (s : ℝ) : Matrix (Fin p) (Fin p) ℝ :=
   (2 : ℝ) • ridgeMatrix X s
 
+theorem ridgeHessian_def {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (s : ℝ) :
+    ridgeHessian X s = (2 : ℝ) • ridgeMatrix X s := by
+  unfold ridgeHessian; rfl
+
 private theorem matrix_inv_smul_real {p : ℕ} {c : ℝ} (hc : c ≠ 0)
     {M : Matrix (Fin p) (Fin p) ℝ} (hu : IsUnit M) :
     (c • M)⁻¹ = c⁻¹ • M⁻¹ := by
@@ -669,7 +673,7 @@ theorem ridgeRegularityTangent_eq {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) {
     smul_smul, inv_mul_cancel₀ h2, one_smul]
 
 /-- Explicit 1-parameter (`p = 1`, `n = 1`, `X = [[1]]`, `s = 1`, `θ = [1]`) witness showing that
-the exact ridge regularity tangent is `-[1/2]` whereas `-(Xᵀ X + s I)⁻¹ (2 θ)` (line 927 of
+the exact ridge regularity tangent is `-[1/2]` whereas `-(Xᵀ X + s I)⁻¹ (2 θ)` (line 1098 of
 `rt-preprint.tex`) evaluates to `-[1]`. -/
 theorem ridgeRegularityTangent_factor_two_counterexample :
     let X : Matrix (Fin 1) (Fin 1) ℝ := 1

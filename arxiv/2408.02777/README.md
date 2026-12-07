@@ -1,8 +1,10 @@
-# DUST: A Framework for Data-Driven Density Steering (`arXiv:2408.02777v1`)
+# DUST: A Framework for Data-Driven Density Steering (`arXiv:2408.02777v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, formulations, theorems, lemmas,
 propositions, corollaries, and appendices in Joshua Pilipovsky and Panagiotis Tsiotras,
-*"DUST: A Framework for Data-Driven Density Steering"* (`arXiv:2408.02777v1`, compiled LaTeX
+*"DUST: A Framework for Data-Driven Density Steering"* (`arXiv:2408.02777v3`, compiled LaTeX
 source `main_revision_v2.tex`), placed in
 `namespace Papers.arxiv_2408_02777`.
 
@@ -11,7 +13,7 @@ source `main_revision_v2.tex`), placed in
 - **Title**: *DUST: A Framework for Data-Driven Density Steering*
 - **Author(s)**: Joshua Pilipovsky, Panagiotis Tsiotras
 - **Copyright**: Copyright © 2026 Joshua Pilipovsky, Panagiotis Tsiotras (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.02777 (`arXiv:2408.02777v1`); arXiv eess.SY (2026)
+- **Source**: https://arxiv.org/abs/2408.02777 (`arXiv:2408.02777v3`); arXiv eess.SY (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -42,11 +44,11 @@ source `main_revision_v2.tex`), placed in
 
 ## Formalization Notes
 
-Four minor statement discrepancies in `arXiv:2408.02777v1`
+Four minor statement discrepancies in `arXiv:2408.02777v3`
 (`main_revision_v2.tex`) were identified and resolved with
 explicit standard-Lean-axioms counterexamples and verified repairs in `namespace Papers.arxiv_2408_02777`:
 
-1. **Row-vector index swap in `eq:PU_dynamics_2` (`main_revision_v2.tex`, lines 1542–1544, `arXiv:2408.02777v1`)**:
+1. **Row-vector index swap in `eq:PU_dynamics_2` (`main_revision_v2.tex`, lines 1542–1544, `arXiv:2408.02777v3`)**:
    - *Discrepancy*: After partitioning $\mathcal{S}^\dagger = [\mathcal{S}_1 \ \mathcal{S}_2]$ with
      $\tau_i \in \mathbb{R}^m$ denoting the $i$-th row of $\mathcal{S}_1$ and
      $\sigma_i \in \mathbb{R}^n$ denoting the $i$-th row of $\mathcal{S}_2$ (lines 1536–1537),
@@ -64,7 +66,7 @@ explicit standard-Lean-axioms counterexamples and verified repairs in `namespace
      in [`ParametricUncertaintyStochastic.lean`](Papers/arxiv_2408_02777/ParametricUncertaintyStochastic.lean)), consistent
      with `eq:PU_cov_dynamics` (lines 1559–1564).
 
-2. **Multi-step independence condition for `eq:PU_dynamics` and `eq:PU_cov_dynamics` (`main_revision_v2.tex`, lines 1530 and 1550–1572, `arXiv:2408.02777v1`)**:
+2. **Multi-step independence condition for `eq:PU_dynamics` and `eq:PU_cov_dynamics` (`main_revision_v2.tex`, lines 1530 and 1550–1572, `arXiv:2408.02777v3`)**:
    - *Discrepancy*: Equation `eq:PU_dynamics` (line 1530) reuses the same fixed offline disturbance
      realization $\Xi_{0,T}$ across every step $k = 0, \dots, N - 1$, while the derivation of
      `eq:PU_cov_dynamics` (lines 1550–1572) treats $(x_k, \Xi_{0,T}, \xi_k)$ as mutually
@@ -90,7 +92,7 @@ explicit standard-Lean-axioms counterexamples and verified repairs in `namespace
      independent realizations $(\Xi^{(k)}, \xi_k)$ are resampled at each step
      (`IsPUTrajNoiseRealization`).
 
-3. **Process-noise covariance factor typo (`main_revision_v2.tex`, line 1570, `arXiv:2408.02777v1`)**:
+3. **Process-noise covariance factor typo (`main_revision_v2.tex`, line 1570, `arXiv:2408.02777v3`)**:
    - *Discrepancy*: Line 1570 writes $\mathbb{E}[\xi_k \xi_j^\top] = \delta_{kj} I_n$ in the
      explanatory prose after `eq:PU_cov_dynamics`, whereas the equations immediately above (lines
      1558–1564) and throughout Section 7 use general positive-semidefinite covariance $\Sigma_\xi$
@@ -99,7 +101,7 @@ explicit standard-Lean-axioms counterexamples and verified repairs in `namespace
      and [`ParametricUncertaintyStochastic.lean`](Papers/arxiv_2408_02777/ParametricUncertaintyStochastic.lean) with
      arbitrary positive-semidefinite `Pξ : Matrix (Fin n) (Fin n) ℝ`.
 
-4. **Index shift in Appendix A `lem:always_PD_cov` condition `(ii)` (`main_revision_v2.tex`, line 2231, `arXiv:2408.02777v1`)**:
+4. **Index shift in Appendix A `lem:always_PD_cov` condition `(ii)` (`main_revision_v2.tex`, line 2231, `arXiv:2408.02777v3`)**:
    - *Discrepancy*: Condition `(ii)` literally writes "$A_k$ is non-singular for all $k \in \llbracket N \rrbracket$"
      ($1 \le k \le N$), omitting $k = 0$ even though $A_0 = A + B K_0$ enters $\Sigma_1 = A_0 \Sigma_0 A_0^\top + \Sigma_\xi$.
    - *Counterexample & repair*: `Papers.arxiv_2408_02777.lem_always_PD_cov_literal_counterexample`

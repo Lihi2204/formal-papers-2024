@@ -799,7 +799,8 @@ theorem inner_fbiHamiltonian_eq_tsum (S : FlatBandSystem M nkx nky ℋ) (V : Cou
 theorem re_inner_fbiHamiltonian_nonneg (S : FlatBandSystem M nkx nky ℋ) (V : CoulombPotential S)
     (Φ : FermionicFock (ModeIndex M nkx nky)) :
     0 ≤ (⟪Φ, fbiHamiltonian S V Φ⟫_ℂ).re := by
-  rw [inner_fbiHamiltonian_eq_tsum, ← Complex.ofReal_tsum, ← Complex.ofReal_mul, Complex.ofReal_re]
+  rw [inner_fbiHamiltonian_eq_tsum S V Φ, ← Complex.ofReal_tsum, ← Complex.ofReal_mul,
+    Complex.ofReal_re]
   have hpref : 0 ≤ (((nkx * nky : ℕ) : ℝ) * V.omegaArea)⁻¹ := by
     positivity [V.omegaArea_pos]
   refine mul_nonneg hpref (tsum_nonneg fun q' ↦ ?_)

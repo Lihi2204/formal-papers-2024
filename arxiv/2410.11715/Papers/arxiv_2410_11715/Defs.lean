@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rose, "Gaussian upper heat kernel
    bounds and Faber-Krahn inequalities on graphs", arXiv:2410.11715,
-   https://arxiv.org/abs/2410.11715v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2410.11715v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ This module establishes the shared definitions, standing metric-measure graph se
 rate and correction functions, heat subsolution and finite-domain Dirichlet heat solution APIs,
 and concrete integer-lattice instances for Christian Rose's characterization of Gaussian upper
 heat kernel bounds and relative Faber-Krahn inequalities on locally finite weighted graphs
-(`arXiv:2410.11715v1`), under standard Lean axioms.
+(`arXiv:2410.11715v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -68,7 +68,7 @@ heat kernel bounds and relative Faber-Krahn inequalities on locally finite weigh
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2410.11715v1`):
+Corresponds to `main.tex` (`arXiv:2410.11715v2`):
 - Section 1.1 (`main.tex:188–308`, Definitions `(FK)`, `(G)`, `(VD)`, and
   large-time Gaussian asymptotics of $\zeta$).
 - Section 1.2 (`main.tex:386–430`, `515–537`, Definition `(L)` and degree-dependent correction

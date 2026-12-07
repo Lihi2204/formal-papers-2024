@@ -22,9 +22,9 @@ import Mathlib.Tactic.NormNum
 /-!
 # Remarks, Examples, and Source-Errata Counterexamples
 
-Formalization of Remark `\ref{rem:relax}`, the disconnected-support continuous equivalence
-corollary of Section `\ref{sec:more than two}`, Examples `\ref{ex:merge1}` and following in
-Appendix A (`\ref{sec:merge}`), and compiling counterexamples for the source discrepancies in
+Formalization of Remark 2, the disconnected-support continuous equivalence
+corollary of Section 4.2, Example 1 and following in
+Appendix A, and compiling counterexamples for the source discrepancies in
 Ery Arias-Castro and Elizabeth Coda, *An Axiomatic Definition of Hierarchical Clustering*
 (`arXiv:2407.03574v1`).
 
@@ -33,42 +33,42 @@ Ery Arias-Castro and Elizabeth Coda, *An Axiomatic Definition of Hierarchical Cl
 - `Papers.arxiv_2407_03574.AreClosureNeighbors`,
   `Papers.arxiv_2407_03574.finestRelaxedAxiomClusterTree`,
   `Papers.arxiv_2407_03574.finestRelaxedAxiomClusterTree_subset_hartiganTree`,
-  `Papers.arxiv_2407_03574.finestRelaxedAxiomClusterTree_eq_hartiganTree` (`\ref{rem:relax}`)
+  `Papers.arxiv_2407_03574.finestRelaxedAxiomClusterTree_eq_hartiganTree` (Remark 2)
 - `Papers.arxiv_2407_03574.mergeDistortion_eq_zero_of_isContinuousAxiomClusterTree_sum`
-  (`\ref{sec:more than two}`)
+  (Section 4.2)
 - `Papers.arxiv_2407_03574.mergeExample1_mergeDistortion_eq_zero`,
   `Papers.arxiv_2407_03574.mergeExample1_not_orderIso`,
-  `Papers.arxiv_2407_03574.constIndicator_mergeDistortion_eq_zero` (`\ref{ex:merge1}`)
+  `Papers.arxiv_2407_03574.constIndicator_mergeDistortion_eq_zero` (Example 1)
 - `Papers.arxiv_2407_03574.cantorCombFn`,
   `Papers.arxiv_2407_03574.connectedComponentIn_cantorCombFn_one`,
-  `Papers.arxiv_2407_03574.not_isMode_cantorCombFn_zero` (counterexample to `\ref{lem:modes}`)
+  `Papers.arxiv_2407_03574.not_isMode_cantorCombFn_zero` (counterexample to Lemma 4)
 - `Papers.arxiv_2407_03574.unscaledHalfShiftCell`,
   `Papers.arxiv_2407_03574.isConnected_closure_union_unscaledHalfShiftCell`,
   `Papers.arxiv_2407_03574.not_areNeighbors_unscaledHalfShiftCell`
-  (counterexample to the unscaled half-shift construction in the proof of `\ref{prp:euclidean}`)
+  (counterexample to the unscaled half-shift construction in the proof of Proposition 5)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_03574
 
-/-! ### Remark `\ref{rem:relax}`: Closure-Neighbor Relaxation -/
+/-! ### Remark 2: Closure-Neighbor Relaxation -/
 
 section RelaxedAxioms
 
 variable {α : Type*} [TopologicalSpace α] [Bornology α] {f : α → ℝ}
 variable {ι : Type*} [Fintype ι]
 
-/-- Relaxed neighboring relation (`\ref{rem:relax}`): two sets $A, B \subseteq \alpha$ are closure
+/-- Relaxed neighboring relation (Remark 2): two sets $A, B \subseteq \alpha$ are closure
 neighbors if $\overline{A} \cup \overline{B}$ is connected. -/
 def AreClosureNeighbors (A B : Set α) : Prop :=
   IsConnected (closure A ∪ closure B)
 
 omit [Bornology α] in
 lemma areClosureNeighbors_def (A B : Set α) :
-    AreClosureNeighbors A B = IsConnected (closure A ∪ closure B) := rfl
+    AreClosureNeighbors A B = IsConnected (closure A ∪ closure B) := by rfl
 
-/-- Relaxed Axiom (A1) (`\ref{rem:relax}`): regions inside $C$ are connected by chains of
+/-- Relaxed Axiom (A1) (Remark 2): regions inside $C$ are connected by chains of
 closure neighbors inside $C$. -/
 def SatisfiesRelaxedAxiom1 (P : PiecewiseConstantRep (ι := ι) f) (C : Set α) : Prop :=
   ∀ i j, P.regions i ⊆ C → P.regions j ⊆ C →
@@ -81,17 +81,17 @@ def closureClusterNeighborhood (P : PiecewiseConstantRep (ι := ι) f) (C : Set 
   ⋃ i ∈ {i | P.regions i ⊆ C}, ⋃ j ∈ {j | AreClosureNeighbors (P.regions i) (P.regions j)},
     P.regions j
 
-/-- Relaxed Axiom (A3) (`\ref{rem:relax}`): $f(y) < h_f(C)$ on
+/-- Relaxed Axiom (A3) (Remark 2): $f(y) < h_f(C)$ on
 $\mathcal{N}_{\mathrm{cl}}(C) \setminus C$. -/
 def SatisfiesRelaxedAxiom3 (P : PiecewiseConstantRep (ι := ι) f) (C : Set α) : Prop :=
   ∀ y ∈ closureClusterNeighborhood P C \ C, f y < hartiganHeight f C
 
-/-- A relaxed axiom cluster (`\ref{rem:relax}`): connected, satisfying relaxed Axiom (A1),
+/-- A relaxed axiom cluster (Remark 2): connected, satisfying relaxed Axiom (A1),
 original Axiom (A2), and relaxed Axiom (A3). -/
 def IsRelaxedAxiomCluster (P : PiecewiseConstantRep (ι := ι) f) (C : Set α) : Prop :=
   IsConnected C ∧ SatisfiesRelaxedAxiom1 P C ∧ SatisfiesAxiom2 P C ∧ SatisfiesRelaxedAxiom3 P C
 
-/-- The finest relaxed axiom cluster tree (`\ref{rem:relax}`). -/
+/-- The finest relaxed axiom cluster tree (Remark 2). -/
 def finestRelaxedAxiomClusterTree (P : PiecewiseConstantRep (ι := ι) f) : Set (Set α) :=
   {C | IsRelaxedAxiomCluster P C}
 
@@ -159,7 +159,9 @@ theorem finestRelaxedAxiomClusterTree_subset_hartiganTree
     (P : PiecewiseConstantRep (ι := ι) f) :
     finestRelaxedAxiomClusterTree P ⊆ hartiganTree f := by
   classical
-  intro C ⟨hconn, _, ⟨I, hI, hCeq⟩, ha3⟩
+  intro C ⟨hconn, _, ha2, ha3⟩
+  rw [satisfiesAxiom2_def] at ha2
+  rcases ha2 with ⟨I, hI, hCeq⟩
   set lam := hartiganHeight f C
   have hsI : I.toFinset.Nonempty := Set.toFinset_nonempty.mpr hI
   have hmin_pos : 0 < I.toFinset.inf' hsI P.values :=
@@ -171,8 +173,9 @@ theorem finestRelaxedAxiomClusterTree_subset_hartiganTree
     rintro _ ⟨i, hi, rfl⟩
     exact Finset.inf'_le P.values (Set.mem_toFinset.mpr hi)
   have hlam_pos : 0 < lam := hmin_pos.trans_le hmin_le
-  have hC_sub_U : C ⊆ upperLevelSet f lam := fun z hz =>
-    csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact P.nonneg w⟩ (Set.mem_image_of_mem f hz)
+  have hC_sub_U : C ⊆ upperLevelSet f lam := fun z hz => mem_upperLevelSet.mpr (by
+    dsimp only [lam]; rw [hartiganHeight_def]
+    exact csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact P.nonneg w⟩ (Set.mem_image_of_mem f hz))
   rcases hconn.nonempty with ⟨x, hxC⟩
   set M := connectedComponentIn (upperLevelSet f lam) x
   have hCM : C ⊆ M := hconn.isPreconnected.subset_connectedComponentIn hxC hC_sub_U
@@ -211,10 +214,11 @@ theorem finestRelaxedAxiomClusterTree_subset_hartiganTree
     · exact hj_not_I (hkj ▸ hkI)
     · exact Set.disjoint_left.mp (P.regions_disjoint hkj) hzk hzj
   have hlt : f z < lam := ha3 z ⟨hz_nb, hz_not_C⟩
-  have hge : lam ≤ f z := connectedComponentIn_subset (upperLevelSet f lam) x (hjJ hzj)
+  have hge : lam ≤ f z :=
+    mem_upperLevelSet.mp (connectedComponentIn_subset (upperLevelSet f lam) x (hjJ hzj))
   linarith
 
-/-- Remark `\ref{rem:relax}`: when closure neighbors have connected union, the finest relaxed
+/-- Remark 2: when closure neighbors have connected union, the finest relaxed
 axiom cluster tree coincides with Hartigan's cluster tree $\mathcal{H}_f$ without needing
 `HasInternallyConnectedRep`. -/
 theorem finestRelaxedAxiomClusterTree_eq_hartiganTree
@@ -223,7 +227,9 @@ theorem finestRelaxedAxiomClusterTree_eq_hartiganTree
       IsConnected (P.regions i ∪ P.regions j)) :
     finestRelaxedAxiomClusterTree P = hartiganTree f := by
   apply Set.Subset.antisymm (finestRelaxedAxiomClusterTree_subset_hartiganTree P)
-  rintro C ⟨lam, hlam, x, hx, rfl⟩
+  rintro C hC
+  rw [mem_hartiganTree] at hC
+  rcases hC with ⟨lam, hlam, x, hx, rfl⟩
   set C := connectedComponentIn (upperLevelSet f lam) x
   have hconn : IsConnected C := isConnected_connectedComponentIn_iff.mpr hx
   set I := {i | P.regions i ⊆ C}
@@ -234,7 +240,7 @@ theorem finestRelaxedAxiomClusterTree_eq_hartiganTree
     rw [hC_eq_I] at hy
     rcases Set.mem_iUnion₂.mp hy with ⟨i, hi, _⟩
     exact ⟨i, hi⟩
-  refine ⟨hconn, ?_, ⟨I, hI, hC_eq_I⟩, ?_⟩
+  refine ⟨hconn, ?_, by rw [satisfiesAxiom2_def]; exact ⟨I, hI, hC_eq_I⟩, ?_⟩
   · intro i j hi hj
     let R : ι → ι → Prop := fun a b =>
       P.regions a ⊆ C ∧ P.regions b ⊆ C ∧ AreClosureNeighbors (P.regions a) (P.regions b)
@@ -281,11 +287,11 @@ theorem finestRelaxedAxiomClusterTree_eq_hartiganTree
 
 end RelaxedAxioms
 
-/-! ### Section `\ref{sec:more than two}`: Disconnected-Support Continuous Equivalence -/
+/-! ### Section 4.2: Disconnected-Support Continuous Equivalence -/
 
 section ContinuousDisconnectedCorollary
 
-/-- Section `\ref{sec:more than two}` (continuous equivalence for disconnected supports): if
+/-- Section 4.2 (continuous equivalence for disconnected supports): if
 $f = \sum_{j \in \kappa} f_j$ is a finite sum of continuous non-negative functions with pairwise
 disjoint supports and $\mathcal{C} = \bigcup_{j \in \kappa} \mathcal{C}_j$ where each
 $\mathcal{C}_j$ is an axiom cluster tree for $f_j$, then
@@ -312,14 +318,17 @@ theorem mergeDistortion_eq_zero_of_isContinuousAxiomClusterTree_sum
         (isClusterTreeOf_sum_iUnion hf_nonneg
           (fun _ => isClusterTree_hartiganTree _) hdisj_supp) := by
     ext : 1
-    · exact hartiganTree_sum_eq_iUnion hf_cont hf_nonneg hdisj_int
-    · rfl
+    · rw [hartiganDendrogram_clusters, continuousDendrogram_clusters]
+      exact hartiganTree_sum_eq_iUnion hf_cont hf_nonneg hdisj_int
+    · rw [hartiganDendrogram_height, continuousDendrogram_height]
   rw [hH_eq, mergeDistortion_sum_eq_ciSup hf_cont hf_nonneg hdisj_supp h𝒞_j
     (fun _ => isClusterTree_hartiganTree _) (fun j => ?_)]
   · have hzero : ∀ j, mergeDistortion
         (continuousDendrogram (f_j j) (hf_nonneg j) (h𝒞_j j))
-        (continuousDendrogram (f_j j) (hf_nonneg j) (isClusterTree_hartiganTree (f_j j))) = 0 :=
-      fun j => mergeDistortion_eq_zero_of_isContinuousAxiomClusterTree
+        (continuousDendrogram (f_j j) (hf_nonneg j) (isClusterTree_hartiganTree (f_j j))) = 0 := by
+      intro j
+      rw [continuousDendrogram_hartiganTree_eq]
+      exact mergeDistortion_eq_zero_of_isContinuousAxiomClusterTree
         (hf_nonneg j) (hbdd_j j) (h𝒞_j j) (hax_j j)
     simp [hzero]
   · refine ⟨sSup (Set.range (f_j j)), ?_⟩
@@ -335,34 +344,34 @@ theorem mergeDistortion_eq_zero_of_isContinuousAxiomClusterTree_sum
 
 end ContinuousDisconnectedCorollary
 
-/-! ### Appendix A Examples (`\ref{ex:merge1}` and Constant Density Example) -/
+/-! ### Appendix A Examples (Example 1 and Constant Density Example) -/
 
 section AppendixAExamples
 
 /-- Piecewise constant density $f = \frac{1}{2}\mathbf{1}_{[0, 1)} + \frac{1}{3}\mathbf{1}_{[1, 2)}
-+ \frac{1}{6}\mathbf{1}_{[2, 3)}$ on $\mathbb{R}$ (`\ref{ex:merge1}`). -/
++ \frac{1}{6}\mathbf{1}_{[2, 3)}$ on $\mathbb{R}$ (Example 1). -/
 noncomputable def mergeExample1Fn (x : ℝ) : ℝ :=
   (if x ∈ Set.Ico (0 : ℝ) 1 then (1 / 2 : ℝ) else 0) +
   (if x ∈ Set.Ico (1 : ℝ) 2 then (1 / 3 : ℝ) else 0) +
   (if x ∈ Set.Ico (2 : ℝ) 3 then (1 / 6 : ℝ) else 0)
 
-/-- First cluster $A_1 = [0, 1)$ in `\ref{ex:merge1}`. -/
+/-- First cluster $A_1 = [0, 1)$ in Example 1. -/
 def mergeExample1A1 : Set ℝ := Set.Ico 0 1
 
-/-- Second cluster $A_2 = [1, 2)$ in `\ref{ex:merge1}`. -/
+/-- Second cluster $A_2 = [1, 2)$ in Example 1. -/
 def mergeExample1A2 : Set ℝ := Set.Ico 1 2
 
-/-- Third cluster $A_3 = [2, 3)$ in `\ref{ex:merge1}`. -/
+/-- Third cluster $A_3 = [2, 3)$ in Example 1. -/
 def mergeExample1A3 : Set ℝ := Set.Ico 2 3
 
 /-- The 3-cluster tree $\mathcal{C} = \{A_1, A_1 \cup A_2, A_1 \cup A_2 \cup A_3\}$ in
-`\ref{ex:merge1}`. -/
+Example 1. -/
 def mergeExample1Tree1 : Set (Set ℝ) :=
   {mergeExample1A1, mergeExample1A1 ∪ mergeExample1A2,
     mergeExample1A1 ∪ mergeExample1A2 ∪ mergeExample1A3}
 
 /-- The 4-cluster tree $\mathcal{C}' = \{A_1, A_2, A_1 \cup A_2, A_1 \cup A_2 \cup A_3\}$ in
-`\ref{ex:merge1}`. -/
+Example 1. -/
 def mergeExample1Tree2 : Set (Set ℝ) :=
   {mergeExample1A1, mergeExample1A2, mergeExample1A1 ∪ mergeExample1A2,
     mergeExample1A1 ∪ mergeExample1A2 ∪ mergeExample1A3}
@@ -424,7 +433,7 @@ lemma tsupport_mergeExample1Fn : tsupport mergeExample1Fn = Set.Icc 0 3 := by
   rw [tsupport, hsupp, closure_Ico (by norm_num)]
 
 /-- $\mathcal{C} = \{A_1, A_1 \cup A_2, A_1 \cup A_2 \cup A_3\}$ is a cluster tree of
-`mergeExample1Fn` (`\ref{ex:merge1}`). -/
+`mergeExample1Fn` (Example 1). -/
 theorem isClusterTreeOf_mergeExample1Tree1 :
     IsClusterTreeOf mergeExample1Fn mergeExample1Tree1 := by
   rw [isClusterTreeOf_iff, isClusterTree_iff]
@@ -452,7 +461,7 @@ theorem isClusterTreeOf_mergeExample1Tree1 :
     · exact Or.inr (Or.inl Set.Subset.rfl)
 
 /-- $\mathcal{C}' = \{A_1, A_2, A_1 \cup A_2, A_1 \cup A_2 \cup A_3\}$ is a cluster tree of
-`mergeExample1Fn` (`\ref{ex:merge1}`). -/
+`mergeExample1Fn` (Example 1). -/
 theorem isClusterTreeOf_mergeExample1Tree2 :
     IsClusterTreeOf mergeExample1Fn mergeExample1Tree2 := by
   rw [isClusterTreeOf_iff, isClusterTree_iff]
@@ -491,11 +500,11 @@ theorem isClusterTreeOf_mergeExample1Tree2 :
     · exact Or.inr (Or.inr Set.subset_union_left)
     · exact Or.inr (Or.inl Set.Subset.rfl)
 
-/-- Dendrogram $(\mathcal{C}, h_f)$ induced by `mergeExample1Tree1` (`\ref{ex:merge1}`). -/
+/-- Dendrogram $(\mathcal{C}, h_f)$ induced by `mergeExample1Tree1` (Example 1). -/
 noncomputable def mergeExample1Dendrogram1 : Dendrogram (tsupport mergeExample1Fn) :=
   continuousDendrogram mergeExample1Fn mergeExample1Fn_nonneg isClusterTreeOf_mergeExample1Tree1
 
-/-- Dendrogram $(\mathcal{C}', h_f)$ induced by `mergeExample1Tree2` (`\ref{ex:merge1}`). -/
+/-- Dendrogram $(\mathcal{C}', h_f)$ induced by `mergeExample1Tree2` (Example 1). -/
 noncomputable def mergeExample1Dendrogram2 : Dendrogram (tsupport mergeExample1Fn) :=
   continuousDendrogram mergeExample1Fn mergeExample1Fn_nonneg isClusterTreeOf_mergeExample1Tree2
 
@@ -508,11 +517,14 @@ private lemma hartiganHeight_mergeExample1A2_eq :
   · have hle_one : hartiganHeight mergeExample1Fn mergeExample1A2 ≤ 1 / 3 := by
       have h1 : mergeExample1Fn 1 = 1 / 3 := by
         simp [mergeExample1Fn]
-      calc hartiganHeight mergeExample1Fn mergeExample1A2 ≤ mergeExample1Fn 1 :=
+      rw [hartiganHeight_def]
+      calc sInf (mergeExample1Fn '' mergeExample1A2) ≤ mergeExample1Fn 1 :=
             csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact mergeExample1Fn_nonneg w⟩
               (Set.mem_image_of_mem _ ⟨le_rfl, by norm_num⟩)
         _ = 1 / 3 := h1
-    refine le_csInf ((Set.Nonempty.inl ⟨0, by simp [mergeExample1A1]⟩).image _) ?_
+    have h0 : (0 : ℝ) ∈ mergeExample1A1 := by simp [mergeExample1A1]
+    conv_rhs => rw [hartiganHeight_def]
+    refine le_csInf ((Set.Nonempty.inl ⟨0, h0⟩).image _) ?_
     rintro _ ⟨z, hz, rfl⟩
     rcases hz with hz1 | hz2
     · have hfz : mergeExample1Fn z = 1 / 2 := by
@@ -522,7 +534,8 @@ private lemma hartiganHeight_mergeExample1A2_eq :
         have h3 : z ∉ Set.Ico (2 : ℝ) 3 := fun h => by linarith [h1.2, h.1]
         simp [h1, h2, h3]
       linarith
-    · exact csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact mergeExample1Fn_nonneg w⟩
+    · rw [hartiganHeight_def]
+      exact csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact mergeExample1Fn_nonneg w⟩
         (Set.mem_image_of_mem _ hz2)
 
 private lemma hartiganHeight_mergeExample1Fn_le_one (C : Set ℝ) :
@@ -532,12 +545,13 @@ private lemma hartiganHeight_mergeExample1Fn_le_one (C : Set ℝ) :
     have hfz : mergeExample1Fn z ≤ 1 := by
       simp only [mergeExample1Fn]
       split_ifs <;> norm_num
+    rw [hartiganHeight_def]
     exact (csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact mergeExample1Fn_nonneg w⟩
       (Set.mem_image_of_mem _ hz)).trans hfz
   · rw [Set.not_nonempty_iff_eq_empty.mp hC, hartiganHeight_def, Set.image_empty, Real.sInf_empty]
     norm_num
 
-/-- Example `\ref{ex:merge1}`: $(\mathcal{C}, h_f)$ and $(\mathcal{C}', h_f)$ have zero merge
+/-- Example 1: $(\mathcal{C}, h_f)$ and $(\mathcal{C}', h_f)$ have zero merge
 distortion $d_M((\mathcal{C}, h_f), (\mathcal{C}', h_f)) = 0$. -/
 theorem mergeExample1_mergeDistortion_eq_zero :
     mergeDistortion mergeExample1Dendrogram1 mergeExample1Dendrogram2 = 0 := by
@@ -590,7 +604,7 @@ theorem mergeExample1_mergeDistortion_eq_zero :
   · exact csSup_le (Set.range_nonempty _) (by rintro _ ⟨_, rfl⟩; exact le_rfl)
   · exact le_csSup ⟨0, by rintro _ ⟨_, rfl⟩; exact le_rfl⟩ ⟨(0, 0), rfl⟩
 
-/-- Example `\ref{ex:merge1}`: $\mathcal{C}$ and $\mathcal{C}'$ are not order-isomorphic because
+/-- Example 1: $\mathcal{C}$ and $\mathcal{C}'$ are not order-isomorphic because
 $\mathcal{C}$ has cardinality $3$ while $\mathcal{C}'$ has cardinality $4$. -/
 theorem mergeExample1_not_orderIso :
     ¬Nonempty (mergeExample1Tree1 ≃o mergeExample1Tree2) := by
@@ -644,7 +658,7 @@ theorem mergeExample1_not_orderIso :
     (hinj_idx.comp (e.symm.injective.comp hinj_g))
   simp at hle
 
-/-- Second Appendix A example (`main.tex`, Section `\ref{sec:merge}`): for $f = \mathbf{1}_A$
+/-- Second Appendix A example (`main.tex`, Appendix A): for $f = \mathbf{1}_A$
 (with $A = (0, 1) \subseteq \mathbb{R}$), any two cluster trees $\mathcal{C}, \mathcal{C}'$ of
 nonempty subsets of $A$ with the same point-pair coverage have zero merge distortion
 $d_M((\mathcal{C}, h_f), (\mathcal{C}', h_f)) = 0$. -/
@@ -707,6 +721,7 @@ theorem constIndicator_mergeDistortion_eq_zero
           rintro ⟨C, hC, hx, hy, _⟩; exact hex2 ⟨C, hC, hx, hy⟩
         rw [hS2, Real.sSup_empty]
       rw [hm1, hm2]
+  rw [mergeDistortion_def]
   apply le_antisymm
   · refine csSup_le ⟨0, ⟨(0, 0), by simp [hm_eq]⟩⟩ ?_
     rintro _ ⟨p, rfl⟩; simp [hm_eq]
@@ -719,7 +734,7 @@ end AppendixAExamples
 
 section ErrataCounterexamples
 
-/-! #### Counterexample to Lemma `\ref{lem:modes}` (`main.tex`, lines 648–656) -/
+/-! #### Counterexample to Lemma 4 (`main.tex`, lines 648–656) -/
 
 /-- The compact subset $K = \{0\} \cup \{4^{-(n+1)} \mid n \in \mathbb{N}\} \subseteq [0, 1/4]$
 whose connected component $\{0\}$ is not isolated in $K$. -/
@@ -753,7 +768,7 @@ theorem isBounded_upperLevelSet_cantorCombFn {lam : ℝ} (hlam : 0 < lam) :
     Bornology.IsBounded (upperLevelSet cantorCombFn lam) := by
   refine (Metric.isBounded_Icc (-1 : ℝ) 2).subset fun x hx => ?_
   have hpos : 0 < 1 + x - 4 * Metric.infDist x cantorCombSet := by
-    have hle : lam ≤ cantorCombFn x := hx
+    have hle : lam ≤ cantorCombFn x := mem_upperLevelSet.mp hx
     unfold cantorCombFn at hle
     rcases le_max_iff.mp hle with h0 | h1
     · linarith
@@ -838,7 +853,8 @@ theorem connectedComponentIn_cantorCombFn_one :
     rw [Set.mem_singleton_iff]
     by_contra hzne
     rcases lt_or_gt_of_ne hzne with hz_neg | hz_pos
-    · have hz_up : 1 ≤ cantorCombFn z := connectedComponentIn_subset _ 0 hz
+    · have hz_up : 1 ≤ cantorCombFn z :=
+        mem_upperLevelSet.mp (connectedComponentIn_subset _ 0 hz)
       linarith [cantorCombFn_neg_lt_one hz_neg]
     · obtain ⟨n, hn⟩ := exists_nat_gt (3 / z)
       have hn_pos : (0 : ℝ) < (n : ℝ) := lt_trans (by positivity) hn
@@ -856,8 +872,9 @@ theorem connectedComponentIn_cantorCombFn_one :
         have h2 : (5 / 2 : ℝ) < z * (4 : ℝ) ^ (n + 2) := by nlinarith
         rw [mul_one_div, div_lt_iff₀ (by positivity)]
         linarith
-      have hm_not_up : m ∉ upperLevelSet cantorCombFn 1 :=
-        not_le.mpr (cantorCombFn_midpoint_lt_one n)
+      have hm_not_up : m ∉ upperLevelSet cantorCombFn 1 := by
+        rw [mem_upperLevelSet, not_le]
+        exact cantorCombFn_midpoint_lt_one n
       have hconn := isConnected_connectedComponentIn_iff.mpr h0_mem
       have hsub : connectedComponentIn (upperLevelSet cantorCombFn 1) 0 ⊆
           Set.Iio m ∪ Set.Ioi m := by
@@ -871,9 +888,10 @@ theorem connectedComponentIn_cantorCombFn_one :
       linarith [Set.mem_Iio.mp hw1, Set.mem_Ioi.mp hw2]
   · exact Set.singleton_subset_iff.mpr (mem_connectedComponentIn h0_mem)
 
-/-- $0$ is not a mode of `cantorCombFn`, refuting Lemma `\ref{lem:modes}` without an isolation
+/-- $0$ is not a mode of `cantorCombFn`, refuting Lemma 4 without an isolation
 assumption on the connected component. -/
 theorem not_isMode_cantorCombFn_zero : ¬IsMode cantorCombFn 0 := by
+  rw [isMode_iff]
   rintro ⟨_, r, hr, hmax⟩
   obtain ⟨n, hn⟩ := exists_nat_gt (1 / r)
   have hpow_gt : (n : ℝ) < (4 : ℝ) ^ (n + 1) := by
@@ -895,9 +913,9 @@ theorem not_isMode_cantorCombFn_zero : ¬IsMode cantorCombFn 0 := by
   rw [cantorCombFn_zero, cantorCombFn_pow] at hle
   linarith
 
-/-! #### Counterexample to the Unscaled Shift in Proposition `\ref{prp:euclidean}` (`d = 3`) -/
+/-! #### Counterexample to the Unscaled Shift in Proposition 5 (`d = 3`) -/
 
-/-- The unscaled half-integer shift origin used in the proof of Proposition `\ref{prp:euclidean}`
+/-- The unscaled half-integer shift origin used in the proof of Proposition 5
 (`main.tex`, lines 753–756), shifting previous coordinates by $-1/2$ at every odd coordinate. -/
 noncomputable def unscaledHalfShiftOrigin : (d : ℕ) → (Fin d → ℤ) → (Fin d → ℝ)
   | 0, _ => fun _ => 0
@@ -908,7 +926,7 @@ noncomputable def unscaledHalfShiftOrigin : (d : ℕ) → (Fin d → ℤ) → (F
         if Even kd then unscaledHalfShiftOrigin d k' j else unscaledHalfShiftOrigin d k' j - 1 / 2
 
 @[simp] lemma unscaledHalfShiftOrigin_zero (k : Fin 0 → ℤ) (i : Fin 0) :
-    unscaledHalfShiftOrigin 0 k i = 0 := rfl
+    unscaledHalfShiftOrigin 0 k i = 0 := by rfl
 
 @[simp] lemma unscaledHalfShiftOrigin_succ_last (d : ℕ) (k : Fin (d + 1) → ℤ) :
     unscaledHalfShiftOrigin (d + 1) k (Fin.last d) = (k (Fin.last d) : ℝ) := by

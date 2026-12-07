@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Qi Zhang, Yi Zhou, Shaofeng Zou,
 "Convergence Guarantees for RMSProp and Adam in Generalized-smooth Non-convex Optimization
-with Affine Noise Variance", arXiv:2404.01436 (v1), https://arxiv.org/abs/2404.01436v1.
+with Affine Noise Variance", arXiv:2404.01436 (v3), https://arxiv.org/abs/2404.01436v3.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ import Mathlib.Tactic
 This module derives the measure-theoretic infrastructure used uniformly across the RMSProp and Adam
 convergence proofs of Qi Zhang, Yi Zhou, and Shaofeng Zou, *"Convergence Guarantees for RMSProp and
 Adam in Generalized-smooth Non-convex Optimization with Affine Noise Variance"*,
-arXiv:2404.01436 (v1):
+arXiv:2404.01436 (v3):
 
 1. **Deterministic compact-ball containment and automatic integrability**: Every iterate `x_t(ω)`
    and auxiliary iterate `u_t(ω)` lies in a deterministic closed ball around `x_1`, so every

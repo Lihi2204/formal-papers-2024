@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lara Du, "$2$-superirreducibility of
-   univariate polynomials over $\mathbb{Q}$ and $\mathbb{Z}$", arXiv:2409.16206 (v7),
+   univariate polynomials over $\mathbb{Q}$ and $\mathbb{Z}$", arXiv:2409.16206 (v2),
    https://arxiv.org/abs/2409.16206. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic
 
 This module formalizes Sections 3 and 4 of Lara Du's paper
 *$2$-superirreducibility of univariate polynomials over $\mathbb{Q}$ and $\mathbb{Z}$*
-(arXiv:2409.16206v7): Schinzel's non-existence criterion for $(d - 1)$-superirreducible
+(arXiv:2409.16206v2): Schinzel's non-existence criterion for $(d - 1)$-superirreducible
 polynomials of degree $d \ge 3$, together with the relative polynomial norm criterion governing
 compositions $f \circ g$ over $\mathbb{Q}$. All results in this file are proved under standard Lean
 axioms.
@@ -90,7 +90,7 @@ axioms.
 
 ## Formalization Notes
 
-* Corollary 4.3(2) of arXiv:2409.16206v7 states that for a monic irreducible
+* Corollary 4.3(2) of arXiv:2409.16206v2 states that for a monic irreducible
   $f \in \mathbb{Q}[X]$ with root $\alpha$ in its splitting field and a quadratic
   $g \in \mathbb{Q}[X]$, if $g(t) - \alpha$ splits over $\mathbb{Q}(\alpha)$, then $f(g(t))$
   splits over $\mathbb{Q}$. In fact, $g(t) - \alpha$ splitting over $\mathbb{Q}(\alpha)$ implies

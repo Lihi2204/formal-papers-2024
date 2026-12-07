@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Robert Christian Subroto, "Wedderburn decomposition of commutative semisimple group algebras using
-the Combinatorial Nullstellensatz", arXiv:2406.11436 (v1), https://arxiv.org/abs/2406.11436.
+the Combinatorial Nullstellensatz", arXiv:2406.11436 (v2), https://arxiv.org/abs/2406.11436.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -46,7 +46,7 @@ when $\mu_{m_i} \subseteq k$ for all $i$.
 
 ## Source correspondence
 
-- `CiA_paper4_v1.tex` (`arXiv:2406.11436v1`, lines 447–517):
+- `CiA_paper4_v1.tex` (`arXiv:2406.11436v2`, lines 447–517):
   - Section 3.1, Theorem 3.2 (`\label{THM:CombNullSatz}`, lines 455–464):
     `exists_sum_mul_prod_X_sub_C`.
   - Section 3.1, Lemma 3.3 (unlabelled, lines 469–479):

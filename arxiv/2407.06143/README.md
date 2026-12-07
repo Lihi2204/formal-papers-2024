@@ -1,16 +1,18 @@
 # Formalization of *Parabolic Approximation & Relaxation for MINLP*
 
-Lean 4 formalization of **Parabolic Approximation & Relaxation for MINLP** by Adrian Göß, Robert Burlacu, and Alexander Martin (`arXiv:2407.06143v1`). All formalized definitions, theorems, algorithms, and counterexamples are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Parabolic Approximation & Relaxation for MINLP** by Adrian Göß, Robert Burlacu, and Alexander Martin (`arXiv:2407.06143v2`). All formalized definitions, theorems, algorithms, and counterexamples are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record four discrepancies identified during the formalization of Adrian Göß, Robert Burlacu, and Alexander Martin, *Parabolic Approximation & Relaxation for MINLP* (`arXiv:2407.06143v1`), together with explicit Lean 4 counterexamples on genuine `BoxIntegral.Box`, `Paraboloid`, and `l1LipschitzOn` carriers and the amended formulations proved in Lean 4 under standard Lean axioms.
+The notes below record four discrepancies identified during the formalization of Adrian Göß, Robert Burlacu, and Alexander Martin, *Parabolic Approximation & Relaxation for MINLP* (`arXiv:2407.06143v2`), together with explicit Lean 4 counterexamples on genuine `BoxIntegral.Box`, `Paraboloid`, and `l1LipschitzOn` carriers and the amended formulations proved in Lean 4 under standard Lean axioms.
 
 ---
 
 ### 1. Section 2.1, Constraint `(5d)` and Theorem 2.5 (`approximation.tex:79, 97-99, 208-212, 225`)
 
-- **Source location**: `arXiv:2407.06143v1`, `approximation.tex`, definition of $\mathcal{N}(\mathbf{t})$ (line 79), constraint `(5d)` (lines 97–99), and Theorem 2.5 (lines 208–212, proof line 225).
+- **Source location**: `arXiv:2407.06143v2`, `approximation.tex`, definition of $\mathcal{N}(\mathbf{t})$ (line 79), constraint `(5d)` (lines 97–99), and Theorem 2.5 (lines 208–212, proof line 225).
 - **Printed statement**:
   > $$\mathcal{N}(\mathbf{t}) = \left\{ \mathbf{t} + \sum_{i = 1}^n u_i \Delta t_i \mathbf{e}_i \in \mathcal{G}_\varepsilon \;\middle|\; \mathbf{u} \in \{-1, 1\}^n \right\},$$
   > $$\left|\frac{\mathrm{d}}{\mathrm{d}x_i} p^l(\mathbf{t}')\right| \leq 2L + M_2(1 - s^l_{\mathbf{t}}), \qquad l \in [K],\; i \in [n],\; \mathbf{t} \in \mathcal{G}_\varepsilon,\; \mathbf{t}' \in \mathcal{N}(\mathbf{t}).$$
@@ -27,7 +29,7 @@ The notes below record four discrepancies identified during the formalization of
 
 ### 2. Section 2.2, Theorem 2.1 (`approximation.tex:61, 129-131`)
 
-- **Source location**: `arXiv:2407.06143v1`, `approximation.tex`, definition of $\mathcal{G}_\varepsilon$ (line 61) and Theorem 2.1 (lines 129–131).
+- **Source location**: `arXiv:2407.06143v2`, `approximation.tex`, definition of $\mathcal{G}_\varepsilon$ (line 61) and Theorem 2.1 (lines 129–131).
 - **Printed statement**:
   > $$K = \lvert \mathcal{G}_\varepsilon \rvert = \prod_{i = 1}^n \left\lceil \frac{b_i - a_i}{\Delta} \right\rceil.$$
 - **Note**: Under the integrality assumption $(b_i - a_i) / \Delta = m_i \in \mathbb{N}$ (`approximation.tex:58`), each factor of $\mathcal{G}_\varepsilon$ contains $m_i + 1$ points $a_i + k\Delta$ for $k \in \{0, 1, \dots, m_i\}$, so $\lvert \mathcal{G}_\varepsilon \rvert = \prod_{i=1}^n \left(\frac{b_i - a_i}{\Delta} + 1\right)$ rather than $\prod_{i=1}^n \lceil (b_i - a_i)/\Delta \rceil$ (which omits one boundary point per coordinate). For $[a, b] = [0, 1]$ and $\Delta = 1/2$, $\lvert \mathcal{G}_\varepsilon \rvert = 3 \neq 2 = \lceil (1 - 0)/(1/2) \rceil$, and no $2$-point family can cover $\mathcal{G}_\varepsilon$.
@@ -42,7 +44,7 @@ The notes below record four discrepancies identified during the formalization of
 
 ### 3. Section 2.1 and Appendix A.1, Constraints `(5f)` and `(5k)` (`approximation.tex:101, 106`, `appendix.tex:82`)
 
-- **Source location**: `arXiv:2407.06143v1`, `approximation.tex`, constraints `(5f)` (line 101) and `(5k)` (line 106), and `appendix.tex`, proof of Theorem 2.1 (line 82).
+- **Source location**: `arXiv:2407.06143v2`, `approximation.tex`, constraints `(5f)` (line 101) and `(5k)` (line 106), and `appendix.tex`, proof of Theorem 2.1 (line 82).
 - **Printed statement**:
   > $$v_{\mathbf{d}}^l \geq \int_{\mathcal{B}(\mathbf{d})} p^l(\mathbf{x}) - (f(\mathbf{x}) - \nu\varepsilon) \,\mathrm{d}\mathbf{x}, \qquad v_{\mathbf{d}}^l \geq 0, \qquad l \in [K],\; \mathbf{d} \in \mathcal{G},$$
   > where $\mathcal{B}(\mathbf{d}) = [\mathbf{d}, \mathbf{d} + \Delta \mathbf{d}]$.
@@ -58,7 +60,7 @@ The notes below record four discrepancies identified during the formalization of
 
 ### 4. Section 3.1, Algorithm 2 (`method.tex:91-97`)
 
-- **Source location**: `arXiv:2407.06143v1`, `method.tex`, Algorithm 2, lines 91–97.
+- **Source location**: `arXiv:2407.06143v2`, `method.tex`, Algorithm 2, lines 91–97.
 - **Printed statement**:
   > Check `(C2)` by computing $c^l \coloneqq \min_{\mathbf{x} \in \mathcal{D}} \{ p^l(\mathbf{x}) - f(\mathbf{x}) \}$ for $l \in [K]$;
   > if $\exists l \in [K] : c^l > 0$ then increase $T$ else set $T\text{-bound} \leftarrow \text{true}$;
@@ -75,14 +77,14 @@ The notes below record four discrepancies identified during the formalization of
 - **Title**: *Parabolic Approximation & Relaxation for MINLP*
 - **Author(s)**: Adrian Göß, Robert Burlacu, Alexander Martin
 - **Copyright**: Copyright © 2025 Adrian Göß, Robert Burlacu, Alexander Martin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.06143 (`arXiv:2407.06143v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2407.06143 (`arXiv:2407.06143v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized**: All mathematical definitions, MIP formulations, lemmas, theorems, search/relaxation algorithms, and remarks in Sections 1–3 (`introduction.tex`, `approximation.tex`, `method.tex`) and Appendix A (`appendix.tex:1-256`) of `arXiv:2407.06143v1`, proved under standard Lean axioms.
+- **Formalized**: All mathematical definitions, MIP formulations, lemmas, theorems, search/relaxation algorithms, and remarks in Sections 1–3 (`introduction.tex`, `approximation.tex`, `method.tex`) and Appendix A (`appendix.tex:1-256`) of `arXiv:2407.06143v2`, proved under standard Lean axioms.
 - **Discrepancies documented and repaired**: Four statement/indexing discrepancies in the preprint (see `## Formalization Notes`) are proved in amended form and accompanied by Lean counterexamples in `ErrataCounterexamples.lean`. In Remark 3.1 (`method.tex:229-237`), the decreasing-outside-domain condition is formalized explicitly via endpoint-slope inequalities (`0 ≤ ∂p(-π/2)` and `∂p(3π/2) ≤ 0`), and `exists_sin_nonposQuad_not_global` records why non-positive quadratic curvature alone does not imply global underestimation on `ℝ`.
 - **Outside scope**: Empirical MINLPLib computational results, sampling tables, and TikZ approximation plots in Section 4 (`computations.tex`) and Appendix B (`appendix.tex:258-1277`).
 

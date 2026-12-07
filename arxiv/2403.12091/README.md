@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2403.12091v1`
+# Formalization of `arXiv:2403.12091v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 - **Title**: *Deformation of power law in the double Pareto distribution using uniformly distributed observation time*
 - **Authors**: Ken Yamamoto, Takashi Bando, Hirokazu Yanagawa, and Yoshihiro Yamazaki
-- **Source**: `arXiv:2403.12091v1` (2024), DOI: `10.1088/1742-5468/ad3a5c`, *Journal of Statistical Mechanics: Theory and Experiment* 2024, 043405
+- **Source**: `arXiv:2403.12091v2` (2024), DOI: `10.1088/1742-5468/ad3a5c`, *Journal of Statistical Mechanics: Theory and Experiment* 2024, 043405
 - **Namespace**: `Papers.arxiv_2403_12091`
 - **Axioms**: Standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`)
 
 ## Formalization Notes
 
-All citations below refer to the compiled source `manuscript.tex` (`arXiv:2403.12091v1`).
+All citations below refer to the compiled source `manuscript.tex` (`arXiv:2403.12091v2`).
 
 1. **Omitted $-1 / (\sigma_\ast^2 S_0^2)$ term in the $\tilde{\mu}_\ast = 0$ right-hand derivative $f_{\mathrm{uni}}'(S_0^+)$** (`manuscript.tex`, Subsection 2.1, displayed equation preceding Eq. (13), lines 299–305):
    - **Note**: For $\tilde{\mu}_\ast = 0$, the printed formula states
@@ -46,11 +48,11 @@ All citations below refer to the compiled source `manuscript.tex` (`arXiv:2403.1
 
 ## Attribution and License
 
-Adapted (AI-generated Lean 4 formalization) from: Ken Yamamoto, Takashi Bando, Hirokazu Yanagawa, Yoshihiro Yamazaki, "Deformation of power law in the double Pareto distribution using uniformly distributed observation time", arXiv:2403.12091 (v1), https://arxiv.org/abs/2403.12091, DOI: https://doi.org/10.1088/1742-5468/ad3a5c. Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
+Adapted (AI-generated Lean 4 formalization) from: Ken Yamamoto, Takashi Bando, Hirokazu Yanagawa, Yoshihiro Yamazaki, "Deformation of power law in the double Pareto distribution using uniformly distributed observation time", arXiv:2403.12091 (v2), https://arxiv.org/abs/2403.12091, DOI: https://doi.org/10.1088/1742-5468/ad3a5c. Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 
 ## Scope
 
-This formalization covers all mathematical definitions, derivations, asymptotic analyses, moment formulas, unimodality theorems, and discrete-time multiplicative process calculations in Sections 1–5 and Appendix A of `arXiv:2403.12091v1`, proven unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all mathematical definitions, derivations, asymptotic analyses, moment formulas, unimodality theorems, and discrete-time multiplicative process calculations in Sections 1–5 and Appendix A of `arXiv:2403.12091v2`, proven unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Background distributions and special integrals** (`PaperLib`):
   - Improper and definite integrals of $\exp(-a^2 u^2 - b^2/u^2)$ and $\exp(-b^2/u^2)$ (`PaperLib/Analysis/SpecialFunctions/GaussianReciprocalIntegral.lean`).
@@ -64,7 +66,7 @@ This formalization covers all mathematical definitions, derivations, asymptotic 
   - Strict convexity of $Q(w) = \ln(e^{w^2}\operatorname{erfc}(w))$ via $q'(w) = -2e^{w^2}\operatorname{erfc}(w)\int_w^\infty \operatorname{erfc}(u)\,\mathrm{d}u < 0$ and $\lim_{w \to \infty} q(w) = 0$, critical-point equations away from $S_0$, and existence and uniqueness of the global mode $x_{\mathrm{mode}} \in (0, S_0]$ with $x_{\mathrm{mode}} = S_0 \iff f_{\mathrm{uni}}'(S_0^-) \ge 0$ (Appendix A, Eqs. (15)–(17)).
   - Discrete multiplicative process $X_n = M_n X_{n-1}$, exact log-mean and log-variance integrals for Uniform $[a, b]$ and Pareto $(\nu, m_0)$ multipliers, benchmark evaluations at $(a, b) = (1/2, 3/2)$ and $(\nu, m_0) = (3, 1)$, and discrete uniform observation time $n \sim \mathrm{Uniform}\{1, \dots, N\}$ lognormal mixtures (Section 5; empirical Monte Carlo histograms in Fig. 6 are numerical illustrations and are not formalized).
 
-Three minor algebraic typos in `arXiv:2403.12091v1` were identified during formalization, disproved with explicit parameter witnesses, and replaced by their exact formulas; see `## Formalization Notes`.
+Three minor algebraic typos in `arXiv:2403.12091v2` were identified during formalization, disproved with explicit parameter witnesses, and replaced by their exact formulas; see `## Formalization Notes`.
 
 ## Module Map
 

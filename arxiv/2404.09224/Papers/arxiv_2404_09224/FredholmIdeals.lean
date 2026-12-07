@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Niklas Ludwig, "Quotient Modules of Finite
-   Length and Their Relation to Fredholm Elements in Semiprime Rings", arXiv:2404.09224 (v1),
-   https://arxiv.org/abs/2404.09224v1. Original paper copyright (c) 2024 the author(s), licensed
+   Length and Their Relation to Fredholm Elements in Semiprime Rings", arXiv:2404.09224 (v2),
+   https://arxiv.org/abs/2404.09224v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import TauCeti.RingTheory.SimpleModule.Socle
 
 Formalizes the main Section 3 results on Fredholm left ideals from Niklas Ludwig, *"Quotient
 Modules of Finite Length and Their Relation to Fredholm Elements in Semiprime Rings"*,
-`arXiv:2404.09224v1`.
+`arXiv:2404.09224v2`.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Modules of Finite Length and Their Relation to Fredholm Elements in Semiprime Ri
 
 ## Source correspondence
 
-- `article.tex` (`arXiv:2404.09224v1`): Section 3 (`L94-L239`).
+- `article.tex` (`arXiv:2404.09224v2`): Section 3 (`L94-L239`).
 
 ## Formalization Notes
 

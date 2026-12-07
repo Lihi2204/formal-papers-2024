@@ -1,5 +1,7 @@
 # In how many ways can you play Stanley Solitaire?
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shalosh B. Ekhad and Doron Zeilberger, *In how many ways can you play Stanley Solitaire?* (`arXiv:2406.15980v1`, indexed on arXiv as *In How Ways Can You Play Stanley Solitaire?*).
 
 All definitions, lemmas, theorems, non-vacuity witnesses, and counterexamples are formalized in `namespace Papers.arxiv_2406_15980` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All main mathematical theorems and facts of `main.tex` — the **Preface** staircase correspondence, **Theorem 1** (`(YFM)`), **Stanley's Amazing Theorem** (`[St, Cor. 4.2]`), the repaired **Two-Pile Recurrences**, and the closed-form three-pile **Fact** for `S([b, c, a])` — are proved in full, while the unrestricted `231`-avoiding permutation claim in the post-Theorem-1 **Comment** (`main.tex:195-196`) is formally disproved (with zero omitted downstream dependents) and replaced by its sharp `2143`-avoiding (vexillary) criterion.
@@ -29,11 +31,6 @@ All definitions, lemmas, theorems, non-vacuity witnesses, and counterexamples ar
 
 3. **Scope of Maple Package (`main.tex:200-210`)**:
    - Lines 200–210 describe the companion Maple package `StanleySolitaire.txt` for numerical dynamical programming experiments; software scripts are outside the mathematical theorem claims and are not re-executed.
-
-## Refuted Key Results
-
-- **Refuted result:** **Claim 1 (Comment after Theorem 1, `main.tex:195-196`, `arXiv:2406.15980v1`)** — disproved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) by `Papers.arxiv_2406_15980.comment_231_not_forall_weak`, `Papers.arxiv_2406_15980.comment_231_counterexample_weak_k3` (weak inequalities $a = (2, 2, 1)$, $\pi = [1, 3, 2]$, $S([2, 1, 2]) = 11 \neq 5 = \mathrm{YFM}([2, 2, 1])$), `Papers.arxiv_2406_15980.comment_231_not_forall_strict`, and `Papers.arxiv_2406_15980.comment_231_counterexample_strict_k4` (strict inequalities $a = (4, 3, 2, 1)$, $\pi = [1, 4, 3, 2]$, $S([4, 1, 2, 3]) = 1293 \neq 768 = \mathrm{YFM}([4, 3, 2, 1])$), paired with standing-hypothesis non-vacuity witness `Papers.arxiv_2406_15980.comment_231_standing_nonvacuous` and sharp vexillary repair `Papers.arxiv_2406_15980.solitaireCount_permuted_eq_yfmFormula_of_avoids_perm2143` / `Papers.arxiv_2406_15980.solitaireCount_comp_perm_eq_yfmFormula_of_avoids_perm2143`.
-  - Downstream results not formalized (depend on refuted Claim 1): None.
 
 ## Module Map
 

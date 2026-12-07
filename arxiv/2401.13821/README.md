@@ -1,5 +1,7 @@
 # Formalization of arXiv:2401.13821v3 — *Homology generators and relations for the ordered configuration space of a star graph*
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Notes on statement discrepancies encountered while formalizing Nicholas Wawrykow, *Homology

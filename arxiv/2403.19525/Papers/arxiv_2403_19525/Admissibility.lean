@@ -73,25 +73,24 @@ in intuitionistic propositional logic over a disjoint sum `Var ⊕ Par` of varia
 
 ## Source correspondence
 
-- `aiml.tex` (`arXiv:2403.19525v1`, Section 6
-  `\label{sec-admissibility}`):
+- `aiml.tex` (`arXiv:2403.19525v2`, Section 6 `aiml.tex:2554–2683`):
   - Multi-conclusion and single-conclusion admissibility, `E`-admissibility, and implication
     reduction observation: `AdmissibleSet`, `Admissible`, `AdmissibleSetE`, `AdmissibleE`,
     `admissibleE_iff_admissible_imp`, `admissibleSetE_iff_admissibleSet_imp`.
-  - `Γ`-admissibility (single- and multi-conclusion, also referenced in
-    `\label{par-proj-approx-general}`): `GammaAdmissible`, `GammaAdmissibleSet`.
+  - `Γ`-admissibility (single- and multi-conclusion, also referenced in Theorem 5):
+    `GammaAdmissible`, `GammaAdmissibleSet`.
   - Preservativity, projective set, and antitonicity remark: `Preserves`, `projSet`,
     `GammaAdmissible.anti`, `GammaAdmissibleSet.anti`, `Preserves.anti`.
-  - `\label{lem-adms-impl-pres}`: `preserves_projSet_of_gammaAdmissible`.
+  - Lemma 11 (`aiml.tex:2599–2610`): `preserves_projSet_of_gammaAdmissible`.
   - `par`-substitutions and closure under `par`-substitutions: `IsParSubst`,
     `IsClosedUnderParSubst`, `isClosedUnderParSubst_univ`.
-  - `\label{lem-charac-parr-admissibility}`: `tfae_gammaAdmissible_of_isClosedUnderParSubst`,
+  - Lemma 12 (`aiml.tex:2617–2643`): `tfae_gammaAdmissible_of_isClosedUnderParSubst`,
     `gammaAdmissible_iff_intProvable_imp`, `preserves_projSet_iff_intProvable_imp`.
-  - `\label{cor-charac-parr-admissibility}`: `tfae_univAdmissible`,
+  - Corollary 4 (`aiml.tex:2649–2656`): `tfae_univAdmissible`,
     `gammaAdmissible_univ_iff_intProvable_imp`, `preserves_projSet_univ_iff_intProvable_imp`.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -106,7 +105,7 @@ variable {Var Par : Type u}
 
 /-- Multi-conclusion admissibility `A ∣∼_T Δ` relative to a background theory `T`: every
 parametric substitution `θ` unifying `A` over `T` unifies some formula `B ∈ Δ` over `T`. -/
-def AdmissibleSet (T : Set (IntFormula (Var ⊕ Par))) (A : IntFormula (Var ⊕ Par))
+@[expose] def AdmissibleSet (T : Set (IntFormula (Var ⊕ Par))) (A : IntFormula (Var ⊕ Par))
     (Δ : Set (IntFormula (Var ⊕ Par))) : Prop :=
   ∀ θ : Var → IntFormula (Var ⊕ Par),
     IntProvable T (substApply θ A) → ∃ B ∈ Δ, IntProvable T (substApply θ B)
@@ -140,7 +139,7 @@ theorem AdmissibleSet.mono_right {T : Set (IntFormula (Var ⊕ Par))} {A : IntFo
 
 /-- Single-conclusion admissibility `A ∣∼_T B` relative to a background theory `T`, defined as
 `AdmissibleSet T A {B}`. -/
-def Admissible (T : Set (IntFormula (Var ⊕ Par))) (A B : IntFormula (Var ⊕ Par)) : Prop :=
+@[expose] def Admissible (T : Set (IntFormula (Var ⊕ Par))) (A B : IntFormula (Var ⊕ Par)) : Prop :=
   AdmissibleSet T A {B}
 
 /-- Definitional unfolding of `Admissible`. -/
@@ -188,6 +187,7 @@ theorem admissible_of_intProvable_imp {T : Set (IntFormula (Var ⊕ Par))}
 
 /-- Multi-conclusion `E`-admissibility `A ∣∼_E Δ`, defined as admissibility relative to the
 intuitionistic extension `ipcExt E`. -/
+@[expose]
 def AdmissibleSetE (E A : IntFormula (Var ⊕ Par)) (Δ : Set (IntFormula (Var ⊕ Par))) : Prop :=
   AdmissibleSet (ipcExt E) A Δ
 
@@ -222,7 +222,7 @@ theorem admissibleSetE_iff_admissibleSet_imp {E A : IntFormula (Var ⊕ Par)}
 
 /-- Single-conclusion `E`-admissibility `A ∣∼_E B`, defined as admissibility relative to the
 intuitionistic extension `ipcExt E`. -/
-def AdmissibleE (E A B : IntFormula (Var ⊕ Par)) : Prop :=
+@[expose] def AdmissibleE (E A B : IntFormula (Var ⊕ Par)) : Prop :=
   Admissible (ipcExt E) A B
 
 /-- Definitional unfolding of `AdmissibleE`. -/
@@ -277,7 +277,7 @@ theorem admissibleE_of_intProvable_imp {E A B : IntFormula (Var ⊕ Par)} (hE : 
 
 /-- Multi-conclusion `Γ`-admissibility `A ∣∼_Γ Δ`: `E`-admissibility of `A` into `Δ` for every
 parametric formula `E ∈ Γ^par`. -/
-def GammaAdmissibleSet (Γ : Set (IntFormula (Var ⊕ Par))) (A : IntFormula (Var ⊕ Par))
+@[expose] def GammaAdmissibleSet (Γ : Set (IntFormula (Var ⊕ Par))) (A : IntFormula (Var ⊕ Par))
     (Δ : Set (IntFormula (Var ⊕ Par))) : Prop :=
   ∀ E ∈ parSubset Γ, AdmissibleSetE E A Δ
 
@@ -310,6 +310,7 @@ theorem GammaAdmissibleSet.anti {Γ Δ Δ' : Set (IntFormula (Var ⊕ Par))}
 
 /-- Single-conclusion `Γ`-admissibility `A ∣∼_Γ B`: `E`-admissibility of `A` into `B` for every
 parametric formula `E ∈ Γ^par`. -/
+@[expose]
 def GammaAdmissible (Γ : Set (IntFormula (Var ⊕ Par))) (A B : IntFormula (Var ⊕ Par)) : Prop :=
   ∀ E ∈ parSubset Γ, AdmissibleE E A B
 
@@ -365,7 +366,7 @@ variable {Var Par : Type u}
 
 /-- Preservativity relation `A ▷_Γ B` relative to a set of formulas `Γ`: every `E ∈ Γ` with
 `∅ ⊢_IPC E → A` also satisfies `∅ ⊢_IPC E → B`. -/
-def Preserves (Γ : Set (IntFormula (Var ⊕ Par))) (A B : IntFormula (Var ⊕ Par)) : Prop :=
+@[expose] def Preserves (Γ : Set (IntFormula (Var ⊕ Par))) (A B : IntFormula (Var ⊕ Par)) : Prop :=
   ∀ E ∈ Γ,
     IntProvable (∅ : Set (IntFormula (Var ⊕ Par))) (E.imp A) →
       IntProvable (∅ : Set (IntFormula (Var ⊕ Par))) (E.imp B)
@@ -408,7 +409,7 @@ theorem preserves_of_intProvable_imp (Γ : Set (IntFormula (Var ⊕ Par)))
   fun _ _ hEA ↦ hEA.imp_trans h
 
 /-- The set `projSet T Γ` ($\widehat{\Gamma}$) of all `Γ`-projective formulas relative to `T`. -/
-def projSet (T : Set (IntFormula (Var ⊕ Par))) (Γ : Set (IntFormula (Var ⊕ Par))) :
+@[expose] def projSet (T : Set (IntFormula (Var ⊕ Par))) (Γ : Set (IntFormula (Var ⊕ Par))) :
     Set (IntFormula (Var ⊕ Par)) :=
   {E | IsGammaProjective T Γ E}
 
@@ -459,7 +460,7 @@ variable {Var Par : Type u}
 
 /-- A parametric substitution `θ` is a `par`-substitution if it sends every variable `x : Var`
 to an atomic parameter `parAtom p`. -/
-def IsParSubst (θ : Var → IntFormula (Var ⊕ Par)) : Prop :=
+@[expose] def IsParSubst (θ : Var → IntFormula (Var ⊕ Par)) : Prop :=
   ∀ x : Var, ∃ p : Par, θ x = parAtom p
 
 /-- Definitional unfolding of `IsParSubst`. -/
@@ -495,7 +496,7 @@ theorem isParametric_substApply_of_isParSubst {θ : Var → IntFormula (Var ⊕ 
 
 /-- A set of formulas `Γ` is closed under `par`-substitutions if `substApply θ A ∈ Γ` whenever
 `A ∈ Γ` and `θ` is a `par`-substitution. -/
-def IsClosedUnderParSubst (Γ : Set (IntFormula (Var ⊕ Par))) : Prop :=
+@[expose] def IsClosedUnderParSubst (Γ : Set (IntFormula (Var ⊕ Par))) : Prop :=
   ∀ θ : Var → IntFormula (Var ⊕ Par), IsParSubst θ → ∀ A ∈ Γ, substApply θ A ∈ Γ
 
 /-- Definitional unfolding of `IsClosedUnderParSubst`. -/

@@ -1,5 +1,7 @@
 # Dynamical Analysis of a Cocaine-Heroin Epidemiological Model with Spatial Distributions (`arXiv:2405.15532v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Dynamical Analysis of a Cocaine-Heroin Epidemiological Model with Spatial Distributions*
@@ -8,7 +10,7 @@
 - **Source**: https://arxiv.org/abs/2405.15532 (`arXiv:2405.15532v1`); DOI: https://doi.org/10.1186/s13662-025-03924-w; Published (math.DS, DOI `10.1186/s13662-025-03924-w`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion notes are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
@@ -17,7 +19,9 @@ $(S, C, H, R)$ (Sections 2–6, Theorems 1–4), the extended 6-compartment trea
 $(S, C, U_c, H, U_h, R)$ (Section 7, Theorem 5 and Sections 7.2.1–7.2.2), and the Section 8
 benchmark parameter regimes (Tables 3 and 4) from `paper.tex`
 (`arXiv:2405.15532v1`) on smooth bounded/connected planar domains $\mathcal{U} \subset \mathbb{R}^2$
-under homogeneous Neumann boundary conditions.
+under homogeneous Neumann boundary conditions, with $(L^2(\mathcal{U}))^m$ initial-perturbation and
+trajectory norms for Lyapunov and local asymptotic stability and sharp non-vanishing active
+cocaine initial data ($C^0 \ne 0$ a.e.) for supercritical endemic global asymptotic stability.
 
 All theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 strictly inside `namespace Papers.arxiv_2405_15532`, with zero `sorry`s and no additional axioms.
@@ -30,12 +34,13 @@ $B_1 \subset \mathbb{R}^2$ are formally verified in `Benchmarks.lean`.
 Four mathematical discrepancies found in the compiled preprint (`C⁰ = 0` endemic GAS boundary,
 extended next-generation trace formula $\mathcal{R}_{0,\mathrm{ext}}$ with relapse $\mu_2 > 0$,
 Section 7.2.1 derivative regrouping, and non-dissipativity of the unweighted quadratic sum
-$\hat{F}$ in Section 7.2.2) are documented with compiling PDE counterexamples and sharp repaired
-theorems in [Formalization Notes](#formalization-notes).
+$\hat{F}$ in Section 7.2.2), together with a factor-of-2 proof integration typo in Theorem 2, are
+documented with compiling PDE counterexamples and sharp repaired theorems in
+[Formalization Notes](#formalization-notes).
 
 ## Module Map
 
-All modules are exported through `Papers/arxiv_2405_15532.lean`:
+All modules reside under `Papers/arxiv_2405_15532/`:
 
 | Module | Sections / Results |
 | :--- | :--- |
@@ -47,7 +52,7 @@ All modules are exported through `Papers/arxiv_2405_15532.lean`:
 | `ParabolicSystem.lean` | Globally Lipschitz `m`-compartment parabolic contraction solver |
 | `ParabolicComparison.lean` | One-sided Lipschitz Barbălat lemma, time-shift and exponential integrating-factor rescaling, parabolic super-/subsolution comparison principles |
 | `ParabolicLyapunov.lean` | Damped linear `L²` parabolic decay and Bochner–Sobolev Volterra dissipation identity |
-| `ParabolicDissipation.lean` | Shared constant/time-shift linearity, polarized `L²` energy identity, spatial integral balance, exit-time trapping, improper `Ici` integrability, Lipschitz integral-averaging Barbălat lemma |
+| `ParabolicDissipation.lean` | Shared constant/time-shift linearity, polarized `L²` energy identity, spatial integral balance, exit-time trapping, improper `Ici` integrability, Lipschitz integral-averaging Barbălat lemma, Neumann heat-kernel positivity mixing (`exists_pos_lower_shift_of_ne_ae_zero`) |
 | `VolterraAveraging.lean` | Shared Volterra forcing integrability, `Lp` quotient continuity for Fisher-information terms, sliding-window one-sided upper Lipschitz Barbălat lemma |
 | `ParabolicUniqueness.lean` | Unconditional finite-horizon and global uniqueness for 2D quadratic-Lipschitz systems |
 | `ParabolicInvariants.lean` | Clamped contraction invariants, Stampacchia non-negativity, `L^∞` mass-dissipation and exponential lower bounds |
@@ -59,11 +64,11 @@ All modules are exported through `Papers/arxiv_2405_15532.lean`:
 | `InstabilityCounterexamples.lean` | Supercritical `E_f` instability (`m = 4, 6`), `C⁰ = 0` endemic GAS boundary refutations, `extGapCounterexampleRates` PDE counterexample, Table 4 strict-increase witness for `∫_𝒰 F̂` |
 | `LocalStability.lean` | Section 5, Theorem 3 (Part A): subcritical `(L²(𝒰))⁴` Lyapunov and local asymptotic stability of `E_f` (`R₀ < 1`) |
 | `EndemicLocalStability.lean` | Section 5, Theorem 3 (Part B & dichotomy): supercritical `(L²(𝒰))⁴` Lyapunov and local asymptotic stability of `E*` (`R₀ > 1`), `schr_local_stability_theorem` |
-| `GlobalStability.lean` | Section 6, Theorem 4: global asymptotic stability of `E_f` (`R₀ < 1`), endemic global asymptotic stability of `E*` (`R₀ > 1`, `c₀ ≤ ψ₀ 1` a.e.), `schr_global_stability_theorem` |
+| `GlobalStability.lean` | Section 6, Theorem 4: global asymptotic stability of `E_f` (`R₀ < 1`), endemic global asymptotic stability of `E*` (`R₀ > 1`, `C⁰ ≠ 0` a.e.), `schr_global_stability_theorem` |
 | `ExtendedDrugFreeAttractivity.lean` | Section 7.2.1: global `(L²(𝒰))⁶` attractivity of `extDrugFreeEquilibrium` when `R₀_ext < 1` |
 | `ExtendedDrugFreeStability.lean` | Section 7.2.1: Lyapunov, local, and global asymptotic stability of `extDrugFreeEquilibrium` when `R₀_ext < 1`, and threshold dichotomy `ext_drugFree_stability_theorem` |
 | `ExtendedEndemicLocal.lean` | Section 7.2.2: supercritical `(L²(𝒰))⁶` Lyapunov and local asymptotic stability of `extEndemicEquilibrium` via coupled 5-compartment SPD quadratic form `extEndemicQuad5` |
-| `ExtendedEndemicGlobal.lean` | Section 7.2.2: supercritical `(L²(𝒰))⁶` endemic global asymptotic stability of `extEndemicEquilibrium` (`c₀ ≤ ϑ₀ 1` a.e.) via coupled `(S, C, U_c)` Volterra and `(H, U_h)` weighted quadratic dissipation, `ext_endemic_stability_theorem` |
+| `ExtendedEndemicGlobal.lean` | Section 7.2.2: supercritical `(L²(𝒰))⁶` endemic global asymptotic stability of `extEndemicEquilibrium` (`C⁰ ≠ 0` a.e.) via Neumann heat-kernel positivity mixing, coupled `(S, C, U_c)` Volterra and `(H, U_h)` weighted quadratic dissipation, `ext_endemic_stability_theorem` |
 | `Benchmarks.lean` | Section 8, Tables 3 & 4: joint non-vacuity and concrete global strong trajectory convergence on the planar unit disk `unitBall2D = B₁(0) ⊂ ℝ²` |
 
 ## Formalization Notes
@@ -97,8 +102,9 @@ assumptions, together with Lean 4 counterexamples and repaired theorems in
   - `Papers.arxiv_2405_15532.isEndemicGloballyAsymptoticallyStableL2_extEndemic_of_one_lt`
     (`ExtendedEndemicGlobal.lean`)
   Both establish global asymptotic stability of $E^*$ in $(L^2(\mathcal{U}))^m$ over all
-  non-negative $(H^2(\mathcal{U}))^m$ initial data bounded uniformly away from zero in the active
-  cocaine compartment ($\exists c_0 > 0,\, c_0 \le C^0$ a.e. on $\mathcal{U}$).
+  non-negative $(H^2(\mathcal{U}))^m$ initial data with non-vanishing active cocaine compartment
+  ($\neg(C^0 = 0\text{ a.e. on }\mathcal{U})$), proved via Neumann heat-kernel positivity mixing
+  (`exists_pos_lower_shift_of_ne_ae_zero`) after a positive waiting time.
 
 ### 2. Extended Model Basic Reproduction Number Formula
 
@@ -182,3 +188,16 @@ assumptions, together with Lean 4 counterexamples and repaired theorems in
     quadratic form `extHeroinQuad_deriv_eq`
     (`ExtendedLyapunov.lean`, `ExtendedEndemicGlobal.lean`:
     `isEndemicGloballyAsymptoticallyStableL2_extEndemic_of_one_lt`).
+
+### 5. Factor of 2 in Theorem 2 Gradient Dissipation Proof
+
+- **Compiled location**: `paper.tex`, Section 3 (Theorem 2 proof, lines 498–510).
+- **Statement in source**: When squaring the first PDE of `(2.4)` in the proof of Theorem 2,
+  lines 500–501 integrate $\int_0^t \int_{\mathcal{U}} \partial_\tau \psi_1 \Delta \psi_1 \,d\tau\,dx$
+  by parts without the factor $1/2$, displaying $2 d \int_{\mathcal{U}} (|\nabla \psi_1|^2 -
+  |\nabla \psi_1^0|^2)\,dx$ on lines 508–509 instead of
+  $d \int_{\mathcal{U}} (|\nabla \psi_1|^2 - |\nabla \psi_1^0|^2)\,dx$.
+- **Formalization**: `Papers.arxiv_2405_15532.schr_strongSolution_parabolic_bounds`
+  (`WellPosedness.lean`) formalizes the exact energy identity with diffusion coefficient `r.d`
+  (equivalently `2 * r.d` on the gradient terms when divided without the `1 / 2` factor on
+  time-derivative and Laplacian terms), alongside the four-norm finiteness of Theorem 2.

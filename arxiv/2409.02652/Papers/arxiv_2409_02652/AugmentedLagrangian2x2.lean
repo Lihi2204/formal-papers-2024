@@ -22,7 +22,7 @@ public import Papers.arxiv_2409_02652.StokesDiscretization
 Formalization of Section 3 (`\section{$2\times 2$ Strategy for solving linear system
 (\ref{saddle2})}`, lines 445–562) of A. Badahmane, A. Ratnani, and H. Sadok,
 *Novel Approach for solving the discrete Stokes problems based on Augmented Lagrangian and Global
-Techniques with applications for Stokes problems* (`arXiv:2409.02652v1`, `CC0 1.0`),
+Techniques with applications for Stokes problems* (`arXiv:2409.02652v2`, `CC0 1.0`),
 `Novel.tex`.
 
 ## Main declarations

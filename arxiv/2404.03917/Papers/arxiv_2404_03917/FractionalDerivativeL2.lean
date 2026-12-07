@@ -56,6 +56,8 @@ $\|\Lambda_\mu^{\nu/2} x\|_{L^2} \le 1$, under standard Lean axioms (`propext`,
   `Papers.arxiv_2404_03917.sharpConstFracDiffL2_le_of_bound`,
   `Papers.arxiv_2404_03917.theorem_3_fracDiff_L2`,
   `Papers.arxiv_2404_03917.norm_opLambda_genLaplace_two_mul_sq_eq_sum`,
+  `Papers.arxiv_2404_03917.lambda1FracDiff_two_mul_eq`,
+  `Papers.arxiv_2404_03917.lambda2FracDiff_two_mul_eq`,
   `Papers.arxiv_2404_03917.corollary_4_fracDiff_L2_even`.
 
 ## Source correspondence
@@ -68,18 +70,25 @@ $\|\Lambda_\mu^{\nu/2} x\|_{L^2} \le 1$, under standard Lean axioms (`propext`,
 
 ## Formalization Notes
 
-- `main.tex` (`arXiv:2404.03917`, lines 534 and 697, `\eqref{aaa}`):
+- `main.tex` (`arXiv:2404.03917v1`, lines 534 and 697, Eq. (20)):
   the printed optimality inequality carries $\psi_\theta^\eta(\xi)$ instead of
   $\prod_{j=1}^d |\xi_j|^{2\alpha_j} = \|(i\xi)^\alpha\|^2$ used in the proof (`S(\xi)` on line
   646); formalized using `‖fracDiffSymbol d α ξ‖^2` and refuted in
   `Papers.arxiv_2404_03917.Errata`.
-- `main.tex` (`arXiv:2404.03917`, lines 580–604): the extremal
+- `main.tex` (`arXiv:2404.03917v1`, lines 580–604): the extremal
   test function $x_\varepsilon$ writes
   $(1 + d\varepsilon^\nu (\delta^2/(2\pi)^d)^{\mu/(2\nu)})^{-1/2}$ instead of
   $(1 + d\varepsilon^\mu (\delta^2/(2\pi)^d)^{\mu/(2\nu)})^{-\nu/\mu}$ needed for
-  $\|\Lambda_\mu^{\nu/2} x_\varepsilon\|_{L^2}^2 \le 1$ when $2\nu \ge \mu$; the proof here uses
+  $\|\Lambda_\mu^{\nu/2} x_\varepsilon\|_{L^2}^2 \le 1$; the proof here uses
   the corrected exponent $-\nu/\mu$, and the printed test function is refuted in
   `Papers.arxiv_2404_03917.Errata`.
+- `main.tex` (`arXiv:2404.03917v1`, line 705, Corollary 4): the printed formula for
+  $\lambda_2$ carries an extraneous factor of $|\alpha|$ in the numerator compared to the
+  specialization of Theorem 3 at $\mu = 2\nu$; `corollary_4_fracDiff_L2_even` evaluates
+  `lambda2FracDiff` at $\mu = 2\nu$ (verified in `lambda2FracDiff_two_mul_eq`), and the
+  printed formula is refuted in `Papers.arxiv_2404_03917.Errata`.
+- `main.tex` (`arXiv:2404.03917v1`, line 523, Theorem 3): the printed hypothesis
+  $2\nu \ge \mu > 0$ is relaxed to $\mu > 0$ in `theorem_3_fracDiff_L2`.
 -/
 
 public section
@@ -1345,9 +1354,76 @@ theorem norm_opLambda_genLaplace_two_mul_sq_eq_sum {d : ℕ} {ν : ℝ} (hν : 0
     ← sum_norm_sq_fracDiffSymbol_eq_psiTheta_pow hν ξ, Finset.sum_mul]
   exact Finset.sum_congr rfl fun j _ ↦ by rw [hjξ j, norm_mul, mul_pow]
 
+/-- Specialization of `lambda1FracDiff` to $\mu = 2\nu$ in Corollary 4
+(`main.tex` lines 702–704). -/
+theorem lambda1FracDiff_two_mul_eq {d : ℕ} {α : Fin d → ℝ} {ν δ : ℝ}
+    (hα : ∀ j, 0 ≤ α j) (hα_pos : 0 < absAlpha α) (hν : 0 < ν) (hδ : 0 < δ) :
+    lambda1FracDiff d α (2 * ν) ν δ =
+      1 / (2 * Real.pi) ^ d * (1 - absAlpha α / ν) *
+        ((2 * Real.pi) ^ d / (absAlpha α * δ ^ 2)) ^ (absAlpha α / ν) *
+        ∏ j ∈ Finset.univ.filter (fun j ↦ α j ≠ 0), (α j) ^ (α j / ν) := by
+  have hpi : 0 < (2 * Real.pi) ^ d := pow_pos Real.two_pi_pos d
+  have hP : (alphaProdPow α (2 * ν)) ^ 2 =
+      ∏ j ∈ Finset.univ.filter (fun j ↦ α j ≠ 0), (α j) ^ (α j / ν) := by
+    rw [alphaProdPow_sq_eq hα (2 * ν)]
+    refine Finset.prod_congr rfl fun j _ ↦ ?_
+    congr 1; field_simp [hν.ne']
+  have hexp : -2 * absAlpha α / (2 * ν) = -(absAlpha α / ν) := by field_simp [hν.ne']
+  have hmul : (absAlpha α) ^ (-(absAlpha α / ν)) *
+      ((2 * Real.pi) ^ d / δ ^ 2) ^ (absAlpha α / ν) =
+      ((2 * Real.pi) ^ d / (absAlpha α * δ ^ 2)) ^ (absAlpha α / ν) := by
+    rw [Real.rpow_neg hα_pos.le, ← Real.inv_rpow hα_pos.le,
+      ← Real.mul_rpow (inv_nonneg.mpr hα_pos.le) (by positivity)]
+    congr 1; field_simp [hα_pos.ne', hδ.ne']
+  rw [lambda1FracDiff_def, hexp, hP]
+  calc
+    (absAlpha α) ^ (-(absAlpha α / ν)) / (2 * Real.pi) ^ d * (1 - absAlpha α / ν) *
+        ((2 * Real.pi) ^ d / δ ^ 2) ^ (absAlpha α / ν) *
+        ∏ j ∈ Finset.univ.filter (fun j ↦ α j ≠ 0), (α j) ^ (α j / ν)
+      = 1 / (2 * Real.pi) ^ d * (1 - absAlpha α / ν) *
+          ((absAlpha α) ^ (-(absAlpha α / ν)) *
+            ((2 * Real.pi) ^ d / δ ^ 2) ^ (absAlpha α / ν)) *
+          ∏ j ∈ Finset.univ.filter (fun j ↦ α j ≠ 0), (α j) ^ (α j / ν) := by ring
+    _ = 1 / (2 * Real.pi) ^ d * (1 - absAlpha α / ν) *
+          ((2 * Real.pi) ^ d / (absAlpha α * δ ^ 2)) ^ (absAlpha α / ν) *
+          ∏ j ∈ Finset.univ.filter (fun j ↦ α j ≠ 0), (α j) ^ (α j / ν) := by rw [hmul]
+
+/-- Specialization of `lambda2FracDiff` to $\mu = 2\nu$ in Corollary 4 (correcting the
+extraneous factor of $|\alpha|$ printed on `main.tex` line 705). -/
+theorem lambda2FracDiff_two_mul_eq {d : ℕ} {α : Fin d → ℝ} {ν δ : ℝ}
+    (hα : ∀ j, 0 ≤ α j) (hα_pos : 0 < absAlpha α) (hν : 0 < ν) (hδ : 0 < δ) :
+    lambda2FracDiff d α (2 * ν) ν δ =
+      1 / ν * ((2 * Real.pi) ^ d / (absAlpha α * δ ^ 2)) ^ (absAlpha α / ν - 1) *
+        ∏ j ∈ Finset.univ.filter (fun j ↦ α j ≠ 0), (α j) ^ (α j / ν) := by
+  have hpi : 0 < (2 * Real.pi) ^ d := pow_pos Real.two_pi_pos d
+  have hP : (alphaProdPow α (2 * ν)) ^ 2 =
+      ∏ j ∈ Finset.univ.filter (fun j ↦ α j ≠ 0), (α j) ^ (α j / ν) := by
+    rw [alphaProdPow_sq_eq hα (2 * ν)]
+    refine Finset.prod_congr rfl fun j _ ↦ ?_
+    congr 1; field_simp [hν.ne']
+  have hexp : -2 * absAlpha α / (2 * ν) + 1 = -(absAlpha α / ν - 1) := by field_simp [hν.ne']; ring
+  have hmul : (absAlpha α) ^ (-(absAlpha α / ν - 1)) *
+      ((2 * Real.pi) ^ d / δ ^ 2) ^ (absAlpha α / ν - 1) =
+      ((2 * Real.pi) ^ d / (absAlpha α * δ ^ 2)) ^ (absAlpha α / ν - 1) := by
+    rw [Real.rpow_neg hα_pos.le, ← Real.inv_rpow hα_pos.le,
+      ← Real.mul_rpow (inv_nonneg.mpr hα_pos.le) (by positivity)]
+    congr 1; field_simp [hα_pos.ne', hδ.ne']
+  rw [lambda2FracDiff_def, hexp, hP]
+  calc
+    (absAlpha α) ^ (-(absAlpha α / ν - 1)) / ν *
+        ((2 * Real.pi) ^ d / δ ^ 2) ^ (absAlpha α / ν - 1) *
+        ∏ j ∈ Finset.univ.filter (fun j ↦ α j ≠ 0), (α j) ^ (α j / ν)
+      = 1 / ν * ((absAlpha α) ^ (-(absAlpha α / ν - 1)) *
+          ((2 * Real.pi) ^ d / δ ^ 2) ^ (absAlpha α / ν - 1)) *
+          ∏ j ∈ Finset.univ.filter (fun j ↦ α j ≠ 0), (α j) ^ (α j / ν) := by ring
+    _ = 1 / ν * ((2 * Real.pi) ^ d / (absAlpha α * δ ^ 2)) ^ (absAlpha α / ν - 1) *
+          ∏ j ∈ Finset.univ.filter (fun j ↦ α j ≠ 0), (α j) ^ (α j / ν) := by rw [hmul]
+
 /-- **Corollary 4** (Osipenko, `arXiv:2404.03917`): Specialization of $L^2$ optimal recovery of
 $D^\alpha$ to $\mu = 2\nu$, expressing the Sobolev constraint norm via the coordinate
-derivatives $D^{\nu e_j} x$. -/
+derivatives $D^{\nu e_j} x$ (with `IsOptimalFracDiffMultiplier` evaluated at $\mu = 2\nu$,
+repairing both the printed $\psi_\theta^\eta(\xi)$ weight on `main.tex` line 697 and the
+extraneous factor of $|\alpha|$ in $\lambda_2$ on `main.tex` line 705). -/
 theorem corollary_4_fracDiff_L2_even {d : ℕ} {α : Fin d → ℝ} {ν δ : ℝ}
     (hα : ∀ j, 0 ≤ α j) (hα_pos : 0 < absAlpha α) (hαν : absAlpha α < ν) (hδ : 0 < δ) :
     optimalRecoveryError (genLaplaceSymbol d (2 * ν) ν) (fracDiffSymbol d α) 2 δ =

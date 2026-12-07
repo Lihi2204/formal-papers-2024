@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ege C. Kaya, Abolfazl Hashemi, "Localized
-   Distributional Robustness in Submodular Multi-Task Subset Selection", arXiv:2404.03759 (v1),
-   https://arxiv.org/abs/2404.03759v1, DOI: https://doi.org/10.1109/TSP.2024.3492165. Original
+   Distributional Robustness in Submodular Multi-Task Subset Selection", arXiv:2404.03759 (v3),
+   https://arxiv.org/abs/2404.03759v3, DOI: https://doi.org/10.1109/TSP.2024.3492165. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of weak-submodularity properties (`main.tex:120–165, 535–568`) and `Saturate with
 Preference` (`alg:ssa-w-pref`, `main.tex:206–229`) in *Localized Distributional Robustness in
-Submodular Multi-Task Subset Selection* (`arXiv:2404.03759v1`), reusing canonical carriers and
+Submodular Multi-Task Subset Selection* (`arXiv:2404.03759v3`), reusing canonical carriers and
 theorems from `PaperLib.Optimization.SubmodularityRatio.WeakSubmodularity` and
 `PaperLib.Optimization.Combinatorial.SubmodularCover`.
 
@@ -49,7 +49,7 @@ theorems from `PaperLib.Optimization.SubmodularityRatio.WeakSubmodularity` and
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2404.03759v1`):
+* `main.tex` (`arXiv:2404.03759v3`):
   Section 2 (`L120–165`), Section 3 (`alg:ssa-w-pref`, `L206–229`), and Section 4 (`L535–568`).
 
 ## Formalization Notes

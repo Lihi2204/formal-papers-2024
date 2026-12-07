@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2412.00459`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), of Fatemeh Shirmohammadzadeh Maleki, *Natural Deduction systems for some weak Subintuitionistic Logics* (`arXiv:2412.00459` / `arXiv:2412.00459v1`). It formalizes Section 2 (Hilbert systems, the Weak Deduction Theorem, and bounded distributive lattice algebraic models), all 17 Section 3 equivalence theorems (incorporating four repaired clerical discrepancies), and Section 4 normalization, canonical forms, and the disjunction property for `WFI` and `F` (Theorems 4.12 and 4.13), while formally refuting Section 4 normalization Theorems 4.5–4.11 (`WF`, `WF_N`, `WF_{N_2}`, `WF\widehat{C}`, `WF\widehat{D}`, `WFC`, and `WFD`) under Definition 4.1; see [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
@@ -11,20 +13,6 @@ This directory contains a Lean 4 formalization, under standard Lean axioms (`pro
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Under the literal definition of normality in Definition 4.1 (`Final-natural_deduction.tex:788–790`, `NatDedDeriv.IsNormal`), normalization fails for every logic lacking the transitive implication rule $(\to_{tr} I)$ — even for closed theorems ($\Gamma = \varnothing$) and over countably infinite alphabets `[Countable P] [Infinite P]` (`standing_hypotheses_nonvacuous` witnesses joint satisfiability on `ℕ`). Each theorem below is formally refuted under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [Errata.lean](Papers/arxiv_2412_00459/Errata.lean) and detailed in [Formalization Notes](#formalization-notes):
-
-- **Theorem 4.5 (`Final-natural_deduction.tex:819`, `arXiv:2412.00459v1`) — Normalization for `WF`**: refuted by `Papers.arxiv_2412_00459.not_normalizable_WF` (and `Papers.arxiv_2412_00459.not_closed_normalizable_WF`, `Papers.arxiv_2412_00459.not_normalizable_WF_of_nonempty`).
-- **Theorem 4.6 (`Final-natural_deduction.tex:872`, `arXiv:2412.00459v1`) — Normalization for `WF_N`**: refuted by `Papers.arxiv_2412_00459.not_normalizable_WFN` (and `Papers.arxiv_2412_00459.not_closed_normalizable_WFN`, `Papers.arxiv_2412_00459.not_normalizable_WFN_of_nonempty`).
-- **Theorem 4.7 (`Final-natural_deduction.tex:965`, `arXiv:2412.00459v1`) — Normalization for `WF_{N_2}`**: refuted by `Papers.arxiv_2412_00459.not_normalizable_WFN2` (and `Papers.arxiv_2412_00459.not_closed_normalizable_WFN2`, `Papers.arxiv_2412_00459.not_normalizable_WFN2_of_nonempty`).
-- **Theorem 4.8 (`Final-natural_deduction.tex:975`, `arXiv:2412.00459v1`) — Normalization for `WF\widehat{C}`**: refuted by `Papers.arxiv_2412_00459.not_normalizable_WFHatC` (and `Papers.arxiv_2412_00459.not_closed_normalizable_WFHatC`, `Papers.arxiv_2412_00459.not_normalizable_WFHatC_of_nonempty`).
-- **Theorem 4.9 (`Final-natural_deduction.tex:1017`, `arXiv:2412.00459v1`) — Normalization for `WF\widehat{D}`**: refuted by `Papers.arxiv_2412_00459.not_normalizable_WFHatD` (and `Papers.arxiv_2412_00459.not_closed_normalizable_WFHatD`, `Papers.arxiv_2412_00459.not_normalizable_WFHatD_of_nonempty`).
-- **Theorem 4.10 (`Final-natural_deduction.tex:1026`, `arXiv:2412.00459v1`) — Normalization for `WFC`**: refuted by `Papers.arxiv_2412_00459.not_normalizable_WFC` (and `Papers.arxiv_2412_00459.not_closed_normalizable_WFC`, `Papers.arxiv_2412_00459.not_normalizable_WFC_of_nonempty`).
-- **Theorem 4.11 (`Final-natural_deduction.tex:1102`, `arXiv:2412.00459v1`) — Normalization for `WFD`**: refuted by `Papers.arxiv_2412_00459.not_normalizable_WFD` (and `Papers.arxiv_2412_00459.not_closed_normalizable_WFD`, `Papers.arxiv_2412_00459.not_normalizable_WFD_of_nonempty`).
-
-Downstream results not formalized (depend on refuted Theorems 4.5–4.11): None (Section 5 contains no theorems depending on Theorems 4.5–4.11; Theorems 4.12 and 4.13 for `WFI` and `F` hold unconditionally and are formalized in `Normalization.lean`).
 
 ## Modules and Mathematical Overview
 
@@ -85,10 +73,10 @@ This document records the compiled-source statement discrepancies identified and
 
 ---
 
-### B. Irreparably Refuted Claims — Section 4 Normalization for Weak Systems Lacking $(\to_{tr} I)$
+### B. Section 4 Normalization for Weak Systems Lacking $(\to_{tr} I)$
 
 ### Compiled statements affected (`arXiv:2412.00459v1`)
-Under Definition 4.1 (`Final-natural_deduction.tex:788–790`, formalized as `NatDedDeriv.IsNormal`), the seven normalization claims for subintuitionistic systems lacking transitive implication introduction $(\to_{tr} I)$ do not hold (even when restricted to closed derivations $\Gamma = \varnothing$ and over a countably infinite variable alphabet):
+Under the literal definition of normality in Definition 4.1 (`Final-natural_deduction.tex:788–790`, formalized as `NatDedDeriv.IsNormal`), the seven normalization claims for subintuitionistic systems lacking transitive implication introduction $(\to_{tr} I)$ do not hold (even when restricted to closed derivations $\Gamma = \varnothing$ and over a countably infinite variable alphabet `[Countable P] [Infinite P]`). Each theorem below is formally refuted under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [Errata.lean](Papers/arxiv_2412_00459/Errata.lean):
 
 | Theorem | Compiled source location | Logic | Lean refutation (`Papers.arxiv_2412_00459.*`) |
 | :--- | :--- | :--- | :--- |

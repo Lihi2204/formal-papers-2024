@@ -17,7 +17,7 @@ import Papers.arxiv_2402_06778.ConstrainedProjectedGrad
 # EC-DQN One-Step Shifted-Lagrangian Descent
 
 Proves the one-step shifted-Lagrangian descent inequality (`ecdqn_step_psi_le`) under
-heterogeneous bounded step-size schedules for `arXiv:2402.06778v1`.
+heterogeneous bounded step-size schedules for `arXiv:2402.06778v2`.
 -/
 
 namespace Papers.arxiv_2402_06778

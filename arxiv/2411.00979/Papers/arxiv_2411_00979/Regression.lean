@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jelena Diakonikolas, "A Block Coordinate
    and Variance-Reduced Method for Generalized Variational Inequalities of Minty Type",
-   arXiv:2411.00979v1, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
+   arXiv:2411.00979v2, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Data.Finset.Max
 /-!
 # Box-Constrained `ℓ_∞` Regression and Least Absolute Deviation (`arXiv:2411.00979`)
 
-Formalizes Sections 4.3 and 4.4 of compiled `arXiv:2411.00979v1` under standard Lean axioms:
+Formalizes Sections 4.3 and 4.4 of compiled `arXiv:2411.00979v2` under standard Lean axioms:
 1. **Box-constrained `ℓ_∞` regression & box–simplex games (Section 4.3)**: discrepancy witnesses
    (`exists_boxSimplex_ne_linftyReg`, `exists_argmax_without_abs_gap_lt`,
    `exists_boxReg_literal_decomp_sum_ne`, `exists_boxRegBall_half_norm_counterexample`),
@@ -56,14 +56,14 @@ Formalizes Sections 4.3 and 4.4 of compiled `arXiv:2411.00979v1` under standard 
 
 ## Source correspondence
 
-Read against `main.tex` (lines 813–921, `arXiv:2411.00979v1`;
+Read against `main.tex` (lines 813–921, `arXiv:2411.00979v2`;
 `\eqref{eq:infty-reg}`, `\eqref{eq:box-simplex}`, `\eqref{eq:sum-decomp-dense-sparse}`,
 `\eqref{eq:box-simplex-arithmetic-complexity}`,
 `\eqref{eq:least-abs-dev}`, `\eqref{eq:least-abs-dev-min-max}`).
 
 ## Formalization notes
 
-In `arXiv:2411.00979v1`:
+In `arXiv:2411.00979v2`:
 1. `main.tex:824, 871`: `\eqref{eq:box-simplex}` maximizes over `Δ^n` instead of `B_1^n`,
    mismatching `\eqref{eq:infty-reg}` when `A z - b < 0` and making
    `sign((A z̄ - b)_{i_*}) e_{i_*}` and `y_0 = 0` infeasible; `L871` omits `|·|` in `argmax`.

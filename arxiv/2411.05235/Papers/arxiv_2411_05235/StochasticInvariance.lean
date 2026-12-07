@@ -28,7 +28,7 @@ import TauCeti.Probability.Process.Predictable.Basic
 # Stochastic AMR Model: Lamperti Diffeomorphism, `(0, N)` Invariance, and Asymptotic Stability
 
 Formalizes global well-posedness, `(0, N)`-invariance, boundary dichotomy on `[0, N)`, and
-asymptotic stability in probability of `R = 0` for the stochastic AMR model `\eqref{model-stoc}` of
+asymptotic stability in probability of `R = 0` for the stochastic AMR model Eq. (3) of
 Builes, Romero-Leiton, and Valencia (`arXiv:2411.05235v1`, Section 3.3, Theorems 3.5 and 3.6):
 
 * **Closed-form Lamperti diffeomorphism and reduced drift on `(0, N)`**: `amrLamperti`,
@@ -41,9 +41,9 @@ Builes, Romero-Leiton, and Valencia (`arXiv:2411.05235v1`, Section 3.3, Theorems
 * **Asymptotic stability in probability of `R = 0` when $\mathcal{K}_0^s < 1$ (Theorem 3.6,
   `main.tex:304-311`)**: `stoch_stable_in_prob` and `stoch_asymptotic_stability`.
 
-## Source correspondence & errata
+## Source correspondence
 
-`main.tex` (`arXiv:2411.05235v1`), `\eqref{model-stoc}`
+`main.tex` (`arXiv:2411.05235v1`), Eq. (3)
 (`main.tex:105-109, 277`), Theorem 3.5 (`main.tex:289-296`), and Theorem 3.6 (`main.tex:304-311`).
 Source discrepancies in Theorems 3.5 and 3.6: None.
 -/
@@ -532,7 +532,7 @@ private lemma brownianIntegrable_one {Ω : Type*} [mΩ : MeasurableSpace Ω]
   brownianIntegrable_of_ae_bound stronglyMeasurable_const zero_le_one
     (.of_forall fun _ _ ↦ by norm_num)
 
-/-- Strong global existence and `(0, N)`-invariance of `\eqref{model-stoc}` on any filtered
+/-- Strong global existence and `(0, N)`-invariance of Eq. (3) on any filtered
 probability space carrying a continuous Brownian motion `W`. -/
 theorem stoch_invariance_on_driver {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ}
@@ -557,7 +557,7 @@ theorem stoch_invariance_on_driver {Ω : Type*} {mΩ : MeasurableSpace Ω}
   exact ⟨R, hR_mem, hR_zero, fun ω ↦ (hR_sol ω).congr (fun _ ↦ rfl) (fun _ ↦ rfl) fun t ↦
     lampertiTransform_amrVolatility_eq hN hε hσ hR₀ (hR_mem t ω), hR_ito⟩
 
-/-- Canonical global `(0, N)`-valued Brownian Itô solution existence for `\eqref{model-stoc}` from
+/-- Canonical global `(0, N)`-valued Brownian Itô solution existence for Eq. (3) from
 any `R₀ ∈ Ioo 0 N`. -/
 theorem existsSDESolutionOn_amr_Ioo {N μ γ β ε σ R₀ : ℝ}
     (hN : 0 < N) (hμ : 0 < μ) (hγ : 0 ≤ γ) (hε : 0 ≤ ε) (hσ : 0 < σ) (hR₀ : R₀ ∈ Ioo 0 N) :
@@ -571,7 +571,7 @@ theorem existsSDESolutionOn_amr_Ioo {N μ γ β ε σ R₀ : ℝ}
   exact ⟨ℕ → C(unitInterval, ℝ), inferInstance, Filtration.natural gluedWienerProcess hm,
     stdWienerInfinitePi, inferInstance, gluedWienerProcess, R, hR_mem, hR_zero, hR_ito⟩
 
-/-- Canonical global `[0, N)`-valued Brownian Itô solution existence for `\eqref{model-stoc}` from
+/-- Canonical global `[0, N)`-valued Brownian Itô solution existence for Eq. (3) from
 any `R₀ ∈ Ico 0 N` (including the absorbing extinction state `R₀ = 0`). -/
 theorem existsSDESolutionOn_amr_Ico {N μ γ β ε σ R₀ : ℝ}
     (hN : 0 < N) (hμ : 0 < μ) (hγ : 0 ≤ γ) (hε : 0 ≤ ε) (hσ : 0 < σ) (hR₀ : R₀ ∈ Ico 0 N) :
@@ -620,7 +620,7 @@ private lemma drift_comp_amrLamperti_eq {N μ γ β ε σ R₀ R : ℝ}
   rw [hd1, hd2, amrReducedDrift_amrLamperti hN hε hσ hR₀ hR, amrReducedDriftOnIoo_eq hε hσ hR]
   field_simp [hne]; ring
 
-/-- Any `(0, N)`-valued `IsItoProcess` solution of `\eqref{model-stoc}` transforms under
+/-- Any `(0, N)`-valued `IsItoProcess` solution of Eq. (3) transforms under
 `amrLamperti N ε σ R_base` into an almost-sure pathwise solution of the unit-diffusion additive SDE
 with drift `amrReducedDrift N μ γ β ε σ R_base`. -/
 theorem stoch_ae_solvesPathwiseAdditiveSDE_of_mem_Ioo
@@ -662,7 +662,7 @@ theorem stoch_ae_solvesPathwiseAdditiveSDE_of_mem_Ioo
   dsimp only [H] at hstoch; rw [hdr, hstoch] at hYt; exact hYt
 
 /-- Pathwise uniqueness up to `P`-indistinguishability for `(0, N)`-valued `IsItoProcess` solutions
-of `\eqref{model-stoc}` sharing the same Brownian driver `W` and initial value `R₁ 0 =ᵐ[P] R₂ 0`. -/
+of Eq. (3) sharing the same Brownian driver `W` and initial value `R₁ 0 =ᵐ[P] R₂ 0`. -/
 theorem stoch_pathwise_uniqueness_Ioo
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω}
     {W R₁ R₂ : ℝ≥0 → Ω → ℝ} {N μ γ β ε σ : ℝ} (hN : 0 < N) (hε : 0 ≤ ε) (hσ : 0 < σ)
@@ -691,7 +691,7 @@ private lemma deriv_sq_and_second :
   exact ⟨hd1, hd1 ▸ funext fun x ↦ by simp [((hasDerivAt_id' x).const_mul (2 : ℝ)).deriv]⟩
 
 /-- Absorbing boundary uniqueness at `R = 0`: any `[0, N)`-valued `IsItoProcess` solution of
-`\eqref{model-stoc}` starting `P`-almost surely at `0` vanishes identically for all `t ≥ 0`
+Eq. (3) starting `P`-almost surely at `0` vanishes identically for all `t ≥ 0`
 `P`-almost surely. -/
 theorem stoch_eq_zero_of_zero
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω}
@@ -938,7 +938,7 @@ private lemma amrLampertiCutoff_eventuallyEq_of_mem_Ioo {N ε σ R₀ δ x : ℝ
   simp only [amrLampertiCutoff, amrLamperti_apply, smoothLogAbove, h1, h2, ↓reduceIte]
 
 /-- Boundary non-attainment at `R = 0`: any `[0, N)`-valued `IsItoProcess` solution of
-`\eqref{model-stoc}` whose initial value lies in `(0, N)` `P`-almost surely never hits `0`,
+Eq. (3) whose initial value lies in `(0, N)` `P`-almost surely never hits `0`,
 remaining strictly inside `(0, N)` for all `t ≥ 0` `P`-almost surely. -/
 theorem stoch_mem_Ioo_of_mem_Ico
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω}
@@ -1152,7 +1152,7 @@ theorem stoch_mem_Ioo_of_mem_Ico
   linarith [htstar_mem.2]
 
 /-- **Theorem 3.5 (Stochastic Invariance and Uniqueness, `main.tex:289-296`)**: for any initial
-resistant population `R₀ ∈ (0, N)`, the stochastic AMR model `\eqref{model-stoc}` admits a global
+resistant population `R₀ ∈ (0, N)`, the stochastic AMR model Eq. (3) admits a global
 `(0, N)`-invariant Brownian Itô solution (both canonically via `ExistsSDESolutionOn` and strongly on
 every continuous-path filtered Brownian space), and every `[0, N)`-valued Itô solution starting
 almost surely at `R₀` remains strictly inside `(0, N)` for all `t ≥ 0` almost surely and is unique
@@ -1466,7 +1466,7 @@ theorem stoch_stable_in_prob.{u} {N μ γ β ε σ : ℝ}
 
 /-- **Theorem 3.6 (Stochastic Asymptotic Stability in Probability, `main.tex:304-311`)**: if
 $\mathcal{K}_0^s < 1$, then $R = 0$ is an asymptotically stable equilibrium point in probability of
-the stochastic AMR model `\eqref{model-stoc}` on `[0, N)`. -/
+the stochastic AMR model Eq. (3) on `[0, N)`. -/
 theorem stoch_asymptotic_stability.{u} {N μ γ β ε σ : ℝ}
     (hN : 0 < N) (hμ : 0 < μ) (hγ : 0 ≤ γ) (hε : 0 ≤ ε) (hσ : 0 < σ)
     (hK : stochThreshold N μ γ β σ < 1) :

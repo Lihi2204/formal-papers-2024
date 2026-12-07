@@ -91,8 +91,7 @@ boundary-value analyses for structural identifiability of constant-coefficient a
 ## Source correspondence
 
 Formalizes `arXiv:2411.17553` (`main.tex`), Section 3.4
-(`\label{otherbc}`, lines 631--687: Neumann lines 635--658, Robin lines 659--679, Periodic lines
-680--687).
+(lines 631--687: Neumann lines 635--658, Robin lines 659--679, Periodic lines 680--687).
 
 ## Formalization notes
 
@@ -412,7 +411,7 @@ theorem neumann1D_excited_shared_sol {ℓ T d₁ b₁ c₁ d₂ b₂ c₂ c₀ :
     mul_zero, mul_zero]
   exact ⟨rfl, rfl⟩
 
-/-- Neumann Step 4 nonnegative witness (`main.tex:573`, `\label{fig3}`): for any nonzero pair
+/-- Neumann Step 4 nonnegative witness (`main.tex:573`, Figure 3a): for any nonzero pair
 $(d, b) \neq (0, 0)$ with $d \ge 0$, `param1D d b 0 ∈ auxNonIdentifiableNonnegSet` on
 `openInterval1D ℓ`. -/
 theorem neumann1D_zero_mem_auxNonIdentifiableNonnegSet {ℓ d b : ℝ} (hℓ : 0 < ℓ) (hd : 0 ≤ d)
@@ -436,8 +435,11 @@ theorem neumann1D_zero_mem_auxNonIdentifiableNonnegSet {ℓ d b : ℝ} (hℓ : 0
     rw [euclideanFin1EquivReal_symm_apply]; exact ⟨half_pos hℓ, half_lt_self hℓ⟩)
   refine (mem_auxNonIdentifiableNonnegSet_iff ..).mpr
     ⟨(mem_auxNonIdentifiableSet_iff ..).mpr ⟨hker, param1D (d + 1) b 0, param1D 1 0 0,
-      fun _ ↦ 1, fun _ t ↦ 1 * Real.exp (0 * t), hdiff, hsub, ⟨_, hx₀, one_ne_zero⟩, h1, h2⟩,
+      fun _ ↦ 1, fun _ t ↦ 1 * Real.exp (0 * t),
+      by rw [param1D_fst]; linarith, by rw [param1D_fst]; exact zero_lt_one,
+      hdiff, hsub, ⟨_, hx₀, one_ne_zero⟩, h1, h2⟩,
       param1D (d + 1) b 0, param1D 1 0 0, fun _ ↦ 1, fun _ t ↦ 1 * Real.exp (0 * t),
+      by rw [param1D_fst]; linarith, by rw [param1D_fst]; exact zero_lt_one,
       hdiff, hsub, ⟨_, hx₀, one_ne_zero⟩,
       fun _ _ _ _ ↦ mul_nonneg zero_le_one (Real.exp_pos _).le, h1, h2⟩
 
@@ -449,7 +451,7 @@ theorem neumann1D_pos_not_mem_auxNonIdentifiableNonnegSet {ℓ T d b : ℝ} {n :
       auxNonIdentifiableNonnegSet (openInterval1D ℓ) T
         (neumannBC (boundary1D ℓ) (outwardNormal1D ℓ)) := by
   intro hmem
-  obtain ⟨_, _, _, u₀, u, _, hsub, hu₀_ne, hunn, h₁, h₂⟩ :=
+  obtain ⟨_, _, _, u₀, u, _, _, _, hsub, hu₀_ne, hunn, h₁, h₂⟩ :=
     (mem_auxNonIdentifiableNonnegSet_iff ..).mp hmem
   obtain ⟨t₀, ht₀, x₀, hx₀, hu_ne⟩ := exists_slice_ne_zero_of_isLinearParabolicSol hT hu₀_ne h₁
   have hker := memEllipticKer_slice_of_common_sol h₁ h₂ ht₀
@@ -949,8 +951,11 @@ theorem robin1D_outward_step4_nonneg {ℓ σ d b lam : ℝ} (hℓ : 0 < ℓ) (h�
     simpa only [lift1D_apply, x₀, euclideanFin1EquivReal_symm_apply] using hpos_mid
   refine (mem_auxNonIdentifiableNonnegSet_iff ..).mpr
     ⟨(mem_auxNonIdentifiableSet_iff ..).mpr ⟨hker, param1D (2 * d) (2 * b) lam, param1D d b 0,
-      lift1D (fun s ↦ c₀ * φ s), _, hdiff, hsub, ⟨x₀, hx₀, hu₀_ne⟩, hshared.1, hshared.2⟩,
+      lift1D (fun s ↦ c₀ * φ s), _,
+      by rw [param1D_fst]; linarith, by rw [param1D_fst]; exact hd,
+      hdiff, hsub, ⟨x₀, hx₀, hu₀_ne⟩, hshared.1, hshared.2⟩,
     param1D (2 * d) (2 * b) lam, param1D d b 0, lift1D (fun s ↦ c₀ * φ s), _,
+    by rw [param1D_fst]; linarith, by rw [param1D_fst]; exact hd,
     hdiff, hsub, ⟨x₀, hx₀, hu₀_ne⟩, fun x hx t _ ↦ ?_, hshared.1, hshared.2⟩
   exact mul_nonneg (Real.exp_pos _).le
     (hnonneg (x 0) (Set.Ioo_subset_Icc_self (mem_openInterval1D_iff.mp hx)))
@@ -965,7 +970,7 @@ theorem robin1D_outward_excited_not_mem_auxNonIdentifiableNonnegSet {ℓ σ T d 
     param1D d b lam ∉ auxNonIdentifiableNonnegSet (openInterval1D ℓ) T
       (robinBC (boundary1D ℓ) (outwardNormal1D ℓ) σ) := by
   intro hmem
-  obtain ⟨_, _, _, u₀, u, _, hsub, hu₀_ne, hunn, h₁, h₂⟩ :=
+  obtain ⟨_, _, _, u₀, u, _, _, _, hsub, hu₀_ne, hunn, h₁, h₂⟩ :=
     (mem_auxNonIdentifiableNonnegSet_iff ..).mp hmem
   obtain ⟨t₀, ht₀, x₀, hx₀, hu_ne⟩ := exists_slice_ne_zero_of_isLinearParabolicSol hT hu₀_ne h₁
   have hker := memEllipticKer_slice_of_common_sol h₁ h₂ ht₀

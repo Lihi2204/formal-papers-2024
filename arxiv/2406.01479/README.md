@@ -1,5 +1,7 @@
 # Non-Splitting Eulerian–Lagrangian WENO Schemes for Two-Dimensional Nonlinear Convection–Diffusion Equations (`arXiv:2406.01479v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (under standard Lean axioms: `propext`, `Classical.choice`, `Quot.sound`) of Nanyi Zheng, Xiaofeng Cai, Jing-Mei Qiu, and Jianxian Qiu, *Non-splitting Eulerian-Lagrangian WENO schemes for two-dimensional nonlinear convection-diffusion equations* (`arXiv:2406.01479v1`).
 
 ## Formalization Notes

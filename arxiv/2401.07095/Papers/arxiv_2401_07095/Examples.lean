@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Kon'kov, A. E. Shishkov, "On global
-   solutions of quasilinear second-order elliptic inequalities", arXiv:2401.07095 (v1),
+   solutions of quasilinear second-order elliptic inequalities", arXiv:2401.07095 (v4),
    https://arxiv.org/abs/2401.07095. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Calculus.BumpFunction.Convolution
 # Power and Critical Logarithmic Examples (Examples 2.1 and 2.2)
 
 Under standard Lean axioms, this module formalizes the two sharp applications in Section 2 of
-Kon'kov–Shishkov (`arXiv:2401.07095v1`), together with concrete intended-domain non-vacuity
+Kon'kov–Shishkov (`arXiv:2401.07095v4`), together with concrete intended-domain non-vacuity
 witnesses:
 
 1. **Example 2.1 (`\label{E2.1}`, `\eqref{E2.1.1}`, `\eqref{E2.1.2}`)**:
@@ -63,7 +63,7 @@ witnesses:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2401.07095v1`) Section 2 (`\label{E2.1}`,
+* `main.tex` (`arXiv:2401.07095v4`) Section 2 (`\label{E2.1}`,
   `\eqref{E2.1.1}`, `\eqref{E2.1.2}`, `\label{E2.2}`, `\eqref{E2.2.1}`, `\eqref{E2.2.2}`).
 -/
 

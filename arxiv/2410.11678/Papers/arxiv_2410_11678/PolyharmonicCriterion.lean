@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Erica Bertolini, Hyungrok Kim, "Strings as
-   Hyper-Fractons", arXiv:2410.11678 (v1), https://arxiv.org/abs/2410.11678, DOI:
+   Hyper-Fractons", arXiv:2410.11678 (v3), https://arxiv.org/abs/2410.11678, DOI:
    https://doi.org/10.1007/JHEP10(2025)058. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2410_11678.GeneralGaussLaw
 
 /-!
-# Proposition 2 (`prop:type_A_criterion`) and Appendix A Polyharmonic Vanishing Criterion
+# Proposition 2 and Appendix A Polyharmonic Vanishing Criterion
 
-This module formalizes Proposition 2 (`prop:type_A_criterion`, `eqs. (15)–(18)`) and its proof in
-Appendix A (`eqs. (36)–(43)`) of Erica Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"*
-(`arXiv:2410.11678v1`).
+This module formalizes Proposition 2 (`eqs. (17)–(20)`) and its proof in
+Appendix A (`eqs. (67)–(77)`) of Erica Bertolini and Hyungrok Kim, *"Strings as Hyper-Fractons"*
+(`arXiv:2410.11678v3`).
 
 ## Main declarations
 
@@ -26,14 +26,14 @@ Appendix A (`eqs. (36)–(43)`) of Erica Bertolini and Hyungrok Kim, *"Strings a
   $|x|^{2n} H(x)$ for harmonic homogeneous $H \in \mathcal{H}_l(\mathbb{R}^d)$.
 * `Papers.arxiv_2410_11678.traceless_deriv_normSq_pow_mul_eq_zero`: vanishing of traceless
   symmetric $r$-th derivatives $T^{i_1 \dots i_r} \partial_{i_1} \dots \partial_{i_r}
-  (|x|^{2s} H(x))$ whenever $l + s < r$ (`eq. (38)`).
+  (|x|^{2s} H(x))$ whenever $l + s < r$ (`eq. (69)`).
 * `Papers.arxiv_2410_11678.polyharmonic_traceless_annihilates_radial_harmonic`: Appendix A main
-  identity (`eq. (38)` / `eq. (43)`), proving
+  identity (`eq. (69)` / `eq. (77)`), proving
   $\Delta^m T^{i_1 \dots i_r} \partial_{i_1} \dots \partial_{i_r}(|x|^{2n} H(x)) = 0$
   whenever $n < m$ or $l + n < r + m$.
 * `Papers.arxiv_2410_11678.prop_type_A_criterion`,
   `isHyperFractonic_of_laplacian_factor`, `laplacianStepKernel`, `laplacianFactoredKernel`, and
-  `isHyperFractonic_laplacianFactoredKernel`: Proposition 2 (`prop:type_A_criterion`) and the
+  `isHyperFractonic_laplacianFactoredKernel`: Proposition 2 and the
   `IsHyperFractonic` classification theorem for Laplacian-factored Gauss laws when $d \ge 2$ and
   $m \ge 1$.
 * `Papers.arxiv_2410_11678.finrank_harmonicSubmodule_pos`,
@@ -42,14 +42,14 @@ Appendix A (`eqs. (36)–(43)`) of Erica Bertolini and Hyungrok Kim, *"Strings a
 
 ## Source correspondence
 
-* Section 2 (`forme-frattoniche2.tex`, lines 190–213): `eqs. (15)–(18)` and `prop:type_A_criterion`.
-* Appendix A (`forme-frattoniche2.tex`, lines 488–554): `eqs. (36)–(43)`.
+* Section 2 (`forme-frattoniche2.tex`, lines 190–213): Proposition 2 (`eqs. (17)–(20)`).
+* Appendix A (`forme-frattoniche2.tex`, lines 488–554): `eqs. (67)–(77)`.
 
 ## Formalization Notes
 
-* In Proposition 2 (`prop:type_A_criterion`, `forme-frattoniche2.tex`, line 209), the second
+* In Proposition 2 (`forme-frattoniche2.tex`, line 209), the second
   inequality is printed as $l + n < k + m$ where $k$ is the total derivative order
-  ($k = r + 2m$ in `eq. (16)`), whereas Appendix A (`eq. (43)`, line 552) proves
+  ($k = r + 2m$ in `eq. (18)`), whereas Appendix A (`eq. (77)`, line 552) proves
   $m > n$ or $k_{\mathrm{App}} + m > l + n$ with $k_{\mathrm{App}} = r = k - 2m$, i.e.
   $n < m$ or $l + n < k - m$. Here `prop_type_A_criterion` formalizes the sharp bound
   $n < m \lor l + n < r + m$ (`r = k - 2m`). See `README.md#formalization-notes`.
@@ -506,7 +506,7 @@ private lemma foldr_pderiv_normSq_mul_add_two {d : ℕ} :
     ring
 
 /-- Contracting the $r$-th derivatives of $|x|^{2s} H$ with any totally traceless symmetric
-rank-$r$ tensor $T \in \square^{\vee r}$ vanishes whenever $l + s < r$ (`eq. (38)`). -/
+rank-$r$ tensor $T \in \square^{\vee r}$ vanishes whenever $l + s < r$ (`eq. (69)`). -/
 theorem traceless_deriv_normSq_pow_mul_eq_zero {d : ℕ} :
     ∀ {r s l : ℕ} {T : Tensor d r},
       T ∈ tracelessSymTensor d r →
@@ -707,8 +707,7 @@ theorem traceless_deriv_normSq_pow_mul_eq_zero {d : ℕ} :
       simp only [huv_zero, Finset.sum_const_zero, mul_zero]
     rw [hterm1, hterm2, hterm3, add_zero, add_zero]
 
-/-! ### 3. Appendix A Main Identity (`eq. (38)` / `eq. (43)`) &
-Proposition 2 (`prop:type_A_criterion`) -/
+/-! ### 3. Appendix A Main Identity (`eq. (69)` / `eq. (77)`) & Proposition 2 -/
 
 private lemma iteratedPartial_zero_field {d : ℕ} :
     ∀ {k : ℕ} (idx : Fin k → Fin d),
@@ -755,7 +754,7 @@ private lemma polyharmonicOp_iteratedPartial_polyToField {d m r : ℕ}
       rw [h1, ih]
   exact hlap_pderiv (List.ofFn idx) _
 
-/-- **Appendix A Main Identity (`eq. (38)` / `eq. (43)`)**: for any
+/-- **Appendix A Main Identity (`eq. (69)` / `eq. (77)`)**: for any
 $H \in \mathcal{H}_l(\mathbb{R}^d)$ and any traceless symmetric tensor $T \in \square^{\vee r}$,
 $$\Delta^m T^{i_1 \dots i_r} \partial_{i_1} \dots \partial_{i_r} \left(|x|^{2n} H(x)\right) = 0$$
 whenever $n < m$ or $l + n < r + m$. -/
@@ -807,7 +806,7 @@ theorem polyharmonic_traceless_annihilates_radial_harmonic {d m r n l : ℕ}
         refine Finset.sum_congr rfl fun idx _ ↦ by ring
       rw [hsum_eq, hvanish]
 
-/-- **Proposition 2 (`prop:type_A_criterion`, `eqs. (15)–(17)`, repaired bound)**:
+/-- **Proposition 2 (`eqs. (17)–(20)`, repaired bound)**:
 for any Laplacian-factored Gauss law
 $$\rho^a = \tilde Y^{i_1 \dots i_r a}_A \Delta^m \partial_{i_1} \dots \partial_{i_r} E^A$$
 where $\tilde Y(\cdot, a, A) \in \square^{\vee r}$ is totally traceless symmetric, the
@@ -926,7 +925,7 @@ theorem prop_type_A_criterion {d m r n l nR nS : ℕ}
     rw [← Finset.sum_mul, hx, zero_mul]
   simp only [hsum_zero, MeasureTheory.integral_zero, mul_zero]
 
-/-- **Laplacian factor implies hyper-fractonicity (`eq. (18)`)**: whenever $m \ge 1$, every
+/-- **Laplacian factor implies hyper-fractonicity (`eq. (20)`)**: whenever $m \ge 1$, every
 harmonic polynomial $H \in \mathcal{H}_l(\mathbb{R}^d)$ of arbitrary degree $l \ge 0$ defines a
 conserved multipole moment ($n = 0 < m$ in `prop_type_A_criterion`). -/
 theorem isHyperFractonic_of_laplacian_factor {d m r nR nS : ℕ} (hm : 1 ≤ m)
@@ -947,7 +946,7 @@ theorem isHyperFractonic_of_laplacian_factor {d m r nR nS : ℕ} (hm : 1 ≤ m)
   simpa only [pow_zero, one_mul] using hcrit
 
 /-- **Counterexample to the literal printed inequality $l + n < k + m$ in Proposition 2**
-(`arXiv:2410.11678v1`, `forme-frattoniche2.tex`, line 209): for the Poisson Gauss law
+(`arXiv:2410.11678v3`, `forme-frattoniche2.tex`, line 209): for the Poisson Gauss law
 ($m = 1, r = 0, k = r + 2m = 2$, $\Delta E = \rho$) in any dimension $d \ge 1$, taking
 $l = 0, n = 1$ and $H = 1 \in \mathcal{H}_0(\mathbb{R}^d)$ satisfies the literal inequality
 $l + n < k + m$ ($0 + 1 < 2 + 1$), yet $\Delta^1(|x|^2 \cdot 1) = 2d \neq 0$, so for every
@@ -1271,7 +1270,7 @@ theorem gaussLawOp_laplacianFactoredKernel_eq {d m r nR nS : ℕ}
     (fun p _ ↦ contDiff_iteratedPartial (r := 2 * m) p.2 (hE p.1)) x,
     ← Fintype.sum_prod_type']
 
-/-- **Classification Corollary of Proposition 2 (`eq. (18)`)**: in spatial dimension $d \ge 2$,
+/-- **Classification Corollary of Proposition 2 (`eq. (20)`)**: in spatial dimension $d \ge 2$,
 every Laplacian-factored Gauss law kernel `laplacianFactoredKernel m Ytilde` with $m \ge 1$,
 $n_S \ge 1$, and totally traceless symmetric $\tilde Y(\cdot, a, A) \in \square^{\vee r}$ is
 **hyper-fractonic** (`IsHyperFractonic`). -/

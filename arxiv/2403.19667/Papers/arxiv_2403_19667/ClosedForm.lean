@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michiel de Bondt, "The Camel-Banana
-   Problem", arXiv:2403.19667 (v1), https://arxiv.org/abs/2403.19667v1. Original paper copyright
+   Problem", arXiv:2403.19667 (v2), https://arxiv.org/abs/2403.19667v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 Formalizes Theorem I, monotonicity of `uwcDist`, the closed-form formula `(2)` for `F(n, m)`,
 functional identities `(3)`–`(5)`, Theorem II (`c(n) = F(n, h(n))`), and the explicit evaluation
 `c(73083734) = 14 + 1003590240076691 / 1125899906842624` from Michiel de Bondt's
-*The Camel-Banana Problem* (`arXiv:2403.19667v1`, compiled source `cbt.tex` lines 34–35 and
+*The Camel-Banana Problem* (`arXiv:2403.19667v2`, compiled source `cbt.tex` lines 34–35 and
 180–324).
 
 ## Main declarations

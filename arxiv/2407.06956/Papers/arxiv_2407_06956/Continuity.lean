@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, Martín Hötzel Escardó,
-   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956,
+   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956v5,
    https://arxiv.org/abs/2407.06956, DOI: https://doi.org/10.1016/j.jpaa.2025.108072. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,88 +21,89 @@ Formalization of approximating families and their coincidence with left adjoints
 (Section 5, lines 2092–2163), continuous dcpos and interpolation (Section 6.1, lines 2176–2464),
 and algebraic dcpos (Section 6.3, lines 2671–2702) from Tom de Jong and Martín Hötzel Escardó,
 *Continuous and algebraic domains in univalent foundations*
-(`submission.tex`, `arXiv:2407.06956`).
+(`submission.tex`, `arXiv:2407.06956v5`).
 
 Pseudocontinuity and the poset reflection of the ind-completion (Section 6.2, lines 2465–2668)
-appear in `Papers.«arxiv-2407.06956».Pseudocontinuity`.
+appear in `Papers.arxiv_2407_06956.Pseudocontinuity`.
 
 ## Main declarations
 
 - **Approximating families and left-adjoint coincidence** (Sec. 5, ll. 2092–2163):
   `Approximates`, `approximates_iff`, `approximates_isProp`, `approximates_mutually_exceeds`,
-  `approximates_iff_isLeftAdjunct` (`\label{approximate-adjunct-coincidence}`),
-  `isLeftAdjointToSup_iff_approximates` (`\label{left-adjoint-characterisation}`),
+  `approximates_iff_isLeftAdjunct` (Lemma 5.7),
+  `isLeftAdjointToSup_iff_approximates` (Proposition 5.8),
   `leftAdjoint_unique_up_to_exceeds`.
 - **Continuous dcpos and continuity data** (Sec. 6.1, ll. 2176–2282): `ContinuityData`,
-  `continuityData_equiv_leftAdjoint` (`\label{structural-continuity-in-terms-of-ladj}`),
+  `continuityDataEquivLeftAdjoint` (Proposition 6.2),
   `IndFam.sumSelf`, `Approximates.sumSelf`, `IsContinuous`, `IsContinuousTrunc`,
   `isContinuousTrunc_isProp`, `isContinuous_iff_trunc`, `isContinuous_iff_nonempty`,
   `isContinuous_isProp`, `isContinuous_iff_trunc_leftAdjoint`,
-  `isContinuous_iff_exists_leftAdjoint` (Prop. l. 2274), `OrderEquiv`, `dcpoIso_equiv_orderEquiv`,
-  `ContinuousDCPO`, `continuousDCPO_eq_iff`, `dcpo_eq_iff_toPoset_eq`
-  (`\label{equality-of-continuous-dcpos}`).
+  `isContinuous_iff_exists_leftAdjoint` (Prop. l. 2274), `OrderEquiv`, `dcpoIsoEquivOrderEquiv`,
+  `continuousDCPO_eq_iff`, `dcpo_eq_iff_toPoset_eq`
+  (Proposition 6.5).
 - **Way-below characterizations and interpolation** (Sec. 6.1, ll. 2283–2393):
-  `continuityData_below_iff` (`\label{structurally-continuous-below-characterisation}`),
-  `continuityData_wayBelow_iff` (`\label{structurally-continuous-way-below-characterisation}`),
-  `nullary_interpolation` (`\label{nullary-interpolation}`), `unary_interpolation`
-  (`\label{unary-interpolation}`), `binary_interpolation` (`\label{binary-interpolation}`).
-- **Retracts and local smallness** (Sec. 6.1, ll. 2395–2464): `continuityData_of_retract`,
-  `continuous_closed_under_retract` (`\label{continuity-closed-under-continuous-retracts}`),
+  `continuityData_below_iff` (Lemma 6.7),
+  `continuityData_wayBelow_iff` (Lemma 6.8),
+  `nullary_interpolation` (Lemma 6.9), `unary_interpolation`
+  (Lemma 6.10), `binary_interpolation` (Lemma 6.11).
+- **Retracts and local smallness** (Sec. 6.1, ll. 2395–2464): `continuityDataOfRetract`,
+  `continuous_closed_under_retract` (Theorem 6.12),
   `WayBelowSmall`, `WayBelowTruncSmall`, `continuous_localSmall_iff_wayBelowSmall`,
-  `continuous_localSmall_iff_wayBelowTruncSmall` (`\label{cont-loc-small-iff-way-below-small}`).
+  `continuous_localSmall_iff_wayBelowTruncSmall` (Proposition 6.13).
 - **Algebraic dcpos** (Sec. 6.3, ll. 2671–2702): `AlgebraicityData`, `IsAlgebraic`,
   `IsAlgebraicTrunc`, `isAlgebraic_iff_nonempty`, `isAlgebraic_isProp`,
-  `algebraicData_to_continuityData`, `IsAlgebraic.isContinuous`.
-- **Concrete domain benchmarks**: `omegaDCPO_algebraicityData`, `omegaDCPO_isAlgebraic`,
-  `omegaDCPO_continuityData`, `omegaDCPO_isContinuous`, `liftingDCPO_algebraicityData`,
-  `liftingDCPO_isAlgebraic`, `discreteDCPO_algebraicityData`, `discreteDCPO_isAlgebraic`,
-  `continuityData_not_isProp_example` (`\label{continuity-prop-vs-data}`),
-  `dcpoIso_not_isProp_continuous_example`.
+  `algebraicDataToContinuityData`, `IsAlgebraic.isContinuous`.
+- **Concrete domain benchmarks**: `omegaDCPOAlgebraicityData`, `omegaDCPO_isAlgebraic`,
+  `omegaDCPOContinuityData`, `omegaDCPO_isContinuous`, `liftingDCPOAlgebraicityData`,
+  `liftingDCPO_isAlgebraic`, `discreteDCPOAlgebraicityData`, `discreteDCPO_isAlgebraic`,
+  `continuityData_not_isProp_example` (Remark 6.3),
+  `dcpoIso_not_isProp_continuous_example`, `not_continuousDCPO_eq_equiv_dcpoIso`.
 
 ## Source correspondence
 
 - Section 5 (ll. 2092–2163):
   - Approximation definition (i) (ll. 2096–2097) -> `Approximates`.
-  - `\label{approximate-adjunct-coincidence}` (ll. 2126–2152) ->
+  - Lemma 5.7 (ll. 2126–2152) ->
     `approximates_iff_isLeftAdjunct`.
-  - `\label{left-adjoint-characterisation}` (ll. 2154–2162) ->
+  - Proposition 5.8 (ll. 2154–2162) ->
     `isLeftAdjointToSup_iff_approximates`.
-- Section 6.1 (`\label{sec:continuous-dcpos}`, ll. 2176–2464):
+- Section 6.1 (ll. 2176–2464):
   - Continuity data (ll. 2183–2188) -> `ContinuityData`.
-  - `\label{structural-continuity-in-terms-of-ladj}` (ll. 2192–2209) ->
-    `continuityData_equiv_leftAdjoint`.
-  - `\label{continuity-prop-vs-data}` (ll. 2211–2247) -> `IndFam.sumSelf`,
+  - Proposition 6.2 (ll. 2192–2209) ->
+    `continuityDataEquivLeftAdjoint`.
+  - Remark 6.3 (ll. 2211–2247) -> `IndFam.sumSelf`,
     `Approximates.sumSelf`, `approximates_mutually_exceeds`, `continuityData_not_isProp_example`.
   - Continuity definition (ll. 2249–2254) -> `IsContinuous`, `IsContinuousTrunc`.
-  - `\label{equality-of-continuous-dcpos}` (ll. 2256–2266) -> `OrderEquiv`,
-    `dcpoIso_equiv_orderEquiv`, `continuousDCPO_eq_iff`, `dcpo_eq_iff_toPoset_eq`,
-    `dcpoIso_not_isProp_continuous_example` (noting Lean's `Prop`-valued `Eq` satisfies UIP, so
-    univalence on `Eq` is incompatible with nontrivial automorphisms; the order-equivalence and
-    continuity-erasure parts capture the constructive content).
+  - Proposition 6.5 (ll. 2256–2266) -> `OrderEquiv`,
+    `dcpoIsoEquivOrderEquiv`, `continuousDCPO_eq_iff`, `dcpo_eq_iff_toPoset_eq`,
+    `dcpoIso_not_isProp_continuous_example`, `not_continuousDCPO_eq_equiv_dcpoIso` (noting Lean's
+    `Prop`-valued `Eq` satisfies UIP, so univalence on `Eq` is incompatible with nontrivial
+    automorphisms; the order-equivalence and continuity-erasure parts capture the constructive
+    content).
   - Unspecified left adjoint prop. (ll. 2274–2281) -> `isContinuous_iff_trunc_leftAdjoint`,
     `isContinuous_iff_exists_leftAdjoint`.
-  - `\label{structurally-continuous-below-characterisation}` (ll. 2283–2300) ->
+  - Lemma 6.7 (ll. 2283–2300) ->
     `continuityData_below_iff`.
-  - `\label{structurally-continuous-way-below-characterisation}` (ll. 2302–2311) ->
+  - Lemma 6.8 (ll. 2302–2311) ->
     `continuityData_wayBelow_iff`.
-  - `\label{nullary-interpolation}` (ll. 2317–2327) -> `nullary_interpolation`.
-  - `\label{unary-interpolation}` (ll. 2333–2383) -> `unary_interpolation`.
-  - `\label{binary-interpolation}` (ll. 2387–2392) -> `binary_interpolation`.
-  - `\label{continuity-closed-under-continuous-retracts}` (ll. 2400–2434) ->
-    `continuityData_of_retract`, `continuous_closed_under_retract`.
-  - `\label{cont-loc-small-iff-way-below-small}` (ll. 2441–2459) -> `WayBelowSmall`,
+  - Lemma 6.9 (ll. 2317–2327) -> `nullary_interpolation`.
+  - Lemma 6.10 (ll. 2333–2383) -> `unary_interpolation`.
+  - Lemma 6.11 (ll. 2387–2392) -> `binary_interpolation`.
+  - Theorem 6.12 (ll. 2400–2434) ->
+    `continuityDataOfRetract`, `continuous_closed_under_retract`.
+  - Proposition 6.13 (ll. 2441–2459) -> `WayBelowSmall`,
     `WayBelowTruncSmall`, `continuous_localSmall_iff_wayBelowSmall`,
     `continuous_localSmall_iff_wayBelowTruncSmall`.
-- Section 6.3 (`\label{sec:algebraic-dcpos}`, ll. 2671–2702):
+- Section 6.3 (ll. 2671–2702):
   - Algebraicity data (ll. 2677–2682) -> `AlgebraicityData`.
   - Algebraicity (ll. 2684–2687) -> `IsAlgebraic`, `IsAlgebraicTrunc`.
-  - Algebraic implies continuous lemma (ll. 2689–2701) -> `algebraicData_to_continuityData`,
+  - Algebraic implies continuous lemma (ll. 2689–2701) -> `algebraicDataToContinuityData`,
     `IsAlgebraic.isContinuous`.
 -/
 
 namespace Papers.arxiv_2407_06956
 
-@[expose] public section
+public section
 
 universe v u t u' t'
 
@@ -116,6 +117,7 @@ theorem indSupMap_eq_sup (D : DCPO.{v, u, t}) (α : IndFam.{v} D.toPoset.toPreor
 /-- Definition (Sec. 5, ll. 2096–2097): a `Type v`-indexed directed family `α` in a `v`-dcpo
 `D` *approximates* `x : D.carrier` if `indSupMap D α = x` and `WayBelow D (α.family i) x` for
 every index `i : α.idx`. -/
+@[expose]
 def Approximates (D : DCPO.{v, u, t}) (x : D.carrier)
     (α : IndFam.{v} D.toPoset.toPreorder) : Prop :=
   indSupMap D α = x ∧ ∀ i : α.idx, WayBelow D (α.family i) x
@@ -123,12 +125,12 @@ def Approximates (D : DCPO.{v, u, t}) (x : D.carrier)
 theorem approximates_iff (D : DCPO.{v, u, t}) (x : D.carrier)
     (α : IndFam.{v} D.toPoset.toPreorder) :
     Approximates D x α ↔ indSupMap D α = x ∧ ∀ i : α.idx, WayBelow D (α.family i) x :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
 theorem approximates_isProp (D : DCPO.{v, u, t}) (x : D.carrier)
     (α : IndFam.{v} D.toPoset.toPreorder) :
     IsProp (Approximates D x α) :=
-  isProp_of_prop _
+  isProp_of_prop (Approximates D x α)
 
 theorem Approximates.sup_eq {D : DCPO.{v, u, t}} {x : D.carrier}
     {α : IndFam.{v} D.toPoset.toPreorder} (h : Approximates D x α) :
@@ -154,7 +156,7 @@ theorem approximates_mutually_exceeds {D : DCPO.{v, u, t}} {x : D.carrier}
     exact (WayBelow.elim (hγ.wayBelow i) δ.family δ.isDirected hle)
   exact ⟨one_dir hα hβ, one_dir hβ hα⟩
 
-/-- Lemma `\label{approximate-adjunct-coincidence}` (Sec. 5, ll. 2126–2152):
+/-- Lemma 5.7 (Sec. 5, ll. 2126–2152):
 a directed family `α` approximates `x` iff it is left adjunct to `x`. -/
 theorem approximates_iff_isLeftAdjunct (D : DCPO.{v, u, t}) (x : D.carrier)
     (α : IndFam.{v} D.toPoset.toPreorder) :
@@ -178,7 +180,7 @@ theorem approximates_iff_isLeftAdjunct (D : DCPO.{v, u, t}) (x : D.carrier)
     rw [hsup] at hle
     exact (exceeds_iff.mp ((hadj βInd).mpr hle)) i
 
-/-- Proposition `\label{left-adjoint-characterisation}` (Sec. 5, ll. 2154–2162):
+/-- Proposition 5.8 (Sec. 5, ll. 2154–2162):
 a map `L : D.carrier → IndFam.{v} D.toPoset.toPreorder` is a left adjoint to `indSupMap D`
 iff `L x` approximates `x` for every `x : D.carrier`. -/
 theorem isLeftAdjointToSup_iff_approximates (D : DCPO.{v, u, t})
@@ -201,10 +203,12 @@ theorem leftAdjoint_unique_up_to_exceeds {D : DCPO.{v, u, t}}
 
 /-- Definition (Sec. 6.1, ll. 2183–2188): *continuity data* for a `v`-dcpo `D` assigns to each
 `x : D.carrier` a `Type v`-indexed directed family approximating `x`. -/
+@[expose]
 def ContinuityData (D : DCPO.{v, u, t}) : Type (max (v + 1) u) :=
   (x : D.carrier) → Σ α : IndFam.{v} D.toPoset.toPreorder, PLift (Approximates D x α)
 
 /-- Extract the approximating directed family at `x` from `C : ContinuityData D`. -/
+@[expose]
 def ContinuityData.approxFam {D : DCPO.{v, u, t}} (C : ContinuityData D) (x : D.carrier) :
     IndFam.{v} D.toPoset.toPreorder :=
   (C x).1
@@ -222,10 +226,11 @@ theorem ContinuityData.wayBelow {D : DCPO.{v, u, t}} (C : ContinuityData D) (x :
     (i : (C.approxFam x).idx) : WayBelow D ((C.approxFam x).family i) x :=
   (C.approximates x).wayBelow i
 
-/-- Proposition `\label{structural-continuity-in-terms-of-ladj}` (Sec. 6.1, ll. 2192–2209):
+/-- Proposition 6.2 (Sec. 6.1, ll. 2192–2209):
 the type of continuity data for `D` is equivalent to the type of left adjoints to
 `indSupMap D`. -/
-def continuityData_equiv_leftAdjoint (D : DCPO.{v, u, t}) :
+@[expose]
+def continuityDataEquivLeftAdjoint (D : DCPO.{v, u, t}) :
     ContinuityData D ≃
       Σ L : D.carrier → IndFam.{v} D.toPoset.toPreorder, PLift (IsLeftAdjointToSup D L) where
   toFun C :=
@@ -238,17 +243,18 @@ def continuityData_equiv_leftAdjoint (D : DCPO.{v, u, t}) :
 
 @[simp] theorem continuityData_equiv_leftAdjoint_apply (D : DCPO.{v, u, t})
     (C : ContinuityData D) :
-    (continuityData_equiv_leftAdjoint D C).1 = fun x ↦ C.approxFam x :=
+    (continuityDataEquivLeftAdjoint D C).1 = fun x ↦ C.approxFam x :=
   rfl
 
 @[simp] theorem continuityData_equiv_leftAdjoint_symm_apply (D : DCPO.{v, u, t})
     (p : Σ L : D.carrier → IndFam.{v} D.toPoset.toPreorder, PLift (IsLeftAdjointToSup D L))
     (x : D.carrier) :
-    ((continuityData_equiv_leftAdjoint D).symm p).approxFam x = p.1 x :=
+    ((continuityDataEquivLeftAdjoint D).symm p).approxFam x = p.1 x :=
   rfl
 
-/-- Duplicate an `IndFam` on `α.idx ⊕ α.idx` via `[α, α]` (Remark `\label{continuity-prop-vs-data}`,
+/-- Duplicate an `IndFam` on `α.idx ⊕ α.idx` via `[α, α]` (Remark 6.3,
 ll. 2215–2216). -/
+@[expose]
 def IndFam.sumSelf {X : Preorder.{u, t}} (α : IndFam.{v, u, t} X) : IndFam.{v, u, t} X where
   idx := α.idx ⊕ α.idx
   family := Sum.elim α.family α.family
@@ -285,27 +291,29 @@ theorem Approximates.sumSelf {D : DCPO.{v, u, t}} {x : D.carrier}
   · rcases s with i | i <;> exact h.wayBelow i
 
 /-- Truncated `Type`-valued continuity witness `‖ContinuityData D‖`. -/
+@[expose]
 def IsContinuousTrunc (D : DCPO.{v, u, t}) : Type (max (v + 1) u) :=
   PropTrunc (ContinuityData D)
 
 theorem isContinuousTrunc_isProp (D : DCPO.{v, u, t}) : IsProp (IsContinuousTrunc D) :=
-  PropTrunc.isProp _
+  PropTrunc.isProp (ContinuityData D)
 
 /-- Definition (Sec. 6.1, ll. 2249–2254): a `v`-dcpo `D` is *continuous* if it admits
 unspecified continuity data (`Nonempty (PropTrunc (ContinuityData D))`). -/
+@[expose]
 def IsContinuous (D : DCPO.{v, u, t}) : Prop :=
   Nonempty (IsContinuousTrunc D)
 
 theorem isContinuous_iff_trunc (D : DCPO.{v, u, t}) :
     IsContinuous D ↔ Nonempty (IsContinuousTrunc D) :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
 theorem isContinuous_iff_nonempty (D : DCPO.{v, u, t}) :
     IsContinuous D ↔ Nonempty (ContinuityData D) :=
-  propTrunc_iff_nonempty
+  propTrunc_iff_nonempty (X := ContinuityData D)
 
 theorem isContinuous_isProp (D : DCPO.{v, u, t}) : IsProp (IsContinuous D) :=
-  isProp_of_prop _
+  isProp_of_prop (IsContinuous D)
 
 theorem ContinuityData.isContinuous {D : DCPO.{v, u, t}} (C : ContinuityData D) :
     IsContinuous D :=
@@ -318,8 +326,8 @@ theorem isContinuous_iff_trunc_leftAdjoint (D : DCPO.{v, u, t}) :
       Nonempty (PropTrunc
         (Σ L : D.carrier → IndFam.{v} D.toPoset.toPreorder, PLift (IsLeftAdjointToSup D L))) := by
   rw [isContinuous_iff_nonempty, propTrunc_iff_nonempty]
-  exact ⟨fun ⟨C⟩ ↦ ⟨continuityData_equiv_leftAdjoint D C⟩,
-    fun ⟨p⟩ ↦ ⟨(continuityData_equiv_leftAdjoint D).symm p⟩⟩
+  exact ⟨fun ⟨C⟩ ↦ ⟨continuityDataEquivLeftAdjoint D C⟩,
+    fun ⟨p⟩ ↦ ⟨(continuityDataEquivLeftAdjoint D).symm p⟩⟩
 
 /-- Existential formulation of Prop. l. 2274: `D` is continuous iff `indSupMap D` has a left
 adjoint. -/
@@ -329,14 +337,14 @@ theorem isContinuous_iff_exists_leftAdjoint (D : DCPO.{v, u, t}) :
   rw [isContinuous_iff_trunc_leftAdjoint, propTrunc_iff_nonempty]
   exact ⟨fun ⟨L, h⟩ ↦ ⟨L, h.down⟩, fun ⟨L, h⟩ ↦ ⟨L, PLift.up h⟩⟩
 
-/-! ### Isomorphisms, order-equivalences, and SIP note (`\label{equality-of-continuous-dcpos}`) -/
+/-! ### Isomorphisms, order-equivalences, and SIP note (Proposition 6.5) -/
 
 /-- Order-preserving and order-reflecting equivalence between two posets. -/
 structure OrderEquiv (P : Poset.{u, t}) (Q : Poset.{u', t'}) : Type (max 1 u u') where
   /-- Underlying equivalence of carrier types. -/
   toEquiv : P.carrier ≃ Q.carrier
   /-- Proof that `toEquiv` preserves and reflects the partial order. -/
-  map_le_iff' : PLift (∀ x y : P.carrier, P.Le x y ↔ Q.Le (toEquiv x) (toEquiv y))
+  mapLeIff : PLift (∀ x y : P.carrier, P.Le x y ↔ Q.Le (toEquiv x) (toEquiv y))
 
 @[ext]
 theorem OrderEquiv.ext {P : Poset.{u, t}} {Q : Poset.{u', t'}} {e₁ e₂ : OrderEquiv P Q}
@@ -351,7 +359,7 @@ theorem OrderEquiv.ext {P : Poset.{u, t}} {Q : Poset.{u', t'}} {e₁ e₂ : Orde
 
 theorem OrderEquiv.map_le_iff {P : Poset.{u, t}} {Q : Poset.{u', t'}} (e : OrderEquiv P Q)
     (x y : P.carrier) : P.Le x y ↔ Q.Le (e.toEquiv x) (e.toEquiv y) :=
-  e.map_le_iff'.down x y
+  e.mapLeIff.down x y
 
 theorem OrderEquiv.monotone {P : Poset.{u, t}} {Q : Poset.{u', t'}} (e : OrderEquiv P Q)
     {x y : P.carrier} (h : P.Le x y) : Q.Le (e.toEquiv x) (e.toEquiv y) :=
@@ -362,6 +370,7 @@ theorem OrderEquiv.orderReflecting {P : Poset.{u, t}} {Q : Poset.{u', t'}} (e : 
   (e.map_le_iff x y).mpr h
 
 /-- Identity `DCPOIso`. -/
+@[expose]
 def DCPOIso.refl (D : DCPO.{v, u, t}) : DCPOIso D D where
   toHom := ScottContinuousHom.id D
   invHom := ScottContinuousHom.id D
@@ -386,10 +395,11 @@ theorem dcpoIso_ext {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}} {φ ψ : DCPOIso
   subst hl_eq hr_eq
   rfl
 
-/-- Constructive core of Proposition `\label{equality-of-continuous-dcpos}` (Sec. 6.1,
+/-- Constructive core of Proposition 6.5 (Sec. 6.1,
 ll. 2256–2266): dcpo isomorphisms between `D` and `E` are equivalent to order-preserving and
 order-reflecting equivalences between their underlying posets. -/
-def dcpoIso_equiv_orderEquiv (D : DCPO.{v, u, t}) (E : DCPO.{v, u', t'}) :
+@[expose]
+def dcpoIsoEquivOrderEquiv (D : DCPO.{v, u, t}) (E : DCPO.{v, u', t'}) :
     DCPOIso D E ≃ OrderEquiv D.toPoset E.toPoset where
   toFun φ :=
     { toEquiv :=
@@ -397,7 +407,7 @@ def dcpoIso_equiv_orderEquiv (D : DCPO.{v, u, t}) (E : DCPO.{v, u', t'}) :
           invFun := φ.invHom.toFun
           left_inv := fun x ↦ (φ.leftInv x).down
           right_inv := fun y ↦ (φ.rightInv y).down }
-      map_le_iff' := PLift.up fun x y ↦
+      mapLeIff := PLift.up fun x y ↦
         ⟨fun h ↦ φ.toHom.monotone h, fun h ↦ by
           have hinv := φ.invHom.monotone h
           change D.Le (φ.invHom.toFun (φ.toHom.toFun x))
@@ -407,17 +417,17 @@ def dcpoIso_equiv_orderEquiv (D : DCPO.{v, u, t}) (E : DCPO.{v, u', t'}) :
   invFun e :=
     { toHom :=
         { toFun := e.toEquiv
-          continuous' := PLift.up fun α hdir ↦ by
+          continuous' := ULift.up (PLift.up fun α hdir ↦ by
             refine ⟨fun i ↦ e.monotone (D.le_sup α hdir i), fun y hy ↦ ?_⟩
             have hy' : IsUpperBound D.toPoset α (e.toEquiv.symm y) := fun i ↦ by
               refine e.orderReflecting ?_
               rw [Equiv.apply_symm_apply]
               exact hy i
             have hle := e.monotone (D.sup_le hdir hy')
-            rwa [Equiv.apply_symm_apply] at hle }
+            rwa [Equiv.apply_symm_apply] at hle) }
       invHom :=
         { toFun := e.toEquiv.symm
-          continuous' := PLift.up fun β hdir ↦ by
+          continuous' := ULift.up (PLift.up fun β hdir ↦ by
             refine ⟨fun i ↦ e.orderReflecting ?_, fun x hx ↦ ?_⟩
             · simp only [Function.comp_apply, Equiv.apply_symm_apply]
               exact E.le_sup β hdir i
@@ -427,7 +437,7 @@ def dcpoIso_equiv_orderEquiv (D : DCPO.{v, u, t}) (E : DCPO.{v, u', t'}) :
                 exact hi
               refine e.orderReflecting ?_
               rw [Equiv.apply_symm_apply]
-              exact E.sup_le hdir hx' }
+              exact E.sup_le hdir hx') }
       leftInv := fun x ↦ PLift.up (e.toEquiv.symm_apply_apply x)
       rightInv := fun y ↦ PLift.up (e.toEquiv.apply_symm_apply y) }
   left_inv _ := dcpoIso_ext fun _ ↦ rfl
@@ -501,7 +511,7 @@ theorem continuityData_le_iff_approx_wayBelow {D : DCPO.{v, u, t}} (C : Continui
     D.Le x y ↔ ∀ i : (C.approxFam x).idx, WayBelow D ((C.approxFam x).family i) y :=
   (continuityData_le_iff_approx_le C x y).trans (continuityData_approx_le_iff_wayBelow C x y)
 
-/-- Lemma `\label{structurally-continuous-below-characterisation}` (Sec. 6.1, ll. 2283–2300):
+/-- Lemma 6.7 (Sec. 6.1, ll. 2283–2300):
 three-way equivalence between `x ≤ y`, `∀ i, α_x(i) ≤ y`, and `∀ i, α_x(i) ≪ y`. -/
 theorem continuityData_below_iff {D : DCPO.{v, u, t}} (C : ContinuityData D)
     (x y : D.carrier) :
@@ -513,7 +523,7 @@ theorem continuityData_below_iff {D : DCPO.{v, u, t}} (C : ContinuityData D)
    continuityData_approx_le_iff_wayBelow C x y,
    continuityData_le_iff_approx_wayBelow C x y⟩
 
-/-- Lemma `\label{structurally-continuous-way-below-characterisation}` (Sec. 6.1, ll. 2302–2311):
+/-- Lemma 6.8 (Sec. 6.1, ll. 2302–2311):
 in a dcpo with continuity data, `x ≪ y` iff `x ≤ α_y(i)` for some `i`. -/
 theorem continuityData_wayBelow_iff {D : DCPO.{v, u, t}} (C : ContinuityData D)
     (x y : D.carrier) :
@@ -533,7 +543,7 @@ theorem ContinuityData.nullary_interpolation {D : DCPO.{v, u, t}} (C : Continuit
   rcases (isDirected_iff D.toPoset).mp (C.approxFam x).isDirected with ⟨⟨i⟩, _⟩
   exact ⟨(C.approxFam x).family i, C.wayBelow x i⟩
 
-/-- Lemma `\label{nullary-interpolation}` (Sec. 6.1, ll. 2317–2327):
+/-- Lemma 6.9 (Sec. 6.1, ll. 2317–2327):
 for every element `x` of a continuous dcpo, there exists `y` with `y ≪ x`. -/
 theorem nullary_interpolation {D : DCPO.{v, u, t}} (hD : IsContinuous D) (x : D.carrier) :
     ∃ y : D.carrier, WayBelow D y x := by
@@ -578,7 +588,7 @@ theorem ContinuityData.unary_interpolation {D : DCPO.{v, u, t}} (C : ContinuityD
   exact @le_wayBelow_le D x ((βhat i).family j) (αy.family i) (αy.family i)
     hle hwb_ij (D.le_refl _)
 
-/-- Lemma `\label{unary-interpolation}` (Sec. 6.1, ll. 2333–2383):
+/-- Lemma 6.10 (Sec. 6.1, ll. 2333–2383):
 if `x ≪ y` in a continuous dcpo `D`, there exists `d` with `x ≪ d` and `d ≪ y`. -/
 theorem unary_interpolation {D : DCPO.{v, u, t}} (hD : IsContinuous D)
     {x y : D.carrier} (hxy : WayBelow D x y) :
@@ -600,7 +610,7 @@ theorem ContinuityData.binary_interpolation {D : DCPO.{v, u, t}} (C : Continuity
     le_wayBelow_le (D.le_trans hi₂ hk₂) hkd (D.le_refl d),
     hdz⟩
 
-/-- Lemma `\label{binary-interpolation}` (Sec. 6.1, ll. 2387–2392):
+/-- Lemma 6.11 (Sec. 6.1, ll. 2387–2392):
 if `x ≪ z` and `y ≪ z` in a continuous dcpo `D`, there exists `d` with `x ≪ d`, `y ≪ d`,
 and `d ≪ z`. -/
 theorem binary_interpolation {D : DCPO.{v, u, t}} (hD : IsContinuous D)
@@ -612,8 +622,9 @@ theorem binary_interpolation {D : DCPO.{v, u, t}} (hD : IsContinuous D)
 /-! ### Continuous retracts and local smallness (Sec. 6.1, ll. 2395–2464) -/
 
 /-- Continuity data transfers along a continuous retract
-(`\label{continuity-closed-under-continuous-retracts}`, ll. 2404–2434). -/
-def continuityData_of_retract {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
+(Theorem 6.12, ll. 2404–2434). -/
+@[expose]
+def continuityDataOfRetract {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     (R : ContinuousRetract D E) (CE : ContinuityData E) : ContinuityData D := by
   intro x
   let α := CE.approxFam (R.sectionHom.toFun x)
@@ -629,24 +640,27 @@ def continuityData_of_retract {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
   · intro i
     exact continuousRetract_wayBelow_criterion R (CE.wayBelow (R.sectionHom.toFun x) i)
 
-/-- Theorem `\label{continuity-closed-under-continuous-retracts}` (Sec. 6.1, ll. 2400–2434):
+/-- Theorem 6.12 (Sec. 6.1, ll. 2400–2434):
 if `D` is a continuous retract of a continuous `v`-dcpo `E`, then `D` is continuous. -/
 theorem continuous_closed_under_retract {D : DCPO.{v, u, t}} {E : DCPO.{v, u', t'}}
     (R : ContinuousRetract D E) (hE : IsContinuous E) : IsContinuous D := by
   rcases (isContinuous_iff_trunc E).mp hE with ⟨t⟩
-  exact (isContinuous_iff_trunc D).mpr ⟨PropTrunc.map (continuityData_of_retract R) t⟩
+  exact (isContinuous_iff_trunc D).mpr ⟨PropTrunc.map (continuityDataOfRetract R) t⟩
 
 /-- `v`-smallness of the `WayBelow` relation on a `v`-dcpo `D`. -/
+@[expose]
 def WayBelowSmall (D : DCPO.{v, u, t}) : Type (max (v + 1) u) :=
   (x y : D.carrier) → IsSmall.{0, v} (PLift (WayBelow D x y))
 
 /-- `v`-smallness of the `Type`-valued truncated way-below relation `WayBelowTrunc D`. -/
+@[expose]
 def WayBelowTruncSmall (D : DCPO.{v, u, t}) : Type (max (v + 1) u t) :=
   (x y : D.carrier) → IsSmall.{max (v + 1) u t, v} (WayBelowTrunc D x y)
 
 /-- From `ContinuityData D` and `LocalSmall D`, construct `WayBelowSmall D` predicatively via
-`∃ i : I_y, x ≤ α_y(i)` (`\label{cont-loc-small-iff-way-below-small}`, ll. 2441–2459). -/
-noncomputable def localSmall_to_wayBelowSmall_of_continuityData {D : DCPO.{v, u, t}}
+`∃ i : I_y, x ≤ α_y(i)` (Proposition 6.13, ll. 2441–2459). -/
+@[expose]
+noncomputable def localSmallToWayBelowSmallOfContinuityData {D : DCPO.{v, u, t}}
     (C : ContinuityData D) (hloc : LocalSmall D) : WayBelowSmall D := by
   intro x y
   let T : Type v := PropTrunc (Σ i : (C.approxFam y).idx, (hloc x ((C.approxFam y).family i)).1)
@@ -663,8 +677,9 @@ noncomputable def localSmall_to_wayBelowSmall_of_continuityData {D : DCPO.{v, u,
   exact ⟨T, ⟨hT_to, hT_from, fun _ ↦ PropTrunc.isProp _ _ _, fun ⟨_⟩ ↦ rfl⟩⟩
 
 /-- From `ContinuityData D` and `WayBelowSmall D`, construct `LocalSmall D` predicatively via
-`∀ i : I_x, α_x(i) ≪ y` (`\label{cont-loc-small-iff-way-below-small}`, ll. 2441–2459). -/
-def wayBelowSmall_to_localSmall_of_continuityData {D : DCPO.{v, u, t}}
+`∀ i : I_x, α_x(i) ≪ y` (Proposition 6.13, ll. 2441–2459). -/
+@[expose]
+def wayBelowSmallToLocalSmallOfContinuityData {D : DCPO.{v, u, t}}
     (C : ContinuityData D) (hwb : WayBelowSmall D) : LocalSmall D := by
   intro x y
   let T : Type v := (i : (C.approxFam x).idx) → (hwb ((C.approxFam x).family i) y).1
@@ -680,7 +695,8 @@ def wayBelowSmall_to_localSmall_of_continuityData {D : DCPO.{v, u, t}}
 
 /-- Constructive-except-`Classical.choice` extraction of `WayBelowTrunc D x y` from
 `WayBelow D x y`. -/
-noncomputable def wayBelowTrunc_of_wayBelow {D : DCPO.{v, u, t}} {x y : D.carrier}
+@[expose]
+noncomputable def wayBelowTruncOfWayBelow {D : DCPO.{v, u, t}} {x y : D.carrier}
     (h : WayBelow D x y) : WayBelowTrunc D x y :=
   fun α hdir hle ↦ by
     classical
@@ -688,13 +704,14 @@ noncomputable def wayBelowTrunc_of_wayBelow {D : DCPO.{v, u, t}} {x y : D.carrie
     exact Quot.mk _ ⟨Classical.choose hex, Omega.witnessOfHolds (Classical.choose_spec hex)⟩
 
 /-- From `ContinuityData D` and `LocalSmall D`, construct `WayBelowTruncSmall D`. -/
-noncomputable def localSmall_to_wayBelowTruncSmall_of_continuityData {D : DCPO.{v, u, t}}
+@[expose]
+noncomputable def localSmallToWayBelowTruncSmallOfContinuityData {D : DCPO.{v, u, t}}
     (C : ContinuityData D) (hloc : LocalSmall D) : WayBelowTruncSmall D := by
   intro x y
   let T : Type v := PropTrunc (Σ i : (C.approxFam y).idx, (hloc x ((C.approxFam y).family i)).1)
   have hT_to : T → WayBelowTrunc D x y :=
     PropTrunc.elim (P := WayBelowTrunc D x y) (wayBelowTrunc_isProp D x y) fun ⟨i, w⟩ ↦
-      wayBelowTrunc_of_wayBelow ((continuityData_wayBelow_iff C x y).mpr
+      wayBelowTruncOfWayBelow ((continuityData_wayBelow_iff C x y).mpr
         ⟨i, (D.toPoset.le_iff_witness).mpr ⟨(hloc x ((C.approxFam y).family i)).2 w⟩⟩)
   have hT_from : WayBelowTrunc D x y → T := fun wt ↦ by
     classical
@@ -707,7 +724,8 @@ noncomputable def localSmall_to_wayBelowTruncSmall_of_continuityData {D : DCPO.{
     fun _ ↦ wayBelowTrunc_isProp D x y _ _⟩⟩
 
 /-- From `ContinuityData D` and `WayBelowTruncSmall D`, construct `LocalSmall D`. -/
-noncomputable def wayBelowTruncSmall_to_localSmall_of_continuityData {D : DCPO.{v, u, t}}
+@[expose]
+noncomputable def wayBelowTruncSmallToLocalSmallOfContinuityData {D : DCPO.{v, u, t}}
     (C : ContinuityData D) (hwb : WayBelowTruncSmall D) : LocalSmall D := by
   intro x y
   let T : Type v := (i : (C.approxFam x).idx) → (hwb ((C.approxFam x).family i) y).1
@@ -720,34 +738,36 @@ noncomputable def wayBelowTruncSmall_to_localSmall_of_continuityData {D : DCPO.{
   have hT_from : D.LeWitness x y → T := fun w i ↦
     have hwb_i : WayBelow D ((C.approxFam x).family i) y :=
       (continuityData_le_iff_approx_wayBelow C x y).mp (Omega.holdsOfWitness w) i
-    (hwb ((C.approxFam x).family i) y).2.symm (wayBelowTrunc_of_wayBelow hwb_i)
+    (hwb ((C.approxFam x).family i) y).2.symm (wayBelowTruncOfWayBelow hwb_i)
   exact ⟨T, ⟨hT_to, hT_from, fun _ ↦ hT_prop _ _, fun _ ↦ D.toPoset.leWitness_isProp _ _ _ _⟩⟩
 
-/-- Proposition `\label{cont-loc-small-iff-way-below-small}` (Sec. 6.1, ll. 2441–2459):
+/-- Proposition 6.13 (Sec. 6.1, ll. 2441–2459):
 a continuous dcpo is locally small iff its way-below relation has small truth values. -/
 theorem continuous_localSmall_iff_wayBelowSmall {D : DCPO.{v, u, t}} (hD : IsContinuous D) :
     Nonempty (LocalSmall D) ↔ Nonempty (WayBelowSmall D) := by
   rcases (isContinuous_iff_nonempty D).mp hD with ⟨C⟩
-  exact ⟨fun ⟨hloc⟩ ↦ ⟨localSmall_to_wayBelowSmall_of_continuityData C hloc⟩,
-    fun ⟨hwb⟩ ↦ ⟨wayBelowSmall_to_localSmall_of_continuityData C hwb⟩⟩
+  exact ⟨fun ⟨hloc⟩ ↦ ⟨localSmallToWayBelowSmallOfContinuityData C hloc⟩,
+    fun ⟨hwb⟩ ↦ ⟨wayBelowSmallToLocalSmallOfContinuityData C hwb⟩⟩
 
-/-- Truncated variant of `\label{cont-loc-small-iff-way-below-small}` for `WayBelowTruncSmall`. -/
+/-- Truncated variant of Proposition 6.13 for `WayBelowTruncSmall`. -/
 theorem continuous_localSmall_iff_wayBelowTruncSmall {D : DCPO.{v, u, t}}
     (hD : IsContinuous D) :
     Nonempty (LocalSmall D) ↔ Nonempty (WayBelowTruncSmall D) := by
   rcases (isContinuous_iff_nonempty D).mp hD with ⟨C⟩
-  exact ⟨fun ⟨hloc⟩ ↦ ⟨localSmall_to_wayBelowTruncSmall_of_continuityData C hloc⟩,
-    fun ⟨hwb⟩ ↦ ⟨wayBelowTruncSmall_to_localSmall_of_continuityData C hwb⟩⟩
+  exact ⟨fun ⟨hloc⟩ ↦ ⟨localSmallToWayBelowTruncSmallOfContinuityData C hloc⟩,
+    fun ⟨hwb⟩ ↦ ⟨wayBelowTruncSmallToLocalSmallOfContinuityData C hwb⟩⟩
 
 /-! ### Algebraic dcpos (Sec. 6.3, ll. 2671–2702) -/
 
 /-- Definition (Sec. 6.3, ll. 2677–2682): *algebraicity data* for a `v`-dcpo `D` assigns to each
 `x : D.carrier` a `Type v`-indexed directed family of compact elements with supremum `x`. -/
+@[expose]
 def AlgebraicityData (D : DCPO.{v, u, t}) : Type (max (v + 1) u) :=
   (x : D.carrier) → Σ α : IndFam.{v} D.toPoset.toPreorder,
     PLift (indSupMap D α = x ∧ ∀ i : α.idx, IsCompact D (α.family i))
 
 /-- Extract the compact approximating directed family at `x` from `A : AlgebraicityData D`. -/
+@[expose]
 def AlgebraicityData.approxFam {D : DCPO.{v, u, t}} (A : AlgebraicityData D) (x : D.carrier) :
     IndFam.{v} D.toPoset.toPreorder :=
   (A x).1
@@ -763,34 +783,37 @@ theorem AlgebraicityData.isCompact {D : DCPO.{v, u, t}} (A : AlgebraicityData D)
   (A x).2.down.2 i
 
 /-- Truncated `Type`-valued algebraicity witness `‖AlgebraicityData D‖`. -/
+@[expose]
 def IsAlgebraicTrunc (D : DCPO.{v, u, t}) : Type (max (v + 1) u) :=
   PropTrunc (AlgebraicityData D)
 
 theorem isAlgebraicTrunc_isProp (D : DCPO.{v, u, t}) : IsProp (IsAlgebraicTrunc D) :=
-  PropTrunc.isProp _
+  PropTrunc.isProp (AlgebraicityData D)
 
 /-- Definition (Sec. 6.3, ll. 2684–2687): a `v`-dcpo `D` is *algebraic* if it admits unspecified
 algebraicity data (`Nonempty (PropTrunc (AlgebraicityData D))`). -/
+@[expose]
 def IsAlgebraic (D : DCPO.{v, u, t}) : Prop :=
   Nonempty (IsAlgebraicTrunc D)
 
 theorem isAlgebraic_iff_trunc (D : DCPO.{v, u, t}) :
     IsAlgebraic D ↔ Nonempty (IsAlgebraicTrunc D) :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
 theorem isAlgebraic_iff_nonempty (D : DCPO.{v, u, t}) :
     IsAlgebraic D ↔ Nonempty (AlgebraicityData D) :=
-  propTrunc_iff_nonempty
+  propTrunc_iff_nonempty (X := AlgebraicityData D)
 
 theorem isAlgebraic_isProp (D : DCPO.{v, u, t}) : IsProp (IsAlgebraic D) :=
-  isProp_of_prop _
+  isProp_of_prop (IsAlgebraic D)
 
 theorem AlgebraicityData.isAlgebraic {D : DCPO.{v, u, t}} (A : AlgebraicityData D) :
     IsAlgebraic D :=
   (isAlgebraic_iff_nonempty D).mpr ⟨A⟩
 
 /-- Algebraicity data yields continuity data (Lemma, Sec. 6.3, ll. 2689–2701). -/
-def algebraicData_to_continuityData {D : DCPO.{v, u, t}} (A : AlgebraicityData D) :
+@[expose]
+def algebraicDataToContinuityData {D : DCPO.{v, u, t}} (A : AlgebraicityData D) :
     ContinuityData D := fun x ↦
   ⟨A.approxFam x, PLift.up ⟨A.sup_eq x, fun i ↦ by
     have hcomp : WayBelow D ((A.approxFam x).family i) ((A.approxFam x).family i) :=
@@ -805,13 +828,14 @@ def algebraicData_to_continuityData {D : DCPO.{v, u, t}} (A : AlgebraicityData D
 theorem IsAlgebraic.isContinuous {D : DCPO.{v, u, t}} (hD : IsAlgebraic D) :
     IsContinuous D := by
   rcases (isAlgebraic_iff_trunc D).mp hD with ⟨t⟩
-  exact (isContinuous_iff_trunc D).mpr ⟨PropTrunc.map algebraicData_to_continuityData t⟩
+  exact (isContinuous_iff_trunc D).mpr ⟨PropTrunc.map algebraicDataToContinuityData t⟩
 
 /-! ### Concrete non-vacuity and counterexample benchmarks -/
 
-/-- Explicit algebraicity data for `omegaDCPO.{v}` via `omegaDCPO_leftAdjoint`. -/
-noncomputable def omegaDCPO_algebraicityData : AlgebraicityData omegaDCPO.{v}.toDCPO := fun P ↦
-  ⟨omegaDCPO_leftAdjoint.{v} P, PLift.up
+/-- Explicit algebraicity data for `omegaDCPO.{v}` via `omegaDCPOLeftAdjoint`. -/
+@[expose]
+noncomputable def omegaDCPOAlgebraicityData : AlgebraicityData omegaDCPO.{v}.toDCPO := fun P ↦
+  ⟨omegaDCPOLeftAdjoint.{v} P, PLift.up
     ⟨omegaDCPO_leftAdjoint_isLeftAdjointToSup.sup_eq P, fun s ↦ by
       rcases s with _ | _
       · exact omega_one_isCompact
@@ -819,18 +843,20 @@ noncomputable def omegaDCPO_algebraicityData : AlgebraicityData omegaDCPO.{v}.to
 
 /-- `omegaDCPO.{v}` is algebraic. -/
 theorem omegaDCPO_isAlgebraic : IsAlgebraic omegaDCPO.{v}.toDCPO :=
-  omegaDCPO_algebraicityData.isAlgebraic
+  omegaDCPOAlgebraicityData.isAlgebraic
 
-/-- Explicit continuity data for `omegaDCPO.{v}`, induced by `omegaDCPO_algebraicityData`. -/
-noncomputable def omegaDCPO_continuityData : ContinuityData omegaDCPO.{v}.toDCPO :=
-  algebraicData_to_continuityData omegaDCPO_algebraicityData.{v}
+/-- Explicit continuity data for `omegaDCPO.{v}`, induced by `omegaDCPOAlgebraicityData`. -/
+@[expose]
+noncomputable def omegaDCPOContinuityData : ContinuityData omegaDCPO.{v}.toDCPO :=
+  algebraicDataToContinuityData omegaDCPOAlgebraicityData.{v}
 
 /-- `omegaDCPO.{v}` is continuous. -/
 theorem omegaDCPO_isContinuous : IsContinuous omegaDCPO.{v}.toDCPO :=
   omegaDCPO_isAlgebraic.isContinuous
 
 /-- Explicit algebraicity data for `liftingDCPO.{v, u} X`. -/
-noncomputable def liftingDCPO_algebraicityData (X : Type u) :
+@[expose]
+noncomputable def liftingDCPOAlgebraicityData (X : Type u) :
     AlgebraicityData (liftingDCPO.{v, u} X).toDCPO := fun (a : Lifting.{u, v} X) ↦
   let fam : a.dom.Witness ⊕ OneU.{v} → (liftingDCPO.{v, u} X).toDCPO.carrier := fun s ↦
     match s with
@@ -874,7 +900,7 @@ noncomputable def liftingDCPO_algebraicityData (X : Type u) :
 /-- `liftingDCPO.{v, u} X` is algebraic and hence continuous. -/
 theorem liftingDCPO_isAlgebraic (X : Type u) :
     IsAlgebraic (liftingDCPO.{v, u} X).toDCPO :=
-  (isAlgebraic_iff_nonempty _).mpr ⟨liftingDCPO_algebraicityData X⟩
+  (isAlgebraic_iff_nonempty _).mpr ⟨liftingDCPOAlgebraicityData X⟩
 
 /-- Every element of `discreteDCPO.{v} X` is compact. -/
 theorem discreteDCPO_isCompact (X : Type u) (x : X) :
@@ -892,7 +918,8 @@ theorem discreteDCPO_isCompact (X : Type u) (x : X) :
   exact ⟨i₀, h2⟩
 
 /-- Explicit algebraicity data for `discreteDCPO.{v} X`. -/
-noncomputable def discreteDCPO_algebraicityData (X : Type u) :
+@[expose]
+noncomputable def discreteDCPOAlgebraicityData (X : Type u) :
     AlgebraicityData (discreteDCPO.{v} X) := fun x ↦
   ⟨IndFam.singleton.{v} (discreteDCPO.{v} X).toPoset.toPreorder x,
    PLift.up ⟨indSupMap_singleton _ x, fun _ ↦ discreteDCPO_isCompact X x⟩⟩
@@ -900,14 +927,14 @@ noncomputable def discreteDCPO_algebraicityData (X : Type u) :
 /-- `discreteDCPO.{v} X` is algebraic and continuous. -/
 theorem discreteDCPO_isAlgebraic (X : Type u) :
     IsAlgebraic (discreteDCPO.{v} X) :=
-  (isAlgebraic_iff_nonempty _).mpr ⟨discreteDCPO_algebraicityData X⟩
+  (isAlgebraic_iff_nonempty _).mpr ⟨discreteDCPOAlgebraicityData X⟩
 
-/-- Remark `\label{continuity-prop-vs-data}` (Sec. 6.1, ll. 2211–2216):
+/-- Remark 6.3 (Sec. 6.1, ll. 2211–2216):
 having continuity data is not a proposition (`¬ IsProp (ContinuityData omegaDCPO.{v}.toDCPO)`). -/
 theorem continuityData_not_isProp_example :
     ¬ IsProp (ContinuityData omegaDCPO.{v}.toDCPO) := by
   intro hprop
-  let C₁ : ContinuityData omegaDCPO.{v}.toDCPO := omegaDCPO_continuityData.{v}
+  let C₁ : ContinuityData omegaDCPO.{v}.toDCPO := omegaDCPOContinuityData.{v}
   let C₂ : ContinuityData omegaDCPO.{v}.toDCPO := fun P ↦
     ⟨IndFam.sumSelf (C₁.approxFam P), PLift.up (C₁.approximates P).sumSelf⟩
   have heq : C₁ = C₂ := hprop C₁ C₂
@@ -940,16 +967,31 @@ theorem dcpoIso_not_isProp_continuous_example :
     rintro ⟨⟨⟩, ⟨⟩⟩ <;> rfl
   let e : OrderEquiv D.toPoset D.toPoset :=
     { toEquiv := ⟨swap, swap, hswap_inv, hswap_inv⟩
-      map_le_iff' := PLift.up fun a b ↦ by
+      mapLeIff := PLift.up fun a b ↦ by
         change (Omega.ofProp (a = b)).Holds ↔ (Omega.ofProp (swap a = swap b)).Holds
         rw [Omega.holds_ofProp, Omega.holds_ofProp]
         exact ⟨fun h ↦ congrArg swap h,
           fun h ↦ (hswap_inv a).symm.trans ((congrArg swap h).trans (hswap_inv b))⟩ }
-  let φ : DCPOIso D D := (dcpoIso_equiv_orderEquiv D D).symm e
+  let φ : DCPOIso D D := (dcpoIsoEquivOrderEquiv D D).symm e
   have heq : DCPOIso.refl D = φ := hprop (DCPOIso.refl D) φ
   have hzero : (DCPOIso.refl D).toHom.toFun TwoU.zero = φ.toHom.toFun TwoU.zero :=
     congrArg (fun ψ ↦ ψ.toHom.toFun TwoU.zero) heq
   exact TwoU.zero_ne_one hzero
+
+/-- Explicit refutation of the literal HoTT univalence equivalence `(D = E) ≃ DCPOIso D.1 E.1`
+from Proposition 6.5 (Sec. 6.1, ll. 2256–2266) in Lean 4's
+UIP type theory (`Eq` is `Prop`-valued). -/
+theorem not_continuousDCPO_eq_equiv_dcpoIso :
+    ¬ (∀ D E : Σ C : DCPO.{v, v, v}, PLift (IsContinuous C),
+      Nonempty ((D = E) ≃ DCPOIso D.1 E.1)) := by
+  intro h
+  rcases dcpoIso_not_isProp_continuous_example.{v} with ⟨D, hD, hnot⟩
+  rcases h ⟨D, PLift.up hD⟩ ⟨D, PLift.up hD⟩ with ⟨e⟩
+  refine hnot fun φ ψ ↦ ?_
+  have h1 : e (e.symm φ) = φ := e.apply_symm_apply φ
+  have h2 : e (e.symm ψ) = ψ := e.apply_symm_apply ψ
+  have heq : e.symm φ = e.symm ψ := rfl
+  rw [← h1, ← h2, heq]
 
 end
 end Papers.arxiv_2407_06956

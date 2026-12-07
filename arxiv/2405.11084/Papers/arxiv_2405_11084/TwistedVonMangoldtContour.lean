@@ -12,7 +12,6 @@ module
 
 public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaLogDeriv
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
-public import Papers.arxiv_2405_11084.DirichletCoeffs
 
 import PaperLib.NumberTheory.EulerProduct.MeisselMertens
 import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaBounds
@@ -20,6 +19,7 @@ import PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaExplicitFormula
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.NumberTheory.Chebyshev
 import Papers.arxiv_2405_11084.ConditionalZetaBounds
+import Papers.arxiv_2405_11084.DirichletCoeffs
 import TauCeti.Analysis.Contour.Curve.Rectangle
 import TauCeti.Analysis.Contour.Residue.Cycle
 import TauCeti.Analysis.Contour.Residue.LogDeriv
@@ -56,7 +56,7 @@ None.
 -/
 
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Finset MeasureTheory Metric
 open scoped Topology ArithmeticFunction

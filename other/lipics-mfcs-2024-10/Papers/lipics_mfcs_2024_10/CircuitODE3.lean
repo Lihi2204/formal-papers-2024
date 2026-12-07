@@ -1115,16 +1115,16 @@ theorem lengthODE3Fam_isFOUniform {p : ℕ} (G : LayeredCircuitFam p) (hG : G.Is
           refine ⟨hw, ?_, L, by omega, hueq⟩
           rw [hφout n ⟨w, hW.symm ▸ hw⟩, decide_eq_true_eq]; exact ho
 
-/-- **Proposition 17**: `FAC⁰` is closed under `ℓ-ODE₃`. -/
-theorem inFAC0_lengthODE3 {p : ℕ} {g : (Fin p → ℕ) → ℕ} (hg : InFAC0 g) :
-    InFAC0 (lengthODE3 g) := by
+/-- **Proposition 17** (`FO`-uniform): `InFOUniformFAC0` is closed under `ℓ-ODE₃`. -/
+theorem inFOUniformFAC0_lengthODE3 {p : ℕ} {g : (Fin p → ℕ) → ℕ} (hg : InFOUniformFAC0 g) :
+    InFOUniformFAC0 (lengthODE3 g) := by
   obtain ⟨G, hGAC, hGU, hGC⟩ := hg
   exact ⟨lengthODE3Fam G, lengthODE3Fam_isPureAC G hGAC,
     lengthODE3Fam_isFOUniform G hGU, lengthODE3Fam_computes G hGC⟩
 
-/-- **Proposition 21**: `FTC⁰` is closed under `ℓ-ODE₃`. -/
-theorem inFTC0_lengthODE3 {p : ℕ} {g : (Fin p → ℕ) → ℕ} (hg : InFTC0 g) :
-    InFTC0 (lengthODE3 g) := by
+/-- **Proposition 21** (`FO`-uniform): `InFOUniformFTC0` is closed under `ℓ-ODE₃`. -/
+theorem inFOUniformFTC0_lengthODE3 {p : ℕ} {g : (Fin p → ℕ) → ℕ} (hg : InFOUniformFTC0 g) :
+    InFOUniformFTC0 (lengthODE3 g) := by
   obtain ⟨G, hGU, hGC⟩ := hg
   exact ⟨lengthODE3Fam G, lengthODE3Fam_isFOUniform G hGU, lengthODE3Fam_computes G hGC⟩
 

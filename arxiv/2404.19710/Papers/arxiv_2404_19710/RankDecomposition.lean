@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kosio Beshkov, Gaute T. Einevoll, "A rank
    decomposition for the topological classification of neural representations", arXiv:2404.19710
-   (v1), https://arxiv.org/abs/2404.19710. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2404.19710. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ public import Mathlib.Topology.Order.Basic
 This module formalizes the mathematical framework of feedforward ReLU neural networks, their
 layerwise and global polytope decompositions, their piecewise-affine expansion formulas, their
 local rank and rank decompositions, and the discretized sphere benchmark function from Section 2.1
-and Section 4 of Beshkov and Einevoll (arXiv:2404.19710v1).
+and Section 4 of Beshkov and Einevoll (arXiv:2404.19710v3).
 
 Given an input space $\mathbb{R}^m$ containing a dataset or manifold $\mathcal{M} \subseteq
 \mathbb{R}^m$ and a multi-layer feedforward ReLU network

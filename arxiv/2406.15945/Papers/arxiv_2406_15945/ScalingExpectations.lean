@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yumeng Zhang, Xiaodan Shao, Hongyu Li,
    Bruno Clerckx, Rui Zhang, "Full-Space Wireless Sensing Enabled by Multi-Sector Intelligent
-   Surfaces", arXiv:2406.15945 (v1), https://arxiv.org/abs/2406.15945. Original paper copyright
+   Surfaces", arXiv:2406.15945 (v2), https://arxiv.org/abs/2406.15945. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2406_15945.ScalingExpectationsAndErrata
 # Far-Field Local Cosine Limit, Expectation Integrals, and Remark 4 Comparisons
 
 This module closes three analytical bridges from Sections III.B–III.C and Appendices A.4–A.5 of
-`arXiv:2406.15945v1`:
+`arXiv:2406.15945v2`:
 
 1. The exact centered local position vector $\mathbf{Q}_l^T(\mathbf{p}_{\mathrm{T}} -
    \mathbf{p}_{\mathrm{c}, l})$ and its genuine `Filter.Tendsto` far-field limit ($\rho \to \infty$)
@@ -71,7 +71,7 @@ This module closes three analytical bridges from Sections III.B–III.C and Appe
 
 ## Formalization Notes
 
-* In Section III.C Remark 4 (`\label{rem:CRB}`, arXiv:2406.15945v1, line 503), the third bullet
+* In Section III.C Remark 4 (`\label{rem:CRB}`, arXiv:2406.15945v2, line 503), the third bullet
   states that under the directive antenna pattern, $\mathbb{E}_\theta\{e(\theta)\}$ and
   $\mathbb{E}_\theta\{r^2(\theta)\}$ each increase with $L$ across $L = 2, 3, 4$ (rounded to
   $0.116 N^3$ for both $L = 3$ and $L = 4$ in Table I lines 479 and 486). While

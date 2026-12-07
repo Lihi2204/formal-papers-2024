@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,16 +28,17 @@ import Mathlib.Topology.Algebra.Monoid
 # Stability Conditions, Valid Lineups, and Spectral Polytope V-Representation
 
 Formalization of Sections 3.1–3.3 of Liebert–Castillo–Labbé–Maciazek–Schilling
-(`arXiv:2412.01805v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+(`arXiv:2412.01805v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Stability and valid lineups**: `SatisfiesStability` (`Eqs. \eqref{eq:stability1}`–
-   `\eqref{eq:stability3}`), `IsEnforcedBy`, `IsValidLineup`, poset monotonicity `respects_le`,
+1. **Stability and valid lineups**: `SatisfiesStability` (`w-spin-v5quantum.tex:362`,
+   Eqs. (26)–(28)), `IsEnforcedBy`, `IsValidLineup`, poset monotonicity `respects_le`,
    and the stability multiplicity theorem
    `IsValidLineup.unpairedCount_eq_and_spinMultiplicity_eq_one` proving `m_i = 1` for every entry
    of a valid length-`r` lineup under stability.
-2. **Vertex representation `spectralPolytopeVRep`**: `lineupVertex` (`Eq. \eqref{eq:vertex}`),
-   antitonicity for nonnegative antitone weights, `generatingVertices`, and the permutohedral
-   convex hull `spectralPolytopeVRep` (`Eq. \eqref{eq:Sigma-vrep}`).
+2. **Vertex representation `spectralPolytopeVRep`**: `lineupVertex` (`Eq. (31)`,
+   `w-spin-v5quantum.tex:422`), antitonicity for nonnegative antitone weights, `generatingVertices`,
+   and the permutohedral convex hull `spectralPolytopeVRep` (`Eq. (32)`,
+   `w-spin-v5quantum.tex:427`).
 3. **Chamber supremum and duality**: base-3 tie-breaking perturbation
    `exists_validLineup_dot_eq_top_sum`, exact chamber-supremum formula
    `sup_spectralPolytopeVRep_eq_top_sum`, dual support characterization
@@ -62,10 +63,9 @@ Formalization of Sections 3.1–3.3 of Liebert–Castillo–Labbé–Maciazek–
 
 ## Source correspondence
 
-* `w-spin-v5quantum.tex` (`arXiv:2412.01805v1`), Section 3.1
-  (`\label{eq:stability1}`–`\label{eq:stability3}`), Section 3.2, Section 3.3, and Section 4.2
-  (`\Sigma(w') ⊆
-  \Sigma(w)` under `w' ≺ w`).
+* `w-spin-v5quantum.tex` (`arXiv:2412.01805v2`), Section 3.1
+  (`w-spin-v5quantum.tex:362`, Eqs. (26)–(28)), Section 3.2, Section 3.3, and Section 4.2
+  (`\Sigma(w') ⊆ \Sigma(w)` under `w' ≺ w`).
 
 ## Formalization Notes
 

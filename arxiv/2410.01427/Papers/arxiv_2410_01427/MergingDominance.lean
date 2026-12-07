@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Regularized e-processes:
-   Anytime valid inference with knowledge-based efficiency gains", arXiv:2410.01427 (v2),
+   Anytime valid inference with knowledge-based efficiency gains", arXiv:2410.01427 (v4),
    https://arxiv.org/abs/2410.01427, DOI: https://doi.org/10.3150/25-bej1939. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ import Mathlib.Probability.Independence.InfinitePi
 Explicit convex non-singleton credal set counterexample on `Fin 3` for Proposition 3, separating
 witnesses for optimal IM actions and RE-merging predicates,
 and the joint intended-domain sequential main-theorem witness on `ℝ × (ℕ → Bool)`
-(`arXiv:2410.01427v2`).
+(`arXiv:2410.01427v4`).
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ and the joint intended-domain sequential main-theorem witness on `ℝ × (ℕ �
 
 ## Source correspondence
 
-Reference: `imeval.tex` (`arXiv:2410.01427v2`):
+Reference: `imeval.tex` (`arXiv:2410.01427v4`):
 - `\label{prop:dominates}`,
   `\label{thm:imdec}`: `exists_finThree_counterexample_reMerging`,
   `exists_nontrivial_decision_and_merger_witnesses`,

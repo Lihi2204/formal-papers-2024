@@ -1,15 +1,17 @@
-# Introducing a Novel Quantum-Resistant Secret Key Establishment Method (`arXiv:2403.00992v1`)
+# Introducing a Novel Quantum-Resistant Secret Key Establishment Method (`arXiv:2403.00992v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the
 key establishment protocol, key-size analysis, discrete-logarithm security analysis, and Perfect
 Forward Secrecy (PFS) key-renewal properties from Luis Adrián Lizama-Pérez, *Introducing a Novel
-Quantum-Resistant Secret Key Establishment Method* (`arXiv:2403.00992v1`).
+Quantum-Resistant Secret Key Establishment Method* (`arXiv:2403.00992v2`).
 
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified while formalizing the compiled
 source `SECRET.tex` (lines 82–681) of Luis Adrián Lizama-Pérez,
-*Introducing a Novel Quantum-Resistant Secret Key Establishment Method* (`arXiv:2403.00992v1`).
+*Introducing a Novel Quantum-Resistant Secret Key Establishment Method* (`arXiv:2403.00992v2`).
 Each item includes the exact compiled source location, a factual mathematical explanation, a
 compiling Lean 4 counterexample on the paper's canonical algebraic carriers, and the sharp
 amended theorem proved under standard Lean axioms.
@@ -20,7 +22,7 @@ amended theorem proved under standard Lean axioms.
 
 - **Source location**: `SECRET.tex`, Section 2.1.2
   ("Channel Analysis", Equation (7), lines 427–445) and Section 2.1 conclusion (line 466) of
-  `arXiv:2403.00992v1`.
+  `arXiv:2403.00992v2`.
 - **Source claim**: The text writes the six-equation system
   $$\begin{aligned}
   x_a + z_a &= c_1, & y_a + z_a &= c_2, \\
@@ -63,7 +65,7 @@ amended theorem proved under standard Lean axioms.
 ### 2. Malicious-Receiver Secret-Key Analysis (Equation (8))
 
 - **Source location**: `SECRET.tex`, Section 2.1.3
-  ("Secret Key Analysis", Equation (8), lines 447–466) of `arXiv:2403.00992v1`. (Minor
+  ("Secret Key Analysis", Equation (8), lines 447–466) of `arXiv:2403.00992v2`. (Minor
   typographic note: line 452 prints $u^{(w_e w_a)(x_a x_e + y_a y_e)} \bmod p$ with $u$ in place of
   the generator $g$.)
 - **Source claim**: When Bob acts maliciously with known $(x_e, y_e)$ and shared key $k_{ae}$,
@@ -101,7 +103,7 @@ amended theorem proved under standard Lean axioms.
 ### 3. Perfect Forward Secrecy: Invertibility in $\mathbb{Z}_p$, Zero Key Exclusion, and Pair Count (Equation (9))
 
 - **Source location**: `SECRET.tex`, Section 4
-  ("Perfect Forward Secrecy (PFS)", Equation (9), lines 536–550) of `arXiv:2403.00992v1`.
+  ("Perfect Forward Secrecy (PFS)", Equation (9), lines 536–550) of `arXiv:2403.00992v2`.
 - **Source claims**: Discussing $k_{ab} \equiv g^{k_0} \cdot g^{k_1} \pmod p$, line 548 states:
   1. "This is true because every integer in the ring $\mathbb{Z}_p$ is invertible, which allows us
      to compute $g^{k_1}$ as $g^{k_1} \equiv k_{ab} \cdot (g^{-k_0}) \pmod p$."
@@ -143,7 +145,7 @@ amended theorem proved under standard Lean axioms.
 - **Title**: *Introducing a Novel Quantum-Resistant Secret Key Establishment Method*
 - **Author(s)**: Luis Adrián Lizama-Pérez
 - **Copyright**: Copyright © 2024 Luis Adrián Lizama-Pérez (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.00992 (`arXiv:2403.00992v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2403.00992 (`arXiv:2403.00992v2`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

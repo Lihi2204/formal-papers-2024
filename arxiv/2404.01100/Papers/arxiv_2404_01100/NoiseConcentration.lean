@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anastasios Tsiamis, Mohamed Abdalmoaty, Roy
    S. Smith, John Lygeros, "Finite Sample Frequency Domain Identification", arXiv:2404.01100
-   (v1), https://arxiv.org/abs/2404.01100. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2404.01100. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -59,7 +59,7 @@ $\sqrt{\mathrm{tr}(\Phi_{v,N}(k))}$ under standard Lean axioms:
 
 ## Source correspondence
 
-From `arXiv:2404.01100v1` (`sections/analysis.tex`, `sections/appendix.tex`):
+From `arXiv:2404.01100v2` (`sections/analysis.tex`, `sections/appendix.tex`):
 
 * `\label{lem:operator_norm_covering}`: `l2_opNorm_hermitian_le_of_isCover_sphere`,
   `measureReal_l2_opNorm_hermitian_ge_le`.

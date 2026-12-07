@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Blaschke, T. Romańczukiewicz, K.
    Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls through renormalization",
-   arXiv:2410.24109 (v1), https://arxiv.org/abs/2410.24109v1. Original paper copyright (c) 2024
+   arXiv:2410.24109 (v2), https://arxiv.org/abs/2410.24109v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Complex.Trigonometric
 # Dressed Two-$Q$-Ball Modulated Oscillons and Benchmarks
 
 Formalization of the second main result of F. Blaschke, T. Romańczukiewicz, K. Sławińska, and
-A. Wereszczyński, *Oscillons from $Q$-balls through renormalization* (`arXiv:2410.24109v1`):
+A. Wereszczyński, *Oscillons from $Q$-balls through renormalization* (`arXiv:2410.24109v2`):
 unconditional $\mathcal{O}(\varepsilon^4)$ universal RG $Q$-ball PDE residuals for small-amplitude
 two-$Q$-balls, $\mathcal{O}(\varepsilon^4)$ nonlinear wave PDE residuals for the dressed
 two-$Q$-ball modulated oscillon in cubic-quartic and general $C^5$ scalar field theories, leading

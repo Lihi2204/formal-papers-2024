@@ -24,7 +24,7 @@ public section
 /-!
 # Adaptive Privacy Budgeting for Score-Based CURATE
 
-Formalizes Section 3.2 (`\label{sec3.2}`, Lemma 2 `\label{sc_curate_lemma2}`) and Appendix C of
+Formalizes Section 3.2 (Lemma 2) and Appendix C of
 Bhattacharjee and Tandon (2024), *CURATE: Scaling-up Differentially Private Causal Graph Discovery*
 (`arXiv:2409.19060v1`), including additive, exponential, and multiplicative privacy budget
 schedules, closed-form iteration counts across high-privacy (`0 < ε₀ < 1`) and low-privacy
@@ -329,22 +329,22 @@ theorem sc_curate_lemma2_multiplicative_sum_lt_one_form {ε₀ : ℝ}
 
 /-- **Lemma 2, Part 3c (high-privacy regime `0 < ε₀ < 1`, main.tex:344 & Appendix C,
 main.tex:583)**:
-for `0 < ε₀ < 1`, `ε₀ < ε_Total`, and `0 < I`, the cumulative multiplicative budget equals
-`ε_Total` if and only if `I = I_mul = log(ε₀) / log(1 - ε₀ (1 - ε₀) / ε_Total)`. -/
+for `0 < ε₀ < 1`, `ε₀ (1 - ε₀) < ε_Total`, and `0 < I`, the cumulative multiplicative budget
+equals `ε_Total` if and only if `I = I_mul = log(ε₀) / log(1 - ε₀ (1 - ε₀) / ε_Total)`. -/
 theorem sc_curate_lemma2_multiplicative_lt_one {εTot ε₀ : ℝ}
-    (hε0 : 0 < ε₀) (hε1 : ε₀ < 1) (hTot : ε₀ < εTot) {I : ℕ} (hI : 0 < I) :
+    (hε0 : 0 < ε₀) (hε1 : ε₀ < 1) (hTot : ε₀ * (1 - ε₀) < εTot) {I : ℕ} (hI : 0 < I) :
     ∑ i ∈ Finset.range I, multiplicativeBudget ε₀ I i = εTot ↔
       (I : ℝ) = multiplicativeMaxIterLow εTot ε₀ := by
   rw [sc_curate_lemma2_multiplicative_sum_lt_one_form hε0 hε1.ne hI, multiplicativeMaxIterLow_def]
   set r : ℝ := ε₀ ^ ((1 : ℝ) / (I : ℝ))
   set c : ℝ := 1 - ε₀ * (1 - ε₀) / εTot
   have hI_pos : (0 : ℝ) < (I : ℝ) := Nat.cast_pos.mpr hI
-  have hTot_pos : 0 < εTot := lt_trans hε0 hTot
+  have hnum_pos : 0 < ε₀ * (1 - ε₀) := mul_pos hε0 (sub_pos.mpr hε1)
+  have hTot_pos : 0 < εTot := lt_trans hnum_pos hTot
   have hr_pos : 0 < r := Real.rpow_pos_of_pos hε0 _
   have hr_lt_one : r < 1 := Real.rpow_lt_one hε0.le hε1 (div_pos zero_lt_one hI_pos)
   have h1r_pos : 0 < 1 - r := sub_pos.mpr hr_lt_one
-  have hnum_pos : 0 < ε₀ * (1 - ε₀) := mul_pos hε0 (sub_pos.mpr hε1)
-  have hnum_lt_Tot : ε₀ * (1 - ε₀) < εTot := by nlinarith
+  have hnum_lt_Tot : ε₀ * (1 - ε₀) < εTot := hTot
   have hc_pos : 0 < c := by
     simp only [c]
     rw [sub_pos, div_lt_one hTot_pos]
@@ -373,21 +373,21 @@ theorem sc_curate_lemma2_multiplicative_lt_one {εTot ε₀ : ℝ}
         ⟨fun h ↦ (eq_div_iff hlogc_ne).mpr h.symm, fun h ↦ ((eq_div_iff hlogc_ne).mp h).symm⟩
 
 /-- Cumulative multiplicative budget feasibility `∑_{i=0}^{I-1} ε_i ≤ ε_Total ↔ I ≤ I_mul` in the
-high-privacy regime `0 < ε₀ < 1` (`ε₀ < ε_Total`, `0 < I`). -/
+high-privacy regime `0 < ε₀ < 1` (`ε₀ (1 - ε₀) < ε_Total`, `0 < I`). -/
 theorem sc_curate_lemma2_multiplicative_lt_one_le_iff {εTot ε₀ : ℝ}
-    (hε0 : 0 < ε₀) (hε1 : ε₀ < 1) (hTot : ε₀ < εTot) {I : ℕ} (hI : 0 < I) :
+    (hε0 : 0 < ε₀) (hε1 : ε₀ < 1) (hTot : ε₀ * (1 - ε₀) < εTot) {I : ℕ} (hI : 0 < I) :
     ∑ i ∈ Finset.range I, multiplicativeBudget ε₀ I i ≤ εTot ↔
       (I : ℝ) ≤ multiplicativeMaxIterLow εTot ε₀ := by
   rw [sc_curate_lemma2_multiplicative_sum_lt_one_form hε0 hε1.ne hI, multiplicativeMaxIterLow_def]
   set r : ℝ := ε₀ ^ ((1 : ℝ) / (I : ℝ))
   set c : ℝ := 1 - ε₀ * (1 - ε₀) / εTot
   have hI_pos : (0 : ℝ) < (I : ℝ) := Nat.cast_pos.mpr hI
-  have hTot_pos : 0 < εTot := lt_trans hε0 hTot
+  have hnum_pos : 0 < ε₀ * (1 - ε₀) := mul_pos hε0 (sub_pos.mpr hε1)
+  have hTot_pos : 0 < εTot := lt_trans hnum_pos hTot
   have hr_pos : 0 < r := Real.rpow_pos_of_pos hε0 _
   have hr_lt_one : r < 1 := Real.rpow_lt_one hε0.le hε1 (div_pos zero_lt_one hI_pos)
   have h1r_pos : 0 < 1 - r := sub_pos.mpr hr_lt_one
-  have hnum_pos : 0 < ε₀ * (1 - ε₀) := mul_pos hε0 (sub_pos.mpr hε1)
-  have hnum_lt_Tot : ε₀ * (1 - ε₀) < εTot := by nlinarith
+  have hnum_lt_Tot : ε₀ * (1 - ε₀) < εTot := hTot
   have hc_pos : 0 < c := by
     simp only [c]
     rw [sub_pos, div_lt_one hTot_pos]

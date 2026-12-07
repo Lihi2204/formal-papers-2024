@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Cumulative Intensity, Time-Rescaling Map $\Psi$, and One-to-One Lemma
 
-Formalization of Section 4 (`\label{One to One Lemma}`, Equations (991)–(1048)) of Barbet,
+Formalization of Section 4 (Lemma 4.3, Eq. (125) and Eq. (131)) of Barbet,
 MacLaurin, and Silverstein (`arXiv:2406.12493v1`):
 
 1. **Cumulative reaction intensity and right-continuous inverse**:
@@ -51,10 +51,10 @@ MacLaurin, and Silverstein (`arXiv:2406.12493v1`):
 ## Source correspondence
 
 - `Large-Deviations-Calcium-Channels-Final--3.tex`
-  (`arXiv:2406.12493v1`), Section 4 (`\label{One to One Lemma}`, Equations (991)–(1048)).
+  (`arXiv:2406.12493v1`), Section 4 (Lemma 4.3, Eq. (125) and Eq. (131)).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,6 +69,7 @@ variable {M d m : ℕ} (sys : PdmpSystem M d m)
 
 /-- Cumulative reaction intensity $\Lambda_\alpha(\omega, t) =
 \int_0^t \lambda_\alpha(x(s), u(s))\,ds$ for $\alpha \in \mathscr{R}$ and $t \ge 0$. -/
+@[expose]
 def cumulIntensity (ω : PdmpTrajectory sys) (α : Fin M) (t : ℝ≥0) : ℝ :=
   ∫ s in (0 : ℝ)..(t : ℝ), sys.rate α (ω.conc (Real.toNNReal s)) (ω.slow (Real.toNNReal s))
 
@@ -200,6 +201,7 @@ theorem cumulIntensity_sub_ge_of_rate_ge (ω : PdmpTrajectory sys) (α : Fin M) 
 
 /-- Right-continuous inverse time change $\Lambda^{-1}_\alpha(\omega, r) =
 \inf \{ s \ge 0 \mid r \le \Lambda_\alpha(\omega, s) \}$. -/
+@[expose]
 def invCumulIntensity (ω : PdmpTrajectory sys) (α : Fin M) (r : ℝ) : ℝ≥0 :=
   Real.toNNReal (sInf { s : ℝ | 0 ≤ s ∧ r ≤ cumulIntensity sys ω α (Real.toNNReal s) })
 
@@ -283,6 +285,7 @@ theorem invCumulIntensity_cumulIntensity (ω : PdmpTrajectory sys) (α : Fin M) 
 
 /-- Time-rescaled reaction flux path $w_\alpha(r) = z_\alpha(\Lambda^{-1}_\alpha(\omega, r))$
 defining the time-rescaling map $\Psi$ of Section 4. -/
+@[expose]
 def timeRescaleFlux (ω : PdmpTrajectory sys) (α : Fin M) (r : ℝ) : ℝ :=
   ω.flux α (invCumulIntensity sys ω α r)
 
@@ -311,7 +314,8 @@ theorem timeRescaleFlux_cumulIntensity (ω : PdmpTrajectory sys) (α : Fin M) {T
 
 /-- Positive-intensity trajectory locus $\mathcal{A}_\epsilon = \{ \omega \in \Upsilon \mid
 \forall \alpha, \forall s \in [0, T], \epsilon \le \lambda_\alpha(x(s), u(s)) \}$ of
-Equation (991). -/
+Eq. (125) (`Large-Deviations-Calcium-Channels-Final--3.tex:991`). -/
+@[expose]
 def positiveRateTrajectorySet (T eps : ℝ) : Set (PdmpTrajectory sys) :=
   { ω : PdmpTrajectory sys | ∀ (α : Fin M) (s : ℝ≥0),
       (s : ℝ) ≤ T → eps ≤ sys.rate α (ω.conc s) (ω.slow s) }
@@ -373,8 +377,8 @@ private lemma hasDerivWithinAt_pi_of_coord' {ι : Type*} [Finite ι]
   ext y
   simp
 
-/-- **Gronwall stability for the time-rescaling map $\Psi$ (`\label{One to One Lemma}`,
-Equations (1009)–(1048))**: if two trajectories $\omega_1, \omega_2 \in \Upsilon$ have
+/-- **Gronwall stability for the time-rescaling map $\Psi$ (Lemma 4.3 proof,
+Eq. (131))**: if two trajectories $\omega_1, \omega_2 \in \Upsilon$ have
 time-rescaled fluxes $w_1, w_2$ with $w_{1,\alpha}$ $L_w$-Lipschitz on $[0, K T]$ and
 $\sup_{\alpha, r \in [0, K T]} |w_{1,\alpha}(r) - w_{2,\alpha}(r)| \le \delta_w$, then both
 $\|u_1(t) - u_2(t)\|$ and $\sum_\alpha |\Lambda_{1,\alpha}(t) - \Lambda_{2,\alpha}(t)|$ are
@@ -669,7 +673,7 @@ private lemma intervalIntegrable_conc_sub_norm (ω₁ ω₂ : PdmpTrajectory sys
   rw [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _)]
   dsimp only [B]; linarith
 
-/-- **`One to One Lemma` (`\label{One to One Lemma}`, general càdlàg version)**: for any two
+/-- **`One to One Lemma` (Lemma 4.3, general càdlàg version)**: for any two
 trajectories $\omega_1, \omega_2 \in \mathcal{A}_\epsilon$ ($\epsilon > 0$) on $[0, T]$ whose
 time-rescaled fluxes `timeRescaleFlux sys ω₁` and `timeRescaleFlux sys ω₂` agree on $[0, K T]$,
 $\omega_1$ and $\omega_2$ coincide on $[0, T]$ (with no Lipschitz assumption on the fluxes). -/

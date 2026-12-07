@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2406.15826`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source file: `main.tex` (`arXiv:2406.15826`, published in *Fuzzy Sets and Systems*, Vol. 506, art. 109296, 2025).
@@ -27,7 +29,7 @@ Source file: `main.tex` (`arXiv:2406.15826`, published in *Fuzzy Sets and System
 - **Title**: *Recurrence in collective dynamics: From the hyperspace to fuzzy dynamical systems*
 - **Author(s)**: Illych Alvarez, Antoni López-Martínez, Alfred Peris
 - **Copyright**: Copyright © 2025 Illych Alvarez, Antoni López-Martínez, Alfred Peris (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.15826 (`arXiv:2406.15826`); DOI: https://doi.org/10.1016/j.fss.2025.109296; Fuzzy Sets and Systems, Volume 506, article number 109296, (2025)
+- **Source**: https://arxiv.org/abs/2406.15826 (`arXiv:2406.15826v2`); DOI: https://doi.org/10.1016/j.fss.2025.109296; Fuzzy Sets and Systems, Volume 506, article number 109296, (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

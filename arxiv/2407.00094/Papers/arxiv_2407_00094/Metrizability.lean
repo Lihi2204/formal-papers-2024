@@ -34,7 +34,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Restriction
 # Metrizability of Berwald $m$-Kropina Spaces
 
 This module formalizes Sections 2–4 of Sjors Heefer, *Berwald $m$-Kropina spaces of arbitrary
-signature: Metrizability and Ricci-flatness* (`arXiv:2407.00094v3`), under standard Lean axioms.
+signature: Metrizability and Ricci-flatness* (`arXiv:2407.00094v2`), under standard Lean axioms.
 
 ## Formalized Results
 

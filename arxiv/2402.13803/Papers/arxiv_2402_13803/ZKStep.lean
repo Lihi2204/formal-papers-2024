@@ -20,7 +20,7 @@ Formalization of the colliding/spectator discrete iteration (`zkStep`, `zkStateS
 initial collapse conditions (`ZKInitCond`), bootstrap recurrence invariant (`ZKStepInv`), and
 one-step geometric and velocity-drift estimates from Section 4.3 of Théophile Dolmaire and Juan
 J. L. Velázquez, *Collapse
-of inelastic hard spheres in dimension $d \geq 2$* (`arXiv:2402.13803v1`).
+of inelastic hard spheres in dimension $d \geq 2$* (`arXiv:2402.13803v2`).
 
 ## Main declarations
 

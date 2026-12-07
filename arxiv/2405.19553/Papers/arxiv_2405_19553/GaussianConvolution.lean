@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Gaussian.Sum
 # Gaussian Convolution Waymarks and Density Ratios
 
 This module formalizes Section 3.2.2 (`main.tex:833–869`) of Holden Lee & Matheau Santana-Gijzen
-(`arXiv:2405.19553v1`), analyzing Gaussian convolution waymark sequences
+(`arXiv:2405.19553v2`), analyzing Gaussian convolution waymark sequences
 `μ_k = μ_n ∗ N(0, (σ² / β_k) I_d)` for Telescoping Ratio Estimation:
 
 1. **Gaussian Convolution Waymarks (`Proposition \ref{waymark}`, `main.tex:835–844`)**:

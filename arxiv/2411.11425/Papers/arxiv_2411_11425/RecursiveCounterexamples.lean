@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Frank Redig and Berend van Tol,
-"Non-equilibrium steady states with a spatial Markov structure", arXiv:2411.11425 (v1),
+"Non-equilibrium steady states with a spatial Markov structure", arXiv:2411.11425 (v2),
 https://arxiv.org/abs/2411.11425. Original paper copyright (c) 2025 Frank Redig and
 Berend van Tol, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -25,7 +25,7 @@ Formalization of two explicit counterexamples showing why both repairs in
 `Papers.arxiv_2411_11425.exists_isTwoSidedMarkov_and_symmetric_iff` are strictly necessary for
 Theorem 4.5 (`\label{thm:characterization_two-sided_symmetric}`, `main.tex`, lines 897–1024) of
 Frank Redig and Berend van Tol, *"Non-equilibrium steady states with a spatial Markov structure"*
-(`arXiv:2411.11425v1`), under standard Lean axioms.
+(`arXiv:2411.11425v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Frank Redig and Berend van Tol, *"Non-equilibrium steady states with a spatial M
 
 ## Source correspondence & notes
 
-* Section 4, Theorem 4.5 (`\label{thm:characterization_two-sided_symmetric}`, `arXiv:2411.11425v1`,
+* Section 4, Theorem 4.5 (`\label{thm:characterization_two-sided_symmetric}`, `arXiv:2411.11425v2`,
   `main.tex`, lines 897–1024): `Papers.arxiv_2411_11425.nonExtendableOneSite`,
   `Papers.arxiv_2411_11425.forall_local_continuous_symmetric_kernel_nonExtendableOneSite`,
   `Papers.arxiv_2411_11425.not_exists_isTwoSidedMarkov_nonExtendableOneSite`,

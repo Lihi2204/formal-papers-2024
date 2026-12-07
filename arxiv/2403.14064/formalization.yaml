@@ -4,13 +4,13 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv-2403.14064"
-  description: "Lean 4 formalization of \"Lean4Lean: Verifying a Typechecker for Lean, in Lean\" (arxiv:2403.14064)."
+  description: "Lean 4 formalization of \"Lean4Lean: Towards a Verified Typechecker for Lean, in Lean\" (arxiv:2403.14064)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
 
 sources:
-  - title: "Lean4Lean: Verifying a Typechecker for Lean, in Lean"
+  - title: "Lean4Lean: Towards a Verified Typechecker for Lean, in Lean"
     authors:
       - "Mario Carneiro"
     id: "arxiv:2403.14064"
@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2403.14064"
     source_category: "arxiv"
     arxiv: "2403.14064"
+    arxiv_version: "v2"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."
 
@@ -38,8 +39,8 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Quot.sound"
+    - propext
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

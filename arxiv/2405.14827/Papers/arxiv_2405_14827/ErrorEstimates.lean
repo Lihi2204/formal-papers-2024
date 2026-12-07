@@ -52,12 +52,13 @@ local notation "E(" d ")" => EuclideanSpace ℝ (Fin d)
 
 private lemma romAugLag_eq (P : ParametricHDM) {n : ℕ} (Phi : Matrix (Fin P.Nu) (Fin n) ℝ)
     (y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ) :
-    romAugLag P Phi y μ θ τ = augLag P (matToCLM Phi y) μ θ τ := rfl
+    romAugLag P Phi y μ θ τ = augLag P (matToCLM Phi y) μ θ τ := by rw [romAugLag_def]
 
 private lemma eqpReducedAugLag_eq (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (yStar : E(P.Nμ) → E(n)) (μ : E(P.Nμ))
     (ρ : E(P.Ne)) (θ : E(P.Nc)) (τ : ℝ) :
-    eqpReducedAugLag P Phi yStar μ ρ θ τ = eqpAugLag P Phi (yStar μ) μ ρ θ τ := rfl
+    eqpReducedAugLag P Phi yStar μ ρ θ τ = eqpAugLag P Phi (yStar μ) μ ρ θ τ := by
+  rw [eqpReducedAugLag_def]
 
 private lemma isInvertible_adjoint {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] {A : E →L[ℝ] E} (hA : A.IsInvertible) :
@@ -379,6 +380,8 @@ theorem the_qoi_errbnd_at (P : ParametricHDM) {n : ℕ} (Phi : Matrix (Fin P.Nu)
       ((Lℓ : ℝ) * MD + 1) * ‖residual P (matToCLM Phi (yHatStar μ)) μ‖ +
         ((LℓT : ℝ) * MDT + 1) * ‖eqpResidual P Phi (yHatStar μ) μ ρ‖ +
         |romAugLag P Phi (yHatStar μ) μ θ τ - eqpAugLag P Phi (yHatStar μ) μ ρ θ τ| := by
+  rw [hdmJacobianAvg_def] at hD_inv hD_bnd
+  rw [eqpJacobianAvg_def] at hDT_inv hDT_bnd
   have hu_err := abstract_state_err_le hUcal_open hUcal_conv (contDiffOn_first_arg hr_cd hμ)
     hu_mem hPhi_mem hu_zero hD_inv hD_bnd
   have hy_err := abstract_state_err_le hYcal_open hYcal_conv (contDiffOn_first_arg hrT_cd hμ)
@@ -442,7 +445,8 @@ theorem the_qoi_errbnd (P : ParametricHDM) {n : ℕ} (Phi : Matrix (Fin P.Nu) (F
   exact the_qoi_errbnd_at P Phi ρ hUcal_open hUcal_conv hYcal_open hYcal_conv
     hAH.r_contDiff hAR.r_contDiff hμ (huStar_mem μ hμ) (hPhiYHat_mem μ hμ)
     (hyHat_mem μ hμ) (hyTilde_mem μ hμ) (hLℓ μ hμ) (hLℓT μ hμ)
-    (hAH.unique_sol_bounded.1 μ hμ).1 (hAR.unique_sol_bounded.1 μ hμ).1
+    ((isUniquePrimalSol_iff P).mp hAH.unique_sol_bounded.1 μ hμ).1
+    ((isUniqueEqpPrimalSol_iff P Phi ρ yTildeStar).mp hAR.unique_sol_bounded.1 μ hμ).1
     hD_inv hD_bnd hDT_inv hDT_bnd
 
 /-- Pointwise gradient error estimate for Theorem 1 part 2 at a fixed parameter `μ ∈ P.Dcal`. -/
@@ -516,6 +520,8 @@ theorem the_qoi_grad_errbnd_at (P : ParametricHDM) {n : ℕ}
   have hlT_at := contDiffOn_prod_partial hYcal_open hDcal_open hlT_cd hyT_mem hμ
   rw [hdmJacobianAvg_self] at hD1 hD2
   rw [eqpJacobianAvg_self] at hDT1 hDT2
+  rw [hdmJacobianAvg_def] at hD_pair
+  rw [eqpJacobianAvg_def] at hDT_pair
   set lamStar := adjointSolOfInvertible P (uStar μ) μ θ τ
   set lamTilde := eqpAdjointSolOfInvertible P Phi (yTildeStar μ) μ ρ θ τ
   have hadj_hdm : adjointResidual P lamStar (uStar μ) μ θ τ = 0 :=
@@ -530,12 +536,12 @@ theorem the_qoi_grad_errbnd_at (P : ParametricHDM) {n : ℕ}
   have hhdm := abstract_grad_err_le (residual P) (fun u ν ↦ augLag P u ν θ τ) hUcal_open hUcal_conv
     hu_mem hPhi_mem (contDiffOn_first_arg hr_cd hμ) hLℓ hLru hLlu hLrmu hLlmu hMD
     hD_pair.1 hD_pair.2 hD1.1 hD1.2 hD2.1 hD2.2 hMrmu (hu_zero μ hμ)
-    (matToCLM Phi (lamHatStar μ)) hadj_hdm
+    (matToCLM Phi (lamHatStar μ)) (by rw [← adjointResidual_def]; exact hadj_hdm)
   have heqp := abstract_grad_err_le (fun w ν ↦ eqpResidual P Phi w ν ρ)
     (fun w ν ↦ eqpAugLag P Phi w ν ρ θ τ) hYcal_open hYcal_conv hyT_mem hyH_mem
     (contDiffOn_first_arg hrT_cd hμ) hLℓT hLryT hLlyT hLrmuT hLlmuT hMDT
     hDT_pair.1 hDT_pair.2 hDT1.1 hDT1.2 hDT2.1 hDT2.2 hMrmuT (hyT_zero μ hμ)
-    (lamHatStar μ) hadj_eqp
+    (lamHatStar μ) (by rw [← eqpAdjointResidual_def]; exact hadj_eqp)
   have hproj : gradReconstruct P (matToCLM Phi (lamHatStar μ)) (matToCLM Phi (yHatStar μ)) μ θ τ =
       romGradReconstruct P Phi (lamHatStar μ) (yHatStar μ) μ θ τ :=
     (romGradReconstruct_eq_proj P Phi (lamHatStar μ) (yHatStar μ) μ θ τ hrPhi_at.2.1).symm
@@ -543,6 +549,13 @@ theorem the_qoi_grad_errbnd_at (P : ParametricHDM) {n : ℕ}
   set G2 := romGradReconstruct P Phi (lamHatStar μ) (yHatStar μ) μ θ τ
   set G3 := eqpGradReconstruct P Phi (lamHatStar μ) (yHatStar μ) μ ρ θ τ
   set G4 := eqpGradReconstruct P Phi lamTilde (yTildeStar μ) μ ρ θ τ
+  rw [← gradReconstruct_def P lamStar (uStar μ) μ θ τ,
+    ← gradReconstruct_def P (matToCLM Phi (lamHatStar μ)) (matToCLM Phi (yHatStar μ)) μ θ τ,
+    ← adjointResidual_def P (matToCLM Phi (lamHatStar μ)) (matToCLM Phi (yHatStar μ)) μ θ τ]
+    at hhdm
+  rw [← eqpGradReconstruct_def P Phi lamTilde (yTildeStar μ) μ ρ θ τ,
+    ← eqpGradReconstruct_def P Phi (lamHatStar μ) (yHatStar μ) μ ρ θ τ,
+    ← eqpAdjointResidual_def P Phi (lamHatStar μ) (yHatStar μ) μ ρ θ τ] at heqp
   change ‖G1 - gradReconstruct P (matToCLM Phi (lamHatStar μ))
       (matToCLM Phi (yHatStar μ)) μ θ τ‖ ≤
     (MD * ((Lrmu : ℝ) * (MD * Lℓ) + Llmu) + Mrmu * (MD ^ 2 * ((Lru : ℝ) * (MD * Lℓ) + Llu))) *
@@ -637,8 +650,6 @@ theorem the_qoi_grad_errbnd_explicit (P : ParametricHDM) {n : ℕ}
         ‖(eqpJacobianAvg P Phi y₁ y₂ μ ρ).inverse‖ ≤ MDT)
     (hyTilde_sol : IsUniqueEqpPrimalSol P Phi ρ yTildeStar)
     (hMrmuT : ∀ y ∈ Ycal, ∀ μ ∈ P.Dcal, ‖fderiv ℝ (fun ν ↦ eqpResidual P Phi y ν ρ) μ‖ ≤ MrmuT)
-    (huStar_diff : DifferentiableOn ℝ uStar P.Dcal)
-    (hyTilde_diff : DifferentiableOn ℝ yTildeStar P.Dcal)
     (huStar_mem : ∀ μ ∈ P.Dcal, uStar μ ∈ Ucal)
     (hPhiYHat_mem : ∀ μ ∈ P.Dcal, matToCLM Phi (yHatStar μ) ∈ Ucal)
     (hyHat_mem : ∀ μ ∈ P.Dcal, yHatStar μ ∈ Ycal)
@@ -659,6 +670,15 @@ theorem the_qoi_grad_errbnd_explicit (P : ParametricHDM) {n : ℕ}
           ‖eqpAdjointResidual P Phi (lamHatStar μ) (yHatStar μ) μ ρ θ τ‖ +
         ‖romGradReconstruct P Phi (lamHatStar μ) (yHatStar μ) μ θ τ -
           eqpGradReconstruct P Phi (lamHatStar μ) (yHatStar μ) μ ρ θ τ‖ :=
+  have huStar_diff : DifferentiableOn ℝ uStar P.Dcal :=
+    differentiableOn_uStar_of_hdm P hUcal_open hDcal_open hr_cd
+      (fun μ hμ ↦ (hD (uStar μ) (huStar_mem μ hμ) (uStar μ) (huStar_mem μ hμ) μ hμ).1)
+      huStar_sol huStar_mem
+  have hyTilde_diff : DifferentiableOn ℝ yTildeStar P.Dcal :=
+    differentiableOn_yTildeStar_of_eqp P Phi ρ hYcal_open hDcal_open hrT_cd
+      (fun μ hμ ↦ (hDT (yTildeStar μ) (hyTilde_mem μ hμ) (yTildeStar μ)
+        (hyTilde_mem μ hμ) μ hμ).1)
+      hyTilde_sol hyTilde_mem
   fun μ hμ ↦ the_qoi_grad_errbnd_at P Phi ρ lamHatStar hUcal_open hUcal_conv hYcal_open hYcal_conv
     hDcal_open hr_cd hl_cd (hLℓ μ hμ) (hLru μ hμ) (hLlu μ hμ) (hLrmu μ hμ) (hLlmu μ hμ) hMD
     (hD (uStar μ) (huStar_mem μ hμ) _ (hPhiYHat_mem μ hμ) μ hμ)
@@ -672,11 +692,11 @@ theorem the_qoi_grad_errbnd_explicit (P : ParametricHDM) {n : ℕ}
     (huStar_diff.differentiableAt (hDcal_open.mem_nhds hμ))
     (hyTilde_diff.differentiableAt (hDcal_open.mem_nhds hμ))
     (huStar_mem μ hμ) (hPhiYHat_mem μ hμ) (hyHat_mem μ hμ) (hyTilde_mem μ hμ)
-    (fun ν hν ↦ (huStar_sol ν hν).1) (fun ν hν ↦ (hyTilde_sol ν hν).1)
+    (fun ν hν ↦ ((isUniquePrimalSol_iff P).mp huStar_sol ν hν).1)
+    (fun ν hν ↦ ((isUniqueEqpPrimalSol_iff P Phi ρ yTildeStar).mp hyTilde_sol ν hν).1)
 
 /-- **Theorem 1, part 2 (`eqn:eqp:qoi_grad_errbnd`), repaired**: gradient error bound under
-`(AH1)-(AH11)`, `(AR1)-(AR11)`, boundedness of `∂_μ r` and `∂_μ r̃_Φ`, and differentiability of
-the primal solution maps on open `P.Dcal`. -/
+`(AH1)-(AH11)`, `(AR1)-(AR11)`, and boundedness of `∂_μ r` and `∂_μ r̃_Φ` on open `P.Dcal`. -/
 theorem the_qoi_grad_errbnd_repaired (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (ρ : E(P.Ne)) (Ucal : Set E(P.Nu)) (Ycal : Set E(n))
     (θ : E(P.Nc)) (τ : ℝ) (uStar : E(P.Nμ) → E(P.Nu))
@@ -687,8 +707,6 @@ theorem the_qoi_grad_errbnd_repaired (P : ParametricHDM) {n : ℕ}
     (hAR : EqpRegularityAt P Phi ρ Ycal θ τ yTildeStar)
     (hB_hdm : HdmParamDerivBounded P Ucal)
     (hB_eqp : EqpParamDerivBounded P Phi Ycal ρ)
-    (huStar_diff : DifferentiableOn ℝ uStar P.Dcal)
-    (hyTilde_diff : DifferentiableOn ℝ yTildeStar P.Dcal)
     (huStar_mem : ∀ μ ∈ P.Dcal, uStar μ ∈ Ucal)
     (hPhiYHat_mem : ∀ μ ∈ P.Dcal, matToCLM Phi (yHatStar μ) ∈ Ucal)
     (hyHat_mem : ∀ μ ∈ P.Dcal, yHatStar μ ∈ Ycal)
@@ -709,21 +727,20 @@ theorem the_qoi_grad_errbnd_repaired (P : ParametricHDM) {n : ℕ}
   obtain ⟨Lrmu, hLrmu⟩ := hAH.r_dmu_lip
   obtain ⟨Llmu, hLlmu⟩ := hAH.l_dmu_lip
   obtain ⟨MD, hMD, hD⟩ := hAH.D_inv_bounded
-  obtain ⟨Mrmu, hMrmu_nn, hMrmu⟩ := hB_hdm
+  obtain ⟨Mrmu, hMrmu_nn, hMrmu⟩ := (hdmParamDerivBounded_iff P Ucal).mp hB_hdm
   obtain ⟨LℓT, hLℓT⟩ := hAR.l_lip
   obtain ⟨LryT, hLryT⟩ := hAR.r_dy_lip
   obtain ⟨LlyT, hLlyT⟩ := hAR.l_dy_lip
   obtain ⟨LrmuT, hLrmuT⟩ := hAR.r_dmu_lip
   obtain ⟨LlmuT, hLlmuT⟩ := hAR.l_dmu_lip
   obtain ⟨MDT, hMDT, hDT⟩ := hAR.D_inv_bounded
-  obtain ⟨MrmuT, hMrmuT_nn, hMrmuT⟩ := hB_eqp
+  obtain ⟨MrmuT, hMrmuT_nn, hMrmuT⟩ := (eqpParamDerivBounded_iff P Phi Ycal ρ).mp hB_eqp
   refine ⟨_, by positivity, _, by positivity, _, by positivity, _, by positivity,
     the_qoi_grad_errbnd_explicit P Phi ρ Ucal Ycal θ τ uStar yHatStar lamHatStar yTildeStar
       hUcal_open hUcal_conv hYcal_open hYcal_conv hDcal_open hAH.r_contDiff hAH.l_contDiff
       hLℓ hLru hLlu hLrmu hLlmu hMD hD hAH.unique_sol_bounded.1 hMrmu
       hAR.r_contDiff hAR.l_contDiff hLℓT hLryT hLlyT hLrmuT hLlmuT hMDT hDT
-      hAR.unique_sol_bounded.1 hMrmuT huStar_diff hyTilde_diff
-      huStar_mem hPhiYHat_mem hyHat_mem hyTilde_mem⟩
+      hAR.unique_sol_bounded.1 hMrmuT huStar_mem hPhiYHat_mem hyHat_mem hyTilde_mem⟩
 
 end
 

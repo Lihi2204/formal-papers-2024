@@ -76,28 +76,28 @@ reformulation, adaptive momentum variant, and per-iteration operation count from
 
 Anchored to `main.tex` (`arXiv:2404.07172v1`):
 
-- Section 1.1 (`\eqref{minmax}`, `\eqref{eq:nash_point}`): `IsLocalNashEq`,
+- Section 1.1 (Eq. (1), Eq. (2)): `IsLocalNashEq`,
   `IsStrictLocalNashEq`, `IsMaxMinLocalNashEq`, `IsStrictMaxMinLocalNashEq`.
-- Section 1.2 (`Table~\ref{table:updates}`): `tableOnePlayerUpdate_eq`,
+- Section 1.2 (Table 1): `tableOnePlayerUpdate_eq`,
   `tableOnePlayerUpdate_apply`.
-- Section 2 (`\eqref{eqn:fixed}`, `\eqref{eqn:Ap}`, `\eqref{eqn:Bp}`, `\eqref{eq:A_mat}`):
+- Section 2 (Eq. (3)–Eq. (6)):
   `gaussNewtonMatrix`, `shermanMorrisonInv`, `inv_gaussNewtonMatrix_eq_shermanMorrison`,
   `precondMatrix`, `precondMatrix_mulVec_eq`, `fixedPointMap`.
-- Section 2 (`Algorithm~\ref{ALG1}`, `Algorithm~\ref{ALG2}`): `algOneStep`, `algOneIter`,
+- Section 2 (Algorithm 1, Algorithm 2): `algOneStep`, `algOneIter`,
   `algOneStep_eq_fixedPointMap`, `AdaptiveState`, `algTwoInit`, `algTwoStep`, `algTwoIter`,
   `algTwoStep_stationary`.
-- Section 3 (`\eqref{eqn:vxy}`, Jacobian display, `\eqref{eqn:jacob}`, `\eqref{eqn:h}`):
+- Section 3 (Eq. (7), Jacobian display, Eq. (8), Eq. (9)):
   `gradX`, `gradY`, `minimaxVec`, `minimaxField`, `hessXX`, `hessXY`, `hessYX`, `hessYY`,
   `minimaxJacobianMatrix`, `hessXX_isSymm`, `hessYY_isSymm`, `transpose_hessXY_eq_hessYX`,
   `hasFDerivAt_minimaxField`, `precondMatrix_zero`, `hasFDerivAt_fixedPointMap_of_stationary`.
-- Section 4.3 (per-step arithmetic cost): `algOneFlopCount`, `algOneFlopCount_eq`.
+- Section 4.4 (per-step arithmetic cost): `algOneFlopCount`, `algOneFlopCount_eq`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Metric Set Topology
 open scoped BigOperators Gradient InnerProductSpace ContDiff
@@ -110,7 +110,7 @@ section ProductSum
 
 /-- Isometric continuous linear equivalence identifying
 `EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)` with `EuclideanSpace ℝ (Fin m ⊕ Fin n)`. -/
-noncomputable def prodSumEquiv (m n : ℕ) :
+@[expose] noncomputable def prodSumEquiv (m n : ℕ) :
     (EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) ≃L[ℝ]
       EuclideanSpace ℝ (Fin m ⊕ Fin n) :=
   let le : (EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) ≃ₗ[ℝ]
@@ -165,7 +165,7 @@ variable {m n : ℕ}
 
 /-- Local Nash equilibrium for the min-max game `min_x max_y f(x, y)` at `p₀ = (x₀, y₀)`:
 there exists `ε > 0` such that `f(x₀, y) ≤ f(x₀, y₀) ≤ f(x, y₀)` on the open `ε`-ball. -/
-def IsLocalNashEq (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] def IsLocalNashEq (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (p₀ : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) : Prop :=
   ∃ ε > 0, ∀ p ∈ Metric.ball p₀ ε, f p₀.1 p.2 ≤ f p₀.1 p₀.2 ∧ f p₀.1 p₀.2 ≤ f p.1 p₀.2
 
@@ -184,7 +184,7 @@ theorem isLocalNashEq_iff (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ
 
 /-- Strict local Nash equilibrium for `min_x max_y f(x, y)` at `p₀ = (x₀, y₀)`:
 unilateral deviations within an `ε`-ball strictly worsen the deviating player's objective. -/
-def IsStrictLocalNashEq (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] def IsStrictLocalNashEq (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (p₀ : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) : Prop :=
   ∃ ε > 0, ∀ p ∈ Metric.ball p₀ ε,
     (p.2 ≠ p₀.2 → f p₀.1 p.2 < f p₀.1 p₀.2) ∧ (p.1 ≠ p₀.1 → f p₀.1 p₀.2 < f p.1 p₀.2)
@@ -206,7 +206,7 @@ theorem isStrictLocalNashEq_iff (f : EuclideanSpace ℝ (Fin m) → EuclideanSpa
 
 /-- Local Nash equilibrium for the max-min game `max_x min_y f(x, y)` at `p₀ = (x₀, y₀)`:
 `f(x, y₀) ≤ f(x₀, y₀) ≤ f(x₀, y)` on an open `ε`-ball around `p₀`. -/
-def IsMaxMinLocalNashEq (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] def IsMaxMinLocalNashEq (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (p₀ : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) : Prop :=
   ∃ ε > 0, ∀ p ∈ Metric.ball p₀ ε, f p.1 p₀.2 ≤ f p₀.1 p₀.2 ∧ f p₀.1 p₀.2 ≤ f p₀.1 p.2
 
@@ -224,6 +224,7 @@ theorem isMaxMinLocalNashEq_iff (f : EuclideanSpace ℝ (Fin m) → EuclideanSpa
   Iff.rfl
 
 /-- Strict local Nash equilibrium for `max_x min_y f(x, y)` at `p₀ = (x₀, y₀)`. -/
+@[expose]
 def IsStrictMaxMinLocalNashEq (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (p₀ : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) : Prop :=
   ∃ ε > 0, ∀ p ∈ Metric.ball p₀ ε,
@@ -298,7 +299,7 @@ section VectorFieldAndJacobian
 variable {m n : ℕ}
 
 /-- Partial gradient of `f` with respect to the min-player parameter `x` at `(x, y)`. -/
-noncomputable def gradX (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] noncomputable def gradX (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin m) :=
   gradient (fun u ↦ f u y) x
 
@@ -316,7 +317,7 @@ theorem gradX_apply (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin 
   simp [gradX, gradient]
 
 /-- Partial gradient of `f` with respect to the max-player parameter `y` at `(x, y)`. -/
-noncomputable def gradY (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] noncomputable def gradY (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   gradient (fun w ↦ f x w) y
 
@@ -334,7 +335,7 @@ theorem gradY_apply (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin 
   simp [gradY, gradient]
 
 /-- Combined minimax gradient coordinate vector `[∇_x f(x, y), -∇_y f(x, y)]^T`. -/
-noncomputable def minimaxVec (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] noncomputable def minimaxVec (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (p : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) : Fin m ⊕ Fin n → ℝ :=
   Sum.elim (fun i ↦ (gradX f p.1 p.2).ofLp i) (fun j ↦ -(gradY f p.1 p.2).ofLp j)
 
@@ -355,6 +356,7 @@ theorem minimaxVec_inr (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (F
     minimaxVec f p (Sum.inr j) = -(gradY f p.1 p.2).ofLp j := rfl
 
 /-- Minimax gradient vector field in `EuclideanSpace ℝ (Fin m ⊕ Fin n)`. -/
+@[expose]
 noncomputable def minimaxField (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (p : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin m ⊕ Fin n) :=
@@ -424,7 +426,7 @@ theorem minimaxVec_eq_zero_of_isLocalNashEq
   · simp [gradY, gradient, hmax.hasFDerivAt_eq_zero hdy.hasFDerivAt]
 
 /-- Second-order partial Hessian block `∇²_{xx} f(x, y)`. -/
-noncomputable def hessXX (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] noncomputable def hessXX (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) : Matrix (Fin m) (Fin m) ℝ :=
   Optimization.hessianMatrix (fun u ↦ f u y) x
 
@@ -441,7 +443,7 @@ theorem hessXX_apply (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin
   rfl
 
 /-- Mixed second-order partial derivative block `∇²_{xy} f(x, y)`. -/
-noncomputable def hessXY (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] noncomputable def hessXY (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) : Matrix (Fin m) (Fin n) ℝ :=
   Matrix.of fun i j ↦
     fderiv ℝ (fderiv ℝ (Function.uncurry f)) (x, y)
@@ -463,7 +465,7 @@ theorem hessXY_apply (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin
   rfl
 
 /-- Mixed second-order partial derivative block `∇²_{yx} f(x, y)`. -/
-noncomputable def hessYX (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] noncomputable def hessYX (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin m) ℝ :=
   Matrix.of fun j i ↦
     fderiv ℝ (fderiv ℝ (Function.uncurry f)) (x, y)
@@ -485,7 +487,7 @@ theorem hessYX_apply (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin
   rfl
 
 /-- Second-order partial Hessian block `∇²_{yy} f(x, y)`. -/
-noncomputable def hessYY (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] noncomputable def hessYY (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
   Optimization.hessianMatrix (fun w ↦ f x w) y
 
@@ -503,7 +505,7 @@ theorem hessYY_apply (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin
 
 /-- Block Jacobian matrix of the minimax gradient vector field `minimaxField`:
 `[[∇²_{xx} f, ∇²_{xy} f], [-∇²_{yx} f, -∇²_{yy} f]]`. -/
-noncomputable def minimaxJacobianMatrix
+@[expose] noncomputable def minimaxJacobianMatrix
     (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (p : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) :
     Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℝ :=
@@ -841,7 +843,7 @@ section BasicMatrix
 variable {ι : Type*} [DecidableEq ι]
 
 /-- Regularized Gauss-Newton curvature matrix `B(v) = λ I + v v^T`. -/
-def gaussNewtonMatrix (lam : ℝ) (v : ι → ℝ) : Matrix ι ι ℝ :=
+@[expose] def gaussNewtonMatrix (lam : ℝ) (v : ι → ℝ) : Matrix ι ι ℝ :=
   lam • (1 : Matrix ι ι ℝ) + Matrix.vecMulVec v v
 
 theorem gaussNewtonMatrix_def (lam : ℝ) (v : ι → ℝ) :
@@ -909,7 +911,7 @@ theorem isUnit_gaussNewtonMatrix_of_pos {lam : ℝ} (hlam : 0 < lam) (v : ι →
 
 /-- Explicit Sherman-Morrison inverse formula for `λ I + v v^T`:
 `(1 / λ) (I - ((1 / λ) / (1 + (1 / λ) (v^T v))) v v^T)`. -/
-noncomputable def shermanMorrisonInv (lam : ℝ) (v : ι → ℝ) : Matrix ι ι ℝ :=
+@[expose] noncomputable def shermanMorrisonInv (lam : ℝ) (v : ι → ℝ) : Matrix ι ι ℝ :=
   (1 / lam) • (1 - ((1 / lam) / (1 + (1 / lam) * (v ⬝ᵥ v))) • Matrix.vecMulVec v v)
 
 theorem shermanMorrisonInv_def (lam : ℝ) (v : ι → ℝ) :
@@ -962,7 +964,7 @@ theorem shermanMorrisonInv_mul_gaussNewtonMatrix {lam : ℝ} (hlam : lam ≠ 0) 
     ((Matrix.isUnit_iff_isUnit_det _).1 (isUnit_gaussNewtonMatrix hlam hden))
 
 /-- Gauss-Newton preconditioning matrix `A(v) = B(v)^{-1} - I`. -/
-noncomputable def precondMatrix (lam : ℝ) (v : ι → ℝ) : Matrix ι ι ℝ :=
+@[expose] noncomputable def precondMatrix (lam : ℝ) (v : ι → ℝ) : Matrix ι ι ℝ :=
   shermanMorrisonInv lam v - 1
 
 theorem precondMatrix_def (lam : ℝ) (v : ι → ℝ) :
@@ -1065,7 +1067,7 @@ variable {m n : ℕ}
 
 /-- Fixed-point operator `F(p) = p + h A(p) v(p)` associated with the Gauss-Newton preconditioned
 min-max update. -/
-noncomputable def fixedPointMap
+@[expose] noncomputable def fixedPointMap
     (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (h lam : ℝ) (p : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) :=
@@ -1156,7 +1158,7 @@ theorem hasFDerivAt_fixedPointMap_of_stationary
 /-- Single step of the Gauss-Newton preconditioned first-order solver:
 computes `u = (1 / √λ) v`, `z = (1 / λ) (v - ((u^T v) / (1 + u^T u)) u)`, `Δ = -(v - z)`,
 and returns `p + h Δ`. -/
-noncomputable def algOneStep
+@[expose] noncomputable def algOneStep
     (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (h lam : ℝ) (p : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) :=
@@ -1178,7 +1180,7 @@ theorem algOneStep_def
   rfl
 
 /-- `k`-step trajectory of `algOneStep` starting from `p₀`. -/
-noncomputable def algOneIter
+@[expose] noncomputable def algOneIter
     (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (h lam : ℝ) (p₀ : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) (k : ℕ) :
     EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) :=
@@ -1265,7 +1267,7 @@ structure AdaptiveState (m n : ℕ) where
   theta : Fin m ⊕ Fin n → ℝ
 
 /-- Initial adaptive state `(p₀, v₀^2)` for the adaptive second-moment Gauss-Newton solver. -/
-noncomputable def algTwoInit
+@[expose] noncomputable def algTwoInit
     (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (p₀ : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) : AdaptiveState m n where
   p := p₀
@@ -1277,7 +1279,7 @@ theorem algTwoInit_def
     algTwoInit f p₀ = ⟨p₀, fun k ↦ (minimaxVec f p₀ k) ^ 2⟩ := rfl
 
 /-- Single step of the adaptive second-moment Gauss-Newton solver. -/
-noncomputable def algTwoStep
+@[expose] noncomputable def algTwoStep
     (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (h beta2 lam eps : ℝ) (s : AdaptiveState m n) : AdaptiveState m n :=
   let v : Fin m ⊕ Fin n → ℝ := minimaxVec f s.p
@@ -1304,7 +1306,7 @@ theorem algTwoStep_def
   rfl
 
 /-- `k`-step trajectory of `algTwoStep` starting from `s₀`. -/
-noncomputable def algTwoIter
+@[expose] noncomputable def algTwoIter
     (f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (h beta2 lam eps : ℝ) (s₀ : AdaptiveState m n) (k : ℕ) : AdaptiveState m n :=
   (algTwoStep f h beta2 lam eps)^[k] s₀

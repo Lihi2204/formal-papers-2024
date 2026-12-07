@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Regularized e-processes:
-   Anytime valid inference with knowledge-based efficiency gains", arXiv:2410.01427 (v2),
+   Anytime valid inference with knowledge-based efficiency gains", arXiv:2410.01427 (v4),
    https://arxiv.org/abs/2410.01427, DOI: https://doi.org/10.3150/25-bej1939. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ public import Papers.arxiv_2410_01427.RegularizedVille
 Unregularized and regularized e-possibilistic inferential models (`ePossUpperProb`,
 `ePossLowerProb`, `regEPossUpperProb`, `regEPossLowerProb`), stopping-nuisance contour domination,
 contour normalization dichotomy, strong anytime validity, uniform post-hoc probing safety, and
-likelihood-principle invariance (`arXiv:2410.01427v2`).
+likelihood-principle invariance (`arXiv:2410.01427v4`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ likelihood-principle invariance (`arXiv:2410.01427v2`).
 
 ## Source correspondence
 
-Reference: `imeval.tex` (`arXiv:2410.01427v2`):
+Reference: `imeval.tex` (`arXiv:2410.01427v4`):
 - `\label{SS:ims}`, `\eqref{eq:valid.vac}`, `\eqref{eq:strong.valid.vac}`,
   `\eqref{eq:uniform.valid.vac}`, `\eqref{eq:equivalence}`,
   `\label{re:typically}`: `ePossUpperProb`, `ePossLowerProb`,

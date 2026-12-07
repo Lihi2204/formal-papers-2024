@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timo Eckhardt and David Pym,
-   "Base-extension Semantics for S5 Modal Logic", arXiv:2403.19431 (v1),
-   https://arxiv.org/abs/2403.19431v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Base-extension Semantics for S5 Modal Logic", arXiv:2403.19431 (v3),
+   https://arxiv.org/abs/2403.19431v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2403_19431.Countermodel
 # Soundness of Multi-Agent $S5$ Base-Extension Semantics
 
 This module formalizes Section 5 (Theorem 5.4, *Soundness*) of Timo Eckhardt and David Pym,
-*Base-extension Semantics for S5 Modal Logic* (`arXiv:2403.19431v1`), proving the world-base
+*Base-extension Semantics for S5 Modal Logic* (`arXiv:2403.19431v3`), proving the world-base
 Truth Lemma (`s5Supports_worldBase_iff`), soundness of multi-agent $S5$ base-extension validity
 over any infinite atom type `P` (`s5Proof_of_s5BValid`), the full soundness and completeness
 equivalence (`s5BValid_iff_s5Proof`), sharpness counterexamples over all finite atom types
@@ -38,7 +38,7 @@ literal and consistency-guarded inductive relations of Appendix Step (iii)
 
 ## Source correspondence
 
-Corresponds to `S5-igpl_1_.tex` (`arXiv:2403.19431v1`):
+Corresponds to `S5-igpl_1_.tex` (`arXiv:2403.19431v3`):
 
 - Section 5, Theorem 5.4 (Soundness, `lines 917–940`) & Appendix Steps (v)–(vi)
   (`lines 1340–1342, 1446–1459`): `s5Supports_worldBase_iff`, `s5Proof_of_s5BValid`,

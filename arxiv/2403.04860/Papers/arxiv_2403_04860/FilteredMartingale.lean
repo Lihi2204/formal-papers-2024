@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hedy Attouch, Jalal Fadili, and Vyacheslav
    Kungurtsev, "The stochastic Ravine accelerated gradient method with general extrapolation
-   coefficients", arXiv:2403.04860 (v1), https://arxiv.org/abs/2403.04860. Original paper
+   coefficients", arXiv:2403.04860 (v2), https://arxiv.org/abs/2403.04860. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -30,7 +30,7 @@ Robbins–Siegmund almost-supermartingale convergence, almost-sure summability f
 second-moment square-root summability, and Hilbert-space inner-product conditional expectation
 vanishing from Section 4.1 and Appendix A of Hedy Attouch, Jalal Fadili, and Vyacheslav Kungurtsev,
 *"The stochastic Ravine accelerated gradient method with general extrapolation coefficients"*
-(`arXiv:2403.04860v1`).
+(`arXiv:2403.04860v2`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ vanishing from Section 4.1 and Appendix A of Hedy Attouch, Jalal Fadili, and Vya
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2403.04860v1`):
+From `main.tex` (`arXiv:2403.04860v2`):
 - Definition 4.1 (`\ell_+(\mathscr{F})`, `\ell^p_+(\mathscr{F})`, `\ell^p_+`, lines 823–829):
   `Papers.«arxiv-2403.04860».IsAdaptedNonnegSeq`,
   `Papers.«arxiv-2403.04860».IsAdaptedLpSummable`,

@@ -54,10 +54,10 @@ optimization under standard Lean axioms.
   `Papers.arxiv_2405_15545.half_mul_sgdTimeBound_opt_le`.
 
 ## Source correspondence
-In `neurips_2024.tex` (`arXiv:2405.15545v1`): `\eqref{eq:compl_p_S_indep}`,
+In `neurips_2024.tex` (`arXiv:2405.15545v2`): `\eqref{eq:compl_p_S_indep}`,
 `\label{thm:rennala_sgd_indep}`.
 ## Formalization Notes
-In `neurips_2024.tex` (`arXiv:2405.15545v1`), Theorem 5 (`\label{thm:opt_S_main}`, L385–399) writes
+In `neurips_2024.tex` (`arXiv:2405.15545v2`), Theorem 5 (`\label{thm:opt_S_main}`, L385–399) writes
 $S^* = \arg\min_{S \in \mathbb{N}} F(S)$ without $L_- > 0$; when $L_- = 0 < L_{\pm}$, $F(S)$ is
 strictly decreasing in $S \ge 1$ and has no minimizer over $\mathbb{N}$
 (`not_exists_argmin_pageObjectiveF_of_L_minus_zero`), whereas minimizing over $S \in [m]$

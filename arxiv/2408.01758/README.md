@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2408.01758v1`: "On weakly $S$-primary hyperideals"
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This folder formalizes Mahdi Anbarloei, *"On weakly $S$-primary hyperideals"* (`arXiv:2408.01758v1`, `main.tex`), in Lean 4 inside `namespace Papers.arxiv_2408_01758`, exported via [`Papers/arxiv_2408_01758.lean`](Papers/arxiv_2408_01758/) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using shared canonical `PaperLib` Krasner $(m, n)$-hyperring carriers (`CommKrasnerMNHyperring`, `MNHyperideal`, `MNModule`, `LocalizationMN`, `KrasnerQuotient`).
 
 Every compiled definition, example, proposition, theorem, and corollary of `arXiv:2408.01758v1` is formalized. Five statements in the preprint (Example 3.2, Theorem 3.8 for $n \ge 3$, Theorem 3.13(ii), Theorem 3.16 for $n \ge 3$, and Theorem 3.17 for $n \ge 3$) are false as literally stated under the existential $n$-tuple definition or misprinted set; for each, both the sharp repair (binary `n = 2` and/or strict universal `IsStrictWeaklyNArySPrimary` / `S = {1}`) and an explicit genuine-carrier counterexample in [`Errata.lean`](Papers/arxiv_2408_01758/Errata.lean) are proved (see [Formalization Notes](#formalization-notes)).

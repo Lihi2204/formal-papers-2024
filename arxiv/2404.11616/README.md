@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2404.11616v1` (*On Abstract Nonlinear Integro-Dynamic Equations in Time Scale*)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This formalization covers the sound definitions, preliminary time-scale results, range-compactness and composition propositions, Banach-space constructions, sharp local existence and uniqueness theorem (`thm-3.1`), and Section 3 worked example from `arXiv:2404.11616v1`, proves formal disproofs under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) for five irreparably false Section 3 claims (`lemma-3.2`, `Prop-3.6`, `prop-7`, `prop-8`, and the Main Theorem), and omits the strictly dependent global Banach contraction fixed-point proof of the Main Theorem.
 
 ## Source & Attribution
@@ -11,18 +13,6 @@ This formalization covers the sound definitions, preliminary time-scale results,
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Five Section 3 claims in `arXiv:2404.11616v1` are false even under all standing time-scale, semigroup, `(H1')`–`(H4')`, and `0 < M_F < ∞` hypotheses. Each literal claim is refuted under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and documented in [Formalization Notes](#formalization-notes):
-
-- **Lemma 3.2 (`lemma-3.2`, main.tex:490, `arXiv:2404.11616v1`)**: `Papers.arxiv_2404_11616.not_lemma_3_2_forward` and `Papers.arxiv_2404_11616.not_lemma_3_2` (detailed in [Formalization Notes](#formalization-notes)).
-- **Proposition 3.6 (`Prop-3.6`, main.tex:652, `arXiv:2404.11616v1`)**: `Papers.arxiv_2404_11616.not_prop_3_6` (detailed in [Formalization Notes](#formalization-notes)).
-- **Proposition 7 (`prop-7`, main.tex:678, `arXiv:2404.11616v1`)**: `Papers.arxiv_2404_11616.not_prop_7` (detailed in [Formalization Notes](#formalization-notes)).
-- **Proposition 8 (`prop-8`, main.tex:724, `arXiv:2404.11616v1`)**: `Papers.arxiv_2404_11616.not_prop_8` (detailed in [Formalization Notes](#formalization-notes)).
-- **Main Theorem (main.tex:737, `arXiv:2404.11616v1`)**: `Papers.arxiv_2404_11616.not_main_theorem_exists` and `Papers.arxiv_2404_11616.not_main_theorem` (detailed in [Formalization Notes](#formalization-notes)).
-
-Downstream results not formalized (depend on refuted `lemma-3.2`, `Prop-3.6`, `prop-7`, `prop-8`, Main Theorem): Main Theorem global Banach contraction fixed-point proof (main.tex:740–792).
 
 ## Scope
 

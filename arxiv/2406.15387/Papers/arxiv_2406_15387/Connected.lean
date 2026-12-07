@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander W. Byard, Brian Cai, Nathan P.
-   Jones, Lucy H. Vuong, David N. Yetter, "On Profinite Quandles", arXiv:2406.15387v1,
+   Jones, Lucy H. Vuong, David N. Yetter, "On Profinite Quandles", arXiv:2406.15387v2,
    https://arxiv.org/abs/2406.15387. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Group
 
 Formalization of the general theory of (profinitely) algebraically connected profinite quandles and
 profinite right coset quandles from Section 5 of Byard, Cai, Jones, Vuong, and Yetter, *On
-Profinite Quandles* (`arXiv:2406.15387v1`), proved in Lean under standard Lean axioms.
+Profinite Quandles* (`arXiv:2406.15387v2`), proved in Lean under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Profinite Quandles* (`arXiv:2406.15387v1`), proved in Lean under standard Lean a
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.15387v1`, Section 5, lines 1242--1352;
+- `main.tex` (`arXiv:2406.15387v2`, Section 5, lines 1242--1352;
   Definitions 5.1--5.2 are in `ProfiniteInn.lean`, and Lemma 5.5 is in `Basic.lean`):
   - Orbit-stabilizer bijection and Theorem 5.3 (lines 1258--1268): `profiniteInnStabilizer`,
     `profiniteRightCosetHomeomorphConnected`, `profiniteConnected_characterization_of_injective`,

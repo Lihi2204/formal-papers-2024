@@ -4,11 +4,11 @@ public import PaperLib.LinearAlgebra.QuantumInformation.SubspaceSuboptimality
 public import PaperLib.Probability.RandomMatrix.RealGaussianSeries
 public import Mathlib.Analysis.InnerProductSpace.TensorProduct
 public import Papers.arxiv_2412_12413.Defs
-public import TauCeti.Probability.Distributions.Gaussian.Affine
 
 import Mathlib.MeasureTheory.Integral.Prod
 import TauCeti.Analysis.InnerProductSpace.Trace.Free
 import TauCeti.MeasureTheory.Constructions.Pi
+import TauCeti.Probability.Distributions.Gaussian.Affine
 import TauCeti.Probability.Distributions.Gaussian.Moments
 
 /- Source paper attribution (adapted work):
@@ -62,18 +62,18 @@ restricted to low-rank subspaces"*, `arXiv:2412.12413v1` (Section 4.3).
 
 ## Source correspondence
 
-- `arXiv:2412.12413` +
+- `arXiv:2412.12413v1`,
   `Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex`:
-  - Eq. `\eqref{eqn:def_adjoint}`: `adjointTensorOp`, `adjointTensorOp_tensorProduct`
-  - Eq. `\eqref{eqn:def_separable_operators}`: `IsSeparablePositiveTensor`
-  - Eq. `\eqref{eqn:candidate_variable}`: `biweightedPMTrace`, `biweightedPMTrace_nonneg`,
+  - Eq. (57) (line 1257): `adjointTensorOp`, `adjointTensorOp_tensorProduct`
+  - Eq. (58) (line 1262): `IsSeparablePositiveTensor`
+  - Eq. (52) (line 1212): `biweightedPMTrace`, `biweightedPMTrace_nonneg`,
     `biweightedPMTrace_eq_tensor_trace`
-  - Lemma `\ref{lemma:trace_convexity}`: `re_trace_mul_conj_convex`
-  - Lemma `\ref{lem:trace_symmetrization_quadrature}`: `re_trace_symmetrization_quadrature`
-  - Eq. `\eqref{eqn:definition_L_hat}`: `gaussianWeightOp` (from `Defs.lean`)
-  - Lemma `\ref{lem:lower_bound_expectation_by_objective_function}`:
+  - Lemma 5 (line 1243): `re_trace_mul_conj_convex`
+  - Lemma 6 (line 1267): `re_trace_symmetrization_quadrature`
+  - Eq. (50) (line 1194): `gaussianWeightOp` (from `Defs.lean`)
+  - Lemma 4 (line 1220):
     `sum_re_trace_weightedPM_le_expectation_biweighted`
-  - Lemma `\ref{lem:upper_bound_expectation}`:
+  - Lemma 3 (line 1200):
     `sum_re_trace_weightedPM_le_three_mul_expectation`
 
 ## Formalization Notes
@@ -81,7 +81,7 @@ restricted to low-rank subspaces"*, `arXiv:2412.12413v1` (Section 4.3).
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -97,7 +97,7 @@ section TensorAdjointAndSeparable
 
 /-- Adjoint conjugation $\mathsf{Ad}_J[M] = (J \otimes J)\, M\, (J \otimes J)^\dagger$ of an
 endomorphism $M$ on $S \otimes_{\mathbb{C}} S$ by $J : S \to_{\mathbb{C}} S$. -/
-def adjointTensorOp {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
+@[expose] def adjointTensorOp {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
     [FiniteDimensional ℂ S] (J : S →ₗ[ℂ] S)
     (M : (S ⊗[ℂ] S) →ₗ[ℂ] (S ⊗[ℂ] S)) : (S ⊗[ℂ] S) →ₗ[ℂ] (S ⊗[ℂ] S) :=
   TensorProduct.map J J * M * LinearMap.adjoint (TensorProduct.map J J)
@@ -136,7 +136,7 @@ private lemma adjointTensorOp_smul {S : Type*} [NormedAddCommGroup S] [InnerProd
 
 /-- Separable positive cone on $S \otimes_{\mathbb{C}} S$ consisting of finite nonnegative real
 linear combinations of elementary tensor products of positive operators. -/
-def IsSeparablePositiveTensor {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
+@[expose] def IsSeparablePositiveTensor {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
     (C : (S ⊗[ℂ] S) →ₗ[ℂ] (S ⊗[ℂ] S)) : Prop :=
   ∃ a : ℕ, ∃ (lam : Fin a → ℝ) (A B : Fin a → (S →ₗ[ℂ] S)),
     (∀ i, 0 ≤ lam i) ∧ (∀ i, (A i).IsPositive) ∧ (∀ i, (B i).IsPositive) ∧
@@ -201,7 +201,7 @@ theorem isSeparablePositiveTensor_smul {S : Type*} [NormedAddCommGroup S]
 /-- Biweighted measurement trace pairing
 $\sum_i \mathrm{Re}\,\mathrm{Tr}(\rho\, L Q_i L^\dagger)\,
 \mathrm{Re}\,\mathrm{Tr}(\tau\, B Q_i B^\dagger)$. -/
-def biweightedPMTrace {S ι : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
+@[expose] def biweightedPMTrace {S ι : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
     [FiniteDimensional ℂ S] [Fintype ι] (Q : ι → (S →ₗ[ℂ] S)) (L B ρ τ : S →ₗ[ℂ] S) : ℝ :=
   ∑ i, (LinearMap.trace ℂ S (ρ * (L * Q i * LinearMap.adjoint L))).re *
     (LinearMap.trace ℂ S (τ * (B * Q i * LinearMap.adjoint B))).re

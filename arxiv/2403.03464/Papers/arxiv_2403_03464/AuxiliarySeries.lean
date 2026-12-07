@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Bouwknegt, Shane Chern, Bolin Han,
-   "q-Identities for parafermion theories", arXiv:2403.03464 (v1),
+   "q-Identities for parafermion theories", arXiv:2403.03464 (v2),
    https://arxiv.org/abs/2403.03464. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import PaperLib.NumberTheory.QSeries.JacobiTripleProduct
 # Auxiliary $q$-Series Identities: $S_M$ and Setup for $T_M, \widetilde{T}_M$
 
 This module formalizes the first part of Appendix B ("Some auxiliary series") of Bouwknegt,
-Chern, and Han, *"q-Identities for parafermion theories"* (`arXiv:2403.03464v1`), establishing
+Chern, and Han, *"q-Identities for parafermion theories"* (`arXiv:2403.03464v2`), establishing
 closed-form product evaluations and even/odd parity specializations for the finite auxiliary sum
 $S_M$, together with the definitions, four-fold sum reductions, and elimination steps for $T_M$ and
 $\widetilde{T}_M$ in Lean with standard axioms.

@@ -41,16 +41,16 @@ $e^\star_{[\gamma,\gamma']}\text{-}\mathrm{Int}$ from Section 3 of Saravanakumar
 ## Source correspondence
 
 - Source preprint: `main.tex` (`arXiv:2412.12554`, Section 3).
-- Definition 3.4: `IsEStarBiclosed`.
-- Definition 3.5: `eStarBiclosure`.
+- Definition 3.5: `IsEStarBiclosed`.
+- Definition 3.6: `eStarBiclosure`.
 - Proposition 3.12: `mem_eStarBiclosure_iff`.
 - Proposition 3.13: `subset_eStarBiclosure`, `eStarBiclosure_mono`,
   `eStarBiclosure_eq_self_iff`, `isEStarBiclosed_eStarBiclosure`, `eStarBiclosure_inter_subset`,
   `IsEStarRegularOp.eStarBiclosure_union`.
-- Definition 3.6: `eStarBiPreClosure`.
-- Remark ($\gamma' = X$): `eStarBiclosure_univOp`, `isEStarBiclosed_univOp_iff`,
+- Definition 3.7: `eStarBiPreClosure`.
+- Remark 3.6 ($\gamma' = X$): `eStarBiclosure_univOp`, `isEStarBiclosed_univOp_iff`,
   `eStarBiPreClosure_univOp`.
-- Proposition 3.4: `eStarBiPreClosure_idOp_subset`,
+- Proposition 3.14: `eStarBiPreClosure_idOp_subset`,
   `eStarClosure_subset_eStarBiPreClosure_of_inter_closed`,
   `eStarBiPreClosure_subset_eStarBiclosure`.
 - Theorem 3.1: `isEStarBiopen_tfae`.
@@ -63,15 +63,15 @@ $e^\star_{[\gamma,\gamma']}\text{-}\mathrm{Int}$ from Section 3 of Saravanakumar
   `eStarBiPreClosure_univ`, `eStarBiPreClosure_eq_self_iff`, `eStarBiPreClosure_mono`,
   `eStarBiPreClosure_union_subset`, `IsEStarRegularOp.eStarBiPreClosure_union`,
   `eStarBiPreClosure_inter_subset`.
-- Definition and Propositions on $e^\star_{[\gamma,\gamma']}$-interior: `eStarBiInterior`,
-  `isEStarBiopen_eStarBiInterior`, `eStarBiInterior_eq_self_iff`, `eStarBiInterior_idem`,
-  `eStarBiInterior_subset`, `eStarBiInterior_mono`, `union_eStarBiInterior_subset`,
-  `eStarBiInterior_inter_subset`, `compl_eStarBiInterior`, `compl_eStarBiclosure`,
-  `eStarBiInterior_compl`, `eStarBiclosure_compl`.
+- Definition 3.8 and Propositions 3.15–3.16 on $e^\star_{[\gamma,\gamma']}$-interior:
+  `eStarBiInterior`, `isEStarBiopen_eStarBiInterior`, `eStarBiInterior_eq_self_iff`,
+  `eStarBiInterior_idem`, `eStarBiInterior_subset`, `eStarBiInterior_mono`,
+  `union_eStarBiInterior_subset`, `eStarBiInterior_inter_subset`, `compl_eStarBiInterior`,
+  `compl_eStarBiclosure`, `eStarBiInterior_compl`, `eStarBiclosure_compl`.
 
 ## Formalization Notes
 
-- In Proposition 3.4 and Theorem 3.2, the paper asserts unconditionally that
+- In Proposition 3.14 and Theorem 3.2, the paper asserts unconditionally that
   $e^\star\mathrm{Cl}(A) \subseteq e^\star\mathrm{Cl}_{[\gamma,\gamma']}(A)$ and that
   $e^\star\mathrm{Cl}_{[\gamma,\gamma']}(A)$ is $e^\star$-closed. Because binary intersections of
   $e^\star$-open sets need not be $e^\star$-open, the chain
@@ -86,18 +86,20 @@ $e^\star_{[\gamma,\gamma']}\text{-}\mathrm{Int}$ from Section 3 of Saravanakumar
   `Papers/arxiv_2412_12554/Examples.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_12554
 
 open Set TopologicalSpace
+open scoped _root_.Papers.arxiv_2412_12554
 
 section Biclosed
 
 variable {X : Type*} [TopologicalSpace X]
 
-/-- A subset $F \subseteq X$ is **$e^\star_{[\gamma,\gamma']}$-closed** (Definition 3.4) if its
+/-- A subset $F \subseteq X$ is **$e^\star_{[\gamma,\gamma']}$-closed** (Definition 3.5) if its
 complement $X \setminus F$ is $e^\star_{[\gamma,\gamma']}$-open. -/
+@[expose]
 def IsEStarBiclosed (γ γ' : EStarOperation X) (F : Set X) : Prop :=
   IsEStarBiopen γ γ' Fᶜ
 
@@ -165,7 +167,7 @@ theorem IsEStarRegularOp.union_isEStarBiclosed {γ γ' : EStarOperation X}
   rw [isEStarBiclosed_iff, compl_union]
   exact hγ.inter_isEStarBiopen hγ' hA hB
 
-/-- Remark item 2: A subset $F \subseteq X$ is $e^\star_{[\gamma, X]}$-closed if and only if $F$
+/-- Remark 3.6 (2): A subset $F \subseteq X$ is $e^\star_{[\gamma, X]}$-closed if and only if $F$
 is $e^\star_\gamma$-closed. -/
 theorem isEStarBiclosed_univOp_iff {γ : EStarOperation X} {F : Set X} :
     IsEStarBiclosed γ EStarOperation.univOp F ↔ IsEStarOpClosed γ F :=
@@ -178,8 +180,9 @@ section Biclosure
 variable {X : Type*} [TopologicalSpace X]
 
 /-- The **$e^\star_{[\gamma,\gamma']}$-closure** $e^\star_{[\gamma,\gamma']}\text{-}\mathrm{Cl}(A)$
-of $A \subseteq X$ (Definition 3.5) is the intersection of all
+of $A \subseteq X$ (Definition 3.6) is the intersection of all
 $e^\star_{[\gamma,\gamma']}$-closed subsets of $X$ containing $A$. -/
+@[expose]
 def eStarBiclosure (γ γ' : EStarOperation X) (A : Set X) : Set X :=
   ⋂₀ {F : Set X | IsEStarBiclosed γ γ' F ∧ A ⊆ F}
 
@@ -283,7 +286,7 @@ theorem IsEStarRegularOp.eStarBiclosure_union {γ γ' : EStarOperation X}
     (union_subset_union subset_eStarBiclosure subset_eStarBiclosure) ?_
   exact hγ.union_isEStarBiclosed hγ' isEStarBiclosed_eStarBiclosure isEStarBiclosed_eStarBiclosure
 
-/-- Remark item 1:
+/-- Remark 3.6 (1):
 $e^\star_{[\gamma, X]}\text{-}\mathrm{Cl}(A) = e^\star_\gamma\text{-}\mathrm{Cl}(A)$. -/
 theorem eStarBiclosure_univOp (γ : EStarOperation X) (A : Set X) :
     eStarBiclosure γ EStarOperation.univOp A = eStarOpClosure γ A := by
@@ -295,9 +298,10 @@ section BiPreClosure
 
 variable {X : Type*} [TopologicalSpace X]
 
-/-- The operator $e^\star\mathrm{Cl}_{[\gamma,\gamma']}(A)$ (Definition 3.6)
+/-- The operator $e^\star\mathrm{Cl}_{[\gamma,\gamma']}(A)$ (Definition 3.7)
 consists of all points $x \in X$ such that $(U^\gamma \cap W^{\gamma'}) \cap A \neq \emptyset$ for
 every pair of $e^\star$-open subsets $U, W \subseteq X$ containing $x$. -/
+@[expose]
 def eStarBiPreClosure (γ γ' : EStarOperation X) (A : Set X) : Set X :=
   {x : X | ∀ U W : Set X, IsEStarOpen U → IsEStarOpen W → x ∈ U → x ∈ W →
     (γ U ∩ γ' W ∩ A).Nonempty}
@@ -316,7 +320,7 @@ lemma mem_eStarBiPreClosure_iff {γ γ' : EStarOperation X} {A : Set X} {x : X} 
       ∀ U W : Set X, IsEStarOpen U → IsEStarOpen W → x ∈ U → x ∈ W → (γ U ∩ γ' W ∩ A).Nonempty :=
   Iff.rfl
 
-/-- Remark item 3: $e^\star\mathrm{Cl}_{[\gamma, X]}(A) = e^\star\mathrm{Cl}_\gamma(A)$. -/
+/-- Remark 3.6 (3): $e^\star\mathrm{Cl}_{[\gamma, X]}(A) = e^\star\mathrm{Cl}_\gamma(A)$. -/
 theorem eStarBiPreClosure_univOp (γ : EStarOperation X) (A : Set X) :
     eStarBiPreClosure γ EStarOperation.univOp A = eStarOpPreClosure γ A := by
   ext x
@@ -357,7 +361,7 @@ theorem eStarBiPreClosure_mono {γ γ' : EStarOperation X} {A B : Set X} (h : A 
   intro x hx U W hU hW hxU hxW
   exact (hx U W hU hW hxU hxW).mono (inter_subset_inter_right _ h)
 
-/-- Proposition 3.4 (`\label{p3.4}`, unconditional first step):
+/-- Proposition 3.14 (unconditional first step):
 $e^\star\mathrm{Cl}_{[\mathrm{id},\mathrm{id}]}(A) \subseteq
 e^\star\mathrm{Cl}_{[\gamma,\gamma']}(A)$. -/
 theorem eStarBiPreClosure_idOp_subset (γ γ' : EStarOperation X) (A : Set X) :
@@ -366,7 +370,7 @@ theorem eStarBiPreClosure_idOp_subset (γ γ' : EStarOperation X) (A : Set X) :
   exact (hx U W hU hW hxU hxW).mono
     (inter_subset_inter_left _ (inter_subset_inter (γ.subset_apply hU) (γ'.subset_apply hW)))
 
-/-- Proposition 3.4 (`\label{p3.4}`, intersection-closed bridge): When binary intersections of
+/-- Proposition 3.14 (intersection-closed bridge): When binary intersections of
 $e^\star$-open subsets are $e^\star$-open,
 $e^\star\mathrm{Cl}(A) \subseteq e^\star\mathrm{Cl}_{[\gamma,\gamma']}(A)$. -/
 theorem eStarClosure_subset_eStarBiPreClosure_of_inter_closed
@@ -378,7 +382,7 @@ theorem eStarClosure_subset_eStarBiPreClosure_of_inter_closed
   exact hmem.mono
     (inter_subset_inter_left _ (inter_subset_inter (γ.subset_apply hU) (γ'.subset_apply hW)))
 
-/-- Proposition 3.4 (`\label{p3.4}`, second step):
+/-- Proposition 3.14 (second step):
 $e^\star\mathrm{Cl}_{[\gamma,\gamma']}(A) \subseteq
 e^\star_{[\gamma,\gamma']}\text{-}\mathrm{Cl}(A)$. -/
 theorem eStarBiPreClosure_subset_eStarBiclosure (γ γ' : EStarOperation X) (A : Set X) :
@@ -554,6 +558,7 @@ variable {X : Type*} [TopologicalSpace X]
 /-- The **$e^\star_{[\gamma,\gamma']}$-interior**
 $e^\star_{[\gamma,\gamma']}\text{-}\mathrm{Int}(A)$ of $A \subseteq X$ is the union of all
 $e^\star_{[\gamma,\gamma']}$-open subsets of $X$ contained in $A$. -/
+@[expose]
 def eStarBiInterior (γ γ' : EStarOperation X) (A : Set X) : Set X :=
   ⋃₀ {U : Set X | IsEStarBiopen γ γ' U ∧ U ⊆ A}
 

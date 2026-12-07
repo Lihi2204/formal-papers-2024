@@ -12,6 +12,7 @@ module
 -/
 
 public import PaperLib.NumberTheory.BernoulliPolynomial.GeneratingKernel
+public import PaperLib.NumberTheory.LSeries.HurwitzEulerMaclaurin
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.NumberTheory.LSeries.HurwitzZeta
@@ -27,71 +28,91 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Laplace Transform Identities and Hurwitz Zeta Series
 
 This module formalizes the Laplace transform and Hurwitz zeta results of Section 6
-(`\label{section6}`, lines 802–918) of Ezgi Polat and Yilmaz Simsek, *Formulas of special
-polynomials involving Bernoulli polynomials derived from matrix equations and Laplace transform*
-(`arXiv:2406.08503v1`), under standard Lean axioms.
+(`main.tex:802–918`) of Ezgi Polat and Yilmaz Simsek, *Formulas of special polynomials involving
+Bernoulli polynomials derived from matrix equations and Laplace transform* (`arXiv:2406.08503v1`),
+under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2406.08503».laplaceTruncTerm`, `Papers.«arxiv-2406.08503».laplaceTruncTerm_eq`,
-  `Papers.«arxiv-2406.08503».integral_Ioi_pow_mul_exp_neg`,
-  `Papers.«arxiv-2406.08503».integral_Ioi_ofReal_pow_mul_exp_neg`: finite-interval $[0, T]$ and
+- `Papers.arxiv_2406_08503.laplaceTruncTerm`, `Papers.arxiv_2406_08503.laplaceTruncTerm_eq`,
+  `Papers.arxiv_2406_08503.integral_Ioi_pow_mul_exp_neg`,
+  `Papers.arxiv_2406_08503.integral_Ioi_ofReal_pow_mul_exp_neg`: finite-interval $[0, T]$ and
   improper $(0, \infty)$ Laplace transforms of monomials $t^n$.
-- `Papers.«arxiv-2406.08503».errata_theorem5_series_not_summable`,
-  `Papers.«arxiv-2406.08503».integral_Ioi_mul_exp_div_one_sub_exp_eq_hurwitzZeta`,
-  `Papers.«arxiv-2406.08503».corollary3_riemannZeta_two`,
-  `Papers.«arxiv-2406.08503».theorem5_truncated_laplace_hasSum`: divergence of the formal
-  infinite series in Theorem 5 (`\label{bx13}`) and Corollary 3, exact Hurwitz and Riemann zeta
+- `Papers.arxiv_2406_08503.errata_theorem5_series_not_summable`,
+  `Papers.arxiv_2406_08503.errata_theorem5_partial_sums_not_tendsto`,
+  `Papers.arxiv_2406_08503.errata_corollary3_series_not_summable`,
+  `Papers.arxiv_2406_08503.errata_corollary3_partial_sums_not_tendsto`,
+  `Papers.arxiv_2406_08503.integral_Ioi_mul_exp_div_one_sub_exp_eq_hurwitzZeta`,
+  `Papers.arxiv_2406_08503.integral_Ioi_mul_exp_div_one_sub_exp_eq_hurwitzZeta_of_pos`,
+  `Papers.arxiv_2406_08503.corollary3_riemannZeta_two`,
+  `Papers.arxiv_2406_08503.theorem5_truncated_laplace_hasSum`: divergence of the formal
+  infinite series in Theorem 5 (Eq. `(6.9)`) and Corollary 3, exact Hurwitz and Riemann zeta
   Laplace integrals at $s = 2$, and convergent truncated-interval Laplace series on $0 < T < 2\pi$.
-- `Papers.«arxiv-2406.08503».theorem6Summand`,
-  `Papers.«arxiv-2406.08503».errata_theorem6_series_not_summable`,
-  `Papers.«arxiv-2406.08503».integral_Ioi_mul_exp_neg_eq_inv_sq`,
-  `Papers.«arxiv-2406.08503».theorem6_truncated_laplace_hasSum`: algebraic decomposition and
-  divergence of the series in Theorem 6 (`\label{af-I0a}`), exact Laplace transform of $u e^{-au}$,
+- `Papers.arxiv_2406_08503.theorem6Summand`,
+  `Papers.arxiv_2406_08503.errata_theorem6_series_not_summable`,
+  `Papers.arxiv_2406_08503.errata_theorem6_partial_sums_not_tendsto`,
+  `Papers.arxiv_2406_08503.integral_Ioi_mul_exp_neg_eq_inv_sq`,
+  `Papers.arxiv_2406_08503.theorem6_truncated_laplace_hasSum`: algebraic decomposition and
+  divergence of the series in Theorem 6 (Eq. `(6.10)`), exact Laplace transform of $u e^{-au}$,
   and convergent truncated-interval Laplace series on $0 < T < 2\pi$.
-- `Papers.«arxiv-2406.08503».iteratedDeriv_bernoulli_aeval_sub`,
-  `Papers.«arxiv-2406.08503».errata_theorem7_series_not_summable`,
-  `Papers.«arxiv-2406.08503».theorem7_integral_Ioi_eq_hurwitzZeta`,
-  `Papers.«arxiv-2406.08503».theorem7_truncated_laplace_hasSum`: $k$-th partial derivative of
-  $B_n(y - x)$, divergence of the formal series in Theorem 7 (`\label{bnx4}`), exact Laplace
+- `Papers.arxiv_2406_08503.iteratedDeriv_bernoulli_aeval_sub`,
+  `Papers.arxiv_2406_08503.errata_theorem7_series_not_summable`,
+  `Papers.arxiv_2406_08503.errata_theorem7_partial_sums_not_tendsto`,
+  `Papers.arxiv_2406_08503.theorem7_integral_Ioi_eq_hurwitzZeta`,
+  `Papers.arxiv_2406_08503.theorem7_integral_Ioi_eq_hurwitzZeta_of_pos`,
+  `Papers.arxiv_2406_08503.theorem7_truncated_laplace_hasSum`: $k$-th partial derivative of
+  $B_n(y - x)$, divergence of the formal series in Theorem 7 (Eq. `(6.11)`), exact Laplace
   integral for $\zeta(k + 2, y)$, and convergent truncated-interval Laplace series on
   $0 < T < 2\pi$.
 
 ## Source correspondence
 
-- `main.tex` (`\label{section6}`, `arXiv:2406.08503v1`):
-  - Monomial Laplace transform (lines 815–819): `laplaceTruncTerm`, `laplaceTruncTerm_eq`,
+- `main.tex` (Section 6, lines 802–918, `arXiv:2406.08503v1`):
+  - Monomial Laplace transform (`main.tex:815–819`): `laplaceTruncTerm`, `laplaceTruncTerm_eq`,
     `integral_Ioi_pow_mul_exp_neg`, `integral_Ioi_ofReal_pow_mul_exp_neg`
-  - Theorem 5 (`\label{bx13}`, lines 822–828): `errata_theorem5_series_not_summable`,
-    `hasSum_one_div_nat_add_sq`, `integral_Ioi_mul_exp_div_one_sub_exp_eq_tsum`,
-    `integral_Ioi_mul_exp_div_one_sub_exp_eq_hurwitzZeta`, `theorem5_truncated_laplace_hasSum`
-  - Theorem 6 (`\label{af-I0a}`, lines 845–852): `theorem6Summand`, `theorem6Summand_eq`,
-    `errata_theorem6_series_not_summable`, `integral_Ioi_mul_exp_neg_eq_inv_sq`,
-    `theorem6_truncated_laplace_hasSum`
-  - Corollary 3 (lines 867–872): `corollary3_riemannZeta_two`
-  - Theorem 7 (`\label{bnx4}`, lines 906–913): `iteratedDeriv_bernoulli_aeval`,
+  - Theorem 5 / Eq. `(6.9)` (`main.tex:822–828`): `errata_theorem5_series_not_summable`,
+    `errata_theorem5_partial_sums_not_tendsto`, `hasSum_one_div_nat_add_sq`,
+    `integral_Ioi_mul_exp_div_one_sub_exp_eq_tsum`,
+    `integral_Ioi_mul_exp_div_one_sub_exp_eq_hurwitzZeta`,
+    `integral_Ioi_mul_exp_div_one_sub_exp_eq_hurwitzZeta_of_pos`,
+    `theorem5_truncated_laplace_hasSum`
+  - Theorem 6 / Eq. `(6.10)` (`main.tex:845–852`): `theorem6Summand`, `theorem6Summand_eq`,
+    `errata_theorem6_series_not_summable`, `errata_theorem6_partial_sums_not_tendsto`,
+    `integral_Ioi_mul_exp_neg_eq_inv_sq`, `theorem6_truncated_laplace_hasSum`
+  - Corollary 3 (`main.tex:867–872`): `errata_corollary3_series_not_summable`,
+    `errata_corollary3_partial_sums_not_tendsto`, `corollary3_riemannZeta_two`
+  - Theorem 7 / Eq. `(6.11)` (`main.tex:906–913`): `iteratedDeriv_bernoulli_aeval`,
     `iteratedDeriv_bernoulli_aeval_sub`, `errata_theorem7_series_not_summable`,
-    `theorem7_integral_Ioi_eq_tsum`, `theorem7_integral_Ioi_eq_hurwitzZeta`,
+    `errata_theorem7_partial_sums_not_tendsto`, `theorem7_integral_Ioi_eq_tsum`,
+    `theorem7_integral_Ioi_eq_hurwitzZeta`, `theorem7_integral_Ioi_eq_hurwitzZeta_of_pos`,
     `theorem7_truncated_laplace_hasSum`
 
 ## Formalization notes
 
-- **Divergent series in Theorems 5 (`\label{bx13}`), 6 (`\label{af-I0a}`), and 7 (`\label{bnx4}`),
-  and Corollary 3**: in `main.tex`, integrating the Bernoulli exponential generating function
-  term-by-term over $(0, \infty)$ exchanges $\sum_{n=0}^\infty$ with $\int_0^\infty$ outside the
-  disk of convergence $\|u\| < 2\pi$ and assigns improper Laplace values at purely imaginary
-  parameters $i b$ and $1 + i b$. Because $|B_n(z)/n!|$ decays with exact radius $2\pi$, the
-  resulting infinite series diverge (`errata_theorem5_series_not_summable`,
-  `errata_theorem6_series_not_summable`, `errata_theorem7_series_not_summable`). In Corollary 3,
-  the text also omits specializing $a = 1$. Valid identities hold both on $(0, \infty)$ for the
-  unexpanded Laplace integrals (`integral_Ioi_mul_exp_div_one_sub_exp_eq_hurwitzZeta`,
-  `corollary3_riemannZeta_two`, `integral_Ioi_mul_exp_neg_eq_inv_sq`,
-  `theorem7_integral_Ioi_eq_hurwitzZeta`) and on finite intervals $[0, T]$ with $0 < T < 2\pi$
-  (`theorem5_truncated_laplace_hasSum`, `theorem6_truncated_laplace_hasSum`,
-  `theorem7_truncated_laplace_hasSum`).
+- **Divergent series in Theorems 5–7 and Corollary 3 (`main.tex:822–913`)**: in `main.tex`,
+  integrating the Bernoulli exponential generating function term-by-term over $(0, \infty)$
+  exchanges $\sum_{n=0}^\infty$ with $\int_0^\infty$ outside the disk of convergence
+  $\|u\| < 2\pi$ and assigns improper Laplace values at purely imaginary parameters $i b$ and
+  $1 + i b$. Because $|B_n(z)/n!|$ decays with exact radius $2\pi$, the terms are unbounded in
+  norm and the resulting infinite series neither are summable nor converge via partial sums
+  (`errata_theorem5_series_not_summable`, `errata_theorem5_partial_sums_not_tendsto`,
+  `errata_corollary3_series_not_summable`, `errata_corollary3_partial_sums_not_tendsto`,
+  `errata_theorem6_series_not_summable`, `errata_theorem6_partial_sums_not_tendsto`,
+  `errata_theorem7_series_not_summable`, `errata_theorem7_partial_sums_not_tendsto`).
+  In Corollary 3, the text also omits specializing $a = 1$. In Theorem 7 (`main.tex:900, 909`),
+  the factor $\frac{(-1)^{k+1}}{(k+1)!}$ carries an extra minus sign relative to
+  $\frac{(-1)^k}{(k+1)!}$ because $e^{-t} - 1 = -(1 - e^{-t})$, and the statement omits $x \ne 0$.
+  Valid identities hold both on $(0, \infty)$ for the unexpanded Laplace integrals
+  (`integral_Ioi_mul_exp_div_one_sub_exp_eq_tsum`,
+  `integral_Ioi_mul_exp_div_one_sub_exp_eq_hurwitzZeta`,
+  `integral_Ioi_mul_exp_div_one_sub_exp_eq_hurwitzZeta_of_pos`, `corollary3_riemannZeta_two`,
+  `integral_Ioi_mul_exp_neg_eq_inv_sq`, `theorem7_integral_Ioi_eq_tsum`,
+  `theorem7_integral_Ioi_eq_hurwitzZeta`, `theorem7_integral_Ioi_eq_hurwitzZeta_of_pos`) and on
+  finite intervals $[0, T]$ with $0 < T < 2\pi$ (`theorem5_truncated_laplace_hasSum`,
+  `theorem6_truncated_laplace_hasSum`, `theorem7_truncated_laplace_hasSum`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_08503
 
@@ -107,7 +128,7 @@ noncomputable def laplaceTruncTerm (n : ℕ) (c : ℂ) (T : ℝ) : ℂ :=
 
 /-- Definitional formula for `laplaceTruncTerm`. -/
 theorem laplaceTruncTerm_def (n : ℕ) (c : ℂ) (T : ℝ) :
-    laplaceTruncTerm n c T = ∫ t in (0 : ℝ)..T, (t : ℂ) ^ n * Complex.exp (-c * (t : ℂ)) :=
+    laplaceTruncTerm n c T = ∫ t in (0 : ℝ)..T, (t : ℂ) ^ n * Complex.exp (-c * (t : ℂ)) := by
   rfl
 
 /-- At $c = 0$, the finite-interval Laplace integral evaluates to $T^{n+1} / (n + 1)$. -/
@@ -264,8 +285,8 @@ theorem integrableOn_Ioi_pow_mul_exp_neg (n : ℕ) {y : ℝ} (hy : 0 < y) :
     (fun _ ht ↦ mul_nonneg (pow_nonneg ht.out.le n) (Real.exp_pos _).le)
     (tendsto_realLaplaceAntideriv_atTop n hy)
 
-/-- Improper Laplace transform of monomials (Eq. `(6.3)`): for all $n \in \mathbb{N}$ and $y > 0$,
-$\int_0^\infty t^n e^{-y t}\,dt = n! / y^{n+1}$. -/
+/-- Improper Laplace transform of monomials (`main.tex:815–819`): for all $n \in \mathbb{N}$ and
+$y > 0$, $\int_0^\infty t^n e^{-y t}\,dt = n! / y^{n+1}$. -/
 theorem integral_Ioi_pow_mul_exp_neg (n : ℕ) {y : ℝ} (hy : 0 < y) :
     ∫ t in Ioi (0 : ℝ), t ^ n * Real.exp (-y * t) = (n.factorial : ℝ) / y ^ (n + 1) := by
   rw [integral_Ioi_of_hasDerivAt_of_nonneg' (fun t _ ↦ hasDerivAt_realLaplaceAntideriv n hy t)
@@ -428,32 +449,91 @@ private lemma hasSum_intervalIntegral_of_summable_Ioc {T : ℝ} (hT0 : 0 < T) (F
   refine hres.congr_fun fun n ↦ ?_
   rw [intervalIntegral.integral_of_le hT0.le]
 
+private lemma not_tendsto_partial_sums_of_not_bddAbove_norm {f : ℕ → ℂ}
+    (hf : ¬ BddAbove (Set.range fun n : ℕ ↦ ‖f n‖)) (L : ℂ) :
+    ¬ Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.range N, f n) atTop (𝓝 L) := by
+  intro hL
+  have hshift : Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.range (N + 1), f n) atTop (𝓝 L) :=
+    hL.comp (tendsto_add_atTop_nat 1)
+  have hdiff : Tendsto (fun N : ℕ ↦ f N) atTop (𝓝 0) := by
+    have h := hshift.sub hL
+    simp only [sub_self] at h
+    refine h.congr fun N ↦ ?_
+    rw [Finset.sum_range_succ, add_sub_cancel_left]
+  exact hf hdiff.norm.bddAbove_range
+
 end AnalyticHelpers
 
 section Theorem5AndCorollary3
 
-/-- Disproof of convergence of the formal infinite series in Theorem 5 (`\label{bx13}`,
-Eq. `(6.4)`) and Corollary 3: for every $a, b \in \mathbb{R}$ with $b \ne 0$, the series
-$\sum_{n=0}^\infty \frac{i^{n-1} B_n(a - i b)}{b^{n+1}}$ is not summable. -/
+private lemma not_bddAbove_norm_theorem5 (a b : ℝ) (hb : b ≠ 0) :
+    ¬ BddAbove (Set.range fun n : ℕ ↦
+      ‖Complex.I ^ (n - 1 : ℤ) *
+        Polynomial.aeval ((a : ℂ) - Complex.I * (b : ℂ)) (Polynomial.bernoulli n) /
+        (b : ℂ) ^ (n + 1)‖) := by
+  rintro ⟨B, hB⟩
+  refine not_bddAbove_aeval_bernoulli_div_pow ((a : ℂ) - Complex.I * (b : ℂ)) (abs_pos.mpr hb)
+    ⟨|b| * B, ?_⟩
+  rintro _ ⟨n, rfl⟩
+  have hle : ‖Complex.I ^ (n - 1 : ℤ) *
+      Polynomial.aeval ((a : ℂ) - Complex.I * (b : ℂ)) (Polynomial.bernoulli n) /
+      (b : ℂ) ^ (n + 1)‖ ≤ B := hB ⟨n, rfl⟩
+  have hb_abs : |b| ≠ 0 := abs_ne_zero.mpr hb
+  have hnorm : ‖Complex.I ^ (n - 1 : ℤ) *
+      Polynomial.aeval ((a : ℂ) - Complex.I * (b : ℂ)) (Polynomial.bernoulli n) /
+      (b : ℂ) ^ (n + 1)‖ =
+      ‖Polynomial.aeval ((a : ℂ) - Complex.I * (b : ℂ)) (Polynomial.bernoulli n)‖ /
+        (|b| ^ n * |b|) := by
+    rw [norm_div, norm_mul, norm_zpow, Complex.norm_I, one_zpow, one_mul, norm_pow,
+      Complex.norm_real, Real.norm_eq_abs, pow_succ]
+  rw [hnorm] at hle
+  calc ‖Polynomial.aeval ((a : ℂ) - Complex.I * (b : ℂ)) (Polynomial.bernoulli n)‖ / |b| ^ n
+    _ = |b| * (‖Polynomial.aeval ((a : ℂ) - Complex.I * (b : ℂ)) (Polynomial.bernoulli n)‖ /
+          (|b| ^ n * |b|)) := by field_simp [hb_abs]
+    _ ≤ |b| * B := mul_le_mul_of_nonneg_left hle (abs_nonneg b)
+
+/-- Disproof of convergence of the formal infinite series in Theorem 5 (Eq. `(6.9)`,
+`main.tex:822–828`) and Corollary 3 (`main.tex:867–872`): for every $a, b \in \mathbb{R}$ with
+$b \ne 0$, the series $\sum_{n=0}^\infty \frac{i^{n-1} B_n(a - i b)}{b^{n+1}}$ is not summable. -/
 theorem errata_theorem5_series_not_summable (a b : ℝ) (hb : b ≠ 0) :
     ¬ Summable (fun n : ℕ ↦
       Complex.I ^ (n - 1 : ℤ) *
         Polynomial.aeval ((a : ℂ) - Complex.I * (b : ℂ)) (Polynomial.bernoulli n) /
         (b : ℂ) ^ (n + 1)) := by
   intro hs
-  have hnorm_sum : Summable (fun n : ℕ ↦
-      ‖Polynomial.aeval ((a : ℂ) - Complex.I * (b : ℂ)) (Polynomial.bernoulli n)‖ /
-        |b| ^ n) := by
-    have hscaled := (hs.norm).mul_left |b|
-    refine hscaled.congr fun n ↦ ?_
-    rw [norm_div, norm_mul, norm_zpow, Complex.norm_I, one_zpow, one_mul, norm_pow,
-      Complex.norm_real, Real.norm_eq_abs, pow_succ]
-    have hb_abs : |b| ≠ 0 := abs_ne_zero.mpr hb
-    field_simp [hb_abs]
-  have ht := hnorm_sum.tendsto_cofinite_zero
+  have ht := hs.norm.tendsto_cofinite_zero
   rw [Nat.cofinite_eq_atTop] at ht
-  exact not_bddAbove_aeval_bernoulli_div_pow ((a : ℂ) - Complex.I * (b : ℂ)) (abs_pos.mpr hb)
-    ht.bddAbove_range
+  exact not_bddAbove_norm_theorem5 a b hb ht.bddAbove_range
+
+/-- Disproof of classical partial-sum convergence for Theorem 5 (Eq. `(6.9)`,
+`main.tex:822–828`): for every $a, b \in \mathbb{R}$ with $b \ne 0$, the sequence of partial sums
+does not converge to any limit $L \in \mathbb{C}$. -/
+theorem errata_theorem5_partial_sums_not_tendsto (a b : ℝ) (hb : b ≠ 0) (L : ℂ) :
+    ¬ Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.range N,
+      Complex.I ^ (n - 1 : ℤ) *
+        Polynomial.aeval ((a : ℂ) - Complex.I * (b : ℂ)) (Polynomial.bernoulli n) /
+        (b : ℂ) ^ (n + 1)) atTop (𝓝 L) :=
+  not_tendsto_partial_sums_of_not_bddAbove_norm (not_bddAbove_norm_theorem5 a b hb) L
+
+/-- Disproof of convergence of the formal infinite series in Corollary 3 (`main.tex:867–872`):
+for every $a \in \mathbb{R}$ and $b > 1$, the series
+$\sum_{n=0}^\infty \frac{i^{n-1} B_n(a - i b)}{b^{n+1}}$ is not summable. -/
+theorem errata_corollary3_series_not_summable (a : ℝ) {b : ℝ} (hb : 1 < b) :
+    ¬ Summable (fun n : ℕ ↦
+      Complex.I ^ (n - 1 : ℤ) *
+        Polynomial.aeval ((a : ℂ) - Complex.I * (b : ℂ)) (Polynomial.bernoulli n) /
+        (b : ℂ) ^ (n + 1)) :=
+  errata_theorem5_series_not_summable a b (by linarith)
+
+/-- Disproof of classical partial-sum convergence for Corollary 3 (`main.tex:867–872`):
+for every $a \in \mathbb{R}$ and $b > 1$, the sequence of partial sums does not converge to any
+limit $L \in \mathbb{C}$. -/
+theorem errata_corollary3_partial_sums_not_tendsto (a : ℝ) {b : ℝ} (hb : 1 < b) (L : ℂ) :
+    ¬ Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.range N,
+      Complex.I ^ (n - 1 : ℤ) *
+        Polynomial.aeval ((a : ℂ) - Complex.I * (b : ℂ)) (Polynomial.bernoulli n) /
+        (b : ℂ) ^ (n + 1)) atTop (𝓝 L) :=
+  errata_theorem5_partial_sums_not_tendsto a b (by linarith) L
 
 /-- Series-integral identity for the Laplace transform of $t / (1 - e^{-t})$ at $a > 0$:
 $\sum_{n=0}^\infty \frac{1}{(n + a)^2} = \int_0^\infty \frac{t e^{-a t}}{1 - e^{-t}}\,dt$. -/
@@ -515,7 +595,20 @@ theorem integral_Ioi_mul_exp_div_one_sub_exp_eq_hurwitzZeta {a : ℝ} (ha : a �
     (by norm_num : (1 : ℝ) < (2 : ℂ).re)
   exact hcpx.unique hzeta
 
-/-- Corollary 3 (specializing $a = 1$):
+/-- Exact Hurwitz zeta Laplace integral at $s = 2$ on the full domain $a > 0$ of Theorem 5
+(`main.tex:822–828`): $\int_0^\infty \frac{t e^{-a t}}{1 - e^{-t}}\,dt = \zeta(2, a)$. -/
+theorem integral_Ioi_mul_exp_div_one_sub_exp_eq_hurwitzZeta_of_pos {a : ℝ} (ha : 0 < a) :
+    ((∫ t in Ioi (0 : ℝ), t * Real.exp (-a * t) / (1 - Real.exp (-t)) : ℝ) : ℂ) =
+      HurwitzZeta.hurwitzZetaPos a 2 := by
+  have hcpx : HasSum (fun n : ℕ ↦ 1 / ((n : ℂ) + (a : ℂ)) ^ (2 : ℂ))
+      ((∫ t in Ioi (0 : ℝ), t * Real.exp (-a * t) / (1 - Real.exp (-t)) : ℝ) : ℂ) := by
+    have h1 := Complex.ofRealCLM.hasSum (hasSum_one_div_nat_add_sq ha)
+    refine h1.congr_fun fun n ↦ ?_
+    simp only [Complex.ofRealCLM_apply, Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_pow,
+      Complex.ofReal_add, Complex.ofReal_natCast, Complex.cpow_two]
+  exact hcpx.unique (HurwitzZeta.hasSum_hurwitzZetaPos_of_one_lt_re ha (by norm_num))
+
+/-- Corollary 3 (`main.tex:867–872`, specializing $a = 1$):
 $\int_0^\infty \frac{t e^{-t}}{1 - e^{-t}}\,dt = \zeta(2) = \frac{\pi^2}{6}$. -/
 theorem corollary3_riemannZeta_two :
     ((∫ t in Ioi (0 : ℝ), t * Real.exp (-t) / (1 - Real.exp (-t)) : ℝ) : ℂ) = riemannZeta 2 ∧
@@ -544,8 +637,8 @@ theorem corollary3_riemannZeta_two :
       Complex.ofReal_ofNat] using heq
   exact ⟨h1, h1.trans hzeta2⟩
 
-/-- Convergent finite-interval Laplace expansion for Theorem 5 (`\label{bx13}`): for all
-$a, b \in \mathbb{R}$ and $0 < T < 2\pi$,
+/-- Convergent finite-interval Laplace expansion for Theorem 5 (Eq. `(6.9)`, `main.tex:822–828`):
+for all $a, b \in \mathbb{R}$ and $0 < T < 2\pi$,
 $\sum_{n=0}^\infty \frac{(-1)^n B_n(a - i b)}{n!} \int_0^T u^n e^{-i b u}\,du =
 \int_0^T \frac{u e^{-a u}}{1 - e^{-u}}\,du$. -/
 theorem theorem5_truncated_laplace_hasSum (a b : ℝ) {T : ℝ} (hT0 : 0 < T) (hT : T < 2 * Real.pi) :
@@ -635,8 +728,8 @@ end Theorem5AndCorollary3
 
 section Theorem6
 
-/-- The $n$-th summand appearing on the left-hand side of Theorem 6 (`\label{af-I0a}`,
-Eq. `(6.5)`). -/
+/-- The $n$-th summand appearing on the left-hand side of Theorem 6 (Eq. `(6.10)`,
+`main.tex:845–852`). -/
 noncomputable def theorem6Summand (a b : ℝ) (n : ℕ) : ℂ :=
   ∑ j ∈ Finset.range (n + 1),
     (-1 : ℂ) ^ n * (n.choose j : ℂ) *
@@ -651,7 +744,7 @@ theorem theorem6Summand_def (a b : ℝ) (n : ℕ) :
         (-1 : ℂ) ^ n * (n.choose j : ℂ) *
           (((1 + Complex.I * (b : ℂ)) ^ (n + 1) - (Complex.I * (b : ℂ)) ^ (n + 1)) *
             ((a : ℂ) - Complex.I * (b : ℂ)) ^ (n - j) * algebraMap ℚ ℂ (_root_.bernoulli j) /
-            (Complex.I * (b : ℂ) - (b : ℂ) ^ 2) ^ (n + 1)) :=
+            (Complex.I * (b : ℂ) - (b : ℂ) ^ 2) ^ (n + 1)) := by
   rfl
 
 /-- Algebraic simplification of `theorem6Summand` for $b \ne 0$: summing over $j$ reconstructs
@@ -697,20 +790,11 @@ theorem theorem6Summand_eq (a : ℝ) {b : ℝ} (hb : b ≠ 0) (n : ℕ) :
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   ring
 
-/-- Disproof of convergence of the series in Theorem 6 (`\label{af-I0a}`, Eq. `(6.5)`): for all
-$a, b \in \mathbb{R}$ with $1 < b$, the infinite series is not summable. -/
-theorem errata_theorem6_series_not_summable (a : ℝ) {b : ℝ} (hb : 1 < b) :
-    ¬ Summable (fun n : ℕ ↦ theorem6Summand a b n) := by
-  intro hs
+private lemma not_bddAbove_norm_theorem6 (a : ℝ) {b : ℝ} (hb : 1 < b) :
+    ¬ BddAbove (Set.range fun n : ℕ ↦ ‖theorem6Summand a b n‖) := by
+  rintro ⟨B, hB⟩
   have hb0 : b ≠ 0 := by linarith
   have hb_pos : 0 < b := by linarith
-  have hs' : Summable (fun n : ℕ ↦
-      (-1 : ℂ) ^ n * Polynomial.aeval ((a : ℂ) - Complex.I * (b : ℂ)) (Polynomial.bernoulli n) *
-        (1 / (Complex.I * (b : ℂ)) ^ (n + 1) - 1 / (1 + Complex.I * (b : ℂ)) ^ (n + 1))) :=
-    hs.congr fun n ↦ theorem6Summand_eq a hb0 n
-  have ht' := hs'.norm.tendsto_cofinite_zero
-  rw [Nat.cofinite_eq_atTop] at ht'
-  obtain ⟨B, hB⟩ := ht'.bddAbove_range
   let M : ℝ := max B 1
   have hM0 : 0 < M := by dsimp only [M]; positivity
   let c₁ : ℂ := Complex.I * (b : ℂ)
@@ -750,8 +834,9 @@ theorem errata_theorem6_series_not_summable (a : ℝ) {b : ℝ} (hb : 1 < b) :
       linarith
     have hterm_le : ‖(-1 : ℂ) ^ n *
         Polynomial.aeval ((a : ℂ) - Complex.I * (b : ℂ)) (Polynomial.bernoulli n) *
-        (1 / c₁ ^ (n + 1) - 1 / c₂ ^ (n + 1))‖ ≤ M :=
-      (hB ⟨n, rfl⟩).trans (le_max_left B 1)
+        (1 / c₁ ^ (n + 1) - 1 / c₂ ^ (n + 1))‖ ≤ M := by
+      rw [← theorem6Summand_eq a hb0 n]
+      exact (hB ⟨n, rfl⟩).trans (le_max_left B 1)
     rw [norm_mul, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul] at hterm_le
     have hprod_le : ‖Polynomial.aeval ((a : ℂ) - Complex.I * (b : ℂ)) (Polynomial.bernoulli n)‖ *
         (1 / (2 * b ^ (n + 1))) ≤ M :=
@@ -790,14 +875,30 @@ theorem errata_theorem6_series_not_summable (a : ℝ) {b : ℝ} (hb : 1 < b) :
       (Finset.mem_range.mpr hn)).trans (le_max_left _ _)
   · exact (hcoeff_bound n (Nat.not_lt.mp hn)).trans (le_max_right _ _)
 
+/-- Disproof of convergence of the series in Theorem 6 (Eq. `(6.10)`, `main.tex:845–852`): for all
+$a, b \in \mathbb{R}$ with $1 < b$, the infinite series is not summable. -/
+theorem errata_theorem6_series_not_summable (a : ℝ) {b : ℝ} (hb : 1 < b) :
+    ¬ Summable (fun n : ℕ ↦ theorem6Summand a b n) := by
+  intro hs
+  have ht := hs.norm.tendsto_cofinite_zero
+  rw [Nat.cofinite_eq_atTop] at ht
+  exact not_bddAbove_norm_theorem6 a hb ht.bddAbove_range
+
+/-- Disproof of classical partial-sum convergence for Theorem 6 (Eq. `(6.10)`,
+`main.tex:845–852`): for all $a, b \in \mathbb{R}$ with $1 < b$, the sequence of partial sums does
+not converge to any limit $L \in \mathbb{C}$. -/
+theorem errata_theorem6_partial_sums_not_tendsto (a : ℝ) {b : ℝ} (hb : 1 < b) (L : ℂ) :
+    ¬ Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.range N, theorem6Summand a b n) atTop (𝓝 L) :=
+  not_tendsto_partial_sums_of_not_bddAbove_norm (not_bddAbove_norm_theorem6 a hb) L
+
 /-- Exact Laplace transform of $u \mapsto u e^{-a u}$ on $(0, \infty)$ for $a > 0$:
 $\int_0^\infty u e^{-a u}\,du = 1 / a^2$. -/
 theorem integral_Ioi_mul_exp_neg_eq_inv_sq {a : ℝ} (ha : 0 < a) :
     ∫ u in Ioi (0 : ℝ), u * Real.exp (-a * u) = 1 / a ^ 2 := by
   simpa [pow_one] using integral_Ioi_pow_mul_exp_neg 1 ha
 
-/-- Convergent finite-interval Laplace expansion for Theorem 6 (`\label{af-I0a}`): for all
-$a, b \in \mathbb{R}$ and $0 < T < 2\pi$,
+/-- Convergent finite-interval Laplace expansion for Theorem 6 (Eq. `(6.10)`, `main.tex:845–852`):
+for all $a, b \in \mathbb{R}$ and $0 < T < 2\pi$,
 $\sum_{n=0}^\infty \frac{(-1)^n B_n(a - i b)}{n!}
 \left(\int_0^T u^n e^{-i b u}\,du - \int_0^T u^n e^{-(1 + i b) u}\,du\right) =
 \int_0^T u e^{-a u}\,du$. -/
@@ -956,7 +1057,7 @@ theorem iteratedDeriv_bernoulli_aeval (k n : ℕ) (z : ℂ) :
         rw [hsub]; ring
       · rfl
 
-/-- $k$-th partial derivative with respect to $y$ of $B_n(y - x)$ (Theorem 7, `\label{bnx4}`):
+/-- $k$-th partial derivative with respect to $y$ of $B_n(y - x)$ (Theorem 7, `main.tex:906–913`):
 $\frac{\partial^k}{\partial y^k}\{B_n(y - x)\} = \frac{n!}{(n - k)!} B_{n - k}(y - x)$ for $k \le n$
 and $0$ otherwise. -/
 theorem iteratedDeriv_bernoulli_aeval_sub (k n : ℕ) (x y : ℂ) :
@@ -989,20 +1090,12 @@ theorem iteratedDeriv_bernoulli_aeval_sub (k n : ℕ) (x y : ℂ) :
       exact hcomp
   rw [hshift k y, iteratedDeriv_bernoulli_aeval]
 
-/-- Disproof of convergence of the formal infinite series in Theorem 7 (`\label{bnx4}`,
-Eq. `(6.6)`): for all $k \in \mathbb{N}$ and $x, y \in \mathbb{R}$ with $x \ne 0$, the series
-$\sum_{n=0}^\infty \frac{(-1)^n}{x^{n+1}} \frac{\partial^k}{\partial y^k}\{B_n(y - x)\}$ is not
-summable. -/
-theorem errata_theorem7_series_not_summable (k : ℕ) {x : ℝ} (hx : x ≠ 0) (y : ℝ) :
-    ¬ Summable (fun n : ℕ ↦
-      ((-1 : ℂ) ^ n / (x : ℂ) ^ (n + 1)) *
+private lemma not_bddAbove_norm_theorem7 (k : ℕ) {x : ℝ} (hx : x ≠ 0) (y : ℝ) :
+    ¬ BddAbove (Set.range fun n : ℕ ↦
+      ‖((-1 : ℂ) ^ n / (x : ℂ) ^ (n + 1)) *
         iteratedDeriv k (fun z : ℂ ↦ Polynomial.aeval (z - (x : ℂ)) (Polynomial.bernoulli n))
-          (y : ℂ)) := by
-  intro hs
-  have hshift := (summable_nat_add_iff k).mpr hs.norm
-  have ht := hshift.tendsto_cofinite_zero
-  rw [Nat.cofinite_eq_atTop] at ht
-  obtain ⟨B, hB⟩ := ht.bddAbove_range
+          (y : ℂ)‖) := by
+  rintro ⟨B, hB⟩
   let M : ℝ := max B 1
   have hM0 : 0 < M := by dsimp only [M]; positivity
   refine not_bddAbove_aeval_bernoulli_div_pow ((y : ℂ) - (x : ℂ)) (abs_pos.mpr hx)
@@ -1011,7 +1104,7 @@ theorem errata_theorem7_series_not_summable (k : ℕ) {x : ℝ} (hx : x ≠ 0) (
   have hle : ‖((-1 : ℂ) ^ (m + k) / (x : ℂ) ^ (m + k + 1)) *
       iteratedDeriv k (fun z : ℂ ↦ Polynomial.aeval (z - (x : ℂ)) (Polynomial.bernoulli (m + k)))
         (y : ℂ)‖ ≤ M :=
-    (hB ⟨m, rfl⟩).trans (le_max_left B 1)
+    (hB ⟨m + k, rfl⟩).trans (le_max_left B 1)
   rw [iteratedDeriv_bernoulli_aeval_sub, ite_eq_left (Nat.le_add_left k m),
     Nat.add_sub_cancel] at hle
   rw [norm_mul, norm_div, norm_pow, norm_neg, norm_one, one_pow, norm_pow, Complex.norm_real,
@@ -1032,6 +1125,30 @@ theorem errata_theorem7_series_not_summable (k : ℕ) {x : ℝ} (hx : x ≠ 0) (
           (|x| ^ (k + 1) * |x| ^ m) := by field_simp [hx_abs]
     _ ≤ M * (|x| ^ (k + 1) * |x| ^ m) := mul_le_mul_of_nonneg_right hle (by positivity)
     _ = M * |x| ^ (k + 1) * |x| ^ m := by ring
+
+/-- Disproof of convergence of the formal infinite series in Theorem 7 (Eq. `(6.11)`,
+`main.tex:906–913`): for all $k \in \mathbb{N}$ and $x, y \in \mathbb{R}$ with $x \ne 0$, the
+series $\sum_{n=0}^\infty \frac{(-1)^n}{x^{n+1}} \frac{\partial^k}{\partial y^k}\{B_n(y - x)\}$
+is not summable. -/
+theorem errata_theorem7_series_not_summable (k : ℕ) {x : ℝ} (hx : x ≠ 0) (y : ℝ) :
+    ¬ Summable (fun n : ℕ ↦
+      ((-1 : ℂ) ^ n / (x : ℂ) ^ (n + 1)) *
+        iteratedDeriv k (fun z : ℂ ↦ Polynomial.aeval (z - (x : ℂ)) (Polynomial.bernoulli n))
+          (y : ℂ)) := by
+  intro hs
+  have ht := hs.norm.tendsto_cofinite_zero
+  rw [Nat.cofinite_eq_atTop] at ht
+  exact not_bddAbove_norm_theorem7 k hx y ht.bddAbove_range
+
+/-- Disproof of classical partial-sum convergence for Theorem 7 (Eq. `(6.11)`,
+`main.tex:906–913`): for all $k \in \mathbb{N}$ and $x, y \in \mathbb{R}$ with $x \ne 0$, the
+sequence of partial sums does not converge to any limit $L \in \mathbb{C}$. -/
+theorem errata_theorem7_partial_sums_not_tendsto (k : ℕ) {x : ℝ} (hx : x ≠ 0) (y : ℝ) (L : ℂ) :
+    ¬ Tendsto (fun N : ℕ ↦ ∑ n ∈ Finset.range N,
+      ((-1 : ℂ) ^ n / (x : ℂ) ^ (n + 1)) *
+        iteratedDeriv k (fun z : ℂ ↦ Polynomial.aeval (z - (x : ℂ)) (Polynomial.bernoulli n))
+          (y : ℂ)) atTop (𝓝 L) :=
+  not_tendsto_partial_sums_of_not_bddAbove_norm (not_bddAbove_norm_theorem7 k hx y) L
 
 /-- Higher-order Laplace-series identity for $y > 0$ and $k \in \mathbb{N}$:
 $\int_0^\infty \frac{t^{k+1} e^{-y t}}{1 - e^{-t}}\,dt =
@@ -1075,8 +1192,8 @@ theorem theorem7_integral_Ioi_eq_tsum (k : ℕ) {y : ℝ} (hy : 0 < y) :
     (setIntegral_congr_fun measurableSet_Ioi hnonneg).symm
   rw [heq, hF_eval, div_eq_mul_inv, one_div]
 
-/-- Exact higher-order Laplace-Hurwitz zeta identity (Theorem 7, `\label{bnx4}`): for all
-$k \in \mathbb{N}$ and $y \in (0, 1]$,
+/-- Exact higher-order Laplace-Hurwitz zeta identity (Theorem 7, Eq. `(6.11)`, `main.tex:906–913`):
+for all $k \in \mathbb{N}$ and $y \in (0, 1]$,
 $\int_0^\infty \frac{t^{k+1} e^{-y t}}{1 - e^{-t}}\,dt = (k + 1)! \, \zeta(k + 2, y)$. -/
 theorem theorem7_integral_Ioi_eq_hurwitzZeta (k : ℕ) {y : ℝ} (hy : y ∈ Ioc (0 : ℝ) 1) :
     ((∫ t in Ioi (0 : ℝ), t ^ (k + 1) * Real.exp (-y * t) / (1 - Real.exp (-t)) : ℝ) : ℂ) =
@@ -1095,8 +1212,28 @@ theorem theorem7_integral_Ioi_eq_hurwitzZeta (k : ℕ) {y : ℝ} (hy : y ∈ Ioc
     hcpx.unique hzeta]
   congr 2; push_cast; rfl
 
-/-- Convergent finite-interval Laplace expansion for Theorem 7 (`\label{bnx4}`): for all
-$k \in \mathbb{N}$, $x, y \in \mathbb{R}$, and $0 < T < 2\pi$,
+/-- Exact higher-order Laplace-Hurwitz zeta identity on the full domain $y > 0$ of Theorem 7
+(Eq. `(6.11)`, `main.tex:906–913`):
+$\int_0^\infty \frac{t^{k+1} e^{-y t}}{1 - e^{-t}}\,dt = (k + 1)! \, \zeta(k + 2, y)$. -/
+theorem theorem7_integral_Ioi_eq_hurwitzZeta_of_pos (k : ℕ) {y : ℝ} (hy : 0 < y) :
+    ((∫ t in Ioi (0 : ℝ), t ^ (k + 1) * Real.exp (-y * t) / (1 - Real.exp (-t)) : ℝ) : ℂ) =
+      ((k + 1).factorial : ℂ) * HurwitzZeta.hurwitzZetaPos y (k + 2) := by
+  have hre : (1 : ℝ) < (((k + 2 : ℕ) : ℂ)).re := by
+    rw [Complex.natCast_re]; exact_mod_cast (by omega : 1 < k + 2)
+  have hzeta := HurwitzZeta.hasSum_hurwitzZetaPos_of_one_lt_re hy hre
+  have hcpx : HasSum (fun n : ℕ ↦ 1 / ((n : ℂ) + (y : ℂ)) ^ (((k + 2 : ℕ) : ℂ)))
+      ((∑' n : ℕ, 1 / ((n : ℝ) + y) ^ (k + 2) : ℝ) : ℂ) := by
+    have h1 :=
+      Complex.ofRealCLM.hasSum (summable_one_div_nat_add_pow hy (p := k + 2) (by omega)).hasSum
+    refine h1.congr_fun fun n ↦ ?_
+    simp only [Complex.ofRealCLM_apply, Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_pow,
+      Complex.ofReal_add, Complex.ofReal_natCast, Complex.cpow_natCast]
+  rw [theorem7_integral_Ioi_eq_tsum k hy, Complex.ofReal_mul, Complex.ofReal_natCast,
+    hcpx.unique hzeta]
+  congr 2; push_cast; rfl
+
+/-- Convergent finite-interval Laplace expansion for Theorem 7 (Eq. `(6.11)`, `main.tex:906–913`):
+for all $k \in \mathbb{N}$, $x, y \in \mathbb{R}$, and $0 < T < 2\pi$,
 $\sum_{n=0}^\infty \frac{(-1)^n \frac{\partial^k}{\partial y^k}\{B_n(y - x)\}}{n!}
 \int_0^T t^n e^{-x t}\,dt =
 \int_0^T \frac{(-1)^{k+1} t^{k+1} e^{-y t}}{e^{-t} - 1}\,dt$. -/

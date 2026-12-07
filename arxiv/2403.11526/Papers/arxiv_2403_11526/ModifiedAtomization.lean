@@ -33,7 +33,7 @@ import Mathlib.Topology.Algebra.Support
 /-!
 # Oscillating Modified Atomization Scheme and Bonzani--Mussone Velocity Analysis
 
-This module formalizes Proposition 4.8 and Remark 4.9 of Ancona, Bentaibi, and Rossi:
+This module formalizes Proposition 4.6 and Remark 4.7 of Ancona, Bentaibi, and Rossi:
 * the modified oscillating atomization scheme `modifiedDfrInitialPos`,
   whose initial Eulerian discrete density converges weak-star in $L^\infty(\mathbb{R})$ to
   $\bar{\rho}$ while failing to converge in $L^1(\mathbb{R})$ along any subsequence and exhibiting
@@ -43,7 +43,7 @@ This module formalizes Proposition 4.8 and Remark 4.9 of Ancona, Bentaibi, and R
   inflection of $\rho \mapsto \rho v'(\rho)$ at $\frac{\sqrt{5}-1}{2}$, violation of `(V2)`, and
   non-concavity of the associated LWR flux;
 * a joint non-vacuity witness $\bar{\rho} = \frac{1}{2}\mathbf{1}_{[1/2, 5/2]}$ satisfying all
-  hypotheses of Propositions 4.7 and 4.8 simultaneously.
+  hypotheses of Propositions 4.4 and 4.6 simultaneously.
 
 ## Main declarations
 
@@ -63,27 +63,27 @@ This module formalizes Proposition 4.8 and Remark 4.9 of Ancona, Bentaibi, and R
   `Papers.arxiv_2403_11526.bonzaniMussoneVel_inflection_mono`,
   `Papers.arxiv_2403_11526.not_isVelocityV2_bonzaniMussoneVel`,
   `Papers.arxiv_2403_11526.not_concaveOn_lwrFlux_bonzaniMussoneVel`,
-  `Papers.arxiv_2403_11526.not_strictConcaveOn_lwrFlux_bonzaniMussoneVel`: Remark 4.9 derivative
+  `Papers.arxiv_2403_11526.not_strictConcaveOn_lwrFlux_bonzaniMussoneVel`: Remark 4.7 derivative
   identities, monotonicity split at $\frac{\sqrt{5}-1}{2}$, failure of `IsVelocityV2`, and failure
   of concavity of `lwrFlux bonzaniMussoneVel` on $[0, 1]$.
 * `Papers.arxiv_2403_11526.exists_lipschitz_compact_integral_sub_le`,
   `Papers.arxiv_2403_11526.abs_integral_mul_eulerian_sub_riemann`: $L^1(\mathbb{R})$ density of
   compactly supported Lipschitz test functions and Riemann-sum error bound for Eulerian densities.
 * `Papers.arxiv_2403_11526.dfr_modifiedDfr_joint_witness`: concrete initial density
-  $\bar{\rho} = \frac{1}{2}\mathbf{1}_{[1/2, 5/2]}$ witnessing Propositions 4.7 and 4.8.
+  $\bar{\rho} = \frac{1}{2}\mathbf{1}_{[1/2, 5/2]}$ witnessing Propositions 4.4 and 4.6.
 
 ## Source correspondence (`arXiv:2403.11526v1`)
 
-* Proposition 4.8.
-* Remark 4.9.
+* Proposition 4.6.
+* Remark 4.7.
 
 ## Formalization Notes
 
-* In the proof of Proposition 4.8(ii), the text integrates over
+* In the proof of Proposition 4.6(ii), the text integrates over
   $[\tilde{x}_{2j+1}^N(0), \tilde{x}_{2j+2}^N(0)]$ while writing
   $\tilde{x}_{2j+2}^N(0) - \tilde{x}_{2j+1}^N(0) = \frac{1}{2}(x_{2j+2}^N(0) - x_{2j+1}^N(0))$,
   reflecting an earlier right-shifted convention for odd $\tilde{x}_j^N(0)$. Under the compiled
-  definition `\label{defof: tilde x_j}` with
+  definition Eq. (4.30) (`main.tex:2460`) with
   $\tilde{x}_{2j+1}^N(0) = \frac{1}{2}(x_{2j}^N(0) + x_{2j+1}^N(0))$, the half-width cells where
   $\tilde{\rho}^{E,N}(0) = 2 \rho^{E,N}(0)$ are $[\tilde{x}_{2j}^N(0), \tilde{x}_{2j+1}^N(0))$ for
   $2j + 1 < N$, each contributing $\frac{1}{2N}$ to
@@ -100,7 +100,7 @@ namespace Papers.arxiv_2403_11526
 open MeasureTheory ProbabilityTheory Set Filter Function
 open scoped NNReal ENNReal Topology
 
-/-! ### Proposition 4.8: modified oscillating atomization scheme -/
+/-! ### Proposition 4.6: modified oscillating atomization scheme -/
 
 private lemma exists_mem_Ico_mod {N : ℕ} {a : Fin (N + 1) → ℝ} (ha : StrictMono a) {z : ℝ}
     (hz : z ∈ Ico (a 0) (a (Fin.last N))) :
@@ -484,7 +484,7 @@ private lemma measurable_eulerianDensity_zero (N : ℕ) (a : Fin (N + 1) → ℝ
   rw [heq]
   exact Finset.measurable_sum Finset.univ fun _ _ ↦ measurable_const.indicator measurableSet_Ico
 
-/-- Proposition 4.8(i): the initial Eulerian discrete density
+/-- Proposition 4.6(i): the initial Eulerian discrete density
 associated with `modifiedDfrInitialPos` converges weak-star in $L^\infty(\mathbb{R})$ to
 $\bar{\rho}$. -/
 theorem tendstoWeakStarLInf_modifiedDfr {barRho : ℝ → ℝ} (hmeas : Measurable barRho)
@@ -761,7 +761,7 @@ theorem l1_modifiedDfr_sub_dfr_gt {barRho : ℝ → ℝ} (hmeas : Measurable bar
       _ ≤ (m : ℝ) / (2 * (N : ℝ)) := div_le_div_of_nonneg_right hm_ge hN_pos_r.le
   exact hgt.trans_le (hsum_val ▸ hsum_le)
 
-/-- Proposition 4.8(ii): along every strictly increasing
+/-- Proposition 4.6(ii): along every strictly increasing
 subsequence $N_k$, the modified Eulerian discrete density $\tilde{\rho}^{E,N_k}(0)$ fails to
 converge to $\bar{\rho}$ in $L^1(\mathbb{R})$. -/
 theorem not_tendsto_l1_subseq_modifiedDfr {barRho : ℝ → ℝ} (hmeas : Measurable barRho)
@@ -807,7 +807,7 @@ theorem not_tendsto_l1_subseq_modifiedDfr {barRho : ℝ → ℝ} (hmeas : Measur
     (integral_nonneg fun _ ↦ abs_nonneg _) (integral_nonneg fun _ ↦ abs_nonneg _))] at hlt
   linarith
 
-/-- Subsequence-strong form of Proposition 4.8(iii): along every
+/-- Subsequence-strong form of Proposition 4.6(iii): along every
 strictly increasing subsequence $N_k$, the discrete total variation of $\tilde{\rho}^{E,N_k}(0)$ is
 unbounded above. -/
 theorem not_bddAbove_tv_subseq_modifiedDfr {barRho : ℝ → ℝ} (hmeas : Measurable barRho)
@@ -964,7 +964,7 @@ theorem not_bddAbove_tv_subseq_modifiedDfr {barRho : ℝ → ℝ} (hmeas : Measu
   exact not_tendsto_l1_subseq_modifiedDfr hmeas hmem hsupp hmass
     (φ1 ∘ ψ) (hφ1_mono.comp hψ_mono) hl1_bar
 
-/-- Proposition 4.8(iii): the sequence of initial discrete total
+/-- Proposition 4.6(iii): the sequence of initial discrete total
 variations $\mathrm{TV}(\tilde{\rho}^{E,N}(0); \mathbb{R})$ is unbounded above. -/
 theorem not_bddAbove_tv_modifiedDfr {barRho : ℝ → ℝ} (hmeas : Measurable barRho)
     (hmem : ∀ x, barRho x ∈ Icc 0 (1 / 2)) (hsupp : HasCompactSupport barRho)
@@ -973,7 +973,7 @@ theorem not_bddAbove_tv_modifiedDfr {barRho : ℝ → ℝ} (hmeas : Measurable b
         discreteTotalVariation N (fun _ ↦ modifiedDfrInitialPos barRho N) 0) :=
   not_bddAbove_tv_subseq_modifiedDfr hmeas hmem hsupp hmass id strictMono_id
 
-/-- Proposition 4.8: bundled weak-star $L^\infty$ convergence,
+/-- Proposition 4.6: bundled weak-star $L^\infty$ convergence,
 subsequence $L^1$ non-convergence, and unbounded discrete total variation for
 `modifiedDfrInitialPos`. -/
 theorem modifiedDfr_props {barRho : ℝ → ℝ} (hmeas : Measurable barRho)
@@ -991,7 +991,7 @@ theorem modifiedDfr_props {barRho : ℝ → ℝ} (hmeas : Measurable barRho)
     not_tendsto_l1_subseq_modifiedDfr hmeas hmem hsupp hmass,
     not_bddAbove_tv_modifiedDfr hmeas hmem hsupp hmass⟩
 
-/-! ### Remark 4.9: Bonzani--Mussone exponential velocity analysis -/
+/-! ### Remark 4.7: Bonzani--Mussone exponential velocity analysis -/
 
 /-- Exact derivative of `bonzaniMussoneVel` for $\rho < 1$:
 $v'(\rho) = -v(\rho) / (1 - \rho)^2$. -/
@@ -1064,8 +1064,8 @@ theorem bonzaniMussoneVel_hasDerivAt_one :
   rw [Real.norm_of_nonneg (by positivity)] at ht
   exact (hsq t).trans_lt ht
 
-/-- Identity $\rho v'(\rho) = -\rho v(\rho) / (1 - \rho)^2$ on $[0, 1]$ (`\label{eq:v-bm}`,
-Remark 4.9; at $\rho = 1$ both sides vanish). -/
+/-- Identity $\rho v'(\rho) = -\rho v(\rho) / (1 - \rho)^2$ on $[0, 1]$ (Eq. (4.35),
+`main.tex:2665`, Remark 4.7; at $\rho = 1$ both sides vanish). -/
 theorem bonzaniMussoneVel_mul_deriv_eq {ρ : ℝ} (hρ : ρ ≤ 1) :
     ρ * deriv bonzaniMussoneVel ρ = -ρ * bonzaniMussoneVel ρ / (1 - ρ) ^ 2 := by
   rcases hρ.eq_or_lt with rfl | hlt
@@ -1100,7 +1100,7 @@ private lemma hasDerivAt_mul_deriv_bonzaniMussone {ρ : ℝ} (hρ : ρ < 1) :
   refine (hd_prod.congr_deriv ?_).congr_of_eventuallyEq hev.symm
   field_simp [h1m]; ring
 
-/-- Remark 4.9: $\rho \mapsto \rho v'(\rho)$ is strictly
+/-- Remark 4.7: $\rho \mapsto \rho v'(\rho)$ is strictly
 decreasing (hence non-increasing) on $[0, \frac{\sqrt{5}-1}{2}]$. -/
 theorem bonzaniMussoneVel_inflection_anti :
     AntitoneOn (fun ρ ↦ ρ * deriv bonzaniMussoneVel ρ)
@@ -1129,7 +1129,7 @@ theorem bonzaniMussoneVel_inflection_anti :
   exact div_nonpos_of_nonpos_of_nonneg
     (mul_nonpos_of_nonpos_of_nonneg hquad_neg (Real.exp_pos _).le) (by positivity)
 
-/-- Remark 4.9: $\rho \mapsto \rho v'(\rho)$ is strictly
+/-- Remark 4.7: $\rho \mapsto \rho v'(\rho)$ is strictly
 increasing on $[\frac{\sqrt{5}-1}{2}, 1]$. -/
 theorem bonzaniMussoneVel_inflection_mono :
     StrictMonoOn (fun ρ ↦ ρ * deriv bonzaniMussoneVel ρ)
@@ -1164,7 +1164,7 @@ theorem bonzaniMussoneVel_inflection_mono :
       (div_neg_of_neg_of_pos (neg_neg_of_pos (Real.exp_pos _)) (pow_pos (sub_pos.mpr ha_lt1) 2))
   · exact hmono_Ico ⟨ha.1, hab.trans hb_lt1⟩ ⟨hb.1, hb_lt1⟩ hab
 
-/-- Remark 4.9: `bonzaniMussoneVel` violates `IsVelocityV2`.
+/-- Remark 4.7: `bonzaniMussoneVel` violates `IsVelocityV2`.
 -/
 theorem not_isVelocityV2_bonzaniMussoneVel :
     ¬ IsVelocityV2 bonzaniMussoneVel := by
@@ -1213,7 +1213,7 @@ theorem not_isVelocityV2_bonzaniMussoneVel :
   change ρ₁ * deriv bonzaniMussoneVel ρ₁ < ρ₂ * deriv bonzaniMussoneVel ρ₂ at hmono_lt
   linarith
 
-/-- Remark 4.9: the LWR flux $\rho \mapsto \rho v(\rho)$
+/-- Remark 4.7: the LWR flux $\rho \mapsto \rho v(\rho)$
 associated with `bonzaniMussoneVel` is not concave on $[0, 1]$. -/
 theorem not_concaveOn_lwrFlux_bonzaniMussoneVel :
     ¬ ConcaveOn ℝ (Icc 0 1) (lwrFlux bonzaniMussoneVel) := by
@@ -1243,17 +1243,17 @@ theorem not_concaveOn_lwrFlux_bonzaniMussoneVel :
   rw [h_lhs, h_rhs] at hmul
   linarith [Real.add_one_le_exp (4 : ℝ)]
 
-/-- Remark 4.9: the LWR flux associated with
+/-- Remark 4.7: the LWR flux associated with
 `bonzaniMussoneVel` is not strictly concave on $[0, 1]$. -/
 theorem not_strictConcaveOn_lwrFlux_bonzaniMussoneVel :
     ¬ StrictConcaveOn ℝ (Icc 0 1) (lwrFlux bonzaniMussoneVel) :=
   fun hsc ↦ not_concaveOn_lwrFlux_bonzaniMussoneVel hsc.concaveOn
 
-/-! ### Joint non-vacuity witness for Propositions 4.7 and 4.8 -/
+/-! ### Joint non-vacuity witness for Propositions 4.4 and 4.6 -/
 
 /-- Concrete initial density $\bar{\rho}(x) = \frac{1}{2}\mathbf{1}_{[1/2, 5/2]}(x)$ from
-Remark 4.9 satisfying all hypotheses of both
-Proposition 4.7 (`dfr_eulerianDensity_props`) and Proposition 4.8 (`modifiedDfr_props`). -/
+Remark 4.7 satisfying all hypotheses of both
+Proposition 4.4 (`dfr_eulerianDensity_props`) and Proposition 4.6 (`modifiedDfr_props`). -/
 theorem dfr_modifiedDfr_joint_witness :
     ∃ barRho : ℝ → ℝ,
       Measurable barRho ∧

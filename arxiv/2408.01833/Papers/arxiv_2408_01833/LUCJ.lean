@@ -15,8 +15,6 @@ public import CslibFrontier.Computability.Circuit.Quantum.Basic
 public import CslibFrontier.Foundations.Quantum.Algebra.Involution
 public import CslibFrontier.Foundations.Quantum.Pauli
 public import CslibFrontier.Foundations.Quantum.PauliTwirl
-public import Papers.arxiv_2408_01833.PauliChannels
-public import Papers.arxiv_2408_01833.VariationalOpt
 
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Complex.Trigonometric
@@ -28,6 +26,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2408_01833.PauliChannels
+import Papers.arxiv_2408_01833.VariationalOpt
 
 /-!
 # The LUCJ Ansatz, Elementary Gates, Jordan–Wigner Symmetries, and Binary Projectors
@@ -69,7 +69,7 @@ and Shee (`arXiv:2408.01833`).
   `Papers.arxiv_2408_01833.lucjUnitary_commute_totalNumber`,
   `Papers.arxiv_2408_01833.lucjUnitary_commute_spinZ`: CAR verification, unitarity, and
   commutation of the LUCJ ansatz with `N̂` and `Ŝ_z` (`main.tex:670`).
-* `Papers.arxiv_2408_01833.lucj_param_count_eq`, `Papers.arxiv_2408_01833.lucj_gate_count_eq`:
+* `Papers.arxiv_2408_01833.lucj_param_count_eq`, `Papers.arxiv_2408_01833.lucjGateCount_eq`:
   exact parameter count `(L + 1) N² + L (|S| + |S'|)` and gate count
   `(L + 1) 2 N² + L (|S| + 2|S'|)` (`main.tex:184, 232`).
 * `Papers.arxiv_2408_01833.binarySymmetryProj_mul_self`,

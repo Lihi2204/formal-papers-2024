@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashok Vardhan Makkuva, Marco Bondaschi,
    Chanakya Ekbote, Adway Girish, Alliot Nagle, Hyeji Kim, Michael Gastpar, "Local to Global:
-   Learning Dynamics and Effect of Initialization for Transformers", arXiv:2406.03072 (v1),
-   https://arxiv.org/abs/2406.03072v1. Original paper copyright (c) 2024 the author(s), licensed
+   Learning Dynamics and Effect of Initialization for Transformers", arXiv:2406.03072 (v2),
+   https://arxiv.org/abs/2406.03072v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -68,13 +68,13 @@ unbounded non-convergent trajectories exist on `eaPlane3D` whenever `1 < p + q`.
 
 ## Source correspondence
 
-- `arXiv:2406.03072v1`, `learning_dynamics.tex`.
-- `arXiv:2406.03072v1`, `gf_analysis_linear_attn.tex`.
-- `arXiv:2406.03072v1`, `conserved_quantities.tex`.
+- `arXiv:2406.03072v2`, `learning_dynamics.tex`.
+- `arXiv:2406.03072v2`, `gf_analysis_linear_attn.tex`.
+- `arXiv:2406.03072v2`, `conserved_quantities.tex`.
 
 ## Formalization Notes
 
-- In `arXiv:2406.03072v1`, `gf_analysis_linear_attn.tex` and
+- In `arXiv:2406.03072v2`, `gf_analysis_linear_attn.tex` and
   `learning_dynamics.tex`, the paper asserts that for every
   `(p, q) ∈ (0, 1)²` and every initialization `θ₀ ∈ ℝ³`, the `(GF-Attention)` trajectory is bounded
   and converges to a critical point `θ_lim ∈ ℝ³`. This unrestricted claim is false whenever

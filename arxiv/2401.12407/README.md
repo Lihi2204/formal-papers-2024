@@ -1,5 +1,7 @@
 # Comments on Finite Termination of the Generalized Newton Method for Absolute Value Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Chun-Hua Guo, *Comments on finite termination of the generalized Newton method for absolute value equations* (`arXiv:2401.12407v1`).
 
 ## Formalization Notes

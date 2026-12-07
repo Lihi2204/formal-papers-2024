@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youbang Sun, Shixiang Chen, Alfredo Garcia,
    Shahin Shahrampour, "Retraction-Free Decentralized Non-convex Optimization with Orthogonal
-   Constraints", arXiv:2405.11590 (v1), https://arxiv.org/abs/2405.11590. Original paper
+   Constraints", arXiv:2405.11590 (v2), https://arxiv.org/abs/2405.11590. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,13 +15,13 @@ public import Papers.arxiv_2405_11590.MeritGeometry
 import TauCeti.Analysis.Calculus.Gradient
 
 /-!
-# Merit Function Calculus, Penalty Smoothness, and Landing Lipschitzness (`arXiv:2405.11590v1`)
+# Merit Function Calculus, Penalty Smoothness, and Landing Lipschitzness (`arXiv:2405.11590v2`)
 
 This module establishes the Euclidean differential calculus on `Matrix (Fin d) (Fin r) ℝ`,
 infimal modulus attainment for `IsSmoothOnWith` and `IsJointLipOnWith`, closed-form gradients of
 `quarticPenalty`, `meritAux`, `meritFunc`, and `globalObj`, and the joint Lipschitz continuity
 and tangential-normal orthogonality of `landingField` from Section 3.3 and the Appendix of
-`arXiv:2405.11590v1`.
+`arXiv:2405.11590v2`.
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # Binary Weights Spanning Trees and the $k$-Red Spanning Tree Problem in Linear Time
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dorit S. Hochbaum, *Binary weights spanning trees and the $k$-red spanning tree problem in linear time* (`arXiv:2401.07341`).
 
 All definitions, combinatorics, counterexamples, sharp repairs, and `O(n + m)` deterministic Word-RAM algorithms (binary-weight MST, binary-weight MaxST, $k$-red spanning tree decision, and $k$-red spanning tree construction) are proved in full with zero `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -9,7 +11,7 @@ All definitions, combinatorics, counterexamples, sharp repairs, and `O(n + m)` d
 - **Title**: *Binary weights spanning trees and the $k$-red spanning tree problem in linear time*
 - **Author(s)**: Dorit S. Hochbaum
 - **Copyright**: Copyright © 2024 Dorit S. Hochbaum (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.07341 (`arXiv:2401.07341`)
+- **Source**: https://arxiv.org/abs/2401.07341 (`arXiv:2401.07341v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

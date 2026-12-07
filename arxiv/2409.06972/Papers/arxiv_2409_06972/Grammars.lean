@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Havel, Zbyněk Křivka, Alexander
    Meduna, "How to Demonstrate Metalinearness and Regularity by Tree-Restricted General
-   Grammars", arXiv:2409.06972, https://arxiv.org/abs/2409.06972, DOI:
+   Grammars", arXiv:2409.06972v1, https://arxiv.org/abs/2409.06972, DOI:
    https://doi.org/10.4204/EPTCS.407.7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,11 +19,11 @@ import Mathlib.Data.Finset.Image
 import Mathlib.Data.Fintype.Option
 
 /-!
-# General Grammars, Core Grammar Classes, and Language Families (`arXiv:2409.06972`)
+# General Grammars, Core Grammar Classes, and Language Families (`arXiv:2409.06972v1`)
 
 This module formalizes Definitions 2 and 3 of
 M. Havel, Z. Křivka, and A. Meduna, *How to Demonstrate Metalinearness and Regularity by
-Tree-Restricted General Grammars* (`arXiv:2409.06972`).
+Tree-Restricted General Grammars* (`arXiv:2409.06972v1`).
 
 ## Main definitions
 
@@ -214,7 +214,7 @@ def IsLinearRule (r : GeneralRule T N) : Prop :=
     r.lhs = [.nonterminal A] ∧
       r.rhs = x.map Symbol.terminal ++ (E.map Symbol.nonterminal).toList ++ y.map Symbol.terminal
 
-/-- A right-linear (third form of *left linear core* in `\label{def:lc}`) rule of the form
+/-- A right-linear (third form of *left linear core* in Definition 2) rule of the form
 `A → x E` with `A ∈ N`, `E ∈ N ∪ {ε}`, `x ∈ T*`. -/
 def IsRightLinearRule (r : GeneralRule T N) : Prop :=
   ∃ (A : N) (x : List T) (E : Option N),
@@ -484,11 +484,11 @@ theorem derivesN_succ_head_iff {G : GeneralGrammar T N} {n : ℕ} {u w : List (S
 /-- Membership in `G.language`. -/
 theorem mem_language_iff (G : GeneralGrammar T N) (w : List T) :
     w ∈ G.language ↔ G.Derives [.nonterminal G.initial] (w.map Symbol.terminal) :=
-  Iff.rfl
+  by rfl
 
 /-- Reflexivity of `Derives`. -/
 theorem Derives.refl (G : GeneralGrammar T N) (u : List (Symbol T N)) : G.Derives u u :=
-  Relation.ReflTransGen.refl
+  @Relation.ReflTransGen.refl _ G.Produces u
 
 /-- Single step lifts to `Derives`. -/
 theorem Produces.derives {G : GeneralGrammar T N} {u v : List (Symbol T N)}
@@ -714,7 +714,7 @@ noncomputable def activeNT (G : GeneralGrammar T N) : Finset N := by
 
 theorem initial_mem_activeNT (G : GeneralGrammar T N) : G.initial ∈ G.activeNT := by
   classical
-  simp [activeNT]
+  exact Finset.mem_insert_self G.initial _
 
 theorem mem_activeNT_of_lhs {G : GeneralGrammar T N} {r : GeneralRule T N} (hr : r ∈ G.rules)
     {A : N} (hA : Symbol.nonterminal A ∈ r.lhs) : A ∈ G.activeNT := by
@@ -832,7 +832,7 @@ def IsLinear (G : GeneralGrammar T N) : Prop :=
 def IsRightLinear (G : GeneralGrammar T N) : Prop :=
   ∀ r ∈ G.rules, r.IsRightLinearRule
 
-/-- `G` is a *`k`-linear grammar* (`\label{def:k-lin}`, following Rozenberg–Salomaa §6.2 where
+/-- `G` is a *`k`-linear grammar* (following Rozenberg–Salomaa §6.2 where
 the start symbol does not recur on right-hand sides): every rule has one of the forms
 `A → x`, `A → x B y` (with `A, B ∈ N \ {S}`), or `S → W` with `W ∈ (N \ {S})^k`. -/
 def IsKLinear (k : ℕ) (G : GeneralGrammar T N) : Prop :=

@@ -1,10 +1,12 @@
-# Connections between Bressan's Mixing Conjecture, the Branched Optimal Transport and Combinatorial Optimization (`arXiv:2403.02433`)
+# Connections between Bressan's Mixing Conjecture, the Branched Optimal Transport and Combinatorial Optimization (`arXiv:2403.02433v1`)
 
-Lean 4 formalization of Bohan Zhou's paper *Connections between Bressan's Mixing Conjecture, the Branched Optimal Transport and Combinatorial Optimization* (`arXiv:2403.02433`). Every result in this formalization is proved under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`), with zero `sorry`s and zero custom axioms.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Bohan Zhou's paper *Connections between Bressan's Mixing Conjecture, the Branched Optimal Transport and Combinatorial Optimization* (`arXiv:2403.02433v1`). Every result in this formalization is proved under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`), with zero `sorry`s and zero custom axioms.
 
 ## Formalization Notes
 
-### Lemma 2.1 (`Bressan.tex`) and Problem 1 (`OT.tex`): Large-Scale Omission in `arXiv:2403.02433`
+### Lemma 2.1 (`Bressan.tex`) and Problem 1 (`OT.tex`): Large-Scale Omission in `arXiv:2403.02433v1`
 
 In `Bressan.tex` (lines 56–69), a density $\rho_0 : [0, 1] \to \{0, 1\}$ is defined to be $\kappa$-mixed at scale $\varepsilon$ if $0 < \kappa < 1$ and
 $$
@@ -33,14 +35,14 @@ The paper's proof (`Bressan.tex:85, 129`) uses a small-scale regime in which $1 
 - **Title**: *Connections between Bressan's Mixing Conjecture, the Branched Optimal Transport and Combinatorial Optimization*
 - **Author(s)**: Bohan Zhou
 - **Copyright**: Copyright © 2024 Bohan Zhou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.02433 (`arXiv:2403.02433`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2403.02433 (`arXiv:2403.02433v1`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Summary
 
-The formalization covers all definitions, examples, lemmas, optimization formulations, and main enumeration theorems across Sections 2–5 of `arXiv:2403.02433`:
+The formalization covers all definitions, examples, lemmas, optimization formulations, and main enumeration theorems across Sections 2–5 of `arXiv:2403.02433v1`:
 
 1. **1D Book-Shifting & Bressan's Mixing Lower Bound (`Bressan.tex`, Section 2)**:
    - Binary densities $\rho : [0, 1] \to \{0, 1\}$, sorted terminal configuration $\rho_T$, elementary right-moving white / left-moving black transpositions with cost $a + b$, finite sorting plans, and geometric $\kappa$-mixing at scale $\varepsilon$.
@@ -52,7 +54,7 @@ The formalization covers all definitions, examples, lemmas, optimization formula
 
 3. **Branched Optimal Transport Formulation (`BOT.tex`, Section 4)**:
    - Discrete alternating stack representation (`AlternatingSeries`), elementary series merges (`AlternatingSeries.mergeAt`), and verification on `(5, -1, 1, -5)` that reverse black-white swapping has cost `14` whereas every forward sorting plan has cost `17` (`remark_reverse_operation_cheaper`).
-   - Worked five-stack example (`eg: eg1`) verifying both the step-by-step series reduction cost `142` (`exampleEg1_series_cost_eq`) and the induced family-tree cost `142` (`exampleEg1_tree_cost_eq`).
+   - Worked five-stack example (Example 4.1) verifying both the step-by-step series reduction cost `142` (`exampleEg1_series_cost_eq`) and the induced family-tree cost `142` (`exampleEg1_tree_cost_eq`).
    - Collinearly ordered metric spaces (`CollinearOrderedMetric`), directed transport graphs satisfying Kirchhoff's flow conservation law (`TransportGraph`), construction of subtree-mass transport graphs from parent functions (`parentTransportGraph`), equality of branched transport cost with the rearranged tree cost (`parentTransportGraph_cost_eq`), and the $C(\kappa)|\log \varepsilon|$ branched transport lower bound (`parentTransportGraph_cost_lower_bound`).
 
 4. **Combinatorial Rooted-Tree Formulation & Catalan Enumeration (`Combinatorics.tex`, Section 5)**:
@@ -61,7 +63,6 @@ The formalization covers all definitions, examples, lemmas, optimization formula
 
 ## Module Map
 
-- [`Papers/arxiv_2403_02433.lean`](Papers/arxiv_2403_02433/): public umbrella module re-exporting all formalization modules.
 - [`Papers/arxiv_2403_02433/Bressan1D.lean`](Papers/arxiv_2403_02433/Bressan1D.lean): 1D book-shifting densities, elementary transpositions, Monge flow maps, and Bressan's $C(\kappa)|\log \varepsilon|$ lower bound.
 - [`Papers/arxiv_2403_02433/Combinatorics.lean`](Papers/arxiv_2403_02433/Combinatorics.lean): parent functions, generation depth, non-crossing admissibility, subtree restriction, depth injectivity, root-image invariance, and Catalan enumeration.
 - [`Papers/arxiv_2403_02433/BranchedTransport.lean`](Papers/arxiv_2403_02433/BranchedTransport.lean): alternating-series sorting plans, equivalence with non-crossing parent trees, tree cost rearrangement, worked five-stack example (`142`), and branched optimal transport graphs with Kirchhoff flow conservation.

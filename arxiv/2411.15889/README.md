@@ -1,5 +1,7 @@
 # Extensions of the Successive Approximation Method for Hierarchical Optimal Control and Learning
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Getachew K. Befekadu, *"Further extensions on the successive approximation method for hierarchical optimal control problems and its application to learning"*, `arXiv:2411.15889v1` (`math.OC`, 2024).
 
 ## Formalization Notes

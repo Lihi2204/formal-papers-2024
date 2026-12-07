@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Titov, "Variants of Solovay
-   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v1. Original paper copyright
+   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v3. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Computability.Partrec
 # Main Construction Step 3: Monotonized Approximation `\tilde{f}(q, n)` and Claim 3
 
 Formalizes Step 3 of Section 3 (`\tilde{f}(r, n)`) and Claim 3 of Ivan
-Titov, *Variants of Solovay reducibility* (`arXiv:2410.15563v1`) under standard Lean axioms.
+Titov, *Variants of Solovay reducibility* (`arXiv:2410.15563v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Titov, *Variants of Solovay reducibility* (`arXiv:2410.15563v1`) under standard 
 
 ## Source correspondence
 
-- `Artikel.tex` (`arXiv:2410.15563v1`, Section 3, L690--717):
+- `Artikel.tex` (`arXiv:2410.15563v3`, Section 3, L690--717):
   `\tilde{f}` (`step3FTilde`, `partrec_step3FTilde`, `mem_step3FTilde_iff`) and Claim
   `\label{third-claim}` (`(33)`--`(38)`, `\eqref{eq:f-Tilde-f-domains-coincide}`--
   `\eqref{eq:Tilde-f-has-Solovay-property}`: `step3FTilde_dom_iff`, `step2F_le_step3FTilde`,
@@ -47,7 +47,7 @@ Titov, *Variants of Solovay reducibility* (`arXiv:2410.15563v1`) under standard 
 
 ## Formalization Notes
 
-- In `arXiv:2410.15563v1`, Claim 3 `\eqref{eq:Tilde-L-second-argument}` (`(36)`, `Artikel.tex`
+- In `arXiv:2410.15563v3`, Claim 3 `\eqref{eq:Tilde-L-second-argument}` (`(36)`, `Artikel.tex`
   L709) writes $(q, m) \in \mathrm{dom}(f)$ with $m < n$ where $(q, n) \in \mathrm{dom}(f)$ is
   needed (matching `\eqref{eq:L-second-argument}` `(30)`); $(q, m) \in \mathrm{dom}(f)$ alone
   does not imply $(q, n) \in \mathrm{dom}(\tilde{f})$

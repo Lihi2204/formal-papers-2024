@@ -1,5 +1,7 @@
 # On the Structure and Generators of the $n$th-Order Chromatic Algebra
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ethan Yi-Heng Liu, *On the Structure and Generators of the $n$th-order Chromatic Algebra* (`arXiv:2401.06095v1`). Every definition, construction, lemma, proposition, theorem, and small-order enumeration in `arXiv:2401.06095v1` is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

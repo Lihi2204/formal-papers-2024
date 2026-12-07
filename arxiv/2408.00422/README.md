@@ -1,10 +1,12 @@
-# Ginzburg--Landau Functionals in the Large-Graph Limit (`arXiv:2408.00422v8`)
+# Ginzburg--Landau Functionals in the Large-Graph Limit (`arXiv:2408.00422v2`)
 
-Lean 4 formalization of *Ginzburg--Landau Functionals in the Large-Graph Limit* (`arXiv:2408.00422v8`, `2025-11-08`), compiled from `GL-reformatted-v8-clean-arXiv.tex` (`\end{document}` at line 2132).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Ginzburg--Landau Functionals in the Large-Graph Limit* (`arXiv:2408.00422v2`, `2025-11-08`), compiled from `GL-reformatted-v8-clean-arXiv.tex` (`\end{document}` at line 2132).
 
 ## Formalization Notes
 
-All items below refer to the compiled text before `\end{document}` (line 2132) of `GL-reformatted-v8-clean-arXiv.tex` (`arXiv:2408.00422v8`). Each entry is accompanied by a compiling Lean 4 counterexample on canonical mathematical objects and the corresponding amended statement in `namespace Papers.arxiv_2408_00422`.
+All items below refer to the compiled text before `\end{document}` (line 2132) of `GL-reformatted-v8-clean-arXiv.tex` (`arXiv:2408.00422v2`). Each entry is accompanied by a compiling Lean 4 counterexample on canonical mathematical objects and the corresponding amended statement in `namespace Papers.arxiv_2408_00422`.
 
 ### 1. Cut-norm definition without absolute values or arbitrary rectangles (Equation (3.5), Section 3.1, lines 360–372)
 
@@ -81,7 +83,7 @@ All items below refer to the compiled text before `\end{document}` (line 2132) o
 
 ## Scope
 
-All formalizable compiled definitions, propositions, lemmas, theorems, corollaries, and Section 7 examples in `arXiv:2408.00422v8` are formalized and proved inside `namespace Papers.arxiv_2408_00422` **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no extra axioms.
+All formalizable compiled definitions, propositions, lemmas, theorems, corollaries, and Section 7 examples in `arXiv:2408.00422v2` are formalized and proved inside `namespace Papers.arxiv_2408_00422` **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no extra axioms.
 
 Where a compiled source statement or proof has a verified mathematical discrepancy (documented in detail in `## Formalization Notes`), the formalization supplies both:
 

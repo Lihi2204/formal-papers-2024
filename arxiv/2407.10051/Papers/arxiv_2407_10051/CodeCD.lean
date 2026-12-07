@@ -10,10 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.InformationTheory.Coding.SpherePacking
 public import Papers.arxiv_2407_10051.DefiningSetCode
 public import TauCeti.InformationTheory.Coding.EuclideanDual
 public import TauCeti.InformationTheory.Coding.Weight.Enumerator
+
+import PaperLib.InformationTheory.Coding.SpherePacking
 
 /-!
 # Linear Code $C_D$: Dual Distance Lemma 4.3 and Weight Distribution Theorem 3.1
@@ -27,6 +28,7 @@ derived from Kloosterman sums* (`arXiv:2407.10051v1`).
 - `codewordMap`, `codeCD`, `hammingNorm_codewordMap`, `codewordMap_injective`, `finrank_codeCD`,
   `weightDistribution_one_euclideanDual_codeCD`, `hammingMinDist_euclideanDual_codeCD_bounds`,
   `weightW1`, `weightW2`, `weightW3`, `weightW4`, `freqW1`, `freqW2`, `freqW3`, `freqW4`,
+  `deltaCharSumInt_ne_neg_one`, `weightW2_ne_weightW4`,
   `weightDistribution_codeCD_eq`, `weightPolynomial_codeCD`,
   `card_nonzeroWeights_codeCD_eq_four_iff`, `card_nonzeroWeights_codeCD_eq_three_of_eq_sub_one`,
   `card_nonzeroWeights_codeCD_eq_three_of_eq_neg_one`.
@@ -40,14 +42,14 @@ derived from Kloosterman sums* (`arXiv:2407.10051v1`).
 
 - Theorem 3.1 (lines 187--206, Table 1) states unconditionally that $C_D$ is a four-weight code for
   every prime $p$ and $t > 2$. In fact `weightDistribution_codeCD_eq` and `weightPolynomial_codeCD`
-  hold unconditionally, while $w_2 = w_3 \iff S = p - 1$ and $w_2 = w_4 \iff S = -1$; thus $C_D$
-  has four distinct nonzero weights iff $S \neq p - 1$ and $S \neq -1$
-  (`card_nonzeroWeights_codeCD_eq_four_iff`), and collapses to a three-weight code otherwise
-  (realized at $(p, t) = (2, 4)$ in `Examples.lean`). See `Papers/arxiv_2407_10051/README.md`
+  hold unconditionally, while $w_2 = w_3 \iff S = p - 1$ and $w_2 \neq w_4$ always holds for $t > 2$
+  since $S \neq -1$ (`deltaCharSumInt_ne_neg_one`); thus $C_D$ has four distinct nonzero weights
+  iff $S \neq p - 1$ (`card_nonzeroWeights_codeCD_eq_four_iff`), and collapses to a three-weight
+  code when $S = p - 1$ (realized at $(p, t) = (2, 4)$ in `Examples.lean`). See `README.md`
   (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_10051
 
@@ -71,15 +73,15 @@ noncomputable def codewordMap : (Fq × Fq) →ₗ[ZMod p] (definingSet Fq p t �
 variable {Fq p t} in
 /-- Coordinate evaluation of `codewordMap Fq p t`. -/
 @[simp, grind =] theorem codewordMap_apply (ab : Fq × Fq) (xy : definingSet Fq p t) :
-    codewordMap Fq p t ab xy = trace1m Fq p (ab.1 * xy.1.1 + ab.2 * xy.1.2) := rfl
+    codewordMap Fq p t ab xy = trace1m Fq p (ab.1 * xy.1.1 + ab.2 * xy.1.2) := by rfl
 /-- The defining-set linear code $C_D = \{c(a, b) = (\mathrm{Tr}_1^m(a x + b y))_{(x, y) \in D} : a,
 b \in \mathbb{F}_q\}$ over $\mathbb{F}_p = \mathrm{ZMod}\ p$. -/
 noncomputable def codeCD : TauCeti.LinearCode (ZMod p) (definingSet Fq p t) := LinearMap.range
   (codewordMap Fq p t)
 variable {Fq p t}
 /-- Membership in `codeCD Fq p t`. -/
-@[simp, grind =] theorem mem_codeCD_iff {c : definingSet Fq p t → ZMod p} : c ∈ codeCD Fq p t ↔ ∃ ab
-  : Fq × Fq, codewordMap Fq p t ab = c := Iff.rfl
+@[grind =] theorem mem_codeCD_iff {c : definingSet Fq p t → ZMod p} : c ∈ codeCD Fq p t ↔ ∃ ab
+  : Fq × Fq, codewordMap Fq p t ab = c := by rfl
 /-- For every $(a, b) \in \mathbb{F}_q \times \mathbb{F}_q$, the Hamming weight of $c(a, b)$ equals
 $|D| - N(a, b)$. -/
 theorem hammingNorm_codewordMap (a b : Fq) : hammingNorm (codewordMap Fq p t (a, b)) = (definingSet
@@ -94,7 +96,7 @@ theorem hammingNorm_codewordMap (a b : Fq) : hammingNorm (codewordMap Fq p t (a,
   rw [hcard, zeroCountD_def]; exact eq_tsub_of_add_eq ((add_comm _ _).trans
     (Finset.card_filter_add_card_filter_not _))
 /-- Table 1 nonzero weight $w_1 = p^{2m - 2}(p - 1) = p^{2(2t) - 2}(p - 1)$. -/
-def weightW1 (p t : ℕ) : ℕ := p ^ (2 * (2 * t) - 2) * (p - 1)
+@[expose] def weightW1 (p t : ℕ) : ℕ := p ^ (2 * (2 * t) - 2) * (p - 1)
 variable (Fq p t)
 /-- Table 1 nonzero weight $w_2 = (p^{2m - 2} - p^{m - 2})(p - 1) - p^{m - 2}(p^t - 1) S$. -/
 noncomputable def weightW2 : ℕ := (((p : ℤ) ^ (2 * (2 * t) - 2) - (p : ℤ) ^ (2 * t - 2)) * ((p
@@ -106,9 +108,9 @@ noncomputable def weightW3 : ℕ := (((p : ℤ) ^ (2 * (2 * t) - 2) - (p : ℤ) 
 noncomputable def weightW4 : ℕ := (((p : ℤ) ^ (2 * (2 * t) - 2) - (p : ℤ) ^ (2 * t - 2)) * ((p
   : ℤ) - 1) + (p : ℤ) ^ (2 * t - 2) * ((p : ℤ) ^ t + deltaCharSumInt Fq p t)).toNat
 /-- Table 1 frequency $A_{w_1} = p^m(p^m - p + 1) - 1 = p^{2t}(p^{2t} - p + 1) - 1$. -/
-def freqW1 (p t : ℕ) : ℕ := p ^ (2 * t) * (p ^ (2 * t) - p + 1) - 1
+@[expose] def freqW1 (p t : ℕ) : ℕ := p ^ (2 * t) * (p ^ (2 * t) - p + 1) - 1
 /-- Table 1 frequency $A_{w_2} = p - 1$. -/
-def freqW2 (p : ℕ) : ℕ := p - 1
+@[expose] def freqW2 (p : ℕ) : ℕ := p - 1
 /-- Table 1 frequency $A_{w_3} = \frac{(p - 1)(p^m - 1) + (p^{t + 1} - p^t - p + 1) S}{p}$. -/
 noncomputable def freqW3 : ℕ := ((((p : ℤ) - 1) * ((p : ℤ) ^ (2 * t) - 1) + ((p : ℤ) ^ (t +
   1) - (p : ℤ) ^ t - (p : ℤ) + 1) * deltaCharSumInt Fq p t) / (p : ℤ)).toNat
@@ -120,25 +122,26 @@ variable {Fq p t}
 /-- Definitional equation for `weightW2`. -/
 theorem weightW2_def : weightW2 Fq p t =
     (((p : ℤ) ^ (2 * (2 * t) - 2) - (p : ℤ) ^ (2 * t - 2)) * ((p : ℤ) - 1) -
-      (p : ℤ) ^ (2 * t - 2) * ((p : ℤ) ^ t - 1) * deltaCharSumInt Fq p t).toNat := rfl
+      (p : ℤ) ^ (2 * t - 2) * ((p : ℤ) ^ t - 1) * deltaCharSumInt Fq p t).toNat := by rfl
 /-- Definitional equation for `weightW3`. -/
 theorem weightW3_def : weightW3 Fq p t =
     (((p : ℤ) ^ (2 * (2 * t) - 2) - (p : ℤ) ^ (2 * t - 2)) * ((p : ℤ) - 1) -
-      (p : ℤ) ^ (2 * t - 2) * ((p : ℤ) ^ t * ((p : ℤ) - 1) - deltaCharSumInt Fq p t)).toNat := rfl
+      (p : ℤ) ^ (2 * t - 2) * ((p : ℤ) ^ t * ((p : ℤ) - 1) - deltaCharSumInt Fq p t)).toNat := by
+  rfl
 /-- Definitional equation for `weightW4`. -/
 theorem weightW4_def : weightW4 Fq p t =
     (((p : ℤ) ^ (2 * (2 * t) - 2) - (p : ℤ) ^ (2 * t - 2)) * ((p : ℤ) - 1) +
-      (p : ℤ) ^ (2 * t - 2) * ((p : ℤ) ^ t + deltaCharSumInt Fq p t)).toNat := rfl
+      (p : ℤ) ^ (2 * t - 2) * ((p : ℤ) ^ t + deltaCharSumInt Fq p t)).toNat := by rfl
 /-- Definitional equation for `freqW3`. -/
 theorem freqW3_def : freqW3 Fq p t =
     ((((p : ℤ) - 1) * ((p : ℤ) ^ (2 * t) - 1) +
       ((p : ℤ) ^ (t + 1) - (p : ℤ) ^ t - (p : ℤ) + 1) * deltaCharSumInt Fq p t) /
-        (p : ℤ)).toNat := rfl
+        (p : ℤ)).toNat := by rfl
 /-- Definitional equation for `freqW4`. -/
 theorem freqW4_def : freqW4 Fq p t =
     ((((p : ℤ) ^ 2 - 2 * (p : ℤ) + 1) * ((p : ℤ) ^ (2 * t) - 1) -
       ((p : ℤ) ^ (t + 1) - (p : ℤ) ^ t - (p : ℤ) + 1) * deltaCharSumInt Fq p t) /
-        (p : ℤ)).toNat := rfl
+        (p : ℤ)).toNat := by rfl
 /-- $\mathbb{Z}$-cast formula for `weightW1`. -/
 theorem coe_weightW1 : (weightW1 p t : ℤ) = (p : ℤ) ^ (2 * (2 * t) - 2) * ((p : ℤ) - 1) := by
   rw [weightW1, Nat.cast_mul, Nat.cast_pow, Nat.cast_sub (Fact.out : p.Prime).one_le, Nat.cast_one]
@@ -264,6 +267,381 @@ theorem weightW2_ne_weightW4_iff (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t
   have h1 : (p : ℤ) ^ (2 * t - 2) * (p : ℤ) ^ t ≠ 0 := by
     have : 0 < (p : ℤ) := (by exact_mod_cast (Fact.out : p.Prime).pos); positivity
   rw [← neg_eq_zero, neg_sub, hdiff, mul_eq_zero, or_iff_right h1, add_eq_zero_iff_eq_neg]
+
+private lemma even_card_of_involutive {α : Type*} (f : α → α)
+    (hf_inv : ∀ x, f (f x) = x) :
+    ∀ s : Finset α, (∀ x ∈ s, f x ∈ s ∧ f x ≠ x) → Even s.card := by
+  classical
+  intro s hs
+  induction s using Finset.strongInduction with
+  | H s ih =>
+    by_cases hne : s.Nonempty
+    · obtain ⟨x, hx⟩ := hne
+      have hfx : f x ∈ s := (hs x hx).1
+      have hne_x : f x ≠ x := (hs x hx).2
+      let s' := (s.erase x).erase (f x)
+      have hs'_ssub : s' ⊂ s := by
+        refine Finset.ssubset_iff_subset_ne.mpr
+          ⟨(Finset.erase_subset _ _).trans (Finset.erase_subset _ _), fun heq ↦ ?_⟩
+        have hx' : x ∈ s' := heq ▸ hx
+        simp [s'] at hx'
+      have hs'_prop : ∀ y ∈ s', f y ∈ s' ∧ f y ≠ y := by
+        intro y hy
+        simp only [s', Finset.mem_erase] at hy ⊢
+        obtain ⟨hy_ne_fx, hy_ne_x, hy_s⟩ := hy
+        have hfy := hs y hy_s
+        refine ⟨⟨?_, ?_, hfy.1⟩, hfy.2⟩
+        · intro h; apply hy_ne_x; rw [← hf_inv y, h, hf_inv]
+        · intro h; apply hy_ne_fx; rw [← hf_inv y, h]
+      have heven := ih s' hs'_ssub hs'_prop
+      have h1 : f x ∈ s.erase x := Finset.mem_erase.mpr ⟨hne_x, hfx⟩
+      have hcard1 := Finset.card_erase_add_one h1
+      have hcard2 := Finset.card_erase_add_one hx
+      have hcard : s.card = s'.card + 2 := by dsimp [s']; omega
+      rw [hcard]
+      exact heven.add ⟨1, rfl⟩
+    · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty]
+      exact Even.zero
+
+private def lucasS : ℕ → ℤ
+  | 0 => 2
+  | 1 => -1
+  | n + 2 => -lucasS (n + 1) - 2 * lucasS n
+
+private def lucasU : ℕ → ℤ
+  | 0 => 0
+  | 1 => 1
+  | n + 2 => -lucasU (n + 1) - 2 * lucasU n
+
+private lemma complex_sqrt_seven_sq : (Complex.I * Real.sqrt 7) ^ 2 = (-7 : ℂ) := by
+  rw [mul_pow, Complex.I_sq, ← Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]
+  norm_num
+
+private lemma lucas_binet :
+    let α₀ : ℂ := (-1 + Complex.I * Real.sqrt 7) / 2
+    let β₀ : ℂ := (-1 - Complex.I * Real.sqrt 7) / 2
+    ∀ n : ℕ, (lucasS n : ℂ) = α₀ ^ n + β₀ ^ n ∧
+      (lucasU n : ℂ) * (Complex.I * Real.sqrt 7) = α₀ ^ n - β₀ ^ n := by
+  intro α₀ β₀ n
+  have hsq7 := complex_sqrt_seven_sq
+  have hα_sq : α₀ ^ 2 = -α₀ - 2 := by
+    dsimp [α₀]; linear_combination (1 / 4 : ℂ) * hsq7
+  have hβ_sq : β₀ ^ 2 = -β₀ - 2 := by
+    dsimp [β₀]; linear_combination (1 / 4 : ℂ) * hsq7
+  have hpair : ∀ k : ℕ,
+      ((lucasS k : ℂ) = α₀ ^ k + β₀ ^ k ∧
+        (lucasU k : ℂ) * (Complex.I * Real.sqrt 7) = α₀ ^ k - β₀ ^ k) ∧
+      ((lucasS (k + 1) : ℂ) = α₀ ^ (k + 1) + β₀ ^ (k + 1) ∧
+        (lucasU (k + 1) : ℂ) * (Complex.I * Real.sqrt 7) = α₀ ^ (k + 1) - β₀ ^ (k + 1)) := by
+    intro k
+    induction k with
+    | zero =>
+      refine ⟨⟨by norm_num [lucasS], by simp [lucasU]⟩, ⟨?_, ?_⟩⟩
+      · simp [lucasS, α₀, β₀]; ring
+      · simp [lucasU, α₀, β₀]; ring
+    | succ k ih =>
+      refine ⟨ih.2, ⟨?_, ?_⟩⟩
+      · simp only [lucasS, Int.cast_sub, Int.cast_neg, Int.cast_mul, Int.cast_ofNat]
+        rw [ih.2.1, ih.1.1, pow_add α₀ k 2, pow_add β₀ k 2, hα_sq, hβ_sq]
+        ring
+      · simp only [lucasU, Int.cast_sub, Int.cast_neg, Int.cast_mul, Int.cast_ofNat]
+        rw [sub_mul, neg_mul, mul_assoc, ih.2.2, ih.1.2, pow_add α₀ k 2, pow_add β₀ k 2,
+          hα_sq, hβ_sq]
+        ring
+  exact (hpair n).1
+
+private lemma lucas_sq_add_seven_sq (n : ℕ) :
+    (lucasS n) ^ 2 + 7 * (lucasU n) ^ 2 = 2 ^ (n + 2) := by
+  let α₀ : ℂ := (-1 + Complex.I * Real.sqrt 7) / 2
+  let β₀ : ℂ := (-1 - Complex.I * Real.sqrt 7) / 2
+  have hsq7 := complex_sqrt_seven_sq
+  have hαβ : α₀ * β₀ = 2 := by
+    dsimp [α₀, β₀]; linear_combination -(1 / 4 : ℂ) * hsq7
+  have hb := lucas_binet n
+  have hc : ((lucasS n : ℂ) ^ 2 + 7 * (lucasU n : ℂ) ^ 2) = (2 : ℂ) ^ (n + 2) := by
+    have h7 : (7 : ℂ) * (lucasU n : ℂ) ^ 2 =
+        -((lucasU n : ℂ) * (Complex.I * Real.sqrt 7)) ^ 2 := by
+      rw [mul_pow, hsq7]; ring
+    rw [h7, hb.1, hb.2]
+    calc
+      (α₀ ^ n + β₀ ^ n) ^ 2 + -(α₀ ^ n - β₀ ^ n) ^ 2 = 4 * α₀ ^ n * β₀ ^ n := by ring
+      _ = 4 * (α₀ * β₀) ^ n := by rw [mul_assoc, ← mul_pow]
+      _ = 4 * (2 : ℂ) ^ n := by rw [hαβ]
+      _ = (2 : ℂ) ^ (n + 2) := by rw [pow_add]; ring
+  exact_mod_cast hc
+
+private lemma lucasS_mod_seven (n : ℕ) :
+    (lucasS (n + 6) : ZMod 7) = (lucasS n : ZMod 7) ∧
+      (lucasS (n + 7) : ZMod 7) = (lucasS (n + 1) : ZMod 7) := by
+  induction n with
+  | zero => decide
+  | succ n ih =>
+    refine ⟨ih.2, ?_⟩
+    change (lucasS (n + 2 + 6) : ZMod 7) = (lucasS (n + 2) : ZMod 7)
+    have h1 : lucasS (n + 8) = -lucasS (n + 7) - 2 * lucasS (n + 6) := rfl
+    have h2 : lucasS (n + 2) = -lucasS (n + 1) - 2 * lucasS n := rfl
+    rw [show n + 2 + 6 = n + 8 by omega, h1, h2]
+    push_cast
+    rw [ih.1, ih.2]
+
+private lemma lucasS_mod_seven_rem (n : ℕ) :
+    (lucasS n : ZMod 7) = (lucasS (n % 6) : ZMod 7) := by
+  have hstep : ∀ k r : ℕ, (lucasS (6 * k + r) : ZMod 7) = (lucasS r : ZMod 7) := by
+    intro k r
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [show 6 * (k + 1) + r = (6 * k + r) + 6 by omega, (lucasS_mod_seven _).1, ih]
+  rw [← hstep (n / 6) (n % 6), Nat.div_add_mod]
+
+private lemma exists_sq_of_mul_eq_sq_of_coprime {A B v : ℕ}
+    (hA0 : 0 < A) (hv0 : 0 < v) (hcop : Nat.Coprime A B) (hsq : A * B = v ^ 2) :
+    ∃ a : ℕ, A = a ^ 2 := by
+  let a := Nat.gcd A v
+  obtain ⟨A₁, hA⟩ := Nat.gcd_dvd_left A v
+  obtain ⟨v₁, hv⟩ := Nat.gcd_dvd_right A v
+  have ha0 : 0 < a := Nat.gcd_pos_of_pos_left v hA0
+  have hv₁0 : 0 < v₁ := by
+    rcases Nat.eq_zero_or_pos v₁ with h0 | hp
+    · rw [h0, mul_zero] at hv; omega
+    · exact hp
+  have hcopAv : Nat.Coprime A₁ v₁ := by
+    refine Nat.coprime_of_dvd fun q hqp hqA hqv ↦ ?_
+    have hqA' : a * q ∣ A := hA ▸ Nat.mul_dvd_mul_left a hqA
+    have hqv' : a * q ∣ v := hv ▸ Nat.mul_dvd_mul_left a hqv
+    have hq_dvd_a : a * q ∣ a := Nat.dvd_gcd hqA' hqv'
+    have : q ∣ 1 := (Nat.mul_dvd_mul_iff_left ha0).mp (by simpa using hq_dvd_a)
+    exact hqp.not_dvd_one this
+  have hmul : A₁ * B = a * v₁ ^ 2 := by
+    have h1 : a * (A₁ * B) = a * (a * v₁ ^ 2) := by
+      calc a * (A₁ * B) = (a * A₁) * B := by ring
+        _ = A * B := by rw [← hA]
+        _ = v ^ 2 := hsq
+        _ = (a * v₁) ^ 2 := by rw [hv]
+        _ = a * (a * v₁ ^ 2) := by ring
+    exact Nat.mul_left_cancel ha0 h1
+  have hv₁_dvd_B : v₁ ^ 2 ∣ B := by
+    have hv₁_cop : Nat.Coprime (v₁ ^ 2) A₁ := (hcopAv.symm).pow_left 2
+    exact hv₁_cop.dvd_of_dvd_mul_left ⟨a, by linarith [hmul]⟩
+  obtain ⟨k, hk⟩ := hv₁_dvd_B
+  have hAk : A₁ * k = a := by
+    have h1 : (A₁ * k) * v₁ ^ 2 = a * v₁ ^ 2 := by
+      calc (A₁ * k) * v₁ ^ 2 = A₁ * (v₁ ^ 2 * k) := by ring
+        _ = A₁ * B := by rw [← hk]
+        _ = a * v₁ ^ 2 := hmul
+    exact Nat.mul_right_cancel (pow_pos hv₁0 2) h1
+  have hk_dvd_A : k ∣ A := ⟨A₁ * A₁, by
+    rw [hA]
+    change a * A₁ = k * (A₁ * A₁)
+    rw [← hAk]
+    ring⟩
+  have hk_dvd_B : k ∣ B := hk ▸ dvd_mul_left k (v₁ ^ 2)
+  have hk1 : k = 1 :=
+    Nat.dvd_one.mp (by simpa [hcop.gcd_eq_one] using Nat.dvd_gcd hk_dvd_A hk_dvd_B)
+  rw [hk1, mul_one] at hAk
+  exact ⟨a, by rw [hA, hAk, sq]⟩
+
+private lemma zmod2_units_univ : (Finset.univ : Finset (ZMod 2)ˣ) = {1} := by decide
+private lemma zmod2_erase_zero : Finset.univ.erase (0 : ZMod 2) = {1} := by decide
+
+/-- For every prime $p$, $t > 2$, and finite field $\mathbb{F}_q$ of cardinality $p^{2t}$,
+$S \neq -1$. -/
+theorem deltaCharSumInt_ne_neg_one (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) :
+    deltaCharSumInt Fq p t ≠ -1 := by
+  by_cases hp2 : p = 2
+  · subst hp2
+    have hK1 : kloostermanSumCanonical (1 : ZMod 2) = 1 := by
+      rw [kloostermanSumCanonical_def, zmod2_units_univ, Finset.sum_singleton]
+      have h0 : (1 : ZMod 2) * ((1 : (ZMod 2)ˣ) : ZMod 2) +
+          (↑(1 : (ZMod 2)ˣ)⁻¹ : ZMod 2) = 0 := by decide +revert
+      rw [h0, AddChar.map_zero_eq_one]
+    have hS_cw : (deltaCharSumInt Fq 2 t : ℂ) =
+        ∑ i ∈ Finset.range (t / 2 + 1),
+          (-1 : ℂ) ^ (t - i) * ((t : ℂ) / ((t - i : ℕ) : ℂ)) * ((t - i).choose i : ℂ) *
+            (2 : ℂ) ^ i := by
+      rw [coe_deltaCharSumInt_eq_deltaCharSum, deltaCharSum_eq_carlitz_waring (by omega) hq,
+        zmod2_erase_zero]
+      simp only [Finset.sum_singleton, one_pow, hK1, mul_one]
+      norm_cast
+    let α₀ : ℂ := (-1 + Complex.I * Real.sqrt 7) / 2
+    let β₀ : ℂ := (-1 - Complex.I * Real.sqrt 7) / 2
+    have hsum : α₀ + β₀ = -1 := by dsimp [α₀, β₀]; ring
+    have hmul : α₀ * β₀ = 2 := by
+      have hsq7 := complex_sqrt_seven_sq
+      dsimp [α₀, β₀]; linear_combination -(1 / 4 : ℂ) * hsq7
+    have hwaring := waring_pow_add_pow α₀ β₀ (by omega : 1 ≤ t)
+    have hS_eq_binet : (deltaCharSumInt Fq 2 t : ℂ) = α₀ ^ t + β₀ ^ t := by
+      rw [hS_cw, hwaring]
+      refine Finset.sum_congr rfl fun i hi ↦ ?_
+      have hi_le : 2 * i ≤ t := by
+        rw [Finset.mem_range] at hi; omega
+      rw [hmul, hsum]
+      have hneg : (-1 : ℂ) ^ i * (-1 : ℂ) ^ (t - 2 * i) = (-1 : ℂ) ^ (t - i) := by
+        rw [← pow_add, show i + (t - 2 * i) = t - i by omega]
+      calc
+        (-1 : ℂ) ^ (t - i) * ((t : ℂ) / ((t - i : ℕ) : ℂ)) * ((t - i).choose i : ℂ) *
+            (2 : ℂ) ^ i
+          = ((-1 : ℂ) ^ i * (-1 : ℂ) ^ (t - 2 * i)) *
+              ((t : ℂ) / ((t - i : ℕ) : ℂ)) * ((t - i).choose i : ℂ) * (2 : ℂ) ^ i := by
+              rw [hneg]
+        _ = (-1 : ℂ) ^ i * ((t : ℂ) / ((t - i : ℕ) : ℂ)) * ((t - i).choose i : ℂ) *
+              (2 : ℂ) ^ i * (-1 : ℂ) ^ (t - 2 * i) := by ring
+    have hS_eq_lucas : deltaCharSumInt Fq 2 t = lucasS t := by
+      apply Int.cast_injective (α := ℂ)
+      rw [hS_eq_binet, (lucas_binet t).1]
+    intro hneg1
+    have hls : lucasS t = -1 := hS_eq_lucas.symm.trans hneg1
+    have hmod7 : (lucasS (t % 6) : ZMod 7) = (-1 : ZMod 7) := by
+      rw [← lucasS_mod_seven_rem t, hls]; simp
+    have htmod6 : t % 6 = 1 := by
+      have hlt : t % 6 < 6 := Nat.mod_lt t (by decide)
+      interval_cases hrem : t % 6
+      · exact absurd hmod7 (by decide)
+      · rfl
+      · exact absurd hmod7 (by decide)
+      · exact absurd hmod7 (by decide)
+      · exact absurd hmod7 (by decide)
+      · exact absurd hmod7 (by decide)
+    let m := t / 6
+    have hm1 : 1 ≤ m := by omega
+    have ht_eq : t = 6 * m + 1 := by omega
+    let k := 2 * m + 1
+    have hk3 : 3 ≤ k := by omega
+    have ht2 : t + 2 = 3 * k := by omega
+    let A := 2 ^ k - 1
+    let B := 2 ^ (2 * k) + 2 ^ k + 1
+    let v := (lucasU t).natAbs
+    have hRN := lucas_sq_add_seven_sq t
+    rw [hls, ht2] at hRN
+    have hv_sq : (v : ℤ) ^ 2 = (lucasU t) ^ 2 := by simp [v]
+    have h7v : 7 * v ^ 2 = 2 ^ (3 * k) - 1 := by
+      apply Nat.cast_injective (R := ℤ)
+      have h1le : 1 ≤ 2 ^ (3 * k) := Nat.one_le_pow _ _ (by decide)
+      rw [Nat.cast_mul, Nat.cast_pow, Nat.cast_sub h1le, Nat.cast_pow]
+      push_cast
+      linarith [hRN, hv_sq]
+    have hAB_eq : A * B = 2 ^ (3 * k) - 1 := by
+      apply Nat.cast_injective (R := ℤ)
+      have h1le1 : 1 ≤ 2 ^ k := Nat.one_le_pow _ _ (by decide)
+      have h1le3 : 1 ≤ 2 ^ (3 * k) := Nat.one_le_pow _ _ (by decide)
+      rw [Nat.cast_mul, Nat.cast_sub h1le1, Nat.cast_sub h1le3]
+      simp only [B, Nat.cast_add, Nat.cast_pow, Nat.cast_one, Nat.cast_ofNat]
+      rw [show (2 : ℤ) ^ (2 * k) = ((2 : ℤ) ^ k) ^ 2 by rw [← pow_mul, mul_comm 2 k],
+        show (2 : ℤ) ^ (3 * k) = ((2 : ℤ) ^ k) ^ 3 by rw [← pow_mul, mul_comm 3 k]]
+      ring
+    have hAB_mul : A * B = 7 * v ^ 2 := hAB_eq.trans h7v.symm
+    have hA_pos : 0 < A := by
+      have : 1 < 2 ^ k := Nat.one_lt_pow (by omega) (by decide)
+      omega
+    have hB_pos : 0 < B := by positivity
+    have hv_pos : 0 < v := by
+      rcases Nat.eq_zero_or_pos v with h0 | hp
+      · rw [h0, sq, mul_zero, mul_zero] at hAB_mul; nlinarith
+      · exact hp
+    have hcopAB : Nat.Coprime A B := by
+      have hBA : B = A * (A + 3) + 3 := by
+        have h1le1 : 1 ≤ 2 ^ k := Nat.one_le_pow _ _ (by decide)
+        dsimp [A, B]
+        apply Nat.cast_injective (R := ℤ)
+        push_cast [h1le1]
+        rw [show (2 : ℤ) ^ (2 * k) = ((2 : ℤ) ^ k) ^ 2 by rw [← pow_mul, mul_comm 2 k]]
+        ring
+      have hnot3 : ¬ 3 ∣ A := by
+        have hpow_mod : 2 ^ k % 3 = 2 := by
+          have hk_eq : 2 ^ k = (4 ^ m) * 2 := by
+            dsimp [k]; rw [pow_add, pow_mul]; norm_num
+          rw [hk_eq, Nat.mul_mod, Nat.pow_mod]
+          norm_num
+        omega
+      refine Nat.coprime_of_dvd fun q hqp hqA hqB ↦ ?_
+      have hq3 : q ∣ 3 := by
+        have : q ∣ A * (A + 3) + 3 := hBA ▸ hqB
+        exact (Nat.dvd_add_right (dvd_mul_of_dvd_left hqA (A + 3))).mp this
+      rcases (Nat.dvd_prime (by decide : Nat.Prime 3)).mp hq3 with hq1 | rfl
+      · exact hqp.ne_one hq1
+      · exact hnot3 hqA
+    have h7dvd : 7 ∣ A * B := ⟨v ^ 2, hAB_mul⟩
+    rcases (by decide : Nat.Prime 7).dvd_mul.mp h7dvd with h7A | h7B
+    · obtain ⟨A', hA'⟩ := h7A
+      have hcop' : Nat.Coprime A' B := hcopAB.coprime_dvd_left (hA' ▸ dvd_mul_left A' 7)
+      have hsq' : B * A' = v ^ 2 := Nat.mul_left_cancel (by decide : 0 < 7) (by
+        calc 7 * (B * A') = (7 * A') * B := by ring
+          _ = A * B := by rw [← hA']
+          _ = 7 * v ^ 2 := hAB_mul)
+      obtain ⟨b, hb⟩ := exists_sq_of_mul_eq_sq_of_coprime hB_pos hv_pos hcop'.symm hsq'
+      have hlow : (2 ^ k) ^ 2 < B := by
+        dsimp [B]; rw [← pow_mul, mul_comm 2 k]; omega
+      have hhigh : B < (2 ^ k + 1) ^ 2 := by
+        dsimp [B]; rw [show 2 ^ (2 * k) = (2 ^ k) ^ 2 by rw [← pow_mul, mul_comm 2 k]]
+        have h2k_pos : 0 < 2 ^ k := by positivity
+        nlinarith
+      rw [hb] at hlow hhigh
+      have h1 : 2 ^ k < b := lt_of_not_ge fun hle ↦
+        not_le_of_gt hlow (Nat.pow_le_pow_left hle 2)
+      have h2 : b < 2 ^ k + 1 := lt_of_not_ge fun hle ↦
+        not_le_of_gt hhigh (Nat.pow_le_pow_left hle 2)
+      omega
+    · obtain ⟨B', hB'⟩ := h7B
+      have hcop' : Nat.Coprime A B' := hcopAB.coprime_dvd_right (hB' ▸ dvd_mul_left B' 7)
+      have hsq' : A * B' = v ^ 2 := Nat.mul_left_cancel (by decide : 0 < 7) (by
+        calc 7 * (A * B') = A * (7 * B') := by ring
+          _ = A * B := by rw [← hB']
+          _ = 7 * v ^ 2 := hAB_mul)
+      obtain ⟨a, ha⟩ := exists_sq_of_mul_eq_sq_of_coprime hA_pos hv_pos hcop' hsq'
+      have hA_mod4 : A % 4 = 3 := by
+        have h4dvd : 4 ∣ 2 ^ k := by
+          rw [show k = 2 + (k - 2) by omega, pow_add]; exact dvd_mul_right 4 _
+        omega
+      have ha_mod4 : a ^ 2 % 4 ≠ 3 := by
+        rw [Nat.pow_mod]
+        have hlt4 : a % 4 < 4 := Nat.mod_lt a (by decide)
+        interval_cases (a % 4) <;> decide
+      exact ha_mod4 (ha ▸ hA_mod4)
+  · have hp_odd : Odd p := (Fact.out : p.Prime).eq_two_or_odd.resolve_left hp2 |> Nat.odd_iff.mpr
+    have hS := deltaCharSumInt_eq_mul_card_sub (Fq := Fq) (by omega : 0 < t) hq
+    let S0 := (deltaSet Fq p t).filter fun x ↦ trace1m Fq p x = 0
+    have hS0_even : Even S0.card := by
+      have : CharP Fq p := charP_of_algebra_zmod
+      have h2ne : (2 : Fq) ≠ 0 := by
+        intro h0
+        have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff Fq p 2).mp (by simpa using h0)
+        have hp2_le : 2 ≤ p := (Fact.out : p.Prime).two_le
+        have : p = 2 := Nat.le_antisymm (Nat.le_of_dvd (by decide) hdvd) hp2_le
+        exact hp2 this
+      have hpt1_even : Even (p ^ t + 1) := hp_odd.pow.add_odd odd_one
+      refine even_card_of_involutive (fun x : Fq ↦ -x) neg_neg S0 fun x hx ↦ ?_
+      simp only [S0, Finset.mem_filter, mem_deltaSet_iff] at hx ⊢
+      refine ⟨⟨?_, ?_⟩, ?_⟩
+      · rw [neg_eq_neg_one_mul, mul_pow, hpt1_even.neg_one_pow, one_mul, hx.1]
+      · rw [map_neg, hx.2, neg_zero]
+      · intro hneg
+        have hx0 : x = 0 := by
+          have : (2 : Fq) * x = 0 := by
+            calc (2 : Fq) * x = x + x := two_mul x
+              _ = x + (-x) := by nth_rw 2 [← hneg]
+              _ = 0 := add_neg_cancel x
+          exact (mul_eq_zero.mp this).resolve_left h2ne
+        have : (0 : Fq) ^ (p ^ t + 1) = 1 := hx0 ▸ hx.1
+        rw [zero_pow (Nat.succ_ne_zero _)] at this
+        exact zero_ne_one this
+    have hS0_mod2 : S0.card % 2 = 0 := Nat.even_iff.mp hS0_even
+    have hp_mod2 : p % 2 = 1 := Nat.odd_iff.mp hp_odd
+    have hpt_mod2 : (p ^ t) % 2 = 1 := by rw [Nat.pow_mod, hp_mod2, one_pow]; norm_num
+    have hS0_mod2Z : (S0.card : ℤ) % 2 = 0 := by exact_mod_cast hS0_mod2
+    have hpt_mod2Z : ((p : ℤ) ^ t) % 2 = 1 := by
+      have : ((p ^ t : ℕ) : ℤ) % 2 = 1 := by exact_mod_cast hpt_mod2
+      simpa using this
+    have hmul_even : ((p : ℤ) * (S0.card : ℤ)) % 2 = 0 := by simp [Int.mul_emod, hS0_mod2Z]
+    intro hneg1
+    have hS' : (p : ℤ) * (S0.card : ℤ) - ((p : ℤ) ^ t + 1) = -1 := hS.symm.trans hneg1
+    have hmod := congrArg (· % 2) hS'
+    rw [Int.sub_emod, hmul_even, Int.add_emod, hpt_mod2Z] at hmod
+    norm_num at hmod
+
+/-- For every prime $p$ and $t > 2$, $w_2 \neq w_4$. -/
+theorem weightW2_ne_weightW4 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) :
+    weightW2 Fq p t ≠ weightW4 Fq p t :=
+  (weightW2_ne_weightW4_iff ht hq).mpr (deltaCharSumInt_ne_neg_one ht hq)
 /-- Four-case evaluation of `hammingNorm (codewordMap Fq p t (a, b))` for $(a, b) \neq (0, 0)$
 matching Table 1 and Lemma 4.2. -/
 theorem hammingNorm_codewordMap_eq {α : Fq} (ht : 2
@@ -313,7 +691,7 @@ theorem natCard_codeCD (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) : Nat.c
     = p ^ (2 * (2 * t)) := by
   rw [Module.natCard_eq_pow_finrank (K := ZMod p) (V := codeCD Fq p t), finrank_codeCD ht hq,
     Nat.card_zmod]
-/-- **Lemma 4.3 (`\label{dual}`, dual weight-1 count)**: the dual code $C_D^\perp$ has no codewords
+/-- **Lemma 4.3 (dual weight-1 count)**: the dual code $C_D^\perp$ has no codewords
 of Hamming weight $1$ ($A_1^\perp = 0$). -/
 theorem weightDistribution_one_euclideanDual_codeCD (ht : 0 < t) (hq : Fintype.card Fq = p ^ (2 *
     t)) : (Submodule.euclideanDual (codeCD Fq p t) : Set (definingSet Fq p t → ZMod
@@ -341,7 +719,7 @@ theorem weightDistribution_one_euclideanDual_codeCD (ht : 0 < t) (hq : Fintype.c
       h1
   · have h1 := hdot_zero (u * (xy₀.1.1)⁻¹) 0; rw [zero_mul, add_zero, inv_mul_cancel_right₀ hx0, hu]
       at h1; exact one_ne_zero h1
-/-- **Lemma 4.3 (`\label{dual}`, lower bound)**: $2 \le d(C_D^\perp)$. -/
+/-- **Lemma 4.3 (lower bound)**: $2 \le d(C_D^\perp)$. -/
 theorem two_le_hammingMinDist_euclideanDual_codeCD (ht : 0 < t) (hq : Fintype.card Fq = p ^ (2 * t))
     : 2 ≤ (Submodule.euclideanDual (codeCD Fq p t) : Set (definingSet Fq p t → ZMod
     p)).hammingMinDist := by
@@ -381,7 +759,7 @@ theorem two_le_hammingMinDist_euclideanDual_codeCD (ht : 0 < t) (hq : Fintype.ca
   refine le_csInf hne fun w ⟨hw_pos, hw_ne⟩ ↦ ?_
   by_contra hlt; have hw1 : w = 1 := (by omega); subst hw1; exact hw_ne
     (weightDistribution_one_euclideanDual_codeCD ht hq)
-/-- **Lemma 4.3 (`\label{dual}`, upper bound via Hamming sphere-packing bound)**: for $t > 2$,
+/-- **Lemma 4.3 (upper bound via Hamming sphere-packing bound)**: for $t > 2$,
 $d(C_D^\perp) \le 4$. -/
 theorem hammingMinDist_euclideanDual_codeCD_le_four (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 *
     t)) : (Submodule.euclideanDual (codeCD Fq p t) : Set (definingSet Fq p t → ZMod
@@ -425,7 +803,7 @@ theorem hammingMinDist_euclideanDual_codeCD_le_four (ht : 2 < t) (hq : Fintype.c
       TauCeti.hammingSphereVolume_def]; have h2 : n.choose 2 ≤ n.choose (1 + 1) * (p - 1) ^ (1 + 1)
       := Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero (pow_ne_zero _ (by omega))); omega
   exact hvol_gt.not_ge hvol_le
-/-- **Lemma 4.3 (`\label{dual}`, combined bounds)**: for $t > 2$, $2 \le d(C_D^\perp) \le 4$. -/
+/-- **Lemma 4.3 (combined bounds)**: for $t > 2$, $2 \le d(C_D^\perp) \le 4$. -/
 theorem hammingMinDist_euclideanDual_codeCD_bounds (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t))
   : 2 ≤ (Submodule.euclideanDual (codeCD Fq p t) : Set (definingSet Fq p t → ZMod p)).hammingMinDist
   ∧ (Submodule.euclideanDual (codeCD Fq p t) : Set (definingSet Fq p t → ZMod p)).hammingMinDist ≤ 4
@@ -507,7 +885,7 @@ private lemma coe_freqW1 (ht : 0 < t) : (freqW1 p t : ℤ) = (p : ℤ) ^ (2 * t)
     (Fact.out : p.Prime).one_le (by omega); have hmul_pos : 1 ≤ p ^ (2 * t) * (p ^ (2 * t) - p + 1)
     := Nat.mul_pos (Nat.pos_of_ne_zero (pow_ne_zero _ hp_pos.ne')) (by omega); rw [freqW1];
     push_cast [Nat.cast_sub hmul_pos, Nat.cast_sub hp_le]; rfl
-/-- First Pless power-moment identity for the Table 1 frequencies (Equation 4.6, line 423): $A_{w_1}
+/-- First Pless power-moment identity for the Table 1 frequencies (lines 422--423): $A_{w_1}
 + A_{w_2} + A_{w_3} + A_{w_4} = p^{2m} - 1 = p^{2(2t)} - 1$. -/
 theorem freqW1_add_freqW2_add_freqW3_add_freqW4_eq (ht : 0 < t) (hq : Fintype.card Fq = p ^ (2 * t))
     : freqW1 p t + freqW2 p + freqW3 Fq p t + freqW4 Fq p t = p ^ (2 * (2 * t)) - 1 := by
@@ -521,8 +899,8 @@ theorem freqW1_add_freqW2_add_freqW3_add_freqW4_eq (ht : 0 < t) (hq : Fintype.ca
     have hpos : 1 ≤ p ^ (2 * (2 * t)) := Nat.one_le_pow _ _ hp_pos; rw [Nat.cast_sub hpos,
       Nat.cast_pow, Nat.cast_one, mul_comm 2 (2 * t), pow_mul]
   push_cast; rw [hrhs]; linear_combination h1 + h2 + h3 + h4
-/-- Second Pless power-moment identity for the Table 1 weights and frequencies (Equation 4.6, line
-424): $\sum_{i = 1}^4 w_i A_{w_i} = (p - 1) p^{2m - 1} (p^{2m - 1} - 1)$. -/
+/-- Second Pless power-moment identity for the Table 1 weights and frequencies (lines 422--424):
+$\sum_{i = 1}^4 w_i A_{w_i} = (p - 1) p^{2m - 1} (p^{2m - 1} - 1)$. -/
 theorem sum_weight_mul_freq_eq_pless_one (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) :
     (weightW1 p t : ℤ) * (freqW1 p t : ℤ) + (weightW2 Fq p t : ℤ) * (freqW2 p : ℤ) + (weightW3 Fq p
     t : ℤ) * (freqW3 Fq p t : ℤ) + (weightW4 Fq p t : ℤ) * (freqW4 Fq p t : ℤ) = ((p : ℤ) - 1) * (p
@@ -720,13 +1098,12 @@ theorem weightDistribution_codeCD_w1 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2
   rw [weightDistribution_codeCD_eq ht hq]; simp [(weightW1_pos (p := p) (t := t)).ne',
     (weightW2_ne_weightW1 ht hq).symm, (weightW3_lt_weightW1 ht hq).ne', (weightW1_lt_weightW4 ht
     hq).ne]
-/-- Exact multiplicity $A_{w_2}(C_D) = \mathrm{freqW2}\ p = p - 1$ when $S \neq p - 1$ and $S \neq
--1$. -/
+/-- Exact multiplicity $A_{w_2}(C_D) = \mathrm{freqW2}\ p = p - 1$ when $S \neq p - 1$. -/
 theorem weightDistribution_codeCD_w2 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) (hS1 :
-    deltaCharSumInt Fq p t ≠ (p : ℤ) - 1) (hS2 : deltaCharSumInt Fq p t ≠ -1) : (codeCD Fq p t : Set
+    deltaCharSumInt Fq p t ≠ (p : ℤ) - 1) : (codeCD Fq p t : Set
     (definingSet Fq p t → ZMod p)).weightDistribution (weightW2 Fq p t) = freqW2 p := by
   rw [weightDistribution_codeCD_eq ht hq]; simp [(weightW2_pos ht hq).ne', weightW2_ne_weightW1 ht
-    hq, (weightW2_ne_weightW3_iff ht hq).mpr hS1, (weightW2_ne_weightW4_iff ht hq).mpr hS2]
+    hq, (weightW2_ne_weightW3_iff ht hq).mpr hS1, weightW2_ne_weightW4 ht hq]
 /-- Exact multiplicity $A_{w_3}(C_D) = \mathrm{freqW3}\ Fq\ p\ t$ when $S \neq p - 1$. -/
 theorem weightDistribution_codeCD_w3 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) (hS1 :
     deltaCharSumInt Fq p t ≠ (p : ℤ) - 1) : (codeCD Fq p t : Set (definingSet Fq p t → ZMod
@@ -734,17 +1111,16 @@ theorem weightDistribution_codeCD_w3 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2
   rw [weightDistribution_codeCD_eq ht hq]; simp [(weightW3_pos ht hq).ne', (weightW3_lt_weightW1 ht
     hq).ne, ((weightW2_ne_weightW3_iff ht hq).mpr hS1).symm, ((weightW3_lt_weightW1 ht hq).trans
     (weightW1_lt_weightW4 ht hq)).ne]
-/-- Exact multiplicity $A_{w_4}(C_D) = \mathrm{freqW4}\ Fq\ p\ t$ when $S \neq -1$. -/
-theorem weightDistribution_codeCD_w4 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) (hS2 :
-    deltaCharSumInt Fq p t ≠ -1) : (codeCD Fq p t : Set (definingSet Fq p t → ZMod
-    p)).weightDistribution (weightW4 Fq p t) = freqW4 Fq p t := by
+/-- Exact multiplicity $A_{w_4}(C_D) = \mathrm{freqW4}\ Fq\ p\ t$ for $t > 2$. -/
+theorem weightDistribution_codeCD_w4 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) :
+    (codeCD Fq p t : Set (definingSet Fq p t → ZMod p)).weightDistribution (weightW4 Fq p t) =
+      freqW4 Fq p t := by
   rw [weightDistribution_codeCD_eq ht hq]; simp [(weightW4_pos ht hq).ne', (weightW1_lt_weightW4 ht
-    hq).ne', ((weightW2_ne_weightW4_iff ht hq).mpr hS2).symm, ((weightW3_lt_weightW1 ht hq).trans
+    hq).ne', (weightW2_ne_weightW4 ht hq).symm, ((weightW3_lt_weightW1 ht hq).trans
     (weightW1_lt_weightW4 ht hq)).ne']
-/-- When $S \neq p - 1$ and $S \neq -1$, $C_D$ has exactly four nonzero weights $\{w_1, w_2, w_3,
-w_4\}$. -/
+/-- When $S \neq p - 1$, $C_D$ has exactly four nonzero weights $\{w_1, w_2, w_3, w_4\}$. -/
 theorem card_nonzeroWeights_codeCD_eq_four (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) (hS1 :
-    deltaCharSumInt Fq p t ≠ (p : ℤ) - 1) (hS2 : deltaCharSumInt Fq p t ≠ -1) : ((Finset.range
+    deltaCharSumInt Fq p t ≠ (p : ℤ) - 1) : ((Finset.range
     ((definingSet Fq p t).card + 1)).filter fun w ↦ 0 < w ∧ (codeCD Fq p t : Set (definingSet Fq p t
     → ZMod p)).weightDistribution w ≠ 0).card = 4 := by
   let W : Finset ℕ := {weightW1 p t, weightW2 Fq p t, weightW3 Fq p t, weightW4 Fq p t}; have h12 :
@@ -752,7 +1128,7 @@ theorem card_nonzeroWeights_codeCD_eq_four (ht : 2 < t) (hq : Fintype.card Fq = 
     weightW3 Fq p t := (weightW3_lt_weightW1 ht hq).ne'; have h14 : weightW1 p t ≠ weightW4 Fq p t
     := (weightW1_lt_weightW4 ht hq).ne; have h23 : weightW2 Fq p t ≠ weightW3 Fq p t :=
     (weightW2_ne_weightW3_iff ht hq).mpr hS1; have h24 : weightW2 Fq p t ≠ weightW4 Fq p t :=
-    (weightW2_ne_weightW4_iff ht hq).mpr hS2; have h34 : weightW3 Fq p t ≠ weightW4 Fq p t :=
+    weightW2_ne_weightW4 ht hq; have h34 : weightW3 Fq p t ≠ weightW4 Fq p t :=
     ((weightW3_lt_weightW1 ht hq).trans (weightW1_lt_weightW4 ht hq)).ne
   have hf1_pos : 0 < freqW1 p t := by
     rw [freqW1]; have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le; have hp_le : p ≤ p ^ (2 * t) :=
@@ -773,9 +1149,9 @@ theorem card_nonzeroWeights_codeCD_eq_four (ht : 2 < t) (hq : Fintype.card Fq = 
       have hne : (codeCD Fq p t : Set (definingSet Fq p t → ZMod p)).weightDistribution w ≠ 0 := by
         rcases hw with rfl | rfl | rfl | rfl
         · rw [weightDistribution_codeCD_w1 ht hq]; exact hf1_pos.ne'
-        · rw [weightDistribution_codeCD_w2 ht hq hS1 hS2]; exact hf2_pos.ne'
+        · rw [weightDistribution_codeCD_w2 ht hq hS1]; exact hf2_pos.ne'
         · rw [weightDistribution_codeCD_w3 ht hq hS1]; exact hf3_pos.ne'
-        · rw [weightDistribution_codeCD_w4 ht hq hS2]; exact hf4_pos.ne'
+        · rw [weightDistribution_codeCD_w4 ht hq]; exact hf4_pos.ne'
       have hpos : 0 < w := by
         rcases hw with rfl | rfl | rfl | rfl
         · exact weightW1_pos
@@ -818,9 +1194,6 @@ theorem card_nonzeroWeights_codeCD_eq_three_of_eq_sub_one (ht : 2 < t)
   have h14 : weightW1 p t ≠ weightW4 Fq p t := (weightW1_lt_weightW4 ht hq).ne
   have h34 : weightW3 Fq p t ≠ weightW4 Fq p t :=
     ((weightW3_lt_weightW1 ht hq).trans (weightW1_lt_weightW4 ht hq)).ne
-  have hS2 : deltaCharSumInt Fq p t ≠ -1 := by
-    have hp2 : (2 : ℤ) ≤ (p : ℤ) := by exact_mod_cast (Fact.out : p.Prime).two_le
-    omega
   have hA3 : (codeCD Fq p t : Set (definingSet Fq p t → ZMod p)).weightDistribution
       (weightW3 Fq p t) = freqW2 p + freqW3 Fq p t := by
     rw [weightDistribution_codeCD_eq ht hq, hw23]
@@ -852,72 +1225,7 @@ theorem card_nonzeroWeights_codeCD_eq_three_of_eq_sub_one (ht : 2 < t)
         rcases hw with rfl | rfl | rfl
         · rw [weightDistribution_codeCD_w1 ht hq]; exact hf1_pos.ne'
         · rw [hA3]; exact (Nat.add_pos_right _ (freqW3_pos ht hq)).ne'
-        · rw [weightDistribution_codeCD_w4 ht hq hS2]; exact (freqW4_pos ht hq).ne'
-      have hpos : 0 < w := by
-        rcases hw with rfl | rfl | rfl
-        · exact weightW1_pos
-        · exact weightW3_pos ht hq
-        · exact weightW4_pos ht hq
-      have hle : w < (definingSet Fq p t).card + 1 := by
-        by_contra hgt
-        have hgt' : Fintype.card (definingSet Fq p t) < w := by rw [Fintype.card_coe]; omega
-        exact hne (Set.weightDistribution_eq_zero_of_card_lt hgt')
-      exact ⟨hle, hpos, hne⟩
-  rw [hfeq]
-  simp [W, h13, h14, h34]
-
-/-- **Theorem 3.1 (weight-collision case $S = -1$)**: when $S = -1$, $w_2 = w_4$ merge into a single
-nonzero weight of multiplicity `freqW2 p + freqW4 Fq p t`, and $C_D$ is a three-weight linear code
-with nonzero weights $\{w_1, w_3, w_4\}$. -/
-theorem card_nonzeroWeights_codeCD_eq_three_of_eq_neg_one (ht : 2 < t)
-    (hq : Fintype.card Fq = p ^ (2 * t)) (hS : deltaCharSumInt Fq p t = -1) :
-    weightW2 Fq p t = weightW4 Fq p t ∧
-      (codeCD Fq p t : Set (definingSet Fq p t → ZMod p)).weightDistribution (weightW4 Fq p t) =
-        freqW2 p + freqW4 Fq p t ∧
-      ((Finset.range ((definingSet Fq p t).card + 1)).filter fun w ↦
-        0 < w ∧ (codeCD Fq p t : Set (definingSet Fq p t → ZMod p)).weightDistribution w ≠ 0).card =
-          3 := by
-  have hw24 : weightW2 Fq p t = weightW4 Fq p t :=
-    by_contra fun hne ↦ (weightW2_ne_weightW4_iff ht hq).mp hne hS
-  have h13 : weightW1 p t ≠ weightW3 Fq p t := (weightW3_lt_weightW1 ht hq).ne'
-  have h14 : weightW1 p t ≠ weightW4 Fq p t := (weightW1_lt_weightW4 ht hq).ne
-  have h34 : weightW3 Fq p t ≠ weightW4 Fq p t :=
-    ((weightW3_lt_weightW1 ht hq).trans (weightW1_lt_weightW4 ht hq)).ne
-  have hS1 : deltaCharSumInt Fq p t ≠ (p : ℤ) - 1 := by
-    have hp2 : (2 : ℤ) ≤ (p : ℤ) := by exact_mod_cast (Fact.out : p.Prime).two_le
-    omega
-  have hA4 : (codeCD Fq p t : Set (definingSet Fq p t → ZMod p)).weightDistribution
-      (weightW4 Fq p t) = freqW2 p + freqW4 Fq p t := by
-    rw [weightDistribution_codeCD_eq ht hq, hw24]
-    simp [(weightW4_pos ht hq).ne', h14.symm, h34.symm]
-  refine ⟨hw24, hA4, ?_⟩
-  let W : Finset ℕ := {weightW1 p t, weightW3 Fq p t, weightW4 Fq p t}
-  have hf1_pos : 0 < freqW1 p t := by
-    rw [freqW1]
-    have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le
-    have hp_le : p ≤ p ^ (2 * t) := le_self_pow₀ (by omega) (by omega)
-    have hgt1 : 1 < p ^ (2 * t) := Nat.one_lt_pow (by omega) (by omega)
-    have : 1 < p ^ (2 * t) * (p ^ (2 * t) - p + 1) := by nlinarith
-    omega
-  have hfeq : ((Finset.range ((definingSet Fq p t).card + 1)).filter fun w ↦
-      0 < w ∧ (codeCD Fq p t : Set (definingSet Fq p t → ZMod p)).weightDistribution w ≠ 0) =
-        W := by
-    ext w
-    simp only [W, Finset.mem_filter, Finset.mem_range, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · rintro ⟨_, hw_pos, hw_ne⟩
-      rw [weightDistribution_codeCD_eq ht hq, hw24,
-        ite_eq_right_iff.mpr fun h ↦ (hw_pos.ne' h).elim, zero_add] at hw_ne
-      by_contra hnot
-      push Not at hnot
-      rcases hnot with ⟨h1, h3, h4⟩
-      simp [h1, h3, h4] at hw_ne
-    · intro hw
-      have hne : (codeCD Fq p t : Set (definingSet Fq p t → ZMod p)).weightDistribution w ≠ 0 := by
-        rcases hw with rfl | rfl | rfl
-        · rw [weightDistribution_codeCD_w1 ht hq]; exact hf1_pos.ne'
-        · rw [weightDistribution_codeCD_w3 ht hq hS1]; exact (freqW3_pos ht hq).ne'
-        · rw [hA4]; exact (Nat.add_pos_right _ (freqW4_pos ht hq)).ne'
+        · rw [weightDistribution_codeCD_w4 ht hq]; exact (freqW4_pos ht hq).ne'
       have hpos : 0 < w := by
         rcases hw with rfl | rfl | rfl
         · exact weightW1_pos
@@ -932,21 +1240,35 @@ theorem card_nonzeroWeights_codeCD_eq_three_of_eq_neg_one (ht : 2 < t)
   simp [W, h13, h14, h34]
 
 /-- **Sharp characterization for Theorem 3.1**: for any prime $p$ and $t > 2$, $C_D$ is a
-four-weight linear code if and only if $S \neq p - 1$ and $S \neq -1$. -/
+four-weight linear code if and only if $S \neq p - 1$. -/
 theorem card_nonzeroWeights_codeCD_eq_four_iff (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) :
     ((Finset.range ((definingSet Fq p t).card + 1)).filter fun w ↦
       0 < w ∧ (codeCD Fq p t : Set (definingSet Fq p t → ZMod p)).weightDistribution w ≠ 0).card =
         4 ↔
-      deltaCharSumInt Fq p t ≠ (p : ℤ) - 1 ∧ deltaCharSumInt Fq p t ≠ -1 := by
+      deltaCharSumInt Fq p t ≠ (p : ℤ) - 1 := by
   constructor
-  · intro h4
-    refine ⟨fun hS1 ↦ ?_, fun hS2 ↦ ?_⟩
-    · have h3 := (card_nonzeroWeights_codeCD_eq_three_of_eq_sub_one ht hq hS1).2.2
-      omega
-    · have h3 := (card_nonzeroWeights_codeCD_eq_three_of_eq_neg_one ht hq hS2).2.2
-      omega
-  · rintro ⟨hS1, hS2⟩
-    exact card_nonzeroWeights_codeCD_eq_four ht hq hS1 hS2
+  · intro h4 hS1
+    have h3 := (card_nonzeroWeights_codeCD_eq_three_of_eq_sub_one ht hq hS1).2.2
+    omega
+  · intro hS1
+    exact card_nonzeroWeights_codeCD_eq_four ht hq hS1
+
+/-- **Theorem 3.1 (absence of the $S = -1$ three-weight collision for $t > 2$)**: for every prime
+$p$ and $t > 2$, $S \neq -1$ (`deltaCharSumInt_ne_neg_one`) and $w_2 \neq w_4$
+(`weightW2_ne_weightW4`), so a three-weight collapse never occurs at $S = -1$; instead, $C_D$ has
+three nonzero weights iff $S = p - 1$. -/
+theorem card_nonzeroWeights_codeCD_eq_three_of_eq_neg_one (ht : 2 < t)
+    (hq : Fintype.card Fq = p ^ (2 * t)) :
+    deltaCharSumInt Fq p t ≠ -1 ∧
+      weightW2 Fq p t ≠ weightW4 Fq p t ∧
+      (((Finset.range ((definingSet Fq p t).card + 1)).filter fun w ↦
+        0 < w ∧ (codeCD Fq p t : Set (definingSet Fq p t → ZMod p)).weightDistribution w ≠ 0).card =
+          3 ↔ deltaCharSumInt Fq p t = (p : ℤ) - 1) := by
+  refine ⟨deltaCharSumInt_ne_neg_one ht hq, weightW2_ne_weightW4 ht hq, ⟨fun h3 ↦ ?_, fun hS1 ↦
+    (card_nonzeroWeights_codeCD_eq_three_of_eq_sub_one ht hq hS1).2.2⟩⟩
+  by_contra hne
+  have h4 := (card_nonzeroWeights_codeCD_eq_four_iff ht hq).mpr hne
+  omega
 
 end CodeCDAndMainTheorem
 end Papers.arxiv_2407_10051

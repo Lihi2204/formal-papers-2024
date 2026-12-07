@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Bilal Ahmad Rather,
 "A note on the eigenvalues of zero divisor graphs associated with commutative rings",
-arXiv:2401.02554 (v1), https://arxiv.org/abs/2401.02554.
+arXiv:2401.02554 (v2), https://arxiv.org/abs/2401.02554.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 # Adjacency Spectrum, Energy Bounds, and Energetic Classification of `Γ((ℤ/pℤ)[X]/⟨X⁴⟩)`
 
 This module formalizes under standard Lean axioms Section 2 of Bilal Ahmad Rather, *"A note on
-the eigenvalues of zero divisor graphs associated with commutative rings"*, arXiv:2401.02554v1, for
+the eigenvalues of zero divisor graphs associated with commutative rings"*, arXiv:2401.02554v2, for
 `SimpleGraph.zeroDivisorGraph (ModXPowFour p)`:
 
 1. **Twin multiplicity lemmas**: Lemma 2.3, a connected `P₃` counterexample to the literal
@@ -75,7 +75,7 @@ All declarations in this module live in `namespace Papers.arxiv_2401_02554`:
 ## Source correspondence
 
 `Note_on_Adjacency_spectra_of_zero_divisor_graphs_April_2023.tex`
-(arXiv:2401.02554v1):
+(arXiv:2401.02554v2):
 * `\label{jhonson energy correction}` & `p = 3` refutation (lines 125–230):
   `charpoly_adjMatrix_zeroDivisorGraph_modXPowFour_three`,
   `charpoly_adjMatrix_zeroDivisorGraph_modXPowFour_three_ne_johnson`,
@@ -130,7 +130,7 @@ All declarations in this module live in `namespace Papers.arxiv_2401_02554`:
 
 ## Formalization Notes
 
-* Lemma 2.4 (`\label{eigenvalue of clique number}`, arXiv:2401.02554v1, line 243): the displayed
+* Lemma 2.4 (`\label{eigenvalue of clique number}`, arXiv:2401.02554v2, line 243): the displayed
   condition writes `N(v_i) \setminus \{v_i\} = N(v_j) \setminus \{v_j\}` instead of closed
   neighborhoods `N(v_i) \cup \{v_i\} = N(v_j) \cup \{v_j\}` (false twins vs true twins). On the
   connected graph `pathGraph 3` (`K_{1, 2}`, `n = 3`) with `S = {0, 2}` (`k = 2 < 3`),

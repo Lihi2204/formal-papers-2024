@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Nordström, Arnaud. G. Malan, "An Energy
-   Stable Nonlinear Incompressible Multi-Phase Flow Formulation", arXiv:2406.19525,
+   Stable Nonlinear Incompressible Multi-Phase Flow Formulation", arXiv:2406.19525v2,
    https://arxiv.org/abs/2406.19525, DOI: https://doi.org/10.1016/j.jcp.2024.113685. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,24 +20,27 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 /-!
 # Continuous Volumetric and Boundary Energy Analysis
 
-Formalization of the continuous energy analysis in Section 3 (`\label{eq:ener1}`, and
-`\label{eq:ener4}`) of Jan Nordström and Arnaud G. Malan, *An Energy Stable Nonlinear
-Incompressible Multi-Phase Flow Formulation* (`arXiv:2406.19525`), on bounded domains
-`s ⊆ EuclideanSpace ℝ (Fin 2)` of locally finite perimeter via
-`PaperLib.Analysis.PDE.integral_spatialDiv_eq_integral_inner_outerNormal`.
+Formalization of the continuous energy analysis in Section 3 (Eq. (3.1)–Eq. (3.11)) of Jan
+Nordström and Arnaud G. Malan, *An Energy Stable Nonlinear Incompressible Multi-Phase Flow
+Formulation* (`arXiv:2406.19525v2`), on bounded domains `s ⊆ EuclideanSpace ℝ (Fin 2)` of locally
+finite perimeter via `PaperLib.Analysis.PDE.integral_spatialDiv_eq_integral_inner_outerNormal`.
 
 ## Main declarations
 
 - **Energy seminorm and Leibniz differentiation**: `continuousEnergySq`,
   `dotProduct_tildeIMatrix_mulVec`, `continuousEnergySq_eq_integral_sum_sq`,
-  `continuousEnergySq_nonneg`, `hasDerivAt_continuousEnergySq_of_dominated`.
+  `continuousEnergySq_nonneg`, `continuousEnergySq_eq_integral_density_velocity`,
+  `continuousEnergySq_eq_integral_volumeFraction_velocity`,
+  `hasDerivAt_continuousEnergySq_of_dominated`.
 - **Skew-symmetric convective flux divergence**: `convectiveFluxField`,
   `dotProduct_tildeAMatrix_mulVec`, `inner_convectiveFluxField_eq`,
   `inner_convectiveFluxField_eq_normalVel`, `dotProduct_skewConvective_eq_half_spatialDiv`.
 - **Rescaled viscous-pressure flux identity**: `stressVelocityFluxField`,
-  `inner_stressVelocityFluxField_eq`, `dotProduct_tildeB_divFluxVecS_eq`.
+  `inner_stressVelocityFluxField_eq`, `dotProduct_tildeB_divFluxVecS_eq`,
+  `continuous_viscous_dissipation_nonneg`.
 - **Continuous energy rate equations**: `integral_skewSymmetricVOF_energy_eq_ener1`,
   `integral_skewConvective_eq_boundary`, `integral_tildeB_divFluxVecS_eq_enerS`,
+  `IsWeakSkewSymmetricVOFAt`, `weak_skewSymmetric_energy_rate_eq`,
   `continuous_energy_rate_eq_ener3`, `deriv_continuousEnergySq_eq_ener3`.
 - **Weak lifting and external-data energy inequality**: `IsLiftingOperator`,
   `boundaryTraceLifting`, `isLiftingOperator_boundaryTraceLifting`,
@@ -46,15 +49,16 @@ Incompressible Multi-Phase Flow Formulation* (`arXiv:2406.19525`), on bounded do
 
 ## Source correspondence
 
-- `VOF.v15.tex`, Section 3 (lines 219–268 and 323–337):
-  - `\label{eq:ener1}` (line 222): `integral_skewSymmetricVOF_energy_eq_ener1`.
-  - `\label{eq:ener2}` (line 227): `continuousEnergySq`, `integral_skewConvective_eq_boundary`.
-  - `\label{eq:enerS}` (line 233): `dotProduct_tildeB_divFluxVecS_eq`,
+- `VOF.v21_clean.tex`, Section 3 (lines 222–435):
+  - Eq. (3.1) (line 225): `integral_skewSymmetricVOF_energy_eq_ener1`.
+  - Eq. (3.2) (line 230): `continuousEnergySq`, `integral_skewConvective_eq_boundary`.
+  - Eq. (3.3) (line 236): `dotProduct_tildeB_divFluxVecS_eq`,
     `integral_tildeB_divFluxVecS_eq_enerS`.
-  - `\label{eq:ener3}` (line 241): `continuous_energy_rate_eq_ener3`,
+  - Eq. (3.4) (line 244): `continuous_energy_rate_eq_ener3`,
     `deriv_continuousEnergySq_eq_ener3`.
-  - `\label{eq:ener4}` (line 324): `IsLiftingOperator`, `weak_energy_rate_eq_ener4`,
-    `weak_inflowOutflow_energy_bound`.
+  - Eq. (3.11) (line 330): `IsLiftingOperator`, `IsWeakSkewSymmetricVOFAt`,
+    `weak_energy_rate_eq_ener4`, `weak_inflowOutflow_energy_bound`. (See `WeakEnergyBound.lean`
+    for the full PDE-level and mixed-boundary Remark 3.4 theorems.)
 
 ## Formalization Notes
 
@@ -62,7 +66,7 @@ None (uses the repaired viscous dissipation identity `discrepancy1_repaired_iden
 SAT boundary bound `neg_dotProduct_le_boundaryTermBT_add_sat_penalty`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_19525
 
@@ -81,7 +85,7 @@ noncomputable def continuousEnergySq (s : Set E₂) (Φ : E₂ → Fin 4 → ℝ
   ∫ x in s, Φ x ⬝ᵥ (tildeIMatrix *ᵥ Φ x)
 
 theorem continuousEnergySq_def (s : Set E₂) (Φ : E₂ → Fin 4 → ℝ) :
-    continuousEnergySq s Φ = ∫ x in s, Φ x ⬝ᵥ (tildeIMatrix *ᵥ Φ x) := rfl
+    continuousEnergySq s Φ = ∫ x in s, Φ x ⬝ᵥ (tildeIMatrix *ᵥ Φ x) := by rfl
 
 /-- Pointwise quadratic form `v^T Ĩ v = v_0^2 + v_1^2 + v_2^2`. -/
 @[grind =]
@@ -102,6 +106,34 @@ theorem continuousEnergySq_nonneg (s : Set E₂) (Φ : E₂ → Fin 4 → ℝ) :
     0 ≤ continuousEnergySq s Φ := by
   rw [continuousEnergySq_eq_integral_sum_sq]
   exact setIntegral_nonneg_of_ae (Eventually.of_forall fun _ ↦ by positivity)
+
+/-- Physical expansion `‖Φ‖_{Ĩ}² = ∫_{x ∈ s} (ρ(x) + ρ(x) (u_0(x)^2 + u_1(x)^2))` whenever
+`0 ≤ ρ(x)` on a null-measurable set `s` (Remark 3.4). -/
+theorem continuousEnergySq_eq_integral_density_velocity {s : Set E₂}
+    (hsm : NullMeasurableSet s volume) {ρ p : E₂ → ℝ} {u : E₂ → E₂}
+    (hρ : ∀ x ∈ s, 0 ≤ ρ x) :
+    continuousEnergySq s (fun x ↦ transformedState (ρ x) (u x) (p x)) =
+      ∫ x in s, (ρ x + ρ x * (u x 0 ^ 2 + u x 1 ^ 2)) := by
+  rw [continuousEnergySq_eq_integral_sum_sq]
+  refine setIntegral_congr_fun₀ hsm fun x hx ↦ ?_
+  simp only [transformedState_zero, transformedState_one, transformedState_two]
+  have hsq : Real.sqrt (ρ x) ^ 2 = ρ x := Real.sq_sqrt (hρ x hx)
+  nlinarith
+
+/-- Volume-fraction recovery inside `‖Φ‖_{Ĩ}²`: when `ρ = mixtureDensity ρL ρG α` with `0 ≤ ρ`
+and `ρL ≠ ρG`, `continuousEnergySq` integrates `mixtureDensity ρL ρG α` (determining `α =
+volumeFractionOfDensity ρL ρG ρ`) plus the kinetic energy `ρ (u_0^2 + u_1^2)` (Remark 3.4). -/
+theorem continuousEnergySq_eq_integral_volumeFraction_velocity {s : Set E₂}
+    (hsm : NullMeasurableSet s volume) {ρL ρG : ℝ} (hρ_ne : ρL ≠ ρG)
+    {α p : E₂ → ℝ} {u : E₂ → E₂}
+    (hρ : ∀ x ∈ s, 0 ≤ mixtureDensity ρL ρG (α x)) :
+    continuousEnergySq s
+        (fun x ↦ transformedState (mixtureDensity ρL ρG (α x)) (u x) (p x)) =
+      ∫ x in s, (mixtureDensity ρL ρG (α x) +
+        mixtureDensity ρL ρG (α x) * (u x 0 ^ 2 + u x 1 ^ 2)) ∧
+    ∀ x : E₂, volumeFractionOfDensity ρL ρG (mixtureDensity ρL ρG (α x)) = α x :=
+  ⟨continuousEnergySq_eq_integral_density_velocity hsm hρ,
+    fun x ↦ volumeFractionOfDensity_mixtureDensity hρ_ne (α x)⟩
 
 private lemma hasDerivAt_tildeI_quad {φ : ℝ → Fin 4 → ℝ} {t : ℝ} (hφ : DifferentiableAt ℝ φ t) :
     HasDerivAt (fun τ ↦ φ τ ⬝ᵥ (tildeIMatrix *ᵥ φ τ))
@@ -158,7 +190,7 @@ theorem hasDerivAt_continuousEnergySq_of_dominated {s : Set E₂} {Φ : E₂ →
 
 end EnergyNorm
 
-/-! ### 2. Skew-Symmetric Convective Flux Divergence (`\label{eq:ener1}` → `\label{eq:ener2}`) -/
+/-! ### 2. Skew-Symmetric Convective Flux Divergence (Eq. (3.1) → Eq. (3.2)) -/
 
 section ConvectiveFlux
 
@@ -168,7 +200,7 @@ noncomputable def convectiveFluxField (u : E₂ → E₂) (Φ : E₂ → Fin 4 �
 
 theorem convectiveFluxField_def (u : E₂ → E₂) (Φ : E₂ → Fin 4 → ℝ) (x : E₂) :
     convectiveFluxField u Φ x = WithLp.toLp 2
-      ![Φ x ⬝ᵥ (tildeAMatrix (u x) 0 *ᵥ Φ x), Φ x ⬝ᵥ (tildeAMatrix (u x) 1 *ᵥ Φ x)] := rfl
+      ![Φ x ⬝ᵥ (tildeAMatrix (u x) 0 *ᵥ Φ x), Φ x ⬝ᵥ (tildeAMatrix (u x) 1 *ᵥ Φ x)] := by rfl
 
 @[simp, grind =]
 theorem convectiveFluxField_apply (u : E₂ → E₂) (Φ : E₂ → Fin 4 → ℝ) (x : E₂) (j : Fin 2) :
@@ -227,7 +259,7 @@ private lemma partialDeriv_dotProduct_skew (u : E₂ → E₂) (Φ : E₂ → Fi
     Matrix.cons_val, mul_zero, add_zero]
   ring
 
-/-- Pointwise skew-symmetric convective identity (`\label{eq:ener1}` → `\label{eq:ener2}`):
+/-- Pointwise skew-symmetric convective identity (Eq. (3.1) → Eq. (3.2)):
 `Φ · ((1 / 2) ∑_j (∂_j (Ã_j Φ) + Ã_j ∂_j Φ)) = (1 / 2) div(convectiveFluxField u Φ)`. -/
 theorem dotProduct_skewConvective_eq_half_spatialDiv {u : E₂ → E₂} {Φ : E₂ → Fin 4 → ℝ}
     {x : E₂} (hu : DifferentiableAt ℝ u x) (hΦ : DifferentiableAt ℝ Φ x) :
@@ -253,7 +285,7 @@ noncomputable def stressVelocityFluxField (μ p : E₂ → ℝ) (u : E₂ → E�
 
 theorem stressVelocityFluxField_def (μ p : E₂ → ℝ) (u : E₂ → E₂) (x : E₂) :
     stressVelocityFluxField μ p u x = WithLp.toLp 2 ![∑ i : Fin 2, u x i * totalStress μ p u x i 0,
-      ∑ i : Fin 2, u x i * totalStress μ p u x i 1] := rfl
+      ∑ i : Fin 2, u x i * totalStress μ p u x i 1] := by rfl
 
 @[simp, grind =]
 theorem stressVelocityFluxField_apply (μ p : E₂ → ℝ) (u : E₂ → E₂) (x : E₂) (j : Fin 2) :
@@ -327,9 +359,28 @@ theorem dotProduct_tildeB_divFluxVecS_eq {ρ μ p : E₂ → ℝ} {u : E₂ → 
   rw [hlhs, hdiv_flux, hstress_split]
   ring
 
+/-- Nonnegativity of the volumetric viscous dissipation `2 ∫_s ∑_{i,j} ∂_j u_i τ*_{ij}` when
+`0 ≤ μ(x)` on a null-measurable set `s`. -/
+theorem continuous_viscous_dissipation_nonneg {s : Set E₂} (hsm : NullMeasurableSet s volume)
+    {μ : E₂ → ℝ} (u : E₂ → E₂) (hμ : ∀ x ∈ s, 0 ≤ μ x) :
+    0 ≤ 2 * ∫ x in s, ∑ i : Fin 2, ∑ j : Fin 2,
+      partialDeriv j (fun y ↦ u y i) x * viscousStress μ u x i j := by
+  refine mul_nonneg (by norm_num) ?_
+  refine integral_nonneg_of_ae ?_
+  filter_upwards [ae_restrict_mem₀ hsm] with x hx
+  have hdis : (∑ i : Fin 2, ∑ j : Fin 2,
+      partialDeriv j (fun y ↦ u y i) x * viscousStress μ u x i j) =
+      μ x * (2 * (partialDeriv 0 (fun y ↦ u y 0) x ^ 2 +
+          partialDeriv 1 (fun y ↦ u y 1) x ^ 2) +
+        (partialDeriv 1 (fun y ↦ u y 0) x + partialDeriv 0 (fun y ↦ u y 1) x) ^ 2) := by
+    simp only [Fin.sum_univ_two, viscousStress_apply]
+    ring
+  rw [hdis]
+  exact mul_nonneg (hμ x hx) (by positivity)
+
 end ViscousPressureFlux
 
-/-! ### 4. Integrated Continuous Energy Identities (`\label{eq:ener1}`–`\label{eq:ener3}`) -/
+/-! ### 4. Integrated Continuous Energy Identities (Eqs. (3.1)–(3.4)) -/
 
 section IntegratedEnergy
 
@@ -348,14 +399,14 @@ private lemma fluxVecS_transformedState_nhds {ρ μ p : E₂ → ℝ} {u : E₂ 
     ext r c; simp only [viscousStress_apply]
     rw [partialDeriv_congr_nhds c (hvel_y.mono fun z hz ↦ congr_arg (· r) hz),
       partialDeriv_congr_nhds r (hvel_y.mono fun z hz ↦ congr_arg (· c) hz)]
-  have htot_y : totalStress μ (fun z ↦ pressureOfState (transformedState (ρ z) (u z) (p z)))
+  have htot_y : totalStress μ p
       (fun z ↦ velocityOfState (transformedState (ρ z) (u z) (p z))) y = totalStress μ p u y := by
-    simp only [totalStress_def, hvisc_y, pressureOfState_transformedState]
-  fin_cases a
-  · rfl
-  · exact congr_fun (congr_fun htot_y 0) j
-  · exact congr_fun (congr_fun htot_y 1) j
-  · exact congr_arg (fun w : E₂ ↦ -w j) hvel_y.self_of_nhds
+    simp only [totalStress_def, hvisc_y]
+  obtain rfl | rfl | rfl | rfl : a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 := by fin_cases a <;> simp
+  · simp
+  · rw [fluxVecS_one, fluxVecS_one]; exact congr_fun (congr_fun htot_y 0) j
+  · rw [fluxVecS_two, fluxVecS_two]; exact congr_fun (congr_fun htot_y 1) j
+  · simp [congr_arg (fun w : E₂ ↦ -w j) hvel_y.self_of_nhds]
 
 private lemma integrableOn_inner_outerNormal {s : Set E₂} (hs_bdd : Bornology.IsBounded s)
     {φ : E₂ → E₂} (hφ : ContinuousOn φ (closure s)) :
@@ -389,7 +440,7 @@ private lemma integrableOn_inner_outerNormal {s : Set E₂} (hs_bdd : Bornology.
       ≤ ‖φ y‖ * ‖outerNormal volume ⊤ s y‖ := abs_real_inner_le_norm _ _
     _ = ‖φ y‖ := by rw [norm_outerNormal hy, mul_one]
 
-/-- Equation `\label{eq:ener1}`: multiplying the skew-symmetric VOF system by `Φ(x, t)^T` and
+/-- Eq. (3.1): multiplying the skew-symmetric VOF system by `Φ(x, t)^T` and
 integrating over a domain `s ⊆ ℝ²`. -/
 theorem integral_skewSymmetricVOF_energy_eq_ener1 {s : Set E₂} (hsm : NullMeasurableSet s volume)
     {μ : E₂ → ℝ → ℝ} {Φ : E₂ → ℝ → Fin 4 → ℝ} {t : ℝ}
@@ -421,7 +472,7 @@ theorem integral_skewSymmetricVOF_energy_eq_ener1 {s : Set E₂} (hsm : NullMeas
         (fun y ↦ fluxVecS (fun z ↦ μ z t) (fun z ↦ pressureOfState (Φ z t))
           (fun z ↦ velocityOfState (Φ z t)) j y a) x) := by
     intro x hx
-    have h1 := congr_arg (fun v ↦ Φ x t ⬝ᵥ v) (hsol x hx)
+    have h1 := congr_arg (fun v ↦ Φ x t ⬝ᵥ v) ((isSkewSymmetricVOFAt_iff _ _ _ _).mp (hsol x hx))
     simp only [dotProduct_add, dotProduct_smul, smul_eq_mul] at h1
     exact h1
   rw [← integral_const_mul, ← integral_add hint1 (hint2.const_mul _)]
@@ -508,6 +559,7 @@ theorem integral_tildeB_divFluxVecS_eq_enerS {s U : Set E₂}
           (fun z ↦ velocityOfState (Φ z)) j y a) x) =
         ∑ j : Fin 2, fun a ↦ partialDeriv j (fun y ↦ fluxVecS μ p u j y a) x := by
       refine Finset.sum_congr rfl fun j _ ↦ funext fun a ↦ ?_
+      simp only [Φ, pressureOfState_transformedState]
       exact partialDeriv_congr_nhds j (fluxVecS_transformedState_nhds (hρ_pos x hx)
         (hρ_diff x hx) j a)
     rw [hcongr]
@@ -518,14 +570,115 @@ theorem integral_tildeB_divFluxVecS_eq_enerS {s U : Set E₂}
   exact setIntegral_congr_fun measurableSet_reducedBoundary_measurability fun y _ ↦
     inner_stressVelocityFluxField_eq μ p u y (outerNormal volume ⊤ s y)
 
-/-- **Continuous Energy Rate Theorem**: on any bounded domain `s` of locally
-finite perimeter, a `C¹` solution `Φ(x, t) = transformedState (ρ x t) (u x t) (p x t)` of the
-skew-symmetric VOF equations with `0 < ρ(·, t)` on `U ⊇ closure s` satisfies
-`2 ∫_s Φ · Ĩ ∂_t Φ + 2 ∫_s ∑_{i,j} ∂_j u_i τ*_{ij} + ∫_{∂*s} 𝔹𝕋 dℋ¹ = 0`. -/
-theorem continuous_energy_rate_eq_ener3 {s U : Set E₂}
+/-- Pointwise weakly penalized skew-symmetric VOF equations at `(x, t)` including a volumetric
+boundary-lifting forcing vector `liftVol(x)` (representing `L(Σ 𝔹ℂ)(x)` in Eq. (3.11)). -/
+def IsWeakSkewSymmetricVOFAt (μ : E₂ → ℝ → ℝ) (Φ : E₂ → ℝ → Fin 4 → ℝ)
+    (liftVol : E₂ → Fin 4 → ℝ) (x : E₂) (t : ℝ) : Prop :=
+  tildeIMatrix *ᵥ (fun a ↦ deriv (fun s ↦ Φ x s a) t) + (1 / 2 : ℝ) • ∑ j : Fin 2,
+      ((fun a ↦ partialDeriv j
+          (fun y ↦ (tildeAMatrix (velocityOfState (Φ y t)) j *ᵥ Φ y t) a) x) +
+        tildeAMatrix (velocityOfState (Φ x t)) j *ᵥ
+          (fun a ↦ partialDeriv j (fun y ↦ Φ y t a) x)) + liftVol x =
+    tildeBMatrix (Φ x t 0) *ᵥ ∑ j : Fin 2, (fun a ↦ partialDeriv j
+      (fun y ↦ fluxVecS (fun z ↦ μ z t) (fun z ↦ pressureOfState (Φ z t))
+        (fun z ↦ velocityOfState (Φ z t)) j y a) x)
+
+theorem isWeakSkewSymmetricVOFAt_iff (μ : E₂ → ℝ → ℝ) (Φ : E₂ → ℝ → Fin 4 → ℝ)
+    (liftVol : E₂ → Fin 4 → ℝ) (x : E₂) (t : ℝ) :
+    IsWeakSkewSymmetricVOFAt μ Φ liftVol x t ↔
+      tildeIMatrix *ᵥ (fun a ↦ deriv (fun s ↦ Φ x s a) t) + (1 / 2 : ℝ) • ∑ j : Fin 2,
+          ((fun a ↦ partialDeriv j
+              (fun y ↦ (tildeAMatrix (velocityOfState (Φ y t)) j *ᵥ Φ y t) a) x) +
+            tildeAMatrix (velocityOfState (Φ x t)) j *ᵥ
+              (fun a ↦ partialDeriv j (fun y ↦ Φ y t a) x)) + liftVol x =
+        tildeBMatrix (Φ x t 0) *ᵥ ∑ j : Fin 2, (fun a ↦ partialDeriv j
+          (fun y ↦ fluxVecS (fun z ↦ μ z t) (fun z ↦ pressureOfState (Φ z t))
+            (fun z ↦ velocityOfState (Φ z t)) j y a) x) := by exact Iff.rfl
+
+private lemma isWeakSkewSymmetricVOFAt_zero_iff (μ : E₂ → ℝ → ℝ) (Φ : E₂ → ℝ → Fin 4 → ℝ)
+    (x : E₂) (t : ℝ) :
+    IsWeakSkewSymmetricVOFAt μ Φ 0 x t ↔ IsSkewSymmetricVOFAt μ Φ x t := by
+  rw [IsWeakSkewSymmetricVOFAt, isSkewSymmetricVOFAt_iff]
+  simp only [Pi.zero_apply, add_zero]
+
+private lemma integral_weakSkewSymmetricVOF_energy_eq {s : Set E₂}
+    (hsm : NullMeasurableSet s volume) {μ : E₂ → ℝ → ℝ} {Φ : E₂ → ℝ → Fin 4 → ℝ}
+    {liftVol : E₂ → Fin 4 → ℝ} {t : ℝ}
+    (hsol : ∀ x ∈ s, IsWeakSkewSymmetricVOFAt μ Φ liftVol x t)
+    (hint1 : IntegrableOn
+      (fun x ↦ Φ x t ⬝ᵥ (tildeIMatrix *ᵥ fun a ↦ deriv (fun τ ↦ Φ x τ a) t)) s volume)
+    (hint2 : IntegrableOn (fun x ↦ Φ x t ⬝ᵥ ∑ j : Fin 2,
+      ((fun a ↦ partialDeriv j (fun y ↦
+          (tildeAMatrix (velocityOfState (Φ y t)) j *ᵥ Φ y t) a) x) +
+        tildeAMatrix (velocityOfState (Φ x t)) j *ᵥ
+          (fun a ↦ partialDeriv j (fun y ↦ Φ y t a) x))) s volume)
+    (hlift_int : IntegrableOn (fun x ↦ Φ x t ⬝ᵥ liftVol x) s volume) :
+    (∫ x in s, Φ x t ⬝ᵥ (tildeIMatrix *ᵥ fun a ↦ deriv (fun τ ↦ Φ x τ a) t)) +
+      (1 / 2 : ℝ) * (∫ x in s, Φ x t ⬝ᵥ ∑ j : Fin 2,
+        ((fun a ↦ partialDeriv j (fun y ↦
+            (tildeAMatrix (velocityOfState (Φ y t)) j *ᵥ Φ y t) a) x) +
+          tildeAMatrix (velocityOfState (Φ x t)) j *ᵥ
+            (fun a ↦ partialDeriv j (fun y ↦ Φ y t a) x))) +
+      (∫ x in s, Φ x t ⬝ᵥ liftVol x) =
+      ∫ x in s, Φ x t ⬝ᵥ (tildeBMatrix (Φ x t 0) *ᵥ ∑ j : Fin 2, fun a ↦ partialDeriv j
+        (fun y ↦ fluxVecS (fun z ↦ μ z t) (fun z ↦ pressureOfState (Φ z t))
+          (fun z ↦ velocityOfState (Φ z t)) j y a) x) := by
+  have hpt : ∀ x ∈ s,
+      (Φ x t ⬝ᵥ (tildeIMatrix *ᵥ fun a ↦ deriv (fun τ ↦ Φ x τ a) t)) +
+        (1 / 2 : ℝ) * (Φ x t ⬝ᵥ ∑ j : Fin 2,
+          ((fun a ↦ partialDeriv j (fun y ↦
+              (tildeAMatrix (velocityOfState (Φ y t)) j *ᵥ Φ y t) a) x) +
+            tildeAMatrix (velocityOfState (Φ x t)) j *ᵥ
+              (fun a ↦ partialDeriv j (fun y ↦ Φ y t a) x))) +
+        (Φ x t ⬝ᵥ liftVol x) =
+      Φ x t ⬝ᵥ (tildeBMatrix (Φ x t 0) *ᵥ ∑ j : Fin 2, fun a ↦ partialDeriv j
+        (fun y ↦ fluxVecS (fun z ↦ μ z t) (fun z ↦ pressureOfState (Φ z t))
+          (fun z ↦ velocityOfState (Φ z t)) j y a) x) := by
+    intro x hx
+    have h1 := congr_arg (fun v ↦ Φ x t ⬝ᵥ v) (hsol x hx)
+    simp only [dotProduct_add, dotProduct_smul, smul_eq_mul] at h1
+    exact h1
+  have hint12 : IntegrableOn (fun x ↦
+      (Φ x t ⬝ᵥ (tildeIMatrix *ᵥ fun a ↦ deriv (fun τ ↦ Φ x τ a) t)) +
+        (1 / 2 : ℝ) * (Φ x t ⬝ᵥ ∑ j : Fin 2,
+          ((fun a ↦ partialDeriv j (fun y ↦
+              (tildeAMatrix (velocityOfState (Φ y t)) j *ᵥ Φ y t) a) x) +
+            tildeAMatrix (velocityOfState (Φ x t)) j *ᵥ
+              (fun a ↦ partialDeriv j (fun y ↦ Φ y t a) x)))) s volume :=
+    hint1.add (hint2.const_mul _)
+  calc (∫ x in s, Φ x t ⬝ᵥ (tildeIMatrix *ᵥ fun a ↦ deriv (fun τ ↦ Φ x τ a) t)) +
+        (1 / 2 : ℝ) * (∫ x in s, Φ x t ⬝ᵥ ∑ j : Fin 2,
+          ((fun a ↦ partialDeriv j (fun y ↦
+              (tildeAMatrix (velocityOfState (Φ y t)) j *ᵥ Φ y t) a) x) +
+            tildeAMatrix (velocityOfState (Φ x t)) j *ᵥ
+              (fun a ↦ partialDeriv j (fun y ↦ Φ y t a) x))) +
+        ∫ x in s, Φ x t ⬝ᵥ liftVol x
+      = (∫ x in s, (Φ x t ⬝ᵥ (tildeIMatrix *ᵥ fun a ↦ deriv (fun τ ↦ Φ x τ a) t)) +
+          (1 / 2 : ℝ) * (Φ x t ⬝ᵥ ∑ j : Fin 2,
+            ((fun a ↦ partialDeriv j (fun y ↦
+                (tildeAMatrix (velocityOfState (Φ y t)) j *ᵥ Φ y t) a) x) +
+              tildeAMatrix (velocityOfState (Φ x t)) j *ᵥ
+                (fun a ↦ partialDeriv j (fun y ↦ Φ y t a) x)))) +
+          ∫ x in s, Φ x t ⬝ᵥ liftVol x := by
+          rw [← integral_const_mul, ← integral_add hint1 (hint2.const_mul _)]
+    _ = ∫ x in s, ((Φ x t ⬝ᵥ (tildeIMatrix *ᵥ fun a ↦ deriv (fun τ ↦ Φ x τ a) t)) +
+          (1 / 2 : ℝ) * (Φ x t ⬝ᵥ ∑ j : Fin 2,
+            ((fun a ↦ partialDeriv j (fun y ↦
+                (tildeAMatrix (velocityOfState (Φ y t)) j *ᵥ Φ y t) a) x) +
+              tildeAMatrix (velocityOfState (Φ x t)) j *ᵥ
+                (fun a ↦ partialDeriv j (fun y ↦ Φ y t a) x))) +
+          (Φ x t ⬝ᵥ liftVol x)) := by
+          rw [← integral_add hint12 hlift_int]
+    _ = _ := setIntegral_congr_fun₀ hsm hpt
+
+/-- Weakly penalized continuous energy rate identity: on any bounded domain `s` of locally finite
+perimeter, a `C¹` solution of `IsWeakSkewSymmetricVOFAt` with volumetric lifting integral
+`∫_s Φ · liftVol = Lval` satisfies
+`2 ∫_s Φ · Ĩ ∂_t Φ + 2 ∫_s ∑_{i,j} ∂_j u_i τ*_{ij} + ∫_{∂*s} 𝔹𝕋 dℋ¹ + 2 Lval = 0`. -/
+theorem weak_skewSymmetric_energy_rate_eq {s U : Set E₂}
     (hs : HasLocallyFinitePerimeterOn volume ⊤ s) (hs_bdd : Bornology.IsBounded s)
     (hU : IsOpen U) (hsub : closure s ⊆ U)
-    {ρ μ p : E₂ → ℝ → ℝ} {u : E₂ → ℝ → E₂} {t : ℝ}
+    {ρ μ p : E₂ → ℝ → ℝ} {u : E₂ → ℝ → E₂} {liftVol : E₂ → Fin 4 → ℝ} {t Lval : ℝ}
     (hρ_pos : ∀ x ∈ U, 0 < ρ x t)
     (hρ_diff : ∀ x ∈ s, DifferentiableAt ℝ (fun y ↦ ρ y t) x)
     (hu_diff : ∀ x ∈ s, DifferentiableAt ℝ (fun y ↦ u y t) x)
@@ -533,8 +686,8 @@ theorem continuous_energy_rate_eq_ener3 {s U : Set E₂}
       (fun y ↦ transformedState (ρ y t) (u y t) (p y t)) x)
     (hτ_diff : ∀ x ∈ s, ∀ i j : Fin 2, DifferentiableAt ℝ
       (fun y ↦ totalStress (fun z ↦ μ z t) (fun z ↦ p z t) (fun z ↦ u z t) y i j) x)
-    (hsol : ∀ x ∈ s, IsSkewSymmetricVOFAt μ
-      (fun y τ ↦ transformedState (ρ y τ) (u y τ) (p y τ)) x t)
+    (hsol : ∀ x ∈ s, IsWeakSkewSymmetricVOFAt μ
+      (fun y τ ↦ transformedState (ρ y τ) (u y τ) (p y τ)) liftVol x t)
     (hconv_cd : ContDiffOn ℝ 1 (convectiveFluxField (fun y ↦ u y t)
       (fun y ↦ transformedState (ρ y t) (u y t) (p y t))) U)
     (hflux_cd : ContDiffOn ℝ 1 (stressVelocityFluxField (fun z ↦ μ z t)
@@ -552,23 +705,26 @@ theorem continuous_energy_rate_eq_ener3 {s U : Set E₂}
               (fun y ↦ transformedState (ρ y t) (u y t) (p y t) a) x))) s volume)
     (hdiss_int : IntegrableOn (fun x ↦ ∑ i : Fin 2, ∑ j : Fin 2,
       partialDeriv j (fun y ↦ u y t i) x *
-        viscousStress (fun z ↦ μ z t) (fun z ↦ u z t) x i j) s volume) :
+        viscousStress (fun z ↦ μ z t) (fun z ↦ u z t) x i j) s volume)
+    (hlift_int : IntegrableOn (fun x ↦
+      transformedState (ρ x t) (u x t) (p x t) ⬝ᵥ liftVol x) s volume)
+    (hlift_eq : ∫ x in s,
+      transformedState (ρ x t) (u x t) (p x t) ⬝ᵥ liftVol x = Lval) :
     let Φ := fun y τ ↦ transformedState (ρ y τ) (u y τ) (p y τ)
+    let D_rate := 2 * (∫ x in s, ∑ i : Fin 2, ∑ j : Fin 2,
+      partialDeriv j (fun y ↦ u y t i) x * viscousStress (fun z ↦ μ z t) (fun z ↦ u z t) x i j)
     2 * (∫ x in s, Φ x t ⬝ᵥ (tildeIMatrix *ᵥ fun a ↦ deriv (fun τ ↦ Φ x τ a) t)) +
-      2 * (∫ x in s, ∑ i : Fin 2, ∑ j : Fin 2,
-        partialDeriv j (fun y ↦ u y t i) x *
-          viscousStress (fun z ↦ μ z t) (fun z ↦ u z t) x i j) +
-      (∫ y in reducedBoundary volume ⊤ s,
+      D_rate + (∫ y in reducedBoundary volume ⊤ s,
         let n := outerNormal volume ⊤ s y
         let τStar := viscousStress (fun z ↦ μ z t) (fun z ↦ u z t) y
-        boundaryTermBT (normalVel n (u y t)) (rotatedStatePhi1 n (Φ y t))
-          (tangentialVel n (u y t)) (p y t)
-          (rotatedTractionVec τStar n 0) (rotatedTractionVec τStar n 1) ∂μHE[1]) = 0 := by
-  intro Φ
+        boundaryTermBT (normalVel n (u y t)) (rotatedStatePhi1 n (Φ y t)) (tangentialVel n (u y t))
+          (p y t) (rotatedTractionVec τStar n 0) (rotatedTractionVec τStar n 1) ∂μHE[1]) +
+      2 * Lval = 0 := by
+  intro Φ D_rate
   have hsm : NullMeasurableSet s volume := by
     simpa only [TopologicalSpace.Opens.coe_top, Measure.restrict_univ] using
       hs.nullMeasurableSet_restrict
-  have he1 := integral_skewSymmetricVOF_energy_eq_ener1 hsm hsol hint1 hint2
+  have he1 := integral_weakSkewSymmetricVOF_energy_eq hsm hsol hint1 hint2 hlift_int
   have he2 := integral_skewConvective_eq_boundary hs hs_bdd hU hsub hconv_cd hu_diff hΦ_diff
   have heS := integral_tildeB_divFluxVecS_eq_enerS hs hs_bdd hU hsub
     (fun x hx ↦ hρ_pos x (hsub (subset_closure hx))) hρ_diff hu_diff hτ_diff hflux_cd hdiss_int
@@ -652,9 +808,62 @@ theorem continuous_energy_rate_eq_ener3 {s U : Set E₂}
       transformedState_def _ _ _
     rw [hconv_y, hΦ_vec, totalStress_def]
     exact hbt
-  dsimp only at he1 he2 heS he1_vel hbdy_congr
-  rw [he1_vel, he2, heS] at he1
+  dsimp only at he1 he2 heS he1_vel hbdy_congr hlift_eq
+  rw [he1_vel, he2, heS, hlift_eq] at he1
   linarith
+
+/-- **Continuous Energy Rate Theorem**: on any bounded domain `s` of locally
+finite perimeter, a `C¹` solution `Φ(x, t) = transformedState (ρ x t) (u x t) (p x t)` of the
+skew-symmetric VOF equations with `0 < ρ(·, t)` on `U ⊇ closure s` satisfies
+`2 ∫_s Φ · Ĩ ∂_t Φ + 2 ∫_s ∑_{i,j} ∂_j u_i τ*_{ij} + ∫_{∂*s} 𝔹𝕋 dℋ¹ = 0`. -/
+theorem continuous_energy_rate_eq_ener3 {s U : Set E₂}
+    (hs : HasLocallyFinitePerimeterOn volume ⊤ s) (hs_bdd : Bornology.IsBounded s)
+    (hU : IsOpen U) (hsub : closure s ⊆ U)
+    {ρ μ p : E₂ → ℝ → ℝ} {u : E₂ → ℝ → E₂} {t : ℝ}
+    (hρ_pos : ∀ x ∈ U, 0 < ρ x t)
+    (hρ_diff : ∀ x ∈ s, DifferentiableAt ℝ (fun y ↦ ρ y t) x)
+    (hu_diff : ∀ x ∈ s, DifferentiableAt ℝ (fun y ↦ u y t) x)
+    (hΦ_diff : ∀ x ∈ s, DifferentiableAt ℝ
+      (fun y ↦ transformedState (ρ y t) (u y t) (p y t)) x)
+    (hτ_diff : ∀ x ∈ s, ∀ i j : Fin 2, DifferentiableAt ℝ
+      (fun y ↦ totalStress (fun z ↦ μ z t) (fun z ↦ p z t) (fun z ↦ u z t) y i j) x)
+    (hsol : ∀ x ∈ s, IsSkewSymmetricVOFAt μ
+      (fun y τ ↦ transformedState (ρ y τ) (u y τ) (p y τ)) x t)
+    (hconv_cd : ContDiffOn ℝ 1 (convectiveFluxField (fun y ↦ u y t)
+      (fun y ↦ transformedState (ρ y t) (u y t) (p y t))) U)
+    (hflux_cd : ContDiffOn ℝ 1 (stressVelocityFluxField (fun z ↦ μ z t)
+      (fun z ↦ p z t) (fun z ↦ u z t)) U)
+    (hint1 : IntegrableOn (fun x ↦
+      transformedState (ρ x t) (u x t) (p x t) ⬝ᵥ (tildeIMatrix *ᵥ fun a ↦
+        deriv (fun τ ↦ transformedState (ρ x τ) (u x τ) (p x τ) a) t)) s volume)
+    (hint2 : IntegrableOn (fun x ↦
+      transformedState (ρ x t) (u x t) (p x t) ⬝ᵥ ∑ j : Fin 2,
+        ((fun a ↦ partialDeriv j (fun y ↦
+            (tildeAMatrix (velocityOfState (transformedState (ρ y t) (u y t) (p y t))) j *ᵥ
+              transformedState (ρ y t) (u y t) (p y t)) a) x) +
+          tildeAMatrix (velocityOfState (transformedState (ρ x t) (u x t) (p x t))) j *ᵥ
+            (fun a ↦ partialDeriv j
+              (fun y ↦ transformedState (ρ y t) (u y t) (p y t) a) x))) s volume)
+    (hdiss_int : IntegrableOn (fun x ↦ ∑ i : Fin 2, ∑ j : Fin 2,
+      partialDeriv j (fun y ↦ u y t i) x *
+        viscousStress (fun z ↦ μ z t) (fun z ↦ u z t) x i j) s volume) :
+    let Φ := fun y τ ↦ transformedState (ρ y τ) (u y τ) (p y τ)
+    2 * (∫ x in s, Φ x t ⬝ᵥ (tildeIMatrix *ᵥ fun a ↦ deriv (fun τ ↦ Φ x τ a) t)) +
+      2 * (∫ x in s, ∑ i : Fin 2, ∑ j : Fin 2,
+        partialDeriv j (fun y ↦ u y t i) x *
+          viscousStress (fun z ↦ μ z t) (fun z ↦ u z t) x i j) +
+      (∫ y in reducedBoundary volume ⊤ s,
+        let n := outerNormal volume ⊤ s y
+        let τStar := viscousStress (fun z ↦ μ z t) (fun z ↦ u z t) y
+        boundaryTermBT (normalVel n (u y t)) (rotatedStatePhi1 n (Φ y t))
+          (tangentialVel n (u y t)) (p y t)
+          (rotatedTractionVec τStar n 0) (rotatedTractionVec τStar n 1) ∂μHE[1]) = 0 := by
+  have haux := weak_skewSymmetric_energy_rate_eq hs hs_bdd hU hsub (liftVol := 0) (Lval := 0)
+    hρ_pos hρ_diff hu_diff hΦ_diff hτ_diff
+    (fun x hx ↦ (isWeakSkewSymmetricVOFAt_zero_iff _ _ _ _).mpr (hsol x hx))
+    hconv_cd hflux_cd hint1 hint2 hdiss_int
+    (by simp) (by simp)
+  simpa using haux
 
 /-- Time-derivative form of the continuous energy rate:
 `(d/dt) ‖Φ(t)‖_{Ĩ}² + 2 ∫_s ∑_{i,j} ∂_j u_i τ*_{ij} + ∫_{∂*s} 𝔹𝕋 dℋ¹ = 0`. -/
@@ -716,13 +925,28 @@ end IntegratedEnergy
 
 section WeakSATContinuous
 
-/-- Distributional boundary lifting operator `L` on `s ⊆ ℝ²` (`VOF.v15.tex` line 329): for smooth
-vector fields `ψ, φ ∈ C^∞(ℝ², ℝ⁴)`, the volumetric pairing `L φ ψ` (representing
+/-- Distributional boundary lifting operator `L` on `s ⊆ ℝ²` (`VOF.v21_clean.tex` line 335):
+for smooth vector fields `ψ, φ ∈ C^∞(ℝ², ℝ⁴)`, the volumetric pairing `L φ ψ` (representing
 `∫_{x ∈ s} ψ(x)^T L(φ)(x)`) equals `∫_{y ∈ ∂*s} ψ(y)^T φ(y) dℋ¹`. -/
 def IsLiftingOperator (s : Set E₂)
     (L : (E₂ → Fin 4 → ℝ) → (E₂ → Fin 4 → ℝ) → ℝ) : Prop :=
   ∀ ψ φ : E₂ → Fin 4 → ℝ, ContDiff ℝ ⊤ ψ → ContDiff ℝ ⊤ φ →
     L φ ψ = ∫ y in reducedBoundary volume ⊤ s, ψ y ⬝ᵥ φ y ∂μHE[1]
+
+/-- Evaluation lemma for `IsLiftingOperator`. -/
+theorem IsLiftingOperator.eq {s : Set E₂} {L : (E₂ → Fin 4 → ℝ) → (E₂ → Fin 4 → ℝ) → ℝ}
+    (hL : IsLiftingOperator s L) {ψ φ : E₂ → Fin 4 → ℝ}
+    (hψ : ContDiff ℝ ⊤ ψ) (hφ : ContDiff ℝ ⊤ φ) :
+    L φ ψ = ∫ y in reducedBoundary volume ⊤ s, ψ y ⬝ᵥ φ y ∂μHE[1] :=
+  hL ψ φ hψ hφ
+
+/-- Unfolding characterization of `IsLiftingOperator`. -/
+theorem isLiftingOperator_iff (s : Set E₂)
+    (L : (E₂ → Fin 4 → ℝ) → (E₂ → Fin 4 → ℝ) → ℝ) :
+    IsLiftingOperator s L ↔
+      ∀ ψ φ : E₂ → Fin 4 → ℝ, ContDiff ℝ ⊤ ψ → ContDiff ℝ ⊤ φ →
+        L φ ψ = ∫ y in reducedBoundary volume ⊤ s, ψ y ⬝ᵥ φ y ∂μHE[1] := by
+  exact Iff.rfl
 
 /-- Canonical boundary trace pairing `boundaryTraceLifting s φ ψ = ∫_{y ∈ ∂*s} ψ(y)^T φ(y) dℋ¹`
 realizing `IsLiftingOperator s` on any spatial domain `s ⊆ ℝ²`. -/
@@ -730,10 +954,21 @@ noncomputable def boundaryTraceLifting (s : Set E₂)
     (φ ψ : E₂ → Fin 4 → ℝ) : ℝ :=
   ∫ y in reducedBoundary volume ⊤ s, ψ y ⬝ᵥ φ y ∂μHE[1]
 
+/-- Unfolding equation for `boundaryTraceLifting`. -/
+theorem boundaryTraceLifting_def (s : Set E₂) (φ ψ : E₂ → Fin 4 → ℝ) :
+    boundaryTraceLifting s φ ψ =
+      ∫ y in reducedBoundary volume ⊤ s, ψ y ⬝ᵥ φ y ∂μHE[1] := by
+  rfl
+
 /-- `boundaryTraceLifting s` satisfies `IsLiftingOperator s` for every domain `s ⊆ ℝ²`. -/
 theorem isLiftingOperator_boundaryTraceLifting (s : Set E₂) :
     IsLiftingOperator s (boundaryTraceLifting s) :=
   fun _ _ _ _ ↦ rfl
+
+/-- Evaluating `boundaryTraceLifting s` at zero boundary penalty gives `0`. -/
+@[simp] theorem boundaryTraceLifting_zero_left (s : Set E₂) (ψ : E₂ → Fin 4 → ℝ) :
+    boundaryTraceLifting s 0 ψ = 0 := by
+  simp [boundaryTraceLifting]
 
 /-- Weak energy rate equation: with the lifted weak boundary penalty
 `2 L(Σ 𝔹ℂ)(Φ) = 2 ∫_{∂*s} Φ^T (Σ 𝔹ℂ) dℋ¹` for smooth `Φ, Σ 𝔹ℂ`, the characteristic-diagonalized
@@ -791,11 +1026,12 @@ theorem weak_energy_rate_eq_ener4 {s : Set E₂}
           Real.sqrt (ρ y) * tangentialVel (outerNormal volume ⊤ s y) (u y)] := by
       rw [hΦ y, transformedState_def, rotatedStatePhi1_transformed]
     rw [hΦ₁]
+    simp only [boundaryStatePhi2_def]
     exact hdiag
   rw [hL Φ sigmaBC hΦ_cd hsigma_cd, ← hchar_eq]
 
 /-- **Continuous Inflow–Outflow External-Data Energy Bound**: from the weak-form PDE energy
-identity `\label{eq:ener4}` for smooth `Φ, Σ 𝔹ℂ` with weak SAT penalty
+identity Eq. (3.11) for smooth `Φ, Σ 𝔹ℂ` with weak SAT penalty
 `Φ^T (Σ 𝔹ℂ) = (W^-)^T √|Λ^-| (√|Λ^-| W^- - G)` (`σ_0 = 1`), the continuous energy rate plus
 viscous dissipation is bounded solely by the external boundary data integral `∫_{∂*s} G^T G dℋ¹`.
 -/
@@ -857,6 +1093,7 @@ theorem weak_inflowOutflow_energy_bound {s : Set E₂}
       rw [hΦ y, transformedState_def, rotatedStatePhi1_transformed]
     have hp := hpen_match y hy
     dsimp only at hp
+    simp only [boundaryStatePhi2_def] at hp ⊢
     rw [hp, hΦ₁]
     exact hsat
   rw [hL Φ sigmaBC hΦ_cd hsigma_cd] at hener4
@@ -1057,7 +1294,7 @@ theorem stagnation_stationary_energy_balance {s : Set E₂}
     (fun x _ ↦ hu_cd.differentiable (by simp) x)
     (fun x _ ↦ hΦ_cd.differentiable (by simp) x)
     (fun x _ i j ↦ (contDiff_stagnationTotalStress_entry μ₀ ρ₀ i j).differentiable (by simp) x)
-    (fun x _ ↦ hskew x (mem_univ _) t (mem_univ _))
+    (fun x _ ↦ (isSkewSymmetricVOFSolutionOn_iff _ _ _ _).mp hskew x (mem_univ _) t (mem_univ _))
     (hconv_cd.of_le (by norm_num)).contDiffOn
     (hflux_cd.of_le (by norm_num)).contDiffOn
     (by
@@ -1077,10 +1314,10 @@ theorem stagnation_stationary_energy_balance {s : Set E₂}
 /-- Joint non-vacuity witness for `IsLiftingOperator` and `weak_energy_rate_eq_ener4`: on any
 bounded domain `s` of locally finite perimeter, the smooth stationary planar stagnation VOF state
 with `sigmaBC = 0` and `L = boundaryTraceLifting s` satisfies `IsLiftingOperator s L` and the
-characteristic-diagonalized weak energy identity `\label{eq:ener4}` whenever `u_n ≠ 0` along
+characteristic-diagonalized weak energy identity Eq. (3.11) whenever `u_n ≠ 0` along
 `∂*s`. -/
 theorem stagnation_weak_energy_balance_witness {s : Set E₂}
-    (hs : HasLocallyFinitePerimeterOn volume ⊤ s) (hs_bdd : Bornology.IsBounded s) (t : ℝ)
+    (hs : HasLocallyFinitePerimeterOn volume ⊤ s) (hs_bdd : Bornology.IsBounded s)
     (hun_ne : ∀ y ∈ reducedBoundary volume ⊤ s,
       normalVel (outerNormal volume ⊤ s y) (stagnationVel 0 1 y) ≠ 0) :
     let Φ : E₂ → Fin 4 → ℝ := fun x ↦
@@ -1103,7 +1340,7 @@ theorem stagnation_weak_energy_balance_witness {s : Set E₂}
       2 * boundaryTraceLifting s 0 Φ = 0 := by
   intro Φ D_rate
   refine ⟨isLiftingOperator_boundaryTraceLifting s, ?_⟩
-  have hbal := (stagnation_stationary_energy_balance hs hs_bdd t).2
+  have hbal := (stagnation_stationary_energy_balance hs hs_bdd 0).2
   have hΦ_cd : ContDiff ℝ ⊤ Φ := contDiff_stagnationPhi_std (mixtureDensity 2 1 1)
   have hρ_pos : ∀ y ∈ reducedBoundary volume ⊤ s, 0 < mixtureDensity (2 : ℝ) 1 1 := fun _ _ ↦ by
     rw [mixtureDensity_one]; norm_num

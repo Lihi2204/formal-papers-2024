@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ni Ding, Mohammad Amin Zarrabian, Parastoo
    Sadeghi, "$\alpha$-leakage by R\'{e}nyi Divergence and Sibson Mutual Information",
-   arXiv:2405.00423 (v1), https://arxiv.org/abs/2405.00423. Original paper copyright (c) 2024
+   arXiv:2405.00423 (v8), https://arxiv.org/abs/2405.00423. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import TauCeti.Probability.Kernel.PMF
 
 This module formalizes the post-processing and Arimoto $\alpha$-leakage foundations of Section IV-A
 (*Existing $\alpha$-Leakage*) of Ni Ding, Mohammad Amin Zarrabian, and Parastoo Sadeghi,
-*$\alpha$-leakage by Rényi Divergence and Sibson Mutual Information* (`arXiv:2405.00423v1`):
+*$\alpha$-leakage by Rényi Divergence and Sibson Mutual Information* (`arXiv:2405.00423v8`):
 
 1. The discrete Rényi data processing inequality across all extended orders $\alpha \in [0, \infty]$
    via `InformationTheory.renyiDiv_comp_right_le` and `ProbabilityTheory.Kernel.ofPMF`.

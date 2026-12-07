@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Titov, "Variants of Solovay
-   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v1. Original paper copyright
+   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v3. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Computability.SingleOracle.Primrec
 # Computable Real Functions and Real Solovay Reducibility Definitions
 
 This module formalizes Section 1.3 and the Section 1.4 definitions of Ivan Titov's paper
-*Variants of Solovay reducibility* (`arXiv:2410.15563v1`) under standard Lean axioms:
+*Variants of Solovay reducibility* (`arXiv:2410.15563v3`) under standard Lean axioms:
 
 - Effective rational approximations `IsEffectiveApprox`, computable reals `IsComputableReal`, and
   both directions of the effective distance-to-limit lemma (`effective_distance_to_limit_direct`
@@ -68,7 +68,7 @@ This module formalizes Section 1.3 and the Section 1.4 definitions of Ivan Titov
 
 ## Source correspondence
 
-- `Artikel.tex` (`arXiv:2410.15563v1`):
+- `Artikel.tex` (`arXiv:2410.15563v3`):
   - Section 1.3 (`Computable functions on reals`): `IsEffectiveApprox`,
     `effective_distance_to_limit_direct` (`\label{effective-distance-to-limit}`(a)),
     `effective_distance_to_limit_inverse` (`\label{effective-distance-to-limit}`(b)),

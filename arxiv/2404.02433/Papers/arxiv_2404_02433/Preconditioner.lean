@@ -31,7 +31,10 @@ optimal homogeneous reference parameters under standard Lean axioms.
   preconditioned condition number, SPD square-root similarity, and Rayleigh sandwich bounds.
 * `Papers.arxiv_2404_02433.PCGState`, `Papers.arxiv_2404_02433.pcgInit`,
   `Papers.arxiv_2404_02433.pcgStep`, `Papers.arxiv_2404_02433.pcgIterate`,
-  `Papers.arxiv_2404_02433.energyNorm_pcgIterate_sub_le`: PCG algorithm and Chebyshev rate.
+  `Papers.arxiv_2404_02433.pcgStep_iterate_p_eq_pcgIterate`,
+  `Papers.arxiv_2404_02433.energyNorm_pcgIterate_sub_le`,
+  `Papers.arxiv_2404_02433.energyNorm_pcgStep_iterate_sub_le`: PCG Algorithm 1 recurrence,
+  exact algebraic equivalence with split-preconditioned `pcgIterate`, and Chebyshev rate.
 * `Papers.arxiv_2404_02433.RefLPDecision`, `Papers.arxiv_2404_02433.IsRefLPOptimal`,
   `Papers.arxiv_2404_02433.lpFromPositiveRef`,
   `Papers.arxiv_2404_02433.isRefLPOptimal_lpFromPositiveRef_iff`,
@@ -46,9 +49,8 @@ optimal homogeneous reference parameters under standard Lean axioms.
 
 ## Source correspondence
 
-* `main-text.tex` (`arXiv:2404.02433`, Section 3.1, lines 380–455):
-  `\label{alg:pcg}`,
-  `\label{alg:refer parameters}`.
+* `main-text.tex` (`arXiv:2404.02433v1`, Section 3.1, lines 380–455):
+  Algorithm 1 (PCG), Lemma 3.1, Eqs. (10)–(12), and Algorithm 2 (reference-parameter LP).
 
 ## Formalization Notes
 
@@ -56,12 +58,14 @@ optimal homogeneous reference parameters under standard Lean axioms.
   hold and suffice (`lem_cond_quad`, with literal corollary `lem_cond_bilin`).
 * Lines 416–417 divide the fifth entry of `\Lambda', \Lambda''` by `\kappa^{\mathrm{in}}` of the
   reference medium; `lambdaLower` and `lambdaUpper` divide by `ref.κOut`.
+* Extremal internal-face conductivities and Eqs. (10)–(12) (`ExtremalAndLP`, `IneqEmbedding`)
+  explicitly assume `2 ≤ Nx`, `2 ≤ Ny`, `2 ≤ Nz` so the internal face sets are nonempty.
 -/
 
 public section
 namespace Papers.arxiv_2404_02433
 open Matrix NumericalAnalysis.DiscontinuousGalerkin
-open scoped MatrixOrder RealInnerProductSpace Matrix.Norms.L2Operator
+open scoped InnerProductSpace MatrixOrder RealInnerProductSpace Matrix.Norms.L2Operator
 
 /-! ### 1. Preconditioned Spectrum, Condition Number, and SPD Square-Root Similarity -/
 
@@ -204,7 +208,9 @@ theorem lem_cond_quad {Nx Ny Nz : ℕ} [NeZero Nx] [NeZero Ny] [NeZero Nz]
     (posDef_tpfaMatrix hκx hκy hκz) hΛ' fun z ↦ ?_
   simpa only [dotProduct_refMatrix_mulVec, dotProduct_tpfaMatrix_mulVec] using hquad z
 
-/-- Literal two-argument bilinear corollary of `lem_cond_quad`. -/
+/-- Literal two-argument bilinear corollary of `lem_cond_quad`. Note that on heterogeneous
+grids its off-diagonal hypothesis for all pairs `(z, q)` is unsatisfiable
+(`counterexample_lem_cond_off_diagonal_vacuous`); `lem_cond_quad` is the sharp non-vacuous bound. -/
 theorem lem_cond_bilin {Nx Ny Nz : ℕ} [NeZero Nx] [NeZero Ny] [NeZero Nz]
     {κx κy κz : GridIndex Nx Ny Nz → ℝ} (hκx : ∀ idx, 0 < κx idx) (hκy : ∀ idx, 0 < κy idx)
     (hκz : ∀ idx, 0 < κz idx) {ref : HomogeneousReference} (href : ref.IsPositive) {Λ' Λ'' : ℝ}
@@ -249,6 +255,18 @@ theorem pcgStep_r_eq_sub_mulVec {I : Type*} [Fintype I] (A : Matrix I I ℝ)
     (MInv : (I → ℝ) → (I → ℝ)) {b : I → ℝ} {s : PCGState I} (hr : s.r = b - A *ᵥ s.p) :
     (pcgStep A MInv s).r = b - A *ᵥ (pcgStep A MInv s).p := by
   rw [pcgStep_def]; dsimp only; rw [hr, mulVec_add, mulVec_smul, sub_sub]
+/-- Extensionality of iterated `pcgStep` under pointwise equal preconditioner maps
+`MInv₁ = MInv₂`. -/
+theorem pcgStep_iterate_congr {I : Type*} [Fintype I] (A : Matrix I I ℝ)
+    {MInv₁ MInv₂ : (I → ℝ) → (I → ℝ)} (hMInv : ∀ r, MInv₁ r = MInv₂ r)
+    (b p₀ : I → ℝ) (n : ℕ) :
+    (pcgStep A MInv₁)^[n] (pcgInit A MInv₁ b p₀) =
+      (pcgStep A MInv₂)^[n] (pcgInit A MInv₂ b p₀) := by
+  induction n with
+  | zero => simp [pcgInit_def, hMInv]
+  | succ n ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, pcgStep_def, pcgStep_def]
+      simp only [hMInv]
 /-- The `n`-th PCG iterate in `EuclideanSpace ℝ I` via `CFC.sqrt M`. -/
 noncomputable def pcgIterate {I : Type*} [Fintype I] [DecidableEq I] (M A : Matrix I I ℝ)
     (b x₀ : EuclideanSpace ℝ I) (n : ℕ) : EuclideanSpace ℝ I := (CFC.sqrt M)⁻¹.toEuclideanLin
@@ -316,6 +334,511 @@ theorem energyNorm_pcgIterate_sub_le [Nonempty I] {M A : Matrix I I ℝ} (hM : M
     rw [← energyNorm_symmPrecondMatrix_sqrt hM A (pcgIterate M A b x₀ n - x_star), map_sub,
       pcgIterate_def, (inv_sqrt_toEuclideanLin_cancel hM _).2]
   rwa [hlhs] at hrate
+
+private noncomputable def pcgStateSeq (M A : Matrix I I ℝ) (b x₀ : EuclideanSpace ℝ I)
+    (n : ℕ) : PCGState I :=
+  (pcgStep A (fun r ↦ M⁻¹ *ᵥ r))^[n] (pcgInit A (fun r ↦ M⁻¹ *ᵥ r) b.ofLp x₀.ofLp)
+
+private noncomputable def liftP (M : Matrix I I ℝ) (s : PCGState I) : EuclideanSpace ℝ I :=
+  (CFC.sqrt M).toEuclideanLin (WithLp.toLp 2 s.p)
+
+private noncomputable def liftR (M : Matrix I I ℝ) (s : PCGState I) : EuclideanSpace ℝ I :=
+  (CFC.sqrt M)⁻¹.toEuclideanLin (WithLp.toLp 2 s.r)
+
+private noncomputable def liftW (M : Matrix I I ℝ) (s : PCGState I) : EuclideanSpace ℝ I :=
+  (CFC.sqrt M).toEuclideanLin (WithLp.toLp 2 s.w)
+
+omit [DecidableEq I] in
+private lemma inner_toLp_eq_dotProduct (u v : EuclideanSpace ℝ I) :
+    ⟪u, v⟫_ℝ = dotProduct u.ofLp v.ofLp := by
+  rw [PiLp.inner_apply]; simp only [RCLike.inner_apply, conj_trivial, dotProduct, mul_comm]
+
+private lemma dotProduct_mulVec_pos_of_liftW_ne {M A : Matrix I I ℝ} (hA : A.PosDef)
+    {s : PCGState I} (hw : liftW M s ≠ 0) : 0 < dotProduct (A *ᵥ s.w) s.w := by
+  have hs0 : s.w ≠ 0 := fun h0 ↦ hw (by simp [liftW, h0])
+  rw [dotProduct_comm]
+  simpa only [star_trivial] using hA.dotProduct_mulVec_pos hs0
+
+private lemma krylovSubspace_succ_eq_sup_map {R M : Type*} [Semiring R] [AddCommMonoid M]
+    [Module R M] (f : Module.End R M) (v : M) (k : ℕ) :
+    f.krylovSubspace v (k + 1) = (R ∙ v) ⊔ (f.krylovSubspace v k).map f := by
+  have hmap : (f.krylovSubspace v k).map f ≤ f.krylovSubspace v (k + 1) := by
+    rw [Module.End.krylovSubspace_def, Submodule.map_span, Submodule.span_le]
+    rintro _ ⟨_, ⟨j, hj, rfl⟩, rfl⟩
+    change f ((f ^ j) v) ∈ f.krylovSubspace v (k + 1)
+    rw [← mul_apply_eq_comp, ← pow_succ']
+    exact f.pow_apply_mem_krylovSubspace v (Nat.succ_lt_succ hj)
+  refine le_antisymm ?_ (sup_le ((Submodule.span_singleton_le_iff_mem _ _).mpr
+    (f.mem_krylovSubspace_self (Nat.succ_pos k))) hmap)
+  rw [Module.End.krylovSubspace_def, Submodule.span_le]
+  rintro _ ⟨_ | j, hj, rfl⟩
+  · exact Submodule.mem_sup_left (by simp [Submodule.mem_span_singleton_self])
+  · refine Submodule.mem_sup_right ⟨(f ^ j) v,
+      f.pow_apply_mem_krylovSubspace v (Nat.lt_of_succ_lt_succ hj), ?_⟩
+    change f ((f ^ j) v) = (f ^ (j + 1)) v
+    rw [pow_succ', mul_apply_eq_comp]
+
+private lemma toEuclideanLin_sqrt_mul_inv {M : Matrix I I ℝ} (hM : M.PosDef) (r : I → ℝ) :
+    (CFC.sqrt M).toEuclideanLin (WithLp.toLp 2 (M⁻¹ *ᵥ r)) =
+      (CFC.sqrt M)⁻¹.toEuclideanLin (WithLp.toLp 2 r) := by
+  rw [← inv_sqrt_mul_inv_sqrt hM, ← mulVec_mulVec]
+  change (CFC.sqrt M).toEuclideanLin ((CFC.sqrt M)⁻¹.toEuclideanLin
+    ((CFC.sqrt M)⁻¹.toEuclideanLin (WithLp.toLp 2 r))) = _
+  rw [(inv_sqrt_toEuclideanLin_cancel hM _).2]
+
+private lemma dotProduct_inv_mulVec_eq_inner_invSqrt {M : Matrix I I ℝ} (hM : M.PosDef)
+    (r : I → ℝ) :
+    dotProduct r (M⁻¹ *ᵥ r) =
+      ⟪(CFC.sqrt M)⁻¹.toEuclideanLin (WithLp.toLp 2 r),
+        (CFC.sqrt M)⁻¹.toEuclideanLin (WithLp.toLp 2 r)⟫_ℝ := by
+  have hSym : ((CFC.sqrt M)⁻¹)ᴴ = (CFC.sqrt M)⁻¹ := (isSymm_inv_sqrt M).eq
+  rw [← inv_sqrt_mul_inv_sqrt hM, ← mulVec_mulVec]
+  change dotProduct (WithLp.toLp 2 r).ofLp ((CFC.sqrt M)⁻¹.toEuclideanLin
+    ((CFC.sqrt M)⁻¹.toEuclideanLin (WithLp.toLp 2 r))).ofLp = _
+  rw [← inner_toLp_eq_dotProduct, ← LinearMap.adjoint_inner_left,
+    ← toEuclideanLin_conjTranspose_eq_adjoint, hSym]
+
+private lemma symmPrecondMatrix_toEuclideanLin_sqrt {M : Matrix I I ℝ} (hM : M.PosDef)
+    (A : Matrix I I ℝ) (v : EuclideanSpace ℝ I) :
+    (symmPrecondMatrix M A).toEuclideanLin ((CFC.sqrt M).toEuclideanLin v) =
+      (CFC.sqrt M)⁻¹.toEuclideanLin (A.toEuclideanLin v) := by
+  set S := CFC.sqrt M
+  have hdetS := S.isUnit_iff_isUnit_det.mp (isUnit_sqrt_of_posDef hM)
+  rw [symmPrecondMatrix_def, ← toEuclideanLin_mul_apply_real, Matrix.mul_assoc (S⁻¹ * A) S⁻¹ S,
+    nonsing_inv_mul S hdetS, Matrix.mul_one, toEuclideanLin_mul_apply_real]
+
+private lemma dotProduct_mulVec_eq_inner_symmPrecond {M : Matrix I I ℝ} (hM : M.PosDef)
+    (A : Matrix I I ℝ) (w : I → ℝ) :
+    dotProduct (A *ᵥ w) w =
+      ⟪(symmPrecondMatrix M A).toEuclideanLin ((CFC.sqrt M).toEuclideanLin (WithLp.toLp 2 w)),
+        (CFC.sqrt M).toEuclideanLin (WithLp.toLp 2 w)⟫_ℝ := by
+  have hSym : ((CFC.sqrt M)⁻¹)ᴴ = (CFC.sqrt M)⁻¹ := (isSymm_inv_sqrt M).eq
+  have hw : WithLp.toLp 2 w =
+      (CFC.sqrt M)⁻¹.toEuclideanLin ((CFC.sqrt M).toEuclideanLin (WithLp.toLp 2 w)) :=
+    (inv_sqrt_toEuclideanLin_cancel hM _).1.symm
+  rw [symmPrecondMatrix_toEuclideanLin_sqrt hM A (WithLp.toLp 2 w),
+    ← LinearMap.adjoint_inner_right, ← toEuclideanLin_conjTranspose_eq_adjoint, hSym,
+    inner_toLp_eq_dotProduct, ← hw]
+  rfl
+
+private lemma liftP_pcgStateSeq_succ (M A : Matrix I I ℝ) (b x₀ : EuclideanSpace ℝ I) (n : ℕ) :
+    let s := pcgStateSeq M A b x₀ n
+    let α := s.ρ / dotProduct (A *ᵥ s.w) s.w
+    liftP M (pcgStateSeq M A b x₀ (n + 1)) = liftP M s + α • liftW M s := by
+  intro s α
+  have hseq : pcgStateSeq M A b x₀ (n + 1) = pcgStep A (fun r ↦ M⁻¹ *ᵥ r) s := by
+    dsimp only [s, pcgStateSeq]; rw [Function.iterate_succ_apply']
+  rw [liftP, hseq, pcgStep_def]; dsimp only
+  rw [show WithLp.toLp 2 (s.p + α • s.w) = WithLp.toLp 2 s.p + α • WithLp.toLp 2 s.w from rfl,
+    map_add, map_smul]; rfl
+
+private lemma liftR_pcgStateSeq_succ {M : Matrix I I ℝ} (hM : M.PosDef) (A : Matrix I I ℝ)
+    (b x₀ : EuclideanSpace ℝ I) (n : ℕ) :
+    let s := pcgStateSeq M A b x₀ n
+    let α := s.ρ / dotProduct (A *ᵥ s.w) s.w
+    liftR M (pcgStateSeq M A b x₀ (n + 1)) =
+      liftR M s - α • (symmPrecondMatrix M A).toEuclideanLin (liftW M s) := by
+  intro s α
+  have hseq : pcgStateSeq M A b x₀ (n + 1) = pcgStep A (fun r ↦ M⁻¹ *ᵥ r) s := by
+    dsimp only [s, pcgStateSeq]; rw [Function.iterate_succ_apply']
+  rw [liftR, hseq, pcgStep_def]; dsimp only
+  rw [show WithLp.toLp 2 (s.r - α • (A *ᵥ s.w)) =
+      WithLp.toLp 2 s.r - α • A.toEuclideanLin (WithLp.toLp 2 s.w) from rfl,
+    map_sub, map_smul, ← symmPrecondMatrix_toEuclideanLin_sqrt hM A (WithLp.toLp 2 s.w)]; rfl
+
+private lemma liftW_pcgStateSeq_succ {M : Matrix I I ℝ} (hM : M.PosDef) (A : Matrix I I ℝ)
+    (b x₀ : EuclideanSpace ℝ I) (n : ℕ) :
+    let s := pcgStateSeq M A b x₀ n
+    let s' := pcgStateSeq M A b x₀ (n + 1)
+    liftW M s' = liftR M s' + (s'.ρ / s.ρ) • liftW M s := by
+  intro s s'
+  have hseq : s' = pcgStep A (fun r ↦ M⁻¹ *ᵥ r) s := by
+    dsimp only [s', s, pcgStateSeq]; rw [Function.iterate_succ_apply']
+  have hz' : s'.z = M⁻¹ *ᵥ s'.r := by rw [hseq, pcgStep_def]
+  have hw' : s'.w = s'.z + (s'.ρ / s.ρ) • s.w := by rw [hseq, pcgStep_def]
+  rw [liftW, hw', hz']
+  rw [show WithLp.toLp 2 (M⁻¹ *ᵥ s'.r + (s'.ρ / s.ρ) • s.w) =
+      WithLp.toLp 2 (M⁻¹ *ᵥ s'.r) + (s'.ρ / s.ρ) • WithLp.toLp 2 s.w from rfl,
+    map_add, map_smul, toEuclideanLin_sqrt_mul_inv hM s'.r]; rfl
+
+private lemma pcgStateSeq_invariants {M A : Matrix I I ℝ} (hM : M.PosDef) (hA : A.PosDef)
+    (b x₀ : EuclideanSpace ℝ I) :
+    let Â : Module.End ℝ (EuclideanSpace ℝ I) := (symmPrecondMatrix M A).toEuclideanLin
+    let bHat := (CFC.sqrt M)⁻¹.toEuclideanLin b
+    let x₀Hat := (CFC.sqrt M).toEuclideanLin x₀
+    let r₀Hat := bHat - Â x₀Hat
+    ∀ n : ℕ,
+      ((pcgStateSeq M A b x₀ n).r = b.ofLp - A *ᵥ (pcgStateSeq M A b x₀ n).p ∧
+        (pcgStateSeq M A b x₀ n).ρ =
+          ⟪liftR M (pcgStateSeq M A b x₀ n), liftR M (pcgStateSeq M A b x₀ n)⟫_ℝ ∧
+        liftR M (pcgStateSeq M A b x₀ n) = bHat - Â (liftP M (pcgStateSeq M A b x₀ n)) ∧
+        liftP M (pcgStateSeq M A b x₀ n) - x₀Hat ∈ Â.krylovSubspace r₀Hat n ∧
+        (∀ w ∈ Â.krylovSubspace r₀Hat n, ⟪liftR M (pcgStateSeq M A b x₀ n), w⟫_ℝ = 0) ∧
+        (liftR M (pcgStateSeq M A b x₀ n) = 0 → liftW M (pcgStateSeq M A b x₀ n) = 0)) ∧
+      (liftR M (pcgStateSeq M A b x₀ n) ≠ 0 →
+        liftW M (pcgStateSeq M A b x₀ n) ∈ Â.krylovSubspace r₀Hat (n + 1) ∧
+        (∀ w ∈ Â.krylovSubspace r₀Hat n,
+          ⟪liftW M (pcgStateSeq M A b x₀ n), Â w⟫_ℝ = 0) ∧
+        Â.krylovSubspace r₀Hat (n + 1) ≤
+          Submodule.span ℝ (Set.range fun j : Fin (n + 1) ↦
+            liftW M (pcgStateSeq M A b x₀ j.1)) ∧
+        ∀ j ≤ n, liftR M (pcgStateSeq M A b x₀ j) ≠ 0) := by
+  intro Â bHat x₀Hat r₀Hat
+  have hAhat : (symmPrecondMatrix M A).PosDef := posDef_symmPrecondMatrix hM hA
+  have hAhat_sym : ∀ u v : EuclideanSpace ℝ I, ⟪Â u, v⟫_ℝ = ⟪u, Â v⟫_ℝ := by
+    intro u v
+    have hHerm : (symmPrecondMatrix M A)ᴴ = symmPrecondMatrix M A := hAhat.isHermitian.eq
+    rw [← LinearMap.adjoint_inner_right, ← toEuclideanLin_conjTranspose_eq_adjoint, hHerm]
+  have hr_eq_inv : ∀ s : PCGState I, s.r = b.ofLp - A *ᵥ s.p →
+      liftR M s = bHat - Â (liftP M s) := fun s hrs ↦ by
+    rw [liftR, hrs, show WithLp.toLp 2 (b.ofLp - A *ᵥ s.p) =
+        b - A.toEuclideanLin (WithLp.toLp 2 s.p) from rfl, map_sub]
+    congr 1
+    exact (symmPrecondMatrix_toEuclideanLin_sqrt hM A (WithLp.toLp 2 s.p)).symm
+  have h_main : ∀ n : ℕ, ∀ k ≤ n,
+      ((pcgStateSeq M A b x₀ k).r = b.ofLp - A *ᵥ (pcgStateSeq M A b x₀ k).p ∧
+        (pcgStateSeq M A b x₀ k).ρ =
+          ⟪liftR M (pcgStateSeq M A b x₀ k), liftR M (pcgStateSeq M A b x₀ k)⟫_ℝ ∧
+        liftR M (pcgStateSeq M A b x₀ k) = bHat - Â (liftP M (pcgStateSeq M A b x₀ k)) ∧
+        liftP M (pcgStateSeq M A b x₀ k) - x₀Hat ∈ Â.krylovSubspace r₀Hat k ∧
+        (∀ w ∈ Â.krylovSubspace r₀Hat k, ⟪liftR M (pcgStateSeq M A b x₀ k), w⟫_ℝ = 0) ∧
+        (liftR M (pcgStateSeq M A b x₀ k) = 0 → liftW M (pcgStateSeq M A b x₀ k) = 0)) ∧
+      (liftR M (pcgStateSeq M A b x₀ k) ≠ 0 →
+        liftW M (pcgStateSeq M A b x₀ k) ∈ Â.krylovSubspace r₀Hat (k + 1) ∧
+        (∀ w ∈ Â.krylovSubspace r₀Hat k,
+          ⟪liftW M (pcgStateSeq M A b x₀ k), Â w⟫_ℝ = 0) ∧
+        Â.krylovSubspace r₀Hat (k + 1) ≤
+          Submodule.span ℝ (Set.range fun j : Fin (k + 1) ↦
+            liftW M (pcgStateSeq M A b x₀ j.1)) ∧
+        ∀ j ≤ k, liftR M (pcgStateSeq M A b x₀ j) ≠ 0) := by
+    intro n
+    induction n with
+    | zero =>
+        intro k hk
+        obtain rfl : k = 0 := Nat.eq_zero_of_le_zero hk
+        have hr0 : (pcgStateSeq M A b x₀ 0).r = b.ofLp - A *ᵥ (pcgStateSeq M A b x₀ 0).p := rfl
+        have hρ0 : (pcgStateSeq M A b x₀ 0).ρ =
+            ⟪liftR M (pcgStateSeq M A b x₀ 0), liftR M (pcgStateSeq M A b x₀ 0)⟫_ℝ := by
+          simpa only [pcgStateSeq, Function.iterate_zero, id_eq, pcgInit_def, liftR] using
+            dotProduct_inv_mulVec_eq_inner_invSqrt hM (b.ofLp - A *ᵥ x₀.ofLp)
+        have hR0 : liftR M (pcgStateSeq M A b x₀ 0) = bHat - Â (liftP M (pcgStateSeq M A b x₀ 0)) :=
+          hr_eq_inv _ hr0
+        have hW0 : liftW M (pcgStateSeq M A b x₀ 0) = liftR M (pcgStateSeq M A b x₀ 0) := by
+          simpa only [pcgStateSeq, Function.iterate_zero, id_eq, pcgInit_def, liftW, liftR] using
+            toEuclideanLin_sqrt_mul_inv hM (b.ofLp - A *ᵥ x₀.ofLp)
+        have hP0 : liftP M (pcgStateSeq M A b x₀ 0) - x₀Hat = 0 := sub_self _
+        have hR0_eq : liftR M (pcgStateSeq M A b x₀ 0) = r₀Hat := by
+          rw [hR0]; rfl
+        refine ⟨⟨hr0, hρ0, hR0, by rw [hP0]; exact zero_mem _,
+          fun w hw ↦ by rw [Module.End.krylovSubspace_zero, Submodule.mem_bot] at hw; rw [hw,
+            inner_zero_right], fun hzero ↦ by rw [hW0, hzero]⟩, fun _ ↦ ?_⟩
+        refine ⟨?_, fun w hw ↦ ?_, ?_, fun j hj ↦ ?_⟩
+        · rw [hW0, hR0_eq]; exact Â.mem_krylovSubspace_self le_rfl
+        · rw [Module.End.krylovSubspace_zero, Submodule.mem_bot] at hw
+          rw [hw, map_zero, inner_zero_right]
+        · rw [Module.End.krylovSubspace_one, Submodule.span_singleton_le_iff_mem]
+          exact Submodule.subset_span ⟨⟨0, Nat.zero_lt_one⟩, by simp [hW0, hR0_eq]⟩
+        · obtain rfl : j = 0 := Nat.eq_zero_of_le_zero hj; assumption
+    | succ n ih =>
+        intro k hk
+        by_cases hkn : k ≤ n
+        · exact ih k hkn
+        · obtain rfl : k = n + 1 := by omega
+          set s := pcgStateSeq M A b x₀ n
+          set s' := pcgStateSeq M A b x₀ (n + 1)
+          have hs'_eq : s' = pcgStep A (fun r ↦ M⁻¹ *ᵥ r) s := by
+            simp only [s', s, pcgStateSeq, Function.iterate_succ_apply']
+          obtain ⟨⟨hrs, hρs, hRs, hPs, hRorth, hRzero⟩, hRnz⟩ := ih n le_rfl
+          have hrs' : s'.r = b.ofLp - A *ᵥ s'.p := by
+            rw [hs'_eq]; exact pcgStep_r_eq_sub_mulVec A _ hrs
+          have hρs' : s'.ρ = ⟪liftR M s', liftR M s'⟫_ℝ := by
+            have hz' : s'.z = M⁻¹ *ᵥ s'.r := by rw [hs'_eq, pcgStep_def]
+            have hρdef : s'.ρ = dotProduct s'.r s'.z := by rw [hs'_eq, pcgStep_def]
+            rw [hρdef, hz']; exact dotProduct_inv_mulVec_eq_inner_invSqrt hM s'.r
+          have hRs' : liftR M s' = bHat - Â (liftP M s') := hr_eq_inv s' hrs'
+          by_cases hRn_zero : liftR M s = 0
+          · have hWn_zero : liftW M s = 0 := hRzero hRn_zero
+            have hρn_zero : s.ρ = 0 := by rw [hρs, hRn_zero, inner_zero_left]
+            have hα_zero : s.ρ / dotProduct (A *ᵥ s.w) s.w = 0 := by rw [hρn_zero, zero_div]
+            have hPs' : liftP M s' = liftP M s := by
+              rw [liftP_pcgStateSeq_succ, hα_zero, zero_smul, add_zero]
+            have hRs'_zero : liftR M s' = 0 := by
+              rw [liftR_pcgStateSeq_succ hM, hα_zero, zero_smul, sub_zero, hRn_zero]
+            have hρs'_zero : s'.ρ = 0 := by rw [hρs', hRs'_zero, inner_zero_left]
+            have hWs'_zero : liftW M s' = 0 := by
+              rw [liftW_pcgStateSeq_succ hM, hRs'_zero, hWn_zero, smul_zero, add_zero]
+            refine ⟨⟨hrs', hρs', hRs', ?_, fun w _ ↦ by rw [hRs'_zero, inner_zero_left],
+              fun _ ↦ hWs'_zero⟩, fun hne ↦ absurd hRs'_zero hne⟩
+            rw [hPs']; exact Â.krylovSubspace_mono r₀Hat (Nat.le_succ n) hPs
+          · obtain ⟨hWn_mem, hWn_orth, hK_span, hRj_nz⟩ := hRnz hRn_zero
+            have hinner_RW : ⟪liftR M s, liftW M s⟫_ℝ = s.ρ := by
+              rw [hρs]
+              cases n with
+              | zero =>
+                  have hW0 : liftW M (pcgStateSeq M A b x₀ 0) =
+                      liftR M (pcgStateSeq M A b x₀ 0) := by
+                    simpa only [pcgStateSeq, Function.iterate_zero, id_eq, pcgInit_def, liftW,
+                      liftR] using toEuclideanLin_sqrt_mul_inv hM (b.ofLp - A *ᵥ x₀.ofLp)
+                  change ⟪liftR M (pcgStateSeq M A b x₀ 0),
+                    liftW M (pcgStateSeq M A b x₀ 0)⟫_ℝ = _
+                  rw [hW0]
+              | succ m =>
+                  obtain ⟨⟨_, _, _, _, hRm1_orth, _⟩, hRm1_nz⟩ := ih (m + 1) (by omega)
+                  obtain ⟨hWm_mem, _, _, _⟩ := (ih m (by omega)).2 (hRj_nz m (by omega))
+                  have hWsucc := liftW_pcgStateSeq_succ hM A b x₀ m
+                  change ⟪liftR M (pcgStateSeq M A b x₀ (m + 1)),
+                    liftW M (pcgStateSeq M A b x₀ (m + 1))⟫_ℝ = _
+                  rw [hWsucc, inner_add_right, inner_smul_right,
+                    hRm1_orth (liftW M (pcgStateSeq M A b x₀ m)) hWm_mem, mul_zero, add_zero]
+            have hWn_nz : liftW M s ≠ 0 := by
+              intro hzero
+              rw [hzero, inner_zero_right] at hinner_RW
+              rw [hρs] at hinner_RW
+              exact hRn_zero (inner_self_eq_zero.mp hinner_RW.symm)
+            have hAw_pos : 0 < dotProduct (A *ᵥ s.w) s.w :=
+              dotProduct_mulVec_pos_of_liftW_ne hA hWn_nz
+            have hρn_pos : 0 < s.ρ := by
+              rw [hρs]; exact real_inner_self_nonneg.lt_of_ne' (fun h0 ↦
+                hRn_zero (inner_self_eq_zero.mp h0))
+            set α := s.ρ / dotProduct (A *ᵥ s.w) s.w
+            have hα_ne : α ≠ 0 := div_ne_zero hρn_pos.ne' hAw_pos.ne'
+            have hPs' : liftP M s' - x₀Hat ∈ Â.krylovSubspace r₀Hat (n + 1) := by
+              rw [liftP_pcgStateSeq_succ, add_sub_right_comm]
+              exact Submodule.add_mem _ (Â.krylovSubspace_mono r₀Hat (Nat.le_succ n) hPs)
+                (Submodule.smul_mem _ α hWn_mem)
+            have hRs'_orth_Wj : ∀ j ≤ n, ⟪liftR M s', liftW M (pcgStateSeq M A b x₀ j)⟫_ℝ = 0 := by
+              intro j hj
+              rw [liftR_pcgStateSeq_succ hM, inner_sub_left, inner_smul_left]
+              rcases eq_or_lt_of_le hj with rfl | hjlt
+              · change ⟪liftR M s, liftW M s⟫_ℝ - α * ⟪Â (liftW M s), liftW M s⟫_ℝ = 0
+                dsimp only [α]
+                rw [hinner_RW]
+                dsimp only [Â, liftW]
+                rw [← dotProduct_mulVec_eq_inner_symmPrecond hM A s.w]
+                field_simp [hAw_pos.ne']; ring
+              · obtain ⟨hWj_mem, _, _, _⟩ := (ih j (by omega)).2 (hRj_nz j hj)
+                have hWj_Kn : liftW M (pcgStateSeq M A b x₀ j) ∈ Â.krylovSubspace r₀Hat n :=
+                  Â.krylovSubspace_mono r₀Hat (by omega) hWj_mem
+                rw [hRorth _ hWj_Kn, zero_sub, hAhat_sym, hWn_orth _ hWj_Kn, mul_zero, neg_zero]
+            have hRs'_orth : ∀ w ∈ Â.krylovSubspace r₀Hat (n + 1), ⟪liftR M s', w⟫_ℝ = 0 := by
+              have hspan_orth : ∀ u ∈ Submodule.span ℝ
+                  (Set.range fun j : Fin (n + 1) ↦ liftW M (pcgStateSeq M A b x₀ j.1)),
+                  ⟪liftR M s', u⟫_ℝ = 0 := by
+                intro u hu
+                induction hu using Submodule.span_induction with
+                | mem _ hx =>
+                    rcases hx with ⟨j, rfl⟩
+                    exact hRs'_orth_Wj j.1 (Nat.lt_succ_iff.mp j.2)
+                | zero => exact inner_zero_right _
+                | add _ _ _ _ h1 h2 => rw [inner_add_right, h1, h2, add_zero]
+                | smul _ _ _ h1 => rw [inner_smul_right, h1, mul_zero]
+              exact fun w hw ↦ hspan_orth w (hK_span hw)
+            have hRzero' : liftR M s' = 0 → liftW M s' = 0 := by
+              intro hzero
+              have hρz : s'.ρ = 0 := by rw [hρs', hzero, inner_zero_left]
+              rw [liftW_pcgStateSeq_succ hM, hzero, hρz, zero_div, zero_smul, add_zero]
+            refine ⟨⟨hrs', hρs', hRs', hPs', hRs'_orth, hRzero'⟩, fun hRn'_nz ↦ ?_⟩
+            have hR_mem_K_of : ∀ {s0 : PCGState I} {k0 : ℕ},
+                liftR M s0 = bHat - Â (liftP M s0) →
+                liftP M s0 - x₀Hat ∈ Â.krylovSubspace r₀Hat k0 →
+                liftR M s0 ∈ Â.krylovSubspace r₀Hat (k0 + 1) := by
+              intro s0 k0 hR0 hP0
+              have h1 : liftR M s0 = r₀Hat - Â (liftP M s0 - x₀Hat) := by
+                rw [hR0, map_sub]; dsimp only [r₀Hat]; abel
+              rw [h1, krylovSubspace_succ_eq_sup_map]
+              exact Submodule.sub_mem _
+                (Submodule.mem_sup_left (Submodule.mem_span_singleton_self _))
+                (Submodule.mem_sup_right (Submodule.mem_map_of_mem hP0))
+            have hRs'_mem : liftR M s' ∈ Â.krylovSubspace r₀Hat (n + 2) :=
+              hR_mem_K_of hRs' hPs'
+            have hWs'_mem : liftW M s' ∈ Â.krylovSubspace r₀Hat (n + 2) := by
+              rw [liftW_pcgStateSeq_succ hM]
+              exact Submodule.add_mem _ hRs'_mem
+                (Submodule.smul_mem _ _ (Â.krylovSubspace_mono r₀Hat (Nat.le_succ _) hWn_mem))
+            have hRj_mem_span : ∀ j ≤ n + 1,
+                liftR M (pcgStateSeq M A b x₀ j) ∈ Submodule.span ℝ
+                  (Set.range fun m : Fin (n + 2) ↦ liftW M (pcgStateSeq M A b x₀ m.1)) := by
+              intro j hj
+              cases j with
+              | zero =>
+                  have hW0 : liftW M (pcgStateSeq M A b x₀ 0) =
+                      liftR M (pcgStateSeq M A b x₀ 0) := by
+                    simpa only [pcgStateSeq, Function.iterate_zero, id_eq, pcgInit_def, liftW,
+                      liftR] using toEuclideanLin_sqrt_mul_inv hM (b.ofLp - A *ᵥ x₀.ofLp)
+                  rw [← hW0]
+                  exact Submodule.subset_span ⟨⟨0, Nat.zero_lt_succ _⟩, rfl⟩
+              | succ m =>
+                  have hWm1 := liftW_pcgStateSeq_succ hM A b x₀ m
+                  have hR_eq : liftR M (pcgStateSeq M A b x₀ (m + 1)) =
+                      liftW M (pcgStateSeq M A b x₀ (m + 1)) -
+                        ((pcgStateSeq M A b x₀ (m + 1)).ρ / (pcgStateSeq M A b x₀ m).ρ) •
+                          liftW M (pcgStateSeq M A b x₀ m) := by
+                    rw [hWm1]; abel
+                  rw [hR_eq]
+                  exact Submodule.sub_mem _
+                    (Submodule.subset_span ⟨⟨m + 1, Nat.lt_succ_of_le hj⟩, rfl⟩)
+                    (Submodule.smul_mem _ _
+                      (Submodule.subset_span ⟨⟨m, by omega⟩, rfl⟩))
+            have hAWj_step : ∀ j ≤ n, ∃ αj : ℝ,
+                Â (liftW M (pcgStateSeq M A b x₀ j)) =
+                  αj⁻¹ • (liftR M (pcgStateSeq M A b x₀ j) -
+                    liftR M (pcgStateSeq M A b x₀ (j + 1))) := by
+              intro j hj
+              obtain ⟨⟨_, hρj, _, _, _, _⟩, hRj_sub⟩ := ih j hj
+              have hRj_ne : liftR M (pcgStateSeq M A b x₀ j) ≠ 0 := hRj_nz j hj
+              have hinner_RWj : ⟪liftR M (pcgStateSeq M A b x₀ j),
+                  liftW M (pcgStateSeq M A b x₀ j)⟫_ℝ = (pcgStateSeq M A b x₀ j).ρ := by
+                rw [hρj]
+                cases j with
+                | zero =>
+                    have hW0 : liftW M (pcgStateSeq M A b x₀ 0) =
+                        liftR M (pcgStateSeq M A b x₀ 0) := by
+                      simpa only [pcgStateSeq, Function.iterate_zero, id_eq, pcgInit_def, liftW,
+                        liftR] using toEuclideanLin_sqrt_mul_inv hM (b.ofLp - A *ᵥ x₀.ofLp)
+                    rw [hW0]
+                | succ m =>
+                    obtain ⟨⟨_, _, _, _, hRm1_orth, _⟩, _⟩ := ih (m + 1) hj
+                    obtain ⟨hWm_mem, _, _, _⟩ := (ih m (by omega)).2 (hRj_nz m (by omega))
+                    rw [liftW_pcgStateSeq_succ hM A b x₀ m, inner_add_right, inner_smul_right,
+                      hRm1_orth _ hWm_mem, mul_zero, add_zero]
+              have hWj_ne : liftW M (pcgStateSeq M A b x₀ j) ≠ 0 := by
+                intro hz
+                rw [hz, inner_zero_right, hρj] at hinner_RWj
+                exact hRj_ne (inner_self_eq_zero.mp hinner_RWj.symm)
+              have hAwj_pos : 0 < dotProduct (A *ᵥ (pcgStateSeq M A b x₀ j).w)
+                  (pcgStateSeq M A b x₀ j).w :=
+                dotProduct_mulVec_pos_of_liftW_ne hA hWj_ne
+              have hρj_pos : 0 < (pcgStateSeq M A b x₀ j).ρ := by
+                rw [hρj]
+                exact real_inner_self_nonneg.lt_of_ne' (fun h0 ↦
+                  hRj_ne (inner_self_eq_zero.mp h0))
+              set αj := (pcgStateSeq M A b x₀ j).ρ /
+                dotProduct (A *ᵥ (pcgStateSeq M A b x₀ j).w) (pcgStateSeq M A b x₀ j).w
+              have hαj_ne : αj ≠ 0 := div_ne_zero hρj_pos.ne' hAwj_pos.ne'
+              refine ⟨αj, ?_⟩
+              rw [liftR_pcgStateSeq_succ hM A b x₀ j, sub_sub_cancel, smul_smul,
+                inv_mul_cancel₀ hαj_ne, one_smul]
+            have hAWj_mem_span : ∀ j ≤ n,
+                Â (liftW M (pcgStateSeq M A b x₀ j)) ∈ Submodule.span ℝ
+                  (Set.range fun m : Fin (n + 2) ↦ liftW M (pcgStateSeq M A b x₀ m.1)) := by
+              intro j hj
+              obtain ⟨αj, hAWj_eq⟩ := hAWj_step j hj
+              rw [hAWj_eq]
+              exact Submodule.smul_mem _ _ (Submodule.sub_mem _
+                (hRj_mem_span j (Nat.le_succ_of_le hj))
+                (hRj_mem_span (j + 1) (Nat.succ_le_succ hj)))
+            have hK_span' : Â.krylovSubspace r₀Hat (n + 2) ≤ Submodule.span ℝ
+                (Set.range fun j : Fin (n + 2) ↦ liftW M (pcgStateSeq M A b x₀ j.1)) := by
+              rw [krylovSubspace_succ_eq_sup_map]
+              refine sup_le ?_ ?_
+              · rw [Submodule.span_singleton_le_iff_mem]
+                have hR0 : liftR M (pcgStateSeq M A b x₀ 0) = r₀Hat := by
+                  rw [(ih 0 (Nat.zero_le n)).1.2.2.1]; rfl
+                rw [← hR0]; exact hRj_mem_span 0 (Nat.zero_le _)
+              · rw [Submodule.map_le_iff_le_comap]
+                refine hK_span.trans (Submodule.span_le.mpr ?_)
+                rintro _ ⟨j, rfl⟩
+                exact hAWj_mem_span j.1 (Nat.lt_succ_iff.mp j.2)
+            have hWs'_orth : ∀ w ∈ Â.krylovSubspace r₀Hat (n + 1), ⟪liftW M s', Â w⟫_ℝ = 0 := by
+              have hspan_orth : ∀ u ∈ Submodule.span ℝ
+                  (Set.range fun j : Fin (n + 1) ↦ liftW M (pcgStateSeq M A b x₀ j.1)),
+                  ⟪liftW M s', Â u⟫_ℝ = 0 := by
+                intro u hu
+                induction hu using Submodule.span_induction with
+                | mem _ hx =>
+                    rcases hx with ⟨j, rfl⟩
+                    dsimp only
+                    rcases eq_or_lt_of_le (Nat.lt_succ_iff.mp j.2) with hj_eq | hj_lt
+                    · have hj_eq' : j.1 = n := hj_eq
+                      rw [hj_eq']
+                      have hAWn : Â (liftW M s) = α⁻¹ • (liftR M s - liftR M s') := by
+                        rw [liftR_pcgStateSeq_succ hM, sub_sub_cancel, smul_smul,
+                          inv_mul_cancel₀ hα_ne, one_smul]
+                      rw [hAWn, inner_smul_right, liftW_pcgStateSeq_succ hM]
+                      have hRs_Kn1 : liftR M s ∈ Â.krylovSubspace r₀Hat (n + 1) :=
+                        hR_mem_K_of hRs hPs
+                      have h1 : ⟪liftR M s' + (s'.ρ / s.ρ) • liftW M s, liftR M s⟫_ℝ = s'.ρ := by
+                        rw [inner_add_left, inner_smul_left, hRs'_orth _ hRs_Kn1, zero_add,
+                          real_inner_comm, hinner_RW]
+                        simp only [conj_trivial]
+                        exact div_mul_cancel₀ _ hρn_pos.ne'
+                      have h2 : ⟪liftR M s' + (s'.ρ / s.ρ) • liftW M s, liftR M s'⟫_ℝ = s'.ρ := by
+                        rw [inner_add_left, inner_smul_left, ← hρs', real_inner_comm,
+                          hRs'_orth _ hWn_mem, mul_zero, add_zero]
+                      rw [inner_sub_right, h1, h2, sub_self, mul_zero]
+                    · obtain ⟨⟨_, _, hRj_eq, hPj, _, _⟩, hRj_sub⟩ := ih j.1 (by omega)
+                      obtain ⟨hWj_mem, _, _, _⟩ := hRj_sub (hRj_nz j.1 (by omega))
+                      obtain ⟨αj, hAWj_eq⟩ := hAWj_step j.1 (by omega)
+                      obtain ⟨⟨_, _, hRj1_eq, hPj1, _, _⟩, _⟩ := ih (j.1 + 1) (by omega)
+                      have hRj_mem : liftR M (pcgStateSeq M A b x₀ j.1) ∈
+                          Â.krylovSubspace r₀Hat (n + 1) :=
+                        Â.krylovSubspace_mono r₀Hat (by omega : j.1 + 1 ≤ n + 1)
+                          (hR_mem_K_of hRj_eq hPj)
+                      have hRj1_mem : liftR M (pcgStateSeq M A b x₀ (j.1 + 1)) ∈
+                          Â.krylovSubspace r₀Hat (n + 1) :=
+                        Â.krylovSubspace_mono r₀Hat (by omega : j.1 + 2 ≤ n + 1)
+                          (hR_mem_K_of hRj1_eq hPj1)
+                      have hAWj_mem : Â (liftW M (pcgStateSeq M A b x₀ j.1)) ∈
+                          Â.krylovSubspace r₀Hat (n + 1) := by
+                        rw [hAWj_eq]
+                        exact Submodule.smul_mem _ _ (Submodule.sub_mem _ hRj_mem hRj1_mem)
+                      have hWj_Kn : liftW M (pcgStateSeq M A b x₀ j.1) ∈
+                          Â.krylovSubspace r₀Hat n :=
+                        Â.krylovSubspace_mono r₀Hat (by omega) hWj_mem
+                      rw [liftW_pcgStateSeq_succ hM, inner_add_left, inner_smul_left,
+                        hRs'_orth _ hAWj_mem, hWn_orth _ hWj_Kn, mul_zero, add_zero]
+                | zero => rw [map_zero, inner_zero_right]
+                | add _ _ _ _ h1 h2 => rw [map_add, inner_add_right, h1, h2, add_zero]
+                | smul _ _ _ h1 => rw [map_smul, inner_smul_right, h1, mul_zero]
+              exact fun w hw ↦ hspan_orth w (hK_span hw)
+            refine ⟨hWs'_mem, hWs'_orth, hK_span', fun j hj ↦ ?_⟩
+            rcases eq_or_lt_of_le hj with rfl | hjlt
+            · exact hRn'_nz
+            · exact hRj_nz j (Nat.lt_succ_iff.mp hjlt)
+  exact fun n ↦ h_main n n le_rfl
+
+/-- Exact algebraic equivalence between Algorithm 1's explicit recurrence (`pcgInit`/`pcgStep`) and
+the split-preconditioned Krylov iterate `pcgIterate` for any SPD preconditioner `M`, SPD matrix
+`A`, and exact preconditioner solve `MInv r = M⁻¹ *ᵥ r`. -/
+theorem pcgStep_iterate_p_eq_pcgIterate {M A : Matrix I I ℝ} (hM : M.PosDef) (hA : A.PosDef)
+    {MInv : (I → ℝ) → (I → ℝ)} (hMInv : ∀ r, MInv r = M⁻¹ *ᵥ r)
+    (b x₀ : EuclideanSpace ℝ I) (n : ℕ) :
+    ((pcgStep A MInv)^[n] (pcgInit A MInv b.ofLp x₀.ofLp)).p = (pcgIterate M A b x₀ n).ofLp := by
+  rw [pcgStep_iterate_congr A hMInv]
+  change (pcgStateSeq M A b x₀ n).p = (pcgIterate M A b x₀ n).ofLp
+  obtain ⟨_, _, hR, hP, hRorth, _⟩ := (pcgStateSeq_invariants hM hA b x₀ n).1
+  have hAhat := posDef_symmPrecondMatrix hM hA
+  set Â := (symmPrecondMatrix M A).toEuclideanLin
+  set bHat := (CFC.sqrt M)⁻¹.toEuclideanLin b
+  set x₀Hat := (CFC.sqrt M).toEuclideanLin x₀
+  have hcg : liftP M (pcgStateSeq M A b x₀ n) =
+      (symmPrecondMatrix M A).cgIterate bHat x₀Hat n := by
+    have huniq := (existsUnique_cgIterate_orthog hAhat bHat x₀Hat n).2
+      (liftP M (pcgStateSeq M A b x₀ n)) hP
+    exact huniq.2.mp fun w hw ↦ by
+      have hw' := hRorth w hw
+      rwa [hR] at hw'
+  have hcancel := congrArg (CFC.sqrt M)⁻¹.toEuclideanLin hcg
+  dsimp only [liftP] at hcancel
+  rw [(inv_sqrt_toEuclideanLin_cancel hM _).1, ← pcgIterate_def] at hcancel
+  exact congrArg WithLp.ofLp hcancel
+
+/-- Chebyshev `A`-energy convergence rate for Algorithm 1's explicit PCG recurrence
+(`pcgInit`/`pcgStep`) with any exact preconditioner solver `MInv r = M⁻¹ *ᵥ r`. -/
+theorem energyNorm_pcgStep_iterate_sub_le [Nonempty I] {M A : Matrix I I ℝ} (hM : M.PosDef)
+    (hA : A.PosDef) {MInv : (I → ℝ) → (I → ℝ)} (hMInv : ∀ r, MInv r = M⁻¹ *ᵥ r)
+    (b x₀ : EuclideanSpace ℝ I) (n : ℕ) :
+    let x_star := A⁻¹.toEuclideanLin b
+    let κ := precondCondNumber M A
+    let p_n : EuclideanSpace ℝ I :=
+      WithLp.toLp 2 ((pcgStep A MInv)^[n] (pcgInit A MInv b.ofLp x₀.ofLp)).p
+    A.energyNorm (p_n - x_star) ≤
+      2 * ((Real.sqrt κ - 1) / (Real.sqrt κ + 1)) ^ n * A.energyNorm (x₀ - x_star) := by
+  dsimp only
+  rw [show WithLp.toLp 2 ((pcgStep A MInv)^[n] (pcgInit A MInv b.ofLp x₀.ofLp)).p =
+      pcgIterate M A b x₀ n from
+    WithLp.ofLp_injective 2 (pcgStep_iterate_p_eq_pcgIterate hM hA hMInv b x₀ n)]
+  exact energyNorm_pcgIterate_sub_le hM hA b x₀ n
 end PCGConvergence
 
 /-! ### 4. Extremal Conductivities and Linear Programming Parameter Selection -/
@@ -903,9 +1426,13 @@ private lemma max_sub_max_neg (r : ℝ) : max r 0 - max (-r) 0 = r := by
   · rw [max_eq_left hr, max_eq_right (neg_nonpos.mpr hr), sub_zero]
   · rw [max_eq_right hr, max_eq_left (neg_nonneg.mpr hr), zero_sub, neg_neg]
 @[simp] theorem refLPFromSplit_refLPToSplit (d : RefLPDecision) :
-    refLPFromSplit (refLPToSplit d) = d := by ext <;> exact max_sub_max_neg _
+    refLPFromSplit (refLPToSplit d) = d := by
+  rcases d with ⟨cx, cy, cz, cIn, cOut, lamLower, lamUpper⟩
+  ext <;> exact max_sub_max_neg _
 theorem refLPToSplit_nonneg (d : RefLPDecision) (j : Fin 14) : 0 ≤ refLPToSplit d j := by
-  dsimp only [refLPToSplit]; split_ifs <;> exact le_max_right _ _
+  dsimp only [refLPToSplit]; split_ifs
+  · exact le_max_right (vecOfRefLP d _) 0
+  · exact le_max_right (-vecOfRefLP d _) 0
 private lemma dotProduct_liftSplit7 (w : Fin 7 → ℝ) (x : Fin 14 → ℝ) :
     dotProduct (liftSplit7 w) x = dotProduct w (vecOfRefLP (refLPFromSplit x)) := by
   change (∑ j : Fin 14, _) = ∑ k : Fin 7, _

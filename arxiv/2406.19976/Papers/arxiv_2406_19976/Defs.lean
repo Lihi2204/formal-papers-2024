@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui Pan, Dylan Zhang, Hanning Zhang,
    Xingyuan Pan, Minrui Xu, Jipeng Zhang, Renjie Pi, Xiaoyu Wang, Tong Zhang, "ScaleBiO:
-   Scalable Bilevel Optimization for LLM Data Reweighting", arXiv:2406.19976 (v1),
+   Scalable Bilevel Optimization for LLM Data Reweighting", arXiv:2406.19976 (v2),
    https://arxiv.org/abs/2406.19976. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,7 +50,7 @@ Hilbert spaces.
 
 ## Source correspondence
 
-From `acl_latex.tex` (`arXiv:2406.19976v1`):
+From `acl_latex.tex` (`arXiv:2406.19976v2`):
 
 * Section `\label{sec:prob_form}` (`acl_latex.tex:272-292`): `dataReweightInnerObj` (with
   `InformationTheory.softmax`), simplex normalization and strong convexity/smoothness preservation.
@@ -356,7 +356,7 @@ variable {H₁ H₂ : Type*}
   [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁] [CompleteSpace H₁]
   [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
 
-/-- ScaleBiO regularity assumptions (Assumption 1 of Pan et al., arXiv:2406.19976v1):
+/-- ScaleBiO regularity assumptions (Assumption 1 of Pan et al., arXiv:2406.19976v2):
 `L₁` is `C²`, `ℓ₁₀`-Lipschitz in `w`, and `ℓ₁₁`-gradient Lipschitz; `L₂` is `ℓ₂₁`-gradient
 Lipschitz, `ℓ₂₂`-Hessian Lipschitz, and `μ₂`-strongly convex in `w` (`μ₂ > 0`). -/
 structure ScaleBiOAssumptions (L₁ L₂ : H₁ → H₂ → ℝ) (ℓ₁₀ ℓ₁₁ ℓ₂₁ ℓ₂₂ μ₂ : ℝ) : Prop where

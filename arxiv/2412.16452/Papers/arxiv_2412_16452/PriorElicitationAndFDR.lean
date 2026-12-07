@@ -38,8 +38,7 @@ monotonicity infrastructure of Appendix A.3:
 * `Papers.arxiv_2412_16452.propPriorElicit_partOne`,
   `Papers.arxiv_2412_16452.propPriorElicit_partTwo`: Proposition 1.
 * `Papers.arxiv_2412_16452.thmBound_upper`, `Papers.arxiv_2412_16452.thmBound_upper_of_prior`,
-  `Papers.arxiv_2412_16452.thmBound_sharpness`: Theorem 1 (`\label{ThmBound}`, parts (a) and
-  (b)).
+  `Papers.arxiv_2412_16452.thmBound_sharpness`: Theorem 1 (parts (a) and (b)).
 
 ## Source correspondence
 
@@ -55,7 +54,7 @@ monotonicity infrastructure of Appendix A.3:
 
 Proposition 1 and Theorem 1 require
 `HasUncorrelatedRegimeGain` for composite parameter spaces (`main.tex:1970-1980`), Proposition 1(II)
-requires `τ * Δ₀ ≤ Δ^deny`, and Theorem 1(b) requires `Δ^deny ≤ β̄₁(τ) * Δ₁`; see
+requires `τ * Δ₀ < κ * Δ₁`, and Theorem 1(b) requires `Δ^deny ≤ β̄₁(τ) * Δ₁`; see
 `README.md#formalization-notes`.
 -/
 
@@ -480,8 +479,9 @@ theorem propPriorElicit_partOne {Θ : Type u} [MeasurableSpace Θ] {Ω : Type v}
 `HasCondIndepEvidenceReward P X R`, `MonotoneOn U (Ici (W₀ - C))`, `τ ∈ [0, 1]`, `β̄₁(τ) ≤ κ`,
 `τ * Δ₀ < κ * Δ₁`, `0 ≤ R` a.e., pointwise and product integrability,
 `HasUncorrelatedRegimeGain` on `Q₀` and `Q₁`, `β̄₀(τ) < β̄₁(τ)`, `0 < Δ₁`,
-`τ * Δ₀ ≤ denyUtilityLoss U W₀ C`, and `q₀ ∈ [0, 1]` satisfying `OptsIn`, proves
-`q₀ ≤ priorNullBound τ κ Δ₀ Δ₁ (denyUtilityLoss U W₀ C)`. -/
+`β̄₀(τ) * Δ₀ ≤ denyUtilityLoss U W₀ C`, and `q₀ ∈ [0, 1]` satisfying `OptsIn`, proves
+`q₀ ≤ priorNullBound (β̄₀(τ)) (β̄₁(τ)) Δ₀ Δ₁ (denyUtilityLoss U W₀ C) ≤`
+`priorNullBound τ κ Δ₀ Δ₁ (denyUtilityLoss U W₀ C)`. -/
 theorem propPriorElicit_partTwo {Θ : Type u} [MeasurableSpace Θ] {Ω : Type v} [MeasurableSpace Ω]
     {H : HypothesisPartition Θ} {P : Kernel Θ Ω} [IsMarkovKernel P]
     {Q₀ Q₁ : Measure Θ} [IsProbabilityMeasure Q₀] [IsProbabilityMeasure Q₁]
@@ -501,11 +501,18 @@ theorem propPriorElicit_partTwo {Θ : Type u} [MeasurableSpace Θ] {Ω : Type v}
     (hcov₁ : HasUncorrelatedRegimeGain P Q₁ U W₀ C X R τ)
     (hpow : compositeApprovalProb P Q₀ X τ < compositeApprovalProb P Q₁ X τ)
     (hΔ₁_pos : 0 < compositeUtilityGain P Q₁ U W₀ C R)
-    (hnondeg : τ * compositeUtilityGain P Q₀ U W₀ C R ≤ denyUtilityLoss U W₀ C)
+    (hnondeg : compositeApprovalProb P Q₀ X τ * compositeUtilityGain P Q₀ U W₀ C R ≤
+      denyUtilityLoss U W₀ C)
     {q₀ : ℝ} (hq₀ : q₀ ∈ Icc 0 1) (hopt : OptsIn P (mixturePrior q₀ Q₀ Q₁) U W₀ C X R τ) :
-    q₀ ≤ priorNullBound τ κ
-      (compositeUtilityGain P Q₀ U W₀ C R) (compositeUtilityGain P Q₁ U W₀ C R)
-      (denyUtilityLoss U W₀ C) := by
+    q₀ ≤ priorNullBound (compositeApprovalProb P Q₀ X τ) (compositeApprovalProb P Q₁ X τ)
+        (compositeUtilityGain P Q₀ U W₀ C R) (compositeUtilityGain P Q₁ U W₀ C R)
+        (denyUtilityLoss U W₀ C) ∧
+      priorNullBound (compositeApprovalProb P Q₀ X τ) (compositeApprovalProb P Q₁ X τ)
+        (compositeUtilityGain P Q₀ U W₀ C R) (compositeUtilityGain P Q₁ U W₀ C R)
+        (denyUtilityLoss U W₀ C) ≤
+      priorNullBound τ κ
+        (compositeUtilityGain P Q₀ U W₀ C R) (compositeUtilityGain P Q₁ U W₀ C R)
+        (denyUtilityLoss U W₀ C) := by
   obtain ⟨hΔ₀_nn, _, hsub_pos⟩ := compositeGains_ordered hQ₀ hQ₁ hX hR hStoch hIndep hU τ hR_nn
     hint hint₀ hint₁ hpow hΔ₁_pos
   have hβ₀_nn : 0 ≤ compositeApprovalProb P Q₀ X τ := compositeApprovalProb_nonneg P Q₀ X τ
@@ -517,14 +524,21 @@ theorem propPriorElicit_partTwo {Θ : Type u} [MeasurableSpace Θ] {Ω : Type v}
     hSU.compositeApprovalProb_le hX Q₀ hQ₀ hτ
   have h1 := propPriorElicit_partOne hQ₀ hQ₁ hX hR hStoch hIndep hU τ hR_nn hint hint₀ hint₁
     hcov₀ hcov₁ hpow hΔ₁_pos hq₀ hopt
-  have h2 : priorNullBound (compositeApprovalProb P Q₀ X τ) (compositeApprovalProb P Q₁ X τ)
-      (compositeUtilityGain P Q₀ U W₀ C R) (compositeUtilityGain P Q₁ U W₀ C R)
-      (denyUtilityLoss U W₀ C) ≤
-      priorNullBound τ κ (compositeUtilityGain P Q₀ U W₀ C R)
-        (compositeUtilityGain P Q₁ U W₀ C R) (denyUtilityLoss U W₀ C) :=
-    priorNullBound_mono hβ₀_nn hβ₀_le_τ hκ hΔ₀_nn le_rfl (le_of_lt hΔ₁_pos) le_rfl hsub_pos
-      (sub_pos.mpr hτ_lt_κ) hideal hnondeg
-  exact le_trans h1 h2
+  refine ⟨h1, ?_⟩
+  by_cases hτ_nondeg : τ * compositeUtilityGain P Q₀ U W₀ C R ≤ denyUtilityLoss U W₀ C
+  · exact priorNullBound_mono hβ₀_nn hβ₀_le_τ hκ hΔ₀_nn le_rfl (le_of_lt hΔ₁_pos) le_rfl hsub_pos
+      (sub_pos.mpr hτ_lt_κ) hideal hτ_nondeg
+  · have hI_le_one :
+        priorNullBound (compositeApprovalProb P Q₀ X τ) (compositeApprovalProb P Q₁ X τ)
+          (compositeUtilityGain P Q₀ U W₀ C R) (compositeUtilityGain P Q₁ U W₀ C R)
+          (denyUtilityLoss U W₀ C) ≤ 1 :=
+      (priorNullBound_mem_Icc hsub_pos hideal hnondeg).2
+    have hII_ge_one :
+        (1 : ℝ) ≤ priorNullBound τ κ (compositeUtilityGain P Q₀ U W₀ C R)
+          (compositeUtilityGain P Q₁ U W₀ C R) (denyUtilityLoss U W₀ C) := by
+      rw [priorNullBound_def, one_le_div (sub_pos.mpr hτ_lt_κ)]
+      linarith [not_le.mp hτ_nondeg]
+    exact le_trans hI_le_one hII_ge_one
 
 /-! ### Theorem 1: Sharp Control on Posterior Null -/
 

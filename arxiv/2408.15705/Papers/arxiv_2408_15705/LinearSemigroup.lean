@@ -43,7 +43,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 This module establishes the exact Hilbert-space adjoint, $C_0$-contraction semigroup generation,
 energy dissipation law, and continuous linear boundary trace operators for the linearized delayed
-Hirota–Satsuma system (`arXiv:2408.15705v1`, Section 2.1, Propositions 2.1, `pr:Diss`, `pr:Kato`,
+Hirota–Satsuma system (`arXiv:2408.15705v2`, Section 2.1, Propositions 2.1, `pr:Diss`, `pr:Kato`,
 and `\eqref{eq:trace1}`):
 
 1. **Exact Hilbert-space adjoint (`adjoint_hsGenerator_eq_hsAdjointGenerator`)**: proves
@@ -82,7 +82,7 @@ and `\eqref{eq:trace1}`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.15705v1`):
+* `main.tex` (`arXiv:2408.15705v2`):
   * Section 2.1 (`\label{eq:Aadj}`, Proposition 2.1):
     `adjoint_hsGenerator_eq_hsAdjointGenerator`, `hsSemigroup`, `hsSemigroup_generator`,
     `hsSemigroup_realOperator_mem_domain`.

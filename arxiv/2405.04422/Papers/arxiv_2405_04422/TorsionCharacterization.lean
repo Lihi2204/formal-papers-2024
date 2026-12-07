@@ -19,7 +19,7 @@ import Mathlib.GroupTheory.Perm.Fin
 
 This module formalizes Section 2.1 ("A characterization of torsion") of Graff's paper on torsion
 in homotopy braid groups (`Homotopybraidtorsion.tex`) in Lean with
-standard axioms:
+standard Lean axioms:
 
 1. **Cyclic conjugation of $w$-tree products (`lambda_conj_wTreeProd`)**: conjugating a product of
    $w$-trees all having head `k` by `lambda n` produces a product of $w$-trees all having head
@@ -70,17 +70,17 @@ Graff's $\tau_n^{-1}$.
 ## Source correspondence
 
 - `Homotopybraidtorsion.tex`:
-  - Lemma 2.1 (`\label{lemweldedtreeconj}`):
+  - Lemma 2.1:
     `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.lambda_conj_wTreeProd`.
-  - Claim 2.3 (`\label{claimarrowdecompo}`):
+  - Claim 2.3:
     `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTreeProd_head_decomp`.
-  - Lemma 2.2 (`\label{lemtorsionweldedniceform}`):
+  - Lemma 2.2:
     `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.isConj_wTreeProd_mul_lambda_of_isNCycle`.
-  - Proposition 2.4 (`\label{prophPntorsionfree}`):
+  - Proposition 2.4:
     `Papers.arxiv_2405_04422.HomotopyBraidGroup.pureHomotopyBraid_isMulTorsionFree`.
-  - Lemma 2.5 (`\label{lemtorsionorder}`):
+  - Lemma 2.5:
     `Papers.arxiv_2405_04422.HomotopyBraidGroup.exists_prime_orderOf_eq_of_not_isMulTorsionFree`.
-  - Lemma 2.6 (`\label{lemtorsionweldedconj}`):
+  - Lemma 2.6:
     `HomotopyBraidGroup.not_isMulTorsionFree_iff_exists_prime_isConj_lambda`.
 -/
 
@@ -124,8 +124,7 @@ theorem lambda_conj_wTreeProd {n : ℕ} {k : Fin n} (F : List (WTree n))
     ∃ F' : List (WTree n),
       (∀ T ∈ F', T.head = TauCeti.BraidGroup.cyclicShiftPerm n k) ∧
         lambda n * WTree.surgeryProd F * (lambda n)⁻¹ = WTree.surgeryProd F' :=
-  ⟨F.map (WTree.mapPerm (TauCeti.BraidGroup.cyclicShiftPerm n)),
-    WTree.forall_head_map_cyclicShift hF, WTree.lambda_conj_surgeryProd F⟩
+  ⟨F.map (WTree.mapPerm _), WTree.forall_head_map_cyclicShift hF, WTree.lambda_conj_surgeryProd F⟩
 
 /-- Head-splitting decomposition: any surgery product of $w$-trees with heads `≥ k` factors as
 `WTree.surgeryProd F' * WTree.surgeryProd F''`, where every tree in `F'` has head `k` and every

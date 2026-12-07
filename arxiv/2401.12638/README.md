@@ -1,5 +1,7 @@
 # On The Axioms Of $\mathcal{M},\mathcal{N}$-Adhesive Categories (`arXiv:2401.12638`)
 
+> This formalization is of v7 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Below are detailed mathematical descriptions, counterexamples (all proved under standard Lean
@@ -168,7 +170,7 @@ These do not affect the validity of the statements in `main.tex` and are documen
 - **Title**: *On The Axioms Of $\mathcal{M},\mathcal{N}$-Adhesive Categories*
 - **Author(s)**: Davide Castelnovo, Marino Miculan
 - **Copyright**: Copyright © 2025 Davide Castelnovo, Marino Miculan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.12638 (`arXiv:2401.12638`); DOI: https://doi.org/10.46298/lmcs-21(1:22)2025; Logical Methods in Computer Science, Volume 21, Issue 1 (March 6, 2025) lmcs:12930
+- **Source**: https://arxiv.org/abs/2401.12638 (`arXiv:2401.12638v7`); DOI: https://doi.org/10.46298/lmcs-21(1:22)2025; Logical Methods in Computer Science, Volume 21, Issue 1 (March 6, 2025) lmcs:12930
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

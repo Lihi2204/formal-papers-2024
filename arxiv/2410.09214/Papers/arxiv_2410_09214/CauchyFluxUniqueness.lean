@@ -20,7 +20,7 @@ import TauCeti.MeasureTheory.VectorMeasure.WithDensity
 /-!
 # Hyperplane Disintegration and Uniqueness of the Representing Divergence-Measure Field
 
-This module formalizes Section 8.2 (`\label{sec:flux_field_unique}`, Lemma 8.3 and Theorem 8.4,
+This module formalizes Section 8.2 (Lemma 8.3 and Theorem 8.4,
 lines 3652–3797) of Gui-Qiang G. Chen, Christopher Irving, and Monica Torres, *Extended
 Divergence-Measure Fields, the Gauss-Green Formula and Cauchy Fluxes* (`arXiv:2410.09214v1`),
 under standard Lean axioms, together with the two-dimensional endpoint-jump counterexample to the
@@ -28,13 +28,12 @@ literal continuity domain in Lemma 7.13.
 
 ## Main declarations & source correspondence
 
-- **Lemma 8.3 (`\label{lem:hyperplane_reconstruct}`, `\label{eq:hyperplane_trace_equality}`,
-  lines 3666–3756)**:
+- **Lemma 8.3 (lines 3666–3756)**:
   `coordSignedMeasure_eq_constructedFluxCoordMeasure`,
   `coordSignedMeasure_eq_integral_normalTrace_hyperplane`,
   `IsCoordHyperplaneDisintegration`, `exists_isCoordHyperplaneDisintegration`,
   `hyperplane_disintegration_of_isExtendedDivMeasure`.
-- **Theorem 8.4 (`\label{thm:flux_unique}`, `\label{eq:normaltrace_unique}`, lines 3758–3796)**:
+- **Theorem 8.4 (lines 3758–3796)**:
   `eq_constructedFluxField_of_forall_hasNormalTraceMeasure`,
   `eq_constructedFluxField_of_forall_adaptedOpenClass`.
 - **Two-dimensional endpoint-jump counterexample for Lemma 7.13**:
@@ -78,7 +77,7 @@ theorem exists_mem_Ioo_of_ae_Ioi {P : ℝ → Prop}
     (measure_mono_null ?_ (ae_iff.mp ((ae_restrict_iff' measurableSet_Ioi).mp hae)))
   exact fun δ hδ himp ↦ hnone δ hδ (himp (ha.trans_lt hδ.1))
 
-/-- **Lemma 8.3 (constructed-measure form, `\label{lem:hyperplane_reconstruct}`)**: for every
+/-- **Lemma 8.3 (constructed-measure form)**: for every
 $\mathbf{F} \in \mathcal{DM}^{\mathrm{ext}}(\Omega)$ and coordinate $j$,
 $F_j = \mathrm{constructedFluxCoordMeasure}\,\Omega\,(-\mathrm{div}\,\mathbf{F})\,|\mathbf{F}|\,
 (\mathrm{normalTraceCauchyFlux}\,\Omega\,\mathbf{F})\,j$. -/
@@ -376,7 +375,7 @@ theorem coordSignedMeasure_eq_constructedFluxCoordMeasure (Ω : Opens (Euc (Fin 
   dsimp [φ] at hdiv_φ
   linarith
 
-/-- **Set-level Lemma 8.3 (`\label{lem:hyperplane_reconstruct}`)**: for every
+/-- **Set-level Lemma 8.3 **: for every
 $\mathbf{F} \in \mathcal{DM}^{\mathrm{ext}}(\Omega)$, coordinate $j$, and Borel set $S$,
 $F_j(S) = \int_{\mathbb{R}} \widetilde{\mathcal{F}}_{H_{j,+}^t}(S \cap \partial H_{j,+}^t)\,
 \mathrm{d}t$. -/
@@ -567,11 +566,11 @@ private lemma ae_eq_zero_of_forall_setIntegral_Ioo_rat_eq_zero {h : ℝ → ℝ}
       ENNReal.toReal_ofReal (le_max_right _ _)] at this
   linarith [max_zero_sub_max_neg_zero_eq_self (h' t), htr]
 
-/-- **Full Lemma 8.3 (`\label{lem:hyperplane_reconstruct}`)**: for any disintegration
+/-- **Full Lemma 8.3 **: for any disintegration
 $F_j = \tau \otimes_{\partial H_{j,+}^t} \tilde{F}_{j,t}$ of $F_j$ with $\mathbf{F} \in
 \mathcal{DM}^{\mathrm{ext}}(\Omega)$, one has $\tau \ll \mathcal{L}^1$, and for
 $\mathcal{L}^1$-a.e. $t \in \mathbb{R}$,
-$F_{j,t} := (D_{\mathcal{L}^1}\tau(t)).\mathrm{toReal} \cdot \tilde{F}_{j,t}$ equals
+$F_{j,t}:= (D_{\mathcal{L}^1}\tau(t)).\mathrm{toReal} \cdot \tilde{F}_{j,t}$ equals
 $\widetilde{\mathcal{F}}_{H_{j,+}^t}$, restricts on $\widetilde{\Omega}^\delta$ to
 $(\mathbf{F} \cdot \nu)_{\partial(\widetilde{\Omega}^\delta \cap H_{j,+}^t)} \mathbin{\llcorner}
 \widetilde{\Omega}^\delta$ for $\mathcal{L}^1$-a.e. $\delta > 0$, and reconstructs
@@ -807,8 +806,8 @@ section Uniqueness
 
 variable {n : ℕ}
 
-/-- **Theorem 8.4 (uniqueness under normal-trace agreement on $\mathcal{O}_\mu$,
-`\label{thm:flux_unique}`, `\label{eq:normaltrace_unique}`)**: if $\mathbf{G} \in
+/-- **Theorem 8.4 (uniqueness under normal-trace agreement on $\mathcal{O}_\mu$
+)**: if $\mathbf{G} \in
 \mathcal{DM}^{\mathrm{ext}}(\Omega)$ agrees via its normal trace with $\mathcal{F}_U$ on every
 $U \in \mathcal{O}_\mu$ admitting a normal trace measure of $\mathbf{G}$, then
 $\mathbf{G} = \mathrm{constructedFluxField}\,\Omega\,\sigma\,\mu\,\mathcal{F}$. -/
@@ -942,7 +941,7 @@ theorem eq_constructedFluxField_of_forall_hasNormalTraceMeasure {Ω : Set (Euc (
         A hsub_compl hAm
     rw [h1, h2]
 
-/-- **Theorem 8.4 (`\label{thm:flux_unique}`, `normalTraceCauchyFlux` form)**: if $\mathbf{G} \in
+/-- **Theorem 8.4 (`normalTraceCauchyFlux` form)**: if $\mathbf{G} \in
 \mathcal{DM}^{\mathrm{ext}}(\Omega)$ satisfies $\mathcal{F}_U(S) =
 \mathrm{normalTraceCauchyFlux}\,\Omega\,\mathbf{G}\,U\,S$ for every $U \in \mathcal{O}_\mu$ and
 Borel $S \subseteq \partial U$, then $\mathbf{G} =

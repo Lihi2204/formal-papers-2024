@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Feijie Wu, Xingchen Wang, Yaqing Wang,
    Tianci Liu, Lu Su, Jing Gao, "FIARSE: Model-Heterogeneous Federated Learning via
-   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v1),
+   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v3),
    https://arxiv.org/abs/2407.19389. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ Eqs. (64)–(92)).
 Formalizes `appendix/proof.tex` Appendix C.2, Lemma C.5 (`\label{lemma:4}`, Eqs. (64)–(92),
 including Eq. (64), `\label{eq2:69}`–`\label{eq2:70}` Eqs. (69)–(70), and
 `\label{eq2:77}`–`\label{eq2:80}` Eqs. (77)–(80)) of `arXiv:2407.19389`
-(`arXiv:2407.19389v1`). Lemma C.5's proof in `appendix/proof.tex:220-319` substitutes Lemma C.3's
+(`arXiv:2407.19389v3`). Lemma C.5's proof in `appendix/proof.tex:220-319` substitutes Lemma C.3's
 drift bound (`appendix/proof.tex:315`, Eq. (92), writing `L` instead of `L^2` and omitting the
 factor of `K` from Lemma C.3), so the un-repaired bound under `η_l ≤ 1 / (6 L √((K+1)A))` is
 false (disproved in `Papers/arxiv-2407.19389/UpdateSecondMomentCounterexample.lean`). Using the

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinran Liu, Rocío Díaz Martín, Yikun Bai,
    Ashkan Shahbazi, Matthew Thorpe, Akram Aldroubi, Soheil Kolouri, "Expected Sliced Transport
-   Plans", arXiv:2410.12176 (v1), https://arxiv.org/abs/2410.12176. Original paper copyright (c)
+   Plans", arXiv:2410.12176 (v2), https://arxiv.org/abs/2410.12176. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.WeakConvergence
 
 Formalizes weak* continuity and metrization of weak* convergence by the Expected Sliced Transport
 (EST) discrepancy on compactly supported countably discrete probability measures from Liu et al.,
-*Expected Sliced Transport Plans* (`arXiv:2410.12176v1`):
+*Expected Sliced Transport Plans* (`arXiv:2410.12176v2`):
 
 1. **Weak\* continuity of 1D projections and 1D optimal plans**:
    `thetaSliceProb`, `thetaSliceProb_compl_image_eq_zero`, `tendsto_thetaSliceProb_of_tendsto`,
@@ -57,7 +57,7 @@ Formalizes weak* continuity and metrization of weak* convergence by the Expected
 
 ## Source correspondence
 
-- `ExpST.tex` (`arXiv:2410.12176v1`):
+- `ExpST.tex` (`arXiv:2410.12176v2`):
   - Appendix B Lemma B.1 (`\label{lem: weak con for projection}`, `lines 1091–1101`) & Lemma B.2
     (`\label{lem: lambda theta weak conv}`, `lines 1103–1121`, Eq. (26) `\label{eq: not conv2}`,
     with the ambient domain written as $\Omega \subset \mathbb{R}^d$ matching the proof integral on

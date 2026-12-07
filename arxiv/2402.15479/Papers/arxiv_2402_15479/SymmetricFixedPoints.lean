@@ -10,17 +10,16 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Papers.arxiv_2402_15479.Regions
 
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # Cardano Closed Forms for Symmetric Fixed Points
 
 Formalization of the Cardano cubic formulas $N, u_1, u_2, u_3$ and $x_i = u_i^2$
-(`\eqref{umr}`, `arXiv:2402.15479v1`, lines 295–301) for the symmetric fixed points
+(Eq. (3.1), `arXiv:2402.15479v1`, lines 295–301) for the symmetric fixed points
 $p^*_i = (x_i, x_i)$ of $W$.
 -/
 
@@ -30,7 +29,7 @@ namespace Papers.arxiv_2402_15479
 
 open Filter Topology Set Function Complex
 
-/-! ### Cardano Closed Forms for Symmetric Fixed Points (`\eqref{umr}`) -/
+/-! ### Cardano Closed Forms for Symmetric Fixed Points (Eq. (3.1)) -/
 section SymmetricFixedPoints
 /-- Cubic discriminant polynomial under the inner radical in `N` (line 296). -/
 def cardanoDisc (θ L : ℝ) : ℝ :=
@@ -60,11 +59,11 @@ noncomputable def cardanoU3 (θ L : ℝ) : ℂ :=
   ((Real.sqrt L / 6 : ℝ) : ℂ) +
     ((1 - (Real.sqrt 3 : ℂ) * I) * ((6 + 6 * θ - L : ℝ) : ℂ)) / (12 * cardanoN θ L) -
     (1 / 12 : ℂ) * (1 + (Real.sqrt 3 : ℂ) * I) * cardanoN θ L
-/-- Symmetric fixed-point coordinate `x₁ = Re(u₁²)` (`\eqref{umr}`, line 301). -/
+/-- Symmetric fixed-point coordinate `x₁ = Re(u₁²)` (Eq. (3.1), line 301). -/
 @[expose] noncomputable def fixedPtX1 (θ L : ℝ) : ℝ := (cardanoU1 θ L ^ 2).re
-/-- Symmetric fixed-point coordinate `x₂ = Re(u₂²)` (`\eqref{umr}`, line 301). -/
+/-- Symmetric fixed-point coordinate `x₂ = Re(u₂²)` (Eq. (3.1), line 301). -/
 @[expose] noncomputable def fixedPtX2 (θ L : ℝ) : ℝ := (cardanoU2 θ L ^ 2).re
-/-- Symmetric fixed-point coordinate `x₃ = Re(u₃²)` (`\eqref{umr}`, line 301). -/
+/-- Symmetric fixed-point coordinate `x₃ = Re(u₃²)` (Eq. (3.1), line 301). -/
 @[expose] noncomputable def fixedPtX3 (θ L : ℝ) : ℝ := (cardanoU3 θ L ^ 2).re
 /-- First symmetric fixed point `p*₁ = (x₁, x₁)` (line 329). -/
 @[expose] noncomputable def symFixedPt1 (θ L : ℝ) : ℝ × ℝ := (fixedPtX1 θ L, fixedPtX1 θ L)

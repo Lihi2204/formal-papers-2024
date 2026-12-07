@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 This internal helper module provides the Fresnel tail bounds, phase-profile change-of-variables
 functions, and monotone-amplitude van der Corput bounds used in `StationaryPhaseIntegral` to
-prove Gonek's stationary-phase estimate (`\label{lem:gonekLem8}` of `arXiv:2405.11084v2`).
+prove Gonek's stationary-phase estimate (Lemma 2.8 of `arXiv:2405.11084v2`).
 
 ## Main declarations
 
@@ -43,14 +43,14 @@ prove Gonek's stationary-phase estimate (`\label{lem:gonekLem8}` of `arXiv:2405.
 
 All references are to `arXiv:2405.11084v2`:
 
-- `\label{lem:gonekLem8}`: supporting lemmas for `gonek_stationary_phase_integral`.
+- Lemma 2.8: supporting lemmas for `gonek_stationary_phase_integral`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Topology MeasureTheory intervalIntegral
 open scoped Real
@@ -58,7 +58,7 @@ open scoped Real
 namespace Papers.arxiv_2405_11084
 
 /-- Limiting value `∫_0^∞ exp(-i η^2) dη = (√π / 2) exp(-iπ / 4)`. -/
-noncomputable def fresnelNegLimit : ℂ :=
+@[expose] noncomputable def fresnelNegLimit : ℂ :=
   ((Real.sqrt (Real.pi / 2) / 2 : ℝ) : ℂ) - I * ((Real.sqrt (Real.pi / 2) / 2 : ℝ) : ℂ)
 
 lemma fresnelNegLimit_eq :
@@ -194,7 +194,7 @@ private lemma abs_sub_one_le_pow_of_deriv_le {f f' : ℝ → ℝ} {C : ℝ} {d :
     _ = C * |r - 1| ^ (d + 1) := by rw [pow_succ]; ring
 
 /-- Normalized phase profile `r log r - r + 1`. -/
-noncomputable def phaseProfile (r : ℝ) : ℝ :=
+@[expose] noncomputable def phaseProfile (r : ℝ) : ℝ :=
   r * Real.log r - r + 1
 
 lemma phaseProfile_def (r : ℝ) : phaseProfile r = r * Real.log r - r + 1 := rfl
@@ -295,7 +295,7 @@ lemma phaseProfile_bounds {r : ℝ} (hr1 : 1 / 20 ≤ r) (hr2 : r ≤ 2) :
     dsimp [g] at this; linarith
 
 /-- Signed square root of `phaseProfile r` for the stationary-phase substitution. -/
-noncomputable def signedSqrtProfile (r : ℝ) : ℝ :=
+@[expose] noncomputable def signedSqrtProfile (r : ℝ) : ℝ :=
   if 1 ≤ r then Real.sqrt (phaseProfile r) else -Real.sqrt (phaseProfile r)
 
 lemma signedSqrtProfile_def (r : ℝ) :
@@ -365,7 +365,7 @@ lemma hasDerivAt_signedSqrtProfile {r : ℝ} (hr1 : 1 / 20 ≤ r) (hr2 : r ≤ 2
       simp [signedSqrtProfile, hgt.le]]
 
 /-- Jacobian weight `2 * signedSqrtProfile r / log r` (continuously extended to `√2` at `r = 1`). -/
-noncomputable def profileWeight (r : ℝ) : ℝ :=
+@[expose] noncomputable def profileWeight (r : ℝ) : ℝ :=
   if r = 1 then Real.sqrt 2 else 2 * signedSqrtProfile r / Real.log r
 
 lemma profileWeight_def (r : ℝ) :
@@ -405,7 +405,7 @@ lemma profileWeight_bounds {r : ℝ} (hr1 : 1 / 20 ≤ r) (hr2 : r ≤ 2) :
         (div_le_iff₀ hlog_pos).mpr (by nlinarith [hs.2, (hlog.1 hgt.le).1])⟩
 
 /-- Remainder quotient `(profileWeight r - √2) / signedSqrtProfile r`. -/
-noncomputable def profileQuotient (r : ℝ) : ℝ :=
+@[expose] noncomputable def profileQuotient (r : ℝ) : ℝ :=
   if r = 1 then 2 / 3 else (profileWeight r - Real.sqrt 2) / signedSqrtProfile r
 
 lemma profileQuotient_def (r : ℝ) :
@@ -515,7 +515,7 @@ lemma continuousOn_profileQuotient_off_one :
     field_simp [hs_ne])
 
 /-- Phase `-t (log(t / u) - 1)` in Gonek's oscillatory integral. -/
-noncomputable def gonekPhase (u t : ℝ) : ℝ :=
+@[expose] noncomputable def gonekPhase (u t : ℝ) : ℝ :=
   -t * (Real.log (t / u) - 1)
 
 lemma hasDerivAt_gonekPhase {u t : ℝ} (hu : 0 < u) (ht : 0 < t) :
@@ -530,14 +530,14 @@ lemma hasDerivAt_gonekPhase {u t : ℝ} (hu : 0 < u) (ht : 0 < t) :
   simp only [Pi.neg_apply, id_eq]; field_simp [ht.ne']; ring
 
 /-- Amplitude `(t / (2π))^{σ - 1/2} (log(t / (2π)))^m` in Gonek's oscillatory integral. -/
-noncomputable def gonekAmp (σ : ℝ) (m : ℕ) (t : ℝ) : ℝ :=
+@[expose] noncomputable def gonekAmp (σ : ℝ) (m : ℕ) (t : ℝ) : ℝ :=
   (t / (2 * Real.pi)) ^ (σ - 1 / 2) * (Real.log (t / (2 * Real.pi))) ^ m
 
 lemma gonekAmp_def (σ : ℝ) (m : ℕ) (t : ℝ) :
     gonekAmp σ m t = (t / (2 * Real.pi)) ^ (σ - 1 / 2) * (Real.log (t / (2 * Real.pi))) ^ m := rfl
 
 /-- First derivative of `gonekAmp σ m`. -/
-noncomputable def gonekAmpDeriv (σ : ℝ) (m : ℕ) (t : ℝ) : ℝ :=
+@[expose] noncomputable def gonekAmpDeriv (σ : ℝ) (m : ℕ) (t : ℝ) : ℝ :=
   t⁻¹ * (t / (2 * Real.pi)) ^ (σ - 1 / 2) *
     ((σ - 1 / 2) * (Real.log (t / (2 * Real.pi))) ^ m +
       (m : ℝ) * (Real.log (t / (2 * Real.pi))) ^ (m - 1))

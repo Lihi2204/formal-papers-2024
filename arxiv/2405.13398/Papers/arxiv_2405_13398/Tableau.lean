@@ -485,8 +485,8 @@ def Satisfies (M : AKModel.{u, v, uA, uK, wA, wK} PropA PropK NomA NomK)
 
 @[simp] theorem satisfies_iff (M : AKModel.{u, v, uA, uK, wA, wK} PropA PropK NomA NomK)
     (pf : PrefixedFormula PropA PropK NomA NomK) :
-    pf.Satisfies M ↔ AKTabFormula.Satisfies M (M.nomValA pf.nomA, M.nomValK pf.nomK) pf.body := by
-  rfl
+    pf.Satisfies M ↔
+      AKTabFormula.Satisfies M (M.nomValA pf.nomA, M.nomValK pf.nomK) pf.body := by rfl
 
 /-- Expanded subformula relation (`main.tex:676`): $@_a @_k \varphi$ is a subformula of
 $@_b @_l \psi$ iff $\varphi$ is a subformula of $\psi$. -/
@@ -817,16 +817,16 @@ rule `r` given branch entry history `hist` and prior rule applications `past`. -
       ⟨⟨a, k, φ⟩, false⟩ ∈ hist ∧
       ⟨⟨a, k, .nomK l⟩, false⟩ ∈ hist := by rfl
 
-/-- Non-redundancy condition (Definition 5.1(i), `main.tex:526`): applying `r` produces at least
-one formula not already present in `hist`. -/
+/-- Non-redundancy condition (Definition 5.1(i), `main.tex:526`): every branch produced by
+applying `r` introduces at least one formula not already present in `hist`. -/
 def AddsNew (hist : List (TableauEntry PropA PropK NomA NomK))
     (r : RuleKind PropA PropK NomA NomK) : Prop :=
-  ∃ b : Bool, ∃ c, r.childEntries b = some c ∧ ∃ e ∈ c, e.formula ∉ entriesFormulaSet hist
+  ∀ b : Bool, ∀ c, r.childEntries b = some c → ∃ e ∈ c, e.formula ∉ entriesFormulaSet hist
 
 @[simp] theorem addsNew_iff (hist : List (TableauEntry PropA PropK NomA NomK))
     (r : RuleKind PropA PropK NomA NomK) :
     r.AddsNew hist ↔
-      ∃ b : Bool, ∃ c, r.childEntries b = some c ∧ ∃ e ∈ c, e.formula ∉ entriesFormulaSet hist := by
+      ∀ b : Bool, ∀ c, r.childEntries b = some c → ∃ e ∈ c, e.formula ∉ entriesFormulaSet hist := by
   rfl
 
 /-- Full applicability of rule `r` at an open branch state `(hist, past)` (Definition 5.1). -/
@@ -975,8 +975,8 @@ def Branch.entries {T : Tableau root} : Branch T → Set (TableauEntry PropA Pro
     (hInf : ∀ n, (pathState root T.ruleAt (revPrefix β n)).isSome)
     (e : TableauEntry PropA PropK NomA NomK) :
     e ∈ (Branch.infinite β hInf).entries ↔
-      ∃ n hist past, pathState root T.ruleAt (revPrefix β n) = some (hist, past) ∧ e ∈ hist := by
-  rfl
+      ∃ n hist past,
+        pathState root T.ruleAt (revPrefix β n) = some (hist, past) ∧ e ∈ hist := by rfl
 
 /-- The set of all prefixed formulas occurring on a branch `Θ` ($\varphi \in \Theta$). -/
 def Branch.formulas {T : Tableau root} (Θ : Branch T) :
@@ -1030,8 +1030,18 @@ def Branch.IsSaturated {T : Tableau root} : Branch T → Prop
   | .infinite β hInf =>
       ∀ n hist past, pathState root T.ruleAt (revPrefix β n) = some (hist, past) →
         ∀ r : RuleKind PropA PropK NomA NomK, r.PremisesValid hist past →
-          ∃ b c, r.childEntries b = some c ∧
-            ∀ e ∈ c, e.formula ∈ (Branch.infinite β hInf).formulas
+          match r with
+          | .diaA a k φ _ =>
+              ∃ b' c, RuleKind.diaA a k φ b' ∈ (Branch.infinite β hInf).steps ∧
+                (RuleKind.diaA a k φ b').childEntries false = some c ∧
+                ∀ e ∈ c, e.formula ∈ (Branch.infinite β hInf).formulas
+          | .diaK a k φ _ =>
+              ∃ l' c, RuleKind.diaK a k φ l' ∈ (Branch.infinite β hInf).steps ∧
+                (RuleKind.diaK a k φ l').childEntries false = some c ∧
+                ∀ e ∈ c, e.formula ∈ (Branch.infinite β hInf).formulas
+          | _ =>
+              ∃ b c, r.childEntries b = some c ∧
+                ∀ e ∈ c, e.formula ∈ (Branch.infinite β hInf).formulas
 
 /-- Every finite open branch of a valid tableau is saturated (by `leaf_stopped`). -/
 theorem Branch.isSaturated_of_finite_open {T : Tableau root} (p : List Bool) (hLeaf : T.IsLeaf p)
@@ -1184,27 +1194,192 @@ def NomKOccursOn {PropA : Type u} {PropK : Type v} {NomA : Type uA} {NomK : Type
     (Θ : T.Branch) (k : NomK) :
     NomKOccursOn Θ k ↔ ∃ pf ∈ Θ.formulas, pf.nomKOccurs k := by rfl
 
-/-- **Definition 5.11** (`main.tex:688-690`): urfather $u_\Theta(a)$ on $\mathbb{N}$-indexed
-nominals, selecting the least nominal $b$ with $a \sim^A_\Theta b$. -/
-noncomputable def urfatherA {PropA : Type u} {PropK : Type v}
-    {root : PrefixedFormula PropA PropK ℕ ℕ} {T : Tableau root} (Θ : T.Branch) (a : ℕ) : ℕ :=
-  sInf {b : ℕ | NomAEquiv Θ a b}
+/-- Entries present along branch `Θ` at stage `n` of its construction. -/
+def Tableau.Branch.stageEntries {PropA : Type u} {PropK : Type v}
+    {NomA : Type uA} {NomK : Type uK}
+    {root : PrefixedFormula PropA PropK NomA NomK} {T : Tableau root} :
+    T.Branch → ℕ → List (TableauEntry PropA PropK NomA NomK)
+  | .finite p _, n =>
+      match pathState root T.ruleAt (p.drop (p.length - n)) with
+      | some (hist, _) => hist
+      | none => []
+  | .infinite β _, n =>
+      match pathState root T.ruleAt (Tableau.revPrefix β n) with
+      | some (hist, _) => hist
+      | none => []
 
-/-- Unfolding lemma for `urfatherA`. -/
-lemma urfatherA_def {PropA : Type u} {PropK : Type v}
-    {root : PrefixedFormula PropA PropK ℕ ℕ} {T : Tableau root} (Θ : T.Branch) (a : ℕ) :
-    urfatherA Θ a = sInf {b : ℕ | NomAEquiv Θ a b} := by rfl
+/-- Every entry on branch `Θ` appears at some finite construction stage. -/
+theorem Tableau.Branch.exists_stageEntries_of_mem_entries {PropA : Type u} {PropK : Type v}
+    {NomA : Type uA} {NomK : Type uK} {root : PrefixedFormula PropA PropK NomA NomK}
+    {T : Tableau root} (Θ : T.Branch) {e : TableauEntry PropA PropK NomA NomK}
+    (he : e ∈ Θ.entries) : ∃ n : ℕ, e ∈ Θ.stageEntries n := by
+  cases Θ with
+  | finite p _ =>
+    rcases he with ⟨hist, past, hst, hin⟩
+    refine ⟨p.length, ?_⟩
+    simp [Tableau.Branch.stageEntries, hst, hin]
+  | infinite β _ =>
+    rcases he with ⟨n, hist, past, hst, hin⟩
+    refine ⟨n, ?_⟩
+    simp [Tableau.Branch.stageEntries, hst, hin]
 
-/-- **Definition 5.11** (`main.tex:688-690`): urfather $u_\Theta(k)$ on $\mathbb{N}$-indexed
-epistemic nominals. -/
-noncomputable def urfatherK {PropA : Type u} {PropK : Type v}
-    {root : PrefixedFormula PropA PropK ℕ ℕ} {T : Tableau root} (Θ : T.Branch) (k : ℕ) : ℕ :=
-  sInf {l : ℕ | NomKEquiv Θ k l}
+/-- Earliest stage along branch `Θ` at which agent nominal `b` occurs. -/
+noncomputable def Tableau.Branch.introStageA {PropA : Type u} {PropK : Type v}
+    {NomA : Type uA} {NomK : Type uK} {root : PrefixedFormula PropA PropK NomA NomK}
+    {T : Tableau root} (Θ : T.Branch) (b : NomA) : ℕ :=
+  sInf {n : ℕ | nomAOccursInEntries b (Θ.stageEntries n)}
 
-/-- Unfolding lemma for `urfatherK`. -/
-lemma urfatherK_def {PropA : Type u} {PropK : Type v}
-    {root : PrefixedFormula PropA PropK ℕ ℕ} {T : Tableau root} (Θ : T.Branch) (k : ℕ) :
-    urfatherK Θ k = sInf {l : ℕ | NomKEquiv Θ k l} := by rfl
+/-- Earliest stage along branch `Θ` at which epistemic nominal `l` occurs. -/
+noncomputable def Tableau.Branch.introStageK {PropA : Type u} {PropK : Type v}
+    {NomA : Type uA} {NomK : Type uK} {root : PrefixedFormula PropA PropK NomA NomK}
+    {T : Tableau root} (Θ : T.Branch) (l : NomK) : ℕ :=
+  sInf {n : ℕ | nomKOccursInEntries l (Θ.stageEntries n)}
+
+/-- When `b` occurs on `Θ`, `Θ.introStageA b` is the minimum stage at which `b` occurs. -/
+theorem Tableau.Branch.introStageA_spec {PropA : Type u} {PropK : Type v}
+    {NomA : Type uA} {NomK : Type uK} {root : PrefixedFormula PropA PropK NomA NomK}
+    {T : Tableau root} (Θ : T.Branch) {b : NomA} (hb : NomAOccursOn Θ b) :
+    nomAOccursInEntries b (Θ.stageEntries (Θ.introStageA b)) ∧
+      ∀ m < Θ.introStageA b, ¬ nomAOccursInEntries b (Θ.stageEntries m) := by
+  rcases hb with ⟨pf, ⟨e, he, rfl⟩, hOcc⟩
+  rcases Θ.exists_stageEntries_of_mem_entries he with ⟨n₀, hn₀⟩
+  have hne : {n : ℕ | nomAOccursInEntries b (Θ.stageEntries n)}.Nonempty :=
+    ⟨n₀, e, hn₀, hOcc⟩
+  refine ⟨Nat.sInf_mem hne, fun m hm => ?_⟩
+  exact Nat.notMem_of_lt_sInf hm
+
+/-- When `l` occurs on `Θ`, `Θ.introStageK l` is the minimum stage at which `l` occurs. -/
+theorem Tableau.Branch.introStageK_spec {PropA : Type u} {PropK : Type v}
+    {NomA : Type uA} {NomK : Type uK} {root : PrefixedFormula PropA PropK NomA NomK}
+    {T : Tableau root} (Θ : T.Branch) {l : NomK} (hl : NomKOccursOn Θ l) :
+    nomKOccursInEntries l (Θ.stageEntries (Θ.introStageK l)) ∧
+      ∀ m < Θ.introStageK l, ¬ nomKOccursInEntries l (Θ.stageEntries m) := by
+  rcases hl with ⟨pf, ⟨e, he, rfl⟩, hOcc⟩
+  rcases Θ.exists_stageEntries_of_mem_entries he with ⟨n₀, hn₀⟩
+  have hne : {n : ℕ | nomKOccursInEntries l (Θ.stageEntries n)}.Nonempty :=
+    ⟨n₀, e, hn₀, hOcc⟩
+  refine ⟨Nat.sInf_mem hne, fun m hm => ?_⟩
+  exact Nat.notMem_of_lt_sInf hm
+
+private noncomputable def chooseEarliestNomA {PropA : Type u} {PropK : Type v}
+    {NomA : Type uA} {NomK : Type uK} {root : PrefixedFormula PropA PropK NomA NomK}
+    {T : Tableau root} (Θ : T.Branch) (S : NomA → Prop) (h : ∃ b : NomA, S b) : NomA :=
+  let stages : Set ℕ := {n : ℕ | ∃ b : NomA, S b ∧ Θ.introStageA b = n}
+  have hne : stages.Nonempty := let ⟨b, hb⟩ := h; ⟨Θ.introStageA b, b, hb, rfl⟩
+  have hmin : ∃ b : NomA, S b ∧ Θ.introStageA b = sInf stages := Nat.sInf_mem hne
+  Classical.choose hmin
+
+private lemma chooseEarliestNomA_spec {PropA : Type u} {PropK : Type v}
+    {NomA : Type uA} {NomK : Type uK} {root : PrefixedFormula PropA PropK NomA NomK}
+    {T : Tableau root} (Θ : T.Branch) (S : NomA → Prop) (h : ∃ b : NomA, S b) :
+    S (chooseEarliestNomA Θ S h) ∧
+      Θ.introStageA (chooseEarliestNomA Θ S h) =
+        sInf ({n : ℕ | ∃ b : NomA, S b ∧ Θ.introStageA b = n} : Set ℕ) := by
+  let stages : Set ℕ := {n : ℕ | ∃ b : NomA, S b ∧ Θ.introStageA b = n}
+  have hne : stages.Nonempty := let ⟨b, hb⟩ := h; ⟨Θ.introStageA b, b, hb, rfl⟩
+  exact Classical.choose_spec (Nat.sInf_mem hne)
+
+private noncomputable def chooseEarliestNomK {PropA : Type u} {PropK : Type v}
+    {NomA : Type uA} {NomK : Type uK} {root : PrefixedFormula PropA PropK NomA NomK}
+    {T : Tableau root} (Θ : T.Branch) (S : NomK → Prop) (h : ∃ l : NomK, S l) : NomK :=
+  let stages : Set ℕ := {n : ℕ | ∃ l : NomK, S l ∧ Θ.introStageK l = n}
+  have hne : stages.Nonempty := let ⟨l, hl⟩ := h; ⟨Θ.introStageK l, l, hl, rfl⟩
+  have hmin : ∃ l : NomK, S l ∧ Θ.introStageK l = sInf stages := Nat.sInf_mem hne
+  Classical.choose hmin
+
+private lemma chooseEarliestNomK_spec {PropA : Type u} {PropK : Type v}
+    {NomA : Type uA} {NomK : Type uK} {root : PrefixedFormula PropA PropK NomA NomK}
+    {T : Tableau root} (Θ : T.Branch) (S : NomK → Prop) (h : ∃ l : NomK, S l) :
+    S (chooseEarliestNomK Θ S h) ∧
+      Θ.introStageK (chooseEarliestNomK Θ S h) =
+        sInf ({n : ℕ | ∃ l : NomK, S l ∧ Θ.introStageK l = n} : Set ℕ) := by
+  let stages : Set ℕ := {n : ℕ | ∃ l : NomK, S l ∧ Θ.introStageK l = n}
+  have hne : stages.Nonempty := let ⟨l, hl⟩ := h; ⟨Θ.introStageK l, l, hl, rfl⟩
+  exact Classical.choose_spec (Nat.sInf_mem hne)
+
+/-- **Definition 5.11** (`main.tex:688-690`): urfather $u_\Theta(a)$, selecting an
+earliest-introduced nominal $b$ (minimizing `Θ.introStageA b`) satisfying $a \sim^A_\Theta b$. -/
+noncomputable def urfatherA {PropA : Type u} {PropK : Type v} {NomA : Type uA} {NomK : Type uK}
+    {root : PrefixedFormula PropA PropK NomA NomK} {T : Tableau root} (Θ : T.Branch)
+    (a : NomA) : NomA := by
+  classical
+  exact if h : ∃ b : NomA, NomAEquiv Θ a b then
+    chooseEarliestNomA Θ (NomAEquiv Θ a) h
+  else a
+
+/-- Every agent urfather belongs to the $\sim^A_\Theta$-class when that class is nonempty. -/
+theorem urfatherA_equiv {PropA : Type u} {PropK : Type v} {NomA : Type uA} {NomK : Type uK}
+    {root : PrefixedFormula PropA PropK NomA NomK} {T : Tableau root} (Θ : T.Branch)
+    {a : NomA} (h : ∃ b : NomA, NomAEquiv Θ a b) :
+    NomAEquiv Θ a (urfatherA Θ a) := by
+  classical
+  simp only [urfatherA, h, ↓reduceDIte]
+  exact (chooseEarliestNomA_spec Θ (NomAEquiv Θ a) h).1
+
+/-- `urfatherA Θ a` has minimal introduction stage among all nominals `b` with `NomAEquiv Θ a b`. -/
+theorem urfatherA_earliest {PropA : Type u} {PropK : Type v} {NomA : Type uA} {NomK : Type uK}
+    {root : PrefixedFormula PropA PropK NomA NomK} {T : Tableau root} (Θ : T.Branch)
+    {a b : NomA} (hb : NomAEquiv Θ a b) :
+    Θ.introStageA (urfatherA Θ a) ≤ Θ.introStageA b := by
+  classical
+  have h : ∃ c : NomA, NomAEquiv Θ a c := ⟨b, hb⟩
+  simp only [urfatherA, h, ↓reduceDIte]
+  rw [(chooseEarliestNomA_spec Θ (NomAEquiv Θ a) h).2]
+  exact Nat.sInf_le ⟨b, hb, rfl⟩
+
+/-- Two agent nominals with identical $\sim^A_\Theta$-classes (and nonempty class) share the same
+urfather. -/
+theorem urfatherA_congr {PropA : Type u} {PropK : Type v} {NomA : Type uA} {NomK : Type uK}
+    {root : PrefixedFormula PropA PropK NomA NomK} {T : Tableau root} (Θ : T.Branch)
+    {a₁ a₂ : NomA} (hne : ∃ b : NomA, NomAEquiv Θ a₁ b)
+    (h : ∀ b : NomA, NomAEquiv Θ a₁ b ↔ NomAEquiv Θ a₂ b) :
+    urfatherA Θ a₁ = urfatherA Θ a₂ := by
+  classical
+  have hEq : NomAEquiv Θ a₁ = NomAEquiv Θ a₂ := funext fun b => propext (h b)
+  have hne₂ : ∃ b : NomA, NomAEquiv Θ a₂ b := let ⟨b, hb⟩ := hne; ⟨b, (h b).1 hb⟩
+  simp only [urfatherA, hne₂, ↓reduceDIte, hEq]
+
+/-- **Definition 5.11** (`main.tex:688-690`): urfather $u_\Theta(k)$, selecting an
+earliest-introduced nominal $l$ (minimizing `Θ.introStageK l`) satisfying $k \sim^K_\Theta l$. -/
+noncomputable def urfatherK {PropA : Type u} {PropK : Type v} {NomA : Type uA} {NomK : Type uK}
+    {root : PrefixedFormula PropA PropK NomA NomK} {T : Tableau root} (Θ : T.Branch)
+    (k : NomK) : NomK := by
+  classical
+  exact if h : ∃ l : NomK, NomKEquiv Θ k l then
+    chooseEarliestNomK Θ (NomKEquiv Θ k) h
+  else k
+
+/-- Every epistemic urfather belongs to the $\sim^K_\Theta$-class when that class is nonempty. -/
+theorem urfatherK_equiv {PropA : Type u} {PropK : Type v} {NomA : Type uA} {NomK : Type uK}
+    {root : PrefixedFormula PropA PropK NomA NomK} {T : Tableau root} (Θ : T.Branch)
+    {k : NomK} (h : ∃ l : NomK, NomKEquiv Θ k l) :
+    NomKEquiv Θ k (urfatherK Θ k) := by
+  classical
+  simp only [urfatherK, h, ↓reduceDIte]
+  exact (chooseEarliestNomK_spec Θ (NomKEquiv Θ k) h).1
+
+/-- `urfatherK Θ k` has minimal introduction stage among all nominals `l` with `NomKEquiv Θ k l`. -/
+theorem urfatherK_earliest {PropA : Type u} {PropK : Type v} {NomA : Type uA} {NomK : Type uK}
+    {root : PrefixedFormula PropA PropK NomA NomK} {T : Tableau root} (Θ : T.Branch)
+    {k l : NomK} (hl : NomKEquiv Θ k l) :
+    Θ.introStageK (urfatherK Θ k) ≤ Θ.introStageK l := by
+  classical
+  have h : ∃ m : NomK, NomKEquiv Θ k m := ⟨l, hl⟩
+  simp only [urfatherK, h, ↓reduceDIte]
+  rw [(chooseEarliestNomK_spec Θ (NomKEquiv Θ k) h).2]
+  exact Nat.sInf_le ⟨l, hl, rfl⟩
+
+/-- Two epistemic nominals with identical $\sim^K_\Theta$-classes (and nonempty class) share the
+same urfather. -/
+theorem urfatherK_congr {PropA : Type u} {PropK : Type v} {NomA : Type uA} {NomK : Type uK}
+    {root : PrefixedFormula PropA PropK NomA NomK} {T : Tableau root} (Θ : T.Branch)
+    {k₁ k₂ : NomK} (hne : ∃ l : NomK, NomKEquiv Θ k₁ l)
+    (h : ∀ l : NomK, NomKEquiv Θ k₁ l ↔ NomKEquiv Θ k₂ l) :
+    urfatherK Θ k₁ = urfatherK Θ k₂ := by
+  classical
+  have hEq : NomKEquiv Θ k₁ = NomKEquiv Θ k₂ := funext fun l => propext (h l)
+  have hne₂ : ∃ l : NomK, NomKEquiv Θ k₂ l := let ⟨l, hl⟩ := hne; ⟨l, (h l).1 hl⟩
+  simp only [urfatherK, hne₂, ↓reduceDIte, hEq]
 
 /-- Root formula always occurs on every branch of a tableau. -/
 theorem root_mem_branch {PropA : Type u} {PropK : Type v} {NomA : Type uA} {NomK : Type uK}
@@ -1251,14 +1426,15 @@ theorem root_nomK_occursOn {PropA : Type u} {PropK : Type v} {NomA : Type uA} {N
   ⟨root, root_mem_branch Θ, Or.inl rfl⟩
 
 /-- **Definition 5.12** (`main.tex:692-704`): the AK model $\mathcal{M}_{\mathrm{AK}}^\Theta$
-generated from a branch $\Theta$ (with nominals indexed by $\mathbb{N}$). -/
+generated from a branch $\Theta$. -/
 @[expose] noncomputable def branchModel {PropA : Type u} {PropK : Type v}
-    {root : PrefixedFormula PropA PropK ℕ ℕ} {T : Tableau root} (Θ : T.Branch) :
-    AKModel.{u, v, 0, 0, 0, 0} PropA PropK ℕ ℕ := by
+    {NomA : Type uA} {NomK : Type uK}
+    {root : PrefixedFormula PropA PropK NomA NomK} {T : Tableau root} (Θ : T.Branch) :
+    AKModel.{u, v, uA, uK, uA, uK} PropA PropK NomA NomK := by
   classical
   exact
-    { WorldA := {x : ℕ // ∃ a, NomAOccursOn Θ a ∧ x = urfatherA Θ a}
-      WorldK := {y : ℕ // ∃ k, NomKOccursOn Θ k ∧ y = urfatherK Θ k}
+    { WorldA := {x : NomA // ∃ a, NomAOccursOn Θ a ∧ x = urfatherA Θ a}
+      WorldK := {y : NomK // ∃ k, NomKOccursOn Θ k ∧ y = urfatherK Θ k}
       nonemptyA := ⟨⟨urfatherA Θ root.nomA, root.nomA, root_nomA_occursOn Θ, rfl⟩⟩
       nonemptyK := ⟨⟨urfatherK Θ root.nomK, root.nomK, root_nomK_occursOn Θ, rfl⟩⟩
       relA := fun y =>
@@ -1270,10 +1446,10 @@ generated from a branch $\Theta$ (with nominals indexed by $\mathbb{N}$). -/
           ⟨⟨a, k, .diaK (.nomK l)⟩, true⟩ ∈ Θ.entries ∧
           x.1 = urfatherA Θ a ∧ y₁.1 = urfatherK Θ k ∧ y₂.1 = urfatherK Θ l}
       valA := fun p =>
-        {x | ∃ a k, (⟨a, k, .varA p⟩ : PrefixedFormula PropA PropK ℕ ℕ) ∈ Θ.formulas ∧
+        {x | ∃ a k, (⟨a, k, .varA p⟩ : PrefixedFormula PropA PropK NomA NomK) ∈ Θ.formulas ∧
           x.1 = urfatherA Θ a}
       valK := fun p =>
-        {y | ∃ a k, (⟨a, k, .varK p⟩ : PrefixedFormula PropA PropK ℕ ℕ) ∈ Θ.formulas ∧
+        {y | ∃ a k, (⟨a, k, .varK p⟩ : PrefixedFormula PropA PropK NomA NomK) ∈ Θ.formulas ∧
           y.1 = urfatherK Θ k}
       nomValA := fun a =>
         if h : NomAOccursOn Θ a then ⟨urfatherA Θ a, a, h, rfl⟩
@@ -1284,16 +1460,18 @@ generated from a branch $\Theta$ (with nominals indexed by $\mathbb{N}$). -/
 
 /-- Valuation membership for agent propositions in `branchModel Θ`. -/
 theorem branchModel_mem_valA_iff {PropA : Type u} {PropK : Type v}
-    {root : PrefixedFormula PropA PropK ℕ ℕ} {T : Tableau root} (Θ : T.Branch)
+    {NomA : Type uA} {NomK : Type uK}
+    {root : PrefixedFormula PropA PropK NomA NomK} {T : Tableau root} (Θ : T.Branch)
     (p : PropA) (x : (branchModel Θ).WorldA) :
     x ∈ (branchModel Θ).valA p ↔
-      ∃ a k, (⟨a, k, .varA p⟩ : PrefixedFormula PropA PropK ℕ ℕ) ∈ Θ.formulas ∧
+      ∃ a k, (⟨a, k, .varA p⟩ : PrefixedFormula PropA PropK NomA NomK) ∈ Θ.formulas ∧
         x.1 = urfatherA Θ a := by rfl
 
 /-- Underlying urfather coordinate of `(branchModel Θ).nomValA a` when `a` occurs on `Θ`. -/
 theorem branchModel_nomValA_val_of_occurs {PropA : Type u} {PropK : Type v}
-    {root : PrefixedFormula PropA PropK ℕ ℕ} {T : Tableau root} (Θ : T.Branch)
-    {a : ℕ} (h : NomAOccursOn Θ a) :
+    {NomA : Type uA} {NomK : Type uK}
+    {root : PrefixedFormula PropA PropK NomA NomK} {T : Tableau root} (Θ : T.Branch)
+    {a : NomA} (h : NomAOccursOn Θ a) :
     ((branchModel Θ).nomValA a).1 = urfatherA Θ a := by
   simp only [branchModel, h, ↓reduceDIte]
 

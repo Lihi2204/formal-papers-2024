@@ -2,7 +2,7 @@ module
 /-
 Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yunhi Cho and Hyounggyu Choi, "Uniqueness of non-Euclidean Mass Center System and Generalized
-Pappus' Centroid Theorems in Three Geometries", arXiv:2412.03080 (v1),
+Pappus' Centroid Theorems in Three Geometries", arXiv:2412.03080 (v2),
 https://arxiv.org/abs/2412.03080. Original paper copyright (c) 2024 Yunhi Cho and Hyounggyu Choi,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -59,7 +59,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `Mass_Center_and_Pappus.tex`, `arXiv:2412.03080v1`, Subsection
+* `Mass_Center_and_Pappus.tex`, `arXiv:2412.03080v2`, Subsection
   4.1 (`\label{section:mass centers of manifolds}`, and Theorem
   `\label{manifold material vector}` with `\label{eqn:theorem2 0-th}`–`\label{eqn:theorem2 5-th}`,
   lines 1217–1375).

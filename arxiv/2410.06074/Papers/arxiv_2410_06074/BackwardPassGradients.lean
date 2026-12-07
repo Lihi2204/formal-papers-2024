@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiale Chen, Dingling Yao, Adeel Pervez, Dan
    Alistarh, Francesco Locatello, "Scalable Mechanistic Neural Networks for Differential
-   Equations and Machine Learning", arXiv:2410.06074 (v1), https://arxiv.org/abs/2410.06074v1.
+   Equations and Machine Learning", arXiv:2410.06074 (v3), https://arxiv.org/abs/2410.06074v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Normed.Algebra.Spectrum
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
-# Analytic Backward Pass Gradients and Training/Testing Algorithms (`arXiv:2410.06074v1`)
+# Analytic Backward Pass Gradients and Training/Testing Algorithms (`arXiv:2410.06074v3`)
 
 Formalization of the analytic backward pass for the block-tridiagonal linear solver and the
 training/testing procedures for Scalable Mechanistic Neural Networks (S-MNN) under standard Lean
@@ -64,7 +64,7 @@ axioms:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2410.06074v1` (`main.tex`):
+Corresponds to `arXiv:2410.06074v3` (`main.tex`):
 * Section 3.2: `gradBeta_eq`,
   `gradMat_eq`, `solverBackwardPass`, `solverBackwardPass_gradBeta_eq`,
   `solverBackwardPass_blockAdjoints_eq`.

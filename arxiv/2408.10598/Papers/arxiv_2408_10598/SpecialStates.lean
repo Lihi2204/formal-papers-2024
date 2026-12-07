@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Baradaran, L. M. Nieto, S. Zarrinkamar,
    "Dirac Equation with Space Contributions Embedded in a Quantum-Corrected Gravitational
-   Field", arXiv:2408.10598 (v1), https://arxiv.org/abs/2408.10598v1, DOI:
+   Field", arXiv:2408.10598 (v3), https://arxiv.org/abs/2408.10598v3, DOI:
    https://doi.org/10.1016/j.aop.2025.170033. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Special States: Ground State, First Excited State, and Pure Coulomb Limit
 
-Formalization of Sections 3.2–3.4 of Baradaran, Nieto, and Zarrinkamar (`arXiv:2408.10598v1`,
+Formalization of Sections 3.2–3.4 of Baradaran, Nieto, and Zarrinkamar (`arXiv:2408.10598v3`,
 Ann. Phys. 478, 170033 (2025)) under standard Lean axioms.
 
 ## Main declarations
@@ -48,7 +48,7 @@ Ann. Phys. 478, 170033 (2025)) under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.10598v1`):
+* `main.tex` (`arXiv:2408.10598v3`):
   - Section `\label{sect:Grn0}`: Eqs. `\label{n0Energsimp}` (3.17), `\label{WavAnsn0}` (3.18),
     and `\label{vw,n0}` (3.19).
   - Section `\label{sect:Grn01}`: Eqs. `\label{n1Energsimp}` (3.20), `\label{WavAnsn1}` (3.21),

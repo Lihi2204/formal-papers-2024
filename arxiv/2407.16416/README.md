@@ -1,8 +1,10 @@
-# Wiener Pairs of Banach Algebras of Operator-Valued Matrices (`arXiv:2407.16416v1`)
+# Wiener Pairs of Banach Algebras of Operator-Valued Matrices (`arXiv:2407.16416v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record mathematical statement discrepancies encountered when formalizing Lukas Köhldorfer and Peter Balazs, *Wiener pairs of Banach algebras of operator-valued matrices* (`arXiv:2407.16416v1`, `main.tex`), together with compiling Lean counterexamples on infinite sequence spaces (`ℓ²(ℤ; ℓ²(ℕ; ℂ))`, `ℓ²(ℤ; ℂ)`, and `ℓ²(ℕ; ℂ)`) and the amended theorems proved in the main development.
+The notes below record mathematical statement discrepancies encountered when formalizing Lukas Köhldorfer and Peter Balazs, *Wiener pairs of Banach algebras of operator-valued matrices* (`arXiv:2407.16416v3`, `main.tex`), together with compiling Lean counterexamples on infinite sequence spaces (`ℓ²(ℤ; ℓ²(ℕ; ℂ))`, `ℓ²(ℤ; ℂ)`, and `ℓ²(ℕ; ℂ)`) and the amended theorems proved in the main development.
 
 ### 1. Operator-Norm Convergence of Matrix Product Entries (Remark 2.6)
 
@@ -45,14 +47,14 @@ The notes below record mathematical statement discrepancies encountered when for
 - **Title**: *Wiener pairs of Banach algebras of operator-valued matrices*
 - **Author(s)**: Lukas Köhldorfer, Peter Balazs
 - **Copyright**: Copyright © 2025 Lukas Köhldorfer, Peter Balazs (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.16416 (`arXiv:2407.16416v1`); DOI: https://doi.org/10.1016/j.jmaa.2025.129525; *Journal of Mathematical Analysis and Applications*
+- **Source**: https://arxiv.org/abs/2407.16416 (`arXiv:2407.16416v3`); DOI: https://doi.org/10.1016/j.jmaa.2025.129525; *Journal of Mathematical Analysis and Applications*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Discrepancy Summary
 
-This formalization covers all definitions, propositions, lemmas, theorems, and corollaries of Sections 1–6 of Lukas Köhldorfer and Peter Balazs, *Wiener pairs of Banach algebras of operator-valued matrices* (`arXiv:2407.16416v1`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This formalization covers all definitions, propositions, lemmas, theorems, and corollaries of Sections 1–6 of Lukas Köhldorfer and Peter Balazs, *Wiener pairs of Banach algebras of operator-valued matrices* (`arXiv:2407.16416v3`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Where a literal statement or norm choice in the source preprint requires a mathematical correction (Remark 2.6, Lemma 3.9, Lemma 4.1 Eq. (4.3), left-regular involution isometry in Eq. (4.4) and Eq. (6.1), and the sign of the un-rotated commutator in Eq. (6.3)), the formalization proves the sharp amended statements in the main modules and ships compiling Lean counterexamples to the literal claims on `ℓ²(X; H)` (with `H = ℓ²(ℕ; ℂ)` or `ℂ`) in `## Formalization Notes`.
 

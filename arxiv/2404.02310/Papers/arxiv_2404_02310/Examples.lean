@@ -43,7 +43,7 @@ This module formalizes **Example 1** (`paper.tex:L450-L458`) of `arXiv:2404.0231
   `example_1_two_seven_irrational`, `example_1_two_seven`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_02310
 

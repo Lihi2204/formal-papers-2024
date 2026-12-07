@@ -1,5 +1,7 @@
 # Formalization of *2D Moore CA with new boundary conditions and its reversibility*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of B. A. Omirov, Sh. B. Redjepov, and J. B. Usmonov, *"2D Moore CA with new boundary conditions and its reversibility"* (`arXiv:2406.06195v1`, dated `2024-06-10`, compiled from `Aritcle.tex`).
 
 ## Formalization Notes

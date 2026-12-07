@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antônio H. Ribeiro, Thomas B. Schön, Dave
    Zachariah, Francis Bach, "Efficient Optimization Algorithms for Linear Adversarial Training",
-   arXiv:2410.12677 (v1), https://arxiv.org/abs/2410.12677. Original paper copyright (c) 2025
+   arXiv:2410.12677 (v2), https://arxiv.org/abs/2410.12677. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2410_12677.Defs
 # Adversarial Linear Regression: Extended Formulations, IRRR, and Preconditioned CG
 
 Formalization of Section 4 and Appendix C of *Efficient Optimization Algorithms for Linear
-Adversarial Training* (`arXiv:2410.12677v1`), establishing the variational $\eta$-trick,
+Adversarial Training* (`arXiv:2410.12677v2`), establishing the variational $\eta$-trick,
 Schur-complement joint convexity of matrix-fractional quadratic forms, simplex-extended convex
 reformulations for $\ell_\infty$ and $\ell_2$ adversarial regression, Iterative Reweighted Ridge
 Regression (IRRR) with the repaired Woodbury identity, and Preconditioned Conjugate Gradient
@@ -54,7 +54,7 @@ Chebyshev convergence under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2410.12677v1`), Section 4
+Corresponds to `main.tex` (`arXiv:2410.12677v2`), Section 4
 (`main.tex:381-519`) and Appendix C (`main.tex:1196-1352`).
 
 * In Proposition `\label{thm:joint-convexity}` (`main.tex:1203-1212`), Part 2

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Unique Subedi, Ambuj Tewari, "Controlling
    Statistical, Discretization, and Truncation Errors in Learning Fourier Linear Operators",
-   arXiv:2408.09004 (v1), https://arxiv.org/abs/2408.09004v1. Original paper copyright (c) 2024
+   arXiv:2408.09004 (v2), https://arxiv.org/abs/2408.09004v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 /-!
 # The $(s, 2)$-Sobolev Hilbert Space $\mathcal{H}^s(\mathbb{T}^d, \mathbb{R})$
 
-This module formalizes Section 2.3 of `arXiv:2408.09004v1`:
+This module formalizes Section 2.3 of `arXiv:2408.09004v2`:
 the $(s, 2)$-Sobolev Hilbert space $\mathcal{H}^s(\mathbb{T}^d, \mathbb{R})$ indexed by
 multi-indices $|k|_\infty \le s$, its complete inner-product and Borel structure, its exact
 Fourier-multiplier norm expansion, smooth periodic embedding, and canonical continuous
@@ -43,7 +43,7 @@ representative evaluation `SobolevTorus.eval`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09004v1`), Section 2.3
+* `main.tex` (`arXiv:2408.09004v2`), Section 2.3
   (`\label{sec:Sobolev}`, `main.tex:230-243`).
 
 ## Formalization Notes
@@ -123,7 +123,7 @@ theorem memSobolevTorus_iff_summable {d : ℕ} (s : ℕ) (u : L2RealTorus d) :
     exact mul_le_mul_of_nonneg_right hle (sq_nonneg _)
 
 /-- **The $(s, 2)$-Sobolev Hilbert space $\mathcal{H}^s(\mathbb{T}^d, \mathbb{R})$** from
-Section 2.3 of `arXiv:2408.09004v1`, consisting of all $u \in L^2(\mathbb{T}^d, \mathbb{R})$ whose
+Section 2.3 of `arXiv:2408.09004v2`, consisting of all $u \in L^2(\mathbb{T}^d, \mathbb{R})$ whose
 weak mixed partials $\partial^k u$ belong to $L^2(\mathbb{T}^d, \mathbb{R})$ for all
 $|k|_\infty \le s$. -/
 @[ext]
@@ -264,7 +264,7 @@ instance instInnerProductSpace : InnerProductSpace ℝ (SobolevTorus d s) :=
 
 /-- The inner product on $\mathcal{H}^s(\mathbb{T}^d, \mathbb{R})$ equals
 $\sum_{k \in \mathbb{N}_0^d : |k|_\infty \le s} \langle \partial^k u, \partial^k v \rangle_{L^2}$
-(matching Section 2.3 of `arXiv:2408.09004v1`). -/
+(matching Section 2.3 of `arXiv:2408.09004v2`). -/
 theorem inner_eq_sum_weakPartial (u v : SobolevTorus d s) :
     ⟪u, v⟫_ℝ = ∑ k : Fin d → Fin (s + 1),
       ⟪u.weakPartial (fun i ↦ (k i).1) (fun i ↦ Nat.lt_succ_iff.1 (k i).2),

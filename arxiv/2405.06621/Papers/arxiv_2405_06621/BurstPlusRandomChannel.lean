@@ -74,19 +74,18 @@ Correcting Burst and Random Erasures*, `extended_v1.tex`
 ## Source correspondence
 
 * `extended_v1.tex` (`arXiv:2405.06621v1`):
-  Section I & Fig. 1 (`\label{fig:erasure_pattern_fig}`, lines 194, 204–212),
-  Section II-B & Fig. 2 (`\label{fi:DE}`, lines 233–267),
-  Section II-C Lemma 1 (`\label{lem:basic}`, lines 283–286),
-  Section III Theorem 1 (`\label{thm:streaming_code_rate}`,
-  lines 307–323, 337), and Remark & Fig. 3 (`\label{fig:periodic_erasure_pattern_fig}`,
-  lines 325–333).
+  Section I & Fig. 1 (lines 194, 204–212),
+  Section II-B & Fig. 2 (lines 233–267),
+  Section II-C Lemma 1 (lines 283–286),
+  Section III Theorem 1 (lines 307–323, 337),
+  and Remark & Fig. 3 (lines 325–333).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_06621
 
@@ -108,7 +107,7 @@ def IsBurstPlusRandomWindowPattern (a b e w s : ℕ) (E : Set ℕ) : Prop :=
 theorem isBurstPlusRandomWindowPattern_def (a b e w s : ℕ) (E : Set ℕ) :
     IsBurstPlusRandomWindowPattern a b e w s E =
       ((∃ s₀ : ℕ, ((E ∩ Set.Ico s (s + w)) \ Set.Ico s₀ (s₀ + b)).ncard ≤ e) ∨
-        (E ∩ Set.Ico s (s + w)).ncard ≤ a) := rfl
+        (E ∩ Set.Ico s (s + w)).ncard ≤ a) := by rfl
 
 @[simp, grind =]
 theorem isBurstPlusRandomWindowPattern_iff {a b e w s : ℕ} {E : Set ℕ} :
@@ -194,7 +193,7 @@ def IsBurstPlusRandomSWChannelPattern (a b e w : ℕ) (E : Set ℕ) : Prop :=
 /-- Explicit unfolding equation for `IsBurstPlusRandomSWChannelPattern`. -/
 theorem isBurstPlusRandomSWChannelPattern_def (a b e w : ℕ) (E : Set ℕ) :
     IsBurstPlusRandomSWChannelPattern a b e w E =
-      ∀ s : ℕ, IsBurstPlusRandomWindowPattern a b e w s E := rfl
+      ∀ s : ℕ, IsBurstPlusRandomWindowPattern a b e w s E := by rfl
 
 @[simp, grind =]
 theorem isBurstPlusRandomSWChannelPattern_iff {a b e w : ℕ} {E : Set ℕ} :
@@ -283,14 +282,13 @@ theorem isBurstPlusRandomSWChannelPattern_Ico (a b e w s₀ : ℕ) :
       ≤ (Set.Ico (s₀ + b) (s₀ + b + e)).ncard := Set.ncard_le_ncard hsub (Set.finite_Ico _ _)
     _ = e := by rw [← Finset.coe_Ico, Set.ncard_coe_finset, Nat.card_Ico, Nat.add_sub_cancel_left]
 
-/-- Concrete erasure pattern `{0, 1, 2, 4}` of Figure 1 (`\label{fig:erasure_pattern_fig}`,
-lines 204–212): the referenced image file `burst_plus_random_eg` is omitted from the source
-tarball; `{0, 1, 2, 4}` witnesses the `(2, (3, 1), 5)`-SW pattern separating that channel from
-the `(2, 3, 4)`-DCSW channel. -/
+/-- Concrete erasure pattern `{0, 1, 2, 4}` of Figure 1 (lines 204–212): the referenced image
+file `burst_plus_random_eg` is omitted from the source tarball; `{0, 1, 2, 4}` witnesses the
+`(2, (3, 1), 5)`-SW pattern separating that channel from the `(2, 3, 4)`-DCSW channel. -/
 def figOneErasurePattern : Set ℕ := {0, 1, 2, 4}
 
 /-- Explicit unfolding equation for `figOneErasurePattern`. -/
-theorem figOneErasurePattern_def : figOneErasurePattern = ({0, 1, 2, 4} : Set ℕ) := rfl
+theorem figOneErasurePattern_def : figOneErasurePattern = ({0, 1, 2, 4} : Set ℕ) := by rfl
 
 /-- **Figure 1 admissibility**: `figOneErasurePattern` is
 admissible in the `(2, (3, 1), 5)`-SW channel. -/
@@ -334,7 +332,7 @@ theorem isBurstPlusRandomStreamingCode_def {M X : Type*} (a b e w τ : ℕ)
     (enc : (ℕ → M) → (ℕ → X)) :
     IsBurstPlusRandomStreamingCode a b e w τ enc =
       (IsCausalPacketEncoder enc ∧
-        ∀ E : Set ℕ, IsBurstPlusRandomSWChannelPattern a b e w E → IsDelayRecoverable τ E enc) :=
+        ∀ E : Set ℕ, IsBurstPlusRandomSWChannelPattern a b e w E → IsDelayRecoverable τ E enc) := by
   rfl
 
 @[simp, grind =]
@@ -382,7 +380,7 @@ end ChannelAndStreamingCodes
 
 section DiagonalEmbeddingAndLemmaOne
 
-/-- **Lemma 1 (`\label{lem:basic}`, Section II-C, lines 283–286)**: for any linear code
+/-- **Lemma 1 (Section II-C, lines 283–286)**: for any linear code
 `C : TauCeti.LinearCode F ι` with parity-check matrix `H` and any erased coordinate set `E : Set ι`,
 `C` recovers `E` from `Eᶜ` iff the columns `{H.col i | i ∈ E}` are linearly independent. -/
 theorem isSubsetRecoverableFromCompl_iff_linearIndepOn_col_of_isParityCheckMatrix
@@ -471,7 +469,10 @@ theorem isBurstPlusRandomStreamingCode_diagonalEmbed {F : Type*} [Field F]
       have := hi₁.1; have := hi₂.1; dsimp only [φ] at heq; omega)
     have hrecA : IsSubsetRecoverableFromCompl C A := by
       rcases hE t with ⟨s₀, hs₀⟩ | hcard
-      · refine hbe A ⟨r.1 + (s₀ - t), ?_⟩
+      · rw [isBurstPlusRandomRecoverable_def] at hbe
+        refine hbe A ?_
+        rw [isBurstPlusRandomPattern_def]
+        refine ⟨r.1 + (s₀ - t), ?_⟩
         have hφ_diff_inj : Set.InjOn φ (A \ burstSet n (r.1 + (s₀ - t)) b) :=
           hφ_inj.mono Set.sdiff_subset
         have hφ_sub : φ '' (A \ burstSet n (r.1 + (s₀ - t)) b) ⊆
@@ -505,7 +506,7 @@ theorem isBurstPlusRandomStreamingCode_diagonalEmbed_of_le_hammingMinDist
       ((Nat.add_le_add_right hA 1).trans hd))
     hmem hsys
 
-/-- **Figure 2 (`\label{fi:DE}`, lines 244–267)**: `[6, 3]` diagonal codeword identity. -/
+/-- **Figure 2 (lines 244–267)**: `[6, 3]` diagonal codeword identity. -/
 theorem figTwo_diagonalEmbed_codeword {F : Type*} [Semiring F]
     {C : Submodule F (Fin 6 → F)} {σ : (Fin 3 → F) →ₗ[F] (Fin 6 → F)}
     (hmem : ∀ m, σ m ∈ C)
@@ -529,14 +530,13 @@ private lemma ncard_range_fin_le {α : Type*} {m : ℕ} (φ : Fin m → α) :
     (Set.range φ).ncard ≤ m := by
   rw [← Set.image_univ]; exact (Set.ncard_image_le Set.finite_univ).trans (by simp)
 
-/-- Optimal rate `((w - (b + e) : ℕ) : ℚ) / (w : ℚ)`
-(Equation `\label{eq:streaming_code_bound}`). -/
+/-- Optimal rate `((w - (b + e) : ℕ) : ℚ) / (w : ℚ)` (Eq. (2)). -/
 def burstPlusRandomOptRate (w b e : ℕ) : ℚ :=
   ((w - (b + e) : ℕ) : ℚ) / (w : ℚ)
 
 /-- Explicit unfolding equation for `burstPlusRandomOptRate`. -/
 theorem burstPlusRandomOptRate_def (w b e : ℕ) :
-    burstPlusRandomOptRate w b e = ((w - (b + e) : ℕ) : ℚ) / (w : ℚ) := rfl
+    burstPlusRandomOptRate w b e = ((w - (b + e) : ℕ) : ℚ) / (w : ℚ) := by rfl
 
 /-- Nonnegativity of `burstPlusRandomOptRate`. -/
 theorem burstPlusRandomOptRate_nonneg (w b e : ℕ) : 0 ≤ burstPlusRandomOptRate w b e :=
@@ -567,12 +567,14 @@ theorem finrank_le_sub_of_isBurstPlusRandomRecoverable {F : Type*} [Field F] {n 
     Module.finrank F C ≤ n - (b + e) := by
   let E : Set (Fin n) := {i : Fin n | i.1 < b + e}
   have hpat : IsBurstPlusRandomPattern n b e E := by
+    rw [isBurstPlusRandomPattern_def]
     refine ⟨0, ?_⟩
     let φ : Fin e → Fin n := fun r ↦ ⟨b + r.1, by omega⟩
     have hsub : E \ burstSet n 0 b ⊆ Set.range φ := fun i ⟨hiE, hib⟩ ↦ by
       simp only [E, Set.mem_ofPred_eq, mem_burstSet_iff] at hiE hib
       exact ⟨⟨i.1 - b, by omega⟩, Fin.ext (by dsimp only [φ]; omega)⟩
     exact (Set.ncard_le_ncard hsub (Set.toFinite _)).trans (ncard_range_fin_le φ)
+  rw [isBurstPlusRandomRecoverable_def] at h
   have hrec : IsSubsetRecoverableFromCompl C E := h E hpat
   let proj : C →ₗ[F] (Fin (n - (b + e)) → F) :=
     { toFun := fun c i ↦ c.1 ⟨b + e + i.1, by omega⟩
@@ -649,7 +651,7 @@ def thmOneErasurePattern (w b e : ℕ) : Set ℕ :=
 
 /-- Explicit unfolding equation for `thmOneErasurePattern`. -/
 theorem thmOneErasurePattern_def (w b e : ℕ) :
-    thmOneErasurePattern w b e = {0} ∪ Set.Ico (w - (b + e) + 1) w := rfl
+    thmOneErasurePattern w b e = {0} ∪ Set.Ico (w - (b + e) + 1) w := by rfl
 
 @[simp, grind =]
 theorem mem_thmOneErasurePattern_iff {w b e t : ℕ} :
@@ -711,7 +713,7 @@ theorem le_sub_of_isBurstPlusRandomStreamingCode_diagonalEmbed {F : Type*} [Ring
       rw [hmsg0, map_zero, Pi.zero_apply]
   have h10 := congr_fun hu0 i₀; simp [u, i₀] at h10
 
-/-- **Theorem 1 Converse (`\label{thm:streaming_code_rate}`, lines 307–320)**: for any systematic
+/-- **Theorem 1 Converse (lines 307–320)**: for any systematic
 linear encoder `σ : (Fin k → F) →ₗ[F] (Fin n → F)` (`hkn : k ≤ n`) with `1 ≤ e` and `b + e ≤ w`,
 if `diagonalEmbed σ` is an `(a, (b, e), w, w - 1)` streaming code, then
 `(k : ℚ) / (n : ℚ) ≤ burstPlusRandomOptRate w b e`. -/
@@ -772,6 +774,7 @@ theorem eq_and_eq_of_rate_eq_burstPlusRandomOptRate {F : Type*} [Ring F] [Nontri
 /-- Every `(b, e)` burst-plus-random erasure pattern `E : Set (Fin n)` has `E.ncard ≤ b + e`. -/
 theorem IsBurstPlusRandomPattern.ncard_le {n b e : ℕ} {E : Set (Fin n)}
     (h : IsBurstPlusRandomPattern n b e E) : E.ncard ≤ b + e := by
+  rw [isBurstPlusRandomPattern_def] at h
   obtain ⟨i₀, hi₀⟩ := h
   have hburst : (burstSet n i₀ b).ncard ≤ b := by
     let φ : Fin n → ℕ := fun i ↦ i.1 - i₀
@@ -813,7 +816,9 @@ theorem isBurstPlusRandomStreamingCode_diagonalEmbed_of_isMDS
   have hrec : IsSubsetRecoverableFromCompl C {i : Fin w | w - (b + e) ≤ i.1} :=
     hrec_all _ ((Set.ncard_le_ncard hsub (Set.toFinite _)).trans (ncard_range_fin_le φ))
   exact ⟨hrec, isBurstPlusRandomStreamingCode_diagonalEmbed le_rfl
-    (fun E hE ↦ hrec_all E hE.ncard_le) (fun A hA ↦ hrec_all A (hA.trans ha))
+    (isBurstPlusRandomRecoverable_def b e C |>.mpr
+      fun E hE ↦ hrec_all E (IsBurstPlusRandomPattern.ncard_le hE))
+    (fun A hA ↦ hrec_all A (hA.trans ha))
     (systematicScalarEncoder_mem _ _ _) (systematicScalarEncoder_apply_castLE _ _ _), rfl⟩
 
 /-- **Theorem 1 Explicit MDS Achievability (`O(w)` field size, lines 196, 321, 338)**:
@@ -869,7 +874,9 @@ theorem exists_diagonalEmbed_burstPlusRandomStreamingCode_optRate
     isCausalPacketEncoder_diagonalEmbed (systematicScalarEncoder_apply_castLE _ _ _),
     isSystematicPacketEncoder_diagonalEmbed (systematicScalarEncoder_apply_castLE _ _ _),
     isBurstPlusRandomStreamingCode_diagonalEmbed le_rfl
-      (fun E hE ↦ hrec_all E hE.ncard_le) (fun A hA ↦ hrec_all A (hA.trans ha))
+      (isBurstPlusRandomRecoverable_def b e H.checkedBy |>.mpr
+        fun E hE ↦ hrec_all E (IsBurstPlusRandomPattern.ncard_le hE))
+      (fun A hA ↦ hrec_all A (hA.trans ha))
       (systematicScalarEncoder_mem _ _ _) (systematicScalarEncoder_apply_castLE _ _ _), rfl⟩
 
 /-- **Theorem 1 Explicit $O(w)$ Prime-Field Achievability (Section III, line 338)**:
@@ -920,7 +927,7 @@ def priorBurstPlusRandomUpperBound (w a b e : ℕ) : ℚ :=
 theorem priorBurstPlusRandomUpperBound_def (w a b e : ℕ) :
     priorBurstPlusRandomUpperBound w a b e =
       ((w - a : ℕ) : ℚ) /
-        (((w - a + b + e : ℕ) : ℚ) + (e : ℚ) / (ceilDiv (w - (b + e)) (b + e - a) : ℚ)) := rfl
+        (((w - a + b + e : ℕ) : ℚ) + (e : ℚ) / (ceilDiv (w - (b + e)) (b + e - a) : ℚ)) := by rfl
 
 private lemma priorBurstPlusRandomUpperBound_cross_sub {w a b e : ℕ}
     (ha : a < b + e) (hbew : b + e < w) :
@@ -991,7 +998,7 @@ def periodicBurstPlusRandomPattern (w b e : ℕ) : Set ℕ :=
 
 /-- Explicit unfolding equation for `periodicBurstPlusRandomPattern`. -/
 theorem periodicBurstPlusRandomPattern_def (w b e : ℕ) :
-    periodicBurstPlusRandomPattern w b e = {t : ℕ | t % w < b + e} := rfl
+    periodicBurstPlusRandomPattern w b e = {t : ℕ | t % w < b + e} := by rfl
 
 @[simp, grind =]
 theorem mem_periodicBurstPlusRandomPattern_iff {w b e t : ℕ} :
@@ -1035,7 +1042,7 @@ theorem ncard_periodicBurstPlusRandomPattern_inter_Ico {w b e : ℕ} (hbew : b +
         ⟨⟨t % w, ht_mod⟩, eq_of_mem_Ico_of_mod_eq (hφ_mem ⟨t % w, ht_mod⟩) htIco (hφ_mod _)⟩⟩
     rw [← hrange, Set.ncard_range_of_injective hφ_inj, Nat.card_fin]
 
-/-- **Figure 3 Admissibility (`\label{fig:periodic_erasure_pattern_fig}`, lines 325–333)**: when
+/-- **Figure 3 Admissibility (lines 325–333)**: when
 `b ≤ e + 1` (i.e. `e ≥ b - 1`) and `b + e ≤ w`, `periodicBurstPlusRandomPattern w b e` is
 admissible in the `(a, (b, e), w)`-SW channel for every `a`. -/
 theorem isBurstPlusRandomSWChannelPattern_periodicBurstPlusRandomPattern (a : ℕ) {w b e : ℕ}

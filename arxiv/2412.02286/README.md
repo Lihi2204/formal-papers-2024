@@ -1,14 +1,16 @@
 # Weighted Essentially Non-Oscillatory Shepard Method
 
-Lean 4 formalization of `arXiv:2412.02286v3` (*Weighted Essentially Non-Oscillatory Shepard method*
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2412.02286v1` (*Weighted Essentially Non-Oscillatory Shepard method*
 by David Levin, José M. Ramón, Juan Ruiz-Alvarez, and Dionisio F. Yáñez).
 
 ## Formalization Notes
 
 The notes below record six statement discrepancies identified while formalizing **David Levin,
 José M. Ramón, Juan Ruiz-Alvarez, and Dionisio F. Yáñez**, *"Weighted Essentially Non-Oscillatory
-Shepard method"* (`arXiv:2412.02286v3`, submitted 2024-12-03, `nonlinearshepard_v3.tex`). Each item
-cites the exact compiled-source location in `arXiv:2412.02286v3`, explains the mathematical
+Shepard method"* (`arXiv:2412.02286v1`, submitted 2024-12-03, `nonlinearshepard_v3.tex`). Each item
+cites the exact compiled-source location in `arXiv:2412.02286v1`, explains the mathematical
 discrepancy, points to machine-checked counterexamples satisfying all standing assumptions of the
 paper, and summarizes the amended statement proved in Lean.
 
@@ -16,7 +18,7 @@ paper, and summarizes the amended statement proved in Lean.
 
 ### 1. Partition-of-Unity Domain and Interior Denominator Vanishing When $c \le 1$
 
-- **Source location (`arXiv:2412.02286v3`)**:
+- **Source location (`arXiv:2412.02286v1`)**:
   - Section 2 (`nonlinearshepard_v3.tex`, lines 133–135);
   - Section 3 (`nonlinearshepard_v3.tex`, line 195).
 - **Note**:
@@ -58,7 +60,7 @@ paper, and summarizes the amended statement proved in Lean.
 
 ### 2. Nodal $C^\nu(\Omega)$ Smoothness Requires $C^\nu(\Omega)$ Radial Kernels ($\omega'(0) = 0$)
 
-- **Source location (`arXiv:2412.02286v3`)**:
+- **Source location (`arXiv:2412.02286v1`)**:
   - Section 3, Theorem 3.1 (`\label{teo1}`, `nonlinearshepard_v3.tex`, lines 188–192).
 - **Note**:
   Theorem 3.1 states that if $\omega \in C^\nu(\Omega)$ (viewing $\omega$ as a univariate function),
@@ -89,7 +91,7 @@ paper, and summarizes the amended statement proved in Lean.
 
 ### 3. Smooth-Region First-Order Accuracy Requires Domain Convexity and $c > 1$
 
-- **Source location (`arXiv:2412.02286v3`)**:
+- **Source location (`arXiv:2412.02286v1`)**:
   - Section 3, Theorem 3.2 (`\label{teo2}`, `nonlinearshepard_v3.tex`, lines 198–202).
 - **Note**:
   Theorem 3.2 states $\|f - \mathcal{I}_{\mathrm{WENO-S}}\|_\infty \le C h \max_{\boldsymbol{\xi} \in
@@ -129,7 +131,7 @@ paper, and summarizes the amended statement proved in Lean.
 
 ### 4. Near-Interface Smooth-Node Selection Requires Distance $> 2h$ and a $C^2$ Curvature Bound
 
-- **Source location (`arXiv:2412.02286v3`)**:
+- **Source location (`arXiv:2412.02286v1`)**:
   - Section 3, Theorem 3.3 and its proof (`\label{teo3new}`, `nonlinearshepard_v3.tex`,
     lines 226–234).
 - **Note**:
@@ -169,7 +171,7 @@ paper, and summarizes the amended statement proved in Lean.
 
 ### 5. Asymptotic $O(h)$ Discontinuity Capture Requires $\varepsilon = O(h^2)$ Scaling
 
-- **Source location (`arXiv:2412.02286v3`)**:
+- **Source location (`arXiv:2412.02286v1`)**:
   - Section 2 (`nonlinearshepard_v3.tex`, line 146);
   - Section 3, Theorem 3.3 and its proof (`\label{teo3new}`, `nonlinearshepard_v3.tex`,
     lines 226–252).
@@ -212,7 +214,7 @@ paper, and summarizes the amended statement proved in Lean.
 
 ### 6. Smoothness-Indicator Jump Lower Bound Requires $> n + 1$ Nodes / Unisolvency
 
-- **Source location (`arXiv:2412.02286v3`)**:
+- **Source location (`arXiv:2412.02286v1`)**:
   - Section 2.1, Property P2 and Eq. (3) (`\label{P2sm1d}`,
     `nonlinearshepard_v3.tex`, lines 169–179).
 - **Note**:
@@ -248,7 +250,7 @@ paper, and summarizes the amended statement proved in Lean.
 
 - **Title**: *Weighted Essentially Non-Oscillatory Shepard method*
 - **Authors**: David Levin, José M. Ramón, Juan Ruiz-Alvarez, Dionisio F. Yáñez
-- **Source**: https://arxiv.org/abs/2412.02286 (`arXiv:2412.02286v3`, submitted 2024-12-03)
+- **Source**: https://arxiv.org/abs/2412.02286 (`arXiv:2412.02286v1`, submitted 2024-12-03)
 - **Copyright**: Copyright © 2024 David Levin, José M. Ramón, Juan Ruiz-Alvarez, Dionisio F.
   Yáñez (retained under the source license).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`,
@@ -258,7 +260,7 @@ paper, and summarizes the amended statement proved in Lean.
   kind, as set forth in Section 5 of CC BY 4.0.
 - **Modifications**: These Lean 4 modules (`Papers/arxiv_2412_02286.lean` and
   `Papers/arxiv_2412_02286/*.lean`) and companion documentation (`README.md`) are an
-  AI-generated formalization adapted from the source preprint `arXiv:2412.02286v3`.
+  AI-generated formalization adapted from the source preprint `arXiv:2412.02286v1`.
 - **Non-Endorsement**: Nothing in this formalization constitutes or implies endorsement by the
   original authors.
 
@@ -310,7 +312,7 @@ external megatheorem axioms, and zero unproven conjecture hypotheses:
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2412.02286v3`) | Lean Module | Key Formalized Contents |
+| Paper Section (`arXiv:2412.02286v1`) | Lean Module | Key Formalized Contents |
 |:--- |:--- |:--- |
 | Section 2 & Section 4 (`\label{NE}`, Wendland RBFs) | `Papers.arxiv_2412_02286.Weights` | `shiftedWeight`, `linearShepardWeight`, `linearShepardInterp`, `wenoUnnormWeight`, `wenoWeight`, `wenoShepardInterp`, `sum_wenoWeight_eq_one`, `sum_shiftedWeight_pos_of_fillDistance`, `sum_shiftedWeight_pos_of_pos`, `wenoShepardInterp_const`, `tendsto_linearShepardInterp_node_of_tendsto_atTop`, `tendsto_wenoShepardInterp_node_of_tendsto_atTop`, `wendlandW2`, `wendlandW4`, `contDiff_wendlandW2_norm`, `contDiff_wendlandW4_norm` |
 | Section 2.1 | `Papers.arxiv_2412_02286.SmoothnessIndicators` | `stencil`, `card_stencil_le`, `IsDiscretePolyLeastSquares`, `leastSquaresFitOn`, `smoothnessIndicator`, `smoothnessIndicator_le_of_fderiv_lipschitz`, `smoothnessIndicator_le_of_contDiffOn`, `smoothnessIndicator_ge_of_unisolvent_jump` |

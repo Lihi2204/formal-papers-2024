@@ -13,17 +13,17 @@ sources:
   - title: "Feature Homomorphism -- A Cryptographic Scheme For Data Verification Under Ciphertext-Only Conditions"
     authors:
       - "Huang Neng"
-    id: "arxiv:2410.17106v1"
+    id: "arxiv:2410.17106v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2024
-    url: "https://arxiv.org/abs/2410.17106v1"
+    url: "https://arxiv.org/abs/2410.17106v2"
     source_category: "arxiv"
     arxiv: "2410.17106"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."
 

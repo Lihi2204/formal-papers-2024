@@ -16,7 +16,7 @@ public import Papers.arxiv_2407_10051.Preliminaries
 # Defining Set $D$, Exponential Sum $S$, and Zero-Count Lemma 4.2
 
 Formalization of the defining set $D$, Lemma 4.1, the exponential
-sum $S$ and Equation (4.5), and the zero-count function $N(a, b)$ with Lemma 4.2 of Mengzhen
+sum $S$ and Equation (4.4), and the zero-count function $N(a, b)$ with Lemma 4.2 of Mengzhen
 Zhao and Yanxun Chang, *The weight distributions of some linear
 codes derived from Kloosterman sums* (`arXiv:2407.10051v1`).
 
@@ -31,14 +31,14 @@ codes derived from Kloosterman sums* (`arXiv:2407.10051v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.10051v1`, Sections 3--4): `\label{D}`,
-  Lemma 4.1, Equation (4.5), and Lemma 4.2.
+- `main.tex` (`arXiv:2407.10051v1`, Sections 3--4): Equation (3.1),
+  Lemma 4.1, Equation (4.4), and Lemma 4.2.
 
 ## Formalization Notes
 
 None.
 -/
-@[expose] public section
+public section
 namespace Papers.arxiv_2407_10051
 open Finset
 /-! ### 1. Defining Set $D$ and Lemma 4.1 -/
@@ -118,12 +118,12 @@ noncomputable def definingSet : Finset (Fq × Fq) :=
   (Finset.univ.erase (0, 0)).filter fun xy : Fq × Fq ↦ trace1m Fq p (xy.1 + xy.2 ^ (p ^ t - 1)) = 0
 variable {Fq p t}
 /-- Membership in `definingSet Fq p t`. -/
-@[simp, grind =] theorem mem_definingSet_iff {xy : Fq × Fq} : xy ∈ definingSet Fq p t ↔ xy ≠ (0, 0)
+@[grind =] theorem mem_definingSet_iff {xy : Fq × Fq} : xy ∈ definingSet Fq p t ↔ xy ≠ (0, 0)
     ∧ trace1m Fq p (xy.1 + xy.2 ^ (p ^ t - 1)) = 0 := by simp [definingSet]
 /-- The origin $(0, 0)$ does not belong to `definingSet Fq p t`. -/
 theorem zero_notMem_definingSet : ((0, 0) : Fq × Fq) ∉ definingSet Fq p t := by simp [definingSet]
 /-- Character-sum representation of `definingSet Fq p t` from the proof of Lemma 4.1
-(`\label{length}`, lines 326--327). -/
+(Lemma 4.1, lines 326--327). -/
 theorem card_definingSet_eq_charSum (ht : 0 < t) : ((definingSet Fq p t).card : ℂ) = (1 / (p : ℂ)) *
     (∑ xy : Fq × Fq, ∑ z : ZMod p, AddChar.FiniteField.stdAddChar Fq (algebraMap (ZMod p) Fq z *
     (xy.1 + xy.2 ^ (p ^ t - 1)))) - 1 := by
@@ -160,7 +160,7 @@ theorem card_definingSet (ht : 0 < t) (hq : Fintype.card Fq = p ^ (2 * t)) : (de
       hq, smul_eq_mul, ← pow_add]; congr 1; omega
   rw [hdef_eq, Finset.card_erase_of_mem h0_mem, hS0_card]
 end DefiningSet
-/-! ### 2. Exponential Sum $S$, Carlitz--Waring Expansion, and Equation (4.5) -/
+/-! ### 2. Exponential Sum $S$, Carlitz--Waring Expansion, and Equation (4.4) -/
 section ExponentialSumS
 variable (Fq : Type*) [Field Fq] [Fintype Fq] [DecidableEq Fq] (p t : ℕ) [Fact p.Prime] [Algebra
   (ZMod p) Fq]
@@ -219,7 +219,7 @@ theorem deltaCharSum_eq_carlitz_waring (ht : 0 < t) (hq : Fintype.card Fq = p ^ 
       [kloostermanSumCanonical_eq_carlitz_waring ht hq hz2, neg_neg]
   rw [Finset.sum_congr rfl hterm, Finset.sum_comm]; refine Finset.sum_congr rfl fun i _ ↦ by rw [←
     Finset.mul_sum]
-/-- **Equation (4.5) (`\label{S}`, line 417)**: $\|S\| \le 2(p - 1)\sqrt{p^t}$. -/
+/-- **Equation (4.4) (line 417)**: $\|S\| \le 2(p - 1)\sqrt{p^t}$. -/
 theorem norm_deltaCharSum_le (ht : 0 < t) (hq : Fintype.card Fq = p ^ (2 * t)) : ‖deltaCharSum Fq p
     t‖ ≤ 2 * ((p : ℝ) - 1) * Real.sqrt ((p : ℝ) ^ t) := by
   classical
@@ -236,12 +236,12 @@ theorem norm_deltaCharSum_le (ht : 0 < t) (hq : Fintype.card Fq = p ^ (2 * t)) :
   refine hle.trans_eq ?_
   rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, ZMod.card,
     nsmul_eq_mul, Nat.cast_sub (Fact.out : p.Prime).one_le, Nat.cast_one]; ring
-/-- Real absolute-value form of Equation (4.5). -/
+/-- Real absolute-value form of Equation (4.4). -/
 theorem abs_deltaCharSumInt_le_real (ht : 0 < t) (hq : Fintype.card Fq = p ^ (2 * t)) :
     |(deltaCharSumInt Fq p t : ℝ)| ≤ 2 * ((p : ℝ) - 1) * Real.sqrt ((p : ℝ) ^ t) := by
   have h := norm_deltaCharSum_le (Fq := Fq) (p := p) (t := t) ht hq; rw [←
     coe_deltaCharSumInt_eq_deltaCharSum, Complex.norm_intCast] at h; exact h
-/-- Sharp integer bound $|S| \le p^t - p$ for $t > 2$ ($t \ge 3$), deduced from Equation (4.5). -/
+/-- Sharp integer bound $|S| \le p^t - p$ for $t > 2$ ($t \ge 3$), deduced from Equation (4.4). -/
 theorem abs_deltaCharSumInt_le (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) : |deltaCharSumInt
     Fq p t| ≤ (p : ℤ) ^ t - (p : ℤ) := by
   have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le; have hreal := abs_deltaCharSumInt_le_real (Fq :=
@@ -285,7 +285,7 @@ def memBaseFieldUnits (p : ℕ) [Fact p.Prime] [Algebra (ZMod p) Fq] (a : Fq) : 
   z ≠ 0 ∧ algebraMap (ZMod p) Fq z = a
 /-- Unfolding equivalence for `memBaseFieldUnits`. -/
 @[grind =] theorem memBaseFieldUnits_iff {p : ℕ} [Fact p.Prime] [Algebra (ZMod p) Fq] {a : Fq} :
-  memBaseFieldUnits p a ↔ ∃ z : ZMod p, z ≠ 0 ∧ algebraMap (ZMod p) Fq z = a := Iff.rfl
+  memBaseFieldUnits p a ↔ ∃ z : ZMod p, z ≠ 0 ∧ algebraMap (ZMod p) Fq z = a := by rfl
 /-- Decidability of `memBaseFieldUnits p` when `Fq` has decidable equality. -/
 scoped instance instDecidablePredMemBaseFieldUnits {p : ℕ} [Fact p.Prime] [DecidableEq Fq]
     [Algebra (ZMod p) Fq] : DecidablePred (memBaseFieldUnits (Fq := Fq) p) := fun a ↦
@@ -399,14 +399,14 @@ theorem card_filter_erase_zero_pow_sub_one_trace_zero {p t : ℕ} [Fact p.Prime]
   rw [Finset.sum_congr rfl hterm, Finset.sum_const, smul_eq_mul, mul_comm]
 variable (Fq) in
 /-- The zero-count $N(a, b) = |\{(x, y) \in D : \mathrm{Tr}_1^m(a x + b y) = 0\}|$ from Lemma 4.2
-(`\label{weight}`, line 334). -/
+(line 334). -/
 noncomputable def zeroCountD (p t : ℕ) [Fact p.Prime] [Algebra (ZMod p) Fq] (a b : Fq) : ℕ :=
   ((definingSet Fq p t).filter fun xy : Fq × Fq ↦ trace1m Fq p (a * xy.1 + b * xy.2) = 0).card
 /-- Definitional equation for `zeroCountD`. -/
 theorem zeroCountD_def {p t : ℕ} [Fact p.Prime] [Algebra (ZMod p) Fq] (a b : Fq) :
     zeroCountD Fq p t a b =
       ((definingSet Fq p t).filter fun xy : Fq × Fq ↦
-        trace1m Fq p (a * xy.1 + b * xy.2) = 0).card := rfl
+        trace1m Fq p (a * xy.1 + b * xy.2) = 0).card := by rfl
 /-- Every zero-count `zeroCountD Fq p t a b` is at most `(definingSet Fq p t).card`. -/
 theorem zeroCountD_le_card_definingSet {p t : ℕ} [Fact p.Prime] [Algebra (ZMod p) Fq] (a b : Fq) :
   zeroCountD Fq p t a b ≤ (definingSet Fq p t).card := Finset.card_filter_le _ _
@@ -668,7 +668,7 @@ theorem zeroCountD_of_memBaseFieldUnits_trace_ne_zero {α : Fq} {p t : ℕ} [Fac
     deltaCharSumInt Fq p t := by
   rw [zeroCountD_of_memBaseFieldUnits_ne_zero ht hq hα ha hb, ite_eq_right_iff.mpr fun h ↦ (htr
     h).elim]
-/-- **Lemma 4.2 (`\label{weight}`, complete four-branch statement)**: explicit evaluation of $N(a,
+/-- **Lemma 4.2 (complete four-branch statement)**: explicit evaluation of $N(a,
 b)$ across all four branches for $(a, b) \neq (0, 0)$. -/
 theorem zeroCountD_eq_ite {α : Fq} {p t : ℕ} [Fact p.Prime] [Algebra (ZMod p) Fq]
     (ht : 0 < t) (hq : Fintype.card Fq = p ^ (2 * t)) (hα :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Tasbihi, Frank R. Kschischang, "On
-   Binary Shadow Codes", arXiv:2408.09287 (v1), https://arxiv.org/abs/2408.09287. Original paper
+   Binary Shadow Codes", arXiv:2408.09287 (v3), https://arxiv.org/abs/2408.09287. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Algebra.Polynomial
 # Shadow Codes of Degree at Most 1 and Theorem 4
 
 This module formalizes Section 4 of Amir Tasbihi and Frank R. Kschischang,
-*"On Binary Shadow Codes"* (`arXiv:2408.09287v1`).
+*"On Binary Shadow Codes"* (`arXiv:2408.09287v3`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ This module formalizes Section 4 of Amir Tasbihi and Frank R. Kschischang,
 
 ## Source correspondence
 - Section 4 (`main.tex` lines 392–471), Eqs. (14)–(19), Theorem 4 (`thm:k sqrt n`),
-  `arXiv:2408.09287v1`.
+  `arXiv:2408.09287v3`.
 
 ## Formalization Notes
 None.

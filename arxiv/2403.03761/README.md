@@ -1,5 +1,7 @@
 # Parameterized Quantum Comb and Simpler Circuits for Reversing Unknown Qubit-Unitary Operations
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of `arXiv:2403.03761v2` (*npj Quantum Information* 11, Article 32 (2025)) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero unproved axioms or external megatheorems.
 
 ## Formalization Notes

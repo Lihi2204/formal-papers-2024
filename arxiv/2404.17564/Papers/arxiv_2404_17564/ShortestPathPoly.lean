@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammed Elaroussi, Lhouari Nourine, Simon
-   Vilmin, "Half-space separation in monophonic convexity", arXiv:2404.17564 (v1),
-   https://arxiv.org/abs/2404.17564v1. Original paper copyright (c) 2024 the author(s), licensed
+   Vilmin, "Half-space separation in monophonic convexity", arXiv:2404.17564 (v3),
+   https://arxiv.org/abs/2404.17564v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import PaperLib.Computability.Complexity.PolynomialTime.Composition
 This module formalizes the polynomial-time shortest-path distance and prefix reconstruction
 subroutines needed for Section 3.1 (linkage along a shortest path) of Mohammed Elaroussi,
 Lhouari Nourine, and Simon Vilmin, *"Half-space separation in monophonic convexity"*
-(`arXiv:2404.17564v1`), on canonical `SimpleGraph.FinGraph` carriers under standard Lean axioms:
+(`arXiv:2404.17564v3`), on canonical `SimpleGraph.FinGraph` carriers under standard Lean axioms:
 
 1. **Polynomial-time BFS distance (`bfsDist`)**:
    - `computableInPolyTime_bfsDist` and `bfsDist_eq_dist` (`bfsDist I u.1 v.1 = I.2.dist u v`

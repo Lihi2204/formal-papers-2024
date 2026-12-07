@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vikrant Malik, Taylan Kargin, Victoria
    Kostina, Babak Hassibi, "A Distributionally Robust Approach to Shannon Limits using the
-   Wasserstein Distance", arXiv:2405.06528 (v1), https://arxiv.org/abs/2405.06528. Original
+   Wasserstein Distance", arXiv:2405.06528 (v2), https://arxiv.org/abs/2405.06528. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 /-!
 # Distributionally Robust Channel Capacity Under the 2-Wasserstein Ambiguity Set
 
-Formalization of Section II.B and Appendix B of `arXiv:2405.06528v1` (compiled IEEEtran equation
+Formalization of Section II.B and Appendix B of `arXiv:2405.06528v2` (compiled IEEEtran equation
 numbers `(1)–(54)`):
 
 1. **Single-channel and compound capacity-cost definitions** (`\eqref{eq:wccap}` Eq. `(14)`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei Zhou, "Rules and Algorithms for
-   Objective Construction of Fuzzy Sets", arXiv:2404.11629 (v1),
+   Objective Construction of Fuzzy Sets", arXiv:2404.11629 (v2),
    https://arxiv.org/abs/2404.11629. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.MonotoneConvergence
 /-!
 # Core Representation Theorem for Objective Fuzzy Set Construction
 
-Formalization of Theorem 3 of `arXiv:2404.11629v1` (*Rules and Algorithms for Objective
+Formalization of Theorem 3 of `arXiv:2404.11629v2` (*Rules and Algorithms for Objective
 Construction of Fuzzy Sets* by Lei Zhou) under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 

@@ -17,24 +17,25 @@ import Mathlib.Topology.Connected.Basic
 /-!
 # Classification of Proper Triharmonic Frenet Helices in Sol
 
-This module formalizes Sections 3 and 4 (`\label{sec-results}` and `\label{Sec-proofs}`) of
+This module formalizes Sections 3 and 4 (`main.tex:312`, `main.tex:326`) of
 Montaldo and Ratto, `arXiv:2404.01963` (v1), classifying proper triharmonic Frenet helices in the
 3-dimensional Riemannian manifold $\mathrm{Sol}$.
 
 ## Main declarations
 
-* **Frenet helices (`\label{Def-helix}`)**: `IsSolFrenetHelixOn` and `IsSolFrenetHelix`, with
-  reduced tritension equations `triharmonicEqT_of_helix`, `triharmonicEqN_of_helix`
-  (`\label{Tau3-EqNbis}`), and `triharmonicEqB_of_helix` (`\label{Tau3-EqBbis}`).
-* **Vertical frame rigidity (`\label{Th-N3=0}`)**:
+* **Frenet helices (Definition 3.1)**: `IsSolFrenetHelixOn` and `IsSolFrenetHelix`, with
+  reduced tritension equations `IsSolFrenetHelixOn.triharmonicEqT_eq_zero`,
+  `IsSolFrenetHelixOn.triharmonicEqN_eq` (Eq. (4.3)), and
+  `IsSolFrenetHelixOn.triharmonicEqB_eq` (Eq. (4.4)).
+* **Vertical frame rigidity (Lemma 4.1)**:
   `IsSolFrenetHelixOn.frameCoord3_solPrincipalNormal_eq_zero` ($N_3 \equiv 0$) and
   `IsSolFrenetHelixOn.const_frameCoord3_of_isPreconnected` ($T_3$ and $B_3$ constant).
-* **Explicit exponential helix family (`\label{T3N3B3}`–`\label{parametrizations-c2}`)**:
+* **Explicit exponential helix family (Eqs. (4.8)–(4.14))**:
   `frameCoord3_solPrincipalNormal_eq`, `frameCoord3_solBinormal_eq`, `expHelix`, and the ODE
   integration theorem `IsSolFrenetHelixOn.eqOn_expHelix_of_frameCoord3_eq`.
-* **Canonical helices and Theorem `\ref{Th-main-Existence}`**:
+* **Canonical helices and Theorem 3.2**:
   `not_isProperTriharmonicHelixWithin` and `not_isProperTriharmonicHelix` (showing that no
-  Frenet helix in `Sol` is proper triharmonic under `\label{3-harmonicity-curves}`).
+  Frenet helix in `Sol` is proper triharmonic under Eq. (2.11)).
 
 ## Formalization notes
 
@@ -45,9 +46,11 @@ Montaldo and Ratto, `arXiv:2404.01963` (v1), classifying proper triharmonic Fren
   no Frenet helix in `Sol` is proper triharmonic under Eq. (2.11) (`not_isProperTriharmonicHelix`):
   both `canonicalHelixPlus` ($b = 1/2$) and `canonicalHelixMinus` ($b = -1/2$) satisfy
   $\tau_3(\gamma_\pm)(s) = \frac{1}{4} N(s) \neq 0$ (`curveTritension_canonicalHelixPlus_eq`,
-  `curveTritension_canonicalHelixMinus_eq`). Reversing the sign of the second curvature term
-  recovers the $(1/2, \pm 1/2)$ classification up to isometries of `Sol`
-  (`exists_isProperTriharmonicHelixWithFlippedCurvatureSign_iff` in `CanonicalHelices.lean`).
+  `curveTritension_canonicalHelixMinus_eq`). Reversing the sign of only the $T$-orthogonal
+  (normal-plane) part $(\nabla_T^2 T)^\perp$ of the second curvature term (via
+  $+2 R((\nabla_T^2 T)^\perp, \nabla_T T) T$) recovers the $(1/2, \pm 1/2)$ classification up to
+  isometries of `Sol` (`exists_isProperTriharmonicHelixWithFlippedCurvatureSign_iff` in
+  `CanonicalHelices.lean`).
 -/
 
 public section
@@ -60,9 +63,9 @@ noncomputable section
 
 namespace Papers.arxiv_2404_01963
 
-/-! ### 1. Frenet helices (`\label{Def-helix}`) and reduced tritension equations -/
+/-! ### 1. Frenet helices (Definition 3.1) and reduced tritension equations -/
 
-/-- A **Frenet helix** (`\label{Def-helix}`) on an open parameter set $U \subseteq \mathbb{R}$ in
+/-- A **Frenet helix** (Definition 3.1) on an open parameter set $U \subseteq \mathbb{R}$ in
 `Sol`: a Frenet curve with constant geodesic curvature $\kappa(s) = a > 0$ and constant torsion
 $\tau(s) = b$ on $U$. -/
 structure IsSolFrenetHelixOn (γ : ℝ → Sol) (U : Set ℝ) (a b : ℝ) : Prop where
@@ -95,7 +98,7 @@ private lemma iteratedDeriv_eq_zero_of_constOn_open {f : ℝ → ℝ} {U : Set �
     rw [iteratedDeriv_succ]
     exact deriv_eq_zero_of_constOn_open hU (fun r hr ↦ ih hr) hs
 
-/-- Along a Frenet helix, `triharmonicEqT` (`\label{Tau3-EqT}`) vanishes identically. -/
+/-- Along a Frenet helix, `triharmonicEqT` (Eq. (2.12)) vanishes identically. -/
 theorem IsSolFrenetHelixOn.triharmonicEqT_eq_zero {γ : ℝ → Sol} {U : Set ℝ} {a b : ℝ}
     (hγ : IsSolFrenetHelixOn γ U a b) {s : ℝ} (hs : s ∈ U) :
     triharmonicEqT γ U s = 0 := by
@@ -106,7 +109,7 @@ theorem IsSolFrenetHelixOn.triharmonicEqT_eq_zero {γ : ℝ → Sol} {U : Set �
     iteratedDeriv_eq_zero_of_constOn_open hγ.frenet.isOpen hγ.curvature_eq 2 hs]
   ring
 
-/-- Along a Frenet helix, `triharmonicEqN` reduces to (`\label{Tau3-EqNbis}`):
+/-- Along a Frenet helix, `triharmonicEqN` reduces to (Eq. (4.3)):
 $a [a^4 - 2 a b B_3 T_3 + (2 a^2 + b^2)(1 + b^2 - 2 B_3^2)]$. -/
 theorem IsSolFrenetHelixOn.triharmonicEqN_eq {γ : ℝ → Sol} {U : Set ℝ} {a b : ℝ}
     (hγ : IsSolFrenetHelixOn γ U a b) {s : ℝ} (hs : s ∈ U) :
@@ -123,7 +126,7 @@ theorem IsSolFrenetHelixOn.triharmonicEqN_eq {γ : ℝ → Sol} {U : Set ℝ} {a
     iteratedDeriv_eq_zero_of_constOn_open hγ.frenet.isOpen hγ.torsion_eq 1 hs]
   ring
 
-/-- Along a Frenet helix, `triharmonicEqB` reduces to (`\label{Tau3-EqBbis}`):
+/-- Along a Frenet helix, `triharmonicEqB` reduces to (Eq. (4.4)):
 $2 a N_3 (2 a^2 B_3 + b^2 B_3 + a b T_3)$. -/
 theorem IsSolFrenetHelixOn.triharmonicEqB_eq {γ : ℝ → Sol} {U : Set ℝ} {a b : ℝ}
     (hγ : IsSolFrenetHelixOn γ U a b) {s : ℝ} (hs : s ∈ U) :
@@ -141,7 +144,7 @@ theorem IsSolFrenetHelixOn.triharmonicEqB_eq {γ : ℝ → Sol} {U : Set ℝ} {a
     iteratedDeriv_eq_zero_of_constOn_open hγ.frenet.isOpen hγ.torsion_eq 2 hs]
   ring
 
-/-! ### 2. Lemma `\ref{Th-N3=0}`: vanishing of $N_3$ and constancy of $T_3, B_3$ -/
+/-! ### 2. Lemma 4.1: vanishing of $N_3$ and constancy of $T_3, B_3$ -/
 
 private lemma subsingleton_of_isPreconnected_finite {S : Set ℝ}
     (hconn : IsPreconnected S) (hfin : S.Finite) : S.Subsingleton := by
@@ -158,7 +161,7 @@ private lemma subsingleton_of_isPreconnected_finite {S : Set ℝ}
     ⟨z, hzS, hzne, hzn⟩
   exact hzn ⟨hzS, hzne⟩
 
-/-- **Lemma `\ref{Th-N3=0}` (i)**: For any proper triharmonic Frenet helix in `Sol`, the vertical
+/-- **Lemma 4.1 (i)**: For any proper triharmonic Frenet helix in `Sol`, the vertical
 component $N_3(s) = \langle N(s), E_3 \rangle$ vanishes identically along $\gamma$. -/
 theorem IsSolFrenetHelixOn.frameCoord3_solPrincipalNormal_eq_zero {γ : ℝ → Sol} {U : Set ℝ}
     {a b : ℝ} (hγ : IsSolFrenetHelixOn γ U a b)
@@ -193,7 +196,7 @@ theorem IsSolFrenetHelixOn.frameCoord3_solPrincipalNormal_eq_zero {γ : ℝ → 
     nlinarith
   nlinarith
 
-/-- **Lemma `\ref{Th-N3=0}` (ii)**: Along a proper triharmonic Frenet helix on a connected open
+/-- **Lemma 4.1 (ii)**: Along a proper triharmonic Frenet helix on a connected open
 interval $U \subseteq \mathbb{R}$, both vertical frame coordinates $T_3$ and $B_3$ are constant. -/
 theorem IsSolFrenetHelixOn.const_frameCoord3_of_isPreconnected {γ : ℝ → Sol} {U : Set ℝ}
     {a b : ℝ} (hγ : IsSolFrenetHelixOn γ U a b) (hconn : IsPreconnected U)
@@ -285,10 +288,10 @@ theorem IsSolFrenetHelixOn.const_frameCoord3_of_isPreconnected {γ : ℝ → Sol
   · exact ⟨1, 0, by ring, fun s hs ↦ False.elim (hU ⟨s, hs⟩),
       fun s hs ↦ False.elim (hU ⟨s, hs⟩)⟩
 
-/-! ### 3. Coordinate formulas `\ref{T3N3B3}` and exponential helix family -/
+/-! ### 3. Coordinate formulas (Eq. (4.8)) and exponential helix family -/
 
 /-- Vertical component $N_3(s) = \frac{1}{\kappa(s)}(z''(s) - e^{2z(s)} x'(s)^2 +
-e^{-2z(s)} y'(s)^2)$ (`\label{T3N3B3}` (ii)). -/
+e^{-2z(s)} y'(s)^2)$ (Eq. (4.8)(ii)). -/
 theorem IsSolFrenetCurveOn.frameCoord3_solPrincipalNormal_eq {γ : ℝ → Sol} {U : Set ℝ}
     (hγ : IsSolFrenetCurveOn γ U) {s : ℝ} (hs : s ∈ U) :
     frameCoord3 (γ s) (solPrincipalNormal γ U s) =
@@ -300,7 +303,7 @@ theorem IsSolFrenetCurveOn.frameCoord3_solPrincipalNormal_eq {γ : ℝ → Sol} 
   simp
 
 /-- Vertical component $B_3(s) = \frac{1}{\kappa(s)}(-y'(s) x''(s) + x'(s)(y''(s) - 4 y'(s) z'(s)))$
-(`\label{T3N3B3}` (iii)). -/
+(Eq. (4.8)(iii)). -/
 theorem IsSolFrenetCurveOn.frameCoord3_solBinormal_eq {γ : ℝ → Sol} {U : Set ℝ}
     (hγ : IsSolFrenetCurveOn γ U) {s : ℝ} (hs : s ∈ U) :
     let x' := deriv (fun r ↦ (γ r).x) s
@@ -328,7 +331,7 @@ theorem IsSolFrenetCurveOn.frameCoord3_solBinormal_eq {γ : ℝ → Sol} {U : Se
           (deriv (deriv (fun r ↦ (γ r).x)) s +
             2 * deriv (fun r ↦ (γ r).x) s * deriv (fun r ↦ (γ r).z) s)) * hexp
 
-/-- The 4-sign, 4-parameter exponential helix family (`\label{x1}`–`\label{parametrizations-c2}`):
+/-- The 4-sign, 4-parameter exponential helix family (Eqs. (4.12)–(4.14)):
 $$\gamma_{\sigma_x, \sigma_y}(s) = \left(
   -\sigma_x \frac{\sqrt{1 - c_1^2}}{c_1 \sqrt{2 c_2}} e^{-c_1 s} + c_x,\;
   \sigma_y \frac{\sqrt{(1 - c_1^2) c_2}}{c_1 \sqrt{2}} e^{c_1 s} + c_y,\;
@@ -683,7 +686,7 @@ theorem triharmonicEqN_expHelix_pos {σx σy c₁ c₂ cx cy : ℝ}
   exact mul_pos (mul_pos (mul_pos (by norm_num) hhel.curvature_pos_const) (sq_pos_of_ne_zero hc₁0))
     h1c
 
-/-! ### 4. ODE integration (`\label{z1}`–`\label{parametrizations-c2}`) and classification -/
+/-! ### 4. ODE integration (Eqs. (4.9)–(4.14)) and classification -/
 
 private lemma eq_const_of_deriv_eq_zero_on_open_preconnected {f : ℝ → ℝ} {U : Set ℝ}
     (hU : IsOpen U) (hconn : IsPreconnected U) (hf : ContDiffOn ℝ ∞ f U)
@@ -731,7 +734,7 @@ private lemma eq_const_of_deriv_eq_zero_on_open_preconnected {f : ℝ → ℝ} {
   exact hloc.apply_eq_of_isPreconnected (isPreconnected_univ : IsPreconnected (Set.univ : Set U))
     (mem_univ ⟨s, hs⟩) (mem_univ ⟨s₀, hs₀⟩)
 
-/-- **ODE Integration (`\label{z1}`–`\label{parametrizations-c2}`)**: Any Frenet helix $\gamma$ on a
+/-- **ODE Integration (Eqs. (4.9)–(4.14))**: Any Frenet helix $\gamma$ on a
 nonempty connected open set $U \subseteq \mathbb{R}$ with $N_3 \equiv 0$ and constant $T_3 = c_1$
 coincides on $U$ with `expHelix σx σy c₁ c₂ cx cy` for some $\sigma_x, \sigma_y \in \{-1, 1\}$,
 $0 < |c_1| < 1$, $c_2 > 0$, and $c_x, c_y \in \mathbb{R}$. -/
@@ -1022,7 +1025,7 @@ theorem IsSolFrenetHelixOn.eqOn_expHelix_of_frameCoord3_eq {γ : ℝ → Sol} {U
   · rw [z_expHelix]; exact hz_eq s hs
 
 /-- **Complete non-existence of proper triharmonic Frenet helices
-(`\label{3-harmonicity-curves}`)**: On any nonempty connected open parameter set
+(Eq. (2.11))**: On any nonempty connected open parameter set
 $U \subseteq \mathbb{R}$, no Frenet helix in `Sol` satisfies `IsProperTriharmonicCurveWithin`
 (`curveTritensionWithin = 0`). -/
 theorem not_isProperTriharmonicHelixWithin {γ : ℝ → Sol} {U : Set ℝ} {a b : ℝ}
@@ -1100,7 +1103,7 @@ theorem not_isProperTriharmonicHelixWithin {γ : ℝ → Sol} {U : Set ℝ} {a b
   linarith
 
 /-- Global specialization of `not_isProperTriharmonicHelixWithin`: no global Frenet helix in `Sol`
-is proper triharmonic under `\label{3-harmonicity-curves}`. -/
+is proper triharmonic under Eq. (2.11). -/
 theorem not_isProperTriharmonicHelix {γ : ℝ → Sol} {a b : ℝ}
     (hγ : IsSolFrenetHelix γ a b) :
     ¬ IsProperTriharmonicCurve solModelWithCorners solLeviCivita γ := by

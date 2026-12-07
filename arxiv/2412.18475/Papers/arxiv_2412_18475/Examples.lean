@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nikhil Manoj, G. D. Veerappa Gowda, and Sudarshan Kumar K., "A positivity-preserving second-order
-scheme for multi-dimensional systems of non-local conservation laws", arXiv:2412.18475v1
-(2024-12-24), https://arxiv.org/abs/2412.18475v1. Original paper copyright (c) 2024 the authors,
+scheme for multi-dimensional systems of non-local conservation laws", arXiv:2412.18475v2
+(2024-12-24), https://arxiv.org/abs/2412.18475v2. Original paper copyright (c) 2024 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Concrete analytical convolution kernels, discontinuous multi-region initial density profiles,
 nonlocal Keyfitz–Kranzer conservation law fluxes, CFL parameter verifications from Section 7 of
-`arXiv:2412.18475v1`, and a joint intended-domain non-vacuity instantiation of Theorem 5.1,
+`arXiv:2412.18475v2`, and a joint intended-domain non-vacuity instantiation of Theorem 5.1,
 Corollary 5.1, and Theorem 6.1 on a genuinely spatially inhomogeneous, cross-species nonlocally
 coupled $2 \times 2$ two-dimensional conservation law system.
 
@@ -58,7 +58,7 @@ coupled $2 \times 2$ two-dimensional conservation law system.
 
 ## Source correspondence
 
-- `final.tex` (`arXiv:2412.18475v1`):
+- `final.tex` (`arXiv:2412.18475v2`):
   - Section 7 (`\label{section:numericalexp}`, line 812): $\theta = 0.5$, $\alpha = \beta = 1/6$.
   - Section 7, Example 1 (`\label{ex-cm1}`, `\eqref{eq:kern_crowd}`, `\eqref{eq:ic}`,
     lines 830–845): `unnormRadialCubicKernel`, `radialCubicKernel`, `radialCubicKernel_anti_radius`,

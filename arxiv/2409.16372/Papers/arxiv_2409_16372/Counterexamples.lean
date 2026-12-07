@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rohan Bolle, Ibrahim Jarra, Jeffery A.
    Secrest, "An Exposition on the Kaniadakis \kappa-Deformed Decay Differential Equation",
-   arXiv:2409.16372 (v1), https://arxiv.org/abs/2409.16372. Original paper copyright (c) 2024
+   arXiv:2409.16372 (v2), https://arxiv.org/abs/2409.16372. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,13 +22,13 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Counterexamples for Compiled Source Discrepancies (`arXiv:2409.16372v1`)
+# Counterexamples for Compiled Source Discrepancies (`arXiv:2409.16372v2`)
 
 Formalizes genuine-carrier disproofs on the shared paper carriers (`Real.kExp`, `Real.kLog`,
 `Real.kNum`, `Real.kMul`, `paperKMul`, `kLogOneAddTaylorPoly5`, `SolvesDecayODE`,
 `SolvesKappaDecayODE`, `kappaDecaySlope`, `picardApprox`, `kappaSqrtSeries`, `kappaDecaySeries`,
 `kappaAB2Step`, `rk4Step`) witnessing all nine mathematical discrepancies in
-`IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v1`), proved entirely
+`IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v2`), proved entirely
 under standard Lean axioms.
 
 ## Main declarations
@@ -102,7 +102,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v1`):
+* `IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v2`):
   - Line 88: `tendsto_kLog_div_log_nhdsGT_zero`, `not_tendsto_kLog_div_log_zero`,
     `not_isEquivalent_kLog_log_nhdsGT_zero`, `not_isEquivalent_kLog_log_nhds_zero`,
     `not_tendsto_kLog_div_log_zero_half`.
@@ -141,7 +141,7 @@ under standard Lean axioms.
 ## Source discrepancies
 
 All nine items documented in `Papers/arxiv-2409.16372/README.md` (`## Formalization Notes`) for
-compiled `IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v1`) are
+compiled `IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v2`) are
 disproved here on the shared paper carriers satisfying the source's standing assumptions.
 -/
 

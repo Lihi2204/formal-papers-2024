@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "Decentralized Neural
-   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v1),
+   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v2),
    https://arxiv.org/abs/2409.06746. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,16 +12,16 @@ module
 public import Papers.arxiv_2409_06746.ReliabilityWeights
 
 /-!
-# Case-2 Refutations of Theorem 4 and Robust Erratum Repairs (`arXiv:2409.06746v1`, §4.4)
+# Formal Refutations of Theorem 4 and Robust Erratum Repairs (`arXiv:2409.06746v2`, §4.4)
 
-This module formalizes the standard-Lean-axioms Case-2 disproofs of Theorem 4 (`lines 319–369`)
+This module formalizes the standard-Lean-axioms formal disproofs of Theorem 4 (`lines 319–369`)
 and the external damped erratum-repair robust convergence theorems from Section 4.4 of Ronald
 Katende, *"Decentralized Neural Networks for Robust and Scalable Eigenvalue Computation"*
-(`arXiv:2409.06746v1`).
+(`arXiv:2409.06746v2`).
 
 ## Main declarations
 
-- **Case-2 refutations of Theorem 4 (`lines 319–369`)**:
+- **Formal refutations of Theorem 4 (`lines 319–369`)**:
   - `thm4_refuted_expected_mean_drift_general`, `thm4_refuted_expected_mean_drift`: under
     genuine infinite-product Bernoulli link failures on `linkFailureMeasure`, adapted doubly
     stochastic weights, and uniform failure probability $p_{\mathrm{fail}} = 1/2 < 1$,
@@ -32,16 +32,18 @@ Katende, *"Decentralized Neural Networks for Robust and Scalable Eigenvalue Comp
   - `thm4_refuted_unionGraph_cesaro_freeze`: even with `unionGraph G = C₁₀` connected, $G_0 =
     C_{10}$ and $G_{t+1} = \bot$ ($W_{t+1} = \mathbf{I}$) yields Cesàro limit $\mathbf{I}$
     (eigenvalue $1$ with multiplicity $10$, refuting `line 365`) and freezes away from consensus.
-- **External erratum-repair expected convergence (`timeVaryingDampedIterate`)**:
+- **External erratum-repair expected convergence (`timeVaryingDampedIterate` & stochastic
+  Assumption 4)**:
   - `timeVaryingDampedIterate`, `erratumRepair_timeVarying_consensus_error_decay`,
-    `erratumRepair_dampedConsensus_robust_expectation`.
+    `erratumRepair_dampedConsensus_robust_expectation`,
+    `erratumRepair_dampedConsensus_stochastic_error_bound`.
 
 ## Source correspondence
 
 Corresponds to `Distributed_NN_Eigen_Paper.tex`
-(`arXiv:2409.06746v1`):
+(`arXiv:2409.06746v2`):
 - §4.4 Theorem 4 (`lines 319–370`).
-- `README.md#formalization-notes` for full Case-2 refutation and repair analysis.
+- `README.md#formalization-notes` for full refutation and repair analysis.
 -/
 
 public section
@@ -49,13 +51,13 @@ public section
 namespace Papers.arxiv_2409_06746
 
 open Matrix SimpleGraph Filter MeasureTheory ProbabilityTheory
-open scoped BigOperators Matrix Topology
+open scoped BigOperators Matrix Topology Papers.arxiv_2409_06746
 
-/-! ### 1. Case-2 Refutations of Theorem 4 (`lines 319–369`) -/
+/-! ### 1. Formal Refutations of Theorem 4 (`lines 319–369`) -/
 
-section Case2RefutationsThm4
+section RefutationsThm4
 
-/-- **Case-2 Refutation of Theorem 4 — General Mean Drift (`lines 319–369`)**:
+/-- **Formal Refutation of Theorem 4 — General Mean Drift (`lines 319–369`)**:
 For ANY nonempty agent set `V`, ANY sequence of doubly stochastic expected weight matrices `W`,
 ANY positive target eigenvalue `0 < lamStar` (Assumption 1), and exact consistent estimator
 `f := fun _ ↦ lamStar`, the deterministic expected trajectory `timeVaryingConsensusIterate`
@@ -121,7 +123,7 @@ theorem thm4_refuted_expected_mean_drift_general {V : Type*} [Fintype V] [Decida
   rw [hval] at hmul
   exact not_tendsto_nhds_of_tendsto_atTop htend lamStar hmul
 
-/-- **Case-2 Refutation of Theorem 4 — Genuine Bernoulli Link Failures (`lines 319–369`)**:
+/-- **Formal Refutation of Theorem 4 — Genuine Bernoulli Link Failures (`lines 319–369`)**:
 On `EdgeFailureSpace (Fin 10)` with `linkFailureMeasure q` (`p_fail = 1 / 2 ≤ 1 / 2 < 1`),
 connected `G t := cycleGraph 10` (`unionGraph G = C₁₀`), doubly stochastic `W k ω :=
 randomLaplacianWeightMatrix G (1 / 10) k ω` (adapted to `randomActiveGraph G k ω`), expected
@@ -246,7 +248,7 @@ theorem thm4_refuted_expected_mean_drift :
     exact tendsto_natCast_atTop_atTop.atTop_mul_pos (by norm_num : (0 : ℝ) < 3) tendsto_const_nhds
   exact ⟨htend, not_tendsto_nhds_of_tendsto_atTop htend 3⟩
 
-/-- **Case-2 Refutation of Theorem 4 on Literal Equation (355) (`localDiffUpdateIterate`,
+/-- **Formal Refutation of Theorem 4 on Literal Equation (355) (`localDiffUpdateIterate`,
 `lines 319–355`)**:
 Even with deterministic zero link failures ($p_{ij}(t) = 0 < 1$ so $\mathcal{G}_t = C_{10}$ is
 connected at every step) and exact consistent predictor $\mathbf{f} = 3\mathbf{1}$, literal
@@ -265,7 +267,7 @@ theorem thm4_refuted_localDiffUpdate_failures :
   have h := cor1_refuted_localDiffUpdate
   exact ⟨h.2.2.1, h.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.2.2⟩
 
-/-- **Case-2 Refutation of Theorem 4 Union-Graph & Cesàro Eigenvalue Claim (`lines 350, 365–366`)**:
+/-- **Formal Refutation of Theorem 4 Union-Graph & Cesàro Eigenvalue Claim (`lines 350, 365–366`)**:
 Even when $\mathcal{G}^\infty = \bigcup_{t=0}^\infty \mathcal{G}_t = C_{10}$ is connected,
 each $\mathbf{W}_t$ is doubly stochastic and adapted to $\mathcal{G}_t$ (`line 352`), and each
 active edge of $\mathcal{G}_t$ fails with probability $0 < 1$ (`line 351`), taking
@@ -460,7 +462,7 @@ theorem thm4_refuted_unionGraph_cesaro_freeze :
   exact ⟨hG_conn, hW_ds, hW_adapt, hcesaro, htend_cesaro,
     ⟨heig1, halt_eig, halt_not_cons⟩, herr_freeze⟩
 
-end Case2RefutationsThm4
+end RefutationsThm4
 
 /-! ### 2. External Erratum-Repair Robust Convergence (`timeVaryingDampedIterate`) -/
 
@@ -610,6 +612,264 @@ theorem erratumRepair_dampedConsensus_robust_expectation
     simpa using h1.add h2
   exact squeeze_zero_norm
     (fun k ↦ by simpa [Real.norm_eq_abs, estimationError_def] using hbound k) htend
+
+private lemma integral_le_sqrt_integral_sq {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {g : Ω → ℝ}
+    (hg_int : Integrable g μ) (hg_sq : Integrable (fun ω ↦ (g ω) ^ 2) μ) :
+    ∫ ω, g ω ∂μ ≤ Real.sqrt (∫ ω, (g ω) ^ 2 ∂μ) := by
+  set c : ℝ := ∫ ω, g ω ∂μ
+  have hnonneg : 0 ≤ ∫ ω, (g ω) ^ 2 - 2 * c * g ω + c ^ 2 ∂μ := by
+    refine integral_nonneg fun ω ↦ ?_
+    have hsq : (g ω) ^ 2 - 2 * c * g ω + c ^ 2 = (g ω - c) ^ 2 := by ring
+    rw [hsq]
+    exact sq_nonneg _
+  have hsub_int : Integrable (fun ω ↦ (g ω) ^ 2 - 2 * c * g ω) μ :=
+    hg_sq.sub (hg_int.const_mul (2 * c))
+  have hexpand :
+      ∫ ω, (g ω) ^ 2 - 2 * c * g ω + c ^ 2 ∂μ =
+        (∫ ω, (g ω) ^ 2 ∂μ) - c ^ 2 := by
+    rw [integral_add hsub_int (integrable_const (c ^ 2)),
+      integral_sub hg_sq (hg_int.const_mul (2 * c)), integral_const_mul,
+      integral_const, probReal_univ, smul_eq_mul, one_mul]
+    change (∫ ω, (g ω) ^ 2 ∂μ) - 2 * c * c + c ^ 2 = (∫ ω, (g ω) ^ 2 ∂μ) - c ^ 2
+    ring
+  have hsq_le : c ^ 2 ≤ ∫ ω, (g ω) ^ 2 ∂μ := by linarith [hnonneg, hexpand]
+  exact Real.le_sqrt_of_sq_le hsq_le
+
+private lemma l2ConsensusError_sq_le_sum_sub_sq
+    [Nonempty V] (x : V → ℝ) (c : ℝ) :
+    l2ConsensusError x ^ 2 ≤ ∑ v : V, (x v - c) ^ 2 := by
+  rw [l2ConsensusError_sq]
+  have hsum_zero : ∑ v : V, (x v - agentMean x) = 0 := by
+    rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, agentMean_def]
+    have hcard : (Fintype.card V : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+    field_simp
+    ring
+  have hdecomp :
+      ∑ v : V, (x v - c) ^ 2 =
+        (∑ v : V, ((Matrix.centeringProj V *ᵥ x) v) ^ 2) +
+          (Fintype.card V : ℝ) * (agentMean x - c) ^ 2 := by
+    have hpt : ∀ v : V, (x v - c) ^ 2 =
+        ((Matrix.centeringProj V *ᵥ x) v) ^ 2 +
+          2 * (agentMean x - c) * (x v - agentMean x) + (agentMean x - c) ^ 2 := fun v ↦ by
+      rw [centeringProj_mulVec_eq_sub_agentMean]
+      ring
+    simp_rw [hpt, Finset.sum_add_distrib, ← Finset.mul_sum, hsum_zero, mul_zero, add_zero,
+      Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  have hnn : 0 ≤ (Fintype.card V : ℝ) * (agentMean x - c) ^ 2 := by positivity
+  linarith
+
+omit [DecidableEq V] in
+private lemma integrable_dampedConsensusIterate {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] (γ : ℝ) (W : Matrix V V ℝ)
+    (f : Ω → V → ℝ) (hf_int : ∀ v : V, Integrable (fun ω ↦ f ω v) μ)
+    (lam₀ : V → ℝ) (k : ℕ) :
+    ∀ i : V, Integrable (fun ω ↦ dampedConsensusIterate γ W (f ω) lam₀ k i) μ := by
+  induction k with
+  | zero =>
+    intro i
+    simp
+  | succ k ih =>
+    intro i
+    have hrew : (fun ω ↦ dampedConsensusIterate γ W (f ω) lam₀ (k + 1) i) =
+        fun ω ↦ (1 - γ) * (∑ j : V, W i j * dampedConsensusIterate γ W (f ω) lam₀ k j) +
+          γ * f ω i := by
+      ext ω
+      simp [dampedConsensusIterate_succ, Matrix.mulVec, dotProduct]
+    rw [hrew]
+    refine Integrable.add ?_ ((hf_int i).const_mul γ)
+    refine (integrable_finsetSum _ fun j _ ↦ (ih j).const_mul (W i j)).const_mul (1 - γ)
+
+/-- **External Erratum Repair (Stochastic Assumption-4 Expectation Error Bound)**:
+For a random neural-network estimator `f : Ω → V → ℝ` on a probability space `(Ω, μ)` satisfying
+the finite second-moment / Assumption-4 variance bound
+$\mathbb{E}[(f_v - \lambda_j^*)^2] \le \sigma^2$ for every agent $v \in V$ (for example, unbiased
+estimators $\mathbb{E}[f_v] = \lambda_j^*$ with $\mathrm{Var}[f_v] \le \sigma^2$), the expected
+estimation error of `dampedConsensusIterate γ W (f ω) lam₀ k` satisfies
+$$\mathbb{E}\left[\epsilon_j^{(i, k)}\right] \le
+  e_2(\boldsymbol{\lambda}_j^{(0)}) ((1 - \gamma)\rho)^k +
+  \left|\bar{\lambda}_j^{(0)} - \lambda_j^*\right| (1 - \gamma)^k +
+  \left(1 + \frac{\gamma \sqrt{|V|}}{1 - (1 - \gamma)\rho}\right) \sigma.$$ -/
+theorem erratumRepair_dampedConsensus_stochastic_error_bound
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {W : Matrix V V ℝ} (hW : W ∈ doublyStochastic ℝ V) {ρ γ : ℝ}
+    (hγ_pos : 0 < γ) (hγ_lt : γ < 1) (hρ : IsMeanZeroContraction W ρ) (hρ_le : ρ ≤ 1)
+    {f : Ω → V → ℝ} {lamStar σ : ℝ} (hσ : 0 ≤ σ)
+    (hf_meas : ∀ v : V, AEStronglyMeasurable (fun ω ↦ f ω v) μ)
+    (hf_sq_int : ∀ v : V, Integrable (fun ω ↦ (f ω v - lamStar) ^ 2) μ)
+    (hf_sq_le : ∀ v : V, ∫ ω, (f ω v - lamStar) ^ 2 ∂μ ≤ σ ^ 2)
+    (lam₀ : V → ℝ) (k : ℕ) (i : V) :
+    (∫ ω, estimationError (dampedConsensusIterate γ W (f ω) lam₀ k) lamStar i ∂μ) ≤
+      l2ConsensusError lam₀ * ((1 - γ) * ρ) ^ k +
+        |agentMean lam₀ - lamStar| * (1 - γ) ^ k +
+        (1 + γ * Real.sqrt (Fintype.card V : ℝ) / (1 - (1 - γ) * ρ)) * σ := by
+  have : Nonempty V := ⟨i⟩
+  have h1_sub_pos : 0 < 1 - γ := sub_pos.mpr hγ_lt
+  have h1_sub_lt : 1 - γ < 1 := by linarith
+  have hρ_eff_lt : (1 - γ) * ρ < 1 := by
+    calc (1 - γ) * ρ ≤ (1 - γ) * 1 := mul_le_mul_of_nonneg_left hρ_le h1_sub_pos.le
+      _ < 1 := by linarith
+  have h1_sub_ρ_pos : 0 < 1 - (1 - γ) * ρ := sub_pos.mpr hρ_eff_lt
+  have hf_abs_int : ∀ v : V, Integrable (fun ω ↦ |f ω v - lamStar|) μ := fun v ↦ by
+    have hm : AEStronglyMeasurable (fun ω ↦ |f ω v - lamStar|) μ :=
+      continuous_abs.comp_aestronglyMeasurable ((hf_meas v).sub aestronglyMeasurable_const)
+    refine ((integrable_const (1 : ℝ)).add (hf_sq_int v)).mono' hm (ae_of_all _ fun ω ↦ ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (abs_nonneg _)]
+    dsimp only [Pi.add_apply]
+    nlinarith [sq_nonneg (|f ω v - lamStar| - 1), sq_abs (f ω v - lamStar)]
+  have hf_int : ∀ v : V, Integrable (fun ω ↦ f ω v) μ := fun v ↦ by
+    have hsub : Integrable (fun ω ↦ f ω v - lamStar) μ := by
+      refine (hf_abs_int v).mono' ((hf_meas v).sub aestronglyMeasurable_const)
+        (ae_of_all _ fun ω ↦ ?_)
+      simp [Real.norm_eq_abs]
+    have hadd := hsub.add (integrable_const lamStar)
+    convert hadd using 1
+    ext ω
+    simp
+  have hiter_int :
+      Integrable (fun ω ↦ estimationError (dampedConsensusIterate γ W (f ω) lam₀ k) lamStar i)
+        μ := by
+    have hsub := (integrable_dampedConsensusIterate γ W f hf_int lam₀ k i).sub
+      (integrable_const lamStar)
+    simpa only [estimationError_def, Pi.sub_apply] using hsub.abs
+  have hsum_sq_int : Integrable (fun ω ↦ ∑ v : V, (f ω v - lamStar) ^ 2) μ :=
+    integrable_finsetSum _ fun v _ ↦ hf_sq_int v
+  have hsqrt_int : Integrable (fun ω ↦ Real.sqrt (∑ v : V, (f ω v - lamStar) ^ 2)) μ := by
+    have hm : AEStronglyMeasurable (fun ω ↦ Real.sqrt (∑ v : V, (f ω v - lamStar) ^ 2)) μ :=
+      Real.continuous_sqrt.comp_aestronglyMeasurable hsum_sq_int.aestronglyMeasurable
+    refine ((integrable_const (1 : ℝ)).add hsum_sq_int).mono' hm (ae_of_all _ fun ω ↦ ?_)
+    have hnn : 0 ≤ ∑ v : V, (f ω v - lamStar) ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+    rw [Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
+    dsimp only [Pi.add_apply]
+    nlinarith [Real.sq_sqrt hnn, sq_nonneg (Real.sqrt (∑ v : V, (f ω v - lamStar) ^ 2) - 1)]
+  let C₀ : ℝ := l2ConsensusError lam₀ * ((1 - γ) * ρ) ^ k + |agentMean lam₀ - lamStar| * (1 - γ) ^ k
+  let cγ : ℝ := γ / (1 - (1 - γ) * ρ)
+  have hpt : ∀ ω : Ω,
+      estimationError (dampedConsensusIterate γ W (f ω) lam₀ k) lamStar i ≤
+        C₀ + cγ * Real.sqrt (∑ v : V, (f ω v - lamStar) ^ 2) +
+          (Fintype.card V : ℝ)⁻¹ * ∑ v : V, |f ω v - lamStar| := fun ω ↦ by
+    refine (estimationError_le_l2ConsensusError_add_abs_agentMean_sub _ lamStar i).trans ?_
+    have hcons :
+        l2ConsensusError (dampedConsensusIterate γ W (f ω) lam₀ k) ≤
+          ((1 - γ) * ρ) ^ k * l2ConsensusError lam₀ +
+            cγ * Real.sqrt (∑ v : V, (f ω v - lamStar) ^ 2) := by
+      refine (l2ConsensusError_dampedConsensusIterate_le hγ_pos.le hγ_lt.le hρ hρ_eff_lt
+        (f ω) lam₀ k).trans ?_
+      have hl2_le : l2ConsensusError (f ω) ≤ Real.sqrt (∑ v : V, (f ω v - lamStar) ^ 2) :=
+        Real.le_sqrt_of_sq_le (l2ConsensusError_sq_le_sum_sub_sq (f ω) lamStar)
+      have hdiv :
+          γ * l2ConsensusError (f ω) / (1 - (1 - γ) * ρ) ≤
+            cγ * Real.sqrt (∑ v : V, (f ω v - lamStar) ^ 2) := by
+        calc γ * l2ConsensusError (f ω) / (1 - (1 - γ) * ρ)
+            = cγ * l2ConsensusError (f ω) := by simp [cγ]; ring
+          _ ≤ cγ * Real.sqrt (∑ v : V, (f ω v - lamStar) ^ 2) :=
+              mul_le_mul_of_nonneg_left hl2_le (div_nonneg hγ_pos.le h1_sub_ρ_pos.le)
+      linarith
+    have hmean :
+        |agentMean (dampedConsensusIterate γ W (f ω) lam₀ k) - lamStar| ≤
+          (1 - γ) ^ k * |agentMean lam₀ - lamStar| +
+            (Fintype.card V : ℝ)⁻¹ * ∑ v : V, |f ω v - lamStar| := by
+      rw [agentMean_dampedConsensusIterate_sub hW γ (f ω) lam₀ lamStar k]
+      refine (abs_add_le _ _).trans ?_
+      have h1 : |(1 - γ) ^ k * (agentMean lam₀ - lamStar)| =
+          (1 - γ) ^ k * |agentMean lam₀ - lamStar| := by
+        rw [abs_mul, abs_of_nonneg (pow_nonneg h1_sub_pos.le _)]
+      have hpow_le : (1 - γ) ^ k ≤ 1 := pow_le_one₀ h1_sub_pos.le h1_sub_lt.le
+      have hpow_nn : 0 ≤ (1 - γ) ^ k := pow_nonneg h1_sub_pos.le _
+      have habs1 : |1 - (1 - γ) ^ k| ≤ 1 := by
+        rw [abs_of_nonneg (by linarith)]
+        linarith
+      have hmean_f :
+          |agentMean (f ω) - lamStar| ≤ (Fintype.card V : ℝ)⁻¹ * ∑ v : V, |f ω v - lamStar| := by
+        rw [agentMean_def]
+        have hcard_pos : (0 : ℝ) < Fintype.card V := Nat.cast_pos.mpr Fintype.card_pos
+        have hcard_ne : (Fintype.card V : ℝ) ≠ 0 := hcard_pos.ne'
+        have hsub_eq :
+            (Fintype.card V : ℝ)⁻¹ * ∑ v : V, f ω v - lamStar =
+              (Fintype.card V : ℝ)⁻¹ * ∑ v : V, (f ω v - lamStar) := by
+          rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_sub]
+          field_simp
+        rw [hsub_eq, abs_mul, abs_of_nonneg (inv_nonneg.mpr hcard_pos.le)]
+        exact mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _)
+          (inv_nonneg.mpr hcard_pos.le)
+      calc |(1 - γ) ^ k * (agentMean lam₀ - lamStar)| +
+            |(1 - (1 - γ) ^ k) * (agentMean (f ω) - lamStar)|
+          = (1 - γ) ^ k * |agentMean lam₀ - lamStar| +
+              |1 - (1 - γ) ^ k| * |agentMean (f ω) - lamStar| := by rw [h1, abs_mul]
+        _ ≤ (1 - γ) ^ k * |agentMean lam₀ - lamStar| +
+              1 * ((Fintype.card V : ℝ)⁻¹ * ∑ v : V, |f ω v - lamStar|) := by
+            gcongr
+        _ = (1 - γ) ^ k * |agentMean lam₀ - lamStar| +
+              (Fintype.card V : ℝ)⁻¹ * ∑ v : V, |f ω v - lamStar| := by ring
+    dsimp [C₀]
+    linarith
+  have hrhs_int :
+      Integrable (fun ω ↦ C₀ + cγ * Real.sqrt (∑ v : V, (f ω v - lamStar) ^ 2) +
+        (Fintype.card V : ℝ)⁻¹ * ∑ v : V, |f ω v - lamStar|) μ :=
+    ((integrable_const C₀).add (hsqrt_int.const_mul cγ)).add
+      ((integrable_finsetSum _ fun v _ ↦ hf_abs_int v).const_mul _)
+  have hint_mono := integral_mono hiter_int hrhs_int hpt
+  have hexp_abs : ∀ v : V, ∫ ω, |f ω v - lamStar| ∂μ ≤ σ := fun v ↦ by
+    have hsq_eq : (fun ω ↦ |f ω v - lamStar| ^ 2) = fun ω ↦ (f ω v - lamStar) ^ 2 := by
+      ext ω; exact sq_abs _
+    have h1 := integral_le_sqrt_integral_sq (hf_abs_int v) (by simpa [hsq_eq] using hf_sq_int v)
+    rw [hsq_eq] at h1
+    exact h1.trans ((Real.sqrt_le_sqrt (hf_sq_le v)).trans (by rw [Real.sqrt_sq hσ]))
+  have hexp_sqrt :
+      ∫ ω, Real.sqrt (∑ v : V, (f ω v - lamStar) ^ 2) ∂μ ≤
+        Real.sqrt (Fintype.card V : ℝ) * σ := by
+    have hsq_eq :
+        (fun ω ↦ (Real.sqrt (∑ v : V, (f ω v - lamStar) ^ 2)) ^ 2) =
+          fun ω ↦ ∑ v : V, (f ω v - lamStar) ^ 2 := by
+      ext ω
+      exact Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+    have h1 := integral_le_sqrt_integral_sq hsqrt_int (by simpa [hsq_eq] using hsum_sq_int)
+    rw [hsq_eq, integral_finsetSum _ fun v _ ↦ hf_sq_int v] at h1
+    have hsum_le : ∑ v : V, ∫ ω, (f ω v - lamStar) ^ 2 ∂μ ≤ (Fintype.card V : ℝ) * σ ^ 2 := by
+      calc ∑ v : V, ∫ ω, (f ω v - lamStar) ^ 2 ∂μ
+          ≤ ∑ _v : V, σ ^ 2 := Finset.sum_le_sum fun v _ ↦ hf_sq_le v
+        _ = (Fintype.card V : ℝ) * σ ^ 2 := by
+            rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    refine h1.trans ((Real.sqrt_le_sqrt hsum_le).trans ?_)
+    rw [Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_sq hσ]
+  have hexp_mean :
+      (Fintype.card V : ℝ)⁻¹ * ∫ ω, ∑ v : V, |f ω v - lamStar| ∂μ ≤ σ := by
+    rw [integral_finsetSum _ fun v _ ↦ hf_abs_int v]
+    have hsum_le : ∑ v : V, ∫ ω, |f ω v - lamStar| ∂μ ≤ (Fintype.card V : ℝ) * σ := by
+      calc ∑ v : V, ∫ ω, |f ω v - lamStar| ∂μ
+          ≤ ∑ _v : V, σ := Finset.sum_le_sum fun v _ ↦ hexp_abs v
+        _ = (Fintype.card V : ℝ) * σ := by
+            rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    have hcard_pos : (0 : ℝ) < Fintype.card V := Nat.cast_pos.mpr Fintype.card_pos
+    calc (Fintype.card V : ℝ)⁻¹ * ∑ v : V, ∫ ω, |f ω v - lamStar| ∂μ
+        ≤ (Fintype.card V : ℝ)⁻¹ * ((Fintype.card V : ℝ) * σ) :=
+          mul_le_mul_of_nonneg_left hsum_le (inv_nonneg.mpr hcard_pos.le)
+      _ = σ := by field_simp
+  have hc_int : Integrable (fun ω ↦ C₀ + cγ * Real.sqrt (∑ v : V, (f ω v - lamStar) ^ 2)) μ :=
+    (integrable_const C₀).add (hsqrt_int.const_mul cγ)
+  have hs_int : Integrable (fun ω ↦ (Fintype.card V : ℝ)⁻¹ * ∑ v : V, |f ω v - lamStar|) μ :=
+    (integrable_finsetSum _ fun v _ ↦ hf_abs_int v).const_mul _
+  have hrhs_eval :
+      ∫ ω, C₀ + cγ * Real.sqrt (∑ v : V, (f ω v - lamStar) ^ 2) +
+          (Fintype.card V : ℝ)⁻¹ * ∑ v : V, |f ω v - lamStar| ∂μ =
+        C₀ + cγ * (∫ ω, Real.sqrt (∑ v : V, (f ω v - lamStar) ^ 2) ∂μ) +
+          (Fintype.card V : ℝ)⁻¹ * (∫ ω, ∑ v : V, |f ω v - lamStar| ∂μ) := by
+    rw [integral_add hc_int hs_int,
+      integral_add (integrable_const C₀) (hsqrt_int.const_mul cγ),
+      integral_const, probReal_univ, smul_eq_mul, one_mul,
+      integral_const_mul, integral_const_mul]
+  rw [hrhs_eval] at hint_mono
+  have hcγ_nn : 0 ≤ cγ := div_nonneg hγ_pos.le h1_sub_ρ_pos.le
+  calc (∫ ω, estimationError (dampedConsensusIterate γ W (f ω) lam₀ k) lamStar i ∂μ)
+      ≤ C₀ + cγ * (∫ ω, Real.sqrt (∑ v : V, (f ω v - lamStar) ^ 2) ∂μ) +
+          (Fintype.card V : ℝ)⁻¹ * (∫ ω, ∑ v : V, |f ω v - lamStar| ∂μ) := hint_mono
+    _ ≤ C₀ + cγ * (Real.sqrt (Fintype.card V : ℝ) * σ) + σ := by
+        gcongr
+    _ = l2ConsensusError lam₀ * ((1 - γ) * ρ) ^ k +
+          |agentMean lam₀ - lamStar| * (1 - γ) ^ k +
+          (1 + γ * Real.sqrt (Fintype.card V : ℝ) / (1 - (1 - γ) * ρ)) * σ := by
+        simp only [C₀, cγ]
+        ring
 
 end ExternalErratumRepairRobust
 

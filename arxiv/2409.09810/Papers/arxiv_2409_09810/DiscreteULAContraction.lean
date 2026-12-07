@@ -43,7 +43,7 @@ blockwise `ℓ₁`-comparison contraction on `imageBlock hm j (∇ (ulaOp V h f)
 
 ## Source correspondence
 
-* `arXiv:2409.09810v2` (`final.tex`), Appendix B.1.1 (`\label{lem:PoisGrad}`, lines 1054–1133):
+* `arXiv:2409.09810v3` (`final.tex`), Appendix B.1.1 (`\label{lem:PoisGrad}`, lines 1054–1133):
   discrete ULA contraction and derivative bounds.
 
 ## Formalization notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anastasios Vlachos, Anastasios Tsiamis,
    Aren Karapetyan, Efe C. Balta, John Lygeros, "Online Residual Learning from Offline Experts
-   for Pedestrian Tracking", arXiv:2409.04069 (v1), https://arxiv.org/abs/2409.04069. Original
+   for Pedestrian Tracking", arXiv:2409.04069 (v2), https://arxiv.org/abs/2409.04069. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2409_04069.Defs
 
 This module proves the core analytical results for a single expert's discounted projected
 recursive least-squares (RLS) learner in Vlachos, Tsiamis, Karapetyan, Balta, and Lygeros
-(*Online Residual Learning from Offline Experts for Pedestrian Tracking*, `arXiv:2409.04069v1`):
+(*Online Residual Learning from Offline Experts for Pedestrian Tracking*, `arXiv:2409.04069v2`):
 
 1. **Spectral-to-Frobenius norm bounds** (`frobeniusNormSq_le_mul_spectralNorm_sq`,
    `frobeniusNorm_le_sqrt_mul_spectralNorm`, `frobeniusNorm_sub_le_of_mem_predictorConstraintSet`).

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir I. Danilov, "Sequential choice
-   functions and stability problems", arXiv:2401.00748 (v1), https://arxiv.org/abs/2401.00748v1.
+   functions and stability problems", arXiv:2401.00748 (v2), https://arxiv.org/abs/2401.00748v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -49,7 +49,7 @@ integration over fibers of a map.
 
 ## Source correspondence
 
-* Section 2 of `arXiv:2401.00748v1` (`sequent-3.tex`, lines 28–141):
+* Section 2 of `arXiv:2401.00748v2` (`sequent-3.tex`, lines 28–141):
   - Section 2.1, Eq. `\eqref{Plo}` (`isPlott_iff_isPathIndependent`) and Eq. `\eqref{Bla}`
     (`BlairLe`, `AcceptableMenu` poset and lattice, desirability, linear and responsive choice
     functions).

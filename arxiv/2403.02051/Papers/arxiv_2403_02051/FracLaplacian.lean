@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Umut Şimşekli, Mert Gürbüzbalaban, Sinan
    Yıldırım, Lingjiong Zhu, "Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees
-   without Gradient Clipping", arXiv:2403.02051 (v1), https://arxiv.org/abs/2403.02051. Original
+   without Gradient Clipping", arXiv:2403.02051 (v2), https://arxiv.org/abs/2403.02051. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import TauCeti.MeasureTheory.Integral.NormRpow
 
 Establishes the differential-calculus formulas and norm bounds for the polynomial Lyapunov function
 $V_p(\theta) = (1 + \|\theta - x\|^2)^{p / 2}$ (Lemma 23) together with the pointwise fractional
-Laplacian generator representation and upper bound (Lemma 17) for `arXiv:2403.02051v1`.
+Laplacian generator representation and upper bound (Lemma 17) for `arXiv:2403.02051v2`.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ Laplacian generator representation and upper bound (Lemma 17) for `arXiv:2403.02
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2403.02051v1`):
+`main.tex` (`arXiv:2403.02051v2`):
 * Lemma 23, Eqs. (69)–(70): `gradient_lyapunovV`, `hessianLyapunovV`, `hessianLyapunovV_eq`,
   `hasDerivAt_deriv_lyapunovV_line`, `lem_v_bounds`.
 * Eqs. (45)–(46), Lemma 17: `fracLaplacianGenerator`, `fracLaplacianGenerator_eq_compensated`,
@@ -270,7 +270,7 @@ private lemma abs_quadForm_le_frobenius_mul_sq {d : ℕ} (A : Matrix (Fin d) (Fi
     rw [hsq, Real.sqrt_sq (sq_nonneg ‖y‖)]
   exact h1.trans (by rwa [hA, hy] at hcs)
 
-/-- **Lemma 23** of `arXiv:2403.02051v1`: for $1 \le p < 2$ and all
+/-- **Lemma 23** of `arXiv:2403.02051v2`: for $1 \le p < 2$ and all
 $x, \theta \in \mathbb{R}^d$, $\|\nabla V_p(\theta)\| \le p \|\theta - x\|^{p - 1}$ and
 $\|\nabla^2 V_p(\theta)\|_{\mathrm{F}} \le p (\sqrt{d} + 2)$. -/
 theorem lem_v_bounds {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) {p : ℝ}
@@ -328,7 +328,7 @@ end LyapunovCalculus
 section FractionalLaplacianBound
 
 /-- Infinitesimal generator $-\!(-\Delta)^{\alpha / 2}$ of the isotropic $\alpha$-stable Lévy
-process matching Eq. (45) of `arXiv:2403.02051v1`. -/
+process matching Eq. (45) of `arXiv:2403.02051v2`. -/
 def fracLaplacianGenerator {d : ℕ} (α : ℝ)
     (φ : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   -TauCeti.RealFracSobolev.fracLaplacianPointwise (α / 2) φ x
@@ -724,7 +724,7 @@ theorem integrable_second_diff_lyapunovV {d : ℕ} (hd : 1 ≤ d) {α p : ℝ}
 
 /-- Fractional Laplacian constant $\mathsf{C} = C_{d,\alpha} \mathsf{s}_d =
 \alpha 2^\alpha \Gamma((d + \alpha) / 2) / (\Gamma(1 - \alpha / 2) \Gamma(d / 2))$ from line 1178
-of `arXiv:2403.02051v1`. -/
+of `arXiv:2403.02051v2`. -/
 def fracLapConst (d : ℕ) (α : ℝ) : ℝ :=
   α * (2 : ℝ) ^ α * Real.Gamma (((d : ℝ) + α) / 2) /
     (Real.Gamma (1 - α / 2) * Real.Gamma ((d : ℝ) / 2))
@@ -760,7 +760,7 @@ theorem fracLapConst_eq {d : ℕ} (hd : 1 ≤ d) (α : ℝ) :
   · simp [hG1]
   field_simp [hpi, hG1, hG2]
 
-/-- **Lemma 17** of `arXiv:2403.02051v1`: for $d \ge 1$,
+/-- **Lemma 17** of `arXiv:2403.02051v2`: for $d \ge 1$,
 $\alpha \in (1, 2)$, $p \in [1, \alpha)$, and $x, \theta \in \mathbb{R}^d$,
 $|(-\Delta)^{\alpha/2} V_p(\theta)| \le \mathsf{C} \left(\frac{p(\sqrt{d} + 2)}{2 - \alpha} +
 \frac{p}{\alpha - 1} \|\theta - x\|^{p - 1} + \frac{1}{\alpha - p}\right)$. -/

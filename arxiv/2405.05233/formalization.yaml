@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2405.05233"
     source_category: "arxiv"
     arxiv: "2405.05233"
+    arxiv_version: "v2"
     submitted_date: "2025-04-03"
     updated_date: "2025-06-12"
     doi: "10.1007/s00601-025-01996-8"

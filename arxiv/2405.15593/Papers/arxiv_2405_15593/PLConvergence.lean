@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Vlad Modoranu, Mher Safaryan, Grigory
    Malinovsky, Eldar Kurtic, Thomas Robert, Peter Richtarik, Dan Alistarh, "MicroAdam: Accurate
    Adaptive Optimization with Low Space Overhead and Provable Convergence", arXiv:2405.15593
-   (v1), https://arxiv.org/abs/2405.15593v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.15593v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Convergence Analysis Under the Polyak–Łojasiewicz Condition
 
 Convergence analysis of Analytical MicroAdam under the Polyak–Łojasiewicz (PL) condition
-(`arXiv:2405.15593v1`, Section 4.3 & Appendix E.3), formalized under standard Lean axioms.
+(`arXiv:2405.15593v2`, Section 4.3 & Appendix E.3), formalized under standard Lean axioms.
 
 ## Main declarations
 - `le_smooth_of_pl_of_grad_ne_zero`, `eq_fStar_of_pl_of_grad_eq_zero`,

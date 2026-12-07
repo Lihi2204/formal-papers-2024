@@ -68,15 +68,15 @@ identification theorems from Sections 2.1 and 2.2 of Kang, Guo, Liu, and Small
 
 Compiled source: `Revision_vFinal.tex` (`arXiv:2407.19558v1`).
 
-- Section 2.1, Equation `\ref{eq:ALICE}` (lines 145–150): `AlicePotentialOutcomeModel`
-  decomposition, `(A2)`/`(A3)` equivalences, and SUTVA reduction to `\ref{eq:YLinModel}`.
-- Section 2.2, Equation `\ref{eq:Yreduced}` and display equations (lines 165–175):
+- Section 2.1, Equation (3) (lines 145–150): `AlicePotentialOutcomeModel`
+  decomposition, `(A2)`/`(A3)` equivalences, and SUTVA reduction to Equation (2).
+- Section 2.2, Equation (4) and display equations (lines 165–175):
   `LinearIVModel.reducedFormSlope`, `LinearIVModel.reducedFormError`, `instrumentCovMatrix`,
   `instrumentCrossMoment`, population OLS identification, single known valid instrument, and
   unrestricted underidentification (`p` equations in `p + 1` unknowns).
-- Section 2.2, Equation `\ref{eq: majority}` (lines 178–186):
+- Section 2.2, Equation (5) (lines 178–186):
   `unique_of_satisfiesMajorityRule` and `majorityThreshold_sharpness_finTwo`.
-- Section 2.2, Equation `\ref{eq: plurality}` (lines 190–196):
+- Section 2.2, Equation (6) (lines 190–196):
   `satisfiesPluralityRule_of_satisfiesMajorityRule` and `unique_of_satisfiesPluralityRule`.
 - Section 2.2, Andrews's condition (lines 198–205):
   `satisfiesAndrewsCondition_iff_satisfiesPluralityRule` and
@@ -249,8 +249,7 @@ theorem LinearIVModel.reducedFormSlope_def (M : LinearIVModel Ω ι) :
 /-- Componentwise evaluation of `LinearIVModel.reducedFormSlope`. -/
 @[simp]
 theorem LinearIVModel.reducedFormSlope_apply (M : LinearIVModel Ω ι) (j : ι) :
-    M.reducedFormSlope j = M.β * M.γ j + M.π j := by
-  simp [reducedFormSlope]
+    M.reducedFormSlope j = M.β * M.γ j + M.π j := by rfl
 
 /-- Reduced-form outcome error term `e = β * δ + ε` induced by a linear IV model. -/
 def LinearIVModel.reducedFormError (M : LinearIVModel Ω ι) (ω : Ω) : ℝ :=

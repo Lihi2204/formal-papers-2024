@@ -6,7 +6,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nguyen Van Tuyen, Liguo Jiao, Vu Hong Quan,
    Duong Thi Viet An, "Approximate optimality conditions and sensitivity analysis in nearly
-   convex optimization", arXiv:2410.04710, https://arxiv.org/abs/2410.04710. Original paper
+   convex optimization", arXiv:2410.04710v1, https://arxiv.org/abs/2410.04710. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.Convex.Topology
 # Nearly Convex Sets, Functions, and Approximate Subdifferentials
 
 This module formalizes the core definitions and elementary properties from Section 2 of
-arXiv:2410.04710 (*Approximate optimality conditions and sensitivity analysis in nearly convex
+arXiv:2410.04710v1 (*Approximate optimality conditions and sensitivity analysis in nearly convex
 optimization*): nearly convex subsets, extended-real functions, and set-valued mappings, together
 with the $\varepsilon$-subdifferential $\partial_\varepsilon \varphi(\bar x)$, the
 $\varepsilon$-normal set $N_\varepsilon(\bar x; \Omega)$, and the $\varepsilon$-coderivative
@@ -34,27 +34,27 @@ $D^*_\varepsilon F(\bar x, \bar y)(v)$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2410.04710».IsNearlyConvex` — a subset `D` lying between a convex set `C` and its
+* `Papers.arxiv_2410_04710.IsNearlyConvex` — a subset `D` lying between a convex set `C` and its
   closure `closure C`.
-* `Papers.«arxiv-2410.04710».effDom`, `Papers.«arxiv-2410.04710».epigraph`,
-  `Papers.«arxiv-2410.04710».IsNearlyConvexFn` — effective domain, real epigraph, and near
+* `Papers.arxiv_2410_04710.effDom`, `Papers.arxiv_2410_04710.epigraph`,
+  `Papers.arxiv_2410_04710.IsNearlyConvexFn` — effective domain, real epigraph, and near
   convexity of extended-real functions `E → EReal`.
-* `Papers.«arxiv-2410.04710».setDom`, `Papers.«arxiv-2410.04710».setGraph`,
-  `Papers.«arxiv-2410.04710».IsNearlyConvexSetMap` — effective domain, graph, and near convexity
+* `Papers.arxiv_2410_04710.setDom`, `Papers.arxiv_2410_04710.setGraph`,
+  `Papers.arxiv_2410_04710.IsNearlyConvexSetMap` — effective domain, graph, and near convexity
   of set-valued mappings `E → Set F`.
-* `Papers.«arxiv-2410.04710».epsSubdifferential` — the $\varepsilon$-subdifferential
+* `Papers.arxiv_2410_04710.epsSubdifferential` — the $\varepsilon$-subdifferential
   $\partial_\varepsilon \varphi(\bar x)$, with closedness, convexity,
   $\partial \varphi(\bar x) = \bigcap_{\varepsilon > 0} \partial_\varepsilon \varphi(\bar x)$, and
   positive scalar homogeneity (`epsSubdifferential_smul_pos`).
-* `Papers.«arxiv-2410.04710».epsNormalSet`, `Papers.«arxiv-2410.04710».epsCoderivative`, and
-  `Papers.«arxiv-2410.04710».epsSubdifferential_eq_epsCoderivative_epigraph` — the
+* `Papers.arxiv_2410_04710.epsNormalSet`, `Papers.arxiv_2410_04710.epsCoderivative`, and
+  `Papers.arxiv_2410_04710.epsSubdifferential_eq_epsCoderivative_epigraph` — the
   $\varepsilon$-normal set, $\varepsilon$-coderivative, and epigraphical coderivative identity.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2410.04710`, Section 2):
+Read against `main.tex` (`arXiv:2410.04710v1`, Section 2):
 
-* Definition 2.1 (lines 117–125): `IsNearlyConvex`, `Convex.isNearlyConvex`,
+* Definition 2.1 (lines 117–125): `IsNearlyConvex`, `isNearlyConvex_of_convex`,
   `IsNearlyConvex.convex_of_real`, `IsNearlyConvex.prod`.
 * Lines 128–137: `effDom`, `epigraph`, `IsNearlyConvexFn`, `setDom`, `setGraph`,
   `IsProperSetMap`, `IsNearlyConvexSetMap`.
@@ -68,7 +68,7 @@ Read against `main.tex` (`arXiv:2410.04710`, Section 2):
 * Proposition 2.2 (closedness, convexity, and $\varepsilon \downarrow 0$ intersection parts,
   lines 249–290): `isClosed_epsSubdifferential`, `convex_epsSubdifferential`,
   `subdifferential_eq_iInter_epsSubdifferential`.
-* Proposition 2.3 (`\label{pro2.3}`, lines 292–306): `epsSubdifferential_smul_pos`.
+* Proposition 2.3 (lines 292–306): `epsSubdifferential_smul_pos`.
 -/
 
 public section
@@ -245,6 +245,11 @@ theorem mem_setGraph_iff {G : E → Set F} {p : E × F} : p ∈ setGraph G ↔ p
 /-- A set-valued mapping `G : E → Set F` is *proper* if its domain is nonempty. -/
 def IsProperSetMap (G : E → Set F) : Prop := (setDom G).Nonempty
 
+/-- Defining characterization of `IsProperSetMap G`. -/
+theorem isProperSetMap_iff {G : E → Set F} : IsProperSetMap G ↔ (setDom G).Nonempty := by
+  dsimp [IsProperSetMap]
+  rfl
+
 /-- A set-valued mapping `G : E → Set F` is *nearly convex* if its graph is nearly convex. -/
 def IsNearlyConvexSetMap [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
     [AddCommGroup F] [Module ℝ F] [TopologicalSpace F] (G : E → Set F) : Prop :=
@@ -267,6 +272,17 @@ theorem mem_setMapAdd_iff [Add F] {F₁ F₂ : E → Set F} {x : E} {y : F} :
 
 /-- Pointwise intersection of a family of set-valued mappings. -/
 def setMapInter {ι : Type*} (Fᵢ : ι → E → Set F) (x : E) : Set F := ⋂ i, Fᵢ i x
+
+/-- Pointwise evaluation of `setMapInter Fᵢ`. -/
+theorem setMapInter_apply {ι : Type*} (Fᵢ : ι → E → Set F) (x : E) :
+    setMapInter Fᵢ x = ⋂ i, Fᵢ i x := by
+  dsimp [setMapInter]
+
+/-- Defining membership in `setMapInter Fᵢ x`. -/
+@[simp]
+theorem mem_setMapInter_iff {ι : Type*} {Fᵢ : ι → E → Set F} {x : E} {y : F} :
+    y ∈ setMapInter Fᵢ x ↔ ∀ i, y ∈ Fᵢ i x := by
+  simp [setMapInter]
 
 /-- The graph of a pointwise intersection of set-valued mappings is the intersection of their
 graphs. -/
@@ -573,6 +589,14 @@ theorem mem_epsCoderivative_iff {G : E → Set F} {ε : ℝ} {x₀ : E} {y₀ v 
 /-- The epigraphical set-valued mapping
 $E_\varphi(x) = \{\lambda \in \mathbb{R} \mid \varphi(x) \le \lambda\}$. -/
 def epigraphMap (φ : E → EReal) (x : E) : Set ℝ := {lam | φ x ≤ (lam : EReal)}
+
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
+/-- Defining membership in `epigraphMap φ x`. -/
+@[simp]
+theorem mem_epigraphMap_iff {φ : E → EReal} {x : E} {lam : ℝ} :
+    lam ∈ epigraphMap φ x ↔ φ x ≤ (lam : EReal) := by
+  dsimp [epigraphMap]
+  rfl
 
 /-- Proposition 2.1: For a function `φ : E → EReal` finite at `x₀` and `ε ≥ 0`,
 $\partial_\varepsilon \varphi(\bar x) = D^*_\varepsilon E_\varphi(\bar x, \varphi(\bar x))(1)$. -/

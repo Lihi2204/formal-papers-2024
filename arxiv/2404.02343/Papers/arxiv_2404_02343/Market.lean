@@ -54,10 +54,9 @@ and analytical properties of the superhedging price functional under standard Le
 
 ## Source correspondence
 
-Formalizes the market setup, equations (2.1)–(2.4) (`\eqref{eq:set-theta}`, `\eqref{eq:cost}`,
-`\eqref{eq:primal}`), the definition of uniform strong arbitrage, the structural properties of
-`\Phi`, and the constant calibration lemma from Section 2 of
-`main.tex` (`arXiv:2404.02343v1`).
+Formalizes the market setup, equations (2.1)–(2.4) (lines 383–411), the definition of
+uniform strong arbitrage, the structural properties of `\Phi`, and the constant calibration lemma
+from Section 2 of `main.tex` (`arXiv:2404.02343v1`).
 
 ## Formalization Notes
 

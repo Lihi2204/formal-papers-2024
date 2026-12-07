@@ -1,6 +1,8 @@
 # Formalization of `arXiv:2411.03828` (preprint `ModPropOddsREV1_v5.tex`)
 
-Lean 4 formalization of *Stochastic orders and shape properties for a new distorted proportional odds model* (`arXiv:2411.03828`, preprint `ModPropOddsREV1_v5.tex`; no separate versioned `arXiv_metadata.json` is staged locally), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms. All sound definitions, propositions, theorems, corollaries, remarks, and worked examples are proved; four minor statement discrepancies are accompanied by compiling counterexamples and adjusted formulations (`## Formalization Notes` §§1–2, 4–5), and Theorem 4.9 in Section 4.2 (`ModPropOddsREV1_v5.tex:587–601`) is formally refuted (`## Formalization Notes` §3, `## Refuted Key Results` below).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Stochastic orders and shape properties for a new distorted proportional odds model* (`arXiv:2411.03828`, preprint `ModPropOddsREV1_v5.tex`; no separate versioned `arXiv_metadata.json` is staged locally), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms. All sound definitions, propositions, theorems, corollaries, remarks, and worked examples are proved; four minor statement discrepancies are accompanied by compiling counterexamples and adjusted formulations (`## Formalization Notes` §§1–2, 4–5), and Theorem 4.9 in Section 4.2 (`ModPropOddsREV1_v5.tex:587–601`) is formally refuted (`## Formalization Notes` §3).
 
 ## Formalization Notes
 
@@ -75,7 +77,7 @@ While formalizing *Stochastic orders and shape properties for a new distorted pr
 - **Title**: *Stochastic orders and shape properties for a new distorted proportional odds model*
 - **Author(s)**: Idir Arab, Milto Hadjikyriakou, Paulo Eduardo Oliveira
 - **Copyright**: Copyright © 2025 Idir Arab, Milto Hadjikyriakou, Paulo Eduardo Oliveira (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.03828 (`arXiv:2411.03828`, preprint `ModPropOddsREV1_v5.tex`); arXiv math.ST (2025)
+- **Source**: https://arxiv.org/abs/2411.03828 (`arXiv:2411.03828v2`, preprint `ModPropOddsREV1_v5.tex`); arXiv math.ST (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -92,11 +94,6 @@ This formalization covers Sections 2–5 of `arXiv:2411.03828` (preprint `ModPro
 **Figures & regularity/totalization guards**:
 - Density-plot figures `fig1.png`–`fig8.png` (`ModPropOddsREV1_v5.tex:312–317, 471–476, 636–641`) are illustrative plots and contain no mathematical claims.
 - Explicit mathematical domain and totalization guards are added where needed so statements are faithful to real analysis without Lean `0/0 = 0` or `0 ^ (-c) = 0` artifacts: `0 < (p : ℝ)` in `thm:geomstab` (ruling out degenerate $p = 0$ where $\beta/p$ is undefined and $N = \infty$ a.s.); `θ < 1 → 0 < α` in `(ST1)`/`(ST2)` and `0 < α, α₁` in Theorem 4.7 (`thm:GLLst`) and `thm:disp`; `0 < survivalFun` positivity guards in `prop:oddsa` and hazard/odds identities; and explicit CDF/derivative regularity (`Continuous (cdf μ)`, `StrictMonoOn`, `HasDerivWithinAt`) in `cor:noncomp`, Remark `inclusion`, `thm:conv-gen`, and `thm:disp`.
-
-## Refuted Key Results
-
-- **Theorem 4.9 (ModPropOddsREV1_v5.tex:587, arXiv:2411.03828)** (unlabeled Section 4.2 likelihood-ratio theorem): Claims that for $\theta > 1$, $F \le_{hr} G_{\alpha,\beta,\theta} \implies G_{\alpha,\beta,\theta} \le_{lr} F$, and for $\theta < 1$, $F \ge_{hr} G_{\alpha,\beta,\theta} \implies G_{\alpha,\beta,\theta} \ge_{lr} F$. Formally refuted under standard Lean axioms in `DomoOrders.lean` via `Papers.arxiv_2411_03828.not_hazardRateLe_self_dOmoMeasure_of_one_lt`, `Papers.arxiv_2411_03828.not_hazardRateLe_dOmoMeasure_self_of_lt_one`, `Papers.arxiv_2411_03828.not_isLikelihoodRatioDominated_dOmoDensity_swapped_hr_of_one_lt`, and `Papers.arxiv_2411_03828.not_isLikelihoodRatioDominated_dOmoDensity_swapped_hr_of_lt_one`, with standing-hypothesis non-vacuity witness `Papers.arxiv_2411_03828.dOmoOrders_standing_nonvacuous_witness` (see `## Formalization Notes` §3 for the full proof analysis and PHR special-case witnesses).
-**Downstream results not formalized (depend on refuted Theorem 4.9)**: None (no subsequent claims in Section 5 depend on this theorem).
 
 ## Module Map
 

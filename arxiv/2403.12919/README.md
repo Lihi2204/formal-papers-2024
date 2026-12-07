@@ -1,5 +1,7 @@
 # Formalization of arXiv:2403.12919v1 — *Generalized Ramsey–Turán Density for Cliques*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Source Paper**: Jun Gao, Suyun Jiang, Hong Liu, and Maya Sankar, *Generalized Ramsey–Turán density for cliques* (`arXiv:2403.12919v1`, published in *Forum of Mathematics, Sigma*, 2025).  
 **Umbrella Target**: `Papers.arxiv_2403_12919` (`Papers/arxiv-2403.12919.lean`).  
 **Axiom Footprint**: **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound` only); zero `sorry`, `admit`, `axiom`, `native_decide`, or external axiomatized pillars; zero assumed open conjectures (the Balogh–Liu–Sharifzadeh conjecture is formalized as a `Prop` predicate `RamseyTuran.BLSConjecture` and explicitly proved/disproved across the parameter regimes of Theorem 1.3 (`main 2`)).

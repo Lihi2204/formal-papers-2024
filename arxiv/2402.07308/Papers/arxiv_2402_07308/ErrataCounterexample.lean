@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Harald Hanche-Olsen and Helge Holden,
-"The Aubin-Lions-Dubinskii theorems on compactness in Bochner spaces", arXiv:2402.07308 (v1),
+"The Aubin-Lions-Dubinskii theorems on compactness in Bochner spaces", arXiv:2402.07308 (v2),
 https://arxiv.org/abs/2402.07308 (published in Pure and Applied Functional Analysis, Vol. 9,
 No. 5, pp. 1133-1144, 2024). Original paper copyright (c) 2024 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ statements and proofs translated and formalized in Lean 4; no endorsement by the
 authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.BochnerCompactness.GaugedCone
+public import PaperLib.Analysis.BochnerCompactness.ConeCompactness
 
 import Mathlib.Algebra.Order.Round
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -32,7 +32,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Counterexample for the Zero-Exponent Misprint in Section 1 (`p₁ = 1/2`)
 
-Line 239 of `main.tex` (`arXiv:2402.07308v1`) states the
+Line 239 of `main.tex` (`arXiv:2402.07308v2`) states the
 Dubinskiĭ–Barrett–Süli compactness theorem for exponents `p, p₁ ∈ [0, ∞]` with `(p, p₁) ≠ (∞, 1)`,
 rather than the sharp range `p, p₁ ∈ [1, ∞]` with `(p, p₁) ≠ (∞, 1)` from Barrett and Süli
 (2012, Theorem 2.1).
@@ -57,14 +57,14 @@ on `(0, 1)` taking values in the compactly gauged cone `M = ℝ ⊆ A₀ = ℝ �
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.07308v1`), Section 1,
+Corresponds to `main.tex` (`arXiv:2402.07308v2`), Section 1,
 line 239
 (`\begin{theorem*}[{\cite[Thm.~1, p.\ 229]{dubinskii-1965}, \cite[Thm.\ 2.1]{barrett-suli-2012}}]`).
 
 ## Formalization Notes
 
 Documents and disproves the `[0, ∞]` exponent range at line 239 of
-`main.tex` (`arXiv:2402.07308v1`); see
+`main.tex` (`arXiv:2402.07308v2`); see
 `README.md#formalization-notes` and `Introduction.lean` (`dubinskii_barrett_suli_compactness`)
 for the sharp repaired theorem on `[1, ∞]`.
 -/
@@ -1105,18 +1105,30 @@ theorem norm_smoothedRademacher_sub_ge {m n : ℕ} (hm : 1 ≤ m) (hmn : m < n) 
     integral_abs_smoothed_sub_unsmoothed_le (hm.trans hmn.le)]
 
 /-- **Counterexample to the zero-exponent misprint at line 239 of `main.tex`
-(`arXiv:2402.07308v1`)**:
+(`arXiv:2402.07308v2`)**:
 On the compactly gauged cone `M = ℝ ⊆ A₀ = ℝ ⊆ A₁ = ℝ` with `T = 1`, `p = 1`, and `p₁ = 1/2`, the
-sequence `wₙ = smoothedRademacher (n + 1)` satisfies:
-1. `‖wₙ‖_{L¹(0, 1; ℝ)} ≤ 1` for all `n`;
-2. `wₙ(t) = wₙ(0) + ∫₀ᵗ gₙ(s) ds` for all `t ∈ [0, 1]`, with
+sequence `wₙ = smoothedRademacher (n + 1)` in `L¹(0, 1; ℝ)` satisfies:
+1. `wₙ ∈ L¹(0, 1; M)` with `lpGaugeNorm M wₙ 1 ≤ 1` and `‖wₙ‖_{L¹(0, 1; ℝ)} ≤ 1` for all `n`;
+2. `wₙ =ᵐ smoothedRademacher (n + 1)` on `(0, 1)` and `wₙ(t) = y₀ + ∫₀ᵗ gₙ(s) ds` a.e. on `(0, 1)`
+   (as well as `smoothedRademacher (n + 1) t - smoothedRademacher (n + 1) 0 = ∫₀ᵗ gₙ(s) ds` for
+   all `t ∈ [0, 1]`), with `gₙ = smoothedRademacherDeriv (n + 1)` Bochner measurable and
    `∫₀¹ |gₙ(t)|^{1/2} dt ≤ (2⁻¹)^{n+1} ≤ 1`;
 3. yet `{wₙ | n : ℕ}` is not totally bounded in `L¹(0, 1; ℝ)`. -/
 theorem dubinskii_barrett_suli_zero_exponent_counterexample :
     ∃ (M : GaugedCone ℝ) (w : ℕ → Lp ℝ 1 (volume.restrict (Ioo (0 : ℝ) 1))),
       M.IsCompactlyGauged ∧
+      (∀ n, MemLpCone M (w n : ℝ → ℝ) 1 (volume.restrict (Ioo (0 : ℝ) 1))) ∧
       (∀ n, ∀ᵐ t ∂volume.restrict (Ioo (0 : ℝ) 1), w n t ∈ M) ∧
+      (∀ n, lpGaugeNorm M (w n : ℝ → ℝ) 1 (volume.restrict (Ioo (0 : ℝ) 1)) ≤ 1) ∧
       (∀ n, ‖w n‖ ≤ 1) ∧
+      (∀ n, (w n : ℝ → ℝ) =ᵐ[volume.restrict (Ioo (0 : ℝ) 1)] smoothedRademacher (n + 1)) ∧
+      (∀ n, AEStronglyMeasurable (smoothedRademacherDeriv (n + 1))
+        (volume.restrict (Ioo (0 : ℝ) 1))) ∧
+      (∀ n, IntegrableOn (smoothedRademacherDeriv (n + 1)) (Ioo (0 : ℝ) 1)) ∧
+      (∀ n, IntegrableOn (fun t ↦ |smoothedRademacherDeriv (n + 1) t| ^ (1 / 2 : ℝ))
+        (Ioo (0 : ℝ) 1)) ∧
+      (∀ n, ∃ y₀ : ℝ, ∀ᵐ t ∂volume.restrict (Ioo (0 : ℝ) 1),
+        w n t = y₀ + ∫ s in Ioo (0 : ℝ) t, smoothedRademacherDeriv (n + 1) s) ∧
       (∀ n, ∀ t ∈ Icc (0 : ℝ) 1,
         smoothedRademacher (n + 1) t - smoothedRademacher (n + 1) 0 =
           ∫ s in (0 : ℝ)..t, smoothedRademacherDeriv (n + 1) s) ∧
@@ -1131,12 +1143,10 @@ theorem dubinskii_barrett_suli_zero_exponent_counterexample :
     exact isCompactOperator_id
   let w : ℕ → Lp ℝ 1 (volume.restrict (Ioo (0 : ℝ) 1)) :=
     fun n ↦ (memLp_smoothedRademacher (n + 1)).toLp (smoothedRademacher (n + 1))
-  refine ⟨M, w, hM, ?_, ?_, ?_, ?_, ?_⟩
-  · intro n
-    filter_upwards [(memLp_smoothedRademacher (n + 1)).coeFn_toLp] with t ht
-    rw [ht]
-    exact ⟨smoothedRademacher (n + 1) t, rfl⟩
-  · intro n
+  have hw_memCone : ∀ n, MemLpCone M (w n : ℝ → ℝ) 1 (volume.restrict (Ioo (0 : ℝ) 1)) :=
+    fun n ↦ MemLpCone.of_ae_mem_ofLinearMap (LinearMap.id : ℝ →ₗ[ℝ] ℝ) Function.injective_id
+      (Lp.aestronglyMeasurable (w n)) (Lp.memLp (w n)) (ae_of_all _ fun _ ↦ rfl)
+  have hw_norm : ∀ n, ‖w n‖ ≤ 1 := fun n ↦ by
     rw [Lp.norm_def, eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable _)]
     have hle_lint : ∫⁻ t in Ioo (0 : ℝ) 1, ‖w n t‖ₑ ≤
         ∫⁻ _ in Ioo (0 : ℝ) 1, (1 : ℝ≥0∞) := by
@@ -1148,10 +1158,56 @@ theorem dubinskii_barrett_suli_zero_exponent_counterexample :
         ≤ (∫⁻ _ in Ioo (0 : ℝ) 1, (1 : ℝ≥0∞)).toReal :=
           ENNReal.toReal_mono (by simp) hle_lint
       _ = 1 := by simp [Real.volume_Ioo]
-  · intro n t ht
-    exact (integral_smoothedRademacherDeriv_eq_sub (by omega) ht.1 ht.2).symm
+  have hmeas_g : ∀ n, Measurable (smoothedRademacherDeriv (n + 1)) := fun n ↦
+    measurable_const.mul ((measurable_rescaledRademacherDeriv (n + 1)).comp
+      (measurable_id.mul measurable_const))
+  refine ⟨M, w, hM, hw_memCone, fun n ↦ (hw_memCone n).ae_mem, ?_, hw_norm, ?_, ?_, ?_, ?_, ?_,
+    ?_, ?_, ?_⟩
   · intro n
-    exact integral_rpow_half_smoothedRademacherDeriv_le (by omega)
+    have hgauge : (fun t ↦ M.gauge (w n t)) = fun t ↦ ‖w n t‖ := by
+      ext t
+      exact GaugedCone.gauge_ofLinearMap_apply (LinearMap.id : ℝ →ₗ[ℝ] ℝ)
+        Function.injective_id (w n t)
+    calc lpGaugeNorm M (w n : ℝ → ℝ) 1 (volume.restrict (Ioo (0 : ℝ) 1))
+        = (eLpNorm (fun t ↦ M.gauge (w n t)) 1 (volume.restrict (Ioo (0 : ℝ) 1))).toReal :=
+          lpGaugeNorm_def _ _ _ _
+      _ = (eLpNorm (fun t ↦ ‖w n t‖) 1 (volume.restrict (Ioo (0 : ℝ) 1))).toReal := by
+          rw [hgauge]
+      _ = ‖w n‖ := by
+          rw [Lp.norm_def, eLpNorm_norm]
+          exact Lp.aestronglyMeasurable _
+      _ ≤ 1 := hw_norm n
+  · exact fun n ↦ (memLp_smoothedRademacher (n + 1)).coeFn_toLp
+  · exact fun n ↦ (hmeas_g n).aestronglyMeasurable
+  · intro n
+    refine Measure.integrableOn_of_bounded (measure_Ioo_lt_top.ne)
+      (hmeas_g n).aestronglyMeasurable
+      (M := (2 : ℝ) ^ (n + 1) * (2 : ℝ) ^ (3 * (n + 1) + 2)) ?_
+    filter_upwards with t
+    dsimp only [smoothedRademacherDeriv]
+    rw [Real.norm_eq_abs, abs_mul, abs_of_pos (by positivity)]
+    exact mul_le_mul_of_nonneg_left (abs_rescaledRademacherDeriv_le (n + 1) _) (by positivity)
+  · intro n
+    refine Measure.integrableOn_of_bounded (measure_Ioo_lt_top.ne)
+      ((continuous_abs.measurable.comp (hmeas_g n)).pow measurable_const).aestronglyMeasurable
+      (M := ((2 : ℝ) ^ (n + 1) * (2 : ℝ) ^ (3 * (n + 1) + 2)) ^ (1 / 2 : ℝ)) ?_
+    filter_upwards with t
+    rw [Real.norm_of_nonneg (by positivity)]
+    dsimp only [smoothedRademacherDeriv]
+    rw [abs_mul, abs_of_pos (by positivity)]
+    exact Real.rpow_le_rpow (by positivity)
+      (mul_le_mul_of_nonneg_left (abs_rescaledRademacherDeriv_le (n + 1) _) (by positivity))
+      (by norm_num)
+  · intro n
+    refine ⟨smoothedRademacher (n + 1) 0, ?_⟩
+    filter_upwards [ae_restrict_mem measurableSet_Ioo,
+      (memLp_smoothedRademacher (n + 1)).coeFn_toLp] with t ht hwt
+    have hftc := integral_smoothedRademacherDeriv_eq_sub (by omega : 1 ≤ n + 1)
+      ht.1.le ht.2.le
+    rw [intervalIntegral.integral_of_le ht.1.le, integral_Ioc_eq_integral_Ioo] at hftc
+    linarith
+  · exact fun n t ht ↦ (integral_smoothedRademacherDeriv_eq_sub (by omega) ht.1 ht.2).symm
+  · exact fun n ↦ integral_rpow_half_smoothedRademacherDeriv_le (by omega)
   · intro htb
     rw [Metric.totallyBounded_iff] at htb
     obtain ⟨s, hs_fin, hs_cov⟩ := htb (1 / 4) (by norm_num)

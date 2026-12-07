@@ -1,5 +1,7 @@
 # Reconstruction Plans and Efficient Rank-1 Lattice Construction for Chebyshev Expansions Over Lower Sets
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, lemmas, propositions, algorithms, and
 appendix results of `arXiv:2406.10145v2`
 (`file_constructive_approx.tex`) in `namespace Papers.arxiv_2406_10145`.

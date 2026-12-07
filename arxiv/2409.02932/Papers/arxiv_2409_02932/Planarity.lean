@@ -40,8 +40,7 @@ monodromy-component algorithms, and characterizes Type I (`componentCount > 1`) 
 
 ## Source correspondence
 
-* `main.tex`: Definition `\label{defoftype}` (`IsTypeI` and
-  `IsTypeII`).
+* `main.tex`: Definition 1.2 (`IsTypeI` and `IsTypeII`).
 
 ## Formalization Notes
 

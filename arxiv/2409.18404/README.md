@@ -1,5 +1,7 @@
 # On Congruence Properties of Poly-Bernoulli Numbers with Negative Upper-Indices (`arXiv:2409.18404v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *"On congruence properties of poly-Bernoulli numbers with negative
 upper-indices"* by Yasuo Ohno and Mika Sakata (`arXiv:2409.18404v1`).
 

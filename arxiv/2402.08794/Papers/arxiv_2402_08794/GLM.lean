@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John C. Duchi, Saminul Haque, "An
-   information-theoretic lower bound in time-uniform estimation", arXiv:2402.08794 (v1),
+   information-theoretic lower bound in time-uniform estimation", arXiv:2402.08794 (v2),
    https://arxiv.org/abs/2402.08794. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.InformationTheory.KullbackLeibler.ChainRule
 /-!
 # Generalized Linear Models and Logistic Regression Lower Bounds
 
-This module formalizes Section 4.2 (`sections/glm-example.tex`) of `arXiv:2402.08794v1`, deriving
+This module formalizes Section 3.2 (`sections/glm-example.tex`) of `arXiv:2402.08794v2`, deriving
 time-uniform estimation lower bounds for one-parameter generalized linear models (conditional
 exponential families) and specializing to binary logistic regression.
 
@@ -36,8 +36,8 @@ exponential families) and specializing to binary logistic regression.
   Bregman divergence identity and local quadratic KL upper bound via cumulant second derivatives.
 - `Papers.arxiv_2402_08794.glm_lower_bound`,
   `Papers.arxiv_2402_08794.glm_continuous_variance_lower_bound`: time-uniform estimation lower
-  bounds under a local conditional variance envelope and under continuity of expected conditional
-  variance (`sections/glm-example.tex:47-58`).
+  bounds under a local conditional variance envelope and under local integrability and continuity of
+  expected conditional variance (`sections/glm-example.tex:47-58`).
 - `Papers.arxiv_2402_08794.logisticStat`, `Papers.arxiv_2402_08794.cgf_logisticStat`,
   `Papers.arxiv_2402_08794.deriv_cgf_logisticStat`,
   `Papers.arxiv_2402_08794.iteratedDeriv_two_cgf_logisticStat`,
@@ -46,11 +46,12 @@ exponential families) and specializing to binary logistic regression.
 
 ## Source correspondence
 
-- `arXiv:2402.08794v1`, `sections/glm-example.tex`:
-  - Eq. `\eqref{eqn:one-param-glm}` (lines 9–19): `glmKernel`, `glmMeasure`.
-  - Lines 22–44: `glm_klDiv_eq_bregman`, `glm_klDiv_le_of_iteratedDeriv_two_le`.
-  - Corollary (lines 47–67): `glm_lower_bound`, `glm_continuous_variance_lower_bound`.
-  - Example `\label{ex:log-reg}` (lines 124–143): `logisticStat`, `cgf_logisticStat`,
+- `arXiv:2402.08794v2`, `sections/glm-example.tex`:
+  - Eq. (2.1) (`sections/glm-example.tex:9-19`): `glmKernel`, `glmMeasure`.
+  - Lines 22–44: `glm_klDiv_eq_lintegral_bregman`, `glm_klDiv_eq_ofReal_bregman`,
+    `glm_klDiv_eq_bregman`, `glm_klDiv_le_of_iteratedDeriv_two_le`.
+  - Corollary 3.1 (lines 47–67): `glm_lower_bound`, `glm_continuous_variance_lower_bound`.
+  - Example 4 (lines 124–143): `logisticStat`, `cgf_logisticStat`,
     `deriv_cgf_logisticStat`, `iteratedDeriv_two_cgf_logisticStat`,
     `iteratedDeriv_two_cgf_logisticStat_le`, `logistic_regression_lower_bound`.
 
@@ -129,7 +130,7 @@ private lemma measurable_tilted_mul_kernel {𝒳 𝒴 : Type*} [MeasurableSpace 
     (measurable_const.prodMk measurable_id)
 
 /-- Conditional exponential-family Markov kernel `x ↦ μ.tilted (fun y ↦ θ * T y x)` for a
-one-parameter generalized linear model (`\eqref{eqn:one-param-glm}`). -/
+one-parameter generalized linear model (Eq. (2.1), `sections/glm-example.tex:9-15`). -/
 noncomputable def glmKernel {𝒳 𝒴 : Type*} [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
     (μ : Measure 𝒴) [SigmaFinite μ] (T : 𝒴 → 𝒳 → ℝ) (hT : Measurable (Function.uncurry T))
     (θ : ℝ) : Kernel 𝒳 𝒴 :=
@@ -262,8 +263,30 @@ private lemma bregman_cgf_nonneg {𝒴 : Type*} [MeasurableSpace 𝒴] (μ : Mea
   have h2 : 0 ≤ (klDiv (μ.tilted (θ * X ·)) (μ.tilted (θ' * X ·))).toReal := ENNReal.toReal_nonneg
   linarith
 
+/-- **Conditional KL chain-rule Bregman identity (`ℝ≥0∞` integral form)**
+(`sections/glm-example.tex:22-31`): for interior natural parameters `θ, θ'`,
+`klDiv (glmMeasure Q μ T hT θ) (glmMeasure Q μ T hT θ')` equals the Lebesgue integral of the
+pointwise Bregman divergence. -/
+theorem glm_klDiv_eq_lintegral_bregman {𝒳 𝒴 : Type*} [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
+    [MeasurableSpace.CountableOrCountablyGenerated 𝒳 𝒴]
+    (Q : Measure 𝒳) [IsProbabilityMeasure Q] (μ : Measure 𝒴) [SigmaFinite μ] [NeZero μ]
+    (T : 𝒴 → 𝒳 → ℝ) (hT : Measurable (Function.uncurry T)) {θ θ' : ℝ}
+    (hθ : ∀ x, θ ∈ interior (ProbabilityTheory.integrableExpSet (T · x) μ))
+    (hθ' : ∀ x, θ' ∈ interior (ProbabilityTheory.integrableExpSet (T · x) μ)) :
+    klDiv (glmMeasure Q μ T hT θ) (glmMeasure Q μ T hT θ') =
+      ∫⁻ x, ENNReal.ofReal (ProbabilityTheory.cgf (T · x) μ θ' -
+        ProbabilityTheory.cgf (T · x) μ θ -
+        deriv (ProbabilityTheory.cgf (T · x) μ) θ * (θ' - θ)) ∂Q := by
+  rw [glmMeasure_def, glmMeasure_def,
+    TauCeti.klDiv_compProd_right (μ := Q)
+      (κ := glmKernel μ T hT θ) (η := glmKernel μ T hT θ')]
+  refine lintegral_congr fun x ↦ ?_
+  rw [glmKernel_apply, glmKernel_apply, InformationTheory.klDiv_tilted_mul (hθ x) (hθ' x)]
+  congr 1
+  ring
+
 /-- **Conditional KL chain-rule Bregman identity** (`sections/glm-example.tex:22-31`):
-for interior natural parameters `θ, θ'`,
+for interior natural parameters `θ, θ'` with `Q`-integrable pointwise Bregman divergence,
 `(klDiv (glmMeasure Q μ T hT θ) (glmMeasure Q μ T hT θ')).toReal =
   ∫ x, (cgf (T · x) μ θ' - cgf (T · x) μ θ - deriv (cgf (T · x) μ) θ * (θ' - θ)) ∂Q`. -/
 theorem glm_klDiv_eq_bregman {𝒳 𝒴 : Type*} [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
@@ -271,40 +294,20 @@ theorem glm_klDiv_eq_bregman {𝒳 𝒴 : Type*} [MeasurableSpace 𝒳] [Measura
     (Q : Measure 𝒳) [IsProbabilityMeasure Q] (μ : Measure 𝒴) [SigmaFinite μ] [NeZero μ]
     (T : 𝒴 → 𝒳 → ℝ) (hT : Measurable (Function.uncurry T)) {θ θ' : ℝ}
     (hθ : ∀ x, θ ∈ interior (ProbabilityTheory.integrableExpSet (T · x) μ))
-    (hθ' : ∀ x, θ' ∈ interior (ProbabilityTheory.integrableExpSet (T · x) μ)) :
+    (hθ' : ∀ x, θ' ∈ interior (ProbabilityTheory.integrableExpSet (T · x) μ))
+    (hint : Integrable (fun x ↦ ProbabilityTheory.cgf (T · x) μ θ' -
+      ProbabilityTheory.cgf (T · x) μ θ -
+      deriv (ProbabilityTheory.cgf (T · x) μ) θ * (θ' - θ)) Q) :
     (klDiv (glmMeasure Q μ T hT θ) (glmMeasure Q μ T hT θ')).toReal =
       ∫ x, (ProbabilityTheory.cgf (T · x) μ θ' - ProbabilityTheory.cgf (T · x) μ θ -
         deriv (ProbabilityTheory.cgf (T · x) μ) θ * (θ' - θ)) ∂Q := by
   let breg : 𝒳 → ℝ := fun x ↦
     ProbabilityTheory.cgf (T · x) μ θ' - ProbabilityTheory.cgf (T · x) μ θ -
       deriv (ProbabilityTheory.cgf (T · x) μ) θ * (θ' - θ)
-  have hbreg_meas : Measurable breg := by
-    have hc1 : Measurable (fun x : 𝒳 ↦ ProbabilityTheory.cgf (T · x) μ θ') :=
-      (measurable_cgf_glm μ hT).comp (measurable_const.prodMk measurable_id)
-    have hc0 : Measurable (fun x : 𝒳 ↦ ProbabilityTheory.cgf (T · x) μ θ) :=
-      (measurable_cgf_glm μ hT).comp (measurable_const.prodMk measurable_id)
-    exact (hc1.sub hc0).sub ((measurable_deriv_cgf_glm_at μ hT θ hθ).mul measurable_const)
   have hbreg_nn : ∀ x, 0 ≤ breg x := fun x ↦ bregman_cgf_nonneg μ (T · x) (hθ x) (hθ' x)
-  have hchain : klDiv (glmMeasure Q μ T hT θ) (glmMeasure Q μ T hT θ') =
-      ∫⁻ x, ENNReal.ofReal (breg x) ∂Q := by
-    rw [glmMeasure_def, glmMeasure_def,
-      TauCeti.klDiv_compProd_right (μ := Q)
-        (κ := glmKernel μ T hT θ) (η := glmKernel μ T hT θ')]
-    refine lintegral_congr fun x ↦ ?_
-    rw [glmKernel_apply, glmKernel_apply, InformationTheory.klDiv_tilted_mul (hθ x) (hθ' x)]
-    congr 1
-    dsimp [breg]
-    ring
-  rw [hchain]
-  by_cases hint : Integrable breg Q
-  · rw [← ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ hbreg_nn),
-      ENNReal.toReal_ofReal (integral_nonneg hbreg_nn)]
-  · have htop : ∫⁻ x, ENNReal.ofReal (breg x) ∂Q = ∞ := by
-      by_contra hne
-      refine hint ⟨hbreg_meas.aestronglyMeasurable, ?_⟩
-      rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ hbreg_nn)]
-      exact lt_top_iff_ne_top.mpr hne
-    rw [htop, ENNReal.toReal_top, integral_undef hint]
+  rw [glm_klDiv_eq_lintegral_bregman Q μ T hT hθ hθ',
+    ← ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ hbreg_nn),
+    ENNReal.toReal_ofReal (integral_nonneg hbreg_nn)]
 
 /-- Finite-divergence `ℝ≥0∞` form of `glm_klDiv_eq_bregman` when the pointwise Bregman divergence
 is `Q`-integrable. -/
@@ -614,8 +617,8 @@ private lemma measurable_variance_tilted_glm_on {𝒳 𝒴 : Type*}
 
 /-- **Corollary (`sections/glm-example.tex:47-58`)**: assume the expected conditional variance
 `M_θ ϑ := ∫ x, ProbabilityTheory.variance (T · x) (μ.tilted (ϑ * T · x)) ∂Q` is continuous at `θ₀`
-with `0 < M_θ θ₀` and dominated integrability in a neighborhood of `θ₀`. Extracting `r > 0` where
-`M_θ ϑ ≤ 2 * M_θ θ₀` on `Set.Icc θ₀ (θ₀ + r)`, every `(α, t)` time-uniform estimator satisfies
+and finite (`Integrable`) in a neighborhood `Θ` of `θ₀`, with `0 < M_θ θ₀`. Extracting `r > 0`
+where `M_θ ϑ ≤ 2 * M_θ θ₀` on `Set.Icc θ₀ (θ₀ + r)`, every `(α, t)` time-uniform estimator satisfies
 `t n ≥ (1 / 6) √((1 - α) log log n / (2 * M_θ θ₀ * n))` infinitely often. -/
 theorem glm_continuous_variance_lower_bound {𝒳 𝒴 : Type*} [MeasurableSpace 𝒳] [MeasurableSpace 𝒴]
     [MeasurableSpace.CountableOrCountablyGenerated 𝒳 𝒴]
@@ -627,9 +630,8 @@ theorem glm_continuous_variance_lower_bound {𝒳 𝒴 : Type*} [MeasurableSpace
     (hdom : ∀ ϑ ∈ Θ, ∀ x, ϑ ∈ interior (ProbabilityTheory.integrableExpSet (T · x) μ))
     (hP_mem : ∀ ϑ ∈ Θ, glmMeasure Q μ T hT ϑ ∈ model)
     (hθ_id : ∀ ϑ ∈ Θ, θ_fn (glmMeasure Q μ T hT ϑ) = ϑ)
-    (hvar_dom : ∃ r₀ > 0, ∃ G : 𝒳 → ℝ, Integrable G Q ∧
-      ∀ ϑ ∈ Set.Icc θ₀ (θ₀ + r₀), ∀ x,
-        ProbabilityTheory.variance (T · x) (μ.tilted (ϑ * T · x)) ≤ G x)
+    (hvar_int : ∀ ϑ ∈ Θ,
+      Integrable (fun x ↦ ProbabilityTheory.variance (T · x) (μ.tilted (ϑ * T · x))) Q)
     (hcont : ContinuousAt
       (fun ϑ ↦ ∫ x, ProbabilityTheory.variance (T · x) (μ.tilted (ϑ * T · x)) ∂Q) θ₀)
     (hpos : 0 < ∫ x, ProbabilityTheory.variance (T · x) (μ.tilted (θ₀ * T · x)) ∂Q)
@@ -646,23 +648,17 @@ theorem glm_continuous_variance_lower_bound {𝒳 𝒴 : Type*} [MeasurableSpace
   obtain ⟨r₁, hr₁, hr₁_bound⟩ := hev
   rw [Metric.mem_nhds_iff] at hθ₀
   obtain ⟨r₂, hr₂, hr₂_ball⟩ := hθ₀
-  obtain ⟨r₀, hr₀, G, hG_int, hG_bound⟩ := hvar_dom
-  let r : ℝ := min (min r₁ r₂) r₀ / 2
+  let r : ℝ := min r₁ r₂ / 2
   have hr : 0 < r := by positivity
   have hr_lt_r₁ : r < r₁ := by
-    have : min (min r₁ r₂) r₀ ≤ r₁ := (min_le_left _ _).trans (min_le_left _ _)
+    have : min r₁ r₂ ≤ r₁ := min_le_left _ _
     dsimp [r]; linarith
   have hr_lt_r₂ : r < r₂ := by
-    have : min (min r₁ r₂) r₀ ≤ r₂ := (min_le_left _ _).trans (min_le_right _ _)
-    dsimp [r]; linarith
-  have hr_le_r₀ : r ≤ r₀ := by
-    have : min (min r₁ r₂) r₀ ≤ r₀ := min_le_right _ _
+    have : min r₁ r₂ ≤ r₂ := min_le_right _ _
     dsimp [r]; linarith
   have hsub : Set.Icc θ₀ (θ₀ + r) ⊆ Θ := fun ϑ hϑ ↦ hr₂_ball (by
     rw [Metric.mem_ball, Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hϑ.1)]
     linarith [hϑ.2])
-  have hsub_r₀ : Set.Icc θ₀ (θ₀ + r) ⊆ Set.Icc θ₀ (θ₀ + r₀) := fun ϑ hϑ ↦
-    ⟨hϑ.1, hϑ.2.trans (by linarith)⟩
   have hM_le : ∀ ϑ ∈ Set.Icc θ₀ (θ₀ + r), M_θ ϑ ≤ 2 * M_θ θ₀ := by
     intro ϑ hϑ
     have hball : ϑ ∈ Metric.ball θ₀ r₁ := by
@@ -695,102 +691,120 @@ theorem glm_continuous_variance_lower_bound {𝒳 𝒴 : Type*} [MeasurableSpace
       dsimp [F]
       rw [ite_eq_left_iff.mpr (fun h' ↦ absurd (hseg t ht) h'),
         ProbabilityTheory.variance_tilted_mul (hdom _ (hsub (hseg t ht)) x)]
-    have hF_bound : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ x : 𝒳, ‖F (t, x)‖ ≤ G x := by
+    have hF_nonneg : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ x : 𝒳, 0 ≤ F (t, x) := by
       intro t ht x
-      rw [Real.norm_eq_abs]
       dsimp [F]
-      rw [ite_eq_left_iff.mpr (fun h' ↦ absurd (hseg t ht) h'), abs_mul,
-        abs_of_nonneg (sub_nonneg.mpr ht.2),
-        abs_of_nonneg (ProbabilityTheory.variance_nonneg _ _)]
-      calc (1 - t) * ProbabilityTheory.variance (T · x) (μ.tilted ((θ₁ + t * (θ₂ - θ₁)) * T · x))
-          ≤ 1 * G x :=
-            mul_le_mul (by linarith [ht.1]) (hG_bound _ (hsub_r₀ (hseg t ht)) x)
-              (ProbabilityTheory.variance_nonneg _ _) zero_le_one
-        _ = G x := one_mul _
+      rw [ite_eq_left_iff.mpr (fun h' ↦ absurd (hseg t ht) h')]
+      exact mul_nonneg (sub_nonneg.mpr ht.2) (ProbabilityTheory.variance_nonneg _ _)
     let μI : Measure ℝ := volume.restrict (Set.Ioc (0 : ℝ) 1)
-    have hF_int_slice : ∀ t ∈ Set.Ioc (0 : ℝ) 1, Integrable (fun x ↦ F (t, x)) Q := fun t ht ↦
-      hG_int.mono' (hF_meas.comp (measurable_const.prodMk measurable_id)).aestronglyMeasurable
-        (ae_of_all _ fun x ↦ hF_bound t (Set.Ioc_subset_Icc_self ht) x)
-    have hF_int_prod : Integrable F (μI.prod Q) := by
-      rw [integrable_prod_iff hF_meas.aestronglyMeasurable]
-      refine ⟨ae_restrict_of_forall_mem measurableSet_Ioc hF_int_slice, ?_⟩
-      refine (integrable_const (μ := μI) (∫ x, G x ∂Q)).mono'
-        (hF_meas.norm.stronglyMeasurable.integral_prod_right'.aestronglyMeasurable) ?_
-      refine ae_restrict_of_forall_mem measurableSet_Ioc fun t ht ↦ ?_
-      rw [Real.norm_eq_abs, abs_of_nonneg (integral_nonneg fun x ↦ norm_nonneg _)]
-      exact integral_mono (hF_int_slice t ht).norm hG_int
-        (fun x ↦ hF_bound t (Set.Ioc_subset_Icc_self ht) x)
-    have hbreg_eq : ∀ x : 𝒳, breg x = (θ₁ - θ₂) ^ 2 * ∫ t in (0 : ℝ)..1, F (t, x) := by
+    have hF_int_t : ∀ x : 𝒳, Integrable (fun t : ℝ ↦ F (t, x)) μI := by
       intro x
-      rw [show breg x = ProbabilityTheory.cgf (T · x) μ θ₂ - ProbabilityTheory.cgf (T · x) μ θ₁ -
-          deriv (ProbabilityTheory.cgf (T · x) μ) θ₁ * (θ₂ - θ₁) from rfl,
-        cgf_bregman_eq_intervalIntegral μ (T · x) (fun ϑ hϑ ↦ hdom ϑ (hsub hϑ) x) hθ₁ hθ₂]
-      congr 1
-      refine intervalIntegral.integral_congr fun t ht ↦ ?_
-      rw [Set.uIcc_of_le zero_le_one] at ht
-      exact (hF_eq t ht x).symm
-    have hbreg_nn : ∀ x, 0 ≤ breg x := fun x ↦
-      bregman_cgf_nonneg μ (T · x) (hdom θ₁ (hsub hθ₁) x) (hdom θ₂ (hsub hθ₂) x)
-    have hbreg_meas : Measurable breg := by
-      have hc2 : Measurable (fun x : 𝒳 ↦ ProbabilityTheory.cgf (T · x) μ θ₂) :=
-        (measurable_cgf_glm μ hT).comp (measurable_const.prodMk measurable_id)
-      have hc1 : Measurable (fun x : 𝒳 ↦ ProbabilityTheory.cgf (T · x) μ θ₁) :=
-        (measurable_cgf_glm μ hT).comp (measurable_const.prodMk measurable_id)
-      exact (hc2.sub hc1).sub
-        ((measurable_deriv_cgf_glm_at μ hT θ₁ (fun x ↦ hdom θ₁ (hsub hθ₁) x)).mul measurable_const)
-    have hbreg_le_G : ∀ x, breg x ≤ (θ₁ - θ₂) ^ 2 * G x := by
+      have hψ_c3 : ContDiffOn ℝ 3 (ProbabilityTheory.cgf (T · x) μ)
+          (interior (ProbabilityTheory.integrableExpSet (T · x) μ)) :=
+        ProbabilityTheory.analyticOnNhd_cgf.contDiffOn isOpen_interior.uniqueDiffOn
+      have hψ''_cont : ContinuousOn (iteratedDeriv 2 (ProbabilityTheory.cgf (T · x) μ))
+          (interior (ProbabilityTheory.integrableExpSet (T · x) μ)) := by
+        have hrew : iteratedDeriv 2 (ProbabilityTheory.cgf (T · x) μ) =
+            deriv (deriv (ProbabilityTheory.cgf (T · x) μ)) := by
+          ext z; rw [iteratedDeriv_succ, iteratedDeriv_one]
+        rw [hrew]
+        have hcd2 : ContDiffOn ℝ 2 (deriv (ProbabilityTheory.cgf (T · x) μ))
+            (interior (ProbabilityTheory.integrableExpSet (T · x) μ)) :=
+          hψ_c3.deriv_of_isOpen isOpen_interior (m := 2) (by norm_num)
+        exact (hcd2.deriv_of_isOpen isOpen_interior (m := 1) (by norm_num)).continuousOn
+      have hcont_rhs : ContinuousOn
+          (fun t : ℝ ↦ (1 - t) *
+            iteratedDeriv 2 (ProbabilityTheory.cgf (T · x) μ) (θ₁ + t * (θ₂ - θ₁)))
+          (Set.uIcc 0 1) := by
+        rw [Set.uIcc_of_le zero_le_one]
+        refine (continuousOn_const.sub continuousOn_id).mul ?_
+        exact hψ''_cont.comp
+          (continuousOn_const.add (continuousOn_id.mul continuousOn_const))
+          (fun t ht ↦ hdom _ (hsub (hseg t ht)) x)
+      have hint_Ioc : IntegrableOn
+          (fun t : ℝ ↦ (1 - t) *
+            iteratedDeriv 2 (ProbabilityTheory.cgf (T · x) μ) (θ₁ + t * (θ₂ - θ₁)))
+          (Set.Ioc 0 1) volume :=
+        (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mp hcont_rhs.intervalIntegrable
+      refine hint_Ioc.congr_fun (fun t ht ↦ ?_) measurableSet_Ioc
+      exact (hF_eq t (Set.Ioc_subset_Icc_self ht) x).symm
+    have hchain : klDiv (glmMeasure Q μ T hT θ₁) (glmMeasure Q μ T hT θ₂) =
+        ∫⁻ x, ENNReal.ofReal (breg x) ∂Q := by
+      rw [glmMeasure_def, glmMeasure_def,
+        TauCeti.klDiv_compProd_right (μ := Q)
+          (κ := glmKernel μ T hT θ₁) (η := glmKernel μ T hT θ₂)]
+      refine lintegral_congr fun x ↦ ?_
+      rw [glmKernel_apply, glmKernel_apply,
+        InformationTheory.klDiv_tilted_mul (hdom θ₁ (hsub hθ₁) x) (hdom θ₂ (hsub hθ₂) x)]
+      congr 1; dsimp [breg]; ring
+    have hbreg_ofReal : ∀ x : 𝒳,
+        ENNReal.ofReal (breg x) =
+          ENNReal.ofReal ((θ₁ - θ₂) ^ 2) * ∫⁻ t, ENNReal.ofReal (F (t, x)) ∂μI := by
       intro x
-      rw [hbreg_eq x]
-      refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
-      have hF_x_int : Integrable (fun t : ℝ ↦ F (t, x)) μI :=
-        (integrable_const (μ := μI) (G x)).mono'
-          (hF_meas.comp (measurable_id.prodMk measurable_const)).aestronglyMeasurable
+      have hbreg_eq : breg x = (θ₁ - θ₂) ^ 2 * ∫ t in (0 : ℝ)..1, F (t, x) := by
+        rw [show breg x = ProbabilityTheory.cgf (T · x) μ θ₂ - ProbabilityTheory.cgf (T · x) μ θ₁ -
+            deriv (ProbabilityTheory.cgf (T · x) μ) θ₁ * (θ₂ - θ₁) from rfl,
+          cgf_bregman_eq_intervalIntegral μ (T · x) (fun ϑ hϑ ↦ hdom ϑ (hsub hϑ) x) hθ₁ hθ₂]
+        congr 1
+        refine intervalIntegral.integral_congr fun t ht ↦ ?_
+        rw [Set.uIcc_of_le zero_le_one] at ht
+        exact (hF_eq t ht x).symm
+      rw [hbreg_eq, ENNReal.ofReal_mul (sq_nonneg _),
+        intervalIntegral.integral_of_le zero_le_one,
+        ofReal_integral_eq_lintegral_ofReal (hF_int_t x)
+          (ae_restrict_of_forall_mem measurableSet_Ioc
+            fun t ht ↦ hF_nonneg t (Set.Ioc_subset_Icc_self ht) x)]
+    have hswap : ∫⁻ x, (∫⁻ t, ENNReal.ofReal (F (t, x)) ∂μI) ∂Q =
+        ∫⁻ t, (∫⁻ x, ENNReal.ofReal (F (t, x)) ∂Q) ∂μI :=
+      (lintegral_lintegral_swap (f := fun t x ↦ ENNReal.ofReal (F (t, x)))
+        (ENNReal.measurable_ofReal.comp hF_meas).aemeasurable).symm
+    have hinner_le : ∀ t ∈ Set.Ioc (0 : ℝ) 1,
+        ∫⁻ x, ENNReal.ofReal (F (t, x)) ∂Q ≤ ENNReal.ofReal ((1 - t) * (2 * M_θ θ₀)) := by
+      intro t ht
+      have ht_icc := Set.Ioc_subset_Icc_self ht
+      have hpt : (fun x ↦ F (t, x)) =
+          fun x ↦ (1 - t) * ProbabilityTheory.variance (T · x)
+            (μ.tilted ((θ₁ + t * (θ₂ - θ₁)) * T · x)) := funext fun x ↦ by
+        dsimp [F]
+        rw [ite_eq_left_iff.mpr (fun h' ↦ absurd (hseg t ht_icc) h')]
+      have hFx_int : Integrable (fun x ↦ F (t, x)) Q := by
+        rw [hpt]
+        exact (hvar_int _ (hsub (hseg t ht_icc))).const_mul (1 - t)
+      rw [← ofReal_integral_eq_lintegral_ofReal hFx_int
+        (ae_of_all _ fun x ↦ hF_nonneg t ht_icc x), hpt, integral_const_mul]
+      exact ENNReal.ofReal_le_ofReal
+        (mul_le_mul_of_nonneg_left (hM_le _ (hseg t ht_icc)) (sub_nonneg.mpr ht_icc.2))
+    have houter_le : ∫⁻ t, (∫⁻ x, ENNReal.ofReal (F (t, x)) ∂Q) ∂μI ≤
+        ENNReal.ofReal ((1 / 2 : ℝ) * (2 * M_θ θ₀)) := by
+      have hle_lint :=
+        lintegral_mono_ae (ae_restrict_of_forall_mem (μ := volume) measurableSet_Ioc hinner_le)
+      have hconst_int : Integrable (fun t : ℝ ↦ (1 - t) * (2 * M_θ θ₀)) μI :=
+        (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mp
+          (((continuous_const.sub continuous_id).mul continuous_const).intervalIntegrable 0 1)
+      have hlin : ∫⁻ t, ENNReal.ofReal ((1 - t) * (2 * M_θ θ₀)) ∂μI =
+          ENNReal.ofReal ((1 / 2 : ℝ) * (2 * M_θ θ₀)) := by
+        rw [← ofReal_integral_eq_lintegral_ofReal hconst_int
           (ae_restrict_of_forall_mem measurableSet_Ioc fun t ht ↦
-            hF_bound t (Set.Ioc_subset_Icc_self ht) x)
-      have h1 : ∫ t in (0 : ℝ)..1, F (t, x) ≤ ∫ t in (0 : ℝ)..1, G x := by
-        refine intervalIntegral.integral_mono_on zero_le_one
-          ((intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mpr hF_x_int)
-          (intervalIntegrable_const (a := 0) (b := 1)) fun t ht ↦ ?_
-        exact (le_abs_self _).trans (hF_bound t ht x)
-      simpa using h1
-    have hbreg_int : Integrable breg Q := by
-      refine (hG_int.const_mul ((θ₁ - θ₂) ^ 2)).mono'
-        hbreg_meas.aestronglyMeasurable (ae_of_all _ fun x ↦ ?_)
-      rw [Real.norm_eq_abs, abs_of_nonneg (hbreg_nn x)]
-      exact hbreg_le_G x
-    have hswap : ∫ x, (∫ t in (0 : ℝ)..1, F (t, x)) ∂Q =
-        ∫ t in (0 : ℝ)..1, ∫ x, F (t, x) ∂Q := by
-      simp_rw [intervalIntegral.integral_of_le zero_le_one]
-      exact (integral_integral_swap hF_int_prod).symm
-    have hint_breg_le : ∫ x, breg x ∂Q ≤ ((1 / 2 : ℝ) * (2 * M_θ θ₀)) * (θ₁ - θ₂) ^ 2 := by
-      calc ∫ x, breg x ∂Q
-          = ∫ x, ((θ₁ - θ₂) ^ 2 * ∫ t in (0 : ℝ)..1, F (t, x)) ∂Q :=
-            integral_congr_ae (ae_of_all _ hbreg_eq)
-        _ = (θ₁ - θ₂) ^ 2 * ∫ x, (∫ t in (0 : ℝ)..1, F (t, x)) ∂Q := integral_const_mul _ _
-        _ = (θ₁ - θ₂) ^ 2 * ∫ t in (0 : ℝ)..1, ∫ x, F (t, x) ∂Q := by rw [hswap]
-        _ ≤ (θ₁ - θ₂) ^ 2 * ∫ t in (0 : ℝ)..1, (1 - t) * (2 * M_θ θ₀) := by
-            refine mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
-            refine intervalIntegral.integral_mono_on zero_le_one
-              ((intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mpr
-                hF_int_prod.integral_prod_left)
-              (((continuous_const.sub continuous_id).mul continuous_const).intervalIntegrable 0 1)
-              fun t ht ↦ ?_
-            have hpt : (fun x ↦ F (t, x)) =
-                fun x ↦ (1 - t) * ProbabilityTheory.variance (T · x)
-                  (μ.tilted ((θ₁ + t * (θ₂ - θ₁)) * T · x)) := funext fun x ↦ by
-              dsimp [F]
-              rw [ite_eq_left_iff.mpr (fun h' ↦ absurd (hseg t ht) h')]
-            rw [hpt, integral_const_mul]
-            exact mul_le_mul_of_nonneg_left (hM_le _ (hseg t ht)) (sub_nonneg.mpr ht.2)
-        _ = ((1 / 2 : ℝ) * (2 * M_θ θ₀)) * (θ₁ - θ₂) ^ 2 := by
-            rw [intervalIntegral.integral_mul_const,
-              intervalIntegral.integral_sub (f := fun _ : ℝ ↦ (1 : ℝ)) (g := fun t : ℝ ↦ t)
-                (intervalIntegrable_const (a := 0) (b := 1))
-                (continuous_id.intervalIntegrable 0 1)]
-            simp; ring
-    rw [glm_klDiv_eq_ofReal_bregman Q μ T hT
-      (fun x ↦ hdom θ₁ (hsub hθ₁) x) (fun x ↦ hdom θ₂ (hsub hθ₂) x) hbreg_int]
-    exact ENNReal.ofReal_le_ofReal hint_breg_le
+            mul_nonneg (sub_nonneg.mpr ht.2) (by linarith)),
+          ← intervalIntegral.integral_of_le zero_le_one, intervalIntegral.integral_mul_const,
+          intervalIntegral.integral_sub (f := fun _ : ℝ ↦ (1 : ℝ)) (g := fun t : ℝ ↦ t)
+            (intervalIntegrable_const (a := 0) (b := 1))
+            (continuous_id.intervalIntegrable 0 1)]
+        simp; ring_nf
+      exact hle_lint.trans_eq hlin
+    calc klDiv (glmMeasure Q μ T hT θ₁) (glmMeasure Q μ T hT θ₂)
+        = ∫⁻ x, ENNReal.ofReal (breg x) ∂Q := hchain
+      _ = ∫⁻ x, ENNReal.ofReal ((θ₁ - θ₂) ^ 2) * ∫⁻ t, ENNReal.ofReal (F (t, x)) ∂μI ∂Q :=
+          lintegral_congr hbreg_ofReal
+      _ = ENNReal.ofReal ((θ₁ - θ₂) ^ 2) * ∫⁻ x, (∫⁻ t, ENNReal.ofReal (F (t, x)) ∂μI) ∂Q :=
+          lintegral_const_mul _
+            ((ENNReal.measurable_ofReal.comp (hF_meas.comp measurable_swap)).lintegral_prod_right')
+      _ = ENNReal.ofReal ((θ₁ - θ₂) ^ 2) * ∫⁻ t, (∫⁻ x, ENNReal.ofReal (F (t, x)) ∂Q) ∂μI := by
+          rw [hswap]
+      _ ≤ ENNReal.ofReal ((θ₁ - θ₂) ^ 2) * ENNReal.ofReal ((1 / 2 : ℝ) * (2 * M_θ θ₀)) :=
+          mul_le_mul_right houter_le _
+      _ = ENNReal.ofReal (((1 / 2 : ℝ) * (2 * M_θ θ₀)) * (θ₁ - θ₂) ^ 2) := by
+          rw [← ENNReal.ofReal_mul (sq_nonneg _), mul_comm]
   exact cantor_recipe_lower_bound_sharp hsub hr hP_mem
     (fun ϑ hϑ ↦ isProbabilityMeasure_glmMeasure Q μ T hT (hdom ϑ hϑ))
     hθ_id (measurable_glmMeasure Q μ T hT) (by positivity) hα1
@@ -805,7 +819,7 @@ end GeneralizedLinearModel
 section LogisticRegression
 
 /-- Sufficient statistic `T(y, x) = y * x` with `y ∈ {-1, 1}` encoded via `Bool` (`true ↦ 1`,
-`false ↦ -1`) for binary logistic regression (`\label{ex:log-reg}`, `sections/glm-example.tex:125`).
+`false ↦ -1`) for binary logistic regression (Example 4, `sections/glm-example.tex:125`).
 -/
 def logisticStat (y : Bool) (x : ℝ) : ℝ :=
   (if y then (1 : ℝ) else -1) * x
@@ -903,7 +917,7 @@ theorem iteratedDeriv_two_cgf_logisticStat_le (x θ : ℝ) :
     positivity
   linarith
 
-/-- **Example 3 (`\label{ex:log-reg}`, `sections/glm-example.tex:124-143`)**: for binary logistic
+/-- **Example 4 (Logistic regression, `sections/glm-example.tex:124-143`)**: for binary logistic
 regression with covariate distribution `Q` on `ℝ` satisfying `Integrable (fun x : ℝ ↦ x ^ 2) Q`
 and `0 < ∫ x : ℝ, x ^ 2 ∂Q`, every `(α, t)` time-uniform estimator satisfies
 `t n ≥ (1 / 6) √((1 - α) log log n / ((∫ x : ℝ, x ^ 2 ∂Q) * n))` infinitely often. -/

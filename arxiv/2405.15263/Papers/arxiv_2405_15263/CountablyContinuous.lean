@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Constructions.Polish.Perfect
 
 This module formalizes Section 6 ("Countably continuous functions and SZ-functions", lines 537–586)
 of Marek Balcerzak, Tomasz Natkaniec, and Piotr Szuca, *Point-set games and functions with the
-hereditary small oscillation property* (`arXiv:2405.15263v1`), under standard Lean axioms.
+hereditary small oscillation property* (`arXiv:2405.15263v2`), under standard Lean axioms.
 
 We define `[X]^𝔠` (`continuumSubsets X`), `κ`-continuity, countable continuity, `< κ`-continuity,
 and Sierpiński–Zygmund / somewhere SZ predicates, prove the equivalence of `< 𝔠`-continuity,

@@ -1,5 +1,7 @@
 # Odd Covers of Complete Graphs and Hypergraphs (`arXiv:2408.05053`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Imre Leader and Ta Sheng Tan, *"Odd covers of complete graphs and hypergraphs"* (`arXiv:2408.05053`, *European Journal of Combinatorics*, 2026, DOI: `10.1016/j.ejc.2025.104299`), proving all results unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Imre Leader and Ta Sheng Tan, *"Odd covers of complete g
 - **Title**: *Odd covers of complete graphs and hypergraphs*
 - **Author(s)**: Imre Leader, Ta Sheng Tan
 - **Copyright**: Copyright © 2026 Imre Leader, Ta Sheng Tan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.05053 (`arXiv:2408.05053`); DOI: https://doi.org/10.1016/j.ejc.2025.104299; European Journal of Combinatorics
+- **Source**: https://arxiv.org/abs/2408.05053 (`arXiv:2408.05053v1`); DOI: https://doi.org/10.1016/j.ejc.2025.104299; European Journal of Combinatorics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

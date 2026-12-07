@@ -1,13 +1,15 @@
-# A note on Erdős's mysterious remark (`arXiv:2412.05190v1`)
+# A note on Erdős's mysterious remark (`arXiv:2412.05190v2`)
 
-Lean 4 formalization of Zoltán Kovács, *"A note on Erdős's mysterious remark"*, `arXiv:2412.05190v1` (2024), carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Zoltán Kovács, *"A note on Erdős's mysterious remark"*, `arXiv:2412.05190v2` (2024), carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *A note on Erdős's mysterious remark*
 - **Author(s)**: Zoltán Kovács
 - **Copyright**: Copyright © 2024 Zoltán Kovács (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.05190 (`arXiv:2412.05190v1`); arXiv cs.CG (2024)
+- **Source**: https://arxiv.org/abs/2412.05190 (`arXiv:2412.05190v2`); arXiv cs.CG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,4 +1,6 @@
-# Lean 4 Formalization of `arXiv:2407.13858v1`: *Quantum Natural Stochastic Pairwise Coordinate Descent*
+# Lean 4 Formalization of `arXiv:2407.13858v2`: *Quantum Natural Stochastic Pairwise Coordinate Descent*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
@@ -11,7 +13,7 @@ All source discrepancies discovered during formalization are proved inside Lean 
 
 *Notation note (Supplementary Note 14 `4Q` circuit)*: `SupplementMaterial_npj.tex:862` informally refers to two macro-layers (each combining `R_Y` and `R_Z` rotations followed by an entangling layer), while the explicit `4`-qubit diagram (`SupplementMaterial_npj.tex:866-872`) and `β`-threshold table (`SupplementMaterial_npj.tex:928`) have `L = 4` single-axis rotation layers (`R_Y`, `R_Z`, `R_Y`, `R_Z`, `16` parameters) interleaved with two CNOT entangling layers, modeled verbatim in `pqc4Q : LayeredPQC 4 4` and `suppNote14_pqc_param_counts`.
 
-This document records five mathematical statement discrepancies identified while formalizing Mohammad Aamir Sohail, Mohsen Heidari, and S. Sandeep Pradhan, *Quantum Natural Stochastic Pairwise Coordinate Descent* (`arXiv:2407.13858v1`). Each discrepancy is verified with an explicit counterexample and amended statement proved under standard Lean axioms in `Papers.arxiv_2407_13858`.
+This document records five mathematical statement discrepancies identified while formalizing Mohammad Aamir Sohail, Mohsen Heidari, and S. Sandeep Pradhan, *Quantum Natural Stochastic Pairwise Coordinate Descent* (`arXiv:2407.13858v2`). Each discrepancy is verified with an explicit counterexample and amended statement proved under standard Lean axioms in `Papers.arxiv_2407_13858`.
 
 ---
 
@@ -84,7 +86,7 @@ This document records five mathematical statement discrepancies identified while
 - **Title**: *Quantum Natural Stochastic Pairwise Coordinate Descent*
 - **Author(s)**: Mohammad Aamir Sohail, Mohsen Heidari, S. Sandeep Pradhan
 - **Copyright**: Copyright © 2025 Mohammad Aamir Sohail, Mohsen Heidari, S. Sandeep Pradhan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.13858 (`arXiv:2407.13858v1`); arXiv quant-ph (2025)
+- **Source**: https://arxiv.org/abs/2407.13858 (`arXiv:2407.13858v2`); arXiv quant-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -93,7 +95,7 @@ This document records five mathematical statement discrepancies identified while
 
 ## Scope
 
-- **Formalized version**: `arXiv:2407.13858v1` (`ArticleFile_npj.tex` and `SupplementMaterial_npj.tex`, submitted 2025-06-03, updated 2025-06-05).
+- **Formalized version**: `arXiv:2407.13858v2` (`ArticleFile_npj.tex` and `SupplementMaterial_npj.tex`, submitted 2025-06-03, updated 2025-06-05).
 - **Mathematical scope**: All compiled definitions, lemmas, propositions, theorems, algorithms, remarks, dataset/circuit/POVM/RQSGD constructions, and mathematical examples from the main article and Supplementary Notes 1–14 are formalized (incorporating verified repairs and scope clarifications detailed in `## Formalization Notes` and explicit counterexample theorems under standard Lean axioms).
 - **Experimental / empirical figures and tables**: Numerical Pennylane simulation runs and empirical accuracy curves/tables (`Figure_2`, `Figure_3` plots, `Figure_A1` trajectory plots, `Figure_A2`, and `table:accuracy`) are outside theorem-proving scope; the underlying multi-qubit synthetic dataset states and label marginals (`ArticleFile_npj.tex:4607-4631`, `Figure_3`), VQE energy landscape and singular boundaries (`Figure_A1`), Holevo–Helstrom optimal loss benchmark (`eqn:optimalLoss`), and Supplementary Note 14 readout parity POVMs, `3Q`–`6Q` PQCs, regularization thresholds, and `2-RQSGD`/`6-RQSGD` unbiasedness proofs are formalized mathematically.
 
@@ -112,7 +114,7 @@ This document records five mathematical statement discrepancies identified while
 
 | Module | Source Coverage | Key Declarations |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2407_13858.lean` | Umbrella export | Exports all 12 leaf modules under `namespace Papers.arxiv_2407_13858` |
+| `Umbrella.lean` | Umbrella export | Exports all 12 leaf modules under `namespace Papers.arxiv_2407_13858` |
 | `Defs.lean` | Results (PQC & QML Model), Eq. (`eq:utheta`), Eqs. (`eqn:persampleloss`)–(`eqn:ensemble_dist`), Supp Note 1 Defs 1–2 | `PureEnsemble`, `observableCov`, `ensembleOverlap`, `ensembleFidelity`, `ensembleDist`, `LayeredPQC`, `bornProb`, `perSampleLoss`, `expectedLoss`, `fubiniStudyMetric`, `buresMetricEntry` |
 | `EnsembleMetric.lean` | Eq. (5), Supp Note 4, Thm 1 (`thm:EQFI`), Lemma 1 (`lem:QNN_EQFI`), Supp Notes 5–6 | `ensembleDist_eq_zero_iff`, `uhlmannFidelity_ge_ensembleFidelity`, `buresDist_channel_le_ensembleDist`, `erratum1_counterexample`, `eqfiMatrix`, `eqfi_eq_half_mixed_partial`, `eqfiMatrix_pure_eq_fubiniStudyMetric`, `LayeredPQC.eqfiMatrix_diag`, `pqcEqfi` |
 | `QFIMEstimator.lean` | Lemma 2 (`lem:seq_meas_anticommutator`), Algorithm 2 (`alg:qfimEst`), Lemma 3 (`lem:2x2estimateQFIM`), Theorem 2 (`thm:unbiasedQFIM`), Remark 2 (`rem:beta`), Supp Notes 7–9 & 14 | `seq_meas_anticommutator`, `qfimSampleProb`, `zSubmatEst`, `unbiased_zSubmatEst`, `zBarMat`, `unbiased_zBarMat`, `shiftedZSubmat_posDef_iff`, `suppNote14_beta_thresholds_posDef` |

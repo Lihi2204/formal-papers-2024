@@ -53,19 +53,19 @@ Branched Optimal Transport and Combinatorial Optimization* (`arXiv:2403.02433v1`
 
 ## Source correspondence
 
-* Parent function and generation depth (`Combinatorics.tex`, `\eqref{eq: generation}`):
+* Parent function and generation depth (`Combinatorics.tex`, Eq. (5.1)):
   `IsParentFunction`, `generationDepth`.
-* Four-vertex non-admissible parent tree (`Combinatorics.tex`, Section 5 example):
+* Four-vertex non-admissible parent tree (`Combinatorics.tex`, Example 5.1):
   `exampleN4Parent`, `exampleN4_isParentFunction`, `exampleN4_not_admissible`.
-* Non-crossing admissibility condition (`Combinatorics.tex`, `\eqref{eq: P3}`):
+* Non-crossing admissibility condition (`Combinatorics.tex`, Eq. (5.3)):
   `IsAdmissibleParent`, `admissibleParentSet`.
-* Consecutive-children subtree (`Combinatorics.tex`, `lem: P3_ver2`):
+* Consecutive-children subtree (`Combinatorics.tex`, Lemma 5.2):
   `subParent`, `consecutive_children_subparent`.
-* Uniqueness from generation depth (`Combinatorics.tex`, `lem: NtoP`):
+* Uniqueness from generation depth (`Combinatorics.tex`, Lemma 5.3):
   `generationDepth_injective`.
-* Root-value invariance (`Combinatorics.tex`, `lem: Q_nomatter_last`):
+* Root-value invariance (`Combinatorics.tex`, Lemma 5.4):
   `IsExtendedParent`, `extendedParentEquiv`, `extendedParentSet_card_eq`.
-* Catalan enumeration (`Combinatorics.tex`, `thm: P_N`, `\eqref{eq: catalan}`):
+* Catalan enumeration (`Combinatorics.tex`, Theorem 5.1, Eq. (5.6)):
   `admissibleParentSet_card_succ`, `admissibleParentSet_card_eq_catalan`,
   `admissibleParentSet_card_eq_choose`.
 -/
@@ -200,7 +200,10 @@ private def restrictParent {N : ℕ} (P : Fin N → Fin N) (offset M : ℕ) (hM 
     Fin M → Fin M :=
   fun x ↦
     if hx : x.val + 1 < M then
-      ⟨min ((P ⟨offset + x.val, by omega⟩).val - offset) (M - 1), by omega⟩
+      if hle : (P ⟨offset + x.val, by omega⟩).val ≤ offset + (M - 1) then
+        ⟨(P ⟨offset + x.val, by omega⟩).val - offset, by omega⟩
+      else
+        x
     else
       x
 
@@ -216,8 +219,7 @@ private theorem restrictParent_val_of_lt {N : ℕ} {P : Fin N → Fin N} (offset
     {x : Fin M} (hx : x.val + 1 < M) :
     (restrictParent P offset M hM x).val = (P ⟨offset + x.val, by omega⟩).val - offset := by
   have hb := hbound x hx
-  simp only [restrictParent, hx, ↓reduceDIte]
-  omega
+  simp only [restrictParent, hx, hb, ↓reduceDIte]
 
 private theorem restrictParent_isAdmissible {N : ℕ} {P : Fin N → Fin N}
     (hP : IsAdmissibleParent P) (offset M : ℕ) (hM : offset + M ≤ N)
@@ -252,10 +254,32 @@ private theorem restrictParent_isAdmissible {N : ℕ} {P : Fin N → Fin N}
     omega
 
 /-- The induced parent map on the interval `{i + 1, ..., j}` (parameterized by
-`Fin (j.val - i.val)` with root at `j`) obtained by restricting `P`. -/
+`Fin (j.val - i.val)` with root at `j`) obtained by restricting `P` without clamping:
+non-root indices `x` with `P (i + 1 + x) ≤ j` map to `P (i + 1 + x) - (i + 1)`, while the root
+`j` (and any out-of-interval non-root index outside the consecutive-children hypotheses) maps to
+itself. -/
 def subParent {N : ℕ} (P : Fin N → Fin N) (i j : Fin N) :
     Fin (j.val - i.val) → Fin (j.val - i.val) :=
-  restrictParent P (i.val + 1) (j.val - i.val) (by omega)
+  fun x ↦
+    if hx : x.val + 1 < j.val - i.val then
+      if hle : (P ⟨i.val + 1 + x.val, by omega⟩).val ≤ j.val then
+        ⟨(P ⟨i.val + 1 + x.val, by omega⟩).val - (i.val + 1), by omega⟩
+      else
+        x
+    else
+      x
+
+theorem subParent_apply {N : ℕ} (P : Fin N → Fin N) (i j : Fin N)
+    (x : Fin (j.val - i.val)) :
+    subParent P i j x =
+      if _hx : x.val + 1 < j.val - i.val then
+        if _hle : (P ⟨i.val + 1 + x.val, by omega⟩).val ≤ j.val then
+          ⟨(P ⟨i.val + 1 + x.val, by omega⟩).val - (i.val + 1), by omega⟩
+        else
+          x
+      else
+        x := by
+  simp only [subParent]
 
 private theorem subParent_parent_le_right {N : ℕ} {P : Fin N → Fin N}
     (hP : IsAdmissibleParent P) {i j : Fin N} (hp : P i = P j)
@@ -268,19 +292,47 @@ private theorem subParent_parent_le_right {N : ℕ} {P : Fin N → Fin N}
   exact not_lt_of_ge (hP.le_of_lt_of_lt hkj (lt_of_not_ge hnot)) hPk_lt_Pj
 
 /-- If `i < j` are consecutive children of the same parent (`P i = P j` and `P k ≠ P i` for all
-`i < k < j`) in an admissible parent tree `P`, then the restricted parent map on
-`{i + 1, ..., j}` is also an admissible parent function. -/
+`i < k < j`) in an admissible parent tree `P`, then `{i + 1, ..., j}` is closed under `P`,
+`subParent P i j` agrees with `P` (unclamped) on `{i + 1, ..., j - 1}` and fixes `j`, and
+`subParent P i j` is an admissible parent function (Lemma 5.2). -/
 theorem consecutive_children_subparent {N : ℕ} {P : Fin N → Fin N}
     (hP : IsAdmissibleParent P) {i j : Fin N} (hij : i < j) (hp : P i = P j)
     (hconsec : ∀ k : Fin N, i < k → k < j → P k ≠ P i) :
-    IsAdmissibleParent (subParent P i j) := by
+    IsAdmissibleParent (subParent P i j) ∧
+      (∀ k : Fin N, i < k → k < j → i < P k ∧ P k ≤ j) ∧
+      (∀ x : Fin (j.val - i.val), x.val + 1 < j.val - i.val →
+        (subParent P i j x).val + (i.val + 1) = (P ⟨i.val + 1 + x.val, by omega⟩).val) ∧
+      (∀ x : Fin (j.val - i.val), x.val + 1 = j.val - i.val →
+        subParent P i j x = x) := by
   have hij_val : i.val < j.val := hij
-  refine restrictParent_isAdmissible hP (i.val + 1) (j.val - i.val) (by omega) fun x hx ↦ ?_
-  have hik : i < ⟨i.val + 1 + x.val, by omega⟩ := by simp only [Fin.lt_def]; omega
-  have hkj : (⟨i.val + 1 + x.val, by omega⟩ : Fin N) < j := by simp only [Fin.lt_def]; omega
-  have hle : (P ⟨i.val + 1 + x.val, by omega⟩).val ≤ j.val :=
-    subParent_parent_le_right hP hp hconsec hik hkj
-  omega
+  have hsub_eq : subParent P i j = restrictParent P (i.val + 1) (j.val - i.val) (by omega) := by
+    ext x
+    simp only [subParent, restrictParent]
+    split_ifs with hx h1 h2 <;> first | rfl | omega
+  have hbound : ∀ x : Fin (j.val - i.val), x.val + 1 < j.val - i.val →
+      (P ⟨i.val + 1 + x.val, by omega⟩).val ≤ i.val + 1 + (j.val - i.val - 1) := by
+    intro x hx
+    have hik : i < ⟨i.val + 1 + x.val, by omega⟩ := by simp only [Fin.lt_def]; omega
+    have hkj : (⟨i.val + 1 + x.val, by omega⟩ : Fin N) < j := by simp only [Fin.lt_def]; omega
+    have hle : (P ⟨i.val + 1 + x.val, by omega⟩).val ≤ j.val :=
+      subParent_parent_le_right hP hp hconsec hik hkj
+    omega
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [hsub_eq]
+    exact restrictParent_isAdmissible hP (i.val + 1) (j.val - i.val) (by omega) hbound
+  · intro k hik hkj
+    exact ⟨hik.trans_le (hP.toIsParentFunction.le k),
+      subParent_parent_le_right hP hp hconsec hik hkj⟩
+  · intro x hx
+    have hb : (P ⟨i.val + 1 + x.val, by omega⟩).val ≤ j.val := by
+      have := hbound x hx; omega
+    have hge : i.val + 1 + x.val ≤ (P ⟨i.val + 1 + x.val, by omega⟩).val :=
+      hP.toIsParentFunction.le ⟨i.val + 1 + x.val, by omega⟩
+    simp only [subParent, hx, hb, ↓reduceDIte]
+    omega
+  · intro x hx
+    have hnx : ¬ x.val + 1 < j.val - i.val := by omega
+    simp only [subParent, hnx, ↓reduceDIte]
 
 private theorem generationDepth_parent_lt_of_between {N : ℕ} {P : Fin N → Fin N}
     (hP : IsAdmissibleParent P) {i : Fin N} :

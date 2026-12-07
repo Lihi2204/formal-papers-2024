@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco N. F. Q. Simoes, Mehdi Dastani,
    Thijs van Ommen, "Fundamental Properties of Causal Entropy and Information Gain",
-   arXiv:2402.01341 (v1), https://arxiv.org/abs/2402.01341. Original paper copyright (c) 2024
+   arXiv:2402.01341 (v2), https://arxiv.org/abs/2402.01341. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2402_01341.DiscreteSCM
 Formalization of `lemma:atomic-vs-stochastic`, causal entropy (`H_c`), conditional causal entropy,
 single-expectation and covariate-specific entropy characterizations, upper and lower bounds, the
 independence bound (with the sharp conditional-independence equality characterization), and binary
-and $n$-variable chain rules (Sections 2.2, 3, and Appendices B--C of `arXiv:2402.01341v1`).
+and $n$-variable chain rules (Sections 2.2, 3, and Appendices B--C of `arXiv:2402.01341v2`).
 
 ## Main declarations
 - `Papers.arxiv_2402_01341.DiscreteSCM.atomicIntervene_eq_fiberCond_stochasticIntervene`
@@ -38,7 +38,7 @@ and $n$-variable chain rules (Sections 2.2, 3, and Appendices B--C of `arXiv:240
 - `Papers.arxiv_2402_01341.causalEntropy_pi_fin_eq`
 
 ## Source correspondence
-`clear24_article.tex` (`arXiv:2402.01341v1`):
+`clear24_article.tex` (`arXiv:2402.01341v2`):
 - `lemma:atomic-vs-stochastic` (L883):
   `DiscreteSCM.atomicIntervene_eq_fiberCond_stochasticIntervene`.
 - Definition of Causal Entropy (L249): `causalEntropy`.

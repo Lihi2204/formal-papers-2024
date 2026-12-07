@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Ashok Cutkosky, "Adam with
    model exponential moving average is effective for nonconvex optimization", arXiv:2405.18199
-   (v1), https://arxiv.org/abs/2405.18199v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18199v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,11 +22,11 @@ import Mathlib.Tactic.Ring
 
 Formalization of Section 6 (`\label{sec:coordinate}`: `\label{adam}`, and
 Section 6.3 comparison) and Appendix B.2 of Ahn and Cutkosky
-(`arXiv:2405.18199v1`), under standard Lean axioms.
+(`arXiv:2405.18199v2`), under standard Lean axioms.
 
 ## Formalization Notes
 
-In `\label{thm:coordinate}` and `\label{pf:thm:coordinate}` of `arXiv:2405.18199v1`, the EMA
+In `\label{thm:coordinate}` and `\label{pf:thm:coordinate}` of `arXiv:2405.18199v2`, the EMA
 variance `λ E[‖y_t - x̄_t‖²]` is omitted from the final sum, giving `(1 + ‖G + σ‖₁ / C) ε`.
 `coordinate_clippedAdam_stationarity_paper_params` proves `(9 / 8 + l1Norm (Gvec + σvec) / C) ε`
 under the paper's parameters; `coordinate_clippedAdam_stationarity` recovers

@@ -1,5 +1,7 @@
 # The Dyn–Farkhi Conjecture and the Convex Hull of a Sumset in Two Dimensions (`arXiv:2407.07033`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mark Meyer's paper *"The Dyn–Farkhi conjecture and the convex hull of a
 sumset in two dimensions"* (`arXiv:2407.07033`, *Proceedings of the American Mathematical
 Society*). Every definition, theorem, lemma, claim, remark, and example in the compiled source is
@@ -16,7 +18,7 @@ DOI `10.1090/proc/17313`) hold as stated and are formalized directly under stand
 - **Title**: *The Dyn–Farkhi conjecture and the convex hull of a sumset in two dimensions*
 - **Author(s)**: Mark Meyer
 - **Copyright**: Copyright © 2025 Mark Meyer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.07033 (`arXiv:2407.07033`); DOI: https://doi.org/10.1090/proc/17313; *Proceedings of the American Mathematical Society*
+- **Source**: https://arxiv.org/abs/2407.07033 (`arXiv:2407.07033v2`); DOI: https://doi.org/10.1090/proc/17313; *Proceedings of the American Mathematical Society*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

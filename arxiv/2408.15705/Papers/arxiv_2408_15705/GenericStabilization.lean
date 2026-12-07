@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Generic Exponential Stabilization via Observability (`Theorem th:ES.2`)
 
-This module completes the formalization of `arXiv:2408.15705v1` (Section 3.2, `main.tex:628–654`
+This module completes the formalization of `arXiv:2408.15705v2` (Section 3.2, `main.tex:628–654`
 and `main.tex:778–887`, Theorem `th:ES.2`), deducing uniform linear and small-data nonlinear
 exponential stabilization from the linear observability inequality (`Observability.lean`):
 
@@ -60,7 +60,7 @@ exponential stabilization from the linear observability inequality (`Observabili
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.15705v1`):
+* `main.tex` (`arXiv:2408.15705v2`):
   * Section 3.2, `\eqref{eq:Obs.0}` (`main.tex:628–654`):
     `totalEnergy_hsSemigroup_add_traces_le`, `hsSemigroup_step_contraction`, and
     `linear_exponential_stabilization`.
@@ -866,7 +866,7 @@ theorem generic_exponential_stabilization_of_horizon (T : ℝ) [Fact (0 < T)] (h
     _ = κ₀ * HirotaSatsumaState.totalEnergy U₀ * Real.exp (-lam₀ * t) := by ring
 
 include hcond in
-/-- **Theorem `th:ES.2` (`arXiv:2408.15705v1`, Section 1.1 & Section 3.2, `main.tex:187–192`,
+/-- **Theorem `th:ES.2` (`arXiv:2408.15705v2`, Section 1.1 & Section 3.2, `main.tex:187–192`,
 `778–887`)**: for any `L > 0`, `h > 0`, and admissible gains `(α, β)` satisfying
 `IsAdmissibleGain α β`, there exist a small-data radius `r > 0` and generic constants
 `κ₀, lam₀ > 0` such that every initial datum `U₀ ∈ H` with `‖U₀‖ ≤ r` admits a global mild

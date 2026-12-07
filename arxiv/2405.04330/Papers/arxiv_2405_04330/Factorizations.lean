@@ -30,7 +30,7 @@ complement `S(A₁₁)` in the unit lower-triangular factor has shape `(m - k) �
 `(m - k) × (n - k)` when `m ≠ n`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -91,6 +91,7 @@ theorem PartialQR.hk_m {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : Parti
   F.hk_min.trans (min_le_left m n)
 
 /-- The `m × k` selected column submatrix `B = (A * P)[:, 0..k)`. -/
+@[expose]
 def PartialQR.selectedCols {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : PartialQR A k) :
     Matrix (Fin m) (Fin k) ℝ :=
   (A * F.colPerm.permMatrix ℝ).submatrix id (headEmb F.hk_n)
@@ -105,6 +106,7 @@ theorem PartialQR.selectedCols_eq {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
   rw [PartialQR.selectedCols_def, F.factor_eq, mergeCols_submatrix_headEmb]
 
 /-- Rank-`k` approximation `A_k = Q₁ * [R₁₁ | R₁₂] * P⁻¹` from a partial QR factorization. -/
+@[expose]
 def PartialQR.approx {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : PartialQR A k) :
     Matrix (Fin m) (Fin n) ℝ :=
   (F.Q1 * mergeCols F.hk_n F.R11 F.R12) * F.colPerm⁻¹.permMatrix ℝ
@@ -115,7 +117,7 @@ theorem PartialQR.approx_def {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F :
 
 theorem PartialQR.approx_mul_perm {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : PartialQR A k) :
     F.approx * F.colPerm.permMatrix ℝ = F.Q1 * mergeCols F.hk_n F.R11 F.R12 := by
-  rw [PartialQR.approx_def, Matrix.mul_assoc, permMatrix_inv_mul_permMatrix_fact, Matrix.mul_one]
+  rw [PartialQR.approx_def F, Matrix.mul_assoc, permMatrix_inv_mul_permMatrix_fact, Matrix.mul_one]
 
 theorem PartialQR.Q1_mul_mergeCols {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : PartialQR A k) :
     F.Q1 * mergeCols F.hk_n F.R11 F.R12 =
@@ -173,14 +175,14 @@ theorem PartialQR.sub_approx_mul_perm {m n k : ℕ} {A : Matrix (Fin m) (Fin n) 
 
 /-- Interpolative bound predicate for partial QR (`def:InterpolativeBoundsQR`):
 `‖R₁₁⁻¹ * R₁₂‖_max ≤ ν`. -/
+@[expose]
 def InterpolativeBoundsQR {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : PartialQR A k)
     (ν : ℝ) : Prop :=
   Matrix.entryMaxNorm (F.R11⁻¹ * F.R12) ≤ ν
 
 theorem interpolativeBoundsQR_def {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
     (F : PartialQR A k) (ν : ℝ) :
-    InterpolativeBoundsQR F ν ↔ Matrix.entryMaxNorm (F.R11⁻¹ * F.R12) ≤ ν :=
-  Iff.rfl
+    InterpolativeBoundsQR F ν ↔ Matrix.entryMaxNorm (F.R11⁻¹ * F.R12) ≤ ν := by rfl
 
 /-- Unconditional existence of `PartialQR A k` from any column permutation whose first `k`
 columns have full rank `k`. -/
@@ -393,6 +395,7 @@ theorem PartialLU.hk_min {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : Par
   le_min F.hk_m F.hk_n
 
 /-- The permuted matrix `P₁ * A * P₂`. -/
+@[expose]
 def PartialLU.permuted {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : PartialLU A k) :
     Matrix (Fin m) (Fin n) ℝ :=
   F.rowPerm.permMatrix ℝ * A * F.colPerm.permMatrix ℝ
@@ -402,6 +405,7 @@ theorem PartialLU.permuted_def {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F
   rfl
 
 /-- Leading `k × k` pivot block `A₁₁` of `P₁ * A * P₂`. -/
+@[expose]
 def PartialLU.A11 {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : PartialLU A k) :
     Matrix (Fin k) (Fin k) ℝ :=
   F.permuted.submatrix (headEmb F.hk_m) (headEmb F.hk_n)
@@ -411,6 +415,7 @@ theorem PartialLU.A11_def {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : Pa
   rfl
 
 /-- Top-right `k × (n - k)` block `A₁₂` of `P₁ * A * P₂`. -/
+@[expose]
 def PartialLU.A12 {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : PartialLU A k) :
     Matrix (Fin k) (Fin (n - k)) ℝ :=
   F.permuted.submatrix (headEmb F.hk_m) (tailEmb F.hk_n)
@@ -420,6 +425,7 @@ theorem PartialLU.A12_def {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : Pa
   rfl
 
 /-- Bottom-left `(m - k) × k` block `A₂₁` of `P₁ * A * P₂`. -/
+@[expose]
 def PartialLU.A21 {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : PartialLU A k) :
     Matrix (Fin (m - k)) (Fin k) ℝ :=
   F.permuted.submatrix (tailEmb F.hk_m) (headEmb F.hk_n)
@@ -429,6 +435,7 @@ theorem PartialLU.A21_def {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : Pa
   rfl
 
 /-- Bottom-right `(m - k) × (n - k)` block `A₂₂` of `P₁ * A * P₂`. -/
+@[expose]
 def PartialLU.A22 {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : PartialLU A k) :
     Matrix (Fin (m - k)) (Fin (n - k)) ℝ :=
   F.permuted.submatrix (tailEmb F.hk_m) (tailEmb F.hk_n)
@@ -438,6 +445,7 @@ theorem PartialLU.A22_def {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : Pa
   rfl
 
 /-- The Schur complement `S(A₁₁) = A₂₂ - A₂₁ * A₁₁⁻¹ * A₁₂` (`eq.rankkLU`). -/
+@[expose]
 def PartialLU.schur {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : PartialLU A k) :
     Matrix (Fin (m - k)) (Fin (n - k)) ℝ :=
   F.A22 - F.A21 * F.A11⁻¹ * F.A12
@@ -491,6 +499,7 @@ theorem PartialLU.blockLU_eq {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F :
 
 /-- The rank-`≤ k` approximation `A_k = P₁⁻¹ * [A₁₁ A₁₂; A₂₁ (A₂₁ A₁₁⁻¹ A₁₂)] * P₂⁻¹` constructed
 from a partial LU factorization (`eq.approxLU`). -/
+@[expose]
 def PartialLU.approx {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : PartialLU A k) :
     Matrix (Fin m) (Fin n) ℝ :=
   F.rowPerm⁻¹.permMatrix ℝ *
@@ -594,6 +603,7 @@ theorem PartialLU.rank_approx_le {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} 
 
 /-- Interpolative bound predicate for partial LU (`def:InterpolativeBoundsGE`):
 `‖A₂₁ * A₁₁⁻¹‖_max ≤ ν` and `‖A₁₁⁻¹ * A₁₂‖_max ≤ ν`. -/
+@[expose]
 def InterpolativeBoundsGE {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : PartialLU A k)
     (ν : ℝ) : Prop :=
   Matrix.entryMaxNorm (F.A21 * F.A11⁻¹) ≤ ν ∧ Matrix.entryMaxNorm (F.A11⁻¹ * F.A12) ≤ ν
@@ -601,8 +611,8 @@ def InterpolativeBoundsGE {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ} (F : Pa
 theorem interpolativeBoundsGE_def {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
     (F : PartialLU A k) (ν : ℝ) :
     InterpolativeBoundsGE F ν ↔
-      Matrix.entryMaxNorm (F.A21 * F.A11⁻¹) ≤ ν ∧ Matrix.entryMaxNorm (F.A11⁻¹ * F.A12) ≤ ν :=
-  Iff.rfl
+      Matrix.entryMaxNorm (F.A21 * F.A11⁻¹) ≤ ν ∧
+        Matrix.entryMaxNorm (F.A11⁻¹ * F.A12) ≤ ν := by rfl
 
 /-- Unconditional existence of `PartialLU A k` from any nonsingular `k × k` submatrix
 `(I : Fin k ↪ Fin m, J : Fin k ↪ Fin n)`. -/

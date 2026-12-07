@@ -50,7 +50,7 @@ $L^1(\mathbb{R})$ when $\bar{\rho} \in BV(\mathbb{R})$.
 ## Source correspondence (`arXiv:2403.11526v1`)
 
 * Di Francesco--Rosini initial atomization.
-* Proposition 4.7.
+* Proposition 4.4.
 
 ## Formalization Notes
 
@@ -429,7 +429,7 @@ private lemma dfrInitialPos_aux_props {barRho : ℝ → ℝ} (hmeas : Measurable
   push_cast at hsp; linarith [show ((j.val : ℝ) + 1) / N = (j.val : ℝ) / N + 1 / N by ring]
 
 /-- Foundational structural properties of the Di Francesco--Rosini atomization scheme
-`\label{eq:DFR-def-infpoint}`--`\label{eq:DFR-def}` for a compactly supported density
+Eqs. (1.14)--(1.15) (`main.tex:636--642`) for a compactly supported density
 $\bar{\rho} : \mathbb{R} \to [0, 1]$ of unit mass: nonemptiness, compactness, and non-degeneracy
 of $S = \mathrm{supp}(\bar{\rho}\,dx)$, extremal node alignment, cell mass identities,
 strict monotonicity, `IsInitialVehicleConfig`, and `HasUniformBoundedInitialSupport`. -/
@@ -466,7 +466,7 @@ theorem dfrInitialPos_props {barRho : ℝ → ℝ} (hmeas : Measurable barRho)
       (dfrInitialPos_aux_props hmeas hmem hsupp hmass hM).2.2.1 i |>.1⟩
   exact ⟨h0, hlast, hcfg.strictMono hN, hcfg, hubis, hcell⟩
 
-/-! ### Proposition 4.7: $L^1$, $W_1$, and $\mathrm{TV}$ properties of Di Francesco--Rosini -/
+/-! ### Proposition 4.4: $L^1$, $W_1$, and $\mathrm{TV}$ properties of Di Francesco--Rosini -/
 
 /-- Almost-everywhere vanishing of `barRho` outside the closed convex hull
 $[\inf S, \sup S]$ of the support of `densityMeasure barRho`. -/
@@ -731,7 +731,7 @@ private lemma eulerianDensity_dfr_ae_tendsto {barRho : ℝ → ℝ} (hmeas : Mea
         hmono fun hico ↦ hξ_not_Icc
           ⟨by linarith [h0_a, hico.1], by linarith [hlast_b, hico.2]⟩).symm⟩)
 
-/-- Proposition 4.7(i): the initial Eulerian discrete density
+/-- Proposition 4.4(i): the initial Eulerian discrete density
 associated with the Di Francesco--Rosini atomization converges to $\bar{\rho}$ in
 $L^1(\mathbb{R})$. -/
 theorem dfr_eulerianDensity_tendsto_l1 {barRho : ℝ → ℝ} (hmeas : Measurable barRho)
@@ -778,7 +778,7 @@ theorem dfr_eulerianDensity_tendsto_l1 {barRho : ℝ → ℝ} (hmeas : Measurabl
     simpa [abs_zero] using (hξ.sub (tendsto_const_nhds (x := barRho ξ))).abs
   simpa using tendsto_integral_of_dominated_convergence bound hmeas_F hbound_int h_bound h_lim
 
-/-- Proposition 4.7(ii), 1-Wasserstein bound:
+/-- Proposition 4.4(ii), 1-Wasserstein bound:
 $W_1(\rho^{E,N}(0), \bar{\rho}) \le \frac{\bar{x}_{\max} - \bar{x}_{\min}}{N}$ for all $N > 0$.
 -/
 theorem wasserstein1_dfr_le {barRho : ℝ → ℝ} (hmeas : Measurable barRho)
@@ -1173,8 +1173,8 @@ private lemma discrete_tv_sandwich_aux (f : ℝ → ℝ) (hbv : BoundedVariation
           refine hsum_le_f.trans (le_trans (Finset.sum_le_sum fun i _ ↦ ?_) hvar_real)
           rw [edist_dist, Real.dist_eq, ENNReal.toReal_ofReal (abs_nonneg _)]
 
-/-- Proposition 4.7(ii), discrete total variation bound (`\label{prop: contract Tot Var}` /
-`\cite[Proposition 5]{di2015rigorous}`): for $N > 0$,
+/-- Proposition 4.4(ii), discrete total variation bound (Proposition 3.4 / Di Francesco--Rosini
+2015, Proposition 5): for $N > 0$,
 $\mathrm{TV}(\rho^{E,N}(0); \mathbb{R}) \le \mathrm{TV}(\bar{\rho}; \mathbb{R})$. -/
 theorem discreteTotalVariation_dfr_le {barRho : ℝ → ℝ} (hmeas : Measurable barRho)
     (hmem : ∀ x, barRho x ∈ Icc 0 1) (hsupp : HasCompactSupport barRho)
@@ -1307,7 +1307,7 @@ theorem discreteTotalVariation_dfr_le {barRho : ℝ → ℝ} (hmeas : Measurable
     rw [h0v, hmid, hlastv]; ring
   exact htv_eq.symm ▸ hbound
 
-/-- Proposition 4.7(ii): when $\bar{\rho} \in BV(\mathbb{R})$, the
+/-- Proposition 4.4(ii): when $\bar{\rho} \in BV(\mathbb{R})$, the
 Di Francesco--Rosini initial Eulerian density converges to $\bar{\rho}$ in $L^1(\mathbb{R})$ at
 rate $O(N^{-1/4})$. -/
 theorem dfr_l1_rate {barRho : ℝ → ℝ} (hmeas : Measurable barRho)
@@ -1452,7 +1452,7 @@ theorem dfr_l1_rate {barRho : ℝ → ℝ} (hmeas : Measurable barRho)
     _ ≤ (Real.sqrt K + 1) / (N : ℝ) ^ ((1 : ℝ) / 4) := by
         gcongr; linarith
 
-/-- Proposition 4.7: bundled $L^1$ convergence and $O(N^{-1/4})$
+/-- Proposition 4.4: bundled $L^1$ convergence and $O(N^{-1/4})$
 BV convergence rate for the Di Francesco--Rosini atomization scheme. -/
 theorem dfr_eulerianDensity_props {barRho : ℝ → ℝ} (hmeas : Measurable barRho)
     (hmem : ∀ x, barRho x ∈ Icc 0 1) (hsupp : HasCompactSupport barRho)

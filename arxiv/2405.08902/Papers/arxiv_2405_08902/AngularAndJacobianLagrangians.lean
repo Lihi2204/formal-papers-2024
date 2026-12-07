@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Kalaj, "Minimization of Dirichlet
    energy of j−degree mappings between annuli", arXiv:2405.08902,
-   https://arxiv.org/abs/2405.08902v1, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
+   https://arxiv.org/abs/2405.08902v2, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import TauCeti.MeasureTheory.Function.Lp.ApproximateIdentity
 This module formalizes the angular free-Lagrangian integral identity on the admissible degree-$j$
 annular Sobolev class $\mathcal{H}_j(\mathbb{A}(r_1, r_2), \mathbb{A}(R_1, R_2))$ from David
 Kalaj, *Minimization of Dirichlet energy of $j$-degree mappings between annuli*
-(`arXiv:2405.08902v1`, Section 3, Equation `\eqref{easi1}`).
+(`arXiv:2405.08902v2`, Section 3, Equation `\eqref{easi1}`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Kalaj, *Minimization of Dirichlet energy of $j$-degree mappings between annuli*
 
 ## Source correspondence
 
-Corresponds to `arXiv:2405.08902v1` (`DegreeJEnergy.tex`), Section 3:
+Corresponds to `arXiv:2405.08902v2` (`DegreeJEnergy.tex`), Section 3:
 
 * Section 3:
   `Papers.arxiv_2405_08902.integral_angular_freeLagrangian_openAnnulus`.

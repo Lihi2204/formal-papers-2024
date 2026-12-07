@@ -1,14 +1,16 @@
-# Optimal E-Value Testing for Properly Constrained Hypotheses (`arXiv:2412.21125v2`)
+# Optimal E-Value Testing for Properly Constrained Hypotheses (`arXiv:2412.21125v3`)
 
-Lean 4 (`v4.36.0`) formalization of Eugenio Clerico, *Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v2`), inside `namespace Papers.arxiv_2412_21125`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of Eugenio Clerico, *Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v3`), inside `namespace Papers.arxiv_2412_21125`.
 
 ## Formalization Notes
 
-The notes below record minor mathematical discrepancies identified between the compiled LaTeX source `main.tex` (`arXiv:2412.21125v2`, by Eugenio Clerico) and the sharp statements verified in Lean 4 inside `Papers.arxiv_2412_21125`. Each item includes a concrete counterexample formalized strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), the corresponding adjusted formulation, and verification that all downstream results in the paper remain unaffected.
+The notes below record minor mathematical discrepancies identified between the compiled LaTeX source `main.tex` (`arXiv:2412.21125v3`, by Eugenio Clerico) and the sharp statements verified in Lean 4 inside `Papers.arxiv_2412_21125`. Each item includes a concrete counterexample formalized strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), the corresponding adjusted formulation, and verification that all downstream results in the paper remain unaffected.
 
 ---
 
-### 1. `lemma:convP` (`main.tex:825–832`, `arXiv:2412.21125v2`): Topological support inclusion for discontinuous Borel constraints
+### 1. `lemma:convP` (`main.tex:825–832`, `arXiv:2412.21125v3`): Topological support inclusion for discontinuous Borel constraints
 
 #### Source statement
 
@@ -32,7 +34,7 @@ and $P = \mathrm{Uniform}([0, 1])$. Then $0 \in \partial\mathcal{C}$ (with $\mat
 
 ---
 
-### 2. `lemma:gru` (`main.tex:865–868`, `arXiv:2412.21125v2`): Non-uniqueness of the KL minimiser when $\operatorname{Supp} Q \subsetneq \mathcal{X}$
+### 2. `lemma:gru` (`main.tex:865–868`, `arXiv:2412.21125v3`): Non-uniqueness of the KL minimiser when $\operatorname{Supp} Q \subsetneq \mathcal{X}$
 
 #### Source statement
 
@@ -54,7 +56,7 @@ both belong to $\mathcal{H}$ and globally minimise $P \mapsto \mathrm{KL}(Q \mid
 
 ---
 
-### 3. `prop:loosely` (`main.tex:568–571, 887, 889`, `arXiv:2412.21125v2`): Pair-level properness condition and non-compactness of non-minimal dual parameter sets
+### 3. `prop:loosely` (`main.tex:568–571, 887, 889`, `arXiv:2412.21125v3`): Pair-level properness condition and non-compactness of non-minimal dual parameter sets
 
 #### Source statements
 
@@ -79,14 +81,14 @@ Two distinct points arise when translating these steps verbatim:
 - **Title**: *Optimal e-value testing for properly constrained hypotheses*
 - **Author(s)**: Eugenio Clerico
 - **Copyright**: Copyright © 2025 Eugenio Clerico (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.21125 (`arXiv:2412.21125v2`); arXiv math.ST (2025)
+- **Source**: https://arxiv.org/abs/2412.21125 (`arXiv:2412.21125v3`); arXiv math.ST (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Mathematical scope**: Formalizes all definitions, lemmas, propositions, theorems, corollaries, counterexamples, extensions, and algorithmic mean-estimation applications from `main.tex` (`arXiv:2412.21125v2`), built on canonical carriers from Mathlib, TauCeti, and PaperLib (`EuclideanSpace ℝ (Fin n)`, `ProbabilityMeasure`, `intrinsicInterior`, `TauCeti.polyhedron`, `InformationTheory.klDiv`, `Matrix.farkas_homogeneous`, `Matrix.farkas_affine`, `ProbabilityTheory.iIndepFun`, `ProbabilityTheory.HasLaw`).
+- **Mathematical scope**: Formalizes all definitions, lemmas, propositions, theorems, corollaries, counterexamples, extensions, and algorithmic mean-estimation applications from `main.tex` (`arXiv:2412.21125v3`), built on canonical carriers from Mathlib, TauCeti, and PaperLib (`EuclideanSpace ℝ (Fin n)`, `ProbabilityMeasure`, `intrinsicInterior`, `TauCeti.polyhedron`, `InformationTheory.klDiv`, `Matrix.farkas_homogeneous`, `Matrix.farkas_affine`, `ProbabilityTheory.iIndepFun`, `ProbabilityTheory.HasLaw`).
 - **Statement notes / formalization notes**: Three minor statement-level discrepancies identified in `main.tex` (`lemma:convP`, `lemma:gru`, `prop:loosely`) are equipped with explicit counterexamples (under standard Lean axioms) and adjusted formulations in `## Formalization Notes`; all downstream theorems and Section 10 applications are proved in full.
 
 ## Module Map

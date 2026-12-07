@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2404.19059"
     source_category: "arxiv"
     arxiv: "2404.19059"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     doi: "10.1007/s10543-024-01050-9"
 
 related_formalizations:

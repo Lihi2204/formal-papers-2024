@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: María Jesús Lopez-Herrero, Diana Taipe,
-   "Disease Incidence in a Stochastic SVIRS Model with Waning Immunity", arXiv:2410.14883 (v1),
+   "Disease Incidence in a Stochastic SVIRS Model with Waning Immunity", arXiv:2410.14883 (v3),
    https://arxiv.org/abs/2410.14883. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ Formalization of the compartmental continuous-time Markov chain (CTMC) model for
 vaccine-preventable infectious disease in an isolated constant-size population of `N` individuals
 with imperfect vaccine protection (`h ∈ [0, 1]`) and waning vaccine and post-infection immunity,
 following María Jesús Lopez-Herrero and Diana Taipe, *Disease Incidence in a Stochastic SVIRS
-Model with Waning Immunity* (`arXiv:2410.14883v1`).
+Model with Waning Immunity* (`arXiv:2410.14883v3`).
 
 ## Main declarations
 
@@ -71,7 +71,7 @@ Model with Waning Immunity* (`arXiv:2410.14883v1`).
 
 ## Source correspondence
 
-* `Eurocast24LH_DT.tex` (`arXiv:2410.14883v1`):
+* `Eurocast24LH_DT.tex` (`arXiv:2410.14883v3`):
   - Section 1 & Figure 1 (`\label{fgtr}`, `diagrama_SVIRS.png`): four compartments `(S, V, I, R)`
     and six inter-compartmental flows (`SVIRSEvent`).
   - Section 2: state space `S` (`SVIRSState`), population conservation `N = S + V + I + R`

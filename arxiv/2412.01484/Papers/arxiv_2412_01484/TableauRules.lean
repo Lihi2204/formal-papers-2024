@@ -47,9 +47,9 @@ Zawidzki (`arXiv:2412.01484v1`).
 
 ## Formalization Notes
 
-- In `\label{fig::TCHFLK}`, rule $(\imath_2^t)$ prints its second premise as $@_{\bm{j}_2} \varphi$
-  rather than $@_{\bm{j}_2} \varphi[\bm{x}/\bm{j}_2]$ (unlike `\label{lem::SoundRules}`, and
-  $({\imath_2^t}')$). Rule `iota2T` uses
+- In Figure 2 (`main.tex:363`), rule $(\imath_2^t)$ prints its second premise as
+  $@_{\bm{j}_2} \varphi$ rather than $@_{\bm{j}_2} \varphi[\bm{x}/\bm{j}_2]$ (unlike Lemma 3,
+  `main.tex:552`, and $({\imath_2^t}')$). Rule `iota2T` uses
   $@_{\bm{j}_2} \varphi[\bm{x}/\bm{j}_2]$.
 - Rules $(\mathsf{ref}_{\bm{j}})$, $(\mathsf{ref})$, $(\neg\exists)$, $(\neg\imath^o)$,
   $(\imath_2^o)'$, $(\imath_2^t)'$, $(\neg@\imath^t)$, $(\lambda)$, $(\neg\lambda)$, and

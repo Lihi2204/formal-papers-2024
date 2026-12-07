@@ -27,8 +27,8 @@ This module constructs the explicit 2-asset staircase financial market (`ceMargi
 establishing marginal probability normalization (`instIsProbabilityMeasureCeMarginals`),
 nonnegativity of option prices (`cePrice_nonneg`), consistency (`ceOptimalMeasure_mem`), and
 absence of uniform strong arbitrage (`ce_not_existsUniformStrongArbitrage`) under standard Lean
-axioms. See `Papers.arxiv-2404.02343.StaircaseCoercivity` for derivative portfolio coercivity and
-`Papers.arxiv-2404.02343.StaircaseCounterexample` for dual optimality, refutation of primal
+axioms. See `Papers.arxiv_2404_02343.StaircaseCoercivity` for derivative portfolio coercivity and
+`Papers.arxiv_2404_02343.StaircaseCounterexample` for dual optimality, refutation of primal
 attainment over `C_b(ℝ)`, and attainment in the relaxed Borel strategy class.
 
 ## Main declarations
@@ -45,12 +45,12 @@ attainment over `C_b(ℝ)`, and attainment in the relaxed Borel strategy class.
 
 ## Source correspondence
 
-Supports the counterexample analysis for Section 3 (`\label{sec:optimal}`, lines 775–789) of
+Supports the counterexample analysis for Section 3 (lines 775–789) of
 `main.tex` (`arXiv:2404.02343v1`).
 
 ## Formalization Notes
 
-See `Papers.arxiv-2404.02343.StaircaseCounterexample` and `README.md#formalization-notes`.
+See `Papers.arxiv_2404_02343.StaircaseCounterexample` and `README.md#formalization-notes`.
 -/
 
 public section

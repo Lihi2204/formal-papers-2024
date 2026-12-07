@@ -19,7 +19,7 @@ import TauCeti.Probability.Process.TimeAverage
 # α-Killed Processes, Extended Generator Domains, and Resolvent–Generator Inversion
 
 This module formalizes the extended infinitesimal generator layer (Section 2, lines 371–436,
-`\eqref{eq:invExtended}`) of Fabián Crocce and Ernesto Mordecki, *"Optimal stopping for Markov
+`Eq. (7)`) of Fabián Crocce and Ernesto Mordecki, *"Optimal stopping for Markov
 processes with positive jumps"* (`arXiv:2411.08796v1`):
 
 * `Papers.«arxiv-2411.08796».killedProcess` and
@@ -32,7 +32,7 @@ processes with positive jumps"* (`arXiv:2411.08796v1`):
   by parts and martingale time-integration.
 * `Papers.«arxiv-2411.08796».IsStandardMarkovProcess.eq_integral_neg_killedGenerator_greenMeasure`:
   the resolvent–generator inversion formula `f x = ∫ (-A_α f)(y) G_α(x, dy)`
-  (`\eqref{eq:invExtended}`).
+  (`Eq. (7)`).
 
 ## Source correspondence
 
@@ -40,7 +40,7 @@ processes with positive jumps"* (`arXiv:2411.08796v1`):
   lines 371–436).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set TopologicalSpace
 open scoped ENNReal NNReal Topology
@@ -60,7 +60,8 @@ noncomputable def killedProcess {Ω : Type*} (X : ℝ≥0 → Ω → ℝ) (t : �
 
 theorem killedProcess_def {Ω : Type*} (X : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (p : Ω × ℝ) :
     killedProcess X t p =
-      @ite (Option ℝ) ((t : ℝ) < p.2) (Classical.propDecidable _) (some (X t p.1)) none := rfl
+      @ite (Option ℝ) ((t : ℝ) < p.2) (Classical.propDecidable _) (some (X t p.1)) none := by
+  unfold killedProcess; rfl
 
 @[simp, grind =] theorem killedProcess_of_lt {Ω : Type*} (X : ℝ≥0 → Ω → ℝ) {t : ℝ≥0}
     {p : Ω × ℝ} (h : (t : ℝ) < p.2) : killedProcess X t p = some (X t p.1) := by
@@ -131,7 +132,7 @@ theorem inExtendedDomain_def {Ω : Type*} {mΩ : MeasurableSpace Ω} (ℱ : Filt
         ∀ᵐ ω ∂(P x), IsRightContinuous (fun t : ℝ≥0 ↦ f (X t ω) - f (X 0 ω) -
           ∫ s in (0 : ℝ)..(t : ℝ), Af (X s.toNNReal ω)) := Iff.rfl
 
-@[simp, grind =] theorem inExtendedDomain_iff {Ω : Type*} {mΩ : MeasurableSpace Ω}
+@[grind =] theorem inExtendedDomain_iff {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {P : ℝ → Measure Ω} {X : ℝ≥0 → Ω → ℝ} {f Af : ℝ → ℝ} :
     InExtendedDomain ℱ P X f Af ↔
       Measurable f ∧ Measurable Af ∧
@@ -166,7 +167,7 @@ theorem inKilledExtendedDomain_def {Ω : Type*} {mΩ : MeasurableSpace Ω} (ℱ 
           Real.exp (-α * (t : ℝ)) * f (X t ω) - f (X 0 ω) -
             ∫ s in (0 : ℝ)..(t : ℝ), Real.exp (-α * s) * Aαf (X s.toNNReal ω)) := Iff.rfl
 
-@[simp, grind =] theorem inKilledExtendedDomain_iff {Ω : Type*} {mΩ : MeasurableSpace Ω}
+@[grind =] theorem inKilledExtendedDomain_iff {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {P : ℝ → Measure Ω} {X : ℝ≥0 → Ω → ℝ} {α : ℝ} {f Aαf : ℝ → ℝ} :
     InKilledExtendedDomain ℱ P X α f Aαf ↔
       Measurable f ∧ Measurable Aαf ∧
@@ -781,7 +782,7 @@ theorem inKilledExtendedDomain_of_inExtendedDomain (hM : IsStandardMarkovProcess
           NNReal.continuous_coe)).continuousWithinAt
       exact ((hexp_rc.mul hfX_rc).sub continuousWithinAt_const).sub (hprim_cont hAα_int)
 
-/-- **Resolvent–generator inversion (`\eqref{eq:invExtended}`, lines 421–434)**. -/
+/-- **Resolvent–generator inversion (`Eq. (7)`, lines 421–434)**. -/
 theorem eq_integral_neg_killedGenerator_greenMeasure (hM : IsStandardMarkovProcess ℱ P X)
     {α : ℝ} (hα : 0 < α) {f Aαf : ℝ → ℝ} (hf : InKilledExtendedDomain ℱ P X α f Aαf)
     (htend : ∀ x : ℝ, Tendsto (fun t : ℝ≥0 ↦ ∫ ω, Real.exp (-α * (t : ℝ)) * f (X t ω) ∂(P x))

@@ -29,14 +29,14 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Differentiability of Radial and Unconditional GMM Probability Functions
 
-Formalizes the piecewise radial gradient integrand `radialProbGrad` (`\eqref{grad_form}`),
-Theorem 3 (`\label{theorem01}`, `\label{grad_form}`, `\label{gra_bound}`) via Claims 1–3, and
-Theorem 1 (`\label{thm:gradient}`, `\label{Formula_gradient_PHI}`) from `arXiv:2411.02721`
+Formalizes the piecewise radial gradient integrand `radialProbGrad` (Eq. (17)),
+Theorem B.1 (Eqs. (17) and (19)) via Claims 1–3, and
+Theorem 3.1 (Eq. (10)) from `arXiv:2411.02721`
 (2026-07-08).
 
 ## Main declarations
 
-* `Papers.«arxiv-2411.02721».radialProbGrad`: piecewise gradient integrand `\eqref{grad_form}`,
+* `Papers.«arxiv-2411.02721».radialProbGrad`: piecewise gradient integrand (Eq. (17)),
   equal to `χ_m(ρ_c(x, v)) ∇_x ρ_c(x, v)` on `F(x)` and `0` otherwise.
 * `Papers.«arxiv-2411.02721».measurable_radialProbGrad_prod`,
   `Papers.«arxiv-2411.02721».measurable_radialProbGrad_prod_ite`: joint measurability of
@@ -44,30 +44,29 @@ Theorem 1 (`\label{thm:gradient}`, `\label{Formula_gradient_PHI}`) from `arXiv:2
 * `Papers.«arxiv-2411.02721».hasStrictFDerivAt_radialProb_of_finDirSet`,
   `Papers.«arxiv-2411.02721».innerFrechetSubdiff_radialProb_subset_finDirSet`,
   `Papers.«arxiv-2411.02721».innerFrechetSubdiff_radialProb_subset_infDirSet`: Claim 1
-  (`\label{subgrad_form}`), Fréchet subdifferential inclusions on `F(x)` and `I(x)`.
+  (Eq. (20)), Fréchet subdifferential inclusions on `F(x)` and `I(x)`.
 * `Papers.«arxiv-2411.02721».radialProbGradBound`,
   `Papers.«arxiv-2411.02721».norm_le_radialProbGradBound_of_mem_innerFrechetSubdiff`,
-  `Papers.«arxiv-2411.02721».lipschitzOnWith_radialProb_ball`: Claim 2 (`\label{ineqxast}`),
+  `Papers.«arxiv-2411.02721».lipschitzOnWith_radialProb_ball`: Claim 2 (Eq. (21)),
   uniform gradient bound `κ̂` (with repaired constants `c₀` and `γ₀⁻¹`) and `κ̂`-Lipschitz
   continuity of `x ↦ e_c(x, v)` on `B_ε(x̄)`.
 * `Papers.«arxiv-2411.02721».contDiffOn_radialProb_ball`,
-  `Papers.«arxiv-2411.02721».theorem01`: Claim 3 and Theorem 3 (`\label{theorem01}`,
-  `\label{grad_form}`, `\label{gra_bound}`).
-* `Papers.«arxiv-2411.02721».theorem1_probFun_gradient`: Theorem 1 (`\label{thm:gradient}`,
-  `\label{Formula_gradient_PHI}`), `C¹` regularity and spherical-radial gradient formula for `Φ`.
+  `Papers.«arxiv-2411.02721».theorem01`: Claim 3 and Theorem B.1 (Eqs. (17) and (19)).
+* `Papers.«arxiv-2411.02721».theorem1_probFun_gradient`: Theorem 3.1 (Eq. (10)), `C¹` regularity
+  and spherical-radial gradient formula for `Φ`.
 
 ## Source correspondence
 
 `Differentiability_Gaussian_Mixture_Models.tex` (`arXiv:2411.02721`,
 2026-07-08):
 
-* `\label{thm:gradient}`, `\label{Formula_gradient_PHI}` (Theorem 1): `theorem1_probFun_gradient`.
-* `\label{theorem01}`, `\label{grad_form}`, `\label{gra_bound}` (Theorem 3): `radialProbGrad`,
+* Theorem 3.1 (Eq. (10)): `theorem1_probFun_gradient`.
+* Theorem B.1 (Eqs. (17) and (19)): `radialProbGrad`,
   `contDiffOn_radialProb_ball`, `theorem01`.
-* `\label{subgrad_form}` (Claim 1): `hasStrictFDerivAt_radialProb_of_finDirSet`,
+* Claim 1 (Eq. (20)): `hasStrictFDerivAt_radialProb_of_finDirSet`,
   `innerFrechetSubdiff_radialProb_subset_finDirSet`,
   `innerFrechetSubdiff_radialProb_subset_infDirSet`.
-* `\label{ineqxast}` (Claim 2): `radialProbGradBound`,
+* Claim 2 (Eq. (21)): `radialProbGradBound`,
   `norm_le_radialProbGradBound_of_mem_innerFrechetSubdiff`, `lipschitzOnWith_radialProb_ball`.
 
 All proofs use only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -82,13 +81,13 @@ open scoped Topology InnerProductSpace Matrix ENNReal NNReal ContDiff
 
 namespace Papers.arxiv_2411_02721
 
-/-! ### 1. Piecewise Radial Gradient Integrand (`\eqref{grad_form}`) and Measurability -/
+/-! ### 1. Piecewise Radial Gradient Integrand (Eq. (17)) and Measurability -/
 
 section RadialProbGrad
 
 variable {n m : ℕ} {C : Type*}
 
-/-- Piecewise radial gradient integrand `\eqref{grad_form}`:
+/-- Piecewise radial gradient integrand (Eq. (17)):
 `∇_x e_c(x, v) = χ_m(ρ_c(x, v)) ∇_x ρ_c(x, v)` when `(v, c) ∈ F(x)`, and `0` otherwise. -/
 def radialProbGrad (z : C → EuclideanSpace ℝ (Fin m)) (L : C → Matrix (Fin m) (Fin m) ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → ℝ) (c : C)
@@ -321,7 +320,7 @@ theorem measurable_radialProbGrad_prod_ite [MeasurableSpace C]
 
 end RadialProbGrad
 
-/-! ### 2. Theorem 3 (`\label{theorem01}`, `\label{grad_form}`, `\label{gra_bound}`) -/
+/-! ### 2. Theorem B.1 (Eqs. (17) and (19)) -/
 
 section TheoremThree
 
@@ -478,7 +477,7 @@ private lemma radialProbGrad_mem_innerFrechetSubdiff_of_finDirSet [NeZero m]
   simp only [add_sub_cancel, InnerProductSpace.toDual_apply_apply] at ineq
   linarith [ineq.1]
 
-/-- **Claim 1b (`\label{subgrad_form}` on `F(x)`)**:
+/-- **Claim 1b (Eq. (20) on `F(x)`)**:
 When `(v, c) ∈ F(x)`, `innerFrechetSubdiff (fun y ↦ (e_c(y, v) : EReal)) x` is contained in
 `{radialProbGrad z L g c x v}`. -/
 theorem innerFrechetSubdiff_radialProb_subset_finDirSet [NeZero m]
@@ -536,7 +535,7 @@ theorem innerFrechetSubdiff_radialProb_subset_finDirSet [NeZero m]
     nlinarith
   exact sub_eq_zero.mp hdiff_zero
 
-/-- **Claim 1c (`\label{subgrad_form}` on `I(x)`)**:
+/-- **Claim 1c (Eq. (20) on `I(x)`)**:
 When `(v, c) ∈ I(x)`, `e_c(x, v) = 1` is a global maximum of `y ↦ e_c(y, v)`, hence
 `innerFrechetSubdiff (fun y ↦ (e_c(y, v) : EReal)) x ⊆ {0}`. -/
 theorem innerFrechetSubdiff_radialProb_subset_infDirSet [NeZero m]
@@ -576,7 +575,7 @@ theorem innerFrechetSubdiff_radialProb_subset_infDirSet [NeZero m]
   rw [h1, h2] at hineq
   nlinarith
 
-/-- Explicit uniform gradient bound `κ̂` from Claim 2 (`\label{ineqxast}`) with the repaired
+/-- Explicit uniform gradient bound `κ̂` from Claim 2 (Eq. (21)) with the repaired
 chi-density normalizing constant `c₀ = (2^{m/2 - 1} Γ(m/2))⁻¹` and `γ₀⁻¹`. -/
 def radialProbGradBound (m : ℕ) (γ₀ a b η₀ : ℝ) : ℝ :=
   sSup ((fun r : ℝ ↦
@@ -662,7 +661,7 @@ theorem radialProbGradBound_nonneg (m : ℕ) {γ₀ a b η₀ : ℝ}
   rw [radialProbGradBound_def]
   exact h0_le.trans (le_csSup hbdd ⟨0, Set.mem_Ici.mpr le_rfl, rfl⟩)
 
-/-- **Claim 2a (`\label{ineqxast}`)**:
+/-- **Claim 2a (Eq. (21))**:
 On `ball xBar ε × S^{m-1} × C_sl`, every Fréchet subgradient `x* ∈ ∂̂_x e_c(x, v)` satisfies
 `‖x*‖ ≤ radialProbGradBound m γ₀ a b η₀`. -/
 theorem norm_le_radialProbGradBound_of_mem_innerFrechetSubdiff [NeZero m]
@@ -1216,7 +1215,7 @@ theorem contDiffOn_radialProb_ball [NeZero m]
       exact radialProbGradBound_nonneg m hγ₀ ha.le
   exact ⟨hcd_on.contDiffAt (isOpen_ball.mem_nhds hx), (hpoint x hx).1, hgrad_eq, hnorm_le⟩
 
-/-- **Theorem 3 (`\label{theorem01}`, `\label{grad_form}`, `\label{gra_bound}`)**:
+/-- **Theorem B.1 (Eqs. (17) and (19))**:
 At a `z`-uniform Slater point `x̄` where `g` is `C¹`, convex in `ξ`, and satisfies the exponential
 growth condition with bounded mixture parameters, there exist `ε > 0`, a measurable full-measure
 subset `C_sl ⊆ C` (`ν C_slᶜ = 0`), and `κ̂ ≥ 0` such that on `B_ε(x̄) × S^{m-1} × C_sl`,
@@ -1288,13 +1287,13 @@ theorem theorem01 [NeZero m] [MeasurableSpace C] {ν : Measure C}
 
 end TheoremThree
 
-/-! ### 3. Theorem 1 (`\label{thm:gradient}`, `\label{Formula_gradient_PHI}`) -/
+/-! ### 3. Theorem 3.1 (Eq. (10)) -/
 
 section TheoremOne
 
 variable {n m : ℕ} {C : Type*}
 
-/-- **Theorem 1 (`\label{thm:gradient}`, `\label{Formula_gradient_PHI}`)**:
+/-- **Theorem 3.1 (Eq. (10))**:
 If `z` and `L` are measurable with bounded parameters, `g` is `C¹`, convex in `ξ`, and satisfies
 the exponential growth condition at a `z`-uniform Slater point `x̄`, then on an open ball `B_ε(x̄)`,
 the unconditional probability function `Φ(x)` is `C¹` (`ContDiffOn ℝ 1` and `ContDiffAt ℝ 1`),

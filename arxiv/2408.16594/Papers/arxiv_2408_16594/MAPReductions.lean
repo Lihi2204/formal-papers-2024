@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 This module formalizes Section 3.2.2 (`Equations (26)--(28)` and `Algorithm 3`), Section 3.3
 (`Equation (29)`), Section 4 rate and smoothed-Laplace Hessian formulas (`\label{eq:delta}`,
 `\label{sec:1D_approx_sam_2}`), and Appendix C.2 (`\label{proof:pos_mixing_lap_max}`,
-`Equations (34)--(35)`) of Flock, Dong, Uribe, and Zahm (`arXiv:2408.16594v7`) under standard
+`Equations (34)--(35)`) of Flock, Dong, Uribe, and Zahm (`arXiv:2408.16594v1`) under standard
 Lean axioms:
 
 1. **MAP-approximated posterior mixing density (`Section 3.2.2`, Equations `(26)--(28)`)**:

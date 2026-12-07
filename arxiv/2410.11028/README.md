@@ -1,5 +1,7 @@
 # Abelian Groups Without 3-Chromatic Cayley Graphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 None. Every compiled mathematical definition, lemma, proposition, theorem, corollary, and remark in `revision-to-main.tex` (`arXiv:2410.11028`) holds as stated and is formalized without statement modifications.
@@ -9,7 +11,7 @@ None. Every compiled mathematical definition, lemma, proposition, theorem, corol
 - **Title**: Abelian groups without 3-chromatic Cayley graphs
 - **Author(s)**: Mike Krebs, Maya Sankar
 - **Copyright**: Copyright (c) 2024 Mike Krebs, Maya Sankar (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2410.11028 (`arXiv:2410.11028`)
+- **Source**: https://arxiv.org/abs/2410.11028 (`arXiv:2410.11028v2`)
 - **Source Paper License**: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/; full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided without warranties of any kind (Section 5 of CC BY 4.0; https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and accompanying `README.md` are an AI-generated formalization adapted from the source e-print; mathematical statements and proofs were translated and formalized in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

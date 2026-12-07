@@ -57,7 +57,7 @@ None.
 
 namespace Papers.arxiv_2408_12693
 
-@[expose] public section
+public section
 
 open scoped Finset
 
@@ -66,7 +66,7 @@ open scoped Finset
 section WeightTuple
 
 /-- The weight tuple `(2, 3, 3)` used in Mozhan partitions of `9`-vertex-critical graphs. -/
-def t233 : Fin 3 → ℕ := ![2, 3, 3]
+@[expose] def t233 : Fin 3 → ℕ := ![2, 3, 3]
 
 /-- Definitional expansion of `t233`. -/
 theorem t233_def : t233 = ![2, 3, 3] := rfl
@@ -542,7 +542,7 @@ theorem cycle_swap_shared_neighbors_invariant {V : Type*} [Finite V] {G : Simple
 
 /-- Swap `P.special` with `y ∈ P.partCompSet j \ {P.special}` in an optimal `(2, 3, 3)`-partition
 when `G.partDegree P.special (P.part j) = t233 j`. -/
-noncomputable def swap233 {V : Type*} [Finite V] {G : SimpleGraph V}
+@[expose] noncomputable def swap233 {V : Type*} [Finite V] {G : SimpleGraph V}
     (hG : G.IsVertexCritical 9) (P : Partition233 G) (hopt : P.IsOptimal)
     (j : Fin 3) (hdeg : G.partDegree P.special (P.part j) = t233 j)
     {y : V} (hy : y ∈ P.partCompSet j \ {P.special}) : Partition233 G :=

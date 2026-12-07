@@ -63,7 +63,7 @@ open scoped List
 
 /-- Exact decision predicate for the multiset subset sum problem (`main.tex:15,28`): there exists
 a sub-multiset `s ≤ m` whose elements sum to `T`. -/
-def HasSubsetSum (m : Multiset ℕ) (T : ℕ) : Prop :=
+@[expose] def HasSubsetSum (m : Multiset ℕ) (T : ℕ) : Prop :=
   ∃ s ≤ m, s.sum = T
 
 /-- Sub-multiset subset sum on a list `v` is equivalent to finding a sublist `s <+ v` summing to
@@ -266,7 +266,8 @@ bin (`main.tex:55`). -/
     omega⟩
 
 theorem lo_pos (cfg : BinConfig) (j : Fin cfg.numBins) : 1 ≤ cfg.lo j := by
-  simp [lo]
+  rw [lo]
+  exact Nat.succ_pos (j.val * cfg.binSize)
 
 theorem hi_le_target (cfg : BinConfig) (j : Fin cfg.numBins) : cfg.hi j ≤ cfg.target := by
   unfold hi

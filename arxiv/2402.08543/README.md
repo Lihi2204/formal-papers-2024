@@ -1,11 +1,13 @@
-# Theoretical Analysis of Leave-one-out Cross Validation for Non-differentiable Penalties under High-dimensional Settings (`arXiv:2402.08543v1`)
+# Theoretical Analysis of Leave-one-out Cross Validation for Non-differentiable Penalties under High-dimensional Settings (`arXiv:2402.08543v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the definitions, lemmas, examples, mathematical remarks, and main theorem
 of:
 
 > Haolin Zou, Arnab Auddy, Kamiar Rahnama Rad, and Arian Maleki,
 > *"Theoretical Analysis of Leave-one-out Cross Validation for Non-differentiable Penalties under
-> High-dimensional Settings"*, `arXiv:2402.08543v1` (`math.ST`, 2024),
+> High-dimensional Settings"*, `arXiv:2402.08543v2` (`math.ST`, 2024),
 > https://arxiv.org/abs/2402.08543.
 
 All declarations live in `namespace Papers.arxiv_2402_08543` (exported by
@@ -37,7 +39,7 @@ $n / p \le \gamma_0$.
 
 ---
 
-## Module Architecture & Source Correspondence (`arXiv:2402.08543v1`)
+## Module Architecture & Source Correspondence (`arXiv:2402.08543v2`)
 
 | Module | Compiled Source Coverage (`Consistency_LO.tex`) | Key Declarations in `Papers.arxiv_2402_08543` |
 |:--- |:--- |:--- |
@@ -83,7 +85,7 @@ LASSO, and the Appendix C.2 intermediate displays — are documented with compil
 The notes below record mathematical discrepancies identified in the compiled LaTeX source
 `Consistency_LO.tex` of Haolin Zou, Arnab Auddy, Kamiar Rahnama Rad,
 and Arian Maleki, *"Theoretical Analysis of Leave-one-out Cross Validation for Non-differentiable
-Penalties under High-dimensional Settings"* (`arXiv:2402.08543v1`, `math.ST`, 2024), together with
+Penalties under High-dimensional Settings"* (`arXiv:2402.08543v2`, `math.ST`, 2024), together with
 the repairs adopted in `namespace Papers.arxiv_2402_08543` and the compiling counterexamples that
 witness each point on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers under standard
 Lean axioms.
@@ -92,7 +94,7 @@ Lean axioms.
 
 ### 1. Feasibility Anchor $0 \in \Theta$ and Penalty Normalization $r_0(0) = 0$ in Lemma 6 and Theorem 2.1
 
-- **Source location (`arXiv:2402.08543v1`)**: Section 2.1, Assumption A1 (`Consistency_LO.tex`,
+- **Source location (`arXiv:2402.08543v2`)**: Section 2.1, Assumption A1 (`Consistency_LO.tex`,
   line 298) and Assumption A4 (line 305); Section 2.3, Theorem 2.1 (lines 361–377);
   Section 3.2, Lemma 6 (lines 786–796); Appendix D.5 (lines 1618–1621).
 - **Statement in source**: Assumption A1 requires $\Theta \subset \mathbb{R}^p$ to be a closed
@@ -123,7 +125,7 @@ Lean axioms.
 
 ### 2. Omitted Assumption A5 Parameters in $C_\phi$, $C_\beta$, $C_\ell$, and $C_v$
 
-- **Source location (`arXiv:2402.08543v1`)**: Section 2.1, Assumption A5 (`Consistency_LO.tex`,
+- **Source location (`arXiv:2402.08543v2`)**: Section 2.1, Assumption A5 (`Consistency_LO.tex`,
   lines 314–324); Section 2.3, Theorem 2.1 (lines 361–377); Section 3.2, Lemma 5 (lines 699–724)
   and Lemma 6 (lines 786–796).
 - **Statement in source**: Assumption A5 posits a constant $C > 0$ bounding $|\ell(y, z)|$,
@@ -149,7 +151,7 @@ Lean axioms.
 
 ### 3. Multivariate Jacobian $\alpha^p$, Integration Domain $\mathbb{R}^p$ vs. $\Theta$, and Global vs. $\Theta$-Restricted Hölder Continuity in Gaussian Smoothing
 
-- **Source location (`arXiv:2402.08543v1`)**: Section 3.1, Eq. (3) (`Consistency_LO.tex`,
+- **Source location (`arXiv:2402.08543v2`)**: Section 3.1, Eq. (3) (`Consistency_LO.tex`,
   line 424), Lemma 1 Part (2) (lines 433–440), and Appendix D.1 (lines 1216–1220 and 1260–1267).
 - **Statement in source**: Eq. (3) writes $r_0^\alpha(\beta) = \int_\Theta r_0(\beta - z) \alpha
   \phi(\alpha z)\,dz$, Appendix D.1 (line 1216) extends $r_0$ to $\mathbb{R}^p$ by setting
@@ -183,7 +185,7 @@ Lean axioms.
 
 ### 4. Integrability Threshold $\alpha > 1$ vs. $\alpha > 0$ in Lemma 1 Part (1)
 
-- **Source location (`arXiv:2402.08543v1`)**: Section 3.1, Lemma 1 Part (1) (`Consistency_LO.tex`,
+- **Source location (`arXiv:2402.08543v2`)**: Section 3.1, Lemma 1 Part (1) (`Consistency_LO.tex`,
   lines 431–432) and Appendix D.1 (lines 1218–1257).
 - **Statement in source**: Assuming $r_0(z) \|z\|_2^k \exp(-\frac{1}{2}\|\beta_0 - z\|_2^2)$ is
   integrable for some $\beta_0 \in \mathbb{R}^p$, Part (1) states that $r_0^\alpha \in
@@ -205,7 +207,7 @@ Lean axioms.
 
 ### 5. Lower Semicontinuity of $R$ in Lemma 2
 
-- **Source location (`arXiv:2402.08543v1`)**: Section 3.1, Lemma 2 (`Consistency_LO.tex`,
+- **Source location (`arXiv:2402.08543v2`)**: Section 3.1, Lemma 2 (`Consistency_LO.tex`,
   lines 457–481), citing Proposition 3.1 (iii)(b) of P. L. Combettes and
   V. R. Wajs, *"Signal recovery by proximal forward-backward splitting"*, Multiscale Modeling &
   Simulation 4(4) (2005), 1168–1200.
@@ -232,7 +234,7 @@ Lean axioms.
 
 ### 6. Quartic Scaling $C_X^4$ vs. $C_X$ (and $p = 1$ Constant $105$) in Lemma 8
 
-- **Source location (`arXiv:2402.08543v1`)**: Appendix A, Lemma 8 (`Consistency_LO.tex`,
+- **Source location (`arXiv:2402.08543v2`)**: Appendix A, Lemma 8 (`Consistency_LO.tex`,
   lines 920–967; note line 921 refers to Assumption A2 where Gaussian
   covariates are Assumption A3 at line 302).
 - **Statement in source**: While lines 962–965 in the proof compute
@@ -253,7 +255,7 @@ Lean axioms.
 
 ### 7. Euclidean-to-$\ell_1$ Lipschitz Constant $\sqrt{m}\,\|D\|_{\mathrm{op}}$ for Generalized LASSO
 
-- **Source location (`arXiv:2402.08543v1`)**: Appendix C.1 (`Consistency_LO.tex`,
+- **Source location (`arXiv:2402.08543v2`)**: Appendix C.1 (`Consistency_LO.tex`,
   lines 1037–1039) and Appendix D.1 (lines 1280–1283).
 - **Statement in source**: For $r_0(\beta) = \|D\beta\|_1$ ($D \in \mathbb{R}^{m \times p}$),
   Appendix C.1 (line 1038) states Lipschitz constant $\sigma_{\max}(D) = \|D\|_{\mathrm{op}}$
@@ -272,7 +274,7 @@ Lean axioms.
 
 ### 8. Logistic Loss Display Sign and Intermediate Poisson Inequalities in Appendix C.2
 
-- **Source location (`arXiv:2402.08543v1`)**: Appendix C.2 (`Consistency_LO.tex`,
+- **Source location (`arXiv:2402.08543v2`)**: Appendix C.2 (`Consistency_LO.tex`,
   lines 1129, 1164, and 1179).
 - **Statement in source**:
   1. Line 1129 displays the logistic negative log-likelihood as
@@ -311,7 +313,7 @@ Lean axioms.
   - **Title**: *Theoretical Analysis of Leave-one-out Cross Validation for Non-differentiable
     Penalties under High-dimensional Settings*
   - **Authors**: Haolin Zou, Arnab Auddy, Kamiar Rahnama Rad, and Arian Maleki
-  - **Identifier & URL**: `arXiv:2402.08543v1` (`arXiv math.ST`, 2024-02-13),
+  - **Identifier & URL**: `arXiv:2402.08543v2` (`arXiv math.ST`, 2024-02-13),
     https://arxiv.org/abs/2402.08543
   - **Original copyright**: Copyright (c) 2024 Haolin Zou, Arnab Auddy, Kamiar Rahnama Rad, and
     Arian Maleki.
@@ -320,7 +322,7 @@ Lean axioms.
     https://creativecommons.org/licenses/by/4.0/legalcode). The original work is provided "as is"
     without warranties or representations of any kind.
   - **Modifications & non-endorsement**: Mathematical definitions, lemmas, examples, remarks, and
-    theorems from `Consistency_LO.tex` (`arXiv:2402.08543v1`) were
+    theorems from `Consistency_LO.tex` (`arXiv:2402.08543v2`) were
     translated and formalized in Lean 4 inside `namespace Papers.arxiv_2402_08543`, with
     documented hypothesis and constant repairs recorded in `## Formalization Notes`. No endorsement
     by the original authors is implied.

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2406.16373v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record verified typographical discrepancies found in the compiled source `main.tex` (`arXiv:2406.16373v1`) during formalization, together with machine-checked counterexamples on the canonical 4-factor jump-mixed-fBM probability space and the corresponding amended statements.

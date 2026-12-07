@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Athreya, Frank den Hollander, Adrian
-   Röllin, "The Moran model with random resampling rates", arXiv:2402.01333 (v1),
+   Röllin, "The Moran model with random resampling rates", arXiv:2402.01333 (v2),
    https://arxiv.org/abs/2402.01333, DOI: https://doi.org/10.1214/25-aap2159. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ This module formalizes the macroscopic state box and coordinatewise $C^3$ genera
 drift-aligned projection geometry (including the explicit two-rate numerical witness illustrating
 sideways generator drift), the `ℓ²` operator-norm bounds on the drift-aligned projection, and the
 multinomial strong-law convergence of the third error term in *The Moran model with random
-resampling rates* (`arXiv:2402.01333v1`) under standard Lean axioms:
+resampling rates* (`arXiv:2402.01333v2`) under standard Lean axioms:
 
 1. State box `inStateBox`, exact identities/bounds for `rateUp` and `rateDown`, and the
    coordinatewise $C^3$ Taylor expansion of `macroGenerator`.

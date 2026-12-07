@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Lucas Pesenti, "Fourier
-   Analysis of Iterative Algorithms", arXiv:2404.07881, https://arxiv.org/abs/2404.07881.
+   Analysis of Iterative Algorithms", arXiv:2404.07881v2, https://arxiv.org/abs/2404.07881.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -379,7 +379,10 @@ theorem evalCavityRootedTree_mk (a : VectorDiagram) (ha : a.IsTree) {n : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) {i j : Fin n} (hij : i ≠ j) :
     evalCavityRootedTree ⟨FourierDiagram.mk a, ha⟩ A i j =
       (CavityDiagram.ofVectorDiagram a).evalCavity A i j := by
-  simp [evalCavityRootedTree, hij, FourierDiagram.mk_eq]
+  rw [evalCavityRootedTree_eq, dite_eq_right hij]
+  dsimp only
+  rw [FourierDiagram.mk_eq]
+  exact Quotient.liftOn_mk _ _ a
 
 /-- Exact cavity tree evaluation of an asymptotic state $X \in \Omega$:
 $\sum_\tau c_\tau(X)\, Z_{\tau, i \to j}(A)$ for $i \ne j$ (and $0$ for $i = j$). -/

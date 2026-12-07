@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin A. Rybakov, "Spectral
-   Representation and Simulation of Fractional Brownian Motion", arXiv:2412.12207 (v1),
+   Representation and Simulation of Fractional Brownian Motion", arXiv:2412.12207 (v2),
    https://arxiv.org/abs/2412.12207, DOI: https://doi.org/10.3390/computation13010019. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 # Computationally Stable Algorithms for Calculating Spectral Characteristics
 
 Formalizes Section 7 (`\label{secSpComp}`) of Konstantin A. Rybakov, *Spectral Representation and
-Simulation of Fractional Brownian Motion* (`arXiv:2412.12207v1`, *Computation* 2025, 13(1), 19):
+Simulation of Fractional Brownian Motion* (`arXiv:2412.12207v2`, *Computation* 2025, 13(1), 19):
 the intermediate product-over-factorial form of shifted Legendre coefficients (completing
 `legendreCoeffL_eq_factorial` and `legendreCoeffL_eq_prod` from `LegendreBasis.lean`), the
 term-wise product identities and guarded computationally stable algorithms for $A_{ij}^\alpha$
@@ -51,7 +51,7 @@ are proved under standard Lean axioms.
 
 ## Source correspondence
 
-`Rybakov_arXiv_v2.tex` (`arXiv:2412.12207v1`):
+`Rybakov_arXiv_v2.tex` (`arXiv:2412.12207v2`):
 Section 7 (`\label{secSpComp}`): Eq. `\label{eqDefLegCoefSafe}`, Eq.
 `\label{eqSpAOperAlphaExplicitSafe}` and its term-wise ratio, Eq.
 `\label{eqSpOperIFracLExplicitSafe}` and its term-wise ratio, Eq. `\label{eqSpOperIExplicit}`

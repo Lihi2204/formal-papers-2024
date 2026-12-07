@@ -1,14 +1,16 @@
 # Spectral Density of Complex Eigenvalues and Associated Mean Eigenvector Self-Overlaps at the Edge of Elliptic Ginibre Ensembles
 
-Lean 4 formalization of `arXiv:2405.02103v1` by Mark J. Crumpton and Tim R. Würfel, establishing the strong non-Hermiticity (SNH) and weak non-Hermiticity (WNH) edge scaling limits for the complex eigenvalue spectral density and associated mean eigenvector self-overlaps in the complex (`eGinUE`) and real (`eGinOE`) elliptic Ginibre ensembles.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2405.02103v2` by Mark J. Crumpton and Tim R. Würfel, establishing the strong non-Hermiticity (SNH) and weak non-Hermiticity (WNH) edge scaling limits for the complex eigenvalue spectral density and associated mean eigenvector self-overlaps in the complex (`eGinUE`) and real (`eGinOE`) elliptic Ginibre ensembles.
 
 ## Formalization Notes
 
-This document records verified mathematical discrepancies found in the compiled LaTeX source of Mark J. Crumpton and Tim R. Würfel, *Spectral density of complex eigenvalues and associated mean eigenvector self-overlaps at the edge of elliptic Ginibre ensembles*, `arXiv:2405.02103v1`.
+This document records verified mathematical discrepancies found in the compiled LaTeX source of Mark J. Crumpton and Tim R. Würfel, *Spectral density of complex eigenvalues and associated mean eigenvector self-overlaps at the edge of elliptic Ginibre ensembles*, `arXiv:2405.02103v2`.
 
 ### 1. Missing absolute value on $\operatorname{Im}(z)$ in Eq. (2.4) (`main.tex:192`)
 
-- **Location**: Eq. (2.4) (`main.tex:192`) in `arXiv:2405.02103v1`.
+- **Location**: Eq. (2.4) (`main.tex:192`) in `arXiv:2405.02103v2`.
 - **Printed statement**:
   $$\rho_N^{(\mathrm{eGinOE},c)}(z) = \sqrt{\frac{2}{\pi}}\frac{\operatorname{Im}(z)}{1+\tau} \exp\!\left\{\frac{\operatorname{Im}(z)^2 - \operatorname{Re}(z)^2}{1+\tau}\right\} \operatorname{erfc}\!\left(\sqrt{\frac{2}{1-\tau^2}}|\operatorname{Im}(z)|\right) P_{N-2}.$$
 - **Note**: The prefactor contains $\operatorname{Im}(z)$ instead of $|\operatorname{Im}(z)|$ (even though the argument of $\operatorname{erfc}$ already uses $|\operatorname{Im}(z)|$). Since $P_{N-2}(z, \tau) > 0$ for all $N \ge 2$, $\tau \in [0, 1)$, and $z \in \mathbb{C}$, the literal right-hand side is strictly negative whenever $\operatorname{Im}(z) < 0$. Consequently, in the strong non-Hermiticity edge scaling (Eq. (2.13)) with $\sin\theta < 0$ (which satisfies the standing hypothesis $|\sin\theta| \sim O(1)$ of Proposition 2.2), the literal formula converges to $-\rho_{\mathrm{SNH,edge}}^{(\mathrm{eGinOE},c)}(\eta) < 0$ rather than $+\rho_{\mathrm{SNH,edge}}^{(\mathrm{eGinOE},c)}(\eta)$, contradicting Proposition 2.2 (Eq. (2.15)) on the lower half of the elliptic droplet.
@@ -23,7 +25,7 @@ This document records verified mathematical discrepancies found in the compiled 
 - **Title**: *Spectral density of complex eigenvalues and associated mean eigenvector self-overlaps at the edge of elliptic Ginibre ensembles*
 - **Author(s)**: Mark J. Crumpton, Tim R. Würfel
 - **Copyright**: Copyright © 2024 Mark J. Crumpton, Tim R. Würfel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.02103 (`arXiv:2405.02103v1`); arXiv math-ph (2024)
+- **Source**: https://arxiv.org/abs/2405.02103 (`arXiv:2405.02103v2`); arXiv math-ph (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -31,7 +33,7 @@ This document records verified mathematical discrepancies found in the compiled 
 ## Scope
 
 - **Starting Finite-$N$ Formulas**: As in Section 2.1 of the paper, the asymptotic analysis begins from the explicit finite-$N$ formulas for the complex eigenvalue densities $\rho_N^{(\mathrm{eGinUE},c)}$ and $\rho_N^{(\mathrm{eGinOE},c)}$ (Eqs. (2.3)–(2.5)) and mean eigenvector self-overlaps $\mathcal{O}_N^{(\mathrm{eGinUE},c)}$ and $\mathcal{O}_N^{(\mathrm{eGinOE},c)}$ (Eqs. (2.7)–(2.10)), together with the definitions of the bi-orthogonal overlap matrix (Eq. (1.2)) and elliptic Ginibre matrix densities (Eqs. (2.1)–(2.2)).
-- **Formalization Note**: Eq. (2.4) in `arXiv:2405.02103v1` (`main.tex:192`) writes $\operatorname{Im}(z)$ rather than $|\operatorname{Im}(z)|$ in front of $\operatorname{erfc}(\sqrt{2/(1-\tau^2)}|\operatorname{Im}(z)|)$, which makes the literal expression strictly negative on the lower half-plane $\operatorname{Im}(z) < 0$ and causes its SNH edge limit to negate when $\sin\theta < 0$. We formalize both the repaired non-negative density (`rhoEGinOE`, agreeing identically with literal Eq. (2.4) for $\operatorname{Im}(z) \ge 0$) and counterexamples for the literal formula (`rhoEGinOELiteral_neg_of_im_neg`, `rhoEGinOELiteral_neg_at_neg_I`, `prop_rho_eGinOELiteral_SNH_edge_of_sin_neg`); see `## Formalization Notes`.
+- **Formalization Note**: Eq. (2.4) in `arXiv:2405.02103v2` (`main.tex:192`) writes $\operatorname{Im}(z)$ rather than $|\operatorname{Im}(z)|$ in front of $\operatorname{erfc}(\sqrt{2/(1-\tau^2)}|\operatorname{Im}(z)|)$, which makes the literal expression strictly negative on the lower half-plane $\operatorname{Im}(z) < 0$ and causes its SNH edge limit to negate when $\sin\theta < 0$. We formalize both the repaired non-negative density (`rhoEGinOE`, agreeing identically with literal Eq. (2.4) for $\operatorname{Im}(z) \ge 0$) and counterexamples for the literal formula (`rhoEGinOELiteral_neg_of_im_neg`, `rhoEGinOELiteral_neg_at_neg_I`, `prop_rho_eGinOELiteral_SNH_edge_of_sin_neg`); see `## Formalization Notes`.
 - **Non-formalized Content**: Numerical simulation histograms and plots (Figures 1–5), plotting normalizations (Eqs. (2.16) and (2.25)), and the informal open-problems discussion in Section 2.3 are not formalized.
 
 ## Module Structure
@@ -51,7 +53,7 @@ All declarations live in `namespace Papers.arxiv_2405_02103` and are re-exported
 
 ## Main Results Correspondence
 
-| Paper Result (`arXiv:2405.02103v1`) | Lean Declaration (`Papers.arxiv_2405_02103.*`) |
+| Paper Result (`arXiv:2405.02103v2`) | Lean Declaration (`Papers.arxiv_2405_02103.*`) |
 |:--- |:--- |
 | Proposition 2.2, Eq. (2.14) (`eGinUE` SNH edge density) | `prop_rho_eGinUE_SNH_edge` |
 | Proposition 2.2, Eq. (2.15) (`eGinOE` SNH edge density) | `prop_rho_eGinOE_SNH_edge` |

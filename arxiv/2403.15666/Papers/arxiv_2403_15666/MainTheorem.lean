@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Sally Andria, Jacqueline Rojas, and
-Wállace Mangueira, "Maximal number of Skew lines on Fermat Surfaces", arXiv:2403.15666 (v1),
+Wállace Mangueira, "Maximal number of Skew lines on Fermat Surfaces", arXiv:2403.15666 (v2),
 https://arxiv.org/abs/2403.15666v1. Original paper copyright (c) 2024 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ Synthesis of the exact maximal cardinality `fermatMaxSkew d` of pairwise disjoin
 lines on the complex projective Fermat surface `F_d ⊆ ℙ³(ℂ)` cut out by
 `x^d - y^d - z^d + w^d = 0` for every degree `3 ≤ d`, following Section 4 of Sally Andria,
 Jacqueline Rojas, and Wállace Mangueira, *Maximal number of Skew lines on Fermat Surfaces*
-(`arXiv:2403.15666v1`):
+(`arXiv:2403.15666v2`):
 
 * `fermatMaxSkew 3 = 6`,
 * `fermatMaxSkew 5 = 13`, and

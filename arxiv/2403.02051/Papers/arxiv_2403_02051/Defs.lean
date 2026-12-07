@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Umut Şimşekli, Mert Gürbüzbalaban, Sinan
    Yıldırım, Lingjiong Zhu, "Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees
-   without Gradient Clipping", arXiv:2403.02051 (v1), https://arxiv.org/abs/2403.02051. Original
+   without Gradient Clipping", arXiv:2403.02051 (v2), https://arxiv.org/abs/2403.02051. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 
 This module sets up total variation, `(ε, δ)`-differential privacy equivalence, $V$-uniform
 ergodicity, and the normalized rotationally invariant $\alpha$-stable noise law for
-`arXiv:2403.02051v1` ("Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees without
+`arXiv:2403.02051v2` ("Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees without
 Gradient Clipping").
 
 ## Main declarations
@@ -50,7 +50,7 @@ Gradient Clipping").
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2403.02051v1`):
+`main.tex` (`arXiv:2403.02051v2`):
 * Definition 1 (Eq. (4)), Definition 2 (Eq. (5)), Proposition 3: `paperTV`,
   `paperTV_eq_iSup_abs_measureReal_sub`, `paperTV_eq_half_weightedTVDist_one`, `prop_tv_dp`,
   `paperTV_le_half_weightedTVDist`.
@@ -81,7 +81,7 @@ variable {Y : Type*} [MeasurableSpace Y]
 
 /-- Paper-normalized total variation distance
 $\mathrm{TV}(\mu, \nu) = \frac{1}{2} \|\mu - \nu\|_{\mathrm{TV}}$ matching Definition 2
-(Eq. (5)) of `arXiv:2403.02051v1`. -/
+(Eq. (5)) of `arXiv:2403.02051v2`. -/
 def paperTV (μ ν : Measure Y) : ℝ :=
   2⁻¹ * MeasureTheory.tvDist μ ν
 
@@ -170,7 +170,7 @@ theorem paperTV_eq_iSup_abs_measureReal_sub (μ ν : Measure Y)
   linarith
 
 /-- Characterization of $(0, \delta)$-differential privacy in terms of total variation stability
-(Proposition 3 of `arXiv:2403.02051v1`). -/
+(Proposition 3 of `arXiv:2403.02051v2`). -/
 theorem prop_tv_dp {X : Type*} {n : ℕ} (A : (Fin n → X) → Measure Y)
     [∀ S, IsProbabilityMeasure (A S)] {δ : ℝ} (hδ : 0 ≤ δ) :
     (∀ S S' : Fin n → X, AdjacentDatasets S S' → paperTV (A S) (A S') ≤ δ) ↔

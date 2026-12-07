@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2406.12609"
     source_category: "arxiv"
     arxiv: "2406.12609"
+    arxiv_version: "v2"
     doi: "10.1016/j.apal.2026.103746"
     language: "en"
     note: "Formalized from the final accepted manuscript SmallHM_final.tex (arXiv:2406.12609, originally posted June 2024; post-refereeing version corresponding to the published article in Annals of Pure and Applied Logic, 2026, DOI 10.1016/j.apal.2026.103746). The staged TeX archive does not record an explicit arXiv vN revision suffix."

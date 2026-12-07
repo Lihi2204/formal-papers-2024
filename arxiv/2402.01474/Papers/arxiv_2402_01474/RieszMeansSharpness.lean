@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthias Baur, Timo Weidl, "Eigenvalues of
    the magnetic Dirichlet Laplacian with constant magnetic field on disks in the strong field
-   limit", arXiv:2402.01474, https://arxiv.org/abs/2402.01474v1, DOI:
+   limit", arXiv:2402.01474, https://arxiv.org/abs/2402.01474v3, DOI:
    https://doi.org/10.1007/s13324-024-01008-8. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,14 +20,14 @@ public import Papers.arxiv_2402_01474.PolyaSharpness
 This module formalizes the paper's cited spectral inequalities (Equations (4), (5), and (7)),
 Corollary 2.3 (`\label{cor:magnetic_disk_trace}` / `\label{eq:cor_magnetic_disk_trace}` across
 the three regimes `γ = 0`, `0 < γ < 1`, and `γ ≥ 1`), and explicit non-vacuity witnesses on the
-unit-area disk `D_{1/√π}` from Figure 1 of Matthias Baur and Timo Weidl (`arXiv:2402.01474v1`,
+unit-area disk `D_{1/√π}` from Figure 1 of Matthias Baur and Timo Weidl (`arXiv:2402.01474v3`,
 `sn-article.tex`).
 
 All declarations are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2402.01474v1` (`2024-02-02`, `sn-article.tex`):
+* `arXiv:2402.01474v3` (`2024-02-02`, `sn-article.tex`):
   - `\label{eq:riesz_means_bound_ML_known}` (`L197`): `riesz_means_bound_ML_known`.
   - `\label{eq:liyau_bound_ML}` (`L344`): `liyau_bound_ML`.
   - `\label{eq:lambda_n_bound_ML_known}` (`L350`): `lambda_n_bound_ML_known`.

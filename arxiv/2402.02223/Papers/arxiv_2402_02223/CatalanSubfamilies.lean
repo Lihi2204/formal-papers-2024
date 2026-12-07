@@ -21,7 +21,7 @@ Crossing-free and nesting-free (FIFO) ordered `2`-matchings, their unique determ
 Dyck traces, canonical equivalences with `TauCeti.PlanarMatching (2 * n)` and Dyck words of
 semilength `n`, and Catalan enumeration for Section 3 of Andrzej Dudek, Jarosław Grytczuk, and
 Andrzej Ruciński, *Largest bipartite sub-matchings of a random ordered matching or a problem with
-socks* (`arXiv:2402.02223v1`, `main.tex`).
+socks* (`arXiv:2402.02223v2`, `main.tex`).
 
 ## Main declarations
 

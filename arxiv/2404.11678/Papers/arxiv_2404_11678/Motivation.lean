@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Johnson-Vázquez, Alexander W.
    Hsu, Peng Zheng, Aleksandr Aravkin, "Corrected Correlation Estimates for Meta-Analysis",
-   arXiv:2404.11678 (v1), https://arxiv.org/abs/2404.11678v1. Original paper copyright (c) 2024
+   arXiv:2404.11678 (v2), https://arxiv.org/abs/2404.11678v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import PaperLib.Statistics.LinearModel.GeneralizedLeastSquares
 
 Shared-reference mean-difference covariance and Pearson correlation, GLS vs. OLS/WLS efficiency,
 sharp single-regressor strict Gauss–Markov dominance, and multi-study Gaussian random-effects
-meta-analysis (`arXiv:2404.11678v1`, standard Lean axioms).
+meta-analysis (`arXiv:2404.11678v2`, standard Lean axioms).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ meta-analysis (`arXiv:2404.11678v1`, standard Lean axioms).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2404.11678v1`):
+From `main.tex` (`arXiv:2404.11678v2`):
 Lines 226–257 (Theoretical Motivation), 258–324 (GLS vs. OLS/WLS), and 326–352 (Meta-Analysis).
 
 ## Formalization Notes

@@ -24,7 +24,8 @@ sources:
     year: 2024
     url: "https://arxiv.org/abs/2402.15797v1"
     source_category: "arxiv"
-    arxiv: "2402.15797v1"
+    arxiv: "2402.15797"
+    arxiv_version: "v1"
     doi: "10.1109/JIOT.2023.3296650"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."

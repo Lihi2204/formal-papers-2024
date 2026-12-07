@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jim de Groot, Ian Shillito, Ranald
    Clouston, "Semantical Analysis of Intuitionistic Modal Logics between CK and IK",
-   arXiv:2408.00262 (v1), https://arxiv.org/abs/2408.00262v1. Original paper copyright (c) 2025
+   arXiv:2408.00262 (v3), https://arxiv.org/abs/2408.00262v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ public import Papers.arxiv_2408_00262.CanonicalExtensions
 Formalization of the prime-theory canonical model and the eight soundness and strong completeness
 theorems in Section VI (`\label{sec:eight}`, lines 1389–1415 and 1698–1784) of Jim de Groot,
 Ian Shillito, and Ranald Clouston, *"Semantical Analysis of Intuitionistic Modal Logics between CK
-and IK"*, `arXiv:2408.00262v1` (`LICS2025-revision.tex`). The
+and IK"*, `arXiv:2408.00262v3` (`LICS2025-revision.tex`). The
 prime-theory canonical frame `theoryFrame Ax` and its truth and confluence lemmas are stated over
 an arbitrary axiom set `Ax : Set (IntModalFormula P)` so that extensions with axioms outside
 $\{\mathsf{N}_\Diamond, \mathsf{C}_\Diamond, \mathsf{I}_{\Diamond\Box}\}$ (such as
@@ -68,7 +68,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-- Source file: `LICS2025-revision.tex` (`arXiv:2408.00262v1`).
+- Source file: `LICS2025-revision.tex` (`arXiv:2408.00262v3`).
 - Section VI (`\label{sec:eight}`, lines 1389–1415 and 1698–1784):
   - Theorem `\label{thm:strong_compl_for_Ax}` (lines 1399–1406 and 1700–1758):
     `SatisfiesEightCompletenessCond`, `satisfiesEightCompletenessCond_iff_except`,

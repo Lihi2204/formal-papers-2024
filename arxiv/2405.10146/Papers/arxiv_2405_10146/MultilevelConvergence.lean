@@ -18,7 +18,7 @@ public import Papers.arxiv_2405_10146.BridgeParticles
 
 Formalizes the multilevel convergence analysis from Sections 4.2 and 5 of Arne Bouillon,
 Toon Ingelaere, and Giovanni Samaey, *Single-ensemble multilevel Monte Carlo for discrete ensemble
-Kalman methods* (`arXiv:2405.10146v1`, `ms.tex`), proved under
+Kalman methods* (`arXiv:2405.10146v2`, `ms.tex`), proved under
 standard Lean axioms:
 
 1. **Multilevel sample allocation and coupled auxiliary ensemble**: `IsMlSampleAllocation`,
@@ -39,15 +39,15 @@ standard Lean axioms:
 ## Source correspondence
 
 Anchored to `ms.tex`, Sections 4.2 and 5:
-* `\label{eq:thm:frame:ml:choices}`, `\label{sec:proof-ml}`: `IsMlSampleAllocation`,
+* Equation (16) and Section 5 (`ms.tex:270, 315`): `IsMlSampleAllocation`,
   `isMlSampleAllocation_mlSampleCount`, `mlAuxFineParticle`, `mlAuxCoarseParticle`.
-* `\label{rem:conv:ml:factor}` (logarithmic factor bound): `asymptoticLe_logb_pow_rpow`,
+* Remark 3 (`ms.tex:310`, logarithmic factor bound): `asymptoticLe_logb_pow_rpow`,
   `asymptoticLe_mul_logb_pow_rpow_one_sub`.
-* `\label{lmm:apdx-proof-ml:bridge-theta}`: `mlThetaHat_aux_sub_theta_aux_le`.
+* Lemma 2 (`ms.tex:345`): `mlThetaHat_aux_sub_theta_aux_le`.
 
 ## Formalization Notes
 
-None. (See `MultilevelCost.lean` for `\label{thm:frame:ml}`, Equation (12) in the $\beta = \gamma$
+None. (See `MultilevelCost.lean` for Theorem 1, Equation (18) in the $\beta = \gamma$
 boundary regime.)
 -/
 
@@ -88,7 +88,7 @@ theorem isMlSampleAllocation_def (β γ : ℝ) (J : ℝ → ℕ → ℕ) :
   unfold IsMlSampleAllocation; rfl
 
 /-- Equivalence characterization of `IsMlSampleAllocation`. -/
-@[simp, grind =]
+@[grind =]
 theorem isMlSampleAllocation_iff {β γ : ℝ} {J : ℝ → ℕ → ℕ} :
     IsMlSampleAllocation β γ J ↔
       ∃ ε₀ > (0 : ℝ), ∃ c_lo > (0 : ℝ), ∃ c_hi > (0 : ℝ),
@@ -106,6 +106,47 @@ theorem isMlSampleAllocation_mlSampleCount {cJ β γ : ℝ} (hcJ : 0 < cJ) (hβ 
     fun ε hε0 hε ℓ hℓ ↦ ⟨mlSampleCount_pos cJ β γ ε ℓ, ?_⟩⟩
   exact mlSampleCount_bounds_of_le_mlNumLevels hcJ hβ hε0 hε hℓ
 
+/-- Step-indexed coupled fine auxiliary multilevel particle
+`\bar u_n^{\ell, F, j} = \bar u_n^\ell(\omega^{\ell,j})`. -/
+def mlAuxFineParticleStep {Ω : Type u} {du dg dξ : ℕ} {Eθ : Type*}
+    (G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ)
+    (Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du))
+    (u₀ : Ω → EuclideanSpace ℝ (Fin du)) (ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ))
+    (L : ℕ) (J : ℕ → ℕ) (n : ℕ) (ℓ : Fin (L + 1)) (j : Fin (J ℓ))
+    (ωs : ((ℓ' : Fin (L + 1)) × Fin (J ℓ')) → Ω) : EuclideanSpace ℝ (Fin du) :=
+  auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ.1 n (ωs ⟨ℓ, j⟩)
+
+/-- Definitional expansion of `mlAuxFineParticleStep`. -/
+theorem mlAuxFineParticleStep_def {Ω : Type u} {du dg dξ : ℕ} {Eθ : Type*}
+    (G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ)
+    (Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du))
+    (u₀ : Ω → EuclideanSpace ℝ (Fin du)) (ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ))
+    (L : ℕ) (J : ℕ → ℕ) (n : ℕ) :
+    mlAuxFineParticleStep G G_approx Θ Ψ u₀ ξ L J n =
+      fun ℓ j ωs ↦ auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ.1 n (ωs ⟨ℓ, j⟩) := by
+  unfold mlAuxFineParticleStep; rfl
+
+/-- Pointwise evaluation formula for `mlAuxFineParticleStep`. -/
+@[simp, grind =]
+theorem mlAuxFineParticleStep_apply {Ω : Type u} {du dg dξ : ℕ} {Eθ : Type*}
+    (G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ)
+    (Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du))
+    (u₀ : Ω → EuclideanSpace ℝ (Fin du)) (ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ))
+    (L : ℕ) (J : ℕ → ℕ) (n : ℕ) (ℓ : Fin (L + 1)) (j : Fin (J ℓ))
+    (ωs : ((ℓ' : Fin (L + 1)) × Fin (J ℓ')) → Ω) :
+    mlAuxFineParticleStep G G_approx Θ Ψ u₀ ξ L J n ℓ j ωs =
+      auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ.1 n (ωs ⟨ℓ, j⟩) := by
+  unfold mlAuxFineParticleStep; rfl
+
 /-- Coupled fine auxiliary multilevel particle
 `\bar u_n^{\ell, F, j} = \bar u_n^\ell(\omega^{\ell,j})`. -/
 def mlAuxFineParticle {Ω : Type u} {du dg dξ : ℕ} {Eθ : Type*}
@@ -117,7 +158,7 @@ def mlAuxFineParticle {Ω : Type u} {du dg dξ : ℕ} {Eθ : Type*}
     (u₀ : Ω → EuclideanSpace ℝ (Fin du)) (ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ))
     (L : ℕ) (J : ℕ → ℕ) (n : ℕ) (ℓ : Fin (L + 1)) (j : Fin (J ℓ))
     (ωs : ((ℓ' : Fin (L + 1)) × Fin (J ℓ')) → Ω) : EuclideanSpace ℝ (Fin du) :=
-  auxParticle G G_approx Θ Ψ u₀ ξ ℓ.1 n (ωs ⟨ℓ, j⟩)
+  mlAuxFineParticleStep (fun _ ↦ G) (fun _ ↦ G_approx) Θ Ψ u₀ ξ L J n ℓ j ωs
 
 /-- Definitional expansion of `mlAuxFineParticle`. -/
 theorem mlAuxFineParticle_def {Ω : Type u} {du dg dξ : ℕ} {Eθ : Type*}
@@ -130,7 +171,7 @@ theorem mlAuxFineParticle_def {Ω : Type u} {du dg dξ : ℕ} {Eθ : Type*}
     (L : ℕ) (J : ℕ → ℕ) (n : ℕ) :
     mlAuxFineParticle G G_approx Θ Ψ u₀ ξ L J n =
       fun ℓ j ωs ↦ auxParticle G G_approx Θ Ψ u₀ ξ ℓ.1 n (ωs ⟨ℓ, j⟩) := by
-  unfold mlAuxFineParticle; rfl
+  unfold mlAuxFineParticle mlAuxFineParticleStep; rfl
 
 /-- Pointwise evaluation formula for `mlAuxFineParticle`. -/
 @[simp, grind =]
@@ -145,7 +186,48 @@ theorem mlAuxFineParticle_apply {Ω : Type u} {du dg dξ : ℕ} {Eθ : Type*}
     (ωs : ((ℓ' : Fin (L + 1)) × Fin (J ℓ')) → Ω) :
     mlAuxFineParticle G G_approx Θ Ψ u₀ ξ L J n ℓ j ωs =
       auxParticle G G_approx Θ Ψ u₀ ξ ℓ.1 n (ωs ⟨ℓ, j⟩) := by
-  unfold mlAuxFineParticle; rfl
+  unfold mlAuxFineParticle mlAuxFineParticleStep; rfl
+
+/-- Step-indexed coupled coarse auxiliary multilevel particle
+`\bar u_n^{\ell, C, j} = \bar u_n^{\ell - 1}(\omega^{\ell, j})`. -/
+def mlAuxCoarseParticleStep {Ω : Type u} {du dg dξ : ℕ} {Eθ : Type*}
+    (G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ)
+    (Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du))
+    (u₀ : Ω → EuclideanSpace ℝ (Fin du)) (ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ))
+    (L : ℕ) (J : ℕ → ℕ) (n : ℕ) (ℓ : Fin L) (j : Fin (J (ℓ.1 + 1)))
+    (ωs : ((ℓ' : Fin (L + 1)) × Fin (J ℓ')) → Ω) : EuclideanSpace ℝ (Fin du) :=
+  auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ.1 n (ωs ⟨ℓ.succ, j⟩)
+
+/-- Definitional expansion of `mlAuxCoarseParticleStep`. -/
+theorem mlAuxCoarseParticleStep_def {Ω : Type u} {du dg dξ : ℕ} {Eθ : Type*}
+    (G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ)
+    (Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du))
+    (u₀ : Ω → EuclideanSpace ℝ (Fin du)) (ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ))
+    (L : ℕ) (J : ℕ → ℕ) (n : ℕ) :
+    mlAuxCoarseParticleStep G G_approx Θ Ψ u₀ ξ L J n =
+      fun ℓ j ωs ↦ auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ.1 n (ωs ⟨ℓ.succ, j⟩) := by
+  unfold mlAuxCoarseParticleStep; rfl
+
+/-- Pointwise evaluation formula for `mlAuxCoarseParticleStep`. -/
+@[simp, grind =]
+theorem mlAuxCoarseParticleStep_apply {Ω : Type u} {du dg dξ : ℕ} {Eθ : Type*}
+    (G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+    (Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ)
+    (Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du))
+    (u₀ : Ω → EuclideanSpace ℝ (Fin du)) (ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ))
+    (L : ℕ) (J : ℕ → ℕ) (n : ℕ) (ℓ : Fin L) (j : Fin (J (ℓ.1 + 1)))
+    (ωs : ((ℓ' : Fin (L + 1)) × Fin (J ℓ')) → Ω) :
+    mlAuxCoarseParticleStep G G_approx Θ Ψ u₀ ξ L J n ℓ j ωs =
+      auxParticleStep G G_approx Θ Ψ u₀ ξ ℓ.1 n (ωs ⟨ℓ.succ, j⟩) := by
+  unfold mlAuxCoarseParticleStep; rfl
 
 /-- Coupled coarse auxiliary multilevel particle
 `\bar u_n^{\ell, C, j} = \bar u_n^{\ell - 1}(\omega^{\ell, j})`. -/
@@ -158,7 +240,7 @@ def mlAuxCoarseParticle {Ω : Type u} {du dg dξ : ℕ} {Eθ : Type*}
     (u₀ : Ω → EuclideanSpace ℝ (Fin du)) (ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ))
     (L : ℕ) (J : ℕ → ℕ) (n : ℕ) (ℓ : Fin L) (j : Fin (J (ℓ.1 + 1)))
     (ωs : ((ℓ' : Fin (L + 1)) × Fin (J ℓ')) → Ω) : EuclideanSpace ℝ (Fin du) :=
-  auxParticle G G_approx Θ Ψ u₀ ξ ℓ.1 n (ωs ⟨ℓ.succ, j⟩)
+  mlAuxCoarseParticleStep (fun _ ↦ G) (fun _ ↦ G_approx) Θ Ψ u₀ ξ L J n ℓ j ωs
 
 /-- Definitional expansion of `mlAuxCoarseParticle`. -/
 theorem mlAuxCoarseParticle_def {Ω : Type u} {du dg dξ : ℕ} {Eθ : Type*}
@@ -171,7 +253,7 @@ theorem mlAuxCoarseParticle_def {Ω : Type u} {du dg dξ : ℕ} {Eθ : Type*}
     (L : ℕ) (J : ℕ → ℕ) (n : ℕ) :
     mlAuxCoarseParticle G G_approx Θ Ψ u₀ ξ L J n =
       fun ℓ j ωs ↦ auxParticle G G_approx Θ Ψ u₀ ξ ℓ.1 n (ωs ⟨ℓ.succ, j⟩) := by
-  unfold mlAuxCoarseParticle; rfl
+  unfold mlAuxCoarseParticle mlAuxCoarseParticleStep; rfl
 
 /-- Pointwise evaluation formula for `mlAuxCoarseParticle`. -/
 @[simp, grind =]
@@ -186,7 +268,7 @@ theorem mlAuxCoarseParticle_apply {Ω : Type u} {du dg dξ : ℕ} {Eθ : Type*}
     (ωs : ((ℓ' : Fin (L + 1)) × Fin (J ℓ')) → Ω) :
     mlAuxCoarseParticle G G_approx Θ Ψ u₀ ξ L J n ℓ j ωs =
       auxParticle G G_approx Θ Ψ u₀ ξ ℓ.1 n (ωs ⟨ℓ.succ, j⟩) := by
-  unfold mlAuxCoarseParticle; rfl
+  unfold mlAuxCoarseParticle mlAuxCoarseParticleStep; rfl
 
 /-- Polylogarithmic-to-power domination: `(log₂(ε⁻¹)) ^ k ≲ ε ^ (-δ)` as `ε → 0⁺` for every
 `k : ℕ` and `δ > 0`. -/
@@ -272,8 +354,8 @@ section BridgeTheta
 private lemma memLpGeTwo_thetaHat_aux_level {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
     {Eθ Eθ' : Type*} [NormedAddCommGroup Eθ] [NormedAddCommGroup Eθ']
     {P : Measure Ω} [IsProbabilityMeasure P]
-    {G : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
-    {G_approx : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
     {cost : ℕ → ℝ} {β γ : ℝ}
     {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
     {Sθ : ℕ → Eθ → Prop}
@@ -285,8 +367,8 @@ private lemma memLpGeTwo_thetaHat_aux_level {Ω : Type u} [MeasurableSpace Ω] {
       (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
       (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Eθ'}
     {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
-    (hG : IsModelHierarchy P G G_approx cost β γ)
-    (hGapprox_adm : ∀ ℓ, IsAdmissible (G_approx ℓ))
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
     (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
     (hΘ' : IsEstimatorRegular P IsAdmissible Θ' thetaHat')
     (hu₀ : MemLpGeTwo P u₀)
@@ -295,13 +377,13 @@ private lemma memLpGeTwo_thetaHat_aux_level {Ω : Type u} [MeasurableSpace Ω] {
     (k : ℕ) :
     MemLpGeTwo (mlEnsembleMeasure P L J)
       (thetaHat'
-        (fun j ωs ↦ auxParticle G G_approx Θ Ψ u₀ ξ k n (ωs ⟨m, j⟩))
-        (fun j ↦ evalModel (G_approx k) (fun ωs' ↦ ωs' ⟨m, j⟩)
-          (fun ωs ↦ auxParticle G G_approx Θ Ψ u₀ ξ k n (ωs ⟨m, j⟩)))) := by
-  let uAux := auxParticle G G_approx Θ Ψ u₀ ξ k n
-  have huAux : MemLpGeTwo P uAux := memLpGeTwo_auxParticle hG hGapprox_adm hΨ hu₀ hξ k hn
-  have hguAux : MemLpGeTwo P (evalModel (G_approx k) id uAux) :=
-    memLpGeTwo_evalModel_auxParticle hG hGapprox_adm hΨ hu₀ hξ k hn
+        (fun j ωs ↦ auxParticleStep G G_approx Θ Ψ u₀ ξ k n (ωs ⟨m, j⟩))
+        (fun j ↦ evalModel (G_approx n k) (fun ωs' ↦ ωs' ⟨m, j⟩)
+          (fun ωs ↦ auxParticleStep G G_approx Θ Ψ u₀ ξ k n (ωs ⟨m, j⟩)))) := by
+  let uAux := auxParticleStep G G_approx Θ Ψ u₀ ξ k n
+  have huAux : MemLpGeTwo P uAux := memLpGeTwo_auxParticleStep hG hGapprox_adm hΨ hu₀ hξ k hn
+  have hguAux : MemLpGeTwo P (evalModel (G_approx n k) id uAux) :=
+    memLpGeTwo_evalModel_auxParticleStep hG hGapprox_adm hΨ hu₀ hξ k hn
   rw [isEstimatorRegular_iff] at hΘ'
   obtain ⟨r, hr, d, hd, _, _, _, _, _, _, _, _, h_i, -, -, -⟩ := hΘ' huAux 2 le_rfl
   let P' := mlEnsembleMeasure P L J
@@ -309,13 +391,50 @@ private lemma memLpGeTwo_thetaHat_aux_level {Ω : Type u} [MeasurableSpace Ω] {
   have hπ : ∀ j, MeasurePreserving (π j) P' P := measurePreserving_mlParticleProj P L J m
   have hu_j : ∀ j, MemLpGeTwo P' (fun ωs ↦ uAux (π j ωs)) :=
     fun j ↦ huAux.comp_measurePreserving (hπ j)
-  have hgu_j : ∀ j, MemLpGeTwo P' (evalModel (G_approx k) (π j) (fun ωs ↦ uAux (π j ωs))) :=
+  have hgu_j : ∀ j, MemLpGeTwo P' (evalModel (G_approx n k) (π j) (fun ωs ↦ uAux (π j ωs))) :=
     fun j ↦ hguAux.comp_measurePreserving (hπ j)
   have hball : ∀ j, rvLpNorm P' r ((fun ωs ↦ uAux (π j ωs)) - uAux ∘ π j) ≤ d := fun j ↦ by
     have h0 : (fun ωs ↦ uAux (π j ωs)) - uAux ∘ π j = 0 := by ext ωs i; simp
     rw [h0, rvLpNorm_zero (by linarith)]
     exact hd.le
-  exact (h_i _ P' hJm π hπ (hGapprox_adm k) (hGapprox_adm k) hu_j hu_j hgu_j hgu_j hball hball).1
+  exact (h_i _ P' hJm π hπ (hGapprox_adm n hn k) (hGapprox_adm n hn k)
+    hu_j hu_j hgu_j hgu_j hball hball).1
+
+/-- Step-indexed version of `memLpGeTwo_mlThetaHat_aux`. -/
+theorem memLpGeTwo_mlThetaHatStep_aux {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+    {Eθ Eθ' : Type*} [NormedAddCommGroup Eθ] [NormedAddCommGroup Eθ']
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {Θ' : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ'}
+    {thetaHat' : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Eθ'}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hΘ' : IsEstimatorRegular P IsAdmissible Θ' thetaHat')
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    {L : ℕ} {J : ℕ → ℕ} (hJ : ∀ ℓ ≤ L, 0 < J ℓ) {n : ℕ} (hn : n ≤ N) :
+    MemLpGeTwo (mlEnsembleMeasure P L J)
+      (mlThetaHatStep G_approx thetaHat' n L J
+        (mlAuxFineParticleStep G G_approx Θ Ψ u₀ ξ L J n)
+        (mlAuxCoarseParticleStep G G_approx Θ Ψ u₀ ξ L J n)) := by
+  rw [mlThetaHatStep_def, mlAuxFineParticleStep_def, mlAuxCoarseParticleStep_def]
+  refine (memLpGeTwo_thetaHat_aux_level hG hGapprox_adm hΨ hΘ' hu₀ hξ hn 0
+    (hJ 0 (Nat.zero_le L)) 0).add (MemLpGeTwo.sum Finset.univ fun ℓ _ ↦ ?_)
+  exact (memLpGeTwo_thetaHat_aux_level hG hGapprox_adm hΨ hΘ' hu₀ hξ hn ℓ.succ
+    (hJ (ℓ.1 + 1) (by omega)) (ℓ.1 + 1)).sub
+    (memLpGeTwo_thetaHat_aux_level hG hGapprox_adm hΨ hΘ' hu₀ hξ hn ℓ.succ
+      (hJ (ℓ.1 + 1) (by omega)) ℓ.1)
 
 /-- `mlThetaHat` evaluated on the coupled auxiliary ensemble belongs to `MemLpGeTwo` whenever all
 active sample counts `J ℓ` (`ℓ ≤ L`) are positive. -/
@@ -345,14 +464,8 @@ theorem memLpGeTwo_mlThetaHat_aux {Ω : Type u} [MeasurableSpace Ω] {du dg dξ 
     MemLpGeTwo (mlEnsembleMeasure P L J)
       (mlThetaHat G_approx thetaHat' L J
         (mlAuxFineParticle G G_approx Θ Ψ u₀ ξ L J n)
-        (mlAuxCoarseParticle G G_approx Θ Ψ u₀ ξ L J n)) := by
-  rw [mlThetaHat_def, mlAuxFineParticle_def, mlAuxCoarseParticle_def]
-  refine (memLpGeTwo_thetaHat_aux_level hG hGapprox_adm hΨ hΘ' hu₀ hξ hn 0
-    (hJ 0 (Nat.zero_le L)) 0).add (MemLpGeTwo.sum Finset.univ fun ℓ _ ↦ ?_)
-  exact (memLpGeTwo_thetaHat_aux_level hG hGapprox_adm hΨ hΘ' hu₀ hξ hn ℓ.succ
-    (hJ (ℓ.1 + 1) (by omega)) (ℓ.1 + 1)).sub
-    (memLpGeTwo_thetaHat_aux_level hG hGapprox_adm hΨ hΘ' hu₀ hξ hn ℓ.succ
-      (hJ (ℓ.1 + 1) (by omega)) ℓ.1)
+        (mlAuxCoarseParticle G G_approx Θ Ψ u₀ ξ L J n)) :=
+  memLpGeTwo_mlThetaHatStep_aux (fun _ _ ↦ hG) (fun _ _ ↦ hGapprox_adm) hΨ hΘ' hu₀ hξ hJ hn
 
 private lemma sum_bridge_sample_bound {β γ ε c_lo : ℝ} (hβ : 0 < β) (hc_lo : 0 < c_lo)
     (hε0 : 0 < ε) (hε1 : ε ≤ 1) (hε2 : ε ≤ (2 : ℝ) ^ (-β / 2))
@@ -481,15 +594,12 @@ private lemma sum_bridge_sample_bound {β γ ε c_lo : ℝ} (hβ : 0 < β) (hc_l
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hL_eps hq_rat_nn) hclo_nn
       _ = _ := by ring
 
-/-- **Lemma 2**: for any regular estimator
-`(Θ', thetaHat')`, `n ≤ N`, and `p ≥ 2`, the multilevel estimator evaluated on the coupled
-auxiliary ensemble converges in $L^p$ at rate `ε` to the level-`L` functional
-`Θ' (auxParticle ... L n) (evalModel (G_approx L) id (auxParticle ... L n))`. -/
-theorem mlThetaHat_aux_sub_theta_aux_le {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+/-- Step-indexed version of `mlThetaHat_aux_sub_theta_aux_le`. -/
+theorem mlThetaHatStep_aux_sub_theta_aux_le {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
     {Eθ Eθ' : Type*} [NormedAddCommGroup Eθ] [NormedAddCommGroup Eθ']
     {P : Measure Ω} [IsProbabilityMeasure P]
-    {G : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
-    {G_approx : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
     {cost : ℕ → ℝ} {β γ : ℝ}
     {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
     {Sθ : ℕ → Eθ → Prop}
@@ -501,11 +611,12 @@ theorem mlThetaHat_aux_sub_theta_aux_le {Ω : Type u} [MeasurableSpace Ω] {du d
       (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
       (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Eθ'}
     {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
-    (hG : IsModelHierarchy P G G_approx cost β γ) (hG_adm : IsAdmissible G)
-    (hGapprox_adm : ∀ ℓ, IsAdmissible (G_approx ℓ))
+    (hG : ∀ n ≤ N, IsModelHierarchy P (G n) (G_approx n) cost β γ)
+    (hG_adm : ∀ n ≤ N, IsAdmissible (G n))
+    (hGapprox_adm : ∀ n ≤ N, ∀ ℓ, IsAdmissible (G_approx n ℓ))
     (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
-    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticle G Θ Ψ u₀ ξ n)
-      (evalModel G id (meanFieldParticle G Θ Ψ u₀ ξ n))))
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticleStep G Θ Ψ u₀ ξ n)
+      (evalModel (G n) id (meanFieldParticleStep G Θ Ψ u₀ ξ n))))
     (hΘ' : IsEstimatorRegular P IsAdmissible Θ' thetaHat')
     (hu₀ : MemLpGeTwo P u₀)
     (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
@@ -513,26 +624,24 @@ theorem mlThetaHat_aux_sub_theta_aux_le {Ω : Type u} [MeasurableSpace Ω] {du d
     {n : ℕ} (hn : n ≤ N) {p : ℝ} (hp : 2 ≤ p) :
     ∃ ε₀ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
       let L := mlNumLevels β ε
-      let uAuxF := mlAuxFineParticle G G_approx Θ Ψ u₀ ξ L (J ε) n
-      let uAuxC := mlAuxCoarseParticle G G_approx Θ Ψ u₀ ξ L (J ε) n
-      let uAuxL := auxParticle G G_approx Θ Ψ u₀ ξ L n
+      let uAuxF := mlAuxFineParticleStep G G_approx Θ Ψ u₀ ξ L (J ε) n
+      let uAuxC := mlAuxCoarseParticleStep G G_approx Θ Ψ u₀ ξ L (J ε) n
+      let uAuxL := auxParticleStep G G_approx Θ Ψ u₀ ξ L n
       rvLpNorm (mlEnsembleMeasure P L (J ε)) p
-        (fun ωs ↦ mlThetaHat G_approx thetaHat' L (J ε) uAuxF uAuxC ωs -
-          Θ' uAuxL (evalModel (G_approx L) id uAuxL)) ≤ C * ε := by
+        (fun ωs ↦ mlThetaHatStep G_approx thetaHat' n L (J ε) uAuxF uAuxC ωs -
+          Θ' uAuxL (evalModel (G_approx n L) id uAuxL)) ≤ C * ε := by
   have hp1 : 1 ≤ p := by linarith
-  have hG_orig := hG
   have hΘ'_orig : IsEstimatorRegular P IsAdmissible Θ' thetaHat' := hΘ'
-  rw [isModelHierarchy_iff] at hG
-  obtain ⟨hβ, _, hmod⟩ := hG
+  obtain ⟨hβ, _, hmod⟩ := isModelHierarchy_iff.mp (hG n hn)
   rw [isEstimatorRegular_iff] at hΘ'
-  let uBar := meanFieldParticle G Θ Ψ u₀ ξ n
-  have huBar : MemLpGeTwo P uBar := memLpGeTwo_meanFieldParticle hG_orig hG_adm hΨ hu₀ hξ hn
-  let uAux := fun k : ℕ ↦ auxParticle G G_approx Θ Ψ u₀ ξ k n
-  let guAux := fun k : ℕ ↦ evalModel (G_approx k) id (uAux k)
+  let uBar := meanFieldParticleStep G Θ Ψ u₀ ξ n
+  have huBar : MemLpGeTwo P uBar := memLpGeTwo_meanFieldParticleStep hG hG_adm hΨ hu₀ hξ hn
+  let uAux := fun k : ℕ ↦ auxParticleStep G G_approx Θ Ψ u₀ ξ k n
+  let guAux := fun k : ℕ ↦ evalModel (G_approx n k) id (uAux k)
   have huAux : ∀ k, MemLpGeTwo P (uAux k) :=
-    fun k ↦ memLpGeTwo_auxParticle hG_orig hGapprox_adm hΨ hu₀ hξ k hn
+    fun k ↦ memLpGeTwo_auxParticleStep hG hGapprox_adm hΨ hu₀ hξ k hn
   have hguAux : ∀ k, MemLpGeTwo P (guAux k) :=
-    fun k ↦ memLpGeTwo_evalModel_auxParticle hG_orig hGapprox_adm hΨ hu₀ hξ k hn
+    fun k ↦ memLpGeTwo_evalModel_auxParticleStep hG hGapprox_adm hΨ hu₀ hξ k hn
   -- Fine-level parameters centered at uBar
   obtain ⟨rθ, hrθ, dθ, hdθ, _, _, c₂θ, hc₂θ, _, _, _, _, -, h_ii_bar, -, -⟩ := hΘ' huBar p hp
   obtain ⟨dg, hdg, cg₁, hcg₁, _, _, cg₃, hcg₃, _, _, rg, hrg, hG_bar⟩ := hmod rθ hrθ huBar
@@ -541,9 +650,9 @@ theorem mlThetaHat_aux_sub_theta_aux_le {Ω : Type u} [MeasurableSpace Ω] {du d
   let d_eff := min dθ dg
   have hd_eff : 0 < d_eff := lt_min hdθ hdg
   obtain ⟨ℓ₁, C_bar, hC_bar, h_bar_le⟩ :=
-    meanFieldParticle_sub_auxParticle_le hG_orig hG_adm hGapprox_adm hΨ hSθ hu₀ hξ hn hr_eff
+    meanFieldParticleStep_sub_auxParticleStep_le hG hG_adm hGapprox_adm hΨ hSθ hu₀ hξ hn hr_eff
   obtain ⟨ℓ₃, C_diff, hC_diff, h_diff_le⟩ :=
-    auxParticle_succ_sub_auxParticle_le hG_orig hG_adm hGapprox_adm hΨ hSθ hu₀ hξ hn hr_eff
+    auxParticleStep_succ_sub_auxParticleStep_le hG hG_adm hGapprox_adm hΨ hSθ hu₀ hξ hn hr_eff
   -- Threshold ℓ₂ ensuring C_bar * 2^(-β * k / 2) ≤ d_eff for k ≥ ℓ₂
   have h_tend : ∃ ℓ₂ : ℕ, ∀ k ≥ ℓ₂, C_bar * (2 : ℝ) ^ (-β * (k : ℝ) / 2) ≤ d_eff := by
     let target := d_eff / C_bar
@@ -581,7 +690,7 @@ theorem mlThetaHat_aux_sub_theta_aux_le {Ω : Type u} [MeasurableSpace Ω] {du d
     refine ⟨c₃k, hc₃k, fun Ω' _ P' _ Jm hJm π hind hπ ↦ ?_⟩
     have hb0 : rvLpNorm P rk (uAux k.1 - uAux k.1) ≤ dk := by
       rw [sub_self, rvLpNorm_zero (by linarith)]; exact hdk.le
-    exact h_iii_k Ω' P' hJm π hind hπ (hGapprox_adm k.1) (huAux k.1) (hguAux k.1) hb0
+    exact h_iii_k Ω' P' hJm π hind hπ (hGapprox_adm n hn k.1) (huAux k.1) (hguAux k.1) hb0
   choose c₃_vec hc₃_pos hc₃_bound using h_coarse_single
   let C_coarse : ℝ := Finset.univ.sup' Finset.univ_nonempty c₃_vec
   have hC_coarse : 0 < C_coarse :=
@@ -628,24 +737,24 @@ theorem mlThetaHat_aux_sub_theta_aux_le {Ω : Type u} [MeasurableSpace Ω] {du d
         (fun j ωs' ↦ guAux ℓ.1 (ωs' ⟨ℓ.succ, j⟩)) ωs) -
     (Θ' (uAux (ℓ.1 + 1)) (guAux (ℓ.1 + 1)) - Θ' (uAux ℓ.1) (guAux ℓ.1))
   have h_decomp : (fun ωs ↦
-      mlThetaHat G_approx thetaHat' L (J ε)
-        (mlAuxFineParticle G G_approx Θ Ψ u₀ ξ L (J ε) n)
-        (mlAuxCoarseParticle G G_approx Θ Ψ u₀ ξ L (J ε) n) ωs -
+      mlThetaHatStep G_approx thetaHat' n L (J ε)
+        (mlAuxFineParticleStep G G_approx Θ Ψ u₀ ξ L (J ε) n)
+        (mlAuxCoarseParticleStep G G_approx Θ Ψ u₀ ξ L (J ε) n) ωs -
       Θ' (uAux L) (guAux L)) =
       fun ωs ↦ term0 ωs + ∑ ℓ : Fin L, termDiff ℓ ωs := by
     ext ωs
     have htel := mlmcTelescope_pointwise (fun k (_ : Unit) ↦ Θ' (uAux k) (guAux k)) L ()
-    rw [mlThetaHat_apply, htel, sub_add_eq_sub_sub, add_sub_right_comm, add_sub_assoc,
+    rw [mlThetaHatStep_apply, htel, sub_add_eq_sub_sub, add_sub_right_comm, add_sub_assoc,
       ← Finset.sum_sub_distrib]
-    simp only [term0, termDiff, uAux, guAux, mlAuxFineParticle_def, mlAuxCoarseParticle_def,
-      evalModel_def, id_eq, Fin.val_zero, Fin.val_succ]
+    simp only [term0, termDiff, uAux, guAux, mlAuxFineParticleStep_def,
+      mlAuxCoarseParticleStep_def, evalModel_def, id_eq, Fin.val_zero, Fin.val_succ]
   have hm0 : MemLpGeTwo P' term0 :=
-    (memLpGeTwo_thetaHat_aux_level hG_orig hGapprox_adm hΨ hΘ'_orig hu₀ hξ hn 0
+    (memLpGeTwo_thetaHat_aux_level hG hGapprox_adm hΨ hΘ'_orig hu₀ hξ hn 0
       (hJ_pos 0 (Nat.zero_le L)) 0).sub (MemLpGeTwo.const _)
   have hmDiff : ∀ ℓ : Fin L, MemLpGeTwo P' (termDiff ℓ) := fun ℓ ↦
-    ((memLpGeTwo_thetaHat_aux_level hG_orig hGapprox_adm hΨ hΘ'_orig hu₀ hξ hn ℓ.succ
+    ((memLpGeTwo_thetaHat_aux_level hG hGapprox_adm hΨ hΘ'_orig hu₀ hξ hn ℓ.succ
         (hJ_pos (ℓ.1 + 1) (by omega)) (ℓ.1 + 1)).sub
-      (memLpGeTwo_thetaHat_aux_level hG_orig hGapprox_adm hΨ hΘ'_orig hu₀ hξ hn ℓ.succ
+      (memLpGeTwo_thetaHat_aux_level hG hGapprox_adm hΨ hΘ'_orig hu₀ hξ hn ℓ.succ
         (hJ_pos (ℓ.1 + 1) (by omega)) ℓ.1)).sub (MemLpGeTwo.const _)
   -- Bound term0
   have hb0 : rvLpNorm P' p term0 ≤
@@ -679,9 +788,9 @@ theorem mlThetaHat_aux_sub_theta_aux_le {Ω : Type u} [MeasurableSpace Ω] {du d
           (thetaHat' (fun j ωs' ↦ uAux kC.1 (πℓ j ωs'))
               (fun j ωs' ↦ guAux kC.1 (πℓ j ωs')) ωs - Θ' (uAux kC.1) (guAux kC.1)) := by
         ext ωs; dsimp only [termDiff, kF, kC, πℓ]; abel
-      have hmF := (memLpGeTwo_thetaHat_aux_level (Θ := Θ) hG_orig hGapprox_adm hΨ hΘ'_orig
+      have hmF := (memLpGeTwo_thetaHat_aux_level (Θ := Θ) hG hGapprox_adm hΨ hΘ'_orig
         hu₀ hξ hn ℓ.succ hJ_succ kF.1).sub (MemLpGeTwo.const (Θ' (uAux kF.1) (guAux kF.1)))
-      have hmC := (memLpGeTwo_thetaHat_aux_level (Θ := Θ) hG_orig hGapprox_adm hΨ hΘ'_orig
+      have hmC := (memLpGeTwo_thetaHat_aux_level (Θ := Θ) hG hGapprox_adm hΨ hΘ'_orig
         hu₀ hξ hn ℓ.succ hJ_succ kC.1).sub (MemLpGeTwo.const (Θ' (uAux kC.1) (guAux kC.1)))
       have htri : rvLpNorm P' p (termDiff ℓ) ≤
           rvLpNorm P' p (fun ωs ↦
@@ -742,8 +851,8 @@ theorem mlThetaHat_aux_sub_theta_aux_le {Ω : Type u} [MeasurableSpace Ω] {du d
       have hb_C_g : rvLpNorm P rg (uAux ℓ.1 - uBar ∘ id) ≤ dg :=
         (rvLpNorm_le_of_le (by linarith) (le_max_right _ _)
           (((huAux ℓ.1).sub huBar).memLp r_eff hr_eff)).trans (hb_C.trans (min_le_right _ _))
-      have hstep_θ := h_ii_bar _ P' hJ_succ πℓ hindℓ hπℓ (hGapprox_adm (ℓ.1 + 1))
-        (hGapprox_adm ℓ.1) (huAux (ℓ.1 + 1)) (huAux ℓ.1) (hguAux (ℓ.1 + 1)) (hguAux ℓ.1)
+      have hstep_θ := h_ii_bar _ P' hJ_succ πℓ hindℓ hπℓ (hGapprox_adm n hn (ℓ.1 + 1))
+        (hGapprox_adm n hn ℓ.1) (huAux (ℓ.1 + 1)) (huAux ℓ.1) (hguAux (ℓ.1 + 1)) (hguAux ℓ.1)
         hb_F_θ hb_C_θ
       have hu_diff_eff := h_diff_le ℓ.1 hℓ3
       have hu_diff_rθ : rvLpNorm P rθ (uAux (ℓ.1 + 1) - uAux ℓ.1) ≤
@@ -758,15 +867,15 @@ theorem mlThetaHat_aux_sub_theta_aux_le {Ω : Type u} [MeasurableSpace Ω] {du d
         hb_F_g hb_C_g (ℓ.1 + 1)
       have hG_CC := hG_bar Ω P id (MeasurePreserving.id P) (huAux ℓ.1) (huAux ℓ.1)
         hb_C_g hb_C_g
-      have hm_mid1 : MemLpGeTwo P (evalModel (G_approx (ℓ.1 + 1)) id (uAux ℓ.1)) :=
+      have hm_mid1 : MemLpGeTwo P (evalModel (G_approx n (ℓ.1 + 1)) id (uAux ℓ.1)) :=
         (hG_CC (ℓ.1 + 1)).1
-      have hm_mid2 : MemLpGeTwo P (evalModel G id (uAux ℓ.1)) := (hG_CC ℓ.1).2.1
+      have hm_mid2 : MemLpGeTwo P (evalModel (G n) id (uAux ℓ.1)) := (hG_CC ℓ.1).2.1
       have hgu_diff : rvLpNorm P rθ (guAux (ℓ.1 + 1) - guAux ℓ.1) ≤
           (cg₁ * C_diff + 2 * cg₃) * (2 : ℝ) ^ (-β * (ℓ.1 : ℝ) / 2) := by
         have hsplit_g : guAux (ℓ.1 + 1) - guAux ℓ.1 =
-            (guAux (ℓ.1 + 1) - evalModel (G_approx (ℓ.1 + 1)) id (uAux ℓ.1)) +
-            ((evalModel (G_approx (ℓ.1 + 1)) id (uAux ℓ.1) - evalModel G id (uAux ℓ.1)) -
-             (guAux ℓ.1 - evalModel G id (uAux ℓ.1))) := by
+            (guAux (ℓ.1 + 1) - evalModel (G_approx n (ℓ.1 + 1)) id (uAux ℓ.1)) +
+            ((evalModel (G_approx n (ℓ.1 + 1)) id (uAux ℓ.1) - evalModel (G n) id (uAux ℓ.1)) -
+             (guAux ℓ.1 - evalModel (G n) id (uAux ℓ.1))) := by
           ext ω i; simp [guAux]
         rw [hsplit_g]
         have ht1 := rvLpNorm_add_le (by linarith : 1 ≤ rθ)
@@ -776,7 +885,7 @@ theorem mlThetaHat_aux_sub_theta_aux_le {Ω : Type u} [MeasurableSpace Ω] {du d
           ((hm_mid1.sub hm_mid2).memLp rθ hrθ) (((hguAux ℓ.1).sub hm_mid2).memLp rθ hrθ)
         have hp1_g := hG_FC.2.2.1.trans (mul_le_mul_of_nonneg_left hu_diff_rg hcg₁.le)
         have hp2_g : rvLpNorm P rθ
-            (evalModel (G_approx (ℓ.1 + 1)) id (uAux ℓ.1) - evalModel G id (uAux ℓ.1)) ≤
+            (evalModel (G_approx n (ℓ.1 + 1)) id (uAux ℓ.1) - evalModel (G n) id (uAux ℓ.1)) ≤
             cg₃ * (2 : ℝ) ^ (-β * (ℓ.1 : ℝ) / 2) := by
           refine (hG_CC (ℓ.1 + 1)).2.2.2.2.1.trans (mul_le_mul_of_nonneg_left ?_ hcg₃.le)
           apply Real.rpow_le_rpow_of_exponent_le one_le_two
@@ -786,12 +895,12 @@ theorem mlThetaHat_aux_sub_theta_aux_le {Ω : Type u} [MeasurableSpace Ω] {du d
         calc rvLpNorm P rθ _
             ≤ _ := ht1
           _ ≤ rvLpNorm P rθ
-                (evalModel (G_approx (ℓ.1 + 1)) id (uAux (ℓ.1 + 1)) -
-                  evalModel (G_approx (ℓ.1 + 1)) id (uAux ℓ.1)) +
+                (evalModel (G_approx n (ℓ.1 + 1)) id (uAux (ℓ.1 + 1)) -
+                  evalModel (G_approx n (ℓ.1 + 1)) id (uAux ℓ.1)) +
               (rvLpNorm P rθ
-                (evalModel (G_approx (ℓ.1 + 1)) id (uAux ℓ.1) - evalModel G id (uAux ℓ.1)) +
+                (evalModel (G_approx n (ℓ.1 + 1)) id (uAux ℓ.1) - evalModel (G n) id (uAux ℓ.1)) +
                rvLpNorm P rθ
-                (evalModel (G_approx ℓ.1) id (uAux ℓ.1) - evalModel G id (uAux ℓ.1))) :=
+                (evalModel (G_approx n ℓ.1) id (uAux ℓ.1) - evalModel (G n) id (uAux ℓ.1))) :=
               add_le_add le_rfl ht2
           _ ≤ cg₁ * (C_diff * (2 : ℝ) ^ (-β * (ℓ.1 : ℝ) / 2)) +
               (cg₃ * (2 : ℝ) ^ (-β * (ℓ.1 : ℝ) / 2) +
@@ -842,6 +951,47 @@ theorem mlThetaHat_aux_sub_theta_aux_le {Ω : Type u} [MeasurableSpace Ω] {du d
     _ ≤ C_term * (c_lo ^ (-(1 / 2 : ℝ)) * (2 : ℝ) ^ (β / 2) * R_reg * ε) :=
         mul_le_mul_of_nonneg_left (sum_bridge_sample_bound hβ hc_lo hε0 hε1 hε2 hJ_lo) hC_term.le
     _ = C_total * ε := by dsimp only [C_total]; ring
+
+/-- **Lemma 2**: for any regular estimator
+`(Θ', thetaHat')`, `n ≤ N`, and `p ≥ 2`, the multilevel estimator evaluated on the coupled
+auxiliary ensemble converges in $L^p$ at rate `ε` to the level-`L` functional
+`Θ' (auxParticle ... L n) (evalModel (G_approx L) id (auxParticle ... L n))`. -/
+theorem mlThetaHat_aux_sub_theta_aux_le {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ}
+    {Eθ Eθ' : Type*} [NormedAddCommGroup Eθ] [NormedAddCommGroup Eθ']
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {G : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {G_approx : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)}
+    {cost : ℕ → ℝ} {β γ : ℝ}
+    {IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop}
+    {Sθ : ℕ → Eθ → Prop}
+    {Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ}
+    {Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
+      EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du)}
+    {Θ' : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ'}
+    {thetaHat' : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
+      (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Eθ'}
+    {N : ℕ} {u₀ : Ω → EuclideanSpace ℝ (Fin du)} {ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)}
+    (hG : IsModelHierarchy P G G_approx cost β γ) (hG_adm : IsAdmissible G)
+    (hGapprox_adm : ∀ ℓ, IsAdmissible (G_approx ℓ))
+    (hΨ : IsUpdateLipschitzOn P IsAdmissible Sθ Ψ N)
+    (hSθ : ∀ n < N, Sθ n (Θ (meanFieldParticle G Θ Ψ u₀ ξ n)
+      (evalModel G id (meanFieldParticle G Θ Ψ u₀ ξ n))))
+    (hΘ' : IsEstimatorRegular P IsAdmissible Θ' thetaHat')
+    (hu₀ : MemLpGeTwo P u₀)
+    (hξ : ∀ n < N, HasLaw (ξ n) (stdGaussian (EuclideanSpace ℝ (Fin dξ))) P)
+    {J : ℝ → ℕ → ℕ} (hJ : IsMlSampleAllocation β γ J)
+    {n : ℕ} (hn : n ≤ N) {p : ℝ} (hp : 2 ≤ p) :
+    ∃ ε₀ > (0 : ℝ), ∃ C > (0 : ℝ), ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+      let L := mlNumLevels β ε
+      let uAuxF := mlAuxFineParticle G G_approx Θ Ψ u₀ ξ L (J ε) n
+      let uAuxC := mlAuxCoarseParticle G G_approx Θ Ψ u₀ ξ L (J ε) n
+      let uAuxL := auxParticle G G_approx Θ Ψ u₀ ξ L n
+      rvLpNorm (mlEnsembleMeasure P L (J ε)) p
+        (fun ωs ↦ mlThetaHat G_approx thetaHat' L (J ε) uAuxF uAuxC ωs -
+          Θ' uAuxL (evalModel (G_approx L) id uAuxL)) ≤ C * ε :=
+  mlThetaHatStep_aux_sub_theta_aux_le (fun _ _ ↦ hG) (fun _ _ ↦ hG_adm)
+    (fun _ _ ↦ hGapprox_adm) hΨ hSθ hΘ' hu₀ hξ hJ hn hp
 
 end BridgeTheta
 

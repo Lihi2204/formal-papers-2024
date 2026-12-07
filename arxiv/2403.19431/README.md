@@ -1,10 +1,12 @@
 # Formalization of "Base-extension Semantics for S5 Modal Logic"
 
-Formalization in Lean 4 of Timo Eckhardt and David Pym, *"Base-extension Semantics for S5 Modal Logic"* (`arXiv:2403.19431v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Timo Eckhardt and David Pym, *"Base-extension Semantics for S5 Modal Logic"* (`arXiv:2403.19431v3`).
 
 ## Formalization Notes
 
-All citations below refer to compiled text in `S5-igpl_1_.tex` (`arXiv:2403.19431v1`).
+All citations below refer to compiled text in `S5-igpl_1_.tex` (`arXiv:2403.19431v3`).
 
 ### 1. Consistency Guard in Definition 3.7(d) (`OldmodalRelation`)
 
@@ -51,14 +53,14 @@ All citations below refer to compiled text in `S5-igpl_1_.tex` (`arXiv:2403.1943
 - **Title:** Base-extension Semantics for S5 Modal Logic
 - **Author(s):** Timo Eckhardt and David Pym
 - **Copyright:** Copyright © 2024 Timo Eckhardt, David Pym (retained under CC BY 4.0)
-- **Source:** [`arXiv:2403.19431v1`](https://arxiv.org/abs/2403.19431) (staged TeX source: `S5-igpl_1_.tex`, publication date 2024-03-28)
+- **Source:** [`arXiv:2403.19431v3`](https://arxiv.org/abs/2403.19431) (staged TeX source: `S5-igpl_1_.tex`, publication date 2024-03-28)
 - **Source Paper License:** Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties:** As provided under Section 5 of CC BY 4.0, the source work and this adaptation are provided on an "as-is" and "as-available" basis without warranties of any kind (see [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice:** This Lean 4 formalization (`Papers/arxiv_2403_19431/*.lean`), together with `README.md`, is an AI-generated adaptation translating and formalizing the mathematical definitions, lemmas, and theorems of the preprint into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-Every compiled definition, lemma, theorem, corollary, and figure in Sections 2–5 and the Appendix of `S5-igpl_1_.tex` (`arXiv:2403.19431v1`) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms:
+Every compiled definition, lemma, theorem, corollary, and figure in Sections 2–5 and the Appendix of `S5-igpl_1_.tex` (`arXiv:2403.19431v3`) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms:
 
 - **Multi-agent epistemic syntax, Kripke semantics, Hilbert calculus, completeness, and finite model property** (Section 2): formalized in full generality over arbitrary agent types `A` and atom types `P`, including parameterized systems `ModalSystem` (`K`, `KT`, `K4`, `S4`, `S5`), Table 1 frame correspondence for `(T)`, `(4)`, and `(5)`, canonical-model completeness, and a constructive $S5$ filtration producing finite `Fin n` countermodels for unprovable formulas.
 - **Classical and non-Euclidean modal base-extension semantics** (Section 3): formalized on canonical base-rule sets (`Base P`) and atomic closures (`closure B`), including Makinson's valuation bijection (`maxConOfVal`), Lemma 3.5 (`exists_isMaxCon_superset_not_classicalSupports`), parameterized $\gamma$-modal relations for $\gamma \in \{K, KT, K4, S4\}$, and the equivalence-relation collapse remark from Section 4. Definition 3.7(d) is formalized both literally (`IsOldModalRel`, shown uninhabited over nonempty `P`) and with the consistency guard `IsConsistent B` (`IsGuardedOldModalRel`).

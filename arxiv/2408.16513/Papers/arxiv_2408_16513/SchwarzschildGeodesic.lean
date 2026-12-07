@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blixt, Alejandro Jiménez Cano, Aneta
    Wojnar, "Foliation-generating observers under Lorentz transformations", arXiv:2408.16513
-   (v1), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
+   (v2), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ exterior Schwarzschild spacetime, its vanishing acceleration, expansion and pola
 `θ → 0⁺` and `θ → π⁻`, full vorticity and shear tensors, non-foliation, vorticity and shear
 scalars, the Eq. (555) erratum counterexample, and the local `(0, 2)` Lorentz boost from Section 4.3
 of Blixt, Jiménez Cano, and Wojnar, *Foliation-generating observers under Lorentz transformations*
-(`arXiv:2408.16513v1`), under standard Lean axioms.
+(`arXiv:2408.16513v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,14 +53,14 @@ of Blixt, Jiménez Cano, and Wojnar, *Foliation-generating observers under Loren
 
 ## Source correspondence
 
-* `mainv2.tex` (`arXiv:2408.16513v1`), Section 4.3, lines 513–577:
+* `mainv2.tex` (`arXiv:2408.16513v2`), Section 4.3, lines 513–577:
   - Eq. `\eqref{eq:Schwutilde}` (line 521), Eqs. (530)–(551): `schwarzschildGeodesicObs*`.
   - Eqs. (555)–(556): `schwarzschildGeodesicObs_vorticityScalar*`, `..._shearScalar*`.
   - Eqs. (569)–(576): `schwarzschildBoostMatrix`, `schwarzschildBoostMatrix_generates_geodesicObs`.
 
 ## Formalization notes
 
-* Section 4.3, Eq. (555) (`arXiv:2408.16513v1`): omits the absolute value on `r - 6m` in
+* Section 4.3, Eq. (555) (`arXiv:2408.16513v2`): omits the absolute value on `r - 6m` in
   `ω = (1/2) √(m / (2 r³)) ((r - 6m) / (r - 3m))`, making the printed RHS negative for
   `3m < r < 6m` whereas `√(ω_{μν} ω^{μν}) ≥ 0` (`schwarzschildGeodesicObs_vorticityScalar`,
   `schwarzschildGeodesicObs_vorticityScalar_paperSign_false`).

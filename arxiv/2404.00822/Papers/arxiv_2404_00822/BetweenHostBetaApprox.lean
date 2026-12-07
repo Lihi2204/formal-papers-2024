@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco J. Perez-Reche, "Impact of
    heterogeneity on infection probability: Insights from single-hit dose-response models",
-   arXiv:2404.00822 (v1), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
+   arXiv:2404.00822 (v2), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ This module formalizes the Furumoto–Mickey / Stirling approximation `P^{(\tild
 Proposition `pro:slope_C1` on `P^{(\tilde{C₁})}`, its boundary limits at `μ_x^±`, `v_max`, and
 `v_x ↘ 0`, Figure 5 comparisons, and verified counterexamples and repairs for two discrepancies
 in Section 4.4 of Francisco J. Perez-Reche, *Impact of heterogeneity on infection probability:
-Insights from single-hit dose-response models* (`arXiv:2404.00822v1`), proved entirely under
+Insights from single-hit dose-response models* (`arXiv:2404.00822v2`), proved entirely under
 standard Lean axioms. (The companion exact digamma median-slope analysis on `P^{(C₁)}` itself is
 developed in `Papers.«arxiv-2404.00822».BetweenHostBetaMedianSlope`.)
 
@@ -63,9 +63,9 @@ developed in `Papers.«arxiv-2404.00822».BetweenHostBetaMedianSlope`.)
 
 ## Source correspondence
 
-* Section 4.4 (`\label{sec:C1}`), Proposition `pro:slope_C1`, Eq. `eq:Pinf_tildeC1`,
-  Eq. `eq:limPC2_vx0`, and Figure 5 (`\label{fig_PC1_vs_mu_and_v_2panels_neq50}`) of
-  `arXiv:2404.00822v1`.
+* Section 4.4 (`sec:C1`), Proposition `pro:slope_C1`, Eq. `eq:Pinf_tildeC1`,
+  Eq. `eq:limPC2_vx0`, and Figure 5 (`fig_PC1_vs_mu_and_v_2panels_neq50`) of
+  `arXiv:2404.00822v2`.
 -/
 
 public section

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masataka Watanabe, "On perturbation around
-   closed exclusion processes", arXiv:2406.02675 (v1), https://arxiv.org/abs/2406.02675v1, DOI:
+   closed exclusion processes", arXiv:2406.02675 (v3), https://arxiv.org/abs/2406.02675v3, DOI:
    https://doi.org/10.21468/SciPostPhys.17.3.092. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ boundary site occupation densities and the four-sector boundary decomposition (S
 explicit general-$q$ sector adsorption/desorption rates $A_N, B_N$, sector weights $p_N$,
 leading-order stationary state, and terminating ${}_2\phi_0$ basic hypergeometric partition
 function for the open ASEP with and without Langmuir kinetics (Section 4.1--4.2) from Masataka
-Watanabe, *On perturbation around closed exclusion processes* (`arXiv:2406.02675v1`).
+Watanabe, *On perturbation around closed exclusion processes* (`arXiv:2406.02675v3`).
 
 ## Main declarations
 
@@ -83,7 +83,7 @@ Watanabe, *On perturbation around closed exclusion processes* (`arXiv:2406.02675
 
 ## Source correspondence
 
-- `scipost.tex` (`arXiv:2406.02675v1`):
+- `scipost.tex` (`arXiv:2406.02675v3`):
   - Section 2.2, eq. (2.6)–(2.9).
   - Section 3, Corollary 1.
   - Section 4, eq. (4.3)–(4.16) and eq. (4.22)–(4.23).

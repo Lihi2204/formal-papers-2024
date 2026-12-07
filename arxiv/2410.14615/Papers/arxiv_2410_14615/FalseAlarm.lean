@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arman Adibi, Sanjeev Kulkarni, H. Vincent
    Poor, Taposh Banerjee, Vahid Tarokh, "Asymptotically Optimal Change Detection for
-   Unnormalized Pre- and Post-Change Distributions", arXiv:2410.14615 (v1),
+   Unnormalized Pre- and Post-Change Distributions", arXiv:2410.14615 (v2),
    https://arxiv.org/abs/2410.14615. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Probability.ProductMeasure
 # False Alarm Analysis for LPA-CUSUM
 
 This module formalizes the false-alarm analysis of Adibi et al., *Asymptotically Optimal Change
-Detection for Unnormalized Pre- and Post-Change Distributions* (`arXiv:2410.14615v1`, Section 5.1
+Detection for Unnormalized Pre- and Post-Change Distributions* (`arXiv:2410.14615v2`, Section 5.1
 and Appendices A–C), under standard Lean axioms:
 
 - Maximal inequality for nonnegative discrete-time supermartingales (Ville's inequality, both

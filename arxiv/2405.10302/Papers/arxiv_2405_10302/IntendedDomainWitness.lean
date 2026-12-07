@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiawei Ge, Debarghya Mukherjee, Jianqing
    Fan, "Optimal Aggregation of Prediction Intervals under Unsupervised Domain Shift",
-   arXiv:2405.10302 (v1), https://arxiv.org/abs/2405.10302. Original paper copyright (c) 2024
+   arXiv:2405.10302 (v2), https://arxiv.org/abs/2405.10302. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,11 +19,11 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
-# Continuous Intended-Domain Non-Vacuity Witnesses (`arXiv:2405.10302v1`)
+# Continuous Intended-Domain Non-Vacuity Witnesses (`arXiv:2405.10302v2`)
 
 Explicit, non-degenerate, continuous probability-measure models on $\mathbb{R} \times \mathbb{R}$
 jointly inhabiting every custom predicate and verifying the hypotheses of all main theorems across
-Sections 2 and 3 of Ge, Mukherjee, and Fan (`arXiv:2405.10302v1`), *Optimal Aggregation of
+Sections 2 and 3 of Ge, Mukherjee, and Fan (`arXiv:2405.10302v2`), *Optimal Aggregation of
 Prediction Intervals under Unsupervised Domain Shift*:
 
 ## Main declarations
@@ -46,7 +46,7 @@ Prediction Intervals under Unsupervised Domain Shift*:
 ## Source correspondence
 
 Instantiates all assumptions, algorithms, and theorem hypotheses of `Density_ratio_3.tex:11-142`
-and `OT_2.tex:11-125` (`arXiv:2405.10302v1`) on concrete continuous probability spaces.
+and `OT_2.tex:11-125` (`arXiv:2405.10302v2`) on concrete continuous probability spaces.
 
 See `README.md ## Formalization Notes` for formalization notes on the paper statements.
 -/

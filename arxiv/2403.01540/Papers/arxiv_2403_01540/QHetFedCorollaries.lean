@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Viktoria
    Fodor, "A Hierarchical Federated Learning Approach for the Internet of Things",
-   arXiv:2403.01540 (v1), https://arxiv.org/abs/2403.01540. Public domain dedication under CC0
+   arXiv:2403.01540 (v2), https://arxiv.org/abs/2403.01540. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -33,7 +33,7 @@ optimality for learning-rate bounds, and additive separability and monotonicity 
 and data heterogeneity errors), Corollary 1 and Remark 4 (trade-off between `τ` and `γ` under
 constant `τ + γ = β` across the threshold `N/C - 1`), Corollary 2 (`γ = 1` single-local-step
 specialization), and Corollary 3 (`C = 1, q₂ = 0` single-cell specialization) of
-`arXiv:2403.01540v1`.
+`arXiv:2403.01540v2`.
 -/
 
 @[expose] public section

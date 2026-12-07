@@ -22,7 +22,7 @@ import TauCeti.Probability.Process.Predictable.Basic
 
 This module defines Euclidean vector and Frobenius matrix norms, the multidimensional Itô SDE
 solution predicate `IsSDESolution`, the linear growth and repaired Lipschitz regularity
-conditions corresponding to eqs. (2.11)–(2.12) of Vivek Kaushik, *Cyclicity Analysis of the
+conditions corresponding to eqs. (2.22)–(2.23) of Vivek Kaushik, *Cyclicity Analysis of the
 Ornstein-Uhlenbeck Process* (`arXiv:2409.12102v1`), the literal drift-only Lipschitz predicate
 `HasSDELiteralLipschitz`, and reusable predictability and $L^2$ Itô-integral helper lemmas.
 
@@ -43,15 +43,14 @@ Ornstein-Uhlenbeck Process* (`arXiv:2409.12102v1`), the literal drift-only Lipsc
 ## Source correspondence
 
 Corresponds to `Chapter2/ch2-preliminaries.tex`
-(`arXiv:2409.12102v1`, §2.4, eqs. (2.9)–(2.12) and Theorem 2.5,
-`\label{thm: SDE Solution Existence and Uniqueness}`).
+(`arXiv:2409.12102v1`, §2.4, eqs. (2.20)–(2.23) and Theorem 2.5).
 
 ## Formalization notes
 
-In `arXiv:2409.12102v1`, Theorem 2.5 eq. (2.12) omits the diffusion Lipschitz term
+In `arXiv:2409.12102v1`, Theorem 2.5 eq. (2.23) omits the diffusion Lipschitz term
 `‖σ(t, z) - σ(t, y)‖_F`. Here `HasSDELipschitz` states the repaired joint drift-diffusion
 Lipschitz condition (per Øksendal, Theorem 5.2.1), while `HasSDELiteralLipschitz` records the
-literal drift-only condition from eq. (2.12).
+literal drift-only condition from eq. (2.23).
 -/
 
 public section
@@ -173,7 +172,7 @@ theorem isSDESolution_def {Ω : Type*} {mΩ : MeasurableSpace Ω} {N M : ℕ}
         (fun s ω ↦ b s (X s ω) i) (fun m s ω ↦ σ s (X s ω) i m)) := by rfl
 
 /-- Definitional `↔` characterization of `IsSDESolution`. -/
-@[simp, grind =]
+@[grind =]
 theorem isSDESolution_iff {Ω : Type*} {mΩ : MeasurableSpace Ω} {N M : ℕ}
     {ℱ : Filtration ℝ≥0 mΩ} {W : Fin M → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     {hW : ∀ m : Fin M, IsFilteredPreBrownianReal ℱ (W m) P}
@@ -255,9 +254,22 @@ theorem IsSDESolution.integrable_integral_sum_sq [IsProbabilityMeasure P]
       ((h.isMultiItoProcess i).memLp_timeMeasure hW_cont T).integrable_sq
   simpa only [timeMeasure_eq_nnvolume_restrict] using hprod.integral_prod_right
 
+/-- Strong `ℱ t`-measurability of `ω ↦ X t ω` as a `Fin N → ℝ`-valued random vector. -/
+theorem IsSDESolution.stronglyMeasurable_eval (h : IsSDESolution ℱ W P hW b σ X₀ X) (t : ℝ≥0) :
+    StronglyMeasurable[ℱ t] (X t) := by
+  let _ : MeasurableSpace Ω := ℱ t
+  exact (measurable_pi_iff.mpr fun i ↦
+    ((h.isStronglyPredictable i).stronglyAdapted t).measurable).stronglyMeasurable
+
+/-- Almost-sure sample-path continuity of `t ↦ X t ω` as a `Fin N → ℝ`-valued process. -/
+theorem IsSDESolution.ae_continuous_vec (h : IsSDESolution ℱ W P hW b σ X₀ X) :
+    ∀ᵐ ω ∂P, Continuous (fun t ↦ X t ω) := by
+  filter_upwards [ae_all_iff.mpr fun i : Fin N ↦ h.ae_continuous i] with ω hω
+  exact continuous_pi hω
+
 end SolutionProjections
 
-/-- Linear growth condition (eq. (2.11) of `arXiv:2409.12102v1`):
+/-- Linear growth condition (eq. (2.22) of `arXiv:2409.12102v1`):
 $\|b(t, y)\| + \|\sigma(t, y)\|_F \le C (1 + \|y\|)$ for all $t \ge 0$ and $y \in \mathbb{R}^N$. -/
 def HasSDELinearGrowth {N M : ℕ}
     (b : ℝ≥0 → (Fin N → ℝ) → (Fin N → ℝ))
@@ -274,7 +286,7 @@ theorem hasSDELinearGrowth_def {N M : ℕ}
         vecEuclidNorm (b t y) + matFrobNorm (σ t y) ≤ C * (1 + vecEuclidNorm y)) := by rfl
 
 /-- Definitional `↔` characterization of `HasSDELinearGrowth`. -/
-@[simp, grind =]
+@[grind =]
 theorem hasSDELinearGrowth_iff {N M : ℕ}
     {b : ℝ≥0 → (Fin N → ℝ) → (Fin N → ℝ)}
     {σ : ℝ≥0 → (Fin N → ℝ) → Matrix (Fin N) (Fin M) ℝ} {C : ℝ} :
@@ -303,7 +315,7 @@ theorem HasSDELinearGrowth.sq_sum_le {N M : ℕ}
   rw [← sq_vecEuclidNorm, ← sq_matFrobNorm, ← sq_vecEuclidNorm]
   nlinarith [sq_nonneg C]
 
-/-- Repaired joint Lipschitz condition (eq. (2.12) of `arXiv:2409.12102v1` together with the
+/-- Repaired joint Lipschitz condition (eq. (2.23) of `arXiv:2409.12102v1` together with the
 diffusion Lipschitz term per Øksendal, Theorem 5.2.1):
 $\|b(t, z) - b(t, y)\| + \|\sigma(t, z) - \sigma(t, y)\|_F \le D \|z - y\|$. -/
 def HasSDELipschitz {N M : ℕ}
@@ -322,7 +334,7 @@ theorem hasSDELipschitz_def {N M : ℕ}
           D * vecEuclidNorm (z - y)) := by rfl
 
 /-- Definitional `↔` characterization of `HasSDELipschitz`. -/
-@[simp, grind =]
+@[grind =]
 theorem hasSDELipschitz_iff {N M : ℕ}
     {b : ℝ≥0 → (Fin N → ℝ) → (Fin N → ℝ)}
     {σ : ℝ≥0 → (Fin N → ℝ) → Matrix (Fin N) (Fin M) ℝ} {D : ℝ} :
@@ -358,7 +370,7 @@ theorem HasSDELipschitz.sq_sum_le {N M : ℕ}
     simp [sq_vecEuclidNorm]
   rw [← h3, ← h4, ← h5]; nlinarith
 
-/-- Literal eq. (2.12) of `arXiv:2409.12102v1` (drift-only Lipschitz condition, omitting the
+/-- Literal eq. (2.23) of `arXiv:2409.12102v1` (drift-only Lipschitz condition, omitting the
 diffusion Lipschitz term $\|\sigma(t, z) - \sigma(t, y)\|_F$). -/
 def HasSDELiteralLipschitz {N M : ℕ}
     (b : ℝ≥0 → (Fin N → ℝ) → (Fin N → ℝ))
@@ -375,7 +387,7 @@ theorem hasSDELiteralLipschitz_def {N M : ℕ}
         vecEuclidNorm (b t z - b t y) ≤ D * vecEuclidNorm (z - y)) := by rfl
 
 /-- Definitional `↔` characterization of `HasSDELiteralLipschitz`. -/
-@[simp, grind =]
+@[grind =]
 theorem hasSDELiteralLipschitz_iff {N M : ℕ}
     {b : ℝ≥0 → (Fin N → ℝ) → (Fin N → ℝ)}
     {σ : ℝ≥0 → (Fin N → ℝ) → Matrix (Fin N) (Fin M) ℝ} {D : ℝ} :
@@ -610,6 +622,160 @@ theorem brownianIntegrable_drift_diff_of_L2 [IsProbabilityMeasure P] {N M : ℕ}
     linarith [hgrowth.sq_sum_le s (X s ω)]
 
 end GeneralHelpers
+
+/-! ### 4. Markov Processes, Diffusion Processes, and Multi-Brownian Future Increments -/
+
+section MarkovAndDiffusion
+
+/-- The sub-$\sigma$-algebra generated by all post-`s` Brownian increments
+`ω ↦ W m (s + u) ω - W m s ω` across `m : Fin M` and `u : ℝ≥0`. -/
+@[instance_reducible, expose]
+def multiBrownianFutureSigma {Ω : Type*} {M : ℕ}
+    (W : Fin M → ℝ≥0 → Ω → ℝ) (s : ℝ≥0) : MeasurableSpace Ω :=
+  ⨆ m : Fin M, ⨆ u : ℝ≥0,
+    MeasurableSpace.comap (fun ω ↦ W m (s + u) ω - W m s ω) inferInstance
+
+/-- Definitional unfolding of `multiBrownianFutureSigma`. -/
+theorem multiBrownianFutureSigma_def {Ω : Type*} {M : ℕ}
+    (W : Fin M → ℝ≥0 → Ω → ℝ) (s : ℝ≥0) :
+    multiBrownianFutureSigma W s =
+      ⨆ m : Fin M, ⨆ u : ℝ≥0,
+        MeasurableSpace.comap (fun ω ↦ W m (s + u) ω - W m s ω) inferInstance := by rfl
+
+/-- When each `W m` is `ℱ`-adapted, `multiBrownianFutureSigma W s ≤ mΩ`. -/
+theorem multiBrownianFutureSigma_le {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : ℕ}
+    {ℱ : Filtration ℝ≥0 mΩ} {W : Fin M → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hW : ∀ m : Fin M, IsFilteredPreBrownianReal ℱ (W m) P) (s : ℝ≥0) :
+    multiBrownianFutureSigma W s ≤ mΩ :=
+  iSup₂_le fun m u ↦
+    (((hW m).adapted (s + u)).mono (ℱ.le _) le_rfl |>.sub
+      (((hW m).adapted s).mono (ℱ.le _) le_rfl)).comap_le
+
+/-- For a single Brownian driver (`M = 1`), `multiBrownianFutureSigma W s` is automatically
+independent of `ℱ s` by `IsFilteredPreBrownianReal.indep_shift`. -/
+theorem indep_multiBrownianFutureSigma_fin_one {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {W : Fin 1 → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hW : ∀ m : Fin 1, IsFilteredPreBrownianReal ℱ (W m) P) (s : ℝ≥0) :
+    Indep (multiBrownianFutureSigma W s) (ℱ s) P := by
+  have hind := (hW 0).indep_shift s
+  have hle : multiBrownianFutureSigma W s ≤
+      MeasurableSpace.comap (fun ω (u : ℝ≥0) ↦ W 0 (s + u) ω - W 0 s ω) inferInstance := by
+    refine iSup_le fun m ↦ ?_
+    have hm : m = 0 := Fin.eq_zero m
+    subst hm
+    refine iSup_le fun u ↦ ?_
+    have hcomp : Measurable[MeasurableSpace.comap
+        (fun ω (u : ℝ≥0) ↦ W 0 (s + u) ω - W 0 s ω) inferInstance]
+        (fun ω (u : ℝ≥0) ↦ W 0 (s + u) ω - W 0 s ω) :=
+      measurable_iff_comap_le.mpr le_rfl
+    exact ((measurable_pi_apply u).comp hcomp).comap_le
+  exact indep_of_indep_of_le_left hind hle
+
+/-- A stochastic process `X : ℝ≥0 → Ω → Fin N → ℝ` is **Markov** with respect to the filtration
+`ℱ` under `P` (`arXiv:2409.12102v1`, §2.1, `ch2-preliminaries.tex:175-179`) if it is
+`ℱ`-adapted and for all `s, t ≥ 0` and every bounded measurable function `f : (Fin N → ℝ) → ℝ`,
+`P[fun ω ↦ f (X (s + t) ω) | ℱ s]` agrees `P`-a.e. with
+`P[fun ω ↦ f (X (s + t) ω) | MeasurableSpace.comap (X s) inferInstance]`. -/
+@[expose]
+def IsMarkovProcess {Ω : Type*} {mΩ : MeasurableSpace Ω} {N : ℕ}
+    (ℱ : Filtration ℝ≥0 mΩ) (X : ℝ≥0 → Ω → Fin N → ℝ) (P : Measure Ω) : Prop :=
+  (∀ t : ℝ≥0, StronglyMeasurable[ℱ t] (X t)) ∧
+  ∀ (s t : ℝ≥0) (f : (Fin N → ℝ) → ℝ),
+    Measurable f → (∃ B : ℝ, ∀ y, |f y| ≤ B) →
+    P[fun ω ↦ f (X (s + t) ω) | ℱ s] =ᵐ[P]
+      P[fun ω ↦ f (X (s + t) ω) | MeasurableSpace.comap (X s) inferInstance]
+
+/-- Definitional unfolding of `IsMarkovProcess`. -/
+theorem isMarkovProcess_def {Ω : Type*} {mΩ : MeasurableSpace Ω} {N : ℕ}
+    (ℱ : Filtration ℝ≥0 mΩ) (X : ℝ≥0 → Ω → Fin N → ℝ) (P : Measure Ω) :
+    IsMarkovProcess ℱ X P =
+      ((∀ t : ℝ≥0, StronglyMeasurable[ℱ t] (X t)) ∧
+        ∀ (s t : ℝ≥0) (f : (Fin N → ℝ) → ℝ),
+          Measurable f → (∃ B : ℝ, ∀ y, |f y| ≤ B) →
+          P[fun ω ↦ f (X (s + t) ω) | ℱ s] =ᵐ[P]
+            P[fun ω ↦ f (X (s + t) ω) | MeasurableSpace.comap (X s) inferInstance]) := by rfl
+
+/-- Definitional `↔` characterization of `IsMarkovProcess`. -/
+@[grind =]
+theorem isMarkovProcess_iff {Ω : Type*} {mΩ : MeasurableSpace Ω} {N : ℕ}
+    {ℱ : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → Fin N → ℝ} {P : Measure Ω} :
+    IsMarkovProcess ℱ X P ↔
+      (∀ t : ℝ≥0, StronglyMeasurable[ℱ t] (X t)) ∧
+      ∀ (s t : ℝ≥0) (f : (Fin N → ℝ) → ℝ),
+        Measurable f → (∃ B : ℝ, ∀ y, |f y| ≤ B) →
+        P[fun ω ↦ f (X (s + t) ω) | ℱ s] =ᵐ[P]
+          P[fun ω ↦ f (X (s + t) ω) | MeasurableSpace.comap (X s) inferInstance] := by
+  exact Iff.rfl
+
+/-- A stochastic process `X : ℝ≥0 → Ω → Fin N → ℝ` is a **diffusion process** with respect to `ℱ`
+under `P` (`arXiv:2409.12102v1`, §2.1, `ch2-preliminaries.tex:179`) if it is a Markov process with
+respect to `ℱ` having `P`-almost surely continuous sample paths. -/
+@[expose]
+def IsDiffusionProcess {Ω : Type*} {mΩ : MeasurableSpace Ω} {N : ℕ}
+    (ℱ : Filtration ℝ≥0 mΩ) (X : ℝ≥0 → Ω → Fin N → ℝ) (P : Measure Ω) : Prop :=
+  IsMarkovProcess ℱ X P ∧ ∀ᵐ ω ∂P, Continuous (fun t ↦ X t ω)
+
+/-- Definitional unfolding of `IsDiffusionProcess`. -/
+theorem isDiffusionProcess_def {Ω : Type*} {mΩ : MeasurableSpace Ω} {N : ℕ}
+    (ℱ : Filtration ℝ≥0 mΩ) (X : ℝ≥0 → Ω → Fin N → ℝ) (P : Measure Ω) :
+    IsDiffusionProcess ℱ X P =
+      (IsMarkovProcess ℱ X P ∧ ∀ᵐ ω ∂P, Continuous (fun t ↦ X t ω)) := by rfl
+
+/-- Definitional `↔` characterization of `IsDiffusionProcess`. -/
+@[grind =]
+theorem isDiffusionProcess_iff {Ω : Type*} {mΩ : MeasurableSpace Ω} {N : ℕ}
+    {ℱ : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → Fin N → ℝ} {P : Measure Ω} :
+    IsDiffusionProcess ℱ X P ↔
+      IsMarkovProcess ℱ X P ∧ ∀ᵐ ω ∂P, Continuous (fun t ↦ X t ω) := by
+  exact Iff.rfl
+
+/-- Any process that is Markov with respect to a filtration `ℱ` is also Markov with respect to its
+own standard (natural) filtration `Filtration.natural X hX`. -/
+theorem isMarkovProcess_natural_of_isMarkovProcess {Ω : Type*} {mΩ : MeasurableSpace Ω} {N : ℕ}
+    {ℱ : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → Fin N → ℝ} {P : Measure Ω} [IsFiniteMeasure P]
+    (hM : IsMarkovProcess ℱ X P)
+    (hX_meas : ∀ t : ℝ≥0, StronglyMeasurable (X t) :=
+      fun t ↦ (isMarkovProcess_iff.mp hM |>.1 t).mono (ℱ.le t)) :
+    IsMarkovProcess (Filtration.natural X hX_meas) X P := by
+  obtain ⟨hM_adapt, hM_markov⟩ := isMarkovProcess_iff.mp hM
+  let 𝒮 := Filtration.natural X hX_meas
+  refine isMarkovProcess_iff.mpr ⟨fun t ↦ ?_, fun s t f hf hb ↦ ?_⟩
+  · exact (measurable_iff_comap_le.mpr
+      (le_iSup₂ (f := fun j (_ : j ≤ t) ↦ MeasurableSpace.comap (X j) inferInstance)
+        t le_rfl)).stronglyMeasurable
+  · have hXs_le : MeasurableSpace.comap (X s) inferInstance ≤ 𝒮 s :=
+      le_iSup₂ (f := fun j (_ : j ≤ s) ↦ MeasurableSpace.comap (X j) inferInstance) s le_rfl
+    have h𝒮_le : 𝒮 s ≤ ℱ s :=
+      iSup₂_le fun u hu ↦ ((hM_adapt u).measurable.mono (ℱ.mono hu) le_rfl).comap_le
+    have hℱs : ℱ s ≤ mΩ := ℱ.le s
+    have h𝒮s : 𝒮 s ≤ mΩ := 𝒮.le s
+    have hLHS : P[P[fun ω ↦ f (X (s + t) ω) | ℱ s] | 𝒮 s] =ᵐ[P]
+        P[fun ω ↦ f (X (s + t) ω) | 𝒮 s] :=
+      condExp_condExp_of_le h𝒮_le hℱs
+    have hRHS : P[P[fun ω ↦ f (X (s + t) ω) |
+          MeasurableSpace.comap (X s) inferInstance] | 𝒮 s] =ᵐ[P]
+        P[fun ω ↦ f (X (s + t) ω) | MeasurableSpace.comap (X s) inferInstance] :=
+      EventuallyEq.of_eq <| condExp_of_stronglyMeasurable (μ := P) h𝒮s
+        ((stronglyMeasurable_condExp (m := MeasurableSpace.comap (X s) inferInstance)
+          (f := fun ω ↦ f (X (s + t) ω))).mono hXs_le)
+        integrable_condExp
+    have hcongr : P[P[fun ω ↦ f (X (s + t) ω) | ℱ s] | 𝒮 s] =ᵐ[P]
+        P[P[fun ω ↦ f (X (s + t) ω) | MeasurableSpace.comap (X s) inferInstance] | 𝒮 s] :=
+      condExp_congr_ae (hM_markov s t f hf hb)
+    exact (hLHS.symm.trans hcongr).trans hRHS
+
+/-- Any diffusion process with respect to `ℱ` is also a diffusion process with respect to its own
+standard (natural) filtration `Filtration.natural X hX`. -/
+theorem isDiffusionProcess_natural_of_isDiffusionProcess {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {N : ℕ} {ℱ : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → Fin N → ℝ} {P : Measure Ω}
+    [IsFiniteMeasure P] (hD : IsDiffusionProcess ℱ X P)
+    (hX_meas : ∀ t : ℝ≥0, StronglyMeasurable (X t) :=
+      fun t ↦ ((isDiffusionProcess_iff.mp hD).1 |> isMarkovProcess_iff.mp |>.1 t).mono (ℱ.le t)) :
+    IsDiffusionProcess (Filtration.natural X hX_meas) X P := by
+  obtain ⟨hM, hC⟩ := isDiffusionProcess_iff.mp hD
+  exact isDiffusionProcess_iff.mpr ⟨isMarkovProcess_natural_of_isMarkovProcess hM hX_meas, hC⟩
+
+end MarkovAndDiffusion
 
 end Papers.arxiv_2409_12102
 

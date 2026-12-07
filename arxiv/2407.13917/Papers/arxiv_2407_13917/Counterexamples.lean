@@ -12,7 +12,6 @@ module
 -/
 
 public import Papers.arxiv_2407_13917.Defs
-public import Papers.arxiv_2407_13917.Convergence
 
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -21,6 +20,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2407_13917.Convergence
 
 /-!
 # LinSATNet: Explicit Counterexamples to Multi-Set Sinkhorn Claims
@@ -41,30 +41,39 @@ All definitions and proofs are carried out under standard Lean axioms.
 - **Counterexample to the column-step divergence identity with index switching**:
   `Papers.arxiv_2407_13917.lemma34_col_step_counterexample`.
 - **Uniform lower bounds refuting global multi-set KL and $L_1$ convergence for `k ≥ 2`**:
-  `Papers.arxiv_2407_13917.theorem32_and_corollary35_counterexample`.
-- **Binary-weight `2 × 2` test instance and counterexamples**:
+  `Papers.arxiv_2407_13917.theorem32_and_corollary35_counterexample`,
+  `Papers.arxiv_2407_13917.theorem32_not_universal`,
+  `Papers.arxiv_2407_13917.corollary35_not_universal`,
+  `Papers.arxiv_2407_13917.ceW`,
+  `Papers.arxiv_2407_13917.appendixC3_entropic_nonconvergence_counterexample`.
+- **Binary-weight `2 × 2` test instance, rank-1 counterexample, and zero-skipping dichotomy**:
   `Papers.arxiv_2407_13917.binS`, `Papers.arxiv_2407_13917.binU`,
   `Papers.arxiv_2407_13917.binV`, `Papers.arxiv_2407_13917.binZ`,
   `Papers.arxiv_2407_13917.bin_balanced`, `Papers.arxiv_2407_13917.binZ_feasible`,
   `Papers.arxiv_2407_13917.binZ_unique`,
   `Papers.arxiv_2407_13917.appendixC_rankOne_factorization_counterexample`,
+  `Papers.arxiv_2407_13917.binS_binU_binV_converges`,
+  `Papers.arxiv_2407_13917.unskippedRowStep`,
+  `Papers.arxiv_2407_13917.unskippedMultiSinkhornSeq`,
   `Papers.arxiv_2407_13917.binaryU_nonconvergence_counterexample`.
 
 ## Source correspondence
 
 - `example_paper.tex` (`arXiv:2407.13917v1`):
-  - Section 3.2, Lemma 3.4 (`\label{lemma:kl_diff}`, lines 330–336) and Appendix B, Eq. (32)
-    (line 801): `lemma34_col_step_counterexample`.
+  - Section 3.2, Lemma 3.4 (lines 330–336) and Appendix B, Eq. (32) (line 801):
+    `lemma34_col_step_counterexample`.
   - Section 3.2, Theorem 3.2, Corollary 3.5, and Appendix C, Section C.3, Eq. (38) (line 895):
-    `theorem32_and_corollary35_counterexample`, `binaryU_nonconvergence_counterexample`.
+    `theorem32_and_corollary35_counterexample`, `theorem32_not_universal`,
+    `corollary35_not_universal`, `appendixC3_entropic_nonconvergence_counterexample`.
   - Appendix C, Section C.1 (lines 859–860):
-    `appendixC_rankOne_factorization_counterexample`.
+    `appendixC_rankOne_factorization_counterexample`, `binS_binU_binV_converges`,
+    `binaryU_nonconvergence_counterexample`.
 
 ## Formalization Notes
 
-- **Section 3.2, Lemma 3.4 (`\label{lemma:kl_diff}`, lines 330–336) and Appendix B (Eq. 32,
-  line 801)**: The column-step identity is stated with $\eta' = ((t + 1) \bmod k) + 1$ in the
-  second matrix divergence term,
+- **Section 3.2, Lemma 3.4 (`example_paper.tex:330–336`) and Appendix B (Eq. 32,
+  `example_paper.tex:801`)**: The column-step identity is stated with
+  $\eta' = ((t + 1) \bmod k) + 1$ in the second matrix divergence term,
   $D(\mathbf{Z}, \mathbf{\Gamma}^{\prime(t)}, \eta) - D(\mathbf{Z}, \mathbf{\Gamma}^{(t+1)}, \eta')
   = D_{\mathrm{KL}}(\pi_{\mathbf{u}_\eta} \,\|\, \pi_{\mathbf{u}_\eta^{(t)}})$. On
   `(ceS, ceU, ceV, ceZ)` (where every entry of $\mathbf{S}, \mathbf{U}, \mathbf{V}, \mathbf{Z}$ is
@@ -73,16 +82,22 @@ All definitions and proofs are carried out under standard Lean axioms.
   $\frac{1}{3}\log(42875 / 42471) > 0$.
 - **Section 3.2, Theorem 3.2, Corollary 3.5, and Appendix C, Eq. (38) ($k \ge 2$)**: Global
   convergence to arbitrarily small KL divergence or $L_1$ marginal error does not hold for
-  multi-set Sinkhorn with $k \ge 2$ without additional structural assumptions such as
-  scale-invariance across marginal sets. On `(ceS, ceU, ceV, ceZ)`, cross-ratio invariance forces
-  every iterate $t \in \mathbb{N}$ to satisfy $L_1(\mathbf{\Gamma}^{(t)}) \ge 1/2$,
-  $L_1(\mathbf{\Gamma}^{\prime(t)}) \ge 1/12$,
+  multi-set Sinkhorn with $k \ge 2$ and general positive weights without additional structural
+  assumptions (such as scale-invariance across marginal sets or binary column weights). On
+  `(ceS, ceU, ceV, ceZ)`, cross-ratio invariance forces every iterate $t \in \mathbb{N}$ to
+  satisfy $L_1(\mathbf{\Gamma}^{(t)}) \ge 1/2$, $L_1(\mathbf{\Gamma}^{\prime(t)}) \ge 1/12$,
   $D_{\mathrm{KL}}(\pi_{\mathbf{v}_\eta} \,\|\, \pi_{\mathbf{v}_\eta^{(t)}}) \ge 1/72$, and
   $D_{\mathrm{KL}}(\pi_{\mathbf{u}_\eta} \,\|\, \pi_{\mathbf{u}_\eta^{(t)}}) \ge 1/2592$.
-  Even when $u_{\eta, j} \in \{0, 1\}$ is binary on `(binS, binU, binV, binZ)`, the iterates
-  alternate in a period-2 cycle for all $t \ge 1$ with $L_1(\mathbf{\Gamma}^{(t)}) = 1$ and
-  $D_{\mathrm{KL}}(\pi_{\mathbf{v}_\eta} \,\|\, \pi_{\mathbf{v}_\eta^{(t)}}) =
-  \frac{1}{2}\log 3 > 0$.
+  By contrast, when $u_{\eta, j} \in \{0, c\}$ is binary with symmetric zero-weight skipping in
+  both `singleRowStep` and `singleColStep` (Appendix C.1, line 859), `ConvergenceRates.lean`
+  proves convergence (`multiSinkhorn_kl_convergence_of_binary`,
+  `multiSinkhorn_L1_convergence_of_binary`), and on `(binS, binU, binV, binZ)`
+  (`binS_binU_binV_converges`), the iterates reach the exact feasible plan `binZ` at $t = 2$ and
+  remain equal to `binZ` for all $t \ge 2$. Conversely, if the row step is implemented literally
+  per Eq. (7) without skipping $u_{\eta, j} = 0$ (`unskippedRowStep`), then even on
+  `(binS, binU, binV, binZ)` the sequence `unskippedMultiSinkhornSeq` alternates in a period-2
+  cycle for all $t \ge 1$ with active row $L_1$ error $1$ and active row KL divergence
+  $\frac{1}{2}\log 3 > 0$ (`binaryU_nonconvergence_counterexample`).
 - **Appendix C, Section C.1 (lines 859–860)**: When $u_{\eta, j} \in \{0, c\}$ is binary with
   $k \ge 2$, the feasible solution $\mathbf{\Gamma}$ need not have the rank-1 diagonal form
   $\mathrm{diag}(\mathbf{a})\mathbf{S}\mathrm{diag}(\mathbf{b})$: on `(binS, binU, binV)`,
@@ -500,7 +515,7 @@ private lemma ce_step_even (q : ℕ) :
   rw [multiSinkhornSeq_succ,
     singleColStep_apply_of_ne_zero _ _ _ (by rw [cyclicIdx_two_even q, ceU_00]; norm_num)]
   simp only [Fin.sum_univ_two, singleRowStep_apply, cyclicIdx_two_even q,
-    ceU_00, ceU_01, ceV_00, ceV_01, h10, h11]
+    ceU_00, ceU_01, ceV_00, ceV_01, h10, h11, OfNat.ofNat_ne_zero, ↓reduceIte]
   exact twoByTwo_step_even_alg (ce_seq_pos (2 * q) 0 0) (ce_entry_lt_one (2 * q) 0 0)
     (ce_seq_pos (2 * q) 0 1) (ce_entry_lt_one (2 * q) 0 1) (ce_b_eq (2 * q))
 
@@ -518,7 +533,7 @@ private lemma ce_step_odd (q : ℕ) :
   rw [hsucc, multiSinkhornSeq_succ,
     singleColStep_apply_of_ne_zero _ _ _ (by rw [cyclicIdx_two_odd q, ceU_10]; norm_num)]
   simp only [Fin.sum_univ_two, singleRowStep_apply, cyclicIdx_two_odd q,
-    ceU_10, ceU_11, ceV_10, ceV_11, h10, h11]
+    ceU_10, ceU_11, ceV_10, ceV_11, h10, h11, one_ne_zero, ↓reduceIte]
   exact twoByTwo_step_odd_alg (ce_seq_pos (2 * q + 1) 0 0) (ce_entry_lt_one (2 * q + 1) 0 0)
     (ce_seq_pos (2 * q + 1) 0 1) (ce_entry_lt_one (2 * q + 1) 0 1) (ce_b_eq (2 * q + 1))
 
@@ -697,7 +712,8 @@ private lemma ce_multiColL1Error_ge (t : ℕ) : 1 / 12 ≤ multiColL1Error ceS c
     rw [multiColL1Error_apply, marginalL1Error_apply, Fin.sum_univ_two,
       achievedColMarginal_apply, achievedColMarginal_apply, Fin.sum_univ_two, Fin.sum_univ_two,
       multiSinkhornHalfSeq_eq, cyclicIdx_two_even q]
-    simp only [singleRowStep_apply, Fin.sum_univ_two, ceU_00, ceU_01, ceV_00, ceV_01, h10, h11]
+    simp only [singleRowStep_apply, Fin.sum_univ_two, ceU_00, ceU_01, ceV_00, ceV_01, h10, h11,
+      OfNat.ofNat_ne_zero, one_ne_zero, ↓reduceIte]
     exact twoByTwo_col_even_alg (ce_seq_pos (2 * q) 0 0) (ce_seq_pos (2 * q) 0 1)
       (ce_entry_lt_one (2 * q) 0 1) ha_lo ha_hi (ce_b_eq (2 * q))
   · obtain ⟨_, ha_lo, ha_hi⟩ := ce_a_bounds q
@@ -710,7 +726,8 @@ private lemma ce_multiColL1Error_ge (t : ℕ) : 1 / 12 ≤ multiColL1Error ceS c
     rw [multiColL1Error_apply, marginalL1Error_apply, Fin.sum_univ_two,
       achievedColMarginal_apply, achievedColMarginal_apply, Fin.sum_univ_two, Fin.sum_univ_two,
       multiSinkhornHalfSeq_eq, cyclicIdx_two_odd q]
-    simp only [singleRowStep_apply, Fin.sum_univ_two, ceU_10, ceU_11, ceV_10, ceV_11, h10, h11]
+    simp only [singleRowStep_apply, Fin.sum_univ_two, ceU_10, ceU_11, ceV_10, ceV_11, h10, h11,
+      OfNat.ofNat_ne_zero, one_ne_zero, ↓reduceIte]
     exact twoByTwo_col_odd_alg (ce_seq_pos (2 * q + 1) 0 0) (ce_seq_pos (2 * q + 1) 0 1)
       (ce_entry_lt_one (2 * q + 1) 0 1) ha_lo ha_hi (ce_b_eq (2 * q + 1))
 
@@ -847,6 +864,74 @@ theorem theorem32_and_corollary35_counterexample :
           (multiSinkhornHalfSeq ceS ceU ceV t))) :=
   ⟨ceS_pos, ceU_pos, ceV_pos, ce_balanced, ceZ_feasible, fun t ↦
     ⟨ce_multiRowL1Error_ge t, ce_multiColL1Error_ge t, ce_row_kl_ge t, ce_col_kl_ge t⟩⟩
+
+/-- Refutation of the universal multi-set KL convergence claim (Theorem 3.2): even for strictly
+positive `S`, `U`, `V` admitting a strictly positive feasible plan `Z`, there exists `δ > 0`
+(`δ = 1 / 5184`) for which neither the active row nor the active column normalized KL divergence
+is ever `≤ δ`. -/
+theorem theorem32_not_universal :
+    ¬ (∀ (m n k : ℕ) [NeZero m] [NeZero n] [NeZero k]
+        (S : Matrix (Fin m) (Fin n) ℝ) (U : Fin k → Fin n → ℝ)
+        (V : Fin k → Fin m → ℝ) (Z : Matrix (Fin m) (Fin n) ℝ) (δ : ℝ),
+        (∀ i j, 0 < S i j) → (∀ η j, 0 < U η j) → (∀ η i, 0 < V η i) →
+        IsFeasiblePlan U V Z → 0 < δ →
+        ∃ t : ℕ,
+          vecKLDiv (normProb (V (cyclicIdx k t)))
+            (normProb (achievedRowMarginal (U (cyclicIdx k t))
+              (multiSinkhornSeq S U V t))) ≤ δ ∨
+          vecKLDiv (normProb (U (cyclicIdx k t)))
+            (normProb (achievedColMarginal (U (cyclicIdx k t))
+              (multiSinkhornHalfSeq S U V t))) ≤ δ) := by
+  intro h
+  obtain ⟨t, ht⟩ := h 2 2 2 ceS ceU ceV ceZ (1 / 5184)
+    ceS_pos ceU_pos ceV_pos ceZ_feasible (by norm_num)
+  have hrow := ce_row_kl_ge t
+  have hcol := ce_col_kl_ge t
+  rcases ht with h1 | h2 <;> linarith
+
+/-- Refutation of the universal multi-set $L_1$ convergence claim (Corollary 3.5): even for
+strictly positive `S`, `U`, `V` admitting a strictly positive feasible plan `Z`, there exists
+`ε > 0` (`ε = 1 / 24`) for which neither `multiRowL1Error` nor `multiColL1Error` is ever `≤ ε`. -/
+theorem corollary35_not_universal :
+    ¬ (∀ (m n k : ℕ) [NeZero m] [NeZero n] [NeZero k]
+        (S : Matrix (Fin m) (Fin n) ℝ) (U : Fin k → Fin n → ℝ)
+        (V : Fin k → Fin m → ℝ) (Z : Matrix (Fin m) (Fin n) ℝ) (ε : ℝ),
+        (∀ i j, 0 < S i j) → (∀ η j, 0 < U η j) → (∀ η i, 0 < V η i) →
+        IsFeasiblePlan U V Z → 0 < ε →
+        ∃ t : ℕ, multiRowL1Error S U V t ≤ ε ∨ multiColL1Error S U V t ≤ ε) := by
+  intro h
+  obtain ⟨t, ht⟩ := h 2 2 2 ceS ceU ceV ceZ (1 / 24)
+    ceS_pos ceU_pos ceV_pos ceZ_feasible (by norm_num)
+  have hrow := ce_multiRowL1Error_ge t
+  have hcol := ce_multiColL1Error_ge t
+  rcases ht with h1 | h2 <;> linarith
+
+/-- Real-valued pre-score matrix `W = [[τ * log 3, 0], [0, τ * log 3]]` whose entropic
+regularization `exp(W / τ)` equals `ceS`. -/
+def ceW (τ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  Matrix.of ![![τ * Real.log 3, 0], ![0, τ * Real.log 3]]
+
+/-- For any temperature `τ > 0`, `exp(ceW τ / τ) = ceS`. -/
+theorem ceW_exp_eq_ceS {τ : ℝ} (hτ : 0 < τ) :
+    (ceW τ).map (fun w ↦ Real.exp (w / τ)) = ceS := by
+  ext i j
+  rw [Matrix.map_apply]
+  fin_cases i <;> fin_cases j <;>
+    simp [ceW, ceS, mul_div_cancel_left₀ _ hτ.ne', Real.exp_log (by norm_num : (0 : ℝ) < 3)]
+
+/-- Refutation of general multi-set entropic-regularized $L_1$ convergence (Appendix C.3, Eq. 38)
+for `k ≥ 2`: for every temperature `τ > 0`, `S = exp(ceW τ / τ) = ceS`, `(ceU, ceV, ceZ)` is
+strictly positive, balanced, and feasible, yet `multiRowL1Error S ceU ceV t ≥ 1 / 2` and
+`multiColL1Error S ceU ceV t ≥ 1 / 12` for all `t : ℕ`. -/
+theorem appendixC3_entropic_nonconvergence_counterexample {τ : ℝ} (hτ : 0 < τ) :
+    let S := (ceW τ).map fun w ↦ Real.exp (w / τ)
+    S = ceS ∧ (∀ η j, 0 < ceU η j) ∧ (∀ η i, 0 < ceV η i) ∧
+    IsBalancedMarginals ceU ceV ∧ IsFeasiblePlan ceU ceV ceZ ∧
+    ∀ t : ℕ, 1 / 2 ≤ multiRowL1Error S ceU ceV t ∧ 1 / 12 ≤ multiColL1Error S ceU ceV t := by
+  have hS : (ceW τ).map (fun w ↦ Real.exp (w / τ)) = ceS := ceW_exp_eq_ceS hτ
+  refine ⟨hS, ceU_pos, ceV_pos, ce_balanced, ceZ_feasible, fun t ↦ ?_⟩
+  rw [hS]
+  exact ⟨ce_multiRowL1Error_ge t, ce_multiColL1Error_ge t⟩
 
 end StrictlyPositiveInstance
 
@@ -1049,143 +1134,312 @@ private lemma bin_seq_zero (i j : Fin 2) :
   · omega
   · omega
 
-private lemma bin_step_from_two (Γ : Matrix (Fin 2) (Fin 2) ℝ)
-    (h00 : Γ 0 0 = 1 / 4) (h01 : Γ 0 1 = 1 / 4) (h10 : Γ 1 0 = 3 / 4) (h11 : Γ 1 1 = 3 / 4) :
-    singleColStep (binU 0) (singleRowStep (binV 0) (binU 0) Γ) 0 0 = 3 / 4 ∧
-    singleColStep (binU 0) (singleRowStep (binV 0) (binU 0) Γ) 0 1 = 3 / 4 ∧
-    singleColStep (binU 0) (singleRowStep (binV 0) (binU 0) Γ) 1 0 = 1 / 4 ∧
-    singleColStep (binU 0) (singleRowStep (binV 0) (binU 0) Γ) 1 1 = 1 / 4 := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [singleColStep_apply_of_ne_zero _ _ _ (by rw [binU_00]; norm_num), Fin.sum_univ_two,
-      singleRowStep_apply, singleRowStep_apply, Fin.sum_univ_two, Fin.sum_univ_two,
-      h00, h01, h10, h11, binU_00, binU_01, binV_00, binV_01]
-    norm_num
-  · rw [singleColStep_apply_of_zero _ _ _ binU_01, singleRowStep_apply, Fin.sum_univ_two,
-      h00, h01, binU_00, binU_01, binV_00]
-    norm_num
-  · rw [singleColStep_apply_of_ne_zero _ _ _ (by rw [binU_00]; norm_num), Fin.sum_univ_two,
-      singleRowStep_apply, singleRowStep_apply, Fin.sum_univ_two, Fin.sum_univ_two,
-      h00, h01, h10, h11, binU_00, binU_01, binV_00, binV_01]
-    norm_num
-  · rw [singleColStep_apply_of_zero _ _ _ binU_01, singleRowStep_apply, Fin.sum_univ_two,
-      h10, h11, binU_00, binU_01, binV_01]
-    norm_num
-
-private lemma bin_step_from_one (Γ : Matrix (Fin 2) (Fin 2) ℝ)
-    (h00 : Γ 0 0 = 3 / 4) (h01 : Γ 0 1 = 3 / 4) (h10 : Γ 1 0 = 1 / 4) (h11 : Γ 1 1 = 1 / 4) :
-    singleColStep (binU 1) (singleRowStep (binV 1) (binU 1) Γ) 0 0 = 1 / 4 ∧
-    singleColStep (binU 1) (singleRowStep (binV 1) (binU 1) Γ) 0 1 = 1 / 4 ∧
-    singleColStep (binU 1) (singleRowStep (binV 1) (binU 1) Γ) 1 0 = 3 / 4 ∧
-    singleColStep (binU 1) (singleRowStep (binV 1) (binU 1) Γ) 1 1 = 3 / 4 := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [singleColStep_apply_of_zero _ _ _ binU_10, singleRowStep_apply, Fin.sum_univ_two,
-      h00, h01, binU_10, binU_11, binV_10]
-    norm_num
-  · rw [singleColStep_apply_of_ne_zero _ _ _ (by rw [binU_11]; norm_num), Fin.sum_univ_two,
-      singleRowStep_apply, singleRowStep_apply, Fin.sum_univ_two, Fin.sum_univ_two,
-      h00, h01, h10, h11, binU_10, binU_11, binV_10, binV_11]
-    norm_num
-  · rw [singleColStep_apply_of_zero _ _ _ binU_10, singleRowStep_apply, Fin.sum_univ_two,
-      h10, h11, binU_10, binU_11, binV_11]
-    norm_num
-  · rw [singleColStep_apply_of_ne_zero _ _ _ (by rw [binU_11]; norm_num), Fin.sum_univ_two,
-      singleRowStep_apply, singleRowStep_apply, Fin.sum_univ_two, Fin.sum_univ_two,
-      h00, h01, h10, h11, binU_10, binU_11, binV_10, binV_11]
-    norm_num
-
 private lemma bin_seq_one :
     multiSinkhornSeq binS binU binV 1 0 0 = 3 / 4 ∧
-    multiSinkhornSeq binS binU binV 1 0 1 = 3 / 4 ∧
+    multiSinkhornSeq binS binU binV 1 0 1 = 1 / 2 ∧
     multiSinkhornSeq binS binU binV 1 1 0 = 1 / 4 ∧
-    multiSinkhornSeq binS binU binV 1 1 1 = 1 / 4 := by
+    multiSinkhornSeq binS binU binV 1 1 1 = 1 / 2 := by
   change multiSinkhornSeq binS binU binV (0 + 1) 0 0 = 3 / 4 ∧
-    multiSinkhornSeq binS binU binV (0 + 1) 0 1 = 3 / 4 ∧
+    multiSinkhornSeq binS binU binV (0 + 1) 0 1 = 1 / 2 ∧
     multiSinkhornSeq binS binU binV (0 + 1) 1 0 = 1 / 4 ∧
-    multiSinkhornSeq binS binU binV (0 + 1) 1 1 = 1 / 4
+    multiSinkhornSeq binS binU binV (0 + 1) 1 1 = 1 / 2
   rw [multiSinkhornSeq_succ, cyclicIdx_two_even 0]
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [singleColStep_apply_of_ne_zero _ _ _ (by rw [binU_00]; norm_num), Fin.sum_univ_two,
-      singleRowStep_apply, singleRowStep_apply, Fin.sum_univ_two, Fin.sum_univ_two,
+      singleRowStep_apply_of_ne_zero _ _ _ _ (by rw [binU_00]; norm_num),
+      singleRowStep_apply_of_ne_zero _ _ _ _ (by rw [binU_00]; norm_num),
+      Fin.sum_univ_two, Fin.sum_univ_two,
       bin_seq_zero, bin_seq_zero, bin_seq_zero, bin_seq_zero, binU_00, binU_01, binV_00, binV_01]
     norm_num
-  · rw [singleColStep_apply_of_zero _ _ _ binU_01, singleRowStep_apply, Fin.sum_univ_two,
-      bin_seq_zero, bin_seq_zero, binU_00, binU_01, binV_00]
+  · rw [singleColStep_apply_of_zero _ _ _ binU_01,
+      singleRowStep_apply_of_zero _ _ _ _ binU_01, bin_seq_zero]
+  · rw [singleColStep_apply_of_ne_zero _ _ _ (by rw [binU_00]; norm_num), Fin.sum_univ_two,
+      singleRowStep_apply_of_ne_zero _ _ _ _ (by rw [binU_00]; norm_num),
+      singleRowStep_apply_of_ne_zero _ _ _ _ (by rw [binU_00]; norm_num),
+      Fin.sum_univ_two, Fin.sum_univ_two,
+      bin_seq_zero, bin_seq_zero, bin_seq_zero, bin_seq_zero, binU_00, binU_01, binV_00, binV_01]
+    norm_num
+  · rw [singleColStep_apply_of_zero _ _ _ binU_01,
+      singleRowStep_apply_of_zero _ _ _ _ binU_01, bin_seq_zero]
+
+private lemma bin_seq_two : multiSinkhornSeq binS binU binV 2 = binZ := by
+  obtain ⟨h00, h01, h10, h11⟩ := bin_seq_one
+  change multiSinkhornSeq binS binU binV (1 + 1) = binZ
+  rw [multiSinkhornSeq_succ, cyclicIdx_two_odd 0]
+  ext i j
+  rcases i with ⟨_ | _ | _, hi⟩ <;> rcases j with ⟨_ | _ | _, hj⟩
+  · change singleColStep (binU 1) (singleRowStep (binV 1) (binU 1) _) 0 0 = binZ 0 0
+    rw [singleColStep_apply_of_zero _ _ _ binU_10,
+      singleRowStep_apply_of_zero _ _ _ _ binU_10, h00, binZ_00]
+  · change singleColStep (binU 1) (singleRowStep (binV 1) (binU 1) _) 0 1 = binZ 0 1
+    rw [singleColStep_apply_of_ne_zero _ _ _ (by rw [binU_11]; norm_num), Fin.sum_univ_two,
+      singleRowStep_apply_of_ne_zero _ _ _ _ (by rw [binU_11]; norm_num),
+      singleRowStep_apply_of_ne_zero _ _ _ _ (by rw [binU_11]; norm_num),
+      Fin.sum_univ_two, Fin.sum_univ_two,
+      h00, h01, h10, h11, binU_10, binU_11, binV_10, binV_11, binZ_01]
+    norm_num
+  · omega
+  · change singleColStep (binU 1) (singleRowStep (binV 1) (binU 1) _) 1 0 = binZ 1 0
+    rw [singleColStep_apply_of_zero _ _ _ binU_10,
+      singleRowStep_apply_of_zero _ _ _ _ binU_10, h10, binZ_10]
+  · change singleColStep (binU 1) (singleRowStep (binV 1) (binU 1) _) 1 1 = binZ 1 1
+    rw [singleColStep_apply_of_ne_zero _ _ _ (by rw [binU_11]; norm_num), Fin.sum_univ_two,
+      singleRowStep_apply_of_ne_zero _ _ _ _ (by rw [binU_11]; norm_num),
+      singleRowStep_apply_of_ne_zero _ _ _ _ (by rw [binU_11]; norm_num),
+      Fin.sum_univ_two, Fin.sum_univ_two,
+      h00, h01, h10, h11, binU_10, binU_11, binV_10, binV_11, binZ_11]
+    norm_num
+  · omega
+  · omega
+  · omega
+  · omega
+
+private lemma bin_fixed_row (η : Fin 2) :
+    singleRowStep (binV η) (binU η) binZ = binZ := by
+  ext i j
+  rw [singleRowStep_apply]
+  split_ifs with huj
+  · rfl
+  · have hrow : ∑ j', binZ i j' * binU η j' = binV η i :=
+      ((isFeasiblePlan_iff binU binV binZ).mp binZ_feasible).2.2 η i
+    rw [hrow, mul_div_cancel_right₀ _ (binV_pos η i).ne']
+
+private lemma bin_fixed_col (η : Fin 2) :
+    singleColStep (binU η) binZ = binZ := by
+  ext i j
+  rw [singleColStep_apply]
+  split_ifs with huj
+  · rfl
+  · have hcol : ∑ i', binZ i' j * binU η j = binU η j := by
+      rw [← Finset.sum_mul, ((isFeasiblePlan_iff binU binV binZ).mp binZ_feasible).2.1 j, one_mul]
+    rw [hcol, mul_div_cancel_right₀ _ huj]
+
+private lemma bin_seq_ge_two {t : ℕ} (ht : 2 ≤ t) :
+    multiSinkhornSeq binS binU binV t = binZ ∧
+      multiSinkhornHalfSeq binS binU binV t = binZ := by
+  obtain ⟨m, rfl⟩ : ∃ m, t = m + 2 := ⟨t - 2, (Nat.sub_add_cancel ht).symm⟩
+  have hseq : ∀ m : ℕ, multiSinkhornSeq binS binU binV (m + 2) = binZ := by
+    intro m
+    induction m with
+    | zero => exact bin_seq_two
+    | succ m ih =>
+      rw [show m + 1 + 2 = (m + 2) + 1 by ring, multiSinkhornSeq_succ, ih,
+        bin_fixed_row, bin_fixed_col]
+  refine ⟨hseq m, ?_⟩
+  rw [multiSinkhornHalfSeq_eq, hseq m, bin_fixed_row]
+
+/-- Under symmetric zero-weight skipping (`u_{η,j} = 0` per Appendix C.1), the binary-weight
+instance `(binS, binU, binV)` reaches the unique feasible plan `binZ` in 2 iterations and remains
+exact (`multiRowL1Error = 0` and `multiColL1Error = 0`) for all `t ≥ 2`. -/
+theorem binS_binU_binV_converges :
+    (∀ i j, 0 < binS i j) ∧ (∀ η j, binU η j = 0 ∨ binU η j = 1) ∧
+    (∀ η i, 0 < binV η i) ∧ IsBalancedMarginals binU binV ∧ IsFeasiblePlan binU binV binZ ∧
+    multiSinkhornSeq binS binU binV 2 = binZ ∧
+    ∀ t : ℕ, 2 ≤ t →
+      multiSinkhornSeq binS binU binV t = binZ ∧
+      multiSinkhornHalfSeq binS binU binV t = binZ ∧
+      multiRowL1Error binS binU binV t = 0 ∧
+      multiColL1Error binS binU binV t = 0 := by
+  refine ⟨binS_pos, binU_binary, binV_pos, bin_balanced, binZ_feasible, bin_seq_two,
+    fun t ht ↦ ?_⟩
+  obtain ⟨hfull, hhalf⟩ := bin_seq_ge_two ht
+  refine ⟨hfull, hhalf, ?_, ?_⟩
+  · rw [multiRowL1Error_apply, hfull]
+    have hrow : achievedRowMarginal (binU (cyclicIdx 2 t)) binZ = binV (cyclicIdx 2 t) := by
+      ext i
+      rw [achievedRowMarginal_apply]
+      exact ((isFeasiblePlan_iff binU binV binZ).mp binZ_feasible).2.2 (cyclicIdx 2 t) i
+    rw [hrow, marginalL1Error_self]
+  · rw [multiColL1Error_apply, hhalf]
+    have hcol : achievedColMarginal (binU (cyclicIdx 2 t)) binZ = binU (cyclicIdx 2 t) := by
+      ext j
+      rw [achievedColMarginal_apply]
+      exact binZ_feasible.col_marginal_eq (cyclicIdx 2 t) j
+    rw [hcol, marginalL1Error_self]
+
+/-- Literal row-normalization step of Eq. (7) / Algorithm 2 without skipping `u j = 0`. -/
+def unskippedRowStep {m n : ℕ} (v : Fin m → ℝ) (u : Fin n → ℝ)
+    (Γ : Matrix (Fin m) (Fin n) ℝ) : Matrix (Fin m) (Fin n) ℝ :=
+  Matrix.of fun i j ↦ Γ i j * v i / ∑ j', Γ i j' * u j'
+
+private lemma unskippedRowStep_apply {m n : ℕ} (v : Fin m → ℝ) (u : Fin n → ℝ)
+    (Γ : Matrix (Fin m) (Fin n) ℝ) (i : Fin m) (j : Fin n) :
+    unskippedRowStep v u Γ i j = Γ i j * v i / ∑ j', Γ i j' * u j' := (rfl)
+
+/-- Multi-set Sinkhorn sequence using `unskippedRowStep` (row normalization without `u j = 0`
+skipping) and `singleColStep` (column normalization skipping `u j = 0`). -/
+def unskippedMultiSinkhornSeq {m n k : ℕ} [NeZero k]
+    (S : Matrix (Fin m) (Fin n) ℝ) (U : Fin k → Fin n → ℝ)
+    (V : Fin k → Fin m → ℝ) : ℕ → Matrix (Fin m) (Fin n) ℝ
+  | 0 => initPlan S
+  | t + 1 =>
+    let η := cyclicIdx k t
+    singleColStep (U η) (unskippedRowStep (V η) (U η) (unskippedMultiSinkhornSeq S U V t))
+
+private lemma unskippedMultiSinkhornSeq_zero {m n k : ℕ} [NeZero k]
+    (S : Matrix (Fin m) (Fin n) ℝ) (U : Fin k → Fin n → ℝ)
+    (V : Fin k → Fin m → ℝ) :
+    unskippedMultiSinkhornSeq S U V 0 = initPlan S := (rfl)
+
+private lemma unskippedMultiSinkhornSeq_succ {m n k : ℕ} [NeZero k]
+    (S : Matrix (Fin m) (Fin n) ℝ) (U : Fin k → Fin n → ℝ)
+    (V : Fin k → Fin m → ℝ) (t : ℕ) :
+    unskippedMultiSinkhornSeq S U V (t + 1) =
+      singleColStep (U (cyclicIdx k t))
+        (unskippedRowStep (V (cyclicIdx k t)) (U (cyclicIdx k t))
+          (unskippedMultiSinkhornSeq S U V t)) := (rfl)
+
+private lemma unskipped_bin_seq_zero (i j : Fin 2) :
+    unskippedMultiSinkhornSeq binS binU binV 0 i j = 1 / 2 := by
+  rw [unskippedMultiSinkhornSeq_zero]
+  simpa [multiSinkhornSeq_zero] using bin_seq_zero i j
+
+private lemma unskipped_bin_step_from_two (Γ : Matrix (Fin 2) (Fin 2) ℝ)
+    (h00 : Γ 0 0 = 1 / 4) (h01 : Γ 0 1 = 1 / 4) (h10 : Γ 1 0 = 3 / 4) (h11 : Γ 1 1 = 3 / 4) :
+    singleColStep (binU 0) (unskippedRowStep (binV 0) (binU 0) Γ) 0 0 = 3 / 4 ∧
+    singleColStep (binU 0) (unskippedRowStep (binV 0) (binU 0) Γ) 0 1 = 3 / 4 ∧
+    singleColStep (binU 0) (unskippedRowStep (binV 0) (binU 0) Γ) 1 0 = 1 / 4 ∧
+    singleColStep (binU 0) (unskippedRowStep (binV 0) (binU 0) Γ) 1 1 = 1 / 4 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [singleColStep_apply_of_ne_zero _ _ _ (by rw [binU_00]; norm_num), Fin.sum_univ_two,
+      unskippedRowStep_apply, unskippedRowStep_apply, Fin.sum_univ_two, Fin.sum_univ_two,
+      h00, h01, h10, h11, binU_00, binU_01, binV_00, binV_01]
+    norm_num
+  · rw [singleColStep_apply_of_zero _ _ _ binU_01, unskippedRowStep_apply, Fin.sum_univ_two,
+      h00, h01, binU_00, binU_01, binV_00]
     norm_num
   · rw [singleColStep_apply_of_ne_zero _ _ _ (by rw [binU_00]; norm_num), Fin.sum_univ_two,
-      singleRowStep_apply, singleRowStep_apply, Fin.sum_univ_two, Fin.sum_univ_two,
-      bin_seq_zero, bin_seq_zero, bin_seq_zero, bin_seq_zero, binU_00, binU_01, binV_00, binV_01]
+      unskippedRowStep_apply, unskippedRowStep_apply, Fin.sum_univ_two, Fin.sum_univ_two,
+      h00, h01, h10, h11, binU_00, binU_01, binV_00, binV_01]
     norm_num
-  · rw [singleColStep_apply_of_zero _ _ _ binU_01, singleRowStep_apply, Fin.sum_univ_two,
-      bin_seq_zero, bin_seq_zero, binU_00, binU_01, binV_01]
+  · rw [singleColStep_apply_of_zero _ _ _ binU_01, unskippedRowStep_apply, Fin.sum_univ_two,
+      h10, h11, binU_00, binU_01, binV_01]
     norm_num
 
-private lemma bin_seq_cycle (q : ℕ) :
-    (multiSinkhornSeq binS binU binV (2 * q + 1) 0 0 = 3 / 4 ∧
-      multiSinkhornSeq binS binU binV (2 * q + 1) 0 1 = 3 / 4 ∧
-      multiSinkhornSeq binS binU binV (2 * q + 1) 1 0 = 1 / 4 ∧
-      multiSinkhornSeq binS binU binV (2 * q + 1) 1 1 = 1 / 4) ∧
-    (multiSinkhornSeq binS binU binV (2 * q + 2) 0 0 = 1 / 4 ∧
-      multiSinkhornSeq binS binU binV (2 * q + 2) 0 1 = 1 / 4 ∧
-      multiSinkhornSeq binS binU binV (2 * q + 2) 1 0 = 3 / 4 ∧
-      multiSinkhornSeq binS binU binV (2 * q + 2) 1 1 = 3 / 4) := by
+private lemma unskipped_bin_step_from_one (Γ : Matrix (Fin 2) (Fin 2) ℝ)
+    (h00 : Γ 0 0 = 3 / 4) (h01 : Γ 0 1 = 3 / 4) (h10 : Γ 1 0 = 1 / 4) (h11 : Γ 1 1 = 1 / 4) :
+    singleColStep (binU 1) (unskippedRowStep (binV 1) (binU 1) Γ) 0 0 = 1 / 4 ∧
+    singleColStep (binU 1) (unskippedRowStep (binV 1) (binU 1) Γ) 0 1 = 1 / 4 ∧
+    singleColStep (binU 1) (unskippedRowStep (binV 1) (binU 1) Γ) 1 0 = 3 / 4 ∧
+    singleColStep (binU 1) (unskippedRowStep (binV 1) (binU 1) Γ) 1 1 = 3 / 4 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [singleColStep_apply_of_zero _ _ _ binU_10, unskippedRowStep_apply, Fin.sum_univ_two,
+      h00, h01, binU_10, binU_11, binV_10]
+    norm_num
+  · rw [singleColStep_apply_of_ne_zero _ _ _ (by rw [binU_11]; norm_num), Fin.sum_univ_two,
+      unskippedRowStep_apply, unskippedRowStep_apply, Fin.sum_univ_two, Fin.sum_univ_two,
+      h00, h01, h10, h11, binU_10, binU_11, binV_10, binV_11]
+    norm_num
+  · rw [singleColStep_apply_of_zero _ _ _ binU_10, unskippedRowStep_apply, Fin.sum_univ_two,
+      h10, h11, binU_10, binU_11, binV_11]
+    norm_num
+  · rw [singleColStep_apply_of_ne_zero _ _ _ (by rw [binU_11]; norm_num), Fin.sum_univ_two,
+      unskippedRowStep_apply, unskippedRowStep_apply, Fin.sum_univ_two, Fin.sum_univ_two,
+      h00, h01, h10, h11, binU_10, binU_11, binV_10, binV_11]
+    norm_num
+
+private lemma unskipped_bin_seq_one :
+    unskippedMultiSinkhornSeq binS binU binV 1 0 0 = 3 / 4 ∧
+    unskippedMultiSinkhornSeq binS binU binV 1 0 1 = 3 / 4 ∧
+    unskippedMultiSinkhornSeq binS binU binV 1 1 0 = 1 / 4 ∧
+    unskippedMultiSinkhornSeq binS binU binV 1 1 1 = 1 / 4 := by
+  change unskippedMultiSinkhornSeq binS binU binV (0 + 1) 0 0 = 3 / 4 ∧
+    unskippedMultiSinkhornSeq binS binU binV (0 + 1) 0 1 = 3 / 4 ∧
+    unskippedMultiSinkhornSeq binS binU binV (0 + 1) 1 0 = 1 / 4 ∧
+    unskippedMultiSinkhornSeq binS binU binV (0 + 1) 1 1 = 1 / 4
+  rw [unskippedMultiSinkhornSeq_succ, cyclicIdx_two_even 0]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [singleColStep_apply_of_ne_zero _ _ _ (by rw [binU_00]; norm_num), Fin.sum_univ_two,
+      unskippedRowStep_apply, unskippedRowStep_apply, Fin.sum_univ_two, Fin.sum_univ_two,
+      unskipped_bin_seq_zero, unskipped_bin_seq_zero, unskipped_bin_seq_zero,
+      unskipped_bin_seq_zero, binU_00, binU_01, binV_00, binV_01]
+    norm_num
+  · rw [singleColStep_apply_of_zero _ _ _ binU_01, unskippedRowStep_apply, Fin.sum_univ_two,
+      unskipped_bin_seq_zero, unskipped_bin_seq_zero, binU_00, binU_01, binV_00]
+    norm_num
+  · rw [singleColStep_apply_of_ne_zero _ _ _ (by rw [binU_00]; norm_num), Fin.sum_univ_two,
+      unskippedRowStep_apply, unskippedRowStep_apply, Fin.sum_univ_two, Fin.sum_univ_two,
+      unskipped_bin_seq_zero, unskipped_bin_seq_zero, unskipped_bin_seq_zero,
+      unskipped_bin_seq_zero, binU_00, binU_01, binV_00, binV_01]
+    norm_num
+  · rw [singleColStep_apply_of_zero _ _ _ binU_01, unskippedRowStep_apply, Fin.sum_univ_two,
+      unskipped_bin_seq_zero, unskipped_bin_seq_zero, binU_00, binU_01, binV_01]
+    norm_num
+
+private lemma unskipped_bin_seq_cycle (q : ℕ) :
+    (unskippedMultiSinkhornSeq binS binU binV (2 * q + 1) 0 0 = 3 / 4 ∧
+      unskippedMultiSinkhornSeq binS binU binV (2 * q + 1) 0 1 = 3 / 4 ∧
+      unskippedMultiSinkhornSeq binS binU binV (2 * q + 1) 1 0 = 1 / 4 ∧
+      unskippedMultiSinkhornSeq binS binU binV (2 * q + 1) 1 1 = 1 / 4) ∧
+    (unskippedMultiSinkhornSeq binS binU binV (2 * q + 2) 0 0 = 1 / 4 ∧
+      unskippedMultiSinkhornSeq binS binU binV (2 * q + 2) 0 1 = 1 / 4 ∧
+      unskippedMultiSinkhornSeq binS binU binV (2 * q + 2) 1 0 = 3 / 4 ∧
+      unskippedMultiSinkhornSeq binS binU binV (2 * q + 2) 1 1 = 3 / 4) := by
   induction q with
   | zero =>
-    obtain ⟨h00, h01, h10, h11⟩ := bin_seq_one
+    obtain ⟨h00, h01, h10, h11⟩ := unskipped_bin_seq_one
     refine ⟨⟨h00, h01, h10, h11⟩, ?_⟩
     have hsucc : 2 * 0 + 2 = 1 + 1 := rfl
-    rw [hsucc, multiSinkhornSeq_succ, cyclicIdx_two_odd 0]
-    exact bin_step_from_one _ h00 h01 h10 h11
+    rw [hsucc, unskippedMultiSinkhornSeq_succ, cyclicIdx_two_odd 0]
+    exact unskipped_bin_step_from_one _ h00 h01 h10 h11
   | succ q ih =>
     obtain ⟨_, e00, e01, e10, e11⟩ := ih
     have hodd_eq : 2 * (q + 1) + 1 = (2 * q + 2) + 1 := by ring
     have hodd :
-        multiSinkhornSeq binS binU binV (2 * (q + 1) + 1) 0 0 = 3 / 4 ∧
-        multiSinkhornSeq binS binU binV (2 * (q + 1) + 1) 0 1 = 3 / 4 ∧
-        multiSinkhornSeq binS binU binV (2 * (q + 1) + 1) 1 0 = 1 / 4 ∧
-        multiSinkhornSeq binS binU binV (2 * (q + 1) + 1) 1 1 = 1 / 4 := by
+        unskippedMultiSinkhornSeq binS binU binV (2 * (q + 1) + 1) 0 0 = 3 / 4 ∧
+        unskippedMultiSinkhornSeq binS binU binV (2 * (q + 1) + 1) 0 1 = 3 / 4 ∧
+        unskippedMultiSinkhornSeq binS binU binV (2 * (q + 1) + 1) 1 0 = 1 / 4 ∧
+        unskippedMultiSinkhornSeq binS binU binV (2 * (q + 1) + 1) 1 1 = 1 / 4 := by
       have hcyc : cyclicIdx 2 (2 * q + 2) = 0 := by
         rw [show 2 * q + 2 = 2 * (q + 1) by ring]
         exact cyclicIdx_two_even (q + 1)
-      rw [hodd_eq, multiSinkhornSeq_succ (t := 2 * q + 2), hcyc]
-      exact bin_step_from_two _ e00 e01 e10 e11
+      rw [hodd_eq, unskippedMultiSinkhornSeq_succ (t := 2 * q + 2), hcyc]
+      exact unskipped_bin_step_from_two _ e00 e01 e10 e11
     obtain ⟨o00, o01, o10, o11⟩ := hodd
     have hev_eq : 2 * (q + 1) + 2 = (2 * (q + 1) + 1) + 1 := by ring
     refine ⟨⟨o00, o01, o10, o11⟩, ?_⟩
-    rw [hev_eq, multiSinkhornSeq_succ (t := 2 * (q + 1) + 1), cyclicIdx_two_odd (q + 1)]
-    exact bin_step_from_one _ o00 o01 o10 o11
+    rw [hev_eq, unskippedMultiSinkhornSeq_succ (t := 2 * (q + 1) + 1), cyclicIdx_two_odd (q + 1)]
+    exact unskipped_bin_step_from_one _ o00 o01 o10 o11
 
-/-- Non-convergence even for binary weights `u_{η, j} ∈ {0, 1}`: on `(binS, binU, binV, binZ)`,
-for every `t ≥ 1`, `multiRowL1Error binS binU binV t = 1` and the active row normalized KL
-divergence equals `(1 / 2) * log 3 > 0`. -/
+/-- Non-convergence for binary weights `u_{η, j} ∈ {0, 1}` when the row step is implemented
+literally as Eq. (7) (`unskippedRowStep`, without skipping `u_{η, j} = 0`): on
+`(binS, binU, binV, binZ)`, for every `t ≥ 1`, `unskippedMultiSinkhornSeq binS binU binV t`
+oscillates in a period-2 cycle with active row `L₁` error `1` and active row normalized KL
+divergence `(1 / 2) * Real.log 3 > 0`. (Contrast `binS_binU_binV_converges`, where symmetric
+zero-weight skipping in `singleRowStep` achieves exact convergence at `t = 2`.) -/
 theorem binaryU_nonconvergence_counterexample :
     (∀ i j, 0 < binS i j) ∧ (∀ η j, binU η j = 0 ∨ binU η j = 1) ∧
     (∀ η i, 0 < binV η i) ∧ IsBalancedMarginals binU binV ∧ IsFeasiblePlan binU binV binZ ∧
     ∀ t : ℕ, 1 ≤ t →
-      multiRowL1Error binS binU binV t = 1 ∧
+      marginalL1Error (binV (cyclicIdx 2 t))
+          (achievedRowMarginal (binU (cyclicIdx 2 t))
+            (unskippedMultiSinkhornSeq binS binU binV t)) = 1 ∧
       vecKLDiv (normProb (binV (cyclicIdx 2 t)))
           (normProb (achievedRowMarginal (binU (cyclicIdx 2 t))
-            (multiSinkhornSeq binS binU binV t))) =
+            (unskippedMultiSinkhornSeq binS binU binV t))) =
         (1 / 2) * Real.log 3 ∧
       0 < vecKLDiv (normProb (binV (cyclicIdx 2 t)))
         (normProb (achievedRowMarginal (binU (cyclicIdx 2 t))
-          (multiSinkhornSeq binS binU binV t))) := by
+          (unskippedMultiSinkhornSeq binS binU binV t))) := by
   refine ⟨binS_pos, binU_binary, binV_pos, bin_balanced, binZ_feasible, fun t ht ↦ ?_⟩
   obtain ⟨m, rfl⟩ : ∃ m, t = m + 1 := ⟨t - 1, (Nat.sub_add_cancel ht).symm⟩
   obtain ⟨q, rfl | rfl⟩ := Nat.even_or_odd' m
-  · obtain ⟨⟨o00, o01, o10, o11⟩, _⟩ := bin_seq_cycle q
-    have hach0 : achievedRowMarginal (binU 1) (multiSinkhornSeq binS binU binV (2 * q + 1)) 0 =
-        3 / 4 := by
+  · obtain ⟨⟨o00, o01, o10, o11⟩, _⟩ := unskipped_bin_seq_cycle q
+    have hach0 : achievedRowMarginal (binU 1)
+        (unskippedMultiSinkhornSeq binS binU binV (2 * q + 1)) 0 = 3 / 4 := by
       rw [achievedRowMarginal_apply, Fin.sum_univ_two, o00, o01, binU_10, binU_11]; norm_num
-    have hach1 : achievedRowMarginal (binU 1) (multiSinkhornSeq binS binU binV (2 * q + 1)) 1 =
-        1 / 4 := by
+    have hach1 : achievedRowMarginal (binU 1)
+        (unskippedMultiSinkhornSeq binS binU binV (2 * q + 1)) 1 = 1 / 4 := by
       rw [achievedRowMarginal_apply, Fin.sum_univ_two, o10, o11, binU_10, binU_11]; norm_num
-    have hl1 : multiRowL1Error binS binU binV (2 * q + 1) = 1 := by
-      rw [multiRowL1Error_apply, cyclicIdx_two_odd q, marginalL1Error_apply, Fin.sum_univ_two,
+    have hl1 : marginalL1Error (binV (cyclicIdx 2 (2 * q + 1)))
+        (achievedRowMarginal (binU (cyclicIdx 2 (2 * q + 1)))
+          (unskippedMultiSinkhornSeq binS binU binV (2 * q + 1))) = 1 := by
+      rw [cyclicIdx_two_odd q, marginalL1Error_apply, Fin.sum_univ_two,
         hach0, hach1, binV_10, binV_11]
       norm_num
     have hkl : vecKLDiv (normProb (binV (cyclicIdx 2 (2 * q + 1))))
         (normProb (achievedRowMarginal (binU (cyclicIdx 2 (2 * q + 1)))
-          (multiSinkhornSeq binS binU binV (2 * q + 1)))) = (1 / 2) * Real.log 3 := by
+          (unskippedMultiSinkhornSeq binS binU binV (2 * q + 1)))) = (1 / 2) * Real.log 3 := by
       rw [cyclicIdx_two_odd q, vecKLDiv_apply, Fin.sum_univ_two, normProb_apply, normProb_apply,
         normProb_apply, normProb_apply, totalMass_apply, totalMass_apply, Fin.sum_univ_two,
         Fin.sum_univ_two, hach0, hach1, binV_10, binV_11]
@@ -1200,24 +1454,27 @@ theorem binaryU_nonconvergence_counterexample :
       rw [h1, h2, hlog]
       ring
     exact ⟨hl1, hkl, by rw [hkl]; exact mul_pos (by norm_num) (Real.log_pos (by norm_num))⟩
-  · obtain ⟨_, e00, e01, e10, e11⟩ := bin_seq_cycle q
+  · obtain ⟨_, e00, e01, e10, e11⟩ := unskipped_bin_seq_cycle q
     have hev_eq : (2 * q + 1) + 1 = 2 * q + 2 := rfl
     have hidx : cyclicIdx 2 ((2 * q + 1) + 1) = 0 := by
       rw [hev_eq]
       exact cyclicIdx_two_even (q + 1)
     have hach0 : achievedRowMarginal (binU 0)
-        (multiSinkhornSeq binS binU binV ((2 * q + 1) + 1)) 0 = 1 / 4 := by
+        (unskippedMultiSinkhornSeq binS binU binV ((2 * q + 1) + 1)) 0 = 1 / 4 := by
       rw [achievedRowMarginal_apply, Fin.sum_univ_two, hev_eq, e00, e01, binU_00, binU_01]; norm_num
     have hach1 : achievedRowMarginal (binU 0)
-        (multiSinkhornSeq binS binU binV ((2 * q + 1) + 1)) 1 = 3 / 4 := by
+        (unskippedMultiSinkhornSeq binS binU binV ((2 * q + 1) + 1)) 1 = 3 / 4 := by
       rw [achievedRowMarginal_apply, Fin.sum_univ_two, hev_eq, e10, e11, binU_00, binU_01]; norm_num
-    have hl1 : multiRowL1Error binS binU binV ((2 * q + 1) + 1) = 1 := by
-      rw [multiRowL1Error_apply, hidx, marginalL1Error_apply, Fin.sum_univ_two,
+    have hl1 : marginalL1Error (binV (cyclicIdx 2 ((2 * q + 1) + 1)))
+        (achievedRowMarginal (binU (cyclicIdx 2 ((2 * q + 1) + 1)))
+          (unskippedMultiSinkhornSeq binS binU binV ((2 * q + 1) + 1))) = 1 := by
+      rw [hidx, marginalL1Error_apply, Fin.sum_univ_two,
         hach0, hach1, binV_00, binV_01]
       norm_num
     have hkl : vecKLDiv (normProb (binV (cyclicIdx 2 ((2 * q + 1) + 1))))
         (normProb (achievedRowMarginal (binU (cyclicIdx 2 ((2 * q + 1) + 1)))
-          (multiSinkhornSeq binS binU binV ((2 * q + 1) + 1)))) = (1 / 2) * Real.log 3 := by
+          (unskippedMultiSinkhornSeq binS binU binV ((2 * q + 1) + 1)))) =
+        (1 / 2) * Real.log 3 := by
       rw [hidx, vecKLDiv_apply, Fin.sum_univ_two, normProb_apply, normProb_apply,
         normProb_apply, normProb_apply, totalMass_apply, totalMass_apply, Fin.sum_univ_two,
         Fin.sum_univ_two, hach0, hach1, binV_00, binV_01]

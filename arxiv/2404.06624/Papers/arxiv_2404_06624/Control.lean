@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Maggi, Alois Herzog, Azra
    Zejnilagic, Christophe Grangeat, "Smooth Actual EIRP Control for EMF Compliance with Minimum
-   Traffic Guarantees", arXiv:2404.06624 (v1), https://arxiv.org/abs/2404.06624. Original paper
+   Traffic Guarantees", arXiv:2404.06624 (v5), https://arxiv.org/abs/2404.06624. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2404_06624.DPP
 
 This module formalizes Section IV-C (Equation (21) and Algorithm 4) of Lorenzo Maggi, Aloïs Herzog,
 Azra Zejnilagic, and Christophe Grangeat, *Smooth Actual EIRP Control for EMF Compliance with
-Minimum Traffic Guarantees* (`arXiv:2404.06624v1`), while re-exporting Sections IV-A--IV-B and
+Minimum Traffic Guarantees* (`arXiv:2404.06624v5`), while re-exporting Sections IV-A--IV-B and
 Appendix G from `Papers.«arxiv-2404.06624».DPP`.
 
 ## Main declarations

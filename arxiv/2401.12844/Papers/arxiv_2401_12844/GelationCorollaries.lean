@@ -60,9 +60,8 @@ standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `multicomponent_smoluchowski_through_pde.tex`
-(`arXiv:2401.12844v1`), Section 2 (`\label{cor:gelation_time}`,
-`\label{cor:sol_multicomponent_smolochukowski}`) and Section 3.4
-(`\label{sec:proof_of_corollaries}`).
+(`arXiv:2401.12844v1`), Section 2 (Corollary 2.4, Corollary 2.5) and Section 3.4
+(proofs of Corollaries 2.4–2.6).
 -/
 
 public section
@@ -629,7 +628,9 @@ theorem isGelationTime_reducedSmoluchowskiSol_criticalGelationTime {m : ℕ} [No
     {A : Matrix (Fin m) (Fin m) ℝ} {p : Fin m → ℝ}
     (hA_symm : A.IsSymm) (hA_irr : A.IsIrreducible) (hp_pos : ∀ i, 0 < p i) :
     IsGelationTime (reducedSmoluchowskiSol A (monodisperseInit p)) (criticalGelationTime A p) := by
-  refine (isGelationTime_iff _ _).mpr ⟨criticalGelationTime_pos hA_irr hp_pos, ?_, ?_⟩
+  refine (isGelationTime_iff _ _).mpr ⟨criticalGelationTime_pos hA_irr hp_pos,
+    fun t ht i ↦ summable_coord_mul_reducedSmoluchowskiSol_monodisperse
+      hA_symm hA_irr.nonneg (fun j ↦ (hp_pos j).le) ht i, ?_, ?_⟩
   · intro t ht i
     have h0 : reducedSmoluchowskiSol A (monodisperseInit p) 0 = monodisperseInit p :=
       funext (reducedSmoluchowskiSol_zero_time A _)

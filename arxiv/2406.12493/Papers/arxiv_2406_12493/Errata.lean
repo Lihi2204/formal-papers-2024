@@ -78,7 +78,7 @@ Barbet, MacLaurin, and Silverstein (`arXiv:2406.12493v1`, compiled source
 See `Papers/arxiv_2406_12493/README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -927,24 +927,24 @@ distinct physical steady states in the large-$N$ limiting ODE system of Section 
 $k_f = 10$, $\gamma = 1$, $V_s = 5$, $K_s = 1/20$, $k_{\mathrm{leak}} = 1/100$,
 $\alpha_1 = 1$, $\alpha_{-1} = 10$, and $C_0 = 10$. -/
 def erratumFourParams : CalciumParams where
-  k_f := 10
+  kf := 10
   gamma := 1
-  V_s := 5
-  K_s := 1 / 20
-  k_leak := 1 / 100
-  alpha_pos := 1
-  alpha_neg := 10
+  vs := 5
+  ks := 1 / 20
+  kLeak := 1 / 100
+  alphaPos := 1
+  alphaNeg := 10
   totalCalcium := 10
   initOpen := 1 / 2
   initCyto := 1
   initER := 9
-  k_f_pos := by norm_num
+  kf_pos := by norm_num
   gamma_pos := by norm_num
-  V_s_pos := by norm_num
-  K_s_pos := by norm_num
-  k_leak_pos := by norm_num
-  alpha_pos_pos := by norm_num
-  alpha_neg_pos := by norm_num
+  vs_pos := by norm_num
+  ks_pos := by norm_num
+  kLeak_pos := by norm_num
+  alphaPos_pos := by norm_num
+  alphaNeg_pos := by norm_num
   totalCalcium_pos := by norm_num
   initOpen_nonneg := by norm_num
   initOpen_le_one := by norm_num
@@ -953,22 +953,22 @@ def erratumFourParams : CalciumParams where
   init_conservation := by norm_num
 
 private lemma erratumFour_sercaFlux_eq (p : CalciumParams) (u₁ : ℝ) :
-    sercaFlux p u₁ = p.V_s * u₁ ^ 2 / (p.K_s ^ 2 + u₁ ^ 2) := rfl
+    sercaFlux p u₁ = p.vs * u₁ ^ 2 / (p.ks ^ 2 + u₁ ^ 2) := rfl
 
 private lemma erratumFour_leakFlux_eq (p : CalciumParams) (u₁ u₂ : ℝ) :
-    leakFlux p u₁ u₂ = p.k_leak * (u₂ - u₁) := rfl
+    leakFlux p u₁ u₂ = p.kLeak * (u₂ - u₁) := rfl
 
 private lemma erratumFour_calciumDrift₁_eq (p : CalciumParams) (u₁ u₂ x : ℝ) :
-    calciumDrift₁ p u₁ u₂ x = p.k_f * x * (u₂ - u₁) - sercaFlux p u₁ + leakFlux p u₁ u₂ := rfl
+    calciumDrift₁ p u₁ u₂ x = p.kf * x * (u₂ - u₁) - sercaFlux p u₁ + leakFlux p u₁ u₂ := rfl
 
 private lemma erratumFour_calciumRate₁_eq (p : CalciumParams) (x : ℝ) :
-    calciumRate₁ p x = p.alpha_neg * x := rfl
+    calciumRate₁ p x = p.alphaNeg * x := rfl
 
 private lemma erratumFour_calciumRate₂_eq (p : CalciumParams) (u₁ x : ℝ) :
-    calciumRate₂ p u₁ x = p.alpha_pos * u₁ * (1 - x) := rfl
+    calciumRate₂ p u₁ x = p.alphaPos * u₁ * (1 - x) := rfl
 
 private lemma erratumFour_calciumEquilibriumOpen_eq (p : CalciumParams) (u₁ : ℝ) :
-    calciumEquilibriumOpen p u₁ = p.alpha_pos * u₁ / (p.alpha_neg + p.alpha_pos * u₁) := rfl
+    calciumEquilibriumOpen p u₁ = p.alphaPos * u₁ / (p.alphaNeg + p.alphaPos * u₁) := rfl
 
 private def erratumFourReducedDrift (u₁ : ℝ) : ℝ :=
   calciumDrift₁ erratumFourParams u₁
@@ -977,12 +977,12 @@ private def erratumFourReducedDrift (u₁ : ℝ) : ℝ :=
 
 private lemma erratumFourReducedDrift_eq (u₁ : ℝ) :
     erratumFourReducedDrift u₁ =
-      erratumFourParams.k_f *
-          (erratumFourParams.alpha_pos * u₁ /
-            (erratumFourParams.alpha_neg + erratumFourParams.alpha_pos * u₁)) *
+      erratumFourParams.kf *
+          (erratumFourParams.alphaPos * u₁ /
+            (erratumFourParams.alphaNeg + erratumFourParams.alphaPos * u₁)) *
           (erratumFourParams.totalCalcium - erratumFourParams.gamma * u₁ - u₁) -
-        erratumFourParams.V_s * u₁ ^ 2 / (erratumFourParams.K_s ^ 2 + u₁ ^ 2) +
-        erratumFourParams.k_leak *
+        erratumFourParams.vs * u₁ ^ 2 / (erratumFourParams.ks ^ 2 + u₁ ^ 2) +
+        erratumFourParams.kLeak *
           (erratumFourParams.totalCalcium - erratumFourParams.gamma * u₁ - u₁) := by
   dsimp only [erratumFourReducedDrift]
   rw [erratumFour_calciumDrift₁_eq, erratumFour_sercaFlux_eq, erratumFour_leakFlux_eq,
@@ -991,20 +991,20 @@ private lemma erratumFourReducedDrift_eq (u₁ : ℝ) :
 private lemma erratumFourReducedDrift_continuousOn {a b : ℝ} (ha : 0 ≤ a) :
     ContinuousOn erratumFourReducedDrift (Set.Icc a b) := by
   have hden_ne : ∀ u₁ ∈ Set.Icc a b,
-      erratumFourParams.alpha_neg + erratumFourParams.alpha_pos * u₁ ≠ 0 := by
+      erratumFourParams.alphaNeg + erratumFourParams.alphaPos * u₁ ≠ 0 := by
     intro u₁ hu₁
     dsimp only [erratumFourParams]
     linarith [hu₁.1]
-  have hserca_ne : ∀ u₁ ∈ Set.Icc a b, erratumFourParams.K_s ^ 2 + u₁ ^ 2 ≠ 0 := by
+  have hserca_ne : ∀ u₁ ∈ Set.Icc a b, erratumFourParams.ks ^ 2 + u₁ ^ 2 ≠ 0 := by
     intro _ _
-    positivity [erratumFourParams.K_s_pos]
+    positivity [erratumFourParams.ks_pos]
   have hfun : erratumFourReducedDrift = fun u₁ : ℝ ↦
-      erratumFourParams.k_f *
-          (erratumFourParams.alpha_pos * u₁ /
-            (erratumFourParams.alpha_neg + erratumFourParams.alpha_pos * u₁)) *
+      erratumFourParams.kf *
+          (erratumFourParams.alphaPos * u₁ /
+            (erratumFourParams.alphaNeg + erratumFourParams.alphaPos * u₁)) *
           (erratumFourParams.totalCalcium - erratumFourParams.gamma * u₁ - u₁) -
-        erratumFourParams.V_s * u₁ ^ 2 / (erratumFourParams.K_s ^ 2 + u₁ ^ 2) +
-        erratumFourParams.k_leak *
+        erratumFourParams.vs * u₁ ^ 2 / (erratumFourParams.ks ^ 2 + u₁ ^ 2) +
+        erratumFourParams.kLeak *
           (erratumFourParams.totalCalcium - erratumFourParams.gamma * u₁ - u₁) :=
     funext erratumFourReducedDrift_eq
   rw [hfun]
@@ -1034,7 +1034,7 @@ private lemma erratumFour_isSteadyState_of_root {u₁ : ℝ} (hu₁_nn : 0 ≤ u
     (hroot : erratumFourReducedDrift u₁ = 0) :
     IsCalciumSteadyState erratumFourParams (calciumEquilibriumOpen erratumFourParams u₁) u₁
       (erratumFourParams.totalCalcium - erratumFourParams.gamma * u₁) := by
-  have hden_pos : 0 < erratumFourParams.alpha_neg + erratumFourParams.alpha_pos * u₁ := by
+  have hden_pos : 0 < erratumFourParams.alphaNeg + erratumFourParams.alphaPos * u₁ := by
     dsimp only [erratumFourParams]; linarith
   have hrate : calciumRate₂ erratumFourParams u₁ (calciumEquilibriumOpen erratumFourParams u₁) -
       calciumRate₁ erratumFourParams (calciumEquilibriumOpen erratumFourParams u₁) = 0 := by

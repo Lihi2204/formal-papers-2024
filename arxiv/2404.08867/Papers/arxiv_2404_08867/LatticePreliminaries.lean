@@ -33,20 +33,25 @@ under standard Lean axioms.
   `latticeRule`, `origin_mem_latticeUnitPoints`, `rankOnePoint_eq_rankOneNode`,
   `rankOnePoint_injective_of_coprime`, `card_latticeUnitPoints_rankOneSubgroup`, and
   `rankOneRule_eq_latticeRule`.
-- Fourier series and dual-lattice error (`\label{eq2.2}`, Theorem 2.1, Theorem 2.2 `\label{eq2.3}`):
+- Fourier series and dual-lattice error (Eq. (2.2), Theorem 2.2, Theorem 2.3):
   `HasAbsConvFourierSeries`, `hasAbsConvFourierSeries_of_coeff`, `latticeRule_fourier_error`,
   `rankOneRule_fourier_error`, and `rankOneRule_fourier_error_real`.
 - Korobov class `E_α(c)` and quality criterion `P_{α, n, d}(z)`:
   `InKorobovClass`, `korobovClass_error_le`, `exists_korobovClass_attains_bound`,
   `korobovQualityP_eq_prod`, `korobovQualityP_even_eq_bernoulli`, and the odd-`α` Bernoulli erratum
   counterexample `counterexample_korobovQualityP_odd_alpha`.
-- RKHS worst-case error, random shifts, Remark 2.1, and Theorem 2.3: `rkhs_abs_error_le`,
-  `shiftedQmcRule`, `rkhs_shifted_abs_error_le`,
-  `rkhs_rms_shifted_error_le`, `exists_good_shift`, `anchoredSobolevInner_eq`,
-  `unanchoredSobolevInner_eq`, `anchoredSobolev_abs_error_le`, `unanchoredSobolev_abs_error_le`,
-  `dks13_shiftAvg_wce_rankOne_anchored`, `dks13_shiftAvg_wce_rankOne_unanchored`,
-  `dks13_shiftAvg_wce_rankOne_productWeights`, and the non-product-weight counterexample
-  `counterexample_eq212_non_product_weights`.
+- General normed-space and RKHS worst-case error, random shifts, Remark 2.1, and Theorem 2.4
+  (Eq. (2.12)): `normedWorstCaseError`, `normedSpace_abs_error_le`, `shiftedQmcRule`,
+  `normedSpace_shifted_abs_error_le`, `normedShiftAvgWorstCaseErrorSq`,
+  `normedShiftAvgWorstCaseError`, `normedSpace_rms_shifted_error_le`,
+  `exists_good_shift_normedSpace`, `normedWorstCaseError_eq_rkhs`,
+  `normedShiftAvgWorstCaseError_eq_rkhs`, `rkhs_abs_error_le`, `rkhs_shifted_abs_error_le`,
+  `rkhs_rms_shifted_error_le`, `exists_good_shift`, `exists_good_shift_weightedAnchored`,
+  `exists_good_shift_weightedUnanchored`, `anchoredSobolevInner_eq_and_props`,
+  `unanchoredSobolevInner_eq_and_props`, `rankOneRule_error_le_anchoredSobolev`,
+  `rankOneRule_error_le_unanchoredSobolev`, `dks13_shiftAvg_wce_rankOne_anchored`,
+  `dks13_shiftAvg_wce_rankOne_unanchored`, `dks13_shiftAvg_wce_rankOne_productWeights`, and the
+  non-product-weight counterexample `counterexample_eq212_non_product_weights`.
 - Section 2.2:
   Fibonacci lattice (`fibonacciGenVec`, `fibonacciLattice_coprime`,
   `fibonacciLattice_card_and_inj`), Korobov lattice (`isCoprimeGenerator_korobovModVec`,
@@ -58,21 +63,21 @@ under standard Lean axioms.
 
 ## Formalization Notes
 
-1. In Eq. `\label{eq2.4}`, the second equality expresses the non-constant Fourier mode sums using
+1. In Eq. (2.8), the second equality expresses the non-constant Fourier mode sums using
    `((-1)^{α/2 + 1} (2π)^α / α!) B_α({k z_j / n})`. This formula holds for even integers
    `α = 2m` (`m ≥ 1`), whereas for odd integers `α > 1` (witnessed by `d = 1, n = 2, z = ![1],
    α = 3`), `B_3(1 / 2) = 0` forces every Bernoulli summand on the right-hand side to vanish,
    yielding `ζ(3)` regardless of the sign/prefactor, while the true value is `(1 / 4) * ζ(3) ≠
    ζ(3)` (`counterexample_korobovQualityP_odd_alpha`).
-2. In Theorem 2.3, the second equality states the closed product form
+2. In Theorem 2.4, the second equality states the closed product form
    `-∏ (1 + γ_j β) + n⁻¹ ∑_k ∏ (1 + γ_j (B_2({k z_j / n}) + β))` without stating the
    product-weight hypothesis `γ_ν = ∏_{j ∈ ν} γ_j`. For non-product subset weights (for example
    `d = 2, n = 2, z = ![1, 1]` with `γ ∅ = γ {0} = γ {1} = 1` and `γ {0, 1} = 1 / 2`), the
    exact shift-averaged squared worst-case error equals `53 / 576` (unanchored) and `61 / 576`
-   (anchored at `c = 0`), whereas the second line of `\label{eq2.12}` using `γ_j = γ {j} = 1`
+   (anchored at `c = 0`), whereas the second line of Eq. (2.12) using `γ_j = γ {j} = 1`
    evaluates to `29 / 288` and `37 / 288`, respectively
    (`counterexample_eq212_non_product_weights`).
-3. In Example 3 (`\label{ex3b}` and the following paragraph), the search space
+3. In Example 3 (and the following paragraph), the search space
    `ℕ_n = {z ∈ ℤ : 1 ≤ z ≤ n - 1 ∧ gcd(z, n) = 1}` has cardinality `φ(n)`, which equals `n - 1`
    (for `n ≥ 2`) if and only if `n` is prime (`card_cbcSearchSet_eq_sub_one_iff`). For composite
    `n ≥ 4` (including `n = 81` in Figures 1–2, where `φ(81) = 54 < 80`, and `n = 4`, where
@@ -146,7 +151,7 @@ theorem rankOneRule_eq_latticeRule {d n : ℕ} (hn : 0 < n) {z : Fin d → ℤ}
 
 end LatticeRules
 
-/-! ### 2. Fourier Series Error Expansions (`\label{eq2.2}`, Theorems 2.1–2.2)
+/-! ### 2. Fourier Series Error Expansions (Eq. (2.2), Theorems 2.2–2.3)
 -/
 
 section FourierError
@@ -186,7 +191,7 @@ theorem hasAbsConvFourierSeries_of_coeff {d : ℕ} {f : (Fin d → ℝ) → ℝ}
   · intro x hx
     simpa [hrec] using hf x hx
 
-/-- Theorem 2.1 (Sloan [Theorem 1], Dick–Kuo–Sloan [Theorem 5.2]): quadrature error of a general
+/-- Theorem 2.2 (Sloan [Theorem 1], Dick–Kuo–Sloan [Theorem 5.2]): quadrature error of a general
 integration lattice rule `latticeRule L f` as the dual-lattice sum over `L^⊥ \ {0}`. -/
 theorem latticeRule_fourier_error {d : ℕ} {L : AddSubgroup (Fin d → ℝ)}
     (hL : QMC.IsIntegrationLattice L) {f : (Fin d → ℝ) → ℝ}
@@ -203,7 +208,7 @@ theorem latticeRule_fourier_error {d : ℕ} {L : AddSubgroup (Fin d → ℝ)}
       Complex.ofReal_natCast, Complex.ofReal_sum, integral_complex_ofReal]
   exact hcast.trans herr
 
-/-- Theorem 2.2: Fourier dual-lattice quadrature error for a rank-one lattice
+/-- Theorem 2.3: Fourier dual-lattice quadrature error for a rank-one lattice
 rule `rankOneRule n z f` (`0 < n`) over nonzero integer frequencies `h` satisfying `n ∣ ⟨h, z⟩`.
 -/
 theorem rankOneRule_fourier_error {d n : ℕ} (hn : 0 < n) (z : Fin d → ℤ)
@@ -216,7 +221,7 @@ theorem rankOneRule_fourier_error {d n : ℕ} (hn : 0 < n) (z : Fin d → ℤ)
     Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_natCast,
     Complex.ofReal_sum] using herr
 
-/-- Real-part form of Theorem 2.2 for real-valued integrands. -/
+/-- Real-part form of Theorem 2.3 for real-valued integrands. -/
 theorem rankOneRule_fourier_error_real {d n : ℕ} (hn : 0 < n) (z : Fin d → ℤ)
     {f : (Fin d → ℝ) → ℝ} (hf : HasAbsConvFourierSeries f) :
     rankOneRule n z f - cubeIntegral d f =
@@ -228,7 +233,7 @@ theorem rankOneRule_fourier_error_real {d n : ℕ} (hn : 0 < n) (z : Fin d → �
 
 end FourierError
 
-/-! ### 3. Korobov Class `E_α(c)`, `P_{α, n, d}(z)`, Expansion `\eqref{eq2.4}`, and Erratum -/
+/-! ### 3. Korobov Class `E_α(c)`, `P_{α, n, d}(z)`, Expansion Eq. (2.8), and Erratum -/
 
 section KorobovClass
 
@@ -301,7 +306,7 @@ theorem exists_korobovClass_attains_bound {d n : ℕ} {α c : ℝ} (hα : 1 < α
   refine ⟨f, hcont, ⟨hconv, fun h hh ↦ by rw [hrec h]; exact hbd h hh⟩, ?_⟩
   simpa only [rankOneRule_def, cubeIntegral_def, rankOnePoint_eq_rankOneNode] using heq
 
-/-- First product expansion of `P_{α, n, d}(z)` in Eq. `\eqref{eq2.4}` for all `α > 1`, `n > 0`.
+/-- First product expansion of `P_{α, n, d}(z)` in Eq. (2.8) for all `α > 1`, `n > 0`.
 -/
 theorem korobovQualityP_eq_prod {d n : ℕ} {α : ℝ} (hα : 1 < α) (hn : 0 < n) (z : Fin d → ℤ) :
     QMC.korobovQualityP α n z =
@@ -311,7 +316,7 @@ theorem korobovQualityP_eq_prod {d n : ℕ} {α : ℝ} (hα : 1 < α) (hn : 0 < 
             ((|(h.1 : ℝ)| ^ α : ℝ) : ℂ)).re) :=
   QMC.korobovQualityP_eq_prod hα hn z
 
-/-- Bernoulli polynomial closed form in the second line of Eq. `\eqref{eq2.4}` for even integers
+/-- Bernoulli polynomial closed form in the second line of Eq. (2.8) for even integers
 `α = 2m` (`m ≥ 1`, `n > 0`). -/
 theorem korobovQualityP_even_eq_bernoulli {d m n : ℕ} (hm : 1 ≤ m) (hn : 0 < n)
     (z : Fin d → ℤ) :
@@ -323,7 +328,7 @@ theorem korobovQualityP_even_eq_bernoulli {d m n : ℕ} (hm : 1 ≤ m) (hn : 0 <
               bernoulliFun (2 * m) (Int.fract ((k.1 : ℝ) * (z j : ℝ) / (n : ℝ)))) :=
   QMC.korobovQualityP_even_eq_bernoulli hm hn z
 
-/-- Counterexample showing the Bernoulli polynomial formula in the second line of `\eqref{eq2.4}`
+/-- Counterexample showing the Bernoulli polynomial formula in the second line of Eq. (2.8)
 fails for odd integers `α > 1` (at `d = 1, n = 2, z = ![1], α = 3`):
 - the exact quality value is `QMC.korobovQualityP 3 2 ![1] = (1 / 4 : ℝ) * QMC.realZeta 3`;
 - because `bernoulliFun 3 (1 / 2) = 0`, for EVERY real prefactor `coeff : ℝ` multiplying
@@ -403,9 +408,260 @@ theorem counterexample_korobovQualityP_odd_alpha :
 
 end KorobovClass
 
-/-! ### 4. RKHS Worst-Case Error, Random Shifts, Remark 2.1, and Eq. `\eqref{eq2.12}` -/
+/-! ### 4. General Normed-Space and RKHS Worst-Case Error, Random Shifts, Remark 2.1, Eq. (2.12) -/
 
 section ShiftAvgAndSobolev
+
+/-- Randomly shifted equal-weight QMC cubature rule `Q^{(sh)}_{n, d}(f)` over `P + Δ`. -/
+noncomputable def shiftedQmcRule {n d : ℕ} (P : Fin n → Fin d → ℝ) (Δ : Fin d → ℝ)
+    (f : (Fin d → ℝ) → ℝ) : ℝ :=
+  qmcCubature (QMC.shiftedPointSet P Δ) f
+
+/-- Definitional unfolding of `shiftedQmcRule`. -/
+lemma shiftedQmcRule_def {n d : ℕ} (P : Fin n → Fin d → ℝ) (Δ : Fin d → ℝ)
+    (f : (Fin d → ℝ) → ℝ) :
+    shiftedQmcRule P Δ f = (n : ℝ)⁻¹ * ∑ i : Fin n, f (QMC.shiftedPointSet P Δ i) := by
+  rw [shiftedQmcRule, qmcCubature_apply]
+
+/-- Worst-case error `E_{n, d}(P) := sup_{‖f‖ ≤ 1} |I_d(f) - Q_{n, d}(P; f)|` of an equal-weight
+QMC cubature rule in an arbitrary real normed space `H` equipped with a linear realization
+`eval : H →ₗ[ℝ] (Fin d → ℝ) → ℝ`. -/
+noncomputable def normedWorstCaseError {n d : ℕ} {H : Type*} [NormedAddCommGroup H]
+    [NormedSpace ℝ H] (eval : H →ₗ[ℝ] (Fin d → ℝ) → ℝ) (P : Fin n → Fin d → ℝ) : ℝ :=
+  sSup {t : ℝ | ∃ f : H, ‖f‖ ≤ 1 ∧ t = |cubeIntegral d (eval f) - qmcCubature P (eval f)|}
+
+/-- Definitional unfolding of `normedWorstCaseError`. -/
+lemma normedWorstCaseError_def {n d : ℕ} {H : Type*} [NormedAddCommGroup H]
+    [NormedSpace ℝ H] (eval : H →ₗ[ℝ] (Fin d → ℝ) → ℝ) (P : Fin n → Fin d → ℝ) :
+    normedWorstCaseError eval P =
+      sSup {t : ℝ | ∃ f : H, ‖f‖ ≤ 1 ∧
+        t = |cubeIntegral d (eval f) - qmcCubature P (eval f)|} := by
+  rfl
+
+/-- Nonnegativity of `normedWorstCaseError`. -/
+theorem normedWorstCaseError_nonneg {n d : ℕ} {H : Type*} [NormedAddCommGroup H]
+    [NormedSpace ℝ H] (eval : H →ₗ[ℝ] (Fin d → ℝ) → ℝ) (P : Fin n → Fin d → ℝ) :
+    0 ≤ normedWorstCaseError eval P := by
+  rw [normedWorstCaseError_def]
+  exact Real.sSup_nonneg (by rintro _ ⟨_, _, rfl⟩; exact abs_nonneg _)
+
+/-- General normed-space QMC quadrature error bound (Section 2.1):
+`|I_d(f) - Q_{n, d}(P; f)| ≤ E_{n, d}(P) * ‖f‖` for any `f` in a normed space `H` whenever the
+unit-ball error set is bounded above and `eval f` is integrable on `[0, 1]^d`. -/
+theorem normedSpace_abs_error_le {n d : ℕ} {H : Type*} [NormedAddCommGroup H]
+    [NormedSpace ℝ H] (eval : H →ₗ[ℝ] (Fin d → ℝ) → ℝ) (P : Fin n → Fin d → ℝ)
+    (hbdd : BddAbove {t : ℝ | ∃ g : H, ‖g‖ ≤ 1 ∧
+      t = |cubeIntegral d (eval g) - qmcCubature P (eval g)|})
+    {f : H} (_hfInt : IntegrableOn (eval f) (QMC.unitCube d) volume) :
+    |cubeIntegral d (eval f) - qmcCubature P (eval f)| ≤
+      normedWorstCaseError eval P * ‖f‖ := by
+  by_cases hf : ‖f‖ = 0
+  · obtain rfl := norm_eq_zero.mp hf
+    simp [cubeIntegral_def]
+  · have hpos : 0 < ‖f‖ := lt_of_le_of_ne (norm_nonneg f) (Ne.symm hf)
+    let g : H := (‖f‖⁻¹ : ℝ) • f
+    have hg_norm : ‖g‖ ≤ 1 := by
+      simp [g, norm_smul, inv_mul_cancel₀ hpos.ne']
+    have hle : |cubeIntegral d (eval g) - qmcCubature P (eval g)| ≤
+        normedWorstCaseError eval P := by
+      rw [normedWorstCaseError_def]
+      exact le_csSup hbdd ⟨g, hg_norm, rfl⟩
+    have hscale : |cubeIntegral d (eval g) - qmcCubature P (eval g)| =
+        ‖f‖⁻¹ * |cubeIntegral d (eval f) - qmcCubature P (eval f)| := by
+      have hI : cubeIntegral d (eval g) = ‖f‖⁻¹ * cubeIntegral d (eval f) := by
+        simp only [g, map_smul, cubeIntegral_def]
+        exact MeasureTheory.integral_smul ‖f‖⁻¹ (eval f)
+      have hQ : qmcCubature P (eval g) = ‖f‖⁻¹ * qmcCubature P (eval f) := by
+        simp only [g, map_smul, qmcCubature_apply, Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum]
+        ring
+      rw [hI, hQ, ← mul_sub, abs_mul, abs_of_pos (inv_pos.mpr hpos)]
+    rw [hscale] at hle
+    simpa [mul_comm] using (inv_mul_le_iff₀ hpos).mp hle
+
+/-- Pointwise shifted QMC quadrature error bound in a general normed space `H` (Section 2.1):
+`|I_d(f) - Q^{(sh)}_{n, d}(f)| ≤ E_{n, d}(P + Δ) * ‖f‖`. -/
+theorem normedSpace_shifted_abs_error_le {n d : ℕ} {H : Type*} [NormedAddCommGroup H]
+    [NormedSpace ℝ H] (eval : H →ₗ[ℝ] (Fin d → ℝ) → ℝ) (P : Fin n → Fin d → ℝ)
+    (Δ : Fin d → ℝ)
+    (hbdd : BddAbove {t : ℝ | ∃ g : H, ‖g‖ ≤ 1 ∧
+      t = |cubeIntegral d (eval g) - shiftedQmcRule P Δ (eval g)|})
+    {f : H} (hfInt : IntegrableOn (eval f) (QMC.unitCube d) volume) :
+    |cubeIntegral d (eval f) - shiftedQmcRule P Δ (eval f)| ≤
+      normedWorstCaseError eval (QMC.shiftedPointSet P Δ) * ‖f‖ :=
+  normedSpace_abs_error_le eval (QMC.shiftedPointSet P Δ) hbdd hfInt
+
+/-- Shift-averaged squared worst-case error `∫_{Δ ∈ [0, 1]^d} E_{n, d}(P + Δ)^2 dΔ` in a
+general normed space `H`. -/
+noncomputable def normedShiftAvgWorstCaseErrorSq {n d : ℕ} {H : Type*}
+    [NormedAddCommGroup H] [NormedSpace ℝ H] (eval : H →ₗ[ℝ] (Fin d → ℝ) → ℝ)
+    (P : Fin n → Fin d → ℝ) : ℝ :=
+  ∫ Δ in QMC.unitCube d, normedWorstCaseError eval (QMC.shiftedPointSet P Δ) ^ 2
+
+/-- Definitional unfolding of `normedShiftAvgWorstCaseErrorSq`. -/
+lemma normedShiftAvgWorstCaseErrorSq_def {n d : ℕ} {H : Type*}
+    [NormedAddCommGroup H] [NormedSpace ℝ H] (eval : H →ₗ[ℝ] (Fin d → ℝ) → ℝ)
+    (P : Fin n → Fin d → ℝ) :
+    normedShiftAvgWorstCaseErrorSq eval P =
+      ∫ Δ in QMC.unitCube d, normedWorstCaseError eval (QMC.shiftedPointSet P Δ) ^ 2 := by
+  rfl
+
+/-- Nonnegativity of `normedShiftAvgWorstCaseErrorSq`. -/
+theorem normedShiftAvgWorstCaseErrorSq_nonneg {n d : ℕ} {H : Type*}
+    [NormedAddCommGroup H] [NormedSpace ℝ H] (eval : H →ₗ[ℝ] (Fin d → ℝ) → ℝ)
+    (P : Fin n → Fin d → ℝ) :
+    0 ≤ normedShiftAvgWorstCaseErrorSq eval P :=
+  integral_nonneg fun _ ↦ sq_nonneg _
+
+/-- Root-mean-square shift-averaged worst-case error
+`E^{(sh)}_{n, d}(P) := (∫_{[0, 1]^d} E_{n, d}(P + Δ)^2 dΔ)^{1/2}` in a general normed space `H`.
+-/
+noncomputable def normedShiftAvgWorstCaseError {n d : ℕ} {H : Type*}
+    [NormedAddCommGroup H] [NormedSpace ℝ H] (eval : H →ₗ[ℝ] (Fin d → ℝ) → ℝ)
+    (P : Fin n → Fin d → ℝ) : ℝ :=
+  Real.sqrt (normedShiftAvgWorstCaseErrorSq eval P)
+
+/-- Definitional unfolding of `normedShiftAvgWorstCaseError`. -/
+lemma normedShiftAvgWorstCaseError_def {n d : ℕ} {H : Type*}
+    [NormedAddCommGroup H] [NormedSpace ℝ H] (eval : H →ₗ[ℝ] (Fin d → ℝ) → ℝ)
+    (P : Fin n → Fin d → ℝ) :
+    normedShiftAvgWorstCaseError eval P = Real.sqrt (normedShiftAvgWorstCaseErrorSq eval P) := by
+  rfl
+
+/-- Nonnegativity of `normedShiftAvgWorstCaseError`. -/
+theorem normedShiftAvgWorstCaseError_nonneg {n d : ℕ} {H : Type*}
+    [NormedAddCommGroup H] [NormedSpace ℝ H] (eval : H →ₗ[ℝ] (Fin d → ℝ) → ℝ)
+    (P : Fin n → Fin d → ℝ) :
+    0 ≤ normedShiftAvgWorstCaseError eval P :=
+  Real.sqrt_nonneg _
+
+/-- Squaring `normedShiftAvgWorstCaseError` recovers `normedShiftAvgWorstCaseErrorSq`. -/
+@[simp, grind =]
+theorem normedShiftAvgWorstCaseError_sq {n d : ℕ} {H : Type*}
+    [NormedAddCommGroup H] [NormedSpace ℝ H] (eval : H →ₗ[ℝ] (Fin d → ℝ) → ℝ)
+    (P : Fin n → Fin d → ℝ) :
+    normedShiftAvgWorstCaseError eval P ^ 2 = normedShiftAvgWorstCaseErrorSq eval P :=
+  Real.sq_sqrt (normedShiftAvgWorstCaseErrorSq_nonneg eval P)
+
+/-- General normed-space root-mean-square error bound for randomly shifted QMC rules (Section 2.1):
+`(E[|I_d(f) - Q^{(sh)}_{n, d}(f)|^2])^{1/2} ≤ E^{(sh)}_{n, d}(P) * ‖f‖`. -/
+theorem normedSpace_rms_shifted_error_le {n d : ℕ} {H : Type*} [NormedAddCommGroup H]
+    [NormedSpace ℝ H] (eval : H →ₗ[ℝ] (Fin d → ℝ) → ℝ) (P : Fin n → Fin d → ℝ)
+    {f : H} (hfInt : IntegrableOn (eval f) (QMC.unitCube d) volume)
+    (hbdd : ∀ Δ ∈ QMC.unitCube d, BddAbove {t : ℝ | ∃ g : H, ‖g‖ ≤ 1 ∧
+      t = |cubeIntegral d (eval g) - shiftedQmcRule P Δ (eval g)|})
+    (hIntW : IntegrableOn
+      (fun Δ ↦ normedWorstCaseError eval (QMC.shiftedPointSet P Δ) ^ 2)
+      (QMC.unitCube d) volume)
+    (hIntF : IntegrableOn
+      (fun Δ ↦ (cubeIntegral d (eval f) - shiftedQmcRule P Δ (eval f)) ^ 2)
+      (QMC.unitCube d) volume) :
+    Real.sqrt (∫ Δ in QMC.unitCube d,
+      (cubeIntegral d (eval f) - shiftedQmcRule P Δ (eval f)) ^ 2) ≤
+        normedShiftAvgWorstCaseError eval P * ‖f‖ := by
+  have hpt : ∀ᵐ Δ ∂(volume.restrict (QMC.unitCube d)),
+      (cubeIntegral d (eval f) - shiftedQmcRule P Δ (eval f)) ^ 2 ≤
+        normedWorstCaseError eval (QMC.shiftedPointSet P Δ) ^ 2 * ‖f‖ ^ 2 := by
+    refine (ae_restrict_mem (QMC.measurableSet_unitCube d)).mono fun Δ hΔ ↦ ?_
+    rw [← mul_pow]
+    exact sq_le_sq.2 (by
+      rw [abs_of_nonneg (mul_nonneg (normedWorstCaseError_nonneg _ _) (norm_nonneg f))]
+      exact normedSpace_shifted_abs_error_le eval P Δ (hbdd Δ hΔ) hfInt)
+  have hint_le :
+      ∫ Δ in QMC.unitCube d, (cubeIntegral d (eval f) - shiftedQmcRule P Δ (eval f)) ^ 2 ≤
+        normedShiftAvgWorstCaseErrorSq eval P * ‖f‖ ^ 2 := by
+    calc
+      ∫ Δ in QMC.unitCube d, (cubeIntegral d (eval f) - shiftedQmcRule P Δ (eval f)) ^ 2
+        ≤ ∫ Δ in QMC.unitCube d,
+            normedWorstCaseError eval (QMC.shiftedPointSet P Δ) ^ 2 * ‖f‖ ^ 2 :=
+          integral_mono_ae hIntF (hIntW.mul_const (‖f‖ ^ 2)) hpt
+      _ = normedShiftAvgWorstCaseErrorSq eval P * ‖f‖ ^ 2 := integral_mul_const _ _
+  calc
+    Real.sqrt (∫ Δ in QMC.unitCube d,
+        (cubeIntegral d (eval f) - shiftedQmcRule P Δ (eval f)) ^ 2)
+      ≤ Real.sqrt (normedShiftAvgWorstCaseErrorSq eval P * ‖f‖ ^ 2) :=
+        Real.sqrt_le_sqrt hint_le
+    _ = normedShiftAvgWorstCaseError eval P * ‖f‖ := by
+        rw [Real.sqrt_mul (normedShiftAvgWorstCaseErrorSq_nonneg eval P),
+          Real.sqrt_sq (norm_nonneg f), normedShiftAvgWorstCaseError_def]
+
+/-- Existence of a deterministic shift `Δ ∈ [0, 1]^d` attaining at most the shift-averaged
+worst-case error `E_{n, d}(P + Δ) ≤ E^{(sh)}_{n, d}(P)` in a general normed space `H`
+(Section 2.1). -/
+theorem exists_good_shift_normedSpace {n d : ℕ} {H : Type*} [NormedAddCommGroup H]
+    [NormedSpace ℝ H] (eval : H →ₗ[ℝ] (Fin d → ℝ) → ℝ) (P : Fin n → Fin d → ℝ)
+    (_hbdd : ∀ Δ ∈ QMC.unitCube d, BddAbove {t : ℝ | ∃ g : H, ‖g‖ ≤ 1 ∧
+      t = |cubeIntegral d (eval g) - shiftedQmcRule P Δ (eval g)|})
+    (hIntW : IntegrableOn
+      (fun Δ ↦ normedWorstCaseError eval (QMC.shiftedPointSet P Δ) ^ 2)
+      (QMC.unitCube d) volume) :
+    ∃ Δ ∈ QMC.unitCube d,
+      normedWorstCaseError eval (QMC.shiftedPointSet P Δ) ≤
+        normedShiftAvgWorstCaseError eval P := by
+  by_contra h
+  push Not at h
+  let c : ℝ := normedShiftAvgWorstCaseErrorSq eval P
+  let g : (Fin d → ℝ) → ℝ :=
+    fun Δ ↦ normedWorstCaseError eval (QMC.shiftedPointSet P Δ) ^ 2 - c
+  have hg_pos : ∀ Δ ∈ QMC.unitCube d, 0 < g Δ := fun Δ hΔ ↦ by
+    have hlt := h Δ hΔ
+    have hsq : normedShiftAvgWorstCaseError eval P ^ 2 <
+        normedWorstCaseError eval (QMC.shiftedPointSet P Δ) ^ 2 :=
+      sq_lt_sq.2 (by
+        rwa [abs_of_nonneg (normedShiftAvgWorstCaseError_nonneg eval P),
+          abs_of_nonneg (normedWorstCaseError_nonneg eval _)])
+    rw [normedShiftAvgWorstCaseError_sq] at hsq
+    exact sub_pos.2 hsq
+  have hconst : IntegrableOn (fun _ : Fin d → ℝ ↦ c) (QMC.unitCube d) volume :=
+    QMC.integrableOn_unitCube_of_continuousOn continuousOn_const
+  have hg_int : Integrable g (volume.restrict (QMC.unitCube d)) := hIntW.sub hconst
+  have hg_ae : 0 ≤ᵐ[volume.restrict (QMC.unitCube d)] g :=
+    (ae_restrict_mem (QMC.measurableSet_unitCube d)).mono fun Δ hΔ ↦ (hg_pos Δ hΔ).le
+  have hsupp : QMC.unitCube d ⊆ Function.support g := fun Δ hΔ ↦ (hg_pos Δ hΔ).ne'
+  have hmeas_pos : 0 < (volume.restrict (QMC.unitCube d)) (Function.support g) := by
+    calc
+      (0 : ENNReal) < 1 := zero_lt_one
+      _ = (volume.restrict (QMC.unitCube d)) (QMC.unitCube d) := by
+          rw [Measure.restrict_apply_self, QMC.volume_unitCube]
+      _ ≤ (volume.restrict (QMC.unitCube d)) (Function.support g) := measure_mono hsupp
+  have hint_pos : 0 < ∫ Δ in QMC.unitCube d, g Δ :=
+    (integral_pos_iff_support_of_nonneg_ae hg_ae hg_int).2 hmeas_pos
+  have hint_zero : ∫ Δ in QMC.unitCube d, g Δ = 0 := by
+    rw [integral_sub hIntW hconst, setIntegral_const, Measure.real, QMC.volume_unitCube,
+      ENNReal.toReal_one, one_smul]
+    exact sub_self c
+  linarith
+
+/-- Bridge from general normed-space worst-case error to RKHS operator norm when `cubeIntegral`
+is Riesz-represented by `hμ` (e.g. weighted anchored/unanchored Sobolev spaces). -/
+theorem normedWorstCaseError_eq_rkhs {n d : ℕ} {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℝ H] [RKHS ℝ H (Fin d → ℝ) ℝ] (hμ : H)
+    (hRep : ∀ f : H, ⟪f, hμ⟫_ℝ = cubeIntegral d f) (P : Fin n → Fin d → ℝ) :
+    normedWorstCaseError ((RKHS.coeCLM ℝ (H := H)).toLinearMap) P =
+      ‖QMC.equalWeightErrorCLM hμ P‖ := by
+  have hset :
+      {t : ℝ | ∃ f : H, ‖f‖ ≤ 1 ∧
+        t = |cubeIntegral d ((RKHS.coeCLM ℝ (H := H)).toLinearMap f) -
+          qmcCubature P ((RKHS.coeCLM ℝ (H := H)).toLinearMap f)|} =
+      {t : ℝ | ∃ f : H, ‖f‖ ≤ 1 ∧
+        t = ‖innerSL ℝ hμ f - (n : ℝ)⁻¹ * ∑ i : Fin n, f (P i)‖} := by
+    ext t
+    have hinner : ∀ f : H, (innerSL ℝ hμ) f = cubeIntegral d f :=
+      fun f ↦ (real_inner_comm f hμ).trans (hRep f)
+    simp only [Set.mem_ofPred_eq, ContinuousLinearMap.coe_coe, RKHS.coeCLM_apply,
+      qmcCubature_apply, hinner, Real.norm_eq_abs]
+  rw [normedWorstCaseError_def, hset, ← RKHS.worstCaseError_def,
+    QMC.worstCaseError_eq_norm_equalWeightErrorCLM]
+
+/-- Bridge from general normed-space shift-averaged worst-case error to RKHS
+`QMC.shiftAvgWorstCaseError` when `cubeIntegral` is Riesz-represented by `hμ`. -/
+theorem normedShiftAvgWorstCaseError_eq_rkhs {n d : ℕ} {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℝ H] [RKHS ℝ H (Fin d → ℝ) ℝ] (hμ : H)
+    (hRep : ∀ f : H, ⟪f, hμ⟫_ℝ = cubeIntegral d f) (P : Fin n → Fin d → ℝ) :
+    normedShiftAvgWorstCaseError ((RKHS.coeCLM ℝ (H := H)).toLinearMap) P =
+      QMC.shiftAvgWorstCaseError hμ P := by
+  simp only [normedShiftAvgWorstCaseError_def, normedShiftAvgWorstCaseErrorSq_def,
+    QMC.shiftAvgWorstCaseError_def, QMC.shiftAvgWorstCaseErrorSq_def,
+    normedWorstCaseError_eq_rkhs hμ hRep]
 
 /-- Tight RKHS quadrature error bound for an equal-weight cubature rule:
 `|I(f) - Q_{n, d}(P; f)| ≤ E_{n, d}(P) * ‖f‖` where `E_{n, d}(P) = ‖QMC.equalWeightErrorCLM hμ P‖`.
@@ -420,17 +676,6 @@ theorem rkhs_abs_error_le {n d : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerP
   rw [hq, QMC.worstCaseError_eq_norm_equalWeightErrorCLM, qmcCubature_apply]
   exact QMC.abs_equalWeightError_le hμ P f
 
-/-- Randomly shifted equal-weight QMC cubature rule `Q^{(sh)}_{n, d}(f)` over `P + Δ`. -/
-noncomputable def shiftedQmcRule {n d : ℕ} (P : Fin n → Fin d → ℝ) (Δ : Fin d → ℝ)
-    (f : (Fin d → ℝ) → ℝ) : ℝ :=
-  qmcCubature (QMC.shiftedPointSet P Δ) f
-
-/-- Definitional unfolding of `shiftedQmcRule`. -/
-lemma shiftedQmcRule_def {n d : ℕ} (P : Fin n → Fin d → ℝ) (Δ : Fin d → ℝ)
-    (f : (Fin d → ℝ) → ℝ) :
-    shiftedQmcRule P Δ f = (n : ℝ)⁻¹ * ∑ i : Fin n, f (QMC.shiftedPointSet P Δ i) := by
-  rw [shiftedQmcRule, qmcCubature_apply]
-
 /-- Pointwise shifted RKHS quadrature error bound:
 `|I(f) - Q^{(sh)}_{n, d}(f)| ≤ E_{n, d}(P + Δ) * ‖f‖`. -/
 theorem rkhs_shifted_abs_error_le {n d : ℕ} {H : Type*} [NormedAddCommGroup H]
@@ -441,7 +686,7 @@ theorem rkhs_shifted_abs_error_le {n d : ℕ} {H : Type*} [NormedAddCommGroup H]
   rw [shiftedQmcRule_def]
   exact QMC.abs_shifted_equalWeightError_le hμ P Δ f
 
-/-- Root-mean-square error bound for randomly shifted QMC rules:
+/-- Root-mean-square error bound for randomly shifted RKHS QMC rules:
 `(E[|I(f) - Q^{(sh)}_{n, d}(f)|^2])^{1/2} ≤ E^{(sh)}_{n, d}(P) * ‖f‖`. -/
 theorem rkhs_rms_shifted_error_le {n d : ℕ} {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [RKHS ℝ H (Fin d → ℝ) ℝ] (hμ : H) (P : Fin n → Fin d → ℝ) (f : H)
@@ -455,7 +700,7 @@ theorem rkhs_rms_shifted_error_le {n d : ℕ} {H : Type*} [NormedAddCommGroup H]
   exact QMC.rms_shifted_error_le_shiftAvgWorstCaseError hμ P f hIntW hIntF
 
 /-- Existence of a deterministic shift `Δ ∈ [0, 1]^d` attaining at most the shift-averaged
-worst-case error `E_{n, d}(P + Δ) ≤ E^{(sh)}_{n, d}(P)`. -/
+worst-case error `E_{n, d}(P + Δ) ≤ E^{(sh)}_{n, d}(P)` in an RKHS. -/
 theorem exists_good_shift {n d : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [RKHS ℝ H (Fin d → ℝ) ℝ] (hμ : H) (P : Fin n → Fin d → ℝ)
     (hIntW : IntegrableOn (fun Δ ↦ ‖QMC.equalWeightErrorCLM hμ (QMC.shiftedPointSet P Δ)‖ ^ 2)
@@ -556,7 +801,7 @@ theorem rankOneRule_error_le_unanchoredSobolev {n d : ℕ} (hn : 0 < n)
   exact QMC.abs_sub_equalWeight_le_unanchoredSobolevInner hn hγ
     (fun i ↦ rankOnePoint_mem_unitCube n z i.1) hf
 
-/-- Theorem 2.3 (`\label{eq2.12}`, first line — anchored case, general nonnegative weights):
+/-- Theorem 2.4 (Eq. (2.12), first line — anchored case, general nonnegative weights):
 Dick–Kuo–Sloan (2013, Lemma 5.5) shift-averaged squared worst-case error for a rank-one lattice
 rule in the weighted anchored Sobolev space (`β = c^2 - c + 1 / 3`). -/
 theorem dks13_shiftAvg_wce_rankOne_anchored {n d : ℕ} (hn : 0 < n) {γ : Finset (Fin d) → ℝ}
@@ -577,7 +822,7 @@ theorem dks13_shiftAvg_wce_rankOne_anchored {n d : ℕ} (hn : 0 < n) {γ : Finse
   rw [hP]
   exact QMC.shiftAvgWorstCaseErrorSq_rankOne_weightedAnchored hn hγ hc z
 
-/-- Theorem 2.3 (`\label{eq2.12}`, first line — unanchored case, general nonnegative weights):
+/-- Theorem 2.4 (Eq. (2.12), first line — unanchored case, general nonnegative weights):
 Dick–Kuo–Sloan (2013, Lemma 5.5) shift-averaged squared worst-case error for a rank-one lattice
 rule in the weighted unanchored Sobolev space (`β = 0`). -/
 theorem dks13_shiftAvg_wce_rankOne_unanchored {n d : ℕ} (hn : 0 < n) {γ : Finset (Fin d) → ℝ}
@@ -596,7 +841,7 @@ theorem dks13_shiftAvg_wce_rankOne_unanchored {n d : ℕ} (hn : 0 < n) {γ : Fin
   rw [hP]
   exact QMC.shiftAvgWorstCaseErrorSq_rankOne_weightedUnanchored hn hγ z
 
-/-- Theorem 2.3 (`\label{eq2.12}`, second line — product weights `γ_ν = ∏_{j ∈ ν} γ₁ j`):
+/-- Theorem 2.4 (Eq. (2.12), second line — product weights `γ_ν = ∏_{j ∈ ν} γ₁ j`):
 both the anchored (`β = c^2 - c + 1 / 3`) and unanchored (`β = 0`, where `∏ (1 + γ₁ j · 0) = 1`)
 closed product formulas hold when `γ` takes product-weight form. -/
 theorem dks13_shiftAvg_wce_rankOne_productWeights {n d : ℕ} (hn : 0 < n) {γ₁ : Fin d → ℝ}
@@ -630,7 +875,7 @@ theorem dks13_shiftAvg_wce_rankOne_productWeights {n d : ℕ} (hn : 0 < n) {γ�
   rw [hP]
   simpa only [mul_zero, add_zero, Finset.prod_const_one] using h
 
-/-- Counterexample showing the second line of `\eqref{eq2.12}` fails for non-product weights:
+/-- Counterexample showing the second line of Eq. (2.12) fails for non-product weights:
 at `d = 2, n = 2, z = ![1, 1]` with `γ ∅ = γ {0} = γ {1} = 1` and `γ {0, 1} = 1 / 2`:
 - in the unanchored space (`β = 0`), the true shift-averaged squared worst-case error is
   `53 / 576`, whereas the product-weight RHS with `γ_j = γ {j} = 1` equals `29 / 288 ≠ 53 / 576`;
@@ -792,7 +1037,7 @@ theorem card_korobovParamChoices_le (n d : ℕ) :
   refine ⟨hle, le_trans Finset.card_image_le hle, fun hn2 ↦ QMC.card_totientFinset hn2⟩
 
 /-- Operation-count bound for searching over all valid Korobov parameters `a ∈ ℕ_n` via the
-`(n - 1)`-term, `d`-factor formula `\eqref{eq2.4}`: at most `(n - 1)^2 * d = O(d n^2)` factor
+`(n - 1)`-term, `d`-factor formula Eq. (2.8): at most `(n - 1)^2 * d = O(d n^2)` factor
 evaluations. -/
 theorem korobov_search_eval_count_le (d n : ℕ) :
     (QMC.totientFinset n).card * ((n - 1) * d) ≤ (n - 1) ^ 2 * d := by
@@ -830,7 +1075,7 @@ theorem card_cbcSearchSet {n : ℕ} (hn : 2 ≤ n) : (cbcSearchSet n).card = Nat
     QMC.card_totientFinset hn]
 
 /-- Exact characterization of when `|ℕ_n| = n - 1` (`2 ≤ n`): this holds if and only if `n` is
-prime (correcting the composite-`n` cardinality claim after Example 3 `\label{ex3b}`). -/
+prime (correcting the composite-`n` cardinality claim after Example 3). -/
 theorem card_cbcSearchSet_eq_sub_one_iff {n : ℕ} (hn : 2 ≤ n) :
     (cbcSearchSet n).card = n - 1 ↔ Nat.Prime n := by
   rw [card_cbcSearchSet hn]

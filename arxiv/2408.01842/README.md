@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2408.01842v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Kasmi Ayoub, Azroul El Houssine, and Shimi Mohammed, *"On a novel fractional Caputo-derivative Orlicz space"* (`arXiv:2408.01842v1`, `math.FA`), re-exported through [`Papers.arxiv_2408_01842`](Papers/arxiv_2408_01842/).
 
 All definitions, intermediate lemmas, propositions, theorems, and machine-checked errata witnesses from `main.tex` (`arXiv:2408.01842v1`) are proved inside `namespace Papers.arxiv_2408_01842` with zero `sorry`s and strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), using repaired statements and explicit density hypotheses where required as documented in [Formalization Notes](#formalization-notes):

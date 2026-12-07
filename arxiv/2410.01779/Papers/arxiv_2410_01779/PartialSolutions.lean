@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuandong Tian, "Composing Global Solutions
-   to Reasoning Tasks via Algebraic Objects in Neural Nets", arXiv:2410.01779 (v1),
-   https://arxiv.org/abs/2410.01779v1. Original paper copyright (c) 2025 the author(s), licensed
+   to Reasoning Tasks via Algebraic Objects in Neural Nets", arXiv:2410.01779 (v4),
+   https://arxiv.org/abs/2410.01779v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ This module formalizes single-frequency order-$1$ generators, all nine Table 1 r
 polynomials, the Section 5 remark pairings (including the corrected degree-11 evaluation of
 $\mathbf{u}_{3\mathrm{c}} * \mathbf{u}_{4\mathrm{a}}$), and the generalized order-$3$ family
 $\mathbf{z}_{\mathrm{syn},\alpha\beta}^{(k)}$ (`eq:synab`, `proofs2.tex:310`) from Section 5
-and Appendices D.2–D.3 of `arXiv:2410.01779v1` under standard Lean axioms.
+and Appendices D.2–D.3 of `arXiv:2410.01779v4` under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,13 +48,13 @@ and Appendices D.2–D.3 of `arXiv:2410.01779v1` under standard Lean axioms.
 
 ## Formalization Notes
 
-* Section 5, Table 1 (`tab:poly-construction`, row $\mathbf{u}_\nu$ in `arXiv:2410.01779v1`,
+* Section 5, Table 1 (`tab:poly-construction`, row $\mathbf{u}_\nu$ in `arXiv:2410.01779v4`,
   `neurips2025.tex:440`): for $[a, b, c] = [\nu, -\nu, -\bar{\nu}^2]$ with $|\nu| = 1$, the exact
   evaluations are $\bar{a}bc = a\bar{b}c = \bar{\nu}^2$ (rather than $\nu^2$) and
   $\bar{a}\bar{a}c = \bar{b}\bar{b}c = -\bar{\nu}^4$ (rather than $-\nu^4$). Table 1 omitted the
   conjugation bars in columns 1, 2, 8, and 9; see `genUNu_table1_eval` and
   `genUNu_table1_unconjugated_counterexample`.
-* Section 5, Remark (`neurips2025.tex:448` in `arXiv:2410.01779v1`): claims
+* Section 5, Remark (`neurips2025.tex:448` in `arXiv:2410.01779v4`): claims
   $\mathbf{u}_{3\mathrm{c}} * \mathbf{u}_{4\mathrm{a}}$ yields a $10$-th degree polynomial. On
   `table1NonDiagSPs k` ($k \neq -k$), `evalOmega` consists of all $11$ non-trivial $12$-th roots of
   unity (`card = 11`, expanded degree $11$, order $12$), and on the $9$ Table 1 columns yields $8$
@@ -1064,7 +1064,7 @@ theorem genU3c_mul_genU4a_table1_eval {K : Type*} [AddCommGroup K] [DecidableEq 
   · rw [h.2.2.2.2.2.2.2.2.2, star_mul, star_star, hIs]
     linear_combination Complex.I ^ 3 * hs - star omega3 * Complex.I * hI2
 
-/-- Correction to the Section 5 remark (`neurips2025.tex:448` in `arXiv:2410.01779v1`), which
+/-- Correction to the Section 5 remark (`neurips2025.tex:448` in `arXiv:2410.01779v4`), which
 states that $\mathbf{u}_{3\mathrm{c}} * \mathbf{u}_{4\mathrm{a}}$ produces a $10$-th degree
 polynomial: on `table1NonDiagSPs k` ($k \neq -k$), `evalOmega` equals all $11$ non-trivial $12$-th
 roots of unity ($1 \notin \Omega_R$), giving a polynomial of degree $11$ (order $12$), and on the

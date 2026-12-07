@@ -24,18 +24,18 @@ Formalization of Discrepancy 1 and Discrepancy 3 in the compiled source of Ion N
 *"Higher-order tensor methods for minimizing difference of convex functions"* (`arXiv:2401.05063v1`,
 `higherorderDC_0.tex`), together with concrete counterexamples on
 genuine models satisfying all standing assumptions of the paper and sharp repaired statements
-(Discrepancy 2 on Theorem 4 is formalized in `Papers.arxiv-2401.05063.Theorem4Erratum`):
+(Discrepancy 2 on Theorem 5.2 is formalized in `Papers.arxiv_2401_05063.Theorem4Erratum`):
 
-1. **Iteration index range in Theorem 2 (`\label{th:2}`, `\eqref{eq:rate1}`, line 367)**:
-   The display `\eqref{eq:rate1}` writes `\min_{i=0:k-1} S_F(x_i)` instead of
-   `\min_{i=1:k} S_F(x_i)`. The proof sums `S_F(x_{i+1})` for `i = 0, …, k - 1`, which bounds
+1. **Iteration index range in Theorem 4.2 (Eq. (17), line 367)**:
+   Display Eq. (17) writes `min_{i=0:k-1} S_F(x_i)` instead of
+   `min_{i=1:k} S_F(x_i)`. The proof sums `S_F(x_{i+1})` for `i = 0, …, k - 1`, which bounds
    iterates `x_1, …, x_k` and does not control `S_F(x_0)`. We construct a one-dimensional convex
    instance (`erratum1_theorem2_counterexample`) where `k = 1` gives `S_F(x_0) = 1 > 6 / 10` on
-   the right-hand side of `\eqref{eq:rate1}`, and prove the sharp rate bound over
+   the right-hand side of Eq. (17), and prove the sharp rate bound over
    `i ∈ Finset.Icc 1 k` for all `1 ≤ k` (`erratum1_theorem2_repair`).
 3. **Sufficient regularization threshold in Section 6 line-search termination (line 577)**:
    Line 577 states that `M_p^k ≥ γ + L_p^f` and `M_q^k ≥ γ + L_q^g` imply the adaptive descent
-   condition `\eqref{eq:adp}` via Theorem 1 (`\eqref{eq:dec}`). Theorem 1 actually produces the
+   condition Eq. (30) via Theorem 4.1 (Eq. (15)). Theorem 4.1 actually produces the
    coefficient `2 * sqrt(((M_p - L_p) / (p + 1)!) * ((M_q - L_q) / (q + 1)!))`, which equals
    `2 * γ / sqrt((p + 1)! * (q + 1)!) < γ` whenever `(p + 1)! * (q + 1)! > 4`. We verify this for
    `p = q = 2`, `L_p = L_q = 1`, `γ = 1` (`erratum3_adaptive_hodc_counterexample`) and establish
@@ -52,9 +52,9 @@ genuine models satisfying all standing assumptions of the paper and sharp repair
 ## Source correspondence
 
 `higherorderDC_0.tex` (`arXiv:2401.05063v1`):
-- Section 4, Theorem 2 (`\label{th:2}`, `\eqref{eq:rate1}`, line 367):
+- Section 4, Theorem 4.2 (Eq. (17), line 367):
   `erratum1_theorem2_counterexample`, `erratum1_theorem2_repair`.
-- Section 6, Algorithm AHO-DC line search (`\eqref{eq:adp}`, line 577):
+- Section 6, Algorithm AHO-DC line search (Eq. (30), line 577):
   `erratum3_adaptive_hodc_counterexample`, `erratum3_adaptive_hodc_repair`,
   `erratum3_adaptive_hodc_finite_termination`.
 
@@ -64,7 +64,7 @@ Discrepancies 1 and 3 and their sharp repaired statements are formalized in this
 Discrepancy 2 is formalized in `Papers.arxiv_2401_05063.Theorem4Erratum`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -131,18 +131,20 @@ theorem hasLipschitzIteratedDeriv1_real_of_deriv_bound {f f' : ℝ → ℝ} {L :
         mul_le_mul (hlip x y) hh' (abs_nonneg h) (mul_nonneg hL (abs_nonneg _))
     _ = L * |x - y| := mul_one _
 
-/-! ### Discrepancy 1: Iteration Index Range in Theorem 2 (`\label{th:2}`, `\eqref{eq:rate1}`) -/
+/-! ### Discrepancy 1: Iteration Index Range in Theorem 4.2 (Eq. (17)) -/
 
 section Erratum1
 
-/-- Gradient-bound constant `C_p^q` defined prior to Theorem 2 (`\eqref{eq:rate1}`, line 349). -/
+/-- Gradient-bound constant `C_p^q` defined prior to Theorem 4.2 (Eq. (17), line 349). -/
+@[expose, nolint defsWithUnderscore]
 def erratum1GradConst (p q : ℕ) (L_p L_q M_p M_q C_x : ℝ) : ℝ :=
   max (((L_p + M_p) / (p.factorial : ℝ)) * C_x ^ ((p : ℤ) - (q : ℤ)) +
         (L_q + M_q) / (q.factorial : ℝ))
     ((L_p + M_p) / (p.factorial : ℝ) +
       ((L_q + M_q) / (q.factorial : ℝ)) * C_x ^ ((q : ℤ) - (p : ℤ)))
 
-/-- Right-hand side of the global subgradient convergence rate `\eqref{eq:rate1}` (line 368). -/
+/-- Right-hand side of the global subgradient convergence rate Eq. (17) (line 368). -/
+@[expose, nolint defsWithUnderscore]
 def erratum1RateRhs (p q : ℕ) (L_p L_q M_p M_q C_x F_0 F_star : ℝ) (k : ℕ) : ℝ :=
   (erratum1GradConst p q L_p L_q M_p M_q C_x /
       (4 * ((M_p - L_p) / ((p + 1).factorial : ℝ)) *
@@ -151,11 +153,21 @@ def erratum1RateRhs (p q : ℕ) (L_p L_q M_p M_q C_x F_0 F_star : ℝ) (k : ℕ)
     (((F_0 - F_star) ^ ((2 * min p q : ℝ) / ((p + q + 2 : ℕ) : ℝ))) /
       ((k : ℝ) ^ ((2 * min p q : ℝ) / ((p + q + 2 : ℕ) : ℝ))))
 
-/-- **Counterexample to `\eqref{eq:rate1}` with index range `i = 0 : k - 1` (line 367)**:
+/-- Definitional unfolding of `erratum1RateRhs`. -/
+theorem erratum1RateRhs_def (p q : ℕ) (L_p L_q M_p M_q C_x F_0 F_star : ℝ) (k : ℕ) :
+    erratum1RateRhs p q L_p L_q M_p M_q C_x F_0 F_star k =
+      (erratum1GradConst p q L_p L_q M_p M_q C_x /
+          (4 * ((M_p - L_p) / ((p + 1).factorial : ℝ)) *
+            ((M_q - L_q) / ((q + 1).factorial : ℝ))) ^
+            ((min p q : ℝ) / ((p + q + 2 : ℕ) : ℝ))) *
+        (((F_0 - F_star) ^ ((2 * min p q : ℝ) / ((p + q + 2 : ℕ) : ℝ))) /
+          ((k : ℝ) ^ ((2 * min p q : ℝ) / ((p + q + 2 : ℕ) : ℝ)))) := rfl
+
+/-- **Counterexample to Eq. (17) with index range `i = 0 : k - 1` (line 367)**:
 On `E = ℝ` with `p = q = 1`, `f = 0`, `g = 0`, `ψ(t) = |t|`, `L_p = L_q = 1`, `M_p = M_q = 2`,
 `x 0 = 1 / 100`, and `x (k + 1) = 0`, all standing assumptions and HO-DC conditions hold with
 step bound `C_x = 1 / 100` and global minimum `F^* = 0`. At `k = 1`, the minimum over
-`i ∈ {0}` equals `S_F(x 0) = 1`, exceeding the right-hand side `6 / 10` of `\eqref{eq:rate1}`. -/
+`i ∈ {0}` equals `S_F(x 0) = 1`, exceeding the right-hand side `6 / 10` of Eq. (17). -/
 theorem erratum1_theorem2_counterexample :
     let f : ℝ → ℝ := fun _ ↦ 0
     let g : ℝ → ℝ := fun _ ↦ 0
@@ -448,11 +460,11 @@ private lemma geom_descent_toReal {E : Type*} [NormedAddCommGroup E] [NormedSpac
     _ ≤ (dcObj f ψ g y).toReal - (dcObj f ψ g z).toReal :=
         two_term_descent_toReal h_as1 hψy hdesc
 
-/-- **Sharp repair of Theorem 2 (`\label{th:2}`, `\eqref{eq:rate1}`, line 367)**:
+/-- **Sharp repair of Theorem 4.2 (Eq. (17), line 367)**:
 Under `Assumption1` and Algorithm HO-DC with `M_p > L_p`, `M_q > L_q`, step bound
 `‖x (k + 1) - x k‖ ≤ C_x`, and finite lower bound `F_star ≤ F(y)` on `dom ψ`, for every `1 ≤ k`
 the minimum stationarity residual over `i ∈ Finset.Icc 1 k` (`i = 1, …, k`) satisfies
-`\eqref{eq:rate1}`. -/
+Eq. (17). -/
 theorem erratum1_theorem2_repair {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {f g : E → ℝ} {ψ : E → EReal} {p q : ℕ} {L_p L_q M_p M_q C_x F_star : ℝ}
     {x : ℕ → E}
@@ -559,9 +571,9 @@ section Erratum3
 
 /-- **Counterexample to the line-search sufficiency threshold in Section 6 (line 577)**:
 Line 577 claims that `M_p^k ≥ γ + L_p^f` and `M_q^k ≥ γ + L_q^g` imply the adaptive descent
-condition `\eqref{eq:adp}` (`F(x_{k+1}) ≤ F(x_k) - γ ‖x_{k+1} - x_k‖^{(p+q+2)/2}`) via Theorem 1
-(`\eqref{eq:dec}`). For `p = q = 2`, `L_p = L_q = 1`, `γ = 1`, setting `M_p = γ + L_p = 2` and
-`M_q = γ + L_q = 2` yields the Theorem 1 descent coefficient `1 / 3 < 1 = γ`. -/
+condition Eq. (30) (`F(x_{k+1}) ≤ F(x_k) - γ ‖x_{k+1} - x_k‖^{(p+q+2)/2}`) via Theorem 4.1
+(Eq. (15)). For `p = q = 2`, `L_p = L_q = 1`, `γ = 1`, setting `M_p = γ + L_p = 2` and
+`M_q = γ + L_q = 2` yields the Theorem 4.1 descent coefficient `1 / 3 < 1 = γ`. -/
 theorem erratum3_adaptive_hodc_counterexample :
     let p : ℕ := 2
     let q : ℕ := 2
@@ -587,10 +599,10 @@ theorem erratum3_adaptive_hodc_counterexample :
 
 /-- **Sharp repair of the Section 6 sufficient regularization threshold (line 577)**:
 Requiring `L_p + ((p + 1)! / 2) * γ ≤ M_p` and `L_q + ((q + 1)! / 2) * γ ≤ M_q` (for `0 ≤ γ`)
-ensures that the Theorem 1 descent coefficient satisfies
+ensures that the Theorem 4.1 descent coefficient satisfies
 `γ ≤ 2 * sqrt(((M_p - L_p) / (p + 1)!) * ((M_q - L_q) / (q + 1)!))`, and hence any step
 satisfying `m_p^q(z; y) ≤ F(y)` unconditionally satisfies the adaptive descent inequality
-`\eqref{eq:adp}`. -/
+Eq. (30). -/
 theorem erratum3_adaptive_hodc_repair {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f g : E → ℝ} {ψ : E → EReal} {p q : ℕ} {L_p L_q M_p M_q γ : ℝ}
     (h_as1 : Assumption1 f ψ g p q L_p L_q)
@@ -640,8 +652,8 @@ theorem erratum3_adaptive_hodc_repair {E : Type*} [NormedAddCommGroup E] [Normed
 /-- **Finite line-search termination of Algorithm AHO-DC (Section 6, lines 566–577)**:
 For any positive initial parameters `M_p0 > 0`, `M_q0 > 0`, and `γ > 0`, there exists a doubling
 count `i : ℕ` such that `M_p = 2 ^ i * M_p0` and `M_q = 2 ^ i * M_q0` satisfy the repaired
-threshold of `erratum3_adaptive_hodc_repair` and hence guarantee `\eqref{eq:adp}` for every
-subproblem step satisfying `\eqref{des:1}`. -/
+threshold of `erratum3_adaptive_hodc_repair` and hence guarantee Eq. (30) for every
+subproblem step satisfying Eq. (13). -/
 theorem erratum3_adaptive_hodc_finite_termination {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f g : E → ℝ} {ψ : E → EReal} {p q : ℕ} {L_p L_q M_p0 M_q0 γ : ℝ}

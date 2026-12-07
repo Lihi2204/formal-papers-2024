@@ -14,6 +14,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Papers.arxiv_2405_10146.LpTools
+public import Papers.arxiv_2405_10146.StepDynamics
 
 import Mathlib.Probability.Distributions.Gaussian.Fernique
 
@@ -23,7 +24,7 @@ import Mathlib.Probability.Distributions.Gaussian.Fernique
 Formalization of Sections 1.2, 3, and 4 together with the auxiliary
 bridge particles from Section 5 of Arne Bouillon, Toon Ingelaere, and
 Giovanni Samaey, *Single-ensemble multilevel Monte Carlo for discrete ensemble Kalman methods*
-(`arXiv:2405.10146v1`, `ms.tex`).
+(`arXiv:2405.10146v2`, `ms.tex`).
 
 ## Main declarations
 
@@ -43,20 +44,19 @@ Giovanni Samaey, *Single-ensemble multilevel Monte Carlo for discrete ensemble K
 
 ## Source correspondence
 
-* `\label{eq:intro:mlmc:mlmc}`: `mlmcTelescope_pointwise`, `mlmcTelescope_pointwise_Icc`,
+* Equation (8) (`ms.tex:126`): `mlmcTelescope_pointwise`, `mlmcTelescope_pointwise_Icc`,
   `mlmcTelescope_integral`, `mlmcTelescope_integral_Icc`.
-* `\label{sec:frame:sl-mf}`, `\label{eq:frame:def:sl}`:
+* Section 3.1 (`ms.tex:178`), Equation (11) (`ms.tex:186`):
   `slEnsembleMeasure`, `meanFieldParticle`, `slEnsembleParticle`, `meanFieldQoI`,
   `slEnsembleQoI`.
-* `\label{sec:frame:ml}`, `\label{eq:frame:def:thetaml}`:
+* Section 3.2 (`ms.tex:196`), Equation (13) (`ms.tex:207`):
   `mlEnsembleMeasure`, `mlThetaHat`, `mlParticlePair`, `mlFineParticle`, `mlCoarseParticle`,
   `mlEnsembleQoI`.
-* `\label{sec:proof-ml}` ($\bar u_n^\ell$): `auxParticle`.
-* `\label{ass:frame:def:G}`,
-  `\label{rem:frame:def:theta}`: `IsModelHierarchy`, `IsModelHierarchyCostLower`,
-  `IsUpdateLipschitzOn`, `IsUpdateLipschitz`, `IsEstimatorRegular`, `meanFieldTheta_sub_le`,
-  `isEstimatorRegular_prod`.
-* `\label{eq:thm:frame:ml:choices}`, `\label{eq:lmm:frame:sl:choices}`: `mlNumLevels`,
+* Section 5 (`ms.tex:315`, $\bar u_n^\ell$): `auxParticle`.
+* Assumption 1 (`ms.tex:219`), Remark 2 (`ms.tex:257`): `IsModelHierarchy`,
+  `IsModelHierarchyCostLower`, `IsUpdateLipschitzOn`, `IsUpdateLipschitz`,
+  `IsEstimatorRegular`, `meanFieldTheta_sub_le`, `isEstimatorRegular_prod`.
+* Equation (16) (`ms.tex:270`), Equation (19) (`ms.tex:295`): `mlNumLevels`,
   `mlSampleCountIdeal`, `mlSampleCount`, `mlAlgorithmCost`, `slAlgorithmCost`.
 
 ## Formalization Notes
@@ -64,7 +64,7 @@ Giovanni Samaey, *Single-ensemble multilevel Monte Carlo for discrete ensemble K
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory Set
 open scoped ENNReal
@@ -133,7 +133,8 @@ end Telescoping
 section EnsembleSpaces
 
 /-- Canonical product probability measure `Measure.pi (fun _ ↦ P)` on `Fin J → Ω`. -/
-noncomputable def slEnsembleMeasure {Ω : Type u} [MeasurableSpace Ω] (P : Measure Ω) (J : ℕ) :
+@[expose] noncomputable def slEnsembleMeasure {Ω : Type u} [MeasurableSpace Ω] (P : Measure Ω)
+    (J : ℕ) :
     Measure (Fin J → Ω) := Measure.pi (fun _ : Fin J ↦ P)
 
 /-- Definitional expansion of `slEnsembleMeasure`. -/
@@ -159,7 +160,7 @@ theorem iIndepFun_slParticleProj {Ω : Type u} [MeasurableSpace Ω] (P : Measure
   iIndepFun_pi (μ := fun _ : Fin J ↦ P) (X := fun _ ↦ id) (fun _ ↦ aemeasurable_id)
 
 /-- Canonical product probability measure on `((ℓ : Fin (L + 1)) × Fin (J ℓ)) → Ω`. -/
-noncomputable def mlEnsembleMeasure {Ω : Type u} [MeasurableSpace Ω] (P : Measure Ω)
+@[expose] noncomputable def mlEnsembleMeasure {Ω : Type u} [MeasurableSpace Ω] (P : Measure Ω)
     (L : ℕ) (J : ℕ → ℕ) : Measure (((ℓ : Fin (L + 1)) × Fin (J ℓ)) → Ω) :=
   Measure.pi (fun _ : (ℓ : Fin (L + 1)) × Fin (J ℓ) ↦ P)
 
@@ -224,48 +225,19 @@ end EnsembleSpaces
 
 section Dynamics
 
-/-- Evaluation of a forward model `g : ℝ^{du} → Ω → ℝ^{dg}` on `u : Ω' → ℝ^{du}` coupled via
-`π : Ω' → Ω`. -/
-def evalModel {Ω : Type u} {Ω' : Type*} {du dg : ℕ}
-    (g : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
-    (π : Ω' → Ω) (u : Ω' → EuclideanSpace ℝ (Fin du)) :
-    Ω' → EuclideanSpace ℝ (Fin dg) := fun ω' ↦ g (u ω') (π ω')
-
-/-- Definitional expansion of `evalModel`. -/
-theorem evalModel_def {Ω : Type u} {Ω' : Type*} {du dg : ℕ}
-    (g : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
-    (π : Ω' → Ω) (u : Ω' → EuclideanSpace ℝ (Fin du)) :
-    evalModel g π u = fun ω' ↦ g (u ω') (π ω') := rfl
-
-/-- Pointwise evaluation formula for `evalModel`. -/
-@[simp, grind =]
-theorem evalModel_apply {Ω : Type u} {Ω' : Type*} {du dg : ℕ}
-    (g : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
-    (π : Ω' → Ω) (u : Ω' → EuclideanSpace ℝ (Fin du)) (ω' : Ω') :
-    evalModel g π u ω' = g (u ω') (π ω') := rfl
-
-/-- Pullback identity for `evalModel`. -/
-theorem evalModel_comp_id {Ω : Type u} {Ω' : Type*} {du dg : ℕ}
-    (g : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
-    (π : Ω' → Ω) (u : Ω → EuclideanSpace ℝ (Fin du)) :
-    evalModel g id u ∘ π = evalModel g π (u ∘ π) := rfl
-
 section MeanFieldAndAux
 
 variable {Ω : Type u} {du dg dξ : ℕ} {Eθ : Type*}
   (G : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
 
 /-- Mean-field particle trajectory `\bar u_n`. -/
-def meanFieldParticle
+@[expose] def meanFieldParticle
     (Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ)
     (Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
       EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du))
     (u₀ : Ω → EuclideanSpace ℝ (Fin du)) (ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)) :
-    ℕ → Ω → EuclideanSpace ℝ (Fin du)
-  | 0 => u₀
-  | n + 1 => fun ω ↦
-      let u := meanFieldParticle Θ Ψ u₀ ξ n
-      Ψ n (u ω) (evalModel G id u ω) (Θ u (evalModel G id u)) (ξ n ω)
+    ℕ → Ω → EuclideanSpace ℝ (Fin du) :=
+  meanFieldParticleStep (fun _ ↦ G) Θ Ψ u₀ ξ
 
 /-- Initial condition of `meanFieldParticle`. -/
 @[simp, grind =]
@@ -290,17 +262,13 @@ theorem meanFieldParticle_succ
         (ξ n ω) := rfl
 
 /-- Auxiliary bridge particle `\bar u_n^\ell`. -/
-def auxParticle (G_approx : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
+@[expose] def auxParticle (G_approx : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
     (Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ)
     (Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
       EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du))
     (u₀ : Ω → EuclideanSpace ℝ (Fin du)) (ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ)) (ℓ : ℕ) :
-    ℕ → Ω → EuclideanSpace ℝ (Fin du)
-  | 0 => u₀
-  | n + 1 => fun ω ↦
-      let uBar := meanFieldParticle G Θ Ψ u₀ ξ n
-      let uAux := auxParticle G_approx Θ Ψ u₀ ξ ℓ n
-      Ψ n (uAux ω) (evalModel (G_approx ℓ) id uAux ω) (Θ uBar (evalModel G id uBar)) (ξ n ω)
+    ℕ → Ω → EuclideanSpace ℝ (Fin du) :=
+  auxParticleStep (fun _ ↦ G) (fun _ ↦ G_approx) Θ Ψ u₀ ξ ℓ
 
 /-- Initial condition of `auxParticle`. -/
 @[simp, grind =]
@@ -326,15 +294,14 @@ theorem auxParticle_succ
       Ψ n (uAux ω) (evalModel (G_approx ℓ) id uAux ω) (Θ uBar (evalModel G id uBar)) (ξ n ω) := rfl
 
 /-- Mean-field quantity of interest `\bar\theta_N^\dagger`. -/
-def meanFieldQoI {Edag : Type*}
+@[expose] def meanFieldQoI {Edag : Type*}
     (Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ)
     (Θdag : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Edag)
     (Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
       EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du))
     (u₀ : Ω → EuclideanSpace ℝ (Fin du)) (ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ))
     (N : ℕ) : Edag :=
-  let uN := meanFieldParticle G Θ Ψ u₀ ξ N
-  Θdag uN (evalModel G id uN)
+  meanFieldQoIStep (fun _ ↦ G) Θ Θdag Ψ u₀ ξ N
 
 /-- Definitional expansion of `meanFieldQoI`. -/
 theorem meanFieldQoI_def {Edag : Type*}
@@ -361,13 +328,9 @@ variable {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ} {Eθ : Type*}
   (u₀ : Ω → EuclideanSpace ℝ (Fin du)) (ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ))
 
 /-- Single-level ensemble particle trajectories `u_n^{L, j}`. -/
-def slEnsembleParticle (L J : ℕ) : ℕ → Fin J → (Fin J → Ω) → EuclideanSpace ℝ (Fin du)
-  | 0 => fun j ωs ↦ u₀ (ωs j)
-  | n + 1 => fun j ωs ↦
-      let u := slEnsembleParticle L J n
-      let gU : Fin J → (Fin J → Ω) → EuclideanSpace ℝ (Fin dg) :=
-        fun k ↦ evalModel (G_approx L) (fun ωs' ↦ ωs' k) (u k)
-      Ψ n (u j ωs) (gU j ωs) (thetaHat u gU ωs) (ξ n (ωs j))
+@[expose] def slEnsembleParticle (L J : ℕ) :
+    ℕ → Fin J → (Fin J → Ω) → EuclideanSpace ℝ (Fin du) :=
+  slEnsembleParticleStep (fun _ ↦ G_approx) thetaHat Ψ u₀ ξ L J
 
 /-- Initial condition of `slEnsembleParticle`. -/
 @[simp, grind =]
@@ -386,7 +349,7 @@ end SingleLevel
 section SingleLevelQoI
 
 /-- Single-level ensemble QoI estimator `\hat\theta_N^{\dagger, L}`. -/
-def slEnsembleQoI {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ} {Eθ Edag : Type*}
+@[expose] def slEnsembleQoI {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ} {Eθ Edag : Type*}
     (G_approx : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
     (thetaHat : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
       (Fin J → Ω' → EuclideanSpace ℝ (Fin du)) →
@@ -398,8 +361,7 @@ def slEnsembleQoI {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ} {Eθ Edag
       EuclideanSpace ℝ (Fin dξ) → EuclideanSpace ℝ (Fin du))
     (u₀ : Ω → EuclideanSpace ℝ (Fin du)) (ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ))
     (L J N : ℕ) : (Fin J → Ω) → Edag :=
-  let uN := slEnsembleParticle G_approx thetaHat Ψ u₀ ξ L J N
-  thetaHatDag uN (fun j ↦ evalModel (G_approx L) (fun ωs ↦ ωs j) (uN j))
+  slEnsembleQoIStep (fun _ ↦ G_approx) thetaHat thetaHatDag Ψ u₀ ξ L J N
 
 /-- Definitional expansion of `slEnsembleQoI`. -/
 theorem slEnsembleQoI_def {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ} {Eθ Edag : Type*}
@@ -447,20 +409,13 @@ variable {Ω : Type u} [MeasurableSpace Ω] {du dg : ℕ} {Eθ : Type*} [AddComm
     (Fin J → Ω' → EuclideanSpace ℝ (Fin dg)) → Ω' → Eθ)
 
 /-- Multilevel sample statistic `\widehat\Theta^{\mathrm{ML}}`. -/
-def mlThetaHat (L : ℕ) (J : ℕ → ℕ)
+@[expose] def mlThetaHat (L : ℕ) (J : ℕ → ℕ)
     (uF : (ℓ : Fin (L + 1)) → Fin (J ℓ) →
       (((ℓ' : Fin (L + 1)) × Fin (J ℓ')) → Ω) → EuclideanSpace ℝ (Fin du))
     (uC : (ℓ : Fin L) → Fin (J (ℓ.1 + 1)) →
       (((ℓ' : Fin (L + 1)) × Fin (J ℓ')) → Ω) → EuclideanSpace ℝ (Fin du)) :
     (((ℓ' : Fin (L + 1)) × Fin (J ℓ')) → Ω) → Eθ :=
-  fun ωs ↦
-    thetaHat (uF 0) (fun j ↦ evalModel (G_approx 0) (fun ωs' ↦ ωs' ⟨0, j⟩) (uF 0 j)) ωs +
-      ∑ ℓ : Fin L,
-        (thetaHat (uF ℓ.succ)
-            (fun j ↦
-              evalModel (G_approx (ℓ.1 + 1)) (fun ωs' ↦ ωs' ⟨ℓ.succ, j⟩) (uF ℓ.succ j)) ωs -
-         thetaHat (uC ℓ)
-            (fun j ↦ evalModel (G_approx ℓ.1) (fun ωs' ↦ ωs' ⟨ℓ.succ, j⟩) (uC ℓ j)) ωs)
+  mlThetaHatStep (fun _ ↦ G_approx) thetaHat 0 L J uF uC
 
 /-- Definitional expansion of `mlThetaHat`. -/
 theorem mlThetaHat_def (L : ℕ) (J : ℕ → ℕ)
@@ -502,31 +457,22 @@ variable {dξ : ℕ}
   (u₀ : Ω → EuclideanSpace ℝ (Fin du)) (ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ))
 
 /-- Joint fine and coarse multilevel particle trajectories. -/
-def mlParticlePair (L : ℕ) (J : ℕ → ℕ) :
+@[expose] def mlParticlePair (L : ℕ) (J : ℕ → ℕ) :
     ℕ →
       ((ℓ : Fin (L + 1)) → Fin (J ℓ) →
         (((ℓ' : Fin (L + 1)) × Fin (J ℓ')) → Ω) → EuclideanSpace ℝ (Fin du)) ×
       ((ℓ : Fin L) → Fin (J (ℓ.1 + 1)) →
-        (((ℓ' : Fin (L + 1)) × Fin (J ℓ')) → Ω) → EuclideanSpace ℝ (Fin du))
-  | 0 => (fun ℓ j ωs ↦ u₀ (ωs ⟨ℓ, j⟩), fun ℓ j ωs ↦ u₀ (ωs ⟨ℓ.succ, j⟩))
-  | n + 1 =>
-      let prev := mlParticlePair L J n
-      let θML := mlThetaHat G_approx thetaHat L J prev.1 prev.2
-      (fun ℓ j ωs ↦ Ψ n (prev.1 ℓ j ωs)
-        (evalModel (G_approx ℓ.1) (fun ωs' ↦ ωs' ⟨ℓ, j⟩) (prev.1 ℓ j) ωs)
-        (θML ωs) (ξ n (ωs ⟨ℓ, j⟩)),
-       fun ℓ j ωs ↦ Ψ n (prev.2 ℓ j ωs)
-        (evalModel (G_approx ℓ.1) (fun ωs' ↦ ωs' ⟨ℓ.succ, j⟩) (prev.2 ℓ j) ωs)
-        (θML ωs) (ξ n (ωs ⟨ℓ.succ, j⟩)))
+        (((ℓ' : Fin (L + 1)) × Fin (J ℓ')) → Ω) → EuclideanSpace ℝ (Fin du)) :=
+  mlParticlePairStep (fun _ ↦ G_approx) thetaHat Ψ u₀ ξ L J
 
 /-- Fine multilevel ensemble particle `u_n^{ℓ, F, j}`. -/
-def mlFineParticle (L : ℕ) (J : ℕ → ℕ) (n : ℕ) :
+@[expose] def mlFineParticle (L : ℕ) (J : ℕ → ℕ) (n : ℕ) :
     (ℓ : Fin (L + 1)) → Fin (J ℓ) →
       (((ℓ' : Fin (L + 1)) × Fin (J ℓ')) → Ω) → EuclideanSpace ℝ (Fin du) :=
   (mlParticlePair G_approx thetaHat Ψ u₀ ξ L J n).1
 
 /-- Coarse multilevel ensemble particle `u_n^{ℓ, C, j}`. -/
-def mlCoarseParticle (L : ℕ) (J : ℕ → ℕ) (n : ℕ) :
+@[expose] def mlCoarseParticle (L : ℕ) (J : ℕ → ℕ) (n : ℕ) :
     (ℓ : Fin L) → Fin (J (ℓ.1 + 1)) →
       (((ℓ' : Fin (L + 1)) × Fin (J ℓ')) → Ω) → EuclideanSpace ℝ (Fin du) :=
   (mlParticlePair G_approx thetaHat Ψ u₀ ξ L J n).2
@@ -568,7 +514,7 @@ end Multilevel
 section MultilevelQoI
 
 /-- Multilevel ensemble QoI estimator `\hat\theta_N^{\dagger, \mathrm{ML}}`. -/
-def mlEnsembleQoI {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ} {Eθ Edag : Type*}
+@[expose] def mlEnsembleQoI {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ} {Eθ Edag : Type*}
     [AddCommGroup Eθ] [AddCommGroup Edag]
     (G_approx : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
     (thetaHat : ∀ {Ω' : Type u} [MeasurableSpace Ω'] {J : ℕ},
@@ -582,9 +528,7 @@ def mlEnsembleQoI {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ} {Eθ Edag
     (u₀ : Ω → EuclideanSpace ℝ (Fin du)) (ξ : ℕ → Ω → EuclideanSpace ℝ (Fin dξ))
     (L : ℕ) (J : ℕ → ℕ) (N : ℕ) :
     (((ℓ' : Fin (L + 1)) × Fin (J ℓ')) → Ω) → Edag :=
-  mlThetaHat G_approx thetaHatDag L J
-    (mlFineParticle G_approx thetaHat Ψ u₀ ξ L J N)
-    (mlCoarseParticle G_approx thetaHat Ψ u₀ ξ L J N)
+  mlEnsembleQoIStep (fun _ ↦ G_approx) thetaHat thetaHatDag Ψ u₀ ξ L J N
 
 /-- Definitional expansion of `mlEnsembleQoI`. -/
 theorem mlEnsembleQoI_def {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ} {Eθ Edag : Type*}
@@ -635,7 +579,7 @@ section Assumptions
 
 /-- **Assumption 1**: local Lipschitz, boundedness, approximation rate
 `β > 0`, and cost upper scaling `γ` for `G_approx` approximating `G`. -/
-def IsModelHierarchy {Ω : Type u} [MeasurableSpace Ω] {du dg : ℕ} (P : Measure Ω)
+@[expose] def IsModelHierarchy {Ω : Type u} [MeasurableSpace Ω] {du dg : ℕ} (P : Measure Ω)
     (G : EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
     (G_approx : ℕ → EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg))
     (cost : ℕ → ℝ) (β γ : ℝ) : Prop :=
@@ -677,18 +621,18 @@ theorem isModelHierarchy_iff {Ω : Type u} [MeasurableSpace Ω] {du dg : ℕ} {P
                   cost ℓ ≤ c₄ * (2 : ℝ) ^ (γ * (ℓ : ℝ)))) := Iff.rfl
 
 /-- Lower cost scaling `c_lo * 2 ^ (γ * ℓ) ≤ cost ℓ` for two-sided cost equivalence. -/
-def IsModelHierarchyCostLower (cost : ℕ → ℝ) (γ : ℝ) : Prop :=
+@[expose] def IsModelHierarchyCostLower (cost : ℕ → ℝ) (γ : ℝ) : Prop :=
   ∃ c_lo > (0 : ℝ), ∀ ℓ : ℕ, c_lo * (2 : ℝ) ^ (γ * (ℓ : ℝ)) ≤ cost ℓ
 
 /-- Equivalence characterization of `IsModelHierarchyCostLower`. -/
-@[simp, grind =]
+@[grind =]
 theorem isModelHierarchyCostLower_iff {cost : ℕ → ℝ} {γ : ℝ} :
     IsModelHierarchyCostLower cost γ ↔
       ∃ c_lo > (0 : ℝ), ∀ ℓ : ℕ, c_lo * (2 : ℝ) ^ (γ * (ℓ : ℝ)) ≤ cost ℓ := Iff.rfl
 
-/-- **Assumption 2** (`\label{ass:frame:def:psi}`, constrained horizon form): `MemLpGeTwo`
-preservation and local Lipschitz bound for `Ψ n` (`n < N`) under `IsAdmissible` and `Sθ n θ₁`. -/
-def IsUpdateLipschitzOn {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ} {Eθ : Type*}
+/-- **Assumption 2** (`ms.tex:229`, constrained horizon form): `MemLpGeTwo` preservation and
+local Lipschitz bound for `Ψ n` (`n < N`) under `IsAdmissible` and `Sθ n θ₁`. -/
+@[expose] def IsUpdateLipschitzOn {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ} {Eθ : Type*}
     [NormedAddCommGroup Eθ] (P : Measure Ω)
     (IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop)
     (Sθ : ℕ → Eθ → Prop)
@@ -763,7 +707,7 @@ theorem isUpdateLipschitzOn_iff {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : 
                           rvLpNorm P' r (evalModel g₁ π u₁ - evalModel g₂ π u₂)))) := Iff.rfl
 
 /-- Unrestricted specialization of `IsUpdateLipschitzOn`. -/
-def IsUpdateLipschitz {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ} {Eθ : Type*}
+@[expose] def IsUpdateLipschitz {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : ℕ} {Eθ : Type*}
     [NormedAddCommGroup Eθ] (P : Measure Ω)
     (IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop)
     (Ψ : ℕ → EuclideanSpace ℝ (Fin du) → EuclideanSpace ℝ (Fin dg) → Eθ →
@@ -782,7 +726,7 @@ theorem isUpdateLipschitz_iff {Ω : Type u} [MeasurableSpace Ω] {du dg dξ : �
 
 /-- **Assumption 3**: local Lipschitz stability, i.i.d.
 difference estimation, i.i.d. single-model estimation, and boundedness of `(Θ, thetaHat)`. -/
-def IsEstimatorRegular {Ω : Type u} [MeasurableSpace Ω] {du dg : ℕ} {Eθ : Type*}
+@[expose] def IsEstimatorRegular {Ω : Type u} [MeasurableSpace Ω] {du dg : ℕ} {Eθ : Type*}
     [NormedAddCommGroup Eθ] (P : Measure Ω)
     (IsAdmissible : (EuclideanSpace ℝ (Fin du) → Ω → EuclideanSpace ℝ (Fin dg)) → Prop)
     (Θ : (Ω → EuclideanSpace ℝ (Fin du)) → (Ω → EuclideanSpace ℝ (Fin dg)) → Eθ)
@@ -1170,7 +1114,7 @@ end Assumptions
 section AlgorithmChoices
 
 /-- Number of multilevel levels `L = ⌊2 log₂(ε⁻¹) / β⌋`. -/
-noncomputable def mlNumLevels (β ε : ℝ) : ℕ := Nat.floor (2 * Real.logb 2 ε⁻¹ / β)
+@[expose] noncomputable def mlNumLevels (β ε : ℝ) : ℕ := Nat.floor (2 * Real.logb 2 ε⁻¹ / β)
 
 /-- Definitional expansion of `mlNumLevels`. -/
 theorem mlNumLevels_def (β ε : ℝ) : mlNumLevels β ε = Nat.floor (2 * Real.logb 2 ε⁻¹ / β) := rfl
@@ -1218,7 +1162,7 @@ theorem two_rpow_neg_half_beta_mlNumLevels_bounds {β ε : ℝ} (hβ : 0 < β) (
       _ = (2 : ℝ) ^ (β / 2) * ε := by rw [← h_eps_eq]
 
 /-- Ideal real sample allocation `J_ℓ`. -/
-noncomputable def mlSampleCountIdeal (β γ ε : ℝ) (ℓ : ℕ) : ℝ :=
+@[expose] noncomputable def mlSampleCountIdeal (β γ ε : ℝ) (ℓ : ℕ) : ℝ :=
   let L : ℕ := mlNumLevels β ε
   (2 : ℝ) ^ (-((β + 2 * γ) / 3) * (ℓ : ℝ)) *
     if γ < β then (2 : ℝ) ^ (β * (L : ℝ))
@@ -1259,7 +1203,7 @@ theorem mlSampleCountIdeal_pos {β γ ε : ℝ} (hL : γ ≠ β ∨ 0 < mlNumLev
   · exact Real.rpow_pos_of_pos zero_lt_two _
 
 /-- Integer sample allocation `J_ℓ = max 1 ⌈cJ * mlSampleCountIdeal β γ ε ℓ⌉`. -/
-noncomputable def mlSampleCount (cJ β γ ε : ℝ) (ℓ : ℕ) : ℕ :=
+@[expose] noncomputable def mlSampleCount (cJ β γ ε : ℝ) (ℓ : ℕ) : ℕ :=
   max 1 (Nat.ceil (cJ * mlSampleCountIdeal β γ ε ℓ))
 
 /-- Definitional expansion of `mlSampleCount`. -/
@@ -1285,7 +1229,7 @@ theorem mlSampleCount_le {cJ : ℝ} (hcJ : 0 ≤ cJ) (β γ ε : ℝ) (ℓ : ℕ
   exact le_add_of_nonneg_left (mul_nonneg hcJ (mlSampleCountIdeal_nonneg β γ ε ℓ))
 
 /-- Total computational cost of the multilevel simulation algorithm over `N` steps. -/
-def mlAlgorithmCost (cost : ℕ → ℝ) (N : ℕ) (L : ℕ) (J : ℕ → ℕ) : ℝ :=
+@[expose] def mlAlgorithmCost (cost : ℕ → ℝ) (N : ℕ) (L : ℕ) (J : ℕ → ℕ) : ℝ :=
   (N : ℝ) * ((J 0 : ℝ) * cost 0 + ∑ ℓ : Fin L, (J (ℓ.1 + 1) : ℝ) * (cost (ℓ.1 + 1) + cost ℓ.1))
 
 /-- Definitional expansion of `mlAlgorithmCost`. -/
@@ -1304,7 +1248,7 @@ theorem mlAlgorithmCost_nonneg {cost : ℕ → ℝ} {N L : ℕ} (J : ℕ → ℕ
     exact add_nonneg (hcost (ℓ.1 + 1) (by omega)) (hcost ℓ.1 (by omega))
 
 /-- Total computational cost of the single-level simulation algorithm over `N` steps. -/
-def slAlgorithmCost (cost : ℕ → ℝ) (N L J : ℕ) : ℝ := (N : ℝ) * (J : ℝ) * cost L
+@[expose] def slAlgorithmCost (cost : ℕ → ℝ) (N L J : ℕ) : ℝ := (N : ℝ) * (J : ℝ) * cost L
 
 /-- Definitional expansion of `slAlgorithmCost`. -/
 theorem slAlgorithmCost_def (cost : ℕ → ℝ) (N L J : ℕ) :

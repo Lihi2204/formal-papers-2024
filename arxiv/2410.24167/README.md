@@ -1,5 +1,7 @@
 # Derivative-Free Data-Driven Control of Continuous-Time Linear Time-Invariant Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Derivative-Free Data-Driven Control of Continuous-Time Linear Time-Invariant Systems* (`arXiv:2410.24167`).
 
 ## Formalization Notes
@@ -14,7 +16,7 @@ Lean 4 formalization of *Derivative-Free Data-Driven Control of Continuous-Time 
 - **Title**: *Derivative-Free Data-Driven Control of Continuous-Time Linear Time-Invariant Systems*
 - **Author(s)**: Alessandro Bosso, Marco Borghesi, Andrea Iannelli, Giuseppe Notarstefano, Andrew R. Teel
 - **Copyright**: Copyright © 2024 Alessandro Bosso, Marco Borghesi, Andrea Iannelli, Giuseppe Notarstefano, Andrew R. Teel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.24167 (`arXiv:2410.24167`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2410.24167 (`arXiv:2410.24167v1`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

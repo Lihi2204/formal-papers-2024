@@ -54,9 +54,9 @@ sets $L(p, q; r)$ in the taxicab plane $(\mathbb{R}^2, d)$ under standard Lean a
 
 ## Source correspondence
 
-* Section 1 (Introduction, convexity remarks) of `arXiv:2403.05734v1`.
+* Section 1 (Introduction, convexity remarks) of `arXiv:2403.05734v2`.
 * Section 4 (Lemma 4.1, Theorems B and C, and the two distributive-law corollaries) of
-  `arXiv:2403.05734v1`.
+  `arXiv:2403.05734v2`.
 -/
 
 public section

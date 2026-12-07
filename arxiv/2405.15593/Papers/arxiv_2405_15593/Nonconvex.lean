@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Vlad Modoranu, Mher Safaryan, Grigory
    Malinovsky, Eldar Kurtic, Thomas Robert, Peter Richtarik, Dan Alistarh, "MicroAdam: Accurate
    Adaptive Optimization with Low Space Overhead and Provable Convergence", arXiv:2405.15593
-   (v1), https://arxiv.org/abs/2405.15593v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.15593v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # General Smooth Non-Convex Convergence of Analytical MicroAdam
 
 Smooth non-convex convergence of Analytical MicroAdam (Section 4.2 & Appendix E.2 of
-`arXiv:2405.15593v1`): bounds for Terms `I` and `IV`, telescoped
+`arXiv:2405.15593v2`): bounds for Terms `I` and `IV`, telescoped
 virtual-iterate descent, fixed-step and tuned-step rates, Comp-AMS ($\omega = 0$)
 specialization, and a 4D smooth
 non-convex witness with Top-$2$, 4-bit `randQuant`, and Bernoulli noise under standard Lean axioms.
@@ -33,7 +33,7 @@ non-convex witness with Top-$2$, 4-bit `randQuant`, and Bernoulli noise under st
   `exists_microAdam_nonconvex_instance`.
 
 ## Source correspondence
-- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v1`):
+- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v2`):
   - `\label{TheoremNonconvex}` (Appendix E.2, lines 1047–1201) and `\label{eq:I}`, `\label{eq:IV}`:
     `integral_neg_inner_theta_grad_precond_le`, `integral_inner_theta_sub_xVirt_grad_precond_le`,
     `integral_f_xVirt_telescoped_le`, `microAdam_nonconvex_convergence_on`,

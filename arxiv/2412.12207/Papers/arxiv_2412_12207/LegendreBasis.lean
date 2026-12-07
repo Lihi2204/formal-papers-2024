@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin A. Rybakov, "Spectral
-   Representation and Simulation of Fractional Brownian Motion", arXiv:2412.12207 (v1),
+   Representation and Simulation of Fractional Brownian Motion", arXiv:2412.12207 (v2),
    https://arxiv.org/abs/2412.12207, DOI: https://doi.org/10.3390/computation13010019. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import TauCeti.Probability.Moments.VanishingMoments
 
 Formalizes Section 4 (`\label{secLegPoly}`) and the stable coefficient factorization
 (`\label{eqDefLegCoefSafe}`) of Konstantin A. Rybakov, *Spectral Representation and Simulation
-of Fractional Brownian Motion* (`arXiv:2412.12207v1`, *Computation* 2025, 13(1), 19).
+of Fractional Brownian Motion* (`arXiv:2412.12207v2`, *Computation* 2025, 13(1), 19).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ of Fractional Brownian Motion* (`arXiv:2412.12207v1`, *Computation* 2025, 13(1),
 
 ## Source correspondence
 
-`Rybakov_arXiv_v2.tex` (`arXiv:2412.12207v1`):
+`Rybakov_arXiv_v2.tex` (`arXiv:2412.12207v2`):
 Section 4 (`\label{secLegPoly}`, L350–403) and Section 7 (`\label{eqDefLegCoefSafe}`, L779–785).
 
 ## Formalization notes

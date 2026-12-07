@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Unique Subedi, Ambuj Tewari, "Controlling
    Statistical, Discretization, and Truncation Errors in Learning Fourier Linear Operators",
-   arXiv:2408.09004 (v1), https://arxiv.org/abs/2408.09004v1. Original paper copyright (c) 2024
+   arXiv:2408.09004 (v2), https://arxiv.org/abs/2408.09004v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 # Spectral Decompositions of Fourier Linear Operators and $L^2$-Ball Excess Risk Lower Bound
 
 This module formalizes the operator decomposition results and the $L^2$-unit-ball non-vanishing
-excess risk lower bound of `arXiv:2408.09004v1`:
+excess risk lower bound of `arXiv:2408.09004v2`:
 
 * rank-one singular-value series decomposition of scalar Fourier linear operators
   $\mathcal{F}^{-1}(\lambda \mathcal{F}(\cdot)) = \sum_{m \in \mathbb{Z}^d} \lambda_m
@@ -58,7 +58,7 @@ excess risk lower bound of `arXiv:2408.09004v1`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09004v1`): Sections 1.1–1.2
+* `main.tex` (`arXiv:2408.09004v2`): Sections 1.1–1.2
   (`main.tex:132-166`), Section 3 (`\label{thm:SVD}`, `main.tex:288-303`), Section 3.3
   (`\label{sec:error}`, `main.tex:378-395`), Appendix A (`\label{thm:decomp}`, `main.tex:523-610`),
   and Appendix B (`\label{proof:prop2}`, `main.tex:614-631`).

@@ -1,5 +1,7 @@
 # Optimal Sensor and Actuator Selection for Factored Markov Decision Processes (`arxiv-2407.07310`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jayanth Bhargav, Mahsa Ghasemi, and Shreyas Sundaram, *"Optimal Sensor and Actuator Selection for Factored Markov Decision Processes: Complexity, Approximability and Algorithms"* (`arXiv:2407.07310v3`).
 
 All declarations are isolated inside `namespace Papers.arxiv_2407_07310` and verified by the Lean 4 kernel with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Ruderman, Denis Efimov,
    "Non-overshooting continuous in convergence sliding mode control of second-order systems",
-   arXiv:2406.14000 (v1), https://arxiv.org/abs/2406.14000. Original paper copyright (c) 2025
+   arXiv:2406.14000 (v3), https://arxiv.org/abs/2406.14000. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 Formalization of Section 3.2 of Michael Ruderman & Denis Efimov,
 *"Non-overshooting continuous in convergence sliding mode control of second-order systems"*
-(`arXiv:2406.14000v1`, `math.OC`, 2025):
+(`arXiv:2406.14000v3`, `math.OC`, 2025):
 
 - Global square-root Lyapunov dissipation $\dot V \le -\kappa \sqrt{V}$ along \eqref{eq:CL_syst}
   off $\mathcal{X}$ from \eqref{eq:dV} and Young's inequality (`clDecayRate`,
@@ -45,7 +45,7 @@ Formalization of Section 3.2 of Michael Ruderman & Denis Efimov,
 
 ## Source correspondence
 
-- `LAST_version_for_Arxiv.tex` (`arXiv:2406.14000v1`):
+- `LAST_version_for_Arxiv.tex` (`arXiv:2406.14000v3`):
   Section 3.2, Theorem 2 (`thm:GAS`, L435–488), Remark 3 (L491–498).
   See `README.md#formalization-notes` for Remark 6.
 -/

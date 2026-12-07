@@ -1,13 +1,15 @@
-# Learning Optimal Filters Using Variational Inference (`arXiv:2406.18066v1`)
+# Learning Optimal Filters Using Variational Inference (`arXiv:2406.18066v3`)
 
-Lean 4 formalization of the variational inference framework for learning parameterized filters, exact multivariable linear-Gaussian filtering and change-of-variables transport identities, Gaussian and ensemble Kalman filtering recursions, perturbed-observation linear 3DVar moment and error covariance derivations, dynamical forecast models, and covariance localization and shrinkage operators from **Eviatar Bach, Ricardo Baptista, Enoch Luk, and Andrew Stuart**, *"Learning Optimal Filters Using Variational Inference"* (`arXiv:2406.18066v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the variational inference framework for learning parameterized filters, exact multivariable linear-Gaussian filtering and change-of-variables transport identities, Gaussian and ensemble Kalman filtering recursions, perturbed-observation linear 3DVar moment and error covariance derivations, dynamical forecast models, and covariance localization and shrinkage operators from **Eviatar Bach, Ricardo Baptista, Enoch Luk, and Andrew Stuart**, *"Learning Optimal Filters Using Variational Inference"* (`arXiv:2406.18066v3`).
 
 ## Source & Attribution
 
 - **Title**: *Learning Optimal Filters Using Variational Inference*
 - **Author(s)**: Eviatar Bach, Ricardo Baptista, Enoch Luk, Andrew Stuart
 - **Copyright**: Copyright © 2025 Eviatar Bach, Ricardo Baptista, Enoch Luk, Andrew Stuart (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.18066 (`arXiv:2406.18066v1`)
+- **Source**: https://arxiv.org/abs/2406.18066 (`arXiv:2406.18066v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,13 +18,13 @@ Lean 4 formalization of the variational inference framework for learning paramet
 
 ## Mathematical Scope
 
-All sound mathematical definitions, variational formulations, analytical identities, and filtering algorithms in `arXiv:2406.18066v1` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2406_18066` with zero external axiom extensions, together with explicit counterexamples, universal refutations, and repaired statements for four source statement discrepancies (no downstream claims depend on the refuted statements or are omitted). Empirical gradient-descent training trajectories and contour visualizations in Section 3 are numerical experiments illustrating the formalized objectives and filtering algorithms.
+All sound mathematical definitions, variational formulations, analytical identities, and filtering algorithms in `arXiv:2406.18066v3` are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2406_18066` with zero external axiom extensions, together with explicit counterexamples, universal refutations, and repaired statements for four source statement discrepancies (no downstream claims depend on the refuted statements or are omitted). Empirical gradient-descent training trajectories and contour visualizations in Section 3 are numerical experiments illustrating the formalized objectives and filtering algorithms.
 
 ---
 
 ## Formalization Notes
 
-Four mathematical statement discrepancies encountered while formalizing `arXiv:2406.18066v1` (and one sign-convention note in Section 3.2) are documented collegially below, together with their repaired theorems, non-degenerate joint-hypothesis witnesses, and universal refutation/counterexample theorems under standard Lean axioms:
+Four mathematical statement discrepancies encountered while formalizing `arXiv:2406.18066v3` (and one sign-convention note in Section 3.2) are documented collegially below, together with their repaired theorems, non-degenerate joint-hypothesis witnesses, and universal refutation/counterexample theorems under standard Lean axioms:
 
 1. **Multi-Step Offline Objective Marginal Log-Evidence Term (Section 2.1, p. 6, `ex_article.tex:239-250`)**:
    - **Source statement**: For the offline recursion $q_{j+1}(\theta) = \mathsf{A}_\theta(\mathsf{P}q_j(\theta); y^\dagger_{j+1})$ ($q_0 = \Pi_0$) and objective $\mathsf{J}(\theta) = \sum_{j=1}^J \mathsf{J}_j(\theta)$ with $\mathsf{J}_{j+1}(\theta) = \mathsf{D}_{\mathrm{KL}}(q_{j+1}(\theta) \| \mathsf{P}q_j(\theta)) - \mathbb{E}^{v_{j+1} \sim q_{j+1}(\theta)}[\log \mathbb{P}(y^\dagger_{j+1} \mid v_{j+1})]$, lines 246–250 state that if $\mathsf{A}_{\theta^*}(\cdot; y) = \mathsf{A}(\cdot; y)$ for all $y$, then *"Given that $\mathsf{J}_{j+1}(\cdot)$ is minimized at the true filtering distribution at every $j$, $\mathsf{J}(\cdot)$ is also minimized by parameter $\theta^*$."*
@@ -56,13 +58,13 @@ Four mathematical statement discrepancies encountered while formalizing `arXiv:2
    - **Source statement**: Eq. (3.1) writes $\frac{dx_i}{dt} = -x_{i-1}(x_{i-2} + x_{i+1}) - x_i + F$, with $+x_{i+1}$ inside the parenthesized advection factor (as opposed to $(x_{i+1} - x_{i-2}) x_{i-1} - x_i + F$ in Lorenz 1996).
    - **Formalization**: `Papers.arxiv_2406_18066.lorenz96RHS` (and its Jacobian `Papers.arxiv_2406_18066.lorenz96RHSJacobian`) formalizes Eq. (3.1) verbatim, while `Papers.arxiv_2406_18066.lorenz96RHS_eq_lorenz96Vec_sub` proves the exact algebraic identity relating it to `Dynamics.lorenz96Vec`.
 
-No downstream results in `arXiv:2406.18066v1` depend on the four discrepant claims or are omitted; every subsequent derivation and section is formalized alongside the repaired statements and universal refutations above.
+No downstream results in `arXiv:2406.18066v3` depend on the four discrepant claims or are omitted; every subsequent derivation and section is formalized alongside the repaired statements and universal refutations above.
 
 ---
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2406.18066v1`) | Lean Module | Key Declarations (`namespace Papers.arxiv_2406_18066`) |
+| Paper Section (`arXiv:2406.18066v3`) | Lean Module | Key Declarations (`namespace Papers.arxiv_2406_18066`) |
 | :--- | :--- | :--- |
 | **Section 1.2**: Background on Filtering (Eqs. (1.1)–(1.5)) | `Papers.arxiv_2406_18066.VariationalFiltering`, `Papers.arxiv_2406_18066.GaussianFilteringAndTransport` | `covNormSq`, `stateStep`, `obsStep`, `gaussianTransitionKernelDensity`, `unnormTransitionKernel`, `predictionOpDensity`, `integral_predictionOpDensity`, `unnormObsLikelihood`, `obsLikelihoodPDF`, `unnormAnalysisDensity`, `analysisEvidence`, `analysisOpDensity`, `analysisOpDensity_eq_of_obsLikelihoodPDF`, `integral_analysisOpDensity_eq_one`, `exactFilterForecast`, `exactFilterPosterior`, `exactFilterPosterior_linearGaussian_eq`, `exactFilterForecast_linearGaussian_eq`, `map_stateStep_withDensity_prod_multivariateGaussian`, `map_obsStep_withDensity_prod_multivariateGaussian` |
 | **Section 2 (intro)**: Variational Formulation of Bayes' Theorem (Eqs. (2.1)–(2.3), Data Assumption 2.1) | `Papers.arxiv_2406_18066.VariationalFiltering`, `Papers.arxiv_2406_18066.OfflineCounterexample` | `klDivDensity`, `varBayesDensityObj`, `bayesEvidence`, `bayesPosteriorDensity`, `varBayesDensityObj_eq_klDivDensity_sub_log_evidence`, `varBayesDensityObj_bayesPosteriorDensity`, `varBayesDensityObj_bayesPosteriorDensity_le`, `varBayesDensityObj_eq_bayesPosteriorDensity_iff`, `klDiv_multivariateGaussian_eq_zero_iff`, `exists_witness_varBayesDensityObj_bayesPosteriorDensity_le`, `exists_witness_varBayesDensityObj_eq_bayesPosteriorDensity_iff` |

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Gonzalez Avella, Jakub Czartowski,
    Dardo Goyeneche, Karol Życzkowski, "Cyclic measurements and simplified quantum state
-   tomography", arXiv:2404.18847 (v1), https://arxiv.org/abs/2404.18847, DOI:
+   tomography", arXiv:2404.18847 (v4), https://arxiv.org/abs/2404.18847, DOI:
    https://doi.org/10.22331/q-2025-06-04-1763. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Positivity
 
 This module formalizes the combinatorial and number-theoretic constructions underlying cyclic
 quantum $2$-designs in Gonzalez Avella, Czartowski, Goyeneche, and Życzkowski
-(`arXiv:2404.18847v1`), bridging to the canonical `PaperLib` carriers `Nat.mianChowlaSeq`,
+(`arXiv:2404.18847v4`), bridging to the canonical `PaperLib` carriers `Nat.mianChowlaSeq`,
 `Set.IsAddSidon`, `Finset.IsDifferenceSet`, and `Finset.IsPlanarDiffSet`:
 
 In `Papers.arxiv_2404_18847`:
@@ -70,7 +70,7 @@ In `Papers.arxiv_2404_18847`:
 
 ## Source correspondence
 
-Corresponds to `Paper.tex` (`arXiv:2404.18847v1`):
+Corresponds to `Paper.tex` (`arXiv:2404.18847v4`):
 - `def:diff_set`, Golomb bound, Singer sets, and Table 1: `diffMultiset`, `IsDifferenceSet`,
   `card_mul_pred_add_one_le_of_isDifferenceSet_one`, `exists_singerDifferenceSet`,
   `isDifferenceSet_seven_three_one`.
@@ -343,7 +343,7 @@ theorem finsetIsPlanarDiffSet_iff_isDifferenceSet {ν : ℕ} [NeZero ν]
   simp
 
 /-- The set $\{1, 2, 4\} \subset \mathbb{Z}_7$ is a $(7, 3, 1)$-difference set (Table 1 of
-`arXiv:2404.18847v1`), proved via `Finset.isDifferenceSet_paleySevenDiffSet`. -/
+`arXiv:2404.18847v4`), proved via `Finset.isDifferenceSet_paleySevenDiffSet`. -/
 theorem isDifferenceSet_seven_three_one : IsDifferenceSet 7 3 1 {1, 2, 4} := by
   have hpal : ({1, 2, 4} : Finset (ZMod 7)) = Finset.paleySevenDiffSet := by
     rw [Finset.paleySevenDiffSet_def]
@@ -659,7 +659,7 @@ private lemma six_mul_choose_add_one_three_le (n : ℕ) : 6 * Nat.choose (n + 1)
     nlinarith
 
 /-- Cubic asymptotic upper bound on `Nat.mianChowlaSeq` cited in Section 2 of
-`arXiv:2404.18847v1`: $a_n \le \frac{n^3}{6} + n + 1$. -/
+`arXiv:2404.18847v4`: $a_n \le \frac{n^3}{6} + n + 1$. -/
 theorem mianChowlaSeq_cast_le_cubic (n : ℕ) :
     (Nat.mianChowlaSeq n : ℝ) ≤ (n : ℝ) ^ 3 / 6 + (n : ℝ) + 1 := by
   have hnat := mianChowlaSeq_le_choose_three n

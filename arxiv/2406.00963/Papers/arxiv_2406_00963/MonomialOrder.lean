@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark Skandera, Daniel Soskin, "Permanental
    Inequalities for Totally Positive Matrices", arXiv:2406.00963,
-   https://arxiv.org/abs/2406.00963v2, DOI: https://doi.org/10.37236/13098. Original paper
+   https://arxiv.org/abs/2406.00963v1, DOI: https://doi.org/10.37236/13098. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ representatives, and sums of `2 × 2` minor-monomial products), the unconditiona
 characterization of totally nonnegative monomial differences across `ℤ[x]`, the order
 anti-isomorphism `ExpMatrixWithMarginals M O ≃o (MODoubleCosetQuotient M O)ᵒᵈ`, and the worked
 `n = 3, r = 4` example on `𝒜_{1123, 1222}` together with the formalization note on the displayed
-minor decomposition in `arXiv:2406.00963` (`arXiv:2406.00963v2`).
+minor decomposition in `arXiv:2406.00963` (`arXiv:2406.00963v1`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ minor decomposition in `arXiv:2406.00963` (`arXiv:2406.00963v2`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.00963v2`):
+* `main.tex` (`arXiv:2406.00963v1`):
   - Abstract (line 536) & total nonnegativity order on `ℤ[x]` (lines 1349–1364) ->
     `isTotallyNonnegPoly_expMonomial_sub_iff_global`, `instPartialOrderExpMatrixWithMarginals`,
     `expMatrixWithMarginalsOrderEmbedding`, `expMatrixWithMarginalsOrderIsoDoubleCosetDual`
@@ -77,7 +77,7 @@ minor decomposition in `arXiv:2406.00963` (`arXiv:2406.00963v2`).
 
 ## Formalization Notes
 
-* **Erratum 2 (`main.tex` line 1594, `arXiv:2406.00963v2`)**: In the worked decomposition of
+* **Erratum 2 (`main.tex` line 1594, `arXiv:2406.00963v1`)**: In the worked decomposition of
   `$(x_{1123,1222})^{1234,1234} - (x_{1123,1222})^{1234,2314}$`, the first telescoping term
   `$(x_{1123,1222})^{1234,1234} - (x_{1123,1222})^{1234,2134}$` vanishes identically because the
   repeated row indices `$[1, 1]$` and column indices `$[1, 2]$` yield the degenerate minor

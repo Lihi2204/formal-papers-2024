@@ -79,12 +79,12 @@ In `main.tex` (`arXiv:2404.13559`):
 
 ## Formalization Notes
 
-None (avoids `\label{eq:bd_S}`, documented in `README.md#formalization-notes`).
+None (avoids Eq. (18), documented in `README.md#formalization-notes`).
 -/
 
 public section
 
-open MeasureTheory ProbabilityTheory Polynomial
+open MeasureTheory Polynomial
 open scoped Polynomial LaurentSeries ENNReal
 
 namespace Papers.arxiv_2404_13559
@@ -101,7 +101,7 @@ theorem sum_prod_inv_eq_prod_one_add (P : Finset Nat.Primes) (ω : Nat.Primes �
   rw [← h1]
   exact Finset.prod_coe_sort P (fun p : Nat.Primes ↦ 1 + (ω p)⁻¹)
 
-/-- Nonnegativity identity (`\label{eq:boundoneta}` left equality):
+/-- Nonnegativity identity (Eq. (17) left equality):
 `|∑_{Q ⊆ P} 𝔼_P(η_Q)| = ∑_{Q ⊆ P} 𝔼_P(η_Q)`. -/
 theorem abs_sum_pushforwardExpect_multiNonSqFreeInd_eq {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (f : Ω → ℤ[X]) (P : Finset Nat.Primes) (n : ℕ) :
@@ -129,7 +129,7 @@ theorem sum_pushforwardExpect_multiNonSqFreeInd_le_prod {Ω : Type*} [Measurable
     _ ≤ ∑ Q : Finset P, ∏ p ∈ Q, (ω p.1)⁻¹ := Finset.sum_le_sum fun Q _ ↦ hcond3 Q
     _ = ∏ p ∈ P, (1 + (ω p)⁻¹) := sum_prod_inv_eq_prod_one_add P ω
 
-/-- Absolute-value form of `\label{eq:boundoneta}`:
+/-- Absolute-value form of Eq. (17):
 `|∑_{Q ⊆ P} 𝔼_P(η_Q)| ≤ ∏_{p ∈ P} (1 + (ω p)⁻¹)`. -/
 theorem abs_sum_pushforwardExpect_multiNonSqFreeInd_le_prod {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsFiniteMeasure μ] (f : Ω → ℤ[X]) (P : Finset Nat.Primes) (n : ℕ)
@@ -617,7 +617,7 @@ theorem fieldPushforwardExpect_isSquare_discr_eq {F : Type*} [Field F] [Finite F
         rw [hconst, fieldPushforwardExpect_const_mul, fieldPushforwardExpect_const_mul,
           fieldPushforwardExpect_indicator f n hmem hmeas]
 
-/-- Centered deviation bound from `\label{eq:bound_prob_finite_field}`:
+/-- Centered deviation bound from Eq. (22):
 `|ℙ(disc(f) = □) - 1/2| ≤ 1/2 · |𝔼_F(μ_F)| + 1/2 · ℙ(μ_F(f) = 0)`. -/
 theorem abs_fieldPushforwardExpect_isSquare_discr_sub_half_le {F : Type*} [Field F] [Finite F]
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Pavel Pudlák, Vojtěch Rödl, and William J. Wesley, "A lower bound on the Ramsey number
-R_k(k+1,k+1)", arXiv:2412.16637, https://arxiv.org/abs/2412.16637 (also published in Advances in
+R_k(k+1,k+1)", arXiv:2412.16637v4, https://arxiv.org/abs/2412.16637 (also published in Advances in
 Combinatorics 2026:3, DOI: 10.19086/aic.2026.3). Original paper copyright (c) 2024–2026 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2412_16637.Bridges
 /-!
 # Lower Bound on Diagonal Hypergraph Ramsey Numbers via Shift Graphs and Bridges
 
-This module formalizes the main lower bound of Pudlák, Rödl, and Wesley (`arXiv:2412.16637`,
+This module formalizes the main lower bound of Pudlák, Rödl, and Wesley (`arXiv:2412.16637v4`,
 Abstract and Sections 2–4) on the diagonal hypergraph Ramsey number `R_k(k + 1, k + 1)`.
 
 Given a `q`-coloring `φ` of the shift graph `shiftGraph N l`, partitioning each `(n * l)`-subset
@@ -59,30 +59,30 @@ tower lower bound `4 * tower (k / 4 - 3) 2 ≤ hypergraphRamsey₂ k (k + 1) (k 
 
 ## Source correspondence
 
-- Section 3 (`on-ramsey4.tex`, lines 108–112): `Finset.RamseyLowerBound.blockSegment`,
+- Section 3 (`on_ramsey4.tex`, lines 171–175): `Finset.RamseyLowerBound.blockSegment`,
   `Finset.RamseyLowerBound.blockColorVec`.
-- Section 3 (`on-ramsey4.tex`, `\label{e-yz}`, line 120):
+- Section 3, equation (4) (`on_ramsey4.tex`, lines 182–184):
   `Finset.RamseyLowerBound.specialSubset`.
-- Section 3 (`on-ramsey4.tex`, `\label{l-bridge}`, lines 132–141):
+- Section 3, Lemma 3.1 (`on_ramsey4.tex`, lines 195–204):
   `Finset.RamseyLowerBound.blockColorVec_specialSubset_eq_bridgeVertex`,
   `Finset.RamseyLowerBound.isBridge_range_blockColorVec_specialSubset`,
   `Finset.RamseyLowerBound.isBridge_range_blockColorVec_specialSubset_four`.
-- Section 3 (`on-ramsey4.tex`, line 116):
+- Section 3 (`on_ramsey4.tex`, lines 178–180):
   `Finset.RamseyLowerBound.exists_not_mono_specialSubset_of_isProperColoring`,
   `Finset.RamseyLowerBound.exists_not_mono_specialSubset_wesley`,
   `Finset.RamseyLowerBound.not_isHypergraphRamsey₂_mul_of_isTwoColorable`.
-- Section 4 (`on-ramsey4.tex`, Claim, lines 204–206):
+- Section 4, Claim 4.1 (`on_ramsey4.tex`, lines 267–269):
   `Finset.RamseyLowerBound.shiftColorMax_lt_hypergraphRamsey₂_of_isTwoColorable`,
   `Finset.RamseyLowerBound.shiftColorMax_le_hypergraphRamsey₂_of_isTwoColorable`.
-- Section 2 (`on-ramsey4.tex`, Theorem, lines 92–95):
+- Section 2, Theorem 2.1 (`on_ramsey4.tex`, lines 155–158):
   `Finset.RamseyLowerBound.shiftColorMax_three_lt_hypergraphRamsey₂`,
   `Finset.RamseyLowerBound.shiftColorMax_three_le_hypergraphRamsey₂`.
-- Abstract (`on-ramsey4.tex`, line 35):
+- Abstract (`on_ramsey4.tex`, line 96):
   `Finset.RamseyLowerBound.four_mul_tower_le_hypergraphRamsey₂_diag`,
   `Finset.RamseyLowerBound.four_mul_tower_le_hypergraphRamsey₂_diag_all`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.«arxiv_2412_16637»
 
@@ -101,7 +101,7 @@ def blockSegment {N n l : ℕ} (X : {e : Finset (Fin N) // e.card = n * l}) (j :
 /-- Definitional equality for `Finset.RamseyLowerBound.blockSegment`. -/
 lemma blockSegment_def {N n l : ℕ} (X : {e : Finset (Fin N) // e.card = n * l}) (j : Fin n) :
     blockSegment X j = consecWindow (X.1.orderEmbOfFin X.2) l (j.1 * l)
-      (by simpa [Nat.succ_mul] using Nat.mul_le_mul_right l j.2) := rfl
+      (by simpa [Nat.succ_mul] using Nat.mul_le_mul_right l j.2) := by rfl
 
 /-- Every block segment `blockSegment X j` is a subset of `X.1`. -/
 theorem blockSegment_subset {N n l : ℕ} (X : {e : Finset (Fin N) // e.card = n * l})
@@ -127,12 +127,12 @@ def blockColorVec {N q n l : ℕ} (φ : (shiftGraph N l).Coloring (Fin q))
 /-- Definitional equality for `Finset.RamseyLowerBound.blockColorVec`. -/
 lemma blockColorVec_def {N q n l : ℕ} (φ : (shiftGraph N l).Coloring (Fin q))
     (X : {e : Finset (Fin N) // e.card = n * l}) :
-    blockColorVec φ X = fun j ↦ φ (blockSegment X j) := rfl
+    blockColorVec φ X = fun j ↦ φ (blockSegment X j) := by rfl
 
 @[simp, grind =]
 theorem blockColorVec_apply {N q n l : ℕ} (φ : (shiftGraph N l).Coloring (Fin q))
     (X : {e : Finset (Fin N) // e.card = n * l}) (j : Fin n) :
-    blockColorVec φ X j = φ (blockSegment X j) := rfl
+    blockColorVec φ X j = φ (blockSegment X j) := by rfl
 
 end BlockPartition
 
@@ -156,7 +156,7 @@ lemma specialSubset_def {N n l : ℕ} (Y : {e : Finset (Fin N) // e.card = n * l
           Nat.lt_succ_of_le (Nat.mul_le_mul_right l (Nat.le_of_lt_succ i.2))⟩), by
         have hi := Nat.lt_succ_of_le (Nat.mul_le_mul_right l (Nat.le_of_lt_succ i.2))
         have hcard := card_erase_add_one (orderEmbOfFin_mem Y.1 Y.2 ⟨i.1 * l, hi⟩)
-        omega⟩ := rfl
+        omega⟩ := by rfl
 
 /-- Every special subset `specialSubset Y i` is contained in `Y.1`. -/
 theorem specialSubset_subset {N n l : ℕ} (Y : {e : Finset (Fin N) // e.card = n * l + 1})

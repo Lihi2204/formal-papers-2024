@@ -60,13 +60,13 @@ positive times under `(V1)` and `(V2)`.
 
 ## Formalization Notes
 
-* In `\label{oleinik}`, the divided inequality
+* In Lemma 2.7 (`main.tex:1011`), the divided inequality
   $\frac{v(\rho_{j+1}^N(t)) - v(\rho_j^N(t))}{x_{j+1}^N(t) - x_j^N(t)} \le \frac{1}{t}$ is stated
   for all $t \ge 0$; under Lean's totalization $1 / 0 = 0$ (and as a meaningful quotient without
   division by zero), this requires $t > 0$ (`discreteOleinik_le_one_div`), whereas at $t \ge 0$
   only the non-divided form `t * discreteOleinikRatio v N x t j ≤ 1` (`discreteOleinik_mul_le_one`)
   holds unconditionally, as shown by `not_discreteOleinik_at_zero`.
-* In the proof of `\label{prop: contract Tot Var}` (ii), the exterior value of $v(\rho^{E,N}(t))$
+* In the proof of Proposition 3.4(ii) (`main.tex:1124`), the exterior value of $v(\rho^{E,N}(t))$
   is $v(0) = v_{\max}$ (giving boundary jumps $|v(\rho_0^N) - v(0)| + |v(\rho_{N-1}^N) - v(0)|$),
   which yields $\mathrm{TV}(v(\rho^{E,N}(t)); \mathbb{R}) \le 2 v_{\max} + 2 (\bar{x}_N -
   \bar{x}_0) / t$ (hence also $\le 4 v_{\max} + 2 (\bar{x}_N - \bar{x}_0) / t$), and under
@@ -205,7 +205,7 @@ theorem discreteVelTotalVariation_nonneg (v : ℝ → ℝ) (N : ℕ) (x : ℝ �
       (abs_nonneg _)
   · exact le_rfl
 
-/-! ### Discrete Oleinik-type ratio and Lemma 2.5 -/
+/-! ### Discrete Oleinik-type ratio and Lemma 2.7 -/
 
 /-- Discrete Oleinik velocity-difference quotient
 $W_j^N(t) = N \rho_j^N(t) (v(\rho_{j+1}^N(t)) - v(\rho_j^N(t)))$ for $j < N - 1$, and
@@ -652,7 +652,7 @@ private lemma lipschitzOnWith_mul_discreteOleinikRatio {v : ℝ → ℝ} {L : �
   linarith [htri, hA, hB, show |s₁ - s₂| * ((N : ℝ) * vmax v) + T * ((KW : ℝ) * |s₁ - s₂|) =
     ((N : ℝ) * vmax v + T * (KW : ℝ)) * |s₁ - s₂| by ring]
 
-/-- Discrete Oleinik-type condition (non-divided form, Lemma 2.5): under `IsVelocityV1` and
+/-- Discrete Oleinik-type condition (non-divided form, Lemma 2.7): under `IsVelocityV1` and
 `IsVelocityV2`, along any FtL solution, $t \, W_j^N(t) \le 1$ for every $t \ge 0$ and every
 $j \in \{0, \dots, N - 1\}$. -/
 theorem discreteOleinik_mul_le_one {v : ℝ → ℝ} {L : ℝ≥0} (hv1 : IsVelocityV1 v L)
@@ -866,7 +866,7 @@ theorem discreteOleinik_mul_le_one {v : ℝ → ℝ} {L : ℝ≥0} (hv1 : IsVelo
     exact integral_nonpos_of_ae hae_nonpos
   linarith
 
-/-- Discrete Oleinik-type condition (divided form, Lemma 2.5): for $t > 0$ and every
+/-- Discrete Oleinik-type condition (divided form, Lemma 2.7): for $t > 0$ and every
 $j \in \{0, \dots, N - 2\}$,
 $\frac{v(\rho_{j+1}^N(t)) - v(\rho_j^N(t))}{x_{j+1}^N(t) - x_j^N(t)} \le \frac{1}{t}$. -/
 theorem discreteOleinik_le_one_div {v : ℝ → ℝ} {L : ℝ≥0} (hv1 : IsVelocityV1 v L)

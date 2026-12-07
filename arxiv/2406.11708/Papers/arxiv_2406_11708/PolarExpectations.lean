@@ -42,31 +42,31 @@ Fractional and Tempered Fractional PDEs with Physics-Informed Neural Networks*
 * `Papers.arxiv_2406_11708.eq_zero_of_notMem_closedBall_of_diam_le`,
   `Papers.arxiv_2406_11708.eq_zero_of_diam_le_norm_sub_of_isOpen`,
   `Papers.arxiv_2406_11708.extSingularIntegral_eq_of_diam_le`:
-  support-diameter exterior collapse (Eq. (20)) when `Metric.diam Ω ≤ r₀`.
+  support-diameter exterior collapse (Eq. (23)) when `Metric.diam Ω ≤ r₀`.
 * `Papers.arxiv_2406_11708.temperedSingularIntegral_eq_toSphere_Ioi`,
   `Papers.arxiv_2406_11708.temperedSingularIntegral_eq_gamma_sphere_expectation`,
   `Papers.arxiv_2406_11708.abs_temperedSingularIntegral_sub_truncated_le`,
   `Papers.arxiv_2406_11708.temperedSingularIntegral_eq_rescaled_gamma_sphere_expectation`:
-  polar representation over `S^{d - 1}`, `Gamma(2 - α, λ)` expectation (Eq. (17)),
+  polar representation over `S^{d - 1}`, `Gamma(2 - α, λ)` expectation (Eq. (19)),
   `O(ε^{2 - α})` radial truncation bias bound, and Appendix B.2 `Gamma(2 - α_H, 1)` rescaling.
 
 ## Source correspondence
 
 `0_main_tfPINN.tex` (`arXiv:2406.11708v1`):
-* Eqs. (13)–(14) (lines 285–295): `ballSingularIntegral_eq_beta_sphere_expectation`,
+* Eqs. (15)–(16) (lines 285–295): `ballSingularIntegral_eq_beta_sphere_expectation`,
   `extSingularIntegral_eq_beta_sphere_expectation`.
-* `\label{eq:fractional-laplacian-as-expectation}` (lines 328–339):
+* Eq. (19) (lines 328–339):
   `temperedSingularIntegral_eq_toSphere_Ioi`,
   `temperedSingularIntegral_eq_gamma_sphere_expectation`,
   `abs_temperedSingularIntegral_sub_truncated_le`.
-* `\label{sec:improved_mc_fpinn}`, Eq. (20) (lines 363–366):
+* Section 4.2, Eq. (23) (lines 363–366):
   `eq_zero_of_notMem_closedBall_of_diam_le`, `eq_zero_of_diam_le_norm_sub_of_isOpen`,
   `extSingularIntegral_eq_of_diam_le`.
-* `\label{sec:mctfpinn_inverse_detail}`, Appendix B.2 (lines 720–732):
+* Appendix B.2 (lines 720–732):
   `temperedSingularIntegral_eq_rescaled_gamma_sphere_expectation`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,7 +75,7 @@ namespace Papers.arxiv_2406_11708
 open Filter MeasureTheory Metric ProbabilityTheory Set
 open scoped ENNReal NNReal Real Topology
 
-/-! ### 1. Polar Pushforward and Beta-Sphere Expectations (Eqs. (13)–(14)) -/
+/-! ### 1. Polar Pushforward and Beta-Sphere Expectations (Eqs. (15)–(16)) -/
 
 section PolarPushforward
 
@@ -459,7 +459,7 @@ theorem extSingularIntegral_eq_beta_sphere_expectation [Nontrivial E]
 
 end PolarPushforward
 
-/-! ### 2. Support-Diameter Exterior Collapse (Eq. (20)) -/
+/-! ### 2. Support-Diameter Exterior Collapse (Eq. (23)) -/
 
 section SupportDiameterCollapse
 
@@ -509,7 +509,7 @@ theorem eq_zero_of_diam_le_norm_sub_of_isOpen [Nontrivial E]
     rw [hz_dist, norm_sub_rev] at hz_diam
     linarith
 
-/-- Support-diameter exterior collapse (Eq. (20)): when `u` vanishes outside a bounded domain `Ω`
+/-- Support-diameter exterior collapse (Eq. (23)): when `u` vanishes outside a bounded domain `Ω`
 containing `x` with `Metric.diam Ω ≤ r₀`, the exterior singular integral simplifies to
 `(|S^{d - 1}| * r₀ ^ (-α) / α) * u x`. -/
 theorem extSingularIntegral_eq_of_diam_le [Nontrivial E]
@@ -574,7 +574,7 @@ theorem extSingularIntegral_eq_of_diam_le [Nontrivial E]
 
 end SupportDiameterCollapse
 
-/-! ### 3. Gamma-Sphere Expectations, Radial Truncation, and Rescaling (Eq. (17) & Appendix B.2) -/
+/-! ### 3. Gamma-Sphere Expectations, Radial Truncation, and Rescaling (Eq. (19) & Appendix B.2) -/
 
 section GammaSphereAndRescaling
 
@@ -818,7 +818,7 @@ theorem temperedSingularIntegral_eq_rescaled_gamma_sphere_expectation [Nontrivia
     (lam ^ (α_H - α - 2) * (S⁻¹ * (lam ^ (2 - α_H) / Real.Gamma (2 - α_H) * I)))
   linear_combination -I * hconst
 
-/-- Eq. (17): Gamma-sphere expectation representation of `temperedSingularIntegral lam α u x`
+/-- Eq. (19): Gamma-sphere expectation representation of `temperedSingularIntegral lam α u x`
 under uniform sampling on `S^{d - 1}` and `Gamma(2 - α, lam)` radial sampling. -/
 theorem temperedSingularIntegral_eq_gamma_sphere_expectation [Nontrivial E]
     {lam α : ℝ} {u : E → ℝ} {x : E}

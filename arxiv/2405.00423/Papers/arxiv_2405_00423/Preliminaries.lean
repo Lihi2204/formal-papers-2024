@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ni Ding, Mohammad Amin Zarrabian, Parastoo
    Sadeghi, "$\alpha$-leakage by R\'{e}nyi Divergence and Sibson Mutual Information",
-   arXiv:2405.00423 (v1), https://arxiv.org/abs/2405.00423. Original paper copyright (c) 2024
+   arXiv:2405.00423 (v8), https://arxiv.org/abs/2405.00423. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.InformationTheory.KullbackLeibler.Basic
 
 This module formalizes Section I-A (Notation) and Section II (Preliminaries) of Ni Ding, Mohammad
 Amin Zarrabian, and Parastoo Sadeghi, *$\alpha$-leakage by Rényi Divergence and Sibson Mutual
-Information* (`arXiv:2405.00423v1`):
+Information* (`arXiv:2405.00423v8`):
 1. Finite support `suppFinset` and normalized PMF construction `mkNormalizedPMF`.
 2. The exponential Kolmogorov–Nagumo generator $f_\alpha(t) = \exp((\alpha - 1)t)$, its inverse
    $f_\alpha^{-1}(u) = \frac{1}{\alpha - 1}\log u$, elementary information gain

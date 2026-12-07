@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jerzy Dydak, "Splitting of homotopy
-   idempotents revisited", arXiv:2408.02785 (v1), https://arxiv.org/abs/2408.02785v1. Original paper
+   idempotents revisited", arXiv:2408.02785 (v2), https://arxiv.org/abs/2408.02785v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Topology.Homotopy.HomotopyGroup.HomotopyEquiv
 # Geometric Results on the Bi-Infinite Mapping Telescope
 
 This module completes the formalization of Section 2 (`main.tex` lines 154–233) of Jerzy Dydak,
-*Splitting of homotopy idempotents revisited*, `arXiv:2408.02785v1` (re-exporting Lemma 2.2 from
+*Splitting of homotopy idempotents revisited*, `arXiv:2408.02785v2` (re-exporting Lemma 2.2 from
 `Papers.arxiv_2408_02785.TelescopeCover`):
 
 - **Exercise 2.4**: `telescope_homotopyEquiv_of_homotopic`,

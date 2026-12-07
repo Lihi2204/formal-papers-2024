@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhihui Liu, "Numerical Ergodicity of
-   Stochastic Allen--Cahn Equation driven by Multiplicative White Noise", arXiv:2408.02935,
-   https://arxiv.org/abs/2408.02935, DOI: https://doi.org/10.4208/cmr.2024-0042. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   Stochastic Allen--Cahn Equation driven by Multiplicative White Noise", arXiv:2408.02935v2,
+   https://arxiv.org/abs/2408.02935v2, DOI: https://doi.org/10.4208/cmr.2024-0042. Original paper
+   copyright (c) 2024-2025 Zhihui Liu, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,14 +22,13 @@ public import Mathlib.MeasureTheory.Measure.MutuallySingular
 import PaperLib.Probability.MarkovChain.KrylovBogolyubov
 
 /-!
-# Regularity Property and Unique Ergodicity of the DIEG Scheme (`arXiv:2408.02935`, Secs. 3.2–4)
+# Regularity Property and Unique Ergodicity of the DIEG Scheme (`arXiv:2408.02935v2`, Secs. 3.2–4)
 
-Formalizes Section 3.2 (Proposition 3.3 `\label{prop-uni}`, Theorem 3.4 `\label{tm-spde}`,
-Remark 2.1, and Theorem 3.5 `\label{tm-ac}`) and the Section 4 concrete benchmark verification of
-Zhihui Liu, *"Numerical Ergodicity of Stochastic Allen--Cahn Equation driven by Multiplicative
-White Noise"* (`arXiv:2408.02935`):
+Formalizes Section 3.2 (Proposition 3.2, Theorem 3.1, Remark 2.1, and Theorem 3.2) and the
+Section 4 concrete benchmark verification of Zhihui Liu, *"Numerical Ergodicity of Stochastic
+Allen--Cahn Equation driven by Multiplicative White Noise"* (`arXiv:2408.02935v2`):
 
-1. **Proposition 3.3 (`\label{prop-uni}`, eq. (3.5) `\label{pxa+}`)**:
+1. **Proposition 3.2** (eq. (3.5)):
    - Equivalence of measures `MeasureEquivalent` ($\mu \ll \nu \wedge \nu \ll \mu$) and regularity
      of a Markov transition kernel `IsRegularKernel` (equivalence of all transition probabilities
      $P(x, \cdot)$ and $P(y, \cdot)$).
@@ -41,7 +40,7 @@ White Noise"* (`arXiv:2408.02935`):
      uniqueness theorem `eq_of_isInvariantProbMeasure_of_isRegularKernel` /
      `atMostOne_invariant_probMeasure_diegTransitionKernel` establishing that $P$ admits at most one
      invariant probability measure.
-2. **Theorem 3.4**:
+2. **Theorem 3.1**:
    - Feller property of the DIEG transition kernel `isFellerKernel_diegTransitionKernel`
      (via `continuous_diegTransitionKernel_toProbabilityMeasure` and
      `continuous_diegMarkovSemigroup_one_bcf`).
@@ -49,24 +48,24 @@ White Noise"* (`arXiv:2408.02935`):
      `ProbabilityTheory.cesaroProbMeasure`, existence of an invariant probability measure via
      Prokhorov's theorem and `invariant_of_mapClusterPt_cesaroProbMeasure`, and unique ergodicity
      `dieg_uniquely_ergodic`.
-3. **Remark 2.1, Theorem 3.5, and Section 4 Benchmark Verification**:
+3. **Remark 2.1, Theorem 3.2, and Section 4 Benchmark Verification**:
    - Stochastic Allen–Cahn cubic drift $f_\epsilon(\xi) = \epsilon^{-2}(\xi - \xi^3)$
      (`allenCahnDrift`), verification of Assumption 2.1 with $K_1 = \epsilon^{-2}$,
      $K_2 < 0 < \lambda_1$, $K_4 = 2\epsilon^{-2}$, $K_5 = \epsilon^{-2}$, and $q = 3$
      (`driftAssumption_allenCahnDrift`), and unique ergodicity of the DIEG scheme for the 1D
-     stochastic Allen–Cahn equation (`allenCahn_dieg_uniquely_ergodic`, Theorem 3.5).
+     stochastic Allen–Cahn equation (`allenCahn_dieg_uniquely_ergodic`, Theorem 3.2).
    - Concrete Section 4 benchmark ($\epsilon = 1 / 2$, $g(\xi) = 2 + \sin(\xi^2)$, $\tau = 1 / 20$,
-     $N = 10$) witnessing joint satisfaction of all hypotheses of Theorems 3.4 and 3.5.
+     $N = 10$) witnessing joint satisfaction of all hypotheses of Theorems 3.1 and 3.2.
 -/
 
 public section
 
 open Filter MeasureTheory ProbabilityTheory Set
-open scoped ENNReal InnerProductSpace Matrix NNReal Real Topology
+open scoped ENNReal InnerProductSpace Matrix NNReal Real Topology Papers.arxiv_2408_02935
 
 namespace Papers.arxiv_2408_02935
 
-/-! ### 1. Proposition 3.3: Regularity of $P$ and Doob Uniqueness -/
+/-! ### 1. Proposition 3.2: Regularity of $P$ and Doob Uniqueness -/
 
 /-- Two measures $\mu$ and $\nu$ on a measurable space $\alpha$ are **mutually equivalent** if
 $\mu \ll \nu$ and $\nu \ll \mu$ (Section 3.2, lines 549, 583). -/
@@ -131,7 +130,7 @@ theorem measureEquivalent_diegStepGaussian_volume {g : ℝ → ℝ} {K₆ : ℝ}
       ( Eventually.of_forall fun y ↦
         (TauCeti.Probability.multivariateGaussianPDF_pos hposDef.det_pos x y).ne' )⟩
 
-/-- Equivalence of all non-degenerate one-step Gaussian distributions on $V_N$ (Proposition 3.3,
+/-- Equivalence of all non-degenerate one-step Gaussian distributions on $V_N$ (Proposition 3.2,
 line 583: *"all non-degenerate Gaussian measures are equivalent in the finite-dimensional case"*).
 -/
 theorem measureEquivalent_diegStepGaussian {g : ℝ → ℝ} {K₆ : ℝ}
@@ -142,14 +141,14 @@ theorem measureEquivalent_diegStepGaussian {g : ℝ → ℝ} {K₆ : ℝ}
     (measureEquivalent_diegStepGaussian_volume hg hτ y).symm
 
 /-- Every non-empty open set $U \subseteq V_N$ has strictly positive measure under
-`diegStepGaussian g τ x` (Proposition 3.3, line 582). -/
+`diegStepGaussian g τ x` (Proposition 3.2, line 582). -/
 theorem diegStepGaussian_open_pos {g : ℝ → ℝ} {K₆ : ℝ} (hg : DiffusionAssumption g K₆)
     {τ : ℝ} (hτ : 0 < τ) {N : ℕ} (x : GalerkinSpace N)
     {U : Set (GalerkinSpace N)} (hU : IsOpen U) (hne : U.Nonempty) :
     0 < diegStepGaussian g τ x U :=
   (measureEquivalent_diegStepGaussian_volume hg hτ x).2.pos_mono (hU.measure_pos volume hne)
 
-/-- **Topological irreducibility of the DIEG Markov chain** (Proposition 3.3, lines 560–582):
+/-- **Topological irreducibility of the DIEG Markov chain** (Proposition 3.2, lines 560–582):
 under Assumption 2.2 (`DiffusionAssumption g K₆`), one-sided Lipschitz drift, $\tau > 0$, and
 $(K_1 - \lambda_1)\tau < 1$, for every state $x \in V_N$ and every non-empty open set
 $A \subseteq V_N$, $P(x, A) > 0$. -/
@@ -163,9 +162,9 @@ theorem diegTransitionKernel_open_pos {f : ℝ → ℝ} (hf : Continuous f) {g :
   exact diegStepGaussian_open_pos hg hτ x
     (isOpenMap_implicitDriftOp hf hmon hτ.le hstep N A hA) (hne.image _)
 
-/-- **Proposition 3.3 (Part 1: Regularity of $P$)** (`\label{prop-uni}`, lines 552–584):
-under Assumptions 2.1 and 2.2 (specifically continuous drift $f$ satisfying (2.5) `\label{f-mon}`
-and diffusion $g$ satisfying Assumption 2.2 `\label{ap-g}`), for any $N \in \mathbb{N}$ and
+/-- **Proposition 3.2 (Part 1: Regularity of $P$)** (lines 552–584):
+under Assumptions 2.1 and 2.2 (specifically continuous drift $f$ satisfying (2.5)
+and diffusion $g$ satisfying Assumption 2.2), for any $N \in \mathbb{N}$ and
 $\tau > 0$ with $(K_1 - \lambda_1)\tau < 1$, the DIEG transition kernel $P$ is regular. -/
 theorem isRegularKernel_diegTransitionKernel {f : ℝ → ℝ} (hf : Continuous f)
     {g : ℝ → ℝ} {K₆ : ℝ} (hg : DiffusionAssumption g K₆)
@@ -198,7 +197,7 @@ private lemma bind_univ_eq {α : Type*} [MeasurableSpace α] (κ : Kernel α α)
   rw [Measure.bind_apply MeasurableSet.univ (Kernel.aemeasurable κ)]
   simp only [measure_univ, lintegral_const, one_mul]
 
-/-- **Doob's uniqueness theorem for regular Markov kernels** (Proposition 3.3, line 584:
+/-- **Doob's uniqueness theorem for regular Markov kernels** (Proposition 3.2, line 584:
 *"Thus, $P$ is regular, and by Doob theorem, it possesses at most one invariant measure"*):
 if a Markov kernel $\kappa : \mathrm{Kernel}\,\alpha\,\alpha$ is regular, then any two invariant
 probability measures $\mu_1$ and $\mu_2$ of $\kappa$ are equal. -/
@@ -313,8 +312,8 @@ theorem eq_of_isInvariantProbMeasure_of_isRegularKernel {α : Type*} [Measurable
   have hν₂_eq_zero : ν₂ = 0 := Measure.measure_univ_eq_zero.mp hν₂_zero
   rw [← hη_ν₁, ← hη_ν₂, hν₁_eq_zero, hν₂_eq_zero]
 
-/-- **Proposition 3.3 (Part 2: Uniqueness of Invariant Measure)** (`\label{prop-uni}`,
-lines 555, 584): under Assumptions 2.1 and 2.2, for any $N \in \mathbb{N}$ and $\tau > 0$ with
+/-- **Proposition 3.2 (Part 2: Uniqueness of Invariant Measure)** (lines 555, 584): under
+Assumptions 2.1 and 2.2, for any $N \in \mathbb{N}$ and $\tau > 0$ with
 $(K_1 - \lambda_1)\tau < 1$, there exists at most one invariant probability measure of the DIEG
 transition kernel $P$ on $V_N$. -/
 theorem atMostOne_invariant_probMeasure_diegTransitionKernel {f : ℝ → ℝ} (hf : Continuous f)
@@ -330,7 +329,7 @@ theorem atMostOne_invariant_probMeasure_diegTransitionKernel {f : ℝ → ℝ} (
   eq_of_isInvariantProbMeasure_of_isRegularKernel
     (isRegularKernel_diegTransitionKernel hf hg hmon hτ hstep N) hμ₁ hμ₂
 
-/-! ### 2. Theorem 3.4: Feller Property, Tightness, and Unique Ergodicity -/
+/-! ### 2. Theorem 3.1: Feller Property, Tightness, and Unique Ergodicity -/
 
 /-- Continuity of the state-dependent one-step Gaussian distribution
 `x ↦ (diegStepGaussian g τ x).toProbabilityMeasure` in the weak topology on
@@ -344,7 +343,7 @@ theorem continuous_diegStepGaussian_toProbabilityMeasure {g : ℝ → ℝ} (hg :
     (fun x ↦ posSemidef_smul_galerkinDiffusionCov hg hτ x)
 
 /-- **Feller continuity of the DIEG transition kernel** in the weak topology on
-`ProbabilityMeasure (GalerkinSpace N)` (Theorem 3.4 proof, line 597):
+`ProbabilityMeasure (GalerkinSpace N)` (Theorem 3.1 proof, line 597):
 $x \mapsto (P(x, \cdot)).\mathrm{toProbabilityMeasure}$ is continuous on $V_N$. -/
 theorem continuous_diegTransitionKernel_toProbabilityMeasure {f : ℝ → ℝ} (hf : Continuous f)
     (g : ℝ → ℝ) (hg : Continuous g) {K₁ : ℝ} (hmon : HasOneSidedLipschitz f K₁)
@@ -368,7 +367,7 @@ theorem continuous_diegTransitionKernel_toProbabilityMeasure {f : ℝ → ℝ} (
     (continuous_diegStepGaussian_toProbabilityMeasure hg hτ N)
 
 /-- **Feller property of the DIEG Markov semigroup** on bounded continuous functions
-(Theorem 3.4 proof, line 597): for every $\varphi \in C_b(V_N, \mathbb{R})$,
+(Theorem 3.1 proof, line 597): for every $\varphi \in C_b(V_N, \mathbb{R})$,
 $x \mapsto (P_1 \varphi)(x) = \int_{V_N} \varphi(y)\,P(x, \mathrm{d}y)$ is continuous on $V_N$. -/
 theorem continuous_diegMarkovSemigroup_one_bcf {f : ℝ → ℝ} (hf : Continuous f)
     (g : ℝ → ℝ) (hg : Continuous g) {K₁ : ℝ} (hmon : HasOneSidedLipschitz f K₁)
@@ -386,7 +385,7 @@ theorem continuous_diegMarkovSemigroup_one_bcf {f : ℝ → ℝ} (hf : Continuou
   exact hcont
 
 /-- **Feller continuity of the DIEG transition kernel** (`ProbabilityTheory.IsFellerKernel`,
-Theorem 3.4 proof, line 597): `diegTransitionKernel` maps every bounded continuous observable on
+Theorem 3.1 proof, line 597): `diegTransitionKernel` maps every bounded continuous observable on
 $V_N$ to a continuous function on $V_N$. -/
 theorem isFellerKernel_diegTransitionKernel {f : ℝ → ℝ} (hf : Continuous f) (g : ℝ → ℝ)
     (hg : Continuous g) {K₁ : ℝ} (hmon : HasOneSidedLipschitz f K₁) {τ : ℝ} (hτ : 0 ≤ τ)
@@ -529,7 +528,7 @@ theorem norm_sq_implicitDriftHomeomorph_symm_le {f : ℝ → ℝ} (hf : Continuo
   exact h3
 
 /-- **One-step Markov kernel Lyapunov drift inequality** for `diegTransitionKernel` (Remark 3.1 &
-Theorem 3.4 proof, lines 534, 597): for $c = 1 + \tau(\lambda_1 - K_2) > 0$,
+Theorem 3.1 proof, lines 534, 597): for $c = 1 + \tau(\lambda_1 - K_2) > 0$,
 $\int_{V_N} \|y\|^2\,P(x, \mathrm{d}y) \le c^{-2} \|x\|^2 + M$ where
 $M = c^{-2} N \tau K_6^2 + 2 \tau \max(K_3, 0) c^{-1}$. -/
 theorem lintegral_norm_sq_diegTransitionKernel_le {f : ℝ → ℝ} (hf : Continuous f)
@@ -586,9 +585,9 @@ private lemma bind_kernel_pow_apply {α : Type*} [MeasurableSpace α]
   rw [pow_succ']
   rfl
 
-/-- **$n$-step Markov kernel Lyapunov decay bound** (Proposition 3.2 `\label{prop-lya}`, eq. (3.3)
-`\label{lya}` & Remark 3.1) for `diegTransitionKernel` starting from an arbitrary initial state
-$x_0 \in V_N$: when $K_2 < \lambda_1$ and $\tau > 0$, with $c = 1 + \tau(\lambda_1 - K_2) > 1$,
+/-- **$n$-step Markov kernel Lyapunov decay bound** (Proposition 3.1, eq. (3.3) & Remark 3.1) for
+`diegTransitionKernel` starting from an arbitrary initial state $x_0 \in V_N$: when
+$K_2 < \lambda_1$ and $\tau > 0$, with $c = 1 + \tau(\lambda_1 - K_2) > 1$,
 $\gamma = \frac{1 - c^{-2}}{\tau} > 0$, and $B = \frac{M}{1 - c^{-2}} \ge 0$, for all
 $n \in \mathbb{N}$:
 $\int_{V_N} \|y\|^2\,(P^n x_0)(\mathrm{d}y) \le c^{-2n} \|x_0\|^2 + B
@@ -688,7 +687,7 @@ theorem lintegral_norm_sq_diegTransitionKernel_pow_le {f : ℝ → ℝ} (hf : Co
   gcongr
 
 /-- **$n$-step Markov kernel Lyapunov decay bound for an arbitrary initial probability
-distribution** $\nu_0$ on $V_N$ (Proposition 3.2 `\label{prop-lya}`, eq. (3.3) `\label{lya}`):
+distribution** $\nu_0$ on $V_N$ (Proposition 3.1, eq. (3.3)):
 $\int_{V_N} \|y\|^2\,(\nu_0 P^n)(\mathrm{d}y) \le
 e^{-\gamma (n\tau)} \int_{V_N} \|x_0\|^2\,\nu_0(\mathrm{d}x_0) + B$. -/
 theorem lintegral_norm_sq_diegTransitionKernel_pow_bind_le {f : ℝ → ℝ} (hf : Continuous f)
@@ -804,7 +803,7 @@ theorem isTightMeasureSet_of_uniform_second_moment {N : ℕ}
           rw [← mul_assoc, ENNReal.inv_mul_cancel hR2_ne_zero hR2_ne_top, one_mul]
 
 /-- **Krylov–Bogoliubov existence of an invariant probability measure for the DIEG transition
-kernel** (Theorem 3.4 proof, lines 597–598): under Assumption 2.1 (`DriftAssumption`) with
+kernel** (Theorem 3.1 proof, lines 597–598): under Assumption 2.1 (`DriftAssumption`) with
 $K_2 < \lambda_1$ and bounded continuous diffusion $g$, for any $N \in \mathbb{N}$ and $\tau > 0$
 with $(K_1 - \lambda_1)\tau < 1$, the DIEG transition kernel $P$ admits an invariant probability
 measure on $V_N$. -/
@@ -883,7 +882,7 @@ theorem exists_isInvariantProbMeasure_diegTransitionKernel {f : ℝ → ℝ} (hf
   exact ⟨(ν : Measure (GalerkinSpace N)),
     ⟨ν.prop, invariant_of_mapClusterPt_cesaroProbMeasure κ hcluster⟩⟩
 
-/-- **Theorem 3.4** (`\label{tm-spde}`, lines 590–599): under Assumptions 2.1 and 2.2 with
+/-- **Theorem 3.1** (lines 590–599): under Assumptions 2.1 and 2.2 with
 $K_2 < \lambda_1$, the DIEG scheme is uniquely ergodic for any $N \in \mathbb{N}$
 and $\tau > 0$ (in particular any $\tau \in (0, 1)$) with $(K_1 - \lambda_1)\tau < 1$. -/
 theorem dieg_uniquely_ergodic {f : ℝ → ℝ} {K₁ K₂ K₃ K₄ K₅ q : ℝ}
@@ -901,10 +900,10 @@ theorem dieg_uniquely_ergodic {f : ℝ → ℝ} {K₁ K₂ K₃ K₄ K₅ q : �
     atMostOne_invariant_probMeasure_diegTransitionKernel hf.continuous_f hg
       hf.oneSidedLipschitz hτ hstep N hν hμ⟩
 
-/-- **Theorem 3.4 (Cesàro $L^2(\mu)$ Ergodic Convergence)** (`\label{tm-spde}`, eq. (2.20)
-`\label{df-erg}`): under Assumptions 2.1 and 2.2 with $K_2 < \lambda_1$ and
-$(K_1 - \lambda_1)\tau < 1$, the DIEG kernel admits a unique invariant probability measure $\mu$,
-which is ergodic and satisfies the Cesàro $L^2(\mu)$ ergodic limit (2.20). -/
+/-- **Theorem 3.1 (Cesàro $L^2(\mu)$ Ergodic Convergence)** (eq. (2.21)): under Assumptions 2.1
+and 2.2 with $K_2 < \lambda_1$ and $(K_1 - \lambda_1)\tau < 1$, the DIEG kernel admits a unique
+invariant probability measure $\mu$, which is ergodic and satisfies the Cesàro $L^2(\mu)$ ergodic
+limit (2.21). -/
 theorem dieg_hasCesaroL2ErgodicLimit {f : ℝ → ℝ} {K₁ K₂ K₃ K₄ K₅ q : ℝ}
     (hf : DriftAssumption f K₁ K₂ K₃ K₄ K₅ q)
     {g : ℝ → ℝ} {K₆ : ℝ} (hg : DiffusionAssumption g K₆)
@@ -923,10 +922,10 @@ theorem dieg_hasCesaroL2ErgodicLimit {f : ℝ → ℝ} {K₁ K₂ K₃ K₄ K₅
   exact ⟨μ, hμ, huniq_μ, huniq.isErgodicInvariantMeasure hμ,
     huniq.hasCesaroL2ErgodicLimit hμ⟩
 
-/-! ### 3. Remark 2.1, Theorem 3.5, and Section 4 Benchmark Verification -/
+/-! ### 3. Remark 2.1, Theorem 3.2, and Section 4 Benchmark Verification -/
 
 /-- The cubic Allen–Cahn drift $f_\epsilon(\xi) := \epsilon^{-2} (\xi - \xi^3)$ from eq. (2.4)
-(`\label{ac}`, Remark 2.1 line 245, and Theorem 3.5 line 612). -/
+(Remark 2.1 line 245, and Theorem 3.2 line 612). -/
 noncomputable def allenCahnDrift (ε : ℝ) (ξ : ℝ) : ℝ :=
   (ε ^ 2)⁻¹ * (ξ - ξ ^ 3)
 
@@ -941,7 +940,7 @@ theorem continuous_allenCahnDrift (ε : ℝ) : Continuous (allenCahnDrift ε) :=
   continuous_const.mul (continuous_id.sub (continuous_pow 3))
 
 /-- One-sided Lipschitz condition (2.5) for the Allen–Cahn drift
-$f_\epsilon(\xi) = \epsilon^{-2}(\xi - \xi^3)$ with $K_1 = \epsilon^{-2}$ (Theorem 3.5 proof,
+$f_\epsilon(\xi) = \epsilon^{-2}(\xi - \xi^3)$ with $K_1 = \epsilon^{-2}$ (Theorem 3.2 proof,
 line 614). -/
 theorem hasOneSidedLipschitz_allenCahnDrift (ε : ℝ) :
     HasOneSidedLipschitz (allenCahnDrift ε) (ε ^ 2)⁻¹ := by
@@ -959,7 +958,7 @@ theorem hasOneSidedLipschitz_allenCahnDrift (ε : ℝ) :
 $f_\epsilon(\xi) = \epsilon^{-2}(\xi - \xi^3)$: for any $\epsilon \neq 0$ and any scalar
 $K_2 \in \mathbb{R}$,
 $f_\epsilon(\xi)\xi \le K_2 |\xi|^2 + \frac{(\epsilon^{-2} - K_2)^2}{4 \epsilon^{-2}}$
-(Theorem 3.5 proof, line 615). -/
+(Theorem 3.2 proof, line 615). -/
 theorem hasDriftCoercivity_allenCahnDrift {ε : ℝ} (hε : ε ≠ 0) (K₂ : ℝ) :
     HasDriftCoercivity (allenCahnDrift ε) K₂
       (((ε ^ 2)⁻¹ - K₂) ^ 2 / (4 * (ε ^ 2)⁻¹)) := by
@@ -979,7 +978,7 @@ theorem hasDriftCoercivity_allenCahnDrift {ε : ℝ} (hε : ε ≠ 0) (K₂ : �
 
 /-- Polynomial growth condition (2.7) for the Allen–Cahn drift
 $f_\epsilon(\xi) = \epsilon^{-2}(\xi - \xi^3)$ with $q = 3$, $K_4 = 2\epsilon^{-2}$, and
-$K_5 = \epsilon^{-2}$ (Theorem 3.5 proof, line 614). -/
+$K_5 = \epsilon^{-2}$ (Theorem 3.2 proof, line 614). -/
 theorem hasPolynomialGrowth_allenCahnDrift (ε : ℝ) :
     HasPolynomialGrowth (allenCahnDrift ε) (2 * (ε ^ 2)⁻¹) (ε ^ 2)⁻¹ 3 := by
   rw [hasPolynomialGrowth_iff]
@@ -1021,7 +1020,7 @@ theorem driftAssumption_allenCahnDrift {ε : ℝ} (hε : ε ≠ 0) (K₂ : ℝ) 
   coercive := hasDriftCoercivity_allenCahnDrift hε K₂
   polyGrowth := hasPolynomialGrowth_allenCahnDrift ε
 
-/-- **Theorem 3.5** (`\label{tm-ac}`, lines 605–616): under Assumption 2.2 (`DiffusionAssumption`),
+/-- **Theorem 3.2** (lines 605–616): under Assumption 2.2 (`DiffusionAssumption`),
 for any interface thickness $\epsilon > 0$, spectral dimension $N \in \mathbb{N}$, and step size
 $\tau > 0$ (in particular $\tau \in (0, 1)$) satisfying $(\epsilon^{-2} - \lambda_1)\tau < 1$,
 the DIEG scheme applied to the 1D stochastic Allen–Cahn equation (2.4) is uniquely ergodic. -/
@@ -1037,10 +1036,10 @@ theorem allenCahn_dieg_uniquely_ergodic {g : ℝ → ℝ} {K₆ : ℝ}
   exact dieg_uniquely_ergodic (driftAssumption_allenCahnDrift hε.ne' (-1))
     hg hK₂ hτ hstep N
 
-/-- **Theorem 3.5 (Cesàro $L^2(\mu)$ Ergodic Convergence for Stochastic Allen–Cahn)**
-(`\label{tm-ac}`, eq. (2.20) `\label{df-erg}`): for any $\epsilon > 0$, $\tau > 0$ with
+/-- **Theorem 3.2 (Cesàro $L^2(\mu)$ Ergodic Convergence for Stochastic Allen–Cahn)**
+(eq. (2.21)): for any $\epsilon > 0$, $\tau > 0$ with
 $(\epsilon^{-2} - \lambda_1)\tau < 1$, and Assumption 2.2, the Allen–Cahn DIEG kernel admits a
-unique invariant probability measure $\mu$, which is ergodic and satisfies eq. (2.20). -/
+unique invariant probability measure $\mu$, which is ergodic and satisfies eq. (2.21). -/
 theorem allenCahn_dieg_hasCesaroL2ErgodicLimit {g : ℝ → ℝ} {K₆ : ℝ}
     (hg : DiffusionAssumption g K₆) {ε : ℝ} (hε : 0 < ε)
     {τ : ℝ} (hτ : 0 < τ)
@@ -1092,7 +1091,7 @@ theorem benchmark_step_cond :
 
 /-- **Section 4 Benchmark Instantiation** (lines 626–644): the DIEG scheme applied to the 1D
 stochastic Allen–Cahn equation with $\epsilon = 1 / 2$, $g(\xi) = 2 + \sin(\xi^2)$,
-$\tau = 1 / 20$, and $N = 10$ satisfies all hypotheses of Theorems 3.4 and 3.5 jointly and is
+$\tau = 1 / 20$, and $N = 10$ satisfies all hypotheses of Theorems 3.1 and 3.2 jointly and is
 uniquely ergodic on $V_{10}$. -/
 theorem benchmark_allenCahn_uniquely_ergodic :
     IsUniquelyErgodicKernel
@@ -1105,7 +1104,7 @@ theorem benchmark_allenCahn_uniquely_ergodic :
 
 /-- **Section 4 Benchmark Cesàro $L^2(\mu)$ Ergodicity** (lines 626–644): the Section 4 Allen–Cahn
 DIEG Markov kernel admits a unique invariant probability measure $\mu$ on $V_{10}$, which is
-ergodic and satisfies the Cesàro $L^2(\mu)$ ergodic limit (2.20). -/
+ergodic and satisfies the Cesàro $L^2(\mu)$ ergodic limit (2.21). -/
 theorem benchmark_allenCahn_hasCesaroL2ErgodicLimit :
     let κ := diegTransitionKernel (continuous_allenCahnDrift (1 / 2)) benchmarkDiffusion
       diffusionAssumption_benchmarkDiffusion.continuous_g

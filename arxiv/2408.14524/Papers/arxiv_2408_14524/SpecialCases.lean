@@ -70,7 +70,7 @@ separable-lift Dedekind criterion used in the main classification:
 
 ## Formalization Notes
 
-* In `arXiv:2408.14524v1`, Lemma 2.5 (`\label{L6}`, lines 268–282) and Theorem 1.2(3) (line 169)
+* In `arXiv:2408.14524v2`, Lemma 2.5 (`\label{L6}`, lines 268–282) and Theorem 1.2(3) (line 169)
   include an extra condition `p^2 ∤ (a b - c)` because the proof applies Dedekind's criterion to
   `x + \bar{a}`, which has multiplicity `1` (not `≥ 2`) in `\bar{f}(x) = x^{n-1}(x + \bar{a})`.
   The true condition is `p^2 ∣ c` (for `p ∣ index`) / `p^2 ∤ c` (for `p ∤ index`).

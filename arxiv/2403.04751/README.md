@@ -1,5 +1,7 @@
 # Noise-Mitigated Randomized Measurements and Self-Calibrating Shadow Estimation (`arXiv:2403.04751v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of E. Onorati, J. Kitzinger, J. Helsen, M. Ioannou, A. H. Werner, I. Roth,
 and J. Eisert, *Noise-mitigated randomized measurements and self-calibrating shadow estimation*,
 `arXiv:2403.04751v1` (`RobustShadowPRLFinal.tex`).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quentin Badolle, Ankit Gupta, Mustafa
    Khammash, "Unbiased Estimation of Second-Order Parameter Sensitivities for Stochastic
-   Reaction Networks", arXiv:2410.11471, https://arxiv.org/abs/2410.11471, DOI:
+   Reaction Networks", arXiv:2410.11471v1, https://arxiv.org/abs/2410.11471, DOI:
    https://doi.org/10.1137/24m1710097. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,8 +16,8 @@ public import Papers.arxiv_2410_11471.DoubleBPA
 /-!
 # Bernoulli Cost Modulation and Horvitz–Thompson Unbiasedness for Double BPA
 
-Formalization of Section 4.1.3 (`main.tex:415-483`) of Badolle–Gupta–Khammash
-(`arXiv:2410.11471`, `main.tex`) under standard Lean axioms:
+Formalization of Section 3.1.3 (`main.tex:415-483`) of Badolle–Gupta–Khammash
+(`arXiv:2410.11471v1`, `main.tex`) under standard Lean axioms:
 
 1. **Jump-interval weights and clipped-integral helpers**: `exists_range_jumpTime_lt`,
    `jumpIntervalLen`, `jumpIntervalLen_nonneg`, `tsum_jumpTime_lt_le_integral`,
@@ -52,7 +52,7 @@ private local instance instSFiniteSrnSplitCouplingLaw' {N M d : ℕ}
   have := instSigmaFiniteSrnSplitCouplingLaw' net θ x₁ x₂
   exact inferInstance
 
-/-! ### Bernoulli Cost Modulation (`main.tex:415-483`), Literal `eq:c_2` Refutation & Repair -/
+/-! ### Bernoulli Cost Modulation (`main.tex:415-483`), Literal Eq. (31) Refutation & Repair -/
 
 section BernoulliModulation
 
@@ -89,6 +89,9 @@ private lemma aestronglyMeasurable_tsum_jumpTime_lt {S : Type*} [MeasurableSpace
 def jumpIntervalLen {S : Type*} (ω : ℕ → S × ℝ≥0∞) (T : ℝ≥0∞) (l : ℕ) : ℝ :=
   (min (jumpTime ω (l + 1)) T - min (jumpTime ω l) T).toReal
 
+theorem jumpIntervalLen_def {S : Type*} (ω : ℕ → S × ℝ≥0∞) (T : ℝ≥0∞) (l : ℕ) :
+    jumpIntervalLen ω T l = (min (jumpTime ω (l + 1)) T - min (jumpTime ω l) T).toReal := by rfl
+
 theorem jumpIntervalLen_nonneg {S : Type*} (ω : ℕ → S × ℝ≥0∞) (T : ℝ≥0∞) (l : ℕ) :
     0 ≤ jumpIntervalLen ω T l := ENNReal.toReal_nonneg
 
@@ -107,7 +110,7 @@ private lemma jumpIntervalLen_eq_zero_of_sub {S : Type*} {ω : ℕ → S × ℝ�
   rw [le_antisymm (tsub_eq_zero_iff_le.mp hsub0)
     (min_le_min_right _ (monotone_jumpTime ω (Nat.le_succ l))), min_eq_left hl.le]
 
-private lemma measurable_jumpIntervalLen {S : Type*} [MeasurableSpace S] (T : ℝ≥0∞) (l : ℕ) :
+lemma measurable_jumpIntervalLen {S : Type*} [MeasurableSpace S] (T : ℝ≥0∞) (l : ℕ) :
     Measurable (fun ω : ℕ → S × ℝ≥0∞ ↦ jumpIntervalLen ω T l) :=
   ENNReal.measurable_toReal.comp (((measurable_jumpTime (l + 1)).min measurable_const).sub
     ((measurable_jumpTime l).min measurable_const))
@@ -154,6 +157,12 @@ def firstOrderWeight (net : ReactionNetwork N M d) (θ : Fin d → ℝ) (k : Fin
   ∑ i : Fin d, 2 * |partialDeriv i (net.propensity k x) θ| +
     ∑ i : Fin d, ∑ j : Fin d, |partialDeriv2 i j (net.propensity k x) θ|
 
+theorem firstOrderWeight_def (net : ReactionNetwork N M d) (θ : Fin d → ℝ) (k : Fin M)
+    (x : Fin N → ℕ) :
+    firstOrderWeight net θ k x =
+      ∑ i : Fin d, 2 * |partialDeriv i (net.propensity k x) θ| +
+        ∑ i : Fin d, ∑ j : Fin d, |partialDeriv2 i j (net.propensity k x) θ| := by rfl
+
 /-- Second-order modulation weight for coupled pair `(x₁, x₂)`: sum of `|∂_j λ_ℓ|` over both
 components. -/
 def secondOrderPairWeight (net : ReactionNetwork N M d) (θ : Fin d → ℝ)
@@ -161,8 +170,14 @@ def secondOrderPairWeight (net : ReactionNetwork N M d) (θ : Fin d → ℝ)
   ∑ ℓ : Fin M, ∑ j : Fin d,
     (|partialDeriv j (net.propensity ℓ p.1) θ| + |partialDeriv j (net.propensity ℓ p.2) θ|)
 
-/-- First-order Bernoulli modulation probability `γ_{pk}` (`\label{eq:first_order_bernoulli}`,
-`main.tex:439`). -/
+theorem secondOrderPairWeight_def (net : ReactionNetwork N M d) (θ : Fin d → ℝ)
+    (p : (Fin N → ℕ) × (Fin N → ℕ)) :
+    secondOrderPairWeight net θ p =
+      ∑ ℓ : Fin M, ∑ j : Fin d,
+        (|partialDeriv j (net.propensity ℓ p.1) θ| +
+          |partialDeriv j (net.propensity ℓ p.2) θ|) := by rfl
+
+/-- First-order Bernoulli modulation probability `γ_{pk}` (Eq. (26), `main.tex:437`). -/
 def firstOrderBernoulliParam (net : ReactionNetwork N M d) (θ : Fin d → ℝ) (C₁ : ℝ)
     (T : ℝ≥0) (ω : ℕ → (Fin N → ℕ) × ℝ≥0∞) (p : ℕ) (k : Fin M) : ℝ :=
   min 1 ((jumpIntervalLen ω T p / C₁) * firstOrderWeight net θ k (ω p).1)
@@ -174,14 +189,17 @@ theorem firstOrderBernoulliParam_def (net : ReactionNetwork N M d) (θ : Fin d �
 
 theorem firstOrderBernoulliParam_nonneg (net : ReactionNetwork N M d) (θ : Fin d → ℝ)
     {C₁ : ℝ} (hC₁ : 0 ≤ C₁) (T : ℝ≥0) (ω : ℕ → (Fin N → ℕ) × ℝ≥0∞) (p : ℕ) (k : Fin M) :
-    0 ≤ firstOrderBernoulliParam net θ C₁ T ω p k :=
-  le_min zero_le_one (mul_nonneg (div_nonneg (jumpIntervalLen_nonneg _ _ _) hC₁)
+    0 ≤ firstOrderBernoulliParam net θ C₁ T ω p k := by
+  rw [firstOrderBernoulliParam_def net]
+  exact le_min zero_le_one (mul_nonneg (div_nonneg (jumpIntervalLen_nonneg _ _ _) hC₁)
     (add_nonneg (Finset.sum_nonneg fun _ _ ↦ by positivity)
       (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)))
 
 theorem firstOrderBernoulliParam_le_one (net : ReactionNetwork N M d) (θ : Fin d → ℝ) (C₁ : ℝ)
     (T : ℝ≥0) (ω : ℕ → (Fin N → ℕ) × ℝ≥0∞) (p : ℕ) (k : Fin M) :
-    firstOrderBernoulliParam net θ C₁ T ω p k ≤ 1 := min_le_left _ _
+    firstOrderBernoulliParam net θ C₁ T ω p k ≤ 1 := by
+  rw [firstOrderBernoulliParam_def net]
+  exact min_le_left _ _
 
 private lemma measurable_firstOrderBernoulliParam (net : ReactionNetwork N M d) (θ : Fin d → ℝ)
     (C₁ : ℝ) (T : ℝ≥0) (p : ℕ) (k : Fin M) :
@@ -190,7 +208,7 @@ private lemma measurable_firstOrderBernoulliParam (net : ReactionNetwork N M d) 
     ((measurable_of_countable (firstOrderWeight net θ k)).comp
       (measurable_fst.comp (measurable_pi_apply p))))
 
-/-- First-order normalization constant `C₁` (`\label{eq:c_1}`, `main.tex:451`). -/
+/-- First-order normalization constant `C₁` (Eq. (28), `main.tex:449`). -/
 def firstOrderCostNorm (net : ReactionNetwork N M d) (θ : Fin d → ℝ)
     (x₀ : Fin N → ℕ) (T : ℝ≥0) (μ₁ : ℝ) : ℝ :=
   (1 / μ₁) * ∫ ω, (∫ s in (0 : ℝ)..(T : ℝ),
@@ -204,14 +222,15 @@ theorem firstOrderCostNorm_def (net : ReactionNetwork N M d) (θ : Fin d → ℝ
 
 theorem firstOrderCostNorm_nonneg (net : ReactionNetwork N M d) (θ : Fin d → ℝ)
     (x₀ : Fin N → ℕ) (T : ℝ≥0) {μ₁ : ℝ} (hμ₁ : 0 < μ₁) :
-    0 ≤ firstOrderCostNorm net θ x₀ T μ₁ :=
-  mul_nonneg (by positivity) (integral_nonneg fun _ ↦
+    0 ≤ firstOrderCostNorm net θ x₀ T μ₁ := by
+  rw [firstOrderCostNorm_def net]
+  exact mul_nonneg (by positivity) (integral_nonneg fun _ ↦
     intervalIntegral.integral_nonneg T.coe_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
       add_nonneg (Finset.sum_nonneg fun _ _ ↦ by positivity)
         (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _))
 
 /-- Horvitz–Thompson Bernoulli thinning unbiasedness for the first term
-(`\label{eq:bernoulli_first}`, `main.tex:420-423`) and the unmodulated `γ = 1` case. -/
+(Eq. (24), `main.tex:420`) and the unmodulated `γ = 1` case. -/
 theorem bernoulli_firstTerm_unbiased (net : ReactionNetwork N M d) (i j : Fin d)
     (θ : Fin d → ℝ) {C₁ : ℝ} (hC₁ : 0 < C₁) (T : ℝ≥0)
     (ω : ℕ → (Fin N → ℕ) × ℝ≥0∞) (p : ℕ) (k : Fin M) (hp : jumpTime ω p < (T : ℝ≥0∞))
@@ -246,7 +265,7 @@ theorem bernoulli_firstTerm_unbiased (net : ReactionNetwork N M d) (i j : Fin d)
         j (Finset.mem_univ j)
       dsimp only [v]; rw [abs_eq_zero.mp hij0, zero_mul]
 
-private lemma firstOrderWeight_sum_polyGrowth (net : ReactionNetwork N M d)
+theorem firstOrderWeight_sum_polyGrowth (net : ReactionNetwork N M d)
     {U : Set (Fin d → ℝ)}
     (hpoly1 : ∀ i : Fin d, ∀ k : Fin M, ∃ C ≥ (0 : ℝ), ∃ r ≥ (0 : ℝ),
       ∀ x : Fin N → ℕ, ∀ ξ ∈ U,
@@ -291,9 +310,7 @@ private lemma firstOrderWeight_sum_polyGrowth (net : ReactionNetwork N M d)
     _ = Ktot * (1 + (stateNorm y : ℝ)) ^ mMax := by
         rw [Finset.sum_const, Finset.card_fin, nsmul_eq_mul, popLyapunov_apply]; dsimp [Ktot]; ring
 
-/-- First-order Bernoulli modulation cost bound (`\label{ineq:upper_bound}`, `main.tex:457`):
-`𝔼[∑_{p:σ_p < T} ∑_k β_{pk}] ≤ μ₁`. -/
-theorem expected_firstOrderBernoulli_le (net : ReactionNetwork N M d)
+private lemma expected_firstOrderBernoulli_integrable_and_le (net : ReactionNetwork N M d)
     {U : Set (Fin d → ℝ)} (hdyn : net.SatisfiesPropensityDynkinOn U)
     (hpoly1 : ∀ i : Fin d, ∀ k : Fin M, ∃ C ≥ (0 : ℝ), ∃ r ≥ (0 : ℝ),
       ∀ x : Fin N → ℕ, ∀ ξ ∈ U,
@@ -303,6 +320,10 @@ theorem expected_firstOrderBernoulli_le (net : ReactionNetwork N M d)
         |partialDeriv2 i j (net.propensity k x) ξ| ≤ C * (1 + (stateNorm x : ℝ) ^ r))
     {θ : Fin d → ℝ} (hθ : θ ∈ U) (x₀ : Fin N → ℕ) (T : ℝ≥0) {μ₁ : ℝ} (hμ₁ : 0 < μ₁) :
     let C₁ := firstOrderCostNorm net θ x₀ T μ₁
+    Integrable (fun ω ↦ ∑' p : ℕ, if jumpTime ω p < (T : ℝ≥0∞) then
+      ∑ k : Fin M, ∫ b, (if b then (1 : ℝ) else 0)
+        ∂(bernoulliThinPMF (firstOrderBernoulliParam net θ C₁ T ω p k)).toMeasure
+      else 0) (net.srnLaw θ x₀) ∧
     ∫ ω, (∑' p : ℕ, if jumpTime ω p < (T : ℝ≥0∞) then
       ∑ k : Fin M, ∫ b, (if b then (1 : ℝ) else 0)
         ∂(bernoulliThinPMF (firstOrderBernoulliParam net θ C₁ T ω p k)).toMeasure
@@ -353,14 +374,49 @@ theorem expected_firstOrderBernoulli_le (net : ReactionNetwork N M d)
         exact hle)
     have hC_eq : μ₁ * C₁ = ∫ ω, (∫ s in (0 : ℝ)..(T : ℝ), w (jumpProcess ω s.toNNReal))
         ∂net.srnLaw θ x₀ := by dsimp [C₁, firstOrderCostNorm, w]; field_simp [hμ₁.ne']
+    refine ⟨hlhs_int, ?_⟩
     calc ∫ ω, (∑' p : ℕ, if jumpTime ω p < (T : ℝ≥0∞) then
             ∑ k : Fin M, firstOrderBernoulliParam net θ C₁ T ω p k else 0) ∂net.srnLaw θ x₀
         ≤ ∫ ω, (1 / C₁) * (∫ s in (0 : ℝ)..(T : ℝ), w (jumpProcess ω s.toNNReal))
             ∂net.srnLaw θ x₀ := integral_mono_ae hlhs_int hrhs_int hae_le
       _ = μ₁ := by rw [integral_const_mul, ← hC_eq]; field_simp [hCpos.ne']
 
-/-- Second-order Bernoulli modulation probability `γ_{pkx q ℓ}`
-(`\label{eq:second_order_bernoulli}`, `main.tex:462-466`). -/
+/-- Integrability of the expected first-order Bernoulli pair count on `net.srnLaw θ x₀`. -/
+theorem integrable_expectedFirstOrderBernoulli (net : ReactionNetwork N M d)
+    {U : Set (Fin d → ℝ)} (hdyn : net.SatisfiesPropensityDynkinOn U)
+    (hpoly1 : ∀ i : Fin d, ∀ k : Fin M, ∃ C ≥ (0 : ℝ), ∃ r ≥ (0 : ℝ),
+      ∀ x : Fin N → ℕ, ∀ ξ ∈ U,
+        |partialDeriv i (net.propensity k x) ξ| ≤ C * (1 + (stateNorm x : ℝ) ^ r))
+    (hpoly2 : ∀ i j : Fin d, ∀ k : Fin M, ∃ C ≥ (0 : ℝ), ∃ r ≥ (0 : ℝ),
+      ∀ x : Fin N → ℕ, ∀ ξ ∈ U,
+        |partialDeriv2 i j (net.propensity k x) ξ| ≤ C * (1 + (stateNorm x : ℝ) ^ r))
+    {θ : Fin d → ℝ} (hθ : θ ∈ U) (x₀ : Fin N → ℕ) (T : ℝ≥0) {μ₁ : ℝ} (hμ₁ : 0 < μ₁) :
+    let C₁ := firstOrderCostNorm net θ x₀ T μ₁
+    Integrable (fun ω ↦ ∑' p : ℕ, if jumpTime ω p < (T : ℝ≥0∞) then
+      ∑ k : Fin M, ∫ b, (if b then (1 : ℝ) else 0)
+        ∂(bernoulliThinPMF (firstOrderBernoulliParam net θ C₁ T ω p k)).toMeasure
+      else 0) (net.srnLaw θ x₀) :=
+  (expected_firstOrderBernoulli_integrable_and_le net hdyn hpoly1 hpoly2 hθ x₀ T hμ₁).1
+
+/-- First-order Bernoulli modulation cost bound (Eq. (29), `main.tex:455`):
+`𝔼[∑_{p:σ_p < T} ∑_k β_{pk}] ≤ μ₁`. -/
+theorem expected_firstOrderBernoulli_le (net : ReactionNetwork N M d)
+    {U : Set (Fin d → ℝ)} (hdyn : net.SatisfiesPropensityDynkinOn U)
+    (hpoly1 : ∀ i : Fin d, ∀ k : Fin M, ∃ C ≥ (0 : ℝ), ∃ r ≥ (0 : ℝ),
+      ∀ x : Fin N → ℕ, ∀ ξ ∈ U,
+        |partialDeriv i (net.propensity k x) ξ| ≤ C * (1 + (stateNorm x : ℝ) ^ r))
+    (hpoly2 : ∀ i j : Fin d, ∀ k : Fin M, ∃ C ≥ (0 : ℝ), ∃ r ≥ (0 : ℝ),
+      ∀ x : Fin N → ℕ, ∀ ξ ∈ U,
+        |partialDeriv2 i j (net.propensity k x) ξ| ≤ C * (1 + (stateNorm x : ℝ) ^ r))
+    {θ : Fin d → ℝ} (hθ : θ ∈ U) (x₀ : Fin N → ℕ) (T : ℝ≥0) {μ₁ : ℝ} (hμ₁ : 0 < μ₁) :
+    let C₁ := firstOrderCostNorm net θ x₀ T μ₁
+    ∫ ω, (∑' p : ℕ, if jumpTime ω p < (T : ℝ≥0∞) then
+      ∑ k : Fin M, ∫ b, (if b then (1 : ℝ) else 0)
+        ∂(bernoulliThinPMF (firstOrderBernoulliParam net θ C₁ T ω p k)).toMeasure
+      else 0) ∂net.srnLaw θ x₀ ≤ μ₁ :=
+  (expected_firstOrderBernoulli_integrable_and_le net hdyn hpoly1 hpoly2 hθ x₀ T hμ₁).2
+
+/-- Second-order Bernoulli modulation probability `γ_{pkx q ℓ}` (Eq. (30), `main.tex:461-464`). -/
 def secondOrderBernoulliParam (net : ReactionNetwork N M d) (θ : Fin d → ℝ) (C₂ : ℝ)
     (T : ℝ≥0) (ω : ℕ → (Fin N → ℕ) × ℝ≥0∞) (p : ℕ)
     (ω₁ : ℕ → ((Fin N → ℕ) × (Fin N → ℕ)) × ℝ≥0∞) (q : ℕ) (ℓ : Fin M)
@@ -370,22 +426,36 @@ def secondOrderBernoulliParam (net : ReactionNetwork N M d) (θ : Fin d → ℝ)
   min 1 ((jumpIntervalLen ω T p * jumpIntervalLen ω₁ rem q / C₂) *
     ∑ j : Fin d, |partialDeriv j (net.propensity ℓ x) θ|)
 
+theorem secondOrderBernoulliParam_def (net : ReactionNetwork N M d) (θ : Fin d → ℝ) (C₂ : ℝ)
+    (T : ℝ≥0) (ω : ℕ → (Fin N → ℕ) × ℝ≥0∞) (p : ℕ)
+    (ω₁ : ℕ → ((Fin N → ℕ) × (Fin N → ℕ)) × ℝ≥0∞) (q : ℕ) (ℓ : Fin M)
+    (fstSide : Bool) :
+    secondOrderBernoulliParam net θ C₂ T ω p ω₁ q ℓ fstSide =
+      min 1 ((jumpIntervalLen ω T p *
+        jumpIntervalLen ω₁ (((T : ℝ) - (jumpTime ω p).toReal).toNNReal : ℝ≥0∞) q / C₂) *
+        ∑ j : Fin d,
+          |partialDeriv j
+            (net.propensity ℓ (if fstSide then (ω₁ q).1.1 else (ω₁ q).1.2)) θ|) := by rfl
+
 theorem secondOrderBernoulliParam_nonneg (net : ReactionNetwork N M d) (θ : Fin d → ℝ)
     {C₂ : ℝ} (hC₂ : 0 ≤ C₂) (T : ℝ≥0) (ω : ℕ → (Fin N → ℕ) × ℝ≥0∞) (p : ℕ)
     (ω₁ : ℕ → ((Fin N → ℕ) × (Fin N → ℕ)) × ℝ≥0∞) (q : ℕ) (ℓ : Fin M)
     (fstSide : Bool) :
-    0 ≤ secondOrderBernoulliParam net θ C₂ T ω p ω₁ q ℓ fstSide :=
-  le_min zero_le_one (mul_nonneg (div_nonneg (mul_nonneg (jumpIntervalLen_nonneg _ _ _)
+    0 ≤ secondOrderBernoulliParam net θ C₂ T ω p ω₁ q ℓ fstSide := by
+  rw [secondOrderBernoulliParam_def net]
+  exact le_min zero_le_one (mul_nonneg (div_nonneg (mul_nonneg (jumpIntervalLen_nonneg _ _ _)
     (jumpIntervalLen_nonneg _ _ _)) hC₂) (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _))
 
 theorem secondOrderBernoulliParam_le_one (net : ReactionNetwork N M d) (θ : Fin d → ℝ) (C₂ : ℝ)
     (T : ℝ≥0) (ω : ℕ → (Fin N → ℕ) × ℝ≥0∞) (p : ℕ)
     (ω₁ : ℕ → ((Fin N → ℕ) × (Fin N → ℕ)) × ℝ≥0∞) (q : ℕ) (ℓ : Fin M)
     (fstSide : Bool) :
-    secondOrderBernoulliParam net θ C₂ T ω p ω₁ q ℓ fstSide ≤ 1 := min_le_left _ _
+    secondOrderBernoulliParam net θ C₂ T ω p ω₁ q ℓ fstSide ≤ 1 := by
+  rw [secondOrderBernoulliParam_def net]
+  exact min_le_left _ _
 
 /-- Horvitz–Thompson Bernoulli thinning unbiasedness for the second term
-(`\label{eq:bernoulli_second}`, `main.tex:429-433`) and the `γ = 1` specialization. -/
+(Eq. (25), `main.tex:428`) and the `γ = 1` specialization. -/
 theorem bernoulli_secondTerm_unbiased (net : ReactionNetwork N M d) (j : Fin d)
     (θ : Fin d → ℝ) {C₂ : ℝ} (hC₂ : 0 < C₂) (T : ℝ≥0)
     (ω : ℕ → (Fin N → ℕ) × ℝ≥0∞) (p : ℕ)
@@ -433,7 +503,7 @@ theorem bernoulli_secondTerm_unbiased (net : ReactionNetwork N M d) (j : Fin d)
         j (Finset.mem_univ j)
       dsimp only [v, x]; rw [abs_eq_zero.mp hj0, zero_mul]
 
-/-- Literal second-order normalization constant `C₂` from `\label{eq:c_2}` (`main.tex:472`),
+/-- Literal second-order normalization constant `C₂` from Eq. (31) (`main.tex:470`),
 weighting by `1_{γ_{pk} = 1}` instead of `γ_{pk}`. -/
 def literalSecondOrderCostNorm (net : ReactionNetwork N M d) (θ : Fin d → ℝ)
     (x₀ : Fin N → ℕ) (T : ℝ≥0) (μ₁ μ₂ : ℝ) : ℝ :=
@@ -446,10 +516,10 @@ def literalSecondOrderCostNorm (net : ReactionNetwork N M d) (θ : Fin d → ℝ
         ∂net.srnSplitCouplingLaw θ (ω p).1 (net.srnJumpMap k (ω p).1)
   else 0) ∂net.srnLaw θ x₀
 
-/-- ## Formalization note (`\label{eq:c_2}`, `main.tex:472, 477`)
+/-- ## Formalization note (Eqs. (31)–(32), `main.tex:470-483`)
 
 Repaired second-order normalization constant `C₂^{\mathrm{rep}}` replacing `1_{γ_{pk} = 1}`
-by `γ_{pk} = 𝔼[β_{pk} | ℱ]` (`main.tex:472`). -/
+by `γ_{pk} = 𝔼[β_{pk} | ℱ]` (`main.tex:470`). -/
 def repairedSecondOrderCostNorm (net : ReactionNetwork N M d) (θ : Fin d → ℝ)
     (x₀ : Fin N → ℕ) (T : ℝ≥0) (μ₁ μ₂ : ℝ) : ℝ :=
   let C₁ := firstOrderCostNorm net θ x₀ T μ₁
@@ -508,9 +578,9 @@ theorem expectedSecondOrderPairCount_def (net : ReactionNetwork N M d) (θ : Fin
             else 0) ∂net.srnSplitCouplingLaw θ (ω p).1 (net.srnJumpMap k (ω p).1)
       else 0) ∂net.srnLaw θ x₀ := by rfl
 
-/-- ## Mathematical note (`\label{eq:c_2}`, `main.tex:472, 477`)
+/-- ## Mathematical note (Eqs. (31)–(32), `main.tex:470-483`)
 
-Counterexample refuting the literal `\label{eq:c_2}` bound (`main.tex:472, 477`). -/
+Counterexample refuting the literal Eq. (32) bound (`main.tex:470-483`) for Eq. (31). -/
 theorem literal_c2_bound_counterexample :
     let net : ReactionNetwork 1 2 1 :=
       { stoich := fun _ _ ↦ 0
@@ -953,7 +1023,7 @@ private lemma secondOrderPairWeight_meas_inner2 (net : ReactionNetwork N M d) (�
     ((ENNReal.measurable_toReal.comp (measurable_jumpTime p)).prodMk
       (measurable_fst.comp (measurable_pi_apply p)))
 
-private lemma secondOrderPairWeight_splitCoupling_le (net : ReactionNetwork N M d)
+theorem secondOrderPairWeight_splitCoupling_le (net : ReactionNetwork N M d)
     {U : Set (Fin d → ℝ)} (hdyn : net.SatisfiesPropensityDynkinOn U) {θ : Fin d → ℝ} (hθ : θ ∈ U)
     (T : ℝ≥0) {Kw cT : ℝ} (hKw : 0 ≤ Kw) (hcT : 0 ≤ cT) {mw : ℕ}
     (hmom_T : ∀ ξ ∈ U, ∀ (t : ℝ≥0) (x₀ : Fin N → ℕ),
@@ -1036,10 +1106,7 @@ private lemma secondOrderPairWeight_splitCoupling_le (net : ReactionNetwork N M 
     exact integral_congr_ae (Filter.EventuallyEq.symm hinner_eq)
   rw [hae_sum, hside₁.2, hside₂.2]; linarith [hsub_bd x₁, hsub_bd x₂]
 
-/-- Repaired second-order Bernoulli modulation cost bound (`main.tex:472, 477`):
-using `repairedSecondOrderCostNorm`, the true expected number of second-order auxiliary process
-pairs is at most `μ₂`. -/
-theorem expected_secondOrderBernoulli_le (net : ReactionNetwork N M d)
+private lemma expected_secondOrderBernoulli_integrable_and_le (net : ReactionNetwork N M d)
     {U : Set (Fin d → ℝ)} (hdyn : net.SatisfiesPropensityDynkinOn U)
     (hpoly1 : ∀ i : Fin d, ∀ k : Fin M, ∃ C ≥ (0 : ℝ), ∃ r ≥ (0 : ℝ),
       ∀ x : Fin N → ℕ, ∀ ξ ∈ U,
@@ -1049,10 +1116,22 @@ theorem expected_secondOrderBernoulli_le (net : ReactionNetwork N M d)
         |partialDeriv2 i j (net.propensity k x) ξ| ≤ C * (1 + (stateNorm x : ℝ) ^ r))
     {θ : Fin d → ℝ} (hθ : θ ∈ U) (x₀ : Fin N → ℕ) (T : ℝ≥0) {μ₁ μ₂ : ℝ}
     (hμ₁ : 0 < μ₁) (hμ₂ : 0 < μ₂) :
-    expectedSecondOrderPairCount net θ x₀ T (firstOrderCostNorm net θ x₀ T μ₁)
-      (repairedSecondOrderCostNorm net θ x₀ T μ₁ μ₂) ≤ μ₂ := by
-  let C₁ := firstOrderCostNorm net θ x₀ T μ₁
-  let C₂ := repairedSecondOrderCostNorm net θ x₀ T μ₁ μ₂
+    let C₁ := firstOrderCostNorm net θ x₀ T μ₁
+    let C₂ := repairedSecondOrderCostNorm net θ x₀ T μ₁ μ₂
+    Integrable (fun ω ↦ ∑' p : ℕ, if jumpTime ω p < (T : ℝ≥0∞) then
+      ∑ k : Fin M,
+        (∫ b, (if b then (1 : ℝ) else 0) ∂(bernoulliThinPMF
+          (firstOrderBernoulliParam net θ C₁ T ω p k)).toMeasure) *
+        ∫ ω₁, (∑' q : ℕ, if jumpTime ω₁ q < (((T : ℝ) - (jumpTime ω p).toReal).toNNReal : ℝ≥0∞)
+          then ∑ ℓ : Fin M,
+            ((∫ b, (if b then (1 : ℝ) else 0) ∂(bernoulliThinPMF
+              (secondOrderBernoulliParam net θ C₂ T ω p ω₁ q ℓ true)).toMeasure) +
+             (∫ b, (if b then (1 : ℝ) else 0) ∂(bernoulliThinPMF
+              (secondOrderBernoulliParam net θ C₂ T ω p ω₁ q ℓ false)).toMeasure))
+          else 0) ∂net.srnSplitCouplingLaw θ (ω p).1 (net.srnJumpMap k (ω p).1)
+      else 0) (net.srnLaw θ x₀) ∧
+    expectedSecondOrderPairCount net θ x₀ T C₁ C₂ ≤ μ₂ := by
+  intro C₁ C₂
   have hC₁_nn : 0 ≤ C₁ := firstOrderCostNorm_nonneg net θ x₀ T hμ₁
   have hC₂_nn : 0 ≤ C₂ := repairedSecondOrderCostNorm_nonneg net θ x₀ T hμ₁ hμ₂
   let lhsSum : (ℕ → (Fin N → ℕ) × ℝ≥0∞) → ℝ := fun ω ↦
@@ -1062,10 +1141,19 @@ theorem expected_secondOrderBernoulli_le (net : ReactionNetwork N M d)
           then ∑ ℓ : Fin M, (secondOrderBernoulliParam net θ C₂ T ω p ω₁ q ℓ true +
             secondOrderBernoulliParam net θ C₂ T ω p ω₁ q ℓ false) else 0)
           ∂net.srnSplitCouplingLaw θ (ω p).1 (net.srnJumpMap k (ω p).1) else 0
-  have hcongr_main : expectedSecondOrderPairCount net θ x₀ T C₁ C₂ =
-      ∫ ω, lhsSum ω ∂net.srnLaw θ x₀ := by
-    rw [expectedSecondOrderPairCount_def]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ tsum_congr fun p ↦ ?_)
+  have hfun_eq : (fun ω ↦ ∑' p : ℕ, if jumpTime ω p < (T : ℝ≥0∞) then
+      ∑ k : Fin M,
+        (∫ b, (if b then (1 : ℝ) else 0) ∂(bernoulliThinPMF
+          (firstOrderBernoulliParam net θ C₁ T ω p k)).toMeasure) *
+        ∫ ω₁, (∑' q : ℕ, if jumpTime ω₁ q < (((T : ℝ) - (jumpTime ω p).toReal).toNNReal : ℝ≥0∞)
+          then ∑ ℓ : Fin M,
+            ((∫ b, (if b then (1 : ℝ) else 0) ∂(bernoulliThinPMF
+              (secondOrderBernoulliParam net θ C₂ T ω p ω₁ q ℓ true)).toMeasure) +
+             (∫ b, (if b then (1 : ℝ) else 0) ∂(bernoulliThinPMF
+              (secondOrderBernoulliParam net θ C₂ T ω p ω₁ q ℓ false)).toMeasure))
+          else 0) ∂net.srnSplitCouplingLaw θ (ω p).1 (net.srnJumpMap k (ω p).1)
+      else 0) = lhsSum := by
+    funext ω; refine tsum_congr fun p ↦ ?_
     split_ifs
     · refine Finset.sum_congr rfl fun k _ ↦ congrArg₂ (· * ·)
         (integral_bernoulliThinPMF_indicator_one
@@ -1082,7 +1170,7 @@ theorem expected_secondOrderBernoulli_le (net : ReactionNetwork N M d)
                 (secondOrderBernoulliParam_le_one net θ C₂ T ω p ω₁ q ℓ false))
           · rfl))
     · rfl
-  rw [hcongr_main]
+  rw [expectedSecondOrderPairCount_def, hfun_eq]
   rcases eq_or_lt_of_le hC₂_nn with hC2_0 | hC2_pos
   · simp [lhsSum, secondOrderBernoulliParam, ← hC2_0, hμ₂.le]
   · have h1 (j : Fin d) : ∃ K ≥ (0 : ℝ), ∃ m : ℕ,
@@ -1318,11 +1406,56 @@ theorem expected_secondOrderBernoulli_le (net : ReactionNetwork N M d)
             ∂net.srnSplitCouplingLaw θ (ω p).1 (net.srnJumpMap k (ω p).1)
         else 0) ∂net.srnLaw θ x₀ := by
       dsimp only [C₂, repairedSecondOrderCostNorm, C₁]; field_simp [hμ₂.ne']
+    refine ⟨hlhs_int, ?_⟩
     calc ∫ ω, lhsSum ω ∂net.srnLaw θ x₀
         ≤ ∫ ω, outerRHS ω ∂net.srnLaw θ x₀ :=
           integral_mono_ae hlhs_int hrhs_int (hae_le_outer.mono fun _ h ↦ h.1)
       _ = μ₂ := by dsimp only [outerRHS]; rw [integral_const_mul,
         ← hC2_eq]; field_simp [hC2_pos.ne']
+
+/-- Integrability of the expected second-order Bernoulli pair count on `net.srnLaw θ x₀`. -/
+theorem integrable_expectedSecondOrderBernoulli (net : ReactionNetwork N M d)
+    {U : Set (Fin d → ℝ)} (hdyn : net.SatisfiesPropensityDynkinOn U)
+    (hpoly1 : ∀ i : Fin d, ∀ k : Fin M, ∃ C ≥ (0 : ℝ), ∃ r ≥ (0 : ℝ),
+      ∀ x : Fin N → ℕ, ∀ ξ ∈ U,
+        |partialDeriv i (net.propensity k x) ξ| ≤ C * (1 + (stateNorm x : ℝ) ^ r))
+    (hpoly2 : ∀ i j : Fin d, ∀ k : Fin M, ∃ C ≥ (0 : ℝ), ∃ r ≥ (0 : ℝ),
+      ∀ x : Fin N → ℕ, ∀ ξ ∈ U,
+        |partialDeriv2 i j (net.propensity k x) ξ| ≤ C * (1 + (stateNorm x : ℝ) ^ r))
+    {θ : Fin d → ℝ} (hθ : θ ∈ U) (x₀ : Fin N → ℕ) (T : ℝ≥0) {μ₁ μ₂ : ℝ}
+    (hμ₁ : 0 < μ₁) (hμ₂ : 0 < μ₂) :
+    let C₁ := firstOrderCostNorm net θ x₀ T μ₁
+    let C₂ := repairedSecondOrderCostNorm net θ x₀ T μ₁ μ₂
+    Integrable (fun ω ↦ ∑' p : ℕ, if jumpTime ω p < (T : ℝ≥0∞) then
+      ∑ k : Fin M,
+        (∫ b, (if b then (1 : ℝ) else 0) ∂(bernoulliThinPMF
+          (firstOrderBernoulliParam net θ C₁ T ω p k)).toMeasure) *
+        ∫ ω₁, (∑' q : ℕ, if jumpTime ω₁ q < (((T : ℝ) - (jumpTime ω p).toReal).toNNReal : ℝ≥0∞)
+          then ∑ ℓ : Fin M,
+            ((∫ b, (if b then (1 : ℝ) else 0) ∂(bernoulliThinPMF
+              (secondOrderBernoulliParam net θ C₂ T ω p ω₁ q ℓ true)).toMeasure) +
+             (∫ b, (if b then (1 : ℝ) else 0) ∂(bernoulliThinPMF
+              (secondOrderBernoulliParam net θ C₂ T ω p ω₁ q ℓ false)).toMeasure))
+          else 0) ∂net.srnSplitCouplingLaw θ (ω p).1 (net.srnJumpMap k (ω p).1)
+      else 0) (net.srnLaw θ x₀) :=
+  (expected_secondOrderBernoulli_integrable_and_le net hdyn hpoly1 hpoly2 hθ x₀ T hμ₁ hμ₂).1
+
+/-- Repaired second-order Bernoulli modulation cost bound (`main.tex:472, 477`):
+using `repairedSecondOrderCostNorm`, the true expected number of second-order auxiliary process
+pairs is at most `μ₂`. -/
+theorem expected_secondOrderBernoulli_le (net : ReactionNetwork N M d)
+    {U : Set (Fin d → ℝ)} (hdyn : net.SatisfiesPropensityDynkinOn U)
+    (hpoly1 : ∀ i : Fin d, ∀ k : Fin M, ∃ C ≥ (0 : ℝ), ∃ r ≥ (0 : ℝ),
+      ∀ x : Fin N → ℕ, ∀ ξ ∈ U,
+        |partialDeriv i (net.propensity k x) ξ| ≤ C * (1 + (stateNorm x : ℝ) ^ r))
+    (hpoly2 : ∀ i j : Fin d, ∀ k : Fin M, ∃ C ≥ (0 : ℝ), ∃ r ≥ (0 : ℝ),
+      ∀ x : Fin N → ℕ, ∀ ξ ∈ U,
+        |partialDeriv2 i j (net.propensity k x) ξ| ≤ C * (1 + (stateNorm x : ℝ) ^ r))
+    {θ : Fin d → ℝ} (hθ : θ ∈ U) (x₀ : Fin N → ℕ) (T : ℝ≥0) {μ₁ μ₂ : ℝ}
+    (hμ₁ : 0 < μ₁) (hμ₂ : 0 < μ₂) :
+    expectedSecondOrderPairCount net θ x₀ T (firstOrderCostNorm net θ x₀ T μ₁)
+      (repairedSecondOrderCostNorm net θ x₀ T μ₁ μ₂) ≤ μ₂ :=
+  (expected_secondOrderBernoulli_integrable_and_le net hdyn hpoly1 hpoly2 hθ x₀ T hμ₁ hμ₂).2
 
 end BernoulliModulation
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salvatore Mercuri, "Formalising the local
-   compactness of the adele ring", arXiv:2405.19270 (v1), https://arxiv.org/abs/2405.19270, DOI:
+   compactness of the adele ring", arXiv:2405.19270 (v4), https://arxiv.org/abs/2405.19270, DOI:
    https://doi.org/10.46298/afm.14840. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2405_19270.ProdAdicCompletions
 # The Finite `S`-Adele Ring and Its Local Compactness
 
 This module formalizes Section 5.2.2 ("The finite `S`-adele ring") of Salvatore Mercuri,
-*Formalising the local compactness of the adele ring* (`arXiv:2405.19270v1`).
+*Formalising the local compactness of the adele ring* (`arXiv:2405.19270v4`).
 
 For a Dedekind domain `R` with field of fractions `K` and a finite set `S` of height-one primes of
 `R`, the finite `S`-adele ring `FinsetAdeleRing R K S` (`𝔸_{K, S, f}`) is the subring of the full

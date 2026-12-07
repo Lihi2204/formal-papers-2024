@@ -106,7 +106,7 @@ paper's proof (Section 1.1--1.2, Lemmata 6--8), classical 2D Fáry's theorem, an
   `zeeman_subdivision_extension_boundaryless`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Set Topology TauCeti AbstractSimplicialComplex PreAbstractSimplicialComplex
 open PaperLib.PreAbstractSimplicialComplex SimpleGraph

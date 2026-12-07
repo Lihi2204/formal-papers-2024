@@ -1,5 +1,7 @@
 # Algorithms for Multi-Criteria Decision-Making and Efficiency Analysis Problems (`arXiv:2406.06090v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below document statement and equation discrepancies identified while formalizing the compiled LaTeX source `main.tex` of Fuh-Hwa Franklin Liu and Su-Chuan Shih, *"Algorithms for Multi-Criteria Decision-Making and Efficiency Analysis Problems"*, `arXiv:2406.06090v1` (2024-06-10). Every item below pertains to compiled text prior to `\end{document}`, satisfies the paper's standing assumptions (strictly positive observed inputs and outputs $x_{ij} > 0, y_{rj} > 0$, the sample-size condition $n \ge 2(m + s)$ of Section 2.1, `main.tex` lines 88–89, and PT-efficiency of the evaluated unit in Section 3), and pairs a compiling Lean counterexample with the corresponding amended theorem.

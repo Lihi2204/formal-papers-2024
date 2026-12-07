@@ -28,7 +28,7 @@ for edge splitting $\mathrm{Spl}(\mathcal{T}, e)$ and vertex splitting
 $\mathrm{Spl}(\mathcal{T}, v, \mathscr{P})$, the specialization to splitting at a dead end, and
 the arrow-edge splitting API preserving pseudo-roots and strictly decreasing the count of non-unit
 nonzero arrows under standard Lean axioms, following Cassou-Noguès and Daigle
-(`arXiv:2409.11559v1`).
+(`arXiv:2409.11559v3`).
 
 ## Main declarations
 

@@ -84,7 +84,7 @@ planar displacement vector field `u(x₁, x₂) = (x₂, (x₂² - x₁²) / (2 
 
 ## Source correspondence
 
-* Section 1 (`\label{intro}`, lines 64–81 of `main.tex` in `arXiv:2409.07954v1`):
+* Section 1 (`\label{intro}`, lines 64–81 of `main.tex` in `arXiv:2409.07954v2`):
   Cartesian displacement components `(1.1)`–`(1.2)` (`\eqref{u1}`–`\eqref{u2}`) and non-homogeneity
   requirement.
 * Section 3 (`\label{props}`, lines 318–360): unit tangent components `(3.2)`–`(3.3)`

@@ -1,7 +1,9 @@
 # A Breiman's Theorem for Conditional Dependent Random Vector and Its Applications to Risk Theory
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Zhaolei Cui, Yuebao Wang
-- **Preprint**: `arXiv:2404.17404v1` (<https://arxiv.org/abs/2404.17404>)
+- **Preprint**: `arXiv:2404.17404v2` (<https://arxiv.org/abs/2404.17404>)
 - **Root module**: [`Papers/arxiv-2404.17404.lean`](Papers/arxiv_2404_17404/)
 - **Namespace**: `Papers.arxiv_2404_17404`
 - **Axioms**: Standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
@@ -10,7 +12,7 @@
 
 This directory contains a Lean 4 formalization of every definition, proposition, theorem, corollary,
 remark, and example in Zhaolei Cui and Yuebao Wang, *"A Breiman's theorem for conditional
-dependent random vector and its applications to risk theory"* (`arXiv:2404.17404v1`), together with
+dependent random vector and its applications to risk theory"* (`arXiv:2404.17404v2`), together with
 machine-checked counterexamples and sharp amended formulations wherever an unamended source claim
 omits a mathematically necessary hypothesis.
 
@@ -46,7 +48,7 @@ right-interval conditional tail differentiation
 ## Refinements
 
 See `## Formalization Notes` for a complete catalog of mathematical omissions and typographical
-corrections in `arXiv:2404.17404v1` (support boundary points, atomlessness hypotheses for copula
+corrections in `arXiv:2404.17404v2` (support boundary points, atomlessness hypotheses for copula
 derivatives, equation typos, right-continuity and boundedness conditions in Proposition 2.5,
 sign-changing kernel witness in Example 2.1, unweighted Sarmanov ruin theorems 3.A–3.B, and
 unweighted moment / geometric convergence hypotheses in Theorems 3.1–3.2), together with every
@@ -56,7 +58,7 @@ machine-checked counterexample and amended theorem proved in this development.
 
 The notes below record discrepancies between the compiled text of Zhaolei Cui and Yuebao Wang, *"A
 Breiman's theorem for conditional dependent random vector and its applications to risk theory"*
-(`arXiv:2404.17404v1`, `main.tex`) and the exact statements required
+(`arXiv:2404.17404v2`, `main.tex`) and the exact statements required
 for mathematical validity in the formalization, together with machine-checked counterexamples and
 amended theorems proved under standard Lean axioms.
 
@@ -245,7 +247,7 @@ amended theorems proved under standard Lean axioms.
 
 - **Title**: A Breiman's theorem for conditional dependent random vector and its applications to risk theory
 - **Authors / Creators**: Zhaolei Cui, Yuebao Wang
-- **Source**: `arXiv:2404.17404v1` (<https://arxiv.org/abs/2404.17404>)
+- **Source**: `arXiv:2404.17404v2` (<https://arxiv.org/abs/2404.17404>)
 - **Copyright**: Copyright © 2024 Zhaolei Cui and Yuebao Wang
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   <https://creativecommons.org/licenses/by/4.0/> (legal code:

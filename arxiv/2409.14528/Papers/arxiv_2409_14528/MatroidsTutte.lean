@@ -36,7 +36,7 @@ digraph colourings, and the Tutte polynomial* (`arXiv:2409.14528v1`,
   evaluation (`thm_tuttePoly_colourings`), and Welsh's binary matroid criterion
   (`isBinary_iff_forall_isCircuit_symmDiff`).
 
-All declarations live strictly inside `namespace Papers.«arxiv-2409.14528»`.
+All declarations live strictly inside `namespace Papers.arxiv_2409_14528`.
 -/
 
 public section

@@ -1,5 +1,7 @@
 # Generating Trees and Fibonacci Polyominoes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Generating Trees and Fibonacci Polyominoes* by Juan F. Pulido, José L.
 Ramírez, and Andrés R. Vindas-Meléndez (`arXiv:2411.17812v1`).
 

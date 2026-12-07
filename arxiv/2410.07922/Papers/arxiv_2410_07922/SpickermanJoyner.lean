@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. R. Mane, "Solutions for $k$-generalized
-   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v1),
-   https://arxiv.org/abs/2410.07922v1. Original paper copyright (c) 2025 the author(s), licensed
+   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v4),
+   https://arxiv.org/abs/2410.07922v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Topology.Algebra.Polynomial
 # Alternative Initial Conditions: Spickerman–Joyner and Lagrange Interpolation
 
 This module formalizes Section 6 of S. R. Mane, *Solutions for $k$-generalized
-Fibonacci numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v1`):
+Fibonacci numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v4`):
 
 * Spickerman–Joyner sequence `sjU` ($u_0 = 1$, $u_n = 2^{n - 1}$ for $1 \le n < k$,
   $u_k = 2^{k - 1}$), geometric family `sjGeom` ($w_n(\mu) = \mu^n$ for $0 \le n < k$),
@@ -73,7 +73,7 @@ open scoped Matrix Topology
 section Sequences
 
 /-- The Spickerman–Joyner sequence $u_n$ solving `fibRecurrence k R` with $u_0 = 1$ and
-$u_n = 2^{n - 1}$ for $1 \le n < k$ (`\label{sec:SJ}` of `arXiv:2410.07922v1`), totalized to `0`
+$u_n = 2^{n - 1}$ for $1 \le n < k$ (`\label{sec:SJ}` of `arXiv:2410.07922v4`), totalized to `0`
 when `k = 0`. -/
 @[expose]
 noncomputable def sjU (k : ℕ) (R : Type*) [CommSemiring R] : ℕ → R :=
@@ -138,7 +138,7 @@ theorem sjU_order {k : ℕ} (hk : 2 ≤ k) (R : Type*) [CommSemiring R] :
   rw [hrec, hsum, hgeom (k - 1)]
 
 /-- Explicit closed form $u_n = 2^{n - 1}$ for all $1 \le n \le k$ and $k \ge 2$
-(`\label{sec:SJ}` of `arXiv:2410.07922v1`). -/
+(`\label{sec:SJ}` of `arXiv:2410.07922v4`). -/
 theorem sjU_eq_two_pow_sub {k n : ℕ} (hk : 2 ≤ k) (R : Type*) [CommSemiring R]
     (hn1 : 1 ≤ n) (hnk : n ≤ k) :
     sjU k R n = 2 ^ (n - 1) := by
@@ -147,7 +147,7 @@ theorem sjU_eq_two_pow_sub {k n : ℕ} (hk : 2 ≤ k) (R : Type*) [CommSemiring 
   · exact sjU_init R hn1 hlt
 
 /-- Solution $w_n(\mu)$ of `fibRecurrence k R` with geometric initial values $w_n(\mu) = \mu^n$
-for $0 \le n < k$ (`\label{sec:SJ}` of `arXiv:2410.07922v1`). -/
+for $0 \le n < k$ (`\label{sec:SJ}` of `arXiv:2410.07922v4`). -/
 @[expose]
 noncomputable def sjGeom (k : ℕ) {R : Type*} [CommSemiring R] (μ : R) : ℕ → R :=
   (fibRecurrence k R).mkSol (fun i ↦ μ ^ i.1)
@@ -219,7 +219,7 @@ private lemma isSolution_sum_fibRoot_pow {k : ℕ} (hk : 2 ≤ k) (c : Fin k →
   exact isRoot_fibRoot_auxPoly hk j
 
 /-- The Lagrange basis coefficient $c_j(\mu) = L_j(\mu)$ at the Fuss-Catalan roots
-$\zeta_0, \dots, \zeta_{k - 1}$ (`\label{eq:Lpoly}` of `arXiv:2410.07922v1`). -/
+$\zeta_0, \dots, \zeta_{k - 1}$ (`\label{eq:Lpoly}` of `arXiv:2410.07922v4`). -/
 @[expose]
 noncomputable def sjCoeff (k : ℕ) (μ : ℂ) (j : Fin k) : ℂ :=
   (Lagrange.basis Finset.univ (fibRoot k) j).eval μ
@@ -228,7 +228,7 @@ noncomputable def sjCoeff (k : ℕ) (μ : ℂ) (j : Fin k) : ℂ :=
 theorem sjCoeff_def (k : ℕ) (μ : ℂ) (j : Fin k) :
     sjCoeff k μ j = (Lagrange.basis Finset.univ (fibRoot k) j).eval μ := rfl
 
-/-- Product-ratio formula for $L_j(\mu)$ (`\label{eq:Lpoly}` of `arXiv:2410.07922v1`):
+/-- Product-ratio formula for $L_j(\mu)$ (`\label{eq:Lpoly}` of `arXiv:2410.07922v4`):
 $L_j(\mu) = \frac{\prod_{s \ne j} (\mu - \zeta_s)}{\prod_{s \ne j} (\zeta_j - \zeta_s)}$. -/
 theorem sjCoeff_eq_prod_div_prod (k : ℕ) (μ : ℂ) (j : Fin k) :
     sjCoeff k μ j =
@@ -269,7 +269,7 @@ theorem sjGeom_eq_sum_sjCoeff {k : ℕ} (hk : 2 ≤ k) (μ : ℂ) (n : ℕ) :
     (isSolution_sjGeom k μ) (isSolution_sum_fibRoot_pow hk (sjCoeff k μ))).mpr hinit) n
 
 /-- Dual evaluations of $A_k'(\zeta_j)$ for $k \ge 2$ (`\label{eq:denom_Lpoly}` of
-`arXiv:2410.07922v1`):
+`arXiv:2410.07922v4`):
 $A_k'(\zeta_j) = \frac{(k + 1)\zeta_j - 2k}{\zeta_j - 1} \zeta_j^{k - 1}
 = \prod_{s \ne j} (\zeta_j - \zeta_s)$. -/
 theorem derivative_auxPoly_eval_fibRoot {k : ℕ} (hk : 2 ≤ k) (j : Fin k) :
@@ -313,7 +313,7 @@ private lemma sjCoeff_eq_eval_div {k : ℕ} (hk : 2 ≤ k) {μ : ℂ} (j : Fin k
     k_add_one_mul_fibRoot_sub_two_k_ne_zero hk j, pow_ne_zero _ (fibRoot_ne_zero hk j)]
 
 /-- Closed-form ratio for `sjCoeff k μ j` when $\mu \ne 1$ and $A_k(\mu) \ne 0$ for $k \ge 2$
-(`\label{eq:cell_SJ}` of `arXiv:2410.07922v1`). -/
+(`\label{eq:cell_SJ}` of `arXiv:2410.07922v4`). -/
 theorem sjCoeff_eq_closedForm {k : ℕ} (hk : 2 ≤ k) {μ : ℂ} (hμ1 : μ ≠ 1)
     (hμroot : ¬ (auxPoly k ℂ).IsRoot μ) (j : Fin k) :
     sjCoeff k μ j =
@@ -352,7 +352,7 @@ theorem continuous_sjCoeff (k : ℕ) (j : Fin k) : Continuous (fun μ : ℂ ↦ 
   simpa only [sjCoeff_def] using (Lagrange.basis Finset.univ (fibRoot k) j).continuous
 
 /-- Limit of `sjCoeff k μ j` as $\mu \to 1$ for $k \ge 2$ (`\label{sec:SJ}` of
-`arXiv:2410.07922v1`):
+`arXiv:2410.07922v4`):
 $\lim_{\mu \to 1} L_j(\mu) = \frac{k - 1}{((k + 1)\zeta_j - 2k)\zeta_j^{k - 1}}$. -/
 theorem tendsto_sjCoeff_one {k : ℕ} (hk : 2 ≤ k) (j : Fin k) :
     Tendsto (fun μ : ℂ ↦ sjCoeff k μ j) (nhds 1)
@@ -410,7 +410,7 @@ section Proposition61
 
 /-- Original Spickerman–Joyner coefficient
 $d_j = \frac{\zeta_j^k (\zeta_j - 1)}{2\zeta_j^k - (k + 1)}$ (`\label{eq:SJ_dj}` of
-`arXiv:2410.07922v1`). -/
+`arXiv:2410.07922v4`). -/
 @[expose]
 noncomputable def sjOrigCoeff (k : ℕ) (j : Fin k) : ℂ :=
   fibRoot k j ^ k * (fibRoot k j - 1) / (2 * fibRoot k j ^ k - (k + 1 : ℂ))
@@ -464,7 +464,7 @@ theorem eval_two_auxPoly (k : ℕ) (R : Type*) [CommRing R] : (auxPoly k R).eval
   exact h
 
 /-- Proposition 6.1 ($\mu = 2$ Lagrange coefficient, `\label{eq:SJ_cj}` of
-`arXiv:2410.07922v1`): for $k \ge 2$,
+`arXiv:2410.07922v4`): for $k \ge 2$,
 $L_j(2) = \frac{\zeta_j (\zeta_j - 1)}{(k + 1)\zeta_j - 2k}$. -/
 theorem sjCoeff_two_eq {k : ℕ} (hk : 2 ≤ k) (j : Fin k) :
     sjCoeff k 2 j =
@@ -490,7 +490,7 @@ theorem sjCoeff_two_eq_sjOrigCoeff_mul {k : ℕ} (hk : 2 ≤ k) (j : Fin k) :
   rw [sjCoeff_two_eq hk j, sjOrigCoeff_def, two_mul_fibRoot_pow_sub_eq hk j]
   field_simp [pow_ne_zero k (fibRoot_ne_zero hk j), k_add_one_mul_fibRoot_sub_two_k_ne_zero hk j]
 
-/-- Proposition 6.1 (`\label{eq:SJ_un}` of `arXiv:2410.07922v1`): for every $k \ge 2$ and
+/-- Proposition 6.1 (`\label{eq:SJ_un}` of `arXiv:2410.07922v4`): for every $k \ge 2$ and
 every $n \in \mathbb{N}$ (including $n = 0$),
 $u_n = \sum_{j = 0}^{k - 1} d_j \zeta_j^n$. -/
 theorem sjU_eq_sum_sjOrigCoeff {k : ℕ} (hk : 2 ≤ k) (n : ℕ) :

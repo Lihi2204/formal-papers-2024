@@ -26,13 +26,13 @@ Zheyuan Hu, Kenji Kawaguchi, Zhongqiang Zhang, and George Em Karniadakis, *Tackl
 Dimensionality in Fractional and Tempered Fractional PDEs with Physics-Informed Neural Networks*
 (`arXiv:2406.11708v1`), under standard Lean axioms:
 
-1. **Improved MC-fPINN radial Gauss–Jacobi quadrature** (`\label{sec:improved_mc_fpinn}`,
-   Eqs. (18)–(20), lines 352–366): rescaled `(0, 1 - α)` Gauss–Jacobi nodes and weights on
+1. **Improved MC-fPINN radial Gauss–Jacobi quadrature** (Section 4.2,
+   Eqs. (20)–(23), lines 352–366): rescaled `(0, 1 - α)` Gauss–Jacobi nodes and weights on
    `(0, r₀)`, total mass `r₀^{2 - α} / (2 - α)`, polynomial exactness up to degree `2N - 1`,
    exactness on radial second-difference quotients of polynomials of degree `≤ 2N + 1`, and the
    combined interior-quadrature + support-diameter exterior estimator.
 2. **Improved tfPINN radial generalized Gauss–Laguerre quadrature**
-   (`\label{sec:improved_mc_tfpinn}`, Eqs. (23)–(25), lines 390–402): rate-`λ` generalized
+   (Section 4.3, Eqs. (26)–(28), lines 390–402): rate-`λ` generalized
    Gauss–Laguerre nodes and weights with parameter `1 - α`, total mass `Γ(2 - α) / λ^{2 - α}`,
    polynomial exactness up to degree `2N - 1`, and exactness on radial second-difference quotients
    of polynomials of degree `≤ 2N + 1`.
@@ -43,6 +43,7 @@ Dimensionality in Fractional and Tempered Fractional PDEs with Physics-Informed 
   `Papers.arxiv_2406_11708.fracLaplacianQuadWeight`,
   `Papers.arxiv_2406_11708.fracLaplacianBallQuadApprox`,
   `Papers.arxiv_2406_11708.improvedMcFpinnApprox`,
+  `Papers.arxiv_2406_11708.improvedMcFpinnSampledApprox`,
   `Papers.arxiv_2406_11708.fracLaplacianQuadNode_mem_Ioo`,
   `Papers.arxiv_2406_11708.fracLaplacianQuadWeight_pos`,
   `Papers.arxiv_2406_11708.sum_fracLaplacianQuadWeight`,
@@ -52,6 +53,7 @@ Dimensionality in Fractional and Tempered Fractional PDEs with Physics-Informed 
   `Papers.arxiv_2406_11708.temperedLaplacianQuadWeight`,
   `Papers.arxiv_2406_11708.temperedLaplacianQuadApprox`,
   `Papers.arxiv_2406_11708.improvedMcTfpinnApprox`,
+  `Papers.arxiv_2406_11708.improvedMcTfpinnSampledApprox`,
   `Papers.arxiv_2406_11708.temperedLaplacianQuadNode_pos`,
   `Papers.arxiv_2406_11708.temperedLaplacianQuadWeight_pos`,
   `Papers.arxiv_2406_11708.sum_temperedLaplacianQuadWeight`,
@@ -61,15 +63,16 @@ Dimensionality in Fractional and Tempered Fractional PDEs with Physics-Informed 
 ## Source correspondence
 
 `0_main_tfPINN.tex` (`arXiv:2406.11708v1`):
-* `\label{sec:improved_mc_fpinn}`, Eqs. (18)–(20) (lines 352–366):
+* Section 4.2, Eqs. (20)–(23) (lines 352–366):
   `fracLaplacianQuadNode`, `fracLaplacianQuadWeight`, `fracLaplacianBallQuadApprox`,
-  `improvedMcFpinnApprox`, `fracLaplacianQuadNode_mem_Ioo`, `fracLaplacianQuadWeight_pos`,
-  `sum_fracLaplacianQuadWeight`, `integral_Ioo_rpow_one_sub_mul_poly_eq_sum_fracLaplacianQuad`,
+  `improvedMcFpinnApprox`, `improvedMcFpinnSampledApprox`, `fracLaplacianQuadNode_mem_Ioo`,
+  `fracLaplacianQuadWeight_pos`, `sum_fracLaplacianQuadWeight`,
+  `integral_Ioo_rpow_one_sub_mul_poly_eq_sum_fracLaplacianQuad`,
   `fracLaplacianBallQuadApprox_poly_eq`.
-* `\label{sec:improved_mc_tfpinn}`, Eqs. (23)–(25) (lines 390–402):
+* Section 4.3, Eqs. (26)–(28) (lines 390–402):
   `temperedLaplacianQuadNode`, `temperedLaplacianQuadWeight`, `temperedLaplacianQuadApprox`,
-  `improvedMcTfpinnApprox`, `temperedLaplacianQuadNode_pos`, `temperedLaplacianQuadWeight_pos`,
-  `sum_temperedLaplacianQuadWeight`,
+  `improvedMcTfpinnApprox`, `improvedMcTfpinnSampledApprox`, `temperedLaplacianQuadNode_pos`,
+  `temperedLaplacianQuadWeight_pos`, `sum_temperedLaplacianQuadWeight`,
   `integral_Ioi_rpow_one_sub_exp_mul_poly_eq_sum_temperedLaplacianQuad`,
   `temperedLaplacianQuadApprox_poly_eq`.
 
@@ -78,7 +81,7 @@ Dimensionality in Fractional and Tempered Fractional PDEs with Physics-Informed 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -167,7 +170,7 @@ private lemma exists_poly_secondDiff_quotient {P : ℝ[X]} {N : ℕ}
 
 end SecondDiffPoly
 
-/-! ### 2. Improved MC-fPINN Radial Gauss–Jacobi Quadrature (Eqs. (18)–(20)) -/
+/-! ### 2. Improved MC-fPINN Radial Gauss–Jacobi Quadrature (Eqs. (20)–(23)) -/
 
 section RadialGaussJacobi
 
@@ -178,8 +181,8 @@ def fracLaplacianQuadNode (r₀ α : ℝ) (N : ℕ) (i : Fin N) : ℝ :=
 
 /-- Definitional expansion of `fracLaplacianQuadNode`. -/
 theorem fracLaplacianQuadNode_def (r₀ α : ℝ) (N : ℕ) (i : Fin N) :
-    fracLaplacianQuadNode r₀ α N i = r₀ * ((1 + jacobiZero 0 (1 - α) N i) / 2) :=
-  rfl
+    fracLaplacianQuadNode r₀ α N i = r₀ * ((1 + jacobiZero 0 (1 - α) N i) / 2) := by
+  unfold fracLaplacianQuadNode; rfl
 
 /-- Rescaled `N`-point Gauss–Jacobi radial quadrature weight
 `w_i = (r₀ / 2)^{2 - α} w_i^{GJ}(0, 1 - α)` for `∫_0^{r₀} g(r) r^{1 - α} dr`. -/
@@ -188,11 +191,11 @@ def fracLaplacianQuadWeight (r₀ α : ℝ) (N : ℕ) (i : Fin N) : ℝ :=
 
 /-- Definitional expansion of `fracLaplacianQuadWeight`. -/
 theorem fracLaplacianQuadWeight_def (r₀ α : ℝ) (N : ℕ) (i : Fin N) :
-    fracLaplacianQuadWeight r₀ α N i = (r₀ / 2) ^ (2 - α) * gaussJacobiWeight 0 (1 - α) N i :=
-  rfl
+    fracLaplacianQuadWeight r₀ α N i = (r₀ / 2) ^ (2 - α) * gaussJacobiWeight 0 (1 - α) N i := by
+  unfold fracLaplacianQuadWeight; rfl
 
 /-- `N`-point radial Gauss–Jacobi quadrature approximation of the directional radial integral
-`∫_0^{r₀} ((2 u(x) - u(x - r ξ) - u(x + r ξ)) / r^2) r^{1 - α} dr` (Eq. (19)). -/
+`∫_0^{r₀} ((2 u(x) - u(x - r ξ) - u(x + r ξ)) / r^2) r^{1 - α} dr` (Eqs. (21)–(22)). -/
 def fracLaplacianBallQuadApprox {E : Type*} [NormedAddCommGroup E] [Module ℝ E]
     (r₀ α : ℝ) (N : ℕ) (u : E → ℝ) (x : E) (ξ : Metric.sphere (0 : E) 1) : ℝ :=
   ∑ i : Fin N,
@@ -207,12 +210,12 @@ theorem fracLaplacianBallQuadApprox_def {E : Type*} [NormedAddCommGroup E] [Modu
       ∑ i : Fin N,
         fracLaplacianQuadWeight r₀ α N i *
           (secondDiff u x ((fracLaplacianQuadNode r₀ α N i) • (ξ : E)) /
-            (fracLaplacianQuadNode r₀ α N i) ^ 2) :=
-  rfl
+            (fracLaplacianQuadNode r₀ α N i) ^ 2) := by
+  unfold fracLaplacianBallQuadApprox; rfl
 
 /-- Improved MC-fPINN single-direction estimator combining `N`-point radial Gauss–Jacobi quadrature
 on `(0, r₀)` with the closed-form exterior support-diameter term `(r₀^{-α} / α) u(x)`
-(Eqs. (19)–(20)). -/
+(Eqs. (22)–(23)). -/
 def improvedMcFpinnApprox {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     (r₀ α : ℝ) (N : ℕ) (u : E → ℝ) (x : E) (ξ : Metric.sphere (0 : E) 1) : ℝ :=
@@ -225,8 +228,43 @@ theorem improvedMcFpinnApprox_def {E : Type*} [NormedAddCommGroup E] [InnerProdu
     (r₀ α : ℝ) (N : ℕ) (u : E → ℝ) (x : E) (ξ : Metric.sphere (0 : E) 1) :
     improvedMcFpinnApprox r₀ α N u x ξ =
       fracLaplacianConst (Module.finrank ℝ E) α * (volume : Measure E).toSphere.real Set.univ *
-        ((1 / 2 : ℝ) * fracLaplacianBallQuadApprox r₀ α N u x ξ + (r₀ ^ (-α) / α) * u x) :=
-  rfl
+        ((1 / 2 : ℝ) * fracLaplacianBallQuadApprox r₀ α N u x ξ + (r₀ ^ (-α) / α) * u x) := by
+  unfold improvedMcFpinnApprox; rfl
+
+/-- Improved MC-fPINN multi-direction estimator with `N` independent unit-sphere directions
+`ξ : Fin N → Metric.sphere (0 : E) 1`, one per radial Gauss–Jacobi node `r_i` (Eqs. (22)–(23)). -/
+def improvedMcFpinnSampledApprox {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    (r₀ α : ℝ) (N : ℕ) (u : E → ℝ) (x : E) (ξ : Fin N → Metric.sphere (0 : E) 1) : ℝ :=
+  fracLaplacianConst (Module.finrank ℝ E) α * (volume : Measure E).toSphere.real Set.univ *
+    ((1 / 2 : ℝ) *
+        (∑ i : Fin N, fracLaplacianQuadWeight r₀ α N i *
+          (secondDiff u x ((fracLaplacianQuadNode r₀ α N i) • (ξ i : E)) /
+            (fracLaplacianQuadNode r₀ α N i) ^ 2)) +
+      (r₀ ^ (-α) / α) * u x)
+
+/-- Definitional expansion of `improvedMcFpinnSampledApprox`. -/
+theorem improvedMcFpinnSampledApprox_def {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    (r₀ α : ℝ) (N : ℕ) (u : E → ℝ) (x : E) (ξ : Fin N → Metric.sphere (0 : E) 1) :
+    improvedMcFpinnSampledApprox r₀ α N u x ξ =
+      fracLaplacianConst (Module.finrank ℝ E) α * (volume : Measure E).toSphere.real Set.univ *
+        ((1 / 2 : ℝ) *
+            (∑ i : Fin N, fracLaplacianQuadWeight r₀ α N i *
+              (secondDiff u x ((fracLaplacianQuadNode r₀ α N i) • (ξ i : E)) /
+                (fracLaplacianQuadNode r₀ α N i) ^ 2)) +
+          (r₀ ^ (-α) / α) * u x) := by
+  unfold improvedMcFpinnSampledApprox; rfl
+
+/-- When all `N` directions coincide with a common ray `ξ₀`, `improvedMcFpinnSampledApprox`
+reduces to `improvedMcFpinnApprox`. -/
+theorem improvedMcFpinnSampledApprox_const_dir {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    (r₀ α : ℝ) (N : ℕ) (u : E → ℝ) (x : E) (ξ₀ : Metric.sphere (0 : E) 1) :
+    improvedMcFpinnSampledApprox r₀ α N u x (fun _ ↦ ξ₀) =
+      improvedMcFpinnApprox r₀ α N u x ξ₀ := by
+  rw [improvedMcFpinnSampledApprox_def, improvedMcFpinnApprox_def,
+    fracLaplacianBallQuadApprox_def]
 
 /-- Every radial Gauss–Jacobi node lies strictly inside `(0, r₀)` for `0 < r₀` and `α < 2`. -/
 theorem fracLaplacianQuadNode_mem_Ioo {r₀ α : ℝ} (hr₀ : 0 < r₀) (hα2 : α < 2)
@@ -360,7 +398,7 @@ theorem fracLaplacianBallQuadApprox_poly_eq {E : Type*} [NormedAddCommGroup E] [
 
 end RadialGaussJacobi
 
-/-! ### 3. Improved tfPINN Radial Generalized Gauss–Laguerre Quadrature (Eqs. (23)–(25)) -/
+/-! ### 3. Improved tfPINN Radial Generalized Gauss–Laguerre Quadrature (Eqs. (26)–(28)) -/
 
 section RadialGaussLaguerre
 
@@ -374,8 +412,8 @@ def temperedLaplacianQuadNode (α lam : ℝ) (N : ℕ) (i : Fin N) : ℝ :=
 
 /-- Definitional expansion of `temperedLaplacianQuadNode`. -/
 theorem temperedLaplacianQuadNode_def (α lam : ℝ) (N : ℕ) (i : Fin N) :
-    temperedLaplacianQuadNode α lam N i = genLaguerreRateZero (1 - α) lam N i :=
-  rfl
+    temperedLaplacianQuadNode α lam N i = genLaguerreRateZero (1 - α) lam N i := by
+  unfold temperedLaplacianQuadNode; rfl
 
 /-- Rate-`λ` generalized Gauss–Laguerre radial quadrature weight
 `w_i = gaussLaguerreRateWeight (1 - α) lam N i` for `∫_0^∞ g(r) r^{1 - α} exp(-λ r) dr`. -/
@@ -384,12 +422,12 @@ def temperedLaplacianQuadWeight (α lam : ℝ) (N : ℕ) (i : Fin N) : ℝ :=
 
 /-- Definitional expansion of `temperedLaplacianQuadWeight`. -/
 theorem temperedLaplacianQuadWeight_def (α lam : ℝ) (N : ℕ) (i : Fin N) :
-    temperedLaplacianQuadWeight α lam N i = gaussLaguerreRateWeight (1 - α) lam N i :=
-  rfl
+    temperedLaplacianQuadWeight α lam N i = gaussLaguerreRateWeight (1 - α) lam N i := by
+  unfold temperedLaplacianQuadWeight; rfl
 
 /-- `N`-point generalized Gauss–Laguerre quadrature approximation of the tempered directional
 radial integral `∫_0^∞ ((2 u(x) - u(x - r ξ) - u(x + r ξ)) / r^2) exp(-λ r) r^{1 - α} dr`
-(Eq. (25)). -/
+(Eq. (28)). -/
 def temperedLaplacianQuadApprox {E : Type*} [NormedAddCommGroup E] [Module ℝ E]
     (α lam : ℝ) (N : ℕ) (u : E → ℝ) (x : E) (ξ : Metric.sphere (0 : E) 1) : ℝ :=
   ∑ i : Fin N,
@@ -404,11 +442,11 @@ theorem temperedLaplacianQuadApprox_def {E : Type*} [NormedAddCommGroup E] [Modu
       ∑ i : Fin N,
         temperedLaplacianQuadWeight α lam N i *
           (secondDiff u x ((temperedLaplacianQuadNode α lam N i) • (ξ : E)) /
-            (temperedLaplacianQuadNode α lam N i) ^ 2) :=
-  rfl
+            (temperedLaplacianQuadNode α lam N i) ^ 2) := by
+  unfold temperedLaplacianQuadApprox; rfl
 
 /-- Improved tfPINN single-direction estimator using `N`-point generalized Gauss–Laguerre
-quadrature along the ray `ξ` (Eq. (25)). -/
+quadrature along the ray `ξ` (Eq. (28)). -/
 def improvedMcTfpinnApprox {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     (α lam : ℝ) (N : ℕ) (u : E → ℝ) (x : E) (ξ : Metric.sphere (0 : E) 1) : ℝ :=
@@ -421,8 +459,42 @@ theorem improvedMcTfpinnApprox_def {E : Type*} [NormedAddCommGroup E] [InnerProd
     (α lam : ℝ) (N : ℕ) (u : E → ℝ) (x : E) (ξ : Metric.sphere (0 : E) 1) :
     improvedMcTfpinnApprox α lam N u x ξ =
       (1 / 2 : ℝ) * temperedFracLaplacianConst (Module.finrank ℝ E) α *
-        (volume : Measure E).toSphere.real Set.univ * temperedLaplacianQuadApprox α lam N u x ξ :=
-  rfl
+        (volume : Measure E).toSphere.real Set.univ *
+          temperedLaplacianQuadApprox α lam N u x ξ := by
+  unfold improvedMcTfpinnApprox; rfl
+
+/-- Improved tfPINN multi-direction estimator with `N` independent unit-sphere directions
+`ξ : Fin N → Metric.sphere (0 : E) 1`, one per generalized Gauss–Laguerre node `r_i` (Eq. (28)). -/
+def improvedMcTfpinnSampledApprox {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    (α lam : ℝ) (N : ℕ) (u : E → ℝ) (x : E) (ξ : Fin N → Metric.sphere (0 : E) 1) : ℝ :=
+  (1 / 2 : ℝ) * temperedFracLaplacianConst (Module.finrank ℝ E) α *
+    (volume : Measure E).toSphere.real Set.univ *
+      ∑ i : Fin N, temperedLaplacianQuadWeight α lam N i *
+        (secondDiff u x ((temperedLaplacianQuadNode α lam N i) • (ξ i : E)) /
+          (temperedLaplacianQuadNode α lam N i) ^ 2)
+
+/-- Definitional expansion of `improvedMcTfpinnSampledApprox`. -/
+theorem improvedMcTfpinnSampledApprox_def {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    (α lam : ℝ) (N : ℕ) (u : E → ℝ) (x : E) (ξ : Fin N → Metric.sphere (0 : E) 1) :
+    improvedMcTfpinnSampledApprox α lam N u x ξ =
+      (1 / 2 : ℝ) * temperedFracLaplacianConst (Module.finrank ℝ E) α *
+        (volume : Measure E).toSphere.real Set.univ *
+          ∑ i : Fin N, temperedLaplacianQuadWeight α lam N i *
+            (secondDiff u x ((temperedLaplacianQuadNode α lam N i) • (ξ i : E)) /
+              (temperedLaplacianQuadNode α lam N i) ^ 2) := by
+  unfold improvedMcTfpinnSampledApprox; rfl
+
+/-- When all `N` directions coincide with a common ray `ξ₀`, `improvedMcTfpinnSampledApprox`
+reduces to `improvedMcTfpinnApprox`. -/
+theorem improvedMcTfpinnSampledApprox_const_dir {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    (α lam : ℝ) (N : ℕ) (u : E → ℝ) (x : E) (ξ₀ : Metric.sphere (0 : E) 1) :
+    improvedMcTfpinnSampledApprox α lam N u x (fun _ ↦ ξ₀) =
+      improvedMcTfpinnApprox α lam N u x ξ₀ := by
+  rw [improvedMcTfpinnSampledApprox_def, improvedMcTfpinnApprox_def,
+    temperedLaplacianQuadApprox_def]
 
 /-- Strict positivity of every rate-`λ` Gauss–Laguerre radial node for `α < 2` and `0 < λ`. -/
 theorem temperedLaplacianQuadNode_pos {α lam : ℝ} (hα2 : α < 2) (hlam : 0 < lam)

@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2405.19523v1`: Point Process Learning and Takacs–Fiksel Estimation
+# Formalization of `arXiv:2405.19523v3`: Point Process Learning and Takacs–Fiksel Estimation
 
-Lean 4 formalization of Julia Jansson and Ottmar Cronie, *"Comparison of Point Process Learning and its special case Takacs-Fiksel estimation"* (`arXiv:2405.19523v1`, compiled source `main.tex`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Julia Jansson and Ottmar Cronie, *"Comparison of Point Process Learning and its special case Takacs-Fiksel estimation"* (`arXiv:2405.19523v3`, compiled source `main.tex`).
 
 ## Source & Attribution
 
 - **Title**: *Comparison of Point Process Learning and its special case Takacs-Fiksel estimation*
 - **Author(s)**: Julia Jansson, Ottmar Cronie
 - **Copyright**: Copyright © 2024 Julia Jansson, Ottmar Cronie (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.19523 (`arXiv:2405.19523v1`); arXiv stat.ME (2024)
+- **Source**: https://arxiv.org/abs/2405.19523 (`arXiv:2405.19523v3`); arXiv stat.ME (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -42,28 +44,28 @@ Every theorem, lemma, proposition, corollary, definition, and counterexample in 
 
 ## Formalization Notes
 
-All citations below refer to the compiled source of `arXiv:2405.19523v1` (`main.tex`). Six local statement or proof discrepancies were identified, witnessed by compiling Lean counterexamples on canonical point-process carriers (`PointConfig ℝ`, `poissonConfigMeasure`, `stripMeasure`, `infMcMeasure`, `foldBernoulliMeasure`, `boolHalfMeasure`, and Lebesgue measure), and paired with sharp repaired theorems:
+All citations below refer to the compiled source of `arXiv:2405.19523v3` (`main.tex`). Six local statement or proof discrepancies were identified, witnessed by compiling Lean counterexamples on canonical point-process carriers (`PointConfig ℝ`, `poissonConfigMeasure`, `stripMeasure`, `infMcMeasure`, `foldBernoulliMeasure`, `boolHalfMeasure`, and Lebesgue measure), and paired with sharp repaired theorems:
 
-1. **Thinned training intensity factor (`main.tex:364`, `arXiv:2405.19523v1`)**:
+1. **Thinned training intensity factor (`main.tex:364`, `arXiv:2405.19523v3`)**:
    - Following Eq. (2.3) (`main.tex:352-362`), which gives $\lambda_{X^T}(u \mid X^T) = (1 - p(u))\mathbb{E}[\lambda_X(u \mid X) \mid X^T]$, line `main.tex:364` states $\rho_{X^T}(u) = \mathbb{E}[\lambda_{X^T}(u \mid X^T)] = p(u)\rho_X(u)$ in prose. Taking expectations in Eq. (2.3) yields $(1 - p(u))\rho_X(u)$ because $X^T = X \setminus X^V$ has retention probability $1 - p(u)$.
    - Witnessed by `Papers.arxiv_2405_19523.erratum_thinnedTrainCondIntensity_ne_p_mul_rho` (`ErrataExamples.lean`, unit-rate Poisson process thinned with $p \equiv 1/3$ giving $2/3 \ne 1/3$); repaired in `Papers.arxiv_2405_19523.integral_thinnedTrainCondIntensity` (`PredictionAndThinning.lean`).
 
-2. **Theorem 1 prediction-error argument order and universal quantification (`main.tex:548, 562`, `arXiv:2405.19523v1`)**:
+2. **Theorem 1 prediction-error argument order and universal quantification (`main.tex:548, 562`, `arXiv:2405.19523v3`)**:
    - Definition 3 and Eq. (2.4) (`main.tex:438-446`) define $\mathcal{I}_\xi^h(A; \mathbf{z}, \mathbf{y})$ with validation set $\mathbf{z}$ first and training set $\mathbf{y}$ second, whereas Theorem 1 (`main.tex:548, 562`, and `main.tex:536, 617, 629`) writes $\mathcal{I}_{\xi_\theta}^{h_\theta}(A; X^T, X^V)$, and the `iff` at `main.tex:562` does not quantify universally over test functions $h$. For fixed $h \equiv 1$, any $\sigma(X^T)$-measurable fluctuation with zero unconditional mean gives zero expected prediction error yet differs from `pplCompensator` almost everywhere.
    - Witnessed by `Papers.arxiv_2405_19523.erratum_thm1_swapped_predictionError_ne_zero` and `Papers.arxiv_2405_19523.erratum_thm1_nonunique_for_rawTestFun` (`ErrataExamples.lean`); repaired in `Papers.arxiv_2405_19523.integral_predictionError_eq` and `Papers.arxiv_2405_19523.integral_predictionError_eq_zero_iff_pplCompensator` (`PPLExpectation.lean`), with joint satisfiability verified by `Papers.arxiv_2405_19523.thm1_witness_strip`.
 
-3. **Theorem 2 a.s. finiteness assumption and foldwise-minimum proof step (`main.tex:714-730, 1962-1985, 2061-2068`, `arXiv:2405.19523v1`)**:
+3. **Theorem 2 a.s. finiteness assumption and foldwise-minimum proof step (`main.tex:714-730, 1962-1985, 2061-2068`, `arXiv:2405.19523v3`)**:
    - Theorem 2 (`main.tex:714-730`) omits almost sure finiteness of $X$ (used implicitly in Appendix A.1.1 via $(1 - p_k)^{\#\mathbf{x}} \to 0$ at `main.tex:2061-2065`), and Appendix A.1.1 deduces convergence in probability of $\min_{1 \le j \le k} h_\theta(x; \mathbf{x}_j^T(p_k) \setminus \{x\})$ from marginal convergence of each fold $j$, which fails when $(1 - p_k)^k \to 0$ across $k$ independent folds.
    - Witnessed by `Papers.arxiv_2405_19523.erratum_thm2_unbounded_infinite_counterexample` (infinite unit-rate Poisson process on $\mathbb{R}$ with bounded `infRateIndicator` on `infMcMeasure`) and `Papers.arxiv_2405_19523.erratum_thm2_min_fold_not_tendstoInMeasure` (`MonteCarloErrata.lean`); repaired in `Papers.arxiv_2405_19523.tendstoInMeasure_mcAvgPredError_innovationError` (`MonteCarloLimit.lean`) under `hXfin` via a conditional Bernoulli union bound.
 
-4. **Theorem 3 refinement direction, cell-measure shrinkage, and $L^2$ conditional-expectation sum (`main.tex:741, 2747-2750, 2905-2943`, `arXiv:2405.19523v1`)**:
+4. **Theorem 3 refinement direction, cell-measure shrinkage, and $L^2$ conditional-expectation sum (`main.tex:741, 2747-2750, 2905-2943`, `arXiv:2405.19523v3`)**:
    - Line `main.tex:741` states $A_{ik} \subseteq A_{j(k+1)}$ alongside $\max_i |A_{ik}| \to 0$ (whereas `main.tex:3172` uses $A_{k+1}(u) \subseteq A_k(u)$); reversed inclusion with $\max_i \mu(A_{ik}) \to 0$ forces $\mu(A) = 0$. Moreover, $\max_i |A_{ik}| \to 0$ and nested refinement $A_{j,k+1} \subseteq A_{ik}$ alone do not force $\#(A_{ik} \cap \mathbf{x}) \in \{0, 1\}$ (`main.tex:2747-2750`) or convergence in probability without shrinking diameters or pair-intensity/`IsPapangelouGNZ` control, and $\mathbb{E}[(\sum_i \mathbb{E}[g_i \mid \mathcal{F}_i])^2] \le \mathbb{E}[(\sum_i g_i)^2]$ (`main.tex:2905-2943`) fails when the conditioning $\sigma$-algebras $\mathcal{F}_i$ vary with $i$.
    - Witnessed by `Papers.arxiv_2405_19523.erratum_thm3_no_reversed_refinement_on_Icc`, `Papers.arxiv_2405_19523.erratum_thm3_symPart_two_points_same_cell`, `Papers.arxiv_2405_19523.erratum_thm3_symmetric_pair_counterexample`, and `Papers.arxiv_2405_19523.erratum_thm3_condExp_sum_l2_counterexample` (`ConvergenceErrata.lean`); repaired in `BlockCrossValidation.lean` via `tendstoInMeasure_blockSumPredError_diam` (Theorem 3a) and `tendstoInMeasure_blockSumPredError_measure` / `tendstoInMeasure_blockSumPredError_of_isPapangelouGNZ` (Theorem 3b) using Minkowski's $L^2$ inequality and Lévy's upward theorem.
 
-5. **Corollary 1 $\log V_\theta$ identity and $p_k^{-1}$ divergence for $\alpha > 0$ (`main.tex:763-770, 3322-3328`, `arXiv:2405.19523v1`)**:
+5. **Corollary 1 $\log V_\theta$ identity and $p_k^{-1}$ divergence for $\alpha > 0$ (`main.tex:763-770, 3322-3328`, `arXiv:2405.19523v3`)**:
    - Appendix A.1.3 (`main.tex:3325`) writes $\log V_\theta(u) = \log p + \log \mathbb{E}[\lambda_\theta(u \mid X) \mid X^T]$, omitting $-\log \lambda_\theta(u \mid X^T)$ from Eq. (4.1) in Theorem 4, and bounds $\log p \le 0$ from above when $-\log V_\theta(u)$ requires a positive lower bound on $V_\theta(u)$: for $\alpha > 0$ and $p_k = 1/\sqrt{k} \to 0$, `powerTestFun α` at the exact PPL compensator diverges as $k^{\alpha/2} \to \infty$.
    - Witnessed by `Papers.arxiv_2405_19523.erratum_cor1_log_pplWeight_counterexample` and `Papers.arxiv_2405_19523.erratum_cor1_powerTestFun_unbounded` (`ModelErrata.lean`); repaired in `powerTestFun_gibbsCondIntensity_bounded`, `powerTestFun_pplCompensator_bounded_of_lower`, `tendstoInMeasure_mcAvgPredError_gibbs` (`MonteCarloLimit.lean`), `cor_conditionsThm_block`, and `cor_conditionsThm_block_measure` (`BlockCrossValidation.lean`).
 
-6. **Lemma 4 Geyer saturation Opitz-sum hypotheses `s ∈ ℕ` and `u ∉ x` (`main.tex:1048-1083, 3534-3584`, `arXiv:2405.19523v1`)**:
+6. **Lemma 4 Geyer saturation Opitz-sum hypotheses `s ∈ ℕ` and `u ∉ x` (`main.tex:1048-1083, 3534-3584`, `arXiv:2405.19523v3`)**:
    - The Opitz indicator-sum rewrite in Lemma 4 requires $s \in \mathbb{N}$ (otherwise a jump across $\lfloor s \rfloor$ adds $s - \lfloor s \rfloor$ while the indicator vanishes) and $u \notin \mathbf{x}$ (otherwise $\mathbf{x} \cup \{u\} = \mathbf{x}$ gives zero difference while the indicator sum counts neighbours of $u$).
    - Witnessed by `Papers.arxiv_2405_19523.erratum_lemma4_noninteger_s`, `Papers.arxiv_2405_19523.erratum_lemma4_pplWeight_noninteger_s`, and `Papers.arxiv_2405_19523.erratum_lemma4_mem_configuration` (`ModelErrata.lean`); repaired in `Papers.arxiv_2405_19523.geyerExponent_eq_opitz` and `Papers.arxiv_2405_19523.pplWeight_geyerCondIntensity_opitz` (`GeyerModel.lean`).

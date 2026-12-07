@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Czesław Bagiński, Kamil Zabielski, "The
    Modular Isomorphism Problem – the alternative perspective on counterexamples",
-   arXiv:2406.01810 (v1), https://arxiv.org/abs/2406.01810, DOI:
+   arXiv:2406.01810 (v2), https://arxiv.org/abs/2406.01810, DOI:
    https://doi.org/10.1016/j.jpaa.2024.107826. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import TauCeti.GroupTheory.PGroup
 # Odd-Prime Construction and Concrete $p = 3$ Joint Non-Vacuity Witness
 
 We formalize the general Section 2 $p > 2$ construction of Bagiński and Zabielski
-(`arXiv:2406.01810v1`, lines 333–339) together with an explicit concrete $p = 3$ joint
+(`arXiv:2406.01810v2`, lines 333–339) together with an explicit concrete $p = 3$ joint
 non-vacuity witness (`WitnessK81`, `witnessG81`):
 
 1. **General Section 2 $p > 2$ construction (`main.tex`, lines 333–339)**: given an odd prime
@@ -60,7 +60,7 @@ $p = 2$ contrast.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.01810v1`), lines 333–339:
+* `main.tex` (`arXiv:2406.01810v2`), lines 333–339:
   `oddPrimeMaxClassSubgroup`, `oddPrimeMaxClassSubgroup_commutator`,
   `derivedFrattiniCentralizer_eq_of_isMaximalClassPGroup`,
   `oddPrimeMaxClassSubgroup_derivedFrattiniCentralizer`, `WitnessK81`, `witnessG81`,

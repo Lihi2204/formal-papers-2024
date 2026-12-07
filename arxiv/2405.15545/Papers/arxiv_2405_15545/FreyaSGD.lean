@@ -37,7 +37,7 @@ optimal minibatch selection under worker bounds `τ`, and a counterexample on
 * **Counterexample**: `Papers.arxiv_2405_15545.not_freyaSGD_stationary_of_worker_deltaStar`.
 
 ## Source correspondence
-From `neurips_2024.tex` (`arXiv:2405.15545v1`):
+From `neurips_2024.tex` (`arXiv:2405.15545v2`):
 * `\label{algorithm:rennala_sgd}`, `\label{ass:local_lower_bound}`: `freyaSGDState`,
   `freyaSGDWeight`, `freyaSGDPMF`, `deltaStar_sInf_nonneg`.
 * `\label{thm:sgd}`: `sgdIterBound`, `sgdStepsizeENNReal`, `sgdStepsize`, `sgdStepsize_eq_min`,
@@ -48,7 +48,7 @@ From `neurips_2024.tex` (`arXiv:2405.15545v1`):
   `freyaSGD_optBatch_time_complexity`.
 
 ## Formalization Notes
-In `neurips_2024.tex` (`arXiv:2405.15545v1`), Assumption
+In `neurips_2024.tex` (`arXiv:2405.15545v2`), Assumption
 `\label{ass:local_lower_bound}` writes the component index range in `Δ^*` as `[n]` rather than
 `[m]`. Indexing over `[m]` ensures `Δ^* ≥ 0` (`deltaStar_sInf_nonneg`), whereas
 `not_freyaSGD_stationary_of_worker_deltaStar` constructs a quadratic finite sum on

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Welz, Patrick Mair, Andreas Alfons,
-   "Robust Estimation of Polychoric Correlation", arXiv:2407.18835 (v1),
+   "Robust Estimation of Polychoric Correlation", arXiv:2407.18835 (v5),
    https://arxiv.org/abs/2407.18835, DOI: https://doi.org/10.1017/psy.2025.10066. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -42,7 +42,7 @@ closed-form gradient `polychoricProbGrad` and $C^2$ smoothness of `polychoricPro
 
 ## Source correspondence
 
-Formalizes `robpolycor.tex` (`arXiv:2407.18835v1`) under standard
+Formalizes `robpolycor.tex` (`arXiv:2407.18835v5`) under standard
 Lean axioms:
 - Appendix A.2 (`\label{app:derivatives}`, lines 1148–1273): extended-threshold corner calculus,
   four-corner gradient expansion `(eq:pxygradientapp)` (lines 1152–1207), and corner second-order

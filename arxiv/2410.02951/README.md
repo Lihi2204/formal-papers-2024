@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2410.02951v2`: Non-Asymptotic Analysis of Classical Spectrum Estimators with $L$-mixing Time-series Data
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Yuping Zheng and Andrew Lamperski, *Non-Asymptotic Analysis of Classical
 Spectrum Estimators with $L$-mixing Time-series Data* (`arXiv:2410.02951v2`, 2025-03-13,
 `main.tex`). All definitions, theorems, repairs, and counterexamples
@@ -34,42 +36,13 @@ under standard Lean axioms:
   with a joint non-vacuity witness (`Papers.arxiv_2410_02951.nonvacuity_standing_hypotheses`) and
   sharp overlap-/homogeneity-repaired proofs across all `M, K ≥ 1` (`repairedBq`, `prop_bias_*`,
   `lem_transformMixing_mixingSum_repaired`, `prop_mixingMatrices`). See
-  [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes).
+  [Formalization Notes](#formalization-notes).
 
 Section 6 (`sec:sim`, including `Bartlett_error_high_prob_final.pdf` and
 `Welch_error_high_prob_final.pdf`) presents empirical Monte Carlo plots on a 2-state Markov chain
 citing Gerencsér (2002, Prop. 4.1) for the Doeblin mixing bound, and Section 7 (`sec:conclusion`)
 summarizes conclusions and future work; neither introduces additional formal theorems beyond the
 main analysis.
-
-## Refuted Key Results
-
-Three literal inequalities in `main.tex` (`arXiv:2410.02951v2`) are
-refuted under all standing hypotheses using standard Lean axioms only:
-
-1. **Lemma 3 (`\label{lem:transformMixing}`, `main.tex:599-609`, `arXiv:2410.02951v2`)**:
-   Refuted for overlapping Welch (`K < M`) by
-   `Papers.arxiv_2410_02951.not_lem_transformMixing_literal` (`ErrataCounterexamples.lean`).
-   Bartlett (`K = M`) holds verbatim (`lem_transformMixing_bartlett`); general overlapping Welch is
-   repaired in `lem_transformMixing_mixingSum_repaired`.
-2. **Proposition 3 (`\label{prop:mixingMatrices}`, `main.tex:574-589`, `arXiv:2410.02951v2`)**:
-   Refuted for non-overlapping (`K > M`) by
-   `Papers.arxiv_2410_02951.not_prop_mixingMatrices_literal` (`ErrataEstimatorCounterexamples.lean`).
-   Bartlett (`K = M`) and overlapping Welch (`1 ≤ K ≤ M`) hold verbatim
-   (`prop_mixingMatrices_bartlett`, `prop_mixingMatrices_welch_overlap`); unrestricted `(M, K)` is
-   repaired in `prop_mixingMatrices`.
-   *Downstream results not formalized verbatim in the `K > M`, `q > 1458`, `k > 96` tail (depend on
-   refuted `K > M` `\label{prop:mixingMatrices}` at `main.tex:847`)*: unrestricted `K > M`
-   literal-`paperBq` cases of `\label{theorem_main}`, and
-   `\label{cor:subGaussianMoments}` (`main.tex:345-418`, `arXiv:2410.02951v2`) — all `1 ≤ K ≤ M`
-   literal-`paperBq` cases (`main.tex:422`), `K > M` cases with `q ≤ 1458` or `4 ≤ k ≤ 96` of
-   `\label{theorem_main}` (`paperBq`), and unrestricted `repairedBq` theorems for all `M, K ≥ 1`
-   are formally proved.
-3. **Proposition 2 (`\label{prop:bias}`, `main.tex:430-446`, `arXiv:2410.02951v2`)**:
-   Refuted in both Bartlett `q = 1` form (`Papers.arxiv_2410_02951.not_prop_bias_bartlett_q1`) and
-   alternating-window Welch form (`Papers.arxiv_2410_02951.not_prop_bias_welch_literal`) in
-   `ErrataEstimatorCounterexamples.lean`. Repaired (`q ≥ 2` and `1 - welchLagWeight`) in
-   `prop_bias_bartlett`, `prop_bias_welch_sharp`, `prop_bias_welch`, and `prop_bias` (`Bias.lean`).
 
 ## Module Architecture
 
@@ -156,7 +129,7 @@ below is formally verified in Lean 4 strictly under standard Lean axioms (`prope
 
 ### 1. Welch Mixing-Sum Overlap Factor in Lemma 3
 
-- **Location**: `main.tex:599-609` (`arXiv:2410.02951v2`).
+- **Location**: `\label{lem:transformMixing}`, `main.tex:599-609` (`arXiv:2410.02951v2`).
 - **Literal statement**: For $q \ge 1$ and $\hat{\mathbf{y}}_i = \sum_{k=0}^{M-1} w_k \mathbf{y}[iK + k]$
   (with $\mathbf{y}[k]$ zero-mean in `v2`),
   $$\Gamma_{d,q}(\hat{\mathbf{y}}) \le 2 \frac{M}{K} M_q(\hat{\mathbf{y}}) + \Gamma_q(\mathbf{y}).$$
@@ -179,7 +152,7 @@ below is formally verified in Lean 4 strictly under standard Lean axioms (`prope
 
 ### 2. Non-Overlapping Regime (`K > M`) in Proposition 3
 
-- **Location**: `main.tex:574-589` (`arXiv:2410.02951v2`).
+- **Location**: `\label{prop:mixingMatrices}`, `main.tex:574-589` (`arXiv:2410.02951v2`).
 - **Literal statement (`v2`)**: After `v2` corrected the degree-3 prefactor bug from `v1` and added
   the zero-mean assumption, `v2` states:
   $$\Gamma_{d,q}(\hat{\mathbf{y}}(s)\hat{\mathbf{y}}(s)^\star) \le 12\sqrt{2(2q - 1) M_{2q}(\mathbf{y})\Gamma_{d,2q}(\mathbf{y})}
@@ -203,7 +176,8 @@ below is formally verified in Lean 4 strictly under standard Lean axioms (`prope
 
 ### 3. Constant $b_q$ in Theorem 1, Theorem 2, and Corollary 1
 
-- **Location**: `main.tex:345-418` (`arXiv:2410.02951v2`), with Remark 2 at `main.tex:422` noting the
+- **Location**: `\label{theorem_main}`, `\label{thm:highProb}`, and `\label{cor:subGaussianMoments}`,
+  `main.tex:345-418` (`arXiv:2410.02951v2`), with Remark 2 at `main.tex:422` noting the
   standard Welch/Bartlett setup $K \le M$.
 - **Revision `v1` → `v2` and remaining `K > M` dependency**:
   `arXiv:2410.02951v2` added the zero-mean hypothesis, replaced $\bar{z}$ with
@@ -221,13 +195,15 @@ below is formally verified in Lean 4 strictly under standard Lean axioms (`prope
     bound directly.
   - Because `main.tex:847` derives `\label{theorem_main}` by substituting the `K > M`-refuted
     `\label{prop:mixingMatrices}` into `cor:sum`, literal `paperBq` in the remaining tail
-    ($K > M$, $q > 1458$, $k > 96$) is not established by the paper's $L$-mixing integral proof;
+    ($K > M$, $q > 1458$, $k > 96$) — including unrestricted `K > M` literal-`paperBq` cases of
+    `\label{theorem_main}` and `\label{cor:subGaussianMoments}` — is not formalized verbatim and is
+    not established by the paper's $L$-mixing integral proof;
     the unrestricted `repairedBq` theorems (`theorem_main*`, `thm_highProb*`,
     `cor_subGaussianMoments*`) hold across all $M, K \ge 1$, $k \ge 4$, and $q \ge 1$.
 
 ### 4. Moment Order and Welch Lag Weight in Proposition 2
 
-- **Location**: `main.tex:430-446` (`arXiv:2410.02951v2`), specifically `main.tex:436-443`.
+- **Location**: `\label{prop:bias}`, `main.tex:430-446` (`arXiv:2410.02951v2`), specifically `main.tex:436-443`.
 - **Revision `v1` → `v2`**: `v2` removed the superfluous factor of $2$ in front of $M_q(\mathbf{y})$,
   which `Bias.lean` matches (`prop_bias_bartlett`, `prop_bias_welch`, `prop_bias`). Two issues remain
   in literal `main.tex:436-443`:

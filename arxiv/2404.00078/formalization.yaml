@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv_2404_00078"
-  description: "Lean 4 formalization of 'Irreversible and dissipative systems' (arXiv:2404.00078) in PaperLib."
+  description: "Lean 4 formalization of 'Irreversible and dissipative systems' (arXiv:2404.00078v2) built on PaperLib."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2404.00078"
     source_category: "arxiv"
     arxiv: "2404.00078"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     language: "en"
 
 classification:
@@ -46,9 +46,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

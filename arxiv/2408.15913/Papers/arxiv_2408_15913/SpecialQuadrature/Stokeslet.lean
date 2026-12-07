@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ondrej Maxian, Aleksandar Donev, "A
    simulation platform for slender, semiflexible, and inextensible fibers with Brownian
    hydrodynamics and steric repulsion", arXiv:2408.15913 (v2; initial submission v1),
-   https://arxiv.org/abs/2408.15913v2.
+   https://arxiv.org/abs/2408.15913v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Special Quadrature: Stokeslet Singularity Subtraction and Chebyshev Weights
 
 This module formalizes Appendix A.1.1 (`\label{sec:SQ}`, lines 941--995) of Maxian and Donev
-(`arXiv:2408.15913v2`) under standard Lean axioms:
+(`arXiv:2408.15913v3`) under standard Lean axioms:
 1. Stokeslet singularity subtraction with exact inner coefficient $a_S(s)$ (`eq:Stsubtr`,
    `eq:UinnerSt`, `eq:StNSint`).
 2. Smooth Stokeslet remainder $\mathbf{g}_{\mathrm{stok}}(s, s')$ and its removable-singularity
@@ -37,7 +37,7 @@ This module formalizes Appendix A.1.1 (`\label{sec:SQ}`, lines 941--995) of Maxi
 
 ## Source correspondence
 
-Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v2`),
+Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v3`),
 Appendix A.1.1 (lines 941--995).
 
 ## Formalization notes
@@ -853,7 +853,7 @@ theorem stokeslet_chebyshev_quadrature_piecewise {L a η : ℝ} (ha : 0 < a) (hL
       by_contra hlt; exact h1 ⟨lt_of_not_ge h2, lt_of_not_ge hlt⟩
     rw [stokesletChebyshevWeight_right ha hL hge k.val]
 
-/-- Printed formula for $q_k^{(S)}(\eta)$ in Eq. (`eq:qRPY`, line 992 of `arXiv:2408.15913v2`),
+/-- Printed formula for $q_k^{(S)}(\eta)$ in Eq. (`eq:qRPY`, line 992 of `arXiv:2408.15913v3`),
 with upper integration limit `L` instead of `1`. -/
 def stokesletChebyshevWeightPaperFormula (L a : ℝ) (k : ℕ) (η : ℝ) : ℝ :=
   -(∫ η' in (-1 : ℝ)..(η - 4 * a / L), (Polynomial.Chebyshev.T ℝ k).eval η') +
@@ -867,7 +867,7 @@ theorem stokesletChebyshevWeightPaperFormula_def (L a : ℝ) (k : ℕ) (η : ℝ
   rfl
 
 /-- Concrete counterexample (Case-1 formalization note) showing that the printed upper limit `L`
-in Eq. (`eq:qRPY`, line 992 of `arXiv:2408.15913v2`) disagrees with the rescaled integral
+in Eq. (`eq:qRPY`, line 992 of `arXiv:2408.15913v3`) disagrees with the rescaled integral
 `stokesletChebyshevWeight`: for `(L, a, k, η) = (2, 1/10, 0, 0)`,
 `stokesletChebyshevWeight 2 (1 / 10) 0 0 = 0`, while
 `stokesletChebyshevWeightPaperFormula 2 (1 / 10) 0 0 = 1`. -/

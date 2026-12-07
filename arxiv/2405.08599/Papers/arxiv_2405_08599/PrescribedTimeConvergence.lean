@@ -43,10 +43,10 @@ and small-gain based analysis"* (`arXiv:2405.08599v1`).
   `Papers.arxiv_2405_08599.tendsto_errorVec_nhdsLT`,
   `Papers.arxiv_2405_08599.tendsto_pt_nhdsLT`: layer-1 exact decay and left-hand limit
   convergence $x_i(t) \to x_i^*$ as $t \to \bar{T}_s^-$ across all layers $\mathcal{F}_\ell$
-  (Lemma 8, Eq. (29) `\label{eq:leftlimit}`).
+  (Lemma 8, Eq. (29)).
 - `Papers.arxiv_2405_08599.tendsto_ptGain_mul_errorVec_layer_one_nhdsLT`,
   `Papers.arxiv_2405_08599.tendsto_dbmcVecField_layer_one_nhdsLT`: vanishing left-hand derivative
-  limit for first-layer nodes $\mathcal{F}_1$ (Lemma 9 first claim, Eq. (30) `\label{eq:leftdot}`).
+  limit for first-layer nodes $\mathcal{F}_1$ (Lemma 9 first claim, Eq. (30)).
 - `Papers.arxiv_2405_08599.lemma9_eq_upper_counterexample`,
   `Papers.arxiv_2405_08599.errorVec_le_ptDecayFactor_pow_mul`,
   `Papers.arxiv_2405_08599.errorVec_le_ptDecayFactor_two_pow_mul`: explicit 5-vertex path graph
@@ -55,8 +55,7 @@ and small-gain based analysis"* (`arXiv:2405.08599v1`).
   $k = 2$ specialization).
 - `Papers.arxiv_2405_08599.tendsto_ptGain_mul_errorVec_nhdsLT`,
   `Papers.arxiv_2405_08599.tendsto_dbmcVecField_pt_nhdsLT`: squeeze-theorem left-hand limit
-  $\lim_{t \to \bar{T}_s^-} \dot{x}_i(t) = 0$ for all vertices (Lemma 10,
-  Eq. (32) `\label{eq:remaining}`).
+  $\lim_{t \to \bar{T}_s^-} \dot{x}_i(t) = 0$ for all vertices (Lemma 10, Eq. (32)).
 - `Papers.arxiv_2405_08599.ptSolGlobal`,
   `Papers.arxiv_2405_08599.continuousOn_ptSolGlobal_Ici`,
   `Papers.arxiv_2405_08599.hasDerivWithinAt_ptSolGlobal_Ici`,
@@ -71,16 +70,16 @@ and small-gain based analysis"* (`arXiv:2405.08599v1`).
 
 Corresponds to `manuscript.tex`:
 - Lemma 7: lines 644–650.
-- Lemma 8 (`\label{le:leftlimit}`, Eq. (29) `\label{eq:leftlimit}`): lines 652–657, 1005–1035.
-- Lemma 9 (`\label{le:continuity}`, Eqs. (30)–(31) `\label{eq:leftdot}`):
+- Lemma 8 (Eq. (29)): lines 652–657, 1005–1035.
+- Lemma 9 (Eqs. (30)–(31)):
   lines 661–671, 1043–1101.
-- Lemma 10 (`\label{le:squeeze}`, Eq. (32) `\label{eq:remaining}`): lines 673–679, 1103–1123.
+- Lemma 10 (Eq. (32)): lines 673–679, 1103–1123.
 - Theorem 3: lines 681–689.
 - Theorem 4 (Section III.B concluding uniqueness theorem on $[0, +\infty)$): lines 691–696.
 
 ## Formalization notes
 
-In Lemma 9 (`\label{le:continuity}`, Eq. (31) `\label{eq:upper}`, line 668), the upper bound for
+In Lemma 9 (Eq. (31), line 668), the upper bound for
 nodes $i \in \mathcal{F}_\ell$ with $\ell \in \{2, \dots, \mathcal{D}(G) - 1\}$ is stated with a
 layer-independent constant factor $k e_{\max}(0)$ for some $k \ge 2$. While valid for $\ell = 2$
 (where the proof on lines 1051–1101 carries out the comparison for $i_3 \in \mathcal{F}_2$), on
@@ -270,7 +269,7 @@ theorem dbmcVecField_eq_neg_ptGain_mul_errorVec_of_layer_one {G : SimpleGraph V}
   have hlow := neg_mul_errorVec_le_dbmcVecField hG hgain hover i
   linarith
 
-/-- Lemma 8 (`\label{le:leftlimit}`, Eq. (29) `\label{eq:leftlimit}`): exact closed-form decay
+/-- Lemma 8 (Eq. (29)): exact closed-form decay
 for first-layer nodes `i ∈ longestShortestPathLayer G w S 1` on `Set.Ico 0 Tbar_s`:
 `errorVec G w S (x t) i = ptDecayFactor γ Tbar_s h 2 t * errorVec G w S (x 0) i`. -/
 theorem errorVec_eq_ptDecayFactor_mul_of_layer_one {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -291,7 +290,7 @@ theorem errorVec_eq_ptDecayFactor_mul_of_layer_one {G : SimpleGraph V} [Decidabl
     ptGain_def, ite_eq_left_iff.mpr fun hnot ↦ absurd ⟨hs.1, hs.2⟩ hnot] at hd
   exact hd
 
-/-- Lemma 8 (`\label{le:leftlimit}`, Eq. (29) `\label{eq:leftlimit}`): inductive left-limit
+/-- Lemma 8 (Eq. (29)): inductive left-limit
 convergence of the state error `errorVec G w S (x t) i` to `0` as `t → Tbar_s⁻` across every
 longest-shortest-path layer `longestShortestPathLayer G w S ℓ`. -/
 theorem tendsto_errorVec_layer_nhdsLT {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -375,7 +374,7 @@ theorem tendsto_errorVec_layer_nhdsLT {G : SimpleGraph V} [DecidableRel G.Adj]
     have hsum_ε : ε₂ + ε₂ = ε := add_halves ε
     linarith
 
-/-- Lemma 8 (`\label{le:leftlimit}`, Eq. (29) `\label{eq:leftlimit}`): left-limit convergence of
+/-- Lemma 8 (Eq. (29)): left-limit convergence of
 the state error `errorVec G w S (x t) i` to `0` as `t → Tbar_s⁻` for every vertex `i : V`. -/
 theorem tendsto_errorVec_nhdsLT {G : SimpleGraph V} [DecidableRel G.Adj]
     {w : V → V → ℝ} {S : Set V} [DecidablePred (· ∈ S)] (hG : IsDBMCGraph G w S)
@@ -389,7 +388,7 @@ theorem tendsto_errorVec_nhdsLT {G : SimpleGraph V} [DecidableRel G.Adj]
   tendsto_errorVec_layer_nhdsLT hG hγ hT hx_cont hx_deriv hS₀ hx₀
     (maxShortestPathHops G w S i) ((mem_longestShortestPathLayer_iff G w S _ i).mpr rfl)
 
-/-- Lemma 8 (`\label{le:leftlimit}`, Eq. (29) `\label{eq:leftlimit}`): left-limit convergence of
+/-- Lemma 8 (Eq. (29)): left-limit convergence of
 every node state `x t i` to the stationary shortest path distance `sourceDist G w S i` as
 `t → Tbar_s⁻`. -/
 theorem tendsto_pt_nhdsLT {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -454,7 +453,7 @@ private lemma tendsto_ptGain_mul_ptDecayFactor_nhdsLT (γ γ' : ℝ) {Tbar_s α 
   rw [hsplit]
   field_simp [hT.ne', hsub.ne']
 
-/-- Lemma 9 (`\label{le:continuity}`, Eqs. (30)–(31) `\label{eq:leftdot}`):
+/-- Lemma 9 (Eqs. (30)–(31)):
 vanishing left-hand limit of `ptGain γ Tbar_s h t * errorVec G w S (x t) i` as `t → Tbar_s⁻`
 for first-layer nodes `i ∈ longestShortestPathLayer G w S 1`. -/
 theorem tendsto_ptGain_mul_errorVec_layer_one_nhdsLT {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -478,7 +477,7 @@ theorem tendsto_ptGain_mul_errorVec_layer_one_nhdsLT {G : SimpleGraph V} [Decida
   rw [errorVec_eq_ptDecayFactor_mul_of_layer_one hG hγ hT hx_cont hx_deriv hS₀ hx₀ hi ht,
     mul_assoc]
 
-/-- Lemma 9 (`\label{le:continuity}`, Eqs. (30)–(31) `\label{eq:leftdot}`):
+/-- Lemma 9 (Eqs. (30)–(31)):
 vanishing left-hand derivative limit `dbmcVecField G w S (ptGain γ Tbar_s h t) (x t) i → 0`
 as `t → Tbar_s⁻` for first-layer nodes `i ∈ longestShortestPathLayer G w S 1`. -/
 theorem tendsto_dbmcVecField_layer_one_nhdsLT {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -498,7 +497,7 @@ theorem tendsto_dbmcVecField_layer_one_nhdsLT {G : SimpleGraph V} [DecidableRel 
   rw [dbmcVecField_eq_neg_ptGain_mul_errorVec_of_layer_one hG hγ hx_cont hx_deriv hS₀ hx₀ hi ht,
     neg_mul]
 
-/-- Lemma 9 (`\label{le:continuity}`, Eqs. (30)–(31) `\label{eq:leftdot}`):
+/-- Lemma 9 (Eqs. (30)–(31)):
 repaired layerwise exponential-polynomial upper bound on `[0, Tbar_s)`: for every `k ≥ 2`,
 every layer `ℓ ≥ 1`, every vertex `i ∈ longestShortestPathLayer G w S ℓ`, and every
 `t ∈ Set.Ico 0 Tbar_s`, the state error satisfies
@@ -626,7 +625,7 @@ theorem errorVec_le_ptDecayFactor_pow_mul {G : SimpleGraph V} [DecidableRel G.Ad
     dsimp [g] at hnonpos
     linarith
 
-/-- Lemma 9 (`\label{le:continuity}`, Eqs. (30)–(31) `\label{eq:leftdot}`):
+/-- Lemma 9 (Eqs. (30)–(31)):
 specialization of `errorVec_le_ptDecayFactor_pow_mul` to `k = 2`: for every layer `ℓ ≥ 1`,
 every `i ∈ longestShortestPathLayer G w S ℓ`, and every `t ∈ Set.Ico 0 Tbar_s`,
 `errorVec G w S (x t) i ≤ ptDecayFactor (γ / 2) Tbar_s h 1 t *
@@ -908,7 +907,7 @@ private lemma path5_rhs_eq_exp_form {k a : ℝ} (hk : 0 < k) :
   field_simp [hk.ne']
   ring
 
-/-- Lemma 9 (`\label{le:continuity}`, Eqs. (30)–(31) `\label{eq:leftdot}`):
+/-- Lemma 9 (Eqs. (30)–(31)):
 explicit counterexample to the layer-independent constant factor `k * eMax(0)` upper bound on
 state errors across higher layers: on the 5-vertex unit-weight path graph `0 - 1 - 2 - 3 - 4`
 with `S = {0}`, `γ = 1`, `h = 2`, `Tbar_s = 1`, and initial error `e_i(0) = 1/2` for `i ≠ 0`
@@ -1062,7 +1061,7 @@ section SqueezeAndGlobalExistence
 
 variable {V : Type*} [Fintype V]
 
-/-- Lemma 10 (`\label{le:squeeze}`, Eq. (32) `\label{eq:remaining}`): vanishing left-hand limit
+/-- Lemma 10 (Eq. (32)): vanishing left-hand limit
 of `ptGain γ Tbar_s h t * errorVec G w S (x t) i` as `t → Tbar_s⁻` for every vertex `i : V`
 when `1 ≤ h`. -/
 theorem tendsto_ptGain_mul_errorVec_nhdsLT {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -1108,7 +1107,7 @@ theorem tendsto_ptGain_mul_errorVec_nhdsLT {G : SimpleGraph V} [DecidableRel G.A
             mul_le_mul_of_nonneg_left hbound (ptGain_nonneg Tbar_s h hγ t)
         _ = (ptGain γ Tbar_s h t * ptDecayFactor (γ / 2) Tbar_s h 1 t) * C := by ring
 
-/-- Lemma 10 (`\label{le:squeeze}`, Eq. (32) `\label{eq:remaining}`): vanishing left-hand
+/-- Lemma 10 (Eq. (32)): vanishing left-hand
 derivative limit `dbmcVecField G w S (ptGain γ Tbar_s h t) (x t) i → 0` as `t → Tbar_s⁻` for
 every vertex `i : V` when `1 ≤ h`. -/
 theorem tendsto_dbmcVecField_pt_nhdsLT {G : SimpleGraph V} [DecidableRel G.Adj]

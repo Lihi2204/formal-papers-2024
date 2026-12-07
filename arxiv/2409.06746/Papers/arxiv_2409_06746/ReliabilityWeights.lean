@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "Decentralized Neural
-   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v1),
+   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v2),
    https://arxiv.org/abs/2409.06746. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,13 +12,13 @@ module
 public import Papers.arxiv_2409_06746.BernoulliFailures
 
 /-!
-# Expected Weight Matrices, Cesàro Averaging & Adaptive Reliability Weights (`arXiv:2409.06746v1`)
+# Expected Weight Matrices, Cesàro Averaging & Adaptive Reliability Weights (`arXiv:2409.06746v2`)
 
 This module formalizes finite-distribution expected consensus matrices, Cesàro time-averaged
 weight matrices (`lines 360–365`), uniform link-failure expected Laplacian contractions, and
 Remark 1's adaptive reliability-weighted consensus matrices (`lines 371–373`) from Section 4.4 of
 Ronald Katende, *"Decentralized Neural Networks for Robust and Scalable Eigenvalue Computation"*
-(`arXiv:2409.06746v1`).
+(`arXiv:2409.06746v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Ronald Katende, *"Decentralized Neural Networks for Robust and Scalable Eigenval
 ## Source correspondence
 
 Corresponds to `Distributed_NN_Eigen_Paper.tex`
-(`arXiv:2409.06746v1`):
+(`arXiv:2409.06746v2`):
 - §4.4 (`lines 360–365`): `expectedWeightMatrix`, `cesaroWeightMatrix`.
 - §4.4 Remark 1 (`lines 371–373`): `reliabilityWeightedLaplacian`,
   `expectedStepWeightMatrix_randomLaplacianWeightMatrix`,
@@ -53,7 +53,7 @@ public section
 namespace Papers.arxiv_2409_06746
 
 open Matrix SimpleGraph Filter MeasureTheory ProbabilityTheory
-open scoped BigOperators Matrix Topology InnerProductSpace
+open scoped BigOperators Matrix Topology InnerProductSpace Papers.arxiv_2409_06746
 
 /-! ### 1. Expected Matrices, Cesàro Averaging & Remark 1 Reliability Weights (`lines 360–373`) -/
 

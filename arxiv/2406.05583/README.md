@@ -1,5 +1,7 @@
 # Formalization of *The Fibonacci Space-Filling Curve* (`arXiv:2406.05583v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mustafa İsmail Özkaraca's paper *The Fibonacci Space-Filling Curve*
 (`arXiv:2406.05583v1`), constructed via a 24-prototile decorated Fibonacci substitution $\omega$
 on the golden-ratio rectangular grid under standard Lean axioms (`propext`, `Classical.choice`,

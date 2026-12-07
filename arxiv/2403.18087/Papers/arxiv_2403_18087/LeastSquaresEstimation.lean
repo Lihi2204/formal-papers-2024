@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Shanpu Shen, Yumeng Zhang, Bruno
    Clerckx, "Channel Estimation and Beamforming for Beyond Diagonal Reconfigurable Intelligent
-   Surfaces", arXiv:2403.18087 (v1), https://arxiv.org/abs/2403.18087v1. Original paper copyright
+   Surfaces", arXiv:2403.18087 (v2), https://arxiv.org/abs/2403.18087v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 Formalizes the uplink training signal model, least-squares (LS) channel estimator, estimation
 mean-square error (MSE) formula, positive-definite matrix inverse-trace inequality, and minimum
 MSE lower bound with scaled-unitary optimality condition from Section III-A, Section III-B1,
-Remark 4, and Appendix A of Li, Shen, Zhang, and Clerckx (`arXiv:2403.18087v1`).
+Remark 4, and Appendix A of Li, Shen, Zhang, and Clerckx (`arXiv:2403.18087v2`).
 
 ## Main declarations
 * `Papers.arxiv_2403_18087.tilePatternVec` and

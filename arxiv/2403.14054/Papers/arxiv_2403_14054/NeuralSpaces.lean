@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Santiago Badia, Wei Li, Alberto F. Martín,
-   "Adaptive Finite Element Interpolated Neural Networks", arXiv:2403.14054 (v1),
-   https://arxiv.org/abs/2403.14054v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Adaptive Finite Element Interpolated Neural Networks", arXiv:2403.14054 (v2),
+   https://arxiv.org/abs/2403.14054v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,7 +15,7 @@ public import Papers.arxiv_2403_14054.Defs
 /-!
 # Feed-Forward Neural Network Last-Layer Spaces and FEINN Quasiminimisers
 
-This module formalizes Sections 2.3 and 2.4 of Badia, Li, and Martín (`arXiv:2403.14054v1`) on
+This module formalizes Sections 2.3 and 2.4 of Badia, Li, and Martín (`arXiv:2403.14054v2`) on
 canonical `NeuralNetwork.ANN` carriers, establishing the hidden-layer/last-layer decomposition
 `N = ⋃_{θ_{hl}} S(θ_{hl})`, the interpolated finite element subspaces `S_h(θ_{hl})` and manifold
 `N_h`, the dual-norm / Riesz-projected FEINN loss functional, global closure minimisers, and
@@ -41,7 +41,7 @@ canonical `NeuralNetwork.ANN` carriers, establishing the hidden-layer/last-layer
 
 ## Source correspondence
 
-- `method.tex` (`arXiv:2403.14054v1`):
+- `method.tex` (`arXiv:2403.14054v2`):
   - `\label{subsec:method-nn}`, `\label{eq:nn_manifold-span}`:
     `HiddenChain`, `HiddenParams`, `assembleANN`, `nnManifold`, `lastLayerSpace`,
     `lastLayerSpace_eq_span`, `nnManifold_eq_iUnion_lastLayerSpace`, `interpLastLayerSpace`,

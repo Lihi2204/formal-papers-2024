@@ -1,13 +1,15 @@
 # Spectral Representation and Simulation of Fractional Brownian Motion
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Konstantin A. Rybakov, *Spectral Representation and Simulation of
-Fractional Brownian Motion* (`arXiv:2412.12207v1`, published in *Computation* 2025, 13(1), 19,
+Fractional Brownian Motion* (`arXiv:2412.12207v2`, published in *Computation* 2025, 13(1), 19,
 DOI `10.3390/computation13010019`), from `Rybakov_arXiv_v2.tex`.
 
 ## Scope
 
 All definitions, propositions, theorems, remarks, stable algorithm identities, approximation error
-formulas, and the Appendix covariance-norm calculation in `arXiv:2412.12207v1` are formalized
+formulas, and the Appendix covariance-norm calculation in `arXiv:2412.12207v2` are formalized
 inside `namespace Papers.arxiv_2412_12207` and proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with no external megatheorems and no unproved hypotheses.
 
@@ -72,7 +74,7 @@ submodules:
 - **Title**: *Spectral Representation and Simulation of Fractional Brownian Motion*
 - **Author(s)**: Konstantin A. Rybakov
 - **Copyright**: Copyright © 2024 Konstantin A. Rybakov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.12207 (`arXiv:2412.12207v1`); DOI: https://doi.org/10.3390/computation13010019; Computation 2025, 13(1), 19
+- **Source**: https://arxiv.org/abs/2412.12207 (`arXiv:2412.12207v2`); DOI: https://doi.org/10.3390/computation13010019; Computation 2025, 13(1), 19
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -80,11 +82,11 @@ submodules:
 ## Formalization Notes
 
 Source: Konstantin A. Rybakov, *Spectral Representation and Simulation of Fractional Brownian
-Motion*, `arXiv:2412.12207v1` (*Computation* 2025, 13(1), 19,
+Motion*, `arXiv:2412.12207v2` (*Computation* 2025, 13(1), 19,
 DOI `10.3390/computation13010019`), compiled source
 `Rybakov_arXiv_v2.tex`.
 
-All items below are local statement discrepancies in compiled equations of `arXiv:2412.12207v1`
+All items below are local statement discrepancies in compiled equations of `arXiv:2412.12207v2`
 that do not affect the main theoretical results of the paper. Each item is accompanied by a
 compiling counterexample theorem and a repaired theorem proved under standard Lean axioms.
 
@@ -92,7 +94,7 @@ compiling counterexample theorem and a repaired theorem proved under standard Le
 
 ### 1. Missing $1 / \Gamma(H + 1/2)$ factor in the hypergeometric kernel formula (Section 2)
 
-- **Location**: `Rybakov_arXiv_v2.tex:131` (Section 2, `arXiv:2412.12207v1`).
+- **Location**: `Rybakov_arXiv_v2.tex:131` (Section 2, `arXiv:2412.12207v2`).
 - **Discrepancy**: The displayed formula
   $$k_H(t, \tau) = a_H (t - \tau)^{H - 1/2} \, {}_2F_1\!\left(\tfrac{1}{2} - H, H - \tfrac{1}{2}, H + \tfrac{1}{2}, 1 - \frac{t}{\tau}\right) 1(t - \tau)$$
   uses the constant $a_H$ defined on line 135 rather than $b_H = a_H / \Gamma(H + 1/2)$. Because
@@ -116,7 +118,7 @@ compiling counterexample theorem and a repaired theorem proved under standard Le
 ### 2. Inverted scaling factor $T/2$ instead of $2/T$ in the Legendre derivative recurrence (Section 4)
 
 - **Location**: `Rybakov_arXiv_v2.tex:386` (Section 4, Eq. (24),
-  `arXiv:2412.12207v1`).
+  `arXiv:2412.12207v2`).
 - **Discrepancy**: The derivative recurrence for the orthonormal Legendre polynomials on $[0, T]$
   is printed as
   $$\frac{T}{2}\sqrt{2i + 1}\,\hat P(i, t) = \frac{1}{\sqrt{2i + 3}}\,\hat P'(i + 1, t) - \frac{1}{\sqrt{2i - 1}}\,\hat P'(i - 1, t).$$
@@ -134,7 +136,7 @@ compiling counterexample theorem and a repaired theorem proved under standard Le
 ### 3. Missing pole exclusion $(\alpha - i + 1)^{\overline{k}} \ne 0$ in the exponent-shift recurrence (Section 5)
 
 - **Location**: `Rybakov_arXiv_v2.tex:515-520` (Section 5, Remark 2,
-  Eq. (33), `arXiv:2412.12207v1`).
+  Eq. (33), `arXiv:2412.12207v2`).
 - **Discrepancy**: The $k$-step exponent-shift formula
   $$F_i^{\alpha + k} = \frac{T^k [(\alpha + 1)^{\overline{k}}]^2}{(\alpha - i + 1)^{\overline{k}} (\alpha + i + 2)^{\overline{k}}} F_i^\alpha$$
   is stated without excluding parameters where the rising factorial
@@ -156,7 +158,7 @@ compiling counterexample theorem and a repaired theorem proved under standard Le
 ### 4. Index typo $l_{jk}$ instead of $l_{ik}$ in the row expansion of $D_{i*}^{-\beta}$ (Section 6)
 
 - **Location**: `Rybakov_arXiv_v2.tex:646` (Section 6, Remark 5,
-  `arXiv:2412.12207v1`).
+  `arXiv:2412.12207v2`).
 - **Discrepancy**: The row expansion for the right-sided fractional integration spectral matrix
   $D^{-\beta} = (P^{-\beta})^\top$ prints the shifted Legendre coefficient $l_{jk}$ inside the sum
   over $k = 0, \dots, i$:
@@ -176,7 +178,7 @@ compiling counterexample theorem and a repaired theorem proved under standard Le
 
 - **Location**: `Rybakov_arXiv_v2.tex:798-806` (Section 7, Eq. (43))
   and `Rybakov_arXiv_v2.tex:820-828` (Section 7, Eq. (44),
-  `arXiv:2412.12207v1`).
+  `arXiv:2412.12207v2`).
 - **Discrepancy**: Both computationally stable formulas are derived by substituting
   Eq. (33) into the column expansions of $A_{ij}^\alpha$ and
   $P_{ij}^{-\beta}$, and therefore inherit the unguarded denominator factors

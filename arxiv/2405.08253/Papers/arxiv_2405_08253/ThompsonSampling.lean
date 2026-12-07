@@ -43,7 +43,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `Thompson-Sampling.tex` (`arXiv:2405.08253v1`):
+* `Thompson-Sampling.tex` (`arXiv:2405.08253v4`):
   Section 4.1–4.2 (posterior update, relative entropy, TS decision rule, Lemma `degeneratePrior`),
   Section 6.3 (Assumption `relativeEntropy`), and Appendix A (degenerate-prior proof).
 

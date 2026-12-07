@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P.K. Ratnakumar, Joachim Toft, Jasson
    Vindas, "Non-isometric translation and modulation invariant Hilbert spaces",
-   arXiv:2407.08435, https://arxiv.org/abs/2407.08435v1, DOI:
+   arXiv:2407.08435, https://arxiv.org/abs/2407.08435v3, DOI:
    https://doi.org/10.1016/j.jmaa.2025.129530. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ $\mathfrak{A}_d(z, y) \in \mathcal{H}_\flat(\mathbf{R}^d)$, and the Bargmann tra
 $\mathfrak{V}_d$ on the Pilipović ultradistribution space $\mathcal{H}_\flat'(\mathbf{R}^d)$
 (`\eqref{bargdistrform}`), proving that $(\mathfrak{V}_d u)(z)$ is an entire function on
 $\mathbf{C}^d$, from P. K. Ratnakumar, J. Toft, and J. Vindas, *Non-isometric translation and
-modulation invariant Hilbert spaces* (`arXiv:2407.08435v1`, Section 2), under standard Lean
+modulation invariant Hilbert spaces* (`arXiv:2407.08435v3`, Section 2), under standard Lean
 axioms.
 
 ## Main declarations

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michele Caprio, "Optimal Transport for
-   $ε$-Contaminated Credal Sets: To the Memory of Sayan Mukherjee", arXiv:2410.03267 (v1),
+   $ε$-Contaminated Credal Sets: To the Memory of Sayan Mukherjee", arXiv:2410.03267 (v3),
    https://arxiv.org/abs/2410.03267. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Layercake
 
 Formalizes Section 3 (`\eqref{contam-def}` through `\label{equality-cores}`) and Appendix A of
 Michele Caprio, *Optimal Transport for $\epsilon$-Contaminated Credal Sets: To the Memory of
-Sayan Mukherjee* (`arXiv:2410.03267v1`):
+Sayan Mukherjee* (`arXiv:2410.03267v3`):
 
 1. **$\epsilon$-contaminated credal sets** (`\eqref{contam-def}`): `epsContamSet P ε`, convexity,
    and nonemptiness.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Minh-Thang Do, Hoang-Long Ngo, Dai Taguchi,
    "Strong solution and approximation of time-dependent radial Dunkl processes with
-   multiplicative noise", arXiv:2410.10457, https://arxiv.org/abs/2410.10457. Original paper
+   multiplicative noise", arXiv:2410.10457 (v1), https://arxiv.org/abs/2410.10457. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,8 +22,8 @@ import TauCeti.Probability.Process.StochasticInterval
 /-!
 # Running-Supremum Negative Moments and Kolmogorov Continuity Estimate for `arXiv:2410.10457`
 
-Formalization of the running-supremum negative-moment bound (\eqref{negative_1}), combined
-Theorem `Thm_negative`, and Kolmogorov-type increment estimate (`Lemma \ref{Lem_Kol_0}`) from
+Formalization of the running-supremum negative-moment bound (Eq. (20)), combined
+Theorem 2.7 (`Thm_negative`), and Kolmogorov-type increment estimate (Lemma 2.8) from
 Section 2.4 of Do, Ngo, and Taguchi (`arXiv:2410.10457`).
 -/
 
@@ -484,7 +484,7 @@ private lemma measurable_sSup_nonneg_Icc {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 end PrivateHelpers
 
-/-! ### Section 4: Running-Supremum Negative Moments (\eqref{negative_1}) -/
+/-! ### Section 4: Running-Supremum Negative Moments (Eq. (20)) -/
 
 private lemma negative_moment_sup_drift_le
     {Rpos : Finset (EuclideanSpace ℝ (Fin d))} {T : ℝ≥0}
@@ -891,7 +891,7 @@ private lemma negative_moment_sup_per_alpha
     exact (congrArg sSup (Set.image_congr fun t ht ↦ by
       rw [stoppedProcess_eq_of_le (by rw [hσ_eq]; exact WithTop.coe_le_coe.mpr ht.2), hω t])).symm
 
-/-- Running-supremum negative-moment bound \eqref{negative_1} (second part of Theorem
+/-- Running-supremum negative-moment bound Eq. (20) (second part of Theorem 2.7,
 `Thm_negative`): for any $p > 0$ with $p + 2 < p_*$, there exists $C \ge 0$ such that for all
 $\alpha \in R_+$, $\sup_{t \in [0, T]} \langle \alpha, X(t) \rangle^{-p} \in L^1(P)$ and
 $\mathbb{E}[\sup_{t \in [0, T]} \langle \alpha, X(t) \rangle^{-p}] \le C$. -/
@@ -924,8 +924,8 @@ theorem theorem_Thm_negative_sup
 
 /-! ### Section 5: Combined Theorem `Thm_negative` -/
 
-/-- Theorem `Thm_negative` (`\ref{Thm_negative}` of `arXiv:2410.10457`): combines the uniform
-pointwise (\eqref{negative_0}) and running-supremum (\eqref{negative_1}) negative-moment bounds. -/
+/-- Theorem 2.7 (`Thm_negative` of `arXiv:2410.10457`): combines the uniform
+pointwise (Eq. (19)) and running-supremum (Eq. (20)) negative-moment bounds. -/
 theorem theorem_Thm_negative
     {Ω : Type*} [MeasurableSpace Ω] {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›}
     {P : Measure Ω} {B : Fin r → ℝ≥0 → Ω → ℝ}
@@ -950,9 +950,9 @@ theorem theorem_Thm_negative
   ⟨fun _ hp hlt ↦ theorem_Thm_negative_pointwise hB hc hR hpos hne hA hξ hX hp hlt,
    fun _ hp hlt ↦ theorem_Thm_negative_sup hB hc hR hpos hne hA hξ hX hp hlt⟩
 
-/-! ### Section 6: Kolmogorov-Type Increment Estimate (`Lemma \ref{Lem_Kol_0}`) -/
+/-! ### Section 6: Kolmogorov-Type Increment Estimate (Lemma 2.8) -/
 
-/-- Lemma `Lem_Kol_0` (`\ref{Lem_Kol_0}` of `arXiv:2410.10457`): under `Assump1`, for any
+/-- Lemma 2.8 (`Lem_Kol_0` of `arXiv:2410.10457`): under `Assump1`, for any
 $p \in [1, p_*)$, there exists $C > 0$ such that for all $s, t \in [0, T]$,
 $\|X(t) - X(s)\|^p \in L^1(P)$ and $\mathbb{E}[\|X(t) - X(s)\|^p] \le C |t - s|^{p/2}$. -/
 theorem lemma_Lem_Kol_0

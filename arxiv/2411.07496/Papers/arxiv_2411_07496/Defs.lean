@@ -18,11 +18,11 @@ import PaperLib.Optimization.VariationalAnalysis.LojasiewiczExponent
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
-# Problem Formulation, Assumptions, and FADMM Definitions for `arXiv:2411.07496`
+# Problem Formulation, Assumptions, and FADMM Definitions for `arXiv:2411.07496v2`
 
 Core carriers, problem objective, standing assumptions, stationarity concepts, modified augmented
 Lagrangians, majorization-minimization subproblems, and algorithmic trajectories for Ganzhao Yuan,
-*ADMM for Structured Fractional Minimization* (`arXiv:2411.07496`).
+*ADMM for Structured Fractional Minimization* (`arXiv:2411.07496v2`).
 
 ## Main declarations
 
@@ -44,20 +44,19 @@ Lagrangians, majorization-minimization subproblems, and algorithmic trajectories
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2411.07496`):
-* `\label{eq:main}` and `main.tex:861, 895-898`: `effDom`, `extQuotient`, `numerator`,
-  `fractionalObj`.
-* `\label{ass:x}`, `\label{ass:d}`:
+Read against `main.tex` (`arXiv:2411.07496v2`):
+* Problem (1) (`main.tex:163`, `895–898`): `effDom`, `extQuotient`, `numerator`, `fractionalObj`.
+* Assumptions 3.1–3.4:
   `IsBoundedEffectiveDomain`, `IsLSmooth`, `abs_sub_inner_grad_le_of_isLSmooth`,
   `HasExactProximalOperators`, `IsDenomRegularD`, `IsDenomRegularQ`, `IsDenomRegular`.
-* `\label{def:c:point}`: `IsCriticalPoint`.
-* `\label{eq:L}`, `\label{alg:main}`:
+* Definition 3.6: `IsCriticalPoint`.
+* Equations (3)–(5) and Algorithm 1:
   `lagSmooth`, `modAugNumReal`, `modAugLagD`, `modAugLagQ`, `penaltySeq`, `smoothSeq`,
   `IsAdmissibleSchedule`, `majSmooth`, `majConcave`, `majDenomD`, `majDenomQ`, `curvModulusD`,
   `curvModulusQ`, `majObjD`, `majObjQ`, `yCenter`, `yProxCheck`, `IsFADMMDTrajectory`,
   `IsFADMMQTrajectory`.
-* `\label{ass:ud}`, `\label{ass:beta0}`: `IsBoundedTrajectoryObjective`, `IsLargeInitialPenalty`.
-* `\label{def:c:point:eps}`: `liftedQuotient`, `critStationaritySet`, `critResidual`,
+* Assumptions 5.1 and 5.7: `IsBoundedTrajectoryObjective`, `IsLargeInitialPenalty`.
+* Definition 6.1: `liftedQuotient`, `critStationaritySet`, `critResidual`,
   `IsEpsCriticalPoint`.
 -/
 
@@ -271,7 +270,7 @@ theorem hasExactProximalOperators_def (δ : X → EReal) (h : Y → ℝ) :
           Set.univ x_bar)) := by
   rfl
 
-/-- Universal dual norm bound `z̄ = max(‖z^0‖, C_h)` (`main.tex:1410`). -/
+/-- Universal dual norm bound `z̄ = max(‖z^0‖, C_h)` (`main.tex:1476`). -/
 def dualBound (z₀ : Y) (C_h : ℝ) : ℝ :=
   max ‖z₀‖ C_h
 
@@ -335,7 +334,7 @@ private lemma convexOn_le_of_hasDerivAt {ψ : X → ℝ} (hconv : ConvexOn ℝ S
     simpa [smul_eq_mul, div_eq_inv_mul] using hd.tendsto_slope_zero_right
   linarith [le_of_tendsto hlim hslope]
 
-/-- Two-sided quadratic Taylor bound (`\label{ass:f}`, Nesterov Lemma 1.2.3): for any `L_f`-smooth
+/-- Two-sided quadratic Taylor bound (Assumption 3.2, Nesterov Lemma 1.2.3): for any `L_f`-smooth
 function `f`, `|f x - f x' - ⟪∇ f x', x - x'⟫_ℝ| ≤ (L_f / 2) * ‖x - x'‖ ^ 2`. -/
 theorem abs_sub_inner_grad_le_of_isLSmooth [CompleteSpace X] {f : X → ℝ} {L_f : ℝ}
     (hf : IsLSmooth f L_f) (x x' : X) :
@@ -383,7 +382,7 @@ theorem abs_sub_inner_grad_le_of_isLSmooth [CompleteSpace X] {f : X → ℝ} {L_
   rw [abs_le]
   constructor <;> dsimp only [Pi.neg_apply] at hlow hupp <;> linarith
 
-/-- Denominator regularity for `FADMM-D` (`\label{ass:d}(a)`): `d` is `C_d`-Lipschitz continuous
+/-- Denominator regularity for `FADMM-D` (Assumption 3.4(a)): `d` is `C_d`-Lipschitz continuous
 and `W_d`-weakly convex with `C_d ≥ 0` and `W_d ≥ 0`. -/
 def IsDenomRegularD (d : X → ℝ) (C_d W_d : ℝ) : Prop :=
   0 ≤ C_d ∧ 0 ≤ W_d ∧ (∀ x x' : X, |d x - d x'| ≤ C_d * ‖x - x'‖) ∧
@@ -395,7 +394,7 @@ theorem isDenomRegularD_def (d : X → ℝ) (C_d W_d : ℝ) :
         NonsmoothOptimization.IsWeaklyConvex W_d d) := by
   rfl
 
-/-- Denominator regularity for `FADMM-Q` (`\label{ass:d}(b)`): `d` is `C_d`-Lipschitz continuous
+/-- Denominator regularity for `FADMM-Q` (Assumption 3.4(b)): `d` is `C_d`-Lipschitz continuous
 and `x ↦ √(d x)` is `W_d`-weakly convex with `C_d ≥ 0` and `W_d ≥ 0`. -/
 def IsDenomRegularQ (d : X → ℝ) (C_d W_d : ℝ) : Prop :=
   0 ≤ C_d ∧ 0 ≤ W_d ∧ (∀ x x' : X, |d x - d x'| ≤ C_d * ‖x - x'‖) ∧
@@ -588,7 +587,7 @@ end SubdiffBridges
 
 section ScalarSchedules
 
-/-- Penalty schedule `β^t = β^0 (1 + ξ t^p)` (`\label{alg:main}`, Step S3). -/
+/-- Penalty schedule `β^t = β^0 (1 + ξ t^p)` (Algorithm 1, Step S3). -/
 def penaltySeq (β₀ ξ p : ℝ) (t : ℕ) : ℝ :=
   β₀ * (1 + ξ * (t : ℝ) ^ p)
 
@@ -606,7 +605,7 @@ theorem penaltySeq_one (β₀ ξ p : ℝ) :
     penaltySeq β₀ ξ p 1 = β₀ * (1 + ξ) := by
   simp [penaltySeq]
 
-/-- Smoothing schedule `μ^t = χ / β^t` (`\label{alg:main}`, Step S3). -/
+/-- Smoothing schedule `μ^t = χ / β^t` (Algorithm 1, Step S3). -/
 def smoothSeq (β₀ ξ p χ : ℝ) (t : ℕ) : ℝ :=
   χ / penaltySeq β₀ ξ p t
 
@@ -614,7 +613,7 @@ theorem smoothSeq_def (β₀ ξ p χ : ℝ) (t : ℕ) :
     smoothSeq β₀ ξ p χ t = χ / penaltySeq β₀ ξ p t := by
   rfl
 
-/-- Admissibility of the algorithmic hyperparameters `(ξ, θ, p, χ)` in `\label{alg:main}` Step S1:
+/-- Admissibility of the algorithmic hyperparameters `(ξ, θ, p, χ)` in Algorithm 1, Step S1:
 `ξ > 0`, `θ > 1`, `0 < p < 1`, and `χ > 2 √(1 + ξ)`. -/
 def IsAdmissibleSchedule (ξ θ p χ : ℝ) : Prop :=
   0 < ξ ∧ 1 < θ ∧ p ∈ Set.Ioo (0 : ℝ) 1 ∧ 2 * Real.sqrt (1 + ξ) < χ
@@ -624,14 +623,14 @@ theorem isAdmissibleSchedule_def (ξ θ p χ : ℝ) :
       (0 < ξ ∧ 1 < θ ∧ p ∈ Set.Ioo (0 : ℝ) 1 ∧ 2 * Real.sqrt (1 + ξ) < χ) := by
   rfl
 
-/-- Lower-bound constant `v_ = 8 z̄² + (1/2) χ z̄²` in `\label{lemma:positive}`. -/
+/-- Lower-bound constant `v_ = 8 z̄² + (1/2) χ z̄²` in Lemma 5.6. -/
 def vDown (χ z_up : ℝ) : ℝ :=
   8 * z_up ^ 2 + (1 / 2) * χ * z_up ^ 2
 
 theorem vDown_def (χ z_up : ℝ) : vDown χ z_up = 8 * z_up ^ 2 + (1 / 2) * χ * z_up ^ 2 := by
   rfl
 
-/-- Stated upper-bound constant `v̄ = 24 z̄²` in `\label{lemma:positive}` (valid when `ξ ≤ 1`). -/
+/-- Stated upper-bound constant `v̄ = 24 z̄²` in Lemma 5.6 (valid when `ξ ≤ 1`). -/
 def vUpPaper (z_up : ℝ) : ℝ :=
   24 * z_up ^ 2
 
@@ -639,7 +638,7 @@ theorem vUpPaper_def (z_up : ℝ) : vUpPaper z_up = 24 * z_up ^ 2 := by
   rfl
 
 /-- General-`ξ` upper-bound constant `v̄_ξ = (4(1 + ξ) + 2(1 + ξ)²) z̄²` for
-`\label{lemma:positive}`, valid for every `ξ > 0`. -/
+Lemma 5.6, valid for every `ξ > 0`. -/
 def vUpGen (ξ z_up : ℝ) : ℝ :=
   (4 * (1 + ξ) + 2 * (1 + ξ) ^ 2) * z_up ^ 2
 
@@ -681,7 +680,7 @@ theorem lagSmoothGradY_def (A : X →L[ℝ] Y) (x : X) (y z : Y) (β : ℝ) :
   rfl
 
 /-- Real-valued modified augmented numerator `U(x, y; z; β, μ)` evaluated at finite `δ(x)`:
-`S(x, y; z; β) + (δ x).toReal - g(x) + h_μ(y)` (`main.tex:331`). -/
+`S(x, y; z; β) + (δ x).toReal - g(x) + h_μ(y)` (`main.tex:359`). -/
 def modAugNumReal (f : X → ℝ) (δ : X → EReal) (g : X → ℝ) (A : X →L[ℝ] Y) (h : Y → ℝ)
     (x : X) (y z : Y) (β μ : ℝ) : ℝ :=
   lagSmooth f A x y z β + (δ x).toReal - g x + Optimization.nesterovSmooth h μ y
@@ -714,7 +713,7 @@ theorem modAugLagQ_def (f : X → ℝ) (δ : X → EReal) (g : X → ℝ) (A : X
       -2 * α * Real.sqrt (d x) + α ^ 2 * modAugNumReal f δ g A h x y z β μ := by
   rfl
 
-/-- Proximal center `b^t = y^t - ∇_y S(x^{t+1}, y^t; z^t; β^t) / β^t` in `\label{alg:main}` Step S5.
+/-- Proximal center `b^t = y^t - ∇_y S(x^{t+1}, y^t; z^t; β^t) / β^t` in Algorithm 1, Step S5.
 -/
 def yCenter (A : X →L[ℝ] Y) (x_next : X) (y_t z_t : Y) (β_t : ℝ) : Y :=
   y_t - β_t⁻¹ • lagSmoothGradY A x_next y_t z_t β_t
@@ -728,7 +727,7 @@ theorem yCenter_eq_add {A : X →L[ℝ] Y} {x_next : X} {y_t z_t : Y} {β_t : �
   rw [yCenter, lagSmoothGradY, smul_sub, inv_smul_smul₀ hβ]
   abel
 
-/-- Linear majorizer `R(x; x^t)` for `-g(x)` at subgradient `ξ_g ∈ ∂g(x^t)` (`main.tex:341`). -/
+/-- Linear majorizer `R(x; x^t)` for `-g(x)` at subgradient `ξ_g ∈ ∂g(x^t)` (`main.tex:369`). -/
 def majConcave (g : X → ℝ) (x x_t ξ_g : X) : ℝ :=
   -g x_t - ⟪x - x_t, ξ_g⟫_ℝ
 
@@ -736,7 +735,7 @@ theorem majConcave_def (g : X → ℝ) (x x_t ξ_g : X) :
     majConcave g x x_t ξ_g = -g x_t - ⟪x - x_t, ξ_g⟫_ℝ := by
   rfl
 
-/-- Weakly convex quadratic majorizer `V̇(x; x^t)` for `-d(x)` at `ξ_d ∈ ∂d(x^t)` (`main.tex:343`).
+/-- Weakly convex quadratic majorizer `V̇(x; x^t)` for `-d(x)` at `ξ_d ∈ ∂d(x^t)` (`main.tex:371`).
 -/
 def majDenomD (d : X → ℝ) (W_d : ℝ) (x x_t ξ_d : X) : ℝ :=
   -d x_t - ⟪x - x_t, ξ_d⟫_ℝ + (W_d / 2) * ‖x - x_t‖ ^ 2
@@ -746,7 +745,7 @@ theorem majDenomD_def (d : X → ℝ) (W_d : ℝ) (x x_t ξ_d : X) :
   rfl
 
 /-- Weakly convex quadratic majorizer `V̈(x; x^t)` for `-√(d(x))` at `ξ_sd ∈ ∂(√d)(x^t)`
-(`main.tex:346`). -/
+(`main.tex:374`). -/
 def majDenomQ (d : X → ℝ) (W_d : ℝ) (x x_t ξ_sd : X) : ℝ :=
   -Real.sqrt (d x_t) - ⟪x - x_t, ξ_sd⟫_ℝ + (W_d / 2) * ‖x - x_t‖ ^ 2
 
@@ -782,7 +781,7 @@ section NormedOperatorDefs
 variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
   [NormedAddCommGroup Y] [NormedSpace ℝ Y]
 
-/-- Curvature modulus `ℓ(β^t) = L_f + β^t ‖A‖² + λ^t W_d` in `FADMM-D` (`main.tex:356`). -/
+/-- Curvature modulus `ℓ(β^t) = L_f + β^t ‖A‖² + λ^t W_d` in `FADMM-D` (`main.tex:384`). -/
 def curvModulusD (A : X →L[ℝ] Y) (L_f W_d β lam : ℝ) : ℝ :=
   L_f + β * ‖A‖ ^ 2 + lam * W_d
 
@@ -790,7 +789,7 @@ theorem curvModulusD_def (A : X →L[ℝ] Y) (L_f W_d β lam : ℝ) :
     curvModulusD A L_f W_d β lam = L_f + β * ‖A‖ ^ 2 + lam * W_d := by
   rfl
 
-/-- Curvature modulus `ℓ(β^t) = L_f + β^t ‖A‖² + (2 / α^{t+1}) W_d` in `FADMM-Q` (`main.tex:363`).
+/-- Curvature modulus `ℓ(β^t) = L_f + β^t ‖A‖² + (2 / α^{t+1}) W_d` in `FADMM-Q` (`main.tex:391`).
 -/
 def curvModulusQ (A : X →L[ℝ] Y) (L_f W_d β α_next : ℝ) : ℝ :=
   L_f + β * ‖A‖ ^ 2 + (2 / α_next) * W_d
@@ -800,7 +799,7 @@ theorem curvModulusQ_def (A : X →L[ℝ] Y) (L_f W_d β α_next : ℝ) :
   rfl
 
 /-- Universal primal `y`-iterate norm bound `ȳ = max(‖y^0‖, (2 / β^0) z̄ + ‖A‖ x̄)`
-(`main.tex:1410`). -/
+(`main.tex:1476`). -/
 def primalYBound (A : X →L[ℝ] Y) (y₀ : Y) (β₀ z_up x_up : ℝ) : ℝ :=
   max ‖y₀‖ ((2 / β₀) * z_up + ‖A‖ * x_up)
 
@@ -833,7 +832,7 @@ section ProxCheckDef
 
 variable {Y : Type*} [NormedAddCommGroup Y]
 
-/-- Companion nonsmooth proximal point `y̌^{t+1} = Prox(b^t; h, μ^t + 1/β^t)` in `\label{alg:main}`
+/-- Companion nonsmooth proximal point `y̌^{t+1} = Prox(b^t; h, μ^t + 1/β^t)` in Algorithm 1,
 Step S5. -/
 def yProxCheck (h : Y → ℝ) (b_t : Y) (β_t μ_t : ℝ) : Y :=
   TauCeti.proximalMap (fun y ↦ (h y : EReal)) (μ_t + β_t⁻¹).toNNReal b_t
@@ -858,7 +857,7 @@ theorem lagSmoothGradX_def (f : X → ℝ) (A : X →L[ℝ] Y) (x : X) (y z : Y)
     lagSmoothGradX f A x y z β = ∇ f x + A.adjoint z + β • A.adjoint (A x - y) := by
   rfl
 
-/-- Quadratic majorizer `U^t(x; x^t)` for the smooth term `S(·, y^t; z^t; β^t)` (`main.tex:339`). -/
+/-- Quadratic majorizer `U^t(x; x^t)` for the smooth term `S(·, y^t; z^t; β^t)` (`main.tex:367`). -/
 def majSmooth (f : X → ℝ) (A : X →L[ℝ] Y) (L_f : ℝ) (y z : Y) (β : ℝ) (x x_t : X) : ℝ :=
   lagSmooth f A x_t y z β + ⟪x - x_t, lagSmoothGradX f A x_t y z β⟫_ℝ +
     ((L_f + β * ‖A‖ ^ 2) / 2) * ‖x - x_t‖ ^ 2
@@ -899,7 +898,7 @@ theorem majObjQ_def (f : X → ℝ) (δ : X → EReal) (g : X → ℝ) (A : X �
         ((θ - 1) / 2) * curvModulusQ A L_f W_d β α_next * ‖x - x_t‖ ^ 2 : ℝ) : EReal) := by
   rfl
 
-/-- Algorithmic trajectory predicate for `FADMM-D` (`\label{alg:main}`, Dinkelbach branch). -/
+/-- Algorithmic trajectory predicate for `FADMM-D` (Algorithm 1, Dinkelbach branch). -/
 def IsFADMMDTrajectory (f : X → ℝ) (δ : X → EReal) (g : X → ℝ) (A : X →L[ℝ] Y) (h : Y → ℝ)
     (d : X → ℝ) (L_f W_d β₀ ξ θ p χ : ℝ)
     (x : ℕ → X) (y z : ℕ → Y) (lam : ℕ → ℝ) : Prop :=
@@ -932,7 +931,7 @@ theorem isFADMMDTrajectory_def (f : X → ℝ) (δ : X → EReal) (g : X → ℝ
         z (t + 1) = z t + β_t • (A (x (t + 1)) - y (t + 1))) := by
   rfl
 
-/-- Algorithmic trajectory predicate for `FADMM-Q` (`\label{alg:main}`, quadratic-transform branch).
+/-- Algorithmic trajectory predicate for `FADMM-Q` (Algorithm 1, quadratic-transform branch).
 -/
 def IsFADMMQTrajectory (f : X → ℝ) (δ : X → EReal) (g : X → ℝ) (A : X →L[ℝ] Y) (h : Y → ℝ)
     (d : X → ℝ) (L_f W_d β₀ ξ θ p χ : ℝ)
@@ -967,7 +966,7 @@ theorem isFADMMQTrajectory_def (f : X → ℝ) (δ : X → EReal) (g : X → ℝ
   rfl
 
 /-- Primal stationarity set `∂δ(x^+) + ∇f(x^+) - ∂g(x) + A^* z^+ - φ(x, y) ∂d(x)` in
-`\label{def:c:point:eps}`. -/
+Definition 6.1. -/
 def critStationaritySet (f : X → ℝ) (δ : X → EReal) (g : X → ℝ) (A : X →L[ℝ] Y) (h : Y → ℝ)
     (d : X → ℝ) (x_plus x : X) (y z_plus : Y) : Set X :=
   VariationalAnalysis.innerLimitingSubdiff δ x_plus + {∇ f x_plus} - realSubdiff g x +

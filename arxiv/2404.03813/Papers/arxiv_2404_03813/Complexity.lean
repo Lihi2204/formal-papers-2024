@@ -1071,6 +1071,6 @@ theorem witness_main_theorem :
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   refine ⟨C, hC, ?_, by simpa using hrt⟩
   have h := hprop.isAgnosticTomography.prob_ge noisyGhz2 isDensityMatrix_noisyGhz2
-  rwa [sSup_stabProdStateSet_eq_stabProdFidelity] at h
+  simpa [norm_stabProdState, sSup_stabProdStateSet_eq_stabProdFidelity] using h
 
 end Papers.arxiv_2404_03813

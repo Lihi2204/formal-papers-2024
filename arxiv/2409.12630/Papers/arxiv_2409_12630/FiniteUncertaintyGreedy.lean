@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jannis Kurtz, "Bounding the Optimal Number
-   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v2.
+   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,22 +26,22 @@ import Mathlib.Tactic.Ring
 /-!
 # Greedy Approximation for Min-Max-Min Finite Uncertainty Sets
 
-Formalization of Section 5.2 (`\label{eq:min-max-min}`, `main.tex:847-907`) of Jannis Kurtz,
-*"Bounding the Optimal Number of Policies for Robust K-Adaptability"*, `arXiv:2409.12630v2`.
+Formalization of Section 5.2 (Eq. (9), `main.tex:847-907`) of Jannis Kurtz,
+*"Bounding the Optimal Number of Policies for Robust K-Adaptability"*, `arXiv:2409.12630v3`.
 
 ## Main declarations
 
-- **Finite Set Cover reduction (`eq:min-max-min`)**:
+- **Finite Set Cover reduction (Eq. (9))**:
   `finiteSetCoverInstance`, `twoStageUnconstrVal`,
   `erratum854_feasible_and_unconstr_not_isCoverable`,
   `erratum854_repaired_isCoverable_and_minCoverSize`,
   `twoStageConstrOptVal_singleton_zero`, `kAdaptConstrOptVal_singleton_zero`,
   `isCoverable_finiteSetCoverInstance`, `one_le_minCoverSize_finiteSetCoverInstance`,
   `twoStage_eq_kAdapt_iff_minCoverSize_le`, `minCoverSize_eq_sInf_kAdapt_eq_twoStage`.
-- **Big-$M$ subproblem (`eq:max_set_cover`)**:
+- **Big-$M$ subproblem (`main.tex:865-873`)**:
   `IsBigMFeasible`, `maxSetCoverBigMVal`, `bigM_maxSetCover_eq`,
   `exists_isBigMFeasible_optimal`, `isBigMFeasible_optimal_spec`.
-- **Algorithm 1 harmonic bound & lower bound (`alg:greedy_setcover`)**:
+- **Algorithm 1 harmonic bound & lower bound (`main.tex:875-907`)**:
   `finiteSetCover_greedySetCover_thm`, `IsAlg1GreedyTrace`, `IsGreedyCoverTrace`,
   `exists_isGreedyCoverTrace_of_isCoverable`, `isCover_toFinset_of_isGreedyCoverTrace`,
   `nodup_of_isGreedyCoverTrace`, `card_toFinset_eq_length_of_isGreedyCoverTrace`,
@@ -57,14 +57,14 @@ Formalization of Section 5.2 (`\label{eq:min-max-min}`, `main.tex:847-907`) of J
   `S_y = {ξ ∈ U | B(ξ) y ≥ h(ξ) ∧ g(y, ξ) ≤ v^*}`.
 - `main.tex:865-873`: big-$M$ integer program computing the maximum
   uncovered marginal gain `opt(U')`.
-- `main.tex:875-907` (`\label{alg:greedy_setcover}`, Theorem and Remark): `(1 + ln t) * k_opt`
-  greedy guarantee (both for canonical `H.greedySetCover` and arbitrary optimal tie-breaking
+- `main.tex:875-907` (Algorithm 1, Theorem 30, and Remark 31): `(1 + ln t) * k_opt`
+  greedy guarantee (both for canonical `greedySetCover` and arbitrary optimal tie-breaking
   traces `IsGreedyCoverTrace`) and the lower bound `⌈t / opt(U)⌉ ≤ k_opt`.
 
 ## Formalization Notes
 
-- **`main.tex:854` (Case 1)**: the display `v^* := max_{ξ ∈ U} min_{y ∈ Y} g(y, ξ)` omits the
-  second-stage feasibility condition `B(ξ) y ≥ h(ξ)` inside `min_{y ∈ Y}`. On a concrete
+- **`main.tex:854` (unconstrained threshold)**: the display `v^* := max_{ξ ∈ U} min_{y ∈ Y} g(y, ξ)`
+  omits the second-stage feasibility condition `B(ξ) y ≥ h(ξ)` inside `min_{y ∈ Y}`. On a concrete
   2-scenario, 2-decision feasible instance (`erratum854Sys`, `erratum854Obj`, `erratum854Xi`,
   `erratum854Y`), the unconstrained value drops below every feasible value at the second
   scenario, making `finiteSetCoverInstance` uncoverable
@@ -76,27 +76,30 @@ Formalization of Section 5.2 (`\label{eq:min-max-min}`, `main.tex:847-907`) of J
 
 public section
 
-namespace Computability.SetCoverInstance
+namespace Papers.arxiv_2409_12630
+
+open scoped BigOperators Finset Matrix
 
 /-- Maximum cardinality of a candidate set in `H`. -/
-@[expose] def maxSetCard (H : SetCoverInstance) : ℕ :=
+@[expose] def maxSetCard (H : Computability.SetCoverInstance) : ℕ :=
   Finset.univ.sup fun j : Fin H.numSets ↦ (H.sets j).card
 
-lemma maxSetCard_def (H : SetCoverInstance) :
-    H.maxSetCard = Finset.univ.sup fun j : Fin H.numSets ↦ (H.sets j).card := rfl
+lemma maxSetCard_def (H : Computability.SetCoverInstance) :
+    maxSetCard H = Finset.univ.sup fun j : Fin H.numSets ↦ (H.sets j).card := rfl
 
-lemma card_sets_le_maxSetCard (H : SetCoverInstance) (j : Fin H.numSets) :
-    (H.sets j).card ≤ H.maxSetCard :=
+lemma card_sets_le_maxSetCard (H : Computability.SetCoverInstance) (j : Fin H.numSets) :
+    (H.sets j).card ≤ maxSetCard H :=
   Finset.le_sup (f := fun j : Fin H.numSets ↦ (H.sets j).card) (Finset.mem_univ j)
 
-lemma maxSetCard_le_numElems (H : SetCoverInstance) : H.maxSetCard ≤ H.numElems := by
+lemma maxSetCard_le_numElems (H : Computability.SetCoverInstance) : maxSetCard H ≤ H.numElems := by
   refine Finset.sup_le fun j _ ↦ ?_
   calc (H.sets j).card ≤ (Finset.univ : Finset (Fin H.numElems)).card :=
         Finset.card_le_univ _
     _ = H.numElems := by simp
 
-lemma numElems_le_minCoverSize_mul_maxSetCard (H : SetCoverInstance) (hcov : H.IsCoverable) :
-    H.numElems ≤ H.minCoverSize * H.maxSetCard := by
+lemma numElems_le_minCoverSize_mul_maxSetCard (H : Computability.SetCoverInstance)
+    (hcov : H.IsCoverable) :
+    H.numElems ≤ H.minCoverSize * maxSetCard H := by
   obtain ⟨C, hC, hcard⟩ := H.exists_isCover_card_eq_minCoverSize hcov
   have hsub : (Finset.univ : Finset (Fin H.numElems)) ⊆ C.biUnion H.sets := fun v _ ↦ by
     obtain ⟨j, hj, hv⟩ := hC v
@@ -104,16 +107,10 @@ lemma numElems_le_minCoverSize_mul_maxSetCard (H : SetCoverInstance) (hcov : H.I
   calc H.numElems = (Finset.univ : Finset (Fin H.numElems)).card := by simp
     _ ≤ (C.biUnion H.sets).card := Finset.card_le_card hsub
     _ ≤ ∑ j ∈ C, (H.sets j).card := Finset.card_biUnion_le
-    _ ≤ ∑ _j ∈ C, H.maxSetCard := Finset.sum_le_sum fun j _ ↦ H.card_sets_le_maxSetCard j
-    _ = H.minCoverSize * H.maxSetCard := by rw [Finset.sum_const, smul_eq_mul, hcard]
+    _ ≤ ∑ _j ∈ C, maxSetCard H := Finset.sum_le_sum fun j _ ↦ card_sets_le_maxSetCard H j
+    _ = H.minCoverSize * maxSetCard H := by rw [Finset.sum_const, smul_eq_mul, hcard]
 
-end Computability.SetCoverInstance
-
-namespace Papers.arxiv_2409_12630
-
-open scoped BigOperators Finset Matrix
-
-/-! ### 1. Min-Max-Min Finite Set Cover Reduction and Case 1 Erratum (`main.tex:854`) -/
+/-! ### 1. Min-Max-Min Finite Set Cover Reduction (`main.tex:854`) -/
 
 section SetCoverReduction
 
@@ -151,6 +148,7 @@ lemma numElems_finiteSetCoverInstance {n_y n_ξ m t m_Y : ℕ}
     (yVec : Fin m_Y → (Fin n_y → ℤ))
     (vStar : EReal) :
     (finiteSetCoverInstance sys g ξVec yVec vStar).numElems = t := by
+  let _ := sys.A0
   simp only [finiteSetCoverInstance]
 
 @[simp]
@@ -161,6 +159,7 @@ lemma numSets_finiteSetCoverInstance {n_y n_ξ m t m_Y : ℕ}
     (yVec : Fin m_Y → (Fin n_y → ℤ))
     (vStar : EReal) :
     (finiteSetCoverInstance sys g ξVec yVec vStar).numSets = m_Y := by
+  let _ := sys.A0
   simp only [finiteSetCoverInstance]
 
 @[simp]
@@ -305,9 +304,9 @@ private lemma erratum854_unconstrVal_eq :
       simp only [erratum854Obj_def, erratum854Y_def]; exact_mod_cast Nat.zero_le j.1)
   simp_rw [hrow, ciSup_const]
 
-/-- **Case 1 Erratum Disproof (`main.tex:854`)**: on the feasible 2-scenario, 2-decision instance
-`(erratum854Sys, erratum854Obj, erratum854Xi, erratum854Y)`, using the unconstrained value
-`twoStageUnconstrVal` (`main.tex:854`) yields an uncoverable Set Cover instance
+/-- **Unconstrained Threshold Counterexample (`main.tex:854`)**: on the feasible 2-scenario,
+2-decision instance `(erratum854Sys, erratum854Obj, erratum854Xi, erratum854Y)`, using the
+unconstrained value `twoStageUnconstrVal` (`main.tex:854`) yields an uncoverable Set Cover instance
 `finiteSetCoverInstance`, because scenario `ξ^1 = 1` has no feasible decision attaining
 `g ≤ 0`. -/
 theorem erratum854_feasible_and_unconstr_not_isCoverable :
@@ -518,7 +517,7 @@ private lemma kAdaptConstrInnerVal_range_eq_iInf_idx {n_y n_ξ m t m_Y : ℕ}
     rw [← hidx i]
     exact iInf_le _ i
 
-/-- **Repaired Set Cover Equivalence (`eq:min-max-min`, `main.tex:849-864`)**: on a feasible
+/-- **Repaired Set Cover Equivalence (Eq. (9), `main.tex:849-864`)**: on a feasible
 no-first-stage finite uncertainty instance with `0 < t`, `(k-ARO-C)` achieves the `(2RO-C)`
 optimal value `vStar` if and only if `H.minCoverSize ≤ k`. -/
 theorem twoStage_eq_kAdapt_iff_minCoverSize_le {n_y n_ξ m t m_Y : ℕ}
@@ -644,11 +643,11 @@ theorem minCoverSize_eq_sInf_kAdapt_eq_twoStage {n_y n_ξ m t m_Y : ℕ}
 
 end SetCoverReduction
 
-/-! ### 2. Big-$M$ Subproblem Formulation (`eq:max_set_cover`, `main.tex:865-873`) -/
+/-! ### 2. Big-$M$ Subproblem Formulation (Eq. (10), `main.tex:865-873`) -/
 
 section BigMSubproblem
 
-/-- Feasibility predicate for the big-$M$ subproblem `eq:max_set_cover` (`main.tex:865-873`) on an
+/-- Feasibility predicate for the big-$M$ subproblem Eq. (10) (`main.tex:865-873`) on an
 uncovered scenario subset `U' : Finset (Fin t)` with `x = 0` (`A(ξ) x = 0`). -/
 def IsBigMFeasible {n_y n_ξ m t m_Y : ℕ}
     (sys : AffineConstrSystem 1 n_y n_ξ m)
@@ -694,7 +693,7 @@ lemma isBigMFeasible_iff {n_y n_ξ m t m_Y : ℕ}
           (sys.evalB (ξVec u) *ᵥ (intToEuclid (yVec yIdx)).ofLp) l) :=
   isBigMFeasible_def sys g ξVec yVec vStarReal M U' yIdx z ▸ Iff.rfl
 
-/-- Optimal value `opt(U')` of the big-$M$ integer program `eq:max_set_cover`. -/
+/-- Optimal value `opt(U')` of the big-$M$ integer program Eq. (10). -/
 noncomputable def maxSetCoverBigMVal {n_y n_ξ m t m_Y : ℕ}
     (sys : AffineConstrSystem 1 n_y n_ξ m)
     (g : EuclidVec 1 → (Fin n_y → ℤ) → EuclidVec n_ξ → ℝ)
@@ -789,9 +788,9 @@ private lemma bddAbove_bigMSet {n_y n_ξ m t m_Y : ℕ}
       rcases hfeas.1 u with h0 | h1 <;> omega
     _ = U'.card := by simp
 
-/-- **Big-$M$ equivalence (`eq:max_set_cover`, `main.tex:865-873`)**: whenever `0 < m_Y` and
+/-- **Big-$M$ equivalence (Eq. (10), `main.tex:865-873`)**: whenever `0 < m_Y` and
 `M` bounds both `g(0, y_j, ξ_u) - v^*` and `h(ξ_u)_l - (B(ξ_u) y_j)_l` for all `j, u, l`, the
-optimal value of `eq:max_set_cover` equals `max_{j} |(S_j ∩ U')|`. -/
+optimal value of Eq. (10) equals `max_{j} |(S_j ∩ U')|`. -/
 theorem bigM_maxSetCover_eq {n_y n_ξ m t m_Y : ℕ}
     (sys : AffineConstrSystem 1 n_y n_ξ m)
     (g : EuclidVec 1 → (Fin n_y → ℤ) → EuclidVec n_ξ → ℝ)
@@ -867,7 +866,7 @@ theorem exists_isBigMFeasible_optimal {n_y n_ξ m t m_Y : ℕ}
     (Finset.le_sup (f := fun j : Fin m_Y ↦ (S_j j ∩ U').card) (Finset.mem_univ jStar))
     (Finset.sup_le fun j _ ↦ hjStar j (Finset.mem_univ j))
 
-/-- Any optimal solution `(yIdx^*, z^*)` of `eq:max_set_cover` selects a set `S_{yIdx^*}`
+/-- Any optimal solution `(yIdx^*, z^*)` of Eq. (10) selects a set `S_{yIdx^*}`
 maximizing `|(S_j ∩ U')|`, and the scenarios removed by `z^* u = 1` are precisely
 `S_{yIdx^*} ∩ U'`. -/
 theorem isBigMFeasible_optimal_spec {n_y n_ξ m t m_Y : ℕ}
@@ -920,11 +919,11 @@ theorem isBigMFeasible_optimal_spec {n_y n_ξ m t m_Y : ℕ}
 
 end BigMSubproblem
 
-/-! ### 3. Algorithm 1 (`alg:greedy_setcover`) Harmonic Bound & Lower Bound (`main.tex:875-907`) -/
+/-! ### 3. Algorithm 1 Harmonic Bound & Lower Bound (`main.tex:875-907`) -/
 
 section GreedyAlgorithmBounds
 
-/-- Step-by-step execution trace of Algorithm 1 (`alg:greedy_setcover`) starting from uncovered
+/-- Step-by-step execution trace of Algorithm 1 (`main.tex:875-889`) starting from uncovered
 scenario subset `U'`: while `U'` is nonempty, pick *any* `jstar` maximizing `(H.sets j ∩ U').card`,
 append `jstar` to the selected list, and recurse on `U' \ H.sets jstar`. -/
 inductive IsAlg1GreedyTrace (H : Computability.SetCoverInstance) :
@@ -937,7 +936,7 @@ inductive IsAlg1GreedyTrace (H : Computability.SetCoverInstance) :
       IsAlg1GreedyTrace H (U' \ H.sets jstar) trace →
       IsAlg1GreedyTrace H U' (jstar :: trace)
 
-/-- Complete execution trace of Algorithm 1 (`alg:greedy_setcover`) starting from
+/-- Complete execution trace of Algorithm 1 (`main.tex:875-889`) starting from
 `U' = Finset.univ`. -/
 def IsGreedyCoverTrace (H : Computability.SetCoverInstance)
     (trace : List (Fin H.numSets)) : Prop :=
@@ -1121,11 +1120,11 @@ private lemma sub_mul_one_div_le_harmonic_sub' {a b d : ℕ} (hab : a ≤ b) (hb
 
 /-- **Chvátal harmonic bound for arbitrary optimal tie-breaking Algorithm 1 traces**:
 any valid `IsGreedyCoverTrace H trace` satisfies
-`trace.length ≤ harmonic H.maxSetCard * H.minCoverSize`. -/
+`trace.length ≤ harmonic (maxSetCard H) * H.minCoverSize`. -/
 theorem length_le_harmonic_maxSetCard_mul_minCoverSize_of_isGreedyCoverTrace
     {H : Computability.SetCoverInstance} (hcov : H.IsCoverable)
     {trace : List (Fin H.numSets)} (htr : IsGreedyCoverTrace H trace) :
-    (trace.length : ℝ) ≤ (harmonic H.maxSetCard : ℝ) * (H.minCoverSize : ℝ) := by
+    (trace.length : ℝ) ≤ (harmonic (maxSetCard H) : ℝ) * (H.minCoverSize : ℝ) := by
   let T : ℕ := trace.length
   let U_seq : ℕ → Finset (Fin H.numElems) := traceUncovered H Finset.univ trace
   let N : ℕ → Finset (Fin H.numElems) := fun t ↦ U_seq t \ U_seq (t + 1)
@@ -1202,9 +1201,9 @@ theorem length_le_harmonic_maxSetCard_mul_minCoverSize_of_isGreedyCoverTrace
   calc
     (T : ℝ) = ∑ v : Fin H.numElems, price v := hsum_price.symm
     _ ≤ ∑ j ∈ Copt, ∑ v ∈ H.sets j, price v := hcov_ineq
-    _ ≤ ∑ _j ∈ Copt, (harmonic H.maxSetCard : ℝ) := Finset.sum_le_sum fun j _ ↦
-        (hset_price j).trans (harmonic_mono_real' (H.card_sets_le_maxSetCard j))
-    _ = (harmonic H.maxSetCard : ℝ) * (H.minCoverSize : ℝ) := by
+    _ ≤ ∑ _j ∈ Copt, (harmonic (maxSetCard H) : ℝ) := Finset.sum_le_sum fun j _ ↦
+        (hset_price j).trans (harmonic_mono_real' (card_sets_le_maxSetCard H j))
+    _ = (harmonic (maxSetCard H) : ℝ) * (H.minCoverSize : ℝ) := by
         rw [Finset.sum_const, nsmul_eq_mul, hcard_opt, mul_comm]
 
 /-- **Logarithmic Johnson/Chvátal bound for arbitrary optimal tie-breaking Algorithm 1 traces**:
@@ -1215,41 +1214,40 @@ theorem length_le_one_add_log_mul_minCoverSize_of_isGreedyCoverTrace
     {trace : List (Fin H.numSets)} (htr : IsGreedyCoverTrace H trace) :
     (trace.length : ℝ) ≤ (1 + Real.log (H.numElems : ℝ)) * (H.minCoverSize : ℝ) := by
   refine (length_le_harmonic_maxSetCard_mul_minCoverSize_of_isGreedyCoverTrace hcov htr).trans ?_
-  have hharm : (harmonic H.maxSetCard : ℝ) ≤ (harmonic H.numElems : ℝ) :=
-    harmonic_mono_real' H.maxSetCard_le_numElems
+  have hharm : (harmonic (maxSetCard H) : ℝ) ≤ (harmonic H.numElems : ℝ) :=
+    harmonic_mono_real' (maxSetCard_le_numElems H)
   have hlog : (harmonic H.numElems : ℝ) ≤ 1 + Real.log (H.numElems : ℝ) := by
     have hy : (1 : ℝ) ≤ (H.numElems : ℝ) := by exact_mod_cast hne
     simpa [Nat.floor_natCast] using harmonic_floor_le_one_add_log (H.numElems : ℝ) hy
   exact mul_le_mul_of_nonneg_right (hharm.trans hlog) (Nat.cast_nonneg _)
 
 /-- Canonical greedy set cover obtained from an optimal-gain Algorithm 1 trace. -/
-noncomputable def _root_.Computability.SetCoverInstance.greedySetCover
+noncomputable def greedySetCover
     (H : Computability.SetCoverInstance) : Finset (Fin H.numSets) :=
   if h : H.IsCoverable then
     (Classical.choose (exists_isGreedyCoverTrace_of_isCoverable h)).toFinset
   else ∅
 
-private theorem _root_.Computability.SetCoverInstance.isCover_greedySetCover
+private theorem isCover_greedySetCover
     (H : Computability.SetCoverInstance) (hcov : H.IsCoverable) :
-    H.IsCover H.greedySetCover := by
-  simp only [Computability.SetCoverInstance.greedySetCover, hcov, ↓reduceDIte]
+    H.IsCover (greedySetCover H) := by
+  simp only [greedySetCover, hcov, ↓reduceDIte]
   exact isCover_toFinset_of_isGreedyCoverTrace
     (Classical.choose_spec (exists_isGreedyCoverTrace_of_isCoverable hcov))
 
-private theorem
-    _root_.Computability.SetCoverInstance.card_greedySetCover_le_one_add_log_mul_minCoverSize
+private theorem card_greedySetCover_le_one_add_log_mul_minCoverSize
     (H : Computability.SetCoverInstance) (hcov : H.IsCoverable) (hne : 0 < H.numElems) :
-    (H.greedySetCover.card : ℝ) ≤
+    ((greedySetCover H).card : ℝ) ≤
       (1 + Real.log (H.numElems : ℝ)) * (H.minCoverSize : ℝ) := by
-  simp only [Computability.SetCoverInstance.greedySetCover, hcov, ↓reduceDIte]
+  simp only [greedySetCover, hcov, ↓reduceDIte]
   have htr := Classical.choose_spec (exists_isGreedyCoverTrace_of_isCoverable hcov)
   rw [card_toFinset_eq_length_of_isGreedyCoverTrace hcov htr]
   exact length_le_one_add_log_mul_minCoverSize_of_isGreedyCoverTrace hcov hne htr
 
-/-- **Algorithm 1 (`alg:greedy_setcover`) via canonical `H.greedySetCover`**: on any feasible
-no-first-stage finite uncertainty instance with `1 ≤ t`, `H.greedySetCover` covers all `t`
-scenarios, yields an `(k-ARO-C)` policy tuple of size `H.greedySetCover.card` attaining `vStar`,
-and satisfies `H.greedySetCover.card ≤ (1 + ln t) * H.minCoverSize`. -/
+/-- **Algorithm 1 (`main.tex:875-900`) via canonical `greedySetCover H`**: on any feasible
+no-first-stage finite uncertainty instance with `1 ≤ t`, `greedySetCover H` covers all `t`
+scenarios, yields an `(k-ARO-C)` policy tuple of size `(greedySetCover H).card` attaining `vStar`,
+and satisfies `(greedySetCover H).card ≤ (1 + ln t) * H.minCoverSize`. -/
 theorem finiteSetCover_greedySetCover_thm {n_y n_ξ m t m_Y : ℕ}
     (sys : AffineConstrSystem 1 n_y n_ξ m)
     (g : EuclidVec 1 → (Fin n_y → ℤ) → EuclidVec n_ξ → ℝ)
@@ -1259,26 +1257,27 @@ theorem finiteSetCover_greedySetCover_thm {n_y n_ξ m t m_Y : ℕ}
     (hfeas : IsConstrFeasible sys (Set.range ξVec) (fun _ ↦ Set.range yVec) 0) :
     let vStar := twoStageConstrInnerVal (Set.range ξVec) (Set.range yVec) (constrObj g sys 0)
     let H := finiteSetCoverInstance sys g ξVec yVec vStar
-    H.IsCover H.greedySetCover ∧
+    H.IsCover (greedySetCover H) ∧
       kAdaptConstrInnerVal (Set.range ξVec) (Set.range yVec)
-          (constrObj g sys 0) H.greedySetCover.card = vStar ∧
-      (H.greedySetCover.card : ℝ) ≤ (1 + Real.log (t : ℝ)) * (H.minCoverSize : ℝ) := by
+          (constrObj g sys 0) (greedySetCover H).card = vStar ∧
+      ((greedySetCover H).card : ℝ) ≤ (1 + Real.log (t : ℝ)) * (H.minCoverSize : ℝ) := by
   intro vStar H
   have ht0 : 0 < t := ht
   have hcovable : H.IsCoverable := isCoverable_finiteSetCoverInstance sys g ξVec yVec ht0 hfeas
-  have hcov : H.IsCover H.greedySetCover := H.isCover_greedySetCover hcovable
-  have hmin_le : H.minCoverSize ≤ H.greedySetCover.card := H.minCoverSize_le_card hcov
+  have hcov : H.IsCover (greedySetCover H) := isCover_greedySetCover H hcovable
+  have hmin_le : H.minCoverSize ≤ (greedySetCover H).card := H.minCoverSize_le_card hcov
   have hkEq :
       kAdaptConstrInnerVal (Set.range ξVec) (Set.range yVec)
-        (constrObj g sys 0) H.greedySetCover.card = vStar :=
+        (constrObj g sys 0) (greedySetCover H).card = vStar :=
     (twoStage_eq_kAdapt_iff_minCoverSize_le sys g ξVec yVec ht0 hfeas
-      H.greedySetCover.card).mpr hmin_le
-  have hlog : (H.greedySetCover.card : ℝ) ≤ (1 + Real.log (t : ℝ)) * (H.minCoverSize : ℝ) := by
-    have hlog' := H.card_greedySetCover_le_one_add_log_mul_minCoverSize hcovable ht0
+      (greedySetCover H).card).mpr hmin_le
+  have hlog :
+      ((greedySetCover H).card : ℝ) ≤ (1 + Real.log (t : ℝ)) * (H.minCoverSize : ℝ) := by
+    have hlog' := card_greedySetCover_le_one_add_log_mul_minCoverSize H hcovable ht0
     rwa [show H.numElems = t from numElems_finiteSetCoverInstance sys g ξVec yVec vStar] at hlog'
   exact ⟨hcov, hkEq, hlog⟩
 
-/-- **Algorithm 1 (`alg:greedy_setcover`) theorem for arbitrary optimal tie-breaking traces**:
+/-- **Algorithm 1 (`main.tex:875-900`) theorem for arbitrary optimal tie-breaking traces**:
 on any feasible no-first-stage finite uncertainty instance with `1 ≤ t`, an optimal execution
 trace exists, and ANY `IsGreedyCoverTrace H trace` yields a set cover `trace.toFinset`,
 attains `(2RO-C)` optimal value `vStar` at `k = trace.length` (with `trace.toFinset.card =
@@ -1317,24 +1316,24 @@ theorem finiteSetCover_greedyTrace_thm {n_y n_ξ m t m_Y : ℕ}
     rwa [show H.numElems = t from numElems_finiteSetCoverInstance sys g ξVec yVec vStar] at hlog'
   exact ⟨hcov, hcard, hkEq, hlog⟩
 
-/-- On any coverable Set Cover instance with `1 ≤ H.numElems`, `0 < H.maxSetCard`. -/
+/-- On any coverable Set Cover instance with `1 ≤ H.numElems`, `0 < maxSetCard H`. -/
 theorem zero_lt_maxSetCard_of_isCoverable {H : Computability.SetCoverInstance}
     (hcov : H.IsCoverable) (hne : 1 ≤ H.numElems) :
-    0 < H.maxSetCard := by
-  have hvol := H.numElems_le_minCoverSize_mul_maxSetCard hcov
+    0 < maxSetCard H := by
+  have hvol := numElems_le_minCoverSize_mul_maxSetCard H hcov
   by_contra h0
-  have hmax0 : H.maxSetCard = 0 := Nat.eq_zero_of_not_pos h0
+  have hmax0 : maxSetCard H = 0 := Nat.eq_zero_of_not_pos h0
   rw [hmax0, mul_zero] at hvol; omega
 
 /-- **Lower bound Remark (`main.tex:902-907`)**: on any coverable Set Cover instance with
-`1 ≤ H.numElems`, `⌈H.numElems / H.maxSetCard⌉₊ ≤ H.minCoverSize`. -/
+`1 ≤ H.numElems`, `⌈H.numElems / maxSetCard H⌉₊ ≤ H.minCoverSize`. -/
 theorem ceil_div_maxSetCard_le_minCoverSize {H : Computability.SetCoverInstance}
     (hcov : H.IsCoverable) (hne : 1 ≤ H.numElems) :
-    Nat.ceil ((H.numElems : ℝ) / (H.maxSetCard : ℝ)) ≤ H.minCoverSize := by
-  have hmax_pos : (0 : ℝ) < (H.maxSetCard : ℝ) :=
+    Nat.ceil ((H.numElems : ℝ) / (maxSetCard H : ℝ)) ≤ H.minCoverSize := by
+  have hmax_pos : (0 : ℝ) < (maxSetCard H : ℝ) :=
     Nat.cast_pos.mpr (zero_lt_maxSetCard_of_isCoverable hcov hne)
-  have hvol : (H.numElems : ℝ) ≤ (H.minCoverSize : ℝ) * (H.maxSetCard : ℝ) := by
-    exact_mod_cast H.numElems_le_minCoverSize_mul_maxSetCard hcov
+  have hvol : (H.numElems : ℝ) ≤ (H.minCoverSize : ℝ) * (maxSetCard H : ℝ) := by
+    exact_mod_cast numElems_le_minCoverSize_mul_maxSetCard H hcov
   exact Nat.ceil_le.mpr ((div_le_iff₀ hmax_pos).mpr hvol)
 
 /-- **Lower bound Remark specialized to the first big-$M$ iteration `opt(U)` (`main.tex:902-907`)**:
@@ -1357,17 +1356,17 @@ theorem ceil_div_bigM_le_minCoverSize {n_y n_ξ m t m_Y : ℕ}
       sys.evalH (ξVec u) l - (sys.evalB (ξVec u) *ᵥ (intToEuclid (yVec j)).ofLp) l ≤ M) :
     let H := finiteSetCoverInstance sys g ξVec yVec (vStarReal : EReal)
     let optU := maxSetCoverBigMVal sys g ξVec yVec vStarReal M Finset.univ
-    0 < optU ∧ optU = H.maxSetCard ∧
+    0 < optU ∧ optU = maxSetCard H ∧
       Nat.ceil ((t : ℝ) / (optU : ℝ)) ≤ H.minCoverSize := by
   intro H optU
   have hmY : 0 < m_Y := zero_lt_numSets_of_isConstrFeasible ht hfeas
   have hcovable : H.IsCoverable := by
     dsimp only [H]; rw [← hvStar]
     exact isCoverable_finiteSetCoverInstance sys g ξVec yVec ht hfeas
-  have hopt_eq : optU = H.maxSetCard := by
+  have hopt_eq : optU = maxSetCard H := by
     dsimp only [optU]
     rw [bigM_maxSetCover_eq sys g ξVec yVec vStarReal M Finset.univ hmY hMg hMB]
-    rw [Computability.SetCoverInstance.maxSetCard_def]
+    rw [maxSetCard_def]
     dsimp only [H]
     let S : Fin m_Y → Finset (Fin t) := fun j ↦
       let _ := Classical.propDecidable

@@ -1,5 +1,7 @@
 # On Commutators of Unipotent Matrices of Index 2
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Kennett L. Dela Rosa and Juan Paolo C. Santos, *On commutators of unipotent matrices of index 2* (`main_v6.tex`, cross-checked against `LAA__On_commutators_of_unipotent_matrices_of_index_2-9.pdf`, `arXiv:2409.13339`, DOI `10.1016/j.laa.2025.02.003`).
 
 **Verification Scope**: Every compiled mathematical definition, lemma, proposition, theorem, and corollary in `main_v6.tex` (Sections 2–5) is formalized inside `namespace Papers.arxiv_2409_13339`, backed by a complete proof of Sourour's 1986 matrix factorization theorem in `PaperLib.LinearAlgebra.Matrix.SourourFactorization`. All declarations across both the paper modules and the supporting library module compile with zero `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms or formalization notes (`## Formalization Notes`).
@@ -9,7 +11,7 @@ Formalization in Lean 4 of Kennett L. Dela Rosa and Juan Paolo C. Santos, *On co
 - **Title**: *On commutators of unipotent matrices of index 2*
 - **Author(s)**: Kennett L. Dela Rosa, Juan Paolo C. Santos
 - **Copyright**: Copyright © 2025 Kennett L. Dela Rosa, Juan Paolo C. Santos (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.13339 (`arXiv:2409.13339`); DOI: https://doi.org/10.1016/j.laa.2025.02.003; Linear Algebra and its Applications (Rank #116)
+- **Source**: https://arxiv.org/abs/2409.13339 (`arXiv:2409.13339v1`); DOI: https://doi.org/10.1016/j.laa.2025.02.003; Linear Algebra and its Applications (Rank #116)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

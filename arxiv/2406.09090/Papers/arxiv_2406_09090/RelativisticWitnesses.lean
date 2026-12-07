@@ -21,7 +21,7 @@ Concrete instantiations of the main existence theorems on the relativistic singu
 $\phi$-Laplacian $\mathcal{R}u = [u' / \sqrt{1 - \|u'\|^2}]'$ ($a = 1$, $T = 1$) across
 homogeneous Dirichlet, periodic pendulum, strip–Steklov saddle-point, and super-coercive
 regimes for Petru Jebelean, *Potential systems with singular $\phi$-Laplacian*,
-`arXiv:2406.09090v1` (`main.tex`, Sections 1 and 4). All
+`arXiv:2406.09090v2` (`main.tex`, Sections 1 and 4). All
 declarations are proved under standard Lean axioms.
 
 ## Main declarations

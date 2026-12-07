@@ -229,7 +229,7 @@ theorem sylvMat_mulVec_vec_eq_zero_iff (S : FlatBandSystem M nkx nky ℋ) (k k' 
     sylvMat S k k' G *ᵥ X.vec = 0 ↔
       X * S.formFactorGrid k' (recipLift nkx nky G) -
         S.formFactorGrid k (recipLift nkx nky G) * X = 0 := by
-  rw [sylvMat_mulVec_vec, Matrix.vec_eq_zero_iff]
+  rw [sylvMat_mulVec_vec S k k' G X, Matrix.vec_eq_zero_iff]
 
 /-- The infinite Sylvester Gram matrix `M_{k, k'} = ∑'_{G ∈ Γ*} M_{k, k'}(G)† M_{k, k'}(G)`. -/
 noncomputable def sylvGram (S : FlatBandSystem M nkx nky ℋ) (k k' : KGrid nkx nky) :
@@ -484,7 +484,9 @@ theorem summable_tail_formFactor_normSq (S : FlatBandSystem M nkx nky ℋ) {k' :
     (hk' : Summable fun G : ℤ × ℤ ↦ ‖S.formFactorGrid k' (recipLift nkx nky G)‖ ^ 2) (L : ℕ) :
     Summable fun G : {G : ℤ × ℤ // G ∉ sylvBox L} ↦
       ‖S.formFactorGrid k' (recipLift nkx nky G.1)‖ ^ 2 :=
-  hk'.subtype _
+  (hk'.subtype _ :
+    Summable fun G : {G : ℤ × ℤ // G ∉ sylvBox L} ↦
+      ‖S.formFactorGrid k' (recipLift nkx nky G.1)‖ ^ 2)
 
 /-- Tail decay of reciprocal-lattice form factor norms: under square-summability `hk'`,
 `∑'_{G ∉ sylvBox L} ‖Λ_{k'}(G)‖_F^2 → 0` as `L → ∞`. -/

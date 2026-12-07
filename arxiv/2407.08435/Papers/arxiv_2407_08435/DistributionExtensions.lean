@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P.K. Ratnakumar, Joachim Toft, Jasson
    Vindas, "Non-isometric translation and modulation invariant Hilbert spaces",
-   arXiv:2407.08435, https://arxiv.org/abs/2407.08435v1, DOI:
+   arXiv:2407.08435, https://arxiv.org/abs/2407.08435v3, DOI:
    https://doi.org/10.1016/j.jmaa.2025.129530. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Distribution.ComplexPairing
 Formalization of `[ToGuMaRa, Proposition 1.5]` (`main.tex:315–327, 1680–1689`) and the
 $\mathscr{D}'(\mathbf{R}^d)$ branch of **Theorem 3.1** (`\label{Thm:InvHilbertSpaces3}`,
 `main.tex:1410–1420, 1680–1689`) from P. K. Ratnakumar, J. Toft, and J. Vindas,
-*Non-isometric translation and modulation invariant Hilbert spaces* (`arXiv:2407.08435v1`),
+*Non-isometric translation and modulation invariant Hilbert spaces* (`arXiv:2407.08435v3`),
 unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

@@ -32,7 +32,7 @@ import TauCeti.Geometry.Manifold.Riemannian.WithMetric.Basic
 # Closed-Form $\beta$-Geodesics, Bilipschitz Equivalence, and Frobenius Diameter
 
 Formalizes Sections 2.2, 3, and 4 of `Bounds on the geodesic distances on the Stiefel manifold for
-a family of Riemannian metrics` (`arXiv:2408.07072v3`), including:
+a family of Riemannian metrics` (`arXiv:2408.07072v1`), including:
 
 * **Theorem 2.1 (`thm_geodesics`, `thm_geodesics_smul`, `thm_geodesics_rectId`,
   `thm_geodesics_reduced`)**: closed-form matrix-exponential parameterization of the Riemannian
@@ -53,7 +53,7 @@ a family of Riemannian metrics` (`arXiv:2408.07072v3`), including:
 
 ## Source correspondence
 
-* `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v3`):
+* `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v1`):
   Section 2.2 (`\label{thm:geodesics}`, `\label{eq:paramgeogeneral}`,
   `\label{prob:truelogproblem}`), Section 3 (`\label{lem:firstlem}`, `\label{thm:equivalence}`,
   `\label{cor:allbounds}`, `\label{cor:special}`, `\label{thm:tightness}`), and Section 4

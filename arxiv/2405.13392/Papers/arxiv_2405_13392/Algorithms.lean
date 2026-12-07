@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sixin Zhang, "Local convergence of
    simultaneous min-max algorithms to differential equilibrium on Riemannian manifold",
-   arXiv:2405.13392 (v1), https://arxiv.org/abs/2405.13392v1. Original paper copyright (c) 2025
+   arXiv:2405.13392 (v3), https://arxiv.org/abs/2405.13392v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-! # `τ`-GDA, `τ`-SGA, Asymptotic `τ`-SGA, Metric Similarity, and Auto-Diff Identities
 
-Sections 3.2–3.3 and Apps. H, K, K.1, L.2 of `arXiv:2405.13392v1`: `gdaVec1`/`gdaVec2`/`gdaUpdate`,
+Sections 3.2–3.3 and Apps. H, K, K.1, L.2 of `arXiv:2405.13392v3`: `gdaVec1`/`gdaVec2`/`gdaUpdate`,
 `sgaVec1`/`sgaVec2`/`sgaUpdate`, `asympSgaVec1`/`asympSgaUpdate`, App. K skew Jacobian &
 orthogonality, `C²` regularity & `dtStar` (`mgOp`, `msOp`), `chartMgPrime_similar_metricNorm`, and
 App. L.2 auto-diff detach identities. ## Source discrepancies: None. -/

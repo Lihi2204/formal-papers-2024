@@ -14,6 +14,7 @@ module
 public import Papers.arxiv_2406_18598.ChannelModel
 
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Papers.arxiv_2406_18598.IdealDetection
 
 /-!
 # Blind Sequence ML, Equal Gain Combining, and GLRT Data Detection
@@ -25,33 +26,36 @@ and Haas (`arXiv:2406.18598v1`) under standard Lean axioms.
 ## Main declarations
 
 - `Papers.arxiv_2406_18598.blindSymbolPdf` & `blindSequenceLikelihood`: three-fold blind
-  marginal symbol density (`\eqref{f12}`) and sequence ML metric (`\eqref{f9}`–`\eqref{f10}`).
+  marginal symbol density (Eq. (35)) and sequence ML metric (Eqs. (33)–(34)).
 - `Papers.arxiv_2406_18598.egcTotalPhotocurrent`, `egcTotalGain`, `egcTotalVariance`,
-  `egcCondBer`, `egcOptimalThresholdExact`, `egcThresholdPaper`, `hasDerivAt_egcCondBer`,
-  `hasDerivAt_egcCondBer_zero_iff`: EGC combined photocurrent (`\eqref{xd1}`), conditional BER
-  (`\eqref{k6}`), exact derivative with respect to threshold, and unique positive stationary
-  threshold.
+  `egcTotalVariance_eq`, `egcCondBer`, `egcCondBer_eq_avg_error_prob`,
+  `egcOptimalThresholdExact`, `egcThresholdPaper`, `hasDerivAt_egcCondBer`,
+  `hasDerivAt_egcCondBer_zero_iff`: EGC combined photocurrent (Eq. (36)), variance sum,
+  conditional BER (Eq. (39)) derived from the EGC decision rule (Eq. (38)), exact
+  derivative with respect to threshold, and unique positive stationary threshold.
 - `Papers.arxiv_2406_18598.glrtJointLikelihood`, `glrtOneSlotObj`, `glrtSufficientStatR`,
-  `glrtOptimalChannelEst`, `glrt_radicand_pos`, `glrt_optimal_variance_pos`,
-  `hasDerivAt_glrtOneSlotObj`, `glrtOptimalChannelEst_isGlobalMin`, `glrtConcentratedObj`,
-  `glrtConcentratedObjPaperTypo`, `glrt_concentrated_obj_eq`, `rankOrderedCandidate`,
-  `onesCount_rankOrderedCandidate`: GLRT joint likelihood (`\eqref{d1}`), closed-form channel
-  estimator (`\eqref{d4}`), proof of global minimality on the positive-variance domain,
-  concentrated sequence objective (`\eqref{d5}`), and rank-ordered `L`-candidate construction.
+  `glrtOptimalChannelEst`, `neg_two_mul_log_glrtJointLikelihood`, `glrt_joint_ml_iff_nll`,
+  `glrt_channel_ml_iff`, `glrt_radicand_pos`, `glrt_optimal_variance_pos`,
+  `hasDerivAt_glrtOneSlotObj`, `glrtOptimalChannelEst_isGlobalMin`,
+  `glrt_joint_likelihood_le_optimal`, `glrtConcentratedObj`, `glrtConcentratedObjPaperTypo`,
+  `glrt_concentrated_obj_eq`, `glrt_concentrated_ml_iff`, `rankOrderedCandidate`,
+  `onesCount_rankOrderedCandidate`: GLRT joint likelihood (Eq. (41)), `-2 log` NLL bridge
+  (Eq. (41) ↔ Eq. (42) ↔ Eq. (43)), closed-form channel estimator (Eq. (44)),
+  proof of global minimality on the positive-variance domain, concentrated sequence objective
+  (Eq. (45)), and rank-ordered `L`-candidate construction.
 
 ## Source correspondence
 
-- `CubeSat_data_detection.tex` (`arXiv:2406.18598v1`), Section III.B (`\eqref{f9}`, `\eqref{f10}`,
-  `\eqref{f12}`), Section III.C (`\eqref{xd1}`, `\eqref{t1}`, `\eqref{k5}`, `\eqref{k6}`,
-  `\eqref{k7}`), and Section III.D (`\eqref{d1}`, `\eqref{d2}`, `\eqref{d3}`, `\eqref{d4}`,
-  `\eqref{d5}`, and lines 768–769).
+- `CubeSat_data_detection.tex` (`arXiv:2406.18598v1`), Section III.B (Eqs. (33), (34), (35)),
+  Section III.C (Eqs. (36), (37), (38), (39), (40)), and Section III.D (Eqs. (41), (42), (43),
+  (44), (45), and lines 768–769).
 
 ## Formalization Notes
 
-- `\eqref{k7}` (line 667): the inner radical of `h_{th,EGC}` writes `+ 2 σ_s^2 h_t ln(...)`
+- Eq. (40) (line 667): the inner radical of `h_{th,EGC}` writes `+ 2 σ_s^2 h_t ln(...)`
   instead of `+ σ_s^2 h_t ln(...)` (counterexample `erratum_k7_counterexample` in
   `BeamTracking.lean`).
-- `\eqref{d5}` (lines 746 and 758): the second term omits the outer sum over `(i, j)` while
+- Eq. (45) (lines 746 and 758): the second term omits the outer sum over `(i, j)` while
   multiplying by `N_a^2`, and the inner radical in the fourth term writes `μ σ_0^4 / σ_s^4 +
   μ R_{ij}` instead of `μ^2 σ_0^4 / σ_s^4 + μ^2 R_{ij}` (counterexample
   `erratum_d5_counterexample` in `BeamTracking.lean`).
@@ -66,7 +70,7 @@ public section
 /-! ### Blind Sequence ML Detection Without CSI (Section III.B) -/
 
 /-- Marginal symbol likelihood `p(r_{ij}[k] | s[k])` obtained by integrating over `h_1`, `θ_x`,
-and `θ_y` on `(0, ∞)` (`\eqref{f12}`). -/
+and `θ_y` on `(0, ∞)` (Eq. (35)). -/
 noncomputable def blindSymbolPdf (N_a : ℕ) (w_a w_f σ_I f_c μ σ_s_sq σ_0_sq : ℝ)
     (f_h1 f_θx f_θy : ℝ → ℝ) (i j : ℕ) (s_k r_ijk : ℝ) : ℝ :=
   ∫ θ_y in Set.Ioi (0 : ℝ),
@@ -88,7 +92,7 @@ theorem blindSymbolPdf_def (N_a : ℕ) (w_a w_f σ_I f_c μ σ_s_sq σ_0_sq : �
   unfold blindSymbolPdf; rfl
 
 /-- Joint blind sequence likelihood across all `N_a × N_a` APDs and `L` time slots
-(`\eqref{f9}`–`\eqref{f10}`). -/
+(Eqs. (33)–(34)). -/
 noncomputable def blindSequenceLikelihood {L : ℕ} (N_a : ℕ) (w_a w_f σ_I f_c μ σ_s_sq σ_0_sq : ℝ)
     (f_h1 f_θx f_θy : ℝ → ℝ) (r : Fin N_a → Fin N_a → Fin L → ℝ) (s : Fin L → ℝ) : ℝ :=
   ∏ i : Fin N_a, ∏ j : Fin N_a, ∏ k : Fin L,
@@ -106,7 +110,7 @@ theorem blindSequenceLikelihood_def {L : ℕ} (N_a : ℕ) (w_a w_f σ_I f_c μ �
 /-! ### Equal Gain Combining and Optimal Threshold (Section III.C) -/
 
 /-- Total EGC photocurrent `r[k] = ∑_{i,j} r_{ij}[k]` across the `N_a × N_a` array
-(`\eqref{xd1}`). -/
+(Eq. (36)). -/
 def egcTotalPhotocurrent {N_a : ℕ} (r_k : Fin N_a → Fin N_a → ℝ) : ℝ :=
   ∑ i : Fin N_a, ∑ j : Fin N_a, r_k i j
 
@@ -114,7 +118,7 @@ theorem egcTotalPhotocurrent_def {N_a : ℕ} (r_k : Fin N_a → Fin N_a → ℝ)
     egcTotalPhotocurrent r_k = ∑ i : Fin N_a, ∑ j : Fin N_a, r_k i j := by
   unfold egcTotalPhotocurrent; rfl
 
-/-- Total EGC channel gain `h_t = ∑_{i,j} h_{ij}` (`\eqref{t1}`). -/
+/-- Total EGC channel gain `h_t = ∑_{i,j} h_{ij}` (Eq. (37)). -/
 def egcTotalGain {N_a : ℕ} (h : Fin N_a → Fin N_a → ℝ) : ℝ :=
   ∑ i : Fin N_a, ∑ j : Fin N_a, h i j
 
@@ -130,7 +134,7 @@ theorem egcTotalVariance_def (N_a : ℕ) (σ_s_sq σ_0_sq h_t s_k : ℝ) :
     egcTotalVariance N_a σ_s_sq σ_0_sq h_t s_k = σ_s_sq * h_t * s_k + (N_a : ℝ) ^ 2 * σ_0_sq := by
   unfold egcTotalVariance; rfl
 
-/-- Decomposition `r[k] = μ s[k] h_t + n[k]` of the EGC combined photocurrent (`\eqref{xd1}`). -/
+/-- Decomposition `r[k] = μ s[k] h_t + n[k]` of the EGC combined photocurrent (Eq. (36)). -/
 theorem egcTotalPhotocurrent_eq {N_a : ℕ} (h n_k : Fin N_a → Fin N_a → ℝ) (μ s_k : ℝ) :
     egcTotalPhotocurrent (fun i j ↦ receivedPhotocurrent (h i j) μ s_k (n_k i j)) =
       μ * s_k * egcTotalGain h + egcTotalPhotocurrent n_k := by
@@ -140,8 +144,23 @@ theorem egcTotalPhotocurrent_eq {N_a : ℕ} (h n_k : Fin N_a → Fin N_a → ℝ
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   ring
 
+/-- Sum of per-APD shot and dark noise variances equals `egcTotalVariance` (Eq. (37),
+line 646). -/
+theorem egcTotalVariance_eq {N_a : ℕ} (σ_s_sq σ_0_sq : ℝ)
+    (h : Fin N_a → Fin N_a → ℝ) (s_k : ℝ) :
+    ∑ i : Fin N_a, ∑ j : Fin N_a, symbolNoiseVar σ_s_sq σ_0_sq (h i j) s_k =
+      egcTotalVariance N_a σ_s_sq σ_0_sq (egcTotalGain h) s_k := by
+  simp only [symbolNoiseVar_def, egcTotalVariance_def, egcTotalGain_def,
+    Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul]
+  have hsum : (∑ i : Fin N_a, ∑ j : Fin N_a, σ_s_sq * h i j * s_k) =
+      σ_s_sq * (∑ i : Fin N_a, ∑ j : Fin N_a, h i j) * s_k := by
+    simp only [Finset.mul_sum, Finset.sum_mul, mul_assoc]
+  rw [hsum]
+  ring
+
 /-- Conditional EGC bit-error rate `P_{e|h_t}^{EGC}` as a function of threshold `h_th`
-(`\eqref{k6}`). -/
+(Eq. (39)). -/
 noncomputable def egcCondBer (N_a : ℕ) (μ σ_s_sq σ_0 h_t h_th : ℝ) : ℝ :=
   (1 / 2) * gaussianQ ((μ * h_t - h_th) / Real.sqrt ((N_a : ℝ) ^ 2 * σ_0 ^ 2 + σ_s_sq * h_t)) +
     (1 / 2) * gaussianQ (h_th / ((N_a : ℝ) * σ_0))
@@ -151,6 +170,81 @@ theorem egcCondBer_def (N_a : ℕ) (μ σ_s_sq σ_0 h_t h_th : ℝ) :
       (1 / 2) * gaussianQ ((μ * h_t - h_th) / Real.sqrt ((N_a : ℝ) ^ 2 * σ_0 ^ 2 + σ_s_sq * h_t)) +
         (1 / 2) * gaussianQ (h_th / ((N_a : ℝ) * σ_0)) := by
   unfold egcCondBer; rfl
+
+/-- Under bit-`1` reception (`s[k] = 1`), the EGC error event `r[k] < h_th` from Eq. (38)
+and Eq. (36) is equivalent to `n[k] + (μ h_t - h_th) < 0`. -/
+theorem egc_err10_event_iff {N_a : ℕ} (h n_k : Fin N_a → Fin N_a → ℝ) (μ h_th : ℝ) :
+    egcTotalPhotocurrent (fun i j ↦ receivedPhotocurrent (h i j) μ 1 (n_k i j)) < h_th ↔
+      egcTotalPhotocurrent n_k + (μ * egcTotalGain h - h_th) < 0 := by
+  rw [egcTotalPhotocurrent_eq, mul_one]
+  constructor <;> intro hlt <;> linarith
+
+/-- Under bit-`0` reception (`s[k] = 0`), the EGC error event `r[k] > h_th` from Eq. (38)
+and Eq. (36) is equivalent to `n[k] - h_th > 0`. -/
+theorem egc_err01_event_iff {N_a : ℕ} (h n_k : Fin N_a → Fin N_a → ℝ) (μ h_th : ℝ) :
+    egcTotalPhotocurrent (fun i j ↦ receivedPhotocurrent (h i j) μ 0 (n_k i j)) > h_th ↔
+      egcTotalPhotocurrent n_k - h_th > 0 := by
+  rw [egcTotalPhotocurrent_eq, mul_zero, zero_mul, zero_add]
+  constructor <;> intro hgt <;> linarith
+
+/-- Conditional bit-`1` EGC error probability derived from Eq. (38) under
+`n[k] ~ N(0, N_a^2 σ_0^2 + σ_s^2 h_t)`. -/
+theorem egcCondErr10_eq_gaussianQ {N_a : ℕ} {μ σ_s_sq σ_0 h_t : ℝ}
+    (hNa : 1 ≤ N_a) (hσ0 : 0 < σ_0) (hσs : 0 ≤ σ_s_sq) (hht : 0 ≤ h_t) (h_th : ℝ) :
+    (gaussianReal 0 (Real.toNNReal (egcTotalVariance N_a σ_s_sq (σ_0 ^ 2) h_t 1))).real
+        {n | μ * h_t + n < h_th} =
+      gaussianQ
+        ((μ * h_t - h_th) / Real.sqrt ((N_a : ℝ) ^ 2 * σ_0 ^ 2 + σ_s_sq * h_t)) := by
+  have hNa_pos : (0 : ℝ) < N_a := Nat.cast_pos.mpr hNa
+  have hvar_eq :
+      egcTotalVariance N_a σ_s_sq (σ_0 ^ 2) h_t 1 =
+        (N_a : ℝ) ^ 2 * σ_0 ^ 2 + σ_s_sq * h_t := by
+    rw [egcTotalVariance_def]; ring
+  have hvar_pos : 0 < egcTotalVariance N_a σ_s_sq (σ_0 ^ 2) h_t 1 := by
+    rw [hvar_eq]
+    have h1 : 0 < (N_a : ℝ) ^ 2 * σ_0 ^ 2 := by positivity
+    have h2 : 0 ≤ σ_s_sq * h_t := mul_nonneg hσs hht
+    linarith
+  have hv_pos : 0 < Real.toNNReal (egcTotalVariance N_a σ_s_sq (σ_0 ^ 2) h_t 1) :=
+    Real.toNNReal_pos.mpr hvar_pos
+  have hset : {n : ℝ | μ * h_t + n < h_th} = {n : ℝ | n + (μ * h_t - h_th) < 0} := by
+    ext n; simp only [Set.mem_ofPred_eq]; constructor <;> intro h <;> linarith
+  rw [hset, gaussianReal_add_lt_zero_eq_gaussianQ hv_pos,
+    Real.coe_toNNReal _ hvar_pos.le, hvar_eq]
+
+/-- Conditional bit-`0` EGC error probability derived from Eq. (38) under
+`n[k] ~ N(0, N_a^2 σ_0^2)`. -/
+theorem egcCondErr01_eq_gaussianQ {N_a : ℕ} {σ_s_sq σ_0 h_t : ℝ}
+    (hNa : 1 ≤ N_a) (hσ0 : 0 < σ_0) (h_th : ℝ) :
+    (gaussianReal 0 (Real.toNNReal (egcTotalVariance N_a σ_s_sq (σ_0 ^ 2) h_t 0))).real
+        {n | n > h_th} =
+      gaussianQ (h_th / ((N_a : ℝ) * σ_0)) := by
+  have hNa_pos : (0 : ℝ) < N_a := Nat.cast_pos.mpr hNa
+  have hvar_eq :
+      egcTotalVariance N_a σ_s_sq (σ_0 ^ 2) h_t 0 = ((N_a : ℝ) * σ_0) ^ 2 := by
+    rw [egcTotalVariance_def]; ring
+  have hvar_pos : 0 < egcTotalVariance N_a σ_s_sq (σ_0 ^ 2) h_t 0 := by
+    rw [hvar_eq]; positivity
+  have hv_pos : 0 < Real.toNNReal (egcTotalVariance N_a σ_s_sq (σ_0 ^ 2) h_t 0) :=
+    Real.toNNReal_pos.mpr hvar_pos
+  have hset : {n : ℝ | n > h_th} = {n : ℝ | n - h_th > 0} := by
+    ext n; simp only [Set.mem_ofPred_eq, gt_iff_lt, sub_pos]
+  rw [hset, gaussianReal_sub_gt_zero_eq_gaussianQ hv_pos,
+    Real.coe_toNNReal _ hvar_pos.le, hvar_eq, Real.sqrt_sq (mul_pos hNa_pos hσ0).le]
+
+/-- Derivation of the conditional EGC BER formula `egcCondBer` (Eq. (39)) from the EGC
+decision rule (Eq. (38)) and equal prior probabilities `p_0 = p_1 = 1/2`. -/
+theorem egcCondBer_eq_avg_error_prob {N_a : ℕ} {μ σ_s_sq σ_0 h_t : ℝ}
+    (hNa : 1 ≤ N_a) (hσ0 : 0 < σ_0) (hσs : 0 ≤ σ_s_sq) (hht : 0 ≤ h_t) (h_th : ℝ) :
+    (1 / 2) *
+        (gaussianReal 0 (Real.toNNReal (egcTotalVariance N_a σ_s_sq (σ_0 ^ 2) h_t 1))).real
+          {n | μ * h_t + n < h_th} +
+      (1 / 2) *
+        (gaussianReal 0 (Real.toNNReal (egcTotalVariance N_a σ_s_sq (σ_0 ^ 2) h_t 0))).real
+          {n | n > h_th} =
+      egcCondBer N_a μ σ_s_sq σ_0 h_t h_th := by
+  rw [egcCondErr10_eq_gaussianQ hNa hσ0 hσs hht h_th,
+    egcCondErr01_eq_gaussianQ hNa hσ0 h_th, egcCondBer_def]
 
 /-- Exact stationary EGC detection threshold solving `∂P_{e|h_t}^{EGC}/∂h_th = 0` on `h_th ≥ 0`. -/
 noncomputable def egcOptimalThresholdExact (N_a : ℕ) (μ σ_s_sq σ_0 h_t : ℝ) : ℝ :=
@@ -169,7 +263,7 @@ theorem egcOptimalThresholdExact_def (N_a : ℕ) (μ σ_s_sq σ_0 h_t : ℝ) :
               ((N_a : ℝ) ^ 2 * σ_0 ^ 2)))) / (σ_s_sq * h_t) := by
   unfold egcOptimalThresholdExact; rfl
 
-/-- Verbatim printed threshold formula `h_{th,EGC}` from `\eqref{k7}` containing an extra factor of
+/-- Verbatim printed threshold formula `h_{th,EGC}` from Eq. (40) containing an extra factor of
 `2` before `σ_s^2 h_t ln(...)`. -/
 noncomputable def egcThresholdPaper (N_a : ℕ) (μ σ_s_sq σ_0 h_t : ℝ) : ℝ :=
   (-μ * h_t * (N_a : ℝ) ^ 2 * σ_0 ^ 2 +
@@ -187,7 +281,7 @@ theorem egcThresholdPaper_def (N_a : ℕ) (μ σ_s_sq σ_0 h_t : ℝ) :
               ((N_a : ℝ) ^ 2 * σ_0 ^ 2)))) / (σ_s_sq * h_t) := by
   unfold egcThresholdPaper; rfl
 
-/-- Exact derivative of the conditional EGC BER `\eqref{k6}` with respect to `h_th`. -/
+/-- Exact derivative of the conditional EGC BER Eq. (39) with respect to `h_th`. -/
 theorem hasDerivAt_egcCondBer {N_a : ℕ} {μ σ_s_sq σ_0 h_t : ℝ}
     (hNa : 1 ≤ N_a) (hσ0 : 0 < σ_0) (hσs : 0 < σ_s_sq) (hht : 0 < h_t) (h_th : ℝ) :
     HasDerivAt (egcCondBer N_a μ σ_s_sq σ_0 h_t)
@@ -336,7 +430,7 @@ theorem hasDerivAt_egcCondBer_zero_iff {N_a : ℕ} {μ σ_s_sq σ_0 h_t h_th : �
 
 /-! ### Joint GLRT Detection and Closed-Form Channel Estimator (Section III.D) -/
 
-/-- Joint GLRT likelihood `∏_{i,j,k} p(r_{ij}[k] | s[k], h_{ij})` (`\eqref{d1}`). -/
+/-- Joint GLRT likelihood `∏_{i,j,k} p(r_{ij}[k] | s[k], h_{ij})` (Eq. (41)). -/
 noncomputable def glrtJointLikelihood {N_a L : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (h : Fin N_a → Fin N_a → ℝ) (r : Fin N_a → Fin N_a → Fin L → ℝ) (s : Fin L → ℝ) : ℝ :=
   ∏ i : Fin N_a, ∏ j : Fin N_a, ∏ k : Fin L,
@@ -349,7 +443,7 @@ theorem glrtJointLikelihood_def {N_a L : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
         conditionalSignalPdf μ σ_s_sq σ_0_sq (h i j) (s k) (r i j k) := by
   unfold glrtJointLikelihood; rfl
 
-/-- Single-APD negative log-likelihood objective over active (`s[k] = 1`) slots (`\eqref{d3}`). -/
+/-- Single-APD negative log-likelihood objective over active (`s[k] = 1`) slots (Eq. (43)). -/
 noncomputable def glrtOneSlotObj {L : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (r : Fin L → ℝ) (s : Fin L → ℝ) (h_ij : ℝ) : ℝ :=
   ∑ k ∈ Finset.univ.filter (fun k ↦ s k = 1),
@@ -375,7 +469,7 @@ theorem glrtSufficientStatR_def {L : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
         ((∑ k : Fin L, s k) * μ ^ 2 * σ_s_sq) := by
   unfold glrtSufficientStatR; rfl
 
-/-- Closed-form GLRT channel estimate `h_{ij}^{opt}` (`\eqref{d4}`). -/
+/-- Closed-form GLRT channel estimate `h_{ij}^{opt}` (Eq. (44)). -/
 noncomputable def glrtOptimalChannelEst {L : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (r : Fin L → ℝ) (s : Fin L → ℝ) : ℝ :=
   -σ_s_sq / (2 * μ ^ 2) - σ_0_sq / σ_s_sq +
@@ -437,7 +531,7 @@ private lemma glrt_suffStat_shift_eq {L : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
   rw [hsum, ← Finset.mul_sum]
   ring
 
-/-- The radicand inside the closed-form GLRT channel estimator `\eqref{d4}` is strictly positive
+/-- The radicand inside the closed-form GLRT channel estimator Eq. (44) is strictly positive
 whenever `m > 0`, `μ > 0`, `σ_s^2 > 0`, and `σ_0^2 > 0`. -/
 theorem glrt_radicand_pos {L : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
     (hμ : 0 < μ) (hσs : 0 < σ_s_sq) (hσ0 : 0 < σ_0_sq)
@@ -495,7 +589,7 @@ theorem glrt_optimal_variance_pos {L : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
   rw [hval]
   exact mul_pos hσs (sub_pos.mpr hsqrt_gt)
 
-/-- Factored derivative of the single-APD GLRT objective `\eqref{d3}` with respect to `h_{ij}` on
+/-- Factored derivative of the single-APD GLRT objective Eq. (43) with respect to `h_{ij}` on
 the positive-variance domain `σ_s^2 h_{ij} + σ_0^2 > 0`. -/
 theorem hasDerivAt_glrtOneSlotObj {L : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
     (hμ : 0 < μ) (hσs : 0 < σ_s_sq)
@@ -548,7 +642,7 @@ theorem hasDerivAt_glrtOneSlotObj {L : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
   field_simp [hv.ne', hμ.ne', hσs.ne', hm.ne']
   ring
 
-/-- Global optimality of the closed-form GLRT channel estimator `\eqref{d4}`: `h_{ij}^{opt}`
+/-- Global optimality of the closed-form GLRT channel estimator Eq. (44): `h_{ij}^{opt}`
 minimizes `glrtOneSlotObj` over all `h` with `σ_s^2 h + σ_0^2 > 0`. -/
 theorem glrtOptimalChannelEst_isGlobalMin {L : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
     (hμ : 0 < μ) (hσs : 0 < σ_s_sq) (hσ0 : 0 < σ_0_sq)
@@ -642,7 +736,7 @@ theorem glrtOptimalChannelEst_isGlobalMin {L : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
     exact hmono le_rfl hopt_le hopt_le
 
 /-- Concentrated GLRT sequence detection objective obtained by substituting `h_{ij}^{opt}` into
-the joint negative log-likelihood (corrected form of `\eqref{d5}`). -/
+the joint negative log-likelihood (corrected form of Eq. (45)). -/
 noncomputable def glrtConcentratedObj {N_a L : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (r : Fin N_a → Fin N_a → Fin L → ℝ) (s : Fin L → ℝ) : ℝ :=
   let m := ∑ k : Fin L, s k
@@ -683,7 +777,7 @@ theorem glrtConcentratedObj_def {N_a L : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
                 μ ^ 2 * glrtSufficientStatR μ σ_s_sq σ_0_sq (r i j) s)) ^ 2 := by
   unfold glrtConcentratedObj; rfl
 
-/-- Verbatim printed expression from `\eqref{d5}` containing `N_a^2 ∑_{k''} |r_{ij}[k'']|^2 / σ_0^2`
+/-- Verbatim printed expression from Eq. (45) containing `N_a^2 ∑_{k''} |r_{ij}[k'']|^2 / σ_0^2`
 without summing over `(i, j)` and `μ` instead of `μ^2` in the inner radical. -/
 noncomputable def glrtConcentratedObjPaperTypo {N_a L : ℕ} (μ σ_s_sq σ_0_sq : ℝ)
     (i_0 j_0 : Fin N_a) (r : Fin N_a → Fin N_a → Fin L → ℝ) (s : Fin L → ℝ) : ℝ :=
@@ -724,7 +818,7 @@ theorem glrtConcentratedObjPaperTypo_def {N_a L : ℕ} (μ σ_s_sq σ_0_sq : ℝ
   unfold glrtConcentratedObjPaperTypo; rfl
 
 /-- Exact algebraic substitution of `h_{ij}^{opt}` into the joint negative log-likelihood
-(`\eqref{d2}` + `\eqref{d4}` = `\eqref{d5}`). -/
+(Eq. (42) + Eq. (44) = Eq. (45)). -/
 theorem glrt_concentrated_obj_eq {N_a L : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
     (hμ : 0 < μ) (hσs : 0 < σ_s_sq)
     (r : Fin N_a → Fin N_a → Fin L → ℝ) {s : Fin L → ℝ} (hs : ∀ k, s k = 0 ∨ s k = 1) :
@@ -844,6 +938,232 @@ theorem glrt_concentrated_obj_eq {N_a L : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
   simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul, ← Finset.mul_sum]
   ring
+
+private lemma glrt_factor_pos {μ σ_s_sq σ_0_sq : ℝ} (hσ0 : 0 < σ_0_sq)
+    {h_ij : ℝ} (hv : 0 < σ_s_sq * h_ij + σ_0_sq) {s_k : ℝ} (hs : s_k = 0 ∨ s_k = 1)
+    (r_ijk : ℝ) :
+    0 < conditionalSignalPdf μ σ_s_sq σ_0_sq h_ij s_k r_ijk := by
+  rw [conditionalSignalPdf_def]
+  have hvar_pos : 0 < symbolNoiseVar σ_s_sq σ_0_sq h_ij s_k := by
+    rcases hs with h0 | h1
+    · rw [h0, symbolNoiseVar_zero]; exact hσ0
+    · rw [h1, symbolNoiseVar_one]; exact hv
+  apply gaussianPDFReal_pos
+  intro hzero
+  have : (Real.toNNReal (symbolNoiseVar σ_s_sq σ_0_sq h_ij s_k) : ℝ) = 0 :=
+    congrArg NNReal.toReal hzero
+  rw [Real.coe_toNNReal _ hvar_pos.le] at this
+  linarith
+
+private lemma neg_two_mul_log_conditionalSignalPdf {μ σ_s_sq σ_0_sq : ℝ} (hσ0 : 0 < σ_0_sq)
+    {h_ij : ℝ} (hv : 0 < σ_s_sq * h_ij + σ_0_sq) {s_k : ℝ} (hs : s_k = 0 ∨ s_k = 1)
+    (r_ijk : ℝ) :
+    -2 * Real.log (conditionalSignalPdf μ σ_s_sq σ_0_sq h_ij s_k r_ijk) =
+      Real.log (2 * Real.pi) +
+        if s_k = 1 then
+          Real.log (σ_s_sq * h_ij + σ_0_sq) + (r_ijk - μ * h_ij) ^ 2 / (σ_s_sq * h_ij + σ_0_sq)
+        else Real.log σ_0_sq + r_ijk ^ 2 / σ_0_sq := by
+  have h2pi_pos : 0 < 2 * Real.pi := by positivity
+  rw [conditionalSignalPdf_def]
+  rcases hs with h0 | h1
+  · subst h0
+    simp only [zero_ne_one, ↓reduceIte, mul_zero, symbolNoiseVar_zero]
+    rw [gaussianPDFReal_def, Real.coe_toNNReal _ hσ0.le]
+    have hs_ne : Real.sqrt (2 * Real.pi * σ_0_sq) ≠ 0 :=
+      (Real.sqrt_pos.mpr (by positivity)).ne'
+    rw [Real.log_mul (inv_ne_zero hs_ne) (Real.exp_ne_zero _), Real.log_inv, Real.log_exp,
+      Real.log_sqrt (by positivity), Real.log_mul h2pi_pos.ne' hσ0.ne']
+    simp only [sub_zero]
+    field_simp [hσ0.ne']
+    ring
+  · subst h1
+    simp only [↓reduceIte, mul_one, symbolNoiseVar_one]
+    rw [gaussianPDFReal_def, Real.coe_toNNReal _ hv.le]
+    have hs_ne : Real.sqrt (2 * Real.pi * (σ_s_sq * h_ij + σ_0_sq)) ≠ 0 :=
+      (Real.sqrt_pos.mpr (by positivity)).ne'
+    rw [Real.log_mul (inv_ne_zero hs_ne) (Real.exp_ne_zero _), Real.log_inv, Real.log_exp,
+      Real.log_sqrt (by positivity), Real.log_mul h2pi_pos.ne' hv.ne']
+    have hsq : (r_ijk - μ * h_ij) ^ 2 = (r_ijk - μ * h_ij) ^ 2 := rfl
+    field_simp [hv.ne']
+    ring
+
+/-- Exact `-2 log` identity linking the joint GLRT likelihood `glrtJointLikelihood` (Eq. (41))
+to the joint negative log-likelihood objective (Eq. (42)) on the positive-variance domain. -/
+theorem neg_two_mul_log_glrtJointLikelihood {N_a L : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
+    (hσ0 : 0 < σ_0_sq) {h : Fin N_a → Fin N_a → ℝ} (hv : ∀ i j, 0 < σ_s_sq * h i j + σ_0_sq)
+    (r : Fin N_a → Fin N_a → Fin L → ℝ) {s : Fin L → ℝ} (hs : ∀ k, s k = 0 ∨ s k = 1) :
+    -2 * Real.log (glrtJointLikelihood μ σ_s_sq σ_0_sq h r s) =
+      (N_a : ℝ) ^ 2 * (L : ℝ) * Real.log (2 * Real.pi) +
+        ∑ i : Fin N_a, ∑ j : Fin N_a,
+          ((∑ k ∈ Finset.univ.filter (fun k ↦ s k = 0),
+              (Real.log σ_0_sq + (r i j k) ^ 2 / σ_0_sq)) +
+            glrtOneSlotObj μ σ_s_sq σ_0_sq (r i j) s (h i j)) := by
+  have hlog_prod :
+      Real.log (glrtJointLikelihood μ σ_s_sq σ_0_sq h r s) =
+        ∑ i : Fin N_a, ∑ j : Fin N_a, ∑ k : Fin L,
+          Real.log (conditionalSignalPdf μ σ_s_sq σ_0_sq (h i j) (s k) (r i j k)) := by
+    rw [glrtJointLikelihood_def, Real.log_prod fun i _ ↦ (Finset.prod_pos fun j _ ↦
+      Finset.prod_pos fun k _ ↦ glrt_factor_pos hσ0 (hv i j) (hs k) (r i j k)).ne']
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Real.log_prod fun j _ ↦ (Finset.prod_pos fun k _ ↦
+      glrt_factor_pos hσ0 (hv i j) (hs k) (r i j k)).ne']
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    exact Real.log_prod fun k _ ↦ (glrt_factor_pos hσ0 (hv i j) (hs k) (r i j k)).ne'
+  rw [hlog_prod, Finset.mul_sum]
+  have hS0_eq : Finset.univ.filter (fun k : Fin L ↦ ¬s k = 1) =
+      Finset.univ.filter (fun k : Fin L ↦ s k = 0) := by
+    ext k
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    rcases hs k with h0 | h1
+    · simp [h0]
+    · simp [h1]
+  have hcell : ∀ i j : Fin N_a,
+      (-2 : ℝ) * ∑ k : Fin L,
+          Real.log (conditionalSignalPdf μ σ_s_sq σ_0_sq (h i j) (s k) (r i j k)) =
+        (L : ℝ) * Real.log (2 * Real.pi) +
+          ((∑ k ∈ Finset.univ.filter (fun k ↦ s k = 0),
+              (Real.log σ_0_sq + (r i j k) ^ 2 / σ_0_sq)) +
+            glrtOneSlotObj μ σ_s_sq σ_0_sq (r i j) s (h i j)) := by
+    intro i j
+    rw [Finset.mul_sum]
+    have hterm : ∑ k : Fin L,
+        (-2 : ℝ) * Real.log (conditionalSignalPdf μ σ_s_sq σ_0_sq (h i j) (s k) (r i j k)) =
+        ∑ k : Fin L, (Real.log (2 * Real.pi) +
+          if s k = 1 then
+            Real.log (σ_s_sq * h i j + σ_0_sq) +
+              (r i j k - μ * h i j) ^ 2 / (σ_s_sq * h i j + σ_0_sq)
+          else Real.log σ_0_sq + (r i j k) ^ 2 / σ_0_sq) := by
+      refine Finset.sum_congr rfl fun k _ ↦
+        neg_two_mul_log_conditionalSignalPdf hσ0 (hv i j) (hs k) (r i j k)
+    rw [hterm, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      nsmul_eq_mul, ← Finset.sum_filter_add_sum_filter_not Finset.univ (fun k : Fin L ↦ s k = 1)]
+    have hpart1 : ∑ k ∈ Finset.univ.filter (fun k : Fin L ↦ s k = 1),
+        (if s k = 1 then
+          Real.log (σ_s_sq * h i j + σ_0_sq) +
+            (r i j k - μ * h i j) ^ 2 / (σ_s_sq * h i j + σ_0_sq)
+        else Real.log σ_0_sq + (r i j k) ^ 2 / σ_0_sq) =
+        glrtOneSlotObj μ σ_s_sq σ_0_sq (r i j) s (h i j) := by
+      rw [glrtOneSlotObj_def]
+      refine Finset.sum_congr rfl fun k hk ↦ ?_
+      simp [(Finset.mem_filter.mp hk).2]
+    have hpart0 : ∑ k ∈ Finset.univ.filter (fun k : Fin L ↦ ¬s k = 1),
+        (if s k = 1 then
+          Real.log (σ_s_sq * h i j + σ_0_sq) +
+            (r i j k - μ * h i j) ^ 2 / (σ_s_sq * h i j + σ_0_sq)
+        else Real.log σ_0_sq + (r i j k) ^ 2 / σ_0_sq) =
+        ∑ k ∈ Finset.univ.filter (fun k ↦ s k = 0),
+          (Real.log σ_0_sq + (r i j k) ^ 2 / σ_0_sq) := by
+      rw [hS0_eq]
+      refine Finset.sum_congr rfl fun k hk ↦ ?_
+      have hk0 : s k = 0 := (Finset.mem_filter.mp hk).2
+      simp [hk0]
+    rw [hpart1, hpart0]
+    ring
+  have hsum_cells :
+      (∑ i : Fin N_a, (-2 : ℝ) * ∑ j : Fin N_a, ∑ k : Fin L,
+          Real.log (conditionalSignalPdf μ σ_s_sq σ_0_sq (h i j) (s k) (r i j k))) =
+        ∑ i : Fin N_a, ∑ j : Fin N_a,
+          ((L : ℝ) * Real.log (2 * Real.pi) +
+            ((∑ k ∈ Finset.univ.filter (fun k ↦ s k = 0),
+                (Real.log σ_0_sq + (r i j k) ^ 2 / σ_0_sq)) +
+              glrtOneSlotObj μ σ_s_sq σ_0_sq (r i j) s (h i j))) := by
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ ↦ hcell i j
+  rw [hsum_cells]
+  simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul]
+  ring
+
+/-- Equivalence between maximizing the joint GLRT likelihood (Eq. (41)) and minimizing the
+joint negative log-likelihood objective (Eq. (42)) over `(s, h)`. -/
+theorem glrt_joint_ml_iff_nll {N_a L : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
+    (hσ0 : 0 < σ_0_sq) {h₁ h₂ : Fin N_a → Fin N_a → ℝ}
+    (hv₁ : ∀ i j, 0 < σ_s_sq * h₁ i j + σ_0_sq)
+    (hv₂ : ∀ i j, 0 < σ_s_sq * h₂ i j + σ_0_sq)
+    (r : Fin N_a → Fin N_a → Fin L → ℝ) {s₁ s₂ : Fin L → ℝ}
+    (hs₁ : ∀ k, s₁ k = 0 ∨ s₁ k = 1) (hs₂ : ∀ k, s₂ k = 0 ∨ s₂ k = 1) :
+    glrtJointLikelihood μ σ_s_sq σ_0_sq h₁ r s₁ ≤
+      glrtJointLikelihood μ σ_s_sq σ_0_sq h₂ r s₂ ↔
+    (∑ i : Fin N_a, ∑ j : Fin N_a,
+      ((∑ k ∈ Finset.univ.filter (fun k ↦ s₂ k = 0),
+          (Real.log σ_0_sq + (r i j k) ^ 2 / σ_0_sq)) +
+        glrtOneSlotObj μ σ_s_sq σ_0_sq (r i j) s₂ (h₂ i j))) ≤
+    (∑ i : Fin N_a, ∑ j : Fin N_a,
+      ((∑ k ∈ Finset.univ.filter (fun k ↦ s₁ k = 0),
+          (Real.log σ_0_sq + (r i j k) ^ 2 / σ_0_sq)) +
+        glrtOneSlotObj μ σ_s_sq σ_0_sq (r i j) s₁ (h₁ i j))) := by
+  have hpos1 : 0 < glrtJointLikelihood μ σ_s_sq σ_0_sq h₁ r s₁ := by
+    rw [glrtJointLikelihood_def]
+    exact Finset.prod_pos fun i _ ↦ Finset.prod_pos fun j _ ↦
+      Finset.prod_pos fun k _ ↦ glrt_factor_pos hσ0 (hv₁ i j) (hs₁ k) (r i j k)
+  have hpos2 : 0 < glrtJointLikelihood μ σ_s_sq σ_0_sq h₂ r s₂ := by
+    rw [glrtJointLikelihood_def]
+    exact Finset.prod_pos fun i _ ↦ Finset.prod_pos fun j _ ↦
+      Finset.prod_pos fun k _ ↦ glrt_factor_pos hσ0 (hv₂ i j) (hs₂ k) (r i j k)
+  rw [← Real.log_le_log_iff hpos1 hpos2]
+  have hid1 := neg_two_mul_log_glrtJointLikelihood (μ := μ) hσ0 hv₁ r hs₁
+  have hid2 := neg_two_mul_log_glrtJointLikelihood (μ := μ) hσ0 hv₂ r hs₂
+  constructor <;> intro hle <;> linarith
+
+/-- Equivalence between maximizing `glrtJointLikelihood` (Eq. (41)) with respect to the
+channel matrix `h` at fixed sequence `s` and minimizing `∑_{i,j} glrtOneSlotObj` (Eq. (43)). -/
+theorem glrt_channel_ml_iff {N_a L : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
+    (hσ0 : 0 < σ_0_sq) {h₁ h₂ : Fin N_a → Fin N_a → ℝ}
+    (hv₁ : ∀ i j, 0 < σ_s_sq * h₁ i j + σ_0_sq)
+    (hv₂ : ∀ i j, 0 < σ_s_sq * h₂ i j + σ_0_sq)
+    (r : Fin N_a → Fin N_a → Fin L → ℝ) {s : Fin L → ℝ}
+    (hs : ∀ k, s k = 0 ∨ s k = 1) :
+    glrtJointLikelihood μ σ_s_sq σ_0_sq h₁ r s ≤
+      glrtJointLikelihood μ σ_s_sq σ_0_sq h₂ r s ↔
+    (∑ i : Fin N_a, ∑ j : Fin N_a, glrtOneSlotObj μ σ_s_sq σ_0_sq (r i j) s (h₂ i j)) ≤
+      (∑ i : Fin N_a, ∑ j : Fin N_a, glrtOneSlotObj μ σ_s_sq σ_0_sq (r i j) s (h₁ i j)) := by
+  rw [glrt_joint_ml_iff_nll hσ0 hv₁ hv₂ r hs hs]
+  simp only [Finset.sum_add_distrib]
+  constructor <;> intro hle <;> linarith
+
+/-- Joint GLRT likelihood optimality of the closed-form estimator `glrtOptimalChannelEst`
+(Eq. (41) + Eq. (44)): for fixed binary `s`, `h_{ij}^{opt}` maximizes
+`glrtJointLikelihood` over all `h` in the positive-variance domain. -/
+theorem glrt_joint_likelihood_le_optimal {N_a L : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
+    (hμ : 0 < μ) (hσs : 0 < σ_s_sq) (hσ0 : 0 < σ_0_sq)
+    (r : Fin N_a → Fin N_a → Fin L → ℝ) {s : Fin L → ℝ}
+    (hs : ∀ k, s k = 0 ∨ s k = 1) (hm : 0 < ∑ k : Fin L, s k)
+    (h_nondeg : ∀ i j, ∃ k, s k = 1 ∧ μ * σ_0_sq + σ_s_sq * r i j k ≠ 0)
+    {h : Fin N_a → Fin N_a → ℝ} (hv : ∀ i j, 0 < σ_s_sq * h i j + σ_0_sq) :
+    glrtJointLikelihood μ σ_s_sq σ_0_sq h r s ≤
+      glrtJointLikelihood μ σ_s_sq σ_0_sq
+        (fun i j ↦ glrtOptimalChannelEst μ σ_s_sq σ_0_sq (r i j) s) r s := by
+  have hv_opt : ∀ i j,
+      0 < σ_s_sq * glrtOptimalChannelEst μ σ_s_sq σ_0_sq (r i j) s + σ_0_sq :=
+    fun i j ↦ glrt_optimal_variance_pos hμ hσs hσ0 (r i j) hs hm (h_nondeg i j)
+  rw [glrt_channel_ml_iff hσ0 hv hv_opt r hs]
+  refine Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ ?_
+  exact glrtOptimalChannelEst_isGlobalMin hμ hσs hσ0 (r i j) hs hm (h_nondeg i j) (hv i j)
+
+/-- Equivalence between comparing two sequences `s₁, s₂` under the profiled GLRT likelihood
+(Eq. (41) evaluated at `h_{ij}^{opt}`) and comparing their concentrated objective values
+`glrtConcentratedObj` (Eq. (45)). -/
+theorem glrt_concentrated_ml_iff {N_a L : ℕ} {μ σ_s_sq σ_0_sq : ℝ}
+    (hμ : 0 < μ) (hσs : 0 < σ_s_sq) (hσ0 : 0 < σ_0_sq)
+    (r : Fin N_a → Fin N_a → Fin L → ℝ) {s₁ s₂ : Fin L → ℝ}
+    (hs₁ : ∀ k, s₁ k = 0 ∨ s₁ k = 1) (hs₂ : ∀ k, s₂ k = 0 ∨ s₂ k = 1)
+    (hm₁ : 0 < ∑ k : Fin L, s₁ k) (hm₂ : 0 < ∑ k : Fin L, s₂ k)
+    (h_nondeg₁ : ∀ i j, ∃ k, s₁ k = 1 ∧ μ * σ_0_sq + σ_s_sq * r i j k ≠ 0)
+    (h_nondeg₂ : ∀ i j, ∃ k, s₂ k = 1 ∧ μ * σ_0_sq + σ_s_sq * r i j k ≠ 0) :
+    glrtJointLikelihood μ σ_s_sq σ_0_sq
+        (fun i j ↦ glrtOptimalChannelEst μ σ_s_sq σ_0_sq (r i j) s₁) r s₁ ≤
+      glrtJointLikelihood μ σ_s_sq σ_0_sq
+        (fun i j ↦ glrtOptimalChannelEst μ σ_s_sq σ_0_sq (r i j) s₂) r s₂ ↔
+    glrtConcentratedObj μ σ_s_sq σ_0_sq r s₂ ≤ glrtConcentratedObj μ σ_s_sq σ_0_sq r s₁ := by
+  have hv₁ : ∀ i j,
+      0 < σ_s_sq * glrtOptimalChannelEst μ σ_s_sq σ_0_sq (r i j) s₁ + σ_0_sq :=
+    fun i j ↦ glrt_optimal_variance_pos hμ hσs hσ0 (r i j) hs₁ hm₁ (h_nondeg₁ i j)
+  have hv₂ : ∀ i j,
+      0 < σ_s_sq * glrtOptimalChannelEst μ σ_s_sq σ_0_sq (r i j) s₂ + σ_0_sq :=
+    fun i j ↦ glrt_optimal_variance_pos hμ hσs hσ0 (r i j) hs₂ hm₂ (h_nondeg₂ i j)
+  rw [glrt_joint_ml_iff_nll hσ0 hv₁ hv₂ r hs₁ hs₂,
+    glrt_concentrated_obj_eq hμ hσs r hs₁, glrt_concentrated_obj_eq hμ hσs r hs₂]
 
 /-- Rank-ordered candidate binary sequence assigning `1` to the top `m` slots under permutation
 `σ : Fin L ≃ Fin L` and `0` to the remaining `L - m` slots (lines 768–769). -/

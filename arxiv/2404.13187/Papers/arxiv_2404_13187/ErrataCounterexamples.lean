@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Byron Droguett, Claudio Bórquez, "Casimir
    effect of a rough membrane in an Aether-like Lorentz-violating scenario", arXiv:2404.13187
-   (v1), https://arxiv.org/abs/2404.13187v1, DOI: https://doi.org/10.1142/S0217751X24500982.
+   (v3), https://arxiv.org/abs/2404.13187v3, DOI: https://doi.org/10.1142/S0217751X24500982.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2404_13187.FiniteTempCasimir
 # Errata Counterexamples and Sharp Repairs
 
 Genuine-carrier concrete counterexamples and sharp repairs for the four mathematical
-discrepancies identified in `main.tex` (`arXiv:2404.13187v1`).
+discrepancies identified in `main.tex` (`arXiv:2404.13187v3`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ discrepancies identified in `main.tex` (`arXiv:2404.13187v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2404.13187v1`):
+- `main.tex` (`arXiv:2404.13187v3`):
   - Eq. (2.13), propagated to Eqs. (2.16)--(2.17), (3.1)--(3.2),
     (3.4)--(3.5), (3.8)--(3.14): `erratum1_*`.
   - Eq. (2.14): `erratum2_cosine_modes_counterexample`.

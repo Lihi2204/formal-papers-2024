@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ronald Katende, "Decentralized Neural
-   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v1),
+   Networks for Robust and Scalable Eigenvalue Computation", arXiv:2409.06746 (v2),
    https://arxiv.org/abs/2409.06746. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,12 +15,12 @@ public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Eigenspace.Matrix
 
 /-!
-# Preliminaries, Matrix Partitioning, and Collaborative Update Rules (`arXiv:2409.06746v1`, §§2–4)
+# Preliminaries, Matrix Partitioning, and Collaborative Update Rules (`arXiv:2409.06746v2`, §§2–4)
 
 This module formalizes the eigenvalue problem bridges, row-wise matrix partitioning, distributed
 collaborative eigenvalue update operators, and Definitions 1–8 from Sections 2, 3, and 4 of Ronald
 Katende, *"Decentralized Neural Networks for Robust and Scalable Eigenvalue Computation"*
-(`arXiv:2409.06746v1`).
+(`arXiv:2409.06746v2`).
 
 All definitions are stated on canonical `Mathlib` and `PaperLib` carriers:
 - `Module.End.HasEigenvalue`, `Matrix n n ℝ`, `Matrix.IsHermitian`, `Matrix.PosDef`, and
@@ -66,7 +66,7 @@ All definitions are stated on canonical `Mathlib` and `PaperLib` carriers:
 ## Source correspondence
 
 Corresponds to `Distributed_NN_Eigen_Paper.tex`
-(`arXiv:2409.06746v1`):
+(`arXiv:2409.06746v2`):
 - §2.1 (`lines 61–81`): `hasEigenvalue_toLin'_iff`, `RowPartition`, `RowPartition.rowSubmatrix`,
   `RowPartition.principalSubmatrix`.
 - §2.2.2 & §§3.2–3.3 (`lines 104–127, 145–178`): `localDiffUpdateStep`, `localDiffUpdateIterate`,
@@ -301,8 +301,7 @@ def rowEmb (P : RowPartition V n) (i : V) : Fin (P.blockSize i) ↪ n where
 /-- Entrywise evaluation of `RowPartition.rowEmb`. -/
 @[simp, grind =]
 theorem rowEmb_apply (P : RowPartition V n) (i : V) (r : Fin (P.blockSize i)) :
-    P.rowEmb i r = P.equiv ⟨i, r⟩ := by
-  rfl
+    P.rowEmb i r = P.equiv ⟨i, r⟩ := by rfl
 
 /-- Agent $i$'s row-block submatrix $\mathbf{A}^{(i)} \in \mathbb{R}^{k_i \times n}$ (§2.1.1). -/
 def rowSubmatrix (P : RowPartition V n) (A : Matrix n n ℝ) (i : V) :
@@ -311,15 +310,13 @@ def rowSubmatrix (P : RowPartition V n) (A : Matrix n n ℝ) (i : V) :
 
 /-- Definitional expansion of `RowPartition.rowSubmatrix`. -/
 theorem rowSubmatrix_def (P : RowPartition V n) (A : Matrix n n ℝ) (i : V) :
-    P.rowSubmatrix A i = A.submatrix (P.rowEmb i) id := by
-  rfl
+    P.rowSubmatrix A i = A.submatrix (P.rowEmb i) id := by rfl
 
 /-- Entrywise evaluation of `RowPartition.rowSubmatrix`. -/
 @[simp, grind =]
 theorem rowSubmatrix_apply (P : RowPartition V n) (A : Matrix n n ℝ) (i : V)
     (r : Fin (P.blockSize i)) (c : n) :
-    P.rowSubmatrix A i r c = A (P.rowEmb i r) c := by
-  rfl
+    P.rowSubmatrix A i r c = A (P.rowEmb i r) c := by rfl
 
 /-- Agent $i$'s square $k_i \times k_i$ principal block submatrix
 $\mathbf{A}^{(i)}_{\mathrm{prin}} \in \mathbb{R}^{k_i \times k_i}$ (§2.1.2 & §4.3). -/
@@ -329,15 +326,13 @@ def principalSubmatrix (P : RowPartition V n) (A : Matrix n n ℝ) (i : V) :
 
 /-- Definitional expansion of `RowPartition.principalSubmatrix`. -/
 theorem principalSubmatrix_def (P : RowPartition V n) (A : Matrix n n ℝ) (i : V) :
-    P.principalSubmatrix A i = A.submatrix (P.rowEmb i) (P.rowEmb i) := by
-  rfl
+    P.principalSubmatrix A i = A.submatrix (P.rowEmb i) (P.rowEmb i) := by rfl
 
 /-- Entrywise evaluation of `RowPartition.principalSubmatrix`. -/
 @[simp, grind =]
 theorem principalSubmatrix_apply (P : RowPartition V n) (A : Matrix n n ℝ) (i : V)
     (r c : Fin (P.blockSize i)) :
-    P.principalSubmatrix A i r c = A (P.rowEmb i r) (P.rowEmb i c) := by
-  rfl
+    P.principalSubmatrix A i r c = A (P.rowEmb i r) (P.rowEmb i c) := by rfl
 
 /-- Every principal block submatrix of a symmetric matrix is symmetric. -/
 theorem isHermitian_principalSubmatrix (P : RowPartition V n) {A : Matrix n n ℝ}
@@ -379,8 +374,7 @@ def RowPartition.flattenPrincipalSubmatrix {V n : Type*} [Fintype V] [Fintype n]
 /-- Definitional expansion of `RowPartition.flattenPrincipalSubmatrix`. -/
 theorem RowPartition.flattenPrincipalSubmatrix_def {V n : Type*} [Fintype V] [Fintype n]
     (P : RowPartition V n) (A : Matrix n n ℝ) (i : V) :
-    P.flattenPrincipalSubmatrix A i = flattenSquareMatrix (P.principalSubmatrix A i) := by
-  rfl
+    P.flattenPrincipalSubmatrix A i = flattenSquareMatrix (P.principalSubmatrix A i) := by rfl
 
 /-- Canonical uniform row partition of `Fin (m * b)` across `m` agents, each holding a block of
 `b` rows. -/

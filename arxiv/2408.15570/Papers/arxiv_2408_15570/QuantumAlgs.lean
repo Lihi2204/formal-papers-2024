@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Suruga, "Direct sum theorems beyond
-   query complexity", arXiv:2408.15570, https://arxiv.org/abs/2408.15570, DOI:
+   query complexity", arXiv:2408.15570v1, https://arxiv.org/abs/2408.15570, DOI:
    https://doi.org/10.1109/ISIT63088.2025.11195428. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Randomized Adaptive Quantum Oracle Algorithms and Quantum Fact 3
 
 Sections 2.2, 3, and 4–6 (`Preliminaries.tex:56–126`, `Technical.tex:19–33`) of Daiki Suruga,
-*Direct sum theorems beyond query complexity* (`arXiv:2408.15570`):
+*Direct sum theorems beyond query complexity* (`arXiv:2408.15570v1`):
 
 ## Main definitions & results
 
@@ -1135,12 +1135,12 @@ and `i`-th classical output belong to `F (θ i)`. -/
 theorem mem_qCoordTarget_iff {Θ HOut COut : Type*} [Fintype HOut]
     (F : Θ → Set (DensityState HOut × COut)) {n : ℕ} (i : Fin n) (θ : Fin n → Θ)
     (p : DensityState (Fin n → HOut) × (Fin n → COut)) :
-    p ∈ qCoordTarget F i θ ↔ (p.1.marginal i, p.2 i) ∈ F (θ i) := Iff.rfl
+    p ∈ qCoordTarget F i θ ↔ (p.1.marginal i, p.2 i) ∈ F (θ i) := by rfl
 
 theorem mem_qJointTarget_iff {Θ HOut COut : Type*} [Fintype HOut]
     (F : Θ → Set (DensityState HOut × COut)) (n : ℕ) (θ : Fin n → Θ)
     (p : DensityState (Fin n → HOut) × (Fin n → COut)) :
-    p ∈ qJointTarget F n θ ↔ ∀ i : Fin n, (p.1.marginal i, p.2 i) ∈ F (θ i) := Iff.rfl
+    p ∈ qJointTarget F n θ ↔ ∀ i : Fin n, (p.1.marginal i, p.2 i) ∈ F (θ i) := by rfl
 
 theorem qJointTarget_eq_iInter {Θ HOut COut : Type*} [Fintype HOut]
     (F : Θ → Set (DensityState HOut × COut)) (n : ℕ) (θ : Fin n → Θ) :

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Valery V. Ryzhikov,
 "Around Krygin-Atkinson, Shneiberg theorems, the recurrence with zero integrals",
-arXiv:2411.13486 (v1), https://arxiv.org/abs/2411.13486.
+arXiv:2411.13486 (v2), https://arxiv.org/abs/2411.13486.
 Original paper copyright (c) 2024 Valery V. Ryzhikov, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import PaperLib.Dynamics.Ergodic.HopfDecomposition
 # Infinite Krygin–Atkinson Theorem and Kakutani Induced Cylindrical Cascades
 
 This module formalizes Section 3 of Valery V. Ryzhikov, *Around Krygin-Atkinson, Shneiberg
-theorems, the recurrence with zero integrals* (`arXiv:2411.13486v1`), establishing the infinite
+theorems, the recurrence with zero integrals* (`arXiv:2411.13486v2`), establishing the infinite
 Krygin–Atkinson theorem via Kakutani's induced transformation and induced cocycle on a
 finite-measure subset, automatic conservativity of ergodic automorphisms on atomless spaces, and an
 explicit counterexample on $(\mathbb{Z}, \mu_{\mathrm{cnt}})$ witnessing the necessity of
@@ -76,7 +76,7 @@ conservativity or atomlessness on standard Borel $\sigma$-finite spaces.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2411.13486v1`), Section 3:
+Corresponds to `main.tex` (`arXiv:2411.13486v2`), Section 3:
 - Induced transformation $\tilde S x = S^{n(x)} x$, induced cocycle
   $\tilde f(x) = \sum_{i = 0}^{n(x) - 1} f(S^i x)$, ergodicity of $\tilde S$ on $A$, and identity
   $\int_A \tilde f\,d\mu = \int_X f\,d\mu$ (`main.tex` lines 157–164; Russian lines 374–381):
@@ -99,7 +99,7 @@ Corresponds to `main.tex` (`arXiv:2411.13486v1`), Section 3:
 
 ## Formalization notes
 
-In `arXiv:2411.13486v1` (`main.tex` lines 151–154; Russian lines 367–370), the infinite
+In `arXiv:2411.13486v2` (`main.tex` lines 151–154; Russian lines 367–370), the infinite
 Krygin–Atkinson assertion is stated for an arbitrary ergodic automorphism $S$ of a standard space
 $(X, \mu)$ with $\sigma$-finite measure without excluding atomic dissipative orbits (or assuming
 conservativity of $S$). On $X = \mathbb{Z}$ with counting measure $\mu = \mu_{\mathrm{cnt}}$, the

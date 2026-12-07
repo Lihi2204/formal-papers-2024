@@ -72,10 +72,10 @@ functors, and natural transformations under standard Lean axioms:
 
 ## Source correspondence
 
-* Section 2, Subsection 2.1 ("Vertical Section Decomposition",
-  Figure `\ref{fig:fsd}`) and Subsection 2.2 ("Equivalent Expression", Figures `\ref{fig:EE}` and
-  `EE_nat.pdf`) of Vincent Abbott and Gioele Zardini, *Functor String Diagrams: A Novel Approach
-  to Flexible Diagrams for Applied Category Theory*, `arXiv:2404.00249`.
+* Section 2, Subsection 2.1 ("Vertical Section Decomposition", `fig:fsd`) and Subsection 2.2
+  ("Equivalent Expression", `fig:EE` and `EE_nat.pdf`) of Vincent Abbott and Gioele Zardini,
+  *Functor String Diagrams: A Novel Approach to Flexible Diagrams for Applied Category Theory*,
+  `arXiv:2404.00249`.
 
 ## Formalization Notes
 

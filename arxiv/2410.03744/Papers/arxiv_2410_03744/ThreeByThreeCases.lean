@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petr Blaschke, "Coval description of the
-   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v1),
+   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v3),
    https://arxiv.org/abs/2410.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ Formalization of the Kippenhahn dual correspondence remark (§4.1), Proposition 
 the $A_0$ degree-6 Kippenhahn curve, non-trillipse refutation, and two-term coval (§1), and the
 $3 \times 3$ specialization of the main coval theorem (§4.3) from Petr Blaschke's *Coval
 description of the boundary of a numerical range and the secondary values of a matrix*
-(`arXiv:2410.03744v1`).
+(`arXiv:2410.03744v3`).
 
 ## Main declarations
 
@@ -81,7 +81,7 @@ description of the boundary of a numerical range and the secondary values of a m
 
 ## Source correspondence
 
-- `covalnumrange3rev.tex` (`arXiv:2410.03744v1`): trial trillipse refutation
+- `covalnumrange3rev.tex` (`arXiv:2410.03744v3`): trial trillipse refutation
   `\label{trialtrillipse}` and Kippenhahn curve `\label{n3example}` (L167–198), Proposition
   `\label{P2}` (L205–210, L353–355), $A_0$ coval (L241–244), Kippenhahn Remark (L1090–1105),
   Corollary `\label{3by3cor}` (L1578–1664), Cardioid Example (L1665–1709), Corollary (L1713–1719),

@@ -63,17 +63,14 @@ Intuitionistic Modal Logic with an Application to the Logic of Branching Spaceti
 ## Source correspondence
 
 - Compiled source `main.tex` (`arXiv:2410.13078v1`):
-  - `\label{proposition:NecessityOnOmegaIsTrivial}` (Proposition 4.8, `main.tex` L2276–2317):
-    `alexandrovInt_terminal_eq_id`.
-  - `\label{corollary:barcanformula}` (Corollary 4.9, `main.tex` L2319–2338): `barcan_forall_box`,
-    `barcan_exists_box`.
-  - `\label{example:derededictoconversefalse}` (Example 4.11, `main.tex` L2359–2389):
+  - Proposition 4.8 (`main.tex` L2276–2317): `alexandrovInt_terminal_eq_id`.
+  - Corollary 4.9 (`main.tex` L2319–2338): `barcan_forall_box`, `barcan_exists_box`.
+  - Example 4.11 (`main.tex` L2359–2389):
     `setAlexandrovInt_even_eq_empty`, `example_dere_dedicto_converse_false`.
-  - `\label{proposition:possibilitytrivialonOmega}` (Proposition 4.12, `main.tex` L2397–2472):
-    `alexandrovCl_terminal_eq_id`.
-  - `\label{corollary:barcanredux}` (Corollary 4.13 & Remark 4.14, `main.tex` L2474–2503):
+  - Proposition 4.12 (`main.tex` L2397–2472): `alexandrovCl_terminal_eq_id`.
+  - Corollary 4.13 & Remark 4.14 (`main.tex` L2474–2503):
     `barcan_diamond_forall`, `barcan_diamond_exists`, `barcan_exists_diamond_converse`.
-  - `\label{example:invalidateBarcanconverse}` (Example 4.15, `main.tex` L2505–2585): `simpleH1Sub`,
+  - Example 4.15 (`main.tex` L2505–2585): `simpleH1Sub`,
     `simpleWorld_forall_simpleH1_eNeg1`, `simpleWorld_forall_diamond_simpleH1_eNeg1`,
     `simpleWorld_forall_simpleH1_e2`, `simpleWorld_forall_diamond_simpleH1_e2`,
     `example_invalidate_barcan_converse`.
@@ -85,7 +82,7 @@ Intuitionistic Modal Logic with an Application to the Logic of Branching Spaceti
 
 ## Formalization Notes
 
-- In Example 4.15 (`\label{example:invalidateBarcanconverse}`, `main.tex` L2526), the displayed
+- In Example 4.15 (`main.tex` L2526), the displayed
   diagram for `H₁` places `{h₁, h₂}` at `e0` and `eNeg1`, whereas the accompanying computation
   (`main.tex` L2537, L2566–2573) treats `H₁` as "`h₁` occurs" with `φ_{eNeg1}(h₂) = ∅`. This
   module formalizes the intended subobject `simpleH1Sub` (`h.1 = simpleH1`).

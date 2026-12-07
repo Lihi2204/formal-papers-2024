@@ -1,5 +1,7 @@
 # Formalization of *A universal robust bound for the intrinsic Bayes factor* (`arXiv:2402.06112`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Richard Clare, *A universal robust bound for the intrinsic Bayes factor*, `arXiv:2402.06112` (2024-02-08, `math.ST`), inside `namespace Papers.arxiv_2402_06112` and exported via `Papers/arxiv_2402_06112.lean`.
 
 ## Formalization Notes
@@ -166,7 +168,7 @@ The notes below record mathematical statement discrepancies identified in the co
 - **Title**: *A universal robust bound for the intrinsic Bayes factor*
 - **Author(s)**: Richard Clare
 - **Copyright**: Copyright © 2024 Richard Clare (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.06112 (`arXiv:2402.06112`); arXiv math.ST (2024)
+- **Source**: https://arxiv.org/abs/2402.06112 (`arXiv:2402.06112v1`); arXiv math.ST (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

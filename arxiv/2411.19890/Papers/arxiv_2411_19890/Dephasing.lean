@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paula Belzig, Li Gao, Graeme Smith, Peixue
-   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890,
+   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890v3,
    https://arxiv.org/abs/2411.19890, DOI: https://doi.org/10.1007/s00220-025-05474-4. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.Entropy
 import TauCeti.LinearAlgebra.Matrix.PosSemidef
 
 /-!
-# Relative Expansion and Contraction for Dephasing Channels (`arXiv:2411.19890`)
+# Relative Expansion and Contraction for Dephasing Channels (`arXiv:2411.19890v3`)
 
 Formalization of Section 5.2 and Table 1 rows 3–4 for generalized dephasing channels
 $\Phi_\Gamma$ and qubit dephasing channels $\Phi_p$:
@@ -32,10 +32,10 @@ $\Phi_\Gamma$ and qubit dephasing channels $\Phi_p$:
   `relContractionCoeff_dephasing_eq_one_of_comp`,
   `relContractionCoeff_dephasing_eq_one_of_hadamard`, `relContractionCoeff_qubitDephasing_eq_one`,
   `relContractionCoeff_qubitDephasing_gt_one`, `relContractionCoeff_dephasing_counterexample`).
-- Proposition 5.4 and Example 5.5 (`dephasingHatMatrix`, `prop_five_four_counterexample`,
+- Proposition 5.5 and Example 5.6 (`dephasingHatMatrix`, `prop_five_four_counterexample`,
   `example_five_five_counterexample_zero`, `example_five_five_counterexample_not_psd`,
   `prop_five_four_repaired`, `example_five_five_repaired`).
-- Proposition 5.6 (`qubitDephasingChannel_blochState`, `relExpansionCoeff_qubitDephasing_pos`).
+- Proposition 5.7 (`qubitDephasingChannel_blochState`, `relExpansionCoeff_qubitDephasing_pos`).
 
 ## Source correspondence
 
@@ -311,9 +311,9 @@ theorem relContractionCoeff_dephasing_counterexample :
 
 end ContractionCoeffs
 
-/-! ### Proposition 5.4 and Example 5.5: Counterexamples and Sharp Repairs -/
+/-! ### Proposition 5.5 and Example 5.6: Counterexamples and Sharp Repairs -/
 
-section Prop54AndExample55
+section Prop55AndExample56
 
 private lemma qubitDephasingMatrix_eq_of_mem {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 2) :
     qubitDephasingMatrix p = !![(1 : ℂ), ((1 - p : ℝ) : ℂ); ((1 - p : ℝ) : ℂ), (1 : ℂ)] := by
@@ -340,7 +340,7 @@ private lemma hadamard_le_hadamard {m : Type*} {A B σ : Matrix m m ℂ}
     ext i j; simp [Matrix.hadamard_apply]; ring]
   exact (Matrix.le_iff.mp hAB).hadamard hσ
 
-/-- The auxiliary matrix $\widehat{\Gamma}$ from Eq. `(eq:def)` (`Final.tex:998-1002`):
+/-- The auxiliary matrix $\widehat{\Gamma}$ from Eq. (58) (`Final.tex:998-1002`):
 $\widehat{\Gamma}_{ij} = 0$ if $\Gamma'_{ij} = 0$, and
 $\frac{\Gamma'_{ij} - (1 - \varepsilon)\Gamma_{ij}}{\varepsilon \Gamma'_{ij}}$ otherwise. -/
 @[expose] def dephasingHatMatrix {m : Type*} (Γ Γ' : Matrix m m ℂ) (ε : ℝ) : Matrix m m ℂ :=
@@ -409,9 +409,9 @@ private lemma relExpansionCoeff_dephasing_eq_zero_of_one_zero_one
     rw [hNρ, hNσ, Matrix.relativeEntropy_self]; simp
   rw [relExpansionCoeff_def]; exact le_antisymm (h0_eq ▸ sInf_le hmem) zero_le
 
-/-- **Counterexample to literal Proposition 5.4** (`Final.tex:992-1009`): taking
+/-- **Counterexample to literal Proposition 5.5** (`Final.tex:992-1009`): taking
 $\Gamma = \begin{pmatrix} 1 & 1/5 \\ 1/5 & 1 \end{pmatrix}$, $\Gamma' = I_2$, and
-$\varepsilon = 1/4$ satisfies every literal hypothesis of Proposition 5.4 (both PSD, entries in
+$\varepsilon = 1/4$ satisfies every literal hypothesis of Proposition 5.5 (both PSD, entries in
 $[0, 1]$, diagonal `1`, $(1 - \varepsilon)\Gamma \le \Gamma' \le (1 + \varepsilon)\Gamma$, and
 $\widehat{\Gamma} = I_2$ PSD), yet $\widecheck{\eta}_{\Phi_{\Gamma'}, \Phi_\Gamma} = 0$. -/
 theorem prop_five_four_counterexample :
@@ -456,7 +456,7 @@ theorem prop_five_four_counterexample :
     [exact ⟨1, by simp, by simp [Γ']⟩; exact ⟨0, by simp, by simp [Γ']⟩;
      exact ⟨0, by simp, by simp [Γ']⟩; exact ⟨1, by simp, by simp [Γ']⟩]
 
-/-- **First counterexample to Example 5.5** (`Final.tex:1045-1056`): for $p = 4/5$, $p' = 1$,
+/-- **First counterexample to Example 5.6** (`Final.tex:1045-1056`): for $p = 4/5$, $p' = 1$,
 $\varepsilon = 1/4$, we have $0 < p < p' \le (1 + \varepsilon)p$ and $p' \le 1$, yet
 $\widecheck{\eta}_{\Phi_{p'}, \Phi_p} = 0$. -/
 theorem example_five_five_counterexample_zero :
@@ -482,7 +482,7 @@ theorem example_five_five_counterexample_zero :
   exact relExpansionCoeff_dephasing_eq_zero_of_one_zero_one (qubitDephasingMatrix p)
     (qubitDephasingMatrix_posSemidef (by norm_num)) (qubitDephasingMatrix_diag p) (by simp [hΓ])
 
-/-- **Second counterexample to Example 5.5** (`Final.tex:1045-1056`): even with $p' < 1$
+/-- **Second counterexample to Example 5.6** (`Final.tex:1045-1056`): even with $p' < 1$
 ($p = 3/4$, $p' = 15/16$, $\varepsilon = 1/4$), $\widehat{\Gamma}$ need not be positive
 semidefinite ($\widehat{\Gamma}_{01} = -8$). -/
 theorem example_five_five_counterexample_not_psd :
@@ -505,7 +505,7 @@ theorem example_five_five_counterexample_not_psd :
     norm_num
   linarith
 
-/-- **Repaired Proposition 5.4** (`Final.tex:992-1009`): adding the entrywise support hypothesis
+/-- **Repaired Proposition 5.5** (`Final.tex:992-1009`): adding the entrywise support hypothesis
 $\Gamma'_{ij} = 0 \implies \Gamma_{ij} = 0$ ensures $\Phi_{\widehat{\Gamma}} \circ \Phi_{\Gamma'}
 = \Phi_{\widetilde{\Gamma}}$ and yields
 $\widecheck{\eta}_{\Phi_{\Gamma'}, \Phi_\Gamma} \ge
@@ -587,7 +587,7 @@ theorem prop_five_four_repaired {m : Type*} [Fintype m] [DecidableEq m]
         mul_le_mul_of_nonneg_left h2 zero_le
     _ ≤ _ := h1
 
-/-- **Repaired Example 5.5** (`Final.tex:1045-1056`): adding $p' - p \le
+/-- **Repaired Example 5.6** (`Final.tex:1045-1056`): adding $p' - p \le
 \frac{2\varepsilon}{1 + \varepsilon}(1 - p)$ to $0 < p < p' \le (1 + \varepsilon)p$ and
 $\varepsilon \in (0, 1/2)$ guarantees $p' < 1$ and $\widehat{\Gamma} \ge 0$, yielding
 $\widecheck{\eta}_{\Phi_{p'}, \Phi_p} \ge
@@ -641,11 +641,11 @@ theorem example_five_five_repaired {p p' ε : ℝ} (hp : p ∈ Set.Icc (0 : ℝ)
   exact prop_five_four_repaired (qubitDephasingMatrix_posSemidef hp) (qubitDephasingMatrix_diag p)
     (qubitDephasingMatrix_posSemidef hp') (qubitDephasingMatrix_diag p') hε hlo hhi hhat hsupp
 
-end Prop54AndExample55
+end Prop55AndExample56
 
-/-! ### Proposition 5.6: Positivity of Qubit Dephasing Relative Expansion -/
+/-! ### Proposition 5.7: Positivity of Qubit Dephasing Relative Expansion -/
 
-section Prop56
+section Prop57
 
 private lemma fin3_dotProduct_self_pos {v : Fin 3 → ℝ} (hv : v ≠ 0) : 0 < v ⬝ᵥ v := by
   refine lt_of_le_of_ne (by simp only [dotProduct, Fin.sum_univ_three, ← sq]; positivity)
@@ -682,7 +682,7 @@ theorem qubitDephasingChannel_blochState_affine (p : ℝ) (hp : p ∈ Set.Icc (0
       blochState (Matrix.diagonal ![1 - p, 1 - p, 1] *ᵥ w + 0) := by
   rw [add_zero, qubitDephasingChannel_blochState]
 
-/-- Case $p_1 \le p_2$ of Proposition 5.6: $\Phi_{p_2} = \Phi_q \circ \Phi_{p_1}$ with
+/-- Case $p_1 \le p_2$ of Proposition 5.7: $\Phi_{p_2} = \Phi_q \circ \Phi_{p_1}$ with
 $1 - q = \frac{1 - p_2}{1 - p_1} \in (0, 1]$, so $\widecheck{\eta}_{\Phi_{p_1}, \Phi_{p_2}} \ge 1$.
 -/
 theorem le_relExpansionCoeff_qubitDephasing_of_le {p₁ p₂ : ℝ} (hp₁ : p₁ ∈ Set.Ioo (0 : ℝ) 1)
@@ -864,7 +864,7 @@ private lemma qubitDephasing_angle_bound {p₁ p₂ : ℝ} (hp₁ : p₁ ∈ Set
       (2 / (1 - qubitAuxF r₀) + K + 1) * qubitAngleFactor w₁ y₁).trans
         (mul_le_mul_of_nonneg_right (le_max_right _ _) hQ₁_nn)
 
-/-- Case $p_2 < p_1$ of Proposition 5.6 (`Final.tex:1062-1160`): constructive positive lower
+/-- Case $p_2 < p_1$ of Proposition 5.7 (`Final.tex:1062-1160`): constructive positive lower
 bound on $\widecheck{\eta}_{\Phi_{p_1}, \Phi_{p_2}}$ via Lemma 4.5. -/
 theorem le_relExpansionCoeff_qubitDephasing_of_gt {p₁ p₂ : ℝ} (hp₁ : p₁ ∈ Set.Ioo (0 : ℝ) 1)
     (hp₂ : p₂ ∈ Set.Ioo (0 : ℝ) 1) (hlt : p₂ < p₁) :
@@ -921,7 +921,7 @@ theorem le_relExpansionCoeff_qubitDephasing_of_gt {p₁ p₂ : ℝ} (hp₁ : p�
     linarith [show c₄ * (p₁ * (2 - p₁) * (w 0 ^ 2 + w 1 ^ 2)) =
       p₂ * (2 - p₂) * (w 0 ^ 2 + w 1 ^ 2) by rw [← mul_assoc, hc₄_mul]]
 
-/-- **Proposition 5.6** (`Final.tex:1062-1160`, Table 1 row 4): for
+/-- **Proposition 5.7** (`Final.tex:1062-1160`, Table 1 row 4): for
 any $p_1, p_2 \in (0, 1)$, $\widecheck{\eta}_{\Phi_{p_1}, \Phi_{p_2}} > 0$. -/
 theorem relExpansionCoeff_qubitDephasing_pos {p₁ p₂ : ℝ} (hp₁ : p₁ ∈ Set.Ioo (0 : ℝ) 1)
     (hp₂ : p₂ ∈ Set.Ioo (0 : ℝ) 1) :
@@ -932,7 +932,7 @@ theorem relExpansionCoeff_qubitDephasing_pos {p₁ p₂ : ℝ} (hp₁ : p₁ ∈
   · obtain ⟨c, hc, hle⟩ := le_relExpansionCoeff_qubitDephasing_of_gt hp₁ hp₂ hlt
     exact lt_of_lt_of_le (ENNReal.ofReal_pos.mpr hc) hle
 
-end Prop56
+end Prop57
 
 end Papers.arxiv_2411_19890
 

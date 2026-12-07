@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hesam Nikpey, Saswati Sarkar, Shirin Saeedi
-   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v1),
+   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v2),
    https://arxiv.org/abs/2412.17751. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ public import Mathlib.Combinatorics.SimpleGraph.Finite
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Appendix A for `arXiv:2412.17751v1`
+# Appendix A for `arXiv:2412.17751v2`
 
 Formalizes Appendix A (`app:hypmodel`, `main.tex:1426-1446`) of Hesam Nikpey, Saswati Sarkar, and
 Shirin Saeedi Bidokhti, *"Group Testing with General Correlation Using Hypergraphs"*
-(`arXiv:2412.17751v1`):
+(`arXiv:2412.17751v2`):
 
 1. **Graph-Based Random Subgraph Models (`main.tex:1426-1436`)**:
    - Spanning edge-faulty subgraph model on a base graph $H_0$ (`subgraphOfEdges`,

@@ -16,10 +16,10 @@ public import PaperLib.Analysis.LipschitzMaxwellRegularity.ConvexDirichletShift
 public import PaperLib.Analysis.Sobolev.Duality.Riesz
 public import Mathlib.Analysis.LocallyConvex.WeakSpace
 public import Mathlib.Analysis.Normed.Module.DoubleDual
-public import Papers.arxiv_2412_01918.NarrowConvexSobolev
 public import TauCeti.Analysis.Sobolev.W1p.ChainRule
 public import TauCeti.Analysis.Sobolev.Wkp.Laplacian
 
+import Papers.arxiv_2412_01918.NarrowConvexSobolev
 import PaperLib.Analysis.EllipticBoundarySystems.SobolevEmbeddingTools
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic

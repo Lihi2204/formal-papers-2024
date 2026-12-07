@@ -1,5 +1,7 @@
 # Distance to Transitivity: New Parameters for Taming Reachability in Temporal Graphs (`arXiv:2406.19514`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **Arnaud Casteigts, Nils Morawietz, and Petra Wolf**, *"Distance to Transitivity: New Parameters for Taming Reachability in Temporal Graphs"* (`arXiv:2406.19514`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2406_19514` and exported via `Papers/arxiv_2406_19514.lean`.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of **Arnaud Casteigts, Nils Morawietz, and Petr
 - **Title**: *Distance to Transitivity: New Parameters for Taming Reachability in Temporal Graphs*
 - **Author(s)**: Arnaud Casteigts, Nils Morawietz, Petra Wolf
 - **Copyright**: Copyright (c) 2024 Arnaud Casteigts, Nils Morawietz, and Petra Wolf (`\Copyright{Arnaud Casteigts, Nils Morawietz, and Petra Wolf}`)
-- **Source**: https://arxiv.org/abs/2406.19514 (`arXiv:2406.19514`)
+- **Source**: https://arxiv.org/abs/2406.19514 (`arXiv:2406.19514v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

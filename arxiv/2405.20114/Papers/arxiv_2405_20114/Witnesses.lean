@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rustem Islamov, Yuan Gao, Sebastian U.
    Stich, "Towards Faster Decentralized Stochastic Optimization with Communication Compression",
-   arXiv:2405.20114 (v1), https://arxiv.org/abs/2405.20114. Original paper copyright (c) 2024
+   arXiv:2405.20114 (v2), https://arxiv.org/abs/2405.20114. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Probability.Independence.Integration
 
 Formalization in Lean with standard Lean axioms of a concrete two-client (`n = 2`),
 two-coordinate (`d = 2`) synthetic heterogeneous least-squares optimization instance from
-Section 4.1 of `arXiv:2405.20114v1` on a countable-horizon independent product probability space
+Section 4.1 of `arXiv:2405.20114v2` on a countable-horizon independent product probability space
 (`Measure.infinitePi`), simultaneously satisfying all standing and theorem-specific assumptions of
 Theorems 1, 2, and 3 and Remarks 2, 3, and 4 with incomplete lazy gossip (`ρ = 1 / 2`),
 randomized `Rand-1` compression (`α = 1 / 2`), non-zero stochastic gradient variance (`σ = 1`),

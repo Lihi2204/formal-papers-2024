@@ -1,13 +1,15 @@
 # Positive Codegree Andrásfai–Erdős–Sós Theorem for the Generalized Triangle
 
-Formalization in Lean 4 of Xizhi Liu, Sijie Ren, and Jian Wang, *"Positive codegree Andrásfai–Erdős–Sós theorem for the generalized triangle"* (`arXiv:2411.07090v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Xizhi Liu, Sijie Ren, and Jian Wang, *"Positive codegree Andrásfai–Erdős–Sós theorem for the generalized triangle"* (`arXiv:2411.07090v2`).
 
 ## Source & Attribution
 
 - **Title**: *Positive codegree Andrásfai–Erdős–Sós theorem for the generalized triangle*
 - **Author(s)**: Xizhi Liu, Sijie Ren, Jian Wang
 - **Copyright**: Copyright © 2024 Xizhi Liu, Sijie Ren, Jian Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.07090 (`arXiv:2411.07090v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2411.07090 (`arXiv:2411.07090v2`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ Formalization in Lean 4 of Xizhi Liu, Sijie Ren, and Jian Wang, *"Positive codeg
 
 ## Mathematical Scope
 
-This formalization covers all definitions, preliminaries, main theorems, remarks, and corollaries of `arXiv:2411.07090v1` (with Theorem 1.1 restated conditionally on `F5MinDegreeThresholdHypothesis` for the unrefereed preprint `arXiv:2410.20832` and Theorem 3.2 refuted as printed and proved under the sharp corrected vertex threshold; see [Formalization Notes](#formalization-notes)), built on `TauCeti.UniformHypergraph` and reusable positive-codegree leaf modules in `PaperLib.Combinatorics.Hypergraph.PositiveCodegree.{Basic,Families,CliqueExpansion}` and `PaperLib.Combinatorics.ExtremalGraphTheory.TriangleDegreeThreshold`. Every theorem is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all definitions, preliminaries, main theorems, remarks, and corollaries of `arXiv:2411.07090v2` (with Theorem 1.1 restated conditionally on `F5MinDegreeThresholdHypothesis` for the unrefereed preprint `arXiv:2410.20832` and Theorem 3.2 refuted as printed and proved under the sharp corrected vertex threshold; see [Formalization Notes](#formalization-notes)), built on `TauCeti.UniformHypergraph` and reusable positive-codegree leaf modules in `PaperLib.Combinatorics.Hypergraph.PositiveCodegree.{Basic,Families,CliqueExpansion}` and `PaperLib.Combinatorics.ExtremalGraphTheory.TriangleDegreeThreshold`. Every theorem is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section 1 (Main Results, Remarks, and Corollaries)**:
   - **Theorem 1.2**: For every $r \ge 3$ and every finite $r$-uniform hypergraph $\mathcal{H}$ on $n \ge \frac{(r-1)(2r+1)}{2}$ vertices, if $\mathcal{H}$ is $T_r$-free and $\delta_{r-1}^+(\mathcal{H}) > \frac{2n}{2r+1}$, then $\mathcal{H}$ is $r$-partite (`Papers.arxiv_2411_07090.isRPartite_of_not_embeds_genTriangle_of_minPosCodegree_gt` and `isRPartite_of_not_embeds_genTriangle_of_minPosCodegree_gt_real`). Proved unconditionally in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -58,7 +60,7 @@ This formalization covers all definitions, preliminaries, main theorems, remarks
 
 ### 1. Vertex-Count Threshold in Printed Theorem 3.2
 
-- **Compiled Source Location**: `CodegreeAES-F5.tex`, Section 3, Theorem 3.2 (lines 463–465) and Fact 3.1 (lines 456–459), in `arXiv:2411.07090v1` (2024-11-11).
+- **Compiled Source Location**: `CodegreeAES-F5.tex`, Section 3, Theorem 3.2 (lines 463–465) and Fact 3.1 (lines 456–459), in `arXiv:2411.07090v2` (2024-11-11).
 
 ### Statement Discrepancy
 

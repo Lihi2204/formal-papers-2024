@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jerzy Dydak, "Splitting of homotopy
-   idempotents revisited", arXiv:2408.02785 (v1), https://arxiv.org/abs/2408.02785v1. Original paper
+   idempotents revisited", arXiv:2408.02785 (v2), https://arxiv.org/abs/2408.02785v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.Topology.Homotopy.Path
 This module formalizes the mapping-telescope stage-push machinery, basepoint-loop straightening via
 the singleton homotopy extension property, and **Lemma 2.2** (`\label{UniversalCoverOfTel}`,
 `main.tex` lines 154–164) of Jerzy Dydak, *Splitting of homotopy idempotents revisited*,
-`arXiv:2408.02785v1`:
+`arXiv:2408.02785v2`:
 
 - Quotient-lift and cylinder-homotopy constructors (`telLift`, `telHomotopy`, `telescopeSeqMap`)
   and the ray-preserving stage-push deformation `stagePushHomotopy`.

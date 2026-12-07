@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pablo Diaz, Esmeralda Mainar, "Cauchy-type
-   identities through collocation matrices", arXiv:2412.19889, https://arxiv.org/abs/2412.19889.
+   identities through collocation matrices", arXiv:2412.19889v1, https://arxiv.org/abs/2412.19889.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

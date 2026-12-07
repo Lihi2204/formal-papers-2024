@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Erell Gachon, Jérémie Bigot, Elsa Cazelles,
    Audrey Bidet, Jean-Philippe Vial, Pierre-Yves Dumas, Aguirre Mimoun, "Low dimensional
    representation of multi-patient flow cytometry datasets using optimal transport for minimal
-   residual disease detection in leukemia", arXiv:2407.17329 (v1),
+   residual disease detection in leukemia", arXiv:2407.17329 (v3),
    https://arxiv.org/abs/2407.17329. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,57 +20,57 @@ public import TauCeti.MeasureTheory.OptimalTransport.Monge
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
-# Linearized Optimal Transport, Silhouette Score, and Kernel Mean Embedding (`arXiv:2407.17329v1`)
+# Linearized Optimal Transport, Silhouette Score, and Kernel Mean Embedding (`arXiv:2407.17329v3`)
 
 This module formalizes the mathematical constructions and properties in Sections 2.4.3, 2.6, and
 2.7 of E. Gachon, J. Bigot, E. Cazelles, A. Bidet, J.-P. Vial, P.-Y. Dumas, and A. Mimoun,
 *Low dimensional representation of multi-patient flow cytometry datasets using optimal transport
-for minimal residual disease detection in leukemia* (`arXiv:2407.17329v1`), proved under standard
+for minimal residual disease detection in leukemia* (`arXiv:2407.17329v3`), proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
 - `Papers.arxiv_2407_17329.lotLogMap`: the linearized optimal transport (LOT) logarithm map
-  $\mathrm{Log}_\mu(T) = T - \mathrm{Id}$ in $L^2(\mu; \mathbb{R}^d)$ (Eq. `\eqref{logarithm_map}`),
+  $\mathrm{Log}_\mu(T) = T - \mathrm{Id}$ in $L^2(\mu; \mathbb{R}^d)$ (Eq. (10)),
   vanishing at the identity and preserving the $2$-Wasserstein distance for optimal Monge maps
   (`norm_lotLogMap_eq_wasserstein2Dist`).
 - `Papers.arxiv_2407_17329.lotDist`: the linearized $2$-Wasserstein distance
-  $d_{\mathrm{LOT}}$ on $L^2(\mu; \mathbb{R}^d)$ (Eq. `\eqref{linearizedW2}`), verified to be a
+  $d_{\mathrm{LOT}}$ on $L^2(\mu; \mathbb{R}^d)$ (Eq. (11)), verified to be a
   metric dominating $W_2(\mu_1, \mu_2)$ (`wasserstein2Dist_map_le_lotDist`).
 - `Papers.arxiv_2407_17329.barycentricMapping`: the discrete barycentric projection
   $T(x_k) = \bar{a}_k^{-1} \sum_{\ell=1}^K P_{k\ell} x_\ell$ associated to a discrete transport
-  plan $P$ (Eq. `\eqref{barymapping}`), preserving expectations
+  plan $P$ (Eq. (12)), preserving expectations
   (`barycentricMapping_expectation_eq`) and contracting quadratic transport cost
   (`barycentricMapping_sq_cost_le`).
 - `Papers.arxiv_2407_17329.silhouetteScore`: the pointwise clustering silhouette score
   $S(x) = (b(x) - a(x)) / \max(b(x), a(x))$ (Section 2.6), bounded in $[-1, 1]$
   (`silhouetteScore_mem_Icc`).
 - `Papers.arxiv_2407_17329.rkhsKernelMeanEmbedding`, `Papers.arxiv_2407_17329.rkhsMMD`:
-  reproducing kernel Hilbert space kernel mean embedding (Eq. `\eqref{kme}`) and Maximum Mean
+  reproducing kernel Hilbert space kernel mean embedding (Eq. (13)) and Maximum Mean
   Discrepancy (MMD), separating finite Borel measures for universal kernels (`rkhsMMD_eq_zero_iff`).
 - `Papers.arxiv_2407_17329.rffFeatureMap`, `Papers.arxiv_2407_17329.rffMeanEmbedding`:
   random Fourier feature map $\tilde{\varphi}(x) \in \mathbb{R}^{2m}$ and empirical Fourier mean
-  embedding $\tilde{\Phi}(\mu)$ (Eq. `\eqref{kme_fourier}`), recovering the cosine kernel sum
+  embedding $\tilde{\Phi}(\mu)$ (Eq. (15)), recovering the cosine kernel sum
   (`inner_rffFeatureMap_eq_sum_cos`) and reducing to a finite average on empirical point clouds
   (`rffMeanEmbedding_empiricalCloudMeasure`).
 
-## Source correspondence (`main.tex`, `arXiv:2407.17329v1`)
+## Source correspondence (`main.tex`, `arXiv:2407.17329v3`)
 
-- Section 2.4.3, Eq. `\eqref{logarithm_map}`: `lotLogMap`, `lotLogMap_self`,
+- Section 2.4.3, Eq. (10): `lotLogMap`, `lotLogMap_self`,
   `norm_lotLogMap_eq_wasserstein2Dist`.
-- Section 2.4.3, Eq. `\eqref{linearizedW2}`: `lotDist`, `lotDist_eq_norm_sub`, `lotDist_nonneg`,
+- Section 2.4.3, Eq. (11): `lotDist`, `lotDist_eq_norm_sub`, `lotDist_nonneg`,
   `lotDist_self`, `lotDist_comm`, `lotDist_triangle`, `lotDist_eq_zero_iff`,
   `wasserstein2Dist_map_le_lotDist`.
-- Section 2.4.3, Eq. `\eqref{barymapping}`: `barycentricMapping`,
+- Section 2.4.3, Eq. (12): `barycentricMapping`,
   `barycentricMapping_expectation_eq`, `barycentricMapping_sq_cost_le`.
 - Section 2.6: `silhouetteScore`, `silhouetteScore_mem_Icc`, `silhouetteScore_zero_zero`.
-- Section 2.7, Eq. `\eqref{kme}`: `rkhsKernelMeanEmbedding`, `rkhsMMD`, `rkhsMMD_nonneg`,
+- Section 2.7, Eq. (13): `rkhsKernelMeanEmbedding`, `rkhsMMD`, `rkhsMMD_nonneg`,
   `rkhsMMD_symm`, `rkhsMMD_triangle`, `rkhsMMD_eq_zero_iff`.
-- Section 2.7, Eq. `\eqref{kme_fourier}`: `rffFeatureMap`, `rffMeanEmbedding`,
+- Section 2.7, Eq. (15): `rffFeatureMap`, `rffMeanEmbedding`,
   `inner_rffFeatureMap_eq_sum_cos`, `rffMeanEmbedding_empiricalCloudMeasure`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -82,7 +82,7 @@ namespace Papers.arxiv_2407_17329
 section LinearizedOptimalTransport
 
 /-- Linearized optimal transport (LOT) logarithm map $\mathrm{Log}_\mu(T) = T - \mathrm{Id}$ in
-$L^2(\mu; \mathbb{R}^d)$ with respect to a reference measure $\mu$ (Eq. `\eqref{logarithm_map}`).
+$L^2(\mu; \mathbb{R}^d)$ with respect to a reference measure $\mu$ (Eq. (10)).
 -/
 def lotLogMap {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (T : Lp (EuclideanSpace ℝ (Fin d)) 2 μ) (hid : MemLp id 2 μ) :
@@ -92,7 +92,7 @@ def lotLogMap {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d)))
 /-- Definitional unfolding of `lotLogMap`. -/
 theorem lotLogMap_def {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (T : Lp (EuclideanSpace ℝ (Fin d)) 2 μ) (hid : MemLp id 2 μ) :
-    lotLogMap μ T hid = T - hid.toLp id :=
+    lotLogMap μ T hid = T - hid.toLp id := by
   rfl
 
 /-- The LOT logarithm map vanishes at the identity transport map: $\mathrm{Log}_\mu(\mu) = 0$. -/
@@ -144,7 +144,7 @@ theorem norm_lotLogMap_eq_wasserstein2Dist {d : ℕ} (μ ν : Measure (Euclidean
 
 /-- Linearized $2$-Wasserstein distance
 $d_{\mathrm{LOT}}(T_1, T_2) = \|\mathrm{Log}_\mu(T_1) - \mathrm{Log}_\mu(T_2)\|_{L^2(\mu)}$
-on $L^2(\mu; \mathbb{R}^d)$ (Eq. `\eqref{linearizedW2}`). -/
+on $L^2(\mu; \mathbb{R}^d)$ (Eq. (11)). -/
 def lotDist {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (T₁ T₂ : Lp (EuclideanSpace ℝ (Fin d)) 2 μ) (hid : MemLp id 2 μ) : ℝ :=
   ‖lotLogMap μ T₁ hid - lotLogMap μ T₂ hid‖
@@ -152,7 +152,7 @@ def lotDist {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d)))
 /-- Definitional unfolding of `lotDist`. -/
 theorem lotDist_def {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (T₁ T₂ : Lp (EuclideanSpace ℝ (Fin d)) 2 μ) (hid : MemLp id 2 μ) :
-    lotDist μ T₁ T₂ hid = ‖lotLogMap μ T₁ hid - lotLogMap μ T₂ hid‖ :=
+    lotDist μ T₁ T₂ hid = ‖lotLogMap μ T₁ hid - lotLogMap μ T₂ hid‖ := by
   rfl
 
 /-- The reference identity offset cancels in `lotDist`, leaving the $L^2(\mu)$ distance
@@ -231,7 +231,7 @@ theorem wasserstein2Dist_map_le_lotDist {d : ℕ} (μ : Measure (EuclideanSpace 
 
 /-- Barycentric projection $T(x_k) = \frac{1}{\bar{a}_k} \sum_{\ell=1}^K P_{k\ell} x_\ell$
 induced by a discrete coupling matrix $P$ from reference weights $\bar{a} \in \Sigma_K$ on
-support points $x_1, \dots, x_K \in \mathbb{R}^d$ (Eq. `\eqref{barymapping}`). -/
+support points $x_1, \dots, x_K \in \mathbb{R}^d$ (Eq. (12)). -/
 def barycentricMapping {d K : ℕ} (P : Matrix (Fin K) (Fin K) ℝ)
     (abar : StdSimplex ℝ (Fin K)) (x : Fin K → EuclideanSpace ℝ (Fin d))
     (k : Fin K) : EuclideanSpace ℝ (Fin d) :=
@@ -241,7 +241,7 @@ def barycentricMapping {d K : ℕ} (P : Matrix (Fin K) (Fin K) ℝ)
 theorem barycentricMapping_def {d K : ℕ} (P : Matrix (Fin K) (Fin K) ℝ)
     (abar : StdSimplex ℝ (Fin K)) (x : Fin K → EuclideanSpace ℝ (Fin d))
     (k : Fin K) :
-    barycentricMapping P abar x k = (abar.weights k)⁻¹ • ∑ l : Fin K, P k l • x l :=
+    barycentricMapping P abar x k = (abar.weights k)⁻¹ • ∑ l : Fin K, P k l • x l := by
   rfl
 
 /-- When $P$ couples $\bar{a}$ to $a$ and every $\bar{a}_k \neq 0$, the $\bar{a}$-weighted mean of
@@ -319,7 +319,7 @@ def silhouetteScore (a b : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `silhouetteScore`. -/
 theorem silhouetteScore_def (a b : ℝ) :
-    silhouetteScore a b = (b - a) / max b a :=
+    silhouetteScore a b = (b - a) / max b a := by
   rfl
 
 /-- For nonnegative mean distances $a, b \ge 0$ not both zero, the silhouette score lies in
@@ -342,7 +342,7 @@ section KernelMeanEmbeddingAndRFF
 
 /-- Reproducing kernel Hilbert space (RKHS) kernel mean embedding
 $\Phi(\mu) = \int_{\mathcal{X}} k(x, \cdot)\,d\mu(x)$ in the Kolmogorov space of a positive
-semidefinite kernel $k$ (Eq. `\eqref{kme}`). -/
+semidefinite kernel $k$ (Eq. (13)). -/
 def rkhsKernelMeanEmbedding {X : Type*} [MeasurableSpace X] {k : X → X → ℝ}
     (hk : Matrix.PosSemidef k) (μ : Measure X) : hk.KolmogorovSpace :=
   hk.kernelMeanEmbedding μ
@@ -350,7 +350,7 @@ def rkhsKernelMeanEmbedding {X : Type*} [MeasurableSpace X] {k : X → X → ℝ
 /-- Definitional unfolding of `rkhsKernelMeanEmbedding`. -/
 theorem rkhsKernelMeanEmbedding_def {X : Type*} [MeasurableSpace X] {k : X → X → ℝ}
     (hk : Matrix.PosSemidef k) (μ : Measure X) :
-    rkhsKernelMeanEmbedding hk μ = hk.kernelMeanEmbedding μ :=
+    rkhsKernelMeanEmbedding hk μ = hk.kernelMeanEmbedding μ := by
   rfl
 
 /-- Maximum Mean Discrepancy $\mathrm{MMD}_k(\mu, \nu) = \|\Phi(\mu) - \Phi(\nu)\|_{\mathcal{H}}$
@@ -363,7 +363,7 @@ def rkhsMMD {X : Type*} [MeasurableSpace X] {k : X → X → ℝ}
 /-- Definitional unfolding of `rkhsMMD`. -/
 theorem rkhsMMD_def {X : Type*} [MeasurableSpace X] {k : X → X → ℝ}
     (hk : Matrix.PosSemidef k) (μ ν : Measure X) :
-    rkhsMMD hk μ ν = ‖rkhsKernelMeanEmbedding hk μ - rkhsKernelMeanEmbedding hk ν‖ :=
+    rkhsMMD hk μ ν = ‖rkhsKernelMeanEmbedding hk μ - rkhsKernelMeanEmbedding hk ν‖ := by
   rfl
 
 /-- Nonnegativity of `rkhsMMD`. -/
@@ -410,12 +410,12 @@ def rffFeatureMap {d m : ℕ} (ω : Fin m → EuclideanSpace ℝ (Fin d))
 theorem rffFeatureMap_def {d m : ℕ} (ω : Fin m → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) :
     rffFeatureMap ω x =
-      WithLp.toLp 2 (Sum.elim (fun r ↦ Real.sin ⟪ω r, x⟫_ℝ) (fun r ↦ Real.cos ⟪ω r, x⟫_ℝ)) :=
+      WithLp.toLp 2 (Sum.elim (fun r ↦ Real.sin ⟪ω r, x⟫_ℝ) (fun r ↦ Real.cos ⟪ω r, x⟫_ℝ)) := by
   rfl
 
 /-- Random Fourier feature mean embedding
 $\tilde{\Phi}(\mu) = \int_{\mathbb{R}^d} \tilde{\varphi}(x)\,d\mu(x) \in \mathbb{R}^{2m}$
-(Eq. `\eqref{kme_fourier}`). -/
+(Eq. (15)). -/
 def rffMeanEmbedding {d m : ℕ} (ω : Fin m → EuclideanSpace ℝ (Fin d))
     (μ : Measure (EuclideanSpace ℝ (Fin d))) : EuclideanSpace ℝ (Fin m ⊕ Fin m) :=
   ∫ x, rffFeatureMap ω x ∂μ
@@ -423,12 +423,12 @@ def rffMeanEmbedding {d m : ℕ} (ω : Fin m → EuclideanSpace ℝ (Fin d))
 /-- Definitional unfolding of `rffMeanEmbedding`. -/
 theorem rffMeanEmbedding_def {d m : ℕ} (ω : Fin m → EuclideanSpace ℝ (Fin d))
     (μ : Measure (EuclideanSpace ℝ (Fin d))) :
-    rffMeanEmbedding ω μ = ∫ x, rffFeatureMap ω x ∂μ :=
+    rffMeanEmbedding ω μ = ∫ x, rffFeatureMap ω x ∂μ := by
   rfl
 
 /-- The Euclidean inner product of two random Fourier feature vectors equals the cosine sum
 $\langle \tilde{\varphi}(x), \tilde{\varphi}(y) \rangle = \sum_{r=1}^m \cos(\omega_r^\top(x - y))$
-approximating a shift-invariant Bochner kernel (Eqs. `\eqref{bochner}`–`\eqref{kme_fourier}`). -/
+approximating a shift-invariant Bochner kernel (Eqs. (14)–(15)). -/
 theorem inner_rffFeatureMap_eq_sum_cos {d m : ℕ} (ω : Fin m → EuclideanSpace ℝ (Fin d))
     (x y : EuclideanSpace ℝ (Fin d)) :
     ⟪rffFeatureMap ω x, rffFeatureMap ω y⟫_ℝ = ∑ r : Fin m, Real.cos ⟪ω r, x - y⟫_ℝ := by

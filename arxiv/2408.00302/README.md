@@ -1,13 +1,15 @@
 # New and General Type Meromorphic $1$-Forms on Curves (`arXiv:2408.00302`)
 
-Lean 4 formalization of Partha Kumbhakar, *New and General Type Meromorphic $1$-forms on Curves* (`arXiv:2408.00302v1`, `NGADE.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Partha Kumbhakar, *New and General Type Meromorphic $1$-forms on Curves* (`arXiv:2408.00302v2`, `NGADE.tex`).
 
 ## Source & Attribution
 
 - **Title**: *New and General Type Meromorphic $1$-forms on Curves*
 - **Author(s)**: Partha Kumbhakar
 - **Copyright**: Copyright © 2024–2025 Partha Kumbhakar (retained under CC BY 4.0; 2024 arXiv preprint, 2025 journal publication).
-- **Source**: https://arxiv.org/abs/2408.00302v1 (`arXiv:2408.00302v1`, 2024 preprint); published 2025 in *Communications in Algebra*, DOI: https://doi.org/10.1080/00927872.2025.2569453
+- **Source**: https://arxiv.org/abs/2408.00302v2 (`arXiv:2408.00302v2`, 2024 preprint); published 2025 in *Communications in Algebra*, DOI: https://doi.org/10.1080/00927872.2025.2569453
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -78,7 +80,7 @@ Lean 4 formalization of Partha Kumbhakar, *New and General Type Meromorphic $1$-
 
 ## Formalization Notes
 
-This document records statement discrepancies and precision refinements observed while formalizing Partha Kumbhakar, *New and General Type Meromorphic $1$-forms on Curves* (`arXiv:2408.00302v1`, `NGADE.tex`, 2024 preprint; published 2025, DOI `10.1080/00927872.2025.2569453`). Each mathematical discrepancy below is backed by a compiling counterexample and a repaired formulation in the Lean development.
+This document records statement discrepancies and precision refinements observed while formalizing Partha Kumbhakar, *New and General Type Meromorphic $1$-forms on Curves* (`arXiv:2408.00302v2`, `NGADE.tex`, 2024 preprint; published 2025, DOI `10.1080/00927872.2025.2569453`). Each mathematical discrepancy below is backed by a compiling counterexample and a repaired formulation in the Lean development.
 
 ### 1. Theorem 1.2: Place-Indexed vs. Value-Set Residue Independence (`NGADE.tex:123–125`)
 

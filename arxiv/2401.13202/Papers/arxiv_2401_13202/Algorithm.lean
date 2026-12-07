@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jiakun Liu, Wenyi Zhang, and H. Vincent Poor,
 "PAC Learnability for Reliable Communication over Discrete Memoryless Channels",
-arXiv:2401.13202 (v1), https://arxiv.org/abs/2401.13202.
+arXiv:2401.13202 (v2), https://arxiv.org/abs/2401.13202.
 Original paper copyright (c) 2024 the author(s), licensed under Creative Commons Attribution 4.0
 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -33,7 +33,7 @@ Formalization of the multinomial occurrence-count probability law (`e:techniques
 Algorithm 1 (`alg:techniques.computing`), and its instantiations for the plug-in and virtual sample
 algorithms in Appendix C (`sections/techniques.tex`) of Jiakun Liu, Wenyi Zhang, and H. Vincent
 Poor, *PAC Learnability for Reliable Communication over Discrete Memoryless Channels*
-(`arXiv:2401.13202v1`).
+(`arXiv:2401.13202v2`).
 
 Specifically, this module develops:
 - The multinomial sequence-counting identity `card_filter_occurrenceNumber_eq_mul_prod_factorial`,

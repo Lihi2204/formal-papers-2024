@@ -448,35 +448,76 @@ theorem salpeterWick_pde_repaired {m x tau : ℝ} (hm : 0 < m) (hxt : (x, tau) �
   (salpeterWick_pdes_aux hm hxt).2
 
 /-- **Refuted source claim (`appx4:8`)**: `salpeterWick` does NOT satisfy the homogeneous modified
-Helmholtz PDE $(\nabla^2 - m^2) G^{(\tau)} = 0$, explicitly refuted at $m = 1, x = 0, \tau = 1$. -/
+Helmholtz PDE $(\nabla^2 - m^2) G^{(\tau)} = 0$, explicitly refuted at $m = 1, x = 1, \tau = 1/2$
+(satisfying $x, \tau \neq 0$). -/
 theorem erratum_appx4_helmholtz_ne :
-    deriv (deriv (fun s ↦ salpeterWick 1 s 1)) 0 +
-      deriv (deriv (fun s ↦ salpeterWick 1 0 s)) 1 - 1 ^ 2 * salpeterWick 1 0 1 ≠ 0 := by
-  have hres : deriv (deriv (fun s ↦ salpeterWick 1 s 1)) 0 +
-      deriv (deriv (fun s ↦ salpeterWick 1 0 s)) 1 - 1 ^ 2 * salpeterWick 1 0 1 =
-      2 * deriv (fun s ↦ salpeterWick 1 0 s) 1 - salpeterWick 1 0 1 := by
-    linear_combination salpeterWick_pde_repaired (m := 1) (x := 0) (tau := 1) one_pos (by norm_num)
-  have hGeq : (fun s ↦ salpeterWick 1 0 s) =ᶠ[𝓝 (1 : ℝ)]
-      fun s ↦ Real.exp s * ((1 / Real.pi) * Real.besselK 1 s) :=
-    Eventually.mono (eventually_gt_nhds (by norm_num : (0 : ℝ) < 1)) fun s hs ↦ by
+    deriv (deriv (fun s ↦ salpeterWick 1 s (1 / 2))) 1 +
+      deriv (deriv (fun s ↦ salpeterWick 1 1 s)) (1 / 2) -
+      1 ^ 2 * salpeterWick 1 1 (1 / 2) ≠ 0 := by
+  have hres : deriv (deriv (fun s ↦ salpeterWick 1 s (1 / 2))) 1 +
+      deriv (deriv (fun s ↦ salpeterWick 1 1 s)) (1 / 2) -
+      1 ^ 2 * salpeterWick 1 1 (1 / 2) =
+      2 * deriv (fun s ↦ salpeterWick 1 1 s) (1 / 2) - salpeterWick 1 1 (1 / 2) := by
+    linear_combination
+      salpeterWick_pde_repaired (m := 1) (x := 1) (tau := 1 / 2) one_pos (by norm_num)
+  let r : ℝ := Real.sqrt (1 + (1 / 2 : ℝ) ^ 2)
+  have hr2 : r ^ 2 = 5 / 4 := by
+    dsimp [r]; rw [Real.sq_sqrt (by norm_num)]; norm_num
+  have hr_gt_one : 1 < r := Real.lt_sqrt_of_sq_lt (by norm_num)
+  have hr_pos : 0 < r := zero_lt_one.trans hr_gt_one
+  have hGeq : (fun s ↦ salpeterWick 1 1 s) =ᶠ[𝓝 (1 / 2 : ℝ)]
+      fun s ↦ (s * Real.exp s / Real.pi) *
+        ((Real.sqrt (1 + s ^ 2))⁻¹ * Real.besselK 1 (Real.sqrt (1 + s ^ 2))) :=
+    Eventually.mono (eventually_gt_nhds (by norm_num : (0 : ℝ) < 1 / 2)) fun s _ ↦ by
       dsimp only
-      rw [salpeterWick_apply, baeumerPropagatorClosed_of_ne_zero one_ne_zero, zero_pow two_ne_zero,
-        zero_add, Real.sqrt_sq hs.le, one_mul]
-      field_simp [hs.ne', Real.pi_ne_zero]
-  have hdK1 : HasDerivAt (Real.besselK 1) (-Real.besselK 0 1 - 1⁻¹ * Real.besselK 1 1) 1 := by
-    refine (Real.hasDerivAt_besselK 1 one_pos).congr_deriv ?_
-    have h := Real.besselK_add_one_sub_besselK_sub_one 1 one_pos
+      rw [salpeterWick_apply, baeumerPropagatorClosed_of_ne_zero one_ne_zero, one_pow, one_mul,
+        one_mul]
+      ring
+  have hd_pref : HasDerivAt (fun s : ℝ ↦ s * Real.exp s / Real.pi)
+      ((3 / 2) * Real.exp (1 / 2) / Real.pi) (1 / 2) := by
+    refine (((hasDerivAt_id (1 / 2 : ℝ)).mul (Real.hasDerivAt_exp (1 / 2))).div_const
+      Real.pi).congr_deriv ?_
+    simp only [id_eq, one_mul]; ring
+  have hd_rad : HasDerivAt (fun s : ℝ ↦ Real.sqrt (1 + s ^ 2)) ((1 / 2) / r) (1 / 2) := by
+    refine ((Real.hasDerivAt_sqrt (by norm_num : (1 + (1 / 2 : ℝ) ^ 2) ≠ 0)).comp (1 / 2 : ℝ)
+      ((hasDerivAt_pow 2 (1 / 2 : ℝ)).const_add 1)).congr_deriv ?_
+    change 1 / (2 * r) * (2 * (1 / 2) ^ (2 - 1)) = (1 / 2) / r
+    field_simp [hr_pos.ne']; ring
+  have hdK1 : HasDerivAt (Real.besselK 1) (-Real.besselK 0 r - r⁻¹ * Real.besselK 1 r) r := by
+    refine (Real.hasDerivAt_besselK 1 hr_pos).congr_deriv ?_
+    have h := Real.besselK_add_one_sub_besselK_sub_one 1 hr_pos
     rw [show (1 : ℝ) - 1 = 0 by ring] at h ⊢; linear_combination -h / 2
-  have hde : deriv (fun s ↦ Real.exp s * ((1 / Real.pi) * Real.besselK 1 s)) 1 =
-      -(Real.exp 1 / Real.pi) * Real.besselK 0 1 := by
-    rw [show (fun s ↦ Real.exp s * ((1 / Real.pi) * Real.besselK 1 s)) =
-        Real.exp * fun y ↦ (1 / Real.pi) * Real.besselK 1 y from rfl,
-      ((Real.hasDerivAt_exp 1).mul (hdK1.const_mul (1 / Real.pi))).deriv]; ring
-  rw [hres, hGeq.deriv_eq, hde, show salpeterWick 1 0 1 = Real.exp 1 / Real.pi * Real.besselK 1 1 by
-    rw [hGeq.eq_of_nhds]; ring]
-  have hK0 := Real.besselK_pos 0 one_pos; have hK1 := Real.besselK_pos 1 one_pos
-  have hpi : 0 < Real.exp 1 / Real.pi := div_pos (Real.exp_pos 1) Real.pi_pos
-  nlinarith
+  have hd_g : HasDerivAt (fun y : ℝ ↦ y⁻¹ * Real.besselK 1 y)
+      (-r⁻¹ * Real.besselK 0 r - 2 * r⁻¹ ^ 2 * Real.besselK 1 r) r := by
+    refine (((hasDerivAt_inv hr_pos.ne').mul hdK1)).congr_deriv ?_
+    field_simp [hr_pos.ne']; ring
+  have hd_comp := hd_g.comp (1 / 2 : ℝ) hd_rad
+  have hd_prod : HasDerivAt (fun s : ℝ ↦ (s * Real.exp s / Real.pi) *
+      ((Real.sqrt (1 + s ^ 2))⁻¹ * Real.besselK 1 (Real.sqrt (1 + s ^ 2))))
+      (((3 / 2) * Real.exp (1 / 2) / Real.pi) * (r⁻¹ * Real.besselK 1 r) +
+        ((1 / 2) * Real.exp (1 / 2) / Real.pi) *
+          ((-r⁻¹ * Real.besselK 0 r - 2 * r⁻¹ ^ 2 * Real.besselK 1 r) * ((1 / 2) / r))) (1 / 2) :=
+    (hd_pref.mul hd_comp).congr_deriv (by rfl)
+  have hval : salpeterWick 1 1 (1 / 2) =
+      ((1 / 2) * Real.exp (1 / 2) / Real.pi) * (r⁻¹ * Real.besselK 1 r) := hGeq.eq_of_nhds
+  rw [hres, hGeq.deriv_eq, hd_prod.deriv, hval]
+  have hK0_pos := Real.besselK_pos 0 hr_pos
+  have hK_le : Real.besselK 0 r ≤ Real.besselK 1 r :=
+    Real.besselK_mono_left hr_pos le_rfl zero_le_one
+  have hr_inv_sq : r⁻¹ ^ 2 = 4 / 5 := by
+    rw [inv_pow, hr2]; norm_num
+  have hr_inv_lt : r⁻¹ < 1 := (inv_lt_one_of_one_lt₀ hr_gt_one)
+  have hcomb : 0 < (5 / 2 - r⁻¹ ^ 2) * Real.besselK 1 r - (1 / 2 * r⁻¹) * Real.besselK 0 r := by
+    nlinarith
+  have hfac : 2 * (((3 / 2) * Real.exp (1 / 2) / Real.pi) * (r⁻¹ * Real.besselK 1 r) +
+      ((1 / 2) * Real.exp (1 / 2) / Real.pi) *
+        ((-r⁻¹ * Real.besselK 0 r - 2 * r⁻¹ ^ 2 * Real.besselK 1 r) * ((1 / 2) / r))) -
+      ((1 / 2) * Real.exp (1 / 2) / Real.pi) * (r⁻¹ * Real.besselK 1 r) =
+      (Real.exp (1 / 2) / (Real.pi * r)) *
+        ((5 / 2 - r⁻¹ ^ 2) * Real.besselK 1 r - (1 / 2 * r⁻¹) * Real.besselK 0 r) := by
+    field_simp [hr_pos.ne', Real.pi_ne_zero]; ring
+  rw [hfac]
+  exact ne_of_gt (mul_pos (div_pos (Real.exp_pos _) (mul_pos Real.pi_pos hr_pos)) hcomb)
 
 private lemma complex_log_neg_ofReal {r : ℝ} (hr : 0 < r) :
     Complex.log (-(r : ℂ)) = Complex.log (r : ℂ) + (Real.pi : ℂ) * I := by
@@ -762,14 +803,21 @@ theorem salpeterWick_polar_coeffs_unique {m : ℝ} (hm : 0 < m) {a₁ b₁ : ℝ
   nlinarith [Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)]
 
 /-- **Refuted source claim (`appx4:82`)**: the source choice $a_1 = m, b_1 = 0$ fails the $n = 1$
-polar matching (explicitly refuted at $x = 0, \tau = 1$). -/
+polar matching (explicitly refuted at $x = 1, \tau = 1$, where $r = \sqrt{2} \neq 0$ and
+$\theta = \pi / 4 \neq 0$). -/
 theorem erratum_appx4_polar_coeffs_ne {m : ℝ} (hm : 0 < m) :
-    Real.exp (-m * 1) * salpeterWick m 0 1 ≠
-      (1 / (2 * Real.pi)) * Real.besselK 1 (m * Real.sqrt (0 ^ 2 + 1 ^ 2)) *
-        (m * Real.sin (Real.arctan (0 / 1)) + 0 * Real.cos (Real.arctan (0 / 1))) := by
-  rw [salpeterWick_polar_matching hm zero_lt_one]
-  simp only [zero_div, Real.arctan_zero, Real.sin_zero, Real.cos_zero, mul_zero, zero_add, mul_one]
-  exact (mul_pos (mul_pos (by positivity) (Real.besselK_pos 1 (by positivity))) (by positivity)).ne'
+    Real.exp (-m * 1) * salpeterWick m 1 1 ≠
+      (1 / (2 * Real.pi)) * Real.besselK 1 (m * Real.sqrt (1 ^ 2 + 1 ^ 2)) *
+        (m * Real.sin (Real.arctan (1 / 1)) + 0 * Real.cos (Real.arctan (1 / 1))) := by
+  rw [salpeterWick_polar_matching hm zero_lt_one (x := 1)]
+  simp only [div_one, Real.arctan_one, Real.sin_pi_div_four, Real.cos_pi_div_four,
+    zero_mul, zero_add, add_zero]
+  have hK := Real.besselK_pos 1 (mul_pos hm
+    (Real.sqrt_pos.mpr (by positivity : (0 : ℝ) < 1 ^ 2 + 1 ^ 2)))
+  have hsq : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+  intro heq
+  have hlin := mul_left_cancel₀ (mul_ne_zero (by positivity : (1 / (2 * Real.pi)) ≠ 0) hK.ne') heq
+  nlinarith
 
 /-! ### Asymptotics of $K_n(y)$ (`Eq:asymptotic`, `appx4:67-71`) -/
 

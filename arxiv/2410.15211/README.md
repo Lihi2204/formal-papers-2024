@@ -1,14 +1,16 @@
 # Vector Fourier Analysis on Compact Groups and Assiamoua Spaces
 
-Lean 4 formalization of Yaogan Mensah's paper *Vector Fourier analysis on compact groups and Assiamoua spaces* (`arXiv:2410.15211v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yaogan Mensah's paper *Vector Fourier analysis on compact groups and Assiamoua spaces* (`arXiv:2410.15211v2`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All notes below concern compiled text in `main.tex` (`arXiv:2410.15211v1`). Every discrepancy is accompanied by a compiling counterexample on genuine mathematical carriers under the paper's standing assumptions, together with the amended theorem.
+All notes below concern compiled text in `main.tex` (`arXiv:2410.15211v2`). Every discrepancy is accompanied by a compiling counterexample on genuine mathematical carriers under the paper's standing assumptions, together with the amended theorem.
 
 ### 1. Scalar Plancherel Norm on Non-Abelian Compact Groups (Section 3, Theorem 3.3, lines 105–109)
 
-- **Source statement (`arXiv:2410.15211v1`, lines 84–85 and 105–109)**: Section 3 item (1) defines $\ell^p\text{-}\bigoplus_{\sigma \in \widehat{G}} B(H_\sigma)$ using the operator norm $\|T_\sigma\|_{B(H_\sigma)}$, and Theorem 3.3 states that $f \mapsto \widehat{f}$ is an isometric isomorphism from $L^2(G)$ onto $\ell^2\text{-}\bigoplus_{\sigma \in \widehat{G}} B(H_\sigma)$ for every compact group $G$.
+- **Source statement (`arXiv:2410.15211v2`, lines 84–85 and 105–109)**: Section 3 item (1) defines $\ell^p\text{-}\bigoplus_{\sigma \in \widehat{G}} B(H_\sigma)$ using the operator norm $\|T_\sigma\|_{B(H_\sigma)}$, and Theorem 3.3 states that $f \mapsto \widehat{f}$ is an isometric isomorphism from $L^2(G)$ onto $\ell^2\text{-}\bigoplus_{\sigma \in \widehat{G}} B(H_\sigma)$ for every compact group $G$.
 - **Note**: For any representation space $H_\sigma$ of dimension $d_\sigma \ge 2$, the operator norm $\|T_\sigma\|_{B(H_\sigma)}$ is strictly smaller than the Hilbert–Schmidt norm $\|T_\sigma\|_{\mathrm{HS}}$ on operators of rank $\ge 2$ (for instance, $\|\mathrm{id}_{H_\sigma}\|_{B(H_\sigma)} = 1$ whereas $\|\mathrm{id}_{H_\sigma}\|_{\mathrm{HS}} = \sqrt{d_\sigma}$). Consequently, the map into `ScalarEllPDirectSum G 2` is a contraction (`norm_scalarFourierEllTwo_le`) rather than an isometry whenever $\widehat{G}$ contains an irreducible representation of dimension $\ge 2$.
 - **Counterexample and repair (`Papers/arxiv_2410_15211/ScalarFourier.lean`)**:
   - `exists_repDimNat_ge_two_perm3` proves that $G = S_3$ (`Equiv.Perm (Fin 3)` with the discrete topology) admits $\sigma \in \widehat{G}$ with $d_\sigma \ge 2$, and `not_isometry_scalarFourier_ell2_opNorm_perm3` constructs $f \in L^2(S_3)$ with $\|\widehat{f}\|_{\ell^2\text{-}\bigoplus B(H_\sigma)} = \sqrt{d_\sigma} < d_\sigma = \|f\|_{L^2(S_3)}$.
@@ -16,7 +18,7 @@ All notes below concern compiled text in `main.tex` (`arXiv:2410.15211v1`). Ever
 
 ### 2. Vector Plancherel Theorem and Inversion Formula (Section 4, Theorem 4.4, lines 158–161)
 
-- **Source statement (`arXiv:2410.15211v1`, lines 114 and 158–161)**: Section 4 takes $A$ to be an arbitrary complex Banach space, and Theorem 4.4 states that $f \mapsto \widehat{f}$ is an isometry from $L^2(G, A)$ onto $\mathscr{S}_2(\widehat{G}, A)$ with inversion formula
+- **Source statement (`arXiv:2410.15211v2`, lines 114 and 158–161)**: Section 4 takes $A$ to be an arbitrary complex Banach space, and Theorem 4.4 states that $f \mapsto \widehat{f}$ is an isometry from $L^2(G, A)$ onto $\mathscr{S}_2(\widehat{G}, A)$ with inversion formula
   $$f(x) = \sum_{\sigma \in \widehat{G}} d_\sigma \sum_{i=1}^{d_\sigma} \sum_{j=1}^{d_\sigma} \widehat{f}(\sigma) \langle \sigma(x)\xi_j^\sigma, \xi_i^\sigma \rangle, \quad x \in G.$$
 - **Discrepancies**:
   1. *Hilbert hypothesis on $A$*: The $L^2(G, A) \simeq_{\ell i} \mathscr{S}_2(\widehat{G}, A)$ isometry requires $A$ to be a complex Hilbert space (an instance of Kwapień's characterization of spaces isomorphic to Hilbert spaces). For $G = \mathbb{Z}/2\mathbb{Z}$ (`Multiplicative (ZMod 2)`) and the non-Hilbert complex Banach space $A = \ell^1_2$ (`PiLp 1 (fun _ : Fin 2 ↦ ℂ)`), the function $f(1) = e_0$, $f(-1) = e_1$ has $\|f\|_{L^2(G, A)} = 1$ while $\|\widehat{f}\|_{\mathscr{S}_2(\widehat{G}, A)}^2 \ge 3/2 > 1$.
@@ -28,7 +30,7 @@ All notes below concern compiled text in `main.tex` (`arXiv:2410.15211v1`). Ever
 
 ### 3. Endpoint Duality at $p = 1, q = \infty$ on Non-Abelian Compact Groups (Section 6, Theorem 6.3, lines 215–224)
 
-- **Source statement (`arXiv:2410.15211v1`, lines 215–224)**: Theorem 6.3 asserts for every $1 \le p < \infty$ (including $p = 1$, $q = \infty$) that $T : \mathscr{S}_q(\widehat{G}, A^*) \to (\mathscr{S}_p(\widehat{G}, A))^*$,
+- **Source statement (`arXiv:2410.15211v2`, lines 215–224)**: Theorem 6.3 asserts for every $1 \le p < \infty$ (including $p = 1$, $q = \infty$) that $T : \mathscr{S}_q(\widehat{G}, A^*) \to (\mathscr{S}_p(\widehat{G}, A))^*$,
   $$\langle T\theta, \varphi \rangle = \sum_{\sigma \in \widehat{G}} d_\sigma \sum_{i=1}^{d_\sigma} \sum_{j=1}^{d_\sigma} \langle \theta(\sigma)(\xi_j^\sigma, \xi_i^\sigma), \varphi(\sigma)(\xi_j^\sigma, \xi_i^\sigma) \rangle,$$
   is a surjective linear isometry.
 - **Note**: For $1 < p < \infty$, the $\ell^p$-$\ell^q$ Hölder pairing is indeed a surjective linear isometry. At $p = 1$, $q = \infty$, however, $\mathscr{S}_\infty(\widehat{G}, A^*)$ carries the supremum of the sesquilinear operator norms $\|\theta(\sigma)\|_{\mathscr{S}(H_\sigma \times H_\sigma, A^*)}$, whereas $(\mathscr{S}_1(\widehat{G}, A))^*$ is isometrically isomorphic to $\ell^\infty(\{(\sigma, j, i)\}, A^*)$ with the supremum over individual orthonormal basis matrix entries $\|\theta(\sigma)(\xi_j^\sigma, \xi_i^\sigma)\|_{A^*}$. Whenever $d_\sigma \ge 2$, the sesquilinear operator norm can exceed the maximum basis matrix entry (e.g., $\sqrt{2}$ vs $1$).
@@ -38,7 +40,7 @@ All notes below concern compiled text in `main.tex` (`arXiv:2410.15211v1`). Ever
 
 ### 4. Bessel-Potential Sobolev Spaces $H_\gamma^s(G, A)$ over Non-Hilbert Banach Spaces (Section 7, Theorem 7.1(1)–(2), lines 237–241)
 
-- **Source statement (`arXiv:2410.15211v1`, lines 237–241)**: Theorem 7.1 states for any compact group $G$ and arbitrary complex Banach space $A$ that:
+- **Source statement (`arXiv:2410.15211v2`, lines 237–241)**: Theorem 7.1 states for any compact group $G$ and arbitrary complex Banach space $A$ that:
   1. $H_\gamma^s(G, A)$ is a Banach space;
   2. $H_\gamma^s(G, A)$ is continuously embedded in $L^2(G, A)$ with $\|f\|_{L^2(G, A)} \le \|f\|_{H_\gamma^s(G, A)}$.
 - **Note**: Theorem 7.1(3) (continuous embedding into $C(G, A)$ when $\sum_{\sigma \in \widehat{G}} d_\sigma^3 (1 + \gamma(\sigma)^2)^{-s} < \infty$) holds for arbitrary complex Banach spaces $A$. In contrast, items (1) and (2) depend on the $L^2(G, A) \simeq_{\ell i} \mathscr{S}_2(\widehat{G}, A)$ Plancherel theorem and fail for general non-Hilbert Banach spaces $A$:
@@ -54,14 +56,14 @@ All notes below concern compiled text in `main.tex` (`arXiv:2410.15211v1`). Ever
 - **Title**: *Vector Fourier analysis on compact groups and Assiamoua spaces*
 - **Author(s)**: Yaogan Mensah
 - **Copyright**: Copyright © 2024 Yaogan Mensah (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.15211 (`arXiv:2410.15211v1`); arXiv math.FA (2024)
+- **Source**: https://arxiv.org/abs/2410.15211 (`arXiv:2410.15211v2`); arXiv math.FA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers Sections 2–8 of `arXiv:2410.15211v1` (`main.tex`) over compact Hausdorff topological groups $G$ equipped with normalized Haar probability measure (`TauCeti.haarProb G`) and complex Banach or Hilbert spaces $A$, all inside `namespace Papers.arxiv_2410_15211`:
+This formalization covers Sections 2–8 of `arXiv:2410.15211v2` (`main.tex`) over compact Hausdorff topological groups $G$ equipped with normalized Haar probability measure (`TauCeti.haarProb G`) and complex Banach or Hilbert spaces $A$, all inside `namespace Papers.arxiv_2410_15211`:
 
 - **Section 2 (Representation theory of compact groups)**: strongly continuous unitary representations, invariant subspaces, finite-dimensionality and algebraic irreducibility of topologically irreducible unitary representations, unitary equivalence, and classification of the unitary dual $\widehat{G}$ (`UnitaryDual G`).
 - **Section 3 (Scalar Fourier analysis)**: scalar Fourier operators $\widehat{f}(\sigma) \in B(H_\sigma)$, direct-sum spaces $\ell^p\text{-}\bigoplus B(H_\sigma)$, $\ell^\infty\text{-}\bigoplus B(H_\sigma)$, and $c_0\text{-}\bigoplus B(H_\sigma)$, boundedness on $L^1(G)$, the Riemann–Lebesgue lemma, and the Hilbert–Schmidt Plancherel theorem (with exact abelian specialization and a non-abelian $S_3$ counterexample for the operator norm; see `## Formalization Notes`).

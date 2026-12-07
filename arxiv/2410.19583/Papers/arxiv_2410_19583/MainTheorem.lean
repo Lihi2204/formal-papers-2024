@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Attila Joó, "Hindrance from a wasteful
-   partial linkage", arXiv:2410.19583v1, https://arxiv.org/abs/2410.19583. Original paper
+   partial linkage", arXiv:2410.19583v2, https://arxiv.org/abs/2410.19583. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2410_19583.Section3_2End
 
 Formalizes the limit partially linked web $\mathcal{L}_\omega$ (Section 3.3) and the main web
 hindrance theorem (`thm: main`) for oriented webs of Attila Joó,
-*Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v1`), under standard Lean axioms.
+*Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ hindrance theorem (`thm: main`) for oriented webs of Attila Joó,
 
 ## Source correspondence
 
-- Section 3.3 (`arXiv:2410.19583v1`): `limitWeb`, `obs: hat omega` (`limitWeb_hatA`), unlabelled
+- Section 3.3 (`arXiv:2410.19583v2`): `limitWeb`, `obs: hat omega` (`limitWeb_hatA`), unlabelled
   partial-linkage observation (`limitP_isXYPath`, `limitP_areDisjoint`),
   `lem: B omega in A small` (`limitWeb_card_hatB_inter_hatA_lt`), `lem: B omega separates`
   (`limitWeb_B_separates`), `lem: B hat minus A hat` (`limitWeb_hatB_sdiff_hatA`),
@@ -313,7 +313,7 @@ def limitWeb (L : PartiallyLinkedWeb V) : PartiallyLinkedWeb V where
 /-- Definitional simplification for `(limitWeb L).P`. -/
 @[simp] theorem limitWeb_P (L : PartiallyLinkedWeb V) : (limitWeb L).P = limitP L := rfl
 
-/-- `(limitWeb L).hatA = L.hatA` (`arXiv:2410.19583v1`, Section 3.3, `obs: hat omega`). -/
+/-- `(limitWeb L).hatA = L.hatA` (`arXiv:2410.19583v2`, Section 3.3, `obs: hat omega`). -/
 @[simp] theorem limitWeb_hatA (L : PartiallyLinkedWeb V) : (limitWeb L).hatA = L.hatA := by
   ext v
   simp only [PartiallyLinkedWeb.mem_hatA_iff, limitWeb_A, mem_inSet_iff, limitWeb_P]
@@ -413,7 +413,7 @@ theorem limitWeb_hatB_inter_hatA (L : PartiallyLinkedWeb V) :
     exact hstep d
 
 /-- `#↥((limitWeb L).hatB ∩ L.hatA) < #↥L.hatA` when `ℵ₁ ≤ #↥L.hatA`, `(#↥L.hatA).IsRegular`,
-and `#↥L.hatB < #↥L.hatA` (`arXiv:2410.19583v1`, Section 3.3, `lem: B omega in A small`). -/
+and `#↥L.hatB < #↥L.hatA` (`arXiv:2410.19583v2`, Section 3.3, `lem: B omega in A small`). -/
 theorem limitWeb_card_hatB_inter_hatA_lt (L : PartiallyLinkedWeb V)
     (h1 : ℵ₁ ≤ #↥L.hatA) (hreg : (#↥L.hatA).IsRegular) (hBA : #↥L.hatB < #↥L.hatA) :
     #(↥((limitWeb L).hatB ∩ L.hatA)) < #↥L.hatA := by
@@ -431,7 +431,7 @@ theorem limitWeb_card_hatB_inter_hatA_lt (L : PartiallyLinkedWeb V)
     _ < #↥L.hatA :=
       Cardinal.sum_lt_of_isRegular hreg hcount fun n ↦ card_hatB_inter_hatA_lt L hreg hBA n.down
 
-/-- Strengthened limit separation (`arXiv:2410.19583v1`, Section 3.3, `lem: B omega separates`):
+/-- Strengthened limit separation (`arXiv:2410.19583v2`, Section 3.3, `lem: B omega separates`):
 every `AB`-path `P` in `L.D` has an initial segment `P.prefixUpTo k` in `limitDigraph L` that
 terminates in `limitB L`. -/
 theorem exists_limitDigraph_prefix_limitB (L : PartiallyLinkedWeb V) {P : Trail V}
@@ -503,7 +503,7 @@ theorem exists_limitDigraph_prefix_limitB (L : PartiallyLinkedWeb V) {P : Trail 
         (Set.mem_iUnion.mpr ⟨m' + 1, hm' (m' + 1) (Nat.lt_succ_self m')⟩)
 
 /-- `limitB L` separates `L.B` from `L.A` in `L.D`
-(`arXiv:2410.19583v1`, Section 3.3, `lem: B omega separates`). -/
+(`arXiv:2410.19583v2`, Section 3.3, `lem: B omega separates`). -/
 theorem limitWeb_B_separates (L : PartiallyLinkedWeb V) :
     IsSeparator L.D L.A L.B (limitB L) := by
   intro P hP
@@ -513,7 +513,7 @@ theorem limitWeb_B_separates (L : PartiallyLinkedWeb V) :
     (isXYPath_iff.mp hpref).2.2.1⟩
 
 /-- `(limitWeb L).hatB \ L.hatA = ⋃ n : ℕ, (iterWeb L n).popularSet` when `#↥L.hatA` is regular and
-`#↥L.hatB < #↥L.hatA` (`arXiv:2410.19583v1`, Section 3.3, `lem: B hat minus A hat`). -/
+`#↥L.hatB < #↥L.hatA` (`arXiv:2410.19583v2`, Section 3.3, `lem: B hat minus A hat`). -/
 theorem limitWeb_hatB_sdiff_hatA (L : PartiallyLinkedWeb V)
     (hreg : (#↥L.hatA).IsRegular) (hBA : #↥L.hatB < #↥L.hatA) :
     (limitWeb L).hatB \ L.hatA = ⋃ n : ℕ, (iterWeb L n).popularSet := by
@@ -550,7 +550,7 @@ theorem limitWeb_hatB_sdiff_hatA (L : PartiallyLinkedWeb V)
         (by simpa [iterWeb_hatA] using hgt1)) hvO hvAm
 
 /-- `#↥((limitWeb L).hatB \ L.hatA) < #↥L.hatA` when `ℵ₁ ≤ #↥L.hatA`, `(#↥L.hatA).IsRegular`, and
-`#↥L.hatB < #↥L.hatA` (`arXiv:2410.19583v1`, Section 3.3, `cor: B hat minus A hat omega small`). -/
+`#↥L.hatB < #↥L.hatA` (`arXiv:2410.19583v2`, Section 3.3, `cor: B hat minus A hat omega small`). -/
 theorem limitWeb_card_hatB_sdiff_hatA_lt (L : PartiallyLinkedWeb V)
     (h1 : ℵ₁ ≤ #↥L.hatA) (hreg : (#↥L.hatA).IsRegular) (hBA : #↥L.hatB < #↥L.hatA) :
     #(↥((limitWeb L).hatB \ L.hatA)) < #↥L.hatA := by
@@ -607,7 +607,7 @@ private lemma eventually_mem_trailVertSet_of_limitP (L : PartiallyLinkedWeb V) {
   exact ⟨m + 1, fun n hn ↦ mem_trailVertSet_iff.mpr ⟨Q, hm n (by omega), hvQ⟩⟩
 
 /-- If `T` is `(iterWeb L n)`-augmenting for all sufficiently large `n`, then `T` is
-`(limitWeb L)`-augmenting (`arXiv:2410.19583v1`, Section 3.3, `obs: augmenting at the end`). -/
+`(limitWeb L)`-augmenting (`arXiv:2410.19583v2`, Section 3.3, `obs: augmenting at the end`). -/
 theorem isAugmentingTrail_limitWeb_of_eventually (L : PartiallyLinkedWeb V) {T : Trail V}
     (h : ∃ m : ℕ, ∀ n : ℕ, m ≤ n → IsAugmentingTrail (iterWeb L n) T) :
     IsAugmentingTrail (limitWeb L) T := by
@@ -666,7 +666,7 @@ theorem isAugmentingTrail_limitWeb_of_eventually (L : PartiallyLinkedWeb V) {T :
 
 /-- `(limitWeb L).hatB \ L.hatA = (limitWeb L).popularSet` when `ℵ₁ ≤ #↥L.hatA`,
 `(#↥L.hatA).IsRegular`, and `#↥L.hatB < #↥L.hatA`
-(`arXiv:2410.19583v1`, Section 3.3, `lem: popular at the end`). -/
+(`arXiv:2410.19583v2`, Section 3.3, `lem: popular at the end`). -/
 theorem limitWeb_popularSet_eq (L : PartiallyLinkedWeb V)
     (h1 : ℵ₁ ≤ #↥L.hatA) (hreg : (#↥L.hatA).IsRegular) (hBA : #↥L.hatB < #↥L.hatA) :
     (limitWeb L).hatB \ L.hatA = (limitWeb L).popularSet := by
@@ -786,7 +786,7 @@ section MainTheorem
 
 variable {V : Type u}
 
-/-- Main web hindrance theorem (`arXiv:2410.19583v1`, `thm: main`) in the regular uncountable case
+/-- Main web hindrance theorem (`arXiv:2410.19583v2`, `thm: main`) in the regular uncountable case
 (`ℵ₁ ≤ #↥L.hatA`, `(#↥L.hatA).IsRegular`, `#↥L.hatB < #↥L.hatA`). -/
 theorem isHindered_of_regular_above (L : PartiallyLinkedWeb V)
     (h1 : ℵ₁ ≤ #↥L.hatA) (hreg : (#↥L.hatA).IsRegular) (hBA : #↥L.hatB < #↥L.hatA) :
@@ -814,7 +814,7 @@ theorem isHindered_of_regular_above (L : PartiallyLinkedWeb V)
   obtain ⟨v, hv_pref, hvS⟩ := hsepω (P.prefixUpTo k) hpref
   exact ⟨v, P.vertSet_prefixUpTo_subset k hv_pref, hvS⟩
 
-/-- Main web hindrance theorem (`arXiv:2410.19583v1`, `thm: main`) for oriented webs:
+/-- Main web hindrance theorem (`arXiv:2410.19583v2`, `thm: main`) for oriented webs:
 if an oriented web `W = (D, A, B)` admits a wasteful partial linkage `P`, then `W` is hindered. -/
 theorem wasteful_isHindered_oriented {W : Web V} {P : Set (Trail V)}
     (hP : IsPartialLinkage W P) (hwaste : IsWasteful W P) : IsHindered W := by

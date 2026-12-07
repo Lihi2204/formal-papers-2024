@@ -1,5 +1,7 @@
 # Discrete-Time LQ Stochastic Two-Person Non-Zero-Sum Difference Games with Random Coefficients: Open-Loop Nash Equilibrium
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2410.01741` (`Manuscript-Modified-Version20250620.tex`, 2025-06-21), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of `arXiv:2410.01741` (`Manuscript-Modified-Version20250620
 - **Title**: *Discrete-Time LQ Stochastic Two-Person Non-zero-Sum Difference Games with Random Coefficients: Open-Loop Nash Equilibrium*
 - **Author(s)**: Yiwei Wu, Xun Li, Qingxin Meng
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2410.01741 (`arXiv:2410.01741`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2410.01741 (`arXiv:2410.01741v2`); arXiv math.OC (2025)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Formalization License**: Apache-2.0
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).

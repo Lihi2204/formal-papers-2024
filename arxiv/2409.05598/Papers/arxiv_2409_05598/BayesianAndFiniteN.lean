@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoyuki Obuchi, Toshiyuki Tanaka, "When
    resampling/reweighting improves feature learning in imbalanced classification?: A toy-model
-   study", arXiv:2409.05598 (v1), https://arxiv.org/abs/2409.05598v1. Original paper copyright (c)
+   study", arXiv:2409.05598 (v2), https://arxiv.org/abs/2409.05598v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -578,7 +578,8 @@ theorem singleSampleL_eq_rsReplicaL {N n : ℕ} (hN : 0 < N) {ℓ : ℝ → Bool
     · simp only [labelSign_false, neg_one_mul]
       rw [show classStd σPos σNeg false * (Real.sqrt (Q - q) * p.2 a + Real.sqrt q * p.1) + -m +
           b = -(rsField (-p.2 a) (-p.1) Q q m (classStd σPos σNeg false) (-b)) by
-        simp [rsField_def]; ring, ← (isSymmetricLoss_iff ℓ).1 hℓ_sym _ false]; simp
+        simp [rsField_def]; ring, ← (isSymmetricLoss_iff ℓ).1 hℓ_sym _ false]
+      simp [singleArgLoss_def]
     · simp only [labelSign_true, one_mul, rsField_def, singleArgLoss_def]
   have hint_prod : Integrable (fun p : ℝ × (Fin n → ℝ) ↦ ∏ a : Fin n, g (labelSign y * p.1)
       (labelSign y * p.2 a)) Qmeas := Integrable.of_bound (Finset.measurable_prod _ fun a _ ↦

@@ -41,13 +41,21 @@ under standard Lean axioms.
   - Section 3.2: optimal 3s4p families (`method3s4pLarge`,
     `method3s4pSmall`), Theorem 3 (`not_hasBSeriesOrder_seven_of_ts`).
   - Section 3.3: Remark 2 (`cube_satisfiesImplicitNegDeriv`,
-    `not_satisfiesExplicitNegDeriv_cube`), Theorem 4 (`\label{thm:SSPMDRK}`:
+    `not_satisfiesExplicitNegDeriv_cube`), Theorem 4 (lines 1024–1036:
     `implicitMDRK_unconditional_ssp`), Remark 3 (`not_isOrderTwo_of_nonneg_implicitMDRK`),
     and implicit orders 2–4 methods (`implicit2p`, `implicit3p`, `implicit5s4p`).
 
 ## Formalization Notes
 
-None for Sections 3.2–3.3.
+- **Section 3.2, Theorem 3 (`SSP_MDRKreview.tex`, lines 861–864)**: Theorem 3 (citing
+  Grant, Gottlieb, and Seal (2019)) is stated in the theorem display for methods of form Eq. (8)
+  without explicitly writing the section's standing explicitness restriction. Without
+  `M.IsExplicit`, the order-7 barrier fails: `implicit7Order7TSWitness`
+  (`not_ts_order_barrier_without_explicit` in `TaylorOrderBarrierCounterexample`) is a 7-stage
+  implicit `MDRKMethod 7` satisfying both `HasBSeriesOrder 7` and
+  `SatisfiesTSMatrixConds _ 1 (1 / 1000000)`. Requiring `M.IsExplicit` in
+  `not_hasBSeriesOrder_seven_of_ts` matches Section 3.2's explicit context and Grant, Gottlieb,
+  and Seal (2019).
 -/
 
 public section

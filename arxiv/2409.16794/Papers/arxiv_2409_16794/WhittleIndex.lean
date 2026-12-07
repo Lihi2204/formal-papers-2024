@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saad Kriouile, Mohamad Assaad, Amira
    Alloum, Touraj Soleymani, "Optimal Denial-of-Service Attacks Against Partially-Observable
-   Real-Time Monitoring Systems", arXiv:2409.16794 (v1), https://arxiv.org/abs/2409.16794.
+   Real-Time Monitoring Systems", arXiv:2409.16794 (v2), https://arxiv.org/abs/2409.16794.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 This module formalizes the passive sets, indexability, and triangular quotient inequality for each
 single-source EAoII subsystem under standard Lean axioms (`main.tex`,
-`arXiv:2409.16794v1`, Section 3.3). It establishes equivalence between the Bellman-advantage passive
+`arXiv:2409.16794v2`, Section 3.3). It establishes equivalence between the Bellman-advantage passive
 condition, the steady-state threshold maximization condition, and the intersection sequence
 `intersectionLambda`, proves Proposition 4 (indexability from decreasing active probabilities),
 and proves Lemma 6 (the triangular quotient inequality used in Theorem 3, formalized alongside
@@ -49,7 +49,7 @@ Algorithm 1 and Lemma 5 in `Papers/arxiv_2409_16794/WhittleAlgorithm.lean`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2409.16794v1`), Section 3.3:
+* `main.tex` (`arXiv:2409.16794v2`), Section 3.3:
   * `\label{def:Whitt_index}`, `\label{eq:exp-WI}`: `passiveStates`, `strictPassiveStates`,
     `IsIndexable`, `whittleIndex`.
   * Proposition 4 (`main.tex:626-637`): `avgActiveTime_succ_sub`, `isIndexable_of_strictAnti`,

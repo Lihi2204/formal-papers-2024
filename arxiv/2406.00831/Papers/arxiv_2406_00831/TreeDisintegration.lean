@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ product laws.
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1`, Section 6.2: root–children independence and recursive disintegration of the
+- `arXiv:2406.00831v2`, Section 6.2: root–children independence and recursive disintegration of the
   edge-weighted Galton–Watson tree measure.
 
 ## Formalization Notes
@@ -41,7 +41,7 @@ product laws.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -177,7 +177,7 @@ private lemma infinitePi_edgeWeight_map_root_shift {pm1 p0 p1 : ℝ}
     measurable_pi_apply ([k] ++ u)
   have hcurry : W.map f₂ = Measure.infinitePi (fun _ : ℕ ↦ W) := by
     have hcomp : f₂ = MeasurableEquiv.curry ℕ (List ℕ) ℤ ∘
-        (fun (w : List ℕ → ℤ) (p : ℕ × List ℕ) ↦ w ([p.1] ++ p.2)) := rfl
+        (fun (w : List ℕ → ℤ) (p : ℕ × List ℕ) ↦ w ([p.1] ++ p.2)) := by rfl
     rw [hcomp, ← Measure.map_map (MeasurableEquiv.curry ℕ (List ℕ) ℤ).measurable
         (measurable_pi_iff.mpr fun p ↦ measurable_pi_apply ([p.1] ++ p.2)),
       Measure.map_infinitePi_infinitePi_of_inj hpair_inj]
@@ -246,7 +246,7 @@ theorem gwEdgeWeightedMeasure_map_root_shift (χ : Measure ℕ) [IsProbabilityMe
       (t.1 [], (fun k : ℕ ↦ t.2 [k]),
         (fun k : ℕ ↦ eraseRootWeight (shiftSubtree [k] t)))) =
       Prod.map id (Prod.map id zip) ∘ reord ∘ Prod.map ωSplit wSplit := by
-    ext t <;> rfl
+    ext t <;> simp [eraseRootWeight_def, shiftSubtree_def, ωSplit, wSplit, zip, reord]
   rw [gwEdgeWeightedMeasure_def, hcomp,
     ← Measure.map_map (measurable_id.prodMap (measurable_id.prodMap hzip))
       (hreord.comp (hmω.prodMap hmw)),
@@ -263,9 +263,9 @@ theorem gwEdgeWeightedMeasure_map_root_shift (χ : Measure ℕ) [IsProbabilityMe
       (fun _ : ℕ ↦ W.map er)]
   congr 2
   refine congrArg Measure.infinitePi (funext fun _ ↦ ?_)
-  change (ProbabilityTheory.gwTreeMeasure χ).prod (W.map er) =
-    ((ProbabilityTheory.gwTreeMeasure χ).prod W).map (Prod.map id er)
-  rw [← Measure.map_id (μ := ProbabilityTheory.gwTreeMeasure χ),
+  have herase : eraseRootWeight = Prod.map id er := by
+    ext t u <;> simp [eraseRootWeight_def, er]
+  rw [herase, ← Measure.map_id (μ := ProbabilityTheory.gwTreeMeasure χ),
     Measure.map_prod_map _ _ measurable_id her, Measure.map_id]
 
 /-- Paired version of `gwEdgeWeightedMeasure_map_root_shift`: the root degree `t.1 []` and the
@@ -297,7 +297,7 @@ theorem gwEdgeWeightedMeasure_map_root_pair (χ : Measure ℕ) [IsProbabilityMea
       (t.1 [], fun k : ℕ ↦ (t.2 [k], eraseRootWeight (shiftSubtree [k] t)))) =
       Prod.map id zip ∘ (fun t ↦
         (t.1 [], (fun k : ℕ ↦ t.2 [k]),
-          (fun k : ℕ ↦ eraseRootWeight (shiftSubtree [k] t)))) := rfl
+          (fun k : ℕ ↦ eraseRootWeight (shiftSubtree [k] t)))) := by rfl
   rw [hcomp, ← Measure.map_map (measurable_id.prodMap hzip) hm_root,
     gwEdgeWeightedMeasure_map_root_shift χ hpm1 hp0 hp1 hsum,
     ← Measure.map_prod_map _ _ measurable_id hzip, Measure.map_id,

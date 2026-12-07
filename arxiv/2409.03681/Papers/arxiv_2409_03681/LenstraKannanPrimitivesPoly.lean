@@ -81,9 +81,12 @@ theorem length_lkNode_enc (x : LKNode) :
           (2 * (encNat x.boxBound).length + 1 +
             (2 * (encList encIntBin x.origin).length + 1 +
               (encList (encList encIntBin) x.basis).length))) := by
-  simp only [LKNode.enc, Function.Embedding.trans_apply, length_encPair, encUnary_apply,
-    List.length_replicate]
-  rfl
+  rw [show LKNode.enc x =
+      encPair encUnary
+        (encPair IntLPIneq.enc
+          (encPair encNat (encPair (encList encIntBin) (encList (encList encIntBin)))))
+        (x.kind, x.prog, x.boxBound, x.origin, x.basis) from rfl]
+  simp only [length_encPair, encUnary_apply, List.length_replicate]
 
 namespace LKAcc
 

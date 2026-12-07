@@ -29,7 +29,7 @@ import TauCeti.Analysis.Convex.Polyhedron.Boundary
 
 Formalization of Sections 4–5 (`ConcNormals.tex`, lines 742–872) of Nasonov–Panina–Siersma,
 *Concurrent normals problem for convex polytopes and Euclidean distance degree*
-(`arXiv:2406.01773v1`), under standard Lean axioms:
+(`arXiv:2406.01773v2`), under standard Lean axioms:
 
 - Lines 742–755: `vertex_activeRegion_near_vertex_iff`,
   `edge_activeRegion_near_vertex_iff`, `facet_activeRegion_near_vertex_iff`,

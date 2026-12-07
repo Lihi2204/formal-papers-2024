@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jiakun Liu, Wenyi Zhang, and H. Vincent Poor,
 "PAC Learnability for Reliable Communication over Discrete Memoryless Channels",
-arXiv:2401.13202 (v1), https://arxiv.org/abs/2401.13202.
+arXiv:2401.13202 (v2), https://arxiv.org/abs/2401.13202.
 Original paper copyright (c) 2024 the author(s), licensed under Creative Commons Attribution 4.0
 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -32,7 +32,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 Formalization of the notation, communication model, mismatched decoding metrics, and LM rate
 variational formulation and bounds from Sections I, II, V, and Appendix A of Jiakun Liu, Wenyi
 Zhang, and H. Vincent Poor, *PAC Learnability for Reliable Communication over Discrete Memoryless
-Channels* (`arXiv:2401.13202v1`).
+Channels* (`arXiv:2401.13202v2`).
 
 Specifically, this module develops:
 - Symbol occurrence counts `occurrenceNumber` (`N(x | \mathbf{x})`) in finite sequences, together
@@ -81,7 +81,7 @@ Specifically, this module develops:
 
 ## Source correspondence
 
-In `arXiv:2401.13202v1`:
+In `arXiv:2401.13202v2`:
 - `subsections/introduction-notation.tex` (`\label{u:introduction.notation}`):
   `occurrenceNumber`, `occurrenceNumber_def`, `occurrenceNumber_eq_sum_ite`,
   `occurrenceNumber_le`, `sum_occurrenceNumber_eq`, `occurrenceNumber_pos_iff`,

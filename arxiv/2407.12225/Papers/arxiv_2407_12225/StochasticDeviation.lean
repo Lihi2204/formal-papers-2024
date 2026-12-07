@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saber Jafarpour, Zishun Liu, Yongxin Chen,
-   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v1),
-   https://arxiv.org/abs/2407.12225v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v2),
+   https://arxiv.org/abs/2407.12225v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,9 +18,9 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Comp
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
 /-!
-# Probabilistic Bound on Stochastic Deviation (`arXiv:2407.12225v1`, Section V-C)
+# Probabilistic Bound on Stochastic Deviation (`arXiv:2407.12225v2`, Section V-C)
 
-Section V-C of Jafarpour, Liu, and Chen (`arXiv:2407.12225v1`): AMGF exponential bound
+Section V-C of Jafarpour, Liu, and Chen (`arXiv:2407.12225v2`): AMGF exponential bound
 `\eqref{eq: E(Phi)<=}`, Theorem 1 (`\label{thm: sto vib}`, `\eqref{eq: thm1}`) in the special case
 `c_t ≡ 0` and general case via exponential scaling `\eqref{eq:associate-deterministic_tx}`–
 `\eqref{eq:stochastic_tx}`, and time-invariant specialization `\eqref{eq:timeinvariant}`.
@@ -43,7 +43,7 @@ Section V-C of Jafarpour, Liu, and Chen (`arXiv:2407.12225v1`): AMGF exponential
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2407.12225v1`, Section V-C & `main.tex:433`):
+* `main.tex` (`arXiv:2407.12225v2`, Section V-C & `main.tex:433`):
   * `\eqref{eq: E(Phi)<=}`: `expectation_amgf_sub_le_of_zero_rate`.
   * `\label{thm: sto vib}`, `\eqref{eq: thm1}`, `\eqref{eq:associate-deterministic_tx}`,
     `\eqref{eq:stochastic_tx}`: `thm_stochastic_deviation_zero_rate`, `thm_stochastic_deviation`.

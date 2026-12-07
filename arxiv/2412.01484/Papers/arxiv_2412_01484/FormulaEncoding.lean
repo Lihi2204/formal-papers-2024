@@ -1071,7 +1071,7 @@ private lemma branchFVars_image_mapSymbols (B : Set (Form Pred₁ Cons₁ Nom₁
     BranchFVars ((fun φ ↦ Form.mapSymbols fP fC fN φ) '' B) = BranchFVars B := by
   ext a; simp [mem_branchFVars_iff]
 
-private lemma branchNoms_image_mapSymbols (B : Set (Form Pred₁ Cons₁ Nom₁)) :
+lemma branchNoms_image_mapSymbols (B : Set (Form Pred₁ Cons₁ Nom₁)) :
     BranchNoms ((fun φ ↦ Form.mapSymbols fP fC fN φ) '' B) = fN '' BranchNoms B := by
   ext k; simp only [mem_branchNoms_iff, Set.mem_image]
   constructor
@@ -1102,7 +1102,7 @@ private lemma Form.substTVar_nom_mapSymbols (x : ℕ) (j : Nom₁) (φ : Form Pr
       (φ.mapSymbols fP fC fN).substTVar x (.nom (fN j)) := by
   simpa using Form.substTVar_mapSymbols fP fC fN x (.nom j) φ
 
-private lemma ruleStep_mapSymbols (hfN : Function.Injective fN) {v : CalculusVariant}
+lemma ruleStep_mapSymbols (hfN : Function.Injective fN) {v : CalculusVariant}
     {B : Set (Form Pred₁ Cons₁ Nom₁)} {cs : List (Set (Form Pred₁ Cons₁ Nom₁))}
     (h : RuleStep v B cs) :
     RuleStep v ((fun φ ↦ Form.mapSymbols fP fC fN φ) '' B)

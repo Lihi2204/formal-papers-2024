@@ -1,5 +1,7 @@
 # Metric dimensions of bicyclic graphs with potential applications in Supply Chain Logistics
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Muwen Wang, Ghulam Haidar, Faisal Yousafzai, Murad Ul Islam Khan, Waseem Sikandar, and Asad Ul Islam Khan, *Metric dimensions of bicyclic graphs with potential applications in Supply Chain Logistics* (`arXiv:2409.02947v1`).
 
 ## Source & Attribution

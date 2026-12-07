@@ -41,7 +41,7 @@ Gamma-convolution tail bounds for `yukawaTailTerm`.
 
 ## Source correspondence
 
-- `resurgent_tubings.tex` (`arXiv:2408.15883v1`):
+- `resurgent_tubings.tex` (`arXiv:2408.15883v3`):
   - `\label{eg de}`, `\label{eq:hopfm1}` (lines 431–469): `yukawaReal`, `ode_yukawaReal`,
     `coeff_yukawaReal_low`, `subst_X_mul_doubleFactorialSeries_sq_yukawaReal`,
     `mul_coeff_yukawaReal_eq_neg_coeff_ringInverse_pow`.

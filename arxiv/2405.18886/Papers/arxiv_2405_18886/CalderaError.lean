@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rajarshi Saha, Naomi Sagan, Varun
    Srivastava, Andrea J. Goldsmith, Mert Pilanci, "Compressing Large Language Models using Low
-   Rank and Low Precision Decomposition", arXiv:2405.18886 (v1),
+   Rank and Low Precision Decomposition", arXiv:2405.18886 (v2),
    https://arxiv.org/abs/2405.18886. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ error bounds (`caldera_mp_asymptotic_bound_universal`, `caldera_mp_asymptotic_bo
 (`avg_lowRank_bit_budget_eq`), the backbone vs. rank tradeoff regimes
 (`caldera_regime_one_le_two_eps`, `caldera_regime_two_le_two_eps`, and
 `not_caldera_regime_two_literal_exponent`), and a joint non-vacuity witness on `2 × 2` matrices
-(`exists_caldera_nonvacuous_witness_fin_two`) for `arXiv:2405.18886v1`
+(`exists_caldera_nonvacuous_witness_fin_two`) for `arXiv:2405.18886v2`
 (`main.tex`).
 -/
 

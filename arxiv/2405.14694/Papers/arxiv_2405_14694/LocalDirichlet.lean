@@ -10,6 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Analysis.Complex.AngularDerivative
 public import PaperLib.Analysis.Complex.HardySpace.Beurling
 
 /-!
@@ -17,7 +18,9 @@ public import PaperLib.Analysis.Complex.HardySpace.Beurling
 
 Formalizes the local Dirichlet decomposition $f = c \cdot 1 + (S - \zeta I) g$ on $H^2(\mathbb{T})$
 and the local Dirichlet integral $D_\zeta(f) \in [0, \infty]$ for $\zeta \in \overline{\mathbb{D}}$,
-following Section 1 of Joshi and Sholapurkar (`arXiv:2405.14694`).
+together with the equivalence on $\mathbb{T}$ to nontangential boundary limits and $L^2(\mathbb{T})$
+integrability of the difference quotient $(f(e^{it}) - f(\zeta)) / (e^{it} - \zeta)$, following
+Section 1 of Joshi and Sholapurkar (`arXiv:2405.14694`).
 
 ## Main declarations
 
@@ -27,6 +30,11 @@ following Section 1 of Joshi and Sholapurkar (`arXiv:2405.14694`).
   `Papers.«arxiv-2405.14694».dirichletQuotient`,
   `Papers.«arxiv-2405.14694».localDirichletIntegral`: boundary/interior evaluation $f(\zeta)$,
   difference quotient $(f - f(\zeta)) / (z - \zeta)$, and local Dirichlet integral $D_\zeta(f)$.
+* `Papers.«arxiv-2405.14694».hasNontangentialLimit_of_hasLocalDirichlet`,
+  `Papers.«arxiv-2405.14694».toReal_localDirichletIntegral_eq_integral`,
+  `Papers.«arxiv-2405.14694».hasLocalDirichlet_iff_hasNontangentialLimit_memLp`: equivalence on
+  $\mathbb{T}$ with nontangential limits (`Complex.HasNontangentialLimit`) and the boundary
+  $L^2(\mathbb{T})$ integral formula.
 * `Papers.«arxiv-2405.14694».inner_dirichletQuotient_hardyShift`,
   `Papers.«arxiv-2405.14694».norm_dirichletQuotient_hardyShift_sq`: shift identities
   $\|D_\zeta(S f)\|_{H^2}^2 = |f(\zeta)|^2 + \|D_\zeta(f)\|_{H^2}^2$.
@@ -38,13 +46,15 @@ following Section 1 of Joshi and Sholapurkar (`arXiv:2405.14694`).
 
 * `CH_operators_and_deBR_spaces.tex` (Section 1, lines 217–221):
   - Local Dirichlet integral $D_\zeta(f)$ for $\zeta \in \mathbb{D}$ and $\zeta \in \mathbb{T}$:
-    `HasLocalDirichlet`, `dirichletEval`, `dirichletQuotient`, `localDirichletIntegral`.
+    `HasLocalDirichlet`, `dirichletEval`, `dirichletQuotient`, `localDirichletIntegral`,
+    `hasLocalDirichlet_iff_hasNontangentialLimit_memLp`,
+    `toReal_localDirichletIntegral_eq_integral`.
 * `CH_operators_and_deBR_spaces.tex` (Section 4, line 449):
   - Local Dirichlet integral of Cauchy kernels $k_w$: `hasLocalDirichlet_reproducingKernel`,
     `dirichletQuotient_reproducingKernel`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -179,7 +189,7 @@ private lemma eq_zero_of_smul_hardyBasis_add_shiftSub_eq_zero {ζ : ℂ}
 
 /-- A Hardy function `f` has a finite local Dirichlet integral at `ζ : ℂ` if `f` admits a
 decomposition `f = c • 1 + (S - ζ I) g` for some `c : ℂ` and `g : TauCeti.HardySpace`. -/
-def HasLocalDirichlet (ζ : ℂ) (f : TauCeti.HardySpace) : Prop :=
+@[expose] def HasLocalDirichlet (ζ : ℂ) (f : TauCeti.HardySpace) : Prop :=
   ∃ (c : ℂ) (g : TauCeti.HardySpace),
     f = c • TauCeti.hardyBasis 0 +
       (TauCeti.hardyShift - ζ • ContinuousLinearMap.id ℂ TauCeti.HardySpace) g
@@ -617,6 +627,259 @@ theorem dirichletQuotient_reproducingKernel (w : Metric.ball (0 : ℂ) 1)
       (starRingEnd ℂ (w : ℂ) / (1 - starRingEnd ℂ (w : ℂ) * ζ)) •
         TauCeti.HardySpace.reproducingKernel w :=
   dirichletQuotient_eq_of_eq hζ (reproducingKernel_decomp w hζ)
+
+section BoundaryAndNontangential
+
+private lemma ae_toCircle_sub_ne_zero (ζ : ℂ) :
+    ∀ᵐ t ∂AddCircle.haarAddCircle (T := 1), (AddCircle.toCircle t : ℂ) - ζ ≠ 0 := by
+  rw [ae_iff]
+  simp only [not_not, sub_eq_zero]
+  by_cases h : ∃ t₀ : UnitAddCircle, (AddCircle.toCircle t₀ : ℂ) = ζ
+  · obtain ⟨t₀, ht₀⟩ := h
+    refine measure_mono_null (fun t ht ↦ ?_) (measure_singleton t₀)
+    exact AddCircle.injective_toCircle one_ne_zero (Subtype.ext (ht.trans ht₀.symm))
+  · have hemp : {t : UnitAddCircle | (AddCircle.toCircle t : ℂ) = ζ} = ∅ :=
+      Set.eq_empty_iff_forall_notMem.mpr fun t ht ↦ h ⟨t, ht⟩
+    rw [hemp, measure_empty]
+
+private lemma coe_hardyBasis_zero_ae :
+    (TauCeti.hardyBasis 0 : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) =ᵐ[AddCircle.haarAddCircle]
+      fun _ ↦ (1 : ℂ) := by
+  rw [TauCeti.coe_hardyBasis 0, Nat.cast_zero, coe_fourierBasis]
+  filter_upwards [coeFn_fourierLp (T := 1) 2 (0 : ℤ)] with t ht
+  rw [ht, fourier_zero]
+
+/-- If `f` has a finite local Dirichlet integral at `ζ ∈ Metric.sphere (0 : ℂ) 1`
+(`HasLocalDirichlet ζ f`), then its holomorphic disk function `f.diskFunction` admits the
+nontangential limit `dirichletEval ζ f` at `ζ`. -/
+theorem hasNontangentialLimit_of_hasLocalDirichlet {ζ : ℂ} (hζ : ζ ∈ Metric.sphere (0 : ℂ) 1)
+    {f : TauCeti.HardySpace} (h : HasLocalDirichlet ζ f) :
+    Complex.HasNontangentialLimit f.diskFunction ζ (dirichletEval ζ f) := by
+  rw [Complex.hasNontangentialLimit_iff]
+  intro M hM
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  have hζ1 : ‖ζ‖ = 1 := mem_sphere_zero_iff_norm.mp hζ
+  have hM0 : 0 ≤ M := (zero_lt_one.trans hM).le
+  let c : ℂ := dirichletEval ζ f
+  let g : TauCeti.HardySpace := dirichletQuotient ζ f
+  have hspec : f = c • TauCeti.hardyBasis 0 + shiftSub ζ g := dirichletEval_spec h
+  have hbound : ∀ w ∈ Complex.stolzRegion ζ M,
+      ‖f.diskFunction w - c‖ ≤ M * ‖g‖ * Real.sqrt ‖w - ζ‖ := by
+    intro w hw
+    rw [Complex.mem_stolzRegion_iff] at hw
+    have hw1 : ‖w‖ < 1 := mem_ball_zero_iff.mp hw.1
+    have hw_stolz : ‖ζ - w‖ < M * (1 - ‖w‖) := hw.2
+    have hfw : f.diskFunction w - c = (w - ζ) * g.diskFunction w := by
+      have h0 := congrArg (fun u : TauCeti.HardySpace ↦ u.diskFunction w) hspec
+      rw [TauCeti.HardySpace.diskFunction_add _ _ hw1,
+        TauCeti.HardySpace.diskFunction_smul, TauCeti.HardySpace.diskFunction_hardyBasis,
+        pow_zero, mul_one, diskFunction_shiftSub ζ g hw1] at h0
+      linear_combination h0
+    have hg_le : ‖g.diskFunction w‖ ≤ ‖g‖ / Real.sqrt (1 - ‖w‖ ^ 2) :=
+      g.norm_diskFunction_le hw1
+    have h1mw : 0 < 1 - ‖w‖ := sub_pos.mpr hw1
+    have h1pw : 1 ≤ 1 + ‖w‖ := le_add_of_nonneg_right (norm_nonneg w)
+    have hs_ge : Real.sqrt (1 - ‖w‖) ≤ Real.sqrt (1 - ‖w‖ ^ 2) := by
+      rw [show 1 - ‖w‖ ^ 2 = (1 - ‖w‖) * (1 + ‖w‖) by ring]
+      exact Real.sqrt_le_sqrt (le_mul_of_one_le_right h1mw.le h1pw)
+    have hs_pos : 0 < Real.sqrt (1 - ‖w‖) := Real.sqrt_pos.mpr h1mw
+    have hdiv_le : (1 - ‖w‖) / Real.sqrt (1 - ‖w‖ ^ 2) ≤ Real.sqrt (1 - ‖w‖) := by
+      calc (1 - ‖w‖) / Real.sqrt (1 - ‖w‖ ^ 2)
+          ≤ (1 - ‖w‖) / Real.sqrt (1 - ‖w‖) :=
+            div_le_div_of_nonneg_left h1mw.le hs_pos hs_ge
+        _ = Real.sqrt (1 - ‖w‖) := by
+            rw [div_eq_iff hs_pos.ne', Real.mul_self_sqrt h1mw.le]
+    have h1mw_le : 1 - ‖w‖ ≤ ‖w - ζ‖ := by
+      have hsub := norm_sub_norm_le ζ w
+      rw [hζ1, norm_sub_rev] at hsub
+      exact hsub
+    have hsqrt_le : Real.sqrt (1 - ‖w‖) ≤ Real.sqrt ‖w - ζ‖ := Real.sqrt_le_sqrt h1mw_le
+    calc ‖f.diskFunction w - c‖
+        = ‖w - ζ‖ * ‖g.diskFunction w‖ := by rw [hfw, norm_mul]
+      _ ≤ (M * (1 - ‖w‖)) * (‖g‖ / Real.sqrt (1 - ‖w‖ ^ 2)) := by
+          rw [norm_sub_rev w ζ]
+          exact mul_le_mul hw_stolz.le hg_le (norm_nonneg _) (mul_nonneg hM0 h1mw.le)
+      _ = M * ‖g‖ * ((1 - ‖w‖) / Real.sqrt (1 - ‖w‖ ^ 2)) := by ring
+      _ ≤ M * ‖g‖ * Real.sqrt (1 - ‖w‖) :=
+          mul_le_mul_of_nonneg_left hdiv_le (mul_nonneg hM0 (norm_nonneg g))
+      _ ≤ M * ‖g‖ * Real.sqrt ‖w - ζ‖ :=
+          mul_le_mul_of_nonneg_left hsqrt_le (mul_nonneg hM0 (norm_nonneg g))
+  have hlim : Tendsto (fun w : ℂ ↦ M * ‖g‖ * Real.sqrt ‖w - ζ‖)
+      (𝓝[Complex.stolzRegion ζ M] ζ) (𝓝 0) := by
+    have hsub : Tendsto (fun w : ℂ ↦ w - ζ) (𝓝[Complex.stolzRegion ζ M] ζ) (𝓝 0) := by
+      have ht : Tendsto (fun w : ℂ ↦ w - ζ) (𝓝 ζ) (𝓝 (ζ - ζ)) :=
+        (tendsto_id (x := 𝓝 ζ)).sub tendsto_const_nhds
+      rw [sub_self] at ht
+      exact ht.mono_left nhdsWithin_le_nhds
+    simpa only [norm_zero, Real.sqrt_zero, mul_zero] using
+      (hsub.norm.sqrt.const_mul (M * ‖g‖))
+  refine squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_ hlim
+  filter_upwards [self_mem_nhdsWithin] with w hw
+  exact hbound w hw
+
+/-- For `HasLocalDirichlet ζ f`, the boundary `L²(𝕋)` function of `dirichletQuotient ζ f` equals
+`(f(e^{it}) - dirichletEval ζ f) / (e^{it} - ζ)` almost everywhere on `𝕋`. -/
+theorem ae_dirichletQuotient_eq_div {ζ : ℂ} {f : TauCeti.HardySpace}
+    (h : HasLocalDirichlet ζ f) :
+    ∀ᵐ t ∂AddCircle.haarAddCircle (T := 1),
+      (dirichletQuotient ζ f : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) t =
+        ((f : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) t - dirichletEval ζ f) /
+          ((AddCircle.toCircle t : ℂ) - ζ) := by
+  let c : ℂ := dirichletEval ζ f
+  let g : TauCeti.HardySpace := dirichletQuotient ζ f
+  have hspec : (f : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) =
+      c • (TauCeti.hardyBasis 0 : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) +
+        ((TauCeti.hardyShift g : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) -
+          ζ • (g : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)))) := by
+    have hs := congrArg (fun u : TauCeti.HardySpace ↦
+      (u : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)))) (dirichletEval_spec h)
+    simpa only [sub_apply, smul_apply, ContinuousLinearMap.id_apply, Submodule.coe_add,
+      Submodule.coe_smul, Submodule.coe_sub] using hs
+  have hshift :
+      (TauCeti.hardyShift g : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) =ᵐ[AddCircle.haarAddCircle]
+        fun t ↦ (AddCircle.toCircle t : ℂ) *
+          (g : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) t := by
+    rw [TauCeti.coe_hardyShift_apply]
+    filter_upwards [TauCeti.coeFn_fourierLp_smul (T := 1) 1
+      (g : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)))] with t ht
+    rw [ht, TauCeti.fourier_apply_eq_coe_toCircle_zpow, zpow_one]
+  filter_upwards [ae_toCircle_sub_ne_zero ζ, coe_hardyBasis_zero_ae, hshift,
+    Lp.coeFn_add (c • (TauCeti.hardyBasis 0 : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))))
+      ((TauCeti.hardyShift g : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) -
+        ζ • (g : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)))),
+    Lp.coeFn_smul c (TauCeti.hardyBasis 0 : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))),
+    Lp.coeFn_sub (TauCeti.hardyShift g : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)))
+      (ζ • (g : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)))),
+    Lp.coeFn_smul ζ (g : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)))] with
+    t hne h0 hs hadd hsm1 hsub hsm2
+  have hft : (f : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) t =
+      c + ((AddCircle.toCircle t : ℂ) - ζ) *
+        (g : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) t := by
+    have h1 := congrArg (fun u : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)) ↦ u t) hspec
+    rw [hadd, Pi.add_apply, hsm1, Pi.smul_apply, smul_eq_mul, h0, mul_one,
+      hsub, Pi.sub_apply, hs, hsm2, Pi.smul_apply, smul_eq_mul] at h1
+    rw [h1]
+    ring
+  change (g : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) t =
+    ((f : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) t - c) / ((AddCircle.toCircle t : ℂ) - ζ)
+  rw [hft, add_sub_cancel_left, mul_div_cancel_left₀ _ hne]
+
+/-- Boundary `L²(𝕋)` integral formula for the finite local Dirichlet integral: for
+`HasLocalDirichlet ζ f`, `(localDirichletIntegral ζ f).toReal` equals
+`∫ t, ‖(f(e^{it}) - dirichletEval ζ f) / (e^{it} - ζ)‖^2 ∂AddCircle.haarAddCircle`. -/
+theorem toReal_localDirichletIntegral_eq_integral {ζ : ℂ} {f : TauCeti.HardySpace}
+    (h : HasLocalDirichlet ζ f) :
+    (localDirichletIntegral ζ f).toReal =
+      ∫ t : UnitAddCircle,
+        ‖((f : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) t - dirichletEval ζ f) /
+          ((AddCircle.toCircle t : ℂ) - ζ)‖ ^ 2 ∂AddCircle.haarAddCircle (T := 1) := by
+  rw [toReal_localDirichletIntegral h, ← Submodule.norm_coe (dirichletQuotient ζ f),
+    ← Lp.integral_norm_sq_eq_norm_sq]
+  refine integral_congr_ae ?_
+  filter_upwards [ae_dirichletQuotient_eq_div h] with t ht
+  rw [ht]
+
+/-- If `ζ ∈ Metric.sphere (0 : ℂ) 1` and the boundary quotient
+`(f(e^{it}) - c) / (e^{it} - ζ)` belongs to `L²(𝕋)`, then `HasLocalDirichlet ζ f` holds. -/
+theorem hasLocalDirichlet_of_memLp_div {ζ : ℂ} (hζ : ζ ∈ Metric.sphere (0 : ℂ) 1)
+    {f : TauCeti.HardySpace} {c : ℂ}
+    (hmem : MemLp (fun t : UnitAddCircle ↦
+      ((f : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) t - c) /
+        ((AddCircle.toCircle t : ℂ) - ζ)) 2 (AddCircle.haarAddCircle (T := 1))) :
+    HasLocalDirichlet ζ f := by
+  have hζ1 : ‖ζ‖ = 1 := mem_sphere_zero_iff_norm.mp hζ
+  let g₀ : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)) := hmem.toLp _
+  let hprod : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)) :=
+    fourierLp (T := 1) ∞ 1 • g₀ - ζ • g₀
+  have hhprod : hprod = (f : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) -
+      c • (TauCeti.hardyBasis 0 : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) := by
+    apply Lp.ext
+    filter_upwards [ae_toCircle_sub_ne_zero ζ, coe_hardyBasis_zero_ae,
+      Lp.coeFn_sub (fourierLp (T := 1) ∞ 1 • g₀) (ζ • g₀),
+      TauCeti.coeFn_fourierLp_smul (T := 1) 1 g₀, Lp.coeFn_smul ζ g₀,
+      hmem.coeFn_toLp,
+      Lp.coeFn_sub (f : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)))
+        (c • (TauCeti.hardyBasis 0 : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)))),
+      Lp.coeFn_smul c (TauCeti.hardyBasis 0 : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)))]
+      with t hne h0 hsub1 hfs hsm1 hg0 hsub2 hsm2
+    change hprod t = ((f : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) -
+      c • (TauCeti.hardyBasis 0 : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)))) t
+    rw [hsub1, Pi.sub_apply, hfs, TauCeti.fourier_apply_eq_coe_toCircle_zpow, zpow_one,
+      hsm1, Pi.smul_apply, smul_eq_mul, hsub2, Pi.sub_apply, hsm2, Pi.smul_apply, smul_eq_mul,
+      h0, mul_one]
+    have hg0t : g₀ t = ((f : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) t - c) /
+        ((AddCircle.toCircle t : ℂ) - ζ) := hg0
+    calc (AddCircle.toCircle t : ℂ) * g₀ t - ζ * g₀ t
+        = ((AddCircle.toCircle t : ℂ) - ζ) * g₀ t := by ring
+      _ = (f : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) t - c := by
+          rw [hg0t, mul_div_cancel₀ _ hne]
+  have hhprod_mem : hprod ∈ TauCeti.hardySubmodule := by
+    rw [hhprod]
+    exact TauCeti.hardySubmodule.sub_mem f.property
+      (TauCeti.hardySubmodule.smul_mem c (TauCeti.hardyBasis 0).property)
+  have hrel : ∀ n : ℤ, n < 0 → fourierCoeff g₀ (n - 1) = ζ * fourierCoeff g₀ n := by
+    intro n hn
+    have h0 := (TauCeti.mem_hardySubmodule_iff hprod).mp hhprod_mem n hn
+    have hcoeff : fourierCoeff hprod n = fourierCoeff g₀ (n - 1) - ζ * fourierCoeff g₀ n := by
+      dsimp only [hprod]
+      rw [← fourierBasis_repr, map_sub, map_smul, lp.coeFn_sub, Pi.sub_apply, lp.coeFn_smul,
+        Pi.smul_apply, smul_eq_mul, fourierBasis_repr, fourierBasis_repr,
+        TauCeti.fourierCoeff_fourierLp_smul]
+    rw [hcoeff] at h0
+    exact sub_eq_zero.mp h0
+  have hconst_norm : ∀ k : ℕ, ‖fourierCoeff g₀ (-(k + 1 : ℕ))‖ = ‖fourierCoeff g₀ (-1)‖ := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have hk : (-(k + 1 : ℕ) : ℤ) < 0 := by omega
+      have hstep := hrel (-(k + 1 : ℕ) : ℤ) hk
+      rw [show (-(k + 1 : ℕ) : ℤ) - 1 = (-((k + 1 + 1 : ℕ) : ℤ)) by omega] at hstep
+      rw [hstep, norm_mul, hζ1, one_mul, ih]
+  have hsumb : Summable fun k : ℕ ↦ ‖fourierCoeff g₀ (-(k + 1 : ℕ))‖ ^ 2 := by
+    have hs : Summable fun i : ℤ ↦ ‖fourierCoeff g₀ i‖ ^ 2 :=
+      (hasSum_sq_fourierCoeff g₀).summable
+    exact hs.comp_injective fun a b hab ↦ by omega
+  have hlim0 : Tendsto (fun _ : ℕ ↦ ‖fourierCoeff g₀ (-1)‖ ^ 2) atTop (𝓝 0) := by
+    have h1 := hsumb.tendsto_atTop_zero
+    simp_rw [hconst_norm] at h1
+    exact h1
+  have hm1_norm : ‖fourierCoeff g₀ (-1)‖ = 0 := by
+    have hsq := tendsto_const_nhds_iff.mp hlim0
+    exact sq_eq_zero_iff.mp hsq
+  have hg₀_mem : g₀ ∈ TauCeti.hardySubmodule := by
+    rw [TauCeti.mem_hardySubmodule_iff]
+    intro n hn
+    have hneg : n = -(((-n - 1).toNat + 1 : ℕ) : ℤ) := by omega
+    rw [hneg, ← norm_eq_zero, hconst_norm, hm1_norm]
+  refine ⟨c, ⟨g₀, hg₀_mem⟩, Subtype.ext ?_⟩
+  simp only [Submodule.coe_add, Submodule.coe_smul, shiftSub_apply, Submodule.coe_sub,
+    TauCeti.coe_hardyShift_apply]
+  change (f : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) =
+    c • (TauCeti.hardyBasis 0 : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) + hprod
+  rw [hhprod]
+  abel
+
+/-- Boundary characterization of `HasLocalDirichlet` at `ζ ∈ Metric.sphere (0 : ℂ) 1`
+(`CH_operators_and_deBR_spaces.tex`, lines 219–220): `f` has a finite local Dirichlet integral
+at `ζ` if and only if `f.diskFunction` admits a nontangential limit `c` at `ζ` and the
+boundary difference quotient `(f(e^{it}) - c) / (e^{it} - ζ)` belongs to `L²(𝕋)`. -/
+theorem hasLocalDirichlet_iff_hasNontangentialLimit_memLp {ζ : ℂ}
+    (hζ : ζ ∈ Metric.sphere (0 : ℂ) 1) (f : TauCeti.HardySpace) :
+    HasLocalDirichlet ζ f ↔
+      ∃ c : ℂ, Complex.HasNontangentialLimit f.diskFunction ζ c ∧
+        MemLp (fun t : UnitAddCircle ↦
+          ((f : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1))) t - c) /
+            ((AddCircle.toCircle t : ℂ) - ζ)) 2 (AddCircle.haarAddCircle (T := 1)) := by
+  constructor
+  · intro h
+    refine ⟨dirichletEval ζ f, hasNontangentialLimit_of_hasLocalDirichlet hζ h, ?_⟩
+    exact (Lp.memLp (dirichletQuotient ζ f : Lp ℂ 2 (AddCircle.haarAddCircle (T := 1)))).ae_eq
+      (ae_dirichletQuotient_eq_div h)
+  · rintro ⟨_, _, hmem⟩
+    exact hasLocalDirichlet_of_memLp_div hζ hmem
+
+end BoundaryAndNontangential
 
 end LocalDirichlet
 

@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 # Linear Clique Number in Dense Induced-$C_4$-Free Graphs
 
 This module formalizes Section 3.1 of Xinbu Cheng and Zixiang Xu,
-*Bollobás–Erdős–Tuza conjecture for graphs with no induced $K_{s,t}$* (`arXiv:2405.18264v1`),
+*Bollobás–Erdős–Tuza conjecture for graphs with no induced $K_{s,t}$* (`arXiv:2405.18264v2`),
 giving a self-contained dependent-random-choice proof of the Gyárfás–Hubenko–Solymosi / Holmsen
 theorem that every $n$-vertex induced-$C_4$-free simple graph with at least $\alpha \binom{n}{2}$
 edges ($\alpha > 0$) contains a clique of size at least $\beta n$ for an explicit constant
@@ -52,7 +52,7 @@ $\beta > 0$ (specifically $\beta = \alpha^2 / 128$ when $\alpha \le 1$).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2405.18264v1`), Section 3.1:
+- `main.tex` (`arXiv:2405.18264v2`), Section 3.1:
   - `\label{thm:CliqueC4Free}` and its dependent-random-choice proof:
     `SimpleGraph.IsInducedSubgraphFree.isClique_commonNeighbors_of_not_adj`,
     `SimpleGraph.IsInducedSubgraphFree.add_choose_two_le_natCard_compl_edgeSet`,

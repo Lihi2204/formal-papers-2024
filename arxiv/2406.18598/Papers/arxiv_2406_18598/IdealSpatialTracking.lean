@@ -14,28 +14,28 @@ module
 public import Papers.arxiv_2406_18598.ChannelModel
 
 /-!
-# Ideal Spatial Beam Tracking (`\eqref{f5}`–`\eqref{f8}`)
+# Ideal Spatial Beam Tracking (Eqs. (29)–(32))
 
 Formalizes Section III.A.2 of Safi, Dabiri, Cheng, Tavakkolnia, and Haas (`arXiv:2406.18598v1`)
 under standard Lean axioms, covering the active-slot averaged tracking statistic `r''_{ij}`
-(`\eqref{f6}`), its effective noise variance (`\eqref{f7}`), and the equivalence between joint
-Gaussian maximum-likelihood angle-of-arrival estimation (`\eqref{f5}`) and negative
-log-likelihood minimization (`\eqref{f8}`).
+(Eq. (30)), its effective noise variance (Eq. (31)), and the equivalence between joint
+Gaussian maximum-likelihood angle-of-arrival estimation (Eq. (29)) and negative
+log-likelihood minimization (Eq. (32)).
 
 ## Main declarations
 
 - `Papers.arxiv_2406_18598.onesCount`: active-bit count `m = ∑_{k=1}^L s[k]`.
 - `Papers.arxiv_2406_18598.idealTrackingStat`, `idealTrackingNoiseVar`,
   `idealTrackingStat_eq_signal_add_noise`, and `idealTrackingNoiseVar_eq`: active-slot tracking
-  statistic `r''_{ij}` (`\eqref{f6}`) and noise variance (`\eqref{f7}`).
+  statistic `r''_{ij}` (Eq. (30)) and noise variance (Eq. (31)).
 - `Papers.arxiv_2406_18598.idealTrackingLikelihood`, `idealTrackingObj`, and
   `ideal_spatial_tracking_ml_iff`: equivalence between maximizing the joint tracking likelihood
-  (`\eqref{f5}`) and minimizing the negative log-likelihood objective (`\eqref{f8}`).
+  (Eq. (29)) and minimizing the negative log-likelihood objective (Eq. (32)).
 
 ## Source correspondence
 
-- `CubeSat_data_detection.tex` (`arXiv:2406.18598v1`), Section III.A.2 (`\subsubsection{Ideal
-  Spatial Tracking}`), equations `\eqref{f5}`, `\eqref{f6}`, `\eqref{f7}`, and `\eqref{f8}`.
+- `CubeSat_data_detection.tex` (`arXiv:2406.18598v1`), Section III.A.2 (Ideal Spatial
+  Tracking), Eqs. (29), (30), (31), and (32).
 -/
 
 namespace Papers.arxiv_2406_18598
@@ -52,7 +52,7 @@ theorem onesCount_def {L : ℕ} (s : Fin L → ℝ) :
     onesCount s = ∑ k : Fin L, s k := by
   unfold onesCount; rfl
 
-/-- Sufficient tracking statistic `r''_{ij} = m⁻¹ ∑_{k=1}^L r_{ij}[k] s[k]` (`\eqref{f6}`). -/
+/-- Sufficient tracking statistic `r''_{ij} = m⁻¹ ∑_{k=1}^L r_{ij}[k] s[k]` (Eq. (30)). -/
 noncomputable def idealTrackingStat {L : ℕ} (r : Fin L → ℝ) (s : Fin L → ℝ) : ℝ :=
   (onesCount s)⁻¹ * ∑ k : Fin L, r k * s k
 
@@ -61,7 +61,7 @@ theorem idealTrackingStat_def {L : ℕ} (r : Fin L → ℝ) (s : Fin L → ℝ) 
   unfold idealTrackingStat; rfl
 
 /-- Effective tracking noise variance `σ_{n_{ij}''}^2 = (σ_s^2 h_{ij} + σ_0^2) / m`
-(`\eqref{f7}`). -/
+(Eq. (31)). -/
 noncomputable def idealTrackingNoiseVar (σ_s_sq σ_0_sq h_ij m : ℝ) : ℝ :=
   (σ_s_sq * h_ij + σ_0_sq) / m
 
@@ -69,7 +69,7 @@ theorem idealTrackingNoiseVar_def (σ_s_sq σ_0_sq h_ij m : ℝ) :
     idealTrackingNoiseVar σ_s_sq σ_0_sq h_ij m = (σ_s_sq * h_ij + σ_0_sq) / m := by
   unfold idealTrackingNoiseVar; rfl
 
-/-- Signal-plus-noise decomposition `r''_{ij} = μ h_{ij} + n''_{ij}` (`\eqref{f6}`) for any
+/-- Signal-plus-noise decomposition `r''_{ij} = μ h_{ij} + n''_{ij}` (Eq. (30)) for any
 binary OOK symbol sequence `s[k] ∈ {0, 1}` with `m = ∑_k s[k] ≠ 0`. -/
 theorem idealTrackingStat_eq_signal_add_noise {L : ℕ} {h_ij μ : ℝ}
     {s : Fin L → ℝ} (hs : ∀ k, s k = 0 ∨ s k = 1) (hm : onesCount s ≠ 0)
@@ -89,7 +89,7 @@ theorem idealTrackingStat_eq_signal_add_noise {L : ℕ} {h_ij μ : ℝ}
     inv_mul_cancel₀ hm, mul_one]
 
 /-- Effective variance `(1 / m^2) ∑_k σ_{ij,k}^2 s[k]^2 = (σ_s^2 h_{ij} + σ_0^2) / m`
-(`\eqref{f7}`) of the averaged tracking noise `n''_{ij}` for binary OOK symbols. -/
+(Eq. (31)) of the averaged tracking noise `n''_{ij}` for binary OOK symbols. -/
 theorem idealTrackingNoiseVar_eq {L : ℕ} {σ_s_sq σ_0_sq h_ij : ℝ}
     {s : Fin L → ℝ} (hs : ∀ k, s k = 0 ∨ s k = 1) (hm : onesCount s ≠ 0) :
     (onesCount s)⁻¹ ^ 2 * ∑ k : Fin L, symbolNoiseVar σ_s_sq σ_0_sq h_ij (s k) * (s k) ^ 2 =
@@ -107,7 +107,7 @@ theorem idealTrackingNoiseVar_eq {L : ℕ} {σ_s_sq σ_0_sq h_ij : ℝ}
   field_simp [hm]
 
 /-- Joint Gaussian likelihood `∏_{i=1}^{N_a} ∏_{j=1}^{N_a} p(r''_{ij} | h_{ij}, m; θ_x, θ_y)`
-for ideal ML spatial beam tracking (`\eqref{f5}`). -/
+for ideal ML spatial beam tracking (Eq. (29)). -/
 noncomputable def idealTrackingLikelihood (N_a : ℕ) (w_a w_f σ_I f_c h_1 μ σ_s_sq σ_0_sq m : ℝ)
     (r'' : Fin N_a → Fin N_a → ℝ) (θ_x θ_y : ℝ) : ℝ :=
   ∏ i : Fin N_a, ∏ j : Fin N_a,
@@ -130,7 +130,7 @@ theorem idealTrackingLikelihood_def (N_a : ℕ) (w_a w_f σ_I f_c h_1 μ σ_s_sq
           (r'' i j) := by
   unfold idealTrackingLikelihood; rfl
 
-/-- Objective function minimized in `\eqref{f8}` for ideal ML spatial beam tracking. -/
+/-- Objective function minimized in Eq. (32) for ideal ML spatial beam tracking. -/
 noncomputable def idealTrackingObj (N_a : ℕ) (w_a w_f σ_I f_c h_1 μ σ_s_sq σ_0_sq m : ℝ)
     (r'' : Fin N_a → Fin N_a → ℝ) (θ_x θ_y : ℝ) : ℝ :=
   ∑ i : Fin N_a, ∑ j : Fin N_a,
@@ -239,8 +239,8 @@ private lemma neg_two_mul_log_idealTrackingLikelihood {N_a : ℕ}
     field_simp [hm.ne']
   linarith
 
-/-- Equivalence between maximizing the joint tracking likelihood (`\eqref{f5}`) and minimizing the
-negative log-likelihood objective (`\eqref{f8}`). -/
+/-- Equivalence between maximizing the joint tracking likelihood (Eq. (29)) and minimizing the
+negative log-likelihood objective (Eq. (32)). -/
 theorem ideal_spatial_tracking_ml_iff {N_a : ℕ} {w_a w_f σ_I f_c h_1 μ σ_s_sq σ_0_sq m : ℝ}
     (hm : 0 < m) (hσ0 : 0 < σ_0_sq) (hσs : 0 ≤ σ_s_sq) (hh1 : 0 ≤ h_1)
     (hw : w_f ≤ w_a) (hσI : 0 < σ_I)

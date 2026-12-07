@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Towards verifications of
-   Krylov complexity", arXiv:2403.06391 (v1), https://arxiv.org/abs/2403.06391v1, DOI:
+   Krylov complexity", arXiv:2403.06391 (v2), https://arxiv.org/abs/2403.06391v2, DOI:
    https://doi.org/10.1093/ptep/ptae073. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2403_06391.DiscreteAffineDualQ
 
 Formalizes Sections 5.3 (`\label{sec:qqKr}`, `main.tex:1018-1049`) and 5.4 (`\label{sec:qKr}`,
 `main.tex:1055-1092`) of Ryu Sasaki, *Towards verifications of Krylov complexity*
-(`arXiv:2403.06391v1`), under standard Lean axioms:
+(`arXiv:2403.06391v2`), under standard Lean axioms:
 
 1. The quantum `q`-Krawtchouk system (`0 < q < 1`, `q^(-N) < p`): birth-death rates, orthogonal
    polynomials `P_n(η(x))`, bidiagonal difference equation, three-term recurrence, double-commutator

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry Bryukhov, "Potential Vector Fields
    in $\mathbb R^3$ and $\alpha$-Meridional Mappings of the Second Kind $(\alpha \in \mathbb R)$",
-   arXiv:2412.19536, https://arxiv.org/abs/2412.19536. Original paper copyright (c) 2024 the
+   arXiv:2412.19536v2, https://arxiv.org/abs/2412.19536. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -51,7 +51,7 @@ axioms.
   and `Mathlib`'s `gradient` and `Laplacian.laplacian`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Matrix Set
@@ -73,11 +73,11 @@ abbrev Vec4 : Type := EuclideanSpace ℝ (Fin 4)
 private def coordCLM {n : ℕ} (i : Fin n) : SpaceN n →L[ℝ] ℝ := EuclideanSpace.proj i
 
 /-- Explicit coordinate constructor for `Vec2`. -/
-def vec2 (x₀ x₁ : ℝ) : Vec2 := !₂[x₀, x₁]
+@[expose] def vec2 (x₀ x₁ : ℝ) : Vec2 := !₂[x₀, x₁]
 /-- Explicit coordinate constructor for `Vec3`. -/
-def vec3 (x₀ x₁ x₂ : ℝ) : Vec3 := !₂[x₀, x₁, x₂]
+@[expose] def vec3 (x₀ x₁ x₂ : ℝ) : Vec3 := !₂[x₀, x₁, x₂]
 /-- Explicit coordinate constructor for `Vec4`. -/
-def vec4 (x₀ x₁ x₂ x₃ : ℝ) : Vec4 := !₂[x₀, x₁, x₂, x₃]
+@[expose] def vec4 (x₀ x₁ x₂ x₃ : ℝ) : Vec4 := !₂[x₀, x₁, x₂, x₃]
 /-- Zeroth coordinate of `vec2`. -/
 @[simp, grind =] theorem vec2_apply_zero (x₀ x₁ : ℝ) : vec2 x₀ x₁ 0 = x₀ := rfl
 /-- First coordinate of `vec2`. -/
@@ -129,7 +129,7 @@ theorem norm_sq_vec4 (x : Vec4) : ‖x‖ ^ 2 = x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 + x 
   rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply, Fin.sum_univ_four]; simp [sq]
 
 /-- Cylindrical radial coordinate $\rho = \sqrt{x_1^2 + x_2^2}$ on $\mathbb{R}^3$. -/
-def cylRho (x : Vec3) : ℝ := Real.sqrt (x 1 ^ 2 + x 2 ^ 2)
+@[expose] def cylRho (x : Vec3) : ℝ := Real.sqrt (x 1 ^ 2 + x 2 ^ 2)
 /-- Unfolding lemma for `cylRho`. -/
 theorem cylRho_def (x : Vec3) : cylRho x = Real.sqrt (x 1 ^ 2 + x 2 ^ 2) := rfl
 /-- Cylindrical radius evaluated on `vec3`. -/
@@ -154,10 +154,12 @@ theorem norm_sq_eq_sq_add_cylRho_sq (x : Vec3) : ‖x‖ ^ 2 = x 0 ^ 2 + cylRho 
 
 /-- Principal azimuthal angle $\theta = \arccos(x_1 / \rho)$ on $\mathbb{R}^3$. -/
 def cylTheta (x : Vec3) : ℝ := Real.arccos (x 1 / cylRho x)
+/-- Unfolding lemma for `cylTheta`. -/
+theorem cylTheta_def (x : Vec3) : cylTheta x = Real.arccos (x 1 / cylRho x) := by rfl
 /-- Polar angle $\varphi = \arccos(x_0 / \|x\|)$ on $\mathbb{R}^3$. -/
-def cylPhi (x : Vec3) : ℝ := Real.arccos (x 0 / ‖x‖)
+@[expose] def cylPhi (x : Vec3) : ℝ := Real.arccos (x 0 / ‖x‖)
 /-- Principal inverse cotangent $\mathrm{arccot}(t) = \pi / 2 - \arctan(t) \in (0, \pi)$. -/
-def realArccot (t : ℝ) : ℝ := Real.pi / 2 - Real.arctan t
+@[expose] def realArccot (t : ℝ) : ℝ := Real.pi / 2 - Real.arctan t
 
 private theorem cos_sin_realArccot (t : ℝ) :
     realArccot t ∈ Ioo 0 Real.pi ∧ Real.cos (realArccot t) = t / Real.sqrt (1 + t ^ 2) ∧
@@ -194,7 +196,7 @@ theorem sin_cylTheta {x : Vec3} (hx : 0 < cylRho x) :
   rw [h1, Real.sqrt_sq_eq_abs, abs_div, abs_of_pos hx]
 
 /-- Four-dimensional cylindrical radius $\rho = \sqrt{x_1^2 + x_2^2 + x_3^2}$ on $\mathbb{R}^4$. -/
-def cylRho4 (x : Vec4) : ℝ := Real.sqrt (x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2)
+@[expose] def cylRho4 (x : Vec4) : ℝ := Real.sqrt (x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2)
 /-- Square of `cylRho4`. -/
 @[simp, grind =] theorem cylRho4_sq (x : Vec4) : cylRho4 x ^ 2 = x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2 :=
   Real.sq_sqrt (by positivity)
@@ -210,14 +212,21 @@ theorem cylRho4_pos_iff (x : Vec4) : 0 < cylRho4 x ↔ x 1 ≠ 0 ∨ x 2 ≠ 0 �
 /-! ### 2. Full and Reduced Quaternions in $\mathbb{H}$ -/
 
 /-- Quaternion representation $x_0 + i x_1 + j x_2 + k x_3$ of a vector in `Vec4`. -/
-def quatOfVec4 (x : Vec4) : Quaternion ℝ := ⟨x 0, x 1, x 2, x 3⟩
+@[expose] def quatOfVec4 (x : Vec4) : Quaternion ℝ := ⟨x 0, x 1, x 2, x 3⟩
 /-- Unfolding lemma for `quatOfVec4`. -/
 theorem quatOfVec4_def (x : Vec4) : quatOfVec4 x = ⟨x 0, x 1, x 2, x 3⟩ := rfl
 /-- Norm of the imaginary part $\rho = \sqrt{x_1^2 + x_2^2 + x_3^2}$ of a quaternion. -/
 def quatImagRho (q : Quaternion ℝ) : ℝ := Real.sqrt (q.imI ^ 2 + q.imJ ^ 2 + q.imK ^ 2)
+/-- Unfolding lemma for `quatImagRho`. -/
+theorem quatImagRho_def (q : Quaternion ℝ) :
+    quatImagRho q = Real.sqrt (q.imI ^ 2 + q.imJ ^ 2 + q.imK ^ 2) := by rfl
 /-- Pure imaginary unit quaternion $I = (i x_1 + j x_2 + k x_3) / \rho$ of a quaternion. -/
 def quatImagUnit (q : Quaternion ℝ) : Quaternion ℝ :=
   ⟨0, q.imI / quatImagRho q, q.imJ / quatImagRho q, q.imK / quatImagRho q⟩
+/-- Unfolding lemma for `quatImagUnit`. -/
+theorem quatImagUnit_def (q : Quaternion ℝ) :
+    quatImagUnit q =
+      ⟨0, q.imI / quatImagRho q, q.imJ / quatImagRho q, q.imK / quatImagRho q⟩ := by rfl
 /-- Norm-squared identity $(q \overline{q}).\mathrm{re} = q_0^2 + q_1^2 + q_2^2 + q_3^2$. -/
 theorem re_mul_star_quat (q : Quaternion ℝ) :
     (q * star q).re = q.re ^ 2 + q.imI ^ 2 + q.imJ ^ 2 + q.imK ^ 2 := by simp [sq]
@@ -286,7 +295,7 @@ theorem quatOfVec4_cylindrical_decomp {x : Vec4} (hx3 : 0 < x 3) :
   ext <;> simp [quatOfVec4] <;> linarith
 
 /-- Reduced quaternion embedding $x_0 + i x_1 + j x_2 \in \mathbb{H}$ of $x \in \mathbb{R}^3$. -/
-def reducedQuat (x : Vec3) : Quaternion ℝ := ⟨x 0, x 1, x 2, 0⟩
+@[expose] def reducedQuat (x : Vec3) : Quaternion ℝ := ⟨x 0, x 1, x 2, 0⟩
 /-- Real part of `reducedQuat`. -/
 @[simp, grind =] theorem reducedQuat_re (x : Vec3) : (reducedQuat x).re = x 0 := rfl
 /-- First imaginary component of `reducedQuat`. -/
@@ -296,7 +305,7 @@ def reducedQuat (x : Vec3) : Quaternion ℝ := ⟨x 0, x 1, x 2, 0⟩
 /-- Vanishing $k$-component of `reducedQuat`. -/
 @[simp, grind =] theorem reducedQuat_imK (x : Vec3) : (reducedQuat x).imK = 0 := rfl
 /-- Projection from $\mathbb{H}$ onto `Vec3` forgetting the $k$-component. -/
-def vec3OfQuat (q : Quaternion ℝ) : Vec3 := vec3 q.re q.imI q.imJ
+@[expose] def vec3OfQuat (q : Quaternion ℝ) : Vec3 := vec3 q.re q.imI q.imJ
 /-- Unfolding lemma for `reducedQuat`. -/
 theorem reducedQuat_def (x : Vec3) : reducedQuat x = ⟨x 0, x 1, x 2, 0⟩ := rfl
 /-- Unfolding lemma for `vec3OfQuat`. -/
@@ -349,7 +358,7 @@ private def vec3OfQuatCLM : Quaternion ℝ →L[ℝ] Vec3 :=
       rw [one_mul]; nlinarith [norm_nonneg (vec3OfQuat q), norm_nonneg q])
 
 /-- Radial imaginary unit $I(x) = (i x_1 + j x_2) / \rho$ for reduced quaternions. -/
-def radialImagUnit (x : Vec3) : Quaternion ℝ := ⟨0, x 1 / cylRho x, x 2 / cylRho x, 0⟩
+@[expose] def radialImagUnit (x : Vec3) : Quaternion ℝ := ⟨0, x 1 / cylRho x, x 2 / cylRho x, 0⟩
 /-- Unfolding lemma for `radialImagUnit`. -/
 theorem radialImagUnit_def (x : Vec3) :
     radialImagUnit x = ⟨0, x 1 / cylRho x, x 2 / cylRho x, 0⟩ := rfl
@@ -415,7 +424,7 @@ theorem isReducedQuatC1On_iff_exists_vec3 (u : Vec3 → Quaternion ℝ) (Ω : Se
     (reducedQuatCLM.contDiff.comp_contDiffOn hv).congr fun x hx ↦ huv x hx⟩⟩
 
 /-- Sign-conjugation map $(V_0, V_1, V_2) \mapsto (V_0, -V_1, -V_2)$ on 3D vector fields. -/
-def conjField3 (V : Vec3 → Vec3) (x : Vec3) : Vec3 := vec3 (V x 0) (-V x 1) (-V x 2)
+@[expose] def conjField3 (V : Vec3 → Vec3) (x : Vec3) : Vec3 := vec3 (V x 0) (-V x 1) (-V x 2)
 /-- Zeroth component of `conjField3`. -/
 @[simp, grind =] theorem conjField3_apply_zero (V : Vec3 → Vec3) (x : Vec3) :
     conjField3 V x 0 = V x 0 := rfl
@@ -435,7 +444,7 @@ def conjField3 (V : Vec3 → Vec3) (x : Vec3) : Vec3 := vec3 (V x 0) (-V x 1) (-
 /-! ### 3. Canonical Differential Operators: Partial Derivatives, Gradient, Laplacian, Div, Curl -/
 
 /-- Coordinate partial derivative $\partial f / \partial x_i$ on `SpaceN n`. -/
-def partialDeriv {n : ℕ} (i : Fin n) (f : SpaceN n → ℝ) (x : SpaceN n) : ℝ :=
+@[expose] def partialDeriv {n : ℕ} (i : Fin n) (f : SpaceN n → ℝ) (x : SpaceN n) : ℝ :=
   fderiv ℝ f x (EuclideanSpace.single i 1)
 /-- Unfolding lemma for `partialDeriv`. -/
 theorem partialDeriv_def {n : ℕ} (i : Fin n) (f : SpaceN n → ℝ) (x : SpaceN n) :
@@ -565,7 +574,7 @@ theorem laplacian_vec3_eq_add_second_partialDeriv {h : Vec3 → ℝ} {x : Vec3}
   rw [laplacian_eq_sum_second_partialDeriv hh, Fin.sum_univ_three]
 
 /-- Coordinate divergence $\sum_{i} \partial_i V_i$ on `SpaceN n`. -/
-def divN {n : ℕ} (V : SpaceN n → SpaceN n) (x : SpaceN n) : ℝ :=
+@[expose] def divN {n : ℕ} (V : SpaceN n → SpaceN n) (x : SpaceN n) : ℝ :=
   ∑ i : Fin n, partialDeriv i (fun y ↦ V y i) x
 /-- Unfolding lemma for `divN`. -/
 theorem divN_def {n : ℕ} (V : SpaceN n → SpaceN n) (x : SpaceN n) :
@@ -598,7 +607,7 @@ theorem div3_smul {ϕ : Vec3 → ℝ} {V : Vec3 → Vec3} {x : Vec3}
 
 /-- Three-dimensional curl $(\partial_1 V_2 - \partial_2 V_1, \partial_2 V_0 - \partial_0 V_2,
 \partial_0 V_1 - \partial_1 V_0)$. -/
-def curl3 (V : Vec3 → Vec3) (x : Vec3) : Vec3 :=
+@[expose] def curl3 (V : Vec3 → Vec3) (x : Vec3) : Vec3 :=
   vec3 (partialDeriv 1 (fun y ↦ V y 2) x - partialDeriv 2 (fun y ↦ V y 1) x)
     (partialDeriv 2 (fun y ↦ V y 0) x - partialDeriv 0 (fun y ↦ V y 2) x)
     (partialDeriv 0 (fun y ↦ V y 1) x - partialDeriv 1 (fun y ↦ V y 0) x)
@@ -628,7 +637,7 @@ theorem div3_gradient_eq_laplacian {h : Vec3 → ℝ} {x : Vec3} (hh : ContDiffA
   rw [div3_def, laplacian_vec3_eq_add_second_partialDeriv hh]; simp
 
 /-- Jacobian matrix $\mathbf{J}(\vec{Q})(x)$ with entries $J_{lm} = \partial Q_l / \partial x_m$. -/
-def jacobianMatrix {n : ℕ} (Q : SpaceN n → SpaceN n) (x : SpaceN n) :
+@[expose] def jacobianMatrix {n : ℕ} (Q : SpaceN n → SpaceN n) (x : SpaceN n) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun l m ↦ partialDeriv m (fun y ↦ Q y l) x
 /-- Entry of `jacobianMatrix`. -/

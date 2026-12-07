@@ -39,11 +39,10 @@ $p \in (2, 2n/(n-2))$.
 
 ## Source correspondence
 
-* `main.tex`: Section 2 (`\label{JI}`, `\label{djingquezhi}`,
-  `\label{C*}`).
+* `main.tex`: Section 2, Eqs. (2.1)–(2.3).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -73,16 +72,16 @@ scoped instance instNormedSpaceH10 (Ω : Opens (Space n)) :
 
 /-- The $L^2(\Omega)$ norm $\|\nabla \varphi\|_2$ of the weak gradient of
 $\varphi \in H_0^1(\Omega)$. -/
-def gradNorm {Ω : Opens (Space n)} (φ : H10 Ω) : ℝ :=
+@[expose] def gradNorm {Ω : Opens (Space n)} (φ : H10 Ω) : ℝ :=
   ‖TauCeti.W1p.gradient (φ : TauCeti.W1p volume Ω 2)‖
 
 /-- The $L^q(\Omega)$ norm $\|\varphi\|_q$ of $\varphi \in H_0^1(\Omega)$ for real $q \ge 1$. -/
-def lpNorm {Ω : Opens (Space n)} (q : ℝ) (φ : H10 Ω) : ℝ :=
+@[expose] def lpNorm {Ω : Opens (Space n)} (q : ℝ) (φ : H10 Ω) : ℝ :=
   (eLpNorm (TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) : Space n → ℝ)
     (ENNReal.ofReal q) (volume.restrict Ω)).toReal
 
 /-- The singular-weight $L^2$ integral $\int_\Omega \frac{\varphi(x)^2}{\|x\|^s}\,dx$. -/
-def weightedL2Integral {Ω : Opens (Space n)} (s : ℝ) (φ : H10 Ω) : ℝ :=
+@[expose] def weightedL2Integral {Ω : Opens (Space n)} (s : ℝ) (φ : H10 Ω) : ℝ :=
   ∫ x in Ω, (‖x‖ ^ s)⁻¹ * (TauCeti.W1p.value (φ : TauCeti.W1p volume Ω 2) x) ^ 2
 
 @[simp]
@@ -172,17 +171,17 @@ theorem eq_zero_of_gradNorm_eq_zero (hn : 0 < n) {Ω : Opens (Space n)}
 /-- The energy functional
 $J(\varphi) = \frac{1}{2}\|\nabla\varphi\|_2^2 - \frac{1}{p}\|\varphi\|_p^p$
 for $\varphi \in H_0^1(\Omega)$. -/
-def energyJ {Ω : Opens (Space n)} (p : ℝ) (φ : H10 Ω) : ℝ :=
+@[expose] def energyJ {Ω : Opens (Space n)} (p : ℝ) (φ : H10 Ω) : ℝ :=
   (1 / 2 : ℝ) * gradNorm φ ^ 2 - (1 / p) * lpNorm p φ ^ p
 
 /-- The Nehari functional $I(\varphi) = \|\nabla\varphi\|_2^2 - \|\varphi\|_p^p$
 for $\varphi \in H_0^1(\Omega)$. -/
-def nehariI {Ω : Opens (Space n)} (p : ℝ) (φ : H10 Ω) : ℝ :=
+@[expose] def nehariI {Ω : Opens (Space n)} (p : ℝ) (φ : H10 Ω) : ℝ :=
   gradNorm φ ^ 2 - lpNorm p φ ^ p
 
 /-- The Nehari manifold
 $\mathcal{N} = \{\varphi \in H_0^1(\Omega) \setminus \{0\} \mid I(\varphi) = 0\}$. -/
-def nehariManifold (Ω : Opens (Space n)) (p : ℝ) : Set (H10 Ω) :=
+@[expose] def nehariManifold (Ω : Opens (Space n)) (p : ℝ) : Set (H10 Ω) :=
   {φ : H10 Ω | φ ≠ 0 ∧ nehariI p φ = 0}
 
 @[simp]
@@ -217,11 +216,11 @@ theorem energyJ_eq_of_mem_nehariManifold {Ω : Opens (Space n)} {p : ℝ} (hp : 
 
 /-- The best Sobolev constant $C_* = \inf \{C \ge 0 \mid \forall \varphi \in H_0^1(\Omega),
 \|\varphi\|_p \le C \|\nabla\varphi\|_2\}$. -/
-def sobolevConst (Ω : Opens (Space n)) (p : ℝ) : ℝ :=
+@[expose] def sobolevConst (Ω : Opens (Space n)) (p : ℝ) : ℝ :=
   sInf {C : ℝ | 0 ≤ C ∧ ∀ φ : H10 Ω, lpNorm p φ ≤ C * gradNorm φ}
 
 /-- The mountain pass level $d = \inf_{\varphi \in \mathcal{N}} J(\varphi)$. -/
-def mountainPassLevel (Ω : Opens (Space n)) (p : ℝ) : ℝ :=
+@[expose] def mountainPassLevel (Ω : Opens (Space n)) (p : ℝ) : ℝ :=
   sInf (energyJ p '' nehariManifold Ω p)
 
 end SpaceAndNorms
@@ -312,7 +311,7 @@ private lemma exists_nonzero_test_h10 (hn : 2 < n)
       exact lt_of_le_of_lt hest (by finiteness)
   exact ⟨φ, hφ_ne, hgrad_pos, hlp_pos⟩
 
-/-- The best Sobolev constant $C_*$ is strictly positive (`\label{C*}`). -/
+/-- The best Sobolev constant $C_*$ is strictly positive (Eq. (2.3)). -/
 theorem sobolevConst_pos (hn : 2 < n)
     (hΩ_ne : (Ω : Set (Space n)).Nonempty)
     (hΩ_bdd : Bornology.IsBounded (Ω : Set (Space n)))
@@ -326,7 +325,7 @@ theorem sobolevConst_pos (hn : 2 < n)
   exact (div_le_iff₀ hgrad₀).2 (hC.2 φ₀)
 
 /-- Every $\varphi \in H_0^1(\Omega)$ satisfies $\|\varphi\|_p \le C_* \|\nabla\varphi\|_2$
-(`\label{C*}`). -/
+(Eq. (2.3)). -/
 theorem lpNorm_le_sobolevConst_mul_gradNorm (hn : 2 < n)
     (hΩ_bdd : Bornology.IsBounded (Ω : Set (Space n)))
     (hp_gt : 2 < p) (hp_lt : p < 2 * (n : ℝ) / ((n : ℝ) - 2))
@@ -343,7 +342,7 @@ theorem lpNorm_le_sobolevConst_mul_gradNorm (hn : 2 < n)
     exact le_csInf hne fun C hC ↦ (div_le_iff₀ hpos).2 (hC.2 φ)
 
 /-- The mountain pass level $d = \inf_{\varphi \in \mathcal{N}} J(\varphi)$ satisfies
-$d = \frac{p-2}{2p} C_*^{-2p/(p-2)}$ (`\label{djingquezhi}`). -/
+$d = \frac{p-2}{2p} C_*^{-2p/(p-2)}$ (Eq. (2.2)). -/
 theorem mountainPassLevel_eq (hn : 2 < n)
     (hΩ_ne : (Ω : Set (Space n)).Nonempty)
     (hΩ_bdd : Bornology.IsBounded (Ω : Set (Space n)))

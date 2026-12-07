@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Connor Roberts, Emir Sezik, Eloise Lardet,
-   "Ratchet-mediated resetting: Current, efficiency, and exact solution", arXiv:2405.10698 (v1),
+   "Ratchet-mediated resetting: Current, efficiency, and exact solution", arXiv:2405.10698 (v2),
    https://arxiv.org/abs/2405.10698, DOI: https://doi.org/10.1088/1751-8121/ad62c9. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import TauCeti.Topology.Instances.Matrix
 # Full Laplace-Space BVP Solution: Unsmuggled Final Value Theorem Limits
 
 This module completes Appendix B (`App:Sec:DensitySolutions`, `main.tex` lines 767–782) of
-`arXiv:2405.10698v1` by deriving the $s \to 0^+$ Final Value Theorem limits unconditionally from
+`arXiv:2405.10698v2` by deriving the $s \to 0^+$ Final Value Theorem limits unconditionally from
 the explicit `(B22)`–`(B23)` Laplace-space solution under the non-resonance conditions
 $h / a \neq \sqrt{D_0 r}$ and $h / (L - a) \neq \sqrt{D_0 r}$:
 1. $s \to 0^+$ convergence of the unit-forcing resetting-phase density to the stationary density

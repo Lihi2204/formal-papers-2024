@@ -35,8 +35,8 @@ import TauCeti.Analysis.Contour.Winding.Number.Rectangle
 # Conditional Littlewood Bound for the Riemann Zeta Function
 
 This module formalizes Littlewood's conditional upper bound on the Riemann zeta function under the
-Riemann Hypothesis (`arXiv:2405.11084v2`, Lemma 2.6, `\eqref{eq:lambdabd}`) and
-its shifted-strip corollary on $\mathscr{R}_{\mathbf{T}}$ (`\eqref{eq:bigbound2}`):
+Riemann Hypothesis (`arXiv:2405.11084v2`, Lemma 2.6, eq. (2.6)) and
+its shifted-strip corollary on $\mathscr{R}_{\mathbf{T}}$ (eq. (3.7)):
 
 1. **Conditional Littlewood bound (`exists_norm_riemannZeta_le_exp_div_log_log`)**:
    under `RiemannHypothesis`, there is an absolute constant $\lambda > 0$ such that
@@ -56,15 +56,15 @@ its shifted-strip corollary on $\mathscr{R}_{\mathbf{T}}$ (`\eqref{eq:bigbound2}
 ## Source correspondence
 
 - `shiftzeta_v2.tex` (`arXiv:2405.11084v2`):
-  - `\label{lem:MV2}`, `\eqref{eq:lambdabd}`: `exists_norm_riemannZeta_le_exp_div_log_log`.
-  - `\eqref{eq:bigbound2}`: `norm_riemannZeta_shift_le_rpow`.
+  - Lemma 2.6, eq. (2.6): `exists_norm_riemannZeta_le_exp_div_log_log`.
+  - Eq. (3.7): `norm_riemannZeta_shift_le_rpow`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Finset MeasureTheory Metric
 open scoped Topology ArithmeticFunction
@@ -760,7 +760,6 @@ private lemma norm_riemannZeta_le_of_rh_right (hRH : RiemannHypothesis) :
     have hpf_η := hpf (1 / 2 + η) t (by linarith) (by linarith) (by linarith)
       (hζ_ne _ (by linarith))
     have hsel_η := hsel (1 / 2 + η) t X (by linarith) (by linarith) (by linarith) hX_ge2
-    dsimp only at hsel_η
     have hprime_η : ‖∑ n ∈ Finset.Icc 1 ⌊X ^ 2⌋₊,
         (Λ n : ℂ) * (selbergWeight X n : ℂ) * (n : ℂ) ^ (-s_η)‖ ≤ C_ψ * Real.log |t| := by
       calc _ ≤ ∑ n ∈ Finset.Icc 1 ⌊X ^ 2⌋₊,
@@ -904,7 +903,6 @@ private lemma norm_riemannZeta_le_of_rh_right (hRH : RiemannHypothesis) :
         refine (intervalIntegral.norm_integral_le_of_norm_le hu2.le
           (Filter.Eventually.of_forall fun x hx ↦ ?_) hg_int).trans hint_g
         have hsel_x := hsel x t X (by linarith [hx.1]) hx.2 (by linarith) hX_ge2
-        dsimp only at hsel_x
         exact (Real.norm_eq_abs _).trans_le
           ((Complex.abs_re_le_norm _).trans
             (norm_logDeriv_riemannZeta_le_of_selberg (by linarith [hx.1]) hx.2
@@ -1041,7 +1039,7 @@ private lemma norm_riemannZeta_le_of_rh_right (hRH : RiemannHypothesis) :
         have hcalc : (lam₀ - C_pf) * X * η + C_pf * X * η = lam₀ * X * η := by ring
         linarith)
 
-/-- Conditional Littlewood upper bound (`\label{lem:MV2}`, `\eqref{eq:lambdabd}`):
+/-- Conditional Littlewood upper bound (Lemma 2.6, eq. (2.6)):
 under `RiemannHypothesis`, there is an absolute constant `lam > 0` such that
 `‖riemannZeta (σ + t * I)‖ ≤ Real.exp (lam * Real.log |t| / Real.log (Real.log |t|))`
 uniformly for `10 ≤ |t|` and `1 / 2 - 2 / Real.log (Real.log |t|) ≤ σ`. -/
@@ -1284,7 +1282,7 @@ theorem exists_norm_riemannZeta_le_exp_div_log_log (hRH : RiemannHypothesis) :
               (le_max_right _ _).trans (le_max_left _ _)
             gcongr
 
-/-- Conditional Littlewood bound on the shifted strip `ℜ_T` (`\eqref{eq:bigbound2}`):
+/-- Conditional Littlewood bound on the shifted strip `ℜ_T` (eq. (3.7)):
 under `RiemannHypothesis`, for any fixed `y : ℝ`, there is an absolute constant `lam > 0`
 (independent of `y`) and a threshold `T₀(y) > 0` such that for all `Tbf ≥ T₀(y)` and all `s : ℂ`
 with `1 / 2 - 1 / Real.log (Real.log Tbf) ≤ s.re` and

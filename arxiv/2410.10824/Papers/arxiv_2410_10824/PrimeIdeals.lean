@@ -26,20 +26,20 @@ public import Mathlib.RingTheory.Ideal.MinimalPrime.Basic
 public import Papers.arxiv_2410_10824.CoprimeIdeals
 
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.LinearAlgebra.Dimension.Constructions
 
 /-!
 # Prime-Closure Ideals $J_Q$, Inclusion Chains, and Height-One Principal Primes in $\mathcal{A}$
 
 This module formalizes the prime-closure ideals $J_Q$, inclusion chains, radical prime-divisor
 equality criteria, and minimal nonzero prime results for
-$\mathcal{A} = \mathrm{ArithmeticFunction}\;\mathbb{C}$ from Section 2 (lines 372–495) of Goswami,
-Kleyn, and Porrill, *"On structures of the ring of arithmetical functions: prime ideals and beyond"*
-(`arXiv:2410.10824`):
+$\mathcal{A} = \mathrm{ArithmeticFunction}\;\mathbb{C}$ from Section 3 (lines 271–295, 307–314,
+323–325, 364–398, 501–514, 524–532) of Goswami, Kleyn, and Porrill, *"Some structural aspects of
+the ring of arithmetical functions: prime ideals and beyond"* (`arXiv:2410.10824v2`):
 
 * **Multiplicatively closed prime-product ideals $J_Q$**: for any set $Q$ of rational primes, the
   multiplicative submonoid closure $\Pi_Q$ (`primeProdSet Q`), its prime-factor characterization,
-  and the prime ideal `primeClosureIdeal Q hQ` of functions vanishing on $\Pi_Q$. When the
+  the prime ideal `primeClosureIdeal Q hQ` of functions vanishing on $\Pi_Q$, and the boundary
+  identifications $J_{\emptyset} = \mathfrak{m}$ and $J_{\mathcal{P}} = \{0\}$. When the
   complement of $Q$ in the set of primes is infinite, $J_Q$ is not finitely generated; when the
   complement is finite, $J_Q = P_m$ for the product $m$ of the complementary primes.
 * **Inclusion chains and equality criteria**: inclusion chains $P_p \le P_m \le J_Q \le J_{\{q\}}$
@@ -56,12 +56,15 @@ Kleyn, and Porrill, *"On structures of the ring of arithmetical functions: prime
   `Papers.arxiv_2410_10824.mem_primeProdSet_iff_exists_fin_prod_pow`,
   `Papers.arxiv_2410_10824.mem_primeProdSet_iff_primeFactors`,
   `Papers.arxiv_2410_10824.primeClosureIdeal`,
+  `Papers.arxiv_2410_10824.primeClosureIdeal_empty`,
+  `Papers.arxiv_2410_10824.primeClosureIdeal_setOf_prime`,
   `Papers.arxiv_2410_10824.isPrime_primeClosureIdeal`,
   `Papers.arxiv_2410_10824.not_fg_primeClosureIdeal_of_infinite_compl`,
   `Papers.arxiv_2410_10824.primeClosureIdeal_eq_coprimeVanishingIdeal_prod`,
   `Papers.arxiv_2410_10824.exists_eq_coprimeVanishingIdeal_of_finite_compl`: prime-product sets
-  $\Pi_Q$, primality of $J_Q$, non-finite generation for infinite prime complement, and
-  finite-complement reduction $J_Q = P_m$.
+  $\Pi_Q$, boundary cases $J_{\emptyset} = \mathfrak{m}$ and $J_{\mathcal{P}} = \bot$, primality
+  of $J_Q$, non-finite generation for infinite prime complement, and finite-complement reduction
+  $J_Q = P_m$.
 * `Papers.arxiv_2410_10824.coprimeVanishingIdeal_le_of_dvd`,
   `Papers.arxiv_2410_10824.coprimeVanishingIdeal_le_primeClosureIdeal`,
   `Papers.arxiv_2410_10824.primeClosureIdeal_le_singleton`,
@@ -79,36 +82,39 @@ Kleyn, and Porrill, *"On structures of the ring of arithmetical functions: prime
 
 ## Source correspondence
 
-* Source file: `saar.tex` (`arXiv:2410.10824`, lines 372–495):
-  * Lines 372–392 (prime ideal $J_Q$): `primeProdSet`, `mem_primeProdSet_iff_exists_fin_prod_pow`,
-    `mem_primeProdSet_iff_primeFactors`, `dvd_mem_primeProdSet`, `mul_mem_primeProdSet`,
-    `primeClosureIdeal`, `primeClosureIdeal_empty`, `isPrime_primeClosureIdeal`.
-  * Lines 394–438 (non-finite generation of $J_Q$): `not_fg_primeClosureIdeal_of_infinite_compl`.
-  * Lines 440–448 (finite-complement equality $J_Q = P_m$):
-    `primeClosureIdeal_eq_coprimeVanishingIdeal_prod`,
-    `exists_eq_coprimeVanishingIdeal_of_finite_compl`.
-  * `\label{prime_subsets}` (lines 450–458): `coprimeVanishingIdeal_le_of_dvd`,
-    `coprimeVanishingIdeal_le_primeClosureIdeal`, `primeClosureIdeal_antitone`,
-    `primeClosureIdeal_le_singleton`, `coprimeVanishingIdeal_le_chain`.
-  * `\label{same prime ideal}` (lines 460–468):
-    `coprimeVanishingIdeal_eq_iff`, `coprimeVanishingIdeal_eq_iff_primeFactors`.
-  * Lines 470–494 (principal prime ideals and minimal nonzero primes):
+* Source file: `saar.tex` (`arXiv:2410.10824v2`, Section 3):
+  * Proposition 3.2 (lines 271–295, principal prime ideals and minimal nonzero primes):
     `minimalPrimes_complex_eq_singleton_bot`, `mem_minimalPrimes_complex_iff`,
     `coprimeVanishingIdeal_two_notMem_minimalPrimes`,
     `not_forall_mem_minimalPrimes_of_isPrincipal_isPrime`,
     `eq_bot_of_isPrime_lt_of_isPrincipal`, `minimal_isPrime_ne_bot_of_isPrincipal`,
     `eq_bot_or_minimal_isPrime_ne_bot_of_isPrincipal`.
+  * Definition 3.5, Remark 3.6, Corollary 3.8, Proposition 3.12 (lines 307–314, 323–330, 382–398):
+    `primeProdSet`, `mem_primeProdSet_iff_exists_fin_prod_pow`,
+    `mem_primeProdSet_iff_primeFactors`, `dvd_mem_primeProdSet`, `mul_mem_primeProdSet`,
+    `primeClosureIdeal`, `primeClosureIdeal_empty`, `primeClosureIdeal_setOf_prime`,
+    `isPrime_primeClosureIdeal`.
+  * Corollary 3.10 (lines 364–371):
+    `primeClosureIdeal_eq_coprimeVanishingIdeal_prod`,
+    `exists_eq_coprimeVanishingIdeal_of_finite_compl`.
+  * Corollary 3.11 (lines 373–380):
+    `coprimeVanishingIdeal_eq_iff`, `coprimeVanishingIdeal_eq_iff_primeFactors`.
+  * Corollary 3.18 (lines 501–514):
+    `not_fg_primeClosureIdeal_of_infinite_compl`.
+  * Corollary 3.20 (lines 524–532): `coprimeVanishingIdeal_le_of_dvd`,
+    `coprimeVanishingIdeal_le_primeClosureIdeal`, `primeClosureIdeal_antitone`,
+    `primeClosureIdeal_le_singleton`, `coprimeVanishingIdeal_le_chain`.
 
 ## Formalization Notes
 
-* **Statement discrepancy in the proposition on lines 470–494 (principal prime ideals vs. minimal
+* **Statement discrepancy in Proposition 3.2 (lines 271–295, principal prime ideals vs. minimal
   primes)**: In an integral domain such as $\mathcal{A} = \mathrm{ArithmeticFunction}\;\mathbb{C}$,
   the zero ideal `{0} = ⊥` is prime and contained in every prime ideal, so
   `minimalPrimes (ArithmeticFunction ℂ) = {⊥}` (`minimalPrimes_complex_eq_singleton_bot`); hence
   nonzero principal prime ideals such as $P_2 = \langle \delta_2 \rangle$ properly contain `⊥` and
   do not belong to `minimalPrimes (ArithmeticFunction ℂ)`
   (`coprimeVanishingIdeal_two_notMem_minimalPrimes`,
-  `not_forall_mem_minimalPrimes_of_isPrincipal_isPrime`). In the paper's proof (lines 474–494), the
+  `not_forall_mem_minimalPrimes_of_isPrincipal_isPrime`). In the paper's proof (lines 275–295), the
   iterated factorization $h = g_n * f^n$ yields $\omega(h) = \omega(g_n)\,\omega(f)^n$ for every
   $h \in Q$ and $n \in \mathbb{N}$; because $\omega(f) \ge 2$, this forces $\omega(h) = 0$ (i.e.
   $h = 0$), which rules out nonzero $h \in Q$ while permitting $Q = \{0\}$. We formalize the exact
@@ -121,7 +127,7 @@ Kleyn, and Porrill, *"On structures of the ring of arithmetical functions: prime
   $m_1, m_2 \in \mathbb{N}$ (including $0$ and $1$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_10824
 
@@ -144,65 +150,12 @@ private lemma prime_dvd_finset_prod_iff_pi {ι : Type*} {s : Finset ι} {f : ι 
     rw [Finset.prod_insert ha, hp.dvd_mul, ih]
     simp
 
-private lemma card_le_of_le_maximalIdeal_of_single_mem_pi {I : Ideal (ArithmeticFunction ℂ)}
-    (hI1 : ∀ f ∈ I, f 1 = 0) {T : Finset ℕ} (hT_prime : ∀ p ∈ T, p.Prime)
-    (hT_mem : ∀ p ∈ T, single p (1 : ℂ) ∈ I)
-    {S : Finset (ArithmeticFunction ℂ)}
-    (hS : Ideal.span (S : Set (ArithmeticFunction ℂ)) = I) :
-    T.card ≤ S.card := by
-  classical
-  let ev : ArithmeticFunction ℂ → (T → ℂ) := fun g p ↦ g p.1
-  let W : Submodule ℂ (T → ℂ) := Submodule.span ℂ ((S.image ev : Finset (T → ℂ)) : Set (T → ℂ))
-  have hev_mem : ∀ h ∈ Ideal.span (S : Set (ArithmeticFunction ℂ)), h ∈ I ∧ ev h ∈ W := by
-    intro h hh
-    refine Submodule.span_induction (p := fun h _ ↦ h ∈ I ∧ ev h ∈ W)
-      (fun s hs ↦ ⟨hS ▸ Ideal.subset_span hs,
-        Submodule.subset_span (Finset.mem_coe.mpr (Finset.mem_image_of_mem ev hs))⟩)
-      ⟨I.zero_mem, W.zero_mem⟩
-      (fun x y _ _ hx hy ↦ ⟨I.add_mem hx.1 hy.1, W.add_mem hx.2 hy.2⟩)
-      (fun a x _ hx ↦ ⟨I.mul_mem_left a hx.1, ?_⟩) hh
-    have hmul_ev : ev (a * x) = (a 1) • ev x := by
-      ext ⟨p, hpT⟩
-      have hp : p.Prime := hT_prime p hpT
-      change (a * x) p = a 1 * x p
-      rw [ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal fun u v ↦ a u * x v,
-        hp.sum_divisors, Nat.div_self hp.pos, Nat.div_one, hI1 x hx.1, mul_zero, zero_add]
-    rw [smul_eq_mul, hmul_ev]
-    exact W.smul_mem (a 1) hx.2
-  have hW_top : W = ⊤ := by
-    rw [Submodule.eq_top_iff']
-    intro v
-    let f : ArithmeticFunction ℂ := ∑ p ∈ T.attach, single p.1 (v p)
-    have hf_mem : f ∈ I := by
-      refine I.sum_mem fun p _ ↦ ?_
-      have hsingle : single p.1 (v p) = single 1 (v p) * single p.1 (1 : ℂ) := by
-        rw [single_mul, one_mul, mul_one]
-      rw [hsingle]
-      exact I.mul_mem_left _ (hT_mem p.1 p.2)
-    have hev_f : ev f = v := by
-      ext ⟨q, hqT⟩
-      change (∑ p ∈ T.attach, single p.1 (v p)) q = v ⟨q, hqT⟩
-      rw [finset_sum_apply_pi, Finset.sum_eq_single ⟨q, hqT⟩]
-      · exact single_apply_self (hT_prime q hqT).ne_zero _
-      · intro p _ hpq
-        have hval : q ≠ p.1 := fun heq ↦ hpq (Subtype.ext heq.symm)
-        exact single_apply_of_ne hval _
-      · exact fun hnot ↦ (hnot (Finset.mem_attach T ⟨q, hqT⟩)).elim
-    rw [← hev_f]
-    exact (hev_mem f (hS.symm ▸ hf_mem)).2
-  have hcard_T : T.card = Module.finrank ℂ (⊤ : Submodule ℂ (T → ℂ)) := by
-    rw [finrank_top, Module.finrank_pi ℂ, Fintype.card_coe]
-  rw [hcard_T, ← hW_top]
-  exact (finrank_span_le_card ((S.image ev : Finset (T → ℂ)) : Set (T → ℂ))).trans <| by
-    rw [Finset.toFinset_coe]
-    exact Finset.card_image_le
-
 /-! ### Multiplicatively closed prime-product sets $\Pi_Q$ and prime ideals $J_Q$ -/
 
 /-- For a subset `Q : Set ℕ`, `primeProdSet Q` is the multiplicative submonoid closure of `Q` in
 `ℕ`, consisting of all finite products of powers of elements of `Q` (including the empty product
 `1`). -/
-def primeProdSet (Q : Set ℕ) : Set ℕ :=
+@[expose] def primeProdSet (Q : Set ℕ) : Set ℕ :=
   (Submonoid.closure Q : Set ℕ)
 
 theorem primeProdSet_def (Q : Set ℕ) : primeProdSet Q = (Submonoid.closure Q : Set ℕ) := rfl
@@ -275,6 +228,7 @@ theorem mul_mem_primeProdSet {Q : Set ℕ} {m n : ℕ}
 
 /-- For any set `Q` of rational primes, the ideal $J_Q = \{f \in \mathcal{A} \mid \forall n \in
 \Pi_Q,\; f(n) = 0\}$ in `ArithmeticFunction ℂ`. -/
+@[expose]
 def primeClosureIdeal (Q : Set ℕ) (hQ : ∀ q ∈ Q, q.Prime) : Ideal (ArithmeticFunction ℂ) where
   carrier := {f | ∀ n ∈ primeProdSet Q, f n = 0}
   zero_mem' _ _ := rfl
@@ -306,6 +260,18 @@ theorem primeClosureIdeal_empty :
     by_contra hn1
     exact hdiv n.minFac (Nat.minFac_prime hn1) (Nat.minFac_dvd n)
   exact hn1 ▸ hf1
+
+/-- For `Q = {p : ℕ | p.Prime}`, `primeClosureIdeal Q` equals the zero ideal `⊥`. -/
+@[simp]
+theorem primeClosureIdeal_setOf_prime :
+    primeClosureIdeal {p : ℕ | p.Prime} (fun _ hp ↦ hp) = ⊥ := by
+  ext f
+  rw [mem_primeClosureIdeal_iff, Submodule.mem_bot, ArithmeticFunction.ext_iff]
+  refine ⟨fun h n ↦ ?_, fun hf n _ ↦ by simp [hf]⟩
+  rcases eq_or_ne n 0 with rfl | hn0
+  · exact f.map_zero
+  · exact h n ((mem_primeProdSet_iff_primeFactors (Q := {p : ℕ | p.Prime})
+      (fun _ hp ↦ hp)).mpr ⟨hn0, fun _ hp _ ↦ hp⟩)
 
 private noncomputable def primeProdIndicator (Q : Set ℕ) (hQ : ∀ q ∈ Q, q.Prime) :
     ArithmeticFunction ℂ where
@@ -369,21 +335,32 @@ generated. -/
 theorem not_fg_primeClosureIdeal_of_infinite_compl {Q : Set ℕ} (hQ : ∀ q ∈ Q, q.Prime)
     (hinf : ({p : ℕ | p.Prime} \ Q).Infinite) :
     ¬ (primeClosureIdeal Q hQ).FG := by
+  classical
   rintro ⟨S, hS⟩
   obtain ⟨T, hT_sub, hT_card⟩ := hinf.exists_subset_card_eq (S.card + 1)
-  have hle := card_le_of_le_maximalIdeal_of_single_mem_pi
-    (I := primeClosureIdeal Q hQ)
-    (fun _ hf ↦ hf 1 (Submonoid.one_mem _))
-    (fun p hp ↦ (hT_sub hp).1)
-    (fun p hp ↦ by
+  let e := T.equivFin
+  let q : Fin T.card → ℕ := fun i ↦ (e.symm i).1
+  have hq_prime : ∀ i, (q i).Prime := fun i ↦ (hT_sub (e.symm i).2).1
+  have hq_not_mem : ∀ i, q i ∉ Q := fun i ↦ (hT_sub (e.symm i).2).2
+  have hq_inj : Function.Injective q := fun i j hij ↦ e.symm.injective (Subtype.ext hij)
+  have hle := le_card_of_span_eq_of_surjective_eval_prime
+    (isPrime_primeClosureIdeal Q hQ).ne_top hq_prime (fun v ↦ ?_) hS
+  · omega
+  · refine ⟨⟨∑ i : Fin T.card, single (q i) (v i), ?_⟩, ?_⟩
+    · refine (primeClosureIdeal Q hQ).sum_mem fun i _ ↦ ?_
       rw [mem_primeClosureIdeal_iff]
       intro n hn
-      have hnp : n ≠ p := fun hnp ↦
-        (hT_sub hp).2 (((mem_primeProdSet_iff_primeFactors hQ).mp (hnp ▸ hn)).2 p
-          (hT_sub hp).1 dvd_rfl)
-      exact single_apply_of_ne hnp 1)
-    hS
-  omega
+      have hnp : n ≠ q i := fun hnp ↦
+        hq_not_mem i (((mem_primeProdSet_iff_primeFactors hQ).mp (hnp ▸ hn)).2 (q i)
+          (hq_prime i) dvd_rfl)
+      exact single_apply_of_ne hnp (v i)
+    · ext j
+      change (∑ i : Fin T.card, single (q i) (v i)) (q j) = v j
+      rw [finset_sum_apply_pi, Finset.sum_eq_single j]
+      · exact single_apply_self (hq_prime j).ne_zero _
+      · intro i _ hij
+        exact single_apply_of_ne (fun h ↦ hij (hq_inj h.symm)) _
+      · exact fun hj ↦ (hj (Finset.mem_univ j)).elim
 
 /-- If `{p : ℕ | p.Prime} \ Q` equals a finite set `F`, then `primeClosureIdeal Q hQ` coincides
 with `coprimeVanishingIdeal (∏ q ∈ F, q)`. -/

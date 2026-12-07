@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiale Chen, Dingling Yao, Adeel Pervez, Dan
    Alistarh, Francesco Locatello, "Scalable Mechanistic Neural Networks for Differential
-   Equations and Machine Learning", arXiv:2410.06074 (v1), https://arxiv.org/abs/2410.06074v1.
+   Equations and Machine Learning", arXiv:2410.06074 (v3), https://arxiv.org/abs/2410.06074v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ Formalization of the weighted normal-equation assembly (`Appendix A.2`), positiv
 semidefiniteness and positive definiteness of the normal matrix `Aᵀ W A` and block-tridiagonal
 matrix `M`, closed-form and variational weighted least-squares optimality (`Section 3.1`,
 `eq:least_squares`), and integration with `solverForwardPass` (`Algorithm 1`) under standard
-Lean axioms (`arXiv:2410.06074v1`):
+Lean axioms (`arXiv:2410.06074v3`):
 
 1. **Block-tridiagonal normal-equation assembly (`Aᵀ W A = M` and `Aᵀ W b = β`)**:
    `smnnNormalMatrix_submatrix_eq_blockTridiag`, `smnnNormalMatrix_isBlockTridiagonal`,
@@ -55,7 +55,7 @@ Lean axioms (`arXiv:2410.06074v1`):
 
 ## Source correspondence
 
-Corresponds to `arXiv:2410.06074v1` (`main.tex`), Section 3.1
+Corresponds to `arXiv:2410.06074v3` (`main.tex`), Section 3.1
 (`\\label{sec:method:linear_system}`, `\\label{eq:least_squares}`) and Appendix A.2
 (`\\label{appendix:compute_m_and_beta}`, `\\label{eq:m_partition}`):
 * `\\label{appendix:compute_m_and_beta}`, `\\label{eq:m_partition}`:

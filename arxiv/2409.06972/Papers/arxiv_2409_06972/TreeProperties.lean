@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Havel, Zbyněk Křivka, Alexander
    Meduna, "How to Demonstrate Metalinearness and Regularity by Tree-Restricted General
-   Grammars", arXiv:2409.06972, https://arxiv.org/abs/2409.06972, DOI:
+   Grammars", arXiv:2409.06972v1, https://arxiv.org/abs/2409.06972, DOI:
    https://doi.org/10.4204/EPTCS.407.7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -243,7 +243,7 @@ theorem nodeRuleAt_iff (G : GeneralGrammar T N) (d : DerivationTree T N) (v : Tr
           ∃ r ∈ G.rules, r.lhs = [.nonterminal A] ∧ r.rhs = x.map Symbol.terminal) ∨
       (((∃ w, (v, w) ∈ d.ctxPairs) ∨ (∃ u, (u, v) ∈ d.ctxPairs)) ∧
         d.tree.outDegree v = 1 ∧
-        ∃ C : N, d.tree.labelAt (v ++ [0]) = some (some (.nonterminal C))) := Iff.rfl
+        ∃ C : N, d.tree.labelAt (v ++ [0]) = some (some (.nonterminal C))) := by rfl
 
 /-- Comprehensive inductive invariant of a derivation tree `d` of a linear core GG `G`. -/
 structure TreeInv (G : GeneralGrammar T N) (d : DerivationTree T N) : Prop where

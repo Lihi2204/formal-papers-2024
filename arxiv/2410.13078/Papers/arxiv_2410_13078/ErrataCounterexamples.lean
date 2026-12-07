@@ -36,6 +36,13 @@ to the Logic of Branching Spacetime* (`arXiv:2410.13078v1`):
    `scottExistsPred 𝒞 X` equals `trueConst X` (`□E_eq = E_eq` and `∀_X ◇E_eq ≤ ∀_X E_eq` hold
    identically); on `Fin 3` with `0 ~ 1` and `{2}` isolated, `∀_X (◇φ ⇒ φ) = falseConst` while
    `(∀_X ◇φ) ⇒ (∀_X φ) = trueConst`.
+6. **Non-antisymmetric internal preorder model (Definition 2.11)**:
+   `boolIndiscreteIs4OrderPreorder` equips `Bool` in `Type 0` with the indiscrete preorder `⊤`,
+   strictly violating antisymmetry and `⊤ ≫ d = ⊤` while satisfying `Is4OrderPreorder` and
+   validating all `(IS4)`-derivable formulas up to preorder equivalence.
+7. **Proper maximal directed subsets on directed worlds (Definition 2.17)**:
+   On `PUnit`, `Set.univ` is directed, so no proper subset is maximal among directed subsets and
+   the unique proper subset `∅` fails `() ∈ ∅`.
 
 ## Main declarations
 
@@ -52,25 +59,27 @@ to the Logic of Branching Spacetime* (`arXiv:2410.13078v1`):
   `Papers.arxiv_2410_13078.scottExistsPred_box_eq`,
   `Papers.arxiv_2410_13078.scottExistsPred_forall_diamond_le_forall`,
   `Papers.arxiv_2410_13078.forall_imp_not_preserved_counterexample`
+- `Papers.arxiv_2410_13078.boolIndiscreteIs4OrderPreorder`,
+  `Papers.arxiv_2410_13078.boolIndiscrete_not_antisymm_and_d_top_ne`
+- `Papers.arxiv_2410_13078.no_proper_maximal_directed_on_punit`
 
 ## Source correspondence
 
 - Compiled source `main.tex` (`arXiv:2410.13078v1`):
-  - `\label{lemma:calculateinverseanddirectimage}` (Lemma 2.4(2), L514):
-    `existsImage_memPred_ne_counterexample`.
-  - `\label{lemma:obviouslyundividedisanequivalencerelation}` (Lemma 3.24, L1678–1686):
-    `obviouslyUndivided_not_equivalence_without_priorChoice`.
-  - `\label{proposition:presheafforcingsemanticsinteriorandclosure}` (Proposition 4.1(1), L1784):
-    `presheaf_box_stage_only_counterexample`.
-  - `\label{example:invalidateBarcanconverse}` (Example 4.15, L2525–2573):
-    `h1Literal_forall_eNeg1_eq_top`.
+  - Lemma 2.4(2) (`main.tex` L514): `existsImage_memPred_ne_counterexample`.
+  - Definition 2.11 (`main.tex` L672–686):
+    `boolIndiscreteIs4OrderPreorder`, `boolIndiscrete_not_antisymm_and_d_top_ne`.
+  - `§2.4` Definition 2.17 (`main.tex` L784–795): `no_proper_maximal_directed_on_punit`.
+  - Lemma 3.24 (`main.tex` L1678–1686): `obviouslyUndivided_not_equivalence_without_priorChoice`.
+  - Proposition 4.1(1) (`main.tex` L1784): `presheaf_box_stage_only_counterexample`.
+  - Example 4.15 (`main.tex` L2525–2573): `h1Literal_forall_eNeg1_eq_top`.
   - `§4.3` & Example 4.16 (`main.tex` L2595–2603, L2650–2662):
     `scottExistsPred_presheaf_eq_trueConst`, `scottExistsPred_box_eq`,
     `scottExistsPred_forall_diamond_le_forall`, `forall_imp_not_preserved_counterexample`.
 
 ## Formalization Notes
 
-- Establishes sharpness of all five repairs documented in `README.md#formalization-notes`.
+- Establishes sharpness of all repairs documented in `README.md#formalization-notes`.
 -/
 
 public section
@@ -882,5 +891,90 @@ theorem forall_imp_not_preserved_counterexample :
   exact Empty.elim ((k ≫ initial.to Empty).hom PUnit.unit)
 
 end ForallImplicationCounterexample
+
+section PreorderAndHistoryWitnesses
+
+/-- The indiscrete `(IS4)` categorical preorder model on `Bool` in `Type 0` (`rel := ⊤`,
+`d := fun _ ↦ false`, `t := fun _ ↦ true`). It satisfies every axiom of `Is4OrderPreorder`
+(Definition 2.11) without antisymmetry and without strict `topMor ≫ d = topMor`. -/
+@[expose]
+noncomputable def boolIndiscreteIs4OrderPreorder : Is4OrderPreorder (Type 0) Bool where
+  preorder :=
+    { rel := (⊤ : Subobject (Limits.prod Bool Bool))
+      refl := (Subobject.isReflexiveRel_iff_factors _).mpr fun _ _ ↦ Subobject.top_factors _
+      trans := fun _ _ _ _ _ _ ↦ Subobject.top_factors _
+      topMor := ↾fun _ ↦ true
+      botMor := ↾fun _ ↦ false
+      meetMor := ↾fun z ↦
+        (Limits.prod.fst : Limits.prod Bool Bool ⟶ Bool) z &&
+          (Limits.prod.snd : Limits.prod Bool Bool ⟶ Bool) z
+      joinMor := ↾fun z ↦
+        (Limits.prod.fst : Limits.prod Bool Bool ⟶ Bool) z ||
+          (Limits.prod.snd : Limits.prod Bool Bool ⟶ Bool) z
+      himpMor := ↾fun z ↦
+        !((Limits.prod.fst : Limits.prod Bool Bool ⟶ Bool) z) ||
+          (Limits.prod.snd : Limits.prod Bool Bool ⟶ Bool) z
+      le_top := fun _ _ ↦ Subobject.top_factors _
+      bot_le := fun _ _ ↦ Subobject.top_factors _
+      le_meet_iff := fun _ _ _ _ ↦ by
+        simp only [Subobject.top_factors, and_self]
+      join_le_iff := fun _ _ _ _ ↦ by
+        simp only [Subobject.top_factors, and_self]
+      le_himp_iff := fun _ _ _ _ ↦ by
+        simp only [Subobject.top_factors] }
+  d := ↾fun _ ↦ false
+  t := ↾fun _ ↦ true
+  d_comonad :=
+    ⟨(Subobject.isInternalMonotone_iff_factors _ _ _).mpr fun _ _ _ _ ↦ Subobject.top_factors _,
+      Subobject.top_factors _, Subobject.top_factors _⟩
+  d_top_le := Subobject.top_factors _
+  d_meet_le := Subobject.top_factors _
+  t_monad :=
+    ⟨(Subobject.isInternalMonotone_iff_factors _ _ _).mpr fun _ _ _ _ ↦ Subobject.top_factors _,
+      Subobject.top_factors _, Subobject.top_factors _⟩
+  t_strength := Subobject.top_factors _
+
+/-- `boolIndiscreteIs4OrderPreorder` genuinely violates antisymmetry and strict `⊤ ≫ d = ⊤`
+while validating every `(IS4)`-derivable formula up to preorder equivalence. -/
+theorem boolIndiscrete_not_antisymm_and_d_top_ne :
+    let M := boolIndiscreteIs4OrderPreorder
+    let f₀ : PUnit.{1} ⟶ Bool := ↾fun _ ↦ false
+    let f₁ : PUnit.{1} ⟶ Bool := ↾fun _ ↦ true
+    M.preorder.rel.Factors (Limits.prod.lift f₀ f₁) ∧
+      M.preorder.rel.Factors (Limits.prod.lift f₁ f₀) ∧
+      f₀ ≠ f₁ ∧
+      M.preorder.topMor ≫ M.d ≠ M.preorder.topMor ∧
+      ∀ {W : Type 0} (v : ℕ → (W ⟶ Bool)) {φ : ModalFormula},
+        Is4Derivable φ →
+          M.preorder.rel.Factors
+            (Limits.prod.lift (terminal.from W ≫ M.preorder.topMor) (M.evalFormula v φ)) := by
+  refine ⟨Subobject.top_factors _, Subobject.top_factors _, ?_, ?_, ?_⟩
+  · intro heq
+    exact absurd (ConcreteCategory.congr_hom heq PUnit.unit) (by decide)
+  · intro heq
+    have hpt := ConcreteCategory.congr_hom heq (terminal.from PUnit.{1} PUnit.unit)
+    change false = true at hpt
+    exact absurd hpt (by decide)
+  · intro W v φ hφ
+    exact boolIndiscreteIs4OrderPreorder.sound v hφ
+
+/-- On `PUnit`, `Set.univ` is directed, so no proper subset `S ⊂ Set.univ` can be maximal among
+directed subsets of `PUnit`, and every proper subset is `∅` (contradicting nonemptiness of
+`H_e` in Definition 2.17 of `main.tex` L784–791). -/
+theorem no_proper_maximal_directed_on_punit :
+    DirectedOn (· ≤ ·) (Set.univ : Set PUnit.{1}) ∧
+      (¬ ∃ S : Set PUnit.{1}, S ≠ Set.univ ∧
+        ∀ D : Set PUnit.{1}, DirectedOn (· ≤ ·) D → S ⊆ D → D = S) ∧
+      (∀ S : Set PUnit.{1}, S ≠ Set.univ → S = ∅ ∧ PUnit.unit ∉ S) := by
+  refine ⟨fun _ _ _ _ ↦ ⟨PUnit.unit, trivial, le_rfl, le_rfl⟩, ?_, ?_⟩
+  · rintro ⟨S, hne, hmax⟩
+    exact hne (hmax Set.univ (fun _ _ _ _ ↦ ⟨PUnit.unit, trivial, le_rfl, le_rfl⟩)
+      (Set.subset_univ S)).symm
+  · intro S hne
+    have hsub : S = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun x hx ↦
+      hne (Set.eq_univ_iff_forall.mpr fun y ↦ by cases x; cases y; exact hx)
+    exact ⟨hsub, hsub ▸ Set.notMem_empty (PUnit.unit : PUnit.{1})⟩
+
+end PreorderAndHistoryWitnesses
 
 end Papers.arxiv_2410_13078

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongxuan Yang, Xiaojun Huang, "A note on
-   weak mean equicontinuity and strong mean sensitivity", arXiv:2401.09741v1,
+   weak mean equicontinuity and strong mean sensitivity", arXiv:2401.09741v2,
    https://arxiv.org/abs/2401.09741. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Baire.Lemmas
 
 Formalization of Section 9 (Appendix, `main.tex:1603–1659`) and
 two intended-domain non-vacuity benchmarks for Zhongxuan Yang and Xiaojun Huang, *"A note on weak
-mean equicontinuity and strong mean sensitivity"*, `arXiv:2401.09741v1`:
+mean equicontinuity and strong mean sensitivity"*, `arXiv:2401.09741v2`:
 
 1. Appendix Claim (`main.tex:1621`) and Theorems 1–3 (`main.tex:1615–1648`): Baire-category
    equivalences between mean sensitivity, strong mean sensitivity, $f$-strong mean sensitivity, and

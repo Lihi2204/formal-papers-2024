@@ -12,11 +12,11 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import TauCeti.Probability.Process.TimeMeasure
 
 /-!
-# Coalition Wealth Stochastic Differential Equation Verification (`\label{state}`)
+# Coalition Wealth Stochastic Differential Equation Verification (eq. (2.1))
 
 This module proves that the geometric Brownian motion `wealthProcess` defined in
 `Papers.«arxiv-2402.04895».Model` satisfies the controlled forward stochastic differential
-equation `\label{state}` of Section 2 (`arXiv:2402.04895v1`):
+equation eq. (2.1) of Section 2 (`arXiv:2402.04895v1`):
 `X(s) = x + ∫_{t₀}^s [ν + (μ - ν) ∑_i π_i(r) - ∑_i c_i(r)] X(r) dr +`
 `∫_{t₀}^s σ ∑_i π_i(r) X(r) dW(r)`
 for every `0 ≤ t₀ ≤ s ≤ T` and every admissible strategy `(π, c) ∈ (L_+^∞(0, T))^{2N}`.
@@ -24,19 +24,19 @@ for every `0 ≤ t₀ ≤ s ≤ T` and every admissible strategy `(π, c) ∈ (L
 ## Main declarations
 
 * `Papers.«arxiv-2402.04895».wealthProcess_satisfies_sde`: stochastic integration-by-parts
-  verification of the coalition wealth SDE `\label{state}`.
+  verification of the coalition wealth SDE eq. (2.1).
 
 ## Source correspondence
 
 * `ES-SP-arxiv.tex` (`arXiv:2402.04895v1`, Section 2,
-  `\label{state}`): `wealthProcess_satisfies_sde`.
+  eq. (2.1)): `wealthProcess_satisfies_sde`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -45,28 +45,72 @@ open scoped NNReal ENNReal Topology
 
 namespace Papers.arxiv_2402_04895
 
-/-- **Coalition wealth SDE (`\label{state}`)**: for `t₀ ≤ s ≤ T`,
-`X = wealthProcess hW mkt π c t₀ x` satisfies
-`X(s) = x + ∫_{t₀}^s [ν + (μ - ν) ∑_i π_i(r) - ∑_i c_i(r)] X(r) dr +
-∫_{t₀}^s σ ∑_i π_i(r) X(r) dW(r)` almost surely under `P`. -/
-theorem wealthProcess_satisfies_sde {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
+/-- Pointwise-bounded core of `wealthProcess_satisfies_sde`, also returning `BrownianIntegrable`
+for the diffusion integrand. -/
+private lemma wealthProcess_satisfies_sde_aux {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hW : IsFilteredPreBrownianReal ℱ W P) (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
     (mkt : MarketParams) {π c : Fin N → ℝ≥0 → ℝ} (hadm : IsAdmissibleStrategy N mkt.T π c)
+    {B : ℝ} (hB0 : 0 ≤ B)
+    (hbdd : ∀ i : Fin N, ∀ s ≤ mkt.T, 0 ≤ π i s ∧ π i s ≤ B ∧ 0 ≤ c i s ∧ c i s ≤ B)
     {t₀ s : ℝ≥0} (hts : t₀ ≤ s) (hsT : s ≤ mkt.T) (x : ℝ) :
-    (fun ω ↦ wealthProcess hW mkt π c t₀ x s ω) =ᵐ[P]
+    ((fun ω ↦ wealthProcess hW mkt π c t₀ x s ω) =ᵐ[P]
       fun ω ↦ x +
         (∫ r in (t₀ : ℝ)..(s : ℝ),
           portfolioDrift mkt π c r.toNNReal * wealthProcess hW mkt π c t₀ x r.toNNReal ω) +
         hW.localItoIntegral
           (fun u ω' ↦ shiftedVolatilityProcess mkt π t₀ u ω' *
-            wealthProcess hW mkt π c t₀ x u ω') s ω := by
+            wealthProcess hW mkt π c t₀ x u ω') s ω) ∧
+      BrownianIntegrable ℱ P
+        (fun u ω' ↦ shiftedVolatilityProcess mkt π t₀ u ω' *
+          wealthProcess hW mkt π c t₀ x u ω') := by
   have : IsProbabilityMeasure P := (hW.hasLaw_eval 0).isProbabilityMeasure
-  obtain ⟨K, hK0, hH_bdd, hH_bi⟩ :=
+  obtain ⟨_, _, _, _, hH_bi⟩ :=
     exists_bound_and_brownianIntegrable_shiftedVolatility (ℱ := ℱ) (P := P) mkt hadm t₀
   have hH_loc := hH_bi.locallyBrownianIntegrable
-  obtain ⟨K₀, hK₀0, hK₀⟩ := exists_bound_portfolio_coeffs mkt hadm
+  let K₀ : ℝ := |mkt.nu| + (mkt.mu - mkt.nu) * ((N : ℝ) * B) + (N : ℝ) * B +
+    mkt.sigma * ((N : ℝ) * B)
+  have hK₀0 : 0 ≤ K₀ := by
+    have := mkt.excessReturn_pos.le
+    have := mkt.sigma_pos.le
+    positivity
+  have hK₀ : ∀ r ≤ mkt.T, |portfolioDrift mkt π c r| ≤ K₀ ∧ |portfolioVolatility mkt π r| ≤ K₀ := by
+    intro r hr
+    have hsumπ : |∑ i : Fin N, π i r| ≤ (N : ℝ) * B := by
+      calc |∑ i : Fin N, π i r| ≤ ∑ i : Fin N, |π i r| := Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ _ : Fin N, B := Finset.sum_le_sum fun i _ ↦ by
+            rw [abs_of_nonneg (hbdd i r hr).1]; exact (hbdd i r hr).2.1
+        _ = (N : ℝ) * B := by simp
+    have hsumc : |∑ i : Fin N, c i r| ≤ (N : ℝ) * B := by
+      calc |∑ i : Fin N, c i r| ≤ ∑ i : Fin N, |c i r| := Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ _ : Fin N, B := Finset.sum_le_sum fun i _ ↦ by
+            rw [abs_of_nonneg (hbdd i r hr).2.2.1]; exact (hbdd i r hr).2.2.2
+        _ = (N : ℝ) * B := by simp
+    refine ⟨?_, ?_⟩
+    · rw [portfolioDrift_def]
+      calc |mkt.nu + (mkt.mu - mkt.nu) * (∑ i : Fin N, π i r) - ∑ i : Fin N, c i r|
+          ≤ |mkt.nu + (mkt.mu - mkt.nu) * (∑ i : Fin N, π i r)| + |∑ i : Fin N, c i r| :=
+            abs_sub _ _
+        _ ≤ |mkt.nu| + |(mkt.mu - mkt.nu) * (∑ i : Fin N, π i r)| + |∑ i : Fin N, c i r| := by
+            gcongr; exact abs_add_le _ _
+        _ = |mkt.nu| + (mkt.mu - mkt.nu) * |∑ i : Fin N, π i r| + |∑ i : Fin N, c i r| := by
+            rw [abs_mul, abs_of_pos mkt.excessReturn_pos]
+        _ ≤ K₀ := by
+            dsimp only [K₀]
+            nlinarith [mkt.excessReturn_pos, mkt.sigma_pos, mul_nonneg (Nat.cast_nonneg N) hB0]
+    · rw [portfolioVolatility_def, abs_mul, abs_of_pos mkt.sigma_pos]
+      dsimp only [K₀]
+      nlinarith [abs_nonneg mkt.nu, mkt.excessReturn_pos, mkt.sigma_pos,
+        mul_nonneg (Nat.cast_nonneg N) hB0]
+  let K : ℝ := K₀
+  have hK0 : 0 ≤ K := hK₀0
   let H : ℝ≥0 → Ω → ℝ := shiftedVolatilityProcess mkt π t₀
+  have hH_bdd : ∀ (u : ℝ≥0) (ω : Ω), |H u ω| ≤ K := fun u _ ↦ by
+    dsimp only [H]
+    rw [shiftedVolatilityProcess_def]
+    split_ifs with h
+    · exact (hK₀ u h.2).2
+    · simpa using hK₀0
   let Z : ℝ≥0 → Ω → ℝ := hW.stochasticExp H
   let Φ : ℝ≥0 → Ω → ℝ := fun u ω' ↦ Z u ω' * H u ω'
   have hΦ_loc : LocallyBrownianIntegrable ℱ P Φ :=
@@ -739,6 +783,16 @@ theorem wealthProcess_satisfies_sde {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpac
   have hloc_eq := (hW.localItoIntegral_eq_itoIntegral_indist hc hDΦ_bi).ae_eq_eval s
   have hZ_grid_ae : ∀ᵐ ω ∂P, ∀ n k, Z (grid n k) ω = 1 + M (grid n k) ω :=
     ae_all_iff.mpr fun n ↦ ae_all_iff.mpr fun k ↦ hZ_M (grid n k)
+  have hbi_out : BrownianIntegrable ℱ P
+      (fun u ω' ↦ shiftedVolatilityProcess mkt π t₀ u ω' *
+        wealthProcess hW mkt π c t₀ x u ω') := by
+    have heq_fn :
+        (fun u ω' ↦ shiftedVolatilityProcess mkt π t₀ u ω' * wealthProcess hW mkt π c t₀ x u ω') =
+          fun u ω' ↦ D_nn u ω' * Φ u ω' := by
+      ext u ω'; dsimp only [D_nn, Φ, D, Z, H]; rw [wealthProcess_def]; ring
+    rw [heq_fn]
+    exact hDΦ_bi
+  refine ⟨?_, hbi_out⟩
   filter_upwards [hZ_0, hZ_M s, hsum1_lim, hψ_ae, hloc_eq, hZ_grid_ae,
     ae_all_iff.mpr fun n ↦ hstep_ito n, hW.ae_continuous_stochasticExp hc hH_loc]
     with ω hZ0 hZs hlim1 hlim2 hloc hZg hst hZ_cont
@@ -832,5 +886,119 @@ theorem wealthProcess_satisfies_sde {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpac
   change D (s : ℝ) * Z s ω = _
   rw [← hdrift_split, ← hito_eq]
   linarith
+
+/-- **Coalition wealth SDE (eq. (2.1))**: for `t₀ ≤ s ≤ T`,
+`X = wealthProcess hW mkt π c t₀ x` satisfies
+`X(s) = x + ∫_{t₀}^s [ν + (μ - ν) ∑_i π_i(r) - ∑_i c_i(r)] X(r) dr +
+∫_{t₀}^s σ ∑_i π_i(r) X(r) dW(r)` almost surely under `P`. -/
+theorem wealthProcess_satisfies_sde {N : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hW : IsFilteredPreBrownianReal ℱ W P) (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω))
+    (mkt : MarketParams) {π c : Fin N → ℝ≥0 → ℝ} (hadm : IsAdmissibleStrategy N mkt.T π c)
+    {t₀ s : ℝ≥0} (hts : t₀ ≤ s) (hsT : s ≤ mkt.T) (x : ℝ) :
+    (fun ω ↦ wealthProcess hW mkt π c t₀ x s ω) =ᵐ[P]
+      fun ω ↦ x +
+        (∫ r in (t₀ : ℝ)..(s : ℝ),
+          portfolioDrift mkt π c r.toNNReal * wealthProcess hW mkt π c t₀ x r.toNNReal ω) +
+        hW.localItoIntegral
+          (fun u ω' ↦ shiftedVolatilityProcess mkt π t₀ u ω' *
+            wealthProcess hW mkt π c t₀ x u ω') s ω := by
+  have : IsProbabilityMeasure P := (hW.hasLaw_eval 0).isProbabilityMeasure
+  obtain ⟨π', c', B, hB0, hadm', hbdd', hae⟩ :=
+    exists_pointwise_bdd_rep_of_isAdmissibleStrategy hadm
+  have hae_sym : ∀ᵐ s ∂(volume.restrict (Icc (0 : ℝ) (mkt.T : ℝ))), ∀ i : Fin N,
+      π i s.toNNReal = π' i s.toNNReal ∧ c i s.toNNReal = c' i s.toNNReal :=
+    hae.mono fun _ h i ↦ ⟨(h i).1.symm, (h i).2.symm⟩
+  obtain ⟨hsde', hbi'⟩ :=
+    wealthProcess_satisfies_sde_aux hW hc mkt hadm' hB0 hbdd' hts hsT x
+  have hind := wealthProcess_indist_of_ae_eq hW hc mkt hadm hadm' hae_sym t₀ x
+  let G : ℝ≥0 → Ω → ℝ := fun u ω' ↦
+    shiftedVolatilityProcess mkt π t₀ u ω' * wealthProcess hW mkt π c t₀ x u ω'
+  have hG_pred : IsStronglyPredictable ℱ G := by
+    have hH_pred := isStronglyPredictable_shiftedVolatilityProcess (Ω := Ω) ℱ mkt hadm t₀
+    obtain ⟨K₀, hK₀0, hK₀⟩ := exists_bound_portfolio_coeffs mkt hadm
+    have hK₀_all : ∀ᵐ r : ℝ, r ∈ Icc (0 : ℝ) (mkt.T : ℝ) →
+        |portfolioDrift mkt π c r.toNNReal| ≤ K₀ ∧
+        |portfolioVolatility mkt π r.toNNReal| ≤ K₀ :=
+      (ae_restrict_iff' measurableSet_Icc).mp hK₀
+    let b : ℝ → ℝ := fun r ↦ shiftedDriftRate mkt π c t₀ r.toNNReal
+    have hb_meas : Measurable b :=
+      Measurable.ite
+        (((measurableSet_Ioi (a := t₀)).inter (measurableSet_Iic (a := mkt.T))).preimage
+          continuous_real_toNNReal.measurable)
+        ((measurable_portfolioDrift mkt hadm).comp continuous_real_toNNReal.measurable)
+        measurable_const
+    have hb_int (a₁ a₂ : ℝ) : IntervalIntegrable b volume a₁ a₂ := by
+      refine IntervalIntegrable.mono_fun' (intervalIntegrable_const (c := K₀))
+        hb_meas.aestronglyMeasurable (ae_restrict_of_ae (hK₀_all.mono fun r hr ↦ ?_))
+      dsimp only [b]
+      rw [shiftedDriftRate_def]
+      split_ifs with h
+      · have hr0 : 0 ≤ r := by
+          by_contra hlt
+          have h0 : r.toNNReal = 0 := Real.toNNReal_of_nonpos (not_le.mp hlt).le
+          exact not_lt.mpr (h0 ▸ (by positivity : (0 : ℝ≥0) ≤ t₀)) h.1
+        exact (hr ⟨hr0, (Real.coe_toNNReal r hr0) ▸ NNReal.coe_le_coe.mpr h.2⟩).1
+      · simpa using hK₀0
+    have hD_cont : Continuous (fun r : ℝ ↦ x * Real.exp (∫ u in (0 : ℝ)..r, b u)) := by
+      have hp_all : Continuous (fun r : ℝ ↦ ∫ u in (0 : ℝ)..r, b u) := by
+        rw [continuous_iff_continuousAt]
+        intro r
+        have hle_r : -(|r| + 1) ≤ |r| + 1 := by linarith [abs_nonneg r]
+        have hint_on : IntegrableOn b (uIcc (-(|r| + 1)) (|r| + 1)) volume := by
+          rw [Set.uIcc_of_le hle_r]
+          exact (intervalIntegrable_iff_integrableOn_Icc_of_le hle_r).mp
+            (hb_int (-(|r| + 1)) (|r| + 1))
+        have h_ivl := intervalIntegral.continuousOn_primitive_interval hint_on
+        rw [Set.uIcc_of_le hle_r] at h_ivl
+        have hcat : ContinuousAt (fun z ↦ (∫ u in (0 : ℝ)..(-(|r| + 1)), b u) +
+            ∫ u in -(|r| + 1)..z, b u) r :=
+          continuousAt_const.add (h_ivl.continuousAt
+            (Icc_mem_nhds (a := -(|r| + 1)) (b := |r| + 1) (x := r)
+              (by linarith [neg_abs_le r]) (by linarith [le_abs_self r])))
+        refine hcat.congr (Filter.Eventually.mono
+          (Icc_mem_nhds (a := -(|r| + 1)) (b := |r| + 1) (x := r)
+            (by linarith [neg_abs_le r]) (by linarith [le_abs_self r])) fun y _ ↦ ?_)
+        exact intervalIntegral.integral_add_adjacent_intervals
+          (hb_int 0 (-(|r| + 1))) (hb_int (-(|r| + 1)) y)
+      exact continuous_const.mul (Real.continuous_exp.comp hp_all)
+    have hD_pred := isStronglyPredictable_of_deterministic ℱ
+      (hD_cont.measurable.comp
+        (continuous_subtype_val : Continuous (fun u : ℝ≥0 ↦ (u : ℝ))).measurable)
+    exact hH_pred.mul (hD_pred.mul (hW.isStronglyPredictable_stochasticExp hH_pred))
+  have hae_nn : ∀ᵐ u ∂nnvolume, u ≤ mkt.T → ∀ i : Fin N,
+      π' i u = π i u ∧ c' i u = c i u := ae_nnvolume_of_ae_restrict_Icc hae
+  have hI_eq := hW.localItoIntegral_congr_indist hc hbi'.locallyBrownianIntegrable hG_pred
+    (fun T ↦ by
+      filter_upwards [hind] with ω hω
+      refine ae_mono Measure.restrict_le_self (hae_nn.mono fun u hu ↦ ?_)
+      dsimp only [G]
+      rw [hω u]
+      have hH_eq : shiftedVolatilityProcess mkt π' t₀ u ω =
+          shiftedVolatilityProcess mkt π t₀ u ω := by
+        rw [shiftedVolatilityProcess_def, shiftedVolatilityProcess_def]
+        split_ifs with h
+        · simp only [portfolioVolatility_def]
+          rw [Finset.sum_congr rfl fun i _ ↦ (hu h.2 i).1]
+        · rfl
+      rw [hH_eq])
+  have hae_vol : ∀ᵐ r : ℝ, r ∈ Icc (0 : ℝ) (mkt.T : ℝ) → ∀ i : Fin N,
+      π i r.toNNReal = π' i r.toNNReal ∧ c i r.toNNReal = c' i r.toNNReal :=
+    (ae_restrict_iff' measurableSet_Icc).mp hae_sym
+  filter_upwards [hsde', hind, hI_eq.ae_eq_eval s] with ω hω hind_ω hito_ω
+  have hdrift_ω :
+      (∫ r in (t₀ : ℝ)..(s : ℝ),
+        portfolioDrift mkt π c r.toNNReal * wealthProcess hW mkt π c t₀ x r.toNNReal ω) =
+      ∫ r in (t₀ : ℝ)..(s : ℝ),
+        portfolioDrift mkt π' c' r.toNNReal *
+          wealthProcess hW mkt π' c' t₀ x r.toNNReal ω := by
+    refine intervalIntegral.integral_congr_ae (hae_vol.mono fun r hr hru ↦ ?_)
+    rw [uIoc_of_le (NNReal.coe_le_coe.mpr hts)] at hru
+    have hri := hr ⟨t₀.coe_nonneg.trans hru.1.le, hru.2.trans (NNReal.coe_le_coe.mpr hsT)⟩
+    rw [hind_ω r.toNNReal]
+    simp only [portfolioDrift_def]
+    rw [Finset.sum_congr rfl fun i _ ↦ (hri i).1,
+      Finset.sum_congr rfl fun i _ ↦ (hri i).2]
+  rw [hind_ω s, hω, ← hdrift_ω, ← hito_ω]
 
 end Papers.arxiv_2402_04895

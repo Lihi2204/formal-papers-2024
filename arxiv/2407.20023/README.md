@@ -1,5 +1,7 @@
 # Optimization of the Implicit Constant for Upper Bounds for Moments of the Riemann Zeta Function
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tingyu Tao, *Optimization of the Implicit Constant for Upper Bounds for Moments of the Riemann Zeta Function* (`arXiv:2407.20023v1`). The 8 binder-free headline theorems in `Papers/arxiv_2407_20023/Unconditional.lean` discharge `RiemannHypothesis` via the registered `RH` megatheorem (`RiemannZeta.re_eq_half_of_eq_zero`, formally proved in Lean 4 by Levent Alpöge, Nov 20, 2026, `https://alpo.ge/remark.pdf`), while all 8 `*_of_rh` companions (and original `(hRH : RiemannHypothesis)` forms), intermediate lemmas, and counterexamples use standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

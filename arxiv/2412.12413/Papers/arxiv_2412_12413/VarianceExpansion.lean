@@ -1,11 +1,11 @@
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.MeasureTheory.Integral.Pi
 public import Papers.arxiv_2412_12413.ParsevalAsymptotics
 public import Papers.arxiv_2412_12413.Reduction
 
 import Mathlib.Analysis.InnerProductSpace.Trace
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Function.L1Space.Integrable
 import Mathlib.Tactic.Positivity
 
@@ -47,12 +47,10 @@ remainder bounds from Section 4.2, Appendix A.1, and Appendix A.5 of Albert Sene
 
 - Source LaTeX (`arXiv:2412.12413v1`),
   `Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex`:
-  - Section 4.2 (`\label{sec:partitions_frames}`,
-    Eq. `\eqref{eqn:upper_bound_expectation_operator_norm}`):
+  - Section 4.2 (lines 1069–1131, Eq. (44) at line 1124):
     `opNorm_pow_le_re_trace_pow_of_isPositive`,
     `expectation_opNorm_pow_equipartitionVarianceOp_le_momentExpectedTrace`.
-  - Appendix A.1 (`\label{secappendix:preliminaries}`, Eqs. `\eqref{eqn:def_F_k}`,
-    `\eqref{eqn:def_F_k_pi}`, `\eqref{eqn:expansion_F_k}`):
+  - Appendix A.1 (lines 1755–1820, Eq. (107) at line 1773, Eq. (110) at line 1794):
     `uniformPhaseMeasure`, `momentExpectedTrace`, `momentExpectedTrace_eq_re_sum_expIndex`.
 
 ## Formalization Notes

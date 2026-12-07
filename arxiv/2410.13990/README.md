@@ -1,5 +1,7 @@
 # A Tree Approach to the Happy Function
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Authors**: Eva G. Goedhart, Yusuf Gurtas, and Pamela E. Harris
 * **Title**: *A tree approach to the happy function*
 * **Source**: `arXiv:2410.13990v1` (`arxiv_version.tex`; published in *La Matematica*, DOI `10.1007/s44007-025-00157-x`, 2025)

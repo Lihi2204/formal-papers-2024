@@ -23,7 +23,7 @@ import TauCeti.Topology.Continuum
 /-!
 # Merge Distortion Characterization and Level-Set Connected Components
 
-Formalization of the general results of Appendix A (`\ref{sec:merge}`) of Ery Arias-Castro and
+Formalization of the general results of Appendix A of Ery Arias-Castro and
 Elizabeth Coda, *An Axiomatic Definition of Hierarchical Clustering* (`arXiv:2407.03574v1`):
 
 - Sufficient conditions for zero merge distortion
@@ -65,24 +65,24 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Source correspondence (`main.tex`, `arXiv:2407.03574v1`)
 
-- `\ref{prp:merge zero sufficient}`: `isClusterTreeOf_modify`,
+- Proposition 3: `isClusterTreeOf_modify`,
   `mergeDistortion_eq_zero_of_modify`
-- `\ref{lem:closed cluster tree}`: `IsClosedClusterTree`,
+- Lemma 2: `IsClosedClusterTree`,
   `exists_cluster_eq_mergeHeight_of_isClosed`
-- `\ref{lem:cc}`: `strictUpperLevelSet_cc_disjoint_or_nested`
-- `\ref{lem:modes}`: `IsMode`, `exists_mode_in_component_of_isOpen`,
+- Lemma 3: `strictUpperLevelSet_cc_disjoint_or_nested`
+- Lemma 4: `IsMode`, `exists_mode_in_component_of_isOpen`,
   `exists_mode_in_component_of_finite`
-- `\ref{lem:finitely many modes}`: `HasUniqueUpperComponentDecay`, `finite_components_of_modes`,
+- Lemma 5: `HasUniqueUpperComponentDecay`, `finite_components_of_modes`,
   `hasUniqueUpperComponentDecay_of_locally_finite_modes`
-- `\ref{prp:merge zero}`: `hartiganTree_subset_of_mergeDistortion_eq_zero`,
+- Proposition 4: `hartiganTree_subset_of_mergeDistortion_eq_zero`,
   `strictUpperLevelSet_cc_subset_of_mergeDistortion_eq_zero`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_03574
 
-/-! ### Sufficient Condition for Zero Merge Distortion (`\ref{prp:merge zero sufficient}`) -/
+/-! ### Sufficient Condition for Zero Merge Distortion (Proposition 3) -/
 
 section SufficientZeroDistortion
 
@@ -94,9 +94,19 @@ noncomputable def modifiedDendrogram (f : α → ℝ) (hf : ∀ x, 0 ≤ f x)
     (𝒞 : Set (Set α)) (h𝒞 : IsClusterTreeOf f 𝒞) : Dendrogram (tsupport f) where
   clusters := 𝒞
   height := hartiganHeight f
-  isClusterTree := h𝒞
+  isClusterTree := isClusterTreeOf_iff.mp h𝒞
   antitoneOn := fun _ h₁ _ _ hsub =>
     hartiganHeight_anti hf (h𝒞.isConnected h₁).nonempty hsub
+
+@[simp]
+lemma modifiedDendrogram_clusters (f : α → ℝ) (hf : ∀ x, 0 ≤ f x)
+    (𝒞 : Set (Set α)) (h𝒞 : IsClusterTreeOf f 𝒞) :
+    (modifiedDendrogram f hf 𝒞 h𝒞).clusters = 𝒞 := by rfl
+
+@[simp]
+lemma modifiedDendrogram_height (f : α → ℝ) (hf : ∀ x, 0 ≤ f x)
+    (𝒞 : Set (Set α)) (h𝒞 : IsClusterTreeOf f 𝒞) :
+    (modifiedDendrogram f hf 𝒞 h𝒞).height = hartiganHeight f := by rfl
 
 /-- Zero merge distortion implies pointwise equality of merge heights. -/
 lemma mergeHeight_eq_of_mergeDistortion_eq_zero {X Y : Set α}
@@ -105,8 +115,9 @@ lemma mergeHeight_eq_of_mergeDistortion_eq_zero {X Y : Set α}
       |mergeHeight D₁ p.1 p.2 - mergeHeight D₂ p.1 p.2|))
     (hdist : mergeDistortion D₁ D₂ = 0) (x y : α) :
     mergeHeight D₁ x y = mergeHeight D₂ x y := by
-  have hle : |mergeHeight D₁ x y - mergeHeight D₂ x y| ≤ mergeDistortion D₁ D₂ :=
-    le_csSup hbdd ⟨(x, y), rfl⟩
+  have hle : |mergeHeight D₁ x y - mergeHeight D₂ x y| ≤ mergeDistortion D₁ D₂ := by
+    rw [mergeDistortion_def]
+    exact le_csSup hbdd ⟨(x, y), rfl⟩
   rw [hdist] at hle
   exact sub_eq_zero.mp (abs_nonpos_iff.mp hle)
 
@@ -125,6 +136,7 @@ lemma hartigan_cluster_eq_connectedComponentIn_height {f : α → ℝ} {C : Set 
     (hC : C ∈ hartiganTree f) {x : α} (hx : x ∈ C) :
     0 < hartiganHeight f C ∧
       C = connectedComponentIn (upperLevelSet f (hartiganHeight f C)) x := by
+  rw [mem_hartiganTree] at hC
   rcases hC with ⟨lam, hlam, x₀, hx₀, rfl⟩
   have hconn := isConnected_connectedComponentIn_iff.mpr hx₀
   have hlam_le : lam ≤ hartiganHeight f (connectedComponentIn (upperLevelSet f lam) x₀) :=
@@ -135,46 +147,51 @@ lemma hartigan_cluster_eq_connectedComponentIn_height {f : α → ℝ} {C : Set 
     have hb : BddBelow (f '' connectedComponentIn (upperLevelSet f lam) x₀) := by
       refine ⟨0, ?_⟩
       rintro _ ⟨w, hw, rfl⟩
-      have hlamw : lam ≤ f w := connectedComponentIn_subset (upperLevelSet f lam) x₀ hw
+      have hlamw : lam ≤ f w :=
+        mem_upperLevelSet.mp (connectedComponentIn_subset (upperLevelSet f lam) x₀ hw)
       exact hlam.le.trans hlamw
+    rw [mem_upperLevelSet, hartiganHeight_def]
     exact csInf_le hb (Set.mem_image_of_mem f hz)
   · exact (connectedComponentIn_mono x (upperLevelSet_anti hlam_le)).trans_eq
       (connectedComponentIn_eq hx).symm
 
-/-- First part of Proposition `\ref{prp:merge zero sufficient}`: removing arbitrary clusters
+/-- First part of Proposition 3: removing arbitrary clusters
 $\mathcal{R}$ from $\mathcal{H}_f$ and inserting cluster trees $\mathcal{S}_j$ of distinct
 positive level sets $\{f = \lambda_j\}$ yields a valid cluster tree of $\mathrm{supp}(f)$. -/
 theorem isClusterTreeOf_modify {f : α → ℝ} (ℛ : Set (Set α))
     {J : Type*} (lamJ : J → ℝ) (hinj : Function.Injective lamJ) (hlamJ : ∀ j, 0 < lamJ j)
     (𝒮 : J → Set (Set α)) (h𝒮 : ∀ j, IsClusterTree (levelSet f (lamJ j)) (𝒮 j)) :
     IsClusterTreeOf f ((hartiganTree f \ ℛ) ∪ ⋃ j, 𝒮 j) := by
+  rw [isClusterTreeOf_iff, isClusterTree_iff]
   refine ⟨?_, ?_⟩
   · rintro C (hC | hC)
-    · exact (isClusterTree_hartiganTree f).1 C hC.1
+    · exact ⟨(isClusterTree_hartiganTree f).subset hC.1,
+        (isClusterTree_hartiganTree f).isConnected hC.1⟩
     · rcases Set.mem_iUnion.mp hC with ⟨j, hCj⟩
       refine ⟨fun z hz => subset_tsupport f ?_, (h𝒮 j).isConnected hCj⟩
-      have hfz : f z = lamJ j := (h𝒮 j).subset hCj hz
+      have hfz : f z = lamJ j := mem_levelSet.mp ((h𝒮 j).subset hCj hz)
       rw [Function.mem_support, hfz]
       exact ne_of_gt (hlamJ j)
   · have hcross : ∀ (C : Set α) (_ : C ∈ hartiganTree f) (j : J) (S : Set α) (_ : S ∈ 𝒮 j),
         Disjoint S C ∨ S ⊆ C ∨ C ⊆ S := by
-      rintro C ⟨lam, hlam, xC, hxC, rfl⟩ j S hSj
+      intro C hC j S hSj
+      rw [mem_hartiganTree] at hC
+      rcases hC with ⟨lam, hlam, xC, hxC, rfl⟩
       have hSconn := (h𝒮 j).isConnected hSj
       rcases hSconn.nonempty with ⟨xS, hxS⟩
       let Cj := connectedComponentIn (upperLevelSet f (lamJ j)) xS
       have hSCj : S ⊆ Cj := hSconn.isPreconnected.subset_connectedComponentIn hxS
         ((h𝒮 j).subset hSj |>.trans (levelSet_subset_upperLevelSet f (lamJ j)))
       have hCj_mem : Cj ∈ hartiganTree f :=
-        ⟨lamJ j, hlamJ j, xS, levelSet_subset_upperLevelSet f _ ((h𝒮 j).subset hSj hxS), rfl⟩
+        connectedComponentIn_mem_hartiganTree (hlamJ j)
+          (levelSet_subset_upperLevelSet f _ ((h𝒮 j).subset hSj hxS))
       have hC_mem : connectedComponentIn (upperLevelSet f lam) xC ∈ hartiganTree f :=
-        ⟨lam, hlam, xC, hxC, rfl⟩
+        connectedComponentIn_mem_hartiganTree hlam hxC
       rcases lt_trichotomy lam (lamJ j) with hlt | heq | hgt
-      · rcases (isClusterTree_hartiganTree f).2 _ hC_mem _ hCj_mem with hdisj | hsub | hsup
+      · rcases (isClusterTree_iff.mp (isClusterTreeOf_iff.mp (isClusterTree_hartiganTree f))).2
+            _ hC_mem _ hCj_mem with hdisj | hsub | hsup
         · exact Or.inl (hdisj.symm.mono_left hSCj)
-        · have hC_sub_up : connectedComponentIn (upperLevelSet f lam) xC ⊆
-              upperLevelSet f (lamJ j) :=
-            hsub.trans (connectedComponentIn_subset _ xS)
-          have hC_eq_Cj : connectedComponentIn (upperLevelSet f lam) xC = Cj := by
+        · have hC_eq_Cj : connectedComponentIn (upperLevelSet f lam) xC = Cj := by
             apply Set.Subset.antisymm hsub
             have hxC_Cj : xC ∈ Cj := hsub (mem_connectedComponentIn hxC)
             calc
@@ -193,11 +210,12 @@ theorem isClusterTreeOf_modify {f : α → ℝ} (ℛ : Set (Set α))
       · left
         rw [Set.disjoint_left]
         intro z hzS hzC
-        have h1 : f z = lamJ j := (h𝒮 j).subset hSj hzS
-        have h2 : lam ≤ f z := connectedComponentIn_subset _ xC hzC
+        have h1 : f z = lamJ j := mem_levelSet.mp ((h𝒮 j).subset hSj hzS)
+        have h2 : lam ≤ f z := mem_upperLevelSet.mp (connectedComponentIn_subset _ xC hzC)
         linarith
     rintro C₁ (hC₁ | hC₁) C₂ (hC₂ | hC₂)
-    · exact (isClusterTree_hartiganTree f).2 C₁ hC₁.1 C₂ hC₂.1
+    · exact (isClusterTree_iff.mp (isClusterTreeOf_iff.mp (isClusterTree_hartiganTree f))).2
+        C₁ hC₁.1 C₂ hC₂.1
     · rcases Set.mem_iUnion.mp hC₂ with ⟨j, hCj⟩
       rcases hcross C₁ hC₁.1 j C₂ hCj with hdisj | hsub | hsup
       · exact Or.inl hdisj.symm
@@ -208,13 +226,14 @@ theorem isClusterTreeOf_modify {f : α → ℝ} (ℛ : Set (Set α))
     · rcases Set.mem_iUnion.mp hC₁ with ⟨j, hCj⟩
       rcases Set.mem_iUnion.mp hC₂ with ⟨k, hCk⟩
       by_cases hjk : j = k
-      · subst hjk; exact (h𝒮 j).2 C₁ hCj C₂ hCk
+      · subst hjk; exact (isClusterTree_iff.mp (h𝒮 j)).2 C₁ hCj C₂ hCk
       · left
         rw [Set.disjoint_left]
         intro z hz₁ hz₂
-        exact hjk (hinj (((h𝒮 j).subset hCj hz₁).symm.trans ((h𝒮 k).subset hCk hz₂)))
+        exact hjk (hinj ((mem_levelSet.mp ((h𝒮 j).subset hCj hz₁)).symm.trans
+          (mem_levelSet.mp ((h𝒮 k).subset hCk hz₂))))
 
-/-- Proposition `\ref{prp:merge zero sufficient}`: if $\mathcal{R} \subseteq \mathcal{H}_f$ only
+/-- Proposition 3: if $\mathcal{R} \subseteq \mathcal{H}_f$ only
 removes components across a threshold set $\Lambda$ with empty interior and $\mathcal{S}_j$ are
 cluster trees of distinct positive level sets $\{f = \lambda_j\}$, then
 $\mathcal{C} = (\mathcal{H}_f \setminus \mathcal{R}) \cup \bigcup_j \mathcal{S}_j$ has zero merge
@@ -241,26 +260,36 @@ theorem mergeDistortion_eq_zero_of_modify {f : α → ℝ} (_hcont : Continuous 
       intro x y
       refine ⟨sSup (Set.range f), ?_⟩
       rintro _ ⟨C, _, hxC, _, rfl⟩
+      dsimp only [D]
+      rw [modifiedDendrogram_height, hartiganHeight_def]
       exact (csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact hf w⟩
         (Set.mem_image_of_mem f hxC)).trans (le_csSup hbdd ⟨x, rfl⟩)
     have hm_eq : ∀ x y : α, mergeHeight D x y = mergeHeight H x y := by
       intro x y
       apply le_antisymm
-      · set SD := {r : ℝ | ∃ C ∈ D.clusters, x ∈ C ∧ y ∈ C ∧ r = D.height C}
+      · rw [mergeHeight_def]
+        set SD := {r : ℝ | ∃ C ∈ D.clusters, x ∈ C ∧ y ∈ C ∧ r = D.height C}
         by_cases hSD : SD.Nonempty
         · refine csSup_le hSD ?_
           rintro _ ⟨C, (hC | hC), hx, hy, rfl⟩
-          · exact le_mergeHeight H (hartigan_height_set_bddAbove hf x y) hC.1 hx hy
+          · dsimp only [D]
+            rw [modifiedDendrogram_height, ← hartiganDendrogram_height f hf]
+            exact le_mergeHeight H (hartigan_height_set_bddAbove hf x y)
+              (by rw [hartiganDendrogram_clusters]; exact hC.1) hx hy
           · rcases Set.mem_iUnion.mp hC with ⟨j, hCj⟩
             have hCconn := (h𝒮 j).isConnected hCj
             have hCsub : C ⊆ levelSet f (lamJ j) := (h𝒮 j).subset hCj
-            have hC_height : hartiganHeight f C = lamJ j := le_antisymm
-              (csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact hf w⟩ ⟨x, hx, hCsub hx⟩)
-              (le_csInf (hCconn.nonempty.image f)
-                (by rintro _ ⟨z, hz, rfl⟩; exact ge_of_eq (hCsub hz)))
+            have hC_height : hartiganHeight f C = lamJ j := by
+              rw [hartiganHeight_def]
+              exact le_antisymm
+                (csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact hf w⟩
+                  ⟨x, hx, mem_levelSet.mp (hCsub hx)⟩)
+                (le_csInf (hCconn.nonempty.image f)
+                  (by rintro _ ⟨z, hz, rfl⟩; exact ge_of_eq (mem_levelSet.mp (hCsub hz))))
             let Cj := connectedComponentIn (upperLevelSet f (lamJ j)) x
             have hCj_mem : Cj ∈ hartiganTree f :=
-              ⟨lamJ j, hlamJ j, x, levelSet_subset_upperLevelSet f _ (hCsub hx), rfl⟩
+              connectedComponentIn_mem_hartiganTree (hlamJ j)
+                (levelSet_subset_upperLevelSet f _ (hCsub hx))
             have hCCj : C ⊆ Cj := hCconn.isPreconnected.subset_connectedComponentIn hx
               (hCsub.trans (levelSet_subset_upperLevelSet f _))
             have hCj_height : lamJ j ≤ hartiganHeight f Cj :=
@@ -270,10 +299,12 @@ theorem mergeDistortion_eq_zero_of_modify {f : α → ℝ} (_hcont : Continuous 
             calc
               D.height C = lamJ j := hC_height
               _ ≤ hartiganHeight f Cj := hCj_height
-              _ ≤ mergeHeight H x y :=
-                le_mergeHeight H (hartigan_height_set_bddAbove hf x y) hCj_mem (hCCj hx) (hCCj hy)
+              _ ≤ mergeHeight H x y := by
+                rw [← hartiganDendrogram_height f hf]
+                exact le_mergeHeight H (hartigan_height_set_bddAbove hf x y)
+                  (by rw [hartiganDendrogram_clusters]; exact hCj_mem) (hCCj hx) (hCCj hy)
         · rw [Set.not_nonempty_iff_eq_empty] at hSD
-          simp only [mergeHeight_def, SD, hSD, Real.sSup_empty]
+          simp only [SD, hSD, Real.sSup_empty]
           exact mergeHeight_hartiganDendrogram_nonneg hf x y
       · rcases eq_or_lt_of_le (mergeHeight_hartiganDendrogram_nonneg hf x y) with hlam0 | hlam_pos
         · change mergeHeight H x y ≤ mergeHeight D x y
@@ -305,16 +336,24 @@ theorem mergeDistortion_eq_zero_of_modify {f : α → ℝ} (_hcont : Continuous 
             rw [Set.not_nonempty_iff_eq_empty] at hne
             have : mergeHeight H x y = 0 := by simp [mergeHeight_def, hne]
             linarith
-          rcases exists_lt_of_lt_csSup hSH htIoo.2 with ⟨r, ⟨C', hC', hx', hy', rfl⟩, htr⟩
-          have hC'sub : C' ⊆ upperLevelSet f t := fun z hz => htr.le.trans
-            (csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact hf w⟩ (Set.mem_image_of_mem f hz))
+          have hlt_sSup : t < sSup {r : ℝ | ∃ C ∈ H.clusters, x ∈ C ∧ y ∈ C ∧ r = H.height C} := by
+            rw [← mergeHeight_def]; exact htIoo.2
+          rcases exists_lt_of_lt_csSup hSH hlt_sSup with ⟨r, ⟨C', hC', hx', hy', rfl⟩, htr⟩
+          have hC'sub : C' ⊆ upperLevelSet f t := fun z hz => by
+            rw [mem_upperLevelSet]
+            have htr' : t < hartiganHeight f C' := by
+              rw [← hartiganDendrogram_height f hf]; exact htr
+            rw [hartiganHeight_def] at htr'
+            exact htr'.le.trans
+              (csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact hf w⟩ (Set.mem_image_of_mem f hz))
           let Ct := connectedComponentIn (upperLevelSet f t) x
           have hCt_mem : Ct ∈ D.clusters :=
-            Or.inl ⟨⟨t, ht_pos, x, hC'sub hx', rfl⟩,
+            Or.inl ⟨connectedComponentIn_mem_hartiganTree ht_pos (hC'sub hx'),
               fun hCtℛ => htΛ ⟨ht_pos, Ct, hCtℛ, x, hC'sub hx', rfl⟩⟩
-          have hC'Ct : C' ⊆ Ct :=
-            ((isClusterTree_hartiganTree f).isConnected
-              hC').isPreconnected.subset_connectedComponentIn hx' hC'sub
+          have hC'Ct : C' ⊆ Ct := by
+            have hC'_conn := (isClusterTree_hartiganTree f).isConnected
+              (by rw [← hartiganDendrogram_clusters f hf]; exact hC')
+            exact hC'_conn.isPreconnected.subset_connectedComponentIn hx' hC'sub
           have ht_le_Ct : t ≤ D.height Ct := le_hartiganHeight_of_subset_upperLevelSet
             (isConnected_connectedComponentIn_iff.mpr (hC'sub hx')).nonempty
             (connectedComponentIn_subset _ x)
@@ -323,6 +362,7 @@ theorem mergeDistortion_eq_zero_of_modify {f : α → ℝ} (_hcont : Continuous 
               (mem_connectedComponentIn (hC'sub hx')) (hC'Ct hy'))
           have hsub_le : lam - eps ≤ t := (le_max_right 0 (lam - eps)).trans htIoo.1.le
           linarith
+    rw [mergeDistortion_def]
     apply le_antisymm
     · refine csSup_le ⟨0, ⟨(x₀, x₀), by simp [hm_eq]⟩⟩ ?_
       rintro _ ⟨p, rfl⟩; simp [hm_eq]
@@ -333,13 +373,13 @@ theorem mergeDistortion_eq_zero_of_modify {f : α → ℝ} (_hcont : Continuous 
 
 end SufficientZeroDistortion
 
-/-! ### Closed Cluster Trees and Merge-Height Attainment (`\ref{lem:closed cluster tree}`) -/
+/-! ### Closed Cluster Trees and Merge-Height Attainment (Lemma 2) -/
 
 section ClosedClusterTree
 
 variable {α : Type*} [TopologicalSpace α]
 
-/-- A dendrogram $(\mathcal{C}, h)$ is closed (`\ref{sec:merge}`) if for every nonempty nested
+/-- A dendrogram $(\mathcal{C}, h)$ is closed (Appendix A) if for every nonempty nested
 subcollection $\mathcal{S} \subseteq \mathcal{C}$, $\bigcap_{C \in \mathcal{S}} C \in \mathcal{C}$,
 and whenever $\inf_{C \in \mathcal{S}} h(C) > 0$, $\bigcup_{C \in \mathcal{S}} C \in \mathcal{C}$.
 -/
@@ -354,15 +394,72 @@ lemma isClosedClusterTree_def {X : Set α} (D : Dendrogram X) :
       (∀ 𝒮 : Set (Set α), 𝒮.Nonempty → 𝒮 ⊆ D.clusters →
         (∀ C₁ ∈ 𝒮, ∀ C₂ ∈ 𝒮, C₁ ⊆ C₂ ∨ C₂ ⊆ C₁) →
           (⋂₀ 𝒮) ∈ D.clusters ∧
-            ((∃ δ > (0 : ℝ), ∀ C ∈ 𝒮, δ ≤ D.height C) → (⋃₀ 𝒮) ∈ D.clusters)) := rfl
+            ((∃ δ > (0 : ℝ), ∀ C ∈ 𝒮, δ ≤ D.height C) → (⋃₀ 𝒮) ∈ D.clusters)) := by rfl
 
-@[simp, grind =]
 lemma isClosedClusterTree_iff {X : Set α} {D : Dendrogram X} :
     IsClosedClusterTree D ↔
       ∀ 𝒮 : Set (Set α), 𝒮.Nonempty → 𝒮 ⊆ D.clusters →
         (∀ C₁ ∈ 𝒮, ∀ C₂ ∈ 𝒮, C₁ ⊆ C₂ ∨ C₂ ⊆ C₁) →
           (⋂₀ 𝒮) ∈ D.clusters ∧
             ((∃ δ > (0 : ℝ), ∀ C ∈ 𝒮, δ ≤ D.height C) → (⋃₀ 𝒮) ∈ D.clusters) := Iff.rfl
+
+/-- Every finite dendrogram is a closed cluster tree (Lemma 2). -/
+theorem isClosedClusterTree_of_finite {X : Set α} (D : Dendrogram X)
+    (hfin : D.clusters.Finite) : IsClosedClusterTree D := by
+  classical
+  rw [isClosedClusterTree_iff]
+  intro 𝒮 h𝒮_ne h𝒮_sub h𝒮_nested
+  have h𝒮_fin : 𝒮.Finite := hfin.subset h𝒮_sub
+  have hex_minmax : ∀ {F : Finset (Set α)}, F.Nonempty →
+      (∀ C₁ ∈ F, ∀ C₂ ∈ F, C₁ ⊆ C₂ ∨ C₂ ⊆ C₁) →
+      (∃ C_min ∈ F, ∀ C ∈ F, C_min ⊆ C) ∧ (∃ C_max ∈ F, ∀ C ∈ F, C ⊆ C_max) := by
+    intro F
+    induction F using Finset.induction_on with
+    | empty => intro hne; simp at hne
+    | @insert a s _ ih =>
+      intro _ hnest
+      by_cases hs_ne : s.Nonempty
+      · rcases ih hs_ne (fun C₁ h₁ C₂ h₂ => hnest C₁ (Finset.mem_insert_of_mem h₁) C₂
+            (Finset.mem_insert_of_mem h₂)) with ⟨⟨cmin, hcmin, hmin⟩, ⟨cmax, hcmax, hmax⟩⟩
+        have ha_mem : a ∈ insert a s := Finset.mem_insert_self a s
+        refine ⟨?_, ?_⟩
+        · rcases hnest a ha_mem cmin (Finset.mem_insert_of_mem hcmin) with h1 | h2
+          · refine ⟨a, ha_mem, fun C hC => ?_⟩
+            rcases Finset.mem_insert.mp hC with rfl | hCs
+            · exact Set.Subset.rfl
+            · exact h1.trans (hmin C hCs)
+          · refine ⟨cmin, Finset.mem_insert_of_mem hcmin, fun C hC => ?_⟩
+            rcases Finset.mem_insert.mp hC with rfl | hCs
+            · exact h2
+            · exact hmin C hCs
+        · rcases hnest a ha_mem cmax (Finset.mem_insert_of_mem hcmax) with h1 | h2
+          · refine ⟨cmax, Finset.mem_insert_of_mem hcmax, fun C hC => ?_⟩
+            rcases Finset.mem_insert.mp hC with rfl | hCs
+            · exact h1
+            · exact hmax C hCs
+          · refine ⟨a, ha_mem, fun C hC => ?_⟩
+            rcases Finset.mem_insert.mp hC with rfl | hCs
+            · exact Set.Subset.rfl
+            · exact (hmax C hCs).trans h2
+      · rw [Finset.not_nonempty_iff_eq_empty] at hs_ne
+        subst hs_ne
+        exact ⟨⟨a, Finset.mem_singleton_self a, fun _ hC => (Finset.mem_singleton.mp hC).symm.le⟩,
+          ⟨a, Finset.mem_singleton_self a, fun _ hC => (Finset.mem_singleton.mp hC).le⟩⟩
+  let F := h𝒮_fin.toFinset
+  have hF_ne : F.Nonempty := h𝒮_fin.toFinset_nonempty.mpr h𝒮_ne
+  have hF_nest : ∀ C₁ ∈ F, ∀ C₂ ∈ F, C₁ ⊆ C₂ ∨ C₂ ⊆ C₁ := fun C₁ h₁ C₂ h₂ =>
+    h𝒮_nested C₁ (h𝒮_fin.mem_toFinset.mp h₁) C₂ (h𝒮_fin.mem_toFinset.mp h₂)
+  rcases hex_minmax hF_ne hF_nest with ⟨⟨cmin, hcmin, hmin⟩, ⟨cmax, hcmax, hmax⟩⟩
+  have hcmin' : cmin ∈ 𝒮 := h𝒮_fin.mem_toFinset.mp hcmin
+  have hcmax' : cmax ∈ 𝒮 := h𝒮_fin.mem_toFinset.mp hcmax
+  refine ⟨?_, fun _ => ?_⟩
+  · have hinter : ⋂₀ 𝒮 = cmin := Set.Subset.antisymm (Set.sInter_subset_of_mem hcmin')
+      (Set.subset_sInter fun C hC => hmin C (h𝒮_fin.mem_toFinset.mpr hC))
+    exact hinter ▸ h𝒮_sub hcmin'
+  · have hunion : ⋃₀ 𝒮 = cmax := Set.Subset.antisymm
+      (Set.sUnion_subset fun C hC => hmax C (h𝒮_fin.mem_toFinset.mpr hC))
+      (Set.subset_sUnion_of_mem hcmax')
+    exact hunion ▸ h𝒮_sub hcmax'
 
 /-- In a Hausdorff space, if all positive upper level sets of a continuous non-negative function
 $f$ are compact, then $\mathcal{H}_f$ is closed under nonempty nested intersections. -/
@@ -373,8 +470,11 @@ theorem hartiganTree_sInter_mem [T2Space α] {f : α → ℝ} (hcont : Continuou
     (⋂₀ 𝒮) ∈ hartiganTree f := by
   have hcompact_mem : ∀ C ∈ 𝒮, IsCompact C ∧ C.Nonempty := by
     intro C hC
-    rcases hsub hC with ⟨lam, hlam, x, hx, rfl⟩
-    have hup_cl : IsClosed (upperLevelSet f lam) := isClosed_Ici.preimage hcont
+    have hCm := hsub hC
+    rw [mem_hartiganTree] at hCm
+    rcases hCm with ⟨lam, hlam, x, hx, rfl⟩
+    have hup_cl : IsClosed (upperLevelSet f lam) := by
+      rw [upperLevelSet_def]; exact isClosed_Ici.preimage hcont
     have hcl := isClosed_connectedComponentIn_of_isClosed hup_cl x
     exact ⟨(hcomp lam hlam).of_isClosed_subset hcl (connectedComponentIn_subset _ x),
       ⟨x, mem_connectedComponentIn hx⟩⟩
@@ -399,16 +499,19 @@ theorem hartiganTree_sInter_mem [T2Space α] {f : α → ℝ} (hcont : Continuou
   have hC₀ : C₀ ∈ 𝒮 := h𝒮.choose_spec
   have hbdd_heights : BddAbove (hartiganHeight f '' 𝒮) := ⟨f x₀, by
     rintro _ ⟨C, hC, rfl⟩
+    rw [hartiganHeight_def]
     exact csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact hf w⟩ (Set.mem_image_of_mem f (hx₀ C hC))⟩
   let lam := sSup (hartiganHeight f '' 𝒮)
   have hlam_pos : 0 < lam :=
     (hartigan_cluster_eq_connectedComponentIn_height (hsub hC₀) (hx₀ C₀ hC₀)).1.trans_le
       (le_csSup hbdd_heights ⟨C₀, hC₀, rfl⟩)
-  have hinter_sub : ⋂₀ 𝒮 ⊆ upperLevelSet f lam := fun z hz =>
-    csSup_le (h𝒮.image (hartiganHeight f))
-      (by rintro _ ⟨C, hC, rfl⟩
-          exact csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact hf w⟩
-            (Set.mem_image_of_mem f (hz C hC)))
+  have hinter_sub : ⋂₀ 𝒮 ⊆ upperLevelSet f lam := fun z hz => by
+    rw [mem_upperLevelSet]
+    refine csSup_le (h𝒮.image (hartiganHeight f)) ?_
+    rintro _ ⟨C, hC, rfl⟩
+    rw [hartiganHeight_def]
+    exact csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact hf w⟩ (Set.mem_image_of_mem f (hz C hC))
+  rw [mem_hartiganTree]
   refine ⟨lam, hlam_pos, x₀, hinter_sub hx₀, Set.Subset.antisymm
     (hinter_conn.isPreconnected.subset_connectedComponentIn hx₀ hinter_sub) (fun z hz => ?_)⟩
   rw [Set.mem_sInter]
@@ -439,7 +542,7 @@ theorem hartiganTree_sUnion_mem_of_attained {f : α → ℝ} (hf : ∀ x, 0 ≤ 
       exact hzC
   exact heq ▸ hsub hC_min
 
-/-- Lemma `\ref{lem:closed cluster tree}`: in a closed cluster tree $(\mathcal{C}, h)$, whenever
+/-- Lemma 2: in a closed cluster tree $(\mathcal{C}, h)$, whenever
 $m_{(\mathcal{C}, h)}(x, y) > 0$, the supremum is attained by some cluster $C \in \mathcal{C}$
 containing $x$ and $y$. -/
 theorem exists_cluster_eq_mergeHeight_of_isClosed {X : Set α} {D : Dendrogram X}
@@ -454,14 +557,16 @@ theorem exists_cluster_eq_mergeHeight_of_isClosed {X : Set α} {D : Dendrogram X
     linarith
   have hS_bdd : BddAbove S := by
     by_contra hnbdd
-    have : mergeHeight D x y = 0 := Real.sSup_of_not_bddAbove hnbdd
+    have : mergeHeight D x y = 0 := by
+      rw [mergeHeight_def]
+      exact Real.sSup_of_not_bddAbove hnbdd
     linarith
   have hex_n : ∀ n : ℕ, ∃ C ∈ D.clusters,
       x ∈ C ∧ y ∈ C ∧ lam * (1 - 1 / ((n : ℝ) + 2)) < D.height C := by
     intro n
     have hlt : lam * (1 - 1 / ((n : ℝ) + 2)) < sSup S := by
       have h1 : 0 < 1 / ((n : ℝ) + 2) := one_div_pos.mpr (by positivity)
-      have hlam_eq : sSup S = lam := rfl
+      have hlam_eq : sSup S = lam := (mergeHeight_def D x y).symm
       rw [hlam_eq]
       nlinarith [hpos]
     rcases exists_lt_of_lt_csSup hS_ne hlt with ⟨r, ⟨C, hC, hx, hy, rfl⟩, hr⟩
@@ -474,7 +579,7 @@ theorem exists_cluster_eq_mergeHeight_of_isClosed {X : Set α} {D : Dendrogram X
     rintro _ ⟨n, rfl⟩ _ ⟨m, rfl⟩
     exact D.isClusterTree.nested_of_not_disjoint (hC_mem n) (hC_mem m)
       (Set.not_disjoint_iff.mpr ⟨x, hxC n, hxC m⟩)
-  have hinter_mem := (hclosed 𝒮 h𝒮_ne h𝒮_sub h𝒮_nested).1
+  have hinter_mem := ((isClosedClusterTree_iff.mp hclosed) 𝒮 h𝒮_ne h𝒮_sub h𝒮_nested).1
   have hx_inter : x ∈ ⋂₀ 𝒮 := Set.mem_sInter.mpr (by rintro _ ⟨n, rfl⟩; exact hxC n)
   have hy_inter : y ∈ ⋂₀ 𝒮 := Set.mem_sInter.mpr (by rintro _ ⟨n, rfl⟩; exact hyC n)
   refine ⟨⋂₀ 𝒮, hinter_mem, hx_inter, hy_inter, le_antisymm ?_
@@ -493,13 +598,13 @@ theorem exists_cluster_eq_mergeHeight_of_isClosed {X : Set α} {D : Dendrogram X
 
 end ClosedClusterTree
 
-/-! ### Strict vs Non-Strict Level-Set Components (`\ref{lem:cc}`) -/
+/-! ### Strict vs Non-Strict Level-Set Components (Lemma 3) -/
 
 section StrictLevelSetComponents
 
 variable {α : Type*} [TopologicalSpace α]
 
-/-- Lemma `\ref{lem:cc}`: for any $f : \alpha \to \mathbb{R}$ and any $s, t \in \mathbb{R}$,
+/-- Lemma 3: for any $f : \alpha \to \mathbb{R}$ and any $s, t \in \mathbb{R}$,
 any connected component of $\{f > s\}$ and any connected component of $\{f \ge t\}$ are either
 disjoint or nested. -/
 theorem strictUpperLevelSet_cc_disjoint_or_nested (f : α → ℝ) (s t : ℝ) (x y : α) :
@@ -520,36 +625,37 @@ theorem strictUpperLevelSet_cc_disjoint_or_nested (f : α → ℝ) (s t : ℝ) (
         connectedComponentIn (upperLevelSet f t) y
             = connectedComponentIn (upperLevelSet f t) z := connectedComponentIn_eq hz2
         _ ⊆ connectedComponentIn (strictUpperLevelSet f s) z :=
-            connectedComponentIn_mono z (fun _ hw => hlt.trans_le hw)
+            connectedComponentIn_mono z fun _ hw =>
+              mem_strictUpperLevelSet.mpr (hlt.trans_le (mem_upperLevelSet.mp hw))
         _ = connectedComponentIn (strictUpperLevelSet f s) x := (connectedComponentIn_eq hz1).symm
     · left
       calc
         connectedComponentIn (strictUpperLevelSet f s) x
             = connectedComponentIn (strictUpperLevelSet f s) z := connectedComponentIn_eq hz1
         _ ⊆ connectedComponentIn (upperLevelSet f t) z :=
-            connectedComponentIn_mono z (fun _ hw => hge.trans hw.le)
+            connectedComponentIn_mono z fun _ hw =>
+              mem_upperLevelSet.mpr (hge.trans (mem_strictUpperLevelSet.mp hw).le)
         _ = connectedComponentIn (upperLevelSet f t) y := (connectedComponentIn_eq hz2).symm
 
 end StrictLevelSetComponents
 
-/-! ### Modes and Component Decay (`\ref{lem:modes}`, `\ref{lem:finitely many modes}`) -/
+/-! ### Modes and Component Decay (Lemmas 4–5) -/
 
 section ModesAndDecay
 
-/-- A point $x \in \Omega$ is a mode of $f : \Omega \to \mathbb{R}$ (`\ref{sec:merge}`) if
+/-- A point $x \in \Omega$ is a mode of $f : \Omega \to \mathbb{R}$ (Appendix A) if
 $f(x) > 0$ and $x$ is a local maximum of $f$ on some closed ball $\overline{B}(x, r)$ with
 $r > 0$. -/
 def IsMode {Ω : Type*} [PseudoMetricSpace Ω] (f : Ω → ℝ) (x : Ω) : Prop :=
   0 < f x ∧ ∃ r > (0 : ℝ), ∀ y ∈ Metric.closedBall x r, f y ≤ f x
 
 lemma isMode_def {Ω : Type*} [PseudoMetricSpace Ω] (f : Ω → ℝ) (x : Ω) :
-    IsMode f x = (0 < f x ∧ ∃ r > (0 : ℝ), ∀ y ∈ Metric.closedBall x r, f y ≤ f x) := rfl
+    IsMode f x = (0 < f x ∧ ∃ r > (0 : ℝ), ∀ y ∈ Metric.closedBall x r, f y ≤ f x) := by rfl
 
-@[simp, grind =]
 lemma isMode_iff {Ω : Type*} [PseudoMetricSpace Ω] {f : Ω → ℝ} {x : Ω} :
     IsMode f x ↔ 0 < f x ∧ ∃ r > (0 : ℝ), ∀ y ∈ Metric.closedBall x r, f y ≤ f x := Iff.rfl
 
-/-- Lemma `\ref{lem:modes}`: in a proper metric space, if $f$ is continuous, $\lambda > 0$,
+/-- Lemma 4: in a proper metric space, if $f$ is continuous, $\lambda > 0$,
 $U_\lambda = \{f \ge \lambda\}$ is bounded, and a connected component $C$ of $U_\lambda$ is open
 in $U_\lambda$ (isolated from the remaining components of $U_\lambda$), then $C$ contains at
 least one mode of $f$. -/
@@ -561,7 +667,8 @@ theorem exists_mode_in_component_of_isOpen {Ω : Type*} [MetricSpace Ω] [Proper
       connectedComponentIn (upperLevelSet f lam) x₀)) :
     ∃ m ∈ connectedComponentIn (upperLevelSet f lam) x₀, IsMode f m := by
   let C := connectedComponentIn (upperLevelSet f lam) x₀
-  have hup_cl : IsClosed (upperLevelSet f lam) := isClosed_Ici.preimage hcont
+  have hup_cl : IsClosed (upperLevelSet f lam) := by
+    rw [upperLevelSet_def]; exact isClosed_Ici.preimage hcont
   have hup_comp : IsCompact (upperLevelSet f lam) :=
     Metric.isCompact_of_isClosed_isBounded hup_cl hbdd
   have hC_comp : IsCompact C := hup_comp.of_isClosed_subset
@@ -576,13 +683,15 @@ theorem exists_mode_in_component_of_isOpen {Ω : Type*} [MetricSpace Ω] [Proper
     rw [← hUC] at hm_sub
     exact hm_sub
   rcases Metric.isOpen_iff.mp hUopen m hmU with ⟨eps, heps, hball⟩
-  refine ⟨m, hmC, hlam.trans_le hm_up, eps / 2, half_pos heps, fun y hy => ?_⟩
+  refine ⟨m, hmC, hlam.trans_le (mem_upperLevelSet.mp hm_up), eps / 2, half_pos heps,
+    fun y hy => ?_⟩
   have hyU : y ∈ U := hball (Metric.closedBall_subset_ball (half_lt_self heps) hy)
   by_cases hy_up : y ∈ upperLevelSet f lam
   · have hy_sub : (⟨y, hy_up⟩ : upperLevelSet f lam) ∈ Subtype.val ⁻¹' U := hyU
     rw [hUC] at hy_sub
     exact hm_max hy_sub
-  · exact ((not_le.mp hy_up).trans_le hm_up).le
+  · exact ((not_le.mp (fun h => hy_up (mem_upperLevelSet.mpr h))).trans_le
+      (mem_upperLevelSet.mp hm_up)).le
 
 /-- When a subset $S \subseteq \alpha$ has only finitely many connected components, every
 connected component of $S$ is open in the subspace topology on $S$. -/
@@ -617,7 +726,7 @@ lemma isOpen_preimage_connectedComponentIn_of_finite {α : Type*} [TopologicalSp
   exact hpre_cl.subset_connectedComponentIn (hsub_cl (mem_connectedComponentIn hw))
     Set.inter_subset_right ⟨hz_cl, hz⟩
 
-/-- Corollary of Lemma `\ref{lem:modes}`: if $U_\lambda$ has finitely many connected components,
+/-- Corollary of Lemma 4: if $U_\lambda$ has finitely many connected components,
 every component of $U_\lambda$ contains a mode. -/
 theorem exists_mode_in_component_of_finite {Ω : Type*} [MetricSpace Ω] [ProperSpace Ω]
     {f : Ω → ℝ} (hcont : Continuous f) {lam : ℝ} (hlam : 0 < lam)
@@ -629,34 +738,33 @@ theorem exists_mode_in_component_of_finite {Ω : Type*} [MetricSpace Ω] [Proper
   exists_mode_in_component_of_isOpen hcont hlam hbdd hx₀
     (isOpen_preimage_connectedComponentIn_of_finite hfin x₀)
 
-/-- Unique component decay (`\eqref{finitely many modes}`): for every $\lambda > 0$ and every
-connected component $R$ of $\{f > \lambda\}$, for all sufficiently small $\varepsilon > 0$, $R$
-contains a unique connected component of $\{f > \lambda + \varepsilon\}$. -/
+/-- Unique component decay (Eq. (17)): for every $\lambda > 0$, for all
+sufficiently small $\varepsilon > 0$, each connected component $R$ of $\{f > \lambda\}$ contains a
+unique connected component of $\{f > \lambda + \varepsilon\}$. -/
 def HasUniqueUpperComponentDecay {α : Type*} [TopologicalSpace α] (f : α → ℝ) : Prop :=
-  ∀ lam > (0 : ℝ), ∀ x ∈ strictUpperLevelSet f lam,
-    ∃ eps₀ > (0 : ℝ), ∀ eps ∈ Set.Ioo (0 : ℝ) eps₀,
+  ∀ lam > (0 : ℝ), ∃ eps₀ > (0 : ℝ), ∀ eps ∈ Set.Ioo (0 : ℝ) eps₀,
+    ∀ x ∈ strictUpperLevelSet f lam,
       ∃! C, ∃ y ∈ strictUpperLevelSet f (lam + eps),
         C = connectedComponentIn (strictUpperLevelSet f (lam + eps)) y ∧
           C ⊆ connectedComponentIn (strictUpperLevelSet f lam) x
 
 lemma hasUniqueUpperComponentDecay_def {α : Type*} [TopologicalSpace α] (f : α → ℝ) :
     HasUniqueUpperComponentDecay f =
-      (∀ lam > (0 : ℝ), ∀ x ∈ strictUpperLevelSet f lam,
-        ∃ eps₀ > (0 : ℝ), ∀ eps ∈ Set.Ioo (0 : ℝ) eps₀,
+      (∀ lam > (0 : ℝ), ∃ eps₀ > (0 : ℝ), ∀ eps ∈ Set.Ioo (0 : ℝ) eps₀,
+        ∀ x ∈ strictUpperLevelSet f lam,
           ∃! C, ∃ y ∈ strictUpperLevelSet f (lam + eps),
             C = connectedComponentIn (strictUpperLevelSet f (lam + eps)) y ∧
-              C ⊆ connectedComponentIn (strictUpperLevelSet f lam) x) := rfl
+              C ⊆ connectedComponentIn (strictUpperLevelSet f lam) x) := by rfl
 
-@[simp, grind =]
 lemma hasUniqueUpperComponentDecay_iff {α : Type*} [TopologicalSpace α] {f : α → ℝ} :
     HasUniqueUpperComponentDecay f ↔
-      ∀ lam > (0 : ℝ), ∀ x ∈ strictUpperLevelSet f lam,
-        ∃ eps₀ > (0 : ℝ), ∀ eps ∈ Set.Ioo (0 : ℝ) eps₀,
+      ∀ lam > (0 : ℝ), ∃ eps₀ > (0 : ℝ), ∀ eps ∈ Set.Ioo (0 : ℝ) eps₀,
+        ∀ x ∈ strictUpperLevelSet f lam,
           ∃! C, ∃ y ∈ strictUpperLevelSet f (lam + eps),
             C = connectedComponentIn (strictUpperLevelSet f (lam + eps)) y ∧
               C ⊆ connectedComponentIn (strictUpperLevelSet f lam) x := Iff.rfl
 
-/-- First part of Lemma `\ref{lem:finitely many modes}`: if $U_\lambda$ has finitely many modes
+/-- First part of Lemma 5: if $U_\lambda$ has finitely many modes
 and every connected component of $U_\lambda$ contains a mode, then $U_\lambda$ has finitely many
 connected components. -/
 theorem finite_components_of_modes {Ω : Type*} [PseudoMetricSpace Ω]
@@ -673,16 +781,16 @@ theorem finite_components_of_modes {Ω : Type*} [PseudoMetricSpace Ω]
   rcases hex_mode x hx with ⟨m, hmC, hm_mode⟩
   exact ⟨⟨m, connectedComponentIn_subset _ x hmC, hm_mode⟩, (connectedComponentIn_eq hmC).symm⟩
 
-/-- Second part of Lemma `\ref{lem:finitely many modes}`: in a locally connected space, if $f$
-is continuous and for every $\lambda > 0$ there is a finite set $M_\lambda$ hitting every
-connected component of $\{f > \lambda + \varepsilon\}$ for all $\varepsilon > 0$, then $f$
-satisfies `HasUniqueUpperComponentDecay`. -/
-theorem hasUniqueUpperComponentDecay_of_finite_modes {α : Type*} [TopologicalSpace α]
+private lemma hasUniqueUpperComponentDecay_componentwise {α : Type*} [TopologicalSpace α]
     [LocallyConnectedSpace α] {f : α → ℝ} (hcont : Continuous f)
     (hmodes : ∀ lam > (0 : ℝ), ∃ M : Set α, M.Finite ∧
       ∀ eps > (0 : ℝ), ∀ y ∈ strictUpperLevelSet f (lam + eps),
         ∃ m ∈ M, m ∈ connectedComponentIn (strictUpperLevelSet f (lam + eps)) y) :
-    HasUniqueUpperComponentDecay f := by
+    ∀ lam > (0 : ℝ), ∀ x ∈ strictUpperLevelSet f lam,
+      ∃ eps₀ > (0 : ℝ), ∀ eps ∈ Set.Ioo (0 : ℝ) eps₀,
+        ∃! C, ∃ y ∈ strictUpperLevelSet f (lam + eps),
+          C = connectedComponentIn (strictUpperLevelSet f (lam + eps)) y ∧
+            C ⊆ connectedComponentIn (strictUpperLevelSet f lam) x := by
   intro lam hlam x hx
   let R := connectedComponentIn (strictUpperLevelSet f lam) x
   have hR_conn := isConnected_connectedComponentIn_iff.mpr hx
@@ -693,7 +801,7 @@ theorem hasUniqueUpperComponentDecay_of_finite_modes {α : Type*} [TopologicalSp
   have hex_eps : ∀ n : ℕ, ∃ eps ∈ Set.Ioo (0 : ℝ) (min (f x - lam) (1 / ((n : ℝ) + 1))),
       ¬ ∃! C, ∃ y ∈ strictUpperLevelSet f (lam + eps),
         C = connectedComponentIn (strictUpperLevelSet f (lam + eps)) y ∧ C ⊆ R := fun n =>
-    hno _ (lt_min (sub_pos.mpr hx) (one_div_pos.mpr (by positivity)))
+    hno _ (lt_min (sub_pos.mpr (mem_strictUpperLevelSet.mp hx)) (one_div_pos.mpr (by positivity)))
   choose eps heps_mem hnot_uniq using hex_eps
   have heps_pos : ∀ n, 0 < eps n := fun n => (heps_mem n).1
   have heps_lt_fx : ∀ n, lam + eps n < f x := fun n => by
@@ -706,16 +814,19 @@ theorem hasUniqueUpperComponentDecay_of_finite_modes {α : Type*} [TopologicalSp
         connectedComponentIn (strictUpperLevelSet f (lam + eps n)) p.2 := by
     intro n
     have hC₁R : connectedComponentIn (strictUpperLevelSet f (lam + eps n)) x ⊆ R :=
-      connectedComponentIn_mono x (fun _ hz => (lt_add_of_pos_right lam (heps_pos n)).trans hz)
+      connectedComponentIn_mono x fun _ hz =>
+        mem_strictUpperLevelSet.mpr
+          ((lt_add_of_pos_right lam (heps_pos n)).trans (mem_strictUpperLevelSet.mp hz))
     have hex2 : ∃ C₂, (∃ y₂ ∈ strictUpperLevelSet f (lam + eps n),
         C₂ = connectedComponentIn (strictUpperLevelSet f (lam + eps n)) y₂ ∧ C₂ ⊆ R) ∧
         C₂ ≠ connectedComponentIn (strictUpperLevelSet f (lam + eps n)) x := by
       by_contra hall
       push Not at hall
       exact hnot_uniq n ⟨connectedComponentIn (strictUpperLevelSet f (lam + eps n)) x,
-        ⟨x, heps_lt_fx n, rfl, hC₁R⟩, fun C₂ hC₂ => hall C₂ hC₂⟩
+        ⟨x, mem_strictUpperLevelSet.mpr (heps_lt_fx n), rfl, hC₁R⟩, fun C₂ hC₂ => hall C₂ hC₂⟩
     rcases hex2 with ⟨C₂, ⟨y₂, hy₂, rfl, hC₂R⟩, hne12⟩
-    rcases hM_hit (eps n) (heps_pos n) x (heps_lt_fx n) with ⟨m₁, hm₁M, hm₁C⟩
+    rcases hM_hit (eps n) (heps_pos n) x (mem_strictUpperLevelSet.mpr (heps_lt_fx n)) with
+      ⟨m₁, hm₁M, hm₁C⟩
     rcases hM_hit (eps n) (heps_pos n) y₂ hy₂ with ⟨m₂, hm₂M, hm₂C⟩
     refine ⟨(m₁, m₂), ⟨hm₁M, hC₁R hm₁C⟩, ⟨hm₂M, hC₂R hm₂C⟩,
       connectedComponentIn_subset _ x hm₁C, ?_⟩
@@ -730,12 +841,13 @@ theorem hasUniqueUpperComponentDecay_of_finite_modes {α : Type*} [TopologicalSp
   rcases Finite.exists_infinite_fiber fpair with ⟨⟨⟨a, b⟩, haMR, hbMR⟩, hinf⟩
   have hinf_set : (fpair ⁻¹' {⟨(a, b), haMR, hbMR⟩}).Infinite := Set.infinite_coe_iff.mp hinf
   let U₁ := ⋃ n : ℕ, connectedComponentIn (strictUpperLevelSet f (lam + eps n)) a
-  have hopen_level : ∀ n : ℕ, IsOpen (strictUpperLevelSet f (lam + eps n)) :=
-    fun n => isOpen_lt continuous_const hcont
+  have hopen_level : ∀ n : ℕ, IsOpen (strictUpperLevelSet f (lam + eps n)) := fun n => by
+    rw [strictUpperLevelSet_def]; exact isOpen_lt continuous_const hcont
   have hU₁_open : IsOpen U₁ := isOpen_iUnion fun n => IsOpen.connectedComponentIn (hopen_level n)
   have hU₁_compl_open : IsOpen (strictUpperLevelSet f lam \ U₁) := by
     rw [isOpen_iff_mem_nhds]
     intro z ⟨hz_lam, hz_not⟩
+    rw [mem_strictUpperLevelSet] at hz_lam
     obtain ⟨N, hN⟩ := exists_nat_gt (1 / (f z - lam))
     have hdiff_pos : 0 < f z - lam := sub_pos.mpr hz_lam
     have hepsN_lt : eps N < f z - lam := by
@@ -745,11 +857,12 @@ theorem hasUniqueUpperComponentDecay_of_finite_modes {α : Type*} [TopologicalSp
         nlinarith
       exact (heps_lt_inv N).trans h1
     have hz_N : z ∈ strictUpperLevelSet f (lam + eps N) := by
-      change lam + eps N < f z; linarith
+      rw [mem_strictUpperLevelSet]; linarith
     refine Filter.mem_of_superset
       ((IsOpen.connectedComponentIn (hopen_level N)).mem_nhds (mem_connectedComponentIn hz_N)) ?_
     intro w hwW
-    refine ⟨(lt_add_of_pos_right lam (heps_pos N)).trans (connectedComponentIn_subset _ z hwW), ?_⟩
+    refine ⟨mem_strictUpperLevelSet.mpr ((lt_add_of_pos_right lam (heps_pos N)).trans
+      (mem_strictUpperLevelSet.mp (connectedComponentIn_subset _ z hwW))), ?_⟩
     intro hwU₁
     rcases Set.mem_iUnion.mp hwU₁ with ⟨k, hwk⟩
     apply hz_not
@@ -809,42 +922,117 @@ theorem hasUniqueUpperComponentDecay_of_finite_modes {α : Type*} [TopologicalSp
     hR_sub hR_ne1 hR_ne2 with ⟨w, _, hw1, hw2⟩
   exact hw2.2 hw1
 
-/-- Lemma `\ref{lem:finitely many modes}`: in a locally connected proper metric space, a
-continuous function whose positive upper level sets are bounded, have isolated components, and
-contain finitely many modes satisfies `HasUniqueUpperComponentDecay`. -/
+/-- Second part of Lemma 5: in a locally connected space, if $f$
+is continuous and for every $\lambda > 0$ there is a finite set $M_\lambda$ hitting every
+connected component of $\{f > \lambda + \varepsilon\}$ for all $\varepsilon > 0$, then $f$
+satisfies `HasUniqueUpperComponentDecay`. -/
+theorem hasUniqueUpperComponentDecay_of_finite_modes {α : Type*} [TopologicalSpace α]
+    [LocallyConnectedSpace α] {f : α → ℝ} (hcont : Continuous f)
+    (hmodes : ∀ lam > (0 : ℝ), ∃ M : Set α, M.Finite ∧
+      ∀ eps > (0 : ℝ), ∀ y ∈ strictUpperLevelSet f (lam + eps),
+        ∃ m ∈ M, m ∈ connectedComponentIn (strictUpperLevelSet f (lam + eps)) y) :
+    HasUniqueUpperComponentDecay f := by
+  rw [hasUniqueUpperComponentDecay_iff]
+  intro lam hlam
+  let 𝒞 : Set (Set α) :=
+    {R | ∃ x ∈ strictUpperLevelSet f lam, R = connectedComponentIn (strictUpperLevelSet f lam) x}
+  rcases hmodes (lam / 2) (half_pos hlam) with ⟨M', hM'_fin, hM'_hit⟩
+  have h𝒞_fin : 𝒞.Finite := by
+    refine (hM'_fin.image (connectedComponentIn (strictUpperLevelSet f lam))).subset ?_
+    rintro R ⟨x, hx, rfl⟩
+    have hx' : x ∈ strictUpperLevelSet f (lam / 2 + lam / 2) := by
+      rw [mem_strictUpperLevelSet] at hx ⊢; linarith
+    rcases hM'_hit (lam / 2) (half_pos hlam) x hx' with ⟨m, hmM', hmC⟩
+    have hmC' : m ∈ connectedComponentIn (strictUpperLevelSet f lam) x := by
+      simpa only [add_halves] using hmC
+    exact ⟨m, hmM', (connectedComponentIn_eq hmC').symm⟩
+  by_cases h𝒞_ne : 𝒞.Nonempty
+  · classical
+    have hcomp_R : ∀ R ∈ 𝒞, ∃ eps₀ > (0 : ℝ), ∀ eps ∈ Set.Ioo (0 : ℝ) eps₀,
+        ∃! C, ∃ y ∈ strictUpperLevelSet f (lam + eps),
+          C = connectedComponentIn (strictUpperLevelSet f (lam + eps)) y ∧ C ⊆ R := by
+      rintro R ⟨x, hx, rfl⟩
+      exact hasUniqueUpperComponentDecay_componentwise hcont hmodes lam hlam x hx
+    choose epsR hepsR_pos hepsR_spec using fun R (hR : R ∈ 𝒞) => hcomp_R R hR
+    let F : Finset (Set α) := h𝒞_fin.toFinset
+    have hF_ne : F.Nonempty := by
+      rcases h𝒞_ne with ⟨R, hR⟩
+      exact ⟨R, h𝒞_fin.mem_toFinset.mpr hR⟩
+    let g : Set α → ℝ := fun R => if hR : R ∈ 𝒞 then epsR R hR else 1
+    refine ⟨F.inf' hF_ne g, (Finset.lt_inf'_iff hF_ne).mpr fun R hR => ?_, ?_⟩
+    · have hR𝒞 : R ∈ 𝒞 := h𝒞_fin.mem_toFinset.mp hR
+      simp only [g, hR𝒞, ↓reduceDIte]
+      exact hepsR_pos R hR𝒞
+    · intro eps ⟨heps_pos, heps_lt⟩ x hx
+      let R := connectedComponentIn (strictUpperLevelSet f lam) x
+      have hR𝒞 : R ∈ 𝒞 := ⟨x, hx, rfl⟩
+      have hR_mem : R ∈ F := h𝒞_fin.mem_toFinset.mpr hR𝒞
+      have h_le : F.inf' hF_ne g ≤ g R := Finset.inf'_le g hR_mem
+      have h_lt_epsR : eps < epsR R hR𝒞 := by
+        have hg : g R = epsR R hR𝒞 := by simp only [g, hR𝒞, ↓reduceDIte]
+        linarith
+      exact hepsR_spec R hR𝒞 eps ⟨heps_pos, h_lt_epsR⟩
+  · refine ⟨1, one_pos, fun _ _ x hx => False.elim (h𝒞_ne ⟨_, ⟨x, hx, rfl⟩⟩)⟩
+
+/-- Lemma 5: in a locally connected proper metric space, a
+continuous function whose positive upper level sets are bounded and contain finitely many modes
+satisfies `HasUniqueUpperComponentDecay`. -/
 theorem hasUniqueUpperComponentDecay_of_locally_finite_modes {Ω : Type*} [MetricSpace Ω]
     [ProperSpace Ω] [LocallyConnectedSpace Ω] {f : Ω → ℝ} (hcont : Continuous f)
     (hbdd : ∀ lam > (0 : ℝ), Bornology.IsBounded (upperLevelSet f lam))
-    (hopen : ∀ lam > (0 : ℝ), ∀ z ∈ upperLevelSet f lam,
-      IsOpen ((Subtype.val : upperLevelSet f lam → Ω) ⁻¹'
-        connectedComponentIn (upperLevelSet f lam) z))
     (hmodes_fin : ∀ lam > (0 : ℝ), {m ∈ upperLevelSet f lam | IsMode f m}.Finite) :
     HasUniqueUpperComponentDecay f := by
   refine hasUniqueUpperComponentDecay_of_finite_modes hcont fun lam hlam => ?_
   refine ⟨{m ∈ upperLevelSet f lam | IsMode f m}, hmodes_fin lam hlam, fun eps heps y hy => ?_⟩
-  let t := (lam + eps + f y) / 2
-  have hy_lt : lam + eps < f y := hy
-  have ht_gt : lam + eps < t := by dsimp [t]; linarith
-  have ht_pos : 0 < t := by linarith
-  have hy_t : y ∈ upperLevelSet f t := by change t ≤ f y; dsimp [t]; linarith
-  rcases exists_mode_in_component_of_isOpen hcont ht_pos (hbdd t ht_pos) hy_t
-    (hopen t ht_pos y hy_t) with ⟨m, hmC, hm_mode⟩
-  exact ⟨m, ⟨upperLevelSet_anti (by linarith) (connectedComponentIn_subset _ y hmC), hm_mode⟩,
-    connectedComponentIn_mono y (fun _ hz => ht_gt.trans_le hz) hmC⟩
+  set R := connectedComponentIn (strictUpperLevelSet f (lam + eps)) y
+  have hR_conn : IsConnected R := isConnected_connectedComponentIn_iff.mpr hy
+  have hR_sub : R ⊆ upperLevelSet f lam := fun z hz => by
+    have hz' : lam + eps < f z := mem_strictUpperLevelSet.mp (connectedComponentIn_subset _ y hz)
+    rw [mem_upperLevelSet]; linarith
+  have hup_cl : IsClosed (upperLevelSet f lam) := by
+    rw [upperLevelSet_def]; exact isClosed_Ici.preimage hcont
+  have hup_comp : IsCompact (upperLevelSet f lam) :=
+    Metric.isCompact_of_isClosed_isBounded hup_cl (hbdd lam hlam)
+  have hcl_comp : IsCompact (closure R) :=
+    hup_comp.of_isClosed_subset isClosed_closure (closure_minimal hR_sub hup_cl)
+  rcases hcl_comp.exists_isMaxOn (hR_conn.nonempty.mono subset_closure) hcont.continuousOn with
+    ⟨m, hm_cl, hm_max⟩
+  have hy_mem : y ∈ R := mem_connectedComponentIn hy
+  have hm_strict : m ∈ strictUpperLevelSet f (lam + eps) := by
+    have hm_ge : f y ≤ f m := hm_max (subset_closure hy_mem)
+    rw [mem_strictUpperLevelSet] at hy ⊢; linarith
+  have hm_R : m ∈ R := by
+    have hpre : IsPreconnected (insert m R) :=
+      hR_conn.isPreconnected.subset_closure (Set.subset_insert m R)
+        (Set.insert_subset hm_cl subset_closure)
+    have hsub_S : insert m R ⊆ strictUpperLevelSet f (lam + eps) :=
+      Set.insert_subset hm_strict (connectedComponentIn_subset _ y)
+    exact hpre.subset_connectedComponentIn (Set.mem_insert_of_mem m hy_mem) hsub_S
+      (Set.mem_insert m R)
+  have hR_open : IsOpen R := by
+    have ho : IsOpen (strictUpperLevelSet f (lam + eps)) := by
+      rw [strictUpperLevelSet_def]; exact isOpen_lt continuous_const hcont
+    exact ho.connectedComponentIn
+  rcases Metric.isOpen_iff.mp hR_open m hm_R with ⟨r, hr, hball⟩
+  have hm_mode : IsMode f m := by
+    refine ⟨?_, r / 2, half_pos hr, fun z hz => hm_max (subset_closure ?_)⟩
+    · have hm_lt := mem_strictUpperLevelSet.mp hm_strict; linarith
+    · exact hball (Metric.closedBall_subset_ball (half_lt_self hr) hz)
+  exact ⟨m, ⟨hR_sub hm_R, hm_mode⟩, hm_R⟩
 
 end ModesAndDecay
 
-/-! ### Necessary Structure at Zero Merge Distortion (`\ref{prp:merge zero}`) -/
+/-! ### Necessary Structure at Zero Merge Distortion (Proposition 4) -/
 
 section NecessaryZeroDistortion
 
 variable {α : Type*} [TopologicalSpace α]
 
-/-- First part of Proposition `\ref{prp:merge zero}`: if $f \ge 0$ is continuous with compact
-positive upper level sets and $(\mathcal{C}, h_f)$ is a closed cluster tree at zero merge
-distortion from $(\mathcal{H}_f, h_f)$, then $\mathcal{H}_f \subseteq \mathcal{C}$. -/
-theorem hartiganTree_subset_of_mergeDistortion_eq_zero {f : α → ℝ} (hcont : Continuous f)
-    (hf : ∀ x, 0 ≤ f x) (hcomp : ∀ lam > 0, IsCompact (upperLevelSet f lam))
+/-- First part of Proposition 4: if $f \ge 0$ is continuous and
+$(\mathcal{C}, h_f)$ is a closed cluster tree at zero merge distortion from
+$(\mathcal{H}_f, h_f)$, then $\mathcal{H}_f \subseteq \mathcal{C}$. -/
+theorem hartiganTree_subset_of_mergeDistortion_eq_zero {f : α → ℝ} (_hcont : Continuous f)
+    (hf : ∀ x, 0 ≤ f x)
     (D : Dendrogram (tsupport f)) (hheight : D.height = hartiganHeight f)
     (hclosed : IsClosedClusterTree D)
     (hbdd : BddAbove (Set.range fun p : α × α =>
@@ -853,59 +1041,47 @@ theorem hartiganTree_subset_of_mergeDistortion_eq_zero {f : α → ℝ} (hcont :
     hartiganTree f ⊆ D.clusters := by
   have hm_eq := mergeHeight_eq_of_mergeDistortion_eq_zero D (hartiganDendrogram f hf) hbdd hdist
   intro V hV
+  rw [mem_hartiganTree] at hV
   rcases hV with ⟨lam, hlam, x₀, hx₀, rfl⟩
   set V := connectedComponentIn (upperLevelSet f lam) x₀
-  have hV_mem : V ∈ hartiganTree f := ⟨lam, hlam, x₀, hx₀, rfl⟩
+  have hV_mem : V ∈ hartiganTree f := connectedComponentIn_mem_hartiganTree hlam hx₀
   have hx₀V : x₀ ∈ V := mem_connectedComponentIn hx₀
-  obtain ⟨hμ_pos, _⟩ := hartigan_cluster_eq_connectedComponentIn_height hV_mem hx₀V
+  obtain ⟨hμ_pos, hV_eq_x⟩ := hartigan_cluster_eq_connectedComponentIn_height hV_mem hx₀V
   set μ := hartiganHeight f V
-  have hup_cl : IsClosed (upperLevelSet f lam) := isClosed_Ici.preimage hcont
-  have hV_cl := isClosed_connectedComponentIn_of_isClosed hup_cl x₀
-  have hV_comp : IsCompact V :=
-    (hcomp lam hlam).of_isClosed_subset hV_cl (connectedComponentIn_subset _ x₀)
-  rcases hV_comp.exists_isMinOn ⟨x₀, hx₀V⟩ hcont.continuousOn with ⟨x, hxV, hx_min⟩
-  have hV_ne : V.Nonempty := ⟨x₀, hx₀V⟩
-  have hfx_eq : f x = μ := le_antisymm
-    (le_csInf (hV_ne.image f) (by rintro _ ⟨z, hz, rfl⟩; exact hx_min hz))
-    (csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact hf w⟩ (Set.mem_image_of_mem f hxV))
-  have hV_eq_x : V = connectedComponentIn (upperLevelSet f μ) x :=
-    (hartigan_cluster_eq_connectedComponentIn_height hV_mem hxV).2
-  let 𝒮 := {C ∈ D.clusters | x ∈ C ∧ C ⊆ V ∧ D.height C = μ}
+  let 𝒮 := {C ∈ D.clusters | x₀ ∈ C ∧ C ⊆ V ∧ μ ≤ D.height C}
   have hex_Cy : ∀ y ∈ V, ∃ C ∈ 𝒮, y ∈ C := by
     intro y hyV
-    have hm_H : mergeHeight (hartiganDendrogram f hf) x y = μ := by
-      apply le_antisymm
-      · rw [mergeHeight_hartigan hf x y]
-        set S₂ := {r : ℝ | ∃ C : Set α, IsConnected C ∧ x ∈ C ∧ y ∈ C ∧ r = hartiganHeight f C}
-        by_cases hS₂ : S₂.Nonempty
-        · refine csSup_le hS₂ ?_
-          rintro _ ⟨C, _, hxC, _, rfl⟩
-          exact (csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact hf w⟩
-            (Set.mem_image_of_mem f hxC)).trans_eq hfx_eq
-        · rw [Set.not_nonempty_iff_eq_empty] at hS₂
-          simp only [S₂, hS₂, Real.sSup_empty]; exact hμ_pos.le
-      · exact le_mergeHeight (hartiganDendrogram f hf)
-          (hartigan_height_set_bddAbove hf x y) hV_mem hxV hyV
-    have hm_D : 0 < mergeHeight D x y := by rw [hm_eq x y, hm_H]; exact hμ_pos
+    have hμ_le_H : μ ≤ mergeHeight (hartiganDendrogram f hf) x₀ y := by
+      dsimp only [μ]
+      rw [← hartiganDendrogram_height f hf]
+      exact le_mergeHeight (hartiganDendrogram f hf) (hartigan_height_set_bddAbove hf x₀ y)
+        (by rw [hartiganDendrogram_clusters]; exact hV_mem) hx₀V hyV
+    have hm_D : 0 < mergeHeight D x₀ y := by
+      rw [hm_eq x₀ y]
+      exact hμ_pos.trans_le hμ_le_H
     rcases exists_cluster_eq_mergeHeight_of_isClosed hclosed hm_D with ⟨Cy, hCy, hxCy, hyCy, hCy_eq⟩
-    have hCy_h : D.height Cy = μ := by rw [← hCy_eq, hm_eq x y, hm_H]
+    have hCy_ge : μ ≤ D.height Cy := by
+      rw [← hCy_eq, hm_eq x₀ y]
+      exact hμ_le_H
     have hCy_sub : Cy ⊆ upperLevelSet f μ := by
       intro z hz
-      have h1 : μ = hartiganHeight f Cy := by rw [← hCy_h, hheight]
-      exact h1.le.trans (csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact hf w⟩
+      have h1 : μ ≤ hartiganHeight f Cy := hheight ▸ hCy_ge
+      rw [mem_upperLevelSet]
+      rw [hartiganHeight_def] at h1
+      exact h1.trans (csInf_le ⟨0, by rintro _ ⟨w, _, rfl⟩; exact hf w⟩
         (Set.mem_image_of_mem f hz))
     have hCyV : Cy ⊆ V := by
       rw [hV_eq_x]
       exact (D.isClusterTree.isConnected hCy).isPreconnected.subset_connectedComponentIn
         hxCy hCy_sub
-    exact ⟨Cy, ⟨hCy, hxCy, hCyV, hCy_h⟩, hyCy⟩
+    exact ⟨Cy, ⟨hCy, hxCy, hCyV, hCy_ge⟩, hyCy⟩
   have h𝒮_ne : 𝒮.Nonempty := by
-    rcases hex_Cy x hxV with ⟨Cx, hCx, _⟩; exact ⟨Cx, hCx⟩
+    rcases hex_Cy x₀ hx₀V with ⟨Cx, hCx, _⟩; exact ⟨Cx, hCx⟩
   have h𝒮_nested : ∀ C₁ ∈ 𝒮, ∀ C₂ ∈ 𝒮, C₁ ⊆ C₂ ∨ C₂ ⊆ C₁ := fun C₁ h₁ C₂ h₂ =>
     D.isClusterTree.nested_of_not_disjoint h₁.1 h₂.1
-      (Set.not_disjoint_iff.mpr ⟨x, h₁.2.1, h₂.2.1⟩)
-  have hunion_mem := (hclosed 𝒮 h𝒮_ne (fun _ h => h.1) h𝒮_nested).2
-    ⟨μ, hμ_pos, fun _ h => h.2.2.2.ge⟩
+      (Set.not_disjoint_iff.mpr ⟨x₀, h₁.2.1, h₂.2.1⟩)
+  have hunion_mem := ((isClosedClusterTree_iff.mp hclosed) 𝒮 h𝒮_ne (fun _ h => h.1) h𝒮_nested).2
+    ⟨μ, hμ_pos, fun _ h => h.2.2.2⟩
   have hunion_eq : ⋃₀ 𝒮 = V := Set.Subset.antisymm
     (fun _ hz => by rcases Set.mem_sUnion.mp hz with ⟨C, hC, hzC⟩; exact hC.2.2.1 hzC)
     (fun y hyV => by
@@ -913,12 +1089,11 @@ theorem hartiganTree_subset_of_mergeDistortion_eq_zero {f : α → ℝ} (hcont :
       exact Set.mem_sUnion.mpr ⟨Cy, hCy, hyCy⟩)
   exact hunion_eq ▸ hunion_mem
 
-/-- Second part of Proposition `\ref{prp:merge zero}`: if $f$ satisfies
+/-- Second part of Proposition 4: if $f$ satisfies
 `HasUniqueUpperComponentDecay`, then for every cluster $C \in \mathcal{C}$ with $h_f(C) > 0$,
 any connected component of $\{f > h_f(C)\}$ intersecting $C$ is contained in $C$. -/
 theorem strictUpperLevelSet_cc_subset_of_mergeDistortion_eq_zero
     {f : α → ℝ} (hcont : Continuous f) (hf : ∀ x, 0 ≤ f x)
-    (hcomp : ∀ lam > 0, IsCompact (upperLevelSet f lam))
     (hdecay : HasUniqueUpperComponentDecay f)
     (D : Dendrogram (tsupport f)) (hheight : D.height = hartiganHeight f)
     (hclosed : IsClosedClusterTree D)
@@ -929,39 +1104,42 @@ theorem strictUpperLevelSet_cc_subset_of_mergeDistortion_eq_zero
     {x : α}
     (hne : (connectedComponentIn (strictUpperLevelSet f (hartiganHeight f C)) x ∩ C).Nonempty) :
     connectedComponentIn (strictUpperLevelSet f (hartiganHeight f C)) x ⊆ C := by
-  have hH_sub := hartiganTree_subset_of_mergeDistortion_eq_zero hcont hf hcomp D hheight hclosed
+  have hH_sub := hartiganTree_subset_of_mergeDistortion_eq_zero hcont hf D hheight hclosed
     hbdd hdist
   set lam := hartiganHeight f C
   rcases hne with ⟨z, hzR, hzC⟩
   rw [connectedComponentIn_eq hzR]
   have hz_strict : z ∈ strictUpperLevelSet f lam := connectedComponentIn_subset _ x hzR
-  rcases hdecay lam hC_pos z hz_strict with ⟨eps₀, heps₀, huniq⟩
+  have hz_lt : lam < f z := mem_strictUpperLevelSet.mp hz_strict
+  rcases hasUniqueUpperComponentDecay_iff.mp hdecay lam hC_pos with ⟨eps₀, heps₀, huniq⟩
   intro w hwR
   have hw_strict : w ∈ strictUpperLevelSet f lam := connectedComponentIn_subset _ z hwR
+  have hw_lt : lam < f w := mem_strictUpperLevelSet.mp hw_strict
   let eps := min (eps₀ / 2) (min ((f z - lam) / 2) ((f w - lam) / 2))
   have heps_pos : 0 < eps := lt_min (half_pos heps₀)
-    (lt_min (half_pos (sub_pos.mpr hz_strict)) (half_pos (sub_pos.mpr hw_strict)))
+    (lt_min (half_pos (sub_pos.mpr hz_lt)) (half_pos (sub_pos.mpr hw_lt)))
   have heps_lt : eps < eps₀ := (min_le_left _ _).trans_lt (half_lt_self heps₀)
   have hz_eps : z ∈ strictUpperLevelSet f (lam + eps) := by
-    change lam + eps < f z
+    rw [mem_strictUpperLevelSet]
     have : eps ≤ (f z - lam) / 2 := (min_le_right _ _).trans (min_le_left _ _)
-    linarith [sub_pos.mpr hz_strict]
+    linarith [sub_pos.mpr hz_lt]
   have hw_eps : w ∈ strictUpperLevelSet f (lam + eps) := by
-    change lam + eps < f w
+    rw [mem_strictUpperLevelSet]
     have : eps ≤ (f w - lam) / 2 := (min_le_right _ _).trans (min_le_right _ _)
-    linarith [sub_pos.mpr hw_strict]
-  have hmono : strictUpperLevelSet f (lam + eps) ⊆ strictUpperLevelSet f lam :=
-    fun _ (hu : lam + eps < f _) => (lt_add_of_pos_right lam heps_pos).trans hu
+    linarith [sub_pos.mpr hw_lt]
+  have hmono : strictUpperLevelSet f (lam + eps) ⊆ strictUpperLevelSet f lam := fun _ hu =>
+    mem_strictUpperLevelSet.mpr
+      ((lt_add_of_pos_right lam heps_pos).trans (mem_strictUpperLevelSet.mp hu))
   have hcomp_eq : connectedComponentIn (strictUpperLevelSet f (lam + eps)) w =
       connectedComponentIn (strictUpperLevelSet f (lam + eps)) z :=
-    (huniq _ ⟨heps_pos, heps_lt⟩).unique
+    (huniq _ ⟨heps_pos, heps_lt⟩ z hz_strict).unique
       ⟨w, hw_eps, rfl,
         (connectedComponentIn_mono w hmono).trans_eq (connectedComponentIn_eq hwR).symm⟩
       ⟨z, hz_eps, rfl, connectedComponentIn_mono z hmono⟩
   let Veps := connectedComponentIn (upperLevelSet f (lam + eps)) z
   have hVeps_D : Veps ∈ D.clusters := hH_sub
-    ⟨lam + eps, add_pos hC_pos heps_pos, z,
-      strictUpperLevelSet_subset_upperLevelSet f _ hz_eps, rfl⟩
+    (connectedComponentIn_mem_hartiganTree (add_pos hC_pos heps_pos)
+      (strictUpperLevelSet_subset_upperLevelSet f _ hz_eps))
   have hw_Veps : w ∈ Veps := by
     have hw_Rz : w ∈ connectedComponentIn (strictUpperLevelSet f (lam + eps)) z :=
       hcomp_eq ▸ mem_connectedComponentIn hw_eps
@@ -981,11 +1159,10 @@ theorem strictUpperLevelSet_cc_subset_of_mergeDistortion_eq_zero
       linarith
   exact hVeps_sub_C hw_Veps
 
-/-- Corollary of Proposition `\ref{prp:merge zero}`: $\{f > h_f(C)\} \cap C$ is the union of all
+/-- Corollary of Proposition 4: $\{f > h_f(C)\} \cap C$ is the union of all
 connected components of $\{f > h_f(C)\}$ that intersect $C$. -/
 theorem strictUpperLevelSet_inter_eq_sUnion_cc_of_mergeDistortion_eq_zero
     {f : α → ℝ} (hcont : Continuous f) (hf : ∀ x, 0 ≤ f x)
-    (hcomp : ∀ lam > 0, IsCompact (upperLevelSet f lam))
     (hdecay : HasUniqueUpperComponentDecay f)
     (D : Dendrogram (tsupport f)) (hheight : D.height = hartiganHeight f)
     (hclosed : IsClosedClusterTree D)
@@ -1005,7 +1182,7 @@ theorem strictUpperLevelSet_inter_eq_sUnion_cc_of_mergeDistortion_eq_zero
   · intro x hx
     rcases Set.mem_sUnion.mp hx with ⟨R, ⟨⟨y, _, rfl⟩, hne⟩, hxR⟩
     exact ⟨connectedComponentIn_subset _ y hxR,
-      strictUpperLevelSet_cc_subset_of_mergeDistortion_eq_zero hcont hf hcomp hdecay D hheight
+      strictUpperLevelSet_cc_subset_of_mergeDistortion_eq_zero hcont hf hdecay D hheight
         hclosed hbdd hdist hC hC_pos hne hxR⟩
 
 end NecessaryZeroDistortion

@@ -57,21 +57,34 @@ open Matrix
 
 /-- An undirected graph without multiple edges, allowing self-loops (Section 2, `main.tex:86`).
 Every `SimpleGraph V` embeds as a loopless `UndirectedGraph V` via `ofSimpleGraph`. -/
-@[ext]
-structure UndirectedGraph (V : Type*) where
-  /-- Symmetric adjacency relation on vertices (self-loops `Adj v v` are permitted). -/
-  Adj : V → V → Prop
-  /-- Symmetry of the adjacency relation. -/
-  symm : Std.Symm Adj
+@[expose] def UndirectedGraph (V : Type*) : Type _ :=
+  { Adj : V → V → Prop // Std.Symm Adj }
 
 namespace UndirectedGraph
 
 variable {V : Type*}
 
+/-- Symmetric adjacency relation on vertices (self-loops `Adj v v` are permitted). -/
+@[expose] def Adj (G : UndirectedGraph V) : V → V → Prop :=
+  G.1
+
+/-- Symmetry of the adjacency relation. -/
+theorem symm (G : UndirectedGraph V) : Std.Symm G.Adj :=
+  G.2
+
+/-- Construct an `UndirectedGraph V` from a symmetric adjacency relation. -/
+@[expose] def mk (Adj : V → V → Prop) (symm : Std.Symm Adj) : UndirectedGraph V :=
+  ⟨Adj, symm⟩
+
+@[ext]
+theorem ext {G₁ G₂ : UndirectedGraph V} (h : ∀ u v, G₁.Adj u v ↔ G₂.Adj u v) : G₁ = G₂ := by
+  apply Subtype.ext
+  funext u v
+  exact propext (h u v)
+
 /-- Embed a loopless Mathlib `SimpleGraph V` as an `UndirectedGraph V`. -/
-@[expose] def ofSimpleGraph (G : SimpleGraph V) : UndirectedGraph V where
-  Adj := G.Adj
-  symm := G.symm
+@[expose] def ofSimpleGraph (G : SimpleGraph V) : UndirectedGraph V :=
+  mk G.Adj G.symm
 
 /-- View an `UndirectedGraph V` as a symmetric Mathlib `Digraph V`. -/
 @[expose] def toDigraph (G : UndirectedGraph V) : Digraph V where
@@ -80,15 +93,17 @@ variable {V : Type*}
 /-- The complement of an undirected graph with optional self-loops (`main.tex:282`):
 an unordered pair `{u, v}` (including self-loops `{v, v}`) is an edge of `G.compl` iff it is
 not an edge of `G`. -/
-@[expose] def compl (G : UndirectedGraph V) : UndirectedGraph V where
-  Adj u v := ¬ G.Adj u v
-  symm := ⟨fun _ _ h h' ↦ h (G.symm.symm _ _ h')⟩
+@[expose] def compl (G : UndirectedGraph V) : UndirectedGraph V :=
+  mk (fun u v ↦ ¬ G.Adj u v) ⟨fun _ _ h h' ↦ h (G.symm.symm _ _ h')⟩
 
 theorem adj_symm (G : UndirectedGraph V) {u v : V} (h : G.Adj u v) : G.Adj v u :=
   G.symm.symm u v h
 
 theorem adj_comm (G : UndirectedGraph V) (u v : V) : G.Adj u v ↔ G.Adj v u :=
   ⟨G.adj_symm, G.adj_symm⟩
+
+theorem mk_adj (Adj : V → V → Prop) (symm : Std.Symm Adj) (u v : V) :
+    (mk Adj symm).Adj u v ↔ Adj u v := Iff.rfl
 
 theorem ofSimpleGraph_adj (G : SimpleGraph V) (u v : V) :
     (ofSimpleGraph G).Adj u v ↔ G.Adj u v := Iff.rfl
@@ -185,7 +200,7 @@ def edgeVertices (G : UndirectedGraph V) [Fintype V] [DecidableEq V] (e : G.Edge
 def adjMatrix (G : UndirectedGraph V) [DecidableRel G.Adj] : Matrix V V ℝ :=
   Matrix.of fun u v ↦ if G.Adj u v then 1 else 0
 
-/-- The unoriented incidence matrix `R` of `G` over `ℝ` (`\label{eq:def_u_incidence}`,
+/-- The unoriented incidence matrix `R` of `G` over `ℝ` (Eq. (12),
 `main.tex:266-271`): `[R]_{u, e} = 1` if `u ∈ e` and `0` otherwise. -/
 def incidenceMatrix (G : UndirectedGraph V) [DecidableEq V] : Matrix V G.Edge ℝ :=
   Matrix.of fun u e ↦ if u ∈ e.1 then 1 else 0
@@ -242,7 +257,7 @@ theorem selfLoopCount_le_edgeCount (G : UndirectedGraph V) [Fintype V]
 
 theorem selfLoopCount_ofSimpleGraph (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] :
     (ofSimpleGraph G).selfLoopCount = 0 := by
-  simp [selfLoopCount, ofSimpleGraph]
+  simp [selfLoopCount, ofSimpleGraph, Adj, mk]
 
 end UndirectedGraph
 
@@ -284,12 +299,12 @@ def directedInDegree (G : Digraph V) [Fintype V] [DecidableRel G.Adj] (u : V) : 
 def directedAdjMatrix (G : Digraph V) [DecidableRel G.Adj] : Matrix V V ℝ :=
   Matrix.of fun u v ↦ if G.Adj u v then 1 else 0
 
-/-- The source-edge incidence matrix `S` of a directed graph `G` (`\label{eq:def_d_ST}`,
+/-- The source-edge incidence matrix `S` of a directed graph `G` (Eq. (22),
 `main.tex:322-325`): `[S]_{u, e} = 1` iff `s(e) = u`. -/
 def sourceMatrix (G : Digraph V) [DecidableEq V] : Matrix V (DirectedEdge G) ℝ :=
   Matrix.of fun u e ↦ if e.1.1 = u then 1 else 0
 
-/-- The terminus-edge incidence matrix `T` of a directed graph `G` (`\label{eq:def_d_ST}`,
+/-- The terminus-edge incidence matrix `T` of a directed graph `G` (Eq. (23),
 `main.tex:327-331`): `[T]_{u, e} = 1` iff `t(e) = u`. -/
 def terminusMatrix (G : Digraph V) [DecidableEq V] : Matrix V (DirectedEdge G) ℝ :=
   Matrix.of fun u e ↦ if e.1.2 = u then 1 else 0
@@ -412,7 +427,7 @@ theorem isMatchingMatrix_equiv [DecidableEq V_B] (e : V_A ≃ V_B) :
       simp [equivMatchingMatrix_apply, h] at h₂
     exact e.injective (hi₁.trans hi₂.symm)
 
-/-- The structural discrepancy matrix `Z = Λ_A M - M Λ_B` (`\label{eq:qs_Z}`, `main.tex:118`). -/
+/-- The structural discrepancy matrix `Z = Λ_A M - M Λ_B` (Eq. (2), `main.tex:118`). -/
 def discrepancyMatrix [Fintype V_A] [Fintype V_B]
     (Λ_A : Matrix V_A V_A ℝ) (Λ_B : Matrix V_B V_B ℝ) (M : Matrix V_A V_B ℝ) :
     Matrix V_A V_B ℝ :=
@@ -423,7 +438,7 @@ theorem discrepancyMatrix_eq [Fintype V_A] [Fintype V_B]
     discrepancyMatrix Λ_A Λ_B M = Λ_A * M - M * Λ_B := by
   rfl
 
-/-- The structural quality `q_S` for a pair of directed graphs (`\label{eq:strucural_quality}`,
+/-- The structural quality `q_S` for a pair of directed graphs (Eq. (3),
 `main.tex:125-127`). -/
 noncomputable def directedStructuralQuality [Fintype V_A] [Fintype V_B]
     (G_A : Digraph V_A) (G_B : Digraph V_B) [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
@@ -446,7 +461,7 @@ theorem directedStructuralQuality_eq [Fintype V_A] [Fintype V_B]
   rfl
 
 /-- The structural quality `q_S` for a pair of undirected graphs with optional self-loops
-(`\label{eq:strucural_quality}`, `main.tex:125-129`). -/
+(Eq. (3), `main.tex:125-129`). -/
 noncomputable def undirectedStructuralQuality [Fintype V_A] [Fintype V_B]
     (G_A : UndirectedGraph V_A) (G_B : UndirectedGraph V_B)
     [DecidableRel G_A.Adj] [DecidableRel G_B.Adj]
@@ -525,20 +540,20 @@ section AttributeDefs
 
 variable {α β γ : Type*}
 
-/-- Categorical attribute distance matrix with zero error (`\label{eq:nm_attr_matrix_noerror}`,
+/-- Categorical attribute distance matrix with zero error (Eq. (4),
 `main.tex:193-198`): Kronecker delta `δ_{a(θ), a(θ')}`. -/
 def categoricalAttrMatrixNoError [DecidableEq γ] (aA : α → γ) (aB : β → γ) :
     Matrix α β ℝ :=
   Matrix.of fun u v ↦ if aA u = aB v then 1 else 0
 
-/-- Categorical attribute distance matrix with error parameter `ρ` (`\label{eq:nm_attr_matrix}`,
+/-- Categorical attribute distance matrix with error parameter `ρ` (Eq. (5),
 `main.tex:205-210`). -/
 noncomputable def categoricalAttrMatrix [DecidableEq γ]
     (aA : α → γ) (aB : β → γ) (ρ : ℝ) : Matrix α β ℝ :=
   Matrix.of fun u v ↦ if aA u = aB v then 1 else Real.exp (-(1 / (2 * ρ ^ 2)))
 
 /-- Measurable real-valued attribute distance matrix with error parameter `ρ`
-(`\label{eq:m_attr_matrix}`, `main.tex:216-218`). -/
+(Eq. (6), `main.tex:216-218`). -/
 noncomputable def measurableAttrMatrix (aA : α → ℝ) (aB : β → ℝ) (ρ : ℝ) :
     Matrix α β ℝ :=
   Matrix.of fun u v ↦ Real.exp (-((aA u - aB v) ^ 2 / (2 * ρ ^ 2)))
@@ -549,7 +564,7 @@ def allOnesMatrix (α β : Type*) : Matrix α β ℝ :=
   Matrix.of fun _ _ ↦ 1
 
 /-- Global vertex or edge distance matrix formed by the iterated Hadamard product
-`J ⊙ A_1 ⊙ ⋯ ⊙ A_r` (`\label{eq:attributes_prod}`, `main.tex:224-226`). -/
+`J ⊙ A_1 ⊙ ⋯ ⊙ A_r` (Eqs. (7)–(8), `main.tex:224-226`). -/
 def hadamardProd (As : List (Matrix α β ℝ)) : Matrix α β ℝ :=
   As.foldl Matrix.hadamard (allOnesMatrix α β)
 

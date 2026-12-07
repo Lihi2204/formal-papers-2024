@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Riccardo Grazzi, Massimiliano Pontil, and Saverio Salzo, "Nonsmooth Implicit Differentiation:
-Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v1),
-https://arxiv.org/abs/2403.11687v1. Original paper copyright (c) 2024 the authors, licensed under
+Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v3),
+https://arxiv.org/abs/2403.11687v3. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 Formalizes Assumption `ass:new`, the general stochastic Jacobian-vector product estimator
 `nsidEst`, its explicit non-asymptotic MSE bound, and the general convergence rate (`th:nsidrate`)
-for `arXiv:2403.11687v1` (Section 5 and Appendix D).
+for `arXiv:2403.11687v3` (Section 5 and Appendix D).
 
 ## Main declarations
 
@@ -31,7 +31,7 @@ for `arXiv:2403.11687v1` (Section 5 and Appendix D).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.11687v1`):
+- `main.tex` (`arXiv:2403.11687v3`):
   - Assumption `ass:new` (lines 566–585): `Papers.arxiv_2403_11687.AssNew`.
   - Theorem `th:nsidrate` (lines 588–599, proof lines 1229–1388):
     `Papers.arxiv_2403_11687.nsidEst`, `Papers.arxiv_2403_11687.nsid_mse_bound`,

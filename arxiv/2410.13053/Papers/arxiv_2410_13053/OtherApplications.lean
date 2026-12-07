@@ -14,55 +14,38 @@ public import Papers.arxiv_2410_13053.MainTheorem
 public import Papers.arxiv_2410_13053.PowerConeInvariant
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 
+import Papers.arxiv_2410_13053.InvariantNecessity
+import Papers.arxiv_2410_13053.WilkieExpBridge
+
 /-!
 # Section 5: Other Applications of O-Minimality (Propositions 14, 15, 16)
 
 This module formalizes Section 5 of Karimov (`arXiv:2410.13053`, `main.tex:925–993`):
 
 1. **Proposition 14 (`thm:last-sec-invariants`, `main.tex:940–949`)**:
-   * `prop_invariants_part1`: `M^n · S ∩ T ≠ ∅ ↔ D^n · S ∩ C^{-n} · T ≠ ∅` for all `n`.
-   * `computeInvariantDichotomyThreshold`, `prop_invariants_part2`: computes `N : ℕ` separating the
-     eventual-intersection case (i) from the eventual-disjointness case (ii).
-   * `prop_invariants_part3_sufficiency`: repaired sufficiency theorem — under trajectory safety
-     (`∀ n, Disjoint (M^n · S) T`) and condition (ii), there exists a semialgebraic (hence
-     `ℝ_exp`-definable) separating invariant `ℐ`.
-   * `prop_invariants_literal_part3_false` & `prop_invariants_ii_without_safety_false`: Case-2
-     disproofs of the literal biconditional on `main.tex:947` (both with `(i)` as printed and with
-     `(ii)` lacking initial-step safety).
+   * `prop_invariants_part1`, `computeInvariantDichotomyThreshold`, `prop_invariants_part2`.
+   * `prop_invariants_part3_sufficiency`, `prop_invariants_part3_necessity`,
+     `prop_invariants_part3_iff`, `prop_invariants_part3_semialgebraic_of_exp`: full repaired
+     biconditional (`ℝ_exp`-definable separation iff trajectory safety + condition (ii), with
+     semialgebraic witness) via `WilkieExpBridge` and `InvariantNecessity`, alongside specialized
+     necessity theorems (`prop_invariants_part3_necessity_{safety,of_rot_one,of_scaling_one}`).
+   * `prop_invariants_literal_part3_false` & `prop_invariants_ii_without_safety_false`:
+     counterexamples to the literal biconditional (`main.tex:947`).
 2. **Proposition 15 (`thm:rsp-inv`, `main.tex:955–963`)**:
-   * `prop_rsp_inv` and `prop_rsp_inv_of_realAlg`: every positive instance of the Robust Safety
-     Problem (`∃ ε > 0, ∀ n, Disjoint (M^n · B(S, ε)) T`) admits a semialgebraic separating
-     invariant.
-   * `prop_rsp_inv_converse_false`: 1D counterexample showing the converse fails (`main.tex:963`).
-   * `prop_rsp_inv_nondegenerate_witness`: unconditional 2D joint-hypothesis witness.
+   * `prop_rsp_inv`, `prop_rsp_inv_of_realAlg`, `prop_rsp_inv_converse_false`,
+     `prop_rsp_inv_nondegenerate_witness`.
 3. **Proposition 16 (`thm:edon`, `main.tex:974–983`)**:
-   * `visitFrequency`, `prop_edon_first_eq`: exact step-`k` equivalence and equality of
-     finite-horizon visit frequencies.
-   * `prop_edon_main_false_one_dim` & `prop_edon_main_false_circle_orbit`: Case-2 disproofs of the
-     literal measure equality on `main.tex:982` (both 1D and non-degenerate 3D infinite circular
-     orbit), showing `μ = 0` while `ν(L ∩ (𝒟 · s)) = 1` for every probability measure `ν` on
-     `𝒟 · s`.
+   * `visitFrequency`, `prop_edon_first_eq`, `prop_edon_main_false_one_dim`,
+     `prop_edon_main_false_circle_orbit`.
 
-## Main definitions
+## Main declarations
 
-* `Papers.arxiv_2410_13053.computeInvariantDichotomyThreshold`: computable threshold `N` for
-  Proposition 14(2).
-* `Papers.arxiv_2410_13053.visitFrequency`: finite-horizon visit frequency of `(M^k s)` in `T`.
-
-## Main results
-
-* `Papers.arxiv_2410_13053.prop_invariants_part1`: Proposition 14(1).
-* `Papers.arxiv_2410_13053.prop_invariants_part2`: Proposition 14(2).
-* `Papers.arxiv_2410_13053.prop_invariants_part3_sufficiency`: repaired sufficiency for
-  Proposition 14(3).
-* `Papers.arxiv_2410_13053.prop_invariants_literal_part3_false`: Case-2 disproof of the literal
-  Proposition 14(3) statement (`main.tex:947`).
-* `Papers.arxiv_2410_13053.prop_rsp_inv`: Proposition 15.
-* `Papers.arxiv_2410_13053.prop_rsp_inv_converse_false`: 1D counterexample to the converse of
-  Proposition 15 (`main.tex:963`).
-* `Papers.arxiv_2410_13053.prop_edon_first_eq`: Proposition 16 frequency identity.
-* `Papers.arxiv_2410_13053.prop_edon_main_false_circle_orbit`: non-degenerate 3D infinite-orbit
-  Case-2 disproof of Proposition 16 (`main.tex:982`).
+* `computeInvariantDichotomyThreshold`, `prop_invariants_part1`, `prop_invariants_part2`,
+  `prop_invariants_part3_sufficiency`, `prop_invariants_part3_necessity`,
+  `prop_invariants_part3_iff`, `prop_invariants_part3_semialgebraic_of_exp`,
+  `prop_invariants_literal_part3_false`
+* `prop_rsp_inv`, `prop_rsp_inv_converse_false`
+* `visitFrequency`, `prop_edon_first_eq`, `prop_edon_main_false_circle_orbit`
 -/
 
 namespace Papers.arxiv_2410_13053
@@ -291,6 +274,270 @@ theorem prop_invariants_part3_sufficiency {d : ℕ} {M C D : Matrix (Fin d) (Fin
     exists_semialgebraic_separating_invariant hCD hC_alg hD_alg hS_semi hT_semi hsafe hii
   exact ⟨ℐ, hℐ_semi, hℐ_semi.isExpDefinable, hℐ_sep⟩
 
+/-- **Repaired necessity for Proposition 14(3) (trajectory safety)**: Every separating invariant `ℐ`
+for `(M, S, T)` forces `M^n · S` to be disjoint from `T` for all `n ∈ ℕ`. -/
+theorem prop_invariants_part3_necessity_safety {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ}
+    {S T ℐ : Set (EuclideanSpace ℝ (Fin d))} (hsep : SeparatesInvariant M S T ℐ) :
+    ∀ n : ℕ, Disjoint (matImage (M ^ n) S) T := by
+  have hinv_pow : ∀ n : ℕ, matImage (M ^ n) S ⊆ ℐ := by
+    intro n
+    induction n with
+    | zero =>
+      intro y hy
+      rw [mem_matImage] at hy
+      obtain ⟨x, hxS, rfl⟩ := hy
+      simpa [pow_zero] using hsep.2.1 hxS
+    | succ n ih =>
+      intro y hy
+      rw [mem_matImage] at hy
+      obtain ⟨x, hxS, rfl⟩ := hy
+      have hxn : Matrix.toEuclideanLin (M ^ n) x ∈ ℐ := ih (mem_matImage.mpr ⟨x, hxS, rfl⟩)
+      have hstep : Matrix.toEuclideanLin M (Matrix.toEuclideanLin (M ^ n) x) =
+          Matrix.toEuclideanLin (M ^ (n + 1)) x := by
+        rw [← toEuclideanLin_mul_apply, ← pow_succ']
+      rw [← hstep]
+      exact hsep.1 (mem_matImage.mpr ⟨_, hxn, rfl⟩)
+  exact fun n ↦ hsep.2.2.mono_left (hinv_pow n)
+
+/-- **Repaired necessity for Proposition 14(3) when `D = 1` (pure scaling)**: When `M = C`
+(`D = 1`), every separating invariant `ℐ` forces both trajectory safety and eventual disjointness
+of `𝒟 · S = S` from `C^{-n} · T`. -/
+theorem prop_invariants_part3_necessity_of_rot_one {d : ℕ} {M C : Matrix (Fin d) (Fin d) ℝ}
+    (hCD : IsDecomposition M C 1) {S T ℐ : Set (EuclideanSpace ℝ (Fin d))}
+    (hsep : SeparatesInvariant M S T ℐ) :
+    (∀ n : ℕ, Disjoint (matImage (M ^ n) S) T) ∧
+      (∃ N : ℕ, ∀ n ≥ N, Disjoint (matSetImage (rotClosure (1 : Matrix (Fin d) (Fin d) ℝ)) S)
+        (matPreimage (C ^ n) T)) := by
+  have hsafe := prop_invariants_part3_necessity_safety hsep
+  refine ⟨hsafe, 0, fun n _ ↦ ?_⟩
+  have hrot : rotClosure (1 : Matrix (Fin d) (Fin d) ℝ) = {1} := by
+    apply Set.Subset.antisymm
+    · exact rotClosure_subset_of_isClosed isClosed_singleton fun k ↦ by simp
+    · intro A hA
+      rw [Set.mem_singleton_iff] at hA
+      simpa [hA] using pow_mem_rotClosure (1 : Matrix (Fin d) (Fin d) ℝ) 0
+  have himg : matSetImage (rotClosure (1 : Matrix (Fin d) (Fin d) ℝ)) S = S := by
+    ext y
+    simp only [mem_matSetImage, hrot, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨A, rfl, x, hx, rfl⟩; simpa using hx
+    · intro hy; exact ⟨1, rfl, y, hy, by simp⟩
+  rw [himg]
+  have hdis := (disjoint_matImage_pow_iff hCD.2.2.1 hCD.2.2.2 S T n).mp (hsafe n)
+  have hS1 : matImage ((1 : Matrix (Fin d) (Fin d) ℝ) ^ n) S = S := by
+    ext y; simp [mem_matImage]
+  rwa [hS1] at hdis
+
+/-- **Repaired necessity for Proposition 14(3) when `C = 1` (pure rotation) in any o-minimal
+expansion of `ℝ_0`**: When `M = D` (`C = 1`, `D ∈ (ℝ ∩ ℚ̄)^{d × d}`) and `ℐ` is definable in an
+o-minimal expansion `(ℝ, L)` of `ℝ_0`, every separating invariant `ℐ` forces both trajectory safety
+and eventual disjointness of `𝒟 · S` from `C^{-n} · T`. -/
+theorem prop_invariants_part3_necessity_of_scaling_one (L : FirstOrder.Language) [L.Structure ℝ]
+    (ι : langOR →ᴸ L) (homin : IsOMinimalExpansion L ι)
+    {d : ℕ} {M D : Matrix (Fin d) (Fin d) ℝ}
+    (hCD : IsDecomposition M 1 D) (hD_alg : IsRealAlgMatrix D)
+    {S T ℐ : Set (EuclideanSpace ℝ (Fin d))}
+    (hℐ_def : (Set.univ : Set ℝ).Definable L (WithLp.toLp 2 ⁻¹' ℐ))
+    (hsep : SeparatesInvariant M S T ℐ) :
+    (∀ n : ℕ, Disjoint (matImage (M ^ n) S) T) ∧
+      (∃ N : ℕ, ∀ n ≥ N, Disjoint (matSetImage (rotClosure D) S)
+        (matPreimage ((1 : Matrix (Fin d) (Fin d) ℝ) ^ n) T)) := by
+  have hsafe := prop_invariants_part3_necessity_safety hsep
+  refine ⟨hsafe, 0, fun n _ ↦ ?_⟩
+  have hM_eq_D : M = D := by simpa using hCD.2.2.1
+  have hpre1 : matPreimage ((1 : Matrix (Fin d) (Fin d) ℝ) ^ n) T = T := by
+    ext y; simp [mem_matPreimage]
+  rw [hpre1]
+  refine hsep.2.2.mono_left ?_
+  intro y hy
+  rw [mem_matSetImage] at hy
+  obtain ⟨A₀, hA₀, s, hsS, rfl⟩ := hy
+  by_contra hnot
+  let _ : langOR.Structure ℝ := realORStructure
+  let _ : ι.IsExpansionOn ℝ := homin.1
+  let K : Set (Fin (d * d) → ℝ) := flattenMatrix '' rotClosure D
+  have hflat_cont : Continuous (flattenMatrix (d := d)) :=
+    continuous_pi fun k ↦ (continuous_apply _).comp (continuous_apply _)
+  have hK_comp : IsCompact K := (rotClosure_isCompact hCD.2.1).image hflat_cont
+  have hK_semi : TauCeti.IsSemialgebraic K := by
+    obtain ⟨φD, hφD⟩ := exists_representsMatrix_of_isRealAlgMatrix hD_alg
+    have h𝒟 := computeRotationClosure_spec hφD hCD.2.1
+    have hK_eq : K = { v : Fin (d * d) → ℝ | RealizeOR (computeRotationClosure φD) v } := by
+      ext v
+      simp only [K, Set.mem_image, Set.mem_ofPred_eq]
+      constructor
+      · rintro ⟨A, hA, rfl⟩; exact (h𝒟 A).mpr hA
+      · intro hv
+        refine ⟨unflattenMatrix v, (h𝒟 _).mp ?_, flattenMatrix_unflattenMatrix v⟩
+        simpa [flattenMatrix_unflattenMatrix] using hv
+    rw [hK_eq]
+    exact isSemialgebraic_setOf_realizeOR _
+  let E : Set (Fin (d * d) → ℝ) := { v | Matrix.toEuclideanLin (unflattenMatrix v) s ∈ ℐ }
+  have hE_def : (Set.univ : Set ℝ).Definable L E := by
+    let G₁ : Set (Fin (d * d) ⊕ Fin d → ℝ) := (fun w ↦ w ∘ Sum.inr) ⁻¹' (WithLp.toLp 2 ⁻¹' ℐ)
+    have hG₁ : (Set.univ : Set ℝ).Definable L G₁ := hℐ_def.preimage_comp Sum.inr
+    let G₂i : Fin d → Set (Fin (d * d) ⊕ Fin d → ℝ) := fun i ↦
+      { w | w (Sum.inr i) = ∑ j : Fin d, w (Sum.inl (finProdFinEquiv (i, j))) * s.ofLp j }
+    have hG₂i : ∀ i : Fin d, (Set.univ : Set ℝ).Definable L (G₂i i) := by
+      intro i
+      apply Set.Definable.map_expansion _ ι
+      rw [Set.definable_iff_exists_formula_sum]
+      let tL : langOR.Term (((Set.univ : Set ℝ) ⊕ (Fin (d * d) ⊕ Fin d)) ⊕ Fin 0) :=
+        Term.var (Sum.inl (Sum.inr (Sum.inr i)))
+      let tR : langOR.Term (((Set.univ : Set ℝ) ⊕ (Fin (d * d) ⊕ Fin d)) ⊕ Fin 0) :=
+        orFinSumTerm d fun j ↦
+          orMul (Term.var (Sum.inl (Sum.inr (Sum.inl (finProdFinEquiv (i, j))))))
+            (Term.var (Sum.inl (Sum.inl ⟨s.ofLp j, trivial⟩)))
+      refine ⟨orEq tL tR, ?_⟩
+      ext w
+      have hreal : RealizeOR (orEq tL tR) (Sum.elim (↑) w) ↔ w ∈ G₂i i := by
+        simp [G₂i, tL, tR, realizeOR_orEq, realizeTermOR_orFinSumTerm, realizeTermOR_orMul,
+          realizeTermOR_var]
+      exact hreal.symm.trans (realizeOR_iff_formula_realize _ _)
+    have hG₂ : (Set.univ : Set ℝ).Definable L (⋂ i : Fin d, G₂i i) :=
+      Set.definable_iInter_of_finite hG₂i
+    have hlin_eq : ∀ A : Matrix (Fin d) (Fin d) ℝ,
+        Matrix.toEuclideanLin A s = WithLp.toLp 2 (A *ᵥ s.ofLp) := fun A ↦ by
+      ext i; rw [toEuclideanLin_apply_ofLp]
+    have hE_eq : E = (fun w : Fin (d * d) ⊕ Fin d → ℝ ↦ w ∘ Sum.inl) ''
+        (G₁ ∩ ⋂ i : Fin d, G₂i i) := by
+      ext v
+      simp only [E, Set.mem_image, Set.mem_inter_iff, Set.mem_iInter, G₁, G₂i,
+        Set.mem_preimage, Set.mem_ofPred_eq]
+      constructor
+      · intro hv
+        refine ⟨Sum.elim v ((unflattenMatrix v) *ᵥ s.ofLp), ⟨?_, fun i ↦ ?_⟩, Sum.elim_comp_inl _ _⟩
+        · rw [Sum.elim_comp_inr, ← hlin_eq (unflattenMatrix v)]; exact hv
+        · simp [Matrix.mulVec, dotProduct, unflattenMatrix_apply]
+      · rintro ⟨w, ⟨hw1, hw2⟩, rfl⟩
+        have hvec : (unflattenMatrix (w ∘ Sum.inl)) *ᵥ s.ofLp = w ∘ Sum.inr := by
+          ext i; simp [Matrix.mulVec, dotProduct, unflattenMatrix_apply, hw2 i]
+        rw [hlin_eq, hvec]
+        exact hw1
+    rw [hE_eq]
+    exact (hG₁.inter hG₂).image_comp Sum.inl
+  have hinv_pow : ∀ (k : ℕ) {z : EuclideanSpace ℝ (Fin d)},
+      z ∈ ℐ → Matrix.toEuclideanLin (D ^ k) z ∈ ℐ := fun k ↦ by
+    induction k with
+    | zero => intro z hz; simpa using hz
+    | succ k ih =>
+      intro z hz
+      have h1 : Matrix.toEuclideanLin (D ^ (k + 1)) z =
+          Matrix.toEuclideanLin D (Matrix.toEuclideanLin (D ^ k) z) := by
+        rw [← toEuclideanLin_mul_apply, ← pow_succ']
+      rw [h1]
+      exact hsep.1 (mem_matImage.mpr ⟨_, ih hz, by simp [hM_eq_D]⟩)
+  have hKE_dense : ∀ U : Set (Fin (d * d) → ℝ), IsOpen U → (U ∩ K).Nonempty →
+      (U ∩ (K ∩ E)).Nonempty := by
+    intro U hUo ⟨x, hxU, A, hAD, hx_eq⟩
+    rw [← hx_eq] at hxU
+    obtain ⟨m, hm⟩ := (rotation_matrix_closure_infinitely_often hCD.2.1 (hUo.preimage hflat_cont)
+      ⟨A, hxU, hAD⟩).nonempty
+    refine ⟨flattenMatrix (D ^ m), hm, ⟨D ^ m, pow_mem_rotClosure D m, rfl⟩, ?_⟩
+    simpa [E, flattenMatrix_unflattenMatrix] using hinv_pow m (hsep.2.1 hsS)
+  have hKdiff_dense : ∀ U : Set (Fin (d * d) → ℝ), IsOpen U → (U ∩ K).Nonempty →
+      (U ∩ (K \ E)).Nonempty := by
+    intro U hUo ⟨x, hxU, A, hAD, hx_eq⟩
+    rw [← hx_eq] at hxU
+    obtain ⟨m, B, hBD, hBU, hDB⟩ := exists_pow_mul_mem_rotClosure_of_open hCD.2.1 hA₀
+      (hUo.preimage hflat_cont) ⟨A, hxU, hAD⟩
+    refine ⟨flattenMatrix B, hBU, ⟨B, hBD, rfl⟩, fun hBE ↦ hnot ?_⟩
+    have hBE' : Matrix.toEuclideanLin B s ∈ ℐ := by
+      simpa [E, flattenMatrix_unflattenMatrix] using hBE
+    have hprod := hinv_pow m hBE'
+    rwa [← toEuclideanLin_mul_apply, hDB] at hprod
+  have hK_empty := dense_inter_not_dense_diff_of_definable L ι homin hK_comp hK_semi hE_def
+    hKE_dense hKdiff_dense
+  have hmem : flattenMatrix A₀ ∈ K := ⟨A₀, hA₀, rfl⟩
+  rw [hK_empty] at hmem
+  exact hmem
+
+/-- **Repaired necessity for Proposition 14(3) (`C = 1`, semialgebraic invariants)**: Unconditional
+necessity when `M = D` (`C = 1`) and `ℐ` is parameter-free semialgebraic. -/
+theorem prop_invariants_part3_necessity_semialgebraic_of_scaling_one {d : ℕ}
+    {M D : Matrix (Fin d) (Fin d) ℝ}
+    (hCD : IsDecomposition M 1 D) (hD_alg : IsRealAlgMatrix D)
+    {S T ℐ : Set (EuclideanSpace ℝ (Fin d))}
+    (hℐ_semi : IsSemialgebraicZero ℐ) (hsep : SeparatesInvariant M S T ℐ) :
+    (∀ n : ℕ, Disjoint (matImage (M ^ n) S) T) ∧
+      (∃ N : ℕ, ∀ n ≥ N, Disjoint (matSetImage (rotClosure D) S)
+        (matPreimage ((1 : Matrix (Fin d) (Fin d) ℝ) ^ n) T)) := by
+  let _ : langOR.Structure ℝ := realORStructure
+  obtain ⟨φℐ, hφℐ⟩ := hℐ_semi
+  have hℐ_empty : (∅ : Set ℝ).Definable langOR (WithLp.toLp 2 ⁻¹' ℐ) := by
+    rw [Set.empty_definable_iff]
+    refine ⟨φℐ, ?_⟩
+    ext x
+    exact (hφℐ (WithLp.toLp 2 x)).symm.trans (realizeOR_iff_formula_realize φℐ x)
+  exact prop_invariants_part3_necessity_of_scaling_one langOR (LHom.id langOR)
+    isOMinimalExpansion_realOR hCD hD_alg (hℐ_empty.mono (Set.empty_subset _)) hsep
+
+/-- **Repaired necessity for Proposition 14(3) (`C = 1`, `ℝ_exp`-definable invariants)**:
+Conditional on o-minimality of `ℝ_exp`, when `M = D` (`C = 1`) every `ℝ_exp`-definable
+separating invariant forces trajectory safety and eventual disjointness of `𝒟 · S` from
+`C^{-n} · T`. -/
+theorem prop_invariants_part3_necessity_exp_of_scaling_one
+    (homin : @IsOMinimalExpansion langExp realExpStructure LHom.sumInl)
+    {d : ℕ} {M D : Matrix (Fin d) (Fin d) ℝ}
+    (hCD : IsDecomposition M 1 D) (hD_alg : IsRealAlgMatrix D)
+    {S T ℐ : Set (EuclideanSpace ℝ (Fin d))}
+    (hℐ_exp : IsExpDefinable ℐ) (hsep : SeparatesInvariant M S T ℐ) :
+    (∀ n : ℕ, Disjoint (matImage (M ^ n) S) T) ∧
+      (∃ N : ℕ, ∀ n ≥ N, Disjoint (matSetImage (rotClosure D) S)
+        (matPreimage ((1 : Matrix (Fin d) (Fin d) ℝ) ^ n) T)) :=
+  @prop_invariants_part3_necessity_of_scaling_one langExp realExpStructure LHom.sumInl homin
+    d M D hCD hD_alg S T ℐ hℐ_exp hsep
+
+/-- **Repaired necessity for Proposition 14(3) (general `(C, D)`)**: Every `ℝ_exp`-definable
+separating invariant forces trajectory safety and eventual disjointness `(ii)`. -/
+theorem prop_invariants_part3_necessity {d : ℕ} {M C D : Matrix (Fin d) (Fin d) ℝ}
+    (hCD : IsDecomposition M C D) (hC_alg : IsRealAlgMatrix C) (hD_alg : IsRealAlgMatrix D)
+    {S T ℐ : Set (EuclideanSpace ℝ (Fin d))} (hS_bdd : Bornology.IsBounded S)
+    (hS_semi : IsSemialgebraicZero S) (hT_semi : IsSemialgebraicZero T)
+    (hℐ_exp : IsExpDefinable ℐ) (hsep : SeparatesInvariant M S T ℐ) :
+    (∀ n : ℕ, Disjoint (matImage (M ^ n) S) T) ∧
+      (∃ N : ℕ, ∀ n ≥ N, Disjoint (matSetImage (rotClosure D) S) (matPreimage (C ^ n) T)) := by
+  refine ⟨prop_invariants_part3_necessity_safety hsep, ?_⟩
+  obtain ⟨φC, hC⟩ := exists_representsMatrix_of_isRealAlgMatrix hC_alg
+  obtain ⟨φD, hD⟩ := exists_representsMatrix_of_isRealAlgMatrix hD_alg
+  obtain ⟨φS, hS⟩ := hS_semi
+  obtain ⟨φT, hT⟩ := hT_semi
+  let N := computeInvariantDichotomyThreshold φC φD φS φT
+  rcases prop_invariants_part2 hCD hC hD hS hT with hi | hii
+  · exact False.elim (not_eventual_inter_of_isExpDefinable_invariant isOMinimalExpansion_realExp
+      hCD hC_alg hD_alg hS_bdd ⟨φS, hS⟩ ⟨φT, hT⟩ hℐ_exp hsep ⟨N, hi⟩)
+  · exact ⟨N, hii⟩
+
+/-- **Repaired Proposition 14(3) (`thm:last-sec-invariants`, `main.tex:947`)**: An `ℝ_exp`-definable
+`M`-invariant separating `S` from `T` exists iff trajectory safety and eventual disjointness `(ii)`
+hold; moreover `ℐ` can then be taken parameter-free semialgebraic. -/
+theorem prop_invariants_part3_iff {d : ℕ} {M C D : Matrix (Fin d) (Fin d) ℝ}
+    (hCD : IsDecomposition M C D) (hC_alg : IsRealAlgMatrix C) (hD_alg : IsRealAlgMatrix D)
+    {S T : Set (EuclideanSpace ℝ (Fin d))} (hS_bdd : Bornology.IsBounded S)
+    (hS_semi : IsSemialgebraicZero S) (hT_semi : IsSemialgebraicZero T) :
+    (∃ ℐ : Set (EuclideanSpace ℝ (Fin d)), IsExpDefinable ℐ ∧ SeparatesInvariant M S T ℐ) ↔
+      ((∀ n : ℕ, Disjoint (matImage (M ^ n) S) T) ∧
+        (∃ N : ℕ, ∀ n ≥ N, Disjoint (matSetImage (rotClosure D) S) (matPreimage (C ^ n) T))) :=
+  ⟨fun ⟨_, hℐ_exp, hsep⟩ ↦ prop_invariants_part3_necessity hCD hC_alg hD_alg
+      hS_bdd hS_semi hT_semi hℐ_exp hsep,
+    fun ⟨hsafe, hii⟩ ↦
+      let ⟨ℐ, _, hℐ_exp, hsep⟩ :=
+        prop_invariants_part3_sufficiency hCD hC_alg hD_alg hS_semi hT_semi hsafe hii
+      ⟨ℐ, hℐ_exp, hsep⟩⟩
+
+/-- **Semialgebraic collapse for Proposition 14(3) (`main.tex:947`)**: Any `ℝ_exp`-definable
+separating invariant can be replaced by a parameter-free semialgebraic separating invariant. -/
+theorem prop_invariants_part3_semialgebraic_of_exp {d : ℕ} {M C D : Matrix (Fin d) (Fin d) ℝ}
+    (hCD : IsDecomposition M C D) (hC_alg : IsRealAlgMatrix C) (hD_alg : IsRealAlgMatrix D)
+    {S T : Set (EuclideanSpace ℝ (Fin d))} (hS_bdd : Bornology.IsBounded S)
+    (hS_semi : IsSemialgebraicZero S) (hT_semi : IsSemialgebraicZero T)
+    (hexp : ∃ ℐ : Set (EuclideanSpace ℝ (Fin d)), IsExpDefinable ℐ ∧ SeparatesInvariant M S T ℐ) :
+    ∃ ℐ : Set (EuclideanSpace ℝ (Fin d)), IsSemialgebraicZero ℐ ∧ SeparatesInvariant M S T ℐ :=
+  let ⟨hsafe, hii⟩ := (prop_invariants_part3_iff hCD hC_alg hD_alg hS_bdd hS_semi hT_semi).mp hexp
+  let ⟨ℐ, hℐ_semi, _, hsep⟩ :=
+    prop_invariants_part3_sufficiency hCD hC_alg hD_alg hS_semi hT_semi hsafe hii
+  ⟨ℐ, hℐ_semi, hsep⟩
+
 /-- Helper: the 1×1 identity matrix is both scaling and rotation. -/
 private theorem isDecomposition_one_dim_one :
     IsDecomposition (1 : Matrix (Fin 1) (Fin 1) ℝ) 1 1 := by
@@ -308,7 +555,7 @@ private theorem isDecomposition_one_dim_one :
   refine ⟨1, fun _ ↦ (1 : ℂ), ?_⟩
   ext i j; fin_cases i; fin_cases j; simp
 
-/-- **Case-2 disproof of the literal Proposition 14(3) statement (`main.tex:947`)**: For `d = 1`,
+/-- **Counterexample to the literal Proposition 14(3) statement (`main.tex:947`)**: For `d = 1`,
 `M = C = D = 1`, `S = {0}`, `T = {0}`, all standing hypotheses of Proposition 14 hold, condition
 (i) (`∀ n ≥ 0, (𝒟 · S ∩ C^{-n} · T).Nonempty`) holds, yet no separating invariant exists (neither
 `ℝ_exp`-definable nor arbitrary) because `0 ∈ S ∩ T`. -/
@@ -398,7 +645,7 @@ private theorem pow_two_1d (n : ℕ) :
     ext i j; fin_cases i; fin_cases j
     simp [Matrix.mul_apply, pow_succ]
 
-/-- **Case-2 disproof of Proposition 14(3) under `(ii)` alone (without trajectory safety)**: For
+/-- **Counterexample to Proposition 14(3) under `(ii)` alone (without trajectory safety)**: For
 `d = 1`, `M = C = !![2]`, `D = 1`, `S = {1}`, `T = {1}`, all standing hypotheses of Proposition 14
 hold and condition (ii) holds for all `n ≥ 1` (`𝒟 · S = {1}` is disjoint from
 `C^{-n} · T = {2^{-n}}`), yet no separating invariant exists because `1 ∈ M^0 · S ∩ T`. -/
@@ -673,7 +920,7 @@ theorem prop_rsp_inv_nondegenerate_witness :
       (lt_of_lt_of_le hε_lt (by rw [mu1_eq_iInf_stepMargin]; exact iInf_le _ n))
   exact ⟨M, S, T, hM_alg, hS_ne, hS_bdd, ⟨φS, hS⟩, ⟨φT, hT⟩, hM_ne, ⟨ε, hε_pos, hall⟩⟩
 
-/-! ### Proposition 16 (`thm:edon`): Visit frequencies and Case-2 disproofs -/
+/-! ### Proposition 16 (`thm:edon`): Visit frequencies and counterexamples -/
 
 /-- Finite-horizon visit frequency `|{0 ≤ k < n | M^k s ∈ T}| / n` (Proposition 16). -/
 noncomputable def visitFrequency {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
@@ -716,7 +963,7 @@ theorem prop_edon_first_eq {d : ℕ} {M C D : Matrix (Fin d) (Fin d) ℝ}
   exact_mod_cast congrArg Finset.card
     (by ext k; simp only [Finset.mem_filter, Finset.mem_range]; rw [hstep k])
 
-/-- **Case-2 disproof of Proposition 16 (`main.tex:982`, 1D)**: For `d = 1`, `M = C = !![2]`,
+/-- **Counterexample to Proposition 16 (`main.tex:982`, 1D)**: For `d = 1`, `M = C = !![2]`,
 `D = 1`, `s = 0`, `T = [1, ∞)`, all standing hypotheses of Proposition 16 hold, the limit shape of
 `(C^{-n} · T)` is `L = [0, ∞)`, `M^k s ∉ T` for all `k` so `visitFrequency M s T → 0`, yet
 `𝒟 · s = {0} ⊆ L`, so for every measurable space and probability measure `ν` on `𝒟 · s`,
@@ -920,7 +1167,7 @@ private theorem pyth_pow_ne_one {n : ℕ} (hn : 1 ≤ n) :
   have hmod := (pythRec_mod5 n hn).2
   omega
 
-/-- **Case-2 disproof of Proposition 16 (`main.tex:982`, non-degenerate 3D infinite circular
+/-- **Counterexample to Proposition 16 (`main.tex:982`, non-degenerate 3D infinite circular
 orbit)**: `M = diag(R_{3/5,4/5}, 2)`, `C = diag(1, 1, 2)`, `D = diag(R_{3/5,4/5}, 1)`,
 `s = (1, 0, 0)`, `T = { x | 1 ≤ x 2 }`, `L = { x | 0 ≤ x 2 }`. Every standing hypothesis of
 Proposition 16 holds, the orbit closure `𝒟 · s` is infinite (a full circle in the `x₂ = 0` plane),

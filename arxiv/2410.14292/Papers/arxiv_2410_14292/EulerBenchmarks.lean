@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rémi Abgrall, Miaosen Jiao, Yongle Liu,
    Kailiang Wu, "Bound-preserving Point-Average-Moment PolynomiAl-interpreted (PAMPA) scheme:
-   One-dimensional case", arXiv:2410.14292 (v2), https://arxiv.org/abs/2410.14292. Original paper
+   One-dimensional case", arXiv:2410.14292 (v4), https://arxiv.org/abs/2410.14292. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the one-dimensional ideal-gas compressible Euler numerical benchmark configurations
 and unconditional positive time-step existence for the full three-stage Shu–Osher SSP-RK3 coupled
-BP-PAMPA scheme (`eulerPampaRhs`) from `arXiv:2410.14292v2` under standard Lean axioms:
+BP-PAMPA scheme (`eulerPampaRhs`) from `arXiv:2410.14292v4` under standard Lean axioms:
 
 1. **Riemann problem states and single-step positivity (`Section 4.2`)**:
    Sod shock tube (`sodLeftState`, `sodRightState`), severe LeBlanc shock tube (`leBlancLeftState`,
@@ -75,12 +75,12 @@ BP-PAMPA scheme (`eulerPampaRhs`) from `arXiv:2410.14292v2` under standard Lean 
 
 ## Source correspondence
 
-- Sections 2, 3.4 & 4 (`lines 145, 599` of `PAMPA_blending.tex`, `arXiv:2410.14292v2`):
+- Sections 2, 3.4 & 4 (`lines 145, 599` of `PAMPA_blending.tex`, `arXiv:2410.14292v4`):
   `exists_pos_dt_shuOsherRK3_eulerPampa_mem`, `eulerDensityWaveRho`,
   `eulerDensityWaveInitialState`, `eulerDensityWaveData`, `eulerDensityWaveData_nonconstant`,
   `eulerDensityWave_shuOsherRK3_positivity_and_conserved`.
 - Subsection 4.2 (`Examples 5, 7 & 8: Sod, LeBlanc, and Double-Rarefaction Riemann problems`,
-  `lines 725, 776–785, 818–826, 850–858` of `PAMPA_blending.tex`, `arXiv:2410.14292v2`):
+  `lines 725, 776–785, 818–826, 850–858` of `PAMPA_blending.tex`, `arXiv:2410.14292v4`):
   `sodLeftState`, `sodRightState`, `leBlancLeftState`, `leBlancRightState`,
   `doubleRarefactionLeftState`, `doubleRarefactionRightState`,
   `riemannBenchmark_step_mem_eulerInvariantDomain`, `sod_step_mem_eulerInvariantDomain`,

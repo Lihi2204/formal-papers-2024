@@ -1,10 +1,12 @@
 # Combinatorial Nullstellensatz Techniques
 
-Lean 4 formalization of Daniel L. Freed's preprint *Combinatorial Nullstellensatz Techniques* (`arXiv:2408.03443v1`, `main.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Daniel L. Freed's preprint *Combinatorial Nullstellensatz Techniques* (`arXiv:2408.03443v2`, `main.tex`).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies identified in the compiled source `main.tex` of Daniel L. Freed's preprint *Combinatorial Nullstellensatz Techniques* (`arXiv:2408.03443v1`) under the preprint's own standing assumptions. For each item, we provide the exact source location, a factual explanation of the discrepancy, a compiling Lean 4 counterexample on canonical carriers (`MvPolynomial` and `SimpleGraph`), and a sharp amended theorem formalized in `namespace Papers.arxiv_2408_03443`.
+The notes below record statement discrepancies identified in the compiled source `main.tex` of Daniel L. Freed's preprint *Combinatorial Nullstellensatz Techniques* (`arXiv:2408.03443v2`) under the preprint's own standing assumptions. For each item, we provide the exact source location, a factual explanation of the discrepancy, a compiling Lean 4 counterexample on canonical carriers (`MvPolynomial` and `SimpleGraph`), and a sharp amended theorem formalized in `namespace Papers.arxiv_2408_03443`.
 
 ---
 
@@ -82,14 +84,14 @@ Let $E$ and $O$ be the families of even-cardinality and odd-cardinality subsets 
 - **Title**: *Combinatorial Nullstellensatz Techniques*
 - **Author(s)**: Daniel L. Freed
 - **Copyright**: Copyright © 2024 Daniel L. Freed (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.03443 (`arXiv:2408.03443v1`); arXiv cs.DM (2024)
+- **Source**: https://arxiv.org/abs/2408.03443 (`arXiv:2408.03443v2`); arXiv cs.DM (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized source version**: `arXiv:2408.03443v1` (the latest version on arXiv; `main.tex`, lines 1–251).
+- **Formalized source version**: `arXiv:2408.03443v2` (the latest version on arXiv; `main.tex`, lines 1–251).
 - **Mathematical coverage**: Every formalizable theorem, proposition, corollary, and exclusion-polynomial construction in the compiled preprint is formalized on canonical Mathlib multivariate polynomials (`MvPolynomial`) and simple graphs (`SimpleGraph`):
   - **Introduction**: Alon's Combinatorial Nullstellensatz (Theorem 1) and Lasoń's Generalized Combinatorial Nullstellensatz (Theorem 2).
   - **Section 1 ("Excluding a Value")**: multivariate point-exclusion and common-root indicator polynomials over finite fields, and Chevalley's theorem (Theorem 3).

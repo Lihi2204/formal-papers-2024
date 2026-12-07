@@ -24,7 +24,7 @@ import TauCeti.FieldTheory.Finite.Four
 # Defining-Set Constacyclic Codes, Coset Certification, and $\mathbb{F}_4$ Hermitian Duals
 
 Formalization of the finite-field root, generator-polynomial, dimension, and Hermitian-duality
-machinery underlying the examples in Sections 2 and 4 of Dastbasteh, Padashnick, Crespo, Grassl,
+machinery underlying the examples in Sections 2 and 5 of Dastbasteh, Padashnick, Crespo, Grassl,
 and Sharafi (`arXiv:2403.04600v1`):
 
 1. **Fast cyclotomic coset certification**: `cyclotomicCosetMod_eq_toFinset_of_cycle` and
@@ -47,7 +47,7 @@ and Sharafi (`arXiv:2403.04600v1`):
 
 * `arXiv:2403.04600`
   `Equivalence_of_constacyclic_codes_with_shift_constants_of_different_orders.tex`:
-  Section 2 (lines 195–235), Section 4 (`EN:1`–`EN:6`, lines 751–994).
+  Section 2 (lines 195–235), Section 5 (Examples 5.1–5.6, lines 751–994).
 
 ## Formalization Notes
 

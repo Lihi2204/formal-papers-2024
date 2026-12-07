@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renyongkang Zhang, Ge Guo, Zeng-di Zhou,
    "Corrigendum to "Balance of Communication and Convergence: Predefined-time Distributed
-   Optimization Based on Zero-Gradient-Sum"", arXiv:2412.16163 (v1),
+   Optimization Based on Zero-Gradient-Sum"", arXiv:2412.16163 (v2),
    https://arxiv.org/abs/2412.16163, DOI: https://doi.org/10.1109/TCYB.2024.3498323. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,12 +23,12 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Counterexample to Theorem 2 of `arXiv:2412.16163v1` (Missing Dimension Factor)
+# Counterexample to Theorem 2 of `arXiv:2412.16163v2` (Missing Dimension Factor)
 
 Constructs an explicit, `sorry`-free counterexample under standard Lean axioms showing that the
 sliding-mode gain threshold `\mu \ge 2 N \omega \bar{\Psi} / (\underline{a} \underline{\psi})`
 stated in Theorem 2 of Zhang, Guo, and Zhou
-(`arXiv:2412.16163v1`) is insufficient in dimension `n = 25`, even on the two-node complete graph
+(`arXiv:2412.16163v2`) is insufficient in dimension `n = 25`, even on the two-node complete graph
 `K_2` where `E = 1` and `\kappa(1, p) = 1`.
 
 In dimension `n = 25`, the `\ell_\infty` bound `\max_k |\partial_t \nabla_k f_i| \le 1` permits
@@ -408,7 +408,7 @@ private lemma ce2_classical_and_filippov {y : ℝ} (hy : 0 < y) (hbal : ce2Balan
         exact (hasDerivAt_const t _).deriv⟩
 
 /-- Full counterexample to Theorem 2 of
-`arXiv:2412.16163v1`. On the two-node complete graph `K_2` (`E = 1`, `\kappa(1, p) = 1`,
+`arXiv:2412.16163v2`. On the two-node complete graph `K_2` (`E = 1`, `\kappa(1, p) = 1`,
 `\lambda_2 = 2`, `\underline{a} = 1`) in dimension `n = 25`, all graph, cost, identical-Hessian,
 and parameter hypotheses of Theorem 2 hold with equality in both `c = \bar{\Psi} / (4 \lambda_2)`
 and `\mu = 2 N \omega \bar{\Psi} / (\underline{a} \underline{\psi})`, yet there exists a constant

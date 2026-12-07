@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Ferko, Eashan Iyer, Kasra
-   Mossayebi, Gregor Sanfey, "Hodge Theory for Entanglement Cohomology", arXiv:2410.12529 (v1),
-   https://arxiv.org/abs/2410.12529v1. Original paper copyright (c) 2025 the author(s), licensed
+   Mossayebi, Gregor Sanfey, "Hodge Theory for Entanglement Cohomology", arXiv:2410.12529 (v4),
+   https://arxiv.org/abs/2410.12529v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Mathlib.LinearAlgebra.Quotient.Basic
 This module formalizes the Hilbert-space cochain Hodge theory of Section 3.2 (codifferential and
 nilpotency) and Section 3.3 (harmonic representatives, the Hodge isomorphism, the Hodge
 decomposition, and the Hodge Laplacian characterization of harmonic forms) of *Hodge Theory for
-Entanglement Cohomology* (`arXiv:2410.12529v1`) under standard Lean axioms.
+Entanglement Cohomology* (`arXiv:2410.12529v4`) under standard Lean axioms.
 
 All definitions and theorems are stated directly on a `ℤ`-indexed family `V : ℤ → Type*` of
 finite-dimensional complex inner product spaces (`[∀ i, NormedAddCommGroup (V i)]`,
@@ -27,7 +27,7 @@ maps `d : ∀ i : ℤ, V i →ₗ[ℂ] V (i + 1)`, assuming nilpotency
 `hd : ∀ i : ℤ, (d (i + 1)).comp (d i) = 0` only where mathematically required:
 
 1. **Inner-product convention and codifferential $\delta^i$**: Mathlib's `inner ℂ x y` is
-   conjugate-linear in `x` and linear in `y`, whereas Equation (85) of `arXiv:2410.12529v1` writes
+   conjugate-linear in `x` and linear in `y`, whereas Equation (85) of `arXiv:2410.12529v4` writes
    $\langle x, y \rangle_{\mathrm{paper}} = \overline{\langle x, y \rangle_{\mathrm{Mathlib}}} =
    \langle y, x \rangle_{\mathrm{Mathlib}}$ (explicitly noted as equivalent in Section 3.2). Under
    this correspondence, `cochainCodiff d i := LinearMap.adjoint (d i) : V (i + 1) →ₗ[ℂ] V i`

@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Heyang Gong, "An Information Aggregation Operator", arXiv:2401.15867 (v1),
+Heyang Gong, "An Information Aggregation Operator", arXiv:2401.15867 (v2),
 https://arxiv.org/abs/2401.15867. Original paper copyright (c) 2024 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,7 +15,7 @@ import Mathlib.Algebra.BigOperators.Field
 /-!
 # Extensions of InfoAgg: Sets, Evidences, Prior Inversion, and Forecast Aggregation
 
-This module formalizes Section 3 of `arXiv:2401.15867v1`:
+This module formalizes Section 3 of `arXiv:2401.15867v2`:
 1. **Set Aggregation**: representing any nonempty subset `A ⊆ U` by its uniform distribution
    `setUniformProbDist A hA` ($U_A$) and defining $X \cupplus A := X \cupplus U_A$ (`setAgg`),
    proving exact equivalence to Bayesian conditioning on $A$ whenever $\sum_{u \in A} X(u) > 0$
@@ -60,11 +60,11 @@ This module formalizes Section 3 of `arXiv:2401.15867v1`:
 
 ## Source correspondence
 
-* Section 3 (`arXiv:2401.15867v1`, `main.tex`, lines 360–430):
-  - Definition 3.1 (Set Aggregation, Eq. `(15)`):
+* Section 3 (`arXiv:2401.15867v2`, `main.tex`, lines 360–430):
+  - Definition 3.1 (Set Aggregation, Eq. `(16)`):
     `Papers.arxiv_2401_15867.setUniformProbDist`, `Papers.arxiv_2401_15867.setAgg`,
     `Papers.arxiv_2401_15867.setAgg_apply_of_sum_pos`.
-  - Definition 3.2 (Evidence Aggregation, Eq. `(16)`):
+  - Definition 3.2 (Evidence Aggregation, Eq. `(17)`):
     `Papers.arxiv_2401_15867.evidenceAgg`,
     `Papers.arxiv_2401_15867.discoSCM_abductPosterior_indep_eq`.
   - Prior Inversion (Eq. `(18)`):
@@ -85,7 +85,7 @@ This module formalizes Section 3 of `arXiv:2401.15867v1`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -97,6 +97,7 @@ section SetAggregation
 
 /-- Uniform probability distribution $U_A$ supported on a nonempty finite subset `A ⊆ U`,
 assigning probability `1 / |A|` to each `u ∈ A` and `0` outside `A`. -/
+@[expose]
 noncomputable def setUniformProbDist {U : Type*} [Fintype U] [DecidableEq U]
     (A : Finset U) (hA : A.Nonempty) : ProbDist U :=
   ⟨fun u ↦ if u ∈ A then 1 / (A.card : ℝ) else 0, by
@@ -127,6 +128,7 @@ theorem setUniformProbDist_univ {U : Type*} [Fintype U] [DecidableEq U] [Nonempt
 
 /-- **Set Aggregation**: aggregation $X \cupplus A := X \cupplus U_A$ of a distribution
 `p : ProbDist U` with a nonempty subset `A ⊆ U`. -/
+@[expose]
 noncomputable def setAgg {U : Type*} [Fintype U] [DecidableEq U] [Nonempty U]
     (p : ProbDist U) (A : Finset U) (hA : A.Nonempty) : ProbDist U :=
   infoAgg p (setUniformProbDist A hA)
@@ -247,6 +249,12 @@ section EvidenceAggregation
 noncomputable def evidenceAgg {U : Type*} [Fintype U] [Nonempty U]
     (u₁ u₂ : ProbDist U) : ProbDist U :=
   infoAgg u₁ u₂
+
+/-- Definitional unfolding of `evidenceAgg`. -/
+theorem evidenceAgg_def {U : Type*} [Fintype U] [Nonempty U]
+    (u₁ u₂ : ProbDist U) :
+    evidenceAgg u₁ u₂ = infoAgg u₁ u₂ := by
+  rfl
 
 /-- **Conditional-independence abduction theorem for `DiscoSCM`**: on any `DiscoSCM` with uniform
 unit prior (`M.unitDist = uniformProbDist U`), if two evidence predicates `ev₁, ev₂ : U → E → Prop`
@@ -420,12 +428,14 @@ theorem multiAnalystAgg_one {U : Type*} [Fintype U] [Nonempty U]
 /-- **Forecast Aggregation with Prior `∪forecast` (general distribution form)**: given a
 full-support prior `S : ProbDist U` and two probabilistic forecasts `F₁, F₂ : ProbDist U`,
 $F_1 \cupforecast F_2 := S^* \cupplus F_1 \cupplus F_2$. -/
+@[expose]
 noncomputable def forecastAgg {U : Type*} [Fintype U] [Nonempty U]
     (S : ProbDist U) (hS : ∀ u, 0 < S.1 u) (F₁ F₂ : ProbDist U) : ProbDist U :=
   infoAgg (infoAgg (invProbDist S hS) F₁) F₂
 
 /-- **Forecast Aggregation with Prior on `PosProbDist U`**:
 $F_1 \cupforecast F_2 = S⁻¹ \cdot F_1 \cdot F_2$. -/
+@[expose]
 noncomputable def forecastAggPos {U : Type*} [Fintype U] [Nonempty U]
     (S F₁ F₂ : PosProbDist U) : PosProbDist U :=
   S⁻¹ * F₁ * F₂
@@ -443,7 +453,7 @@ theorem toProbDist_forecastAggPos {U : Type*} [Fintype U] [Nonempty U]
 theorem multiAnalystAgg_two_eq_forecastAggPos {U : Type*} [Fintype U] [Nonempty U]
     (S : PosProbDist U) (F : Fin 2 → PosProbDist U) :
     multiAnalystAgg S F = forecastAggPos S (F 0) (F 1) := by
-  rw [multiAnalystAgg_eq (by decide : 0 < 2), Fin.prod_univ_two, pow_one, forecastAggPos]
+  rw [multiAnalystAgg_eq (by decide : 0 < 2) S F, Fin.prod_univ_two, pow_one, forecastAggPos]
   ac_rfl
 
 /-- **Uniform-prior specialization of `forecastAgg`**: when the prior `S` is the uniform

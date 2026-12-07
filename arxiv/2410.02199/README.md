@@ -1,7 +1,9 @@
 # Deep Koopman-layered Model with Universal Property Based on Toeplitz Matrices
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory of deep Koopman-layered models on $\mathbb{T}^d$
-from Yuka Hashimoto and Tomoharu Iwata (`arXiv:2410.02199v1`), isolated inside
+from Yuka Hashimoto and Tomoharu Iwata (`arXiv:2410.02199v3`), isolated inside
 `namespace Papers.arxiv_2410_02199`.
 
 ## Source & Attribution
@@ -9,11 +11,11 @@ from Yuka Hashimoto and Tomoharu Iwata (`arXiv:2410.02199v1`), isolated inside
 - **Title**: *Deep Koopman-layered Model with Universal Property Based on Toeplitz Matrices*
 - **Author(s)**: Yuka Hashimoto, Tomoharu Iwata
 - **Copyright**: Copyright © 2025 Yuka Hashimoto, Tomoharu Iwata (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.02199 (`arXiv:2410.02199v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2410.02199 (`arXiv:2410.02199v3`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC-BY-4.0`, https://creativecommons.org/licenses/by/4.0/; legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Formalization License**: Apache License, Version 2.0 (`Apache-2.0`, https://www.apache.org/licenses/LICENSE-2.0)
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion documentation are a mathematical formalization adapted from `arXiv:2410.02199v1` (translated statements, definitions, proofs, counterexamples, and repaired statements). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion documentation are a mathematical formalization adapted from `arXiv:2410.02199v3` (translated statements, definitions, proofs, counterexamples, and repaired statements). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Module Map
 
@@ -30,7 +32,7 @@ from Yuka Hashimoto and Tomoharu Iwata (`arXiv:2410.02199v1`), isolated inside
 ## Coverage & Key Results
 
 Every mathematical definition, proposition, lemma, theorem, corollary, remark, and algorithmic
-recursion in Sections 2–5 and Appendices A, B, D, E, F, G, and I.1 of `arXiv:2410.02199v1` is
+recursion in Sections 2–5 and Appendices A, B, D, E, F, G, and I.1 of `arXiv:2410.02199v3` is
 formalized (purely empirical benchmark plots, runtime tables, and qualitative literature surveys in
 Sections 6–7 and Appendices C, G.1, H, I.2–I.3, and J contain no mathematical theorems and are
 omitted):

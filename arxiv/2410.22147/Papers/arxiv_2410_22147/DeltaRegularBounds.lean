@@ -87,9 +87,9 @@ Formalizes `section_misl.tex`, lines 13–150 (`arXiv:2410.22147v1`):
 - `section_misl.tex:59-67`: `submatrixInvDenLcm`, `submatrixInvDenLcm_dvd_iff`,
   `bruteForceMinDelta`, `isMinimalDeltaRegular_bruteForceMinDelta`,
   `minDeltaRegular_eq_bruteForceMinDelta`, `card_squareSubmatrixIndexPairs`.
-- `\label{Lemma:lowerbound}` (`section_misl.tex:73-76`): `lcmNonzeroNatAbs_le_minDeltaRegular`,
+- Lemma 3.1 (`section_misl.tex:73-76`): `lcmNonzeroNatAbs_le_minDeltaRegular`,
   `lcm_entries_le_minDeltaRegular`.
-- `\label{Lemma:upperbound}`, `\label{Lemma:upperbound:maxdet}`
+- Lemma 3.2 and Eq. (5)
   (`section_misl.tex:79-92`): `subdetLcm`, `isDeltaRegular_subdetLcm`,
   `minDeltaRegular_le_subdetLcm`, `hadamardUpperBound`, `isDeltaRegular_hadamardUpperBound`,
   `minDeltaRegular_le_hadamardUpperBound`.
@@ -97,7 +97,7 @@ Formalizes `section_misl.tex`, lines 13–150 (`arXiv:2410.22147v1`):
   `matrixA3_hadamardUpperBound`, `matrixA3_isMinimalDeltaRegular`, `matrixA4`,
   `matrixA4_lcmNonzeroNatAbs`, `matrixA4_subdetLcm`, `matrixA4_hadamardUpperBound`,
   `matrixA4_isMinimalDeltaRegular`.
-- `\label{Remark:upperbound}` (`section_misl.tex:125-144`): `remark33CounterexampleMatrix`,
+- Remark 3.3 (`section_misl.tex:125-144`): `remark33CounterexampleMatrix`,
   `remark3_3_real_counterexample`, `remark3_3_real_submatrix_det_bound`,
   `remark3_3_int_nonsingular_submatrix_det_bound`, `maxRowNormGeOne`,
   `remark3_3_submatrix_det_bound`, `nonsquareUpperBound`, `isDeltaRegular_nonsquareUpperBound`,
@@ -107,7 +107,7 @@ Formalizes `section_misl.tex`, lines 13–150 (`arXiv:2410.22147v1`):
 
 ## Formalization Notes
 
-- **Remark 3.3 (`\label{Remark:upperbound}`, `section_misl.tex:125-135`, `arXiv:2410.22147v1`)**:
+- **Remark 3.3 (`section_misl.tex:125-135`, `arXiv:2410.22147v1`)**:
   the paper states for an arbitrary non-square real matrix `A ∈ ℝ^{m × n}` (`n < m`) and
   `w × w` submatrix `R` that `|det R| ≤ (max_{i=1,…,w} ‖a_i‖₂)^n`, omitting the `max{1, ·}`
   floor used in Lemma 3.2(ii). For `remark33CounterexampleMatrix = [[1/2, 0], [0, 1/2], [0, 0]]`
@@ -179,7 +179,6 @@ submatrix `R` of `A` satisfies `|det R| ≤ Δ` (`section_misl.tex:25-26`). -/
 @[expose] def IsTotallyDeltaModular {m n : Type*} (Δ : ℕ) (A : Matrix m n ℤ) : Prop :=
   ∀ (k : ℕ) (r : Fin k → m) (c : Fin k → n), (A.submatrix r c).det.natAbs ≤ Δ
 
-@[simp]
 lemma isTotallyDeltaModular_iff {m n : Type*} {Δ : ℕ} {A : Matrix m n ℤ} :
     IsTotallyDeltaModular Δ A ↔
       ∀ (k : ℕ) (r : Fin k → m) (c : Fin k → n), (A.submatrix r c).det.natAbs ≤ Δ :=
@@ -190,7 +189,6 @@ totally `s`-modular for any `s < Δ` (`section_misl.tex:27`). -/
 @[expose] def IsMinimalTotallyDeltaModular {m n : Type*} (Δ : ℕ) (A : Matrix m n ℤ) : Prop :=
   IsTotallyDeltaModular Δ A ∧ ∀ s : ℕ, s < Δ → ¬ IsTotallyDeltaModular s A
 
-@[simp]
 lemma isMinimalTotallyDeltaModular_iff {m n : Type*} {Δ : ℕ} {A : Matrix m n ℤ} :
     IsMinimalTotallyDeltaModular Δ A ↔
       IsTotallyDeltaModular Δ A ∧ ∀ s : ℕ, s < Δ → ¬ IsTotallyDeltaModular s A :=
@@ -338,13 +336,13 @@ theorem matrixA2_isMinimalDeltaRegular :
   exact Nat.not_le_of_lt hs (Nat.le_of_dvd hreg.pos hdvd6)
 
 /-- An integer matrix `A : Matrix m n ℤ` is `{a, b, c}`-modular with `a ≥ b ≥ c ≥ 0` if every
-`(n × n)`-subdeterminant of `A` has absolute value in `{0, a, b, c}` (`section_misl.tex:40-43`). -/
+`(n × n)`-subdeterminant of `A` has absolute value in `{a, b, c}` (`section_misl.tex:40-43`). -/
 @[expose] def IsAbcModular {m n : Type*} [Fintype n] [DecidableEq n]
     (a b c : ℤ) (A : Matrix m n ℤ) : Prop :=
   0 ≤ c ∧ c ≤ b ∧ b ≤ a ∧
-    ∀ r : n → m,
+    ∀ r : n → m, Function.Injective r →
       let d := |(A.submatrix r id).det|
-      d = 0 ∨ d = a ∨ d = b ∨ d = c
+      d = a ∨ d = b ∨ d = c
 
 /-- An integer matrix `A : Matrix m n ℤ` possesses a *duplicative relation* if it has nonzero
 `(n × n)`-subdeterminants `k₁` and `k₂` satisfying `2 |k₁| = |k₂|` (`section_misl.tex:46-47`). -/
@@ -1104,11 +1102,11 @@ theorem matrixA5_isMinimalDeltaRegular :
 /-- `matrixA5` is `{2, 1, 0}`-modular and possesses a duplicative relation
 (`section_misl.tex:40-47`). -/
 theorem matrixA5_isAbcModular : IsAbcModular 2 1 0 matrixA5 := by
-  refine ⟨le_rfl, zero_le_one, one_le_two, fun r ↦ ?_⟩
+  refine ⟨le_rfl, zero_le_one, one_le_two, fun r _ ↦ ?_⟩
   dsimp only
   rw [det_fin_two]
   change let d := |matrixA5 (r 0) 0 * matrixA5 (r 1) 1 - matrixA5 (r 0) 1 * matrixA5 (r 1) 0|
-    d = 0 ∨ d = 2 ∨ d = 1 ∨ d = 0
+    d = 2 ∨ d = 1 ∨ d = 0
   generalize r 0 = i₀
   generalize r 1 = i₁
   fin_cases i₀ <;> fin_cases i₁ <;> decide

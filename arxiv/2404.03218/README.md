@@ -1,5 +1,7 @@
 # An adaptive heavy ball method for ill-posed inverse problems (`arXiv:2404.03218v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Qinian Jin and Qin Huang, *"An adaptive heavy ball method for ill-posed inverse problems"* (`arXiv:2404.03218v1`). All declarations reside in `namespace Papers.arxiv_2404_03218` and are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Module Overview

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anil Kumar Karn and Arindam Mandal,
-   "A generalization of Lipschitz mappings", arXiv:2410.10677 (v1),
-   https://arxiv.org/abs/2410.10677v1. Original paper copyright (c) 2024 the author(s), licensed
+   "A generalization of Lipschitz mappings", arXiv:2410.10677 (v2),
+   https://arxiv.org/abs/2410.10677v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,7 +15,7 @@ public import Papers.arxiv_2410_10677.FreeSpaceLinearization
 # Multiplicative Linearization and Functoriality on Extensively Bounded Free Spaces
 
 Formalization of Subsection 4.2 of Anil Kumar Karn and Arindam Mandal,
-*A generalization of Lipschitz mappings*, `arXiv:2410.10677v1` (`merge.tex`, lines 484–565): the
+*A generalization of Lipschitz mappings*, `arXiv:2410.10677v2` (`merge.tex`, lines 484–565): the
 canonical free-space lift $\widetilde{T} : F_e(M) \to F_e(Y)$ of an extensively bounded mapping
 $T \in E(M, Y)$ satisfying $\widetilde{T} \circ \delta_M^e = \delta_Y^e \circ T$ and
 $\|\widetilde{T}\| = \|T\|_e$, multiplicativity $(S \circ T)^{\hat{}} = \hat{S} \circ \widetilde{T}$

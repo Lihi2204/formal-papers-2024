@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiayue Wang, Ben Boukai, "Early Detection
-   of Treatment's Side Effect: A Sequential Approach", arXiv:2401.13760 (v1),
+   of Treatment's Side Effect: A Sequential Approach", arXiv:2401.13760 (v2),
    https://arxiv.org/abs/2401.13760. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2401_13760.SequentialTest
 Formalizes under standard Lean axioms the indicator decomposition, measurability, $L^q$
 integrability, and exact finite-sample first moment, second moment, and variance of the post-test
 proportion estimator $\hat{\theta}_{M^*}$ for Jiayue Wang and Ben Boukai, *Early Detection of
-Treatment's Side Effect: A Sequential Approach* (`arXiv:2401.13760v1`).
+Treatment's Side Effect: A Sequential Approach* (`arXiv:2401.13760v2`).
 
 ## Main results
 

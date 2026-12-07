@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Dror Chawin, Ishay Haviv,
-"Nearly Orthogonal Sets over Finite Fields", arXiv:2402.08274 (v1),
+"Nearly Orthogonal Sets over Finite Fields", arXiv:2402.08274 (v2),
 https://arxiv.org/abs/2402.08274. Original paper copyright (c) 2024 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -39,7 +39,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 4.1 (Pseudo-random Graphs) and Appendix A (Expander Mixing for
 Graphs with Loops) of Dror Chawin and Ishay Haviv, *Nearly Orthogonal Sets over Finite Fields*
-(`arXiv:2402.08274v1`) on top of `PaperLib.Combinatorics.LoopedGraph.ExpanderMixing`, under
+(`arXiv:2402.08274v2`) on top of `PaperLib.Combinatorics.LoopedGraph.ExpanderMixing`, under
 standard Lean axioms:
 
 1. **Looped Expander Mixing Lemma** (`Papers.arxiv_2402_08274.looped_expander_mixing_lemma`):

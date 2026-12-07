@@ -61,7 +61,7 @@ In `namespace Papers.arxiv_2407_07379`:
   `h₃(t) = h₃₀ - 2 c h₂₀ t - 2 c³ t²` (`abnTraj3_z_sub_zero_witness`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -91,7 +91,7 @@ private lemma hasDerivAt_congr_third {f g : ℝ → ℝ × ℝ × ℝ} {d₁ d�
   (hf.congr_of_eventuallyEq (Eventually.of_forall hfg)).congr_deriv hd
 
 /-- Coordinate ODE characterization of `q' = u₁ Y₁(q) + u₂ Y₂(q) + u₃ Y₃(q)` matching
-`\eqref{eq:2sys}`. -/
+Eq. (25). -/
 theorem hasDerivAt_controlSys3_iff {q u : ℝ → ℝ × ℝ × ℝ} {t : ℝ} :
     HasDerivAt q (frameEquiv3 (q t) (u t)) t ↔
       HasDerivAt (fun s ↦ (q s).1) ((u t).1 + (u t).2.1 - (u t).2.2) t ∧
@@ -119,16 +119,16 @@ lemma leftInvHam3_def (q p : ℝ × ℝ × ℝ) :
     leftInvHam3 q p =
       (p.1 + p.2.1 + p.2.2 * (q.1 - q.2.1) / 2,
         p.1 - p.2.1 - p.2.2 * (q.1 + q.2.1) / 2,
-        -p.1 - p.2.1 + p.2.2 * (2 - q.1 + q.2.1) / 2) := rfl
+        -p.1 - p.2.1 + p.2.2 * (2 - q.1 + q.2.1) / 2) := by rfl
 
 @[simp, grind =] lemma leftInvHam3_fst (q p : ℝ × ℝ × ℝ) :
-    (leftInvHam3 q p).1 = p.1 + p.2.1 + p.2.2 * (q.1 - q.2.1) / 2 := rfl
+    (leftInvHam3 q p).1 = p.1 + p.2.1 + p.2.2 * (q.1 - q.2.1) / 2 := by rfl
 
 @[simp, grind =] lemma leftInvHam3_snd_fst (q p : ℝ × ℝ × ℝ) :
-    (leftInvHam3 q p).2.1 = p.1 - p.2.1 - p.2.2 * (q.1 + q.2.1) / 2 := rfl
+    (leftInvHam3 q p).2.1 = p.1 - p.2.1 - p.2.2 * (q.1 + q.2.1) / 2 := by rfl
 
 @[simp, grind =] lemma leftInvHam3_snd_snd (q p : ℝ × ℝ × ℝ) :
-    (leftInvHam3 q p).2.2 = -p.1 - p.2.1 + p.2.2 * (2 - q.1 + q.2.1) / 2 := rfl
+    (leftInvHam3 q p).2.2 = -p.1 - p.2.1 + p.2.2 * (2 - q.1 + q.2.1) / 2 := by rfl
 
 @[simp, grind =] lemma leftInvHam3_zero_right (q : ℝ × ℝ × ℝ) : leftInvHam3 q 0 = 0 := by
   ext <;> simp
@@ -162,7 +162,7 @@ def canonCovec3 (q h : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
 lemma canonCovec3_def (q h : ℝ × ℝ × ℝ) :
     canonCovec3 q h =
       let c := h.1 + h.2.2
-      ((h.1 + h.2.1 + c * q.2.1) / 2, (h.1 - h.2.1 - c * q.1) / 2, c) := rfl
+      ((h.1 + h.2.1 + c * q.2.1) / 2, (h.1 - h.2.1 - c * q.1) / 2, c) := by rfl
 
 @[simp, grind =] theorem leftInvHam3_canonCovec3 (q h : ℝ × ℝ × ℝ) :
     leftInvHam3 q (canonCovec3 q h) = h := by
@@ -183,10 +183,10 @@ def leftInvHam3Equiv (q : ℝ × ℝ × ℝ) : (ℝ × ℝ × ℝ) ≃ₗ[ℝ] (
   right_inv := leftInvHam3_canonCovec3 q
 
 @[simp, grind =] lemma leftInvHam3Equiv_apply (q p : ℝ × ℝ × ℝ) :
-    leftInvHam3Equiv q p = leftInvHam3 q p := rfl
+    leftInvHam3Equiv q p = leftInvHam3 q p := by rfl
 
 @[simp, grind =] lemma leftInvHam3Equiv_symm_apply (q h : ℝ × ℝ × ℝ) :
-    (leftInvHam3Equiv q).symm h = canonCovec3 q h := rfl
+    (leftInvHam3Equiv q).symm h = canonCovec3 q h := by rfl
 
 /-- `leftInvHam3 q p = 0` holds if and only if `p = 0`. -/
 theorem leftInvHam3_eq_zero_iff {q p : ℝ × ℝ × ℝ} : leftInvHam3 q p = 0 ↔ p = 0 :=
@@ -199,20 +199,20 @@ def pontryagin3 (ν : ℝ) (h u : ℝ × ℝ × ℝ) : ℝ :=
 
 lemma pontryagin3_def (ν : ℝ) (h u : ℝ × ℝ × ℝ) :
     pontryagin3 ν h u =
-      u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2 - ν * √(u.1 ^ 2 - u.2.1 ^ 2 - u.2.2 ^ 2) := rfl
+      u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2 - ν * √(u.1 ^ 2 - u.2.1 ^ 2 - u.2.2 ^ 2) := by rfl
 
 /-- Abnormal Pontryagin function `h_u^0 = u₁ h₁ + u₂ h₂ + u₃ h₃` (`ν = 0`) for the third
 problem. -/
 def pontryagin3Abn (h u : ℝ × ℝ × ℝ) : ℝ := u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2
 
 lemma pontryagin3Abn_def (h u : ℝ × ℝ × ℝ) :
-    pontryagin3Abn h u = u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2 := rfl
+    pontryagin3Abn h u = u.1 * h.1 + u.2.1 * h.2.1 + u.2.2 * h.2.2 := by rfl
 
 /-- Normal Pontryagin function `h_u^{-1} = pontryagin3 (-1) h u` (`ν = -1`) for the third
 problem. -/
 def pontryagin3Norm (h u : ℝ × ℝ × ℝ) : ℝ := pontryagin3 (-1) h u
 
-lemma pontryagin3Norm_def (h u : ℝ × ℝ × ℝ) : pontryagin3Norm h u = pontryagin3 (-1) h u := rfl
+lemma pontryagin3Norm_def (h u : ℝ × ℝ × ℝ) : pontryagin3Norm h u = pontryagin3 (-1) h u := by rfl
 
 /-- Explicit expansion `pontryagin3Norm h u = u₁ h₁ + u₂ h₂ + u₃ h₃ + √(u₁² - u₂² - u₃²)`. -/
 theorem pontryagin3Norm_eq (h u : ℝ × ℝ × ℝ) :
@@ -224,7 +224,7 @@ theorem pontryagin3Norm_eq (h u : ℝ × ℝ × ℝ) :
     pontryagin3 0 h u = pontryagin3Abn h u := by rw [pontryagin3_def, pontryagin3Abn_def]; ring
 
 @[simp, grind =] lemma pontryagin3_neg_one (h u : ℝ × ℝ × ℝ) :
-    pontryagin3 (-1) h u = pontryagin3Norm h u := rfl
+    pontryagin3 (-1) h u = pontryagin3Norm h u := by rfl
 
 @[simp, grind =] lemma pontryagin3Abn_zero_right (h : ℝ × ℝ × ℝ) : pontryagin3Abn h 0 = 0 := by
   simp [pontryagin3Abn_def]
@@ -290,7 +290,7 @@ theorem hasDerivAt_leftInvHam3_of_adjoint {q p u : ℝ → ℝ × ℝ × ℝ} {t
   have hd3 := ((hpa.neg).sub hpb).add ((hpc.mul (((hqx.neg).add hqy).const_add 2)).div_const 2)
   refine hasDerivAt_congr_third (hasDerivAt_prod_third hd1 hd2 hd3)
     (fun s ↦ by rw [leftInvHam3_def]; ext <;> dsimp; ring) ?_
-  ext <;> dsimp <;> ring
+  ext <;> simp only [leftInvHam3_fst, leftInvHam3_snd_snd] <;> ring
 
 /-- Conversely, along `q' = frameEquiv3 q u` and `h₁' = 2 c u₂`, `h₂' = 2 c (-u₁ + u₃)`,
 `h₃' = -2 c u₂` (`c = h₁ + h₃`), `canonCovec3 q h` satisfies the canonical adjoint ODE. -/
@@ -525,7 +525,7 @@ theorem pontryagin3Abn_eq_zero_iff_case4 {h u : ℝ × ℝ × ℝ}
 third problem (line 733). -/
 def abnConstC3 (h₂₀ h₃₀ : ℝ) : ℝ := -√(h₂₀ ^ 2 + h₃₀ ^ 2) + h₃₀
 
-lemma abnConstC3_def (h₂₀ h₃₀ : ℝ) : abnConstC3 h₂₀ h₃₀ = -√(h₂₀ ^ 2 + h₃₀ ^ 2) + h₃₀ := rfl
+lemma abnConstC3_def (h₂₀ h₃₀ : ℝ) : abnConstC3 h₂₀ h₃₀ = -√(h₂₀ ^ 2 + h₃₀ ^ 2) + h₃₀ := by rfl
 
 /-- Left-invariant covector curve `abnCovec3 h₂₀ h₃₀ t` for the abnormal extremal family of the
 third problem. -/
@@ -540,7 +540,7 @@ lemma abnCovec3_def (h₂₀ h₃₀ t : ℝ) :
       let h₁₀ := -√(h₂₀ ^ 2 + h₃₀ ^ 2)
       let c := abnConstC3 h₂₀ h₃₀
       (h₁₀ + 2 * c * h₂₀ * t + 2 * c ^ 3 * t ^ 2, h₂₀ + 2 * c ^ 2 * t,
-        h₃₀ - 2 * c * h₂₀ * t - 2 * c ^ 3 * t ^ 2) := rfl
+        h₃₀ - 2 * c * h₂₀ * t - 2 * c ^ 3 * t ^ 2) := by rfl
 
 /-- Abnormal control `abnControl3 h₂₀ h₃₀ t = (-h₁(t), h₂(t), h₃(t))` along `abnCovec3`. -/
 def abnControl3 (h₂₀ h₃₀ t : ℝ) : ℝ × ℝ × ℝ :=
@@ -548,7 +548,7 @@ def abnControl3 (h₂₀ h₃₀ t : ℝ) : ℝ × ℝ × ℝ :=
 
 lemma abnControl3_def (h₂₀ h₃₀ t : ℝ) :
     abnControl3 h₂₀ h₃₀ t =
-      (-(abnCovec3 h₂₀ h₃₀ t).1, (abnCovec3 h₂₀ h₃₀ t).2.1, (abnCovec3 h₂₀ h₃₀ t).2.2) := rfl
+      (-(abnCovec3 h₂₀ h₃₀ t).1, (abnCovec3 h₂₀ h₃₀ t).2.1, (abnCovec3 h₂₀ h₃₀ t).2.2) := by rfl
 
 /-- Explicit polynomial abnormal extremal trajectory `abnTraj3 h₂₀ h₃₀ t` starting at `(0, 0, 0)`
 (lines 727–733). -/
@@ -563,7 +563,7 @@ lemma abnTraj3_def (h₂₀ h₃₀ t : ℝ) :
       let c := abnConstC3 h₂₀ h₃₀
       ((h₂₀ - h₃₀ + √(h₂₀ ^ 2 + h₃₀ ^ 2)) * t + (√(h₂₀ ^ 2 + h₃₀ ^ 2) - h₃₀) ^ 2 * t ^ 2,
         (-h₂₀ - h₃₀ + √(h₂₀ ^ 2 + h₃₀ ^ 2)) * t - (√(h₂₀ ^ 2 + h₃₀ ^ 2) - h₃₀) ^ 2 * t ^ 2,
-        h₃₀ * t - c * h₂₀ * t ^ 2 - c ^ 3 * t ^ 3 / 3) := rfl
+        h₃₀ * t - c * h₂₀ * t ^ 2 - c ^ 3 * t ^ 3 / 3) := by rfl
 
 /-- Canonical covector curve `abnCanonCovec3 h₂₀ h₃₀ t = canonCovec3 (abnTraj3 h₂₀ h₃₀ t)
 (abnCovec3 h₂₀ h₃₀ t)`. -/
@@ -571,7 +571,7 @@ def abnCanonCovec3 (h₂₀ h₃₀ t : ℝ) : ℝ × ℝ × ℝ :=
   canonCovec3 (abnTraj3 h₂₀ h₃₀ t) (abnCovec3 h₂₀ h₃₀ t)
 
 lemma abnCanonCovec3_def (h₂₀ h₃₀ t : ℝ) :
-    abnCanonCovec3 h₂₀ h₃₀ t = canonCovec3 (abnTraj3 h₂₀ h₃₀ t) (abnCovec3 h₂₀ h₃₀ t) := rfl
+    abnCanonCovec3 h₂₀ h₃₀ t = canonCovec3 (abnTraj3 h₂₀ h₃₀ t) (abnCovec3 h₂₀ h₃₀ t) := by rfl
 
 @[simp, grind =] theorem leftInvHam3_abnCanonCovec3 (h₂₀ h₃₀ t : ℝ) :
     leftInvHam3 (abnTraj3 h₂₀ h₃₀ t) (abnCanonCovec3 h₂₀ h₃₀ t) = abnCovec3 h₂₀ h₃₀ t :=
@@ -719,7 +719,7 @@ lemma hasDerivAt_poly_covec3 (h₁₀ h₂₀ h₃₀ t : ℝ) :
   exact hasDerivAt_congr_third (hasDerivAt_prod_third hd1 hd2 hd3) (fun _ ↦ rfl)
     (by ext <;> dsimp [c] <;> ring)
 
-/-- `abnTraj3 h₂₀ h₃₀` satisfies `\eqref{eq:2sys}` (`q' = frameEquiv3 q (abnControl3 h₂₀ h₃₀ t)`)
+/-- `abnTraj3 h₂₀ h₃₀` satisfies Eq. (25) (`q' = frameEquiv3 q (abnControl3 h₂₀ h₃₀ t)`)
 as well as the explicit horizontal ODEs `x' = -c + 2 c² t + h₂₀` and `y' = -c - 2 c² t - h₂₀`
 (lines 712–716) for all `h₂₀, h₃₀, t : ℝ`. -/
 theorem hasDerivAt_abnTraj3 (h₂₀ h₃₀ t : ℝ) :

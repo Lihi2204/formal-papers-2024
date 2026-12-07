@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea De Domenico, Ali Farjami, Krishna
    Manoorkar, Alessandra Palmigiano, Mattia Panettiere, Xiaolong Wang, "Obligations and
-   permissions, algebraically", arXiv:2403.03148 (v1), https://arxiv.org/abs/2403.03148. Original
+   permissions, algebraically", arXiv:2403.03148 (v2), https://arxiv.org/abs/2403.03148. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Papers.arxiv_2403_03148.QuasiModalOperators
 Together with `LogicErrataCounterexamples.lean`, this module constructs self-contained
 counterexamples on genuine lattices, Boolean algebras, Heyting/co-Heyting algebras, canonical
 extensions, and dual relational spaces satisfying all standing and local assumptions of
-*Obligations and permissions, algebraically* (`arXiv:2403.03148v1`):
+*Obligations and permissions, algebraically* (`arXiv:2403.03148v2`):
 
 1. `Papers.arxiv_2403_03148.subord_SL2_literal_counterexample`: refutes Proposition 5.1(2)(ii)
    and Proposition 6.10(iv) under Definition 3.1's literal `(SL2)` orientation on `Bool × Bool`.
@@ -49,7 +49,7 @@ extensions, and dual relational spaces satisfying all standing and local assumpt
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2403.03148v1`): counterexample witnesses
+- `manuscript.tex` (`arXiv:2403.03148v2`): counterexample witnesses
   accompanying Definition 3.1 (`def: subordination algebra`), Corollary 4.5
   (`cor: charact monotone reg norm`), Proposition 5.1 (`prop:characteriz`), Proposition 6.1
   (`prop:output`), Proposition 6.10 (`prop:more dual charact subordination`), and Proposition 6.11

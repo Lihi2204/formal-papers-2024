@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philippe Malbos, Tanguy Massacrier, Georg
    Struth, "Single-set cubical categories and their formalisation with a proof assistant
-   (extended version)", arXiv:2401.10553 (v1), https://arxiv.org/abs/2401.10553. Original paper
+   (extended version)", arXiv:2401.10553 (v3), https://arxiv.org/abs/2401.10553. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ It provides non-degenerate intended-domain inhabitants for `ClassCubOmegaCat`,
 ## Source correspondence
 
 Supports the non-vacuity and intended-domain model obligations for `ClassCubOmegaCat`,
-`ClassCubOmegaConnCat`, and `ClassCubOmegaInvCat` (`arXiv:2401.10553v1`, Section 3.1).
+`ClassCubOmegaConnCat`, and `ClassCubOmegaInvCat` (`arXiv:2401.10553v3`, Section 3.1).
 
 ## Formalization Notes
 

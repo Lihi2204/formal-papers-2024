@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yaogan Mensah, "Sobolev spaces of
-   vector-valued functions on compact groups", arXiv:2406.10191v1 (2024-06-14),
-   https://arxiv.org/abs/2406.10191v1. Original paper copyright (c) 2024 the author(s), licensed
+   vector-valued functions on compact groups", arXiv:2406.10191v3 (2024-06-14),
+   https://arxiv.org/abs/2406.10191v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,12 +24,12 @@ import TauCeti.RepresentationTheory.Compact.PeterWeyl
 This module formalizes the definition of the weighted vector-valued Sobolev spaces
 $H_\gamma^s(G, E)$ and the first three main theorems in Section 3 of
 Yaogan Mensah, *"Sobolev spaces of vector-valued functions on compact groups"*
-(`arXiv:2406.10191v1`, 2024-06-14):
+(`arXiv:2406.10191v3`, 2024-06-14):
 
 1. **Definition and normed-space structure of $H_\gamma^s(G, E)$**: `SobolevSpace`,
    `sobolevNorm_sq_eq`, `sobolevNorm_eq`, `sobolevToSchatten`, and the isometric identification
    with $\mathscr{S}_2(\widehat{G}, E)$ via $f \mapsto (1 + \gamma(\sigma)^2)^{s/2}\widehat{f}$.
-2. **Completeness (Theorem 3.1 of `arXiv:2406.10191v1`)**:
+2. **Completeness (Theorem 3.1 of `arXiv:2406.10191v3`)**:
    * `sobolevEquivSchatten` and `completeSpace_sobolevSpace_hilbert`: when $E$ is a complex
      Hilbert space and $0 \le s$, $f \mapsto (1 + \gamma(\sigma)^2)^{s/2}\widehat{f}$ is a
      surjective linear isometric equivalence onto $\mathscr{S}_2(\widehat{G}, E)$, so
@@ -76,7 +76,7 @@ Yaogan Mensah, *"Sobolev spaces of vector-valued functions on compact groups"*
 
 ## Source correspondence
 
-* Section 3 of `arXiv:2406.10191v1`:
+* Section 3 of `arXiv:2406.10191v3`:
   * Definition of $H_\gamma^s(G, E)$ and $\|f\|_{H_\gamma^s}$ (`main.tex:151-156`):
     `SobolevSpace`, `sobolevNorm_sq_eq`, `sobolevNorm_eq`.
   * Theorem 3.1 (`main.tex:158-163`): `sobolevEquivSchatten`,
@@ -89,7 +89,7 @@ Yaogan Mensah, *"Sobolev spaces of vector-valued functions on compact groups"*
 
 ## Formalization Notes
 
-* Theorems 3.1 and 3.3 (`main.tex:158-163, 171-182`) are stated in `arXiv:2406.10191v1` for
+* Theorems 3.1 and 3.3 (`main.tex:158-163, 171-182`) are stated in `arXiv:2406.10191v3` for
   arbitrary complex Banach spaces $E$ by appealing to the isometric Plancherel isomorphism
   $L^2(G, E) \simeq \mathscr{S}_2(\widehat{G}, E)$, which holds when $E$ is a complex Hilbert
   space (or, for completeness and $L^2$ embedding with a weight-dependent constant, under the

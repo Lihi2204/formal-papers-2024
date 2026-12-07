@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2404.02820"
-  description: "Lean 4 formalization of \"Optimal distributed control with stability guarantees by training a network of neural closed-loop maps\" (arXiv:2404.02820v1)."
+  description: "Lean 4 formalization of \"Optimal distributed control with stability guarantees by training a network of neural closed-loop maps\" (arXiv:2404.02820v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -16,16 +16,17 @@ sources:
       - "Leonardo Massai"
       - "Luca Furieri"
       - "Giancarlo Ferrari-Trecate"
-    id: "https://arxiv.org/abs/2404.02820v1"
+    id: "https://arxiv.org/abs/2404.02820v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2024
-    url: "https://arxiv.org/abs/2404.02820v1"
+    url: "https://arxiv.org/abs/2404.02820v2"
     source_category: "arxiv"
-    arxiv: "2404.02820v1"
+    arxiv: "2404.02820"
+    arxiv_version: "v2"
     submitted_date: "2024-04-03"
     updated_date: "2024-07-31"
 

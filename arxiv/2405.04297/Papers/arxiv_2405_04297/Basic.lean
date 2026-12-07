@@ -603,7 +603,8 @@ theorem Cube.satisfies_iff {V : Type*} [DecidableEq V] {σ : V → Bool} {c : Cu
 theorem Cube.eval_toForm_eq_true_iff {V : Type*} [DecidableEq V]
     (σ : V → Bool) (c : Cube V) :
     eval σ c.toForm = true ↔ c.Satisfies σ := by
-  simp only [Cube.toForm, eval_finsetAnd_eq_true_iff, eval_litForm, Cube.Satisfies]
+  have h := eval_finsetAnd_eq_true_iff σ c.lits litForm
+  simpa only [Cube.toForm, eval_litForm, Cube.Satisfies] using h
 
 /-- Variables of `Cube.toForm` are the variables of its literals. -/
 theorem Cube.mem_vars_toForm {V : Type*} [DecidableEq V] {c : Cube V} {v : V} :

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ilias S. Kotsireas, Christoph Koutschan,
    Arne Winterhof, "Quaternary Legendre pairs II", arXiv:2408.16318,
-   https://arxiv.org/abs/2408.16318v1, DOI: https://doi.org/10.1016/j.disc.2025.114501. Original
+   https://arxiv.org/abs/2408.16318v2, DOI: https://doi.org/10.1016/j.disc.2025.114501. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.NumberTheory.SumTwoSquares
 # Cyclotomic Norm Conditions for Products of Power Spectral Densities
 
 This module formalizes Section 2.2 and Section 4 (including Example 8) of Kotsireas, Koutschan,
-and Winterhof, *"Quaternary Legendre pairs II"* (`arXiv:2408.16318`, `arXiv:2408.16318v1`), under
+and Winterhof, *"Quaternary Legendre pairs II"* (`arXiv:2408.16318`, `arXiv:2408.16318v2`), under
 standard Lean axioms:
 
 1. **Cyclotomic Galois correspondence, norm-square obstructions, and relative norms**
@@ -80,7 +80,7 @@ standard Lean axioms:
 
 ## Source correspondence & errata
 
-- Section 2.2 (`main.tex`, `arXiv:2408.16318v1`):
+- Section 2.2 (`main.tex`, `arXiv:2408.16318v2`):
   Lemmas 1–3 → `lemma_one_brock`,
   `lemma_two_twoSquare`, `lemma_three_*`; Galois correspondence → `cyclotomic_galois_bijection`;
   Equations `(\ref{NU4})`–`(\ref{alphap})` → `relNorm_four_eq_prod_range`,
@@ -90,7 +90,7 @@ standard Lean axioms:
   `crt_combined_modulus`; complementary products → `complementary_prod_*`; Example 8 →
   `prime_eq_or_mod_eq_one_of_fermat`, `passesLenSixCompProdTest`, `example_eight_*`.
 - **Source discrepancies**: In Section 4 (`main.tex` lines 407, 409, and Theorem 7 lines 425–429 of
-  `arXiv:2408.16318v1`), equating $N(\mathrm{DFT}(A, 3\ell/d))$ with $N(\mathrm{DFT}(A, \ell/d))$
+  `arXiv:2408.16318v2`), equating $N(\mathrm{DFT}(A, 3\ell/d))$ with $N(\mathrm{DFT}(A, \ell/d))$
   ($4 \nmid d$) or $\prod_{\gcd(4j+3,n)=1} \mathrm{PSD}(A, (4j+3 \bmod d)\ell/d)$ ($4 \mid d$)
   requires $\gcd(3, d) = 1$, as disproved by `(erratumSeqA12, erratumSeqB12)` for $\ell = 12$
   (`erratum_theorem_seven_three_twelve`, `erratum_norm_dft_three_not_four_dvd`) and repaired via

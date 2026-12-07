@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Roberto Molinaro, Samuel Lanthaler, Bogdan
    Raonić, Tobias Rohner, Victor Armegioiu, Stephan Simonis, Dana Grund, Yannick Ramic, Zhong Yi
    Wan, Fei Sha, Siddhartha Mishra, Leonardo Zepeda-Núñez, "Generative AI for fast and accurate
-   statistical computation of fluids", arXiv:2409.18359 (v1), https://arxiv.org/abs/2409.18359.
+   statistical computation of fluids", arXiv:2409.18359 (v2), https://arxiv.org/abs/2409.18359.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2409_18359.ToyModel2
 This module continues `Papers/arxiv_2409_18359/ToyModel2.lean` to formalize the Bessel-ratio
 estimates and exterior Lipschitz regularity of the limiting optimal denoiser $D_{\mathrm{opt}}$ for
 Toy Model 2 (`Arxiv2/06SL.tex`, SI §2.3.3 and §2.4.5) of
-`arXiv:2409.18359v1` in Lean with standard axioms (continued in
+`arXiv:2409.18359v2` in Lean with standard axioms (continued in
 `Papers/arxiv_2409_18359/ToyModel2CircleMass.lean` and
 `Papers/arxiv_2409_18359/ToyModel2Convergence.lean`):
 

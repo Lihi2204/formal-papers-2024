@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dev Chheda, Ram Goel, Eddie Qiao, "Number
    of Independent Sets in Regular and Irregular Graphs: A 31 Year Journey", arXiv:2405.18815
-   (v1), https://arxiv.org/abs/2405.18815. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18815. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,10 +16,10 @@ public import Papers.arxiv_2405_18815.SahUpperBound
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 
 /-!
-# Top-Level Theorems and Concrete Witnesses for `arXiv:2405.18815v1`
+# Top-Level Theorems and Concrete Witnesses for `arXiv:2405.18815v2`
 
 Synthesizes the main results of Chheda–Goel–Qiao (*Number of Independent Sets in Regular and
-Irregular Graphs: A 31 Year Journey*, `arXiv:2405.18815v1`), including the resolution of the
+Irregular Graphs: A 31 Year Journey*, `arXiv:2405.18815v2`), including the resolution of the
 Alon–Kahn regular-graph conjecture, Kahn's bipartite regular theorem, Zhao's regular-graph theorem
 with its full $K_{d,d}$ equality characterization, the general Sah–Sawhney–Stoner–Zhao upper and
 lower bounds (unweighted, single-fugacity, and biweighted bigraph forms), and concrete non-vacuity
@@ -61,7 +61,7 @@ and strictness witnesses.
 
 ## Formalization Notes
 
-Five local discrepancies in `arXiv:2405.18815v1` (`main.tex`) are
+Five local discrepancies in `arXiv:2405.18815v2` (`main.tex`) are
 repaired in our proofs and explicitly refuted by public counterexamples in `ErrataCounterexamples`:
 
 - `main.tex:413`: drops exponent $1 / (d_u d_v)$ in $j(G)$ (`errata_main_tex_413_counterexample` on
@@ -721,7 +721,7 @@ end Witnesses
 
 section ErrataCounterexamples
 
-/-- Counterexample to `main.tex:413` (`arXiv:2405.18815v1`): omitting the exponent
+/-- Counterexample to `main.tex:413` (`arXiv:2405.18815v2`): omitting the exponent
 $1 / (d_u d_v)$ in the displayed expansion $j(G) = 2^{\mathrm{iso}(G)} \prod_{(u,v) \in E}
 i(K_{d_u, d_v})$ fails on the connected bipartite graph $K_{1,2}$ (no isolated vertices), where
 the true value is $j(K_{1,2}) = 5$ whereas the un-exponentiated product equals $5 \cdot 5 = 25$.
@@ -801,7 +801,7 @@ theorem errata_main_tex_413_counterexample :
     norm_num
   exact ⟨hlit, by rw [hsah, hlit]; norm_num⟩
 
-/-- Counterexample to `main.tex:414` and `main.tex:435` (`arXiv:2405.18815v1`): on $P_4$ with
+/-- Counterexample to `main.tex:414` and `main.tex:435` (`arXiv:2405.18815v2`): on $P_4$ with
 maximum-degree root $w = 1$ (degree $2$), $j(P_4 - 1) = 6$, whereas the literal expression for
 $j(G - w)$ at `main.tex:414` (omitting `- 1` on $d_v$ for $v \in V_1$) evaluates to $2\sqrt{5} < 6$,
 and the literal left-hand side of `main.tex:435` (retaining $i(K_{d_u, d_v})$ instead of
@@ -1024,7 +1024,7 @@ theorem errata_main_tex_414_435_counterexample :
     linarith
   exact ⟨hconn, hbip, hcov, hw, hmax, hsah_del, h414, h414_lt, h435L, h435R, h435_lt⟩
 
-/-- Counterexample to `main.tex:415` (`arXiv:2405.18815v1`): on $P_6$ with maximum-degree root
+/-- Counterexample to `main.tex:415` (`arXiv:2405.18815v2`): on $P_6$ with maximum-degree root
 $w = 1$ (degree $2$), $j(P_6 - 1 - N(1)) = j(P_3) = 5$, whereas the literal expression at
 `main.tex:415` (placing `+` on $d_u$ for $u \in V_3$ and omitting `+` in the denominator
 $d_u d_v$) evaluates to $5^{1/4} \cdot 5^{1/2} = 5^{3/4} < 5$ even though $d_4^+ = 1 > 0$. -/
@@ -1251,7 +1251,7 @@ theorem errata_main_tex_415_counterexample :
       (Real.rpow_one 5)
   exact ⟨hsah_del, h415, by rw [h415]; exact h415_lt⟩
 
-/-- Counterexample to `main.tex:507` (`arXiv:2405.18815v1`): `main.tex:507` states that
+/-- Counterexample to `main.tex:507` (`arXiv:2405.18815v2`): `main.tex:507` states that
 `thm:sah-general` extends to all bigraphs via a factor of $2^{\mathrm{iso}(G)}$. On the bigraph
 $G = K_{1,2} \oplus K_1$ with the isolated vertex in part $A$ and fugacities
 $(\lambda, \mu) = (2, 1)$, $\mathrm{iso}(G) = 1$, $P_G(2, 1) = 18$, and the edge product is $6$,

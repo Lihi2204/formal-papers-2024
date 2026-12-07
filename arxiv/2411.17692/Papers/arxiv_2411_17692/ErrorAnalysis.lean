@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinhao Fan, Shreesh P Mysore, "Quantifying
    information stored in synaptic connections rather than in firing activities of neural
-   networks", arXiv:2411.17692 (v1), https://arxiv.org/abs/2411.17692v1. Original paper copyright
+   networks", arXiv:2411.17692 (v2), https://arxiv.org/abs/2411.17692v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 # Fenton–Wilkinson Approximation Error Analysis (Propositions S1 and S4)
 
 Formalizes Propositions S1, S4, and Section 3 of the Supplementary Material of Xinhao Fan and
-Shreesh P Mysore (`arXiv:2411.17692v1`, `manuscript.tex:536–548` and `supplementary.pdf` pp. 1–3,
+Shreesh P Mysore (`arXiv:2411.17692v2`, `manuscript.tex:536–548` and `supplementary.pdf` pp. 1–3,
 7–9, included via `\includepdf` at `manuscript.tex:941`) under standard Lean axioms.
 
 Source discrepancies: None.

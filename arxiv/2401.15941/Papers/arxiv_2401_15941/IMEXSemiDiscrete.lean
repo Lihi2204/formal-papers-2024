@@ -63,29 +63,27 @@ and Picard iterations from Sections 2.1–2.3 of Zheng, Tang, Zhang, and Xiong
 ## Source correspondence
 
 - `main.tex` (`arXiv:2401.15941v1`, 2024-01-29):
-  - : `IsFirstOrderIMEXPredictorStep`,
+  - Eq. (2.2) (lines 227–236): `IsFirstOrderIMEXPredictorStep`,
     `isFirstOrderIMEXPredictorStep_steady_state`.
-  - : `IsFirstOrderIMEXCorrectorStep`,
+  - Eq. (2.5) (lines 256–264): `IsFirstOrderIMEXCorrectorStep`,
     `isFirstOrderIMEXCorrectorStep_steady_state`.
-  - : `IsIMEXCorrectorFinalStep`,
+  - Eq. (2.8) (lines 318–327): `IsIMEXCorrectorFinalStep`,
     `explicit_weights_last_eq_zero_of_isDIRKExplicit_of_isStifflyAccurate`,
     `isIMEXCorrectorFinalStep_iff_filter_lt_last`,
     `isIMEXCorrectorFinalStep_of_isGloballyStifflyAccurate`.
-  - , ,
-    , :
+  - Eqs. (2.9), (2.10), (2.11), and (2.13) (lines 331–396):
     `imexPredictorRhsE`, `imexPredictorRhsB`, `imexCorrectorRhsQ`,
     `IsIMEXPredictorStage`, `IsIMEXCorrectorStage`,
     `isIMEXPredictorStage_iff_rearranged`, `isIMEXCorrectorStage_iff_rearranged`.
-  - , :
+  - Eqs. (2.12) and (2.14) (lines 380–404):
     `IsPredictorPicardStep`, `isPredictorPicardStep_fixed_point_iff`,
     `IsCorrectorPicardStep`, `isCorrectorPicardStep_fixed_point_iff`.
 
 ## Formalization Notes
 
-- In , , and
-  , the predictor `B`-equation writes `z³ (E - B)` rather than
-  `4 z³ (E - B)` as derived in . Both `cB = 4 * z³` and `cB = z³` are supported
-  via the parameter `cB` in `IsIMEXPredictorStage` and `IsPredictorPicardStep`.
+- In Eq. (2.9b), Eq. (2.11b), and Eq. (2.12b), the predictor `B`-equation writes `z³ (E - B)`
+  rather than `4 z³ (E - B)` as derived in Eq. (2.1b). Both `cB = 4 * z³` and `cB = z³` are
+  supported via the parameter `cB` in `IsIMEXPredictorStage` and `IsPredictorPicardStep`.
 -/
 
 public section

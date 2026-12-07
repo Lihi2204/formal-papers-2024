@@ -75,7 +75,7 @@ and $\alpha$-Meridional Mappings of the Second Kind $(\alpha \in \mathbb{R})$"*
   $III_{\mathbf{J}(\vec V)} < 0$ (lines 1515–1539), and `characteristic-0`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Laplacian Matrix Polynomial Set
@@ -232,12 +232,24 @@ theorem isGradientPathlineOn_iff_hasDerivAt_gradient (h : ℝ → Vec3 → ℝ) 
     have hc := coord_hasDerivAt_of_vec3 hγ l
     rwa [gradient_apply_eq_partialDeriv] at hc
 
-/-- Streamline equations `(dx₀/ds)/V₀ = (dx₁/ds)/V₁ = (dx₂/ds)/V₂` along `γ` on `I`. -/
+/-- Streamline equations `(dx₀/ds)/V₀ = (dx₁/ds)/V₁ = (dx₂/ds)/V₂` along a differentiable curve
+`γ` on `I`. -/
 def IsStreamlineCurveOn (V : Vec3 → Vec3) (γ : ℝ → Vec3) (I : Set ℝ) : Prop :=
-  (∀ s ∈ I, ∀ l : Fin 3, V (γ s) l ≠ 0) ∧
+  (∀ s ∈ I, DifferentiableAt ℝ γ s) ∧
+    (∀ s ∈ I, ∀ l : Fin 3, V (γ s) l ≠ 0) ∧
     ∀ s ∈ I,
       deriv (fun τ ↦ γ τ 0) s / V (γ s) 0 = deriv (fun τ ↦ γ τ 1) s / V (γ s) 1 ∧
         deriv (fun τ ↦ γ τ 1) s / V (γ s) 1 = deriv (fun τ ↦ γ τ 2) s / V (γ s) 2
+
+/-- Unfolding lemma for `IsStreamlineCurveOn`. -/
+theorem isStreamlineCurveOn_def (V : Vec3 → Vec3) (γ : ℝ → Vec3) (I : Set ℝ) :
+    IsStreamlineCurveOn V γ I ↔
+      (∀ s ∈ I, DifferentiableAt ℝ γ s) ∧
+        (∀ s ∈ I, ∀ l : Fin 3, V (γ s) l ≠ 0) ∧
+        ∀ s ∈ I,
+          deriv (fun τ ↦ γ τ 0) s / V (γ s) 0 = deriv (fun τ ↦ γ τ 1) s / V (γ s) 1 ∧
+            deriv (fun τ ↦ γ τ 1) s / V (γ s) 1 = deriv (fun τ ↦ γ τ 2) s / V (γ s) 2 := by
+  exact Iff.rfl
 
 /-- Every steady integral curve `γ' = V ∘ γ` with nonvanishing velocity components satisfies the
 streamline equations on `I`. -/
@@ -245,7 +257,7 @@ theorem isStreamlineCurveOn_of_integralCurve {V : Vec3 → Vec3} {γ : ℝ → V
     (hγ : ∀ s ∈ I, HasDerivAt γ (V (γ s)) s)
     (hV : ∀ s ∈ I, ∀ l : Fin 3, V (γ s) l ≠ 0) :
     IsStreamlineCurveOn V γ I := by
-  refine ⟨hV, fun s hs ↦ ?_⟩
+  refine ⟨fun s hs ↦ (hγ s hs).differentiableAt, hV, fun s hs ↦ ?_⟩
   have d0 := (coord_hasDerivAt_of_vec3 (hγ s hs) 0).deriv
   have d1 := (coord_hasDerivAt_of_vec3 (hγ s hs) 1).deriv
   have d2 := (coord_hasDerivAt_of_vec3 (hγ s hs) 2).deriv
@@ -456,11 +468,18 @@ theorem exists_streamline_reduced_dx1_local {V : ℝ → Vec3 → Vec3} {μ : �
 def nullclineOn (V : ℝ → Vec3 → Vec3) (μ : ℝ) (l : Fin 3) (Λ : Set Vec3) : Set Vec3 :=
   {x ∈ Λ | V μ x l = 0}
 
-/-- The zeros of a gradient field $\vec V = \nabla h(\cdot; \mu)$ in $\Lambda$ coincide with the
-critical set of $h(\cdot; \mu)$ in $\Lambda$. -/
+/-- Unfolding lemma for `nullclineOn`. -/
+theorem nullclineOn_def (V : ℝ → Vec3 → Vec3) (μ : ℝ) (l : Fin 3) (Λ : Set Vec3) :
+    nullclineOn V μ l Λ = {x ∈ Λ | V μ x l = 0} := by rfl
+
+/-- When $h(\cdot; \mu)$ is differentiable on $\Lambda$, the zeros of a gradient field
+$\vec V = \nabla h(\cdot; \mu)$ in $\Lambda$ coincide with the critical set of $h(\cdot; \mu)$
+in $\Lambda$. -/
 theorem equilibriaSetOn_gradient_eq_criticalSetOn (h : ℝ → Vec3 → ℝ) (μ : ℝ)
-    (Λ : Set Vec3) :
-    equilibriaSetOn (gradient (h μ)) Λ = criticalSetOn (h μ) Λ := rfl
+    (Λ : Set Vec3) (hh : ∀ x ∈ Λ, DifferentiableAt ℝ (h μ) x) :
+    equilibriaSetOn (gradient (h μ)) Λ = criticalSetOn (h μ) Λ := by
+  ext x
+  exact ⟨fun ⟨hx, hg⟩ ↦ ⟨hx, hh x hx, hg⟩, fun ⟨hx, _, hg⟩ ↦ ⟨hx, hg⟩⟩
 
 /-- Unconditionally for all $\Lambda \subset \mathbb{R}^3$, the intersection of the $x_0$-,
 $x_1$-, and $x_2$-nullclines in $\Lambda$ equals the set of equilibria in $\Lambda$. -/
@@ -479,8 +498,16 @@ def IsVekuaMeridionalPairOn (α : ℝ) (u₀ uRho : Vec2 → ℝ) (U : Set Vec2)
     p 1 * (partialDeriv 0 u₀ p - partialDeriv 1 uRho p) + (α - 1) * uRho p = 0 ∧
       partialDeriv 1 u₀ p = -partialDeriv 0 uRho p
 
+/-- Unfolding lemma for `IsVekuaMeridionalPairOn`. -/
+theorem isVekuaMeridionalPairOn_def (α : ℝ) (u₀ uRho : Vec2 → ℝ) (U : Set Vec2) :
+    IsVekuaMeridionalPairOn α u₀ uRho U ↔
+      ∀ p ∈ U,
+        p 1 * (partialDeriv 0 u₀ p - partialDeriv 1 uRho p) + (α - 1) * uRho p = 0 ∧
+          partialDeriv 1 u₀ p = -partialDeriv 0 uRho p := by
+  exact Iff.rfl
+
 /-- Velocity-form meridional system in the $(x_0, \rho)$ meridian half-plane for `(V₀, VRho)`. -/
-def IsMeridionalVelocityPairOn (α : ℝ) (V₀ VRho : Vec2 → ℝ) (U : Set Vec2) : Prop :=
+@[expose] def IsMeridionalVelocityPairOn (α : ℝ) (V₀ VRho : Vec2 → ℝ) (U : Set Vec2) : Prop :=
   ∀ p ∈ U,
     p 1 * (partialDeriv 0 V₀ p + partialDeriv 1 VRho p) - (α - 1) * VRho p = 0 ∧
       partialDeriv 1 V₀ p = partialDeriv 0 VRho p
@@ -495,13 +522,13 @@ theorem isVekuaMeridionalPairOn_neg_iff (α : ℝ) (V₀ VRho : Vec2 → ℝ) (U
 
 /-- 3D meridional vector field $\vec V = (V_0(x_0, \rho), (x_1/\rho) V_\rho(x_0, \rho),
 (x_2/\rho) V_\rho(x_0, \rho))$ lifted from `(V₀, VRho)` on the meridian plane. -/
-def meridionalField3 (V₀ VRho : Vec2 → ℝ) (x : Vec3) : Vec3 :=
+@[expose] def meridionalField3 (V₀ VRho : Vec2 → ℝ) (x : Vec3) : Vec3 :=
   vec3 (V₀ (vec2 (x 0) (cylRho x)))
     (x 1 / cylRho x * VRho (vec2 (x 0) (cylRho x)))
     (x 2 / cylRho x * VRho (vec2 (x 0) (cylRho x)))
 
 /-- Explicit $3 \times 3$ Jacobian matrix of a potential meridional field in $\mathbb{R}^3$. -/
-def meridionalJacobianMatrix (α x₁ x₂ vr d₀vr d₁vr : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def meridionalJacobianMatrix (α x₁ x₂ vr d₀vr d₁vr : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   let ρ : ℝ := Real.sqrt (x₁ ^ 2 + x₂ ^ 2)
   ![![-d₁vr + (vr / ρ) * (α - 1), d₀vr * (x₁ / ρ), d₀vr * (x₂ / ρ)],
     ![d₀vr * (x₁ / ρ), d₁vr * (x₁ ^ 2 / ρ ^ 2) + (vr / ρ) * (x₂ ^ 2 / ρ ^ 2),
@@ -761,7 +788,7 @@ theorem meridionalField3_isCylLayered_and_jacobian {α : ℝ} {V₀ VRho : Vec2 
       (rw [d20]; rfl) | (rw [d21]; rfl) | (rw [d22]; rfl)
 
 /-- Discriminant radicand appearing in the meridional characteristic roots. -/
-def meridionalDiscriminant (α x₁ x₂ vr d₀vr d₁vr : ℝ) : ℝ :=
+@[expose] def meridionalDiscriminant (α x₁ x₂ vr d₀vr d₁vr : ℝ) : ℝ :=
   let ρ : ℝ := Real.sqrt (x₁ ^ 2 + x₂ ^ 2)
   (α - 1) ^ 2 / 4 * (vr / ρ) ^ 2 - (α - 1) * (vr / ρ) * d₁vr + d₀vr ^ 2 + d₁vr ^ 2
 
@@ -779,15 +806,15 @@ theorem meridionalDiscriminant_eq_sum_sq (α x₁ x₂ vr d₀vr d₁vr : ℝ) :
   exact ⟨heq, by rw [heq]; positivity⟩
 
 /-- Characteristic root $\lambda_0 = V_\rho / \rho$ of `meridionalJacobianMatrix`. -/
-def meridionalEig0 (x₁ x₂ vr : ℝ) : ℝ := vr / Real.sqrt (x₁ ^ 2 + x₂ ^ 2)
+@[expose] def meridionalEig0 (x₁ x₂ vr : ℝ) : ℝ := vr / Real.sqrt (x₁ ^ 2 + x₂ ^ 2)
 
 /-- Characteristic root $\lambda_1$ (plus branch) of `meridionalJacobianMatrix`. -/
-def meridionalEig1 (α x₁ x₂ vr d₀vr d₁vr : ℝ) : ℝ :=
+@[expose] def meridionalEig1 (α x₁ x₂ vr d₀vr d₁vr : ℝ) : ℝ :=
   (α - 1) / 2 * (vr / Real.sqrt (x₁ ^ 2 + x₂ ^ 2)) +
     Real.sqrt (meridionalDiscriminant α x₁ x₂ vr d₀vr d₁vr)
 
 /-- Characteristic root $\lambda_2$ (minus branch) of `meridionalJacobianMatrix`. -/
-def meridionalEig2 (α x₁ x₂ vr d₀vr d₁vr : ℝ) : ℝ :=
+@[expose] def meridionalEig2 (α x₁ x₂ vr d₀vr d₁vr : ℝ) : ℝ :=
   (α - 1) / 2 * (vr / Real.sqrt (x₁ ^ 2 + x₂ ^ 2)) -
     Real.sqrt (meridionalDiscriminant α x₁ x₂ vr d₀vr d₁vr)
 
@@ -931,14 +958,14 @@ theorem meridionalJacobianMatrix_det_eq_zero_iff {α x₁ x₂ vr d₀vr d₁vr 
 /-- $\alpha$-meridional mapping of the first kind ($u = u_0 + i u_1 + j u_2$) for $\alpha \ne 0$
 on a simply connected open domain $\Lambda \subset \{x \mid x_1 \ne 0 \land x_2 \ne 0\}$
 (Definition 24, `Bryukhov-arXiv-15Sep26-3D.tex:1434-1442`). -/
-def IsAlphaMeridionalFirstKind (α : ℝ) (u : Vec3 → Vec3) (Λ : Set Vec3) : Prop :=
+@[expose] def IsAlphaMeridionalFirstKind (α : ℝ) (u : Vec3 → Vec3) (Λ : Set Vec3) : Prop :=
   α ≠ 0 ∧ IsOpen Λ ∧ IsSimplyConnected Λ ∧ (∀ x ∈ Λ, x 1 ≠ 0 ∧ x 2 ≠ 0) ∧
     ContDiffOn ℝ 1 u Λ ∧ IsAxialCRTripleOn α u Λ ∧ ∀ x ∈ Λ, x 2 * u x 1 = x 1 * u x 2
 
 /-- $\alpha$-meridional mapping of the second kind ($\overline{u} = u_0 - i u_1 - j u_2$) for
 $\alpha \ne 0$ on a simply connected open domain $\Lambda \subset \{x \mid x_1 \ne 0 \land
 x_2 \ne 0\}$ (Definition 24, `Bryukhov-arXiv-15Sep26-3D.tex:1434-1442`). -/
-def IsAlphaMeridionalSecondKind (α : ℝ) (V : Vec3 → Vec3) (Λ : Set Vec3) : Prop :=
+@[expose] def IsAlphaMeridionalSecondKind (α : ℝ) (V : Vec3 → Vec3) (Λ : Set Vec3) : Prop :=
   α ≠ 0 ∧ IsOpen Λ ∧ IsSimplyConnected Λ ∧ (∀ x ∈ Λ, x 1 ≠ 0 ∧ x 2 ≠ 0) ∧
     ContDiffOn ℝ 1 V Λ ∧ IsAxialCRTripleOn α (conjField3 V) Λ ∧
     ∀ x ∈ Λ, x 2 * V x 1 = x 1 * V x 2
@@ -1033,14 +1060,14 @@ theorem isAlphaMeridionalSecondKind_meridionalField3_jacobian {α : ℝ} {V₀ V
 
 /-- Harmonic meridional mapping of the first kind ($u = u_0 + i u_1 + j u_2$ solving $(R)$,
 Definition 25, `Bryukhov-arXiv-15Sep26-3D.tex:1455-1463`). -/
-def IsHarmonicMeridionalFirstKind (u : Vec3 → Vec3) (Λ : Set Vec3) : Prop :=
+@[expose] def IsHarmonicMeridionalFirstKind (u : Vec3 → Vec3) (Λ : Set Vec3) : Prop :=
   IsOpen Λ ∧ IsSimplyConnected Λ ∧ (∀ x ∈ Λ, x 1 ≠ 0 ∧ x 2 ≠ 0) ∧
     ContDiffOn ℝ 1 u Λ ∧ IsMonogenicTripleOn u Λ ∧ ∀ x ∈ Λ, x 2 * u x 1 = x 1 * u x 2
 
 /-- Harmonic meridional mapping of the second kind ($\overline{u} = u_0 - i u_1 - j u_2$ where
 $u$ solves $(R)$, equivalently Riesz potential meridional field $\vec V$; Definition 25,
 `Bryukhov-arXiv-15Sep26-3D.tex:1455-1463`). -/
-def IsHarmonicMeridionalSecondKind (V : Vec3 → Vec3) (Λ : Set Vec3) : Prop :=
+@[expose] def IsHarmonicMeridionalSecondKind (V : Vec3 → Vec3) (Λ : Set Vec3) : Prop :=
   IsOpen Λ ∧ IsSimplyConnected Λ ∧ (∀ x ∈ Λ, x 1 ≠ 0 ∧ x 2 ≠ 0) ∧
     ContDiffOn ℝ 1 V Λ ∧ IsMonogenicTripleOn (conjField3 V) Λ ∧
     ∀ x ∈ Λ, x 2 * V x 1 = x 1 * V x 2
@@ -1289,13 +1316,15 @@ theorem exists_potential_of_isAlphaMeridionalSecondKind
   exact ⟨h, hh, hgrad, hpde, hmer_h⟩
 
 /-- Reduced-quaternion $\alpha$-meridional function of the first kind ($u_0 + i u_1 + j u_2$). -/
-def IsAlphaMeridionalFuncFirstKind (α : ℝ) (u : Vec3 → Quaternion ℝ) (Λ : Set Vec3) : Prop :=
+@[expose] def IsAlphaMeridionalFuncFirstKind (α : ℝ) (u : Vec3 → Quaternion ℝ) (Λ : Set Vec3) :
+    Prop :=
   (∀ x ∈ Λ, (u x).imK = 0) ∧
     IsAlphaMeridionalFirstKind α (fun x ↦ vec3OfQuat (u x)) Λ
 
 /-- Reduced-quaternion $\alpha$-meridional function of the second kind ($\overline{u} = u_0 - i u_1
 - j u_2$). -/
-def IsAlphaMeridionalFuncSecondKind (α : ℝ) (V : Vec3 → Quaternion ℝ) (Λ : Set Vec3) : Prop :=
+@[expose] def IsAlphaMeridionalFuncSecondKind (α : ℝ) (V : Vec3 → Quaternion ℝ) (Λ : Set Vec3) :
+    Prop :=
   (∀ x ∈ Λ, (V x).imK = 0) ∧
     IsAlphaMeridionalSecondKind α (fun x ↦ vec3OfQuat (V x)) Λ
 

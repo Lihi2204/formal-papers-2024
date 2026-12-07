@@ -32,7 +32,7 @@ Finite-history factorization (`smagEval`), domain invariance of the dual iterate
 
 ## Source correspondence
 
-From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v3`):
+From `SLDC_arxiv_v3.tex` (`arXiv:2405.18577v4`):
 - Algorithm 1 (`\label{algo:1}`, L433--449) trajectory measurability, product-measure
   factorization, and second-moment integrability needed for `\label{lem:2}`,
   and `\label{thm:1_full}`.

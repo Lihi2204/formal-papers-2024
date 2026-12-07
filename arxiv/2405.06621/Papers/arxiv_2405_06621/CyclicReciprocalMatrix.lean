@@ -67,7 +67,7 @@ Correcting Burst and Random Erasures* (`arXiv:2405.06621v1`,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_06621
 
@@ -88,7 +88,7 @@ def IsZeroCoeffRun (p : R[X]) (i₁ s : ℕ) : Prop :=
 /-- Defining equation for `IsZeroCoeffRun`. -/
 theorem isZeroCoeffRun_def (p : R[X]) (i₁ s : ℕ) :
     IsZeroCoeffRun p i₁ s =
-      (i₁ + s < p.natDegree ∧ ∀ m : ℕ, i₁ < m → m ≤ i₁ + s → p.coeff m = 0) :=
+      (i₁ + s < p.natDegree ∧ ∀ m : ℕ, i₁ < m → m ≤ i₁ + s → p.coeff m = 0) := by
   rfl
 
 /-- Equivalence characterization of `IsZeroCoeffRun`. -/
@@ -120,7 +120,7 @@ noncomputable def maxZeroRun (p : R[X]) : ℕ :=
 
 /-- Defining equation for `maxZeroRun`. -/
 theorem maxZeroRun_def (p : R[X]) :
-    maxZeroRun p = sSup {s : ℕ | ∃ i₁ : ℕ, IsZeroCoeffRun p i₁ s} :=
+    maxZeroRun p = sSup {s : ℕ | ∃ i₁ : ℕ, IsZeroCoeffRun p i₁ s} := by
   rfl
 
 /-- The set of zero-coefficient run lengths of `p` is bounded above by `p.natDegree - 1`. -/
@@ -233,14 +233,14 @@ def cyclicReciprocalParityCheck (n k : ℕ) (h : R[X]) : Matrix (Fin (n - k)) (F
 /-- Defining equation for `cyclicReciprocalParityCheck`. -/
 theorem cyclicReciprocalParityCheck_def (n k : ℕ) (h : R[X]) :
     cyclicReciprocalParityCheck n k h =
-      Matrix.of fun r c ↦ if r.1 ≤ c.1 ∧ c.1 ≤ r.1 + k then h.coeff (c.1 - r.1) else 0 :=
+      Matrix.of fun r c ↦ if r.1 ≤ c.1 ∧ c.1 ≤ r.1 + k then h.coeff (c.1 - r.1) else 0 := by
   rfl
 
 /-- Entry evaluation of `cyclicReciprocalParityCheck`. -/
 @[simp, grind =]
 theorem cyclicReciprocalParityCheck_apply (n k : ℕ) (h : R[X]) (r : Fin (n - k)) (c : Fin n) :
     cyclicReciprocalParityCheck n k h r c =
-      if r.1 ≤ c.1 ∧ c.1 ≤ r.1 + k then h.coeff (c.1 - r.1) else 0 :=
+      if r.1 ≤ c.1 ∧ c.1 ≤ r.1 + k then h.coeff (c.1 - r.1) else 0 := by
   rfl
 
 /-- Entries strictly below the main diagonal vanish in `cyclicReciprocalParityCheck`. -/
@@ -437,7 +437,7 @@ noncomputable def cyclicCodeGenPoly {n : ℕ} [NeZero n]
 /-- Explicit unfolding equation for `cyclicCodeGenPoly`. -/
 theorem cyclicCodeGenPoly_def {n : ℕ} [NeZero n]
     {C : TauCeti.LinearCode F (Fin n)} (hC : TauCeti.IsCyclicCode C) :
-    cyclicCodeGenPoly hC = ((InformationTheory.cyclicCodeGenPolyEquiv F n).symm ⟨C, hC⟩).1 := rfl
+    cyclicCodeGenPoly hC = ((InformationTheory.cyclicCodeGenPolyEquiv F n).symm ⟨C, hC⟩).1 := by rfl
 
 theorem monic_cyclicCodeGenPoly {n : ℕ} [NeZero n]
     {C : TauCeti.LinearCode F (Fin n)} (hC : TauCeti.IsCyclicCode C) :
@@ -463,7 +463,7 @@ noncomputable def cyclicCodeCheckPoly {n : ℕ} [NeZero n]
 /-- Explicit unfolding equation for `cyclicCodeCheckPoly`. -/
 theorem cyclicCodeCheckPoly_def {n : ℕ} [NeZero n]
     {C : TauCeti.LinearCode F (Fin n)} (hC : TauCeti.IsCyclicCode C) :
-    cyclicCodeCheckPoly hC = (X ^ n - 1) / cyclicCodeGenPoly hC := rfl
+    cyclicCodeCheckPoly hC = (X ^ n - 1) / cyclicCodeGenPoly hC := by rfl
 
 theorem cyclicCodeCheckPoly_mul_cyclicCodeGenPoly {n : ℕ} [NeZero n]
     {C : TauCeti.LinearCode F (Fin n)} (hC : TauCeti.IsCyclicCode C) :
@@ -499,11 +499,11 @@ noncomputable def cyclicCodeReciprocalPoly {n : ℕ} [NeZero n]
 /-- Explicit unfolding equation for `cyclicCodeReciprocalPoly`. -/
 theorem cyclicCodeReciprocalPoly_def {n : ℕ} [NeZero n]
     {C : TauCeti.LinearCode F (Fin n)} (hC : TauCeti.IsCyclicCode C) :
-    cyclicCodeReciprocalPoly hC = (cyclicCodeCheckPoly hC).reverse := rfl
+    cyclicCodeReciprocalPoly hC = (cyclicCodeCheckPoly hC).reverse := by rfl
 
 /-- `cyclicReciprocalParityCheck n (Module.finrank F C) (cyclicCodeReciprocalPoly hC)` is a
 parity-check matrix for any cyclic linear code `C : TauCeti.LinearCode F (Fin n)`
-(`extended_v1.tex`, Eq. `\label{eq:pcm}`, lines 291–301). -/
+(`extended_v1.tex`, Eq. (1), lines 291–301). -/
 theorem isParityCheckMatrix_cyclicReciprocalParityCheck_of_isCyclicCode {n : ℕ} [NeZero n]
     {C : TauCeti.LinearCode F (Fin n)} (hC : TauCeti.IsCyclicCode C) :
     C.IsParityCheckMatrix

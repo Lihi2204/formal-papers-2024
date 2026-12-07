@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yingru Li, "Simple, unified analysis of
-   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v1),
+   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v4),
    https://arxiv.org/abs/2402.10232. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,11 +22,11 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 
 /-!
-# Counterexamples and Source-Discrepancy Analysis for `arXiv:2402.10232v1`
+# Counterexamples and Source-Discrepancy Analysis for `arXiv:2402.10232v4`
 
 This module formalizes compiling, genuine-carrier counterexamples under all standing assumptions
 for six minor statement and proof discrepancies identified in Yingru Li, *"Simple, unified
-analysis of Johnson-Lindenstrauss with applications"* (`arXiv:2402.10232v1`):
+analysis of Johnson-Lindenstrauss with applications"* (`arXiv:2402.10232v4`):
 
 1. **`thm:hdhw-diag` (`appendix/nnd-hdhw.tex:2-10`)**: `thm_hdhw_diag_counterexample` exhibits
    `n = 1`, `m = 1`, `A = 1`, `X₀ = rademacherEuclideanVec (Fin 1)` satisfying independence, mean

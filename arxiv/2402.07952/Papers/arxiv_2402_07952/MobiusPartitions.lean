@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Romulo L. Cruz-Simbron (Romulo Leoncio Cruz
-Simbron), "On the inverse Möbius transformation and unrestricted partitions", arXiv:2402.07952v1,
-https://arxiv.org/abs/2402.07952v1. Original paper copyright (c) 2024 the author(s), licensed
+Simbron), "On the inverse Möbius transformation and unrestricted partitions", arXiv:2402.07952v2,
+https://arxiv.org/abs/2402.07952v2. Original paper copyright (c) 2024 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -75,7 +75,7 @@ specializations at `t = -1` and concrete intended-domain witnesses at `n = 6`:
 
 ## Source correspondence
 
-Source preprint: `arXiv:2402.07952v1` (`p_mobius_paper.tex`):
+Source preprint: `arXiv:2402.07952v2` (`p_mobius_paper.tex`):
 
 * Section 2, Theorem 4 (Equation (2.4), lines 138–144) and Section 3, Proof of Theorem 4
   (lines 458–487):
@@ -100,7 +100,7 @@ Source preprint: `arXiv:2402.07952v1` (`p_mobius_paper.tex`):
   `Papers.arxiv_2402_07952.sum_partition_smallestPart_eq_card_oddDivisors`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset PowerSeries PowerSeries.WithPiTopology
 

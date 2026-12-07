@@ -20,9 +20,9 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 /-!
 # Discounted Dynkin Identity, Characteristic Function, and Integral Generator Equation
 
-Discounted Itô–Dynkin expectation identity (`\eqref{eq:itoO-U-expectation}`), infinite-horizon
+Discounted Itô–Dynkin expectation identity (`Eq. (19)`), infinite-horizon
 Green-operator inversion, exact closed-form characteristic function `levyOUCharFun`, frequency
-derivative `deriv_levyOUCharFun`, and integral generator equation (`\eqref{eq:hxtz}`) for the
+derivative `deriv_levyOUCharFun`, and integral generator equation (`Eq. (22)`) for the
 Lévy-driven Ornstein–Uhlenbeck process (`lines 796–864` of `arXiv:2411.08796v1`).
 
 ## Main declarations
@@ -39,25 +39,24 @@ Lévy-driven Ornstein–Uhlenbeck process (`lines 796–864` of `arXiv:2411.0879
 
 ## Source correspondence
 
-* `crocce_mordecki_OSP_jumps.tex` (`arXiv:2411.08796v1`,
-  `\label{section:application}`):
-  * `\label{eq:itoO-U-expectation}` (`lines 796–810`):
+* `crocce_mordecki_OSP_jumps.tex` (`arXiv:2411.08796v1`, Section 4):
+  * `Eq. (19)` (`lines 796–810`):
     `integral_exp_neg_mul_levyOUProcess_sub_eq`,
     `tendsto_exp_neg_mul_integral_levyOUProcess`,
     `integral_Ioi_integral_levyOUProcess_eq`.
-  * `\label{eq:hxtz}` (`lines 827–844`): `levyOUCharFun`, `levyOUCharFun_eq`,
+  * `Eq. (22)` (`lines 827–844`): `levyOUCharFun`, `levyOUCharFun_eq`,
     `deriv_levyOUCharFun`, `levyOUCharFun_sub_exp_eq_integral`,
     `levyOUCharFun_one_sub_exp_eq_integral`.
 
 ## Formalization notes
 
-* Section 4, lines 831–843 (`\eqref{eq:hxtz}`, `arXiv:2411.08796v1`): the diffusion generator term
+* Section 4, lines 831–843 (`Eq. (22)`, `arXiv:2411.08796v1`): the diffusion generator term
   is written $-\frac{z^2}{2}$, specializing the general volatility parameter $\sigma$ of line 754
   to $\sigma = 1$. Both the general-$\sigma$ identity (`levyOUCharFun_sub_exp_eq_integral`) and
   the $\sigma = 1$ specialization (`levyOUCharFun_one_sub_exp_eq_integral`) are formalized here.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Function MeasureTheory ProbabilityTheory Set TopologicalSpace
@@ -69,7 +68,7 @@ namespace Papers.arxiv_2411_08796
 
 section DiscountedDynkinAndGreen
 
-/-- **Discounted Itô–Dynkin expectation identity (`\eqref{eq:itoO-U-expectation}`, line 798)**:
+/-- **Discounted Itô–Dynkin expectation identity (`Eq. (19)`, line 798)**:
 for `0 < γ`, `0 ≤ lam`, `0 < β`, `0 ≤ t`, and `α σ x : ℝ`,
 `𝔼_x[e^{-α t} X_t] - x = -𝔼_x[∫_0^t (X_{s^-} (α + γ) - λ / β) e^{-α s} ds]`. -/
 theorem integral_exp_neg_mul_levyOUProcess_sub_eq {γ : ℝ} (hγ : 0 < γ) {lam β : ℝ}
@@ -306,17 +305,13 @@ theorem integral_Ioi_integral_levyOUProcess_eq {α γ : ℝ} (hα : 0 < α) (hγ
         Real.exp (-α * s) := by
     refine setIntegral_congr_fun measurableSet_Ioi fun s hs ↦ ?_
     dsimp [f]
-    change (((1 - Real.exp (-γ * s)) * (lam / (β * γ)) + x * Real.exp (-γ * s)) * (α + γ) -
-        lam / β) * Real.exp (-α * s) =
-      ((∫ ω, levyOUProcess γ σ lam β x s ω ∂(levyOUNoiseMeasure lam β)) * (α + γ) - lam / β) *
-        Real.exp (-α * s)
     rw [integral_levyOUProcess hγ hlam hβ σ x hs.le]
   rw [← hcongr_Ioi]
   exact tendsto_nhds_unique hlim_lhs (hlim_int.congr' heq_t.symm)
 
 end DiscountedDynkinAndGreen
 
-/-! ### Exact characteristic function and integral generator equation (`\eqref{eq:hxtz}`) -/
+/-! ### Exact characteristic function and integral generator equation (`Eq. (22)`) -/
 
 section CharacteristicFunctionAndGenerator
 
@@ -330,7 +325,8 @@ noncomputable def levyOUCharFun (γ σ lam β x t z : ℝ) : ℂ :=
 theorem levyOUCharFun_def (γ σ lam β x t z : ℝ) :
     levyOUCharFun γ σ lam β x t z =
       ∫ ω, Complex.exp (Complex.I * (z : ℂ) * (levyOUProcess γ σ lam β x t ω : ℂ))
-        ∂(levyOUNoiseMeasure lam β) := rfl
+        ∂(levyOUNoiseMeasure lam β) := by
+  rw [levyOUCharFun]
 
 @[simp, grind =]
 theorem levyOUCharFun_zero_freq (γ σ lam β x t : ℝ) :
@@ -876,7 +872,7 @@ theorem deriv_levyOUCharFun {γ : ℝ} (_hγ : 0 < γ) {lam β : ℝ} (hlam : 0 
       exact hlin.cexp.congr_deriv (by ring))).2
   exact hhasDeriv.deriv
 
-/-- **Integral generator equation (`\eqref{eq:hxtz}`, lines 836–844)** for general volatility `σ`:
+/-- **Integral generator equation (`Eq. (22)`, lines 836–844)** for general volatility `σ`:
 for `0 < γ`, `0 ≤ lam`, `0 < β`, `0 ≤ t`, and `σ x z : ℝ`,
 `h(x, t, z) - e^{i z x} =`
 `∫_0^t (-γ z ∂_z h(x, s, z) + (-σ^2 z^2 / 2 + λ i z / (β - i z)) h(x, s, z)) ds`. -/
@@ -1068,7 +1064,7 @@ theorem levyOUCharFun_sub_exp_eq_integral {γ : ℝ} (hγ : 0 < γ) {lam β : �
   have hH0 : H 0 z = Complex.exp (Complex.I * (z : ℂ) * (x : ℂ)) := by simp [H]
   rw [hcongr_int, hftc, hH0, hH_eq ht z]
 
-/-- **Integral generator equation (`\eqref{eq:hxtz}`, line 843)** specialized to `σ = 1`:
+/-- **Integral generator equation (`Eq. (22)`, line 843)** specialized to `σ = 1`:
 for `0 < γ`, `0 ≤ lam`, `0 < β`, `0 ≤ t`, and `x z : ℝ`,
 `h(x, t, z) - e^{i z x} =`
 `∫_0^t (-γ z ∂_z h(x, s, z) + (-z^2 / 2 + λ i z / (β - i z)) h(x, s, z)) ds`. -/

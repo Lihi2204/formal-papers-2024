@@ -1,14 +1,5 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Carmine Delle Femine, "KKT-Informed Neural
-   Network", arXiv:2409.09087, https://arxiv.org/abs/2409.09087v1. Original paper copyright (c)
-   2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Carmine Delle Femine, "KKT-Informed Neural
@@ -82,25 +73,31 @@ Optimization Problems* (`arXiv:2409.09087v1`, Section 4):
 ## Source correspondence
 
 Anchored to `Preprint.tex` (`arXiv:2409.09087v1`):
-- `\label{problem-description}`, `\label{fig:set}` (Section 4.1, lines 317–414): capability
+- Section 4.1 (Problem description, Figure 1, lines 317–414): capability
   parameters, boundary lines, feasible set, Slater point, projection objective, optimal setpoint,
   and standard-form matrices $G, h$.
-- `\label{experimental-results}` (Section 4.2, lines 431–452): `setpointOfTheta`,
+- Section 4.2 (Experimental results, lines 431–452): `setpointOfTheta`,
   `generatorParamsOfTheta`, `InTrainingSupport`, `isValid_generatorParamsOfTheta`.
-- `\label{evaluation}` (Section 4.2.2, lines 520–526): `generator1Params`, `generator2Params`.
+- Section 4.2.2 (Evaluation, lines 520–526): `generator1Params`, `generator2Params`.
 
 ## Formalization Notes
 
-- **Section 4.1, standard-form matrix $G$ (`\label{problem-description}`, lines 403–406 of
+- **Section 4.1, standard-form matrix $G$ (Problem description, lines 403–406 of
   `arXiv:2409.09087v1`)**: column 7 of $G^T$ prints second-row entry $+1$, making row 7 of
   $G x - h \le 0$ equal to $\tau^{(2)}_g P + Q + \rho^{(2)}_g \le 0$, which duplicates row 6
   (`erratum1_literalGeneratorG_row6_eq_row5`) and omits $Q \ge \tau^{(2)}_g P + \rho^{(2)}_g$
   (`erratum1_literalPolyhedron_ne_generatorFeasibleSet_gen1`). Setting entry `(6, 1)` of $G$ to `-1`
   (`generatorG`) recovers $\mathcal{D}$ whenever $P^{\mathrm{(max)}}_{g,t} \le \overline{P}_g$
   (`repairedPolyhedron_eq_generatorFeasibleSet`).
+- **Section 4.1, strict threshold domain $0 < P_g^+ < \overline{P}_g$
+  (Problem description, line 322 vs. lines 336, 338)**: line 322 writes
+  $P_g^+ \in ]0, \overline{P}_g]$, whereas lines 336 and 338 divide by $\overline{P}_g - P_g^+$.
+  `GeneratorParams.IsValid` and `InTrainingSupport` enforce $0 < P_g^+ < \overline{P}_g$ so that
+  $\overline{P}_g - P_g^+ > 0$ and the capability slopes $\tau^{(1)}_g, \tau^{(2)}_g$ are
+  well-defined without division by zero.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped Topology InnerProductSpace NNReal ContDiff
@@ -129,7 +126,7 @@ namespace GeneratorParams
 /-- Domain validity predicate for physical generator capability parameters:
 $0 < P_g^+ < \overline{P}_g$, $0 < Q_g^+ \le \overline{Q}_g$, and
 $0 \le P^{\mathrm{(max)}}_{g,t} \le \overline{P}_g$, ensuring $\overline{P}_g - P_g^+ > 0$. -/
-def IsValid (gp : GeneratorParams) : Prop :=
+@[expose] def IsValid (gp : GeneratorParams) : Prop :=
   0 < gp.pPlus ∧ gp.pPlus < gp.pBar ∧ 0 < gp.qPlus ∧ gp.qPlus ≤ gp.qBar ∧
     0 ≤ gp.pMax ∧ gp.pMax ≤ gp.pBar
 lemma isValid_def (gp : GeneratorParams) :
@@ -154,7 +151,7 @@ theorem IsValid.qBar_pos {gp : GeneratorParams} (hgp : gp.IsValid) : 0 < gp.qBar
 
 /-- Non-degenerate operating regime in which `gp.IsValid` holds and available active power is
 strictly positive ($P^{\mathrm{(max)}}_{g,t} > 0$), guaranteeing a nonempty capability interior. -/
-def HasPosMaxPower (gp : GeneratorParams) : Prop := gp.IsValid ∧ 0 < gp.pMax
+@[expose] def HasPosMaxPower (gp : GeneratorParams) : Prop := gp.IsValid ∧ 0 < gp.pMax
 lemma hasPosMaxPower_def (gp : GeneratorParams) :
     gp.HasPosMaxPower = (gp.IsValid ∧ 0 < gp.pMax) := rfl
 @[simp, grind =] lemma hasPosMaxPower_iff {gp : GeneratorParams} :
@@ -167,24 +164,26 @@ theorem HasPosMaxPower.pMax_pos {gp : GeneratorParams} (hgp : gp.HasPosMaxPower)
   hgp.2
 
 /-- Upper capability slope $\tau^{(1)}_g = (Q_g^+ - \overline{Q}_g) / (\overline{P}_g - P_g^+)$. -/
+@[expose]
 noncomputable def tau1 (gp : GeneratorParams) : ℝ := (gp.qPlus - gp.qBar) / (gp.pBar - gp.pPlus)
 lemma tau1_def (gp : GeneratorParams) : gp.tau1 = (gp.qPlus - gp.qBar) / (gp.pBar - gp.pPlus) := rfl
 /-- Upper reactive capability intercept $\rho^{(1)}_g = \overline{Q}_g - \tau^{(1)}_g P_g^+$. -/
-noncomputable def rho1 (gp : GeneratorParams) : ℝ := gp.qBar - gp.tau1 * gp.pPlus
+@[expose] noncomputable def rho1 (gp : GeneratorParams) : ℝ := gp.qBar - gp.tau1 * gp.pPlus
 lemma rho1_def (gp : GeneratorParams) : gp.rho1 = gp.qBar - gp.tau1 * gp.pPlus := rfl
 /-- Lower capability slope $\tau^{(2)}_g = (\overline{Q}_g - Q_g^+) / (\overline{P}_g - P_g^+)$. -/
+@[expose]
 noncomputable def tau2 (gp : GeneratorParams) : ℝ := (gp.qBar - gp.qPlus) / (gp.pBar - gp.pPlus)
 lemma tau2_def (gp : GeneratorParams) : gp.tau2 = (gp.qBar - gp.qPlus) / (gp.pBar - gp.pPlus) := rfl
 /-- Lower reactive capability intercept $\rho^{(2)}_g = -\overline{Q}_g - \tau^{(2)}_g P_g^+$. -/
-noncomputable def rho2 (gp : GeneratorParams) : ℝ := -gp.qBar - gp.tau2 * gp.pPlus
+@[expose] noncomputable def rho2 (gp : GeneratorParams) : ℝ := -gp.qBar - gp.tau2 * gp.pPlus
 lemma rho2_def (gp : GeneratorParams) : gp.rho2 = -gp.qBar - gp.tau2 * gp.pPlus := rfl
 
 /-- Exact slope reflection symmetry $\tau^{(2)}_g = -\tau^{(1)}_g$. -/
 theorem tau2_eq_neg_tau1 (gp : GeneratorParams) : gp.tau2 = -gp.tau1 := by
-  rw [tau2_def, tau1_def]; ring
+  rw [tau2_def gp, tau1_def gp]; ring
 /-- Exact intercept reflection symmetry $\rho^{(2)}_g = -\rho^{(1)}_g$. -/
 theorem rho2_eq_neg_rho1 (gp : GeneratorParams) : gp.rho2 = -gp.rho1 := by
-  rw [rho2_def, rho1_def, tau2_eq_neg_tau1]; ring
+  rw [rho2_def gp, rho1_def gp, tau2_eq_neg_tau1 gp]; ring
 
 /-- Under `gp.IsValid`, the upper reactive capability slope satisfies $\tau^{(1)}_g \le 0$. -/
 theorem tau1_nonpos {gp : GeneratorParams} (hgp : gp.IsValid) : gp.tau1 ≤ 0 := by
@@ -204,14 +203,14 @@ theorem rho2_neg {gp : GeneratorParams} (hgp : gp.IsValid) : gp.rho2 < 0 := by
   rw [rho2_eq_neg_rho1]; linarith [rho1_pos hgp]
 /-- Upper capability line at $P = P_g^+$: $\tau^{(1)}_g P_g^+ + \rho^{(1)}_g = \overline{Q}_g$. -/
 theorem tau1_mul_pPlus_add_rho1 (gp : GeneratorParams) :
-    gp.tau1 * gp.pPlus + gp.rho1 = gp.qBar := by rw [rho1_def]; ring
+    gp.tau1 * gp.pPlus + gp.rho1 = gp.qBar := by rw [rho1_def gp]; ring
 /-- Upper capability line at $P = \overline{P}_g$ when $P_g^+ \ne \overline{P}_g$. -/
 theorem tau1_mul_pBar_add_rho1 {gp : GeneratorParams} (hne : gp.pPlus ≠ gp.pBar) :
     gp.tau1 * gp.pBar + gp.rho1 = gp.qPlus := by
   rw [rho1_def, tau1_def]; field_simp [sub_ne_zero.mpr hne.symm]; ring
 /-- Lower capability line at $P = P_g^+$: $\tau^{(2)}_g P_g^+ + \rho^{(2)}_g = -\overline{Q}_g$. -/
 theorem tau2_mul_pPlus_add_rho2 (gp : GeneratorParams) :
-    gp.tau2 * gp.pPlus + gp.rho2 = -gp.qBar := by rw [rho2_def]; ring
+    gp.tau2 * gp.pPlus + gp.rho2 = -gp.qBar := by rw [rho2_def gp]; ring
 /-- Lower capability line at $P = \overline{P}_g$ when $P_g^+ \ne \overline{P}_g$. -/
 theorem tau2_mul_pBar_add_rho2 {gp : GeneratorParams} (hne : gp.pPlus ≠ gp.pBar) :
     gp.tau2 * gp.pBar + gp.rho2 = -gp.qPlus := by
@@ -224,7 +223,7 @@ export GeneratorParams (tau2_eq_neg_tau1 rho2_eq_neg_rho1 tau1_nonpos tau2_nonne
   tau2_mul_pBar_add_rho2)
 
 /-- Concrete generator parameters `(6, 4, 3, 2, 5)` from the capability diagram in Section 4.1. -/
-def fig1GeneratorParams : GeneratorParams := ⟨6, 4, 3, 2, 5⟩
+@[expose] def fig1GeneratorParams : GeneratorParams := ⟨6, 4, 3, 2, 5⟩
 lemma fig1GeneratorParams_def : fig1GeneratorParams = ⟨6, 4, 3, 2, 5⟩ := rfl
 /-- The diagram generator parameters `fig1GeneratorParams` satisfy `HasPosMaxPower`. -/
 theorem hasPosMaxPower_fig1GeneratorParams : fig1GeneratorParams.HasPosMaxPower := by
@@ -248,7 +247,7 @@ theorem slopes_fig1GeneratorParams :
 $\mathcal{D} = \{(P, Q) \in \mathbb{R}^2 \mid 0 \le P \le P^{\mathrm{(max)}}_{g,t},\;
 -\overline{Q}_g \le Q \le \overline{Q}_g,\; Q \le \tau^{(1)}_g P + \rho^{(1)}_g,\;
 \tau^{(2)}_g P + \rho^{(2)}_g \le Q\}$. -/
-def generatorFeasibleSet (gp : GeneratorParams) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def generatorFeasibleSet (gp : GeneratorParams) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | 0 ≤ x 0 ∧ x 0 ≤ gp.pMax ∧ -gp.qBar ≤ x 1 ∧ x 1 ≤ gp.qBar ∧
     x 1 ≤ gp.tau1 * x 0 + gp.rho1 ∧ gp.tau2 * x 0 + gp.rho2 ≤ x 1}
 lemma generatorFeasibleSet_def (gp : GeneratorParams) :
@@ -303,7 +302,7 @@ private lemma continuous_coord_fin2 (i : Fin 2) :
 theorem isClosed_generatorFeasibleSet (gp : GeneratorParams) :
     IsClosed (generatorFeasibleSet gp) := by
   have hc0 := continuous_coord_fin2 0; have hc1 := continuous_coord_fin2 1
-  rw [generatorFeasibleSet_def]
+  rw [generatorFeasibleSet_def gp]
   exact (isClosed_le continuous_const hc0).inter <| (isClosed_le hc0 continuous_const).inter <|
     (isClosed_le continuous_const hc1).inter <| (isClosed_le hc1 continuous_const).inter <|
     (isClosed_le hc1 ((continuous_const.mul hc0).add continuous_const)).inter <|
@@ -343,6 +342,7 @@ theorem isComplete_generatorFeasibleSet (gp : GeneratorParams) :
 
 /-- Canonical strict Slater interior point
 $x_{\mathrm{Slater}} = (\tfrac{1}{2} \min(P_g^+, P^{\mathrm{(max)}}_{g,t}), 0)$ of $\mathcal{D}$. -/
+@[expose]
 noncomputable def generatorSlaterPoint (gp : GeneratorParams) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![min gp.pPlus gp.pMax / 2, 0]
 lemma generatorSlaterPoint_def (gp : GeneratorParams) :
@@ -401,6 +401,7 @@ theorem generatorSlaterPoint_mem_interior {gp : GeneratorParams} (hgp : gp.HasPo
 /-! ### 3. Setpoint Projection Objective and Unique Optimal Setpoint -/
 
 /-- Half-squared Euclidean distance objective $f_a(x) = \tfrac{1}{2} \|a - x\|_2^2$. -/
+@[expose]
 noncomputable def setpointObj (a x : EuclideanSpace ℝ (Fin 2)) : ℝ := (1 / 2 : ℝ) * ‖a - x‖ ^ 2
 lemma setpointObj_def (a x : EuclideanSpace ℝ (Fin 2)) :
     setpointObj a x = (1 / 2 : ℝ) * ‖a - x‖ ^ 2 := rfl
@@ -495,7 +496,7 @@ theorem hasGradientAt_setpointObj (a x : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Unique optimal active-reactive power setpoint $x^* = \Pi_{\mathcal{D}}(a)$ obtained by
 projecting the desired setpoint $a$ onto `generatorFeasibleSet gp`. -/
-noncomputable def optimalSetpoint (gp : GeneratorParams) (hgp : gp.IsValid)
+@[expose] noncomputable def optimalSetpoint (gp : GeneratorParams) (hgp : gp.IsValid)
     (a : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   GameTheory.hilbertProjection (generatorFeasibleSet gp) (nonempty_generatorFeasibleSet hgp)
     (isComplete_generatorFeasibleSet gp) (convex_generatorFeasibleSet gp) a
@@ -571,20 +572,20 @@ theorem continuous_optimalSetpoint (gp : GeneratorParams) (hgp : gp.IsValid) :
 
 /-- The literal `7 × 2` matrix $G$ printed in Section 4.1 of `arXiv:2409.09087v1` (entry `(6, 1)`
 equal to `+1`). -/
-noncomputable def literalGeneratorG (gp : GeneratorParams) : Matrix (Fin 7) (Fin 2) ℝ :=
+@[expose] noncomputable def literalGeneratorG (gp : GeneratorParams) : Matrix (Fin 7) (Fin 2) ℝ :=
   Matrix.of ![![-1, 0], ![1, 0], ![1, 0], ![0, -1], ![0, 1], ![-gp.tau1, 1], ![gp.tau2, 1]]
 lemma literalGeneratorG_def (gp : GeneratorParams) : literalGeneratorG gp =
     Matrix.of ![![-1, 0], ![1, 0], ![1, 0], ![0, -1], ![0, 1], ![-gp.tau1, 1], ![gp.tau2, 1]] :=
   rfl
 /-- The sign-repaired `7 × 2` constraint matrix $G$ (entry `(6, 1)` equal to `-1`). -/
-noncomputable def generatorG (gp : GeneratorParams) : Matrix (Fin 7) (Fin 2) ℝ :=
+@[expose] noncomputable def generatorG (gp : GeneratorParams) : Matrix (Fin 7) (Fin 2) ℝ :=
   Matrix.of ![![-1, 0], ![1, 0], ![1, 0], ![0, -1], ![0, 1], ![-gp.tau1, 1], ![gp.tau2, -1]]
 lemma generatorG_def (gp : GeneratorParams) : generatorG gp =
     Matrix.of ![![-1, 0], ![1, 0], ![1, 0], ![0, -1], ![0, 1], ![-gp.tau1, 1], ![gp.tau2, -1]] :=
   rfl
 /-- Right-hand side vector $h = (0, \overline{P}_g, P^{\mathrm{(max)}}_{g,t}, \overline{Q}_g,
 \overline{Q}_g, \rho^{(1)}_g, -\rho^{(2)}_g)^T \in \mathbb{R}^7$ of the capability inequalities. -/
-noncomputable def generatorH (gp : GeneratorParams) : EuclideanSpace ℝ (Fin 7) :=
+@[expose] noncomputable def generatorH (gp : GeneratorParams) : EuclideanSpace ℝ (Fin 7) :=
   WithLp.toLp 2 ![0, gp.pBar, gp.pMax, gp.qBar, gp.qBar, gp.rho1, -gp.rho2]
 lemma generatorH_def (gp : GeneratorParams) :
     generatorH gp = WithLp.toLp 2 ![0, gp.pBar, gp.pMax, gp.qBar, gp.qBar, gp.rho1, -gp.rho2] := rfl
@@ -649,7 +650,7 @@ private lemma forall_fin7_iff {P : Fin 7 → Prop} :
 
 /-- Polyhedron `{x | ∀ i : Fin 7, (generatorG gp *ᵥ x.ofLp) i - (generatorH gp) i ≤ 0}` cut out by
 the sign-repaired standard-form generator constraints. -/
-def repairedPolyhedron (gp : GeneratorParams) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def repairedPolyhedron (gp : GeneratorParams) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | ∀ i : Fin 7, (generatorG gp *ᵥ x.ofLp) i - (generatorH gp) i ≤ 0}
 lemma repairedPolyhedron_def (gp : GeneratorParams) :
     repairedPolyhedron gp =
@@ -670,7 +671,7 @@ theorem mem_repairedPolyhedron_iff_isQPFeasible {gp : GeneratorParams}
 
 /-- Polyhedron `{x | ∀ i : Fin 7, (literalGeneratorG gp *ᵥ x.ofLp) i - (generatorH gp) i ≤ 0}` cut
 out by the literal standard-form matrix printed in `arXiv:2409.09087v1`. -/
-def literalPolyhedron (gp : GeneratorParams) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def literalPolyhedron (gp : GeneratorParams) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | ∀ i : Fin 7, (literalGeneratorG gp *ᵥ x.ofLp) i - (generatorH gp) i ≤ 0}
 lemma literalPolyhedron_def (gp : GeneratorParams) :
     literalPolyhedron gp =
@@ -727,6 +728,7 @@ theorem generatorG_mulVec_generatorSlaterPoint_sub_lt_zero {gp : GeneratorParams
 /-- Extraction of the desired setpoint $a = (\theta_0, \theta_1) \in \mathbb{R}^2$ from a
 `7`-dimensional KINN parameter vector
 $\theta = (a_P, a_Q, \overline{P}_g, P_g^+, \overline{Q}_g, Q_g^+, P^{\mathrm{(max)}}_{g,t})$. -/
+@[expose]
 noncomputable def setpointOfTheta (θ : EuclideanSpace ℝ (Fin 7)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![θ 0, θ 1]
 lemma setpointOfTheta_def (θ : EuclideanSpace ℝ (Fin 7)) :
@@ -738,7 +740,7 @@ lemma setpointOfTheta_def (θ : EuclideanSpace ℝ (Fin 7)) :
 
 /-- Extraction of physical generator parameters $(\theta_2, \theta_3, \theta_4, \theta_5, \theta_6)$
 from a `7`-dimensional KINN parameter vector. -/
-def generatorParamsOfTheta (θ : EuclideanSpace ℝ (Fin 7)) : GeneratorParams :=
+@[expose] def generatorParamsOfTheta (θ : EuclideanSpace ℝ (Fin 7)) : GeneratorParams :=
   ⟨θ 2, θ 3, θ 4, θ 5, θ 6⟩
 lemma generatorParamsOfTheta_def (θ : EuclideanSpace ℝ (Fin 7)) :
     generatorParamsOfTheta θ = ⟨θ 2, θ 3, θ 4, θ 5, θ 6⟩ := rfl
@@ -758,7 +760,7 @@ parameter vectors $\theta$: $a_P \in [0, 1]$, $a_Q \in [-1, 1]$,
 $\overline{P}_g \in [0.2, 0.8]$, $P_g^+ \in (0, \overline{P}_g)$,
 $\overline{Q}_g \in [0.2, 0.8]$, $Q_g^+ \in (0, \overline{Q}_g]$, and
 $P^{\mathrm{(max)}}_{g,t} \in [0, \overline{P}_g]$. -/
-def InTrainingSupport (θ : EuclideanSpace ℝ (Fin 7)) : Prop :=
+@[expose] def InTrainingSupport (θ : EuclideanSpace ℝ (Fin 7)) : Prop :=
   0 ≤ θ 0 ∧ θ 0 ≤ 1 ∧ -1 ≤ θ 1 ∧ θ 1 ≤ 1 ∧ 2 / 10 ≤ θ 2 ∧ θ 2 ≤ 8 / 10 ∧
     0 < θ 3 ∧ θ 3 < θ 2 ∧ 2 / 10 ≤ θ 4 ∧ θ 4 ≤ 8 / 10 ∧ 0 < θ 5 ∧ θ 5 ≤ θ 4 ∧
     0 ≤ θ 6 ∧ θ 6 ≤ θ 2
@@ -785,7 +787,7 @@ theorem hasPosMaxPower_generatorParamsOfTheta {θ : EuclideanSpace ℝ (Fin 7)}
     (generatorParamsOfTheta θ).HasPosMaxPower := ⟨isValid_generatorParamsOfTheta hθ, hpMax⟩
 
 /-- First Gym-ANM validation generator profile `[0.3, 0.2, 0.3, 0.15]` with limit `pMax`. -/
-noncomputable def generator1Params (pMax : ℝ) : GeneratorParams :=
+@[expose] noncomputable def generator1Params (pMax : ℝ) : GeneratorParams :=
   ⟨3 / 10, 2 / 10, 3 / 10, 15 / 100, pMax⟩
 lemma generator1Params_def (pMax : ℝ) :
     generator1Params pMax = ⟨3 / 10, 2 / 10, 3 / 10, 15 / 100, pMax⟩ := rfl
@@ -814,7 +816,7 @@ theorem hasPosMaxPower_generator1Params {pMax : ℝ} :
   by rw [rho2_eq_neg_rho1, rho1_generator1Params]; norm_num
 
 /-- Second Gym-ANM validation generator profile `[0.5, 0.35, 0.5, 0.2]` with limit `pMax`. -/
-noncomputable def generator2Params (pMax : ℝ) : GeneratorParams :=
+@[expose] noncomputable def generator2Params (pMax : ℝ) : GeneratorParams :=
   ⟨5 / 10, 35 / 100, 5 / 10, 2 / 10, pMax⟩
 lemma generator2Params_def (pMax : ℝ) :
     generator2Params pMax = ⟨5 / 10, 35 / 100, 5 / 10, 2 / 10, pMax⟩ := rfl

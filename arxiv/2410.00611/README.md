@@ -1,11 +1,13 @@
 # The Combinatorial Structure and Value Distributions of Plateaued Functions (`arXiv:2410.00611`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *The combinatorial structure and value distributions of plateaued functions*
 - **Author(s)**: Lukas Kölsch, Alexandr Polujan
 - **Copyright**: Copyright © 2026 Lukas Kölsch, Alexandr Polujan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.00611 (`arXiv:2410.00611`);
+- **Source**: https://arxiv.org/abs/2410.00611 (`arXiv:2410.00611v3`);
   DOI: https://doi.org/10.1007/s00145-026-09578-5; *J. Cryptol.* 39, 21 (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

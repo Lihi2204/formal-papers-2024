@@ -1,25 +1,27 @@
-# OD-Stega: LLM-Based Relatively Secure Steganography via Optimized Distributions (`arXiv:2410.04328v1`)
+# OD-Stega: LLM-Based Relatively Secure Steganography via Optimized Distributions (`arXiv:2410.04328v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, constrained entropy-maximization theorems,
 Karush–Kuhn–Tucker optimality certificates, two-stage vocabulary-truncation divergence bounds, and
 autoregressive coding and tokenization-consistency guarantees from *OD-Stega: LLM-Based Relatively
-Secure Steganography via Optimized Distributions* (`arXiv:2410.04328v1`).
+Secure Steganography via Optimized Distributions* (`arXiv:2410.04328v2`).
 
 ## Formalization Notes
 
 **Paper**: *OD-Stega: LLM-Based Relatively Secure Steganography via Optimized Distributions*
 **Authors**: Yu-Shin Huang, Peter Just, Hanyun Yin, Krishna Narayanan, Ruihong Huang, Chao Tian
-**Source version**: `arXiv:2410.04328v1` (`ARR2025May_July.tex`)
+**Source version**: `arXiv:2410.04328v2` (`ARR2025May_July.tex`)
 
 The notes below record statement and proof-derivation discrepancies in the compiled source of
-`arXiv:2410.04328v1`, together with the finite-vocabulary counterexamples and amended statements
+`arXiv:2410.04328v2`, together with the finite-vocabulary counterexamples and amended statements
 proved under standard Lean axioms in `Papers.arxiv_2410_04328`.
 
 ---
 
 ### 1. Boundary Endpoints and Normalization Multiplier in KL-Constrained Optimization
 
-- **Source location**: `ARR2025May_July.tex` (`arXiv:2410.04328v1`), Section 3.2, Theorem 1
+- **Source location**: `ARR2025May_July.tex` (`arXiv:2410.04328v2`), Section 3.2, Theorem 1
   (`\label{thm:Pxvalue_KL}`, lines 200–218) and Lemma 1
   (`\label{lemma:ulargerthan0}`, lines 229–236); Appendix C (`\label{pf:KL_solution}`,
   `\label{eq:lagrangian}` at lines 514–517, `\label{eq:KKT-stationarity}` at lines 522–525, and KKT
@@ -60,7 +62,7 @@ proved under standard Lean axioms in `Papers.arxiv_2410_04328`.
 
 ### 2. Saturation Cap and KKT Dual Multipliers in Total-Variation Optimization
 
-- **Source location**: `ARR2025May_July.tex` (`arXiv:2410.04328v1`), Appendix E
+- **Source location**: `ARR2025May_July.tex` (`arXiv:2410.04328v2`), Appendix E
   (`\label{pf:TV_solution}`, sorted closed-form cases at lines 669–687, Lagrangian
   `\label{eq:lagrangianTV}` at lines 692–697, and KKT `Primal variables` / `Dual variables`
   displays on $S_L$ and $S_H$ at lines 749–846).
@@ -103,7 +105,7 @@ proved under standard Lean axioms in `Papers.arxiv_2410_04328`.
 
 ### 3. Discrete Renormalization Factor in Two-Stage Vocabulary Truncation
 
-- **Source location**: `ARR2025May_July.tex` (`arXiv:2410.04328v1`), Section 4.2
+- **Source location**: `ARR2025May_July.tex` (`arXiv:2410.04328v2`), Section 4.2
   (`\label{sec:trunc}`, line 286), Theorem 3 (`\label{thm:KL_additive}`, lines 294–299), Appendix F
   (`\label{sec:pf_thm3}`, lines 866–870), and Appendix G
   (`\label{pf:choice_of_deltahat_TV}`, lines 900–905).
@@ -140,7 +142,7 @@ proved under standard Lean axioms in `Papers.arxiv_2410_04328`.
 - **Title**: *OD-Stega: LLM-Based Relatively Secure Steganography via Optimized Distributions*
 - **Author(s)**: Yu-Shin Huang, Peter Just, Hanyun Yin, Krishna Narayanan, Ruihong Huang, Chao Tian
 - **Copyright**: Copyright © 2026 Yu-Shin Huang, Peter Just, Hanyun Yin, Krishna Narayanan, Ruihong Huang, Chao Tian (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.04328 (`arXiv:2410.04328v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2410.04328 (`arXiv:2410.04328v2`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -185,7 +187,7 @@ hypotheses.
   experimental evaluations on LLaMA2-7B, GPT2-XL, steganalysis classifiers (FCN, SESY, GS-LLaMA),
   and GPT-4 text ratings rather than mathematical theorems.
 - **Statement discrepancies**: Boundary-endpoint, KKT-multiplier, and discrete cutoff-normalization
-  refinements relative to `ARR2025May_July.tex` (`arXiv:2410.04328v1`) are documented with
+  refinements relative to `ARR2025May_July.tex` (`arXiv:2410.04328v2`) are documented with
   finite-vocabulary counterexamples in `## Formalization Notes`.
 
 ## Module Map

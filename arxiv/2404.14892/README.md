@@ -1,5 +1,7 @@
 # Caputo and Liouville Fractional Integral Inequalities for $m$-Convex Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of M. Emin Özdemir, *"Some Integral Inequalities via Caputo and Liouville
 Fractional Integral Operators for $m$-convex functions"*, `arXiv:2404.14892v1` (2024-04-23),
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero custom

@@ -1,13 +1,15 @@
-# Target Tracking: Statistics of Successive Successful Target Detection in Automotive Radar Networks (`arXiv:2411.18252v1`)
+# Target Tracking: Statistics of Successive Successful Target Detection in Automotive Radar Networks (`arXiv:2411.18252v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of Gourab Ghatak, *"Target Tracking: Statistics of
-Successive Successful Target Detection in Automotive Radar Networks"* (`arXiv:2411.18252v1`,
+Successive Successful Target Detection in Automotive Radar Networks"* (`arXiv:2411.18252v2`,
 submitted November 6, 2025; updated November 7, 2025). All formal definitions, theorems, repairs,
 and counterexamples are placed inside `namespace Papers.arxiv_2411_18252` and proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-Three statements from `arXiv:2411.18252v1` exhibit mathematical discrepancies and are formally
-refuted and repaired in Lean 4 (see `## Refuted Key Results` and `## Formalization Notes` below):
+Three statements from `arXiv:2411.18252v2` exhibit mathematical discrepancies and are formally
+refuted and repaired in Lean 4 (see `## Formalization Notes` below):
 1. **Theorem 2, Clause 2 (`main.tex:350`)**: the stated expected
    maximum run-length formula $\sum_{l=1}^T \zeta(l) - T\zeta(T + 1)$ is strictly smaller than
    $\mathbb{E}[L]$ whenever $T \ge 1$ and $\mathbb{E}[P_{\mathrm{d}}^{T+1}] > 0$; the true
@@ -29,84 +31,18 @@ evaluations, and physical radar parameters underlying the Section V numerical si
 formalized in `FrameDesign.lean` (the plotted numerical curves and empirical runtime measurements
 are simulation illustrations of those analytical formulas).
 
-## Refuted Key Results
-
-* **Theorem 2, Clause 2 (`main.tex:350`, `arXiv:2411.18252v1`)** and
-  **Appendix E (`main.tex:706`, `arXiv:2411.18252v1`)**:
-  Refuted statement: $\mathbb{E}[L] = \sum_{l=1}^T \zeta(l) - T\zeta(T + 1)$ for maximum run
-  length $L$.
-  Disproof & witness theorems:
-  `Papers.arxiv_2411_18252.theorem2_clause2_counterexample`,
-  `Papers.arxiv_2411_18252.paperExpectedTrackingLength_lt_expected_maxRunLength`,
-  `Papers.arxiv_2411_18252.expected_maxRunLength_one`,
-  `Papers.arxiv_2411_18252.integral_paperExpectedTrackingLength_lt_expected_maxRunLength`,
-  `Papers.arxiv_2411_18252.integral_spatial_paperExpectedTrackingLength_lt_expected_maxRunLength`
-  (with standing-hypothesis non-vacuity via
-  `Papers.arxiv_2411_18252.trueCondDetectionMoment_pos_and_le_one`,
-  `Papers.arxiv_2411_18252.trueCondDetectionMoment_lt_one`, and
-  `Papers.arxiv_2411_18252.automotive_radar_system_benchmark`).
-  Downstream results not formalized (depend on refuted Theorem 2, Clause 2):
-  None (Theorem 2 Clause 1 `(T - ν + 1)ζ(ν)` holds and is proved in
-  `Papers.arxiv_2411_18252.expected_overlappingBurstCount` and
-  `Papers.arxiv_2411_18252.integral_spatial_expected_overlappingBurstCount`; the repaired exact
-  expectation $\mathbb{E}[L] = \sum_{\nu=1}^T P_{\mathrm{t}}(\nu)$ is proved in
-  `Papers.arxiv_2411_18252.expected_maxRunLength_eq_sum_deMoivreCCDF` and
-  `Papers.arxiv_2411_18252.integral_spatial_expected_maxRunLength_eq_sum`; Corollary 1's infinite
-  moment sum $\sum_{l=1}^\infty \zeta(l)$ is proved in
-  `Papers.arxiv_2411_18252.tendsto_sum_moments_atTop` and
-  `Papers.arxiv_2411_18252.tendsto_sum_trueCondDetectionMoments_atTop`; Theorem 3 and
-  Sections IV–V do not depend on the erroneous closed form).
-* **Lemma 3, Equation (8) (`main.tex:336`, `arXiv:2411.18252v1`)** and
-  **Appendix C (`main.tex:634`, `arXiv:2411.18252v1`)** (unrestricted
-  $\theta \in (0, 2\pi)$, $x \in (0, \infty)$, and $\alpha \le 2$):
-  Refuted statement: convergence and evaluation of $\zeta(l) = \mathbb{E}[P_{\mathrm{d}}^l]$
-  by integrating $(1 - \exp(-\delta\lambda \int_{a_i}^{b_i}(1 - \mathcal{T}_{z,x}^l)\,dz))$ over
-  $x \in (0, \infty)$ and $\theta \in (0, 2\pi)$ for arbitrary $\alpha$ (including the Section V
-  benchmark $\alpha = 2$).
-  Disproof & witness theorems:
-  `Papers.arxiv_2411_18252.not_integrableOn_one_sub_egoStreetKernel_of_le_one`,
-  `Papers.arxiv_2411_18252.not_integrableOn_one_sub_singleStreetPGFL_of_le_two`,
-  `Papers.arxiv_2411_18252.benchmark_eq8_radial_diverges`,
-  `Papers.arxiv_2411_18252.not_integrableOn_plcp_prod_of_pos`,
-  `Papers.arxiv_2411_18252.not_integrableOn_plcp_theta_of_two_lt`,
-  `Papers.arxiv_2411_18252.plcpStreetMomentFactor_eq_one_of_pos`, and
-  `Papers.arxiv_2411_18252.benchmark_eq8_fails_at_alpha_two`.
-  Downstream results not formalized (depend on refuted literal Equation (8)): None (all
-  downstream moment and tracking theorems in Theorem 3, Section IV, and Section V are proved on
-  the genuine 1D PPP + 2D PLCP model `(SpatialOmega, spatialProb, spatialCondDetectionProb)` and
-  `Papers.arxiv_2411_18252.trueCondDetectionMoment`, via
-  `Papers.arxiv_2411_18252.integral_spatialCondDetectionProb_pow_eq`, while the restricted
-  $\alpha > 2$ active-cone Equation (8) integral is proved in
-  `Papers.arxiv_2411_18252.plcpActiveConeMomentFactor_pos_and_lt_one`).
-* **Lemma 1 (`main.tex:243`, `arXiv:2411.18252v1`)** and
-  **Appendix A (`main.tex:591`, `arXiv:2411.18252v1`)** (unrestricted
-  $0 < \theta \le \pi/2$):
-  Refuted statement: $a = d\sin(\theta - \Omega/2)/\sin(\Omega/2)$ (minimum) and
-  $b = d\sin(\Omega/2)/\sin(\theta - \Omega/2)$ (maximum) hold as ordered positive bounds across
-  all $0 < \theta \le \pi/2$.
-  Disproof & witness theorems:
-  `Papers.arxiv_2411_18252.lemma1_unrestricted_counterexample`,
-  `Papers.arxiv_2411_18252.maxInterferenceDist_lt_minInterferenceDist_of_beamwidth_lt`,
-  `Papers.arxiv_2411_18252.benchmark_counterexample_lemma1_order`,
-  `Papers.arxiv_2411_18252.minInterferenceDist_neg_and_maxInterferenceDist_neg_of_lt_half_beamwidth`,
-  and `Papers.arxiv_2411_18252.benchmark_counterexample_lemma1_neg`.
-  Downstream results not formalized (depend on unrestricted Lemma 1): None (the
-  exact active interval $\Omega/2 < \theta < \Omega$ is characterized in
-  `Papers.arxiv_2411_18252.pos_and_minInterferenceDist_lt_maxInterferenceDist_iff` and
-  `Papers.arxiv_2411_18252.active_interference_dist_chain`).
-
 ## Formalization Notes
 
 The notes below document mathematical discrepancies, analytical counterexamples, and repaired
 constructions identified during the Lean 4 formalization of Gourab Ghatak, *"Target Tracking:
 Statistics of Successive Successful Target Detection in Automotive Radar Networks"*,
-`arXiv:2411.18252v1` (submitted November 6, 2025; updated November 7, 2025).
+`arXiv:2411.18252v2` (submitted November 6, 2025; updated November 7, 2025).
 
 ---
 
 ### 1. Theorem 2 and Appendix E: Expected Maximum Run Length vs. Truncated Initial Run-Length Sum
 
-* **Source location (`arXiv:2411.18252v1`)**:
+* **Source location (`arXiv:2411.18252v2`)**:
   Section II-D (`main.tex:270`), Section III, Theorem 2 (`main.tex:350`, lines 349–352),
   Corollary 1 (`main.tex:357`), and Appendix E (`main.tex:706`, lines 694–711).
 * **Compiled source statement**:
@@ -147,7 +83,10 @@ Statistics of Successive Successful Target Detection in Automotive Radar Network
     `Papers.arxiv_2411_18252.integral_spatial_paperExpectedTrackingLength_lt_expected_maxRunLength`
     prove that for every $T \ge 1$, the stated formula `paperExpectedTrackingLength T ζ` is
     strictly smaller than the true expected maximum run length under the genuine PLCP spatial
-    probability measure `spatialProb`.
+    probability measure `spatialProb` (with standing-hypothesis non-vacuity via
+    `Papers.arxiv_2411_18252.trueCondDetectionMoment_pos_and_le_one`,
+    `Papers.arxiv_2411_18252.trueCondDetectionMoment_lt_one`, and
+    `Papers.arxiv_2411_18252.automotive_radar_system_benchmark`).
   * **Amended statements**:
     1. `Papers.arxiv_2411_18252.expected_maxRunLength_eq_sum_deMoivreCCDF` and
        `Papers.arxiv_2411_18252.integral_spatial_expected_maxRunLength_eq_sum` prove the exact
@@ -164,12 +103,16 @@ Statistics of Successive Successful Target Detection in Automotive Radar Network
        `Papers.arxiv_2411_18252.integral_sum_mul_pow_mul_one_sub_eq` prove the exact algebraic and
        expectation identities computed in Appendix E:
        $\mathbb{E}[\sum_{l=0}^T l P_{\mathrm{d}}^l (1 - P_{\mathrm{d}})] = \sum_{l=1}^T \zeta(l) - T\zeta(T + 1)$.
+  * **Downstream results not formalized**: None (Theorem 2 Clause 1 `(T - ν + 1)ζ(ν)` holds and is
+    proved in `Papers.arxiv_2411_18252.expected_overlappingBurstCount` and
+    `Papers.arxiv_2411_18252.integral_spatial_expected_overlappingBurstCount`; Theorem 3 and
+    Sections IV–V do not depend on the erroneous closed form).
 
 ---
 
 ### 2. Lemma 1 and Appendix A: Active Angular Sub-interval for Positive Ordered Interference Distances $0 < a < b$
 
-* **Source location (`arXiv:2411.18252v1`)**:
+* **Source location (`arXiv:2411.18252v2`)**:
   Section II-C, Lemma 1 (`main.tex:243`, lines 242–252) and Appendix A (`main.tex:591`,
   lines 591–609).
 * **Compiled source statement**:
@@ -208,12 +151,16 @@ Statistics of Successive Successful Target Detection in Automotive Radar Network
     identities in triangles $OAG$ and $OBG$, and `Papers.arxiv_2411_18252.active_interference_dist_chain`
     together with `Papers.arxiv_2411_18252.pos_and_minInterferenceDist_lt_maxInterferenceDist_iff`
     prove that $0 < a < d < b$ holds if and only if $\frac{\Omega}{2} < \theta < \Omega$.
+  * **Downstream results not formalized**: None (the exact active interval
+    $\Omega/2 < \theta < \Omega$ is characterized in
+    `Papers.arxiv_2411_18252.pos_and_minInterferenceDist_lt_maxInterferenceDist_iff` and
+    `Papers.arxiv_2411_18252.active_interference_dist_chain`).
 
 ---
 
 ### 3. Lemma 3 (Equation (8)) and Appendix C: Equation (8) Divergence and Genuine 1D PPP + 2D PLCP Spatial Moments
 
-* **Source location (`arXiv:2411.18252v1`)**:
+* **Source location (`arXiv:2411.18252v2`)**:
   Section II-C, Equations (2)–(3) (`main.tex:231`), Section III, Lemma 3 (`main.tex:336`,
   Equation (8)), Appendix C (`main.tex:634`, lines 634–660), and Section V Table I / benchmark
   ($\alpha = 2$, $\Omega = 10^\circ$, $R = 15\,\text{m}$).
@@ -226,18 +173,18 @@ Statistics of Successive Successful Target Detection in Automotive Radar Network
   1. **Ego-street integrability requires $\alpha > 1$**: on $(0, \infty)$,
      $1 - \mathcal{T}_z^l = 1 - (1 + \gamma R^{2\alpha} z^{-\alpha})^{-l} \sim l\gamma R^{2\alpha} z^{-\alpha}$
      as $z \to \infty$, which is integrable on $(0, \infty)$ iff $\alpha > 1$
-     (`egoStreetMomentFactor_pos` vs. `not_integrableOn_one_sub_egoStreetKernel_of_le_one`).
+     (`egoStreetMomentFactor_pos` vs. `Papers.arxiv_2411_18252.not_integrableOn_one_sub_egoStreetKernel_of_le_one`).
   2. **Radial divergence for $0 < \alpha \le 2$ (including $\alpha = 2$)**: along every active angle
      $\theta \in (\Omega/2, \Omega)$, the segment length $b_i - a_i$ grows linearly in $x$ while
      $w(x, z, \theta) = \Theta(x)$, so the inner exponent scales as $x^{1 - \alpha}$ as $x \to \infty$,
      making $1 - \mathrm{singleStreetPGFL}$ of order $x^{1-\alpha}$ and non-integrable on $(0, \infty)$
-     for all $0 < \alpha \le 2$ (`not_integrableOn_one_sub_singleStreetPGFL_of_le_two`,
-     `benchmark_eq8_radial_diverges`, `benchmark_eq8_fails_at_alpha_two`).
+     for all $0 < \alpha \le 2$ (`Papers.arxiv_2411_18252.not_integrableOn_one_sub_singleStreetPGFL_of_le_two`,
+     `Papers.arxiv_2411_18252.benchmark_eq8_radial_diverges`, `Papers.arxiv_2411_18252.benchmark_eq8_fails_at_alpha_two`).
   3. **Full-circle angular divergence on $(0, 2\pi)$ for all $\alpha > 0$**: across $\theta \in (0, 2\pi)$,
      $\sin(\theta - \Omega/2)$ changes sign outside $(\Omega/2, \Omega)$ and vanishes near
      $\theta = \Omega/2$ and $\theta = \pi + \Omega/2$; in `Eq8Divergence.lean`,
-     `not_integrableOn_plcp_prod_of_pos`, `not_integrableOn_plcp_theta_of_two_lt`, and
-     `plcpStreetMomentFactor_eq_one_of_pos` prove that the literal $(0, 2\pi)$ Bochner integral in
+     `Papers.arxiv_2411_18252.not_integrableOn_plcp_prod_of_pos`, `Papers.arxiv_2411_18252.not_integrableOn_plcp_theta_of_two_lt`, and
+     `Papers.arxiv_2411_18252.plcpStreetMomentFactor_eq_one_of_pos` prove that the literal $(0, 2\pi)$ Bochner integral in
      Equation (8) diverges for every $\alpha > 0$ (evaluating to $0$ in Bochner conventions and
      collapsing `plcpStreetMomentFactor` to $1$).
 * **Lean 4 genuine spatial model and repairs (`PLCPModel.lean`, `SpatialMoments.lean`, `Eq8Divergence.lean`)**:
@@ -254,11 +201,18 @@ Statistics of Successive Successful Target Detection in Automotive Radar Network
      For $\alpha > 2$, restricting Equation (8) to the active cone $\theta \in (\Omega/2, \Omega)$
      (`plcpActiveConeMomentFactor`) yields an integrable double integral and a genuine factor
      strictly in $(0, 1)$ (`integrableOn_one_sub_singleStreetPGFL_prod_of_two_lt`,
-     `plcpActiveConeMomentFactor_pos_and_lt_one`, `benchmark_activeCone_alpha_three`).
+     `Papers.arxiv_2411_18252.plcpActiveConeMomentFactor_pos_and_lt_one`, `benchmark_activeCone_alpha_three`).
+  3. **Downstream results not formalized**: None (all downstream moment and tracking theorems in
+     Theorem 3, Section IV, and Section V are proved on the genuine 1D PPP + 2D PLCP model
+     `(SpatialOmega, spatialProb, spatialCondDetectionProb)` and
+     `Papers.arxiv_2411_18252.trueCondDetectionMoment`, via
+     `Papers.arxiv_2411_18252.integral_spatialCondDetectionProb_pow_eq`, while the restricted
+     $\alpha > 2$ active-cone Equation (8) integral is proved in
+     `Papers.arxiv_2411_18252.plcpActiveConeMomentFactor_pos_and_lt_one`).
 
 ---
 
-### 4. Minor Typographical and Parameter Notes (`arXiv:2411.18252v1`)
+### 4. Minor Typographical and Parameter Notes (`arXiv:2411.18252v2`)
 
 1. **Line-process intensity factor $2\lambda_{\mathrm{L}}$ vs. $\lambda_{\mathrm{L}}$ and Law-of-Cosines exponent in Lemma 3 vs. Appendix C**:
    In Lemma 3 (line 341, Equation (8)), the intersecting-street Poisson line Cox process term carries
@@ -297,18 +251,18 @@ Statistics of Successive Successful Target Detection in Automotive Radar Network
 * **Title**: Target Tracking: Statistics of Successive Successful Target Detection in Automotive Radar Networks
 * **Author**: Gourab Ghatak
 * **Copyright**: Copyright © 2025 Gourab Ghatak (retained under the Creative Commons Attribution 4.0 International license)
-* **Source**: https://arxiv.org/abs/2411.18252 (`arXiv:2411.18252v1`, submitted November 6, 2025; updated November 7, 2025)
+* **Source**: https://arxiv.org/abs/2411.18252 (`arXiv:2411.18252v2`, submitted November 6, 2025; updated November 7, 2025)
 * **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/; full legal code at https://creativecommons.org/licenses/by/4.0/legalcode)
 * **Disclaimer of Warranties**: The original work is licensed under CC BY 4.0 on an "as-is" and "as-available" basis without warranties or conditions of any kind, as set forth in Section 5 of the Creative Commons Attribution 4.0 International Public License (https://creativecommons.org/licenses/by/4.0/legalcode).
-* **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2411_18252.lean` and `Papers/arxiv_2411_18252/*.lean`) and companion documentation (`Papers/arxiv_2411_18252/README.md`) constitute an AI-generated formalization adapted from the source preprint `arXiv:2411.18252v1` by translating and formalizing its mathematical definitions, theorem statements, and proofs in Lean 4 (and documenting statement repairs in `## Formalization Notes`). No endorsement by or affiliation with the original author or copyright holder is implied.
+* **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2411_18252.lean` and `Papers/arxiv_2411_18252/*.lean`) and companion documentation (`Papers/arxiv_2411_18252/README.md`) constitute an AI-generated formalization adapted from the source preprint `arXiv:2411.18252v2` by translating and formalizing its mathematical definitions, theorem statements, and proofs in Lean 4 (and documenting statement repairs in `## Formalization Notes`). No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Verification Summary
 
 Every sound mathematical definition, lemma, theorem, corollary, and analytical remark in the
-compiled TeX source of `arXiv:2411.18252v1` is formalized and proved in
+compiled TeX source of `arXiv:2411.18252v2` is formalized and proved in
 `namespace Papers.arxiv_2411_18252` under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`). For the three source claims documented in `## Refuted Key Results` and
-`## Formalization Notes`, formal counterexamples, standing-hypothesis non-vacuity witnesses, and
+`Quot.sound`). For the three source claims documented in `## Formalization Notes`, formal
+counterexamples, standing-hypothesis non-vacuity witnesses, and
 repaired statements on the genuine 1D PPP + 2D PLCP spatial model are proved under standard Lean
 axioms. In `FrameDesign.lean`, the analytical Section V-E models (`E1-PLCP` and
 `E2-PLCP`/`E-BLCP`), Section V-D latency block counts, and Section V system benchmark parameters

@@ -23,10 +23,10 @@ Harris, *The structure of Gram matrices of sum of squares polynomials with restr
 support* (`arXiv:2407.20200`):
 
 1. **Annihilation of powers of linear forms
-   (Lemma 2, )**:
+   (Lemma 2, `output.tex:276-278`)**:
    `cayleyOmega_pow_linearForm_pow_mul_tmul` proves
    `Ω^{2(k + 1)} ((a x₁ + b x₂)^d q ⊗ (a x₁ + b x₂)^d r) = 0` for `q, r ∈ F(2, k)`.
-2. **Annihilation of `G[p] \tot M` (Lemma 3, )**:
+2. **Annihilation of `G[p] \tot M` (Lemma 3, `output.tex:298-303`)**:
    `iterMatrixTransvectant_canonicalGram_symTensorProd` proves
    `𝒯^{d₂ + 1}(G[p] \tot M) = 0` for `p ∈ F(2, 2d₁)` and symmetric `M ∈ S^{d₂ + 1}`.
 3. **Kernel characterization of `𝒯_d` (Proposition 2, `output.tex:167-172`)**:
@@ -45,7 +45,7 @@ support* (`arXiv:2407.20200`):
 Corresponds to `output.tex`:
 - Section 3.1 (Proposition 2, `output.tex:167-172`):
   `ker_matrixTransvectant_eq_range_canonicalGramUnscaled`.
-- Section 4:
+- Section 4 (Lemma 2, `output.tex:276-278`; Lemma 3, `output.tex:298-303`):
   `cayleyOmega_pow_linearForm_pow_mul_tmul`, `iterMatrixTransvectant_canonicalGram_symTensorProd`.
 
 ## Formalization Notes
@@ -53,7 +53,7 @@ Corresponds to `output.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open MvPolynomial Matrix TensorProduct
 open scoped BigOperators
@@ -65,8 +65,12 @@ namespace Papers.arxiv_2407_20200
 section LinearFormAnnihilation
 
 /-- Binary linear form `a X₀ + b X₁`. -/
-noncomputable def binLinearForm (a b : ℝ) : MvPolynomial (Fin 2) ℝ :=
+@[expose] noncomputable def binLinearForm (a b : ℝ) : MvPolynomial (Fin 2) ℝ :=
   C a * X 0 + C b * X 1
+
+/-- Definitional formula for `binLinearForm`. -/
+theorem binLinearForm_def (a b : ℝ) :
+    binLinearForm a b = C a * X 0 + C b * X 1 := rfl
 
 private lemma real_smul_tmul (c : ℝ) (x y : MvPolynomial (Fin 2) ℝ) :
     (c • x) ⊗ₜ[ℝ] y = c • (x ⊗ₜ[ℝ] y) :=

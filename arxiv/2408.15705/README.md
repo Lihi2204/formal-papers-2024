@@ -1,8 +1,10 @@
 # Feedback boundary stabilization for the Hirota–Satsuma system with time-delay
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-This note documents four mathematical discrepancies identified in the compiled LaTeX source `main.tex` (`arXiv:2408.15705v1`: Victor Hugo Gonzalez Martinez and Juan Ricardo Muñoz, *"Feedback boundary stabilization for the Hirota-Satsuma system with time-delay"*). Each entry holds under the paper's standing hypotheses (`L > 0`, `β > 0`, `h > 0`, and `0 < 2 α² + (3 / 2) β < 1 / 2`) and is accompanied by a compiling domain counterexample in `Papers/arxiv-2408.15705/ErrataCounterexamples.lean`.
+This note documents four mathematical discrepancies identified in the compiled LaTeX source `main.tex` (`arXiv:2408.15705v2`: Victor Hugo Gonzalez Martinez and Juan Ricardo Muñoz, *"Feedback boundary stabilization for the Hirota-Satsuma system with time-delay"*). Each entry holds under the paper's standing hypotheses (`L > 0`, `β > 0`, `h > 0`, and `0 < 2 α² + (3 / 2) β < 1 / 2`) and is accompanied by a compiling domain counterexample in `Papers/arxiv-2408.15705/ErrataCounterexamples.lean`.
 
 ### 1. Off-diagonal entry of the adjoint boundary matrix `\tilde{\Phi}_{\alpha,\beta}`
 
@@ -48,7 +50,7 @@ This note documents four mathematical discrepancies identified in the compiled L
 
 ## Scope
 
-This repository formalizes all compiled mathematical definitions, propositions, theorems, and remarks of `arXiv:2408.15705v1` (`main.tex`) inside `namespace Papers.arxiv_2408_15705` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` and zero custom axioms.
+This repository formalizes all compiled mathematical definitions, propositions, theorems, and remarks of `arXiv:2408.15705v2` (`main.tex`) inside `namespace Papers.arxiv_2408_15705` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` and zero custom axioms.
 
 In particular, the formalization covers:
 - Feedback gain admissibility `0 < 2 α² + (3 / 2) β < 1 / 2`, boundary dissipation quadratic forms, and perturbed Lyapunov matrices (`GainMatrices.lean`);
@@ -57,7 +59,7 @@ In particular, the formalization covers:
 - Nonlinear forcing estimates (Proposition 2.5), inhomogeneous $L^1(0, T; X_0)$ Bochner–Duhamel well-posedness (Theorem 2.4), local fixed-point well-posedness (Theorem 2.6), and global mild solutions via nonlinear energy monotonicity (Remark 2) (`NonlinearForcing.lean`, `InhomogeneousLinear.lean`, `InhomogeneousKato.lean`, `InhomogeneousWellPosedness.lean`, `NonlinearWellPosedness.lean`);
 - Constructive Lyapunov exponential stabilization with explicit decay rate threshold (Theorem 1.1 and Remark 3) (`LyapunovFunctional.lean`, `LyapunovIdentities.lean`, `LyapunovStability.lean`);
 - Symmetric Morawetz trace estimates, delay transport bounds, linear observability for `T > h` (Proposition 3.2), and generic nonlinear exponential stabilization (Theorem 1.2) (`LinearObservabilityBounds.lean`, `Observability.lean`, `GenericStabilization.lean`);
-- Genuine-domain counterexamples to four formula discrepancies in `arXiv:2408.15705v1`, together with their sharp amended versions (`ErrataCounterexamples.lean` and `## Formalization Notes`).
+- Genuine-domain counterexamples to four formula discrepancies in `arXiv:2408.15705v2`, together with their sharp amended versions (`ErrataCounterexamples.lean` and `## Formalization Notes`).
 
 All statements are formalized faithfully modulo four explicit repairs recorded in `## Formalization Notes` and four minor proof-level clarifications documented in the module headers:
 1. Remark 3 (`GainMatrices.lean`, `LyapunovStability.lean`): both the `α ≠ 0` quotient form and an unconditional cleared-denominator regime valid when `α = 0` are formalized;

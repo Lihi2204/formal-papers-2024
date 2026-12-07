@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nicholas DeFilippis, Shari Moskow, John C
-   Schotland, "Nonlinearity helps the convergence of the inverse Born series", arXiv:2410.04998v2,
-   https://arxiv.org/abs/2410.04998v2, DOI: https://doi.org/10.1088/1361-6420/ad92a1. Original
+   Schotland, "Nonlinearity helps the convergence of the inverse Born series", arXiv:2410.04998v1,
+   https://arxiv.org/abs/2410.04998v1, DOI: https://doi.org/10.1088/1361-6420/ad92a1. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

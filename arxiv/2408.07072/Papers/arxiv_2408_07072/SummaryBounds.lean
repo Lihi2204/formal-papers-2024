@@ -34,7 +34,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Normal.Basic
 
 Formalizes Corollaries 6.12–6.13, Section 7, and Appendix B of
 `Bounds on the geodesic distances on the Stiefel manifold for a family of Riemannian metrics`
-(`arXiv:2408.07072v3`), including:
+(`arXiv:2408.07072v1`), including:
 
 * **Corollaries 6.12 & 6.13 (`cor_reachedforallp`, `erratum_cor_reachedforallp_fin33`,
   `erratum_cor_reachedforallp_fin11`, `cor_reach_first_upper_bound`)**: attainment of
@@ -51,7 +51,7 @@ Formalizes Corollaries 6.12–6.13, Section 7, and Appendix B of
 
 ## Source correspondence
 
-* `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v3`):
+* `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v1`):
   Section 6.5 (`\label{cor:reachedforallp}`, `\label{cor:reach_first_upper_bound}`), Section 7
   (`\label{thm:generalizedbounds}`, `\label{cor:Frob_equi_geo}`, `\label{eq:slope_beta}`), and
   Appendix B (`\label{app:branches}`).

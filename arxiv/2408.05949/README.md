@@ -1,5 +1,7 @@
 # Strong Zero-Divisor Graph of p.q.-Baer $*$-Rings (`arXiv:2408.05949`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the definitions, theorems, propositions, lemmas, corollaries, and examples
 of `arXiv:2408.05949`, proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) and zero external axiomatic assumptions.
@@ -158,7 +160,7 @@ the sharp amended theorem.
 - **Title**: *Strong zero-divisor graph of p.q.-Baer $*$-rings*
 - **Author(s)**: Anil Khairnar, Nana Kumbhar, B. N. Waphare
 - **Copyright**: Copyright © 2024 Anil Khairnar, Nana Kumbhar, B. N. Waphare (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.05949 (`arXiv:2408.05949`, submitted 2024-08-12); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2408.05949 (`arXiv:2408.05949v1`, submitted 2024-08-12); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

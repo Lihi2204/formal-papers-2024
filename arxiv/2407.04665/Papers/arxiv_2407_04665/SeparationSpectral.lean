@@ -20,34 +20,34 @@ import Papers.arxiv_2407_04665.Compactness
 # Separation Axioms, Sobriety, and Spectrality of Lower Spaces
 
 This module formalizes the separation, sobriety, and spectrality results of Section 2
-(`\label{t0a}`, `\label{irrc}`, `\label{spiir}`, `\label{ZariskiT1}`, `\label{sob}`,
-`\label{qss}`, `\label{tsqs}`, `\label{cso}`) of Amartya Goswami, *Lower spaces of
+(Proposition 0.11, Lemma 0.12, Corollary 0.13, Theorem 0.14, Theorem 0.15,
+Corollary 0.16, Theorem 0.17, Lemma 0.18) of Amartya Goswami, *Lower spaces of
 multiplicative lattices* (`arXiv:2407.04665v1`), including repaired statements and counterexamples
 where the source text omits hypotheses or swaps directions:
 
-- **Proposition `\label{t0a}` (`MulLattice.LowerSpace.t0Space`)**: every lower space
+- **Proposition 0.11 (`MulLattice.LowerSpace.t0Space`)**: every lower space
   `LowerSpace L S` is `T0Space`.
-- **Lemma `\label{irrc}` (`MulLattice.LowerSpace.closure_singleton_eq_hull`,
+- **Lemma 0.12 (`MulLattice.LowerSpace.closure_singleton_eq_hull`,
   `MulLattice.LowerSpace.isIrreducible_hull_of_mem`)**: `closure {x} = hull S x.1` for every
   `x : LowerSpace L S`, and `hull S x` is irreducible whenever `x ∈ S`.
-- **Corollary `\label{spiir}` (`MulLattice.LowerSpace.isIrreducible_hull_properSet`)**: every
+- **Corollary 0.13 (`MulLattice.LowerSpace.isIrreducible_hull_properSet`)**: every
   nonempty subbasic closed set `hull (properSet L) x` is irreducible.
-- **Theorem `\label{ZariskiT1}` (`MulLattice.LowerSpace.t1Space_iff_antichain`,
+- **Theorem 0.14 (`MulLattice.LowerSpace.t1Space_iff_antichain`,
   `MulLattice.LowerSpace.t1Space_iff_eq_maximalSet`)**: `LowerSpace L S` is `T1Space` if and
   only if `S` is an antichain (`∀ x ∈ S, ∀ y ∈ S, x ≤ y → x = y`); under `IsMaxBounded L` and
   `maximalSet L ⊆ S ⊆ properSet L`, `LowerSpace L S` is `T1Space` if and only if
   `S = maximalSet L`. Counterexamples on `Set (Fin 2)` show both directions of the printed
   biconditional `T1Space ↔ maximalSet L ⊆ S` fail.
-- **Theorem `\label{sob}` (`MulLattice.LowerSpace.quasiSober_iff_sInf_mem`)**: `LowerSpace L S`
+- **Theorem 0.15 (`MulLattice.LowerSpace.quasiSober_iff_sInf_mem`)**: `LowerSpace L S`
   is sober (`QuasiSober`) if and only if `sInf (S ∩ Ici x) ∈ S` whenever `hull S x` is
   irreducible. We also show the literal printed intersection condition holds for every `L` and
   `S`, and refute its sufficiency on `(WithTop ℕ)ᵒᵈ`.
-- **Corollary `\label{qss}` (`MulLattice.LowerSpace.quasiSober_properSet`,
+- **Corollary 0.16 (`MulLattice.LowerSpace.quasiSober_properSet`,
   `MulLattice.LowerSpace.quasiSober_primeSet`,
   `MulLattice.LowerSpace.quasiSober_stronglyIrredSet`)**: `properSet L`, `primeSet L`, and
   `stronglyIrredSet L` yield sober lower spaces.
-- **Lemma `\label{cso}` (`MulLattice.spectralSpace_of_isOpen_of_compactSpace`)** and **Theorem
-  `\label{tsqs}` (`MulLattice.LowerSpace.spectralSpace_properSet`)**: every compact open
+- **Lemma 0.18 (`MulLattice.spectralSpace_of_isOpen_of_compactSpace`)** and **Theorem
+  0.17 (`MulLattice.LowerSpace.spectralSpace_properSet`)**: every compact open
   subspace of a spectral space is spectral, and `LowerSpace L (properSet L)` is spectral whenever
   `L` is compactly generated with `⊤` compact.
 
@@ -73,20 +73,20 @@ where the source text omits hypotheses or swaps directions:
 ## Source correspondence
 
 - `arXiv:2407.04665v1`, Section 2:
-  - Proposition `\label{t0a}`: `t0Space`
-  - Lemma `\label{irrc}`: `closure_singleton_eq_hull`, `isIrreducible_hull_of_mem`
-  - Corollary `\label{spiir}`: `isIrreducible_hull_properSet`
-  - Theorem `\label{ZariskiT1}`: `t1Space_iff_antichain`, `t1Space_iff_eq_maximalSet`,
+  - Proposition 0.11: `t0Space`
+  - Lemma 0.12: `closure_singleton_eq_hull`, `isIrreducible_hull_of_mem`
+  - Corollary 0.13: `isIrreducible_hull_properSet`
+  - Theorem 0.14: `t1Space_iff_antichain`, `t1Space_iff_eq_maximalSet`,
     `not_zariskiT1_backward`, `not_zariskiT1_forward`
-  - Theorem `\label{sob}`: `quasiSober_iff_sInf_mem`, `inter_hull_subset_hull_of_nonempty`,
+  - Theorem 0.15: `quasiSober_iff_sInf_mem`, `inter_hull_subset_hull_of_nonempty`,
     `not_sob_literal`
-  - Corollary `\label{qss}`: `quasiSober_properSet`, `quasiSober_primeSet`,
+  - Corollary 0.16: `quasiSober_properSet`, `quasiSober_primeSet`,
     `quasiSober_stronglyIrredSet`
-  - Lemma `\label{cso}`: `MulLattice.spectralSpace_of_isOpen_of_compactSpace`
-  - Theorem `\label{tsqs}`: `spectralSpace_properSet`
+  - Lemma 0.18: `MulLattice.spectralSpace_of_isOpen_of_compactSpace`
+  - Theorem 0.17: `spectralSpace_properSet`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_04665
 
@@ -96,7 +96,7 @@ namespace MulLattice
 
 section SpectralOpenLemma
 
-/-- Lemma `\label{cso}`: a compact open subspace of a spectral space is spectral (automatic
+/-- Lemma 0.18: a compact open subspace of a spectral space is spectral (automatic
 sobriety of an open subspace follows from `Topology.IsOpenEmbedding.spectralSpace`). -/
 theorem spectralSpace_of_isOpen_of_compactSpace {X : Type*} [TopologicalSpace X] [SpectralSpace X]
     {U : Set X} (hUop : IsOpen U) (hUcomp : CompactSpace U) : SpectralSpace U :=
@@ -110,7 +110,7 @@ section SeparationAndIrreducibility
 
 variable {L : Type*} [CompleteLattice L]
 
-/-- Lemma `\label{irrc}` (closure identity): for every `x : LowerSpace L S`,
+/-- Lemma 0.12 (closure identity): for every `x : LowerSpace L S`,
 `closure {x} = hull S (WithLower.ofLower x.1)`. -/
 theorem closure_singleton_eq_hull {S : Set L} (x : LowerSpace L S) :
     closure ({x} : Set (LowerSpace L S)) = hull S (WithLower.ofLower x.1) := by
@@ -118,7 +118,7 @@ theorem closure_singleton_eq_hull {S : Set L} (x : LowerSpace L S) :
   rw [hind.closure_eq_preimage_closure_image, image_singleton, IsLower.closure_singleton, hull_def]
   rfl
 
-/-- Proposition `\label{t0a}`: every lower space `LowerSpace L S` is `T0Space`. -/
+/-- Proposition 0.11: every lower space `LowerSpace L S` is `T0Space`. -/
 theorem t0Space (S : Set L) : T0Space (LowerSpace L S) := by
   rw [t0Space_iff_inseparable]
   intro x y hxy
@@ -131,7 +131,7 @@ theorem t0Space (S : Set L) : T0Space (LowerSpace L S) := by
   have hyx_le : WithLower.ofLower y.1 ≤ WithLower.ofLower x.1 := hx_cl
   exact Subtype.ext (WithLower.ofLower.injective (le_antisymm hxy_le hyx_le))
 
-/-- Lemma `\label{irrc}`: every subbasic closed set `hull S x` with `x ∈ S` is irreducible. -/
+/-- Lemma 0.12: every subbasic closed set `hull S x` with `x ∈ S` is irreducible. -/
 theorem isIrreducible_hull_of_mem {S : Set L} {x : L} (hx : x ∈ S) :
     IsIrreducible (hull S x) := by
   let p : LowerSpace L S := ⟨WithLower.toLower x, hx⟩
@@ -141,7 +141,7 @@ theorem isIrreducible_hull_of_mem {S : Set L} {x : L} (hx : x ∈ S) :
   rw [hp]
   exact isIrreducible_singleton.closure
 
-/-- Corollary `\label{spiir}`: every nonempty subbasic closed set `hull (properSet L) x` in the
+/-- Corollary 0.13: every nonempty subbasic closed set `hull (properSet L) x` in the
 lower space of proper elements is irreducible. -/
 theorem isIrreducible_hull_properSet {x : L} (hne : (hull (properSet L) x).Nonempty) :
     IsIrreducible (hull (properSet L) x) := by
@@ -153,7 +153,7 @@ theorem isIrreducible_hull_properSet {x : L} (hne : (hull (properSet L) x).Nonem
     exact (mem_properSet_iff.mp y.2) (top_unique (htop ▸ hle))
   exact isIrreducible_hull_of_mem hx
 
-/-- Theorem `\label{ZariskiT1}` (exact characterization): `LowerSpace L S` is `T1Space` if and
+/-- Theorem 0.14 (exact characterization): `LowerSpace L S` is `T1Space` if and
 only if `S` is an antichain under `≤`. -/
 theorem t1Space_iff_antichain (S : Set L) :
     T1Space (LowerSpace L S) ↔ ∀ x ∈ S, ∀ y ∈ S, x ≤ y → x = y := by
@@ -170,7 +170,7 @@ theorem t1Space_iff_antichain (S : Set L) :
     exact Subtype.ext (WithLower.ofLower.injective
       (hanti (WithLower.ofLower x.1) x.2 (WithLower.ofLower y.1) y.2 hsp))
 
-/-- Theorem `\label{ZariskiT1}` (repaired relative to `Max(L)`): if `L` satisfies
+/-- Theorem 0.14 (repaired relative to `Max(L)`): if `L` satisfies
 `IsMaxBounded L` and `maximalSet L ⊆ S ⊆ properSet L`, then `LowerSpace L S` is `T1Space` if and
 only if `S = maximalSet L`. -/
 theorem t1Space_iff_eq_maximalSet {S : Set L} (hmax : IsMaxBounded L)
@@ -193,7 +193,7 @@ private lemma isCompactElement_top_setFin2 : IsCompactElement (⊤ : Set (Fin 2)
   rw [Finset.sup_id_eq_sSup, s.toFinite.coe_toFinset]
   exact hs
 
-/-- Counterexample showing the backward direction of Theorem `\label{ZariskiT1}` as stated fails
+/-- Counterexample showing the backward direction of Theorem 0.14 as stated fails
 on `Set (Fin 2)` with `S = properSet (Set (Fin 2))`: `maximalSet L ⊆ S` holds yet `LowerSpace L S`
 is not `T1Space`. -/
 theorem not_zariskiT1_backward :
@@ -218,19 +218,24 @@ theorem not_zariskiT1_backward :
   have : (0 : Fin 2) ∈ (∅ : Set (Fin 2)) := heq.symm ▸ mem_singleton 0
   simp at this
 
-/-- Counterexample showing the forward direction of Theorem `\label{ZariskiT1}` as stated fails
+/-- Counterexample showing the forward direction of Theorem 0.14 as stated fails
 on `Set (Fin 2)` with `S = {∅}`: `LowerSpace L S` is `T1Space` yet `maximalSet L ⊆ S` fails. -/
 theorem not_zariskiT1_forward :
     ∃ (L : Type) (_ : CompleteLattice L) (_ : CommMonoid L) (_ : IsQuantale L)
       (_ : MultiplicativeLattice.IsIntegral L) (S : Set L),
-      IsCompactlyGenerated L ∧ IsCompactElement (⊤ : L) ∧ IsMaxBounded L ∧
+      Nontrivial L ∧ S.Nonempty ∧
+        IsCompactlyGenerated L ∧ IsCompactElement (⊤ : L) ∧ IsMaxBounded L ∧
         S ⊆ properSet L ∧ T1Space (LowerSpace L S) ∧ ¬ (maximalSet L ⊆ S) := by
   let _ : CommMonoid (Set (Fin 2)) := setCommMonoid (Fin 2)
   have hquant : IsQuantale (Set (Fin 2)) := isQuantale_set (Fin 2)
   have hint : MultiplicativeLattice.IsIntegral (Set (Fin 2)) := isIntegral_set (Fin 2)
   have htop : IsCompactElement (⊤ : Set (Fin 2)) := isCompactElement_top_setFin2
+  have hnt : Nontrivial (Set (Fin 2)) :=
+    ⟨⟨∅, univ, fun h ↦ by
+      have : (0 : Fin 2) ∈ (∅ : Set (Fin 2)) := h.symm ▸ mem_univ 0
+      simp at this⟩⟩
   refine ⟨Set (Fin 2), inferInstance, setCommMonoid (Fin 2), hquant, hint,
-    {(∅ : Set (Fin 2))}, inferInstance, htop,
+    {(∅ : Set (Fin 2))}, hnt, ⟨∅, rfl⟩, inferInstance, htop,
     isMaxBounded_of_isCompactElement_top htop, ?_, ?_, ?_⟩
   · rintro x rfl
     intro h; have : (0 : Fin 2) ∈ (∅ : Set (Fin 2)) := h.symm ▸ mem_univ 0; simp at this
@@ -316,7 +321,7 @@ private lemma exists_eq_hull_of_isIrreducible_isClosed {S : Set L}
     refine mem_iInter₂.mpr fun B hB ↦ haB ⟨B, hB⟩ ?_
     exact le_trans (le_iSup a ⟨B, hB⟩) hz
 
-/-- Theorem `\label{sob}` (repaired): `LowerSpace L S` is sober (`QuasiSober`) if and only if
+/-- Theorem 0.15 (repaired): `LowerSpace L S` is sober (`QuasiSober`) if and only if
 `sInf (S ∩ Ici x) ∈ S` whenever `hull S x` is nonempty and irreducible. -/
 theorem quasiSober_iff_sInf_mem (S : Set L) :
     QuasiSober (LowerSpace L S) ↔ ∀ x : L, IsIrreducible (hull S x) → sInf (S ∩ Ici x) ∈ S := by
@@ -346,7 +351,7 @@ theorem quasiSober_iff_sInf_mem (S : Set L) :
     exact ⟨fun hz ↦ le_trans (le_sInf (s := S ∩ Ici t) fun _ hy ↦ hy.2) hz,
       fun hz ↦ sInf_le ⟨z.2, hz⟩⟩
 
-/-- The literal intersection inclusion printed in Theorem `\label{sob}` holds automatically in
+/-- The literal intersection inclusion printed in Theorem 0.15 holds automatically in
 every complete lattice `L` and class `S : Set L` whenever `hull S x` is nonempty. -/
 theorem inter_hull_subset_hull_of_nonempty (S : Set L) {x : L} (hne : (hull S x).Nonempty) :
     (⋂ y ∈ S ∩ Ici x, hull S y) ⊆ hull S x := by
@@ -432,7 +437,7 @@ private theorem dualWithTopNat_isQuantale : IsQuantale DualWithTopNat := by
         not_lt.mp fun hlt ↦ haMin _ ⟨x, hxS, rfl⟩ hlt
       exact dualWithTopNat_le_iff.mpr (add_le_add hle le_rfl)
 
-/-- Counterexample showing the literal intersection condition in Theorem `\label{sob}` does not
+/-- Counterexample showing the literal intersection condition in Theorem 0.15 does not
 imply sobriety even for a compactly generated multiplicative lattice with `⊤` compact and
 `S ⊆ properSet L`: on `(WithTop ℕ)ᵒᵈ`, `S = {toDual (n + 1) | n : ℕ}` satisfies the literal
 condition vacuously yet fails `QuasiSober`. -/
@@ -506,7 +511,7 @@ theorem not_sob_literal :
   rw [← hm, dualNatCoe_le_iff] at hle_next
   omega
 
-/-- Corollary `\label{qss}`(1): `LowerSpace L (properSet L)` is sober for any complete lattice
+/-- Corollary 0.16(1): `LowerSpace L (properSet L)` is sober for any complete lattice
 `L`. -/
 theorem quasiSober_properSet : QuasiSober (LowerSpace L (properSet L)) := by
   rw [quasiSober_iff_sInf_mem]
@@ -516,7 +521,7 @@ theorem quasiSober_properSet : QuasiSober (LowerSpace L (properSet L)) := by
   intro htop
   exact (mem_properSet_iff.mp y.2) (top_unique (htop ▸ sInf_le hy'))
 
-/-- Corollary `\label{qss}`(3): `LowerSpace L (stronglyIrredSet L)` is sober for any complete
+/-- Corollary 0.16(3): `LowerSpace L (stronglyIrredSet L)` is sober for any complete
 lattice `L`. -/
 theorem quasiSober_stronglyIrredSet : QuasiSober (LowerSpace L (stronglyIrredSet L)) := by
   rw [quasiSober_iff_sInf_mem]
@@ -541,7 +546,7 @@ theorem quasiSober_stronglyIrredSet : QuasiSober (LowerSpace L (stronglyIrredSet
       mem_hull_iff.mp (hsubB (show (⟨WithLower.toLower q, hq.1⟩ :
         LowerSpace L (stronglyIrredSet L)) ∈ hull _ x from mem_hull_iff.mpr hq.2)))
 
-/-- Corollary `\label{qss}`(2): `LowerSpace L (primeSet L)` is sober for any multiplicative
+/-- Corollary 0.16(2): `LowerSpace L (primeSet L)` is sober for any multiplicative
 lattice `L` (in fact any `[CompleteLattice L] [CommMonoid L]`). -/
 theorem quasiSober_primeSet [CommMonoid L] : QuasiSober (LowerSpace L (primeSet L)) := by
   rw [quasiSober_iff_sInf_mem]
@@ -571,7 +576,7 @@ section Spectrality
 
 variable {L : Type*} [CompleteLattice L]
 
-/-- Theorem `\label{tsqs}`: when `L` is compactly generated (`IsCompactlyGenerated L`) and `⊤`
+/-- Theorem 0.17: when `L` is compactly generated (`IsCompactlyGenerated L`) and `⊤`
 is compact (`IsCompactElement (⊤ : L)`), `LowerSpace L (properSet L)` is a spectral space. -/
 theorem spectralSpace_properSet [IsCompactlyGenerated L] (htop : IsCompactElement (⊤ : L)) :
     SpectralSpace (LowerSpace L (properSet L)) := by

@@ -2,7 +2,7 @@ module
 /-
 Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Yunhi Cho and Hyounggyu Choi, "Uniqueness of non-Euclidean Mass Center System and Generalized
-Pappus' Centroid Theorems in Three Geometries", arXiv:2412.03080 (v1),
+Pappus' Centroid Theorems in Three Geometries", arXiv:2412.03080 (v2),
 https://arxiv.org/abs/2412.03080. Original paper copyright (c) 2024 Yunhi Cho and Hyounggyu Choi,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -54,12 +54,12 @@ $S^k(r)$ table rows (`k = 0, 1, 2`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `Mass_Center_and_Pappus.tex`, `arXiv:2412.03080v1`, Subsection
+* `Mass_Center_and_Pappus.tex`, `arXiv:2412.03080v2`, Subsection
   4.2.2 (lines 1441–1470).
 
 ## Formalization Notes
 
-* In `arXiv:2412.03080v1`, Subsection 4.2.2 (lines 1444–1469), the spherical radial derivative
+* In `arXiv:2412.03080v2`, Subsection 4.2.2 (lines 1444–1469), the spherical radial derivative
   identity $\frac{\mathrm{d}}{\mathrm{d}r} m_{\mathrm{cen}}(B^n(r)) =
   m_{\mathrm{cen}}(S^{n-1}(r))$ holds on the acute range $0 < r < \pi / 2$ (and its shell integral
   on $0 \le r \le \pi / 2$), whereas for $\pi / 2 < r < \pi$ it fails because $m_{\mathrm{cen}}

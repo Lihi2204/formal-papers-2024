@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: C. Quesne, "Quasi-exactly solvable
-   potentials in Wigner-Dunkl quantum mechanics", arXiv:2401.04586 (v1),
+   potentials in Wigner-Dunkl quantum mechanics", arXiv:2401.04586 (v2),
    https://arxiv.org/abs/2401.04586. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 /-!
 # Planar Dunkl Operators, Polar Separation, and Angular Jacobi Eigenfunctions
 
-Formalizes Section 3 of Quesne (2024), `arXiv:2401.04586v1`
+Formalizes Section 3 of Quesne (2024), `arXiv:2401.04586v2`
 (`main.tex` lines 172–193, Eqs. (14)–(16)): 2D Dunkl operators
 and Hamiltonian (repaired `-1/2` kinetic sign), polar separation of variables, Jacobi-polynomial
 angular eigenfunctions, radial similarity transformation, and weighted planar `L²` integrability.

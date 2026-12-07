@@ -1,5 +1,7 @@
 # A Tunneling Method for Nonlinear Multi-objective Optimization Problems (`arXiv:2407.04436`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, tunneling constructions, algorithm structure, and
 multi-objective performance-profile metrics from *A Tunneling Method for Nonlinear Multi-objective
 Optimization Problems* by Bikram Adhikary and Md Abu Talhamainuddin Ansary (`arXiv:2407.04436`,
@@ -80,7 +82,7 @@ Problems*, `arXiv:2407.04436` (`2025-10-03` revision `tunnel_amsa_final.tex`, fo
   Institute of Technology Jodhpur, India)
 - **Copyright**: Copyright © 2025 Bikram Adhikary and Md Abu Talhamainuddin Ansary, retained under
   the source license below.
-- **Source**: https://arxiv.org/abs/2407.04436 (`arXiv:2407.04436`, initial preprint July 2024;
+- **Source**: https://arxiv.org/abs/2407.04436 (`arXiv:2407.04436v2`, initial preprint July 2024;
   `2025-10-03` revision `tunnel_amsa_final.tex`, formatted for *Annals of Mathematical Sciences and
   Applications*, 2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —

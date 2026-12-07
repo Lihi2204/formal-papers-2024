@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,8 +25,8 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 # Local Chart Calculus on the Frame Bundle `SO⁺(M)`
 
 This module establishes the local coordinate calculus on `FrameChartSpace n E` used in Section 2.3
-(`\label{lemma:commutation}`) of Basquens, Lasanta, Mompó, Varo, and Villaseñor
-(`arXiv:2403.12270v1`, *Spacetime symmetries and geometric diffusion*):
+(Proposition 3) of Basquens, Lasanta, Mompó, Varo, and Villaseñor
+(`arXiv:2403.12270v2`, *Spacetime symmetries and geometric diffusion*):
 
 1. Directional derivatives `chartFrameDeriv`, Lie brackets `chartFrameBracket`, linearity, and
    the Schwarz mixed-partial commutator identity `chartFrameDeriv_comm_sub`.
@@ -54,8 +54,7 @@ This module establishes the local coordinate calculus on `FrameChartSpace n E` u
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2403.12270v1`, Section 2.3,
-  `\label{lemma:commutation}`).
+* `main.tex` (`arXiv:2403.12270v2`, Section 2.3, Proposition 3, lines 319–322).
 -/
 
 public section

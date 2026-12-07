@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michał Balcerek, Adrian Pacheco-Pozo,
    Agnieszka Wyłomanska, Krzysztof Burnecki, Diego Krapf, "Two-dimensional Brownian motion with
-   dependent components: turning angle analysis", arXiv:2407.06374 (v1),
+   dependent components: turning angle analysis", arXiv:2407.06374 (v4),
    https://arxiv.org/abs/2407.06374, DOI: https://doi.org/10.1063/5.0227369. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import TauCeti.Probability.Moments.Covariance
 # Time-Varying Correlation, Change-Point Brownian Motion, and Non-Vacuity Witnesses
 
 Formalizes Section 5 (equation (19) and the stepwise-constant change-point correlation model) of
-Balcerek, Pacheco-Pozo, Wyłomanska, Burnecki, and Krapf (`arXiv:2407.06374v1`) under standard
+Balcerek, Pacheco-Pozo, Wyłomanska, Burnecki, and Krapf (`arXiv:2407.06374v4`) under standard
 Lean axioms:
 1. General predictable time-varying correlation `ρ : ℝ≥0 → Ω → ℝ` taking values in `[-1, 1]`:
    constructs `timeVaryingCorrelatedBM D₁ D₂ ρ ℱ W P` via Itô stochastic integration, proves

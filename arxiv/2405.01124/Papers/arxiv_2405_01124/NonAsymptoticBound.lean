@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hiroki Waida, Kimihiro Yamazaki, Atsushi
    Tokuhisa, Mutsuyo Wada, Yuichiro Wada, "Investigating Self-Supervised Image Denoising with
-   Denaturation", arXiv:2405.01124 (v1), https://arxiv.org/abs/2405.01124. Original paper
+   Denaturation", arXiv:2405.01124 (v5), https://arxiv.org/abs/2405.01124. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 Formalizes ERM existence over `lipschitzModelClass d L`, Appendix A.2 deterministic and
 concentration inequalities, and Theorem 1 from Waida et al., *"Investigating Self-Supervised Image
-Denoising with Denaturation"* (`arXiv:2405.01124v1`, CC BY 4.0) under standard Lean axioms.
+Denoising with Denaturation"* (`arXiv:2405.01124v5`, CC BY 4.0) under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Denoising with Denaturation"* (`arXiv:2405.01124v1`, CC BY 4.0) under standard L
 
 ## Formalization notes
 
-In `arXiv:2405.01124v1`, Eq. (10) (`\label{eq:proof theorem 1 eq 2}`, line 1578) bounds
+In `arXiv:2405.01124v5`, Eq. (10) (`\label{eq:proof theorem 1 eq 2}`, line 1578) bounds
 $\|\widehat{f}(\bm{y}_{0,j}, 0) - \widehat{f}(\bm{y}_{0,j}, \tau_i)\|_2^2$ by $L^2 \tau_i^2$
 rather than $d L^2 \tau_i^2$ (`erm_time_shift_sq_le`); as $C$ may depend on $d$, Theorem 1
 holds as stated (without assuming $\bm{y}_{\tau_i, j}$ i.i.d. across $i$ or $\delta > M e^{-N}$).

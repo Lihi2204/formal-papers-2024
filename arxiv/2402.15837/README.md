@@ -1,5 +1,7 @@
 # An $O(n \log n)$-Time Approximation Scheme for Geometric Many-to-Many Matching (`arXiv:2402.15837`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sayan Bandyapadhyay and Jie Xue, *"An $O(n \log n)$-Time Approximation Scheme for Geometric Many-to-Many Matching"* (`arXiv:2402.15837`).
 
 All 17 compiled claims in `main.tex` are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) across all fixed dimensions $d \in \mathbb{N}$ and all $L_p$-norms ($1 \le p \le \infty$, including all real $p \ge 1$ and the Euclidean norm $p = 2$). Both external algorithmic ingredients cited by the paper—Chan–Har-Peled–Jones locality-sensitive orderings and fixed-dimension bounded integer linear programming—are also proved unconditionally under standard Lean axioms. For Observation 16 (`main.tex:673, 676-679`), the formalization includes a compiling counterexample to the literal rounded objective and proves the repaired rounded objective used to establish Lemma 12 and Theorem 1 (see `## Formalization Notes`).
@@ -9,7 +11,7 @@ All 17 compiled claims in `main.tex` are formalized unconditionally under standa
 - **Title**: *An $O(n \log n)$-Time Approximation Scheme for Geometric Many-to-Many Matching*
 - **Author(s)**: Sayan Bandyapadhyay, Jie Xue
 - **Copyright**: Copyright © 2024 Sayan Bandyapadhyay, Jie Xue (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.15837 (`arXiv:2402.15837`)
+- **Source**: https://arxiv.org/abs/2402.15837 (`arXiv:2402.15837v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

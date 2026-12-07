@@ -1,5 +1,7 @@
 # Quantum Circuit Synthesis with SQiSW (`arXiv:2412.14828`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jialiang Tang, Jialin Zhang, and Xiaoming Sun, *Quantum circuit synthesis with SQiSW* (`arXiv:2412.14828`, DOI `10.22331/q-2025-10-20-1889`), formalized in `namespace Papers.arxiv_2412_14828` across 12 modules under `Papers/arxiv_2412_14828/`. Every mathematical definition, property, lemma, and theorem in `main.tex` is proved unconditionally under standard Lean axioms (with minor domain, formula, and global-phase discrepancies documented and accompanied by explicit counterexample/mismatch theorems; see `## Formalization Notes`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Jialiang Tang, Jialin Zhang, and Xiaoming Sun, *Quantum 
 - **Title**: *Quantum circuit synthesis with SQiSW*
 - **Author(s)**: Jialiang Tang, Jialin Zhang, Xiaoming Sun
 - **Copyright**: Copyright © 2024 Jialiang Tang, Jialin Zhang, Xiaoming Sun (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.14828 (`arXiv:2412.14828`); DOI: https://doi.org/10.22331/q-2025-10-20-1889
+- **Source**: https://arxiv.org/abs/2412.14828 (`arXiv:2412.14828v3`); DOI: https://doi.org/10.22331/q-2025-10-20-1889
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

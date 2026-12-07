@@ -52,7 +52,7 @@ axioms.
 
 ## Source correspondence
 
-From `neurips_2024.tex` (`arXiv:2405.15545v1`):
+From `neurips_2024.tex` (`arXiv:2405.15545v2`):
 * Algorithm 1: `PageDetDiffTrace`, `freyaPAGEDetDiffPMF`,
   `freyaPAGEDetDiffTimeENN`, `freyaPAGEExpectedTimeENN`, `freyaPAGEExpectedTime`.
 * Algorithm 3/7: `PageAnyExecTrace`,

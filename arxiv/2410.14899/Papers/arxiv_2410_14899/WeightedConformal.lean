@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongze Cai, Hansheng Jiang, Xiaocheng Li,
-   "Out-of-distribution Robust Optimization", arXiv:2410.14899v1,
+   "Out-of-distribution Robust Optimization", arXiv:2410.14899v3,
    https://arxiv.org/abs/2410.14899. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ box nonconformity score `tildeEta`.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2410.14899v1`):
+From `main.tex` (`arXiv:2410.14899v3`):
 - Proof of Theorem 1 (`main.tex:979-1061`): `score_le_leaveOneOut_iff`,
   `weighted_discrete_rank_coverage_bound`, `weighted_conformal_coverage_bound`,
   `volume_tildeEta_eq_zero`.

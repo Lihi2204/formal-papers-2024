@@ -646,7 +646,8 @@ theorem map_telegraphU_and_telegraphV_eq_prod {lam p c t : ℝ} (hlam : 0 ≤ la
   have hg_int : Integrable g (motionMeasure lam p t) := integrable_cexp_ofReal_mul_I
     (((measurable_fst.comp (measurable_telegraphU_and_V c t)).mul measurable_const).add
       ((measurable_snd.comp (measurable_telegraphU_and_V c t)).mul measurable_const))
-  rw [motionMeasure_def, MeasureTheory.integral_prod (fun x ↦ g x) hg_int]
+  rw [motionMeasure_def] at hg_int ⊢
+  rw [MeasureTheory.integral_prod (fun x ↦ g x) hg_int]
   have hinner_d : ∀ d : Fin 4,
       (∫ q : ℕ × (ℕ → ℝ × Bool), g (d, q)
         ∂((poissonMeasure (lam * t).toNNReal).prod

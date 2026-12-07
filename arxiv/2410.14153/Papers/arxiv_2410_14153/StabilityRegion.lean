@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaoyang Pang, Wanchun Liu, Dusit Niyato,
    Daniel Quevedo, Branka Vucetic, Yonghui Li, "Wireless Human-Machine Collaboration in Industry
-   5.0", arXiv:2410.14153 (v1), https://arxiv.org/abs/2410.14153. Original paper copyright (c)
+   5.0", arXiv:2410.14153 (v2), https://arxiv.org/abs/2410.14153. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -48,12 +48,12 @@ two-state Markovian human lag convexity comparisons.
 
 ## Source correspondence
 
-* `Human_Machine_Collaboration.tex` (`arXiv:2410.14153v1`), Section III-B.2, Section III-C
+* `Human_Machine_Collaboration.tex` (`arXiv:2410.14153v2`), Section III-B.2, Section III-C
   (lines 556--567), and Appendix B.
 
 ## Formalization Notes
 
-* Corollary 1(ii) (`\label{eq:linearEqual2}`, lines 462--466) gives a false finite-sum formula;
+* Corollary 1(ii) (Eq. (24), lines 462--466) gives a false finite-sum formula;
   `stability_boundary_alphaM_linear` proves the exact affine boundary via the unique positive root
   `exists_unique_omegaStar` (`erratum_coro1_eq23_false_boundary`).
 * Appendix B's single-term summation for Corollary 1(iii) does not yield the multi-term stability
@@ -74,7 +74,7 @@ def IsInStabilityRegion (pBarM : ℝ) (z : ℕ → ℝ) (αHM αM αH α : ℝ) 
   0 ≤ αHM ∧ 0 ≤ αM ∧ 0 ≤ αH ∧ 0 < α ∧
     Summable (fun l : ℕ ↦ (machineStepFactor αM α pBarM) ^ l * z l) ∧
     (∑' l : ℕ, (machineStepFactor αM α pBarM) ^ l * z l) * humanStepFactor αHM αH pBarM < 1
-@[simp, grind =]
+@[grind =]
 lemma isInStabilityRegion_iff (pBarM : ℝ) (z : ℕ → ℝ) (αHM αM αH α : ℝ) :
     IsInStabilityRegion pBarM z αHM αM αH α ↔ 0 ≤ αHM ∧ 0 ≤ αM ∧ 0 ≤ αH ∧ 0 < α ∧
       Summable (fun l : ℕ ↦ (machineStepFactor αM α pBarM) ^ l * z l) ∧
@@ -87,7 +87,7 @@ def IsInCorrectedStabilityRegion (pBarM : ℝ) (z : ℕ → ℝ) (αHM αM αH �
     Summable (fun l : ℕ ↦ (machineStepFactor αM α pBarM) ^ (l - 1) * z l) ∧
     (∑' l : ℕ, (machineStepFactor αM α pBarM) ^ (l - 1) * z l) *
       humanStepFactor αHM αH pBarM < 1
-@[simp, grind =]
+@[grind =]
 lemma isInCorrectedStabilityRegion_iff (pBarM : ℝ) (z : ℕ → ℝ) (αHM αM αH α : ℝ) :
     IsInCorrectedStabilityRegion pBarM z αHM αM αH α ↔ 0 ≤ αHM ∧ 0 ≤ αM ∧ 0 ≤ αH ∧ 0 < α ∧
       Summable (fun l : ℕ ↦ (machineStepFactor αM α pBarM) ^ (l - 1) * z l) ∧
@@ -427,10 +427,10 @@ theorem isInCorrectedStabilityRegion_mono_of_shDelay_tail {S : Type*} [Fintype S
 
 end StabilityRegionPredicates
 
-/-! ### 2. Corollary 1(i): Linear Stability Boundary in `(αH, αHM)` (Eq. 22) -/
+/-! ### 2. Corollary 1(i): Linear Stability Boundary in `(αH, αHM)` (Eq. 23) -/
 section Corollary1Part1
 
-/-- Linear stability boundary $\alpha_{HM}(\alpha_H)$ from Corollary 1(i) (eq. 22). -/
+/-- Linear stability boundary $\alpha_{HM}(\alpha_H)$ from Corollary 1(i) (eq. 23). -/
 noncomputable def alphaHMBoundary (pBarM EΩL αH : ℝ) : ℝ :=
   -(pBarM / (1 - pBarM)) * αH + 1 / (EΩL * (1 - pBarM))
 lemma alphaHMBoundary_def (pBarM EΩL : ℝ) : alphaHMBoundary pBarM EΩL =
@@ -439,7 +439,7 @@ lemma alphaHMBoundary_def (pBarM EΩL : ℝ) : alphaHMBoundary pBarM EΩL =
 lemma alphaHMBoundary_apply (pBarM EΩL αH : ℝ) : alphaHMBoundary pBarM EΩL αH =
     -(pBarM / (1 - pBarM)) * αH + 1 / (EΩL * (1 - pBarM)) := by rfl
 
-/-- Corollary 1(i) (`\label{eq:linearEqual1}`, eq. 22). -/
+/-- Corollary 1(i) (eq. 23). -/
 theorem stability_boundary_alphaHM_eq {pBarM EΩL αHM αH : ℝ} (hp1 : pBarM < 1) (hE : 0 < EΩL) :
     EΩL * humanStepFactor αHM αH pBarM = 1 ↔
       αHM = -(pBarM / (1 - pBarM)) * αH + 1 / (EΩL * (1 - pBarM)) := by
@@ -448,10 +448,12 @@ theorem stability_boundary_alphaHM_eq {pBarM EΩL αHM αH : ℝ} (hp1 : pBarM <
     fun h ↦ by rw [h]; field_simp [hpne, hE.ne']; ring⟩
 
 /-- Corollary 1(i) boundary `alphaHMBoundary` is affine in `αH` (`ConvexOn` and `ConcaveOn`). -/
-theorem stability_boundary_alphaHM_affine (pBarM EΩL : ℝ) {s : Set ℝ} (hs : Convex ℝ s) :
+theorem stability_boundary_alphaHM_affine {pBarM EΩL : ℝ} (hp1 : pBarM < 1) (hE : 0 < EΩL)
+    {s : Set ℝ} (hs : Convex ℝ s) :
     (∃ f : ℝ →ᵃ[ℝ] ℝ, ∀ αH, f αH = alphaHMBoundary pBarM EΩL αH) ∧
       ConvexOn ℝ s (alphaHMBoundary pBarM EΩL) ∧
       ConcaveOn ℝ s (alphaHMBoundary pBarM EΩL) := by
+  have : 0 < EΩL * (1 - pBarM) := mul_pos hE (sub_pos.mpr hp1)
   let f : ℝ →ᵃ[ℝ] ℝ := ((-(pBarM / (1 - pBarM))) • LinearMap.id).toAffineMap +
     AffineMap.const ℝ ℝ (1 / (EΩL * (1 - pBarM)))
   have hid (x y u v : ℝ) (huv : u + v = 1) : alphaHMBoundary pBarM EΩL (u • x + v • y) =
@@ -561,9 +563,9 @@ private lemma hasDerivAt_affine_rpow {w l₀ : ℝ} (q : ℝ) (hl₀ : 0 ≤ l�
     HasDerivAt (fun x : ℝ ↦ l₀ + w * x) w u).rpow_const
     (p := q) (Or.inl (add_pos_of_nonneg_of_pos hl₀ (mul_pos hw hu)).ne')
 
-/-- First-order derivative of `crossPairBoundary w₁ l₀ w₂ ω₀ c l` on `(0, ∞)`. -/
-theorem hasDerivAt_crossPairBoundary {w₁ l₀ w₂ ω₀ c : ℝ} (l : ℕ) (hl₀ : 0 ≤ l₀) (hw₁ : 0 < w₁)
-    (hw₂ : 0 < w₂) (hc : 0 < c) {u : ℝ} (hu : 0 < u) :
+/-- First-order derivative of `crossPairBoundary w₁ l₀ w₂ ω₀ c l` on `(0, ∞)` for `1 ≤ l`. -/
+theorem hasDerivAt_crossPairBoundary {w₁ l₀ w₂ ω₀ c : ℝ} {l : ℕ} (hl : 1 ≤ l) (hl₀ : 0 ≤ l₀)
+    (hw₁ : 0 < w₁) (hw₂ : 0 < w₂) (hc : 0 < c) {u : ℝ} (hu : 0 < u) :
     HasDerivAt (crossPairBoundary w₁ l₀ w₂ ω₀ c l)
       (-(w₁ / w₂) * (c ^ ((1 : ℝ) / l) / l) * (l₀ + w₁ * u) ^ (-1 - (1 : ℝ) / l)) u := by
   let k := c ^ ((1 : ℝ) / l)
@@ -572,13 +574,12 @@ theorem hasDerivAt_crossPairBoundary {w₁ l₀ w₂ ω₀ c : ℝ} (l : ℕ) (h
   refine (hg.congr_of_eventuallyEq (Filter.eventually_of_mem (Ioi_mem_nhds hu) fun x hx ↦
     crossPairBoundary_eq_mul_rpow l hc (add_pos_of_nonneg_of_pos hl₀ (mul_pos hw₁ hx)))).congr_deriv
       ?_
-  by_cases hl : l = 0
-  · simp [hl, k]
-  · dsimp [k]; rw [show -((1 : ℝ) / l) - 1 = -1 - (1 : ℝ) / l by ring]
-    field_simp [hw₂.ne', Nat.cast_ne_zero.mpr hl]
+  have hl_ne : (l : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp hl)
+  dsimp [k]; rw [show -((1 : ℝ) / l) - 1 = -1 - (1 : ℝ) / l by ring]
+  field_simp [hw₂.ne', hl_ne]
 
-/-- Second-order derivative of `crossPairBoundary w₁ l₀ w₂ ω₀ c l` on `(0, ∞)`. -/
-theorem hasDerivAt_deriv_crossPairBoundary {w₁ l₀ w₂ ω₀ c : ℝ} (l : ℕ) (hl₀ : 0 ≤ l₀)
+/-- Second-order derivative of `crossPairBoundary w₁ l₀ w₂ ω₀ c l` on `(0, ∞)` for `1 ≤ l`. -/
+theorem hasDerivAt_deriv_crossPairBoundary {w₁ l₀ w₂ ω₀ c : ℝ} {l : ℕ} (hl : 1 ≤ l) (hl₀ : 0 ≤ l₀)
     (hw₁ : 0 < w₁) (hw₂ : 0 < w₂) (hc : 0 < c) {u : ℝ} (hu : 0 < u) :
     HasDerivAt (deriv (crossPairBoundary w₁ l₀ w₂ ω₀ c l))
       ((w₁ ^ 2 / w₂) * ((1 + (1 : ℝ) / l) * c ^ ((1 : ℝ) / l) / l) *
@@ -586,7 +587,7 @@ theorem hasDerivAt_deriv_crossPairBoundary {w₁ l₀ w₂ ω₀ c : ℝ} (l : �
   let m := -(w₁ / w₂) * (c ^ ((1 : ℝ) / l) / l)
   have hf' := (hasDerivAt_affine_rpow (-1 - (1 : ℝ) / l) hl₀ hw₁ hu).const_mul m
   refine (hf'.congr_of_eventuallyEq (Filter.eventually_of_mem (Ioi_mem_nhds hu) fun x hx ↦ by
-    rw [(hasDerivAt_crossPairBoundary l hl₀ hw₁ hw₂ hc hx).deriv])).congr_deriv ?_
+    rw [(hasDerivAt_crossPairBoundary hl hl₀ hw₁ hw₂ hc hx).deriv])).congr_deriv ?_
   dsimp [m]; rw [show (-1 - (1 : ℝ) / l - 1 : ℝ) = -2 - (1 : ℝ) / l by ring]; ring
 
 /-- Corollary 1(iii) / Appendix B: `crossPairBoundary` is strictly convex on `(0, ∞)` for any of
@@ -595,10 +596,10 @@ theorem strictConvexOn_crossPairBoundary {w₁ l₀ w₂ ω₀ c : ℝ} {l : ℕ
     (hl₀ : 0 ≤ l₀) (hw₁ : 0 < w₁) (hw₂ : 0 < w₂) (hc : 0 < c) :
     StrictConvexOn ℝ (Set.Ioi 0) (crossPairBoundary w₁ l₀ w₂ ω₀ c l) := by
   refine strictConvexOn_of_deriv2_pos' (convex_Ioi 0) (fun x hx ↦
-    (hasDerivAt_crossPairBoundary l hl₀ hw₁ hw₂ hc hx).continuousAt.continuousWithinAt)
+    (hasDerivAt_crossPairBoundary hl hl₀ hw₁ hw₂ hc hx).continuousAt.continuousWithinAt)
     fun x hx ↦ ?_
   change 0 < deriv (deriv (crossPairBoundary w₁ l₀ w₂ ω₀ c l)) x
-  rw [(hasDerivAt_deriv_crossPairBoundary l hl₀ hw₁ hw₂ hc hx).deriv]
+  rw [(hasDerivAt_deriv_crossPairBoundary hl hl₀ hw₁ hw₂ hc hx).deriv]
   have hlin := add_pos_of_nonneg_of_pos hl₀ (mul_pos hw₁ hx)
   have hl0 : (0 : ℝ) < l := Nat.cast_pos.mpr hl
   have hc0 : 0 < c ^ ((1 : ℝ) / l) := Real.rpow_pos_of_pos hc _
@@ -611,7 +612,7 @@ theorem convexOn_crossPairBoundary {w₁ l₀ w₂ ω₀ c : ℝ} {l : ℕ} (hl 
     ConvexOn ℝ (Set.Ioi 0) (crossPairBoundary w₁ l₀ w₂ ω₀ c l) :=
   (strictConvexOn_crossPairBoundary hl hl₀ hw₁ hw₂ hc).convexOn
 
-/-- Single-term boundary curve $\alpha(\alpha_H)$ (Appendix B, eq. 46). -/
+/-- Single-term boundary curve $\alpha(\alpha_H)$ (Appendix B, eq. 57). -/
 noncomputable def oneLinearEq (pBarM αM αHM pl Lbar : ℝ) (l : ℕ) (αH : ℝ) : ℝ :=
   crossPairBoundary pBarM (αHM * (1 - pBarM)) pBarM (αM * (1 - pBarM)) (1 / (Lbar * pl)) l αH
 
@@ -628,8 +629,8 @@ private lemma oneLinearEq_eq_mul_rpow {pBarM αM αHM pl Lbar : ℝ} (l : ℕ) (
   rw [oneLinearEq_def, div_div, one_div (Lbar * pl * _), Real.inv_rpow (mul_pos hLp hΛ).le,
     Real.mul_rpow hLp.le hΛ.le, mul_inv, Real.rpow_neg hΛ.le]
 
-/-- Appendix B, eq. (47): first-order derivative $\dot{\alpha}(\alpha_H)$ of `oneLinearEq`. -/
-theorem hasDerivAt_oneLinearEq {pBarM αM αHM pl Lbar : ℝ} (l : ℕ) (hαHM : 0 ≤ αHM)
+/-- Appendix B: first-order derivative $\dot{\alpha}(\alpha_H)$ of `oneLinearEq` for `1 ≤ l`. -/
+theorem hasDerivAt_oneLinearEq {pBarM αM αHM pl Lbar : ℝ} {l : ℕ} (hl : 1 ≤ l) (hαHM : 0 ≤ αHM)
     (hp0 : 0 < pBarM) (hp1 : pBarM < 1) (hpl : 0 < pl) (hL : 0 < Lbar) {αH : ℝ} (hαH : 0 < αH) :
     HasDerivAt (oneLinearEq pBarM αM αHM pl Lbar l) (-((αHM * (1 - pBarM) + αH * pBarM) ^
       (-1 - (1 : ℝ) / l) / ((l : ℝ) * (Lbar * pl) ^ ((1 : ℝ) / l)))) αH := by
@@ -638,14 +639,15 @@ theorem hasDerivAt_oneLinearEq {pBarM αM αHM pl Lbar : ℝ} (l : ℕ) (hαHM :
         (1 / (Lbar * pl)) l := by
     ext x; rw [oneLinearEq_def, crossPairBoundary_def, mul_comm x pBarM]
   have hd := hasDerivAt_crossPairBoundary (w₁ := pBarM) (l₀ := αHM * (1 - pBarM)) (w₂ := pBarM)
-    (ω₀ := αM * (1 - pBarM)) (c := 1 / (Lbar * pl)) l (mul_nonneg hαHM (sub_nonneg.mpr hp1.le))
+    (ω₀ := αM * (1 - pBarM)) (c := 1 / (Lbar * pl)) hl (mul_nonneg hαHM (sub_nonneg.mpr hp1.le))
     hp0 hp0 (one_div_pos.mpr (mul_pos hL hpl)) hαH
   refine (hd.congr_of_eventuallyEq (.of_forall fun x ↦ congrFun hfun x)).congr_deriv ?_
   rw [div_self hp0.ne', mul_comm pBarM αH, one_div, Real.inv_rpow (mul_pos hL hpl).le]; ring
 
-/-- Appendix B, eq. (48): second-order derivative $\ddot{\alpha}(\alpha_H)$ of `oneLinearEq`. -/
-theorem hasDerivAt_deriv_oneLinearEq {pBarM αM αHM pl Lbar : ℝ} (l : ℕ) (hαHM : 0 ≤ αHM)
-    (hp0 : 0 < pBarM) (hp1 : pBarM < 1) (hpl : 0 < pl) (hL : 0 < Lbar) {αH : ℝ} (hαH : 0 < αH) :
+/-- Appendix B: second-order derivative $\ddot{\alpha}(\alpha_H)$ of `oneLinearEq` for `1 ≤ l`. -/
+theorem hasDerivAt_deriv_oneLinearEq {pBarM αM αHM pl Lbar : ℝ} {l : ℕ} (hl : 1 ≤ l)
+    (hαHM : 0 ≤ αHM) (hp0 : 0 < pBarM) (hp1 : pBarM < 1) (hpl : 0 < pl) (hL : 0 < Lbar)
+    {αH : ℝ} (hαH : 0 < αH) :
     HasDerivAt (deriv (oneLinearEq pBarM αM αHM pl Lbar l)) ((1 + (1 : ℝ) / l) * pBarM *
       (αHM * (1 - pBarM) + αH * pBarM) ^ (-2 - (1 : ℝ) / l) /
       ((l : ℝ) * (Lbar * pl) ^ ((1 : ℝ) / l))) αH := by
@@ -654,7 +656,7 @@ theorem hasDerivAt_deriv_oneLinearEq {pBarM αM αHM pl Lbar : ℝ} (l : ℕ) (h
         (1 / (Lbar * pl)) l := by
     ext x; rw [oneLinearEq_def, crossPairBoundary_def, mul_comm x pBarM]
   have hd := hasDerivAt_deriv_crossPairBoundary (w₁ := pBarM) (l₀ := αHM * (1 - pBarM))
-    (w₂ := pBarM) (ω₀ := αM * (1 - pBarM)) (c := 1 / (Lbar * pl)) l
+    (w₂ := pBarM) (ω₀ := αM * (1 - pBarM)) (c := 1 / (Lbar * pl)) hl
     (mul_nonneg hαHM (sub_nonneg.mpr hp1.le)) hp0 hp0 (one_div_pos.mpr (mul_pos hL hpl)) hαH
   rw [hfun]; refine hd.congr_deriv ?_
   rw [sq, mul_div_cancel_right₀ _ hp0.ne', mul_comm pBarM αH,

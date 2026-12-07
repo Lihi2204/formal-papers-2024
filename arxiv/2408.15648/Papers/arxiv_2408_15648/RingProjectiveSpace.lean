@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Khoa D. Nguyen, Anwesh Ray, "Counting
    rational maps on $\mathbb{P}^1$ with prescribed local conditions", arXiv:2408.15648 (v5,
-   arXiv:2408.15648v5), https://arxiv.org/abs/2408.15648,
+   arXiv:2408.15648v3), https://arxiv.org/abs/2408.15648,
    DOI: https://doi.org/10.1007/s40993-026-00703-8. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -42,9 +42,9 @@ Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2408.15648v5`, Section 2.1 (`v5_Submitted.tex:336-348`): unique
+* `arXiv:2408.15648v3`, Section 2.1 (`v5_Submitted.tex:336-348`): unique
   primitive integer tuple representatives of `ℙ^m(ℚ)` and Weil height formula.
-* `arXiv:2408.15648v5`, Section 3.1 (`v5_Submitted.tex:474-488`): projective space `ℙ^m(R)` over a
+* `arXiv:2408.15648v3`, Section 3.1 (`v5_Submitted.tex:474-488`): projective space `ℙ^m(R)` over a
   commutative unital ring and reduction modulo prime powers.
 
 ## Formalization Notes

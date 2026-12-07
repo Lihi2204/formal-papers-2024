@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Jirasek, Martin Horak, Emma La Malfa
    Ribolla, Chiara Bonvissuto, "Shear-flexible geometrically exact beam element based on finite
-   differences", arXiv:2410.04915 (v2), https://arxiv.org/abs/2410.04915v2, DOI:
+   differences", arXiv:2410.04915 (v3), https://arxiv.org/abs/2410.04915v3, DOI:
    https://doi.org/10.1016/j.cma.2024.117671. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,7 +34,7 @@ import TauCeti.Analysis.Calculus.ParametricFDeriv
 Analytical bifurcation and compressive buckling theory of axially loaded planar Ziegler columns
 under standard Lean axioms for Milan Jirásek, Martin Horák, Emma La Malfa Ribolla, and Chiara
 Bonvissuto, *Shear-flexible geometrically exact beam element based on finite differences*
-(`arXiv:2410.04915v2`, Section 5.1, Table 5, and Appendix C.3).
+(`arXiv:2410.04915v3`, Section 5.1, Table 5, and Appendix C.3).
 
 ## Main declarations (`namespace Papers.arxiv_2410_04915`)
 

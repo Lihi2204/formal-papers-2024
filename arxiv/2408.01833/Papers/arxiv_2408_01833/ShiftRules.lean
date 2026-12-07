@@ -13,7 +13,6 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Papers.arxiv_2408_01833.PauliChannels
 public import Papers.arxiv_2408_01833.VariationalOpt
 
 import Mathlib.Analysis.CStarAlgebra.Matrix
@@ -30,6 +29,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2408_01833.PauliChannels
 
 /-!
 # Four-Point Parameter-Shift Rules, Circuit Slices, Overlap Hessian, and Chain Rule
@@ -197,6 +197,7 @@ for every degree-2 trigonometric polynomial `p` and angle `α`,
 `p'(α) = ∑_{ℓ=0}^3 y_ℓ p(α + Δ_ℓ)`. -/
 theorem trigPoly2_shiftRule_eq_derivPoly (p : TrigPoly2) (α : ℝ) :
     ∑ ℓ : Fin 4, shiftWeight ℓ * p.eval (α + shiftDelta ℓ) = p.derivPoly.eval α := by
+  rcases p with ⟨c00, c10, c01, c20, c02, c11⟩
   rw [Fin.sum_univ_four]
   simp only [shiftWeight_zero, shiftWeight_one, shiftWeight_two, shiftWeight_three,
     shiftDelta_zero, shiftDelta_one, shiftDelta_two, shiftDelta_three,

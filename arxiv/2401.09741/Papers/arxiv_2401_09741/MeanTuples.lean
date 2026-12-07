@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongxuan Yang, Xiaojun Huang, "A note on
-   weak mean equicontinuity and strong mean sensitivity", arXiv:2401.09741v1,
+   weak mean equicontinuity and strong mean sensitivity", arXiv:2401.09741v2,
    https://arxiv.org/abs/2401.09741. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 Formalization of Section 6 (`main.tex`, lines 872–1230) and
 Remark 4.6 (`main.tex`, lines 579–580) of Zhongxuan Yang and Xiaojun Huang, *"A note on weak mean
-equicontinuity and strong mean sensitivity"*, `arXiv:2401.09741v1`: exceedance-density lemma (6.1),
+equicontinuity and strong mean sensitivity"*, `arXiv:2401.09741v2`: exceedance-density lemma (6.1),
 tuple inclusions (6.3, 6.5 backward), weak $\overline{F}$-sensitivity in the mean and weak mean
 equicontinuity equivalence (6.7, 6.8, Remark 4.6, 6.10 backward, 6.11 forward), and minimal/factor
 tuple results (6.12, 6.13, 6.14, 6.15(1)–(2), 6.16(1)). False converses/lifts of 6.3, 6.5, 6.10,

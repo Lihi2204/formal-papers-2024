@@ -1,5 +1,7 @@
 # Linear Complementary Equi-Dual Codes (`arXiv:2408.05509v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Missing matrix factor `A` in `Corollary \ref{c1dd}` (`main.tex`, lines 883–889 of `arXiv:2408.05509v1`)**:

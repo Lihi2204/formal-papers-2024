@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Travis E. Gibson, Sawal Acharya, Anjali Parashar, Joseph E. Gaudio, and Anuradha M. Annaswamy,
 "On the stability of gradient descent with second order dynamics for time-varying cost
-functions", arXiv:2405.13765 (v1), https://arxiv.org/abs/2405.13765. Original paper copyright
+functions", arXiv:2405.13765 (v3), https://arxiv.org/abs/2405.13765. Original paper copyright
 (c) 2024-2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -15,9 +15,9 @@ public import Papers.arxiv_2405_13765.Preliminaries
 /-!
 # Exponential Stability for Smooth and Strongly Convex Cost Functions
 
-Formalization of Section 2.3 (repaired Proposition 2, `\label{prop:2}`) of Gibson, Acharya,
+Formalization of Section 2.3 (repaired Proposition 2) of Gibson, Acharya,
 Parashar, Gaudio, and Annaswamy (*On the stability of gradient descent with second order dynamics
-for time-varying cost functions*, `arXiv:2405.13765v1`): single-step Lyapunov contraction for the
+for time-varying cost functions*, `arXiv:2405.13765v3`): single-step Lyapunov contraction for the
 High-Order Tuner under time-varying strong convexity, uniform lower bounds on the contraction rate
 `prop2Omega`, exponential decay of the Lyapunov candidate `lyapV` and iterate error `‖x_t - xStar‖`,
 asymptotic convergence `x_t → xStar`, and uniform boundedness of all trajectory, gradient, and
@@ -25,33 +25,40 @@ suboptimality signals.
 
 ## Main declarations
 
-- `Papers.arxiv_2405_13765.prop2_omega_lower_bound`: uniform positive lower bound on
+- `Papers.arxiv_2405_13765.prop2_omega_lower_bound_of_ratio`: uniform positive lower bound on
   `prop2Omega μ β ν σ normP t` when `β_t ∈ [βMin, 1]`, `μ_t ∈ [ε, 1]`, `ν_t ∈ [ε, 1 - ε]`,
-  `σ_t ≥ σMin > 0`, and `0 < normP_t ≤ normPMax`.
+  `0 < normP_t`, and `0 < rMin ≤ σ_t / normP_t`.
+- `Papers.arxiv_2405_13765.prop2_omega_lower_bound`: specialization of
+  `prop2_omega_lower_bound_of_ratio` under uniform bounds `0 < σMin ≤ σ_t` and
+  `0 < normP_t ≤ normPMax`.
 - `Papers.arxiv_2405_13765.prop2_lyap_step_le_at`: single-step Lyapunov contraction
   `lyapV xStar y z (t + 1) ≤ (1 - prop2Omega μ β ν σ normP t) * lyapV xStar y z t` at step `t`.
 - `Papers.arxiv_2405_13765.prop2_exp_decay`: geometric decay of `lyapV xStar y z t` and
-  `‖x_t - xStar‖ ^ 2` together with convergence `lyapV xStar y z t → 0` and `x_t → xStar`.
+  `‖x_t - xStar‖ ^ 2` together with convergence `lyapV xStar y z t → 0` and `x_t → xStar`
+  under `0 < rMin ≤ σ_t / normP_t`.
 - `Papers.arxiv_2405_13765.prop2_signals_bounded`: uniform boundedness (`BddAbove`) of all
   state, difference, gradient, and objective-suboptimality sequences from uniform boundedness of
   `lyapV xStar y z`.
 - `Papers.arxiv_2405_13765.prop2`: full exponential convergence and signal boundedness theorem
-  for smooth strongly convex time-varying objectives.
+  for smooth strongly convex time-varying objectives under `0 < rMin ≤ σ_t / normP_t` (with
+  `prop2_exp_decay_of_sigma_lb` and `prop2_of_sigma_lb` for uniform `0 < σMin ≤ σ_t`).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2405.13765v1`), Section 2.3
-(`\label{sec:strong_convex}`):
+From `main.tex` (`arXiv:2405.13765v3`), Section 2.3:
 
-- `\label{prop:2}`, Equations `\eqref{eq:exp}`–`\eqref{eq:rho_t}`:
+- Proposition 2, Eqs. (24), (25a)–(25b):
+  `Papers.arxiv_2405_13765.prop2_omega_lower_bound_of_ratio`,
   `Papers.arxiv_2405_13765.prop2_omega_lower_bound`,
   `Papers.arxiv_2405_13765.prop2_lyap_step_le_at`,
   `Papers.arxiv_2405_13765.prop2_exp_decay`,
+  `Papers.arxiv_2405_13765.prop2_exp_decay_of_sigma_lb`,
   `Papers.arxiv_2405_13765.prop2_signals_bounded`,
-  `Papers.arxiv_2405_13765.prop2`.
+  `Papers.arxiv_2405_13765.prop2`,
+  `Papers.arxiv_2405_13765.prop2_of_sigma_lb`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -64,20 +71,20 @@ namespace Papers.arxiv_2405_13765
 
 section ScalarBounds
 
-/-- Uniform positive lower bound `ωMin := min (ε * σMin / (4 * normPMax)) (ε * βMin / 2)` on the
-contraction rate `prop2Omega μ β ν σ normP t` under uniform bounds `0 < βMin ≤ β t ≤ 1`,
-`ε ≤ μ t ≤ 1`, `ε ≤ ν t ≤ 1 - ε`, `0 < σMin ≤ σ t`, and `0 < normP t ≤ normPMax`. -/
-theorem prop2_omega_lower_bound {μ β ν σ normP : ℕ → ℝ} {ε βMin σMin normPMax : ℝ}
+/-- Uniform positive lower bound `ωMin := min (ε * rMin / 4) (ε * βMin / 2)` on the contraction
+rate `prop2Omega μ β ν σ normP t` under uniform bounds `0 < βMin ≤ β t ≤ 1`, `ε ≤ μ t ≤ 1`,
+`ε ≤ ν t ≤ 1 - ε`, `0 < normP t`, and `0 < rMin ≤ σ t / normP t`. -/
+theorem prop2_omega_lower_bound_of_ratio {μ β ν σ normP : ℕ → ℝ} {ε βMin rMin : ℝ}
     (hε : 0 < ε) (hβMin : 0 < βMin) (hβ_lo : ∀ t : ℕ, βMin ≤ β t) (hβ_hi : ∀ t : ℕ, β t ≤ 1)
     (hμ : ∀ t : ℕ, μ t ∈ Set.Icc ε 1) (hν : ∀ t : ℕ, ν t ∈ Set.Icc ε (1 - ε))
-    (hσMin : 0 < σMin) (hσ : ∀ t : ℕ, σMin ≤ σ t)
-    (hNMax : 0 < normPMax) (hN_pos : ∀ t : ℕ, 0 < normP t) (hN_le : ∀ t : ℕ, normP t ≤ normPMax) :
-    0 < min (ε * σMin / (4 * normPMax)) (ε * βMin / 2) ∧
-      min (ε * σMin / (4 * normPMax)) (ε * βMin / 2) ≤ 1 ∧
-      (∀ t : ℕ, min (ε * σMin / (4 * normPMax)) (ε * βMin / 2) ≤ prop2Omega μ β ν σ normP t) ∧
+    (hrMin : 0 < rMin) (hN_pos : ∀ t : ℕ, 0 < normP t)
+    (hr : ∀ t : ℕ, rMin ≤ σ t / normP t) :
+    0 < min (ε * rMin / 4) (ε * βMin / 2) ∧
+      min (ε * rMin / 4) (ε * βMin / 2) ≤ 1 ∧
+      (∀ t : ℕ, min (ε * rMin / 4) (ε * βMin / 2) ≤ prop2Omega μ β ν σ normP t) ∧
       (∀ t : ℕ, 1 - prop2Omega μ β ν σ normP t ≤
-        1 - min (ε * σMin / (4 * normPMax)) (ε * βMin / 2)) := by
-  set ωMin : ℝ := min (ε * σMin / (4 * normPMax)) (ε * βMin / 2)
+        1 - min (ε * rMin / 4) (ε * βMin / 2)) := by
+  set ωMin : ℝ := min (ε * rMin / 4) (ε * βMin / 2)
   have hω_pos : 0 < ωMin := lt_min (by positivity) (by positivity)
   have hε_le : ε ≤ 1 / 2 := by linarith [(hν 0).1, (hν 0).2]
   have hβMin_le : βMin ≤ 1 := (hβ_lo 0).trans (hβ_hi 0)
@@ -105,25 +112,24 @@ theorem prop2_omega_lower_bound {μ β ν σ normP : ℕ → ℝ} {ε βMin σMi
         mul_le_mul h1ν_ge hm_ge hβMin.le (by linarith)
       have hhalf : ε * βMin / 2 ≤ ε * βMin := by nlinarith
       exact (min_le_right _ _).trans (hhalf.trans hmul)
-    have hρ_ge : ε * σMin / (2 * normPMax) ≤ ρ := by
+    have hσ_pos : 0 < σ t := (div_pos_iff_of_pos_right (hN_pos t)).1 (hrMin.trans_le (hr t))
+    have hρ_ge : ε * rMin / 2 ≤ ρ := by
       dsimp only [ρ]
       rw [prop2Rho_def]
       have hμ_ge : ε / 2 ≤ μ t / 2 := by linarith [(hμ t).1]
-      have hσN_ge : σMin / normPMax ≤ σ t / normP t :=
-        div_le_div₀ (hσMin.le.trans (hσ t)) (hσ t) (hN_pos t) (hN_le t)
-      have hmul := mul_le_mul hμ_ge hσN_ge (div_nonneg hσMin.le hNMax.le)
+      have hmul := mul_le_mul hμ_ge (hr t) hrMin.le
         (div_nonneg (hε.le.trans (hμ t).1) zero_le_two)
-      have hid : (ε / 2) * (σMin / normPMax) = ε * σMin / (2 * normPMax) := by ring
+      have hid : (ε / 2) * rMin = ε * rMin / 2 := by ring
       linarith
-    have hρ_pos : 0 < ρ := prop2Rho_pos (hε.trans_le (hμ t).1) (hσMin.trans_le (hσ t)) (hN_pos t)
+    have hρ_pos : 0 < ρ := prop2Rho_pos (hε.trans_le (hμ t).1) hσ_pos (hN_pos t)
     have hb0 : 0 ≤ b := sub_nonneg.2 (hβ_hi t)
     have hb1 : b ≤ 1 := sub_le_self 1 (hβMin.le.trans (hβ_lo t))
     have hb2_le : b ^ 2 ≤ 1 := by nlinarith
     have hden_pos : 0 < ρ * b ^ 2 + ν t * m :=
       add_pos_of_nonneg_of_pos (mul_nonneg hρ_pos.le (sq_nonneg _)) (mul_pos hν_pos hm_pos)
     have hω_rho : ωMin ≤ ρ / 2 := by
-      have h1 : ε * σMin / (4 * normPMax) = (ε * σMin / (2 * normPMax)) / 2 := by ring
-      have h2 : (ε * σMin / (2 * normPMax)) / 2 ≤ ρ / 2 := by linarith
+      have h1 : ε * rMin / 4 = (ε * rMin / 2) / 2 := by ring
+      have h2 : (ε * rMin / 2) / 2 ≤ ρ / 2 := by linarith
       exact (min_le_left _ _).trans (h1 ▸ h2)
     have hω_vm : ωMin ≤ (ν t * m) / 2 := by
       have h1 : ε * βMin ≤ ν t * m := mul_le_mul hν_ge hm_ge hβMin.le hν_pos.le
@@ -144,6 +150,25 @@ theorem prop2_omega_lower_bound {μ β ν σ normP : ℕ → ℝ} {ε βMin σMi
     rw [prop2Omega_def]
     exact le_min hfirst hsecond
   exact ⟨hω_pos, hω_le, hω_lb, fun t ↦ sub_le_sub_left (hω_lb t) 1⟩
+
+/-- Uniform positive lower bound `ωMin := min (ε * σMin / (4 * normPMax)) (ε * βMin / 2)` on the
+contraction rate `prop2Omega μ β ν σ normP t` under uniform bounds `0 < βMin ≤ β t ≤ 1`,
+`ε ≤ μ t ≤ 1`, `ε ≤ ν t ≤ 1 - ε`, `0 < σMin ≤ σ t`, and `0 < normP t ≤ normPMax`. -/
+theorem prop2_omega_lower_bound {μ β ν σ normP : ℕ → ℝ} {ε βMin σMin normPMax : ℝ}
+    (hε : 0 < ε) (hβMin : 0 < βMin) (hβ_lo : ∀ t : ℕ, βMin ≤ β t) (hβ_hi : ∀ t : ℕ, β t ≤ 1)
+    (hμ : ∀ t : ℕ, μ t ∈ Set.Icc ε 1) (hν : ∀ t : ℕ, ν t ∈ Set.Icc ε (1 - ε))
+    (hσMin : 0 < σMin) (hσ : ∀ t : ℕ, σMin ≤ σ t)
+    (hNMax : 0 < normPMax) (hN_pos : ∀ t : ℕ, 0 < normP t) (hN_le : ∀ t : ℕ, normP t ≤ normPMax) :
+    0 < min (ε * σMin / (4 * normPMax)) (ε * βMin / 2) ∧
+      min (ε * σMin / (4 * normPMax)) (ε * βMin / 2) ≤ 1 ∧
+      (∀ t : ℕ, min (ε * σMin / (4 * normPMax)) (ε * βMin / 2) ≤ prop2Omega μ β ν σ normP t) ∧
+      (∀ t : ℕ, 1 - prop2Omega μ β ν σ normP t ≤
+        1 - min (ε * σMin / (4 * normPMax)) (ε * βMin / 2)) := by
+  have hr : ∀ t : ℕ, σMin / normPMax ≤ σ t / normP t :=
+    fun t ↦ div_le_div₀ (hσMin.le.trans (hσ t)) (hσ t) (hN_pos t) (hN_le t)
+  have hid : ε * (σMin / normPMax) / 4 = ε * σMin / (4 * normPMax) := by ring
+  simpa only [hid] using
+    prop2_omega_lower_bound_of_ratio hε hβMin hβ_lo hβ_hi hμ hν (div_pos hσMin hNMax) hN_pos hr
 
 end ScalarBounds
 
@@ -284,12 +309,13 @@ theorem prop2_lyap_step_le_at {f : ℕ → E → ℝ} {g : ℕ → E → E}
 
 /-- Exponential decay of the Lyapunov candidate `lyapV xStar y z t` and iterate error
 `‖x t - xStar‖ ^ 2`, together with asymptotic convergence `lyapV xStar y z t → 0` and
-`x t → xStar`, for the High-Order Tuner on smooth uniformly strongly convex objectives. -/
+`x t → xStar`, for the High-Order Tuner on smooth strongly convex objectives under the uniform
+ratio bound `0 < rMin ≤ σ_t / normP_t`. -/
 theorem prop2_exp_decay {f : ℕ → E → ℝ} {g : ℕ → E → E}
-    {L σ γ μ β normP ν : ℕ → ℝ} {x y z : ℕ → E} {xStar : E} {σMin ε βMin : ℝ}
+    {L σ γ μ β normP ν : ℕ → ℝ} {x y z : ℕ → E} {xStar : E} {rMin ε βMin : ℝ}
     (hf : IsSmoothConvexBounded f g L)
     (hsc : ∀ t : ℕ, StrongConvexOn Set.univ (σ t) (f t))
-    (hσMin : 0 < σMin) (hσ : ∀ t : ℕ, σMin ≤ σ t)
+    (hrMin : 0 < rMin) (hr : ∀ t : ℕ, rMin ≤ σ t / normP t)
     (hmin : HasCommonMinimizer f xStar)
     (hN : IsSmoothnessUpperBound L normP) (hN_pos : ∀ t : ℕ, 0 < normP t)
     (hht : IsHighOrderTuner g γ μ β normP x y z)
@@ -305,19 +331,19 @@ theorem prop2_exp_decay {f : ℕ → E → ℝ} {g : ℕ → E → E}
         (∀ t : ℕ, ‖x t - xStar‖ ^ 2 ≤ 2 * (1 - ωMin) ^ t * lyapV xStar y z 0)) ∧
       Filter.Tendsto (lyapV xStar y z) Filter.atTop (𝓝 0) ∧
       Filter.Tendsto x Filter.atTop (𝓝 xStar) := by
+  have hσ_pos : ∀ t : ℕ, 0 < σ t :=
+    fun t ↦ (div_pos_iff_of_pos_right (hN_pos t)).1 (hrMin.trans_le (hr t))
   have hstep : ∀ t : ℕ,
       lyapV xStar y z (t + 1) ≤ (1 - prop2Omega μ β ν σ normP t) * lyapV xStar y z t := by
     intro t
-    exact prop2_lyap_step_le_at (hsc t) (hσMin.le.trans (hσ t)) (hf.hasLipschitzGrad t)
+    exact prop2_lyap_step_le_at (hsc t) (hσ_pos t).le (hf.hasLipschitzGrad t)
       (hmin.isMinOn t) (hN.le t) (hN_pos t) ⟨hβMin.le.trans (hβ t).1, (hβ t).2⟩
       ⟨hε.le.trans (hμ t).1, (hμ t).2⟩ (hγ t)
       ⟨hε.trans_le (hν t).1, (hν t).2.trans_lt (sub_lt_self 1 hε)⟩
       (hht.x_eq t) (hht.y_succ t) (hht.z_succ t)
-  obtain ⟨normPMax, hN_le⟩ := hN.exists_upperBound
-  have hNMax : 0 < normPMax := (hN_pos 0).trans_le (hN_le 0)
-  obtain ⟨hω_pos, hω_le, hω_lb, hω_sub⟩ := prop2_omega_lower_bound hε hβMin
-    (fun t ↦ (hβ t).1) (fun t ↦ (hβ t).2) hμ hν hσMin hσ hNMax hN_pos hN_le
-  set ωMin : ℝ := min (ε * σMin / (4 * normPMax)) (ε * βMin / 2)
+  obtain ⟨hω_pos, hω_le, hω_lb, hω_sub⟩ := prop2_omega_lower_bound_of_ratio hε hβMin
+    (fun t ↦ (hβ t).1) (fun t ↦ (hβ t).2) hμ hν hrMin hN_pos hr
+  set ωMin : ℝ := min (ε * rMin / 4) (ε * βMin / 2)
   have h1ω_nonneg : 0 ≤ 1 - ωMin := sub_nonneg.2 hω_le
   have hdecay : ∀ t : ℕ, lyapV xStar y z t ≤ (1 - ωMin) ^ t * lyapV xStar y z 0 := by
     intro t
@@ -363,6 +389,34 @@ theorem prop2_exp_decay {f : ℕ → E → ℝ} {g : ℕ → E → E}
       simpa [Real.sqrt_sq (norm_nonneg _)] using hsqrt
     exact tendsto_iff_norm_sub_tendsto_zero.2 hx_norm_lim
   exact ⟨hstep, ⟨ωMin, hω_pos, hω_le, hω_lb, hdecay, hx_decay⟩, hV_lim, hx_lim⟩
+
+/-- Exponential decay specialization of `prop2_exp_decay` under a uniform strong-convexity lower
+bound `0 < σMin ≤ σ_t` (using `normP ∈ ℓ_∞` to obtain `σMin / normPMax ≤ σ_t / normP_t`). -/
+theorem prop2_exp_decay_of_sigma_lb {f : ℕ → E → ℝ} {g : ℕ → E → E}
+    {L σ γ μ β normP ν : ℕ → ℝ} {x y z : ℕ → E} {xStar : E} {σMin ε βMin : ℝ}
+    (hf : IsSmoothConvexBounded f g L)
+    (hsc : ∀ t : ℕ, StrongConvexOn Set.univ (σ t) (f t))
+    (hσMin : 0 < σMin) (hσ : ∀ t : ℕ, σMin ≤ σ t)
+    (hmin : HasCommonMinimizer f xStar)
+    (hN : IsSmoothnessUpperBound L normP) (hN_pos : ∀ t : ℕ, 0 < normP t)
+    (hht : IsHighOrderTuner g γ μ β normP x y z)
+    (hε : 0 < ε) (hβMin : 0 < βMin)
+    (hβ : ∀ t : ℕ, β t ∈ Set.Icc βMin 1)
+    (hμ : ∀ t : ℕ, μ t ∈ Set.Icc ε 1)
+    (hγ : ∀ t : ℕ, γ t = μ t / 2)
+    (hν : ∀ t : ℕ, ν t ∈ Set.Icc ε (1 - ε)) :
+    (∀ t : ℕ, lyapV xStar y z (t + 1) ≤ (1 - prop2Omega μ β ν σ normP t) * lyapV xStar y z t) ∧
+      (∃ ωMin : ℝ, 0 < ωMin ∧ ωMin ≤ 1 ∧
+        (∀ t : ℕ, ωMin ≤ prop2Omega μ β ν σ normP t) ∧
+        (∀ t : ℕ, lyapV xStar y z t ≤ (1 - ωMin) ^ t * lyapV xStar y z 0) ∧
+        (∀ t : ℕ, ‖x t - xStar‖ ^ 2 ≤ 2 * (1 - ωMin) ^ t * lyapV xStar y z 0)) ∧
+      Filter.Tendsto (lyapV xStar y z) Filter.atTop (𝓝 0) ∧
+      Filter.Tendsto x Filter.atTop (𝓝 xStar) := by
+  obtain ⟨normPMax, hN_le⟩ := hN.exists_upperBound
+  have hNMax : 0 < normPMax := (hN_pos 0).trans_le (hN_le 0)
+  exact prop2_exp_decay hf hsc (div_pos hσMin hNMax)
+    (fun t ↦ div_le_div₀ (hσMin.le.trans (hσ t)) (hσ t) (hN_pos t) (hN_le t))
+    hmin hN hN_pos hht hε hβMin hβ hμ hγ hν
 
 /-- Uniform boundedness (`BddAbove`) of all state, difference, gradient, and objective
 suboptimality sequences whenever `lyapV xStar y z` is uniformly bounded above along a High-Order
@@ -438,8 +492,52 @@ theorem prop2_signals_bounded {f : ℕ → E → ℝ} {g : ℕ → E → E}
     ⟨(LMax / 2) * (2 * M), by rintro _ ⟨t, rfl⟩; exact hf_sub t⟩⟩
 
 /-- Exponential convergence and uniform signal boundedness for the High-Order Tuner on smooth
-uniformly strongly convex time-varying cost functions with a common global minimizer `xStar`. -/
+strongly convex time-varying cost functions with a common global minimizer `xStar` under the
+uniform ratio lower bound `0 < rMin ≤ σ_t / normP_t`. -/
 theorem prop2 {f : ℕ → E → ℝ} {g : ℕ → E → E}
+    {L σ γ μ β normP ν : ℕ → ℝ} {x y z : ℕ → E} {xStar : E} {rMin ε βMin : ℝ}
+    (hf : IsSmoothConvexBounded f g L)
+    (hsc : ∀ t : ℕ, StrongConvexOn Set.univ (σ t) (f t))
+    (hrMin : 0 < rMin) (hr : ∀ t : ℕ, rMin ≤ σ t / normP t)
+    (hmin : HasCommonMinimizer f xStar)
+    (hN : IsSmoothnessUpperBound L normP) (hN_pos : ∀ t : ℕ, 0 < normP t)
+    (hht : IsHighOrderTuner g γ μ β normP x y z)
+    (hε : 0 < ε) (hβMin : 0 < βMin)
+    (hβ : ∀ t : ℕ, β t ∈ Set.Icc βMin 1)
+    (hμ : ∀ t : ℕ, μ t ∈ Set.Icc ε 1)
+    (hγ : ∀ t : ℕ, γ t = μ t / 2)
+    (hν : ∀ t : ℕ, ν t ∈ Set.Icc ε (1 - ε)) :
+    (∀ t : ℕ, lyapV xStar y z (t + 1) ≤ (1 - prop2Omega μ β ν σ normP t) * lyapV xStar y z t) ∧
+      (∃ ωMin : ℝ, 0 < ωMin ∧ ωMin ≤ 1 ∧
+        (∀ t : ℕ, ωMin ≤ prop2Omega μ β ν σ normP t) ∧
+        (∀ t : ℕ, lyapV xStar y z t ≤ (1 - ωMin) ^ t * lyapV xStar y z 0) ∧
+        (∀ t : ℕ, ‖x t - xStar‖ ^ 2 ≤ 2 * (1 - ωMin) ^ t * lyapV xStar y z 0)) ∧
+      Filter.Tendsto (lyapV xStar y z) Filter.atTop (𝓝 0) ∧
+      Filter.Tendsto x Filter.atTop (𝓝 xStar) ∧
+      BddAbove (Set.range (lyapV xStar y z)) ∧
+      BddAbove (Set.range fun t ↦ ‖z t - xStar‖) ∧
+      BddAbove (Set.range fun t ↦ ‖z t‖) ∧
+      BddAbove (Set.range fun t ↦ ‖y t - z t‖) ∧
+      BddAbove (Set.range fun t ↦ ‖y t‖) ∧
+      BddAbove (Set.range fun t ↦ ‖x t - xStar‖) ∧
+      BddAbove (Set.range fun t ↦ ‖x t‖) ∧
+      BddAbove (Set.range fun t ↦ ‖g t (x t)‖) ∧
+      BddAbove (Set.range fun t ↦ f t (x t) - f t xStar) := by
+  obtain ⟨hstep, ⟨ωMin, hω_pos, hω_le, hω_lb, hdecay, hx_decay⟩, hV_lim, hx_lim⟩ :=
+    prop2_exp_decay hf hsc hrMin hr hmin hN hN_pos hht hε hβMin hβ hμ hγ hν
+  have h1ω_nonneg : 0 ≤ 1 - ωMin := sub_nonneg.2 hω_le
+  have h1ω_lt : 1 - ωMin < 1 := sub_lt_self 1 hω_pos
+  have hV_bdd : BddAbove (Set.range (lyapV xStar y z)) := by
+    refine ⟨lyapV xStar y z 0, ?_⟩
+    rintro _ ⟨t, rfl⟩
+    have hpow : (1 - ωMin) ^ t ≤ 1 := pow_le_one₀ h1ω_nonneg h1ω_lt.le
+    exact (hdecay t).trans (mul_le_of_le_one_left (lyapV_nonneg xStar y z 0) hpow)
+  have hsig := prop2_signals_bounded hf hmin hht
+    (fun t ↦ ⟨hβMin.le.trans (hβ t).1, (hβ t).2⟩) hV_bdd
+  exact ⟨hstep, ⟨ωMin, hω_pos, hω_le, hω_lb, hdecay, hx_decay⟩, hV_lim, hx_lim, hV_bdd, hsig⟩
+
+/-- Specialization of `prop2` under a uniform strong-convexity lower bound `0 < σMin ≤ σ_t`. -/
+theorem prop2_of_sigma_lb {f : ℕ → E → ℝ} {g : ℕ → E → E}
     {L σ γ μ β normP ν : ℕ → ℝ} {x y z : ℕ → E} {xStar : E} {σMin ε βMin : ℝ}
     (hf : IsSmoothConvexBounded f g L)
     (hsc : ∀ t : ℕ, StrongConvexOn Set.univ (σ t) (f t))
@@ -468,18 +566,11 @@ theorem prop2 {f : ℕ → E → ℝ} {g : ℕ → E → E}
       BddAbove (Set.range fun t ↦ ‖x t‖) ∧
       BddAbove (Set.range fun t ↦ ‖g t (x t)‖) ∧
       BddAbove (Set.range fun t ↦ f t (x t) - f t xStar) := by
-  obtain ⟨hstep, ⟨ωMin, hω_pos, hω_le, hω_lb, hdecay, hx_decay⟩, hV_lim, hx_lim⟩ :=
-    prop2_exp_decay hf hsc hσMin hσ hmin hN hN_pos hht hε hβMin hβ hμ hγ hν
-  have h1ω_nonneg : 0 ≤ 1 - ωMin := sub_nonneg.2 hω_le
-  have h1ω_lt : 1 - ωMin < 1 := sub_lt_self 1 hω_pos
-  have hV_bdd : BddAbove (Set.range (lyapV xStar y z)) := by
-    refine ⟨lyapV xStar y z 0, ?_⟩
-    rintro _ ⟨t, rfl⟩
-    have hpow : (1 - ωMin) ^ t ≤ 1 := pow_le_one₀ h1ω_nonneg h1ω_lt.le
-    exact (hdecay t).trans (mul_le_of_le_one_left (lyapV_nonneg xStar y z 0) hpow)
-  have hsig := prop2_signals_bounded hf hmin hht
-    (fun t ↦ ⟨hβMin.le.trans (hβ t).1, (hβ t).2⟩) hV_bdd
-  exact ⟨hstep, ⟨ωMin, hω_pos, hω_le, hω_lb, hdecay, hx_decay⟩, hV_lim, hx_lim, hV_bdd, hsig⟩
+  obtain ⟨normPMax, hN_le⟩ := hN.exists_upperBound
+  have hNMax : 0 < normPMax := (hN_pos 0).trans_le (hN_le 0)
+  exact prop2 hf hsc (div_pos hσMin hNMax)
+    (fun t ↦ div_le_div₀ (hσMin.le.trans (hσ t)) (hσ t) (hN_pos t) (hN_le t))
+    hmin hN hN_pos hht hε hβMin hβ hμ hγ hν
 
 end StrongConvexStability
 

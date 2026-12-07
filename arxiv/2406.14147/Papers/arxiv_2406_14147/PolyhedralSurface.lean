@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Alexandrov, Evgenii Volokitin, "A
    flexible polyhedron without self-intersections in Euclidean 3-space, all of whose dihedral
-   angles change during a flex", arXiv:2406.14147 (v1), https://arxiv.org/abs/2406.14147v1, DOI:
+   angles change during a flex", arXiv:2406.14147 (v2), https://arxiv.org/abs/2406.14147v2, DOI:
    https://doi.org/10.1134/S003744662406003X. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (Section 5, https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 Geometric foundations of triangulated polyhedral surfaces in Euclidean 3-space $\mathbb{R}^3$
 (`EuclideanSpace ℝ (Fin 3)`), congruence, parameterized and spatial flexes, self-intersections,
 sphere homeomorphism for embedded combinatorial 2-spheres, dihedral angles, the dihedral cosine
-law, and the velocity non-constancy criterion from `arXiv:2406.14147v1`, proved under standard
+law, and the velocity non-constancy criterion from `arXiv:2406.14147v2`, proved under standard
 Lean axioms.
 
 ## Main declarations
@@ -50,7 +50,7 @@ Lean axioms.
 
 ## Source correspondence
 
-- `alex_volok_eng.tex` (`arXiv:2406.14147v1`): Sections 1, 2, 7, 8.
+- `alex_volok_eng.tex` (`arXiv:2406.14147v2`): Sections 1, 2, 7, 8.
 
 ## Formalization Notes
 

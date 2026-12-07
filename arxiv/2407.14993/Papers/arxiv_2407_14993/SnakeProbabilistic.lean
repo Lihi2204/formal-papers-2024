@@ -35,10 +35,10 @@ minimax lower bounds in the snake model (`arXiv:2407.14993v1`, Section 4.2 and A
 
 ## Source correspondence
 
-* Theorem D.3 (`\label{thm:snake:probabilistic:details}`, `sec_app_snake.tex`, lines 162–230) —
+* Theorem D.3 (`sec_app_snake.tex`, lines 162–230) —
   `snake_probabilistic_details_pointwise`, `snake_probabilistic_details_sup`,
   `snake_probabilistic_details_lp`.
-* Theorem 4.7 (`\label{thm:snake:probabilistic}`, `sec_snake.tex`, lines 128–153) —
+* Theorem 4.7 (`sec_snake.tex`, lines 128–153) —
   `snake_probabilistic`.
 
 ## Formalization Notes
@@ -124,7 +124,7 @@ private lemma snake_det_fallback_pair {d n : ℕ} (hd : 2 ≤ d) {β : ℝ}
           ∀ {p : ℝ}, 1 ≤ p →
             ENNReal.ofReal (c₂ p * Lβ * δ ^ β) ≤ euclideanLpLoss (unitCube d) p f₀ f₁)
     {L : Fin (strictFloorNat β + 1) → ℝ} {Lβ δ Tsum : ℝ} (hLβ : 0 < Lβ)
-    (hL_ge : ∀ k, snakeC_rmax β * Lβ ≤ L k) (hδ : 0 < δ) (hδ_sq : δ ≤ Real.sqrt d)
+    (hL_ge : ∀ k, snakeCRmax β * Lβ ≤ L k) (hδ : 0 < δ) (hδ_sq : δ ≤ Real.sqrt d)
     (hTsum_ge : (4 * Real.sqrt d) ^ (d - 1) * δ ^ (-((d - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum)
     {nObs : ∀ {m : ℕ}, (Fin m → ℝ) → Fin m → ℕ}
     {t : ∀ {m : ℕ}, (T : Fin m → ℝ) → (j : Fin m) → Fin (nObs T j) → ℝ}
@@ -270,7 +270,7 @@ private lemma minimax_target_mono_one {Obs Est Param : Type*} [MeasurableSpace O
   simpa only [ENNReal.ofReal_one, one_mul] using h
 
 private def snakeC_Tsum_det {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β) : ℝ :=
-  max (snakeC_Tsum hd hβ) ((4 * Real.sqrt d) ^ (d - 1))
+  max (snakeCTsum hd hβ) ((4 * Real.sqrt d) ^ (d - 1))
 
 private lemma snakeC_Tsum_det_pos {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β) :
     0 < snakeC_Tsum_det hd hβ :=
@@ -281,20 +281,20 @@ private lemma snake_details_setup {d n : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1
     {nObs : ∀ {m : ℕ}, (Fin m → ℝ) → Fin m → ℕ}
     {t : ∀ {m : ℕ}, (T : Fin m → ℝ) → (j : Fin m) → Fin (nObs T j) → ℝ}
     {P : Measure (EuclideanSpace ℝ (Fin d))}
-    (hLβ : 0 < Lβ) (hL_ge : ∀ k, snakeC_rmax β * Lβ ≤ L k) (hδ : 0 < δ)
+    (hLβ : 0 < Lβ) (hL_ge : ∀ k, snakeCRmax β * Lβ ≤ L k) (hδ : 0 < δ)
     (hTsum_ge : snakeC_Tsum_det hd hβ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum)
     (hNoise : HasNoiseKLBound P Cnoise) (hSched : HasSnakeSchedule n Tsum Ccvrtm nObs t)
     (C₀ M_rate : ℝ) (hC₀_def : C₀ = Ccvrtm * Lβ ^ 2 * (L 0)⁻¹ ^ 3)
     (hM_def : M_rate = Tsum⁻¹ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (n : ℝ)) :
     0 < Cnoise ∧ 0 < Ccvrtm ∧ 0 < L 0 ∧
-      snakeC_Tsum hd hβ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum ∧
+      snakeCTsum hd hβ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum ∧
       (4 * Real.sqrt d) ^ (d - 1) * δ ^ (-((d - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum ∧
-      0 < Tsum ∧ 0 < C₀ ∧ 0 < M_rate ∧ 0 < snakeK_a hd hβ * C₀ * M_rate := by
+      0 < Tsum ∧ 0 < C₀ ∧ 0 < M_rate ∧ 0 < snakeKA hd hβ * C₀ * M_rate := by
   subst hC₀_def hM_def
   have hCnoise : 0 < Cnoise := hNoise.pos
   have hCcvrtm : 0 < Ccvrtm := hSched.pos
   have hL0 : 0 < L 0 := lt_of_lt_of_le (mul_pos (snakeC_rmax_pos β) hLβ) (hL_ge 0)
-  have hTsum_cov : snakeC_Tsum hd hβ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum :=
+  have hTsum_cov : snakeCTsum hd hβ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum :=
     (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _)
       (Real.rpow_nonneg hδ.le _)) (inv_pos.mpr hL0).le).trans hTsum_ge
   have hTsum_det : (4 * Real.sqrt d) ^ (d - 1) * δ ^ (-((d - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum :=
@@ -305,15 +305,15 @@ private lemma snake_details_setup {d n : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1
   have hC₀_pos : 0 < Ccvrtm * Lβ ^ 2 * (L 0)⁻¹ ^ 3 := by positivity
   have hM_pos : 0 < Tsum⁻¹ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (n : ℝ) := by
     have := Nat.cast_pos (α := ℝ).mpr hn; positivity
-  have ha_n : 0 < snakeK_a hd hβ * (Ccvrtm * Lβ ^ 2 * (L 0)⁻¹ ^ 3) *
+  have ha_n : 0 < snakeKA hd hβ * (Ccvrtm * Lβ ^ 2 * (L 0)⁻¹ ^ 3) *
       (Tsum⁻¹ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (n : ℝ)) := by
     have := snakeK_a_pos hd hβ; positivity
   exact ⟨hCnoise, hCcvrtm, hL0, hTsum_cov, hTsum_det, hTsum_pos, hC₀_pos, hM_pos, ha_n⟩
 
 private lemma snake_pulse_branch_hyps {d n : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β) (hn : 0 < n)
     {L : Fin (strictFloorNat β + 1) → ℝ} {Lβ Ccvrtm δ Tsum B : ℝ}
-    (hLβ : 0 < Lβ) (hL_ge : ∀ k, snakeC_rmax β * Lβ ≤ L k) (hδ : 0 < δ) (hδ_sq : δ ≤ Real.sqrt d)
-    (hTsum_cov : snakeC_Tsum hd hβ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum)
+    (hLβ : 0 < Lβ) (hL_ge : ∀ k, snakeCRmax β * Lβ ≤ L k) (hδ : 0 < δ) (hδ_sq : δ ≤ Real.sqrt d)
+    (hTsum_cov : snakeCTsum hd hβ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum)
     {nObs : ∀ {m : ℕ}, (Fin m → ℝ) → Fin m → ℕ}
     {t : ∀ {m : ℕ}, (T : Fin m → ℝ) → (j : Fin m) → Fin (nObs T j) → ℝ}
     (hSched : HasSnakeSchedule n Tsum Ccvrtm nObs t)
@@ -334,7 +334,7 @@ private lemma snake_pulse_branch_hyps {d n : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ
     let ρMinus : ℝ := max δ ((1 / 2 : ℝ) * Ccvrtm⁻¹ * L 0 * Tsum / (n : ℝ))
     let ρPlus : ℝ := snakeRhoPlus hd hβ
     let a_n : ℝ :=
-      snakeK_a hd hβ * (Ccvrtm * Lβ ^ 2 * (L 0)⁻¹ ^ 3) *
+      snakeKA hd hβ * (Ccvrtm * Lβ ^ 2 * (L 0)⁻¹ ^ 3) *
         (Tsum⁻¹ * δ ^ (-((d - 1 : ℕ) : ℝ)) * (n : ℝ))
     0 < ρMinus ∧ 0 < ρPlus ∧ ρPlus ≤ 1 / 2 ∧
       B ≤ ρMinus ^ (-(2 * (β + 1) + (d : ℝ))) ∧
@@ -413,7 +413,7 @@ theorem snake_probabilistic_details_pointwise {d : ℕ} (hd : 2 ≤ d) {β : ℝ
   have hd0 : 0 < d := by omega
   have hβ_pos : 0 < β := zero_lt_one.trans_le hβ
   let γ : ℝ := 2 * (β + 1) + (d : ℝ); have hγ_pos : 0 < γ := by dsimp [γ]; positivity
-  let K_a := snakeK_a hd hβ; have hK_a : 0 < K_a := snakeK_a_pos hd hβ
+  let K_a := snakeKA hd hβ; have hK_a : 0 < K_a := snakeK_a_pos hd hβ
   let ρPlus := snakeRhoPlus hd hβ; have hρPlus : 0 < ρPlus := snakeRhoPlus_pos hd hβ
   obtain ⟨c₁_det, hc₁_det, c₂_det, hc₂_fn, hdet_u⟩ := snake_deterministic_details_uniform hd hβ
   let c_lo : ℝ := 2 * K_a / (2 : ℝ) ^ γ
@@ -422,7 +422,7 @@ theorem snake_probabilistic_details_pointwise {d : ℕ} (hd : 2 ≤ d) {β : ℝ
     ((1 / 2 : ℝ) * supNorm (pulseProto d β) * (2 * K_a) ^ (-(β / γ)))
     ((c₁_det / (2 * (4 : ℝ) ^ β)) * (2 * K_a) ^ (-(β / γ)))
   have hsp_pos : 0 < supNorm (pulseProto d β) := supNorm_pulseProto_pos hd0 β
-  refine ⟨snakeC_rmax β, snakeC_rmax_pos β, snakeC_Tsum_det hd hβ, snakeC_Tsum_det_pos hd hβ,
+  refine ⟨snakeCRmax β, snakeC_rmax_pos β, snakeC_Tsum_det hd hβ, snakeC_Tsum_det_pos hd hβ,
     c_lo, by positivity, c_hi, by positivity, c_pt, by positivity, ?_⟩
   intro n hn L Lβ Cnoise Ccvrtm δ Tsum hLβ hL_ge hδ hδ_sq hTsum_ge nObs t P _ hNoise
     hSched C₀ M_rate _ hcond_lo hcond_hi x₀ hx₀ C₁
@@ -469,7 +469,7 @@ theorem snake_probabilistic_details_pointwise {d : ℕ} (hd : 2 ≤ d) {β : ℝ
     exact (snake_rate_const_le (min_le_right _ _) zero_le_two hK_a.le hLβ.le hCnoise.le
       hC₀_pos.le hM_pos.le).trans hmul
 
-/-- **Theorem D.3(ii)** (`\label{thm:snake:probabilistic:details}`, repaired): detailed supremum
+/-- **Theorem D.3(ii)** (repaired): detailed supremum
 probabilistic minimax lower bound in the snake model. -/
 theorem snake_probabilistic_details_sup {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β) :
     ∃ c_rmax > (0 : ℝ), ∃ c_Tsum > (0 : ℝ), ∃ c₁ > (0 : ℝ), ∃ c₂ > (0 : ℝ),
@@ -499,7 +499,7 @@ theorem snake_probabilistic_details_sup {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ
   have hd_pos : (0 : ℝ) < (d : ℝ) := by positivity
   have hβ_pos : 0 < β := zero_lt_one.trans_le hβ
   let γ : ℝ := 2 * (β + 1) + (d : ℝ); have hγ_pos : 0 < γ := by dsimp [γ]; positivity
-  let K_a := snakeK_a hd hβ; have hK_a : 0 < K_a := snakeK_a_pos hd hβ
+  let K_a := snakeKA hd hβ; have hK_a : 0 < K_a := snakeK_a_pos hd hβ
   let ρPlus := snakeRhoPlus hd hβ; have hρPlus : 0 < ρPlus := snakeRhoPlus_pos hd hβ
   let Cpack : ℝ := (1 / 4 : ℝ) ^ d; have hCpack_pos : 0 < Cpack := by positivity
   obtain ⟨c₁_det, hc₁_det, _, _, hdet_u⟩ := snake_deterministic_details_uniform hd hβ
@@ -511,7 +511,7 @@ theorem snake_probabilistic_details_sup {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ
     ((1 / 2 : ℝ) * supNorm (pulseProto d β) * (24 * γ * K_a / (d : ℝ)) ^ (-(β / γ)))
     ((c₁_det / (2 * (4 : ℝ) ^ β)) * (24 * γ * K_a / (d : ℝ)) ^ (-(β / γ)))
   have hsp_pos : 0 < supNorm (pulseProto d β) := supNorm_pulseProto_pos hd0 β
-  refine ⟨snakeC_rmax β, snakeC_rmax_pos β, snakeC_Tsum_det hd hβ, snakeC_Tsum_det_pos hd hβ,
+  refine ⟨snakeCRmax β, snakeC_rmax_pos β, snakeC_Tsum_det hd hβ, snakeC_Tsum_det_pos hd hβ,
     c₁, by positivity, c₂, by positivity, c₃, by positivity, c₄, by positivity, c_sup,
     by positivity, ?_⟩
   intro n hn L Lβ Cnoise Ccvrtm δ Tsum hLβ hL_ge hδ hδ_sq hTsum_ge nObs t P _ hNoise hSched
@@ -662,7 +662,7 @@ theorem snake_probabilistic_details_sup {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ
       hC₀_pos.le (div_nonneg hM_pos.le hlogM_pos.le)).trans ?_
     exact (mul_le_mul_of_nonneg_left hpow (by positivity)).trans_eq (by ring)
 
-/-- **Theorem D.3(iii)** (`\label{thm:snake:probabilistic:details}`, repaired): detailed $L^p$
+/-- **Theorem D.3(iii)** (repaired): detailed $L^p$
 probabilistic minimax lower bound in the snake model (restoring the leading `Lβ` factor in `C₁`).
 -/
 theorem snake_probabilistic_details_lp {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β) :
@@ -689,13 +689,13 @@ theorem snake_probabilistic_details_lp {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ 
                   euclideanLpLoss (unitCube d) p (fHat y) θ.1.f} := by
   have hβ_pos : 0 < β := zero_lt_one.trans_le hβ
   let γ : ℝ := 2 * (β + 1) + (d : ℝ); have hγ_pos : 0 < γ := by dsimp [γ]; positivity
-  let K_a := snakeK_a hd hβ; have hK_a : 0 < K_a := snakeK_a_pos hd hβ
+  let K_a := snakeKA hd hβ; have hK_a : 0 < K_a := snakeK_a_pos hd hβ
   let ρPlus := snakeRhoPlus hd hβ; have hρPlus : 0 < ρPlus := snakeRhoPlus_pos hd hβ
   let Cpack : ℝ := (1 / 4 : ℝ) ^ d; have hCpack_pos : 0 < Cpack := by positivity
   obtain ⟨_, _, c₂_det, hc₂_fn, hdet_u⟩ := snake_deterministic_details_uniform hd hβ
   let c_lo : ℝ := 36 * K_a / (2 : ℝ) ^ γ
   let c_hi : ℝ := max (ρPlus ^ (-γ)) (((1 / 8 : ℝ) * Cpack) ^ (-(γ / (d : ℝ)))) / (36 * K_a)
-  refine ⟨snakeC_rmax β, snakeC_rmax_pos β, snakeC_Tsum_det hd hβ, snakeC_Tsum_det_pos hd hβ,
+  refine ⟨snakeCRmax β, snakeC_rmax_pos β, snakeC_Tsum_det hd hβ, snakeC_Tsum_det_pos hd hβ,
     c_lo, by positivity, c_hi, by positivity, fun {p} hp ↦ ?_⟩
   let g₀ := snakePulseRefVec hd β 1
   have hglp_pos : 0 < lpNorm g₀ (ENNReal.ofReal p) volume := lpNorm_snakeUnitRef_pos hd β hp
@@ -813,7 +813,7 @@ theorem snake_probabilistic {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β)
   have hcrm_L : ∀ k, crm * Lβ' ≤ L k := fun k ↦
     (mul_le_mul_of_nonneg_left (min_le_right _ _) hcrm_pos.le).trans
       ((mul_div_cancel₀ Lmin hcrm_pos.ne').le.trans (Finset.inf'_le L (Finset.mem_univ k)))
-  let cT_max : ℝ := max (snakeC_Tsum hd hβ) (max cT_pt (max cT_s cT_lp))
+  let cT_max : ℝ := max (snakeCTsum hd hβ) (max cT_pt (max cT_s cT_lp))
   have hcT_pos : 0 < cT_max := lt_of_lt_of_le (snakeC_Tsum_pos hd hβ) (le_max_left _ _)
   let c_lo_max : ℝ := max clo_pt (max c2_s clo_lp)
   let C₀' : ℝ := Ccvrtm * Lβ' ^ 2 * (L 0)⁻¹ ^ 3

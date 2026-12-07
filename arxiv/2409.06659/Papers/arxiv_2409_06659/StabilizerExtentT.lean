@@ -20,11 +20,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Appendix B `T`-Gate Stabilizer Extent Lemma and Case-1 Disproof (`main.tex:928-934`)
+# Appendix B `T`-Gate Stabilizer Extent Lemma and Disproof (`main.tex:928-934`)
 
 Formalizes the exact stabilizer extent of the single-qubit magic state `T |+⟩`, the full
 two-qubit stabilizer maximization for `T ⊗ I_2`, the repaired Appendix B `T`-gate lemma
-`ξ_log^A(T) = log_2((sec(π/8))²) = log_2(4 - 2√2)`, and the Case-1 disproof of the literal
+`ξ_log^A(T) = log_2((sec(π/8))²) = log_2(4 - 2√2)`, and the disproof of the literal
 unlogged formula `ξ_log^A(T) = (sec(π/8))²` in `main.tex:929`.
 
 ## Main results
@@ -32,7 +32,7 @@ unlogged formula `ξ_log^A(T) = (sec(π/8))²` in `main.tex:929`.
 * `Papers.arxiv_2409_06659.stabilizerExtent_phaseT_plusState`: `ξ(T |+⟩) = (cos(π/8))⁻¹ ^ 2`.
 * `Papers.arxiv_2409_06659.amortizedLogExtent_phaseT_eq`: repaired Appendix B `T`-gate lemma,
   `ξ_log^A(T) = log_2((cos(π/8))⁻¹ ^ 2)`.
-* `Papers.arxiv_2409_06659.amortizedLogExtent_phaseT_ne_sq_sec`: Case-1 disproof of the literal
+* `Papers.arxiv_2409_06659.amortizedLogExtent_phaseT_ne_sq_sec`: disproof of the literal
   unlogged formula in `main.tex:929`.
 -/
 
@@ -799,7 +799,7 @@ theorem amortizedLogExtent_phaseT_eq :
   rw [← hval]
   exact le_ciSup hbdd ⟨maxEntangledState 1, isStabilizerState_maxEntangledState 1⟩
 
-/-- **Case-1 Disproof of the literal unlogged formula in Appendix B (`main.tex:929`)**:
+/-- **Disproof of the literal unlogged formula in Appendix B (`main.tex:929`)**:
 `main.tex:929` writes `ξ_log^A(T) = (sec(π/8))²`, omitting the base-2 logarithm. Since
 `1 < (sec(π/8))² = 4 - 2√2 < 2`, we have `log_2((sec(π/8))²) < 1 < (sec(π/8))²`, so the
 unlogged equality is false. -/

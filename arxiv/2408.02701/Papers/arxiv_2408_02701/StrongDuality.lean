@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarah Boufelja Y., Anthony Quinn, Robert
    Shorten, "Randomized Transport Plans via Hierarchical Fully Probabilistic Design",
-   arXiv:2408.02701 (v1), https://arxiv.org/abs/2408.02701. Original paper copyright (c) 2025
+   arXiv:2408.02701 (v2), https://arxiv.org/abs/2408.02701. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Measure.ProbabilityMeasure.Borel
 Formalizes the infinite-dimensional convex-duality framework, Rockafellar integral functional
 conjugacy, three-multiplier Lagrangian duality, scalar normalization-multiplier elimination, and
 normal-cone extremality conditions from the strong-duality derivation of Hierarchical Fully
-Probabilistic Design for Optimal Transport (`arXiv:2408.02701v1`) under standard Lean axioms.
+Probabilistic Design for Optimal Transport (`arXiv:2408.02701v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -70,7 +70,7 @@ Probabilistic Design for Optimal Transport (`arXiv:2408.02701v1`) under standard
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2408.02701v1`, lines 1170–1328):
+Read against `main.tex` (`arXiv:2408.02701v2`, lines 1170–1328):
 * Lines 1173–1180 (weak-$*$ compactness and hierarchical Riesz–Markov–Kakutani duality):
   `isCompact_univ_probabilityMeasure_prod`, `compactSpace_probabilityMeasure_prod`,
   `radonSignedMeasure_duality_pairing`, `hierarchicalRieszMarkovEquiv`,

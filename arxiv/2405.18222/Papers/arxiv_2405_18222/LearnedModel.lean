@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Camille Castera, Peter Ochs, "From Learning
-   to Optimize to Learning Optimization Algorithms", arXiv:2405.18222 (v1),
-   https://arxiv.org/abs/2405.18222v1. Original paper copyright (c) 2025 the author(s), licensed
+   to Optimize to Learning Optimization Algorithms", arXiv:2405.18222 (v3),
+   https://arxiv.org/abs/2405.18222v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ public import Mathlib.Topology.Instances.Matrix
 # Learned Optimization Algorithm Neural Network Model
 
 This module formalizes the dimension-independent learned neural network model `M_theta` for the
-learned quasi-Newton optimization algorithm of Castera and Ochs (`arXiv:2405.18222v1`), its
+learned quasi-Newton optimization algorithm of Castera and Ochs (`arXiv:2405.18222v3`), its
 representation via feedforward `NeuralNetwork.ANN` blocks with zero biases and ReLU hidden
 activations, its exact parameter count (`p = 216`, `n_i = 3`), its continuity, permutation
 equivariance, positive scaling equivariance, failure of general orthogonal equivariance, and the
@@ -43,7 +43,7 @@ BFGS-coinciding weight initialization.
 
 ## Source correspondence
 
-From `arxiv.tex` (`arXiv:2405.18222v1`):
+From `arxiv.tex` (`arXiv:2405.18222v3`):
 
 - `Section "The Principles of LOA"`, `Figure \label{fig::model}`, and
   `Figures/MyModel_v2.pdf`: coordinate-wise feature block (`3 -> 6 -> 12 -> 3`), cross-coordinate

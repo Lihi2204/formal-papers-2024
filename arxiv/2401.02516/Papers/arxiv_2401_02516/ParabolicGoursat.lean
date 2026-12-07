@@ -57,7 +57,7 @@ PDE in `Papers.arxiv_2401_02516.ParabolicKernel`.
 
 ## Source correspondence
 
-* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v1`, Section III):
+* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v2`, Section III):
   * Characteristic Picard iteration, $C^2(\mathcal{T})$ regularity, and sharp bound
     `\label{eq:parabolicKernelBound}` (L389-395).
 -/

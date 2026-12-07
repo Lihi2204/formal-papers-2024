@@ -1,5 +1,7 @@
 # Generalized Percolation Games on $\mathbb{Z}^2$ and Ergodicity of Associated PCAs (`arXiv:2405.12199`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of all definitions, constructions, weight-function inequalities, determinacy and recurrence bridges, ergodicity equivalences, and main theorems of:
 
 > Dhruv Bhasin, Sayar Karmakar, Moumanti Podder, Souvik Roy, *Generalized percolation games on the $2$-dimensional square lattice, and ergodicity of associated probabilistic cellular automata*, `arXiv:2405.12199` (compiled TeX source: `Revised_version_25th_August_2025.tex`).
@@ -11,7 +13,7 @@ Every definition, intermediate lemma, and theorem is verified with zero `sorry`s
 - **Title**: *Generalized percolation games on the $2$-dimensional square lattice, and ergodicity of associated probabilistic cellular automata*
 - **Author(s)**: Dhruv Bhasin, Sayar Karmakar, Moumanti Podder, Souvik Roy
 - **Copyright**: Copyright © 2025 Dhruv Bhasin, Sayar Karmakar, Moumanti Podder, Souvik Roy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.12199 (`arXiv:2405.12199`); arXiv math.PR (2025), submission date 2025-12-17; compiled TeX `Revised_version_25th_August_2025.tex`.
+- **Source**: https://arxiv.org/abs/2405.12199 (`arXiv:2405.12199v3`); arXiv math.PR (2025), submission date 2025-12-17; compiled TeX `Revised_version_25th_August_2025.tex`.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

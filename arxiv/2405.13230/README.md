@@ -1,18 +1,20 @@
 # Formalization of *q-Analogs of divisible design graphs and Deza graphs*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *q-Analogs of divisible design graphs and Deza graphs*
 - **Author(s)**: Dean Crnković, Maarten De Boeck, Francesco Pavese, Andrea Švob
 - **Copyright**: Copyright © 2025 Dean Crnković, Maarten De Boeck, Francesco Pavese, Andrea Švob (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.13230 (`arXiv:2405.13230v3`); DOI: https://doi.org/10.1016/j.jcta.2025.106047; Journal of Combinatorial Theory, Series A
+- **Source**: https://arxiv.org/abs/2405.13230 (`arXiv:2405.13230v1`); DOI: https://doi.org/10.1016/j.jcta.2025.106047; Journal of Combinatorial Theory, Series A
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This package formalizes in Lean 4 all compiled definitions, examples, remarks, counting identities, lemmas, propositions, theorems, and corollaries of Crnković, De Boeck, Pavese, and Švob, *"q-Analogs of divisible design graphs and Deza graphs"* (`main.tex`, lines 1–799, `arXiv:2405.13230v3`), under standard Lean axioms with zero `sorry`s and zero external megatheorems. All paper-specific declarations live inside `namespace Papers.arxiv_2405_13230`, built on top of reusable `PaperLib` modules for incidence configurations, generalized hexagons, classical divisible design and Deza graphs, subspace graphs, null polarities, and strongly regular $q$-ary graphs.
+This package formalizes in Lean 4 all compiled definitions, examples, remarks, counting identities, lemmas, propositions, theorems, and corollaries of Crnković, De Boeck, Pavese, and Švob, *"q-Analogs of divisible design graphs and Deza graphs"* (`main.tex`, lines 1–799, `arXiv:2405.13230v1`), under standard Lean axioms with zero `sorry`s and zero external megatheorems. All paper-specific declarations live inside `namespace Papers.arxiv_2405_13230`, built on top of reusable `PaperLib` modules for incidence configurations, generalized hexagons, classical divisible design and Deza graphs, subspace graphs, null polarities, and strongly regular $q$-ary graphs.
 
 ## Architecture & Module Summary
 
@@ -75,20 +77,20 @@ This package formalizes in Lean 4 all compiled definitions, examples, remarks, c
 
 ## Formalization Notes
 
-During formalization of `main.tex` (`arXiv:2405.13230v3`), the following minor typographical and boundary clarifications were identified and resolved with sharp repaired statements and explicit formal counterexamples/witnesses (all compiled theorems, lemmas, propositions, and corollaries in the paper hold under these repairs):
+During formalization of `main.tex` (`arXiv:2405.13230v1`), the following minor typographical and boundary clarifications were identified and resolved with sharp repaired statements and explicit formal counterexamples/witnesses (all compiled theorems, lemmas, propositions, and corollaries in the paper hold under these repairs):
 
-1. **Open common neighborhoods and distinctness in Theorem `\ref{th:dezastandardequation}` (`main.tex:441–447`, `arXiv:2405.13230v3`):**
+1. **Open common neighborhoods and distinctness in Theorem `\ref{th:dezastandardequation}` (`main.tex:441–447`, `arXiv:2405.13230v1`):**
    - The literal statement of Theorem `\ref{th:dezastandardequation}` writes $|\{Y \in V \mid |N_{\mathcal{E}}(X) \cap N_{\mathcal{E}}(Y)| = \lambda_1\}|$ on the left-hand side, omitting both the exclusion $\setminus \{X, Y\}$ from the common neighborhood (cf. Definition `\ref{qDeza}` at `main.tex:426`) and the condition $Y \neq X$.
    - Under the literal closed-neighborhood expression, `counterexample_dezastandardequation_closedNhd` (in `DezaGeneral.lean`) and `counterexample_dezastandardequation_splitCayley` (in `SplitCayleyHexagon.lean`) provide explicit counterexamples (e.g., on the split Cayley hexagon $\mathcal{H}(2)$ with parameters $(6, 2, 1, 0; 2)$, the closed-neighborhood count is $24$ while the right-hand side evaluates to $30$). Even after restoring $\setminus \{X, Y\}$, retaining $Y = X$ adds $1$ when $[k+1]_q - 1 = \lambda_1$ (`counterexample_dezastandardequation_self` on the complete $2$-ary graph on $\mathbb{F}_2^2$).
    - Restricting to $Y \neq X$ and open common neighborhoods $|(N_{\mathcal{E}}(X) \cap N_{\mathcal{E}}(Y)) \setminus \{X, Y\}|$ (matching the double-counting proof in `main.tex:449–456`) yields the exact identity proved in `IsQDeza.qDezaCommonNeighborCount_eq_mul`, `IsQDeza.qDezaCommonNeighborCount_hi_eq`, `IsQDeza.qDezaCommonNeighborCount_lo_eq`, and `IsQDeza.qDezaCommonNeighborCount_eq_of_vert`.
 
-2. **Parameter notation and bounds in Theorem `\ref{th:q-Deza->Deza}` (`main.tex:473–475`, `arXiv:2405.13230v3`):**
+2. **Parameter notation and bounds in Theorem `\ref{th:q-Deza->Deza}` (`main.tex:473–475`, `arXiv:2405.13230v1`):**
    - The statement in `main.tex:474` writes $([v]_q, [k+1]-1, b, a)$ with a typographical omission of the subscript $q$ in $[k+1]_q - 1$, and omits the classical Deza parameter constraints $a < b \le [k+1]_q - 1$ (from `main.tex:160`). For $k = 0, b = 1, a = 0$ on the empty $2$-ary graph over $\mathbb{F}_2^3$, `counterexample_qDeza_to_deza` proves that `IsQDeza` holds with $(0, 1, 0)$ while no simple graph can be a classical Deza graph with parameters $([3]_2, [1]_2 - 1, 1, 0)$.
    - Adding $a < b$ and $b \le [k+1]_q - 1$ yields the sharp classical Deza bridge `IsQDeza.isDezaGraph_simpleGraph`.
 
-3. **Typographical digit transposition in Remark `\ref{prop-badex}` (`main.tex:636–640`, `arXiv:2405.13230v3`):**
+3. **Typographical digit transposition in Remark `\ref{prop-badex}` (`main.tex:636–640`, `arXiv:2405.13230v1`):**
    - Line 636 gives $|\mathcal{R}^{\mathrm{PGL}(5, 2)}| = |\mathrm{PGL}(5, 2)|/6 = 1666560$ (`natCard_projEquiv_orbit_badexLines`), whereas the displayed double-counting equation at line 638 transposes the digits to $1666650 \times 3 = z \times 31 \times 35 \times 3$ before concluding $z = 1536$ at line 640. The exact identity $1666560 \times 3 = 1536 \times 31 \times 35 \times 3$ (`badex_double_counting_eq`) and the flag-orbit cardinality $1536$ (`natCard_badex_flag_orbit`) are formally verified.
 
-4. **Implicit $q$-Deza condition in the Case 2 Magma remark (`main.tex:683`, `arXiv:2405.13230v3`):**
+4. **Implicit $q$-Deza condition in the Case 2 Magma remark (`main.tex:683`, `arXiv:2405.13230v1`):**
    - In the proof of the classification proposition (`main.tex:675–684`), line 683 states that the $(H, H', H'')$ couples have at most $20$ good lines and that in case of equality the $20$ good lines together with $\mathcal{E}_H \cup \mathcal{E}_{H'} \cup \mathcal{E}_{H''}$ yield a line set projectively equivalent to Example `\ref{ex:singer}`.
    - Formal verification of all $1120$ coplanar couples confirms that $20$ is indeed the exact maximum (`Case2GoodLines.lean`) and is attained by $8$ triples (`check_matching_partition` in `Case2Matching.lean`): $6$ triples produce line sets projectively equivalent to `singerDezaGraph1` (`Case2SingerEquiv.lean`), whereas the triple `(23, 9, 14)` yields an explicit $63$-line, $2$-regular subspace graph `e23Lines` (`witness_nonSinger_twenty_goodLines` in `Case2NonSingerWitness.lean`) containing the three hyperplane configurations and $20$ good lines that is neither a $(6, 2, 1, 0; 2)$ $q$-Deza graph (`¬ IsQDeza e23Lines 2 1 0`) nor projectively equivalent to `singerDezaGraph1` (and similarly for `(25, 7, 10)`). Imposing the standing $q$-Deza hypothesis (`IsQDeza E 2 1 0`) eliminates both non-Singer triples (`nonSinger_23_impossible`, `nonSinger_25_impossible`), so the classification proposition (`classification_six_two_one_zero`) holds unconditionally.

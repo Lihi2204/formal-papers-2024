@@ -1,10 +1,12 @@
-# LightCode: Light Analytical and Neural Codes for Channels with Feedback (`arXiv:2403.10751v1`)
+# LightCode: Light Analytical and Neural Codes for Channels with Feedback (`arXiv:2403.10751v3`)
 
-Lean 4 formalization of the analytical feedback coding schemes, neural feedback coding architecture, closed-loop noisy and noiseless channel protocols, error probability bounds, and complexity/interpretability analyses in *LightCode: Light Analytical and Neural Codes for Channels with Feedback* (`arXiv:2403.10751v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the analytical feedback coding schemes, neural feedback coding architecture, closed-loop noisy and noiseless channel protocols, error probability bounds, and complexity/interpretability analyses in *LightCode: Light Analytical and Neural Codes for Channels with Feedback* (`arXiv:2403.10751v3`).
 
 ## Formalization Notes
 
-The notes below record statement, normalization, and figure-vs.-table accounting discrepancies encountered while formalizing the compiled LaTeX source of Sravan Kumar Ankireddy, Krishna Narayanan, and Hyeji Kim, *LightCode: Light Analytical and Neural Codes for Channels with Feedback* (`arXiv:2403.10751v1`). For each item, the Lean formalization includes both a counterexample or exact discrepancy witness on canonical carriers under the paper's standing hypotheses and the corresponding amended statement.
+The notes below record statement, normalization, and figure-vs.-table accounting discrepancies encountered while formalizing the compiled LaTeX source of Sravan Kumar Ankireddy, Krishna Narayanan, and Hyeji Kim, *LightCode: Light Analytical and Neural Codes for Channels with Feedback* (`arXiv:2403.10751v3`). For each item, the Lean formalization includes both a counterexample or exact discrepancy witness on canonical carriers under the paper's standing hypotheses and the corresponding amended statement.
 
 ---
 
@@ -85,7 +87,7 @@ The notes below record statement, normalization, and figure-vs.-table accounting
 - **Title**: *LightCode: Light Analytical and Neural Codes for Channels with Feedback*
 - **Author(s)**: Sravan Kumar Ankireddy, Krishna Narayanan, Hyeji Kim
 - **Copyright**: Copyright © 2024 Sravan Kumar Ankireddy, Krishna Narayanan, Hyeji Kim (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.10751 (`arXiv:2403.10751v1`); DOI: https://doi.org/10.1109/JSAC.2025.3531411; IEEE JSAC, 43(4):1230-1245, 2025
+- **Source**: https://arxiv.org/abs/2403.10751 (`arXiv:2403.10751v3`); DOI: https://doi.org/10.1109/JSAC.2025.3531411; IEEE JSAC, 43(4):1230-1245, 2025
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -101,7 +103,7 @@ All formalized definitions, constructions, lemmas, propositions, and theorems in
   - Two-phase Gallager–Nakiboğlu (GN) linear-plus-discrete Elias/MAP feedback coding (`GallagerNakiboglu.lean`) and PowerBlast (`PowerBlast.lean`, `PowerBlastIndexDiff.lean`, `PowerBlastProtocol.lean`, `PowerBlastComparisons.lean`), including Theorem 1's repaired Gaussian-tail error formula, exponential Chernoff bound, end-to-end unconditioned protocol power conservation and error bounds, Phase-1 effective-SNR comparisons across the full physical GN regime $S \ge 1/(D - 1)$, and high-SNR error-exponent divergence over SK.
   - Figure-faithful LightCode neural feature extractor (Fig. 4 `feature_extractor.pdf`, with negated-ReLU skip branch and output ReLU), symbol-by-symbol causal encoder (Appendix B Fig. 12 `encoder.pdf`), parameterized two-layer ReLU MLP + SoftMax decoder `LightCodeDecoder (dIn dHidden dFeat dMlp K : ℕ)` (Appendix B Fig. 13 `decoder.pdf`), both compact (`K + D - 1` noiseless, `K + 2(D - 1)` noisy) and zero-padded (`K + D` noiseless, `K + 2D` noisy) causal round inputs, rate-$3/9$ parameter counts and $>10\times$ reductions across Table V and Table VII, canonical `Finset.softmax` and `InformationTheory.pmfCrossEntropy` / `discreteKLDiv` cross-entropy and Gibbs' inequality, gradient clipping, modular sub-block scaling, bit-throughput identities, boundary-vs.-interior PAM error asymmetry, and $L^2$ linear-regression interpretability (`LightCodeArchitecture.lean`, `NoisyFeedback.lean`, `ScalingAndAnalysis.lean`).
 - **Empirical boundary**: Monte Carlo BLER simulation curves, empirical neural ablation tables, and CPU/GPU runtime measurements in Sections IV, VII, VIII, and Appendix A report experimental evaluations of trained PyTorch models rather than mathematical theorems; all mathematical definitions, formulas, parameter counts, and analytical claims surrounding those sections are formalized.
-- **Statement discrepancies**: Minor formula, normalization, and figure-vs.-table accounting discrepancies in `arXiv:2403.10751v1` are documented with formal counterexamples and proved repairs in `## Formalization Notes`.
+- **Statement discrepancies**: Minor formula, normalization, and figure-vs.-table accounting discrepancies in `arXiv:2403.10751v3` are documented with formal counterexamples and proved repairs in `## Formalization Notes`.
 
 ## Module Map
 

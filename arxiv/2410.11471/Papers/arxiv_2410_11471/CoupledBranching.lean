@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quentin Badolle, Ankit Gupta, Mustafa
    Khammash, "Unbiased Estimation of Second-Order Parameter Sensitivities for Stochastic
-   Reaction Networks", arXiv:2410.11471, https://arxiv.org/abs/2410.11471, DOI:
+   Reaction Networks", arXiv:2410.11471v1, https://arxiv.org/abs/2410.11471, DOI:
    https://doi.org/10.1137/24m1710097. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,8 +30,8 @@ spaces, additive product Lyapunov bounds (`pairPopLyapunov`), almost-sure non-ex
 coalescence (`ae_srnSplitCoupling_diag_eq`), marginal consistency (`integral_srnSplitCoupling_fst`,
 `integral_srnSplitCoupling_snd`, `integral_srnSplitCoupling_sub`,
 `integral_srnSplitCoupling_sub_stoich`), and uniform exponential difference moment bounds
-(`abs_integral_srnSplitCoupling_sub_le`) for `arXiv:2410.11471`
-(`main.tex`, Section 4.1.2) under standard Lean axioms.
+(`abs_integral_srnSplitCoupling_sub_le`) for `arXiv:2410.11471v1`
+(`main.tex`, Section 3.1.2) under standard Lean axioms.
 -/
 
 public section

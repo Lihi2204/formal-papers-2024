@@ -1,6 +1,8 @@
 # Expanding the Class of Quadratic Control-Lyapunov Functions for Low-Thrust Trajectory Optimization
 
-Lean 4 formalization of `arXiv:2408.14412v1` under standard Lean axioms (`propext`,
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2408.14412v2` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -8,7 +10,7 @@ Lean 4 formalization of `arXiv:2408.14412v1` under standard Lean axioms (`propex
 - **Title**: *Expanding the Class of Quadratic Control-Lyapunov Functions for Low-Thrust Trajectory Optimization*
 - **Author(s)**: Nicholas P. Nurre, Saeid Tafazzol, Ehsan Taheri
 - **Copyright**: Copyright © 2024 Nicholas P. Nurre, Saeid Tafazzol, Ehsan Taheri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.14412 (`arXiv:2408.14412v1`, submitted 2024-08-26); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2408.14412 (`arXiv:2408.14412v2`, submitted 2024-08-26); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization of `arXiv:2408.14412v1` under standard Lean axioms (`propex
 ## Mathematical Scope
 
 This formalization covers all analytical, algebraic, differential, and variational definitions and
-results of `arXiv:2408.14412v1` under standard Lean axioms, without imported megatheorems or
+results of `arXiv:2408.14412v2` under standard Lean axioms, without imported megatheorems or
 open-conjecture assumptions:
 
 1. **Hyperspherical $N$-dimensional rotation matrix parameterization**: planar $2 \times 2$
@@ -75,7 +77,7 @@ matrices $\bm{K}_1$ and $\bm{K}_2$ on the exact 3D Case E boundary conditions.
 
 ## Paper-to-Lean Module Mapping
 
-| Source section (`arXiv:2408.14412v1`) | Lean module | Key declarations |
+| Source section (`arXiv:2408.14412v2`) | Lean module | Key declarations |
 |:--- |:--- |:--- |
 | Section 2, planar rotation, Eq. (4) (`eq:unit_vec`), Algorithm 1 (`alg:rotation`), angle count $N(N - 1)/2$ | `Papers/arxiv_2408_14412/HypersphericalRotation.lean` | `rotationMatrix2D`, `hypersphericalUnitVec`, `HypersphericalAngles`, `sum_angle_counts`, `NullSpaceBasisChoice`, `algorithm1Rotation`, `orientedGramSchmidtBasis`, `hypersphericalRotation`, `exists_hypersphericalRotation_eq_of_mem_specialOrthogonalGroup` |
 | Section 1–2, Eq. (2) (`eq:spectral`), parameter count $N(N + 1)/2$, Section 4 Case E Run 5 matrices $\bm{K}_1, \bm{K}_2$ | `Papers/arxiv_2408_14412/SPDParameterization.lean` | `diagonalWeightMatrix`, `spectralMatrix`, `spdParameterization`, `posDef_spdParameterization_iff`, `exists_spdParameterization_eq_of_posDef`, `diagonalPosDefFamily_ssubset_fullPosDefFamily`, `finrank_spdParameters_eq_finrank_symmetric`, `caseERun5K1`, `caseERun5K2`, `posDef_caseERun5K2`, `caseERun5K2_eigenvalues_mem_Ioo` |

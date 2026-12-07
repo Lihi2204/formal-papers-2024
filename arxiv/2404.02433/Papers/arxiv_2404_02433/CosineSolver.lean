@@ -32,11 +32,10 @@ definite tridiagonal fiber matrices `T_{i',j'}`, and the exact preconditioner sy
   `solveRefPreconditioner`, `solveRefPreconditioner_spec`: tridiagonal fibers, orthogonal
   block-diagonalization of `refBilinear`, and exactness of the three-step preconditioner solver.
 
-## Source correspondence & errata
-* `main-text.tex` (`arXiv:2404.02433`, Section 3.2, lines 456–533):
-  Definition 3.2,
-  and Algorithm 3. Upper limits printed as `N` in Definition 3.2 (lines
-  463, 467) for `u \in \mathbb{R}^N` are formalized over `Fin N`; see
+## Source correspondence
+* `main-text.tex` (`arXiv:2404.02433v1`, Section 3.2, lines 456–533):
+  Definition 3.2, Eq. (13)–(15), and Algorithm 3. Upper limits printed as `N` in Definition 3.2
+  (lines 463, 467) for `u \in \mathbb{R}^N` are formalized over `Fin N`; see
   `README.md#formalization-notes`.
 -/
 public section

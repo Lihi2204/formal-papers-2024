@@ -1,5 +1,7 @@
 # Mean Ergodic Theorems in $L^r(\mu)$ and $H^r(\mathbb{T})$, $0 < r < 1$ (`arXiv:2401.00567`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the definitions, constructions, ergodic theorems, counterexamples, and
 rates-of-convergence results from el Houcein el Abdalaoui and Michael Lin, *Mean ergodic theorems
 in $L^r(\mu)$ and $H^r(\mathbb T)$, $0<r<1$* (`arXiv:2401.00567`, compiled `main.tex` lines 1–1323
@@ -12,8 +14,7 @@ Section 3 ($H^r$) results hold and are formalized in full (`Proposition \ref{kv}
 `[StandardBorelSpace X]` plus a cocountable counterexample without it), five boundary $H^r(\mathbb{T})$
 claims in Section 3 are false for $g(t) = (1 - e^{it})^{-1} \in H^r(\mathbb{T})$ and coboundaries of
 $(1 - e^{it})^{-s}$ ($1 < s < 1/r$, specifically $s = \frac{1}{2}(1 + 1/r)$). Counterexamples to those statements are formalized under standard
-Lean axioms (see [Refuted Key Results](#refuted-key-results) and
-`## Formalization Notes`), and their strictly dependent downstream deductions are omitted.
+Lean axioms (see `## Formalization Notes`), and their strictly dependent downstream deductions are omitted.
 
 ## Formalization Notes
 
@@ -25,14 +26,14 @@ repairs, and refutations are machine-checked under standard Lean axioms
 
 ---
 
-### 1. Section 3 Boundary Hardy-Space Claims (Refuted; `main.tex:669–672, 691–695, 801–825, 1016–1017, 1046–1068`)
+### 1. Section 3 Boundary Hardy-Space Claims (`main.tex:669–672, 691–695, 801–825, 1016–1017, 1046–1068`)
 
 Several boundary $H^r(\mathbb{T})$ statements in Section 3 ($0 < r < 1$, irrational circle
 rotation $\theta_\alpha(t) \equiv t + 2\pi\alpha \pmod{2\pi}$ on $(0, 2\pi]$) fail for the explicit
 boundary function
 $$g(t) = (1 - e^{it})^{-1} \in H^r(\mathbb{T}) \qquad (0 < r < 1)$$
 and for coboundaries of $g_s(t) = (1 - e^{it})^{-s}$ ($1 < s < 1/r$, specifically
-$s = \frac{1}{2}(1 + 1/r)$). All refuted claims below are formally disproved under standard Lean
+$s = \frac{1}{2}(1 + 1/r)$). Counterexamples to these claims are formally proved under standard Lean
 axioms in
 `Papers/arxiv_2401_00567/HardyCounterexamples.lean` and
 `Papers/arxiv_2401_00567/HardySatoCounterexample.lean`.
@@ -51,11 +52,12 @@ axioms in
   $g(e^{it}) \in H^r(\mathbb{T})$, even though its Taylor partial sums diverge in $L^r(\mathbb{T})$.
 - **Counterexample and formalization**: `Papers.arxiv_2401_00567.taylor_partial_sums_not_tendstoLr_one_sub_exp_inv`
   (`Papers/arxiv_2401_00567/HardyCounterexamples.lean`).
+- **Downstream results not formalized**: the Taylor-partial-sum approximation step in Proof of `\ref{Key}` (`main.tex:727–737`; proved unconditionally instead via $R < 1$ radial approximation by `sub_eval_zero_inHardycoboundaryClosure`) and the boundary derivation in Proof of `\ref{Hp}` (`main.tex:758–797`; the sound inner-circle $|z| = R < 1$ result is proved by `hardy_inner_circle_mean_ergodic`).
 
-### 1.2 Boundary `Theorem \ref{Hp}` and `Remark 4` (`main.tex:691–695, 1046–1068`, `arXiv:2401.00567`)
+### 1.2 Boundary `Theorem \ref{Hp}` (Theorem 3.2) and `Remark 4` (`main.tex:691–695, 1046–1068`, `arXiv:2401.00567`)
 
 - **Source statements**:
-  - `Theorem \ref{Hp}` (`main.tex:691–695`) asserts that for $0 < r < 1$, irrational $\alpha$, and
+  - `Theorem \ref{Hp}` (Theorem 3.2, `main.tex:691–695`) asserts that for $0 < r < 1$, irrational $\alpha$, and
     every $f \in H^r(\mathbb{T})$, there is a constant $a(f) \in \mathbb{C}$ such that
     $M_N(T_\alpha)f \to a(f)$ in $L^r(\mathbb{T})$.
   - `Remark 4` (`main.tex:1046–1068`) applies `Theorem \ref{Hp}` to $g(t) = (1 - e^{it})^{-1} \in
@@ -66,6 +68,7 @@ axioms in
 - **Note**: Because $|e^{it}| = 1$ implies $\mathrm{Re}((1 - e^{it})^{-1}) = 1/2$ whenever
   $e^{it} \neq 1$, every Cesàro average $M_N(T_\alpha)g$ ($N \ge 1$) satisfies
   $\mathrm{Re}(M_N(T_\alpha)g(t)) = 1/2$ a.e. Hence $|M_N(T_\alpha)g(t) - 1| \ge 1/2$ a.e., giving
+  $d_r(M_N(T_\alpha)g, 1) \ge 2^{-r} > 0$ for all $N \ge 1$:
   $$\frac{1}{2\pi}\int_0^{2\pi} |M_N(T_\alpha)g(t) - 1|^r\,dt \ge 2^{-r} > 0 \qquad \forall N \ge 1.$$
   Moreover, if $M_n(T_\alpha)g \to a$ in $L^r(\mathbb{T})$ for any constant $a \in \mathbb{C}$,
   continuity of $f \mapsto F(0)$ forces $a = g(0) = 1$, which is impossible. Consequently, for
@@ -82,17 +85,18 @@ axioms in
   (`Papers.arxiv_2401_00567.hardy_coboundary_direct_sum`).
 - **Counterexample and formalization**: `Papers.arxiv_2401_00567.refute_hardy_boundary_mean_ergodic_and_remark4`
   (`Papers/arxiv_2401_00567/HardyCounterexamples.lean`).
+- **Downstream results not formalized**: the boundary $L^r(\mathbb{T})$ mean ergodic claim (`\ref{Hp}`, `main.tex:691–695`), its invocation in Remark `\eqref{Cob}` (`main.tex:942–943`; proved directly via `\ref{sato}` in `remark_cob_properties`), and the `Remark 4` claims $\lambda(E_{n,\alpha}) \to 0$, $(\lambda\times\lambda)(E_n) \to 0$, and the deduction that the Sinai–Ulcigrai limiting distribution is $\delta_1$ (`main.tex:1056–1068`).
 
-### 1.3 `Corollary \ref{MET}` ($\Rightarrow$) and `Remark 1` on Closure (`main.tex:801–807, 1016–1017`, `arXiv:2401.00567`)
+### 1.3 `Corollary \ref{MET}` (Corollary 3.4, $\Rightarrow$) and `Remark 1` on Closure (`main.tex:801–807, 1016–1017`, `arXiv:2401.00567`)
 
-- **Source statements**: `Corollary \ref{MET}` (`main.tex:801–807`) claims that for $f \in
+- **Source statements**: `Corollary \ref{MET}` (Corollary 3.4, `main.tex:801–807`) claims that for $f \in
   H^r(\mathbb{T})$, $f \in \overline{(I - T_\alpha)H^r(\mathbb{T})}$ iff $M_n(T_\alpha)f \to 0$ in
   $L^r(\mathbb{T})$. `Remark 1` (`main.tex:1016–1017`) cites `Corollary \ref{MET}` to claim that
   every $f \in \overline{(I - T_\alpha)H^r(\mathbb{T})}$ satisfies $\liminf_{n\to\infty}
   |M_n(T_\alpha)f| = 0$ a.e.
 - **Note**: For $0 < r < 1$ and irrational $\alpha$, $f(t) = (1 - e^{it})^{-1} - 1$ belongs
   to $\overline{(I - T_\alpha)H^r(\mathbb{T})}$ (as shown via `sub_eval_zero_inHardycoboundaryClosure`),
-  yet $\mathrm{Re}(M_N(T_\alpha)f(t)) = -1/2$ a.e. for every $N \ge 1$. Therefore
+  yet $\mathrm{Re}(M_N(T_\alpha)f(t)) = -1/2$ a.e. for every $N \ge 1$. Therefore $d_r(M_N(T_\alpha)f, 0) \ge 2^{-r} > 0$ for all $N \ge 1$:
   $$\frac{1}{2\pi}\int_0^{2\pi} |M_N(T_\alpha)f(t)|^r\,dt \ge 2^{-r} > 0 \quad (\forall N \ge 1),
     \qquad \liminf_{n\to\infty} |M_n(T_\alpha)f(t)| \ge \frac{1}{2} \quad \text{a.e.}$$
 - **Scope note**: The reverse implication `Corollary \ref{MET}` ($\Leftarrow$) is sound and proved in
@@ -101,14 +105,15 @@ axioms in
   (`Papers.arxiv_2401_00567.ae_liminf_norm_cesaroAvg_eq_zero_hardy`).
 - **Counterexample and formalization**: `Papers.arxiv_2401_00567.refute_hardy_met_forward_and_remark1`
   (`Papers/arxiv_2401_00567/HardyCounterexamples.lean`).
+- **Downstream results not formalized**: the ($\Rightarrow$) implication of `\ref{MET}` (`main.tex:803–806`) and the extension of `Remark 1` (`main.tex:1016–1017`) to the closure $\overline{(I - T_\alpha)H^r(\mathbb{T})}$.
 
-### 1.4 `Theorem \ref{sato2}` ($\Rightarrow$) (`main.tex:818–825`, `arXiv:2401.00567`)
+### 1.4 `Theorem \ref{sato2}` (Theorem 3.5, $\Rightarrow$) (`main.tex:818–825`, `arXiv:2401.00567`)
 
-- **Source statement**: `Theorem \ref{sato2}` (`main.tex:818–825`) asserts that $f \in (I -
+- **Source statement**: `Theorem \ref{sato2}` (Theorem 3.5, `main.tex:818–825`) asserts that $f \in (I -
   T_\alpha)H^r(\mathbb{T})$ implies
   $$\sup_{N \ge 1} \int_0^{2\pi} \Big|\frac{1}{N}\sum_{n=1}^N \sum_{k=0}^{n-1}
     T_\alpha^k f(e^{it})\Big|^r\,dt < \infty \qquad \text{\eqref{gh}},$$
-  deduced in `main.tex:924–933` from the refuted boundary `Theorem \ref{Hp}`.
+  deduced in `main.tex:924–933` from the boundary `Theorem \ref{Hp}` (which fails on $\mathbb{T}$).
 - **Note**: For any $0 < r < 1$ and irrational $\alpha$, take $s = \frac{1}{2}(1 + 1/r) \in (1, 1/r)$ and
   let $g_s(z) = (1 - z)^{-s} \in H^r(\mathbb{D})$ with boundary value $g_s(e^{it})$ and
   coboundary $f = (I - T_\alpha)g_s \in (I - T_\alpha)H^r(\mathbb{T})$. Since
@@ -126,6 +131,7 @@ axioms in
 - **Counterexample and formalization**: `Papers.arxiv_2401_00567.refute_hardy_sato2_forward`
   (`Papers/arxiv_2401_00567/HardySatoCounterexample.lean`), with standing non-vacuity witness
   `Papers.arxiv_2401_00567.exists_irrational_and_r_in_Ioo`.
+- **Downstream results not formalized**: the ($\Rightarrow$) implication of `\ref{sato2}` (`main.tex:820–824`).
 
 ---
 
@@ -173,31 +179,10 @@ axioms in
 - **Title**: *Mean ergodic theorems in $L^r(\mu)$ and $H^r(\mathbb T)$, $0<r<1$*
 - **Author(s)**: el Houcein el Abdalaoui, Michael Lin
 - **Copyright**: Copyright © 2023 el Houcein el Abdalaoui, Michael Lin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.00567 (`arXiv:2401.00567`); arXiv math.DS (2023)
+- **Source**: https://arxiv.org/abs/2401.00567 (`arXiv:2401.00567v1`); arXiv math.DS (2023)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), the following compiled
-Section 3 claims in `arXiv:2401.00567` are disproved on canonical $H^r(\mathbb{T})$ carriers under
-all standing hypotheses. See `## Formalization Notes` for full details.
-
-- **Section 3 claim on Taylor partial sums (main.tex:670)** (`arXiv:2401.00567`): refuted by `Papers.arxiv_2401_00567.taylor_partial_sums_not_tendstoLr_one_sub_exp_inv` (`Papers/arxiv_2401_00567/HardyCounterexamples.lean`), proving that $(1 - z)^{-1} \in H^r(\mathbb{D})$ ($0 < r < 1$) has Taylor partial sums bounded away from its radial boundary limit in $L^r(\mathbb{T})$ by $2^{-r} > 0$.
-  - Downstream results not formalized (depend on refuted Taylor partial sum claim at main.tex:670): the Taylor-partial-sum approximation step in Proof of `\ref{Key}` (main.tex:727–737; proved unconditionally instead via $R < 1$ radial approximation by `sub_eval_zero_inHardycoboundaryClosure`) and the boundary derivation in Proof of `\ref{Hp}` (main.tex:758–797; the sound inner-circle $|z| = R < 1$ result is proved by `hardy_inner_circle_mean_ergodic`).
-
-- **Theorem 3.2 (main.tex:691)** (`\ref{Hp}`, `arXiv:2401.00567`): refuted on the boundary $\mathbb{T}$ by `Papers.arxiv_2401_00567.refute_hardy_boundary_mean_ergodic_and_remark4` (`Papers/arxiv_2401_00567/HardyCounterexamples.lean`), proving for every $0 < r < 1$ and irrational $\alpha$ that $g(t) = (1 - e^{it})^{-1} \in H^r(\mathbb{T})$ satisfies $d_r(M_N(T_\alpha)g, 1) \ge 2^{-r}$ for all $N \ge 1$ and $(M_n(T_\alpha)g)$ converges to no constant in $L^r(\mathbb{T})$.
-  - Downstream results not formalized (depend on refuted `\ref{Hp}` at main.tex:691): the boundary $L^r(\mathbb{T})$ mean ergodic claim (`\ref{Hp}`, main.tex:691–695) and its invocation in Remark `\eqref{Cob}` (main.tex:942–943; proved directly via `\ref{sato}` in `remark_cob_properties`).
-
-- **Remark 4 (main.tex:1046)** (`arXiv:2401.00567`): refuted by `Papers.arxiv_2401_00567.refute_hardy_boundary_mean_ergodic_and_remark4` (`Papers/arxiv_2401_00567/HardyCounterexamples.lean`), proving for every $0 < r < 1$, irrational $\alpha$, $\varepsilon \in (0, 1/2)$, and $n \ge 1$ that $\lambda(E_{n,\alpha}) = 1$ and $(\lambda\times\lambda)(E_n) = 1$, and that every strictly increasing subsequence fails to converge to $1$ a.e. on $[0, 1)^2$.
-  - Downstream results not formalized (depend on refuted Remark 4 at main.tex:1046): the claims $\lambda(E_{n,\alpha}) \to 0$, $(\lambda\times\lambda)(E_n) \to 0$, and the deduction that the Sinai–Ulcigrai limiting distribution is $\delta_1$ (main.tex:1056–1068).
-
-- **Corollary 3.4 (main.tex:801)** (`\ref{MET}`, $\Rightarrow$) and **Remark 1 (main.tex:1016)** (`arXiv:2401.00567`): refuted by `Papers.arxiv_2401_00567.refute_hardy_met_forward_and_remark1` (`Papers/arxiv_2401_00567/HardyCounterexamples.lean`), proving that $f(t) = (1 - e^{it})^{-1} - 1$ lies in $\overline{(I - T_\alpha)H^r(\mathbb{T})}$ yet satisfies $d_r(M_N(T_\alpha)f, 0) \ge 2^{-r}$ for all $N \ge 1$ and $\liminf_{n\to\infty} |M_n(T_\alpha)f| \ge 1/2$ a.e.
-  - Downstream results not formalized (depend on refuted `\ref{MET}` at main.tex:801 and Remark 1 at main.tex:1016): the ($\Rightarrow$) implication of `\ref{MET}` (main.tex:803–806) and the extension of Remark 1 (main.tex:1016–1017) to the closure $\overline{(I - T_\alpha)H^r(\mathbb{T})}$ (both `\ref{MET}` ($\Leftarrow$) and Remark 1 on the non-closed range $(I - T_\alpha)H^r(\mathbb{T})$ are proved).
-
-- **Theorem 3.5 (main.tex:818)** (`\ref{sato2}`, $\Rightarrow$, `arXiv:2401.00567`): refuted by `Papers.arxiv_2401_00567.refute_hardy_sato2_forward` (`Papers/arxiv_2401_00567/HardySatoCounterexample.lean`), proving for every $0 < r < 1$ and irrational $\alpha$ the existence of $f \in (I - T_\alpha)H^r(\mathbb{T})$ whose double Birkhoff averages have unbounded $L^r(\mathbb{T})$ moments (`\eqref{gh}`).
-  - Downstream results not formalized (depend on refuted `\ref{sato2}` at main.tex:818): the ($\Rightarrow$) implication of `\ref{sato2}` (main.tex:820–824; the reverse implication `\ref{sato2}` ($\Leftarrow$) and Remark `\eqref{Cob}` are proved).
 
 ## Mathematical Scope
 
@@ -257,8 +242,7 @@ all standing hypotheses. See `## Formalization Notes` for full details.
   (`exists_hardyCoboundary_cesaroAvg_not_ae_convergent`), and `Proposition \ref{Hr-Conze}`
   (`exists_hardyCoboundary_half_cesaroAvg_not_ae_convergent`).
 - **Boundary refutations (`HardyCounterexamples.lean`, `HardySatoCounterexample.lean`)**: listed in
-  [Refuted Key Results](#refuted-key-results) and `## Formalization Notes` (with
-  standing non-vacuity witness `exists_irrational_and_r_in_Ioo`).
+  `## Formalization Notes` (with standing non-vacuity witness `exists_irrational_and_r_in_Ioo`).
 
 ## Module Structure
 

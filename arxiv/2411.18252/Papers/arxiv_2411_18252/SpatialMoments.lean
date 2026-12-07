@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gourab Ghatak, "Target Tracking: Statistics
    of Successive Successful Target Detection in Automotive Radar Networks", arXiv:2411.18252
-   (v1), https://arxiv.org/abs/2411.18252. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2411.18252. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the

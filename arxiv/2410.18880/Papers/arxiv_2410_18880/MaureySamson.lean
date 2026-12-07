@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shahar Mendelson, Grigoris Paouris, Roman
-   Vershynin, "Can we spot a fake?", arXiv:2410.18880 (v1), https://arxiv.org/abs/2410.18880.
+   Vershynin, "Can we spot a fake?", arXiv:2410.18880 (v2), https://arxiv.org/abs/2410.18880.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Probability.Independence.Basic
 
 /-!
-# Maurey–Samson Convex Concentration on `[0, 1]ⁿ` (`arXiv:2410.18880v1`, Section 4)
+# Maurey–Samson Convex Concentration on `[0, 1]ⁿ` (`arXiv:2410.18880v2`, Section 4)
 
 This module proves the dimension-free Maurey–Samson infimal-convolution MGF and lower-tail
 concentration inequalities for continuous convex Lipschitz functions on product probability spaces

@@ -1,5 +1,7 @@
 # homotopy.io: a proof assistant for finitely-presented globular $n$-categories (`arXiv:2402.13179v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All numbered results in Appendix A (Lemmas 1–4 and Theorem 5) as well as the algebraic structures, invariants, and constructions of Sections 1–4 and Subsection 5.1 are formalized directly as stated in the paper, with no divergences or source discrepancies. Every theorem is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

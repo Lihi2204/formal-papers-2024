@@ -9,7 +9,8 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2407_08385.SpanProgram
+public import Papers.arxiv_2407_08385.Defs
+import Papers.arxiv_2407_08385.SpanProgram
 
 /-!
 # Approximate-Degree Upper Bounds for Recursive Majority and Alternating AND-OR Trees

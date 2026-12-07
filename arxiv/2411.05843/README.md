@@ -1,5 +1,7 @@
 # Formalization of *Optimal Control of Microcephaly Under Vertical Transmission of Zika*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All citations below refer to the compiled LaTeX source `axioms-3048241.tex` of `arXiv:2411.05843v1` (*Axioms* 13 (2024), no. 11, Art. 772). Every counterexample below is mechanically verified in `Papers/arxiv_2411_05843/Errata.lean` on the paper's own Section 4 / Table 2 Brazil parameter set (`brazilRates`, `brazilInit`, `w₁ = w₂ = 10`, `w₃ = w₄ = 100`, `t_f = 160`, `u_max = 0.5`), which satisfies all standing assumptions of the paper (including `\beta_{mh} = \beta_{hm}` and positive rates/populations).

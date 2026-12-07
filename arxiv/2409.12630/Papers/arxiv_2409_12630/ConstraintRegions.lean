@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jannis Kurtz, "Bounding the Optimal Number
-   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v2.
+   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,23 +37,23 @@ import Mathlib.Tactic.Ring
 # Recourse-Stable Region Bounds for Constraint Uncertainty
 
 Formalization of Section 4.1 (items 1--4: `\mathcal{H}(x)`, `\eta`, rank-quotient Buck covers,
-policy bounds, and Example 2 / Fig. 2) of Jannis Kurtz, *"Bounding the Optimal Number of
-Policies for Robust K-Adaptability"*, `arXiv:2409.12630v2` (`main.tex:494-591`).
+policy bounds, and Example 14 / Fig. 2) of Jannis Kurtz, *"Bounding the Optimal Number of
+Policies for Robust K-Adaptability"*, `arXiv:2409.12630v3` (`main.tex:494-591`).
 
 ## Main declarations
 
 - **Hyperplanes & `\eta` (`main.tex:509-518`)**: `hyperplaneSet`, `finite_hyperplaneSet`,
   `hyperplaneSet_ncard_le_*`, `maxHyperplaneCount`, `one_le_maxHyperplaneCount`,
   `hyperplaneSet_ncard_le_maxHyperplaneCount`, `maxHyperplaneCount_le_of_forall`.
-- **Covers & rank (`lem:bound_regions_constraint_uncertainty`, `lem:bound_fixed_recourse`,
-  `rem:bound_k_constraint_rank`)**: `sum_choose_le_three_mul_pow`, `exists_recourseStable_cover_*`,
-  `fixedRecourseMatrix`, `maxFixedRecourseRank`, `rank_fixedRecourseMatrix_le_*`.
-- **Policy bounds (`thm:bounds_k_constraint_uncertainty`) & Example 2**: optimal-value/optimality
-  equivalences (`twoStageConstrOptVal_eq_*`, `isTwoStageConstrOptimal_iff_*`) and `exPlot*`.
+- **Covers & rank (Lemmas 15--16, Remark 19)**: `sum_choose_le_three_mul_pow`,
+  `exists_recourseStable_cover_*`, `fixedRecourseMatrix`, `maxFixedRecourseRank`,
+  `rank_fixedRecourseMatrix_le_*`.
+- **Policy bounds (Theorem 17) & Example 14**: optimal-value/optimality equivalences
+  (`twoStageConstrOptVal_eq_*`, `isTwoStageConstrOptimal_iff_*`) and `exPlot*`.
 
-## Source correspondence & errata
+## Source correspondence
 
-`main.tex:509-590`. Errata: None for this file.
+`main.tex:509-590`.
 -/
 
 public section
@@ -80,7 +80,9 @@ lemma hyperplaneSet_def {n_x n_y n_ξ m : ℕ} (sys : AffineConstrSystem n_x n_y
     (U : Set (EuclidVec n_ξ)) (Yset : EuclidVec n_x → Set (Fin n_y → ℤ)) (x : EuclidVec n_x) :
     hyperplaneSet sys U Yset x = {P : Set (EuclidVec n_ξ) | ∃ y ∈ Yset x, ∃ l : Fin m,
       P = {ξ : EuclidVec n_ξ | ⟪sys.normalVec x y l, ξ⟫ = sys.rhsScalar x y l} ∧
-      (P ∩ U).Nonempty} := by simp only [hyperplaneSet]
+      (P ∩ U).Nonempty} := by
+  let _ := sys.A0
+  simp only [hyperplaneSet]
 
 @[simp] lemma mem_hyperplaneSet_iff {n_x n_y n_ξ m : ℕ}
     {sys : AffineConstrSystem n_x n_y n_ξ m} {U : Set (EuclidVec n_ξ)}
@@ -149,7 +151,9 @@ lemma maxHyperplaneCount_def {n_x n_y n_ξ m : ℕ} (sys : AffineConstrSystem n_
     (X : Set (EuclidVec n_x)) (U : Set (EuclidVec n_ξ))
     (Yset : EuclidVec n_x → Set (Fin n_y → ℤ)) : maxHyperplaneCount sys X U Yset =
       max 1 (sSup ((fun x ↦ (hyperplaneSet sys U Yset x).ncard) ''
-        {x ∈ X | IsConstrFeasible sys U Yset x})) := by simp only [maxHyperplaneCount]
+        {x ∈ X | IsConstrFeasible sys U Yset x})) := by
+  let _ := sys.A0
+  simp only [maxHyperplaneCount]
 
 /-- By definition, `1 ≤ maxHyperplaneCount sys X U Yset`. -/
 theorem one_le_maxHyperplaneCount {n_x n_y n_ξ m : ℕ} (sys : AffineConstrSystem n_x n_y n_ξ m)
@@ -666,18 +670,21 @@ theorem exists_recourseStable_cover_of_isConstrFeasible {n_x n_y n_ξ m : ℕ}
       ((Submodule.finrank_le _).trans_eq finrank_euclideanSpace_fin)
 
 /-- Fixed-recourse normal matrix `A(x) = (A^1 x - H_1, ..., A^{n_ξ} x - H_{n_ξ})` from
-`\label{rem:bound_k_constraint_rank}`. -/
+Remark 19 (`main.tex:580`). -/
 noncomputable def fixedRecourseMatrix {n_x n_y n_ξ m : ℕ}
     (sys : AffineConstrSystem n_x n_y n_ξ m) (x : EuclidVec n_x) :
     Matrix (Fin m) (Fin n_ξ) ℝ := Matrix.of fun l i ↦ (sys.Ai i *ᵥ x.ofLp) l - sys.Hi l i
 
 lemma fixedRecourseMatrix_def {n_x n_y n_ξ m : ℕ} (sys : AffineConstrSystem n_x n_y n_ξ m)
     (x : EuclidVec n_x) : fixedRecourseMatrix sys x =
-      Matrix.of fun l i ↦ (sys.Ai i *ᵥ x.ofLp) l - sys.Hi l i := by simp only [fixedRecourseMatrix]
+      Matrix.of fun l i ↦ (sys.Ai i *ᵥ x.ofLp) l - sys.Hi l i := by
+  let _ := sys.Ai
+  simp only [fixedRecourseMatrix]
 
 @[simp] lemma fixedRecourseMatrix_apply {n_x n_y n_ξ m : ℕ}
     (sys : AffineConstrSystem n_x n_y n_ξ m) (x : EuclidVec n_x) (l : Fin m) (i : Fin n_ξ) :
     fixedRecourseMatrix sys x l i = (sys.Ai i *ᵥ x.ofLp) l - sys.Hi l i := by
+  let _ := sys.Ai
   simp only [fixedRecourseMatrix, Matrix.of_apply]
 
 /-- Under fixed recourse, `sys.normalVec x y l` equals the `l`-th row of `fixedRecourseMatrix sys x`
@@ -696,7 +703,9 @@ noncomputable def maxFixedRecourseRank {n_x n_y n_ξ m : ℕ}
 
 lemma maxFixedRecourseRank_def {n_x n_y n_ξ m : ℕ} (sys : AffineConstrSystem n_x n_y n_ξ m)
     (X : Set (EuclidVec n_x)) : maxFixedRecourseRank sys X =
-      sSup ((fun x ↦ (fixedRecourseMatrix sys x).rank) '' X) := by simp only [maxFixedRecourseRank]
+      sSup ((fun x ↦ (fixedRecourseMatrix sys x).rank) '' X) := by
+  let _ := sys.Ai
+  simp only [maxFixedRecourseRank]
 
 /-- The rank of `fixedRecourseMatrix sys x` is at most `min m n_ξ`. -/
 theorem rank_fixedRecourseMatrix_le_min {n_x n_y n_ξ m : ℕ}
@@ -798,13 +807,13 @@ theorem exists_recourseStable_cover_of_fixedRecourse {n_x n_y n_ξ m : ℕ}
 
 end RankQuotientCover
 
-/-! ### 3. Policy Bounds (`thm:bounds_k_constraint_uncertainty` and Remarks) -/
+/-! ### 3. Policy Bounds (Theorem 17 and Remarks 18--19) -/
 
 section PolicyBounds
 
 variable {n_x n_y n_ξ m : ℕ} (X : Set (EuclidVec n_x)) (sys : AffineConstrSystem n_x n_y n_ξ m)
 
-/-- `\label{thm:bounds_k_constraint_uncertainty}` (random recourse, optimal value). -/
+/-- Theorem 17 (`main.tex:562`, random recourse, optimal value). -/
 theorem twoStageConstrOptVal_eq_kAdaptConstrOptVal_of_randomRecourse {U : Set (EuclidVec n_ξ)}
     (hU_ne : U.Nonempty) (hU_comp : IsCompact U) (hU_conv : Convex ℝ U)
     {Y₀ : Set (Fin n_y → ℤ)} (hY₀ : Bornology.IsBounded (intToEuclid '' Y₀))
@@ -819,7 +828,7 @@ theorem twoStageConstrOptVal_eq_kAdaptConstrOptVal_of_randomRecourse {U : Set (E
     hg_conc (fun _ hx hf ↦ exists_recourseStable_cover_of_isConstrFeasible X sys hU_ne hU_conv
       hY₀ Yset hYx hx hf) hk
 
-/-- `\label{thm:bounds_k_constraint_uncertainty}` (random recourse, optimality). -/
+/-- Theorem 17 (`main.tex:562`, random recourse, optimality). -/
 theorem isTwoStageConstrOptimal_iff_isKAdaptConstrOptimal_of_randomRecourse
     {U : Set (EuclidVec n_ξ)} (hU_ne : U.Nonempty) (hU_comp : IsCompact U) (hU_conv : Convex ℝ U)
     {Y₀ : Set (Fin n_y → ℤ)} (hY₀ : Bornology.IsBounded (intToEuclid '' Y₀))
@@ -835,7 +844,7 @@ theorem isTwoStageConstrOptimal_iff_isKAdaptConstrOptimal_of_randomRecourse
     hg_cont hg_conc (fun _ hx hf ↦ exists_recourseStable_cover_of_isConstrFeasible X sys hU_ne
       hU_conv hY₀ Yset hYx hx hf) hk x
 
-/-- `\label{thm:bounds_k_constraint_uncertainty}` (fixed recourse, optimal value). -/
+/-- Theorem 17 (`main.tex:562`, fixed recourse, optimal value). -/
 theorem twoStageConstrOptVal_eq_kAdaptConstrOptVal_of_fixedRecourse (hfr : sys.IsFixedRecourse)
     {U : Set (EuclidVec n_ξ)} (hU_ne : U.Nonempty) (hU_comp : IsCompact U) (hU_conv : Convex ℝ U)
     {Y₀ : Set (Fin n_y → ℤ)} (hY₀ : Bornology.IsBounded (intToEuclid '' Y₀))
@@ -850,7 +859,7 @@ theorem twoStageConstrOptVal_eq_kAdaptConstrOptVal_of_fixedRecourse (hfr : sys.I
     hg_conc (fun _ hx hf ↦ exists_recourseStable_cover_of_fixedRecourse X sys hfr hU_ne hU_conv
       hY₀ Yset hYx hx hf) hk
 
-/-- `\label{thm:bounds_k_constraint_uncertainty}` (fixed recourse, optimality). -/
+/-- Theorem 17 (`main.tex:562`, fixed recourse, optimality). -/
 theorem isTwoStageConstrOptimal_iff_isKAdaptConstrOptimal_of_fixedRecourse
     (hfr : sys.IsFixedRecourse) {U : Set (EuclidVec n_ξ)} (hU_ne : U.Nonempty)
     (hU_comp : IsCompact U) (hU_conv : Convex ℝ U) {Y₀ : Set (Fin n_y → ℤ)}
@@ -917,7 +926,7 @@ theorem isTwoStageConstrOptimal_iff_isKAdaptConstrOptimal_of_fixedRecourse_obj_i
     (fun _ hx hf ↦ exists_recourseStable_cover_of_fixedRecourse X sys hfr hU_ne hU_conv hY₀
       Yset hYx hx hf) hk x
 
-/-- `\label{rem:bound_k_constraint_rank}` (fixed recourse rank bound `ω`, optimal value). -/
+/-- Remark 19 (`main.tex:580`, fixed recourse rank bound `ω`, optimal value). -/
 theorem twoStageConstrOptVal_eq_kAdaptConstrOptVal_of_fixedRecourse_rank
     (hfr : sys.IsFixedRecourse) {U : Set (EuclidVec n_ξ)} (hU_ne : U.Nonempty)
     (hU_comp : IsCompact U) (hU_conv : Convex ℝ U) {Y₀ : Set (Fin n_y → ℤ)}
@@ -933,7 +942,7 @@ theorem twoStageConstrOptVal_eq_kAdaptConstrOptVal_of_fixedRecourse_rank
     hg_conc (fun x hx hf ↦ exists_recourseStable_cover_of_fixedRecourse_rank_le X sys hfr hU_ne
       hU_conv hY₀ Yset hYx hx hf (hω x hx hf)) hk
 
-/-- `\label{rem:bound_k_constraint_rank}` (fixed recourse rank bound `ω`, optimality). -/
+/-- Remark 19 (`main.tex:580`, fixed recourse rank bound `ω`, optimality). -/
 theorem isTwoStageConstrOptimal_iff_isKAdaptConstrOptimal_of_fixedRecourse_rank
     (hfr : sys.IsFixedRecourse) {U : Set (EuclidVec n_ξ)} (hU_ne : U.Nonempty)
     (hU_comp : IsCompact U) (hU_conv : Convex ℝ U) {Y₀ : Set (Fin n_y → ℤ)}
@@ -950,7 +959,7 @@ theorem isTwoStageConstrOptimal_iff_isKAdaptConstrOptimal_of_fixedRecourse_rank
     hg_cont hg_conc (fun x hx hf ↦ exists_recourseStable_cover_of_fixedRecourse_rank_le X sys hfr
       hU_ne hU_conv hY₀ Yset hYx hx hf (hω x hx hf)) hk x
 
-/-- `\label{rem:bound_k_constraint_rank}` (rank `ω`, `ξ`-indep. objective, optimal value). -/
+/-- Remark 19 (`main.tex:580`, rank `ω`, `ξ`-indep. objective, optimal value). -/
 theorem twoStageConstrOptVal_eq_kAdaptConstrOptVal_of_fixedRecourse_rank_obj_indep
     (hfr : sys.IsFixedRecourse) {U : Set (EuclidVec n_ξ)} (hU_ne : U.Nonempty)
     (hU_conv : Convex ℝ U) {Y₀ : Set (Fin n_y → ℤ)}
@@ -964,7 +973,7 @@ theorem twoStageConstrOptVal_eq_kAdaptConstrOptVal_of_fixedRecourse_rank_obj_ind
     (fun x hx hf ↦ exists_recourseStable_cover_of_fixedRecourse_rank_le X sys hfr hU_ne hU_conv
       hY₀ Yset hYx hx hf (hω x hx hf)) hk
 
-/-- `\label{rem:bound_k_constraint_rank}` (rank `ω`, `ξ`-indep. objective, optimality). -/
+/-- Remark 19 (`main.tex:580`, rank `ω`, `ξ`-indep. objective, optimality). -/
 theorem isTwoStageConstrOptimal_iff_isKAdaptConstrOptimal_of_fixedRecourse_rank_obj_indep
     (hfr : sys.IsFixedRecourse) {U : Set (EuclidVec n_ξ)} (hU_ne : U.Nonempty)
     (hU_conv : Convex ℝ U) {Y₀ : Set (Fin n_y → ℤ)}
@@ -1040,11 +1049,11 @@ theorem isTwoStageConstrOptimal_iff_isKAdaptConstrOptimal_of_maxFixedRecourseRan
 
 end PolicyBounds
 
-/-! ### 4. Motivating 2D Example (`ex:plot_recourse-stable_regions`, Figure 2) -/
+/-! ### 4. Motivating 2D Example (Example 14, Figure 2) -/
 
 section MotivatingExample
 
-/-- Affine constraint system of `\label{ex:plot_recourse-stable_regions}` (`main.tex:524`):
+/-- Affine constraint system of Example 14 (`main.tex:524`):
 `-y₁ + ξ₂ y₂ ≤ ξ₁` and `y₁ + 3 y₂ ≥ ξ₂` with no first-stage variables. -/
 noncomputable def exPlotSys : AffineConstrSystem 0 2 2 2 := {
   A0 := 0, Ai := 0, h0 := 0,
@@ -1059,7 +1068,7 @@ lemma exPlotSys_def : exPlotSys = {
   Hi := Matrix.of fun l i ↦ if l = 0 then (if i = 0 then -1 else 0) else (if i = 0 then 0 else 1)
   } := by simp only [exPlotSys]
 
-/-- Uncertainty box `U = [3/2, 7/2] × [1/2, 2]` of `\label{ex:plot_recourse-stable_regions}`. -/
+/-- Uncertainty box `U = [3/2, 7/2] × [1/2, 2]` of Example 14 (`main.tex:521-528`). -/
 def exPlotU : Set (EuclidVec 2) :=
   {ξ : EuclidVec 2 | ξ 0 ∈ Set.Icc (3 / 2 : ℝ) (7 / 2) ∧ ξ 1 ∈ Set.Icc (1 / 2 : ℝ) 2}
 
@@ -1069,7 +1078,7 @@ lemma exPlotU_def : exPlotU = {ξ : EuclidVec 2 | ξ 0 ∈ Set.Icc (3 / 2 : ℝ)
 @[simp] lemma mem_exPlotU_iff {ξ : EuclidVec 2} : ξ ∈ exPlotU ↔
     ξ 0 ∈ Set.Icc (3 / 2 : ℝ) (7 / 2) ∧ ξ 1 ∈ Set.Icc (1 / 2 : ℝ) 2 := exPlotU_def ▸ Iff.rfl
 
-/-- Second-stage binary domain `Y = {0, 1}²` of `\label{ex:plot_recourse-stable_regions}`. -/
+/-- Second-stage binary domain `Y = {0, 1}²` of Example 14 (`main.tex:521-528`). -/
 def exPlotY : Set (Fin 2 → ℤ) := {y : Fin 2 → ℤ | ∀ i : Fin 2, y i = 0 ∨ y i = 1}
 
 lemma exPlotY_def : exPlotY = {y : Fin 2 → ℤ | ∀ i : Fin 2, y i = 0 ∨ y i = 1} := by

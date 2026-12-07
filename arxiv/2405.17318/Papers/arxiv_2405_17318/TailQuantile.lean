@@ -19,8 +19,9 @@ public import TauCeti.Probability.Quantile
 # Order Statistics, Empirical Ray Measure, Tail Quantile, and Second-Moment Continuity
 
 Formalizes descending `k`-th largest order statistics, the empirical tail point measure on
-`(0, ∞]`, upper-tail quantile asymptotics, and Lemma `l:cont` (bounded repair + unbounded
-counterexamples) and Lemma `l:cont-2` of `arXiv:2405.17318` (under standard Lean axioms).
+`(0, ∞]`, upper-tail quantile asymptotics, Lemma `l:cont` (`lemma_cont_bounded` + unbounded
+counterexamples), and Lemma `l:cont-2` (`lemma_cont2`) of `arXiv:2405.17318` (under standard
+Lean axioms).
 -/
 
 public section

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walter Briec, "Remarks on some Limit
    Geometric Properties related to an Idempotent and Non-Associative Algebraic Structure",
-   arXiv:2401.07317, https://arxiv.org/abs/2401.07317v1. Original paper copyright (c) 2025 the
+   arXiv:2401.07317, https://arxiv.org/abs/2401.07317v2. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -40,7 +40,7 @@ $\mathbb{R}^n$ (all strictly inside `namespace Papers.arxiv_2401_07317`).
 ## Source correspondence
 
 Section 1.1 (`\subsection{Isomorphism of vector-Space Structures in Limit}`, lines 148–298) of
-`main.tex` (`arXiv:2401.07317v1`):
+`main.tex` (`arXiv:2401.07317v2`):
 - `lines 149–179` (Eq. `\eqref{phip}`): `realOddPow`, `realOddRoot`, `realOddHomeomorph`, `vecPhi`,
   `phiAdd`, `phiMul`, `phiSub`, `phiFinsetSum`, `vecPhiAdd`, `vecPhiSub`, `vecPhiFinsetSum`.
 - `lines 201–212` (Eq. `\eqref{base}`): `boxplus`, `tendsto_phiAdd_boxplus`, `boxplus_weak_assoc`,

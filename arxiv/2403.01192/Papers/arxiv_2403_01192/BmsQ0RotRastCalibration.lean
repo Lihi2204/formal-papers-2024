@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maojiang Tian, Minyang Chen, Wei Du, Yang
    Tang, Yaochu Jin, Gary G. Yen, "A Composite Decomposition Method for Large-Scale Global
-   Optimization", arXiv:2403.01192 (v1), https://arxiv.org/abs/2403.01192v1. Original paper
+   Optimization", arXiv:2403.01192 (v2), https://arxiv.org/abs/2403.01192v2. Original paper
    copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Stage 1–4 Rotated Rastrigin Calibration on `Q0` Blocks (`arXiv:2403.01192v1`)
+# Stage 1–4 Rotated Rastrigin Calibration on `Q0` Blocks (`arXiv:2403.01192v2`)
 
 Analytical and variational calibration of the two 2-D non-separable rotated Rastrigin blocks
 `{3, 8}` and `{13, 2}` (`Q0`) across `bmsF12` (`q0RotSum`) and `bmsF14` (`q0RotSqrt`) over

@@ -20,7 +20,7 @@ import PaperLib.Optimization.Conic.SProcedure
 
 This module develops the Euclidean measure-theoretic, ellipsoid-volume, orthogonal
 least-squares projection, and block-matrix foundations for constrained controllability and
-observability in `arXiv:2403.18956v1`:
+observability in `arXiv:2403.18956v2`:
 
 1. **Unit-ball-normalized Lebesgue volume (`normalizedVolume`)**: Lebesgue measure on
    `EuclideanSpace ℝ (Fin d)` divided by the Lebesgue measure of the closed unit ball
@@ -59,7 +59,7 @@ observability in `arXiv:2403.18956v1`:
 
 ## Source correspondence
 
-In `output.tex` (`arXiv:2403.18956v1`):
+In `output.tex` (`arXiv:2403.18956v2`):
 - `\label{eq:controllability_classical}`, `\label{eq:observability_SLS}`: `normalizedVolume`,
   `volume_real_closedBall_zero_one_pos`, `volume_real_eq_unitBall_mul_normalizedVolume`,
   `normalizedVolume_image_linearMap`, `normalizedVolume_image_toEuclideanLin`,
@@ -78,7 +78,7 @@ In `output.tex` (`arXiv:2403.18956v1`):
 
 ## Formalization Notes
 
-Formalization notes on ellipsoid volume conventions in `arXiv:2403.18956v1`:
+Formalization notes on ellipsoid volume conventions in `arXiv:2403.18956v2`:
 - In `\label{thm:reduction}`, and
   `\label{prop:ellipsoid-algorithm}`, ellipsoid volumes omit the dimensional unit-ball volume
   factor `vol(B_2^d(0, 1))`; this convention is captured faithfully by `normalizedVolume`.

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Samin Riasat, Hessam Mahdavifar, "Decoding
-   Analog Subspace Codes: Algorithms for Character-Polynomial Codes", arXiv:2407.03606 (v1),
-   https://arxiv.org/abs/2407.03606v1. Original paper copyright (c) 2024 the author(s), licensed
+   Analog Subspace Codes: Algorithms for Character-Polynomial Codes", arXiv:2407.03606 (v3),
+   https://arxiv.org/abs/2407.03606v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 # Unique and List Decoding Algorithms for Character-Polynomial Codes
 
 This module formalizes Sections 3.1.2 and 3.2 of Samin Riasat and Hessam Mahdavifar,
-*Decoding Analog Subspace Codes: Algorithms for Character-Polynomial Codes* (`arXiv:2407.03606v1`,
+*Decoding Analog Subspace Codes: Algorithms for Character-Polynomial Codes* (`arXiv:2407.03606v3`,
 lines 542–821).
 
 ## Main declarations
@@ -60,7 +60,7 @@ lines 542–821).
 
 ## Source correspondence
 
-- Specification: `update.tex` (`arXiv:2407.03606v1`), Sections
+- Specification: `update.tex` (`arXiv:2407.03606v3`), Sections
   3.1.2 and 3.2 (lines 542–821).
 - `\eqref{eq:chi-inverse}`: `nearestRootOfUnity`, `canonicalZModChar`,
   `nearestRootOfUnity_pow_eq_one`, `nearestRootOfUnity_canonicalZModChar`,
@@ -77,7 +77,7 @@ lines 542–821).
 
 ## Formalization Notes
 
-1. In `\label{alg:cplist}` (`arXiv:2407.03606v1`, line 769), the received coordinates are
+1. In `\label{alg:cplist}` (`arXiv:2407.03606v3`, line 769), the received coordinates are
    rescaled as $y_i \gets \alpha_i^{-1} \phi(m_i')$ before calling $\mathrm{GS}(y, s)$, while
    line 734 defines $\mathrm{GS}(y, s)$ for the weighted GRS code
    $\mathrm{GRS}(\mathcal{F}(k - 1, q))$ with column multipliers $v_i = \alpha_i$ (line 308).

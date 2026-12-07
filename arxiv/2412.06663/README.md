@@ -1,5 +1,7 @@
 # Different Theories of Parts (`arXiv:2412.06663`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Andrzej Pietruszczak's paper *"Different Theories of Parts"*.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 of Andrzej Pietruszczak's paper *"Different Theories of 
 - **Title**: *Different Theories of Parts*
 - **Author(s)**: Andrzej Pietruszczak
 - **Copyright**: Copyright © 2024 Andrzej Pietruszczak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.06663 (`arXiv:2412.06663v1`); DOI: https://doi.org/10.18778/0138-0680.2024.12; "Różne teorie części", *Przegląd Filozoficzny – Nowa Seria* 32, 1 (2024) 125–148
+- **Source**: https://arxiv.org/abs/2412.06663 (`arXiv:2412.06663v2`); DOI: https://doi.org/10.18778/0138-0680.2024.12; "Różne teorie części", *Przegląd Filozoficzny – Nowa Seria* 32, 1 (2024) 125–148
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -40,7 +42,7 @@ Seven typographical quantifier/variable slips in displayed formulas or prose of 
 
 ## Formalization Notes
 
-This section records seven typographical slips in mathematical formulas or statements appearing in Andrzej Pietruszczak, *"Different Theories of Parts"* (`main.tex`, `arXiv:2412.06663v1`), where the printed text is mathematically false under the paper's standing assumptions. Each entry gives the exact source location, a compiling Lean counterexample theorem under `Papers.arxiv_2412_06663`, and the repaired formalization.
+This section records seven typographical slips in mathematical formulas or statements appearing in Andrzej Pietruszczak, *"Different Theories of Parts"* (`main.tex`, `arXiv:2412.06663v2`), where the printed text is mathematically false under the paper's standing assumptions. Each entry gives the exact source location, a compiling Lean counterexample theorem under `Papers.arxiv_2412_06663`, and the repaired formalization.
 
 1. **`main.tex:211` (Section 2.5, exteriority in terms of proper parthood)**:
    - **Printed**: $x \mathrel{\mathsf{E}} y \iff \bigl(x \neq y \land x \not\sqsubset y \land y \not\sqsubset y \land \neg\exists_{z\in U}(z \sqsubset x \land z \sqsubset y)\bigr)$, printing $y \not\sqsubset y$ instead of $y \not\sqsubset x$.

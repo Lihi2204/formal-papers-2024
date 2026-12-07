@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Kalaj, "Minimization of Dirichlet
    energy of j−degree mappings between annuli", arXiv:2405.08902,
-   https://arxiv.org/abs/2405.08902v1, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
+   https://arxiv.org/abs/2405.08902v2, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This helper module constructs the $C^1$ radial vector field $V(w) = P(|w|^2) w$ 
 singularity associated to a continuous radial weight $N \in C([R_1, R_2])$ and establishes the
 classical Piola divergence identity on periodic strip rectangles for $C^2$ planar maps in
 David Kalaj, *Minimization of Dirichlet energy of $j$-degree mappings between annuli*
-(`arXiv:2405.08902v1`, Section 3).
+(`arXiv:2405.08902v2`, Section 3).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ David Kalaj, *Minimization of Dirichlet energy of $j$-degree mappings between an
 
 ## Source correspondence
 
-Corresponds to `arXiv:2405.08902v1` (`DegreeJEnergy.tex`), Section 3.
+Corresponds to `arXiv:2405.08902v2` (`DegreeJEnergy.tex`), Section 3.
 
 ## Formalization Notes
 

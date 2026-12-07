@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2404.11970"
     source_category: "arxiv"
     arxiv: "2404.11970"
+    arxiv_version: "v1"
     submitted_date: "2024-04-18"
 
 classification:

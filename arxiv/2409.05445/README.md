@@ -1,12 +1,14 @@
 # Differential Inversion of the Implicit Euler Method: Symbolic Analysis
 
-Lean 4 formalization of Uwe Naumann, *Differential Inversion of the Implicit Euler Method: Symbolic Analysis* (`arXiv:2409.05445v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Uwe Naumann, *Differential Inversion of the Implicit Euler Method: Symbolic Analysis* (`arXiv:2409.05445v2`).
 
 ## Formalization Notes
 
 ### 1. Residual Partial Jacobian Display in Section 2.2
 
-- **Source location**: `paper.tex` (`arXiv:2409.05445v1`), Section 2.2 (`Root Finding (Inner Iteration)`), lines 288–290.
+- **Source location**: `paper.tex` (`arXiv:2409.05445v2`), Section 2.2 (`Root Finding (Inner Iteration)`), lines 288–290.
 - **Note**: For the nonlinear step residual
   $$F(x_i, x_{i-1}, \Delta t) = x_i - x_{i-1} - \Delta t \cdot G(i \cdot \Delta t, x_i) = 0,$$
   differentiating with respect to $x_i$ is displayed in lines 288–290 as
@@ -24,14 +26,14 @@ Lean 4 formalization of Uwe Naumann, *Differential Inversion of the Implicit Eul
 - **Title**: *Differential Inversion of the Implicit Euler Method: Symbolic Analysis*
 - **Author(s)**: Uwe Naumann
 - **Copyright**: Copyright © 2024 Uwe Naumann (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.05445 (`arXiv:2409.05445v1`); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2409.05445 (`arXiv:2409.05445v2`); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Verification
 
-All formalizable mathematical definitions, lemmas, theorems, algorithmic equivalences, asymptotic complexity bounds, and analytical convergence properties in `paper.tex` (`arXiv:2409.05445v1`, lines 1–831) are proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+All formalizable mathematical definitions, lemmas, theorems, algorithmic equivalences, asymptotic complexity bounds, and analytical convergence properties in `paper.tex` (`arXiv:2409.05445v2`, lines 1–831) are proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Composite programs, AD modes, and matrix-free Newton (Section 1)**: Fréchet differentiability and Jacobian chain rule for composite programs $f = f_m \circ \cdots \circ f_1 : \mathbb{R}^n \to \mathbb{R}^n$, reverse-order Jacobian inversion $(f')^{-1} = (f'_1)^{-1} \cdots (f'_m)^{-1}$ (Lemma 1.1), vector tangent and adjoint Algorithmic Differentiation (`tangentAD`, `adjointAD`), and matrix-free factored Newton steps.
 - **Implicit Euler discretization and Inverse-Function-Theorem realization (Section 2)**: uniform step size $\Delta t = t / m$, backward finite-difference Taylor truncation bounds, nonlinear step residual $F(x_i, x_{i-1}, \Delta t) = x_i - x_{i-1} - \Delta t \, G(i \Delta t, x_i)$, exact partial Jacobians $\frac{\partial F}{\partial x_i} = I_n - \Delta t \, G'(i \Delta t, x_i)$ and $\frac{\partial F}{\partial x_{i-1}} = -I_n$, inner Newton iteration, and local Inverse-Function-Theorem construction and germ uniqueness (`IsLocalImplicitEulerRealization`).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: The Anh Han, Manh Hong Duong, and Matjaz Perc,
 "Evolutionary mechanisms that promote cooperation may not promote social welfare",
-arXiv:2408.05373 (v1), https://arxiv.org/abs/2408.05373 (J. R. Soc. Interface 21, 20240547, 2024,
+arXiv:2408.05373 (v2), https://arxiv.org/abs/2408.05373 (J. R. Soc. Interface 21, 20240547, 2024,
 DOI 10.1098/rsif.2024.0547). Original paper copyright (c) 2024 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5
 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical models,
@@ -17,7 +17,7 @@ public import Papers.arxiv_2408_05373.EvolutionaryProcess
 
 This module formalizes the ergodicity, unique stationary distribution, long-term strategy
 frequencies, social welfare, and institutional intervention costs from Sections 2.2 and 2.3 of
-Han, Duong, and Perc (`arXiv:2408.05373v1`):
+Han, Duong, and Perc (`arXiv:2408.05373v2`):
 
 - **Ergodic Markov chain structure**: irreducibility (`isIrreducible_evolTransitionMatrix`),
   unichain structure (`isUnichain_evolTransitionMatrix`), aperiodicity and primitivity for
@@ -55,7 +55,7 @@ Han, Duong, and Perc (`arXiv:2408.05373v1`):
 
 ## Source correspondence
 
-Anchored to `revised1_-_clean.tex` (`arXiv:2408.05373v1`),
+Anchored to `revised1_-_clean.tex` (`arXiv:2408.05373v2`),
 Section 2.2 (*Evolutionary processes*, Equations (5)–(6), lines 239–254) and Section 2.3
 (*Social welfare with external intervention*, Equation (7), lines 256–269).
 
@@ -67,7 +67,7 @@ $SW(\Theta)$ is normalized by $1/N$ (Equation (6), line 252) while $E(\Theta)$ i
 quantity $SW(\Theta) - E(\Theta) / N$ used in Section 3.2 (see `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_05373
 
@@ -423,7 +423,7 @@ noncomputable def strategyFreq {m N : ℕ} (p : PopulationState m N → ℝ) (i 
 
 /-- Definitional equality for `strategyFreq`. -/
 theorem strategyFreq_def {m N : ℕ} (p : PopulationState m N → ℝ) (i : Fin m) :
-    strategyFreq p i = ∑ n : PopulationState m N, (((n.1 i : ℕ) : ℝ) * p n) / (N : ℝ) :=
+    strategyFreq p i = ∑ n : PopulationState m N, (((n.1 i : ℕ) : ℝ) * p n) / (N : ℝ) := by
   rfl
 
 /-- `strategyFreq p i` is nonnegative for any probability distribution `p`. -/
@@ -486,7 +486,7 @@ def permuteStateEquiv {m N : ℕ} (σ : Equiv.Perm (Fin m)) :
 /-- Evaluation of `permuteStateEquiv`. -/
 @[simp]
 lemma permuteStateEquiv_apply {m N : ℕ} (σ : Equiv.Perm (Fin m)) (n : PopulationState m N) :
-    permuteStateEquiv σ n = permuteState σ n :=
+    permuteStateEquiv σ n = permuteState σ n := by
   rfl
 
 private lemma permuteState_popStep {m N : ℕ} (σ : Equiv.Perm (Fin m)) (n : PopulationState m N)
@@ -750,7 +750,7 @@ noncomputable def socialWelfare {m N : ℕ} (sw : PopulationState m N → ℝ)
 
 /-- Definitional equality for `socialWelfare`. -/
 theorem socialWelfare_def {m N : ℕ} (sw : PopulationState m N → ℝ) (p : PopulationState m N → ℝ) :
-    socialWelfare sw p = ∑ n : PopulationState m N, (sw n * p n) / (N : ℝ) :=
+    socialWelfare sw p = ∑ n : PopulationState m N, (sw n * p n) / (N : ℝ) := by
   rfl
 
 /-- Total institutional incentive budget $\theta_{\mathbf{n}} = \sum_{i=1}^m n_i \theta_i$ spent
@@ -760,7 +760,7 @@ noncomputable def stateInstBudget {m N : ℕ} (θ : Fin m → ℝ) (n : Populati
 
 /-- Definitional equality for `stateInstBudget`. -/
 theorem stateInstBudget_def {m N : ℕ} (θ : Fin m → ℝ) (n : PopulationState m N) :
-    stateInstBudget θ n = ∑ i : Fin m, ((n.1 i : ℕ) : ℝ) * θ i :=
+    stateInstBudget θ n = ∑ i : Fin m, ((n.1 i : ℕ) : ℝ) * θ i := by
   rfl
 
 /-- Expected total institutional cost per evolutionary step
@@ -770,7 +770,7 @@ noncomputable def expectedInstCost {m N : ℕ} (θ : Fin m → ℝ) (p : Populat
 
 /-- Definitional equality for `expectedInstCost`. -/
 theorem expectedInstCost_def {m N : ℕ} (θ : Fin m → ℝ) (p : PopulationState m N → ℝ) :
-    expectedInstCost θ p = ∑ n : PopulationState m N, stateInstBudget θ n * p n :=
+    expectedInstCost θ p = ∑ n : PopulationState m N, stateInstBudget θ n * p n := by
   rfl
 
 /-- Literal Section 2.3 expression $SW(\Theta) - E(\Theta)$ subtracting total unnormalized
@@ -787,7 +787,7 @@ noncomputable def netSocialWelfare {m N : ℕ} (sw : PopulationState m N → ℝ
 /-- Definitional equality for `netSocialWelfare`. -/
 theorem netSocialWelfare_def {m N : ℕ} (sw : PopulationState m N → ℝ) (θ : Fin m → ℝ)
     (p : PopulationState m N → ℝ) :
-    netSocialWelfare sw θ p = socialWelfare sw p - expectedInstCost θ p / (N : ℝ) :=
+    netSocialWelfare sw θ p = socialWelfare sw p - expectedInstCost θ p / (N : ℝ) := by
   rfl
 
 /-- Per-capita net social welfare equals the stationary average of

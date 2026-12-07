@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarah Boufelja Y., Anthony Quinn, Robert
    Shorten, "Randomized Transport Plans via Hierarchical Fully Probabilistic Design",
-   arXiv:2408.02701 (v1), https://arxiv.org/abs/2408.02701. Original paper copyright (c) 2025
+   arXiv:2408.02701 (v2), https://arxiv.org/abs/2408.02701. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -52,7 +52,7 @@ conjugate ideal annealing, under standard Lean axioms.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2408.02701v1`):
+Read against `main.tex` (`arXiv:2408.02701v2`):
 * Eqs. (3)–(5): base-level FPD-OT, EOT equivalence, and `ε → 0⁺` convergence.
 * Section 3.1 (primal nonemptiness via `δ_{μ₀ ⊗ ν₀}`): `isFeasibleHyperprior_dirac_prod`,
   `isStrictlyFeasibleHyperprior_dirac_prod`.

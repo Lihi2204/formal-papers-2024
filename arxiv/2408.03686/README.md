@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2408.03686v1` — *On Collectively $\sigma$-Levi Sets of Operators*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Eduard Emelyanov, *On collectively $\sigma$-Levi sets of operators* (`arXiv:2408.03686v1`, 2024-08-07), exported via `Papers/arxiv_2408_03686.lean`. Every definition, lemma, proposition, theorem, corollary, example, and counterexample remark in Sections 1–3 of `arXiv:2408.03686v1` is formalized on genuine Banach-lattice and vector-lattice carriers in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), zero `sorry` declarations, and zero imported megatheorems or conditional conjecture hypotheses.
 
 ## Formalization Notes

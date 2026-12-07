@@ -1,5 +1,7 @@
 # Li-Yorke Chaotic Weighted Composition Operators (`arXiv:2407.19091`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nilson C. Bernardes and Fernanda M. Vasconcellos, *"Li-Yorke Chaotic Weighted Composition Operators"* (`arXiv:2407.19091`; RACSAM 119 (2025), no. 1, Paper No. 13, 22 pp).
 
 All declarations live inside `namespace Papers.arxiv_2407_19091` and build cleanly with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero external megatheorems. Every compiled theorem, proposition, lemma, corollary, example, and mathematical remark in `main.tex` is formalized in full on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
@@ -9,7 +11,7 @@ All declarations live inside `namespace Papers.arxiv_2407_19091` and build clean
 - **Title**: *Li-Yorke Chaotic Weighted Composition Operators*
 - **Author(s)**: Nilson C. Bernardes, Fernanda M. Vasconcellos
 - **Copyright**: Copyright © 2024 Nilson C. Bernardes, Fernanda M. Vasconcellos (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.19091 (`arXiv:2407.19091`); RACSAM 119 (2025), no.1, Paper No. 13, 22 pp
+- **Source**: https://arxiv.org/abs/2407.19091 (`arXiv:2407.19091v2`); RACSAM 119 (2025), no.1, Paper No. 13, 22 pp
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -57,14 +57,14 @@ standard axioms.
   clause (i) assigns $\tilde{r}_{v,k}, \tilde{z}_{v,k}$ at unshifted slot index
   $k \in [m_f, m_f + d^h_{f,v} - 1]$ whereas clause (ii) shifts by $-1$ to $m - 1$
   (`LiteralTransitionClauseI`, `LiteralTransitionClauseII` vs `shiftedComp`, `shiftedStor`).
-- Section IV-A (`arXiv:2409.05025v1`, Eq. (9) `\label{constraint:resource2}`, lines 510 and 514):
+- Section IV-A (`arXiv:2409.05025v1`, Eq. (9), lines 510 and 514):
   even with the line-514 exemption $k \notin [1, \max(1, m_1 - 1)]$, requiring
   $g^h_f \le z_{\phi_k, k}$ for all $k \notin [m_f, m_f + d^h_{f,\phi_k} - 1]$
   (`LiteralConstraint9`) demands output storage of VNF $f$ at slots outside its holding window
   (such as during VNF $f + 1$'s execution or during back-to-back same-satellite chaining).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_05025
 
@@ -92,7 +92,7 @@ abbrev PlacementPlan (spec : LSNSpec) (h : Fin spec.sfcCount) : Type :=
 
 /-- One-based satellite index $\phi_k$ handling the request at slot $k \in \{1, \ldots,
 |\boldsymbol{\phi}|\}$ (defaulting to satellite `0` outside $[1, |\boldsymbol{\phi}|]$). -/
-def ActivePlacement.satAt {spec : LSNSpec} {h : Fin spec.sfcCount}
+@[expose] def ActivePlacement.satAt {spec : LSNSpec} {h : Fin spec.sfcCount}
     (p : ActivePlacement spec h) (k : ℕ) : Fin spec.satCount :=
   if hk : 1 ≤ k ∧ k ≤ p.path.length then p.path[k - 1]'(by omega)
   else ⟨0, spec.satCount_pos⟩
@@ -113,7 +113,7 @@ lemma ActivePlacement.satAt_of_mem {spec : LSNSpec} {h : Fin spec.sfcCount}
   dite_eq_left ⟨hk1, hk2⟩
 
 /-- First slot $m_f + d^h_{f, \phi_{m_f}}$ after VNF `f` completes execution. -/
-def outputStorageStart (spec : LSNSpec) {h : Fin spec.sfcCount}
+@[expose] def outputStorageStart (spec : LSNSpec) {h : Fin spec.sfcCount}
     (p : ActivePlacement spec h) (f : Fin (spec.chains h).vnfs.length) : ℕ :=
   p.execSlots f + (spec.chains h).execTime f (p.satAt (p.execSlots f))
 
@@ -132,7 +132,7 @@ lemma execSlots_lt_outputStorageStart (spec : LSNSpec) {h : Fin spec.sfcCount}
   rw [outputStorageStart_def]; omega
 
 /-- Slot at which VNF `f`'s output is released ($m_{f+1}$ or $|\boldsymbol{\phi}| + 1$). -/
-def nextReleaseSlot (spec : LSNSpec) {h : Fin spec.sfcCount}
+@[expose] def nextReleaseSlot (spec : LSNSpec) {h : Fin spec.sfcCount}
     (p : ActivePlacement spec h) (f : Fin (spec.chains h).vnfs.length) : ℕ :=
   if hf : f.val + 1 < (spec.chains h).vnfs.length then p.execSlots ⟨f.val + 1, hf⟩
   else p.path.length + 1
@@ -142,21 +142,25 @@ lemma nextReleaseSlot_def (spec : LSNSpec) {h : Fin spec.sfcCount}
     (p : ActivePlacement spec h) (f : Fin (spec.chains h).vnfs.length) :
     nextReleaseSlot spec p f =
       if hf : f.val + 1 < (spec.chains h).vnfs.length then p.execSlots ⟨f.val + 1, hf⟩
-      else p.path.length + 1 := rfl
+      else p.path.length + 1 := by rfl
 
 /-- Evaluation of `nextReleaseSlot` for an intermediate VNF `f.val + 1 < l_h`. -/
 @[simp, grind =]
 lemma nextReleaseSlot_of_lt (spec : LSNSpec) {h : Fin spec.sfcCount}
     (p : ActivePlacement spec h) {f : Fin (spec.chains h).vnfs.length}
     (hf : f.val + 1 < (spec.chains h).vnfs.length) :
-    nextReleaseSlot spec p f = p.execSlots ⟨f.val + 1, hf⟩ := dite_eq_left hf
+    nextReleaseSlot spec p f = p.execSlots ⟨f.val + 1, hf⟩ := by
+  rw [nextReleaseSlot_def spec p]
+  exact dite_eq_left hf
 
 /-- Evaluation of `nextReleaseSlot` for the final VNF `f.val + 1 = l_h`. -/
 @[simp, grind =]
 lemma nextReleaseSlot_of_not_lt (spec : LSNSpec) {h : Fin spec.sfcCount}
     (p : ActivePlacement spec h) {f : Fin (spec.chains h).vnfs.length}
     (hf : ¬ f.val + 1 < (spec.chains h).vnfs.length) :
-    nextReleaseSlot spec p f = p.path.length + 1 := dite_eq_right hf
+    nextReleaseSlot spec p f = p.path.length + 1 := by
+  rw [nextReleaseSlot_def spec p]
+  exact dite_eq_right hf
 
 /-- Dynamic programming system state $\mathbf{x} = \{\mathbf{x}_v, h, n\}$ storing bounded
 future computational and storage capacities over $K = \max_h D_h$ lookahead slots together with
@@ -172,7 +176,7 @@ structure DPState (spec : LSNSpec) where
   deriving DecidableEq
 
 /-- Canonical equivalence exposing `DPState spec` as a finite product type. -/
-def dpStateEquiv (spec : LSNSpec) :
+@[expose] def dpStateEquiv (spec : LSNSpec) :
     DPState spec ≃
       ((v : Fin spec.satCount) → Fin spec.maxDelayTol → Fin (spec.compCap v + 1)) ×
         ((v : Fin spec.satCount) → Fin spec.maxDelayTol → Fin (spec.storCap v + 1)) ×
@@ -187,20 +191,20 @@ instance (spec : LSNSpec) : Fintype (DPState spec) :=
   Fintype.ofEquiv _ (dpStateEquiv spec).symm
 
 /-- Natural-number computational capacity $r_{v, k+1}$. -/
-def DPState.comp {spec : LSNSpec} (x : DPState spec) (v : Fin spec.satCount)
+@[expose] def DPState.comp {spec : LSNSpec} (x : DPState spec) (v : Fin spec.satCount)
     (k : Fin spec.maxDelayTol) : ℕ := (x.compAvail v k).val
 
 /-- Natural-number storage capacity $z_{v, k+1}$. -/
-def DPState.stor {spec : LSNSpec} (x : DPState spec) (v : Fin spec.satCount)
+@[expose] def DPState.stor {spec : LSNSpec} (x : DPState spec) (v : Fin spec.satCount)
     (k : Fin spec.maxDelayTol) : ℕ := (x.storAvail v k).val
 
 /-- Unfolding formula for `DPState.comp`. -/
 lemma DPState.comp_def {spec : LSNSpec} (x : DPState spec) (v : Fin spec.satCount)
-    (k : Fin spec.maxDelayTol) : x.comp v k = (x.compAvail v k).val := rfl
+    (k : Fin spec.maxDelayTol) : x.comp v k = (x.compAvail v k).val := by rfl
 
 /-- Unfolding formula for `DPState.stor`. -/
 lemma DPState.stor_def {spec : LSNSpec} (x : DPState spec) (v : Fin spec.satCount)
-    (k : Fin spec.maxDelayTol) : x.stor v k = (x.storAvail v k).val := rfl
+    (k : Fin spec.maxDelayTol) : x.stor v k = (x.storAvail v k).val := by rfl
 
 /-- Available computational resources never exceed $R_v$. -/
 lemma DPState.comp_le_compCap {spec : LSNSpec} (x : DPState spec) (v : Fin spec.satCount)
@@ -213,7 +217,7 @@ lemma DPState.stor_le_storCap {spec : LSNSpec} (x : DPState spec) (v : Fin spec.
   Nat.lt_succ_iff.mp (x.storAvail v k).isLt
 
 /-- Full-capacity initial DP state with capacities $(R_v, Z_v)$ and incoming request `req`. -/
-def fullCapacityState (spec : LSNSpec)
+@[expose] def fullCapacityState (spec : LSNSpec)
     (req : Option (Fin spec.sfcCount × Fin spec.satCount)) : DPState spec where
   compAvail v _ := Fin.last (spec.compCap v)
   storAvail v _ := Fin.last (spec.storCap v)
@@ -223,19 +227,19 @@ def fullCapacityState (spec : LSNSpec)
 @[simp, grind =]
 lemma fullCapacityState_comp (spec : LSNSpec)
     (req : Option (Fin spec.sfcCount × Fin spec.satCount)) (v : Fin spec.satCount)
-    (k : Fin spec.maxDelayTol) : (fullCapacityState spec req).comp v k = spec.compCap v := rfl
+    (k : Fin spec.maxDelayTol) : (fullCapacityState spec req).comp v k = spec.compCap v := by rfl
 
 /-- In `fullCapacityState`, every satellite has storage capacity $Z_v$. -/
 @[simp, grind =]
 lemma fullCapacityState_stor (spec : LSNSpec)
     (req : Option (Fin spec.sfcCount × Fin spec.satCount)) (v : Fin spec.satCount)
-    (k : Fin spec.maxDelayTol) : (fullCapacityState spec req).stor v k = spec.storCap v := rfl
+    (k : Fin spec.maxDelayTol) : (fullCapacityState spec req).stor v k = spec.storCap v := by rfl
 
 /-- In `fullCapacityState`, the request field equals `req`. -/
 @[simp, grind =]
 lemma fullCapacityState_request (spec : LSNSpec)
     (req : Option (Fin spec.sfcCount × Fin spec.satCount)) :
-    (fullCapacityState spec req).request = req := rfl
+    (fullCapacityState spec req).request = req := by rfl
 
 /-- `DPState spec` is inhabited by `fullCapacityState spec none`. -/
 instance (spec : LSNSpec) : Nonempty (DPState spec) := ⟨fullCapacityState spec none⟩
@@ -246,11 +250,11 @@ section FeasibilityConstraints
 
 /-- Feasibility of active placement `p` on state `x` starting at global time slot `startSlot`:
 enforces requester match at slot 1, end-to-end delay tolerance, sequential VNF execution windows
-within $[1, |\boldsymbol{\phi}|]$, execution window contiguity, computational availability,
-repaired output storage availability on $[m_f + d^h_{f,v}, \mathrm{nextReleaseSlot})$, VNF caching,
-and active ISL connectivity (including return to the requester when
-$\phi_{|\boldsymbol{\phi}|} \ne n$). -/
-def PlacementFeasibleAt (spec : LSNSpec) (startSlot : ℕ) (x : DPState spec)
+within $[1, |\boldsymbol{\phi}|]$, execution window contiguity, non-overlap between VNF execution
+and cross-satellite forwarding slots, computational availability, repaired output storage
+availability on $[m_f + d^h_{f,v}, \mathrm{nextReleaseSlot})$, VNF caching, and active ISL
+connectivity (including return to the requester when $\phi_{|\boldsymbol{\phi}|} \ne n$). -/
+@[expose] def PlacementFeasibleAt (spec : LSNSpec) (startSlot : ℕ) (x : DPState spec)
     {h : Fin spec.sfcCount} (p : ActivePlacement spec h) : Prop :=
   ∃ n : Fin spec.satCount,
     x.request = some (h, n) ∧
@@ -268,6 +272,9 @@ def PlacementFeasibleAt (spec : LSNSpec) (startSlot : ℕ) (x : DPState spec)
       p.execSlots f ≤ k → k < outputStorageStart spec p f →
         p.satAt k = p.satAt (p.execSlots f)) ∧
     (∀ f : Fin (spec.chains h).vnfs.length, ∀ k : ℕ,
+      p.execSlots f ≤ k → k < outputStorageStart spec p f → k < p.path.length →
+        p.satAt k = p.satAt (k + 1)) ∧
+    (∀ f : Fin (spec.chains h).vnfs.length, ∀ k : ℕ,
       1 ≤ k → k ≤ p.path.length → ∀ hkK : k - 1 < spec.maxDelayTol,
       p.execSlots f ≤ k → k < outputStorageStart spec p f →
         (spec.chains h).compReq f ≤ x.comp (p.satAt k) ⟨k - 1, hkK⟩) ∧
@@ -284,24 +291,82 @@ def PlacementFeasibleAt (spec : LSNSpec) (startSlot : ℕ) (x : DPState spec)
         (startSlot + p.path.length - 1) = true)
 
 /-- Feasibility at relative starting slot `1` (the DP single-stage convention). -/
-def PlacementFeasible (spec : LSNSpec) (x : DPState spec) {h : Fin spec.sfcCount}
+@[expose] def PlacementFeasible (spec : LSNSpec) (x : DPState spec) {h : Fin spec.sfcCount}
     (p : ActivePlacement spec h) : Prop :=
   PlacementFeasibleAt spec 1 x p
 
 /-- Unfolding formula for `PlacementFeasible`. -/
 lemma placementFeasible_def (spec : LSNSpec) (x : DPState spec) {h : Fin spec.sfcCount}
     (p : ActivePlacement spec h) :
-    PlacementFeasible spec x p = PlacementFeasibleAt spec 1 x p := rfl
+    PlacementFeasible spec x p = PlacementFeasibleAt spec 1 x p := by rfl
 
 /-- Characterization of `PlacementFeasible`. -/
 @[simp, grind =]
 lemma placementFeasible_iff (spec : LSNSpec) (x : DPState spec) {h : Fin spec.sfcCount}
     (p : ActivePlacement spec h) :
-    PlacementFeasible spec x p ↔ PlacementFeasibleAt spec 1 x p := Iff.rfl
+    PlacementFeasible spec x p ↔ PlacementFeasibleAt spec 1 x p := by rfl
+
+/-- Cross-satellite handoff invariant: if consecutive VNFs execute on different satellites, the
+earlier VNF's output-holding window is nonempty (`outputStorageStart < nextReleaseSlot`) and
+requires `storReq f` on the executing satellite at slot `outputStorageStart spec p f`. -/
+theorem outputStorageStart_lt_nextReleaseSlot_of_ne {spec : LSNSpec} {startSlot : ℕ}
+    {x : DPState spec} {h : Fin spec.sfcCount} {p : ActivePlacement spec h}
+    (hfeas : PlacementFeasibleAt spec startSlot x p)
+    {f : Fin (spec.chains h).vnfs.length} (hf : f.val + 1 < (spec.chains h).vnfs.length)
+    (hne : p.satAt (p.execSlots f) ≠ p.satAt (p.execSlots ⟨f.val + 1, hf⟩)) :
+    outputStorageStart spec p f < nextReleaseSlot spec p f ∧
+      ∃ hkK : outputStorageStart spec p f - 1 < spec.maxDelayTol,
+        (spec.chains h).storReq f ≤
+          x.stor (p.satAt (p.execSlots f)) ⟨outputStorageStart spec p f - 1, hkK⟩ := by
+  rcases hfeas with ⟨n, _, _, hdelay, hbounds, hseq, _, hcontig, hnoov, _, hstor, _, _, _⟩
+  let f' : Fin (spec.chains h).vnfs.length := ⟨f.val + 1, hf⟩
+  have hf_lt : p.execSlots f < outputStorageStart spec p f :=
+    execSlots_lt_outputStorageStart spec p f
+  have hf'_lt : p.execSlots f' < outputStorageStart spec p f' :=
+    execSlots_lt_outputStorageStart spec p f'
+  have h1 : 1 ≤ p.execSlots f := (hbounds f).1
+  have h2 : outputStorageStart spec p f' ≤ p.path.length + 1 := (hbounds f').2
+  have hseq_f : outputStorageStart spec p f ≤ p.execSlots f' := hseq f hf
+  have hst_le_len : outputStorageStart spec p f ≤ p.path.length := by omega
+  have hprev_eq : p.satAt (outputStorageStart spec p f - 1) = p.satAt (p.execSlots f) :=
+    hcontig f (outputStorageStart spec p f - 1) (by omega) (by omega)
+  have hfwd_eq : p.satAt (outputStorageStart spec p f - 1) =
+      p.satAt (outputStorageStart spec p f) := by
+    have h := hnoov f (outputStorageStart spec p f - 1) (by omega) (by omega) (by omega)
+    rwa [Nat.sub_add_cancel (by omega)] at h
+  have hsat_st : p.satAt (outputStorageStart spec p f) = p.satAt (p.execSlots f) :=
+    hfwd_eq.symm.trans hprev_eq
+  have hne_slot : outputStorageStart spec p f ≠ p.execSlots f' := by
+    intro heq
+    apply hne
+    rw [← hsat_st, heq]
+  have hlt_next : outputStorageStart spec p f < nextReleaseSlot spec p f := by
+    rw [nextReleaseSlot_of_lt spec p hf]
+    exact lt_of_le_of_ne hseq_f hne_slot
+  have hkK : outputStorageStart spec p f - 1 < spec.maxDelayTol := by
+    have hK := spec.delayTol_le_maxDelayTol h
+    omega
+  refine ⟨hlt_next, hkK, ?_⟩
+  have hreq := hstor f (outputStorageStart spec p f) (by omega) hst_le_len hkK le_rfl hlt_next
+  rwa [hsat_st] at hreq
+
+/-- Cross-satellite handoff requires sufficient storage on the executing satellite: if consecutive
+VNFs execute on different satellites and `spec.storCap (p.satAt (p.execSlots f)) < storReq f`,
+the placement is infeasible. -/
+theorem not_placementFeasible_crossSat_of_storCap_lt {spec : LSNSpec} {startSlot : ℕ}
+    {x : DPState spec} {h : Fin spec.sfcCount} {p : ActivePlacement spec h}
+    {f : Fin (spec.chains h).vnfs.length} (hf : f.val + 1 < (spec.chains h).vnfs.length)
+    (hne : p.satAt (p.execSlots f) ≠ p.satAt (p.execSlots ⟨f.val + 1, hf⟩))
+    (hcap : spec.storCap (p.satAt (p.execSlots f)) < (spec.chains h).storReq f) :
+    ¬ PlacementFeasibleAt spec startSlot x p := by
+  intro hfeas
+  obtain ⟨_, hkK, hreq⟩ := outputStorageStart_lt_nextReleaseSlot_of_ne hfeas hf hne
+  have hle := x.stor_le_storCap (p.satAt (p.execSlots f)) ⟨outputStorageStart spec p f - 1, hkK⟩
+  omega
 
 /-- Complementary-window storage constraint demanding $g^h_f \le z_{\phi_k, k}$ for every
 slot $k \notin [1, \max(1, m_1 - 1)] \cup [m_f, m_f + d^h_{f,\phi_k} - 1]$ and every VNF $f$. -/
-def LiteralConstraint9 (spec : LSNSpec) (x : DPState spec) {h : Fin spec.sfcCount}
+@[expose] def LiteralConstraint9 (spec : LSNSpec) (x : DPState spec) {h : Fin spec.sfcCount}
     (p : ActivePlacement spec h) : Prop :=
   ∀ (f : Fin (spec.chains h).vnfs.length) (k : ℕ),
     1 ≤ k → k ≤ p.path.length → ∀ hkK : k - 1 < spec.maxDelayTol,
@@ -317,14 +382,14 @@ lemma literalConstraint9_def (spec : LSNSpec) (x : DPState spec) {h : Fin spec.s
         1 ≤ k → k ≤ p.path.length → ∀ hkK : k - 1 < spec.maxDelayTol,
         ¬ (1 ≤ k ∧ k ≤ max 1 (p.execSlots ⟨0, (spec.chains h).length_pos⟩ - 1)) →
         ¬ (p.execSlots f ≤ k ∧ k < p.execSlots f + (spec.chains h).execTime f (p.satAt k)) →
-          (spec.chains h).storReq f ≤ x.stor (p.satAt k) ⟨k - 1, hkK⟩) := rfl
+          (spec.chains h).storReq f ≤ x.stor (p.satAt k) ⟨k - 1, hkK⟩) := by rfl
 
 end FeasibilityConstraints
 
 section TransitionsAndBoundedActions
 
 /-- Total computational demand reserved on satellite `v` at 1-based slot `slot1` by `p`. -/
-def execCompUsed (spec : LSNSpec) {h : Fin spec.sfcCount} (p : ActivePlacement spec h)
+@[expose] def execCompUsed (spec : LSNSpec) {h : Fin spec.sfcCount} (p : ActivePlacement spec h)
     (v : Fin spec.satCount) (slot1 : ℕ) : ℕ :=
   ∑ f : Fin (spec.chains h).vnfs.length,
     if p.satAt slot1 = v ∧ p.execSlots f ≤ slot1 ∧ slot1 < outputStorageStart spec p f then
@@ -338,10 +403,10 @@ lemma execCompUsed_def (spec : LSNSpec) {h : Fin spec.sfcCount} (p : ActivePlace
       ∑ f : Fin (spec.chains h).vnfs.length,
         if p.satAt slot1 = v ∧ p.execSlots f ≤ slot1 ∧ slot1 < outputStorageStart spec p f then
           (spec.chains h).compReq f
-        else 0 := rfl
+        else 0 := by rfl
 
 /-- Total storage demand reserved on satellite `v` at 1-based slot `slot1` by `p`. -/
-def outputStorUsed (spec : LSNSpec) {h : Fin spec.sfcCount} (p : ActivePlacement spec h)
+@[expose] def outputStorUsed (spec : LSNSpec) {h : Fin spec.sfcCount} (p : ActivePlacement spec h)
     (v : Fin spec.satCount) (slot1 : ℕ) : ℕ :=
   ∑ f : Fin (spec.chains h).vnfs.length,
     if p.satAt slot1 = v ∧ outputStorageStart spec p f ≤ slot1 ∧
@@ -357,12 +422,12 @@ lemma outputStorUsed_def (spec : LSNSpec) {h : Fin spec.sfcCount} (p : ActivePla
         if p.satAt slot1 = v ∧ outputStorageStart spec p f ≤ slot1 ∧
             slot1 < nextReleaseSlot spec p f then
           (spec.chains h).storReq f
-        else 0 := rfl
+        else 0 := by rfl
 
 /-- Shifted next-slot available computational resources $\tilde{r}_{v, k+1}$ for lookahead index
 `k : Fin spec.maxDelayTol`, reading from `oldSlot = k + 1` (1-based `k + 2`) and resetting slot
 $K$ to $R_v$. -/
-def shiftedComp (spec : LSNSpec) (x : DPState spec) {h : Fin spec.sfcCount}
+@[expose] def shiftedComp (spec : LSNSpec) (x : DPState spec) {h : Fin spec.sfcCount}
     (p : PlacementPlan spec h) (v : Fin spec.satCount) (k : Fin spec.maxDelayTol) : ℕ :=
   if hk : k.val + 1 < spec.maxDelayTol then
     let oldComp := x.comp v ⟨k.val + 1, hk⟩
@@ -389,7 +454,7 @@ lemma shiftedComp_def (spec : LSNSpec) (x : DPState spec) {h : Fin spec.sfcCount
 /-- Shifted next-slot available storage resources $\tilde{z}_{v, k+1}$ for lookahead index
 `k : Fin spec.maxDelayTol`, reading from `oldSlot = k + 1` (1-based `k + 2`) and resetting slot
 $K$ to $Z_v$. -/
-def shiftedStor (spec : LSNSpec) (x : DPState spec) {h : Fin spec.sfcCount}
+@[expose] def shiftedStor (spec : LSNSpec) (x : DPState spec) {h : Fin spec.sfcCount}
     (p : PlacementPlan spec h) (v : Fin spec.satCount) (k : Fin spec.maxDelayTol) : ℕ :=
   if hk : k.val + 1 < spec.maxDelayTol then
     let oldStor := x.stor v ⟨k.val + 1, hk⟩
@@ -419,7 +484,7 @@ lemma shiftedComp_none (spec : LSNSpec) (x : DPState spec) (h : Fin spec.sfcCoun
     (v : Fin spec.satCount) (k : Fin spec.maxDelayTol) :
     shiftedComp spec x (none : PlacementPlan spec h) v k =
       if hk : k.val + 1 < spec.maxDelayTol then x.comp v ⟨k.val + 1, hk⟩
-      else spec.compCap v := rfl
+      else spec.compCap v := by rfl
 
 /-- Evaluation of `shiftedComp` on `some act`. -/
 @[simp, grind =]
@@ -430,7 +495,7 @@ lemma shiftedComp_some (spec : LSNSpec) (x : DPState spec) {h : Fin spec.sfcCoun
         if k.val + 2 ≤ act.path.length then
           x.comp v ⟨k.val + 1, hk⟩ - execCompUsed spec act v (k.val + 2)
         else x.comp v ⟨k.val + 1, hk⟩
-      else spec.compCap v := rfl
+      else spec.compCap v := by rfl
 
 /-- Evaluation of `shiftedStor` on `none`. -/
 @[simp, grind =]
@@ -438,7 +503,7 @@ lemma shiftedStor_none (spec : LSNSpec) (x : DPState spec) (h : Fin spec.sfcCoun
     (v : Fin spec.satCount) (k : Fin spec.maxDelayTol) :
     shiftedStor spec x (none : PlacementPlan spec h) v k =
       if hk : k.val + 1 < spec.maxDelayTol then x.stor v ⟨k.val + 1, hk⟩
-      else spec.storCap v := rfl
+      else spec.storCap v := by rfl
 
 /-- Evaluation of `shiftedStor` on `some act`. -/
 @[simp, grind =]
@@ -449,7 +514,7 @@ lemma shiftedStor_some (spec : LSNSpec) (x : DPState spec) {h : Fin spec.sfcCoun
         if k.val + 2 ≤ act.path.length then
           x.stor v ⟨k.val + 1, hk⟩ - outputStorUsed spec act v (k.val + 2)
         else x.stor v ⟨k.val + 1, hk⟩
-      else spec.storCap v := rfl
+      else spec.storCap v := by rfl
 
 /-- `shiftedComp` never exceeds `spec.compCap v`. -/
 lemma shiftedComp_le_compCap (spec : LSNSpec) (x : DPState spec) {h : Fin spec.sfcCount}
@@ -484,8 +549,8 @@ lemma shiftedStor_le_storCap (spec : LSNSpec) (x : DPState spec) {h : Fin spec.s
 /-- Unshifted execution-window resource transition assigning
 $\tilde{r}_{v, k} = r_{v, k+1} - q^h_f$ and $\tilde{z}_{v, k} = z_{v, k+1}$ at slot index
 $k \in [m_f, m_f + d^h_{f,v} - 1]$. -/
-def LiteralTransitionClauseI (spec : LSNSpec) (x nextX : DPState spec) {h : Fin spec.sfcCount}
-    (p : ActivePlacement spec h) : Prop :=
+@[expose] def LiteralTransitionClauseI (spec : LSNSpec) (x nextX : DPState spec)
+    {h : Fin spec.sfcCount} (p : ActivePlacement spec h) : Prop :=
   ∀ (f : Fin (spec.chains h).vnfs.length) (k : Fin spec.maxDelayTol)
     (hk : k.val + 1 < spec.maxDelayTol),
     p.execSlots f ≤ k.val + 1 →
@@ -498,8 +563,8 @@ def LiteralTransitionClauseI (spec : LSNSpec) (x nextX : DPState spec) {h : Fin 
 /-- Shifted inter-VNF storage resource transition assigning $\tilde{r}_{v, m-1} = r_{v, m}$ and
 $\tilde{z}_{v, m-1} = z_{v, m} - g^h_f$ for slots $m \notin \mathbf{m}$ with $m_f < m < m_{f+1}$
 or $m > m_{l_h}$. -/
-def LiteralTransitionClauseII (spec : LSNSpec) (x nextX : DPState spec) {h : Fin spec.sfcCount}
-    (p : ActivePlacement spec h) : Prop :=
+@[expose] def LiteralTransitionClauseII (spec : LSNSpec) (x nextX : DPState spec)
+    {h : Fin spec.sfcCount} (p : ActivePlacement spec h) : Prop :=
   ∀ (m : Fin spec.maxDelayTol) (hm : 0 < m.val) (hm_len : m.val + 1 ≤ p.path.length)
     (f : Fin (spec.chains h).vnfs.length),
     (∀ f', p.execSlots f' ≠ m.val + 1) →
@@ -549,7 +614,7 @@ abbrev BoundedPlacement (spec : LSNSpec) : Type :=
 instance (spec : LSNSpec) : Nonempty (BoundedPlacement spec) := ⟨none⟩
 
 /-- Convert a `BoundedActivePlacement spec` into an `ActivePlacement spec b.sfc`. -/
-def BoundedActivePlacement.toActivePlacement {spec : LSNSpec}
+@[expose] def BoundedActivePlacement.toActivePlacement {spec : LSNSpec}
     (b : BoundedActivePlacement spec) : ActivePlacement spec b.sfc where
   path := List.ofFn b.path
   path_nonempty := by
@@ -562,20 +627,21 @@ def BoundedActivePlacement.toActivePlacement {spec : LSNSpec}
 @[simp, grind =]
 lemma BoundedActivePlacement.toActivePlacement_path {spec : LSNSpec}
     (b : BoundedActivePlacement spec) :
-    b.toActivePlacement.path = List.ofFn b.path := rfl
+    b.toActivePlacement.path = List.ofFn b.path := by rfl
 
 /-- Length of `b.toActivePlacement.path` equals `b.delaySub.val + 1`. -/
 @[grind =]
 lemma BoundedActivePlacement.toActivePlacement_path_length {spec : LSNSpec}
     (b : BoundedActivePlacement spec) :
     b.toActivePlacement.path.length = b.delaySub.val + 1 := by
+  rw [b.toActivePlacement_path]
   simp
 
 /-- Activation slot of `b.toActivePlacement` equals `(b.execSlot f).val`. -/
 @[simp, grind =]
 lemma BoundedActivePlacement.toActivePlacement_execSlots {spec : LSNSpec}
     (b : BoundedActivePlacement spec) (f : Fin (spec.chains b.sfc).vnfs.length) :
-    b.toActivePlacement.execSlots f = (b.execSlot f).val := rfl
+    b.toActivePlacement.execSlots f = (b.execSlot f).val := by rfl
 
 /-- Completeness of `BoundedPlacement`: every feasible `ActivePlacement spec h` is realized by a
 `BoundedActivePlacement spec` with matching `sfc = h`. -/
@@ -611,7 +677,7 @@ theorem exists_bounded_of_placementFeasible (spec : LSNSpec) (startSlot : ℕ) (
 /-- Transitioned `(compAvail, storAvail)` resource arrays produced by executing DP action `a` from
 state `x` (applying `shiftedComp`/`shiftedStor` on feasible active placements and pure time-shift
 on `none` or infeasible actions). -/
-noncomputable def dpNextResources (spec : LSNSpec) (x : DPState spec)
+@[expose] noncomputable def dpNextResources (spec : LSNSpec) (x : DPState spec)
     (a : BoundedPlacement spec) :
     ((v : Fin spec.satCount) → Fin spec.maxDelayTol → Fin (spec.compCap v + 1)) ×
       ((v : Fin spec.satCount) → Fin spec.maxDelayTol → Fin (spec.storCap v + 1)) := by
@@ -635,8 +701,9 @@ noncomputable def dpNextResources (spec : LSNSpec) (x : DPState spec)
           Nat.lt_succ_of_le (shiftedStor_le_storCap spec x _ v k)⟩)
 
 /-- Next DP state obtained from `(x, a)` together with newly arrived request `nextReq`. -/
-noncomputable def dpNextState (spec : LSNSpec) (x : DPState spec) (a : BoundedPlacement spec)
-    (nextReq : Option (Fin spec.sfcCount × Fin spec.satCount)) : DPState spec where
+@[expose] noncomputable def dpNextState (spec : LSNSpec) (x : DPState spec)
+    (a : BoundedPlacement spec) (nextReq : Option (Fin spec.sfcCount × Fin spec.satCount)) :
+    DPState spec where
   compAvail := (dpNextResources spec x a).1
   storAvail := (dpNextResources spec x a).2
   request := nextReq
@@ -645,19 +712,19 @@ noncomputable def dpNextState (spec : LSNSpec) (x : DPState spec) (a : BoundedPl
 @[simp, grind =]
 lemma dpNextState_compAvail (spec : LSNSpec) (x : DPState spec) (a : BoundedPlacement spec)
     (nextReq : Option (Fin spec.sfcCount × Fin spec.satCount)) :
-    (dpNextState spec x a nextReq).compAvail = (dpNextResources spec x a).1 := rfl
+    (dpNextState spec x a nextReq).compAvail = (dpNextResources spec x a).1 := by rfl
 
 /-- The `storAvail` component of `dpNextState` equals `(dpNextResources spec x a).2`. -/
 @[simp, grind =]
 lemma dpNextState_storAvail (spec : LSNSpec) (x : DPState spec) (a : BoundedPlacement spec)
     (nextReq : Option (Fin spec.sfcCount × Fin spec.satCount)) :
-    (dpNextState spec x a nextReq).storAvail = (dpNextResources spec x a).2 := rfl
+    (dpNextState spec x a nextReq).storAvail = (dpNextResources spec x a).2 := by rfl
 
 /-- The `request` component of `dpNextState` equals `nextReq`. -/
 @[simp, grind =]
 lemma dpNextState_request (spec : LSNSpec) (x : DPState spec) (a : BoundedPlacement spec)
     (nextReq : Option (Fin spec.sfcCount × Fin spec.satCount)) :
-    (dpNextState spec x a nextReq).request = nextReq := rfl
+    (dpNextState spec x a nextReq).request = nextReq := by rfl
 
 /-- For any infeasible active action `some b`, `dpNextResources spec x (some b)` coincides with
 `dpNextResources spec x none`. -/
@@ -665,6 +732,9 @@ lemma dpNextResources_some_of_not_feasible (spec : LSNSpec) (x : DPState spec)
     (b : BoundedActivePlacement spec) (hnot : ¬ PlacementFeasible spec x b.toActivePlacement) :
     dpNextResources spec x (some b) = dpNextResources spec x none := by
   dsimp only [dpNextResources]
+  have _ := x.request
+  have _ := b.sfc
+  have _ := spec.sfcCount_pos
   rw [ite_eq_right hnot]
   ext v k <;> rfl
 

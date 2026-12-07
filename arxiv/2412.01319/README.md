@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2412.01319v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Yuma Furuta, *On the classification of duality defects in $c=2$ compact boson CFTs with a discrete group orbifold* (`arXiv:2412.01319v1`), verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petar Veličković, Christos
    Perivolaropoulos, Federico Barbero, Razvan Pascanu, "Softmax is not Enough (for Sharp Size
-   Generalisation)", arXiv:2410.01104 (v1), https://arxiv.org/abs/2410.01104v1. Original paper
+   Generalisation)", arXiv:2410.01104 (v3), https://arxiv.org/abs/2410.01104v3. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the singular-value logit-spread bound and the thermodynamic entropy
 analysis from Section 3 and Appendices D–E of Veličković, Perivolaropoulos, Barbero, and Pascanu,
-*"Softmax is not Enough (for Sharp Size Generalisation)"* (`arXiv:2410.01104v1`), in Lean with
+*"Softmax is not Enough (for Sharp Size Generalisation)"* (`arXiv:2410.01104v3`), in Lean with
 standard axioms:
 
 1. **Singular-value bound on dot-product attention logit spread**: bounding Euclidean matrix-vector
@@ -111,7 +111,7 @@ standard axioms:
 
 ## Formalization Notes
 
-- In `arXiv:2410.01104v1` (Section 3, and Appendix E), the derivative formula $dH/d\beta =
+- In `arXiv:2410.01104v3` (Section 3, and Appendix E), the derivative formula $dH/d\beta =
   -\beta\,\mathrm{Var}(e)$ establishes
   that $H(\beta)$ is antitone on $[0, \infty)$ (`boltzmannEntropy_antitoneOn_nonneg`) and
   monotone on $(-\infty, 0]$ (`boltzmannEntropy_monotoneOn_nonpos`), hence antitone in $|\beta|$

@@ -65,7 +65,7 @@ stated directly on `Projectivization` and the shared canonical carriers
     `isProjectiveTwoIntersectionSet_iff_nonprincipal_addChar`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_15632
 
@@ -92,7 +92,7 @@ theorem isProjectiveTwoIntersectionSet_def (K V : Type*) [Field K]
       (Module.finrank K V = m ∧ O.Nonempty ∧ O ≠ Set.univ ∧ O.ncard = n ∧
         ∀ H : Submodule K V, Module.finrank K H = m - 1 →
           (O ∩ {p : ℙ K V | p.submodule ≤ H}).ncard = h₁ ∨
-            (O ∩ {p : ℙ K V | p.submodule ≤ H}).ncard = h₂) := rfl
+            (O ∩ {p : ℙ K V | p.submodule ≤ H}).ncard = h₂) := by rfl
 
 /-- Characterization of `IsProjectiveTwoIntersectionSet`. -/
 @[simp, grind =]
@@ -102,7 +102,7 @@ theorem isProjectiveTwoIntersectionSet_iff {K V : Type*} [Field K]
       Module.finrank K V = m ∧ O.Nonempty ∧ O ≠ Set.univ ∧ O.ncard = n ∧
         ∀ H : Submodule K V, Module.finrank K H = m - 1 →
           (O ∩ {p : ℙ K V | p.submodule ≤ H}).ncard = h₁ ∨
-            (O ∩ {p : ℙ K V | p.submodule ≤ H}).ncard = h₂ := Iff.rfl
+            (O ∩ {p : ℙ K V | p.submodule ≤ H}).ncard = h₂ := by exact Iff.rfl
 
 /-- The affine cone `Ω = {v ∈ V \ {0} | ⟨v⟩ ∈ O}` of nonzero vectors corresponding to a
 projective point set `O ⊆ ℙ K V`. -/
@@ -367,7 +367,7 @@ private theorem hyperplane_iff_ker_trace_mulLeft {K E : Type*} [Field K] [Finite
     rw [hrange, finrank_top, Module.finrank_self, hm, hφ_ker] at hrk
     omega
 
-/-- **Lemma 2.2 (`\cite{W1997}`)**: Over an `m`-dimensional finite field extension `E / K`
+/-- **Lemma 2.2 (Wan 1997)**: Over an `m`-dimensional finite field extension `E / K`
 (`m ≥ 2`, `|K| = q`), a nonempty proper `n`-subset `O ⊆ PG(m - 1, q)` is a projective
 `(n, m, h₁, h₂)` set iff every nonprincipal additive character `ψ_a` (`a ≠ 0`) of `E` evaluates
 on the cone `Ω = projectiveCone K E O` to `q * h₁ - n` or `q * h₂ - n`. -/
@@ -676,7 +676,7 @@ theorem isArc_def (K V : Type*) [Field K] [AddCommGroup V] [Module K V]
     (n d : ℕ) (A : Set (ℙ K V)) :
     IsArc K V n d A = (Module.finrank K V = 3 ∧ 2 ≤ n ∧ 1 ≤ d ∧ A.ncard = n ∧
       ∀ L : Submodule K V, Module.finrank K L = 2 →
-        (A ∩ {p : ℙ K V | p.submodule ≤ L}).ncard ≤ d) := rfl
+        (A ∩ {p : ℙ K V | p.submodule ≤ L}).ncard ≤ d) := by rfl
 
 /-- Characterization of `IsArc`. -/
 @[simp, grind =]
@@ -684,7 +684,7 @@ theorem isArc_iff {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {n d : ℕ} {A : Set (ℙ K V)} :
     IsArc K V n d A ↔ Module.finrank K V = 3 ∧ 2 ≤ n ∧ 1 ≤ d ∧ A.ncard = n ∧
       ∀ L : Submodule K V, Module.finrank K L = 2 →
-        (A ∩ {p : ℙ K V | p.submodule ≤ L}).ncard ≤ d := Iff.rfl
+        (A ∩ {p : ℙ K V | p.submodule ≤ L}).ncard ≤ d := by exact Iff.rfl
 
 /-- An `(n, d)`-arc in `PG(2, q)` is *maximal* if `n = 1 + (q + 1) * (d - 1)`. -/
 def IsMaximalArc (K V : Type*) [Field K] [Fintype K] [AddCommGroup V] [Module K V]
@@ -694,13 +694,14 @@ def IsMaximalArc (K V : Type*) [Field K] [Fintype K] [AddCommGroup V] [Module K 
 /-- Definitional unfolding of `IsMaximalArc`. -/
 theorem isMaximalArc_def (K V : Type*) [Field K] [Fintype K] [AddCommGroup V] [Module K V]
     (n d : ℕ) (A : Set (ℙ K V)) :
-    IsMaximalArc K V n d A = (IsArc K V n d A ∧ n = 1 + (Fintype.card K + 1) * (d - 1)) := rfl
+    IsMaximalArc K V n d A = (IsArc K V n d A ∧ n = 1 + (Fintype.card K + 1) * (d - 1)) := by rfl
 
 /-- Characterization of `IsMaximalArc`. -/
 @[simp, grind =]
 theorem isMaximalArc_iff {K V : Type*} [Field K] [Fintype K] [AddCommGroup V] [Module K V]
     {n d : ℕ} {A : Set (ℙ K V)} :
-    IsMaximalArc K V n d A ↔ IsArc K V n d A ∧ n = 1 + (Fintype.card K + 1) * (d - 1) := Iff.rfl
+    IsMaximalArc K V n d A ↔ IsArc K V n d A ∧ n = 1 + (Fintype.card K + 1) * (d - 1) := by
+  exact Iff.rfl
 
 private theorem ncard_projectivization_eq {K W : Type*} [Field K] [Fintype K]
     [AddCommGroup W] [Module K W] [Module.Finite K W] {m : ℕ} (hm : Module.finrank K W = m) :

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rom Pinchasi, "A Note on Lenses in
-   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270,
-   https://arxiv.org/abs/2403.05270, DOI: https://doi.org/10.37236/12054. Original paper
+   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270v1,
+   https://arxiv.org/abs/2403.05270v1, DOI: https://doi.org/10.37236/12054. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Connected.Basic
 Foundational definitions and metric/topological lemmas for finite arrangements of pairwise
 intersecting circles in the Euclidean plane `EuclideanSpace ℝ (Fin 2)`, formalizing Section 1 of
 Rom Pinchasi, *"A note on lenses in arrangements of pairwise intersecting circles in the plane"*
-(`arXiv:2403.05270`):
+(`arXiv:2403.05270v1`):
 
 * **Pairwise intersecting circles and intersection trichotomy**: `IsPairwiseIntersecting`,
   `AreExternallyTouching`, `AreInternallyTouching`, `AreCrossingCircles`, and `NoNestedDiscs` on
@@ -61,8 +61,7 @@ Rom Pinchasi, *"A note on lenses in arrangements of pairwise intersecting circle
 
 ## Formalization notes
 
-None in this module (see `Lunes.lean` and `README.md#formalization-notes` for Theorem
-`\ref{theorem:lunes}`).
+None in this module (see `Lunes.lean` and `README.md#formalization-notes` for Theorem 2).
 -/
 
 public section

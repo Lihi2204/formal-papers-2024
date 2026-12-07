@@ -1,14 +1,5 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Carmine Delle Femine, "KKT-Informed Neural
-   Network", arXiv:2409.09087, https://arxiv.org/abs/2409.09087v1. Original paper copyright (c)
-   2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Carmine Delle Femine, "KKT-Informed Neural
@@ -106,7 +97,7 @@ Anchored to `Preprint.tex` (`arXiv:2409.09087v1`, lines 220–258):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology BigOperators Gradient InnerProductSpace Matrix
@@ -154,7 +145,7 @@ variable {n k m p : ℕ}
 
 /-- Primal optimization domain slice $\mathcal{D}(\theta) \subseteq \mathbb{R}^n$ at parameter
 $\theta \in \mathbb{R}^k$ (`Preprint.tex`, line 242). -/
-def domainSlice (P : ParametricConvexProgram n k m p)
+@[expose] def domainSlice (P : ParametricConvexProgram n k m p)
     (θ : EuclideanSpace ℝ (Fin k)) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | (x, θ) ∈ (⋂ i : Fin m, P.ineqDom i) ∩ P.costDom}
 
@@ -185,20 +176,22 @@ theorem convexOn_ineq_of_mem (P : ParametricConvexProgram n k m p)
 /-- Openness of `P.domainSlice θ` when `P.costDom` and all `P.ineqDom i` are open. -/
 theorem isOpen_domainSlice (P : ParametricConvexProgram n k m p) (hCostOpen : IsOpen P.costDom)
     (hIneqOpen : ∀ i : Fin m, IsOpen (P.ineqDom i)) (θ : EuclideanSpace ℝ (Fin k)) :
-    IsOpen (P.domainSlice θ) :=
-  ((isOpen_iInter_of_finite hIneqOpen).inter hCostOpen).preimage
+    IsOpen (P.domainSlice θ) := by
+  rw [domainSlice_def P]
+  exact ((isOpen_iInter_of_finite hIneqOpen).inter hCostOpen).preimage
     (continuous_id.prodMk continuous_const)
 
 /-- Closedness of `P.domainSlice θ` when `P.costDom` and all `P.ineqDom i` are closed. -/
 theorem isClosed_domainSlice (P : ParametricConvexProgram n k m p)
     (hCostClosed : IsClosed P.costDom) (hIneqClosed : ∀ i : Fin m, IsClosed (P.ineqDom i))
-    (θ : EuclideanSpace ℝ (Fin k)) : IsClosed (P.domainSlice θ) :=
-  ((isClosed_iInter hIneqClosed).inter hCostClosed).preimage
+    (θ : EuclideanSpace ℝ (Fin k)) : IsClosed (P.domainSlice θ) := by
+  rw [domainSlice_def P]
+  exact ((isClosed_iInter hIneqClosed).inter hCostClosed).preimage
     (continuous_id.prodMk continuous_const)
 
 /-- Constructor for globally defined parametric convex programs (`costDom = Set.univ` and
 `ineqDom = fun _ ↦ Set.univ`), whose primal domain slice is `Set.univ` for every $\theta$. -/
-def ofUniv (paramDom : Set (EuclideanSpace ℝ (Fin k)))
+@[expose] def ofUniv (paramDom : Set (EuclideanSpace ℝ (Fin k)))
     (cost : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin k) → ℝ)
     (ineq : Fin m → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin k) → ℝ)
     (eqMat : EuclideanSpace ℝ (Fin k) → Matrix (Fin p) (Fin n) ℝ)
@@ -267,7 +260,7 @@ section CoreDefs
 variable {n k m p : ℕ} (P : ParametricConvexProgram n k m p) (θ : EuclideanSpace ℝ (Fin k))
 
 /-- Continuous linear equality operator $x \mapsto A(\theta) x$ between Euclidean spaces. -/
-noncomputable def eqLinOp : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin p) :=
+@[expose] noncomputable def eqLinOp : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin p) :=
   (Matrix.toEuclideanLin (P.eqMat θ)).toContinuousLinearMap
 
 theorem eqLinOp_def : P.eqLinOp θ = (Matrix.toEuclideanLin (P.eqMat θ)).toContinuousLinearMap := rfl
@@ -285,7 +278,7 @@ theorem adjoint_eqLinOp :
 
 /-- Primal feasibility of $x \in \mathbb{R}^n$ at parameter $\theta$: $x \in \mathcal{D}(\theta)$,
 $g_i(x, \theta) \le 0$ for all $i \in \mathrm{Fin}\ m$, and $A(\theta) x - b(\theta) = 0$. -/
-def IsFeasibleAt (x : EuclideanSpace ℝ (Fin n)) : Prop :=
+@[expose] def IsFeasibleAt (x : EuclideanSpace ℝ (Fin n)) : Prop :=
   x ∈ P.domainSlice θ ∧ (∀ i : Fin m, P.ineq i x θ ≤ 0) ∧
     Matrix.toEuclideanLin (P.eqMat θ) x - P.eqVec θ = 0
 
@@ -294,12 +287,12 @@ theorem isFeasibleAt_def (x : EuclideanSpace ℝ (Fin n)) :
       Matrix.toEuclideanLin (P.eqMat θ) x - P.eqVec θ = 0) := rfl
 
 /-- Primal feasible set $\{x \in \mathbb{R}^n \mid P.\mathrm{IsFeasibleAt}\ \theta\ x\}$. -/
-def feasibleSetAt : Set (EuclideanSpace ℝ (Fin n)) := {x | P.IsFeasibleAt θ x}
+@[expose] def feasibleSetAt : Set (EuclideanSpace ℝ (Fin n)) := {x | P.IsFeasibleAt θ x}
 theorem feasibleSetAt_def : P.feasibleSetAt θ = {x | P.IsFeasibleAt θ x} := rfl
 
 /-- Global primal optimality of $x^* \in \mathbb{R}^n$ at parameter $\theta$: $x^*$ is feasible at
 $\theta$ and minimizes $x \mapsto f(x, \theta)$ over `P.feasibleSetAt θ`. -/
-def IsOptimalAt (xStar : EuclideanSpace ℝ (Fin n)) : Prop :=
+@[expose] def IsOptimalAt (xStar : EuclideanSpace ℝ (Fin n)) : Prop :=
   P.IsFeasibleAt θ xStar ∧ IsMinOn (fun x ↦ P.cost x θ) (P.feasibleSetAt θ) xStar
 
 theorem isOptimalAt_def (xStar : EuclideanSpace ℝ (Fin n)) :
@@ -308,7 +301,7 @@ theorem isOptimalAt_def (xStar : EuclideanSpace ℝ (Fin n)) :
 
 /-- Slater's strict feasibility condition at parameter $\theta$: $\exists x \in \mathcal{D}(\theta)$
 with $g_i(x, \theta) < 0$ for all $i \in \mathrm{Fin}\ m$ and $A(\theta) x - b(\theta) = 0$. -/
-def HasSlaterAt : Prop :=
+@[expose] def HasSlaterAt : Prop :=
   ∃ x ∈ P.domainSlice θ, (∀ i : Fin m, P.ineq i x θ < 0) ∧
     Matrix.toEuclideanLin (P.eqMat θ) x - P.eqVec θ = 0
 
@@ -319,7 +312,7 @@ theorem hasSlaterAt_def :
 /-- Karush–Kuhn–Tucker optimality system at parameter $\theta$ (`Preprint.tex`, lines 251–257) for
 primal point $x^* \in \mathbb{R}^n$ and multipliers $\lambda^* \in \mathbb{R}^m$,
 $\nu^* \in \mathbb{R}^p$. -/
-def IsKKTAt (xStar : EuclideanSpace ℝ (Fin n)) (lamStar : EuclideanSpace ℝ (Fin m))
+@[expose] def IsKKTAt (xStar : EuclideanSpace ℝ (Fin n)) (lamStar : EuclideanSpace ℝ (Fin m))
     (νStar : EuclideanSpace ℝ (Fin p)) : Prop :=
   xStar ∈ P.domainSlice θ ∧ Matrix.toEuclideanLin (P.eqMat θ) xStar - P.eqVec θ = 0 ∧
     (∀ i : Fin m, P.ineq i xStar θ ≤ 0) ∧ (∀ i : Fin m, 0 ≤ lamStar i) ∧
@@ -705,7 +698,7 @@ private lemma hasGradientAt_unit_disk_fin2 (x : EuclideanSpace ℝ (Fin 2)) :
 /-- Concrete non-degenerate parametric nonlinear convex optimization program (`n = 2, k = 2,
 m = 1, p = 1`) minimizing $f(x, \theta) = \frac{1}{2}\|x - \theta\|_2^2$ subject to $x_0^2 + x_1^2
 - 1 \le 0$ and $x_0 - x_1 = 0$ over $\mathcal{D}_\theta = \mathbb{R}^2$. -/
-noncomputable def coupledParametricWitness : ParametricConvexProgram 2 2 1 1 :=
+@[expose] noncomputable def coupledParametricWitness : ParametricConvexProgram 2 2 1 1 :=
   ParametricConvexProgram.ofUniv Set.univ (fun x θ ↦ (1 / 2 : ℝ) * ‖x - θ‖ ^ 2)
     (fun _ x _ ↦ x 0 ^ 2 + x 1 ^ 2 - 1) (fun _ ↦ Matrix.of ![![1, -1]]) (fun _ ↦ 0)
     (fun θ _ ↦ (strictConvexOn_half_norm_sub_sq θ).convexOn) (fun _ _ _ ↦ convexOn_unit_disk_fin2)
@@ -713,7 +706,7 @@ noncomputable def coupledParametricWitness : ParametricConvexProgram 2 2 1 1 :=
 /-- Explicit parameter-dependent optimal inequality multiplier $\lambda^*(\theta) \in \mathbb{R}^1$
 for `coupledParametricWitness`:
 $\lambda_0^*(\theta) = \max\bigl(0, \frac{|\theta_0 + \theta_1| - \sqrt{2}}{2\sqrt{2}}\bigr)$. -/
-noncomputable def coupledWitnessDualIneq (θ : EuclideanSpace ℝ (Fin 2)) :
+@[expose] noncomputable def coupledWitnessDualIneq (θ : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 fun _ ↦ max 0 ((|θ 0 + θ 1| - Real.sqrt 2) / (2 * Real.sqrt 2))
 
@@ -725,6 +718,7 @@ theorem coupledWitnessDualIneq_def (θ : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Explicit parameter-dependent optimal primal solution $x^*(\theta) = (t(\theta), t(\theta))$ for
 `coupledParametricWitness`, where $t(\theta) = (\theta_0 + \theta_1)/(2(1 + 2\lambda_0^*))$. -/
+@[expose]
 noncomputable def coupledWitnessPrimal (θ : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   let t := (θ 0 + θ 1) / (2 * (1 + 2 * coupledWitnessDualIneq θ 0))
   WithLp.toLp 2 ![t, t]
@@ -736,6 +730,7 @@ theorem coupledWitnessPrimal_def (θ : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Explicit parameter-dependent optimal equality multiplier $\nu_0^*(\theta) =
 \frac{\theta_0 - \theta_1}{2}$ for `coupledParametricWitness`. -/
+@[expose]
 noncomputable def coupledWitnessDualEq (θ : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 fun _ ↦ (θ 0 - θ 1) / 2
 

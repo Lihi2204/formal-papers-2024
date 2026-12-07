@@ -1,13 +1,15 @@
-# Full-Space Wireless Sensing Enabled by Multi-Sector Intelligent Surfaces (`arXiv:2406.15945v1`)
+# Full-Space Wireless Sensing Enabled by Multi-Sector Intelligent Surfaces (`arXiv:2406.15945v2`)
 
-Formalization in Lean 4 of the mathematical model, maximum-likelihood (ML) estimator, Cramér-Rao bound (CRB) derivations, proper complex Gaussian statistical CRB grounding, asymptotic nuisance-projection bounds, scaling laws, angular expectation integrals, Remark 3 comparisons, and large-array limit theorems from `arXiv:2406.15945v1`, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of the mathematical model, maximum-likelihood (ML) estimator, Cramér-Rao bound (CRB) derivations, proper complex Gaussian statistical CRB grounding, asymptotic nuisance-projection bounds, scaling laws, angular expectation integrals, Remark 3 comparisons, and large-array limit theorems from `arXiv:2406.15945v2`, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Full-Space Wireless Sensing Enabled by Multi-Sector Intelligent Surfaces*
 - **Author(s)**: Yumeng Zhang, Xiaodan Shao, Hongyu Li, Bruno Clerckx, Rui Zhang
 - **Copyright**: Copyright © 2024 Yumeng Zhang, Xiaodan Shao, Hongyu Li, Bruno Clerckx, Rui Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.15945 (`arXiv:2406.15945v1`); arXiv eess.SP (2024)
+- **Source**: https://arxiv.org/abs/2406.15945 (`arXiv:2406.15945v2`); arXiv eess.SP (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -21,7 +23,7 @@ Formalization in Lean 4 of the mathematical model, maximum-likelihood (ML) estim
 
 ## Formalization Notes
 
-Twelve minor typographical and algebraic discrepancies in `arXiv:2406.15945v1` are verified in Lean 4 alongside their repaired statements under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+Twelve minor typographical and algebraic discrepancies in `arXiv:2406.15945v2` are verified in Lean 4 alongside their repaired statements under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Missing imaginary unit $-j$ in the printed DFT codebook entry (Eqs. (7)–(8), Section II.C)**
    - **Printed formula**: $[\mathbf{f}_q]_m = \exp(-2\pi m q / M_{\mathrm{I}})$.

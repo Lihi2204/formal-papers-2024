@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonardo Pacheco, "Collapsing Constructive
-   and Intuitionistic Modal Logics", arXiv:2408.16428 (v1), https://arxiv.org/abs/2408.16428v1.
+   and Intuitionistic Modal Logics", arXiv:2408.16428 (v2), https://arxiv.org/abs/2408.16428v2.
    Original paper copyright (c) 2024 Leonardo Pacheco, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -23,7 +23,7 @@ import Mathlib.Data.Set.Lattice.Indexed
 Hilbert proof theory (`ModalDeriv`, `MpDeriv`, `ModalLogic`, `ckLogic`..`is5Logic`), syntactic
 combinators, modus-ponens closure, and Mendler–de Paiva relational semantics (`CKFrame`, `CKModel`,
 `Satisfies`, confluence predicates, `CKValid`..`IKBValid`, `Validates`) for Leonardo Pacheco,
-*Collapsing Constructive and Intuitionistic Modal Logics* (`arXiv:2408.16428v1`,
+*Collapsing Constructive and Intuitionistic Modal Logics* (`arXiv:2408.16428v2`,
 `collapsing-c-and-i.tex`), universe-polymorphically over
 `P : Type u` and `W : Type w`.
 

@@ -53,7 +53,7 @@ heuristics in Section 3 of Ganesh, Xia, and Ying (`arXiv:2408.05377v1`).
 
 Source file: `proofs1.tex`:
 
-- `\label{aba_image}` (`proofs1.tex:32-91`): `mem_image_phiAba_iff`,
+- Theorem 3.2 (`proofs1.tex:32-91`): `mem_image_phiAba_iff`,
   `mem_image_phiAba_of_trailingRun_iff`, `abaFactorTable`, `isInImageAba`, `isInImageAbaTimed`,
   `isInImageAbaTimed_fst`, `isInImageAbaSteps`, `isInImageAbaSteps_le`,
   `isInImageAba_iff_exists_preimage`, `isInImageAba_iff_mem_imageFinset`.
@@ -64,11 +64,11 @@ See `README.md#formalization-notes`:
 - `literalAbaDividerGamma` (`proofs1.tex:37-74`): agrees with both table examples in
   `proofs1.tex:61-74` (`literalAbaDividerGamma_example_pos`, `literalAbaDividerGamma_example_neg`),
   but produces a false negative on `[0, 1, 0, 2, 2, 1, 0, 3, 3] ∈ standardizedSeqs 9`
-  (`literalAbaDividerGamma_counterexample`), whereas `\label{aba_image}` holds via `isInImageAba`.
+  (`literalAbaDividerGamma_counterexample`), whereas Theorem 3.2 holds via `isInImageAba`.
 - `literalConsAbaHeuristic` (`proofs1.tex:13-20`): produces both a false negative on
   `[0, 1, 2, 0] ∈ standardizedSeqs 4` (`literalConsAbaHeuristic_false_negative`) and a false
   positive on `[0, 1, 2, 1, 3, 3, 3, 0] ∈ standardizedSeqs 8`
-  (`literalConsAbaHeuristic_false_positive`), whereas `\label{cons_aba_image}` holds via
+  (`literalConsAbaHeuristic_false_positive`), whereas Theorem 3.1 holds via
   `isInImageConsAba` in `Papers.arxiv_2408_05377.ImageAlg`.
 -/
 
@@ -286,9 +286,17 @@ theorem trailingRunSplit?_def {α : Type*} [DecidableEq α] (s : List α) :
         some ((rest.dropWhile (· == x)).reverse, x,
           (rest.takeWhile (· == x)).length + 1) := by rfl
 
+theorem trailingRunSplit?_eq_none_iff {α : Type*} [DecidableEq α] {s : List α} :
+    trailingRunSplit? s = none ↔ s = [] := by
+  rw [trailingRunSplit?_def]
+  cases hrev : s.reverse with
+  | nil => simp [List.reverse_eq_nil_iff.1 hrev]
+  | cons _ _ => simp [show s ≠ [] from fun h ↦ by simp [h] at hrev]
+
 @[simp, grind =]
 theorem trailingRunSplit?_nil {α : Type*} [DecidableEq α] :
-    trailingRunSplit? ([] : List α) = none := by rfl
+    trailingRunSplit? (@List.nil α) = Option.none :=
+  trailingRunSplit?_eq_none_iff.2 rfl
 
 /-- Every nonempty sequence admits a `trailingRunSplit?` decomposition. -/
 theorem exists_trailingRunSplit?_of_ne_nil {α : Type*} [DecidableEq α] {s : List α}

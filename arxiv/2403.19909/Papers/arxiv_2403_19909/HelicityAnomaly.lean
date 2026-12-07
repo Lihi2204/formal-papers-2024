@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P. B. Wiegmann, "Multivalued
-   Wess-Zumino-Novikov Functional and Chiral Anomaly in Hydrodynamics", arXiv:2403.19909 (v1),
+   Wess-Zumino-Novikov Functional and Chiral Anomaly in Hydrodynamics", arXiv:2403.19909 (v4),
    https://arxiv.org/abs/2403.19909. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,9 +29,9 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Helicity Current, Chiral Anomaly, and Level Quantization (`arXiv:2403.19909v1`)
+# Helicity Current, Chiral Anomaly, and Level Quantization (`arXiv:2403.19909v4`)
 
-Under standard Lean axioms, this module formalizes Sections 1–3 of `arXiv:2403.19909v1`:
+Under standard Lean axioms, this module formalizes Sections 1–3 of `arXiv:2403.19909v4`:
 3D helicity density `h^0 = p ⬝ᵥ curl3D p` (with Erratum 1 for `lowerIndex h 0`), gauge shifts
 of `h^μ` and `I^μ` and Bianchi-based divergence-freeness (with Erratum 2), anomaly identities
 for `h^μ`, `n^μ`, `Σ^μ`, and `j^μ` (with Erratum 3), even-dimensional `(d-1)`-forms, `(1+1)`-D

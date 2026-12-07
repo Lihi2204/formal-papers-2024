@@ -1,6 +1,8 @@
-# Bounds on Geodesic Distances on the Stiefel Manifold for a Family of Riemannian Metrics (`arXiv:2408.07072v3`)
+# Bounds on Geodesic Distances on the Stiefel Manifold for a Family of Riemannian Metrics (`arXiv:2408.07072v1`)
 
-Lean 4 formalization of Simon Mataigne, P.-A. Absil, and Nina Miolane, *Bounds on geodesic distances on the Stiefel manifold for a family of Riemannian metrics* (`arXiv:2408.07072v3`, `Linear Algebra and its Applications`, 2026), built on `Mathlib`, `TauCeti`, and reusable Riemannian Stiefel geometry leaves in `PaperLib`.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Simon Mataigne, P.-A. Absil, and Nina Miolane, *Bounds on geodesic distances on the Stiefel manifold for a family of Riemannian metrics* (`arXiv:2408.07072v1`, `Linear Algebra and its Applications`, 2026), built on `Mathlib`, `TauCeti`, and reusable Riemannian Stiefel geometry leaves in `PaperLib`.
 
 All definitions, lemmas, propositions, theorems, and corollaries in the compiled paper are formalized faithfully inside `namespace Papers.arxiv_2408_07072` solely under standard Lean axioms.
 
@@ -9,7 +11,7 @@ All definitions, lemmas, propositions, theorems, and corollaries in the compiled
 - **Title**: *Bounds on geodesic distances on the Stiefel manifold for a family of Riemannian metrics*
 - **Author(s)**: Simon Mataigne, P.-A. Absil, Nina Miolane
 - **Copyright**: Copyright © 2024 Simon Mataigne, P.-A. Absil, Nina Miolane (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.07072 (`arXiv:2408.07072v3`); DOI: https://doi.org/10.1016/j.laa.2025.10.003; Linear Algebra and its Applications
+- **Source**: https://arxiv.org/abs/2408.07072 (`arXiv:2408.07072v1`); DOI: https://doi.org/10.1016/j.laa.2025.10.003; Linear Algebra and its Applications
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -21,7 +23,7 @@ All definitions, lemmas, propositions, theorems, and corollaries in the compiled
 
 ## Formalization Notes
 
-During formalization against `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v3`), four minor local boundary or algebraic conditions in the compiled statements were identified, verified by explicit Lean 4 counterexample theorems, and repaired sharply while preserving all downstream proofs:
+During formalization against `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v1`), four minor local boundary or algebraic conditions in the compiled statements were identified, verified by explicit Lean 4 counterexample theorems, and repaired sharply while preserving all downstream proofs:
 
 1. **Theorem 3.5 (`Bounds_on_Stiefel_SM_PA_NM_V3.tex:363-372`) — Dimension conditions for nontrivial attainment of the bilipschitz bounds**:
    - **Observation**: The paper states existence of pairs $(U, \widetilde{U}) \in \mathrm{St}(n, p)$ attaining the upper bound of Theorem 3.2(a) ($d_{\beta_1} = \sqrt{\beta_1 / \beta_2}\, d_{\beta_2}$ for $\beta_2 \le \beta_1$) and Theorem 3.2(b) ($d_{\beta_1} = d_{\beta_2}$ for $\beta_1 \le \beta_2$). For $p = 1$, $\mathrm{Skew}(1) = \{0\}$, so all $\beta$-metrics coincide on $\mathrm{St}(n, 1)$ (`Papers.arxiv_2408_07072.betaDist_p_eq_one`), and when $\beta_2 < \beta_1$ no distinct pair $U \ne \widetilde{U}$ (or positive-distance pair) attains the upper bound (`Papers.arxiv_2408_07072.erratum_thm_tightness_a_p_eq_one`, `Papers.arxiv_2408_07072.erratum_thm_tightness_a_p_eq_one_of_pos`). For $n = p$, $\mathrm{St}(n, n) = \mathrm{O}(n)$ has no horizontal tangent space ($B = 0$), so $d_{\beta_1} = \sqrt{\beta_1 / \beta_2}\, d_{\beta_2}$ identically (`Papers.arxiv_2408_07072.betaDist_n_eq_p`), and when $\beta_1 < \beta_2$ no joined distinct pair attains $d_{\beta_1} = d_{\beta_2}$ (`Papers.arxiv_2408_07072.erratum_thm_tightness_b_n_eq_p`); for $p = 0$, $\mathrm{St}(n, 0)$ is a subsingleton (`Papers.arxiv_2408_07072.erratum_thm_tightness_b_p_eq_zero`).

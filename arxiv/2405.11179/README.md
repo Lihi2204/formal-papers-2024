@@ -1,5 +1,7 @@
 # Accelerating Multilevel Markov Chain Monte Carlo Using Machine Learning Models
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sohail Reddy and Hillary Fairbanks,
 *Accelerating Multilevel Markov Chain Monte Carlo Using Machine Learning Models*
 (`arXiv:2405.11179v1`), proved entirely under standard Lean axioms

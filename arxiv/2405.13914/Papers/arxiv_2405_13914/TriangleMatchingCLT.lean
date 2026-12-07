@@ -20,7 +20,7 @@ import Mathlib.Probability.Moments.Covariance
 
 This module completes Section 5 (`\label{section*}`) and proves the central limit theorem for
 maximum triangle matchings (`\label{thm:main*}`) of Zhifei Yan, *The chromatic number of very
-dense random graphs* (`arXiv:2405.13914v1`), under standard Lean axioms:
+dense random graphs* (`arXiv:2405.13914v2`), under standard Lean axioms:
 
 1. **Proximity between triangle counts and maximum triangle matchings (`\label{lem:x(G)sims(G)}`,
    `\label{eq:xminuss}`, `\label{eq:Varx:Vars}`)**:
@@ -54,7 +54,7 @@ dense random graphs* (`arXiv:2405.13914v1`), under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to Section 2 (`\label{thm:main*}`) and Section 5 (`\label{section*}`,
-`\label{lem:x(G)sims(G)}`, `\label{eq:xminuss}`, `\label{eq:Varx:Vars}`) of `arXiv:2405.13914v1`.
+`\label{lem:x(G)sims(G)}`, `\label{eq:xminuss}`, `\label{eq:Varx:Vars}`) of `arXiv:2405.13914v2`.
 -/
 
 public section

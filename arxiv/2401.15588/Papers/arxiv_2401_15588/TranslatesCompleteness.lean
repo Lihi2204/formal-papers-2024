@@ -28,7 +28,7 @@ import TauCeti.MeasureTheory.Function.Lp.Dual
 This module formalizes Section 5 (conditions `\label{it:ou1}` and `\label{it:ou2}`, Theorem
 `\label{thm:B1}`, and Proposition `\label{prop:xlp}`) together with Theorem `\label{thm:A1}`
 (Section 1.2) and the uniform discreteness property `\label{eq:uddef}` (Section 1.1) of Nir Lev,
-*Completeness of uniformly discrete translates in $L^p(\mathbb{R})$* (`arXiv:2401.15588v1`),
+*Completeness of uniformly discrete translates in $L^p(\mathbb{R})$* (`arXiv:2401.15588v2`),
 under standard Lean axioms.
 
 ## Main definitions and results

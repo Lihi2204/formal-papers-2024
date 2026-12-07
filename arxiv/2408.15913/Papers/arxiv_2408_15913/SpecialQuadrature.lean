@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ondrej Maxian, Aleksandar Donev, "A
    simulation platform for slender, semiflexible, and inextensible fibers with Brownian
    hydrodynamics and steric repulsion", arXiv:2408.15913 (v2; initial submission v1),
-   https://arxiv.org/abs/2408.15913v2.
+   https://arxiv.org/abs/2408.15913v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ A.1.1: domain splitting $D(s) \sqcup D^c(s)$, Stokeslet singularity subtraction 
 $\mathbf{g}_{\mathrm{stok}}(s, s')$ limit, shifted/scaled Chebyshev quadrature, Stokeslet
 Chebyshev weights $q_k^{(S)}(\eta)$ across all three branches, and Erratum 2 counterexample) and
 formalizes Appendix A.1.2--A.1.3 (`\label{sec:DbNS}`, lines 996--1039) of Maxian and Donev
-(`arXiv:2408.15913v2`) under standard Lean axioms:
+(`arXiv:2408.15913v3`) under standard Lean axioms:
 1. Doublet $1/R^3$ and $1/R^5$ decomposition, analytical inner coefficient $a_D(s)$ (`eq:DbSS`,
    `eq:UinnerDb`), arclength rescaling, and smooth remainder limit (`eq:dint`, lines 1026--1028).
 2. Doublet Chebyshev singular weights $q_k^{(D)}(\eta)$ across all three branches, exact polynomial

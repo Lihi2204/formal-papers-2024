@@ -28,7 +28,7 @@ approximations of high-dimensional integrals* (`arXiv:2404.08867v1`,
 
 ## Source correspondence
 
-- Equations `\label{eq1.1}`, and Example `\label{ex2}`:
+- Eq. (1.1) and Example 2:
   `cubeIntegral`, `qmcCubature`, `rankOnePoint`, `rankOneRule`, `IsCoprimeGenerator`,
   `korobovVec`, and `korobovModVec`.
 - Section 3.1: upper-triangular transformation matrix `coordTransformMatrix`, explicit

@@ -36,7 +36,7 @@ import TauCeti.Probability.Distributions.Gamma.Cdf
 
 Formalization of Section 3, Appendix A (A.1–A.2), Appendix B.9, and Section 4.2 of Callum J. R.
 Murphy-Barltrop, Reetam Majumder, and Jordan Richards, *Deep Learning of Multivariate Extremes via
-a Geometric Representation* (`arXiv:2406.19936v1`), verified under standard Lean axioms.
+a Geometric Representation* (`arXiv:2406.19936v2`), verified under standard Lean axioms.
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ a Geometric Representation* (`arXiv:2406.19936v1`), verified under standard Lean
 
 ## Source correspondence
 
-`main_JASA.tex` (`arXiv:2406.19936v1`):
+`main_JASA.tex` (`arXiv:2406.19936v2`):
 - Section 3 (`\label{sec:methods}`), Section 3.1 (Overview), and Section 3.2
   (`\label{sec:estimation_gauge_adf}`, Eq. `\label{eqn:trunc_gamma_assum}`): `truncGammaPDF`,
   `truncGammaMeasure`, `truncGammaMeasure_eq_cond`, `isProbabilityMeasure_truncGammaMeasure`,

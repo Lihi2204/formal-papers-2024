@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akinori Nishino, Naomichi Hatano, "Exact
    time-evolving scattering states in open quantum-dot systems with an interaction: Discovery of
-   time-evolving resonant states", arXiv:2403.10251 (v1), https://arxiv.org/abs/2403.10251, DOI:
+   time-evolving resonant states", arXiv:2403.10251 (v3), https://arxiv.org/abs/2403.10251, DOI:
    https://doi.org/10.1088/1751-8121/ad4d31. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ polynomial ($\Gamma = |\epsilon|$), and trigonometric ($\Gamma < |\epsilon|$) ex
 the one- and two-electron lead existence probabilities $P_m^{(1)}(x, t)$,
 $P_{m\mathrm{d}}^{(2)}(x, t)$ and the one-electron quantum-dot survival probability $Q^{(1)}(t)$ in
 the symmetric parallel-coupled double quantum-dot (DQD) configuration (Section 4.3, lines
-2420–2581 of `arXiv:2403.10251v1`).
+2420–2581 of `arXiv:2403.10251v3`).
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ the symmetric parallel-coupled double quantum-dot (DQD) configuration (Section 4
 
 ## Source correspondence
 
-- `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v1`):
+- `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v3`):
   - Parallel-DQD existence probabilities: lines 2420–2474.
   - Parallel-DQD one-electron survival probability: lines
     2546–2581.

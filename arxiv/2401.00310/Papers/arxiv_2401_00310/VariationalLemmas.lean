@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Peter Benner, "Iterative
    approximations of periodic trajectories for nonlinear systems with discontinuous inputs",
-   arXiv:2401.00310 (v1), https://arxiv.org/abs/2401.00310v1, DOI:
+   arXiv:2401.00310 (v4), https://arxiv.org/abs/2401.00310v4, DOI:
    https://doi.org/10.1109/LCSYS.2025.3579409. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Section 3 Variational Equations and Fundamental Matrix Bounds
 
 This module formalizes Section 3 (equations (3.1), (3.4), (3.6), (3.9)–(3.11) and Lemmas 3.1–3.2)
-together with the Appendix proof of Lemma 3.2 of Zuyev and Benner (`arXiv:2401.00310v1`):
+together with the Appendix proof of Lemma 3.2 of Zuyev and Benner (`arXiv:2401.00310v4`):
 
 - Periodic Picard operator $\mathcal{F}(x)$ (`periodicPicardOperator`), periodic defect operator
   $P(x) = \mathcal{F}(x) - x$ in (3.1) (`periodicDefectOperator`), linearized operators

@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Dual Discriminator: Polynomial-Time `degLex` Gröbner Basis (Sections 4.1–4.3, Theorem 1.3)
 
 This module proves Lemma 4.3 (`lem:GB of I_CPC_i`), Definition 4.4 (`def:DFL`), Lemma 4.5
-(`lem:red GB of D union F`), Algorithm 3 (`alg:CalculatingGB`), Theorem 4.7
+(`lem:red GB of D union F`), Algorithm 3 (`alg:CalculatingGB`), Theorem 4.6
 (`thm:majority_maintheorem`), and Headline Theorem 1.3 (`thm:main_dualdisc`) of Arpitha P.
 Bharathi and Monaldo Mastrolilli, *Ideal Membership Problem for Boolean Minority and Dual
 Discriminator* (`arXiv:2410.22102`), for an arbitrary finite domain `D : Finset ℚ` and any
@@ -38,25 +38,25 @@ standard Lean axioms.
 * `Papers.arxiv_2410_22102.cpcClassGB`: the reduced monic `degLex` Gröbner basis
   `𝒢_i = G_i ∪ S_i` of the `i`-th chained permutation constraint ideal `I_{CPC_i}`.
 * `Papers.arxiv_2410_22102.setD`, `Papers.arxiv_2410_22102.setF`,
-  `Papers.arxiv_2410_22102.setL`: Definition 4.4 (`def:DFL`, `main.tex:930–935`) families of
+  `Papers.arxiv_2410_22102.setL`: Definition 4.4 (`def:DFL`, `main.tex:981–989`) families of
   partial domain polynomials, two-fan quadratics, and size-2 bijection lines.
-* `Papers.arxiv_2410_22102.dualDiscGB`: Algorithm 3 (`alg:CalculatingGB`, `main.tex:951–1057`)
+* `Papers.arxiv_2410_22102.dualDiscGB`: Algorithm 3 (`alg:CalculatingGB`, `main.tex:1028–1084`)
   computing a `degLex` Gröbner basis of `C.combinatorialIdeal` of degree `≤ D.card.factorial` in
   polynomial time in `C.numVars`.
 
 ## Main results
 
-* `Papers.arxiv_2410_22102.lem_GB_of_I_CPC` (Lemma 4.3, `lem:GB of I_CPC_i`, `main.tex:899–902`):
+* `Papers.arxiv_2410_22102.lem_GB_of_I_CPC` (Lemma 4.3, `lem:GB of I_CPC_i`, `main.tex:895–921`):
   for every `CPC_i`, `𝒢_i = G_i ∪ S_i` is the reduced monic `degLex` Gröbner basis of `I_{CPC_i}`
   (every polynomial having total degree `≤ D.card ≤ D.card.factorial`), `⋃_i 𝒢_i` is the reduced
   monic `degLex` Gröbner basis of `∑_i I_{CPC_i}`, and `⋃_i 𝒢_i` is computable in polynomial time.
 * `Papers.arxiv_2410_22102.lem_red_GB_of_D_union_F` (Lemma 4.5, `lem:red GB of D union F`,
-  `main.tex:936–937`): for any language `Γ` of complete and two-fan binary relations over `D`,
+  `main.tex:998–1000`): for any language `Γ` of complete and two-fan binary relations over `D`,
   `dualDiscGB` computes the unique reduced monic `degLex` Gröbner basis `𝒢_CF` of `I_CF` in
   polynomial time, and `𝒢_CF ⊆ setD D n ∪ setF D n ∪ setL D n`.
-* `Papers.arxiv_2410_22102.thm_majority_maintheorem` (Theorem 4.7, `thm:majority_maintheorem`,
-  `main.tex:1058–1061`) & `Papers.arxiv_2410_22102.thm_main_dualdisc` (Theorem 1.3,
-  `thm:main_dualdisc`, `main.tex:105–107`): for every finite domain `D : Finset ℚ` and
+* `Papers.arxiv_2410_22102.thm_majority_maintheorem` (Theorem 4.6, `thm:majority_maintheorem`,
+  `main.tex:1089–1092`) & `Papers.arxiv_2410_22102.thm_main_dualdisc` (Theorem 1.3,
+  `thm:main_dualdisc`, `main.tex:120–123`): for every finite domain `D : Finset ℚ` and
   dual-discriminator-closed language `Γ : Language D`, `dualDiscGB hΓ` computes a `degLex` Gröbner
   basis of `C.combinatorialIdeal` of maximum total degree `≤ D.card.factorial` in deterministic
   multi-tape Turing machine polynomial time (both `ComputableInPolyTime` and explicit
@@ -247,21 +247,24 @@ for any nonempty finite list `pts : List (List ℚ)` (`s = pts.length ≥ 1`):
 3. `B` contains `[]` (`1`), has `B.length ≤ s`, is linearly independent on `S`, and equals the
    exact set of monomials in `Fin r →₀ ℕ` not divisible by any `LM(g)` (`g ∈ G`). -/
 theorem fglmRun_spec (r : ℕ) {pts : List (List ℚ)} (hpts_ne : pts ≠ []) :
-    let s := pts.length
-    let S : Set (Fin r → ℚ) := {x | ∃ pt ∈ pts, listToPoint r pt = x}
-    let GB := fglmRun r pts
-    let G := GB.1
-    let B := GB.2
-    let Gset : Set (MvPolynomial (Fin r) ℚ) := ((G.map (rawToMvPoly r)).toFinset : Set _)
-    _root_.MonomialOrder.degLex.IsReducedGroebnerBasis Gset (vanishingIdeal ℚ S) ∧
-    (∀ g ∈ G, RawPoly.WF r g ∧ ∃ q tail, g = (q, 1) :: tail ∧ 1 ≤ q.length ∧ q.length ≤ s ∧
-      rawToMvPoly r g ∈ vanishingIdeal ℚ S ∧
-      ∀ t ∈ tail, t.1 ∈ B ∧ rawMonomLt t.1 q = true) ∧
-    [] ∈ B ∧ B.length ≤ s ∧ (∀ b ∈ B, RawMonom.WF r b ∧ b.length ≤ s) ∧
+    _root_.MonomialOrder.degLex.IsReducedGroebnerBasis
+      ((((fglmRun r pts).1.map (rawToMvPoly r)).toFinset : Finset (MvPolynomial (Fin r) ℚ)) :
+        Set (MvPolynomial (Fin r) ℚ))
+      (vanishingIdeal ℚ {x : Fin r → ℚ | ∃ pt ∈ pts, listToPoint r pt = x}) ∧
+    (∀ g ∈ (fglmRun r pts).1, RawPoly.WF r g ∧
+      ∃ q tail, g = (q, 1) :: tail ∧ 1 ≤ q.length ∧ q.length ≤ pts.length ∧
+      rawToMvPoly r g ∈
+        vanishingIdeal ℚ {x : Fin r → ℚ | ∃ pt ∈ pts, listToPoint r pt = x} ∧
+      ∀ t ∈ tail, t.1 ∈ (fglmRun r pts).2 ∧ rawMonomLt t.1 q = true) ∧
+    [] ∈ (fglmRun r pts).2 ∧ (fglmRun r pts).2.length ≤ pts.length ∧
+    (∀ b ∈ (fglmRun r pts).2, RawMonom.WF r b ∧ b.length ≤ pts.length) ∧
     (∀ μ : RawMonom, RawMonom.WF r μ →
-      (μ ∈ B ↔ ∀ g ∈ G, ¬ rawToMonom r (g.headD ([], 0)).1 ≤ rawToMonom r μ)) ∧
+      (μ ∈ (fglmRun r pts).2 ↔
+        ∀ g ∈ (fglmRun r pts).1, ¬ rawToMonom r (g.headD ([], 0)).1 ≤ rawToMonom r μ)) ∧
     (∀ P : MvPolynomial (Fin r) ℚ,
-      (∀ α ∈ P.support, monomToRaw α ∈ B) → (∀ x ∈ S, eval x P = 0) → P = 0) := by
+      (∀ α ∈ P.support, monomToRaw α ∈ (fglmRun r pts).2) →
+      (∀ x ∈ ({x : Fin r → ℚ | ∃ pt ∈ pts, listToPoint r pt = x} : Set (Fin r → ℚ)),
+        eval x P = 0) → P = 0) := by
   set s := pts.length
   have hs_pos : 0 < s := List.length_pos_iff.2 hpts_ne
   set S : Set (Fin r → ℚ) := {x | ∃ pt ∈ pts, listToPoint r pt = x}
@@ -867,19 +870,22 @@ theorem embedRawPoly_eq_map (Y : List ℕ) (g : RawPoly) :
 /-- Strict order-preserving embedding of `RawMonom` and `RawPoly` along `Y.Pairwise (· < ·)`. -/
 theorem embedRawPoly_spec {n : ℕ} {Y : List ℕ} (hY_sort : Y.Pairwise (· < ·))
     (hY_lt : ∀ y ∈ Y, y < n) :
-    let r := Y.length
-    let emb : Fin r → Fin n := fun i ↦ ⟨Y[i.1], hY_lt _ (List.getElem_mem i.2)⟩
-    (∀ μ : RawMonom, RawMonom.WF r μ →
+    (∀ μ : RawMonom, RawMonom.WF Y.length μ →
       RawMonom.WF n (embedRawMonom Y μ) ∧
       (embedRawMonom Y μ).length = μ.length ∧
       (∀ x ∈ embedRawMonom Y μ, x ∈ Y) ∧
-      rawToMonom n (embedRawMonom Y μ) = (rawToMonom r μ).mapDomain emb) ∧
-    (∀ μ₁ μ₂ : RawMonom, RawMonom.WF r μ₁ → RawMonom.WF r μ₂ →
+      rawToMonom n (embedRawMonom Y μ) =
+        (rawToMonom Y.length μ).mapDomain
+          (fun i : Fin Y.length ↦ ⟨Y[i.1], hY_lt _ (List.getElem_mem i.2)⟩)) ∧
+    (∀ μ₁ μ₂ : RawMonom, RawMonom.WF Y.length μ₁ → RawMonom.WF Y.length μ₂ →
       rawMonomLt (embedRawMonom Y μ₁) (embedRawMonom Y μ₂) = rawMonomLt μ₁ μ₂) ∧
-    (∀ g : RawPoly, RawPoly.WF r g →
+    (∀ g : RawPoly, RawPoly.WF Y.length g →
       RawPoly.WF n (embedRawPoly Y g) ∧
-      rawToMvPoly n (embedRawPoly Y g) = rename emb (rawToMvPoly r g)) := by
-  intro r emb
+      rawToMvPoly n (embedRawPoly Y g) =
+        rename (fun i : Fin Y.length ↦ ⟨Y[i.1], hY_lt _ (List.getElem_mem i.2)⟩)
+          (rawToMvPoly Y.length g)) := by
+  set r := Y.length
+  let emb : Fin r → Fin n := fun i ↦ ⟨Y[i.1], hY_lt _ (List.getElem_mem i.2)⟩
   have hemb_mono : StrictMono emb := fun i j hij ↦
     List.pairwise_iff_getElem.1 hY_sort i.1 j.1 i.2 j.2 hij
   have hget : ∀ (i : ℕ) (hi : i < r), Y.getD i 0 = Y[i] := fun i hi ↦ by
@@ -1046,20 +1052,20 @@ end BoundedFGLM
 
 section Algorithm3
 
-/-- **Definition 4.4(a)** (`def:DFL`, `main.tex:930–932`): the family `𝒟` of partial domain
+/-- **Definition 4.4(a)** (`def:DFL`, `main.tex:984`): the family `𝒟` of partial domain
 polynomials `∏_{a ∈ D'} (X p - C a)` (`D' ⊆ D`, `p : Fin n`). -/
 @[expose]
 noncomputable def setD (D : Finset ℚ) (n : ℕ) : Set (MvPolynomial (Fin n) ℚ) :=
   {g | ∃ (p : Fin n) (D' : Finset ℚ), D' ⊆ D ∧ g = domainPoly D' p}
 
-/-- **Definition 4.4(b)** (`def:DFL`, `main.tex:932–933`): the family `ℱ` of two-fan quadratics
+/-- **Definition 4.4(b)** (`def:DFL`, `main.tex:985`): the family `ℱ` of two-fan quadratics
 `(X p - C a) * (X q - C b)` (`p < q`, `a ∈ D`, `b ∈ D`). -/
 @[expose]
 noncomputable def setF (D : Finset ℚ) (n : ℕ) : Set (MvPolynomial (Fin n) ℚ) :=
   {g | ∃ (p q : Fin n) (a b : ℚ), p < q ∧ a ∈ D ∧ b ∈ D ∧
     g = (X p - C a) * (X q - C b)}
 
-/-- **Definition 4.4(c)** (`def:DFL`, `main.tex:933–935`): the family `ℒ` of monic linear
+/-- **Definition 4.4(c)** (`def:DFL`, `main.tex:986–988`): the family `ℒ` of monic linear
 bijection polynomials `X p - C α * X q - C β` (`p < q`, `α ≠ 0`) arising from size-2 permutations
 `{(a₁, b₁), (a₂, b₂)} ⊆ D × D`. -/
 @[expose]
@@ -1182,7 +1188,7 @@ theorem crossTwoFanRawGB_eq_flatMap (dl : List ℚ) (n m : ℕ) (net : RawNet) (
                 else if z < y then some (rawTwoFanPoly z y b a)
                 else none := rfl
 
-/-- **Algorithm 3** (`alg:CalculatingGB`, `main.tex:951–1057`): full raw `degLex` Gröbner basis of
+/-- **Algorithm 3** (`alg:CalculatingGB`, `main.tex:1028–1084`): full raw `degLex` Gröbner basis of
 `C.combinatorialIdeal` for a dual-discriminator-closed language `Γ : Language D`! -/
 @[expose]
 noncomputable def dualDiscRawGB (D : Finset ℚ) (tbl : LangProjTable) (ri : RawInstance) :

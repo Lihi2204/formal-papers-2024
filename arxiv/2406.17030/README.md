@@ -1,13 +1,15 @@
-# Analytic bounds on late-time axion-scalar cosmologies (`arXiv:2406.17030v1`)
+# Analytic bounds on late-time axion-scalar cosmologies (`arXiv:2406.17030v2`)
 
-Lean 4 formalization of *Analytic bounds on late-time axion-scalar cosmologies* by Gary Shiu, Flavio Tonioni, and Hung V. Tran (`arXiv:2406.17030v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Analytic bounds on late-time axion-scalar cosmologies* by Gary Shiu, Flavio Tonioni, and Hung V. Tran (`arXiv:2406.17030v2`).
 
 ## Source & Attribution
 
 - **Title**: *Analytic bounds on late-time axion-scalar cosmologies*
 - **Author(s)**: Gary Shiu, Flavio Tonioni, Hung V. Tran
 - **Copyright**: Copyright © 2024 Gary Shiu, Flavio Tonioni, Hung V. Tran (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.17030 (`arXiv:2406.17030v1`); arXiv hep-th (2024)
+- **Source**: https://arxiv.org/abs/2406.17030 (`arXiv:2406.17030v2`); arXiv hep-th (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization of *Analytic bounds on late-time axion-scalar cosmologies* 
 
 All definitions, theorems, cosmological models, and counterexamples live in `namespace Papers.arxiv_2406_17030` and are verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
-- **Formalized coverage**: Every formal mathematical claim across Sections 2.1–2.4, Sections 3.1–3.3, Section 4.1, Appendices A.1–A.3, Appendix B, and the parameter-space configurations of Figures 1–4 in `main.tex` (`arXiv:2406.17030v1`), built on canonical `EuclideanSpace ℝ (Fin n)`, `convexHull`, `Matrix.orthogonalGroup`, and `PaperLib.Analysis.ODE` carriers.
+- **Formalized coverage**: Every formal mathematical claim across Sections 2.1–2.4, Sections 3.1–3.3, Section 4.1, Appendices A.1–A.3, Appendix B, and the parameter-space configurations of Figures 1–4 in `main.tex` (`arXiv:2406.17030v2`), built on canonical `EuclideanSpace ℝ (Fin n)`, `convexHull`, `Matrix.orthogonalGroup`, and `PaperLib.Analysis.ODE` carriers.
 - **Disclosed statement repairs**: Five claims in the compiled preprint require explicit side conditions or corrected formulas under the paper's standing assumptions. Each discrepancy is documented in [Formalization Notes](#formalization-notes), refuted by a compiling counterexample in [Papers/arxiv_2406_17030/Errata.lean](Papers/arxiv_2406_17030/Errata.lean), and formalized in sharp repaired form in the main modules.
 - **Informal sections**: Section 4.2 (*"A speculation"*) is presented by the authors explicitly as an informal conjecture without a rigorous statement or proof (`main.tex:654-671`) and is not formalized as a theorem. In Section 2.4 (`main.tex:519-528`), the perturbed axion Klein–Gordon equation (`axionWithPotentialKG`) and exponential-suppression inequality (`potentialWithAxions_exp_suppression`) are formalized directly, while the qualitative prose discussion of small initial velocities is not elevated to a separate theorem.
 
@@ -32,11 +34,11 @@ All definitions, theorems, cosmological models, and counterexamples live in `nam
 | [Papers/arxiv_2406_17030/Alignment.lean](Papers/arxiv_2406_17030/Alignment.lean) | Sec. 2.2, App. A.2.2 (`Lemmas 3–4`, `Theorems 2–3`, `Figs. 3–4`) | `limsup_dot_lInv_le_alignMaxProj`, `limsup_x_le_alignUpperVec`, `tendsto_w_zero_of_alignment`, `liminf_x_ge_coordMin_of_alignment`, `xiAut_bounds_of_alignment`, `flrwEps_bounds_of_alignment`, `limsup_flrwEps_le_of_alignment`, `flrwEps_orth_twoField_bound`, `flrwEps_nonorth_twoField_bound` |
 | [Papers/arxiv_2406_17030/MisalignmentAndCritical.lean](Papers/arxiv_2406_17030/MisalignmentAndCritical.lean) | Sec. 2.3, Sec. 4.1, App. A.2.3, App. A.3 (`Lemma 5`, `Corollaries 5–6`, `Lemma 6`, `Remarks 2–3`) | `x_ge_of_partialMisalignment`, `bddAbove_integral_ySq_of_partialMisalignment_strict`, `tendsto_flrwEps_sub_one_of_partialMisalignment`, `critXStar`, `critWStarSq`, `critYStarSq`, `isAutonomousSol_criticalPoint`, `remark2_y_zero_witness`, `remark3_minimal_nongeodesic`, `isPhysicalFLRW_exactScaling`, `exactScaling_witness_d4` |
 | [Papers/arxiv_2406_17030/ExamplesAndModels.lean](Papers/arxiv_2406_17030/ExamplesAndModels.lean) | Secs. 2.1, 2.4, 3.1–3.3, `Figs. 1–4`, App. B | `minimalFaceCouplings`, `truncation_antialignment_invariance`, `fig1_scaled_flrwEps_tendsto`, `fig2_chMinimal`, `fig3_flrwEps_bound`, `nonorthWitness_flrwEps_bound`, `potentialWithAxions_exp_suppression`, `lowDim_alignment_tendsto`, `flrwEps_assisted_sandwich`, `stu_kahler_flrwEps_bound`, `tendsto_flrwEps_toyModel`, `susy_kahler_kinetic_identity`, `iib_kahler_kinetic_rotation`, `ftheory_cy4_kahler_kinetic_identity`, `rr_axion_d4_q1_q5` |
-| [Papers/arxiv_2406_17030/Errata.lean](Papers/arxiv_2406_17030/Errata.lean) | Counterexamples for `arXiv:2406.17030v1` discrepancies | `erratum_appA1_corollary_counterexample`, `erratum_lemma3_counterexample`, `erratum_lemma6_neg_w_sq_witness`, `erratum_lemma6_neg_y_sq_witness`, `erratum_lemma6_rect_p_lt_n_witness`, `erratum_lemma6_rect_p_gt_n_witness`, `erratum_exactScaling_unscaled_counterexample`, `erratum_ftheory_couplings_ne` |
+| [Papers/arxiv_2406_17030/Errata.lean](Papers/arxiv_2406_17030/Errata.lean) | Counterexamples for `arXiv:2406.17030v2` discrepancies | `erratum_appA1_corollary_counterexample`, `erratum_lemma3_counterexample`, `erratum_lemma6_neg_w_sq_witness`, `erratum_lemma6_neg_y_sq_witness`, `erratum_lemma6_rect_p_lt_n_witness`, `erratum_lemma6_rect_p_gt_n_witness`, `erratum_exactScaling_unscaled_counterexample`, `erratum_ftheory_couplings_ne` |
 
 ## Formalization Notes
 
-The following discrepancies in the compiled text of `main.tex` (`arXiv:2406.17030v1`) fail under the stated assumptions and are backed by compiling counterexamples under all standing assumptions in [Papers/arxiv_2406_17030/Errata.lean](Papers/arxiv_2406_17030/Errata.lean) (`standard Lean axioms` only), together with their sharp repaired versions in the main modules.
+The following discrepancies in the compiled text of `main.tex` (`arXiv:2406.17030v2`) fail under the stated assumptions and are backed by compiling counterexamples under all standing assumptions in [Papers/arxiv_2406_17030/Errata.lean](Papers/arxiv_2406_17030/Errata.lean) (`standard Lean axioms` only), together with their sharp repaired versions in the main modules.
 
 ### 1. Appendix A.1 Corollary 1 (`main.tex:786-791`)
 

@@ -1,70 +1,34 @@
-# The Graph Fractional Fourier Transform in Hilbert Space (`arXiv:2403.10527v1`)
+# The Graph Fractional Fourier Transform in Hilbert Space (`arXiv:2403.10527v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Machine-checked Lean 4 formalization of Yu Zhang and Bing-Zhao Li, *"The Graph Fractional Fourier
-Transform in Hilbert Space"* (`arXiv:2403.10527v1`, compiled source
+Transform in Hilbert Space"* (`arXiv:2403.10527v4`, compiled source
 `bare_jrnl_new_sample4.tex`), built under standard Lean axioms over
 `Mathlib`, `TauCeti`, and `PaperLib`.
 
 All sound definitions, algebraic properties, reduction theorems, concrete examples, Appendices A & B,
 and Section V sampling and noisy-recovery theorems are formalized in full (`0` `sorry`s), alongside
 sharp positive repairs and formal counterexamples under standard Lean axioms for four unconditioned
-claims in Section IV (detailed in `## Refuted Key Results` and `## Formalization Notes` below).
-
----
-
-## Refuted Key Results
-
-Four unconditioned claims in Section IV of `bare_jrnl_new_sample4.tex`
-(`arXiv:2403.10527v1`) are false under the paper's standing hypotheses and are formally refuted under
-standard Lean axioms in `Papers/arxiv_2403_10527/Disproofs.lean` on a unified infinite-dimensional
-separable intended-domain witness (`H = ℓ²(ℕ)` with compact, self-adjoint, injective operator `B`
-and the `6`-cycle graph `C₆`, verified jointly in
-`Papers.arxiv_2403_10527.exists_intended_domain_witness`), with sharp positive repairs proved in
-`Papers/arxiv_2403_10527/Filtering.lean`:
-
-1. **Theorem 1, Part 1** (Section IV.1, `bare_jrnl_new_sample4.tex:560`, `arXiv:2403.10527v1`):
-   disproved in `Papers.arxiv_2403_10527.not_thm2_part1_shiftInvariant_of_signalBasis_eigenvectors`
-   (false for $(\alpha, \beta) \neq (1, 1)$ when $\mathbf{A}$ or $\mathbf{B}$ does not commute with
-   $\mathbf{F}_{\mathcal{G}}^{\beta}$ or $\mathbf{F}_{\mathcal{H}}^{\alpha}$; repaired for rotated
-   shifts $(\mathbf{B}_{\alpha}, \mathbf{A}_{\beta})$ in
-   `Papers.arxiv_2403_10527.fractionalShiftInvariant_of_signalBasis_eigenvectors`).
-2. **Theorem 1, Part 2** (Section IV.1, `bare_jrnl_new_sample4.tex:561`, `arXiv:2403.10527v1`):
-   disproved in
-   `Papers.arxiv_2403_10527.not_thm2_part2_selfAdjoint_weaklyShiftInvariant_iff_shiftInvariant`
-   (false when the product spectrum $(i, j) \mapsto \lambda_{\mathbf{B},i}\lambda_{\mathbf{A},j}$
-   has repeated values, e.g., on `ℓ²(ℕ)` and $C_6$; repaired under product-spectrum injectivity in
-   `Papers.arxiv_2403_10527.isShiftInvariant_of_isWeaklyShiftInvariant_of_injective_prod`).
-3. **Section IV.2 Convolution Shift-Invariance** (`bare_jrnl_new_sample4.tex:586`,
-   `arXiv:2403.10527v1`): disproved in `Papers.arxiv_2403_10527.not_convOp_shiftInvariant` (false
-   for general $(\alpha, \beta) \neq (1, 1)$; repaired at $(\alpha, \beta) = (1, 1)$ in
-   `Papers.arxiv_2403_10527.isSignalShiftInvariant_convOp_one_one`).
-4. **Theorem 2 (Section IV.3 Bandpass Filter Theorem)** (`bare_jrnl_new_sample4.tex:628-630`,
-   `arXiv:2403.10527v1`): disproved jointly in
-   `Papers.arxiv_2403_10527.not_bandpass_thm_shiftInvariant_and_convOp_iff_bounded` and
-   clause-by-clause in `Papers.arxiv_2403_10527.not_bandpass_thm_shiftInvariant`,
-   `Papers.arxiv_2403_10527.not_bandpass_thm_convOp_iff_bounded`, and
-   `Papers.arxiv_2403_10527.not_bandpass_thm_convOp_iff_bounded_one_one` (false both for
-   shift-invariance at $(\alpha, \beta) \neq (1, 1)$ and for equating convolution representability
-   with ambient boundedness of $K \subset \mathbb{R} \times \mathbb{R}$; repaired in
-   `Papers.arxiv_2403_10527.isSignalShiftInvariant_bandpassOp_one_one` and
-   `Papers.arxiv_2403_10527.isConvOp_bandpassOp_iff_finite_inter`).
-
-All downstream results in Section V (Sampling Theorem 3 and noisy recovery bounds) are independent of
-the refuted Section IV claims and are formalized in full.
+claims in Section IV (detailed in `## Formalization Notes` below).
 
 ---
 
 ## Formalization Notes
 
-All four counterexamples below are established on a single infinite-dimensional separable
-intended-domain witness (`Papers.arxiv_2403_10527.exists_intended_domain_witness`):
+Four unconditioned claims in Section IV of `bare_jrnl_new_sample4.tex` (`arXiv:2403.10527v4`)
+admit counterexamples under the paper's standing hypotheses and are formally negated under standard
+Lean axioms in `Papers/arxiv_2403_10527/Disproofs.lean`, with sharp positive repairs proved in
+`Papers/arxiv_2403_10527/Filtering.lean`. All four counterexamples are established on a single
+infinite-dimensional separable intended-domain witness
+(`Papers.arxiv_2403_10527.exists_intended_domain_witness`):
 $\mathcal{H} = \ell^2(\mathbb{N})$ with a Hadamard-rotated eigenbasis $\Psi$ for the compact,
 self-adjoint, injective operator $\mathbf{B}$ having eigenvalues
 $\lambda_{\mathbf{B},n} = 2^{-(n+1)}$, paired with the undirected $6$-cycle graph $C_6$ on
 $\mathrm{Fin}\,6$ whose adjacency operator $\mathbf{A}$ has DFT eigenbasis $\Phi$ and eigenvalues
 $\lambda_{\mathbf{A},k} = 2\cos(2\pi k / 6) \in \{2, 1, -1, -2, -1, 1\}$.
 
-1. **Theorem 1, Part 1** (Section IV.1, `bare_jrnl_new_sample4.tex:560`, `arXiv:2403.10527v1`):
+1. **Theorem 1, Part 1** (Section IV.1, `bare_jrnl_new_sample4.tex:560`, `arXiv:2403.10527v4`):
    The paper claims that if $\Psi^{\alpha} \otimes \Phi^{\beta}$ consists of eigenvectors of a
    linear filter $\mathbf{L}$, then $\mathbf{L}$ commutes with $\mathbf{I} \otimes \mathbf{A}$ and
    $\mathbf{B} \otimes \mathbf{I}$. However, the rotated basis elements
@@ -80,7 +44,7 @@ $\lambda_{\mathbf{A},k} = 2\cos(2\pi k / 6) \in \{2, 1, -1, -2, -1, 1\}$.
    and specializes to $(\mathbf{B}, \mathbf{A})$ at $(\alpha, \beta) = (1, 1)$
    (`Papers.arxiv_2403_10527.fractionalShiftInvariant_of_signalBasis_eigenvectors`).
 
-2. **Theorem 1, Part 2** (Section IV.1, `bare_jrnl_new_sample4.tex:561`, `arXiv:2403.10527v1`):
+2. **Theorem 1, Part 2** (Section IV.1, `bare_jrnl_new_sample4.tex:561`, `arXiv:2403.10527v4`):
    The paper claims that a self-adjoint filter $\mathbf{L}$ is shift-invariant if and only if it is
    weakly shift-invariant (commutes with $\mathbf{B} \otimes \mathbf{A}$). While shift-invariance
    always implies weak shift-invariance (`Papers.arxiv_2403_10527.IsShiftInvariant.isWeaklyShiftInvariant`),
@@ -94,7 +58,7 @@ $\lambda_{\mathbf{A},k} = 2\cos(2\pi k / 6) \in \{2, 1, -1, -2, -1, 1\}$.
    (`Papers.arxiv_2403_10527.isShiftInvariant_of_isWeaklyShiftInvariant_of_injective_prod`).
 
 3. **Section IV.2 Convolution Shift-Invariance** (`bare_jrnl_new_sample4.tex:586`,
-   `arXiv:2403.10527v1`): Applying Theorem 1, Part 1, the paper claims that fractional convolution
+   `arXiv:2403.10527v4`): Applying Theorem 1, Part 1, the paper claims that fractional convolution
    $g \ast \cdot$ is shift-invariant with respect to $(\mathbf{B}, \mathbf{A})$ for arbitrary orders
    $(\alpha, \beta)$. Although $\Psi^{\alpha} \otimes \Phi^{\beta}$ are eigenvectors of $g \ast \cdot$
    (`Papers.arxiv_2403_10527.convOp_apply_signalBasis`), at $(\alpha, \beta) = (0, 0)$ the
@@ -104,7 +68,7 @@ $\lambda_{\mathbf{A},k} = 2\cos(2\pi k / 6) \in \{2, 1, -1, -2, -1, 1\}$.
    $(\mathbf{B}, \mathbf{A})$ (`Papers.arxiv_2403_10527.isSignalShiftInvariant_convOp_one_one`).
 
 4. **Theorem 2 (Section IV.3 Bandpass Filter Theorem)** (`bare_jrnl_new_sample4.tex:628-630`,
-   `arXiv:2403.10527v1`): The paper claims for any $K \subset \mathbb{R} \times \mathbb{R}$ that the
+   `arXiv:2403.10527v4`): The paper claims for any $K \subset \mathbb{R} \times \mathbb{R}$ that the
    bandpass filter $\mathbf{P}_K$ is shift-invariant and is a convolution filter if and only if $K$
    is bounded. First, $\mathbf{P}_K$ is diagonal in $\Psi^{\alpha} \otimes \Phi^{\beta}$ and fails
    to commute with $\mathbf{I} \otimes \mathbf{A}$ at $(\alpha, \beta) = (0, 0)$
@@ -120,6 +84,9 @@ $\lambda_{\mathbf{A},k} = 2\cos(2\pi k / 6) \in \{2, 1, -1, -2, -1, 1\}$.
    positive characterizations are proved in
    `Papers.arxiv_2403_10527.isSignalShiftInvariant_bandpassOp_one_one` and
    `Papers.arxiv_2403_10527.isConvOp_bandpassOp_iff_finite_inter`.
+
+All downstream results in Section V (Sampling Theorem 3 and noisy recovery bounds) are independent of
+these Section IV claims and are formalized in full.
 
 ---
 
@@ -199,7 +166,7 @@ MATLAB/GSPBOX numerical simulations; neither contains mathematical theorems to f
 - **Title**: *The Graph Fractional Fourier Transform in Hilbert Space*
 - **Author(s)**: Yu Zhang, Bing-Zhao Li
 - **Copyright**: © 2024 IEEE
-- **Source**: https://arxiv.org/abs/2403.10527 (`arXiv:2403.10527v1`); arXiv math.GM (2024)
+- **Source**: https://arxiv.org/abs/2403.10527 (`arXiv:2403.10527v4`); arXiv math.GM (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Mario Carneiro, "Lean4Lean: Verifying a
-   Typechecker for Lean, in Lean", arXiv:2403.14064, https://arxiv.org/abs/2403.14064. Original
-   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   Adapted (AI-generated Lean 4 formalization) from: Mario Carneiro, "Lean4Lean: Towards a
+   Verified Typechecker for Lean, in Lean", arXiv:2403.14064, https://arxiv.org/abs/2403.14064.
+   Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2403_14064.Metatheory
 
 This module formalizes the three open conjectures and six proved corollaries of Section 2.4
 (`main.tex:296-339`) of Mario Carneiro,
-*Lean4Lean: Verifying a Typechecker for Lean, in Lean* (`arXiv:2403.14064`), strictly under
+*Lean4Lean: Towards a Verified Typechecker for Lean, in Lean* (`arXiv:2403.14064`), strictly under
 standard Lean axioms (keeping all open conjectures as explicit `Prop` predicates passed via
 hypotheses, never as axioms):
 
@@ -299,14 +299,8 @@ theorem sampleEnv_ordered : sampleEnv.Ordered := by
       (.lam (.sort (.param 0)) (.lam (.bvar 0) (.bvar 0)))
       (.forallE (.sort (.param 0)) (.forallE (.bvar 0) (.bvar 1))) :=
     (VEnv.hasType_iff).mpr (.lamDF hsort0 (.lamDF hb0 hx))
-  have hinst :
-      (VExpr.forallE (.sort (.param 0)) (.forallE (.bvar 0) (.bvar 1))).instL (VEnv.paramList 1) =
-      .forallE (.sort (.param 0)) (.forallE (.bvar 0) (.bvar 1)) := by
-    rw [VEnv.paramList_one]
-    simp only [VExpr.instL_forallE, VExpr.instL_sort, VExpr.instL_bvar, VLevel.inst_param,
-      List.getD_cons_zero]
   have hidWF : sampleIdDecl.WF VEnv.empty :=
-    (VDecl.wf_defDecl_iff _ _ _ _ _).mpr ⟨VEnv.empty_constants _, hty, hval, hinst⟩
+    (VDecl.wf_defDecl_iff _ _ _ _ _).mpr ⟨VEnv.empty_constants _, hty, hval⟩
   have hE1 : (sampleIdDecl.add VEnv.empty).Ordered := VDecl.add_ordered .empty hidWF
   have hne1 : Lean.Name.mkSimple "P0" ≠ Lean.Name.mkSimple "id" := by
     intro h; injection h with _ hs; exact absurd hs (by decide)

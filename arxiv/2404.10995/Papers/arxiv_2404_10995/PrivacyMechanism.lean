@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Qiang Li, Michal Yemini, Hoi-To Wai,
 "Clipped SGD Algorithms for Performative Prediction: Tight Bounds for Clipping Bias and Remedies",
-arXiv:2404.10995 (v1), https://arxiv.org/abs/2404.10995. Original paper copyright (c) 2024 the
+arXiv:2404.10995 (v2), https://arxiv.org/abs/2404.10995. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ import Papers.arxiv_2404_10995.RolloutConstruct
 
 Formalizes Definition 6, the shifted finite-database performative
 prediction mechanism, and Corollary 1 with its moments-accountant proof in Appendix E of
-Qiang Li, Michal Yemini, and Hoi-To Wai, `arXiv:2404.10995v1`:
+Qiang Li, Michal Yemini, and Hoi-To Wai, `arXiv:2404.10995v2`:
 
 1. **Definition 6 (`def:privacy`, lines 428–433)**: eventwise characterization
    `isDifferentiallyPrivate_iff_measureReal_le` of `InformationTheory.IsDifferentiallyPrivate`.
@@ -37,7 +37,7 @@ Qiang Li, Michal Yemini, and Hoi-To Wai, `arXiv:2404.10995v1`:
 
 ## Formalization Notes
 
-- **Unscaled noise multiplier in Corollary 1 (`arXiv:2404.10995v1`)**: Appendix E
+- **Unscaled noise multiplier in Corollary 1 (`arXiv:2404.10995v2`)**: Appendix E
   suppresses universal constants from the subsampled Gaussian moments accountant (`\mathcal{O}(·)`
   at line 1430), while Corollary 1 states `σ_DP = c * Real.sqrt (T * Real.log (1 / δ)) / (m * ε)`
   without a leading constant factor (see `exists_cor_dp_literal_counterexample` in

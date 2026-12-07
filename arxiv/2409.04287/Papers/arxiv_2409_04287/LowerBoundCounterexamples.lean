@@ -51,7 +51,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2409.04287v1`), Section 2.2:
+Corresponds to `main.tex` (`arXiv:2409.04287v2`), Section 2.2:
 intended-domain hypothesis verification and `t = 1` counterexamples for `LowerEs2.1`
 (Theorem 2.1) and `LowerEs2.2` (Theorem 2.2), formalized under standard Lean axioms.
 

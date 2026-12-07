@@ -26,7 +26,6 @@ sources:
     source_category: "arxiv"
     arxiv: "2403.07707"
     arxiv_version: "v4"
-    submitted_date: "2026-04-07"
     updated_date: "2026-04-08"
     doi: "10.1109/TAC.2026.3678437"
     note: "source_tarball_sha256=4a63d0a0aa2e715cdb752e280f8a6fc18f86cb2d1873b905703b099de4b62175"
@@ -51,9 +50,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

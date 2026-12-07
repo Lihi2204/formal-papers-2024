@@ -1,5 +1,7 @@
 # Stealth Attacks Against Moving Target Defense for Smart Grid (`arXiv:2411.16024v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the DC state-estimation, moving target defense (MTD), stealth data injection attack (DIA), and spanning-tree countermeasure theory from Ke Sun, Iñaki Esnaola, and H. Vincent Poor, *"Stealth Attacks Against Moving Target Defense for Smart Grid"* (`arXiv:2411.16024v1`).
 
 ## Source & Attribution

@@ -1,2 +1,0 @@
-module-system: found 0 modules under Papers_arxiv_2402_06068 (checked `./Papers_arxiv_2402_06068.lean` and `Papers_arxiv_2402_06068/`).
-Usage: lake exe module-system [--module <Mod>...] [LibOrMod...]

@@ -74,7 +74,9 @@ lemma HasFiniteIntervalUnionFibers.measurableSet {Sq : Type*} [Countable Sq] [Me
     (measurableSet_singleton c).prod ((hasFiniteIntervalUnionFibers_def P S).mp hS c).measurableSet
 
 lemma HasFiniteIntervalUnionFibers.empty {Sq : Type*} (P : DissipativeSystem Sq) :
-    HasFiniteIntervalUnionFibers P ∅ := fun _ ↦ by simpa using IsFiniteIntervalUnion.empty
+    HasFiniteIntervalUnionFibers P ∅ := by
+  rw [hasFiniteIntervalUnionFibers_iff (P := P)]
+  exact fun _ ↦ by simpa using IsFiniteIntervalUnion.empty
 
 lemma HasFiniteIntervalUnionFibers.singleton_prod {Sq : Type*} {P : DissipativeSystem Sq}
     (c₀ : Sq) {B : Set ℝ} (hB : IsFiniteIntervalUnion B) :
@@ -722,6 +724,7 @@ lemma infSkyscraper_def {Sq : Type*} (P : DissipativeSystem Sq) (α : ℝ) :
     infSkyscraper P α = ⋃ p : Σ n : ℕ, Fin (n + 1),
       (origamiEdgeMap P.origami α)^[p.2.1] ''
         (infEdgeA P α ∩ returnLevelSet (origamiEdgeMap P.origami α) (edgeSetAB P) (p.1 + 1)) := by
+  have _ := P
   rfl
 
 lemma measurableSet_extInfSet {Sq : Type*} [Finite Sq] (P : DissipativeSystem Sq) {α : ℝ}

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leon Lang, Clélia de Mulatier, Rick Quax,
-   Patrick Forré, "Abstract Markov Random Fields", arXiv:2407.02134 (v1),
-   https://arxiv.org/abs/2407.02134v1, DOI: https://doi.org/10.46298/compositionality-8-1.
+   Patrick Forré, "Abstract Markov Random Fields", arXiv:2407.02134 (v3),
+   https://arxiv.org/abs/2407.02134v3, DOI: https://doi.org/10.46298/compositionality-8-1.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 /-!
 # Random Variables Monoid, Giry Measurability, and Shannon Entropy
 
-Formalization of Section 2.1 of *Abstract Markov Random Fields* (`arXiv:2407.02134v1`):
+Formalization of Section 2.1 of *Abstract Markov Random Fields* (`arXiv:2407.02134v3`):
 the Giry measurable structure on probability mass functions $\Delta(\Omega)$, the commutative
 idempotent monoid of equivalence classes of finite-valued random variables, the abelian group
 of measurable real-valued functionals on $\Delta(\Omega)$, Shannon entropy, the averaged
@@ -43,7 +43,7 @@ conditioning monoid action, the chain rule, and higher-order interaction informa
 
 ## Source correspondence
 
-In `markov_random_fields.tex` (`arXiv:2407.02134v1`, Sec. 2.1):
+In `markov_random_fields.tex` (`arXiv:2407.02134v3`, Sec. 2.1):
 - Lines 177–186: `pmfMeasurableSpace`, `pmfMeasurableSpace_eq_comap_borel`,
   `pmfMeasurableSpace_eq_comap_toMeasure`, `measurable_pmf_eval`, `measurable_pmf_map_eval`,
   `fiberCondOrSelf`, `measurable_fiberCondOrSelf`.

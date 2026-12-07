@@ -24,7 +24,7 @@ projection $C([0, T]; \mathbb{R}^N) = \mathbb{R}^N \oplus \widetilde{C}$, Ahmad�
 saddle-point existence theorem (Theorem 4.12), trigonometric/strip–Steklov application
 (Example 4.13), and coercive existence without gradient bounds (Theorem 4.14) from Section 4
 (Part II) of Petru Jebelean, *Potential systems with singular $\phi$-Laplacian*,
-`arXiv:2406.09090v1` (`main.tex`, lines 945–1038). All
+`arXiv:2406.09090v2` (`main.tex`, lines 945–1038). All
 declarations are proved under standard Lean axioms.
 
 ## Main declarations

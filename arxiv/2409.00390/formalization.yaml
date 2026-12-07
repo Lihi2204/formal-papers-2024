@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2409.00390"
     source_category: "arxiv"
     arxiv: "2409.00390"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1016/j.laa.2025.02.017"
 
 related_formalizations:

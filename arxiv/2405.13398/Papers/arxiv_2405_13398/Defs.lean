@@ -268,8 +268,8 @@ def Satisfies (M : FBModel.{u, v, wA, wK} PropVar Nom) :
 
 @[simp] theorem satisfies_friend (M : FBModel.{u, v, wA, wK} PropVar Nom) (w : M.World)
     (a : M.Agent) (φ : FBFormula PropVar Nom) :
-    M.Satisfies w a (.friend φ) ↔ ∀ b : M.Agent, (a, b) ∈ M.friendship w → M.Satisfies w b φ := by
-  rfl
+    M.Satisfies w a (.friend φ) ↔
+      ∀ b : M.Agent, (a, b) ∈ M.friendship w → M.Satisfies w b φ := by rfl
 
 @[simp] theorem satisfies_atNom (M : FBModel.{u, v, wA, wK} PropVar Nom) (w : M.World)
     (a : M.Agent) (n : Nom) (φ : FBFormula PropVar Nom) :
@@ -278,7 +278,7 @@ def Satisfies (M : FBModel.{u, v, wA, wK} PropVar Nom) :
 @[simp] theorem satisfies_imp (M : FBModel.{u, v, wA, wK} PropVar Nom) (w : M.World) (a : M.Agent)
     (φ ψ : FBFormula PropVar Nom) :
     M.Satisfies w a (φ.imp ψ) ↔ (M.Satisfies w a φ → M.Satisfies w a ψ) := by
-  simp only [FBFormula.imp_def, satisfies_neg, satisfies_and]
+  simp only [FBFormula.imp_def, M.satisfies_neg, M.satisfies_and]
   tauto
 
 end FBModel
@@ -626,26 +626,28 @@ def Satisfies (M : AKModel.{u, v, uA, uK, wA, wK} PropA PropK NomA NomK) :
 @[simp] theorem satisfies_or (M : AKModel.{u, v, uA, uK, wA, wK} PropA PropK NomA NomK)
     (p : M.WorldA × M.WorldK) (φ ψ : AKFormula PropA PropK NomA NomK) :
     M.Satisfies p (φ.or ψ) ↔ M.Satisfies p φ ∨ M.Satisfies p ψ := by
-  simp only [AKFormula.or_def, satisfies_neg, satisfies_and]
+  simp only [AKFormula.or_def, M.satisfies_neg, M.satisfies_and]
   tauto
 
 @[simp] theorem satisfies_imp (M : AKModel.{u, v, uA, uK, wA, wK} PropA PropK NomA NomK)
     (p : M.WorldA × M.WorldK) (φ ψ : AKFormula PropA PropK NomA NomK) :
     M.Satisfies p (φ.imp ψ) ↔ (M.Satisfies p φ → M.Satisfies p ψ) := by
-  simp only [AKFormula.imp_def, satisfies_neg, satisfies_and]
+  simp only [AKFormula.imp_def, M.satisfies_neg, M.satisfies_and]
   tauto
 
 @[simp] theorem satisfies_diaA (M : AKModel.{u, v, uA, uK, wA, wK} PropA PropK NomA NomK)
     (x : M.WorldA) (y : M.WorldK) (φ : AKFormula PropA PropK NomA NomK) :
     M.Satisfies (x, y) φ.diaA ↔
       ∃ x' : M.WorldA, (x, x') ∈ M.relA y ∧ M.Satisfies (x', y) φ := by
-  simp only [AKFormula.diaA_def, satisfies_neg, satisfies_boxA, not_forall, not_not, exists_prop]
+  simp only [AKFormula.diaA_def, M.satisfies_neg, M.satisfies_boxA,
+    not_forall, not_not, exists_prop]
 
 @[simp] theorem satisfies_diaK (M : AKModel.{u, v, uA, uK, wA, wK} PropA PropK NomA NomK)
     (x : M.WorldA) (y : M.WorldK) (φ : AKFormula PropA PropK NomA NomK) :
     M.Satisfies (x, y) φ.diaK ↔
       ∃ y' : M.WorldK, (y, y') ∈ M.relK x ∧ M.Satisfies (x, y') φ := by
-  simp only [AKFormula.diaK_def, satisfies_neg, satisfies_boxK, not_forall, not_not, exists_prop]
+  simp only [AKFormula.diaK_def, M.satisfies_neg, M.satisfies_boxK,
+    not_forall, not_not, exists_prop]
 
 /-- Negation commutes with $@_a$ (`main.tex:510-513`). -/
 theorem satisfies_atA_neg_iff (M : AKModel.{u, v, uA, uK, wA, wK} PropA PropK NomA NomK)

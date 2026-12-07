@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pintu Bhunia, Raj Kumar Nayak, "Numerical
-   Radius Inequalities via Orlicz function", arXiv:2408.12848, https://arxiv.org/abs/2408.12848.
+   Radius Inequalities via Orlicz function", arXiv:2408.12848v1, https://arxiv.org/abs/2408.12848.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -17,7 +17,7 @@ public import Papers.arxiv_2408_12848.OrliczPrelims
 
 This module formalizes Propositions 2.7 and 2.8, Kittaneh's norm-and-square bound, Dragomir's
 product bound, Theorem 2.9, and Corollaries 2.10–2.13 of Pintu Bhunia and Raj Kumar Nayak,
-*Numerical Radius Inequalities via Orlicz function* (`arXiv:2408.12848`), proving all results
+*Numerical Radius Inequalities via Orlicz function* (`arXiv:2408.12848v1`), proving all results
 under standard Lean axioms on canonical `Mathlib` and `PaperLib` inner product space carriers.
 
 ## Main declarations
@@ -39,7 +39,7 @@ under standard Lean axioms on canonical `Mathlib` and `PaperLib` inner product s
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2408.12848`):
+Read against `main.tex` (`arXiv:2408.12848v1`):
 - Proposition 2.7, Eqs. (2.1)–(2.2): `orlicz_buzano`,
   `exp_buzano`, `exp_sq_buzano`.
 - Kittaneh's bound & Proposition 2.8, Eq. (2.3):
@@ -56,7 +56,7 @@ Read against `main.tex` (`arXiv:2408.12848`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology Set
 open scoped InnerProduct InnerProductSpace ComplexConjugate ComplexStarModule NNReal
@@ -758,7 +758,6 @@ theorem rpow_numericalRadius_adjoint_comp_sq_le (T S : E →L[ℂ] E) {f : ℝ �
   have horl := orlicz_numericalRadius_adjoint_comp_sq_le T S hf ht
     (OrliczFunction.isSubmultiplicative_rpow r hr)
   simp only [OrliczFunction.rpow_apply] at horl
-  rw [show (OrliczFunction.rpow r hr).toFun = fun s : ℝ ↦ s ^ r from rfl] at horl
   have hlhs : ((T† ∘L S).numericalRadius ^ 2) ^ r = (T† ∘L S).numericalRadius ^ (2 * r) := by
     rw [← Real.rpow_natCast ((T† ∘L S).numericalRadius) 2,
       ← Real.rpow_mul (ContinuousLinearMap.numericalRadius_nonneg _), Nat.cast_ofNat]
@@ -873,14 +872,18 @@ theorem numericalRadius_adjoint_comp_sq_le_third (T S : E →L[ℂ] E) :
         (1 / 6) * ‖T.modulus ^ 4 + S.modulus ^ 4‖ := by
   have horl := orlicz_numericalRadius_adjoint_comp_sq_le T S (f := fun _ ↦ 1 / 2)
     (fun _ _ ↦ by norm_num) (t := 1 / 2) (by norm_num) OrliczFunction.isSubmultiplicative_id
-  have hcfcT2 : cfc OrliczFunction.id (T.modulus ^ 2) = T.modulus ^ 2 :=
-    cfc_id' ℝ (T.modulus ^ 2) (T.isSelfAdjoint_modulus.pow 2)
-  have hcfcS2 : cfc OrliczFunction.id (S.modulus ^ 2) = S.modulus ^ 2 :=
-    cfc_id' ℝ (S.modulus ^ 2) (S.isSelfAdjoint_modulus.pow 2)
-  have hcfcT4 : cfc OrliczFunction.id (T.modulus ^ 4) = T.modulus ^ 4 :=
-    cfc_id' ℝ (T.modulus ^ 4) (T.isSelfAdjoint_modulus.pow 4)
-  have hcfcS4 : cfc OrliczFunction.id (S.modulus ^ 4) = S.modulus ^ 4 :=
-    cfc_id' ℝ (S.modulus ^ 4) (S.isSelfAdjoint_modulus.pow 4)
+  have hcfcT2 : cfc OrliczFunction.id (T.modulus ^ 2) = T.modulus ^ 2 := by
+    rw [OrliczFunction.coe_id]
+    exact cfc_id' ℝ (T.modulus ^ 2) (T.isSelfAdjoint_modulus.pow 2)
+  have hcfcS2 : cfc OrliczFunction.id (S.modulus ^ 2) = S.modulus ^ 2 := by
+    rw [OrliczFunction.coe_id]
+    exact cfc_id' ℝ (S.modulus ^ 2) (S.isSelfAdjoint_modulus.pow 2)
+  have hcfcT4 : cfc OrliczFunction.id (T.modulus ^ 4) = T.modulus ^ 4 := by
+    rw [OrliczFunction.coe_id]
+    exact cfc_id' ℝ (T.modulus ^ 4) (T.isSelfAdjoint_modulus.pow 4)
+  have hcfcS4 : cfc OrliczFunction.id (S.modulus ^ 4) = S.modulus ^ 4 := by
+    rw [OrliczFunction.coe_id]
+    exact cfc_id' ℝ (S.modulus ^ 4) (S.isSelfAdjoint_modulus.pow 4)
   rw [hcfcT2, hcfcS2, hcfcT4, hcfcS4] at horl
   simp only [OrliczFunction.id_apply] at horl
   have hadj : (S† ∘L T).numericalRadius = (T† ∘L S).numericalRadius := by
@@ -919,14 +922,18 @@ theorem numericalRadius_adjoint_comp_sq_le_param (T S : E →L[ℂ] E) {t : ℝ}
         (t / (2 * (1 + t))) * ‖T.modulus ^ 4 + S.modulus ^ 4‖ := by
   have horl := orlicz_numericalRadius_adjoint_comp_sq_le T S (f := fun s ↦ s)
     (fun _ hs ↦ hs.1.le) ht OrliczFunction.isSubmultiplicative_id
-  have hcfcT2 : cfc OrliczFunction.id (T.modulus ^ 2) = T.modulus ^ 2 :=
-    cfc_id' ℝ (T.modulus ^ 2) (T.isSelfAdjoint_modulus.pow 2)
-  have hcfcS2 : cfc OrliczFunction.id (S.modulus ^ 2) = S.modulus ^ 2 :=
-    cfc_id' ℝ (S.modulus ^ 2) (S.isSelfAdjoint_modulus.pow 2)
-  have hcfcT4 : cfc OrliczFunction.id (T.modulus ^ 4) = T.modulus ^ 4 :=
-    cfc_id' ℝ (T.modulus ^ 4) (T.isSelfAdjoint_modulus.pow 4)
-  have hcfcS4 : cfc OrliczFunction.id (S.modulus ^ 4) = S.modulus ^ 4 :=
-    cfc_id' ℝ (S.modulus ^ 4) (S.isSelfAdjoint_modulus.pow 4)
+  have hcfcT2 : cfc OrliczFunction.id (T.modulus ^ 2) = T.modulus ^ 2 := by
+    rw [OrliczFunction.coe_id]
+    exact cfc_id' ℝ (T.modulus ^ 2) (T.isSelfAdjoint_modulus.pow 2)
+  have hcfcS2 : cfc OrliczFunction.id (S.modulus ^ 2) = S.modulus ^ 2 := by
+    rw [OrliczFunction.coe_id]
+    exact cfc_id' ℝ (S.modulus ^ 2) (S.isSelfAdjoint_modulus.pow 2)
+  have hcfcT4 : cfc OrliczFunction.id (T.modulus ^ 4) = T.modulus ^ 4 := by
+    rw [OrliczFunction.coe_id]
+    exact cfc_id' ℝ (T.modulus ^ 4) (T.isSelfAdjoint_modulus.pow 4)
+  have hcfcS4 : cfc OrliczFunction.id (S.modulus ^ 4) = S.modulus ^ 4 := by
+    rw [OrliczFunction.coe_id]
+    exact cfc_id' ℝ (S.modulus ^ 4) (S.isSelfAdjoint_modulus.pow 4)
   rw [hcfcT2, hcfcS2, hcfcT4, hcfcS4] at horl
   simp only [OrliczFunction.id_apply] at horl
   have h1 : (T† ∘L S).numericalRadius ^ 2 ≤

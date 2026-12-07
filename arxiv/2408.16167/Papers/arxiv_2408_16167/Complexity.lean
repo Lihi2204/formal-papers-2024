@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youssouf Emine, Alexandre Forel, Idriss
    Malek, Thibaut Vidal, "Free Lunch in the Forest: Functionally-Identical Pruning of Boosted
-   Tree Ensembles", arXiv:2408.16167 (v1), https://arxiv.org/abs/2408.16167. Original paper
+   Tree Ensembles", arXiv:2408.16167 (v2), https://arxiv.org/abs/2408.16167. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Linarith
 # Complexity of Functionally-Identical Ensemble Pruning (Proposition 1)
 
 Formalizes Proposition 1 (proof in `proofs/fipe-np-hard.tex`) of Emine,
-Forel, Malek, and Vidal (`arXiv:2408.16167v1`): minimum-size functionally-identical pruning of
+Forel, Malek, and Vidal (`arXiv:2408.16167v2`): minimum-size functionally-identical pruning of
 additive tree ensembles is NP-hard, via a polynomial-time Karp reduction from canonical 3-SAT
 (`Computability.threeSATLanguage`) to non-single-tree additive tree ensembles.
 
@@ -50,7 +50,7 @@ additive tree ensembles is NP-hard, via a polynomial-time Karp reduction from ca
 ## Source correspondence
 
 Corresponds to `sections/2-problem.tex` (Proposition 1)
-and `proofs/fipe-np-hard.tex` (`arXiv:2408.16167v1`).
+and `proofs/fipe-np-hard.tex` (`arXiv:2408.16167v2`).
 -/
 
 public section

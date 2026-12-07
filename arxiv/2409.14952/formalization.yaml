@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2409.14952"
     source_category: "arxiv"
     arxiv: "2409.14952"
+    arxiv_version: "v1"
     submitted_date: "2024-09-23"
     doi: "10.1016/j.aml.2019.106113"
 

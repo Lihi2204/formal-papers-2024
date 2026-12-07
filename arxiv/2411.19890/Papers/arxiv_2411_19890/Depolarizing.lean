@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paula Belzig, Li Gao, Graeme Smith, Peixue
-   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890,
+   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890v3,
    https://arxiv.org/abs/2411.19890, DOI: https://doi.org/10.1007/s00220-025-05474-4. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,9 +25,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Analysis.Matrix.Entropy
 
 /-!
-# Relative Expansion and Contraction for Depolarizing Channels (`arXiv:2411.19890`)
+# Relative Expansion and Contraction for Depolarizing Channels (`arXiv:2411.19890v3`)
 
-Formalization of Section 5.1, Remark 3.4, Table 1 rows 1–2, and Proposition 5.3 (counterexample
+Formalization of Section 5.1, Remark 3.4, Table 1 rows 1–2, and Proposition 5.4 (counterexample
 and sharp `1 / 2`-factor repair) for $d$-dimensional and qubit depolarizing channels.
 
 ## Source correspondence
@@ -45,7 +45,7 @@ and sharp `1 / 2`-factor repair) for $d$-dimensional and qubit depolarizing chan
   `relContractionCoeff_depolarizing_fin_two_of_lt`.
 - `Final.tex:890-894` (`Remark 5.3`): `contractionCoeff_depolarizing_le`,
   `contractionCoeff_depolarizing_lt_one_sub`, `contractionCoeff_depolarizing_fin_two`.
-- `Final.tex:919-924` (`Proposition 5.3`): `prop_five_three_counterexample`,
+- `Final.tex:919-924` (`Proposition 5.4`): `prop_five_three_counterexample`,
   `prop_five_three_repaired`.
 -/
 
@@ -837,9 +837,9 @@ theorem depolarizing_fin_two_fixed_maxMixed_pos {p : ℝ} (hp : p ∈ Set.Ico (0
 
 end Remark34
 
-/-! ### Proposition 5.3: Counterexample and Sharp `1 / 2`-Factor Repair -/
+/-! ### Proposition 5.4: Counterexample and Sharp `1 / 2`-Factor Repair -/
 
-section Prop53
+section Prop54
 
 private lemma real_smul_le_of_le {n : Type*} {c : ℝ} (hc : 0 ≤ c) {A B : Matrix n n ℂ}
     (h : A ≤ B) : (c : ℝ) • A ≤ (c : ℝ) • B :=
@@ -891,7 +891,7 @@ private lemma relativeEntropy_bounds_of_smul_one {n : Type*} [Fintype n] [Decida
       ((Matrix.PosDef.one.smul ha).posSemidef.bkmMetric_le_of_sub_posSemidef
         (htau t ht).1.posSemidef (Matrix.le_iff.mp (htau t ht).2.1) _) zero_le
 
-/-- **Repaired Proposition 5.3** (`Final.tex:919-924`): if a channel $\mathcal{M}$ satisfies
+/-- **Repaired Proposition 5.4** (`Final.tex:919-924`): if a channel $\mathcal{M}$ satisfies
 $0 < \lambda_{\min} I \le \mathcal{M}(\tau) \le \lambda_{\max} I$ for all density matrices
 $\tau$, then for all density matrices $\rho, \sigma$,
 $\frac{1}{2 \lambda_{\max}} \|\mathcal{M}(\rho - \sigma)\|_2^2 \le
@@ -980,7 +980,7 @@ private lemma prop_five_three_ce_aux (M : QuantumChannel (Fin 2) (Fin 2))
   rw [hnorm_sq, EReal.coe_ennreal_lt_coe_ennreal_iff, ENNReal.ofReal_lt_ofReal_iff (by norm_num)]
   norm_num
 
-/-- **Counterexample to literal Proposition 5.3** (`Final.tex:919-924`): the qubit depolarizing
+/-- **Counterexample to literal Proposition 5.4** (`Final.tex:919-924`): the qubit depolarizing
 channel $\mathcal{M} = \mathcal{D}_{1/2}$ satisfies $\frac{1}{4} I_2 \le \mathcal{M}(\tau) \le
 \frac{3}{4} I_2$ for all density matrices $\tau$, yet for
 $\rho = \mathrm{diag}(3/5, 2/5)$ and $\sigma = \frac{1}{2} I_2$,
@@ -1004,7 +1004,7 @@ theorem prop_five_three_counterexample :
   refine ⟨by norm_num, by norm_num, prop_five_three_ce_aux M fun τ hτ ↦ ?_⟩
   simp only [M, depolarizingChannel_apply, hτ.trace, one_smul, Fintype.card_fin]; norm_num
 
-end Prop53
+end Prop54
 
 end Papers.arxiv_2411_19890
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Verónica Becher, Olivier Carton, and Santiago Figueira, "Rauzy complexity and block entropy",
-arXiv:2406.18383 (v1), https://arxiv.org/abs/2406.18383v1. Original paper copyright (c) 2025 the
+arXiv:2406.18383 (v2), https://arxiv.org/abs/2406.18383v2. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -28,7 +28,7 @@ via periodic-phase Markov chains) and $\underline{h}(x') = \overline{h}(x') = \m
   combined statement of `Theorem~\ref{thm:main}`.
 
 ## Source correspondence
-In `rauzydim_R2.tex` (`arXiv:2406.18383v1`), Sections 1 and 4:
+In `rauzydim_R2.tex` (`arXiv:2406.18383v2`), Sections 1 and 4:
 - `Theorem~\ref{thm:main}` (Section 1, lines 460–476; Section 4, lines 964–1046): `thm_main`.
 - `Proposition~\ref{prop:sharp}` (Section 4, lines 1047–1098): `prop_sharp`.
 -/

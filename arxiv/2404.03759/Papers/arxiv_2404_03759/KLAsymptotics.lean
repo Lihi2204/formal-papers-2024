@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ege C. Kaya, Abolfazl Hashemi, "Localized
-   Distributional Robustness in Submodular Multi-Task Subset Selection", arXiv:2404.03759 (v1),
-   https://arxiv.org/abs/2404.03759v1, DOI: https://doi.org/10.1109/TSP.2024.3492165. Original
+   Distributional Robustness in Submodular Multi-Task Subset Selection", arXiv:2404.03759 (v3),
+   https://arxiv.org/abs/2404.03759v3, DOI: https://doi.org/10.1109/TSP.2024.3492165. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 Formalization of the asymptotic regimes `\lambda \to \infty` (`\eqref{eq:recovered-1}`) and
 `\lambda \to 0^+` (`\eqref{eq:recovered-2}`), together with the exact finite-`\lambda` fixed-point
 criterion for `P* = Q` (`\eqref{eq:optmalPi}`), from Section 4 (`L361–414`) of *Localized
-Distributional Robustness in Submodular Multi-Task Subset Selection* (`arXiv:2404.03759v1`).
+Distributional Robustness in Submodular Multi-Task Subset Selection* (`arXiv:2404.03759v3`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ Distributional Robustness in Submodular Multi-Task Subset Selection* (`arXiv:240
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2404.03759v1`):
+* `main.tex` (`arXiv:2404.03759v3`):
   Section 4, `\eqref{eq:recovered-1}` (`L361–376`), `\eqref{eq:optmalPi}` (`L377–399`), and
   `\eqref{eq:recovered-2}` (`L400–414`).
 

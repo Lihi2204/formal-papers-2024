@@ -1,5 +1,7 @@
 # Are Giants in Random Digraphs `Almost' Local? (`arXiv:2403.02137v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Remco van der Hofstad and Manish Pandey, *"Are giants in random digraphs `almost' local?"*, `arXiv:2403.02137v1` (compiled source: `arxiv_submission_version.tex`, lines 1–1494). All definitions, intermediate lemmas, main theorems, Section 6.2 weak-component and bow-tie results, joint non-vacuity checks, and source-discrepancy counterexamples are proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external axiomatized pillars.
 
 ## Formalization Notes

@@ -63,24 +63,23 @@ intuitionistic propositional logic (Section 5 of `arXiv:2403.19525`):
 
 ## Source correspondence
 
-- `aiml.tex` (`arXiv:2403.19525v1`, Section 5
-  `\label{sec-rel-proj-approximation}`):
+- `aiml.tex` (`arXiv:2403.19525v2`, Section 5 `aiml.tex:2190–2462`):
   - `par`-equivalence (`aiml.tex:2214–2216`): `IsParEquiv`, `isParEquiv_iff`,
     `isParEquiv_of_isVariantOn_parAtomSet`.
-  - `\label{def-Gamma-extendable}` (`aiml.tex:2222–2239`): `IsClassBExtendable`,
+  - Definition 2 (`aiml.tex:2222–2239`): `IsClassBExtendable`,
     `IsClassGammaExtendable`, `IsClassExtendable`, `isClassBExtendable_modelClass_iff`.
-  - `\label{36}` (`aiml.tex:2263–2269`): `valid_of_boundedSubBisim_of_impDepth_le`,
+  - Lemma 8 (`aiml.tex:2263–2269`): `valid_of_boundedSubBisim_of_impDepth_le`,
     `valid_iff_of_boundedBisim_of_impDepth_le`.
-  - `\label{extendable-downward-closur}` (`aiml.tex:2283–2307`):
+  - Lemma 9 (`aiml.tex:2283–2307`):
     `isClassBExtendable_downwardClosure`.
-  - `\label{extendable-downward-closure-lc}` (`aiml.tex:2309–2316`):
+  - Corollary 3 (`aiml.tex:2309–2316`):
     `isClassGammaExtendable_downwardClosure`.
-  - `\label{modA-downward-closed}` (`aiml.tex:2318–2324`):
+  - Lemma 10 (`aiml.tex:2318–2324`):
     `exists_impDepth_le_and_mod_eq_iff_par` (for `1 ≤ n`),
     `exists_impDepth_zero_and_mod_eq_iff_par` (for `n = 0`).
 -/
 
-@[expose] public section
+public section
 
 universe u v w z
 
@@ -96,7 +95,7 @@ variable {Var Par : Type u}
 /-- Two finite rooted Kripke posets `K₁` and `K₂` over `Var ⊕ Par` are `par`-equivalent
 ($K_1 \equiv^{\mathrm{par}} K_2$) if there is an order isomorphism between their frames preserving
 the atomic valuation of every parameter `p : Par`. -/
-def IsParEquiv (K₁ : RootedKripkePoset.{u, v} (Var ⊕ Par))
+@[expose] def IsParEquiv (K₁ : RootedKripkePoset.{u, v} (Var ⊕ Par))
     (K₂ : RootedKripkePoset.{u, w} (Var ⊕ Par)) : Prop :=
   K₁.IsEquivOn (parAtomSet Var Par) K₂
 
@@ -161,7 +160,7 @@ variable {Var Par : Type u}
 validates `B`, and for every finite (possibly empty) family `M` of models in `𝒦` and every variant
 `K` of `RootedKripkePoset.coneSum M` validating `B`, there exists a `par`-variant `K' ∈ 𝒦` of
 `K`. -/
-def IsClassBExtendable (B : IntFormula (Var ⊕ Par))
+@[expose] def IsClassBExtendable (B : IntFormula (Var ⊕ Par))
     (𝒦 : Set (RootedKripkePoset.{u, v} (Var ⊕ Par))) : Prop :=
   (∀ K ∈ 𝒦, K.Valid B) ∧
     ∀ {ι : Type v} [Finite ι] (M : ι → RootedKripkePoset.{u, v} (Var ⊕ Par)),
@@ -213,7 +212,7 @@ theorem IsClassBExtendable.extend {B : IntFormula (Var ⊕ Par)}
 
 /-- Class-level `Γ`-extendability: `𝒦` is `B`-extendable for some parametric formula
 `B ∈ parSubset Γ`. -/
-def IsClassGammaExtendable (Γ : Set (IntFormula (Var ⊕ Par)))
+@[expose] def IsClassGammaExtendable (Γ : Set (IntFormula (Var ⊕ Par)))
     (𝒦 : Set (RootedKripkePoset.{u, v} (Var ⊕ Par))) : Prop :=
   ∃ B ∈ parSubset Γ, IsClassBExtendable B 𝒦
 
@@ -228,7 +227,7 @@ lemma isClassGammaExtendable_def (Γ : Set (IntFormula (Var ⊕ Par)))
     IsClassGammaExtendable Γ 𝒦 ↔ ∃ B ∈ parSubset Γ, IsClassBExtendable B 𝒦 := Iff.rfl
 
 /-- Unconditional class-level extendability (`⊤`-extendability). -/
-def IsClassExtendable (𝒦 : Set (RootedKripkePoset.{u, v} (Var ⊕ Par))) : Prop :=
+@[expose] def IsClassExtendable (𝒦 : Set (RootedKripkePoset.{u, v} (Var ⊕ Par))) : Prop :=
   IsClassBExtendable .top 𝒦
 
 /-- Definitional unfolding of `IsClassExtendable`. -/
@@ -392,7 +391,7 @@ theorem isClassBExtendable_modelClass_iff (A B : IntFormula (Var ⊕ Par)) :
 
 /-- Image class `kripkeSubstImageValid θ E := {kripkeSubst θ N | N ⊩ E}` of all finite rooted
 Kripke posets validating `E` under the Kripke pullback `kripkeSubst θ`. -/
-def kripkeSubstImageValid (θ : Var → IntFormula (Var ⊕ Par))
+@[expose] def kripkeSubstImageValid (θ : Var → IntFormula (Var ⊕ Par))
     (E : IntFormula (Var ⊕ Par)) : Set (RootedKripkePoset.{u, v} (Var ⊕ Par)) :=
   {K | ∃ N : RootedKripkePoset.{u, v} (Var ⊕ Par), N.Valid E ∧ K = kripkeSubst θ N}
 

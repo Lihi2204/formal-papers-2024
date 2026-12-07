@@ -1,10 +1,12 @@
 # Formalization of *Graph Neural Preconditioners for Iterative Solutions of Sparse Linear Systems*
 
-This directory contains a Lean 4 formalization of the mathematical theory in Jie Chen, *Graph Neural Preconditioners for Iterative Solutions of Sparse Linear Systems* (`arXiv:2406.00809v2`, submitted 2024-06-02, updated 2025-01-26, ICLR 2025 camera-ready).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a Lean 4 formalization of the mathematical theory in Jie Chen, *Graph Neural Preconditioners for Iterative Solutions of Sparse Linear Systems* (`arXiv:2406.00809v3`, submitted 2024-06-02, updated 2025-01-26, ICLR 2025 camera-ready).
 
 ## Formalization Notes
 
-Source: Jie Chen, *Graph Neural Preconditioners for Iterative Solutions of Sparse Linear Systems*, `arXiv:2406.00809v2` (submitted 2024-06-02, updated 2025-01-26; ICLR 2025 camera-ready `iclr2025_conference.tex`).
+Source: Jie Chen, *Graph Neural Preconditioners for Iterative Solutions of Sparse Linear Systems*, `arXiv:2406.00809v3` (submitted 2024-06-02, updated 2025-01-26; ICLR 2025 camera-ready `iclr2025_conference.tex`).
 
 ---
 
@@ -28,7 +30,7 @@ Source: Jie Chen, *Graph Neural Preconditioners for Iterative Solutions of Spars
 
 - **Lean counterexample**: In `Papers/arxiv_2406_00809/GraphNeuralPreconditioner.lean`, the theorem `Papers.arxiv_2406_00809.exists_gnpPreconditioner_not_neg_equivariant` constructs an explicit counterexample consisting of the invertible non-symmetric matrix
   $$A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix} \in \mathbb{R}^{2 \times 2}$$
-  (with Gershgorin scale factor $\gamma = 1$, so $\widehat{A} = A$), a zero-bias ReLU `GNPArchitecture 1 1 1` with scalar weights $W_1 = W_2 = U^{(1)} = [1]$ and $W^{(1)} = [0]$, and the vector $\mathbf{b} = (1, 0)^{\top} \in \mathbb{R}^2$. Evaluating the preconditioner gives
+  (with Gershgorin scale factor $\gamma = 2$, so $\widehat{A} = A / 2$), a zero-bias ReLU `GNPArchitecture 1 1 1` with scalar weights $W_1 = W_2 = U^{(1)} = [1]$ and $W^{(1)} = [0]$, and the vector $\mathbf{b} = (1, 0)^{\top} \in \mathbb{R}^2$. Evaluating the preconditioner gives
   $$\mathbf{M}(\mathbf{b}) = \begin{pmatrix} 1 \\ 0 \end{pmatrix} \quad\text{and}\quad \mathbf{M}((-1)\mathbf{b}) = \begin{pmatrix} 0 \\ 0 \end{pmatrix} \ne (-1)\mathbf{M}(\mathbf{b}).$$
 
 - **Sharp formulation**: With ReLU nonlinearities, $\mathbf{M}(\alpha \mathbf{b}) = \alpha \mathbf{M}(\mathbf{b})$ holds for all $\alpha > 0$ (which suffices for positive norm normalization of right-hand sides). Full nonzero scalar equivariance ($\alpha \ne 0$) holds if and only if $F$ is odd on $\sqrt{n}\mathbb{S}^{n-1}$—for example, when using an odd activation function such as $\tanh$ in zero-bias layers, or by antisymmetrizing $\widetilde{F}(\mathbf{u}) = \tfrac{1}{2}(F(\mathbf{u}) - F(-\mathbf{u}))$.
@@ -47,19 +49,25 @@ Source: Jie Chen, *Graph Neural Preconditioners for Iterative Solutions of Spars
    $$\text{Time-AUC} = \int_0^T [\log_{10} r(t) - \log_{10} \texttt{rtol}] \, dt \approx \sum_{i=1}^{\text{iters}} [\log_{10} r_i - \log_{10} \texttt{rtol}] (t_i - t_{i-1}),$$
    the intended discrete metric is $\sum_{i=0}^{\text{iters}} (\log_{10} r_i - \log_{10} \texttt{rtol})$, which is formalized in `Papers.arxiv_2406_00809.iterAUC`.
 
+3. **General complex focal-ellipse parameters (Appendix D, lines 466–482)**:
+   Appendix D states the Chebyshev minimax bound $\epsilon^{(m)}(\Sigma) \le C_m(a/d) / C_m(c/d)$ and asymptotic convergence factor $(a + \sqrt{a^2 - d^2}) / (c + \sqrt{c^2 - d^2})$ for a focal ellipse $E(c, d, a)$ excluding the origin. For general complex parameters $c, d \in \mathbb{C}$ with $\|d\| \le a$ and $0 \notin E(c, d, a)$—covering $c < 0$, vertical-axis ellipses ($d \in i\mathbb{R}$), and circular disks ($d = 0$, $0 \le a < \|c\|$)—the formalization defines:
+   - `chebyshevEllipseBound c d a m`: $T_m(a / \|d\|) / \|T_m(c / d)\|$ for $d \ne 0$, and its circular limit $(a / \|c\|)^m$ for $d = 0$;
+   - `complexEllipseConvergenceRate c d a`: $(a + \sqrt{a^2 - \|d\|^2}) / (C_{\mathrm{eff}}(c, d) + \sqrt{C_{\mathrm{eff}}(c, d)^2 - \|d\|^2})$ where $C_{\mathrm{eff}}(c, d) = (\|c - d\| + \|c + d\|)/2$, which specializes to $(a + \sqrt{a^2 - d^2}) / (|c| + \sqrt{c^2 - d^2})$ for real $c, d$, to $(a + \sqrt{a^2 - d_0^2}) / (|c| + \sqrt{c^2 + d_0^2})$ for vertical-axis $d = i d_0$, and to $a / \|c\|$ for $d = 0$.
+   Asymptotically ($\|d\| < a$), the ratio `chebyshevEllipseBound c d a m / (complexEllipseConvergenceRate c d a)^m` converges to $1$ for all $c, d \in \mathbb{C}$ (`tendsto_chebyshev_ratio_div_rate_pow`). Non-asymptotically, the sharp factor-$2$ bound holds for all collinear parameters $d = 0 \lor \operatorname{Im}(c / d) = 0$ (including all real $c, d$ with $|d| \le a < |c|$) and for even $m$ on vertical-axis ellipses, while general complex/vertical-axis parameters satisfy the explicit prefactor `chebyshevEllipseConst c d = 2 / (1 - \rho_c^{-2})` (`chebyshev_ratio_le_const_mul_rate_pow`).
+
 ## Source & Attribution
 
 - **Title**: *Graph Neural Preconditioners for Iterative Solutions of Sparse Linear Systems*
 - **Author(s)**: Jie Chen
 - **Copyright**: Copyright © 2024 Jie Chen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.00809 (`arXiv:2406.00809v2`, submitted 2024-06-02, updated 2025-01-26); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2406.00809 (`arXiv:2406.00809v3`, submitted 2024-06-02, updated 2025-01-26); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-- **Formalized scope**: All theoretical definitions, theorems, corollaries, and evaluation metrics in Sections 2.1–2.3, Section 3 (`Iter-AUC` and `Time-AUC`), and Appendices B–D of `arXiv:2406.00809v2` (submitted 2024-06-02, updated 2025-01-26) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- **Formalized scope**: All theoretical definitions, theorems, corollaries, and evaluation metrics in Sections 2.1–2.3, Section 3 (`Iter-AUC` and `Time-AUC`), and Appendices B–D of `arXiv:2406.00809v3` (submitted 2024-06-02, updated 2025-01-26) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Outside scope**: Empirical benchmarks on the SuiteSparse matrix collection, neural network training experiments, wall-clock timing comparisons, and PyAMG/AmgX evaluations (Sections 3–5 and Appendices E–F, as well as the external code repository link in Appendix A) are computational experiments outside the scope of this formalization.
 - **Scale-equivariance refinement**: In Section 2.3, positive scale-equivariance $\mathbf{M}(\alpha \mathbf{b}) = \alpha \mathbf{M}(\mathbf{b})$ ($\alpha > 0$) is proved unconditionally, while full nonzero scalar equivariance ($\alpha \ne 0$, including $\alpha < 0$) is characterized by odd symmetry of the inner network on the sphere $\sqrt{n}\mathbb{S}^{n-1}$ and shown to fail for $\alpha = -1$ under ReLU activations; see `## Formalization Notes`.
 
@@ -67,9 +75,8 @@ Source: Jie Chen, *Graph Neural Preconditioners for Iterative Solutions of Spars
 
 | File | Paper Reference | Contents & Key Declarations |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2406_00809.lean` | Entire paper | Top-level module re-exporting the formalization files below. |
 | `Papers/arxiv_2406_00809/FlexibleGMRES.lean` | Section 2.1, Appendix B (Algorithm 1), Appendix C | Nonlinear-preconditioned Arnoldi basis (`nonlinearPrecondBasis`), unrestarted breakdown-free FGMRES runs (`IsUnrestartedFGMRESRun`), thin-$Q$ residual projector (`IsThinQFactor`, `fgmresResidual_eq_sub_thinQ_proj`, `norm_fgmresResidual_sub_le_thinQ_diff`), minimax polynomial error (`minimaxResidualPolyError`), Theorem 1 (`thm_fgmres`), Corollary 2 (`cor_fgmres`), and a `Fin 2` non-vacuity witness (`nonvacuity_fin_two`). |
 | `Papers/arxiv_2406_00809/TrainingDistribution.lean` | Section 2.2 (*Training Data Generation*) | Isotropic Gaussian pushforwards (`law_mulVec_isotropic`, `law_inv_solution_isotropic`), thin-SVD pseudoinverse (`pinv_eq_of_thin_svd`), Arnoldi training samples $\mathbf{x} = \mathbf{V}_m \mathbf{Z}_m \mathbf{S}_m^{-1} \boldsymbol{\varepsilon}$ (`arnoldiTrainingSample`), subspace memberships (`arnoldiTrainingSample_mem_range`, `toEuclideanLin_arnoldiTrainingSample_mem_range`), Gaussian covariance laws (`law_arnoldiTrainingSample`, `law_mulVec_arnoldiTrainingSample`), orthogonal projector property of $\boldsymbol{\Sigma}_m^{\mathbf{b}}$ (`isOrthogonalProjector_arnoldiTrainingBCov`), balanced $\tfrac{1}{2}$-mixture measure (`gnpMixtureMeasure`, `isProbabilityMeasure_gnpMixtureMeasure`), and a two-dimensional non-vacuity witness (`exists_nontrivial_rankOne_arnoldiTrainingBCov`). |
 | `Papers/arxiv_2406_00809/GraphNeuralPreconditioner.lean` | Section 2.3 (*Scale-Equivariant Graph Neural Preconditioner*), Section 3 (*Evaluation metrics*) | Gershgorin normalization $\widehat{\mathbf{A}} = \mathbf{A}/\gamma$ and spectral-radius bound (`gershgorinScaleFactor`, `normalizedAdjacency`, `norm_eigenvalue_le_gershgorinScaleFactor`, `norm_eigenvalue_normalizedAdjacency_le_one`), `GCONV` and `Res-GCONV` layers (`gcnLayer`, `resGConvLayer`), 2-layer MLP encoder/decoder and $L$-layer ReLU backbone (`MLP2Layer`, `GNPArchitecture`, `gnpBackbone`, `gnpBackbone_smul_nonneg_of_zero_bias`), sphere input scaling and back-scaling (`inputScale`, `outputBackScale`, `scaleEquivariantOperator`, `gnpPreconditioner`), positive scale-equivariance (`scaleEquivariantOperator_smul_pos`), odd-symmetry characterization on $\sqrt{n}\mathbb{S}^{n-1}$ (`scaleEquivariantOperator_smul_iff_odd_on_sphere`), negative-scalar counterexample (`exists_gnpPreconditioner_not_neg_equivariant`), and evaluation metrics (`relativeResidual`, `iterAUC`, `timeAUC`, `timeAUCApprox`, `iterAUC_nonneg`, `timeAUC_eq_timeAUCApprox_of_piecewiseConst`). |
-| `Papers/arxiv_2406_00809/ChebyshevConvergence.lean` | Appendix D | Chebyshev-polynomial upper bound on the minimax residual polynomial error over ellipses $E(c, d, a)$ excluding the origin (`minimaxResidualPolyError_le_chebyshev_ratio`), asymptotic exponential decay rate $\left(\frac{a + \sqrt{a^2 - d^2}}{c + \sqrt{c^2 - d^2}}\right)^m$, and combination with Corollary 2 to establish exponential residual decay for FGMRES. |
-| `## Formalization Notes` | Section 2.3 (Equation (8)), Section 2.1, Section 3 | Analysis and counterexample for negative-scalar equivariance under ReLU activations, plus minor typographical notes on $\mathbf{Z}_m$ dimensions and `Iter-AUC` grouping parentheses. |
+| `Papers/arxiv_2406_00809/ChebyshevConvergence.lean` | Appendix D | General complex Chebyshev-polynomial upper bound on the minimax residual polynomial error over focal ellipses $E(c, d, a)$ excluding the origin (`chebyshevEllipseBound`, `minimaxResidualPolyError_le_chebyshev_ratio`), complex convergence factor (`complexEllipseConvergenceRate`, covering real $c > 0$, $c < 0$, vertical-axis $d \in i\mathbb{R}$, and circular $d = 0$), non-asymptotic and asymptotic exponential decay bounds (`chebyshev_ratio_le_const_mul_rate_pow`, `chebyshev_ratio_le_two_mul_rate_pow`, `tendsto_chebyshev_ratio_div_rate_pow`), combination with Corollary 2 for FGMRES (`fgmres_chebyshev_convergence_bound`, `fgmres_exponential_convergence_bound`, `fgmres_asymptotic_exponential_convergence_bound`), and `Fin 2` non-vacuity witnesses (`nonvacuity_chebyshev_fin_two`, `nonvacuity_chebyshev_complex_cases_fin_two`). |
+| `## Formalization Notes` | Section 2.3 (Equation (8)), Section 2.1, Section 3, Appendix D | Analysis and counterexample for negative-scalar equivariance under ReLU activations, minor typographical notes on $\mathbf{Z}_m$ dimensions and `Iter-AUC` grouping parentheses, and complex focal-ellipse extension for Appendix D. |

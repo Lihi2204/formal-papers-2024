@@ -36,7 +36,7 @@ Section 3.2):
 ## Source correspondence
 
 Corresponds to the first-moment identity, discounted-drift martingale, and Riccati asymptotic
-preliminaries in Section 3.2 (`\label{tail_fatness}`) of
+preliminaries in Section 3.2 of
 `CIR_independent_new12022024.tex` (`arXiv:2402.07503`).
 
 ## Formalization notes

@@ -25,8 +25,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalizes the deterministic analysis of the antimicrobial resistance (AMR) plasmid-reversal model
 of Builes, Romero-Leiton, and Valencia (`arXiv:2411.05235v1`, Section 2 and Section 3.2):
 
-1. **Coupled `(S, R)` system and constant-population reduction (`\eqref{model-gen}` →
-   `\eqref{model-det}`)**: `SolvesCoupledAMR`, exponential decay of `S(t) + R(t) - N`, conservation
+1. **Coupled `(S, R)` system and constant-population reduction (Eq. (1) →
+   Eq. (2))**: `SolvesCoupledAMR`, exponential decay of `S(t) + R(t) - N`, conservation
    `S(t) + R(t) = N`, and equivalence with `SolvesODE (amrDrift N μ γ β ε)`.
 2. **Barrier Lyapunov function and `(0, N)` invariance**: `detBarrierLyapunov`, boundary blowup at
    `0⁺` and `N⁻`, linear bound `L_d V(R) ≤ max(γ + μ, β N) V(R)`, and global existence, `(0, N)`
@@ -64,10 +64,10 @@ of Builes, Romero-Leiton, and Valencia (`arXiv:2411.05235v1`, Section 2 and Sect
 ## Source correspondence
 
 `main.tex` (`arXiv:2411.05235v1`):
-* Coupled system `\eqref{model-gen}` and reduction (`main.tex:85-98`): `SolvesCoupledAMR`,
+* Coupled system Eq. (1) and reduction (`main.tex:85-98`): `SolvesCoupledAMR`,
   `SolvesCoupledAMR.add_sub_eq_mul_exp`, `SolvesCoupledAMR.add_eq_const`,
   `SolvesCoupledAMR.solvesODE`, `SolvesODE.solvesCoupledAMR`, `solvesCoupledAMR_iff_solvesODE`.
-* Equilibria `\eqref{eq-det}` and invariance (`main.tex:150-179`): `amrDrift_eq_zero_iff`,
+* Equilibria Eq. (5) and invariance (`main.tex:150-179`): `amrDrift_eq_zero_iff`,
   `detBarrierLyapunov`, `detLyapunovOp_detBarrierLyapunov_le`, `det_invariance`.
 * Asymptotic stability (`main.tex:187-206`): `hasDerivAt_amrDrift`, `deriv_amrDrift_zero`,
   `deriv_amrDrift_detEndemicEquilibrium_neg`, `det_asymptotic_stability_zero_Ioo`,
@@ -1155,7 +1155,7 @@ end Persistence
 
 section AsymptoticStability
 
-/-- Equilibrium characterization (`\eqref{eq-det}`): away from `1 + ε * R = 0` and for
+/-- Equilibrium characterization (Eq. (5)): away from `1 + ε * R = 0` and for
 `β + ε * (γ + μ) ≠ 0`, `amrDrift N μ γ β ε R = 0 ↔ R = 0 ∨ R = detEndemicEquilibrium N μ γ β ε`. -/
 theorem amrDrift_eq_zero_iff {N μ γ β ε R : ℝ}
     (hpole : 1 + ε * R ≠ 0) (hden : β + ε * (γ + μ) ≠ 0) :

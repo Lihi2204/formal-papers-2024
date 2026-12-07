@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 This module formalizes the backwards-degree regularity family `\mathcal{N}_j`, the step-triangle
 subfamily `\mathcal{N}_i^*`, the step-fiber resplicing decomposition `\mathcal{E}_i`, and the
 sharp `7 n² q³` martingale-difference bound outside `\mathcal{N}_i^*` for the vertex-exposure
-martingale of `maxTriangleMatchingSize` in `G(Fin n, q)` (`arXiv:2405.13914v1`, Section 6):
+martingale of `maxTriangleMatchingSize` in `G(Fin n, q)` (`arXiv:2405.13914v2`, Section 6):
 
 1. **Backwards-degree regularity `\mathcal{N}_j` and prefix edge bound**:
    backwards neighbor finsets `backwardsNeighbors`, prefix regularity `IsBackwardsRegular`, and

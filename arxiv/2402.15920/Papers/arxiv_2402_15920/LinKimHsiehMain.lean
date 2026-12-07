@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eric A. Carlen, Michael P. Loss, "On an
-   inequality of Lin, Kim and Hsieh and Strong Subadditivity", arXiv:2402.15920 (v1),
+   inequality of Lin, Kim and Hsieh and Strong Subadditivity", arXiv:2402.15920 (v2),
    https://arxiv.org/abs/2402.15920. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Topology.Instances.Matrix
 
 This module completes the proof of Theorem 1.1 (`\label{LKHTh}`, `\eqref{LKH1}`) and Remark 1.1
 (`\label{Rem1}`) of Eric A. Carlen and Michael P. Loss, *"On an inequality of Lin, Kim and Hsieh
-and Strong Subadditivity"* (`arXiv:2402.15920v1`):
+and Strong Subadditivity"* (`arXiv:2402.15920v2`):
 $$\rho_1^{-1} \otimes \sigma_{23} \le \rho_{12}^{-1} \otimes \sigma_3.$$
 
 ## Main declarations

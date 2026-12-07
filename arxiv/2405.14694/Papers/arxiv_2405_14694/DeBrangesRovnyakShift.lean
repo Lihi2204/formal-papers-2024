@@ -48,8 +48,7 @@ following Sections 1 and 3 of Joshi and Sholapurkar (`arXiv:2405.14694`).
   - Polynomial density in $\mathcal{H}(b)$: `dense_span_hardyBasis_deBrangesRovnyakSpace`.
   - Shift invariance of $\mathcal{H}(b)$: `hardyShift_mem_deBrangesRovnyakSpace`,
     `deBrangesRovnyakShift`.
-* `CH_operators_and_deBR_spaces.tex` (Section 3, Proposition 3.2,
-  `\label{p2}`, lines 413–429):
+* `CH_operators_and_deBR_spaces.tex` (Section 3, Proposition 3.2, lines 413–429):
   - `defectOperator_deBrangesRovnyakShift_apply`, `defectOperator_deBrangesRovnyakShift_sStarB`,
     `finrank_range_defectOperator_deBrangesRovnyakShift`.
 -/

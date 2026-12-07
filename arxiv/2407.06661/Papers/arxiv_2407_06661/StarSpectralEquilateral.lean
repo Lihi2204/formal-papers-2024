@@ -25,7 +25,7 @@ import TauCeti.Topology.Algebra.Module.LinearPMap.GraphCore
 # Standard Spectral Representation for Equilateral Star Networks
 
 This module formalizes Section 5.1 of Ammari--Bonnetier--Duca
-(`arXiv:2407.06661v1`) for equilateral star networks (`L j = 1`, `1 ≤ D < N`, `kMinus < 0`)
+(`arXiv:2407.06661v2`) for equilateral star networks (`L j = 1`, `1 ≤ D < N`, `kMinus < 0`)
 under standard Lean axioms: off-axis root exclusion, normalized modes
 `φ^{r, n}`, `ρ^{r, n}`, `φ^{2n}`, `φ^{2n+1}`, and fundamental mode `ψ_fund`, and the complete
 eigenbasis (`starEquilateralHilbertBasis`, Proposition `\label{base}` + counterexamples).

@@ -32,31 +32,30 @@ discrepancies recorded in `README.md#formalization-notes` for Garetto and Sabitb
 
 - `Papers.arxiv_2405_04927.erratum_prop_schur_not_unitary`: no unitary matrix conjugates the
   constant-root `m = 2` companion symbol `A(t, 0)` to its upper-triangular Schur form `P(t, 0)`
-  (disproving "unitary" in `Prop_Schur_decomposition`, lines 425 and 578).
-- `Papers.arxiv_2405_04927.erratum_cor_roots_bracket`: `Corollary 3.3` (`\label{cor_roots}`,
-  lines 328, 855, 869) prints `D_t λ_{m-1} ⟨ξ⟩` instead of `D_t λ_{m-1} ⟨ξ⟩⁻¹`.
-- `Papers.arxiv_2405_04927.erratum_remark_m3_nonconst_root`: Section 3.2 `Remark 3.4`
+  (disproving "unitary" in Proposition 2.1, lines 425 and 578).
+- `Papers.arxiv_2405_04927.erratum_cor_roots_bracket`: Corollary 3.3 (lines 328, 855, 869)
+  prints `D_t λ_{m-1} ⟨ξ⟩` instead of `D_t λ_{m-1} ⟨ξ⟩⁻¹`.
+- `Papers.arxiv_2405_04927.erratum_remark_m3_nonconst_root`: Section 3.2 Remark 3.4
   (lines 995–996) fails for order-0 time-dependent perturbations `λ₀(t, ξ) = ξ₀ + t`.
-- `Papers.arxiv_2405_04927.erratum_ex33_sign_dx3`: `Example 3.5` (`\label{ex_3_3}`, line 1157)
-  and `Example 4.4` (line 1444) print `+a(t)b(t) D_x^3` instead of `-a(t)b(t) D_x^3`, breaking
+- `Papers.arxiv_2405_04927.erratum_ex33_sign_dx3`: Example 3.5 (line 1157)
+  and Example 4.4 (line 1444) print `+a(t)b(t) D_x^3` instead of `-a(t)b(t) D_x^3`, breaking
   characteristic polynomial factorization whenever `a(0)b(0) ≠ 0`.
-- `Papers.arxiv_2405_04927.erratum_example_cos_sq_unrepaired`: Section 4.1 `Example 4.2`
+- `Papers.arxiv_2405_04927.erratum_example_cos_sq_unrepaired`: Section 4.1 Example 4.2
   (`cos²(t)`, lines 1368, 1370) violates `MeetsHyperbolicLevi` when `a_{0,1} = i sin(t)`.
 - `Papers.arxiv_2405_04927.erratum_section_4_2_zero_root`: Section 4.2 zero-root operator
   (lines 1419–1421) violates `MeetsHyperbolicLevi` under `a_{0,2} + a_{1,1} + a_{2,0} = 0` when
   `a_{0,2} ≠ 0`.
-- `Papers.arxiv_2405_04927.erratum_ex_order_two_unrepaired`: `Example 4.1` (`\label{ex-order-2}`,
-  line 1330) fails when `a_{0,1}(t) = -i t^0 = -i` instead of `-i (2) t^1` for `α = 1` on `[0, 1]`.
+- `Papers.arxiv_2405_04927.erratum_ex_order_two_unrepaired`: Example 4.1 (line 1330) fails when
+  `a_{0,1}(t) = -i t^0 = -i` instead of `-i (2) t^1` for `α = 1` on `[0, 1]`.
 
 ## Source correspondence
 
 - `higher-order-pseudos-final.tex` (`arXiv:2405.04927v1`):
-  - Proposition 2.1 (`\label{Prop_Schur_decomposition}`, Section 2.1, lines 425, 578).
-  - Corollary 3.3 (`\label{cor_roots}`, Section 3.1, lines 328, 855, 869).
+  - Proposition 2.1 (Section 2.1, lines 425, 578).
+  - Corollary 3.3 (Section 3.1, lines 328, 855, 869).
   - Remark 3.4 (Section 3.2, lines 995–996).
-  - Example 3.5 (`\label{ex_3_3}`, Section 3.2, line 1157) and Example 4.4 (Section 4.2,
-    line 1444).
-  - Example 4.1 (`\label{ex-order-2}`, Section 4.1, lines 1318, 1330–1345).
+  - Example 3.5 (Section 3.2, line 1157) and Example 4.4 (Section 4.2, line 1444).
+  - Example 4.1 (Section 4.1, lines 1318, 1330–1345).
   - Example 4.2 (`cos²(t)` / `1 + sin²(t)`, Section 4.1, lines 1368, 1370).
   - Section 4.2 zero-root operator (lines 1410, 1419–1421).
 -/
@@ -162,39 +161,46 @@ private lemma symbol_neg_one_not_bounded (l : Symbol 1 ℂ ℂ (-1)) {c : ℝ} (
   have hmul : c * R = C + 1 := by dsimp [R]; field_simp [hc.ne']
   linarith
 
-/-- **Erratum 0 (`Prop_Schur_decomposition`, lines 425 & 578)**:
-Proposition `Prop_Schur_decomposition` asserts that `T(t, ξ)` is unitary (`Tᴴ T = I`). For
+/-- Principal-part companion symbols for the `m = 2` non-unitarity counterexample. -/
+abbrev erratumPropSchurAprin (n : ℕ) : ∀ j : Fin 2, ℝ → Symbol n ℂ ℂ ((2 - j.1 : ℕ) : ℝ) :=
+  fun j _ ↦
+    if h : j.1 = 0 then
+      Symbol.inclusion (by rw [h]; norm_num) (-japaneseBracket n ℂ 2)
+    else
+      Symbol.inclusion (by rw [show j.1 = 1 by omega]; norm_num) ((2 : ℂ) • japaneseBracket n ℂ 1)
+
+/-- **Erratum 0 (Proposition 2.1, lines 425 & 578)**:
+Proposition 2.1 asserts that `T(t, ξ)` is unitary (`Tᴴ T = I`). For
 `m = 2`, repeated real root `λ₀ = λ₁ = ⟨ξ⟩`, and principal companion matrix `A(t, 0)` at `ξ = 0`,
 not only is `T(t, 0)` non-unitary, no unitary `2 × 2` matrix `U` satisfies
 `U⁻¹ * A(t, 0) * U = P(t, 0)`. -/
 theorem erratum_prop_schur_not_unitary (n : ℕ) (t : ℝ) (x : CoordinateSpace n) :
-    let lam : ℕ → ℝ → Symbol n ℂ ℂ 1 := fun _ _ ↦ japaneseBracket n ℂ 1
-    let Aprin : ∀ j : Fin 2, ℝ → Symbol n ℂ ℂ ((2 - j.1 : ℕ) : ℝ) := fun j _ ↦
-      if h : j.1 = 0 then
-        Symbol.inclusion (by rw [h]; norm_num) (-japaneseBracket n ℂ 2)
-      else
-        Symbol.inclusion (by rw [show j.1 = 1 by omega]; norm_num) ((2 : ℂ) • japaneseBracket n ℂ 1)
-    let T0 := evalSymMatrix (m := 2) (schurMatrixSym lam) t x 0
-    let A0 := evalSymMatrix (companionMatrixSym Aprin) t x 0
-    let P0 := evalSymMatrix (m := 2) (upperTriPrincipalSym lam) t x 0
-    T0.conjTranspose * T0 ≠ 1 ∧
-      ¬ ∃ U : Matrix (Fin 2) (Fin 2) ℂ, U.conjTranspose * U = 1 ∧ U⁻¹ * A0 * U = P0 := by
-  intro lam Aprin T0 A0 P0
+    (evalSymMatrix (m := 2) (schurMatrixSym (constBracketLam n)) t x 0).conjTranspose *
+        evalSymMatrix (m := 2) (schurMatrixSym (constBracketLam n)) t x 0 ≠ 1 ∧
+      ¬ ∃ U : Matrix (Fin 2) (Fin 2) ℂ, U.conjTranspose * U = 1 ∧
+        U⁻¹ * evalSymMatrix (companionMatrixSym (erratumPropSchurAprin n)) t x 0 * U =
+          evalSymMatrix (m := 2) (upperTriPrincipalSym (constBracketLam n)) t x 0 := by
+  let lam := constBracketLam n
+  let Aprin := erratumPropSchurAprin n
+  let T0 := evalSymMatrix (m := 2) (schurMatrixSym lam) t x 0
+  let A0 := evalSymMatrix (companionMatrixSym Aprin) t x 0
+  let P0 := evalSymMatrix (m := 2) (upperTriPrincipalSym lam) t x 0
   refine ⟨schurMatrixSym_not_unitary_two t x, ?_⟩
   have hA0 : A0 = sylvesterCompanion (1 : ℂ) ![-1, 2] := by
     dsimp only [A0]
     rw [evalSymMatrix_companionMatrixSym]
     have hjb : jbScalar (0 : CoordinateSpace n) = 1 := jbScalar_zero
     rw [hjb]
-    congr 1; funext j; fin_cases j <;>
-      simp [bPrincipalSym_def, bFullSym_def, Aprin, coefficient_japaneseBracket]
+    congr 1; funext j; fin_cases j <;> simp [bPrincipalSym_def, bFullSym_def, Aprin,
+      erratumPropSchurAprin, coefficient_japaneseBracket]
   have hP0 : P0 = upperTriangularPrincipal (1 : ℂ) (fun _ : Fin 2 ↦ (1 : ℂ)) := by
     dsimp only [P0]
     rw [evalSymMatrix_upperTriPrincipalSym]
     have hjb : jbScalar (0 : CoordinateSpace n) = 1 := jbScalar_zero
     have hlam : (fun k : Fin 2 ↦ ((lam k.1 t).coefficient (x, 0)) 1) = fun _ ↦ (1 : ℂ) := by
-      funext k; simp [lam, coefficient_japaneseBracket]
+      funext k; simp [lam, constBracketLam_apply, coefficient_japaneseBracket]
     rw [hjb, hlam]
+  change ¬ ∃ U : Matrix (Fin 2) (Fin 2) ℂ, U.conjTranspose * U = 1 ∧ U⁻¹ * A0 * U = P0
   rw [hA0, hP0]
   rintro ⟨U, hU, hconj⟩
   have hU2 : U * U.conjTranspose = 1 := mul_eq_one_comm.mp hU
@@ -203,62 +209,84 @@ theorem erratum_prop_schur_not_unitary (n : ℕ) (t : ℝ) (x : CoordinateSpace 
   exact not_exists_unitary_conj_sylvesterCompanion_eq_upperTriangularPrincipal
     ⟨U, hU, hU2, hconj⟩
 
-/-- **Erratum 1 (`Corollary 3.3` / `\label{cor_roots}`, lines 328, 855, 869)**:
+/-- Characteristic roots `λ_0(t, ξ) = t ⟨ξ⟩⁻¹`, `λ_1 = 0` for the Corollary 3.3 bracket
+counterexample. -/
+abbrev erratumCorRootsLam : ℕ → ℝ → Symbol 1 ℂ ℂ 1
+  | 0, t => Symbol.inclusion (by norm_num : (-1 : ℝ) ≤ 1) ((t : ℂ) • japaneseBracket 1 ℂ (-1))
+  | _ + 1, _ => 0
+
+/-- Time derivatives `∂_t λ_0(t, ξ) = ⟨ξ⟩⁻¹`, `∂_t λ_1 = 0` for the Corollary 3.3 bracket
+counterexample. -/
+abbrev erratumCorRootsDlam : ℕ → ℝ → Symbol 1 ℂ ℂ 1
+  | 0, _ => Symbol.inclusion (by norm_num : (-1 : ℝ) ≤ 1) (japaneseBracket 1 ℂ (-1))
+  | _ + 1, _ => 0
+
+/-- Principal-part symbols `A_{(2-j)}` for the Corollary 3.3 bracket counterexample. -/
+abbrev erratumCorRootsAprin : ∀ j : Fin 2, ℝ → Symbol 1 ℂ ℂ ((2 - j.1 : ℕ) : ℝ) := fun j t ↦
+  if h : j.1 = 0 then 0 else Symbol.inclusion (by rw [show j.1 = 1 by omega]; norm_num)
+    ((t : ℂ) • japaneseBracket 1 ℂ (-1))
+
+/-- Full operator symbols `A_{2-j}` for the Corollary 3.3 bracket counterexample. -/
+abbrev erratumCorRootsA : ∀ j : Fin 2, ℝ → Symbol 1 ℂ ℂ ((2 - j.1 : ℕ) : ℝ) := fun j t ↦
+  if h : j.1 = 0 then
+    (-I : ℂ) • Symbol.inclusion (by rw [h]; norm_num) (japaneseBracket 1 ℂ 1)
+  else erratumCorRootsAprin j t
+
+/-- Reduced lower-order difference `Bdiff` for the Corollary 3.3 bracket counterexample. -/
+abbrev erratumCorRootsBdiff : Fin 2 → ℝ → Symbol 1 ℂ ℂ 0 := fun j _ ↦
+  if j.1 = 0 then (-I : ℂ) • oneSym0 1 else 0
+
+/-- **Erratum 1 (Corollary 3.3, lines 328, 855, 869)**:
 with `n = 1, m = 2, T = 1`, `λ_0(t, ξ) = t ⟨ξ⟩⁻¹`, `λ_1 = 0`, `A_2 = -i ⟨ξ⟩¹`, `A_1 = t ⟨ξ⟩⁻¹`:
 1. `IsHigherOrderHyperbolicOp` holds and `dlam r t = 0` vacuously for `r < 2 - 2`;
 2. the printed bracket expression `d_{2, 1} - (D_t λ_0) ⟨ξ⟩` vanishes identically in `S⁻¹`;
 3. yet `d_{2, 1} - e_{2, 1} = -i (1 - ⟨ξ⟩⁻²) ∉ S⁻¹`, so `¬ MeetsHyperbolicLevi 1 Bdiff lam dlam`.
 -/
 theorem erratum_cor_roots_bracket :
-    let lam : ℕ → ℝ → Symbol 1 ℂ ℂ 1
-      | 0, t => Symbol.inclusion (by norm_num : (-1 : ℝ) ≤ 1)
-          ((t : ℂ) • japaneseBracket 1 ℂ (-1))
-      | _ + 1, _ => 0
-    let dlam : ℕ → ℝ → Symbol 1 ℂ ℂ 1
-      | 0, _ => Symbol.inclusion (by norm_num : (-1 : ℝ) ≤ 1) (japaneseBracket 1 ℂ (-1))
-      | _ + 1, _ => 0
-    let Aprin : ∀ j : Fin 2, ℝ → Symbol 1 ℂ ℂ ((2 - j.1 : ℕ) : ℝ) := fun j t ↦
-      if h : j.1 = 0 then 0 else Symbol.inclusion (by rw [show j.1 = 1 by omega]; norm_num)
-        ((t : ℂ) • japaneseBracket 1 ℂ (-1))
-    let A : ∀ j : Fin 2, ℝ → Symbol 1 ℂ ℂ ((2 - j.1 : ℕ) : ℝ) := fun j t ↦
-      if h : j.1 = 0 then
-        (-I : ℂ) • Symbol.inclusion (by rw [h]; norm_num) (japaneseBracket 1 ℂ 1)
-      else Aprin j t
-    let Bdiff : Fin 2 → ℝ → Symbol 1 ℂ ℂ 0 := fun j _ ↦
-      if j.1 = 0 then (-I : ℂ) • oneSym0 1 else 0
-    IsHigherOrderHyperbolicOp 1 A Aprin Bdiff lam dlam ∧
-    (∀ r < 2 - 2, ∀ t ∈ Icc 0 1, dlam r t = 0) ∧
+    IsHigherOrderHyperbolicOp 1 erratumCorRootsA erratumCorRootsAprin erratumCorRootsBdiff
+      erratumCorRootsLam erratumCorRootsDlam ∧
+    (∀ r < 2 - 2, ∀ t ∈ Icc 0 1, erratumCorRootsDlam r t = 0) ∧
     (∀ t ∈ Icc 0 1,
-      Symbol.inclusion (by norm_num : (0 : ℝ) ≤ 1 + 1) (dLastRowSym lam Bdiff 0 t) -
-        (-I : ℂ) • ((dlam 0 t).comp (japaneseBracket 1 ℂ 1)) =
+      Symbol.inclusion (by norm_num : (0 : ℝ) ≤ 1 + 1)
+          (dLastRowSym erratumCorRootsLam erratumCorRootsBdiff 0 t) -
+        (-I : ℂ) • ((erratumCorRootsDlam 0 t).comp (japaneseBracket 1 ℂ 1)) =
         Symbol.inclusion (by norm_num : (-1 : ℝ) ≤ 1 + 1) (0 : Symbol 1 ℂ ℂ (-1))) ∧
-    ¬ MeetsHyperbolicLevi 1 Bdiff lam dlam := by
-  intro lam dlam Aprin A Bdiff
+    ¬ MeetsHyperbolicLevi 1 erratumCorRootsBdiff erratumCorRootsLam erratumCorRootsDlam := by
+  let lam := erratumCorRootsLam
+  let dlam := erratumCorRootsDlam
+  let Aprin := erratumCorRootsAprin
+  let A := erratumCorRootsA
+  let Bdiff := erratumCorRootsBdiff
   have hHyp : IsHigherOrderHyperbolicOp 1 A Aprin Bdiff lam dlam := by
     have hAprin_c : ∀ j : Fin 2, ContinuousOnUniform (Icc 0 1) (Aprin j) := fin2_forall
-      (continuousOnUniform_congr (continuousOnUniform_zero (Icc 0 1)) fun t ↦ by simp [Aprin])
+      (continuousOnUniform_congr (continuousOnUniform_zero (Icc 0 1))
+        fun t ↦ by simp [Aprin, erratumCorRootsAprin])
       (continuousOnUniform_congr ((continuousOnUniform_real_smul continuousOn_id
         (isUniform_japaneseBracket (-1))).inclusion (by norm_num [Fin.val_one]))
-        fun t ↦ by simp [Aprin])
+        fun t ↦ by simp [Aprin, erratumCorRootsAprin])
     have hA_c : ∀ j : Fin 2, ContinuousOnUniform (Icc 0 1) (A j) := fin2_forall
       (continuousOnUniform_congr (continuousOnUniform_const (Icc 0 1)
         (((isUniform_japaneseBracket 1).inclusion (by norm_num [Fin.val_zero])).smul (-I : ℂ)))
-        fun t ↦ by simp [A])
-      (continuousOnUniform_congr (hAprin_c 1) fun t ↦ by simp [A])
+        fun t ↦ by simp [A, erratumCorRootsA])
+      (continuousOnUniform_congr (hAprin_c 1) fun t ↦ by simp [A, erratumCorRootsA, Aprin])
     have hB_c : ∀ j : Fin 2, ContinuousOnUniform (Icc 0 1) (Bdiff j) := fin2_forall
       (continuousOnUniform_congr (continuousOnUniform_const (Icc 0 1)
-        (isUniform_oneSym0.smul (-I : ℂ))) fun t ↦ by simp [Bdiff])
-      (continuousOnUniform_congr (continuousOnUniform_zero (Icc 0 1)) fun t ↦ by simp [Bdiff])
+        (isUniform_oneSym0.smul (-I : ℂ))) fun t ↦ by simp [Bdiff, erratumCorRootsBdiff])
+      (continuousOnUniform_congr (continuousOnUniform_zero (Icc 0 1))
+        fun t ↦ by simp [Bdiff, erratumCorRootsBdiff])
     rw [isHigherOrderHyperbolicOp_iff]
     refine ⟨one_pos, le_rfl, le_rfl, hA_c, hAprin_c, ?_, hB_c, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · exact fin2_forall
-        (fun _ _ ↦ by simpa only [Aprin, Fin.val_zero, ↓reduceDIte] using isSpatialConst_zero _)
-        (fun _ _ ↦ by simpa only [Aprin, Fin.val_one, one_ne_zero, ↓reduceDIte] using
-          ((isSpatialConst_japaneseBracket (-1)).smul _).inclusion _)
+        (fun _ _ ↦ by simpa only [Aprin, erratumCorRootsAprin, Fin.val_zero, ↓reduceDIte] using
+          isSpatialConst_zero _)
+        (fun _ _ ↦ by simpa only [Aprin, erratumCorRootsAprin, Fin.val_one, one_ne_zero,
+          ↓reduceDIte] using ((isSpatialConst_japaneseBracket (-1)).smul _).inclusion _)
     · refine fin2_forall (fun t _ ↦ bFull_sub_bPrincipal_eq fun x ξ ↦ ?_)
-        (fun t _ ↦ bFull_sub_bPrincipal_eq fun x ξ ↦ by simp [A, Bdiff])
-      simp only [A, Aprin, Bdiff, Fin.val_zero, Nat.cast_zero, Nat.cast_ofNat, ↓reduceDIte,
-        ↓reduceIte, Symbol.coefficient_smul, Symbol.coefficient_inclusion, Symbol.coefficient_zero,
+        (fun t _ ↦ bFull_sub_bPrincipal_eq fun x ξ ↦ by
+          simp [A, erratumCorRootsA, Aprin, Bdiff, erratumCorRootsBdiff])
+      simp only [A, erratumCorRootsA, Aprin, erratumCorRootsAprin, Bdiff, erratumCorRootsBdiff,
+        Fin.val_zero, Nat.cast_zero, Nat.cast_ofNat, ↓reduceDIte, ↓reduceIte,
+        Symbol.coefficient_smul, Symbol.coefficient_inclusion, Symbol.coefficient_zero,
         Pi.smul_apply, Pi.zero_apply, smul_apply, zero_apply, smul_eq_mul,
         coefficient_japaneseBracket, coefficient_oneSym0, ContinuousLinearMap.id_apply, mul_one,
         sub_zero]
@@ -276,25 +304,27 @@ theorem erratum_cor_roots_bracket :
     · rintro (_ | k) t _ <;> first
         | exact (isSpatialConst_japaneseBracket (-1)).inclusion _ | exact isSpatialConst_zero 1
     · exact fin2_forall (fun t _ x ξ ↦ by
-        simp only [lam, Symbol.coefficient_inclusion, Symbol.coefficient_smul, Pi.smul_apply,
-          smul_apply, smul_eq_mul, coefficient_japaneseBracket, ContinuousLinearMap.id_apply,
-          mul_one, ← Complex.ofReal_mul, Complex.ofReal_im])
-        (fun t _ x ξ ↦ by simp [lam])
+        simp only [lam, erratumCorRootsLam, Symbol.coefficient_inclusion, Symbol.coefficient_smul,
+          Pi.smul_apply, smul_apply, smul_eq_mul, coefficient_japaneseBracket,
+          ContinuousLinearMap.id_apply, mul_one, ← Complex.ofReal_mul, Complex.ofReal_im])
+        (fun t _ x ξ ↦ by simp [lam, erratumCorRootsLam])
     · intro t _ x ξ
-      simp only [Fin.sum_univ_two, Fin.val_zero, Fin.val_one, Fin.prod_univ_two, Aprin, lam,
-        one_ne_zero, ↓reduceDIte, Symbol.coefficient_inclusion, Symbol.coefficient_smul,
-        Symbol.coefficient_zero, Pi.smul_apply, Pi.zero_apply, smul_apply, zero_apply,
-        smul_eq_mul, coefficient_japaneseBracket, ContinuousLinearMap.id_apply, mul_one]
+      simp only [Fin.sum_univ_two, Fin.val_zero, Fin.val_one, Fin.prod_univ_two, Aprin,
+        erratumCorRootsAprin, lam, erratumCorRootsLam, one_ne_zero, ↓reduceDIte,
+        Symbol.coefficient_inclusion, Symbol.coefficient_smul, Symbol.coefficient_zero,
+        Pi.smul_apply, Pi.zero_apply, smul_apply, zero_apply, smul_eq_mul,
+        coefficient_japaneseBracket, ContinuousLinearMap.id_apply, mul_one]
       exact poly_factor_two _ _ _ _ (by ring) (by ring)
   refine ⟨hHyp, fun r hr ↦ by omega, fun t _ ↦ ?_, fun hLevi ↦ ?_⟩
   · apply symbol_scalar_ext; intro x ξ
-    have hT := schurMatrixSym_two_entries (n := 1) lam t
+    have hT := schurMatrixSym_two_entries (n := 1) erratumCorRootsLam t
     simp only [Symbol.coefficient_sub, Symbol.coefficient_inclusion, Symbol.coefficient_smul,
       Symbol.coefficient_comp, Symbol.coefficient_zero, Pi.sub_apply, Pi.smul_apply,
       Pi.zero_apply, sub_apply, smul_apply, zero_apply, smul_eq_mul, clm_comp_apply_one,
-      dLastRowSym_def, Fin.sum_univ_two, hT.1, hT.2.2.1, Bdiff, Fin.val_zero, Fin.val_one,
-      one_ne_zero, ↓reduceIte, zero_mulSym0, add_zero, coefficient_mulSym0_one,
-      coefficient_oneSym0, ContinuousLinearMap.id_apply, mul_one, dlam, coefficient_japaneseBracket]
+      dLastRowSym_def, Fin.sum_univ_two, hT.1, hT.2.2.1, erratumCorRootsBdiff,
+      Fin.val_zero, Fin.val_one, one_ne_zero, ↓reduceIte, zero_mulSym0, add_zero,
+      coefficient_mulSym0_one, coefficient_oneSym0, ContinuousLinearMap.id_apply, mul_one,
+      erratumCorRootsDlam, coefficient_japaneseBracket]
     rw [← Complex.ofReal_mul, ← Real.rpow_add (by positivity)]; norm_num
   · rw [meetsHyperbolicLevi_two_iff] at hLevi
     obtain ⟨lSub, _, hlSub⟩ := hLevi
@@ -308,9 +338,10 @@ theorem erratum_cor_roots_bracket :
     simp only [Symbol.coefficient_sub, Symbol.coefficient_add, Symbol.coefficient_smul,
       Symbol.coefficient_inclusion, Symbol.coefficient_zero, Pi.sub_apply, Pi.add_apply,
       Pi.smul_apply, Pi.zero_apply, sub_apply, add_apply, smul_apply, zero_apply, smul_eq_mul,
-      coefficient_mulSym0_one, coefficient_normRootDerivSym_one, Bdiff, dlam, Fin.val_zero,
-      Fin.val_one, one_ne_zero, ↓reduceIte, coefficient_oneSym0, ContinuousLinearMap.id_apply,
-      mul_one, zero_mul, add_zero, coefficient_japaneseBracket] at hpt
+      coefficient_mulSym0_one, coefficient_normRootDerivSym_one, erratumCorRootsBdiff,
+      erratumCorRootsDlam, Fin.val_zero, Fin.val_one, one_ne_zero, ↓reduceIte,
+      coefficient_oneSym0, ContinuousLinearMap.id_apply, mul_one, zero_mul, add_zero,
+      coefficient_japaneseBracket] at hpt
     have hnorm : ‖((-I : ℂ) * (1 - ((1 + R ^ 2) ^ (-1 : ℝ) : ℝ) : ℂ))‖ ≤
         C * (1 + R ^ 2) ^ ((-1 : ℝ) / 2) := by
       have heq : ((-I : ℂ) * (1 - ((1 + R ^ 2) ^ (-1 : ℝ) : ℝ) : ℂ)) =
@@ -334,73 +365,99 @@ theorem erratum_cor_roots_bracket :
     have hfin := mul_le_mul_of_nonneg_right hsq h1Rpos.le
     rw [mul_assoc, inv_mul_cancel₀ h1Rpos.ne', mul_one] at hfin; nlinarith
 
-/-- **Erratum 2 (Section 3.2 Remark, lines 995–996)**:
-with `n = 1, m = 3, T = 1`, `λ_0(t, ξ) = ξ_0 + t`, `λ_1 = λ_2 = 0`, `A_2 = ξ_0 + t`,
-`A_1 = -i`, `A_0 = 0`, both `IsHigherOrderHyperbolicOp` and `MeetsHyperbolicLevi` hold on `[0, 1]`,
-yet `λ_0` is NOT constant in `t` (`lam 0 0 ≠ lam 0 1`). -/
+/-- Characteristic roots `λ_0(t, ξ) = ξ_0 + t`, `λ_1 = λ_2 = 0` for the Remark 3.4 counterexample.
+-/
+abbrev erratumRemarkM3Lam : ℕ → ℝ → Symbol 1 ℂ ℂ 1
+  | 0, t => xiSym 1 0 + (t : ℂ) • Symbol.inclusion (by norm_num : (0 : ℝ) ≤ 1) (oneSym0 1)
+  | _ + 1, _ => 0
+
+/-- Time derivatives `∂_t λ_0(t, ξ) = 1`, `∂_t λ_1 = ∂_t λ_2 = 0` for the Remark 3.4
+counterexample. -/
+abbrev erratumRemarkM3Dlam : ℕ → ℝ → Symbol 1 ℂ ℂ 1
+  | 0, _ => Symbol.inclusion (by norm_num : (0 : ℝ) ≤ 1) (oneSym0 1)
+  | _ + 1, _ => 0
+
+/-- Principal-part symbols `A_{(3-j)}` for the Remark 3.4 counterexample. -/
+abbrev erratumRemarkM3Aprin : ∀ j : Fin 3, ℝ → Symbol 1 ℂ ℂ ((3 - j.1 : ℕ) : ℝ) := fun j t ↦
+  if h : j.1 = 2 then Symbol.inclusion (by rw [h]; norm_num) (erratumRemarkM3Lam 0 t) else 0
+
+/-- Full operator symbols `A_{3-j}` for the Remark 3.4 counterexample. -/
+abbrev erratumRemarkM3A : ∀ j : Fin 3, ℝ → Symbol 1 ℂ ℂ ((3 - j.1 : ℕ) : ℝ) := fun j t ↦
+  if h : j.1 = 1 then (-I : ℂ) • Symbol.inclusion (by rw [h]; norm_num) (oneSym0 1)
+  else erratumRemarkM3Aprin j t
+
+/-- Reduced lower-order difference `Bdiff` for the Remark 3.4 counterexample. -/
+abbrev erratumRemarkM3Bdiff : Fin 3 → ℝ → Symbol 1 ℂ ℂ 0 := fun j _ ↦
+  if j.1 = 1 then (-I : ℂ) • Symbol.inclusion (by norm_num : (-1 : ℝ) ≤ 0)
+    (japaneseBracket 1 ℂ (-1))
+  else 0
+
+/-- **Erratum 2 (Section 3.2 Remark 3.4, lines 995–996)**:
+with `n = 1, m = 3, T = 1`, `λ_0(t, ξ) = ξ_0 + t`, `λ_1 = λ_2 = 0`, paper-indexed
+`A_1 = ξ_0 + t`, `A_2 = -i`, `A_3 = 0` (Lean 0-based `A_{3-j}`: `A 2 = ξ_0 + t`, `A 1 = -i`,
+`A 0 = 0`), both `IsHigherOrderHyperbolicOp` and `MeetsHyperbolicLevi` hold on `[0, 1]`,
+yet `λ_0` is NOT constant in `t` (`erratumRemarkM3Lam 0 0 ≠ erratumRemarkM3Lam 0 1`). -/
 theorem erratum_remark_m3_nonconst_root :
-    let lam : ℕ → ℝ → Symbol 1 ℂ ℂ 1
-      | 0, t => xiSym 1 0 + (t : ℂ) • Symbol.inclusion (by norm_num : (0 : ℝ) ≤ 1) (oneSym0 1)
-      | _ + 1, _ => 0
-    let dlam : ℕ → ℝ → Symbol 1 ℂ ℂ 1
-      | 0, _ => Symbol.inclusion (by norm_num : (0 : ℝ) ≤ 1) (oneSym0 1)
-      | _ + 1, _ => 0
-    let Aprin : ∀ j : Fin 3, ℝ → Symbol 1 ℂ ℂ ((3 - j.1 : ℕ) : ℝ) := fun j t ↦
-      if h : j.1 = 2 then Symbol.inclusion (by rw [h]; norm_num) (lam 0 t) else 0
-    let A : ∀ j : Fin 3, ℝ → Symbol 1 ℂ ℂ ((3 - j.1 : ℕ) : ℝ) := fun j t ↦
-      if h : j.1 = 1 then (-I : ℂ) • Symbol.inclusion (by rw [h]; norm_num) (oneSym0 1)
-      else Aprin j t
-    let Bdiff : Fin 3 → ℝ → Symbol 1 ℂ ℂ 0 := fun j _ ↦
-      if j.1 = 1 then (-I : ℂ) • Symbol.inclusion (by norm_num : (-1 : ℝ) ≤ 0)
-        (japaneseBracket 1 ℂ (-1))
-      else 0
-    IsHigherOrderHyperbolicOp 1 A Aprin Bdiff lam dlam ∧
-    MeetsHyperbolicLevi 1 Bdiff lam dlam ∧
-    lam 0 0 ≠ lam 0 1 := by
-  intro lam dlam Aprin A Bdiff
+    IsHigherOrderHyperbolicOp 1 erratumRemarkM3A erratumRemarkM3Aprin erratumRemarkM3Bdiff
+      erratumRemarkM3Lam erratumRemarkM3Dlam ∧
+    MeetsHyperbolicLevi 1 erratumRemarkM3Bdiff erratumRemarkM3Lam erratumRemarkM3Dlam ∧
+    erratumRemarkM3Lam 0 0 ≠ erratumRemarkM3Lam 0 1 := by
+  let lam := erratumRemarkM3Lam
+  let dlam := erratumRemarkM3Dlam
+  let Aprin := erratumRemarkM3Aprin
+  let A := erratumRemarkM3A
+  let Bdiff := erratumRemarkM3Bdiff
   have hlam0_deriv : HasTimeDerivWithinUniform (Icc 0 1) (lam 0) (dlam 0) := by
     have h0 : lam 0 = fun t : ℝ ↦ xiSym 1 0 +
         (t : ℂ) • Symbol.inclusion (by norm_num : (0 : ℝ) ≤ 1) (oneSym0 1) :=
-      funext fun _ ↦ by simp [lam]
+      funext fun _ ↦ by simp [lam, erratumRemarkM3Lam]
     have hd0 : dlam 0 = fun _ ↦ (0 : Symbol 1 ℂ ℂ 1) +
         (1 : ℂ) • Symbol.inclusion (by norm_num : (0 : ℝ) ≤ 1) (oneSym0 1) :=
-      funext fun _ ↦ by simp [dlam]
+      funext fun _ ↦ by simp [dlam, erratumRemarkM3Dlam]
     rw [h0, hd0]
     exact (hasTimeDerivWithinUniform_const (Icc 0 1) (isUniform_xiSym 0)).add
       (hasTimeDerivWithinUniform_real_smul continuousOn_const
         (fun t _ ↦ (hasDerivAt_id t).hasDerivWithinAt) (isUniform_oneSym0.inclusion _))
   have hHyp : IsHigherOrderHyperbolicOp 1 A Aprin Bdiff lam dlam := by
     have hAprin_c : ∀ j : Fin 3, ContinuousOnUniform (Icc 0 1) (Aprin j) := fin3_forall
-      (continuousOnUniform_congr (continuousOnUniform_zero (Icc 0 1)) fun t ↦ by simp [Aprin])
-      (continuousOnUniform_congr (continuousOnUniform_zero (Icc 0 1)) fun t ↦ by simp [Aprin])
+      (continuousOnUniform_congr (continuousOnUniform_zero (Icc 0 1))
+        fun t ↦ by simp [Aprin, erratumRemarkM3Aprin])
+      (continuousOnUniform_congr (continuousOnUniform_zero (Icc 0 1))
+        fun t ↦ by simp [Aprin, erratumRemarkM3Aprin])
       (continuousOnUniform_congr (hlam0_deriv.continuousOnUniform.inclusion
-        (by norm_num [Fin.val_two])) fun t ↦ by simp [Aprin])
+        (by norm_num [Fin.val_two])) fun t ↦ by simp [Aprin, erratumRemarkM3Aprin, lam])
     have hA_c : ∀ j : Fin 3, ContinuousOnUniform (Icc 0 1) (A j) := fin3_forall
-      (continuousOnUniform_congr (hAprin_c 0) fun t ↦ by simp [A])
+      (continuousOnUniform_congr (hAprin_c 0) fun t ↦ by simp [A, erratumRemarkM3A, Aprin])
       (continuousOnUniform_congr (continuousOnUniform_const (Icc 0 1)
         ((isUniform_oneSym0.inclusion (by norm_num [Fin.val_one])).smul (-I : ℂ)))
-        fun t ↦ by simp [A])
-      (continuousOnUniform_congr (hAprin_c 2) fun t ↦ by simp [A])
+        fun t ↦ by simp [A, erratumRemarkM3A])
+      (continuousOnUniform_congr (hAprin_c 2) fun t ↦ by simp [A, erratumRemarkM3A, Aprin])
     have hB_c : ∀ j : Fin 3, ContinuousOnUniform (Icc 0 1) (Bdiff j) := fin3_forall
-      (continuousOnUniform_congr (continuousOnUniform_zero (Icc 0 1)) fun t ↦ by simp [Bdiff])
+      (continuousOnUniform_congr (continuousOnUniform_zero (Icc 0 1))
+        fun t ↦ by simp [Bdiff, erratumRemarkM3Bdiff])
       (continuousOnUniform_congr (continuousOnUniform_const (Icc 0 1)
         (((isUniform_japaneseBracket (-1)).inclusion (by norm_num)).smul (-I : ℂ)))
-        fun t ↦ by simp [Bdiff])
-      (continuousOnUniform_congr (continuousOnUniform_zero (Icc 0 1)) fun t ↦ by simp [Bdiff])
+        fun t ↦ by simp [Bdiff, erratumRemarkM3Bdiff])
+      (continuousOnUniform_congr (continuousOnUniform_zero (Icc 0 1))
+        fun t ↦ by simp [Bdiff, erratumRemarkM3Bdiff])
     rw [isHigherOrderHyperbolicOp_iff]
     refine ⟨one_pos, le_rfl, by decide, hA_c, hAprin_c, ?_, hB_c, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · exact fin3_forall
-        (fun _ _ ↦ by simpa only [Aprin, Fin.val_zero, show ¬((0 : ℕ) = 2) by decide,
-          ↓reduceDIte] using isSpatialConst_zero _)
-        (fun _ _ ↦ by simpa only [Aprin, Fin.val_one, show ¬((1 : ℕ) = 2) by decide,
-          ↓reduceDIte] using isSpatialConst_zero _)
-        (fun _ _ ↦ by simpa only [Aprin, lam, Fin.val_two, ↓reduceDIte] using
+        (fun _ _ ↦ by simpa only [Aprin, erratumRemarkM3Aprin, Fin.val_zero,
+          show ¬((0 : ℕ) = 2) by decide, ↓reduceDIte] using isSpatialConst_zero _)
+        (fun _ _ ↦ by simpa only [Aprin, erratumRemarkM3Aprin, Fin.val_one,
+          show ¬((1 : ℕ) = 2) by decide, ↓reduceDIte] using isSpatialConst_zero _)
+        (fun _ _ ↦ by simpa only [Aprin, erratumRemarkM3Aprin, lam, erratumRemarkM3Lam,
+          Fin.val_two, ↓reduceDIte] using
           ((isSpatialConst_xiSym 0).add ((isSpatialConst_oneSym0.inclusion _).smul _)).inclusion _)
-    · refine fin3_forall (fun t _ ↦ bFull_sub_bPrincipal_eq fun x ξ ↦ by simp [A, Bdiff])
+    · refine fin3_forall (fun t _ ↦ bFull_sub_bPrincipal_eq fun x ξ ↦ by
+          simp [A, erratumRemarkM3A, Aprin, Bdiff, erratumRemarkM3Bdiff])
         (fun t _ ↦ bFull_sub_bPrincipal_eq fun x ξ ↦ ?_)
-        (fun t _ ↦ bFull_sub_bPrincipal_eq fun x ξ ↦ by simp [A, Bdiff])
-      simp only [A, Aprin, Bdiff, Fin.val_one, show ¬((1 : ℕ) = 2) by decide, ↓reduceDIte,
-        ↓reduceIte, Symbol.coefficient_inclusion, Symbol.coefficient_smul, Symbol.coefficient_zero,
+        (fun t _ ↦ bFull_sub_bPrincipal_eq fun x ξ ↦ by
+          simp [A, erratumRemarkM3A, Aprin, Bdiff, erratumRemarkM3Bdiff])
+      simp only [A, erratumRemarkM3A, Aprin, erratumRemarkM3Aprin, Bdiff, erratumRemarkM3Bdiff,
+        Fin.val_one, show ¬((1 : ℕ) = 2) by decide, ↓reduceDIte, ↓reduceIte,
+        Symbol.coefficient_inclusion, Symbol.coefficient_smul, Symbol.coefficient_zero,
         Pi.smul_apply, Pi.zero_apply, smul_apply, zero_apply, smul_eq_mul, coefficient_oneSym0,
         coefficient_japaneseBracket, ContinuousLinearMap.id_apply, mul_one, sub_zero,
         Nat.cast_one, Nat.cast_ofNat]
@@ -414,15 +471,17 @@ theorem erratum_remark_m3_nonconst_root :
     · rintro (_ | k) t _ <;> first
         | exact isSpatialConst_oneSym0.inclusion _ | exact isSpatialConst_zero 1
     · exact fin3_forall (fun t _ x ξ ↦ by
-        simp only [lam, Symbol.coefficient_add, Symbol.coefficient_inclusion,
+        simp only [lam, erratumRemarkM3Lam, Symbol.coefficient_add, Symbol.coefficient_inclusion,
           Symbol.coefficient_smul, Pi.add_apply, Pi.smul_apply, add_apply, smul_apply, smul_eq_mul,
           coefficient_xiSym_one, coefficient_oneSym0, ContinuousLinearMap.id_apply, mul_one,
           Complex.add_im, Complex.ofReal_im, zero_add])
-        (fun t _ x ξ ↦ by simp [lam]) (fun t _ x ξ ↦ by simp [lam])
+        (fun t _ x ξ ↦ by simp [lam, erratumRemarkM3Lam])
+        (fun t _ x ξ ↦ by simp [lam, erratumRemarkM3Lam])
     · intro t _ x ξ
       simp only [Fin.sum_univ_three, Fin.val_zero, Fin.val_one, Fin.val_two, Fin.prod_univ_three,
-        Aprin, lam, show (0 : ℕ) ≠ 2 by decide, show (1 : ℕ) ≠ 2 by decide, ↓reduceDIte,
-        Symbol.coefficient_inclusion, Symbol.coefficient_zero, Pi.zero_apply, zero_apply]
+        Aprin, erratumRemarkM3Aprin, lam, erratumRemarkM3Lam, show (0 : ℕ) ≠ 2 by decide,
+        show (1 : ℕ) ≠ 2 by decide, ↓reduceDIte, Symbol.coefficient_inclusion,
+        Symbol.coefficient_zero, Pi.zero_apply, zero_apply]
       exact poly_factor_three _ _ _ _ _ _ (by ring) (by ring) (by ring)
   refine ⟨hHyp, ?_, fun heq ↦ ?_⟩
   · rw [meetsHyperbolicLevi_three_iff]
@@ -433,13 +492,19 @@ theorem erratum_remark_m3_nonconst_root :
         fun t _ ↦ ?_⟩,
       ⟨fun _ ↦ 0, continuousOnUniform_zero (Icc 0 1), fun t _ ↦ ?_⟩,
       ⟨fun _ ↦ 0, continuousOnUniform_zero (Icc 0 1), fun t _ ↦ ?_⟩⟩
-    · rw [(hE t).1]; apply symbol_scalar_ext; intro x ξ; simp [dlam, coefficient_japaneseBracket]
+    · rw [(hE t).1]; apply symbol_scalar_ext; intro x ξ
+      simp [dlam, erratumRemarkM3Dlam, coefficient_japaneseBracket]
     · rw [(hD t).2.1, (hE t).2.1]; apply symbol_scalar_ext; intro x ξ
-      simp [Bdiff, dlam, coefficient_japaneseBracket]
+      simp [Bdiff, erratumRemarkM3Bdiff, dlam, erratumRemarkM3Dlam, coefficient_japaneseBracket]
     · rw [(hD t).1, (hE t).2.2]; apply symbol_scalar_ext; intro x ξ
-      simp [Bdiff, lam, dlam, coefficient_japaneseBracket]; ring
+      simp [Bdiff, erratumRemarkM3Bdiff, lam, erratumRemarkM3Lam, dlam, erratumRemarkM3Dlam,
+        coefficient_japaneseBracket]
+      ring
   · have hc := congrArg (fun S : Symbol 1 ℂ ℂ 1 ↦ (S.coefficient (0, 0)) 1) heq
-    simp [lam] at hc
+    simp [erratumRemarkM3Lam] at hc
+
+/-- Printed `a_{0,1}(t) = i sin(t)` coefficient for the unrepaired `cos²(t)` counterexample. -/
+abbrev erratumCosSqA01 : ℝ → Symbol 1 ℂ ℂ 0 := fun t ↦ (I * (Real.sin t : ℂ)) • oneSym0 1
 
 /-- **Erratum 3 (`cos²(t)` example, printed lines 1368 and 1370)**:
 for the `cos²(t)` / `1 + sin²(t)` operator on `[0, 1]`, the printed choices `a_{1,0} = 0` and
@@ -447,19 +512,17 @@ for the `cos²(t)` / `1 + sin²(t)` operator on `[0, 1]`, the printed choices `a
 `a_{0,1} + cos(t) a_{1,0} = D_t cos t` and `IsHigherOrderHyperbolicOp`, yet
 `¬ MeetsHyperbolicLevi` on `[0, 1]` (witnessed at `t = π / 6 ∈ [0, 1]`). -/
 theorem erratum_example_cos_sq_unrepaired :
-    let a01 : ℝ → Symbol 1 ℂ ℂ 0 := fun t ↦ (I * (Real.sin t : ℂ)) • oneSym0 1
-    let a10 : ℝ → Symbol 1 ℂ ℂ 0 := 0
-    let a00 : ℝ → Symbol 1 ℂ ℂ 0 := 0
-    IsHigherOrderHyperbolicOp 1 (exCosSqA a01 a10 a00) exCosSqAprin
-      (exCosSqBdiff a01 a10 a00) exCosSqLam exCosSqDlam ∧
-    (∀ t ∈ Icc 0 1, a01 t + (Real.cos t : ℂ) • a10 t = (I * (Real.sin t : ℂ)) • oneSym0 1) ∧
-    ¬ MeetsHyperbolicLevi 1 (exCosSqBdiff a01 a10 a00) exCosSqLam exCosSqDlam := by
-  intro a01 a10 a00
-  have ha01_c : ContinuousOnUniform (Icc 0 1) a01 :=
+    IsHigherOrderHyperbolicOp 1 (exCosSqA erratumCosSqA01 0 0) exCosSqAprin
+      (exCosSqBdiff erratumCosSqA01 0 0) exCosSqLam exCosSqDlam ∧
+    (∀ t ∈ Icc 0 1,
+      erratumCosSqA01 t + (Real.cos t : ℂ) • (0 : ℝ → Symbol 1 ℂ ℂ 0) t =
+        (I * (Real.sin t : ℂ)) • oneSym0 1) ∧
+    ¬ MeetsHyperbolicLevi 1 (exCosSqBdiff erratumCosSqA01 0 0) exCosSqLam exCosSqDlam := by
+  have ha01_c : ContinuousOnUniform (Icc 0 1) erratumCosSqA01 :=
     (continuousOnUniform_const (Icc 0 1) isUniform_oneSym0).smul (by fun_prop)
   refine ⟨ex_cos_sq_hyperbolic one_pos ha01_c (continuousOnUniform_zero (Icc 0 1))
       (continuousOnUniform_zero (Icc 0 1)),
-    fun t _ ↦ by simp [a01, a10], fun hLevi ↦ ?_⟩
+    fun t _ ↦ by simp [erratumCosSqA01], fun hLevi ↦ ?_⟩
   rw [meetsHyperbolicLevi_two_iff] at hLevi
   obtain ⟨lSub, _, hlSub⟩ := hLevi
   let t0 : ℝ := π / 6
@@ -471,10 +534,10 @@ theorem erratum_example_cos_sq_unrepaired :
   simp only [Symbol.coefficient_sub, Symbol.coefficient_add, Symbol.coefficient_smul,
     Symbol.coefficient_inclusion, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, sub_apply, add_apply,
     smul_apply, smul_eq_mul, coefficient_mulSym0_one, coefficient_normRootDerivSym_one,
-    coefficient_exCosSqBdiff_one, coefficient_exCosSqDlam_zero_one, a01, a10, a00,
-    Fin.val_zero, Fin.val_one, one_ne_zero, ↓reduceIte, Pi.zero_apply, Symbol.coefficient_zero,
-    zero_apply, zero_mul, add_zero, coefficient_oneSym0, ContinuousLinearMap.id_apply, mul_one,
-    t0, Real.sin_pi_div_six, Real.cos_pi_div_six] at hpt
+    coefficient_exCosSqBdiff_one, coefficient_exCosSqDlam_zero_one, erratumCosSqA01,
+    Fin.val_zero, Fin.val_one, one_ne_zero, ↓reduceIte, Pi.zero_apply,
+    Symbol.coefficient_zero, zero_apply, zero_mul, add_zero, coefficient_oneSym0,
+    ContinuousLinearMap.id_apply, mul_one, t0, Real.sin_pi_div_six, Real.cos_pi_div_six] at hpt
   rw [show (ξ 0 : ℝ) = R by simp [ξ]] at hpt
   have heq : (I * ((1 / 2 : ℝ) : ℂ) * (R : ℂ)) * (((1 + ‖ξ‖ ^ 2) ^ ((-1 : ℝ) / 2) : ℝ) : ℂ) -
       -I * ((((-2 * (1 / 2) * (√3 / 2) : ℝ) : ℂ) * (R : ℂ)) *
@@ -487,65 +550,71 @@ theorem erratum_example_cos_sq_unrepaired :
       (by linarith) hR.le), bracket_sq_single_zero R]
   exact le_of_eq (by ring)
 
+/-- Full operator symbols `A_{3-j}` for the Section 4.2 zero-root counterexample. -/
+abbrev erratumSec42A : ∀ j : Fin 3, ℝ → Symbol 1 ℂ ℂ ((3 - j.1 : ℕ) : ℝ) := fun j _ ↦
+  if h : j.1 = 0 then -Symbol.inclusion (by rw [h]; norm_num) (xiPowSym 2)
+  else if h2 : j.1 = 2 then Symbol.inclusion (by rw [h2]; norm_num) (oneSym0 1)
+  else 0
+
+/-- Reduced lower-order difference `Bdiff` for the Section 4.2 zero-root counterexample. -/
+abbrev erratumSec42Bdiff : Fin 3 → ℝ → Symbol 1 ℂ ℂ 0 := fun j _ ↦
+  if j.1 = 0 then Symbol.inclusion (by norm_num : ((2 : ℕ) : ℝ) + (-2) ≤ 0)
+    ((-xiPowSym 2).comp (japaneseBracket 1 ℂ (-2)))
+  else if j.1 = 2 then oneSym0 1 else 0
+
 /-- **Erratum 4 (Section 4.2 zero-root operator, printed lines 1410, 1419–1421)**:
 with `n = 1, m = 3, T = 1`, `λ = (0, 0, 0)`, and constant lower-order coefficients
 `a_{2,0} = 1, a_{1,1} = 0, a_{0,2} = -1, a_{0,1} = a_{1,0} = a_{0,0} = 0`:
-1. printed equations `(1419)–(1421)` hold and `IsHigherOrderHyperbolicOp` holds on `[0, 1]`;
+1. printed equations on lines 1419–1421 hold and `IsHigherOrderHyperbolicOp` holds on `[0, 1]`;
 2. yet `d_{3,1} - e_{3,1} = -ξ_0^2 ⟨ξ⟩⁻² ∉ S⁻²`, so `¬ MeetsHyperbolicLevi 1 Bdiff lam dlam`. -/
 theorem erratum_section_4_2_zero_root :
-    let a20 : ℂ := 1
-    let a11 : ℂ := 0
-    let a02 : ℂ := -1
-    let a01 : ℂ := 0
-    let a10 : ℂ := 0
-    let lam : ℕ → ℝ → Symbol 1 ℂ ℂ 1 := fun _ _ ↦ 0
-    let dlam : ℕ → ℝ → Symbol 1 ℂ ℂ 1 := fun _ _ ↦ 0
-    let Aprin : ∀ j : Fin 3, ℝ → Symbol 1 ℂ ℂ ((3 - j.1 : ℕ) : ℝ) := fun _ _ ↦ 0
-    let A : ∀ j : Fin 3, ℝ → Symbol 1 ℂ ℂ ((3 - j.1 : ℕ) : ℝ) := fun j _ ↦
-      if h : j.1 = 0 then -Symbol.inclusion (by rw [h]; norm_num) (xiPowSym 2)
-      else if h2 : j.1 = 2 then Symbol.inclusion (by rw [h2]; norm_num) (oneSym0 1)
-      else 0
-    let Bdiff : Fin 3 → ℝ → Symbol 1 ℂ ℂ 0 := fun j _ ↦
-      if j.1 = 0 then Symbol.inclusion (by norm_num : ((2 : ℕ) : ℝ) + (-2) ≤ 0)
-        ((-xiPowSym 2).comp (japaneseBracket 1 ℂ (-2)))
-      else if j.1 = 2 then oneSym0 1 else 0
-    (a11 + 0 * a20 - 0 = 0 ∧ a02 + a11 + a20 = 0 ∧ a01 + a10 = 0) ∧
-    IsHigherOrderHyperbolicOp 1 A Aprin Bdiff lam dlam ∧
-    ¬ MeetsHyperbolicLevi 1 Bdiff lam dlam := by
-  intro a20 a11 a02 a01 a10 lam dlam Aprin A Bdiff
+    ((0 : ℂ) + 0 * (1 : ℂ) - 0 = 0 ∧ (-1 : ℂ) + 0 + 1 = 0 ∧ (0 : ℂ) + 0 = 0) ∧
+    IsHigherOrderHyperbolicOp 1 erratumSec42A (fun _ _ ↦ 0) erratumSec42Bdiff
+      (fun _ _ ↦ 0) (fun _ _ ↦ 0) ∧
+    ¬ MeetsHyperbolicLevi 1 erratumSec42Bdiff (fun _ _ ↦ 0) (fun _ _ ↦ 0) := by
+  let lam : ℕ → ℝ → Symbol 1 ℂ ℂ 1 := fun _ _ ↦ 0
+  let dlam : ℕ → ℝ → Symbol 1 ℂ ℂ 1 := fun _ _ ↦ 0
+  let A := erratumSec42A
+  let Bdiff := erratumSec42Bdiff
   refine ⟨⟨by norm_num, by norm_num, by norm_num⟩, ?_, fun hLevi ↦ ?_⟩
   · have hxi2C : ContinuousOnUniform (Icc 0 1) (fun _ ↦ xiPowSym 2) :=
       continuousOnUniform_const (Icc 0 1) (isUniform_xiPowSym 2)
     have hA_c : ∀ j : Fin 3, ContinuousOnUniform (Icc 0 1) (A j) := fin3_forall
       (continuousOnUniform_congr (hxi2C.inclusion (by norm_num [Fin.val_zero])).neg
-        fun t ↦ by simp [A])
-      (continuousOnUniform_congr (continuousOnUniform_zero (Icc 0 1)) fun t ↦ by simp [A])
+        fun t ↦ by simp [A, erratumSec42A])
+      (continuousOnUniform_congr (continuousOnUniform_zero (Icc 0 1))
+        fun t ↦ by simp [A, erratumSec42A])
       (continuousOnUniform_congr (continuousOnUniform_const (Icc 0 1)
-        (isUniform_oneSym0.inclusion (by norm_num [Fin.val_two]))) fun t ↦ by simp [A])
+        (isUniform_oneSym0.inclusion (by norm_num [Fin.val_two])))
+        fun t ↦ by simp [A, erratumSec42A])
     have hB_c : ∀ j : Fin 3, ContinuousOnUniform (Icc 0 1) (Bdiff j) := fin3_forall
       (continuousOnUniform_congr ((hxi2C.neg.comp (continuousOnUniform_const (Icc 0 1)
-        (isUniform_japaneseBracket (-2)))).inclusion (by norm_num)) fun t ↦ by simp [Bdiff])
-      (continuousOnUniform_congr (continuousOnUniform_zero (Icc 0 1)) fun t ↦ by simp [Bdiff])
+        (isUniform_japaneseBracket (-2)))).inclusion (by norm_num))
+        fun t ↦ by simp [Bdiff, erratumSec42Bdiff])
+      (continuousOnUniform_congr (continuousOnUniform_zero (Icc 0 1))
+        fun t ↦ by simp [Bdiff, erratumSec42Bdiff])
       (continuousOnUniform_congr (continuousOnUniform_const (Icc 0 1) isUniform_oneSym0)
-        fun t ↦ by simp [Bdiff])
+        fun t ↦ by simp [Bdiff, erratumSec42Bdiff])
     rw [isHigherOrderHyperbolicOp_iff]
     refine ⟨one_pos, le_rfl, by decide, hA_c, fun _ ↦ continuousOnUniform_zero (Icc 0 1),
       fun _ _ _ ↦ isSpatialConst_zero _, hB_c, ?_,
       fun _ ↦ hasTimeDerivWithinUniform_const (Icc 0 1) Symbol.isUniform_zero,
       fun _ _ _ ↦ isSpatialConst_zero 1, fun _ _ _ ↦ isSpatialConst_zero 1,
-      fun _ _ _ x ξ' ↦ by simp [lam], fun _ _ x ξ' ↦ by simp [Aprin, lam]⟩
+      fun _ _ _ x ξ' ↦ by simp, fun _ _ x ξ' ↦ by simp⟩
     refine fin3_forall (fun t _ ↦ bFull_sub_bPrincipal_eq fun x ξ' ↦ ?_)
-      (fun t _ ↦ bFull_sub_bPrincipal_eq fun x ξ' ↦ by simp [A, Aprin, Bdiff])
+      (fun t _ ↦ bFull_sub_bPrincipal_eq fun x ξ' ↦ by
+        simp [erratumSec42A, erratumSec42Bdiff])
       (fun t _ ↦ bFull_sub_bPrincipal_eq fun x ξ' ↦ ?_)
-    · simp only [A, Aprin, Bdiff, Fin.val_zero, Nat.cast_zero, Nat.cast_ofNat, ↓reduceDIte,
-        ↓reduceIte, Symbol.coefficient_comp, Symbol.coefficient_neg, Symbol.coefficient_inclusion,
-        Symbol.coefficient_zero, Pi.neg_apply, Pi.zero_apply, neg_apply, zero_apply, sub_zero,
-        clm_comp_apply_one, coefficient_japaneseBracket, FunLike.coe_smul, Pi.smul_apply,
-        ContinuousLinearMap.id_apply, smul_eq_mul, mul_one]
+    · simp only [erratumSec42A, erratumSec42Bdiff, Fin.val_zero, Nat.cast_zero,
+        Nat.cast_ofNat, ↓reduceDIte, ↓reduceIte, Symbol.coefficient_comp, Symbol.coefficient_neg,
+        Symbol.coefficient_inclusion, Symbol.coefficient_zero, Pi.neg_apply, Pi.zero_apply,
+        neg_apply, zero_apply, sub_zero, clm_comp_apply_one, coefficient_japaneseBracket,
+        FunLike.coe_smul, Pi.smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul, mul_one]
       rw [show (((0 : ℝ) + 1 - (3 : ℝ)) / 2) = (-2 : ℝ) / 2 by norm_num]
-    · simp only [A, Aprin, Bdiff, Fin.val_two, show ¬((2 : ℕ) = 0) by decide, ↓reduceDIte,
-        ↓reduceIte, Symbol.coefficient_inclusion, Symbol.coefficient_zero, Pi.zero_apply,
-        zero_apply, sub_zero, coefficient_oneSym0, ContinuousLinearMap.id_apply, Nat.cast_ofNat]
+    · simp only [erratumSec42A, erratumSec42Bdiff, Fin.val_two,
+        show ¬((2 : ℕ) = 0) by decide, ↓reduceDIte, ↓reduceIte, Symbol.coefficient_inclusion,
+        Symbol.coefficient_zero, Pi.zero_apply, zero_apply, sub_zero, coefficient_oneSym0,
+        ContinuousLinearMap.id_apply, Nat.cast_ofNat]
       rw [show (((2 : ℝ) + 1 - (3 : ℝ)) / 2) = 0 by norm_num, Real.rpow_zero,
         Complex.ofReal_one, mul_one]
   · rw [meetsHyperbolicLevi_three_iff] at hLevi
@@ -562,7 +631,7 @@ theorem erratum_section_4_2_zero_root :
       Pi.sub_apply, Pi.add_apply, Pi.smul_apply, Pi.neg_apply, sub_apply, add_apply, smul_apply,
       neg_apply, smul_eq_mul, clm_comp_apply_one, coefficient_mulSym0_one,
       coefficient_normRootSym_one, coefficient_normRootDerivSym_one, coefficient_sqSym0_one,
-      Bdiff, lam, dlam, Fin.val_zero, Fin.val_one, Fin.val_two, one_ne_zero,
+      Bdiff, erratumSec42Bdiff, lam, dlam, Fin.val_zero, Fin.val_one, Fin.val_two, one_ne_zero,
       show ¬((1 : ℕ) = 2) by decide, show ¬((2 : ℕ) = 0) by decide, ↓reduceIte,
       Symbol.coefficient_zero, Pi.zero_apply, zero_apply, zero_mul, mul_zero, add_zero, sub_zero,
       neg_zero, ne_eq, not_false_eq_true, zero_pow, coefficient_japaneseBracket,
@@ -575,21 +644,20 @@ theorem erratum_section_4_2_zero_root :
     have hle := le_of_mul_le_mul_right hbound (Real.rpow_pos_of_pos (by positivity) (-1 : ℝ))
     dsimp [R] at hle; nlinarith
 
-/-- **Erratum 5 (`Example 4.1` / `\label{ex-order-2}`, printed lines 1330, 1338)**:
+/-- Printed Bullet 2 coefficient `a_{0,1}(t) = -i` for `α = 1` in Example 4.1. -/
+abbrev erratumExOrderTwoA01 : ℝ → ℂ := fun _ ↦ -I
+
+/-- **Erratum 5 (Example 4.1, printed lines 1330, 1338)**:
 with `α = 1, β = 1, t₀ = 0, T = 1`, the printed second-bullet formula `a_{1,0} = 0` and
 `a_{0,1}(t) = -i α t^{α - 1} = -i` satisfies the printed line 1330 equation
 `a_{0,1}(t) + t^1 a_{1,0}(t) = D_t(t^1) = -i`, yet fails the true Levi condition
 `d_{2,1} - e_{2,1} ∈ C([0, 1], S⁻¹)` since `d_{2,1} - e_{2,1} = -i (1 - 2 t) ξ ⟨ξ⟩⁻¹ ∉ S⁻¹`
 at `t = 0`. -/
 theorem erratum_ex_order_two_unrepaired :
-    let a01 : ℝ → ℂ := fun _ ↦ -I
-    let a10 : ℝ → ℂ := 0
-    let a00 : ℝ → ℂ := 0
-    (∀ t ∈ Icc (0 : ℝ) 1, a01 t + ((t ^ (1 : ℕ) : ℝ) : ℂ) * a10 t = -I) ∧
-    ¬ MeetsHyperbolicLevi 1 (exOrderTwoBdiff a01 a10 a00)
+    (∀ t ∈ Icc (0 : ℝ) 1, erratumExOrderTwoA01 t + ((t ^ (1 : ℕ) : ℝ) : ℂ) * 0 = -I) ∧
+    ¬ MeetsHyperbolicLevi 1 (exOrderTwoBdiff erratumExOrderTwoA01 0 0)
       (exOrderTwoLam 1 1 0) (exOrderTwoDlam 1 1 0) := by
-  intro a01 a10 a00
-  refine ⟨fun t _ ↦ by simp [a01, a10], fun hLevi ↦ ?_⟩
+  refine ⟨fun t _ ↦ by simp [erratumExOrderTwoA01], fun hLevi ↦ ?_⟩
   rw [meetsHyperbolicLevi_two_iff] at hLevi
   obtain ⟨lSub, _, hlSub⟩ := hLevi
   refine symbol_neg_one_not_bounded (lSub 0) (c := 1) one_pos fun R hR ↦ ?_
@@ -600,38 +668,41 @@ theorem erratum_ex_order_two_unrepaired :
     Symbol.coefficient_inclusion, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, sub_apply, add_apply,
     smul_apply, smul_eq_mul, coefficient_mulSym0_one, coefficient_normRootSym_one,
     coefficient_normRootDerivSym_one, coefficient_exOrderTwoBdiff_one,
-    coefficient_exOrderTwoLam_zero_one, coefficient_exOrderTwoDlam_zero_one, a01, a10, a00,
-    Fin.val_zero, Fin.val_one, one_ne_zero, ↓reduceIte, Pi.zero_apply, zero_mul, add_zero,
-    mul_zero, Nat.cast_one, mul_one, show (2 : ℕ) * 1 - 1 = 1 by decide, pow_one,
-    Complex.ofReal_zero, sub_zero] at hpt
+    coefficient_exOrderTwoLam_zero_one, coefficient_exOrderTwoDlam_zero_one,
+    erratumExOrderTwoA01, Fin.val_zero, Fin.val_one, one_ne_zero, ↓reduceIte,
+    Pi.zero_apply, zero_mul, add_zero, mul_zero, Nat.cast_one, mul_one,
+    show (2 : ℕ) * 1 - 1 = 1 by decide, pow_one, Complex.ofReal_zero, sub_zero] at hpt
   rw [show (ξ 0 : ℝ) = R by simp [ξ]] at hpt
   have hwpos : 0 < (1 + ‖ξ‖ ^ 2) ^ ((-1 : ℝ) / 2) := Real.rpow_pos_of_pos (by positivity) _
   rw [← hpt, norm_mul, norm_mul, norm_neg, norm_I, one_mul, Complex.norm_real, Complex.norm_real,
     Real.norm_of_nonneg hR.le, Real.norm_of_nonneg hwpos.le, bracket_sq_single_zero R, one_mul]
 
-/-- **Erratum 6 (Example 3.5 / `\label{ex_3_3}` line 1157 & Example 4.4 line 1444)**:
+/-- Principal-part symbols with the printed `+a(t)b(t) D_x^3` sign (`A_{(3)} = -a(t)b(t) ξ^3`). -/
+abbrev erratumEx33WrongAprin (a b : ℝ → ℝ) :
+    ∀ j : Fin 3, ℝ → Symbol 1 ℂ ℂ ((3 - j.1 : ℕ) : ℝ)
+  | 0, t => ((-(a t * b t) : ℝ) : ℂ) • xiPowSym 3
+  | 1, t => ((-(a t * b t + a t + b t) : ℝ) : ℂ) • xiPowSym 2
+  | 2, t => ((a t + b t + 1 : ℝ) : ℂ) • xiPowSym 1
+
+/-- **Erratum 6 (Example 3.5 line 1157 & Example 4.4 line 1444)**:
 for roots `(ξ, a(t)ξ, b(t)ξ)` with `a(0) * b(0) ≠ 0`, the printed PDE term `+a(t)b(t) D_x^3`
 (corresponding to `A_{(3)} = -a(t)b(t) ξ^3` in `D_t^3 - ∑ A_{3-j} D_t^j`) fails the
 characteristic polynomial identity of `IsHigherOrderHyperbolicOp` at `t = 0, x = 0, ξ = (1)`
 (giving constant term `+a(0)b(0) ≠ -a(0)b(0)`), for any `a, b` with `a(0)b(0) ≠ 0`, and in
 particular for `(1, 1)` and `(cos t, 1 + sin² t)`. -/
 theorem erratum_ex33_sign_dx3 :
-    let mkAprin : (ℝ → ℝ) → (ℝ → ℝ) →
-        ∀ j : Fin 3, ℝ → Symbol 1 ℂ ℂ ((3 - j.1 : ℕ) : ℝ)
-      | a, b, 0, t => ((-(a t * b t) : ℝ) : ℂ) • xiPowSym 3
-      | a, b, 1, t => ((-(a t * b t + a t + b t) : ℝ) : ℂ) • xiPowSym 2
-      | a, b, 2, t => ((a t + b t + 1 : ℝ) : ℂ) • xiPowSym 1
     (∀ a b : ℝ → ℝ, a 0 * b 0 ≠ 0 →
       ∀ (A : ∀ j : Fin 3, ℝ → Symbol 1 ℂ ℂ ((3 - j.1 : ℕ) : ℝ))
         (Bdiff : Fin 3 → ℝ → Symbol 1 ℂ ℂ 0) (dlam : ℕ → ℝ → Symbol 1 ℂ ℂ 1),
-        ¬ IsHigherOrderHyperbolicOp 1 A (mkAprin a b) Bdiff (ex33Lam a b) dlam) ∧
-    (¬ IsHigherOrderHyperbolicOp 1 (mkAprin (fun _ ↦ 1) (fun _ ↦ 1))
-      (mkAprin (fun _ ↦ 1) (fun _ ↦ 1)) (fun _ _ ↦ 0)
+        ¬ IsHigherOrderHyperbolicOp 1 A (erratumEx33WrongAprin a b) Bdiff (ex33Lam a b) dlam) ∧
+    (¬ IsHigherOrderHyperbolicOp 1 (erratumEx33WrongAprin (fun _ ↦ 1) (fun _ ↦ 1))
+      (erratumEx33WrongAprin (fun _ ↦ 1) (fun _ ↦ 1)) (fun _ _ ↦ 0)
       (ex33Lam (fun _ ↦ 1) (fun _ ↦ 1)) (fun _ _ ↦ 0)) ∧
-    ¬ IsHigherOrderHyperbolicOp 1 (mkAprin Real.cos (fun t ↦ 1 + Real.sin t ^ 2))
-      (mkAprin Real.cos (fun t ↦ 1 + Real.sin t ^ 2)) (fun _ _ ↦ 0)
+    ¬ IsHigherOrderHyperbolicOp 1
+      (erratumEx33WrongAprin Real.cos (fun t ↦ 1 + Real.sin t ^ 2))
+      (erratumEx33WrongAprin Real.cos (fun t ↦ 1 + Real.sin t ^ 2)) (fun _ _ ↦ 0)
       (ex33Lam Real.cos (fun t ↦ 1 + Real.sin t ^ 2)) (fun _ _ ↦ 0) := by
-  intro mkAprin
+  let mkAprin := erratumEx33WrongAprin
   have hgen : ∀ a b : ℝ → ℝ, a 0 * b 0 ≠ 0 →
       ∀ (A : ∀ j : Fin 3, ℝ → Symbol 1 ℂ ℂ ((3 - j.1 : ℕ) : ℝ))
         (Bdiff : Fin 3 → ℝ → Symbol 1 ℂ ℂ 0) (dlam : ℕ → ℝ → Symbol 1 ℂ ℂ 1),
@@ -642,10 +713,10 @@ theorem erratum_ex33_sign_dx3 :
     have hchar := congrArg (fun p : Polynomial ℂ ↦ p.eval 0)
       (hHyp.2.2.2.2.2.2.2.2.2.2.2.2 0 ⟨le_rfl, zero_le_one⟩ 0 ξ)
     simp only [Fin.sum_univ_three, Fin.val_zero, Fin.val_one, Fin.val_two, Fin.prod_univ_three,
-      mkAprin, ex33Lam_zero, ex33Lam_one, ex33Lam_two, Symbol.coefficient_smul, Pi.smul_apply,
-      smul_apply, smul_eq_mul, coefficient_xiPowSym_one, coefficient_xiSym_one, Polynomial.eval_sub,
-      Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X,
-      Polynomial.eval_C] at hchar
+      mkAprin, erratumEx33WrongAprin, ex33Lam_zero, ex33Lam_one, ex33Lam_two,
+      Symbol.coefficient_smul, Pi.smul_apply, smul_apply, smul_eq_mul, coefficient_xiPowSym_one,
+      coefficient_xiSym_one, Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_mul,
+      Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C] at hchar
     have hxi : (ξ 0 : ℂ) = 1 := by simp [ξ]
     rw [hxi] at hchar
     push_cast at hchar

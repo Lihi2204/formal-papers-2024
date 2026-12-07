@@ -1086,6 +1086,10 @@ theorem section5_singleViewTestStat_tendsto_chiSquared_two
               √(graphCenteredWeight3 (W_s k) (W_s k))) := by ring
         _ = _ := by rw [hsq]
     rw [hpath_eq, div_div, mul_comm (graphCenteredWeight3 (W_s k) (W_s k))]
+  have heq : (fun k ↦ singleViewTestStat (N k) (m k) (n k) (W_s k)) =
+      fun k ↦ multiViewTestStat (N k) (m k) (n k) (fun _ : Fin 1 ↦ W_s k) := by
+    ext k σ; exact singleViewTestStat_def _ _ _ _ σ
+  rw [heq]
   exact tendsto_singleView_testStat_chiSquared_two hp0 hp1 hmn hN_top hp_lim W_s hW_symm hW_hollow
     hW_dc_ne hW_row_ne hCond1 hCond2 hCond3 hcond4_abs hCond5
 

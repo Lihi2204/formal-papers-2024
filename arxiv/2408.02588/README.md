@@ -1,5 +1,7 @@
 # The Codegree Turán Density of 3-Uniform Tight Cycles (`arXiv:2408.02588v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Simón Piga, Nicolás Sanhueza-Matamala, and Mathias Schacht**, *"The codegree Turán density of 3-uniform tight cycles"*, `arXiv:2408.02588v1`.
 
 ## Source & Attribution

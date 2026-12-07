@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Garrison, Marijn J. H. Heule,
-   Bernardo Subercaseaux, "PackIt! Gamified Rectangle Packing", arXiv:2403.12195 (v1),
-   https://arxiv.org/abs/2403.12195v1. Original paper copyright (c) 2024 the author(s), licensed
+   Bernardo Subercaseaux, "PackIt! Gamified Rectangle Packing", arXiv:2403.12195 (v2),
+   https://arxiv.org/abs/2403.12195v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Dynamic Programming and $O(n^3)$ SAT Encoding for PackIt! (`arXiv:2403.12195v1`)
+# Dynamic Programming and $O(n^3)$ SAT Encoding for PackIt! (`arXiv:2403.12195v2`)
 
 Formalizes Section 5 (`sat.tex`) of Garrison–Heule–Subercaseaux under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`): Stage (i) (`rectDP`, `rectDP_eq_true_iff`,
@@ -30,9 +30,9 @@ Stage (ii) repaired $O(n^3)$ `repairedPackingCNF`, `repairedPackingCNF_satisfiab
 `admitsPerfectPacking_iff_exists_rectDP_and_sat`.
 
 ## Formalization Notes
-1. `sat.tex` (line 112, `arXiv:2403.12195v1`): writes $m^x_{t,i} \implies M^x_{t,i-1}$ instead
+1. `sat.tex` (line 112, `arXiv:2403.12195v2`): writes $m^x_{t,i} \implies M^x_{t,i-1}$ instead
    of $m^x_{t,i} \implies m^x_{t,i-1}$ (`writtenHorizCNF_nonMonotone_counterexample`).
-2. `sat.tex` (lines 113--145, `arXiv:2403.12195v1`): omits reverse implications and boundary
+2. `sat.tex` (lines 113--145, `arXiv:2403.12195v2`): omits reverse implications and boundary
    units $m^x_{t,h_t-1}, M^x_{t,n-h_t}$ (`writtenHorizCNF_emptyWidth_counterexample`), repaired
    in `repairedPackingCNF`.
 -/

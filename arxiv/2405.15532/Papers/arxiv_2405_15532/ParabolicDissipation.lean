@@ -16,6 +16,8 @@ public import Papers.arxiv_2405_15532.ParabolicLyapunov
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import PaperLib.Analysis.NonlinearParabolicRegularity.NeumannKernel
+import PaperLib.Analysis.NonlinearParabolicRegularity.SmoothDomainCharts
 import TauCeti.Analysis.Sobolev.Wkp.Basic
 import TauCeti.MeasureTheory.Function.L2Space
 import TauCeti.MeasureTheory.Function.Lp.Norm
@@ -998,5 +1000,439 @@ theorem initial_linfty_and_l2_of_h2EquilibriumDist_lt
       wkpConst_value_ae h𝒰.isBounded 2 (eqPt i)] with x hx hsub hcw
     rw [hv_sub, hsub, Pi.sub_apply, hcw] at hx
     exact hx.trans (mul_le_mul_of_nonneg_left (hnorm_lt i).le hC_pos.le)
+
+/-- Extracts componentwise `L²(𝒰)` perturbation bounds from an
+`l2EquilibriumDist < δ` assumption. -/
+theorem initial_l2_of_l2EquilibriumDist_lt
+    {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
+    (h𝒰 : IsSmoothBoundedDomain (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
+    {m : ℕ} {ψ₀ : Fin m → Wkp volume 𝒰 2 2} {eqPt : Fin m → ℝ} {δ : ℝ}
+    (hdist : l2EquilibriumDist 𝒰 h𝒰.isBounded m (fun i ↦ Wkp.value 2 (ψ₀ i)) eqPt < δ) :
+    ∀ i : Fin m,
+      let _ : IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) :=
+        isFiniteMeasure_restrict_of_isBounded h𝒰.isBounded
+      ‖W1p.value (Wkp.firstOrder 1 (ψ₀ i) - W1p.const (eqPt i))‖ < δ := by
+  let _ : IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) :=
+    isFiniteMeasure_restrict_of_isBounded h𝒰.isBounded
+  intro i
+  have hsub : W1p.value (Wkp.firstOrder 1 (ψ₀ i) - W1p.const (eqPt i)) =
+      Wkp.value 2 (ψ₀ i) -
+        Lp.const 2 (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) (eqPt i) := by
+    rw [w1p_value_sub_const_eq, Wkp.value_firstOrder 1]
+  have hle : ‖W1p.value (Wkp.firstOrder 1 (ψ₀ i) - W1p.const (eqPt i))‖ ^ 2 ≤
+      ∑ j : Fin m, ‖Wkp.value 2 (ψ₀ j) -
+        Lp.const 2 (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) (eqPt j)‖ ^ 2 := by
+    rw [hsub]
+    exact Finset.single_le_sum (f := fun j : Fin m ↦ ‖Wkp.value 2 (ψ₀ j) -
+      Lp.const 2 (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) (eqPt j)‖ ^ 2)
+      (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i)
+  calc ‖W1p.value (Wkp.firstOrder 1 (ψ₀ i) - W1p.const (eqPt i))‖
+      = Real.sqrt (‖W1p.value (Wkp.firstOrder 1 (ψ₀ i) - W1p.const (eqPt i))‖ ^ 2) :=
+        (Real.sqrt_sq (norm_nonneg _)).symm
+    _ ≤ l2EquilibriumDist 𝒰 h𝒰.isBounded m (fun j ↦ Wkp.value 2 (ψ₀ j)) eqPt := by
+        rw [l2EquilibriumDist_def]; exact Real.sqrt_le_sqrt hle
+    _ < δ := hdist
+
+/-! ### Neumann Heat-Kernel Positivity Mixing and Uniform Lower-Bound Time Shift -/
+
+private lemma neumann_heat_eq_heatOpL2
+    {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
+    (h𝒰 : IsSmoothConnectedDomain (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
+    {ρ : EuclideanSpace ℝ (Fin 2) → ℝ} (S : NeumannEigenbasis (n := 2) le_rfl 𝒰 h𝒰 ρ)
+    {b d : ℝ} (hb : 0 < b) (hd : 0 < d) {u₀ : W1p volume 𝒰 2}
+    {w : ℝ → W1p volume 𝒰 2} {w' : ℝ → SpatialL2 𝒰}
+    (hsol : IsLinearNeumannParabolicSolution 𝒰 b d⁻¹ u₀ 0 w w')
+    {t : ℝ} (ht : t ∈ Icc 0 b) :
+    W1p.value (w t) = neumannHeatOpL2 S (d * t) (W1p.value u₀) := by
+  let _ : IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) :=
+    h𝒰.isFiniteMeasure_restrict
+  let μ := volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))
+  obtain ⟨hw_cont, hw0, hw'_mem, hprim, hweak⟩ := isLinearNeumannParabolicSolution_iff.mp hsol
+  refine S.basis.repr.injective ?_
+  ext i
+  rw [repr_neumannHeatOpL2 S (mul_nonneg hd.le ht.1) (W1p.value u₀) i]
+  let lam : ℝ := S.eigval i
+  let f : ℝ → ℝ := fun s ↦ S.basis.repr (W1p.value (w s)) i
+  have hf_inner : ∀ s : ℝ, f s = ⟪S.basis i, W1p.value (w s)⟫_ℝ := fun s ↦
+    S.basis.repr_apply_apply (W1p.value (w s)) i
+  have hf_cont : ContinuousOn f (Icc 0 b) :=
+    (((continuous_const : Continuous (fun _ : W1p volume 𝒰 2 ↦ S.basis i)).inner
+      (W1p.valueL (mu := volume) (Omega := 𝒰) (p := 2)).continuous).comp_continuousOn
+        hw_cont).congr fun s _ ↦ by
+      rw [Function.comp_apply, W1p.valueL_apply, hf_inner s]
+  have hf_grad_eq : ∀ s : ℝ,
+      ⟪W1p.gradient (w s), W1p.gradient (S.eigfunW1 i)⟫_ℝ = lam * f s := fun s ↦ by
+    have hin1 : ⟪W1p.gradient (w s), W1p.gradient (S.eigfunW1 i)⟫_ℝ =
+        ∫ x in ↑𝒰, ⟪W1p.gradient (S.eigfunW1 i) x, W1p.gradient (w s) x⟫_ℝ := by
+      rw [L2.inner_def]
+      exact integral_congr_ae (.of_forall fun x ↦ real_inner_comm _ _)
+    have hin2 : ⟪S.basis i, W1p.value (w s)⟫_ℝ =
+        ∫ x in ↑𝒰, S.basis i x * W1p.value (w s) x := by
+      rw [L2.inner_def]
+      exact integral_congr_ae (.of_forall fun x ↦ by simp [RCLike.inner_apply, mul_comm])
+    rw [hin1, S.eigfun_weak i (w s), hf_inner s, hin2]
+  have hf_ode_ae : ∀ᵐ s ∂volume.restrict (Ioo 0 b),
+      ⟪S.basis i, w' s⟫_ℝ = -(d * lam) * f s := by
+    filter_upwards [hweak] with s hs
+    have h1 := hs (S.eigfunW1 i)
+    rw [Pi.zero_apply, inner_zero_left, S.basis_val i, hf_grad_eq s, real_inner_comm] at h1
+    have h2 : d⁻¹ * ⟪S.basis i, w' s⟫_ℝ = -(lam * f s) := by linarith
+    calc ⟪S.basis i, w' s⟫_ℝ = d * (d⁻¹ * ⟪S.basis i, w' s⟫_ℝ) := by field_simp [hd.ne']
+      _ = d * (-(lam * f s)) := by rw [h2]
+      _ = -(d * lam) * f s := by ring
+  have hf_int_eq : ∀ τ ∈ Icc 0 b, f τ = f 0 + ∫ s in (0 : ℝ)..τ, -(d * lam) * f s := by
+    intro τ hτ
+    let L : SpatialL2 𝒰 →L[ℝ] ℝ := innerSL ℝ (S.basis i)
+    have hL_eq : ∀ y : SpatialL2 𝒰, L y = ⟪S.basis i, y⟫_ℝ := fun _ ↦ rfl
+    have hprim_L := congrArg L (hprim τ hτ)
+    have hint_w' : IntervalIntegrable w' volume 0 τ :=
+      (intervalIntegrable_iff_integrableOn_Ioo_of_le hτ.1).mpr
+        (IntegrableOn.mono_set (hw'_mem.integrable one_le_two) (Ioo_subset_Ioo_right hτ.2))
+    rw [map_add, ← L.intervalIntegral_comp_comm hint_w'] at hprim_L
+    have heq_f : f τ = f 0 + ∫ s in (0 : ℝ)..τ, ⟪S.basis i, w' s⟫_ℝ := by
+      have h1 : L (W1p.value (w τ)) = f τ := (hf_inner τ).symm
+      have h0 : L (W1p.value u₀) = f 0 := by
+        have hcongr : L (W1p.value u₀) = L (W1p.value (w 0)) :=
+          congrArg (fun z ↦ L (W1p.value z)) hw0.symm
+        rw [hcongr, hL_eq, ← hf_inner 0]
+      rw [h1, h0] at hprim_L
+      simpa only [hL_eq] using hprim_L
+    rw [heq_f]
+    congr 1
+    rw [intervalIntegral.integral_of_le hτ.1, intervalIntegral.integral_of_le hτ.1,
+      integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+    exact integral_congr_ae (ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo_right hτ.2)
+      hf_ode_ae)
+  have hu0_eq : S.basis.repr (W1p.value u₀) i = f 0 :=
+    congrArg (fun z ↦ S.basis.repr (W1p.value z) i) hw0.symm
+  have hgoal_f : f t = Real.exp (-lam * (d * t)) * f 0 := by
+    rcases eq_or_lt_of_le ht.1 with rfl | ht_pos
+    · simp only [mul_zero, Real.exp_zero, one_mul]
+    · let g_ext : ℝ → ℝ := fun s ↦ -(d * lam) * f (Set.projIcc 0 b hb.le s : ℝ)
+      have hg_ext_cont : Continuous g_ext :=
+        continuous_const.mul (hf_cont.comp_continuous
+          (continuous_subtype_val.comp continuous_projIcc)
+          fun s ↦ (Set.projIcc 0 b hb.le s).prop)
+      have hg_ext_eq : ∀ s ∈ Icc 0 b, g_ext s = -(d * lam) * f s := fun s hs ↦ by
+        dsimp only [g_ext]
+        rw [congrArg Subtype.val (Set.projIcc_of_mem hb.le hs)]
+      have hf_int_ext : ∀ τ ∈ Icc 0 b, f τ = f 0 + ∫ s in (0 : ℝ)..τ, g_ext s := fun τ hτ ↦ by
+        rw [hf_int_eq τ hτ]
+        congr 1
+        refine intervalIntegral.integral_congr fun s hs ↦ ?_
+        rw [uIcc_of_le hτ.1] at hs
+        exact (hg_ext_eq s ⟨hs.1, hs.2.trans hτ.2⟩).symm
+      have hf_deriv : ∀ τ ∈ Ioo 0 t, HasDerivAt f (-(d * lam) * f τ) τ := fun τ hτ ↦ by
+        have hτ_b : τ ∈ Ioo 0 b := ⟨hτ.1, hτ.2.trans_le ht.2⟩
+        have hnhds : Ioo 0 b ∈ 𝓝 τ := Ioo_mem_nhds hτ_b.1 hτ_b.2
+        have hf_eq_nhds : f =ᶠ[𝓝 τ] fun s ↦ f 0 + ∫ r in (0 : ℝ)..s, g_ext r :=
+          Eventually.mono hnhds fun s hs ↦ hf_int_ext s ⟨hs.1.le, hs.2.le⟩
+        have hI_deriv : HasDerivAt (fun s ↦ f 0 + ∫ r in (0 : ℝ)..s, g_ext r) (g_ext τ) τ :=
+          ((hasDerivAt_const τ (f 0)).add (intervalIntegral.integral_hasDerivAt_right
+            (hg_ext_cont.intervalIntegrable 0 τ)
+            (hg_ext_cont.stronglyMeasurableAtFilter volume (𝓝 τ))
+            hg_ext_cont.continuousAt)).congr_deriv (zero_add _)
+        rw [hg_ext_eq τ (Ioo_subset_Icc_self hτ_b)] at hI_deriv
+        exact hI_deriv.congr_of_eventuallyEq hf_eq_nhds
+      let φ : ℝ → ℝ := fun s ↦ Real.exp ((d * lam) * s) * f s
+      have hφ_cont : ContinuousOn φ (Icc 0 t) :=
+        (Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousOn.mul
+          (hf_cont.mono (Icc_subset_Icc_right ht.2))
+      have hφ_deriv : ∀ τ ∈ Ioo 0 t, HasDerivAt φ 0 τ := fun τ hτ ↦ by
+        have hexp : HasDerivAt (fun s ↦ Real.exp ((d * lam) * s))
+            (Real.exp ((d * lam) * τ) * (d * lam)) τ := by
+          simpa using ((hasDerivAt_id' τ).const_mul (d * lam)).exp
+        exact (hexp.mul (hf_deriv τ hτ)).congr_deriv (by ring)
+      obtain ⟨c, _, hc_slope⟩ := exists_hasDerivAt_eq_slope φ (fun _ ↦ 0) ht_pos hφ_cont hφ_deriv
+      have hφ_eq : φ t = φ 0 := by
+        have ht0 : t - 0 ≠ 0 := sub_ne_zero.mpr ht_pos.ne'
+        have hmul := congrArg (· * (t - 0)) hc_slope.symm
+        rw [div_mul_cancel₀ _ ht0, zero_mul] at hmul
+        exact sub_eq_zero.mp hmul
+      have hexp_eq : Real.exp ((d * lam) * t) * f t = f 0 := by
+        simpa [φ] using hφ_eq
+      calc f t = Real.exp (-(d * lam) * t) * (Real.exp ((d * lam) * t) * f t) := by
+            rw [← mul_assoc, ← Real.exp_add, show -(d * lam) * t + (d * lam) * t = 0 by ring,
+              Real.exp_zero, one_mul]
+        _ = Real.exp (-lam * (d * t)) * f 0 := by
+            rw [hexp_eq, show -(d * lam) * t = -lam * (d * t) by ring]
+  simpa only [f, lam, hu0_eq] using hgoal_f
+
+private lemma isGlobalStrong_shift_pd
+    {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
+    (h𝒰 : IsSmoothBoundedDomain (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
+    {m : ℕ} {d : ℝ} (hd : 0 < d) (F : (Fin m → ℝ) → Fin m → ℝ)
+    {u₀ : Fin m → W1p volume 𝒰 2} {u : Fin m → ℝ → W1p volume 𝒰 2}
+    (hu : IsGlobalStrongReactionDiffusionSolution 𝒰 m d F u₀ u)
+    {T₂ : ℝ} (hT₂ : 0 ≤ T₂) (ψ₀' : Fin m → Wkp volume 𝒰 2 2)
+    (hsp_T₂ : ∀ i : Fin m, Wkp.firstOrder 1 (ψ₀' i) = u i T₂) :
+    IsGlobalStrongReactionDiffusionSolution 𝒰 m d F
+      (fun i ↦ Wkp.firstOrder 1 (ψ₀' i)) (fun i t ↦ u i (T₂ + t)) := by
+  let _ : IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) :=
+    isFiniteMeasure_restrict_of_isBounded h𝒰.isBounded
+  rw [isGlobalStrongReactionDiffusionSolution_iff]
+  intro T_b hT_b
+  obtain ⟨h_s, u'_s, hh_s, hsol_s, hF_s⟩ :=
+    exists_linear_shift_sub_const_of_isGlobalStrong h𝒰 hd F hu hT₂ hT_b 0
+  have hsol_s' : ∀ i : Fin m, IsLinearNeumannParabolicSolution 𝒰 T_b d⁻¹
+      (Wkp.firstOrder 1 (ψ₀' i)) (fun τ ↦ d⁻¹ • h_s i τ) (fun t ↦ u i (T₂ + t)) (u'_s i) :=
+    fun i ↦ by
+      simpa only [Pi.zero_apply, w1p_const_zero_eq, sub_zero, hsp_T₂ i] using hsol_s i
+  obtain ⟨U_sp', U_tm', u_cyl', v_dt', hs', _⟩ :=
+    exists_isStrongReactionDiffusionSolution_of_linear h𝒰 hT_b hd F
+      (fun i ↦ Wkp.firstOrder 1 (ψ₀' i)) hh_s hsol_s' hF_s
+  exact ⟨U_sp', U_tm', u_cyl', v_dt', hs'⟩
+
+/-- For any smooth connected bounded planar domain `𝒰` and global strong reaction-diffusion
+trajectory `u` starting from non-negative `ψ₀` whose compartment `idx` is non-vanishing
+(`¬ (ψ₀ idx =ᵐ[μ] 0)`), if `u` stays non-negative and `F y idx ≥ -α * y idx` on non-negative
+states (`α ≥ 0`), then after a positive time `T₂ > 0` the shifted initial state `ψ₀' i = U_sp i T₂`
+is uniformly strictly positive in compartment `idx` (`c₁ ≤ ψ₀' idx` a.e.) and generates the
+time-shifted global strong trajectory `t ↦ u i (T₂ + t)`. -/
+theorem exists_pos_lower_shift_of_ne_ae_zero
+    {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
+    (h𝒰 : IsSmoothConnectedDomain (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
+    {m : ℕ} {d α : ℝ} (hd : 0 < d) (hα : 0 ≤ α) (F : (Fin m → ℝ) → Fin m → ℝ)
+    (idx : Fin m)
+    {ψ₀ : Fin m → Wkp volume 𝒰 2 2} {u : Fin m → ℝ → W1p volume 𝒰 2}
+    (hu : IsGlobalStrongReactionDiffusionSolution 𝒰 m d F (fun i ↦ Wkp.firstOrder 1 (ψ₀ i)) u)
+    (hnn : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin m,
+      0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+        (W1p.value (u i t) : EuclideanSpace ℝ (Fin 2) → ℝ))
+    (hF_low : ∀ y : Fin m → ℝ, (∀ j, 0 ≤ y j) → -α * y idx ≤ F y idx)
+    (hψ₀_nn : 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+      (Wkp.value 2 (ψ₀ idx) : EuclideanSpace ℝ (Fin 2) → ℝ))
+    (hψ₀_ne : ¬ ((Wkp.value 2 (ψ₀ idx) : EuclideanSpace ℝ (Fin 2) → ℝ)
+      =ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))] 0)) :
+    ∃ (T₂ c₁ : ℝ) (ψ₀' : Fin m → Wkp volume 𝒰 2 2) (u' : Fin m → ℝ → W1p volume 𝒰 2),
+      0 < T₂ ∧ 0 < c₁ ∧
+      (∀ i : Fin m, 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+        (Wkp.value 2 (ψ₀' i) : EuclideanSpace ℝ (Fin 2) → ℝ)) ∧
+      ((fun _ : EuclideanSpace ℝ (Fin 2) ↦ c₁)
+        ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+        (Wkp.value 2 (ψ₀' idx) : EuclideanSpace ℝ (Fin 2) → ℝ)) ∧
+      IsGlobalStrongReactionDiffusionSolution 𝒰 m d F (fun i ↦ Wkp.firstOrder 1 (ψ₀' i)) u' ∧
+      (∀ i : Fin m, ∀ t : ℝ, 0 ≤ t → u' i t = u i (T₂ + t)) := by
+  let _ : IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) :=
+    h𝒰.isFiniteMeasure_restrict
+  let μ := volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))
+  have hvol_pos : 0 < volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2))) := by
+    rw [Measure.real]; exact ENNReal.toReal_pos h𝒰.measure_pos.ne' h𝒰.measure_lt_top.ne
+  obtain ⟨ρ, hρ_cd, hρ_pos, hρ_zero, _, hρ_norm⟩ :=
+    exists_globalSmoothDefiningFunction (n := 2) le_rfl h𝒰.isSmoothBoundedDomain
+  obtain ⟨S⟩ := exists_neumannEigenbasis (n := 2) le_rfl h𝒰 hρ_cd hρ_pos hρ_zero
+    fun x hx ↦ (hρ_norm x hx).1
+  obtain ⟨C_ker, hC_ker_nn, hker⟩ := exists_neumannHeatKernel_largeTime_bound S
+  let h₀ : SpatialL2 𝒰 := Wkp.value 2 (ψ₀ idx)
+  have hint_h0 : Integrable (fun y ↦ (h₀ : EuclideanSpace ℝ (Fin 2) → ℝ) y) μ :=
+    (Lp.memLp h₀).integrable one_le_two
+  have hint_nn : 0 ≤ ∫ y in ↑𝒰, (h₀ : EuclideanSpace ℝ (Fin 2) → ℝ) y :=
+    integral_nonneg_of_ae hψ₀_nn
+  have hint_pos : 0 < ∫ y in ↑𝒰, (h₀ : EuclideanSpace ℝ (Fin 2) → ℝ) y := by
+    rcases lt_or_eq_of_le hint_nn with h | h
+    · exact h
+    · exfalso; apply hψ₀_ne
+      exact (integral_eq_zero_iff_of_nonneg_ae hψ₀_nn hint_h0).mp h.symm
+  let ε_k : ℝ := (1 / 2) * (volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))⁻¹
+  have hε_k : 0 < ε_k := by positivity
+  let R_k : ℝ := max 1 ((C_ker + 1) / ε_k)
+  have hR_k : 1 ≤ R_k := le_max_left _ _
+  let T₁ : ℝ := max (1 / d) (Real.log R_k / (S.gap * d)) + 1
+  have hT₁_pos : 0 < T₁ := by
+    have h1 : 0 ≤ max (1 / d) (Real.log R_k / (S.gap * d)) :=
+      le_trans (div_nonneg zero_le_one hd.le) (le_max_left _ _)
+    linarith
+  let b : ℝ := T₁ + 1
+  have hb : 0 < b := by linarith
+  have hker_lower : ∀ t ∈ Icc T₁ b,
+      ∀ x ∈ (𝒰 : Set (EuclideanSpace ℝ (Fin 2))),
+      ∀ y ∈ (𝒰 : Set (EuclideanSpace ℝ (Fin 2))),
+        ε_k ≤ neumannHeatKernel S (d * t) x y := by
+    intro t ht x hx y hy
+    have hdt1 : 1 ≤ d * T₁ := by
+      have h1 : 1 / d ≤ T₁ := by
+        dsimp only [T₁]; linarith [le_max_left (1 / d) (Real.log R_k / (S.gap * d))]
+      calc 1 = d * (1 / d) := by field_simp [hd.ne']
+        _ ≤ d * T₁ := mul_le_mul_of_nonneg_left h1 hd.le
+    have hdt : 1 ≤ d * t := hdt1.trans (mul_le_mul_of_nonneg_left ht.1 hd.le)
+    have hlog : Real.log R_k ≤ S.gap * (d * t) := by
+      have h1 : Real.log R_k / (S.gap * d) ≤ T₁ := by
+        dsimp only [T₁]; linarith [le_max_right (1 / d) (Real.log R_k / (S.gap * d))]
+      have hsd : 0 < S.gap * d := mul_pos S.gap_pos hd
+      calc Real.log R_k = (S.gap * d) * (Real.log R_k / (S.gap * d)) :=
+            (mul_div_cancel₀ _ hsd.ne').symm
+        _ ≤ (S.gap * d) * T₁ := mul_le_mul_of_nonneg_left h1 hsd.le
+        _ ≤ (S.gap * d) * t := mul_le_mul_of_nonneg_left ht.1 hsd.le
+        _ = S.gap * (d * t) := by ring
+    have hexp : Real.exp (-(S.gap * (d * t))) ≤ R_k⁻¹ := by
+      calc Real.exp (-(S.gap * (d * t)))
+          ≤ Real.exp (-Real.log R_k) := Real.exp_le_exp.mpr (by linarith)
+        _ = R_k⁻¹ := by rw [Real.exp_neg, Real.exp_log (zero_lt_one.trans_le hR_k)]
+    have hCexp : C_ker * Real.exp (-S.gap * (d * t)) ≤ ε_k := by
+      have hleR : (C_ker + 1) / ε_k ≤ R_k := le_max_right _ _
+      have hinvR : R_k⁻¹ ≤ ε_k / (C_ker + 1) := by
+        rw [← one_div, div_le_div_iff₀ (zero_lt_one.trans_le hR_k) (by positivity)]
+        nlinarith [(div_le_iff₀ hε_k).mp hleR]
+      calc C_ker * Real.exp (-S.gap * (d * t))
+          = C_ker * Real.exp (-(S.gap * (d * t))) := by ring_nf
+        _ ≤ C_ker * R_k⁻¹ := mul_le_mul_of_nonneg_left hexp hC_ker_nn
+        _ ≤ C_ker * (ε_k / (C_ker + 1)) := mul_le_mul_of_nonneg_left hinvR hC_ker_nn
+        _ = (C_ker / (C_ker + 1)) * ε_k := by ring
+        _ ≤ 1 * ε_k := mul_le_mul_of_nonneg_right
+            ((div_le_one (by positivity)).mpr (by linarith)) hε_k.le
+        _ = ε_k := one_mul _
+    have hbd := hker hdt x (subset_closure hx) y (subset_closure hy)
+    have hlow := (abs_le.mp hbd).1
+    dsimp only [ε_k] at hCexp ⊢
+    linarith
+  obtain ⟨U_sp, U_tm, u_cyl, v_dt, hstrong⟩ :=
+    isGlobalStrongReactionDiffusionSolution_iff.mp hu b hb
+  have hUsp_first := (isStrongReactionDiffusionSolution_iff.mp hstrong).2.1
+  obtain ⟨h, u', hh_mem, hsol_u, hF_ae, _⟩ :=
+    exists_linear_of_isStrongReactionDiffusionSolution h𝒰.isSmoothBoundedDomain hb hd hstrong
+  obtain ⟨w, w', hsol_w, _⟩ := exists_linearNeumannParabolic_H1H_C0V (N := 2)
+    (by norm_num : (1 : ℕ) ≤ 2) h𝒰.isSmoothBoundedDomain hb (inv_pos.mpr hd)
+    (Wkp.firstOrder 1 (ψ₀ idx)) (memLp_const (0 : SpatialL2 𝒰))
+  let c_heat : ℝ := ε_k * ∫ y in ↑𝒰, (h₀ : EuclideanSpace ℝ (Fin 2) → ℝ) y
+  have hc_heat : 0 < c_heat := mul_pos hε_k hint_pos
+  have hw_lower : ∀ t ∈ Icc T₁ b, (fun _ : EuclideanSpace ℝ (Fin 2) ↦ c_heat)
+      ≤ᵐ[μ] (W1p.value (w t) : EuclideanSpace ℝ (Fin 2) → ℝ) := fun t ht ↦ by
+    have hdt_pos : 0 < d * t := mul_pos hd (lt_of_lt_of_le hT₁_pos ht.1)
+    have hw_eq := neumann_heat_eq_heatOpL2 h𝒰 S hb hd hsol_w ⟨hT₁_pos.le.trans ht.1, ht.2⟩
+    have hae_sem := neumannHeatOpL2_ae_eq_semigroup S (W1p.value (Wkp.firstOrder 1 (ψ₀ idx)))
+      hdt_pos
+    rw [Wkp.value_firstOrder 1] at hw_eq hae_sem
+    rw [hw_eq]
+    filter_upwards [ae_restrict_mem h𝒰.isOpen.measurableSet, hae_sem] with x hx_mem hx_ae
+    rw [hx_ae, neumannHeatSemigroup_eq_integral S h₀ hdt_pos x]
+    have hker_bd_x : ∀ y ∈ (𝒰 : Set (EuclideanSpace ℝ (Fin 2))),
+        |neumannHeatKernel S (d * t) x y| ≤
+          (volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))⁻¹ + C_ker := fun y hy ↦ by
+      have hdt : 1 ≤ d * t := by
+        have h1 : 1 / d ≤ T₁ := by
+          dsimp only [T₁]; linarith [le_max_left (1 / d) (Real.log R_k / (S.gap * d))]
+        have hdt1 : 1 ≤ d * T₁ := by
+          calc 1 = d * (1 / d) := by field_simp [hd.ne']
+            _ ≤ d * T₁ := mul_le_mul_of_nonneg_left h1 hd.le
+        exact hdt1.trans (mul_le_mul_of_nonneg_left ht.1 hd.le)
+      have hbd := hker hdt x (subset_closure hx_mem) y (subset_closure hy)
+      have hexp1 : Real.exp (-S.gap * (d * t)) ≤ 1 :=
+        Real.exp_le_one_iff.mpr (by nlinarith [S.gap_pos, hdt_pos])
+      have htri : |neumannHeatKernel S (d * t) x y| ≤
+          |neumannHeatKernel S (d * t) x y -
+            (volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))⁻¹| +
+            |(volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))⁻¹| := by
+        simpa only [sub_zero] using abs_sub_le (neumannHeatKernel S (d * t) x y)
+          (volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))⁻¹ 0
+      calc |neumannHeatKernel S (d * t) x y|
+          ≤ |neumannHeatKernel S (d * t) x y -
+              (volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))⁻¹| +
+              |(volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))⁻¹| := htri
+        _ ≤ C_ker * Real.exp (-S.gap * (d * t)) +
+              (volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))⁻¹ := by
+            rw [abs_of_nonneg (inv_nonneg.mpr hvol_pos.le)]; exact add_le_add hbd le_rfl
+        _ ≤ C_ker * 1 + (volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))⁻¹ :=
+            add_le_add (mul_le_mul_of_nonneg_left hexp1 hC_ker_nn) le_rfl
+        _ = (volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))⁻¹ + C_ker := by ring
+    let M_k : ℝ := (volume.real (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))⁻¹ + C_ker
+    have hM_k : 0 ≤ M_k := by positivity
+    have hint_prod : Integrable (fun y ↦ neumannHeatKernel S (d * t) x y * h₀ y) μ := by
+      refine (hint_h0.norm.const_mul M_k).mono' ?_ ?_
+      · exact ((contDiff_neumannHeatKernel_uncurry_space S hdt_pos).continuous.comp
+          (continuous_const.prodMk continuous_id)).aestronglyMeasurable.mul
+          (Lp.aestronglyMeasurable h₀)
+      · filter_upwards [ae_restrict_mem h𝒰.isOpen.measurableSet] with y hy
+        rw [Real.norm_eq_abs, abs_mul]
+        exact mul_le_mul_of_nonneg_right (hker_bd_x y hy) (abs_nonneg _)
+    calc c_heat = ∫ y in ↑𝒰, ε_k * h₀ y := (integral_const_mul _ _).symm
+      _ ≤ ∫ y in ↑𝒰, neumannHeatKernel S (d * t) x y * h₀ y := by
+          refine integral_mono_ae (hint_h0.const_mul ε_k) hint_prod ?_
+          filter_upwards [ae_restrict_mem h𝒰.isOpen.measurableSet, hψ₀_nn] with y hy hy_nn
+          exact mul_le_mul_of_nonneg_right (hker_lower t ht x hx_mem y hy) hy_nn
+  have hu_lower : ∀ t ∈ Icc T₁ b, (fun _ : EuclideanSpace ℝ (Fin 2) ↦ c_heat * Real.exp (-α * b))
+      ≤ᵐ[μ] (W1p.value (u idx t) : EuclideanSpace ℝ (Fin 2) → ℝ) := fun t ht ↦ by
+    have hres := isLinearNeumannParabolicSolution_exp_mul hb.le α (hsol_u idx)
+    have hsol_v : IsLinearNeumannParabolicSolution 𝒰 b d⁻¹ (Wkp.firstOrder 1 (ψ₀ idx))
+        (fun s ↦ d⁻¹ • (Real.exp (α * s) • (h idx s + α • W1p.value (u idx s))))
+        (fun s ↦ Real.exp (α * s) • u idx s)
+        (fun s ↦ Real.exp (α * s) • (u' idx s + α • W1p.value (u idx s))) := by
+      refine linearNeumannParabolic_congr_forcing hres (ae_of_all _ fun s ↦ ?_)
+      simp only [smul_add, smul_smul]
+      congr 1
+      · congr 1; ring
+      · congr 1; ring
+    have hsol_z := linearNeumannParabolic_sub hsol_w hsol_v
+    have hz0 : (W1p.value (Wkp.firstOrder 1 (ψ₀ idx) - Wkp.firstOrder 1 (ψ₀ idx)) :
+        EuclideanSpace ℝ (Fin 2) → ℝ) ≤ᵐ[μ] fun _ ↦ (0 : ℝ) := by
+      rw [sub_self, W1p.value_zero]
+      exact (Lp.coeFn_zero ℝ 2 μ).mono fun _ hx ↦ by rw [hx, Pi.zero_apply]
+    have hhz : ∀ᵐ s ∂volume.restrict (Ioo 0 b), ∀ᵐ x ∂μ,
+        (0 : ℝ) < (W1p.value (w s - Real.exp (α * s) • u idx s) :
+          EuclideanSpace ℝ (Fin 2) → ℝ) x →
+        ((0 - fun s ↦ d⁻¹ • (Real.exp (α * s) • (h idx s + α • W1p.value (u idx s)))) s :
+          EuclideanSpace ℝ (Fin 2) → ℝ) x ≤ 0 := by
+      filter_upwards [hF_ae idx, ae_restrict_mem measurableSet_Ioo] with s hFs hs_oo
+      filter_upwards [hFs, ae_all_iff.mpr (hnn s hs_oo.1.le),
+        Lp.coeFn_neg (d⁻¹ • (Real.exp (α * s) • (h idx s + α • W1p.value (u idx s)))),
+        Lp.coeFn_smul d⁻¹ (Real.exp (α * s) • (h idx s + α • W1p.value (u idx s))),
+        Lp.coeFn_smul (Real.exp (α * s)) (h idx s + α • W1p.value (u idx s)),
+        Lp.coeFn_add (h idx s) (α • W1p.value (u idx s)),
+        Lp.coeFn_smul α (W1p.value (u idx s))] with x hx_F hx_nn hneg hs1 hs2 ha hs3 _
+      have hlow := hF_low (fun j ↦ W1p.value (u j s) x) hx_nn
+      rw [← hx_F] at hlow
+      change (0 - d⁻¹ • (Real.exp (α * s) • (h idx s + α • W1p.value (u idx s))) :
+        SpatialL2 𝒰) x ≤ 0
+      rw [zero_sub, hneg, Pi.neg_apply, hs1, Pi.smul_apply, smul_eq_mul, hs2, Pi.smul_apply,
+        smul_eq_mul, ha, Pi.add_apply, hs3, Pi.smul_apply, smul_eq_mul]
+      have hge0 : 0 ≤ d⁻¹ * (Real.exp (α * s) * (h idx s x + α * W1p.value (u idx s) x)) :=
+        mul_nonneg (inv_nonneg.mpr hd.le) (mul_nonneg (Real.exp_pos _).le (by linarith))
+      linarith
+    have hval_sub : W1p.value (w t - Real.exp (α * t) • u idx t) =
+        W1p.value (w t) - Real.exp (α * t) • W1p.value (u idx t) := by
+      rw [← W1p.valueL_apply, map_sub, map_smul, W1p.valueL_apply, W1p.valueL_apply]
+    have hcmp := (ae_le_const_of_isLinearNeumannParabolicSolution hb.le (inv_pos.mpr hd) 0
+      hsol_z hz0 hhz ⟨hT₁_pos.le.trans ht.1, ht.2⟩).2
+    rw [hval_sub] at hcmp
+    filter_upwards [hw_lower t ht, hcmp,
+      Lp.coeFn_sub (W1p.value (w t)) (Real.exp (α * t) • W1p.value (u idx t)),
+      Lp.coeFn_smul (Real.exp (α * t)) (W1p.value (u idx t))] with x hw_x hcmp_x hsub hsm
+    rw [hsub, Pi.sub_apply, hsm, Pi.smul_apply, smul_eq_mul] at hcmp_x
+    have hle_exp : c_heat ≤ Real.exp (α * t) * W1p.value (u idx t) x := by linarith
+    have hexp_mul := mul_le_mul_of_nonneg_left hle_exp (Real.exp_pos (-(α * t))).le
+    have hcancel : Real.exp (-(α * t)) * (Real.exp (α * t) * W1p.value (u idx t) x) =
+        W1p.value (u idx t) x := by
+      rw [← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
+    rw [hcancel, mul_comm] at hexp_mul
+    have hexp_b : Real.exp (-α * b) ≤ Real.exp (-(α * t)) :=
+      Real.exp_le_exp.mpr (by nlinarith [ht.2, hα])
+    exact (mul_le_mul_of_nonneg_left hexp_b hc_heat.le).trans hexp_mul
+  have hae_sp : ∀ᵐ τ ∂volume.restrict (Ioo T₁ b),
+      ∀ i : Fin m, Wkp.firstOrder 1 (U_sp i τ) = u i τ :=
+    ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo_left hT₁_pos.le)
+      (ae_all_iff.mpr hUsp_first)
+  have hne_bot : (ae (volume.restrict (Ioo T₁ b))).NeBot := by
+    rw [ae_neBot]
+    intro hzero
+    have hv : volume (Ioo T₁ b) = 0 := by
+      simpa [Measure.restrict_eq_zero] using hzero
+    rw [Real.volume_Ioo] at hv
+    have : (0 : ℝ) < b - T₁ := by dsimp only [b]; linarith
+    exact (ENNReal.ofReal_pos.mpr this).ne' hv
+  obtain ⟨T₂, hsp_T₂, hT₂_mem⟩ := (hae_sp.and (ae_restrict_mem measurableSet_Ioo)).exists
+  have hT₂_pos : 0 < T₂ := hT₁_pos.trans hT₂_mem.1
+  let ψ₀' : Fin m → Wkp volume 𝒰 2 2 := fun i ↦ U_sp i T₂
+  let u' : Fin m → ℝ → W1p volume 𝒰 2 := fun i t ↦ u i (T₂ + t)
+  have hval_T₂ : ∀ i : Fin m, Wkp.value 2 (ψ₀' i) = W1p.value (u i T₂) := fun i ↦ by
+    rw [← Wkp.value_firstOrder 1 (ψ₀' i), hsp_T₂ i]
+  have hglob' : IsGlobalStrongReactionDiffusionSolution 𝒰 m d F
+      (fun i ↦ Wkp.firstOrder 1 (ψ₀' i)) u' :=
+    isGlobalStrong_shift_pd h𝒰.isSmoothBoundedDomain hd F hu hT₂_pos.le ψ₀' hsp_T₂
+  refine ⟨T₂, c_heat * Real.exp (-α * b), ψ₀', u', hT₂_pos,
+    mul_pos hc_heat (Real.exp_pos _), ?_, ?_, hglob', fun _ _ _ ↦ rfl⟩
+  · intro i
+    rw [hval_T₂ i]
+    exact hnn T₂ hT₂_pos.le i
+  · rw [hval_T₂ idx]
+    exact hu_lower T₂ ⟨hT₂_mem.1.le, hT₂_mem.2.le⟩
 
 end Papers.arxiv_2405_15532

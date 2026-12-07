@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad A. Alhejji, "Refining Ky Fan's
-   majorization relation with linear programming", arXiv:2410.18254 (v1),
-   https://arxiv.org/abs/2410.18254v1, DOI: https://doi.org/10.1007/s00023-025-01592-w. Original
+   majorization relation with linear programming", arXiv:2410.18254 (v3),
+   https://arxiv.org/abs/2410.18254v3, DOI: https://doi.org/10.1007/s00023-025-01592-w. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.LinearAlgebra.Dimension.Submodule
 Tensor-product spectral geometry, downward-closed spectral chains, the Amir-Moéz subspace
 construction, orthogonal tensor-product dimension bounds, and alignment term comparison bounds
 from Mohammad A. Alhejji, "Refining Ky Fan's majorization relation with linear programming",
-`arXiv:2410.18254v1` (2025), formalized under standard Lean axioms.
+`arXiv:2410.18254v3` (2025), formalized under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ from Mohammad A. Alhejji, "Refining Ky Fan's majorization relation with linear p
 
 ## Source correspondence
 
-Corresponds to `main.tex` Sections 4.1–4.2 (`arXiv:2410.18254v1`):
+Corresponds to `main.tex` Sections 4.1–4.2 (`arXiv:2410.18254v3`):
 - `subsec: order of spectrum of product` (L552-605): product order, `chain`,
   `eq: downward closed projector`.
 - `subsec: bounding alignment` (L608-731): Amir-Moéz lemma (L680-691),

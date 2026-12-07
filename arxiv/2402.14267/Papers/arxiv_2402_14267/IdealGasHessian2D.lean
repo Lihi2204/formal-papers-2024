@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Bravetti, Miguel Ángel García
    Ariza, Pablo Padilla, "Asymmetric Relaxations Through the Lens of Information Geometry",
-   arXiv:2402.14267 (v1), https://arxiv.org/abs/2402.14267v1. Original paper copyright (c) 2024
+   arXiv:2402.14267 (v2), https://arxiv.org/abs/2402.14267v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # 2D Hessian Geometry of a Closed Ideal Gas
 
 Formalizes the 2D `(T, -P)` Hessian geometry and Section 5 Eq. `(19)` confirmation
-(`drafta.tex:534–539`, Appendix C `drafta.tex:880–959`) of `arXiv:2402.14267v1` under standard
+(`drafta.tex:534–539`, Appendix C `drafta.tex:880–959`) of `arXiv:2402.14267v2` under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Dual Massieu potential**: `idealGasPsi`, `idealGasPsiCoord`, `idealGasPsi_eq_legendre`,
@@ -57,7 +57,7 @@ namespace Papers.arxiv_2402_14267
 section IdealGasHessian2D
 
 /-- Massieu potential `ψ(T, -P) = T S - P V - U` of a closed ideal gas in `(T, P)` variables
-(`arXiv:2402.14267v1`, Sec. 2 & App. C). -/
+(`arXiv:2402.14267v2`, Sec. 2 & App. C). -/
 noncomputable def idealGasPsi (c N₀ kB Tq Pq T P : ℝ) : ℝ :=
   N₀ * kB * T * ((c + 1) * Real.log (T / Tq) - Real.log (P / Pq) - (c + 1))
 
@@ -68,7 +68,7 @@ theorem idealGasPsi_def (c N₀ kB Tq Pq T P : ℝ) :
   rw [idealGasPsi]
 
 /-- Dual-coordinate Massieu potential `ψ̃(η) = ψ(η.1, -η.2)` on `η = (T, -P) ∈ (0, ∞) × (-∞, 0)`
-(`arXiv:2402.14267v1`, App. C). -/
+(`arXiv:2402.14267v2`, App. C). -/
 noncomputable def idealGasPsiCoord (c N₀ kB Tq Pq : ℝ) (η : ℝ × ℝ) : ℝ :=
   idealGasPsi c N₀ kB Tq Pq η.1 (-η.2)
 
@@ -77,7 +77,7 @@ theorem idealGasPsiCoord_def (c N₀ kB Tq Pq : ℝ) (η : ℝ × ℝ) :
     idealGasPsiCoord c N₀ kB Tq Pq η = idealGasPsi c N₀ kB Tq Pq η.1 (-η.2) := by
   rw [idealGasPsiCoord]
 
-/-- Legendre transform identity `ψ(T, -P) = T S - P V - U` (`arXiv:2402.14267v1`, App. C). -/
+/-- Legendre transform identity `ψ(T, -P) = T S - P V - U` (`arXiv:2402.14267v2`, App. C). -/
 theorem idealGasPsi_eq_legendre (c N₀ kB Tq Pq : ℝ) {T P : ℝ} (hP : 0 < P) :
     idealGasPsi c N₀ kB Tq Pq T P =
       T * idealGasS c N₀ kB Tq Pq T P - P * idealGasV N₀ kB T P - idealGasU c N₀ kB T := by
@@ -97,7 +97,7 @@ private noncomputable def form22 : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ]
 theorem isOpen_idealGasDomain : IsOpen {η : ℝ × ℝ | 0 < η.1 ∧ η.2 < 0} :=
   (isOpen_lt continuous_const continuous_fst).inter (isOpen_lt continuous_snd continuous_const)
 
-/-- First derivative `Dψ̃((T, -P)) = S dT + V d(-P)` (`arXiv:2402.14267v1`, Sec. 2 & App. C). -/
+/-- First derivative `Dψ̃((T, -P)) = S dT + V d(-P)` (`arXiv:2402.14267v2`, Sec. 2 & App. C). -/
 theorem hasFDerivAt_idealGasPsiCoord (c N₀ kB Tq Pq : ℝ) {T P : ℝ}
     (hTq : 0 < Tq) (hPq : 0 < Pq) (hT : 0 < T) (hP : 0 < P) :
     HasFDerivAt (idealGasPsiCoord c N₀ kB Tq Pq)
@@ -168,7 +168,7 @@ theorem contDiffOn_idealGasPsiCoord (c N₀ kB : ℝ) {Tq Pq : ℝ} (hTq : 0 < T
   refine (h1.mul hfac).congr fun η _ ↦ ?_
   simp [idealGasPsiCoord_def, idealGasPsi_def]
 
-/-- Ideal gas thermodynamic metric in `(T, P)` variables (`arXiv:2402.14267v1`, App. C). -/
+/-- Ideal gas thermodynamic metric in `(T, P)` variables (`arXiv:2402.14267v2`, App. C). -/
 noncomputable def idealGasMetric (c N₀ kB T P uT uP vT vP : ℝ) : ℝ :=
   N₀ * kB * (((c + 1) / T) * uT * vT - (uT * vP + uP * vT) / P + (T / P ^ 2) * uP * vP)
 
@@ -243,7 +243,7 @@ private lemma hasFDerivAt_fderiv_idealGasPsiCoord (c N₀ kB Tq Pq : ℝ) {T P :
   ring
 
 /-- The Hessian metric of `idealGasPsiCoord` at `(T, -P)` equals `idealGasMetric`
-(`arXiv:2402.14267v1`, App. C). -/
+(`arXiv:2402.14267v2`, App. C). -/
 theorem idealGasMetric_eq_hessMetric (c N₀ kB : ℝ) {Tq Pq T P : ℝ}
     (hTq : 0 < Tq) (hPq : 0 < Pq) (hT : 0 < T) (hP : 0 < P) (uT uP vT vP : ℝ) :
     hessMetric (idealGasPsiCoord c N₀ kB Tq Pq) (T, -P) (uT, -uP) (vT, -vP) =
@@ -255,7 +255,7 @@ theorem idealGasMetric_eq_hessMetric (c N₀ kB : ℝ) {Tq Pq T P : ℝ}
   field_simp [hT.ne', hP.ne']
   ring
 
-/-- Positive definiteness of the ideal gas thermodynamic metric `g` (`arXiv:2402.14267v1`,
+/-- Positive definiteness of the ideal gas thermodynamic metric `g` (`arXiv:2402.14267v2`,
 Sec. 2 & App. C). -/
 theorem idealGasMetric_pos {c N₀ kB T P uT uP : ℝ}
     (hc : 0 < c) (hN₀ : 0 < N₀) (hkB : 0 < kB) (hT : 0 < T) (hP : 0 < P)
@@ -279,7 +279,7 @@ theorem idealGasMetric_pos {c N₀ kB T P uT uP : ℝ}
   · have hp : 0 < (c / T) * uT ^ 2 := mul_pos (div_pos hc hT) (sq_pos_of_ne_zero huT)
     linarith
 
-/-- Squared norm `‖grad D*_q‖²` in `(T, P)` variables (`arXiv:2402.14267v1`, App. C). -/
+/-- Squared norm `‖grad D*_q‖²` in `(T, P)` variables (`arXiv:2402.14267v2`, App. C). -/
 noncomputable def idealGasGradNormSq (c N₀ kB Tq Pq T P : ℝ) : ℝ :=
   idealGasMetric c N₀ kB T P (T - Tq) (P - Pq) (T - Tq) (P - Pq)
 
@@ -291,7 +291,7 @@ theorem idealGasGradNormSq_def (c N₀ kB Tq Pq T P : ℝ) :
 
 /-- Fréchet derivative of `η ↦ idealGasAvail c N₀ kB Tq Pq η.1 (-η.2)` at `(T, -P)` equals
 `D²ψ̃(T, -P)(T - Tq, -(P - Pq))`, verifying `grad D*_q = (T - Tq) ∂_T + (P - Pq) ∂_P`
-(`arXiv:2402.14267v1`, App. C). -/
+(`arXiv:2402.14267v2`, App. C). -/
 theorem hasFDerivAt_idealGasAvailCoord (c N₀ kB : ℝ) {Tq Pq T P : ℝ}
     (hTq : 0 < Tq) (hPq : 0 < Pq) (hT : 0 < T) (hP : 0 < P) :
     HasFDerivAt (fun η : ℝ × ℝ ↦ idealGasAvail c N₀ kB Tq Pq η.1 (-η.2))
@@ -329,14 +329,14 @@ theorem hasFDerivAt_idealGasAvailCoord (c N₀ kB : ℝ) {Tq Pq T P : ℝ}
   ring
 
 /-- Directional derivative of ideal gas availability agrees with the Hessian metric pairing against
-`(T - Tq) ∂_T + (P - Pq) ∂_P` (`arXiv:2402.14267v1`, App. C). -/
+`(T - Tq) ∂_T + (P - Pq) ∂_P` (`arXiv:2402.14267v2`, App. C). -/
 theorem grad_idealGasAvail_eq (c N₀ kB : ℝ) {Tq Pq T P : ℝ}
     (hTq : 0 < Tq) (hPq : 0 < Pq) (hT : 0 < T) (hP : 0 < P) (vT vP : ℝ) :
     hessMetric (idealGasPsiCoord c N₀ kB Tq Pq) (T, -P) (T - Tq, -(P - Pq)) (vT, -vP) =
       fderiv ℝ (fun η : ℝ × ℝ ↦ idealGasAvail c N₀ kB Tq Pq η.1 (-η.2)) (T, -P) (vT, -vP) := by
   rw [(hasFDerivAt_idealGasAvailCoord c N₀ kB hTq hPq hT hP).fderiv, hessMetric_def]
 
-/-- Corrected Amari–Chentsov cubic form of a closed ideal gas (`arXiv:2402.14267v1`, Eq. `(23)`
+/-- Corrected Amari–Chentsov cubic form of a closed ideal gas (`arXiv:2402.14267v2`, Eq. `(23)`
 with the missing factor `3` on `dT dP²` restored). -/
 noncomputable def idealGasAC (c N₀ kB T P uT uP : ℝ) : ℝ :=
   N₀ * kB *
@@ -421,7 +421,7 @@ private lemma hasFDerivAt_secondFDeriv_idealGasPsiCoord (c N₀ kB Tq Pq : ℝ) 
       (secondFDeriv_idealGasPsiCoord_eventuallyEq c N₀ kB Tq Pq hTq hPq hT hP)
 
 /-- The corrected 2D ideal gas Amari–Chentsov form matches `amariChentsovDual` of
-`idealGasPsiCoord` (`arXiv:2402.14267v1`, Eq. `(23)`). -/
+`idealGasPsiCoord` (`arXiv:2402.14267v2`, Eq. `(23)`). -/
 theorem idealGasAC_eq_amariChentsovDual (c N₀ kB : ℝ) {Tq Pq T P : ℝ}
     (hTq : 0 < Tq) (hPq : 0 < Pq) (hT : 0 < T) (hP : 0 < P) (uT uP : ℝ) :
     idealGasAC c N₀ kB T P uT uP =
@@ -442,7 +442,7 @@ theorem idealGasAC_isobaric (c N₀ kB T P uT : ℝ) :
   ring
 
 /-- **Section 5 Eq. `(19)` confirmation via Theorem 2**: specializing `asymmetric_relaxation_dual`
-to constant pressure `P = P_q` re-proves Proposition 1 (`arXiv:2402.14267v1`, Sec. 5,
+to constant pressure `P = P_q` re-proves Proposition 1 (`arXiv:2402.14267v2`, Sec. 5,
 `drafta.tex:534–539`). -/
 theorem idealGas_isobaric_via_general_thm2 {c N₀ kB Tq Pq lam T₀minus T₀plus : ℝ}
     (hc : 0 < c) (hN₀ : 0 < N₀) (hkB : 0 < kB) (hTq : 0 < Tq) (hPq : 0 < Pq) (hlam : 0 < lam)

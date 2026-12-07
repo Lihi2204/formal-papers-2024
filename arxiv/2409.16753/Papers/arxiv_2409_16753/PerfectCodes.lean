@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Usman Mushrraf, "Perfect Hermitian rank-metric codes", arXiv:2409.16753 (v1),
-https://arxiv.org/abs/2409.16753v1. Original paper copyright (c) 2025 the author, licensed under
+Usman Mushrraf, "Perfect Hermitian rank-metric codes", arXiv:2409.16753 (v2),
+https://arxiv.org/abs/2409.16753v2. Original paper copyright (c) 2025 the author, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
@@ -19,7 +19,7 @@ import Papers.arxiv_2409_16753.SphereBounds
 # Sphere-Packing Bound and Non-Existence of Non-Trivial Perfect Codes (`arXiv:2409.16753`)
 
 This module formalizes all results of Section 3 from Usman Mushrraf,
-*"Perfect Hermitian rank-metric codes"* (`arXiv:2409.16753v1`), classifying perfect Hermitian
+*"Perfect Hermitian rank-metric codes"* (`arXiv:2409.16753v2`), classifying perfect Hermitian
 rank-metric codes `C ⊆ H_n(q^2)`:
 
 1. **Sphere-packing bound (Theorem 3.1)**: for every Hermitian rank-metric code `C ⊆ H_n(q^2)`
@@ -58,7 +58,7 @@ rank-metric codes `C ⊆ H_n(q^2)`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2409.16753v1`, Section 3 & covering remarks):
+* `main.tex` (`arXiv:2409.16753v2`, Section 3 & covering remarks):
   * Covering characterization (lines 138, 320) & Definition 3.2 (lines 255–257): `IsPerfectCode`,
     `isPerfectCode_iff`, `isPerfectCode_iff_forall_exists_rankDist_le`,
     `isPerfectCode_iff_forall_existsUnique_rankDist_le`.

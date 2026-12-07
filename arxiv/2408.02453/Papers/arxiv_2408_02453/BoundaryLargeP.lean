@@ -55,7 +55,7 @@ $s = p / (p - 1)$ to all $s \ge p / (p - 1)$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.02453v1`):
+* `main.tex` (`arXiv:2408.02453v3`):
   * Section 6, inequality $F(y) \ge 0$ (lines 533–548, 603–713):
     `cosh_rpow_div_cos_rpow_le_cosh_rpow_add_tan`.
   * Section 6, inequality $\Phi(r) \le 0$ (lines 529–532):

@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ondrej Maxian, Aleksandar Donev, "A
    simulation platform for slender, semiflexible, and inextensible fibers with Brownian
    hydrodynamics and steric repulsion", arXiv:2408.15913 (v2; initial submission v1),
-   https://arxiv.org/abs/2408.15913v2.
+   https://arxiv.org/abs/2408.15913v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module formalizes the continuum RPY far/near domain decomposition (`eq:transmob`, `eq:Ddom`)
 and the shared $C^2$ divided-difference Taylor engine underlying both the Stokeslet and potential
 doublet removable-singularity limits in Appendix A.1 (`\label{sec:SQ}`, lines 921--1039) of Maxian
-and Donev (`arXiv:2408.15913v2`) under standard Lean axioms.
+and Donev (`arXiv:2408.15913v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ and Donev (`arXiv:2408.15913v2`) under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v2`),
+Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v3`),
 Appendix A.1 (`\label{sec:SQ}`, lines 921--1039).
 
 ## Formalization notes

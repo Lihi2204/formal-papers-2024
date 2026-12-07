@@ -90,17 +90,17 @@ closed curve in `d`-dimensional Euclidean space `EuclideanSpace ℝ (Fin d)`:
 
 `paperesdistd.tex` (arXiv:2409.19380v1), Section 5 (lines 1232–1407)
 and Procedure 2 top-`itop` selection (Section 4, lines 1187–1190):
-* Continuous shifted alignment energy `\eqref{E:energy01}` (lines 1251–1256):
+* Continuous shifted alignment energy Equation (12) (lines 1251–1256):
   `shiftedRotEnergy`, `shiftedRotEnergy_eq_rotEnergy`, `shiftedRotEnergy_zero_shift`,
   `shiftedRotEnergy_eq_trace`.
 * Closed-curve hypothesis remark (line 1243) and sharpness:
   `revCoordZMod_eq_neg_val`, `re_invDFT_ne_fftCrossCov_of_nonclosed_fin_two`.
 * Uniform partition shifts $q_2^{m \oplus l} = q_2(t_m + t_l)$ and closed-curve discretized energy
-  `\eqref{E:energy02}` (lines 1258–1308): `shiftedClosedNodes`, `shiftedClosedNodes_zero`,
+  Equation (13) (lines 1258–1308): `shiftedClosedNodes`, `shiftedClosedNodes_zero`,
   `shiftedClosedNodes_closed_endpoints`, `shiftedClosedNodes_eq_periodic_sample`,
   `discrShiftedRotEnergy`, `discrShiftedRotEnergy_eq_discrRotEnergy`.
-* Shifted cross-covariance matrices $A(m)$ `\eqref{A:entries}` and trace identity
-  `\eqref{E:disc-energy02}` (lines 1309–1325): `fftCrossCov`,
+* Shifted cross-covariance matrices $A(m)$ Equation (14) and trace identity
+  Equation (15) (lines 1309–1325): `fftCrossCov`,
   `sum_inner_shiftedClosedNodes_eq_trace`, `discrShiftedRotEnergy_eq_sub_two_div_trace`,
   `minimizes_discrShiftedRotEnergy_iff_maximizes_fftCrossCov_trace`,
   `jointly_minimizes_discrShiftedRotEnergy_iff_maximizes_fftCrossCov_trace`,
@@ -122,7 +122,7 @@ and Procedure 2 top-`itop` selection (Section 4, lines 1187–1190):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -135,7 +135,7 @@ namespace Papers.arxiv_2409_19380
 
 /-- Continuous shifted rigid-rotation alignment energy
 `∫_0^1 ‖q₁(t) - R q₂(t₀ + t)‖^2 dt` at starting-point shift `t₀` and matrix `R`. -/
-def shiftedRotEnergy {d : ℕ} (q₁ q₂ : ℝ → EuclideanSpace ℝ (Fin d))
+@[expose] def shiftedRotEnergy {d : ℕ} (q₁ q₂ : ℝ → EuclideanSpace ℝ (Fin d))
     (t₀ : ℝ) (R : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..1, ‖q₁ t - Matrix.toEuclideanLin R (q₂ (t₀ + t))‖ ^ 2
 
@@ -215,7 +215,7 @@ private lemma cyclicShiftEquiv_val {L : ℕ} [NeZero L] (m l : Fin L) :
 
 /-- Cyclically shifted `(L + 1)`-node closed-curve sequence `q₂^{m ⊕ l}` sending `l : Fin (L + 1)`
 to `q₂ ⟨(m + l) % L, _⟩` for a shift index `m : Fin L` (`L ≥ 1`). -/
-def shiftedClosedNodes {d L : ℕ} [NeZero L]
+@[expose] def shiftedClosedNodes {d L : ℕ} [NeZero L]
     (q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
     (m : Fin L) (l : Fin (L + 1)) : EuclideanSpace ℝ (Fin d) :=
   q₂ ⟨(m.1 + l.1) % L, Nat.lt_succ_of_lt (Nat.mod_lt _ (NeZero.pos L))⟩
@@ -294,7 +294,7 @@ theorem sum_shiftedClosedNodes_eq {d L : ℕ} [NeZero L]
 
 /-- Discretized closed-curve shifted rotational alignment energy
 `(1 / L) * ∑_{l=0}^{L-1} ‖q₁ l - R q₂^{m ⊕ l}‖^2` on the uniform `(L + 1)`-node partition. -/
-def discrShiftedRotEnergy {d L : ℕ} [NeZero L]
+@[expose] def discrShiftedRotEnergy {d L : ℕ} [NeZero L]
     (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
     (m : Fin L) (R : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   (1 / (L : ℝ)) * ∑ l : Fin L,
@@ -341,7 +341,7 @@ theorem discrShiftedRotEnergy_eq_discrRotEnergy {d L : ℕ} [NeZero L] (hN : 2 �
 
 /-- Unscaled shifted cross-covariance matrix `A(m)` with entries
 `A_{k j}(m) = ∑_{l=0}^{L-1} q₁(t_l)_k * q₂^{m ⊕ l}_j`. -/
-def fftCrossCov {d L : ℕ} [NeZero L]
+@[expose] def fftCrossCov {d L : ℕ} [NeZero L]
     (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (m : Fin L) :
     Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun k j ↦
@@ -490,7 +490,7 @@ theorem discrCrossCov_uniform_eq_smul_fftCrossCov {d L : ℕ} [NeZero L] (hN : 2
 
 /-- Time-reversed `k`-th coordinate sequence `a ↦ q₁(t_{L - a})_k` of length `L`, corresponding to
 the reversed vector `(q_{1k}^N, q_{1k}^{N-1}, ..., q_{1k}^2)`. -/
-def revCoordSeq {d L : ℕ} (q₁ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
+@[expose] def revCoordSeq {d L : ℕ} (q₁ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
     (k : Fin d) (a : Fin L) : ℝ :=
   q₁ ⟨L - a.1, by omega⟩ k
 
@@ -506,7 +506,7 @@ theorem revCoordSeq_apply {d L : ℕ} (q₁ : Fin (L + 1) → EuclideanSpace ℝ
 
 /-- Truncated `j`-th coordinate sequence `a ↦ q₂(t_a)_j` of length `L`, corresponding to
 `(q_{2j}^1, ..., q_{2j}^{N-1})`. -/
-def coordSeq {d L : ℕ} (q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
+@[expose] def coordSeq {d L : ℕ} (q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d))
     (j : Fin d) (a : Fin L) : ℝ :=
   q₂ ⟨a.1, Nat.lt_succ_of_lt a.2⟩ j
 
@@ -521,7 +521,7 @@ theorem coordSeq_apply {d L : ℕ} (q₂ : Fin (L + 1) → EuclideanSpace ℝ (F
     coordSeq q₂ j a = q₂ ⟨a.1, Nat.lt_succ_of_lt a.2⟩ j := rfl
 
 /-- Complex-valued lift of `revCoordSeq q₁ k` to the cyclic group `ZMod L`. -/
-def revCoordZMod {d L : ℕ} [NeZero L]
+@[expose] def revCoordZMod {d L : ℕ} [NeZero L]
     (q₁ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (k : Fin d) (z : ZMod L) : ℂ :=
   ((revCoordSeq q₁ k ⟨z.val, z.val_lt⟩ : ℝ) : ℂ)
 
@@ -537,7 +537,7 @@ theorem revCoordZMod_apply {d L : ℕ} [NeZero L]
     revCoordZMod q₁ k z = ((revCoordSeq q₁ k ⟨z.val, z.val_lt⟩ : ℝ) : ℂ) := rfl
 
 /-- Complex-valued lift of `coordSeq q₂ j` to the cyclic group `ZMod L`. -/
-def coordZMod {d L : ℕ} [NeZero L]
+@[expose] def coordZMod {d L : ℕ} [NeZero L]
     (q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (j : Fin d) (z : ZMod L) : ℂ :=
   ((q₂ ⟨z.val, Nat.lt_succ_of_lt z.val_lt⟩ j : ℝ) : ℂ)
 
@@ -648,7 +648,7 @@ theorem im_invDFT_dft_revCoordZMod_mul_dft_coordZMod {d L : ℕ} [NeZero L]
 
 /-- Non-closed `3`-node (`L = 2`) curve sample `(0, 0, 1)` in `ℝ¹` used to witness sharpness of
 the closed-curve assumption in the cyclic DFT cross-covariance identity. -/
-def nonclosedWitnessQ₁ (l : Fin 3) : EuclideanSpace ℝ (Fin 1) :=
+@[expose] def nonclosedWitnessQ₁ (l : Fin 3) : EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 fun _ ↦ if l.1 = 2 then 1 else 0
 
 /-- Definitional unfolding of `nonclosedWitnessQ₁`. -/
@@ -656,7 +656,7 @@ theorem nonclosedWitnessQ₁_def (l : Fin 3) :
     nonclosedWitnessQ₁ l = WithLp.toLp 2 (fun _ ↦ if l.1 = 2 then 1 else 0) := rfl
 
 /-- Closed `3`-node (`L = 2`) curve sample `(1, 0, 1)` in `ℝ¹` paired with `nonclosedWitnessQ₁`. -/
-def nonclosedWitnessQ₂ (l : Fin 3) : EuclideanSpace ℝ (Fin 1) :=
+@[expose] def nonclosedWitnessQ₂ (l : Fin 3) : EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 fun _ ↦ if l.1 = 1 then 0 else 1
 
 /-- Definitional unfolding of `nonclosedWitnessQ₂`. -/
@@ -700,7 +700,7 @@ theorem re_invDFT_ne_fftCrossCov_of_nonclosed_fin_two :
 
 /-- Total transitive relation on `(α × β × ℝ)` ordering candidates by descending real score and
 breaking score ties by ascending `α`. -/
-def topCoupleLE {α β : Type*} [LinearOrder α] (x y : α × β × ℝ) : Prop :=
+@[expose] def topCoupleLE {α β : Type*} [LinearOrder α] (x y : α × β × ℝ) : Prop :=
   y.2.2 < x.2.2 ∨ (x.2.2 = y.2.2 ∧ x.1 ≤ y.1)
 
 /-- Definitional unfolding of `topCoupleLE`. -/
@@ -738,7 +738,7 @@ private lemma total_topCoupleLE {α β : Type*} [LinearOrder α] :
 
 /-- Sorts `(α × β × ℝ)` candidates descendingly by score in `ℝ`, breaking ties by `≤` on `α`,
 via insertion sort. -/
-def sortTopCouples {α β : Type*} [LinearOrder α]
+@[expose] def sortTopCouples {α β : Type*} [LinearOrder α]
     (candidates : List (α × β × ℝ)) : List (α × β × ℝ) :=
   let _ : DecidableRel (topCoupleLE (α := α) (β := β)) := Classical.decRel _
   candidates.insertionSort topCoupleLE
@@ -749,7 +749,7 @@ theorem sortTopCouples_def {α β : Type*} [LinearOrder α] (candidates : List (
       @List.insertionSort _ topCoupleLE (Classical.decRel _) candidates := rfl
 
 /-- Selects the top `itop` triples `(a, b, score)` from `candidates` ordered by `topCoupleLE`. -/
-def selectTopCouples {α β : Type*} [LinearOrder α]
+@[expose] def selectTopCouples {α β : Type*} [LinearOrder α]
     (itop : ℕ) (candidates : List (α × β × ℝ)) : List (α × β × ℝ) :=
   (sortTopCouples candidates).take itop
 
@@ -920,7 +920,7 @@ theorem map_fst_selectTopCouples_eq_of_pos_scale_scores {α β₁ β₂ : Type*}
 
 /-- Shifted cross-covariance matrix `A(m)` computed via the discrete Fourier transform on `ZMod L`:
 `A_{k j}(m) = Re(DFT⁻¹(DFT(q̂_{1k}) * DFT(q_{2j}))(m))`. -/
-def fftCrossCovDFT {d L : ℕ} [NeZero L]
+@[expose] def fftCrossCovDFT {d L : ℕ} [NeZero L]
     (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (m : Fin L) :
     Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun k j ↦
@@ -955,7 +955,7 @@ theorem fftCrossCovDFT_eq_fftCrossCov {d L : ℕ} [NeZero L]
 
 /-- Single-shift Kabsch–Umeyama step of the `KU2` algorithm at shift index `m : Fin L`, computing
 `(R, (R * A(m)ᵀ).trace)` from the canonical full SVD of `A(m) = fftCrossCovDFT q₁ q₂ m`. -/
-def ku2AtShift {d L : ℕ} [NeZero L]
+@[expose] def ku2AtShift {d L : ℕ} [NeZero L]
     (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) (m : Fin L) :
     Matrix (Fin d) (Fin d) ℝ × ℝ :=
   let A := fftCrossCovDFT q₁ q₂ m
@@ -998,7 +998,7 @@ theorem ku2AtShift_fst_fin_one {L : ℕ} [NeZero L]
 /-- **Algorithm Kabsch–Umeyama with FFT (`KU2`)**: evaluates `ku2AtShift q₁ q₂ m` over all
 candidate shift indices `m ∈ K_idx` (iterated in ascending order `K_idx.sort (· ≤ ·)`) and returns
 the top `itop` shift-rotation couples `(m_i, R_i)` ordered by `maxtrace`. -/
-def kabschUmeyamaFFT {d L : ℕ} [NeZero L]
+@[expose] def kabschUmeyamaFFT {d L : ℕ} [NeZero L]
     (K_idx : Finset (Fin L)) (itop : ℕ)
     (q₁ q₂ : Fin (L + 1) → EuclideanSpace ℝ (Fin d)) :
     List (Fin L × Matrix (Fin d) (Fin d) ℝ) :=
@@ -1253,7 +1253,7 @@ theorem kabschUmeyamaFFT_head_minimizes_discrShiftedRotEnergy {d L : ℕ} [NeZer
 
 /-- Non-coplanar `5`-node (`L = 4`) closed-curve sample in `ℝ³` whose four distinct edge vectors
 `(1, 0, 0)`, `(0, 1, 0)`, `(0, 0, 1)`, `(-1, -1, -1)` span `ℝ³` and sum to zero. -/
-def closedPolygon3DQ₂ (l : Fin 5) : EuclideanSpace ℝ (Fin 3) :=
+@[expose] def closedPolygon3DQ₂ (l : Fin 5) : EuclideanSpace ℝ (Fin 3) :=
   match l.1 with
   | 0 => WithLp.toLp 2 ![1, 0, 0]
   | 1 => WithLp.toLp 2 ![0, 1, 0]
@@ -1272,7 +1272,7 @@ theorem closedPolygon3DQ₂_def (l : Fin 5) :
 
 /-- Non-identity orientation-preserving 3D rotation matrix `R* ∈ SO(3)` cycling standard basis
 coordinates (`e₀ ↦ e₁ ↦ e₂ ↦ e₀`). -/
-def closedPolygon3DRot : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def closedPolygon3DRot : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![0, 0, 1], ![1, 0, 0], ![0, 1, 0]]
 
 /-- Definitional unfolding of `closedPolygon3DRot`. -/
@@ -1281,7 +1281,7 @@ theorem closedPolygon3DRot_def :
 
 /-- Target `5`-node closed-curve sample in `ℝ³` obtained by cyclically shifting
 `closedPolygon3DQ₂` by `m* = 2` and rotating by `closedPolygon3DRot ∈ SO(3)`. -/
-def closedPolygon3DQ₁ (l : Fin 5) : EuclideanSpace ℝ (Fin 3) :=
+@[expose] def closedPolygon3DQ₁ (l : Fin 5) : EuclideanSpace ℝ (Fin 3) :=
   Matrix.toEuclideanLin closedPolygon3DRot (shiftedClosedNodes closedPolygon3DQ₂ ⟨2, by omega⟩ l)
 
 /-- Definitional unfolding of `closedPolygon3DQ₁`. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Lucas Pesenti, "Fourier
-   Analysis of Iterative Algorithms", arXiv:2404.07881, https://arxiv.org/abs/2404.07881.
+   Analysis of Iterative Algorithms", arXiv:2404.07881v2, https://arxiv.org/abs/2404.07881.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.RingTheory.Polynomial.Hermite.Derivative
 
 Formalizes the generalized probabilist's Hermite polynomials $h_k(x; \sigma^2)$, their Gaussian
 orthogonality, and partial/perfect matching counts from Section 2 (`prelims.tex`) of Jones and
-Pesenti, *"Fourier Analysis of Iterative Algorithms"* (`arXiv:2404.07881`).
+Pesenti, *"Fourier Analysis of Iterative Algorithms"* (`arXiv:2404.07881v2`).
 
 ## Main definitions
 
@@ -565,14 +565,15 @@ theorem PartialMatching.mapEmb_edges {α β : Type*} [DecidableEq α] [Decidable
 theorem PartialMatching.card_mapEmb {α β : Type*} [DecidableEq α] [DecidableEq β]
     {S : Finset α} {T : Finset β} (f : α ↪ β) (hf : S.map f ⊆ T) (M : PartialMatching S) :
     (M.mapEmb f hf).edges.card = M.edges.card := by
-  simp [PartialMatching.mapEmb]
+  rw [M.mapEmb_edges, Finset.card_map]
 
 @[simp]
 theorem PartialMatching.mem_mapEmb {α β : Type*} [DecidableEq α] [DecidableEq β]
     {S : Finset α} {T : Finset β} (f : α ↪ β) (hf : S.map f ⊆ T)
     (M : PartialMatching S) (e : Finset β) :
     e ∈ (M.mapEmb f hf).edges ↔ ∃ e₀ ∈ M.edges, e₀.map f = e := by
-  simp [PartialMatching.mapEmb]
+  rw [M.mapEmb_edges, Finset.mem_map]
+  simp [finsetMapEmb_apply]
 
 /-- Pulling back a partial matching along an embedding $f : \alpha \hookrightarrow \beta$
 mapping $S$ onto $T$. -/

@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ondrej Maxian, Aleksandar Donev, "A
    simulation platform for slender, semiflexible, and inextensible fibers with Brownian
    hydrodynamics and steric repulsion", arXiv:2408.15913 (v2; initial submission v1),
-   https://arxiv.org/abs/2408.15913v2.
+   https://arxiv.org/abs/2408.15913v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 
 This module proves unconditional positive-semidefiniteness and strict positive-definiteness (for
 pairwise-distinct blob centers) of the grand Rotne--Prager--Yamakawa (RPY) mobility matrix in
-Section 3.1 of Maxian and Donev (`arXiv:2408.15913v2`) under standard Lean axioms, using the $L^2$
+Section 3.1 of Maxian and Donev (`arXiv:2408.15913v3`) under standard Lean axioms, using the $L^2$
 convolution square-root identity and jump-discontinuity detection across blob spheres.
 
 ## Main declarations
@@ -33,7 +33,7 @@ convolution square-root identity and jump-discontinuity detection across blob sp
 
 ## Source correspondence
 
-Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v2`),
+Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v3`),
 Section 3.1 (`\label{sec:Mob}`, `\eqref{eq:MbttRPY}`, lines 418--429).
 
 ## Formalization notes

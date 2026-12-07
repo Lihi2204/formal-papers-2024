@@ -1,9 +1,11 @@
-# Formalization of `arXiv:2412.16163v1`
+# Formalization of `arXiv:2412.16163v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the predefined-time distributed zero-gradient-sum optimization theory in
 Renyongkang Zhang, Ge Guo, and Zeng-di Zhou, *Corrigendum to "Balance of Communication and
 Convergence: Predefined-time Distributed Optimization Based on Zero-Gradient-Sum"*
-(`arXiv:2412.16163v1`). All declarations live inside `namespace Papers.arxiv_2412_16163` and are
+(`arXiv:2412.16163v2`). All declarations live inside `namespace Papers.arxiv_2412_16163` and are
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -11,7 +13,7 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 This note records three mathematical discrepancies identified during the Lean 4 formalization of
 Renyongkang Zhang, Ge Guo, and Zeng-di Zhou, *Corrigendum to "Balance of Communication and
 Convergence: Predefined-time Distributed Optimization Based on Zero-Gradient-Sum"*
-(`arXiv:2412.16163v1`; `bare_jrnl_Final_Revised_SGN.tex`). All three
+(`arXiv:2412.16163v2`; `bare_jrnl_Final_Revised_SGN.tex`). All three
 discrepancies occur in compiled statements and proofs under the paper's standing assumptions, have
 formalized counterexamples on genuine carriers under standard Lean axioms, and admit sharp
 amended conditions.
@@ -138,7 +140,7 @@ amended conditions.
 - **Title**: *Corrigendum to "Balance of Communication and Convergence: Predefined-time Distributed Optimization Based on Zero-Gradient-Sum"*
 - **Author(s)**: Renyongkang Zhang, Ge Guo, Zeng-di Zhou
 - **Copyright**: Copyright © 2024 Renyongkang Zhang, Ge Guo, Zeng-di Zhou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.16163 (`arXiv:2412.16163v1`); DOI: https://doi.org/10.1109/TCYB.2024.3498323; IEEE Transactions on Cybernetics (2024) 1-11
+- **Source**: https://arxiv.org/abs/2412.16163 (`arXiv:2412.16163v2`); DOI: https://doi.org/10.1109/TCYB.2024.3498323; IEEE Transactions on Cybernetics (2024) 1-11
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

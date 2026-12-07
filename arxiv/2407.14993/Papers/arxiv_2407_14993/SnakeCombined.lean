@@ -21,32 +21,41 @@ import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 This module formalizes under standard Lean axioms the combined expected squared-error minimax
 lower bounds in the snake model (`arXiv:2407.14993v1`, Section 4.4):
 
-1. **`combine_prob_det_expectation_sq_target`**: target-mapped combination helper lifting
+1. **`combine_prob_det_expectation_sq_target_outer`** (and
+   **`combine_prob_det_expectation_sq_target`**): target-mapped combination helpers lifting
    probabilistic (`≥ 1 / 4`) and deterministic (`≥ 1 / 2`) tail bounds to expected squared error
-   over measurable estimator classes.
-2. **`snake_combined`** (**Corollary 4.11**): combined expected
+   over all estimators (`outerLintegral`) and over measurable estimator classes (`∫⁻`).
+2. **`snake_combined`** (**Corollary 4.11**) and **`snake_combined_measurable`**: combined expected
    squared-error minimax lower bounds in the snake model for pointwise, supremum, and
-   $L^2([0, 1]^d)$ losses under condition `\eqref{eq:snake:condition}`.
+   $L^2([0, 1]^d)$ losses under the Corollary 4.11 condition (`sec_snake.tex`, line 388).
 3. **`snake_rate_compare_iff`** and **`snake_rate_optimal_cover_compare_iff`**
    (**Remark 4.12(iii)**): exact parameter-balancing equivalences characterizing when the
    deterministic error term dominates.
-4. **`snake_combined_nice`** (**Corollary 4.13**, repaired with
-   `ENNReal.ofReal C *` on the LHS) and **`not_snake_combined_nice_rhs_const`**: sample-size-only
-   rate bounds and a genuine-carrier counterexample showing no `C > 0` satisfies both Corollary 4.11
-   and the printed Corollary 4.13 inequality placing `C` on the RHS.
+4. **`snake_combined_nice`** (**Corollary 4.13**, repaired with `ENNReal.ofReal C *` on the LHS),
+   **`snake_combined_nice_measurable`**, and **`not_snake_combined_nice_rhs_const`** (plus
+   **`not_snake_combined_nice_rhs_const_measurable`**): sample-size-only rate bounds and a
+   genuine-carrier counterexample showing no `C > 0` satisfies both Corollary 4.11 and the printed
+   Corollary 4.13 inequality placing `C` on the RHS.
 5. **`snake_joint_nonvacuity`**: explicit joint non-vacuity witness on `d = 2, β = 1` with
    `multivariateGaussian 0 1` noise and the uniform midpoint schedule.
 
 ## Source correspondence
 
-* Corollary 4.11 (`\label{cor:snake:combined}`, `sec_snake.tex`,
-  lines 382–407) — `snake_combined`.
+* Corollary 4.11 (`sec_snake.tex`, lines 382–407) — `snake_combined`, `snake_combined_measurable`.
 * Remark 4.12(iii) (`sec_snake.tex`, lines 432–445) — `snake_rate_compare_iff`,
   `snake_rate_optimal_cover_compare_iff`.
-* Corollary 4.13 (`\label{cor:snake:combined:nice}`, `sec_snake.tex`, lines 470–522) —
-  `snake_combined_nice` (repaired), `not_snake_combined_nice_rhs_const`.
+* Corollary 4.13 (`sec_snake.tex`, lines 470–522) —
+  `snake_combined_nice` (repaired), `snake_combined_nice_measurable`,
+  `not_snake_combined_nice_rhs_const`.
 
 ## Formalization Notes
+
+`snake_combined` and `snake_combined_nice` quantify over all functions `fHat` via outer Lebesgue
+expectation `outerLintegral`, matching the unrestricted estimator quantification in the
+probabilistic tail bounds (`SnakeProbabilistic.lean`). Because `outerLintegral_eq_lintegral` shows
+`outerLintegral` agrees identically with `∫⁻` for every `AEMeasurable` integrand,
+`snake_combined_measurable` and `snake_combined_nice_measurable` recover the plain `∫⁻` bounds
+over `PointwiseEstimator`, `SupEstimator`, and `JointMeasurableEstimator` directly.
 
 In `sec_snake.tex` (lines 474–486), Corollary 4.13 places the constant `C` on the right-hand side
 (`≥ C n^{-...}`) in the setting of Corollary 4.11 rather than on the left-hand side
@@ -132,10 +141,60 @@ lemma combine_prob_det_expectation_sq_target {Obs Est Param : Type*} [Measurable
     (by positivity)] : _ = ENNReal.ofReal (4 * C_prob ^ 2 + 8 * C_det ^ 2) * Risk).trans_le
     (mul_le_mul_left (ENNReal.ofReal_le_ofReal hC_ge) Risk))
 
+/-- Unrestricted outer-expectation version of `combine_prob_det_expectation_sq_target`,
+quantifying over all functions `fHat : Obs → Est` without measurability restrictions. -/
+lemma combine_prob_det_expectation_sq_target_outer {Obs Est Param : Type*} [MeasurableSpace Obs]
+    [Nonempty Est] {Θ : Set Param} {P : Param → Measure Obs}
+    (hP : ∀ θ ∈ Θ, IsProbabilityMeasure (P θ)) (fTarget : Param → Est) {ρ : Est → Est → ℝ≥0∞}
+    {C_prob C_det C r_prob r_det r_goal : ℝ} (hC_prob : 0 < C_prob) (hC_det : 0 < C_det)
+    (hr_prob : 0 ≤ r_prob) (hr_det : 0 ≤ r_det) (hr_goal : 0 ≤ r_goal)
+    (hgoal_le : r_goal ≤ C_det * r_det) (hC_ge : 4 * C_prob ^ 2 + 8 * C_det ^ 2 ≤ C)
+    (hprob : (1 / 4 : ℝ) ≤ ⨅ fHat : Obs → Est, ⨆ θ : Θ,
+      (P θ.1).real {y | ENNReal.ofReal r_prob ≤ ENNReal.ofReal C_prob * ρ (fHat y) (fTarget θ.1)})
+    (hdet : (1 / 2 : ℝ) ≤ ⨅ fHat : Obs → Est, ⨆ θ : Θ,
+      (P θ.1).real {y | ENNReal.ofReal (r_det / 2) ≤ ρ (fHat y) (fTarget θ.1)}) :
+    ENNReal.ofReal (r_prob ^ 2 + r_goal ^ 2) ≤
+      ENNReal.ofReal C * ⨅ fHat : Obs → Est, ⨆ θ : Θ,
+        outerLintegral (P θ.1) (fun y ↦ ρ (fHat y) (fTarget θ.1) ^ (2 : ℝ)) := by
+  have hprob_est : (1 / 4 : ℝ) ≤ ⨅ fHat : Obs → Est, ⨆ θ : Θ,
+      (P θ.1).real {y | ENNReal.ofReal (r_prob / C_prob) ≤ ρ (fHat y) (fTarget θ.1)} := by
+    have hb : BddBelow (Set.range fun g : Obs → Est ↦ ⨆ θ : Θ,
+        (P θ.1).real {y | ENNReal.ofReal r_prob ≤ ENNReal.ofReal C_prob * ρ (g y) (fTarget θ.1)}) :=
+      ⟨0, by rintro _ ⟨_, rfl⟩; exact Real.iSup_nonneg fun _ ↦ measureReal_nonneg⟩
+    refine le_ciInf fun fHat ↦ (hprob.trans (ciInf_le hb fHat)).trans ?_
+    by_cases hΘ : Nonempty Θ
+    · refine ciSup_le fun θ ↦ ?_; have := hP θ.1 θ.2
+      have hb2 : BddAbove (Set.range fun θ' : Θ ↦
+          (P θ'.1).real {y | ENNReal.ofReal (r_prob / C_prob) ≤ ρ (fHat y) (fTarget θ'.1)}) :=
+        ⟨1, by rintro _ ⟨θ', rfl⟩; have := hP θ'.1 θ'.2
+               exact (measureReal_mono (subset_univ _)).trans_eq probReal_univ⟩
+      exact (measureReal_mono fun y hy ↦ ofReal_div_le_of_mul_le hC_prob hy).trans (le_ciSup hb2 θ)
+    · have : IsEmpty Θ := not_nonempty_iff.mp hΘ; simp
+  set Risk : ℝ≥0∞ :=
+    ⨅ fHat : Obs → Est, ⨆ θ : Θ, outerLintegral (P θ.1) (fun y ↦ ρ (fHat y) (fTarget θ.1) ^ (2 : ℝ))
+  have he1 := reduction_to_expectation_sq_outer hP fTarget (div_nonneg hr_prob hC_prob.le)
+    (by norm_num) hprob_est
+  have he2 := reduction_to_expectation_sq_outer hP fTarget (div_nonneg hr_det zero_le_two)
+    (by norm_num) hdet
+  have hm1 : ENNReal.ofReal (r_prob ^ 2) ≤ ENNReal.ofReal (4 * C_prob ^ 2) * Risk := by
+    have h := mul_le_mul_right he1 (ENNReal.ofReal (4 * C_prob ^ 2))
+    rwa [← ENNReal.ofReal_mul (by positivity), show 4 * C_prob ^ 2 * (1 / 4 * (r_prob / C_prob) ^ 2)
+      = r_prob ^ 2 by field_simp [hC_prob.ne']] at h
+  have hm2 : ENNReal.ofReal (r_goal ^ 2) ≤ ENNReal.ofReal (8 * C_det ^ 2) * Risk := by
+    have h := mul_le_mul_right he2 (ENNReal.ofReal (8 * C_det ^ 2))
+    rw [← ENNReal.ofReal_mul (by positivity)] at h
+    exact (ENNReal.ofReal_le_ofReal
+      ((pow_le_pow_left₀ hr_goal hgoal_le 2).trans_eq (by ring))).trans h
+  rw [ENNReal.ofReal_add (sq_nonneg _) (sq_nonneg _)]
+  exact (add_le_add hm1 hm2).trans ((by rw [← add_mul, ← ENNReal.ofReal_add (by positivity)
+    (by positivity)] : _ = ENNReal.ofReal (4 * C_prob ^ 2 + 8 * C_det ^ 2) * Risk).trans_le
+    (mul_le_mul_left (ENNReal.ofReal_le_ofReal hC_ge) Risk))
+
 /-! ### 2. Combined snake lower bounds (Corollary 4.11, Remark 4.12(iii), Corollary 4.13) -/
 
-/-- **Corollary 4.11**: combined expected squared-error minimax
-lower bounds in the snake model for pointwise, supremum, and $L^2([0, 1]^d)$ losses. -/
+/-- **Corollary 4.11**: combined expected squared-error minimax lower bounds in the snake model
+for pointwise, supremum, and $L^2([0, 1]^d)$ losses, quantifying over all estimators `fHat` via
+outer Lebesgue expectation `outerLintegral`. -/
 theorem snake_combined {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β)
     {L : Fin (strictFloorNat β + 1) → ℝ} {Lβ Cnoise Ccvrtm : ℝ}
     (hL : ∀ k, 0 < L k) (hLβ : 0 < Lβ) :
@@ -151,25 +210,31 @@ theorem snake_combined {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β)
             ENNReal.ofReal (δ ^ (2 * β) +
               (δ ^ (-((d - 1 : ℕ) : ℝ)) * (n : ℝ) * Tsum⁻¹) ^
                 (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
-              ENNReal.ofReal C * ⨅ fHat : PointwiseEstimator n d x₀,
-                ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
-                  ∫⁻ y, pointwiseLoss x₀ (fHat.1 y) θ.1.f ^ (2 : ℝ)
-                    ∂(obsLaw (snakeObs n nObs t θ.1) P)) ∧
+              ENNReal.ofReal C *
+                ⨅ fHat : (Fin n → EuclideanSpace ℝ (Fin d)) →
+                    (EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)),
+                  ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
+                    outerLintegral (obsLaw (snakeObs n nObs t θ.1) P)
+                      (fun y ↦ pointwiseLoss x₀ (fHat y) θ.1.f ^ (2 : ℝ))) ∧
           (ENNReal.ofReal (δ ^ (2 * β) +
             ((δ ^ (-((d - 1 : ℕ) : ℝ)) * (n : ℝ) * Tsum⁻¹) /
               Real.log (δ ^ (-((d - 1 : ℕ) : ℝ)) * (n : ℝ) * Tsum⁻¹)) ^
                 (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
-            ENNReal.ofReal C * ⨅ fHat : SupEstimator n d (unitCube d),
-              ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
-                ∫⁻ y, supLoss (unitCube d) (fHat.1 y) θ.1.f ^ (2 : ℝ)
-                  ∂(obsLaw (snakeObs n nObs t θ.1) P)) ∧
+            ENNReal.ofReal C *
+              ⨅ fHat : (Fin n → EuclideanSpace ℝ (Fin d)) →
+                  (EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)),
+                ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
+                  outerLintegral (obsLaw (snakeObs n nObs t θ.1) P)
+                    (fun y ↦ supLoss (unitCube d) (fHat y) θ.1.f ^ (2 : ℝ))) ∧
           (ENNReal.ofReal (δ ^ (2 * β) +
             (δ ^ (-((d - 1 : ℕ) : ℝ)) * (n : ℝ) * Tsum⁻¹) ^
               (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
-            ENNReal.ofReal C * ⨅ fHat : JointMeasurableEstimator n d,
-              ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
-                ∫⁻ y, euclideanLpLoss (unitCube d) 2 (fHat.1 y) θ.1.f ^ (2 : ℝ)
-                  ∂(obsLaw (snakeObs n nObs t θ.1) P)) := by
+            ENNReal.ofReal C *
+              ⨅ fHat : (Fin n → EuclideanSpace ℝ (Fin d)) →
+                  (EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)),
+                ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
+                  outerLintegral (obsLaw (snakeObs n nObs t θ.1) P)
+                    (fun y ↦ euclideanLpLoss (unitCube d) 2 (fHat y) θ.1.f ^ (2 : ℝ))) := by
   have hβ_pos : 0 < β := zero_lt_one.trans_le hβ
   let γ : ℝ := 2 * (β + 1) + (d : ℝ); have hγ_pos : 0 < γ := by dsimp [γ]; positivity
   obtain ⟨C_prob, hC_prob, hprob_all⟩ :=
@@ -224,9 +289,6 @@ theorem snake_combined {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β)
   have hM_pos : 0 < M_rate := (Real.exp_pos 1).trans_le hM_ge_e
   have hlogM_pos : 0 < Real.log M_rate :=
     Real.log_pos (lt_of_lt_of_le (by linarith [Real.add_one_le_exp (1 : ℝ)]) hM_ge_e)
-  have hcont_smooth : ∀ θ ∈ snakeParamClass d β L Lβ δ Tsum, ContinuousOn θ.f (unitCube d) :=
-    fun θ hθ ↦ (continuous_of_mem_holderClassVec hβ (fun k ↦ (hL k).le) hLβ.le
-      (by rw [← odeSmoothClass_def]; exact (mem_snakeParamClass_iff.mp hθ).2.1)).continuousOn
   have hsq_rpow : ∀ {w : ℝ}, 0 ≤ w → (w ^ (-(β / γ))) ^ 2 = w ^ (-(2 * β / γ)) := fun {w} hw ↦ by
     rw [← Real.rpow_natCast _ 2, ← Real.rpow_mul hw]; congr 1; push_cast; ring
   have hsq_δ : (δ ^ β) ^ 2 = δ ^ (2 * β) := by
@@ -242,12 +304,9 @@ theorem snake_combined {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β)
   · obtain ⟨m, xInit, T, f₀, f₁, hθ₀, hθ₁, hfl, hpt_x₀, _⟩ :=
       hdet_all x₀ hx₀ δ hδ_det hTsum hTsum_det
     have hp := hprob_pt x₀ hx₀; rw [hM_swap] at hp
-    have hc := combine_prob_det_expectation_sq_target
+    have hc := combine_prob_det_expectation_sq_target_outer
       (P := fun θ : TrajectoryFamily d ↦ obsLaw (snakeObs n nObs t θ) P)
       (fun _ _ ↦ instIsProbabilityMeasureObsLaw _ P) (fun θ : TrajectoryFamily d ↦ θ.f)
-      ⟨0, mem_pointwiseEstimator_iff.mpr measurable_const⟩
-      (fun _ hfHat _ _ ↦
-        (measurable_pointwiseLoss x₀ _ _ (mem_pointwiseEstimator_iff.mp hfHat)).aemeasurable)
       hC_prob hC_det (by positivity) (norm_nonneg _) (Real.rpow_nonneg hδ.le β) hpt_x₀ hC_comb hp
       (master_deterministic_pointwise (fTarget := fun θ : TrajectoryFamily d ↦ θ.f)
         (P := P) hθ₀ hθ₁ (hobs_eq hfl) x₀)
@@ -258,31 +317,82 @@ theorem snake_combined {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β)
       exact le_biSup (fun x ↦ edist (f₀_z x) (f₁_z x))
         (mem_unitCube_iff.mpr fun _ ↦ ⟨le_rfl, zero_le_one⟩)
     have hp := hprob_sup; rw [hM_swap] at hp
-    have hc := combine_prob_det_expectation_sq_target
+    have hc := combine_prob_det_expectation_sq_target_outer
       (P := fun θ : TrajectoryFamily d ↦ obsLaw (snakeObs n nObs t θ) P)
       (fun _ _ ↦ instIsProbabilityMeasureObsLaw _ P) (fun θ : TrajectoryFamily d ↦ θ.f)
-      ⟨0, zero_mem_supEstimator n d (unitCube d)⟩
-      (fun _ hfHat θ hθ ↦
-        ((mem_supEstimator_iff.mp hfHat) θ.f (hcont_smooth θ hθ)).aemeasurable)
       hC_prob hC_det (by positivity) (by positivity) (Real.rpow_nonneg hδ.le β)
       (mul_div_cancel₀ _ hC_det.ne').ge hC_comb hp
       (master_deterministic_sup (fTarget := fun θ : TrajectoryFamily d ↦ θ.f)
         (P := P) hθ₀_z hθ₁_z (hobs_eq hfl_z) (by positivity) hsup_sep)
     rwa [add_comm, hsq_rpow (div_pos hM_pos hlogM_pos).le, hsq_δ] at hc
   · have hp := hprob_lp; rw [hM_swap] at hp
-    have hc := combine_prob_det_expectation_sq_target
+    have hc := combine_prob_det_expectation_sq_target_outer
       (P := fun θ : TrajectoryFamily d ↦ obsLaw (snakeObs n nObs t θ) P)
       (fun _ _ ↦ instIsProbabilityMeasureObsLaw _ P) (fun θ : TrajectoryFamily d ↦ θ.f)
-      ⟨0, mem_jointMeasurableEstimator_iff.mpr measurable_const⟩
-      (fun _ hfHat θ hθ ↦
-        (measurable_euclideanLpLoss_of_continuousOn (measurableSet_unitCube d) two_pos
-          (hcont_smooth θ hθ) (mem_jointMeasurableEstimator_iff.mp hfHat)).aemeasurable)
       hC_prob hC_det (by positivity) (by positivity) (Real.rpow_nonneg hδ.le β)
       (mul_div_cancel₀ _ hC_det.ne').ge hC_comb hp
       (master_deterministic_lp (fTarget := fun θ : TrajectoryFamily d ↦ θ.f)
         (P := P) hθ₀_z hθ₁_z (hobs_eq hfl_z) one_le_two (by positivity)
         (ofReal_div_le_of_mul_le hC_det hlp_z))
     rwa [add_comm, hsq_rpow hM_pos.le, hsq_δ] at hc
+
+/-- **Corollary 4.11 (measurable `∫⁻` specialization)**: recovers the plain Lebesgue-integral
+minimax bounds over `PointwiseEstimator`, `SupEstimator`, and `JointMeasurableEstimator` directly
+from `snake_combined` via `outerLintegral_eq_lintegral`. -/
+theorem snake_combined_measurable {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β)
+    {L : Fin (strictFloorNat β + 1) → ℝ} {Lβ Cnoise Ccvrtm : ℝ}
+    (hL : ∀ k, 0 < L k) (hLβ : 0 < Lβ) :
+    ∃ C > (0 : ℝ),
+      ∀ {n : ℕ}, 0 < n → ∀ {δ Tsum : ℝ}, 0 < δ → 0 < Tsum →
+        ∀ {nObs : ∀ {m : ℕ}, (Fin m → ℝ) → Fin m → ℕ}
+          {t : ∀ {m : ℕ}, (T : Fin m → ℝ) → (j : Fin m) → Fin (nObs T j) → ℝ}
+          {P : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure P],
+          HasNoiseKLBound P Cnoise → HasSnakeSchedule n Tsum Ccvrtm nObs t →
+          C * max ((Tsum / (n : ℝ)) ^ (2 * β + (d : ℝ) + 1)) Tsum⁻¹ ≤ δ ^ (d - 1) →
+          δ ^ (d - 1) ≤ C⁻¹ * min 1 ((n : ℝ) / Tsum) →
+          (∀ x₀ ∈ unitCube d,
+            ENNReal.ofReal (δ ^ (2 * β) +
+              (δ ^ (-((d - 1 : ℕ) : ℝ)) * (n : ℝ) * Tsum⁻¹) ^
+                (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
+              ENNReal.ofReal C * ⨅ fHat : PointwiseEstimator n d x₀,
+                ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
+                  ∫⁻ y, pointwiseLoss x₀ (fHat.1 y) θ.1.f ^ (2 : ℝ)
+                    ∂(obsLaw (snakeObs n nObs t θ.1) P)) ∧
+          (ENNReal.ofReal (δ ^ (2 * β) +
+            ((δ ^ (-((d - 1 : ℕ) : ℝ)) * (n : ℝ) * Tsum⁻¹) /
+              Real.log (δ ^ (-((d - 1 : ℕ) : ℝ)) * (n : ℝ) * Tsum⁻¹)) ^
+                (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
+            ENNReal.ofReal C * ⨅ fHat : SupEstimator n d (unitCube d),
+              ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
+                ∫⁻ y, supLoss (unitCube d) (fHat.1 y) θ.1.f ^ (2 : ℝ)
+                  ∂(obsLaw (snakeObs n nObs t θ.1) P)) ∧
+          (ENNReal.ofReal (δ ^ (2 * β) +
+            (δ ^ (-((d - 1 : ℕ) : ℝ)) * (n : ℝ) * Tsum⁻¹) ^
+              (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
+            ENNReal.ofReal C * ⨅ fHat : JointMeasurableEstimator n d,
+              ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
+                ∫⁻ y, euclideanLpLoss (unitCube d) 2 (fHat.1 y) θ.1.f ^ (2 : ℝ)
+                  ∂(obsLaw (snakeObs n nObs t θ.1) P)) := by
+  obtain ⟨C, hC, hmain⟩ := snake_combined (Cnoise := Cnoise) (Ccvrtm := Ccvrtm) hd hβ hL hLβ
+  refine ⟨C, hC, fun {n} hn {δ Tsum} hδ hTsum {nObs t P} _ hNoise hSched hc1 hc2 ↦ ?_⟩
+  obtain ⟨hpt, hsup, hlp⟩ := hmain hn hδ hTsum hNoise hSched hc1 hc2
+  have hcont : ∀ θ ∈ snakeParamClass d β L Lβ δ Tsum, ContinuousOn θ.f (unitCube d) := fun θ hθ ↦
+    (continuous_of_mem_holderClassVec hβ (fun k ↦ (hL k).le) hLβ.le
+      (by rw [← odeSmoothClass_def]; exact (mem_snakeParamClass_iff.mp hθ).2.1)).continuousOn
+  refine ⟨fun x₀ hx₀ ↦ (hpt x₀ hx₀).trans (mul_le_mul_right (le_iInf fun fHat ↦ ?_) _),
+    hsup.trans (mul_le_mul_right (le_iInf fun fHat ↦ ?_) _),
+    hlp.trans (mul_le_mul_right (le_iInf fun fHat ↦ ?_) _)⟩
+  · refine (iInf_le _ fHat.1).trans (iSup_mono fun θ ↦ ?_)
+    rw [outerLintegral_eq_lintegral]
+    exact ((measurable_pointwiseLoss x₀ θ.1.f _
+      (mem_pointwiseEstimator_iff.mp fHat.2)).pow_const 2).aemeasurable
+  · refine (iInf_le _ fHat.1).trans (iSup_mono fun θ ↦ ?_)
+    rw [outerLintegral_eq_lintegral]
+    exact (((mem_supEstimator_iff.mp fHat.2) θ.1.f (hcont θ.1 θ.2)).pow_const 2).aemeasurable
+  · refine (iInf_le _ fHat.1).trans (iSup_mono fun θ ↦ ?_)
+    rw [outerLintegral_eq_lintegral]
+    exact ((measurable_euclideanLpLoss_of_continuousOn (measurableSet_unitCube d) two_pos
+      (hcont θ.1 θ.2) (mem_jointMeasurableEstimator_iff.mp fHat.2)).pow_const 2).aemeasurable
 
 /-- **Remark 4.12(iii)** (first balancing equivalence, `sec_snake.tex`, lines 432–440):
 the probabilistic snake rate is bounded above by `δ ^ (2 * β)` if and only if
@@ -361,9 +471,10 @@ theorem snake_rate_optimal_cover_compare_iff {d n : ℕ} (hd : 2 ≤ d) (hn : 0 
   rw [hdiv_lhs, hdiv_rhs, div_le_iff₀ hΓ₁, div_le_iff₀ hγ]
   constructor <;> intro h <;> rw [hd_eq] at * <;> linarith
 
-/-- **Corollary 4.13** (`\label{cor:snake:combined:nice}`, repaired with `ENNReal.ofReal C *` on
-LHS): sample-size-only expected squared-error minimax lower bounds in the snake model for
-pointwise, supremum, and $L^2([0, 1]^d)$ losses. -/
+/-- **Corollary 4.13** (repaired with `ENNReal.ofReal C *` on LHS): sample-size-only expected
+squared-error minimax lower bounds in the snake model for
+pointwise, supremum, and $L^2([0, 1]^d)$ losses, quantifying over all estimators `fHat` via
+outer Lebesgue expectation `outerLintegral`. -/
 theorem snake_combined_nice {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β)
     {L : Fin (strictFloorNat β + 1) → ℝ} {Lβ Cnoise Ccvrtm : ℝ}
     (hL : ∀ k, 0 < L k) (hLβ : 0 < Lβ) :
@@ -377,21 +488,27 @@ theorem snake_combined_nice {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β)
           δ ^ (d - 1) ≤ C⁻¹ * min 1 ((n : ℝ) / Tsum) →
           (∀ x₀ ∈ unitCube d,
             ENNReal.ofReal ((n : ℝ) ^ (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
-              ENNReal.ofReal C * ⨅ fHat : PointwiseEstimator n d x₀,
-                ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
-                  ∫⁻ y, pointwiseLoss x₀ (fHat.1 y) θ.1.f ^ (2 : ℝ)
-                    ∂(obsLaw (snakeObs n nObs t θ.1) P)) ∧
+              ENNReal.ofReal C *
+                ⨅ fHat : (Fin n → EuclideanSpace ℝ (Fin d)) →
+                    (EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)),
+                  ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
+                    outerLintegral (obsLaw (snakeObs n nObs t θ.1) P)
+                      (fun y ↦ pointwiseLoss x₀ (fHat y) θ.1.f ^ (2 : ℝ))) ∧
           (ENNReal.ofReal (((n : ℝ) / Real.log (n : ℝ)) ^
               (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
-            ENNReal.ofReal C * ⨅ fHat : SupEstimator n d (unitCube d),
-              ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
-                ∫⁻ y, supLoss (unitCube d) (fHat.1 y) θ.1.f ^ (2 : ℝ)
-                  ∂(obsLaw (snakeObs n nObs t θ.1) P)) ∧
+            ENNReal.ofReal C *
+              ⨅ fHat : (Fin n → EuclideanSpace ℝ (Fin d)) →
+                  (EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)),
+                ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
+                  outerLintegral (obsLaw (snakeObs n nObs t θ.1) P)
+                    (fun y ↦ supLoss (unitCube d) (fHat y) θ.1.f ^ (2 : ℝ))) ∧
           (ENNReal.ofReal ((n : ℝ) ^ (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
-            ENNReal.ofReal C * ⨅ fHat : JointMeasurableEstimator n d,
-              ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
-                ∫⁻ y, euclideanLpLoss (unitCube d) 2 (fHat.1 y) θ.1.f ^ (2 : ℝ)
-                  ∂(obsLaw (snakeObs n nObs t θ.1) P)) := by
+            ENNReal.ofReal C *
+              ⨅ fHat : (Fin n → EuclideanSpace ℝ (Fin d)) →
+                  (EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)),
+                ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
+                  outerLintegral (obsLaw (snakeObs n nObs t θ.1) P)
+                    (fun y ↦ euclideanLpLoss (unitCube d) 2 (fHat y) θ.1.f ^ (2 : ℝ))) := by
   have hβ_pos : 0 < β := zero_lt_one.trans_le hβ
   let γ : ℝ := 2 * (β + 1) + (d : ℝ); have hγ_pos : 0 < γ := by dsimp [γ]; positivity
   obtain ⟨C₀, hC₀, hcomb⟩ := snake_combined (Cnoise := Cnoise) (Ccvrtm := Ccvrtm) hd hβ hL hLβ
@@ -451,7 +568,93 @@ theorem snake_combined_nice {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β)
   · exact (ENNReal.ofReal_le_ofReal hn_pow_le).trans
       (hlp_c.trans (mul_le_mul_left (ENNReal.ofReal_le_ofReal hC₀_le) _))
 
+/-- **Corollary 4.13 (measurable `∫⁻` specialization)**: recovers the plain Lebesgue-integral
+minimax bounds over `PointwiseEstimator`, `SupEstimator`, and `JointMeasurableEstimator` directly
+from `snake_combined_nice` via `outerLintegral_eq_lintegral`. -/
+theorem snake_combined_nice_measurable {d : ℕ} (hd : 2 ≤ d) {β : ℝ} (hβ : 1 ≤ β)
+    {L : Fin (strictFloorNat β + 1) → ℝ} {Lβ Cnoise Ccvrtm : ℝ}
+    (hL : ∀ k, 0 < L k) (hLβ : 0 < Lβ) :
+    ∃ C > (0 : ℝ),
+      ∀ {n : ℕ}, 0 < n → ∀ {δ Tsum : ℝ}, 0 < δ → 0 < Tsum →
+        ∀ {nObs : ∀ {m : ℕ}, (Fin m → ℝ) → Fin m → ℕ}
+          {t : ∀ {m : ℕ}, (T : Fin m → ℝ) → (j : Fin m) → Fin (nObs T j) → ℝ}
+          {P : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure P],
+          HasNoiseKLBound P Cnoise → HasSnakeSchedule n Tsum Ccvrtm nObs t →
+          C * max ((Tsum / (n : ℝ)) ^ (2 * β + (d : ℝ) + 1)) Tsum⁻¹ ≤ δ ^ (d - 1) →
+          δ ^ (d - 1) ≤ C⁻¹ * min 1 ((n : ℝ) / Tsum) →
+          (∀ x₀ ∈ unitCube d,
+            ENNReal.ofReal ((n : ℝ) ^ (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
+              ENNReal.ofReal C * ⨅ fHat : PointwiseEstimator n d x₀,
+                ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
+                  ∫⁻ y, pointwiseLoss x₀ (fHat.1 y) θ.1.f ^ (2 : ℝ)
+                    ∂(obsLaw (snakeObs n nObs t θ.1) P)) ∧
+          (ENNReal.ofReal (((n : ℝ) / Real.log (n : ℝ)) ^
+              (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
+            ENNReal.ofReal C * ⨅ fHat : SupEstimator n d (unitCube d),
+              ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
+                ∫⁻ y, supLoss (unitCube d) (fHat.1 y) θ.1.f ^ (2 : ℝ)
+                  ∂(obsLaw (snakeObs n nObs t θ.1) P)) ∧
+          (ENNReal.ofReal ((n : ℝ) ^ (-(2 * β / (2 * (β + 1) + (d : ℝ))))) ≤
+            ENNReal.ofReal C * ⨅ fHat : JointMeasurableEstimator n d,
+              ⨆ θ : snakeParamClass d β L Lβ δ Tsum,
+                ∫⁻ y, euclideanLpLoss (unitCube d) 2 (fHat.1 y) θ.1.f ^ (2 : ℝ)
+                  ∂(obsLaw (snakeObs n nObs t θ.1) P)) := by
+  obtain ⟨C, hC, hmain⟩ := snake_combined_nice (Cnoise := Cnoise) (Ccvrtm := Ccvrtm) hd hβ hL hLβ
+  refine ⟨C, hC, fun {n} hn {δ Tsum} hδ hTsum {nObs t P} _ hNoise hSched hc1 hc2 ↦ ?_⟩
+  obtain ⟨hpt, hsup, hlp⟩ := hmain hn hδ hTsum hNoise hSched hc1 hc2
+  have hcont : ∀ θ ∈ snakeParamClass d β L Lβ δ Tsum, ContinuousOn θ.f (unitCube d) := fun θ hθ ↦
+    (continuous_of_mem_holderClassVec hβ (fun k ↦ (hL k).le) hLβ.le
+      (by rw [← odeSmoothClass_def]; exact (mem_snakeParamClass_iff.mp hθ).2.1)).continuousOn
+  refine ⟨fun x₀ hx₀ ↦ (hpt x₀ hx₀).trans (mul_le_mul_right (le_iInf fun fHat ↦ ?_) _),
+    hsup.trans (mul_le_mul_right (le_iInf fun fHat ↦ ?_) _),
+    hlp.trans (mul_le_mul_right (le_iInf fun fHat ↦ ?_) _)⟩
+  · refine (iInf_le _ fHat.1).trans (iSup_mono fun θ ↦ ?_)
+    rw [outerLintegral_eq_lintegral]
+    exact ((measurable_pointwiseLoss x₀ θ.1.f _
+      (mem_pointwiseEstimator_iff.mp fHat.2)).pow_const 2).aemeasurable
+  · refine (iInf_le _ fHat.1).trans (iSup_mono fun θ ↦ ?_)
+    rw [outerLintegral_eq_lintegral]
+    exact (((mem_supEstimator_iff.mp fHat.2) θ.1.f (hcont θ.1 θ.2)).pow_const 2).aemeasurable
+  · refine (iInf_le _ fHat.1).trans (iSup_mono fun θ ↦ ?_)
+    rw [outerLintegral_eq_lintegral]
+    exact ((measurable_euclideanLpLoss_of_continuousOn (measurableSet_unitCube d) two_pos
+      (hcont θ.1 θ.2) (mem_jointMeasurableEstimator_iff.mp fHat.2)).pow_const 2).aemeasurable
+
 /-! ### 3. Refutation of RHS constant in printed Corollary 4.13 and joint non-vacuity -/
+
+private lemma pointwise_zero_const_bound {n : ℕ}
+    {L : Fin (strictFloorNat (1 : ℝ) + 1) → ℝ} {Lβ δ Tsum : ℝ} (hL0 : 0 ≤ L 0)
+    (θ : snakeParamClass 2 1 L Lβ δ Tsum) (y : Fin n → Euc 2) :
+    pointwiseLoss 0 ((0 : (Fin n → Euc 2) → VF 2) y) θ.1.f ^ (2 : ℝ) ≤
+      ENNReal.ofReal (2 * L 0 ^ 2) := by
+  have hf_vec : θ.1.f ∈ holderClassVec 2 2 1 L Lβ :=
+    (odeSmoothClass_def 2 1 L Lβ) ▸ (mem_snakeParamClass_iff.mp θ.2).2.1
+  have hnorm : ‖(0 : VF 2) 0 - θ.1.f 0‖ ≤ Real.sqrt 2 * L 0 := by
+    rw [Pi.zero_apply, zero_sub, norm_neg]
+    exact norm_le_of_mem_holderClassVec hL0 hf_vec 0
+  change pointwiseLoss 0 (0 : VF 2) θ.1.f ^ (2 : ℝ) ≤ _
+  rw [pointwiseLoss_eq_ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) zero_le_two,
+    Real.rpow_two]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have hsq := pow_le_pow_left₀ (norm_nonneg _) hnorm 2
+  rwa [mul_pow, Real.sq_sqrt (by norm_num)] at hsq
+
+private lemma pointwise_zero_outer_le {n : ℕ}
+    {L : Fin (strictFloorNat (1 : ℝ) + 1) → ℝ} {Lβ δ Tsum : ℝ} (hL0 : 0 ≤ L 0)
+    (hθ_ne : (snakeParamClass 2 1 L Lβ δ Tsum).Nonempty)
+    (nObs : ∀ {m : ℕ}, (Fin m → ℝ) → Fin m → ℕ)
+    (t : ∀ {m : ℕ}, (T : Fin m → ℝ) → (j : Fin m) → Fin (nObs T j) → ℝ)
+    (P : Measure (EuclideanSpace ℝ (Fin 2))) [IsProbabilityMeasure P] :
+    (⨅ fHat : (Fin n → Euc 2) → VF 2,
+      ⨆ θ : snakeParamClass 2 1 L Lβ δ Tsum,
+        outerLintegral (obsLaw (snakeObs n nObs t θ.1) P)
+          (fun y ↦ pointwiseLoss 0 (fHat y) θ.1.f ^ (2 : ℝ))) ≤ ENNReal.ofReal (2 * L 0 ^ 2) := by
+  have : Nonempty (snakeParamClass 2 1 L Lβ δ Tsum) := hθ_ne.to_subtype
+  refine ciInf_le_of_le (OrderBot.bddBelow _) (0 : (Fin n → Euc 2) → VF 2) (ciSup_le fun θ ↦ ?_)
+  have hprob := instIsProbabilityMeasureObsLaw (snakeObs n nObs t θ.1) P
+  refine (outerLintegral_mono fun y ↦ pointwise_zero_const_bound hL0 θ y).trans ?_
+  exact (outerLintegral_le_lintegral_of_measurable _ measurable_const).trans_eq
+    (by rw [lintegral_const, hprob.measure_univ, mul_one])
 
 private lemma pointwise_zero_expectation_le {n : ℕ}
     {L : Fin (strictFloorNat (1 : ℝ) + 1) → ℝ} {Lβ δ Tsum : ℝ} (hL0 : 0 ≤ L 0)
@@ -466,34 +669,21 @@ private lemma pointwise_zero_expectation_le {n : ℕ}
   have : Nonempty (snakeParamClass 2 1 L Lβ δ Tsum) := hθ_ne.to_subtype
   let fZero : PointwiseEstimator n 2 0 := ⟨0, mem_pointwiseEstimator_iff.mpr measurable_const⟩
   refine ciInf_le_of_le (OrderBot.bddBelow _) fZero (ciSup_le fun θ ↦ ?_)
-  have hf_vec : θ.1.f ∈ holderClassVec 2 2 1 L Lβ :=
-    (odeSmoothClass_def 2 1 L Lβ) ▸ (mem_snakeParamClass_iff.mp θ.2).2.1
-  have hnorm : ‖(0 : VF 2) 0 - θ.1.f 0‖ ≤ Real.sqrt 2 * L 0 := by
-    rw [Pi.zero_apply, zero_sub, norm_neg]
-    exact norm_le_of_mem_holderClassVec hL0 hf_vec 0
-  have hpt : ∀ y : Fin n → Euc 2,
-      pointwiseLoss 0 (fZero.1 y) θ.1.f ^ (2 : ℝ) ≤
-        ENNReal.ofReal (2 * L 0 ^ 2) := fun _ ↦ by
-    change pointwiseLoss 0 (0 : VF 2) θ.1.f ^ (2 : ℝ) ≤ _
-    rw [pointwiseLoss_eq_ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) zero_le_two,
-      Real.rpow_two]
-    refine ENNReal.ofReal_le_ofReal ?_
-    have hsq := pow_le_pow_left₀ (norm_nonneg _) hnorm 2
-    rwa [mul_pow, Real.sq_sqrt (by norm_num)] at hsq
   have hprob := instIsProbabilityMeasureObsLaw (snakeObs n nObs t θ.1) P
-  exact (lintegral_mono hpt).trans_eq (by rw [lintegral_const, hprob.measure_univ, mul_one])
+  exact (lintegral_mono fun y ↦ pointwise_zero_const_bound hL0 θ y).trans_eq
+    (by rw [lintegral_const, hprob.measure_univ, mul_one])
 
-/-- **Genuine-carrier counterexample to printed Corollary 4.13** (`sec_snake.tex`, lines 474–486):
-no constant `C > 0` can satisfy both Corollary 4.11's pointwise bound and printed Corollary 4.13's
-RHS-constant pointwise bound (`ENNReal.ofReal (C * n ^ (-1/3)) ≤ Risk_pt`) on `d = 2, β = 1` with
-fixed small smoothness bounds `L _ = Lβ = (32 K_T)⁻¹`, `P = multivariateGaussian 0 1`, and the
-uniform midpoint schedule (`Ccvrtm = 2`). -/
-theorem not_snake_combined_nice_rhs_const :
-    let K_T : ℝ := max 1 (snakeC_Tsum (by omega : 2 ≤ 2) (by norm_num : (1 : ℝ) ≤ 1))
-    let ε : ℝ := (32 * K_T)⁻¹
-    let L : Fin (strictFloorNat (1 : ℝ) + 1) → ℝ := fun _ ↦ ε
-    let Lβ : ℝ := ε
-    let P := multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) 1
+private lemma not_snake_combined_nice_rhs_const_of_le
+    (Risk : ℕ → ℝ → ℝ → ∀ (nObs : ∀ {m : ℕ}, (Fin m → ℝ) → Fin m → ℕ),
+      (∀ {m : ℕ}, (T : Fin m → ℝ) → (j : Fin m) → Fin (nObs T j) → ℝ) → ℝ≥0∞)
+    (hRisk_le : ∀ {n : ℕ} {δ Tsum : ℝ}
+      {nObs : ∀ {m : ℕ}, (Fin m → ℝ) → Fin m → ℕ}
+      {t : ∀ {m : ℕ}, (T : Fin m → ℝ) → (j : Fin m) → Fin (nObs T j) → ℝ},
+      let K_T : ℝ := max 1 (snakeCTsum (by omega : 2 ≤ 2) (by norm_num : (1 : ℝ) ≤ 1))
+      let ε : ℝ := (32 * K_T)⁻¹
+      let L : Fin (strictFloorNat (1 : ℝ) + 1) → ℝ := fun _ ↦ ε
+      (snakeParamClass 2 1 L ε δ Tsum).Nonempty →
+      Risk n δ Tsum nObs t ≤ ENNReal.ofReal (2 * L 0 ^ 2)) :
     ¬ ∃ C > (0 : ℝ),
       ∀ {n : ℕ}, 0 < n → ∀ {δ Tsum : ℝ}, 0 < δ → 0 < Tsum →
         ∀ {nObs : ∀ {m : ℕ}, (Fin m → ℝ) → Fin m → ℕ}
@@ -504,20 +694,17 @@ theorem not_snake_combined_nice_rhs_const :
           let M_rate : ℝ := δ ^ (-((2 - 1 : ℕ) : ℝ)) * (n : ℝ) * Tsum⁻¹
           (ENNReal.ofReal (δ ^ (2 * (1 : ℝ)) +
               M_rate ^ (-(2 * (1 : ℝ) / (2 * ((1 : ℝ) + 1) + (2 : ℝ))))) ≤
-            ENNReal.ofReal C * ⨅ fHat : PointwiseEstimator n 2 0,
-              ⨆ θ : snakeParamClass 2 1 L Lβ δ Tsum,
-                ∫⁻ y, pointwiseLoss 0 (fHat.1 y) θ.1.f ^ (2 : ℝ)
-                  ∂(obsLaw (snakeObs n nObs t θ.1) P)) ∧
+            ENNReal.ofReal C * Risk n δ Tsum nObs t) ∧
           (ENNReal.ofReal (C * (n : ℝ) ^ (-(2 * (1 : ℝ) / (2 * ((1 : ℝ) + 1) + (2 : ℝ))))) ≤
-            ⨅ fHat : PointwiseEstimator n 2 0,
-              ⨆ θ : snakeParamClass 2 1 L Lβ δ Tsum,
-                ∫⁻ y, pointwiseLoss 0 (fHat.1 y) θ.1.f ^ (2 : ℝ)
-                  ∂(obsLaw (snakeObs n nObs t θ.1) P)) := by
-  intro K_T ε L Lβ P
+            Risk n δ Tsum nObs t) := by
+  let K_T : ℝ := max 1 (snakeCTsum (by omega : 2 ≤ 2) (by norm_num : (1 : ℝ) ≤ 1))
+  let ε : ℝ := (32 * K_T)⁻¹
+  let L : Fin (strictFloorNat (1 : ℝ) + 1) → ℝ := fun _ ↦ ε
+  let Lβ : ℝ := ε
   have hd : 2 ≤ 2 := le_rfl
   have hβ : (1 : ℝ) ≤ 1 := le_rfl
   have hKT_ge1 : 1 ≤ K_T := le_max_left _ _
-  have hKT_cov : snakeC_Tsum hd hβ ≤ K_T := le_max_right _ _
+  have hKT_cov : snakeCTsum hd hβ ≤ K_T := le_max_right _ _
   have hKT_pos : 0 < K_T := zero_lt_one.trans_le hKT_ge1
   have hε_pos : 0 < ε := by dsimp [ε]; positivity
   have hε_le : ε ≤ 1 / 32 := by
@@ -526,7 +713,7 @@ theorem not_snake_combined_nice_rhs_const :
   rintro ⟨C, hC_pos, hclaim⟩
   rcases lt_or_ge C 1 with hC_lt1 | hC_ge1
   · let δ : ℝ := 1
-    let Tsum : ℝ := max (snakeC_Tsum hd hβ * ε⁻¹) 1
+    let Tsum : ℝ := max (snakeCTsum hd hβ * ε⁻¹) 1
     have hTsum_ge1 : 1 ≤ Tsum := le_max_right _ _
     have hTsum_pos : 0 < Tsum := zero_lt_one.trans_le hTsum_ge1
     let n : ℕ := ⌈Tsum⌉₊
@@ -549,8 +736,8 @@ theorem not_snake_combined_nice_rhs_const :
       simp only [δ, L, one_rpow, mul_one]; exact le_max_left _ _
     have hbound := (hclaim hn_pos zero_lt_one hTsum_pos
       (hasSnakeSchedule_uniformSnakeSchedule hn_pos hTsum_pos) hc1 hc2).1
-    have hzero := pointwise_zero_expectation_le (n := n) (L := L) hε_pos.le hθ_ne
-      (fun {m} ↦ uniformSnakeNObs n Tsum) (fun {m} ↦ uniformSnakeTime n Tsum) P
+    have hzero := hRisk_le (n := n) (δ := δ) (Tsum := Tsum)
+      (nObs := fun {m} ↦ uniformSnakeNObs n Tsum) (t := fun {m} ↦ uniformSnakeTime n Tsum) hθ_ne
     have hcomb_le := hbound.trans (mul_le_mul_right hzero (ENNReal.ofReal C))
     rw [← ENNReal.ofReal_mul hC_pos.le] at hcomb_le
     have h1_lt : (1 : ℝ) < δ ^ (2 * (1 : ℝ)) +
@@ -608,14 +795,14 @@ theorem not_snake_combined_nice_rhs_const :
       have hδ_neg : δ ^ (-((2 - 1 : ℕ) : ℝ)) = C := by
         simp only [Nat.reduceSub, Nat.cast_one, Real.rpow_neg_one, δ, inv_inv]
       rw [hδ_neg]; dsimp [L, Tsum]
-      calc snakeC_Tsum hd hβ * C * ε⁻¹ ≤ K_T * C * ε⁻¹ := by gcongr
+      calc snakeCTsum hd hβ * C * ε⁻¹ ≤ K_T * C * ε⁻¹ := by gcongr
         _ = C * (K_T * ε⁻¹) := by ring
         _ ≤ C ^ 2 * (K_T * ε⁻¹) := by nlinarith [show 0 ≤ K_T * ε⁻¹ by positivity]
         _ = C ^ 2 * K_T * ε⁻¹ := by ring
     have hbound := (hclaim hn_pos hδ_pos hTsum_pos
       (hasSnakeSchedule_uniformSnakeSchedule hn_pos hTsum_pos) hc1 hc2).2
-    have hzero := pointwise_zero_expectation_le (n := n) (L := L) hε_pos.le hθ_ne
-      (fun {m} ↦ uniformSnakeNObs n Tsum) (fun {m} ↦ uniformSnakeTime n Tsum) P
+    have hzero := hRisk_le (n := n) (δ := δ) (Tsum := Tsum)
+      (nObs := fun {m} ↦ uniformSnakeNObs n Tsum) (t := fun {m} ↦ uniformSnakeTime n Tsum) hθ_ne
     have hcomb_le := (ENNReal.ofReal_le_ofReal_iff (by positivity)).mp (hbound.trans hzero)
     have hn_lt : (n : ℝ) < 2 * C ^ 3 * K_T * ε⁻¹ := by
       have hceil := Nat.ceil_lt_add_one hn_base_pos.le
@@ -649,15 +836,101 @@ theorem not_snake_combined_nice_rhs_const :
       lt_of_pow_lt_pow_left₀ 3 (by positivity) hcube_lt
     linarith
 
+/-- **Genuine-carrier counterexample to printed Corollary 4.13** (`sec_snake.tex`, lines 474–486):
+no constant `C > 0` can satisfy both Corollary 4.11's pointwise bound and printed Corollary 4.13's
+RHS-constant pointwise bound (`ENNReal.ofReal (C * n ^ (-1/3)) ≤ Risk_pt`) on `d = 2, β = 1` with
+fixed small smoothness bounds `L _ = Lβ = (32 K_T)⁻¹`, `P = multivariateGaussian 0 1`, and the
+uniform midpoint schedule (`Ccvrtm = 2`). -/
+theorem not_snake_combined_nice_rhs_const :
+    let K_T : ℝ := max 1 (snakeCTsum (by omega : 2 ≤ 2) (by norm_num : (1 : ℝ) ≤ 1))
+    let ε : ℝ := (32 * K_T)⁻¹
+    let L : Fin (strictFloorNat (1 : ℝ) + 1) → ℝ := fun _ ↦ ε
+    let Lβ : ℝ := ε
+    let P := multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) 1
+    ¬ ∃ C > (0 : ℝ),
+      ∀ {n : ℕ}, 0 < n → ∀ {δ Tsum : ℝ}, 0 < δ → 0 < Tsum →
+        ∀ {nObs : ∀ {m : ℕ}, (Fin m → ℝ) → Fin m → ℕ}
+          {t : ∀ {m : ℕ}, (T : Fin m → ℝ) → (j : Fin m) → Fin (nObs T j) → ℝ},
+          HasSnakeSchedule n Tsum 2 nObs t →
+          C * max ((Tsum / (n : ℝ)) ^ (2 * (1 : ℝ) + (2 : ℝ) + 1)) Tsum⁻¹ ≤ δ ^ (2 - 1) →
+          δ ^ (2 - 1) ≤ C⁻¹ * min 1 ((n : ℝ) / Tsum) →
+          let M_rate : ℝ := δ ^ (-((2 - 1 : ℕ) : ℝ)) * (n : ℝ) * Tsum⁻¹
+          (ENNReal.ofReal (δ ^ (2 * (1 : ℝ)) +
+              M_rate ^ (-(2 * (1 : ℝ) / (2 * ((1 : ℝ) + 1) + (2 : ℝ))))) ≤
+            ENNReal.ofReal C *
+              ⨅ fHat : (Fin n → EuclideanSpace ℝ (Fin 2)) →
+                  (EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)),
+                ⨆ θ : snakeParamClass 2 1 L Lβ δ Tsum,
+                  outerLintegral (obsLaw (snakeObs n nObs t θ.1) P)
+                    (fun y ↦ pointwiseLoss 0 (fHat y) θ.1.f ^ (2 : ℝ))) ∧
+          (ENNReal.ofReal (C * (n : ℝ) ^ (-(2 * (1 : ℝ) / (2 * ((1 : ℝ) + 1) + (2 : ℝ))))) ≤
+            ⨅ fHat : (Fin n → EuclideanSpace ℝ (Fin 2)) →
+                (EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)),
+              ⨆ θ : snakeParamClass 2 1 L Lβ δ Tsum,
+                outerLintegral (obsLaw (snakeObs n nObs t θ.1) P)
+                  (fun y ↦ pointwiseLoss 0 (fHat y) θ.1.f ^ (2 : ℝ))) := by
+  let K_T : ℝ := max 1 (snakeCTsum (by omega : 2 ≤ 2) (by norm_num : (1 : ℝ) ≤ 1))
+  let ε : ℝ := (32 * K_T)⁻¹
+  let L : Fin (strictFloorNat (1 : ℝ) + 1) → ℝ := fun _ ↦ ε
+  let P := multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) 1
+  have hε_pos : 0 < ε := by dsimp [ε]; positivity
+  exact not_snake_combined_nice_rhs_const_of_le
+    (fun n δ Tsum nObs t ↦
+      ⨅ fHat : (Fin n → Euc 2) → VF 2, ⨆ θ : snakeParamClass 2 1 L ε δ Tsum,
+        outerLintegral (obsLaw (snakeObs n nObs t θ.1) P)
+          (fun y ↦ pointwiseLoss 0 (fHat y) θ.1.f ^ (2 : ℝ)))
+    (fun hne ↦ pointwise_zero_outer_le hε_pos.le hne _ _ P)
+
+/-- **Genuine-carrier counterexample to printed Corollary 4.13 (measurable `∫⁻` version)**:
+plain Lebesgue-integral counterpart of `not_snake_combined_nice_rhs_const` over
+`PointwiseEstimator`. -/
+theorem not_snake_combined_nice_rhs_const_measurable :
+    let K_T : ℝ := max 1 (snakeCTsum (by omega : 2 ≤ 2) (by norm_num : (1 : ℝ) ≤ 1))
+    let ε : ℝ := (32 * K_T)⁻¹
+    let L : Fin (strictFloorNat (1 : ℝ) + 1) → ℝ := fun _ ↦ ε
+    let Lβ : ℝ := ε
+    let P := multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) 1
+    ¬ ∃ C > (0 : ℝ),
+      ∀ {n : ℕ}, 0 < n → ∀ {δ Tsum : ℝ}, 0 < δ → 0 < Tsum →
+        ∀ {nObs : ∀ {m : ℕ}, (Fin m → ℝ) → Fin m → ℕ}
+          {t : ∀ {m : ℕ}, (T : Fin m → ℝ) → (j : Fin m) → Fin (nObs T j) → ℝ},
+          HasSnakeSchedule n Tsum 2 nObs t →
+          C * max ((Tsum / (n : ℝ)) ^ (2 * (1 : ℝ) + (2 : ℝ) + 1)) Tsum⁻¹ ≤ δ ^ (2 - 1) →
+          δ ^ (2 - 1) ≤ C⁻¹ * min 1 ((n : ℝ) / Tsum) →
+          let M_rate : ℝ := δ ^ (-((2 - 1 : ℕ) : ℝ)) * (n : ℝ) * Tsum⁻¹
+          (ENNReal.ofReal (δ ^ (2 * (1 : ℝ)) +
+              M_rate ^ (-(2 * (1 : ℝ) / (2 * ((1 : ℝ) + 1) + (2 : ℝ))))) ≤
+            ENNReal.ofReal C * ⨅ fHat : PointwiseEstimator n 2 0,
+              ⨆ θ : snakeParamClass 2 1 L Lβ δ Tsum,
+                ∫⁻ y, pointwiseLoss 0 (fHat.1 y) θ.1.f ^ (2 : ℝ)
+                  ∂(obsLaw (snakeObs n nObs t θ.1) P)) ∧
+          (ENNReal.ofReal (C * (n : ℝ) ^ (-(2 * (1 : ℝ) / (2 * ((1 : ℝ) + 1) + (2 : ℝ))))) ≤
+            ⨅ fHat : PointwiseEstimator n 2 0,
+              ⨆ θ : snakeParamClass 2 1 L Lβ δ Tsum,
+                ∫⁻ y, pointwiseLoss 0 (fHat.1 y) θ.1.f ^ (2 : ℝ)
+                  ∂(obsLaw (snakeObs n nObs t θ.1) P)) := by
+  let K_T : ℝ := max 1 (snakeCTsum (by omega : 2 ≤ 2) (by norm_num : (1 : ℝ) ≤ 1))
+  let ε : ℝ := (32 * K_T)⁻¹
+  let L : Fin (strictFloorNat (1 : ℝ) + 1) → ℝ := fun _ ↦ ε
+  let P := multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) 1
+  have hε_pos : 0 < ε := by dsimp [ε]; positivity
+  exact not_snake_combined_nice_rhs_const_of_le
+    (fun n δ Tsum nObs t ↦
+      ⨅ fHat : PointwiseEstimator n 2 0, ⨆ θ : snakeParamClass 2 1 L ε δ Tsum,
+        ∫⁻ y, pointwiseLoss 0 (fHat.1 y) θ.1.f ^ (2 : ℝ)
+          ∂(obsLaw (snakeObs n nObs t θ.1) P))
+    (fun hne ↦ pointwise_zero_expectation_le hε_pos.le hne _ _ P)
+
 /-- **Joint non-vacuity witness for the snake model**: for any `C ≥ 1` on `d = 2, β = 1`,
 `L _ = 1`, `Lβ = 1 / 6`, `P = multivariateGaussian 0 1`, and the uniform midpoint schedule
 (`Ccvrtm = 2`), explicit parameters `(n, δ, Tsum)` satisfy `HasNoiseKLBound`, `HasSnakeSchedule`,
-`\eqref{eq:snake:condition}`, `Real.exp 1 ≤ n`, and `(snakeParamClass 2 1 L Lβ δ Tsum).Nonempty`. -/
+the Corollary 4.11 schedule condition (`sec_snake.tex`, line 388), `Real.exp 1 ≤ n`, and
+`(snakeParamClass 2 1 L Lβ δ Tsum).Nonempty`. -/
 theorem snake_joint_nonvacuity {C : ℝ} (hC : 1 ≤ C) :
     let L : Fin (strictFloorNat (1 : ℝ) + 1) → ℝ := fun _ ↦ 1
     let Lβ : ℝ := 1 / 6
     let P := multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) 1
-    let K_T : ℝ := max 1 (snakeC_Tsum (by omega : 2 ≤ 2) (by norm_num : (1 : ℝ) ≤ 1))
+    let K_T : ℝ := max 1 (snakeCTsum (by omega : 2 ≤ 2) (by norm_num : (1 : ℝ) ≤ 1))
     let δ : ℝ := C⁻¹
     let Tsum : ℝ := C ^ 2 * K_T
     let n : ℕ := ⌈max (Real.exp 1) (C ^ 3 * K_T)⌉₊

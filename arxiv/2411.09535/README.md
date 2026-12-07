@@ -1,7 +1,9 @@
 # Adaptive dynamics of direct reciprocity with $N$ rounds of memory
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Nataliya A. Balabanova, Manh Hong Duong, and Christian Hilbe,
-*Adaptive dynamics of direct reciprocity with $N$ rounds of memory* (`arXiv:2411.09535v1`).
+*Adaptive dynamics of direct reciprocity with $N$ rounds of memory* (`arXiv:2411.09535v2`).
 
 All definitions, lemmas, propositions, theorems, corollaries, and counterexamples reside in
 `namespace Papers.arxiv_2411_09535` and are proved under standard Lean axioms without `sorry`.
@@ -11,7 +13,7 @@ All definitions, lemmas, propositions, theorems, corollaries, and counterexample
 - **Title**: *Adaptive dynamics of direct reciprocity with N rounds of memory*
 - **Author(s)**: Nataliya A. Balabanova, Manh Hong Duong, Christian Hilbe
 - **Copyright**: Copyright © 2024 Nataliya A. Balabanova, Manh Hong Duong, Christian Hilbe (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.09535 (`arXiv:2411.09535v1`); arXiv math.DS
+- **Source**: https://arxiv.org/abs/2411.09535 (`arXiv:2411.09535v2`); arXiv math.DS
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ All definitions, lemmas, propositions, theorems, corollaries, and counterexample
 ## Scope
 
 Every compiled mathematical definition, lemma, proposition, theorem, corollary, observation, and
-explicit formula in `main.tex` (`arXiv:2411.09535v1`, Sections 2–5
+explicit formula in `main.tex` (`arXiv:2411.09535v2`, Sections 2–5
 and Appendix Eqs. (A.1)–(A.4)) is formalized under standard Lean axioms. Prose-only
 introduction/conclusion sections and numerical phase-portrait illustrations carry no additional
 theorem obligations, and Appendix Eq. (A.3) (`main.tex:2078-2083`) is an unfinished placeholder
@@ -79,18 +81,18 @@ and a sharp repaired theorem used in all downstream proofs.
 
 ## Formalization Notes
 
-During formalization of `main.tex` (`arXiv:2411.09535v1`), nine
+During formalization of `main.tex` (`arXiv:2411.09535v2`), nine
 minor typographical or hypothesis-statement discrepancies in the compiled preprint were resolved
 with formal counterexample theorems (under standard Lean axioms) and sharp repaired theorems used
 throughout all downstream proofs:
 
-1. **Theorem 3.4 (`main.tex:654`, `arXiv:2411.09535v1`) — Typo in anti-symmetry identity**:
+1. **Theorem 3.4 (`main.tex:654`, `arXiv:2411.09535v2`) — Typo in anti-symmetry identity**:
    The printed statement writes $A_a(\mathbf{p}, \mathbf{q}) = -A_a(\mathbf{q}, \mathbf{q})$
    instead of $A_a(\mathbf{p}, \mathbf{q}) = -A_a(\mathbf{q}, \mathbf{p})$.
    - Counterexample: `Papers.arxiv_2411_09535.counterexample_thm3_4_literal` (`ActionPlayerSymmetries.lean`).
    - Sharp repair: `Papers.arxiv_2411_09535.antisymmPayoffDet_swap`.
 
-2. **Lemma 3.8 (`main.tex:821-841`, `arXiv:2411.09535v1`) — Missing $\pm 1$ sign for admissible orthogonal matrices**:
+2. **Lemma 3.8 (`main.tex:821-841`, `arXiv:2411.09535v2`) — Missing $\pm 1$ sign for admissible orthogonal matrices**:
    The printed lemma states that every admissible orthogonal matrix $O$ is a permutation matrix,
    whereas conjugation $O \mathbf{M}_N O^T$ is invariant under $O \mapsto -O$ and the eigenvector
    step (`main.tex:838`) forces $O^T \mathbf{1} = \pm \mathbf{1}$ (so $O = -I$ and $-J_N^k$ are
@@ -100,7 +102,7 @@ throughout all downstream proofs:
      `isPermutationMatrix_and_isAdmissible_iff` for $\{J_N^1, \dots, J_N^8\}$ and
      `orthogonal_and_isAdmissible_iff` for $\{\pm J_N^1, \dots, \pm J_N^8\}$).
 
-3. **Section 3.3 (`main.tex:927-953`, `arXiv:2411.09535v1`) — Swapped $q'_{CD}$ and $q'_{DC}$ in $J^3$ and $J^4$ coordinate changes**:
+3. **Section 3.3 (`main.tex:927-953`, `arXiv:2411.09535v2`) — Swapped $q'_{CD}$ and $q'_{DC}$ in $J^3$ and $J^4$ coordinate changes**:
    For $J^3$ (`main.tex:935-936`) the preprint prints $q'_{CD} = 1 - q_{CC}, q'_{DC} = 1 - q_{DD}$,
    and for $J^4$ (`main.tex:950-951`) it prints $q'_{CD} = p_{DD}, q'_{DC} = p_{CC}$. Accounting for
    the dual-state index swap between $CD$ and $DC$ for the second player yields
@@ -112,7 +114,7 @@ throughout all downstream proofs:
      `Papers.arxiv_2411_09535.symmTransformStrategies_one_three`, and
      `Papers.arxiv_2411_09535.symmMatrix_conj_transitionMatrix`.
 
-4. **Theorems 4.1 and 4.2 (`main.tex:1267, 1273`, `arXiv:2411.09535v1`) — Coordinate and time-sign misprints in $\mathbb{Z}_2$-symmetry**:
+4. **Theorems 4.1 and 4.2 (`main.tex:1267, 1273`, `arXiv:2411.09535v2`) — Coordinate and time-sign misprints in $\mathbb{Z}_2$-symmetry**:
    Theorem 4.1 (`main.tex:1267`) prints the fourth coordinate as $1 - p_{DD}(-t)$ instead of
    $1 - p_{CC}(-t)$, and Theorem 4.2 (`main.tex:1273`) prints the final coordinate as
    $1 - p_{CC\ldots C}(t)$ instead of $1 - p_{CC\ldots C}(-t)$.
@@ -122,7 +124,7 @@ throughout all downstream proofs:
      `Papers.arxiv_2411_09535.isTrajectoryOn_actionSwapStrategy_neg_donation`, and
      `Papers.arxiv_2411_09535.isTrajectoryOn_actionSwapStrategy_neg` (`Z2SymmetryDynamics.lean`).
 
-5. **Lemma 4.10 (`main.tex:1575-1580`, `arXiv:2411.09535v1`) — Missing convexity / segment-inclusion hypothesis**:
+5. **Lemma 4.10 (`main.tex:1575-1580`, `arXiv:2411.09535v2`) — Missing convexity / segment-inclusion hypothesis**:
    The printed multivariable mean-value bound omits the assumption that the closed segment $[x, y]$
    lies in $U$ (failing on disconnected open sets for locally constant functions with $\nabla f \equiv 0$).
    - Counterexample: `Papers.arxiv_2411_09535.counterexample_lemma4_10_disconnected_open` (`PerturbationDynamics.lean`).
@@ -130,7 +132,7 @@ throughout all downstream proofs:
      `segment ℝ x y ⊆ U`) and
      `Papers.arxiv_2411_09535.exists_abs_sub_le_norm_gradient_mul_of_convex` (assuming `Convex ℝ U`).
 
-6. **Section 4.2.3 & Appendix Eq. (A.4) (`main.tex:1589, 1591, 1599, 2078-2094`, `arXiv:2411.09535v1`) — Counting-strategy factor, singular edge, and boundary signs**:
+6. **Section 4.2.3 & Appendix Eq. (A.4) (`main.tex:1589, 1591, 1599, 2078-2094`, `arXiv:2411.09535v2`) — Counting-strategy factor, singular edge, and boundary signs**:
    - The polynomial right-hand side of Eq. (A.4) (`main.tex:2088-2094`) omits the overall factor
      $f_2 - f_3 = -(b + c)$ (and Eq. (A.3) at `main.tex:2078-2083` contains the unfinished
      placeholder `dfk`).
@@ -156,7 +158,7 @@ throughout all downstream proofs:
      `Papers.arxiv_2411_09535.countingAntisymmField_two_lt_zero_of_pos`, and
      `Papers.arxiv_2411_09535.desingCountingAntisymm_sum02_le`.
 
-7. **Lemma 5.3 (`main.tex:1683-1696`, `arXiv:2411.09535v1`) — Sign of the Press–Dyson denominator**:
+7. **Lemma 5.3 (`main.tex:1683-1696`, `arXiv:2411.09535v2`) — Sign of the Press–Dyson denominator**:
    The printed lemma claims $\det(\widetilde{\mathbf{M}}_N(\mathbf{p}, \mathbf{q}), \mathbf{1}_N) > 0$
    on $C_N = (0, 1)^{2^{2N}}$. Because $\mathbf{M}_N(\mathbf{p}, \mathbf{q}) - I$ has $2^{2N} - 1$
    (odd) eigenvalues with strictly negative real part, the determinant is strictly **negative** on
@@ -166,7 +168,7 @@ throughout all downstream proofs:
      `pressDysonDet_onesVec_ne_zero` for Lemma 5.4 and Proposition 5.5, with orientation-reversing
      time reparameterization).
 
-8. **Lemma 5.8, Eq. (5.5) (`main.tex:1854-1856`, `arXiv:2411.09535v1`) — Off-by-one boundary column indices**:
+8. **Lemma 5.8, Eq. (5.5) (`main.tex:1854-1856`, `arXiv:2411.09535v2`) — Off-by-one boundary column indices**:
    The right-hand column of 1-based boundary values for $\mu$ prints
    $\mu(2^{2N} - 4) = 2^{2N} - 4$, $\mu(2^{2N} - 3) = \mu(2^{2N} - 2)$,
    $\mu(2^{2N} - 2) = \mu(2^{2N} - 3)$, and $\mu(2^{2N}) = \mu(2^{2N})$.
@@ -177,7 +179,7 @@ throughout all downstream proofs:
      corresponding in 1-based indexing to $\mu(2^{2N}-3)=2^{2N}-3$, $\mu(2^{2N}-2)=2^{2N}-1$,
      $\mu(2^{2N}-1)=2^{2N}-2$, $\mu(2^{2N})=2^{2N}$).
 
-9. **Lemma 5.1 (`main.tex:1671-1676`, `arXiv:2411.09535v1`) — Singular $0/0$ indeterminacy of the un-reparameterized adaptive field at $\mathrm{TFT}$**:
+9. **Lemma 5.1 (`main.tex:1671-1676`, `arXiv:2411.09535v2`) — Singular $0/0$ indeterminacy of the un-reparameterized adaptive field at $\mathrm{TFT}$**:
    The printed lemma deduces from $A_a(\mathbf{p}, \mathrm{TFT}) = 0$ that
    $\left.\frac{\partial}{\partial \mathbf{p}} A_a(\mathbf{p}, \mathrm{TFT})\right|_{\mathbf{p}=\mathrm{TFT}} = 0$
    and hence $\mathrm{TFT}$ is a stationary point of the anti-symmetric adaptive dynamics. While

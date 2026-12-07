@@ -27,11 +27,11 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 /-!
 # Cubic-Regularized Subproblem and Convex Dual Formulation
 
-Formalizes the cubic-regularized quadratic subproblem `(19)`, its convex dual
-`(21)`, pointwise weak duality, the exact algebraic duality-gap identity `(20)`, resolvent
+Formalizes the cubic-regularized quadratic subproblem `(6.1)`, its convex dual
+`(6.3)`, pointwise weak duality, the exact algebraic duality-gap identity `(6.2)`, resolvent
 quadratic differentiation, the `w`-derivative and concavity of the
-dual objective (Remark 6.2), convexity and nonemptiness of the dual domain (Corollary 6.3, part 1),
-and errata counterexamples in Section 6 (`\label{sec:4}`, lines 1135–1255) of Yassine Nabou and Ion
+dual objective (Remark 6), convexity and nonemptiness of the dual domain (Corollary 6.2, part 1),
+and errata counterexamples in Section 6 (lines 1135–1255) of Yassine Nabou and Ion
 Necoara, *Moving higher-order Taylor approximations method for smooth constrained minimization
 problems* (`arXiv:2402.15022`, `ex_article_rev2.tex`).
 
@@ -52,7 +52,7 @@ problems* (`arXiv:2402.15022`, `ex_article_rev2.tex`).
 ## Source correspondence
 
 Compiled TeX `ex_article_rev2.tex` (`arXiv:2402.15022`):
-- Section 6 (`\label{sec:4}`, lines 1135–1190): `euclidQuadForm`,
+- Section 6 (lines 1135–1190): `euclidQuadForm`,
   `cubicModelTerm`, `cubicSubproblemFeasibleSet`, `cubicSubproblemL`, `cubicSubproblemG`,
   `cubicSubproblemH0`, `cubicSubproblemH`, `cubicSubproblemM`, `cubicPrimalLagrangian`,
   `cubicPrimalLagrangian_eq_sum_cubicModelTerm`, `cubicDualObj`, `cubicDualDomain`,
@@ -60,12 +60,12 @@ Compiled TeX `ex_article_rev2.tex` (`arXiv:2402.15022`):
 - Theorem 6.1 (lines 1192–1237): `cubic_conjugate_gap_identity`,
   `cubic_conjugate_le`, `cubic_conjugate_eq`, `cubic_weak_duality_pointwise`,
   `cubic_duality_gap_identity`, `hasDerivAt_cubicDualObj_w`.
-- Remark 6.2 (`\label{eq:d-sbp}`, lines 1240–1250): `concaveOn_cubicDualObj`.
-- Corollary 6.3, part 1 (lines 1252–1255): `cubicDualDomain_nonempty`, `convex_cubicDualDomain`.
+- Remark 6 (`(6.3)`, lines 1240–1250): `concaveOn_cubicDualObj`.
+- Corollary 6.2, part 1 (lines 1252–1255): `cubicDualDomain_nonempty`, `convex_cubicDualDomain`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for Theorem 6.1 / Corollary 6.3:
+See `README.md#formalization-notes` for Theorem 6.1 / Corollary 6.2:
 `counterexample_cubic_dual_pos_M0_needed` shows `∃ i, M i > 0` permits `M̃(e_0) = 0` on `D`;
 requiring `M 0 > 0` and `∀ i, M i ≥ 0` ensures `M̃(u) ≥ M 0 > 0` on `D` (see also
 `counterexample_cubic_unattained_dual_max` in `CubicDualRecovery.lean`).

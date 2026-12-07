@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Khoa D. Nguyen, Anwesh Ray, "Counting
    rational maps on $\mathbb{P}^1$ with prescribed local conditions", arXiv:2408.15648 (v5,
-   arXiv:2408.15648v5), https://arxiv.org/abs/2408.15648,
+   arXiv:2408.15648v3), https://arxiv.org/abs/2408.15648,
    DOI: https://doi.org/10.1007/s40993-026-00703-8. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Papers.arxiv_2408_15648.GenericResultantIrreducibility
 
 Formalizes the affine prime-power resultant tail locus `divResTailSet d k Z` (`p^k ∣ 𝔯(C)` for some
 prime `p > Z`) and proves the analytical tail-sieve vanishing theorems at the heart of Propositions
-4.14 and 4.15 of `arXiv:2408.15648v5`: for every `d ≥ 2`, the upper affine height density of
+4.14 and 4.15 of `arXiv:2408.15648v3`: for every `d ≥ 2`, the upper affine height density of
 `divResTailSet d (2 * d) Z` and every `i`-th upper affine weak box density of `divResTailSet d d Z`
 tend to `0` as `Z → ∞` under standard Lean axioms.
 
@@ -41,7 +41,7 @@ tend to `0` as `Z → ∞` under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2408.15648v5`, Section 4.3, Proposition 4.14 (`v5_Submitted.tex:907-944`) and
+* `arXiv:2408.15648v3`, Section 4.3, Proposition 4.14 (`v5_Submitted.tex:907-944`) and
   Proposition 4.15 (`v5_Submitted.tex:948-1006`).
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timoteo Carletti, Lorenzo Giambagli,
    Riccardo Muolo, Ginestra Bianconi, "Global Topological Dirac Synchronization",
-   arXiv:2410.15338 (v1), https://arxiv.org/abs/2410.15338, DOI:
+   arXiv:2410.15338 (v2), https://arxiv.org/abs/2410.15338, DOI:
    https://doi.org/10.1088/2632-072X/add0fe. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -40,7 +40,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Stuart–Landau Dirac Synchronization: Polar Linearization, Routh–Hurwitz, and Stability Regions
 
 Formalizes Section 7.2, Appendix C, and the Figure 3 chessboard of *Global Topological Dirac
-Synchronization* (`arXiv:2410.15338v1`) in Lean with standard axioms:
+Synchronization* (`arXiv:2410.15338v2`) in Lean with standard axioms:
 
 1. **Limit cycle & coupled ODE**: `stuartLandauField`, `slLimitCycle`, `hasDerivAt_slLimitCycle`,
    `IsDiracSLSolution`, `isDiracSLSolution_limitCycle`.
@@ -56,7 +56,7 @@ Synchronization* (`arXiv:2410.15338v1`) in Lean with standard axioms:
 
 ## Source correspondence & errata
 
-- `Global_Dirac_resubmission_final.tex` (`arXiv:2410.15338v1`):
+- `Global_Dirac_resubmission_final.tex` (`arXiv:2410.15338v2`):
   Sec. 7.2 and App. C.
 - Erratum: Sec. 7.2 and App. D print the
   `b_α ^ 4` term of `a_4 = \det(J_α)` as `b_α ^ 4 |\mu^{(0)}_\Re| ^ 2 |\mu^{(1)}| ^ 2`; the exact

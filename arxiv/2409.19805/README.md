@@ -1,5 +1,7 @@
 # On the Uniqueness of the Norton–Sullivan Quasiconformal Extension (`arxiv-2409.19805`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified in the compiled LaTeX source `FinalBGOM.tex` (`arXiv:2409.19805`, version dated 2026-01-30) by José Afonso Barrionuevo, Felipe Gonçalves, José Victor Medeiros, and Lucas Oliveira, *On the Uniqueness of the Norton-Sullivan Quasiconformal extension*. Each discrepancy is accompanied by a compiling counterexample on genuine mathematical carriers in [`Remarks.lean`](Papers/arxiv_2409_19805/Remarks.lean) and the amended formulation used in the formalization.

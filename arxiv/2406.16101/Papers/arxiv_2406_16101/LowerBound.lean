@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zejun Huang and Zhenhua Lyu, "Extremal
    digraphs containing at most $t$ paths of length 2 with the same endpoints", arXiv:2406.16101
-   (v1), https://arxiv.org/abs/2406.16101v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.16101v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4 (licensed under
@@ -18,7 +18,7 @@ public import Papers.arxiv_2406_16101.Defs
 
 This module constructs the three explicit $P_{t+1, 2}$-free loopless digraph families $D_1, D_2,
 D_3$ from Section 2 (`\label{lemma03}`) of Zejun Huang and Zhenhua Lyu, *Extremal digraphs
-containing at most $t$ paths of length 2 with the same endpoints* (`arXiv:2406.16101v1`), proves
+containing at most $t$ paths of length 2 with the same endpoints* (`arXiv:2406.16101v2`), proves
 that each family is loopless, `multiTwoPath (t + 1)`-free, and attains exact arc count
 `phiBound n t`, and deduces the sharp lower bound `phiBound n t ≤ extremalNumber n (multiTwoPath
 (t + 1))`.
@@ -50,7 +50,7 @@ under `mainThreshold n t`).
 
 ## Source correspondence
 
-- `pk20240623.tex` (`arXiv:2406.16101v1`):
+- `pk20240623.tex` (`arXiv:2406.16101v2`):
   - Section 2, Lemma 3 (`\label{lemma03}`, Eq. (2.2) `\label{equ666}`, lines 186–225), constructions
     $D_1, D_2, D_3$ and lower bound `ex(n, P_{t+1, 2}) ≥ \phi(n, t)`:
     `Papers.arxiv_2406_16101.lowerFamilyD1`, `Papers.arxiv_2406_16101.lowerFamilyD2`,

@@ -55,19 +55,19 @@ the complete counterexample and sharp repair contrast
 
 ## Source correspondence
 
-Formalizes the counterexample and sharp Borel-class contrast for Section 3 (`\label{sec:optimal}`,
+Formalizes the counterexample and sharp Borel-class contrast for Section 3 (Proposition 3.1,
 lines 775–789) of `main.tex` (`arXiv:2404.02343v1`).
 
 ## Formalization Notes
 
-* Section 3 (`\label{sec:optimal}`, `arXiv:2404.02343v1`, lines 775–789): Lines 775–776 cite
-  Bartl, Cheridito, Kupper, and Tangpi (2017, Proposition 2.8) to assert existence of a primal
-  attaining strategy `(ψ⋆, b⋆) ∈ Θ(f)` with `ψ⋆ j ∈ C_b(ℝ)`, and the Proposition on lines 779–789
-  states unconditionally that optimality `Φ(f) = ∫ f dμ⋆` implies existence of a `μ⋆`-a.e.
-  replicating strategy `(ψ, b) ∈ Θ(f)`. Here `(ceMarginals, ceOption, cePrice, ceTarget)` satisfies
-  all standing, no-arbitrage (`ce_not_existsUniformStrongArbitrage`), and coercivity (`ce_coercive`)
-  hypotheses while failing both claims over `C_b(ℝ)` and satisfying both in the relaxed `L¹(ν)`
-  Borel strategy class of Bartl et al. (2017).
+* Section 3 (Proposition 3.1, `arXiv:2404.02343v1`, lines 775–789): Lines 775–776 cite
+  Bartl, Kupper, Lux, Papapantoleon, and Eckstein (2022, Proposition 2.8) to assert existence of a
+  primal attaining strategy `(ψ⋆, b⋆) ∈ Θ(f)` with `ψ⋆ j ∈ C_b(ℝ)`, and the Proposition on lines
+  779–789 states unconditionally that optimality `Φ(f) = ∫ f dμ⋆` implies existence of a
+  `μ⋆`-a.e. replicating strategy `(ψ, b) ∈ Θ(f)`. Here `(ceMarginals, ceOption, cePrice, ceTarget)`
+  satisfies all standing, no-arbitrage (`ce_not_existsUniformStrongArbitrage`), and coercivity
+  (`ce_coercive`) hypotheses while failing both claims over `C_b(ℝ)` and satisfying both in the
+  relaxed `L¹(ν)` Borel strategy class of Bartl et al. (2022).
 -/
 
 public section
@@ -604,6 +604,15 @@ theorem section3_optimalStrategies_counterexample :
   ⟨ceOptimalMeasure_mem, ce_not_existsUniformStrongArbitrage, ce_coercive,
     ceOptimalMeasure_optimal.2, ce_not_exists_attaining_strategy,
     ce_not_exists_ae_replicating_strategy, ce_exists_measurableStrategy_attaining⟩
+
+/-- The 2-asset staircase market satisfies `IsDerivativePortfolioCoercive`. -/
+theorem ce_isDerivativePortfolioCoercive :
+    IsDerivativePortfolioCoercive ceMarginals ceOption cePrice := by
+  intro b hb
+  obtain ⟨_, μ_neg, _, _, hprob, hmarg, hlt, _⟩ := ce_coercive b hb
+  refine ⟨μ_neg, hprob, hmarg, ?_⟩
+  simpa only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton,
+    ← integral_const_mul] using hlt
 
 end Papers.arxiv_2404_02343
 

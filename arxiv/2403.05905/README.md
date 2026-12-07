@@ -1,5 +1,7 @@
 # Formalization of *A computational approach to almost-inner derivations* (`arXiv:2403.05905v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following two minor statement discrepancies in Heiko Dietrich and Willem A. de Graaf, *A computational approach to almost-inner derivations* (`arXiv:2403.05905v1`, `main.tex`), were identified and resolved during formalization.

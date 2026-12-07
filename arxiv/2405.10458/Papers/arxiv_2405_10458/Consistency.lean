@@ -2,49 +2,52 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan P Williams, Yang Liu, "Decision
-   theory via model-free generalized fiducial inference", arXiv:2405.10458,
-   https://arxiv.org/abs/2405.10458. Original paper copyright (c) 2024 the author(s), licensed
+   theory via model-free generalized fiducial inference", arXiv:2405.10458v1,
+   https://arxiv.org/abs/2405.10458v1. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Probability.EmpiricalProcess.Generalization
 public import Papers.arxiv_2405_10458.DempsterHillRisk
+
+import PaperLib.Probability.EmpiricalProcess.Generalization
+import Papers.arxiv_2405_10458.ConvexEndpoint
 
 /-!
 # Pointwise and Uniform Consistency of the MFGF Upper Risk
 
 Formalization of the pointwise nonasymptotic concentration bound
-(`\label{thm:consistency_pointwise}`), uniform convergence property (`\label{def:ucp}`), and
-uniform consistency of the MFGF upper risk (`\label{thm:consistency_uniform}`) in Section 3.1 of
-`manuscript_mfgf_risk.tex`.
+(Theorem 3.1, `manuscript_mfgf_risk.tex:222-228`), uniform convergence property
+(Definition 2, `manuscript_mfgf_risk.tex:275-281`), and uniform consistency of the MFGF upper risk
+(Theorem 3.2, `manuscript_mfgf_risk.tex:284-289`) in Section 3.1 of `manuscript_mfgf_risk.tex`.
 
 ## Main declarations
 
 - `measureReal_abs_dhUpperRisk_sub_trueRisk_gt_le`: pointwise nonasymptotic concentration bound
-  (`\label{thm:consistency_pointwise}`), proving
+  (Theorem 3.1, `manuscript_mfgf_risk.tex:222-228`), proving
   `P{|\risk_\mu(\vartheta) - \risk(\vartheta)| > \varepsilon} ≤`
   `2 exp(-2 n \varepsilon^2 / (9 L(\vartheta)^2))` for all `n ≥ 3 M / \varepsilon - 1`.
 - `HasUniformConvergenceProperty`, `hasUniformConvergenceProperty_def`,
-  `hasUniformConvergenceProperty_iff`: uniform convergence property (`\label{def:ucp}`).
+  `hasUniformConvergenceProperty_iff`: uniform convergence property
+  (Definition 2, `manuscript_mfgf_risk.tex:275-281`).
 - `measureReal_iSup_abs_dhUpperRisk_sub_trueRisk_gt_lt`: uniform consistency of the MFGF upper
-  risk (`\label{thm:consistency_uniform}`) for all
+  risk (Theorem 3.2, `manuscript_mfgf_risk.tex:284-289`) for all
   `n ≥ max (g (\varepsilon / 3) \alpha) (3 M / \varepsilon - 1)`.
 
 ## Source correspondence
 
-- `manuscript_mfgf_risk.tex` (arXiv:2405.10458):
-  - Theorem 3.1 (`thm:consistency_pointwise`): `measureReal_abs_dhUpperRisk_sub_trueRisk_gt_le`
+- `manuscript_mfgf_risk.tex` (arXiv:2405.10458v1):
+  - Theorem 3.1 (`L222-228`): `measureReal_abs_dhUpperRisk_sub_trueRisk_gt_le`
     and `measureReal_abs_mfgfCredalUpperRisk_sub_trueRisk_gt_le`.
-  - `def:ucp`: `HasUniformConvergenceProperty`.
-  - Theorem 3.2 (`thm:consistency_uniform`): `measureReal_iSup_abs_dhUpperRisk_sub_trueRisk_gt_lt`
+  - Definition 2 (`L275-281`): `HasUniformConvergenceProperty`.
+  - Theorem 3.2 (`L284-289`): `measureReal_iSup_abs_dhUpperRisk_sub_trueRisk_gt_lt`
     and `measureReal_iSup_abs_mfgfCredalUpperRisk_sub_trueRisk_gt_lt`.
   See `README.md#formalization-notes` for discussion of the `g(ε / 3, α)` sample-size threshold.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_10458
 
@@ -86,7 +89,8 @@ private lemma mem_Icc_sInf_sSup_of_convexOn {a b : ℝ} (hab : a ≤ b) {f : ℝ
   have hbdd_lo := convexOn_bddBelow_Icc hab hf
   exact ⟨csInf_le hbdd_lo ⟨z, hz, rfl⟩, le_csSup hbdd_hi ⟨z, hz, rfl⟩⟩
 
-/-- **Pointwise consistency of the MFGF upper risk (`\label{thm:consistency_pointwise}`).**
+/-- **Pointwise consistency of the MFGF upper risk** (Theorem 3.1,
+`manuscript_mfgf_risk.tex:222-228`).
 Assume `\ell(\vartheta, \cdot) : [a, b] \to \mathbb{R}_{\ge 0}` is convex for every
 `\vartheta \in \Theta`. Then for every `\epsilon > 0` and all `n \ge 3M / \epsilon - 1` (`0 < n`),
 `P\{|\risk_\mu(\vartheta) - \risk(\vartheta)| > \epsilon\} \le`
@@ -197,12 +201,13 @@ end NonasymptoticConcentration
 
 section UniformConsistency
 
-/-- **Uniform convergence property (`\label{def:ucp}`).** A data-generating distribution `P` and
-loss function `\ell : \Theta \times \mathcal{Y} \to \mathbb{R}` satisfy the uniform convergence
-property if there exists a witness function `g : \mathbb{R} \to \mathbb{R} \to \mathbb{R}` such
-that for every `n \ge 1`, `\epsilon > 0`, and `\alpha > 0`, `n \ge g(\epsilon, \alpha)` implies
+/-- **Uniform convergence property (Definition 2, `manuscript_mfgf_risk.tex:275-281`).** A
+data-generating distribution `P` and loss function `\ell : \Theta \times \mathcal{Y} \to \mathbb{R}`
+satisfy the uniform convergence property if there exists a witness function
+`g : \mathbb{R} \to \mathbb{R} \to \mathbb{R}` such that for every `n \ge 1`, `\epsilon > 0`, and
+`\alpha > 0`, `n \ge g(\epsilon, \alpha)` implies
 `P\{\sup_{\vartheta} |\risk_n(\vartheta) - \risk(\vartheta)| > \epsilon\} < \alpha`. -/
-def HasUniformConvergenceProperty {Θ 𝒴 : Type*} [MeasurableSpace 𝒴]
+@[expose] def HasUniformConvergenceProperty {Θ 𝒴 : Type*} [MeasurableSpace 𝒴]
     (P : Measure 𝒴) (ℓ : Θ → 𝒴 → ℝ) : Prop :=
   ∃ g : ℝ → ℝ → ℝ, ∀ (n : ℕ) (ε α : ℝ), 0 < n → 0 < ε → 0 < α → g ε α ≤ (n : ℝ) →
     (Measure.pi fun _ : Fin n ↦ P).real
@@ -275,7 +280,8 @@ private lemma bddAbove_abs_empiricalRisk_sub_trueRisk {n : ℕ} {Θ : Type*} [No
   rw [abs_le]
   constructor <;> linarith
 
-/-- **Uniform consistency of the MFGF upper risk (`\label{thm:consistency_uniform}`).**
+/-- **Uniform consistency of the MFGF upper risk** (Theorem 3.2,
+`manuscript_mfgf_risk.tex:284-289`).
 Assume `\ell(\vartheta, \cdot) : [a, b] \to \mathbb{R}_{\ge 0}` is convex for every
 `\vartheta \in \Theta`, and `g : \mathbb{R} \to \mathbb{R} \to \mathbb{R}` is a uniform
 convergence witness function

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziluo Zhang, Shurui Yuan, Shigeyuki Komura,
-   "Field Theory of Active Brownian Particles with Dry Friction", arXiv:2406.03817 (v1),
+   "Field Theory of Active Brownian Particles with Dry Friction", arXiv:2406.03817 (v2),
    https://arxiv.org/abs/2406.03817, DOI: https://doi.org/10.1088/1367-2630/ad748e. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ Formalizes the forward half-line Fourier–Laplace transform and the causal symm
 Fourier transform of the damped frequency-space propagator $(-i\omega + a)^{-1}$ ($a > 0$) used
 in Section 3 (`eq:1d_corr_time_depen`, `main.tex:905`) and Section 5 (`main.tex:1148, 1157`) of
 Ziluo Zhang, Shurui Yuan, and Shigeyuki Komura, *Field Theory of Active Brownian Particles with
-Dry Friction* (`arXiv:2406.03817v1`).
+Dry Friction* (`arXiv:2406.03817v2`).
 
 ## Main declarations
 

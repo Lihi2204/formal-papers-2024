@@ -1,13 +1,15 @@
-# PackIt! Gamified Rectangle Packing (`arXiv:2403.12195v1`)
+# PackIt! Gamified Rectangle Packing (`arXiv:2403.12195v2`)
 
-Lean 4 formalization of *PackIt! Gamified Rectangle Packing* (`arXiv:2403.12195v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *PackIt! Gamified Rectangle Packing* (`arXiv:2403.12195v2`).
 
 ## Source & Attribution
 
 - **Title**: *PackIt! Gamified Rectangle Packing*
 - **Author(s)**: Thomas Garrison, Marijn J. H. Heule, Bernardo Subercaseaux
 - **Copyright**: Copyright © 2024 Thomas Garrison, Marijn J. H. Heule, Bernardo Subercaseaux (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.12195 (`arXiv:2403.12195v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2403.12195 (`arXiv:2403.12195v2`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -43,7 +45,7 @@ Lean 4 formalization of *PackIt! Gamified Rectangle Packing* (`arXiv:2403.12195v
 
 All compiled formal theorems, lemmas, propositions, claims, definitions, Conjecture 1, and
 explicit board witnesses (`fig:example-game`, `fig-24.tex`, `fig-36.tex`, `fig-50.tex`) in
-`arXiv:2403.12195v1` are formalized. Unformalized empirical/open-question scope: the
+`arXiv:2403.12195v2` are formalized. Unformalized empirical/open-question scope: the
 36 non-excluded Kissat SAT-solver runs for `n ∈ {7..17, 19..22, 25..29, 31..34, 37..46, 48, 49}`
 in `tab:sat-results` / `conclusion.tex:1 (iii)` (for which no packing witnesses appear in the
 compiled source), schematic illustration figures (`fig:large-gap`, `fig:case-1-proof`,
@@ -69,9 +71,9 @@ compiled source), schematic illustration figures (`fig:large-gap`, `fig:case-1-p
 
 ## Formalization Notes
 
-See [Formalization Notes](#formalization-notes) for full details and Lean counterexample declarations covering the five discrepancies identified in `arXiv:2403.12195v1`.
+See [Formalization Notes](#formalization-notes) for full details and Lean counterexample declarations covering the five discrepancies identified in `arXiv:2403.12195v2`.
 
-All findings below concern compiled LaTeX source files in `arXiv:2403.12195` (evaluated strictly within `arXiv:2403.12195v1`).
+All findings below concern compiled LaTeX source files in `arXiv:2403.12195` (evaluated strictly within `arXiv:2403.12195v2`).
 
 ### 1. Theorem 2 (`thm:large-gap`) omits the hypothesis $(K(m, n) + 1 \text{ prime}) \implies n \le K(m, n)$ (`results.tex:120-133, 152`)
 

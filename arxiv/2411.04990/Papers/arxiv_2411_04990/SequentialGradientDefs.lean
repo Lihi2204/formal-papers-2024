@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Karagodin, Yury Polyanskiy, Philippe
-   Rigollet, "Clustering in Causal Attention Masking", arXiv:2411.04990 (v1),
+   Rigollet, "Clustering in Causal Attention Masking", arXiv:2411.04990 (v2),
    https://arxiv.org/abs/2411.04990. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 Foundational definitions, lower-triangular Jacobian eigenvalue characterizations, periodicity, and
 global Lipschitz bounds for causal sequential gradient-like particle systems on $(\mathbb{S}^1)^n$
-from Section 5.2 of Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v1`).
+from Section 5.2 of Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v2`).
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ from Section 5.2 of Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v1`).
 
 ## Source correspondence
 
-Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`),
+Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v2`),
 Section 5.2 (Lemma 3, lines 765–777) and Appendix C.2 (lines 1618–1679).
 
 ## Formalization notes

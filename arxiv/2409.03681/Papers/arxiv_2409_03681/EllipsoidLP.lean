@@ -244,17 +244,20 @@ section LPFindSolution
 
 /-- Length of `intLPNormRow P i` equals `P.numCols`. -/
 theorem intLPNormRow_length (P : IntLPIneq) (i : ℕ) : (intLPNormRow P i).length = P.numCols := by
-  simp [intLPNormRow]
+  simp only [intLPNormRow, List.length_map]
+  exact List.length_range (n := P.numCols)
 
 /-- Entrywise `getElem` evaluation of `intLPNormRow P i`. -/
 theorem intLPNormRow_getElem (P : IntLPIneq) (i j : ℕ) (hj : j < (intLPNormRow P i).length) :
     (intLPNormRow P i)[j] = (P.rows.getD i []).getD j 0 := by
-  simp [intLPNormRow]
+  simp only [intLPNormRow, List.getElem_map]
+  exact congrArg (fun k ↦ (P.rows.getD i []).getD k 0) (List.getElem_range _)
 
 /-- Entrywise `getD` evaluation of `intLPNormRow P i` for `j < P.numCols`. -/
 theorem intLPNormRow_getD (P : IntLPIneq) (i j : ℕ) (hj : j < P.numCols) :
     (intLPNormRow P i).getD j 0 = (P.rows.getD i []).getD j 0 := by
-  rw [List.getD_eq_getElem _ _ (by rw [intLPNormRow_length]; exact hj), intLPNormRow_getElem]
+  rw [List.getD_eq_getElem _ _ (by rw [intLPNormRow_length P i]; exact hj),
+    intLPNormRow_getElem P i]
 
 /-- Inequality system obtained from `P` by additionally enforcing `A_k x ≥ b_k` (i.e.,
 `-A_k x ≤ -b_k`) for every index `k ∈ tight`. -/
@@ -273,19 +276,21 @@ theorem intLPNormRow_getD (P : IntLPIneq) (i j : ℕ) (hj : j < P.numCols) :
 /-- Length bound on `tightenStep P tight i`. -/
 theorem tightenStep_length_le (P : IntLPIneq) (tight : List ℕ) (i : ℕ) :
     (tightenStep P tight i).length ≤ tight.length + 1 := by
-  unfold tightenStep
-  split_ifs <;> simp
+  by_cases h : lpFeasible (tightenedLP P (tight ++ [i]))
+  · simp only [tightenStep, h, ↓reduceIte, List.length_append, List.length_singleton, le_refl]
+  · simp only [tightenStep, h, Bool.false_eq_true, ↓reduceIte, Nat.le_add_right]
 
 /-- Membership characterization for `tightenStep P tight i`: any element came from `tight` or equals
 `i`. -/
 theorem mem_tightenStep_subset (P : IntLPIneq) (tight : List ℕ) (i k : ℕ)
     (hk : k ∈ tightenStep P tight i) : k ∈ tight ∨ k = i := by
-  unfold tightenStep at hk
-  split_ifs at hk
-  · rcases List.mem_append.mp hk with h1 | h2
+  by_cases h : lpFeasible (tightenedLP P (tight ++ [i]))
+  · simp only [tightenStep, h, ↓reduceIte] at hk
+    rcases List.mem_append.mp hk with h1 | h2
     · exact Or.inl h1
     · simp only [List.mem_singleton] at h2; exact Or.inr h2
-  · exact Or.inl hk
+  · simp only [tightenStep, h, Bool.false_eq_true, ↓reduceIte] at hk
+    exact Or.inl hk
 
 /-- Maximal list of row indices `< P.numRows` that can simultaneously be forced to equality. -/
 @[expose] def findTightRows (P : IntLPIneq) : List ℕ :=
@@ -328,10 +333,9 @@ infeasible. -/
 theorem lpFindSolution_eq_some_iff_ratSolve (P : IntLPIneq) (x : List ℚ) :
     lpFindSolution P = some x →
       (Cslib.LinearAlgebra.ratSolve (tightEqSystem P (findTightRows P))).solution = some x := by
-  unfold lpFindSolution
-  split_ifs
-  · exact id
-  · intro h; cases h
+  by_cases h : lpFeasible P
+  · simp only [lpFindSolution, h, ↓reduceIte]; exact id
+  · simp only [lpFindSolution, h, Bool.false_eq_true, ↓reduceIte]; intro h'; cases h'
 
 /-- Feasibility of `tightenedLP P tight` is equivalent to feasibility of `P` together with equality
 on every row index `k ∈ tight`. -/

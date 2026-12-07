@@ -22,7 +22,7 @@ This module proves:
    soundness reducing the exponent `m₁` of a candidate `x_n` to `{1}` or `{1, 2}`.
 -/
 
-@[expose] public section
+public section
 
 open Real
 
@@ -31,7 +31,7 @@ namespace Papers.arxiv_2406_06191
 /-! ### Part 3: Binary Pell Exponentiation (`pellUkFast_sound`) and Chebyshev Reduction (`chebT`) -/
 
 /-- Half-integer Pell norm-`±4` representation `((u + v √b) / 2) = α`. -/
-def IsPellPair (b u v : ℕ) (α : ℝ) : Prop :=
+@[expose] def IsPellPair (b u v : ℕ) (α : ℝ) : Prop :=
   ((u : ℝ) + (v : ℝ) * Real.sqrt b) / 2 = α ∧
     ((u : ℤ) ^ 2 - (b : ℤ) * (v : ℤ) ^ 2 = 4 ∨ (u : ℤ) ^ 2 - (b : ℤ) * (v : ℤ) ^ 2 = -4)
 

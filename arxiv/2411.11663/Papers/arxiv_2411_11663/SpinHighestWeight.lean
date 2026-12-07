@@ -45,7 +45,7 @@ This module builds the `𝔨`-highest-weight vectors `v_λ ∈ S = ⋀ 𝔭⁺` 
 
 ## Source correspondence
 
-- `arXiv:2411.11663v1`, Section 2 (`\label{s:prelims}`, lines 677–695: highest-weight vectors
+- `arXiv:2411.11663v1`, Section 2 (lines 677–695: highest-weight vectors
   `v_λ`, exterior grading, and bivector action formulas for the Grassmannian spin module).
 
 ## Formalization Notes

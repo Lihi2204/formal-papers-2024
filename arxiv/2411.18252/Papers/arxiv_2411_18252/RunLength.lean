@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gourab Ghatak, "Target Tracking: Statistics
    of Successive Successful Target Detection in Automotive Radar Networks", arXiv:2411.18252
-   (v1), https://arxiv.org/abs/2411.18252. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2411.18252. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ import Mathlib.Tactic
 Combinatorial and probabilistic theory of consecutive target detection runs in a $T$-slot radar
 access block from Section II-D, Section III, and Appendix D of Gourab Ghatak, *Target Tracking:
 Statistics of Successive Successful Target Detection in Automotive Radar Networks*
-(`arXiv:2411.18252v1`).
+(`arXiv:2411.18252v2`).
 
 All results in this module are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), without external megatheorem axioms or unproven conjecture hypotheses.
@@ -76,7 +76,7 @@ All results in this module are proved under standard Lean axioms (`propext`, `Cl
 
 ## Formalization Notes
 
-- In Section II-D (`main.tex:278`, `arXiv:2411.18252v1`), the
+- In Section II-D (`main.tex:278`, `arXiv:2411.18252v2`), the
   discussion defines $\bar{E}_{[1,4]}$ as the complement of $E_{[1,4]}$, writes
   $\mathbb{P}(E_{[2,5]} \mid \bar{E}_{[1,4]}) = 0 \neq \mathbb{P}(E_{[2,5]})$, and explains this
   as "given that the first four slots have failed." We formalize both the all-fail first-four-slots

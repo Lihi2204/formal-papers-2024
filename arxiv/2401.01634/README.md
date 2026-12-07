@@ -1,14 +1,16 @@
-# A Minimal Gröbner Basis for Simple $\mathfrak{sl}_n$- or $\mathfrak{sp}_n$-Modules (`arXiv:2401.01634v1`)
+# A Minimal Gröbner Basis for Simple $\mathfrak{sl}_n$- or $\mathfrak{sp}_n$-Modules (`arXiv:2401.01634v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of every definition, proposition, theorem, corollary, ideal presentation, and
 worked example in Ghislain Fourier and León van Eß, *A minimal Gröbner basis for simple
-$\mathfrak{sl}_n$- or $\mathfrak{sp}_n$-modules* (`arXiv:2401.01634v1`).
+$\mathfrak{sl}_n$- or $\mathfrak{sp}_n$-modules* (`arXiv:2401.01634v2`).
 
 ## Formalization Notes
 
 This section records minor statement discrepancies, typographical conventions, and bibliographic
 clarifications encountered while formalizing Ghislain Fourier and León van Eß, *A minimal Gröbner
-basis for simple $\mathfrak{sl}_n$- or $\mathfrak{sp}_n$-modules* (`arXiv:2401.01634v1`,
+basis for simple $\mathfrak{sl}_n$- or $\mathfrak{sp}_n$-modules* (`arXiv:2401.01634v2`,
 `main.tex`) in Lean 4 under standard Lean axioms. Each item below
 pairs a concrete Lean witness for the literal printed formula with the intended statement proved
 throughout the formalization.
@@ -133,7 +135,7 @@ throughout the formalization.
 - **Title**: *A minimal Gr\"obner basis for simple $\mathfrak{sl}_n$- or $\mathfrak{sp}_n$-modules*
 - **Author(s)**: Ghislain Fourier, León van Eß
 - **Copyright**: Copyright © 2024 Ghislain Fourier, León van Eß (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.01634 (`arXiv:2401.01634v1`); arXiv math.RT (2024)
+- **Source**: https://arxiv.org/abs/2401.01634 (`arXiv:2401.01634v2`); arXiv math.RT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and this companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

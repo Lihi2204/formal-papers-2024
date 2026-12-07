@@ -1,8 +1,10 @@
-# Formalization of *Attention with Markov: A Framework for Principled Analysis of Transformers via Markov Chains* (`arXiv:2402.04161v1`)
+# Formalization of *Attention with Markov: A Framework for Principled Analysis of Transformers via Markov Chains* (`arXiv:2402.04161v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All citations below refer to the compiled LaTeX source of `arXiv:2402.04161v1` (*Attention with
+All citations below refer to the compiled LaTeX source of `arXiv:2402.04161v2` (*Attention with
 Markov: A Framework for Principled Analysis of Transformers via Markov Chains*, by Ashok Vardhan
 Makkuva, Marco Bondaschi, Adway Girish, Alliot Nagle, Martin Jaggi, Hyeji Kim, and Michael Gastpar).
 Every item below is a locally repairable discrepancy in a compiled statement or proof step, paired
@@ -104,7 +106,7 @@ with a formal counterexample and a repaired formalization verified under standar
 - **Title**: *Attention with Markov: A Framework for Principled Analysis of Transformers via Markov Chains*
 - **Author(s)**: Ashok Vardhan Makkuva, Marco Bondaschi, Adway Girish, Alliot Nagle, Martin Jaggi, Hyeji Kim, Michael Gastpar
 - **Copyright**: Copyright © 2025 Ashok Vardhan Makkuva, Marco Bondaschi, Adway Girish, Alliot Nagle, Martin Jaggi, Hyeji Kim, Michael Gastpar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.04161 (`arXiv:2402.04161v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2402.04161 (`arXiv:2402.04161v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -112,7 +114,7 @@ with a formal counterexample and a repaired formalization verified under standar
 ## Overview & Scope
 
 This directory contains a Lean 4 formalization of all theoretical definitions, lemmas, theorems,
-remarks, and algebraic derivations in the compiled source of `arXiv:2402.04161v1`, verified under
+remarks, and algebraic derivations in the compiled source of `arXiv:2402.04161v2`, verified under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external axioms or
 megatheorems.
 
@@ -179,7 +181,7 @@ All declarations live in `namespace Papers.arxiv_2402_04161` and are re-exported
 
 ## Source Correspondence
 
-| Compiled Source Item (`arXiv:2402.04161v1`) | Lean Declaration(s) in `Papers.arxiv_2402_04161` |
+| Compiled Source Item (`arXiv:2402.04161v2`) | Lean Declaration(s) in `Papers.arxiv_2402_04161` |
 |:--- |:--- |
 | Section 2.1, 3, Appendix A (`background.tex:6-26`, `framework.tex:18-41`, `appendix.tex:17-44`) | `fullEmbed_eq_uniEmbed`, `embedVec`, `attWeight`, `attnOut`, `ffOut`, `logit`, `predProb`, `untiedLoss`, `tiedLoss` |
 | Section 2.2 (`background.tex:38-60`, `figures/markov_model.tex`) | `markovKernel`, `stationaryDist`, `markovTransitionKernel_invariant`, `entropyRate`, `seqProb_eq_markovChainPrefixLaw` |

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arnaud Mayeux, "Conjecture: the set of
-   prime numbers is supernatural", arXiv:2412.12041 (v1), https://arxiv.org/abs/2412.12041v1.
+   prime numbers is supernatural", arXiv:2412.12041 (v2), https://arxiv.org/abs/2412.12041v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module formalizes the symbol set `symbolSet` ($\mathscr{F}_s$), the closure
 the set of natural functions `naturalFunctions` ($\mathscr{F}_{\mathrm{Natural}}$), its induced
 elevation structure, and the examples of natural functions (polynomial functions, Fermat's
 function, and explicit towers) from Section 1 of Arnaud Mayeux,
-*Conjecture: the set of prime numbers is supernatural* (`arXiv:2412.12041v1`).
+*Conjecture: the set of prime numbers is supernatural* (`arXiv:2412.12041v2`).
 
 ## Main declarations
 
@@ -42,9 +42,8 @@ function, and explicit towers) from Section 1 of Arnaud Mayeux,
 
 ## Source correspondence
 
-- `Mayeux_Hard_Conjecture.tex`: Section 1, Definition 1.3
-  (lines 226–234), Definition 1.4 (`\label{natfct}`, lines 238–240), and Example 1.5
-  (lines 242–252).
+- `Mayeux_Hard_Conjecture.tex`: Section 1, Definition 1.3 (lines 226–234), Definition 1.4
+  (lines 238–240), and Example 1.5 (lines 242–252).
 
 ## Formalization Notes
 

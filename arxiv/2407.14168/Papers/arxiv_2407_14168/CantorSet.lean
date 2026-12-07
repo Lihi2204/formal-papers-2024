@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhaofeng Lin, Yanqi Qiu, Kai Wang, "Number
-   rigid determinantal point processes induced by generalized Cantor sets", arXiv:2407.14168,
+   rigid determinantal point processes induced by generalized Cantor sets", arXiv:2407.14168v1,
    https://arxiv.org/abs/2407.14168. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,46 +28,46 @@ corresponds to the `(n + 1)`-st removal ratio in 1-indexed notation).
 
 ## Main declarations
 
-- `Papers.«arxiv-2407.14168».cantorLevelLength`: length `L_n = 2⁻ⁿ ∏_{j < n} (1 - α j)` of each
+- `Papers.arxiv_2407_14168.cantorLevelLength`: length `L_n = 2⁻ⁿ ∏_{j < n} (1 - α j)` of each
   level-`n` closed subinterval.
-- `Papers.«arxiv-2407.14168».cantorGapLength`: length `L_n * α n` of each open interval removed at
+- `Papers.arxiv_2407_14168.cantorGapLength`: length `L_n * α n` of each open interval removed at
   stage `n + 1`.
-- `Papers.«arxiv-2407.14168».cantorBlockLeft`, `Papers.«arxiv-2407.14168».cantorClosedBlock`,
-  `Papers.«arxiv-2407.14168».cantorRemovedInterval`: recursive endpoints, closed blocks, and
+- `Papers.arxiv_2407_14168.cantorBlockLeft`, `Papers.arxiv_2407_14168.cantorClosedBlock`,
+  `Papers.arxiv_2407_14168.cantorRemovedInterval`: recursive endpoints, closed blocks, and
   removed middle open intervals `I_{n, k}`.
-- `Papers.«arxiv-2407.14168».generalizedPreCantorSet`,
-  `Papers.«arxiv-2407.14168».generalizedCantorSet`, `Papers.«arxiv-2407.14168».cantorComplement`:
+- `Papers.arxiv_2407_14168.generalizedPreCantorSet`,
+  `Papers.arxiv_2407_14168.generalizedCantorSet`, `Papers.arxiv_2407_14168.cantorComplement`:
   level-`n` approximations `C_n`, limiting generalized Cantor set `C`, and open complement `I`.
-- `Papers.«arxiv-2407.14168».cantorGapLength_eq_sub_prod`,
-  `Papers.«arxiv-2407.14168».ratio_eq_cantorGapLength_div`: algebraic identities relating gap
+- `Papers.arxiv_2407_14168.cantorGapLength_eq_sub_prod`,
+  `Papers.arxiv_2407_14168.ratio_eq_cantorGapLength_div`: algebraic identities relating gap
   lengths and removal ratios.
-- `Papers.«arxiv-2407.14168».pairwiseDisjoint_cantorRemovedInterval`,
-  `Papers.«arxiv-2407.14168».cantorComplement_eq_iUnion_removedInterval`: disjointness and exact
+- `Papers.arxiv_2407_14168.pairwiseDisjoint_cantorRemovedInterval`,
+  `Papers.arxiv_2407_14168.cantorComplement_eq_iUnion_removedInterval`: disjointness and exact
   partition of `[0, 1] \ C`.
-- `Papers.«arxiv-2407.14168».volume_real_cantorComplement_eq_tsum`,
-  `Papers.«arxiv-2407.14168».volume_real_generalizedCantorSet_eq_tprod`,
-  `Papers.«arxiv-2407.14168».volume_real_generalizedCantorSet_eq_one_sub_tsum`,
-  `Papers.«arxiv-2407.14168».volume_real_generalizedCantorSet_mem_Ico`: Lebesgue measure formulas.
-- `Papers.«arxiv-2407.14168».isCompact_generalizedCantorSet`,
-  `Papers.«arxiv-2407.14168».isClosed_generalizedCantorSet`,
-  `Papers.«arxiv-2407.14168».interior_generalizedCantorSet_eq_empty`,
-  `Papers.«arxiv-2407.14168».isTotallyDisconnected_generalizedCantorSet`,
-  `Papers.«arxiv-2407.14168».accPt_generalizedCantorSet`,
-  `Papers.«arxiv-2407.14168».mk_generalizedCantorSet_eq_continuum`: compactness, nowhere-density,
+- `Papers.arxiv_2407_14168.volume_real_cantorComplement_eq_tsum`,
+  `Papers.arxiv_2407_14168.volume_real_generalizedCantorSet_eq_tprod`,
+  `Papers.arxiv_2407_14168.volume_real_generalizedCantorSet_eq_one_sub_tsum`,
+  `Papers.arxiv_2407_14168.volume_real_generalizedCantorSet_mem_Ico`: Lebesgue measure formulas.
+- `Papers.arxiv_2407_14168.isCompact_generalizedCantorSet`,
+  `Papers.arxiv_2407_14168.isClosed_generalizedCantorSet`,
+  `Papers.arxiv_2407_14168.interior_generalizedCantorSet_eq_empty`,
+  `Papers.arxiv_2407_14168.isTotallyDisconnected_generalizedCantorSet`,
+  `Papers.arxiv_2407_14168.accPt_generalizedCantorSet`,
+  `Papers.arxiv_2407_14168.mk_generalizedCantorSet_eq_continuum`: compactness, nowhere-density,
   total disconnectedness, absence of isolated points, and continuum cardinality.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.14168`), Section 1.3
+- `main.tex` (`arXiv:2407.14168v1`), Section 1.3
   ("Generalized Cantor sets", lines 246–278):
   - Level-`n` block length, gap length, and recursive intervals: `cantorLevelLength`,
     `cantorGapLength`, `cantorBlockLeft`, `cantorClosedBlock`, `cantorRemovedInterval`,
     `generalizedPreCantorSet`, `generalizedCantorSet`, `cantorComplement`.
-  - Equation `\eqref{def-length}`: `cantorGapLength_eq_sub_prod`.
-  - Equation `\eqref{def-ratio}`: `ratio_eq_cantorGapLength_div`.
+  - Gap-length formula (Eq. (2), `main.tex:261`): `cantorGapLength_eq_sub_prod`.
+  - Ratio formula (Eq. (3), `main.tex:265`): `ratio_eq_cantorGapLength_div`.
   - Complement decomposition `[0, 1] \ C = ⊔_{n, k} I_{n, k}`:
     `pairwiseDisjoint_cantorRemovedInterval`, `cantorComplement_eq_iUnion_removedInterval`.
-  - Equation `\eqref{def-measureCantor}` and complement measure:
+  - Measure formula (Eq. (4), `main.tex:273`) and complement measure:
     `volume_real_cantorComplement_eq_tsum`, `volume_real_generalizedCantorSet_eq_tprod`,
     `volume_real_generalizedCantorSet_eq_one_sub_tsum`,
     `volume_real_generalizedCantorSet_mem_Ico`.
@@ -77,7 +77,7 @@ corresponds to the `(n + 1)`-st removal ratio in 1-indexed notation).
     `mk_generalizedCantorSet_eq_continuum`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_14168
 
@@ -93,7 +93,8 @@ noncomputable def cantorLevelLength (α : ℕ → ℝ) (n : ℕ) : ℝ :=
 
 /-- Explicit unfolding equation for `cantorLevelLength`. -/
 lemma cantorLevelLength_def (α : ℕ → ℝ) (n : ℕ) :
-    cantorLevelLength α n = (1 / 2 : ℝ) ^ n * ∏ j ∈ Finset.range n, (1 - α j) := rfl
+    cantorLevelLength α n = (1 / 2 : ℝ) ^ n * ∏ j ∈ Finset.range n, (1 - α j) := by
+  unfold cantorLevelLength; rfl
 
 @[simp]
 lemma cantorLevelLength_zero (α : ℕ → ℝ) : cantorLevelLength α 0 = 1 := by
@@ -111,7 +112,8 @@ noncomputable def cantorGapLength (α : ℕ → ℝ) (n : ℕ) : ℝ :=
 
 /-- Explicit unfolding equation for `cantorGapLength`. -/
 lemma cantorGapLength_def (α : ℕ → ℝ) (n : ℕ) :
-    cantorGapLength α n = cantorLevelLength α n * α n := rfl
+    cantorGapLength α n = cantorLevelLength α n * α n := by
+  unfold cantorGapLength; rfl
 
 /-- Left endpoint of the `k`-th closed subinterval at stage `n` (`0 ≤ k < 2^n`). -/
 noncomputable def cantorBlockLeft (α : ℕ → ℝ) : (n k : ℕ) → ℝ
@@ -123,12 +125,14 @@ noncomputable def cantorBlockLeft (α : ℕ → ℝ) : (n k : ℕ) → ℝ
       cantorBlockLeft α n (k / 2) + cantorLevelLength α n * (1 + α n) / 2
 
 @[simp]
-lemma cantorBlockLeft_zero (α : ℕ → ℝ) (k : ℕ) : cantorBlockLeft α 0 k = 0 := rfl
+lemma cantorBlockLeft_zero (α : ℕ → ℝ) (k : ℕ) : cantorBlockLeft α 0 k = 0 := by
+  unfold cantorBlockLeft; rfl
 
 lemma cantorBlockLeft_succ (α : ℕ → ℝ) (n k : ℕ) :
     cantorBlockLeft α (n + 1) k =
       if Even k then cantorBlockLeft α n (k / 2)
-      else cantorBlockLeft α n (k / 2) + cantorLevelLength α n * (1 + α n) / 2 := rfl
+      else cantorBlockLeft α n (k / 2) + cantorLevelLength α n * (1 + α n) / 2 := by
+  conv_lhs => unfold cantorBlockLeft
 
 @[simp]
 lemma cantorBlockLeft_succ_two_mul (α : ℕ → ℝ) (n k : ℕ) :
@@ -148,7 +152,8 @@ noncomputable def cantorClosedBlock (α : ℕ → ℝ) (n k : ℕ) : Set ℝ :=
 /-- Explicit unfolding equation for `cantorClosedBlock`. -/
 lemma cantorClosedBlock_def (α : ℕ → ℝ) (n k : ℕ) :
     cantorClosedBlock α n k =
-      Set.Icc (cantorBlockLeft α n k) (cantorBlockLeft α n k + cantorLevelLength α n) := rfl
+      Set.Icc (cantorBlockLeft α n k) (cantorBlockLeft α n k + cantorLevelLength α n) := by
+  unfold cantorClosedBlock; rfl
 
 /-- The `k`-th open middle `α n`-th interval removed from `cantorClosedBlock α n k` at stage
 `n + 1`. -/
@@ -162,7 +167,8 @@ lemma cantorRemovedInterval_def (α : ℕ → ℝ) (n k : ℕ) :
     cantorRemovedInterval α n k =
       Set.Ioo
         (cantorBlockLeft α n k + cantorLevelLength α n * (1 - α n) / 2)
-        (cantorBlockLeft α n k + cantorLevelLength α n * (1 + α n) / 2) := rfl
+        (cantorBlockLeft α n k + cantorLevelLength α n * (1 + α n) / 2) := by
+  unfold cantorRemovedInterval; rfl
 
 /-- The stage-`n` closed pre-Cantor approximation `⋃_{k < 2^n} cantorClosedBlock α n k`. -/
 noncomputable def generalizedPreCantorSet (α : ℕ → ℝ) (n : ℕ) : Set ℝ :=
@@ -170,7 +176,8 @@ noncomputable def generalizedPreCantorSet (α : ℕ → ℝ) (n : ℕ) : Set ℝ
 
 /-- Explicit unfolding equation for `generalizedPreCantorSet`. -/
 lemma generalizedPreCantorSet_def (α : ℕ → ℝ) (n : ℕ) :
-    generalizedPreCantorSet α n = ⋃ k ∈ Finset.range (2 ^ n), cantorClosedBlock α n k := rfl
+    generalizedPreCantorSet α n = ⋃ k ∈ Finset.range (2 ^ n), cantorClosedBlock α n k := by
+  unfold generalizedPreCantorSet; rfl
 
 /-- The generalized Cantor set `⋂_{n : ℕ} generalizedPreCantorSet α n` associated to `α`. -/
 noncomputable def generalizedCantorSet (α : ℕ → ℝ) : Set ℝ :=
@@ -178,7 +185,8 @@ noncomputable def generalizedCantorSet (α : ℕ → ℝ) : Set ℝ :=
 
 /-- Explicit unfolding equation for `generalizedCantorSet`. -/
 lemma generalizedCantorSet_def (α : ℕ → ℝ) :
-    generalizedCantorSet α = ⋂ n : ℕ, generalizedPreCantorSet α n := rfl
+    generalizedCantorSet α = ⋂ n : ℕ, generalizedPreCantorSet α n := by
+  unfold generalizedCantorSet; rfl
 
 /-- The open complement `Set.Icc 0 1 \ generalizedCantorSet α` in `[0, 1]`. -/
 noncomputable def cantorComplement (α : ℕ → ℝ) : Set ℝ :=
@@ -186,7 +194,8 @@ noncomputable def cantorComplement (α : ℕ → ℝ) : Set ℝ :=
 
 /-- Explicit unfolding equation for `cantorComplement`. -/
 lemma cantorComplement_def (α : ℕ → ℝ) :
-    cantorComplement α = Set.Icc 0 1 \ generalizedCantorSet α := rfl
+    cantorComplement α = Set.Icc 0 1 \ generalizedCantorSet α := by
+  unfold cantorComplement; rfl
 
 end Definitions
 

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Anastasios Papazafeiropoulos, Jiancheng An,
    Pandelis Kourtessis, Tharmalingam Ratnarajah, Symeon Chatzinotas, "Achievable Rate
    Optimization for Stacked Intelligent Metasurface-Assisted Holographic MIMO Communications",
-   arXiv:2402.16415 (v1), https://arxiv.org/abs/2402.16415. Original paper copyright (c) 2024
+   arXiv:2402.16415 (v2), https://arxiv.org/abs/2402.16415. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import PaperLib.Analysis.Matrix.ComplexLogDetExt
 This module formalizes the complex-valued Wirtinger gradients and real Euclidean Fréchet
 derivatives and gradients of the achievable-rate objective from Section III.B and Appendix A of
 Papazafeiropoulos et al., *"Achievable Rate Optimization for Stacked Intelligent
-Metasurface-Assisted Holographic MIMO Communications"*, arXiv:2402.16415v1.
+Metasurface-Assisted Holographic MIMO Communications"*, arXiv:2402.16415v2.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Metasurface-Assisted Holographic MIMO Communications"*, arXiv:2402.16415v1.
 ## Source correspondence & errata
 
 Corresponds to Section III.B and Appendix A (Lemma 1) of
-`StackedMIMOCapacity.tex`. In `arXiv:2402.16415v1`, Section III.B
+`StackedMIMOCapacity.tex`. In `arXiv:2402.16415v2`, Section III.B
 and Appendix A define the receive phase gradient via $\mathrm{C}_k$ with reversed prefix/suffix
 products and unconjugated factors; `rxGradMat` provides the exact conformable receive phase-gradient
 matrix for all configurations.

@@ -31,38 +31,19 @@ Data-driven model-free SDP theory for discrete-time discounted SLQ control on ca
    `expected_dataNextState_quad_diag_eq`.
 3. **Stacked block-diagonal matrices & Problem 5**: `stackedDataY`, `stackedBlockDiag`,
    `stackedIdentity`, `dataOffsetMat`, `problem5Constraint1`, `problem5SchurSum`,
-   `Problem5Feasible`, `Problem5StrictFeasible`, and `problem5Constraint1_posSemidef_iff`.
+   `Problem5Feasible`, `Problem5StrictFeasible`, `problem5Constraint1_posSemidef_iff`, and
+   `expected_problem5SchurSum_diag_eq`.
 4. **Full row rank, Theorem 3, and Algorithm 2**: `HasFullRowRank`, congruence equivalence,
    `Problem5TrajectoryFeasible`, forward soundness, single- and multi-trajectory equivalences,
    and optimal gain recovery (`theorem3_algorithm2_recovery`, `theorem3_trajectory_recovery`).
 5. **Non-vacuity and discrepancy witnesses**: `witness_theorem3_recovery_fin_two`,
    `witness_offDiag_crossTerm_ne_zero`, and `witness_problem5_multi_traj_gap`.
 
-## Main declarations
-
-- `dataStateInputMat`, `dataNextStateMat`, `dataNoiseMat`, `dataNextStateMat_eq_fromCols_mul_add`,
-  `expected_dataNextState_quad_apply_expand`, `expected_dataNextState_quad_apply_eq`,
-  `expected_data_noise_cross_eq_zero_of_indep`, `expected_dataNextState_quad_diag_eq`.
-- `stackedDataY`, `stackedBlockDiag`, `stackedIdentity`, `stackedBlockDiag_posDef`,
-  `stackedBlockDiag_inv_of_posDef`, `dataOffsetMat`, `problem5Constraint1`, `problem5SchurSum`,
-  `Problem5Feasible`, `Problem5StrictFeasible`, `problem5Constraint1_posSemidef_iff`.
-- `HasFullRowRank`, `hasFullRowRank_iff_posDef_mul_transpose`,
-  `hasFullRowRank_iff_surjective_mulVec`, `posSemidef_transpose_mul_mul_iff_of_hasFullRowRank`,
-  `problem5TrajectoryConstraint1`, `Problem5TrajectoryFeasible`,
-  `problem3Feasible_implies_problem5StrictFeasible`,
-  `problem3Feasible_implies_problem5TrajectoryFeasible`,
-  `problem5StrictFeasible_iff_problem3Feasible_of_one`,
-  `problem5TrajectoryFeasible_iff_problem3Feasible`, `theorem3_algorithm2_recovery`,
-  `theorem3_trajectory_recovery`.
-- `witness_theorem3_recovery_fin_two`, `witness_offDiag_crossTerm_ne_zero`,
-  `witness_problem5_multi_traj_gap`.
-
 ## Source correspondence
 
-Formalizes Section 4 of Guo–Jiang–Zhang (`arXiv:2412.17230`): trajectory data matrices,
-stochastic quadratic expectations (`\ref{p5-33}`), stacked LMI (`\ref{p5-66}`), Schur-eliminated
-average (`\ref{p5-3}`), Problem 5 (`\label{p5}`), Theorem 3 (`\label{th3}`), and Algorithm 2
-(`\label{alg:1}`).
+Formalizes Section 4 of Guo–Jiang–Zhang (`arXiv:2412.17230v1`): trajectory data matrices,
+stochastic quadratic expectations, stacked LMI, Schur-eliminated average, Problem 5, Theorem 3,
+and Algorithm 2.
 
 ## Formalization notes
 
@@ -76,7 +57,7 @@ average (`\ref{p5-3}`), Problem 5 (`\label{p5}`), Theorem 3 (`\label{th3}`), and
    but fail for summed `Problem5StrictFeasible` at $l = 2$ (`witness_problem5_multi_traj_gap`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Topology
 open scoped Matrix MatrixOrder
@@ -90,7 +71,7 @@ section PrivateHelpers
 private lemma posSemidef_iff_neg_le_zero {ι : Type*} (Z : Matrix ι ι ℝ) :
     Z.PosSemidef ↔ -Z ≤ 0 := by rw [Matrix.le_iff, zero_sub, neg_neg]
 
-private lemma posSemidef_transpose_mul_mul {n m : Type*} [Finite n] [Fintype m] (M : Matrix m n ℝ)
+private lemma posSemidef_transpose_mul_mul {n m : Type*} [Fintype m] (M : Matrix m n ℝ)
     {S : Matrix m m ℝ} (hS : S.PosSemidef) : (Mᵀ * S * M).PosSemidef := by
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial]; exact hS.conjTranspose_mul_mul_same M
 
@@ -142,15 +123,20 @@ private lemma continuous_mulVec {m n : Type*} [Fintype n] (A : Matrix m n ℝ) :
     Continuous (fun x : n → ℝ ↦ A *ᵥ x) := by
   refine continuous_pi fun i ↦ ?_; simp only [Matrix.mulVec, dotProduct]; fun_prop
 
+private lemma fromBlocks_posSemidef_iff_of_posDef₂₂ {α β : Type*} [Finite α] [Fintype β]
+    [DecidableEq β] {X : Matrix α α ℝ} {V : Matrix α β ℝ} {C : Matrix β β ℝ} (hC : C.PosDef) :
+    (Matrix.fromBlocks X V Vᵀ C).PosSemidef ↔ (X - V * C⁻¹ * Vᵀ).PosSemidef := by
+  rw [posSemidef_iff_neg_le_zero, Matrix.fromBlocks_neg, ← Matrix.transpose_neg,
+    Matrix.fromBlocks_le_zero_iff_of_posDef₂₂ (-X) (-V) hC]
+  simp only [Matrix.transpose_neg, Matrix.neg_mul, Matrix.mul_neg, neg_neg]
+  rw [show -X + V * C⁻¹ * Vᵀ = -(X - V * C⁻¹ * Vᵀ) from by abel, ← posSemidef_iff_neg_le_zero]
+
 private lemma problem4Constraint2_posSemidef_iff {n m : Type*} [Finite n] [Fintype m]
     [DecidableEq m] {F : Matrix (n ⊕ m) (n ⊕ m) ℝ} {M : Matrix n n ℝ} (hF22 : F.toBlocks₂₂.PosDef) :
     (problem4Constraint2 F M).PosSemidef ↔ (schurElim F - M).PosSemidef := by
-  rw [posSemidef_iff_neg_le_zero, problem4Constraint2_def, Matrix.fromBlocks_neg,
-    ← Matrix.transpose_neg,
-    Matrix.fromBlocks_le_zero_iff_of_posDef₂₂ (-(F.toBlocks₁₁ - M)) (-F.toBlocks₁₂) hF22]
-  simp only [Matrix.transpose_neg, Matrix.neg_mul, Matrix.mul_neg, neg_neg]
-  rw [show -(F.toBlocks₁₁ - M) + F.toBlocks₁₂ * F.toBlocks₂₂⁻¹ * F.toBlocks₁₂ᵀ =
-      -(schurElim F - M) from by rw [schurElim_def]; abel, ← posSemidef_iff_neg_le_zero]
+  rw [problem4Constraint2_def, fromBlocks_posSemidef_iff_of_posDef₂₂ hF22, schurElim_def]
+  rw [show F.toBlocks₁₁ - M - F.toBlocks₁₂ * F.toBlocks₂₂⁻¹ * F.toBlocks₁₂ᵀ =
+    F.toBlocks₁₁ - F.toBlocks₁₂ * F.toBlocks₂₂⁻¹ * F.toBlocks₁₂ᵀ - M from by abel]
 
 private def blockDiagFam {l : ℕ} {α β : Type*} (M : Fin l → Matrix α β ℝ) :
     Matrix (Fin l × α) (Fin l × β) ℝ :=
@@ -190,7 +176,8 @@ variable {n m : Type*}
 
 /-- State-input data matrix $Z \in \mathbb{R}^{(n+m) \times N}$ with column $k$ equal to
 $\mathrm{col}(x_k, u_k)$. -/
-def dataStateInputMat (x : ℕ → n → ℝ) (u : ℕ → m → ℝ) (N : ℕ) : Matrix (n ⊕ m) (Fin N) ℝ :=
+@[expose] def dataStateInputMat (x : ℕ → n → ℝ) (u : ℕ → m → ℝ) (N : ℕ) :
+    Matrix (n ⊕ m) (Fin N) ℝ :=
   Matrix.of fun s k ↦ Sum.elim (x (k : ℕ)) (u (k : ℕ)) s
 
 /-- Definitional formula for `dataStateInputMat`. -/
@@ -204,7 +191,7 @@ theorem dataStateInputMat_def (x : ℕ → n → ℝ) (u : ℕ → m → ℝ) (N
     dataStateInputMat x u N s k = Sum.elim (x (k : ℕ)) (u (k : ℕ)) s := rfl
 
 /-- Next-state matrix $Y \in \mathbb{R}^{n \times N}$ with column $k$ equal to $x_{k+1}$. -/
-def dataNextStateMat (x : ℕ → n → ℝ) (N : ℕ) : Matrix n (Fin N) ℝ :=
+@[expose] def dataNextStateMat (x : ℕ → n → ℝ) (N : ℕ) : Matrix n (Fin N) ℝ :=
   Matrix.of fun r k ↦ x ((k : ℕ) + 1) r
 
 /-- Definitional formula for `dataNextStateMat`. -/
@@ -217,7 +204,7 @@ theorem dataNextStateMat_def (x : ℕ → n → ℝ) (N : ℕ) :
 
 /-- Process-noise matrix $\mathcal{W} \in \mathbb{R}^{n \times N}$ with column $k$ equal to $w_k$.
 -/
-def dataNoiseMat (w : ℕ → n → ℝ) (N : ℕ) : Matrix n (Fin N) ℝ :=
+@[expose] def dataNoiseMat (w : ℕ → n → ℝ) (N : ℕ) : Matrix n (Fin N) ℝ :=
   Matrix.of fun r k ↦ w (k : ℕ) r
 
 /-- Definitional formula for `dataNoiseMat`. -/
@@ -282,26 +269,27 @@ private lemma expected_dataNextState_quad_apply_expand_at {P : Measure Ω}
   have mk_mem : ∀ (t : Fin N), (∀ i, MemLp (fun ω ↦ x (t : ℕ) ω i) 2 P) →
       (∀ a, MemLp (fun ω ↦ u (t : ℕ) ω a) 2 P) →
       ∀ a : n, MemLp (fun ω ↦ (AB * Z ω) a t) 2 P := fun t hxt hut a ↦ by
-    have hpt : (fun ω ↦ (AB * Z ω) a t) = fun ω ↦ (A *ᵥ x (t : ℕ) ω + B *ᵥ u (t : ℕ) ω) a := by
-      ext ω; simp only [Matrix.mul_apply, Z, dataStateInputMat_apply, AB,
-        ← Matrix.fromCols_mulVec_sumElim A B (x (t : ℕ) ω) (u (t : ℕ) ω), Matrix.mulVec, dotProduct]
-    rw [hpt]; exact (memLp_mulVec A hxt a).add (memLp_mulVec B hut a)
+    rw [show (fun ω ↦ (AB * Z ω) a t) = fun ω ↦ (A *ᵥ x (t : ℕ) ω + B *ᵥ u (t : ℕ) ω) a from
+      funext fun ω ↦ by
+        simp only [Matrix.mul_apply, Z, dataStateInputMat_apply, AB,
+          ← Matrix.fromCols_mulVec_sumElim A B (x (t : ℕ) ω) (u (t : ℕ) ω),
+          Matrix.mulVec, dotProduct]]
+    exact (memLp_mulVec A hxt a).add (memLp_mulVec B hut a)
   have hABZ_k := mk_mem k hxk huk; have hABZ_j := mk_mem j hxj huj
   have h1 : Integrable (fun ω ↦ ((Z ω)ᵀ * ABᵀ * S * AB * Z ω) k j) P := by
-    rw [show (fun ω ↦ ((Z ω)ᵀ * ABᵀ * S * AB * Z ω) k j) = fun ω ↦
-        ((AB * Z ω)ᵀ * S * (AB * Z ω)) k j by
-      ext ω; simp only [Matrix.transpose_mul, Matrix.mul_assoc]]
-    exact integrable_transpose_mul_mul_apply S k j hABZ_k hABZ_j
+    simpa only [Matrix.transpose_mul, Matrix.mul_assoc] using
+      integrable_transpose_mul_mul_apply S k j hABZ_k hABZ_j
   have h2 : Integrable (fun ω ↦ ((Z ω)ᵀ * ABᵀ * S * W ω) k j) P := by
-    rw [show (fun ω ↦ ((Z ω)ᵀ * ABᵀ * S * W ω) k j) = fun ω ↦ ((AB * Z ω)ᵀ * S * W ω) k j by
-      ext ω; simp only [Matrix.transpose_mul, Matrix.mul_assoc]]
-    exact integrable_transpose_mul_mul_apply S k j hABZ_k (fun b ↦ hwj b)
+    simpa only [Matrix.transpose_mul, Matrix.mul_assoc] using
+      integrable_transpose_mul_mul_apply S k j hABZ_k hwj
   have h3 : Integrable (fun ω ↦ ((W ω)ᵀ * S * AB * Z ω) k j) P := by
-    rw [show (fun ω ↦ ((W ω)ᵀ * S * AB * Z ω) k j) = fun ω ↦ ((W ω)ᵀ * S * (AB * Z ω)) k j by
-      ext ω; simp only [Matrix.mul_assoc]]
-    exact integrable_transpose_mul_mul_apply S k j (fun a ↦ hwk a) hABZ_j
+    simpa only [Matrix.mul_assoc] using integrable_transpose_mul_mul_apply S k j hwk hABZ_j
   have h4 : Integrable (fun ω ↦ ((W ω)ᵀ * S * W ω) k j) P :=
-    integrable_transpose_mul_mul_apply S k j (fun a ↦ hwk a) (fun b ↦ hwj b)
+    integrable_transpose_mul_mul_apply S k j hwk hwj
+  have h12 : Integrable (fun ω ↦ ((Z ω)ᵀ * ABᵀ * S * AB * Z ω) k j +
+      ((Z ω)ᵀ * ABᵀ * S * W ω) k j) P := h1.add h2
+  have h123 : Integrable (fun ω ↦ ((Z ω)ᵀ * ABᵀ * S * AB * Z ω) k j +
+      ((Z ω)ᵀ * ABᵀ * S * W ω) k j + ((W ω)ᵀ * S * AB * Z ω) k j) P := h12.add h3
   have mk_Y : ∀ (t : Fin N), (∀ ω, x ((t : ℕ) + 1) ω = A *ᵥ x (t : ℕ) ω + B *ᵥ u (t : ℕ) ω +
       w (t : ℕ) ω) → ∀ ω (r : n), Y ω r t = (AB * Z ω) r t + W ω r t := fun t ht ω r ↦ by
     simp only [Y, dataNextStateMat_apply, Matrix.mul_apply, Z, dataStateInputMat_apply, AB,
@@ -310,21 +298,18 @@ private lemma expected_dataNextState_quad_apply_expand_at {P : Measure Ω}
   have hexpand : ∀ ω, ((Y ω)ᵀ * S * Y ω) k j = (((Z ω)ᵀ * ABᵀ * S * AB * Z ω) k j +
       ((Z ω)ᵀ * ABᵀ * S * W ω) k j + ((W ω)ᵀ * S * AB * Z ω) k j) + ((W ω)ᵀ * S * W ω) k j :=
     fun ω ↦ by
-      rw [transpose_mul_mul_apply,
-        show ((Z ω)ᵀ * ABᵀ * S * AB * Z ω) k j = ((AB * Z ω)ᵀ * S * (AB * Z ω)) k j by
-          simp only [Matrix.transpose_mul, Matrix.mul_assoc], transpose_mul_mul_apply,
-        show ((Z ω)ᵀ * ABᵀ * S * W ω) k j = ((AB * Z ω)ᵀ * S * W ω) k j by
-          simp only [Matrix.transpose_mul, Matrix.mul_assoc], transpose_mul_mul_apply,
-        show ((W ω)ᵀ * S * AB * Z ω) k j = ((W ω)ᵀ * S * (AB * Z ω)) k j by
-          simp only [Matrix.mul_assoc], transpose_mul_mul_apply, transpose_mul_mul_apply]
-      simp only [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun a _ ↦
-        Finset.sum_congr rfl fun b _ ↦ by rw [mk_Y k hdyn_k ω a, mk_Y j hdyn_j ω b]; ring
-  calc ∫ ω, ((Y ω)ᵀ * S * Y ω) k j ∂P
-    _ = ∫ ω, (((Z ω)ᵀ * ABᵀ * S * AB * Z ω) k j + ((Z ω)ᵀ * ABᵀ * S * W ω) k j +
-          ((W ω)ᵀ * S * AB * Z ω) k j) + ((W ω)ᵀ * S * W ω) k j ∂P :=
-        integral_congr_ae (ae_of_all _ hexpand)
-    _ = _ := (integral_add ((h1.add h2).add h3) h4).trans (congrArg (· + _)
-        ((integral_add (h1.add h2) h3).trans (congrArg (· + _) (integral_add h1 h2))))
+      rw [show (Z ω)ᵀ * ABᵀ * S * AB * Z ω = (AB * Z ω)ᵀ * S * (AB * Z ω) by
+            simp only [Matrix.transpose_mul, Matrix.mul_assoc],
+          show (Z ω)ᵀ * ABᵀ * S * W ω = (AB * Z ω)ᵀ * S * W ω by
+            simp only [Matrix.transpose_mul, Matrix.mul_assoc],
+          show (W ω)ᵀ * S * AB * Z ω = (W ω)ᵀ * S * (AB * Z ω) by simp only [Matrix.mul_assoc],
+          transpose_mul_mul_apply, transpose_mul_mul_apply, transpose_mul_mul_apply,
+          transpose_mul_mul_apply, transpose_mul_mul_apply]
+      simp only [← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by
+        rw [mk_Y k hdyn_k ω a, mk_Y j hdyn_j ω b]; ring
+  rw [integral_congr_ae (ae_of_all _ hexpand), integral_add h123 h4, integral_add h12 h3,
+    integral_add h1 h2]
 
 /-- Entrywise expansion of the expectation $\mathbb{E}[(Y^\top S Y)_{k,j}]$ into the deterministic
 propagation term, the two state-noise cross-terms, and the noise term. -/
@@ -462,7 +447,7 @@ variable {n m : Type*}
 
 /-- Block-diagonal stacked next-state data matrix $\tilde{D} = Y^{(0)} \oplus \cdots \oplus
 Y^{(l-1)}$. -/
-def stackedDataY {l N : ℕ} (Y : Fin l → Matrix n (Fin N) ℝ) :
+@[expose] def stackedDataY {l N : ℕ} (Y : Fin l → Matrix n (Fin N) ℝ) :
     Matrix (Fin l × n) (Fin l × Fin N) ℝ :=
   Matrix.of fun p q ↦ if p.1 = q.1 then Y p.1 p.2 q.2 else 0
 
@@ -476,7 +461,7 @@ theorem stackedDataY_def {l N : ℕ} (Y : Fin l → Matrix n (Fin N) ℝ) :
     stackedDataY Y p q = if p.1 = q.1 then Y p.1 p.2 q.2 else 0 := rfl
 
 /-- Block-diagonal $l$-fold replication $\tilde{M} = M \oplus \cdots \oplus M$. -/
-def stackedBlockDiag {α β : Type*} (l : ℕ) (M : Matrix α β ℝ) :
+@[expose] def stackedBlockDiag {α β : Type*} (l : ℕ) (M : Matrix α β ℝ) :
     Matrix (Fin l × α) (Fin l × β) ℝ :=
   Matrix.of fun p q ↦ if p.1 = q.1 then M p.2 q.2 else 0
 
@@ -490,7 +475,7 @@ theorem stackedBlockDiag_def {α β : Type*} (l : ℕ) (M : Matrix α β ℝ) :
     stackedBlockDiag l M p q = if p.1 = q.1 then M p.2 q.2 else 0 := rfl
 
 /-- Horizontally concatenated $l$-fold identity $\tilde{I} = [I_N\ \cdots\ I_N]$. -/
-def stackedIdentity (l N : ℕ) : Matrix (Fin N) (Fin l × Fin N) ℝ :=
+@[expose] def stackedIdentity (l N : ℕ) : Matrix (Fin N) (Fin l × Fin N) ℝ :=
   Matrix.of fun k q ↦ if k = q.2 then 1 else 0
 
 /-- Definitional formula for `stackedIdentity`. -/
@@ -536,16 +521,15 @@ theorem stackedBlockDiag_posDef {α : Type*} [Finite α] (l : ℕ) {C : Matrix �
     simp only [star_trivial, dotProduct, Matrix.mulVec, stackedBlockDiag_apply,
       Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun a _ ↦ ?_
-    rw [Finset.sum_eq_single i]
-    · simp only [↓reduceIte, Finset.mul_sum]
-    · intro j _ hj; simp [Ne.symm hj]
-    · intro hi; exact absurd (Finset.mem_univ i) hi
+    rw [Finset.sum_eq_single i (fun j _ hj ↦ by simp [Ne.symm hj])
+      (fun hi ↦ absurd (Finset.mem_univ i) hi)]
+    simp only [↓reduceIte, Finset.mul_sum]
   obtain ⟨i₀, hi₀⟩ : ∃ i : Fin l, (fun a ↦ x (i, a)) ≠ 0 := by
     by_contra! hall; exact hx (funext fun ⟨i, a⟩ ↦ congrFun (hall i) a)
   rw [hquad]
-  refine Finset.sum_pos' (fun i _ ↦ ?_) ⟨i₀, Finset.mem_univ i₀, ?_⟩
-  · simpa only [star_trivial] using hC.posSemidef.dotProduct_mulVec_nonneg (fun a ↦ x (i, a))
-  · simpa only [star_trivial] using hC.dotProduct_mulVec_pos hi₀
+  exact Finset.sum_pos' (fun i _ ↦ by simpa only [star_trivial] using
+      hC.posSemidef.dotProduct_mulVec_nonneg (fun a ↦ x (i, a)))
+    ⟨i₀, Finset.mem_univ i₀, by simpa only [star_trivial] using hC.dotProduct_mulVec_pos hi₀⟩
 
 /-- Inverse of `stackedBlockDiag l C` when `C` is positive definite:
 `(stackedBlockDiag l C)⁻¹ = stackedBlockDiag l C⁻¹`. -/
@@ -567,20 +551,16 @@ private lemma stackedIdentity_mul_blockDiagFam_mul_transpose {l N : ℕ}
   ext a b
   simp only [Matrix.mul_apply, Matrix.transpose_apply, stackedIdentity_apply, blockDiagFam,
     Matrix.of_apply, Fintype.sum_prod_type, Matrix.sum_apply]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_; rw [Finset.sum_eq_single b]
-  · simp only [↓reduceIte, mul_one]; rw [Finset.sum_eq_single i]
-    · rw [Finset.sum_eq_single a]
-      · simp
-      · intro k _ hk; simp [Ne.symm hk]
-      · intro ha; exact absurd (Finset.mem_univ a) ha
-    · intro j _ hj; simp [hj]
-    · intro hi; exact absurd (Finset.mem_univ i) hi
-  · intro q2 _ hq2; simp [Ne.symm hq2]
-  · intro hb; exact absurd (Finset.mem_univ b) hb
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [Finset.sum_eq_single b (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)]
+  simp only [↓reduceIte, mul_one]
+  rw [Finset.sum_eq_single i (fun _ _ h ↦ by simp [h]) (by simp),
+    Finset.sum_eq_single a (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)]
+  simp
 
 /-- Offset matrix $-r l \mathrm{tr}(\mathrm{schurElim}(F) \Sigma) I_N - \sum_{i=1}^l
 (Z^{(i)})^\top (F - W) Z^{(i)}$ in the top-left block of the data-driven LMI constraint. -/
-noncomputable def dataOffsetMat [Fintype n] [Fintype m] [DecidableEq m]
+@[expose] noncomputable def dataOffsetMat [Fintype n] [Fintype m] [DecidableEq m]
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ) (Sigma : Matrix n n ℝ)
     {l N : ℕ} (Z : Fin l → Matrix (n ⊕ m) (Fin N) ℝ) (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) :
     Matrix (Fin N) (Fin N) ℝ :=
@@ -596,7 +576,7 @@ theorem dataOffsetMat_def [Fintype n] [Fintype m] [DecidableEq m]
         ∑ i : Fin l, (Z i)ᵀ * (F - augmentedWeightMatrix Q R) * Z i := rfl
 
 /-- Stacked data-driven LMI block matrix constraint. -/
-noncomputable def problem5Constraint1 [Fintype n] [Fintype m] [DecidableEq m]
+@[expose] noncomputable def problem5Constraint1 [Fintype n] [Fintype m] [DecidableEq m]
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ) (Sigma : Matrix n n ℝ)
     {l N : ℕ} (Y : Fin l → Matrix n (Fin N) ℝ) (Z : Fin l → Matrix (n ⊕ m) (Fin N) ℝ)
     (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) : Matrix (Fin N ⊕ (Fin l × m)) (Fin N ⊕ (Fin l × m)) ℝ :=
@@ -621,7 +601,7 @@ theorem problem5Constraint1_def [Fintype n] [Fintype m] [DecidableEq m]
       (stackedBlockDiag l F.toBlocks₂₂) := rfl
 
 /-- Schur-eliminated empirical average matrix constraint of the data-driven SDP. -/
-noncomputable def problem5SchurSum [Fintype n] [Fintype m] [DecidableEq m]
+@[expose] noncomputable def problem5SchurSum [Fintype n] [Fintype m] [DecidableEq m]
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ) (Sigma : Matrix n n ℝ)
     {l N : ℕ} (Y : Fin l → Matrix n (Fin N) ℝ) (Z : Fin l → Matrix (n ⊕ m) (Fin N) ℝ)
     (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) : Matrix (Fin N) (Fin N) ℝ :=
@@ -641,7 +621,7 @@ theorem problem5SchurSum_def [Fintype n] [Fintype m] [DecidableEq m]
 
 /-- Literal feasibility predicate for the stacked data-driven LMI SDP (without
 `F.toBlocks₂₂.PosDef`). -/
-def Problem5Feasible [Fintype n] [Fintype m] [DecidableEq m]
+@[expose] def Problem5Feasible [Fintype n] [Fintype m] [DecidableEq m]
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ) (Sigma : Matrix n n ℝ)
     {l N : ℕ} (Y : Fin l → Matrix n (Fin N) ℝ) (Z : Fin l → Matrix (n ⊕ m) (Fin N) ℝ)
     (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) (M : Matrix n n ℝ) : Prop :=
@@ -667,7 +647,7 @@ theorem problem5Feasible_def [Fintype n] [Fintype m] [DecidableEq m]
       (problem4Constraint2 F M).PosSemidef := Iff.rfl
 
 /-- Strict feasibility predicate for the stacked data-driven LMI SDP (`F.toBlocks₂₂.PosDef`). -/
-def Problem5StrictFeasible [Fintype n] [Fintype m] [DecidableEq m]
+@[expose] def Problem5StrictFeasible [Fintype n] [Fintype m] [DecidableEq m]
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ) (Sigma : Matrix n n ℝ)
     {l N : ℕ} (Y : Fin l → Matrix n (Fin N) ℝ) (Z : Fin l → Matrix (n ⊕ m) (Fin N) ℝ)
     (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) (M : Matrix n n ℝ) : Prop :=
@@ -697,59 +677,6 @@ theorem Problem5StrictFeasible.problem5Feasible [Fintype n] [Fintype m] [Decidab
     (h : Problem5StrictFeasible Q R r Sigma Y Z F M) :
     Problem5Feasible Q R r Sigma Y Z F M := h.1
 
-private lemma problem5Constraint1_schur_eq [Fintype n] [Fintype m] [DecidableEq m]
-    (Q : Matrix n n ℝ) (R : Matrix m m ℝ) {r : ℝ} (hr : 0 ≤ r) (Sigma : Matrix n n ℝ)
-    {l N : ℕ} (Y : Fin l → Matrix n (Fin N) ℝ) (Z : Fin l → Matrix (n ⊕ m) (Fin N) ℝ)
-    {F : Matrix (n ⊕ m) (n ⊕ m) ℝ} (hF22 : F.toBlocks₂₂.PosDef) :
-    let Dtilde := stackedDataY Y; let Itilde := stackedIdentity l N
-    let F11tilde := stackedBlockDiag l F.toBlocks₁₁; let F12tilde := stackedBlockDiag l F.toBlocks₁₂
-    let F22tilde := stackedBlockDiag l F.toBlocks₂₂
-    let X := r • (Itilde * Dtildeᵀ * F11tilde * Dtilde * Itildeᵀ) + dataOffsetMat Q R r Sigma Z F
-    let V := √r • (Itilde * Dtildeᵀ * F12tilde)
-    X - V * F22tilde⁻¹ * Vᵀ = (∑ i : Fin l, r • ((Y i)ᵀ * schurElim F * Y i)) -
-      (r * (l : ℝ) * (schurElim F * Sigma).trace) • (1 : Matrix (Fin N) (Fin N) ℝ) -
-      ∑ i : Fin l, (Z i)ᵀ * (F - augmentedWeightMatrix Q R) * Z i := by
-  intro Dtilde Itilde F11tilde F12tilde F22tilde X V
-  have hVt : Vᵀ = √r • (F12tildeᵀ * Dtilde * Itildeᵀ) := by
-    dsimp only [V]; rw [Matrix.transpose_smul, Matrix.transpose_mul, Matrix.transpose_mul,
-      Matrix.transpose_transpose, Matrix.mul_assoc]
-  have hVprod : V * F22tilde⁻¹ * Vᵀ = r • (Itilde * Dtildeᵀ *
-      stackedBlockDiag l (F.toBlocks₁₂ * F.toBlocks₂₂⁻¹ * F.toBlocks₁₂ᵀ) * Dtilde * Itildeᵀ) := by
-    dsimp only [V]; rw [hVt, stackedBlockDiag_inv_of_posDef l hF22, Matrix.smul_mul,
-      Matrix.mul_smul, Matrix.smul_mul, smul_smul, Real.mul_self_sqrt hr]
-    congr 1; calc Itilde * Dtildeᵀ * F12tilde * stackedBlockDiag l F.toBlocks₂₂⁻¹ *
-        (F12tildeᵀ * Dtilde * Itildeᵀ)
-      _ = Itilde * Dtildeᵀ * (F12tilde * stackedBlockDiag l F.toBlocks₂₂⁻¹ * F12tildeᵀ) *
-            Dtilde * Itildeᵀ := by simp only [Matrix.mul_assoc]
-      _ = _ := by
-          dsimp only [F12tilde]
-          rw [stackedBlockDiag_transpose, stackedBlockDiag_mul, stackedBlockDiag_mul]
-  have hcomb : r • (Itilde * Dtildeᵀ * F11tilde * Dtilde * Itildeᵀ) - V * F22tilde⁻¹ * Vᵀ =
-      r • (Itilde * Dtildeᵀ * stackedBlockDiag l (schurElim F) * Dtilde * Itildeᵀ) := by
-    rw [hVprod, ← smul_sub]; congr 1
-    calc Itilde * Dtildeᵀ * F11tilde * Dtilde * Itildeᵀ - Itilde * Dtildeᵀ *
-          stackedBlockDiag l (F.toBlocks₁₂ * F.toBlocks₂₂⁻¹ * F.toBlocks₁₂ᵀ) * Dtilde * Itildeᵀ
-      _ = Itilde * Dtildeᵀ * (F11tilde -
-            stackedBlockDiag l (F.toBlocks₁₂ * F.toBlocks₂₂⁻¹ * F.toBlocks₁₂ᵀ)) *
-            Dtilde * Itildeᵀ := by simp only [Matrix.sub_mul, Matrix.mul_sub]
-      _ = _ := by dsimp only [F11tilde]; rw [stackedBlockDiag_sub, ← schurElim_def]
-  have hsum : r • (Itilde * Dtildeᵀ * stackedBlockDiag l (schurElim F) * Dtilde * Itildeᵀ) =
-      ∑ i : Fin l, r • ((Y i)ᵀ * schurElim F * Y i) := by
-    dsimp only [Itilde, Dtilde]
-    calc r • (stackedIdentity l N * (stackedDataY Y)ᵀ * stackedBlockDiag l (schurElim F) *
-          stackedDataY Y * (stackedIdentity l N)ᵀ)
-      _ = r • (stackedIdentity l N * ((stackedDataY Y)ᵀ * stackedBlockDiag l (schurElim F) *
-            stackedDataY Y) * (stackedIdentity l N)ᵀ) := by simp only [Matrix.mul_assoc]
-      _ = r • ∑ i : Fin l, (Y i)ᵀ * schurElim F * Y i := by
-          rw [stackedDataY_transpose_mul_stackedBlockDiag_mul,
-            stackedIdentity_mul_blockDiagFam_mul_transpose]
-      _ = ∑ i : Fin l, r • ((Y i)ᵀ * schurElim F * Y i) := Finset.smul_sum
-  dsimp only [X]; rw [show r • (Itilde * Dtildeᵀ * F11tilde * Dtilde * Itildeᵀ) +
-      dataOffsetMat Q R r Sigma Z F - V * F22tilde⁻¹ * Vᵀ =
-      (r • (Itilde * Dtildeᵀ * F11tilde * Dtilde * Itildeᵀ) - V * F22tilde⁻¹ * Vᵀ) +
-        dataOffsetMat Q R r Sigma Z F from by abel, hcomb, hsum, dataOffsetMat_def]
-  ext a b; simp; ring
-
 private lemma problem5Constraint1_schur_posSemidef_iff [Fintype n] [Fintype m] [DecidableEq m]
     {Q : Matrix n n ℝ} {R : Matrix m m ℝ} {r : ℝ} (hr : 0 ≤ r) (Sigma : Matrix n n ℝ)
     {l N : ℕ} (Y : Fin l → Matrix n (Fin N) ℝ) (Z : Fin l → Matrix (n ⊕ m) (Fin N) ℝ)
@@ -759,20 +686,48 @@ private lemma problem5Constraint1_schur_posSemidef_iff [Fintype n] [Fintype m] [
         (schurElim F * Sigma).trace) • (1 : Matrix (Fin N) (Fin N) ℝ) -
         ∑ i : Fin l, (Z i)ᵀ * (F - augmentedWeightMatrix Q R) * Z i).PosSemidef := by
   let Dtilde := stackedDataY Y; let Itilde := stackedIdentity l N
-  let F11tilde := stackedBlockDiag l F.toBlocks₁₁; let F12tilde := stackedBlockDiag l F.toBlocks₁₂
-  let F22tilde := stackedBlockDiag l F.toBlocks₂₂
-  let X := r • (Itilde * Dtildeᵀ * F11tilde * Dtilde * Itildeᵀ) + dataOffsetMat Q R r Sigma Z F
+  let F12tilde := stackedBlockDiag l F.toBlocks₁₂; let F22tilde := stackedBlockDiag l F.toBlocks₂₂
+  let X := r • (Itilde * Dtildeᵀ * stackedBlockDiag l F.toBlocks₁₁ * Dtilde * Itildeᵀ) +
+    dataOffsetMat Q R r Sigma Z F
   let V := √r • (Itilde * Dtildeᵀ * F12tilde)
   have hVt : Vᵀ = √r • (F12tildeᵀ * Dtilde * Itildeᵀ) := by
     dsimp only [V]; rw [Matrix.transpose_smul, Matrix.transpose_mul, Matrix.transpose_mul,
       Matrix.transpose_transpose, Matrix.mul_assoc]
-  have hblk : problem5Constraint1 Q R r Sigma Y Z F = Matrix.fromBlocks X V Vᵀ F22tilde := by
-    rw [problem5Constraint1_def, hVt]
-  rw [hblk, posSemidef_iff_neg_le_zero, Matrix.fromBlocks_neg, ← Matrix.transpose_neg,
-    Matrix.fromBlocks_le_zero_iff_of_posDef₂₂ (-X) (-V) (stackedBlockDiag_posDef l hF22)]
-  simp only [Matrix.transpose_neg, Matrix.neg_mul, Matrix.mul_neg, neg_neg]
-  rw [show -X + V * F22tilde⁻¹ * Vᵀ = -(X - V * F22tilde⁻¹ * Vᵀ) from by abel,
-    ← posSemidef_iff_neg_le_zero, problem5Constraint1_schur_eq Q R hr Sigma Y Z hF22]
+  rw [show problem5Constraint1 Q R r Sigma Y Z F = Matrix.fromBlocks X V Vᵀ F22tilde from by
+      rw [problem5Constraint1_def, hVt],
+    fromBlocks_posSemidef_iff_of_posDef₂₂ (stackedBlockDiag_posDef l hF22)]
+  have hVprod : V * F22tilde⁻¹ * Vᵀ = r • (Itilde * Dtildeᵀ *
+      stackedBlockDiag l (F.toBlocks₁₂ * F.toBlocks₂₂⁻¹ * F.toBlocks₁₂ᵀ) * Dtilde * Itildeᵀ) := by
+    dsimp only [V, F12tilde, F22tilde]
+    rw [hVt, stackedBlockDiag_inv_of_posDef l hF22, Matrix.smul_mul, Matrix.mul_smul,
+      Matrix.smul_mul, smul_smul, Real.mul_self_sqrt hr]
+    congr 1; calc Itilde * Dtildeᵀ * F12tilde * stackedBlockDiag l F.toBlocks₂₂⁻¹ *
+        (F12tildeᵀ * Dtilde * Itildeᵀ)
+      _ = Itilde * Dtildeᵀ * (F12tilde * stackedBlockDiag l F.toBlocks₂₂⁻¹ * F12tildeᵀ) *
+            Dtilde * Itildeᵀ := by simp only [Matrix.mul_assoc]
+      _ = _ := by
+          dsimp only [F12tilde]
+          rw [stackedBlockDiag_transpose, stackedBlockDiag_mul, stackedBlockDiag_mul]
+  have hcomb : r • (Itilde * Dtildeᵀ * stackedBlockDiag l F.toBlocks₁₁ * Dtilde * Itildeᵀ) -
+      V * F22tilde⁻¹ * Vᵀ = ∑ i : Fin l, r • ((Y i)ᵀ * schurElim F * Y i) := by
+    rw [hVprod, ← smul_sub]
+    have hsub : Itilde * Dtildeᵀ * stackedBlockDiag l F.toBlocks₁₁ * Dtilde * Itildeᵀ -
+        Itilde * Dtildeᵀ * stackedBlockDiag l (F.toBlocks₁₂ * F.toBlocks₂₂⁻¹ * F.toBlocks₁₂ᵀ) *
+          Dtilde * Itildeᵀ = Itilde * Dtildeᵀ * stackedBlockDiag l (schurElim F) * Dtilde *
+        Itildeᵀ := by
+      simp only [← Matrix.sub_mul, ← Matrix.mul_sub, stackedBlockDiag_sub, ← schurElim_def]
+    rw [hsub]
+    calc r • (Itilde * Dtildeᵀ * stackedBlockDiag l (schurElim F) * Dtilde * Itildeᵀ)
+      _ = r • (Itilde * (Dtildeᵀ * stackedBlockDiag l (schurElim F) * Dtilde) * Itildeᵀ) := by
+            simp only [Matrix.mul_assoc]
+      _ = ∑ i : Fin l, r • ((Y i)ᵀ * schurElim F * Y i) := by
+            rw [stackedDataY_transpose_mul_stackedBlockDiag_mul,
+              stackedIdentity_mul_blockDiagFam_mul_transpose, Finset.smul_sum]
+  have heq : X - V * F22tilde⁻¹ * Vᵀ = (∑ i : Fin l, r • ((Y i)ᵀ * schurElim F * Y i)) -
+      (r * (l : ℝ) * (schurElim F * Sigma).trace) • (1 : Matrix (Fin N) (Fin N) ℝ) -
+      ∑ i : Fin l, (Z i)ᵀ * (F - augmentedWeightMatrix Q R) * Z i := by
+    dsimp only [X]; rw [add_sub_right_comm, hcomb, dataOffsetMat_def]; ext a b; simp; ring
+  rw [heq]
 
 /-- **Exact Schur-complement equivalence** between the stacked data-driven LMI and its
 Schur-eliminated empirical sum whenever `0 ≤ r`, `0 < l`, and `F.toBlocks₂₂.PosDef`. -/
@@ -794,6 +749,81 @@ theorem problem5Constraint1_posSemidef_iff [Fintype n] [Fintype m] [DecidableEq 
   have hinv := h.smul (inv_nonneg.mpr hl_pos.le)
   rwa [smul_smul, inv_mul_cancel₀ hl_pos.ne', one_smul] at hinv
 
+/-- **Exact diagonal expectation identity for `problem5SchurSum`**: for any noise covariance
+`Sigma`, `l ≥ 1`, and step `k : Fin N`, the expected diagonal entry of `problem5SchurSum` equals
+the expected diagonal entry of the Problem 3 congruence. -/
+theorem expected_problem5SchurSum_diag_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] [Fintype n] [Fintype m] [DecidableEq m]
+    (A : Matrix n n ℝ) (B : Matrix n m ℝ) (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ)
+    (Sigma : Matrix n n ℝ) {l N : ℕ} (hl : 0 < l)
+    {x : Fin l → ℕ → Ω → n → ℝ} {u : Fin l → ℕ → Ω → m → ℝ} {w : Fin l → ℕ → Ω → n → ℝ}
+    (k : Fin N) (F : Matrix (n ⊕ m) (n ⊕ m) ℝ)
+    (hdyn : ∀ i ω, x i ((k : ℕ) + 1) ω = A *ᵥ x i (k : ℕ) ω + B *ᵥ u i (k : ℕ) ω + w i (k : ℕ) ω)
+    (hxk : ∀ i j, MemLp (fun ω ↦ x i (k : ℕ) ω j) 2 P)
+    (huk : ∀ i a, MemLp (fun ω ↦ u i (k : ℕ) ω a) 2 P)
+    (hwk : ∀ i j, MemLp (fun ω ↦ w i (k : ℕ) ω j) 2 P)
+    (hwk_mean : ∀ i, vecMean P (w i (k : ℕ)) = 0)
+    (hwk_sec : ∀ i, vecSecondMoment P (w i (k : ℕ)) = Sigma)
+    (hind : ∀ i, IndepFun (fun ω ↦ (x i (k : ℕ) ω, u i (k : ℕ) ω)) (w i (k : ℕ)) P) :
+    let Y : Ω → Fin l → Matrix n (Fin N) ℝ := fun ω i ↦ dataNextStateMat (fun t ↦ x i t ω) N
+    let Z : Ω → Fin l → Matrix (n ⊕ m) (Fin N) ℝ :=
+      fun ω i ↦ dataStateInputMat (fun t ↦ x i t ω) (fun t ↦ u i t ω) N
+    ∫ ω, problem5SchurSum Q R r Sigma (Y ω) (Z ω) F k k ∂P =
+      ∫ ω, ((l : ℝ)⁻¹ • ∑ i : Fin l, (Z ω i)ᵀ *
+        (r • ((Matrix.fromCols A B)ᵀ * schurElim F * Matrix.fromCols A B) - F +
+          augmentedWeightMatrix Q R) * Z ω i) k k ∂P := by
+  intro Y Z; let S := schurElim F; let AB := Matrix.fromCols A B
+  let M : Matrix (n ⊕ m) (n ⊕ m) ℝ := r • (ABᵀ * S * AB) - F + augmentedWeightMatrix Q R
+  have hZm : ∀ i s, MemLp (fun ω ↦ Z ω i s k) 2 P := fun i s ↦ Sum.casesOn s (hxk i) (huk i)
+  have hYm : ∀ i j, MemLp (fun ω ↦ Y ω i j k) 2 P := fun i j ↦ by
+    rw [show (fun ω ↦ Y ω i j k) = fun ω ↦ (A *ᵥ x i k ω + B *ᵥ u i k ω + w i k ω) j from
+      funext fun ω ↦ congrFun (hdyn i ω) j]
+    exact ((memLp_mulVec A (hxk i) j).add (memLp_mulVec B (huk i) j)).add (hwk i j)
+  have hYi : ∀ i, Integrable (fun ω ↦ ((Y ω i)ᵀ * S * Y ω i) k k) P :=
+    fun i ↦ integrable_transpose_mul_mul_apply S k k (hYm i) (hYm i)
+  have hZi : ∀ i, Integrable (fun ω ↦ ((Z ω i)ᵀ * (F - augmentedWeightMatrix Q R) * Z ω i) k k) P :=
+    fun i ↦ integrable_transpose_mul_mul_apply (F - augmentedWeightMatrix Q R) k k (hZm i) (hZm i)
+  have hABi : ∀ i, Integrable (fun ω ↦ ((Z ω i)ᵀ * ABᵀ * S * AB * Z ω i) k k) P := fun i ↦ by
+    simpa only [Matrix.mul_assoc] using
+      integrable_transpose_mul_mul_apply (ABᵀ * S * AB) k k (hZm i) (hZm i)
+  have hdiag : ∀ i, ∫ ω, ((Y ω i)ᵀ * S * Y ω i) k k ∂P =
+      ∫ ω, ((Z ω i)ᵀ * ABᵀ * S * AB * Z ω i) k k ∂P + (S * Sigma).trace := fun i ↦
+    expected_dataNextState_quad_diag_eq A B S Sigma k (hdyn i) (hxk i) (huk i) (hwk i)
+      (hwk_mean i) (hwk_sec i) (hind i)
+  have hlne : (l : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hl.ne'
+  rw [show (fun ω ↦ problem5SchurSum Q R r Sigma (Y ω) (Z ω) F k k) = fun ω ↦
+      (l : ℝ)⁻¹ * (∑ i : Fin l, r * ((Y ω i)ᵀ * S * Y ω i) k k) - r * (S * Sigma).trace -
+        (l : ℝ)⁻¹ * (∑ i : Fin l, ((Z ω i)ᵀ * (F - augmentedWeightMatrix Q R) * Z ω i) k k) by
+      ext ω; simp [problem5SchurSum_def, S, smul_eq_mul],
+    show (fun ω ↦ ((l : ℝ)⁻¹ • ∑ i : Fin l, (Z ω i)ᵀ * M * Z ω i) k k) = fun ω ↦
+      (l : ℝ)⁻¹ * (∑ i : Fin l, (r * ((Z ω i)ᵀ * ABᵀ * S * AB * Z ω i) k k -
+        ((Z ω i)ᵀ * (F - augmentedWeightMatrix Q R) * Z ω i) k k)) by
+      ext ω; simp only [Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul]; congr 1
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      simp [M, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_add, Matrix.add_mul, Matrix.smul_mul,
+        Matrix.mul_smul, Matrix.mul_assoc, smul_eq_mul]; ring]
+  have hsumY : Integrable (fun ω ↦ (l : ℝ)⁻¹ * ∑ i : Fin l, r * ((Y ω i)ᵀ * S * Y ω i) k k) P :=
+    (integrable_finsetSum Finset.univ fun i _ ↦ (hYi i).const_mul r).const_mul _
+  have hsumZ : Integrable (fun ω ↦ (l : ℝ)⁻¹ *
+      ∑ i : Fin l, ((Z ω i)ᵀ * (F - augmentedWeightMatrix Q R) * Z ω i) k k) P :=
+    (integrable_finsetSum Finset.univ fun i _ ↦ hZi i).const_mul _
+  have hYc : Integrable (fun ω ↦ (l : ℝ)⁻¹ * ∑ i : Fin l, r * ((Y ω i)ᵀ * S * Y ω i) k k -
+      r * (S * Sigma).trace) P := hsumY.sub (integrable_const _)
+  have hABsub : ∀ i, Integrable (fun ω ↦ r * ((Z ω i)ᵀ * ABᵀ * S * AB * Z ω i) k k -
+      ((Z ω i)ᵀ * (F - augmentedWeightMatrix Q R) * Z ω i) k k) P := fun i ↦
+    ((hABi i).const_mul r).sub (hZi i)
+  rw [integral_sub hYc hsumZ, integral_sub hsumY (integrable_const _), integral_const]
+  simp_rw [integral_const_mul]
+  rw [integral_finsetSum Finset.univ fun i _ ↦ (hYi i).const_mul r,
+    integral_finsetSum Finset.univ fun i _ ↦ hZi i,
+    integral_finsetSum Finset.univ fun i _ ↦ hABsub i]
+  simp only [MeasureTheory.integral_const_mul, smul_eq_mul, MeasureTheory.Measure.real_def,
+    measure_univ, ENNReal.toReal_one, one_mul]
+  simp_rw [fun i ↦ integral_sub ((hABi i).const_mul r) (hZi i), integral_const_mul, hdiag]
+  simp only [mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_const,
+    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  field_simp; ring
+
 end Problem5AndSchur
 
 /-! ### 4. Full Row Rank and Model-Free Optimal Gain Recovery -/
@@ -804,7 +834,7 @@ variable {n m : Type*}
 
 /-- A matrix `Z : Matrix α β ℝ` has **full row rank** if `Zᵀ.mulVec` is injective (equivalently,
 its rows are linearly independent or `Z * Zᵀ` is positive definite). -/
-def HasFullRowRank {α β : Type*} [Fintype α] (Z : Matrix α β ℝ) : Prop :=
+@[expose] def HasFullRowRank {α β : Type*} [Fintype α] (Z : Matrix α β ℝ) : Prop :=
   Function.Injective Zᵀ.mulVec
 
 /-- Definitional unfolding of `HasFullRowRank`. -/
@@ -867,7 +897,7 @@ theorem posSemidef_transpose_mul_mul_iff_of_hasFullRowRank {α β : Type*}
   rw [hM_eq]; exact posSemidef_transpose_mul_mul K hZMZ
 
 /-- Per-trajectory data-driven LMI block matrix constraint for a single trajectory `(Yi, Zi)`. -/
-noncomputable def problem5TrajectoryConstraint1 [Fintype n] [Fintype m] [DecidableEq m]
+@[expose] noncomputable def problem5TrajectoryConstraint1 [Fintype n] [Fintype m] [DecidableEq m]
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ) (Sigma : Matrix n n ℝ)
     {N : ℕ} (Yi : Matrix n (Fin N) ℝ) (Zi : Matrix (n ⊕ m) (Fin N) ℝ)
     (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) : Matrix (Fin N ⊕ m) (Fin N ⊕ m) ℝ :=
@@ -898,14 +928,14 @@ theorem problem5TrajectoryConstraint1_posSemidef_iff [Fintype n] [Fintype m] [De
       (r • (Yiᵀ * schurElim F * Yi) -
         (r * (schurElim F * Sigma).trace) • (1 : Matrix (Fin N) (Fin N) ℝ) -
         Ziᵀ * (F - augmentedWeightMatrix Q R) * Zi).PosSemidef := by
-  let X := r • (Yiᵀ * F.toBlocks₁₁ * Yi) -
-    (r * (schurElim F * Sigma).trace) • (1 : Matrix (Fin N) (Fin N) ℝ) -
-    Ziᵀ * (F - augmentedWeightMatrix Q R) * Zi
+  let X := r • (Yiᵀ * F.toBlocks₁₁ * Yi) - (r * (schurElim F * Sigma).trace) •
+    (1 : Matrix (Fin N) (Fin N) ℝ) - Ziᵀ * (F - augmentedWeightMatrix Q R) * Zi
   let V := √r • (Yiᵀ * F.toBlocks₁₂)
   have hVt : Vᵀ = √r • (F.toBlocks₁₂ᵀ * Yi) := by
     dsimp only [V]; rw [Matrix.transpose_smul, Matrix.transpose_mul, Matrix.transpose_transpose]
-  have hblk : problem5TrajectoryConstraint1 Q R r Sigma Yi Zi F =
-      Matrix.fromBlocks X V Vᵀ F.toBlocks₂₂ := by rw [problem5TrajectoryConstraint1_def, hVt]
+  rw [show problem5TrajectoryConstraint1 Q R r Sigma Yi Zi F =
+      Matrix.fromBlocks X V Vᵀ F.toBlocks₂₂ from by rw [problem5TrajectoryConstraint1_def, hVt],
+    fromBlocks_posSemidef_iff_of_posDef₂₂ hF22]
   have hVprod : V * F.toBlocks₂₂⁻¹ * Vᵀ =
       r • (Yiᵀ * (F.toBlocks₁₂ * F.toBlocks₂₂⁻¹ * F.toBlocks₁₂ᵀ) * Yi) := by
     dsimp only [V]; rw [hVt, Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul,
@@ -913,24 +943,13 @@ theorem problem5TrajectoryConstraint1_posSemidef_iff [Fintype n] [Fintype m] [De
   have hdiff : r • (Yiᵀ * F.toBlocks₁₁ * Yi) -
       r • (Yiᵀ * (F.toBlocks₁₂ * F.toBlocks₂₂⁻¹ * F.toBlocks₁₂ᵀ) * Yi) =
       r • (Yiᵀ * schurElim F * Yi) := by
-    rw [← smul_sub]
-    exact congrArg (r • ·) (by
-      calc Yiᵀ * F.toBlocks₁₁ * Yi - Yiᵀ * (F.toBlocks₁₂ * F.toBlocks₂₂⁻¹ * F.toBlocks₁₂ᵀ) * Yi
-        _ = (Yiᵀ * F.toBlocks₁₁ - Yiᵀ * (F.toBlocks₁₂ * F.toBlocks₂₂⁻¹ * F.toBlocks₁₂ᵀ)) * Yi :=
-            (Matrix.sub_mul _ _ _).symm
-        _ = Yiᵀ * schurElim F * Yi := by rw [← Matrix.mul_sub, ← schurElim_def])
-  have heq : X - V * F.toBlocks₂₂⁻¹ * Vᵀ = r • (Yiᵀ * schurElim F * Yi) -
+    rw [← smul_sub, ← Matrix.sub_mul, ← Matrix.mul_sub, ← schurElim_def]
+  rw [show X - V * F.toBlocks₂₂⁻¹ * Vᵀ = r • (Yiᵀ * schurElim F * Yi) -
       (r * (schurElim F * Sigma).trace) • (1 : Matrix (Fin N) (Fin N) ℝ) -
-      Ziᵀ * (F - augmentedWeightMatrix Q R) * Zi := by
-    dsimp only [X]; rw [hVprod, ← hdiff]; abel
-  rw [hblk, posSemidef_iff_neg_le_zero, Matrix.fromBlocks_neg, ← Matrix.transpose_neg,
-    Matrix.fromBlocks_le_zero_iff_of_posDef₂₂ (-X) (-V) hF22]
-  simp only [Matrix.transpose_neg, Matrix.neg_mul, Matrix.mul_neg, neg_neg]
-  rw [show -X + V * F.toBlocks₂₂⁻¹ * Vᵀ = -(X - V * F.toBlocks₂₂⁻¹ * Vᵀ) from by abel,
-    ← posSemidef_iff_neg_le_zero, heq]
+      Ziᵀ * (F - augmentedWeightMatrix Q R) * Zi from by dsimp only [X]; rw [hVprod, ← hdiff]; abel]
 
 /-- Per-trajectory strict feasibility predicate for the multi-trajectory data-driven SDP. -/
-def Problem5TrajectoryFeasible [Fintype n] [Fintype m] [DecidableEq m]
+@[expose] def Problem5TrajectoryFeasible [Fintype n] [Fintype m] [DecidableEq m]
     (Q : Matrix n n ℝ) (R : Matrix m m ℝ) (r : ℝ) (Sigma : Matrix n n ℝ)
     {l N : ℕ} (Y : Fin l → Matrix n (Fin N) ℝ) (Z : Fin l → Matrix (n ⊕ m) (Fin N) ℝ)
     (F : Matrix (n ⊕ m) (n ⊕ m) ℝ) (M : Matrix n n ℝ) : Prop :=
@@ -1208,7 +1227,7 @@ theorem witness_theorem3_recovery_fin_two :
     ∃ (A : Matrix (Fin 2) (Fin 2) ℝ) (B : Matrix (Fin 2) (Fin 1) ℝ)
       (Q : Matrix (Fin 2) (Fin 2) ℝ) (R : Matrix (Fin 1) (Fin 1) ℝ) (r : ℝ)
       (x : Fin 1 → ℕ → Fin 2 → ℝ) (u : Fin 1 → ℕ → Fin 1 → ℝ) (w : Fin 1 → ℕ → Fin 2 → ℝ),
-      ¬ A.IsSchurStable ∧ r ∈ Set.Ioc (0 : ℝ) 1 ∧ Q.PosDef ∧ R.PosDef ∧
+      ¬ A.IsSchurStable ∧ r ∈ Set.Ioo (0 : ℝ) 1 ∧ Q.PosDef ∧ R.PosDef ∧
       Matrix.IsStabilizable A B ∧ Matrix.IsDetectable A (CFC.sqrt Q) ∧
       (∀ k < 3, x 0 (k + 1) = A *ᵥ x 0 k + B *ᵥ u 0 k + w 0 k) ∧
       dataNoiseMat (w 0) 3 = 0 ∧ HasFullRowRank (dataStateInputMat (x 0) (u 0) 3) ∧
@@ -1224,45 +1243,35 @@ theorem witness_theorem3_recovery_fin_two :
   let Q : Matrix (Fin 2) (Fin 2) ℝ := !![2, 1; 1, 2]; let R : Matrix (Fin 1) (Fin 1) ℝ := 1
   let r : ℝ := 1 / 2; let x : Fin 1 → ℕ → Fin 2 → ℝ := fun _ ↦ witnessState2
   let u : Fin 1 → ℕ → Fin 1 → ℝ := fun _ ↦ witnessInput2; let w : Fin 1 → ℕ → Fin 2 → ℝ := 0
-  have hnot_stab : ¬ A.IsSchurStable := by
-    intro hm
+  have hnot_stab : ¬ A.IsSchurStable := fun hm ↦ by
     have h11 : Tendsto (fun k : ℕ ↦ (A ^ k) 1 1) atTop (𝓝 0) :=
       tendsto_pi_nhds.mp (tendsto_pi_nhds.mp (Matrix.isSchurStable_iff.mp hm) 1) 1
     have hpow : ∀ k : ℕ, (A ^ k) 1 0 = 0 ∧ (A ^ k) 1 1 = 2 ^ k := fun k ↦ by
       induction k with
       | zero => simp
       | succ k ih => simp [A, pow_succ, Matrix.mul_apply, Fin.sum_univ_two, ih.1, ih.2]
-    have hlt := (tendsto_pow_atTop_nhds_zero_iff_norm_lt_one (x := (2 : ℝ))).mp
-      (h11.congr fun k ↦ (hpow k).2)
-    norm_num at hlt
+    exact absurd ((tendsto_pow_atTop_nhds_zero_iff_norm_lt_one (x := (2 : ℝ))).mp
+      (h11.congr fun k ↦ (hpow k).2)) (by norm_num)
   have hQ_pos : Q.PosDef := by
     refine Matrix.posDef_iff_dotProduct_mulVec.mpr
       ⟨by ext i j; fin_cases i <;> fin_cases j <;> simp [Q], fun v hv ↦ ?_⟩
     have hne : v 0 ≠ 0 ∨ v 1 ≠ 0 := by
       by_contra! h; exact hv (funext fun i ↦ by fin_cases i <;> [exact h.1; exact h.2])
     rw [show star v ⬝ᵥ Q *ᵥ v = v 0 ^ 2 + v 1 ^ 2 + (v 0 + v 1) ^ 2 from by
-      simp only [dotProduct, Matrix.mulVec, star_trivial, Fin.sum_univ_two, Q, Matrix.of_apply,
-        Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]; ring]
-    rcases hne with h0 | h1
-    · nlinarith [sq_pos_of_ne_zero h0, sq_nonneg (v 1), sq_nonneg (v 0 + v 1)]
-    · nlinarith [sq_nonneg (v 0), sq_pos_of_ne_zero h1, sq_nonneg (v 0 + v 1)]
+      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two, Q]; ring]
+    rcases hne with h0 | h1 <;>
+      nlinarith [sq_pos_of_ne_zero ‹_›, sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 0 + v 1)]
   have hstab : Matrix.IsStabilizable A B := by
-    let K : Matrix (Fin 1) (Fin 2) ℝ := !![(1 : ℝ), 3]
-    refine Matrix.isStabilizable_iff.mpr ⟨K, ?_⟩
-    have hAcl : A - B * K = !![1, 1; -1, -1] := by
-      ext i j; fin_cases i <;> fin_cases j <;> simp [A, B, K]; norm_num
-    have hsq : (A - B * K) ^ 2 = 0 := by
-      rw [hAcl, sq]; ext i j
-      fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-    rw [Matrix.isSchurStable_iff]
-    refine tendsto_atTop_of_eventually_const (i₀ := 2) fun k hk ↦ ?_
+    refine Matrix.isStabilizable_iff.mpr ⟨!![(1 : ℝ), 3], ?_⟩
+    have hsq : (A - B * !![(1 : ℝ), 3]) ^ 2 = 0 := by
+      rw [sq]; ext i j; fin_cases i <;> fin_cases j <;>
+        simp [A, B, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+    refine Matrix.isSchurStable_iff.mpr (tendsto_atTop_of_eventually_const (i₀ := 2) fun k hk ↦ ?_)
     obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk; rw [pow_add, hsq, mul_zero]
-  have hdet : Matrix.IsDetectable A (CFC.sqrt Q) := isDetectable_cfc_sqrt_of_posDef A hQ_pos
+  have hdet := isDetectable_cfc_sqrt_of_posDef A hQ_pos
   have hdyn : ∀ k < 3, x 0 (k + 1) = A *ᵥ x 0 k + B *ᵥ u 0 k + w 0 k := fun k hk ↦ by
-    interval_cases k
-    · ext i; fin_cases i <;> simp [x, u, w, witnessState2, witnessInput2, A, B]
-    · ext i; fin_cases i <;> simp [x, u, w, witnessState2, witnessInput2, A, B]
-    · ext i; fin_cases i <;> simp [x, u, w, witnessState2, witnessInput2, A, B]; norm_num
+    interval_cases k <;> ext i <;> fin_cases i <;>
+      simp [x, u, w, witnessState2, witnessInput2, A, B]; norm_num
   have hrank : HasFullRowRank (dataStateInputMat (x 0) (u 0) 3) := by
     intro v₁ v₂ hv
     have hdiff : (dataStateInputMat (x 0) (u 0) 3)ᵀ *ᵥ (v₁ - v₂) = 0 := by
@@ -1281,21 +1290,21 @@ theorem witness_theorem3_recovery_fin_two :
     hstab, hdet, hdyn, rfl, hrank, hrec.1.1, fun F M hfeas hmax ↦ (hrec.2 F M hfeas hmax).2.2⟩
 
 /-- Off-diagonal cross-term counterexample on the canonical `Assumption1` Gaussian product space
-(`n = Fin 1`, `N = 2`, `A = 1`, `B = 0`, `Sw = 1`, `S = 1`): both `(0, 1)` ($k < j$) and `(1, 0)`
-($j < k$) off-diagonal expectations of `Yᵀ S Y` exceed the sum of the deterministic propagation
-term and the noise term by `1 ≠ 0`. -/
+(`n = Fin 1`, `m = Fin 1`, `N = 2`, `A = 1`, `B = 1`, `Sw = 1`, `S = 1`): `(A, B)` is
+stabilizable, `S.PosDef`, `Z(ω)` has full row rank almost surely, and both `(0, 1)` and `(1, 0)`
+off-diagonal expectations of `Yᵀ S Y` exceed the decoupled sum by `1 ≠ 0`. -/
 theorem witness_offDiag_crossTerm_ne_zero :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
-      (A : Matrix (Fin 1) (Fin 1) ℝ) (B : Matrix (Fin 1) (Fin 0) ℝ)
-      (S Sw : Matrix (Fin 1) (Fin 1) ℝ) (x₀ : Ω → Fin 1 → ℝ) (w : ℕ → Ω → Fin 1 → ℝ),
-      Assumption1 P 0 1 Sw x₀ w ∧
-      let x : ℕ → Ω → Fin 1 → ℝ := fun k ω ↦ slqState A B x₀ (0 : ℕ → Ω → Fin 0 → ℝ) w k ω
-      let u : ℕ → Ω → Fin 0 → ℝ := 0
+      (A B S Sw : Matrix (Fin 1) (Fin 1) ℝ) (x₀ : Ω → Fin 1 → ℝ)
+      (u : ℕ → Ω → Fin 1 → ℝ) (w : ℕ → Ω → Fin 1 → ℝ),
+      Assumption1 P 0 1 Sw x₀ w ∧ S.PosDef ∧ Matrix.IsStabilizable A B ∧
+      let x : ℕ → Ω → Fin 1 → ℝ := fun k ω ↦ slqState A B x₀ u w k ω
       let Y : Ω → Matrix (Fin 1) (Fin 2) ℝ := fun ω ↦ dataNextStateMat (fun t ↦ x t ω) 2
-      let Z : Ω → Matrix (Fin 1 ⊕ Fin 0) (Fin 2) ℝ := fun ω ↦
+      let Z : Ω → Matrix (Fin 1 ⊕ Fin 1) (Fin 2) ℝ := fun ω ↦
         dataStateInputMat (fun t ↦ x t ω) (fun t ↦ u t ω) 2
       let W : Ω → Matrix (Fin 1) (Fin 2) ℝ := fun ω ↦ dataNoiseMat (fun t ↦ w t ω) 2
       let AB := Matrix.fromCols A B
+      (∀ᵐ ω ∂P, HasFullRowRank (Z ω)) ∧
       ∫ ω, ((Y ω)ᵀ * S * Y ω) 0 1 ∂P =
         ∫ ω, ((Z ω)ᵀ * ABᵀ * S * AB * Z ω) 0 1 ∂P + ∫ ω, ((W ω)ᵀ * S * W ω) 0 1 ∂P + 1 ∧
       ∫ ω, ((Y ω)ᵀ * S * Y ω) 1 0 ∂P =
@@ -1308,67 +1317,87 @@ theorem witness_offDiag_crossTerm_ne_zero :
       fun _ ↦ multivariateGaussian 0 1
   let x₀ : Ω → Fin 1 → ℝ := fun ω ↦ (ω none).ofLp
   let w : ℕ → Ω → Fin 1 → ℝ := fun k ω ↦ (ω (some k)).ofLp
+  let u : ℕ → Ω → Fin 1 → ℝ := fun k _ _ ↦ if k = 1 then 1 else 0
   change IsProbabilityMeasure P at hProb; change Assumption1 P 0 1 1 x₀ w at hA1
-  refine ⟨Ω, inferInstance, P, hProb, 1, 0, 1, 1, x₀, w, hA1, ?_⟩
-  intro x u Y Z W AB
+  refine ⟨Ω, inferInstance, P, hProb, 1, 1, 1, 1, x₀, u, w, hA1, Matrix.PosDef.one,
+    ⟨1, by simpa using Matrix.isSchurStable_zero⟩, ?_⟩
+  intro x Y Z W AB
   have hdyn : ∀ ω, ∀ t < 2, x (t + 1) ω = (1 : Matrix (Fin 1) (Fin 1) ℝ) *ᵥ x t ω +
-      (0 : Matrix (Fin 1) (Fin 0) ℝ) *ᵥ u t ω + w t ω := fun ω t _ ↦ rfl
-  have hx_mem : ∀ t < 2, ∀ i : Fin 1, MemLp (fun ω ↦ x t ω i) 2 P := fun t _ i ↦ by
-    have hcl : ∀ k, x k = closedLoopState 1 (0 : Matrix (Fin 1) (Fin 0) ℝ) 0 x₀ w k := fun k ↦ by
-      induction k with
-      | zero => rfl
-      | succ k ih => ext ω r; simp [x, slqState_succ, closedLoopState_succ, ih]
-    rw [hcl t]; exact memLp_two_closedLoopState 1 0 0 (memLp_two_x₀ hA1) (memLp_two_w hA1) t i
-  have hu_mem : ∀ t < 2, ∀ a : Fin 0, MemLp (fun ω ↦ u t ω a) 2 P := fun _ _ a ↦ a.elim0
+      (1 : Matrix (Fin 1) (Fin 1) ℝ) *ᵥ u t ω + w t ω := fun _ _ _ ↦ rfl
+  have hx0_mem := memLp_two_x₀ hA1 0; have hw0_mem := memLp_two_w hA1 0 0
+  have hx_mem : ∀ t < 2, ∀ i : Fin 1, MemLp (fun ω ↦ x t ω i) 2 P := fun t ht i ↦ by
+    obtain rfl : i = 0 := Fin.eq_zero i
+    interval_cases t
+    · exact hx0_mem
+    · rw [show (fun ω ↦ x 1 ω 0) = fun ω ↦ x₀ ω 0 + w 0 ω 0 from funext fun ω ↦ by
+        simp [x, u, slqState_succ, slqState_zero]]
+      exact hx0_mem.add hw0_mem
+  have hu_mem : ∀ t < 2, ∀ a : Fin 1, MemLp (fun ω ↦ u t ω a) 2 P := fun _ _ _ ↦ memLp_const _
   have hw_mem : ∀ t < 2, ∀ i : Fin 1, MemLp (fun ω ↦ w t ω i) 2 P := fun t _ _ ↦ memLp_two_w hA1 t _
-  have hind_01 : IndepFun (fun ω ↦ (x 0 ω, u 0 ω)) (w 1) P := by
-    have h0 : (fun ω ↦ (x 0 ω, u 0 ω)) = (fun z ↦ (z, (0 : Fin 0 → ℝ))) ∘
-        closedLoopState 1 (0 : Matrix (Fin 1) (Fin 0) ℝ) 0 x₀ w 0 := rfl
-    rw [h0]; exact (indepFun_closedLoopState_w_of_le hA1 1 0 0 zero_le_one).comp
-      (measurable_id.prodMk measurable_const) measurable_id
   obtain ⟨hc_01, hc_10⟩ := expected_data_noise_cross_eq_zero_of_indep
-    (1 : Matrix (Fin 1) (Fin 1) ℝ) (0 : Matrix (Fin 1) (Fin 0) ℝ) 1
-    (k := (0 : Fin 2)) (j := (1 : Fin 2))
-    (hx_mem 0 (by norm_num)) (hu_mem 0 (by norm_num)) (hw_mem 1 (by norm_num))
-    (vecMean_w_eq hA1 1) hind_01
+    (1 : Matrix (Fin 1) (Fin 1) ℝ) 1 1 (k := (0 : Fin 2)) (j := (1 : Fin 2))
+    (hx_mem 0 (by norm_num)) (hu_mem 0 (by norm_num)) (hw_mem 1 (by norm_num)) (vecMean_w_eq hA1 1)
+    ((hA1.indep.indepFun (i := none) (j := some 1) (by simp)).comp
+      (measurable_id.prodMk measurable_const) measurable_id)
   have hw0_sec : ∫ ω, w 0 ω 0 * w 0 ω 0 ∂P = 1 := by
     simpa [vecSecondMoment_apply] using
       congrArg (fun M : Matrix (Fin 1) (Fin 1) ℝ ↦ M 0 0) (vecSecondMoment_w_eq hA1 0)
+  have hw0_mean : ∫ ω, w 0 ω 0 ∂P = 0 := by
+    simpa [vecMean_apply] using congrFun (vecMean_w_eq hA1 0) 0
   have hx0_w0 : ∫ ω, w 0 ω 0 * x 0 ω 0 ∂P = 0 := by
-    have h0 : ∫ ω, x₀ ω 0 * w 0 ω 0 ∂P = 0 := integral_mul_eq_zero_of_indepFun
-      (hA1.indep.indepFun (i := none) (j := some 0) (by simp))
-      (memLp_two_x₀ hA1) (memLp_two_w hA1 0) (vecMean_w_eq hA1 0) 0 0
-    simpa only [x, slqState_zero, mul_comm (w 0 _ 0)] using h0
+    simpa only [x, slqState_zero, mul_comm (w 0 _ 0), Option.elim_none, Option.elim_some] using
+      integral_mul_eq_zero_of_indepFun (hA1.indep.indepFun (i := none) (j := some 0) (by simp))
+        (memLp_two_x₀ hA1) (memLp_two_w hA1 0) (vecMean_w_eq hA1 0) 0 0
   have hcross_10_eval : ∫ ω, ((W ω)ᵀ * (1 : Matrix (Fin 1) (Fin 1) ℝ) * AB * Z ω) 0 1 ∂P = 1 := by
-    have hpt : (fun ω ↦ ((W ω)ᵀ * (1 : Matrix (Fin 1) (Fin 1) ℝ) * AB * Z ω) 0 1) =
-        fun ω ↦ w 0 ω 0 * x 0 ω 0 + w 0 ω 0 * w 0 ω 0 := by
-      ext ω; simp only [Matrix.mul_one, Matrix.mul_apply, Matrix.transpose_apply, W, Z, AB,
-        dataNoiseMat_apply, dataStateInputMat_apply, Fintype.sum_sum_type, Fin.sum_univ_one,
-        Finset.univ_eq_empty, Finset.sum_empty, add_zero, Matrix.fromCols_apply_inl,
-        Matrix.one_apply_eq, Sum.elim_inl, Fin.val_zero, Fin.val_one, x, slqState_succ,
-        slqState_zero, Matrix.one_mulVec, Matrix.zero_mulVec, Pi.add_apply]; ring
-    have hi1 := (hw_mem 0 (by norm_num) 0).integrable_mul (hx_mem 0 (by norm_num) 0)
-    have hi2 := (hw_mem 0 (by norm_num) 0).integrable_mul (hw_mem 0 (by norm_num) 0)
-    rw [hpt, show ∫ ω, w 0 ω 0 * x 0 ω 0 + w 0 ω 0 * w 0 ω 0 ∂P =
-        ∫ ω, w 0 ω 0 * x 0 ω 0 ∂P + ∫ ω, w 0 ω 0 * w 0 ω 0 ∂P from integral_add hi1 hi2,
-      hx0_w0, hw0_sec, zero_add]
+    have hi1 : Integrable (fun ω ↦ w 0 ω 0 * x 0 ω 0) P :=
+      (hw_mem 0 (by norm_num) 0).integrable_mul (hx_mem 0 (by norm_num) 0)
+    have hi2 : Integrable (fun ω ↦ w 0 ω 0 * w 0 ω 0) P :=
+      (hw_mem 0 (by norm_num) 0).integrable_mul (hw_mem 0 (by norm_num) 0)
+    have hi12 : Integrable (fun ω ↦ w 0 ω 0 * x 0 ω 0 + w 0 ω 0 * w 0 ω 0) P := hi1.add hi2
+    rw [show (fun ω ↦ ((W ω)ᵀ * (1 : Matrix (Fin 1) (Fin 1) ℝ) * AB * Z ω) 0 1) =
+        fun ω ↦ w 0 ω 0 * x 0 ω 0 + w 0 ω 0 * w 0 ω 0 + w 0 ω 0 from funext fun ω ↦ by
+      simp [Matrix.mul_apply, Matrix.transpose_apply, W, Z, AB, dataNoiseMat_apply,
+        dataStateInputMat_apply, Fintype.sum_sum_type, x, u, slqState_succ, slqState_zero]; ring,
+      integral_add hi12 ((hw_mem 0 (by norm_num) 0).integrable one_le_two),
+      integral_add hi1 hi2, hx0_w0, hw0_sec, hw0_mean, zero_add, add_zero]
   have hcross_10_symm : ∫ ω, ((Z ω)ᵀ * ABᵀ * (1 : Matrix (Fin 1) (Fin 1) ℝ) * W ω) 1 0 ∂P = 1 := by
-    have hpt : (fun ω ↦ ((Z ω)ᵀ * ABᵀ * (1 : Matrix (Fin 1) (Fin 1) ℝ) * W ω) 1 0) =
-        fun ω ↦ ((W ω)ᵀ * (1 : Matrix (Fin 1) (Fin 1) ℝ) * AB * Z ω) 0 1 := by
-      ext ω
-      calc ((Z ω)ᵀ * ABᵀ * (1 : Matrix (Fin 1) (Fin 1) ℝ) * W ω) 1 0 =
-            (((Z ω)ᵀ * ABᵀ * (1 : Matrix (Fin 1) (Fin 1) ℝ) * W ω)ᵀ) 0 1 := rfl
-        _ = ((W ω)ᵀ * (1 : Matrix (Fin 1) (Fin 1) ℝ) * AB * Z ω) 0 1 := by
-          simp only [Matrix.transpose_mul, Matrix.transpose_one, Matrix.transpose_transpose,
-            Matrix.mul_assoc]
-    rw [hpt, hcross_10_eval]
-  have hexp01 := expected_dataNextState_quad_apply_expand
-    (1 : Matrix (Fin 1) (Fin 1) ℝ) (0 : Matrix (Fin 1) (Fin 0) ℝ) 1 hdyn hx_mem hu_mem hw_mem 0 1
-  have hexp10 := expected_dataNextState_quad_apply_expand
-    (1 : Matrix (Fin 1) (Fin 1) ℝ) (0 : Matrix (Fin 1) (Fin 0) ℝ) 1 hdyn hx_mem hu_mem hw_mem 1 0
-  dsimp only at hexp01 hexp10
-  exact ⟨by rw [hexp01, hc_01, add_zero, hcross_10_eval]; ring,
-    by rw [hexp10, hc_10, hcross_10_symm]; ring⟩
+    rw [show (fun ω ↦ ((Z ω)ᵀ * ABᵀ * (1 : Matrix (Fin 1) (Fin 1) ℝ) * W ω) 1 0) =
+        fun ω ↦ ((W ω)ᵀ * (1 : Matrix (Fin 1) (Fin 1) ℝ) * AB * Z ω) 0 1 from funext fun ω ↦ by
+      change (((Z ω)ᵀ * ABᵀ * (1 : Matrix (Fin 1) (Fin 1) ℝ) * W ω)ᵀ) 0 1 = _
+      simp only [Matrix.transpose_mul, Matrix.transpose_one, Matrix.transpose_transpose,
+        Matrix.mul_assoc], hcross_10_eval]
+  have hrank_ae : ∀ᵐ ω ∂P, HasFullRowRank (Z ω) := by
+    have h0_law : HasLaw (fun ω ↦ x₀ ω 0) (gaussianReal 0 1) P := by
+      have hLaw : HasLaw (fun ω ↦ WithLp.toLp 2 (x₀ ω))
+          (multivariateGaussian (WithLp.toLp 2 (0 : Fin 1 → ℝ)) 1) P :=
+        ⟨((PiLp.continuous_toLp 2 (fun _ : Fin 1 ↦ ℝ)).measurable.comp
+          hA1.measurable_x₀).aemeasurable, hA1.law_x₀⟩
+      simpa [Function.comp_def] using (measurePreserving_eval_multivariateGaussian
+        (μ := WithLp.toLp 2 (0 : Fin 1 → ℝ)) Matrix.PosDef.one.posSemidef
+        (i := (0 : Fin 1))).hasLaw.comp hLaw
+    have hnull : P {ω | x₀ ω 0 = 0} = 0 := by
+      rw [show {ω | x₀ ω 0 = 0} = ((fun f : Fin 1 → ℝ ↦ f 0) ∘ x₀) ⁻¹' {(0 : ℝ)} from rfl,
+        ← Measure.map_apply ((measurable_pi_apply 0).comp hA1.measurable_x₀)
+          (MeasurableSet.singleton (0 : ℝ)),
+        show Measure.map ((fun f : Fin 1 → ℝ ↦ f 0) ∘ x₀) P = gaussianReal 0 1 from h0_law.map_eq]
+      have := nullSingletonClass_gaussianReal (μ := (0 : ℝ)) one_ne_zero; exact measure_singleton 0
+    have hae : ∀ᵐ ω ∂P, x₀ ω 0 ≠ 0 :=
+      ae_iff.mpr (by simpa only [not_not] using hnull)
+    filter_upwards [hae] with ω hne v₁ v₂ hv
+    have hdiff : (Z ω)ᵀ *ᵥ (v₁ - v₂) = 0 := by rw [Matrix.mulVec_sub, hv, sub_self]
+    have h0 := congrFun hdiff 0; have h1 := congrFun hdiff 1
+    simp only [Matrix.mulVec, Matrix.transpose_apply, dotProduct, Z, dataStateInputMat_apply,
+      Fintype.sum_sum_type, Fin.sum_univ_one, Sum.elim_inl, Sum.elim_inr, Pi.zero_apply,
+      Pi.sub_apply, Fin.val_zero, Fin.val_one, x, u, slqState_zero, Fin.isValue, zero_ne_one,
+      ↓reduceIte] at h0 h1
+    simp only [zero_mul, add_zero, mul_eq_zero, eq_false hne, false_or] at h0
+    simp only [h0, mul_zero, one_mul, zero_add] at h1
+    ext (a | b) <;> [fin_cases a; fin_cases b] <;> exact sub_eq_zero.mp (by assumption)
+  exact ⟨hrank_ae,
+    by rw [expected_dataNextState_quad_apply_expand 1 1 1 hdyn hx_mem hu_mem hw_mem 0 1, hc_01,
+         add_zero, hcross_10_eval]; ring,
+    by rw [expected_dataNextState_quad_apply_expand 1 1 1 hdyn hx_mem hu_mem hw_mem 1 0, hc_10,
+         hcross_10_symm]; ring⟩
 
 private def witnessMultiX (i : Fin 2) (k : ℕ) : Fin 1 → ℝ :=
   if i = 0 then (if k ≤ 1 then ![1] else ![2]) else (if k = 1 then ![2] else ![1])
@@ -1406,47 +1435,30 @@ theorem witness_problem5_multi_traj_gap :
           Fintype.sum_sum_type, Fin.sum_univ_one, Sum.elim_inl, Sum.elim_inr, Pi.zero_apply,
           Pi.sub_apply, Fin.val_zero, Fin.val_one, x, u, witnessMultiX, witnessMultiU,
           Fin.ext_iff] at h0 h1
-        norm_num at h0 h1
-        ext (a | b) <;> [fin_cases a; fin_cases b] <;> simp only [Fin.zero_eta] <;>
-          exact sub_eq_zero.mp (by linarith)
-  have hF_symm : F.IsSymm := by ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;> simp [F]
-  have hM_symm : M.IsSymm := by ext i j; fin_cases i; fin_cases j; simp [M]
-  have hF22 : F.toBlocks₂₂.PosDef := by
-    change (1 : Matrix (Fin 1) (Fin 1) ℝ).PosDef; exact Matrix.PosDef.one
+        norm_num at h0 h1; ext (a | b) <;> [fin_cases a; fin_cases b] <;>
+          simp only [Fin.zero_eta] <;> exact sub_eq_zero.mp (by linarith)
+  have hF22 : F.toBlocks₂₂.PosDef := Matrix.PosDef.one
   have hschurF : schurElim F = (2 : ℝ) • 1 := by rw [schurElim_def]; simp [F]
-  have hC2 : (problem4Constraint2 F M).PosSemidef := by
-    rw [problem4Constraint2_posSemidef_iff hF22, hschurF]; simp [M, Matrix.PosSemidef.zero]
   have hC1 : (problem5Constraint1 Q R r 0 Y Z F).PosSemidef := by
+    let AB := Matrix.fromCols A B; let Ssum : Matrix (Fin 2) (Fin 2) ℝ := !![498, 397; 397, 495]
     rw [problem5Constraint1_schur_posSemidef_iff (by norm_num) 0 Y Z hF22,
       Matrix.mul_zero, Matrix.trace_zero, mul_zero, zero_smul, sub_zero,
-      Fin.sum_univ_two, Fin.sum_univ_two]
-    rw [show (r • ((Y 0)ᵀ * schurElim F * Y 0) + r • ((Y 1)ᵀ * schurElim F * Y 1)) -
-        ((Z 0)ᵀ * (F - augmentedWeightMatrix Q R) * Z 0 +
-          (Z 1)ᵀ * (F - augmentedWeightMatrix Q R) * Z 1) =
-        (r • ((Y 0)ᵀ * schurElim F * Y 0) -
-          (r * (schurElim F * 0).trace) • 1 - (Z 0)ᵀ * (F - augmentedWeightMatrix Q R) * Z 0) +
-        (r • ((Y 1)ᵀ * schurElim F * Y 1) -
-          (r * (schurElim F * 0).trace) • 1 - (Z 1)ᵀ * (F - augmentedWeightMatrix Q R) * Z 1) by
-      simp only [Matrix.trace_zero, mul_zero, zero_smul, sub_zero]; abel]
-    dsimp only [Y, Z]
-    rw [trajectory_quad_eq_congruence r F (hdyn 0) rfl,
-      trajectory_quad_eq_congruence r F (hdyn 1) rfl]
-    let AB := Matrix.fromCols A B; let Ssum : Matrix (Fin 2) (Fin 2) ℝ := !![498, 397; 397, 495]
-    have h0 : (dataStateInputMat (x 0) (u 0) 2)ᵀ *
-        (r • (ABᵀ * schurElim F * AB) - F + augmentedWeightMatrix Q R) *
-        dataStateInputMat (x 0) (u 0) 2 = !![99, 199; 199, 399] := by
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp [AB, dataStateInputMat_apply, hschurF, A, B, Q, R, F, r, augmentedWeightMatrix_def,
-          Matrix.mul_apply, Fintype.sum_sum_type, x, u, witnessMultiX, witnessMultiU] <;> norm_num
-    have h1 : (dataStateInputMat (x 1) (u 1) 2)ᵀ *
-        (r • (ABᵀ * schurElim F * AB) - F + augmentedWeightMatrix Q R) *
-        dataStateInputMat (x 1) (u 1) 2 = !![399, 198; 198, 96] := by
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp [AB, dataStateInputMat_apply, hschurF, A, B, Q, R, F, r, augmentedWeightMatrix_def,
-          Matrix.mul_apply, Fintype.sum_sum_type, x, u, witnessMultiX, witnessMultiU] <;> norm_num
-    have hsum : (!![99, 199; 199, 399] : Matrix (Fin 2) (Fin 2) ℝ) + !![399, 198; 198, 96] =
-        Ssum := by ext i j; fin_cases i <;> fin_cases j <;> simp [Ssum] <;> norm_num
-    rw [h0, h1, hsum]
+      show (∑ i : Fin 2, r • ((Y i)ᵀ * schurElim F * Y i)) -
+          ∑ i : Fin 2, (Z i)ᵀ * (F - augmentedWeightMatrix Q R) * Z i = Ssum by
+        rw [Fin.sum_univ_two, Fin.sum_univ_two,
+          show (r • ((Y 0)ᵀ * schurElim F * Y 0) + r • ((Y 1)ᵀ * schurElim F * Y 1)) -
+            ((Z 0)ᵀ * (F - augmentedWeightMatrix Q R) * Z 0 +
+              (Z 1)ᵀ * (F - augmentedWeightMatrix Q R) * Z 1) =
+            (Z 0)ᵀ * (r • (ABᵀ * schurElim F * AB) - F + augmentedWeightMatrix Q R) * Z 0 +
+              (Z 1)ᵀ * (r • (ABᵀ * schurElim F * AB) - F + augmentedWeightMatrix Q R) * Z 1 by
+            dsimp only [Y, Z]
+            rw [← trajectory_quad_eq_congruence r F (hdyn 0) rfl,
+              ← trajectory_quad_eq_congruence r F (hdyn 1) rfl]
+            simp only [Matrix.trace_zero, mul_zero, zero_smul, sub_zero]; abel]
+        ext i j; fin_cases i <;> fin_cases j <;>
+          simp [AB, Z, dataStateInputMat_apply, hschurF, A, B, Q, R, F, r,
+            augmentedWeightMatrix_def, Matrix.mul_apply, Fintype.sum_sum_type, x, u, witnessMultiX,
+            witnessMultiU, Ssum]; all_goals norm_num]
     refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg (Matrix.isHermitian_iff_isSymm.mpr
       (by ext i j; fin_cases i <;> fin_cases j <;> simp [Ssum])) fun v ↦ ?_
     rw [show star v ⬝ᵥ Ssum *ᵥ v = 498 * (v 0 + (397 / 498 : ℝ) * v 1) ^ 2 +
@@ -1454,29 +1466,28 @@ theorem witness_problem5_multi_traj_gap :
       simp only [star_trivial, dotProduct, Matrix.mulVec, Fin.sum_univ_two, Ssum, Matrix.of_apply,
         Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]; ring]
     positivity
-  have hPstar_eq : discountedPStar A B Q R r = 1 := by
-    have hstab : Matrix.IsStabilizable A B :=
+  have hPstar_eq : discountedPStar A B Q R r = 1 :=
+    (existsUnique_isStabilizingDiscountedDARE (Matrix.PosDef.one (n := Fin 1)).posSemidef
+      ((Matrix.PosDef.one (n := Fin 1)).smul (by norm_num : (0 : ℝ) < 100))
       ⟨0, by simpa [A, B] using Matrix.isSchurStable_zero (n := Fin 1)⟩
-    have hdet : Matrix.IsDetectable A (CFC.sqrt Q) :=
-      isDetectable_cfc_sqrt_of_posDef A Matrix.PosDef.one
-    have hQ_psd : Q.PosSemidef := (Matrix.PosDef.one (n := Fin 1)).posSemidef
-    have hR_pos : R.PosDef := (Matrix.PosDef.one (n := Fin 1)).smul (by norm_num)
-    have hr_ioc : r ∈ Set.Ioc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
-    have h1_sol : IsStabilizingDiscountedDARE A B Q R r (1 : Matrix (Fin 1) (Fin 1) ℝ) := by
-      refine isStabilizingDiscountedDARE_iff.mpr ⟨Matrix.PosDef.one.posSemidef, ?_, ?_⟩
-      · rw [discountedRiccatiStep_def]; simp [A, B, Q]
-      · rw [isDiscountAdmissibleGain_iff, discountedGain_def]
-        simpa [A, B] using Matrix.isSchurStable_zero (n := Fin 1)
-    exact (existsUnique_isStabilizingDiscountedDARE hQ_psd hR_pos hstab hdet hr_ioc).unique
-      (isStabilizingDiscountedDARE_discountedPStar hQ_psd hR_pos hstab hdet hr_ioc) h1_sol
-  have htr_lt : (discountedPStar A B Q R r).trace < M.trace := by
-    rw [hPstar_eq]; simp [M, Matrix.trace]
+      (isDetectable_cfc_sqrt_of_posDef A Matrix.PosDef.one) ⟨by norm_num, by norm_num⟩).unique
+      (isStabilizingDiscountedDARE_discountedPStar (Matrix.PosDef.one (n := Fin 1)).posSemidef
+        ((Matrix.PosDef.one (n := Fin 1)).smul (by norm_num : (0 : ℝ) < 100))
+        ⟨0, by simpa [A, B] using Matrix.isSchurStable_zero (n := Fin 1)⟩
+        (isDetectable_cfc_sqrt_of_posDef A Matrix.PosDef.one) ⟨by norm_num, by norm_num⟩)
+      ((isStabilizingDiscountedDARE_iff (P := (1 : Matrix (Fin 1) (Fin 1) ℝ))).mpr
+        ⟨Matrix.PosDef.one.posSemidef, by rw [discountedRiccatiStep_def]; simp [A, B],
+         by rw [isDiscountAdmissibleGain_iff, discountedGain_def]
+            simpa [A, B] using Matrix.isSchurStable_zero (n := Fin 1)⟩)
   have hnot_P3 : ¬ Problem3Feasible A B Q R r F M := fun h3 ↦ by
-    obtain ⟨_, _, _, h1_psd, _⟩ := problem3Feasible_iff.mp h3
-    have h00 := (h1_psd.diag_nonneg : 0 ≤ (r • ((Matrix.fromCols A B)ᵀ * schurElim F *
-      Matrix.fromCols A B) - F + augmentedWeightMatrix Q R) (Sum.inl 0) (Sum.inl 0))
+    have h00 : 0 ≤ (r • ((Matrix.fromCols A B)ᵀ * schurElim F * Matrix.fromCols A B) - F +
+        augmentedWeightMatrix Q R) (Sum.inl 0) (Sum.inl 0) :=
+      (problem3Feasible_iff.mp h3).2.2.2.1.diag_nonneg
     simp [A, B, Q, R, F, hschurF, augmentedWeightMatrix_def] at h00
-  exact ⟨x, u, w, hdyn, fun _ ↦ rfl, hrank, ⟨⟨hF_symm, hM_symm, hC1, hC2⟩, hF22⟩, htr_lt, hnot_P3⟩
+  exact ⟨x, u, w, hdyn, fun _ ↦ rfl, hrank, ⟨⟨by ext (i | i) (j | j) <;> fin_cases i <;>
+      fin_cases j <;> simp [F], by ext i j; fin_cases i; fin_cases j; simp [M], hC1,
+      by rw [problem4Constraint2_posSemidef_iff hF22, hschurF]; simp [M, Matrix.PosSemidef.zero]⟩,
+    hF22⟩, by rw [hPstar_eq]; simp [M, Matrix.trace], hnot_P3⟩
 
 end Witnesses
 

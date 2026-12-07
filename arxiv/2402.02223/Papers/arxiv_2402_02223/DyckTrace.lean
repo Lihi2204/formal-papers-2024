@@ -22,7 +22,7 @@ height `dyckPrefixHeight`, equality of `sockNumber` and `dyckHeight`, the run-pr
 formula `dyckRunMultiplicity` via `alternatingRunPairs` and `runBlocksProduct`, and the paper
 benchmark `ABCCDBDA` (multiplicity `18`) for Section 3 of Andrzej Dudek, Jarosław Grytczuk, and
 Andrzej Ruciński, *Largest bipartite sub-matchings of a random ordered matching or a problem with
-socks* (`arXiv:2402.02223v1`, `main.tex`).
+socks* (`arXiv:2402.02223v2`, `main.tex`).
 
 ## Main declarations
 

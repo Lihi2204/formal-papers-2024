@@ -11,10 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2409_10432.Defs
-public import Papers.arxiv_2409_10432.FullOrderModel
-public import Papers.arxiv_2409_10432.ReducedOrderModel
-public import Papers.arxiv_2409_10432.KahanHelpers
-public import Papers.arxiv_2409_10432.WaveCaseStudy
+import Papers.arxiv_2409_10432.FullOrderModel
+import Papers.arxiv_2409_10432.ReducedOrderModel
+import Papers.arxiv_2409_10432.KahanHelpers
+import Papers.arxiv_2409_10432.WaveCaseStudy
 
 /-!
 # Case Study III: Zakharov--Kuznetsov (ZK) Equation and Joint Non-Vacuity Witness
@@ -43,7 +43,7 @@ objective, and a joint intended-domain non-vacuity witness.
 
 ## Source correspondence
 
-- `num.tex` (`\label{subsec:zk}`, lines 310–389).
+- `num.tex` (Section 4.3, lines 310–389).
 -/
 
 public section
@@ -63,7 +63,6 @@ structure matrices `K, L¹, L²` (`num.tex`). -/
   IsSkewSymm K ∧ IsSkewSymm L1 ∧ IsSkewSymm L2 ∧
     ∀ x y t, K *ᵥ zt x y t + L1 *ᵥ zx x y t + L2 *ᵥ zy x y t = gradS (z x y t)
 
-@[simp]
 theorem isMultiSymplecticPDE2D_iff {d : ℕ} (K L1 L2 : Matrix (Fin d) (Fin d) ℝ)
     (gradS : (Fin d → ℝ) → Fin d → ℝ) (z zt zx zy : ℝ → ℝ → ℝ → Fin d → ℝ) :
     IsMultiSymplecticPDE2D K L1 L2 gradS z zt zx zy ↔

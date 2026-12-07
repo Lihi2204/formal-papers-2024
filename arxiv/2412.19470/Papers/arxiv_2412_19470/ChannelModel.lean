@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingze Ding, Zijian Zhou, Xiaodan Shao,
    Bingli Jiao, Rui Zhang, "Movable Antenna-Aided Near-Field Integrated Sensing and
-   Communication", arXiv:2412.19470 (v1), https://arxiv.org/abs/2412.19470, DOI:
+   Communication", arXiv:2412.19470 (v2), https://arxiv.org/abs/2412.19470, DOI:
    https://doi.org/10.1109/TWC.2025.3584833. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import PaperLib.Analysis.Matrix.OperatorInterpolation
 /-!
 # Near-Field Spherical-Wave Channel and Signal Models
 
-This module formalizes Sections II-A and II-B of `arXiv:2412.19470v1` (*Movable Antenna-Aided
+This module formalizes Sections II-A and II-B of `arXiv:2412.19470v2` (*Movable Antenna-Aided
 Near-Field Integrated Sensing and Communication*), covering complex outer products and Hermitian
 quadratic forms on `EuclideanSpace ℂ m`, planar square MA moving regions and the Rayleigh distance,
 the uniform spherical-wave (USW) near-field self-interference, downlink/uplink communication, and

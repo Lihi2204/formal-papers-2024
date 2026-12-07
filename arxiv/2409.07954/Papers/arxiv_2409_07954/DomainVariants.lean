@@ -26,7 +26,7 @@ import Mathlib.Topology.Piecewise
 
 This module formalizes in Lean under standard Lean axioms the geometric domain variations and
 rigid-body continuations discussed by Gimperlein, Grinfeld, Knops, and Slemrod
-(`arXiv:2409.07954v1`): eccentric hollow domains foliated by shifted circles `ψ_{c, d} = 1` whose
+(`arXiv:2409.07954v2`): eccentric hollow domains foliated by shifted circles `ψ_{c, d} = 1` whose
 positive shift `d₂ > 0` eliminates the cusp ambiguity at the origin, the Dafermos rigid-body
 continuation of `adDisplacement` into the inner disk `Ω(0, 1)`, and the pierced-hole (`ε → 0⁺`)
 and half-plane (`R → ∞`) set-theoretic limits of `lensRegion ε R`.
@@ -55,7 +55,7 @@ and half-plane (`R → ∞`) set-theoretic limits of `lensRegion ε R`.
 
 ## Source correspondence
 
-* Section 8 (`\label{concl}`, Remarks 2–4, lines 1556–1587 of `main.tex` in `arXiv:2409.07954v1`):
+* Section 8 (`\label{concl}`, Remarks 2–4, lines 1556–1587 of `main.tex` in `arXiv:2409.07954v2`):
   Remark 2 (`\eqref{scurve}`–`\eqref{t2cir}`, shifted circles `ψ_{c, d}`, unit tangents, and
   uniqueness on the horizontal axis when `d₂ > 0`), Remark 3 (Dafermos continuation into `Ω(0, 1)`
   and exterior `Ω(R, ∞)`), and Remark 4 (pierced-hole limit `ε → 0⁺` and half-plane limit

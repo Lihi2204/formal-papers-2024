@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-François Marckert, Ludovic Morin, "The
-   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v1),
+   Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v2),
    https://arxiv.org/abs/2411.08456. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Auxiliary Slicing and Mountain Results for Multidimensional `Q_K(2)` Optimization
 
 This module establishes the foundational geometric and measure-theoretic identities for Sections 1
-and 2 of Marckert and Morin (`arXiv:2411.08456v1`):
+and 2 of Marckert and Morin (`arXiv:2411.08456v2`):
 
 - Cavalieri slicing identities expressing `volume K` and `∫ x in K, g (lastCoord _ x)` via
   horizontal layers `Layer hd K t` and `layerVol hd K t`.

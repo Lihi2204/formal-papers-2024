@@ -24,25 +24,24 @@ import Mathlib.MeasureTheory.Measure.Real
 /-!
 # Near-Optimal Polynomial Learning via Weighted Square-Root LASSO
 
-This module formalizes Section 6.5 (Theorem `thm:main-res-poly`, Remark `rem:postprocess-sparse`,
-and the sample-complexity analysis `\label{Ldef}`, `\label{universal-samp-disc}`,
-`\label{samp-comp-CS}`) of Adcock, Brugiapaglia, Dexter, and Moraga (`arXiv:2404.03761v1`).
+This module formalizes Section 6.6 (Theorem 6.8, Remark 6.9, and the sample-complexity analysis
+Eqs. (6.17), (6.20), (6.21)) of Adcock, Brugiapaglia, Dexter, and Moraga (`arXiv:2404.03761v1`).
 
 ## Main declarations
 
-* **Sample complexity (`\label{Ldef}`)**: `polyLearningL`, `polyTruncSize`,
+* **Sample complexity (Eq. (6.17))**: `polyLearningL`, `polyTruncSize`,
   `one_lt_polyLearningL`, `one_le_polyTruncSize`, `polyTruncSize_le`.
-* **Legendre BOS, wRIP bridge, and high-probability w-rNSP (`\label{universal-samp-disc}`,
-  `\label{samp-comp-CS}`)**: `isBoundedOrthonormalSystem_legendre`,
+* **Legendre BOS, wRIP bridge, and high-probability w-rNSP (Eqs. (6.20), (6.21))**:
+  `isBoundedOrthonormalSystem_legendre`,
   `polyWRIPConst`, `lamPoly`,
   `exists_highProb_legendre_wRIP_and_heavyCol_matrix`,
   `exists_highProb_legendre_wRIP_and_heavyCol`.
-* **Projection residuals, empirical tail concentration, and `\label{thm:main-res-poly}`**:
+* **Projection residuals, empirical tail concentration, and Theorem 6.8**:
   `norm_apply_le_one_of_inHoloClass`, `starProjection_legendreCoeff`,
   `hilbertL2Norm_matActHilbert_proj_sub_data_le`, `l2BochnerNorm_sub_legendreSum_le`,
   `prob_empirical_hyperbolicCross_tail_le`, `l2_poly_oracle_residual_bound`,
   `near_optimal_learning_poly`.
-* **Post-processing sparse approximation (`\label{rem:postprocess-sparse}`)**:
+* **Post-processing sparse approximation (Remark 6.9)**:
   `polyPruneVec`, `polyTopSupport`, `postprocess_sparse_poly_of_error_bounds`,
   `postprocess_sparse_poly_recovery`.
 * **Source-discrepancy counterexamples**: `ab_cs_def_double_sqrt_m_counterexample`,
@@ -77,7 +76,7 @@ private lemma weightedSqrtLassoObj_eq {ι J V : Type*} [Fintype ι] [Fintype J]
 section SampleComplexity
 
 /-- Sample-complexity logarithmic factor `L(m, ε) = log m * (log^3 m + log ε⁻¹)`
-(`\label{Ldef}`). -/
+(Eq. (6.17)). -/
 noncomputable def polyLearningL (m : ℕ) (ε : ℝ) : ℝ :=
   Real.log (m : ℝ) * (Real.log (m : ℝ) ^ 3 + Real.log ε⁻¹)
 
@@ -160,7 +159,7 @@ theorem five_le_polyWRIPConst : 5 ≤ polyWRIPConst := le_max_left _ _
 
 theorem polyWRIPConst_pos : 0 < polyWRIPConst := by linarith [five_le_polyWRIPConst]
 
-/-- Canonical regularization parameter `λ(m, ε)` for `\label{thm:main-res-poly}`. -/
+/-- Canonical regularization parameter `λ(m, ε)` for Theorem 6.8. -/
 noncomputable def lamPoly (m : ℕ) (ε : ℝ) : ℝ :=
   1 / (2 * (1 / Real.sqrt (4 / 5)) *
     Real.sqrt (max 1 ((m : ℝ) / (polyWRIPConst * polyLearningL m ε))))
@@ -318,8 +317,7 @@ theorem exists_highProb_legendre_wRIP_and_heavyCol_matrix {m : ℕ} (hm : 3 ≤ 
     hε₀_hi hm_bound
 
 /-- High-probability Hilbert-valued weighted rNSP on `Λ = hyperbolicCross (polyTruncSize m ε)`
-whenever `m ≥ polyWRIPConst * L(m, ε)` (`\label{universal-samp-disc}`,
-`\label{samp-comp-CS}`). -/
+whenever `m ≥ polyWRIPConst * L(m, ε)` (Eqs. (6.20), (6.21)). -/
 theorem exists_highProb_legendre_wRIP_and_heavyCol {m : ℕ} (hm : 3 ≤ m) {ε : ℝ} (hε0 : 0 < ε)
     (hε1 : ε < 1) (hm_large : polyWRIPConst * polyLearningL m ε ≤ (m : ℝ))
     (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] :
@@ -681,7 +679,7 @@ theorem prob_empirical_hyperbolicCross_tail_le {p : ℝ} (hp0 : 0 < p) (hp1 : p 
 
 end ProjectionAndChernoff
 
-/-! ### 4. Deterministic Recovery, Theorem `thm:main-res-poly`, and Sparse Post-Processing -/
+/-! ### 4. Deterministic Recovery, Theorem 6.8, and Sparse Post-Processing -/
 
 section MainPolyTheoremAndPruning
 
@@ -1241,7 +1239,7 @@ private lemma near_optimal_learning_poly_joint {p : ℝ} (hp0 : 0 < p) (hp1 : p 
     refine ⟨?_, card_polyTopSupport_le _ _, ?_⟩ <;> dsimp only [ζ] <;>
       linarith only [hL2_sm, hpruned_sm, hone, hEh_nn, he_nn, hγ]
 
-/-- **Theorem `\label{thm:main-res-poly}` (`near_optimal_learning_poly`)**:
+/-- **Theorem 6.8 (`near_optimal_learning_poly`)**:
 Near-optimal learning of `(b, 1)`-holomorphic Hilbert-valued functions from `m ≥ 3` i.i.d.
 uniform cube samples via weighted square-root LASSO with `λ = lamPoly m ε` and hyperbolic-cross
 index set `Λ = hyperbolicCross (polyTruncSize m ε)`. -/
@@ -1277,7 +1275,7 @@ theorem near_optimal_learning_poly :
   refine (hmain hm hε0 hε1 V_h hf).trans (measureReal_mono (fun y hy ↦ ?_) (measure_ne_top _ _))
   dsimp only [Set.mem_ofPred_eq] at hy ⊢; exact fun e γ hγ cHat hcHat ↦ (hy e hγ cHat hcHat).1
 
-/-- **Remark `\label{rem:postprocess-sparse}` (`postprocess_sparse_poly_recovery`)**:
+/-- **Remark 6.9 (`postprocess_sparse_poly_recovery`)**:
 Truncating any `γ`-minimizer `cHat` of the weighted square-root LASSO program at `λ = lamPoly m ε`
 to its `n = polyTruncSize m ε` largest-norm entries yields an `n`-sparse polynomial approximation
 `fCheck = ∑_{j ∈ S_top} cHat_j Ψ_j` achieving the same near-optimal learning rate
@@ -1322,8 +1320,8 @@ end MainPolyTheoremAndPruning
 
 section ErrataCounterexamples
 
-/-- Counterexample refuting `\label{AcLambda}` under the double `1 / √m` factor printed in
-`\label{Ab-CS-def}`: at `m = 2`, `Λ = {0}`, `f ≡ 1`, `e = 0`,
+/-- Counterexample refuting Eq. (6.2) under the double `1 / √m` factor printed in
+Eq. (6.3): at `m = 2`, `Λ = {0}`, `f ≡ 1`, `e = 0`,
 `(A_lit c_Λ) 0 = 1 / 2 ≠ 1 / √2 = f_vec 0`, whereas `Matrix.normalizedSamplingMatrix` satisfies
 `matActHilbert A c_Λ = f_vec`. -/
 theorem ab_cs_def_double_sqrt_m_counterexample :
@@ -1378,7 +1376,7 @@ private lemma hilbertL2Norm_matActHilbert_normalizedSamplingMatrix_le {m : ℕ} 
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_pow, div_pow,
     one_pow, Real.sq_sqrt hm_pos.le, ← mul_assoc, mul_one_div_cancel hm_pos.ne', one_mul]
 
-/-- Counterexample showing Theorem `\label{thm:main-res-poly}` fails if `λ` in `\label{fdef1}`
+/-- Counterexample showing Theorem 6.8 fails if `λ` in Eq. (6.13)
 is left unrestricted (`λ = 2`, `V = ℝ`, `V_h = ⊤`, `f ≡ 1`, `e = 0`, `γ = 0`). -/
 theorem thm_main_res_poly_unrestricted_lambda_counterexample :
     ∀ {c C : ℝ}, 0 < c → 0 < C → ∀ {p : ℝ}, 0 < p → p < 1 →

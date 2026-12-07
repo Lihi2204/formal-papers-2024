@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Bouwknegt, Shane Chern, Bolin Han,
-   "q-Identities for parafermion theories", arXiv:2403.03464 (v1),
+   "q-Identities for parafermion theories", arXiv:2403.03464 (v2),
    https://arxiv.org/abs/2403.03464. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 # Appendix A Eta-Quotient 2-Dissections and Cubic Identities
 
 This module formalizes Lemmas 4 and 5 from Appendix A of Bouwknegt, Chern, and Han,
-*"q-Identities for parafermion theories"* (`arXiv:2403.03464v1`), over $\mathbb{C}$ on the open
+*"q-Identities for parafermion theories"* (`arXiv:2403.03464v2`), over $\mathbb{C}$ on the open
 unit disk $\lVert q \rVert < 1$, using only standard Lean axioms.
 
 ## Main declarations

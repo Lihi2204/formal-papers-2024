@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2404.19163v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical foundations, mixed-precision matrix splitting bounds, polynomial error expansions, parameter-free cubic stopping criterion, convergence proofs, and numerical-matrix constructions in:
 
 > Adela Habib, Joshua Finkelstein, and Anders M. N. Niklasson, *Efficient Mixed-Precision Matrix Factorization of the Inverse Overlap Matrix in Electronic Structure Calculations with AI-Hardware and GPUs*, `arXiv:2404.19163v1` (2024).
@@ -21,14 +23,14 @@ The notes below record three minor typographical and algebraic discrepancies ide
   $$\tilde{S}_{i,j} := \exp\!\left(\frac{-|i-j|}{2}\right)\sin(i+1), \qquad 1 \le i, j \le N,$$
   immediately after stating (line 395) that $\tilde{S}$ mimics symmetry, sparsity, and positive definiteness.
 - **Note**: Because the factor $\sin(i+1)$ depends only on the row index $i$ and omits the corresponding column factor $\sin(j+1)$, $\tilde{S}_{1,2} = e^{-1/2}\sin 2 \neq e^{-1/2}\sin 3 = \tilde{S}_{2,1}$, so $\tilde{S}$ is not symmetric for $N \ge 2$.
-- **Counterexample and formalization**: `erratum_synthetic_preoverlap_not_symm` (`ApplicationsAndErrata.lean`) proves `¬ (syntheticPreOverlapRaw 2).IsSymm`. The symmetric construction $\tilde{S}^{\mathrm{sym}}_{i,j} = \exp(-|i-j|/2)\sin(i+1)\sin(j+1)$ is formalized in `syntheticPreOverlapSymm` and `isSymm_syntheticPreOverlapSymm` (`ApplicationsAndErrata.lean`).
+- **Counterexample and formalization**: `erratum_synthetic_preoverlap_not_symm` (`ApplicationsAndErrata.lean`) proves `¬ (syntheticPreOverlapRaw 2).IsSymm` by comparing entries $(1, 0)$ and $(0, 1)$ (corresponding to $1$-based $(2, 1)$ and $(1, 2)$, giving $\sin 3 < \sin 2$). In Lean, 0-based `i, j : Fin N` encode the paper's $1$-based indices $i + 1, j + 1 \in \{1, \dots, N\}$, so the sine factors are evaluated at $(i : \mathbb{R}) + 2$ and $(j : \mathbb{R}) + 2$. The symmetric construction $\tilde{S}^{\mathrm{sym}}_{i,j} = \exp(-|i-j|/2)\sin(i+1)\sin(j+1)$ ($1 \le i, j \le N$) is formalized in `syntheticPreOverlapSymm` and `isSymm_syntheticPreOverlapSymm` (`ApplicationsAndErrata.lean`).
 
 ### 3. Sign and polynomial-coefficient typos in Appendix A (`main.tex`, lines 636–637, 643, 652–653)
 
 - **Source statements**:
   1. In Appendix A (lines 636–637), substituting $X_n = I + \delta_n$ into $Z_{n+1}^{\mathsf{T}} S Z_{n+1}$ is printed with $(I - \delta_n)$ in place of $(I + \delta_n)$ (and $\delta_0^k$ in place of $\delta_n^k$ in lines 641–646), although lines 641–646 expand $(a_0 + a_1(1 + \delta_n) + a_2(1 + \delta_n)^2)^2(1 + \delta_n)$.
   2. On line 643, the coefficient of $\delta_n^2$ in the symbolic expansion is printed as $2a_0 a_1 + 6a_0 a_2 + 6a_1^2 + 12a_1 a_2 + 10a_2^2$ (with $6a_1^2$ instead of $3a_1^2$).
-  3. On lines 652–653, the intermediate fraction $2 \cdot \frac{15}{8} \cdot \frac{3}{8}$ is printed as $\frac{90}{4}$ instead of $\frac{90}{64}$ and $+\frac{90}{64}$ is omitted in the numerator line before arriving at the valid final value $c = \frac{5}{8}$.
+  3. On line 652, the intermediate fraction $2 \cdot \frac{15}{8} \cdot \frac{3}{8}$ is printed as $\frac{90}{4}$ instead of $\frac{90}{64}$ (while line 653 combines both $\frac{90}{64}$ terms into $180$ in the numerator) before arriving at the valid final value $c = \frac{5}{8}$.
 - **Counterexample and formalization**: `erratum_appendixA_quadratic_coeff_counterexample` (`ApplicationsAndErrata.lean`) proves that at $(a_0, a_1, a_2) = (15/8, -5/4, 3/8)$ the printed expression evaluates to $75/16 \neq 0$. The exact general degree-5 polynomial expansion with $3a_1^2$ in `errCoeff₂` and its specialization $X_{n+1} - I = \frac{5}{8}\delta_n^3 - \frac{15}{64}\delta_n^4 + \frac{9}{64}\delta_n^5$ are proved in `mul_iterPoly_sq_eq_delta_poly` and `iterX_succ_sub_one` (`PolynomialIteration.lean`).
 
 ## Source & Attribution
@@ -62,4 +64,3 @@ The notes below record three minor typographical and algebraic discrepancies ide
 | `Papers/arxiv_2404_19163/PolynomialIteration.lean` | Section 3, Section 4.1, Appendix A | `iterPoly`, `iterPoly2`, `iterPoly2_eq_delta_form`, `iterZ`, `iterX`, `mul_iterPoly_sq_eq_delta_poly`, `iterX_succ_sub_one` |
 | `Papers/arxiv_2404_19163/Convergence.lean` | Section 3 Eq. (14), Table 1, Section 4 | `norm_iterX_succ_sub_one_le`, `stopping_ratio_lt_one`, `frobenius_stopping_ratio_lt_one`, `l2Op_stopping_ratio_lt_one`, `tendsto_iterX_one`, `exists_tendsto_iterZ`, `PrecisionScheme`, `runAlgTol`, `runAlgStopping`, `runAlgStoppingRefine`, `refinement_step_cubic_bound` |
 | `Papers/arxiv_2404_19163/ApplicationsAndErrata.lean` | Section 5.1, Section 5.4, Appendix A | `syntheticPreOverlapSymm`, `posDef_spectralShiftOverlap`, `perturbedLowdinGuess`, `zeroPadMatrix`, `iterX_zeroPadMatrix`, `witnessS_posDef`, `erratum_*` |
-| `Papers/arxiv_2404_19163.lean` | Root umbrella | Re-exports all five modules above |

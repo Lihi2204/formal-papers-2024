@@ -33,8 +33,9 @@ $Q(z) = z^4 P(1/z)$.
   complex multiplication formulas for $\varphi_{\mathbb{C}}(z)$ by $i$, $2$, and $4$.
 * `Papers.arxiv_2410_14349.abelPolyP`,
   `Papers.arxiv_2410_14349.abelPolyQ`,
+  `Papers.arxiv_2410_14349.complexLemniscateSin_add`,
   `Papers.arxiv_2410_14349.complexLemniscateSin_one_add_four_I_mul`:
-  Abel's polynomials $P(z)$, $Q(z)$ and $(1 + 4i)$-multiplication formula.
+  complex addition law, Abel's polynomials $P(z)$, $Q(z)$, and $(1 + 4i)$-multiplication formula.
 
 ## Source correspondence
 
@@ -45,7 +46,7 @@ $Q(z) = z^4 P(1/z)$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_14349
 
@@ -1008,7 +1009,7 @@ theorem complexLemniscateSin_four_mul (z : ℂ)
 
 /-- Abel's numerator polynomial $P(z) = z^4 + (12 - 20i)z^3 - (10 - 28i)z^2 - (20 + 12i)z +
 (1 + 4i)$ for multiplication by $1 + 4i$ (paper line 712). -/
-def abelPolyP (z : ℂ) : ℂ :=
+@[expose] def abelPolyP (z : ℂ) : ℂ :=
   z ^ 4 + (12 - 20 * Complex.I) * z ^ 3 - (10 - 28 * Complex.I) * z ^ 2 -
     (20 + 12 * Complex.I) * z + (1 + 4 * Complex.I)
 
@@ -1021,7 +1022,7 @@ lemma abelPolyP_def (z : ℂ) :
 
 /-- Abel's reciprocal denominator polynomial $Q(z) = z^4 P(1/z) = (1 + 4i)z^4 - (20 + 12i)z^3 -
 (10 - 28i)z^2 + (12 - 20i)z + 1$ (paper line 712). -/
-def abelPolyQ (z : ℂ) : ℂ :=
+@[expose] def abelPolyQ (z : ℂ) : ℂ :=
   (1 + 4 * Complex.I) * z ^ 4 - (20 + 12 * Complex.I) * z ^ 3 -
     (10 - 28 * Complex.I) * z ^ 2 + (12 - 20 * Complex.I) * z + 1
 

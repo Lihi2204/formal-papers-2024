@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ualbai Umirbaev, "Erroneous proofs of the
-   wildness of some automorphisms of free metabelian Lie algebras", arXiv:2401.07182 (v1),
+   wildness of some automorphisms of free metabelian Lie algebras", arXiv:2401.07182 (v2),
    https://arxiv.org/abs/2401.07182. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import PaperLib.Algebra.Lie.FreeMetabelian.Tame
 This module formalizes the target automorphism `ψ` and explicit tame approximations from Section 3
 ("On the paper by Özkurt and Ekici", `main.tex` lines 424–460) of
 Ualbai Umirbaev, *Erroneous proofs of the wildness of some automorphisms of free metabelian Lie
-algebras* (`arXiv:2401.07182v1`):
+algebras* (`arXiv:2401.07182v2`):
 
 * **Target automorphism `ψ` (`main.tex:429-432, 455`)**: `ozkurtEkiciPsi K n hn` (`4 ≤ n`), sending
   `x₀ ↦ x₀ + ⁅⁅x₀, ⁅x₁, x₂⁆⁆, x₃⁆` and fixing `xᵢ` (`i ≠ 0`), with `ψ ∈ IAut K _ 3`.
@@ -44,7 +44,7 @@ algebras* (`arXiv:2401.07182v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2401.07182v1`), lines 424–460.
+* `main.tex` (`arXiv:2401.07182v2`), lines 424–460.
 
 ## Formalization Notes
 

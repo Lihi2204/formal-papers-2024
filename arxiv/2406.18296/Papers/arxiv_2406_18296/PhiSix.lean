@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Katarzyna Sławińska, "Kink-kink solutions
-   in BPS impurity models", arXiv:2406.18296 (v1), https://arxiv.org/abs/2406.18296. Original
+   in BPS impurity models", arXiv:2406.18296 (v2), https://arxiv.org/abs/2406.18296. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 Formalizes the $\phi^6$ model, two-kink decomposition, asymptotic separated-kink and
 compressed-branch limits, and Christ–Lee equivalence of Katarzyna Sławińska, *"Kink-kink
-solutions in BPS impurity models"* (`arXiv:2406.18296v1`), under standard Lean axioms:
+solutions in BPS impurity models"* (`arXiv:2406.18296v2`), under standard Lean axioms:
 1. The $\phi^6$ superpotential $W(\phi) = \phi(1 - \phi^2)$, two-kink family
    `phi6Solution a x = sinh x / √(a + cosh^2 x)` (`-1 < a`, `add_cosh_sq_pos`), Bogomolny
    saturation, two-kink decomposition (`phi6SingleKink`, `phi6Solution_eq_two_kink`), separated-kink

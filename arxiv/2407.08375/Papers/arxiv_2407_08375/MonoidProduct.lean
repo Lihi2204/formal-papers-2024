@@ -21,14 +21,17 @@ Formalization of the idempotent commutative monoid with zero construction of com
 order-theoretic equivalence with bounded meet-semilattices, and the non-idempotent distributivity
 correction law from Section 3 of João Dias and Bruno Dinis, *Flasque Meadows* (`arXiv:2407.08375v1`,
 lines 589–625):
-1. **Idempotent-monoid product meadows (`Proposition 3.10`, `\label{P:idempotent}`)**: for any
-   nontrivial commutative ring `R` and nontrivial idempotent commutative monoid with zero `S`,
+1. **Idempotent-monoid product meadows (`Proposition 3.10`)**: for any
+   commutative ring `R` and idempotent commutative monoid with zero `S`,
    `PreMeadow.MonoidProductMeadow R S := Option (R × {a : S // a ≠ 0})` (`R × (S \ {abf}) ⊔ {abf}`)
-   carries canonical `PreMeadow`, `PreMeadowWithA`, and `CommonMeadow` instances and is flasque.
+   carries a canonical `PreMeadow` instance; whenever `Nontrivial R` (or `Subsingleton S`) it
+   carries canonical `PreMeadowWithA` and `CommonMeadow` instances and is flasque, whereas when
+   `Subsingleton R` and `Nontrivial S` it fails `PreMeadow.IsPreMeadowWithA`
+   (`not_isPreMeadowWithA_of_subsingleton_of_nontrivial`).
 2. **Order equivalence and constant-fiber realization (`line 604`)**: equipping `S` with
    `a ≤ b ↔ a * b = a` (`PreMeadow.IdemMonoidWithZeroOrder S`) yields a `SemilatticeInf` with
-   `BoundedOrder`, and `MonoidProductMeadow R S` is pre-meadow isomorphic to the constant-`R`
-   directed ring system over `IdemMonoidWithZeroOrder S`.
+   `BoundedOrder`, and for `Nontrivial R`, `MonoidProductMeadow R S` is pre-meadow isomorphic to
+   the constant-`R` directed ring system over `IdemMonoidWithZeroOrder S`.
 3. **Non-idempotent distributivity defect (`lines 621–622`)**: dropping idempotence on `S` yields
    the correction law `(x, a) * ((y, b) + (z, c)) + (0, a) = (x, a) * (y, b) + (x, a) * (z, c)`
    (`PreMeadow.MonoidProductMeadow.mul_add_add_zero_pair`).
@@ -38,7 +41,9 @@ lines 589–625):
 - `PreMeadow.MonoidProductMeadow`, `PreMeadow.MonoidProductMeadow.instPreMeadow`,
   `PreMeadow.MonoidProductMeadow.instPreMeadowWithA`,
   `PreMeadow.MonoidProductMeadow.instCommonMeadow`,
-  `PreMeadow.MonoidProductMeadow.isFlasque`
+  `PreMeadow.MonoidProductMeadow.isFlasque`,
+  `PreMeadow.MonoidProductMeadow.not_isPreMeadowWithA_of_subsingleton_of_nontrivial`,
+  `PreMeadow.MonoidProductMeadow.isPreMeadowWithA_iff_subsingleton_or_nontrivial`
 - `PreMeadow.IdemMonoidWithZeroOrder`, `PreMeadow.IdemMonoidWithZeroOrder.semilatticeInf`,
   `PreMeadow.IdemMonoidWithZeroOrder.boundedOrder`,
   `PreMeadow.IdemMonoidWithZeroOrder.commMonoidWithZeroOfBoundedSemilatticeInf`,
@@ -49,10 +54,11 @@ lines 589–625):
 
 ## Source correspondence
 `main.tex` (`arXiv:2407.08375v1`, Section 3, lines 589–625):
-- Lines 589–599 (`\label{P:idempotent}`): `PreMeadow.IsIdempotentCommMonoidWithZero`,
+- Lines 589–599 (`Proposition 3.10`): `PreMeadow.IsIdempotentCommMonoidWithZero`,
   `PreMeadow.MonoidProductMeadow`, `PreMeadow.MonoidProductMeadow.instPreMeadow`,
   `PreMeadow.MonoidProductMeadow.instPreMeadowWithA`,
-  `PreMeadow.MonoidProductMeadow.instCommonMeadow`.
+  `PreMeadow.MonoidProductMeadow.instCommonMeadow`,
+  `PreMeadow.MonoidProductMeadow.isPreMeadowWithA_iff_subsingleton_or_nontrivial`.
 - Line 604 (order equivalence `a ≤ b ↔ a * b = a` and constant-`R` directed lattice):
   `PreMeadow.IdemMonoidWithZeroOrder`,
   `PreMeadow.IdemMonoidWithZeroOrder.constDirectedRingLattice`,
@@ -62,7 +68,7 @@ lines 589–625):
   `PreMeadow.MonoidProductMeadow.not_left_distrib_of_not_idempotent`.
 -/
 
-@[expose] public section
+public section
 
 universe u v
 
@@ -99,7 +105,7 @@ variable {R : Type u} {S : Type v} [CommRing R] [CommMonoidWithZero S]
 
 /-- Addition on `MonoidProductMeadow R S`: `(x, a) + (y, b) = (x + y, a * b)` if `a * b ≠ 0` and
 `none` (`abf`) otherwise, with `none` absorptive. -/
-noncomputable def addOp :
+@[expose] noncomputable def addOp :
     MonoidProductMeadow R S → MonoidProductMeadow R S → MonoidProductMeadow R S
   | none, _ => none
   | _, none => none
@@ -109,7 +115,7 @@ noncomputable def addOp :
 
 /-- Multiplication on `MonoidProductMeadow R S`: `(x, a) * (y, b) = (x * y, a * b)` if `a * b ≠ 0`
 and `none` (`abf`) otherwise, with `none` absorptive. -/
-noncomputable def mulOp :
+@[expose] noncomputable def mulOp :
     MonoidProductMeadow R S → MonoidProductMeadow R S → MonoidProductMeadow R S
   | none, _ => none
   | _, none => none
@@ -118,7 +124,7 @@ noncomputable def mulOp :
       exact if h : p.2.1 * q.2.1 = 0 then none else some (p.1 * q.1, ⟨p.2.1 * q.2.1, h⟩)
 
 /-- Unary negation on `MonoidProductMeadow R S`: `-(x, a) = (-x, a)` and `-none = none`. -/
-def negOp : MonoidProductMeadow R S → MonoidProductMeadow R S
+@[expose] def negOp : MonoidProductMeadow R S → MonoidProductMeadow R S
   | none => none
   | some p => some (-p.1, p.2)
 
@@ -243,24 +249,53 @@ theorem some_mul_some_of_ne_zero {p q : R × {a : S // a ≠ 0}} (h : p.2.1 * q.
 end OpsInstances
 
 section ZeroOneInstances
-variable {R : Type u} {S : Type v} [CommRing R] [CommMonoidWithZero S] [Nontrivial S]
+variable {R : Type u} {S : Type v} [CommRing R] [CommMonoidWithZero S]
 
-/-- `Zero` instance on `MonoidProductMeadow R S` given by `some (0, 1)`. -/
-instance instZero : Zero (MonoidProductMeadow R S) := ⟨some (0, ⟨1, one_ne_zero⟩)⟩
+/-- `Zero` instance on `MonoidProductMeadow R S`: `some (0, 1)` when `1 ≠ 0` in `S`, and `none`
+(`abf`) when `S` is trivial. -/
+noncomputable instance instZero : Zero (MonoidProductMeadow R S) :=
+  ⟨@dite _ ((1 : S) ≠ 0) (Classical.propDecidable _)
+    (fun h ↦ some (0, ⟨1, h⟩)) (fun _ ↦ none)⟩
 
-/-- `One` instance on `MonoidProductMeadow R S` given by `some (1, 1)`. -/
-instance instOne : One (MonoidProductMeadow R S) := ⟨some (1, ⟨1, one_ne_zero⟩)⟩
+/-- `One` instance on `MonoidProductMeadow R S`: `some (1, 1)` when `1 ≠ 0` in `S`, and `none`
+(`abf`) when `S` is trivial. -/
+noncomputable instance instOne : One (MonoidProductMeadow R S) :=
+  ⟨@dite _ ((1 : S) ≠ 0) (Classical.propDecidable _)
+    (fun h ↦ some (1, ⟨1, h⟩)) (fun _ ↦ none)⟩
 
-@[simp] theorem zero_def : (0 : MonoidProductMeadow R S) = some (0, ⟨1, one_ne_zero⟩) := rfl
-@[simp] theorem one_def : (1 : MonoidProductMeadow R S) = some (1, ⟨1, one_ne_zero⟩) := rfl
+instance instSubsingleton_of_subsingleton [Subsingleton S] :
+    Subsingleton (MonoidProductMeadow R S) :=
+  ⟨fun a b ↦ by
+    cases a with
+    | none => cases b with
+      | none => rfl
+      | some q => exact False.elim (q.2.2 (Subsingleton.elim _ _))
+    | some p => exact False.elim (p.2.2 (Subsingleton.elim _ _))⟩
+
+@[simp] theorem zero_def [Nontrivial S] :
+    (0 : MonoidProductMeadow R S) = some (0, ⟨1, one_ne_zero⟩) :=
+  dite_eq_left (one_ne_zero : (1 : S) ≠ 0)
+
+@[simp] theorem one_def [Nontrivial S] :
+    (1 : MonoidProductMeadow R S) = some (1, ⟨1, one_ne_zero⟩) :=
+  dite_eq_left (one_ne_zero : (1 : S) ≠ 0)
+
+@[simp] theorem zero_def_of_subsingleton [Subsingleton S] :
+    (0 : MonoidProductMeadow R S) = none :=
+  Subsingleton.elim _ _
+
+@[simp] theorem one_def_of_subsingleton [Subsingleton S] :
+    (1 : MonoidProductMeadow R S) = none :=
+  Subsingleton.elim _ _
 
 end ZeroOneInstances
 
-section IdempotentProduct
-variable {R : Type u} {S : Type v} [CommRing R] [Nontrivial R]
-  [CommMonoidWithZero S] [Nontrivial S] [IsIdempotentCommMonoidWithZero S]
+section IdempotentPreMeadow
+variable {R : Type u} {S : Type v} [CommRing R]
+  [CommMonoidWithZero S] [IsIdempotentCommMonoidWithZero S]
 
-/-- Canonical `PreMeadow` instance on `MonoidProductMeadow R S`. -/
+/-- Canonical `PreMeadow` instance on `MonoidProductMeadow R S` (holding without any
+nontriviality hypotheses on `R` or `S`). -/
 noncomputable instance instPreMeadow : PreMeadow (MonoidProductMeadow R S) where
   add_assoc u v w := by
     classical
@@ -290,18 +325,24 @@ noncomputable instance instPreMeadow : PreMeadow (MonoidProductMeadow R S) where
                   (_root_.add_assoc p.1 q.1 r.1) (mul_assoc p.2.1 q.2.1 r.2.1)
   zero_add u := by
     classical
-    cases u with
-    | none => rfl
-    | some p =>
-      change addOp (some (0, ⟨1, one_ne_zero⟩)) (some p) = some p
-      simp only [addOp, one_mul, p.2.2, ↓reduceDIte, _root_.zero_add]
+    rcases subsingleton_or_nontrivial S with _ | _
+    · exact Subsingleton.elim _ _
+    · rw [zero_def]
+      cases u with
+      | none => rfl
+      | some p =>
+        change addOp (some (0, ⟨1, one_ne_zero⟩)) (some p) = some p
+        simp only [addOp, one_mul, p.2.2, ↓reduceDIte, _root_.zero_add]
   add_zero u := by
     classical
-    cases u with
-    | none => rfl
-    | some p =>
-      change addOp (some p) (some (0, ⟨1, one_ne_zero⟩)) = some p
-      simp only [addOp, mul_one, p.2.2, ↓reduceDIte, _root_.add_zero]
+    rcases subsingleton_or_nontrivial S with _ | _
+    · exact Subsingleton.elim _ _
+    · rw [zero_def]
+      cases u with
+      | none => rfl
+      | some p =>
+        change addOp (some p) (some (0, ⟨1, one_ne_zero⟩)) = some p
+        simp only [addOp, mul_one, p.2.2, ↓reduceDIte, _root_.add_zero]
   nsmul := nsmulRec
   add_comm u v := by
     classical
@@ -345,18 +386,24 @@ noncomputable instance instPreMeadow : PreMeadow (MonoidProductMeadow R S) where
                   (_root_.mul_assoc p.1 q.1 r.1) (mul_assoc p.2.1 q.2.1 r.2.1)
   one_mul u := by
     classical
-    cases u with
-    | none => rfl
-    | some p =>
-      change mulOp (some (1, ⟨1, one_ne_zero⟩)) (some p) = some p
-      simp only [mulOp, one_mul, p.2.2, ↓reduceDIte, _root_.one_mul]
+    rcases subsingleton_or_nontrivial S with _ | _
+    · exact Subsingleton.elim _ _
+    · rw [one_def]
+      cases u with
+      | none => rfl
+      | some p =>
+        change mulOp (some (1, ⟨1, one_ne_zero⟩)) (some p) = some p
+        simp only [mulOp, one_mul, p.2.2, ↓reduceDIte, _root_.one_mul]
   mul_one u := by
     classical
-    cases u with
-    | none => rfl
-    | some p =>
-      change mulOp (some p) (some (1, ⟨1, one_ne_zero⟩)) = some p
-      simp only [mulOp, mul_one, p.2.2, ↓reduceDIte, _root_.mul_one]
+    rcases subsingleton_or_nontrivial S with _ | _
+    · exact Subsingleton.elim _ _
+    · rw [one_def]
+      cases u with
+      | none => rfl
+      | some p =>
+        change mulOp (some p) (some (1, ⟨1, one_ne_zero⟩)) = some p
+        simp only [mulOp, mul_one, p.2.2, ↓reduceDIte, _root_.mul_one]
   npow := npowRec
   mul_comm u v := by
     classical
@@ -441,33 +488,48 @@ noncomputable instance instPreMeadow : PreMeadow (MonoidProductMeadow R S) where
   sub_eq_add_neg _ _ := rfl
   add_neg_eq_zero_mul u := by
     classical
-    cases u with
-    | none => rfl
-    | some p =>
-      change addOp (some p) (some (-p.1, p.2)) = mulOp (some (0, ⟨1, one_ne_zero⟩)) (some p)
-      simp only [addOp, mulOp, IsIdempotentCommMonoidWithZero.mul_self p.2.1, p.2.2, ↓reduceDIte,
-        one_mul, add_neg_cancel, MulZeroClass.zero_mul]
+    rcases subsingleton_or_nontrivial S with _ | _
+    · exact Subsingleton.elim _ _
+    · rw [zero_def]
+      cases u with
+      | none => rfl
+      | some p =>
+        change addOp (some p) (some (-p.1, p.2)) = mulOp (some (0, ⟨1, one_ne_zero⟩)) (some p)
+        simp only [addOp, mulOp, IsIdempotentCommMonoidWithZero.mul_self p.2.1, p.2.2, ↓reduceDIte,
+          one_mul, add_neg_cancel, MulZeroClass.zero_mul]
   zero_mul_add u v := by
     classical
-    cases u with
-    | none => rfl
-    | some p => cases v with
-      | none => simp
-      | some q =>
-        change mulOp (some (0, ⟨1, one_ne_zero⟩)) (addOp (some p) (some q)) =
-          mulOp (mulOp (some (0, ⟨1, one_ne_zero⟩)) (some p)) (some q)
-        by_cases hpq : p.2.1 * q.2.1 = 0
-        · simp [addOp, mulOp, one_mul, p.2.2, hpq]
-        · simp only [addOp, mulOp, one_mul, p.2.2, hpq, ↓reduceDIte]
-          exact option_some_prod_ext R S _ _ _ _ (by simp) rfl
+    rcases subsingleton_or_nontrivial S with _ | _
+    · exact Subsingleton.elim _ _
+    · rw [zero_def]
+      cases u with
+      | none => rfl
+      | some p => cases v with
+        | none => simp
+        | some q =>
+          change mulOp (some (0, ⟨1, one_ne_zero⟩)) (addOp (some p) (some q)) =
+            mulOp (mulOp (some (0, ⟨1, one_ne_zero⟩)) (some p)) (some q)
+          by_cases hpq : p.2.1 * q.2.1 = 0
+          · simp [addOp, mulOp, one_mul, p.2.2, hpq]
+          · simp only [addOp, mulOp, one_mul, p.2.2, hpq, ↓reduceDIte]
+            exact option_some_prod_ext R S _ _ _ _ (by simp) rfl
 
-omit [Nontrivial R] [IsIdempotentCommMonoidWithZero S] in
+omit [IsIdempotentCommMonoidWithZero S] in
 /-- Zero-multiplication formula `0 * some (x, a) = some (0, a)` in `MonoidProductMeadow R S`. -/
 theorem zero_mul_some (x : R) (a : {s : S // s ≠ 0}) :
     (0 : MonoidProductMeadow R S) * (some (x, a)) = some (0, a) := by
   classical
+  have h1 : (1 : S) ≠ 0 := fun h ↦ a.2 (by rw [← one_mul a.1, h, zero_mul])
+  have _ : Nontrivial S := ⟨⟨1, 0, h1⟩⟩
+  rw [zero_def]
   change mulOp (some (0, ⟨1, one_ne_zero⟩)) (some (x, a)) = some (0, a)
   simp only [mulOp, one_mul, a.2, ↓reduceDIte, MulZeroClass.zero_mul]
+
+end IdempotentPreMeadow
+
+section IdempotentProduct
+variable {R : Type u} {S : Type v} [CommRing R] [Nontrivial R]
+  [CommMonoidWithZero S] [IsIdempotentCommMonoidWithZero S]
 
 /-- Canonical `PreMeadowWithA` instance on `MonoidProductMeadow R S` with `abf = none`. -/
 noncomputable instance instPreMeadowWithA : PreMeadowWithA (MonoidProductMeadow R S) where
@@ -480,60 +542,67 @@ noncomputable instance instPreMeadowWithA : PreMeadowWithA (MonoidProductMeadow 
       rw [zero_mul_some] at hx
       cases hx
   eq_abf_of_fiber_subsingleton {z} hz hsub := by
-    cases z with
-    | none => rfl
-    | some p =>
-      exfalso
-      rw [zero_mul_some] at hz
-      have h0 : (0 : MonoidProductMeadow R S) * some ((0 : R), p.2) = some p :=
-        (zero_mul_some (R := R) 0 p.2).trans hz
-      have h1 : (0 : MonoidProductMeadow R S) * some ((1 : R), p.2) = some p :=
-        (zero_mul_some (R := R) 1 p.2).trans hz
-      have h01 := hsub (some ((0 : R), p.2)) (some ((1 : R), p.2)) h0 h1
-      exact zero_ne_one (congrArg Prod.fst (Option.some.inj h01))
+    rcases subsingleton_or_nontrivial S with _ | _
+    · exact Subsingleton.elim _ _
+    · cases z with
+      | none => rfl
+      | some p =>
+        exfalso
+        rw [zero_mul_some] at hz
+        have h0 : (0 : MonoidProductMeadow R S) * some ((0 : R), p.2) = some p :=
+          (zero_mul_some (R := R) 0 p.2).trans hz
+        have h1 : (0 : MonoidProductMeadow R S) * some ((1 : R), p.2) = some p :=
+          (zero_mul_some (R := R) 1 p.2).trans hz
+        have h01 := hsub (some ((0 : R), p.2)) (some ((1 : R), p.2)) h0 h1
+        exact zero_ne_one (congrArg Prod.fst (Option.some.inj h01))
   add_abf x := add_none x
 
 @[simp] theorem abf_eq_none : (abf : MonoidProductMeadow R S) = none := rfl
 
 /-- `MonoidProductMeadow R S` is always flasque. -/
 theorem isFlasque : IsFlasque (MonoidProductMeadow R S) := by
-  rw [isFlasque_iff_surjective_from_top]
-  intro e y
-  rcases y with ⟨z, hz⟩
-  cases z with
-  | none =>
-    refine ⟨0, Fiber.ext ?_⟩
-    change (0 : Fiber (MonoidProductMeadow R S) ⊤).val + e.val = none
-    rw [← hz, mul_none, add_none]
-  | some p =>
-    have heval : e.val = some (0, p.2) := by
-      rw [← hz, zero_mul_some]
-    refine ⟨⟨some (p.1, ⟨1, one_ne_zero⟩), by rw [zero_mul_some]; rfl⟩, Fiber.ext ?_⟩
-    change some (p.1, ⟨1, one_ne_zero⟩) + e.val = some p
-    rw [heval]
-    classical
-    change addOp (some (p.1, ⟨1, one_ne_zero⟩)) (some (0, p.2)) = some p
-    simp only [addOp, one_mul, p.2.2, ↓reduceDIte, _root_.add_zero]
+  rcases subsingleton_or_nontrivial S with _ | _
+  · intro e₁ e₂ _ y
+    exact ⟨⟨e₂.val, e₂.zero_mul_val⟩, Fiber.ext (Subsingleton.elim _ _)⟩
+  · rw [isFlasque_iff_surjective_from_top]
+    intro e y
+    rcases y with ⟨z, hz⟩
+    cases z with
+    | none =>
+      refine ⟨0, Fiber.ext ?_⟩
+      change (0 : Fiber (MonoidProductMeadow R S) ⊤).val + e.val = none
+      rw [← hz, mul_none, add_none]
+    | some p =>
+      have heval : e.val = some (0, p.2) := by
+        rw [← hz, zero_mul_some]
+      refine ⟨⟨some (p.1, ⟨1, one_ne_zero⟩),
+        by rw [zero_mul_some, ZeroMul.val_top, zero_def]⟩, Fiber.ext ?_⟩
+      change some (p.1, ⟨1, one_ne_zero⟩) + e.val = some p
+      rw [heval]
+      classical
+      change addOp (some (p.1, ⟨1, one_ne_zero⟩)) (some (0, p.2)) = some p
+      simp only [addOp, one_mul, p.2.2, ↓reduceDIte, _root_.add_zero]
 
-/-- Canonical `CommonMeadow` instance on `MonoidProductMeadow R S` (`Proposition 3.10`,
-`\label{P:idempotent}`). -/
+/-- Canonical `CommonMeadow` instance on `MonoidProductMeadow R S` (`Proposition 3.10`). -/
 noncomputable instance instCommonMeadow : CommonMeadow (MonoidProductMeadow R S) where
   inv := Inv.inv
   mul_inv_eq x := by
     classical
-    cases x with
-    | none => simp
-    | some p =>
-      rw [inv_some]
-      by_cases hx : IsUnit p.1
-      · simp only [invSome, hx, ↓reduceDIte]
-        change mulOp (some p) (some (hx.unit⁻¹.val, p.2)) =
-          addOp (some (1, ⟨1, one_ne_zero⟩))
-            (mulOp (some (0, ⟨1, one_ne_zero⟩)) (some (hx.unit⁻¹.val, p.2)))
-        simp only [mulOp, addOp, IsIdempotentCommMonoidWithZero.mul_self p.2.1, one_mul, p.2.2,
-          ↓reduceDIte, MulZeroClass.zero_mul, _root_.add_zero]
-        exact option_some_prod_ext R S _ _ _ _ hx.mul_val_inv rfl
-      · simp only [invSome, hx, ↓reduceDIte, mul_none, add_none]
+    rcases subsingleton_or_nontrivial S with _ | _
+    · exact Subsingleton.elim _ _
+    · cases x with
+      | none => simp
+      | some p =>
+        rw [inv_some]
+        by_cases hx : IsUnit p.1
+        · simp only [invSome, hx, ↓reduceDIte, one_def, zero_def]
+          change mulOp (some p) (some (hx.unit⁻¹.val, p.2)) =
+            addOp (some (1, ⟨1, one_ne_zero⟩))
+              (mulOp (some (0, ⟨1, one_ne_zero⟩)) (some (hx.unit⁻¹.val, p.2)))
+          simp only [mulOp, addOp, IsIdempotentCommMonoidWithZero.mul_self p.2.1, one_mul, p.2.2,
+            ↓reduceDIte, MulZeroClass.zero_mul, _root_.add_zero]
+          exact option_some_prod_ext R S _ _ _ _ hx.mul_val_inv rfl
+        · simp only [invSome, hx, ↓reduceDIte, mul_none, add_none]
   mul_inv x y := by
     classical
     cases x with
@@ -572,25 +641,121 @@ noncomputable instance instCommonMeadow : CommonMeadow (MonoidProductMeadow R S)
             simp only [invSome, hx, hxy, ↓reduceDIte, none_mul]
   inv_one_add_zero_mul x := by
     classical
-    cases x with
-    | none => simp
-    | some p =>
-      have h1 : (1 : MonoidProductMeadow R S) + 0 * some p = some (1, p.2) := by
-        change addOp (some (1, ⟨1, one_ne_zero⟩))
-          (mulOp (some (0, ⟨1, one_ne_zero⟩)) (some p)) = some (1, p.2)
-        simp only [addOp, mulOp, one_mul, p.2.2, ↓reduceDIte, MulZeroClass.zero_mul,
-          _root_.add_zero]
-      rw [h1, inv_some]
-      simp only [invSome, isUnit_one, ↓reduceDIte]
-      refine option_some_prod_ext R S _ _ _ _ ?_ rfl
-      have hu : (isUnit_one (M := R)).unit = 1 := Units.ext rfl
-      rw [hu, InvOneClass.inv_one, Units.val_one]
+    rcases subsingleton_or_nontrivial S with _ | _
+    · exact Subsingleton.elim _ _
+    · cases x with
+      | none => simp
+      | some p =>
+        have h1 : (1 : MonoidProductMeadow R S) + 0 * some p = some (1, p.2) := by
+          rw [one_def, zero_def]
+          change addOp (some (1, ⟨1, one_ne_zero⟩))
+            (mulOp (some (0, ⟨1, one_ne_zero⟩)) (some p)) = some (1, p.2)
+          simp only [addOp, mulOp, one_mul, p.2.2, ↓reduceDIte, MulZeroClass.zero_mul,
+            _root_.add_zero]
+        rw [h1, inv_some]
+        simp only [invSome, isUnit_one, ↓reduceDIte]
+        refine option_some_prod_ext R S _ _ _ _ ?_ rfl
+        have hu : (isUnit_one (M := R)).unit = 1 := Units.ext rfl
+        rw [hu, InvOneClass.inv_one, Units.val_one]
   inv_zero_eq_abf := by
     classical
-    rw [abf_eq_none, zero_def, inv_some]
-    simp only [invSome, isUnit_zero_iff, zero_ne_one, ↓reduceDIte]
+    rcases subsingleton_or_nontrivial S with _ | _
+    · exact Subsingleton.elim _ _
+    · rw [abf_eq_none, zero_def, inv_some]
+      simp only [invSome, isUnit_zero_iff, zero_ne_one, ↓reduceDIte]
 
 end IdempotentProduct
+
+section SubsingletonBase
+variable (R : Type u) (S : Type v) [CommRing R]
+  [CommMonoidWithZero S] [Subsingleton S] [IsIdempotentCommMonoidWithZero S]
+
+/-- When `S` is trivial (`Subsingleton S`), `MonoidProductMeadow R S = {none}` carries a canonical
+`PreMeadowWithA` structure without requiring `Nontrivial R`. -/
+@[instance_reducible]
+noncomputable def preMeadowWithAOfSubsingleton : PreMeadowWithA (MonoidProductMeadow R S) where
+  abf := none
+  zero_mul_abf := Subsingleton.elim _ _
+  eq_abf_of_zero_mul_eq_abf _ := Subsingleton.elim _ _
+  eq_abf_of_fiber_subsingleton _ _ := Subsingleton.elim _ _
+  add_abf _ := Subsingleton.elim _ _
+
+/-- When `S` is trivial (`Subsingleton S`), `MonoidProductMeadow R S = {none}` carries a canonical
+`CommonMeadow` structure without requiring `Nontrivial R`. -/
+@[instance_reducible]
+noncomputable def commonMeadowOfSubsingleton : CommonMeadow (MonoidProductMeadow R S) :=
+  let _ := preMeadowWithAOfSubsingleton R S
+  { inv := Inv.inv
+    mul_inv_eq _ := Subsingleton.elim _ _
+    mul_inv _ _ := Subsingleton.elim _ _
+    inv_one_add_zero_mul _ := Subsingleton.elim _ _
+    inv_zero_eq_abf := Subsingleton.elim _ _ }
+
+/-- When `S` is trivial (`Subsingleton S`), `MonoidProductMeadow R S` is a common meadow even if `R`
+is the zero ring. -/
+theorem isCommonMeadow_of_subsingleton :
+    let _ := preMeadowWithAOfSubsingleton R S
+    PreMeadowWithA.IsCommonMeadow (MonoidProductMeadow R S) := by
+  let _ := commonMeadowOfSubsingleton R S
+  exact CommonMeadow.isCommonMeadow
+
+/-- When `S` is trivial (`Subsingleton S`), `MonoidProductMeadow R S` is flasque even if `R` is the
+zero ring. -/
+theorem isFlasque_of_subsingleton :
+    let _ := preMeadowWithAOfSubsingleton R S
+    IsFlasque (MonoidProductMeadow R S) := by
+  dsimp only
+  intro e₁ e₂ _ y
+  exact ⟨⟨e₂.val, e₂.zero_mul_val⟩, Fiber.ext (Subsingleton.elim _ _)⟩
+
+end SubsingletonBase
+
+section TrivialRingCounterexample
+
+/-- When `R` is the zero ring (`Subsingleton R`) and `S` is nontrivial (`Nontrivial S`),
+`MonoidProductMeadow R S` has `0 = 1 = some (0, 1) ≠ none`, so every element has a singleton
+fiber `{y | 0 * y = z} = {z}` and `MonoidProductMeadow R S` fails `PreMeadow.IsPreMeadowWithA`
+(and hence cannot carry a `PreMeadowWithA` or `CommonMeadow` structure). -/
+theorem not_isPreMeadowWithA_of_subsingleton_of_nontrivial
+    (R : Type u) (S : Type v) [CommRing R] [Subsingleton R]
+    [CommMonoidWithZero S] [Nontrivial S] [IsIdempotentCommMonoidWithZero S] :
+    ¬ _root_.PreMeadow.IsPreMeadowWithA (MonoidProductMeadow R S) := by
+  rintro ⟨a, _, _, huniq, _⟩
+  have h01 : (0 : MonoidProductMeadow R S) = 1 := by
+    rw [zero_def, one_def, Subsingleton.elim (0 : R) 1]
+  have hsing : ∀ z : MonoidProductMeadow R S,
+      (∃ w : MonoidProductMeadow R S, 0 * w = z) ∧
+        ∀ x y : MonoidProductMeadow R S, 0 * x = z → 0 * y = z → x = y := by
+    intro z
+    refine ⟨⟨z, by rw [h01, one_mul]⟩, fun x y hx hy ↦ ?_⟩
+    rw [h01, one_mul] at hx hy
+    exact hx.trans hy.symm
+  have hnone : (none : MonoidProductMeadow R S) = a :=
+    huniq none (hsing none).1 (hsing none).2
+  have hzero : (0 : MonoidProductMeadow R S) = a :=
+    huniq 0 (hsing 0).1 (hsing 0).2
+  rw [zero_def] at hzero
+  exact absurd (hnone.trans hzero.symm) nofun
+
+/-- Exact characterization of when `MonoidProductMeadow R S` is a pre-meadow with `abf`:
+`IsPreMeadowWithA (MonoidProductMeadow R S) ↔ Subsingleton S ∨ Nontrivial R`. -/
+theorem isPreMeadowWithA_iff_subsingleton_or_nontrivial
+    (R : Type u) (S : Type v) [CommRing R]
+    [CommMonoidWithZero S] [IsIdempotentCommMonoidWithZero S] :
+    _root_.PreMeadow.IsPreMeadowWithA (MonoidProductMeadow R S) ↔
+      Subsingleton S ∨ Nontrivial R := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · rcases subsingleton_or_nontrivial S with hS | _
+    · exact Or.inl hS
+    · rcases subsingleton_or_nontrivial R with _ | hR
+      · exact False.elim (not_isPreMeadowWithA_of_subsingleton_of_nontrivial R S h)
+      · exact Or.inr hR
+  · rcases h with _ | _
+    · let _ := preMeadowWithAOfSubsingleton R S
+      exact _root_.PreMeadowWithA.isPreMeadowWithA
+    · exact _root_.PreMeadowWithA.isPreMeadowWithA
+
+end TrivialRingCounterexample
 
 end MonoidProductMeadow
 
@@ -598,16 +763,16 @@ end MonoidProductMeadow
 
 /-- Type synonym equipping an idempotent commutative monoid with zero `S` with the natural
 meet-semilattice partial order `a ≤ b ↔ a * b = a` (`⊤ = 1`, `⊥ = 0`, `a ⊓ b = a * b`). -/
-def IdemMonoidWithZeroOrder (S : Type v) : Type v := S
+@[expose] def IdemMonoidWithZeroOrder (S : Type v) : Type v := S
 
 namespace IdemMonoidWithZeroOrder
 
 /-- Equivalence between `S` and `IdemMonoidWithZeroOrder S`. -/
-def equiv (S : Type v) : S ≃ IdemMonoidWithZeroOrder S := Equiv.refl S
+@[expose] def equiv (S : Type v) : S ≃ IdemMonoidWithZeroOrder S := Equiv.refl S
 
 /-- Meet-semilattice structure on `IdemMonoidWithZeroOrder S` induced by an idempotent commutative
 monoid with zero `(S, *, 1, 0)` (`a ≤ b ↔ a * b = a`, `a ⊓ b = a * b`). -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def semilatticeInf (S : Type v) [CommMonoidWithZero S] [IsIdempotentCommMonoidWithZero S] :
     SemilatticeInf (IdemMonoidWithZeroOrder S) where
   le a b := ((equiv S).symm a) * ((equiv S).symm b) = (equiv S).symm a
@@ -653,7 +818,7 @@ def semilatticeInf (S : Type v) [CommMonoidWithZero S] [IsIdempotentCommMonoidWi
       _ = (equiv S).symm c := hcb
 
 /-- Bounded-order structure on `IdemMonoidWithZeroOrder S` (`⊤ = 1`, `⊥ = 0`). -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def boundedOrder (S : Type v) [CommMonoidWithZero S] [IsIdempotentCommMonoidWithZero S] :
     let _ := semilatticeInf S
     BoundedOrder (IdemMonoidWithZeroOrder S) :=
@@ -680,7 +845,7 @@ def commMonoidWithZeroOfBoundedSemilatticeInf (L : Type v) [SemilatticeInf L] [B
 
 /-- Ideal of `R` equal to `⊤` at `i = ⊥` and `⊥` at `i ≠ ⊥`, so `R ⧸ constIdeal R i` is trivial at
 `⊥` and canonically isomorphic to `R` at every `i ≠ ⊥`. -/
-def constIdeal (R : Type u) [CommRing R] {L : Type v} [Preorder L] [OrderBot L]
+@[expose] def constIdeal (R : Type u) [CommRing R] {L : Type v} [Preorder L] [OrderBot L]
     (i : L) : Ideal R where
   carrier := { r : R | i ≠ ⊥ → r = 0 }
   add_mem' {a b} ha hb hi := by rw [ha hi, hb hi, add_zero]
@@ -690,7 +855,7 @@ def constIdeal (R : Type u) [CommRing R] {L : Type v} [Preorder L] [OrderBot L]
 /-- Constant-`R` directed ring system over a bounded meet-semilattice `L`, placing
 `R ⧸ constIdeal R i` at each `i : L` (trivial at `⊥` and canonically `R` for `i ≠ ⊥`) and
 canonical quotient transition maps along `j ≤ i` (`line 604`). -/
-def constDirectedRingLattice (R : Type u) [CommRing R] [Nontrivial R]
+@[expose] def constDirectedRingLattice (R : Type u) [CommRing R] [Nontrivial R]
     (L : Type v) [SemilatticeInf L] [BoundedOrder L] :
     DirectedRingLattice.{v, u} L where
   ring i := R ⧸ constIdeal R i
@@ -719,7 +884,7 @@ private theorem bot_meadow_ext {L : Type v} [SemilatticeInf L] [BoundedOrder L]
 /-- `MonoidProductMeadow R S` is isomorphic as a pre-meadow to the constant-`R` directed ring
 system over `IdemMonoidWithZeroOrder S` (`line 604`). -/
 noncomputable def prodEquivConstDirectedRingLattice {R : Type u} [CommRing R] [Nontrivial R]
-    {S : Type v} [CommMonoidWithZero S] [Nontrivial S] [IsIdempotentCommMonoidWithZero S] :
+    {S : Type v} [CommMonoidWithZero S] [IsIdempotentCommMonoidWithZero S] :
     let _ := semilatticeInf S
     let _ := boundedOrder S
     PreMeadowEquiv (MonoidProductMeadow R S)
@@ -761,10 +926,18 @@ noncomputable def prodEquivConstDirectedRingLattice {R : Type u} [CommRing R] [N
           change Ideal.Quotient.mk (@constIdeal R _ _ _ (boundedOrder S).toOrderBot i)
             (Quotient.liftOn' x' id _) = x'
           exact Quotient.inductionOn' x' fun _ ↦ rfl
-      map_zero' :=
-        DirectedRingLattice.Meadow.ext htop (heq_of_eq rfl)
-      map_one' :=
-        DirectedRingLattice.Meadow.ext htop (heq_of_eq rfl)
+      map_zero' := by
+        rcases subsingleton_or_nontrivial S with _ | _
+        · rw [MonoidProductMeadow.zero_def_of_subsingleton]
+          exact bot_meadow_ext rfl (Subsingleton.elim (1 : S) 0)
+        · rw [MonoidProductMeadow.zero_def]
+          exact DirectedRingLattice.Meadow.ext htop (heq_of_eq rfl)
+      map_one' := by
+        rcases subsingleton_or_nontrivial S with _ | _
+        · rw [MonoidProductMeadow.one_def_of_subsingleton]
+          exact bot_meadow_ext rfl (Subsingleton.elim (1 : S) 0)
+        · rw [MonoidProductMeadow.one_def]
+          exact DirectedRingLattice.Meadow.ext htop (heq_of_eq rfl)
       map_add' := fun u v ↦ by
         cases u with
         | none =>

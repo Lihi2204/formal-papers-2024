@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tara Esmaeilbeig, Kumar Vijay Mishra,
    Mojtaba Soltanalian, "Beyond Diagonal RIS: Key to Next-Generation Integrated Sensing and
-   Communications?", arXiv:2402.14157 (v1), https://arxiv.org/abs/2402.14157. Original paper
+   Communications?", arXiv:2402.14157 (v2), https://arxiv.org/abs/2402.14157. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2402_14157.SystemModel
 /-!
 # Quadratic and Quartic SNR Representations and Surrogate Problem Equivalence
 
-This module formalizes Section III of `arXiv:2402.14157v1`: the design problem `\mathcal{P}_1`,
+This module formalizes Section III of `arXiv:2402.14157v2`: the design problem `\mathcal{P}_1`,
 the quadratic representation of the communications SNR with respect to `\boldsymbol{\phi} =
 \mathrm{vech}(\mathbf{\Phi})` (Lemma 1), the quartic representation of the radar sensing SNR with
 respect to `\boldsymbol{\phi}` (Lemma 2), the latent-variable quadratic surrogate objective
@@ -46,7 +46,7 @@ and the auxiliary-variable Problem `\mathcal{P}_2`.
   `\mathrm{SNR}_r = \boldsymbol{\phi}^{\mathrm{H}}\bar{\mathbf{Q}}(\mathbf{\Phi})\boldsymbol{\phi}`
   for any symmetric scattering matrix `\mathbf{\Phi}`.
 * `Papers.arxiv_2402_14157.surrogateObj`, `Papers.arxiv_2402_14157.quarticObj`: the latent
-  variable surrogate objective `f(\boldsymbol{\phi}, \boldsymbol{\phi}_0)` (Eq. (13)) and its
+  variable surrogate objective `f(\boldsymbol{\phi}, \boldsymbol{\phi}_0)` (Eq. (14)) and its
   diagonal reduction `f(\boldsymbol{\phi}, \boldsymbol{\phi}) = f(\boldsymbol{\phi})`.
 * `Papers.arxiv_2402_14157.IsFeasibleP1Literal`,
   `Papers.arxiv_2402_14157.not_unitary_of_unimodular_entries`,
@@ -55,7 +55,7 @@ and the auxiliary-variable Problem `\mathcal{P}_2`.
   `Papers.arxiv_2402_14157.isOptimalP1_iff_isOptimalP2`: proof that unscaled unitarity
   `\mathbf{\Phi}^{\mathrm{H}}\mathbf{\Phi} = \mathbf{I}_L` is incompatible with unit-modulus
   entries `\mathbf{\Phi} \in \mathbf{\Omega}_M^{L \times L}` for `L \ge 2`, repaired
-  scaled-unitarity design problems `\mathcal{P}_1` (Eq. (7)) and `\mathcal{P}_2` (Eqs. (14)–(16)),
+  scaled-unitarity design problems `\mathcal{P}_1` (Eq. (7)) and `\mathcal{P}_2` (Eqs. (15)–(17)),
   and their equivalence.
 
 ## Source correspondence
@@ -65,21 +65,21 @@ and the auxiliary-variable Problem `\mathcal{P}_2`.
   `IsOptimalP1`.
 * Section III, Lemma 1, Eqs. (8)–(9): `hatP`, `tildeQ`,
   `qVec`, `commChannel_vec_eq`, `snrComm_eq_quadratic`, `snrComm_ofReal_eq_quadratic`.
-* Section III, Lemma 2, Eqs. (10)–(12): `barP`, `barQ`,
+* Section III, Lemma 2, Eqs. (10)–(13): `barP`, `barQ`,
   `radarRespMatrix_vec_eq`, `snrRadar_eq_quartic`, `snrRadar_ofReal_eq_quartic`.
-* Section III, Eq. (13): `surrogateObj`, `quarticObj`, `surrogateObj_self`,
+* Section III, Eq. (14): `surrogateObj`, `quarticObj`, `surrogateObj_self`,
   `snrTotal_eq_surrogateObj_add_const`.
-* Section III, Eqs. (14)–(16):
+* Section III, Eqs. (15)–(17):
   `IsFeasibleP2`, `IsOptimalP2`, `IsFeasibleP1.toIsFeasibleP2`, `IsFeasibleP2.toIsFeasibleP1`,
   `isOptimalP1_iff_isOptimalP2`.
 
 ## Formalization Notes
 
-* In Eq. (7) (`\label{eq:opt1}`, `main.tex`, lines 134–136) and Eqs. (14)–(16) (`\label{eq:opt2}`,
-  `main.tex`, lines 201–206), the feasible set simultaneously requires every matrix entry to have
-  unit modulus (`\mathbf{\Phi} \in \mathbf{\Omega}_M^{L \times L} \subseteq
-  \mathbf{\Omega}^{L \times L}`) and unscaled unitarity `\mathbf{\Phi}^{\mathrm{H}}\mathbf{\Phi} =
-  \mathbf{I}_L`. For `L \ge 2`, any matrix with unit-modulus entries has diagonal Gram entries
+* In Eq. (7) (`main.tex`, lines 134–136) and Eqs. (15)–(17) (`main.tex`, lines 201–206), the
+  feasible set simultaneously requires every matrix entry to have unit modulus
+  (`\mathbf{\Phi} \in \mathbf{\Omega}_M^{L \times L} \subseteq \mathbf{\Omega}^{L \times L}`) and
+  unscaled unitarity `\mathbf{\Phi}^{\mathrm{H}}\mathbf{\Phi} = \mathbf{I}_L`. For `L \ge 2`, any
+  matrix with unit-modulus entries has diagonal Gram entries
   `(\mathbf{\Phi}^{\mathrm{H}}\mathbf{\Phi})_{ll} = \sum_{k=1}^L |\Phi_{kl}|^2 = L \neq 1`, making
   the literal feasible set `IsFeasibleP1Literal` empty (`not_unitary_of_unimodular_entries`,
   `not_isFeasibleP1Literal_of_two_le`). Scaling the unitarity relation for unimodular-entry
@@ -100,7 +100,7 @@ and the auxiliary-variable Problem `\mathcal{P}_2`.
   in `snrComm_ne_quadratic_literal_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Kronecker
 
@@ -158,7 +158,7 @@ noncomputable def hatP (σcSq : ℝ) (P : Matrix (Fin N) (Fin K) ℂ) :
 
 theorem hatP_def (σcSq : ℝ) (P : Matrix (Fin N) (Fin K) ℂ) :
     hatP σcSq P = ((1 / σcSq : ℝ) : ℂ) •
-      ((Pᵀ ⊗ₖ (1 : Matrix (Fin K) (Fin K) ℂ))ᴴ * (Pᵀ ⊗ₖ (1 : Matrix (Fin K) (Fin K) ℂ))) :=
+      ((Pᵀ ⊗ₖ (1 : Matrix (Fin K) (Fin K) ℂ))ᴴ * (Pᵀ ⊗ₖ (1 : Matrix (Fin K) (Fin K) ℂ))) := by
   rfl
 
 /-- The matrix `\widehat{\mathbf{P}}` is Hermitian (`\widehat{\mathbf{P}}^{\mathrm{H}} =
@@ -180,7 +180,7 @@ theorem tildeQ_def (σcSq : ℝ) (H : Matrix (Fin K) (Fin L) ℂ)
     (G : Matrix (Fin L) (Fin N) ℂ) (P : Matrix (Fin N) (Fin K) ℂ) :
     tildeQ σcSq H G P =
       (duplicationMatrix L ℂ)ᵀ * (Gᵀ ⊗ₖ H)ᴴ * hatP σcSq P * (Gᵀ ⊗ₖ H) *
-        duplicationMatrix L ℂ :=
+        duplicationMatrix L ℂ := by
   rfl
 
 /-- The matrix `\widetilde{\mathbf{Q}}` is Hermitian (`\widetilde{\mathbf{Q}}^{\mathrm{H}} =
@@ -203,7 +203,7 @@ noncomputable def qVec (σcSq : ℝ) (F : Matrix (Fin K) (Fin N) ℂ)
 theorem qVec_def (σcSq : ℝ) (F : Matrix (Fin K) (Fin N) ℂ)
     (H : Matrix (Fin K) (Fin L) ℂ) (G : Matrix (Fin L) (Fin N) ℂ)
     (P : Matrix (Fin N) (Fin K) ℂ) :
-    qVec σcSq F H G P = ((duplicationMatrix L ℂ)ᵀ * (Gᵀ ⊗ₖ H)ᴴ * hatP σcSq P) *ᵥ F.vec :=
+    qVec σcSq F H G P = ((duplicationMatrix L ℂ)ᵀ * (Gᵀ ⊗ₖ H)ᴴ * hatP σcSq P) *ᵥ F.vec := by
   rfl
 
 /-- For any symmetric scattering matrix `\mathbf{\Phi}`, the vectorized effective communications
@@ -302,6 +302,13 @@ noncomputable def tildeQLiteral (σcSq : ℝ) (H : Matrix (Fin K) (Fin L) ℂ)
     Matrix (LowerTriIdx L) (LowerTriIdx L) ℂ :=
   (duplicationMatrix L ℂ)ᵀ * (Gᴴ ⊗ₖ H)ᴴ * hatP σcSq P * (Gᴴ ⊗ₖ H) * duplicationMatrix L ℂ
 
+theorem tildeQLiteral_def (σcSq : ℝ) (H : Matrix (Fin K) (Fin L) ℂ)
+    (G : Matrix (Fin L) (Fin N) ℂ) (P : Matrix (Fin N) (Fin K) ℂ) :
+    tildeQLiteral σcSq H G P =
+      (duplicationMatrix L ℂ)ᵀ * (Gᴴ ⊗ₖ H)ᴴ * hatP σcSq P * (Gᴴ ⊗ₖ H) *
+        duplicationMatrix L ℂ := by
+  rfl
+
 /-- The literal vector `\mathbf{q}_{\mathrm{lit}} = \mathbf{D}_L^{\top}
 (\mathbf{G}^{\mathrm{H}} \otimes \mathbf{H})^{\mathrm{H}} \widehat{\mathbf{P}} \mathbf{f}`
 written in Lemma 1 (`main.tex`, line 144) with `\mathbf{G}^{\mathrm{H}}` in place of
@@ -310,6 +317,13 @@ noncomputable def qVecLiteral (σcSq : ℝ) (F : Matrix (Fin K) (Fin N) ℂ)
     (H : Matrix (Fin K) (Fin L) ℂ) (G : Matrix (Fin L) (Fin N) ℂ)
     (P : Matrix (Fin N) (Fin K) ℂ) : LowerTriIdx L → ℂ :=
   ((duplicationMatrix L ℂ)ᵀ * (Gᴴ ⊗ₖ H)ᴴ * hatP σcSq P) *ᵥ F.vec
+
+theorem qVecLiteral_def (σcSq : ℝ) (F : Matrix (Fin K) (Fin N) ℂ)
+    (H : Matrix (Fin K) (Fin L) ℂ) (G : Matrix (Fin L) (Fin N) ℂ)
+    (P : Matrix (Fin N) (Fin K) ℂ) :
+    qVecLiteral σcSq F H G P =
+      ((duplicationMatrix L ℂ)ᵀ * (Gᴴ ⊗ₖ H)ᴴ * hatP σcSq P) *ᵥ F.vec := by
+  rfl
 
 /-- When `\mathbf{G}` has real entries (`G.map star = G`, so `\mathbf{G}^{\mathrm{H}} =
 \mathbf{G}^{\top}`), the literal Lemma 1 expression with `\mathbf{G}^{\mathrm{H}} \otimes
@@ -391,7 +405,7 @@ noncomputable def barP (σrSq : ℝ) (αT : ℂ) (P : Matrix (Fin N) (Fin K) ℂ
 
 theorem barP_def (σrSq : ℝ) (αT : ℂ) (P : Matrix (Fin N) (Fin K) ℂ) :
     barP σrSq αT P = ((‖αT‖ ^ 2 / σrSq : ℝ) : ℂ) •
-      ((Pᵀ ⊗ₖ (1 : Matrix (Fin N) (Fin N) ℂ))ᴴ * (Pᵀ ⊗ₖ (1 : Matrix (Fin N) (Fin N) ℂ))) :=
+      ((Pᵀ ⊗ₖ (1 : Matrix (Fin N) (Fin N) ℂ))ᴴ * (Pᵀ ⊗ₖ (1 : Matrix (Fin N) (Fin N) ℂ))) := by
   rfl
 
 /-- The matrix `\bar{\mathbf{P}}` is Hermitian (`\bar{\mathbf{P}}^{\mathrm{H}} =
@@ -418,7 +432,7 @@ theorem barQ_def (σrSq : ℝ) (αT : ℂ) (G : Matrix (Fin L) (Fin N) ℂ)
     barQ σrSq αT G Φ a P =
       (duplicationMatrix L ℂ)ᵀ *
         (Gᵀ ⊗ₖ (Gᵀ * Φ * steeringOuter a))ᴴ * barP σrSq αT P *
-        (Gᵀ ⊗ₖ (Gᵀ * Φ * steeringOuter a)) * duplicationMatrix L ℂ :=
+        (Gᵀ ⊗ₖ (Gᵀ * Φ * steeringOuter a)) * duplicationMatrix L ℂ := by
   rfl
 
 /-- The matrix `\bar{\mathbf{Q}}(\mathbf{\Phi})` is Hermitian
@@ -486,7 +500,7 @@ theorem snrRadar_ofReal_eq_quartic (σrSq : ℝ) (αT : ℂ) (G : Matrix (Fin L)
   simp only [Matrix.mul_assoc, Matrix.smul_mul, Matrix.mul_smul]
   rw [Matrix.smul_mulVec, dotProduct_smul, Complex.real_smul]
 
-/-- Real-valued quartic representation of the radar sensing SNR:
+/-- Real-valued quartic representation of the radar sensing SNR (Lemma 2, Eq. (10)):
 for any symmetric scattering matrix `\mathbf{\Phi}` with `\boldsymbol{\phi} =
 \mathrm{vech}(\mathbf{\Phi})`,
 `\mathrm{SNR}_r = \mathrm{Re}(\boldsymbol{\phi}^{\mathrm{H}}\bar{\mathbf{Q}}(\mathbf{\Phi})
@@ -523,7 +537,7 @@ theorem surrogateObj_def (β σcSq σrSq : ℝ) (αT : ℂ)
     surrogateObj β σcSq σrSq αT F H G a P ϕ ϕ₀ =
       β * (star ϕ ⬝ᵥ (barQ σrSq αT G (vecInv (duplicationMatrix L ℂ *ᵥ ϕ₀)) a P *ᵥ ϕ)).re +
         (1 - β) * (star ϕ ⬝ᵥ (tildeQ σcSq H G P *ᵥ ϕ)).re +
-        2 * (1 - β) * (star (qVec σcSq F H G P) ⬝ᵥ ϕ).re :=
+        2 * (1 - β) * (star (qVec σcSq F H G P) ⬝ᵥ ϕ).re := by
   rfl
 
 /-- Quartic objective `f(\boldsymbol{\phi}) = f(\boldsymbol{\phi}, \boldsymbol{\phi})` on the
@@ -534,6 +548,14 @@ noncomputable def quarticObj (β σcSq σrSq : ℝ) (αT : ℂ)
     (ϕ : LowerTriIdx L → ℂ) : ℝ :=
   surrogateObj β σcSq σrSq αT F H G a P ϕ ϕ
 
+theorem quarticObj_def (β σcSq σrSq : ℝ) (αT : ℂ)
+    (F : Matrix (Fin K) (Fin N) ℂ) (H : Matrix (Fin K) (Fin L) ℂ)
+    (G : Matrix (Fin L) (Fin N) ℂ) (a : Fin L → ℂ) (P : Matrix (Fin N) (Fin K) ℂ)
+    (ϕ : LowerTriIdx L → ℂ) :
+    quarticObj β σcSq σrSq αT F H G a P ϕ =
+      surrogateObj β σcSq σrSq αT F H G a P ϕ ϕ := by
+  rfl
+
 /-- Under the equality constraint `\boldsymbol{\phi} = \boldsymbol{\phi}_0`, the surrogate
 objective `f(\boldsymbol{\phi}, \boldsymbol{\phi}_0)` reduces to `f(\boldsymbol{\phi})`. -/
 @[simp]
@@ -542,7 +564,7 @@ theorem surrogateObj_self (β σcSq σrSq : ℝ) (αT : ℂ)
     (G : Matrix (Fin L) (Fin N) ℂ) (a : Fin L → ℂ) (P : Matrix (Fin N) (Fin K) ℂ)
     (ϕ : LowerTriIdx L → ℂ) :
     surrogateObj β σcSq σrSq αT F H G a P ϕ ϕ =
-      quarticObj β σcSq σrSq αT F H G a P ϕ :=
+      quarticObj β σcSq σrSq αT F H G a P ϕ := by
   rfl
 
 /-- For any symmetric scattering matrix `\mathbf{\Phi}` with `\boldsymbol{\phi} =
@@ -563,7 +585,7 @@ theorem snrTotal_eq_surrogateObj_add_const (β σcSq σrSq : ℝ) (αT : ℂ)
 /-- Literal feasibility predicate for Problem `\mathcal{P}_1` as written in Eq. (7) (`main.tex`,
 lines 134–136), combining entrywise unimodularity `\mathbf{\Phi} \in \mathbf{\Omega}_M^{L \times L}`
 with unscaled unitarity `\mathbf{\Phi}^{\mathrm{H}}\mathbf{\Phi} = \mathbf{I}_L`. -/
-def IsFeasibleP1Literal (M : ℕ) (Φ : Matrix (Fin L) (Fin L) ℂ) : Prop :=
+@[expose] def IsFeasibleP1Literal (M : ℕ) (Φ : Matrix (Fin L) (Fin L) ℂ) : Prop :=
   (∀ i j, Φ i j ∈ discretePhaseSet M) ∧ Φᴴ * Φ = 1 ∧ Φ.IsSymm
 
 /-- For `L ≥ 2`, no `L × L` complex matrix with unimodular entries (`\Phi_{kl} \in \mathbf{\Omega}`)
@@ -603,7 +625,7 @@ theorem not_isFeasibleP1Literal_of_two_le (hL : 2 ≤ L) (M : ℕ)
 is unitary, coinciding with `\mathbf{\Phi}^{\mathrm{H}}\mathbf{\Phi} = \mathbf{I}` when `L = 1`
 and allowing complex symmetric Hadamard matrices for `L \ge 2`), and
 `\mathbf{\Phi} = \mathbf{\Phi}^{\top}`. -/
-def IsFeasibleP1 (M : ℕ) (Φ : Matrix (Fin L) (Fin L) ℂ) : Prop :=
+@[expose] def IsFeasibleP1 (M : ℕ) (Φ : Matrix (Fin L) (Fin L) ℂ) : Prop :=
   (∀ i j, Φ i j ∈ discretePhaseSet M) ∧
     Φᴴ * Φ = (L : ℂ) • (1 : Matrix (Fin L) (Fin L) ℂ) ∧ Φ.IsSymm
 
@@ -615,11 +637,11 @@ theorem isFeasibleP1_iff (M : ℕ) (Φ : Matrix (Fin L) (Fin L) ℂ) :
   Iff.rfl
 
 /-- Repaired feasibility predicate for the auxiliary-variable reformulation `\mathcal{P}_2`
-(Eqs. (14)–(16)): `\boldsymbol{\phi} = \boldsymbol{\phi}_0 = \boldsymbol{\phi}_1 =
+(Eqs. (15)–(17)): `\boldsymbol{\phi} = \boldsymbol{\phi}_0 = \boldsymbol{\phi}_1 =
 \mathrm{vech}(\mathbf{U})`, `\mathbf{U} = \mathrm{vec}_{L,L}^{-1}(\mathbf{D}_L\boldsymbol{\phi})`,
 `\mathbf{U}^{\mathrm{H}}\mathbf{U} = L \mathbf{I}_L`, `\boldsymbol{\phi}, \boldsymbol{\phi}_0 \in
 \mathbf{\Omega}^{L(L+1)/2}`, and `\boldsymbol{\phi}_1 \in \mathbf{\Omega}_M^{L(L+1)/2}`. -/
-def IsFeasibleP2 (M : ℕ) (ϕ ϕ₀ ϕ₁ : LowerTriIdx L → ℂ)
+@[expose] def IsFeasibleP2 (M : ℕ) (ϕ ϕ₀ ϕ₁ : LowerTriIdx L → ℂ)
     (U : Matrix (Fin L) (Fin L) ℂ) : Prop :=
   ϕ = ϕ₀ ∧ ϕ₀ = ϕ₁ ∧ ϕ₁ = vech U ∧ U = vecInv (duplicationMatrix L ℂ *ᵥ ϕ) ∧
     Uᴴ * U = (L : ℂ) • (1 : Matrix (Fin L) (Fin L) ℂ) ∧
@@ -632,7 +654,9 @@ theorem IsFeasibleP1.toIsFeasibleP2 {M : ℕ} {Φ : Matrix (Fin L) (Fin L) ℂ}
     (h : IsFeasibleP1 M Φ) :
     IsFeasibleP2 M (vech Φ) (vech Φ) (vech Φ) Φ := by
   rcases h with ⟨hQuant, hUnit, hSymm⟩
-  have hQVec : IsQuantizedVec M (vech Φ) := fun q ↦ hQuant q.1.2 q.1.1
+  have hQVec : IsQuantizedVec M (vech Φ) := fun q ↦ by
+    rw [vech_apply]
+    exact hQuant q.1.2 q.1.1
   refine ⟨rfl, rfl, rfl, (vecInv_duplicationMatrix_mulVec_vech hSymm).symm, hUnit,
     hQVec.isUnimodularVec, hQVec.isUnimodularVec, hQVec⟩
 
@@ -668,7 +692,7 @@ theorem IsFeasibleP2.toIsFeasibleP1 {M : ℕ} {ϕ ϕ₀ ϕ₁ : LowerTriIdx L �
     rw [snrTotal_eq_surrogateObj_add_const β σcSq σrSq αT F H hUSymm G a P, hvechU, hϕ0]
 
 /-- Global optimality predicate for Problem `\mathcal{P}_1` (Eq. (7)). -/
-def IsOptimalP1 (M : ℕ) (β σcSq σrSq : ℝ) (αT : ℂ)
+@[expose] def IsOptimalP1 (M : ℕ) (β σcSq σrSq : ℝ) (αT : ℂ)
     (F : Matrix (Fin K) (Fin N) ℂ) (H : Matrix (Fin K) (Fin L) ℂ)
     (G : Matrix (Fin L) (Fin N) ℂ) (a : Fin L → ℂ) (P : Matrix (Fin N) (Fin K) ℂ)
     (Φ : Matrix (Fin L) (Fin L) ℂ) : Prop :=
@@ -676,8 +700,8 @@ def IsOptimalP1 (M : ℕ) (β σcSq σrSq : ℝ) (αT : ℂ)
     ∀ Φ', IsFeasibleP1 M Φ' →
       snrTotal β σcSq σrSq αT F H Φ' G a P ≤ snrTotal β σcSq σrSq αT F H Φ G a P
 
-/-- Global optimality predicate for Problem `\mathcal{P}_2` (Eqs. (14)–(16)). -/
-def IsOptimalP2 (M : ℕ) (β σcSq σrSq : ℝ) (αT : ℂ)
+/-- Global optimality predicate for Problem `\mathcal{P}_2` (Eqs. (15)–(17)). -/
+@[expose] def IsOptimalP2 (M : ℕ) (β σcSq σrSq : ℝ) (αT : ℂ)
     (F : Matrix (Fin K) (Fin N) ℂ) (H : Matrix (Fin K) (Fin L) ℂ)
     (G : Matrix (Fin L) (Fin N) ℂ) (a : Fin L → ℂ) (P : Matrix (Fin N) (Fin K) ℂ)
     (ϕ ϕ₀ ϕ₁ : LowerTriIdx L → ℂ) (U : Matrix (Fin L) (Fin L) ℂ) : Prop :=

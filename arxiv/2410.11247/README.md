@@ -1,15 +1,17 @@
-# A Unified Framework for Forward and Inverse Problems in Subsurface Imaging using Latent Space Translations (`arXiv:2410.11247v1`)
+# A Unified Framework for Forward and Inverse Problems in Subsurface Imaging using Latent Space Translations (`arXiv:2410.11247v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical foundations, latent-space translation theory,
 architectural specializations, and concrete benchmark instantiations from *"A Unified Framework for
 Forward and Inverse Problems in Subsurface Imaging using Latent Space Translations"* (`ICLR 2025`,
-`arXiv:2410.11247v1`).
+`arXiv:2410.11247v3`).
 
 ## Formalization Notes
 
 Formalization of *"A Unified Framework for Forward and Inverse Problems in Subsurface Imaging using
 Latent Space Translations"* by Naveen Gupta, Medha Sawhney, Arka Daw, Youzuo Lin, and Anuj
-Karpatne (`arXiv:2410.11247v1`, ICLR 2025).
+Karpatne (`arXiv:2410.11247v3`, ICLR 2025).
 
 None.
 
@@ -18,7 +20,7 @@ None.
 - **Title**: *A Unified Framework for Forward and Inverse Problems in Subsurface Imaging using Latent Space Translations*
 - **Author(s)**: Naveen Gupta, Medha Sawhney, Arka Daw, Youzuo Lin, Anuj Karpatne
 - **Copyright**: Copyright © 2025 Naveen Gupta, Medha Sawhney, Arka Daw, Youzuo Lin, Anuj Karpatne (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.11247 (`arXiv:2410.11247v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2410.11247 (`arXiv:2410.11247v3`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -47,7 +49,7 @@ None.
 | [LatentTranslationTheory.lean](Papers/arxiv_2410_11247/LatentTranslationTheory.lean) | Appendix A (`Lemmas 1–2`), Section 3.4 (`Eqs. 6–7`) | Canonical `inducedForwardLatent` and `inducedInverseLatent`, exact commutation and operator recovery under exact autoencoder reconstruction, existence of inverse latent translations for bijective forward operators, quantitative Lipschitz and metric approximation bounds, expected MAE risk bounds, and bijective/homeomorphic unification (`inducedLatentEquiv`, `inducedLatentHomeomorph`, `inducedLatentEquiv_unifies_gfi`) |
 | [Architectures.lean](Papers/arxiv_2410_11247/Architectures.lean) | Section 3.2–3.4 (`Table 1`, `Fig. 2`, `Eqs. 6–9`), Section 5.1.2–5.1.3, Appendix C (`Fig. 9`), Appendix D.1 & D.3, Appendix F.2–F.3 | Bottleneck identity specializations (`inversionNetPair`, `velocityGANPair`, `waveformNetPair`), cross-dimensional linear isomorphism obstructions (`not_exists_linearEquiv_of_finrank_ne`), `AutoLinearBridge` with operator-norm Lipschitz stability, `skipResidualOp`, `unetSkipStage`, `LatentUNetBridge` manifold-regularized objectives, and `InvertibleXNetBridge` cycle-consistency identities, risk reductions, and distortion bounds |
 | [Benchmarks.lean](Papers/arxiv_2410_11247/Benchmarks.lean) | Sections 1, 3.1–3.4, 4.1, 5.1.3, Appendix A–D & F.3 | Nonlinear multi-layer affine-coupling IU-Net homeomorphisms (`iuNetCouplingTwoLayer`, `openFwiCouplingHomeomorph`) with nonlinearity proofs, zero-padded dimension augmentation vs bottleneck projection (`liftedAutoencoderPair`, `subspaceAutoencoderPair`), normalized Invertible X-Net zero-risk vs identity-translation positive-risk separation over two-point probability measures, cross-dimensional Auto-Linear and Latent U-Net penalty benchmarks, and `gfi_end_to_end_subsurface_benchmark` |
-| [arxiv-2410.11247.lean](Papers/arxiv_2410_11247/) | All sections (`arXiv:2410.11247v1`) | Top-level umbrella module re-exporting all five formalization modules |
+| [arxiv-2410.11247.lean](Papers/arxiv_2410_11247/) | All sections (`arXiv:2410.11247v3`) | Top-level umbrella module re-exporting all five formalization modules |
 
 ## Verification
 

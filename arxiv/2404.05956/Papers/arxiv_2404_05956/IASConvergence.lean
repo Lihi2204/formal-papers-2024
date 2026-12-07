@@ -54,10 +54,10 @@ Formalization of Theorem 4.1 of D. Calvetti and E. Somersalo,
 - In `Theorem 4.1` (line 380), the component update formula is printed with `2 z_j^2 / \vartheta_j`
   inside the square root rather than `z_j^2 / (2 \vartheta_j)` from Phase II (`line 357`,
   `t_j = |z_j| / \sqrt{\vartheta_j}`). Using `z_j^2 / (2 \vartheta_j)` matches Phase II and
-  produces the exact `\sqrt{2}` factor in `\eqref{ell1}` (`line 393`).
+  produces the exact `\sqrt{2}` factor in `Eq. (11)` (`line 393`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory PaperLib Real Set Topology
 open scoped Matrix
@@ -72,7 +72,7 @@ variable {m n : Type*}
 
 /-- Phase II component-wise variance map `f_j(z_j) = ϑ_j (η/2 + √(η²/4 + z_j² / (2 ϑ_j)))`
 for `M = 1`, singleton partition `p = id`, and `η = β - 3/2 > 0` (`Theorem 4.1`). -/
-noncomputable def iasGammaFixedPointMap (ϑ : n → ℝ) (η : ℝ) (z : n → ℝ) (j : n) : ℝ :=
+@[expose] noncomputable def iasGammaFixedPointMap (ϑ : n → ℝ) (η : ℝ) (z : n → ℝ) (j : n) : ℝ :=
   ϑ j * (η / 2 + Real.sqrt (η ^ 2 / 4 + (z j) ^ 2 / (2 * ϑ j)))
 
 /-- Definitional expansion of `iasGammaFixedPointMap`. -/
@@ -154,6 +154,7 @@ theorem phaseTwoGammaUpdate_singleton_eq [Fintype n] [DecidableEq n] (β : ℝ) 
 
 /-- Marginalized scalar hyperprior penalty `ψ_j(u) = min_{θ > 0} {u² / (2θ) + θ / ϑ - η log(θ / ϑ)}`
 obtained by substituting `θ = f_j(u)`. -/
+@[expose]
 noncomputable def gammaMarginalPenalty (ϑval η u : ℝ) : ℝ :=
   let lam := η / 2 + Real.sqrt (η ^ 2 / 4 + u ^ 2 / (2 * ϑval))
   u ^ 2 / (2 * (ϑval * lam)) + lam - η * Real.log lam
@@ -359,6 +360,7 @@ private lemma scalarJoint_strictConvex {ϑval η u₁ θ₁ u₂ θ₂ a b : ℝ
 
 /-- Reduced `z`-space objective `J̃(z) = (1/2) ‖b - A z‖₂² + ∑ j, gammaMarginalPenalty ϑ_j η z_j`
 for `M = 1`, singleton partition `p = id`, `r = 1`, and `η = β - 3/2 > 0`. -/
+@[expose]
 noncomputable def gammaMarginalObj [Fintype m] [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ)
     (ϑ : n → ℝ) (η : ℝ) (z : n → ℝ) : ℝ :=
   (1 / 2) * Matrix.vecL2NormSq (b - A *ᵥ z) + ∑ j : n, gammaMarginalPenalty (ϑ j) η (z j)
@@ -589,7 +591,7 @@ theorem exists_isMinOn_gammaMarginalObj [Fintype m] [Fintype n] (A : Matrix m n 
 
 private lemma gammaMarginalObj_eq_reducedMapObjective_fixedPoint [Fintype m] [Fintype n]
     [DecidableEq n] (A : Matrix m n ℝ) (b : m → ℝ) (β : ℝ) {ϑ : n → ℝ} (hϑ : ∀ j, 0 < ϑ j)
-    (z : n → ℝ) :
+    (hη : 0 < β - 3 / 2) (z : n → ℝ) :
     gammaMarginalObj A b ϑ (β - 3 / 2) z =
       reducedMapObjective A b (1 : Matrix n n ℝ) id 1 (fun _ ↦ β) ϑ z
         (iasGammaFixedPointMap ϑ (β - 3 / 2) z) := by
@@ -601,14 +603,14 @@ private lemma gammaMarginalObj_eq_reducedMapObjective_fixedPoint [Fintype m] [Fi
   push_cast
   simp only [rpow_one]
   field_simp [(hϑ j).ne']
-  generalize
-    2 * β - 3 + 2 ^ 2 * √((ϑ j * (2 * β - 3) ^ 2 + z j ^ 2 * 2 * 4) / (2 ^ 2 * ϑ j * 4)) = d
-  by_cases hd : d = 0
-  · subst hd
-    simp only [div_zero, zero_div]
-    ring
-  · field_simp [hd]
-    ring
+  have hd_pos :
+      0 < 2 * β - 3 +
+        2 ^ 2 * √((ϑ j * (2 * β - 3) ^ 2 + z j ^ 2 * 2 * 4) / (2 ^ 2 * ϑ j * 4)) := by
+    have hsqrt : 0 ≤ √((ϑ j * (2 * β - 3) ^ 2 + z j ^ 2 * 2 * 4) / (2 ^ 2 * ϑ j * 4)) :=
+      Real.sqrt_nonneg _
+    linarith
+  field_simp [hd_pos.ne']
+  ring
 
 /-- **Theorem 4.1 (Global Uniqueness and Fixed-Point Characterization)**:
 For `M = 1`, singleton partition `p = id`, `r = 1`, `β_j = β` with `η = β - 3/2 > 0`, and `ϑ > 0`:
@@ -629,7 +631,7 @@ theorem existsUnique_globalMin_gammaSingleton [Fintype m] [Fintype n] [Decidable
   have hθHat_pos : ∀ j, 0 < θHat j := iasGammaFixedPointMap_pos hϑ hη zHat
   have heq_hat : gammaMarginalObj A b ϑ (β - 3 / 2) zHat =
       reducedMapObjective A b (1 : Matrix n n ℝ) id 1 (fun _ ↦ β) ϑ zHat θHat :=
-    gammaMarginalObj_eq_reducedMapObjective_fixedPoint A b β hϑ zHat
+    gammaMarginalObj_eq_reducedMapObjective_fixedPoint A b β hϑ hη zHat
   have hmin_hat : ∀ z θ : n → ℝ, (∀ j, 0 < θ j) →
       reducedMapObjective A b (1 : Matrix n n ℝ) id 1 (fun _ ↦ β) ϑ zHat θHat ≤
         reducedMapObjective A b (1 : Matrix n n ℝ) id 1 (fun _ ↦ β) ϑ z θ := by
@@ -675,7 +677,7 @@ theorem iasGammaSingleton_fixedPoint_characterization [Fintype m] [Fintype n] [D
     obtain ⟨hle_hat, hiff_hat⟩ := gammaMarginalObj_le_reducedMapObjective A b β hϑ hη zHat hθHat
     have heq' : gammaMarginalObj A b ϑ (β - 3 / 2) zHat =
         reducedMapObjective A b (1 : Matrix n n ℝ) id 1 (fun _ ↦ β) ϑ zHat θ' :=
-      gammaMarginalObj_eq_reducedMapObjective_fixedPoint A b β hϑ zHat
+      gammaMarginalObj_eq_reducedMapObjective_fixedPoint A b β hϑ hη zHat
     have hle_obj := hmin zHat θ' hθ'
     exact hiff_hat (le_antisymm hle_hat (by linarith))
   · refine (isMinOn_reducedMapObjective_left_iff_eq_phaseOneXUpdate A b hker id 1

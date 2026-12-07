@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shahrad Mohammadzadeh, Juan David Guerra,
    Marco Bonizzato, Reihaneh Rabbany, Golnoosh Farnadi, "Hallucination Detox: Sensitivity
-   Dropout (SenD) for Large Language Model Training", arXiv:2410.15460 (v1),
+   Dropout (SenD) for Large Language Model Training", arXiv:2410.15460 (v5),
    https://arxiv.org/abs/2410.15460, DOI: https://doi.org/10.18653/v1/2025.acl-long.276.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.FunctionalCalculus
 /-!
 # Core Definitions, Trace-Log Lemma, and Spectral Density Proposition
 
-Core definitions from Section 3 of Mohammadzadeh et al. (`arXiv:2410.15460v1`): sentence
+Core definitions from Section 3 of Mohammadzadeh et al. (`arXiv:2410.15460v5`): sentence
 embedding vectors, inter-checkpoint net change, Sensitive Embedding Indices (SEIs), and
 EigenScore, together with the matrix trace-logarithm identity and repaired spectral-density
 integration identities.
@@ -49,7 +49,7 @@ integration identities.
 
 Formalizes Section 3.1 (`definition:sentence_embedding_vector`, `definition:net_change_formula`,
 `definition:sensitive_neurons`, `defintion:EigenScore`) and Section 3.2 (`lemma:mu_trace`,
-`proposition:eigenscore`) of `main.tex` (`arXiv:2410.15460v1`).
+`proposition:eigenscore`) of `main.tex` (`arXiv:2410.15460v5`).
 
 ## Formalization notes
 

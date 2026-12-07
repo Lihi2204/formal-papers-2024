@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-!
 # Mixture Variance Decomposition and Local Mixing Bounds
 
-This module formalizes Sections 6 and 7 of Lee & Santana-Gijzen (`arXiv:2405.19553v1`):
+This module formalizes Sections 6 and 7 of Lee & Santana-Gijzen (`arXiv:2405.19553v2`):
 
 1. **Integration and total-variance/entropy decompositions on `ProbabilityTheory.mixtureMeasure`**
    (`integral_mixtureMeasure`, `variance_mixtureMeasure_eq`, `entropy_mixtureMeasure_le`):

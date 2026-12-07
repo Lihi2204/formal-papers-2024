@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jelena Diakonikolas, "A Block Coordinate
    and Variance-Reduced Method for Generalized Variational Inequalities of Minty Type",
-   arXiv:2411.00979v1, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
+   arXiv:2411.00979v2, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ Lifts `IsRemSampling` along `Prod.fst` onto `Ω × Finset ℕ` equipped with
   `unifSubset_const_setup`, `remX_prod_fst`: product independence, a.e. subset bounds,
   constant-step weight expectations, and iterate projection compatibility.
 
-## Source correspondence (`arXiv:2411.00979v1`)
+## Source correspondence (`arXiv:2411.00979v2`)
 
 Read against `main.tex` (lines 558–566, 949, 965–967).
 -/

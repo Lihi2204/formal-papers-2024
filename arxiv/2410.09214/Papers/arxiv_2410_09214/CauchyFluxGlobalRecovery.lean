@@ -18,15 +18,14 @@ import TauCeti.Analysis.Calculus.LineDeriv.IntegrationByParts
 /-!
 # Global Recovery of the Balance Law for the Constructed Field
 
-This module formalizes Section 8.1, Theorem 8.2 (`\label{thm:flux_globalrecovery}`,
-`\label{eq:global_recovery}`, lines 3565–3650) of Gui-Qiang G. Chen, Christopher Irving, and
+This module formalizes Section 8.1, Theorem 8.2 (lines 3565–3650) of Gui-Qiang G. Chen, Christopher
+Irving, and
 Monica Torres, *Extended Divergence-Measure Fields, the Gauss-Green Formula and Cauchy Fluxes*
 (`arXiv:2410.09214v1`), under standard Lean axioms.
 
 ## Main declarations & source correspondence
 
-- **Theorem 8.2 (`\label{thm:flux_globalrecovery}`, `\label{eq:global_recovery}`,
-  lines 3565–3650)**:
+- **Theorem 8.2 (lines 3565–3650)**:
   `isExtendedDivMeasure_and_divMeasure_constructedFluxField`,
   `isExtendedDivMeasure_constructedFluxField`,
   `divMeasure_constructedFluxField`,
@@ -601,7 +600,7 @@ private lemma face_integral_eq_flux_face {m : ℕ} {Ω : Set (Euc (Fin (m + 1)))
   rw [hcongr_s, ← integral_prod G hG_int, integral_congr_ae hG_ae_target]
   exact hψ_mp.integral_comp ψ.measurableEmbedding Target
 
-/-- **Theorem 8.2 (`\label{thm:flux_globalrecovery}`)**: the constructed field $\mathbf{F}$ lies in
+/-- **Theorem 8.2 **: the constructed field $\mathbf{F}$ lies in
 $\mathcal{DM}^{\mathrm{ext}}(\Omega)$ and satisfies $-\mathrm{div}\,\mathbf{F} = \sigma$ in
 $\Omega$. -/
 theorem isExtendedDivMeasure_and_divMeasure_constructedFluxField {Ω : Set (Euc (Fin n))}
@@ -1309,7 +1308,7 @@ theorem neg_divMeasure_constructedFluxField {Ω : Set (Euc (Fin n))} {σ : SignM
     -divMeasure Ω (constructedFluxField Ω σ μ ℱ) = σ := by
   rw [divMeasure_constructedFluxField hℱ, neg_neg]
 
-/-- **Equation (8.5) (`\label{eq:global_recovery}`)**: for every open $U \Subset \Omega$,
+/-- **Equation (8.5) **: for every open $U \Subset \Omega$,
 $\mathcal{F}_U(\partial U) = \sigma(U) = \langle \mathbf{F} \cdot \nu, \mathbf{1}_\Omega
 \rangle_{\partial U}$. -/
 theorem cauchyFlux_frontier_eq_normalTrace_constructedFluxField {Ω U : Set (Euc (Fin n))}

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Minh-Thang Do, Hoang-Long Ngo, Dai Taguchi,
    "Strong solution and approximation of time-dependent radial Dunkl processes with
-   multiplicative noise", arXiv:2410.10457, https://arxiv.org/abs/2410.10457. Original paper
+   multiplicative noise", arXiv:2410.10457 (v1), https://arxiv.org/abs/2410.10457. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,16 +26,16 @@ This module formalizes all four examples of non-colliding particle systems from 
 Do, Ngo, and Taguchi, *Strong solution and approximation of time-dependent radial Dunkl processes
 with multiplicative noise* (`arXiv:2410.10457`, lines 249–488):
 
-- **Example 2.1 (`Example_0`)**: Standard radial Dunkl processes (`example0_radialDunkl_assump1`),
+- **Example 2.3 (`Example_0`)**: Standard radial Dunkl processes (`example0_radialDunkl_assump1`),
   together with the counterexample showing that multiplicity functions need not be constant on
   irreducible non-simply-laced root systems (`erratum_example0_nonconstant_on_irreducible_B2`).
-- **Example 2.2 (`Example_1`)**: Time-dependent Bessel processes and Cox--Ingersoll--Ross SDEs
+- **Example 2.4 (`Example_1`)**: Time-dependent Bessel processes and Cox--Ingersoll--Ross SDEs
   (`example1_bessel_assump1`, `example1_cir_ito_sde`), together with the counterexample showing
   that $L^1([0, T])$ integrability of $\lambda$ does not suffice for uniform spatial Lipschitz
   continuity in Assumption 1(i) (`erratum_example1_unbounded_lambda_not_assump1`).
-- **Example 2.3 (`Example_2`)**: Type $A_{d-1}$ non-colliding particle systems
+- **Example 2.5 (`Example_2`)**: Type $A_{d-1}$ non-colliding particle systems
   (`example2_typeA_assump1`, `example2_typeA_drift_coord`).
-- **Example 2.4 (`Example_3`)**: Type $B_d$ non-colliding particle systems and squared Wishart
+- **Example 2.6 (`Example_3`)**: Type $B_d$ non-colliding particle systems and squared Wishart
   processes (`example3_typeB_assump1`, `example3_typeB_drift_coord`, `example3_wishart_algebra`,
   `example3_wishart_ito_sde`, `erratum_example3_unbounded_lambda_not_assump1`).
 - **Joint non-vacuity witness**: `nonvacuity_typeB2_high_pStar`, exhibiting concrete $B_2$
@@ -268,9 +268,9 @@ private lemma multiLocalItoIntegral_sq_sqrt_congr
   simp only [multiLocalItoIntegral_apply]
   exact Finset.sum_congr rfl fun j _ ↦ hω j t
 
-/-! ### Example 2.1 (`Example_0`): Standard Radial Dunkl Process -/
+/-! ### Example 2.3 (`Example_0`): Standard Radial Dunkl Process -/
 
-/-- **Example 2.1 (`Example_0`, L251–276)**: For any finite reduced Euclidean root system `R`,
+/-- **Example 2.3 (`Example_0`, L251–276)**: For any finite reduced Euclidean root system `R`,
 positive system `Rpos`, and Weyl-invariant multiplicity function `k` satisfying `1 / 2 ≤ k α` on
 `Rpos`, the standard radial Dunkl coefficients `b = 0`, `σ = I_d`, `k(t, α) = k α` satisfy
 Assumption 1 (`Assump1`). -/
@@ -362,9 +362,9 @@ theorem erratum_example0_nonconstant_on_irreducible_B2 :
         (by rw [real_inner_comm]; exact horth v hv1 e₀ he₀2)
         (by rw [real_inner_comm]; exact horth v hv1 e₁ he₁2)
 
-/-! ### Example 2.2 (`Example_1`): Time-Dependent Bessel Process and CIR Model -/
+/-! ### Example 2.4 (`Example_1`): Time-Dependent Bessel Process and CIR Model -/
 
-/-- **Example 2.2 (`Example_1`, L278–292, repaired)**: With $d = 1$, $R_+ = \{e_0\}$,
+/-- **Example 2.4 (`Example_1`, L278–292, repaired)**: With $d = 1$, $R_+ = \{e_0\}$,
 $\sigma(t, x) = \sigma_0(t)$, $b(t, x) = \lambda(t) x$, $k(t, \alpha) = k_0(t)$, and uniformly
 bounded $|\lambda(t)| \le M_{\mathrm{lam}}$ on $[0, T]$ (repairing the paper's $L^1([0, T])$
 assumption), Assumption 1 holds and the Dunkl drift simplifies to $f_k(t, x)_0 = k_0(t) / x_0$. -/
@@ -406,7 +406,7 @@ theorem example1_bessel_assump1 {r : ℕ} {T : ℝ≥0}
         sum_multiplicity_norm_sq_div_inner_sq_eq isEuclideanRootSystem_A1 isPositiveSystem_A1
           ((isMultiplicityFun_iff _ _).mpr fun _ _ _ _ ↦ rfl) hx }
 
-/-- **Example 2.2 (`Example_1`)**: Applying Itô's formula to $Y(t) = X(t)^2$ for a
+/-- **Example 2.4 (`Example_1`)**: Applying Itô's formula to $Y(t) = X(t)^2$ for a
 time-dependent Bessel solution `X` yields the time-dependent Cox--Ingersoll--Ross SDE
 $dY(t) = 2\sqrt{Y(t)}\,\sigma_0(t)\,dB(t) + (2 k_0(t) + |\sigma_0(t)|^2 + 2\lambda(t) Y(t))\,dt$. -/
 theorem example1_cir_ito_sde {r : ℕ} {Ω : Type*} [MeasurableSpace Ω]
@@ -502,9 +502,9 @@ theorem erratum_example1_unbounded_lambda_not_assump1 :
   rw [sigmaBar_one_eq_of_pos one_pos]
   norm_num
 
-/-! ### Example 2.3 (`Example_2`): Type $A_{d-1}$ Non-Colliding Particle System -/
+/-! ### Example 2.5 (`Example_2`): Type $A_{d-1}$ Non-Colliding Particle System -/
 
-/-- **Example 2.3 (`Example_2`, L304–323)**: For $R_+ = \{e_i - e_j \mid i < j\}$ of type
+/-- **Example 2.5 (`Example_2`, L304–323)**: For $R_+ = \{e_i - e_j \mid i < j\}$ of type
 $A_{d-1}$ and uniform-in-root multiplicity $k(t, \alpha) = k_0(t)$, Lipschitz coefficients `(b, σ)`
 with $b(\cdot, 0)$ and $k_0$ bounded, $\overline{\sigma}(t, x)^2 \le 2 k_0(t)$, and monotone
 drift $b_j(t, x) \le b_i(t, x)$ for $i < j$ satisfy Assumption 1 (with boundary drift bound
@@ -546,7 +546,7 @@ theorem example2_typeA_assump1 {d r : ℕ} {T : ℝ≥0}
     sum_multiplicity_norm_sq_div_inner_sq_eq (isEuclideanRootSystem_typeA d)
       (isPositiveSystem_typeA d) ((isMultiplicityFun_iff _ _).mpr fun _ _ _ _ ↦ rfl) hx
 
-/-- Coordinate formula \eqref{Type_A} for the type $A_{d-1}$ Dunkl repulsion drift:
+/-- Coordinate formula Eq. (5) for the type $A_{d-1}$ Dunkl repulsion drift:
 $f_k(t, x)_i = \sum_{j \ne i} \frac{k_0(t)}{x_i - x_j}$. -/
 theorem example2_typeA_drift_coord {d : ℕ} (k₀ : ℝ≥0 → ℝ) (t : ℝ≥0)
     (x : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
@@ -650,14 +650,14 @@ theorem example2_typeA_drift_coord {d : ℕ} (k₀ : ℝ≥0 → ℝ) (t : ℝ�
     exact ⟨fun h ↦ h.elim ne_of_gt ne_of_lt, fun h ↦ (lt_or_gt_of_ne h).symm⟩
   rw [← Finset.sum_union hdisj, hunion]
 
-/-! ### Example 2.4 (`Example_3`): Type $B_d$ Particle System and Wishart Processes -/
+/-! ### Example 2.6 (`Example_3`): Type $B_d$ Particle System and Wishart Processes -/
 
 private lemma typeBPos_mem_long_or_short {d : ℕ} {α : EuclideanSpace ℝ (Fin d)}
     (hα : α ∈ rootSystemTypeBPos d) :
     α ∈ rootSystemTypeBLong d ∨ α ∈ rootSystemTypeBShort d :=
   Finset.mem_union.mp (rootSystemTypeB_eq_union d ▸ (isPositiveSystem_typeB d).subset hα)
 
-/-- **Example 2.4 (`Example_3`, repaired)**: For the type $B_d$ positive root system,
+/-- **Example 2.6 (`Example_3`, repaired)**: For the type $B_d$ positive root system,
 two-parameter multiplicity $k(t, \alpha) = k_1(t)\mathbf{1}_{R_+^1}(\alpha) +
 k_2(t)\mathbf{1}_{R_+^2}(\alpha)$, time-only diffusion $\sigma(t, x) = \sigma_0(t)$, and linear
 drift $b(t, x) = \lambda(t) x$ with uniformly bounded $|\lambda(t)| \le M_{\mathrm{lam}}$ on
@@ -713,7 +713,7 @@ theorem example3_typeB_assump1 {d r : ℕ} {T : ℝ≥0}
         sum_multiplicity_norm_sq_div_inner_sq_eq (isEuclideanRootSystem_typeB d)
           (isPositiveSystem_typeB d) (isMultiplicityFun_typeB_twoParam d (k₁ t) (k₂ t)) hx }
 
-/-- Coordinate formula \eqref{Type_B} for the type $B_d$ Dunkl repulsion drift:
+/-- Coordinate formula Eq. (6) for the type $B_d$ Dunkl repulsion drift:
 $f_k(t, x)_i = \sum_{j \ne i} \left(\frac{k_1(t)}{x_i - x_j} + \frac{k_1(t)}{x_i + x_j}\right) +
 \frac{k_2(t)}{x_i}$. -/
 theorem example3_typeB_drift_coord {d : ℕ} (k₁ k₂ : ℝ≥0 → ℝ) (t : ℝ≥0)
@@ -951,7 +951,7 @@ theorem example3_wishart_algebra {d : ℕ} {x : EuclideanSpace ℝ (Fin d)}
   field_simp [hxi_pos.ne', hsub_ne, hadd_ne, hsq_ne]
   ring
 
-/-- **Example 2.4 (`Example_3`)**: Applying Itô's formula to $Y_i(t) = X_i(t)^2$ for a type
+/-- **Example 2.6 (`Example_3`)**: Applying Itô's formula to $Y_i(t) = X_i(t)^2$ for a type
 $B_d$ radial Dunkl solution `X` yields the squared Wishart SDE for every coordinate `i : Fin d`. -/
 theorem example3_wishart_ito_sde {d r : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {P : Measure Ω}
@@ -1104,8 +1104,8 @@ theorem nonvacuity_typeB2_high_pStar :
       ⟨6, by norm_num, fun _ _ ↦ le_rfl⟩
       ⟨1, zero_le_one, fun _ _ ↦ by norm_num⟩
   have hH : HolderHalf (rootSystemTypeBPos 2) 1 b σ k :=
-    { b_holder := ⟨0, le_rfl, fun _ _ _ _ _ ↦ by simp [b]⟩
-      sigma_holder := ⟨0, le_rfl, fun _ _ _ _ _ ↦ by
+    { b_holder := ⟨0, le_rfl, fun _ _ _ _ _ _ ↦ by simp [b]⟩
+      sigma_holder := ⟨0, le_rfl, fun _ _ _ _ _ _ ↦ by
         simp only [σ, sub_self, zero_mul]
         have hz : frobNorm (0 : Matrix (Fin 2) (Fin 2) ℝ) ^ 2 = 0 := by
           rw [frobNorm_sq]; simp

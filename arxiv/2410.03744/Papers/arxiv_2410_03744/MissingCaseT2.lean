@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petr Blaschke, "Coval description of the
-   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v1),
+   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v3),
    https://arxiv.org/abs/2410.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 Formalization of the Section 5 discussion "Missing case of Theorem T2" in Petr Blaschke's
 *Coval description of the boundary of a numerical range and the secondary values of a matrix*
-(`arXiv:2410.03744v1`).
+(`arXiv:2410.03744v3`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ Formalization of the Section 5 discussion "Missing case of Theorem T2" in Petr B
 
 ## Formalization Notes
 
-- In §5 (`covalnumrange3rev.tex:2088, 2094`, `arXiv:2410.03744v1`), the claim that $p(D)$ is
+- In §5 (`covalnumrange3rev.tex:2088, 2094`, `arXiv:2410.03744v3`), the claim that $p(D)$ is
   positive definite at least for supporting lines of $\partial W(A)$ (and hence
   $b^* \mathrm{adj}(p(D)) b > 0$ and $\det(p(A)) \ne p(\lambda)\det(p(D))$) fails when
   $\partial W(D)$ meets the supporting line $p(w) = 0$. Witnessed in

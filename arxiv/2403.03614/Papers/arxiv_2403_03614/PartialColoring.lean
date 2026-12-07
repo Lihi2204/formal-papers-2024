@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oothan Nweit, Daqing Yang, "On the mod $k$
-   chromatic index of graphs", arXiv:2403.03614v2 (arXiv:2403.03614),
+   chromatic index of graphs", arXiv:2403.03614v3 (arXiv:2403.03614),
    https://arxiv.org/abs/2403.03614, DOI: https://doi.org/10.46298/dmtcs.13187. Original paper
    copyright (c) 2024 Oothan Nweit, Daqing Yang, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
@@ -16,10 +16,10 @@ public import Mathlib.Data.Nat.ModEq
 import PaperLib.Combinatorics.SimpleGraph.OrientationDensity
 
 /-!
-# Backward-Peeling Vertex Orderings and Partial Coloring Primitives (`arXiv:2403.03614v2`)
+# Backward-Peeling Vertex Orderings and Partial Coloring Primitives (`arXiv:2403.03614v3`)
 
 Develops the linear-ordering lemma and step-by-step partial star-coloring primitives for
-Nweit–Yang (`arXiv:2403.03614v2`), *"On the mod $k$ chromatic index of graphs"*, proved
+Nweit–Yang (`arXiv:2403.03614v3`), *"On the mod $k$ chromatic index of graphs"*, proved
 completely under standard Lean axioms:
 
 1. **Backward-peeling linear ordering**:
@@ -54,7 +54,7 @@ completely under standard Lean axioms:
 
 ## Source correspondence
 
-- `mkkk-11-07-dmtcs-episciences.tex` (`arXiv:2403.03614v2`):
+- `mkkk-11-07-dmtcs-episciences.tex` (`arXiv:2403.03614v3`):
   - Section 2 Lemma `\label{HM-LL}` (`lines 232–247`):
     `exists_linearOrder_ncard_inNeighbors_lt_le`,
     `exists_linearOrder_ncard_inNeighbors_lt_le_of_outDegree`.

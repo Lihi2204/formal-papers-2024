@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhrubajyoti Ghosh, Tucker McElroy,
    Soumendra Lahiri, "Polyspectral Mean Estimation of General Nonlinear Processes",
-   arXiv:2410.15187 (v1, arXiv:2410.15187v1), https://arxiv.org/abs/2410.15187. Original paper
+   arXiv:2410.15187 (v1, arXiv:2410.15187v2), https://arxiv.org/abs/2410.15187. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -12,7 +12,7 @@ module
 public import Papers.arxiv_2410_15187.AsympCov
 
 /-!
-# Cross-Order Bipartite Incidence Rank and Constrained Sub-Manifold Bounds (`arXiv:2410.15187v1`)
+# Cross-Order Bipartite Incidence Rank and Constrained Sub-Manifold Bounds (`arXiv:2410.15187v2`)
 
 Generalizes the `ZMod T` bipartite incidence spanning-forest rank argument to unequal row widths
 `Fin (k₁ + 1) ⊕ Fin (k₂ + 1)` relative to `twoRowFinpartition` for Proposition 2

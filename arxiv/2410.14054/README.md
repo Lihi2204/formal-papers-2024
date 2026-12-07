@@ -1,5 +1,7 @@
 # Adaptive Gradient Normalization and Independent Sampling for (Stochastic) Generalized-Smooth Optimization
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the theoretical results in Yufeng Yang, Erin E. Tripp, Yifan Sun, Shaofeng Zou, and Yi Zhou, *Adaptive Gradient Normalization and Independent Sampling for (Stochastic) Generalized-Smooth Optimization* (`arXiv:2410.14054`, Transactions on Machine Learning Research 07/2025 camera-ready source).
 
 ## Formalization Notes
@@ -50,7 +52,7 @@ The following two items do **not** affect the truth of the stated theorems (both
 - **Title**: Adaptive Gradient Normalization and Independent Sampling for (Stochastic) Generalized-Smooth Optimization
 - **Authors**: Yufeng Yang, Erin E. Tripp, Yifan Sun, Shaofeng Zou, and Yi Zhou
 - **Copyright**: Copyright © 2025 the authors (retained under the Creative Commons Attribution 4.0 International license)
-- **Source**: [https://arxiv.org/abs/2410.14054](https://arxiv.org/abs/2410.14054) (`arXiv:2410.14054`, Transactions on Machine Learning Research (TMLR), 07/2025 camera-ready LaTeX source; OpenReview: `https://openreview.net/forum?id=KKSQQMlEfw`)
+- **Source**: [https://arxiv.org/abs/2410.14054](https://arxiv.org/abs/2410.14054) (`arXiv:2410.14054v4`, Transactions on Machine Learning Research (TMLR), 07/2025 camera-ready LaTeX source; OpenReview: `https://openreview.net/forum?id=KKSQQMlEfw`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided without warranties as stated in Section 5 of CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules, and `README.md` are an AI-generated formalization adapted from the source preprint/camera-ready paper, translating its definitions, theorems, lemmas, and proofs into Lean 4 and documenting statement discrepancies in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.

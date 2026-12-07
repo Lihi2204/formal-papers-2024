@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2407.15262"
-  description: "Lean 4 formalization of \"A note about the discrete Riesz potential on $\\mathbb{Z}^n$\" (arXiv:2407.15262)."
+  description: "Lean 4 formalization of \"A note about the discrete Riesz potential on $\\mathbb{Z}^n$\" (arXiv:2407.15262v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -13,18 +13,19 @@ sources:
   - title: "A note about the discrete Riesz potential on $\\mathbb{Z}^n$"
     authors:
       - "Pablo Rocha"
-    id: "https://arxiv.org/abs/2407.15262"
+    id: "https://arxiv.org/abs/2407.15262v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
-    year: 2026
-    url: "https://arxiv.org/abs/2407.15262"
+    year: 2024
+    url: "https://arxiv.org/abs/2407.15262v2"
     source_category: "arxiv"
     arxiv: "2407.15262"
-    submitted_date: "2026-02-24"
-    updated_date: "2026-02-25"
+    arxiv_version: "v2"
+    submitted_date: "2024-07-21"
+    updated_date: "2026-02-24"
 
 classification:
   arxiv:

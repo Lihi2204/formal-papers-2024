@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Serena Dipierro, Enrico Valdinoci, Glen
    Wheeler, Valentina-Mira Wheeler, "A simple but effective bushfire model: analysis and
-   real-time simulations", arXiv:2402.15753 (v1), https://arxiv.org/abs/2402.15753. Original
+   real-time simulations", arXiv:2402.15753 (v2), https://arxiv.org/abs/2402.15753. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 Formalization of the differential-geometric identities in Section 3 of Serena Dipierro,
 Enrico Valdinoci, Glen Wheeler, and Valentina-Mira Wheeler, *A simple but effective bushfire
-model: analysis and real-time simulations* (`arXiv:2402.15753v1`), relating the graphical mean
+model: analysis and real-time simulations* (`arXiv:2402.15753v2`), relating the graphical mean
 curvature of a level set `{u = Θ₀}` at a critical point of its height parameterization `γ`, the
 tangential and normal second derivatives of `u`, the Laplacian decomposition (3.3), and
 the temporal level-set transport relation.
@@ -41,7 +41,7 @@ the temporal level-set transport relation.
   level-set relation `‖∇ u(0,0)‖ ∂_t γ(0,0) + ∂_t u(0,0) = 0`.
 
 ## Source correspondence
-- `paper1b.tex` (`arXiv:2402.15753v1`, Section 3):
+- `paper1b.tex` (`arXiv:2402.15753v2`, Section 3):
   - Equation (3.2) and mean curvature display: `graphMeanCurvature_eq_div_form`,
     `graphMeanCurvature_eq_laplacian_of_gradient_eq_zero`.
   - First and second tangential derivatives of `u(x', γ(x',t), t) = Θ₀`:

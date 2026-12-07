@@ -1,5 +1,7 @@
 # Formalization of *The Largest Empty Sphere Problem in 3D Hollowed Point Clouds* (`arXiv:2401.07593`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Netzer Moriya's *The Largest Empty Sphere Problem in 3D
 Hollowed Point Clouds* (`arXiv:2401.07593`), verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
@@ -66,13 +68,17 @@ The following standard standing hypotheses are made explicit in the Lean signatu
   divides by $|P \setminus P_{\mathrm{CH}}|$, so `mdsScore` and `IsBestHullSegment` explicitly assume
   `(interiorCloud P).Nonempty`.
 * **Segment discretization parameter $k$**: Section 4 (line 176) specifies $3 \le k \le n$; the
-  grid discretization theorems in `MieAlgorithm.lean` hold for all $2 \le k$.
+  grid discretization theorems (`segmentSample_approx_clearanceRadius` and
+  `dvSegmentSample_approx_clearanceRadius`) in `MieAlgorithm.lean` hold for all $2 \le k$,
+  `exists_dvSegmentSample_for_isBestHullSegment` targets $3 \le k$, and
+  `three_le_card_of_interiorCloud_nonempty` proves $3 \le n$ whenever
+  $(P \setminus P_{\mathrm{CH}})$ is nonempty.
 
 ## Source & Attribution
 
 - **Title**: *The Largest Empty Sphere Problem in 3D Hollowed Point Clouds*
 - **Author(s)**: Netzer Moriya
-- **Source**: https://arxiv.org/abs/2401.07593 (`arXiv:2401.07593`, 2024-01-15, `math.OC`; staged
+- **Source**: https://arxiv.org/abs/2401.07593 (`arXiv:2401.07593v1`, 2024-01-15, `math.OC`; staged
   source metadata records no version suffix)
 - **Copyright**: Copyright © 2024 Netzer Moriya (retained under CC BY 4.0)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -101,20 +107,28 @@ The following standard standing hypotheses are made explicit in the Lean signatu
   - The Maximal Internal Envelope (MIE) algorithm steps from Sections 4, 4.1, 4.2, and Table 1:
     Delaunay--Voronoi (DV) points along segments and existence in the interior of optimal hull
     segments, interior clearance maximizers, dynamic expanding spheres, MIE contact sets
-    $C^{\mathrm{MIE}} \subseteq P$ with finite termination within $|P|$ monotone steps, uniform
-    $k$-point segment discretization error bound, candidate set $S^{\mathrm{LES}}$, and max-radius
+    $C^{\mathrm{MIE}} \subseteq P$, uniform and DV-anchored bidirectional segment discretization
+    (`segmentSampleCenters` and `dvSegmentSampleCenters`, $3 \le k \le n$, with $k$ points per
+    half-segment for `dvSegmentSampleCenters`), an
+    iterative MIE loop (`mieLoopCenters`, `mieLoopContacts`, `mieLoopSpheres`) stabilizing within
+    $|P|$ steps (`exists_mieLoop_termination`), candidate set $S^{\mathrm{LES}}$, and max-radius
     selection.
   - Explicit finite symmetric 3D realizations of the two point-cloud configuration families from
-    Sections 4, 5.1, and 5.2 (`octahedralShellCloud` and `twoOffsetSpheresCloud`), together with the
-    asymptotic complexity comparisons from Sections 4.1.2 and 5.3.
+    Sections 4, 5.1, and 5.2 (`octahedralShellCloud` and `twoOffsetSpheresCloud`), including exact
+    `convexHullVertices` / `interiorCloud` characterizations, `IsLargestEmptySphere` uniqueness /
+    two-sphere classification, and `IsBestHullSegment` optimality for both configurations, together
+    with concrete algorithm operation-count bounds (`hullPairCount`, `mdsEvalCount`,
+    `segmentScanEvalCount`) and the Section 4.1.2 / 5.3 asymptotic complexity comparisons.
 - **Scope notes**:
   - External 2D higher-order polygon/segment update procedures cited to Moriya (2023b,
     `arXiv:2312.17533`), empirical simulation timings/figures (Figures 1--5), and the original
     random point coordinates not present in the LaTeX source are outside the scope of the paper's
     formal text.
-  - Step 12 finite termination (`exists_stabilization_of_monotone_mieChain` and
-    `exists_stabilization_of_monotone_mieCenters`) is proved for any monotone chain of MIE point
-    subsets contained in $P$.
+  - Step 11--12 iterative termination (`exists_mieLoop_termination`, building on
+    `exists_stabilization_of_monotone_mieChain` and `exists_stabilization_of_monotone_mieCenters`)
+    parameterizes the external higher-order update rule as `nextCenters : Finset X → Finset X`
+    and proves permanent stabilization of centers, $C^{\mathrm{MIE}}_t$, and $S^{\mathrm{LES}}_t$
+    within $|P|$ iterations.
   - See `## Formalization Notes` for the verified statement discrepancy in Section 3.1 (line 153)
     together with its general metric and concrete 3D Lean counterexamples.
 
@@ -122,16 +136,20 @@ The following standard standing hypotheses are made explicit in the Lean signatu
 
 | Source Section | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
-| Umbrella export | [arxiv_2401_07593.lean](Papers/arxiv_2401_07593/) | Re-exports all four paper modules |
 | Sec. 3, Sec. 3.1 | [EmptySphere.lean](Papers/arxiv_2401_07593/EmptySphere.lean) | `clearanceRadius`, `auxPhi`, `IsFeasibleEmptySphere`, `IsLargestEmptySphere`, `exists_isLargestEmptySphere_convexHull_finThree`, `center_mem_interior_convexHull_contactSites_of_isLargestEmptySphere`, `exists_isDelaunayPair_of_isLargestEmptySphere_finThree`, `not_bddAbove_radius_unconstrained`, `not_isMaxOn_auxPhi_of_radius_pos`, `not_bddAbove_auxPhi_of_unconstrained_radius` |
 | Sec. 4, Sec. 4.1.1 Eq. (1), Table 1 Steps 1--5 | [ConvexHullSegments.lean](Papers/arxiv_2401_07593/ConvexHullSegments.lean) | `convexHullVertices`, `interiorCloud`, `segDist`, `segProj`, `mdsScore`, `IsBestHullSegment`, `exists_isBestHullSegment_of_interiorCloud_nonempty` |
-| Sec. 4, Sec. 4.1, Sec. 4.2, Table 1 Steps 6--13, Sec. 5 | [MieAlgorithm.lean](Papers/arxiv_2401_07593/MieAlgorithm.lean) | `IsDVPointOnSegment`, `exists_isDVPointOnSegment_of_isBestHullSegment`, `exists_isBestHullSegment_isDVPointOnSegment`, `isDVPointOnSegment_of_isMaxOn_openSegment`, `expandingSphere`, `mieContactPoints`, `exists_stabilization_of_monotone_mieCenters`, `segmentSampleCenters`, `candidateSpheres`, `selectMaxRadiusSphere`, `segmentSample_approx_clearanceRadius`, `selectMaxRadiusSphere_segmentSample_le_largest_finThree` |
-| Sec. 4, Sec. 4.1.2, Sec. 5.1--5.3 | [ConfigurationsAndComplexity.lean](Papers/arxiv_2401_07593/ConfigurationsAndComplexity.lean) | `octahedralShellCloud`, `isLargestEmptySphere_octahedralShellCloud`, `eq_zero_of_isLargestEmptySphere_octahedralShellCloud`, `isBestHullSegment_antipodal_octahedralShellCloud`, `argMax_auxPhi_fails_on_octahedralShellCloud`, `twoOffsetSpheresCloud`, `leftOffsetSphere_isFeasibleEmptySphere`, `rightOffsetSphere_isFeasibleEmptySphere`, `waistSphere_isFeasibleEmptySphere`, `hullComplexity_isLittleO_pairGenComplexity`, `hullComplexity_isLittleO_overallComplexity` |
+| Sec. 4, Sec. 4.1, Sec. 4.2, Table 1 Steps 6--13, Sec. 5 | [MieAlgorithm.lean](Papers/arxiv_2401_07593/MieAlgorithm.lean) | `IsDVPointOnSegment`, `exists_isDVPointOnSegment_of_isBestHullSegment`, `expandingSphere`, `mieContactPoints`, `segmentSampleCenters`, `dvSegmentSampleCenters`, `dvSegmentSample_approx_clearanceRadius`, `exists_dvSegmentSample_for_isBestHullSegment`, `mieLoopCenters`, `mieLoopContacts`, `mieLoopSpheres`, `exists_mieLoop_termination`, `candidateSpheres`, `selectMaxRadiusSphere` |
+| Sec. 4, Sec. 4.1.2, Sec. 5.1--5.3 | [ConfigurationsAndComplexity.lean](Papers/arxiv_2401_07593/ConfigurationsAndComplexity.lean) | `octahedralShellCloud`, `isLargestEmptySphere_octahedralShellCloud`, `eq_zero_of_isLargestEmptySphere_octahedralShellCloud`, `isBestHullSegment_antipodal_octahedralShellCloud`, `argMax_auxPhi_fails_on_octahedralShellCloud`, `twoOffsetSpheresCloud`, `leftOffsetSphere_isFeasibleEmptySphere`, `rightOffsetSphere_isFeasibleEmptySphere`, `waistSphere_isFeasibleEmptySphere`, `hullPairCount`, `mdsEvalCount`, `segmentScanEvalCount`, `hullPairCount_le_pairGenComplexity_of_hull_fraction`, `hullComplexity_isLittleO_pairGenComplexity`, `hullComplexity_isLittleO_overallComplexity`, `firstOrderLes_isLittleO_overallComplexity` |
+| Sec. 5.1--5.2 (Config. 2 full analysis) | [TwoOffsetAnalysis.lean](Papers/arxiv_2401_07593/TwoOffsetAnalysis.lean) | `twoOffsetWaistCloud`, `twoOffsetOuterCloud`, `convexHullVertices_twoOffsetSpheresCloud`, `interiorCloud_twoOffsetSpheresCloud`, `isLargestEmptySphere_leftOffsetSphere`, `isLargestEmptySphere_rightOffsetSphere`, `eq_left_or_right_of_isLargestEmptySphere_twoOffsetSpheresCloud`, `mdsScore_antipodal_twoOffsetSpheresCloud`, `isBestHullSegment_antipodal_twoOffsetSpheresCloud`, `hullPairCount_twoOffsetSpheresCloud` |
 
 ## Build and Verification
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe axioms --module Papers.arxiv_2401_07593
+lake exe runLinter --no-build Papers.arxiv_2401_07593.EmptySphere Papers.arxiv_2401_07593.ConvexHullSegments Papers.arxiv_2401_07593.MieAlgorithm Papers.arxiv_2401_07593.ConfigurationsAndComplexity Papers.arxiv_2401_07593.TwoOffsetAnalysis
+lake exe axioms --module Papers.arxiv_2401_07593.EmptySphere
+lake exe axioms --module Papers.arxiv_2401_07593.ConvexHullSegments
+lake exe axioms --module Papers.arxiv_2401_07593.MieAlgorithm
+lake exe axioms --module Papers.arxiv_2401_07593.ConfigurationsAndComplexity
+lake exe axioms --module Papers.arxiv_2401_07593.TwoOffsetAnalysis
 ```

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Baradaran, L. M. Nieto, S. Zarrinkamar,
    "Dirac Equation with Space Contributions Embedded in a Quantum-Corrected Gravitational
-   Field", arXiv:2408.10598 (v1), https://arxiv.org/abs/2408.10598v1, DOI:
+   Field", arXiv:2408.10598 (v3), https://arxiv.org/abs/2408.10598v3, DOI:
    https://doi.org/10.1016/j.aop.2025.170033. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,11 +28,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
-# Compiled-Source Discrepancies and Counterexamples for `arXiv:2408.10598v1`
+# Compiled-Source Discrepancies and Counterexamples for `arXiv:2408.10598v3`
 
 This module formalizes compiling counterexamples on canonical real-analytic carriers and general
 incompatibility proofs under standard Lean axioms for five discrepancies in
-`main.tex` (`arXiv:2408.10598v1`, Ann. Phys. 478, 170033 (2025)).
+`main.tex` (`arXiv:2408.10598v3`, Ann. Phys. 478, 170033 (2025)).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ incompatibility proofs under standard Lean axioms for five discrepancies in
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.10598v1`):
+* `main.tex` (`arXiv:2408.10598v3`):
   - Eqs. `\label{zr}` (3.1), `\label{WavAns}` (3.4), `\label{BAEgeneqs}` (3.10), `\label{vw,nGen}`
     (3.14), `\label{vw,n0}` (3.19), `\label{vw,n1}` (3.22), `\label{BArootsn1}` (3.23),
     `\label{ABv01}` (3.24), `\label{n0Energsimpv01u}` (3.25), and Eq.

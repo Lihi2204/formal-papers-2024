@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Slavomír Hanzely, Farshed Abdukhakimov,
    Martin Takáč, "Newton Method Revisited: Global Convergence Rates up to $\mathcal
    {O}\left(k^{-3} \right)$ for Stepsize Schedules and Linesearch Procedures", arXiv:2405.18926
-   (v1), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 Log-convexity in the Hölder exponent, first- and second-order integral remainder bounds, and
 function-value quadratic Taylor bounds on `EuclideanSpace ℝ (Fin d)`
-(`UN.tex`, `arXiv:2405.18926v1`).
+(`UN.tex`, `arXiv:2405.18926v2`).
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ function-value quadratic Taylor bounds on `EuclideanSpace ℝ (Fin d)`
 
 ## Source correspondence
 
-- `UN.tex` (`arXiv:2405.18926v1`):
+- `UN.tex` (`arXiv:2405.18926v2`):
   - Section 3.1 (Proposition 1 `\label{prop:holder_eq}`, lines 357–384, proof lines 1457–1492):
     log-convexity lemmas and Taylor remainder bounds.
 -/

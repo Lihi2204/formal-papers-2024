@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea De Domenico, Ali Farjami, Krishna
    Manoorkar, Alessandra Palmigiano, Mattia Panettiere, Xiaolong Wang, "Obligations and
-   permissions, algebraically", arXiv:2403.03148 (v1), https://arxiv.org/abs/2403.03148. Original
+   permissions, algebraically", arXiv:2403.03148 (v2), https://arxiv.org/abs/2403.03148. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Papers.arxiv_2403_03148.ProtoRelationalAlgebras
 This module constructs self-contained counterexamples on genuine algebras, topological Heyting
 algebras `TopologicalSpace.Opens`, consequence relations, and normative systems satisfying all
 standing and local assumptions of *Obligations and permissions, algebraically*
-(`arXiv:2403.03148v1`):
+(`arXiv:2403.03148v2`):
 
 1. `Papers.arxiv_2403_03148.cor_A_12_literal_counterexample`: refutes Corollary A.12 under
    Section 2.1's literal definition `IsFullGModel` (`⊢ = ⊨_G` without Font–Jansana reduction).
@@ -41,7 +41,7 @@ standing and local assumptions of *Obligations and permissions, algebraically*
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2403.03148v1`): counterexample witnesses
+- `manuscript.tex` (`arXiv:2403.03148v2`): counterexample witnesses
   accompanying unlabelled Corollary A.12 (`manuscript.tex` lines 4062–4070), unlabelled
   Proposition 2.2 (`manuscript.tex` lines 490–508), and unlabelled Corollary 3.5 (`manuscript.tex`
   lines 1219–1228).

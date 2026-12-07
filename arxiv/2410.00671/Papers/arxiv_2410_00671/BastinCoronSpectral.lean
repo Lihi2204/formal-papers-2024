@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Gugat, "New Lyapunov functions for
-   systems with source terms", arXiv:2410.00671, https://arxiv.org/abs/2410.00671. Original
+   systems with source terms", arXiv:2410.00671v1, https://arxiv.org/abs/2410.00671. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module formalizes the spectral non-stabilizability results for the closed-loop Bastin--Coron
 $2 \times 2$ hyperbolic balance system in Martin Gugat, *New Lyapunov functions for systems with
-source terms* (`arXiv:2410.00671`):
+source terms* (`arXiv:2410.00671v1`):
 
 - **Section 2, Proposition 1**:
   - `HyperbolicBalance.bastinCoron_non_stabilizable_of_large_source_Icc`: when $\mathcal{M} > 0$,
@@ -42,9 +42,9 @@ source terms* (`arXiv:2410.00671`):
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2, Proposition 1:
+  - Section 2, Proposition 1 (`main.tex:203-212`):
     `bastinCoron_non_stabilizable_of_large_source_Icc`, `bastinCoron_joukowsky_real_unstable`.
-  - Section 5, Remark (`\label{linearweights}`, Theorem 2.4 of Bastin--Coron):
+  - Section 5, Remark 1 (`main.tex:1104-1109`, Theorem 2.4 of Bastin--Coron):
     `bastinCoron_zero_source_unstable_of_abs_ge_one`.
 
 ## Formalization Notes
@@ -52,7 +52,7 @@ source terms* (`arXiv:2410.00671`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -543,10 +543,9 @@ private lemma bastinCoron_unstable_k_Ioo {L M k : ℝ} (hL : 0 < L) (hM : 0 < M)
   simp only [mul_zero, Real.exp_zero, one_mul, Real.sin_zero, Real.cos_zero, zero_sub]
   linarith
 
-/-- **Proposition 1**: if $\mathcal{M} > 0$, $L > 0$, and
+/-- **Proposition 1 (`main.tex:203-212`)**: if $\mathcal{M} > 0$, $L > 0$, and
 $\mathcal{M} L \ge \pi$, then no feedback gain $k \in [-1, 1]$ can exponentially stabilize the
-closed-loop Bastin--Coron system (`\eqref{bastincoron1}`, `\eqref{bastincoron2}`,
-`\eqref{riemannfeedback0}`, `\eqref{rb15062018a}`). -/
+closed-loop Bastin--Coron system (Eqs. (1)--(4), `main.tex:176-199`). -/
 theorem bastinCoron_non_stabilizable_of_large_source_Icc {L M k : ℝ}
     (hL : 0 < L) (hM : 0 < M) (hML : Real.pi ≤ M * L) (hk : k ∈ Set.Icc (-1 : ℝ) 1) :
     ¬ IsExponentiallyStableBastinCoron hL M k := by

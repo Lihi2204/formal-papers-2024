@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Haolin Zou, Arnab Auddy, Kamiar Rahnama Rad, Arian Maleki, "Theoretical Analysis of Leave-one-out
 Cross Validation for Non-differentiable Penalties under High-dimensional Settings",
-arXiv:2402.08543 (v1), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
+arXiv:2402.08543 (v2), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Function.L2Space
 This module formalizes the prediction risk local-Lipschitz properties and the $L^2$ bound on the
 cross-validation error decomposition term $V_2$ from Section 3.2 (`\label{subsec:proof_main}`,
 `\label{eq:v2:part2}`, `\label{eq:V2bd}`) of Zou, Auddy, Rahnama Rad, and Maleki
-(`arXiv:2402.08543v1`):
+(`arXiv:2402.08543v2`):
 
 1. **Convex-difference, conditional-$L^2$, and subset product-moment helpers**:
    - `Papers.«arxiv-2402.08543».abs_sub_le_add_abs_deriv_mul_of_convexOn`
@@ -56,7 +56,7 @@ cross-validation error decomposition term $V_2$ from Section 3.2 (`\label{subsec
 
 ## Source correspondence
 
-Corresponds to `Consistency_LO.tex` (`arXiv:2402.08543v1`):
+Corresponds to `Consistency_LO.tex` (`arXiv:2402.08543v2`):
 - Section 3.2, `\label{subsec:proof_main}`, `\label{eq:v2:part2}`, `\label{eq:V2bd}`
   (lines 545–812): `cv2Const`, `predRisk`, `abs_predRisk_sub_le`, `continuous_predRisk`,
   `memLp_cvTermV2_and_integral_sq_le`.

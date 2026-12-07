@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Munther A. Dahleh, Thibaut Horel, M. Umar
    B. Niazi, "Mitigating Information Asymmetry in Two-Stage Contracts with Non-Myopic Agents",
-   arXiv:2406.12648 (v1), https://arxiv.org/abs/2406.12648. Original paper copyright (c) 2024
+   arXiv:2406.12648 (v2), https://arxiv.org/abs/2406.12648. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Topology.UniformSpace.Compact
 Two-stage principal-agent contracts with second-stage action observation and an extended-real
 adjustment mechanism, the consistency curve, truthful play under curve-supported adjustment
 functions, inconsistency-penalizing mechanisms, and exact repairs and counterexamples for Section 4
-of `arXiv:2406.12648v1`.
+of `arXiv:2406.12648v2`.
 
 ## Main declarations
 
@@ -55,12 +55,12 @@ of `arXiv:2406.12648v1`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.12648v1`, Section 4):
+- `main.tex` (`arXiv:2406.12648v2`, Section 4):
   Section 4, Proposition 3, eq. (16), Definition 2, Proposition 4, and eq. (18).
 
 ## Formalization Notes
 
-- In Section 4.1 (Proposition 3 of `arXiv:2406.12648v1`), the sufficiency proof claims
+- In Section 4.1 (Proposition 3 of `arXiv:2406.12648v2`), the sufficiency proof claims
   that convexity of `\phi` gives `\phi'(z) \ge \phi'(a_1)` for `z \ge a_1` (misprinted as
   `\phi(a_1)`) and concludes that the integrand ratio times `(\phi \circ c)'(z)` is at least
   `(\phi \circ c)'(z)`, which requires `(\phi \circ c)'(z) \ge 0` (i.e., `c` non-decreasing).
@@ -68,7 +68,7 @@ of `arXiv:2406.12648v1`.
   `0 \le u_1 + u_2(a_1) c'(a_1)` (`inducesTruthfulAdjustedPlay_curve_iff_deriv`); when `c`
   decreases rapidly enough to violate this bound, eq. (16) is necessary but not sufficient
   (`counterexample_prop3_decreasing`).
-- In Section 4.2 (Proposition 4 of `arXiv:2406.12648v1`), the necessity proof claims that
+- In Section 4.2 (Proposition 4 of `arXiv:2406.12648v2`), the necessity proof claims that
   `\pi(a_1, \hat{a}_2) \ge \theta [\phi(a_2) - \phi(\hat{a}_2)] - u_2(a_1)(a_2 - \hat{a}_2)`
   forces `\pi(a_1, \hat{a}_2) = +\infty` as `\theta \to +\infty` for all `\hat{a}_2 \neq a_2`.
   This holds only when `\phi(\hat{a}_2) < \phi(a_2)`; when `\phi(a_2) \le \phi(\hat{a}_2)`, the

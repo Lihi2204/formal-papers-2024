@@ -1,20 +1,22 @@
 # Non-Reciprocal Beyond Diagonal RIS: Multiport Network Models and Performance Benefits in Full-Duplex Systems
 
-Lean 4 formalization of Hongyu Li and Bruno Clerckx, *Non-Reciprocal Beyond Diagonal RIS: Multiport Network Models and Performance Benefits in Full-Duplex Systems* (`arXiv:2411.04370v1`, `FINAL_VERSION.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Hongyu Li and Bruno Clerckx, *Non-Reciprocal Beyond Diagonal RIS: Multiport Network Models and Performance Benefits in Full-Duplex Systems* (`arXiv:2411.04370v2`, `FINAL_VERSION.tex`).
 
 ## Source & Attribution
 
 - **Title**: *Non-Reciprocal Beyond Diagonal RIS: Multiport Network Models and Performance Benefits in Full-Duplex Systems*
 - **Author(s)**: Hongyu Li, Bruno Clerckx
 - **Copyright**: Copyright © 2025 Hongyu Li, Bruno Clerckx (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.04370 (`arXiv:2411.04370v1`); arXiv eess.SP (2025)
+- **Source**: https://arxiv.org/abs/2411.04370 (`arXiv:2411.04370v2`); arXiv eess.SP (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, intermediate derivations, analytical bounds, structural propositions, and explicit witnesses from Sections II–V and the Appendix of `FINAL_VERSION.tex` (pinned to `arXiv:2411.04370v1`, English source) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), building on canonical `Mathlib`, `TauCeti`, and `PaperLib` matrix/Procrustes/singular-value foundations inside `namespace Papers.arxiv_2411_04370`.
+All definitions, intermediate derivations, analytical bounds, structural propositions, and explicit witnesses from Sections II–V and the Appendix of `FINAL_VERSION.tex` (pinned to `arXiv:2411.04370v2`, English source) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), building on canonical `Mathlib`, `TauCeti`, and `PaperLib` matrix/Procrustes/singular-value foundations inside `namespace Papers.arxiv_2411_04370`.
 
 Three local statement discrepancies in `FINAL_VERSION.tex` (lines 190, 293–294, and 799) are formally witnessed by counterexamples and replaced by their exact repaired forms (see [Formalization Notes](#formalization-notes)). In addition, three minor typographical notations in the source text are handled cleanly in the formalization: line 610 writes `diag(σ_{X,1}, σ_{X,1})` and `diag(σ_{Y,1}, σ_{Y,1})` where `diag(σ_{X,1}, σ_{X,2})` and `diag(σ_{Y,1}, σ_{Y,2})` are intended; line 727 writes `\tilde{\Theta}^R` for Eq. (47) where `\Theta^R` is intended; and the Fig. 4 caption (line 415) writes "two full-duplex users" where Section IV.A (line 409) specifies two half-duplex users. Numerical/Monte-Carlo plots (Figs. 4–10) contain no additional theorems beyond the formalized analytical formulas in Sections IV–V.
 
@@ -30,11 +32,11 @@ Three local statement discrepancies in `FINAL_VERSION.tex` (lines 190, 293–294
 
 ## Formalization Notes
 
-This note documents statement discrepancies identified in `FINAL_VERSION.tex` (`arXiv:2411.04370v1`) when translating the mathematical claims into Lean 4 under standard Lean axioms, together with formal counterexamples in [`Errata.lean`](Papers/arxiv_2411_04370/Errata.lean) and exact repaired versions used in the remaining modules.
+This note documents statement discrepancies identified in `FINAL_VERSION.tex` (`arXiv:2411.04370v2`) when translating the mathematical claims into Lean 4 under standard Lean axioms, together with formal counterexamples in [`Errata.lean`](Papers/arxiv_2411_04370/Errata.lean) and exact repaired versions used in the remaining modules.
 
 ### 1. Lossless RIS Condition for Non-Reciprocal Impedance Networks (`FINAL_VERSION.tex:190`)
 
-- **Source statement**: Section II.B (`FINAL_VERSION.tex:190`, `arXiv:2411.04370v1`) states that assuming a lossless reconfigurable impedance network means $\Re\{\mathbf{Z}_I\} = \mathbf{0}_{N_I \times N_I}$, yielding a unitary scattering matrix $\mathbf{\Theta}^\mathsf{H}\mathbf{\Theta} = \mathbf{I}_{N_I}$ via Eq. (1).
+- **Source statement**: Section II.B (`FINAL_VERSION.tex:190`, `arXiv:2411.04370v2`) states that assuming a lossless reconfigurable impedance network means $\Re\{\mathbf{Z}_I\} = \mathbf{0}_{N_I \times N_I}$, yielding a unitary scattering matrix $\mathbf{\Theta}^\mathsf{H}\mathbf{\Theta} = \mathbf{I}_{N_I}$ via Eq. (1).
 - **Discrepancy**: For non-reciprocal (non-symmetric) networks, neither direction holds in general: real skew-symmetric impedances have nonzero real parts yet produce unitary scattering matrices, while purely imaginary non-Hermitian impedances ($\Re\{\mathbf{Z}_I\} = \mathbf{0}$) need not produce unitary scattering matrices. The exact equivalence is skew-Hermiticity $\mathbf{Z}_I^\mathsf{H} = -\mathbf{Z}_I$, which reduces to $\Re\{\mathbf{Z}_I\} = \mathbf{0}$ under reciprocity ($\mathbf{Z}_I = \mathbf{Z}_I^\mathsf{T}$).
 - **Formal counterexample & repair**:
   - Counterexample: `Papers.arxiv_2411_04370.erratum_lossless_re_zero_not_equiv_unitary` and `Papers.arxiv_2411_04370.not_forall_unitary_iff_re_zero` in [`Errata.lean`](Papers/arxiv_2411_04370/Errata.lean) exhibit $2 \times 2$ matrices $\mathbf{Z}_1 = \begin{bsmallmatrix} 0 & 1 \\ -1 & 0 \end{bsmallmatrix}$ (unitary scattering at $Z_0 = 1$, nonzero real part) and $\mathbf{Z}_2 = \begin{bsmallmatrix} 0 & 2\jmath \\ -2\jmath & 0 \end{bsmallmatrix}$ ($\Re\{\mathbf{Z}_2\} = \mathbf{0}$, invertible $\mathbf{Z}_2 + \mathbf{I}_2$, non-unitary scattering).
@@ -42,7 +44,7 @@ This note documents statement discrepancies identified in `FINAL_VERSION.tex` (`
 
 ### 2. Missing $\mathbf{A}_{RI}\mathbf{Z}_{IT}$ Term and Matrix Dimensions in Result 1, Eq. (13a) (`FINAL_VERSION.tex:293-294`)
 
-- **Source statement**: Section III.B, Result 1, Eq. (13a) (`FINAL_VERSION.tex:293-294`, `arXiv:2411.04370v1`) writes $\mathbf{S}_{TT} = -\frac{1}{2Z_0}\mathbf{Z}_{TR}\mathbf{A}\mathbf{Z}_{RT}$ and $\mathbf{S}_{TI} = -\frac{1}{2Z_0}\mathbf{Z}_{TR}\mathbf{A}\mathbf{Z}_{RI}$.
+- **Source statement**: Section III.B, Result 1, Eq. (13a) (`FINAL_VERSION.tex:293-294`, `arXiv:2411.04370v2`) writes $\mathbf{S}_{TT} = -\frac{1}{2Z_0}\mathbf{Z}_{TR}\mathbf{A}\mathbf{Z}_{RT}$ and $\mathbf{S}_{TI} = -\frac{1}{2Z_0}\mathbf{Z}_{TR}\mathbf{A}\mathbf{Z}_{RI}$.
 - **Discrepancy**: Here $\mathbf{Z}_{TR} \in \mathbb{C}^{N_T \times N_R}$, $\mathbf{A} \in \mathbb{C}^{(N_I + N_R) \times (N_I + N_R)}$, $\mathbf{Z}_{RT} \in \mathbb{C}^{N_R \times N_T}$, and $\mathbf{Z}_{RI} \in \mathbb{C}^{N_R \times N_I}$, so $\mathbf{Z}_{TR}\mathbf{A}\mathbf{Z}_{RT}$ and $\mathbf{Z}_{TR}\mathbf{A}\mathbf{Z}_{RI}$ are non-conformable whenever $N_I > 0$. Moreover, restricting $\mathbf{A}$ to its bottom-right block $\mathbf{A}_{RR}$ omits the nonzero indirect term $\mathbf{A}_{RI}\mathbf{Z}_{IT}$ in $\mathbf{S}_{TT}$; the exact block formulas from $(\mathbf{Z} + Z_0\mathbf{I})^{-1}(\mathbf{Z} - Z_0\mathbf{I})$ are
   $$\mathbf{S}_{TT} = -\frac{1}{2Z_0}\mathbf{Z}_{TR}(\mathbf{A}_{RI}\mathbf{Z}_{IT} + \mathbf{A}_{RR}\mathbf{Z}_{RT}), \qquad \mathbf{S}_{TI} = -\frac{1}{2Z_0}\mathbf{Z}_{TR}\mathbf{A}_{RR}\mathbf{Z}_{RI}.$$
 - **Formal counterexample & repair**:
@@ -51,7 +53,7 @@ This note documents statement discrepancies identified in `FINAL_VERSION.tex` (`
 
 ### 3. Omitted Complex Modulus in Section V.B.3 Mismatch Display Eq. (55) (`FINAL_VERSION.tex:799`)
 
-- **Source statement**: Section V.B.3, Eq. (55) (`FINAL_VERSION.tex:799`, `arXiv:2411.04370v1`) displays the intermediate equality
+- **Source statement**: Section V.B.3, Eq. (55) (`FINAL_VERSION.tex:799`, `arXiv:2411.04370v2`) displays the intermediate equality
   $$\bar{\bar{P}}_U = \Bigl(1 - \frac{1}{N_I}\Bigl(\sum_{n=1}^{N_I} e^{\jmath\pi(n-1)(\cos\phi_{BI} + \cos\phi_{IT_U})}\Bigr)\Bigr)^2.$$
 - **Discrepancy**: Away from the specular locus $\phi_{BI} + \phi_{IT_U} = \pi$, the parenthesized complex sum is generally non-real, so squaring without the complex modulus $|\cdot|$ yields a non-real number rather than the real channel strength $|\bar{\mathbf{h}}_{BI}^\mathsf{T}(\tilde{\mathbf{\Theta}}^\mathsf{R} - \mathbf{I}_{N_I})\bar{\mathbf{h}}_{IT_U}|^2$.
 - **Formal counterexample & repair**:

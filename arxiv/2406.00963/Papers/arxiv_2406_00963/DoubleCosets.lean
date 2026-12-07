@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark Skandera, Daniel Soskin, "Permanental
    Inequalities for Totally Positive Matrices", arXiv:2406.00963,
-   https://arxiv.org/abs/2406.00963v2, DOI: https://doi.org/10.37236/13098. Original paper
+   https://arxiv.org/abs/2406.00963v1, DOI: https://doi.org/10.37236/13098. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Proposition 2.2 (`\label{p:MOcosetcorr}` (i)–(iv)) relating `(M, O)`-parabolic
 monomials in `𝒜_{M, O}` and Algorithm 2.1 (`permOfExpMatrix`), Douglass's three-way equivalence
 defining the double-coset Bruhat poset, and Proposition 2.3
 characterizing double-coset Bruhat order via componentwise reverse order on cumulative prefix-sum
-matrices `C^*`, for `arXiv:2406.00963` (`arXiv:2406.00963v2`).
+matrices `C^*`, for `arXiv:2406.00963` (`arXiv:2406.00963v1`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ matrices `C^*`, for `arXiv:2406.00963` (`arXiv:2406.00963v2`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.00963v2`):
+* `main.tex` (`arXiv:2406.00963v1`):
   - `\label{eq:parabolics}` (lines 1176–1190) -> `parabolicGenSet`,
     `parabolicGenSet_eq_compl_partialSums`, `comp_eq_of_mem_parabolic`,
     `surjectiveMultisetEquivParabolic`
@@ -68,7 +68,7 @@ matrices `C^*`, for `arXiv:2406.00963` (`arXiv:2406.00963v2`).
 
 ## Formalization Notes
 
-* **Erratum 1 (`main.tex` line 1188, `arXiv:2406.00963v2`)**: The claim "the map
+* **Erratum 1 (`main.tex` line 1188, `arXiv:2406.00963v1`)**: The claim "the map
   `$M \mapsto \iota(M)$` is bijective" fails when multisets may omit elements of `$[n]$`
   (`erratum_parabolicGenSet_not_injective`, `erratum_parabolicGenSet_not_surjective`). Restricting
   to surjective multisets (`1 ≤ n`, `1 ≤ r`, `α_i ≥ 1`) yields an exact equivalence onto subsets

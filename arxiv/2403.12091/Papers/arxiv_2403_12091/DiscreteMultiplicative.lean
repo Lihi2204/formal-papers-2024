@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ken Yamamoto, Takashi Bando, Hirokazu
    Yanagawa, Yoshihiro Yamazaki, "Deformation of power law in the double Pareto distribution
-   using uniformly distributed observation time", arXiv:2403.12091 (v1),
+   using uniformly distributed observation time", arXiv:2403.12091 (v2),
    https://arxiv.org/abs/2403.12091, DOI: https://doi.org/10.1088/1742-5468/ad3a5c. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Discrete-Time Multiplicative Process and Log-Moment Examples (`arXiv:2403.12091` v1, Section 5)
 
-Formalization of Section 5 of Yamamoto, Bando, Yanagawa, and Yamazaki (`arXiv:2403.12091v1`),
+Formalization of Section 5 of Yamamoto, Bando, Yanagawa, and Yamazaki (`arXiv:2403.12091v2`),
 comparing uniform-observation-time geometric Brownian motion against the discrete-time
 multiplicative process $X_n = M_n X_{n-1}$ observed at a discrete uniform time
 $n \in \{1, 2, \ldots, N\}$.
@@ -62,7 +62,7 @@ $n \in \{1, 2, \ldots, N\}$.
 
 ## Source correspondence
 
-`manuscript.tex` (`arXiv:2403.12091v1`, Section 5, lines 501–552).
+`manuscript.tex` (`arXiv:2403.12091v2`, Section 5, lines 501–552).
 
 ## Formalization Notes
 

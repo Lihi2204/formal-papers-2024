@@ -41,7 +41,7 @@ ambient metric $w$ extending $m \in \mathfrak{C}$) completeness.
 
 ## Source correspondence
 
-- Source preprint: Yoshito Ishiki, *An isometric extensor of metrics*, `arXiv:2407.03030v1`.
+- Source preprint: Yoshito Ishiki, *An isometric extensor of metrics*, `arXiv:2407.03030v4`.
 - Section 4 (`extmet.tex` lines 4947–5986):
   - Lemma 4.6: `continuous_jMap`.
   - Proposition 4.7: `isEmbedding_jMap`.
@@ -53,7 +53,7 @@ ambient metric $w$ extending $m \in \mathfrak{C}$) completeness.
 
 ## Formalization Notes
 
-- In the proof of Proposition 4.7 in `arXiv:2407.03030v1`, Case 1 writes
+- In the proof of Proposition 4.7 in `arXiv:2407.03030v4`, Case 1 writes
   condition `(a2)` $2^{-N+1} < w(z, A)$ for $z \in V_\eta$ before establishing continuity of
   $\mathbf{J}^{-1}$, and Case 2 writes $2^N \eta < 1$ and $\eta < \varepsilon / 2$ rather than
   accounting for the dyadic weight $2^{-(N+1)}$ at coordinate $s = N$. Here Case 1 uses the

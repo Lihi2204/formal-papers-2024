@@ -20,15 +20,15 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationTh
 /-!
 # Finite-Time Blowup, Upper Bounds, and Exponential Growth (Theorem 3.1)
 
-This module formalizes Theorem 3.1 (`\label{baopo}`) of Shao, Huang, and O'Regan
+This module formalizes Theorem 3.1 of Shao, Huang, and O'Regan
 (`arXiv:2405.11707`): for any maximal weak solution $u$ on $[0, T)$ with $J(u_0) < d$ and
 $I(u_0) < 0$,
-1. $T$ is finite and satisfies $T \le \text{blowupTimeUpperBound}\ s\ p\ u_0$ (`\label{uptime}`),
+1. $T$ is finite and satisfies $T \le \text{blowupTimeUpperBound}\ s\ p\ u_0$ (Eq. (3.2)),
 2. $\lim_{t \to T^-} \left(\int_\Omega |x|^{-s} u^2\,dx + \|\nabla u\|_2^2\right) = \infty$
-   (`\label{bp}`),
-3. the blowup rate upper bound holds on $[0, T)$ (`\label{uprate}`, without the erroneous leading
+   (Eq. (3.1)),
+3. the blowup rate upper bound holds on $[0, T)$ (Eq. (3.3), without the erroneous leading
    factor $1/2$; see `README.md#formalization-notes`),
-4. the exponential lower growth estimate with exponent $C_2$ (`\label{CC2}`) holds on $[0, T)$.
+4. the exponential lower growth estimate with exponent $C_2$ (Eq. (3.5)) holds on $[0, T)$.
 
 ## Main declarations
 
@@ -38,15 +38,15 @@ $I(u_0) < 0$,
 * `Papers.«arxiv-2405.11707».time_le_blowupTimeUpperBound_of_isWeakSolution`: upper bound
   $T \le \text{blowupTimeUpperBound}\ s\ p\ u_0$ for any weak solution on $[0, T)$ (showing
   nonexistence beyond the finite blowup time).
-* `Papers.«arxiv-2405.11707».blowup_upper_bounds_and_growth`: Theorem 3.1 (`\label{baopo}`).
+* `Papers.«arxiv-2405.11707».blowup_upper_bounds_and_growth`: Theorem 3.1.
 
 ## Source correspondence
 
-* `main.tex`: Section 3, Theorem 3.1 (`\label{baopo}`),
+* `main.tex`: Section 3, Theorem 3.1,
   Part 1 and Part 2.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -587,7 +587,8 @@ private lemma inv_rpow_halfEnergyNorm_ac (hn : 2 < n)
       hc.add (hint_t.absolutelyContinuousOnInterval_intervalIntegral (c := 0) (by simp [ht.1.le]))
     refine h1.congr fun τ hτ ↦ ?_
     rw [uIcc_of_le ht.1.le] at hτ
-    have h := hw.halfEnergyNorm_integral hn hΩ_bdd hs0 hs2 hp_gt ⟨hτ.1, lt_of_le_of_lt hτ.2 ht.2⟩
+    have h := hw.halfEnergyNorm_integral hn hΩ_bdd hs0 hs2 hp_gt hp_lt
+      ⟨hτ.1, lt_of_le_of_lt hτ.2 ht.2⟩
     dsimp [Pi.add_apply]
     linarith
   let K : ℝ := (C₁ / 2) * (halfEnergyNorm s u₀) ^ (-(C₁ / 2) - 1)
@@ -615,7 +616,8 @@ private lemma inv_rpow_halfEnergyNorm_ac (hn : 2 < n)
 
 private lemma phi_deriv_nonneg_of_weak (hn : 2 < n)
     (hΩ_bdd : Bornology.IsBounded (Ω : Set (Space n)))
-    {s p : ℝ} (hs0 : 0 ≤ s) (hs2 : s ≤ 2) (hp_gt : 2 < p)
+    {s p : ℝ} (hs0 : 0 ≤ s) (hs2 : s ≤ 2)
+    (hp_gt : 2 < p) (hp_lt : p < 2 * (n : ℝ) / ((n : ℝ) - 2))
     {C₁ Gτ Hτ gτ : ℝ} (hC1_pos : 0 < C₁) (hGτ_pos : 0 < Gτ) (hHτ_pos : 0 < Hτ)
     {uτ utτ : H10 Ω}
     (hHτ_eq : halfEnergyNorm s uτ = Hτ)
@@ -627,7 +629,7 @@ private lemma phi_deriv_nonneg_of_weak (hn : 2 < n)
       Gτ * (-(C₁ / 2) * Hτ ^ (-(C₁ / 2) - 1) * (-nehariI p uτ)) := by
   have hpair_eq : weightedL2Pairing s uτ utτ + gradPairing uτ utτ = -nehariI p uτ := by
     rw [weightedL2Pairing_symm s utτ uτ, gradPairing_symm utτ uτ,
-      gradPairing_self, nonlinearPairing_self hp_gt] at hweak_τ
+      gradPairing_self, nonlinearPairing_self hn hΩ_bdd hp_gt hp_lt] at hweak_τ
     rw [nehariI]
     linarith
   have hcs := halfEnergyNorm_deriv_sq_le hn hΩ_bdd hs0 hs2 uτ utτ
@@ -737,7 +739,7 @@ private lemma halfEnergyNorm_pow_lower_step (hn : 2 < n)
             G τ * (-(C₁ / 2) * (H τ) ^ (-(C₁ / 2) - 1) * (-nehariI p (u τ)))) τ :=
         hG_deriv_τ.mul hHpow_deriv_τ
       rw [hΦ_deriv_τ.deriv]
-      exact phi_deriv_nonneg_of_weak hn hΩ_bdd hs0 hs2 hp_gt hC1_pos hGτ_pos hHτ_pos
+      exact phi_deriv_nonneg_of_weak hn hΩ_bdd hs0 hs2 hp_gt hp_lt hC1_pos hGτ_pos hHτ_pos
         rfl rfl (hweak_τ hτ_ioo (u τ)) (hvirial τ hτ_ico)
     have hint_nonneg : 0 ≤ ∫ τ in (0 : ℝ)..t, deriv Φ τ := by
       refine intervalIntegral.integral_nonneg_of_ae_restrict ht.1 ?_
@@ -849,7 +851,7 @@ private lemma blowupTimeUpperBound_eq_ode_ratio {C₁ G₀ H₀ : ℝ}
     _ = (2 * H₀) / (C₁ * (C₁ - 2) * G₀) := by field_simp [hden_ne]
 
 /-- Any weak solution on $[0, T)$ with $J(u_0) < d$ and $I(u_0) < 0$ satisfies the blowup time
-upper bound $T \le \mathrm{blowupTimeUpperBound}\ s\ p\ u_0$ (`\label{uptime}`). In particular, no
+upper bound $T \le \mathrm{blowupTimeUpperBound}\ s\ p\ u_0$ (Eq. (3.2)). In particular, no
 weak solution exists beyond this finite time. -/
 theorem time_le_blowupTimeUpperBound_of_isWeakSolution
     (hn : 2 < n) (hΩ_bdd : Bornology.IsBounded (Ω : Set (Space n)))
@@ -1107,53 +1109,65 @@ private lemma blowup_exp_growth_step (hn : 2 < n)
     linarith
 
 /-- Finite-time blowup, blowup time and rate upper bounds, and exponential growth estimate
-(`\label{baopo}`, `\label{bp}`, `\label{uptime}`, `\label{uprate}`, `\label{CC2}`): if $u$ is a
-maximal weak solution on $[0, T)$ with $J(u_0) < d$ and $I(u_0) < 0$, then:
-1. $T$ is finite and satisfies $T \le \mathrm{blowupTimeUpperBound}\ s\ p\ u_0$ (`\label{uptime}`),
-2. $\lim_{t \to T^-} \left(\int_\Omega |x|^{-s} u^2\,dx + \|\nabla u\|_2^2\right) = \infty$
-   (`\label{bp}`),
-3. the blowup rate upper bound holds on $[0, T)$ (`\label{uprate}`),
-4. the exponential growth estimate (`\label{CC2}`) holds on $[0, T)$. -/
+(Theorem 3.1, Eqs. (3.1)–(3.3), (3.5)): if $u$ is a maximal weak solution on $[0, T)$
+($T \in (0, \infty]$) with $J(u_0) < d$ and $I(u_0) < 0$, then $T$ is finite
+($T = T_0 \in \mathbb{R}$) and:
+1. $0 < T_0 \le \mathrm{blowupTimeUpperBound}\ s\ p\ u_0$ (Eq. (3.2)),
+2. $\lim_{t \to T_0^-} \left(\int_\Omega |x|^{-s} u^2\,dx + \|\nabla u\|_2^2\right) = \infty$
+   (Eq. (3.1)),
+3. the blowup rate upper bound holds on $[0, T_0)$ (Eq. (3.3)),
+4. the exponential growth estimate (Eq. (3.5)) holds on $[0, T_0)$. -/
 theorem blowup_upper_bounds_and_growth
     (hn : 2 < n) (hΩ_bdd : Bornology.IsBounded (Ω : Set (Space n)))
     (hΩ_ne : (Ω : Set (Space n)).Nonempty)
-    {s p T : ℝ} (hs0 : 0 ≤ s) (hs2 : s ≤ 2)
+    {s p : ℝ} {T : WithTop ℝ} (hs0 : 0 ≤ s) (hs2 : s ≤ 2)
     (hp_gt : 2 < p) (hp_lt : p < 2 * (n : ℝ) / ((n : ℝ) - 2))
     {u₀ : H10 Ω} {u u_t : ℝ → H10 Ω}
     (hu : IsMaximalWeakSolution s p T u₀ u u_t)
     (hJ₀_lt : energyJ p u₀ < mountainPassLevel Ω p)
     (hI₀ : nehariI p u₀ < 0) :
-    T ≤ blowupTimeUpperBound s p u₀ ∧
-    Tendsto (fun t ↦ weightedL2Integral s (u t) + gradNorm (u t) ^ 2) (𝓝[<] T) atTop ∧
-    (∀ t ∈ Ico 0 T,
-      weightedL2Integral s (u t) + gradNorm (u t) ^ 2 ≤ blowupRateUpperBound s p T t u₀) ∧
+    ∃ T₀ : ℝ, T = T₀ ∧ 0 < T₀ ∧ T₀ ≤ blowupTimeUpperBound s p u₀ ∧
+    Tendsto (fun t ↦ weightedL2Integral s (u t) + gradNorm (u t) ^ 2) (𝓝[<] T₀) atTop ∧
+    (∀ t ∈ Ico 0 T₀,
+      weightedL2Integral s (u t) + gradNorm (u t) ^ 2 ≤ blowupRateUpperBound s p T₀ t u₀) ∧
     (∀ C_ss : ℝ, 0 < C_ss →
       (∀ φ : H10 Ω, weightedL2Integral s φ ≤ C_ss * gradNorm φ ^ 2) →
-      ∀ t ∈ Ico 0 T,
+      ∀ t ∈ Ico 0 T₀,
         (weightedL2Integral s u₀ + gradNorm u₀ ^ 2) * Real.exp (blowupGrowthC2 p C_ss u₀ * t) ≤
           weightedL2Integral s (u t) + gradNorm (u t) ^ 2) := by
-  have hw := hu.1
-  have hT_le := time_le_blowupTimeUpperBound_of_isWeakSolution
-    hn hΩ_bdd hΩ_ne hs0 hs2 hp_gt hp_lt hw hJ₀_lt hI₀
-  obtain ⟨hC1_gt2, hH0_pos, hG0_pos, hH_mono, h_ode_cmp⟩ :=
-    blowup_ode_comparison hn hΩ_bdd hΩ_ne hs0 hs2 hp_gt hp_lt hw hJ₀_lt hI₀
-  have h_tendsto_sum := tendsto_energyNorm_atTop_of_maximal hu.2 hH_mono
-  have hH_tendsto : Tendsto (fun t ↦ halfEnergyNorm s (u t)) (𝓝[<] T) atTop := by
-    have h1 : (fun t ↦ halfEnergyNorm s (u t)) =
-        fun t ↦ (1 / 2 : ℝ) * (weightedL2Integral s (u t) + gradNorm (u t) ^ 2) := by
-      ext t; dsimp [halfEnergyNorm]
-    rw [h1]
-    exact h_tendsto_sum.const_mul_atTop (by norm_num)
-  have hrate_upper := blowup_rate_upper_of_ode hC1_gt2 hH0_pos hG0_pos
-    (congrArg (halfEnergyNorm s) hw.2.1) hH_mono hH_tendsto h_ode_cmp
-  have hgrowth : ∀ C_ss : ℝ, 0 < C_ss →
-      (∀ φ : H10 Ω, weightedL2Integral s φ ≤ C_ss * gradNorm φ ^ 2) →
-      ∀ t ∈ Ico 0 T,
-        (weightedL2Integral s u₀ + gradNorm u₀ ^ 2) * Real.exp (blowupGrowthC2 p C_ss u₀ * t) ≤
-          weightedL2Integral s (u t) + gradNorm (u t) ^ 2 :=
-    fun C_ss hC_ss_pos hC_ss ↦
-      blowup_exp_growth_step hn hΩ_bdd hΩ_ne hs0 hs2 hp_gt hp_lt hw hJ₀_lt hI₀ hC_ss_pos hC_ss
-  exact ⟨hT_le, h_tendsto_sum, hrate_upper, hgrowth⟩
+  cases T with
+  | top =>
+    let b : ℝ := max 1 (blowupTimeUpperBound s p u₀ + 1)
+    have hb_pos : 0 < b := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
+    have hw_b : IsWeakSolution s p b u₀ u u_t := hu.2.1 b hb_pos (WithTop.coe_lt_top b)
+    have hb_le := time_le_blowupTimeUpperBound_of_isWeakSolution
+      hn hΩ_bdd hΩ_ne hs0 hs2 hp_gt hp_lt hw_b hJ₀_lt hI₀
+    exact absurd hb_le (not_le_of_gt (lt_of_lt_of_le (lt_add_one _) (le_max_right _ _)))
+  | coe T₀ =>
+    have hT₀ : 0 < T₀ := WithTop.coe_lt_coe.mp hu.1
+    have hw : IsWeakSolution s p T₀ u₀ u u_t := hu.isWeakSolution_of_eq_coe
+    have hT_le := time_le_blowupTimeUpperBound_of_isWeakSolution
+      hn hΩ_bdd hΩ_ne hs0 hs2 hp_gt hp_lt hw hJ₀_lt hI₀
+    obtain ⟨hC1_gt2, hH0_pos, hG0_pos, hH_mono, h_ode_cmp⟩ :=
+      blowup_ode_comparison hn hΩ_bdd hΩ_ne hs0 hs2 hp_gt hp_lt hw hJ₀_lt hI₀
+    have h_tendsto_sum := tendsto_energyNorm_atTop_of_maximal hu.not_bddAbove_of_eq_coe hH_mono
+    have hH_tendsto : Tendsto (fun t ↦ halfEnergyNorm s (u t)) (𝓝[<] T₀) atTop := by
+      have h1 : (fun t ↦ halfEnergyNorm s (u t)) =
+          fun t ↦ (1 / 2 : ℝ) * (weightedL2Integral s (u t) + gradNorm (u t) ^ 2) := by
+        ext t; dsimp [halfEnergyNorm]
+      rw [h1]
+      exact h_tendsto_sum.const_mul_atTop (by norm_num)
+    have hrate_upper := blowup_rate_upper_of_ode hC1_gt2 hH0_pos hG0_pos
+      (congrArg (halfEnergyNorm s) hw.2.1) hH_mono hH_tendsto h_ode_cmp
+    have hgrowth : ∀ C_ss : ℝ, 0 < C_ss →
+        (∀ φ : H10 Ω, weightedL2Integral s φ ≤ C_ss * gradNorm φ ^ 2) →
+        ∀ t ∈ Ico 0 T₀,
+          (weightedL2Integral s u₀ + gradNorm u₀ ^ 2) *
+            Real.exp (blowupGrowthC2 p C_ss u₀ * t) ≤
+            weightedL2Integral s (u t) + gradNorm (u t) ^ 2 :=
+      fun C_ss hC_ss_pos hC_ss ↦
+        blowup_exp_growth_step hn hΩ_bdd hΩ_ne hs0 hs2 hp_gt hp_lt hw hJ₀_lt hI₀ hC_ss_pos hC_ss
+    exact ⟨T₀, rfl, hT₀, hT_le, h_tendsto_sum, hrate_upper, hgrowth⟩
 
 end UpperBoundsAndGrowth
 

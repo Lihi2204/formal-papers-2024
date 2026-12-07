@@ -30,8 +30,10 @@ Lean axioms.
 - `Manuscript.tex:860-963` (`thm:linesearchseg+`, `coro:linesearchseg+`):
   `lineSearchSEG_lyap_diff_sharp_le`, `lineSearchSEG_lyap_diff_le`,
   `lineSearchSEGLyap_decomp_succ`, `lineSearchSEG_star_rate`.
-- `Manuscript.tex:966-1002` (`coro:linesearchseg+constant`): `lineSearchSEG_constant_slack_rate`
-  (pairing `ρ_k` with `z_{k+1}` under `E ∈ [0, 1)`), plus `lineSearchSEG_forall_z_trivializes` and
+- `Manuscript.tex:966-1002` (`coro:linesearchseg+constant`): `lineSearchSEG_slack_rate`
+  (time-varying `E_k ∈ [0, 1]` pairing `ρ_k` with `z_{k+1}`), `lineSearchSEG_shifted_slack_rate`
+  (`z_k`-indexed `ρ̃_k` with shifted slack `ρ_k - ρ̃_{k+1}`), `lineSearchSEG_constant_slack_rate`
+  (uniform `E ∈ [0, 1)` specialization), plus `lineSearchSEG_forall_z_trivializes` and
   `lineSearchSEG_nonmonotone_Ek_counterexample` refuting literal `L970-978`.
 -/
 
@@ -511,9 +513,207 @@ section LineSearchSEGConstantSlack
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- Ergodic and last-iterate convergence rates for line-search SEG+ under a uniform slack bound
-`E ∈ [0, 1)` on `ρ k - ρTilde k` at step `k`'s output iterate `z_{k+1}` (including constant
-`ρTilde k = ρ̃` when `T` is `ρ̃`-star-comonotone). -/
+/-- Ergodic and last-iterate convergence rates for line-search SEG+ (`coro:linesearchseg+constant`,
+`Manuscript.tex:966-981`) under a time-varying slack sequence `E k ∈ [0, 1]` on `ρ k - ρTilde k`
+at step `k`'s output iterate `z_{k+1}` (retaining `E k = 1` in the ergodic and un-divided
+last-iterate bounds, and yielding the explicit `1 / (1 - E k)` rate whenever `E k < 1`). -/
+theorem lineSearchSEG_slack_rate [CompleteSpace H] {F : H → H} {G : H → Set H}
+    (hG : IsMaximalMonotone G) {α L ρ ρTilde E : ℕ → ℝ} {r D : ℝ} {z₀ z_star : H}
+    (hr : 1 < r) (hD_pos : 0 < D) (hD_lt : D < 2 * (r - 1)) (hE : ∀ k, E k ∈ Set.Icc (0 : ℝ) 1)
+    (hL : ∀ k, 0 < L k) (hρ : ∀ k, -(1 / (2 * L k)) < ρ k) (hρ_mono : Monotone ρ)
+    (hα : ∀ k, α k = r * (1 / (2 * L k) + ρ k) /
+      (lineSearchSEGSum L ρ k + r * (1 / (2 * L k) + ρ k)))
+    (hcom : ∀ k, ρ k * ‖(F (lineSearchSEGZ F G α L ρ r D z₀ (k + 1)) +
+          lineSearchSEGGtilde F G α L ρ r D z₀ (k + 1)) -
+        (F (lineSearchSEGZ F G α L ρ r D z₀ k) + lineSearchSEGGtilde F G α L ρ r D z₀ k)‖ ^ 2 ≤
+      ⟪(F (lineSearchSEGZ F G α L ρ r D z₀ (k + 1)) +
+          lineSearchSEGGtilde F G α L ρ r D z₀ (k + 1)) -
+        (F (lineSearchSEGZ F G α L ρ r D z₀ k) + lineSearchSEGGtilde F G α L ρ r D z₀ k),
+        lineSearchSEGZ F G α L ρ r D z₀ (k + 1) - lineSearchSEGZ F G α L ρ r D z₀ k⟫_ℝ)
+    (hlip : ∀ k, ‖F (lineSearchSEGZ F G α L ρ r D z₀ (k + 1)) -
+        F (lineSearchSEGZHalf F G α L ρ r D z₀ k)‖ ≤
+      L k * ‖lineSearchSEGZ F G α L ρ r D z₀ (k + 1) - lineSearchSEGZHalf F G α L ρ r D z₀ k‖)
+    (hstar : ∀ k, ρTilde k * ‖F (lineSearchSEGZ F G α L ρ r D z₀ (k + 1)) +
+          lineSearchSEGGtilde F G α L ρ r D z₀ (k + 1)‖ ^ 2 ≤
+        ⟪F (lineSearchSEGZ F G α L ρ r D z₀ (k + 1)) +
+            lineSearchSEGGtilde F G α L ρ r D z₀ (k + 1),
+          lineSearchSEGZ F G α L ρ r D z₀ (k + 1) - z_star⟫_ℝ)
+    (hslack : ∀ k,
+      ρ k - ρTilde k ≤ (E k / r) * (1 - D / (2 * (r - 1))) * lineSearchSEGSum L ρ (k + 1)) :
+    let term : ℕ → ℝ := fun k ↦ (D / 2) * (1 / (2 * L k) + ρ k) * (r - 1 - D / 2) *
+      ((r - 1) * (1 / (2 * L k) + ρ k) + 2 * (1 - E k) * lineSearchSEGSum L ρ (k + 1)) *
+      infDist 0 (opAdd (ofFun F) G (lineSearchSEGZ F G α L ρ r D z₀ (k + 1))) ^ 2
+    Summable term ∧ ∑' k, term k ≤ ((r ^ 3 - r ^ 2) / 2) * ‖z₀ - z_star‖ ^ 2 ∧
+      (∀ k : ℕ, (1 - E k) * (1 - D / (2 * r - 2)) * (lineSearchSEGSum L ρ (k + 1)) ^ 2 *
+          infDist 0 (opAdd (ofFun F) G (lineSearchSEGZ F G α L ρ r D z₀ (k + 1))) ^ 2 ≤
+        ((r ^ 3 - r ^ 2) / (2 * D)) * ‖z₀ - z_star‖ ^ 2) ∧
+      ∀ {k : ℕ}, E k < 1 →
+        infDist 0 (opAdd (ofFun F) G (lineSearchSEGZ F G α L ρ r D z₀ (k + 1))) ^ 2 ≤
+          (r ^ 2 * (r - 1) ^ 2 /
+            ((1 - E k) * (2 * (r - 1) * D - D ^ 2) * (lineSearchSEGSum L ρ (k + 1)) ^ 2)) *
+            ‖z₀ - z_star‖ ^ 2 := by
+  intro term
+  set z := lineSearchSEGZ F G α L ρ r D z₀; set g := lineSearchSEGGtilde F G α L ρ r D z₀
+  set u := lineSearchSEGU F G α L ρ r D z₀
+  have hr1 : 0 < r - 1 := sub_pos.mpr hr; have hr_pos : 0 < r := by linarith
+  have hD_gap : 0 < r - 1 - D / 2 := by linarith
+  have h1d : 0 < 1 - D / (2 * (r - 1)) := by rw [sub_pos, div_lt_one (by positivity)]; exact hD_lt
+  have hstep_lyap : ∀ k : ℕ, lineSearchSEGLyap F G α L ρ r D z₀ z_star (k + 1) -
+      lineSearchSEGLyap F G α L ρ r D z₀ z_star k ≤ -term k := fun k ↦ by
+    rcases hE k with ⟨_, hEk1⟩; have h1mEk : 0 ≤ 1 - E k := sub_nonneg.mpr hEk1
+    have hsharp := lineSearchSEG_lyap_diff_sharp_le hr hD_pos hL hρ hρ_mono hα hcom hlip z_star k
+    let s := 1 / (2 * L k) + ρ k; let sig1 := lineSearchSEGSum L ρ (k + 1)
+    let T1 := F (z (k + 1)) + g (k + 1); have hs_pos : 0 < s := lineSearchSEG_step_pos hρ k
+    have hsig1_pos : 0 < sig1 := lineSearchSEGSum_pos hρ (Nat.succ_le_succ (Nat.zero_le k))
+    have hrem : D * (r ^ 2 - r) * s * (ρ k * ‖T1‖ ^ 2 - ⟪T1, z (k + 1) - z_star⟫_ℝ) ≤
+        D * s * (r - 1 - D / 2) * E k * sig1 * ‖T1‖ ^ 2 := by
+      have h1 : ρ k * ‖T1‖ ^ 2 - ⟪T1, z (k + 1) - z_star⟫_ℝ ≤ (ρ k - ρTilde k) * ‖T1‖ ^ 2 := by
+        have hs' := hstar k; dsimp [T1, z, g] at hs' ⊢; linarith
+      have hc : 0 ≤ D * (r ^ 2 - r) * s := by
+        have : 0 ≤ r ^ 2 - r := by { nlinarith }; positivity
+      have hmul := mul_le_mul_of_nonneg_left
+        (h1.trans (mul_le_mul_of_nonneg_right (hslack k) (sq_nonneg ‖T1‖))) hc
+      rwa [show (D * (r ^ 2 - r) * s) *
+          (((E k / r) * (1 - D / (2 * (r - 1))) * sig1) * ‖T1‖ ^ 2) =
+        D * s * (r - 1 - D / 2) * E k * sig1 * ‖T1‖ ^ 2 by
+        field_simp [hr_pos.ne', hr1.ne']] at hmul
+    have hcomb : 0 ≤ (D / 2) * s * (r - 1 - D / 2) * ((r - 1) * s + 2 * sig1) * ‖T1‖ ^ 2 := by
+      positivity
+    have hterm_le : term k ≤
+        (D / 2) * s * (r - 1 - D / 2) * ((r - 1) * s + 2 * (1 - E k) * sig1) * ‖T1‖ ^ 2 := by
+      dsimp [term, s, sig1, T1, z]
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ infDist_nonneg
+        (infDist_zero_opAdd_le_norm (lineSearchSEGGtilde_mem_succ (F := F) hG α hL ρ r D z₀ k))
+        2) (by positivity)
+    dsimp [s, sig1, T1] at hrem hcomb hterm_le; linarith
+  have hterm_nonneg : ∀ k, 0 ≤ term k := fun k ↦ by
+    have := lineSearchSEG_step_pos hρ k
+    have := lineSearchSEGSum_pos hρ (Nat.succ_le_succ (Nat.zero_le k))
+    have h1mEk : 0 ≤ 1 - E k := sub_nonneg.mpr (hE k).2; dsimp [term]; positivity
+  have hLyap_lb : ∀ m : ℕ, (1 - E m) * D * (1 - D / (2 * (r - 1))) *
+        (lineSearchSEGSum L ρ (m + 1)) ^ 2 *
+        infDist 0 (opAdd (ofFun F) G (z (m + 1))) ^ 2 ≤
+      lineSearchSEGLyap F G α L ρ r D z₀ z_star (m + 1) := fun m ↦ by
+    have h1mEm : 0 ≤ 1 - E m := sub_nonneg.mpr (hE m).2
+    have hdecomp := lineSearchSEGLyap_decomp_succ F G α L ρ hr D z₀ z_star m
+    let sig1 := lineSearchSEGSum L ρ (m + 1); let T1 := F (z (m + 1)) + g (m + 1)
+    have hsig1_pos := lineSearchSEGSum_pos hρ (Nat.succ_le_succ (Nat.zero_le m))
+    have hinner_lb : -E m * D * (1 - D / (2 * (r - 1))) * sig1 ^ 2 * ‖T1‖ ^ 2 ≤
+        D * r * sig1 * (⟪T1, z (m + 1) - z_star⟫_ℝ - ρ m * ‖T1‖ ^ 2) := by
+      have h1 : -(ρ m - ρTilde m) * ‖T1‖ ^ 2 ≤ ⟪T1, z (m + 1) - z_star⟫_ℝ - ρ m * ‖T1‖ ^ 2 := by
+        have hs' := hstar m; dsimp [T1, z, g] at hs' ⊢; linarith
+      have h2 : -(((E m / r) * (1 - D / (2 * (r - 1))) * sig1) * ‖T1‖ ^ 2) ≤
+          -(ρ m - ρTilde m) * ‖T1‖ ^ 2 := by
+        have := mul_le_mul_of_nonneg_right (hslack m) (sq_nonneg ‖T1‖); linarith
+      have hmul := mul_le_mul_of_nonneg_left (h2.trans h1) (show 0 ≤ D * r * sig1 by positivity)
+      rwa [show (D * r * sig1) * (-(((E m / r) * (1 - D / (2 * (r - 1))) * sig1) * ‖T1‖ ^ 2)) =
+        -E m * D * (1 - D / (2 * (r - 1))) * sig1 ^ 2 * ‖T1‖ ^ 2 by
+        field_simp [hr_pos.ne']] at hmul
+    have hsq_nonneg : 0 ≤ (1 / 2 : ℝ) * ‖(D / Real.sqrt (r - 1) * sig1) • T1 -
+        Real.sqrt (r ^ 3 - r ^ 2) • (u (m + 1) - z_star)‖ ^ 2 := by positivity
+    have hnorm_lb : (1 - E m) * D * (1 - D / (2 * (r - 1))) * sig1 ^ 2 * ‖T1‖ ^ 2 ≤
+        lineSearchSEGLyap F G α L ρ r D z₀ z_star (m + 1) := by
+      dsimp [sig1, T1] at hinner_lb hsq_nonneg ⊢
+      rw [hdecomp, show D - D ^ 2 / (2 * (r - 1)) = D * (1 - D / (2 * (r - 1))) by
+        field_simp [hr1.ne']]
+      linarith
+    exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ infDist_nonneg
+      (infDist_zero_opAdd_le_norm (lineSearchSEGGtilde_mem_succ (F := F) hG α hL ρ r D z₀ m))
+      2) (by positivity)).trans hnorm_lb
+  have hLyap_nonneg : ∀ k : ℕ, 0 ≤ lineSearchSEGLyap F G α L ρ r D z₀ z_star k := fun k ↦ by
+    cases k with
+    | zero =>
+      rw [lineSearchSEGLyap_zero]
+      have : 0 ≤ r ^ 3 - r ^ 2 := by nlinarith
+      positivity
+    | succ m =>
+      have h1mEm : 0 ≤ 1 - E m := sub_nonneg.mpr (hE m).2
+      exact (show 0 ≤ (1 - E m) * D * (1 - D / (2 * (r - 1))) *
+        (lineSearchSEGSum L ρ (m + 1)) ^ 2 * infDist 0 (opAdd (ofFun F) G (z (m + 1))) ^ 2 by
+        positivity).trans (hLyap_lb m)
+  have hsum_pair := summable_and_tsum_le_of_lyap hLyap_nonneg hterm_nonneg hstep_lyap
+  rw [lineSearchSEGLyap_zero] at hsum_pair
+  have hanti : Antitone (lineSearchSEGLyap F G α L ρ r D z₀ z_star) :=
+    antitone_nat_of_succ_le fun k ↦ by linarith [hstep_lyap k, hterm_nonneg k]
+  have hlast_bound : ∀ k : ℕ, (1 - E k) * (1 - D / (2 * r - 2)) *
+        (lineSearchSEGSum L ρ (k + 1)) ^ 2 * infDist 0 (opAdd (ofFun F) G (z (k + 1))) ^ 2 ≤
+      ((r ^ 3 - r ^ 2) / (2 * D)) * ‖z₀ - z_star‖ ^ 2 := fun k ↦ by
+    have hlb := (hLyap_lb k).trans (show lineSearchSEGLyap F G α L ρ r D z₀ z_star (k + 1) ≤
+        ((r ^ 3 - r ^ 2) / 2) * ‖z₀ - z_star‖ ^ 2 by
+      simpa [lineSearchSEGLyap_zero] using hanti (Nat.zero_le (k + 1)))
+    rw [show 2 * (r - 1) = 2 * r - 2 by ring] at hlb
+    rw [show ((r ^ 3 - r ^ 2) / (2 * D)) * ‖z₀ - z_star‖ ^ 2 =
+        (((r ^ 3 - r ^ 2) / 2) * ‖z₀ - z_star‖ ^ 2) / D by ring, le_div_iff₀' hD_pos]
+    linarith
+  refine ⟨hsum_pair.1, hsum_pair.2, hlast_bound, fun {k} hk ↦ ?_⟩
+  have h1mEk : 0 < 1 - E k := sub_pos.mpr hk
+  have hsig_pos : 0 < lineSearchSEGSum L ρ (k + 1) :=
+    lineSearchSEGSum_pos hρ (Nat.succ_le_succ (Nat.zero_le k))
+  have hlb := hlast_bound k; have hnum_pos : 0 < 2 * (r - 1) * D - D ^ 2 := by nlinarith
+  rw [show 2 * r - 2 = 2 * (r - 1) by ring,
+    show (1 - E k) * (1 - D / (2 * (r - 1))) * (lineSearchSEGSum L ρ (k + 1)) ^ 2 =
+      (1 - E k) * (2 * (r - 1) * D - D ^ 2) * (lineSearchSEGSum L ρ (k + 1)) ^ 2 /
+        (2 * (r - 1) * D) by field_simp [hr1.ne', hD_pos.ne']] at hlb
+  have hden_pos : 0 < (1 - E k) * (2 * (r - 1) * D - D ^ 2) *
+      (lineSearchSEGSum L ρ (k + 1)) ^ 2 := by positivity
+  rw [← le_div_iff₀' (div_pos hden_pos (by positivity))] at hlb
+  refine hlb.trans_eq ?_; field_simp [hden_pos.ne', hr1.ne', hD_pos.ne']
+
+/-- Shifted-index variant of `lineSearchSEG_slack_rate` (`coro:linesearchseg+constant`,
+`Manuscript.tex:966-981`) keeping `ρTilde k` at `z_k` (`L970`) and pairing `ρ k - ρTilde (k + 1)`
+with `E (k + 1) ∈ [0, 1]`, yielding the exact `k`-indexed last-iterate bound (`L978`) for all
+`k : ℕ` alongside the ergodic bound with `1 - E (k + 1)`. -/
+theorem lineSearchSEG_shifted_slack_rate [CompleteSpace H] {F : H → H} {G : H → Set H}
+    (hG : IsMaximalMonotone G) {α L ρ ρTilde E : ℕ → ℝ} {r D : ℝ} {z₀ z_star : H}
+    (hr : 1 < r) (hD_pos : 0 < D) (hD_lt : D < 2 * (r - 1)) (hE : ∀ k, E k ∈ Set.Icc (0 : ℝ) 1)
+    (hL : ∀ k, 0 < L k) (hρ : ∀ k, -(1 / (2 * L k)) < ρ k) (hρ_mono : Monotone ρ)
+    (hα : ∀ k, α k = r * (1 / (2 * L k) + ρ k) /
+      (lineSearchSEGSum L ρ k + r * (1 / (2 * L k) + ρ k)))
+    (hcom : ∀ k, ρ k * ‖(F (lineSearchSEGZ F G α L ρ r D z₀ (k + 1)) +
+          lineSearchSEGGtilde F G α L ρ r D z₀ (k + 1)) -
+        (F (lineSearchSEGZ F G α L ρ r D z₀ k) + lineSearchSEGGtilde F G α L ρ r D z₀ k)‖ ^ 2 ≤
+      ⟪(F (lineSearchSEGZ F G α L ρ r D z₀ (k + 1)) +
+          lineSearchSEGGtilde F G α L ρ r D z₀ (k + 1)) -
+        (F (lineSearchSEGZ F G α L ρ r D z₀ k) + lineSearchSEGGtilde F G α L ρ r D z₀ k),
+        lineSearchSEGZ F G α L ρ r D z₀ (k + 1) - lineSearchSEGZ F G α L ρ r D z₀ k⟫_ℝ)
+    (hlip : ∀ k, ‖F (lineSearchSEGZ F G α L ρ r D z₀ (k + 1)) -
+        F (lineSearchSEGZHalf F G α L ρ r D z₀ k)‖ ≤
+      L k * ‖lineSearchSEGZ F G α L ρ r D z₀ (k + 1) - lineSearchSEGZHalf F G α L ρ r D z₀ k‖)
+    (hstar : ∀ k, ρTilde k * ‖F (lineSearchSEGZ F G α L ρ r D z₀ k) +
+          lineSearchSEGGtilde F G α L ρ r D z₀ k‖ ^ 2 ≤
+        ⟪F (lineSearchSEGZ F G α L ρ r D z₀ k) + lineSearchSEGGtilde F G α L ρ r D z₀ k,
+          lineSearchSEGZ F G α L ρ r D z₀ k - z_star⟫_ℝ)
+    (hslack : ∀ k, ρ k - ρTilde (k + 1) ≤
+      (E (k + 1) / r) * (1 - D / (2 * (r - 1))) * lineSearchSEGSum L ρ (k + 1)) :
+    let term : ℕ → ℝ := fun k ↦ (D / 2) * (1 / (2 * L k) + ρ k) * (r - 1 - D / 2) *
+      ((r - 1) * (1 / (2 * L k) + ρ k) + 2 * (1 - E (k + 1)) * lineSearchSEGSum L ρ (k + 1)) *
+      infDist 0 (opAdd (ofFun F) G (lineSearchSEGZ F G α L ρ r D z₀ (k + 1))) ^ 2
+    Summable term ∧ ∑' k, term k ≤ ((r ^ 3 - r ^ 2) / 2) * ‖z₀ - z_star‖ ^ 2 ∧
+      (∀ k : ℕ, (1 - E k) * (1 - D / (2 * r - 2)) * (lineSearchSEGSum L ρ k) ^ 2 *
+          infDist 0 (opAdd (ofFun F) G (lineSearchSEGZ F G α L ρ r D z₀ k)) ^ 2 ≤
+        ((r ^ 3 - r ^ 2) / (2 * D)) * ‖z₀ - z_star‖ ^ 2) ∧
+      ∀ {k : ℕ}, 1 ≤ k → E k < 1 →
+        infDist 0 (opAdd (ofFun F) G (lineSearchSEGZ F G α L ρ r D z₀ k)) ^ 2 ≤
+          (r ^ 2 * (r - 1) ^ 2 /
+            ((1 - E k) * (2 * (r - 1) * D - D ^ 2) * (lineSearchSEGSum L ρ k) ^ 2)) *
+            ‖z₀ - z_star‖ ^ 2 := by
+  intro term
+  obtain ⟨hs, hts, hlast, hdiv⟩ := lineSearchSEG_slack_rate (ρTilde := fun k ↦ ρTilde (k + 1))
+    (E := fun k ↦ E (k + 1)) hG hr hD_pos hD_lt (fun k ↦ hE (k + 1)) hL hρ hρ_mono hα hcom hlip
+    (fun k ↦ hstar (k + 1)) hslack
+  refine ⟨hs, hts, fun k ↦ ?_, fun {k} hk hEk ↦ ?_⟩
+  · cases k with
+    | zero =>
+      rw [lineSearchSEGSum_zero, zero_pow two_ne_zero, mul_zero, zero_mul]
+      have : 0 ≤ r ^ 3 - r ^ 2 := by nlinarith
+      positivity
+    | succ m => exact hlast m
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk
+    rw [Nat.add_comm 1 m] at hEk ⊢
+    exact hdiv hEk
+
+/-- Uniform-slack specialization (`E ∈ [0, 1)`) of `lineSearchSEG_slack_rate`
+(`coro:linesearchseg+constant`, `Manuscript.tex:966-981`). -/
 theorem lineSearchSEG_constant_slack_rate [CompleteSpace H] {F : H → H} {G : H → Set H}
     (hG : IsMaximalMonotone G) {α L ρ ρTilde : ℕ → ℝ} {r D E : ℝ} {z₀ z_star : H}
     (hr : 1 < r) (hD_pos : 0 < D) (hD_lt : D < 2 * (r - 1)) (hE : E ∈ Set.Ico (0 : ℝ) 1)
@@ -550,103 +750,18 @@ theorem lineSearchSEG_constant_slack_rate [CompleteSpace H] {F : H → H} {G : H
             ((1 - E) * (2 * (r - 1) * D - D ^ 2) * (lineSearchSEGSum L ρ k) ^ 2)) *
             ‖z₀ - z_star‖ ^ 2 := by
   intro term
-  set z := lineSearchSEGZ F G α L ρ r D z₀; set g := lineSearchSEGGtilde F G α L ρ r D z₀
-  set u := lineSearchSEGU F G α L ρ r D z₀
-  rcases hE with ⟨hE0, hE1⟩; have hr1 : 0 < r - 1 := sub_pos.mpr hr
-  have hr_pos : 0 < r := by linarith
-  have h1mE : 0 < 1 - E := sub_pos.mpr hE1; have hD_gap : 0 < r - 1 - D / 2 := by linarith
-  have h1d : 0 < 1 - D / (2 * (r - 1)) := by rw [sub_pos, div_lt_one (by positivity)]; exact hD_lt
-  have hstep_lyap : ∀ k : ℕ, lineSearchSEGLyap F G α L ρ r D z₀ z_star (k + 1) -
-      lineSearchSEGLyap F G α L ρ r D z₀ z_star k ≤ -term k := fun k ↦ by
-    have hsharp := lineSearchSEG_lyap_diff_sharp_le hr hD_pos hL hρ hρ_mono hα hcom hlip z_star k
-    let s := 1 / (2 * L k) + ρ k; let sig1 := lineSearchSEGSum L ρ (k + 1)
-    let T1 := F (z (k + 1)) + g (k + 1); have hs_pos : 0 < s := lineSearchSEG_step_pos hρ k
-    have hsig1_pos : 0 < sig1 := lineSearchSEGSum_pos hρ (Nat.succ_le_succ (Nat.zero_le k))
-    have hrem : D * (r ^ 2 - r) * s * (ρ k * ‖T1‖ ^ 2 - ⟪T1, z (k + 1) - z_star⟫_ℝ) ≤
-        D * s * (r - 1 - D / 2) * E * sig1 * ‖T1‖ ^ 2 := by
-      have h1 : ρ k * ‖T1‖ ^ 2 - ⟪T1, z (k + 1) - z_star⟫_ℝ ≤ (ρ k - ρTilde k) * ‖T1‖ ^ 2 := by
-        have hs' := hstar k; dsimp [T1, z, g] at hs' ⊢; linarith
-      have hc : 0 ≤ D * (r ^ 2 - r) * s := by
-        have : 0 ≤ r ^ 2 - r := by { nlinarith }; positivity
-      have hmul := mul_le_mul_of_nonneg_left
-        (h1.trans (mul_le_mul_of_nonneg_right (hslack k) (sq_nonneg ‖T1‖))) hc
-      rwa [show (D * (r ^ 2 - r) * s) * (((E / r) * (1 - D / (2 * (r - 1))) * sig1) * ‖T1‖ ^ 2) =
-        D * s * (r - 1 - D / 2) * E * sig1 * ‖T1‖ ^ 2 by field_simp [hr_pos.ne', hr1.ne']] at hmul
-    have hcomb : 0 ≤ (D / 2) * s * (r - 1 - D / 2) * ((r - 1) * s + 2 * sig1) * ‖T1‖ ^ 2 := by
-      positivity
-    have hterm_le : term k ≤
-        (D / 2) * s * (r - 1 - D / 2) * ((r - 1) * s + 2 * (1 - E) * sig1) * ‖T1‖ ^ 2 := by
-      dsimp [term, s, sig1, T1, z]
-      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ infDist_nonneg
-        (infDist_zero_opAdd_le_norm (lineSearchSEGGtilde_mem_succ (F := F) hG α hL ρ r D z₀ k))
-        2) (by positivity)
-    dsimp [s, sig1, T1] at hrem hcomb hterm_le; linarith
-  have hterm_nonneg : ∀ k, 0 ≤ term k := fun k ↦ by
-    have := lineSearchSEG_step_pos hρ k
-    have := lineSearchSEGSum_pos hρ (Nat.succ_le_succ (Nat.zero_le k)); dsimp [term]; positivity
-  have hLyap_lb : ∀ k : ℕ, (1 - E) * D * (1 - D / (2 * (r - 1))) * (lineSearchSEGSum L ρ k) ^ 2 *
-        infDist 0 (opAdd (ofFun F) G (z k)) ^ 2 ≤
-      lineSearchSEGLyap F G α L ρ r D z₀ z_star k := fun k ↦ by
-    cases k with
+  obtain ⟨hs, hts, hlast, hdiv⟩ := lineSearchSEG_slack_rate hG (E := fun _ ↦ E) hr hD_pos hD_lt
+    (fun _ ↦ Set.Ico_subset_Icc_self hE) hL hρ hρ_mono hα hcom hlip hstar hslack
+  refine ⟨hs, hts, fun k ↦ ?_, fun {k} hk ↦ ?_⟩
+  · cases k with
     | zero =>
-      rw [lineSearchSEGSum_zero, lineSearchSEGLyap_zero]
-      have hr3 : 0 ≤ r ^ 3 - r ^ 2 := by nlinarith
-      simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, zero_mul]
+      rw [lineSearchSEGSum_zero, zero_pow two_ne_zero, mul_zero, zero_mul]
+      have : 0 ≤ r ^ 3 - r ^ 2 := by nlinarith
       positivity
-    | succ m =>
-      have hdecomp := lineSearchSEGLyap_decomp_succ F G α L ρ hr D z₀ z_star m
-      let sig1 := lineSearchSEGSum L ρ (m + 1); let T1 := F (z (m + 1)) + g (m + 1)
-      have hsig1_pos := lineSearchSEGSum_pos hρ (Nat.succ_le_succ (Nat.zero_le m))
-      have hinner_lb : -E * D * (1 - D / (2 * (r - 1))) * sig1 ^ 2 * ‖T1‖ ^ 2 ≤
-          D * r * sig1 * (⟪T1, z (m + 1) - z_star⟫_ℝ - ρ m * ‖T1‖ ^ 2) := by
-        have h1 : -(ρ m - ρTilde m) * ‖T1‖ ^ 2 ≤ ⟪T1, z (m + 1) - z_star⟫_ℝ - ρ m * ‖T1‖ ^ 2 := by
-          have hs' := hstar m; dsimp [T1, z, g] at hs' ⊢; linarith
-        have h2 : -(((E / r) * (1 - D / (2 * (r - 1))) * sig1) * ‖T1‖ ^ 2) ≤
-            -(ρ m - ρTilde m) * ‖T1‖ ^ 2 := by
-          have := mul_le_mul_of_nonneg_right (hslack m) (sq_nonneg ‖T1‖); linarith
-        have hmul := mul_le_mul_of_nonneg_left (h2.trans h1) (show 0 ≤ D * r * sig1 by positivity)
-        rwa [show (D * r * sig1) * (-(((E / r) * (1 - D / (2 * (r - 1))) * sig1) * ‖T1‖ ^ 2)) =
-          -E * D * (1 - D / (2 * (r - 1))) * sig1 ^ 2 * ‖T1‖ ^ 2 by
-          field_simp [hr_pos.ne']] at hmul
-      have hsq_nonneg : 0 ≤ (1 / 2 : ℝ) * ‖(D / Real.sqrt (r - 1) * sig1) • T1 -
-          Real.sqrt (r ^ 3 - r ^ 2) • (u (m + 1) - z_star)‖ ^ 2 := by positivity
-      have hnorm_lb : (1 - E) * D * (1 - D / (2 * (r - 1))) * sig1 ^ 2 * ‖T1‖ ^ 2 ≤
-          lineSearchSEGLyap F G α L ρ r D z₀ z_star (m + 1) := by
-        dsimp [sig1, T1] at hinner_lb hsq_nonneg ⊢
-        rw [hdecomp, show D - D ^ 2 / (2 * (r - 1)) = D * (1 - D / (2 * (r - 1))) by
-          field_simp [hr1.ne']]
-        linarith
-      exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ infDist_nonneg
-        (infDist_zero_opAdd_le_norm (lineSearchSEGGtilde_mem_succ (F := F) hG α hL ρ r D z₀ m))
-        2) (by positivity)).trans hnorm_lb
-  have hsum_pair := summable_and_tsum_le_of_lyap (fun k ↦
-    (show 0 ≤ (1 - E) * D * (1 - D / (2 * (r - 1))) * (lineSearchSEGSum L ρ k) ^ 2 *
-      infDist 0 (opAdd (ofFun F) G (z k)) ^ 2 by positivity).trans (hLyap_lb k))
-    hterm_nonneg hstep_lyap
-  rw [lineSearchSEGLyap_zero] at hsum_pair
-  have hanti : Antitone (lineSearchSEGLyap F G α L ρ r D z₀ z_star) :=
-    antitone_nat_of_succ_le fun k ↦ by linarith [hstep_lyap k, hterm_nonneg k]
-  have hlast_bound : ∀ k : ℕ, (1 - E) * (1 - D / (2 * r - 2)) * (lineSearchSEGSum L ρ k) ^ 2 *
-        infDist 0 (opAdd (ofFun F) G (z k)) ^ 2 ≤
-      ((r ^ 3 - r ^ 2) / (2 * D)) * ‖z₀ - z_star‖ ^ 2 := fun k ↦ by
-    have hlb := (hLyap_lb k).trans (show lineSearchSEGLyap F G α L ρ r D z₀ z_star k ≤
-        ((r ^ 3 - r ^ 2) / 2) * ‖z₀ - z_star‖ ^ 2 by
-      simpa [lineSearchSEGLyap_zero] using hanti (Nat.zero_le k))
-    rw [show 2 * (r - 1) = 2 * r - 2 by ring] at hlb
-    rw [show ((r ^ 3 - r ^ 2) / (2 * D)) * ‖z₀ - z_star‖ ^ 2 =
-        (((r ^ 3 - r ^ 2) / 2) * ‖z₀ - z_star‖ ^ 2) / D by ring, le_div_iff₀' hD_pos]
-    linarith
-  refine ⟨hsum_pair.1, hsum_pair.2, hlast_bound, fun {k} hk ↦ ?_⟩
-  have hsig_pos : 0 < lineSearchSEGSum L ρ k := lineSearchSEGSum_pos hρ hk
-  have hlb := hlast_bound k; have hnum_pos : 0 < 2 * (r - 1) * D - D ^ 2 := by nlinarith
-  rw [show 2 * r - 2 = 2 * (r - 1) by ring,
-    show (1 - E) * (1 - D / (2 * (r - 1))) * (lineSearchSEGSum L ρ k) ^ 2 =
-      (1 - E) * (2 * (r - 1) * D - D ^ 2) * (lineSearchSEGSum L ρ k) ^ 2 /
-        (2 * (r - 1) * D) by field_simp [hr1.ne', hD_pos.ne']] at hlb
-  have hden_pos : 0 < (1 - E) * (2 * (r - 1) * D - D ^ 2) * (lineSearchSEGSum L ρ k) ^ 2 := by
-    positivity
-  rw [← le_div_iff₀' (div_pos hden_pos (by positivity))] at hlb
-  refine hlb.trans_eq ?_; field_simp [hden_pos.ne', hr1.ne', hD_pos.ne']
+    | succ m => exact hlast m
+  · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk
+    rw [Nat.add_comm 1 m]
+    exact hdiv hE.2
 
 /-- Universally quantifying `z : H` in `c * ‖v‖^2 ≤ ⟪v, z - z_star⟫_ℝ` forces `v = 0`; in
 particular, requiring `∀ z, \tilde{\rho}_k ‖F(z_k) + \tilde{G}_k‖^2 ≤ ⟪F(z_k) + \tilde{G}_k,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krishnendu Bhowmick, "A problem of
-   Erd\H{o}s about rich distances", arXiv:2407.01174, https://arxiv.org/abs/2407.01174v1. Original
+   Erd\H{o}s about rich distances", arXiv:2407.01174, https://arxiv.org/abs/2407.01174v3. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2407_01174.TheoremOne
 # Generalized Rich Distance Configurations and Collision-Avoiding Rotations
 
 Formalization of the generalized rich-distance theorem from
-Bhowmick (`arXiv:2407.01174v1`, Sections 1 and 3), combining non-overlapping reflection chains of
+Bhowmick (`arXiv:2407.01174v3`, Sections 1 and 3), combining non-overlapping reflection chains of
 regular `(k + 2)`-gons (`ReflectionChain.lean`) with collision-avoiding rotations around a shared
 vertex, together with the explicit 8-point configuration from Figure 4 (`m = 3, n = 8`) and
 formal counterexamples at `m = 0`. All results are proved under standard Lean axioms.
@@ -46,13 +46,13 @@ formal counterexamples at `m = 0`. All results are proved under standard Lean ax
 
 ## Source correspondence
 
-* Bhowmick, *A problem of Erd\H{o}s about rich distances*, `arXiv:2407.01174v1`
+* Bhowmick, *A problem of Erd\H{o}s about rich distances*, `arXiv:2407.01174v3`
   (`main.tex`), Section 1 and
   Section 3 (Figure 4, `main.tex:327-367`, and proof, `main.tex:369-374`).
 
 ## Formalization Notes
 
-* In `arXiv:2407.01174v1` (`\label{thm:richdistance2}`, `main.tex:171-173`), the parameter `m`
+* In `arXiv:2407.01174v3` (`\label{thm:richdistance2}`, `main.tex:171-173`), the parameter `m`
   is left unquantified in the displayed theorem statement. At `m = 0`, requiring `⌊n / 2⌋`
   distinct distances to each occur at least `n` times fails for every positive even `n = 2 * q`
   (`1 ≤ q`), since `q * (2 * q) > (2 * q).choose 2 = q * (2 * q - 1)`

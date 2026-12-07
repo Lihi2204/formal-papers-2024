@@ -21,19 +21,19 @@ import Mathlib.Topology.Sequences
 /-!
 # Global Convergence and Sublinear Stationarity Rates of Algorithm HO-DC
 
-Formalization of Section 4 (`\label{th:1}`,
-`\eqref{eq:dec}`–`\eqref{eq:rate1}`) and the approximate-stationarity subproblem remark
+Formalization of Section 4 (Theorems 4.1–4.2,
+Eqs. (15)–(17)) and the approximate-stationarity subproblem remark
 (`lines 269–271`) of Ion Necoara, *"Higher-order tensor methods for minimizing difference of
 convex functions"* (`arXiv:2401.05063v1`):
 
-1. **Sufficient Descent and Summability of Steps** (`\label{th:1}`, `\eqref{eq:dec}`,
-   `\eqref{ineq:ab}`): `theorem1_two_term_descent`, `theorem1_descent`,
+1. **Sufficient Descent and Summability of Steps** (Theorem 4.1, Eq. (15),
+   Eq. (16)): `theorem1_two_term_descent`, `theorem1_descent`,
    `theorem1_antitone_dcObj`, `theorem1_summable_and_tendsto`, and `theorem1_exists_step_bound`.
 2. **Stationarity Residual and Gradient-Bound Constant** (`S_\phi(x)`, `C_p^q`):
    `stationarityResidual`, `stationarityResidual_nonneg`, `stationarityResidual_eq_zero_iff`,
    `stationarityResidual_le_norm`, `hoDcGradConst`, and `hoDcGradConst_pos`.
-3. **Subgradient Bounds, Sublinear Complexity, and Subsequential Convergence** (`\label{th:2}`,
-   `\eqref{eq:boundgrad}`, `\eqref{eq:rate1}`, and lines 269–271):
+3. **Subgradient Bounds, Sublinear Complexity, and Subsequential Convergence** (Theorem 4.2,
+   Eq. (21), Eq. (17), and lines 269–271):
    `theorem2_subgradient_bound`, `theorem2_approx_stationary_subgradient_bound`,
    `theorem2_global_rate`, `theorem2_limit_point_stationary`,
    `theorem2_exists_subseq_converges_of_isBounded`, and
@@ -55,10 +55,10 @@ convex functions"* (`arXiv:2401.05063v1`):
 
 `higherorderDC_0.tex` (`arXiv:2401.05063v1`):
 - Section 3 (lines 269–271): `theorem2_approx_stationary_subgradient_bound`.
-- Section 4 (`\label{th:1}`, `\eqref{eq:dec}`, `\eqref{ineq:ab}`):
+- Section 4 (Theorem 4.1, Eq. (15), Eq. (16)):
   `theorem1_two_term_descent`, `theorem1_descent`, `theorem1_antitone_dcObj`,
   `theorem1_summable_and_tendsto`, `theorem1_exists_step_bound`.
-- Section 4 (`\label{th:2}`, `C_p^q`, `\eqref{eq:boundgrad}`, `\eqref{eq:rate1}`):
+- Section 4 (Theorem 4.2, `C_p^q`, Eq. (21), Eq. (17)):
   `stationarityResidual`, `hoDcGradConst`, `theorem2_subgradient_bound`, `theorem2_global_rate`,
   `theorem2_limit_point_stationary`, `theorem2_exists_subseq_converges_of_isBounded`,
   `theorem2_exists_subseq_converges_of_coercive`.
@@ -68,7 +68,7 @@ convex functions"* (`arXiv:2401.05063v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology
@@ -249,7 +249,8 @@ section ResidualAndConst
 
 /-- Stationarity residual `S_φ(x) = dist(0, ∂φ(x))` measuring the distance from `0` to the
 Mordukhovich limiting subdifferential of `φ : E → EReal` at `x`. -/
-noncomputable def stationarityResidual {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose, nolint defsWithUnderscore] noncomputable def stationarityResidual
+    {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     (φ : E → EReal) (x : E) : ℝ :=
   Metric.infDist (0 : E →L[ℝ] ℝ) (VariationalAnalysis.limitingSubdiff φ x)
 
@@ -284,6 +285,7 @@ theorem stationarityResidual_le_norm {E : Type*} [SeminormedAddCommGroup E] [Nor
 
 /-- Gradient-bound constant `C_p^q` governing the subgradient norm in terms of `‖x_{k+1} - x_k‖`
 raised to the power `min(p, q)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hoDcGradConst (p q : ℕ) (L_p L_q M_p M_q C_x : ℝ) : ℝ :=
   max (((L_p + M_p) / (p.factorial : ℝ)) * C_x ^ ((p : ℝ) - (q : ℝ)) +
         (L_q + M_q) / (q.factorial : ℝ))

@@ -5,7 +5,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
 Xiaomeng Chen, Aimin Li, Shaohua Wu,
 "Optimal Sampling for Uncertainty-of-Information Minimization in a Remote Monitoring System",
-arXiv:2405.02924 (v1), https://arxiv.org/abs/2405.02924.
+arXiv:2405.02924 (v3), https://arxiv.org/abs/2405.02924.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 This module formalizes complete counterexamples under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) to two Case-1 source discrepancies in Xiaomeng Chen, Aimin Li, and
 Shaohua Wu, *"Optimal Sampling for Uncertainty-of-Information Minimization in a Remote Monitoring
-System"* (`arXiv:2405.02924v1`):
+System"* (`arXiv:2405.02924v3`):
 
 1. **Theorem 1 and Appendix B transition-exponent erratum** (`document.tex:324-325, 335-336,
    536-540, 555-556, 591-595, 607-608, 625-626, 672-673`): replacing the sampling-time belief

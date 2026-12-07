@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masataka Watanabe, "On perturbation around
-   closed exclusion processes", arXiv:2406.02675 (v1), https://arxiv.org/abs/2406.02675v1, DOI:
+   closed exclusion processes", arXiv:2406.02675 (v3), https://arxiv.org/abs/2406.02675v3, DOI:
    https://doi.org/10.21468/SciPostPhys.17.3.092. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import PaperLib.Analysis.QCalculus.QBinomial
 Core configuration spaces, fixed-particle-number superselection sectors, inhomogeneous
 adsorption/desorption perturbation generators, leading-order stationary state constructions, and
 closed/open ASEP(-LK) operators for Masataka Watanabe, *On perturbation around closed exclusion
-processes* (`arXiv:2406.02675v1`).
+processes* (`arXiv:2406.02675v3`).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ processes* (`arXiv:2406.02675v1`).
 
 ## Source correspondence
 
-- `scipost.tex` (`arXiv:2406.02675v1`):
+- `scipost.tex` (`arXiv:2406.02675v3`):
   - Section 2, eq. (2.1)–(2.9).
   - Section 3, Theorem 1, eq. (3.1)–(3.12).
   - Section 4, eq. (4.1)–(4.5).

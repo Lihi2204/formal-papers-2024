@@ -42,12 +42,15 @@ is Powerful"* (`arXiv:2411.04953`, Sections 2–3 & Appendix A, `main.tex:260-29
   `approxImplements_parity_of_fanout`: `H^{⊗(n+1)} F_n H^{⊗(n+1)} = P_n`.
 * `proposition_cat_to_fanout`: Proposition `cat-to-fanout` (`main.tex:460-467`, Moore Prop 1).
 * `lemma_approx_nek`: Lemma `approx-nek` (`main.tex:318-330`, Rosenthal Lemma 4.3).
-* `proposition_equiv_exact`: Proposition `EQUIV` (`main.tex:260-268, 585-598`, GHMP Prop 3.1).
+* `exactImplements_fanout_of_parity`, `exactImplements_parity_of_fanout`: exact `QAC^0`
+  equivalence between `Parity_n` and `Fanout_n` (part of Proposition `EQUIV`, `main.tex:260-268`).
 * `approxImplements_nekomataToParityCircuit`, `approxNekomata_of_approxFanout`,
-  `lemma_approx_nek_par_fan_repaired`, `lemma_approx_nek_par_fan_sqrt_fidelity`: repaired
-  Lemma `approx-NEK-PAR-FAN` (`main.tex:290-297, 601-622`, Rosenthal Thm 3.1).
-* `nekomataToParity_sharpness_counterexample`: exact `4 √(ε (1 - ε))` sharpness witness showing
-  Figure 2 incurs `Θ(√ε)` operator-norm error under squared-fidelity `ε`-approximate nekomata.
+  `lemma_approx_nek_par_fan`, `lemma_approx_nek_par_fan_sqrt_fidelity`,
+  `proposition_equiv` (in `NekomataParity.lean`): repaired Lemma `approx-NEK-PAR-FAN`
+  (`main.tex:290-297, 601-622`, Rosenthal Thm 3.1) and Proposition `EQUIV`.
+* `nekomataToParity_sharpness_counterexample` (in `NekomataParity.lean`): exact
+  `4 √(ε (1 - ε))` sharpness witness showing Figure 2 incurs `Θ(√ε)` operator-norm error under
+  squared-fidelity `ε`-approximate nekomata.
 -/
 
 public section
@@ -476,11 +479,13 @@ noncomputable def czCircuit (Ccnot : LayeredCircuit 2) : LayeredCircuit 2 :=
 
 @[simp]
 theorem depth_czCircuit (Ccnot : LayeredCircuit 2) : (czCircuit Ccnot).depth = Ccnot.depth := by
-  simp [czCircuit]
+  rw [czCircuit, LayeredCircuit.depth_append, LayeredCircuit.depth_append _ Ccnot]
+  simp
 
 @[simp]
 theorem size_czCircuit (Ccnot : LayeredCircuit 2) : (czCircuit Ccnot).size = Ccnot.size := by
-  simp [czCircuit]
+  rw [czCircuit, LayeredCircuit.size_append, LayeredCircuit.size_append _ Ccnot]
+  simp
 
 theorem isOver_czCircuit {B : Set (Σ k, Gate k)} {Ccnot : LayeredCircuit 2} (hC : Ccnot.IsOver B) :
     (czCircuit Ccnot).IsOver B :=
@@ -577,13 +582,14 @@ noncomputable def parallelCZ {n N : ℕ} (Ccnot : LayeredCircuit 2)
 theorem depth_parallelCZ_le {n N : ℕ} (Ccnot : LayeredCircuit 2)
     (xs ts : Fin n ↪ Fin N) (hdisj : ∀ i j, xs i ≠ ts j) :
     (parallelCZ Ccnot xs ts hdisj).depth ≤ Ccnot.depth :=
-  (LayeredCircuit.depth_parallelCopies_le _ _ _).trans (by simp)
+  (LayeredCircuit.depth_parallelCopies_le (czCircuit Ccnot) _ _).trans (by
+    simp [depth_czCircuit Ccnot])
 
 theorem size_parallelCZ {n N : ℕ} (Ccnot : LayeredCircuit 2)
     (xs ts : Fin n ↪ Fin N) (hdisj : ∀ i j, xs i ≠ ts j) :
     (parallelCZ Ccnot xs ts hdisj).size = n * Ccnot.size := by
-  rw [parallelCZ, LayeredCircuit.size_parallelCopies, List.length_map, List.length_finRange,
-    size_czCircuit]
+  rw [parallelCZ, LayeredCircuit.size_parallelCopies (czCircuit Ccnot), List.length_map,
+    List.length_finRange, size_czCircuit Ccnot]
 
 theorem isOver_parallelCZ {n N : ℕ} {B : Set (Σ k, Gate k)} {Ccnot : LayeredCircuit 2}
     (hC : Ccnot.IsOver B) (xs ts : Fin n ↪ Fin N) (hdisj : ∀ i j, xs i ≠ ts j) :
@@ -1071,24 +1077,33 @@ theorem parityOfCatCopy_spec {n a : ℕ} (hn : 1 ≤ n) {B : Set (Σ k, Gate k)}
   rw [hstepCdag, hH0_inv]
 
 /-- **Proposition `cat-to-fanout` (`main.tex:460-467`, Proposition 1 of Moore 1999)**:
-in any adjoint-closed gate set `B` with `HasCNOT B`, implementing cat-copy `(1)`, implementing
-`Fanout_n` `(2)`, and implementing `Parity_n` `(3)` are equivalent in constant depth and linear
-size overhead. -/
+in any adjoint-closed gate set `B` with `HasCNOT B`, there exist constant depth and size
+overheads `d₀, s₀` (independent of `n`, `a`, and `C`) such that for all `n ≥ 1`, implementing
+cat-copy `(1)`, implementing `Fanout` `(2)`, and implementing `Parity` `(3)` are equivalent in
+constant depth and linear size overhead. -/
 theorem proposition_cat_to_fanout {B : Set (Σ k, Gate k)} (hStar : StarClosed B)
-    (hCNOT : HasCNOT B) (n : ℕ) (hn : 1 ≤ n) :
-    (∀ {a : ℕ} {C : LayeredCircuit (n + a)}, C.IsOver B → ImplementsCatCopy n a C →
-      ∃ D : LayeredCircuit ((n + 1) + (n - 1 + a)),
-        D.IsOver B ∧ ExactImplements (parityGate n) D) ∧
-    (∀ {a : ℕ} {C : LayeredCircuit ((n + 1) + a)}, C.IsOver B → ExactImplements (parityGate n) C →
-      ∃ D : LayeredCircuit ((n + 1) + a), D.depth = C.depth ∧ D.size = C.size ∧
-        D.IsOver B ∧ ExactImplements (fanoutGate n) D) ∧
-    (∀ {a : ℕ} {C : LayeredCircuit ((n + 1) + a)}, C.IsOver B → ExactImplements (fanoutGate n) C →
-      ∃ D : LayeredCircuit ((n + 1) + a), D.depth = C.depth ∧ D.size = C.size ∧
-        D.IsOver B ∧ ExactImplements (parityGate n) D) := by
+    (hCNOT : HasCNOT B) :
+    ∃ d₀ s₀ : ℕ, ∀ (n : ℕ) (_hn : 1 ≤ n),
+      (∀ {a : ℕ} {C : LayeredCircuit (n + a)}, C.IsOver B → ImplementsCatCopy n a C →
+        ∃ D : LayeredCircuit ((n + 1) + (n - 1 + a)),
+          D.depth ≤ 2 * C.depth + d₀ ∧ D.size ≤ 2 * C.size + n * s₀ ∧
+          D.IsOver B ∧ ExactImplements (parityGate n) D) ∧
+      (∀ {a : ℕ} {C : LayeredCircuit ((n + 1) + a)}, C.IsOver B → ExactImplements (parityGate n) C →
+        ∃ D : LayeredCircuit ((n + 1) + a), D.depth = C.depth ∧ D.size = C.size ∧
+          D.IsOver B ∧ ExactImplements (fanoutGate n) D) ∧
+      (∀ {a : ℕ} {C : LayeredCircuit ((n + 1) + a)}, C.IsOver B → ExactImplements (fanoutGate n) C →
+        ∃ D : LayeredCircuit ((n + 1) + a), D.depth = C.depth ∧ D.size = C.size ∧
+          D.IsOver B ∧ ExactImplements (parityGate n) D) ∧
+      (∀ {a : ℕ} {C : LayeredCircuit (n + a)},
+        ExactImplements (fanoutGate (n - 1))
+          (C.mapWires (finCongr (by omega : n + a = (n - 1 + 1) + a)).toEmbedding) →
+        ImplementsCatCopy n a C) := by
   obtain ⟨Ccnot, hCB, hCM⟩ := hasCNOT_iff.mp hCNOT
-  refine ⟨fun {a C} hC hCat => ?_, fun {a C} hC hP => ?_, fun {a C} hC hF => ?_⟩
-  · obtain ⟨_, _, hOB, hEx⟩ := parityOfCatCopy_spec hn hStar hCB hCM hC hCat
-    exact ⟨_, hOB, hEx⟩
+  refine ⟨Ccnot.depth, Ccnot.size, fun n hn =>
+    ⟨fun {a C} hC hCat => ?_, fun {a C} hC hP => ?_, fun {a C} hC hF => ?_,
+      fun {a C} hF => implementsCatCopy_of_fanout hn hF⟩⟩
+  · obtain ⟨hd, hs, hOB, hEx⟩ := parityOfCatCopy_spec hn hStar hCB hCM hC hCat
+    exact ⟨_, hd, hs.le, hOB, hEx⟩
   · obtain ⟨hd, hs, hO, hEx⟩ := exactImplements_fanout_of_parity hP
     exact ⟨_, hd, hs, hO B hC, hEx⟩
   · obtain ⟨hd, hs, hO, hEx⟩ := exactImplements_parity_of_fanout hF

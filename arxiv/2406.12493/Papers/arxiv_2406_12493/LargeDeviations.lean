@@ -93,8 +93,8 @@ theorem mgf_poissonMeasure (r : ℝ≥0) (θ : ℝ) :
   congr 1
   ring
 
-/-- **Poisson Chernoff upper bound** (Equations (1092)–(1094)): for any rate $r \ge 0$,
-threshold $p \in \mathbb{N}$, and tilt $\theta \ge 0$,
+/-- **Poisson Chernoff upper bound** (`Large-Deviations-Calcium-Channels-Final--3.tex:1092-1094`):
+for any rate $r \ge 0$, threshold $p \in \mathbb{N}$, and tilt $\theta \ge 0$,
 $\mathrm{Po}(r)\{n \mid p \le n\} \le \mathrm{ENNReal.ofReal}(\exp(r(e^\theta - 1) - \theta p))$. -/
 theorem poissonMeasure_ge_le_chernoff (r : ℝ≥0) (p : ℕ) {θ : ℝ} (hθ : 0 ≤ θ) :
     ProbabilityTheory.poissonMeasure r { n : ℕ | p ≤ n } ≤
@@ -142,7 +142,7 @@ theorem poissonMeasure_ge_le_chernoff (r : ℝ≥0) (p : ℕ) {θ : ℝ} (hθ : 
   rw [← ENNReal.ofReal_toReal (measure_ne_top (ProbabilityTheory.poissonMeasure r) _)]
   exact ENNReal.ofReal_le_ofReal hle2
 
-/-- **Exponential Poisson tail decay (`\label{Lemma Exponential Tightness}`, Equation (1097))**:
+/-- **Exponential Poisson tail decay (Lemma 4.4 proof, exponential Chernoff bound)**:
 for any $L > 0$ and $R \ge 0$, there exists $p \in \mathbb{N}$ such that for all $N \ge 1$,
 $\mathrm{Po}(N R)\{n \mid N p \le n\} \le \mathrm{ENNReal.ofReal}(\exp(-L N))$. -/
 theorem poisson_tail_exp_decay (L R : ℝ) (hR : 0 ≤ R) :

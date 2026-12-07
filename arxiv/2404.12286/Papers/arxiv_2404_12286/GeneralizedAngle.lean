@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fumio Hiroshima, Noriaki Teranishi,
-   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v1),
+   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v3),
    https://arxiv.org/abs/2404.12286. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Analytic.OfScalars
 
 Formalization of Lemma 4.13 (`\label{log_gf}`) and Theorems 4.14–4.16 of Section 4.3 of
 Fumio Hiroshima and Noriaki Teranishi,
-*Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v1`),
+*Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v3`),
 re-exporting the core operators and Lemmas 4.10–4.12 from `GeneralizedAngleBase`.
 
 ## Main declarations
@@ -42,7 +42,7 @@ re-exporting the core operators and Lemmas 4.10–4.12 from `GeneralizedAngleBas
 
 ## Source correspondence
 
-Corresponds to `CAOT2.tex` (`arXiv:2404.12286v1`),
+Corresponds to `CAOT2.tex` (`arXiv:2404.12286v3`),
 Section 4.3 (lines 1170–1326).
 -/
 

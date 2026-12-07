@@ -1,5 +1,7 @@
 # Arithmetic and $k$-Maximality of the Cyclic Free Magma
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 **Paper**: Carles Cardó, *Arithmetic and $k$-maximality of the cyclic free magma*, *Algebra Universalis* **80**:35 (2019), `arXiv:2407.17692v1`.

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2405.08599v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yuanqiu Mo and He Wang, *"The distributed biased min-consensus protocol revisited: pre-specified finite time control strategies and small-gain based analysis"* (`arXiv:2405.08599v1`).
 
 ## Source & Attribution
@@ -16,7 +18,7 @@ Lean 4 formalization of Yuanqiu Mo and He Wang, *"The distributed biased min-con
 
 Formalizes all mathematical definitions, constructions, benchmarks, lemmas, propositions, theorems, and proofs from Sections II, III (III.A and III.B), IV, and the Appendix of `manuscript.tex` (`arXiv:2405.08599v1`), excluding only numerical simulation plots (`ppt1`–`ppt4`, `pt1`–`pt4`, `sc1`, `sg1`–`sg2`, `sg11`–`sg12`, `traj`). Three mathematical statement discrepancies in the compiled preprint are documented with compiling counterexamples and proved repairs in [Formalization Notes](#formalization-notes).
 
-- **Namespace**: All declarations live inside `namespace Papers.arxiv_2405_08599` and are re-exported by [`Papers/arxiv_2405_08599.lean`](Papers/arxiv_2405_08599/).
+- **Namespace**: All declarations live inside `namespace Papers.arxiv_2405_08599` across the modules in [`Papers/arxiv_2405_08599/`](Papers/arxiv_2405_08599/).
 
 ## Module Map
 

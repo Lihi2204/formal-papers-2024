@@ -1,5 +1,7 @@
 # Equality of Elementary Symplectic Group and Symplectic Group
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the sound definitions, lemmas, and main absolute equality theorem (`Theorem 4.4`) of Ruddarraju Amrutha and Pratyusha Chattopadhyay, *"Equality of elementary symplectic group and symplectic group"* (`arXiv:2412.10696`), together with formal disproofs under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of two false relative statements in the source paper (`Corollary 3.6` and `Theorem 4.5`) and a characteristic-2 counterexample and repair for `Definition 2.6`.
 
 ## Formalization Notes
@@ -19,20 +21,20 @@ This document records mathematical discrepancies identified while formalizing Ru
 
 ### 2. Corollary 3.6: Relative intersection equality fails for general principal ideals
 
-- **Location**: `main.tex:351–361` (`arXiv:2412.10696`).
+- **Location**: `\label{ESp cap Sp}`, `main.tex:351–361` (`arXiv:2412.10696`).
 - **Note**: Corollary 3.6 claims that for any commutative ring `R` and any principal ideal `I = (a)` of `R`, `ESp_{2n}(R, I) = ESp_{2n}(R) ∩ Sp_{2n}(R, I)`, deduced by "substituting `X = a`" into `Lemma 3.5`. However, `Lemma 3.5` depends on the retraction `R[X] → R` (`X ↦ 0`), which preserves `ESp_{2n}(R[X])` while killing `(X)`. Under evaluation `R[X] → R/(a)`, a general factorization `∏_k se_{i_k, j_k}(u_k) = I_{2n}` holds only modulo `(a)` (`ESp_{2n}(R/(a))`), not in `GL_{2n}(R)`, so an element of `ESp_{2n}(R) ∩ Sp_{2n}(R, (a))` can fail to lie in the normal closure `ESp_{2n}(R, (a))`.
-- **Counterexample**: Verified under standard Lean axioms in `Papers.arxiv_2412_10696.cor_ESp_cap_Sp_counterexample` (for every `n ≥ 1`), `Papers.arxiv_2412_10696.cor_ESp_cap_Sp_false`, and `Papers.arxiv_2412_10696.cor_ESp_cap_Sp_euclidean_two_mul_false` (`Papers/arxiv_2412_10696/Counterexamples.lean`). Explicitly, over the Euclidean domain `R = ℚ[X]` (where `2` is invertible) and the principal ideal `I = (X^2 - 1)`, the matrix
+- **Counterexample**: Verified under standard Lean axioms in `Papers.arxiv_2412_10696.cor_ESp_cap_Sp_counterexample` (for every `n ≥ 1`), `Papers.arxiv_2412_10696.cor_ESp_cap_Sp_false`, and `Papers.arxiv_2412_10696.cor_ESp_cap_Sp_euclidean_two_mul_false` (`Papers/arxiv_2412_10696/Counterexamples.lean`). Explicitly, over the Euclidean domain `R = ℚ[X]` (where `2` is invertible) and the principal ideal `I = Ideal.span {X^2 - 1}` (`I = (X^2 - 1)`), the `2 × 2` polynomial matrix `counterexampleBlockMatrix`
   `A(X) = !![2X^2 - 1, 8X(X^2 - 1); X(1 - X^2), -4X^4 + 6X^2 - 1] ∈ GL_2(ℚ[X])`
-  factorizes into ten elementary symplectic matrices in `ESp_2(ℚ[X])` and is congruent to `I_2` modulo `(X^2 - 1)`, so its stabilization `counterexampleLift hn ∈ GL_{2n}(ℚ[X])` belongs to `ESp_{2n}(ℚ[X]) ∩ Sp_{2n}(ℚ[X], I)` for all `n ≥ 1`. Passing to `ℝ[X]`, any factorization in `ESp_{2n}(ℝ[X], I)` would induce a smooth null-homotopy in `Sp_{2n}(ℝ)` over `t ∈ [-1, 1]` whose complexified winding integral vanishes (`HomotopyObstruction.lean`), whereas the complexified determinant of `counterexampleLift hn` has nonzero logarithmic winding `-2π` over `[-1, 1]`. Hence `counterexampleLift hn ∉ ESp_{2n}(ℚ[X], I)`.
-- **Downstream impact**: Conditional proofs of `Theorem 4.5` (which relies on Corollary 3.6) are omitted.
+  factorizes into ten elementary symplectic matrices in `ESp_2(ℚ[X])` and is congruent to `I_2` modulo `(X^2 - 1)`, so its stabilization `counterexampleLift hn ∈ GL (Fin (2n)) (ℚ[X])` belongs to `ESp_{2n}(ℚ[X]) ∩ Sp_{2n}(ℚ[X], I)` for all `n ≥ 1`. Passing to `ℝ[X]`, any factorization in `ESp_{2n}(ℝ[X], I)` would induce a smooth null-homotopy in `Sp_{2n}(ℝ)` over `t ∈ [-1, 1]` whose complexified winding integral vanishes (`HomotopyObstruction.lean`), whereas the complexified determinant of `counterexampleLift hn` has nonzero logarithmic winding `-2π` over `[-1, 1]`. Hence `counterexampleLift hn ∉ ESp_{2n}(ℚ[X], I)`.
+- **Downstream impact**: Conditional proofs of `Theorem 4.5` (`\label{rel equality}`, `main.tex:426–444`, which relies on Corollary 3.6) are omitted.
 
 ---
 
 ### 3. Theorem 4.5: Relative equality `Sp_φ(R, I) = ESp_φ(R, I)` fails over `ℚ[X]`
 
-- **Location**: `main.tex:426–444` (`arXiv:2412.10696`).
-- **Note**: Theorem 4.5 claims that for every Euclidean domain `R` with `R = 2R`, every `n ≥ 2`, every skew-symmetric matrix `φ` of size `2n` of Pfaffian `1` over `R`, and every ideal `I` of `R`, `Sp_φ(R, I) = ESp_φ(R, I)`. Its proof relies directly on the false `Corollary 3.6` (`ESp_{2n}(R, I) = ESp_{2n}(R) ∩ Sp_{2n}(R, I)`).
-- **Counterexample**: Verified under standard Lean axioms in `Papers.arxiv_2412_10696.thm_rel_equality_counterexample` (for every `n ≥ 2`) and `Papers.arxiv_2412_10696.thm_rel_equality_false` (`Papers/arxiv_2412_10696/Counterexamples.lean`). Taking the Euclidean domain `R = ℚ[X]` (with `TwoMulSurjective (ℚ[X])`), any `n ≥ 2`, the standard alternating form `φ = ψ_n` (`φᵀ = -φ`, `Pf(φ) = 1`), and the principal ideal `I = (X^2 - 1)`, `Lemma 3.4` (`lemma_rel_psi_2n`) gives `ESp_{ψ_n}(ℚ[X], I) = ESp_{2n}(ℚ[X], I)`, while `Sp_{ψ_n}(ℚ[X], I) = Sp_{2n}(ℚ[X], I)`. Since `counterexampleLift hn ∈ Sp_{2n}(ℚ[X], I)` and `counterexampleLift hn ∉ ESp_{2n}(ℚ[X], I)`, we obtain `Sp_{ψ_n}(ℚ[X], I) ≠ ESp_{ψ_n}(ℚ[X], I)`. The standing hypotheses of Theorem 4.5 are also verified jointly non-vacuous in `Papers.arxiv_2412_10696.rel_equality_standing_hypotheses_nonvacuous`.
+- **Location**: `\label{rel equality}`, `main.tex:426–444` (`arXiv:2412.10696`).
+- **Note**: Theorem 4.5 claims that for every Euclidean domain `R` with `R = 2R`, every `n ≥ 2`, every skew-symmetric matrix `φ` of size `2n` of Pfaffian `1` over `R`, and every ideal `I` of `R`, `Sp_φ(R, I) = ESp_φ(R, I)`. Its proof relies directly on `Corollary 3.6` (`ESp_{2n}(R, I) = ESp_{2n}(R) ∩ Sp_{2n}(R, I)`).
+- **Counterexample**: Verified under standard Lean axioms under all standing and local hypotheses in `Papers.arxiv_2412_10696.thm_rel_equality_counterexample` (for every `n ≥ 2`) and `Papers.arxiv_2412_10696.thm_rel_equality_false` (`Papers/arxiv_2412_10696/Counterexamples.lean`). Taking the Euclidean domain `R = ℚ[X]` (with `TwoMulSurjective (ℚ[X])`), any `n ≥ 2`, the standard alternating form `φ = ψ_n` (`φᵀ = -φ`, `Pf(φ) = 1`), and the principal ideal `I = (X^2 - 1)`, `Lemma 3.4` (`lemma_rel_psi_2n`) gives `ESp_{ψ_n}(ℚ[X], I) = ESp_{2n}(ℚ[X], I)`, while `Sp_{ψ_n}(ℚ[X], I) = Sp_{2n}(ℚ[X], I)`. Combining `counterexampleLift_mem_SpStdRel`, `counterexampleLift_not_mem_ESpStdRel`, and `lemma_rel_psi_2n`, we obtain `Sp_{ψ_n}(ℚ[X], I) ≠ ESp_{ψ_n}(ℚ[X], I)`. The standing hypotheses of Theorem 4.5 are also verified jointly non-vacuous in `Papers.arxiv_2412_10696.rel_equality_standing_hypotheses_nonvacuous` (with non-standard alternating `φ ≠ ψ_2` of Pfaffian `1` and nontrivial proper ideal `I ≠ ⊥`, `I ≠ ⊤`).
 - **Downstream impact**: None (`Theorem 4.5` is the final numbered theorem in the paper).
 
 ## Source & Attribution
@@ -40,27 +42,15 @@ This document records mathematical discrepancies identified while formalizing Ru
 - **Title**: *Equality of elementary symplectic group and symplectic group*
 - **Author(s)**: Ruddarraju Amrutha, Pratyusha Chattopadhyay
 - **Copyright**: Copyright © 2024 Ruddarraju Amrutha, Pratyusha Chattopadhyay (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.10696 (`arXiv:2412.10696`); arXiv math.AC (2024)
+- **Source**: https://arxiv.org/abs/2412.10696 (`arXiv:2412.10696v1`); arXiv math.AC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Refuted Claims (not formalized as positive theorems)**: Both `Corollary 3.6` and `Theorem 4.5` do not hold as stated even over the Euclidean domain `ℚ[X]` (where `2` is invertible) for the principal ideal `I = (X² - 1)` and rank `n ≥ 2`. Conditional proofs of `Theorem 4.5` are therefore omitted, and both claims are formally refuted under standard Lean axioms (see `## Refuted Key Results` below and `## Formalization Notes`).
+- **Refuted Claims (not formalized as positive theorems)**: Both `Corollary 3.6` and `Theorem 4.5` do not hold as stated even over the Euclidean domain `ℚ[X]` (where `2` is invertible) for the principal ideal `I = (X² - 1)` and rank `n ≥ 2`. Conditional proofs of `Theorem 4.5` are therefore omitted, and both claims are formally refuted under standard Lean axioms (see `## Formalization Notes`).
 - **Characteristic-2 Repair**: `Definition 2.6` assumes only skew-symmetry (`φᵀ = -φ`), which does not ensure `C_φ(v) ∈ Sp_φ(R)` in characteristic 2; the Lean formalization strengthens this hypothesis to `φ.IsAlternating` (`φᵀ = -φ ∧ ∀ i, φ i i = 0`) and supplies an explicit `ZMod 2` counterexample (`Papers.arxiv_2412_10696.def_2_6_skew_not_alternating_counterexample`).
-
-## Refuted Key Results
-
-- **Corollary 3.6** (`\label{ESp cap Sp}`, `main.tex:351–361`, `arXiv:2412.10696`):
-  Claims `ESp_{2n}(R, I) = ESp_{2n}(R) ∩ Sp_{2n}(R, I)` for every commutative ring `R` and principal ideal `I = (a)`.
-  Formally disproved under standard Lean axioms by `Papers.arxiv_2412_10696.cor_ESp_cap_Sp_counterexample`, `Papers.arxiv_2412_10696.cor_ESp_cap_Sp_false`, and `Papers.arxiv_2412_10696.cor_ESp_cap_Sp_euclidean_two_mul_false`, using the explicit `2 × 2` polynomial matrix `counterexampleBlockMatrix` stabilized to `GL (Fin (2n)) (ℚ[X])` for `n ≥ 1` and `I = Ideal.span {X^2 - 1}` via the complexified winding-integral homotopy obstruction in `HomotopyObstruction.lean` (see `## Formalization Notes`, Note 2).
-  Downstream results not formalized (depend on refuted Corollary 3.6): `Theorem 4.5` (`\label{rel equality}`, `main.tex:426–444`).
-
-- **Theorem 4.5** (`\label{rel equality}`, `main.tex:426–444`, `arXiv:2412.10696`):
-  Claims `Sp_φ(R, I) = ESp_φ(R, I)` for every Euclidean domain `R` with `R = 2R`, every `n ≥ 2`, every skew-symmetric matrix `φ` of size `2n` and Pfaffian `1`, and every ideal `I` of `R`.
-  Formally disproved under standard Lean axioms under all standing and local hypotheses by `Papers.arxiv_2412_10696.thm_rel_equality_counterexample` (for every `n ≥ 2`, `R = ℚ[X]`, `φ = ψ_n`, `I = (X^2 - 1)`, combining `counterexampleLift_mem_SpStdRel`, `counterexampleLift_not_mem_ESpStdRel`, and Lemma 3.4 `lemma_rel_psi_2n`) and `Papers.arxiv_2412_10696.thm_rel_equality_false`, paired with the standing-hypothesis non-vacuity witness `Papers.arxiv_2412_10696.rel_equality_standing_hypotheses_nonvacuous` (with non-standard alternating `φ ≠ ψ_2` of Pfaffian `1` and nontrivial proper ideal `I ≠ ⊥`, `I ≠ ⊤`) (see `## Formalization Notes`, Note 3).
-  Downstream results not formalized (depend on refuted Theorem 4.5): None (`Theorem 4.5` is the final numbered result of the paper).
 
 ## Module Structure
 

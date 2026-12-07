@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -400,7 +400,7 @@ theorem foldl_signsIE_eq_altEnum_mul_colSubCount {R : Type*} [CommRing R]
     · intro he
       obtain ⟨idx, rfl⟩ := hedgeAt_surj e (Finset.mem_powerset.mp hY he)
       exact ⟨idx, he, rfl⟩
-  · -- Compare summand at `(maskX, maskY)` using `deleteColorsAndColorEdges_iso`.
+  · -- Compare summand at `(maskX, maskY)` using `deleteColorsAndColorEdgesIso`.
     have hXinfo := hmaskX maskX (Finset.mem_range.mp hmX)
     have hXcard : (toX maskX).card = popCount k maskX := by
       rw [htoX_eq maskX hmX]; exact hXinfo.1
@@ -459,7 +459,7 @@ theorem foldl_signsIE_eq_altEnum_mul_colSubCount {R : Type*} [CommRing R]
           rw [Sym2.eq_swap (a := a) (b := b)]
           exact congrArg₂ (fun x y => s(x, y)) (Fin.ext (congrArg Prod.fst hp))
             (Fin.ext (congrArg Prod.snd hp))
-    have hiso := EncColoredGraph.deleteColorsAndColorEdges_iso G' hcol_lt Xlist Ylist
+    have hiso := EncColoredGraph.deleteColorsAndColorEdgesIso G' hcol_lt Xlist Ylist
       (toX maskX : Set (Fin k)) (toY maskY : Set (Sym2 (Fin k)))
       (fun c => by rw [Finset.mem_coe, htoX_eq maskX hmX]; exact hXinfo.2 c) hYmem
     have hval_eq : (Φ.slice k).indSubCount (G'.deleteColorsAndColorEdges Xlist Ylist).induced =

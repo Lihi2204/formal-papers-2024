@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingjie Shao, Wei-Kun Chen, Cheng-Yang Yu,
    Ya-Feng Liu, Wing-Kin Ma, "One-Bit MIMO Detection: From Global Maximum-Likelihood Detector to
-   Amplitude Retrieval Approach", arXiv:2407.11079 (v1), https://arxiv.org/abs/2407.11079.
+   Amplitude Retrieval Approach", arXiv:2407.11079 (v2), https://arxiv.org/abs/2407.11079.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 This module formalizes Section III-A of Mingjie Shao, Wei-Kun Chen, Cheng-Yang Yu, Ya-Feng Liu, and
 Wing-Kin Ma, *"One-Bit MIMO Detection: From Global Maximum-Likelihood Detector to Amplitude
-Retrieval Approach"* (`arXiv:2407.11079v1`), under standard Lean axioms:
+Retrieval Approach"* (`arXiv:2407.11079v2`), under standard Lean axioms:
 
 * Symmetric Gaussian CDF product identity
   $\Phi(x)\Phi(-x) = \Phi(0)^2 - \left(\int_0^x \phi(t)\,dt\right)^2 \le \Phi(0)^2$ and unique
@@ -57,7 +57,7 @@ Retrieval Approach"* (`arXiv:2407.11079v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-`arXiv:2407.11079v1` (`maindraftarxiv.tex`):
+`arXiv:2407.11079v2` (`maindraftarxiv.tex`):
 
 * Section III-A (`\label{Lem:ML_NP}`, lines 535–591):
   unique minimum of $-\log \Phi(x) - \log \Phi(-x)$, polynomial-time reduction from `Partition`,

@@ -51,10 +51,10 @@ Ravi Dwivedi and Vivek Sahai (`arXiv:2401.06501v1`), formalized under standard L
 
 ## Source correspondence
 
-- Section 1, `main.tex` lines 45–64 (`\label{3.1}`, `\label{3.2}`): `discreteAppellF2₁`,
+- Section 1, `main.tex` lines 45–64 (Eqs. (1.2)–(1.3)): `discreteAppellF2₁`,
   `discreteAppellF2₂`, `neg_one_pow_mul_ascPochhammer_eq_pochhammerSplitParams` (reusing
   `Hypergeometric.appellF2` and `Hypergeometric.ascPochhammer_eval_mul_nat`).
-- Section 2, `main.tex` lines 69–113 (`\label{c1eq71}`): `kampeDeFeriet`,
+- Section 2, `main.tex` lines 69–113 (Eq. (2.3)): `kampeDeFeriet`,
   `discreteAppellF2₁_zero_zero`, `discreteAppellF2₁_zero_one`, `discreteAppellF2₁_one_zero`,
   `discreteAppellF2₁_one_one`.
 - Section 2, `main.tex` lines 286–292: `discreteHumbertPsi1₁`, `discreteHumbertPsi2₁`.

@@ -42,7 +42,7 @@ Remark 2.2 (`6v_perm4.tex:210-212`) and Proposition 4.7 (`6v_perm4.tex:799-840`)
 
 ## Source correspondence
 
-Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v1`):
+Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v2`):
 * `6v_perm4.tex:210-212` (Remark 2.2): `IsFourCornerComplement`,
   `counterexample_convexArray_not_fourCornerComplement`,
   `IsConvexArray.isFourCornerComplement_of_hasAdjacentRowOverlap`.

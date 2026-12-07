@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renyongkang Zhang, Ge Guo, Zeng-di Zhou,
    "Corrigendum to "Balance of Communication and Convergence: Predefined-time Distributed
-   Optimization Based on Zero-Gradient-Sum"", arXiv:2412.16163 (v1),
+   Optimization Based on Zero-Gradient-Sum"", arXiv:2412.16163 (v2),
    https://arxiv.org/abs/2412.16163, DOI: https://doi.org/10.1109/TCYB.2024.3498323. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ Concrete non-vacuity and Filippov existence/convergence witness for the time-var
 predefined-time distributed optimization theorem
 (`theorem_PT_Algorithm_time_varying_filippov_repaired`) using the four-robot target encirclement
 communication topology, cost functions, target trajectory, biases, and algorithm parameters from
-Section V-B of Zhang, Guo, and Zhou (`arXiv:2412.16163v1`), proved under standard Lean axioms.
+Section V-B of Zhang, Guo, and Zhou (`arXiv:2412.16163v2`), proved under standard Lean axioms.
 
 This module instantiates the four-node path graph `P_4` (`path4Matrix`, matching
 `figures/graph_B.png`), cost functions, formation offsets, initial positions, and parameters

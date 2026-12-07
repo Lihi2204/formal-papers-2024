@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Umut Şimşekli, Mert Gürbüzbalaban, Sinan
    Yıldırım, Lingjiong Zhu, "Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees
-   without Gradient Clipping", arXiv:2403.02051 (v1), https://arxiv.org/abs/2403.02051. Original
+   without Gradient Clipping", arXiv:2403.02051 (v2), https://arxiv.org/abs/2403.02051. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import TauCeti.Analysis.SpecialFunctions.Integrals.ExpPower
 
 Establishes self-similar scaling between `isotropicStableLaw` and `scaledNoiseLaw`, integrability
 of $V_p(z + \xi)$ ($p < \alpha$) under stable and step noise, and the Dynkin / Itô generator
-identity and triangle-inequality bound (`main.tex` lines 1307–1313) for `arXiv:2403.02051v1`.
+identity and triangle-inequality bound (`main.tex` lines 1307–1313) for `arXiv:2403.02051v2`.
 
 ## Main declarations
 

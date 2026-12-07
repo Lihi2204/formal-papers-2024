@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Jansson, Ottmar Cronie, "Comparison
    of Point Process Learning and its special case Takacs-Fiksel estimation", arXiv:2405.19523
-   (v1), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import TauCeti.Probability.Martingale.Convergence
 
 Formalization of Section 3 Theorem 3 (`\label{thm:TF_Block}`) and the block cross-validation
 specialization of Corollary 1 (`\label{cor:ConditionsThm}`) from Jansson and Cronie
-(`arXiv:2405.19523v1`), establishing convergence in probability of the sum of block
+(`arXiv:2405.19523v3`), establishing convergence in probability of the sum of block
 cross-validation prediction errors to the Takacs–Fiksel innovation on `X ∩ A`.
 
 ## Main declarations
@@ -43,7 +43,7 @@ cross-validation prediction errors to the Takacs–Fiksel innovation on `X ∩ A
 
 ## Source correspondence and errata
 
-- `main.tex` (`arXiv:2405.19523v1`), Section 3 Theorem 3
+- `main.tex` (`arXiv:2405.19523v3`), Section 3 Theorem 3
   (`\label{thm:TF_Block}`), Corollary 1 (`\label{cor:ConditionsThm}`), Appendix A.1.2.
 - `main.tex:741` writes $A_{ik} \subseteq A_{j(k+1)}$; formalized as nested refinement
   $A_{j, k+1} \subseteq A_{i, k}$, and repaired from $\max_i |A_{ik}| \to 0$ to either metric

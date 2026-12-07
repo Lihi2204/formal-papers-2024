@@ -44,7 +44,7 @@ proved under standard Lean axioms.
   `illus32RawObj`, `illus32MSProblem`, `illus32Oracle`, `illus32MSProblem_optVal_eq_raw`,
   `illus32Oracle_pieceOpt_and_optReal`, `illus32_iter1_summary`,
   `illus32_iter2_global_certificate`.
-- Section 4.1 (`\label{eq:exp_pl_opt}`,
+- Section 4.1 (`(POPLP)`, `interacttfssample.tex:961–991`,
   Remark 8): `investSimplex`, `poplpMaxObj`, `poplpMSProblem`,
   `poplpMSProblem_minPiece_eq_neg_poplpMaxObj`, `poplpMSProblem_optVal_eq_neg_iSup`,
   `poplpMSProblem_omega_one_convex`, `poplpMSProblem_optVal_mono_omega`,
@@ -56,7 +56,7 @@ proved under standard Lean axioms.
 None for this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Function
 open scoped Topology NNReal ENNReal InnerProductSpace
@@ -195,14 +195,28 @@ noncomputable def illus32RawObj (u : ℝ) : ℝ :=
 theorem illus32RawObj_def (u : ℝ) :
     illus32RawObj u = u ^ 2 / 2 +
       (Finset.univ.sup' Finset.univ_nonempty fun j ↦ illus32Beta1 j * u + illus32Gamma1 j) -
-      Finset.univ.sup' Finset.univ_nonempty (fun i ↦ illus32Beta2 i * u + illus32Gamma2 i) := rfl
+      Finset.univ.sup' Finset.univ_nonempty (fun i ↦ illus32Beta2 i * u + illus32Gamma2 i) := by
+  rfl
 
 /-- Minimum-structured `(MS)` instance `MSProblem 2 6 6` on $\mathcal{X} = \{(u, \eta) \in
 \mathbb{R}^2 \mid |u| \le 5\}$ translating the Tikhonov-regularized piecewise-linear program. -/
+@[expose]
 noncomputable def illus32MSProblem : MSProblem 2 6 6 where
   baseSet := {x | |x 0| ≤ 5}
   piece i x := (x 0) ^ 2 / 2 + x 1 - illus32Beta2 i * x 0 - illus32Gamma2 i
   constraint j x := illus32Beta1 j * x 0 + illus32Gamma1 j - x 1
+
+/-- Base set of `illus32MSProblem`. -/
+theorem illus32MSProblem_baseSet : illus32MSProblem.baseSet = {x | |x 0| ≤ 5} := by rfl
+
+/-- Piece evaluation of `illus32MSProblem`. -/
+theorem illus32MSProblem_piece (i : Fin 6) (x : EuclideanSpace ℝ (Fin 2)) :
+    illus32MSProblem.piece i x = (x 0) ^ 2 / 2 + x 1 - illus32Beta2 i * x 0 - illus32Gamma2 i := by
+  rfl
+
+/-- Constraint evaluation of `illus32MSProblem`. -/
+theorem illus32MSProblem_constraint (j : Fin 6) (x : EuclideanSpace ℝ (Fin 2)) :
+    illus32MSProblem.constraint j x = illus32Beta1 j * x 0 + illus32Gamma1 j - x 1 := by rfl
 
 /-- Every objective piece of `illus32MSProblem` is continuous and convex on $\mathbb{R}^2$. -/
 theorem hasConvexContinuousPieces_illus32MSProblem :
@@ -747,16 +761,16 @@ def investSimplex (p : ℕ) (R : ℝ) : Set (EuclideanSpace ℝ (Fin p)) :=
 
 /-- Definitional unfolding of `investSimplex`. -/
 theorem investSimplex_def (p : ℕ) (R : ℝ) :
-    investSimplex p R = {u | ⟪onesVec p, u⟫_ℝ = R ∧ ∀ l : Fin p, 0 ≤ u l} := rfl
+    investSimplex p R = {u | ⟪onesVec p, u⟫_ℝ = R ∧ ∀ l : Fin p, 0 ≤ u l} := by rfl
 
 /-- Membership characterization for `investSimplex`. -/
 @[simp, grind =]
 theorem mem_investSimplex_iff {p : ℕ} {R : ℝ} {u : EuclideanSpace ℝ (Fin p)} :
-    u ∈ investSimplex p R ↔ ⟪onesVec p, u⟫_ℝ = R ∧ ∀ l : Fin p, 0 ≤ u l := Iff.rfl
+    u ∈ investSimplex p R ↔ ⟪onesVec p, u⟫_ℝ = R ∧ ∀ l : Fin p, 0 ≤ u l := by rfl
 
 /-- At unit radius $R = 1$, `investSimplex p 1` coincides with `simplexSet p`. -/
 @[simp]
-theorem investSimplex_one_eq_simplexSet (p : ℕ) : investSimplex p 1 = simplexSet p := rfl
+theorem investSimplex_one_eq_simplexSet (p : ℕ) : investSimplex p 1 = simplexSet p := by rfl
 
 /-- For $R > 0$, $u \in \mathrm{investSimplex}\,p\,R$ iff $R⁻¹ • u \in \mathrm{simplexSet}\,p$. -/
 theorem mem_investSimplex_iff_smul_mem_simplexSet {p : ℕ} {R : ℝ} (hR : 0 < R)
@@ -824,7 +838,7 @@ noncomputable def poplpPair {p : ℕ} (u : EuclideanSpace ℝ (Fin p)) (η : ℝ
 
 /-- Definitional unfolding of `poplpPair`. -/
 theorem poplpPair_def {p : ℕ} (u : EuclideanSpace ℝ (Fin p)) (η : ℝ) :
-    poplpPair u η = WithLp.toLp 2 (Fin.snoc u.ofLp η) := rfl
+    poplpPair u η = WithLp.toLp 2 (Fin.snoc u.ofLp η) := by rfl
 
 /-- Head-coordinate evaluation of `poplpPair`. -/
 @[simp, grind =]
@@ -863,10 +877,11 @@ theorem poplpMaxObj_def {p n : ℕ} [NeZero n] (Cpen ω : ℝ)
       ω * (Finset.univ.inf' Finset.univ_nonempty
         fun i ↦ ⟪β i, WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ - γ i) +
       (1 - ω) * (Finset.univ.sup' Finset.univ_nonempty
-        fun i ↦ ⟪β i, WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ - γ i) := rfl
+        fun i ↦ ⟪β i, WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ - γ i) := by rfl
 
 /-- Minimum-structured `(MS)` translation of `(POPLP)` on $\mathcal{U} \times \mathbb{R}_+
 \subseteq \mathbb{R}^{p + 1}$. -/
+@[expose]
 noncomputable def poplpMSProblem {p n m : ℕ} [NeZero n] (R Cpen ω : ℝ)
     (β : Fin n → EuclideanSpace ℝ (Fin p)) (γ : Fin n → ℝ)
     (v : Fin m → EuclideanSpace ℝ (Fin p)) (W : Fin m → ℝ) : MSProblem (p + 1) n m where
@@ -877,6 +892,33 @@ noncomputable def poplpMSProblem {p n m : ℕ} [NeZero n] (R Cpen ω : ℝ)
       fun i' ↦ γ i' - ⟪β i', WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ) +
     (1 - ω) * (γ i - ⟪β i, WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ)
   constraint j x := ⟪v j, WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ - W j - x (Fin.last p)
+
+/-- Base set of `poplpMSProblem`. -/
+theorem poplpMSProblem_baseSet {p n m : ℕ} [NeZero n] (R Cpen ω : ℝ)
+    (β : Fin n → EuclideanSpace ℝ (Fin p)) (γ : Fin n → ℝ)
+    (v : Fin m → EuclideanSpace ℝ (Fin p)) (W : Fin m → ℝ) :
+    (poplpMSProblem R Cpen ω β γ v W).baseSet =
+      {x | (WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc) ∈ investSimplex p R ∧
+        0 ≤ x (Fin.last p)} := by rfl
+
+/-- Piece evaluation of `poplpMSProblem`. -/
+theorem poplpMSProblem_piece {p n m : ℕ} [NeZero n] (R Cpen ω : ℝ)
+    (β : Fin n → EuclideanSpace ℝ (Fin p)) (γ : Fin n → ℝ)
+    (v : Fin m → EuclideanSpace ℝ (Fin p)) (W : Fin m → ℝ) (i : Fin n)
+    (x : EuclideanSpace ℝ (Fin (p + 1))) :
+    (poplpMSProblem R Cpen ω β γ v W).piece i x =
+      Cpen * x (Fin.last p) +
+        ω * (Finset.univ.sup' Finset.univ_nonempty
+          fun i' ↦ γ i' - ⟪β i', WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ) +
+        (1 - ω) * (γ i - ⟪β i, WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ) := by rfl
+
+/-- Constraint evaluation of `poplpMSProblem`. -/
+theorem poplpMSProblem_constraint {p n m : ℕ} [NeZero n] (R Cpen ω : ℝ)
+    (β : Fin n → EuclideanSpace ℝ (Fin p)) (γ : Fin n → ℝ)
+    (v : Fin m → EuclideanSpace ℝ (Fin p)) (W : Fin m → ℝ) (j : Fin m)
+    (x : EuclideanSpace ℝ (Fin (p + 1))) :
+    (poplpMSProblem R Cpen ω β γ v W).constraint j x =
+      ⟪v j, WithLp.toLp 2 fun l : Fin p ↦ x l.castSucc⟫_ℝ - W j - x (Fin.last p) := by rfl
 
 /-- **Pointwise `(POPLP)`–`(MS)` equivalence**: for $\omega \in [0, 1]$ and any
 $x \in \mathbb{R}^{p + 1}$ (including every feasible `poplpPair u η`),
@@ -1177,7 +1219,8 @@ noncomputable def activeRepsAt {Nrep : ℕ} (tFirst : Fin Nrep → ℝ) (τ : �
 /-- Definitional unfolding of `activeRepsAt`. -/
 theorem activeRepsAt_def {Nrep : ℕ} (tFirst : Fin Nrep → ℝ) (τ : ℝ) :
     activeRepsAt tFirst τ =
-      @Finset.filter (Fin Nrep) (fun r ↦ tFirst r ≤ τ) (Classical.decPred _) Finset.univ := rfl
+      @Finset.filter (Fin Nrep) (fun r ↦ tFirst r ≤ τ) (Classical.decPred _) Finset.univ := by
+  rfl
 
 /-- Membership characterization for `activeRepsAt`. -/
 @[simp, grind =]
@@ -1194,7 +1237,8 @@ noncomputable def aggUpperBoundAt {Nrep : ℕ} (tFirst : Fin Nrep → ℝ)
 theorem aggUpperBoundAt_def {Nrep : ℕ} (tFirst : Fin Nrep → ℝ)
     (fHatTrace : Fin Nrep → ℝ → ℝ) (τ : ℝ) :
     aggUpperBoundAt tFirst fHatTrace τ =
-      ((activeRepsAt tFirst τ).card : ℝ)⁻¹ * ∑ r ∈ activeRepsAt tFirst τ, fHatTrace r τ := rfl
+      ((activeRepsAt tFirst τ).card : ℝ)⁻¹ * ∑ r ∈ activeRepsAt tFirst τ, fHatTrace r τ := by
+  rfl
 
 /-- Once all $N_{\mathrm{rep}}$ repetitions have recorded by $\tau_1$ (`∀ r, tFirst r ≤ τ₁`), if
 each repetition's upper-bound trace is nonincreasing on $[t_{\mathrm{first}}(r), \infty)$, then the

@@ -1,20 +1,22 @@
-# Tree-Tubings and the Combinatorics of Resurgent Dyson–Schwinger Equations (`arXiv:2408.15883v1`)
+# Tree-Tubings and the Combinatorics of Resurgent Dyson–Schwinger Equations (`arXiv:2408.15883v3`)
 
-Lean 4 formalization of *Tree-tubings and the combinatorics of resurgent Dyson--Schwinger equations* (`arXiv:2408.15883v1`, `resurgent_tubings.tex`, including `anc/gamma.py` and Figure 1 `2_and_3_example.pdf`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Tree-tubings and the combinatorics of resurgent Dyson--Schwinger equations* (`arXiv:2408.15883v3`, `resurgent_tubings.tex`, including `anc/gamma.py` and Figure 1 `2_and_3_example.pdf`).
 
 ## Source & Attribution
 
 - **Title**: *Tree-tubings and the combinatorics of resurgent Dyson-Schwinger equations*
 - **Author(s)**: Michael Borinsky, Gerald V. Dunne, Karen Yeats
 - **Copyright**: Copyright © 2025 Michael Borinsky, Gerald V. Dunne, Karen Yeats (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.15883 (`arXiv:2408.15883v1`); DOI: https://doi.org/10.4171/AIHPD/215; EMS Press Mathematics Journals
+- **Source**: https://arxiv.org/abs/2408.15883 (`arXiv:2408.15883v3`); DOI: https://doi.org/10.4171/AIHPD/215; EMS Press Mathematics Journals
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Module Structure
 
-Every compiled definition, proposition, theorem, corollary, and worked example in `resurgent_tubings.tex` (`arXiv:2408.15883v1`) is formalized under standard Lean axioms inside `namespace Papers.arxiv_2408_15883`, exported by [`Papers/arxiv_2408_15883.lean`](Papers/arxiv_2408_15883/):
+Every compiled definition, proposition, theorem, corollary, and worked example in `resurgent_tubings.tex` (`arXiv:2408.15883v3`) is formalized under standard Lean axioms inside `namespace Papers.arxiv_2408_15883`, exported by [`Papers/arxiv_2408_15883.lean`](Papers/arxiv_2408_15883/):
 
 - [`DSEAlgebra.lean`](Papers/arxiv_2408_15883/DSEAlgebra.lean): Bivariate Dyson–Schwinger equation (Eq. (1)), Mellin Laurent series `mellinLaurent`, Yukawa conformal symmetry `F(\rho) = F(2 - \rho)` (Remark 2.1), existence and uniqueness (`existsUnique_dseSolution`), polynomiality in Mellin coefficients, and operator linearity vs. solution non-additivity (Section 3.2).
 - [`SeriesSystem.lean`](Papers/arxiv_2408_15883/SeriesSystem.lean): Pointing and Euler operators (`2x \partial_x - 1`, `x \partial_x`), recursive DP coefficients (`anc/gamma.py`, Remark 3.8), unique zero-constant-term solutions of the triangular ODE system (`IsCombDESolution`, Theorem 3.5), reduction to the $m$-th order nonlinear ODE (`nonlinearODEChain`, Corollary 3.7, Eq. (8)), concrete expansions for Yukawa (Example 3.9, Eq. (9)), $\phi^3$ (Example 3.10, Eq. (10)), and intermediate (Example 3.11, Eq. (11)) models, and rescaling laws (Remark 3.12).
@@ -39,7 +41,7 @@ Reusable paper-independent foundations were added to `PaperLib/` in two areas:
 
 ## Formalization Notes
 
-All discrepancies identified in `resurgent_tubings.tex` (`arXiv:2408.15883v1`) are local and repairable (Case 1); each literal statement has a formally verified counterexample in Lean together with the sharp repair and full downstream formalization:
+All discrepancies identified in `resurgent_tubings.tex` (`arXiv:2408.15883v3`) are local and repairable (Case 1); each literal statement has a formally verified counterexample in Lean together with the sharp repair and full downstream formalization:
 
 1. **Missing constant term `1` and sign convention in Eq. (2) (`resurgent_tubings.tex:216-218`)**:
    - Eq. (2) defines `G(x, L)` as the tubing sum `S_{\mathrm{tube}}(x, L) = \sum_t x^{|t|} \sum_\tau \phi_L(\tau)`, which has `[x^0 L^0] S_{\mathrm{tube}} = 0`, whereas Eq. (1) (line 117) requires `[x^0 L^0] G(x, L) = 1` (`Papers.arxiv_2408_15883.erratum_1a_missing_const_one`).

@@ -1,5 +1,7 @@
 # `arXiv:2410.02833` — *Asymmetry of the Relative Entropy in the Regularization of Empirical Risk Minimization*
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Authors**: Francisco Daunas, Iñaki Esnaola, Samir M. Perlaza, and H. Vincent Poor  
 **Source**: `TIT2023_Arxiv_v2.tex` *(arXiv abstract/listing title: *On the Asymmetry of Relative Entropy Regularization in Empirical Risk Minimization*; manuscript `\title` as above)*  
 **Umbrella Target**: `Papers.arxiv_2410_02833` ([`Papers/arxiv-2410.02833.lean`](Papers/arxiv_2410_02833/))  
@@ -229,7 +231,7 @@ Lean 4 counterexamples in [`Errata.lean`](Papers/arxiv_2410_02833/Errata.lean), 
 - **Title**: *Asymmetry of the Relative Entropy in the Regularization of Empirical Risk Minimization*
 - **Author(s)**: Francisco Daunas, Iñaki Esnaola, Samir M. Perlaza, H. Vincent Poor
 - **Copyright**: Copyright © 2025 Francisco Daunas, Iñaki Esnaola, Samir M. Perlaza, H. Vincent Poor (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.02833 (`arXiv:2410.02833`)
+- **Source**: https://arxiv.org/abs/2410.02833 (`arXiv:2410.02833v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

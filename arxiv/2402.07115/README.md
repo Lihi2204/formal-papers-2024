@@ -1,5 +1,7 @@
 # Simple Error Bounds for an Asymptotic Expansion of the Partition Function (`arXiv:2402.07115`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Gergő Nemes's paper *Simple error bounds for an asymptotic expansion of the partition function*, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2402_07115`.
 
 ## Formalization Notes
@@ -45,7 +47,7 @@ Two minor statement discrepancies were identified in the compiled source (`main.
 - **Title**: *Simple error bounds for an asymptotic expansion of the partition function*
 - **Author(s)**: Gergő Nemes
 - **Copyright**: Copyright © 2024 Gergő Nemes (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.07115 (`arXiv:2402.07115`, submitted 2024-02-11; compiled source `main.tex`); DOI: https://doi.org/10.1007/s11139-024-00958-8; The Ramanujan Journal, Volume 65, Issue 4, 1757-1771 (2024)
+- **Source**: https://arxiv.org/abs/2402.07115 (`arXiv:2402.07115v2`, submitted 2024-02-11; compiled source `main.tex`); DOI: https://doi.org/10.1007/s11139-024-00958-8; The Ramanujan Journal, Volume 65, Issue 4, 1757-1771 (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

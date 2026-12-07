@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Padilla, Robert G. C. Smith,
-   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v1),
+   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v2),
    https://arxiv.org/abs/2401.10981. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,6 @@ public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import Mathlib.NumberTheory.Bernoulli
 public import Mathlib.NumberTheory.BernoulliPolynomials
 public import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
-public import Papers.arxiv_2401_10981.Defs
 
 import PaperLib.NumberTheory.BernoulliPolynomial.EulerPolynomial
 import Mathlib.Analysis.Complex.Exponential
@@ -30,11 +29,12 @@ import Mathlib.Analysis.SpecialFunctions.Stirling
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.NumberTheory.ZetaValues
+import Papers.arxiv_2401_10981.Defs
 
 /-!
 # Divergent Series, Bernoulli Numbers, and Euler–Maclaurin / Ramanujan Summation
 
-This module formalizes Sections 2 and 2.1 of Padilla and Smith (`arXiv:2401.10981v1`), covering
+This module formalizes Sections 2 and 2.1 of Padilla and Smith (`arXiv:2401.10981v2`), covering
 small power sums and Nicomachus's identity, Faulhaber's formula, Bernoulli recursion and
 exponential generating functions, the Basel problem, Stirling asymptotics for $B_{2n}$ and
 divergence of the untruncated Euler–Maclaurin Bernoulli series, periodic Bernoulli polynomials,
@@ -64,9 +64,8 @@ shift formula, and convergent-series limit.
 
 ## Source correspondence
 
-- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v1`):
-  Section 2 (`\label{sec:seriesrev}`, lines 130–169) and Section 2.1 (`\label{sec:EM}`,
-  lines 170–220).
+- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v2`):
+  Section 2 (lines 130–169) and Section 2.1 (lines 170–220).
 
 ## Formalization Notes
 
@@ -742,7 +741,7 @@ theorem periodicBernoulli_eq_bernoulli_aeval (m : ℕ) (x : ℝ) :
   rw [Asymptotics.periodicBernoulli_def, bernoulliFun_eq_aeval, Int.fract]
 
 /-- All-orders finite Euler–Maclaurin summation formula on $[a, b]$ ($a, b \in \mathbb{Z}$,
-$a \le b$, $m \ge 2$) matching `\eqref{EulerMaclaurinfinal}` with `bernoulli'` ($B_1 = 1/2$). -/
+$a \le b$, $m \ge 2$) matching Eq. (7) with `bernoulli'` ($B_1 = 1/2$). -/
 theorem sum_Icc_euler_maclaurin {f : ℝ → ℝ} {m : ℕ} (hm : 2 ≤ m) {a b : ℤ} (hab : a ≤ b)
     (hf : ContDiff ℝ m f) :
     ∑ n ∈ Finset.Icc a b, f n =
@@ -1275,7 +1274,7 @@ private lemma iteratedDeriv_pow_eq (z k : ℕ) (x : ℝ) :
     rw [hd.deriv, Nat.descFactorial_succ]
     push_cast; rw [show z - (k + 1) = z - k - 1 by omega]; ring
 
-/-- Polynomial evaluation `\eqref{Intnz}`: for any $z \in \mathbb{N}$ and $m \ge z + 1$,
+/-- Polynomial evaluation Eq. (14): for any $z \in \mathbb{N}$ and $m \ge z + 1$,
 $$C_m(x \mapsto x^z, a) = \frac{a^{z+1}}{z+1} - \frac{B_{z+1}}{z+1}.$$ -/
 theorem ramanujanApprox_monomial (z : ℕ) {m : ℕ} (hmz : z + 1 ≤ m) (a : ℝ) :
     ramanujanApprox m (fun x ↦ x ^ z) a =

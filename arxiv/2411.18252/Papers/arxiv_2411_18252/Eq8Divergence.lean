@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gourab Ghatak, "Target Tracking: Statistics
    of Successive Successful Target Detection in Automotive Radar Networks", arXiv:2411.18252
-   (v1), https://arxiv.org/abs/2411.18252. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2411.18252. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 # Literal Equation (8) Divergence Analysis and Active-Cone Repair (`arXiv:2411.18252`)
 
 Literal Equation (8) and Appendix C moment formulas for the conditional detection probability
-$P_{\mathrm{d}}$ from Lemma 3 and Appendix C of Gourab Ghatak (`arXiv:2411.18252v1`),
+$P_{\mathrm{d}}$ from Lemma 3 and Appendix C of Gourab Ghatak (`arXiv:2411.18252v2`),
 rigorous integrability and divergence analysis across path-loss exponents $\alpha$ and street
 orientations $\theta$, and the $2 < \alpha$ active-cone repair, proved under standard Lean axioms.
 

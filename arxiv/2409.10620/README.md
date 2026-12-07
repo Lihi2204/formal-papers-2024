@@ -1,5 +1,7 @@
 # Hexagons in Strongly Regular Graphs with Parameters $\lambda = 1$ and $\mu = 2$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Reimbay Reimbayev, *"The Lower Bound for Number of Hexagons in Strongly Regular Graphs with Parameters $\lambda=1$ and $\mu=2$"* (`arXiv:2409.10620v1`).
 
 ## Source & Attribution

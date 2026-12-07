@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dagur Asgeirsson, "A formal
-   characterization of discrete condensed objects", arXiv:2410.17847 (v1),
+   characterization of discrete condensed objects", arXiv:2410.17847 (v3),
    https://arxiv.org/abs/2410.17847. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2410_17847.Sheafification
 # Constant Sheaves and Reflection Under Forgetful Functors
 
 This module formalizes Section 3 (`3-constant.tex`, lines 1–66) of Dagur Asgeirsson, *"A formal
-characterization of discrete condensed objects"* (`arXiv:2410.17847v1`).
+characterization of discrete condensed objects"* (`arXiv:2410.17847v3`).
 
 Given a site `(C, J)` and a category `D` with weak sheafification with respect to `J`, we treat
 the constant sheaf object `constantSheafObj J D X`, construct the constant presheaf and constant

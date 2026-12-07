@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zbigniew Fiedorowicz, Muthu Veerappan
    Ramalingam, "An Elementary Proof of a Remarkable Relation Between the Squircle and
-   Lemniscate", arXiv:2411.19864 (v1), https://arxiv.org/abs/2411.19864, DOI:
+   Lemniscate", arXiv:2411.19864 (v4), https://arxiv.org/abs/2411.19864, DOI:
    https://doi.org/10.1080/0025570X.2026.2649689. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ public import Papers.arxiv_2411_19864.PolarAndMain
 
 This module formalizes Section 4 (and the tangent sector-area equations `\label{hyperbolic_area1}`,
 `\label{hyperbolic_area2}` of Section 3) of Z. Fiedorowicz and M. V. Ramalingam, *An Elementary
-Proof of a Remarkable Relation Between the Squircle and Lemniscate* (`arXiv:2411.19864v1`).
+Proof of a Remarkable Relation Between the Squircle and Lemniscate* (`arXiv:2411.19864v4`).
 
 ## Main definitions and results
 

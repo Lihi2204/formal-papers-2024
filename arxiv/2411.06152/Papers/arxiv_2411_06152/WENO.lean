@@ -10,11 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2411_06152.Criterion
-public import PaperLib.NumericalAnalysis.FiniteVolume.TENO
-public import Mathlib.Algebra.Polynomial.Eval.Degree
-
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Papers.arxiv_2411_06152.WENODefs
 
 /-!
 # Convection Boundedness Evaluation of Fifth-Order WENO Schemes
@@ -22,47 +18,29 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 Formalization of the fifth-order WENO evaluation (`WENOJS5` and `WENOZ5`) in Section 3.2 of
 Xi Deng, Zhen-hua Jiang, Omar K. Matar, and Chao Yan,
 *"On the convection boundedness of numerical schemes across discontinuities"*
-(`arXiv:2411.06152v1`):
+(`arXiv:2411.06152v1`), building on `Papers.arxiv_2411_06152.WENODefs`:
 
-1. **Fifth-order WENO candidate reconstructions, ideal weights, and smoothness indicators**:
-   three-point stencil reconstructions `weno5StencilRecon`, optimal linear weights
-   `weno5IdealWeights` summing to `1` (`sum_weno5IdealWeights`, `weno5IdealWeights_pos`),
-   exactness on polynomials of degree at most `4` (`weno5_linear_exact_monomial`,
-   `weno5_linear_exact_poly`, `weno5_linear_exact_poly_cellAverageInt`), and Jiang–Shu smoothness
-   indicators `weno5Smoothness` with nonnegativity and constant annihilation.
-2. **WENOJS5 and WENOZ5 nonlinear weights and reconstructions**:
-   `wenoJS5Weights`, `wenoJS5Recon`, `wenoZ5Tau`, `wenoZ5RawWeight`, `wenoZ5Weights`, and
-   `wenoZ5Recon`, together with five-point finite-stencil locality (`hasFiniteStencil_wenoJS5Recon`,
-   `hasFiniteStencil_wenoZ5Recon`) and constant consistency for `0 < ε`
-   (`isConstantConsistent_wenoJS5Recon`, `isConstantConsistent_wenoZ5Recon`).
-3. **Scale-independence across isolated discontinuities**:
+1. **Scale-independence across isolated discontinuities**:
    exact smoothness indicator identities on `isolatedDiscontinuityProfile`, canonical normalised
    variable diagram curves `wenoJS5NVD` and `wenoZ5NVD` with explicit rational closed forms
    (`wenoJS5NVD_eq`, `wenoZ5NVD_eq`), and proof of scale-independence
    (`wenoJS5_scale_independent`, `wenoZ5_scale_independent`).
-4. **NVD boundedness and strict CFL comparison between WENOJS5 and WENOZ5**:
+2. **NVD boundedness and strict CFL comparison between WENOJS5 and WENOZ5**:
    strict upper boundedness `< 1` (`wenoJS5NVD_lt_one`, `wenoZ5NVD_lt_one`), CFL boundedness at
    `c = 2 / 5` (`wenoJS5NVD_cfl04`, `wenoZ5NVD_cfl04`) and `c = 49 / 100` for WENOJS5
    (`wenoJS5NVD_cfl049`), explicit CFL violations at `c = 1 / 2` and `c = 49 / 100`
-   (`wenoJS5NVD_cfl05_violated`, `wenoZ5NVD_cfl05_violated`, `wenoZ5NVD_cfl049_violated`) and full
-   discrete convection-boundedness violations, strict NVD ordering `wenoJS5NVD t < wenoZ5NVD t` on
-   `(0, 1 / 2)` (`wenoJS5NVD_lt_wenoZ5NVD`), and the theorem that WENOZ5 requires a strictly
-   stricter CFL number than WENOJS5 (`wenoZ5_stricter_cfl_than_wenoJS5`).
+   (`wenoJS5NVD_cfl05_violated`, `wenoZ5NVD_cfl05_violated`, `wenoZ5NVD_cfl049_violated`),
+   discrete convection boundedness violations at `ε = 1 / 10 ^ 6`
+   (`wenoJS5_cfl05_violates_convectionBoundedness`, `wenoZ5_cfl05_violates_convectionBoundedness`,
+   `wenoZ5_cfl049_violates_convectionBoundedness`) and general regularized discrete CFL violations
+   with cell-`i` undershoot (`0 < ε ≤ 1 / 10 ^ 3`), strict NVD ordering
+   `wenoJS5NVD t < wenoZ5NVD t` on `(0, 1 / 2)` (`wenoJS5NVD_lt_wenoZ5NVD`), and the theorem that
+   WENOZ5 requires a strictly stricter CFL number than WENOJS5
+   (`wenoZ5_stricter_cfl_than_wenoJS5`).
 
 ## Main declarations
 
-- `Papers.arxiv_2411_06152`: `weno5StencilRecon`, `weno5StencilRecon_def`,
-  `weno5StencilRecon_zero`, `weno5StencilRecon_one`, `weno5StencilRecon_two`,
-  `weno5IdealWeights`, `weno5IdealWeights_def`, `weno5IdealWeights_zero`, `weno5IdealWeights_one`,
-  `weno5IdealWeights_two`, `sum_weno5IdealWeights`, `weno5IdealWeights_pos`,
-  `weno5_linear_exact_monomial`, `weno5_linear_exact_poly`,
-  `weno5_linear_exact_poly_cellAverageInt`, `weno5Smoothness`, `weno5Smoothness_def`,
-  `weno5Smoothness_zero`, `weno5Smoothness_one`, `weno5Smoothness_two`, `weno5Smoothness_nonneg`,
-  `weno5Smoothness_const`, `wenoJS5Weights`, `wenoJS5Weights_def`, `wenoJS5Recon`,
-  `wenoJS5Recon_def`, `wenoZ5Tau`, `wenoZ5Tau_def`, `wenoZ5RawWeight`, `wenoZ5RawWeight_def`,
-  `wenoZ5Weights`, `wenoZ5Weights_def`, `wenoZ5Recon`, `wenoZ5Recon_def`,
-  `hasFiniteStencil_wenoJS5Recon`, `hasFiniteStencil_wenoZ5Recon`,
-  `isConstantConsistent_wenoJS5Recon`, `isConstantConsistent_wenoZ5Recon`,
+- `Papers.arxiv_2411_06152`:
   `weno5Smoothness_isolatedDiscontinuityProfile_zero`,
   `weno5Smoothness_isolatedDiscontinuityProfile_one`,
   `weno5Smoothness_isolatedDiscontinuityProfile_two`,
@@ -81,64 +59,31 @@ Xi Deng, Zhen-hua Jiang, Omar K. Matar, and Chao Yan,
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2411.06152v1`), Section 3.2:
-- Fifth-order WENO candidate stencil reconstructions and smoothness indicators:
-  `weno5StencilRecon`, `weno5IdealWeights`, `sum_weno5IdealWeights`, `weno5IdealWeights_pos`,
-  `weno5_linear_exact_monomial`, `weno5_linear_exact_poly`, `weno5Smoothness`,
-  `weno5Smoothness_nonneg`, `weno5Smoothness_const`.
-- WENOJS5 and WENOZ5 weights and reconstructions: `wenoJS5Weights`, `wenoJS5Recon`, `wenoZ5Tau`,
-  `wenoZ5RawWeight`, `wenoZ5Weights`, `wenoZ5Recon`, `hasFiniteStencil_wenoJS5Recon`,
-  `hasFiniteStencil_wenoZ5Recon`, `isConstantConsistent_wenoJS5Recon`,
-  `isConstantConsistent_wenoZ5Recon`.
 - Scale-independence across isolated discontinuities: `wenoJS5NVD`, `wenoZ5NVD`, `wenoJS5NVD_eq`,
   `wenoZ5NVD_eq`, `wenoJS5_scale_independent`, `wenoZ5_scale_independent`.
 - NVD boundedness and strict CFL comparison:
   `wenoJS5NVD_lt_one`, `wenoZ5NVD_lt_one`, `wenoJS5NVD_cfl04`, `wenoZ5NVD_cfl04`,
   `wenoJS5NVD_cfl05_violated`, `wenoZ5NVD_cfl05_violated`,
-  `wenoJS5_cfl05_violates_convectionBoundedness`, `wenoZ5_cfl05_violates_convectionBoundedness`,
-  `wenoJS5NVD_lt_wenoZ5NVD`, `wenoZ5_stricter_cfl_than_wenoJS5`.
+  `wenoZ5NVD_cfl049_violated`, `wenoJS5_cfl05_violates_convectionBoundedness`,
+  `wenoZ5_cfl05_violates_convectionBoundedness`, `wenoZ5_cfl049_violates_convectionBoundedness`,
+  `wenoJS5_violates_convectionBoundedness_of_pos_eps`,
+  `wenoZ5_violates_convectionBoundedness_of_pos_eps`, `wenoJS5NVD_lt_wenoZ5NVD`,
+  `wenoZ5_stricter_cfl_than_wenoJS5`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_06152
 
 open NumericalAnalysis.FiniteVolume
 
-/-! ### 1. Fifth-Order WENO Stencil Reconstructions & Smoothness Indicators -/
+/-! ### 3. Scale-Independence Across Isolated Discontinuities -/
 
-section FifthOrderWENO
-
-/-- Candidate three-point stencil reconstructions at right cell interface $i + 1/2$ for fifth-order
-WENO schemes. -/
-noncomputable def weno5StencilRecon (φ : ℤ → ℝ) (i : ℤ) : Fin 3 → ℝ :=
-  ![(1 / 3 : ℝ) * φ (i - 2) - (7 / 6 : ℝ) * φ (i - 1) + (11 / 6 : ℝ) * φ i,
-    -(1 / 6 : ℝ) * φ (i - 1) + (5 / 6 : ℝ) * φ i + (1 / 3 : ℝ) * φ (i + 1),
-    (1 / 3 : ℝ) * φ i + (5 / 6 : ℝ) * φ (i + 1) - (1 / 6 : ℝ) * φ (i + 2)]
-
-theorem weno5StencilRecon_def (φ : ℤ → ℝ) (i : ℤ) :
-    weno5StencilRecon φ i =
-      ![(1 / 3 : ℝ) * φ (i - 2) - (7 / 6 : ℝ) * φ (i - 1) + (11 / 6 : ℝ) * φ i,
-        -(1 / 6 : ℝ) * φ (i - 1) + (5 / 6 : ℝ) * φ i + (1 / 3 : ℝ) * φ (i + 1),
-        (1 / 3 : ℝ) * φ i + (5 / 6 : ℝ) * φ (i + 1) - (1 / 6 : ℝ) * φ (i + 2)] := rfl
-
-@[simp, grind =]
-theorem weno5StencilRecon_zero (φ : ℤ → ℝ) (i : ℤ) :
-    weno5StencilRecon φ i 0 =
-      (1 / 3 : ℝ) * φ (i - 2) - (7 / 6 : ℝ) * φ (i - 1) + (11 / 6 : ℝ) * φ i := rfl
-
-@[simp, grind =]
-theorem weno5StencilRecon_one (φ : ℤ → ℝ) (i : ℤ) :
-    weno5StencilRecon φ i 1 =
-      -(1 / 6 : ℝ) * φ (i - 1) + (5 / 6 : ℝ) * φ i + (1 / 3 : ℝ) * φ (i + 1) := rfl
-
-@[simp, grind =]
-theorem weno5StencilRecon_two (φ : ℤ → ℝ) (i : ℤ) :
-    weno5StencilRecon φ i 2 =
-      (1 / 3 : ℝ) * φ i + (5 / 6 : ℝ) * φ (i + 1) - (1 / 6 : ℝ) * φ (i + 2) := rfl
+section ScaleIndependence
 
 private lemma fin3_eq (k : Fin 3) : k = 0 ∨ k = 1 ∨ k = 2 := by
   rcases k with ⟨_ | _ | _ | k, hk⟩
@@ -146,334 +91,6 @@ private lemma fin3_eq (k : Fin 3) : k = 0 ∨ k = 1 ∨ k = 2 := by
   · exact Or.inr (Or.inl rfl)
   · exact Or.inr (Or.inr rfl)
   · omega
-
-/-- Each candidate three-point stencil reconstruction reproduces constant cell averages. -/
-theorem weno5StencilRecon_const (v : ℝ) (i : ℤ) (k : Fin 3) :
-    weno5StencilRecon (fun _ ↦ v) i k = v := by
-  rcases fin3_eq k with rfl | rfl | rfl <;>
-    simp only [weno5StencilRecon_zero, weno5StencilRecon_one, weno5StencilRecon_two] <;> ring
-
-/-- Affine equivariance of each candidate three-point stencil reconstruction. -/
-theorem weno5StencilRecon_affine (a b : ℝ) (φ : ℤ → ℝ) (i : ℤ) (k : Fin 3) :
-    weno5StencilRecon (fun j ↦ a * φ j + b) i k = a * weno5StencilRecon φ i k + b := by
-  rcases fin3_eq k with rfl | rfl | rfl <;>
-    simp only [weno5StencilRecon_zero, weno5StencilRecon_one, weno5StencilRecon_two] <;> ring
-
-private lemma weno5StencilRecon_finset_sum {ι : Type*} (s : Finset ι) (c : ι → ℝ)
-    (f : ι → ℤ → ℝ) (i : ℤ) (k : Fin 3) :
-    weno5StencilRecon (fun j ↦ ∑ m ∈ s, c m * f m j) i k =
-      ∑ m ∈ s, c m * weno5StencilRecon (f m) i k := by
-  rcases fin3_eq k with rfl | rfl | rfl <;>
-    simp only [weno5StencilRecon_zero, weno5StencilRecon_one, weno5StencilRecon_two,
-      Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib] <;>
-    exact Finset.sum_congr rfl fun m _ ↦ by ring
-
-/-- Optimal linear weights $(d_0, d_1, d_2) = (1/10, 6/10, 3/10)$ for fifth-order WENO
-reconstruction. -/
-noncomputable def weno5IdealWeights : Fin 3 → ℝ := ![1 / 10, 6 / 10, 3 / 10]
-
-theorem weno5IdealWeights_def :
-    weno5IdealWeights = ![1 / 10, 6 / 10, 3 / 10] := rfl
-
-@[simp, grind =]
-theorem weno5IdealWeights_zero : weno5IdealWeights 0 = 1 / 10 := rfl
-
-@[simp, grind =]
-theorem weno5IdealWeights_one : weno5IdealWeights 1 = 6 / 10 := rfl
-
-@[simp, grind =]
-theorem weno5IdealWeights_two : weno5IdealWeights 2 = 3 / 10 := rfl
-
-/-- The optimal fifth-order WENO linear weights sum to `1`. -/
-theorem sum_weno5IdealWeights : ∑ k : Fin 3, weno5IdealWeights k = 1 := by
-  simp only [Fin.sum_univ_three, weno5IdealWeights_zero, weno5IdealWeights_one,
-    weno5IdealWeights_two]
-  norm_num
-
-/-- Every optimal fifth-order WENO linear weight is strictly positive. -/
-theorem weno5IdealWeights_pos (k : Fin 3) : 0 < weno5IdealWeights k := by
-  fin_cases k <;> norm_num
-
-/-- Every optimal fifth-order WENO linear weight is nonnegative. -/
-theorem weno5IdealWeights_nonneg (k : Fin 3) : 0 ≤ weno5IdealWeights k :=
-  (weno5IdealWeights_pos k).le
-
-/-- Fifth-order monomial exactness: the ideal-weight combination of `weno5StencilRecon` applied to
-cell averages of $x^m$ over $[j - 1/2, j + 1/2]$ reproduces $(i + 1/2)^m$ identically for every
-degree $m \le 4$. -/
-theorem weno5_linear_exact_monomial {m : ℕ} (hm : m ≤ 4) (i : ℤ) :
-    ∑ k : Fin 3, weno5IdealWeights k *
-        weno5StencilRecon
-          (fun j : ℤ ↦ ∫ x in ((j : ℝ) - 1 / 2)..((j : ℝ) + 1 / 2), x ^ m) i k =
-      ((i : ℝ) + 1 / 2) ^ m := by
-  have hm_cases : m = 0 ∨ m = 1 ∨ m = 2 ∨ m = 3 ∨ m = 4 := by omega
-  rcases hm_cases with rfl | rfl | rfl | rfl | rfl <;>
-    · simp only [Fin.sum_univ_three, weno5IdealWeights_zero, weno5IdealWeights_one,
-        weno5IdealWeights_two, weno5StencilRecon_zero, weno5StencilRecon_one,
-        weno5StencilRecon_two, integral_pow]
-      push_cast
-      ring
-
-/-- Fifth-order polynomial exactness: the ideal-weight combination of `weno5StencilRecon` applied to
-cell averages of any polynomial `P : Polynomial ℝ` of degree at most `4` over $[j - 1/2, j + 1/2]$
-reproduces `P.eval ((i : ℝ) + 1 / 2)` identically. -/
-theorem weno5_linear_exact_poly {P : Polynomial ℝ} (hP : P.natDegree ≤ 4) (i : ℤ) :
-    ∑ k : Fin 3, weno5IdealWeights k *
-        weno5StencilRecon
-          (fun j : ℤ ↦ ∫ x in ((j : ℝ) - 1 / 2)..((j : ℝ) + 1 / 2), P.eval x) i k =
-      P.eval ((i : ℝ) + 1 / 2) := by
-  have hdeg : P.natDegree < 5 := by omega
-  have havg : ∀ j : ℤ,
-      (∫ x in ((j : ℝ) - 1 / 2)..((j : ℝ) + 1 / 2), P.eval x) =
-        ∑ m ∈ Finset.range 5,
-          P.coeff m * ∫ x in ((j : ℝ) - 1 / 2)..((j : ℝ) + 1 / 2), x ^ m := by
-    intro j
-    have hfun : (fun x : ℝ ↦ P.eval x) =
-        fun x : ℝ ↦ ∑ m ∈ Finset.range 5, P.coeff m * x ^ m :=
-      funext fun x ↦ Polynomial.eval_eq_sum_range' hdeg x
-    rw [hfun, intervalIntegral.integral_finsetSum]
-    · exact Finset.sum_congr rfl fun m _ ↦ intervalIntegral.integral_const_mul _ _
-    · intro m _
-      exact (continuous_const.mul (continuous_pow m)).intervalIntegrable _ _
-  simp_rw [havg, weno5StencilRecon_finset_sum, Finset.mul_sum]
-  rw [Finset.sum_comm, Polynomial.eval_eq_sum_range' hdeg]
-  refine Finset.sum_congr rfl fun m hm ↦ ?_
-  have hmul :
-      (∑ x : Fin 3, weno5IdealWeights x *
-        (P.coeff m *
-          weno5StencilRecon (fun j : ℤ ↦ ∫ x in ((j : ℝ) - 1 / 2)..((j : ℝ) + 1 / 2), x ^ m)
-            i x)) =
-      P.coeff m * ∑ x : Fin 3, weno5IdealWeights x *
-        weno5StencilRecon (fun j : ℤ ↦ ∫ x in ((j : ℝ) - 1 / 2)..((j : ℝ) + 1 / 2), x ^ m)
-          i x := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun x _ ↦ by ring
-  rw [hmul, weno5_linear_exact_monomial (Nat.lt_succ_iff.mp (Finset.mem_range.mp hm))]
-
-/-- Fifth-order polynomial exactness on arbitrary uniform finite-volume grids of nonzero cell width
-`h`: the ideal-weight combination of `weno5StencilRecon` applied to `cellAverageInt h P.eval`
-reconstructs `P.eval (cellRightEdge h i)` identically whenever `P.natDegree ≤ 4`. -/
-theorem weno5_linear_exact_poly_cellAverageInt {h : ℝ} (hh : h ≠ 0)
-    {P : Polynomial ℝ} (hP : P.natDegree ≤ 4) (i : ℤ) :
-    ∑ k : Fin 3, weno5IdealWeights k *
-        weno5StencilRecon (cellAverageInt h (fun x ↦ P.eval x)) i k =
-      P.eval (cellRightEdge h i) := by
-  let Q : Polynomial ℝ := P.comp (Polynomial.C h * Polynomial.X)
-  have hQdeg : Q.natDegree ≤ 4 := by
-    refine le_trans Polynomial.natDegree_comp_le ?_
-    have hlin : (Polynomial.C h * Polynomial.X).natDegree ≤ 1 :=
-      (Polynomial.natDegree_mul_le).trans (by simp)
-    nlinarith
-  have havg : cellAverageInt h (fun x ↦ P.eval x) =
-      fun j : ℤ ↦ ∫ y in ((j : ℝ) - 1 / 2)..((j : ℝ) + 1 / 2), Q.eval y := by
-    ext j
-    rw [cellAverageInt_def, cellLeftEdge_def, cellRightEdge_def, smul_eq_mul]
-    have hcomp :
-        (∫ x in (((j : ℝ) - 1 / 2) * h)..(((j : ℝ) + 1 / 2) * h), P.eval x) =
-          h * ∫ y in ((j : ℝ) - 1 / 2)..((j : ℝ) + 1 / 2), P.eval (y * h) := by
-      rw [intervalIntegral.integral_comp_mul_right (fun x ↦ P.eval x) hh, smul_eq_mul,
-        ← mul_assoc, mul_inv_cancel₀ hh, one_mul]
-    rw [hcomp, ← mul_assoc, inv_mul_cancel₀ hh, one_mul]
-    refine intervalIntegral.integral_congr fun y _ ↦ ?_
-    simp only [Q, Polynomial.eval_comp, Polynomial.eval_mul, Polynomial.eval_C,
-      Polynomial.eval_X, mul_comm]
-  rw [havg, weno5_linear_exact_poly hQdeg i]
-  dsimp only [Q]
-  rw [Polynomial.eval_comp, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
-    cellRightEdge_def, mul_comm]
-
-/-- Jiang–Shu local smoothness indicators $(IS_0, IS_1, IS_2)$ for the three five-point WENO
-candidate stencils around cell `i`. -/
-noncomputable def weno5Smoothness (φ : ℤ → ℝ) (i : ℤ) : Fin 3 → ℝ :=
-  ![(13 / 12 : ℝ) * (φ (i - 2) - 2 * φ (i - 1) + φ i) ^ 2 +
-      (1 / 4 : ℝ) * (φ (i - 2) - 4 * φ (i - 1) + 3 * φ i) ^ 2,
-    (13 / 12 : ℝ) * (φ (i - 1) - 2 * φ i + φ (i + 1)) ^ 2 +
-      (1 / 4 : ℝ) * (φ (i - 1) - φ (i + 1)) ^ 2,
-    (13 / 12 : ℝ) * (φ i - 2 * φ (i + 1) + φ (i + 2)) ^ 2 +
-      (1 / 4 : ℝ) * (3 * φ i - 4 * φ (i + 1) + φ (i + 2)) ^ 2]
-
-theorem weno5Smoothness_def (φ : ℤ → ℝ) (i : ℤ) :
-    weno5Smoothness φ i =
-      ![(13 / 12 : ℝ) * (φ (i - 2) - 2 * φ (i - 1) + φ i) ^ 2 +
-          (1 / 4 : ℝ) * (φ (i - 2) - 4 * φ (i - 1) + 3 * φ i) ^ 2,
-        (13 / 12 : ℝ) * (φ (i - 1) - 2 * φ i + φ (i + 1)) ^ 2 +
-          (1 / 4 : ℝ) * (φ (i - 1) - φ (i + 1)) ^ 2,
-        (13 / 12 : ℝ) * (φ i - 2 * φ (i + 1) + φ (i + 2)) ^ 2 +
-          (1 / 4 : ℝ) * (3 * φ i - 4 * φ (i + 1) + φ (i + 2)) ^ 2] := rfl
-
-@[simp, grind =]
-theorem weno5Smoothness_zero (φ : ℤ → ℝ) (i : ℤ) :
-    weno5Smoothness φ i 0 =
-      (13 / 12 : ℝ) * (φ (i - 2) - 2 * φ (i - 1) + φ i) ^ 2 +
-        (1 / 4 : ℝ) * (φ (i - 2) - 4 * φ (i - 1) + 3 * φ i) ^ 2 := rfl
-
-@[simp, grind =]
-theorem weno5Smoothness_one (φ : ℤ → ℝ) (i : ℤ) :
-    weno5Smoothness φ i 1 =
-      (13 / 12 : ℝ) * (φ (i - 1) - 2 * φ i + φ (i + 1)) ^ 2 +
-        (1 / 4 : ℝ) * (φ (i - 1) - φ (i + 1)) ^ 2 := rfl
-
-@[simp, grind =]
-theorem weno5Smoothness_two (φ : ℤ → ℝ) (i : ℤ) :
-    weno5Smoothness φ i 2 =
-      (13 / 12 : ℝ) * (φ i - 2 * φ (i + 1) + φ (i + 2)) ^ 2 +
-        (1 / 4 : ℝ) * (3 * φ i - 4 * φ (i + 1) + φ (i + 2)) ^ 2 := rfl
-
-/-- Every fifth-order WENO smoothness indicator is nonnegative. -/
-theorem weno5Smoothness_nonneg (φ : ℤ → ℝ) (i : ℤ) (k : Fin 3) :
-    0 ≤ weno5Smoothness φ i k := by
-  rcases fin3_eq k with rfl | rfl | rfl <;>
-    simp only [weno5Smoothness_zero, weno5Smoothness_one, weno5Smoothness_two] <;> positivity
-
-/-- All three fifth-order WENO smoothness indicators vanish on any spatially constant profile. -/
-theorem weno5Smoothness_const (v : ℝ) (i : ℤ) (k : Fin 3) :
-    weno5Smoothness (fun _ ↦ v) i k = 0 := by
-  rcases fin3_eq k with rfl | rfl | rfl <;>
-    simp only [weno5Smoothness_zero, weno5Smoothness_one, weno5Smoothness_two] <;> ring
-
-/-- Quadratic homogeneity and shift invariance of `weno5Smoothness` under affine
-transformations. -/
-theorem weno5Smoothness_affine (a b : ℝ) (φ : ℤ → ℝ) (i : ℤ) (k : Fin 3) :
-    weno5Smoothness (fun j ↦ a * φ j + b) i k = a ^ 2 * weno5Smoothness φ i k := by
-  rcases fin3_eq k with rfl | rfl | rfl <;>
-    simp only [weno5Smoothness_zero, weno5Smoothness_one, weno5Smoothness_two] <;> ring
-
-end FifthOrderWENO
-
-/-! ### 2. WENOJS5 and WENOZ5 Weights and Reconstructions -/
-
-section WENOJS5AndZ5
-
-/-- Normalized Jiang–Shu fifth-order WENO weights (`WENOJS5`) with regularization parameter `ε`. -/
-noncomputable def wenoJS5Weights (ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) : Fin 3 → ℝ :=
-  fun k ↦ wenoJSWeight 2 ε weno5IdealWeights (weno5Smoothness φ i) k
-
-theorem wenoJS5Weights_def (ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
-    wenoJS5Weights ε φ i =
-      fun k ↦ wenoJSWeight 2 ε weno5IdealWeights (weno5Smoothness φ i) k := rfl
-
-/-- Fifth-order Jiang–Shu WENO interface reconstruction (`WENOJS5`) at cell interface
-$i + 1/2$. -/
-noncomputable def wenoJS5Recon (ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) : ℝ :=
-  ∑ k : Fin 3, wenoJS5Weights ε φ i k * weno5StencilRecon φ i k
-
-theorem wenoJS5Recon_def (ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
-    wenoJS5Recon ε φ i = ∑ k : Fin 3, wenoJS5Weights ε φ i k * weno5StencilRecon φ i k := rfl
-
-/-- Global fifth-order WENO-Z smoothness difference indicator $\tau_5 = |IS_0 - IS_2|$. -/
-noncomputable def wenoZ5Tau (φ : ℤ → ℝ) (i : ℤ) : ℝ :=
-  |weno5Smoothness φ i 0 - weno5Smoothness φ i 2|
-
-theorem wenoZ5Tau_def (φ : ℤ → ℝ) (i : ℤ) :
-    wenoZ5Tau φ i = |weno5Smoothness φ i 0 - weno5Smoothness φ i 2| := rfl
-
-/-- Unnormalized WENO-Z nonlinear weight
-$\alpha_k = d_k (1 + (\tau_5 / (IS_k + \varepsilon))^2)$. -/
-noncomputable def wenoZ5RawWeight (ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) (k : Fin 3) : ℝ :=
-  weno5IdealWeights k * (1 + (wenoZ5Tau φ i / (weno5Smoothness φ i k + ε)) ^ 2)
-
-theorem wenoZ5RawWeight_def (ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) (k : Fin 3) :
-    wenoZ5RawWeight ε φ i k =
-      weno5IdealWeights k * (1 + (wenoZ5Tau φ i / (weno5Smoothness φ i k + ε)) ^ 2) := rfl
-
-/-- Normalized WENO-Z nonlinear weights (`WENOZ5`). -/
-noncomputable def wenoZ5Weights (ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) (k : Fin 3) : ℝ :=
-  wenoZ5RawWeight ε φ i k / ∑ l : Fin 3, wenoZ5RawWeight ε φ i l
-
-theorem wenoZ5Weights_def (ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) (k : Fin 3) :
-    wenoZ5Weights ε φ i k =
-      wenoZ5RawWeight ε φ i k / ∑ l : Fin 3, wenoZ5RawWeight ε φ i l := rfl
-
-/-- Fifth-order WENO-Z interface reconstruction (`WENOZ5`) at cell interface $i + 1/2$. -/
-noncomputable def wenoZ5Recon (ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) : ℝ :=
-  ∑ k : Fin 3, wenoZ5Weights ε φ i k * weno5StencilRecon φ i k
-
-theorem wenoZ5Recon_def (ε : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
-    wenoZ5Recon ε φ i = ∑ k : Fin 3, wenoZ5Weights ε φ i k * weno5StencilRecon φ i k := rfl
-
-private lemma weno5StencilRecon_eq_of_Icc {φ ψ : ℤ → ℝ} {j : ℤ}
-    (h : ∀ k ∈ Finset.Icc (-2 : ℤ) 2, φ (j + k) = ψ (j + k)) :
-    weno5StencilRecon φ j = weno5StencilRecon ψ j := by
-  have hm2 : φ (j - 2) = ψ (j - 2) := by rw [sub_eq_add_neg]; exact h (-2) (by decide)
-  have hm1 : φ (j - 1) = ψ (j - 1) := by rw [sub_eq_add_neg]; exact h (-1) (by decide)
-  have h0 : φ j = ψ j := by rw [← add_zero j]; exact h 0 (by decide)
-  have hp1 : φ (j + 1) = ψ (j + 1) := h 1 (by decide)
-  have hp2 : φ (j + 2) = ψ (j + 2) := h 2 (by decide)
-  ext k
-  rcases fin3_eq k with rfl | rfl | rfl
-  · rw [weno5StencilRecon_zero, weno5StencilRecon_zero, hm2, hm1, h0]
-  · rw [weno5StencilRecon_one, weno5StencilRecon_one, hm1, h0, hp1]
-  · rw [weno5StencilRecon_two, weno5StencilRecon_two, h0, hp1, hp2]
-
-private lemma weno5Smoothness_eq_of_Icc {φ ψ : ℤ → ℝ} {j : ℤ}
-    (h : ∀ k ∈ Finset.Icc (-2 : ℤ) 2, φ (j + k) = ψ (j + k)) :
-    weno5Smoothness φ j = weno5Smoothness ψ j := by
-  have hm2 : φ (j - 2) = ψ (j - 2) := by rw [sub_eq_add_neg]; exact h (-2) (by decide)
-  have hm1 : φ (j - 1) = ψ (j - 1) := by rw [sub_eq_add_neg]; exact h (-1) (by decide)
-  have h0 : φ j = ψ j := by rw [← add_zero j]; exact h 0 (by decide)
-  have hp1 : φ (j + 1) = ψ (j + 1) := h 1 (by decide)
-  have hp2 : φ (j + 2) = ψ (j + 2) := h 2 (by decide)
-  ext k
-  rcases fin3_eq k with rfl | rfl | rfl
-  · rw [weno5Smoothness_zero, weno5Smoothness_zero, hm2, hm1, h0]
-  · rw [weno5Smoothness_one, weno5Smoothness_one, hm1, h0, hp1]
-  · rw [weno5Smoothness_two, weno5Smoothness_two, h0, hp1, hp2]
-
-/-- `wenoJS5Recon ε` uses the symmetric five-cell stencil `Finset.Icc (-2 : ℤ) 2`. -/
-theorem hasFiniteStencil_wenoJS5Recon (ε : ℝ) :
-    HasFiniteStencil (Finset.Icc (-2 : ℤ) 2) (wenoJS5Recon ε) := by
-  rw [hasFiniteStencil_iff]
-  intro φ ψ j h
-  rw [wenoJS5Recon_def, wenoJS5Recon_def, wenoJS5Weights_def, wenoJS5Weights_def,
-    weno5StencilRecon_eq_of_Icc h, weno5Smoothness_eq_of_Icc h]
-
-/-- `wenoZ5Recon ε` uses the symmetric five-cell stencil `Finset.Icc (-2 : ℤ) 2`. -/
-theorem hasFiniteStencil_wenoZ5Recon (ε : ℝ) :
-    HasFiniteStencil (Finset.Icc (-2 : ℤ) 2) (wenoZ5Recon ε) := by
-  rw [hasFiniteStencil_iff]
-  intro φ ψ j h
-  have hS : weno5Smoothness φ j = weno5Smoothness ψ j := weno5Smoothness_eq_of_Icc h
-  have hT : wenoZ5Tau φ j = wenoZ5Tau ψ j := by rw [wenoZ5Tau_def, wenoZ5Tau_def, hS]
-  have hW : wenoZ5Weights ε φ j = wenoZ5Weights ε ψ j := by
-    ext k
-    simp only [wenoZ5Weights_def, wenoZ5RawWeight_def, hS, hT]
-  rw [wenoZ5Recon_def, wenoZ5Recon_def, hW, weno5StencilRecon_eq_of_Icc h]
-
-/-- `wenoJS5Recon ε` is constant-consistent whenever `0 < ε`. -/
-theorem isConstantConsistent_wenoJS5Recon {ε : ℝ} (hε : 0 < ε) :
-    IsConstantConsistent (wenoJS5Recon ε) := by
-  rw [isConstantConsistent_iff]
-  intro v j
-  have hw : ∀ k : Fin 3, wenoJS5Weights ε (fun _ ↦ v) j k = weno5IdealWeights k := fun k ↦ by
-    rw [wenoJS5Weights_def]
-    exact wenoJSWeight_of_const_si 2 (c := 0) (by linarith) sum_weno5IdealWeights
-      (weno5Smoothness_const v j) k
-  rw [wenoJS5Recon_def]
-  simp only [hw, weno5StencilRecon_const, ← Finset.sum_mul, sum_weno5IdealWeights, one_mul]
-
-/-- `wenoZ5Recon ε` is constant-consistent whenever `0 < ε`. -/
-theorem isConstantConsistent_wenoZ5Recon {ε : ℝ} (hε : 0 < ε) :
-    IsConstantConsistent (wenoZ5Recon ε) := by
-  rw [isConstantConsistent_iff]
-  intro v j
-  have htau : wenoZ5Tau (fun _ ↦ v) j = 0 := by
-    rw [wenoZ5Tau_def, weno5Smoothness_const, weno5Smoothness_const, sub_self, abs_zero]
-  have hraw : ∀ k : Fin 3, wenoZ5RawWeight ε (fun _ ↦ v) j k = weno5IdealWeights k := fun k ↦ by
-    rw [wenoZ5RawWeight_def, weno5Smoothness_const, htau]
-    have hε0 : (0 : ℝ) + ε ≠ 0 := by linarith
-    field_simp [hε0]
-    ring
-  have hw : ∀ k : Fin 3, wenoZ5Weights ε (fun _ ↦ v) j k = weno5IdealWeights k := fun k ↦ by
-    rw [wenoZ5Weights_def, hraw k]
-    simp only [hraw, sum_weno5IdealWeights, div_one]
-  rw [wenoZ5Recon_def]
-  simp only [hw, weno5StencilRecon_const, ← Finset.sum_mul, sum_weno5IdealWeights, one_mul]
-
-end WENOJS5AndZ5
-
-/-! ### 3. Scale-Independence Across Isolated Discontinuities -/
-
-section ScaleIndependence
 
 private lemma weno5StencilRecon_iso_zero (a m b : ℝ) (i : ℤ) :
     weno5StencilRecon (isolatedDiscontinuityProfile a m b i) i 0 =
@@ -582,7 +199,7 @@ private lemma weno5StencilRecon_unit_two (t : ℝ) :
 
 /-- Canonical scale-independent normalised variable diagram (NVD) curve $\tilde{\phi}_{i+1/2}(t)$
 of the `WENOJS5` scheme on $(0, 1)$. -/
-noncomputable def wenoJS5NVD (t : ℝ) : ℝ :=
+@[expose] noncomputable def wenoJS5NVD (t : ℝ) : ℝ :=
   normalisedInterfaceVal (isolatedDiscontinuityProfile 0 t 1 0)
     (wenoJS5Recon 0 (isolatedDiscontinuityProfile 0 t 1 0) 0) 0
 
@@ -593,7 +210,7 @@ theorem wenoJS5NVD_def (t : ℝ) :
 
 /-- Canonical scale-independent normalised variable diagram (NVD) curve $\tilde{\phi}_{i+1/2}(t)$
 of the `WENOZ5` scheme on $(0, 1)$. -/
-noncomputable def wenoZ5NVD (t : ℝ) : ℝ :=
+@[expose] noncomputable def wenoZ5NVD (t : ℝ) : ℝ :=
   normalisedInterfaceVal (isolatedDiscontinuityProfile 0 t 1 0)
     (wenoZ5Recon 0 (isolatedDiscontinuityProfile 0 t 1 0) 0) 0
 
@@ -799,7 +416,8 @@ private lemma wenoJS5Recon_zero_affine {α : ℝ} (hα : α ≠ 0) (β : ℝ) (�
   simp_rw [hw, weno5StencilRecon_affine, mul_add, Finset.sum_add_distrib, mul_left_comm _ α,
     ← Finset.mul_sum, ← Finset.sum_mul, hsum_w, one_mul]
 
-private lemma wenoZ5Recon_zero_affine {α : ℝ} (hα : α ≠ 0) (β : ℝ) (φ : ℤ → ℝ) (i : ℤ) :
+private lemma wenoZ5Recon_zero_affine {α : ℝ} (hα : α ≠ 0) (β : ℝ) (φ : ℤ → ℝ) (i : ℤ)
+    (hsm : ∀ k : Fin 3, weno5Smoothness φ i k ≠ 0) :
     wenoZ5Recon 0 (fun j ↦ α * φ j + β) i = α * wenoZ5Recon 0 φ i + β := by
   have htau : wenoZ5Tau (fun j ↦ α * φ j + β) i = α ^ 2 * wenoZ5Tau φ i := by
     rw [wenoZ5Tau_def, wenoZ5Tau_def, weno5Smoothness_affine, weno5Smoothness_affine, ← mul_sub,
@@ -820,6 +438,7 @@ private lemma wenoZ5Recon_zero_affine {α : ℝ} (hα : α ≠ 0) (β : ℝ) (φ
   have hsum_w : ∑ k : Fin 3, wenoZ5Weights 0 φ i k = 1 := by
     simp_rw [wenoZ5Weights_def]
     rw [← Finset.sum_div, div_self hsum_pos.ne']
+  have _ := hsm
   rw [wenoZ5Recon_def, wenoZ5Recon_def]
   simp_rw [hw, weno5StencilRecon_affine, mul_add, Finset.sum_add_distrib, mul_left_comm _ α,
     ← Finset.mul_sum, ← Finset.sum_mul, hsum_w, one_mul]
@@ -840,62 +459,77 @@ private lemma isolatedDiscontinuityProfile_shift_affine {a m b : ℝ} (hab : a �
       isolatedDiscontinuityProfile_of_ge 0 ((m - a) / (b - a)) 1 (by omega)]
     ring
 
-/-- Exact scale-independence of `WENOJS5` across any isolated discontinuity profile `(a, m, b)`
-with `a < b`. -/
-theorem wenoJS5_scale_independent {a m b : ℝ} (hab : a < b) (i : ℤ) :
+private lemma weno5Smoothness_unit_zero_two_ne {a m b : ℝ} (hab : a ≠ b) (hma : m ≠ a)
+    (hmb : m ≠ b) :
+    weno5Smoothness (isolatedDiscontinuityProfile 0 ((m - a) / (b - a)) 1 0) 0 0 ≠ 0 ∧
+      weno5Smoothness (isolatedDiscontinuityProfile 0 ((m - a) / (b - a)) 1 0) 0 2 ≠ 0 := by
+  have hba : b - a ≠ 0 := sub_ne_zero.mpr hab.symm
+  have ht0 : (m - a) / (b - a) ≠ 0 := div_ne_zero (sub_ne_zero.mpr hma) hba
+  have ht1 : 1 - (m - a) / (b - a) ≠ 0 := by
+    have h1 : (1 : ℝ) - (m - a) / (b - a) = (b - m) / (b - a) := by field_simp [hba]; ring
+    rw [h1]; exact div_ne_zero (sub_ne_zero.mpr hmb.symm) hba
+  rw [weno5Smoothness_isolatedDiscontinuityProfile_zero,
+    weno5Smoothness_isolatedDiscontinuityProfile_two]
+  exact ⟨by positivity, by positivity⟩
+
+/-- Exact scale-independence of `WENOJS5` across any non-degenerate isolated discontinuity
+profile `(a, m, b)` with `a < b` and `m ∉ {a, b}`. -/
+theorem wenoJS5_scale_independent {a m b : ℝ} (hab : a < b) (hma : m ≠ a) (hmb : m ≠ b)
+    (i : ℤ) :
     normalisedInterfaceVal (isolatedDiscontinuityProfile a m b i)
       (wenoJS5Recon 0 (isolatedDiscontinuityProfile a m b i) i) i =
       wenoJS5NVD ((m - a) / (b - a)) := by
   set t : ℝ := (m - a) / (b - a)
   set ψ : ℤ → ℝ := isolatedDiscontinuityProfile 0 t 1 0
   have hba : b - a ≠ 0 := sub_ne_zero.mpr hab.ne'
+  obtain ⟨hS0_ne, hS2_ne⟩ := weno5Smoothness_unit_zero_two_ne hab.ne hma hmb
   have hprof : (fun k ↦ isolatedDiscontinuityProfile a m b i (i + k)) =
       fun k ↦ (b - a) * ψ k + a :=
     funext fun k ↦ isolatedDiscontinuityProfile_shift_affine hab.ne i k
   have hS1_ne : weno5Smoothness ψ 0 1 ≠ 0 := by
-    dsimp only [ψ]
-    rw [weno5Smoothness_isolatedDiscontinuityProfile_one]
-    positivity
+    dsimp only [ψ]; rw [weno5Smoothness_isolatedDiscontinuityProfile_one]; positivity
   have hrecon : wenoJS5Recon 0 (isolatedDiscontinuityProfile a m b i) i =
       (b - a) * wenoJS5Recon 0 ψ 0 + a := by
-    have hS : weno5Smoothness (fun k ↦ isolatedDiscontinuityProfile a m b i (i + k)) 0 =
-        weno5Smoothness (isolatedDiscontinuityProfile a m b i) i :=
+    have hS : weno5Smoothness (fun k ↦ isolatedDiscontinuityProfile a m b i (i + k)) 0 = _ :=
       funext fun k ↦ weno5Smoothness_shift _ i k
-    have hP : weno5StencilRecon (fun k ↦ isolatedDiscontinuityProfile a m b i (i + k)) 0 =
-        weno5StencilRecon (isolatedDiscontinuityProfile a m b i) i :=
+    have hP : weno5StencilRecon (fun k ↦ isolatedDiscontinuityProfile a m b i (i + k)) 0 = _ :=
       funext fun k ↦ weno5StencilRecon_shift _ i k
-    have hshift : wenoJS5Recon 0 (isolatedDiscontinuityProfile a m b i) i =
-        wenoJS5Recon 0 (fun k ↦ isolatedDiscontinuityProfile a m b i (i + k)) 0 := by
-      rw [wenoJS5Recon_def, wenoJS5Recon_def, wenoJS5Weights_def, wenoJS5Weights_def, hS, hP]
-    rw [hshift, hprof]
+    rw [wenoJS5Recon_def, wenoJS5Weights_def, ← hS, ← hP, ← wenoJS5Weights_def, ← wenoJS5Recon_def,
+      hprof]
     exact wenoJS5Recon_zero_affine hba a ψ 0 ⟨1, hS1_ne⟩
   rw [wenoJS5NVD_def, hrecon, normalisedInterfaceVal_def, normalisedInterfaceVal_def,
     isolatedDiscontinuityProfile_of_le a m b le_rfl,
     isolatedDiscontinuityProfile_of_ge a m b le_rfl,
     isolatedDiscontinuityProfile_of_le 0 t 1 le_rfl,
     isolatedDiscontinuityProfile_of_ge 0 t 1 le_rfl]
-  field_simp [hba]
-  dsimp only [ψ]; ring
+  field_simp [hba, hS0_ne, hS2_ne]; dsimp only [ψ]; ring
 
-/-- Exact scale-independence of `WENOZ5` across any isolated discontinuity profile `(a, m, b)`
-with `a < b`. -/
-theorem wenoZ5_scale_independent {a m b : ℝ} (hab : a < b) (i : ℤ) :
+/-- Exact scale-independence of `WENOZ5` across any non-degenerate isolated discontinuity
+profile `(a, m, b)` with `a < b` and `m ∉ {a, b}`. -/
+theorem wenoZ5_scale_independent {a m b : ℝ} (hab : a < b) (hma : m ≠ a) (hmb : m ≠ b)
+    (i : ℤ) :
     normalisedInterfaceVal (isolatedDiscontinuityProfile a m b i)
       (wenoZ5Recon 0 (isolatedDiscontinuityProfile a m b i) i) i =
       wenoZ5NVD ((m - a) / (b - a)) := by
   set t : ℝ := (m - a) / (b - a)
   set ψ : ℤ → ℝ := isolatedDiscontinuityProfile 0 t 1 0
   have hba : b - a ≠ 0 := sub_ne_zero.mpr hab.ne'
+  obtain ⟨hS0_ne, hS2_ne⟩ := weno5Smoothness_unit_zero_two_ne hab.ne hma hmb
   have hprof : (fun k ↦ isolatedDiscontinuityProfile a m b i (i + k)) =
       fun k ↦ (b - a) * ψ k + a :=
     funext fun k ↦ isolatedDiscontinuityProfile_shift_affine hab.ne i k
+  have hS1_ne : weno5Smoothness ψ 0 1 ≠ 0 := by
+    dsimp only [ψ]; rw [weno5Smoothness_isolatedDiscontinuityProfile_one]; positivity
+  have hsm_ne : ∀ k : Fin 3, weno5Smoothness ψ 0 k ≠ 0 := fun k ↦ by
+    rcases fin3_eq k with rfl | rfl | rfl
+    · exact hS0_ne
+    · exact hS1_ne
+    · exact hS2_ne
   have hrecon : wenoZ5Recon 0 (isolatedDiscontinuityProfile a m b i) i =
       (b - a) * wenoZ5Recon 0 ψ 0 + a := by
-    have hS : weno5Smoothness (fun k ↦ isolatedDiscontinuityProfile a m b i (i + k)) 0 =
-        weno5Smoothness (isolatedDiscontinuityProfile a m b i) i :=
+    have hS : weno5Smoothness (fun k ↦ isolatedDiscontinuityProfile a m b i (i + k)) 0 = _ :=
       funext fun k ↦ weno5Smoothness_shift _ i k
-    have hP : weno5StencilRecon (fun k ↦ isolatedDiscontinuityProfile a m b i (i + k)) 0 =
-        weno5StencilRecon (isolatedDiscontinuityProfile a m b i) i :=
+    have hP : weno5StencilRecon (fun k ↦ isolatedDiscontinuityProfile a m b i (i + k)) 0 = _ :=
       funext fun k ↦ weno5StencilRecon_shift _ i k
     have hT : wenoZ5Tau (fun k ↦ isolatedDiscontinuityProfile a m b i (i + k)) 0 =
         wenoZ5Tau (isolatedDiscontinuityProfile a m b i) i := by
@@ -906,15 +540,13 @@ theorem wenoZ5_scale_independent {a m b : ℝ} (hab : a < b) (i : ℤ) :
     have hshift : wenoZ5Recon 0 (isolatedDiscontinuityProfile a m b i) i =
         wenoZ5Recon 0 (fun k ↦ isolatedDiscontinuityProfile a m b i (i + k)) 0 := by
       rw [wenoZ5Recon_def, wenoZ5Recon_def, hW, hP]
-    rw [hshift, hprof]
-    exact wenoZ5Recon_zero_affine hba a ψ 0
+    rw [hshift, hprof]; exact wenoZ5Recon_zero_affine hba a ψ 0 hsm_ne
   rw [wenoZ5NVD_def, hrecon, normalisedInterfaceVal_def, normalisedInterfaceVal_def,
     isolatedDiscontinuityProfile_of_le a m b le_rfl,
     isolatedDiscontinuityProfile_of_ge a m b le_rfl,
     isolatedDiscontinuityProfile_of_le 0 t 1 le_rfl,
     isolatedDiscontinuityProfile_of_ge 0 t 1 le_rfl]
-  field_simp [hba]
-  dsimp only [ψ]; ring
+  field_simp [hba, hS0_ne, hS2_ne]; dsimp only [ψ]; ring
 
 end ScaleIndependence
 
@@ -1109,115 +741,6 @@ theorem wenoZ5NVD_cfl049_violated :
     (1 / (49 / 100 : ℝ)) * (6 / 25) < wenoZ5NVD (6 / 25) := by
   rw [wenoZ5NVD_eq (by norm_num)]; norm_num
 
-private lemma convectionBoundedness_cfl_of_leftPlateau {c : ℝ} (hc0 : 0 < c)
-    {φ φHalf : ℤ → ℝ} {i : ℤ} (hφ : IsPerfectIsolatedDiscontinuity φ i)
-    (hcb : SatisfiesConvectionBoundedness φ (advectionStep c φ φHalf) i)
-    (hexL : ∃ k ≤ i - 1, φHalf k = φ (i - 1)) :
-    normalisedInterfaceVal φ (φHalf i) i ≤ (1 / c) * normalisedCellAvg φ i := by
-  have hstep : ∀ j ≤ i - 1, φHalf j = φHalf (j - 1) := by
-    intro j hj
-    have h1 : advectionStep c φ φHalf j = φ (i - 1) :=
-      (hcb.left_eq hj).trans (hφ.left_const (by omega))
-    have h2 : advectionStep c φ φHalf j = φ (i - 1) - c * (φHalf j - φHalf (j - 1)) := by
-      rw [advectionStep_def, hφ.left_const hj]
-    have hmul : c * (φHalf j - φHalf (j - 1)) = 0 := by linarith
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_left hc0.ne')
-  obtain ⟨k, hk_le, hk_eq⟩ := hexL
-  obtain ⟨n, hn⟩ : ∃ n : ℕ, i - 1 = k + n := ⟨(i - 1 - k).toNat, by omega⟩
-  have hconst : ∀ m : ℕ, k + m ≤ i - 1 → φHalf (k + m) = φ (i - 1) := by
-    intro m
-    induction m with
-    | zero => intro _; rw [Nat.cast_zero, add_zero]; exact hk_eq
-    | succ m ih =>
-      intro hm
-      have hprev : φHalf (k + m) = φ (i - 1) := ih (by omega)
-      have hstep_m := hstep (k + (m + 1 : ℕ)) hm
-      have hidx : k + (m + 1 : ℕ) - 1 = k + m := by omega
-      rwa [hidx, hprev] at hstep_m
-  have hHalfL : φHalf (i - 1) = φ (i - 1) := by have hres := hconst n (by omega); rwa [← hn] at hres
-  have hNextL : advectionStep c φ φHalf (i - 1) = φ (i - 1) :=
-    (hcb.left_eq le_rfl).trans (hφ.left_const (by omega))
-  have hNextI : advectionStep c φ φHalf i = φ i - c * (φHalf i - φ (i - 1)) := by
-    rw [advectionStep_def, hHalfL]
-  have hineq : c * (φHalf i - φ (i - 1)) ≤ φ i - φ (i - 1) := by
-    have hle := hcb.2.1; rw [hNextL, hNextI] at hle; linarith
-  rw [normalisedInterfaceVal_def, normalisedCellAvg_def]
-  have hdiv : (c * (φHalf i - φ (i - 1))) / (φ (i + 1) - φ (i - 1)) ≤
-      (φ i - φ (i - 1)) / (φ (i + 1) - φ (i - 1)) :=
-    div_le_div_of_nonneg_right hineq hφ.sub_pos.le
-  have hc_mul : c * ((φHalf i - φ (i - 1)) / (φ (i + 1) - φ (i - 1))) ≤
-      (φ i - φ (i - 1)) / (φ (i + 1) - φ (i - 1)) := by rwa [mul_div_assoc']
-  rw [one_div]; exact (le_inv_mul_iff₀ hc0).mpr hc_mul
-
-private lemma weno5StencilRecon_zero_6_25_neg3 (k : Fin 3) :
-    weno5StencilRecon (isolatedDiscontinuityProfile 0 (6 / 25) 1 0) (-3) k = 0 := by
-  have hneg : ∀ m : ℤ, m ≤ -1 → isolatedDiscontinuityProfile 0 (6 / 25) 1 0 m = 0 :=
-    fun m hm ↦ isolatedDiscontinuityProfile_of_le 0 (6 / 25) 1 hm
-  rcases fin3_eq k with rfl | rfl | rfl
-  · rw [weno5StencilRecon_zero, hneg _ (by omega), hneg _ (by omega), hneg _ (by omega)]; ring
-  · rw [weno5StencilRecon_one, hneg _ (by omega), hneg _ (by omega), hneg _ (by omega)]; ring
-  · rw [weno5StencilRecon_two, hneg _ (by omega), hneg _ (by omega), hneg _ (by omega)]; ring
-
-/-- Discrete violation of the convection boundedness criterion by `WENOJS5` (`ε = 0`) at
-Courant number `c = 1 / 2` across `isolatedDiscontinuityProfile 0 (6 / 25) 1 0`. -/
-theorem wenoJS5_cfl05_violates_convectionBoundedness :
-    ¬ SatisfiesConvectionBoundedness (isolatedDiscontinuityProfile 0 (6 / 25) 1 0)
-      (advectionSchemeStep (1 / 2) (wenoJS5Recon 0)
-        (isolatedDiscontinuityProfile 0 (6 / 25) 1 0)) 0 := by
-  intro hcb
-  set φ : ℤ → ℝ := isolatedDiscontinuityProfile 0 (6 / 25) 1 0
-  have hφ : IsPerfectIsolatedDiscontinuity φ 0 :=
-    isPerfectIsolatedDiscontinuity_isolatedDiscontinuityProfile (by norm_num) (by norm_num) 0
-  have hexL : ∃ k ≤ (0 : ℤ) - 1, wenoJS5Recon 0 φ k = φ (0 - 1) := by
-    refine ⟨-3, by omega, ?_⟩
-    rw [wenoJS5Recon_def]; dsimp only [φ]
-    rw [isolatedDiscontinuityProfile_of_le 0 (6 / 25) 1 (by omega)]
-    simp only [weno5StencilRecon_zero_6_25_neg3, mul_zero, Finset.sum_const_zero]
-  have hcfl := convectionBoundedness_cfl_of_leftPlateau (by norm_num) hφ hcb hexL
-  have havg : normalisedCellAvg φ 0 = 6 / 25 := by
-    rw [normalisedCellAvg_isolatedDiscontinuityProfile]; ring
-  change normalisedInterfaceVal φ (wenoJS5Recon 0 φ 0) 0 ≤
-    (1 / (1 / 2 : ℝ)) * normalisedCellAvg φ 0 at hcfl
-  rw [← wenoJS5NVD_def, havg] at hcfl
-  linarith [wenoJS5NVD_cfl05_violated]
-
-private lemma wenoZ5_violates_cfl_at_zero {c : ℝ} (hc0 : 0 < c)
-    (hviol : (1 / c) * (6 / 25) < wenoZ5NVD (6 / 25)) :
-    ¬ SatisfiesConvectionBoundedness (isolatedDiscontinuityProfile 0 (6 / 25) 1 0)
-      (advectionSchemeStep c (wenoZ5Recon 0)
-        (isolatedDiscontinuityProfile 0 (6 / 25) 1 0)) 0 := by
-  intro hcb
-  set φ : ℤ → ℝ := isolatedDiscontinuityProfile 0 (6 / 25) 1 0
-  have hφ : IsPerfectIsolatedDiscontinuity φ 0 :=
-    isPerfectIsolatedDiscontinuity_isolatedDiscontinuityProfile (by norm_num) (by norm_num) 0
-  have hexL : ∃ k ≤ (0 : ℤ) - 1, wenoZ5Recon 0 φ k = φ (0 - 1) := by
-    refine ⟨-3, by omega, ?_⟩
-    rw [wenoZ5Recon_def]; dsimp only [φ]
-    rw [isolatedDiscontinuityProfile_of_le 0 (6 / 25) 1 (by omega)]
-    simp only [weno5StencilRecon_zero_6_25_neg3, mul_zero, Finset.sum_const_zero]
-  have hcfl := convectionBoundedness_cfl_of_leftPlateau hc0 hφ hcb hexL
-  have havg : normalisedCellAvg φ 0 = 6 / 25 := by
-    rw [normalisedCellAvg_isolatedDiscontinuityProfile]; ring
-  change normalisedInterfaceVal φ (wenoZ5Recon 0 φ 0) 0 ≤ (1 / c) * normalisedCellAvg φ 0 at hcfl
-  rw [← wenoZ5NVD_def, havg] at hcfl
-  linarith
-
-/-- Discrete violation of the convection boundedness criterion by `WENOZ5` (`ε = 0`) at
-Courant number `c = 1 / 2` across `isolatedDiscontinuityProfile 0 (6 / 25) 1 0`. -/
-theorem wenoZ5_cfl05_violates_convectionBoundedness :
-    ¬ SatisfiesConvectionBoundedness (isolatedDiscontinuityProfile 0 (6 / 25) 1 0)
-      (advectionSchemeStep (1 / 2) (wenoZ5Recon 0)
-        (isolatedDiscontinuityProfile 0 (6 / 25) 1 0)) 0 :=
-  wenoZ5_violates_cfl_at_zero (by norm_num) wenoZ5NVD_cfl05_violated
-
-/-- Discrete violation of the convection boundedness criterion by `WENOZ5` (`ε = 0`) at
-Courant number `c = 49 / 100` across `isolatedDiscontinuityProfile 0 (6 / 25) 1 0`. -/
-theorem wenoZ5_cfl049_violates_convectionBoundedness :
-    ¬ SatisfiesConvectionBoundedness (isolatedDiscontinuityProfile 0 (6 / 25) 1 0)
-      (advectionSchemeStep (49 / 100) (wenoZ5Recon 0)
-        (isolatedDiscontinuityProfile 0 (6 / 25) 1 0)) 0 :=
-  wenoZ5_violates_cfl_at_zero (by norm_num) wenoZ5NVD_cfl049_violated
-
 private lemma iso_6_25_1_data (i : ℤ) :
     let φ : ℤ → ℝ := isolatedDiscontinuityProfile 0 (6 / 25) 1 i
     IsPerfectIsolatedDiscontinuity φ i ∧ normalisedCellAvg φ i = 6 / 25 ∧
@@ -1234,23 +757,41 @@ private lemma iso_6_25_1_data (i : ℤ) :
   · rw [weno5StencilRecon_iso_one]; ring
   · rw [weno5StencilRecon_iso_two]; ring
 
-/-- Discrete violation of the convection boundedness criterion by `WENOJS5` for any `0 < ε` and
-any Courant number `1 / 2 ≤ c` across `isolatedDiscontinuityProfile 0 (6 / 25) 1 i`. -/
+private lemma iso_6_25_1_prev_data (i : ℤ) :
+    let φ : ℤ → ℝ := isolatedDiscontinuityProfile 0 (6 / 25) 1 i
+    weno5Smoothness φ (i - 1) 0 = 0 ∧ weno5Smoothness φ (i - 1) 1 = 48 / 625 ∧
+      weno5Smoothness φ (i - 1) 2 = 22 / 75 ∧ weno5StencilRecon φ (i - 1) 0 = 0 ∧
+      weno5StencilRecon φ (i - 1) 1 = 2 / 25 ∧ weno5StencilRecon φ (i - 1) 2 = 1 / 30 := by
+  dsimp only
+  set φ : ℤ → ℝ := isolatedDiscontinuityProfile 0 (6 / 25) 1 i
+  have hm3 : φ (i - 1 - 2) = 0 := isolatedDiscontinuityProfile_of_le 0 (6 / 25) 1 (by omega)
+  have hm2 : φ (i - 1 - 1) = 0 := isolatedDiscontinuityProfile_of_le 0 (6 / 25) 1 (by omega)
+  have hm1 : φ (i - 1) = 0 := isolatedDiscontinuityProfile_of_le 0 (6 / 25) 1 (by omega)
+  have h0 : φ (i - 1 + 1) = 6 / 25 := by
+    have hidx : i - 1 + 1 = i := by omega
+    dsimp only [φ]; rw [hidx, isolatedDiscontinuityProfile_self]
+  have h1 : φ (i - 1 + 2) = 1 := isolatedDiscontinuityProfile_of_ge 0 (6 / 25) 1 (by omega)
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [weno5Smoothness_zero, hm3, hm2, hm1]; ring
+  · rw [weno5Smoothness_one, hm2, hm1, h0]; ring
+  · rw [weno5Smoothness_two, hm1, h0, h1]; ring
+  · rw [weno5StencilRecon_zero, hm3, hm2, hm1]; ring
+  · rw [weno5StencilRecon_one, hm2, hm1, h0]; ring
+  · rw [weno5StencilRecon_two, hm1, h0, h1]; ring
+
+/-- Discrete CFL violation and cell-`i` undershoot of `WENOJS5` for any `0 < ε ≤ 1 / 10 ^ 3`
+and any Courant number `1 / 2 ≤ c` across `isolatedDiscontinuityProfile 0 (6 / 25) 1 i`. -/
 theorem wenoJS5_violates_convectionBoundedness_of_pos_eps {ε c : ℝ} (hε : 0 < ε)
-    (hc0 : 1 / 2 ≤ c) (i : ℤ) :
-    ¬ SatisfiesConvectionBoundedness (isolatedDiscontinuityProfile 0 (6 / 25) 1 i)
-      (advectionSchemeStep c (wenoJS5Recon ε)
-        (isolatedDiscontinuityProfile 0 (6 / 25) 1 i)) i := by
-  intro hcb
+    (hε1 : ε ≤ 1 / 10 ^ 3) (hc0 : 1 / 2 ≤ c) (i : ℤ) :
+    advectionSchemeStep c (wenoJS5Recon ε)
+        (isolatedDiscontinuityProfile 0 (6 / 25) 1 i) i < 0 ∧
+      ¬ SatisfiesConvectionBoundedness (isolatedDiscontinuityProfile 0 (6 / 25) 1 i)
+        (advectionSchemeStep c (wenoJS5Recon ε)
+          (isolatedDiscontinuityProfile 0 (6 / 25) 1 i)) i := by
   set φ : ℤ → ℝ := isolatedDiscontinuityProfile 0 (6 / 25) 1 i
   obtain ⟨hφ, havg, hS0, hS1, hS2, hP0, hP1, hP2⟩ := iso_6_25_1_data i
-  have hnec := (convectionBoundedness_necessary_of_finiteStencil (by linarith)
-    (hasFiniteStencil_wenoJS5Recon ε) (isConstantConsistent_wenoJS5Recon hε) hφ hcb).1
-  have hval : (12 / 25 : ℝ) < normalisedInterfaceVal φ (wenoJS5Recon ε φ i) i := by
-    rw [normalisedInterfaceVal_def]; dsimp only [φ]
-    rw [isolatedDiscontinuityProfile_of_le 0 (6 / 25) 1 le_rfl,
-      isolatedDiscontinuityProfile_of_ge 0 (6 / 25) 1 le_rfl, sub_zero, sub_zero, div_one,
-      wenoJS5Recon_def, Fin.sum_univ_three]
+  have hRi_gt : (481 / 1000 : ℝ) < wenoJS5Recon ε φ i := by
+    rw [wenoJS5Recon_def, Fin.sum_univ_three]
     simp only [wenoJS5Weights_eq, weno5IdealWeights_zero, weno5IdealWeights_one,
       weno5IdealWeights_two]
     rw [hS0, hS1, hS2, hP0, hP1, hP2]
@@ -1272,38 +813,81 @@ theorem wenoJS5_violates_convectionBoundedness_of_pos_eps {ε c : ℝ} (hε : 0 
     have h2 : (1018 / 1875 + ε : ℝ) ≠ 0 := by positivity
     have h3 : (722 / 375 + ε : ℝ) ≠ 0 := by positivity
     have hdiff :
-        N - (12 / 25 : ℝ) * D =
-          ((53847101752 / 61798095703125 : ℝ) + (6873535472 / 164794921875) * ε +
-            (85374668 / 439453125) * ε ^ 2 + (54692 / 234375) * ε ^ 3 +
-            (27 / 250) * ε ^ 4) /
+        N - (481 / 1000 : ℝ) * D =
+          ((209130104431 / 308990478515625 : ℝ) + (33130694666 / 823974609375) * ε +
+            (1670787241 / 8789062500) * ε ^ 2 + (359183 / 1562500) * ε ^ 3 +
+            (107 / 1000) * ε ^ 4) /
             ((24 / 125 + ε) ^ 2 * (1018 / 1875 + ε) ^ 2 * (722 / 375 + ε) ^ 2) := by
       dsimp only [N, D]; field_simp [h1, h2, h3]; ring
     have hpos : (0 : ℝ) <
-        ((53847101752 / 61798095703125 : ℝ) + (6873535472 / 164794921875) * ε +
-          (85374668 / 439453125) * ε ^ 2 + (54692 / 234375) * ε ^ 3 +
-          (27 / 250) * ε ^ 4) /
+        ((209130104431 / 308990478515625 : ℝ) + (33130694666 / 823974609375) * ε +
+          (1670787241 / 8789062500) * ε ^ 2 + (359183 / 1562500) * ε ^ 3 +
+          (107 / 1000) * ε ^ 4) /
           ((24 / 125 + ε) ^ 2 * (1018 / 1875 + ε) ^ 2 * (722 / 375 + ε) ^ 2) := by positivity
+    linarith
+  obtain ⟨hmS0, hmS1, hmS2, hmP0, hmP1, hmP2⟩ := iso_6_25_1_prev_data i
+  have hRm_lt : wenoJS5Recon ε φ (i - 1) < (1 / 1000 : ℝ) := by
+    rw [wenoJS5Recon_def, Fin.sum_univ_three]
+    simp only [wenoJS5Weights_eq, weno5IdealWeights_zero, weno5IdealWeights_one,
+      weno5IdealWeights_two]
+    rw [hmS0, hmS1, hmS2, hmP0, hmP1, hmP2, zero_add, mul_zero, zero_add]
+    set Dm : ℝ :=
+      (1 / 10 : ℝ) / ε ^ 2 + (6 / 10 : ℝ) / (48 / 625 + ε) ^ 2 +
+        (3 / 10 : ℝ) / (22 / 75 + ε) ^ 2
+    set Nm : ℝ :=
+      (6 / 10 : ℝ) / (48 / 625 + ε) ^ 2 * (2 / 25) +
+        (3 / 10 : ℝ) / (22 / 75 + ε) ^ 2 * (1 / 30)
+    have hDm : 0 < Dm := by positivity
+    have hsum :
+        ((6 / 10 : ℝ) / (48 / 625 + ε) ^ 2) / Dm * (2 / 25) +
+          ((3 / 10 : ℝ) / (22 / 75 + ε) ^ 2) / Dm * (1 / 30) = Nm / Dm := by
+      dsimp only [Nm]; ring
+    rw [hsum, div_lt_iff₀ hDm]
+    have hNm_le : Nm ≤ 10 := by
+      have h1 : (6 / 10 : ℝ) / (48 / 625 + ε) ^ 2 ≤ (6 / 10 : ℝ) / (48 / 625) ^ 2 :=
+        div_le_div_of_nonneg_left (by norm_num) (by norm_num)
+          (pow_le_pow_left₀ (by norm_num) (by linarith) 2)
+      have h2 : (3 / 10 : ℝ) / (22 / 75 + ε) ^ 2 ≤ (3 / 10 : ℝ) / (22 / 75) ^ 2 :=
+        div_le_div_of_nonneg_left (by norm_num) (by norm_num)
+          (pow_le_pow_left₀ (by norm_num) (by linarith) 2)
+      dsimp only [Nm]; linarith
+    have heps2 : ε ^ 2 ≤ (1 / 10 ^ 3 : ℝ) ^ 2 := pow_le_pow_left₀ hε.le hε1 2
+    have hDm_ge : (10 ^ 5 : ℝ) ≤ (1 / 10 : ℝ) / ε ^ 2 := by
+      rw [le_div_iff₀ (sq_pos_of_pos hε)]; nlinarith
+    have hDm_gt : (10 ^ 5 : ℝ) < Dm := by
+      have hpos1 : 0 < (6 / 10 : ℝ) / (48 / 625 + ε) ^ 2 := by positivity
+      have hpos2 : 0 < (3 / 10 : ℝ) / (22 / 75 + ε) ^ 2 := by positivity
+      dsimp only [Dm]; linarith
+    linarith
+  have hstep_lt : advectionSchemeStep c (wenoJS5Recon ε) φ i < 0 := by
+    rw [advectionSchemeStep_def, advectionStep_def]
+    dsimp only [φ]
+    rw [isolatedDiscontinuityProfile_self 0 (6 / 25) 1 i]
+    nlinarith
+  refine ⟨hstep_lt, fun hcb ↦ ?_⟩
+  have hnec := (convectionBoundedness_necessary_of_finiteStencil (by linarith)
+    (hasFiniteStencil_wenoJS5Recon ε) (isConstantConsistent_wenoJS5Recon hε) hφ hcb).1
+  have hval : (12 / 25 : ℝ) < normalisedInterfaceVal φ (wenoJS5Recon ε φ i) i := by
+    rw [normalisedInterfaceVal_def]; dsimp only [φ]
+    rw [isolatedDiscontinuityProfile_of_le 0 (6 / 25) 1 le_rfl,
+      isolatedDiscontinuityProfile_of_ge 0 (6 / 25) 1 le_rfl, sub_zero, sub_zero, div_one]
     linarith
   have h1c : 1 / c ≤ (2 : ℝ) := by rw [div_le_iff₀ (by linarith)]; linarith
   rw [havg] at hnec; nlinarith
 
-/-- Discrete violation of the convection boundedness criterion by `WENOZ5` for any `0 < ε` and
-any Courant number `49 / 100 ≤ c` across `isolatedDiscontinuityProfile 0 (6 / 25) 1 i`. -/
+/-- Discrete CFL violation and cell-`i` undershoot of `WENOZ5` for any `0 < ε ≤ 1 / 10 ^ 3`
+and any Courant number `49 / 100 ≤ c` across `isolatedDiscontinuityProfile 0 (6 / 25) 1 i`. -/
 theorem wenoZ5_violates_convectionBoundedness_of_pos_eps {ε c : ℝ} (hε : 0 < ε)
-    (hc0 : 49 / 100 ≤ c) (i : ℤ) :
-    ¬ SatisfiesConvectionBoundedness (isolatedDiscontinuityProfile 0 (6 / 25) 1 i)
-      (advectionSchemeStep c (wenoZ5Recon ε)
-        (isolatedDiscontinuityProfile 0 (6 / 25) 1 i)) i := by
-  intro hcb
+    (hε1 : ε ≤ 1 / 10 ^ 3) (hc0 : 49 / 100 ≤ c) (i : ℤ) :
+    advectionSchemeStep c (wenoZ5Recon ε)
+        (isolatedDiscontinuityProfile 0 (6 / 25) 1 i) i < 0 ∧
+      ¬ SatisfiesConvectionBoundedness (isolatedDiscontinuityProfile 0 (6 / 25) 1 i)
+        (advectionSchemeStep c (wenoZ5Recon ε)
+          (isolatedDiscontinuityProfile 0 (6 / 25) 1 i)) i := by
   set φ : ℤ → ℝ := isolatedDiscontinuityProfile 0 (6 / 25) 1 i
   obtain ⟨hφ, havg, hS0, hS1, hS2, hP0, hP1, hP2⟩ := iso_6_25_1_data i
-  have hnec := (convectionBoundedness_necessary_of_finiteStencil (by linarith)
-    (hasFiniteStencil_wenoZ5Recon ε) (isConstantConsistent_wenoZ5Recon hε) hφ hcb).1
-  have hval : (24 / 49 : ℝ) < normalisedInterfaceVal φ (wenoZ5Recon ε φ i) i := by
-    rw [normalisedInterfaceVal_def]; dsimp only [φ]
-    rw [isolatedDiscontinuityProfile_of_le 0 (6 / 25) 1 le_rfl,
-      isolatedDiscontinuityProfile_of_ge 0 (6 / 25) 1 le_rfl, sub_zero, sub_zero, div_one,
-      wenoZ5Recon_def, Fin.sum_univ_three]
+  have hRi_gt : (24 / 49 + 1 / 1000 : ℝ) < wenoZ5Recon ε φ i := by
+    rw [wenoZ5Recon_def, Fin.sum_univ_three]
     simp only [wenoZ5Weights_eq, wenoZ5RawWeight_def, wenoZ5Tau_def, weno5IdealWeights_zero,
       weno5IdealWeights_one, weno5IdealWeights_two]
     rw [hS0, hS1, hS2, hP0, hP1, hP2]
@@ -1329,26 +913,110 @@ theorem wenoZ5_violates_convectionBoundedness_of_pos_eps {ε c : ℝ} (hε : 0 <
     have h2 : (1018 / 1875 + ε : ℝ) ≠ 0 := by positivity
     have h3 : (722 / 375 + ε : ℝ) ≠ 0 := by positivity
     have hdiff :
-        N - (24 / 49 : ℝ) * D =
-          ((361392719211550816 / 425827503204345703125 : ℝ) +
-            (160132304128557632 / 1135540008544921875) * ε +
-            (2399174877809384 / 3028106689453125) * ε ^ 2 +
-            (11563538489248 / 8074951171875) * ε ^ 3 +
-            (1321145026 / 1025390625) * ε ^ 4 + (2000188 / 3828125) * ε ^ 5 +
-            (1203 / 12250) * ε ^ 6) /
+        N - (24 / 49 + 1 / 1000 : ℝ) * D =
+          ((95373255088578284 / 425827503204345703125 : ℝ) +
+            (154318091259462568 / 1135540008544921875) * ε +
+            (783652269115297 / 1009368896484375) * ε ^ 2 +
+            (11410710092177 / 8074951171875) * ε ^ 3 +
+            (7846151819 / 6152343750) * ε ^ 4 + (5939461 / 11484375) * ε ^ 5 +
+            (4763 / 49000) * ε ^ 6) /
             ((24 / 125 + ε) ^ 2 * (1018 / 1875 + ε) ^ 2 * (722 / 375 + ε) ^ 2) := by
       dsimp only [N, D]; field_simp [h1, h2, h3]; ring
     have hpos : (0 : ℝ) <
-        ((361392719211550816 / 425827503204345703125 : ℝ) +
-          (160132304128557632 / 1135540008544921875) * ε +
-          (2399174877809384 / 3028106689453125) * ε ^ 2 +
-          (11563538489248 / 8074951171875) * ε ^ 3 +
-          (1321145026 / 1025390625) * ε ^ 4 + (2000188 / 3828125) * ε ^ 5 +
-          (1203 / 12250) * ε ^ 6) /
+        ((95373255088578284 / 425827503204345703125 : ℝ) +
+          (154318091259462568 / 1135540008544921875) * ε +
+          (783652269115297 / 1009368896484375) * ε ^ 2 +
+          (11410710092177 / 8074951171875) * ε ^ 3 +
+          (7846151819 / 6152343750) * ε ^ 4 + (5939461 / 11484375) * ε ^ 5 +
+          (4763 / 49000) * ε ^ 6) /
           ((24 / 125 + ε) ^ 2 * (1018 / 1875 + ε) ^ 2 * (722 / 375 + ε) ^ 2) := by positivity
+    linarith
+  obtain ⟨hmS0, hmS1, hmS2, hmP0, hmP1, hmP2⟩ := iso_6_25_1_prev_data i
+  have hRm_lt : wenoZ5Recon ε φ (i - 1) < (1 / 1000 : ℝ) := by
+    rw [wenoZ5Recon_def, Fin.sum_univ_three]
+    simp only [wenoZ5Weights_eq, wenoZ5RawWeight_def, wenoZ5Tau_def, weno5IdealWeights_zero,
+      weno5IdealWeights_one, weno5IdealWeights_two]
+    rw [hmS0, hmS1, hmS2, hmP0, hmP1, hmP2, zero_add, mul_zero, zero_add]
+    have htaum : |(0 : ℝ) - 22 / 75| = 22 / 75 := by norm_num
+    simp_rw [htaum]
+    set Dm : ℝ :=
+      (1 / 10 : ℝ) * (1 + ((22 / 75 : ℝ) / ε) ^ 2) +
+        (6 / 10 : ℝ) * (1 + ((22 / 75 : ℝ) / (48 / 625 + ε)) ^ 2) +
+        (3 / 10 : ℝ) * (1 + ((22 / 75 : ℝ) / (22 / 75 + ε)) ^ 2)
+    set Nm : ℝ :=
+      (6 / 10 : ℝ) * (1 + ((22 / 75 : ℝ) / (48 / 625 + ε)) ^ 2) * (2 / 25) +
+        (3 / 10 : ℝ) * (1 + ((22 / 75 : ℝ) / (22 / 75 + ε)) ^ 2) * (1 / 30)
+    have hDm : 0 < Dm := by positivity
+    have hsum :
+        ((6 / 10 : ℝ) * (1 + ((22 / 75 : ℝ) / (48 / 625 + ε)) ^ 2)) / Dm * (2 / 25) +
+          ((3 / 10 : ℝ) * (1 + ((22 / 75 : ℝ) / (22 / 75 + ε)) ^ 2)) / Dm * (1 / 30) =
+          Nm / Dm := by
+      dsimp only [Nm]; ring
+    rw [hsum, div_lt_iff₀ hDm]
+    have hdiv1 : (22 / 75 : ℝ) / (48 / 625 + ε) ≤ (22 / 75 : ℝ) / (48 / 625) :=
+      div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
+    have hdiv2 : (22 / 75 : ℝ) / (22 / 75 + ε) ≤ 1 := by rw [div_le_one (by positivity)]; linarith
+    have hsq1 : ((22 / 75 : ℝ) / (48 / 625 + ε)) ^ 2 ≤ ((22 / 75 : ℝ) / (48 / 625)) ^ 2 :=
+      pow_le_pow_left₀ (by positivity) hdiv1 2
+    have hsq2 : ((22 / 75 : ℝ) / (22 / 75 + ε)) ^ 2 ≤ 1 := by
+      nlinarith [show (0 : ℝ) ≤ (22 / 75 : ℝ) / (22 / 75 + ε) by positivity]
+    have hNm_le : Nm ≤ 1 := by dsimp only [Nm]; linarith
+    have heps2 : ε ^ 2 ≤ (1 / 10 ^ 3 : ℝ) ^ 2 := pow_le_pow_left₀ hε.le hε1 2
+    have hfrac_ge : (8000 : ℝ) ≤ (1 / 10 : ℝ) * ((22 / 75 : ℝ) ^ 2 / ε ^ 2) := by
+      rw [mul_div_assoc', le_div_iff₀ (sq_pos_of_pos hε)]; nlinarith
+    have hDm_gt : (8000 : ℝ) < Dm := by
+      have h0 : (1 / 10 : ℝ) * ((22 / 75 : ℝ) ^ 2 / ε ^ 2) <
+          (1 / 10 : ℝ) * (1 + ((22 / 75 : ℝ) / ε) ^ 2) := by
+        rw [← div_pow]; linarith
+      have hpos1 : 0 < (6 / 10 : ℝ) * (1 + ((22 / 75 : ℝ) / (48 / 625 + ε)) ^ 2) := by positivity
+      have hpos2 : 0 < (3 / 10 : ℝ) * (1 + ((22 / 75 : ℝ) / (22 / 75 + ε)) ^ 2) := by positivity
+      dsimp only [Dm]; linarith
+    linarith
+  have hstep_lt : advectionSchemeStep c (wenoZ5Recon ε) φ i < 0 := by
+    rw [advectionSchemeStep_def, advectionStep_def]
+    dsimp only [φ]
+    rw [isolatedDiscontinuityProfile_self 0 (6 / 25) 1 i]
+    nlinarith
+  refine ⟨hstep_lt, fun hcb ↦ ?_⟩
+  have hnec := (convectionBoundedness_necessary_of_finiteStencil (by linarith)
+    (hasFiniteStencil_wenoZ5Recon ε) (isConstantConsistent_wenoZ5Recon hε) hφ hcb).1
+  have hval : (24 / 49 : ℝ) < normalisedInterfaceVal φ (wenoZ5Recon ε φ i) i := by
+    rw [normalisedInterfaceVal_def]; dsimp only [φ]
+    rw [isolatedDiscontinuityProfile_of_le 0 (6 / 25) 1 le_rfl,
+      isolatedDiscontinuityProfile_of_ge 0 (6 / 25) 1 le_rfl, sub_zero, sub_zero, div_one]
     linarith
   have h1c : 1 / c ≤ (100 / 49 : ℝ) := by rw [div_le_iff₀ (by linarith)]; linarith
   rw [havg] at hnec; nlinarith
+
+/-- Concrete discrete CFL violation and cell-`0` undershoot of `WENOJS5` (`ε = 1 / 10 ^ 6`) at
+Courant number `c = 1 / 2` across `isolatedDiscontinuityProfile 0 (6 / 25) 1 0`. -/
+theorem wenoJS5_cfl05_violates_convectionBoundedness :
+    advectionSchemeStep (1 / 2) (wenoJS5Recon (1 / 10 ^ 6))
+        (isolatedDiscontinuityProfile 0 (6 / 25) 1 0) 0 < 0 ∧
+      ¬ SatisfiesConvectionBoundedness (isolatedDiscontinuityProfile 0 (6 / 25) 1 0)
+        (advectionSchemeStep (1 / 2) (wenoJS5Recon (1 / 10 ^ 6))
+          (isolatedDiscontinuityProfile 0 (6 / 25) 1 0)) 0 :=
+  wenoJS5_violates_convectionBoundedness_of_pos_eps (by norm_num) (by norm_num) le_rfl 0
+
+/-- Concrete discrete CFL violation and cell-`0` undershoot of `WENOZ5` (`ε = 1 / 10 ^ 6`) at
+Courant number `c = 1 / 2` across `isolatedDiscontinuityProfile 0 (6 / 25) 1 0`. -/
+theorem wenoZ5_cfl05_violates_convectionBoundedness :
+    advectionSchemeStep (1 / 2) (wenoZ5Recon (1 / 10 ^ 6))
+        (isolatedDiscontinuityProfile 0 (6 / 25) 1 0) 0 < 0 ∧
+      ¬ SatisfiesConvectionBoundedness (isolatedDiscontinuityProfile 0 (6 / 25) 1 0)
+        (advectionSchemeStep (1 / 2) (wenoZ5Recon (1 / 10 ^ 6))
+          (isolatedDiscontinuityProfile 0 (6 / 25) 1 0)) 0 :=
+  wenoZ5_violates_convectionBoundedness_of_pos_eps (by norm_num) (by norm_num) (by norm_num) 0
+
+/-- Concrete discrete CFL violation and cell-`0` undershoot of `WENOZ5` (`ε = 1 / 10 ^ 6`) at
+Courant number `c = 49 / 100` across `isolatedDiscontinuityProfile 0 (6 / 25) 1 0`. -/
+theorem wenoZ5_cfl049_violates_convectionBoundedness :
+    advectionSchemeStep (49 / 100) (wenoZ5Recon (1 / 10 ^ 6))
+        (isolatedDiscontinuityProfile 0 (6 / 25) 1 0) 0 < 0 ∧
+      ¬ SatisfiesConvectionBoundedness (isolatedDiscontinuityProfile 0 (6 / 25) 1 0)
+        (advectionSchemeStep (49 / 100) (wenoZ5Recon (1 / 10 ^ 6))
+          (isolatedDiscontinuityProfile 0 (6 / 25) 1 0)) 0 :=
+  wenoZ5_violates_convectionBoundedness_of_pos_eps (by norm_num) (by norm_num) le_rfl 0
 
 private noncomputable def wenoZ5SubJSCore (t : ℝ) : ℝ :=
   128 - 1680 * t + 9808 * t ^ 2 - 33429 * t ^ 3 + 73750 * t ^ 4 - 108315 * t ^ 5 + 103036 * t ^ 6

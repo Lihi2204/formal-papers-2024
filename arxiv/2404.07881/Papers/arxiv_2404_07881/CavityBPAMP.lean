@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Lucas Pesenti, "Fourier
-   Analysis of Iterative Algorithms", arXiv:2404.07881, https://arxiv.org/abs/2404.07881.
+   Analysis of Iterative Algorithms", arXiv:2404.07881v2, https://arxiv.org/abs/2404.07881.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2404_07881.CavitySubmatrix
 
 Formalizes Theorem `thm:amp-state` and Lemma `lem:mij-structure` (Sections 3.5–3.6,
 `results-statement.tex`) of Jones and Pesenti, *"Fourier Analysis of Iterative Algorithms"*
-(`arXiv:2404.07881`):
+(`arXiv:2404.07881v2`):
 
 - **Section 1 (`thm:amp-state`)**: `ampState`, `isGaussianState_ampState_succ`, `ampState_cov`,
   `amp_state_evolution` (`HasAsymptoticState (ampW f t) (ampState f t)`), and
@@ -73,8 +73,8 @@ theorem isGaussianState_ampState_succ
 $\mathbb{E}_\Omega[W_{s + 1} W_{t + 1}] =
 \mathbb{E}_\Omega[f_s(W_0, \dots, W_s) f_t(W_0, \dots, W_t)]$. -/
 theorem ampState_cov (f : ∀ t : ℕ, MvPolynomial (Fin (t + 1)) ℝ) (s t : ℕ) :
-    E_Omega (ampState f (s + 1) * ampState f (t + 1)) =
-      E_Omega (bpMsgState f s * bpMsgState f t) := by
+    eOmega (ampState f (s + 1) * ampState f (t + 1)) =
+      eOmega (bpMsgState f s * bpMsgState f t) := by
   rw [ampState_succ, ampState_succ]
   exact E_Omega_plusOp_mul_plusOp _ _
 
@@ -85,7 +85,7 @@ theorem minusOp_aeval_one_and_gaussian {t : ℕ} (W : Fin (t + 1) → OmegaSpace
     (p : MvPolynomial (Fin (t + 1)) ℝ) :
     minusOp (MvPolynomial.aeval W p) =
       ∑ s : Fin t,
-        E_Omega (MvPolynomial.aeval W (MvPolynomial.pderiv s.succ p)) • minusOp (W s.succ) := by
+        eOmega (MvPolynomial.aeval W (MvPolynomial.pderiv s.succ p)) • minusOp (W s.succ) := by
   let spec : MvPolynomial (Fin (t + 1)) ℝ →ₐ[ℝ] MvPolynomial (Fin t) ℝ :=
     MvPolynomial.aeval (Fin.cases (1 : MvPolynomial (Fin t) ℝ) MvPolynomial.X)
   let W' : Fin t → OmegaSpace := fun s ↦ W s.succ
@@ -148,7 +148,7 @@ theorem amp_state_evolution (f : ∀ t : ℕ, MvPolynomial (Fin (t + 1)) ℝ) :
       have hons : ∀ s : Fin t, HasAsymptoticState
           (fun n A i ↦ onsagerCoeff f t s (fun r ↦ ampW f r.1) n A *
             MvPolynomial.aeval (fun r : Fin (s.1 + 1) ↦ ampW f r.1 n A i) (f s.1))
-          (E_Omega (MvPolynomial.aeval (fun r : Fin (t + 1) ↦ ampState f r.1)
+          (eOmega (MvPolynomial.aeval (fun r : Fin (t + 1) ↦ ampState f r.1)
             (MvPolynomial.pderiv s.succ (f t))) • bpMsgState f s.1) := by
         intro s
         have hpd : HasAsymptoticState
@@ -158,7 +158,7 @@ theorem amp_state_evolution (f : ∀ t : ℕ, MvPolynomial (Fin (t + 1)) ℝ) :
               (MvPolynomial.pderiv s.succ (f t))) :=
           hasAsymptoticState_mvPolynomial hih (MvPolynomial.pderiv s.succ (f t))
         have hb_eq : ScalarDiagramEqInf (onsagerCoeff f t s (fun r ↦ ampW f r.1))
-            (fun _ _ ↦ E_Omega (MvPolynomial.aeval (fun r : Fin (t + 1) ↦ ampState f r.1)
+            (fun _ _ ↦ eOmega (MvPolynomial.aeval (fun r : Fin (t + 1) ↦ ampState f r.1)
               (MvPolynomial.pderiv s.succ (f t)))) :=
           empiricalExpectation_eqInf hpd
         have hfs : HasAsymptoticState
@@ -167,7 +167,7 @@ theorem amp_state_evolution (f : ∀ t : ℕ, MvPolynomial (Fin (t + 1)) ℝ) :
           hasAsymptoticState_mvPolynomial (fun r ↦ ih r.1 (by omega)) (f s.1)
         have hfs_ord := IsOrderAtMostOneVectorExpr.of_hasAsymptoticState hfs
         have hc_ord : IsOrderAtMostOneScalarExpr (fun _ _ ↦
-            E_Omega (MvPolynomial.aeval (fun r : Fin (t + 1) ↦ ampState f r.1)
+            eOmega (MvPolynomial.aeval (fun r : Fin (t + 1) ↦ ampState f r.1)
               (MvPolynomial.pderiv s.succ (f t)))) :=
           IsOrderAtMostOneScalarExpr.const _
         have hmul := vectorDiagramEqInf_mul_scalar (VectorDiagramEqInf.refl _) hb_eq hfs_ord hc_ord
@@ -179,10 +179,10 @@ theorem amp_state_evolution (f : ∀ t : ℕ, MvPolynomial (Fin (t + 1)) ℝ) :
           funext n A i; ring
         have hR : (fun n A i ↦
             MvPolynomial.aeval (fun r : Fin (s.1 + 1) ↦ ampW f r.1 n A i) (f s.1) *
-              E_Omega (MvPolynomial.aeval (fun r : Fin (t + 1) ↦ ampState f r.1)
+              eOmega (MvPolynomial.aeval (fun r : Fin (t + 1) ↦ ampState f r.1)
                 (MvPolynomial.pderiv s.succ (f t)))) =
             fun n A i ↦
-              E_Omega (MvPolynomial.aeval (fun r : Fin (t + 1) ↦ ampState f r.1)
+              eOmega (MvPolynomial.aeval (fun r : Fin (t + 1) ↦ ampState f r.1)
                 (MvPolynomial.pderiv s.succ (f t))) *
               MvPolynomial.aeval (fun r : Fin (s.1 + 1) ↦ ampW f r.1 n A i) (f s.1) := by
           funext n A i; ring
@@ -192,7 +192,7 @@ theorem amp_state_evolution (f : ∀ t : ℕ, MvPolynomial (Fin (t + 1)) ℝ) :
       have hsub := hasAsymptoticState_sub hAft hons_sum
       have hcancel : minusOp (bpMsgState f t) =
           ∑ s : Fin t,
-            E_Omega (MvPolynomial.aeval (fun r : Fin (t + 1) ↦ ampState f r.1)
+            eOmega (MvPolynomial.aeval (fun r : Fin (t + 1) ↦ ampState f r.1)
               (MvPolynomial.pderiv s.succ (f t))) • bpMsgState f s.1 := by
         have h1 := minusOp_aeval_one_and_gaussian (fun r : Fin (t + 1) ↦ ampState f r.1)
           (ampState_zero f) (fun s ↦ isGaussianState_ampState_succ f s.1) (f t)
@@ -203,7 +203,7 @@ theorem amp_state_evolution (f : ∀ t : ℕ, MvPolynomial (Fin (t + 1)) ℝ) :
         exact minusOp_plusOp (bpMsgState f s.1)
       have hstate_eq : (plusOp (bpMsgState f t) + minusOp (bpMsgState f t)) -
           ∑ s : Fin t,
-            E_Omega (MvPolynomial.aeval (fun r : Fin (t + 1) ↦ ampState f r.1)
+            eOmega (MvPolynomial.aeval (fun r : Fin (t + 1) ↦ ampState f r.1)
               (MvPolynomial.pderiv s.succ (f t))) • bpMsgState f s.1 =
           ampState f (t + 1) := by
         rw [← hcancel, add_sub_cancel_right, ampState_succ]

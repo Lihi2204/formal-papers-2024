@@ -11,6 +11,9 @@ module
 
 public import Papers.arxiv_2410_22147.Defs
 
+import PaperLib.Optimization.LinearProgramming.PolyhedralVertex
+import PaperLib.Optimization.IntegerProgramming.MilpRepresentable
+
 /-!
 # Enhancement of Decomposition Branching (`arXiv:2410.22147v1`, §§4.1–4.2)
 
@@ -63,28 +66,27 @@ and Weninger (`arXiv:2410.22147v1`, Sections 4.1 and 4.2):
 Formalizes `section_decbranching.tex` (lines 1–112 and 285–371,
 `arXiv:2410.22147v1`):
 
-- `\label{eq:DB:orig}` (`section_decbranching.tex:14-47`): `DecomposedMIP`,
+- Eq. (12) (`section_decbranching.tex:14-47`): `DecomposedMIP`,
   `DecomposedMIP.toMixedIntegerProblem`, `DecomposedMIP.lpRelaxation`,
   `DecomposedMIP.feasibleSet`, `DecomposedMIP.IsOptimal`.
-- `\label{eq:DB:reform}` (`section_decbranching.tex:54-62`): `DecomposedMIP.reformFeasibleSet`,
+- Eq. (13) (`section_decbranching.tex:54-62`): `DecomposedMIP.reformFeasibleSet`,
   `DecomposedMIP.mem_feasibleSet_iff_exists_reformFeasibleSet`,
   `DecomposedMIP.isOptimal_iff_exists_isReformOptimal`.
-- `\label{eq:DB:subproblem}` (`section_decbranching.tex:66-88`):
+- Eq. (14) (`section_decbranching.tex:66-88`):
   `DecomposedMIP.subproblemFeasibleSet`, `DecomposedMIP.isOptimal_of_lpRelaxation_intPoints`,
   `DecomposedMIP.self_mem_subproblemFeasibleSet_of_intPoints`,
   `DecomposedMIP.isOptimal_of_subproblem_objectives_le`.
-- `\label{eq:branchingrule:orig}`, `\label{eq:epsreform}` (`section_decbranching.tex:94-111`):
+- Eqs. (15)–(16) (`section_decbranching.tex:94-111`):
   `DecomposedMIP.OrigBranchDisj`, `DecomposedMIP.InfeasibleSubproblemBranchDisj`,
   `DecomposedMIP.EpsBranchDisj`, `DecomposedMIP.int_blockRowVal_lt_iff_floor_sub_eps`,
   `DecomposedMIP.origBranchDisj_of_block_feasible`, `DecomposedMIP.not_origBranchDisj_self`.
-- `\label{lemma:optsol}` (`section_decbranching.tex:293-313`):
+- Lemma 4.2 (`section_decbranching.tex:293-313`):
   `MixedIntegerProblem.exists_fiber_mem_scaledIntPoints_le`,
   `MixedIntegerProblem.exists_isOptimal_mem_scaledIntPoints_of_isOptimal`,
   `MixedIntegerProblem.exists_isOptimal_mem_scaledIntPoints`.
-- `\label{lemma:rounding:ineq}` (`section_decbranching.tex:321-350`):
+- Lemma 4.3 (`section_decbranching.tex:321-350`):
   `scaledIntPoints_pair_dotProduct_ge_iff`, `scaledIntPoints_pair_dotProduct_gt_iff`.
-- `\label{eq:branchingrule:DB:turned}`,
-  `\label{eq:branchingrule:DB:obj}` (`section_decbranching.tex:355-370`):
+- Eqs. (51)–(53) (`section_decbranching.tex:355-370`):
   `DecomposedMIP.blockRowVal_lt_iff_rounded_turned`, `DecomposedMIP.blockRowVal_lt_iff_rounded`,
   `DecomposedMIP.blockObjective_ge_iff_rounded`, `DecomposedMIP.RoundedDBBranchDisj`,
   `DecomposedMIP.roundedDBBranchDisj_of_mem_scaledIntPoints`.
@@ -119,11 +121,11 @@ structure DecomposedMIP (k : ℕ) (n ℓ m : Fin k → Type*) (mRow : Type*) whe
   /-- Block right-hand side vector `g_q ∈ ℤ^{m_q}`. -/
   g : ∀ q, m q → ℤ
   /-- Linking-row matrix `A_q^{row} ∈ ℤ^{m^{row} × n_q}` on continuous variables. -/
-  A_row : ∀ q, Matrix mRow (n q) ℤ
+  ARow : ∀ q, Matrix mRow (n q) ℤ
   /-- Linking-row matrix `B_q^{row} ∈ ℤ^{m^{row} × ℓ_q}` on integer variables. -/
-  B_row : ∀ q, Matrix mRow (ℓ q) ℤ
+  BRow : ∀ q, Matrix mRow (ℓ q) ℤ
   /-- Linking-row right-hand side vector `g^{row} ∈ ℤ^{m^{row}}`. -/
-  g_row : mRow → ℤ
+  gRow : mRow → ℤ
 
 /-- Pack a block-indexed family of vectors `x : ∀ q, α q → ℝ` into a single vector on the
 dependent sum `(Σ q, α q) → ℝ`. -/
@@ -172,23 +174,21 @@ def DecomposedMIP.toMixedIntegerProblem {k : ℕ} {n ℓ m : Fin k → Type*} {m
   d p := D.d p.1 p.2
   A := Matrix.of fun row col ↦ match row with
     | Sum.inl ⟨q₁, i⟩ => if h : q₁ = col.1 then D.A q₁ i (h ▸ col.2) else 0
-    | Sum.inr jRow => D.A_row col.1 jRow col.2
+    | Sum.inr jRow => D.ARow col.1 jRow col.2
   B := Matrix.of fun row col ↦ match row with
     | Sum.inl ⟨q₁, i⟩ => if h : q₁ = col.1 then D.B q₁ i (h ▸ col.2) else 0
-    | Sum.inr jRow => D.B_row col.1 jRow col.2
-  g := Sum.elim (fun p ↦ D.g p.1 p.2) D.g_row
+    | Sum.inr jRow => D.BRow col.1 jRow col.2
+  g := Sum.elim (fun p ↦ D.g p.1 p.2) D.gRow
 
 @[simp]
 lemma DecomposedMIP.toMixedIntegerProblem_c {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     (D : DecomposedMIP k n ℓ m mRow) (q : Fin k) (j : n q) :
-    D.toMixedIntegerProblem.c ⟨q, j⟩ = D.c q j := by
-  rfl
+    D.toMixedIntegerProblem.c ⟨q, j⟩ = D.c q j := by rfl
 
 @[simp]
 lemma DecomposedMIP.toMixedIntegerProblem_d {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     (D : DecomposedMIP k n ℓ m mRow) (q : Fin k) (j : ℓ q) :
-    D.toMixedIntegerProblem.d ⟨q, j⟩ = D.d q j := by
-  rfl
+    D.toMixedIntegerProblem.d ⟨q, j⟩ = D.d q j := by rfl
 
 @[simp]
 lemma DecomposedMIP.toMixedIntegerProblem_A_inl_eq {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
@@ -204,8 +204,7 @@ lemma DecomposedMIP.toMixedIntegerProblem_A_inl_ne {k : ℕ} {n ℓ m : Fin k �
 @[simp]
 lemma DecomposedMIP.toMixedIntegerProblem_A_inr {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     (D : DecomposedMIP k n ℓ m mRow) (jRow : mRow) (q : Fin k) (j : n q) :
-    D.toMixedIntegerProblem.A (Sum.inr jRow) ⟨q, j⟩ = D.A_row q jRow j := by
-  rfl
+    D.toMixedIntegerProblem.A (Sum.inr jRow) ⟨q, j⟩ = D.ARow q jRow j := by rfl
 
 @[simp]
 lemma DecomposedMIP.toMixedIntegerProblem_B_inl_eq {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
@@ -221,20 +220,17 @@ lemma DecomposedMIP.toMixedIntegerProblem_B_inl_ne {k : ℕ} {n ℓ m : Fin k �
 @[simp]
 lemma DecomposedMIP.toMixedIntegerProblem_B_inr {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     (D : DecomposedMIP k n ℓ m mRow) (jRow : mRow) (q : Fin k) (j : ℓ q) :
-    D.toMixedIntegerProblem.B (Sum.inr jRow) ⟨q, j⟩ = D.B_row q jRow j := by
-  rfl
+    D.toMixedIntegerProblem.B (Sum.inr jRow) ⟨q, j⟩ = D.BRow q jRow j := by rfl
 
 @[simp]
 lemma DecomposedMIP.toMixedIntegerProblem_g_inl {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     (D : DecomposedMIP k n ℓ m mRow) (q : Fin k) (i : m q) :
-    D.toMixedIntegerProblem.g (Sum.inl ⟨q, i⟩) = D.g q i := by
-  rfl
+    D.toMixedIntegerProblem.g (Sum.inl ⟨q, i⟩) = D.g q i := by rfl
 
 @[simp]
 lemma DecomposedMIP.toMixedIntegerProblem_g_inr {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     (D : DecomposedMIP k n ℓ m mRow) (jRow : mRow) :
-    D.toMixedIntegerProblem.g (Sum.inr jRow) = D.g_row jRow := by
-  rfl
+    D.toMixedIntegerProblem.g (Sum.inr jRow) = D.gRow jRow := by rfl
 
 /-- Block objective contribution `c_qᵀ x_q + d_qᵀ y_q` of block `q`. -/
 def DecomposedMIP.blockObjective {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
@@ -246,16 +242,14 @@ lemma DecomposedMIP.blockObjective_def {k : ℕ} {n ℓ m : Fin k → Type*} {mR
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     (D : DecomposedMIP k n ℓ m mRow) (q : Fin k) (xyq : (n q → ℝ) × (ℓ q → ℝ)) :
     D.blockObjective q xyq =
-      (fun j ↦ (D.c q j : ℝ)) ⬝ᵥ xyq.1 + (fun j ↦ (D.d q j : ℝ)) ⬝ᵥ xyq.2 := by
-  rfl
+      (fun j ↦ (D.c q j : ℝ)) ⬝ᵥ xyq.1 + (fun j ↦ (D.d q j : ℝ)) ⬝ᵥ xyq.2 := by rfl
 
 @[simp]
 lemma DecomposedMIP.blockObjective_mk {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     (D : DecomposedMIP k n ℓ m mRow) (q : Fin k) (xq : n q → ℝ) (yq : ℓ q → ℝ) :
     D.blockObjective q (xq, yq) =
-      (fun j ↦ (D.c q j : ℝ)) ⬝ᵥ xq + (fun j ↦ (D.d q j : ℝ)) ⬝ᵥ yq := by
-  rfl
+      (fun j ↦ (D.c q j : ℝ)) ⬝ᵥ xq + (fun j ↦ (D.d q j : ℝ)) ⬝ᵥ yq := by rfl
 
 /-- Total objective `∑_{q ∈ [k]} (c_qᵀ x_q + d_qᵀ y_q)` of `(eq:DB:orig)`. -/
 def DecomposedMIP.objective {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
@@ -266,8 +260,7 @@ def DecomposedMIP.objective {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
 lemma DecomposedMIP.objective_def {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     (D : DecomposedMIP k n ℓ m mRow) (x : ∀ q, n q → ℝ) (y : ∀ q, ℓ q → ℝ) :
-    D.objective x y = ∑ q : Fin k, D.blockObjective q (x q, y q) := by
-  rfl
+    D.objective x y = ∑ q : Fin k, D.blockObjective q (x q, y q) := by rfl
 
 /-- LP relaxation feasible set of `(eq:DB:orig)` (`section_decbranching.tex:43-45, 65`). -/
 def DecomposedMIP.lpRelaxation {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
@@ -277,9 +270,9 @@ def DecomposedMIP.lpRelaxation {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Typ
     (∀ q i, (D.g q i : ℝ) ≤
       ((D.A q).map (Int.cast : ℤ → ℝ) *ᵥ xy.1 q) i +
       ((D.B q).map (Int.cast : ℤ → ℝ) *ᵥ xy.2 q) i) ∧
-    (∀ j, (D.g_row j : ℝ) ≤ ∑ q : Fin k,
-      (((D.A_row q).map (Int.cast : ℤ → ℝ) *ᵥ xy.1 q) j +
-       ((D.B_row q).map (Int.cast : ℤ → ℝ) *ᵥ xy.2 q) j)) ∧
+    (∀ j, (D.gRow j : ℝ) ≤ ∑ q : Fin k,
+      (((D.ARow q).map (Int.cast : ℤ → ℝ) *ᵥ xy.1 q) j +
+       ((D.BRow q).map (Int.cast : ℤ → ℝ) *ᵥ xy.2 q) j)) ∧
     (∀ q j, 0 ≤ xy.1 q j) ∧ (∀ q j, 0 ≤ xy.2 q j)}
 
 lemma DecomposedMIP.lpRelaxation_def {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
@@ -290,13 +283,11 @@ lemma DecomposedMIP.lpRelaxation_def {k : ℕ} {n ℓ m : Fin k → Type*} {mRow
         (∀ q i, (D.g q i : ℝ) ≤
           ((D.A q).map (Int.cast : ℤ → ℝ) *ᵥ xy.1 q) i +
           ((D.B q).map (Int.cast : ℤ → ℝ) *ᵥ xy.2 q) i) ∧
-        (∀ j, (D.g_row j : ℝ) ≤ ∑ q : Fin k,
-          (((D.A_row q).map (Int.cast : ℤ → ℝ) *ᵥ xy.1 q) j +
-           ((D.B_row q).map (Int.cast : ℤ → ℝ) *ᵥ xy.2 q) j)) ∧
-        (∀ q j, 0 ≤ xy.1 q j) ∧ (∀ q j, 0 ≤ xy.2 q j)} := by
-  rfl
+        (∀ j, (D.gRow j : ℝ) ≤ ∑ q : Fin k,
+          (((D.ARow q).map (Int.cast : ℤ → ℝ) *ᵥ xy.1 q) j +
+           ((D.BRow q).map (Int.cast : ℤ → ℝ) *ᵥ xy.2 q) j)) ∧
+        (∀ q j, 0 ≤ xy.1 q j) ∧ (∀ q j, 0 ≤ xy.2 q j)} := by rfl
 
-@[simp]
 lemma DecomposedMIP.mem_lpRelaxation_iff {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     {D : DecomposedMIP k n ℓ m mRow} {xy : (∀ q, n q → ℝ) × (∀ q, ℓ q → ℝ)} :
@@ -304,11 +295,10 @@ lemma DecomposedMIP.mem_lpRelaxation_iff {k : ℕ} {n ℓ m : Fin k → Type*} {
       (∀ q i, (D.g q i : ℝ) ≤
         ((D.A q).map (Int.cast : ℤ → ℝ) *ᵥ xy.1 q) i +
         ((D.B q).map (Int.cast : ℤ → ℝ) *ᵥ xy.2 q) i) ∧
-      (∀ j, (D.g_row j : ℝ) ≤ ∑ q : Fin k,
-        (((D.A_row q).map (Int.cast : ℤ → ℝ) *ᵥ xy.1 q) j +
-         ((D.B_row q).map (Int.cast : ℤ → ℝ) *ᵥ xy.2 q) j)) ∧
-      (∀ q j, 0 ≤ xy.1 q j) ∧ (∀ q j, 0 ≤ xy.2 q j) := by
-  rfl
+      (∀ j, (D.gRow j : ℝ) ≤ ∑ q : Fin k,
+        (((D.ARow q).map (Int.cast : ℤ → ℝ) *ᵥ xy.1 q) j +
+         ((D.BRow q).map (Int.cast : ℤ → ℝ) *ᵥ xy.2 q) j)) ∧
+      (∀ q j, 0 ≤ xy.1 q j) ∧ (∀ q j, 0 ≤ xy.2 q j) := Iff.rfl
 
 /-- Mixed-integer feasible set of `(eq:DB:orig)` (`section_decbranching.tex:43-45`). -/
 def DecomposedMIP.feasibleSet {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
@@ -319,15 +309,12 @@ def DecomposedMIP.feasibleSet {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type
 lemma DecomposedMIP.feasibleSet_def {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     (D : DecomposedMIP k n ℓ m mRow) :
-    D.feasibleSet = {xy ∈ D.lpRelaxation | ∀ q, xy.2 q ∈ intPoints (ℓ q)} := by
-  rfl
+    D.feasibleSet = {xy ∈ D.lpRelaxation | ∀ q, xy.2 q ∈ intPoints (ℓ q)} := by rfl
 
-@[simp]
 lemma DecomposedMIP.mem_feasibleSet_iff {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     {D : DecomposedMIP k n ℓ m mRow} {xy : (∀ q, n q → ℝ) × (∀ q, ℓ q → ℝ)} :
-    xy ∈ D.feasibleSet ↔ xy ∈ D.lpRelaxation ∧ ∀ q, xy.2 q ∈ intPoints (ℓ q) := by
-  rfl
+    xy ∈ D.feasibleSet ↔ xy ∈ D.lpRelaxation ∧ ∀ q, xy.2 q ∈ intPoints (ℓ q) := Iff.rfl
 
 /-- Optimality of a mixed-integer feasible solution `(x*, y*)` for `(eq:DB:orig)`. -/
 def DecomposedMIP.IsOptimal {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
@@ -379,7 +366,7 @@ private lemma toMixedIntegerProblem_mulVec_inl_B {k : ℕ} {n ℓ m : Fin k → 
 private lemma toMixedIntegerProblem_mulVec_inr_A {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] (D : DecomposedMIP k n ℓ m mRow) (x : ∀ q, n q → ℝ) (jRow : mRow) :
     ((D.toMixedIntegerProblem.A.map (Int.cast : ℤ → ℝ)) *ᵥ sigmaPack x) (Sum.inr jRow) =
-      ∑ q : Fin k, ((D.A_row q).map (Int.cast : ℤ → ℝ) *ᵥ x q) jRow := by
+      ∑ q : Fin k, ((D.ARow q).map (Int.cast : ℤ → ℝ) *ᵥ x q) jRow := by
   simp only [DecomposedMIP.toMixedIntegerProblem, mulVec, dotProduct, map_apply, of_apply]
   rw [Fintype.sum_sigma]
   refine Finset.sum_congr rfl fun q _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
@@ -388,7 +375,7 @@ private lemma toMixedIntegerProblem_mulVec_inr_A {k : ℕ} {n ℓ m : Fin k → 
 private lemma toMixedIntegerProblem_mulVec_inr_B {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (ℓ q)] (D : DecomposedMIP k n ℓ m mRow) (y : ∀ q, ℓ q → ℝ) (jRow : mRow) :
     ((D.toMixedIntegerProblem.B.map (Int.cast : ℤ → ℝ)) *ᵥ sigmaPack y) (Sum.inr jRow) =
-      ∑ q : Fin k, ((D.B_row q).map (Int.cast : ℤ → ℝ) *ᵥ y q) jRow := by
+      ∑ q : Fin k, ((D.BRow q).map (Int.cast : ℤ → ℝ) *ᵥ y q) jRow := by
   simp only [DecomposedMIP.toMixedIntegerProblem, mulVec, dotProduct, map_apply, of_apply]
   rw [Fintype.sum_sigma]
   refine Finset.sum_congr rfl fun q _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
@@ -469,9 +456,9 @@ def DecomposedMIP.reformFeasibleSet {k : ℕ} {n ℓ m : Fin k → Type*} {mRow 
       ((D.A q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.1 q) i +
       ((D.B q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.2.1 q) i) ∧
     (∀ q j, xyp.2.2 q j ≤
-      ((D.A_row q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.1 q) j +
-      ((D.B_row q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.2.1 q) j) ∧
-    (∀ j, (D.g_row j : ℝ) ≤ ∑ q : Fin k, xyp.2.2 q j) ∧
+      ((D.ARow q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.1 q) j +
+      ((D.BRow q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.2.1 q) j) ∧
+    (∀ j, (D.gRow j : ℝ) ≤ ∑ q : Fin k, xyp.2.2 q j) ∧
     (∀ q j, 0 ≤ xyp.1 q j) ∧ (∀ q j, 0 ≤ xyp.2.1 q j) ∧
     (∀ q, xyp.2.1 q ∈ intPoints (ℓ q))}
 
@@ -484,14 +471,12 @@ lemma DecomposedMIP.reformFeasibleSet_def {k : ℕ} {n ℓ m : Fin k → Type*} 
           ((D.A q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.1 q) i +
           ((D.B q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.2.1 q) i) ∧
         (∀ q j, xyp.2.2 q j ≤
-          ((D.A_row q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.1 q) j +
-          ((D.B_row q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.2.1 q) j) ∧
-        (∀ j, (D.g_row j : ℝ) ≤ ∑ q : Fin k, xyp.2.2 q j) ∧
+          ((D.ARow q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.1 q) j +
+          ((D.BRow q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.2.1 q) j) ∧
+        (∀ j, (D.gRow j : ℝ) ≤ ∑ q : Fin k, xyp.2.2 q j) ∧
         (∀ q j, 0 ≤ xyp.1 q j) ∧ (∀ q j, 0 ≤ xyp.2.1 q j) ∧
-        (∀ q, xyp.2.1 q ∈ intPoints (ℓ q))} := by
-  rfl
+        (∀ q, xyp.2.1 q ∈ intPoints (ℓ q))} := by rfl
 
-@[simp]
 lemma DecomposedMIP.mem_reformFeasibleSet_iff {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     {D : DecomposedMIP k n ℓ m mRow}
@@ -501,12 +486,11 @@ lemma DecomposedMIP.mem_reformFeasibleSet_iff {k : ℕ} {n ℓ m : Fin k → Typ
         ((D.A q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.1 q) i +
         ((D.B q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.2.1 q) i) ∧
       (∀ q j, xyp.2.2 q j ≤
-        ((D.A_row q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.1 q) j +
-        ((D.B_row q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.2.1 q) j) ∧
-      (∀ j, (D.g_row j : ℝ) ≤ ∑ q : Fin k, xyp.2.2 q j) ∧
+        ((D.ARow q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.1 q) j +
+        ((D.BRow q).map (Int.cast : ℤ → ℝ) *ᵥ xyp.2.1 q) j) ∧
+      (∀ j, (D.gRow j : ℝ) ≤ ∑ q : Fin k, xyp.2.2 q j) ∧
       (∀ q j, 0 ≤ xyp.1 q j) ∧ (∀ q j, 0 ≤ xyp.2.1 q j) ∧
-      (∀ q, xyp.2.1 q ∈ intPoints (ℓ q)) := by
-  rfl
+      (∀ q, xyp.2.1 q ∈ intPoints (ℓ q)) := Iff.rfl
 
 /-- Optimality of `(x, y, p)` for the reformulated problem `(eq:DB:reform)`. -/
 def DecomposedMIP.IsReformOptimal {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
@@ -535,8 +519,8 @@ theorem DecomposedMIP.mem_feasibleSet_iff_exists_reformFeasibleSet {k : ℕ}
   constructor
   · rintro ⟨⟨hblk, hrow, hx0, hy0⟩, hyint⟩
     refine ⟨fun q j ↦
-      ((D.A_row q).map (Int.cast : ℤ → ℝ) *ᵥ x q) j +
-      ((D.B_row q).map (Int.cast : ℤ → ℝ) *ᵥ y q) j, ?_⟩
+      ((D.ARow q).map (Int.cast : ℤ → ℝ) *ᵥ x q) j +
+      ((D.BRow q).map (Int.cast : ℤ → ℝ) *ᵥ y q) j, ?_⟩
     exact ⟨hblk, fun _ _ ↦ le_rfl, hrow, hx0, hy0, hyint⟩
   · rintro ⟨p, hblk, hp_le, hsum_p, hx0, hy0, hyint⟩
     refine ⟨⟨hblk, fun j ↦ ?_, hx0, hy0⟩, hyint⟩
@@ -565,23 +549,22 @@ theorem DecomposedMIP.isOptimal_iff_exists_isReformOptimal {k : ℕ}
 def DecomposedMIP.blockRowVal {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     (D : DecomposedMIP k n ℓ m mRow) (q : Fin k) (xq : n q → ℝ) (yq : ℓ q → ℝ) : mRow → ℝ :=
-  ((D.A_row q).map (Int.cast : ℤ → ℝ) *ᵥ xq) + ((D.B_row q).map (Int.cast : ℤ → ℝ) *ᵥ yq)
+  ((D.ARow q).map (Int.cast : ℤ → ℝ) *ᵥ xq) + ((D.BRow q).map (Int.cast : ℤ → ℝ) *ᵥ yq)
 
 lemma DecomposedMIP.blockRowVal_def {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     (D : DecomposedMIP k n ℓ m mRow) (q : Fin k) (xq : n q → ℝ) (yq : ℓ q → ℝ) :
     D.blockRowVal q xq yq =
-      ((D.A_row q).map (Int.cast : ℤ → ℝ) *ᵥ xq) + ((D.B_row q).map (Int.cast : ℤ → ℝ) *ᵥ yq) := by
-  rfl
+      ((D.ARow q).map (Int.cast : ℤ → ℝ) *ᵥ xq) +
+      ((D.BRow q).map (Int.cast : ℤ → ℝ) *ᵥ yq) := by rfl
 
 @[simp]
 lemma DecomposedMIP.blockRowVal_apply {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     (D : DecomposedMIP k n ℓ m mRow) (q : Fin k) (xq : n q → ℝ) (yq : ℓ q → ℝ) (j : mRow) :
     D.blockRowVal q xq yq j =
-      ((D.A_row q).map (Int.cast : ℤ → ℝ) *ᵥ xq) j +
-      ((D.B_row q).map (Int.cast : ℤ → ℝ) *ᵥ yq) j := by
-  rfl
+      ((D.ARow q).map (Int.cast : ℤ → ℝ) *ᵥ xq) j +
+      ((D.BRow q).map (Int.cast : ℤ → ℝ) *ᵥ yq) j := by rfl
 
 /-- Feasible set of the branching subproblem `(eq:DB:subproblem)` for block `q` at LP solution
 `(xLP_q, yLP_q)` (`section_decbranching.tex:70-77`):
@@ -607,10 +590,8 @@ lemma DecomposedMIP.subproblemFeasibleSet_def {k : ℕ} {n ℓ m : Fin k → Typ
           ((D.A q).map (Int.cast : ℤ → ℝ) *ᵥ xyq.1) i +
           ((D.B q).map (Int.cast : ℤ → ℝ) *ᵥ xyq.2) i) ∧
         (∀ j, D.blockRowVal q xLPq yLPq j ≤ D.blockRowVal q xyq.1 xyq.2 j) ∧
-        (∀ j, 0 ≤ xyq.1 j) ∧ (∀ j, 0 ≤ xyq.2 j) ∧ xyq.2 ∈ intPoints (ℓ q)} := by
-  rfl
+        (∀ j, 0 ≤ xyq.1 j) ∧ (∀ j, 0 ≤ xyq.2 j) ∧ xyq.2 ∈ intPoints (ℓ q)} := by rfl
 
-@[simp]
 lemma DecomposedMIP.mem_subproblemFeasibleSet_iff {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     {D : DecomposedMIP k n ℓ m mRow} {q : Fin k} {xLPq : n q → ℝ} {yLPq : ℓ q → ℝ}
@@ -620,8 +601,7 @@ lemma DecomposedMIP.mem_subproblemFeasibleSet_iff {k : ℕ} {n ℓ m : Fin k →
         ((D.A q).map (Int.cast : ℤ → ℝ) *ᵥ xyq.1) i +
         ((D.B q).map (Int.cast : ℤ → ℝ) *ᵥ xyq.2) i) ∧
       (∀ j, D.blockRowVal q xLPq yLPq j ≤ D.blockRowVal q xyq.1 xyq.2 j) ∧
-      (∀ j, 0 ≤ xyq.1 j) ∧ (∀ j, 0 ≤ xyq.2 j) ∧ xyq.2 ∈ intPoints (ℓ q) := by
-  rfl
+      (∀ j, 0 ≤ xyq.1 j) ∧ (∀ j, 0 ≤ xyq.2 j) ∧ xyq.2 ∈ intPoints (ℓ q) := Iff.rfl
 
 /-- **Integrality pruning at a branch-and-bound node (`section_decbranching.tex:66`)**:
 if `(xLP, yLP)` is optimal for the node's LP relaxation (with block-separable node cuts `nodeCuts`)
@@ -730,10 +710,8 @@ lemma DecomposedMIP.origBranchDisj_def {k : ℕ} {n ℓ m : Fin k → Type*} {mR
     (xq : n q → ℝ) (yq : ℓ q → ℝ) :
     D.OrigBranchDisj q xLPq yLPq zStarq xq yq =
       (zStarq ≤ D.blockObjective q (xq, yq) ∨
-        ∃ j : mRow, D.blockRowVal q xq yq j < D.blockRowVal q xLPq yLPq j) := by
-  rfl
+        ∃ j : mRow, D.blockRowVal q xq yq j < D.blockRowVal q xLPq yLPq j) := by rfl
 
-@[simp]
 lemma DecomposedMIP.origBranchDisj_iff {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     {D : DecomposedMIP k n ℓ m mRow} {q : Fin k}
@@ -741,8 +719,7 @@ lemma DecomposedMIP.origBranchDisj_iff {k : ℕ} {n ℓ m : Fin k → Type*} {mR
     {xq : n q → ℝ} {yq : ℓ q → ℝ} :
     D.OrigBranchDisj q xLPq yLPq zStarq xq yq ↔
       zStarq ≤ D.blockObjective q (xq, yq) ∨
-        ∃ j : mRow, D.blockRowVal q xq yq j < D.blockRowVal q xLPq yLPq j := by
-  rfl
+        ∃ j : mRow, D.blockRowVal q xq yq j < D.blockRowVal q xLPq yLPq j := Iff.rfl
 
 /-- Reduced branching disjunction when block `q`'s subproblem `(eq:DB:subproblem)` is infeasible
 (`section_decbranching.tex:256-257, 434-435`): the objective child node is omitted, leaving only
@@ -760,18 +737,15 @@ lemma DecomposedMIP.infeasibleSubproblemBranchDisj_def {k : ℕ} {n ℓ m : Fin 
     (xLPq : n q → ℝ) (yLPq : ℓ q → ℝ)
     (xq : n q → ℝ) (yq : ℓ q → ℝ) :
     D.InfeasibleSubproblemBranchDisj q xLPq yLPq xq yq =
-      (∃ j : mRow, D.blockRowVal q xq yq j < D.blockRowVal q xLPq yLPq j) := by
-  rfl
+      (∃ j : mRow, D.blockRowVal q xq yq j < D.blockRowVal q xLPq yLPq j) := by rfl
 
-@[simp]
 lemma DecomposedMIP.infeasibleSubproblemBranchDisj_iff {k : ℕ} {n ℓ m : Fin k → Type*}
     {mRow : Type*} [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     {D : DecomposedMIP k n ℓ m mRow} {q : Fin k}
     {xLPq : n q → ℝ} {yLPq : ℓ q → ℝ}
     {xq : n q → ℝ} {yq : ℓ q → ℝ} :
     D.InfeasibleSubproblemBranchDisj q xLPq yLPq xq yq ↔
-      ∃ j : mRow, D.blockRowVal q xq yq j < D.blockRowVal q xLPq yLPq j := by
-  rfl
+      ∃ j : mRow, D.blockRowVal q xq yq j < D.blockRowVal q xLPq yLPq j := Iff.rfl
 
 /-- `ε`-reformulation `(eq:epsreform)` of the initial branching disjunction
 (`section_decbranching.tex:107-109`). -/
@@ -790,10 +764,8 @@ lemma DecomposedMIP.epsBranchDisj_def {k : ℕ} {n ℓ m : Fin k → Type*} {mRo
     (xq : n q → ℝ) (yq : ℓ q → ℝ) :
     D.EpsBranchDisj q xLPq yLPq zStarq ε xq yq =
       (zStarq ≤ D.blockObjective q (xq, yq) ∨
-        ∃ j : mRow, D.blockRowVal q xq yq j ≤ D.blockRowVal q xLPq yLPq j - ε) := by
-  rfl
+        ∃ j : mRow, D.blockRowVal q xq yq j ≤ D.blockRowVal q xLPq yLPq j - ε) := by rfl
 
-@[simp]
 lemma DecomposedMIP.epsBranchDisj_iff {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     {D : DecomposedMIP k n ℓ m mRow} {q : Fin k}
@@ -801,8 +773,7 @@ lemma DecomposedMIP.epsBranchDisj_iff {k : ℕ} {n ℓ m : Fin k → Type*} {mRo
     {xq : n q → ℝ} {yq : ℓ q → ℝ} :
     D.EpsBranchDisj q xLPq yLPq zStarq ε xq yq ↔
       zStarq ≤ D.blockObjective q (xq, yq) ∨
-        ∃ j : mRow, D.blockRowVal q xq yq j ≤ D.blockRowVal q xLPq yLPq j - ε := by
-  rfl
+        ∃ j : mRow, D.blockRowVal q xq yq j ≤ D.blockRowVal q xLPq yLPq j - ε := Iff.rfl
 
 /-- For `ε > 0`, every point satisfying the `ε`-reformulation `(eq:epsreform)` satisfies the
 strict disjunction `(eq:branchingrule:orig)`. -/
@@ -931,90 +902,131 @@ private lemma nonnegPolyhedron_eq_halfspacePolyhedron {m n : Type*} [Fintype n] 
   rw [mem_nonnegPolyhedron_iff, Matrix.mem_halfspacePolyhedron_iff, Pi.le_def]
   constructor
   · rintro ⟨h1, h2⟩ (i | j)
-    · rw [hmul_inl]
-      have hrhs : (rhs (Sum.inl i) : ℝ) = -(b i : ℝ) := by simp [rhs]
-      rw [hrhs]
-      exact neg_le_neg (h1 i)
-    · rw [hmul_inr]
-      have hrhs : (rhs (Sum.inr j) : ℝ) = 0 := by simp [rhs]
-      rw [hrhs]
-      exact neg_nonpos.mpr (h2 j)
-  · intro h
-    refine ⟨fun i ↦ ?_, fun j ↦ ?_⟩
-    · have hi := h (Sum.inl i)
-      have hrhs : (rhs (Sum.inl i) : ℝ) = -(b i : ℝ) := by simp [rhs]
-      rw [hmul_inl, hrhs] at hi
-      exact neg_le_neg_iff.mp hi
-    · have hj := h (Sum.inr j)
-      have hrhs : (rhs (Sum.inr j) : ℝ) = 0 := by simp [rhs]
-      rw [hmul_inr, hrhs] at hj
-      exact neg_nonpos.mp hj
-
-private lemma convexHull_extremePoints_nonnegPolyhedron {m n : Type*} [Finite m] [Fintype n]
-    (A : Matrix m n ℤ) (b : m → ℤ) (hbdd : Bornology.IsBounded (nonnegPolyhedron A b)) :
-    convexHull ℝ (Set.extremePoints ℝ (nonnegPolyhedron A b)) = nonnegPolyhedron A b := by
-  classical
-  rw [nonnegPolyhedron_eq_halfspacePolyhedron] at hbdd ⊢
-  exact Matrix.convexHull_extremePoints_halfspacePolyhedron hbdd
-
-private lemma finite_extremePoints_nonnegPolyhedron {m n : Type*} [Finite m] [Fintype n]
-    (A : Matrix m n ℤ) (b : m → ℤ) :
-    (Set.extremePoints ℝ (nonnegPolyhedron A b)).Finite := by
-  classical
-  rw [nonnegPolyhedron_eq_halfspacePolyhedron]
-  exact Matrix.finite_extremePoints_halfspacePolyhedron _ _
+    · rw [hmul_inl]; have : (rhs (Sum.inl i) : ℝ) = -(b i : ℝ) := by simp [rhs]
+      rw [this]; exact neg_le_neg (h1 i)
+    · rw [hmul_inr]; have : (rhs (Sum.inr j) : ℝ) = 0 := by simp [rhs]
+      rw [this]; exact neg_nonpos.mpr (h2 j)
+  · intro h; refine ⟨fun i ↦ ?_, fun j ↦ ?_⟩
+    · have hi := h (Sum.inl i); rw [hmul_inl] at hi
+      have : (rhs (Sum.inl i) : ℝ) = -(b i : ℝ) := by simp [rhs]
+      rw [this] at hi; exact neg_le_neg_iff.mp hi
+    · have hj := h (Sum.inr j); rw [hmul_inr] at hj
+      have : (rhs (Sum.inr j) : ℝ) = 0 := by simp [rhs]
+      rw [this] at hj; exact neg_nonpos.mp hj
 
 /-- **Fiber-vertex rounding lemma (`section_decbranching.tex:293-308`)**:
-given a `Δ`-regular matrix `A ∈ ℤ^{m × n}`, integer vector `b ∈ ℤ^m`, linear objective `c ∈ ℤ^n`,
-and a point `xBar ∈ P(A, b)` where `P(A, b)` is bounded, there exists a vertex
-`xDelta ∈ P(A, b) ∩ 1/Δ ℤ^n` with `cᵀ xDelta ≤ cᵀ xBar`. -/
+on a pointed standard-form polyhedron `P(A, b)` with `Δ`-regular integer matrix `A`, every
+point `xBar ∈ P(A, b)` can be improved in linear objective `c` by a point `xDelta ∈ 1/Δ ℤ^n`. -/
 theorem exists_mem_nonnegPolyhedron_scaledIntPoints_dotProduct_le {m n : Type*}
     [Finite m] [Fintype n] {Δ : ℕ} {A : Matrix m n ℤ}
     (hA : (A.map (Int.cast : ℤ → ℚ)).IsDeltaRegular Δ) (b : m → ℤ) (c : n → ℤ)
-    (hbdd : Bornology.IsBounded (nonnegPolyhedron A b))
     {xBar : n → ℝ} (hxBar : xBar ∈ nonnegPolyhedron A b) :
     ∃ xDelta : n → ℝ,
       xDelta ∈ nonnegPolyhedron A b ∧
       xDelta ∈ Pi.scaledIntPoints Δ n ∧
       (fun j ↦ (c j : ℝ)) ⬝ᵥ xDelta ≤ (fun j ↦ (c j : ℝ)) ⬝ᵥ xBar := by
-  have hconv := convexHull_extremePoints_nonnegPolyhedron A b hbdd
-  have hfin := finite_extremePoints_nonnegPolyhedron A b
-  let S : Finset (n → ℝ) := hfin.toFinset
-  have hS_ne : S.Nonempty := by
-    by_contra hempty
-    rw [Finset.not_nonempty_iff_eq_empty] at hempty
-    have hext_empty : Set.extremePoints ℝ (nonnegPolyhedron A b) = ∅ := by
-      ext x
-      simpa [S] using Finset.eq_empty_iff_forall_notMem.mp hempty x
-    rw [hext_empty, convexHull_empty] at hconv
-    rw [← hconv] at hxBar
-    exact hxBar
-  obtain ⟨xDelta, hxDelta_mem, hxDelta_min⟩ :=
-    Finset.exists_min_image S (fun x ↦ (fun j ↦ (c j : ℝ)) ⬝ᵥ x) hS_ne
-  have hxDelta_ext : xDelta ∈ Set.extremePoints ℝ (nonnegPolyhedron A b) :=
-    hfin.mem_toFinset.mp hxDelta_mem
-  have hxDelta_grid : xDelta ∈ Pi.scaledIntPoints Δ n := by
-    rw [nonnegPolyhedron_def] at hxDelta_ext
-    exact hA.extremePoints_nonnegHalfspace_subset_scaledIntPoints b hxDelta_ext
-  refine ⟨xDelta, hxDelta_ext.1, hxDelta_grid, ?_⟩
-  let H : Set (n → ℝ) :=
-    {x | (fun j ↦ (c j : ℝ)) ⬝ᵥ xDelta ≤ (fun j ↦ (c j : ℝ)) ⬝ᵥ x}
-  have hH_conv : Convex ℝ H := by
-    intro x hx y hy a b ha hb hab
-    change (fun j ↦ (c j : ℝ)) ⬝ᵥ xDelta ≤ (fun j ↦ (c j : ℝ)) ⬝ᵥ (a • x + b • y)
-    rw [dotProduct_add, dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul]
-    calc
-      (fun j ↦ (c j : ℝ)) ⬝ᵥ xDelta
-          = (a + b) * ((fun j ↦ (c j : ℝ)) ⬝ᵥ xDelta) := by rw [hab, one_mul]
-      _ = a * ((fun j ↦ (c j : ℝ)) ⬝ᵥ xDelta) + b * ((fun j ↦ (c j : ℝ)) ⬝ᵥ xDelta) := by ring
-      _ ≤ a * ((fun j ↦ (c j : ℝ)) ⬝ᵥ x) + b * ((fun j ↦ (c j : ℝ)) ⬝ᵥ y) :=
-          add_le_add (mul_le_mul_of_nonneg_left hx ha) (mul_le_mul_of_nonneg_left hy hb)
-  have hext_sub_H : Set.extremePoints ℝ (nonnegPolyhedron A b) ⊆ H := fun x hx ↦
-    hxDelta_min x (hfin.mem_toFinset.mpr hx)
-  have hsub : convexHull ℝ (Set.extremePoints ℝ (nonnegPolyhedron A b)) ⊆ H :=
-    convexHull_min hext_sub_H hH_conv
-  rw [hconv] at hsub
-  exact hsub hxBar
+  classical
+  let _ := Fintype.ofFinite m
+  let M : Matrix (m ⊕ n) n ℤ := Matrix.fromRows (-A) (-(1 : Matrix n n ℤ))
+  let rhs : m ⊕ n → ℤ := Sum.elim (-b) 0
+  let M_ℝ : Matrix (m ⊕ n) n ℝ := M.map (Int.cast : ℤ → ℝ)
+  let rhs_ℝ : m ⊕ n → ℝ := fun k ↦ (rhs k : ℝ)
+  let c_ℝ : n → ℝ := fun j ↦ (c j : ℝ)
+  have hP_eq : nonnegPolyhedron A b = M_ℝ.halfspacePolyhedron rhs_ℝ :=
+    nonnegPolyhedron_eq_halfspacePolyhedron A b
+  have hne : (M_ℝ.halfspacePolyhedron rhs_ℝ).Nonempty := ⟨xBar, hP_eq ▸ hxBar⟩
+  have hline : LinearProgramming.IsLineFreeMatrix M_ℝ := by
+    have hM_eq : M_ℝ = Matrix.fromRows (-(A.map (Int.cast : ℤ → ℝ))) (-1 : Matrix n n ℝ) := by
+      ext (i | j) k <;> simp [M_ℝ, M, Matrix.one_apply, apply_ite]
+    rw [hM_eq]
+    exact LinearProgramming.isLineFreeMatrix_fromRows_neg_one _
+  by_cases hbdd : BddBelow ((c_ℝ ⬝ᵥ ·) '' M_ℝ.halfspacePolyhedron rhs_ℝ)
+  · obtain ⟨xDelta, hxDelta_ext, hxDelta_min⟩ :=
+      LinearProgramming.exists_extremePoint_isMinOn_halfspacePolyhedron hne hline hbdd
+    rw [← hP_eq] at hxDelta_ext hxDelta_min
+    have hxDelta_grid : xDelta ∈ Pi.scaledIntPoints Δ n := by
+      rw [nonnegPolyhedron_def] at hxDelta_ext
+      exact hA.extremePoints_nonnegHalfspace_subset_scaledIntPoints b hxDelta_ext
+    exact ⟨xDelta, hxDelta_ext.1, hxDelta_grid, hxDelta_min hxBar⟩
+  · obtain ⟨v, hv_ext⟩ := LinearProgramming.nonempty_extremePoints_of_isLineFreeMatrix hne hline
+    have hv_ext' : v ∈ Set.extremePoints ℝ (nonnegPolyhedron A b) := hP_eq ▸ hv_ext
+    have hv_grid : v ∈ Pi.scaledIntPoints Δ n := by
+      rw [nonnegPolyhedron_def] at hv_ext'
+      exact hA.extremePoints_nonnegHalfspace_subset_scaledIntPoints b hv_ext'
+    let M_ℚ : Matrix (m ⊕ n) n ℚ := M.map (Int.cast : ℤ → ℚ)
+    let c_ℚ : n → ℚ := fun j ↦ (c j : ℚ)
+    have hno_dual : ¬ ∃ u : m ⊕ n → ℚ, 0 ≤ u ∧ M_ℚᵀ *ᵥ u = -c_ℚ := by
+      rintro ⟨u, hu0, hu_eq⟩
+      apply hbdd
+      let u_ℝ : m ⊕ n → ℝ := fun k ↦ (u k : ℝ)
+      refine ⟨-(u_ℝ ⬝ᵥ rhs_ℝ), ?_⟩
+      rintro _ ⟨x, hx, rfl⟩
+      have hM_eq_real : M_ℝᵀ *ᵥ u_ℝ = -c_ℝ := by
+        ext j
+        have hj := congrFun hu_eq j
+        change ∑ k : m ⊕ n, ((M k j : ℤ) : ℝ) * (u k : ℝ) = -((c j : ℤ) : ℝ)
+        change ∑ k : m ⊕ n, ((M k j : ℤ) : ℚ) * u k = -((c j : ℤ) : ℚ) at hj
+        exact_mod_cast hj
+      have h1 : u_ℝ ⬝ᵥ (M_ℝ *ᵥ x) ≤ u_ℝ ⬝ᵥ rhs_ℝ :=
+        Finset.sum_le_sum fun k _ ↦ mul_le_mul_of_nonneg_left (hx k) (Rat.cast_nonneg.mpr (hu0 k))
+      have h2 : u_ℝ ⬝ᵥ (M_ℝ *ᵥ x) = (M_ℝᵀ *ᵥ u_ℝ) ⬝ᵥ x := by
+        rw [dotProduct_mulVec, ← mulVec_transpose]
+      rw [h2, hM_eq_real, neg_dotProduct] at h1
+      linarith
+    have hnot_hom : ¬ ∀ r : n → ℚ, M_ℚ *ᵥ r ≤ 0 → (-c_ℚ) ⬝ᵥ r ≤ 0 := by
+      rwa [← Matrix.farkas_homogeneous M_ℚ (-c_ℚ)]
+    push Not at hnot_hom
+    obtain ⟨r, hr_rec, hr_obj⟩ := hnot_hom
+    let D : ℕ := ∏ j : n, (r j).den
+    have hD_pos : 0 < D := Finset.prod_pos fun j _ ↦ (r j).den_pos
+    have hDr_int : ∀ j : n, ∃ z : ℤ, (z : ℚ) = (D : ℚ) * r j := fun j ↦ by
+      obtain ⟨q, hq⟩ := Finset.dvd_prod_of_mem (fun k : n ↦ (r k).den) (Finset.mem_univ j)
+      refine ⟨(q : ℤ) * (r j).num, ?_⟩
+      have hden_ne : ((r j).den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (r j).den_nz
+      have hD_q : (D : ℚ) = (q : ℚ) * ((r j).den : ℚ) := by
+        exact_mod_cast hq.trans (mul_comm _ _)
+      have hr_mul : ((r j).den : ℚ) * r j = ((r j).num : ℚ) :=
+        (congrArg (((r j).den : ℚ) * ·) (Rat.num_div_den (r j)).symm).trans
+          (mul_div_cancel₀ _ hden_ne)
+      rw [hD_q, mul_assoc, hr_mul]
+      push_cast; ring
+    choose r_ℤ hr_ℤ using hDr_int
+    let r_ℝ : n → ℝ := fun j ↦ (r_ℤ j : ℝ)
+    have hr_eq : ∀ j, r_ℝ j = (D : ℝ) * (r j : ℝ) := fun j ↦ by
+      simpa [r_ℝ] using congrArg (Rat.cast : ℚ → ℝ) (hr_ℤ j)
+    have hr_rec_ℝ : M_ℝ *ᵥ r_ℝ ≤ 0 := fun k ↦ by
+      have hk_real : ((M_ℚ *ᵥ r) k : ℝ) ≤ 0 := by exact_mod_cast hr_rec k
+      have hmul : (M_ℝ *ᵥ r_ℝ) k = (D : ℝ) * ((M_ℚ *ᵥ r) k : ℝ) := by
+        simp only [mulVec, dotProduct, M_ℝ, M_ℚ, map_apply, hr_eq, Rat.cast_sum, Rat.cast_mul,
+          Rat.cast_intCast, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun j _ ↦ by ring
+      rw [hmul]
+      exact mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg D) hk_real
+    have hr_obj_ℝ : c_ℝ ⬝ᵥ r_ℝ < 0 := by
+      have hlt_real : (0 : ℝ) < (((-c_ℚ) ⬝ᵥ r : ℚ) : ℝ) := by exact_mod_cast hr_obj
+      have hdot : c_ℝ ⬝ᵥ r_ℝ = -(D : ℝ) * (((-c_ℚ) ⬝ᵥ r : ℚ) : ℝ) := by
+        simp only [dotProduct, c_ℝ, c_ℚ, Pi.neg_apply, hr_eq, Rat.cast_sum, Rat.cast_mul,
+          Rat.cast_neg, Rat.cast_intCast, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun j _ ↦ by ring
+      rw [hdot]
+      nlinarith [show (0 : ℝ) < (D : ℝ) from Nat.cast_pos.mpr hD_pos]
+    obtain ⟨t, ht⟩ := exists_nat_ge ((c_ℝ ⬝ᵥ v - c_ℝ ⬝ᵥ xBar) / (-(c_ℝ ⬝ᵥ r_ℝ)))
+    have ht_mul := (div_le_iff₀ (neg_pos.mpr hr_obj_ℝ)).mp ht
+    refine ⟨v + (t : ℝ) • r_ℝ, ?_, ?_, ?_⟩
+    · rw [hP_eq]
+      intro k
+      rw [Matrix.mulVec_add, Matrix.mulVec_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      linarith [hv_ext.1 k,
+        mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg (α := ℝ) t) (hr_rec_ℝ k)]
+    · rw [Pi.mem_scaledIntPoints_iff]
+      intro j
+      obtain ⟨zv, hzv⟩ := Pi.mem_scaledIntPoints_iff.mp hv_grid j
+      refine ⟨zv + (Δ : ℤ) * ((t : ℤ) * r_ℤ j), ?_⟩
+      push_cast
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, r_ℝ]
+      linarith
+    · rw [dotProduct_add, dotProduct_smul, smul_eq_mul]
+      linarith
 
 /-- Boundedness of `P.lpRelaxation` implies boundedness of every fixed-integer fiber polyhedron
 `P(P.A, P.g - P.B *ᵥ z)`. -/
@@ -1035,13 +1047,12 @@ theorem MixedIntegerProblem.isBounded_fiber_of_isBounded_lpRelaxation {n ℓ m :
   exact (le_max_left (dist x₁ x₂) (dist y y)).trans (hC hx₁_lp hx₂_lp)
 
 /-- **Fiber-rounding for `(eq:MIP)` (`section_decbranching.tex:293-308`)**:
-given a MIP-feasible solution `(xBar, yBar) ∈ P.feasibleSet` with `A` `Δ`-regular and bounded
-LP relaxation, there exists `xDelta ∈ 1/Δ ℤ^n` such that `(xDelta, yBar) ∈ P.feasibleSet ∩
-1/Δ ℤ^{n+ℓ}` and `cᵀ xDelta + dᵀ yBar ≤ cᵀ xBar + dᵀ yBar`. -/
+given any MIP-feasible solution `(xBar, yBar) ∈ P.feasibleSet` with `A` `Δ`-regular (without
+assuming `P.lpRelaxation` is bounded), there exists `xDelta ∈ 1/Δ ℤ^n` such that
+`(xDelta, yBar) ∈ P.feasibleSet ∩ 1/Δ ℤ^{n+ℓ}` and `cᵀ xDelta + dᵀ yBar ≤ cᵀ xBar + dᵀ yBar`. -/
 theorem MixedIntegerProblem.exists_fiber_mem_scaledIntPoints_le {n ℓ m : Type*}
     [Finite m] [Fintype n] [Fintype ℓ] (P : MixedIntegerProblem n ℓ m)
     {Δ : ℕ} (hA : (P.A.map (Int.cast : ℤ → ℚ)).IsDeltaRegular Δ)
-    (hbdd : Bornology.IsBounded P.lpRelaxation)
     {xBar : n → ℝ} {yBar : ℓ → ℝ} (hxy : (xBar, yBar) ∈ P.feasibleSet) :
     ∃ xDelta : n → ℝ,
       (xDelta, yBar) ∈ P.feasibleSet ∧
@@ -1054,21 +1065,19 @@ theorem MixedIntegerProblem.exists_fiber_mem_scaledIntPoints_le {n ℓ m : Type*
   have hxBar : xBar ∈ nonnegPolyhedron P.A (P.g - P.B *ᵥ z) :=
     (P.mem_feasibleSet_intCast_iff_mem_nonnegPolyhedron xBar z hz).mp hxy
   obtain ⟨xDelta, hxDelta_poly, hxDelta_grid, hobj⟩ :=
-    exists_mem_nonnegPolyhedron_scaledIntPoints_dotProduct_le hA (P.g - P.B *ᵥ z) P.c
-      (P.isBounded_fiber_of_isBounded_lpRelaxation hbdd z hz) hxBar
+    exists_mem_nonnegPolyhedron_scaledIntPoints_dotProduct_le hA (P.g - P.B *ᵥ z) P.c hxBar
   refine ⟨xDelta, (P.mem_feasibleSet_intCast_iff_mem_nonnegPolyhedron xDelta z hz).mpr hxDelta_poly,
     hxDelta_grid, Pi.intPoints_subset_scaledIntPoints Δ ℓ ⟨z, rfl⟩, ?_⟩
   simp only [MixedIntegerProblem.objective_mk]
   linarith
 
 /-- **Lemma 4.2 (`lemma:optsol`, upgrade form, `section_decbranching.tex:310-313`)**:
-if `A` is `Δ`-regular, `P.lpRelaxation` is bounded, and `(x*, y*)` is an optimal solution of
-`(eq:MIP)`, then there exists `x^{Δ*} ∈ 1/Δ ℤ^n` such that `(x^{Δ*}, y*) ∈ X ∩ 1/Δ ℤ^{n+ℓ}`
-is also an optimal solution of `(eq:MIP)`. -/
+if `A` is `Δ`-regular and `(x*, y*)` is an optimal solution of `(eq:MIP)` (without assuming
+`P.lpRelaxation` is bounded), then there exists `x^{Δ*} ∈ 1/Δ ℤ^n` such that
+`(x^{Δ*}, y*) ∈ X ∩ 1/Δ ℤ^{n+ℓ}` is also an optimal solution of `(eq:MIP)`. -/
 theorem MixedIntegerProblem.exists_isOptimal_mem_scaledIntPoints_of_isOptimal {n ℓ m : Type*}
     [Finite m] [Fintype n] [Fintype ℓ] (P : MixedIntegerProblem n ℓ m)
     {Δ : ℕ} (hA : (P.A.map (Int.cast : ℤ → ℚ)).IsDeltaRegular Δ)
-    (hbdd : Bornology.IsBounded P.lpRelaxation)
     {xyStar : (n → ℝ) × (ℓ → ℝ)} (hopt : P.IsOptimal xyStar) :
     ∃ xDelta : n → ℝ,
       P.IsOptimal (xDelta, xyStar.2) ∧
@@ -1076,132 +1085,144 @@ theorem MixedIntegerProblem.exists_isOptimal_mem_scaledIntPoints_of_isOptimal {n
       xyStar.2 ∈ Pi.scaledIntPoints Δ ℓ := by
   obtain ⟨hfeas₀, hopt₀⟩ := P.isOptimal_iff.mp hopt
   obtain ⟨xDelta, hfeas, hxgrid, hygrid, hobj⟩ :=
-    P.exists_fiber_mem_scaledIntPoints_le hA hbdd hfeas₀
+    P.exists_fiber_mem_scaledIntPoints_le hA hfeas₀
   exact ⟨xDelta, P.isOptimal_iff.mpr ⟨hfeas, fun uv huv ↦ hobj.trans (hopt₀ uv huv)⟩,
     hxgrid, hygrid⟩
 
-/-- **Unconditional existence of lattice-aligned optimal solutions (`lemma:optsol`,
+/-- Boundedness of `P.lpRelaxation` implies `P.objective` is bounded below on
+`P.feasibleSet`. -/
+theorem MixedIntegerProblem.bddBelow_objective_of_isBounded_lpRelaxation {n ℓ m : Type*}
+    [Fintype n] [Fintype ℓ] (P : MixedIntegerProblem n ℓ m)
+    (hbdd : Bornology.IsBounded P.lpRelaxation) :
+    BddBelow (P.objective '' P.feasibleSet) := by
+  obtain ⟨R, hR⟩ := hbdd.subset_closedBall (0 : (n → ℝ) × (ℓ → ℝ))
+  refine ⟨-(∑ j : n, |(P.c j : ℝ)| * R + ∑ j : ℓ, |(P.d j : ℝ)| * R), ?_⟩
+  rintro _ ⟨⟨x, y⟩, hxy, rfl⟩
+  have hball := Metric.mem_closedBall.mp (hR (P.mem_feasibleSet_iff.mp hxy).1)
+  rw [dist_zero_right, Prod.norm_def, max_le_iff] at hball
+  have hx_bound : |((fun j ↦ (P.c j : ℝ)) ⬝ᵥ x)| ≤ ∑ j : n, |(P.c j : ℝ)| * R :=
+    (Finset.abs_sum_le_sum_abs _ _).trans <| Finset.sum_le_sum fun j _ ↦ by
+      rw [abs_mul]
+      exact mul_le_mul_of_nonneg_left
+        ((Real.norm_eq_abs (x j) ▸ norm_le_pi_norm x j).trans hball.1) (abs_nonneg _)
+  have hy_bound : |((fun j ↦ (P.d j : ℝ)) ⬝ᵥ y)| ≤ ∑ j : ℓ, |(P.d j : ℝ)| * R :=
+    (Finset.abs_sum_le_sum_abs _ _).trans <| Finset.sum_le_sum fun j _ ↦ by
+      rw [abs_mul]
+      exact mul_le_mul_of_nonneg_left
+        ((Real.norm_eq_abs (y j) ▸ norm_le_pi_norm y j).trans hball.2) (abs_nonneg _)
+  simp only [MixedIntegerProblem.objective_mk]
+  linarith [(abs_le.mp hx_bound).1, (abs_le.mp hy_bound).1]
+
+/-- **Existence of lattice-aligned optimal solutions (`lemma:optsol`,
 `section_decbranching.tex:310-313`)**:
-for a feasible mixed-integer linear problem `(eq:MIP)` with bounded LP relaxation and
-`Δ`-regular continuous constraint matrix `A`, there exists at least one optimal solution
+for any feasible mixed-integer linear problem `(eq:MIP)` whose objective is bounded below on
+`P.feasibleSet` (without assuming `P.lpRelaxation` is bounded) and whose continuous constraint
+matrix `A` is `Δ`-regular, there exists at least one optimal solution
 `(x^{Δ*}, y^{Δ*}) ∈ X ∩ 1/Δ ℤ^{n+ℓ}`. -/
 theorem MixedIntegerProblem.exists_isOptimal_mem_scaledIntPoints {n ℓ m : Type*}
     [Finite m] [Fintype n] [Fintype ℓ] (P : MixedIntegerProblem n ℓ m)
     {Δ : ℕ} (hA : (P.A.map (Int.cast : ℤ → ℚ)).IsDeltaRegular Δ)
-    (hbdd : Bornology.IsBounded P.lpRelaxation)
+    (hbdd : BddBelow (P.objective '' P.feasibleSet))
     (hne : P.feasibleSet.Nonempty) :
     ∃ xyStar : (n → ℝ) × (ℓ → ℝ),
       P.IsOptimal xyStar ∧
       xyStar.1 ∈ Pi.scaledIntPoints Δ n ∧
       xyStar.2 ∈ Pi.scaledIntPoints Δ ℓ := by
   classical
-  obtain ⟨R, hR⟩ := hbdd.subset_closedBall (0 : (n → ℝ) × (ℓ → ℝ))
-  let U : ℤ := max 0 ⌊R⌋
-  let box : Finset (ℓ → ℤ) := Fintype.piFinset fun _ ↦ Finset.Icc 0 U
-  let Z_feas : Finset (ℓ → ℤ) :=
-    box.filter fun z ↦ (nonnegPolyhedron P.A (P.g - P.B *ᵥ z)).Nonempty
-  have hZ_ne : Z_feas.Nonempty := by
-    obtain ⟨⟨x₀, y₀⟩, hxy₀⟩ := hne
-    obtain ⟨hlp₀, ⟨z₀, rfl⟩⟩ := P.mem_feasibleSet_iff.mp hxy₀
-    have hlp₀' := P.mem_lpRelaxation_iff.mp hlp₀
-    have hz₀_nonneg : ∀ j, 0 ≤ z₀ j := fun j ↦ Int.cast_nonneg_iff.mp (hlp₀'.2.2 j)
-    have hz₀_box : z₀ ∈ box := by
-      rw [Fintype.mem_piFinset]
-      intro j
-      rw [Finset.mem_Icc]
-      refine ⟨hz₀_nonneg j, le_trans ?_ (le_max_right 0 ⌊R⌋)⟩
-      rw [Int.le_floor]
-      have hball := Metric.mem_closedBall.mp (hR hlp₀)
-      rw [dist_zero_right, Prod.norm_def, max_le_iff] at hball
-      have hcoord : ‖(z₀ j : ℝ)‖ ≤ ‖fun k ↦ (z₀ k : ℝ)‖ :=
-        norm_le_pi_norm (f := fun k ↦ (z₀ k : ℝ)) j
-      rw [Real.norm_of_nonneg (Int.cast_nonneg_iff.mpr (hz₀_nonneg j))] at hcoord
-      exact hcoord.trans hball.2
-    have hpoly_ne : (nonnegPolyhedron P.A (P.g - P.B *ᵥ z₀)).Nonempty :=
-      ⟨x₀, (P.mem_feasibleSet_intCast_iff_mem_nonnegPolyhedron x₀ z₀ hz₀_nonneg).mp hxy₀⟩
-    exact ⟨z₀, Finset.mem_filter.mpr ⟨hz₀_box, hpoly_ne⟩⟩
-  have hz_nonneg : ∀ z ∈ Z_feas, ∀ j, 0 ≤ z j := by
-    intro z hz j
-    have hbox := (Finset.mem_filter.mp hz).1
-    exact (Finset.mem_Icc.mp (Fintype.mem_piFinset.mp hbox j)).1
-  have hchoose : ∀ z : ℓ → ℤ, ∃ x : n → ℝ,
-      z ∈ Z_feas →
-        x ∈ nonnegPolyhedron P.A (P.g - P.B *ᵥ z) ∧
-        x ∈ Pi.scaledIntPoints Δ n ∧
-        ∀ x' ∈ nonnegPolyhedron P.A (P.g - P.B *ᵥ z),
-          (fun j ↦ (P.c j : ℝ)) ⬝ᵥ x ≤ (fun j ↦ (P.c j : ℝ)) ⬝ᵥ x' := by
-    intro z
-    by_cases hz : z ∈ Z_feas
-    · obtain ⟨x₀, hx₀⟩ := (Finset.mem_filter.mp hz).2
-      have hconv := convexHull_extremePoints_nonnegPolyhedron P.A (P.g - P.B *ᵥ z)
-        (P.isBounded_fiber_of_isBounded_lpRelaxation hbdd z (hz_nonneg z hz))
-      have hfin := finite_extremePoints_nonnegPolyhedron P.A (P.g - P.B *ᵥ z)
-      let S : Finset (n → ℝ) := hfin.toFinset
-      have hS_ne : S.Nonempty := by
-        by_contra hnot
-        rw [Finset.not_nonempty_iff_eq_empty] at hnot
-        have hext_empty : Set.extremePoints ℝ (nonnegPolyhedron P.A (P.g - P.B *ᵥ z)) = ∅ := by
-          ext u
-          simpa [S] using Finset.eq_empty_iff_forall_notMem.mp hnot u
-        rw [hext_empty, convexHull_empty] at hconv
-        rw [← hconv] at hx₀
-        exact hx₀
-      obtain ⟨xMin, hxMin_mem, hxMin_le⟩ :=
-        Finset.exists_min_image S (fun x ↦ (fun j ↦ (P.c j : ℝ)) ⬝ᵥ x) hS_ne
-      have hxMin_ext : xMin ∈ Set.extremePoints ℝ (nonnegPolyhedron P.A (P.g - P.B *ᵥ z)) :=
-        hfin.mem_toFinset.mp hxMin_mem
-      have hxMin_grid : xMin ∈ Pi.scaledIntPoints Δ n := by
-        rw [nonnegPolyhedron_def] at hxMin_ext
-        exact hA.extremePoints_nonnegHalfspace_subset_scaledIntPoints _ hxMin_ext
-      refine ⟨xMin, fun _ ↦ ⟨hxMin_ext.1, hxMin_grid, fun x' hx' ↦ ?_⟩⟩
-      let H : Set (n → ℝ) :=
-        {x | (fun j ↦ (P.c j : ℝ)) ⬝ᵥ xMin ≤ (fun j ↦ (P.c j : ℝ)) ⬝ᵥ x}
-      have hH_conv : Convex ℝ H := by
-        intro u hu v hv a b ha hb hab
-        change (fun j ↦ (P.c j : ℝ)) ⬝ᵥ xMin ≤ (fun j ↦ (P.c j : ℝ)) ⬝ᵥ (a • u + b • v)
-        rw [dotProduct_add, dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul]
-        calc
-          (fun j ↦ (P.c j : ℝ)) ⬝ᵥ xMin
-              = (a + b) * ((fun j ↦ (P.c j : ℝ)) ⬝ᵥ xMin) := by rw [hab, one_mul]
-          _ = a * ((fun j ↦ (P.c j : ℝ)) ⬝ᵥ xMin) + b * ((fun j ↦ (P.c j : ℝ)) ⬝ᵥ xMin) := by ring
-          _ ≤ a * ((fun j ↦ (P.c j : ℝ)) ⬝ᵥ u) + b * ((fun j ↦ (P.c j : ℝ)) ⬝ᵥ v) :=
-              add_le_add (mul_le_mul_of_nonneg_left hu ha) (mul_le_mul_of_nonneg_left hv hb)
-      have hsub : convexHull ℝ (Set.extremePoints ℝ (nonnegPolyhedron P.A (P.g - P.B *ᵥ z))) ⊆ H :=
-        convexHull_min (fun u hu ↦ hxMin_le u (hfin.mem_toFinset.mpr hu)) hH_conv
-      rw [hconv] at hsub
-      exact hsub hx'
-    · exact ⟨0, fun h ↦ False.elim (hz h)⟩
-  choose xOf hxOf using hchoose
-  let cand : (ℓ → ℤ) → (n → ℝ) × (ℓ → ℝ) := fun z ↦ (xOf z, fun j ↦ (z j : ℝ))
-  obtain ⟨zStar, hzStar_mem, hzStar_min⟩ :=
-    Finset.exists_min_image Z_feas (fun z ↦ P.objective (cand z)) hZ_ne
-  obtain ⟨hxStar_poly, hxStar_grid, hxStar_opt⟩ := hxOf zStar hzStar_mem
-  refine ⟨cand zStar, P.isOptimal_iff.mpr ⟨(P.mem_feasibleSet_intCast_iff_mem_nonnegPolyhedron
-      _ zStar (hz_nonneg zStar hzStar_mem)).mpr hxStar_poly, fun uv huv ↦ ?_⟩,
-    hxStar_grid, Pi.intPoints_subset_scaledIntPoints Δ ℓ ⟨zStar, rfl⟩⟩
-  obtain ⟨hlp_uv, ⟨z', hz'⟩⟩ := P.mem_feasibleSet_iff.mp huv
-  have huv_eq : uv = (uv.1, fun j ↦ (z' j : ℝ)) := Prod.ext rfl hz'.symm
-  rw [huv_eq] at huv hlp_uv ⊢
-  have hlp_uv' := P.mem_lpRelaxation_iff.mp hlp_uv
-  have hz'_nonneg : ∀ j, 0 ≤ z' j := fun j ↦ Int.cast_nonneg_iff.mp (hlp_uv'.2.2 j)
-  have hz'_mem : z' ∈ Z_feas := by
-    refine Finset.mem_filter.mpr ⟨Fintype.mem_piFinset.mpr fun j ↦ Finset.mem_Icc.mpr ?_,
-      ⟨uv.1, (P.mem_feasibleSet_intCast_iff_mem_nonnegPolyhedron uv.1 z' hz'_nonneg).mp huv⟩⟩
-    refine ⟨hz'_nonneg j, le_trans ?_ (le_max_right 0 ⌊R⌋)⟩
-    rw [Int.le_floor]
-    have hball := Metric.mem_closedBall.mp (hR hlp_uv)
-    rw [dist_zero_right, Prod.norm_def, max_le_iff] at hball
-    have hcoord : ‖(z' j : ℝ)‖ ≤ ‖fun k ↦ (z' k : ℝ)‖ :=
-      norm_le_pi_norm (f := fun k ↦ (z' k : ℝ)) j
-    rw [Real.norm_of_nonneg (Int.cast_nonneg_iff.mpr (hz'_nonneg j))] at hcoord
-    exact hcoord.trans hball.2
-  obtain ⟨_, _, hx'_opt⟩ := hxOf z' hz'_mem
-  have h1 := hzStar_min z' hz'_mem
-  have h2 : P.objective (cand z') ≤ P.objective (uv.1, fun j ↦ (z' j : ℝ)) := by
-    simp only [cand, MixedIntegerProblem.objective_mk]
-    linarith [hx'_opt uv.1 ((P.mem_feasibleSet_intCast_iff_mem_nonnegPolyhedron uv.1 z'
-      hz'_nonneg).mp huv)]
-  exact h1.trans h2
+  let _ := Fintype.ofFinite m
+  let M : Matrix (m ⊕ n ⊕ ℓ) (n ⊕ ℓ) ℝ := Matrix.of fun row col ↦
+    match row, col with
+    | Sum.inl i, Sum.inl j => -(P.A i j : ℝ)
+    | Sum.inl i, Sum.inr j => -(P.B i j : ℝ)
+    | Sum.inr (Sum.inl k), Sum.inl j => if k = j then -1 else 0
+    | Sum.inr (Sum.inl _), Sum.inr _ => 0
+    | Sum.inr (Sum.inr _), Sum.inl _ => 0
+    | Sum.inr (Sum.inr k), Sum.inr j => if k = j then -1 else 0
+  let rhs : (m ⊕ n ⊕ ℓ) → ℝ := Sum.elim (fun i ↦ -(P.g i : ℝ)) (fun _ ↦ 0)
+  let I : Set (n ⊕ ℓ) := Set.range Sum.inr
+  let S : Set ((n ⊕ ℓ) → ℝ) := PaperLib.Optimization.mixedIntFeasibleSet M I rhs
+  have hM_rat : PaperLib.Matrix.IsRational M :=
+    PaperLib.Matrix.isRational_iff_forall_exists_rat.mpr fun row col ↦ by
+      rcases row with i | k | k <;> rcases col with j | j
+      · exact ⟨-(P.A i j : ℚ), by simp [M]⟩
+      · exact ⟨-(P.B i j : ℚ), by simp [M]⟩
+      · by_cases h : k = j <;> [exact ⟨-1, by simp [M, h]⟩; exact ⟨0, by simp [M, h]⟩]
+      · exact ⟨0, by simp [M]⟩
+      · exact ⟨0, by simp [M]⟩
+      · by_cases h : k = j <;> [exact ⟨-1, by simp [M, h]⟩; exact ⟨0, by simp [M, h]⟩]
+  have hS_rep : Optimization.IsMilpRepresentable S :=
+    Optimization.isMilpRepresentable_mixedIntFeasibleSet hM_rat I rhs
+  have hmem_S : ∀ xy : (n → ℝ) × (ℓ → ℝ), Sum.elim xy.1 xy.2 ∈ S ↔ xy ∈ P.feasibleSet := by
+    intro ⟨x, y⟩
+    rw [PaperLib.Optimization.mem_mixedIntFeasibleSet_iff, P.mem_feasibleSet_iff,
+      P.mem_lpRelaxation_iff, mem_intPoints_iff]
+    constructor
+    · rintro ⟨hMle, hint⟩
+      refine ⟨⟨fun i ↦ ?_, fun j ↦ ?_, fun j ↦ ?_⟩, fun j ↦ ?_⟩
+      · have hi := hMle (Sum.inl i)
+        simp only [M, rhs, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Matrix.of_apply,
+          Sum.elim_inl, Sum.elim_inr, neg_mul, Finset.sum_neg_distrib] at hi
+        change (P.g i : ℝ) ≤ ∑ j : n, (P.A i j : ℝ) * x j + ∑ j : ℓ, (P.B i j : ℝ) * y j
+        linarith
+      · have hj := hMle (Sum.inr (Sum.inl j))
+        simp only [M, rhs, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Matrix.of_apply,
+          Sum.elim_inl, Sum.elim_inr, ite_mul, neg_mul, one_mul, zero_mul, Finset.sum_const_zero,
+          add_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] at hj
+        linarith
+      · have hj := hMle (Sum.inr (Sum.inr j))
+        simp only [M, rhs, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Matrix.of_apply,
+          Sum.elim_inl, Sum.elim_inr, ite_mul, neg_mul, one_mul, zero_mul, Finset.sum_const_zero,
+          zero_add, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] at hj
+        linarith
+      · simpa using hint (Sum.inr j) ⟨j, rfl⟩
+    · rintro ⟨⟨h1, h2, h3⟩, hint⟩
+      refine ⟨?_, fun _ ⟨j, hj⟩ ↦ hj ▸ by simpa using hint j⟩
+      rintro (i | k | k)
+      · have hi := h1 i
+        simp only [M, rhs, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Matrix.of_apply,
+          Sum.elim_inl, Sum.elim_inr, neg_mul, Finset.sum_neg_distrib]
+        change (P.g i : ℝ) ≤ ∑ j : n, (P.A i j : ℝ) * x j + ∑ j : ℓ, (P.B i j : ℝ) * y j at hi
+        linarith
+      · have hk := h2 k
+        simp only [M, rhs, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Matrix.of_apply,
+          Sum.elim_inl, Sum.elim_inr, ite_mul, neg_mul, one_mul, zero_mul,
+          Finset.sum_const_zero, add_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+        linarith
+      · have hk := h3 k
+        simp only [M, rhs, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Matrix.of_apply,
+          Sum.elim_inl, Sum.elim_inr, ite_mul, neg_mul, one_mul, zero_mul,
+          Finset.sum_const_zero, zero_add, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+        linarith
+  have hS_ne : S.Nonempty := by
+    obtain ⟨xy, hxy⟩ := hne
+    exact ⟨Sum.elim xy.1 xy.2, (hmem_S xy).mpr hxy⟩
+  let c_cd : (n ⊕ ℓ) → ℝ := Sum.elim (fun j ↦ (P.c j : ℝ)) (fun j ↦ (P.d j : ℝ))
+  have hc_eq : ∀ w : (n ⊕ ℓ) → ℝ,
+      c_cd ⬝ᵥ w = P.objective (fun j ↦ w (Sum.inl j), fun j ↦ w (Sum.inr j)) := fun w ↦ by
+    simp [c_cd, dotProduct, Fintype.sum_sum_type, MixedIntegerProblem.objective_mk]
+  have hS_bdd : BddBelow ((c_cd ⬝ᵥ ·) '' S) := by
+    obtain ⟨B, hB⟩ := hbdd
+    refine ⟨B, ?_⟩
+    rintro _ ⟨w, hw, rfl⟩
+    dsimp only
+    rw [hc_eq]
+    have hw_eq : Sum.elim (fun j ↦ w (Sum.inl j)) (fun j ↦ w (Sum.inr j)) = w := by
+      ext (i | j) <;> rfl
+    exact hB ⟨(fun j ↦ w (Sum.inl j), fun j ↦ w (Sum.inr j)), (hmem_S _).mp (hw_eq.symm ▸ hw), rfl⟩
+  obtain ⟨V, -, hV_sub, hV_att⟩ := hS_rep.exists_finset_isLeast_dotProduct hS_ne
+  obtain ⟨wStar, hwStar_mem, hwStar_least⟩ := hV_att c_cd hS_bdd
+  let xy₀ : (n → ℝ) × (ℓ → ℝ) := (fun j ↦ wStar (Sum.inl j), fun j ↦ wStar (Sum.inr j))
+  have hwStar_eq : Sum.elim xy₀.1 xy₀.2 = wStar := by ext (i | j) <;> rfl
+  have hopt₀ : P.IsOptimal xy₀ := by
+    refine P.isOptimal_iff.mpr
+      ⟨(hmem_S xy₀).mp (hwStar_eq.symm ▸ hV_sub hwStar_mem), fun uv huv ↦ ?_⟩
+    have hle := hwStar_least.2 ⟨Sum.elim uv.1 uv.2, (hmem_S uv).mpr huv, rfl⟩
+    have huv_eq : P.objective uv = c_cd ⬝ᵥ Sum.elim uv.1 uv.2 := by rw [hc_eq]; rfl
+    rw [huv_eq, ← hc_eq wStar]
+    exact hle
+  obtain ⟨xDelta, hopt_delta, hxgrid, hygrid⟩ :=
+    P.exists_isOptimal_mem_scaledIntPoints_of_isOptimal hA hopt₀
+  exact ⟨(xDelta, xy₀.2), hopt_delta, hxgrid, hygrid⟩
 
 /-! ### Lemma 4.3 (`lemma:rounding:ineq`) & Rounded `Δ`DB Branching Inequalities -/
 
@@ -1270,10 +1291,10 @@ theorem DecomposedMIP.blockRowVal_lt_iff_rounded_turned {k : ℕ} {n ℓ m : Fin
     D.blockRowVal q xDeltaq yDeltaq j < rhs ↔
       ((⌊(Δ : ℝ) * (-rhs)⌋ + 1 : ℤ) : ℝ) / (Δ : ℝ) ≤ -D.blockRowVal q xDeltaq yDeltaq j := by
   have hiff := scaledIntPoints_pair_dotProduct_gt_iff hΔ hx hy
-    (fun i ↦ -D.A_row q j i) (fun i ↦ -D.B_row q j i) (-rhs)
+    (fun i ↦ -D.ARow q j i) (fun i ↦ -D.BRow q j i) (-rhs)
   have hdot :
-      (fun i ↦ ((-D.A_row q j i : ℤ) : ℝ)) ⬝ᵥ xDeltaq +
-      (fun i ↦ ((-D.B_row q j i : ℤ) : ℝ)) ⬝ᵥ yDeltaq =
+      (fun i ↦ ((-D.ARow q j i : ℤ) : ℝ)) ⬝ᵥ xDeltaq +
+      (fun i ↦ ((-D.BRow q j i : ℤ) : ℝ)) ⬝ᵥ yDeltaq =
         -D.blockRowVal q xDeltaq yDeltaq j := by
     simp [DecomposedMIP.blockRowVal_apply, mulVec, dotProduct, Finset.sum_neg_distrib]
     ring
@@ -1333,10 +1354,8 @@ lemma DecomposedMIP.roundedDBBranchDisj_def {k : ℕ} {n ℓ m : Fin k → Type*
     D.RoundedDBBranchDisj Δ q xLPq yLPq zStarq xq yq =
       ((⌈(Δ : ℝ) * zStarq⌉ : ℝ) / (Δ : ℝ) ≤ D.blockObjective q (xq, yq) ∨
         ∃ j : mRow, D.blockRowVal q xq yq j ≤
-          ((⌈(Δ : ℝ) * D.blockRowVal q xLPq yLPq j⌉ - 1 : ℤ) : ℝ) / (Δ : ℝ)) := by
-  rfl
+          ((⌈(Δ : ℝ) * D.blockRowVal q xLPq yLPq j⌉ - 1 : ℤ) : ℝ) / (Δ : ℝ)) := by rfl
 
-@[simp]
 lemma DecomposedMIP.roundedDBBranchDisj_iff {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     {D : DecomposedMIP k n ℓ m mRow} {Δ : ℕ} {q : Fin k}
@@ -1345,8 +1364,7 @@ lemma DecomposedMIP.roundedDBBranchDisj_iff {k : ℕ} {n ℓ m : Fin k → Type*
     D.RoundedDBBranchDisj Δ q xLPq yLPq zStarq xq yq ↔
       (⌈(Δ : ℝ) * zStarq⌉ : ℝ) / (Δ : ℝ) ≤ D.blockObjective q (xq, yq) ∨
         ∃ j : mRow, D.blockRowVal q xq yq j ≤
-          ((⌈(Δ : ℝ) * D.blockRowVal q xLPq yLPq j⌉ - 1 : ℤ) : ℝ) / (Δ : ℝ) := by
-  rfl
+          ((⌈(Δ : ℝ) * D.blockRowVal q xLPq yLPq j⌉ - 1 : ℤ) : ℝ) / (Δ : ℝ) := Iff.rfl
 
 /-- Reduced rounded `Δ`DB branching disjunction when block `q`'s subproblem is infeasible
 (`section_decbranching.tex:376-379, 434-435`). -/
@@ -1365,10 +1383,8 @@ lemma DecomposedMIP.roundedInfeasibleSubproblemBranchDisj_def {k : ℕ}
     (xq : n q → ℝ) (yq : ℓ q → ℝ) :
     D.RoundedInfeasibleSubproblemBranchDisj Δ q xLPq yLPq xq yq =
       (∃ j : mRow, D.blockRowVal q xq yq j ≤
-        ((⌈(Δ : ℝ) * D.blockRowVal q xLPq yLPq j⌉ - 1 : ℤ) : ℝ) / (Δ : ℝ)) := by
-  rfl
+        ((⌈(Δ : ℝ) * D.blockRowVal q xLPq yLPq j⌉ - 1 : ℤ) : ℝ) / (Δ : ℝ)) := by rfl
 
-@[simp]
 lemma DecomposedMIP.roundedInfeasibleSubproblemBranchDisj_iff {k : ℕ}
     {n ℓ m : Fin k → Type*} {mRow : Type*} [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     {D : DecomposedMIP k n ℓ m mRow} {Δ : ℕ} {q : Fin k}
@@ -1376,8 +1392,7 @@ lemma DecomposedMIP.roundedInfeasibleSubproblemBranchDisj_iff {k : ℕ}
     {xq : n q → ℝ} {yq : ℓ q → ℝ} :
     D.RoundedInfeasibleSubproblemBranchDisj Δ q xLPq yLPq xq yq ↔
       ∃ j : mRow, D.blockRowVal q xq yq j ≤
-        ((⌈(Δ : ℝ) * D.blockRowVal q xLPq yLPq j⌉ - 1 : ℤ) : ℝ) / (Δ : ℝ) := by
-  rfl
+        ((⌈(Δ : ℝ) * D.blockRowVal q xLPq yLPq j⌉ - 1 : ℤ) : ℝ) / (Δ : ℝ) := Iff.rfl
 
 /-- Every point satisfying the rounded `Δ`DB branching disjunction satisfies the initial
 strict disjunction `(eq:branchingrule:orig)`. -/

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saori Morimoto, Makoto Katori, Tomoyuki
    Shirai, "Generalized Eigenspaces and Pseudospectra of Nonnormal and Defective Matrix-Valued
-   Dynamical Systems", arXiv:2411.06472 (v1), https://arxiv.org/abs/2411.06472. Original paper
+   Dynamical Systems", arXiv:2411.06472 (v3), https://arxiv.org/abs/2411.06472. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ to the canonical block-diagonal Jordan normal form, Jordan and resolvent expansi
 operator-norm identity, eigenvalue and generalized condition numbers, and sharp local resolvent
 norm estimates with exact infimal constants, under standard Lean axioms.
 
-## Source correspondence (`arXiv:2411.06472v1`, `MKS_KIAS_2024_e3a_submit.tex`)
+## Source correspondence (`arXiv:2411.06472v3`, `MKS_KIAS_2024_e3a_submit.tex`)
 
 - Proposition 3.2 (`thm:k0`): `finrank_maxGenEigenspace_zero_eq`,
   `genRightEigVec_span_eq_maxGenEigenspace_of_c0`, `jordanIndex_eq_maxGenEigenspaceIndex`,

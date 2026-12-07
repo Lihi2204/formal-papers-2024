@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Berfin Şimşek, Amire Bendjeddou, Daniel
    Hsu, "Learning Gaussian Multi-Index Models with Gradient Flow: Time Complexity and
-   Directional Convergence", arXiv:2411.08798 (v1), https://arxiv.org/abs/2411.08798v1. Original
+   Directional Convergence", arXiv:2411.08798 (v2), https://arxiv.org/abs/2411.08798v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 Self-contained Lean 4 counterexamples and boundary witnesses under standard Lean axioms for the
 five statement discrepancies (and one non-singularity boundary note in `SaddleToMinimum`) in
-`aistats.tex` (`arXiv:2411.08798v1`):
+`aistats.tex` (`arXiv:2411.08798v2`):
 
 1. **Erratum 1 (`thm_saddle_min_k1_counterexample`, `thm_saddle_min_morse_index`)**:
    In `thm:saddle-min` and `thm:saddle-min-app`, the strict-saddle regime omits $k \ge 2$: at

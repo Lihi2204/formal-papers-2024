@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhui Chen, Michael C. Dallaston,
    "Wavespeed selection and interstitial gap formation in an acid-mediated cancer invasion
-   model", arXiv:2411.12232 (v1), https://arxiv.org/abs/2411.12232v1. Original paper copyright (c)
+   model", arXiv:2411.12232 (v2), https://arxiv.org/abs/2411.12232v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -50,7 +50,7 @@ import TauCeti.Analysis.Normed.Operator.Exponential
 This module formalizes under standard Lean axioms the rescaled inner region ODE system
 (`\eqref{eq:innerProblem}`), its linearization at the resident equilibrium `(0, V_∞, 0)`, the
 rigorous counterexample to the sign convention in `\eqref{eq:innerProblemIC}` of
-`arXiv:2411.12232v1`, and the complete unconditional construction of the repaired fast-decay inner
+`arXiv:2411.12232v2`, and the complete unconditional construction of the repaired fast-decay inner
 trajectory and its positive far-field prefactor `A_I(V_∞)` (`\eqref{eq:UIAsymptoticBehaviour}`) for
 every `V_∞ ∈ (0, 1)`.
 
@@ -96,7 +96,7 @@ every `V_∞ ∈ (0, 1)`.
 
 ## Formalization Notes
 
-* In `arXiv:2411.12232v1` (`article.tex`, lines 416--425, `\eqref{eq:innerProblemIC}`), the
+* In `arXiv:2411.12232v2` (`article.tex`, lines 416--425, `\eqref{eq:innerProblemIC}`), the
   asymptotic boundary condition is written with a `+1` sign in front of `[Λ, V_∞ / 2, Λ²]^T e^{Λ z}`
   as `z → +∞`. Because `Λ < -1 < 0` and `V_∞ / 2 > 0`, the `+1` sign forces `U_hat(z) < 0` and
   `V(z) > V_∞` for large `z`, and backward integration hits `V = 1` in finite `z`, so no global
@@ -739,7 +739,7 @@ theorem eventually_neg_U_and_gt_V_of_positive_sign_branch {V_inf z₀ : ℝ}
     rwa [div_mul_cancel₀ _ (Real.exp_pos _).ne'] at hmul
   exact ⟨hU_neg, hV_gt, hWU_pos⟩
 
-/-- **Sign discrepancy counterexample (`\eqref{eq:innerProblemIC}` of `arXiv:2411.12232v1`)**:
+/-- **Sign discrepancy counterexample (`\eqref{eq:innerProblemIC}` of `arXiv:2411.12232v2`)**:
 for any `V_∞ ∈ (0, 1)`, no global solution `(U_hat, V, W_hat)` of `\eqref{eq:innerProblem}` on `ℝ`
 with `V z < 1` everywhere can satisfy the `+1`-signed fast-mode asymptotic condition
 `![U_hat z, V z, W_hat z] = ![0, V_∞, 0] + e^{Λ z} [Λ, V_∞ / 2, Λ²]^T + o(e^{Λ z})` as `z → +∞`

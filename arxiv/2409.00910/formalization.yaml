@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2409.00910"
     source_category: "arxiv"
     arxiv: "2409.00910"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2024-09-01"
     updated_date: "2024-09-11"
     venue: "arXiv gr-qc (2024)"

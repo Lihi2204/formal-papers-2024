@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Golsa Ghiaasi, Bruno
    Clerckx, "Localized and Distributed Beyond Diagonal Reconfigurable Intelligent Surfaces with
-   Lossy Interconnections: Modeling and Optimization", arXiv:2402.05881 (v1),
-   https://arxiv.org/abs/2402.05881v1. Original paper copyright (c) 2024 the author(s), licensed
+   Lossy Interconnections: Modeling and Optimization", arXiv:2402.05881 (v2),
+   https://arxiv.org/abs/2402.05881v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Moments
 # Rayleigh Fading Scaling Laws for Localized and Distributed BD-RIS
 
 This module formalizes the probabilistic Rayleigh-fading scaling laws from Section III of
-Nerini, Ghiaasi, and Clerckx (`arXiv:2402.05881v1`) under
+Nerini, Ghiaasi, and Clerckx (`arXiv:2402.05881v2`) under
 standard Lean axioms.
 
 The RIS-to-receiver and transmitter-to-RIS channel vectors $\mathbf{h}_R, \mathbf{h}_T$ are

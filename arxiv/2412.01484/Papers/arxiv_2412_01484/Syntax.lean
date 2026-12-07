@@ -622,10 +622,10 @@ def NoFreeBinders (φ : Form Pred Cons Nom) : Prop :=
 def IsSentence (φ : Form Pred Cons Nom) : Prop :=
   φ.freeBVars = ∅ ∧ φ.freeTVars = ∅ ∧ φ.fvars = ∅
 
-@[simp] lemma noFreeBinders_iff (φ : Form Pred Cons Nom) :
+lemma noFreeBinders_iff (φ : Form Pred Cons Nom) :
     φ.NoFreeBinders ↔ φ.freeBVars = ∅ ∧ φ.freeTVars = ∅ := Iff.rfl
 
-@[simp] lemma isSentence_iff (φ : Form Pred Cons Nom) :
+lemma isSentence_iff (φ : Form Pred Cons Nom) :
     φ.IsSentence ↔ φ.freeBVars = ∅ ∧ φ.freeTVars = ∅ ∧ φ.fvars = ∅ := Iff.rfl
 
 lemma IsSentence.noFreeBinders {φ : Form Pred Cons Nom} (h : φ.IsSentence) :

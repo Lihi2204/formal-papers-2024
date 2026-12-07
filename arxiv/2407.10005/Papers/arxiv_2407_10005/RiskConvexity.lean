@@ -22,7 +22,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 Formalizes Lemma 1 of Section 2 (`sec/setup.tex`) and Appendix A (`app/simplified.tex`):
 
 * `pgdQuadObj`, `pgdLinTerm`, `pgdConstTerm`, and `pgdRisk_eq_pgdQuadObj_add_lin_const`:
-  quadratic-linear-constant decomposition (`\eqref{cvx eq 1}`) of `pgdRisk` under
+  quadratic-linear-constant decomposition (Eq. (25)) of `pgdRisk` under
   `HasDataMoments` and `HasIndependentZeroOddNoise`.
 * `pgdRisk_strongConvexOn_iff` and `strongConvexOn_pgdQuadObj_iff`: equivalence between
   `m`-strong convexity of `pgdRisk` (under the Frobenius norm), `m`-strong convexity of
@@ -46,15 +46,15 @@ Formalizes Lemma 1 of Section 2 (`sec/setup.tex`) and Appendix A (`app/simplifie
 
 ## Source correspondence
 
-* `sec/setup.tex`: `\label{lemma cvx 1}`.
-* `app/simplified.tex`: `\eqref{cvx eq 1}` and Proof of Lemma 1.
+* `sec/setup.tex`: Lemma 1.
+* `app/simplified.tex`: Eq. (25) and Proof of Lemma 1.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -81,7 +81,7 @@ theorem pgdQuadObj_def (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ)
     (x β : Ω → Fin d → ℝ) (ξ : Ω → Fin n → ℝ) (W : Matrix (Fin d) (Fin d) ℝ) :
     pgdQuadObj P X x β ξ W =
       (∫ ω, (x ω ⬝ᵥ (W * (X ω)ᵀ * X ω).mulVec (β ω)) ^ 2 ∂P) +
-        ∫ ω, (x ω ⬝ᵥ (W * (X ω)ᵀ).mulVec (ξ ω)) ^ 2 ∂P := rfl
+        ∫ ω, (x ω ⬝ᵥ (W * (X ω)ᵀ).mulVec (ξ ω)) ^ 2 ∂P := by rfl
 
 /-- The linear term $-2\mathbb{E}[(x^\top\beta)(x^\top W X^\top X\beta) +
 \xi_{\mathrm{query}}(x^\top W X^\top\xi)]$ in the expansion of `pgdRisk`. -/
@@ -96,7 +96,7 @@ theorem pgdLinTerm_def (P : Measure Ω) (X : Ω → Matrix (Fin n) (Fin d) ℝ)
     (W : Matrix (Fin d) (Fin d) ℝ) :
     pgdLinTerm P X x β ξ ξ_query W =
       -2 * ∫ ω, ((x ω ⬝ᵥ β ω) * (x ω ⬝ᵥ (W * (X ω)ᵀ * X ω).mulVec (β ω)) +
-        ξ_query ω * (x ω ⬝ᵥ (W * (X ω)ᵀ).mulVec (ξ ω))) ∂P := rfl
+        ξ_query ω * (x ω ⬝ᵥ (W * (X ω)ᵀ).mulVec (ξ ω))) ∂P := by rfl
 
 /-- The constant (weight-independent) term
 $\mathbb{E}[(x^\top \beta)^2 + \xi_{\mathrm{query}}^2]$ in the expansion of `pgdRisk`. -/
@@ -104,7 +104,7 @@ def pgdConstTerm (P : Measure Ω) (x β : Ω → Fin d → ℝ) (ξ_query : Ω �
   ∫ ω, ((x ω ⬝ᵥ β ω) ^ 2 + (ξ_query ω) ^ 2) ∂P
 
 theorem pgdConstTerm_def (P : Measure Ω) (x β : Ω → Fin d → ℝ) (ξ_query : Ω → ℝ) :
-    pgdConstTerm P x β ξ_query = ∫ ω, ((x ω ⬝ᵥ β ω) ^ 2 + (ξ_query ω) ^ 2) ∂P := rfl
+    pgdConstTerm P x β ξ_query = ∫ ω, ((x ω ⬝ᵥ β ω) ^ 2 + (ξ_query ω) ^ 2) ∂P := by rfl
 
 private lemma pgdPred_split (W : Matrix (Fin d) (Fin d) ℝ) (X : Matrix (Fin n) (Fin d) ℝ)
     (x β : Fin d → ℝ) (ξ : Fin n → ℝ) :

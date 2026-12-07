@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Justin Lidard, Haimin Hu, Asher Hancock,
    Zixu Zhang, Albert Gimó Contreras, Vikash Modi, Jonathan DeCastro, Deepak Gopinath, Guy
    Rosman, Naomi Ehrich Leonard, María Santos, Jaime Fernández Fisac, "Blending Data-Driven
-   Priors in Dynamic Games", arXiv:2402.14174 (v1), https://arxiv.org/abs/2402.14174. Original
+   Priors in Dynamic Games", arXiv:2402.14174 (v3), https://arxiv.org/abs/2402.14174. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,8 +12,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2402_14174.LaplaceLQL
-public import Papers.arxiv_2402_14174.Riccati
+public import Papers.arxiv_2402_14174.LQLApprox
 
 /-!
 # Multi-Modal Scenario Tree Optimization, GMM Backward Pass, and Algorithm 1
@@ -22,7 +21,7 @@ Formalization of multi-modal Gaussian-mixture (*GMM*) Laplace reference approxim
 depth-indexed finite-horizon scenario trees, modified backward Riccati aggregation, linear-chain
 reduction to single-trajectory KL-LQG Riccati recursion, modified tree forward pass with line
 search, receding-horizon execution, and iterative multi-modal KLGame optimization for Lidard et
-al., *Blending Data-Driven Priors in Dynamic Games* (`arXiv:2402.14174v1`).
+al., *Blending Data-Driven Priors in Dynamic Games* (`arXiv:2402.14174v3`).
 
 ## Main declarations
 
@@ -35,21 +34,23 @@ al., *Blending Data-Driven Priors in Dynamic Games* (`arXiv:2402.14174v1`).
   `Papers.arxiv_2402_14174.branchGaussianPolicy`, `Papers.arxiv_2402_14174.nodeGMMPolicy`,
   `Papers.arxiv_2402_14174.recedingHorizonRootPolicy`,
   `Papers.arxiv_2402_14174.posSemidef_nodeZ`, `Papers.arxiv_2402_14174.posDef_branchCov`,
-  `Papers.arxiv_2402_14174.isMarkovKernel_nodeGMMPolicy`: scenario trees, backward Riccati
-  value recursion, node GMM policies, and invariants.
+  `Papers.arxiv_2402_14174.isMarkovKernel_nodeGMMPolicy`: scenario trees, inhomogeneous backward
+  Riccati value recursion, node GMM policies, and invariants.
 * `Papers.arxiv_2402_14174.ofClosedLoopGame`,
   `Papers.arxiv_2402_14174.nodeZ_ofClosedLoopGame`,
   `Papers.arxiv_2402_14174.nodez_ofClosedLoopGame`,
   `Papers.arxiv_2402_14174.recedingHorizonRootPolicy_ofClosedLoopGame_zero`: exact reduction of
   single-branch linear-chain scenario trees to `riccatiZ`, `riccatiz`, and `riccatiPolicy`.
-* `Papers.arxiv_2402_14174.TreeNominalTrajectory`, `Papers.arxiv_2402_14174.treeForwardPass`,
+* `Papers.arxiv_2402_14174.ScenarioTreeModel`, `Papers.arxiv_2402_14174.TreeNominalTrajectory`,
+  `Papers.arxiv_2402_14174.relinearizeTree`, `Papers.arxiv_2402_14174.treeForwardPass`,
   `Papers.arxiv_2402_14174.isFeasible_treeForwardPass`,
   `Papers.arxiv_2402_14174.treeForwardPass_zero`,
   `Papers.arxiv_2402_14174.mmKLGameStep`, `Papers.arxiv_2402_14174.mmKLGameLoop`,
-  `Papers.arxiv_2402_14174.mmKLGameLoop_invariants`: tree forward rollout and Algorithm 1
-  (`alg:cap`) feasibility and Markov-kernel preservation.
+  `Papers.arxiv_2402_14174.mmKLGameLoop_invariants`: full Algorithm 1 (`alg:cap`) model
+  relinearization, tree forward rollout, feasibility, and Markov-kernel preservation.
 * `Papers.arxiv_2402_14174.twoModeWitnessTree`,
-  `Papers.arxiv_2402_14174.twoModeWitnessTree_wellPosed`: concrete two-mode witness.
+  `Papers.arxiv_2402_14174.twoModeWitnessTree_wellPosed`,
+  `Papers.arxiv_2402_14174.twoModeWitnessModel_wellPosed`: concrete two-mode witness.
 
 ## Source correspondence
 
@@ -58,14 +59,20 @@ al., *Blending Data-Driven Priors in Dynamic Games* (`arXiv:2402.14174v1`).
     `gmmLaplaceReference` and its Gaussian-mixture properties.
   * Lines 712–742 (Scenario Tree & Modified Backward Pass): `ScenarioNodeData`, `ScenarioTree`,
     `nodeZ`, `nodez`, `aggZ`, `aggz`, `branchGaussianPolicy`, `nodeGMMPolicy`, and invariants.
-  * Lines 744–788 (Modified Forward Pass, Receding Horizon, and Algorithm 1 `\label{alg:cap}`):
-    `ofClosedLoopGame`, `TreeNominalTrajectory`, `treeForwardPass`, `recedingHorizonRootPolicy`,
-    `mmKLGameStep`, `mmKLGameLoop`, and `mmKLGameLoop_invariants`.
+  * Lines 744–788 (Modified Forward Pass, Receding Horizon, and Algorithm 1):
+    `ofClosedLoopGame`, `ScenarioTreeModel`, `TreeNominalTrajectory`, `relinearizeTree`,
+    `treeForwardPass`, `recedingHorizonRootPolicy`, `mmKLGameStep`, `mmKLGameLoop`, and
+    `mmKLGameLoop_invariants`.
 
 ## Formalization Notes
 
-None in this section; linear-chain equivalence carries
-`ClosedLoopKLLQGGame.HasUniqueRiccatiSolution` from `Papers.arxiv_2402_14174.Riccati`.
+* Linear-chain equivalence (`ofClosedLoopGame`) carries
+  `ClosedLoopKLLQGGame.HasUniqueRiccatiSolution` from `Papers.arxiv_2402_14174.Riccati`.
+* `ScenarioNodeData` carries both second-order cost Hessians `(Q, R)` and first-order cost
+  gradients `(q, r)` via `InhomogeneousKLLQGGame`, and `relinearizeNodeData`, `relinearizeTree`,
+  and `mmKLGameStep` recompute linearized dynamics `(A, B)`, quadraticized stage costs
+  `(Q, R, q, r)`, and closed-loop Laplace reference parameters `(refGain, refOffset, refCov)`
+  around the current nominal trajectory at every Algorithm 1 iteration.
 -/
 
 public section
@@ -139,9 +146,9 @@ end GMMLaplace
 /-! ### 2. Depth-Indexed Finite-Horizon Scenario Tree and Modified Backward Pass -/
 
 /-- Node-stage data for a scenario tree node with `k` outgoing mode branches: linearized stage
-dynamics `(A, B)`, quadratic stage costs `(Q, R)`, disturbance covariance `distCov`, KL weights
-`regWeight`, per-player simplex branching weights `alpha`, and per-branch closed-loop Gaussian
-reference policy parameters `(refGain, refOffset, refCov)`. -/
+dynamics `(A, B)`, quadratic stage costs `(Q, R)`, linear cost gradients `(q, r)`, disturbance
+covariance `distCov`, KL weights `regWeight`, per-player simplex branching weights `alpha`, and
+per-branch closed-loop Gaussian reference policy parameters `(refGain, refOffset, refCov)`. -/
 @[ext]
 structure ScenarioNodeData (ι : Type*) (nx : Type*) [Fintype nx] [DecidableEq nx]
     (m : ι → Type*) [∀ i, Fintype (m i)] [∀ i, DecidableEq (m i)] (k : ℕ) where
@@ -155,6 +162,10 @@ structure ScenarioNodeData (ι : Type*) (nx : Type*) [Fintype nx] [DecidableEq n
   Q : ι → Matrix nx nx ℝ
   /-- Quadratic control cost matrices $R^{ij}$. -/
   R : ι → ∀ j, Matrix (m j) (m j) ℝ
+  /-- Linear state cost gradients $q^i$. -/
+  q : ι → 𝔼 nx
+  /-- Linear control cost gradients $r^{ij}$. -/
+  r : ι → ∀ j, 𝔼 (m j)
   /-- Positive KL regularization weights $\lambda^i > 0$. -/
   regWeight : ι → ℝ
   /-- Branching mixture weights $w^{i,c}$ over child scenarios $c \in \mathrm{Fin}\,k$. -/
@@ -240,6 +251,34 @@ def ScenarioNodeData.toStageGame {k : ℕ} (data : ScenarioNodeData ι nx m k)
     (g : ∀ i, Matrix (m i) nx ℝ) (o : ∀ i, 𝔼 (m i)) (c : ∀ i, Matrix (m i) (m i) ℝ)
     (i : ι) (t : Fin 1) : (d.toStageGame g o c).refCov i t = c i := by rfl
 
+/-- Single-stage `InhomogeneousKLLQGGame ι 0 nx m` associated with node parameters `data`
+(including first-order gradients `(q, r)`) and closed-loop reference `(refG, refOff, refCov)`. -/
+def ScenarioNodeData.toInhomStageGame {k : ℕ} (data : ScenarioNodeData ι nx m k)
+    (refG : ∀ i, Matrix (m i) nx ℝ) (refOff : ∀ i, 𝔼 (m i))
+    (refCov : ∀ i, Matrix (m i) (m i) ℝ) : InhomogeneousKLLQGGame ι 0 nx m where
+  toClosedLoopKLLQGGame := data.toStageGame refG refOff refCov
+  dynDrift := 0
+  q i _ := data.q i
+  r i j _ := data.r i j
+  c0 := 0
+
+@[simp] lemma ScenarioNodeData.toInhomStageGame_toClosedLoop {k : ℕ}
+    (d : ScenarioNodeData ι nx m k) (g : ∀ i, Matrix (m i) nx ℝ) (o : ∀ i, 𝔼 (m i))
+    (c : ∀ i, Matrix (m i) (m i) ℝ) :
+    (d.toInhomStageGame g o c).toClosedLoopKLLQGGame = d.toStageGame g o c := by rfl
+@[simp] lemma ScenarioNodeData.toInhomStageGame_dynDrift {k : ℕ}
+    (d : ScenarioNodeData ι nx m k) (g : ∀ i, Matrix (m i) nx ℝ) (o : ∀ i, 𝔼 (m i))
+    (c : ∀ i, Matrix (m i) (m i) ℝ) : (d.toInhomStageGame g o c).dynDrift = 0 := by rfl
+@[simp] lemma ScenarioNodeData.toInhomStageGame_q {k : ℕ} (d : ScenarioNodeData ι nx m k)
+    (g : ∀ i, Matrix (m i) nx ℝ) (o : ∀ i, 𝔼 (m i)) (c : ∀ i, Matrix (m i) (m i) ℝ)
+    (i : ι) (t : Fin 1) : (d.toInhomStageGame g o c).q i t = d.q i := by rfl
+@[simp] lemma ScenarioNodeData.toInhomStageGame_r {k : ℕ} (d : ScenarioNodeData ι nx m k)
+    (g : ∀ i, Matrix (m i) nx ℝ) (o : ∀ i, 𝔼 (m i)) (c : ∀ i, Matrix (m i) (m i) ℝ)
+    (i j : ι) (t : Fin 1) : (d.toInhomStageGame g o c).r i j t = d.r i j := by rfl
+@[simp] lemma ScenarioNodeData.toInhomStageGame_c0 {k : ℕ} (d : ScenarioNodeData ι nx m k)
+    (g : ∀ i, Matrix (m i) nx ℝ) (o : ∀ i, 𝔼 (m i)) (c : ∀ i, Matrix (m i) (m i) ℝ) :
+    (d.toInhomStageGame g o c).c0 = 0 := by rfl
+
 /-- Well-posedness of the single-stage game `data.toStageGame refG refOff refCov`. -/
 theorem ScenarioNodeData.WellPosed.toStageGame [Fintype ι] {k : ℕ}
     {data : ScenarioNodeData ι nx m k} (hdata : data.WellPosed)
@@ -322,17 +361,17 @@ lemma nodeStageGain_def {k : ℕ} (data : ScenarioNodeData ι nx m k)
     nodeStageGain data refG refCov Znext =
       stageGain (data.toStageGame refG 0 refCov) 0 Znext := by rfl
 
-/-- Single-stage Riccati affine offsets at node `data` for continuation `(Znext, znext)` and
-reference `(refOff, refCov)`. -/
+/-- Single-stage Riccati affine offsets at node `data` for continuation `(Znext, znext)`,
+linear cost gradients `data.r`, and reference `(refOff, refCov)`. -/
 noncomputable def nodeStageOffset {k : ℕ} (data : ScenarioNodeData ι nx m k)
     (refOff : ∀ i, 𝔼 (m i)) (refCov : ∀ i, Matrix (m i) (m i) ℝ)
     (Znext : ι → Matrix nx nx ℝ) (znext : ι → 𝔼 nx) : ∀ i, 𝔼 (m i) :=
-  stageOffset (data.toStageGame 0 refOff refCov) 0 Znext znext
+  inhomStageOffset (data.toInhomStageGame 0 refOff refCov) 0 Znext znext
 lemma nodeStageOffset_def {k : ℕ} (data : ScenarioNodeData ι nx m k)
     (refOff : ∀ i, 𝔼 (m i)) (refCov : ∀ i, Matrix (m i) (m i) ℝ)
     (Znext : ι → Matrix nx nx ℝ) (znext : ι → 𝔼 nx) :
     nodeStageOffset data refOff refCov Znext znext =
-      stageOffset (data.toStageGame 0 refOff refCov) 0 Znext znext := by rfl
+      inhomStageOffset (data.toInhomStageGame 0 refOff refCov) 0 Znext znext := by rfl
 
 end NodeOperators
 
@@ -402,8 +441,9 @@ private noncomputable def nodeValueState :
       let refG := aggRefGain data; let refOff := aggRefOffset data; let refC := aggRefCov data
       let Kagg := nodeStageGain data refG refC aggZ
       let κagg := nodeStageOffset data refOff refC aggZ aggz
-      let Gagg := data.toStageGame refG refOff refC
-      (fun i ↦ stepZ Gagg i 0 (aggZ i) Kagg, fun i ↦ stepz Gagg i 0 (aggZ i) (aggz i) Kagg κagg)
+      let Gagg := data.toInhomStageGame refG refOff refC
+      (fun i ↦ stepZ Gagg.toClosedLoopKLLQGGame i 0 (aggZ i) Kagg,
+        fun i ↦ inhomStepz Gagg i 0 (aggZ i) (aggz i) Kagg κagg)
 
 /-- Recursive quadratic value matrices $Z^{i,n}$ computed in the scenario-tree backward pass. -/
 noncomputable def nodeZ {d : ℕ} (t : ScenarioTree ι nx m d) : ι → Matrix nx nx ℝ :=
@@ -453,10 +493,10 @@ lemma nodeAggOffset_def {d k : ℕ} (data : ScenarioNodeData ι nx m k)
     nodeAggOffset data child = nodeStageOffset data (aggRefOffset data) (aggRefCov data)
       (aggZ data child) (aggz data child) := by rfl
 
-@[simp] lemma nodeZ_leaf (i : ι) : nodeZ (ScenarioTree.leaf : ScenarioTree ι nx m 0) i = 0 := by
-  rfl
-@[simp] lemma nodez_leaf (i : ι) : nodez (ScenarioTree.leaf : ScenarioTree ι nx m 0) i = 0 := by
-  rfl
+@[simp] lemma nodeZ_leaf (i : ι) :
+    nodeZ (ScenarioTree.leaf : ScenarioTree ι nx m 0) i = 0 := by rfl
+@[simp] lemma nodez_leaf (i : ι) :
+    nodez (ScenarioTree.leaf : ScenarioTree ι nx m 0) i = 0 := by rfl
 @[simp] lemma nodeZ_branch {d k : ℕ} (hk : 0 < k) (data : ScenarioNodeData ι nx m k)
     (child : Fin k → ScenarioTree ι nx m d) (i : ι) :
     nodeZ (ScenarioTree.branch hk data child) i =
@@ -465,7 +505,7 @@ lemma nodeAggOffset_def {d k : ℕ} (data : ScenarioNodeData ι nx m k)
 @[simp] lemma nodez_branch {d k : ℕ} (hk : 0 < k) (data : ScenarioNodeData ι nx m k)
     (child : Fin k → ScenarioTree ι nx m d) (i : ι) :
     nodez (ScenarioTree.branch hk data child) i =
-      stepz (data.toStageGame (aggRefGain data) (aggRefOffset data) (aggRefCov data))
+      inhomStepz (data.toInhomStageGame (aggRefGain data) (aggRefOffset data) (aggRefCov data))
         i 0 (aggZ data child i) (aggz data child i)
         (nodeAggGain data child) (nodeAggOffset data child) := by rfl
 
@@ -515,7 +555,7 @@ lemma branchGaussianPolicy_def {d k : ℕ} (data : ScenarioNodeData ι nx m k)
     branchGaussianPolicy data child c i x =
       multivariateGaussian (-(branchGain data child c i)ᴸ x - branchOffset data child c i)
         (branchCov data child c i) := by
-  rw [branchGaussianPolicy_def, affineGaussianKernel_apply]
+  rw [branchGaussianPolicy_def data, affineGaussianKernel_apply]
 
 /-- Multi-modal GMM approximate FBNE feedback policy $\pi^{i,n,*}(\cdot \mid x) =
 \sum_{c} w^{i,c} \mathcal{N}(-K^{i,c} x - \kappa^{i,c}, \Sigma^{i,c})$ at a non-leaf node. -/
@@ -530,7 +570,7 @@ lemma nodeGMMPolicy_def {d k : ℕ} (data : ScenarioNodeData ι nx m k)
     (child : Fin k → ScenarioTree ι nx m d) (i : ι) (x : 𝔼 nx) :
     nodeGMMPolicy data child i x =
       ∑ c, ENNReal.ofReal (data.alpha i c) • branchGaussianPolicy data child c i x := by
-  rw [nodeGMMPolicy_def, mixtureKernel_apply]
+  rw [nodeGMMPolicy_def data, mixtureKernel_apply]
 
 /-- Receding-horizon root GMM feedback policy $\pi^{i,r,*}(\cdot \mid x)$ extracted from the root
 of any non-leaf `ScenarioTree ι nx m (d + 1)`. -/
@@ -549,16 +589,13 @@ theorem posSemidef_nodeZ : ∀ {d : ℕ} {t : ScenarioTree ι nx m d}, t.WellPos
   | 0, .leaf, _, i => by simp [Matrix.PosSemidef.zero]
   | _ + 1, .branch hk data child, ht, i => by
       rw [ScenarioTree.wellPosed_branch] at ht
-      obtain ⟨hdata, hchild⟩ := ht
-      rw [nodeZ_branch]
+      obtain ⟨hdata, hchild⟩ := ht; rw [nodeZ_branch]
       have hagg : (aggZ data child i).PosSemidef := by
         rw [aggZ]
-        exact Matrix.posSemidef_sum Finset.univ fun c _ ↦
-          (posSemidef_nodeZ (hchild c) i).smul
-            (((isSimplexWeights_iff).mp (hdata.alpha_simplex i)).1 c)
-      have href : ∀ j, (aggRefCov data j).PosDef := fun j ↦ posDef_aggRefCov hk hdata j
-      exact posSemidef_stepZ (hdata.toStageGame (aggRefGain data) (aggRefOffset data) href) i 0
-        hagg (nodeAggGain data child)
+        exact Matrix.posSemidef_sum Finset.univ fun c _ ↦ (posSemidef_nodeZ (hchild c) i).smul
+          (((isSimplexWeights_iff).mp (hdata.alpha_simplex i)).1 c)
+      exact posSemidef_stepZ (hdata.toStageGame (aggRefGain data) (aggRefOffset data)
+        (fun j ↦ posDef_aggRefCov hk hdata j)) i 0 hagg (nodeAggGain data child)
 
 /-- Under `ScenarioTree.WellPosed`, every per-branch equilibrium control covariance
 `branchCov data child c i` is positive definite. -/
@@ -566,8 +603,7 @@ theorem posDef_branchCov {d k : ℕ} {data : ScenarioNodeData ι nx m k}
     {child : Fin k → ScenarioTree ι nx m d} (hdata : data.WellPosed)
     (hchild : ∀ c, (child c).WellPosed) (c : Fin k) (i : ι) :
     (branchCov data child c i).PosDef :=
-  posDef_branchGaussianCov hdata (fun j ↦ hdata.refCov_pd j c)
-    (posSemidef_nodeZ (hchild c) i) i
+  posDef_branchGaussianCov hdata (fun j ↦ hdata.refCov_pd j c) (posSemidef_nodeZ (hchild c) i) i
 
 /-- Every per-branch Gaussian feedback policy component `branchGaussianPolicy data child c i` is a
 Markov kernel. -/
@@ -581,18 +617,15 @@ Markov kernel. -/
 theorem isMarkovKernel_nodeGMMPolicy {d k : ℕ} {data : ScenarioNodeData ι nx m k}
     (hdata : data.WellPosed) (child : Fin k → ScenarioTree ι nx m d) (i : ι) :
     IsMarkovKernel (nodeGMMPolicy data child i) := by
-  rw [nodeGMMPolicy_def]
-  exact isMarkovKernel_mixtureKernel (hdata.alpha_simplex i) _
+  rw [nodeGMMPolicy_def]; exact isMarkovKernel_mixtureKernel (hdata.alpha_simplex i) _
 
 /-- For every well-posed non-leaf scenario tree `t : ScenarioTree ι nx m (d + 1)`, the receding-
 horizon root policy `recedingHorizonRootPolicy t i` is a Markov kernel. -/
 theorem isMarkovKernel_recedingHorizonRootPolicy {d : ℕ} {t : ScenarioTree ι nx m (d + 1)}
-    (ht : t.WellPosed) (i : ι) :
-    IsMarkovKernel (recedingHorizonRootPolicy t i) := by
+    (ht : t.WellPosed) (i : ι) : IsMarkovKernel (recedingHorizonRootPolicy t i) := by
   cases t with
-  | branch hk data child =>
-      rw [ScenarioTree.wellPosed_branch] at ht
-      rw [recedingHorizonRootPolicy_branch]
+  | branch _ _ child =>
+      rw [ScenarioTree.wellPosed_branch] at ht; rw [recedingHorizonRootPolicy_branch]
       exact isMarkovKernel_nodeGMMPolicy ht.1 child i
 
 end TreeBackwardPass
@@ -613,6 +646,8 @@ def closedLoopStageNodeData (G : ClosedLoopKLLQGGame ι T nx m) (t : Fin (T + 1)
   B i := G.B i t
   Q i := G.Q i t
   R i j := G.R i j t
+  q := 0
+  r := 0
   regWeight := G.regWeight
   alpha _ _ := 1
   refGain i _ := G.refGain i t
@@ -629,6 +664,10 @@ def closedLoopStageNodeData (G : ClosedLoopKLLQGGame ι T nx m) (t : Fin (T + 1)
     (t : Fin (T + 1)) (i : ι) : (closedLoopStageNodeData G t).Q i = G.Q i t := by rfl
 @[simp] lemma closedLoopStageNodeData_R (G : ClosedLoopKLLQGGame ι T nx m)
     (t : Fin (T + 1)) (i j : ι) : (closedLoopStageNodeData G t).R i j = G.R i j t := by rfl
+@[simp] lemma closedLoopStageNodeData_q (G : ClosedLoopKLLQGGame ι T nx m)
+    (t : Fin (T + 1)) : (closedLoopStageNodeData G t).q = 0 := by rfl
+@[simp] lemma closedLoopStageNodeData_r (G : ClosedLoopKLLQGGame ι T nx m)
+    (t : Fin (T + 1)) : (closedLoopStageNodeData G t).r = 0 := by rfl
 @[simp] lemma closedLoopStageNodeData_regWeight (G : ClosedLoopKLLQGGame ι T nx m)
     (t : Fin (T + 1)) : (closedLoopStageNodeData G t).regWeight = G.regWeight := by rfl
 @[simp] lemma closedLoopStageNodeData_alpha (G : ClosedLoopKLLQGGame ι T nx m)
@@ -719,9 +758,10 @@ private lemma stepZ_closedLoopStage (G : ClosedLoopKLLQGGame ι T nx m) (i : ι)
 private lemma stepz_closedLoopStage (G : ClosedLoopKLLQGGame ι T nx m) (i : ι)
     (t : Fin (T + 1)) (Znext : Matrix nx nx ℝ) (znext : 𝔼 nx)
     (K : ∀ j, Matrix (m j) nx ℝ) (κ : ∀ j, 𝔼 (m j)) :
-    stepz ((closedLoopStageNodeData G t).toStageGame
+    inhomStepz ((closedLoopStageNodeData G t).toInhomStageGame
         (fun j ↦ G.refGain j t) (fun j ↦ G.refOffset j t) (fun j ↦ G.refCov j t))
         i 0 Znext znext K κ = stepz G i t Znext znext K κ := by
+  rw [inhomStepz_eq_stepz_of_zero i 0 Znext znext K κ rfl rfl (fun _ ↦ rfl)]
   simp [stepz_def, closedLoopA_def, closedLoopDrift_def]
 
 end LinearChainNoDecEq
@@ -763,20 +803,21 @@ private lemma nodeStageOffset_closedLoopStage (G : ClosedLoopKLLQGGame ι T nx m
     (hbij : Function.Bijective (coupledRiccatiLin G t Znext)) :
     nodeStageOffset (closedLoopStageNodeData G t) (fun i ↦ G.refOffset i t)
       (fun i ↦ G.refCov i t) Znext znext = stageOffset G t Znext znext := by
-  let G0 := (closedLoopStageNodeData G t).toStageGame 0 (fun i ↦ G.refOffset i t)
+  let G0 := (closedLoopStageNodeData G t).toInhomStageGame 0 (fun i ↦ G.refOffset i t)
     (fun i ↦ G.refCov i t)
-  have hLin : coupledRiccatiLin G0 0 Znext = coupledRiccatiLin G t Znext := by
+  have hLin : coupledRiccatiLin G0.toClosedLoopKLLQGGame 0 Znext = coupledRiccatiLin G t Znext := by
     ext v i; simp [G0, coupledRiccatiLin_apply]
-  have hbij0 : Function.Bijective (coupledRiccatiLin G0 0 Znext) := by rwa [hLin]
-  have hsol0 := (isStageRiccatiSolution_iff_coupledRiccatiLin G0 0 Znext znext _ _).mp
-    (isStageRiccatiSolution_stageGain_stageOffset znext hbij0)
+  have hbij0 : Function.Bijective (coupledRiccatiLin G0.toClosedLoopKLLQGGame 0 Znext) := by
+    rwa [hLin]
+  rw [nodeStageOffset, inhomStageOffset_eq_stageOffset_of_zero (G := G0) znext hbij0 rfl
+    (fun _ ↦ rfl)]
+  have hsol0 := (isStageRiccatiSolution_iff_coupledRiccatiLin G0.toClosedLoopKLLQGGame 0 Znext
+    znext _ _).mp (isStageRiccatiSolution_stageGain_stageOffset znext hbij0)
   have hsolG := (isStageRiccatiSolution_iff_coupledRiccatiLin G t Znext znext _ _).mp
     (isStageRiccatiSolution_stageGain_stageOffset znext hbij)
-  have h2 := hsol0.2
-  simp only [G0, ScenarioNodeData.toStageGame_B, ScenarioNodeData.toStageGame_regWeight,
-    ScenarioNodeData.toStageGame_refCov, ScenarioNodeData.toStageGame_refOffset,
-    closedLoopStageNodeData_B, closedLoopStageNodeData_regWeight] at h2
-  rw [hLin] at h2
+  have h2 : (coupledRiccatiLin G t Znext) (stageOffset G0.toClosedLoopKLLQGGame 0 Znext znext) =
+      fun i ↦ (G.B i t)ᵀᴸ (znext i) + G.regWeight i • (G.refCov i t)⁻¹ᴸ (G.refOffset i t) := by
+    rw [← hLin, hsol0.2]; funext i; simp [G0]
   exact hbij.injective (h2.trans hsolG.2.symm)
 
 /-- Under `G.HasUniqueRiccatiSolution`, `nodeZ` and `nodez` on `ofClosedLoopGameFrom G d hd`
@@ -786,17 +827,14 @@ theorem nodeZ_nodez_ofClosedLoopGameFrom {G : ClosedLoopKLLQGGame ι T nx m}
     ∀ (d : ℕ) (hd : d ≤ T + 1),
       nodeZ (ofClosedLoopGameFrom G d hd) = riccatiZ G ⟨T + 1 - d, by omega⟩ ∧
       nodez (ofClosedLoopGameFrom G d hd) = riccatiz G ⟨T + 1 - d, by omega⟩
-  | 0, hd => by
+  | 0, _ => by
       have hs : (⟨T + 1 - 0, by omega⟩ : Fin (T + 2)) = Fin.last (T + 1) := by ext; simp
-      refine ⟨funext fun i ↦ ?_, funext fun i ↦ ?_⟩
-      · rw [hs, riccatiZ_last]; rfl
-      · rw [hs, riccatiz_last]; rfl
+      exact ⟨funext fun i ↦ by rw [hs, riccatiZ_last]; rfl,
+        funext fun i ↦ by rw [hs, riccatiz_last]; rfl⟩
   | d + 1, hd => by
       let t : Fin (T + 1) := ⟨T - d, by omega⟩
-      have hsucc : (⟨T + 1 - d, by omega⟩ : Fin (T + 2)) = t.succ := by
-        ext; simp [t]; omega
-      have hcast : (⟨T + 1 - (d + 1), by omega⟩ : Fin (T + 2)) = t.castSucc := by
-        ext; simp [t]
+      have hsucc : (⟨T + 1 - d, by omega⟩ : Fin (T + 2)) = t.succ := by ext; simp [t]; omega
+      have hcast : (⟨T + 1 - (d + 1), by omega⟩ : Fin (T + 2)) = t.castSucc := by ext; simp [t]
       obtain ⟨ihZ, ihz⟩ := nodeZ_nodez_ofClosedLoopGameFrom hsol d (Nat.le_of_succ_le hd)
       rw [hsucc] at ihZ ihz
       have haggZ : aggZ (closedLoopStageNodeData G t)
@@ -809,13 +847,11 @@ theorem nodeZ_nodez_ofClosedLoopGameFrom {G : ClosedLoopKLLQGGame ι T nx m}
       have hK : nodeAggGain (closedLoopStageNodeData G t)
           (fun _ ↦ ofClosedLoopGameFrom G d (Nat.le_of_succ_le hd)) = riccatiGain G t := by
         rw [nodeAggGain, aggRefGain_closedLoopStage, aggRefCov_closedLoopStage, haggZ,
-          riccatiGain_def]
-        exact nodeStageGain_closedLoopStage G t hbij
+          riccatiGain_def]; exact nodeStageGain_closedLoopStage G t hbij
       have hκ : nodeAggOffset (closedLoopStageNodeData G t)
           (fun _ ↦ ofClosedLoopGameFrom G d (Nat.le_of_succ_le hd)) = riccatiOffset G t := by
         rw [nodeAggOffset, aggRefOffset_closedLoopStage, aggRefCov_closedLoopStage, haggZ, haggz,
-          riccatiOffset_def]
-        exact nodeStageOffset_closedLoopStage G t (riccatiz G t.succ) hbij
+          riccatiOffset_def]; exact nodeStageOffset_closedLoopStage G t (riccatiz G t.succ) hbij
       refine ⟨funext fun i ↦ ?_, funext fun i ↦ ?_⟩
       · rw [hcast, riccatiZ_castSucc]
         change nodeZ (ScenarioTree.branch Nat.zero_lt_one (closedLoopStageNodeData G t)
@@ -845,15 +881,13 @@ private lemma nodeZ_nodez_ofClosedLoopGame {G : ClosedLoopKLLQGGame ι T nx m}
 `ofClosedLoopGame G s` equals `riccatiZ G s` at every stage `s : Fin (T + 2)`. -/
 theorem nodeZ_ofClosedLoopGame {G : ClosedLoopKLLQGGame ι T nx m}
     (hsol : G.HasUniqueRiccatiSolution) (s : Fin (T + 2)) :
-    nodeZ (ofClosedLoopGame G s) = riccatiZ G s :=
-  (nodeZ_nodez_ofClosedLoopGame hsol s).1
+    nodeZ (ofClosedLoopGame G s) = riccatiZ G s := (nodeZ_nodez_ofClosedLoopGame hsol s).1
 
 /-- **Linear-chain linear value equivalence**: under `G.HasUniqueRiccatiSolution`, `nodez` of
 `ofClosedLoopGame G s` equals `riccatiz G s` at every stage `s : Fin (T + 2)`. -/
 theorem nodez_ofClosedLoopGame {G : ClosedLoopKLLQGGame ι T nx m}
     (hsol : G.HasUniqueRiccatiSolution) (s : Fin (T + 2)) :
-    nodez (ofClosedLoopGame G s) = riccatiz G s :=
-  (nodeZ_nodez_ofClosedLoopGame hsol s).2
+    nodez (ofClosedLoopGame G s) = riccatiz G s := (nodeZ_nodez_ofClosedLoopGame hsol s).2
 
 private lemma nodeGMMPolicy_closedLoop_core {G : ClosedLoopKLLQGGame ι T nx m}
     (hsol : G.HasUniqueRiccatiSolution) (t : Fin (T + 1)) (d : ℕ)
@@ -867,8 +901,7 @@ private lemma nodeGMMPolicy_closedLoop_core {G : ClosedLoopKLLQGGame ι T nx m}
     rw [branchOffset, hZ, hz, riccatiOffset_def]
     exact nodeStageOffset_closedLoopStage G t (riccatiz G t.succ) hbij
   have hcov : branchCov (closedLoopStageNodeData G t) child 0 i = riccatiCov G t i := by
-    simp [branchCov, branchGaussianCov_def, eqCov_def, playerControlHessian_def, hZ,
-      riccatiCov_def]
+    simp [branchCov, branchGaussianCov_def, eqCov_def, playerControlHessian_def, hZ, riccatiCov_def]
   ext x s hs
   simp only [nodeGMMPolicy_apply, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton,
     closedLoopStageNodeData_alpha, ENNReal.ofReal_one, one_smul, branchGaussianPolicy_apply, hK,
@@ -879,8 +912,8 @@ GMM policy `nodeGMMPolicy` of the linear-chain branch at stage `t` coincides wit
 i t`. -/
 theorem nodeGMMPolicy_closedLoopStage {G : ClosedLoopKLLQGGame ι T nx m}
     (hsol : G.HasUniqueRiccatiSolution) (t : Fin (T + 1)) (i : ι) :
-    nodeGMMPolicy (closedLoopStageNodeData G t)
-        (fun _ ↦ ofClosedLoopGame G t.succ) i = riccatiPolicy G i t :=
+    nodeGMMPolicy (closedLoopStageNodeData G t) (fun _ ↦ ofClosedLoopGame G t.succ) i =
+      riccatiPolicy G i t :=
   nodeGMMPolicy_closedLoop_core hsol t _ _ (nodeZ_ofClosedLoopGame hsol t.succ)
     (nodez_ofClosedLoopGame hsol t.succ) i
 
@@ -892,12 +925,10 @@ theorem recedingHorizonRootPolicy_ofClosedLoopGameFrom {G : ClosedLoopKLLQGGame 
     recedingHorizonRootPolicy (ofClosedLoopGameFrom G (T - t + 1) (by omega)) i =
       riccatiPolicy G i t := by
   have ht_le : (t : ℕ) ≤ T := Nat.lt_succ_iff.mp t.isLt
-  have ht_eq : (⟨T - (T - (t : ℕ)), by omega⟩ : Fin (T + 1)) = t := by
-    ext; simp only []; omega
+  have ht_eq : (⟨T - (T - (t : ℕ)), by omega⟩ : Fin (T + 1)) = t := by ext; simp only []; omega
   have hsucc : (⟨T + 1 - (T - (t : ℕ)), by omega⟩ : Fin (T + 2)) = t.succ := by
     ext; simp only [Fin.val_succ]; omega
-  have hsub := nodeZ_nodez_ofClosedLoopGameFrom hsol (T - t) (by omega)
-  rw [hsucc] at hsub
+  have hsub := nodeZ_nodez_ofClosedLoopGameFrom hsol (T - t) (by omega); rw [hsucc] at hsub
   rw [ofClosedLoopGameFrom, ht_eq, recedingHorizonRootPolicy_branch]
   exact nodeGMMPolicy_closedLoop_core hsol t _ _ hsub.1 hsub.2 i
 
@@ -934,24 +965,22 @@ def TreeNominalTrajectory.rootState :
   | _, .leaf xBar => xBar
   | _, .branch xBar _ _ => xBar
 @[simp] lemma TreeNominalTrajectory.rootState_leaf (xBar : 𝔼 nx) :
-    (TreeNominalTrajectory.leaf xBar : TreeNominalTrajectory ι nx m 0).rootState = xBar := by
-  rfl
+    (TreeNominalTrajectory.leaf xBar : TreeNominalTrajectory ι nx m 0).rootState = xBar := by rfl
 @[simp] lemma TreeNominalTrajectory.rootState_branch {d k : ℕ} (xBar : 𝔼 nx)
     (uBar : Fin k → ∀ i, 𝔼 (m i)) (child : Fin k → TreeNominalTrajectory ι nx m d) :
     (TreeNominalTrajectory.branch xBar uBar child).rootState = xBar := by rfl
 
 /-- Dynamic feasibility of a `TreeNominalTrajectory` along deterministic depth-indexed transition
 dynamics `dyn d`. -/
-def TreeNominalTrajectory.IsFeasible
-    (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx) :
+def TreeNominalTrajectory.IsFeasible (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx) :
     ∀ {d : ℕ}, TreeNominalTrajectory ι nx m d → Prop
   | 0, .leaf _ => True
   | d + 1, .branch xBar uBar child =>
       ∀ c, (child c).rootState = dyn d xBar (uBar c) ∧ (child c).IsFeasible dyn
 @[simp] lemma TreeNominalTrajectory.isFeasible_leaf
     (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx) (xBar : 𝔼 nx) :
-    (TreeNominalTrajectory.leaf xBar : TreeNominalTrajectory ι nx m 0).IsFeasible dyn ↔
-      True := by rfl
+    (TreeNominalTrajectory.leaf xBar : TreeNominalTrajectory ι nx m 0).IsFeasible dyn ↔ True := by
+  rfl
 @[simp] lemma TreeNominalTrajectory.isFeasible_branch
     (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx) {d k : ℕ} (xBar : 𝔼 nx)
     (uBar : Fin k → ∀ i, 𝔼 (m i)) (child : Fin k → TreeNominalTrajectory ι nx m d) :
@@ -959,6 +988,22 @@ def TreeNominalTrajectory.IsFeasible
       ∀ c, (child c).rootState = dyn d xBar (uBar c) ∧ (child c).IsFeasible dyn := by rfl
 
 end TreeTrajectory
+
+/-- Full nonlinear multi-modal game model underlying Algorithm 1 (`alg:cap`): depth-indexed
+transition dynamics, player stage costs, state- and mode-indexed reference densities, and
+closed-loop reference gains and offsets. -/
+structure ScenarioTreeModel (ι : Type*) (nx : Type*) [Fintype nx] [DecidableEq nx]
+    (m : ι → Type*) [∀ i, Fintype (m i)] [∀ i, DecidableEq (m i)] where
+  /-- Depth-indexed deterministic state transition dynamics $f_d(x, u)$. -/
+  dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx
+  /-- Depth-indexed player stage costs $l^i_d(x, u)$. -/
+  stageCost : ι → ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → ℝ
+  /-- State- and mode-indexed reference action density $p^{i,c}_d(\cdot \mid x)$. -/
+  refDensity : ∀ i, ℕ → ℕ → 𝔼 nx → 𝔼 (m i) → ℝ
+  /-- Closed-loop reference feedback gain $\tilde{K}^{i,c}_d$ in world coordinates. -/
+  refGain : ∀ i, ℕ → ℕ → Matrix (m i) nx ℝ
+  /-- Closed-loop reference offset $\tilde{\kappa}^{i,c}_d$ in world coordinates. -/
+  refOffset : ∀ i, ℕ → ℕ → 𝔼 (m i)
 
 section TreeForwardPass
 
@@ -985,70 +1030,75 @@ section Relinearize
 
 variable [DecidableEq ι]
 
-/-- Node-level Jacobian relinearization around `(xBar, uBar)` using `linearizedA` and
-`linearizedB` at the `alpha`-averaged reference control. -/
-noncomputable def relinearizeNodeData {k : ℕ} (f : 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx)
+/-- Uniform Hessian and Laplace-precision well-posedness of a `ScenarioTreeModel`. -/
+structure ScenarioTreeModel.WellPosed [Fintype ι] (model : ScenarioTreeModel ι nx m) : Prop where
+  Q_psd : ∀ i d x u, (quadraticizedCostQ (model.stageCost i d) x u).PosSemidef
+  R_offDiag_psd : ∀ i j, j ≠ i → ∀ d x u,
+    (quadraticizedCostR (model.stageCost i d) j x u).PosSemidef
+  R_diag_pd : ∀ i d x u, (quadraticizedCostR (model.stageCost i d) i x u).PosDef
+  refPrec_pd : ∀ i d c x, (laplacePrecision (model.refDensity i d c x)
+    (-(model.refGain i d c)ᴸ x - model.refOffset i d c)).PosDef
+
+/-- Full node-level Algorithm 1 relinearization at depth `d` around `(xBar, uBar)`: updates
+dynamics `(A, B)`, quadraticized stage costs `(Q, R, q, r)` at the `alpha`-averaged control
+`uRef`, and per-branch closed-loop Laplace reference parameters `(refGain, refOffset, refCov)`. -/
+noncomputable def relinearizeNodeData {k : ℕ} (model : ScenarioTreeModel ι nx m) (d : ℕ)
     (data : ScenarioNodeData ι nx m k) (xBar : 𝔼 nx) (uBar : Fin k → ∀ i, 𝔼 (m i)) :
     ScenarioNodeData ι nx m k :=
   let uRef : ∀ i, 𝔼 (m i) := fun i ↦ ∑ c, data.alpha i c • uBar c i
-  { data with A := linearizedA f xBar uRef, B := fun i ↦ linearizedB f i xBar uRef }
-lemma relinearizeNodeData_def {k : ℕ} (f : 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx)
-    (data : ScenarioNodeData ι nx m k) (xBar : 𝔼 nx) (uBar : Fin k → ∀ i, 𝔼 (m i)) :
-    let uRef : ∀ i, 𝔼 (m i) := fun i ↦ ∑ c, data.alpha i c • uBar c i
-    relinearizeNodeData f data xBar uBar =
-      { data with A := linearizedA f xBar uRef, B := fun i ↦ linearizedB f i xBar uRef } := by rfl
+  { data with
+    A := linearizedA (model.dyn d) xBar uRef
+    B := fun i ↦ linearizedB (model.dyn d) i xBar uRef
+    Q := fun i ↦ quadraticizedCostQ (model.stageCost i d) xBar uRef
+    R := fun i j ↦ quadraticizedCostR (model.stageCost i d) j xBar uRef
+    q := fun i ↦ quadraticizedCostGradX (model.stageCost i d) xBar uRef
+    r := fun i j ↦ quadraticizedCostGradU (model.stageCost i d) j xBar uRef
+    refGain := fun i c ↦ model.refGain i d c.1
+    refOffset := fun i c ↦ model.refOffset i d c.1 + (model.refGain i d c.1)ᴸ xBar + uBar c i
+    refCov := fun i c ↦ laplaceCov (model.refDensity i d c.1 xBar)
+      (-(model.refGain i d c.1)ᴸ xBar - model.refOffset i d c.1) }
 
-/-- Scenario-tree dynamics relinearization around a compatible `TreeNominalTrajectory`. -/
-noncomputable def relinearizeTree (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx) :
+/-- Full scenario-tree relinearization of dynamics, stage costs (including linear gradients), and
+Laplace reference parameters around a compatible `TreeNominalTrajectory`. -/
+noncomputable def relinearizeTree (model : ScenarioTreeModel ι nx m) :
     ∀ {d : ℕ}, ScenarioTree ι nx m d → TreeNominalTrajectory ι nx m d → ScenarioTree ι nx m d
   | 0, .leaf, _ => .leaf
   | d + 1, .branch (k := k₁) hk data tChild, .branch (k := k₂) xBar uBar nChild =>
       if h : k₁ = k₂ then
         let uBar' : Fin k₁ → ∀ i, 𝔼 (m i) := fun c ↦ uBar (Fin.cast h c)
-        let data' := relinearizeNodeData (dyn d) data xBar uBar'
-        .branch hk data' fun c ↦ relinearizeTree dyn (tChild c) (nChild (Fin.cast h c))
+        let data' := relinearizeNodeData model d data xBar uBar'
+        .branch hk data' fun c ↦ relinearizeTree model (tChild c) (nChild (Fin.cast h c))
       else .branch hk data tChild
-@[simp] lemma relinearizeTree_leaf (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx)
-    (η : TreeNominalTrajectory ι nx m 0) :
-    relinearizeTree dyn ScenarioTree.leaf η = ScenarioTree.leaf := by rfl
-@[simp] lemma relinearizeTree_branch (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx) {d k₁ k₂ : ℕ}
-    (hk : 0 < k₁) (data : ScenarioNodeData ι nx m k₁) (tChild : Fin k₁ → ScenarioTree ι nx m d)
-    (xBar : 𝔼 nx) (uBar : Fin k₂ → ∀ i, 𝔼 (m i))
-    (nChild : Fin k₂ → TreeNominalTrajectory ι nx m d) :
-    relinearizeTree dyn (ScenarioTree.branch hk data tChild)
-        (TreeNominalTrajectory.branch xBar uBar nChild) =
-      if h : k₁ = k₂ then
-        let uBar' : Fin k₁ → ∀ i, 𝔼 (m i) := fun c ↦ uBar (Fin.cast h c)
-        let data' := relinearizeNodeData (dyn d) data xBar uBar'
-        .branch hk data' fun c ↦ relinearizeTree dyn (tChild c) (nChild (Fin.cast h c))
-      else .branch hk data tChild := by rfl
 
-/-- Jacobian relinearization `relinearizeTree` preserves `ScenarioTree.WellPosed`. -/
-theorem wellPosed_relinearizeTree [Fintype ι]
-    (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx) :
+@[simp] lemma relinearizeTree_leaf (model : ScenarioTreeModel ι nx m)
+    (η : TreeNominalTrajectory ι nx m 0) :
+    relinearizeTree model ScenarioTree.leaf η = ScenarioTree.leaf := by rfl
+
+/-- Full Algorithm 1 relinearization `relinearizeTree` preserves `ScenarioTree.WellPosed`. -/
+theorem wellPosed_relinearizeTree [Fintype ι] {model : ScenarioTreeModel ι nx m}
+    (hmodel : model.WellPosed) :
     ∀ {d : ℕ} {tree : ScenarioTree ι nx m d} (η : TreeNominalTrajectory ι nx m d),
-      tree.WellPosed → (relinearizeTree dyn tree η).WellPosed
+      tree.WellPosed → (relinearizeTree model tree η).WellPosed
   | 0, .leaf, _, h => h
   | d + 1, .branch (k := k₁) hk data tChild, .branch (k := k₂) xBar uBar nChild, h => by
       rw [relinearizeTree]
       split_ifs with heq
       · rw [ScenarioTree.wellPosed_branch] at h ⊢
-        refine ⟨⟨h.1.distCov_psd, h.1.Q_psd, h.1.R_offDiag_psd, h.1.R_diag_pd,
-          h.1.reg_pos, h.1.refCov_pd, h.1.alpha_simplex⟩, fun c ↦ ?_⟩
-        exact wellPosed_relinearizeTree dyn (nChild (Fin.cast heq c)) (h.2 c)
+        refine ⟨⟨h.1.distCov_psd, fun i ↦ hmodel.Q_psd i d _ _,
+          fun i j hij ↦ hmodel.R_offDiag_psd i j hij d _ _,
+          fun i ↦ hmodel.R_diag_pd i d _ _, h.1.reg_pos,
+          fun i c ↦ posDef_laplaceCov (hmodel.refPrec_pd i d c.1 xBar), h.1.alpha_simplex⟩,
+          fun c ↦ wellPosed_relinearizeTree hmodel (nChild (Fin.cast heq c)) (h.2 c)⟩
       · exact h
 
-/-- Jacobian relinearization `relinearizeTree` preserves structural `TreeCompatible`. -/
-theorem treeCompatible_relinearizeTree (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx) :
+/-- Full relinearization `relinearizeTree` preserves structural `TreeCompatible`. -/
+theorem treeCompatible_relinearizeTree (model : ScenarioTreeModel ι nx m) :
     ∀ {d : ℕ} {tree : ScenarioTree ι nx m d} {η : TreeNominalTrajectory ι nx m d},
-      TreeCompatible tree η → TreeCompatible (relinearizeTree dyn tree η) η
+      TreeCompatible tree η → TreeCompatible (relinearizeTree model tree η) η
   | 0, .leaf, .leaf _, h => h
-  | d + 1, .branch (k := k₁) hk data tChild, .branch (k := k₂) xBar uBar nChild, hcompat => by
-      obtain ⟨h, hchild⟩ := hcompat
-      subst k₂
-      rw [relinearizeTree]
-      simp only [↓reduceDIte]
-      exact ⟨rfl, fun c ↦ treeCompatible_relinearizeTree dyn (hchild c)⟩
+  | _ + 1, .branch (k := k₁) _ _ _, .branch (k := k₂) _ _ _, hcompat => by
+      obtain ⟨h, hchild⟩ := hcompat; subst k₂; rw [relinearizeTree]; simp only [↓reduceDIte]
+      exact ⟨rfl, fun c ↦ treeCompatible_relinearizeTree model (hchild c)⟩
 
 end Relinearize
 
@@ -1089,7 +1139,7 @@ lemma treeForwardPass_def (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → �
 @[simp] lemma rootState_treeForwardPassAux (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx) (ε : ℝ) :
     ∀ {d : ℕ} (tree : ScenarioTree ι nx m d) (η : TreeNominalTrajectory ι nx m d) (xCur : 𝔼 nx),
       (treeForwardPassAux dyn ε tree η xCur).rootState = xCur
-  | 0, .leaf, .leaf _, _ => by rfl
+  | 0, .leaf, .leaf _, _ => rfl
   | _ + 1, .branch _ _ _, .branch _ _ _, _ => by rw [treeForwardPassAux]; split_ifs <;> rfl
 @[simp] lemma rootState_treeForwardPass (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx) {d : ℕ}
     (tree : ScenarioTree ι nx m d) (η : TreeNominalTrajectory ι nx m d) (ε : ℝ) :
@@ -1104,10 +1154,7 @@ theorem isFeasible_treeForwardPassAux (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m
         TreeCompatible tree (treeForwardPassAux dyn ε tree η xCur)
   | 0, .leaf, .leaf _, _, _ => ⟨trivial, trivial⟩
   | _ + 1, .branch (k := k₁) _ _ tChild, .branch (k := k₂) _ _ nChild, _, hcompat => by
-      obtain ⟨h, hchild⟩ := hcompat
-      subst k₂
-      rw [treeForwardPassAux]
-      simp only [↓reduceDIte]
+      obtain ⟨h, hchild⟩ := hcompat; subst k₂; rw [treeForwardPassAux]; simp only [↓reduceDIte]
       refine ⟨fun c ↦ ⟨rootState_treeForwardPassAux _ _ _ _ _, ?_⟩, ⟨rfl, fun c ↦ ?_⟩⟩
       · exact (isFeasible_treeForwardPassAux dyn ε (tChild c) (nChild c) _ (hchild c)).1
       · exact (isFeasible_treeForwardPassAux dyn ε (tChild c) (nChild c) _ (hchild c)).2
@@ -1131,24 +1178,17 @@ private lemma treeForwardPassAux_zero (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m
     ∀ {d : ℕ} (tree : ScenarioTree ι nx m d) (η : TreeNominalTrajectory ι nx m d),
       TreeCompatible tree η → η.IsFeasible dyn →
       treeForwardPassAux dyn 0 tree η η.rootState = η
-  | 0, .leaf, .leaf xBar, _, _ => by rfl
-  | d + 1, .branch (k := k₁) hk data tChild, .branch (k := k₂) xBar uBar nChild,
-      hcompat, hfeas => by
-      obtain ⟨h, hchild⟩ := hcompat
-      subst k₂
-      rw [TreeNominalTrajectory.rootState_branch, treeForwardPassAux]
-      simp only [↓reduceDIte]
+  | 0, .leaf, .leaf _, _, _ => rfl
+  | d + 1, .branch (k := k₁) _ data tChild, .branch (k := k₂) xBar uBar nChild, hcompat, hfeas => by
+      obtain ⟨h, hchild⟩ := hcompat; subst k₂
+      rw [TreeNominalTrajectory.rootState_branch, treeForwardPassAux]; simp only [↓reduceDIte]
       have hu : ∀ c, (fun i ↦ uBar (Fin.cast rfl c) i +
           (-((0 : ℝ) • branchGain data tChild c i)ᴸ (xBar - xBar) -
-            (0 : ℝ) • branchOffset data tChild c i)) = uBar c := by
-        intro c; funext i; simp
+            (0 : ℝ) • branchOffset data tChild c i)) = uBar c := fun c ↦ by funext i; simp
       rw [show (fun c i ↦ uBar (Fin.cast rfl c) i +
           (-((0 : ℝ) • branchGain data tChild c i)ᴸ (xBar - xBar) -
             (0 : ℝ) • branchOffset data tChild c i)) = uBar from funext hu]
-      congr 1; funext c
-      rw [hu c]
-      have hx : dyn d xBar (uBar c) = (nChild c).rootState := (hfeas c).1.symm
-      rw [hx]
+      congr 1; funext c; rw [hu c, (hfeas c).1.symm]
       exact treeForwardPassAux_zero dyn (tChild c) (nChild c) (hchild c) (hfeas c).2
 
 /-- At line-search step size `ε = 0`, `treeForwardPass` recovers a compatible dynamically feasible
@@ -1159,33 +1199,34 @@ theorem treeForwardPass_zero (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 
     treeForwardPass dyn tree η 0 = η :=
   treeForwardPassAux_zero dyn tree η hcompat hfeas
 
-/-- Single iteration of Algorithm 1 (`alg:cap`): relinearize dynamics around the current nominal
-trajectory (`BackwardPass`), solve the scenario-tree GMM backward pass, and roll out the updated
-nominal trajectory via `treeForwardPass` with step size `ε` (`ForwardPass`). -/
-noncomputable def mmKLGameStep {d : ℕ} (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx) (ε : ℝ)
+/-- Single iteration of Algorithm 1 (`alg:cap`): relinearize dynamics, quadraticize stage costs,
+and update closed-loop Laplace reference parameters around the current nominal trajectory
+(`BackwardPass`), then roll out the updated nominal trajectory via `treeForwardPass`
+(`ForwardPass`). -/
+noncomputable def mmKLGameStep {d : ℕ} (model : ScenarioTreeModel ι nx m) (ε : ℝ)
     (state : ScenarioTree ι nx m (d + 1) × TreeNominalTrajectory ι nx m (d + 1)) :
     ScenarioTree ι nx m (d + 1) × TreeNominalTrajectory ι nx m (d + 1) :=
-  let treeBwd := relinearizeTree dyn state.1 state.2
-  let ηNext := treeForwardPass dyn treeBwd state.2 ε
+  let treeBwd := relinearizeTree model state.1 state.2
+  let ηNext := treeForwardPass model.dyn treeBwd state.2 ε
   (treeBwd, ηNext)
-lemma mmKLGameStep_def {d : ℕ} (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx) (ε : ℝ)
+lemma mmKLGameStep_def {d : ℕ} (model : ScenarioTreeModel ι nx m) (ε : ℝ)
     (state : ScenarioTree ι nx m (d + 1) × TreeNominalTrajectory ι nx m (d + 1)) :
-    mmKLGameStep dyn ε state = (relinearizeTree dyn state.1 state.2,
-      treeForwardPass dyn (relinearizeTree dyn state.1 state.2) state.2 ε) := by rfl
+    mmKLGameStep model ε state = (relinearizeTree model state.1 state.2,
+      treeForwardPass model.dyn (relinearizeTree model state.1 state.2) state.2 ε) := by rfl
 
 /-- `n`-step iteration of Algorithm 1 (`alg:cap`) with step-size schedule `steps : ℕ → ℝ`. -/
-noncomputable def mmKLGameLoop {d : ℕ} (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx)
-    (steps : ℕ → ℝ) (init : ScenarioTree ι nx m (d + 1) × TreeNominalTrajectory ι nx m (d + 1)) :
+noncomputable def mmKLGameLoop {d : ℕ} (model : ScenarioTreeModel ι nx m) (steps : ℕ → ℝ)
+    (init : ScenarioTree ι nx m (d + 1) × TreeNominalTrajectory ι nx m (d + 1)) :
     ℕ → ScenarioTree ι nx m (d + 1) × TreeNominalTrajectory ι nx m (d + 1)
   | 0 => init
-  | n + 1 => mmKLGameStep dyn (steps n) (mmKLGameLoop dyn steps init n)
-@[simp] lemma mmKLGameLoop_zero {d : ℕ} (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx)
-    (steps : ℕ → ℝ) (init : ScenarioTree ι nx m (d + 1) × TreeNominalTrajectory ι nx m (d + 1)) :
-    mmKLGameLoop dyn steps init 0 = init := by rfl
-@[simp] lemma mmKLGameLoop_succ {d : ℕ} (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx)
-    (steps : ℕ → ℝ) (init : ScenarioTree ι nx m (d + 1) × TreeNominalTrajectory ι nx m (d + 1))
-    (n : ℕ) : mmKLGameLoop dyn steps init (n + 1) =
-      mmKLGameStep dyn (steps n) (mmKLGameLoop dyn steps init n) := by rfl
+  | n + 1 => mmKLGameStep model (steps n) (mmKLGameLoop model steps init n)
+@[simp] lemma mmKLGameLoop_zero {d : ℕ} (model : ScenarioTreeModel ι nx m) (steps : ℕ → ℝ)
+    (init : ScenarioTree ι nx m (d + 1) × TreeNominalTrajectory ι nx m (d + 1)) :
+    mmKLGameLoop model steps init 0 = init := by rfl
+@[simp] lemma mmKLGameLoop_succ {d : ℕ} (model : ScenarioTreeModel ι nx m) (steps : ℕ → ℝ)
+    (init : ScenarioTree ι nx m (d + 1) × TreeNominalTrajectory ι nx m (d + 1)) (n : ℕ) :
+    mmKLGameLoop model steps init (n + 1) =
+      mmKLGameStep model (steps n) (mmKLGameLoop model steps init n) := by rfl
 
 /-- Receding-horizon executed action kernel $u^i = \bar{u}^{i,r} + \delta u^{i,r}$ obtained by
 shifting the root GMM policy mean by the nominal root action `uBarRoot i`. -/
@@ -1208,50 +1249,51 @@ theorem isMarkovKernel_recedingHorizonExecKernel {d : ℕ} (uBarRoot : ∀ i, �
     IsMarkovKernel (recedingHorizonExecKernel uBarRoot tree i) := by
   cases tree with
   | branch hk data child =>
-      rw [ScenarioTree.wellPosed_branch] at ht
-      rw [recedingHorizonExecKernel]
+      rw [ScenarioTree.wellPosed_branch] at ht; rw [recedingHorizonExecKernel]
       exact isMarkovKernel_mixtureKernel (ht.1.alpha_simplex i) _
 
-/-- **Algorithm 1 (`alg:cap`) invariant preservation**: starting from any well-posed scenario tree
-`init.1` and compatible feasible trajectory `init.2`, every iterate `n : ℕ` of `mmKLGameLoop`
+/-- **Algorithm 1 (`alg:cap`) invariant preservation**: starting from any well-posed
+`ScenarioTreeModel` and initial pair `(init.1, init.2)`, every iterate `n : ℕ` of `mmKLGameLoop`
 preserves scenario-tree well-posedness, structural compatibility, trajectory feasibility under
-`dyn`, and the Markov-kernel property of `recedingHorizonRootPolicy`. -/
-theorem mmKLGameLoop_invariants {d : ℕ} (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx)
-    (steps : ℕ → ℝ) (init : ScenarioTree ι nx m (d + 1) × TreeNominalTrajectory ι nx m (d + 1))
+`model.dyn`, and the Markov-kernel property of `recedingHorizonRootPolicy`. -/
+theorem mmKLGameLoop_invariants {d : ℕ} (model : ScenarioTreeModel ι nx m)
+    (hmodel : model.WellPosed) (steps : ℕ → ℝ)
+    (init : ScenarioTree ι nx m (d + 1) × TreeNominalTrajectory ι nx m (d + 1))
     (hwp : init.1.WellPosed) (hcompat : TreeCompatible init.1 init.2)
-    (hfeas : init.2.IsFeasible dyn) :
+    (hfeas : init.2.IsFeasible model.dyn) :
     ∀ n : ℕ,
-      (mmKLGameLoop dyn steps init n).1.WellPosed ∧
-      TreeCompatible (mmKLGameLoop dyn steps init n).1 (mmKLGameLoop dyn steps init n).2 ∧
-      (mmKLGameLoop dyn steps init n).2.IsFeasible dyn ∧
-      ∀ i, IsMarkovKernel (recedingHorizonRootPolicy (mmKLGameLoop dyn steps init n).1 i)
+      (mmKLGameLoop model steps init n).1.WellPosed ∧
+      TreeCompatible (mmKLGameLoop model steps init n).1
+        (mmKLGameLoop model steps init n).2 ∧
+      (mmKLGameLoop model steps init n).2.IsFeasible model.dyn ∧
+      ∀ i, IsMarkovKernel (recedingHorizonRootPolicy (mmKLGameLoop model steps init n).1 i)
   | 0 => ⟨hwp, hcompat, hfeas, fun i ↦ isMarkovKernel_recedingHorizonRootPolicy hwp i⟩
   | n + 1 => by
-      obtain ⟨ih_wp, ih_compat, ih_feas, _⟩ :=
-        mmKLGameLoop_invariants dyn steps init hwp hcompat hfeas n
+      obtain ⟨ih_wp, ih_compat, _, _⟩ :=
+        mmKLGameLoop_invariants model hmodel steps init hwp hcompat hfeas n
       rw [mmKLGameLoop, mmKLGameStep]
-      have hwp' := wellPosed_relinearizeTree dyn (mmKLGameLoop dyn steps init n).2 ih_wp
-      have hcompat_bwd := treeCompatible_relinearizeTree dyn ih_compat
-      exact ⟨hwp', treeCompatible_treeForwardPass dyn (steps n) hcompat_bwd,
-        isFeasible_treeForwardPass dyn (steps n) hcompat_bwd,
+      have hwp' := wellPosed_relinearizeTree hmodel (mmKLGameLoop model steps init n).2 ih_wp
+      have hcompat_bwd := treeCompatible_relinearizeTree model ih_compat
+      exact ⟨hwp', treeCompatible_treeForwardPass model.dyn (steps n) hcompat_bwd,
+        isFeasible_treeForwardPass model.dyn (steps n) hcompat_bwd,
         fun i ↦ isMarkovKernel_recedingHorizonRootPolicy hwp' i⟩
 
 /-- When all step sizes vanish (`∀ k, steps k = 0`), every `mmKLGameLoop` iterate leaves a
 compatible feasible nominal trajectory tree invariant. -/
-theorem mmKLGameLoop_zero_steps {d : ℕ} (dyn : ℕ → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx)
-    (steps : ℕ → ℝ) (hzero : ∀ k, steps k = 0)
+theorem mmKLGameLoop_zero_steps {d : ℕ} (model : ScenarioTreeModel ι nx m) (steps : ℕ → ℝ)
+    (hzero : ∀ k, steps k = 0)
     (init : ScenarioTree ι nx m (d + 1) × TreeNominalTrajectory ι nx m (d + 1))
-    (hcompat : TreeCompatible init.1 init.2) (hfeas : init.2.IsFeasible dyn) :
+    (hcompat : TreeCompatible init.1 init.2) (hfeas : init.2.IsFeasible model.dyn) :
     ∀ n : ℕ,
-      (mmKLGameLoop dyn steps init n).2 = init.2 ∧
-      TreeCompatible (mmKLGameLoop dyn steps init n).1 init.2
+      (mmKLGameLoop model steps init n).2 = init.2 ∧
+      TreeCompatible (mmKLGameLoop model steps init n).1 init.2
   | 0 => ⟨rfl, hcompat⟩
   | n + 1 => by
       obtain ⟨ih_traj, ih_compat⟩ :=
-        mmKLGameLoop_zero_steps dyn steps hzero init hcompat hfeas n
+        mmKLGameLoop_zero_steps model steps hzero init hcompat hfeas n
       rw [mmKLGameLoop, mmKLGameStep, ih_traj, hzero n]
-      have hc := treeCompatible_relinearizeTree dyn ih_compat
-      exact ⟨treeForwardPass_zero dyn hc hfeas, hc⟩
+      have hc := treeCompatible_relinearizeTree model ih_compat
+      exact ⟨treeForwardPass_zero model.dyn hc hfeas, hc⟩
 
 end ForwardRollout
 
@@ -1269,8 +1311,7 @@ private noncomputable def wE1 (x : ℝ) : 𝔼 (Fin 1) := EuclideanSpace.single 
 private lemma witnessQ_posDef : (Matrix.of ![![(2 : ℝ), 1], ![1, 2]]).PosDef := by
   let M : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![1, 1], ![0, 0]]
   have hEq : Matrix.of ![![(2 : ℝ), 1], ![1, 2]] = (1 : Matrix (Fin 2) (Fin 2) ℝ) + Mᵀ * M := by
-    ext a b
-    fin_cases a <;> fin_cases b <;>
+    ext a b; fin_cases a <;> fin_cases b <;>
       simp [M, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
   rw [hEq]
   have hM : (Mᵀ * M).PosSemidef := by
@@ -1289,6 +1330,8 @@ noncomputable def twoModeStage1DataA : ScenarioNodeData (Fin 2) (Fin 2) (fun _ �
   B i := if i = 0 then Matrix.of ![![1], ![0]] else Matrix.of ![![0], ![1]]
   Q _ := Matrix.of ![![2, 1], ![1, 2]]
   R _ _ := 1
+  q _ := wE2 ![1, 0]
+  r _ _ := wE1 1
   regWeight _ := 1
   alpha _ := ![1 / 2, 1 / 2]
   refGain i c := if c = 0 then
@@ -1305,6 +1348,8 @@ noncomputable def twoModeStage1DataB : ScenarioNodeData (Fin 2) (Fin 2) (fun _ �
   B i := if i = 0 then Matrix.of ![![1], ![0]] else Matrix.of ![![0], ![1]]
   Q _ := Matrix.of ![![2, 1], ![1, 2]]
   R _ _ := 1
+  q _ := wE2 ![1, 0]
+  r _ _ := wE1 1
   regWeight _ := 1
   alpha _ := ![1 / 2, 1 / 2]
   refGain i c := if c = 0 then
@@ -1321,8 +1366,7 @@ noncomputable def twoModeStage0Data : ScenarioNodeData (Fin 2) (Fin 2) (fun _ �
 
 /-- Concrete non-degenerate two-mode branching scenario tree (`N = 2, n_x = 2, T = 1`, depth `2`,
 `α = ![1/2, 1/2]`) with distinct child mode subtrees. -/
-noncomputable def twoModeWitnessTree :
-    ScenarioTree (Fin 2) (Fin 2) (fun _ ↦ Fin 1) 2 :=
+noncomputable def twoModeWitnessTree : ScenarioTree (Fin 2) (Fin 2) (fun _ ↦ Fin 1) 2 :=
   .branch (by decide : 0 < 2) twoModeStage0Data fun c ↦
     if c = 0 then .branch (by decide : 0 < 2) twoModeStage1DataA (fun _ ↦ .leaf)
     else .branch (by decide : 0 < 2) twoModeStage1DataB (fun _ ↦ .leaf)
@@ -1354,9 +1398,7 @@ private lemma twoModeStage1DataB_wellPosed : twoModeStage1DataB.WellPosed :=
 theorem twoModeWitnessTree_wellPosed : twoModeWitnessTree.WellPosed := by
   rw [twoModeWitnessTree, ScenarioTree.wellPosed_branch]
   refine ⟨twoModeStage1DataA_wellPosed, fun c ↦ ?_⟩
-  by_cases hc : c = 0
-  · simp [hc, twoModeStage1DataA_wellPosed]
-  · simp [hc, twoModeStage1DataB_wellPosed]
+  by_cases hc : c = 0 <;> simp [hc, twoModeStage1DataA_wellPosed, twoModeStage1DataB_wellPosed]
 
 /-- Backward value matrices `nodeZ twoModeWitnessTree i` are positive semidefinite, root branch
 covariances are positive definite, and `recedingHorizonRootPolicy twoModeWitnessTree i` is a
@@ -1372,14 +1414,52 @@ theorem twoModeWitnessTree_invariants :
   refine ⟨fun i ↦ posSemidef_nodeZ twoModeWitnessTree_wellPosed i, fun c i ↦ ?_,
     fun i ↦ isMarkovKernel_recedingHorizonRootPolicy twoModeWitnessTree_wellPosed i⟩
   exact posDef_branchCov twoModeStage1DataA_wellPosed (fun c' ↦ by
-    by_cases hc : c' = 0
-    · simp [hc, twoModeStage1DataA_wellPosed]
-    · simp [hc, twoModeStage1DataB_wellPosed]) c i
+    by_cases hc : c' = 0 <;> simp [hc, twoModeStage1DataA_wellPosed, twoModeStage1DataB_wellPosed])
+    c i
 
 /-- Deterministic linear transition dynamics matching `twoModeWitnessTree`. -/
 noncomputable def twoModeWitnessDyn (_ : ℕ) (x : 𝔼 (Fin 2)) (u : ∀ _ : Fin 2, 𝔼 (Fin 1)) :
     𝔼 (Fin 2) :=
   x + (Matrix.of ![![(1 : ℝ)], ![0]])ᴸ (u 0) + (Matrix.of ![![(0 : ℝ)], ![1]])ᴸ (u 1)
+
+/-- Inhomogeneous symmetric quadratic stage cost with nonzero linear state and control terms. -/
+noncomputable def twoModeWitnessStageCost (_ : Fin 2) (_ : ℕ) (x : 𝔼 (Fin 2))
+    (u : ∀ _ : Fin 2, 𝔼 (Fin 1)) : ℝ :=
+  2⁻¹ * (⟪x, (Matrix.of ![![(2 : ℝ), 1], ![1, 2]])ᴸ x⟫ +
+      ∑ j : Fin 2, ⟪u j, (1 : Matrix (Fin 1) (Fin 1) ℝ)ᴸ (u j)⟫) +
+    ⟪wE2 ![1, 0], x⟫ + ∑ j : Fin 2, ⟪wE1 1, u j⟫ + 0
+
+/-- Full two-mode `ScenarioTreeModel` witnessing Algorithm 1 dynamics, cost, and Laplace
+relinearization. -/
+noncomputable def twoModeWitnessModel : ScenarioTreeModel (Fin 2) (Fin 2) (fun _ ↦ Fin 1) where
+  dyn := twoModeWitnessDyn
+  stageCost := twoModeWitnessStageCost
+  refGain i _ c := twoModeStage1DataA.refGain i ⟨c % 2, Nat.mod_lt c (by decide)⟩
+  refOffset i _ c := twoModeStage1DataA.refOffset i ⟨c % 2, Nat.mod_lt c (by decide)⟩
+  refDensity i _ c x := multivariateGaussianPDFReal
+    (-(twoModeStage1DataA.refGain i ⟨c % 2, Nat.mod_lt c (by decide)⟩)ᴸ x -
+      twoModeStage1DataA.refOffset i ⟨c % 2, Nat.mod_lt c (by decide)⟩)
+    (if c = 0 then 1 else (2 : ℝ) • 1)
+
+/-- `twoModeWitnessModel` satisfies `ScenarioTreeModel.WellPosed`. -/
+theorem twoModeWitnessModel_wellPosed : twoModeWitnessModel.WellPosed where
+  Q_psd i d x u := by
+    unfold twoModeWitnessModel twoModeWitnessStageCost; dsimp only
+    rw [quadraticizedCostQ_inhomQuadratic witnessQ_posDef.isHermitian]
+    exact witnessQ_posDef.posSemidef
+  R_offDiag_psd i j _ d x u := by
+    unfold twoModeWitnessModel twoModeWitnessStageCost; dsimp only
+    rw [quadraticizedCostR_inhomQuadratic _ Matrix.PosDef.one.isHermitian]
+    exact Matrix.PosSemidef.one
+  R_diag_pd i d x u := by
+    unfold twoModeWitnessModel twoModeWitnessStageCost; dsimp only
+    rw [quadraticizedCostR_inhomQuadratic _ Matrix.PosDef.one.isHermitian]
+    exact Matrix.PosDef.one
+  refPrec_pd i d c x := by
+    have hc : (if c = 0 then (1 : Matrix (Fin 1) (Fin 1) ℝ) else (2 : ℝ) • 1).PosDef := by
+      split_ifs <;> [exact Matrix.PosDef.one; exact Matrix.PosDef.one.smul (by norm_num)]
+    rw [twoModeWitnessModel, laplacePrecision_multivariateGaussianPDFReal _ hc]
+    exact hc.inv
 
 /-- Concrete compatible dynamically feasible nominal trajectory tree for `twoModeWitnessTree`. -/
 noncomputable def twoModeWitnessTrajectory :
@@ -1389,28 +1469,25 @@ noncomputable def twoModeWitnessTrajectory :
   let x1 : Fin 2 → 𝔼 (Fin 2) := fun c ↦ twoModeWitnessDyn 1 (wE2 ![1, -1]) (u0 c)
   let u1 : Fin 2 → Fin 2 → ∀ _ : Fin 2, 𝔼 (Fin 1) := fun _ _ _ ↦ wE1 0
   .branch (wE2 ![1, -1]) u0 fun c ↦
-    .branch (x1 c) (u1 c) fun c' ↦
-      .leaf (twoModeWitnessDyn 0 (x1 c) (u1 c c'))
+    .branch (x1 c) (u1 c) fun c' ↦ .leaf (twoModeWitnessDyn 0 (x1 c) (u1 c c'))
 
 /-- `twoModeWitnessTrajectory` is compatible with `twoModeWitnessTree`, dynamically feasible
-under `twoModeWitnessDyn`, and preserves all Algorithm 1 invariants across every `mmKLGameLoop`
-iteration `n : ℕ`. -/
+under `twoModeWitnessModel.dyn`, and preserves all Algorithm 1 invariants across every
+`mmKLGameLoop` iteration `n : ℕ`. -/
 theorem twoModeWitness_mmKLGameLoop_invariants (steps : ℕ → ℝ) (n : ℕ) :
-    (mmKLGameLoop twoModeWitnessDyn steps (twoModeWitnessTree, twoModeWitnessTrajectory)
+    (mmKLGameLoop twoModeWitnessModel steps (twoModeWitnessTree, twoModeWitnessTrajectory)
       n).1.WellPosed ∧
-    (mmKLGameLoop twoModeWitnessDyn steps (twoModeWitnessTree, twoModeWitnessTrajectory)
-      n).2.IsFeasible twoModeWitnessDyn ∧
+    (mmKLGameLoop twoModeWitnessModel steps (twoModeWitnessTree, twoModeWitnessTrajectory)
+      n).2.IsFeasible twoModeWitnessModel.dyn ∧
     ∀ i, IsMarkovKernel (recedingHorizonRootPolicy
-      (mmKLGameLoop twoModeWitnessDyn steps (twoModeWitnessTree, twoModeWitnessTrajectory) n).1
-      i) := by
+      (mmKLGameLoop twoModeWitnessModel steps (twoModeWitnessTree, twoModeWitnessTrajectory)
+        n).1 i) := by
   have hcompat : TreeCompatible twoModeWitnessTree twoModeWitnessTrajectory := by
-    rw [twoModeWitnessTree, twoModeWitnessTrajectory]
-    dsimp only
-    refine ⟨rfl, fun c ↦ ?_⟩
-    by_cases hc : c = 0 <;> simp [hc]
-  have hfeas : twoModeWitnessTrajectory.IsFeasible twoModeWitnessDyn := by
-    intro c; exact ⟨rfl, fun c' ↦ ⟨rfl, trivial⟩⟩
-  have h := mmKLGameLoop_invariants twoModeWitnessDyn steps
+    rw [twoModeWitnessTree, twoModeWitnessTrajectory]; dsimp only
+    refine ⟨rfl, fun c ↦ ?_⟩; by_cases hc : c = 0 <;> simp [hc]
+  have hfeas : twoModeWitnessTrajectory.IsFeasible twoModeWitnessModel.dyn := fun _ ↦
+    ⟨rfl, fun _ ↦ ⟨rfl, trivial⟩⟩
+  have h := mmKLGameLoop_invariants twoModeWitnessModel twoModeWitnessModel_wellPosed steps
     (twoModeWitnessTree, twoModeWitnessTrajectory) twoModeWitnessTree_wellPosed hcompat hfeas n
   exact ⟨h.1, h.2.2.1, h.2.2.2⟩
 

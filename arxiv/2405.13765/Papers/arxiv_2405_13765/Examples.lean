@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Travis E. Gibson, Sawal Acharya, Anjali Parashar, Joseph E. Gaudio, and Anuradha M. Annaswamy,
 "On the stability of gradient descent with second order dynamics for time-varying cost
-functions", arXiv:2405.13765 (v1), https://arxiv.org/abs/2405.13765. Original paper copyright
+functions", arXiv:2405.13765 (v3), https://arxiv.org/abs/2405.13765. Original paper copyright
 (c) 2024-2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -12,22 +12,22 @@ See README.md. -/
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Papers.arxiv_2405_13765.ConvexStability
-public import Papers.arxiv_2405_13765.StrongConvexStability
 public import Papers.arxiv_2405_13765.TimeVaryingStability
 
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Papers.arxiv_2405_13765.ConvexStability
+import Papers.arxiv_2405_13765.StrongConvexStability
 
 /-!
 # Streaming Regression Example and Experimental Log-Cosh Potentials
 
 Formalization of the 2-dimensional streaming linear regression counterexample (Section 4,
-`\label{example:1}`), the experimental time-varying log-cosh potential family and Figures 1–3
-schedules (Section 3 `\eqref{eq:cost}` and Appendix B `\label{app:exp}`), and a non-degenerate
-2-dimensional strongly convex time-varying witness instantiating Proposition 2 (`\label{prop:2}`)
-from Gibson, Acharya, Parashar, Gaudio, and Annaswamy (*On the stability of gradient descent with
-second order dynamics for time-varying cost functions*, `arXiv:2405.13765v1`).
+Example 1), the experimental time-varying log-cosh potential family and Figures 1–3 schedules
+(Section 3 Eq. (39) and Appendix B), and a non-degenerate 2-dimensional strongly convex
+time-varying witness instantiating Proposition 2 from Gibson, Acharya, Parashar, Gaudio, and
+Annaswamy (*On the stability of gradient descent with second order dynamics for time-varying cost
+functions*, `arXiv:2405.13765v3`).
 
 ## Main declarations
 
@@ -59,9 +59,9 @@ second order dynamics for time-varying cost functions*, `arXiv:2405.13765v1`).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2405.13765v1`):
+From `main.tex` (`arXiv:2405.13765v3`):
 
-- Section 4, `\label{example:1}` and `\eqref{eq:ex1:grad}`:
+- Section 4, Example 1 and Eq. (43):
   `Papers.arxiv_2405_13765.ex1Data`, `Papers.arxiv_2405_13765.ex1Cost`,
   `Papers.arxiv_2405_13765.ex1Grad`, `Papers.arxiv_2405_13765.ex1Minimizer`,
   `Papers.arxiv_2405_13765.ex1Cost_convexOn`,
@@ -71,8 +71,7 @@ From `main.tex` (`arXiv:2405.13765v1`):
   `Papers.arxiv_2405_13765.ex1_unique_commonMinimizer`,
   `Papers.arxiv_2405_13765.ex1_delay_at_switch`,
   `Papers.arxiv_2405_13765.ex1_cor1_convergent`.
-- Section 3, `\eqref{eq:cost}`, and Appendix B, `\label{app:exp}`
-  (§B.1–§B.3, `\label{thm:time_varying}`):
+- Section 3, Eq. (39), and Appendix B (§B.1–§B.3, Theorem 2):
   `Papers.arxiv_2405_13765.logCoshCost`, `Papers.arxiv_2405_13765.logCoshGrad`,
   `Papers.arxiv_2405_13765.logCoshCost_hasDerivAt`,
   `Papers.arxiv_2405_13765.logCoshGrad_hasDerivAt`,
@@ -81,11 +80,11 @@ From `main.tex` (`arXiv:2405.13765v1`):
   `Papers.arxiv_2405_13765.logCoshCost_isMinOn`,
   `Papers.arxiv_2405_13765.appExp_fig2_witness`,
   `Papers.arxiv_2405_13765.appExp_fig1_fig3_witness`.
-- Section 2.3, `\label{prop:2}` (non-degenerate 2D strongly convex time-varying witness):
+- Section 2.3, Proposition 2 (non-degenerate 2D strongly convex time-varying witness):
   `Papers.arxiv_2405_13765.prop2_euclidean2_witness`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -98,14 +97,14 @@ namespace Papers.arxiv_2405_13765
 
 section Example1
 
-/-- Streaming regression data vector in `ℝ^2` (`\label{example:1}`): `!₂[1, 0]` for `t < τ` and
+/-- Streaming regression data vector in `ℝ^2` (Example 1): `!₂[1, 0]` for `t < τ` and
 `!₂[0, 1]` for `τ ≤ t`. -/
 def ex1Data (τ t : ℕ) : EuclideanSpace ℝ (Fin 2) :=
   if t < τ then !₂[1, 0] else !₂[0, 1]
 
-/-- Defining formula for `Optimization.HighOrderTuner.ex1Data`. -/
+/-- Defining formula for `Papers.arxiv_2405_13765.ex1Data`. -/
 theorem ex1Data_def (τ t : ℕ) :
-    ex1Data τ t = if t < τ then !₂[1, 0] else !₂[0, 1] := rfl
+    ex1Data τ t = if t < τ then !₂[1, 0] else !₂[0, 1] := by rfl
 
 /-- Before the switch time (`t < τ`), `ex1Data τ t` equals `!₂[1, 0]`. -/
 @[simp]
@@ -117,28 +116,28 @@ theorem ex1Data_lt {τ t : ℕ} (h : t < τ) : ex1Data τ t = !₂[1, 0] := by
 theorem ex1Data_ge {τ t : ℕ} (h : τ ≤ t) : ex1Data τ t = !₂[0, 1] := by
   rw [ex1Data_def, ite_eq_right_iff.2 fun hlt ↦ absurd hlt (Nat.not_lt.2 h)]
 
-/-- Streaming regression cost `f_t(x) = (1 - ⟪ex1Data τ t, x⟫_ℝ) ^ 2` (`\label{example:1}`). -/
+/-- Streaming regression cost `f_t(x) = (1 - ⟪ex1Data τ t, x⟫_ℝ) ^ 2` (Example 1). -/
 def ex1Cost (τ t : ℕ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 - ⟪ex1Data τ t, x⟫_ℝ) ^ 2
 
-/-- Defining formula for `Optimization.HighOrderTuner.ex1Cost`. -/
+/-- Defining formula for `Papers.arxiv_2405_13765.ex1Cost`. -/
 theorem ex1Cost_def (τ t : ℕ) (x : EuclideanSpace ℝ (Fin 2)) :
-    ex1Cost τ t x = (1 - ⟪ex1Data τ t, x⟫_ℝ) ^ 2 := rfl
+    ex1Cost τ t x = (1 - ⟪ex1Data τ t, x⟫_ℝ) ^ 2 := by rfl
 
 /-- Gradient `∇ f_t(x) = (-2 * (1 - ⟪ex1Data τ t, x⟫_ℝ)) • ex1Data τ t` of `ex1Cost τ t`
-(`\eqref{eq:ex1:grad}`). -/
+(Eq. (43)). -/
 def ex1Grad (τ t : ℕ) (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   (-2 * (1 - ⟪ex1Data τ t, x⟫_ℝ)) • ex1Data τ t
 
-/-- Defining formula for `Optimization.HighOrderTuner.ex1Grad`. -/
+/-- Defining formula for `Papers.arxiv_2405_13765.ex1Grad`. -/
 theorem ex1Grad_def (τ t : ℕ) (x : EuclideanSpace ℝ (Fin 2)) :
-    ex1Grad τ t x = (-2 * (1 - ⟪ex1Data τ t, x⟫_ℝ)) • ex1Data τ t := rfl
+    ex1Grad τ t x = (-2 * (1 - ⟪ex1Data τ t, x⟫_ℝ)) • ex1Data τ t := by rfl
 
 /-- Common global minimizer `!₂[1, 1]` of `ex1Cost τ t` for all `t : ℕ`. -/
 def ex1Minimizer : EuclideanSpace ℝ (Fin 2) := !₂[1, 1]
 
-/-- Defining formula for `Optimization.HighOrderTuner.ex1Minimizer`. -/
-theorem ex1Minimizer_def : ex1Minimizer = !₂[1, 1] := rfl
+/-- Defining formula for `Papers.arxiv_2405_13765.ex1Minimizer`. -/
+theorem ex1Minimizer_def : ex1Minimizer = !₂[1, 1] := by rfl
 
 private lemma inner_e0_eq (x : EuclideanSpace ℝ (Fin 2)) :
     ⟪(!₂[1, 0] : EuclideanSpace ℝ (Fin 2)), x⟫_ℝ = x 0 := by
@@ -251,7 +250,7 @@ theorem ex1_unique_commonMinimizer {τ : ℕ} (hτ : 0 < τ) {y : EuclideanSpace
   · simpa [ex1Minimizer_def] using hy0
   · simpa [ex1Minimizer_def] using hy1
 
-/-- Arbitrarily delayed convergence onset (`\label{example:1}`): for any `τ : ℕ` and any High-Order
+/-- Arbitrarily delayed convergence onset (Example 1): for any `τ : ℕ` and any High-Order
 Tuner trajectory `(x, y, z)` on `ex1Grad τ` initialized at `y 0 = 0, z 0 = 0` with
 `normP = fun _ ↦ 2`, the second coordinate satisfies `y t 1 = 0` and `z t 1 = 0` for all `t ≤ τ`,
 and at the switch step `t = τ`, `x τ 1 = 0` and `ex1Cost τ τ (x τ) = 1`. -/
@@ -313,26 +312,26 @@ end Example1
 section LogCoshPotential
 
 /-- Experimental log-cosh objective function
-`f_t(x) = log (a_t exp(-b_t (x - c_t)) + a_t exp(b_t (x - c_t)))` (`\eqref{eq:cost}`). -/
+`f_t(x) = log (a_t exp(-b_t (x - c_t)) + a_t exp(b_t (x - c_t)))` (Eq. (39)). -/
 def logCoshCost (a b c : ℕ → ℝ) (t : ℕ) (x : ℝ) : ℝ :=
   Real.log (a t * Real.exp (-b t * (x - c t)) + a t * Real.exp (b t * (x - c t)))
 
-/-- Defining formula for `Optimization.HighOrderTuner.logCoshCost`. -/
+/-- Defining formula for `Papers.arxiv_2405_13765.logCoshCost`. -/
 theorem logCoshCost_def (a b c : ℕ → ℝ) (t : ℕ) (x : ℝ) :
     logCoshCost a b c t x =
-      Real.log (a t * Real.exp (-b t * (x - c t)) + a t * Real.exp (b t * (x - c t))) := rfl
+      Real.log (a t * Real.exp (-b t * (x - c t)) + a t * Real.exp (b t * (x - c t))) := by rfl
 
 /-- First derivative `∇ f_t(x) = b_t (exp(b_t (x - c_t)) - exp(-b_t (x - c_t))) /
-(exp(-b_t (x - c_t)) + exp(b_t (x - c_t)))` of `logCoshCost a b c t` (`\eqref{eq:cost}`). -/
+(exp(-b_t (x - c_t)) + exp(b_t (x - c_t)))` of `logCoshCost a b c t` (Eq. (39)). -/
 def logCoshGrad (b c : ℕ → ℝ) (t : ℕ) (x : ℝ) : ℝ :=
   b t * ((Real.exp (b t * (x - c t)) - Real.exp (-b t * (x - c t))) /
     (Real.exp (-b t * (x - c t)) + Real.exp (b t * (x - c t))))
 
-/-- Defining formula for `Optimization.HighOrderTuner.logCoshGrad`. -/
+/-- Defining formula for `Papers.arxiv_2405_13765.logCoshGrad`. -/
 theorem logCoshGrad_def (b c : ℕ → ℝ) (t : ℕ) (x : ℝ) :
     logCoshGrad b c t x =
       b t * ((Real.exp (b t * (x - c t)) - Real.exp (-b t * (x - c t))) /
-        (Real.exp (-b t * (x - c t)) + Real.exp (b t * (x - c t)))) := rfl
+        (Real.exp (-b t * (x - c t)) + Real.exp (b t * (x - c t)))) := by rfl
 
 private lemma hasDerivAt_exp_pos_arg (b c x : ℝ) :
     HasDerivAt (fun y : ℝ ↦ Real.exp (b * (y - c))) (Real.exp (b * (x - c)) * b) x := by
@@ -376,7 +375,7 @@ theorem logCoshCost_hasDerivAt {a b c : ℕ → ℝ} {t : ℕ} (ha : 0 < a t) (x
   field_simp
   ring
 
-/-- Second derivative `HasDerivAt (logCoshGrad b c t)` (`\label{app:exp}`):
+/-- Second derivative `HasDerivAt (logCoshGrad b c t)` (Appendix B):
 `4 * b t ^ 2 / (Real.exp (-b t * (x - c t)) + Real.exp (b t * (x - c t))) ^ 2`. -/
 theorem logCoshGrad_hasDerivAt (b c : ℕ → ℝ) (t : ℕ) (x : ℝ) :
     HasDerivAt (logCoshGrad b c t)
@@ -425,7 +424,7 @@ theorem logCoshCost_convexOn {a b c : ℕ → ℝ} {t : ℕ} (ha : 0 < a t) :
     fun x _ ↦ by positivity
 
 /-- Global `(b t ^ 2)`-smoothness (`HasLipschitzGrad (b t ^ 2)`) of
-`(logCoshCost a b c t, logCoshGrad b c t)` whenever `0 < a t` (`\label{app:exp}`). -/
+`(logCoshCost a b c t, logCoshGrad b c t)` whenever `0 < a t` (Appendix B). -/
 theorem logCoshCost_hasLipschitzGrad {a b c : ℕ → ℝ} {t : ℕ} (ha : 0 < a t) :
     TauCeti.HasLipschitzGrad (b t ^ 2) (logCoshCost a b c t) (logCoshGrad b c t) := by
   rw [TauCeti.hasLipschitzGrad_iff]
@@ -473,7 +472,7 @@ theorem logCoshCost_isMinOn {a b c : ℕ → ℝ} {t : ℕ} (ha : 0 < a t) :
   rw [hgrad0, inner_zero_left, add_zero] at hfocc
   exact hfocc
 
-/-- Concrete experimental schedule (`\label{app:exp}`) with `a t = 5`,
+/-- Concrete experimental schedule (Appendix B) with `a t = 5`,
 `b t = if t < 50 then 7 else 21`, `c t = 0`, `L t = b t ^ 2`, and
 `normP t = if t < 50 then 49 else 441`: `IsSmoothConvexBounded`, `HasCommonMinimizer ... 0`, and
 `IsSmoothnessUpperBound` hold, `cor1_bounded` yields uniform signal boundedness at
@@ -719,7 +718,7 @@ private lemma logCosh_tv_schedule_witness (c : ℕ → ℝ) (T₀ : ℕ) (c₀ :
           (hht.x_eq t) (hht.y_succ t) (hht.z_succ t)
     exact ⟨hz, hy, hx, hg, hxS, hfS, hfAbs hc_abs, htail, htend⟩
 
-/-- Concrete piecewise-constant experimental schedules (`\label{app:exp}`, §B.1 Figure 1 and
+/-- Concrete piecewise-constant experimental schedules (Appendix B, §B.1 Figure 1 and
 §B.3 Figure 3) with `a t = 5`, `b t = 7`, `L t = 49`, `normP t = 49`,
 `fig1C t = if t < 50 then 0 else 5`, and
 `fig3C t = if t < 50 then 0 else if t < 150 then 5 else if t < 300 then -4 else 0`: both
@@ -941,7 +940,7 @@ private lemma hasLipschitzGrad_half_norm_sq_add_logCosh (σ b : ℕ → ℝ) {t 
   linarith
 
 /-- Non-degenerate 2-dimensional strongly convex time-varying intended-domain witness
-(`\label{prop:2}`): on `EuclideanSpace ℝ (Fin 2)`, the non-quadratic objective
+(Proposition 2): on `EuclideanSpace ℝ (Fin 2)`, the non-quadratic objective
 `f t x = ((1 + (t % 2 : ℕ) : ℝ) / 2) * ‖x‖ ^ 2 +`
 `logCoshCost (fun _ ↦ 1) (fun s ↦ 1 + (s % 3 : ℕ)) (fun _ ↦ 0) t (x 0)`
 satisfies `IsSmoothConvexBounded`, `StrongConvexOn Set.univ (σ t) (f t)` with
@@ -1030,7 +1029,9 @@ theorem prop2_euclidean2_witness :
       IsHighOrderTuner g (fun _ ↦ 1 / 2) (fun _ ↦ 1) (fun _ ↦ 1 / 2) L x y z →
       Filter.Tendsto x Filter.atTop (𝓝 0) := by
     intro x y z hht
-    exact (prop2 hf hsc zero_lt_one hσ_ge hmin hN hL_pos hht (by norm_num : (0 : ℝ) < 1 / 2)
+    exact (prop2 hf hsc (by norm_num : (0 : ℝ) < 1 / 11)
+      (fun t ↦ (le_div_iff₀ (hL_pos t)).2 (by nlinarith [hσ_ge t, hL_le t]))
+      hmin hN hL_pos hht (by norm_num : (0 : ℝ) < 1 / 2)
       (by norm_num : (0 : ℝ) < 1 / 2) (fun _ ↦ ⟨le_rfl, by norm_num⟩)
       (fun _ ↦ ⟨by norm_num, le_rfl⟩) (fun _ ↦ by norm_num)
       (fun _ ↦ ⟨le_rfl, by norm_num⟩)).2.2.2.1

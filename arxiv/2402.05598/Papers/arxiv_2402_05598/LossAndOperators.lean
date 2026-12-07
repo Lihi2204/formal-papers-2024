@@ -24,7 +24,7 @@ Formalizes the energy-based Notay and Euclidean $L_2$ loss functions (`eq:unreal
 `eq:l2_loss_with_error`), FCG contraction under the unit-sphere minimax and uniform Notay
 bounds, conditioning comparisons against 1D $P_1$ Poisson stiffness matrices (with an explicit
 `Fin 2` separation witness), and Krylov subspace residual sampling (`eq:rk_distribution`) from
-`main_parts/preconditioner.tex` (§2.3.1) and `main_parts/experiments.tex` (§3.1) of
+`main_parts/preconditioner.tex` (§2.4.1) and `main_parts/experiments.tex` (§3.1) of
 `arXiv:2402.05598`, under standard Lean axioms.
 
 ## Main declarations

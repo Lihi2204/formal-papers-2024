@@ -41,8 +41,8 @@ and Danny H. K. Tsang):
 ## Source correspondence
 
 - `arxiv_ver.tex`: Section 4.2 decomposable multi-area UC
-  (`\label{UC_de}`, Eq. `(18)`), whole-system screening (`\label{UC_global_scr}`, Eq. `(19)`),
-  area-decomposed screening (`\label{Scr: area}`, Eq. `(20)`), and Lemma 4,
+  (Eq. `(18)`), whole-system screening (Eq. `(19)`),
+  area-decomposed screening (Eq. `(20)`), and Lemma 4,
   together with Figure 5 (`uc_de.jpg`).
 
 ## Formalization Notes
@@ -57,7 +57,7 @@ and Danny H. K. Tsang):
   `multiArea_screening_invariance_of_numTieLines_zero`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped BigOperators
@@ -132,13 +132,13 @@ noncomputable def intraLineFlow (g : Fin numAreas) (δg : Fin (numBuses g) → �
 /-- Definitional expansion of `MultiAreaPowerGrid.intraLineFlow`. -/
 theorem intraLineFlow_def (g : Fin numAreas) (δg : Fin (numBuses g) → ℝ)
     (e : Fin (numIntraLines g)) :
-    G.intraLineFlow g δg e = (δg (G.fromBus g e) - δg (G.toBus g e)) / G.reactance g e := rfl
+    G.intraLineFlow g δg e = (δg (G.fromBus g e) - δg (G.toBus g e)) / G.reactance g e := by rfl
 
 /-- Evaluation formula for `MultiAreaPowerGrid.intraLineFlow`. -/
 @[simp, grind =]
 theorem intraLineFlow_apply (g : Fin numAreas) (δg : Fin (numBuses g) → ℝ)
     (e : Fin (numIntraLines g)) :
-    G.intraLineFlow g δg e = (δg (G.fromBus g e) - δg (G.toBus g e)) / G.reactance g e := rfl
+    G.intraLineFlow g δg e = (δg (G.fromBus g e) - δg (G.toBus g e)) / G.reactance g e := by rfl
 
 /-- DC power flow across inter-area tie line `e`. -/
 noncomputable def tieLineFlow (δ : ∀ g, Fin (numBuses g) → ℝ) (e : Fin numTieLines) : ℝ :=
@@ -147,13 +147,13 @@ noncomputable def tieLineFlow (δ : ∀ g, Fin (numBuses g) → ℝ) (e : Fin nu
 /-- Definitional expansion of `MultiAreaPowerGrid.tieLineFlow`. -/
 theorem tieLineFlow_def (δ : ∀ g, Fin (numBuses g) → ℝ) (e : Fin numTieLines) :
     G.tieLineFlow δ e = (δ (G.tieFromArea e) (G.tieFromBus e) -
-      δ (G.tieToArea e) (G.tieToBus e)) / G.tieReactance e := rfl
+      δ (G.tieToArea e) (G.tieToBus e)) / G.tieReactance e := by rfl
 
 /-- Evaluation formula for `MultiAreaPowerGrid.tieLineFlow`. -/
 @[simp, grind =]
 theorem tieLineFlow_apply (δ : ∀ g, Fin (numBuses g) → ℝ) (e : Fin numTieLines) :
     G.tieLineFlow δ e = (δ (G.tieFromArea e) (G.tieFromBus e) -
-      δ (G.tieToArea e) (G.tieToBus e)) / G.tieReactance e := rfl
+      δ (G.tieToArea e) (G.tieToBus e)) / G.tieReactance e := by rfl
 
 /-- Net intra-area DC power outflow from bus `i` in area `g`. -/
 noncomputable def intraNodalOutflow (g : Fin numAreas) (δg : Fin (numBuses g) → ℝ)
@@ -166,7 +166,7 @@ theorem intraNodalOutflow_def (g : Fin numAreas) (δg : Fin (numBuses g) → ℝ
     (i : Fin (numBuses g)) :
     G.intraNodalOutflow g δg i = ∑ e : Fin (numIntraLines g),
       ((if G.fromBus g e = i then G.intraLineFlow g δg e else 0) -
-       (if G.toBus g e = i then G.intraLineFlow g δg e else 0)) := rfl
+       (if G.toBus g e = i then G.intraLineFlow g δg e else 0)) := by rfl
 
 /-- Evaluation formula for `MultiAreaPowerGrid.intraNodalOutflow`. -/
 @[simp, grind =]
@@ -174,7 +174,7 @@ theorem intraNodalOutflow_apply (g : Fin numAreas) (δg : Fin (numBuses g) → �
     (i : Fin (numBuses g)) :
     G.intraNodalOutflow g δg i = ∑ e : Fin (numIntraLines g),
       ((if G.fromBus g e = i then G.intraLineFlow g δg e else 0) -
-       (if G.toBus g e = i then G.intraLineFlow g δg e else 0)) := rfl
+       (if G.toBus g e = i then G.intraLineFlow g δg e else 0)) := by rfl
 
 /-- Net inter-area tie-line DC power outflow from bus `(g, i)`. -/
 noncomputable def tieNodalOutflow (δ : ∀ g, Fin (numBuses g) → ℝ) (g : Fin numAreas)
@@ -192,7 +192,7 @@ theorem tieNodalOutflow_def (δ : ∀ g, Fin (numBuses g) → ℝ) (g : Fin numA
       ((if (⟨G.tieFromArea e, G.tieFromBus e⟩ : Sigma fun a ↦ Fin (numBuses a)) = ⟨g, i⟩ then
           G.tieLineFlow δ e else 0) -
        (if (⟨G.tieToArea e, G.tieToBus e⟩ : Sigma fun a ↦ Fin (numBuses a)) = ⟨g, i⟩ then
-          G.tieLineFlow δ e else 0)) := rfl
+          G.tieLineFlow δ e else 0)) := by rfl
 
 /-- Evaluation formula for `MultiAreaPowerGrid.tieNodalOutflow`. -/
 @[simp, grind =]
@@ -202,14 +202,14 @@ theorem tieNodalOutflow_apply (δ : ∀ g, Fin (numBuses g) → ℝ) (g : Fin nu
       ((if (⟨G.tieFromArea e, G.tieFromBus e⟩ : Sigma fun a ↦ Fin (numBuses a)) = ⟨g, i⟩ then
           G.tieLineFlow δ e else 0) -
        (if (⟨G.tieToArea e, G.tieToBus e⟩ : Sigma fun a ↦ Fin (numBuses a)) = ⟨g, i⟩ then
-          G.tieLineFlow δ e else 0)) := rfl
+          G.tieLineFlow δ e else 0)) := by rfl
 
 /-- When `numTieLines = 0`, `tieNodalOutflow` vanishes identically. -/
 theorem tieNodalOutflow_zero_of_numTieLines_zero
     {numAreas : ℕ} {numBuses numIntraLines : Fin numAreas → ℕ}
     (G : MultiAreaPowerGrid numAreas numBuses numIntraLines 0)
     (δ : ∀ g, Fin (numBuses g) → ℝ) (g : Fin numAreas) (i : Fin (numBuses g)) :
-    G.tieNodalOutflow δ g i = 0 := by simp [tieNodalOutflow_apply]
+    G.tieNodalOutflow δ g i = 0 := by rw [G.tieNodalOutflow_apply]; simp
 
 /-- When `numTieLines = 0`, the whole-function `G.tieNodalOutflow δ g` is `0`. -/
 theorem tieNodalOutflow_fun_zero_of_numTieLines_zero
@@ -231,12 +231,12 @@ def wholeCost (x : ∀ g, Fin (numBuses g) → ℝ) : ℝ := ∑ g, ∑ i, G.cos
 
 /-- Definitional expansion of `MultiAreaPowerGrid.wholeCost`. -/
 theorem wholeCost_def (x : ∀ g, Fin (numBuses g) → ℝ) :
-    G.wholeCost x = ∑ g, ∑ i, G.cost g i * x g i := rfl
+    G.wholeCost x = ∑ g, ∑ i, G.cost g i * x g i := by rfl
 
 /-- Evaluation formula for `MultiAreaPowerGrid.wholeCost`. -/
 @[simp, grind =]
 theorem wholeCost_apply (x : ∀ g, Fin (numBuses g) → ℝ) :
-    G.wholeCost x = ∑ g, ∑ i, G.cost g i * x g i := rfl
+    G.wholeCost x = ∑ g, ∑ i, G.cost g i * x g i := by rfl
 
 /-- Base feasible set for the angle-based decomposable multi-area UC model. -/
 def wholeBaseFeasible (lHat : ∀ g, Fin (numBuses g) → ℝ) :
@@ -250,7 +250,7 @@ def wholeBaseFeasible (lHat : ∀ g, Fin (numBuses g) → ℝ) :
       G.tieLineFlow uxδ.2.2 e ≤ G.tieFlowLimit e)}
 
 /-- Membership characterization for `MultiAreaPowerGrid.wholeBaseFeasible`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_wholeBaseFeasible_iff {lHat : ∀ g, Fin (numBuses g) → ℝ}
     {uxδ : (∀ g, Fin (numBuses g) → ℝ) × (∀ g, Fin (numBuses g) → ℝ) ×
       (∀ g, Fin (numBuses g) → ℝ)} :
@@ -273,7 +273,7 @@ def wholeReducedFeasible (lHat : ∀ g, Fin (numBuses g) → ℝ)
       G.intraLineFlow g (uxδ.2.2 g) e ≤ G.intraFlowLimit g e}
 
 /-- Membership characterization for `MultiAreaPowerGrid.wholeReducedFeasible`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_wholeReducedFeasible_iff {lHat : ∀ g, Fin (numBuses g) → ℝ}
     {S : ∀ g, Finset (Fin (numIntraLines g))}
     {uxδ : (∀ g, Fin (numBuses g) → ℝ) × (∀ g, Fin (numBuses g) → ℝ) ×
@@ -290,17 +290,17 @@ def wholeFeasible (lHat : ∀ g, Fin (numBuses g) → ℝ) :
 
 /-- Definitional expansion of `MultiAreaPowerGrid.wholeFeasible`. -/
 theorem wholeFeasible_def (lHat : ∀ g, Fin (numBuses g) → ℝ) :
-    G.wholeFeasible lHat = G.wholeReducedFeasible lHat (fun _ ↦ Finset.univ) := rfl
+    G.wholeFeasible lHat = G.wholeReducedFeasible lHat (fun _ ↦ Finset.univ) := by rfl
 
 /-- Membership characterization for `MultiAreaPowerGrid.wholeFeasible`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_wholeFeasible_iff {lHat : ∀ g, Fin (numBuses g) → ℝ}
     {uxδ : (∀ g, Fin (numBuses g) → ℝ) × (∀ g, Fin (numBuses g) → ℝ) ×
       (∀ g, Fin (numBuses g) → ℝ)} :
     uxδ ∈ G.wholeFeasible lHat ↔ uxδ ∈ G.wholeBaseFeasible lHat ∧
       ∀ g e, -G.intraFlowLimit g e ≤ G.intraLineFlow g (uxδ.2.2 g) e ∧
         G.intraLineFlow g (uxδ.2.2 g) e ≤ G.intraFlowLimit g e := by
-  simp [wholeFeasible_def]
+  simp [wholeFeasible_def, mem_wholeReducedFeasible_iff]
 
 /-- Optimal objective value of the decomposable multi-area UC problem. -/
 noncomputable def wholeOptVal (lHat : ∀ g, Fin (numBuses g) → ℝ) : ℝ :=
@@ -308,7 +308,7 @@ noncomputable def wholeOptVal (lHat : ∀ g, Fin (numBuses g) → ℝ) : ℝ :=
 
 /-- Definitional expansion of `MultiAreaPowerGrid.wholeOptVal`. -/
 theorem wholeOptVal_def (lHat : ∀ g, Fin (numBuses g) → ℝ) :
-    G.wholeOptVal lHat = sInf ((fun uxδ ↦ G.wholeCost uxδ.2.1) '' G.wholeFeasible lHat) := rfl
+    G.wholeOptVal lHat = sInf ((fun uxδ ↦ G.wholeCost uxδ.2.1) '' G.wholeFeasible lHat) := by rfl
 
 /-- Convex LP-relaxed domain for whole-system multi-area constraint screening. -/
 def wholeScreeningDomain (lHat : ∀ g, Fin (numBuses g) → ℝ) :
@@ -322,7 +322,7 @@ def wholeScreeningDomain (lHat : ∀ g, Fin (numBuses g) → ℝ) :
       G.tieLineFlow uxδ.2.2 e ≤ G.tieFlowLimit e)}
 
 /-- Membership characterization for `MultiAreaPowerGrid.wholeScreeningDomain`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_wholeScreeningDomain_iff {lHat : ∀ g, Fin (numBuses g) → ℝ}
     {uxδ : (∀ g, Fin (numBuses g) → ℝ) × (∀ g, Fin (numBuses g) → ℝ) ×
       (∀ g, Fin (numBuses g) → ℝ)} :
@@ -351,6 +351,20 @@ noncomputable def areaIntraLineFlowAffine (g : Fin numAreas) (e : Fin (numIntraL
     simp only [vadd_eq_add, intraLineFlow_apply, Prod.snd_add, Prod.fst_add, Pi.add_apply,
       LinearMap.coe_mk, AddHom.coe_mk]; ring
 
+/-- Function-level definitional expansion of `MultiAreaPowerGrid.areaIntraLineFlowAffine`. -/
+theorem areaIntraLineFlowAffine_def (g : Fin numAreas) (e : Fin (numIntraLines g)) :
+    (G.areaIntraLineFlowAffine g e :
+      ((Fin (numBuses g) → ℝ) × (Fin (numBuses g) → ℝ) × (Fin (numBuses g) → ℝ) ×
+        (Fin (numBuses g) → ℝ)) → ℝ) =
+      fun uxδs ↦ G.intraLineFlow g uxδs.2.2.1 e := by rfl
+
+/-- Pointwise evaluation formula for `MultiAreaPowerGrid.areaIntraLineFlowAffine`. -/
+@[simp, grind =]
+theorem areaIntraLineFlowAffine_apply (g : Fin numAreas) (e : Fin (numIntraLines g))
+    (uxδs : (Fin (numBuses g) → ℝ) × (Fin (numBuses g) → ℝ) × (Fin (numBuses g) → ℝ) ×
+      (Fin (numBuses g) → ℝ)) :
+    G.areaIntraLineFlowAffine g e uxδs = G.intraLineFlow g uxδs.2.2.1 e := by rfl
+
 /-- Affine map evaluating intra-area line flow on `(g, e)` for whole-system screening. -/
 noncomputable def wholeIntraLineFlowAffine
     (p : Sigma fun a : Fin numAreas ↦ Fin (numIntraLines a)) :
@@ -366,6 +380,22 @@ noncomputable def wholeIntraLineFlowAffine
   map_vadd' p₀ v := by
     simp only [vadd_eq_add, intraLineFlow_apply, Prod.snd_add, Pi.add_apply,
       LinearMap.coe_mk, AddHom.coe_mk]; ring
+
+/-- Function-level definitional expansion of `MultiAreaPowerGrid.wholeIntraLineFlowAffine`. -/
+theorem wholeIntraLineFlowAffine_def
+    (p : Sigma fun a : Fin numAreas ↦ Fin (numIntraLines a)) :
+    (G.wholeIntraLineFlowAffine p :
+      ((∀ a, Fin (numBuses a) → ℝ) × (∀ a, Fin (numBuses a) → ℝ) ×
+        (∀ a, Fin (numBuses a) → ℝ)) → ℝ) =
+      fun uxδ ↦ G.intraLineFlow p.1 (uxδ.2.2 p.1) p.2 := by rfl
+
+/-- Pointwise evaluation formula for `MultiAreaPowerGrid.wholeIntraLineFlowAffine`. -/
+@[simp, grind =]
+theorem wholeIntraLineFlowAffine_apply
+    (p : Sigma fun a : Fin numAreas ↦ Fin (numIntraLines a))
+    (uxδ : (∀ a, Fin (numBuses a) → ℝ) × (∀ a, Fin (numBuses a) → ℝ) ×
+      (∀ a, Fin (numBuses a) → ℝ)) :
+    G.wholeIntraLineFlowAffine p uxδ = G.intraLineFlow p.1 (uxδ.2.2 p.1) p.2 := by rfl
 
 /-- Intra-area lines in area `g` identified as non-redundant by whole-system screening. -/
 noncomputable def wholeScreenedIntraActiveSet (lHat : ∀ g, Fin (numBuses g) → ℝ)
@@ -443,7 +473,7 @@ def areaScreeningDomain (g : Fin numAreas) (lHatg : Fin (numBuses g) → ℝ)
     (∀ h : g = G.refArea, uxδs.2.2.1 (Fin.cast (congrArg numBuses h.symm) G.refBus) = 0)}
 
 /-- Membership characterization for `MultiAreaPowerGrid.areaScreeningDomain`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_areaScreeningDomain_iff {g : Fin numAreas} {lHatg : Fin (numBuses g) → ℝ}
     {ΘTie_g : Set (Fin (numBuses g) → ℝ)}
     {uxδs : (Fin (numBuses g) → ℝ) × (Fin (numBuses g) → ℝ) × (Fin (numBuses g) → ℝ) ×
@@ -468,7 +498,7 @@ theorem areaScreenedActiveSet_def (g : Fin numAreas) (lHatg : Fin (numBuses g) �
     (ΘTie_g : Set (Fin (numBuses g) → ℝ)) :
     G.areaScreenedActiveSet g lHatg ΘTie_g =
       Optimization.screenedActiveSet (G.areaScreeningDomain g lHatg ΘTie_g)
-        (G.areaIntraLineFlowAffine g) (G.intraFlowLimit g) := rfl
+        (G.areaIntraLineFlowAffine g) (G.intraFlowLimit g) := by rfl
 
 /-- Existential witness characterization for `MultiAreaPowerGrid.areaScreenedActiveSet`. -/
 theorem mem_areaScreenedActiveSet_iff_exists {g : Fin numAreas} {lHatg : Fin (numBuses g) → ℝ}
@@ -605,12 +635,26 @@ theorem wholeScreenedIntraActiveSet_subset_areaScreened (lHat : ∀ g, Fin (numB
   · intro e' he'
     refine hother g e' fun hpair ↦ he' (eq_of_heq (Sigma.ext_iff.mp hpair).2)
 
+/-- Every whole-system feasible schedule belongs to the relaxed whole-system screening
+symmetric-box feasible region. -/
+theorem mem_wholeScreeningBoxFeasible_of_mem_wholeFeasible {lHat : ∀ g, Fin (numBuses g) → ℝ}
+    {uxδ : (∀ g, Fin (numBuses g) → ℝ) × (∀ g, Fin (numBuses g) → ℝ) ×
+      (∀ g, Fin (numBuses g) → ℝ)}
+    (huxδ : uxδ ∈ G.wholeFeasible lHat) :
+    uxδ ∈ Optimization.symmBoxFeasible (G.wholeScreeningDomain lHat)
+      G.wholeIntraLineFlowAffine (fun p ↦ G.intraFlowLimit p.1 p.2) Finset.univ := by
+  rw [mem_wholeFeasible_iff] at huxδ
+  exact Optimization.mem_symmBoxFeasible_iff.mpr
+    ⟨G.wholeBaseFeasible_subset_wholeScreeningDomain lHat huxδ.1, fun ⟨g, e⟩ _ ↦ huxδ.2 g e⟩
+
 /-- **Multi-area screening invariance**: retaining per-area intra-area line subsets `S g` containing
-`G.areaScreenedActiveSet g (lHat g) (ΘTie g)` preserves the exact feasible set and optimal cost. -/
+`G.areaScreenedActiveSet g (lHat g) (ΘTie g)` preserves the exact feasible set and optimal cost
+whenever the relaxed whole-system screening region is nonempty. -/
 theorem multiArea_screening_invariance (lHat : ∀ g, Fin (numBuses g) → ℝ)
     (ΘTie : ∀ g : Fin numAreas, Set (Fin (numBuses g) → ℝ))
     (S : ∀ g : Fin numAreas, Finset (Fin (numIntraLines g)))
-    (hne : (G.wholeFeasible lHat).Nonempty)
+    (hne : (Optimization.symmBoxFeasible (G.wholeScreeningDomain lHat)
+      G.wholeIntraLineFlowAffine (fun p ↦ G.intraFlowLimit p.1 p.2) Finset.univ).Nonempty)
     (hTie : ∀ g, ∀ uxδ ∈ G.wholeScreeningDomain lHat, G.tieNodalOutflow uxδ.2.2 g ∈ ΘTie g)
     (hsub : ∀ g, G.areaScreenedActiveSet g (lHat g) (ΘTie g) ⊆ S g) :
     G.wholeReducedFeasible lHat S = G.wholeFeasible lHat ∧
@@ -626,20 +670,13 @@ theorem multiArea_screening_invariance (lHat : ∀ g, Fin (numBuses g) → ℝ)
     refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsub g ?_⟩
     exact G.wholeScreenedIntraActiveSet_subset_areaScreened lHat g (ΘTie g) (hTie g)
       (G.mem_wholeScreenedIntraActiveSet_iff.mpr hp)
-  have hneσ :
-      (Optimization.symmBoxFeasible (G.wholeScreeningDomain lHat)
-        G.wholeIntraLineFlowAffine (fun p ↦ G.intraFlowLimit p.1 p.2) Finset.univ).Nonempty := by
-    obtain ⟨uxδ, huxδ⟩ := hne
-    rw [mem_wholeFeasible_iff] at huxδ
-    refine ⟨uxδ, Optimization.mem_symmBoxFeasible_iff.mpr
-      ⟨G.wholeBaseFeasible_subset_wholeScreeningDomain lHat huxδ.1, fun ⟨g, e⟩ _ ↦ huxδ.2 g e⟩⟩
   have heqσ :
       Optimization.symmBoxFeasible (G.wholeScreeningDomain lHat)
         G.wholeIntraLineFlowAffine (fun p ↦ G.intraFlowLimit p.1 p.2) Sσ =
       Optimization.symmBoxFeasible (G.wholeScreeningDomain lHat)
         G.wholeIntraLineFlowAffine (fun p ↦ G.intraFlowLimit p.1 p.2) Finset.univ :=
     Optimization.symmBoxFeasible_eq_univ_of_subset
-      (G.convex_wholeScreeningDomain lHat) hneσ hsubσ
+      (G.convex_wholeScreeningDomain lHat) hne hsubσ
   have hfeas_eq : G.wholeReducedFeasible lHat S = G.wholeFeasible lHat := by
     ext uxδ
     rw [mem_wholeReducedFeasible_iff, mem_wholeFeasible_iff]
@@ -670,13 +707,14 @@ theorem wholeScreenedIntraActiveSet_subset_areaScreened_of_numTieLines_zero
 
 /-- **Multi-area screening invariance (`numTieLines = 0` specialization)**: when there are no
 inter-area tie lines, retaining `areaScreenedActiveSet g (lHat g) {0}` preserves exact feasibility
-and optimal cost of `G.wholeFeasible lHat`. -/
+and optimal cost of `G.wholeFeasible lHat` whenever the relaxed screening region is nonempty. -/
 theorem multiArea_screening_invariance_of_numTieLines_zero
     {numAreas : ℕ} {numBuses numIntraLines : Fin numAreas → ℕ}
     (G : MultiAreaPowerGrid numAreas numBuses numIntraLines 0)
     (lHat : ∀ g, Fin (numBuses g) → ℝ)
     (S : ∀ g : Fin numAreas, Finset (Fin (numIntraLines g)))
-    (hne : (G.wholeFeasible lHat).Nonempty)
+    (hne : (Optimization.symmBoxFeasible (G.wholeScreeningDomain lHat)
+      G.wholeIntraLineFlowAffine (fun p ↦ G.intraFlowLimit p.1 p.2) Finset.univ).Nonempty)
     (hsub : ∀ g, G.areaScreenedActiveSet g (lHat g) {(0 : Fin (numBuses g) → ℝ)} ⊆ S g) :
     G.wholeReducedFeasible lHat S = G.wholeFeasible lHat ∧
     sInf ((fun uxδ ↦ G.wholeCost uxδ.2.1) '' G.wholeReducedFeasible lHat S) =

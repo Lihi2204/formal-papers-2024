@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Miklós Bóna and Boris Pittel,
 "Counting pairs of cycles whose product is a permutation with restricted cycle lengths",
-arXiv:2407.10024 (v1), https://arxiv.org/abs/2407.10024. Original paper copyright (c) 2024
+arXiv:2407.10024 (v3), https://arxiv.org/abs/2407.10024. Original paper copyright (c) 2024
 Miklós Bóna, Boris Pittel, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vikrant Malik, Taylan Kargin, Victoria
    Kostina, Babak Hassibi, "A Distributionally Robust Approach to Shannon Limits using the
-   Wasserstein Distance", arXiv:2405.06528 (v1), https://arxiv.org/abs/2405.06528. Original
+   Wasserstein Distance", arXiv:2405.06528 (v2), https://arxiv.org/abs/2405.06528. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.InformationTheory.KullbackLeibler.Variational
 # Strong Minimax Duality and Gaussian Attainment for Compound Channel Capacity
 
 Full strong minimax duality and Gaussian worst-case noise attainment for Section II.B and
-Appendix B of `arXiv:2405.06528v1`, proved strictly under standard Lean axioms:
+Appendix B of `arXiv:2405.06528v2`, proved strictly under standard Lean axioms:
 
 1. **Lemma II.4 strong minimax duality** (`\label{lem:cdual}`, `\eqref{eq:wccap}` Eq. `(14)` =
    `\eqref{eq:comp_cap_dual_lemm}` Eq. `(19)` = `\eqref{eq:app_cap_dual}` Eq. `(52)`):

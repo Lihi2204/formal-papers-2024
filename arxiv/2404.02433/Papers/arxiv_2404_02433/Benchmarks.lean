@@ -47,12 +47,13 @@ heterogeneous 3D RVE non-vacuity witness across the discrete TPFA-FCT-PCG solver
   simultaneously instantiating `posDef_tpfaMatrix`, `prop_cond_l2CondNumber`,
   `isRefLPOptimal_optimalRefLP`, `isIneqPrimalOptimal_optimalRefLP`,
   `precondCondNumber_optimalReference_le_maxRatio`, `energyNorm_pcgIterate_sub_le`,
-  `solveRefPreconditioner_spec`, and `solveRefPreconditionerFCT_spec`.
+  `energyNorm_pcgStep_iterate_sub_le`, `solveRefPreconditioner_spec`, and
+  `solveRefPreconditionerFCT_spec`.
 
-## Source correspondence & errata
+## Source correspondence
 
-* `main-text.tex` (`arXiv:2404.02433`): Section 4 (`\label{eq:exit}`,
-  lines 658–661; Section 4.1, lines 667–739; Section 4.4, lines 821–829).
+* `main-text.tex` (`arXiv:2404.02433v1`): Section 4 (Eq. (19), lines 658–661;
+  Section 4.1, lines 667–739; Section 4.4, lines 821–829).
 * None in this module; see `README.md#formalization-notes` and `Counterexamples.lean` for
   source statement notes.
 -/
@@ -336,10 +337,10 @@ private lemma scaled_centerBall_mem_Icc {Nx Ny Nz : ℕ} {κInc h : ℝ} (hh : h
   exact ⟨div_le_div_of_nonneg_right hlo hsq.le, div_le_div_of_nonneg_right hhi hsq.le⟩
 
 /-- Mesh-independent condition number bound for the center-ball RVE preconditioned by
-`unitReference`: for all `2 ≤ Nx, Ny, Nz`, `0 < κInc`, and `h ≠ 0`,
+`unitReference`: for all positive `Nx, Ny, Nz`, `0 < κInc`, and `h ≠ 0`,
 `precondCondNumber ≤ contrastRatio κInc`. -/
 theorem precondCondNumber_centerBallGrid_le_contrastRatio {Nx Ny Nz : ℕ}
-    (hNx : 2 ≤ Nx) (hNy : 2 ≤ Ny) (hNz : 2 ≤ Nz) {κInc h : ℝ} (hκ : 0 < κInc) (hh : h ≠ 0) :
+    [NeZero Nx] [NeZero Ny] [NeZero Nz] {κInc h : ℝ} (hκ : 0 < κInc) (hh : h ≠ 0) :
     let κScaled := scaledConductivity (centerBallGrid Nx Ny Nz κInc) h
     precondCondNumber (refMatrix Nx Ny Nz unitReference)
       (tpfaMatrix κScaled κScaled κScaled) ≤ contrastRatio κInc := by
@@ -348,35 +349,15 @@ theorem precondCondNumber_centerBallGrid_le_contrastRatio {Nx Ny Nz : ℕ}
   have hmin_pos : 0 < min κInc 1 / h ^ 2 := div_pos (lt_min hκ zero_lt_one) hsq
   have hpos : ∀ idx, 0 < κScaled idx := fun idx ↦
     scaledConductivity_pos (centerBallGrid_pos hκ idx) hh
-  have hface_mem : ∀ idx₁ idx₂, harmonicMean (κScaled idx₁) (κScaled idx₂) ∈
-      Set.Icc (min κInc 1 / h ^ 2) (max κInc 1 / h ^ 2) := fun idx₁ idx₂ ↦
-    harmonicMean_mem_Icc hmin_pos (scaled_centerBall_mem_Icc hh idx₁)
-      (scaled_centerBall_mem_Icc hh idx₂)
-  have hlo : min κInc 1 / h ^ 2 ≤
-      lambdaLower hNx hNy hNz κScaled κScaled κScaled unitReference := by
-    rw [lambdaLower_def]
-    simp only [unitReference_κx, unitReference_κy, unitReference_κz, unitReference_κIn,
-      unitReference_κOut, div_one, le_min_iff, le_kappaXMin_iff, le_kappaYMin_iff,
-      le_kappaZMin_iff, le_kappaInMin_iff, le_kappaOutMin_iff, harmonicFaceX_apply,
-      harmonicFaceY_apply, harmonicFaceZ_apply]
-    exact ⟨⟨⟨⟨fun _ _ _ ↦ (hface_mem _ _).1, fun _ _ _ ↦ (hface_mem _ _).1⟩,
-      fun _ _ _ ↦ (hface_mem _ _).1⟩, fun _ _ ↦ (scaled_centerBall_mem_Icc hh _).1⟩,
-      fun _ _ ↦ (scaled_centerBall_mem_Icc hh _).1⟩
-  have hhi : lambdaUpper hNx hNy hNz κScaled κScaled κScaled unitReference ≤
-      max κInc 1 / h ^ 2 := by
-    rw [lambdaUpper_def]
-    simp only [unitReference_κx, unitReference_κy, unitReference_κz, unitReference_κIn,
-      unitReference_κOut, div_one, max_le_iff, kappaXMax_le_iff, kappaYMax_le_iff,
-      kappaZMax_le_iff, kappaInMax_le_iff, kappaOutMax_le_iff, harmonicFaceX_apply,
-      harmonicFaceY_apply, harmonicFaceZ_apply]
-    exact ⟨⟨⟨⟨fun _ _ _ ↦ (hface_mem _ _).2, fun _ _ _ ↦ (hface_mem _ _).2⟩,
-      fun _ _ _ ↦ (hface_mem _ _).2⟩, fun _ _ ↦ (scaled_centerBall_mem_Icc hh _).2⟩,
-      fun _ _ ↦ (scaled_centerBall_mem_Icc hh _).2⟩
+  have hmem : ∀ idx, κScaled idx ∈ Set.Icc (min κInc 1 / h ^ 2) (max κInc 1 / h ^ 2) ∧
+      κScaled idx ∈ Set.Icc (min κInc 1 / h ^ 2) (max κInc 1 / h ^ 2) ∧
+      κScaled idx ∈ Set.Icc (min κInc 1 / h ^ 2) (max κInc 1 / h ^ 2) := fun idx ↦
+    ⟨scaled_centerBall_mem_Icc hh idx, scaled_centerBall_mem_Icc hh idx,
+      scaled_centerBall_mem_Icc hh idx⟩
   have hratio : (max κInc 1 / h ^ 2) / (min κInc 1 / h ^ 2) = contrastRatio κInc := by
     rw [div_div_div_cancel_right₀ hsq.ne', max_div_min_eq_contrastRatio hκ]
-  exact (precondCondNumber_le_lambdaUpper_div_lambdaLower hNx hNy hNz hpos hpos hpos
-    isPositive_unitReference).trans ((div_le_div₀
-      (div_nonneg (zero_le_one.trans (le_max_right _ _)) hsq.le) hhi hmin_pos hlo).trans_eq hratio)
+  exact (lem_cond_quad hpos hpos hpos isPositive_unitReference hmin_pos fun z ↦
+    tpfaBilinear_sandwich_unitReference hmin_pos hmem z).trans_eq hratio
 
 /-- Mesh-independent condition number bound for the center-ball RVE preconditioned by
 `optimalReference`: for all `2 ≤ Nx, Ny, Nz`, `0 < κInc`, and `h ≠ 0`,
@@ -935,6 +916,15 @@ theorem joint_heterogeneous_rve_witness :
          let κ := precondCondNumber M A
          A.energyNorm (pcgIterate M A b x₀ n - x_star) ≤
            2 * ((Real.sqrt κ - 1) / (Real.sqrt κ + 1)) ^ n * A.energyNorm (x₀ - x_star)) ∧
+       (∀ (x₀ : EuclideanSpace ℝ (GridIndex 8 8 8)) (n : ℕ),
+         let x_star := A⁻¹.toEuclideanLin b
+         let κ := precondCondNumber M A
+         let p_n : EuclideanSpace ℝ (GridIndex 8 8 8) := WithLp.toLp 2
+           ((pcgStep A (solveRefPreconditionerFCT ref))^[n]
+             (pcgInit A (solveRefPreconditionerFCT ref) b.ofLp x₀.ofLp)).p
+         p_n = pcgIterate M A b x₀ n ∧
+         A.energyNorm (p_n - x_star) ≤
+           2 * ((Real.sqrt κ - 1) / (Real.sqrt κ + 1)) ^ n * A.energyNorm (x₀ - x_star)) ∧
        (∀ r : GridIndex 8 8 8 → ℝ,
          M *ᵥ solveRefPreconditioner ref r = r ∧ solveRefPreconditioner ref r = M⁻¹ *ᵥ r ∧
          M *ᵥ solveRefPreconditionerFCT ref r = r ∧
@@ -977,11 +967,16 @@ theorem joint_heterogeneous_rve_witness :
     isPositive_optimalReference h8 h8 h8 hκx hκy hκz
   have hM : (refMatrix 8 8 8 (optimalReference h8 h8 h8 κx κy κz)).PosDef :=
     posDef_refMatrix 8 8 8 href
+  have hFCT_inv : ∀ r, solveRefPreconditionerFCT (optimalReference h8 h8 h8 κx κy κz) r =
+      (refMatrix 8 8 8 (optimalReference h8 h8 h8 κx κy κz))⁻¹ *ᵥ r :=
+    fun r ↦ (solveRefPreconditionerFCT_spec href r).2
   refine ⟨h, 1, 0, K', K'', κx, κy, κz, hh_pos, one_ne_zero, hK', hmem, hhet,
     hA, prop_cond_l2CondNumber hK' hmem, isRefLPOptimal_optimalRefLP h8 h8 h8 κx κy κz,
     isIneqPrimalOptimal_optimalRefLP h8 h8 h8 κx κy κz,
     precondCondNumber_optimalReference_le_maxRatio h8 h8 h8 hκx hκy hκz,
-    fun x₀ n ↦ energyNorm_pcgIterate_sub_le hM hA _ x₀ n, fun r ↦ ?_⟩
+    fun x₀ n ↦ energyNorm_pcgIterate_sub_le hM hA _ x₀ n, fun x₀ n ↦ ⟨WithLp.ofLp_injective 2
+      (pcgStep_iterate_p_eq_pcgIterate hM hA hFCT_inv _ x₀ n),
+      energyNorm_pcgStep_iterate_sub_le hM hA hFCT_inv _ x₀ n⟩, fun r ↦ ?_⟩
   exact ⟨(solveRefPreconditioner_spec href r).1, (solveRefPreconditioner_spec href r).2,
     (solveRefPreconditionerFCT_spec href r).1, (solveRefPreconditionerFCT_spec href r).2⟩
 

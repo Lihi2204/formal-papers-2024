@@ -65,8 +65,8 @@ orientation-preserving rigid motions to Kabsch–Umeyama alignment of the center
 * Dimension `d = 1` rotation remark (lines 562–563, 705–706):
   `specialOrthogonalGroup_fin_one_eq_singleton_one`, `kabschUmeyama_fst_fin_one`,
   `kabschUmeyama_snd_fin_one`.
-* Discretized energy `\eqref{E:disc-energy0}`, trapezoidal weights, and trace identity
-  `\eqref{E:trace}` (lines 615–678): `discrRotEnergy`, `kuTrapezoidalWeights`,
+* Discretized energy Equation (5), trapezoidal weights, and trace identity
+  Equation (6) (lines 615–678): `discrRotEnergy`, `kuTrapezoidalWeights`,
   `kuTrapezoidalWeights_pos`, `sum_kuTrapezoidalWeights_eq_one`,
   `sum_trapezoidal_norm_sq_eq_discrRotEnergy`, `discrCrossCov`,
   `sum_weighted_inner_toEuclideanLin_eq_trace`, `discrRotEnergy_eq_sum_sub_two_trace`,
@@ -82,7 +82,7 @@ orientation-preserving rigid motions to Kabsch–Umeyama alignment of the center
 * Kabsch–Umeyama optimality theorem (lines 807–829): `IsSVD`, `exists_isSVD`,
   `kabsch_umeyama_pos_det_maximizes_trace`, `kabsch_umeyama_neg_det_maximizes_trace`,
   `kabsch_umeyama_maximizes_trace`.
-* Rigid-motion problem `\eqref{E:rigid-energy0}`, Proposition 2, and Corollary (lines 831–936):
+* Rigid-motion problem Equation (7), Proposition 2, and Corollary (lines 831–936):
   `RigidMotion`, `RigidMotion.IsOrientationPreserving`, `rigidMotionEnergy`, `weightedCentroid`,
   `recenterRigidMotion`, `rigidMotionEnergy_sub_recenterRigidMotion`,
   `recenterRigidMotion_strict_decrease`, `map_weightedCentroid_eq_of_minimizes_rigidMotionEnergy`,
@@ -96,7 +96,7 @@ orientation-preserving rigid motions to Kabsch–Umeyama alignment of the center
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -108,7 +108,7 @@ namespace Papers.arxiv_2409_19380
 
 /-- Discrete weighted rotation alignment energy `∑ l, h l * ‖q₁ l - R (q₂ l)‖ ^ 2` of two sampled
 point sequences `q₁, q₂ : Fin N → EuclideanSpace ℝ (Fin d)` at a matrix `R`. -/
-noncomputable def discrRotEnergy {d N : ℕ} (h : Fin N → ℝ)
+@[expose] noncomputable def discrRotEnergy {d N : ℕ} (h : Fin N → ℝ)
     (q₁ q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (R : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   ∑ l : Fin N, h l * ‖q₁ l - Matrix.toEuclideanLin R (q₂ l)‖ ^ 2
 
@@ -152,6 +152,7 @@ theorem discrRotEnergy_nonneg {d N : ℕ} {h : Fin N → ℝ} (hh : ∀ l, 0 ≤
 /-- Nodal trapezoidal quadrature weights associated with an `(M + 2)`-point partition `t`:
 `(t 1 - t 0) / 2` at `0`, `(t (M + 1) - t M) / 2` at `M + 1`, and `(t (l + 1) - t (l - 1)) / 2` at
 interior nodes. -/
+@[expose]
 noncomputable def kuTrapezoidalWeights {M : ℕ} (t : Fin (M + 2) → ℝ) (l : Fin (M + 2)) : ℝ :=
   if h0 : l.1 = 0 then (t ⟨1, by omega⟩ - t ⟨0, by omega⟩) / 2
   else if hlast : l.1 = M + 1 then (t ⟨M + 1, by omega⟩ - t ⟨M, by omega⟩) / 2
@@ -275,7 +276,7 @@ theorem sum_trapezoidal_norm_sq_eq_discrRotEnergy {d M : ℕ} (t : Fin (M + 2) �
 
 /-- Discrete cross-covariance matrix `A` with entries `A_{kj} = ∑ l, h l * (q₁ l k * q₂ l j)`
 associated with `discrRotEnergy`. -/
-noncomputable def discrCrossCov {d N : ℕ} (h : Fin N → ℝ)
+@[expose] noncomputable def discrCrossCov {d N : ℕ} (h : Fin N → ℝ)
     (q₁ q₂ : Fin N → EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun k j ↦ ∑ l : Fin N, h l * (q₁ l k * q₂ l j)
 
@@ -573,7 +574,7 @@ theorem trace_mul_diagonal_le_sum_sub_last_of_det_neg_one {d : ℕ} (hd : 0 < d)
 /-- Predicate asserting that `M = U * diagonal σ * Vᵀ` is a singular value decomposition of a
 `d × d` real matrix `M`, with `U, V ∈ O(d)` and nonnegative singular values `σ` ordered
 descendingly (`Antitone σ`). -/
-def IsSVD {d : ℕ} (M U : Matrix (Fin d) (Fin d) ℝ) (σ : Fin d → ℝ)
+@[expose] def IsSVD {d : ℕ} (M U : Matrix (Fin d) (Fin d) ℝ) (σ : Fin d → ℝ)
     (V : Matrix (Fin d) (Fin d) ℝ) : Prop :=
   U ∈ Matrix.orthogonalGroup (Fin d) ℝ ∧ V ∈ Matrix.orthogonalGroup (Fin d) ℝ ∧
     (∀ j, 0 ≤ σ j) ∧ Antitone σ ∧ M = U * Matrix.diagonal σ * Vᵀ
@@ -764,7 +765,7 @@ theorem kabsch_umeyama_maximizes_trace {d : ℕ} {M U : Matrix (Fin d) (Fin d) �
 
 /-- The Kabsch–Umeyama algorithm returning `(R, maxtrace)`, where `R ∈ SO(d)` is computed from
 the canonical full SVD of `A = discrCrossCov h q₁ q₂` and `maxtrace = (R * Aᵀ).trace`. -/
-noncomputable def kabschUmeyama {d N : ℕ} (h : Fin N → ℝ)
+@[expose] noncomputable def kabschUmeyama {d N : ℕ} (h : Fin N → ℝ)
     (q₁ q₂ : Fin N → EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ × ℝ :=
   let A := discrCrossCov h q₁ q₂
   let svd := Matrix.canonicalFullSVD A
@@ -882,6 +883,7 @@ theorem RigidMotion.norm_sub_map {d : ℕ} (φ : RigidMotion d) (x y : Euclidean
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq
 
 /-- A rigid motion `φ` is orientation preserving if `φ.rot.det = 1`. -/
+@[expose]
 def RigidMotion.IsOrientationPreserving {d : ℕ} (φ : RigidMotion d) : Prop := φ.rot.det = 1
 
 /-- Definitional expansion of `RigidMotion.IsOrientationPreserving`. -/
@@ -901,7 +903,7 @@ theorem isOrientationPreserving_iff_mem_specialOrthogonalGroup {d : ℕ} (φ : R
   φ.isOrientationPreserving_iff_mem_specialOrthogonalGroup
 
 /-- Weighted Euclidean alignment energy `∑ l, h l * ‖q₁ l - φ (q₂ l)‖ ^ 2` of a rigid motion `φ`. -/
-noncomputable def rigidMotionEnergy {d N : ℕ} (h : Fin N → ℝ)
+@[expose] noncomputable def rigidMotionEnergy {d N : ℕ} (h : Fin N → ℝ)
     (q₁ q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (φ : RigidMotion d) : ℝ :=
   ∑ l : Fin N, h l * ‖q₁ l - φ (q₂ l)‖ ^ 2
 
@@ -919,7 +921,7 @@ theorem rigidMotionEnergy_zero_trans {d N : ℕ} (h : Fin N → ℝ)
   simp [rigidMotionEnergy_def, discrRotEnergy_def]
 
 /-- Weighted centroid `∑ l, h l • q l` of a finite family of points in `ℝ^d`. -/
-noncomputable def weightedCentroid {d N : ℕ} (h : Fin N → ℝ)
+@[expose] noncomputable def weightedCentroid {d N : ℕ} (h : Fin N → ℝ)
     (q : Fin N → EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   ∑ l : Fin N, h l • q l
 
@@ -936,7 +938,7 @@ theorem weightedCentroid_apply {d N : ℕ} (h : Fin N → ℝ)
 
 /-- Re-centered rigid motion `τ(q) = φ(q) - φ(q̄₂) + q̄₁`, retaining `φ.rot` while shifting the
 translation so that `q̄₂` maps to `q̄₁`. -/
-noncomputable def recenterRigidMotion {d : ℕ} (φ : RigidMotion d)
+@[expose] noncomputable def recenterRigidMotion {d : ℕ} (φ : RigidMotion d)
     (qBar₁ qBar₂ : EuclideanSpace ℝ (Fin d)) : RigidMotion d where
   rot := φ.rot
   rot_mem := by exact φ.rot_mem
@@ -1073,7 +1075,7 @@ theorem map_weightedCentroid_eq_of_minimizes_orientationPreserving {d N : ℕ} {
   linarith [h.2.1, hmin _ (h.2.2 hφ)]
 
 /-- Centered sample sequence `p^l = q^l - weightedCentroid h q`. -/
-noncomputable def centeredSamples {d N : ℕ} (h : Fin N → ℝ)
+@[expose] noncomputable def centeredSamples {d N : ℕ} (h : Fin N → ℝ)
     (q : Fin N → EuclideanSpace ℝ (Fin d)) (l : Fin N) : EuclideanSpace ℝ (Fin d) :=
   q l - weightedCentroid h q
 
@@ -1152,7 +1154,7 @@ theorem minimizes_rigidMotionEnergy_of_minimizes_centered_rot {d N : ℕ} {h : F
 
 /-- Orientation-preserving rigid motion computed by centering `q₁` and `q₂`, running the
 Kabsch–Umeyama algorithm on the centered sequences, and setting `t_hat = q̄₁ - R_hat q̄₂`. -/
-noncomputable def kabschUmeyamaRigidMotion {d N : ℕ} (h : Fin N → ℝ)
+@[expose] noncomputable def kabschUmeyamaRigidMotion {d N : ℕ} (h : Fin N → ℝ)
     (q₁ q₂ : Fin N → EuclideanSpace ℝ (Fin d)) : RigidMotion d :=
   let R_hat := (kabschUmeyama h (centeredSamples h q₁) (centeredSamples h q₂)).1
   have hSO := kabschUmeyama_fst_mem_specialOrthogonalGroup h

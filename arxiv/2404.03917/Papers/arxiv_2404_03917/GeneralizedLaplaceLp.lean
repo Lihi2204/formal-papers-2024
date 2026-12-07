@@ -22,18 +22,18 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 /-!
 # Generalized Laplace Operators ($2 < p \le \infty$): Spherical Weight and Corollary 1
 
-Spherical integral formulas, coordinate power bounds (`\eqref{etd1}`–`\eqref{etd2}`), finiteness on
+Spherical integral formulas, coordinate power bounds (Eqs. (6)–(7)), finiteness on
 $\Pi^{d-1}$, almost-everywhere non-vanishing of $\psi_\theta^{\eta/2}$, domain equivalence
 $X_p = \{x \in \mathcal{S}' : \psi_\mu^{\nu/2} Fx \in L^2, Fx \in L^p\}$, and Corollary 1
-(`\label{cor}`, Section 3, lines 193–258) of K. Yu. Osipenko,
+(Section 3, `main.tex` lines 193–258) of K. Yu. Osipenko,
 *Recovery of differential operators from a noisy Fourier transform* (`arXiv:2404.03917`), under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Spherical weight integrand and integral (`\eqref{II}`)**:
+1. **Spherical weight integrand and integral (Eq. (5))**:
    `sphericalWeightIntegrandGenLaplace`, `sphericalWeightIntegralGenLaplace`,
    `sphericalWeightIntegrandGenLaplace_eq_general`, and
    `sphericalWeightIntegralGenLaplace_eq_general`.
-2. **Coordinate power bounds on $S^{d-1}$ (`\eqref{etd1}` and `\eqref{etd2}`)**:
+2. **Coordinate power bounds on $S^{d-1}$ (Eqs. (6) and (7))**:
    `abs_sphericalDir_le_one`, `sum_abs_sphericalDir_rpow_le`,
    `one_le_sum_abs_sphericalDir_rpow_of_le_two`, `rpow_le_sum_abs_sphericalDir_rpow_of_two_lt`,
    and `sphericalDir_rpow_sum_lower_bound`.
@@ -70,7 +70,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - `main.tex` (`arXiv:2404.03917`, Section 2, lines 87–101):
   `admissiblePoint_genLaplace_iff`.
 - `main.tex` (`arXiv:2404.03917`, Section 3, lines 193–258,
-  `\eqref{II}`, `\eqref{etd1}`, `\eqref{etd2}`):
+  Eqs. (5), (6), (7)):
   `sphericalWeightIntegrandGenLaplace`, `sphericalWeightIntegralGenLaplace`,
   `one_le_sum_abs_sphericalDir_rpow_of_le_two`, `rpow_le_sum_abs_sphericalDir_rpow_of_two_lt`,
   `integrableOn_sphericalWeightIntegrandGenLaplace`, `optimalMethodGenLaplace`,
@@ -154,11 +154,11 @@ private lemma continuous_sphericalDir_local (d : ℕ) :
 
 end Helpers
 
-/-! ### Spherical Weight Integrand and Integral (`\eqref{II}`) -/
+/-! ### Spherical Weight Integrand and Integral (Eq. (5)) -/
 
 section SphericalIntegral
 
-/-- Spherical weight integrand (`\eqref{II}`) for $\Lambda = \Lambda_\theta^{\eta/2}$ and
+/-- Spherical weight integrand (Eq. (5)) for $\Lambda = \Lambda_\theta^{\eta/2}$ and
 $D = \Lambda_\mu^{\nu/2}$ on $\Pi^{d-1}$:
 $\frac{(\sum_{k=1}^d |\widetilde{t}_k(\omega)|^\theta)^{\eta q^*/\theta}}
 {(\sum_{k=1}^d |\widetilde{t}_k(\omega)|^\mu)^{\nu q^*(1-\gamma)/\mu}} J(\omega)$. -/
@@ -171,7 +171,7 @@ $\frac{(\sum_{k=1}^d |\widetilde{t}_k(\omega)|^\theta)^{\eta q^*/\theta}}
     (∑ k : Fin d, |MeasureTheory.sphericalDir d ω k| ^ μ) ^ (ν * qs * (1 - γ) / μ)) *
     MeasureTheory.sphericalJacobian d ω
 
-/-- Spherical weight integral (`\eqref{II}`) for $\Lambda = \Lambda_\theta^{\eta/2}$ and
+/-- Spherical weight integral (Eq. (5)) for $\Lambda = \Lambda_\theta^{\eta/2}$ and
 $D = \Lambda_\mu^{\nu/2}$ over $\Pi^{d-1}$. -/
 @[expose] noncomputable def sphericalWeightIntegralGenLaplace (d : ℕ) (p : ℝ≥0∞)
     (ν η θ μ : ℝ) : ℝ :=
@@ -214,8 +214,8 @@ theorem sphericalWeightIntegrandGenLaplace_eq_general {d : ℕ} (p : ℝ≥0∞)
     field_simp [hμ.ne']
   rw [hnum, hden]
 
-/-- Specialization of the general homogeneous spherical integral (`\eqref{Ieq}`) to generalized
-Laplace operators (`\eqref{II}`) for $\theta, \mu > 0$. -/
+/-- Specialization of the general homogeneous spherical integral (Eq. (4)) to generalized
+Laplace operators (Eq. (5)) for $\theta, \mu > 0$. -/
 theorem sphericalWeightIntegralGenLaplace_eq_general {d : ℕ} (p : ℝ≥0∞) {ν η θ μ : ℝ}
     (hθ : 0 < θ) (hμ : 0 < μ) :
     let invP : ℝ := if p = ⊤ then 0 else 1 / p.toReal
@@ -232,7 +232,7 @@ theorem sphericalWeightIntegralGenLaplace_eq_general {d : ℕ} (p : ℝ≥0∞) 
 
 end SphericalIntegral
 
-/-! ### Coordinate Power Bounds on $S^{d-1}$ (`\eqref{etd1}` and `\eqref{etd2}`) -/
+/-! ### Coordinate Power Bounds on $S^{d-1}$ (Eqs. (6) and (7)) -/
 
 section SphereBounds
 
@@ -259,7 +259,7 @@ theorem sum_abs_sphericalDir_rpow_le {d : ℕ} (hd : 2 ≤ d) {θ : ℝ} (hθ : 
             Real.rpow_le_one (abs_nonneg _) (abs_sphericalDir_le_one hd ω k) hθ.le
     _ = (d : ℝ) := by simp
 
-/-- Lower bound (`\eqref{etd1}`): for $d \ge 2$ and $\mu \le 2$,
+/-- Lower bound (Eq. (6)): for $d \ge 2$ and $\mu \le 2$,
 $\sum_{k=1}^d |\widetilde{t}_k(\omega)|^\mu \ge \sum_{k=1}^d \widetilde{t}_k(\omega)^2 = 1$. -/
 theorem one_le_sum_abs_sphericalDir_rpow_of_le_two {d : ℕ} (hd : 2 ≤ d) {μ : ℝ}
     (hμ2 : μ ≤ 2) (ω : Fin (d - 1) → ℝ) :
@@ -279,7 +279,7 @@ theorem one_le_sum_abs_sphericalDir_rpow_of_le_two {d : ℕ} (hd : 2 ≤ d) {μ 
               (lt_of_le_of_ne (abs_nonneg _) (Ne.symm h0))
               (abs_sphericalDir_le_one hd ω k) hμ2
 
-/-- Lower bound (`\eqref{etd2}`): for $d \ge 2$ and $\mu > 2$, Hölder's inequality yields
+/-- Lower bound (Eq. (7)): for $d \ge 2$ and $\mu > 2$, Hölder's inequality yields
 $\sum_{k=1}^d |\widetilde{t}_k(\omega)|^\mu \ge d^{1 - \mu/2}$. -/
 theorem rpow_le_sum_abs_sphericalDir_rpow_of_two_lt {d : ℕ} (hd : 2 ≤ d) {μ : ℝ}
     (hμ2 : 2 < μ) (ω : Fin (d - 1) → ℝ) :
@@ -347,7 +347,7 @@ end SphereBounds
 
 section IntegrabilityAndSymbol
 
-/-- Finiteness ($I < \infty$) of the spherical weight integral (`\eqref{II}`) on
+/-- Finiteness ($I < \infty$) of the spherical weight integral (Eq. (5)) on
 $\Pi^{d-1} = [0, \pi]^{d-2} \times [0, 2\pi]$ for $d \ge 2$, $2 < p \le \infty$,
 $\nu > \eta \ge 0$, and $\theta, \mu > 0$. -/
 theorem integrableOn_sphericalWeightIntegrandGenLaplace {d : ℕ} (hd : 2 ≤ d)

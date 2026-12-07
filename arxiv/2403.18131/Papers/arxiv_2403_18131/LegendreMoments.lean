@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luke S. Baker, Andre Luiz P. de Lima,
    Anatoly Zlotnik, Jr-Shin Li, and Michael J. Martin, "Convergence of Iterative Quadratic
-   Programming for Robust Fixed-Endpoint Transfer of Bilinear Systems", arXiv:2403.18131 (v1),
+   Programming for Robust Fixed-Endpoint Transfer of Bilinear Systems", arXiv:2403.18131 (v2),
    https://arxiv.org/abs/2403.18131. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,36 +22,33 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # Legendre Polynomial Moment Reduction for Bilinear Ensembles
 
-This module formalizes Section II-C (`\label{sec:moments}`) of Luke S. Baker,
-Andre Luiz P. de Lima, Anatoly Zlotnik, Jr-Shin Li, and Michael J. Martin, *"Convergence of
-Iterative Quadratic Programming for Robust Fixed-Endpoint Transfer of Bilinear Systems"*
-(`arXiv:2403.18131v1`), in Lean with standard Lean axioms.
+This module formalizes Section II-C of Luke S. Baker, Andre Luiz P. de Lima, Anatoly Zlotnik,
+Jr-Shin Li, and Michael J. Martin, *"Convergence of Iterative Quadratic Programming for Robust
+Fixed-Endpoint Transfer of Bilinear Systems"* (`arXiv:2403.18131v2`), in Lean with standard Lean
+axioms.
 
 ## Main declarations
 
-* **Affine parameter-space scaling** (`\eqref{eq:domain_transformations}`): `paramMidpoint`,
+* **Affine parameter-space scaling** (Eq. (6)): `paramMidpoint`,
   `paramHalfWidth`, `affineParamMap`, `affineParamMap_neg_one`, `affineParamMap_one`,
   `affineParamMap_mem_Icc`, and `surjOn_affineParamMap`.
-* **Normalized Legendre basis & three-term recurrence** (`\eqref{eq:normalized_Legendre}`,
-  `\eqref{eq:Legendre_recurrence}`): `normalizedLegendrePoly`, `normalizedLegendreEval`,
-  `normalizedLegendreEval_zero`, `integral_normalizedLegendreEval_mul`,
+* **Normalized Legendre basis & three-term recurrence** (Eqs. (7)–(8)): `normalizedLegendrePoly`,
+  `normalizedLegendreEval`, `normalizedLegendreEval_zero`, `integral_normalizedLegendreEval_mul`,
   `legendreRecurrenceCoeff`, `mul_normalizedLegendreEval_zero`,
   `mul_normalizedLegendreEval_succ`, and `mul_normalizedLegendreEval`.
-* **2D moment expansion, endpoint projection & infinite moment ODE**
-  (`\eqref{eq:truncated_series}`, `\eqref{eq:coefficient_dynamics}`): `legendreMomentCoeff`,
-  `legendreTruncatedSeries`, `legendreMomentCoeff_const_zero_zero`,
+* **2D moment expansion, endpoint projection & infinite moment ODE** (Eqs. (11)–(12)):
+  `legendreMomentCoeff`, `legendreTruncatedSeries`, `legendreMomentCoeff_const_zero_zero`,
   `legendreMomentCoeff_const_of_ne`, `momentCoeffOdeRhs`, and
   `hasDerivWithinAt_legendreMomentCoeff`.
-* **Jacobi matrices, Kronecker-product system & ODE equivalence** (`\eqref{eq:bilinear_ODE}`,
-  `\eqref{eq:bilinear_ODE_A_B}`): `jacobiRecurrenceMatrix`, `transpose_jacobiRecurrenceMatrix`,
+* **Jacobi matrices, Kronecker-product system & ODE equivalence** (Eqs. (13)–(14)):
+  `jacobiRecurrenceMatrix`, `transpose_jacobiRecurrenceMatrix`,
   `momentDriftMatrix`, `momentControlMatrix`, `momentIndexEquiv`, `momentFlatDriftMatrix`,
   `momentFlatControlMatrix`, `momentInitialState`, `momentTargetState`,
   `isBilinearTrajectory_momentSystem_iff`, and `existsUnique_momentBilinearTrajectory`.
 
 ## Source correspondence
 
-Formalizes Section II-C (`\label{sec:moments}`) of `main.tex`
-(`\eqref{eq:domain_transformations}` through `\eqref{eq:bilinear_ODE_A_B}`).
+Formalizes Section II-C of `main.tex` (Eqs. (6)–(14)).
 
 ## Formalization notes
 
@@ -523,7 +520,7 @@ theorem legendreMomentCoeff_apply {n : ℕ} (α_min α_max β_min β_max : ℝ)
         X t (affineParamMap α_min α_max a) (affineParamMap β_min β_max b) j *
           normalizedLegendreEval p a * normalizedLegendreEval q b := rfl
 
-/-- Truncated 2D Legendre polynomial series (`\eqref{eq:truncated_series}`). -/
+/-- Truncated 2D Legendre polynomial series (Eq. (11)). -/
 @[expose] def legendreTruncatedSeries {n : ℕ} (N_α N_β : ℕ)
     (x : Fin (N_α + 1) → Fin (N_β + 1) → Fin n → ℝ) (a b : ℝ) : Fin n → ℝ :=
   ∑ p : Fin (N_α + 1), ∑ q : Fin (N_β + 1),
@@ -652,7 +649,7 @@ theorem legendreMomentCoeff_eq_zero_of_constOn {n : ℕ}
   rw [legendreMomentCoeff_congr_Icc hα hβ (Y := fun _ _ _ ↦ X₀) hX,
     legendreMomentCoeff_const_of_ne _ _ _ _ _ hpq]
 
-/-- Right-hand side of the coupled Legendre moment ODE (`\eqref{eq:coefficient_dynamics}`). -/
+/-- Right-hand side of the coupled Legendre moment ODE (Eq. (12)). -/
 @[expose] def momentCoeffOdeRhs {n m : ℕ} (α_min α_max β_min β_max : ℝ)
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Fin m → Matrix (Fin n) (Fin n) ℝ)
     (U : ℝ → Fin m → ℝ) (x : ℕ → ℕ → ℝ → Fin n → ℝ) (p q : ℕ) (t : ℝ) : Fin n → ℝ :=
@@ -940,8 +937,7 @@ private theorem continuousOn_moment_integrand_deriv {n m : ℕ}
       (continuous_snd.comp continuous_snd).continuousOn)
 
 /-- Exact differentiation-under-the-integral derivation of the infinite coupled Legendre moment
-differential equation (`\eqref{eq:coefficient_dynamics}`) from
-`OptimalControl.IsBilinearEnsembleTrajectory`. -/
+differential equation (Eq. (12)) from `OptimalControl.IsBilinearEnsembleTrajectory`. -/
 theorem hasDerivWithinAt_legendreMomentCoeff {n m : ℕ}
     {A : Matrix (Fin n) (Fin n) ℝ} {B : Fin m → Matrix (Fin n) (Fin n) ℝ}
     {U : ℝ → Fin m → ℝ} {α_min α_max β_min β_max T : ℝ}
@@ -1025,7 +1021,7 @@ section KroneckerMomentSystem
 
 /-- Symmetric tridiagonal `(N + 1) × (N + 1)` Jacobi recurrence matrix $C_\gamma$
 representing multiplication by $\gamma(s) = \underline{\gamma} s + \overline{\gamma}$ in the
-truncated normalized Legendre basis (`\label{sec:moments}`). -/
+truncated normalized Legendre basis (Section II-C). -/
 @[expose] def jacobiRecurrenceMatrix (N : ℕ) (γ_min γ_max : ℝ) :
     Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   Matrix.of fun (r s : Fin (N + 1)) ↦
@@ -1157,7 +1153,7 @@ theorem jacobiRecurrenceMatrix_mulVec_apply (N : ℕ) (γ_min γ_max : ℝ)
   rw [herase_r]; ring
 
 /-- Reduced Kronecker-product drift matrix
-$A = C_\alpha \otimes I_{N_\beta + 1} \otimes \mathcal{A}$ (`\eqref{eq:bilinear_ODE_A_B}`). -/
+$A = C_\alpha \otimes I_{N_\beta + 1} \otimes \mathcal{A}$ (Eq. (14)). -/
 @[expose] def momentDriftMatrix {n : ℕ} (N_α N_β : ℕ) (α_min α_max _β_min _β_max : ℝ)
     (A : Matrix (Fin n) (Fin n) ℝ) :
     Matrix ((Fin (N_α + 1) × Fin (N_β + 1)) × Fin n)
@@ -1192,7 +1188,7 @@ theorem transpose_momentDriftMatrix {n : ℕ} (N_α N_β : ℕ) (α_min α_max �
   by_cases hq : q = q' <;> simp [hq, eq_comm]
 
 /-- Reduced Kronecker-product control matrix
-$B_i = I_{N_\alpha + 1} \otimes C_\beta \otimes \mathcal{B}_i$ (`\eqref{eq:bilinear_ODE_A_B}`). -/
+$B_i = I_{N_\alpha + 1} \otimes C_\beta \otimes \mathcal{B}_i$ (Eq. (14)). -/
 @[expose] def momentControlMatrix {n m : ℕ} (N_α N_β : ℕ) (_α_min _α_max β_min β_max : ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (i : Fin m) :
     Matrix ((Fin (N_α + 1) × Fin (N_β + 1)) × Fin n)
@@ -1393,11 +1389,11 @@ private theorem momentFlatControlMatrix_mulVec_pack {n m : ℕ} (N_α N_β : ℕ
       Finset.mul_sum, ← Finset.sum_add_distrib] <;>
     refine Finset.sum_congr rfl fun k _ ↦ by ring
 
-/-- Exact equivalence (`\eqref{eq:bilinear_ODE}`–`\eqref{eq:bilinear_ODE_A_B}`): a mode-truncated
+/-- Exact equivalence (Eqs. (13)–(14)): a mode-truncated
 array `x : ℝ → Fin (N_α + 1) → Fin (N_β + 1) → Fin n → ℝ` packs into a finite-dimensional
 bilinear trajectory `OptimalControl.IsBilinearTrajectory` for
 `(momentFlatDriftMatrix ..., momentFlatControlMatrix ...)` iff its mode components satisfy the
-truncated coupled moment differential equation (`\eqref{eq:coefficient_dynamics}`) on `[0, T]`. -/
+truncated coupled moment differential equation (Eq. (12)) on `[0, T]`. -/
 theorem isBilinearTrajectory_momentSystem_iff {n m : ℕ} (N_α N_β : ℕ)
     (α_min α_max β_min β_max : ℝ) (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (U : ℝ → Fin m → ℝ) (T : ℝ)
@@ -1460,7 +1456,7 @@ theorem isBilinearTrajectory_momentSystem_iff {n m : ℕ} (N_α N_β : ℕ)
     rw [← hrhs t p q j] at hj; simpa only [packMomentState, Equiv.symm_apply_apply] using hj
 
 /-- Existence and uniqueness on `[0, T]` (`0 < T`) for the reduced finite-dimensional Legendre
-moment bilinear system (`\eqref{eq:bilinear_ODE}`–`\eqref{eq:bilinear_ODE_A_B}`) starting from
+moment bilinear system (Eqs. (13)–(14)) starting from
 `momentInitialState N_α N_β X₀` under a continuous open-loop control `U`. -/
 theorem existsUnique_momentBilinearTrajectory {n m : ℕ} (N_α N_β : ℕ)
     (α_min α_max β_min β_max : ℝ) (A : Matrix (Fin n) (Fin n) ℝ)

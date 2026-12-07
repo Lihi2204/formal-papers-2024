@@ -20,8 +20,8 @@ import Mathlib.Tactic.Positivity
 /-!
 # Section 4 Reversed L-Surface Tower Examples 4.1 and 4.2 (`ex21`, `ex22`)
 
-This module formalizes Examples 4.1 (`\label{ex21}`, `paper-ids-bcy.tex:1488–1517`) and 4.2
-(`\label{ex22}`, `paper-ids-bcy.tex:1519–1548`) of Section 4 of `arXiv:2404.00078` (*Irreversible
+This module formalizes Examples 4.1 (`paper-ids-bcy.tex:1488–1517`) and 4.2
+(`paper-ids-bcy.tex:1519–1548`) of Section 4 of `arXiv:2404.00078` (*Irreversible
 and dissipative systems*, J. Beck, W. W. L. Chen, Y. Yang):
 
 - **Example 4.1 (`revHorizLTowerRegion`, `revHorizLTowerSystem`,
@@ -35,7 +35,7 @@ and dissipative systems*, J. Beck, W. W. L. Chen, Y. Yang):
   `Irrational α`); `transientSet` has area `1`, all `m + 1` bottom squares lie in `recurrentSet`
   (area `m + 2`), and the transient area fraction tends to `0` as `m → ∞`.
 
-Example 4.3 (`\label{ex23}`, `paper-ids-bcy.tex:1550–1579`) is formalized in
+Example 4.3 (`paper-ids-bcy.tex:1550–1579`) is formalized in
 `Papers.arxiv_2404_00078.TwoCopyRevLExample`.
 -/
 
@@ -300,7 +300,7 @@ lemma revHorizLTowerSystem_openBarrierSet_nonempty (m : ℕ) {b : ℝ} (hb0 : 0 
   rw [interior_Ico]
   exact ⟨by linarith, by linarith⟩
 
-/-- **Example 4.1 (`\label{ex21}`, `paper-ids-bcy.tex:1488–1517`)**: for any `0 < α < b < 1` and
+/-- **Example 4.1 (`paper-ids-bcy.tex:1488–1517`)**: for any `0 < α < b < 1` and
 `m : ℕ`, every point of all `m + 1` upper atomic squares `(1, 1), ..., (1, m + 1)` (together with
 the open upper triangle `1 - b < y - α * x` on `(1, 0)`) lies in the transient set
 `(revHorizLTowerSystem m b hb0 hb1).transientSet α`, so
@@ -1419,7 +1419,7 @@ private lemma ex22_firstReturnStrip_edgeSetB_le_one (m : ℕ) {b α : ℝ} (hb0 
     Nat.sInf_le ⟨hret_t.1, hnt_AB⟩
   omega
 
-/-- **Example 4.2 (`\label{ex22}`, `paper-ids-bcy.tex:1519–1548`)**: for any `0 < α < b < 1`,
+/-- **Example 4.2 (`paper-ids-bcy.tex:1519–1548`)**: for any `0 < α < b < 1`,
 `Irrational α`, and `m : ℕ`, on `revVertLTowerSystem m b hb0 hb1`:
 1. every point of all `m + 1` bottom squares `(0, 0), ..., (0, m)` lies in `recurrentSet α`
    (none forms any part of `transientSet α`);

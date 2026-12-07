@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amit Acharya, "Mid-surface scaling
    invariance of some bending strain measures", arXiv:2403.00779,
-   https://arxiv.org/abs/2403.00779v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2403.00779v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -82,7 +82,7 @@ EuclideanSpace ℝ (Fin 3)`):
 Corresponds to Section 1 (kinematic preliminaries, convected bases, deformation gradient, right
 polar decomposition, and curvature tensors) and the stretch-norm identity in Section 2 (eq. after
 (2b), $|\mathbf{U}| = \sqrt{\mathbf{U}:\mathbf{U}} = \sqrt{\mathrm{tr}(\mathbf{f}^T\mathbf{f})}$)
-of `main.tex` (`arXiv:2403.00779v1`).
+of `main.tex` (`arXiv:2403.00779v3`).
 
 ## Formalization Notes
 

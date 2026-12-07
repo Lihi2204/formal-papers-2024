@@ -47,13 +47,13 @@ $\mathbf{n}_k = N_k \boldsymbol{\rho}$ and rational positive stochastic directio
   `Papers.«arxiv-2401.12844».tendsto_one_div_mul_log_isSmoluchowskiSolution_rat`,
   `Papers.«arxiv-2401.12844».tendsto_one_div_mul_log_isGlobalSmoluchowskiSolution`,
   `Papers.«arxiv-2401.12844».tendsto_one_div_mul_log_isGlobalSmoluchowskiSolution_rat`:
-  Corollary 2.6 (`\label{cor:localization}`) stated directly for cluster-size distributions
+  Corollary 2.6 stated directly for cluster-size distributions
   $w_{\mathbf{n}}(t)$ solving the reduced or full multicomponent Smoluchowski equations.
 
 ## Source correspondence
 
 Corresponds to `multicomponent_smoluchowski_through_pde.tex`
-(`arXiv:2401.12844v1`), Section 2 (`\label{cor:localization}`) and Section 3.4
+(`arXiv:2401.12844v1`), Section 2 (Corollary 2.6) and Section 3.4
 (eqs. (3.28)–(3.41), lines 476–546).
 -/
 
@@ -540,7 +540,7 @@ theorem tendsto_one_div_mul_log_isGlobalSmoluchowskiSolution {m : ℕ}
     (hw.to_isSmoluchowskiSolution (criticalGelationTime A p))
     (fun s hs j ↦ hw_mom s hs.1 j) (fun s hs j ↦ ?_) ht hρ hρ_rat hN hn
   rw [← hw0]
-  exact ((isGelationTime_iff _ _).mp hgel).2.1 s hs j
+  exact ((isGelationTime_iff _ _).mp hgel).2.2.1 s hs j
 
 /-- Rational-ray **Corollary 2.6** for any nonnegative global solution $w$ of the full
 multicomponent Smoluchowski equation with summable first moments and monodisperse initial data. -/

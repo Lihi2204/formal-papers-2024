@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Coghi, "Current fluctuations of a
-   self-interacting diffusion on a ring", arXiv:2406.15561 (v1),
-   https://arxiv.org/abs/2406.15561v1, DOI: https://doi.org/10.1088/1751-8121/ad9788. Original
+   self-interacting diffusion on a ring", arXiv:2406.15561 (v4),
+   https://arxiv.org/abs/2406.15561v4, DOI: https://doi.org/10.1088/1751-8121/ad9788. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Papers.arxiv_2406_15561.FokkerPlanck
 # Ring Level-2.5 Reduction, Brownian Lower Bound, and Euler–Lagrange Equation
 
 Formalization of §3.2.2–§3.2.3 (`:542–593`) and the Brownian lower-bound discussion (`:816–828`)
-of `arXiv:2406.15561v1`: reduction of the ring level-2.5 rate functional to angular current `ω`,
+of `arXiv:2406.15561v4`: reduction of the ring level-2.5 rate functional to angular current `ω`,
 zero-rate characterization, Cauchy–Schwarz Brownian lower bound, Gateaux first variation of the
 contracted Lagrangian, and the Riccati Euler–Lagrange equation.
 
@@ -62,7 +62,7 @@ contracted Lagrangian, and the Riccati Euler–Lagrange equation.
 
 ## Source correspondence & errata
 
-* `SIDRing_JPAResub.tex` (`arXiv:2406.15561v1`):
+* `SIDRing_JPAResub.tex` (`arXiv:2406.15561v4`):
   §3.2.2–§3.2.3 Eqs. (54)–(59) (`:542–593`) and §4.2 (`:816–828`).
 * Source discrepancies: In Eq. (57) (`:574–576`), placing `k (ρ(θ) - 1)` inside
   `∫_0^{2π} ... dθ` gives `∂ℒ/∂k = (D/2)(∫_0^{2π} ρ - 2π)` rather than `∫_0^{2π} ρ - 1`

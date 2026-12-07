@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taichiro Takagi, "A polynomial bosonic form
    of statistical configuration sums and the odd/even minimal excludant in integer partitions",
-   arXiv:2412.19503 (v2), https://arxiv.org/abs/2412.19503, DOI:
+   arXiv:2412.19503 (v4), https://arxiv.org/abs/2412.19503, DOI:
    https://doi.org/10.1007/s00026-025-00792-9. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ Formalization of the bounded partition families (`AtMostParts`, `PartsLe`, `Boun
 `PartsInIoc`), finite energy-`M` slices, the rim of a Ferrers diagram, rim-hook arm length, and
 single-step longest rightmost rim-hook stripping/sticking operations from Sections 2 and 6 of
 Taichiro Takagi, *A polynomial bosonic form of statistical configuration sums and the odd/even
-minimal excludant in integer partitions* (`arXiv:2412.19503v2`, `takagi2024_2_revised_eps.tex`).
+minimal excludant in integer partitions* (`arXiv:2412.19503v4`, `takagi2024_2_revised_eps.tex`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ minimal excludant in integer partitions* (`arXiv:2412.19503v2`, `takagi2024_2_re
 
 ## Source correspondence
 
-- `takagi2024_2_revised_eps.tex` (`arXiv:2412.19503v2`):
+- `takagi2024_2_revised_eps.tex` (`arXiv:2412.19503v4`):
   - Section 2: `Papers.arxiv_2412_19503.rim`,
     `Papers.arxiv_2412_19503.frobeniusArm_rim`, `Papers.arxiv_2412_19503.frobeniusLeg_rim`,
     `Papers.arxiv_2412_19503.IsRimHookOnRim`, `Papers.arxiv_2412_19503.rimHookCols`,

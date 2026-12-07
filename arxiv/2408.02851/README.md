@@ -1,6 +1,8 @@
 # Wythoff's Nim with Finite Alterations (`arXiv:2408.02851`)
 
-Lean 4 (`v4.36.0`, `module` system) formalization of Mirabel Hu, Daniel Sleator, and William Tsin, *"Wythoff's Nim with Finite Alterations"* (`arXiv:2408.02851`, publication date 2024-08-05).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`, `module` system) formalization of Mirabel Hu, Daniel Sleator, and William Tsin, *"Wythoff's Nim with Finite Alterations"* (`arXiv:2408.02851v2`, publication date 2024-08-05).
 
 ## Formalization Notes
 

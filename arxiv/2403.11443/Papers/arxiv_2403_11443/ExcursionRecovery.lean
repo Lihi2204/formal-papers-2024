@@ -25,7 +25,7 @@ import TauCeti.Probability.PointProcess.Poisson.Independence
 
 This module establishes the full excursion recovery duration `𝔼[B]` and its coincidence with the
 deterministic linear program `\eqref{baseDLP}` in Banerjee, Erera, and Toriello
-(`arXiv:2403.11443v1`, Section 2.5, lines 432–443), under standard Lean axioms:
+(`arXiv:2403.11443v2`, Section 2.5, lines 432–443), under standard Lean axioms:
 
 - **Full excursion recovery duration `B`**: almost-sure finiteness, integrability, and Hodge's
   formula `𝔼[excursionBelowTime β] = (lam₁ + lam₂ - β) / (κ * (β - lam₁))` for
@@ -46,7 +46,7 @@ deterministic linear program `\eqref{baseDLP}` in Banerjee, Erera, and Toriello
 
 ## Source correspondence
 
-- `_main.tex` (`arXiv:2403.11443v1`), Section 2.5 (lines
+- `_main.tex` (`arXiv:2403.11443v2`), Section 2.5 (lines
   432–443) and `\eqref{baseDLP}` (line 157): all declarations in this module.
 -/
 

@@ -10,17 +10,21 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Dynamics.Interval.Sharkovskii.Coppel
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Dynamics.PeriodicPts.Defs
+public import Papers.arxiv_2402_15479.Defs
 public import Papers.arxiv_2402_15479.Regions
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.ZPow
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import PaperLib.Dynamics.Interval.Sharkovskii.Coppel
 
 /-!
 # Invariant Sets and Diagonal Dynamics on $M_0$
@@ -36,7 +40,7 @@ U. A. Rozikov, *Dynamical systems of an infinite-dimensional non-linear operator
 - `diagMapF`, `opWSym_diag`, `LHat1`, `LHat2`, `fixedPoints_diagMapF_Ioi_case1`,
   `fixedPoints_diagMapF_Ioi_case2a`, `fixedPoints_diagMapF_Ioi_case2b`,
   `fixedPoints_diagMapF_Ioi_case3`: diagonal map $f(x) = L ((1 + x)/(1 + \theta + 2x))^2$
-  (`\eqref{f}`) and fixed-point classification on $(0, \infty)$ (lines 410–423).
+  (Eq. (3.4)) and fixed-point classification on $(0, \infty)$ (lines 410–423).
 - `fixedPt_type_diagMapF_case1`, `fixedPt_type_diagMapF_case2a`, `fixedPt_type_diagMapF_case2b`,
   `fixedPt_type_diagMapF_case3`: hyperbolicity/stability of fixed points (Lemma 5).
 - `no_periodicPt_ge_two_diagMapF`, `no_periodicPt_ge_two_opWSym_setMZero`: nonexistence of
@@ -125,7 +129,7 @@ end InvariantSets
 section DiagMap
 
 /-- One-dimensional restriction $f(x) = L ((1 + x)/(1 + \theta + 2x))^2$ of $W$ on $M_0$
-(`\eqref{f}`, line 410). -/
+(Eq. (3.4), line 410). -/
 @[expose] noncomputable def diagMapF (θ L x : ℝ) : ℝ :=
   L * ((1 + x) / (1 + θ + 2 * x)) ^ 2
 
@@ -633,7 +637,7 @@ theorem fixedPoints_diagMapF_Ioi_case3 {θ L : ℝ} (hθ : 17 < θ)
 
 end FixedPointsDiag
 
-/-! ### Stability and Hyperbolicity of Fixed Points (Section 3.3, Lemma 5 `\label{f5}`) -/
+/-! ### Stability and Hyperbolicity of Fixed Points (Section 3.3, Lemma 5) -/
 
 section FixedPtStability
 
@@ -755,7 +759,7 @@ private lemma case3_quad_signs {θ L : ℝ} (hθ : 17 < θ) (hL : L ∈ Ioo (LHa
   rw [quadAux_factor hθ.le]
   exact mul_neg_of_pos_of_neg (by linarith [hx2_ioo.1]) (by linarith [hx2_ioo.2])
 
-/-- Lemma 5(1) (`\label{f5}`, lines 504–509): in the unique-fixed-point regime, $x_1 = 3$ is
+/-- Lemma 5(1) (lines 504–509): in the unique-fixed-point regime, $x_1 = 3$ is
 non-hyperbolic ($f'(3) = 1$) when $(\theta, L) = (17, 108)$, and attracting on $(0, \infty)$ in all
 other cases. -/
 theorem fixedPt_type_diagMapF_case1 {θ L : ℝ}
@@ -813,7 +817,7 @@ theorem fixedPt_type_diagMapF_case1 {θ L : ℝ}
             ⟨hx₁_pos.le, hge1.le⟩ ⟨hx1_pos'.le, le_rfl⟩ hge1.le
           rw [phiAux_xCrit1 hθ.le] at h2; linarith
 
-/-- Lemma 5(2) (`\label{f5}`, line 511, case $L = \hat{L}_1(\theta)$): $x_1$ is attracting on
+/-- Lemma 5(2) (line 511, case $L = \hat{L}_1(\theta)$): $x_1$ is attracting on
 $(0, \infty)$ and $f'(x_2) = 1$. -/
 theorem fixedPt_type_diagMapF_case2a {θ L : ℝ} (hθ : 17 < θ) (hL : L = LHat1 θ) :
     ∃ (x₁ x₂ : ℝ) (hx₁ : x₁ ∈ Ioi (0 : ℝ)),
@@ -832,7 +836,7 @@ theorem fixedPt_type_diagMapF_case2a {θ L : ℝ} (hθ : 17 < θ) (hL : L = LHat
     isAttractingFixedPt_diagMapF_of_quadAux_pos (by linarith) hL0 hx₁ hfix₁ hq1,
     deriv_diagMapF_eq_one_of_quadAux_zero (by linarith) (hx₁.trans hlt12) hfix₂ hq2⟩
 
-/-- Lemma 5(2) (`\label{f5}`, line 511, case $L = \hat{L}_2(\theta)$): $f'(x_1) = 1$ and $x_2$ is
+/-- Lemma 5(2) (line 511, case $L = \hat{L}_2(\theta)$): $f'(x_1) = 1$ and $x_2$ is
 attracting on $(0, \infty)$. -/
 theorem fixedPt_type_diagMapF_case2b {θ L : ℝ} (hθ : 17 < θ) (hL : L = LHat2 θ) :
     ∃ (x₁ x₂ : ℝ) (hx₂ : x₂ ∈ Ioi (0 : ℝ)),
@@ -852,7 +856,7 @@ theorem fixedPt_type_diagMapF_case2b {θ L : ℝ} (hθ : 17 < θ) (hL : L = LHat
     deriv_diagMapF_eq_one_of_quadAux_zero (by linarith) hx₁ hfix₁ hq1,
     isAttractingFixedPt_diagMapF_of_quadAux_pos (by linarith) hL0 (hx₁.trans hlt12) hfix₂ hq2⟩
 
-/-- Lemma 5(3) (`\label{f5}`, line 513): $x_1, x_3$ are attracting and $x_2$ is repelling on
+/-- Lemma 5(3) (line 513): $x_1, x_3$ are attracting and $x_2$ is repelling on
 $(0, \infty)$. -/
 theorem fixedPt_type_diagMapF_case3 {θ L : ℝ} (hθ : 17 < θ)
     (hL : L ∈ Ioo (LHat1 θ) (LHat2 θ)) :
@@ -923,7 +927,7 @@ private lemma diagMapF_quad_pos {a b : ℝ} (ha_gt : 1 / 2 < a) (ha_ne : a ≠ 1
     sq_nonneg _
   nlinarith
 
-/-- Algebraic $p = 2$ step of Lemma 6 (`\eqref{2p}`, lines 598–608): for $\theta > 0$, $L > 0$,
+/-- Algebraic $p = 2$ step of Lemma 6 (Eq. (3.6), lines 598–608): for $\theta > 0$, $L > 0$,
 and $x > 0$, every $2$-periodic point of `diagMapF θ L` is already a fixed point. -/
 theorem isFixedPt_diagMapF_of_iterate_two_eq {θ L x : ℝ} (hθ : 0 < θ) (hL : 0 < L) (hx : 0 < x)
     (h2 : (diagMapF θ L)^[2] x = x) :

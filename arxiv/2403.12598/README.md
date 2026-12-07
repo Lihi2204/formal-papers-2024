@@ -1,13 +1,15 @@
-# Fixation Probability in Moran-like Processes on Graphs (`arXiv:2403.12598v1`)
+# Fixation Probability in Moran-like Processes on Graphs (`arXiv:2403.12598v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, transition matrices, martingale arguments,
 and fixation-probability theorems in Peter Keller and Mert Ugurlu, *Fixation probability in
-Moran-like Processes on graphs* (`arXiv:2403.12598v1`).
+Moran-like Processes on graphs* (`arXiv:2403.12598v2`).
 
 ## Formalization Notes
 
 The notes below record four minor statement and display discrepancies encountered while formalizing
-`arXiv:2403.12598v1` (Peter Keller and Mert Ugurlu, *Fixation probability in Moran-like Processes
+`arXiv:2403.12598v2` (Peter Keller and Mert Ugurlu, *Fixation probability in Moran-like Processes
 on graphs*), together with their compiling Lean 4 counterexamples on intended-domain spatial Moran
 processes and the corresponding amended statements.
 
@@ -16,7 +18,7 @@ processes and the corresponding amended statements.
 ### 1. Omitted exponent $n$ in the denominator of Theorem 2.1
 
 - **Source location**: `article.tex`, Section 2.3, Theorem 2.1 (lines 407–415) in
-  `arXiv:2403.12598v1`.
+  `arXiv:2403.12598v2`.
 - **Printed statement**: For $r \ne 1$ and an initial distribution $\alpha$ concentrated on
   configurations with $i$ mutants ($0 < i < n$), Theorem 2.1 writes
   $$\mathbb{P}(T_{\mathrm{fix}} < \infty \mid X_0 \sim \alpha) = \frac{1 - 1 / r^i}{1 - 1 / r}.$$
@@ -38,7 +40,7 @@ processes and the corresponding amended statements.
 ### 2. Sign in the intermediate ratio identity Eq. (26)
 
 - **Source location**: `article.tex`, Section 3.1, proof of Theorem 3.2, Eq. (26) (lines 730–734)
-  in `arXiv:2403.12598v1`.
+  in `arXiv:2403.12598v2`.
 - **Printed display**: For an arbitrary selection policy $\mu$, Eq. (26) writes
   $$\frac{p^-_\mu(X_k)}{p^+_\mu(X_k)}
     = \frac{1}{r}\left(1 + \frac{X_k (W_\mu - W_\mu^\top)\mathbf{1}^\top}{X_k W_\mu (\mathbf{1} - X_k)^\top}\right).$$
@@ -65,7 +67,7 @@ processes and the corresponding amended statements.
 ### 3. Neutral-selection ($r = 1$) denominator in Proposition 4.1
 
 - **Source location**: `article.tex`, Section 4.1, Proposition 4.1 (lines 826–832) in
-  `arXiv:2403.12598v1`.
+  `arXiv:2403.12598v2`.
 - **Printed statement**: The second bullet states that Moran fixation holds if $c := w_1 / w_2$ and
   $r$ are not simultaneously equal to $1$ and
   $$m = \frac{a(r + 1) - r}{a(r + 1)(1 - c) + c - r}, \qquad
@@ -92,7 +94,7 @@ processes and the corresponding amended statements.
 ### 4. Parameter symmetries of $F(m, a \mid c, r)$ in Corollary 4.1
 
 - **Source location**: `article.tex`, Section 4.1, Corollary 4.1 (lines 900–907) in
-  `arXiv:2403.12598v1`.
+  `arXiv:2403.12598v2`.
 - **Printed statement**: For $F(m, a \mid c, r) := \mathbb{P}(T_{\mathrm{fix}} < \infty \mid X_0 \sim \alpha) / \varrho_1$,
   Corollary 4.1 states
   $$F(m, a \mid c, r)
@@ -129,7 +131,7 @@ processes and the corresponding amended statements.
 - **Title**: *Fixation probability in Moran-like Processes on graphs*
 - **Author(s)**: Peter Keller, Mert Ugurlu
 - **Copyright**: Copyright © 2024 Peter Keller, Mert Ugurlu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.12598 (`arXiv:2403.12598v1`); arXiv math.PR (2024)
+- **Source**: https://arxiv.org/abs/2403.12598 (`arXiv:2403.12598v2`); arXiv math.PR (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -176,14 +178,14 @@ Informal open questions raised in prose in Section 5 (existence of non-stationar
 parameters for general $n \ge 2$, characterization of initial-distribution-independent Moran
 fixation for arbitrary $n$, and quantitative perturbation bounds) are discussion remarks rather
 than formal theorems of the preprint and lie outside formal theorem scope. Four minor typographical
-and algebraic discrepancies in `arXiv:2403.12598v1` (the omitted exponent $n$ in Theorem 2.1, a
+and algebraic discrepancies in `arXiv:2403.12598v2` (the omitted exponent $n$ in Theorem 2.1, a
 numerator sign in Eq. (26), the $r = 1$ denominator boundary in Proposition 4.1, and the off-isoline
 global symmetry formulas in Corollary 4.1) are documented with compiling counterexamples and
 amended statements in `## Formalization Notes`.
 
 ## Module Structure
 
-| Paper section (`arXiv:2403.12598v1`) | Lean module | Main contents |
+| Paper section (`arXiv:2403.12598v2`) | Lean module | Main contents |
 |:--- |:--- |:--- |
 | Section 1.1 & Sections 2.1–2.4 | [`Papers/arxiv_2403_12598/SpatialMoranModel.lean`](Papers/arxiv_2403_12598/SpatialMoranModel.lean) | Classic Moran chain and fixation formula `moranFixationProb`; binary configurations, `configSlice`, `stationaryPolicy`, `IsIsothermal`; `micSMPMatrix`, `micSMPKernel`, `micSMPLaw`, `fixationProb`, `macSMP`; matrix formulas for `probIncrease`, `probDecrease`, `probHold`; complete-graph projection onto `classicMoranLaw`. |
 | Sections 1.1, 2.3, 3, 3.1 & 5 | [`Papers/arxiv_2403_12598/StationarySelection.lean`](Papers/arxiv_2403_12598/StationarySelection.lean) | Almost-sure absorption and bounded martingale optional stopping; classic Moran fixation theorem; Stationary Selection Theorem (`fixationProb_stationaryPolicy`) and Corollaries 3.1–3.2; Isothermal Theorem (`fixationProb_uniformPolicy_of_mem_doublyStochastic`); `p⁻/p⁺` constancy equivalence (`exists_const_probDecrease_div_probIncrease_iff_eq_stationaryPolicy`); non-idle step probabilities. |

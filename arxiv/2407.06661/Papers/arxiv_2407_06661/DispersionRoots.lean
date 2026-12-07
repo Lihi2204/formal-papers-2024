@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kaïs Ammari, Eric Bonnetier, Alessandro
    Duca, "Networks of sign-changing metamaterials: existence and spectral properties",
-   arXiv:2407.06661 (v1), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
+   arXiv:2407.06661 (v2), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5; see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 This module establishes the complex and real root analysis for the transcendental dispersion
 equations arising in the spectral theory of sign-changing star and tadpole networks in
-Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`):
+Ammari--Bonnetier--Duca (`arXiv:2407.06661v2`):
 
 1. Off-axis complex dispersion root exclusion (`sinh_mul_sinh_ne_sin_mul_sin_of_ne_zero`,
    `eq_zero_or_eq_zero_of_cos_mul_sinh_sub_sin_mul_cosh_eq_zero`).

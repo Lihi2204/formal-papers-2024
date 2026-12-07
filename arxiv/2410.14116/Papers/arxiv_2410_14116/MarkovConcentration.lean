@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yichen Zhou, Yanglei Song, Serdar Yüksel,
    "Robustness to Model Approximation, Model Learning From Data, and Sample Complexity in
-   Wasserstein Regular MDPs", arXiv:2410.14116 (v1), https://arxiv.org/abs/2410.14116v1. Original
+   Wasserstein Regular MDPs", arXiv:2410.14116 (v6), https://arxiv.org/abs/2410.14116v6. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Papers.arxiv_2410_14116.EmpiricalProcess
 /-!
 # Empirical Model Learning Concentration for Single-Trajectory Simulators
 
-Formalizes `ZSYModelApproximation.tex` (`arXiv:2410.14116v1`),
+Formalizes `ZSYModelApproximation.tex` (`arXiv:2410.14116v6`),
 Section 3.2.1 (`\label{def:kappa_pi_M_init}`, Appendix B.2
 `\label{subapp:proof_Markov_con}`).
 

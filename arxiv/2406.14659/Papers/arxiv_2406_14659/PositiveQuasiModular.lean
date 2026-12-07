@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seewoo Lee, "Algebraic proof of modular
    form inequalities for optimal sphere packings", arXiv:2406.14659,
-   https://arxiv.org/abs/2406.14659v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2406.14659v4. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import TauCeti.RingTheory.PowerSeries.Expand
 /-!
 # Positive and Completely Positive Quasimodular Forms (`\QM_w^{s, +}`, `\QM_w^{s, ++}`)
 
-Formalizes Sections 3.1–3.3 of `arXiv:2406.14659v1`: antiderivative positivity (Proposition 3.2,
+Formalizes Sections 3.1–3.3 of `arXiv:2406.14659v4`: antiderivative positivity (Proposition 3.2,
 with both strict `> 0` and nonnegative `≥ 0` versions), Bernstein's theorem on `(0, ∞)`
 (Theorem 3.3 with representing measure on `[0, ∞)` / `ℝ≥0`, plus the `(0, ∞)` support
 specialization under `g(t) → 0` and constant-`1` atom-at-`0` counterexample), higher-derivative
@@ -51,7 +51,7 @@ raising to `Γ₀(N)` (Proposition 3.9).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.14659v1`), Sections 3.1–3.3.
+- `main.tex` (`arXiv:2406.14659v4`), Sections 3.1–3.3.
 - Theorem 3.3 (`main.tex` lines 385–399) states a representing measure
   on `(0, ∞)` for arbitrary completely monotone functions on `(0, ∞)`; `thm_bernstein` states
   the sharp theorem on `ℝ≥0` (`[0, ∞)`), `thm_bernstein_const_one_atom_at_zero` refutes `(0, ∞)`

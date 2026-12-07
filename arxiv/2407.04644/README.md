@@ -1,14 +1,16 @@
-# Spectrality and Monoids (`arXiv:2407.04644v2`)
+# Spectrality and Monoids (`arXiv:2407.04644v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-This formalization covers Amartya Goswami, *Spectrality and monoids*, `arXiv:2407.04644v2` (published in *Palest. J. Math.*, 14(1), (2025), pp. 423–426). During formalization, one statement discrepancy arising from the nonempty-ideal convention in Section 2 was identified, verified via a concrete commutative-monoid counterexample, and resolved in full under both natural interpretations.
+This formalization covers Amartya Goswami, *Spectrality and monoids*, `arXiv:2407.04644v1` (published in *Palest. J. Math.*, 14(1), (2025), pp. 423–426). During formalization, one statement discrepancy arising from the nonempty-ideal convention in Section 2 was identified, verified via a concrete commutative-monoid counterexample, and resolved in full under both natural interpretations.
 
 ### 1. Nonempty Ideals, Arbitrary Intersections, and Sobriety of $\mathcal{I}^+_M$
 
 #### Source Location
 
-- `main.tex` (`arXiv:2407.04644v2`):
+- `main.tex` (`arXiv:2407.04644v1`):
   - Section 2 (Preliminaries): defines an ideal of a commutative monoid $(M, \cdot, 1)$ to be a **nonempty** subset $I \subseteq M$ closed under multiplication by $M$, states that the intersection $\bigcap_{\lambda \in \Lambda} I_\lambda$ of any family of ideals is again an ideal, and concludes that the set $\mathcal{I}_M$ of ideals of $M$ is an algebraic complete lattice.
   - Section 3, Theorem 3.1 and its proof in Steps (1) and (3): concludes that for every commutative monoid $M$, the space $\mathcal{I}^+_M$ of proper ideals endowed with the coarse lower topology is a spectral space, invoking Priestley's theorem on $\mathcal{I}_M$ in Step (1) and deducing sobriety in Step (3) from the singleton-closure identity $\mathcal{C}_I = \mathcal{V}_I$.
 
@@ -39,14 +41,14 @@ Both natural repairs are formalized and proved in full:
 - **Title**: *Spectrality and monoids*
 - **Author**: Amartya Goswami
 - **Copyright**: Copyright © 2024 Amartya Goswami (retained under the source paper license below)
-- **Source**: https://arxiv.org/abs/2407.04644v2 (`arXiv:2407.04644v2`; published in *Palest. J. Math.*, 14(1), (2025), pp. 423–426)
+- **Source**: https://arxiv.org/abs/2407.04644v1 (`arXiv:2407.04644v1`; published in *Palest. J. Math.*, 14(1), (2025), pp. 423–426)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — canonical URL: https://creativecommons.org/licenses/by/4.0/ ; legal code: https://creativecommons.org/licenses/by/4.0/legalcode
 - **Disclaimer of Warranties**: The original paper is provided under `CC BY 4.0` without warranties of any kind, as set forth in Section 5 of the Creative Commons Attribution 4.0 International Public License (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2407_04644/` (together with `Papers/arxiv_2407_04644.lean` and `README.md`) constitute an AI-generated formalization adapted from the source e-print above, translating its definitions, lemmas, theorems, and proofs into Lean 4 and documenting statement refinements in `## Formalization Notes`. No endorsement by, or affiliation with, the original author or copyright holder is implied.
 
 ## Mathematical Scope
 
-This directory formalizes Amartya Goswami, *Spectrality and monoids* (`arXiv:2407.04644v2`), in Lean 4 using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no unproved hypotheses.
+This directory formalizes Amartya Goswami, *Spectrality and monoids* (`arXiv:2407.04644v1`), in Lean 4 using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no unproved hypotheses.
 
 All mathematical content of the paper (Sections 2 and 3; Section 1 is a literature overview) is formalized:
 

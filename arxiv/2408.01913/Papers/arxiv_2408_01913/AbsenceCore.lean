@@ -29,14 +29,14 @@ expansion on `s`-good enlarged boxes, and power-law off-diagonal Green's functio
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 1.1.3 (`\eqref{md2}`,
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 1.1.3 (`\eqref{md2}`,
 Theorem `\ref{aps}`, lines 328–356) and Section 8 (Lemma `\ref{0e}`, `\eqref{pai}`–`\eqref{poi}`,
 lines 3026–3134) of Yunfeng Shi and Li Wen, *Green's function estimates for quasi-periodic
-operators on `ℤ^d` with power-law long-range hopping* (`arXiv:2408.01913v1`).
+operators on `ℤ^d` with power-law long-range hopping* (`arXiv:2408.01913v2`).
 
 ## Formalization notes
 
-In `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), lines 3122 and 3127 write the intermediate upper
+In `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), lines 3122 and 3127 write the intermediate upper
 bound `δ_s^{α₁ / 36}` for `(I)` and `(II)` (used solely to pass to the limit `s → ∞`). Because
 `N_s ≈ (γ / δ_s)^{1 / (900 τ)}` carries a `1 / τ` exponent factor, `loc_decay_bound` in
 `Parameters.lean` establishes the sharp bound `δ_s^{α₁ / (45 τ)} → 0` for all `0 < d < α₀ < τ`

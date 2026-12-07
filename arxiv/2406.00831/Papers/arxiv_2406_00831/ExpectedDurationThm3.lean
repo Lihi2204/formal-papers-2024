@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,24 +15,24 @@ public import Papers.arxiv_2406_00831.ExpectedDurationBase
 import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
-# Finite Expected Game Duration (`Theorem~\ref{thm:3}` and `Remark~\ref{rem:thm_3}`)
+# Finite Expected Game Duration (Theorem 4.3 and Remark 1)
 
-This module completes the proof of `Theorem~\ref{thm:3}` and `Remark~\ref{rem:thm_3}` of
-`arXiv:2406.00831v1`, establishing two-step MVT contraction with the Perron eigenvector of
+This module completes the proof of Theorem 4.3 and Remark 1 of
+`arXiv:2406.00831v2`, establishing two-step MVT contraction with the Perron eigenvector of
 `cMatrix`, geometric decay of $w_{i,j} - w_{i,j}^{(n)}$ and $\ell_{i,j} - \ell_{i,j}^{(n)}$, and
-finiteness of `expectedGameDuration` whenever `\eqref{thm:3:eq}` holds on all interior states.
+finiteness of `expectedGameDuration` whenever Eq. (4.7) holds on all interior states.
 
 ## Main declarations
 
-- `Papers.arxiv_2406_00831.thm_3` (`Theorem~\ref{thm:3}`),
-  `Papers.arxiv_2406_00831.rem_thm_3` (`Remark~\ref{rem:thm_3}`)
+- `Papers.arxiv_2406_00831.thm_3` (Theorem 4.3),
+  `Papers.arxiv_2406_00831.rem_thm_3` (Remark 1)
 - `Papers.arxiv_2406_00831.diracOne_expectedGameDuration_lt_top`: non-vacuity witness for
   $\kappa = 2$, $\chi = \delta_1$, and $p_{-1} = p_0 = p_1 = 1/3$.
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §4 (`Theorem~\ref{thm:3}`, `Remark~\ref{rem:thm_3}`): `thm_3`, `rem_thm_3`.
-- `arXiv:2406.00831v1` §6.5 (`\eqref{intermediate_7}`–`\eqref{intermediate_12}`): two-step MVT
+- `arXiv:2406.00831v2` §4 (Theorem 4.3, Remark 1): `thm_3`, `rem_thm_3`.
+- `arXiv:2406.00831v2` §6.5 (Eq. (6.58)–Eq. (6.63)): two-step MVT
   contraction and geometric summability.
 
 ## Formalization Notes
@@ -40,7 +40,7 @@ finiteness of `expectedGameDuration` whenever `\eqref{thm:3:eq}` holds on all in
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -424,11 +424,11 @@ private lemma thm_3_pos_core (h0 : χ.real {0} < 1) {κ : ℕ} (hκ : 2 ≤ κ)
 
 end GeometricContraction
 
-/-! ### 2. `Theorem~\ref{thm:3}`, `Remark~\ref{rem:thm_3}`, and non-vacuity witness -/
+/-! ### 2. Theorem 4.3, Remark 1, and non-vacuity witness -/
 
 section MainResults
 
-/-- **`Theorem~\ref{thm:3}`** of `arXiv:2406.00831v1`: assuming $p_{-1}, p_0, p_1 > 0$,
+/-- **Theorem 4.3** of `arXiv:2406.00831v2`: assuming $p_{-1}, p_0, p_1 > 0$,
 $d_{i',j'} = 0$ for all $i', j' \in \{1, \dots, \kappa - 1\}$, and
 $$\sum_{s,t \in \{1, \dots, \kappa - 1\}} C_{(s,t)}^{(i',j')} < 1$$
 for all $i', j' \in \{1, \dots, \kappa - 1\}$, the expected game duration
@@ -449,9 +449,9 @@ theorem thm_3 (χ : Measure ℕ) [IsProbabilityMeasure χ] {pm1 p0 p1 : ℝ}
   · intro i j hi0 hiκ hj0 hjκ
     omega
 
-/-- **`Remark~\ref{rem:thm_3}`** of `arXiv:2406.00831v1`: when $p_{-1}, p_0, p_1 > 0$, assuming
+/-- **Remark 1** of `arXiv:2406.00831v2`: when $p_{-1}, p_0, p_1 > 0$, assuming
 $d_{i_0, j_0} = 0$ for a single interior pair $(i_0, j_0) \in \{1, \dots, \kappa - 1\}^2$ together
-with `\eqref{thm:3:eq}` for all interior pairs suffices to conclude
+with Eq. (4.7) for all interior pairs suffices to conclude
 $\mathbb{E}[\mathcal{T}_{i,j}] < \infty$ for every $i, j \in \{1, \dots, \kappa - 1\}$. -/
 theorem rem_thm_3 (χ : Measure ℕ) [IsProbabilityMeasure χ] {pm1 p0 p1 : ℝ}
     (hpm1 : 0 < pm1) (hp0 : 0 < p0) (hp1 : 0 < p1) (hsum : pm1 + p0 + p1 = 1) (κ : ℕ)
@@ -474,7 +474,7 @@ theorem rem_thm_3 (χ : Measure ℕ) [IsProbabilityMeasure χ] {pm1 p0 p1 : ℝ}
       · exact False.elim ((hpos i₀ j₀ hi₀0 hi₀κ hj₀0 hj₀κ).ne' hd₀)
     exact thm_3 χ hpm1 hp0 hp1 hsum κ hd_all hC
 
-/-- Intended-domain non-vacuity witness for `Theorem~\ref{thm:3}`: for $\kappa = 2$,
+/-- Intended-domain non-vacuity witness for Theorem 4.3: for $\kappa = 2$,
 $\chi = \delta_1$, and $p_{-1} = p_0 = p_1 = 1/3$, we have $d_{1,1} = 0$,
 $C_{(1,1)}^{(1,1)} = 1/9 < 1$, and `expectedGameDuration < ⊤`. -/
 theorem diracOne_expectedGameDuration_lt_top :

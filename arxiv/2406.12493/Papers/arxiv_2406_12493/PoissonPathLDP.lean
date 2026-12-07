@@ -36,7 +36,7 @@ All results are proved under standard Lean axioms.
   upgraded via `isExponentiallyTight_scaledPoissonLawOne`.
 - `hasLDP_scaledPoissonLaw`: full $M$-channel LDP on `Fin M → MonotoneCadlagHalfLine` with rate
   `poissonRate` by product tensorization and `Fin.cons` contraction.
-- `theorem_sanov`: combined LDP and good rate function theorem matching `\label{Theorem Sanov}`.
+- `theorem_sanov`: combined LDP and good rate function theorem matching Theorem 4.1.
 
 ## Source correspondence
 
@@ -284,7 +284,7 @@ private lemma hasWeakLDP_scaledPoissonLawOne_upper :
   · have hev : ∀ᶠ N : ℕ in atTop,
         ((invSpeedReal (N : ℝ) : ℝ) : EReal) * ENNReal.log (scaledPoissonLawOne N ∅) = ⊥ :=
       eventually_invSpeedReal_nat_pos.mono fun _ hN ↦ by
-        rw [measure_empty, ENNReal.log_zero,
+        rw [ENNReal.log_eq_bot_iff.mpr measure_empty,
           EReal.mul_bot_of_pos (EReal.coe_pos.mpr (NNReal.coe_pos.mpr hN))]
     rw [limsup_congr hev, limsup_const_bot]
     exact bot_le

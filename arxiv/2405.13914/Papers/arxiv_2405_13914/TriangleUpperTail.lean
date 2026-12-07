@@ -39,7 +39,7 @@ Lean axioms:
 
 ## Source correspondence
 
-Corresponds to Appendix A of `arXiv:2405.13914v1`:
+Corresponds to Appendix A of `arXiv:2405.13914v2`:
 - Appendix A (`\label{KVJOR}`): `exists_triangleCount_upper_tail_lt_exp`.
 -/
 

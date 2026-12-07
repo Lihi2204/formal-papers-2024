@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu Zhang, Bing-Zhao Li, "Discrete Linear
-   Canonical Transform on Graphs: Uncertainty Principle and Sampling", arXiv:2403.19660 (v1),
+   Canonical Transform on Graphs: Uncertainty Principle and Sampling", arXiv:2403.19660 (v3),
    https://arxiv.org/abs/2403.19660. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,16 +47,16 @@ dual-domain graph shift operators for discrete graph linear canonical transform 
 
 ## Source correspondence
 
-Corresponds to `elsarticle-template.tex` (`arXiv:2403.19660v1`),
-Section `\label{4}` (Sampling Theory of the GLCT, `L405–523`):
-- Subsection 4.1 (`M`-Bandlimited Graph Signals, `L414–431`, Eq. (23), Definition 2):
+Corresponds to `elsarticle-template.tex` (`arXiv:2403.19660v3`),
+Section 4 (Sampling Theory of the GLCT, `L435–540`):
+- Subsection 4.1 (`M`-Bandlimited Graph Signals, `L443–459`, Eq. (21), Definition 2):
   `iglctSubmatrix`, `glctSubmatrix`, `bandlimitedSubspace`,
   `iglctTransform_spectralDiag_glctTransform_eq_spectralProj`,
   `spectralProj_mem_bandlimitedSubspace`, `mem_bandlimitedSubspace_iff`,
   `mem_bandlimitedSubspace_iff_glctTransform`, `bandlimitedSubspace_eq_range_iglctSubmatrix`,
   `isClosed_bandlimitedSubspace`, `finrank_bandlimitedSubspace`.
-- Subsection 4.2 (Sampling and Perfect Recovery, `L433–484`, Theorem 2 `\label{thm2}`, Eq. (24)
-  `\label{recovery}`, Theorem 3 `\label{thm3}`, Eq. (25), Remark 3):
+- Subsection 4.2 (Sampling and Perfect Recovery, `L462–502`, Theorem 2, Eq. (22),
+  Theorem 3, Eq. (23), Remark 4):
   `range_and_idempotent_iff_interpRecovery`,
   `range_and_idempotent_iff_interpRecovery_samplingMatrix`,
   `sub_compl_mul_spectralProj_eq_vertexProj`, `vertexProj_eq_vertexProj_mul_spectralProj`,
@@ -69,8 +69,8 @@ Section `\label{4}` (Sampling Theory of the GLCT, `L405–523`):
   `recoveryPinv_mul_ne_one_of_card_lt`, `not_perfectRecovery_of_card_lt`,
   `isUnit_mul_iglctSubmatrix_of_isQualifiedSampling`,
   `recoveryPinv_eq_inv_of_isQualifiedSampling`, `exists_injective_isQualifiedSampling`.
-- Subsection 4.3 (Qualified Sampling Operator, `L486–522`, Eq. (26), Theorem 4 `\label{thm4}`,
-  Eq. (27)): `glctShiftMatrix`, `glctShiftMatrix_eq_adj_of_eigendecomp`,
+- Subsection 4.3 (Qualified Sampling Operator, `L505–540`, Eq. (24), Theorem 4,
+  Eq. (25)): `glctShiftMatrix`, `glctShiftMatrix_eq_adj_of_eigendecomp`,
   `glctShiftMatrix_mem_bandlimitedSubspace`, `recoveryPinv_sampledSignal_eq_glctSubmatrix`,
   `sampledSignal_eq_inv_recoveryPinv`, `isUnit_recoveryPinv_of_isQualifiedSampling`,
   `sampledShiftMatrix`, `sampledShiftMatrix_eq_inv_mul_diagonal_mul`,

@@ -42,8 +42,16 @@ Applications of polygonal discrete exterior calculus on general polygonal meshes
 ## Main declarations
 
 * `meanCurvatureStepOp`, `IsImplicitMeanCurvatureStep`, `IsImplicitMeanCurvatureStep3D`,
-  `exists_pos_bijective_meanCurvatureStepOp`, `exists_pos_unique_implicitMeanCurvatureStep3D`:
-  backward Euler mean curvature flow $(I - t \Delta_0) f_t = f_0$ and small-step solvability.
+  `exists_pos_bijective_meanCurvatureStepOp`, `exists_pos_unique_implicitMeanCurvatureStep3D`,
+  `isImplicitMeanCurvatureStep_twoByTwoSquareMesh_antiDiffusive`: literal §4.1 backward Euler
+  operator $(I - t \Delta_0) f_t = f_0$ and its anti-diffusive sign witness under positive-
+  semidefinite $\Delta_0 = \delta_1 d_0$.
+* `meanCurvatureSmoothStepOp`, `IsSmoothingImplicitMeanCurvatureStep`,
+  `IsSmoothingImplicitMeanCurvatureStep3D`, `exists_pos_bijective_meanCurvatureSmoothStepOp`,
+  `exists_pos_unique_implicitSmoothingMeanCurvatureStep3D`,
+  `isSmoothingImplicitMeanCurvatureStep_twoByTwoSquareMesh_diffusive`: sign-corrected
+  forward-time smoothing backward Euler operator $(I + t \Delta_0) f_t = f_0$ for
+  $\Delta_0 \approx -\nabla^2$.
 * `IsDiscreteTwoComponentHHD`, `IsDiscreteVectorFieldHHD`, `PolygonalMesh.vertexFaceValence`,
   `sharpCornerTerm`, `sharpOperator`, `sharpCornerTerm_discreteFlat_planarLift_const`:
   discrete two-component HHD and discrete sharp operator with planar corner collinearity.
@@ -72,7 +80,10 @@ namespace Papers.arxiv_2401_15436
 
 section MeanCurvatureFlow
 variable (M : PolygonalMesh)
-/-- Backward Euler mean curvature flow step operator `I - t Δ₀` on discrete `0`-forms. -/
+/-- Literal §4.1 operator `I - t Δ₀` (`paper26_CAGD_revision3.tex`, line 631) on discrete
+`0`-forms. Because `laplacian0 M = δ₁ d₀` uses the positive-semidefinite Hodge convention
+(`Δ₀ ≈ -∇²`), `(I - t Δ₀) f_t = f_0` discretizes `∂_t f = +Δ₀ f` (anti-diffusive for `t > 0`);
+see `meanCurvatureSmoothStepOp` for the forward-time smoothing operator `I + t Δ₀`. -/
 def meanCurvatureStepOp (t : ℝ) : Cochain0 M →ₗ[ℝ] Cochain0 M := LinearMap.id - t • laplacian0 M
 theorem meanCurvatureStepOp_def (t : ℝ) :
     meanCurvatureStepOp M t = LinearMap.id - t • laplacian0 M := (rfl)
@@ -80,12 +91,12 @@ theorem meanCurvatureStepOp_def (t : ℝ) :
     meanCurvatureStepOp M t f = f - t • laplacian0 M f := (rfl)
 @[simp] theorem meanCurvatureStepOp_zero : meanCurvatureStepOp M 0 = LinearMap.id := by
   ext f v; simp
-/-- Backward Euler step `(I - t Δ₀) f_t = f_0` for discrete `0`-form mean curvature flow. -/
+/-- Literal §4.1 equation `(I - t Δ₀) f_t = f_0` on discrete `0`-forms. -/
 def IsImplicitMeanCurvatureStep (t : ℝ) (f0 ft : Cochain0 M) : Prop :=
   meanCurvatureStepOp M t ft = f0
 theorem isImplicitMeanCurvatureStep_iff (t : ℝ) (f0 ft : Cochain0 M) :
     IsImplicitMeanCurvatureStep M t f0 ft ↔ meanCurvatureStepOp M t ft = f0 := Iff.rfl
-/-- Componentwise backward Euler step for 3D vertex positions `pos : M.V → ℝ³`. -/
+/-- Componentwise literal §4.1 step `(I - t Δ₀) pos_t = pos_0` for 3D vertex positions. -/
 def IsImplicitMeanCurvatureStep3D (t : ℝ) (pos0 post : M.V → EuclideanSpace ℝ (Fin 3)) : Prop :=
   ∀ k : Fin 3, IsImplicitMeanCurvatureStep M t (fun v ↦ pos0 v k) (fun v ↦ post v k)
 theorem isImplicitMeanCurvatureStep3D_iff (t : ℝ) (pos0 post : M.V → EuclideanSpace ℝ (Fin 3)) :
@@ -104,7 +115,7 @@ theorem isImplicitMeanCurvatureStep_planarAffine (hE : M.HasEdgeOrientation)
     IsImplicitMeanCurvatureStep M t (fun v ↦ ⟪u, pos2 v⟫ + c) (fun v ↦ ⟪u, pos2 v⟫ + c) := by
   rw [isImplicitMeanCurvatureStep_iff, meanCurvatureStepOp_apply,
     laplacian0_planarAffine M hE pos2 hpos harea u c, smul_zero, sub_zero]
-/-- Planar 3D vertex positions are stationary under backward Euler mean curvature flow. -/
+/-- Planar 3D vertex positions are stationary under the literal §4.1 operator `I - t Δ₀`. -/
 theorem isImplicitMeanCurvatureStep3D_planar (hE : M.HasEdgeOrientation)
     (pos2 : M.V → EuclideanSpace ℝ (Fin 2)) (hpos : M.pos = fun v ↦ planarLift (pos2 v))
     (harea : ∀ f, 0 < (M.facePolygon2D pos2 f).signedArea EuclideanGeometry.stdPlaneOrientation)
@@ -120,7 +131,7 @@ theorem isImplicitMeanCurvatureStep3D_planar (hE : M.HasEdgeOrientation)
     exact isImplicitMeanCurvatureStep_planarAffine M hE pos2 hpos harea t !₂[0, 1] 0
   · simp only [Fin.reduceFinMk, planarLift_apply_two, isImplicitMeanCurvatureStep_iff,
       meanCurvatureStepOp_const]
-/-- Small-time-step bijectivity of the backward Euler operator `I - t Δ₀` on any finite mesh. -/
+/-- Small-time-step bijectivity of the literal §4.1 operator `I - t Δ₀` on any finite mesh. -/
 theorem exists_pos_bijective_meanCurvatureStepOp :
     ∃ δ > 0, ∀ t : ℝ, |t| < δ → Function.Bijective (meanCurvatureStepOp M t) := by
   classical
@@ -141,13 +152,13 @@ theorem exists_pos_bijective_meanCurvatureStepOp :
   rw [← heq] at hu
   exact (Module.End.isUnit_iff (meanCurvatureStepOp M t)).1
     (by simpa using hu.map (LinearMap.toMatrixAlgEquiv' (R := ℝ) (n := M.V)).symm.toMonoidHom)
-/-- Small-time-step unique solvability for the scalar backward Euler step. -/
+/-- Small-time-step unique solvability for the scalar literal §4.1 step `I - t Δ₀`. -/
 theorem exists_pos_unique_implicitMeanCurvatureStep :
     ∃ δ > 0, ∀ t : ℝ, |t| < δ → ∀ f0 : Cochain0 M,
       ∃! ft : Cochain0 M, IsImplicitMeanCurvatureStep M t f0 ft :=
   let ⟨δ, hδ, hbij⟩ := exists_pos_bijective_meanCurvatureStepOp M
   ⟨δ, hδ, fun t ht f0 ↦ (hbij t ht).existsUnique f0⟩
-/-- Small-time-step unique solvability for the 3D backward Euler mean curvature flow step. -/
+/-- Small-time-step unique solvability for the 3D literal §4.1 step `I - t Δ₀`. -/
 theorem exists_pos_unique_implicitMeanCurvatureStep3D :
     ∃ δ > 0, ∀ t : ℝ, |t| < δ → ∀ pos0 : M.V → EuclideanSpace ℝ (Fin 3),
       ∃! post : M.V → EuclideanSpace ℝ (Fin 3), IsImplicitMeanCurvatureStep3D M t pos0 post := by
@@ -163,6 +174,124 @@ theorem meanCurvatureStepOp_twoByTwoSquareMesh_quadratic_at_center (t : ℝ) :
     meanCurvatureStepOp twoByTwoSquareMesh t (fun v ↦ (twoByTwoPos2 v 0) ^ 2) 4 = 1 + t := by
   rw [meanCurvatureStepOp_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
     laplacian0_twoByTwoSquareMesh_quadratic_at_center]; simp [twoByTwoPos2_def]
+/-- Anti-diffusive sign witness for `(I - t Δ₀) f_t = f_0`: on `twoByTwoSquareMesh`, if
+`f_t(x, y) = x²` solves the literal §4.1 step for `t > 0`, then at interior vertex `4 = (1, 1)`
+(where `f_t(4) = 1` lies strictly below the neighbor average `3/2`), `f_t(4) < f_0(4) = 1 + t`. -/
+theorem isImplicitMeanCurvatureStep_twoByTwoSquareMesh_antiDiffusive {t : ℝ} (ht : 0 < t)
+    {f0 : Cochain0 twoByTwoSquareMesh}
+    (hstep : IsImplicitMeanCurvatureStep twoByTwoSquareMesh t f0
+      (fun v ↦ (twoByTwoPos2 v 0) ^ 2)) :
+    (twoByTwoPos2 4 0) ^ 2 < f0 4 ∧ f0 4 = 1 + t := by
+  rw [isImplicitMeanCurvatureStep_iff] at hstep
+  have h4 := congrFun hstep 4
+  rw [meanCurvatureStepOp_twoByTwoSquareMesh_quadratic_at_center] at h4
+  refine ⟨?_, h4.symm⟩
+  simp [twoByTwoPos2_def]; linarith
+
+/-- Sign-corrected forward-time smoothing backward Euler operator `I + t Δ₀` on discrete
+`0`-forms, matching the positive-semidefinite Hodge convention `laplacian0 M = δ₁ d₀ ≈ -∇²`
+so that `(I + t Δ₀) f_t = f_0` discretizes `∂_t f = -Δ₀ f`. -/
+def meanCurvatureSmoothStepOp (t : ℝ) : Cochain0 M →ₗ[ℝ] Cochain0 M :=
+  LinearMap.id + t • laplacian0 M
+theorem meanCurvatureSmoothStepOp_def (t : ℝ) :
+    meanCurvatureSmoothStepOp M t = LinearMap.id + t • laplacian0 M := (rfl)
+@[simp] theorem meanCurvatureSmoothStepOp_apply (t : ℝ) (f : Cochain0 M) :
+    meanCurvatureSmoothStepOp M t f = f + t • laplacian0 M f := (rfl)
+@[simp] theorem meanCurvatureSmoothStepOp_zero :
+    meanCurvatureSmoothStepOp M 0 = LinearMap.id := by
+  ext f v; simp
+theorem meanCurvatureSmoothStepOp_eq_neg_step (t : ℝ) :
+    meanCurvatureSmoothStepOp M t = meanCurvatureStepOp M (-t) := by
+  ext f v; simp [sub_eq_add_neg]
+/-- Sign-corrected forward-time smoothing backward Euler step `(I + t Δ₀) f_t = f_0`. -/
+def IsSmoothingImplicitMeanCurvatureStep (t : ℝ) (f0 ft : Cochain0 M) : Prop :=
+  meanCurvatureSmoothStepOp M t ft = f0
+theorem isSmoothingImplicitMeanCurvatureStep_iff (t : ℝ) (f0 ft : Cochain0 M) :
+    IsSmoothingImplicitMeanCurvatureStep M t f0 ft ↔
+      meanCurvatureSmoothStepOp M t ft = f0 :=
+  Iff.rfl
+/-- Componentwise sign-corrected backward Euler step `(I + t Δ₀) pos_t = pos_0` for 3D vertex
+positions `pos : M.V → ℝ³`. -/
+def IsSmoothingImplicitMeanCurvatureStep3D (t : ℝ)
+    (pos0 post : M.V → EuclideanSpace ℝ (Fin 3)) : Prop :=
+  ∀ k : Fin 3, IsSmoothingImplicitMeanCurvatureStep M t (fun v ↦ pos0 v k) (fun v ↦ post v k)
+theorem isSmoothingImplicitMeanCurvatureStep3D_iff (t : ℝ)
+    (pos0 post : M.V → EuclideanSpace ℝ (Fin 3)) :
+    IsSmoothingImplicitMeanCurvatureStep3D M t pos0 post ↔
+      ∀ k : Fin 3,
+        IsSmoothingImplicitMeanCurvatureStep M t (fun v ↦ pos0 v k) (fun v ↦ post v k) :=
+  Iff.rfl
+/-- Constant `0`-forms are fixed points of `meanCurvatureSmoothStepOp` for every `t : ℝ`. -/
+theorem meanCurvatureSmoothStepOp_const (t c : ℝ) :
+    meanCurvatureSmoothStepOp M t (fun _ ↦ c) = fun _ ↦ c := by
+  rw [meanCurvatureSmoothStepOp_apply, laplacian0_const, smul_zero, add_zero]
+/-- Planar affine `0`-forms are fixed points of `IsSmoothingImplicitMeanCurvatureStep` for all
+`t`. -/
+theorem isSmoothingImplicitMeanCurvatureStep_planarAffine (hE : M.HasEdgeOrientation)
+    (pos2 : M.V → EuclideanSpace ℝ (Fin 2)) (hpos : M.pos = fun v ↦ planarLift (pos2 v))
+    (harea : ∀ f, 0 < (M.facePolygon2D pos2 f).signedArea EuclideanGeometry.stdPlaneOrientation)
+    (t : ℝ) (u : EuclideanSpace ℝ (Fin 2)) (c : ℝ) :
+    IsSmoothingImplicitMeanCurvatureStep M t
+      (fun v ↦ ⟪u, pos2 v⟫ + c) (fun v ↦ ⟪u, pos2 v⟫ + c) := by
+  rw [isSmoothingImplicitMeanCurvatureStep_iff, meanCurvatureSmoothStepOp_eq_neg_step]
+  exact isImplicitMeanCurvatureStep_planarAffine M hE pos2 hpos harea (-t) u c
+/-- Planar 3D vertex positions are stationary under sign-corrected backward Euler mean curvature
+flow `(I + t Δ₀) pos_t = pos_0`. -/
+theorem isSmoothingImplicitMeanCurvatureStep3D_planar (hE : M.HasEdgeOrientation)
+    (pos2 : M.V → EuclideanSpace ℝ (Fin 2)) (hpos : M.pos = fun v ↦ planarLift (pos2 v))
+    (harea : ∀ f, 0 < (M.facePolygon2D pos2 f).signedArea EuclideanGeometry.stdPlaneOrientation)
+    (t : ℝ) : IsSmoothingImplicitMeanCurvatureStep3D M t M.pos M.pos := by
+  rw [isSmoothingImplicitMeanCurvatureStep3D_iff]
+  intro k
+  rw [isSmoothingImplicitMeanCurvatureStep_iff, meanCurvatureSmoothStepOp_eq_neg_step]
+  exact isImplicitMeanCurvatureStep3D_planar M hE pos2 hpos harea (-t) k
+/-- Small-time-step bijectivity of the sign-corrected operator `I + t Δ₀` on any finite mesh. -/
+theorem exists_pos_bijective_meanCurvatureSmoothStepOp :
+    ∃ δ > 0, ∀ t : ℝ, |t| < δ → Function.Bijective (meanCurvatureSmoothStepOp M t) := by
+  obtain ⟨δ, hδ, hbij⟩ := exists_pos_bijective_meanCurvatureStepOp M
+  refine ⟨δ, hδ, fun t ht ↦ ?_⟩
+  rw [meanCurvatureSmoothStepOp_eq_neg_step]
+  exact hbij (-t) (by simpa [abs_neg] using ht)
+/-- Small-time-step unique solvability for `(I + t Δ₀) f_t = f_0`. -/
+theorem exists_pos_unique_implicitSmoothingMeanCurvatureStep :
+    ∃ δ > 0, ∀ t : ℝ, |t| < δ → ∀ f0 : Cochain0 M,
+      ∃! ft : Cochain0 M, IsSmoothingImplicitMeanCurvatureStep M t f0 ft :=
+  let ⟨δ, hδ, hbij⟩ := exists_pos_bijective_meanCurvatureSmoothStepOp M
+  ⟨δ, hδ, fun t ht f0 ↦ (hbij t ht).existsUnique f0⟩
+/-- Small-time-step unique solvability for the 3D sign-corrected step `(I + t Δ₀) pos_t = pos_0`. -/
+theorem exists_pos_unique_implicitSmoothingMeanCurvatureStep3D :
+    ∃ δ > 0, ∀ t : ℝ, |t| < δ → ∀ pos0 : M.V → EuclideanSpace ℝ (Fin 3),
+      ∃! post : M.V → EuclideanSpace ℝ (Fin 3),
+        IsSmoothingImplicitMeanCurvatureStep3D M t pos0 post := by
+  obtain ⟨δ, hδ, huniq⟩ := exists_pos_unique_implicitSmoothingMeanCurvatureStep M
+  refine ⟨δ, hδ, fun t ht pos0 ↦ ?_⟩
+  choose ft hft hft_uniq using fun k : Fin 3 ↦ huniq t ht (fun v ↦ pos0 v k)
+  refine ⟨fun v ↦ !₂[ft 0 v, ft 1 v, ft 2 v], ?_, fun post hpost ↦ ?_⟩
+  · dsimp only
+    rw [isSmoothingImplicitMeanCurvatureStep3D_iff]
+    intro k; fin_cases k <;> simpa using hft _
+  · dsimp only at hpost; rw [isSmoothingImplicitMeanCurvatureStep3D_iff] at hpost
+    ext v k; have hvk := congrFun (hft_uniq k _ (hpost k)) v; fin_cases k <;> simpa using hvk
+/-- On `twoByTwoSquareMesh`, `meanCurvatureSmoothStepOp` on `x²` at center vertex `4` equals
+`1 - t`. -/
+theorem meanCurvatureSmoothStepOp_twoByTwoSquareMesh_quadratic_at_center (t : ℝ) :
+    meanCurvatureSmoothStepOp twoByTwoSquareMesh t (fun v ↦ (twoByTwoPos2 v 0) ^ 2) 4 = 1 - t := by
+  rw [meanCurvatureSmoothStepOp_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+    laplacian0_twoByTwoSquareMesh_quadratic_at_center]
+  simp [twoByTwoPos2_def, sub_eq_add_neg]
+/-- Forward-time diffusive sign witness for `(I + t Δ₀) f_t = f_0`: on `twoByTwoSquareMesh`,
+if `f_t(x, y) = x²` solves the sign-corrected step for `t > 0`, then at interior vertex
+`4 = (1, 1)`, `f_0(4) = 1 - t < 1 = f_t(4)` (moving upward toward the neighbor average `3/2`). -/
+theorem isSmoothingImplicitMeanCurvatureStep_twoByTwoSquareMesh_diffusive {t : ℝ} (ht : 0 < t)
+    {f0 : Cochain0 twoByTwoSquareMesh}
+    (hstep : IsSmoothingImplicitMeanCurvatureStep twoByTwoSquareMesh t f0
+      (fun v ↦ (twoByTwoPos2 v 0) ^ 2)) :
+    f0 4 < (twoByTwoPos2 4 0) ^ 2 ∧ f0 4 = 1 - t := by
+  rw [isSmoothingImplicitMeanCurvatureStep_iff] at hstep
+  have h4 := congrFun hstep 4
+  rw [meanCurvatureSmoothStepOp_twoByTwoSquareMesh_quadratic_at_center] at h4
+  refine ⟨?_, h4.symm⟩
+  simp [twoByTwoPos2_def]; linarith
 end MeanCurvatureFlow
 
 section DiscreteHHD
@@ -339,7 +468,7 @@ def PolygonalMesh.vertexFaceValence (M : PolygonalMesh) (v : M.V) : ℕ :=
   Nat.card {p : Σ f : M.F, Fin (M.surface.sides f) // M.halfDartSrc p.1 p.2 = v}
 theorem PolygonalMesh.vertexFaceValence_def (M : PolygonalMesh) (v : M.V) :
     M.vertexFaceValence v =
-      Nat.card {p : Σ f : M.F, Fin (M.surface.sides f) // M.halfDartSrc p.1 p.2 = v} := (rfl)
+      Nat.card {p : Σ f : M.F, Fin (M.surface.sides f) // M.halfDartSrc p.1 p.2 = v} := by rfl
 /-- Every vertex of a `PolygonalMesh` has strictly positive face-corner valence `0 < ρ(v)`. -/
 theorem PolygonalMesh.vertexFaceValence_pos (M : PolygonalMesh) (v : M.V) :
     0 < M.vertexFaceValence v := by
@@ -383,7 +512,7 @@ theorem sharpCornerTerm_def (M : PolygonalMesh) (ε : Cochain1 M) (f : M.F)
             cross3 (M.unitNormal f) (M.halfDartVec f ((finRotate (M.surface.sides f)).symm i))) -
         (halfEval M ε f ((finRotate (M.surface.sides f)).symm i) /
             ‖M.halfDartVec f ((finRotate (M.surface.sides f)).symm i)‖) •
-          (‖M.halfDartVec f i‖⁻¹ • cross3 (M.unitNormal f) (M.halfDartVec f i)) := (rfl)
+          (‖M.halfDartVec f i‖⁻¹ • cross3 (M.unitNormal f) (M.halfDartVec f i)) := by rfl
 /-- Discrete sharp operator `♯ : C¹(M) →ₗ[ℝ] (M.V → ℝ³)` averaging `sharpCornerTerm` at `v`. -/
 def sharpOperator (M : PolygonalMesh) : Cochain1 M →ₗ[ℝ] (M.V → EuclideanSpace ℝ (Fin 3)) where
   toFun ε v := (M.vertexFaceValence v : ℝ)⁻¹ • ∑ᶠ p : Σ f : M.F, Fin (M.surface.sides f),
@@ -422,7 +551,7 @@ def sharpOperator (M : PolygonalMesh) : Cochain1 M →ₗ[ℝ] (M.V → Euclidea
     sharpOperator M ε v = (M.vertexFaceValence v : ℝ)⁻¹ •
       ∑ᶠ p : Σ f : M.F, Fin (M.surface.sides f),
         Set.indicator {q | M.halfDartSrc q.1 q.2 = v} (fun q ↦ sharpCornerTerm M ε q.1 q.2) p :=
-  (rfl)
+  by rfl
 private lemma inner_cross3_right (u w : EuclideanSpace ℝ (Fin 3)) : ⟪w, cross3 u w⟫ = 0 := by
   rw [PiLp.inner_apply, Fin.sum_univ_three]
   simp only [RCLike.inner_apply, conj_trivial, cross3_apply_zero, cross3_apply_one,
@@ -434,7 +563,7 @@ theorem inner_unitNormal_sharpCornerTerm (M : PolygonalMesh) (ε : Cochain1 M) (
     rw [PiLp.inner_apply, Fin.sum_univ_three]
     simp only [RCLike.inner_apply, conj_trivial, cross3_apply_zero, cross3_apply_one,
       cross3_apply_two]; ring
-  rw [sharpCornerTerm_def, inner_sub_right, inner_smul_right, inner_smul_right,
+  rw [sharpCornerTerm_def M ε f i, inner_sub_right, inner_smul_right, inner_smul_right,
     inner_smul_right, inner_smul_right, hcr, hcr]; ring
 /-- Planar corner collinearity for `sharpCornerTerm` on `(planarLift x)♭`. -/
 theorem sharpCornerTerm_discreteFlat_planarLift_const (M : PolygonalMesh)

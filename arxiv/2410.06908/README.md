@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2410.06908v1`
+# Formalization of `arXiv:2410.06908v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Ivan Gadjev, Parvan Parvanov, and Rumen Uluchev, *Higher Order
-Approximation of Functions by Modified Goodman-Sharma Operators* (`arXiv:2410.06908v1`, `math.CA`).
+Approximation of Functions by Modified Goodman-Sharma Operators* (`arXiv:2410.06908v2`, `math.CA`).
 
 ## Source & Attribution
 
 - **Title**: *Higher Order Approximation of Functions by Modified Goodman-Sharma Operators*
 - **Author(s)**: Ivan Gadjev, Parvan Parvanov, Rumen Uluchev
 - **Copyright**: Copyright © 2024 Ivan Gadjev, Parvan Parvanov, Rumen Uluchev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.06908v1 (`arXiv:2410.06908v1`); arXiv math.CA (2024)
+- **Source**: https://arxiv.org/abs/2410.06908v2 (`arXiv:2410.06908v2`); arXiv math.CA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -17,7 +19,7 @@ Approximation of Functions by Modified Goodman-Sharma Operators* (`arXiv:2410.06
 
 All definitions, propositions, lemmas, and main theorems (Direct Theorem 1.1, Strong Converse
 Theorem 1.2, and the Section 1 $K$-functional equivalence Remark) of `main.tex`
-(`arXiv:2410.06908v1`, English) are formalized under standard Lean axioms (`propext`,
+(`arXiv:2410.06908v2`, English) are formalized under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with zero custom axioms and zero `sorry`s.
 
 An intermediate step in the proof of Lemma 4.2 (Eqs. (4.5) and (4.10),
@@ -96,11 +98,11 @@ See [Formalization Notes](#formalization-notes).
 ## Formalization Notes
 
 Source: Ivan Gadjev, Parvan Parvanov, Rumen Uluchev, *Higher Order Approximation of Functions by
-Modified Goodman-Sharma Operators* (`arXiv:2410.06908v1`, `main.tex`).
+Modified Goodman-Sharma Operators* (`arXiv:2410.06908v2`, `main.tex`).
 
 ### 1. Intermediate negative-part bound for $b_n(x)$ in Lemma 4.2 (Eqs. (4.5) and (4.10), `main.tex` lines 779, 855–860)
 
-- **Location**: `main.tex` (`arXiv:2410.06908v1`), proof of
+- **Location**: `main.tex` (`arXiv:2410.06908v2`), proof of
   Lemma 4.2, lines 774–781 (Eq. (4.5)) and lines 853–861 (Eq. (4.10)).
 - **Source statements**:
   1. Line 779 (Eq. (4.5)) asserts that for $k = 1, \ldots, \lfloor (n-1)/2 \rfloor$ and

@@ -34,7 +34,7 @@ superalgebras, and Super-flexible superalgebras.
 - `oppSuperMul`: opposite parity-twisted multiplication used in Proposition 2.1.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_00618
 
@@ -44,6 +44,7 @@ open Superalgebra
 
 /-- The parity-shifted Koszul sign `(-1) ^ ((i + γ) * (j + γ)) ∈ ℤˣ` governing a homogeneous
 bilinear operation of parity `γ : ZMod 2`. -/
+@[expose]
 def shiftedKoszulSign (γ i j : ZMod 2) : ℤˣ :=
   koszulSign (i + γ) (j + γ)
 
@@ -76,6 +77,7 @@ variable (ℳ : ZMod 2 → Submodule R M)
 /-- Definition 2.1: a *Super-associative superalgebra*
 `(M, mul)` of parity `γ : ZMod 2` is an internally `ZMod 2`-graded `R`-module equipped with a
 homogeneous bilinear map `mul` of parity `γ` satisfying `(x · y) · z = x · (y · z)`. -/
+@[expose]
 def IsSuperAssociativeSuper (γ : ZMod 2) (mul : M →ₗ[R] M →ₗ[R] M) : Prop :=
   IsHomogeneousBilinearMap ℳ γ mul ∧ LinearMap.IsAssociative mul
 
@@ -91,6 +93,7 @@ theorem isSuperAssociativeSuper_iff {γ : ZMod 2} {mul : M →ₗ[R] M →ₗ[R]
 
 /-- Definition 2.1 (supercommutativity): a homogeneous bilinear map `mul` of parity `γ` is
 *supercommutative* if `mul x y = (-1)^((i+γ)(j+γ)) • mul y x` for `x ∈ ℳ i`, `y ∈ ℳ j`. -/
+@[expose]
 def IsSuperCommutativeSuper (γ : ZMod 2) (mul : M →ₗ[R] M →ₗ[R] M) : Prop :=
   IsHomogeneousBilinearMap ℳ γ mul ∧
     ∀ ⦃i j : ZMod 2⦄ ⦃x y : M⦄, x ∈ ℳ i → y ∈ ℳ j →
@@ -113,6 +116,7 @@ theorem isSuperCommutativeSuper_iff {γ : ZMod 2} {mul : M →ₗ[R] M →ₗ[R]
 
 /-- Definition 2.2: a *left Super-Leibniz superalgebra* of
 parity `γ : ZMod 2` satisfies `[x, [y, z]] = [[x, y], z] + (-1)^((i+γ)(j+γ)) [y, [x, z]]`. -/
+@[expose]
 def IsLeftSuperLeibnizSuper (γ : ZMod 2) (br : M →ₗ[R] M →ₗ[R] M) : Prop :=
   IsHomogeneousBilinearMap ℳ γ br ∧
     ∀ ⦃i j : ZMod 2⦄ ⦃x y : M⦄ (z : M), x ∈ ℳ i → y ∈ ℳ j →
@@ -133,7 +137,8 @@ theorem isLeftSuperLeibnizSuper_iff {γ : ZMod 2} {br : M →ₗ[R] M →ₗ[R] 
   ⟨fun ⟨h₁, h₂⟩ ↦ ⟨h₁, fun _ _ _ _ z hx hy ↦ h₂ z hx hy⟩,
    fun ⟨h₁, h₂⟩ ↦ ⟨h₁, fun _ _ _ _ z hx hy ↦ h₂ _ _ _ _ z hx hy⟩⟩
 
-/-- Left adjoint multiplication `ad^L_x(y) = [x, y]` (Eq. `\eqref{left-adj}`). -/
+/-- Left adjoint multiplication `ad^L_x(y) = [x, y]` (Eq. (2.3)). -/
+@[expose]
 def adLeft (br : M →ₗ[R] M →ₗ[R] M) (x : M) : M →ₗ[R] M := br x
 
 theorem adLeft_def (br : M →ₗ[R] M →ₗ[R] M) (x : M) : adLeft br x = br x := rfl
@@ -143,6 +148,7 @@ theorem adLeft_apply (br : M →ₗ[R] M →ₗ[R] M) (x y : M) : adLeft br x y 
 
 /-- Definition 2.3: a *right Super-Leibniz superalgebra* of
 parity `γ : ZMod 2` satisfies `[[x, y], z] = [x, [y, z]] + (-1)^((j+γ)(k+γ)) [[x, z], y]`. -/
+@[expose]
 def IsRightSuperLeibnizSuper (γ : ZMod 2) (br : M →ₗ[R] M →ₗ[R] M) : Prop :=
   IsHomogeneousBilinearMap ℳ γ br ∧
     ∀ ⦃j k : ZMod 2⦄ (x : M) ⦃y z : M⦄, y ∈ ℳ j → z ∈ ℳ k →
@@ -163,7 +169,8 @@ theorem isRightSuperLeibnizSuper_iff {γ : ZMod 2} {br : M →ₗ[R] M →ₗ[R]
   ⟨fun ⟨h₁, h₂⟩ ↦ ⟨h₁, fun _ _ x _ _ hy hz ↦ h₂ x hy hz⟩,
    fun ⟨h₁, h₂⟩ ↦ ⟨h₁, fun _ _ x _ _ hy hz ↦ h₂ _ _ x _ _ hy hz⟩⟩
 
-/-- Right adjoint multiplication `ad^R_x(y) = [y, x]` (Eq. `\eqref{right-adj}`). -/
+/-- Right adjoint multiplication `ad^R_x(y) = [y, x]` (Eq. (2.6)). -/
+@[expose]
 def adRight (br : M →ₗ[R] M →ₗ[R] M) (x : M) : M →ₗ[R] M := br.flip x
 
 theorem adRight_def (br : M →ₗ[R] M →ₗ[R] M) (x : M) : adRight br x = br.flip x := rfl
@@ -175,6 +182,7 @@ theorem adRight_apply (br : M →ₗ[R] M →ₗ[R] M) (x y : M) : adRight br x 
 parity `γ : ZMod 2` is a `ZMod 2`-graded `R`-module equipped with a homogeneous bilinear bracket
 `br` of parity `γ` satisfying graded super-skewsymmetry and the cyclic graded super-Jacobi
 identity. -/
+@[expose]
 def IsSuperLieSuperalgebra (γ : ZMod 2) (br : M →ₗ[R] M →ₗ[R] M) : Prop :=
   IsHomogeneousBilinearMap ℳ γ br ∧
     (∀ ⦃i j : ZMod 2⦄ ⦃x y : M⦄, x ∈ ℳ i → y ∈ ℳ j →
@@ -210,6 +218,7 @@ theorem isSuperLieSuperalgebra_iff {γ : ZMod 2} {br : M →ₗ[R] M →ₗ[R] M
 
 /-- Definition 2.6(1): a *Super-left-symmetric superalgebra* of parity
 `γ : ZMod 2` satisfies `ass_mul(x, y, z) = (-1)^((i+γ)(j+γ)) ass_mul(y, x, z)`. -/
+@[expose]
 def IsSuperLeftSymmetricSuper (γ : ZMod 2) (mul : M →ₗ[R] M →ₗ[R] M) : Prop :=
   IsHomogeneousBilinearMap ℳ γ mul ∧
     ∀ ⦃i j : ZMod 2⦄ ⦃x y : M⦄ (z : M), x ∈ ℳ i → y ∈ ℳ j →
@@ -235,6 +244,7 @@ theorem isSuperLeftSymmetricSuper_iff {γ : ZMod 2} {mul : M →ₗ[R] M →ₗ[
 
 /-- Definition 2.6(2): a *Super-right-symmetric superalgebra* of parity
 `γ : ZMod 2` satisfies `ass_mul(x, y, z) = (-1)^((j+γ)(k+γ)) ass_mul(x, z, y)`. -/
+@[expose]
 def IsSuperRightSymmetricSuper (γ : ZMod 2) (mul : M →ₗ[R] M →ₗ[R] M) : Prop :=
   IsHomogeneousBilinearMap ℳ γ mul ∧
     ∀ ⦃j k : ZMod 2⦄ (x : M) ⦃y z : M⦄, y ∈ ℳ j → z ∈ ℳ k →
@@ -260,6 +270,7 @@ theorem isSuperRightSymmetricSuper_iff {γ : ZMod 2} {mul : M →ₗ[R] M →ₗ
 
 /-- Definition 2.7: a *Super-flexible superalgebra* of parity `γ : ZMod 2` satisfies
 `ass_mul(x, y, z) = (-1)^((i+γ)(j+k) + (j+γ)(k+γ)) ass_mul(z, y, x)`. -/
+@[expose]
 def IsSuperFlexibleSuper (γ : ZMod 2) (mul : M →ₗ[R] M →ₗ[R] M) : Prop :=
   IsHomogeneousBilinearMap ℳ γ mul ∧
     ∀ ⦃i j k : ZMod 2⦄ ⦃x y z : M⦄, x ∈ ℳ i → y ∈ ℳ j → z ∈ ℳ k →
@@ -296,6 +307,7 @@ variable (ℳ : ZMod 2 → Submodule R M) [DirectSum.Decomposition ℳ]
 
 /-- The parity-twisted opposite multiplication `x ◁ y = (-1)^((i+γ)(j+γ)) (y ▷ x)` from
 Proposition 2.1, extended bilinearly to all of `M`. -/
+@[expose]
 def oppSuperMul (γ : ZMod 2) (mul : M →ₗ[R] M →ₗ[R] M) : M →ₗ[R] M →ₗ[R] M :=
   LinearMap.mk₂ R
     (fun x y ↦
@@ -337,7 +349,8 @@ theorem oppSuperMul_apply_of_mem (γ : ZMod 2) (mul : M →ₗ[R] M →ₗ[R] M)
         proj_of_mem_ne ℳ hy (by decide : (1 : ZMod 2) ≠ 0)]
 
 /-- The parity-shifted supercommutator `[x, y] = mul x y - (-1)^((i+γ)(j+γ)) mul y x`
-(Eq. `\eqref{braket-Lie-admiss}`), extended bilinearly to all of `M`. -/
+(Eq. (2.10)), extended bilinearly to all of `M`. -/
+@[expose]
 def superLieAdmissibleBracket (γ : ZMod 2) (mul : M →ₗ[R] M →ₗ[R] M) :
     M →ₗ[R] M →ₗ[R] M :=
   mul - oppSuperMul ℳ γ mul
@@ -354,6 +367,7 @@ theorem superLieAdmissibleBracket_apply_of_mem (γ : ZMod 2) (mul : M →ₗ[R] 
 /-- Definition 2.5: `(M, mul)` is a *Super-Lie admissible
 superalgebra* of parity `γ : ZMod 2` if `mul` is homogeneous of parity `γ` and its parity-shifted
 supercommutator `superLieAdmissibleBracket ℳ γ mul` defines a Super-Lie superalgebra. -/
+@[expose]
 def IsSuperLieAdmissibleSuper (γ : ZMod 2) (mul : M →ₗ[R] M →ₗ[R] M) : Prop :=
   IsHomogeneousBilinearMap ℳ γ mul ∧
     IsSuperLieSuperalgebra ℳ γ (superLieAdmissibleBracket ℳ γ mul)

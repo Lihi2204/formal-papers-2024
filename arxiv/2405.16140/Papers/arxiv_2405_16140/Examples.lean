@@ -21,7 +21,7 @@ import Mathlib.Topology.Order.Compact
 # Higher-Degree Inexact Models: Examples, Hölder Smoothness, and Distance Objectives
 
 Formalizes Section 3 examples of higher-degree inexact $(\delta, L, q)$-models and Section 9
-non-smooth distance objectives for `arXiv:2405.16140v1` under standard Lean axioms.
+non-smooth distance objectives for `arXiv:2405.16140v3` under standard Lean axioms.
 
 ## Main declarations
 - **Relative gradient inexactness**: `HasRelativeGradErrorOn`,
@@ -45,13 +45,13 @@ non-smooth distance objectives for `arXiv:2405.16140v1` under standard Lean axio
 
 ## Source correspondence
 Formalizes Section 3 Examples and Section 9 test-problem objectives of
-`main_arxiv.tex` (`arXiv:2405.16140v1`):
+`main_arxiv.tex` (`arXiv:2405.16140v3`):
 `\label{ex:relative_error}`, `\eqref{relative_noise}`, `\label{ex1_inexact}`,
 `\eqref{absolute_error}`, `\label{ex2_inexact}`, `\label{ex4_inexact}`, `\eqref{holder_cond}`,
 `\eqref{12021jh}`, `\eqref{ewed45s}`, `\eqref{best_approx_prob}`, and `\eqref{Fermat_prob}`.
 
 ## Formalization notes
-In Example 3.9, Eq. (3.11) (`arXiv:2405.16140v1`), `paperHolderLip` omits an overall factor of
+In Example 3.9, Eq. (3.11) (`arXiv:2405.16140v3`), `paperHolderLip` omits an overall factor of
 $2$: weighted AM-GM yields $\frac{L_\nu}{1 + \nu} t^{1 + \nu} \le
 L_{\mathrm{paper}}(\delta) t^2 + \delta t^q = \frac{2 L_{\mathrm{paper}}(\delta)}{2} t^2 +
 \delta t^q$. We prove `counterexample_example_3_9_paperHolderLip` on `EuclideanSpace ℝ (Fin 1)`

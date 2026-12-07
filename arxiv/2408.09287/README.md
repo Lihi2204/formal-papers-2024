@@ -1,4 +1,6 @@
-# Formalization of *On Binary Shadow Codes* (`arXiv:2408.09287v1`)
+# Formalization of *On Binary Shadow Codes* (`arXiv:2408.09287v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
@@ -21,14 +23,14 @@
 - **Title**: *On Binary Shadow Codes*
 - **Author(s)**: Amir Tasbihi, Frank R. Kschischang
 - **Copyright**: Copyright © 2024 Amir Tasbihi, Frank R. Kschischang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.09287 (`arXiv:2408.09287v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2408.09287 (`arXiv:2408.09287v3`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory contains a complete Lean 4 formalization of the mathematical definitions, examples, lemmas, propositions, theorems, and corollaries in *On Binary Shadow Codes* (`arXiv:2408.09287v1`), built on canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms. Every declaration in `Papers/arxiv_2408_09287/` is scoped strictly inside `namespace Papers.arxiv_2408_09287`.
+This directory contains a complete Lean 4 formalization of the mathematical definitions, examples, lemmas, propositions, theorems, and corollaries in *On Binary Shadow Codes* (`arXiv:2408.09287v3`), built on canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms. Every declaration in `Papers/arxiv_2408_09287/` is scoped strictly inside `namespace Papers.arxiv_2408_09287`.
 
 All theoretical results in Sections 2–6 and Appendix A are formalized, including Theorem 2 (proved directly from the radical function-field genus formula and Hasse–Weil theorem in `TauCeti`). Empirical plots and simulated benchmark data in Section 7 and Figures 1, 3, and 4 (finite-length numerical curves, simulated random-linear-code points at $n = 2^{10}$, and asymptotic comparison plots) are not formalized as mathematical theorems. Two minor source omissions/oversights identified during formalization (missing monicity in Lemma 1 and the factor-of-2 $\log_2\sqrt{n}$ vs. $\log_2 n$ substitution in Appendix A) are documented with compiling counterexamples and amended statements in `## Formalization Notes`.
 
@@ -43,4 +45,4 @@ All theoretical results in Sections 2–6 and Appendix A are formalized, includi
 - [`DegreeOneShadow.lean`](Papers/arxiv_2408_09287/DegreeOneShadow.lean): Section 4 degree-$\le 1$ basic sets (`degreeOneBasicSet`, `isBasicPolynomialSet_degreeOneBasicSet`), complement closure (`allOnes_mem_degreeOneShadowCode`), Eq. (19) (`degreeOne_shadowDelta_eq`, `degreeOne_minDist_ge`), cubic $S(n, k)$ and unique positive zero $k_0(n)$ (`shadowCubicS`, `existsUnique_pos_root_shadowCubicS`, `shadowRootK0`), Cardano parameters and complex/real root identities (`cardanoXi`, `cardanoOmegaComplex`, `exists_cube_roots_eq_shadowRootK0`, `shadowCardanoRoot`), Theorem 4 (`thm_k_sqrt_n`, `thm_k_sqrt_n_shadowCode`, `sqrt_add_half_lt_shadowRootK0`), and a concrete non-vacuity witness over $\mathbb{F}_7$ (`nonvacuity_degreeOne_zmod7`).
 - [`ConcatenatedRSRM.lean`](Papers/arxiv_2408_09287/ConcatenatedRSRM.lean): Section 5 coordinate isomorphisms (`coordEquivOfFinrank`, `powerBasisCoordEquiv`), explicit first-order Reed–Muller encoder (`rmFirstOrderEncode`, `rmFirstOrderEquiv`, `finrank_reedMullerCode_one`), concatenated RS–RM code (`concatRSRMMap`, `concatRSRMCode`), Theorem 5 (`finrank_concatRSRMCode`, `thm_rmrs_minDist_ge`, exact equality `hammingMinDist_concatRSRMCode_eq`), Corollary 2 (`rsRate`, `concatRate`, `concatRelDist`, `cor_concatRate_eq`, `cor_concatRelDist_ge`), and a concrete non-vacuity witness over $\mathbb{F}_4$ (`nonvacuity_concatRSRMCode_gf4`).
 - [`AsymptoticComparison.lean`](Papers/arxiv_2408_09287/AsymptoticComparison.lean): Section 6 outer RS rate bound (`rsRate_le_inv_add_one_of_dim_le`, Eq. (27)), Eqs. (28a)–(28c) (`shadowDegOneRelDistLB`, `shadowDegOneRelDistLB_four_pow`, `shadowDegOneApprox_eq`), comparison of Eq. (29) with Eq. (26) (`shadowRelDistApprox_le_concatRelDistLB`, `shadowRelDistApprox_lt_concatRelDistLB`), and Appendix A $\delta \to 1/2$ limits (`tendsto_shadowDegOneRelDistLB_of_lt_half`, `tendsto_shadowDegOneRelDistLB_half`, `isBigO_shadowDegOneRelDistLB_sub_half`, `rm1_relDist_eq_half`, `finrank_reedMullerCode_two_eq`, `tendsto_dgRelDist_half`, Eq. (30) `concatRelDistFormula`, exact code bridges `concatRelDist_two_pow_eq_param` and `concatRelDist_two_pow_eq_formula`, `tendsto_concatRelDistFormula_of_lt_half`, `tendsto_concatRelDistFormula_half_sqrt`, `tendsto_concatRelDistFormula_half`, `not_tendsto_concatRelDistFormula_half_zero`, and $\Omega(\epsilon n^{-1/2}\log_2 n)$ rate scalings `le_concatDimForEps_div`, `le_concatDimForEps_div_rpow`).
-- `## Formalization Notes`: Formalization notes discovered in `arXiv:2408.09287v1`, with compiling counterexamples and proved repairs.
+- `## Formalization Notes`: Formalization notes discovered in `arXiv:2408.09287v3`, with compiling counterexamples and proved repairs.

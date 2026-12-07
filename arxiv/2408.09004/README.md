@@ -1,22 +1,24 @@
 # Controlling Statistical, Discretization, and Truncation Errors in Learning Fourier Linear Operators
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, propositions, lemmas, theorems, and
 corollaries of:
 
 - **Authors**: Unique Subedi, Ambuj Tewari
 - **Title**: *Controlling Statistical, Discretization, and Truncation Errors in Learning Fourier Linear Operators*
-- **Source Version**: `arXiv:2408.09004v1` (https://arxiv.org/abs/2408.09004)
+- **Source Version**: `arXiv:2408.09004v2` (https://arxiv.org/abs/2408.09004)
 
 ---
 
 ## Scope
 
-All mathematical results in Sections 1–3 and Appendices A–E of `arXiv:2408.09004v1` are proved
+All mathematical results in Sections 1–3 and Appendices A–E of `arXiv:2408.09004v2` are proved
 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom
 axioms, zero imported `megatheorem`s, and zero unproven conjecture hypotheses. Section 4 consists
 solely of numerical simulation experiments and contains no mathematical propositions or theorems.
 
-Two mathematical discrepancies in `arXiv:2408.09004v1` — the $\ell^\infty$ lattice-shell count in
+Two mathematical discrepancies in `arXiv:2408.09004v2` — the $\ell^\infty$ lattice-shell count in
 Appendix C Lemma 7 for $d \ge 2$ and the $(2\pi)^{2s}$ Sobolev
 derivative scaling in Section 3.3 Theorem 2 / Appendix E — are
 documented with compiling Lean counterexamples and amended statements in
@@ -51,7 +53,7 @@ umbrella module [`Papers/arxiv_2408_09004.lean`](Papers/arxiv_2408_09004/).
 
 The notes below record mathematical discrepancies identified while formalizing
 Unique Subedi and Ambuj Tewari, *"Controlling Statistical, Discretization, and Truncation Errors in
-Learning Fourier Linear Operators"*, `arXiv:2408.09004v1` (submitted 2024-08-16, revised metadata
+Learning Fourier Linear Operators"*, `arXiv:2408.09004v2` (submitted 2024-08-16, revised metadata
 2025-02-06; compiled source `main.tex`). Each entry cites the exact
 compiled source location, explains the discrepancy, provides a compiling Lean 4 counterexample on
 the paper's genuine carriers satisfying all standing assumptions, and cites the amended statement
@@ -59,7 +61,7 @@ proved in this formalization.
 
 ---
 
-### 1. Appendix C, Lemma 7 (`\label{lem:lattice_sum}`, `main.tex:814-821` in `arXiv:2408.09004v1`)
+### 1. Appendix C, Lemma 7 (`\label{lem:lattice_sum}`, `main.tex:814-821` in `arXiv:2408.09004v2`)
 
 - **Compiled statement (`main.tex:815-817`)**:
   For $2s > d$,
@@ -95,7 +97,7 @@ proved in this formalization.
 
 ---
 
-### 2. Section 3.3, Theorem 2 (`\label{thm:lowerbounds}`, `main.tex:423-426`) and Appendix E (`main.tex:1108-1114` in `arXiv:2408.09004v1`)
+### 2. Section 3.3, Theorem 2 (`\label{thm:lowerbounds}`, `main.tex:423-426`) and Appendix E (`main.tex:1108-1114` in `arXiv:2408.09004v2`)
 
 - **Compiled statement (`main.tex:423-426`)**:
   For $\mathcal{V} = \mathcal{W} = \mathcal{H}^s(\mathbb{T}^d, \mathbb{R})$ with $s > d / 2$ and
@@ -147,7 +149,7 @@ proved in this formalization.
 - **Title**: *Controlling Statistical, Discretization, and Truncation Errors in Learning Fourier Linear Operators*
 - **Author(s)**: Unique Subedi, Ambuj Tewari
 - **Copyright**: Copyright © 2024 Unique Subedi, Ambuj Tewari (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.09004 (`arXiv:2408.09004v1`); arXiv stat.ML (2024)
+- **Source**: https://arxiv.org/abs/2408.09004 (`arXiv:2408.09004v2`); arXiv stat.ML (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

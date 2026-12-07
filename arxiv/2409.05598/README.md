@@ -1,8 +1,10 @@
 # Formalization of `arxiv-2409.05598`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of *When resampling/reweighting improves
 feature learning in imbalanced classification?: A toy-model study* by Tomoyuki Obuchi and
-Toshiyuki Tanaka (Transactions on Machine Learning Research, 2025; `arXiv:2409.05598v1`).
+Toshiyuki Tanaka (Transactions on Machine Learning Research, 2025; `arXiv:2409.05598v2`).
 
 All declarations live in `namespace Papers.arxiv_2409_05598` and are proved under **standard Lean
 axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
@@ -13,7 +15,7 @@ axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
   toy-model study*
 - **Author(s) / Attribution Parties**: Tomoyuki Obuchi, Toshiyuki Tanaka
 - **Copyright**: Copyright © 2025 Tomoyuki Obuchi, Toshiyuki Tanaka (retained under CC BY 4.0).
-- **Source**: <https://arxiv.org/abs/2409.05598> (`arXiv:2409.05598v1`); Transactions on Machine
+- **Source**: <https://arxiv.org/abs/2409.05598> (`arXiv:2409.05598v2`); Transactions on Machine
   Learning Research (2025), <https://openreview.net/forum?id=spqbyeGyLR>
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   <https://creativecommons.org/licenses/by/4.0/> (legal code:
@@ -21,14 +23,13 @@ axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 - **Disclaimer of Warranties (CC BY 4.0 §5)**: The Licensed Material is offered as-is and
   as-available without representations or warranties of any kind.
 - **Modifications / Adaptation Notice**: Adapted (AI-generated Lean 4 formalization and
-  documentation) from the `arXiv:2409.05598v1` LaTeX preprint. Mathematical definitions, theorems,
+  documentation) from the `arXiv:2409.05598v2` LaTeX preprint. Mathematical definitions, theorems,
   and proofs were translated into Lean 4, with repairs to minor printed discrepancies documented in
   [Formalization Notes](#formalization-notes).
 - **Non-Endorsement**: No endorsement by the original authors is implied.
 
 ## Module Map
 
-- [`Papers/arxiv_2409_05598.lean`](Papers/arxiv_2409_05598/) — Root module re-exporting all submodules.
 - [`Defs.lean`](Papers/arxiv_2409_05598/Defs.lean) — Gaussian-cluster classification model (GCCM), classifiers
   (`perceptronClassifier`, `logisticClassifier`), symmetric losses, unnormalized Dirac-shell
   spherical trace measure (`sphereShellVolume`, `sphereTrace`), Boltzmann/partition/free-energy
@@ -60,11 +61,11 @@ axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
   `E[m^2] → 1`, and `P[ε ≤ 1 - m^2] → 0` for `K`-valued labels as `∑ μ, s_μ^2 → 0`, with
   concrete non-vacuity witness `multiclass_overlap_convergence_witness`).
 - [Formalization Notes](#formalization-notes) — Eight repairable printed discrepancies across four sections between
-  literal printed formulas in `arXiv:2409.05598v1` and the proved mathematical repairs.
+  literal printed formulas in `arXiv:2409.05598v2` and the proved mathematical repairs.
 
 ## Formalization Scope
 
-- Every mathematical derivation in Sections 2, 3, and Appendices A–C of `arXiv:2409.05598v1` is
+- Every mathematical derivation in Sections 2, 3, and Appendices A–C of `arXiv:2409.05598v2` is
   formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with literal
   printed discrepancies in Eq. (34e), Appendix B (line 1485), Appendix C intermediates (Eqs. (69c),
   (69d), (74), (76f), (76h)), and §3.6 (Eq. (48) `M ≥ 4` threshold) documented and repaired in
@@ -89,18 +90,18 @@ axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Formalization Notes
 
-Source: Tomoyuki Obuchi and Toshiyuki Tanaka, *When resampling/reweighting improves feature learning in imbalanced classification?: A toy-model study*, `arXiv:2409.05598v1` (TMLR 2025), `paper_ver1_submitarXiv_finalver_20250423.tex`.
+Source: Tomoyuki Obuchi and Toshiyuki Tanaka, *When resampling/reweighting improves feature learning in imbalanced classification?: A toy-model study*, `arXiv:2409.05598v2` (TMLR 2025), `paper_ver1_submitarXiv_finalver_20250423.tex`.
 
-All items below are minor repairable discrepancies where intermediate or auxiliary printed expressions in `arXiv:2409.05598v1` fail as written, while the repaired derivations recover the paper's main symmetry and asymptotic conclusions. Each item is accompanied in Lean 4 by both a formal counterexample to the literal printed form and a formal proof of the repaired statement.
+All items below are minor repairable discrepancies where intermediate or auxiliary printed expressions in `arXiv:2409.05598v2` fail as written, while the repaired derivations recover the paper's main symmetry and asymptotic conclusions. Each item is accompanied in Lean 4 by both a formal counterexample to the literal printed form and a formal proof of the repaired statement.
 
-### 1. Eq. (34e) (`\label{eq:chit_sp}`, `paper_ver1_submitarXiv_finalver_20250423.tex:757–764`)
+### 1. Eq. (34e) (`paper_ver1_submitarXiv_finalver_20250423.tex:757–764`)
 
 - **Printed formula**:
   $$\tilde{\chi} = \alpha \sum_{y=\pm 1} r_y \sigma_y^2 \int Dz\, v_y^2.$$
 - **Discrepancy**: Differentiating the zero-temperature replica-symmetric functional $u_{\mathrm{RS}}$ (Eq. (30), `rsZeroTempFunctional`) with respect to $\chi$ gives $\partial_\chi u_{\mathrm{RS}} = \frac{\tilde{\chi}}{2} - \frac{\alpha}{2\chi}\sum_{y=\pm 1} r_y \int Dz\, v_y^2 = 0$, so the $\sigma_y^2$ factor inside the sum should be $\chi^{-1}$:
   $$\tilde{\chi} = \frac{\alpha}{\chi} \sum_{y=\pm 1} r_y \int Dz\, v_y^2 = \alpha \sum_{y=\pm 1} r_y \sigma_y^2 s_y^2 \int Dz\, g(h_y)^2.$$
-- **Formal verification** (`Papers/arxiv_2409_05598/ZeroTempAndEOS.lean`):
-  - Stationarity derivation & derivative-squared form: `Papers.arxiv_2409_05598.hasDerivAt_rsZeroTempFunctional_chi`, `Papers.arxiv_2409_05598.eos_of_zeroTemp_stationary`, `Papers.arxiv_2409_05598.chitilde_eq_deriv_form_of_eos`.
+- **Formal verification** (`Papers/arxiv_2409_05598/Defs.lean`, `Papers/arxiv_2409_05598/ZeroTempAndEOS.lean`):
+  - Repaired EOS field, stationarity derivation & derivative-squared form: `Papers.arxiv_2409_05598.IsEOSSolution.chitilde_eq`, `Papers.arxiv_2409_05598.hasDerivAt_rsZeroTempFunctional_chi`, `Papers.arxiv_2409_05598.eos_of_zeroTemp_stationary`, `Papers.arxiv_2409_05598.chitilde_eq_deriv_form_of_eos`.
   - Literal printed form (`Papers.arxiv_2409_05598.IsPrintedEq34e`) refutations: closed-form quadratic-loss counterexample `Papers.arxiv_2409_05598.printed_eq34e_disproof`, general EOS refutation `Papers.arxiv_2409_05598.not_isPrintedEq34e_of_isEOSSolution`, and logistic cross-entropy refutation `Papers.arxiv_2409_05598.not_isPrintedEq34e_logistic_of_isEOSSolution`.
 
 ### 2. Appendix B Intermediate Gaussian Exponent (`paper_ver1_submitarXiv_finalver_20250423.tex:1482–1488`)

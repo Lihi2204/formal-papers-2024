@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dimitri Loutchko, Yuki Sughiyama, Tetsuya
    J. Kobayashi, "Cramer-Rao bound and absolute sensitivity in chemical reaction networks",
-   arXiv:2401.06987 (v1), https://arxiv.org/abs/2401.06987v1. Original paper copyright (c) 2025
+   arXiv:2401.06987 (v2), https://arxiv.org/abs/2401.06987v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ This module formalizes the complete analysis of the core module of the isocitrat
 kinase-phosphatase / isocitrate dehydrogenase (IDHKP-IDH) glyoxylate bypass regulation chemical
 reaction network from Section 5 and Supplementary Sections S2–S3 of Loutchko, Sughiyama, and
 Kobayashi, *Cramer-Rao bound and absolute sensitivity in chemical reaction networks*
-(`arXiv:2401.06987v1`), under standard Lean axioms.
+(`arXiv:2401.06987v2`), under standard Lean axioms.
 
 The network comprises five chemical species
 $X_1 = \mathrm{E}$, $X_2 = \mathrm{I_p}$, $X_3 = \mathrm{EI_p}$, $X_4 = \mathrm{I}$, and

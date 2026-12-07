@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ibrahim Bouzalmat, Benoîte de Saporta,
 and Solym M. Manou-Abi, "Estimating parameters of continuous-time multi-chain hidden Markov
-models for infectious diseases", arXiv:2403.18875 (v1), https://arxiv.org/abs/2403.18875.
+models for infectious diseases", arXiv:2403.18875 (v2), https://arxiv.org/abs/2403.18875.
 Original paper copyright (c) 2024 the author(s), licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Two-Compartment Exposed-Infected Model and Joint Observation Process
 
 This module formalizes the transition rate matrices and Kolmogorov differential operators of
-Section 2 and Appendix A.1–A.2 of Bouzalmat, de Saporta, and Manou-Abi (`arXiv:2403.18875v1`),
+Section 2 and Appendix A.1–A.2 of Bouzalmat, de Saporta, and Manou-Abi (`arXiv:2403.18875v2`),
 covering the continuous-time bivariate exposed-infected Markov process $(E_t, I_t)_{t \ge 0}$ on
 $\mathbb{N} \times \mathbb{N}$ and the three-dimensional joint exposed-infected-isolated process
 $(E_t, I_t, Y_{(0,t]})_{t \ge 0}$ on $\mathbb{N} \times \mathbb{N} \times \mathbb{N}$.

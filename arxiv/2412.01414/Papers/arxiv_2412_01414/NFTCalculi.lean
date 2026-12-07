@@ -27,23 +27,23 @@ and side-condition sharpness witnesses for `(⇒:)` live in `NFTCounterexamples`
 - `GTNF`, `GTNFPrime`, `GTNFPrimeE`: T-approach sequent calculi with Tennant-style abstraction
   rules, restricted Leibniz laws `(2LL')`/`(2LL'')`, and transitivity-style rules `(3LL')`, `(E)`,
   `(Tr)`.
-- `gtnf_extAx_cutFree`, `gtnf_abs_cutFree`, `gtnf_ext_cutFree`, `gtnf_av_admissible`: cut-free
+- `gtnfExtAxCutFree`, `gtnfAbsCutFree`, `gtnfExtCutFree`, `gtnf_av_admissible`: cut-free
   derivability of `ExtAx`, `ABS`, `(Ext)`, and admissibility of `(AV)` in `GTNF`.
 - `nfTennantAxioms`, `gtnf_derives_nfTennantAxioms`, `gtnf_sub_gpci_nfTennantAxioms`,
   `IsTopLevelBVar`, `ValidNFTwoLL`, `gtnf_sub_gpci_nfTennantAxioms_valid`,
   `gpc_nfTennantAxioms_sub_gtnf`, `gpci_nfTennantAxioms_sub_gtnf`, `gtnf_adequacy_iff`:
   adequacy of `GTNF` relative to `GPCI` / `GPC` extended with `ExtAx` and `ABS` (`Theorem 5`).
-- `gtnfPrime_threeLLPrime_cutFree`, `gtnf_twoLLDoublePrime_cutFree`, `gtnf_iff_gtnfPrime`:
+- `gtnfPrimeThreeLLPrimeCutFree`, `gtnf_twoLLDoublePrime_cutFree`, `gtnf_iff_gtnfPrime`:
   deductive equivalence of `GTNF` and `GTNF'`.
 
 ## Formalization Notes
 
-- See `README.md#formalization-notes` (§§1, 3, 4) for the `(⇒:)` term-freshness repair,
+- See `README.md#formalization-notes` (§§1, 3, 5) for the `(⇒:)` term-freshness repair,
   Case 3 in `(E)`-only `GTNF'`, and the exact `ValidNFTwoLL` / `nfTennantAxioms` scope of
   Theorem 5 (`gtnf_adequacy_iff`, separations in `NFTSeparations` and `NFTIdentitySeparation`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_01414
 
@@ -57,24 +57,27 @@ variable {P : Type u} {ar : P → ℕ}
 
 /-- Gentzen sequent calculus `GTNF` for Quine's NF (`main.tex`, line 1105): `GPC` augmented with
 `(:⇒)_1`, `(:⇒)_2`, `(⇒:)`, `(2LL')`, `(3LL')`, and `(Ref)`. -/
+@[expose]
 def GTNF (memPred : P) (hmem : ar memPred = 2) : CalcSpec P ar :=
   { GPC with
-    nfSetData := some ⟨memPred, hmem⟩, isStratified := IsStratified memPred hmem,
+    nfSetData := some ⟨memPred, hmem⟩, isStratified := Set.ofPred (IsStratified memPred hmem),
     hasNFTennant := true, has2LLPrime := true, has3LLPrime := true, hasRef := true }
 
 /-- Simplified sequent calculus `GTNF'` (`main.tex`, line 1175): replaces `(2LL')` and
 unrestricted `(3LL')` in `GTNF` with `(2LL'')`, `(E)`, `(Tr)`, and complex-restricted `(3LL')`. -/
+@[expose]
 def GTNFPrime (memPred : P) (hmem : ar memPred = 2) : CalcSpec P ar :=
   { GPC with
-    nfSetData := some ⟨memPred, hmem⟩, isStratified := IsStratified memPred hmem,
+    nfSetData := some ⟨memPred, hmem⟩, isStratified := Set.ofPred (IsStratified memPred hmem),
     hasNFTennant := true, has2LLDoublePrime := true, hasE := true, hasTr := true,
     has3LLPrimeRestricted := true, hasRef := true }
 
 /-- Variant of `GTNF'` using only `(E)` alongside `(2LL'')` and complex-restricted `(3LL')`
 (`main.tex`, line 1156). -/
+@[expose]
 def GTNFPrimeE (memPred : P) (hmem : ar memPred = 2) : CalcSpec P ar :=
   { GPC with
-    nfSetData := some ⟨memPred, hmem⟩, isStratified := IsStratified memPred hmem,
+    nfSetData := some ⟨memPred, hmem⟩, isStratified := Set.ofPred (IsStratified memPred hmem),
     hasNFTennant := true, has2LLDoublePrime := true, hasE := true,
     has3LLPrimeRestricted := true, hasRef := true }
 
@@ -118,41 +121,41 @@ theorem gtnfPrime_permParam_provesWithin (memPred : P) (hmem : ar memPred = 2)
   permParam_provesWithin (permParamClosed_GTNFPrime memPred hmem) σ h
 
 /-- Cut-free reflexivity `⇒ t = t` in `GTNF`. -/
-def gtnf_refl_eq_cutFree {memPred : P} {hmem : ar memPred = 2}
+def gtnfReflEqCutFree {memPred : P} {hmem : ar memPred = 2}
     (t : TFOTerm P ar) (ht : LocallyClosedTerm t) (Γ Δ : Multiset (TFOFormula P ar)) :
     TFODeriv (GTNF memPred hmem).withoutCut ⟨Γ, .eq t t ::ₘ Δ⟩ :=
   .ref rfl t ht (.ax (.eq t t) Γ Δ)
 
 /-- Cut-free symmetry `t = t' ⇒ t' = t` in `GTNF` via `(Ref)` and `(3LL')`. -/
-def gtnf_symm_eq_cutFree {memPred : P} {hmem : ar memPred = 2}
+def gtnfSymmEqCutFree {memPred : P} {hmem : ar memPred = 2}
     (t t' : TFOTerm P ar) (ht : LocallyClosedTerm t) (ht' : LocallyClosedTerm t') :
     TFODeriv (GTNF memPred hmem).withoutCut ⟨{.eq t t'}, {.eq t' t}⟩ :=
   .threeLLPrime rfl t t' t ht ht' ht (.ax _ 0 _)
-    (gtnf_refl_eq_cutFree t ht {.eq t t'} {.eq t' t}) (.ax _ _ 0)
+    (gtnfReflEqCutFree t ht {.eq t t'} {.eq t' t}) (.ax _ _ 0)
 
 /-- Cut-free symmetry in arbitrary sequent context in `GTNF`. -/
-def gtnf_symm_context {memPred : P} {hmem : ar memPred = 2}
+def gtnfSymmContext {memPred : P} {hmem : ar memPred = 2}
     (u v : TFOTerm P ar) (hu : LocallyClosedTerm u) (hv : LocallyClosedTerm v)
     {Γ Δ : Multiset (TFOFormula P ar)}
     (d : TFODeriv (GTNF memPred hmem).withoutCut ⟨Γ, .eq u v ::ₘ Δ⟩) :
     TFODeriv (GTNF memPred hmem).withoutCut ⟨Γ, .eq v u ::ₘ Δ⟩ :=
   .threeLLPrime rfl u v u hu hv hu (by rw [Multiset.cons_swap]; exact .weakR _ d)
-    (gtnf_refl_eq_cutFree u hu _ _) (.ax _ _ _)
+    (gtnfReflEqCutFree u hu _ _) (.ax _ _ _)
 
 /-- Cut-free transitivity `t = t', t' = t'' ⇒ t = t''` in `GTNF` via `(3LL')`. -/
-def gtnf_trans_eq_cutFree {memPred : P} {hmem : ar memPred = 2} (t t' t'' : TFOTerm P ar)
+def gtnfTransEqCutFree {memPred : P} {hmem : ar memPred = 2} (t t' t'' : TFOTerm P ar)
     (ht : LocallyClosedTerm t) (ht' : LocallyClosedTerm t') (ht'' : LocallyClosedTerm t'') :
     TFODeriv (GTNF memPred hmem).withoutCut ⟨{.eq t t', .eq t' t''}, {.eq t t''}⟩ := by
   have p₁ : TFODeriv (GTNF memPred hmem).withoutCut
       ⟨{.eq t t', .eq t' t''}, .eq t' t ::ₘ {.eq t t''}⟩ := by
     rw [Multiset.pair_comm, ← Multiset.insert_eq_cons, Multiset.pair_comm (TFOFormula.eq t' t)]
     exact .weakL (.eq t' t'') (.weakR (.eq t t'')
-      (gtnf_symm_eq_cutFree (memPred := memPred) (hmem := hmem) t t' ht ht'))
+      (gtnfSymmEqCutFree (memPred := memPred) (hmem := hmem) t t' ht ht'))
   exact .threeLLPrime rfl t' t t'' ht' ht ht'' p₁
     (by rw [Multiset.pair_comm]; exact .ax _ _ _) (.ax _ _ 0)
 
 /-- Cut-free left comprehension introduction for parameter `a` in `GTNF`. -/
-def gtnf_absL_param {memPred : P} {hmem : ar memPred = 2}
+def gtnfAbsLParam {memPred : P} {hmem : ar memPred = 2}
     (x a : ℕ) {φ : TFOFormula P ar} (ht : LocallyClosedTerm (.tfo x φ))
     (hstrat : IsStratified memPred hmem φ) {Γ Δ : Multiset (TFOFormula P ar)}
     (d : TFODeriv (GTNF memPred hmem).withoutCut ⟨instBVarFormula x (.param a) φ ::ₘ Γ, Δ⟩) :
@@ -162,7 +165,7 @@ def gtnf_absL_param {memPred : P} {hmem : ar memPred = 2}
     (by rw [Multiset.cons_swap]; exact .weakL _ d))
 
 /-- Cut-free right comprehension introduction for parameter `a` in `GTNF`. -/
-def gtnf_absR_param {memPred : P} {hmem : ar memPred = 2}
+def gtnfAbsRParam {memPred : P} {hmem : ar memPred = 2}
     (x a : ℕ) {φ : TFOFormula P ar} (ht : LocallyClosedTerm (.tfo x φ))
     (hstrat : IsStratified memPred hmem φ) {Γ Δ : Multiset (TFOFormula P ar)}
     (d : TFODeriv (GTNF memPred hmem).withoutCut ⟨Γ, instBVarFormula x (.param a) φ ::ₘ Δ⟩) :
@@ -172,7 +175,7 @@ def gtnf_absR_param {memPred : P} {hmem : ar memPred = 2}
     (by rw [Multiset.cons_swap]; exact .weakR _ d) (.ax _ _ _))
 
 /-- **Theorem 5** (`main.tex`, lines 1058–1081): cut-free derivability of `ExtAx` in `GTNF`. -/
-def gtnf_extAx_cutFree (memPred : P) (hmem : ar memPred = 2) :
+def gtnfExtAxCutFree (memPred : P) (hmem : ar memPred = 2) :
     TFODeriv (GTNF memPred hmem).withoutCut ⟨0, {extAxFormula memPred hmem}⟩ := by
   let φ : TFOFormula P ar := memAtom memPred hmem (.bvar 0) (.param 1)
   have hstrat : IsStratified memPred hmem φ := isStratified_mem_bvar_param memPred hmem 0 1
@@ -180,7 +183,7 @@ def gtnf_extAx_cutFree (memPred : P) (hmem : ar memPred = 2) :
     rw [locallyClosedTerm_def]; simp [freeBVarsTerm, φ]
   let hall : TFOFormula P ar := .all 2 (.iff (memAtom memPred hmem (.bvar 2) (.param 0))
     (memAtom memPred hmem (.bvar 2) (.param 1)))
-  rcases quineEq_elim_mem_cutFree (spec := (GTNF memPred hmem).withoutCut)
+  rcases quineEqElimMemCutFree (spec := (GTNF memPred hmem).withoutCut)
     (hmem := hmem) rfl 2 2 (.param 0) (.param 1) (by simp [freeBVarsTerm]) (Γ := 0) (Δ := 0)
     with ⟨he1, he2⟩
   have d₁ : TFODeriv (GTNF memPred hmem).withoutCut
@@ -197,9 +200,9 @@ def gtnf_extAx_cutFree (memPred : P) (hmem : ar memPred = 2) :
       ⟨hall ::ₘ 0, .eq (.param 0) (.param 1) ::ₘ 0⟩ :=
     .threeLLPrime rfl (.tfo 0 φ) (.param 0) (.param 1) htφ
       (locallyClosedTerm_param 0) (locallyClosedTerm_param 1)
-      (gtnf_symm_context _ _ (locallyClosedTerm_param 0) htφ
+      (gtnfSymmContext _ _ (locallyClosedTerm_param 0) htφ
         (by rw [Multiset.cons_swap]; exact .weakR _ d₁))
-      (gtnf_symm_context _ _ (locallyClosedTerm_param 1) htφ
+      (gtnfSymmContext _ _ (locallyClosedTerm_param 1) htφ
         (.weakL hall (by rw [Multiset.cons_swap]; exact .weakR _ d₂))) (.ax _ _ 0)
   rw [extAxFormula_def]
   refine .allR rfl 0 0 (by simp [paramsFormula, paramsTerm])
@@ -209,19 +212,19 @@ def gtnf_extAx_cutFree (memPred : P) (hmem : ar memPred = 2) :
 
 /-- **Theorem 5** (`main.tex`, line 1057): cut-free derivability of `ABS` (`absFormula`) in
 `GTNF` for stratified `φ`. -/
-def gtnf_abs_cutFree {memPred : P} {hmem : ar memPred = 2} (y : ℕ) {φ : TFOFormula P ar}
+def gtnfAbsCutFree {memPred : P} {hmem : ar memPred = 2} (y : ℕ) {φ : TFOFormula P ar}
     (ht : LocallyClosedTerm (.tfo y φ)) (hstrat : IsStratified memPred hmem φ) :
     TFODeriv (GTNF memPred hmem).withoutCut ⟨0, {absFormula memPred hmem y φ}⟩ := by
   let x := freshParam (nfAllBVarsFormula φ ∪ {y}); let a := freshParam (paramsFormula φ)
   refine .allR rfl x a (absFormula_param_fresh memPred hmem x y φ) ?_
   rw [instBVarFormula_abs_fresh memPred hmem (x := x) (y := y) (a := a) (φ := φ)
     (freshParam_not_mem _)]
-  exact .iffR (gtnf_absL_param y a ht hstrat (.ax _ _ 0))
-    (gtnf_absR_param y a ht hstrat (.ax _ 0 _))
+  exact .iffR (gtnfAbsLParam y a ht hstrat (.ax _ _ 0))
+    (gtnfAbsRParam y a ht hstrat (.ax _ 0 _))
 
 /-- **Theorem 5** (`main.tex`, line 1057): cut-free derivability of `(Ext)` in `GTNF` for
 stratified formulas `φ, ψ`. -/
-def gtnf_ext_cutFree {memPred : P} {hmem : ar memPred = 2} {x a : ℕ} {φ ψ : TFOFormula P ar}
+def gtnfExtCutFree {memPred : P} {hmem : ar memPred = 2} {x a : ℕ} {φ ψ : TFOFormula P ar}
     (htφ : LocallyClosedTerm (.tfo x φ)) (htψ : LocallyClosedTerm (.tfo x ψ))
     (hstratφ : IsStratified memPred hmem φ) (hstratψ : IsStratified memPred hmem ψ)
     {Γ Δ : Multiset (TFOFormula P ar)}
@@ -233,11 +236,11 @@ def gtnf_ext_cutFree {memPred : P} {hmem : ar memPred = 2} {x a : ℕ} {φ ψ : 
     TFODeriv (GTNF memPred hmem).withoutCut ⟨Γ, .eq (.tfo x φ) (.tfo x ψ) ::ₘ Δ⟩ :=
   .nfTennantR rfl rfl x a (.tfo x φ) htφ htψ hstratψ
     (by simpa [paramsTerm, Finset.union_comm, Finset.union_left_comm] using hfresh)
-    (gtnf_absR_param x a htφ hstratφ d₂) (gtnf_absL_param x a htφ hstratφ d₁)
+    (gtnfAbsRParam x a htφ hstratφ d₂) (gtnfAbsLParam x a htφ hstratφ d₁)
 
 /-- **Theorem 5** (`main.tex`, line 1057): cut-free derivability of `{x : φ₁} = {y : φ₂}` in
 `GTNF` for alpha-variant stratified formulas `φ₁, φ₂`. -/
-def gtnf_av_eq_cutFree {memPred : P} {hmem : ar memPred = 2} {x y : ℕ}
+def gtnfAvEqCutFree {memPred : P} {hmem : ar memPred = 2} {x y : ℕ}
     {φ₁ φ₂ : TFOFormula P ar}
     (ht₁ : LocallyClosedTerm (.tfo x φ₁)) (hstrat₁ : IsStratified memPred hmem φ₁)
     (hstrat₂ : IsStratified memPred hmem φ₂) (halpha : IsAlphaVariant x φ₁ y φ₂)
@@ -257,7 +260,7 @@ def gtnf_av_eq_cutFree {memPred : P} {hmem : ar memPred = 2} {x y : ℕ}
     rw [heq]; exact .ax _ Γ Δ
   exact .nfTennantR rfl rfl y a (.tfo x φ₁) ht₁ ht₂ hstrat₂
     (by simpa [paramsTerm, Finset.union_comm, Finset.union_left_comm] using ha)
-    (gtnf_absR_param x a ht₁ hstrat₁ haxR) (gtnf_absL_param x a ht₁ hstrat₁ haxL)
+    (gtnfAbsRParam x a ht₁ hstrat₁ haxR) (gtnfAbsLParam x a ht₁ hstrat₁ haxL)
 
 /-- **Theorem 5** (`main.tex`, line 1057): admissibility of `(AV)` in `GTNF`. -/
 theorem gtnf_av_admissible {memPred : P} {hmem : ar memPred = 2} {x y : ℕ}
@@ -268,11 +271,11 @@ theorem gtnf_av_admissible {memPred : P} {hmem : ar memPred = 2} {x y : ℕ}
     (h : Proves (GTNF memPred hmem) ⟨.eq (.tfo x φ₁) (.tfo y φ₂) ::ₘ Γ, Δ⟩) :
     Proves (GTNF memPred hmem) ⟨Γ, Δ⟩ := by
   rcases h with ⟨d⟩
-  rcases cutFreeToProves ⟨gtnf_av_eq_cutFree ht₁ hstrat₁ hstrat₂ halpha 0 0⟩ with ⟨deq⟩
+  rcases cutFreeToProves ⟨gtnfAvEqCutFree ht₁ hstrat₁ hstrat₂ halpha 0 0⟩ with ⟨deq⟩
   exact ⟨by simpa using TFODeriv.cut (spec := GTNF memPred hmem) rfl deq d⟩
 
 /-- Cut-free derivability of `ExtAx` instantiated on `t₁` and `{x : φ}` in `GTNF`. -/
-def gtnf_extAxInstance_tfo_cutFree {memPred : P} {hmem : ar memPred = 2}
+def gtnfExtAxInstanceTfoCutFree {memPred : P} {hmem : ar memPred = 2}
     (t₁ : TFOTerm P ar) (x : ℕ) {φ : TFOFormula P ar}
     (ht₁ : LocallyClosedTerm t₁) (ht₂ : LocallyClosedTerm (.tfo x φ))
     (hstrat : IsStratified memPred hmem φ) :
@@ -282,7 +285,7 @@ def gtnf_extAxInstance_tfo_cutFree {memPred : P} {hmem : ar memPred = 2}
   let a := freshParam (paramsTerm t₁ ∪ paramsFormula φ)
   have ha : a ∉ paramsTerm t₁ ∪ paramsFormula φ := freshParam_not_mem _
   have ha' := ha; simp only [Finset.mem_union, not_or] at ha'
-  rcases quineEq_elim_mem_cutFree (spec := (GTNF memPred hmem).withoutCut)
+  rcases quineEqElimMemCutFree (spec := (GTNF memPred hmem).withoutCut)
     (hmem := hmem) rfl z a t₁ (.tfo x φ) (freshParam_not_mem _) (Γ := 0) (Δ := 0) with ⟨he1, he2⟩
   let hall := TFOFormula.all z (.iff (memAtom memPred hmem (.bvar z) t₁)
     (memAtom memPred hmem (.bvar z) (.tfo x φ)))
@@ -320,13 +323,13 @@ theorem gtnf_derives_nfTennantAxioms {memPred : P} {hmem : ar memPred = 2}
     {s : Sequent P ar} (hs : nfTennantAxioms memPred hmem s) :
     CutFreeProves (GTNF memPred hmem) s := by
   cases hs with
-  | extAx => exact ⟨gtnf_extAx_cutFree memPred hmem⟩
-  | extAxTfo t₁ x φ ht₁ ht₂ hstrat => exact ⟨gtnf_extAxInstance_tfo_cutFree t₁ x ht₁ ht₂ hstrat⟩
-  | absClosed y φ ht hstrat => exact ⟨gtnf_abs_cutFree y ht hstrat⟩
+  | extAx => exact ⟨gtnfExtAxCutFree memPred hmem⟩
+  | extAxTfo t₁ x φ ht₁ ht₂ hstrat => exact ⟨gtnfExtAxInstanceTfoCutFree t₁ x ht₁ ht₂ hstrat⟩
+  | absClosed y φ ht hstrat => exact ⟨gtnfAbsCutFree y ht hstrat⟩
 
 /-- Biconditional parameter-membership elimination derived from `ABS` in
 `GPCI + nfTennantAxioms`. -/
-def gpci_nfTennantAxioms_abs_param {memPred : P} {hmem : ar memPred = 2}
+def gpciNfTennantAxiomsAbsParam {memPred : P} {hmem : ar memPred = 2}
     (x b : ℕ) {φ : TFOFormula P ar} (ht : LocallyClosedTerm (.tfo x φ))
     (hstrat : IsStratified memPred hmem φ) :
     TFODeriv (GPCI.withAxioms {s | nfTennantAxioms memPred hmem s})
@@ -361,7 +364,7 @@ def gpci_nfTennantAxioms_abs_param {memPred : P} {hmem : ar memPred = 2}
 
 /-- **Theorem 5** (`main.tex`, line 1107): derivability of `(⇒:)` in `GPCI` extended with
 `nfTennantAxioms`. -/
-def gpci_nfTennantAxioms_derives_nfTennantR {memPred : P} {hmem : ar memPred = 2}
+def gpciNfTennantAxiomsDerivesNfTennantR {memPred : P} {hmem : ar memPred = 2}
     (x a : ℕ) (t : TFOTerm P ar) (ht : LocallyClosedTerm t) {φ : TFOFormula P ar}
     (htφ : LocallyClosedTerm (.tfo x φ)) (hstrat : IsStratified memPred hmem φ)
     {Γ Δ : Multiset (TFOFormula P ar)}
@@ -373,9 +376,9 @@ def gpci_nfTennantAxioms_derives_nfTennantR {memPred : P} {hmem : ar memPred = 2
     TFODeriv (GPCI.withAxioms {s | nfTennantAxioms memPred hmem s})
       ⟨Γ, .eq t (.tfo x φ) ::ₘ Δ⟩ := by
   let T := GPCI.withAxioms {s | nfTennantAxioms memPred hmem s}
-  let habs1 := (gpci_nfTennantAxioms_abs_param (memPred := memPred) (hmem := hmem)
+  let habs1 := (gpciNfTennantAxiomsAbsParam (memPred := memPred) (hmem := hmem)
     x a htφ hstrat).1
-  let habs2 := (gpci_nfTennantAxioms_abs_param (memPred := memPred) (hmem := hmem)
+  let habs2 := (gpciNfTennantAxiomsAbsParam (memPred := memPred) (hmem := hmem)
     x a htφ hstrat).2
   let h1 : TFODeriv T ⟨memAtom memPred hmem (.param a) (.tfo x φ) ::ₘ Γ,
       memAtom memPred hmem (.param a) t ::ₘ Δ⟩ :=
@@ -435,7 +438,7 @@ theorem gpci_nfTennantAxioms_derives_nfTennantL1 {memPred : P} {hmem : ar memPre
       ⟨memAtom memPred hmem (.param b) t ::ₘ Γ, Δ⟩) :
     Proves (GPCI.withAxioms {s | nfTennantAxioms memPred hmem s}) ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩ := by
   let T := GPCI.withAxioms {s | nfTennantAxioms memPred hmem s}
-  rcases gpci_nfTennantAxioms_abs_param x b htφ hstrat with ⟨_, habs2⟩
+  rcases gpciNfTennantAxiomsAbsParam x b htφ hstrat with ⟨_, habs2⟩
   rcases leibniz_law_both (spec := T) (Or.inl rfl) rfl 0 t (.tfo x φ) ht htφ
     (memAtom memPred hmem (.param b) (.bvar 0)) with ⟨_, ⟨hll2⟩⟩
   simp only [instBVarFormula_memAtom, instBVarTerm, ↓reduceIte] at hll2
@@ -456,7 +459,7 @@ theorem gpci_nfTennantAxioms_derives_nfTennantL2 {memPred : P} {hmem : ar memPre
       ⟨instBVarFormula x (.param b) φ ::ₘ Γ, Δ⟩) :
     Proves (GPCI.withAxioms {s | nfTennantAxioms memPred hmem s}) ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩ := by
   let T := GPCI.withAxioms {s | nfTennantAxioms memPred hmem s}
-  rcases gpci_nfTennantAxioms_abs_param x b htφ hstrat with ⟨habs1, _⟩
+  rcases gpciNfTennantAxiomsAbsParam x b htφ hstrat with ⟨habs1, _⟩
   rcases leibniz_law_both (spec := T) (Or.inl rfl) rfl 0 t (.tfo x φ) ht htφ
     (memAtom memPred hmem (.param b) (.bvar 0)) with ⟨⟨hll1⟩, _⟩
   simp only [instBVarFormula_memAtom, instBVarTerm, ↓reduceIte] at hll1
@@ -467,7 +470,7 @@ theorem gpci_nfTennantAxioms_derives_nfTennantL2 {memPred : P} {hmem : ar memPre
 
 /-- **Theorem 5** (`main.tex`, line 1107): derivability of `(2LL')` in `GPCI` extended with
 `nfTennantAxioms`. -/
-def gpci_nfTennantAxioms_derives_twoLLPrime {memPred : P} {hmem : ar memPred = 2}
+def gpciNfTennantAxiomsDerivesTwoLLPrime {memPred : P} {hmem : ar memPred = 2}
     (x : ℕ) (t t' : TFOTerm P ar) (ht : LocallyClosedTerm t) (ht' : LocallyClosedTerm t')
     (args : Fin (ar memPred) → TFOTerm P ar) {Γ Δ : Multiset (TFOFormula P ar)}
     (d₁ : TFODeriv (GPCI.withAxioms {s | nfTennantAxioms memPred hmem s}) ⟨Γ, .eq t t' ::ₘ Δ⟩)
@@ -515,7 +518,7 @@ theorem gtnf_sub_gpci_nfTennantAxioms {memPred : P} {hmem : ar memPred = 2}
       onThreeLL := (fun _ h ↦ by cases h),
       onNFTennantR := fun hn _ x a t ht _ htφ hs _ _ hf ⟨d₁⟩ ⟨d₂⟩ ↦ by
         cases hn
-        exact ⟨gpci_nfTennantAxioms_derives_nfTennantR x a t ht htφ hs hf d₁ d₂⟩,
+        exact ⟨gpciNfTennantAxiomsDerivesNfTennantR x a t ht htφ hs hf d₁ d₂⟩,
       onNFTennantL1 := fun hn _ x b t ht _ htφ hs _ _ ⟨d₁⟩ ⟨d₂⟩ ↦ by
         cases hn
         exact gpci_nfTennantAxioms_derives_nfTennantL1 x b t ht htφ hs d₁ d₂,
@@ -524,7 +527,7 @@ theorem gtnf_sub_gpci_nfTennantAxioms {memPred : P} {hmem : ar memPred = 2}
         exact gpci_nfTennantAxioms_derives_nfTennantL2 x b t ht htφ hs d₁ d₂,
       onTwoLLPrime := fun hn _ x t t' ht ht' args _ _ ⟨d₁⟩ ⟨d₂⟩ ↦ by
         cases hn
-        exact ⟨gpci_nfTennantAxioms_derives_twoLLPrime x t t' ht ht' args d₁ d₂⟩,
+        exact ⟨gpciNfTennantAxiomsDerivesTwoLLPrime x t t' ht ht' args d₁ d₂⟩,
       onThreeLLPrime := fun _ t t' t'' ht ht' ht'' _ _ ⟨d₁⟩ ⟨d₂⟩ ⟨d₃⟩ ↦
         gpci_nfTennantAxioms_derives_threeLLPrime t t' t'' ht ht' ht'' d₁ d₂ d₃,
       onTwoLLDoublePrime := (fun _ h ↦ by cases h), onTrRule := (fun h ↦ by cases h),
@@ -532,11 +535,13 @@ theorem gtnf_sub_gpci_nfTennantAxioms {memPred : P} {hmem : ar memPred = 2}
 
 /-- Side condition for equality instances of `(2LL)` derivable via `(Ref) + (3LL')`: each
 argument is either the substituted bound variable `bvar x` or locally closed. -/
+@[expose]
 def IsTopLevelBVar (x : ℕ) (s : TFOTerm P ar) : Prop :=
   s = .bvar x ∨ LocallyClosedTerm s
 
 /-- Predicate holding on a `TFODeriv` when every `(2LL)` step on an identity atom replaces only
 top-level bound variables (`IsTopLevelBVar`), matching `(Ref) + (3LL')`. -/
+@[expose]
 def ValidNFTwoLL {spec : CalcSpec P ar} : {s : Sequent P ar} → TFODeriv spec s → Prop
   | _, .cut _ d₁ d₂ | _, .andR d₁ d₂ | _, .orL d₁ d₂ | _, .impL d₁ d₂
   | _, .iffL d₁ d₂ | _, .iffR d₁ d₂ => ValidNFTwoLL d₁ ∧ ValidNFTwoLL d₂
@@ -617,11 +622,11 @@ private theorem validNFTwoLL_iffL {spec : CalcSpec P ar} {φ ψ : TFOFormula P a
 private theorem validNFTwoLL_abs_param {memPred : P} {hmem : ar memPred = 2}
     (x b : ℕ) {φ : TFOFormula P ar} (ht : LocallyClosedTerm (.tfo x φ))
     (hstrat : IsStratified memPred hmem φ) :
-    ValidNFTwoLL (gpci_nfTennantAxioms_abs_param (memPred := memPred) (hmem := hmem)
+    ValidNFTwoLL (gpciNfTennantAxiomsAbsParam (memPred := memPred) (hmem := hmem)
         x b ht hstrat).1 ∧
-      ValidNFTwoLL (gpci_nfTennantAxioms_abs_param (memPred := memPred) (hmem := hmem)
+      ValidNFTwoLL (gpciNfTennantAxiomsAbsParam (memPred := memPred) (hmem := hmem)
         x b ht hstrat).2 := by
-  unfold gpci_nfTennantAxioms_abs_param
+  unfold gpciNfTennantAxiomsAbsParam
   dsimp only
   constructor <;>
     exact validNFTwoLL_castAnt _ (validNFTwoLL_castSuc _ (validNFTwoLL_cut
@@ -818,7 +823,7 @@ private theorem gpci_nfTennantAxioms_derives_nfTennantL1_valid {memPred : P}
     ∃ d : TFODeriv (GPCI.withAxioms {s | nfTennantAxioms memPred hmem s})
       ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩, ValidNFTwoLL d := by
   let T := GPCI.withAxioms {s | nfTennantAxioms memPred hmem s}
-  let habs2 := (gpci_nfTennantAxioms_abs_param (memPred := memPred) (hmem := hmem) x b htφ hstrat).2
+  let habs2 := (gpciNfTennantAxiomsAbsParam (memPred := memPred) (hmem := hmem) x b htφ hstrat).2
   have hhabs2 : ValidNFTwoLL habs2 := (validNFTwoLL_abs_param x b htφ hstrat).2
   rcases gpci_mem_leibniz_valid b t (.tfo x φ) ht htφ with ⟨_, ⟨hll2, hhll2⟩⟩
   let h1raw := TFODeriv.cut (spec := T) rfl d₁ habs2
@@ -844,7 +849,7 @@ private theorem gpci_nfTennantAxioms_derives_nfTennantL2_valid {memPred : P}
     ∃ d : TFODeriv (GPCI.withAxioms {s | nfTennantAxioms memPred hmem s})
       ⟨.eq t (.tfo x φ) ::ₘ Γ, Δ⟩, ValidNFTwoLL d := by
   let T := GPCI.withAxioms {s | nfTennantAxioms memPred hmem s}
-  let habs1 := (gpci_nfTennantAxioms_abs_param (memPred := memPred) (hmem := hmem) x b htφ hstrat).1
+  let habs1 := (gpciNfTennantAxiomsAbsParam (memPred := memPred) (hmem := hmem) x b htφ hstrat).1
   have hhabs1 : ValidNFTwoLL habs1 := (validNFTwoLL_abs_param x b htφ hstrat).1
   rcases gpci_mem_leibniz_valid b t (.tfo x φ) ht htφ with ⟨⟨hll1, hhll1⟩, _⟩
   let h2raw := TFODeriv.cut (spec := T) rfl habs1 d₂
@@ -901,9 +906,9 @@ private theorem validNFTwoLL_derives_nfTennantR {memPred : P} {hmem : ar memPred
     {d₂ : TFODeriv (GPCI.withAxioms {s | nfTennantAxioms memPred hmem s})
       ⟨memAtom memPred hmem (.param a) t ::ₘ Γ, instBVarFormula x (.param a) φ ::ₘ Δ⟩}
     (hd₂ : ValidNFTwoLL d₂) :
-    ValidNFTwoLL (gpci_nfTennantAxioms_derives_nfTennantR x a t ht htφ hstrat hfresh d₁ d₂) := by
+    ValidNFTwoLL (gpciNfTennantAxiomsDerivesNfTennantR x a t ht htφ hstrat hfresh d₁ d₂) := by
   have habs := validNFTwoLL_abs_param (memPred := memPred) (hmem := hmem) x a htφ hstrat
-  unfold gpci_nfTennantAxioms_derives_nfTennantR
+  unfold gpciNfTennantAxiomsDerivesNfTennantR
   dsimp only
   exact validNFTwoLL_castAnt _ (validNFTwoLL_castSuc _ (validNFTwoLL_cut trivial
     (validNFTwoLL_castAnt _ (validNFTwoLL_impL (validNFTwoLL_castSuc _ (validNFTwoLL_weakR _
@@ -959,7 +964,7 @@ theorem gtnf_sub_gpci_nfTennantAxioms_valid {memPred : P} {hmem : ar memPred = 2
   | nfTennantR hn _ x a t ht htφ hs hf _ _ ih₁ ih₂ =>
     cases hn
     rcases ih₁ with ⟨d₁', hd₁'⟩; rcases ih₂ with ⟨d₂', hd₂'⟩
-    exact ⟨gpci_nfTennantAxioms_derives_nfTennantR x a t ht htφ hs hf d₁' d₂',
+    exact ⟨gpciNfTennantAxiomsDerivesNfTennantR x a t ht htφ hs hf d₁' d₂',
       validNFTwoLL_derives_nfTennantR x a t ht htφ hs hf hd₁' hd₂'⟩
   | nfTennantL1 hn _ x b t ht htφ hs _ _ ih₁ ih₂ =>
     cases hn
@@ -972,14 +977,15 @@ theorem gtnf_sub_gpci_nfTennantAxioms_valid {memPred : P} {hmem : ar memPred = 2
   | twoLLPrime hn _ x t t' ht ht' args _ _ ih₁ ih₂ =>
     cases hn
     rcases ih₁ with ⟨d₁', hd₁'⟩; rcases ih₂ with ⟨d₂', hd₂'⟩
-    exact ⟨gpci_nfTennantAxioms_derives_twoLLPrime x t t' ht ht' args d₁' d₂',
-      by dsimp only [gpci_nfTennantAxioms_derives_twoLLPrime, ValidNFTwoLL]
+    exact ⟨gpciNfTennantAxiomsDerivesTwoLLPrime x t t' ht ht' args d₁' d₂',
+      by dsimp only [gpciNfTennantAxiomsDerivesTwoLLPrime, ValidNFTwoLL]
          exact ⟨trivial, hd₁', hd₂'⟩⟩
   | threeLLPrime _ t t' t'' ht ht' ht'' _ _ _ ih₁ ih₂ ih₃ =>
     rcases ih₁ with ⟨d₁', hd₁'⟩; rcases ih₂ with ⟨d₂', hd₂'⟩; rcases ih₃ with ⟨d₃', hd₃'⟩
     exact gpci_nfTennantAxioms_derives_threeLLPrime_valid t t' t'' ht ht' ht'' hd₁' hd₂' hd₃'
   | allLF h | allRF h | exLF h | exRF h | strict h | refPrime h | refN h | twoLL h
-  | oneLL h | ext h | av h | extAV h | witnessParam h | tennantFreeR h | tennantFreeE1 h
+  | twoLLRestricted h | oneLL h | ext h | av h | extAV h | witnessParam h | tennantFreeR h
+  | tennantFreeE1 h
   | tennantFreeE2 h | tennantFreeE3 h | tennantFreeL1 h | tennantFreeL2 h | tennantFreeL3 h
   | tennantClassR h | tennantClassL1 h | tennantClassL2 h | trRule h | eRule h
   | threeLLPrimeRestricted h => cases h
@@ -1017,7 +1023,7 @@ private theorem gtnf_twoLL_topLevel_eq_cutFree {memPred : P} {hmem : ar memPred 
         {instBVarFormula x t₂ (.eq s₁ s₂)}⟩ := by
   rcases hs₁ with rfl | hls₁ <;> rcases hs₂ with rfl | hls₂
   · simp only [instBVarFormula, instBVarTerm, ↓reduceIte]
-    exact ⟨gtnf_refl_eq_cutFree t₂ ht₂ _ 0⟩
+    exact ⟨gtnfReflEqCutFree t₂ ht₂ _ 0⟩
   · have hns₂ : x ∉ freeBVarsTerm s₂ := by rw [hls₂]; simp
     simp only [instBVarFormula, instBVarTerm, ↓reduceIte, instBVarTerm_not_mem hns₂]
     exact ⟨.threeLLPrime rfl t₁ t₂ s₂ ht₁ ht₂ hls₂ (.ax _ _ _)
@@ -1025,10 +1031,10 @@ private theorem gtnf_twoLL_topLevel_eq_cutFree {memPred : P} {hmem : ar memPred 
   · have hns₁ : x ∉ freeBVarsTerm s₁ := by rw [hls₁]; simp
     simp only [instBVarFormula, instBVarTerm, ↓reduceIte, instBVarTerm_not_mem hns₁]
     refine ⟨.threeLLPrime rfl t₁ t₂ s₁ ht₁ ht₂ hls₁ (.ax _ _ _)
-      (gtnf_symm_context s₁ t₁ hls₁ ht₁ (by rw [Multiset.pair_comm]; exact .ax _ _ _)) ?_⟩
+      (gtnfSymmContext s₁ t₁ hls₁ ht₁ (by rw [Multiset.pair_comm]; exact .ax _ _ _)) ?_⟩
     exact TFODeriv.castAnt
       (by simp only [Multiset.insert_eq_cons, ← Multiset.singleton_add]; ac_rfl)
-      (.weakL (.eq t₁ t₂) (.weakL (.eq s₁ t₁) (gtnf_symm_eq_cutFree t₂ s₁ ht₂ hls₁)))
+      (.weakL (.eq t₁ t₂) (.weakL (.eq s₁ t₁) (gtnfSymmEqCutFree t₂ s₁ ht₂ hls₁)))
   · have hns₁ : x ∉ freeBVarsTerm s₁ := by rw [hls₁]; simp
     have hns₂ : x ∉ freeBVarsTerm s₂ := by rw [hls₂]; simp
     simp only [instBVarFormula, instBVarTerm_not_mem hns₁, instBVarTerm_not_mem hns₂]
@@ -1089,18 +1095,19 @@ theorem gpci_nfTennantAxioms_sub_gtnf [Subsingleton P] {memPred : P} {hmem : ar 
       exact cut_binary rfl d₁' d₂' d0
     | neg _ | and _ _ | or _ _ | imp _ _ | iff _ _ | all _ _ | ex _ _ =>
       exact False.elim hatom
-  | allLF h | allRF h | exLF h | exRF h | strict h | refPrime h | refN h | oneLL h | ext h
-  | av h | extAV h | witnessParam h | tennantFreeR h | tennantFreeE1 h | tennantFreeE2 h
-  | tennantFreeE3 h | tennantFreeL1 h | tennantFreeL2 h | tennantFreeL3 h | tennantClassR h
-  | tennantClassL1 h | tennantClassL2 h | quineEqR h | quineEqL h | nfAbsL h | nfAbsR h
-  | threeLL h | nfTennantR h | nfTennantL1 h | nfTennantL2 h | twoLLPrime h | threeLLPrime h
-  | twoLLDoublePrime h | trRule h | eRule h | threeLLPrimeRestricted h => cases h
+  | allLF h | allRF h | exLF h | exRF h | strict h | refPrime h | refN h | twoLLRestricted h
+  | oneLL h | ext h | av h | extAV h | witnessParam h | tennantFreeR h | tennantFreeE1 h
+  | tennantFreeE2 h | tennantFreeE3 h | tennantFreeL1 h | tennantFreeL2 h | tennantFreeL3 h
+  | tennantClassR h | tennantClassL1 h | tennantClassL2 h | quineEqR h | quineEqL h
+  | nfAbsL h | nfAbsR h | threeLL h | nfTennantR h | nfTennantL1 h | nfTennantL2 h
+  | twoLLPrime h | threeLLPrime h | twoLLDoublePrime h | trRule h | eRule h
+  | threeLLPrimeRestricted h => cases h
 
 /-- **Theorem 5** (`main.tex`, line 1107): adequacy of `GTNF` relative to `GPCI` extended with
-`nfTennantAxioms` (`ExtAx`, `extAxTfo`, and stratified `ABS`) over a single-predicate NF signature
-(`[Subsingleton P]`) for derivations satisfying `ValidNFTwoLL` (see `README.md#formalization-notes`
-§4 and separations
-in `NFTSeparations` and `NFTIdentitySeparation`). -/
+(`GPCI`, `nfTennantAxioms`: `ExtAx`, `extAxTfo`, and stratified `ABS`) over a single-predicate NF
+signature (`[Subsingleton P]`) for derivations satisfying `ValidNFTwoLL` (see
+`README.md#formalization-notes` §5 and separations in `NFTSeparations` and
+`NFTIdentitySeparation`). -/
 theorem gtnf_adequacy_iff [Subsingleton P] {memPred : P} {hmem : ar memPred = 2}
     (s : Sequent P ar) :
     Proves (GTNF memPred hmem) s ↔
@@ -1111,7 +1118,7 @@ theorem gtnf_adequacy_iff [Subsingleton P] {memPred : P} {hmem : ar memPred = 2}
 
 /-- Right-sided parameter equality replacement `Γ ⇒ Δ, t = b` and `Γ ⇒ Δ, t = c` to
 `Γ ⇒ Δ, b = c` via `(2LL'')`. -/
-def twoLLDoublePrime_eq_param {spec : CalcSpec P ar} {memPred : P} {hmem : ar memPred = 2}
+def twoLLDoublePrimeEqParam {spec : CalcSpec P ar} {memPred : P} {hmem : ar memPred = 2}
     (hnf : spec.nfSetData = some ⟨memPred, hmem⟩) (h2 : spec.has2LLDoublePrime = true)
     (t : TFOTerm P ar) (ht : LocallyClosedTerm t) (b c : ℕ) {Γ Δ : Multiset (TFOFormula P ar)}
     (d₁ : TFODeriv spec ⟨Γ, .eq t (.param b) ::ₘ Δ⟩)
@@ -1126,36 +1133,36 @@ def twoLLDoublePrime_eq_param {spec : CalcSpec P ar} {memPred : P} {hmem : ar me
     (Or.inr ⟨b, c, h2eq⟩) d₁ (by rw [h1]; exact d₂)
 
 /-- Case 1 (`main.tex`, line 1117): cut-free `a = b, a = c ⇒ b = c` in `GTNF'` (`GTNFPrimeE`). -/
-def gtnfPrimeE_case1_cutFree {memPred : P} {hmem : ar memPred = 2} (a b c : ℕ) :
+def gtnfPrimeECase1CutFree {memPred : P} {hmem : ar memPred = 2} (a b c : ℕ) :
     TFODeriv (GTNFPrimeE memPred hmem).withoutCut
       ⟨{.eq (.param a) (.param b), .eq (.param a) (.param c)}, {.eq (.param b) (.param c)}⟩ :=
-  twoLLDoublePrime_eq_param rfl rfl (.param a) (locallyClosedTerm_param a) b c
+  twoLLDoublePrimeEqParam rfl rfl (.param a) (locallyClosedTerm_param a) b c
     (.ax _ _ 0) (by rw [Multiset.pair_comm]; exact .ax _ _ 0)
 
 /-- Case 2 (`main.tex`, line 1118): cut-free `t = b, t = c ⇒ b = c` in `GTNF'` (`GTNFPrimeE`). -/
-def gtnfPrimeE_case2_cutFree {memPred : P} {hmem : ar memPred = 2}
+def gtnfPrimeECase2CutFree {memPred : P} {hmem : ar memPred = 2}
     (t : TFOTerm P ar) (ht : LocallyClosedTerm t) (b c : ℕ) :
     TFODeriv (GTNFPrimeE memPred hmem).withoutCut
       ⟨{.eq t (.param b), .eq t (.param c)}, {.eq (.param b) (.param c)}⟩ :=
-  twoLLDoublePrime_eq_param rfl rfl t ht b c
+  twoLLDoublePrimeEqParam rfl rfl t ht b c
     (.ax _ _ 0) (by rw [Multiset.pair_comm]; exact .ax _ _ 0)
 
 /-- Case 3 (`main.tex`, line 1119): cut-free `a = t, a = b ⇒ t = b` in `GTNF'` via `(Tr)`. -/
-def gtnfPrime_case3_cutFree {memPred : P} {hmem : ar memPred = 2}
+def gtnfPrimeCase3CutFree {memPred : P} {hmem : ar memPred = 2}
     (a b : ℕ) (t : TFOTerm P ar) (ht : LocallyClosedTerm t) :
     TFODeriv (GTNFPrime memPred hmem).withoutCut
       ⟨{.eq (.param a) t, .eq (.param a) (.param b)}, {.eq t (.param b)}⟩ := by
   rw [Multiset.pair_comm]; exact .trRule rfl a b t ht (.ax _ 0 _) (.ax _ _ 0)
 
 /-- Case 4 (`main.tex`, line 1120): cut-free `a = b, a = t ⇒ b = t` in `GTNF'` via `(E)`. -/
-def gtnfPrimeE_case4_cutFree {memPred : P} {hmem : ar memPred = 2}
+def gtnfPrimeECase4CutFree {memPred : P} {hmem : ar memPred = 2}
     (a b : ℕ) (t : TFOTerm P ar) (ht : LocallyClosedTerm t) :
     TFODeriv (GTNFPrimeE memPred hmem).withoutCut
       ⟨{.eq (.param a) (.param b), .eq (.param a) t}, {.eq (.param b) t}⟩ :=
   .eRule rfl a b t ht (.ax _ 0 _) (.ax _ _ 0)
 
 /-- Cut-free admissibility of `(3LL')` in `GTNF'` (`main.tex`, lines 1112–1175). -/
-def gtnfPrime_threeLLPrime_cutFree {memPred : P} {hmem : ar memPred = 2}
+def gtnfPrimeThreeLLPrimeCutFree {memPred : P} {hmem : ar memPred = 2}
     (t t' t'' : TFOTerm P ar)
     (ht : LocallyClosedTerm t) (ht' : LocallyClosedTerm t') (ht'' : LocallyClosedTerm t'')
     {Γ Δ : Multiset (TFOFormula P ar)}
@@ -1171,7 +1178,7 @@ def gtnfPrime_threeLLPrime_cutFree {memPred : P} {hmem : ar memPred = 2}
   case param.param.param a b c =>
     exact .ref rfl (.param b) (locallyClosedTerm_param b)
       (.eRule rfl b b (.param c) (locallyClosedTerm_param c)
-        (twoLLDoublePrime_eq_param rfl rfl (.param a) (locallyClosedTerm_param a) b c d₁ d₂) d₃)
+        (twoLLDoublePrimeEqParam rfl rfl (.param a) (locallyClosedTerm_param a) b c d₁ d₂) d₃)
   case param.param.tfo a b _ _ =>
     exact .ref rfl (.param a) (locallyClosedTerm_param a)
       (.eRule rfl a a (.param b) (locallyClosedTerm_param b) d₁
@@ -1186,7 +1193,7 @@ def gtnfPrime_threeLLPrime_cutFree {memPred : P} {hmem : ar memPred = 2}
   case tfo.param.param _ _ b c =>
     exact .ref rfl (.param b) (locallyClosedTerm_param b)
       (.eRule rfl b b (.param c) (locallyClosedTerm_param c)
-        (twoLLDoublePrime_eq_param rfl rfl _ ht b c d₁ d₂) d₃)
+        (twoLLDoublePrimeEqParam rfl rfl _ ht b c d₁ d₂) d₃)
   case tfo.param.tfo _ _ b _ _ =>
     exact .threeLLPrimeRestricted rfl _ (.param b) _ ht (locallyClosedTerm_param b) ht''
       (Or.inr (Or.inl ⟨(fun h ↦ nomatch h), (fun h ↦ nomatch h)⟩)) d₁ d₂ d₃
@@ -1233,7 +1240,7 @@ theorem gtnf_twoLLDoublePrime_cutFree {memPred : P} {hmem : ar memPred = 2}
           (wkR d₁) (wkR (ht'c ▸ d₁)) (.ax ebc Γ Δ)⟩
       · exact ⟨.threeLLPrime rfl t (.param b) (.param c) ht hb hc (wkR d₁) (wkR d₂) (.ax ebc Γ Δ)⟩
       · rw [ht'c] at d₁; exact ⟨.threeLLPrime rfl t (.param b) (.param c) ht hb hc
-          (gtnf_symm_context (.param b) t hb ht (wkR d₂)) (wkR d₁) (.ax ebc Γ Δ)⟩
+          (gtnfSymmContext (.param b) t hb ht (wkR d₂)) (wkR d₁) (.ax ebc Γ Δ)⟩
       · exact ⟨d₂⟩
 
 /-- **Theorem 5** (`main.tex`, lines 1112–1175): `GTNF` and `GTNF'` are deductively equivalent. -/
@@ -1271,7 +1278,7 @@ theorem gtnf_iff_gtnfPrime {memPred : P} {hmem : ar memPred = 2} (s : Sequent P 
           have p3 : TFODeriv (GTNFPrime memPred hmem).withoutCut
               ⟨.eq t' t'' ::ₘ {.eq t t', .eq t t''}, {.eq t' t''}⟩ :=
             .ax (.eq t' t'') {.eq t t', .eq t t''} 0
-          rcases cutFreeToProves ⟨gtnfPrime_threeLLPrime_cutFree t t' t'' ht ht' ht'' p1 p2 p3⟩
+          rcases cutFreeToProves ⟨gtnfPrimeThreeLLPrimeCutFree t t' t'' ht ht' ht'' p1 p2 p3⟩
             with ⟨d0⟩
           have c1 : TFODeriv (GTNFPrime memPred hmem)
               ⟨.eq t t'' ::ₘ Γ, .eq t' t'' ::ₘ Δ⟩ := by
@@ -1309,13 +1316,13 @@ theorem gtnf_iff_gtnfPrime {memPred : P} {hmem : ar memPred = 2} (s : Sequent P 
             (.ax _ _ _) (.weakL _ (.ax _ 0 _))) with ⟨d0⟩
           exact cut_binary rfl d₁ d₂ d0,
         onTrRule := fun _ a b t ht Γ Δ ⟨d₁⟩ ⟨d₂⟩ ↦ by
-          rcases cutFreeToProves ⟨gtnf_symm_eq_cutFree (memPred := memPred) (hmem := hmem)
+          rcases cutFreeToProves ⟨gtnfSymmEqCutFree (memPred := memPred) (hmem := hmem)
             (.param a) (.param b) (locallyClosedTerm_param a) (locallyClosedTerm_param b)⟩
             with ⟨dsym⟩
-          rcases cutFreeToProves ⟨gtnf_trans_eq_cutFree (memPred := memPred) (hmem := hmem)
+          rcases cutFreeToProves ⟨gtnfTransEqCutFree (memPred := memPred) (hmem := hmem)
             (.param b) (.param a) t (locallyClosedTerm_param b) (locallyClosedTerm_param a) ht⟩
             with ⟨dtr⟩
-          rcases cutFreeToProves ⟨gtnf_symm_eq_cutFree (memPred := memPred) (hmem := hmem)
+          rcases cutFreeToProves ⟨gtnfSymmEqCutFree (memPred := memPred) (hmem := hmem)
             (.param b) t (locallyClosedTerm_param b) ht⟩ with ⟨dsym2⟩
           have h12 : TFODeriv (GTNF memPred hmem)
               ⟨.eq (.param a) t ::ₘ {.eq (.param a) (.param b)}, {.eq (.param b) t}⟩ := by
@@ -1340,10 +1347,10 @@ theorem gtnf_iff_gtnfPrime {memPred : P} {hmem : ar memPred = 2} (s : Sequent P 
               ⟨by simpa only [zero_add, add_comm Γ, add_left_comm] using c2⟩
           simpa only [Multiset.singleton_add, zero_add] using contract_pair_suc 0 Δ c3,
         onERule := fun _ a b t ht Γ Δ ⟨d₁⟩ ⟨d₂⟩ ↦ by
-          rcases cutFreeToProves ⟨gtnf_symm_eq_cutFree (memPred := memPred) (hmem := hmem)
+          rcases cutFreeToProves ⟨gtnfSymmEqCutFree (memPred := memPred) (hmem := hmem)
             (.param a) (.param b) (locallyClosedTerm_param a) (locallyClosedTerm_param b)⟩
             with ⟨dsym⟩
-          rcases cutFreeToProves ⟨gtnf_trans_eq_cutFree (memPred := memPred) (hmem := hmem)
+          rcases cutFreeToProves ⟨gtnfTransEqCutFree (memPred := memPred) (hmem := hmem)
             (.param b) (.param a) t (locallyClosedTerm_param b) (locallyClosedTerm_param a) ht⟩
             with ⟨dtr⟩
           have hrule : TFODeriv (GTNF memPred hmem)

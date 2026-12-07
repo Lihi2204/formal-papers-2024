@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Tyler Bell, Avinash Mudireddy, Ivan
    Johnson-Eversoll, Soura Dasgupta, Raghu Mudumbai, "Slaves to the Law of Large Numbers: An
    Asymptotic Equipartition Property for Perplexity in Generative Language Models",
-   arXiv:2405.13798 (v1), https://arxiv.org/abs/2405.13798. Original paper copyright (c) 2025
+   arXiv:2405.13798 (v4), https://arxiv.org/abs/2405.13798. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,17 +25,17 @@ import Mathlib.MeasureTheory.Constructions.Pi
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# The Grammar Police: Rejection-Sampling Constriction and Joint Non-Vacuity (`arXiv:2405.13798v1`)
+# The Grammar Police: Rejection-Sampling Constriction and Joint Non-Vacuity (`arXiv:2405.13798v4`)
 
-Formalization of Section 3.3 (*Constriction by Staying True to Type*, `sec:pigeonhole`,
-`fig:gpolice`, `typical_sets.tex:94-120`) of *Slaves to the Law of Large Numbers: An Asymptotic
-Equipartition Property for Perplexity in Generative Language Models* (`arXiv:2405.13798v1`),
+Formalization of Section 4.3 (*Constriction by Staying True to Type*, Figure 2,
+`typical_sets.tex:94-120`) of *Slaves to the Law of Large Numbers: An Asymptotic
+Equipartition Property for Perplexity in Generative Language Models* (`arXiv:2405.13798v4`),
 verified under standard Lean axioms.
 
 ## Main declarations
 
 - `grammarHittingTime`, `grammarHittingTimeNat`, `grammarPoliceOutput`: infinite-stream
-  rejection-sampling process $G = (M, D)$ (`fig:gpolice`) drawing i.i.d. candidates from
+  rejection-sampling process $G = (M, D)$ (Figure 2) drawing i.i.d. candidates from
   `M.prefixPMF n` until the first string in $\mathcal{G}(n)$ is obtained.
 - `grammarTrialFiltration`, `isStoppingTime_grammarHittingTime`,
   `isStoppingTime_grammarHittingTime_add_one`: stopping-time properties with respect to
@@ -137,7 +137,7 @@ lemma grammarHittingTimeNat_mem_of_lt_top {𝒴 : Type*} {n : ℕ} {𝒢 : Finse
   rw [grammarHittingTimeNat_eq_of_eq_coe hk.symm]
   exact ((grammarHittingTime_eq_coe_iff 𝒢 ω k).1 hk.symm).1
 
-/-- Output string produced by the augmented Grammar Police model $G = (M, D)$ (`fig:gpolice`). -/
+/-- Output string produced by the augmented Grammar Police model $G = (M, D)$ (Figure 2). -/
 def grammarPoliceOutput {𝒴 : Type*} {n : ℕ} (𝒢 : Finset (Fin n → 𝒴))
     (ω : ℕ → Fin n → 𝒴) : Fin n → 𝒴 := ω (grammarHittingTimeNat 𝒢 ω)
 lemma grammarPoliceOutput_def {𝒴 : Type*} {n : ℕ} (𝒢 : Finset (Fin n → 𝒴)) :
@@ -438,7 +438,7 @@ private lemma tsum_pow_one_sub_eq_inv {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp1 : p 
 
 /-- **Output law of the Grammar Police model $G = (M, D)$**: when `0 < M.grammaticalProb 𝒢`,
 the distribution of `grammarPoliceOutput 𝒢` under i.i.d. sampling from `M.prefixPMF n` equals
-`M.condGrammaticalPMF 𝒢 h𝒢` (`\label{eq:condprob}`, `typical_sets.tex:107`). -/
+`M.condGrammaticalPMF 𝒢 h𝒢` (Equation (20), `typical_sets.tex:14,107`). -/
 theorem grammarPoliceOutput_law_eq_condGrammaticalPMF {𝒴 : Type*} [Countable 𝒴]
     [MeasurableSpace 𝒴] [MeasurableSingletonClass 𝒴] (M : SequentialModel 𝒴) {n : ℕ}
     (𝒢 : Finset (Fin n → 𝒴)) (h𝒢 : M.grammaticalProb 𝒢 ≠ 0) :
@@ -500,21 +500,26 @@ section GrammarPoliceConstriction
 
 variable {𝒴 : Type*} [Fintype 𝒴] [MeasurableSpace 𝒴] [MeasurableSingletonClass 𝒴]
 
-/-- Under $p_G(n) \ge p_G > 0$, $G = (M, D)$ outputs strings in $\mathcal{P}_{M,G}^n(\varepsilon)$
-with probability tending to $1$ as $n \to \infty$ (`typical_sets.tex:107`). -/
+/-- Under $p_G(n) \ge p_G > 0$ for $n \ge 1$, $G = (M, D)$ outputs strings in
+$\mathcal{P}_{M,G}^n(\varepsilon)$ with probability tending to $1$ as $n \to \infty$
+(`typical_sets.tex:107`). -/
 theorem grammarPolice_tendsto_purgedTypicalSet (M : SequentialModel 𝒴)
     (𝒢 : ∀ n : ℕ, Finset (Fin n → 𝒴)) {pG : ℝ≥0∞} (hpG : 0 < pG)
-    (h𝒢 : ∀ n : ℕ, pG ≤ M.grammaticalProb (𝒢 n)) {ε : ℝ} (hε : 0 < ε) :
+    (h𝒢 : ∀ n : ℕ, 1 ≤ n → pG ≤ M.grammaticalProb (𝒢 n)) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n : ℕ ↦
       (SequentialModel.iid (M.prefixPMF n)).seqMeasure
         {ω : ℕ → Fin n → 𝒴 | grammarPoliceOutput (𝒢 n) ω ∈ M.purgedTypicalSet (𝒢 n) ε})
       atTop (𝓝 1) := by
-  refine (tendsto_condProb_purgedTypicalSet M 𝒢 hpG h𝒢 hε).congr fun n ↦ ?_
-  have hpre : {ω : ℕ → Fin n → 𝒴 |
-      grammarPoliceOutput (𝒢 n) ω ∈ M.purgedTypicalSet (𝒢 n) ε} =
-      grammarPoliceOutput (𝒢 n) ⁻¹' (M.purgedTypicalSet (𝒢 n) ε : Set (Fin n → 𝒴)) := rfl
-  rw [hpre, ← Measure.map_apply (measurable_grammarPoliceOutput (𝒢 n)) MeasurableSet.of_discrete,
-    grammarPoliceOutput_law_eq_condGrammaticalPMF M (𝒢 n) (lt_of_lt_of_le hpG (h𝒢 n)).ne']
+  refine (tendsto_add_atTop_iff_nat 1).1
+    ((tendsto_condProb_purgedTypicalSet M 𝒢 hpG h𝒢 hε).congr fun n ↦ ?_)
+  have hpre : {ω : ℕ → Fin (n + 1) → 𝒴 |
+      grammarPoliceOutput (𝒢 (n + 1)) ω ∈ M.purgedTypicalSet (𝒢 (n + 1)) ε} =
+      grammarPoliceOutput (𝒢 (n + 1)) ⁻¹'
+        (M.purgedTypicalSet (𝒢 (n + 1)) ε : Set (Fin (n + 1) → 𝒴)) := rfl
+  rw [hpre,
+    ← Measure.map_apply (measurable_grammarPoliceOutput (𝒢 (n + 1))) MeasurableSet.of_discrete,
+    grammarPoliceOutput_law_eq_condGrammaticalPMF M (𝒢 (n + 1))
+      (lt_of_lt_of_le hpG (h𝒢 (n + 1) (Nat.succ_pos n))).ne']
 
 omit [Fintype 𝒴] [MeasurableSpace 𝒴] [MeasurableSingletonClass 𝒴] in
 /-- Lower bound $|\mathcal{G}(n)| \ge 2^{n g_{\min}}$ whenever `g(n) ≥ g_min > 0` and `n > 0`. -/
@@ -526,16 +531,17 @@ theorem card_ge_two_rpow_of_grammaticalRate_ge {n : ℕ} (hn : 0 < n)
   exact Real.rpow_le_rpow_of_exponent_le (by norm_num)
     (mul_le_mul_of_nonneg_left hrate (Nat.cast_nonneg n))
 
-/-- **Grammar Police Constriction (`sec:pigeonhole`, `typical_sets.tex:107-119`)**:
-under $p_G(n) \ge p_G > 0$, `HasEntropyGap M 𝒢 ε Δg ρ`, and `0 < ε < Δg`, $G = (M, D)$ terminates
-a.s. at every length $n$ and concentrates onto $\mathcal{P}_{M,G}^n(\varepsilon) \subseteq
-\mathcal{G}(n)$, while $|\mathcal{P}_{M,G}^n(\varepsilon)| / |\mathcal{G}(n)| \le
-2^{-n(\Delta g - \varepsilon)/2} \to 0$. -/
+/-- **Grammar Police Constriction (Section 4.3, `typical_sets.tex:107-119`)**:
+under $p_G(n) \ge p_G > 0$ for $n \ge 1$, `HasEntropyGap M 𝒢 ε Δg ρ`, and `0 < ε < Δg`, $G = (M, D)$
+terminates a.s. at every length $n \ge 1$ and concentrates onto
+$\mathcal{P}_{M,G}^n(\varepsilon) \subseteq \mathcal{G}(n)$, while
+$|\mathcal{P}_{M,G}^n(\varepsilon)| / |\mathcal{G}(n)| \le 2^{-n(\Delta g - \varepsilon)/2} \to 0$.
+-/
 theorem grammarPolice_constriction (M : SequentialModel 𝒴)
     (𝒢 : ∀ n : ℕ, Finset (Fin n → 𝒴)) {pG : ℝ≥0∞} (hpG : 0 < pG)
-    (h𝒢 : ∀ n : ℕ, pG ≤ M.grammaticalProb (𝒢 n)) {ε Δg ρ : ℝ}
+    (h𝒢 : ∀ n : ℕ, 1 ≤ n → pG ≤ M.grammaticalProb (𝒢 n)) {ε Δg ρ : ℝ}
     (hgap : HasEntropyGap M 𝒢 ε Δg ρ) (hε : 0 < ε) (hε_lt : ε < Δg) :
-    (∀ n : ℕ, ∀ᵐ ω ∂(SequentialModel.iid (M.prefixPMF n)).seqMeasure,
+    (∀ n : ℕ, 1 ≤ n → ∀ᵐ ω ∂(SequentialModel.iid (M.prefixPMF n)).seqMeasure,
       grammarHittingTime (𝒢 n) ω < ⊤) ∧
     (∀ n : ℕ, M.purgedTypicalSet (𝒢 n) ε ⊆ 𝒢 n) ∧
     Tendsto (fun n : ℕ ↦
@@ -548,14 +554,14 @@ theorem grammarPolice_constriction (M : SequentialModel 𝒴)
     Tendsto (fun n : ℕ ↦
       ((M.purgedTypicalSet (𝒢 n) ε).card : ℝ) / ((𝒢 n).card : ℝ)) atTop (𝓝 0) := by
   have htyp := prop_typical M 𝒢 hgap hε_lt
-  exact ⟨fun n ↦ ae_grammarHittingTime_lt_top M (𝒢 n) (lt_of_lt_of_le hpG (h𝒢 n)).ne',
+  exact ⟨fun n hn ↦ ae_grammarHittingTime_lt_top M (𝒢 n) (lt_of_lt_of_le hpG (h𝒢 n hn)).ne',
     fun n ↦ M.purgedTypicalSet_subset (𝒢 n) ε,
     grammarPolice_tendsto_purgedTypicalSet M 𝒢 hpG h𝒢 hε, htyp.1, htyp.2⟩
 
 /-- Positive-rate specialization adding $|\mathcal{G}(n)| \ge 2^{n g_{\min}}$. -/
 theorem grammarPolice_constriction_of_rate (M : SequentialModel 𝒴)
     (𝒢 : ∀ n : ℕ, Finset (Fin n → 𝒴)) {pG : ℝ≥0∞} (hpG : 0 < pG)
-    (h𝒢 : ∀ n : ℕ, pG ≤ M.grammaticalProb (𝒢 n)) {ε Δg ρ gmin : ℝ}
+    (h𝒢 : ∀ n : ℕ, 1 ≤ n → pG ≤ M.grammaticalProb (𝒢 n)) {ε Δg ρ gmin : ℝ}
     (hgap : HasEntropyGap M 𝒢 ε Δg ρ) (hε : 0 < ε) (hε_lt : ε < Δg)
     (hgmin : 0 < gmin) (hrate : ∀ᶠ n : ℕ in atTop, gmin ≤ grammaticalRate (𝒢 n)) :
     (∀ᶠ n : ℕ in atTop, (2 : ℝ) ^ ((n : ℝ) * gmin) ≤ ((𝒢 n).card : ℝ)) ∧
@@ -591,13 +597,14 @@ lemma languageGrammaticalSet_def {𝒴 : Type*} [Fintype 𝒴] (L : Language �
     [DecidablePred (· ∈ L)] (n : ℕ) (y : Fin n → 𝒴) :
     y ∈ languageGrammaticalSet L n ↔ List.ofFn y ∈ L := by simp [languageGrammaticalSet_def]
 
-/-- `grammarPolice_constriction` specialized to a decidable `Language 𝒴`. -/
+/-- `grammarPolice_constriction` specialized to a decidable `Language 𝒴` (without requiring
+`[] ∈ L`). -/
 theorem grammarPolice_constriction_of_language {𝒴 : Type*} [Fintype 𝒴] [MeasurableSpace 𝒴]
     [MeasurableSingletonClass 𝒴] (M : SequentialModel 𝒴) (L : Language 𝒴)
     [DecidablePred (· ∈ L)] {pG : ℝ≥0∞} (hpG : 0 < pG)
-    (hL : ∀ n : ℕ, pG ≤ M.grammaticalProb (languageGrammaticalSet L n)) {ε Δg ρ : ℝ}
+    (hL : ∀ n : ℕ, 1 ≤ n → pG ≤ M.grammaticalProb (languageGrammaticalSet L n)) {ε Δg ρ : ℝ}
     (hgap : HasEntropyGap M (languageGrammaticalSet L) ε Δg ρ) (hε : 0 < ε) (hε_lt : ε < Δg) :
-    (∀ n : ℕ, ∀ᵐ ω ∂(SequentialModel.iid (M.prefixPMF n)).seqMeasure,
+    (∀ n : ℕ, 1 ≤ n → ∀ᵐ ω ∂(SequentialModel.iid (M.prefixPMF n)).seqMeasure,
       grammarHittingTime (languageGrammaticalSet L n) ω < ⊤) ∧
     Tendsto (fun n : ℕ ↦
       (SequentialModel.iid (M.prefixPMF n)).seqMeasure
@@ -886,14 +893,26 @@ theorem witness_joint_nonvacuity :
         ((witnessGrammatical n).card : ℝ)) atTop (𝓝 0) := by
   have hpG : (0 : ℝ≥0∞) < 1 / 2 := by norm_num
   have hcon := grammarPolice_constriction witnessModel witnessGrammatical hpG
-    grammaticalProb_witnessGrammatical_ge_half hasEntropyGap_witnessModel (by norm_num)
-    (by norm_num)
+    (fun n _ ↦ grammaticalProb_witnessGrammatical_ge_half n) hasEntropyGap_witnessModel
+    (by norm_num) (by norm_num)
   have hover := prop_overtypical witnessModel witnessGrammatical (ε := 1 / 32) (by norm_num)
-  have hpurge := prop_purge witnessModel witnessGrammatical hpG
-    grammaticalProb_witnessGrammatical_ge_half (ε := 1 / 32) (by norm_num)
+  have hpurge : Tendsto (fun n : ℕ ↦
+      (witnessModel.condGrammaticalPMF (witnessGrammatical n)
+        (lt_of_lt_of_le hpG (grammaticalProb_witnessGrammatical_ge_half n)).ne').toMeasure
+        {y : Fin n → Fin 4 |
+          grammaticalRate (witnessGrammatical n) + 1 / 32 < witnessModel.empiricalEntropy y})
+      atTop (𝓝 0) :=
+    (tendsto_add_atTop_iff_nat 1).1 (prop_purge witnessModel witnessGrammatical hpG
+      (fun n _ ↦ grammaticalProb_witnessGrammatical_ge_half n) (ε := 1 / 32) (by norm_num))
+  have hterm : ∀ n : ℕ, ∀ᵐ ω ∂(SequentialModel.iid (witnessModel.prefixPMF n)).seqMeasure,
+      grammarHittingTime (witnessGrammatical n) ω < ⊤ := fun n ↦ by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · exact ae_grammarHittingTime_lt_top witnessModel (witnessGrammatical 0)
+        (by rw [grammaticalProb_witnessGrammatical_zero]; exact one_ne_zero)
+    · exact hcon.1 n hn
   refine ⟨⟨by norm_num, fun n hn ↦ ?_⟩, ⟨hpG, grammaticalProb_witnessGrammatical_ge_half,
       fun n hn ↦ ?_⟩, witnessModel_nonuniform, hasEntropyGap_witnessModel, hpurge,
-    fun n hn ↦ ?_, hcon.1, hcon.2.2.1, hcon.2.2.2.1, hcon.2.2.2.2, hover.1, hover.2⟩
+    fun n hn ↦ ?_, hterm, hcon.2.2.1, hcon.2.2.2.1, hcon.2.2.2.2, hover.1, hover.2⟩
   · have hlog4 : Real.logb 2 (Fintype.card (Fin 4) : ℝ) = 2 := by
       rw [Fintype.card_fin, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.cast_pow, Nat.cast_ofNat,
         Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one]; norm_num

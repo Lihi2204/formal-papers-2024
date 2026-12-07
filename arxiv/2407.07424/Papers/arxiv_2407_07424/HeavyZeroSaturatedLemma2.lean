@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of `IsMinCounterexample122222`, structural preservation of `(3, 0)`-saturation
 under connected-component induction, singleton vertex deletion, and `2`-vertex suppression, and
-**Lemma 2** (`\label{le2}`, `main.tex` lines 410–415) from Maidoun Mortada and Olivier Togni,
+**Lemma 2** (`main.tex` lines 410–415) from Maidoun Mortada and Olivier Togni,
 *Further Results and Questions on $S$-Packing Coloring of Subcubic Graphs* (`arXiv:2407.07424`,
 *Discrete Mathematics*, 2025).
 
@@ -28,7 +28,7 @@ under connected-component induction, singleton vertex deletion, and `2`-vertex s
 
 * `IsMinCounterexample122222`: minimum-order `(3, 0)`-saturated subcubic counterexample to
   `[1, 2, 2, 2, 2, 2]`-packing colorability.
-* `no_adj_two_vertices_of_min_counterexample_122222`: Lemma 2 (`\label{le2}`, `main.tex`
+* `no_adj_two_vertices_of_min_counterexample_122222`: Lemma 2 (`main.tex`
   lines 410–415).
 
 ## Formalization Notes
@@ -36,7 +36,7 @@ under connected-component induction, singleton vertex deletion, and `2`-vertex s
 None for Section 3.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_07424
 
@@ -434,7 +434,7 @@ section Lemma2
 `[1, 2, 2, 2, 2, 2]`-packing colorability if `G` is `(3, 0)`-saturated subcubic, not
 `[1, 2, 2, 2, 2, 2]`-packing colorable, and every `(3, 0)`-saturated subcubic graph of strictly
 smaller order is `[1, 2, 2, 2, 2, 2]`-packing colorable. -/
-def IsMinCounterexample122222 {V : Type*} [Fintype V] (G : SimpleGraph V) : Prop :=
+@[expose] def IsMinCounterexample122222 {V : Type*} [Fintype V] (G : SimpleGraph V) : Prop :=
   IsHeavySaturatedSubcubic G 0 ∧ ¬ G.IsPackingColorable [1, 2, 2, 2, 2, 2] ∧
     ∀ {W : Type} [Fintype W] (H : SimpleGraph W),
       Fintype.card W < Fintype.card V → IsHeavySaturatedSubcubic H 0 →

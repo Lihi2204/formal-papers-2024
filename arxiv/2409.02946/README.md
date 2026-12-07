@@ -1,5 +1,7 @@
 # Formalization of *Winning Lights Out with Fibonacci* (`arXiv:2409.02946v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All main results and proofs in Crista Arangala, Stephen Bailey, and Kristen Mazur, *Winning Lights Out with Fibonacci* (`arXiv:2409.02946v1`), hold as intended. The formalization records the following minor typographical and domain clarifications from `ArxivVersion1.tex`:

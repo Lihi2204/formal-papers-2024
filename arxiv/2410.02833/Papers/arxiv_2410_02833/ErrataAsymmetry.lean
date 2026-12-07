@@ -20,7 +20,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 This module formalizes explicit mathematical counterexamples demonstrating Errata 6 and 7 of Daunas,
 Esnaola, Perlaza, and Poor (2024), *On the Asymmetry of Relative Entropy Regularization in
-Empirical Risk Minimization* (`arXiv:2410.02833v2`), explaining why the repaired Type-I / Type-II
+Empirical Risk Minimization* (`arXiv:2410.02833v3`), explaining why the repaired Type-I / Type-II
 equivalence and cross-regularization identities in `Asymmetry.lean` are sharp. Errata 1–5 are
 formalized in `Papers/arxiv-2410.02833/Errata.lean`, and Erratum 8 is formalized in
 `Papers/arxiv-2410.02833/AppALeibniz.lean`.

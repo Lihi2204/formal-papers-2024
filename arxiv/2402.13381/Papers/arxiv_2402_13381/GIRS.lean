@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nithin Govindarajan, Shivkumar
    Chandrasekaran, Patrick Dewilde, "Tree Quasi-separable Matrices: A Simultaneous
    Generalization of Sequentially and Hierarchically Semiseparable Representations",
-   arXiv:2402.13381 (staged source: arXiv:2402.13381v1), https://arxiv.org/abs/2402.13381,
+   arXiv:2402.13381 (staged source: arXiv:2402.13381v2), https://arxiv.org/abs/2402.13381,
    DOI: https://doi.org/10.1137/24m1682348. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -34,7 +34,7 @@ rational witnesses on `SimpleGraph.pathGraph 2`, under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.13381v1`):
+Corresponds to `main.tex` (`arXiv:2402.13381v2`):
 `\label{sec:GIRStss}`, and the rank lower bound
 direction of `\label{thm:universality}`.
 

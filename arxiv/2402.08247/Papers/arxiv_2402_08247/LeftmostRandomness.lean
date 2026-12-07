@@ -11,9 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2402_08247.RandomnessHierarchy
-public import TauCeti.Computability.SingleOracle.Code
+public import TauCeti.Computability.RecursiveIn
 
 import Mathlib.Topology.Algebra.InfiniteSum.Real
+import PaperLib.Computability.AlgorithmicRandomness.UniversalTest
+import TauCeti.Computability.SingleOracle.Code
 
 /-!
 # Leftmost Paths in Effective Closed Sets and Left-C.E. $1$-Random Sequences
@@ -44,7 +46,7 @@ Theorem 3.2 (lines 237–246).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_08247
 
@@ -386,7 +388,7 @@ theorem not_eventually_true_of_isMartinLofRandom {X : ℕ → Bool}
     (Computable.const true))) hX
 
 /-- Diagonal flattening of a two-parameter finite stage family `f : ℕ → ℕ → List (List Bool)`. -/
-def diagStageList (f : ℕ → ℕ → List (List Bool)) (s : ℕ) : List (List Bool) :=
+@[expose] def diagStageList (f : ℕ → ℕ → List (List Bool)) (s : ℕ) : List (List Bool) :=
   (List.range (s + 1)).flatMap fun p ↦ f (Nat.unpair p).1 (Nat.unpair p).2
 
 /-- Definitional unfolding of `diagStageList`. -/

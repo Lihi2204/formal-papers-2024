@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lourens Touwen, Doina Bucur, Remco van der
    Hofstad, Alessandro Garavaglia, Nelly Litvak, "Learning the mechanisms of network growth",
-   arXiv:2404.00793 (v1), https://arxiv.org/abs/2404.00793, DOI:
+   arXiv:2404.00793 (v3), https://arxiv.org/abs/2404.00793, DOI:
    https://doi.org/10.1038/s41598-024-61940-4 10.1038/s41598-024-61940-4. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -77,7 +77,7 @@ summary moments, and 18 quantiles), and an explicit non-degenerate citation netw
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2404.00793v1`):
+From `main.tex` (`arXiv:2404.00793v3`):
 
 - Section 2.2 ("Static features") & Section 4.1 ("Static features"):
   `DynamicNetwork.undirectedGraph`, `assortativity`,

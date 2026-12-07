@@ -20,14 +20,14 @@ import Mathlib.Analysis.Real.Pi.Bounds
 
 This module synthesizes the linearized Riemann error PDE (`Linearization.lean`) and the weighted
 quadratic Lyapunov integration-by-parts and Grönwall calculus (`QuadraticLyapunov.lean`,
-`HyperbolicDecay.lean`) to formalize Section IV-A (`\label{LyapunovTheo}`, Proposition IV.1,
-eqs. (25)–(37)) and Section IV-B (`\label{lambda_min}`, eq. (38)) of Singh and Bekiaris-Liberis
+`HyperbolicDecay.lean`) to formalize Section IV-A (Proposition IV.1,
+eqs. (25)–(37)) and Section IV-B (eq. (38)) of Singh and Bekiaris-Liberis
 (`arXiv:2408.01058v1`) under standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2408_01058.ArteryParams.bloodFlowDissipationMatrix`: interior Lyapunov
-  dissipation matrix $R(x, t)$ (`\label{R(x,t)}`, eq. (32)) evaluated along a reference flow
+  dissipation matrix $R(x, t)$ (eq. (32)) evaluated along a reference flow
   $(u^*, v^*)$, with entrywise formulas matching Section IV-B.
 - `Papers.arxiv_2408_01058.ArteryParams.bloodFlow_linearized_exponential_stability`,
   `Papers.arxiv_2408_01058.ArteryParams.bloodFlow_linearized_exponential_stability_of_subcritical`
@@ -36,7 +36,7 @@ eqs. (25)–(37)) and Section IV-B (`\label{lambda_min}`, eq. (38)) of Singh and
   $\mathcal{V}(t) \le e^{-(\delta / M) t} \mathcal{V}(0)$, and $L^2$-norm exponential stability
   $\|e(\cdot, t)\|_{L^2} \le \sqrt{M / m}\,e^{-(\delta / (2 M)) t}\,\|e(\cdot, 0)\|_{L^2}$.
 - `Papers.arxiv_2408_01058.ArteryParams.bloodFlow_linearized_stability_of_symmMinEig2`:
-  Section IV-B minimum-eigenvalue criterion (`\label{lambda_min}`, eq. (38)), deriving
+  Section IV-B minimum-eigenvalue criterion (eq. (38)), deriving
   $R(x, t) \ge \delta I$, the repaired scaled Loewner bound
   $R(x, t) \ge (\delta / M)\mathcal{P}(x)$, and exponential $L^2$ decay from
   $\delta / M \le \lambda_{\min}(R(x, t)) / M$.
@@ -52,8 +52,8 @@ eqs. (25)–(37)) and Section IV-B (`\label{lambda_min}`, eq. (38)) of Singh and
 ## Source correspondence
 
 Corresponds to `BloodFlow_Lyapunov_Numerical_Analysis.tex`
-(`arXiv:2408.01058v1`), Section IV-A (`\label{LyapunovTheo}`, eqs. (25)–(37)) and Section IV-B
-(`\label{lambda_min}`, eq. (38), lines 529–535).
+(`arXiv:2408.01058v1`), Section IV-A (Proposition IV.1, eqs. (25)–(37)) and Section IV-B
+(eq. (38), lines 529–535).
 
 ## Formalization Notes
 
@@ -85,7 +85,7 @@ namespace ArteryParams
 /-- Interior Lyapunov dissipation matrix
 $R(x, t) = \mathcal{P}(x)\Gamma(x, t) + \Gamma(x, t)^\top \mathcal{P}(x) -
 \frac{\mathrm{d}\mathcal{P}}{\mathrm{d}x}(x)\Lambda(x, t) -
-\mathcal{P}(x)\frac{\partial \Lambda}{\partial x}(x, t)$ (`\label{R(x,t)}`, eq. (32))
+\mathcal{P}(x)\frac{\partial \Lambda}{\partial x}(x, t)$ (eq. (32))
 evaluated along a reference trajectory $(u^*, v^*)$. -/
 noncomputable def bloodFlowDissipationMatrix (P : ArteryParams) (uRef vRef : ℝ × ℝ → ℝ)
     (p₁ p₂ μ x t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
@@ -110,8 +110,9 @@ theorem bloodFlowDissipationMatrix_def (P : ArteryParams) (uRef vRef : ℝ × �
 /-- Symmetry of `bloodFlowDissipationMatrix`. -/
 theorem isSymm_bloodFlowDissipationMatrix (P : ArteryParams) (uRef vRef : ℝ × ℝ → ℝ)
     (p₁ p₂ μ x t : ℝ) :
-    (P.bloodFlowDissipationMatrix uRef vRef p₁ p₂ μ x t).IsSymm :=
-  isSymm_dissipationMatrix _ _ _ _ _ _ _ _ _
+    (P.bloodFlowDissipationMatrix uRef vRef p₁ p₂ μ x t).IsSymm := by
+  rw [P.bloodFlowDissipationMatrix_def]
+  exact isSymm_dissipationMatrix _ _ _ _ _ _ _ _ _
 
 @[simp, grind =] theorem bloodFlowDissipationMatrix_zero_zero (P : ArteryParams)
     (uRef vRef : ℝ × ℝ → ℝ) (p₁ p₂ μ x t : ℝ) :
@@ -148,7 +149,8 @@ theorem isSymm_bloodFlowDissipationMatrix (P : ArteryParams) (uRef vRef : ℝ ×
 /-! ### 2. Proposition IV.1 (Repaired): Exponential $L^2$ Stability of Linearized Blood Flow -/
 
 /-- **Proposition IV.1 (Repaired)**: Let $(u^*, v^*) \in
-C^1([0, L] \times [0, \infty); \Omega_{\mathrm{R}})$ be a subcritical reference trajectory and
+C^1([0, L] \times [0, \infty); \Omega_{\mathrm{R}})$ be a subcritical reference trajectory
+satisfying $\partial_v G(u^*(L, t), v^*(L, t)) \ne 0$, and
 let $(e_u, e_v)$ be a $C^1$ solution of the linearized error PDE
 satisfying the linearized inlet and outlet boundary conditions. If positive constants $p_1, p_2,
 \delta$ and $\mu \in \mathbb{R}$ satisfy
@@ -164,6 +166,8 @@ theorem bloodFlow_linearized_exponential_stability (P : ArteryParams)
     (hv_cd : ContDiffOn ℝ 1 vRef (spaceTimeDomain P.L))
     (hΩ : ∀ x ∈ Set.Icc 0 P.L, ∀ t ∈ Set.Ici 0,
       (uRef (x, t), vRef (x, t)) ∈ riemannSubcriticalDomain)
+    (hGv : ∀ t ∈ Set.Ici (0 : ℝ),
+      P.stenosisBoundaryDerivV (uRef (P.L, t)) (vRef (P.L, t)) ≠ 0)
     (he_sol : P.IsLinearizedErrorSol uRef vRef eU eV)
     (hbc₀ : LinearizedInletBC uRef vRef eU eV)
     (hbcL : P.LinearizedOutletBC uRef vRef eU eV)
@@ -243,9 +247,14 @@ theorem bloodFlow_linearized_exponential_stability (P : ArteryParams)
     fun t _ ↦ inletReflectionCoeff_eq_neg_div uRef vRef t
   have hbc₀' : ∀ t ∈ Set.Ici (0 : ℝ), eU (0, t) = -inletReflectionCoeff uRef vRef t * eV (0, t) :=
     (linearizedInletBC_def uRef vRef eU eV).mp hbc₀
+  have hbcL_res : ∀ t ∈ Set.Ici (0 : ℝ),
+      P.stenosisBoundaryDerivU (uRef (P.L, t)) (vRef (P.L, t)) * eU (P.L, t) +
+        P.stenosisBoundaryDerivV (uRef (P.L, t)) (vRef (P.L, t)) * eV (P.L, t) = 0 :=
+    fun t ht ↦ (P.linearizedOutletBC_pointwise_iff (hGv t ht)).mpr
+      ((P.linearizedOutletBC_def uRef vRef eU eV).mp hbcL t ht)
   have hbcL' : ∀ t ∈ Set.Ici (0 : ℝ),
       eV (P.L, t) = -P.outletReflectionCoeff uRef vRef t * eU (P.L, t) :=
-    (P.linearizedOutletBC_def uRef vRef eU eV).mp hbcL
+    fun t ht ↦ (P.linearizedOutletBC_pointwise_iff (hGv t ht)).mp (hbcL_res t ht)
   have hR_psd' : ∀ x ∈ Set.Icc 0 P.L, ∀ t ∈ Set.Ici 0,
       (dissipationMatrix p₁ p₂ μ (Λ₁ (x, t)) (Λ₂ (x, t))
         (derivWithin (fun y ↦ Λ₁ (y, t)) (Set.Icc 0 P.L) x)
@@ -282,7 +291,8 @@ theorem bloodFlow_linearized_exponential_stability (P : ArteryParams)
       hcond₁ hcond₂ hR_psd' hp₂ hδ ht⟩
 
 /-- Physical-coordinate formulation of Proposition IV.1 starting directly from a $C^1$ reference
-flow $(A^*, V^*)$ evolving inside the subcritical domain $\Omega$. -/
+flow $(A^*, V^*)$ evolving inside the subcritical domain $\Omega$ with
+$\partial_v G(u^*(L, t), v^*(L, t)) \ne 0$. -/
 theorem bloodFlow_linearized_exponential_stability_of_subcritical (P : ArteryParams)
     {AStar VStar eU eV : ℝ × ℝ → ℝ} {p₁ p₂ μ δ : ℝ}
     (hp₁ : 0 < p₁) (hp₂ : 0 < p₂) (hδ : 0 < δ)
@@ -290,6 +300,9 @@ theorem bloodFlow_linearized_exponential_stability_of_subcritical (P : ArteryPar
     (hV_cd : ContDiffOn ℝ 1 VStar (spaceTimeDomain P.L))
     (hΩ_AV : ∀ x ∈ Set.Icc 0 P.L, ∀ t ∈ Set.Ici 0,
       (AStar (x, t), VStar (x, t)) ∈ P.subcriticalDomain)
+    (hGv : ∀ t ∈ Set.Ici (0 : ℝ),
+      P.stenosisBoundaryDerivV (P.riemannU (AStar (P.L, t)) (VStar (P.L, t)))
+        (P.riemannV (AStar (P.L, t)) (VStar (P.L, t))) ≠ 0)
     (he_sol : P.IsLinearizedErrorSol (fun q ↦ P.riemannU (AStar q) (VStar q))
       (fun q ↦ P.riemannV (AStar q) (VStar q)) eU eV)
     (hbc₀ : LinearizedInletBC (fun q ↦ P.riemannU (AStar q) (VStar q))
@@ -339,7 +352,7 @@ theorem bloodFlow_linearized_exponential_stability_of_subcritical (P : ArteryPar
     rw [hv_eq]; exact hV_cd.sub (contDiffOn_const.mul hpow_cd)
   exact fun t ht ↦ (P.bloodFlow_linearized_exponential_stability hp₁ hp₂ hδ hu_cd hv_cd
     (fun x hx t ht ↦ P.riemann_mem_riemannSubcriticalDomain (hΩ_AV x hx t ht))
-    he_sol hbc₀ hbcL hcond₁ hcond₂ hR_psd t ht).2.2.2.2
+    hGv he_sol hbc₀ hbcL hcond₁ hcond₂ hR_psd t ht).2.2.2.2
 
 /-! ### 3. Section IV-B Minimum-Eigenvalue Stability Criterion -/
 
@@ -356,6 +369,8 @@ theorem bloodFlow_linearized_stability_of_symmMinEig2 (P : ArteryParams)
     (hv_cd : ContDiffOn ℝ 1 vRef (spaceTimeDomain P.L))
     (hΩ : ∀ x ∈ Set.Icc 0 P.L, ∀ t ∈ Set.Ici 0,
       (uRef (x, t), vRef (x, t)) ∈ riemannSubcriticalDomain)
+    (hGv : ∀ t ∈ Set.Ici (0 : ℝ),
+      P.stenosisBoundaryDerivV (uRef (P.L, t)) (vRef (P.L, t)) ≠ 0)
     (he_sol : P.IsLinearizedErrorSol uRef vRef eU eV)
     (hbc₀ : LinearizedInletBC uRef vRef eU eV)
     (hbcL : P.LinearizedOutletBC uRef vRef eU eV)
@@ -390,7 +405,7 @@ theorem bloodFlow_linearized_stability_of_symmMinEig2 (P : ArteryParams)
         (P.isSymm_bloodFlowDissipationMatrix uRef vRef p₁ p₂ μ x t) hp₁ hp₂.le hδ.le hM_ge
         (heig x hx t ht) hx,
     fun t ht ↦ (P.bloodFlow_linearized_exponential_stability hp₁ hp₂ hδ hu_cd hv_cd hΩ
-      he_sol hbc₀ hbcL hcond₁ hcond₂ hR_psd t ht).2.2.2.2⟩
+      hGv he_sol hbc₀ hbcL hcond₁ hcond₂ hR_psd t ht).2.2.2.2⟩
 
 end ArteryParams
 

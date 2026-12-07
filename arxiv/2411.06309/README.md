@@ -1,7 +1,9 @@
 # Physics-Compliant Modeling and Scaling Laws of Multi-RIS Aided MIMO Systems
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Matteo Nerini, Gabriele Gradoni, and Bruno Clerckx,
-*"Physics-Compliant Modeling and Scaling Laws of Multi-RIS Aided MIMO Systems"* (`arXiv:2411.06309v1`,
+*"Physics-Compliant Modeling and Scaling Laws of Multi-RIS Aided MIMO Systems"* (`arXiv:2411.06309v2`,
 main.tex).
 
 All formal definitions, theorems, and proofs in this paper formalization are proved completely inside
@@ -12,7 +14,7 @@ All formal definitions, theorems, and proofs in this paper formalization are pro
 
 The notes below record mathematical statement discrepancies identified while formalizing Matteo
 Nerini, Gabriele Gradoni, and Bruno Clerckx, *"Physics-Compliant Modeling and Scaling Laws of
-Multi-RIS Aided MIMO Systems"*, `arXiv:2411.06309v1` (`main.tex`),
+Multi-RIS Aided MIMO Systems"*, `arXiv:2411.06309v2` (`main.tex`),
 under standard Lean axioms.
 
 ### 1. Phase-Alignment Sign and `π`-Shift in Section VI-A
@@ -61,7 +63,7 @@ under standard Lean axioms.
 - **Title**: *Physics-Compliant Modeling and Scaling Laws of Multi-RIS Aided MIMO Systems*
 - **Author(s)**: Matteo Nerini, Gabriele Gradoni, Bruno Clerckx
 - **Copyright**: Copyright © 2025 Matteo Nerini, Gabriele Gradoni, Bruno Clerckx (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.06309 (`arXiv:2411.06309v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2411.06309 (`arXiv:2411.06309v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -70,7 +72,7 @@ under standard Lean axioms.
 
 - **Formalized scope**: Every theoretical definition, derivation, proposition, optimization step,
   convergence argument, closed-form scaling law, upper bound, structural-scattering identity, and
-  analytical benchmark in Sections II–VIII of `arXiv:2411.06309v1` is formalized under standard
+  analytical benchmark in Sections II–VIII of `arXiv:2411.06309v2` is formalized under standard
   Lean axioms. (Empirical Monte Carlo simulation curves plotted in Figures 3–10 are outside the
   analytical claims, while all closed-form scaling curves, theoretical inequalities, and the
   analytical numerical thresholds quoted in the text—such as `L = 4` LoS relative differences

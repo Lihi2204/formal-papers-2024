@@ -14,12 +14,12 @@ public import Papers.arxiv_2411_07496.Defs
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
-# FADMM Majorization Models, Schedule Monotonicity, and Trajectory Existence (`arXiv:2411.07496`)
+# FADMM Majorization Models, Schedule Monotonicity, and Trajectory Existence (`arXiv:2411.07496v2`)
 
 Smooth coupling gradients, majorization upper bounds, proximal completions of the square, penalty
 and smoothing schedule monotonicity, optimal quadratic-transform multiplier characterization, and
 constructive existence of `FADMM-D` and `FADMM-Q` trajectories for Ganzhao Yuan, *ADMM for
-Structured Fractional Minimization* (`arXiv:2411.07496`).
+Structured Fractional Minimization* (`arXiv:2411.07496v2`).
 
 ## Main declarations
 
@@ -39,11 +39,11 @@ Structured Fractional Minimization* (`arXiv:2411.07496`).
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2411.07496`):
-* `\label{eq:L}`, `\label{eq:maj:2}` (`main.tex:327-364`):
+Read against `main.tex` (`arXiv:2411.07496v2`):
+* Equations (3)–(7) (`main.tex:353–391`):
   `hasGradientAt_lagSmooth_x`, `isLSmooth_lagSmooth_x`, `lagSmooth_le_majSmooth`, `le_majObjD`,
   `le_majObjQ`, `isMinOn_majObjD_iff_prox`, `isMinOn_majObjQ_iff_prox`.
-* `\label{alg:main}` and `main.tex:418-424, 491`:
+* Algorithm 1 and Lemma 5.9(a) (`main.tex:393–439, 519`):
   `penaltySeq_pos`, `penaltySeq_le_succ`, `penaltySeq_succ_le`, `smoothSeq_succ_le`,
   `modAugLagQ_min_alpha_eq_neg_inv_modAugLagD`, `exists_fadmmD_trajectory`,
   `exists_fadmmQ_trajectory`.
@@ -327,7 +327,7 @@ theorem isMinOn_majObjQ_iff_prox (f : X → ℝ) (δ : X → EReal) (g : X → �
 
 end SmoothAndMajorizers
 
-/-! ### Schedule Positivity and Growth Bounds (`\label{lemma:beta:beta}`(a)) -/
+/-! ### Schedule Positivity and Growth Bounds (Lemma 5.9(a)) -/
 
 section Schedules
 
@@ -348,7 +348,7 @@ theorem smoothSeq_pos {β₀ ξ θ p χ : ℝ} (hsched : IsAdmissibleSchedule ξ
   rw [isAdmissibleSchedule_def] at hsched; rw [smoothSeq_def]
   exact div_pos (lt_of_le_of_lt (by positivity) hsched.2.2.2) (penaltySeq_pos hβ₀ hsched.1.le p t)
 
-/-- Monotonicity `β^t ≤ β^{t+1}` of `penaltySeq` (`\label{lemma:beta:beta}`(a)). -/
+/-- Monotonicity `β^t ≤ β^{t+1}` of `penaltySeq` (Lemma 5.9(a)). -/
 theorem penaltySeq_le_succ {β₀ ξ p : ℝ} (hβ₀ : 0 ≤ β₀) (hξ : 0 ≤ ξ) (hp : 0 ≤ p) (t : ℕ) :
     penaltySeq β₀ ξ p t ≤ penaltySeq β₀ ξ p (t + 1) := by
   rw [penaltySeq_def, penaltySeq_def]
@@ -356,7 +356,7 @@ theorem penaltySeq_le_succ {β₀ ξ p : ℝ} (hβ₀ : 0 ≤ β₀) (hξ : 0 �
     Real.rpow_le_rpow (Nat.cast_nonneg t) (Nat.cast_le.2 (Nat.le_succ t)) hp
   exact mul_le_mul_of_nonneg_left (by linarith [mul_le_mul_of_nonneg_left h1 hξ]) hβ₀
 
-/-- Step growth bound `β^{t+1} ≤ (1 + ξ) β^t` (`\label{lemma:beta:beta}`(a)). -/
+/-- Step growth bound `β^{t+1} ≤ (1 + ξ) β^t` (Lemma 5.9(a)). -/
 theorem penaltySeq_succ_le {β₀ ξ p : ℝ} (hβ₀ : 0 ≤ β₀) (hξ : 0 ≤ ξ)
     (hp : p ∈ Set.Ioo (0 : ℝ) 1) (t : ℕ) :
     penaltySeq β₀ ξ p (t + 1) ≤ (1 + ξ) * penaltySeq β₀ ξ p t := by
@@ -470,7 +470,7 @@ theorem modAugLagQ_sub_min_eq (f : X → ℝ) (δ : X → EReal) (g : X → ℝ)
     _ = U * (α - Real.sqrt (d x) / U) ^ 2 := by field_simp [hU0]; ring
 
 /-- Unique minimization of `α ↦ modAugLagQ` at `α* = √(d x) / U` and reciprocity
-`modAugLagD = -1 / modAugLagQ α*` when `d x > 0` and `U > 0` (`main.tex:421`). -/
+`modAugLagD = -1 / modAugLagQ α*` when `d x > 0` and `U > 0` (`main.tex:449`). -/
 theorem modAugLagQ_min_alpha_eq_neg_inv_modAugLagD (f : X → ℝ) (δ : X → EReal) (g : X → ℝ)
     (A : X →L[ℝ] Y) (h : Y → ℝ) (d : X → ℝ) (x : X) (y z : Y) (β μ : ℝ)
     (hd : 0 < d x) (hU : 0 < modAugNumReal f δ g A h x y z β μ) :

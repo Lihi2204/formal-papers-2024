@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Barquero-Sanchez, Jimmy Calvo-Monge,
-   "The density and distribution of CM elliptic curves over Q", arXiv:2411.13526,
-   https://arxiv.org/abs/2411.13526, DOI: https://doi.org/10.1016/j.jmaa.2024.129192. Original
-   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   "The density and distribution of CM elliptic curves over Q", arXiv:2411.13526v1,
+   https://arxiv.org/abs/2411.13526v1, DOI: https://doi.org/10.1016/j.jmaa.2024.129192. Original
+   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ Formalizes $k$-free integer counts, the secant parametrization and integral-poin
 cuspidal cubics $\mathcal{C}_a : y^2 = a x^3$, the thirteen-stratum decomposition of
 $\mathcal{E}^{\mathrm{cm}}$, fixed-$j$ and total CM asymptotics,
 $d(\mathcal{E}^{\mathrm{cm}}) = 0$ in $\mathcal{E}$, and $100\%$ concentration at $j = 0$ for
-Barquero-Sanchez and Calvo-Monge (`arXiv:2411.13526`,
+Barquero-Sanchez and Calvo-Monge (`arXiv:2411.13526v1`,
 `Densities.tex`, lines 310–477, 701–938).
 
 ## Main declarations
@@ -58,34 +58,30 @@ Barquero-Sanchez and Calvo-Monge (`arXiv:2411.13526`,
 
 ## Source correspondence
 
-- `\label{thm:density-k-free-integers}`: `abs_kFreeCount_sub_le`, `isBigO_kFreeCount_sub`.
-- `\label{fig:cuspidal-cubic}`, `\label{eq:cuspidal-diophantine}`,
-  `\label{lemma:technical_lemma}`, `\label{eq:integral-points-bound}`,
-  `\label{eq:bound_lemma_1}`: `cuspidalCubic`, `cuspidalCubicInt`, `cuspidalCubicEquiv`,
+- Proposition 2.2: `abs_kFreeCount_sub_le`, `isBigO_kFreeCount_sub`.
+- Figure 1, Eq. `(2.13)`, Lemma 2.3, Eq. `(2.10)`, Eq. `(2.11)`:
+  `cuspidalCubic`, `cuspidalCubicInt`, `cuspidalCubicEquiv`,
   `cuspidalCubicInt_diophantine`, `ncard_cuspidalCubicInt_ne_zero_le`,
   `ncard_cuspidalCubicInt_le`, `isBigO_cuspidalCubicInt_ncard`.
-- `\label{eqn:decomposition_cm_elliptic_curves}`, `\label{eq:Ecm-decomposition}`:
+- Eqs. `(1.7)` and `(2.16)`:
   `cmMinimalShortCurves_eq_biUnion`, `ncard_cmMinimalShortCurvesLe_eq_sum`.
-- `\label{thm:asymptotic-count-cm-elliptic-curves}`,
-  `\label{theo:size_of_cm_elliptic_curves_j_inv}`: `ncard_minimalShortCurvesOfJLe_zero`,
+- Theorems 1.3, 1.6, and 2.4: `ncard_minimalShortCurvesOfJLe_zero`,
   `ncard_minimalShortCurvesOfJLe_1728`, `isBigO_minimalShortCurvesOfJLe_ne_ncard`,
   `isBigO_minimalShortCurvesOfJLe_ncard`, `isBigO_cmMinimalShortCurvesLe_ncard_sub`.
-- `\label{thm:density-of-cm-elliptic-curves}`, `\label{thm:density-j-0}`,
-  `\label{theo:density_of_cm_elliptic_curves}`,
-  `\label{theo:distribution_of_cm_elliptic_curves}`:
+- Theorems 1.1, 1.5, 2.5, and 2.6:
   `hasCurveNaturalDensity_cmMinimalShortCurves`,
   `hasNaturalDensityIn_cmMinimalShortCurvesLe_zero`.
 
 ## Formalization notes
 
-- `(2.10)` (`\label{eq:integral-points-bound}`, `Densities.tex` lines 717–719):
+- Eq. `(2.10)` (`Densities.tex` lines 717–719):
   `cuspidalCubicInt_one_le_one`, `ncard_cuspidalCubicInt_one_le_one`,
   `not_ncard_cuspidalCubicInt_le_two_mul_sigma_zero` disprove the missing $+ 1$ cusp term at
   $p = q = T = 1$; repaired in `ncard_cuspidalCubicInt_ne_zero_le` and `ncard_cuspidalCubicInt_le`.
-- `(2.24)` (`Densities.tex` lines 880–882): `two_div_two_rpow_two_thirds` and
+- Eq. `(2.24)` (`Densities.tex` lines 880–882): `two_div_two_rpow_two_thirds` and
   `not_isBigO_minimalShortCurvesOfJLe_1728_ncard_sub_sqrt_two` refute $2^{1/2}/\zeta(4)$ in
   place of $2^{1/3}/\zeta(4)$.
-- `(2.25)` (`\label{eq:cuspidal-cubic}`, `Densities.tex` lines 890–892):
+- Eq. `(2.25)` (`Densities.tex` lines 890–892):
   `not_mem_cuspidalCubicInt_unscaled_table3` refutes $(1728 - 4j)/(27j)$ on $E_{-15,22}$;
   repaired in `j_shortCurve_eq_iff_mem_cuspidalCubicInt`.
 -/

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jurgis Kemeklis, "Fertility Numbers of
-   Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps", arXiv:2408.05378 (v1),
-   https://arxiv.org/abs/2408.05378v1. Original paper copyright (c) 2024 the author(s), licensed
+   Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps", arXiv:2408.05378 (v2),
+   https://arxiv.org/abs/2408.05378v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -13,11 +13,11 @@ public import Mathlib.Data.List.Sublists
 public import Papers.arxiv_2408_05378.Defs
 
 /-!
-# Pop-Indexed Execution Machine Invariants (`arXiv:2408.05378v1`, Sections 2–3)
+# Pop-Indexed Execution Machine Invariants (`arXiv:2408.05378v2`, Sections 2–3)
 
 Establishes the structural execution invariants of `stateAfterPops`, `croAux`, `runState`, and
 `stackCombination` underlying the proofs of Lemmas 3.1–3.4 and Theorems 3.7–3.10 in
-`arXiv:2408.05378v1`: pop-count additivity, reachability via `consecutiveStackSortAux`, output
+`arXiv:2408.05378v2`: pop-count additivity, reachability via `consecutiveStackSortAux`, output
 prefix extraction (`outRev_stateAfterPops_eq_take`), the combination sublist invariant
 (`sublist_stackCombination_stateAfterPops`), zero-`CRO` flush reversal
 (`runState_of_croAux_eq_zero`), single-`CRO`-pop decomposition (`exists_one_croPop_step`), and the
@@ -32,7 +32,7 @@ stack barrier invariant (`not_mem_below_next_pop`).
 
 ## Source correspondence
 
-Supports the execution-trace arguments in `proofs.tex` of `arXiv:2408.05378v1`.
+Supports the execution-trace arguments in `proofs.tex` of `arXiv:2408.05378v2`.
 
 ## Formalization Notes
 

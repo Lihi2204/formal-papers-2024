@@ -20,31 +20,30 @@ import Mathlib.Algebra.Polynomial.SpecificDegree
 /-!
 # Classification of Equivalent Constacyclic Codes over Small Finite Fields
 
-Formalization of Section 3 of Dastbasteh, Padashnick, Crespo, Grassl, and
+Formalization of Section 4 of Dastbasteh, Padashnick, Crespo, Grassl, and
 Sharafi (`arXiv:2403.04600v1`), proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **$\mathbb{F}_3$ (`ZMod 3`)**: equivalence graph `Figure F1` (`equivGraph_F3_edge`) and
+1. **$\mathbb{F}_3$ (`ZMod 3`)**: equivalence graph `Figure 1` (`equivGraph_F3_edge`) and
    non-equivalence counterexample at `n = 10` (`16` cyclic vs `8` $2$-constacyclic codes,
    `not_equiv_zmod3_10`).
 2. **$\mathbb{F}_4$ (`GaloisField 2 2`)**: existence of a primitive cube root `ω` satisfying
-   `ω ^ 2 + ω + 1 = 0` and equivalence graph `Figure F2` (`equivGraph_F4_omega_sq`,
+   `ω ^ 2 + ω + 1 = 0` and equivalence graph `Figure 2` (`equivGraph_F4_omega_sq`,
    `equivGraph_F4_one_omega`, `equivGraph_F4_one_omega_sq`).
-3. **$\mathbb{F}_5$ (`ZMod 5`)**: equivalence graph `Figure F3`, `proposition_F5_2_4`, sharp
+3. **$\mathbb{F}_5$ (`ZMod 5`)**: equivalence graph `Figure 3`, `proposition_F5_2_4`, sharp
    non-equivalence counterexample at `n = 12` (`8` $2$-constacyclic vs `64` $4$-constacyclic
    codes, `not_equiv_zmod5_12`), and the `gcd(n, 4) ∈ {1, 2}` edge
    (`equivGraph_F5_four_one_of_gcd`).
-4. **$\mathbb{F}_7$ (`ZMod 7`)**: equivalence graph `Figure F4` and `proposition_F7` (`(i)` and
+4. **$\mathbb{F}_7$ (`ZMod 7`)**: equivalence graph `Figure 4` and `proposition_F7` (`(i)` and
    `(ii)`).
 
 ## Source correspondence
 
 * `arXiv:2403.04600`
   `Equivalence_of_constacyclic_codes_with_shift_constants_of_different_orders.tex`:
-  Section 3 (`\label{S3}`, lines 468–681), Figure `F1` (lines 495–505), `n = 10` example
-  (lines 511–526), Figure `F2` (lines 540–552), Proposition `\label{Thm F_5 (2,4)}`
-  (lines 566–572), `n = 12` example (lines 578–582), Figure `F3` (lines 592–605),
-  Proposition `\label{propF_7}` (lines 628–658), Figure `F4` (lines 665–681).
+  Section 4 (lines 468–681), Figure 1 (lines 495–505), Example 4.1 (`n = 10`, lines 511–526),
+  Figure 2 (lines 540–552), Proposition 4.2 (lines 566–572), Example 4.3 (`n = 12`, lines
+  578–582), Figure 3 (lines 592–605), Proposition 4.4 (lines 628–658), Figure 4 (lines 665–681).
 
 ## Formalization Notes
 
@@ -178,7 +177,7 @@ theorem orderOf_zmod3Two : orderOf zmod3Two = 2 := by
   rw [zmod3Two_def, orderOf_eq_iff (by decide)]
   exact ⟨by decide, fun m hm hm0 ↦ by interval_cases m; decide⟩
 
-/-- Figure `F1`: over `ZMod 3`, whenever `0 < n`, `Nat.Coprime n 3`, and
+/-- Figure 1: over `ZMod 3`, whenever `0 < n`, `Nat.Coprime n 3`, and
 `Nat.Coprime n 2`, cyclic (`1`-constacyclic) and `2`-constacyclic codes of length `n` are
 monomially equivalent. -/
 theorem equivGraph_F3_edge {n : ℕ} (hn : 0 < n) (hcop3 : Nat.Coprime n 3)
@@ -337,7 +336,7 @@ theorem orderOf_eq_three_of_sq_add_self_add_one_eq_zero {ω : (GaloisField 2 2)�
         _ = 1 := h3'
     exact hne1 h1'
 
-/-- Figure `F2`: over `GaloisField 2 2`, `ω`-constacyclic and `ω ^ 2`-constacyclic
+/-- Figure 2: over `GaloisField 2 2`, `ω`-constacyclic and `ω ^ 2`-constacyclic
 codes of length `n` are monomially equivalent (`0 < n`, `Nat.Coprime n 4`). -/
 theorem equivGraph_F4_omega_sq {ω : (GaloisField 2 2)ˣ}
     (hω : (ω : GaloisField 2 2) ^ 2 + ω + 1 = 0) {n : ℕ} (hn : 0 < n)
@@ -354,7 +353,7 @@ theorem equivGraph_F4_omega_sq {ω : (GaloisField 2 2)ˣ}
       orderOf_eq_three_of_sq_add_self_add_one_eq_zero hω2]
   exact monomiallyEquivalent_of_orderOf_eq hn (by simpa [hcard] using hcop) hord
 
-/-- Figure `F2`: over `GaloisField 2 2`, whenever `0 < n`, `Nat.Coprime n 4`, and
+/-- Figure 2: over `GaloisField 2 2`, whenever `0 < n`, `Nat.Coprime n 4`, and
 `Nat.Coprime n 3`, cyclic and `ω`-constacyclic codes of length `n` are monomially equivalent. -/
 theorem equivGraph_F4_one_omega {ω : (GaloisField 2 2)ˣ}
     (hω : (ω : GaloisField 2 2) ^ 2 + ω + 1 = 0) {n : ℕ} (hn : 0 < n)
@@ -368,7 +367,7 @@ theorem equivGraph_F4_one_omega {ω : (GaloisField 2 2)ˣ}
   exact (monomiallyEquivalent_one_of_coprime_orderOf hn
     (by simpa [hcard] using hcop4) hcopa).symm
 
-/-- Figure `F2`: over `GaloisField 2 2`, whenever `0 < n`, `Nat.Coprime n 4`, and
+/-- Figure 2: over `GaloisField 2 2`, whenever `0 < n`, `Nat.Coprime n 4`, and
 `Nat.Coprime n 3`, cyclic and `ω ^ 2`-constacyclic codes of length `n` are monomially
 equivalent. -/
 theorem equivGraph_F4_one_omega_sq {ω : (GaloisField 2 2)ˣ}
@@ -404,14 +403,14 @@ theorem orderOf_zmod5Four : orderOf zmod5Four = 2 := by
   rw [zmod5Four_def, orderOf_eq_iff (by decide)]
   exact ⟨by decide, fun m hm hm0 ↦ by interval_cases m; decide⟩
 
-/-- Figure `F3`: `2`-constacyclic and `3`-constacyclic codes of length `n` over
+/-- Figure 3: `2`-constacyclic and `3`-constacyclic codes of length `n` over
 `ZMod 5` are monomially equivalent (`0 < n`, `Nat.Coprime n 5`). -/
 theorem equivGraph_F5_two_three {n : ℕ} (hn : 0 < n) (hcop5 : Nat.Coprime n 5) :
     AreConstacyclicFamiliesMonomiallyEquivalent (F := ZMod 5) n zmod5Two zmod5Three :=
   monomiallyEquivalent_of_orderOf_eq hn (by simpa [ZMod.card] using hcop5)
     (orderOf_zmod5Two.trans orderOf_zmod5Three.symm)
 
-/-- Figure `F3`: cyclic and `2`-constacyclic codes of length `n` over `ZMod 5` are
+/-- Figure 3: cyclic and `2`-constacyclic codes of length `n` over `ZMod 5` are
 monomially equivalent when `0 < n`, `Nat.Coprime n 5`, and `Nat.Coprime n 2`. -/
 theorem equivGraph_F5_one_two {n : ℕ} (hn : 0 < n) (hcop5 : Nat.Coprime n 5)
     (hcop2 : Nat.Coprime n 2) :
@@ -422,7 +421,7 @@ theorem equivGraph_F5_one_two {n : ℕ} (hn : 0 < n) (hcop5 : Nat.Coprime n 5)
   exact (monomiallyEquivalent_one_of_coprime_orderOf hn
     (by simpa [ZMod.card] using hcop5) hcop4).symm
 
-/-- Figure `F3`: cyclic and `4`-constacyclic codes of length `n` over `ZMod 5` are
+/-- Figure 3: cyclic and `4`-constacyclic codes of length `n` over `ZMod 5` are
 monomially equivalent when `0 < n`, `Nat.Coprime n 5`, and `Nat.Coprime n 2`. -/
 theorem equivGraph_F5_one_four {n : ℕ} (hn : 0 < n) (hcop5 : Nat.Coprime n 5)
     (hcop2 : Nat.Coprime n 2) :
@@ -446,7 +445,7 @@ theorem proposition_F5_2_4 {n : ℕ} (hn : 0 < n) (hcop5 : Nat.Coprime n 5)
   exact (monomiallyEquivalent_of_orderOf_dvd hdvd hn
     (by simpa [ZMod.card] using hcop5) hcop4).symm
 
-/-- Figure `F3`: when `0 < n`, `Nat.Coprime n 5`, and `Nat.gcd n 4 ∈ {1, 2}`,
+/-- Figure 3: when `0 < n`, `Nat.Coprime n 5`, and `Nat.gcd n 4 ∈ {1, 2}`,
 `4`-constacyclic and cyclic codes of length `n` over `ZMod 5` are monomially equivalent. -/
 theorem equivGraph_F5_four_one_of_gcd {n : ℕ} (hn : 0 < n) (hcop5 : Nat.Coprime n 5)
     (hgcd : Nat.gcd n 4 = 1 ∨ Nat.gcd n 4 = 2) :
@@ -620,21 +619,21 @@ theorem orderOf_zmod7Six : orderOf zmod7Six = 2 := by
   rw [zmod7Six_def, orderOf_eq_iff (by decide)]
   exact ⟨by decide, fun m hm hm0 ↦ by interval_cases m; decide⟩
 
-/-- Figure `F4`: `2`-constacyclic and `4`-constacyclic codes of length `n` over
+/-- Figure 4: `2`-constacyclic and `4`-constacyclic codes of length `n` over
 `ZMod 7` are monomially equivalent (`0 < n`, `Nat.Coprime n 7`). -/
 theorem equivGraph_F7_two_four {n : ℕ} (hn : 0 < n) (hcop7 : Nat.Coprime n 7) :
     AreConstacyclicFamiliesMonomiallyEquivalent (F := ZMod 7) n zmod7Two zmod7Four :=
   monomiallyEquivalent_of_orderOf_eq hn (by simpa [ZMod.card] using hcop7)
     (orderOf_zmod7Two.trans orderOf_zmod7Four.symm)
 
-/-- Figure `F4`: `3`-constacyclic and `5`-constacyclic codes of length `n` over
+/-- Figure 4: `3`-constacyclic and `5`-constacyclic codes of length `n` over
 `ZMod 7` are monomially equivalent (`0 < n`, `Nat.Coprime n 7`). -/
 theorem equivGraph_F7_three_five {n : ℕ} (hn : 0 < n) (hcop7 : Nat.Coprime n 7) :
     AreConstacyclicFamiliesMonomiallyEquivalent (F := ZMod 7) n zmod7Three zmod7Five :=
   monomiallyEquivalent_of_orderOf_eq hn (by simpa [ZMod.card] using hcop7)
     (orderOf_zmod7Three.trans orderOf_zmod7Five.symm)
 
-/-- Figure `F4`: cyclic and `2`-constacyclic codes of length `n` over `ZMod 7` are
+/-- Figure 4: cyclic and `2`-constacyclic codes of length `n` over `ZMod 7` are
 monomially equivalent when `0 < n`, `Nat.Coprime n 7`, and `Nat.Coprime n 3`. -/
 theorem equivGraph_F7_one_two {n : ℕ} (hn : 0 < n) (hcop7 : Nat.Coprime n 7)
     (hcop3 : Nat.Coprime n 3) :
@@ -643,7 +642,7 @@ theorem equivGraph_F7_one_two {n : ℕ} (hn : 0 < n) (hcop7 : Nat.Coprime n 7)
   exact (monomiallyEquivalent_one_of_coprime_orderOf hn
     (by simpa [ZMod.card] using hcop7) hcopa).symm
 
-/-- Figure `F4`: cyclic and `3`-constacyclic codes of length `n` over `ZMod 7` are
+/-- Figure 4: cyclic and `3`-constacyclic codes of length `n` over `ZMod 7` are
 monomially equivalent when `0 < n`, `Nat.Coprime n 7`, and `Nat.Coprime n 6`. -/
 theorem equivGraph_F7_one_three {n : ℕ} (hn : 0 < n) (hcop7 : Nat.Coprime n 7)
     (hcop6 : Nat.Coprime n 6) :
@@ -652,7 +651,7 @@ theorem equivGraph_F7_one_three {n : ℕ} (hn : 0 < n) (hcop7 : Nat.Coprime n 7)
   exact (monomiallyEquivalent_one_of_coprime_orderOf hn
     (by simpa [ZMod.card] using hcop7) hcopa).symm
 
-/-- Figure `F4`: cyclic and `6`-constacyclic codes of length `n` over `ZMod 7` are
+/-- Figure 4: cyclic and `6`-constacyclic codes of length `n` over `ZMod 7` are
 monomially equivalent when `0 < n`, `Nat.Coprime n 7`, and `Nat.Coprime n 2`. -/
 theorem equivGraph_F7_one_six {n : ℕ} (hn : 0 < n) (hcop7 : Nat.Coprime n 7)
     (hcop2 : Nat.Coprime n 2) :
@@ -667,7 +666,7 @@ private lemma zmod7Three_zpowers_eq_top : Subgroup.zpowers zmod7Three = ⊤ := b
   fin_cases x <;> [exact ⟨0, by decide⟩; exact ⟨2, by decide⟩; exact ⟨1, by decide⟩;
     exact ⟨4, by decide⟩; exact ⟨5, by decide⟩; exact ⟨3, by decide⟩]
 
-/-- Proposition (`\label{propF_7}`, part `(i)`): over `ZMod 7`, if `0 < n`, `Nat.Coprime n 7`,
+/-- Proposition 4.4, part `(i)`: over `ZMod 7`, if `0 < n`, `Nat.Coprime n 7`,
 and `Nat.Coprime n 2`, then `2`-constacyclic and `3`-constacyclic codes of length `n` are
 monomially equivalent. -/
 theorem proposition_F7_i {n : ℕ} (hn : 0 < n) (hcop7 : Nat.Coprime n 7)
@@ -695,7 +694,7 @@ theorem proposition_F7_i {n : ℕ} (hn : 0 < n) (hcop7 : Nat.Coprime n 7)
         (by simpa [ZMod.card] using hm3) (by decide)
     exact (equivGraph_F7_two_four hn hcop7).trans h43
 
-/-- Proposition (`\label{propF_7}`, part `(ii)`): over `ZMod 7`, if `0 < n`, `Nat.Coprime n 7`,
+/-- Proposition 4.4, part `(ii)`: over `ZMod 7`, if `0 < n`, `Nat.Coprime n 7`,
 and `Nat.Coprime n 3`, then `3`-constacyclic and `6`-constacyclic codes of length `n` are
 monomially equivalent. -/
 theorem proposition_F7_ii {n : ℕ} (hn : 0 < n) (hcop7 : Nat.Coprime n 7)

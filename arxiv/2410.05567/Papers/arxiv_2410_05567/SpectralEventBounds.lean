@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zifeng Zhang, Peng Ding, Wen Zhou, Haonan
    Wang, "With random regressors, least squares inference is robust to correlated errors with
-   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v1. Original
+   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ $Z$-event (`(Zᵀ Z)⁻¹` eigenvalue brackets together with `vᵀ Z Zᵀ v ≤ 
 
 ## Source correspondence
 
-From `ArxivVersionFinal.tex` (`arXiv:2410.05567v1`):
+From `ArxivVersionFinal.tex` (`arXiv:2410.05567v2`):
 - Lines 2368--2468 (Proof of Theorem 2.1, Step 2 good-event estimates).
 - Lines 2744--2863 (Proof of Lemma S.20).
 -/

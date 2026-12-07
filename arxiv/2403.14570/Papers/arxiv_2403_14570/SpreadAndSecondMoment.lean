@@ -1,30 +1,20 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Li Tuobang, "Robust estimations from
-   distribution structures: II. Central Moments", arXiv:2403.14570,
-   https://arxiv.org/abs/2403.14570. Original paper copyright (c) 2024 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Li Tuobang, "Robust estimations from distribution
-structures: II. Central Moments", arXiv:2403.14570 (2024-03-20), https://arxiv.org/abs/2403.14570.
-Original paper copyright (c) 2024 Li Tuobang, licensed under CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
-https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
-proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
+structures: II. Central Moments", arXiv:2403.14570v4 (2024-09-11),
+https://arxiv.org/abs/2403.14570. Original paper copyright (c) 2024 Li Tuobang, licensed under
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
+of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+and proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
 See README.md.
 -/
 
 public import PaperLib.Probability.Distributions.Unimodal.Basic
 public import PaperLib.Probability.Distributions.Unimodal.HodgesLehmann
 public import PaperLib.Statistics.Estimation.CentralMomentKernel.Basic
-public import Mathlib.Data.Fin.Tuple.Sort
+import Mathlib.Data.Fin.Tuple.Sort
 
 /-!
 # Bickel–Lehmann Spread Estimators and the Second Central Moment Kernel Distribution
@@ -57,7 +47,8 @@ the second central moment kernel distribution of a unimodal probability distribu
    unconditional and `{p | p.1 < p.2}`-conditioned laws of `(p.1 - p.2) ^ 2 / 2`, admits Lebesgue
    density `halfSqDiffDensity (diffConvDensity f)` supported on `(0, ∞)` and antitone on `(0, ∞)`,
    and satisfies the `γ`-quantile density ordering (`0 ≤ γ`), instantiated concretely on both
-   `expMeasure 1` and `gaussianReal 0 1`, along with the `γ = 0` boundary counterexample
+   `expMeasure 1` and `gaussianReal 0 1`, along with the `w → 0⁺` density pole behavior
+   `tendsto_halfSqDiffDensity_gaussianReal_zero_one_atTop` and the boundary obstruction
    `secondCentralMomentKernelLaw_gaussianReal_zero_one_zero_boundary_failure`.
 
 ## Main declarations
@@ -107,15 +98,17 @@ the second central moment kernel distribution of a unimodal probability distribu
   `secondCentralMomentKernelLaw_gamma_ordered_of_pos_of_isUnimodalPDF`,
   `secondCentralMomentKernelLaw_expMeasure_one_gamma_ordered`,
   `secondCentralMomentKernelLaw_gaussianReal_zero_one_gamma_ordered`,
+  `tendsto_halfSqDiffDensity_atTop_of_continuousAt_pos`,
+  `tendsto_halfSqDiffDensity_gaussianReal_zero_one_atTop`,
   `secondCentralMomentKernelLaw_gaussianReal_zero_one_zero_boundary_failure`.
 
 ## Source correspondence
 
-- `arXiv:2403.14570` (`PNAS-template-main.tex`, lines 123–146):
-  - `\label{eq:1}` (lines 125–130): `bickelLehmannOrderSpread`, `bickelLehmannOrderSpread_def`,
+- `arXiv:2403.14570v4` (`PNAS-template-main.tex`, lines 123–146):
+  - Eq. (1) (lines 125–130): `bickelLehmannOrderSpread`, `bickelLehmannOrderSpread_def`,
     `bickelLehmannOrderSpread_comp_perm`, `bickelLehmannOrderSpread_add_const`,
     `bickelLehmannOrderSpread_const_mul_nonneg`, `bickelLehmannOrderSpread_smul_nonneg`.
-  - `\label{eq:2}` and untrimmed standard-deviation identity (lines 133–135):
+  - Eq. (2) and untrimmed standard-deviation identity (lines 133–135):
     `pairwiseDiffPseudosample`, `sortedPairwiseDiffs`, `bickelLehmannPairwiseSpread`,
     `bickelLehmannPairwiseSpread_zero`, `sum_orderEmb_sub_sq_eq`,
     `empiricalUStat_heffernanKernel_two_eq`.
@@ -124,7 +117,7 @@ the second central moment kernel distribution of a unimodal probability distribu
   - `1 / √2` trimmed standard deviation normalization and `heffernanKernel 2` summands (line 140):
     `trimmedUStdDev`, `trimmedUStdDev_zero`, `inv_sqrt_two_mul_sortedPairwiseDiffs_sq`,
     `pairwiseDiffPseudosample_sq_div_two_eq_heffernanKernel`, `trimmedUStdDev_eq_half_sq_sum`.
-  - `\label{scmkdti}` (line 142): `secondCentralMomentKernelLaw`,
+  - Theorem 0.1 (line 142): `secondCentralMomentKernelLaw`,
     `pairwise_diff_and_cond_lt_structure_of_isUnimodalPDF`,
     `secondCentralMomentKernelLaw_eq_withDensity_of_isUnimodalPDF`,
     `secondCentralMomentKernelLaw_eq_cond_lt_of_isUnimodalPDF`,
@@ -136,22 +129,26 @@ the second central moment kernel distribution of a unimodal probability distribu
     `secondCentralMomentKernelLaw_gamma_ordered_of_pos_of_isUnimodalPDF`,
     `secondCentralMomentKernelLaw_expMeasure_one_gamma_ordered`,
     `secondCentralMomentKernelLaw_gaussianReal_zero_one_gamma_ordered`,
+    `tendsto_halfSqDiffDensity_atTop_of_continuousAt_pos`,
+    `tendsto_halfSqDiffDensity_gaussianReal_zero_one_atTop`,
     `secondCentralMomentKernelLaw_gaussianReal_zero_one_zero_boundary_failure`.
 
 ## Formalization Notes
 
-- At the boundary parameter `γ = 0` in `\label{scmkdti}`, the lower quantile level `γ * ε = 0`
+- At the boundary parameter `γ = 0` in Theorem 0.1, the lower quantile level `γ * ε = 0`
   evaluates to the left support endpoint `0`, where the transformed Lebesgue density
-  `w ↦ 2 * g (√(2 * w)) / √(2 * w)` diverges as `w → 0⁺` whenever `g 0 > 0` is continuous at `0`
-  (and takes `0` at `w = 0` under extension by zero off `(0, ∞)`). The quantile ordering
-  `0 ≤ ν.quantile (γ * ε) ≤ ν.quantile (1 - ε)` holds unconditionally for all `γ ≥ 0` and
-  `ε ∈ (0, 1 / (1 + γ))`, while the finite real density inequality
+  `w ↦ 2 * g (√(2 * w)) / √(2 * w)` diverges to `+∞` as `w → 0⁺` whenever `g 0 > 0` is
+  continuous at `0` (`tendsto_halfSqDiffDensity_gaussianReal_zero_one_atTop`), so no real-valued
+  extension `f : ℝ → ℝ` agreeing with `h₂` on `(0, ∞)` can stay bounded above near `0` or remain
+  antitone on `[0, ∞)` (`secondCentralMomentKernelLaw_gaussianReal_zero_one_zero_boundary_failure`),
+  while under standard real-valued totalization `halfSqDiffDensity` vanishes for `w ≤ 0`. The
+  quantile ordering `0 ≤ ν.quantile (γ * ε) ≤ ν.quantile (1 - ε)` holds unconditionally for all
+  `γ ≥ 0` and `ε ∈ (0, 1 / (1 + γ))`, and the finite `ℝ`-valued density inequality
   `h₂ (ν.quantile (1 - ε)) ≤ h₂ (ν.quantile (γ * ε))` holds whenever `0 < ν.quantile (γ * ε)`,
-  and in particular unconditionally for every `γ > 0` and `ε ∈ (0, 1 / (1 + γ))` (refuted at
-  `γ = 0` by `secondCentralMomentKernelLaw_gaussianReal_zero_one_zero_boundary_failure`).
+  and in particular unconditionally for every `γ > 0` and `ε ∈ (0, 1 / (1 + γ))`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -170,11 +167,11 @@ def sampleOrderStat {n : ℕ} (X : Fin n → ℝ) : Fin n → ℝ := X ∘ Tuple
 
 /-- Function-level unfolding of `ProbabilityTheory.sampleOrderStat`. -/
 theorem sampleOrderStat_def {n : ℕ} (X : Fin n → ℝ) :
-    sampleOrderStat X = X ∘ Tuple.sort X := rfl
+    sampleOrderStat X = X ∘ Tuple.sort X := by rfl
 
 @[simp, grind =]
 theorem sampleOrderStat_apply {n : ℕ} (X : Fin n → ℝ) (k : Fin n) :
-    sampleOrderStat X k = X (Tuple.sort X k) := rfl
+    sampleOrderStat X k = X (Tuple.sort X k) := by rfl
 
 /-- `sampleOrderStat X` is monotone nondecreasing on `Fin n`. -/
 theorem monotone_sampleOrderStat {n : ℕ} (X : Fin n → ℝ) : Monotone (sampleOrderStat X) :=
@@ -219,7 +216,7 @@ theorem sampleOrderStat_smul_nonneg {n : ℕ} {c : ℝ} (hc : 0 ≤ c) (X : Fin 
 def sampleMean {n : ℕ} (X : Fin n → ℝ) : ℝ := (n : ℝ)⁻¹ * ∑ i : Fin n, X i
 /-- Definitional unfolding of `ProbabilityTheory.sampleMean`. -/
 theorem sampleMean_def {n : ℕ} (X : Fin n → ℝ) :
-    sampleMean X = (n : ℝ)⁻¹ * ∑ i : Fin n, X i := rfl
+    sampleMean X = (n : ℝ)⁻¹ * ∑ i : Fin n, X i := by rfl
 /-- Permutation invariance of `sampleMean`. -/
 @[simp, grind =]
 theorem sampleMean_comp_perm {n : ℕ} (X : Fin n → ℝ) (σ : Equiv.Perm (Fin n)) :
@@ -245,7 +242,7 @@ def besselSampleVariance {n : ℕ} (X : Fin n → ℝ) : ℝ :=
 
 /-- Definitional unfolding of `ProbabilityTheory.besselSampleVariance`. -/
 theorem besselSampleVariance_def {n : ℕ} (X : Fin n → ℝ) :
-    besselSampleVariance X = ((n - 1 : ℕ) : ℝ)⁻¹ * ∑ i : Fin n, (X i - sampleMean X) ^ 2 := rfl
+    besselSampleVariance X = ((n - 1 : ℕ) : ℝ)⁻¹ * ∑ i : Fin n, (X i - sampleMean X) ^ 2 := by rfl
 
 /-- `besselSampleVariance X` is always nonnegative. -/
 theorem besselSampleVariance_nonneg {n : ℕ} (X : Fin n → ℝ) : 0 ≤ besselSampleVariance X :=
@@ -281,7 +278,7 @@ theorem besselSampleVariance_const_mul {n : ℕ} (c : ℝ) (X : Fin n → ℝ) :
 def besselSampleStdDev {n : ℕ} (X : Fin n → ℝ) : ℝ := √(besselSampleVariance X)
 /-- Definitional unfolding of `ProbabilityTheory.besselSampleStdDev`. -/
 theorem besselSampleStdDev_def {n : ℕ} (X : Fin n → ℝ) :
-    besselSampleStdDev X = √(besselSampleVariance X) := rfl
+    besselSampleStdDev X = √(besselSampleVariance X) := by rfl
 /-- `besselSampleStdDev X` is always nonnegative. -/
 theorem besselSampleStdDev_nonneg {n : ℕ} (X : Fin n → ℝ) : 0 ≤ besselSampleStdDev X :=
   Real.sqrt_nonneg _
@@ -440,7 +437,7 @@ theorem bickelLehmannOrderSpread_def {n : ℕ} (X : Fin n → ℝ) (ε : ℝ) :
         (∑ k ∈ Finset.univ.filter (fun k : Fin n ↦
             (n : ℝ) / 2 ≤ ((k : ℕ) + 1 : ℝ) ∧ ((k : ℕ) + 1 : ℝ) ≤ (n : ℝ) * (1 - ε)),
           (sampleOrderStat X k -
-            sampleOrderStat X ⟨n - 1 - (k : ℕ), by omega⟩) ^ 2) ^ (1 / 2 : ℝ) := rfl
+            sampleOrderStat X ⟨n - 1 - (k : ℕ), by omega⟩) ^ 2) ^ (1 / 2 : ℝ) := by rfl
 /-- Nonnegativity of `bickelLehmannOrderSpread X ε` for `ε ≤ 1 / 2`. -/
 theorem bickelLehmannOrderSpread_nonneg {n : ℕ} (X : Fin n → ℝ) {ε : ℝ} (hε : ε ≤ 1 / 2) :
     0 ≤ bickelLehmannOrderSpread X ε := by
@@ -479,6 +476,10 @@ theorem bickelLehmannOrderSpread_smul_nonneg {n : ℕ} {c : ℝ} (hc : 0 ≤ c) 
 def finChooseTwoEquivOrderEmb (n : ℕ) : Fin (n.choose 2) ≃ (Fin 2 ↪o Fin n) :=
   (Fintype.equivFinOfCardEq (card_orderEmbedding_fin 2 n)).symm
 
+lemma finChooseTwoEquivOrderEmb_def (n : ℕ) :
+    finChooseTwoEquivOrderEmb n =
+      (Fintype.equivFinOfCardEq (card_orderEmbedding_fin 2 n)).symm := by rfl
+
 /-- **Pairwise-difference pseudosample** of size $\binom{n}{2}$ associated with `X : Fin n → ℝ`,
 evaluating $X_{i_1} - X_{i_2}$ across all pairs $i_1 < i_2$. -/
 def pairwiseDiffPseudosample {n : ℕ} (X : Fin n → ℝ) (m : Fin (n.choose 2)) : ℝ :=
@@ -486,11 +487,11 @@ def pairwiseDiffPseudosample {n : ℕ} (X : Fin n → ℝ) (m : Fin (n.choose 2)
 /-- Function-level unfolding of `ProbabilityTheory.pairwiseDiffPseudosample`. -/
 theorem pairwiseDiffPseudosample_def {n : ℕ} (X : Fin n → ℝ) :
     pairwiseDiffPseudosample X =
-      fun m ↦ X (finChooseTwoEquivOrderEmb n m 0) - X (finChooseTwoEquivOrderEmb n m 1) := rfl
+      fun m ↦ X (finChooseTwoEquivOrderEmb n m 0) - X (finChooseTwoEquivOrderEmb n m 1) := by rfl
 @[simp, grind =]
 theorem pairwiseDiffPseudosample_apply {n : ℕ} (X : Fin n → ℝ) (m : Fin (n.choose 2)) :
     pairwiseDiffPseudosample X m =
-      X (finChooseTwoEquivOrderEmb n m 0) - X (finChooseTwoEquivOrderEmb n m 1) := rfl
+      X (finChooseTwoEquivOrderEmb n m 0) - X (finChooseTwoEquivOrderEmb n m 1) := by rfl
 /-- Translation invariance of `pairwiseDiffPseudosample`. -/
 @[simp]
 theorem pairwiseDiffPseudosample_add_const {n : ℕ} (X : Fin n → ℝ) (c : ℝ) :
@@ -517,7 +518,7 @@ def sortedPairwiseDiffs {n : ℕ} (X : Fin n → ℝ) : Fin (n.choose 2) → ℝ
   sampleOrderStat (pairwiseDiffPseudosample X)
 /-- Definitional unfolding of `ProbabilityTheory.sortedPairwiseDiffs`. -/
 theorem sortedPairwiseDiffs_def {n : ℕ} (X : Fin n → ℝ) :
-    sortedPairwiseDiffs X = sampleOrderStat (pairwiseDiffPseudosample X) := rfl
+    sortedPairwiseDiffs X = sampleOrderStat (pairwiseDiffPseudosample X) := by rfl
 /-- `sortedPairwiseDiffs X` is monotone nondecreasing on `Fin (n.choose 2)`. -/
 theorem monotone_sortedPairwiseDiffs {n : ℕ} (X : Fin n → ℝ) : Monotone (sortedPairwiseDiffs X) :=
   monotone_sampleOrderStat _
@@ -564,7 +565,7 @@ theorem bickelLehmannPairwiseSpread_def {n : ℕ} (X : Fin n → ℝ) (ε₀ γ 
         (∑ k ∈ Finset.univ.filter (fun k : Fin (n.choose 2) ↦
             (n.choose 2 : ℝ) * γ * ε₀ ≤ ((k : ℕ) + 1 : ℝ) ∧
               ((k : ℕ) + 1 : ℝ) ≤ (n.choose 2 : ℝ) * (1 - ε₀)),
-          (sortedPairwiseDiffs X k) ^ 2) ^ (1 / 2 : ℝ) :=
+          (sortedPairwiseDiffs X k) ^ 2) ^ (1 / 2 : ℝ) := by
   rfl
 
 /-- Nonnegativity of `bickelLehmannPairwiseSpread X ε₀ γ` whenever `ε₀ + γ * ε₀ ≤ 1`. -/
@@ -641,7 +642,7 @@ def trimmedUStdDev {n : ℕ} (X : Fin n → ℝ) (ε₀ γ : ℝ) : ℝ :=
   (√2)⁻¹ * bickelLehmannPairwiseSpread X ε₀ γ
 /-- Definitional unfolding of `ProbabilityTheory.trimmedUStdDev`. -/
 theorem trimmedUStdDev_def {n : ℕ} (X : Fin n → ℝ) (ε₀ γ : ℝ) :
-    trimmedUStdDev X ε₀ γ = (√2)⁻¹ * bickelLehmannPairwiseSpread X ε₀ γ := rfl
+    trimmedUStdDev X ε₀ γ = (√2)⁻¹ * bickelLehmannPairwiseSpread X ε₀ γ := by rfl
 /-- Nonnegativity of `trimmedUStdDev X ε₀ γ` whenever `ε₀ + γ * ε₀ ≤ 1`. -/
 theorem trimmedUStdDev_nonneg {n : ℕ} (X : Fin n → ℝ) {ε₀ γ : ℝ} (hε : ε₀ + γ * ε₀ ≤ 1) :
     0 ≤ trimmedUStdDev X ε₀ γ :=
@@ -736,7 +737,8 @@ def secondCentralMomentKernelLaw (μ : Measure ℝ) : Measure ℝ :=
 
 /-- Definitional unfolding of `ProbabilityTheory.secondCentralMomentKernelLaw`. -/
 theorem secondCentralMomentKernelLaw_def (μ : Measure ℝ) :
-    secondCentralMomentKernelLaw μ = (Measure.pi fun _ : Fin 2 ↦ μ).map (heffernanKernel 2) := rfl
+    secondCentralMomentKernelLaw μ =
+      (Measure.pi fun _ : Fin 2 ↦ μ).map (heffernanKernel 2) := by rfl
 
 /-- Under `MeasurableEquiv.finTwoArrow`, the coordinate difference pushforward of
 `Measure.pi (fun _ : Fin 2 ↦ μ)` coincides with `(μ.prod μ).map (fun p ↦ p.1 - p.2)`. -/
@@ -744,7 +746,7 @@ theorem map_pi_fin_two_sub_eq_map_prod (μ : Measure ℝ) [SigmaFinite μ] :
     (Measure.pi fun _ : Fin 2 ↦ μ).map (fun x : Fin 2 → ℝ ↦ x 0 - x 1) =
       (μ.prod μ).map (fun p : ℝ × ℝ ↦ p.1 - p.2) := by
   have hcomp : (fun x : Fin 2 → ℝ ↦ x 0 - x 1) =
-      (fun p : ℝ × ℝ ↦ p.1 - p.2) ∘ MeasurableEquiv.finTwoArrow := rfl
+      (fun p : ℝ × ℝ ↦ p.1 - p.2) ∘ MeasurableEquiv.finTwoArrow := by rfl
   rw [hcomp, ← Measure.map_map (by fun_prop) MeasurableEquiv.finTwoArrow.measurable,
     (measurePreserving_finTwoArrow μ).map_eq]
 
@@ -1009,17 +1011,88 @@ theorem secondCentralMomentKernelLaw_gaussianReal_zero_one_gamma_ordered :
   exact ⟨hmain.1, hmain.2.2.2.1, hmain.2.2.2.2.1,
     fun hγ hε ↦ secondCentralMomentKernelLaw_gamma_ordered_of_pos_of_isUnimodalPDF hf hμ hγ hε⟩
 
-/-- Boundary counterexample at `γ = 0` on the standard Gaussian law `gaussianReal 0 1`: at `γ = 0`
-and `ε = 1 / 2 ∈ (0, 1 / (1 + 0))`, the lower quantile level `0 * (1 / 2) = 0` evaluates to `0`,
-where `h₂ 0 = 0 < h₂ (ν.quantile (1 - 1 / 2))`, refuting the unguarded `γ = 0` boundary extension
-of the finite density inequality `h₂ (ν.quantile (1 - ε)) ≤ h₂ (ν.quantile (γ * ε))`. -/
+/-- **Left-endpoint pole of `halfSqDiffDensity`**: if `g : ℝ → ℝ` is continuous at `0` with
+`0 < g 0`, then `halfSqDiffDensity g w → +∞` as `w → 0⁺`, explaining why the `γ = 0` lower
+quantile `0` hits a `+∞` pole rather than a finite real density value. -/
+theorem tendsto_halfSqDiffDensity_atTop_of_continuousAt_pos {g : ℝ → ℝ}
+    (hg_cont : ContinuousAt g 0) (hg_pos : 0 < g 0) :
+    Tendsto (halfSqDiffDensity g) (𝓝[>] 0) atTop := by
+  have hsqrt_gt : Tendsto (fun w : ℝ ↦ √(2 * w)) (𝓝[>] 0) (𝓝[>] 0) := by
+    rw [tendsto_nhdsWithin_iff]
+    refine ⟨?_, eventually_mem_nhdsWithin.mono fun w hw ↦ Real.sqrt_pos.mpr (by linarith [hw.out])⟩
+    have h0 : Tendsto (fun w : ℝ ↦ √(2 * w)) (𝓝 0) (𝓝 (√(2 * 0))) :=
+      (continuous_sqrt.comp (continuous_const.mul continuous_id)).continuousAt.tendsto
+    simpa only [mul_zero, Real.sqrt_zero] using h0.mono_left nhdsWithin_le_nhds
+  have hnum : Tendsto (fun w : ℝ ↦ 2 * g (√(2 * w))) (𝓝[>] 0) (𝓝 (2 * g 0)) :=
+    (hg_cont.tendsto.comp (hsqrt_gt.mono_right nhdsWithin_le_nhds)).const_mul 2
+  have hinv : Tendsto (fun w : ℝ ↦ (√(2 * w))⁻¹) (𝓝[>] 0) atTop :=
+    tendsto_inv_nhdsGT_zero.comp hsqrt_gt
+  have hmul : Tendsto (fun w : ℝ ↦ 2 * g (√(2 * w)) * (√(2 * w))⁻¹) (𝓝[>] 0) atTop :=
+    hnum.pos_mul_atTop (by positivity) hinv
+  refine hmul.congr' ?_
+  filter_upwards [eventually_mem_nhdsWithin] with w hw
+  rw [halfSqDiffDensity_of_pos g hw, div_eq_mul_inv]
+
+/-- **Gaussian `w → 0⁺` density pole at the `γ = 0` boundary**: on the standard Gaussian law
+`gaussianReal 0 1`, `halfSqDiffDensity (diffConvDensity (gaussianPDFReal 0 1)) w → +∞` as
+`w → 0⁺`. -/
+theorem tendsto_halfSqDiffDensity_gaussianReal_zero_one_atTop :
+    Tendsto (halfSqDiffDensity (diffConvDensity (gaussianPDFReal 0 1))) (𝓝[>] 0) atTop := by
+  have hf := isUnimodalPDF_gaussianPDFReal 0 (v := 1) one_pos
+  have hbound : Integrable (fun x : ℝ ↦ gaussianPDFReal 0 1 x * gaussianPDFReal 0 1 0) :=
+    hf.integrable.mul_const _
+  have hcont : Continuous (diffConvDensity (gaussianPDFReal 0 1)) := by
+    rw [diffConvDensity_def]
+    refine continuous_of_dominated
+      (F := fun z x ↦ gaussianPDFReal 0 1 x * gaussianPDFReal 0 1 (x - z))
+      (bound := fun x ↦ gaussianPDFReal 0 1 x * gaussianPDFReal 0 1 0) ?_ ?_ hbound ?_
+    · intro z
+      exact (hf.measurable.mul
+        (hf.measurable.comp (measurable_id.sub_const z))).aestronglyMeasurable
+    · intro z
+      filter_upwards with x
+      rw [Real.norm_of_nonneg (mul_nonneg (hf.nonneg x) (hf.nonneg _))]
+      exact mul_le_mul_of_nonneg_left (hf.le_mode (x - z)) (hf.nonneg x)
+    · filter_upwards with x
+      have hgauss : Continuous (gaussianPDFReal 0 1) := by
+        unfold gaussianPDFReal
+        fun_prop
+      exact continuous_const.mul (hgauss.comp (continuous_const.sub continuous_id))
+  have hg_pos : 0 < diffConvDensity (gaussianPDFReal 0 1) 0 := by
+    rw [diffConvDensity_apply]
+    have hintg : Integrable (fun x : ℝ ↦ gaussianPDFReal 0 1 x * gaussianPDFReal 0 1 (x - 0)) := by
+      refine hbound.mono'
+        ((hf.measurable.mul (hf.measurable.comp (measurable_id.sub_const 0))).aestronglyMeasurable)
+        (Eventually.of_forall fun x ↦ ?_)
+      rw [Real.norm_of_nonneg (mul_nonneg (hf.nonneg x) (hf.nonneg _))]
+      exact mul_le_mul_of_nonneg_left (hf.le_mode (x - 0)) (hf.nonneg x)
+    rw [integral_pos_iff_support_of_nonneg
+      (fun x ↦ mul_nonneg (hf.nonneg x) (hf.nonneg _)) hintg]
+    have hsupp : Function.support (fun x : ℝ ↦
+        gaussianPDFReal 0 1 x * gaussianPDFReal 0 1 (x - 0)) = Set.univ := by
+      ext x
+      simp only [Function.mem_support, ne_eq, mul_eq_zero, not_or, Set.mem_univ, iff_true]
+      exact ⟨(gaussianPDFReal_pos 0 1 x one_ne_zero).ne',
+        (gaussianPDFReal_pos 0 1 (x - 0) one_ne_zero).ne'⟩
+    rw [hsupp]
+    simp
+  exact tendsto_halfSqDiffDensity_atTop_of_continuousAt_pos hcont.continuousAt hg_pos
+
+/-- **Boundary failure of real-valued density ordering at `γ = 0` (`w = 0`) on `gaussianReal 0 1`**:
+at `γ = 0` and `ε = 1 / 2 ∈ (0, 1 / (1 + 0))`, the lower quantile level `0 * (1 / 2) = 0` reaches
+the left support endpoint `0`, where `h₂` diverges to `+∞` as `w → 0⁺`
+(`tendsto_halfSqDiffDensity_gaussianReal_zero_one_atTop`). Consequently, for every real-valued
+function `f : ℝ → ℝ` agreeing with `h₂` on `(0, ∞)` (including `h₂` itself), there exists
+`w ∈ Set.Ioo 0 (ν.quantile (1 - 1 / 2))` with `f 0 < f w` (so `f` cannot be antitone on
+`[0, ∞)` or bounded above by `f 0` near `0`). -/
 theorem secondCentralMomentKernelLaw_gaussianReal_zero_one_zero_boundary_failure :
     let ν := secondCentralMomentKernelLaw (gaussianReal 0 1)
     let h₂ := halfSqDiffDensity (diffConvDensity (gaussianPDFReal 0 1))
     (0 : ℝ) ∈ Set.Ici 0 ∧ (1 / 2 : ℝ) ∈ Set.Ioo 0 (1 / (1 + (0 : ℝ))) ∧
-      h₂ (ν.quantile (0 * (1 / 2 : ℝ))) < h₂ (ν.quantile (1 - (1 / 2 : ℝ))) := by
+      ∀ f : ℝ → ℝ, (∀ w > 0, f w = h₂ w) →
+        ∃ w ∈ Set.Ioo 0 (ν.quantile (1 - (1 / 2 : ℝ))), f 0 < f w := by
   dsimp only
-  refine ⟨le_rfl, ⟨by norm_num, by norm_num⟩, ?_⟩
+  refine ⟨le_rfl, ⟨by norm_num, by norm_num⟩, fun f hf_eq ↦ ?_⟩
   have hf := isUnimodalPDF_gaussianPDFReal 0 (v := 1) one_pos
   have hμ : gaussianReal 0 1 =
       volume.withDensity (fun x ↦ ENNReal.ofReal (gaussianPDFReal 0 1 x)) := by
@@ -1028,32 +1101,14 @@ theorem secondCentralMomentKernelLaw_gaussianReal_zero_one_zero_boundary_failure
   have hq_pos : 0 < (secondCentralMomentKernelLaw (gaussianReal 0 1)).quantile (1 - (1 / 2 : ℝ)) :=
     hf.isSymmUnimodalPDF_diffConvDensity.quantile_withDensity_halfSqDiffDensity_pos
       hν ⟨by norm_num, by norm_num⟩
-  have h0 : halfSqDiffDensity (diffConvDensity (gaussianPDFReal 0 1))
-      ((secondCentralMomentKernelLaw (gaussianReal 0 1)).quantile (0 * (1 / 2 : ℝ))) = 0 := by
-    rw [zero_mul, Measure.quantile_of_nonpos _ le_rfl, halfSqDiffDensity_of_nonpos _ le_rfl]
-  rw [h0, halfSqDiffDensity_of_pos _ hq_pos]
-  set z : ℝ := √(2 * (secondCentralMomentKernelLaw (gaussianReal 0 1)).quantile (1 - (1 / 2 : ℝ)))
-  have hg_pos : 0 < diffConvDensity (gaussianPDFReal 0 1) z := by
-    rw [diffConvDensity_apply]
-    have hintg : Integrable (fun x : ℝ ↦ gaussianPDFReal 0 1 x * gaussianPDFReal 0 1 (x - z)) := by
-      refine (hf.integrable.const_mul (gaussianPDFReal 0 1 0)).mono' ?_ ?_
-      · exact (hf.measurable.mul
-          (hf.measurable.comp (measurable_id.sub_const z))).aestronglyMeasurable
-      · filter_upwards with x
-        rw [Real.norm_of_nonneg (mul_nonneg (hf.nonneg x) (hf.nonneg _))]
-        exact (mul_le_mul_of_nonneg_left (hf.le_mode (x - z)) (hf.nonneg x)).trans_eq
-          (mul_comm _ _)
-    rw [integral_pos_iff_support_of_nonneg
-      (fun x ↦ mul_nonneg (hf.nonneg x) (hf.nonneg _)) hintg]
-    have hsupp : Function.support (fun x : ℝ ↦
-        gaussianPDFReal 0 1 x * gaussianPDFReal 0 1 (x - z)) = Set.univ := by
-      ext x
-      simp only [Function.mem_support, ne_eq, mul_eq_zero, not_or, Set.mem_univ, iff_true]
-      exact ⟨(gaussianPDFReal_pos 0 1 x one_ne_zero).ne',
-        (gaussianPDFReal_pos 0 1 (x - z) one_ne_zero).ne'⟩
-    rw [hsupp]
-    simp
-  positivity
+  have hev_lt : ∀ᶠ w in 𝓝[>] (0 : ℝ),
+      w < (secondCentralMomentKernelLaw (gaussianReal 0 1)).quantile (1 - (1 / 2 : ℝ)) :=
+    nhdsWithin_le_nhds (Iio_mem_nhds hq_pos)
+  have hev_gt : ∀ᶠ w in 𝓝[>] (0 : ℝ),
+      f 0 < halfSqDiffDensity (diffConvDensity (gaussianPDFReal 0 1)) w :=
+    tendsto_halfSqDiffDensity_gaussianReal_zero_one_atTop (Ioi_mem_atTop (f 0))
+  obtain ⟨w, hw_pos, hw_lt, hw_gt⟩ := (eventually_mem_nhdsWithin.and (hev_lt.and hev_gt)).exists
+  exact ⟨w, ⟨hw_pos, hw_lt⟩, (hf_eq w hw_pos).symm ▸ hw_gt⟩
 
 end SecondCentralMomentKernelLaw
 

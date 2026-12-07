@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Valery V. Ryzhikov,
 "Around Krygin-Atkinson, Shneiberg theorems, the recurrence with zero integrals",
-arXiv:2411.13486 (v1), https://arxiv.org/abs/2411.13486.
+arXiv:2411.13486 (v2), https://arxiv.org/abs/2411.13486.
 Original paper copyright (c) 2024 Valery V. Ryzhikov, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import PaperLib.Dynamics.Ergodic.HopfDecomposition
 
 This module formalizes the discrete-time cylindrical cascade theory from Valery V. Ryzhikov,
 *Around Krygin-Atkinson, Shneiberg theorems, the recurrence with zero integrals*
-(`arXiv:2411.13486v1`), covering cylindrical cascades over measure-preserving automorphisms,
+(`arXiv:2411.13486v2`), covering cylindrical cascades over measure-preserving automorphisms,
 Weiss's sublinear Birkhoff-sum criterion for conservativity and infinite zero-returns, the
 Krygin–Atkinson conservativity and recurrence theorems on probability and finite measure spaces,
 second countability of $\sigma$-finite open-positive metric spaces, and topological return with

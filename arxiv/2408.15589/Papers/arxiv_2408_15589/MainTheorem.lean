@@ -13,8 +13,9 @@ module
 public import Papers.arxiv_2408_15589.Defs
 public import Papers.arxiv_2408_15589.MaximalMoment
 public import Papers.arxiv_2408_15589.TailHoeffding
-public import Papers.arxiv_2408_15589.ExplicitNumberTheory
 public import Papers.arxiv_2408_15589.EulerProduct
+
+import Papers.arxiv_2408_15589.ExplicitNumberTheory
 
 /-!
 # Tail Supremum Estimate and Main Positivity Theorem
@@ -48,7 +49,7 @@ product space.
   Section 1.1 (Theorem 1.1 and Corollary 1.1).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_15589
 

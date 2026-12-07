@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qian Zhang, Mingjie Shao, Tong Zhang,
    Gaojie Chen, Ju Liu, P. C. Ching, "An Efficient Sum-Rate Maximization Algorithm for Fluid
-   Antenna-Assisted ISAC System", arXiv:2405.06516 (v1), https://arxiv.org/abs/2405.06516.
+   Antenna-Assisted ISAC System", arXiv:2405.06516 (v3), https://arxiv.org/abs/2405.06516.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -28,26 +28,26 @@ import Mathlib.Tactic.Ring
 Formalization of Section II and Section III problem constraints from
 Qian Zhang, Mingjie Shao, Tong Zhang, Gaojie Chen, Ju Liu, and P. C. Ching,
 *An Efficient Sum-Rate Maximization Algorithm for Fluid Antenna-Assisted ISAC System*,
-`arXiv:2405.06516v1`.
+`arXiv:2405.06516v3`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2405.06516».wavenumber`: spatial wavenumber
+- `Papers.arxiv_2405_06516.wavenumber`: spatial wavenumber
   $v(\lambda, \theta) = \frac{2\pi}{\lambda} \cos \theta$.
-- `Papers.«arxiv-2405.06516».steeringVec`: linear fluid-antenna array steering vector
+- `Papers.arxiv_2405_06516.steeringVec`: linear fluid-antenna array steering vector
   $\mathbf{a}(\mathbf{t}, \theta) \in \mathbb{C}^M$.
-- `Papers.«arxiv-2405.06516».losChannel`: line-of-sight BS-user channel vector
+- `Papers.arxiv_2405_06516.losChannel`: line-of-sight BS-user channel vector
   $\mathbf{h}_k(\mathbf{t})$.
-- `Papers.«arxiv-2405.06516».userSinr`: multiuser downlink SINR $\gamma_k(\mathbf{w}, \mathbf{t})$.
-- `Papers.«arxiv-2405.06516».sumRate`: multiuser downlink sum rate
+- `Papers.arxiv_2405_06516.userSinr`: multiuser downlink SINR $\gamma_k(\mathbf{w}, \mathbf{t})$.
+- `Papers.arxiv_2405_06516.sumRate`: multiuser downlink sum rate
   $\sum_{k=1}^K \log_2(1 + \gamma_k)$.
-- `Papers.«arxiv-2405.06516».transmitCov` and `Papers.«arxiv-2405.06516».probingPower`:
+- `Papers.arxiv_2405_06516.transmitCov` and `Papers.arxiv_2405_06516.probingPower`:
   transmit covariance $\mathbf{R}_w = \sum_{k=1}^K \mathbf{w}_k \mathbf{w}_k^{\mathrm{H}}$ and
   directional probing power
   $P(\mathbf{w}, \mathbf{t}, \theta) = \mathbf{a}^{\mathrm{H}}\mathbf{R}_w\mathbf{a}$.
-- `Papers.«arxiv-2405.06516».bsPowerSet`, `Papers.«arxiv-2405.06516».probingSet`,
-  `Papers.«arxiv-2405.06516».apvRangeSet`, `Papers.«arxiv-2405.06516».apvSpacingSet`,
-  and `Papers.«arxiv-2405.06516».apvFeasibleSet`: feasible sets $\mathcal{C}_{\mathsf{BS}}$,
+- `Papers.arxiv_2405_06516.bsPowerSet`, `Papers.arxiv_2405_06516.probingSet`,
+  `Papers.arxiv_2405_06516.apvRangeSet`, `Papers.arxiv_2405_06516.apvSpacingSet`,
+  and `Papers.arxiv_2405_06516.apvFeasibleSet`: feasible sets $\mathcal{C}_{\mathsf{BS}}$,
   $\mathcal{C}_t$, $\mathcal{C}_{\mathsf{FR}}$, $\mathcal{C}_{\mathsf{AC}}$, and
   $\mathcal{C}_{\mathsf{FR}} \cap \mathcal{C}_{\mathsf{AC}}$.
 

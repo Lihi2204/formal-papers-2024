@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuejian Li, John R. Singler, Xiaoming He,
    "Incremental data compression for PDE-constrained optimization with a data assimilation
-   application", arXiv:2404.09323, https://arxiv.org/abs/2404.09323. Original paper copyright
+   application", arXiv:2404.09323v3, https://arxiv.org/abs/2404.09323v3. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,8 +25,9 @@ import TauCeti.Analysis.Sobolev.Poincare.W1p0
 
 Formalization of Section 3 and the finite-element/mass-matrix foundations of Section 4.2.1 of
 Xuejian Li, John R. Singler, and Xiaoming He, "Incremental data compression for PDE-constrained
-optimization with a data assimilation application" (`arXiv:2404.09323`), on `TauCeti.W1p volume Ω 2`
-(`H^1(Ω)`), `TauCeti.w1p0Submodule volume Ω 2` (`H^1_0(Ω)`), and `DomainL2 Ω` (`L^2(Ω)`).
+optimization with a data assimilation application" (`arXiv:2404.09323v3`), on
+`TauCeti.W1p volume Ω 2` (`H^1(Ω)`), `TauCeti.w1p0Submodule volume Ω 2` (`H^1_0(Ω)`), and
+`DomainL2 Ω` (`L^2(Ω)`).
 
 ## Main declarations
 
@@ -47,19 +48,17 @@ optimization with a data assimilation application" (`arXiv:2404.09323`), on `Tau
 
 ## Source correspondence
 
-From `sn-article.tex`: `\label{discretecostChapter3}`
-(`discreteGeneralAssimilationCost`, `discreteAssimilationCost`); `\label{discreteoptChapter3}`,
-`\label{eqnfor}` (`IsLinearForwardTrajectory`); `\label{eqnback}`, `\label{eqnbackpod}`
-(`IsLinearAdjointTrajectory`); `\label{gradient}` (`discreteLinearGrad`,
-`discreteLinearGrad_sub_eq`, `norm_discreteLinearGrad_sub_eq`); Section 4.2 & 4.2.1 Remarks
-(`poincare_h1_one`, `poincare_w1p0_ball`, `poincare_w1p0_ball_sharp`, `garding_coercive_flip`,
-`l2MassMatrix`, `l2MassMatrix_apply_eq_setIntegral`, `posDef_l2MassMatrix`,
+From `sn-article.tex`: eq. (20) (`discreteGeneralAssimilationCost`, `discreteAssimilationCost`);
+eqs. (21) and (22) (`IsLinearForwardTrajectory`); eqs. (23) and (79) (`IsLinearAdjointTrajectory`);
+eq. (24) (`discreteLinearGrad`, `discreteLinearGrad_sub_eq`, `norm_discreteLinearGrad_sub_eq`);
+Section 4.2 & 4.2.1 Remarks (`poincare_h1_one`, `poincare_w1p0_ball`, `poincare_w1p0_ball_sharp`,
+`garding_coercive_flip`, `l2MassMatrix`, `l2MassMatrix_apply_eq_setIntegral`, `posDef_l2MassMatrix`,
 `sq_hilbertSchmidtNorm_scaledSnapshotMatrix_sub`).
 
 ## Formalization notes: None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open MeasureTheory Set TopologicalSpace TauCeti
@@ -119,6 +118,7 @@ private lemma gram_inner_sum_eq {m : ℕ} {ψ : Fin m → H} {hM : (gramMatrix �
 
 /-- Abstract backward-Euler forward trajectory predicate over a Hilbert space `H` and subspace
 `V_h ≤ V` linked by `val : V →ₗ[ℝ] H`. -/
+@[expose]
 def AbsFwd {n : ℕ} {V_h : Submodule ℝ V} (val : V →ₗ[ℝ] H) (τ : ℝ) (A : V →ₗ[ℝ] V →ₗ[ℝ] ℝ)
     (f : Fin n → V_h →ₗ[ℝ] ℝ) (u₀ : V_h) (u : Fin (n + 1) → V_h) : Prop :=
   u 0 = u₀ ∧ ∀ (j : Fin n) (v : V_h),
@@ -127,6 +127,7 @@ def AbsFwd {n : ℕ} {V_h : Submodule ℝ V} (val : V →ₗ[ℝ] H) (τ : ℝ) 
 
 /-- Abstract backward-Euler adjoint trajectory predicate over a Hilbert space `H` and subspace
 `V_h ≤ V` linked by `val : V →ₗ[ℝ] H`. -/
+@[expose]
 def AbsAdj {n : ℕ} {V_h : Submodule ℝ V} (val : V →ₗ[ℝ] H) (τ : ℝ)
     (AStar : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (uHat : Fin n → H) (uFwd : Fin n → V_h)
     (uStar : Fin (n + 1) → V_h) : Prop :=
@@ -416,6 +417,7 @@ section W1pLinearity
 variable {d : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))} {V_h : Submodule ℝ (W1p volume Ω 2)}
 
 /-- The linear evaluation map `W1p.value : H^1(Ω) →ₗ[ℝ] L^2(Ω)`. -/
+@[expose]
 def w1pValueLM (Ω : Opens (EuclideanSpace ℝ (Fin d))) :
     W1p volume Ω 2 →ₗ[ℝ] DomainL2 Ω where
   toFun := W1p.value
@@ -488,7 +490,7 @@ theorem linearIndependent_value_basis (φ : Module.Basis (Fin m) ℝ V_h) :
     (LinearMap.ker_eq_bot.mpr fun _ _ huv ↦ Subtype.ext (W1p.ext_value huv))
 
 /-- Finite element `L^2(Ω)` mass matrix `M_{ij} = ⟪φ_i, φ_j⟫_{L^2(Ω)}` of `φ`. -/
-def l2MassMatrix (φ : Module.Basis (Fin m) ℝ V_h) : Matrix (Fin m) (Fin m) ℝ :=
+@[expose] def l2MassMatrix (φ : Module.Basis (Fin m) ℝ V_h) : Matrix (Fin m) (Fin m) ℝ :=
   gramMatrix (fun i ↦ W1p.value ((φ i : V_h) : W1p volume Ω 2))
 
 theorem l2MassMatrix_def (φ : Module.Basis (Fin m) ℝ V_h) :
@@ -511,6 +513,7 @@ theorem posDef_l2MassMatrix (φ : Module.Basis (Fin m) ℝ V_h) : (l2MassMatrix 
   rw [l2MassMatrix_def]; exact posDef_gramMatrix (linearIndependent_value_basis φ)
 
 /-- Finite element expansion `c ↦ ∑ i, c i • φ i` mapping coordinate vectors into `V_h`. -/
+@[expose]
 def feExpand (φ : Module.Basis (Fin m) ℝ V_h) (c : Fin m → ℝ) : V_h := ∑ i : Fin m, c i • φ i
 
 theorem feExpand_def (φ : Module.Basis (Fin m) ℝ V_h) (c : Fin m → ℝ) :
@@ -531,7 +534,7 @@ theorem feExpand_def (φ : Module.Basis (Fin m) ℝ V_h) (c : Fin m → ℝ) :
     feExpand φ (a • c) = a • feExpand φ c := by simp [feExpand_def, smul_smul, Finset.smul_sum]
 
 /-- Coordinate vector representation `v ↦ φ.equivFun v` of `v : V_h` in the basis `φ`. -/
-def feCoords (φ : Module.Basis (Fin m) ℝ V_h) (v : V_h) : Fin m → ℝ := φ.equivFun v
+@[expose] def feCoords (φ : Module.Basis (Fin m) ℝ V_h) (v : V_h) : Fin m → ℝ := φ.equivFun v
 
 theorem feCoords_def (φ : Module.Basis (Fin m) ℝ V_h) (v : V_h) : feCoords φ v = φ.equivFun v := rfl
 
@@ -579,7 +582,7 @@ section Schemes
 
 /-- General discrete PDE-constrained data assimilation cost functional
 `(1 / 2) * τ * ∑ j, ‖uHat j - obsOp j (u j)‖^2 + (γ / 2) * ‖u₀‖^2`. -/
-def discreteGeneralAssimilationCost {n : ℕ} {V H_obs U_init : Type*}
+@[expose] def discreteGeneralAssimilationCost {n : ℕ} {V H_obs U_init : Type*}
     [SeminormedAddCommGroup V] [NormedSpace ℝ V]
     [SeminormedAddCommGroup H_obs] [NormedSpace ℝ H_obs] [SeminormedAddCommGroup U_init]
     (τ γ : ℝ) (obsOp : Fin n → V →L[ℝ] H_obs) (uHat : Fin n → H_obs)
@@ -596,6 +599,7 @@ theorem discreteGeneralAssimilationCost_def {n : ℕ} {V H_obs U_init : Type*}
 variable {d n : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))} {V_h : Submodule ℝ (W1p volume Ω 2)}
 
 /-- Discrete `L^2(Ω)` data assimilation cost functional with identity observation operator. -/
+@[expose]
 def discreteAssimilationCost (τ γ : ℝ) (uHat u : Fin n → DomainL2 Ω) (u₀ : DomainL2 Ω) : ℝ :=
   (1 / 2) * τ * ∑ j : Fin n, ‖uHat j - u j‖ ^ 2 + (γ / 2) * ‖u₀‖ ^ 2
 
@@ -617,6 +621,7 @@ theorem discreteAssimilationCost_nonneg {τ γ : ℝ} (hτ : 0 ≤ τ) (hγ : 0 
     (by positivity)
 
 /-- Weak backward-Euler forward finite element trajectory for a linear parabolic PDE (`F = 0`). -/
+@[expose]
 def IsLinearForwardTrajectory (τ : ℝ) (A : W1p volume Ω 2 →ₗ[ℝ] W1p volume Ω 2 →ₗ[ℝ] ℝ)
     (f : Fin n → V_h →ₗ[ℝ] ℝ) (u₀ : V_h) (u : Fin (n + 1) → V_h) : Prop :=
   u 0 = u₀ ∧ ∀ (j : Fin n) (v : V_h),
@@ -637,6 +642,7 @@ theorem garding_coercive_flip {A : W1p volume Ω 2 →ₗ[ℝ] W1p volume Ω 2 �
   rw [LinearMap.flip_apply]; exact hA v
 
 /-- Weak backward-Euler adjoint finite element trajectory for a linear PDE (`F = 0`). -/
+@[expose]
 def IsLinearAdjointTrajectory (τ : ℝ) (AStar : W1p volume Ω 2 →ₗ[ℝ] W1p volume Ω 2 →ₗ[ℝ] ℝ)
     (uHat : Fin n → DomainL2 Ω) (uFwd : Fin n → V_h) (uStar : Fin (n + 1) → V_h) : Prop :=
   uStar (Fin.last n) = 0 ∧ ∀ (j : Fin n) (v : V_h),
@@ -656,7 +662,7 @@ def IsLinearAdjointTrajectory (τ : ℝ) (AStar : W1p volume Ω 2 →ₗ[ℝ] W1
             W1p.value (v : W1p volume Ω 2)⟫_ℝ := Iff.rfl
 
 /-- Discrete `L^2(Ω)` objective gradient `∇J(u_{0,h}) = -u^{*0}_h + γ u_{0,h}`. -/
-def discreteLinearGrad (γ : ℝ) (u₀ uStar0 : V_h) : DomainL2 Ω :=
+@[expose] def discreteLinearGrad (γ : ℝ) (u₀ uStar0 : V_h) : DomainL2 Ω :=
   -W1p.value (uStar0 : W1p volume Ω 2) + γ • W1p.value (u₀ : W1p volume Ω 2)
 
 theorem discreteLinearGrad_def (γ : ℝ) (u₀ uStar0 : V_h) : discreteLinearGrad γ u₀ uStar0 =
@@ -681,7 +687,7 @@ section SnapshotMatrix
 variable {d m n : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin d))} {V_h : Submodule ℝ (W1p volume Ω 2)}
 
 /-- Scaled snapshot matrix `U = [τ^{1/2} u_h^1, ..., τ^{1/2} u_h^n] ∈ ℝ^{m × n}`. -/
-def scaledSnapshotMatrix (τ : ℝ) (uVec : Fin n → Fin m → ℝ) : Matrix (Fin m) (Fin n) ℝ :=
+@[expose] def scaledSnapshotMatrix (τ : ℝ) (uVec : Fin n → Fin m → ℝ) : Matrix (Fin m) (Fin n) ℝ :=
   Matrix.of fun i j ↦ Real.sqrt τ * uVec j i
 
 theorem scaledSnapshotMatrix_def (τ : ℝ) (uVec : Fin n → Fin m → ℝ) :

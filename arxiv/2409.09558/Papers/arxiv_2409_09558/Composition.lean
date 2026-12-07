@@ -70,9 +70,8 @@ $(\varepsilon, \delta)$-differential privacy under standard Lean axioms.
   `Papers.«arxiv-2409.09558».isApproxIndistinguishable_of_iIndepFun_privacyLoss`,
   `Papers.«arxiv-2409.09558».isApproxIndistinguishable_of_isGaussianDiffPrivate`.
 ## Source correspondence
-Corresponds to `arXiv:2409.09558v2` (`techniques.tex:61–140`): `techniques.tex:63–76`
-(`\label{sec:achi-diff-priv}`), `techniques.tex:78–90`, `techniques.tex:94–104`, and
-`techniques.tex:106–128` (`\label{prop:eps_delta_f_dual}`).
+Corresponds to `arXiv:2409.09558v2` (`techniques.tex:61–140`): Section 3.2 (`techniques.tex:63–76`),
+`techniques.tex:78–90`, `techniques.tex:94–104`, and Proposition 3.2 (`techniques.tex:106–128`).
 -/
 public section
 namespace Papers.arxiv_2409_09558

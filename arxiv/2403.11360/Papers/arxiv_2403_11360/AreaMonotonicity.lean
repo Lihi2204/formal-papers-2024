@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ádám Sagmeister, "On the area of ordinary
-   hyperbolic reduced polygons", arXiv:2403.11360 (v1), https://arxiv.org/abs/2403.11360v1.
+   hyperbolic reduced polygons", arXiv:2403.11360 (v2), https://arxiv.org/abs/2403.11360v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 # Monotonicity of Regular Polygon Areas and Disk Area Upper Bound
 
 Formalizes Section 4, Corollary 4.3 (`main.tex`, lines 356–411) of Ádám Sagmeister, *On the area
-of ordinary hyperbolic reduced polygons* (`arXiv:2403.11360v1`):
+of ordinary hyperbolic reduced polygons* (`arXiv:2403.11360v2`):
 1. The monotonicity helper functions `funcH`, `funcHBar`, and `funcHBar'` on `(0, funcGZero w]`
    satisfying `funcHBar (funcGZero w) = 0`, `funcHBar' (funcGZero w) = 0`, and `funcHBar'' > 0`
    on `(0, funcGZero w)`, so `funcH` is strictly increasing on `(0, funcGZero w)`.

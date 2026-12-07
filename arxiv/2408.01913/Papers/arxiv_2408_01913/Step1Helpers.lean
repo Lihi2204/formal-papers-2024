@@ -12,7 +12,7 @@ Provides reusable Schur-complement `0`-Sobolev norm estimates, `1`-periodic and 
 extension lemmas, `ScalePropD` assembly helpers, and uniform small-`ε₀` parameter combinators (such
 as `mul_rpow_div_rpow_eq`) shared by `Step1Base.lean` (Section 4.2 Step 1, lines 868–1195) and
 `Step1Induction.lean` (Section 4.3 Step 1, lines 1621–2292) of `ShiWen-manuscript.tex`
-(`arXiv:2408.01913v1`).
+(`arXiv:2408.01913v2`).
 -/
 
 public section

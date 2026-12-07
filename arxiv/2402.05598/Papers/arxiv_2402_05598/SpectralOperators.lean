@@ -23,12 +23,12 @@ import Mathlib.Analysis.Complex.Exponential
 # Spectral Neural Operators and 2D Trigonometric Polynomial Spaces
 
 Formalizes the Spectral Neural Operator (SNO) architectures and dataset function spaces from
-`main_parts/preconditioner.tex` (§2.3.2), `main_parts/experiments.tex` (§3.2), and
+`main_parts/preconditioner.tex` (§2.4.2), `main_parts/experiments.tex` (§3.2), and
 `main_parts/architecture_NO.tex` (Appendix A) of `arXiv:2402.05598`, under standard Lean axioms.
 
 ## Main declarations
 
-* **Section 1 (1D $N$-node Gauss--Jacobi SNO & GeLU, §2.3.2)**: `snoSynthesis`, `snoGramDiag`,
+* **Section 1 (1D $N$-node Gauss--Jacobi SNO & GeLU, §2.4.2)**: `snoSynthesis`, `snoGramDiag`,
   `snoAnalysis`, `snoIntegralKernel`, `legendre_two_sno_quadrature_witness`, `gelu`,
   `gelu_eq_mul_gaussianReal_cdf`, `snoPointwiseAffine`, `snoChannelKernel`, `snoLayer`,
   `snoForward`, `snoFourLayerForward`, `continuous_snoForward`, `continuous_snoFourLayerForward`,
@@ -67,7 +67,7 @@ open scoped Matrix Kronecker
 section GaussJacobiSNO
 
 /-- 1D $N$-node Gauss--Jacobi synthesis matrix `S_{ij} = P_j^{(\alpha,\beta)}(x_i)`
-(Section 2.3.2). -/
+(Section 2.4.2). -/
 noncomputable def snoSynthesis (α β : ℝ) (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   Polynomial.gaussJacobiEvalMatrix α β N
 
@@ -274,7 +274,7 @@ theorem snoChannelKernel_def (α β : ℝ) {N C : ℕ}
   rfl
 
 /-- Single 1D $N$-node Gauss--Jacobi quadrature SNO layer `u ↦ gelu (W u + K u + b)` on `C`
-channels, modeling the polynomial integral kernel of Section 2.3.2 (distinct from Appendix A's
+channels, modeling the polynomial integral kernel of Section 2.4.2 (distinct from Appendix A's
 2D Fourier-basis SNO). -/
 noncomputable def snoLayer (α β : ℝ) {N C : ℕ}
     (W : Matrix (Fin C) (Fin C) ℝ)
@@ -341,7 +341,7 @@ theorem continuous_snoLayer (α β : ℝ) {N C : ℕ}
   exact continuous_gelu.comp ((hlin1.add hker).add continuous_const)
 
 /-- General `L`-layer encoder-processor-decoder 1D $N$-node Gauss--Jacobi quadrature SNO
-forward block, modeling Section 2.3.2's polynomial integral kernel (distinct from Appendix A's
+forward block, modeling Section 2.4.2's polynomial integral kernel (distinct from Appendix A's
 2D Fourier-basis SNO). -/
 noncomputable def snoForward (α β : ℝ) (N C_in C_hid C_out L : ℕ)
     (W_enc : Matrix (Fin C_hid) (Fin C_in) ℝ) (b_enc : Fin C_hid → ℝ)
@@ -410,7 +410,7 @@ theorem continuous_snoForward (α β : ℝ) (N C_in C_hid C_out L : ℕ)
     (fun ℓ ↦ continuous_snoLayer α β (W_proc ℓ) (K_proc ℓ) (b_proc ℓ))
     (snoPointwiseAffine W_enc b_enc) (continuous_snoPointwiseAffine W_enc b_enc)
 
-/-- 4-layer 1D $N = 20$ Gauss--Jacobi quadrature SNO forward block, modeling Section 2.3.2's
+/-- 4-layer 1D $N = 20$ Gauss--Jacobi quadrature SNO forward block, modeling Section 2.4.2's
 polynomial integral kernel on 1D quadrature nodes (see `fourier2DSnoFourLayerForward` in Section 2
 for Appendix A's 2D Fourier-basis SNO). -/
 noncomputable def snoFourLayerForward (α β : ℝ) (C_in C_hid C_out : ℕ)

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kapil Goswami, Gagan Anekonda Veereshi,
    Peter Schmelcher, Rick Mukherjee, "Solving The Travelling Salesman Problem Using A Single
-   Qubit", arXiv:2407.17207, https://arxiv.org/abs/2407.17207, DOI:
+   Qubit", arXiv:2407.17207v1, https://arxiv.org/abs/2407.17207, DOI:
    https://doi.org/10.1088/2058-9565/ae1e9a. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import Mathlib.Data.List.Permutation
 # TSP Combinatorics and Discrete Brachistochrone Equivalence
 
 Formalizes Sections 2.1 and 2.2 of *Solving The Travelling Salesman Problem Using A Single Qubit*
-(`arXiv:2407.17207`, `main.tex:93–140`):
+(`arXiv:2407.17207v1`, `main.tex:93–140`):
 
 ## Main results
 

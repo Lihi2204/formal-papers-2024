@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonis Papapantoleon, Jasper Rou, "A
    time-stepping deep gradient flow method for option pricing in (rough) diffusion models",
-   arXiv:2403.00746 (v1), https://arxiv.org/abs/2403.00746. Original paper copyright (c) 2025
+   arXiv:2403.00746 (v2), https://arxiv.org/abs/2403.00746. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 # Option Pricing PDE and Divergence-Form Operator Splitting
 
 This module formalizes Section 2 (`sec:problem`) of Papapantoleon and Rou
-(`arXiv:2403.00746v1`), rewriting a second-order linear diffusion generator in non-divergence
+(`arXiv:2403.00746v2`), rewriting a second-order linear diffusion generator in non-divergence
 form into divergence form with a symmetric diffusion matrix and modified drift vector.
 
 ## Main declarations

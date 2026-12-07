@@ -43,7 +43,7 @@ Lean axioms.
 
 ## Source correspondence
 
-Definitions from `arXiv:2406.15772v1`:
+Definitions from `arXiv:2406.15772v2`:
 - Section 2 (`d_X(A, B)`): `setEDist`.
 - Section 3 (Center, Radius, Semi-radius): `subsetCenter`, `subsetRadius`, `subsetSemiRadius`.
 - Section 5 (`\Tilde{A}`, `\Tilde{\Tilde{A}}`): `centerTrim`, `excessSet`.

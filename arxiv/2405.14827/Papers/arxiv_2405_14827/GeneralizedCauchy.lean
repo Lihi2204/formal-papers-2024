@@ -41,19 +41,19 @@ projected-gradient path on the `ℓ^∞`-inscribed trust-region box (Section 4.3
 
 ## Source correspondence
 
-From `trammo.tex` (Section 4.3, Step 2 of `\label{alg:tr_hyp}`
-and `\label{thm:globconv}`) following Conn, Gould, & Toint (1988):
-- `\label{eqn:tr_con}` (`ℓ^∞`-inscribed box): `lInfTrustBox`,
+From `trammo.tex` (Section 4.3, Step 2 of Algorithm 3
+and Theorem 3) following Conn, Gould, & Toint (1988):
+- Eq. (78) (`ℓ^∞`-inscribed box): `lInfTrustBox`,
   `euclideanBox_lInfTrustBox_subset_trustRegionSet`.
-- `\label{eqn:beta_k}` (quadratic-model curvature): `betaCurvature_quadraticModel_eq`.
-- `\label{eqn:cauchy_decrease}` (`(AT6)`): `cauchyDecrease_of_le_generalizedCauchyPoint`.
+- Eq. (81) (quadratic-model curvature): `betaCurvature_quadraticModel_eq`.
+- Eq. (82) (`(AT6)`): `cauchyDecrease_of_le_generalizedCauchyPoint`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_14827
 
@@ -73,7 +73,7 @@ def lInfTrustBox {d : ℕ} (μl μu : Fin d → ℝ) (μk : EuclideanSpace ℝ (
 /-- Definitional unfolding of `lInfTrustBox`. -/
 lemma lInfTrustBox_def {d : ℕ} (μl μu : Fin d → ℝ) (μk : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
     lInfTrustBox μl μu μk r =
-      (fun i ↦ max (μl i) (μk i - r), fun i ↦ min (μu i) (μk i + r)) := rfl
+      (fun i ↦ max (μl i) (μk i - r), fun i ↦ min (μu i) (μk i + r)) := by rfl
 
 /-- When `μk ∈ [μl, μu]` and `0 ≤ r`, `μk` lies inside `lInfTrustBox μl μu μk r`. -/
 theorem lInfTrustBox_le {d : ℕ} {μl μu : Fin d → ℝ} {μk : EuclideanSpace ℝ (Fin d)}
@@ -136,7 +136,7 @@ lemma projGradCoordBreak_def {d : ℕ} (lk uk : Fin d → ℝ)
     projGradCoordBreak lk uk μk g i =
       if 0 < g i then (μk i - lk i) / g i
       else if g i < 0 then (μk i - uk i) / g i
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- When `μk ∈ [lk, uk]`, every coordinate breakpoint `projGradCoordBreak` is nonnegative. -/
 theorem projGradCoordBreak_nonneg {d : ℕ} {lk uk : Fin d → ℝ}
@@ -157,7 +157,7 @@ def projGradPath {d : ℕ} (lk uk : Fin d → ℝ)
 /-- Definitional unfolding of `projGradPath`. -/
 lemma projGradPath_def {d : ℕ} (lk uk : Fin d → ℝ)
     (μk g : EuclideanSpace ℝ (Fin d)) (t : ℝ) :
-    projGradPath lk uk μk g t = boxProj lk uk (μk - t • g) := rfl
+    projGradPath lk uk μk g t = boxProj lk uk (μk - t • g) := by rfl
 
 /-- At `t = 0`, `projGradPath` starts at `μk` whenever `μk ∈ [lk, uk]`. -/
 theorem projGradPath_zero {d : ℕ} {lk uk : Fin d → ℝ}
@@ -224,7 +224,8 @@ lemma projGradBreakpoints_def {d : ℕ} (lk uk : Fin d → ℝ)
     projGradBreakpoints lk uk μk g =
       let _ := Classical.decEq ℝ
       let _ := Classical.decRel (· ≤ · : ℝ → ℝ → Prop)
-      (insert (0 : ℝ) (Finset.univ.image (projGradCoordBreak lk uk μk g))).sort (· ≤ ·) := rfl
+      (insert (0 : ℝ) (Finset.univ.image (projGradCoordBreak lk uk μk g))).sort (· ≤ ·) := by
+  rfl
 
 private lemma mem_projGradBreakpoints_iff {d : ℕ} (lk uk : Fin d → ℝ)
     (μk g : EuclideanSpace ℝ (Fin d)) (x : ℝ) :
@@ -291,7 +292,7 @@ def projGradSegDir {d : ℕ} (lk uk : Fin d → ℝ)
 lemma projGradSegDir_def {d : ℕ} (lk uk : Fin d → ℝ)
     (μk g : EuclideanSpace ℝ (Fin d)) (b : ℝ) :
     projGradSegDir lk uk μk g b =
-      WithLp.toLp 2 fun i ↦ if g i ≠ 0 ∧ b ≤ projGradCoordBreak lk uk μk g i then -g i else 0 :=
+      WithLp.toLp 2 fun i ↦ if g i ≠ 0 ∧ b ≤ projGradCoordBreak lk uk μk g i then -g i else 0 := by
   rfl
 
 /-- Coordinatewise evaluation of `projGradSegDir`. -/
@@ -299,7 +300,7 @@ lemma projGradSegDir_def {d : ℕ} (lk uk : Fin d → ℝ)
 lemma projGradSegDir_apply {d : ℕ} (lk uk : Fin d → ℝ)
     (μk g : EuclideanSpace ℝ (Fin d)) (b : ℝ) (i : Fin d) :
     projGradSegDir lk uk μk g b i =
-      if g i ≠ 0 ∧ b ≤ projGradCoordBreak lk uk μk g i then -g i else 0 := rfl
+      if g i ≠ 0 ∧ b ≤ projGradCoordBreak lk uk μk g i then -g i else 0 := by rfl
 
 /-- On any interval `[a, b]` with `0 ≤ a < b` free of coordinate breakpoints in `(a, b)`,
 `projGradPath` is affine with velocity `projGradSegDir lk uk μk g b`. -/
@@ -364,7 +365,7 @@ lemma generalizedCauchyParam_def {d : ℕ} (μl μu : Fin d → ℝ)
     (H : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)) :
     generalizedCauchyParam μl μu μk Δ g H =
       let box := lInfTrustBox μl μu μk (Δ / Real.sqrt (max d 1 : ℝ))
-      gcpSearchList box.1 box.2 μk g H (projGradBreakpoints box.1 box.2 μk g) := rfl
+      gcpSearchList box.1 box.2 μk g H (projGradBreakpoints box.1 box.2 μk g) := by rfl
 
 /-- Generalized Cauchy point `μ^c = projGradPath lk uk μk g t_c` on the `ℓ^∞`-inscribed
 trust-region box. -/
@@ -383,7 +384,7 @@ lemma generalizedCauchyPoint_def {d : ℕ} (μl μu : Fin d → ℝ)
     (H : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)) :
     generalizedCauchyPoint μl μu μk Δ g H =
       let box := lInfTrustBox μl μu μk (Δ / Real.sqrt (max d 1 : ℝ))
-      projGradPath box.1 box.2 μk g (generalizedCauchyParam μl μu μk Δ g H) := rfl
+      projGradPath box.1 box.2 μk g (generalizedCauchyParam μl μu μk Δ g H) := by rfl
 
 private lemma sortedLT_head_le_getLast {l : List ℝ} (hne : l ≠ []) (hsort : l.SortedLT) :
     l.head hne ≤ l.getLast hne := by
@@ -707,7 +708,7 @@ theorem betaCurvature_quadraticModel_eq {d : ℕ} {μl μu : Fin d → ℝ}
       (Optimization.quadraticModel f0 g H μk) μk Δ = 1 + ‖H‖ := by
   rw [betaCurvature_def]
   have hμk_tr : μk ∈ trustRegionSet (Optimization.euclideanBox μl μu) μk Δ :=
-    ⟨hμk, by simpa [dist_self] using hΔ⟩
+    mem_trustRegionSet_iff.mpr ⟨hμk, by simpa [dist_self] using hΔ⟩
   have him : (fun x ↦ ‖Optimization.gradHessian (Optimization.quadraticModel f0 g H μk) x‖) ''
       trustRegionSet (Optimization.euclideanBox μl μu) μk Δ = {‖H‖} := by
     ext y

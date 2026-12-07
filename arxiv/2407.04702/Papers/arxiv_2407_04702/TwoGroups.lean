@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhengyang Tang, Shuqiang Zhu, "On the
    Nonexistence of Centered Co-Circular Central Configurations With Three Unequal masses",
-   arXiv:2407.04702 (v1), https://arxiv.org/abs/2407.04702v1. Original paper copyright (c) 2024
+   arXiv:2407.04702 (v2), https://arxiv.org/abs/2407.04702v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2407_04702.KeyQuadri
 # Two Groups of Equal Masses and Two Special Masses
 
 Formalization of the two preliminary nonexistence results cited in Section `\label{sec:basic}` of
-`arXiv:2407.04702v1` (originally from Tang–Zhu 2024), together with planar lifting and
+`arXiv:2407.04702v2` (originally from Tang–Zhu 2024), together with planar lifting and
 mass-scaling transfer helpers for the remainder of the paper:
 
 1. **`thm:2group-of-equal-masses`**: When positive masses take at most two values $a, b$, no
@@ -47,7 +47,7 @@ mass-scaling transfer helpers for the remainder of the paper:
 
 ## Source correspondence
 
-From `n+3_20241009.tex` (`arXiv:2407.04702v1`):
+From `n+3_20241009.tex` (`arXiv:2407.04702v2`):
 - Section `\label{sec:basic}` (L251–254): `\label{thm:twounequal}`.
 - Section `\label{sec:basic}` (L258–261): `\label{thm:2group-of-equal-masses}`.
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hristina Topalova and Nadia Zlateva, "Generic continuity of the perturbed minima of certain
-parametric optimization problems", arXiv:2410.09526 (v1), https://arxiv.org/abs/2410.09526v1.
+parametric optimization problems", arXiv:2410.09526 (v2), https://arxiv.org/abs/2410.09526v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Topology.Baire.CompleteMetrizable
 Perturbation stability of `ε`-argmin sublevel sets and the fixed-parameter Baire-category
 variational principle following Section 2 of Hristina Topalova and Nadia Zlateva,
 *Generic continuity of the perturbed minima of certain parametric optimization problems*
-(`arXiv:2410.09526v1`):
+(`arXiv:2410.09526v2`):
 
 - Inclusion `Ω_{f + g}(ε / 3) ⊆ Ω_f(ε)` for any proper bounded-below extended-real objective `f`
   and any real perturbation `g` uniformly bounded in absolute value below `ε / 3`
@@ -62,7 +62,7 @@ variational principle following Section 2 of Hristina Topalova and Nadia Zlateva
 
 ## Formalization Notes
 
-- In `arXiv:2410.09526v1`, `intro-a.tex` states condition (iii) on a convex
+- In `arXiv:2410.09526v2`, `intro-a.tex` states condition (iii) on a convex
   cone `G` only at the origin (`‖g_p‖_∞ ≤ c(p) ρ(g, 0)`), whereas the openness step in `var.tex`
   (lines 64–70) applies this bound to differences `g'_p - g_p` for `g, g' ∈ G`. On additive groups
   the two conditions coincide (`exists_dense_isGδ_isStrongMin_of_weak` via

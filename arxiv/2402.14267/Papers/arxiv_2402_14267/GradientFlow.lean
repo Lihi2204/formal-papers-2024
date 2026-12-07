@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Bravetti, Miguel Ángel García
    Ariza, Pablo Padilla, "Asymmetric Relaxations Through the Lens of Information Geometry",
-   arXiv:2402.14267 (v1), https://arxiv.org/abs/2402.14267v1. Original paper copyright (c) 2024
+   arXiv:2402.14267 (v2), https://arxiv.org/abs/2402.14267v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Newton's Law of Cooling as a Riemannian Gradient Flow
 
-Formalization of Section 3 of `arXiv:2402.14267v1` under standard Lean axioms:
+Formalization of Section 3 of `arXiv:2402.14267v2` under standard Lean axioms:
 - **Riemannian gradient flow & TUR**:
   `IsRiemannianGradFlow`, `deriv_along_gradFlow` (`Eq. (11)`), `dissipatedAvail_eq_integral`,
   `tur_availability_bound`.
@@ -567,7 +567,7 @@ private lemma pi_expand_basis {n : ℕ} (w : Fin (n + 1) → ℝ) :
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_apply]
   rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨j, rfl⟩ <;> simp [Pi.single_apply]
 
-/-- **First-Law coordinate inversion and availability scaling** (`arXiv:2402.14267v1`,
+/-- **First-Law coordinate inversion and availability scaling** (`arXiv:2402.14267v2`,
 Eqs. `(10)`–`(11)`, `drafta.tex:300–330`): given a negentropy potential `φ(u, θ) = -S(u, θ)`
 with `dφ(m₂) = ∑ j, η₂ j dθ_j` and an internal energy potential `U(S, θ)` inverting the `0`-th
 coordinate locally near `m₂` (`U (-φ(u, θ), θ) = u` near `m₂` and at `m₁`), the equilibrium First
@@ -668,7 +668,7 @@ theorem avail_eq_temp_mul_bregmanDivergence_of_entropyInv {n : ℕ}
   ring
 
 /-- **Availability proportionality to general `InformationTheory.klDiv`**
-(`arXiv:2402.14267v1`, Eq. `(10)` and `drafta.tex:329`: `D*_q(p) = T_q D_KL(p ‖ q)`):
+(`arXiv:2402.14267v2`, Eq. `(10)` and `drafta.tex:329`: `D*_q(p) = T_q D_KL(p ‖ q)`):
 for any minimal exponential family on `[MeasurableSpace 𝒳]` with energy observable `F x 0` and
 conjugate negative entropy `φ = gibbsNegEntropy μ a F Ω`, an internal energy `U(S, θ)` inverting
 the `0`-th coordinate locally near `m(η₂)` satisfies `T_q = ∂_S U|_q = -(η₂ 0)⁻¹` and

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Linjian Ma, Matthew Fishman, Miles Stoudenmire, Edgar Solomonik,
    "Approximate Contraction of Arbitrary Tensor Networks with a Flexible and Efficient Density
-   Matrix Algorithm", arXiv:2406.09769 (v1), https://arxiv.org/abs/2406.09769, DOI
+   Matrix Algorithm", arXiv:2406.09769 (v3), https://arxiv.org/abs/2406.09769, DOI
    10.22331/q-2024-12-27-1580, Quantum 8, 1580 (2024). Original paper copyright (c) 2024 the
    authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -13,9 +13,9 @@ module
 public import Papers.arxiv_2406_09769.Defs
 
 /-!
-# Asymptotic Computational Cost Bounds and Case-1 Repairs (`arXiv:2406.09769v1`)
+# Asymptotic Computational Cost Bounds and Case-1 Repairs (`arXiv:2406.09769v3`)
 
-Asymptotic algorithmic complexity analyses and Case-1 repairs for `arXiv:2406.09769v1`:
+Asymptotic algorithmic complexity analyses and Case-1 repairs for `arXiv:2406.09769v3`:
 
 1. **Asymptotic notation (`IsBigO`, `IsTheta`, `IsOmega`, `IsLittleO`)**: standard eventual
    asymptotic bounds on sequences `ℕ → ℝ` with algebraic closure properties.

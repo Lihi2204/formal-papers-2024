@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: C. Quesne, "Quasi-exactly solvable
-   potentials in Wigner-Dunkl quantum mechanics", arXiv:2401.04586 (v1),
+   potentials in Wigner-Dunkl quantum mechanics", arXiv:2401.04586 (v2),
    https://arxiv.org/abs/2401.04586. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.Topology.Algebra.Polynomial
 # Exactly and Quasi-Exactly Solvable Radial Oscillators
 
 Formalizes the 3D radial oscillator and its quasi-exactly solvable (QES) sextic extension
-from Section 2 of Quesne (2024), `arXiv:2401.04586v1` (`main.tex`
+from Section 2 of Quesne (2024), `arXiv:2401.04586v2` (`main.tex`
 lines 95–136, Eqs. (4)–(8)), under standard Lean axioms:
 * Generalized Laguerre eigenfunctions, energies, and `L²` orthogonality for the ES radial
   oscillator (`radialOscHam`, `radialOscEigenfun`, `radialOscEnergy`).

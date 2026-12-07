@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuri Ashrafyan, Diogo Gomes, "A
-   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v1),
+   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v2),
    https://arxiv.org/abs/2403.02785. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.UniformSpace.HeineCantor
 /-!
 # Existence of Discrete Solutions via Convexity and Kakutani's Fixed-Point Theorem
 
-This module formalizes Section 6 of `arXiv:2403.02785v1`, establishing the
+This module formalizes Section 6 of `arXiv:2403.02785v2`, establishing the
 existence of solutions `(m, u, α, ϖ)` to the fully discrete Semi-Lagrangian price-formation MFG
 system (`IsDiscreteMFGSolution`) in Lean with standard axioms.
 
@@ -66,7 +66,7 @@ Kakutani fixed point (`exists_isKakutaniFixedPtOn_of_isCompact_of_convex`) yield
 
 ## Formalization Notes
 
-* In `arXiv:2403.02785v1`, Section 6 Step 4 (line 1010) writes
+* In `arXiv:2403.02785v2`, Section 6 Step 4 (line 1010) writes
   $\hat{\Lambda}_{ik} = \tilde{\varpi} + l_0'(\Lambda_{ik})$, whereas Step 1 (line 874) uses
   $\mu_{ik} = (l_0')^{-1}(-\varpi_k - p) \# B_{ik}(p)$ and Step 3 (line 925) gives
   $p_{i,k} = -\tilde{\varpi}_k - l_0'(\alpha_{i,k})$. With the `+` sign in line 1010, at a fixed

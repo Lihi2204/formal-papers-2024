@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2408.06535"
     source_category: "arxiv"
     arxiv: "2408.06535"
-    arxiv_version: "v4"
+    arxiv_version: "v3"
     doi: "10.30757/ALEA.v22-04"
     venue: "ALEA, Lat. Am. J. Probab. Math. Stat. 22, 131-148 (2025)"
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oothan Nweit, Daqing Yang, "On the mod $k$
-   chromatic index of graphs", arXiv:2403.03614v2 (arXiv:2403.03614),
+   chromatic index of graphs", arXiv:2403.03614v3 (arXiv:2403.03614),
    https://arxiv.org/abs/2403.03614, DOI: https://doi.org/10.46298/dmtcs.13187. Original paper
    copyright (c) 2024 Oothan Nweit, Daqing Yang, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
@@ -17,9 +17,9 @@ import PaperLib.Combinatorics.SimpleGraph.OrientationDensity
 import Papers.arxiv_2403_03614.PartialColoring
 
 /-!
-# Key Oriented Mod `k` Edge-Coloring Lemma (`arXiv:2403.03614v2`)
+# Key Oriented Mod `k` Edge-Coloring Lemma (`arXiv:2403.03614v3`)
 
-Formalizes Lemma 2.2 of Nweit–Yang (`arXiv:2403.03614v2`), *"On the mod $k$ chromatic
+Formalizes Lemma 2.2 of Nweit–Yang (`arXiv:2403.03614v3`), *"On the mod $k$ chromatic
 index of graphs"*, proved completely under standard Lean axioms:
 
 1. **Inductive partial star-coloring invariant (`IsGoodPartial`)**:
@@ -45,7 +45,7 @@ index of graphs"*, proved completely under standard Lean axioms:
 
 ## Source correspondence
 
-- `mkkk-11-07-dmtcs-episciences.tex` (`arXiv:2403.03614v2`):
+- `mkkk-11-07-dmtcs-episciences.tex` (`arXiv:2403.03614v3`):
   - Section 2 Lemma 2.2 (`lines 258–369`):
     `isModEdgeColorable_of_isOrientationOf_outDegree_le`,
     `modEdgeChromaticIndex_le_of_isOrientationOf_outDegree_le`,

@@ -53,7 +53,7 @@ uniform-in-`k` EQP regularity and parameter-derivative constants).
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_14827
 
@@ -84,15 +84,16 @@ lemma hyperreducedQuadModel_def (P : ParametricHDM) {n : ℕ}
       Optimization.quadraticModel (eqpReducedAugLag P Phi yTildeStar μk ρ θ τ)
         (gradient (fun ν ↦ eqpReducedAugLag P Phi yTildeStar ν ρ θ τ) μk)
         (Optimization.gradHessian (fun ν ↦ eqpReducedAugLag P Phi yTildeStar ν ρ θ τ) μk)
-        μk := rfl
+        μk := by rfl
 
 /-- At the trust-region center `μk`, `hyperreducedQuadModel` agrees with `eqpReducedAugLag`. -/
 @[simp] theorem hyperreducedQuadModel_self (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (yTildeStar : E(P.Nμ) → E(n))
     (μk : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) (τ : ℝ) :
     hyperreducedQuadModel P Phi yTildeStar μk ρ θ τ μk =
-      eqpReducedAugLag P Phi yTildeStar μk ρ θ τ :=
-  Optimization.quadraticModel_self _ _ _ μk
+      eqpReducedAugLag P Phi yTildeStar μk ρ θ τ := by
+  rw [hyperreducedQuadModel_def P]
+  exact Optimization.quadraticModel_self _ _ _ μk
 
 /-- `hyperreducedQuadModel` is globally smooth (`C^∞`). -/
 theorem contDiff_hyperreducedQuadModel (P : ParametricHDM) {n : ℕ}
@@ -126,15 +127,13 @@ theorem contDiff_hyperreducedQuadModel (P : ParametricHDM) {n : ℕ}
   exact (contDiff_const.add hlin).add hquad
 
 /-- At the trust-region center `μk`, `gradient (hyperreducedQuadModel ...)` matches
-`gradient (eqpReducedAugLag ...)` whenever `eqpReducedAugLag` is `C²` at `μk`. -/
+`gradient (eqpReducedAugLag ...)`. -/
 theorem gradient_hyperreducedQuadModel_center (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (yTildeStar : E(P.Nμ) → E(n))
-    (μk : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) (τ : ℝ)
-    (hcd : ContDiffAt ℝ 2 (fun ν ↦ eqpReducedAugLag P Phi yTildeStar ν ρ θ τ) μk) :
+    (μk : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) (τ : ℝ) :
     gradient (hyperreducedQuadModel P Phi yTildeStar μk ρ θ τ) μk =
       gradient (fun ν ↦ eqpReducedAugLag P Phi yTildeStar ν ρ θ τ) μk := by
-  have hsym := Optimization.isSymmetric_gradHessian hcd le_rfl
-  rw [hyperreducedQuadModel_def, Optimization.gradient_quadraticModel _ _ hsym]
+  rw [hyperreducedQuadModel_def, Optimization.gradient_quadraticModel_eq_adjoint]
   simp
 
 /-- The Hessian `Optimization.gradHessian` of `hyperreducedQuadModel` at any point `x` equals the
@@ -147,6 +146,33 @@ theorem gradHessian_hyperreducedQuadModel (P : ParametricHDM) {n : ℕ}
       Optimization.gradHessian (fun ν ↦ eqpReducedAugLag P Phi yTildeStar ν ρ θ τ) μk := by
   have hsym := Optimization.isSymmetric_gradHessian hcd le_rfl
   rw [hyperreducedQuadModel_def, Optimization.gradHessian_quadraticModel _ _ hsym]
+
+private lemma isSymmetric_gradHessian_eqpReducedAugLag (P : ParametricHDM) {n : ℕ}
+    (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (ρ : E(P.Ne)) (Ycal : Set E(n))
+    (θ : E(P.Nc)) (τ : ℝ) (yTildeStar : E(P.Nμ) → E(n))
+    (hYcal_open : IsOpen Ycal) (hDcal_open : IsOpen P.Dcal)
+    (hAR : EqpRegularityAt P Phi ρ Ycal θ τ yTildeStar)
+    (hyTilde_mem : ∀ ν ∈ P.Dcal, yTildeStar ν ∈ Ycal)
+    {μk : E(P.Nμ)} (hμk : μk ∈ P.Dcal) :
+    (Optimization.gradHessian (fun ν ↦ eqpReducedAugLag P Phi yTildeStar ν ρ θ τ) μk :
+      E(P.Nμ) →ₗ[ℝ] E(P.Nμ)).IsSymmetric := by
+  have hyT_diff := hAR.differentiableOn_yTildeStar hYcal_open hDcal_open hyTilde_mem
+  have hl_diff : DifferentiableOn ℝ (fun p : E(n) × E(P.Nμ) ↦ eqpAugLag P Phi p.1 p.2 ρ θ τ)
+      (Ycal ×ˢ P.Dcal) :=
+    hAR.l_contDiff.differentiableOn one_ne_zero
+  have hev : ∀ᶠ ν in 𝓝 μk,
+      DifferentiableAt ℝ (fun ν ↦ eqpReducedAugLag P Phi yTildeStar ν ρ θ τ) ν := by
+    filter_upwards [hDcal_open.mem_nhds hμk] with ν hν
+    have h1 := (hl_diff (yTildeStar ν, ν) ⟨hyTilde_mem ν hν, hν⟩).differentiableAt
+      ((hYcal_open.prod hDcal_open).mem_nhds ⟨hyTilde_mem ν hν, hν⟩)
+    have h2 := hyT_diff.differentiableAt (hDcal_open.mem_nhds hν)
+    rw [show (fun ν ↦ eqpReducedAugLag P Phi yTildeStar ν ρ θ τ) =
+        fun x ↦ eqpAugLag P Phi (yTildeStar x) x ρ θ τ from
+      funext fun x ↦ eqpReducedAugLag_def P Phi yTildeStar x ρ θ τ]
+    exact DifferentiableAt.comp ν (f := fun x ↦ (yTildeStar x, x))
+      (g := fun p : E(n) × E(P.Nμ) ↦ eqpAugLag P Phi p.1 p.2 ρ θ τ)
+      h1 (h2.prodMk differentiableAt_id)
+  exact Optimization.isSymmetric_gradHessian_of_eventually hev
 
 /-! ### Snapshots, POD compression, and Gram–Schmidt reduced basis (`eqn:reduc_basis`) -/
 
@@ -173,8 +199,8 @@ lemma matToCLM_vecsToMatrix_apply {Nu m : ℕ} (v : Fin m → E(Nu)) (y : E(m)) 
 theorem romBasisRange_vecsToMatrix {Nu m : ℕ} (v : Fin m → E(Nu)) :
     romBasisRange (vecsToMatrix v) = Submodule.span ℝ (Set.range v) := by
   apply le_antisymm
-  · rintro u ⟨y, rfl⟩
-    change matToCLM (vecsToMatrix v) y ∈ Submodule.span ℝ (Set.range v)
+  · intro u hu
+    obtain ⟨y, rfl⟩ := (mem_romBasisRange_iff (vecsToMatrix v) u).mp hu
     rw [matToCLM_vecsToMatrix_apply]
     exact Submodule.sum_mem _ fun j _ ↦
       Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
@@ -262,6 +288,21 @@ def reducedBasisRawVecs (P : ParametricHDM) (uStar : E(P.Nμ) → E(P.Nu))
       podCompress (prevAdjointSnapshots P uStar μ θ τ k) q hq
         ⟨i.val - (2 + P.Nμ + p), by omega⟩
 
+/-- Definitional unfolding of `reducedBasisRawVecs`. -/
+lemma reducedBasisRawVecs_apply (P : ParametricHDM) (uStar : E(P.Nμ) → E(P.Nu))
+    (μ : ℕ → E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ) {p q : ℕ} (k : ℕ)
+    (hp : p ≤ k) (hq : q ≤ k) (i : Fin (2 + P.Nμ + p + q)) :
+    reducedBasisRawVecs P uStar μ θ τ k hp hq i =
+      if h0 : i.val = 0 then uStar (μ k)
+      else if h1 : i.val = 1 then adjointSolOfInvertible P (uStar (μ k)) (μ k) θ τ
+      else if hμ : i.val < 2 + P.Nμ then
+        fderiv ℝ uStar (μ 0) (EuclideanSpace.single ⟨i.val - 2, by omega⟩ (1 : ℝ))
+      else if hp_idx : i.val < 2 + P.Nμ + p then
+        podCompress (prevPrimalSnapshots P uStar μ k) p hp ⟨i.val - (2 + P.Nμ), by omega⟩
+      else
+        podCompress (prevAdjointSnapshots P uStar μ θ τ k) q hq
+          ⟨i.val - (2 + P.Nμ + p), by omega⟩ := by rfl
+
 /-- Full raw Gram–Schmidt matrix of dimension `N_u × (2 + N_μ + p + q)` before dropping linearly
 dependent zero columns. -/
 def reducedBasisRawMatrix (P : ParametricHDM) (uStar : E(P.Nμ) → E(P.Nu))
@@ -299,7 +340,7 @@ lemma reducedBasis_def (P : ParametricHDM) (uStar : E(P.Nμ) → E(P.Nu))
     (μ : ℕ → E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ) {p q : ℕ} (k : ℕ)
     (hp : p ≤ k) (hq : q ≤ k) :
     reducedBasis P uStar μ θ τ k hp hq =
-      vecsToMatrix (reducedBasisCols P uStar μ θ τ k hp hq) := rfl
+      vecsToMatrix (reducedBasisCols P uStar μ θ τ k hp hq) := by rfl
 
 /-- Dimension bound `n_k ≤ 2 + N_μ + p + q ≤ 2(k + 1) + N_μ` (`trammo.tex:227`). -/
 theorem reducedBasisDim_le (P : ParametricHDM) (uStar : E(P.Nμ) → E(P.Nu))
@@ -427,7 +468,7 @@ def eqpErrorIndicator (κ₁ κ₂ κ₃ κ₄ κ₅ κ₆ τ : ℝ) (δ : EqpTo
 lemma eqpErrorIndicator_def (κ₁ κ₂ κ₃ κ₄ κ₅ κ₆ τ : ℝ) (δ : EqpTolerances) :
     eqpErrorIndicator κ₁ κ₂ κ₃ κ₄ κ₅ κ₆ τ δ =
       κ₁ * δ.δrp + κ₂ * δ.δlra + κ₃ * δ.δlga +
-        κ₄ * τ * δ.δc + κ₅ * τ * δ.δdcy + κ₆ * τ * δ.δdcμ := rfl
+        κ₄ * τ * δ.δc + κ₅ * τ * δ.δdcy + κ₆ * τ * δ.δdcμ := by rfl
 
 /-- Practical EQP tolerance condition (`eqn:eqp_tol_cond` and `eqn:tr:all_constr`). -/
 def EqpTolCond (κhat κ₁ κ₂ κ₃ κ₄ κ₅ κ₆ τ critNorm Δ : ℝ) (δ : EqpTolerances) : Prop :=
@@ -438,6 +479,17 @@ def EqpTolCond (κhat κ₁ κ₂ κ₃ κ₄ κ₅ κ₆ τ critNorm Δ : ℝ) 
     δ.δc ≤ (κhat / (6 * τ * κ₄)) * min critNorm Δ ∧
     δ.δdcy ≤ (κhat / (6 * τ * κ₅)) * min critNorm Δ ∧
     δ.δdcμ ≤ (κhat / (6 * τ * κ₆)) * min critNorm Δ
+
+/-- Definitional characterization of `EqpTolCond`. -/
+theorem eqpTolCond_iff (κhat κ₁ κ₂ κ₃ κ₄ κ₅ κ₆ τ critNorm Δ : ℝ) (δ : EqpTolerances) :
+    EqpTolCond κhat κ₁ κ₂ κ₃ κ₄ κ₅ κ₆ τ critNorm Δ δ ↔
+      δ.Nonneg ∧ 0 < δ.δdv ∧ 0 < δ.δlq ∧ 0 < δ.δrs ∧
+        δ.δrp ≤ (κhat / (6 * κ₁)) * min critNorm Δ ∧
+        δ.δlra ≤ (κhat / (6 * κ₂)) * min critNorm Δ ∧
+        δ.δlga ≤ (κhat / (6 * κ₃)) * min critNorm Δ ∧
+        δ.δc ≤ (κhat / (6 * τ * κ₄)) * min critNorm Δ ∧
+        δ.δdcy ≤ (κhat / (6 * τ * κ₅)) * min critNorm Δ ∧
+        δ.δdcμ ≤ (κhat / (6 * τ * κ₆)) * min critNorm Δ := Iff.rfl
 
 /-- Under `EqpTolCond`, the error indicator `φ_k` satisfies `φ_k ≤ κhat * min critNorm Δ`
 (`eqn:tr:varphi`). -/
@@ -553,6 +605,35 @@ def UniformEqpBounds
     (∀ k, ∀ y ∈ Ycal k, ∀ ν ∈ P.Dcal,
       ‖fderiv ℝ (fun ω ↦ eqpResidual P (Phi k) y ω (ρ k)) ν‖ ≤ MrmuT)
 
+/-- Definitional characterization of `UniformEqpBounds`. -/
+theorem uniformEqpBounds_iff (P : ParametricHDM) (θ : E(P.Nc)) (τ : ℝ)
+    {n : ℕ → ℕ} (Phi : ∀ k, Matrix (Fin P.Nu) (Fin (n k)) ℝ)
+    (Ycal : ∀ k, Set E(n k)) (ρ : ℕ → E(P.Ne)) :
+    UniformEqpBounds P θ τ Phi Ycal ρ ↔
+      ∃ (LℓT LryT LlyT LrmuT LlmuT : NNReal) (MDT MrmuT ζ1T : ℝ),
+        0 ≤ MDT ∧ 0 ≤ MrmuT ∧ 0 ≤ ζ1T ∧
+        (∀ k, ∀ ν ∈ P.Dcal,
+          LipschitzOnWith LℓT (fun y ↦ eqpAugLag P (Phi k) y ν (ρ k) θ τ) (Ycal k)) ∧
+        (∀ k, ∀ ν ∈ P.Dcal,
+          LipschitzOnWith LryT
+            (fun y ↦ fderiv ℝ (fun w ↦ eqpResidual P (Phi k) w ν (ρ k)) y) (Ycal k)) ∧
+        (∀ k, ∀ ν ∈ P.Dcal,
+          LipschitzOnWith LlyT
+            (fun y ↦ fderiv ℝ (fun w ↦ eqpAugLag P (Phi k) w ν (ρ k) θ τ) y) (Ycal k)) ∧
+        (∀ k, ∀ ν ∈ P.Dcal,
+          LipschitzOnWith LrmuT
+            (fun y ↦ fderiv ℝ (fun ω ↦ eqpResidual P (Phi k) y ω (ρ k)) ν) (Ycal k)) ∧
+        (∀ k, ∀ ν ∈ P.Dcal,
+          LipschitzOnWith LlmuT
+            (fun y ↦ fderiv ℝ (fun ω ↦ eqpAugLag P (Phi k) y ω (ρ k) θ τ) ν) (Ycal k)) ∧
+        (∀ k, ∀ y ∈ Ycal k, ∀ ν ∈ P.Dcal,
+          ‖eqpSideConstraint P (Phi k) y ν (ρ k)‖ ≤ ζ1T) ∧
+        (∀ k, ∀ y₁ ∈ Ycal k, ∀ y₂ ∈ Ycal k, ∀ ν ∈ P.Dcal,
+          (eqpJacobianAvg P (Phi k) y₁ y₂ ν (ρ k)).IsInvertible ∧
+            ‖(eqpJacobianAvg P (Phi k) y₁ y₂ ν (ρ k)).inverse‖ ≤ MDT) ∧
+        (∀ k, ∀ y ∈ Ycal k, ∀ ν ∈ P.Dcal,
+          ‖fderiv ℝ (fun ω ↦ eqpResidual P (Phi k) y ω (ρ k)) ν‖ ≤ MrmuT) := by rfl
+
 private lemma grad_err_le_scaled_indicator
     {k3 k4 sNu sn sNμ sNc ζ2 ζ3 ζ1T nPhi τ κ₁ κ₂ κ₃ κ₄ κ₅ κ₆ : ℝ} {δ : EqpTolerances}
     (hk3 : 0 < k3) (hk4 : 0 < k4) (hζ2 : 0 ≤ ζ2) (hτ : 0 < τ)
@@ -610,10 +691,10 @@ private lemma grad_err_le_scaled_indicator
   rw [eqpErrorIndicator_def]
   linarith
 
-/-- **Theorem 3 (`thm:globconv`), repaired**: under `(AT1)`, `(AT3)` (with uniform `C²`
-hyperreduced model Hessians at `μ_k`), `(AH1)-(AH11)` + `HdmParamDerivBounded`, `(AR1)-(AR11)`
-with uniform-in-`k` constants `UniformEqpBounds`, Algorithm 3 (`IsHyperreducedTRSeq`) satisfies
-`liminf ‖χ_{m_k}(μ_k)‖ = 0` and `liminf ‖χ(μ_k)‖ = 0` regardless of `p_k, q_k`. -/
+/-- **Theorem 3 (`thm:globconv`), repaired**: under `(AT1)`, `(AT3)`, `(AH1)-(AH11)` +
+`HdmParamDerivBounded`, and `(AR1)-(AR11)` with uniform-in-`k` constants `UniformEqpBounds`,
+Algorithm 3 (`IsHyperreducedTRSeq`) satisfies `liminf ‖χ_{m_k}(μ_k)‖ = 0` and `liminf ‖χ(μ_k)‖ = 0`
+regardless of `p_k, q_k`. -/
 theorem thm_globconv
     {P : ParametricHDM} {uStar : E(P.Nμ) → E(P.Nu)} {θ : E(P.Nc)} {τ : ℝ}
     {γ₁ γ₂ Δmax η₁ η₂ κhat κ₁ κ₂ κ₃ κ₄ κ₅ κ₆ domainVol : ℝ}
@@ -636,8 +717,6 @@ theorem thm_globconv
     (hF_cd : ContDiffOn ℝ 2 (fun ν ↦ reducedAugLag P uStar ν θ τ) P.Dcal)
     (hF_bdd : BddBelow ((fun ν ↦ reducedAugLag P uStar ν θ τ) ''
       Optimization.euclideanBox P.μl P.μu))
-    (hfT_cd : ∀ k, ContDiffAt ℝ 2 (fun ν ↦ eqpReducedAugLag P
-      (reducedBasis P uStar μ θ τ k (hp k) (hq k)) (yTildeStar k (ρ k)) ν (ρ k) θ τ) (μ k))
     (hhess_bnd : ∃ ζ₁ > 0, ∃ ζ₂ > 1,
       (∀ x ∈ P.Dcal, ‖Optimization.gradHessian (fun ν ↦ reducedAugLag P uStar ν θ τ) x‖ ≤ ζ₁) ∧
       (∀ k, ‖Optimization.gradHessian (fun ν ↦ eqpReducedAugLag P
@@ -645,7 +724,6 @@ theorem thm_globconv
         (yTildeStar k (ρ k)) ν (ρ k) θ τ) (μ k)‖ ≤ ζ₂ - 1))
     (hAH : HdmRegularity P Ucal θ τ uStar)
     (hB_hdm : HdmParamDerivBounded P Ucal)
-    (huStar_diff : DifferentiableOn ℝ uStar P.Dcal)
     (huStar_mem : ∀ ν ∈ P.Dcal, uStar ν ∈ Ucal)
     (hAR : ∀ k, EqpRegularity P (reducedBasis P uStar μ θ τ k (hp k) (hq k))
       Rcal (Ycal k) θ τ (yTildeStar k))
@@ -656,7 +734,6 @@ theorem thm_globconv
     (hlamHat : ∀ k, ∀ ν ∈ Xi k, romAdjointResidual P
       (reducedBasis P uStar μ θ τ k (hp k) (hq k))
       (lamHatStar k ν) (yHatStar k ν) ν θ τ = 0)
-    (hyTilde_diff : ∀ k, DifferentiableOn ℝ (yTildeStar k (ρ k)) P.Dcal)
     (hyHat_mem : ∀ k, ∀ ν ∈ Xi k, yHatStar k ν ∈ Ycal k)
     (hyTilde_mem : ∀ k, ∀ ν ∈ P.Dcal, yTildeStar k (ρ k) ν ∈ Ycal k) :
     let F := fun ν ↦ reducedAugLag P uStar ν θ τ
@@ -678,17 +755,26 @@ theorem thm_globconv
   obtain ⟨ζ₁, hζ₁, ζ₂, hζ₂, hF_hess, hfT_hess⟩ := hhess_bnd
   obtain ⟨ζ1, ζ2, ζ3, _, hζ2_c, hζ3_c, hcb⟩ := hAH.c_bounded
   let Phi := fun k ↦ reducedBasis P uStar μ θ τ k (hp k) (hq k)
+  have hsym : ∀ k : ℕ, (Optimization.gradHessian (fun ν ↦ eqpReducedAugLag P (Phi k)
+      (yTildeStar k (ρ k)) ν (ρ k) θ τ) (μ k) : E(P.Nμ) →ₗ[ℝ] E(P.Nμ)).IsSymmetric :=
+    fun k ↦ isSymmetric_gradHessian_eqpReducedAugLag P (Phi k) (ρ k) (Ycal k) θ τ
+      (yTildeStar k (ρ k)) (hYcal_open k) hseq.tr_seq.isOpen_Dcal
+      ((eqpRegularity_iff P (Phi k) Rcal (Ycal k) θ τ (yTildeStar k)).mp
+        (hAR k) (ρ k) (hseq.ρ_mem_Rcal k))
+      (hyTilde_mem k) (hseq.tr_seq.box_subset_Dcal (hseq.tr_seq.μ_mem k))
   have hm_hess : ∀ k : ℕ, ∀ x ∈ P.Dcal, ‖Optimization.gradHessian (m k) x‖ ≤ ζ₂ - 1 := by
     intro k x _
     rw [show m k = hyperreducedQuadModel P (Phi k) (yTildeStar k (ρ k)) (μ k) (ρ k) θ τ from rfl,
-      gradHessian_hyperreducedQuadModel P (Phi k) _ (μ k) x (ρ k) θ τ (hfT_cd k)]
+      hyperreducedQuadModel_def, Optimization.gradHessian_quadraticModel _ _ (hsym k)]
     exact hfT_hess k
   have hbeta : ∀ k : ℕ,
       betaCurvature (Optimization.euclideanBox P.μl P.μu) (m k) (μ k) (Δ k) ≤ ζ₂ := by
     intro k
     have hle := betaCurvature_le_of_hess_le (C := Optimization.euclideanBox P.μl P.μu)
       (mk := m k) (μk := μ k) (Δk := Δ k) (M := ζ₂ - 1) (by linarith)
-      fun x hx ↦ hm_hess k x (hseq.tr_seq.box_subset_Dcal hx.1)
+      fun x hx ↦ by
+        rw [mem_trustRegionSet_iff] at hx
+        exact hm_hess k x (hseq.tr_seq.box_subset_Dcal hx.1)
     linarith
   have hgrad_err : ∃ ξ > 0, ∀ k : ℕ,
       ‖gradient (m k) (μ k) - gradient F (μ k)‖ ≤
@@ -714,9 +800,13 @@ theorem thm_globconv
     have hR_pos : 0 < R := lt_of_lt_of_le (div_pos hκ₁_pos hseq.κ₁_pos)
       ((le_max_left _ _).trans (le_max_left _ _))
     refine ⟨R * κhat, mul_pos hR_pos hseq.κhat_pos, fun k ↦ ?_⟩
-    rcases (hseq.eqp_weights_opt k).1.2 with
-      ⟨⟨⟨⟨⟨⟨⟨⟨_, h_rp⟩, h_lra⟩, h_lga⟩, h_c⟩, h_dcμ⟩, h_dcy⟩, _⟩, _⟩
-    have hARk := hAR k (ρ k) (hseq.ρ_mem_Rcal k)
+    have hfeas := ((isEqpOptimalWeights_iff P (Phi k) (Xi k) (yHatStar k) (lamHatStar k)
+      (dyHatStar k) θ τ domainVol elemVol (δ k) (ρ k)).mp (hseq.eqp_weights_opt k)).1
+    rw [eqpFeasibleWeights_def, eqpConstraintIntersection_def] at hfeas
+    rcases hfeas with
+      ⟨_, ⟨⟨⟨⟨⟨⟨⟨⟨_, h_rp⟩, h_lra⟩, h_lga⟩, h_c⟩, h_dcμ⟩, h_dcy⟩, _⟩, _⟩⟩
+    have hARk := (eqpRegularity_iff P (Phi k) Rcal (Ycal k) θ τ (yTildeStar k)).mp
+      (hAR k) (ρ k) (hseq.ρ_mem_Rcal k)
     have hrom_inv : ∀ ν ∈ Xi k,
         ((fderiv ℝ (fun w ↦ romResidual P (Phi k) w ν) (yHatStar k ν)).adjoint).IsInvertible :=
       fun ν hνX ↦ romAdjoint_isInvertible_of_eqpRegularity P (Phi k) (hAR k)
@@ -731,16 +821,16 @@ theorem thm_globconv
       hARk.unique_sol_bounded.1
       (fun y hy ν hν ↦ hr_dmu_bnd k y hy ν hν)
       hMrmuT_nn (hyHat_sol k) hrom_inv (hlamHat k)
-      huStar_diff (hyTilde_diff k) huStar_mem (hyHat_mem k) (hyTilde_mem k)
+      huStar_mem (hyHat_mem k) (hyTilde_mem k)
       ⟨⟨⟨⟨⟨h_rp, h_lra⟩, h_lga⟩, h_c⟩, h_dcμ⟩, h_dcy⟩
       (μ k) (hseq.μ_mem_Xi k)
       (uStar_mem_romBasisRange_reducedBasis P uStar μ θ τ k (hp k) (hq k))
       (adjointSol_mem_romBasisRange_reducedBasis P uStar μ θ τ k (hp k) (hq k))
     have hgrad_eq : gradient (m k) (μ k) =
         gradient (fun ν ↦ eqpReducedAugLag P (Phi k) (yTildeStar k (ρ k)) ν (ρ k) θ τ) (μ k) :=
-      gradient_hyperreducedQuadModel_center P (Phi k) _ (μ k) (ρ k) θ τ (hfT_cd k)
-    rcases (hseq.eqp_tol_cond k).1 with ⟨_, hδrp_nn, hδlra_nn, hδlga_nn, hδc_nn, hδdcμ_nn,
-      hδdcy_nn, _, _⟩
+      gradient_hyperreducedQuadModel_center P (Phi k) _ (μ k) (ρ k) θ τ
+    rcases (EqpTolerances.nonneg_iff _).mp (hseq.eqp_tol_cond k).1 with
+      ⟨_, hδrp_nn, hδlra_nn, hδlga_nn, hδc_nn, hδdcμ_nn, hδdcy_nn, _, _⟩
     have hn_le : Real.sqrt (reducedBasisDim P uStar μ θ τ k (hp k) (hq k)) ≤ Real.sqrt P.Nu :=
       Real.sqrt_le_sqrt (Nat.cast_le.mpr (reducedBasisDim_le_Nu P uStar μ θ τ k (hp k) (hq k)))
     have hPhi_le : ‖matToCLM (Phi k)‖ ≤ 1 :=
@@ -767,7 +857,7 @@ theorem thm_globconv
             betaCurvature (Optimization.euclideanBox P.μl P.μu) (m k) (μ k) (Δ k)) (Δ k) ≤
         m k (μ k) - m k (checkμ k) := by
     refine ⟨1 / (4 * (max P.Nμ 1 : ℝ) ^ 2), cauchyDecrease_const_mem_Ioo P.Nμ, fun k ↦ ?_⟩
-    have hsym := Optimization.isSymmetric_gradHessian (hfT_cd k) le_rfl
+    have hsymk := hsym k
     have hstep : Optimization.quadraticModel
           (eqpReducedAugLag P (Phi k) (yTildeStar k (ρ k)) (μ k) (ρ k) θ τ)
           (gradient (fun ν ↦ eqpReducedAugLag P (Phi k) (yTildeStar k (ρ k)) ν (ρ k) θ τ) (μ k))
@@ -784,10 +874,10 @@ theorem thm_globconv
             (gradient (m k) (μ k)) (Optimization.gradHessian (m k) (μ k))) :=
       hseq.step_cauchy k
     rw [show m k = hyperreducedQuadModel P (Phi k) (yTildeStar k (ρ k)) (μ k) (ρ k) θ τ from rfl,
-      gradient_hyperreducedQuadModel_center P (Phi k) _ (μ k) (ρ k) θ τ (hfT_cd k),
-      gradHessian_hyperreducedQuadModel P (Phi k) _ (μ k) (μ k) (ρ k) θ τ (hfT_cd k)] at hstep
+      gradient_hyperreducedQuadModel_center P (Phi k) _ (μ k) (ρ k) θ τ,
+      hyperreducedQuadModel_def, Optimization.gradHessian_quadraticModel _ _ hsymk] at hstep
     exact cauchyDecrease_of_le_generalizedCauchyPoint
-      (hseq.tr_seq.μ_mem k) (hseq.tr_seq.radius_pos_and_le_max k).1 _ _ hsym hstep
+      (hseq.tr_seq.μ_mem k) (hseq.tr_seq.radius_pos_and_le_max k).1 _ _ hsymk hstep
   have hreg : InexactTRRegularity F m P.μl P.μu P.Dcal μ checkμ Δ :=
     { F_contDiffOn := hF_cd
       F_bddBelow := hF_bdd

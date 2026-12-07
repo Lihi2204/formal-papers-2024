@@ -20,7 +20,7 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 
 Formalizes higher-degree $(\delta, L, \mu, q)$-models and oracles, the non-adaptive proximal
 gradient trajectory for strongly convex objectives, its one-step contraction and recursive
-telescoping analysis, and linear-rate convergence bounds for `arXiv:2405.16140v1` under standard
+telescoping analysis, and linear-rate convergence bounds for `arXiv:2405.16140v3` under standard
 Lean axioms.
 
 ## Main declarations
@@ -40,7 +40,7 @@ Lean axioms.
 
 ## Source correspondence
 
-Formalizes Section 6 of `main_arxiv.tex` (`arXiv:2405.16140v1`):
+Formalizes Section 6 of `main_arxiv.tex` (`arXiv:2405.16140v3`):
 `\label{def:inex_model_stronglyconvex}`, `\label{def_q_oracle_strongly}`,
 `\label{alg_GM_strongly_convex}`, `\label{prob_alg_3}`, `\label{rate_strongly_lin}`, and
 `\label{eq_erty}`.

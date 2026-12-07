@@ -1,5 +1,7 @@
 # Metric Dimensions of Generalized Sierpiński Graphs over Squares
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: S. Prabhu, T. Jenifer Janany, and Sandi Klavžar
 - **Publication**: *Applied Mathematics and Computation* **505** (2025), Paper 129528, 10 pp. (`DOI: 10.1016/j.amc.2025.129528`)
 - **e-Print**: `arXiv:2404.00771v1` (`gsemd15arXiv.tex`)

@@ -1,12 +1,14 @@
 # A note on the completeness of Fourier-based metrics on measures
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source of Evan Randles, *A note on the completeness of Fourier-based metrics on measures*, `arXiv:2402.03983v1` (submitted 6 February 2024; `main.tex`).
+All references below are to the compiled LaTeX source of Evan Randles, *A note on the completeness of Fourier-based metrics on measures*, `arXiv:2402.03983v2` (submitted 6 February 2024; `main.tex`).
 
 ### 1. Typographical Misprint in Lemma 3
 
-- **Source location**: `main.tex`, lines 140–145 (`\label{lem:Lipshitz}`, `arXiv:2402.03983v1`).
+- **Source location**: `main.tex`, lines 140–145 (`\label{lem:Lipshitz}`, `arXiv:2402.03983v2`).
 - **Printed statement**: For $\delta_1, \delta_2 > 0$,
   $$d_m(\mu_{1/\delta_1}, \mu_{1/\delta_2}) \le |\delta_2 - \delta_2|.$$
 - **Note**: The right-hand side $|\delta_2 - \delta_2| = 0$ is a typographical misprint for $|\delta_1 - \delta_2|$ (or $|\delta_2 - \delta_1|$, denoted $\rho$ in line 147 and written $|\delta_1 - \delta_2|$ at the end of the proof on line 160). Whenever $d \ge 1$ and $\delta_1 \neq \delta_2$ are positive, $\phi_{\delta_1} \neq \phi_{\delta_2}$, so $d_m(\mu_{1/\delta_1}, \mu_{1/\delta_2}) > 0$ and the literal printed bound fails.
@@ -27,20 +29,20 @@ All references below are to the compiled LaTeX source of Evan Randles, *A note o
 - **Title**: *A note on the completeness of Fourier-based metrics on measures*
 - **Author(s)**: Evan Randles
 - **Copyright**: Copyright © 2024 Evan Randles (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.03983 (`arXiv:2402.03983v1`, submitted 6 February 2024); arXiv math.CA (2024)
+- **Source**: https://arxiv.org/abs/2402.03983 (`arXiv:2402.03983v2`, submitted 6 February 2024); arXiv math.CA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Overview & Scope
 
-This directory formalizes in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) the paper *A note on the completeness of Fourier-based metrics on measures* (`arXiv:2402.03983v1`) by Evan Randles.
+This directory formalizes in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) the paper *A note on the completeness of Fourier-based metrics on measures* (`arXiv:2402.03983v2`) by Evan Randles.
 
 For $d \ge 1$, an integer $m \ge 2$, and a prescribed family of complex moments $M = \{M_\beta\}_{|\beta| \le m} \subseteq \mathbb{C}$, let $\mathcal{M}_m^M$ be the set of complex finite Borel measures $\mu$ on $\mathbb{R}^d$ having finite absolute moment $\int_{\mathbb{R}^d} \|x\|^m\,\mathrm{d}|\mu|(x) < \infty$ and prescribed multi-index moments $\int_{\mathbb{R}^d} x^\beta\,\mathrm{d}\mu(x) = M_\beta$ for all $|\beta| \le m$, equipped with the Fourier-based metric
 $$d_m(\mu, \nu) = \sup_{\xi \neq 0} \frac{\|\widehat{\mu}(\xi) - \widehat{\nu}(\xi)\|}{\|\xi\|^m}.$$
 Whereas M. Stawiska showed that the analogous space of probability measures is complete when $m$ is even, Randles proves that in the complex Borel measure setting, $(\mathcal{M}_m^M, d_m)$ is a non-empty metric space that is never complete for any $d \ge 1$, $m \ge 2$, and moment family $M$.
 
-Every compiled definition, intermediate lemma, and theorem of `main.tex` (`arXiv:2402.03983v1`) is formalized under standard Lean axioms without `sorry`:
+Every compiled definition, intermediate lemma, and theorem of `main.tex` (`arXiv:2402.03983v2`) is formalized under standard Lean axioms without `sorry`:
 - The standing ambient dimension hypothesis $d \ge 1$ (`[NeZero d]`), used in the paper via the first coordinate unit vector $e_1 \in \mathbb{R}^d$, is stated explicitly on the non-smoothness and incompleteness theorems.
 - In Lemma 3, the printed upper bound $|\delta_2 - \delta_2|$ is a typographical misprint for $|\delta_1 - \delta_2|$. We formalize both the amended bound (`fourierDist_phiMeasure_le`) and explicit Lean counterexamples (`not_fourierDist_phiMeasure_le_self_sub`, `not_fourierDist_phiMeasure_le_self_sub_witness`) to the literal printed expression; see `## Formalization Notes`.
 

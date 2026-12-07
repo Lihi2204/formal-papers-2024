@@ -36,8 +36,8 @@ Zrinski (`arXiv:2412.14787`):
    `orbitGeneEquivBits`, `orbitBitEquivFirstRow`, prime-order action enumeration
    (`stabilizer_eq_bot_of_prime_card`, `card_orbitBit_of_free_ne`, `card_orbitBit_of_free_self`,
    `card_orbitBit_of_prime_ne`, `card_orbitBit_of_prime_self`), fixed bits (`IsFixedBit`,
-   `isFixedBit_of_zero`, `isFixedBit_of_eq_orbitLen`, `isFixedBit_self_of_eq_pred`), and full
-   individual decomposition `orbitIndividualEquivBits`.
+   `isFixedBit_iff_unique`, `isFixedBit_of_zero`, `isFixedBit_of_eq_orbitLen`,
+   `isFixedBit_self_of_eq_pred`), and full individual decomposition `orbitIndividualEquivBits`.
 2. **Fitness Function and DSRG Characterization**: `twoWalkCount` (`twoWalkCount_eq_adjMatrix_mul`,
    `twoWalkCount_eq_card_filter`), `fitness`, `targetFitness`, `fitness_le_targetFitness`,
    `sum_twoWalkCount_eq`, and `isDSRGWith_iff_fitness_eq` showing that under
@@ -46,10 +46,8 @@ Zrinski (`arXiv:2412.14787`):
 3. **Genetic Operators and GA Search Invariants**: gene-level `crossover` and bit-level
    `mutateBit` (`mutateBit_eq_of_isFixedBit`), `GAConfig`, `defaultGAConfig`
    (`four_dvd_defaultGAConfig_popSize`), `GAState`, `tournamentFourStep`, `workOnPopulation`,
-   `generationStep`, `partialResetStep`, `completeResetStep`, `GAReachable`, and `gaSearchSound`.
-4. **Concrete Witnesses on `Digraph.dsrgSix`**: instantiation on `Digraph.dsrgSix` under
-   `Digraph.dsrgSixZModThreeAction` ($\mathbb{Z}_3$) and `Digraph.dsrgSixZModTwoAction`
-   ($\mathbb{Z}_2$).
+   `generationStep`, `partialResetStep`, `completeResetStep`, `TournamentFourValid`,
+   `WorkOnPopValid`, `workOnPopValid_replicate`, `GAReachable`, and `gaSearchSound`.
 
 ## Main declarations
 
@@ -59,8 +57,8 @@ Zrinski (`arXiv:2412.14787`):
   `orbitBitEquivFirstRow`, `stabilizer_eq_bot_of_prime_card`, `orbitBitEquivSubsetOfFree`,
   `card_orbitBit_of_free_ne`, `card_orbitBit_of_free_self`, `card_orbitBit_of_prime_ne`,
   `card_orbitBit_of_prime_self`, `IsFixedBit`, `isFixedBit_def`, `isFixedBit_iff`,
-  `isFixedBit_of_zero`, `isFixedBit_of_eq_orbitLen`, `isFixedBit_self_of_eq_pred`,
-  `extractOrbitBit`, `orbitIndividualEquivBits`.
+  `isFixedBit_iff_unique`, `isFixedBit_of_zero`, `isFixedBit_of_eq_orbitLen`,
+  `isFixedBit_self_of_eq_pred`, `extractOrbitBit`, `orbitIndividualEquivBits`.
 - Fitness and DSRG characterization: `twoWalkCount`, `twoWalkCount_def`,
   `twoWalkCount_eq_adjMatrix_mul`, `twoWalkCount_eq_card_filter`, `fitness`, `fitness_def`,
   `targetFitness`, `targetFitness_def`, `fitness_le_targetFitness`, `sum_twoWalkCount_eq`,
@@ -70,29 +68,23 @@ Zrinski (`arXiv:2412.14787`):
   `mutateBit_adj_eq_of_not_mem`, `mutateBit_eq_of_isFixedBit`, `GAConfig`, `defaultGAConfig`,
   `four_dvd_defaultGAConfig_popSize`, `GAState`, `bestFitnessOf`, `fitness_le_bestFitnessOf`,
   `exists_mem_fitness_eq_bestFitnessOf`, `applyBitMutations`, `bestIndexAux`, `bestTwoIndices`,
-  `StepMutationList`, `tournamentFourStep`, `workOnPopulation`, `initialGAState`, `generationStep`,
-  `generationStep_popLength`, `generationStep_bestFitness_mono`, `partialResetStep`,
-  `completeResetStep`, `GAReachable`, `GAReachable.popLength_eq`, `gaSearchSound`,
-  `gaSearchSound_of_bestFitness`.
-- Witnesses on `Digraph.dsrgSix`: `zmodTwoIdx`, `zmodTwoRep`, `dsrgSixZModTwoOrbitEquiv`,
-  `dsrgSixZModTwoMatrix`, `dsrgSixZModTwo_aut`, `dsrgSixZModTwo_rowOrbitEq`,
-  `dsrgSixZModTwoIndividual`, `dsrgSixZModTwoIndividual_digraph`,
-  `dsrgSix_zmodTwo_fixedBit_and_mutation_witness`, `zmodThreeIdx`, `zmodThreeRep`,
-  `dsrgSixZModThreeOrbitEquiv`, `dsrgSixZModThreeMatrix`, `dsrgSixZModThree_aut`,
-  `dsrgSixZModThree_rowOrbitEq`, `dsrgSixZModThreeIndividual`, `dsrgSixZModThreeIndividual_digraph`,
-  `fitness_dsrgSix_eq`, `dsrgSix_zmodThree_bit_card_witness`, `dsrgSix_gaSearch_witness`.
+  `StepMutationList`, `tournamentFourStep`, `workOnPopulation`, `initialGAState`,
+  `initialGAState_counters_lt_default`, `generationStep`, `generationStep_popLength`,
+  `generationStep_bestFitness_mono`, `partialResetStep`, `completeResetStep`,
+  `TournamentFourValid`, `tournamentFourValid_const`, `WorkOnPopValid`, `GAReachable`,
+  `GAReachable.popLength_eq`, `gaSearchSound`, `gaSearchSound_of_bestFitness`,
+  `workOnPopValid_replicate`.
 
 ## Source correspondence
 
-- `main.tex`: Sections `\label{gen-alg}` and
-  `\label{construction}`.
+- `main.tex`: Sections 4 and 5.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function PaperLib
 open scoped Matrix
@@ -126,13 +118,13 @@ structure OrbitIndividual (G : Type*) {V : Type*} [Fintype V] [Group G] [MulActi
 noncomputable instance instDecidableEqOrbitIndividual (G : Type*) {V : Type*} [Fintype V]
     [Group G] [MulAction G V] {b : ℕ} (orb : Fin b ≃ MulAction.orbitRel.Quotient G V)
     (k : ℕ) (M : Matrix (Fin b) (Fin b) ℕ) : DecidableEq (OrbitIndividual G orb k M) := by
-      classical
+  classical
   exact fun P₁ P₂ ↦ decidable_of_iff (P₁.digraph = P₂.digraph) OrbitIndividual.ext_iff.symm
 
 noncomputable instance instFintypeOrbitIndividual (G : Type*) {V : Type*} [Fintype V]
     [Group G] [MulAction G V] {b : ℕ} (orb : Fin b ≃ MulAction.orbitRel.Quotient G V)
     (k : ℕ) (M : Matrix (Fin b) (Fin b) ℕ) : Fintype (OrbitIndividual G orb k M) := by
-      classical
+  classical
   exact Fintype.ofInjective (fun (P : OrbitIndividual G orb k M) (x y : V) ↦
     decide (P.digraph.Adj x y)) fun P₁ P₂ h ↦ by
       ext x y; exact decide_eq_decide.mp (congr_fun (congr_fun h x) y)
@@ -221,15 +213,16 @@ such that each vertex in orbit `i` has exactly `m` related vertices in orbit `j`
 @[ext]
 structure OrbitBit (G : Type*) {V : Type*} [Group G] [MulAction G V]
     {b : ℕ} (orb : Fin b ≃ MulAction.orbitRel.Quotient G V) (i j : Fin b) (m : ℕ) where
-  /-- Adjacency relation on `V` realizing this bit. -/ rel : V → V → Prop
-  support_left : ∀ x y, rel x y → x ∈ Digraph.orbitSet G V (orb i)
-  support_right : ∀ x y, rel x y → y ∈ Digraph.orbitSet G V (orb j)
-  irrefl_of_eq : i = j → ∀ x, ¬ rel x x
-  smul_iff : ∀ (g : G) (x y : V), rel (g • x) (g • y) ↔ rel x y
+  /-- Adjacency relation on `V` realizing this bit, stored as a subset of `V × V`. -/
+  rel : Set (V × V)
+  support_left : ∀ x y, (x, y) ∈ rel → x ∈ Digraph.orbitSet G V (orb i)
+  support_right : ∀ x y, (x, y) ∈ rel → y ∈ Digraph.orbitSet G V (orb j)
+  irrefl_of_eq : i = j → ∀ x, (x, x) ∉ rel
+  smul_iff : ∀ (g : G) (x y : V), (g • x, g • y) ∈ rel ↔ (x, y) ∈ rel
   row_ncard : ∀ x ∈ Digraph.orbitSet G V (orb i),
-    {y ∈ Digraph.orbitSet G V (orb j) | rel x y}.ncard = m
+    {y ∈ Digraph.orbitSet G V (orb j) | (x, y) ∈ rel}.ncard = m
 
-noncomputable instance instDecidableEqOrbitBit (G : Type*) {V : Type*} [Fintype V] [Group G]
+noncomputable instance instDecidableEqOrbitBit (G : Type*) {V : Type*} [Group G]
     [MulAction G V] {b : ℕ} (orb : Fin b ≃ MulAction.orbitRel.Quotient G V)
     (i j : Fin b) (m : ℕ) : DecidableEq (OrbitBit G orb i j m) := by
   classical exact fun B₁ B₂ ↦ decidable_of_iff (B₁.rel = B₂.rel) OrbitBit.ext_iff.symm
@@ -237,10 +230,10 @@ noncomputable instance instDecidableEqOrbitBit (G : Type*) {V : Type*} [Fintype 
 noncomputable instance instFintypeOrbitBit (G : Type*) {V : Type*} [Fintype V] [Group G]
     [MulAction G V] {b : ℕ} (orb : Fin b ≃ MulAction.orbitRel.Quotient G V)
     (i j : Fin b) (m : ℕ) : Fintype (OrbitBit G orb i j m) := by
-      classical
-  exact Fintype.ofInjective (fun (B : OrbitBit G orb i j m) (x y : V) ↦
-    decide (B.rel x y)) fun B₁ B₂ h ↦ by
-      ext x y; exact decide_eq_decide.mp (congr_fun (congr_fun h x) y)
+  classical
+  exact Fintype.ofInjective (fun (B : OrbitBit G orb i j m) (p : V × V) ↦ decide (p ∈ B.rel))
+    fun B₁ B₂ h ↦ by
+      ext ⟨x, y⟩; exact decide_eq_decide.mp (congr_fun h (x, y))
 
 /-- A gene corresponding to orbit `i` and row `row` of the row orbit matrix: a `G`-invariant
 relation supported on `orbitSet G V (orb i) × V`, irreflexive on `orbitSet G V (orb i)`, with
@@ -248,17 +241,18 @@ relation supported on `orbitSet G V (orb i) × V`, irreflexive on `orbitSet G V 
 @[ext]
 structure OrbitGene (G : Type*) {V : Type*} [Group G] [MulAction G V]
     {b : ℕ} (orb : Fin b ≃ MulAction.orbitRel.Quotient G V) (i : Fin b) (row : Fin b → ℕ) where
-  /-- Adjacency relation on `V` realizing this gene. -/ rel : V → V → Prop
-  support_left : ∀ x y, rel x y → x ∈ Digraph.orbitSet G V (orb i)
-  irrefl : ∀ x ∈ Digraph.orbitSet G V (orb i), ¬ rel x x
-  smul_iff : ∀ (g : G) (x y : V), rel (g • x) (g • y) ↔ rel x y
+  /-- Adjacency relation on `V` realizing this gene, stored as a subset of `V × V`. -/
+  rel : Set (V × V)
+  support_left : ∀ x y, (x, y) ∈ rel → x ∈ Digraph.orbitSet G V (orb i)
+  irrefl : ∀ x ∈ Digraph.orbitSet G V (orb i), (x, x) ∉ rel
+  smul_iff : ∀ (g : G) (x y : V), (g • x, g • y) ∈ rel ↔ (x, y) ∈ rel
   row_ncard : ∀ x ∈ Digraph.orbitSet G V (orb i), ∀ j : Fin b,
-    {y ∈ Digraph.orbitSet G V (orb j) | rel x y}.ncard = row j
+    {y ∈ Digraph.orbitSet G V (orb j) | (x, y) ∈ rel}.ncard = row j
 
 /-- An `OrbitGene` is irreflexive on all vertices of `V`. -/
 theorem OrbitGene.not_rel_self {G : Type*} {V : Type*} [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {i : Fin b} {row : Fin b → ℕ}
-    (g : OrbitGene G orb i row) (x : V) : ¬ g.rel x x :=
+    (g : OrbitGene G orb i row) (x : V) : (x, x) ∉ g.rel :=
   fun h ↦ g.irrefl x (g.support_left x x h) h
 
 /-- Decomposition of an `OrbitGene` for orbit `i` into its constituent `OrbitBit`s across
@@ -267,26 +261,30 @@ def orbitGeneEquivBits (G : Type*) {V : Type*} [Group G] [MulAction G V]
     {b : ℕ} (orb : Fin b ≃ MulAction.orbitRel.Quotient G V) (i : Fin b) (row : Fin b → ℕ) :
     OrbitGene G orb i row ≃ ∀ j : Fin b, OrbitBit G orb i j (row j) where
   toFun gene j :=
-    { rel := fun x y ↦ gene.rel x y ∧ y ∈ Digraph.orbitSet G V (orb j)
+    { rel := {p : V × V | p ∈ gene.rel ∧ p.2 ∈ Digraph.orbitSet G V (orb j)}
       support_left := fun x y h ↦ gene.support_left x y h.1, support_right := fun _ _ h ↦ h.2
       irrefl_of_eq := fun _ x h ↦ gene.not_rel_self x h.1
       smul_iff := fun g x y ↦ and_congr (gene.smul_iff g x y) (Digraph.smul_mem_orbitSet_iff g)
       row_ncard := fun x hx ↦ by
+        change {y ∈ Digraph.orbitSet G V (orb j) |
+          (x, y) ∈ gene.rel ∧ y ∈ Digraph.orbitSet G V (orb j)}.ncard = row j
         rw [show {y ∈ Digraph.orbitSet G V (orb j) |
-            gene.rel x y ∧ y ∈ Digraph.orbitSet G V (orb j)} =
-            {y ∈ Digraph.orbitSet G V (orb j) | gene.rel x y} by
+            (x, y) ∈ gene.rel ∧ y ∈ Digraph.orbitSet G V (orb j)} =
+            {y ∈ Digraph.orbitSet G V (orb j) | (x, y) ∈ gene.rel} by
           ext y; simp only [Set.mem_sep_iff]; tauto]
         exact gene.row_ncard x hx j }
   invFun bits :=
-    { rel := fun x y ↦ ∃ j : Fin b, (bits j).rel x y
+    { rel := {p : V × V | ∃ j : Fin b, p ∈ (bits j).rel}
       support_left := fun x y ⟨j, hj⟩ ↦ (bits j).support_left x y hj
       irrefl := fun x hx ⟨j, hj⟩ ↦
         (bits j).irrefl_of_eq (orb.injective ((Digraph.mem_orbitSet_iff.mp hx).symm.trans
           (Digraph.mem_orbitSet_iff.mp ((bits j).support_right x x hj)))) x hj
       smul_iff := fun g x y ↦ exists_congr fun j ↦ (bits j).smul_iff g x y
       row_ncard := fun x hx j ↦ by
-        have hset : {y ∈ Digraph.orbitSet G V (orb j) | ∃ j' : Fin b, (bits j').rel x y} =
-            {y ∈ Digraph.orbitSet G V (orb j) | (bits j).rel x y} := by
+        change {y ∈ Digraph.orbitSet G V (orb j) | ∃ j' : Fin b, (x, y) ∈ (bits j').rel}.ncard =
+          row j
+        have hset : {y ∈ Digraph.orbitSet G V (orb j) | ∃ j' : Fin b, (x, y) ∈ (bits j').rel} =
+            {y ∈ Digraph.orbitSet G V (orb j) | (x, y) ∈ (bits j).rel} := by
           ext y; simp only [Set.mem_sep_iff]
           refine ⟨fun ⟨hy, j', hj'⟩ ↦ ?_, fun ⟨hy, hj⟩ ↦ ⟨hy, j, hj⟩⟩
           obtain rfl : j = j' := orb.injective ((Digraph.mem_orbitSet_iff.mp hy).symm.trans
@@ -294,13 +292,19 @@ def orbitGeneEquivBits (G : Type*) {V : Type*} [Group G] [MulAction G V]
           exact ⟨hy, hj'⟩
         rw [hset]; exact (bits j).row_ncard x hx }
   left_inv gene := by
-    ext x y; exact ⟨fun ⟨_, h, _⟩ ↦ h,
+    ext p; rcases p with ⟨x, y⟩
+    change (∃ j : Fin b, (x, y) ∈ gene.rel ∧ y ∈ Digraph.orbitSet G V (orb j)) ↔
+      (x, y) ∈ gene.rel
+    exact ⟨fun ⟨_, h, _⟩ ↦ h,
       fun h ↦ ⟨orb.symm (Quotient.mk'' y), h, by simp [Digraph.mem_orbitSet_iff]⟩⟩
   right_inv bits := by
-    funext j; ext x y
-    exact ⟨fun ⟨⟨j', hj'⟩, hy⟩ ↦ (orb.injective ((Digraph.mem_orbitSet_iff.mp hy).symm.trans
-      (Digraph.mem_orbitSet_iff.mp ((bits j').support_right x y hj')))) ▸ hj',
-      fun h ↦ ⟨⟨j, h⟩, (bits j).support_right x y h⟩⟩
+    funext j; ext p; rcases p with ⟨x, y⟩
+    change ((∃ j' : Fin b, (x, y) ∈ (bits j').rel) ∧ y ∈ Digraph.orbitSet G V (orb j)) ↔
+      (x, y) ∈ (bits j).rel
+    refine ⟨fun ⟨⟨j', hj'⟩, hy⟩ ↦ ?_, fun h ↦ ⟨⟨j, h⟩, (bits j).support_right x y h⟩⟩
+    obtain rfl : j = j' := orb.injective ((Digraph.mem_orbitSet_iff.mp hy).symm.trans
+      (Digraph.mem_orbitSet_iff.mp ((bits j').support_right x y hj')))
+    exact hj'
 
 /-- **First-row determination theorem**: given orbit representatives `rep`, every `OrbitBit`
 for `(i, j, m)` is uniquely determined by the out-neighborhood subset of `rep i` in orbit `j`,
@@ -317,24 +321,28 @@ noncomputable def orbitBitEquivFirstRow (G : Type*) {V : Type*} [Fintype V]
         ∀ g ∈ MulAction.stabilizer G (rep i), ∀ y, y ∈ S ↔ g • y ∈ S } where
   toFun B := by
     classical
-    refine ⟨(Digraph.orbitSet G V (orb j)).toFinset.filter (B.rel (rep i)),
+    refine ⟨(Digraph.orbitSet G V (orb j)).toFinset.filter (fun y ↦ (rep i, y) ∈ B.rel),
       Finset.filter_subset _ _, fun hij hmem ↦ B.irrefl_of_eq hij (rep i)
         (Finset.mem_filter.mp hmem).2, ?_, fun g hg y ↦ ?_⟩
-    · rw [← Set.ncard_coe_finset, show ((Finset.filter (B.rel (rep i))
+    · rw [← Set.ncard_coe_finset, show ((Finset.filter (fun y ↦ (rep i, y) ∈ B.rel)
         (Digraph.orbitSet G V (orb j)).toFinset : Finset V) : Set V) =
-        {y ∈ Digraph.orbitSet G V (orb j) | B.rel (rep i) y} by ext y; simp]
+        {y ∈ Digraph.orbitSet G V (orb j) | (rep i, y) ∈ B.rel} by ext y; simp]
       exact B.row_ncard (rep i) (hrep i)
     · simp only [Finset.mem_filter, Set.mem_toFinset, Digraph.smul_mem_orbitSet_iff]
       refine and_congr Iff.rfl ?_
       conv_rhs => rw [← MulAction.mem_stabilizer_iff.mp hg]
       exact (B.smul_iff g (rep i) y).symm
   invFun S :=
-    { rel := fun x y ↦ ∃ g : G, g • rep i = x ∧ g⁻¹ • y ∈ S.1
-      support_left := fun x y ⟨g, hg, _⟩ ↦ hg ▸ (Digraph.smul_mem_orbitSet_iff g).mpr (hrep i)
+    { rel := {p : V × V | ∃ g : G, g • rep i = p.1 ∧ g⁻¹ • p.2 ∈ S.1}
+      support_left := fun x y ⟨g, hg, _⟩ ↦ by
+        dsimp only at hg
+        exact hg ▸ (Digraph.smul_mem_orbitSet_iff g).mpr (hrep i)
       support_right := fun x y ⟨g, _, hy⟩ ↦ by
         simpa using (Digraph.smul_mem_orbitSet_iff g).mpr (Set.mem_toFinset.mp (S.2.1 hy))
-      irrefl_of_eq := fun hij x ⟨g, hgx, hgy⟩ ↦
-        S.2.2.1 hij (by rw [← hgx, inv_smul_smul] at hgy; exact hgy)
+      irrefl_of_eq := fun hij x ⟨g, hgx, hgy⟩ ↦ by
+        dsimp only at hgx hgy
+        rw [← hgx, inv_smul_smul] at hgy
+        exact S.2.2.1 hij hgy
       smul_iff := fun h x y ↦ ⟨fun ⟨g, hgx, hgy⟩ ↦ ⟨h⁻¹ * g, by rw [mul_smul, hgx, inv_smul_smul],
         by simpa [mul_inv_rev, mul_smul] using hgy⟩, fun ⟨g, hgx, hgy⟩ ↦ ⟨h * g,
         by rw [mul_smul, hgx], by simpa [mul_inv_rev, mul_smul] using hgy⟩⟩
@@ -345,6 +353,8 @@ noncomputable def orbitBitEquivFirstRow (G : Type*) {V : Type*} [Fintype V]
             have hmem : g'⁻¹ * g ∈ MulAction.stabilizer G (rep i) := by
               rw [MulAction.mem_stabilizer_iff, mul_smul, hg, ← hg', inv_smul_smul]
             simpa [mul_smul] using (S.2.2.2.2 (g'⁻¹ * g) hmem (g⁻¹ • y)).symm
+        change {y ∈ Digraph.orbitSet G V (orb j) |
+          ∃ g' : G, g' • rep i = x ∧ g'⁻¹ • y ∈ S.1}.ncard = m
         rw [show {y ∈ Digraph.orbitSet G V (orb j) | ∃ g' : G, g' • rep i = x ∧ g'⁻¹ • y ∈ S.1} =
             (g • ·) '' (S.1 : Set V) by
           ext y; simp only [Set.mem_sep_iff, Set.mem_image, Finset.mem_coe]
@@ -355,7 +365,7 @@ noncomputable def orbitBitEquivFirstRow (G : Type*) {V : Type*} [Fintype V]
           S.2.2.2.1] }
   left_inv B := by
     classical
-    ext x y; refine ⟨fun ⟨g, hgx, hy⟩ ↦ ?_, fun hxy ↦ ?_⟩
+    ext ⟨x, y⟩; refine ⟨fun ⟨g, hgx, hy⟩ ↦ ?_, fun hxy ↦ ?_⟩
     · simpa [hgx] using (B.smul_iff g (rep i) (g⁻¹ • y)).mpr (Finset.mem_filter.mp hy).2
     obtain ⟨g, hg⟩ := Digraph.orbitSet_transitive (hrep i) (B.support_left x y hxy)
     refine ⟨g, hg, Finset.mem_filter.mpr ⟨Set.mem_toFinset.mpr ?_, ?_⟩⟩
@@ -476,85 +486,136 @@ theorem card_orbitBit_of_prime_self (G : Type*) {V : Type*} [Fintype V] [Group G
   exact card_orbitBit_of_free_self G orb rep hrep
     (stabilizer_eq_bot_of_prime_card orb hcard (hrep i) hlt) m
 
-/-- A bit `(i, j)` with entry `m` is *fixed* if there is at most one `OrbitBit G orb i j m`. -/
-def IsFixedBit (G : Type*) {V : Type*} [Group G] [MulAction G V]
+/-- A bit `(i, j)` with entry `m` is *fixed* if there is a unique `OrbitBit G orb i j m`. -/
+@[expose] def IsFixedBit (G : Type*) {V : Type*} [Group G] [MulAction G V]
     {b : ℕ} (orb : Fin b ≃ MulAction.orbitRel.Quotient G V) (i j : Fin b) (m : ℕ) : Prop :=
-  Subsingleton (OrbitBit G orb i j m)
+  Nonempty (OrbitBit G orb i j m) ∧ Subsingleton (OrbitBit G orb i j m)
 
 /-- Definitional unfolding of `IsFixedBit`. -/
 lemma isFixedBit_def (G : Type*) {V : Type*} [Group G] [MulAction G V]
     {b : ℕ} (orb : Fin b ≃ MulAction.orbitRel.Quotient G V) (i j : Fin b) (m : ℕ) :
-    IsFixedBit G orb i j m = Subsingleton (OrbitBit G orb i j m) := rfl
+    IsFixedBit G orb i j m =
+      (Nonempty (OrbitBit G orb i j m) ∧ Subsingleton (OrbitBit G orb i j m)) := rfl
 
 /-- Characterization of `IsFixedBit`. -/
 @[simp, grind =]
 theorem isFixedBit_iff (G : Type*) {V : Type*} [Group G] [MulAction G V]
     {b : ℕ} (orb : Fin b ≃ MulAction.orbitRel.Quotient G V) (i j : Fin b) (m : ℕ) :
-    IsFixedBit G orb i j m ↔ Subsingleton (OrbitBit G orb i j m) := .rfl
+    IsFixedBit G orb i j m ↔
+      Nonempty (OrbitBit G orb i j m) ∧ Subsingleton (OrbitBit G orb i j m) := .rfl
+
+/-- Characterization of `IsFixedBit` via `Nonempty (Unique (OrbitBit G orb i j m))`. -/
+theorem isFixedBit_iff_unique (G : Type*) {V : Type*} [Group G] [MulAction G V]
+    {b : ℕ} (orb : Fin b ≃ MulAction.orbitRel.Quotient G V) (i j : Fin b) (m : ℕ) :
+    IsFixedBit G orb i j m ↔ Nonempty (Unique (OrbitBit G orb i j m)) :=
+  ⟨fun ⟨⟨B⟩, hsub⟩ ↦ ⟨{ default := B, uniq := fun B' ↦ @Subsingleton.elim _ hsub B' B }⟩,
+   fun ⟨h⟩ ↦ ⟨⟨h.default⟩, ⟨fun a b ↦ (h.uniq a).trans (h.uniq b).symm⟩⟩⟩
 
 private lemma orbitBit_empty_of_zero {G V : Type*} [Finite V] [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {i j : Fin b}
-    (B : OrbitBit G orb i j 0) (x y : V) : ¬ B.rel x y := by
+    (B : OrbitBit G orb i j 0) (x y : V) : (x, y) ∉ B.rel := by
   intro hxy
-  have hempty : {z ∈ Digraph.orbitSet G V (orb j) | B.rel x z} = ∅ :=
+  have hempty : {z ∈ Digraph.orbitSet G V (orb j) | (x, z) ∈ B.rel} = ∅ :=
     (Set.ncard_eq_zero (Set.toFinite _)).mp (B.row_ncard x (B.support_left x y hxy))
-  have hy_mem : y ∈ ({z ∈ Digraph.orbitSet G V (orb j) | B.rel x z} : Set V) :=
+  have hy_mem : y ∈ ({z ∈ Digraph.orbitSet G V (orb j) | (x, z) ∈ B.rel} : Set V) :=
     ⟨B.support_right x y hxy, hxy⟩
   rw [hempty] at hy_mem; exact hy_mem
 
 /-- Every zero entry `m = 0` gives a fixed bit. -/
 theorem isFixedBit_of_zero (G : Type*) {V : Type*} [Finite V] [Group G] [MulAction G V]
     {b : ℕ} (orb : Fin b ≃ MulAction.orbitRel.Quotient G V) (i j : Fin b) :
-    IsFixedBit G orb i j 0 := ⟨fun B₁ B₂ ↦ by
-  ext x y; exact iff_of_false (orbitBit_empty_of_zero B₁ x y) (orbitBit_empty_of_zero B₂ x y)⟩
+    IsFixedBit G orb i j 0 := by
+  refine ⟨⟨{
+    rel := ∅, support_left := fun _ _ h ↦ False.elim h,
+    support_right := fun _ _ h ↦ False.elim h, irrefl_of_eq := fun _ _ h ↦ h,
+    smul_iff := fun _ _ _ ↦ Iff.rfl, row_ncard := fun _ _ ↦ by simp }⟩, ⟨fun B₁ B₂ ↦ by
+      ext ⟨x, y⟩
+      exact iff_of_false (orbitBit_empty_of_zero B₁ x y) (orbitBit_empty_of_zero B₂ x y)⟩⟩
 
 private lemma orbitBit_full_of_eq_orbitLen {G V : Type*} [Finite V] [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {i j : Fin b} {m : ℕ}
     (hm : m = (Digraph.orbitSet G V (orb j)).ncard) (B : OrbitBit G orb i j m) (x y : V) :
-    B.rel x y ↔ x ∈ Digraph.orbitSet G V (orb i) ∧ y ∈ Digraph.orbitSet G V (orb j) := by
+    (x, y) ∈ B.rel ↔ x ∈ Digraph.orbitSet G V (orb i) ∧ y ∈ Digraph.orbitSet G V (orb j) := by
   refine ⟨fun h ↦ ⟨B.support_left x y h, B.support_right x y h⟩, fun ⟨hx, hy⟩ ↦ ?_⟩
   have heq := Set.eq_of_subset_of_ncard_le
-    (fun (_ : V) hz ↦ hz.1 : {z ∈ Digraph.orbitSet G V (orb j) | B.rel x z} ⊆
+    (fun (_ : V) hz ↦ hz.1 : {z ∈ Digraph.orbitSet G V (orb j) | (x, z) ∈ B.rel} ⊆
       Digraph.orbitSet G V (orb j)) (by rw [B.row_ncard x hx, hm]) (Set.toFinite _)
-  exact (heq.symm ▸ hy : y ∈ ({z ∈ Digraph.orbitSet G V (orb j) | B.rel x z} : Set V)).2
+  exact (heq.symm ▸ hy : y ∈ ({z ∈ Digraph.orbitSet G V (orb j) | (x, z) ∈ B.rel} : Set V)).2
 
-/-- Every entry `m = n j` equal to the target orbit length gives a fixed bit. -/
+/-- Every off-diagonal entry `m = n j` equal to the target orbit length gives a fixed bit. -/
 theorem isFixedBit_of_eq_orbitLen (G : Type*) {V : Type*} [Finite V] [Group G] [MulAction G V]
-    {b : ℕ} (orb : Fin b ≃ MulAction.orbitRel.Quotient G V) (i j : Fin b) {m : ℕ}
-    (hm : m = (Digraph.orbitSet G V (orb j)).ncard) : IsFixedBit G orb i j m := ⟨fun B₁ B₂ ↦ by
-  ext x y; rw [orbitBit_full_of_eq_orbitLen hm B₁ x y, orbitBit_full_of_eq_orbitLen hm B₂ x y]⟩
+    {b : ℕ} (orb : Fin b ≃ MulAction.orbitRel.Quotient G V) {i j : Fin b} (hij : i ≠ j) {m : ℕ}
+    (hm : m = (Digraph.orbitSet G V (orb j)).ncard) : IsFixedBit G orb i j m := by
+  refine ⟨⟨{
+    rel := Digraph.orbitSet G V (orb i) ×ˢ Digraph.orbitSet G V (orb j),
+    support_left := fun _ _ h ↦ h.1, support_right := fun _ _ h ↦ h.2,
+    irrefl_of_eq := fun eq_ij ↦ absurd eq_ij hij,
+    smul_iff := fun g _ _ ↦
+      and_congr (Digraph.smul_mem_orbitSet_iff g) (Digraph.smul_mem_orbitSet_iff g),
+    row_ncard := fun x hx ↦ by
+      rw [show {y ∈ Digraph.orbitSet G V (orb j) |
+          (x, y) ∈ Digraph.orbitSet G V (orb i) ×ˢ Digraph.orbitSet G V (orb j)} =
+          Digraph.orbitSet G V (orb j) by
+        ext y; simp only [Set.mem_sep_iff, Set.mem_prod]
+        exact ⟨fun h ↦ h.1, fun hy ↦ ⟨hy, hx, hy⟩⟩]
+      exact hm.symm }⟩, ⟨fun B₁ B₂ ↦ by
+      ext ⟨x, y⟩
+      rw [orbitBit_full_of_eq_orbitLen hm B₁ x y, orbitBit_full_of_eq_orbitLen hm B₂ x y]⟩⟩
 
 private lemma orbitBit_diag_full_of_eq_pred {G V : Type*} [Finite V] [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {i : Fin b} {m : ℕ}
     (hm : m = (Digraph.orbitSet G V (orb i)).ncard - 1) (B : OrbitBit G orb i i m) (x y : V) :
-    B.rel x y ↔ x ∈ Digraph.orbitSet G V (orb i) ∧ y ∈ Digraph.orbitSet G V (orb i) ∧ x ≠ y := by
+    (x, y) ∈ B.rel ↔
+      x ∈ Digraph.orbitSet G V (orb i) ∧ y ∈ Digraph.orbitSet G V (orb i) ∧ x ≠ y := by
   refine ⟨fun h ↦ ⟨B.support_left x y h, B.support_right x y h,
     fun hxy ↦ B.irrefl_of_eq rfl x (hxy ▸ h)⟩, fun ⟨hx, hy, hne⟩ ↦ ?_⟩
   have heq := Set.eq_of_subset_of_ncard_le
     (fun z ⟨hz, hxz⟩ ↦ ⟨hz, fun hzx ↦ B.irrefl_of_eq rfl x (hzx ▸ hxz)⟩ :
-      {z ∈ Digraph.orbitSet G V (orb i) | B.rel x z} ⊆ Digraph.orbitSet G V (orb i) \ {x})
+      {z ∈ Digraph.orbitSet G V (orb i) | (x, z) ∈ B.rel} ⊆ Digraph.orbitSet G V (orb i) \ {x})
     (by rw [Set.ncard_sdiff_singleton_of_mem hx, B.row_ncard x hx, hm]) (Set.toFinite _)
   exact (heq.symm ▸ ⟨hy, Ne.symm hne⟩ :
-    y ∈ ({z ∈ Digraph.orbitSet G V (orb i) | B.rel x z} : Set V)).2
+    y ∈ ({z ∈ Digraph.orbitSet G V (orb i) | (x, z) ∈ B.rel} : Set V)).2
 
 /-- Every diagonal entry `m = n i - 1` gives a fixed bit. -/
 theorem isFixedBit_self_of_eq_pred (G : Type*) {V : Type*} [Finite V] [Group G] [MulAction G V]
     {b : ℕ} (orb : Fin b ≃ MulAction.orbitRel.Quotient G V) (i : Fin b) {m : ℕ}
-    (hm : m = (Digraph.orbitSet G V (orb i)).ncard - 1) : IsFixedBit G orb i i m := ⟨fun B₁ B₂ ↦ by
-  ext x y; rw [orbitBit_diag_full_of_eq_pred hm B₁ x y, orbitBit_diag_full_of_eq_pred hm B₂ x y]⟩
+    (hm : m = (Digraph.orbitSet G V (orb i)).ncard - 1) : IsFixedBit G orb i i m := by
+  refine ⟨⟨{
+    rel := {p : V × V |
+      p.1 ∈ Digraph.orbitSet G V (orb i) ∧ p.2 ∈ Digraph.orbitSet G V (orb i) ∧ p.1 ≠ p.2},
+    support_left := fun _ _ h ↦ h.1, support_right := fun _ _ h ↦ h.2.1,
+    irrefl_of_eq := fun _ _ h ↦ h.2.2 rfl,
+    smul_iff := fun g x y ↦ and_congr (Digraph.smul_mem_orbitSet_iff g)
+      (and_congr (Digraph.smul_mem_orbitSet_iff g) (MulAction.injective g).ne_iff),
+    row_ncard := fun x hx ↦ by
+      change {y ∈ Digraph.orbitSet G V (orb i) |
+        x ∈ Digraph.orbitSet G V (orb i) ∧ y ∈ Digraph.orbitSet G V (orb i) ∧ x ≠ y}.ncard = m
+      rw [show {y ∈ Digraph.orbitSet G V (orb i) |
+          x ∈ Digraph.orbitSet G V (orb i) ∧ y ∈ Digraph.orbitSet G V (orb i) ∧ x ≠ y} =
+          Digraph.orbitSet G V (orb i) \ {x} by
+        ext y; simp only [Set.mem_sep_iff, Set.mem_sdiff, Set.mem_singleton_iff]
+        exact ⟨fun ⟨hy, _, _, hne⟩ ↦ ⟨hy, fun heq ↦ hne heq.symm⟩,
+          fun ⟨hy, hne⟩ ↦ ⟨hy, hx, hy, fun heq ↦ hne heq.symm⟩⟩,
+        Set.ncard_sdiff_singleton_of_mem hx, hm] }⟩, ⟨fun B₁ B₂ ↦ by
+      ext ⟨x, y⟩
+      rw [orbitBit_diag_full_of_eq_pred hm B₁ x y, orbitBit_diag_full_of_eq_pred hm B₂ x y]⟩⟩
 
 /-- Extracts the `(i, j)` `OrbitBit` from an `OrbitIndividual`. -/
-def extractOrbitBit {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+@[expose] def extractOrbitBit {G V : Type*} [Fintype V] [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ}
     {M : Matrix (Fin b) (Fin b) ℕ} (P : OrbitIndividual G orb k M) (i j : Fin b) :
     OrbitBit G orb i j (M i j) where
-  rel := fun x y ↦
-    x ∈ Digraph.orbitSet G V (orb i) ∧ y ∈ Digraph.orbitSet G V (orb j) ∧ P.digraph.Adj x y
-  support_left := fun _ _ h ↦ h.1; support_right := fun _ _ h ↦ h.2.1
+  rel := {p : V × V |
+    p.1 ∈ Digraph.orbitSet G V (orb i) ∧ p.2 ∈ Digraph.orbitSet G V (orb j) ∧ P.digraph.Adj p.1 p.2}
+  support_left := fun _ _ h ↦ h.1
+  support_right := fun _ _ h ↦ h.2.1
   irrefl_of_eq := fun _ x h ↦ P.loopless x h.2.2
   smul_iff := fun g x y ↦ and_congr (Digraph.smul_mem_orbitSet_iff g)
     (and_congr (Digraph.smul_mem_orbitSet_iff g) (P.autAction g x y))
   row_ncard := fun x hx ↦ by
+    change {y ∈ Digraph.orbitSet G V (orb j) |
+      x ∈ Digraph.orbitSet G V (orb i) ∧ y ∈ Digraph.orbitSet G V (orb j) ∧
+      P.digraph.Adj x y}.ncard = M i j
     have hset : {y ∈ Digraph.orbitSet G V (orb j) |
         x ∈ Digraph.orbitSet G V (orb i) ∧ y ∈ Digraph.orbitSet G V (orb j) ∧
         P.digraph.Adj x y} = P.digraph.outNeighborSet x ∩ Digraph.orbitSet G V (orb j) := by
@@ -570,7 +631,7 @@ noncomputable def orbitIndividualEquivBits (G : Type*) {V : Type*} [Fintype V] [
     OrbitIndividual G orb k M ≃ ∀ i j : Fin b, OrbitBit G orb i j (M i j) where
   toFun := extractOrbitBit
   invFun bits :=
-    let D : Digraph V := { Adj := fun x y ↦ ∃ i j : Fin b, (bits i j).rel x y }
+    let D : Digraph V := { Adj := fun x y ↦ ∃ i j : Fin b, (x, y) ∈ (bits i j).rel }
     have hloop : D.IsLoopless := fun x ⟨i, j, hxx⟩ ↦ (bits i j).irrefl_of_eq
       ((orbitIdx_of_mem orb ((bits i j).support_left x x hxx)).symm.trans
         (orbitIdx_of_mem orb ((bits i j).support_right x x hxx))) x hxx
@@ -580,7 +641,7 @@ noncomputable def orbitIndividualEquivBits (G : Type*) {V : Type*} [Fintype V] [
       let x := (Digraph.orbitSet_nonempty G V (orb i)).some
       have hx := (Digraph.orbitSet_nonempty G V (orb i)).some_mem
       have hset : D.outNeighborSet x ∩ Digraph.orbitSet G V (orb j) =
-          {y ∈ Digraph.orbitSet G V (orb j) | (bits i j).rel x y} := by
+          {y ∈ Digraph.orbitSet G V (orb j) | (x, y) ∈ (bits i j).rel} := by
         ext y; simp only [Set.mem_inter_iff, Digraph.mem_outNeighborSet_iff, Set.mem_sep_iff, D]
         refine ⟨fun ⟨⟨i', j', hrel⟩, hy⟩ ↦ ?_, fun ⟨hy, hrel⟩ ↦ ⟨⟨i, j, hrel⟩, hy⟩⟩
         obtain rfl := (orbitIdx_of_mem orb hx).symm.trans
@@ -591,17 +652,24 @@ noncomputable def orbitIndividualEquivBits (G : Type*) {V : Type*} [Fintype V] [
       rw [Digraph.rowOrbitMatrix_apply_some, hset]; exact (bits i j).row_ncard x hx
     OrbitIndividual.ofRowOrbitMatrix orb hM D hloop hAut hrow
   left_inv P := by
-    ext x y; exact ⟨fun ⟨_, _, _, _, hadj⟩ ↦ hadj, fun hadj ↦ ⟨orb.symm (Quotient.mk'' x),
+    ext x y
+    change (∃ i j : Fin b,
+      x ∈ Digraph.orbitSet G V (orb i) ∧ y ∈ Digraph.orbitSet G V (orb j) ∧
+      P.digraph.Adj x y) ↔ P.digraph.Adj x y
+    exact ⟨fun ⟨_, _, _, _, hadj⟩ ↦ hadj, fun hadj ↦ ⟨orb.symm (Quotient.mk'' x),
       orb.symm (Quotient.mk'' y), by simp [Digraph.mem_orbitSet_iff],
       by simp [Digraph.mem_orbitSet_iff], hadj⟩⟩
   right_inv bits := by
-    funext i j; ext x y
-    exact ⟨fun ⟨hx, hy, i', j', hrel⟩ ↦
-      ((orbitIdx_of_mem orb hx).symm.trans
-        (orbitIdx_of_mem orb ((bits i' j').support_left x y hrel))) ▸
-      ((orbitIdx_of_mem orb hy).symm.trans
-        (orbitIdx_of_mem orb ((bits i' j').support_right x y hrel))) ▸ hrel,
+    funext i j; ext p; rcases p with ⟨x, y⟩
+    change (x ∈ Digraph.orbitSet G V (orb i) ∧ y ∈ Digraph.orbitSet G V (orb j) ∧
+      ∃ i' j' : Fin b, (x, y) ∈ (bits i' j').rel) ↔ (x, y) ∈ (bits i j).rel
+    refine ⟨fun ⟨hx, hy, i', j', hrel⟩ ↦ ?_,
       fun hrel ↦ ⟨(bits i j).support_left x y hrel, (bits i j).support_right x y hrel, i, j, hrel⟩⟩
+    obtain rfl : i = i' :=
+      (orbitIdx_of_mem orb hx).symm.trans (orbitIdx_of_mem orb ((bits i' j').support_left x y hrel))
+    obtain rfl : j = j' :=
+      (orbitIdx_of_mem orb hy).symm.trans (orbitIdx_of_mem orb ((bits i j').support_right x y hrel))
+    exact hrel
 
 end IndividualsGenesAndBits
 
@@ -610,15 +678,14 @@ end IndividualsGenesAndBits
 section FitnessAndCharacterization
 
 /-- Number of directed 2-walks from `x` to `y` in `D`. -/
-noncomputable def twoWalkCount {V : Type*} (D : Digraph V) (x y : V) : ℕ :=
+@[expose] noncomputable def twoWalkCount {V : Type*} (D : Digraph V) (x y : V) : ℕ :=
   (D.outNeighborSet x ∩ D.inNeighborSet y).ncard
 
 /-- Definitional unfolding of `twoWalkCount`. -/
 lemma twoWalkCount_def {V : Type*} (D : Digraph V) (x y : V) :
     twoWalkCount D x y = (D.outNeighborSet x ∩ D.inNeighborSet y).ncard := rfl
 
-/-- Entry `(x, y)` of the squared adjacency matrix `(D.adjMatrix ℕ * D.adjMatrix ℕ)` equals
-`twoWalkCount D x y`. -/
+/-- Entry `(x, y)` of `(D.adjMatrix ℕ * D.adjMatrix ℕ)` equals `twoWalkCount D x y`. -/
 theorem twoWalkCount_eq_adjMatrix_mul {V : Type*} [Fintype V] (D : Digraph V) (x y : V) :
     twoWalkCount D x y = (D.adjMatrix ℕ * D.adjMatrix ℕ) x y :=
   (Digraph.adjMatrix_mul_adjMatrix_apply D ℕ x y).symm
@@ -629,9 +696,8 @@ theorem twoWalkCount_eq_card_filter {V : Type*} [Fintype V] (D : Digraph V)
     twoWalkCount D x y = #{z : V | D.Adj x z ∧ D.Adj z y} := by
   rw [twoWalkCount_def, ← Set.ncard_coe_finset]; congr 1; ext z; simp
 
-/-- Genetic algorithm fitness function of a digraph `D` with respect to DSRG parameters
-`(t, l, μ)`. -/
-noncomputable def fitness {V : Type*} [Fintype V] (D : Digraph V) (t l μ : ℕ) : ℕ := by
+/-- Genetic algorithm fitness function of `D` with respect to DSRG parameters `(t, l, μ)`. -/
+@[expose] noncomputable def fitness {V : Type*} [Fintype V] (D : Digraph V) (t l μ : ℕ) : ℕ := by
   classical
   exact ∑ x : V, ∑ y : V, if x = y then min (twoWalkCount D x y) t
     else if D.Adj x y then min (twoWalkCount D x y) l else min (twoWalkCount D x y) μ
@@ -647,9 +713,9 @@ theorem fitness_def {V : Type*} [Fintype V] [DecidableEq V] (D : Digraph V)
   refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun y _ ↦ ?_
   by_cases hxy : x = y <;> [simp [hxy]; by_cases hadj : D.Adj x y <;> simp [hxy, hadj]]
 
-/-- Target fitness value `v * t + v * k * l + v * (v - k - 1) * μ` attained by a
-`(v, k, t, l, μ)`-DSRG. -/
-def targetFitness (v k t l μ : ℕ) : ℕ := v * t + v * k * l + v * (v - k - 1) * μ
+/-- Target fitness value `v * t + v * k * l + v * (v - k - 1) * μ` for a `(v, k, t, l, μ)`-DSRG.
+-/
+@[expose] def targetFitness (v k t l μ : ℕ) : ℕ := v * t + v * k * l + v * (v - k - 1) * μ
 
 /-- Definitional unfolding of `targetFitness`. -/
 lemma targetFitness_def (v k t l μ : ℕ) :
@@ -766,7 +832,7 @@ end FitnessAndCharacterization
 section GeneticOperatorsAndGA
 
 /-- Single child produced by gene-level crossover between `P₁` and `P₂` along `mask`. -/
-noncomputable def crossoverHalf {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+@[expose] noncomputable def crossoverHalf {G V : Type*} [Fintype V] [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
     (P₁ P₂ : OrbitIndividual G orb k M) (mask : Finset (Fin b)) : OrbitIndividual G orb k M :=
   let D : Digraph V := ⟨fun x y ↦ if orb.symm (Quotient.mk'' x) ∈ mask then P₁.digraph.Adj x y
@@ -796,9 +862,9 @@ noncomputable def crossoverHalf {G V : Type*} [Fintype V] [Group G] [MulAction G
 /-- Gene-level crossover operator: given parents `P₁, P₂` and a gene mask `mask : Finset (Fin b)`,
 produces two children taking genes `i ∈ mask` from `P₁` and `i ∉ mask` from `P₂`, and vice
 versa. -/
-noncomputable def crossover {G : Type*} {V : Type*} [Fintype V] [Group G] [MulAction G V]
-    {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
-    (P₁ P₂ : OrbitIndividual G orb k M) (mask : Finset (Fin b)) :
+@[expose] noncomputable def crossover {G : Type*} {V : Type*} [Fintype V] [Group G]
+    [MulAction G V] {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ}
+    {M : Matrix (Fin b) (Fin b) ℕ} (P₁ P₂ : OrbitIndividual G orb k M) (mask : Finset (Fin b)) :
     OrbitIndividual G orb k M × OrbitIndividual G orb k M :=
   (crossoverHalf P₁ P₂ mask, crossoverHalf P₂ P₁ mask)
 
@@ -826,41 +892,52 @@ theorem crossover_symm {G V : Type*} [Fintype V] [Group G] [MulAction G V]
     (P₁ P₂ : OrbitIndividual G orb k M) (mask : Finset (Fin b)) :
     (crossover P₁ P₂ mask).swap = crossover P₂ P₁ mask := rfl
 
+/-- Crossover with an empty mask returns the second parent as the first child. -/
+@[simp] theorem crossoverHalf_empty {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+    {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
+    (P₁ P₂ : OrbitIndividual G orb k M) : crossoverHalf P₁ P₂ ∅ = P₂ := by
+  ext x y; simp [crossoverHalf]
+
+/-- Crossover with an empty mask swaps the two parents `(P₂, P₁)`. -/
+@[simp] theorem crossover_empty {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+    {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
+    (P₁ P₂ : OrbitIndividual G orb k M) : crossover P₁ P₂ ∅ = (P₂, P₁) := by simp [crossover]
+
 /-- Bit-level mutation operator: replaces bit `(i, j)` of individual `P` with `B'`, preserving
 all `OrbitIndividual` invariants. -/
-noncomputable def mutateBit {G : Type*} {V : Type*} [Fintype V] [Group G] [MulAction G V]
-    {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
-    (P : OrbitIndividual G orb k M) (i j : Fin b) (B' : OrbitBit G orb i j (M i j)) :
-    OrbitIndividual G orb k M :=
+@[expose] noncomputable def mutateBit {G : Type*} {V : Type*} [Fintype V] [Group G]
+    [MulAction G V] {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ}
+    {M : Matrix (Fin b) (Fin b) ℕ} (P : OrbitIndividual G orb k M) (i j : Fin b)
+    (B' : OrbitBit G orb i j (M i j)) : OrbitIndividual G orb k M :=
   let D : Digraph V := ⟨fun x y ↦ if orb.symm (Quotient.mk'' x) = i ∧
-    orb.symm (Quotient.mk'' y) = j then B'.rel x y else P.digraph.Adj x y⟩
+    orb.symm (Quotient.mk'' y) = j then (x, y) ∈ B'.rel else P.digraph.Adj x y⟩
   have hAut : D.IsAutAction G V := fun g x y ↦ by
     dsimp only [D]
     rw [Quotient.eq''.mpr (MulAction.orbitRel_apply.mpr ⟨g, rfl⟩),
       Quotient.eq''.mpr (MulAction.orbitRel_apply.mpr ⟨g, rfl⟩)]
     split_ifs <;> [exact B'.smul_iff g x y; exact P.autAction g x y]
-  have hrow : ∀ i' j' : Fin b, Digraph.rowOrbitMatrix G D (orb i') (orb j') = M i' j' :=
-    fun i' j' ↦ by
-      let x := (Digraph.orbitSet_nonempty G V (orb i')).some
-      have hx := (Digraph.orbitSet_nonempty G V (orb i')).some_mem
-      rw [Digraph.rowOrbitMatrix_apply_some]
-      by_cases hij : i' = i ∧ j' = j
-      · rcases hij with ⟨hi_eq, hj_eq⟩
-        have hset : D.outNeighborSet x ∩ Digraph.orbitSet G V (orb j') =
-            {y ∈ Digraph.orbitSet G V (orb j') | B'.rel x y} := by
-          ext y; simp only [Set.mem_inter_iff, Digraph.mem_outNeighborSet_iff, Set.mem_sep_iff, D]
-          refine ⟨fun ⟨hadj, hy⟩ ↦ ?_, fun ⟨hy, hrel⟩ ↦ ⟨?_, hy⟩⟩
-          · rw [orbitIdx_of_mem orb hx, orbitIdx_of_mem orb hy, hi_eq, hj_eq] at hadj
-            simp only [and_self, ↓reduceIte] at hadj; exact ⟨hy, hadj⟩
-          · rw [orbitIdx_of_mem orb hx, orbitIdx_of_mem orb hy, hi_eq, hj_eq]
-            simp only [and_self, ↓reduceIte]; exact hrel
-        rw [hset]; subst hi_eq hj_eq; exact B'.row_ncard x hx
-      · have hset : D.outNeighborSet x ∩ Digraph.orbitSet G V (orb j') =
-            P.digraph.outNeighborSet x ∩ Digraph.orbitSet G V (orb j') := by
-          ext y; simp only [Set.mem_inter_iff, Digraph.mem_outNeighborSet_iff, D]
-          exact and_congr_left fun hy ↦ by
-            rw [orbitIdx_of_mem orb hx, orbitIdx_of_mem orb hy]; simp [hij]
-        rw [hset, ← P.autAction.rowOrbitMatrix_apply hx (orb j'), P.rowOrbitEq i' j']
+  have hrow : ∀ i' j' : Fin b, Digraph.rowOrbitMatrix G D (orb i') (orb j') = M i' j' := by
+    intro i' j'
+    let x := (Digraph.orbitSet_nonempty G V (orb i')).some
+    have hx := (Digraph.orbitSet_nonempty G V (orb i')).some_mem
+    rw [Digraph.rowOrbitMatrix_apply_some]
+    by_cases hij : i' = i ∧ j' = j
+    · rcases hij with ⟨hi_eq, hj_eq⟩
+      have hset : D.outNeighborSet x ∩ Digraph.orbitSet G V (orb j') =
+          {y ∈ Digraph.orbitSet G V (orb j') | (x, y) ∈ B'.rel} := by
+        ext y; simp only [Set.mem_inter_iff, Digraph.mem_outNeighborSet_iff, Set.mem_sep_iff, D]
+        refine ⟨fun ⟨hadj, hy⟩ ↦ ?_, fun ⟨hy, hrel⟩ ↦ ⟨?_, hy⟩⟩
+        · rw [orbitIdx_of_mem orb hx, orbitIdx_of_mem orb hy, hi_eq, hj_eq] at hadj
+          simp only [and_self, ↓reduceIte] at hadj; exact ⟨hy, hadj⟩
+        · rw [orbitIdx_of_mem orb hx, orbitIdx_of_mem orb hy, hi_eq, hj_eq]
+          simp only [and_self, ↓reduceIte]; exact hrel
+      rw [hset]; subst hi_eq hj_eq; exact B'.row_ncard x hx
+    · have hset : D.outNeighborSet x ∩ Digraph.orbitSet G V (orb j') =
+          P.digraph.outNeighborSet x ∩ Digraph.orbitSet G V (orb j') := by
+        ext y; simp only [Set.mem_inter_iff, Digraph.mem_outNeighborSet_iff, D]
+        exact and_congr_left fun hy ↦ by
+          rw [orbitIdx_of_mem orb hx, orbitIdx_of_mem orb hy]; simp [hij]
+      rw [hset, ← P.autAction.rowOrbitMatrix_apply hx (orb j'), P.rowOrbitEq i' j']
   { digraph := D, regular := isRegularOfDegree_of_individual P hAut hrow, autAction := hAut
     rowOrbitEq := hrow, loopless := fun x hxx ↦ by
       dsimp only [D] at hxx; split_ifs at hxx with hij
@@ -872,8 +949,10 @@ theorem mutateBit_adj_eq_of_mem {G V : Type*} [Fintype V] [Group G] [MulAction G
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
     (P : OrbitIndividual G orb k M) {i j : Fin b} (B' : OrbitBit G orb i j (M i j)) {x y : V}
     (hx : x ∈ Digraph.orbitSet G V (orb i)) (hy : y ∈ Digraph.orbitSet G V (orb j)) :
-    (mutateBit P i j B').digraph.Adj x y ↔ B'.rel x y := by
-  simp [mutateBit, orbitIdx_of_mem orb hx, orbitIdx_of_mem orb hy]
+    (mutateBit P i j B').digraph.Adj x y ↔ (x, y) ∈ B'.rel := by
+  change (if orb.symm (Quotient.mk'' x) = i ∧ orb.symm (Quotient.mk'' y) = j
+    then (x, y) ∈ B'.rel else P.digraph.Adj x y) ↔ (x, y) ∈ B'.rel
+  rw [orbitIdx_of_mem orb hx, orbitIdx_of_mem orb hy]; simp
 
 /-- Outside block `(i, j)`, `mutateBit P i j B'` preserves the adjacency of `P`. -/
 theorem mutateBit_adj_eq_of_not_mem {G V : Type*} [Fintype V] [Group G] [MulAction G V]
@@ -882,7 +961,9 @@ theorem mutateBit_adj_eq_of_not_mem {G V : Type*} [Fintype V] [Group G] [MulActi
     (B' : OrbitBit G orb i j (M i j)) {x y : V}
     (hx : x ∈ Digraph.orbitSet G V (orb i')) (hy : y ∈ Digraph.orbitSet G V (orb j')) :
     (mutateBit P i j B').digraph.Adj x y ↔ P.digraph.Adj x y := by
-  rw [mutateBit]; dsimp only; rw [orbitIdx_of_mem orb hx, orbitIdx_of_mem orb hy]; simp [hne]
+  change (if orb.symm (Quotient.mk'' x) = i ∧ orb.symm (Quotient.mk'' y) = j
+    then (x, y) ∈ B'.rel else P.digraph.Adj x y) ↔ P.digraph.Adj x y
+  rw [orbitIdx_of_mem orb hx, orbitIdx_of_mem orb hy]; simp [hne]
 
 /-- Mutating a fixed bit leaves any individual `P` unchanged. -/
 theorem mutateBit_eq_of_isFixedBit {G V : Type*} [Fintype V] [Group G] [MulAction G V]
@@ -890,15 +971,18 @@ theorem mutateBit_eq_of_isFixedBit {G V : Type*} [Fintype V] [Group G] [MulActio
     (P : OrbitIndividual G orb k M) {i j : Fin b} (hfix : IsFixedBit G orb i j (M i j))
     (B' : OrbitBit G orb i j (M i j)) : mutateBit P i j B' = P := by
   have hBeq : B' = extractOrbitBit P i j :=
-    @Subsingleton.elim _ ((isFixedBit_iff G orb i j (M i j)).mp hfix) _ _; ext x y
+    @Subsingleton.elim _ ((isFixedBit_iff G orb i j (M i j)).mp hfix).2 _ _; ext x y
   change (if orb.symm (Quotient.mk'' x) = i ∧ orb.symm (Quotient.mk'' y) = j
-    then B'.rel x y else P.digraph.Adj x y) ↔ P.digraph.Adj x y
+    then (x, y) ∈ B'.rel else P.digraph.Adj x y) ↔ P.digraph.Adj x y
   split_ifs with hij
   · have hx : x ∈ Digraph.orbitSet G V (orb i) := by
       rw [Digraph.mem_orbitSet_iff, ← hij.1, orb.apply_symm_apply]
     have hy : y ∈ Digraph.orbitSet G V (orb j) := by
       rw [Digraph.mem_orbitSet_iff, ← hij.2, orb.apply_symm_apply]
-    rw [hBeq]; exact ⟨fun h ↦ h.2.2, fun h ↦ ⟨hx, hy, h⟩⟩
+    rw [hBeq]
+    change (x ∈ Digraph.orbitSet G V (orb i) ∧ y ∈ Digraph.orbitSet G V (orb j) ∧
+      P.digraph.Adj x y) ↔ P.digraph.Adj x y
+    exact ⟨fun h ↦ h.2.2, fun h ↦ ⟨hx, hy, h⟩⟩
   · rfl
 
 /-- Hyperparameter configuration for the orbit-matrix genetic algorithm. -/
@@ -919,7 +1003,7 @@ theorem mutateBit_eq_of_isFixedBit {G V : Type*} [Fintype V] [Group G] [MulActio
 maximum `100_000` generations, `100%` mutation and crossover rates, `1`-gene crossover,
 `1`-bit mutation, stagnation limit `100`, up to `10` partial resets and `100` complete resets,
 and `10%` starting retention on partial resets. -/
-def defaultGAConfig : GAConfig :=
+@[expose] def defaultGAConfig : GAConfig :=
   { popSize := 100, maxGenerations := 100_000, mutationPercent := 100, crossoverPercent := 100
     nrGenesForCrossover := 1, nrBitsForMutation := 1, maxStagnationRepeats := 100
     maxPartialResets := 10, maxCompleteResets := 100, startingPercentage := 10 }
@@ -927,6 +1011,9 @@ def defaultGAConfig : GAConfig :=
 /-- The optimal population size `100` is divisible by `4`, as required for 4-tournament
 selection. -/
 theorem four_dvd_defaultGAConfig_popSize : 4 ∣ defaultGAConfig.popSize := by decide
+
+/-- The optimal population size in `defaultGAConfig` is `100`. -/
+@[simp] theorem defaultGAConfig_popSize : defaultGAConfig.popSize = 100 := rfl
 
 /-- State of the orbit-matrix genetic algorithm search. -/
 @[ext] structure GAState (G : Type*) {V : Type*} [Fintype V] [Group G] [MulAction G V]
@@ -941,14 +1028,14 @@ theorem four_dvd_defaultGAConfig_popSize : 4 ∣ defaultGAConfig.popSize := by d
   /-- Number of complete resets performed. -/ completeResets : ℕ
 
 /-- Maximum fitness across a population of `OrbitIndividual`s. -/
-noncomputable def bestFitnessOf {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+@[expose] noncomputable def bestFitnessOf {G V : Type*} [Fintype V] [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
     (t l μ : ℕ) (pop : List (OrbitIndividual G orb k M)) : ℕ :=
   (pop.map fun P ↦ fitness P.digraph t l μ).foldr max 0
 
 private lemma le_foldr_max (a : ℕ) : ∀ (L : List ℕ), a ∈ L → a ≤ L.foldr max 0
   | [], h => absurd h List.not_mem_nil
-  | x :: xs, h => by
+  | _ :: xs, h => by
     simp only [List.foldr_cons]; rcases List.mem_cons.mp h with rfl | hxs
     · exact le_max_left _ _
     · exact (le_foldr_max a xs hxs).trans (le_max_right _ _)
@@ -980,21 +1067,32 @@ theorem exists_mem_fitness_eq_bestFitnessOf {G V : Type*} [Fintype V] [Group G] 
   exact ⟨P, hP, hfit⟩
 
 /-- Sequential application of bit mutations to an `OrbitIndividual`. -/
-noncomputable def applyBitMutations {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+@[expose] noncomputable def applyBitMutations {G V : Type*} [Fintype V] [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
     (P : OrbitIndividual G orb k M)
     (muts : List (Σ i j : Fin b, OrbitBit G orb i j (M i j))) : OrbitIndividual G orb k M :=
   muts.foldl (fun acc m ↦ mutateBit acc m.1 m.2.1 m.2.2) P
 
+/-- Applying an empty mutation list leaves an individual unchanged. -/
+@[simp] theorem applyBitMutations_nil {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+    {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
+    (P : OrbitIndividual G orb k M) : applyBitMutations P [] = P := rfl
+
+/-- Applying a singleton mutation list performs a single `mutateBit`. -/
+@[simp] theorem applyBitMutations_singleton {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+    {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
+    (P : OrbitIndividual G orb k M) (m : Σ i j : Fin b, OrbitBit G orb i j (M i j)) :
+    applyBitMutations P [m] = mutateBit P m.1 m.2.1 m.2.2 := rfl
+
 /-- Auxiliary argmax scan over a list of `Fin 4` tournament indices. -/
-def bestIndexAux (score : Fin 4 → ℕ) : List (Fin 4) → Fin 4 → Fin 4
+@[expose] def bestIndexAux (score : Fin 4 → ℕ) : List (Fin 4) → Fin 4 → Fin 4
   | [], best => best
   | i :: rest, best =>
     if score best < score i then bestIndexAux score rest i else bestIndexAux score rest best
 
 private lemma le_score_bestIndexAux (score : Fin 4 → ℕ) :
-    ∀ (l : List (Fin 4)) (best x : Fin 4), x ∈ best :: l → score x ≤ score (bestIndexAux score l
-    best)
+    ∀ (l : List (Fin 4)) (best x : Fin 4),
+      x ∈ best :: l → score x ≤ score (bestIndexAux score l best)
   | [], best, x, hx => by rw [List.mem_singleton.mp hx]; exact le_rfl
   | i :: rest, best, x, hx => by
     dsimp only [bestIndexAux]; split_ifs with hlt
@@ -1009,11 +1107,20 @@ private lemma le_score_bestIndexAux (score : Fin 4 → ℕ) :
         · exact le_score_bestIndexAux score rest best x (List.mem_cons_of_mem best hx'')
 
 /-- Selects the two highest-scoring distinct indices among four tournament individuals. -/
-def bestTwoIndices (score : Fin 4 → ℕ) : Fin 4 × Fin 4 :=
+@[expose] def bestTwoIndices (score : Fin 4 → ℕ) : Fin 4 × Fin 4 :=
   let i₁ := bestIndexAux score [1, 2, 3] 0
   let fallback : Fin 4 := if i₁ = 0 then 1 else 0
-  let rem := ([0, 1, 2, 3] : List (Fin 4)).filter fun idx ↦ decide (idx ≠ i₁)
-  (i₁, bestIndexAux score rem fallback)
+  (i₁, bestIndexAux score (([0, 1, 2, 3] : List (Fin 4)).filter fun idx ↦ decide (idx ≠ i₁))
+    fallback)
+
+private lemma bestIndexAux_const (c : ℕ) :
+    ∀ (l : List (Fin 4)) (a : Fin 4), bestIndexAux (fun _ ↦ c) l a = a
+  | [], _ => rfl
+  | _ :: rest, a => by simp [bestIndexAux, bestIndexAux_const c rest a]
+
+/-- On a constant score function, `bestTwoIndices` selects `(0, 1)`. -/
+@[simp] theorem bestTwoIndices_const (c : ℕ) : bestTwoIndices (fun _ : Fin 4 ↦ c) = (0, 1) := by
+  unfold bestTwoIndices; rw [bestIndexAux_const]; dsimp only; rw [bestIndexAux_const]; decide
 
 private lemma bestTwoIndices_fst_max (score : Fin 4 → ℕ) (j : Fin 4) :
     score j ≤ score (bestTwoIndices score).1 :=
@@ -1027,7 +1134,7 @@ abbrev StepMutationList {G V : Type*} [Group G] [MulAction G V]
 /-- Single 4-tournament step (`WorkOnFour`): selects the two highest-fitness parents among four
 individuals, applies diversity mutation if identical, performs gene crossover with `mask`,
 mutates both children, and replaces the two lower-fitness individuals. -/
-noncomputable def tournamentFourStep {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+@[expose] noncomputable def tournamentFourStep {G V : Type*} [Fintype V] [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
     (t l μ : ℕ) (quad : Fin 4 → OrbitIndividual G orb k M)
     (parentMut : StepMutationList orb M) (mask : Finset (Fin b))
@@ -1041,6 +1148,27 @@ noncomputable def tournamentFourStep {G V : Type*} [Fintype V] [Group G] [MulAct
   exact fun idx ↦ if idx = p.1 then P₁ else if idx = p.2 then P₂
     else if idx = worsts.headD 0 then C₁ else C₂
 
+/-- Evaluation of slot `2` in `tournamentFourStep` on a uniform quadruple `![P, P, P, P]`. -/
+theorem tournamentFourStep_const_two {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+    {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
+    (t l μ : ℕ) (P : OrbitIndividual G orb k M)
+    (parentMut : StepMutationList orb M) (mask : Finset (Fin b))
+    (childMut₁ childMut₂ : StepMutationList orb M) :
+    tournamentFourStep t l μ ![P, P, P, P] parentMut mask childMut₁ childMut₂ 2 =
+      applyBitMutations (crossover P (applyBitMutations P parentMut) mask).1 childMut₁ := by
+  classical
+  dsimp only [tournamentFourStep]
+  have hfn : (fun idx : Fin 4 ↦ fitness (![P, P, P, P] idx).digraph t l μ) =
+      (fun _ ↦ fitness P.digraph t l μ) := by ext idx; fin_cases idx <;> rfl
+  rw [hfn, bestTwoIndices_const]; dsimp only
+  have hw : (([0, 1, 2, 3] : List (Fin 4)).filter
+      fun idx ↦ decide (idx ≠ 0 ∧ idx ≠ 1)).headD 0 = 2 := by decide
+  rw [show (![P, P, P, P] (0 : Fin 4)) = P from rfl, show (![P, P, P, P] (1 : Fin 4)) = P from rfl,
+    hw, ite_eq_right_of_eq_false _ _ (show ((2 : Fin 4) = 0) = False by decide),
+    ite_eq_right_of_eq_false _ _ (show ((2 : Fin 4) = 1) = False by decide),
+    ite_eq_left_of_eq_true _ _ (show ((2 : Fin 4) = 2) = True by decide),
+    ite_eq_left_of_eq_true _ _ (eq_true (rfl : P = P))]
+
 private lemma tournamentFourStep_preserves_best {G V : Type*} [Fintype V] [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
     (t l μ : ℕ) (quad : Fin 4 → OrbitIndividual G orb k M)
@@ -1048,22 +1176,30 @@ private lemma tournamentFourStep_preserves_best {G V : Type*} [Fintype V] [Group
     (childMut₁ childMut₂ : StepMutationList orb M) :
     let quad' := tournamentFourStep t l μ quad parentMut mask childMut₁ childMut₂
     let p := bestTwoIndices (fun idx ↦ fitness (quad idx).digraph t l μ)
-    quad' p.1 = quad p.1 := by
-      classical
-  simp [tournamentFourStep]
+    quad' p.1 = quad p.1 := by classical simp [tournamentFourStep]
 
 /-- Applies 4-tournament updates across consecutive groups of four individuals in a population. -/
-noncomputable def workOnPopulation {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+@[expose] noncomputable def workOnPopulation {G V : Type*} [Fintype V] [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
     (t l μ : ℕ) (stepParams : ℕ → StepMutationList orb M × Finset (Fin b) ×
       StepMutationList orb M × StepMutationList orb M) (idx : ℕ) :
     List (OrbitIndividual G orb k M) → List (OrbitIndividual G orb k M)
   | a₀ :: a₁ :: a₂ :: a₃ :: rest =>
-    let params := stepParams idx
-    let quad' := tournamentFourStep t l μ ![a₀, a₁, a₂, a₃]
-      params.1 params.2.1 params.2.2.1 params.2.2.2
-    [quad' 0, quad' 1, quad' 2, quad' 3] ++ workOnPopulation t l μ stepParams (idx + 1) rest
+    let p := stepParams idx
+    let q := tournamentFourStep t l μ ![a₀, a₁, a₂, a₃] p.1 p.2.1 p.2.2.1 p.2.2.2
+    [q 0, q 1, q 2, q 3] ++ workOnPopulation t l μ stepParams (idx + 1) rest
   | rest => rest
+
+/-- Unfolding lemma for `workOnPopulation` on a list of at least four individuals. -/
+theorem workOnPopulation_cons_four {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+    {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
+    (t l μ : ℕ) (stepParams : ℕ → StepMutationList orb M × Finset (Fin b) ×
+      StepMutationList orb M × StepMutationList orb M) (idx : ℕ)
+    (a₀ a₁ a₂ a₃ : OrbitIndividual G orb k M) (rest : List (OrbitIndividual G orb k M)) :
+    workOnPopulation t l μ stepParams idx (a₀ :: a₁ :: a₂ :: a₃ :: rest) =
+      let p := stepParams idx
+      let q := tournamentFourStep t l μ ![a₀, a₁, a₂, a₃] p.1 p.2.1 p.2.2.1 p.2.2.2
+      [q 0, q 1, q 2, q 3] ++ workOnPopulation t l μ stepParams (idx + 1) rest := rfl
 
 private lemma workOnPopulation_length {G V : Type*} [Fintype V] [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
@@ -1081,9 +1217,8 @@ private lemma bestFitnessOf_append {G V : Type*} [Fintype V] [Group G] [MulActio
     bestFitnessOf t l μ (L₁ ++ L₂) = max (bestFitnessOf t l μ L₁) (bestFitnessOf t l μ L₂) := by
   induction L₁ with
   | nil => simp [bestFitnessOf]
-  | cons x xs ih =>
-    simp only [bestFitnessOf, List.cons_append, List.map_cons, List.foldr_cons] at ih ⊢
-    rw [ih, max_assoc]
+  | cons x xs ih => simp only [bestFitnessOf, List.cons_append, List.map_cons, List.foldr_cons]
+                      at ih ⊢; rw [ih, max_assoc]
 
 private lemma workOnPopulation_bestFitness_le {G V : Type*} [Fintype V] [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
@@ -1095,16 +1230,16 @@ private lemma workOnPopulation_bestFitness_le {G V : Type*} [Fintype V] [Group G
     let quad : Fin 4 → OrbitIndividual G orb k M := ![a₀, a₁, a₂, a₃]; let params := stepParams idx
     let quad' := tournamentFourStep t l μ quad params.1 params.2.1 params.2.2.1 params.2.2.2
     let score : Fin 4 → ℕ := fun i ↦ fitness (quad i).digraph t l μ; let p := bestTwoIndices score
+    have hp1 : fitness (quad p.1).digraph t l μ ≤
+        bestFitnessOf t l μ [quad' 0, quad' 1, quad' 2, quad' 3] := by
+      rw [← tournamentFourStep_preserves_best t l μ quad params.1 params.2.1
+        params.2.2.1 params.2.2.2]
+      refine fitness_le_bestFitnessOf t l μ ?_
+      rcases hp : p.1 with ⟨val, hlt⟩; interval_cases val <;> simp [quad']
     have hhead : bestFitnessOf t l μ [a₀, a₁, a₂, a₃] ≤
         bestFitnessOf t l μ [quad' 0, quad' 1, quad' 2, quad' 3] := by
-      have hp1 : fitness (quad p.1).digraph t l μ ≤
-          bestFitnessOf t l μ [quad' 0, quad' 1, quad' 2, quad' 3] := by
-        rw [← tournamentFourStep_preserves_best t l μ quad
-          params.1 params.2.1 params.2.2.1 params.2.2.2]
-        refine fitness_le_bestFitnessOf t l μ ?_
-        rcases hp : p.1 with ⟨val, hlt⟩; interval_cases val <;> simp [quad']
       simp only [bestFitnessOf, List.map_cons, List.map_nil, List.foldr_cons, List.foldr_nil]
-      refine max_le ((bestTwoIndices_fst_max score 0).trans hp1)
+      exact max_le ((bestTwoIndices_fst_max score 0).trans hp1)
         (max_le ((bestTwoIndices_fst_max score 1).trans hp1)
           (max_le ((bestTwoIndices_fst_max score 2).trans hp1)
             (max_le ((bestTwoIndices_fst_max score 3).trans hp1) (Nat.zero_le _))))
@@ -1114,16 +1249,37 @@ private lemma workOnPopulation_bestFitness_le {G V : Type*} [Fintype V] [Group G
   | _, [] => le_rfl | _, [_] => le_rfl | _, [_, _] => le_rfl | _, [_, _, _] => le_rfl
 
 /-- Initial GA state constructed from an initial population `pop`. -/
-noncomputable def initialGAState {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+@[expose] noncomputable def initialGAState {G V : Type*} [Fintype V] [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
     (t l μ : ℕ) (pop : List (OrbitIndividual G orb k M)) : GAState G orb k M :=
   { population := pop, startingPopulation := [], generation := 0, stagnationRepeats := 1
     bestFitness := bestFitnessOf t l μ pop, partialResets := 0, completeResets := 0 }
 
+/-- Population and best-fitness accessors for `initialGAState`. -/
+@[simp] theorem initialGAState_population {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+    {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
+    (t l μ : ℕ) (pop : List (OrbitIndividual G orb k M)) :
+    (initialGAState t l μ pop).population = pop := rfl
+
+@[simp] theorem initialGAState_bestFitness {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+    {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
+    (t l μ : ℕ) (pop : List (OrbitIndividual G orb k M)) :
+    (initialGAState t l μ pop).bestFitness = bestFitnessOf t l μ pop := rfl
+
+/-- Counter bounds for `initialGAState` against `defaultGAConfig`. -/
+theorem initialGAState_counters_lt_default {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+    {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
+    (t l μ : ℕ) (pop : List (OrbitIndividual G orb k M)) :
+    (initialGAState t l μ pop).generation < defaultGAConfig.maxGenerations ∧
+      (initialGAState t l μ pop).stagnationRepeats < defaultGAConfig.maxStagnationRepeats ∧
+      (initialGAState t l μ pop).partialResets < defaultGAConfig.maxPartialResets ∧
+      (initialGAState t l μ pop).completeResets < defaultGAConfig.maxCompleteResets := by
+  dsimp only [initialGAState, defaultGAConfig]; exact ⟨by decide, by decide, by decide, by decide⟩
+
 /-- Single generation step: shuffles the population via `perm`, applies 4-tournament updates
 across all groups of four, increments the generation counter, and updates `bestFitness` and
 `stagnationRepeats`. -/
-noncomputable def generationStep {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+@[expose] noncomputable def generationStep {G V : Type*} [Fintype V] [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
     (t l μ : ℕ) (st : GAState G orb k M) (perm : Equiv.Perm (Fin st.population.length))
     (stepParams : ℕ → StepMutationList orb M × Finset (Fin b) ×
@@ -1134,6 +1290,15 @@ noncomputable def generationStep {G V : Type*} [Fintype V] [Group G] [MulAction 
     bestFitness := max st.bestFitness fBest', partialResets := st.partialResets
     stagnationRepeats := if fBest' ≤ st.bestFitness then st.stagnationRepeats + 1 else 1
     completeResets := st.completeResets }
+
+/-- Population produced by `generationStep`. -/
+@[simp] theorem generationStep_population {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+    {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
+    (t l μ : ℕ) (st : GAState G orb k M) (perm : Equiv.Perm (Fin st.population.length))
+    (stepParams : ℕ → StepMutationList orb M × Finset (Fin b) ×
+      StepMutationList orb M × StepMutationList orb M) :
+    (generationStep t l μ st perm stepParams).population = workOnPopulation t l μ stepParams 0
+      (List.ofFn fun i : Fin st.population.length ↦ st.population[perm i]) := rfl
 
 /-- `generationStep` preserves population size. -/
 theorem generationStep_popLength {G V : Type*} [Fintype V] [Group G] [MulAction G V]
@@ -1159,46 +1324,89 @@ theorem generationStep_bestFitness_mono {G V : Type*} [Fintype V] [Group G] [Mul
 /-- Partial reset transition: retains a selected elite sublist `elitePrefix` of the current
 population, replenishes with newly generated `OrbitIndividual`s, resets generation and stagnation
 counters, and increments `partialResets`. -/
-noncomputable def partialResetStep {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+@[expose] noncomputable def partialResetStep {G V : Type*} [Fintype V] [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
     (t l μ : ℕ) (st : GAState G orb k M)
     (elitePrefix freshIndividuals : List (OrbitIndividual G orb k M)) : GAState G orb k M :=
-  let newPop := elitePrefix ++ freshIndividuals
-  { population := newPop, startingPopulation := elitePrefix, generation := 0, stagnationRepeats := 1
-    bestFitness := bestFitnessOf t l μ newPop, partialResets := st.partialResets + 1
-    completeResets := st.completeResets }
+  { population := elitePrefix ++ freshIndividuals, startingPopulation := elitePrefix
+    generation := 0, stagnationRepeats := 1, completeResets := st.completeResets
+    bestFitness := bestFitnessOf t l μ (elitePrefix ++ freshIndividuals)
+    partialResets := st.partialResets + 1 }
 
 /-- Complete reset transition: clears `startingPopulation`, initializes a fresh population of
 `OrbitIndividual`s, resets generation and partial-reset counters, and increments `completeResets`.
 -/
-noncomputable def completeResetStep {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+@[expose] noncomputable def completeResetStep {G V : Type*} [Fintype V] [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
-    (t l μ : ℕ) (st : GAState G orb k M)
-    (freshPop : List (OrbitIndividual G orb k M)) : GAState G orb k M :=
+    (t l μ : ℕ) (st : GAState G orb k M) (freshPop : List (OrbitIndividual G orb k M)) :
+    GAState G orb k M :=
   { population := freshPop, startingPopulation := [], generation := 0, stagnationRepeats := 1
     bestFitness := bestFitnessOf t l μ freshPop, partialResets := 0
     completeResets := st.completeResets + 1 }
 
+/-- Diversity and novelty invariant for a single 4-tournament step (`WorkOnFour`): if the two
+selected parents coincide, `parentMut` produces a distinct individual outside `pop`; and both
+mutated children are outside `pop`. -/
+@[expose] def TournamentFourValid {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+    {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
+    (pop : List (OrbitIndividual G orb k M)) (t l μ : ℕ)
+    (quad : Fin 4 → OrbitIndividual G orb k M) (parentMut : StepMutationList orb M)
+    (mask : Finset (Fin b)) (childMut₁ childMut₂ : StepMutationList orb M) : Prop :=
+  let p := bestTwoIndices fun idx ↦ fitness (quad idx).digraph t l μ
+  let P₁ := quad p.1; let P₂ := quad p.2
+  let P₂' := if P₁ = P₂ then applyBitMutations P₂ parentMut else P₂
+  let children := crossover P₁ P₂' mask
+  let C₁ := applyBitMutations children.1 childMut₁; let C₂ := applyBitMutations children.2 childMut₂
+  (P₁ = P₂ → P₂' ≠ P₁ ∧ P₂' ∉ pop) ∧ C₁ ∉ pop ∧ C₂ ∉ pop
+
+/-- Validity of all 4-tournament steps along a shuffled population relative to `pop`. -/
+@[expose] def WorkOnPopValid {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+    {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
+    (pop : List (OrbitIndividual G orb k M)) (t l μ : ℕ)
+    (stepParams : ℕ → StepMutationList orb M × Finset (Fin b) ×
+      StepMutationList orb M × StepMutationList orb M) :
+    ℕ → List (OrbitIndividual G orb k M) → Prop
+  | idx, a₀ :: a₁ :: a₂ :: a₃ :: rest =>
+    let p := stepParams idx
+    TournamentFourValid pop t l μ ![a₀, a₁, a₂, a₃] p.1 p.2.1 p.2.2.1 p.2.2.2 ∧
+      WorkOnPopValid pop t l μ stepParams (idx + 1) rest
+  | _, _ => True
+
 /-- Multi-step reachability relation for the orbit-matrix genetic algorithm under configuration
-`cfg`, allowing generation updates, partial resets upon stagnation or generation limit, and
-complete resets upon partial-reset limit. -/
+`cfg`, modeling the Section 5 generation loop (with `WorkOnFour` diversity/novelty guards),
+partial resets (upon stagnation or generation limit, retaining top-ranked `startingPercentage`%
+elites), and complete resets (upon reaching `maxPartialResets`). -/
 inductive GAReachable {G V : Type*} [Fintype V] [Group G] [MulAction G V]
     {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
     (cfg : GAConfig) (v t l μ : ℕ) : GAState G orb k M → GAState G orb k M → Prop
   | refl (st : GAState G orb k M) : GAReachable cfg v t l μ st st
   | gen {st₀ st : GAState G orb k M} (hreach : GAReachable cfg v t l μ st₀ st)
-      (hfit : st.bestFitness < targetFitness v k t l μ) (hgen : st.generation < cfg.maxGenerations)
-      (perm : Equiv.Perm (Fin st.population.length)) (stepParams : ℕ → StepMutationList orb M ×
-        Finset (Fin b) × StepMutationList orb M × StepMutationList orb M) :
+      (hfit : st.bestFitness < targetFitness v k t l μ)
+      (hgen : st.generation < cfg.maxGenerations)
+      (hstag : st.stagnationRepeats < cfg.maxStagnationRepeats)
+      (hpart : st.partialResets < cfg.maxPartialResets)
+      (hcomp : st.completeResets < cfg.maxCompleteResets)
+      (perm : Equiv.Perm (Fin st.population.length))
+      (stepParams : ℕ → StepMutationList orb M × Finset (Fin b) ×
+        StepMutationList orb M × StepMutationList orb M)
+      (hvalid : WorkOnPopValid st.population t l μ stepParams 0
+        (List.ofFn fun i : Fin st.population.length ↦ st.population[perm i])) :
       GAReachable cfg v t l μ st₀ (generationStep t l μ st perm stepParams)
   | partialReset {st₀ st : GAState G orb k M} (hreach : GAReachable cfg v t l μ st₀ st)
       (hfit : st.bestFitness < targetFitness v k t l μ)
       (hpart : st.partialResets < cfg.maxPartialResets)
+      (hcomp : st.completeResets < cfg.maxCompleteResets)
+      (htrig : st.stagnationRepeats = cfg.maxStagnationRepeats ∨
+        st.generation = cfg.maxGenerations)
       (elitePrefix freshIndividuals : List (OrbitIndividual G orb k M))
+      (helite_len : elitePrefix.length = (cfg.startingPercentage * cfg.popSize) / 100)
+      (helite_rank : ∃ rest, List.Perm st.population (elitePrefix ++ rest) ∧
+        ∀ P ∈ elitePrefix, ∀ Q ∈ rest, fitness Q.digraph t l μ ≤ fitness P.digraph t l μ)
       (hlen : elitePrefix.length + freshIndividuals.length = cfg.popSize) :
       GAReachable cfg v t l μ st₀ (partialResetStep t l μ st elitePrefix freshIndividuals)
   | completeReset {st₀ st : GAState G orb k M} (hreach : GAReachable cfg v t l μ st₀ st)
       (hfit : st.bestFitness < targetFitness v k t l μ)
+      (hpart_done : st.partialResets = cfg.maxPartialResets)
       (hcomp : st.completeResets < cfg.maxCompleteResets)
       (freshPop : List (OrbitIndividual G orb k M)) (hlen : freshPop.length = cfg.popSize) :
       GAReachable cfg v t l μ st₀ (completeResetStep t l μ st freshPop)
@@ -1212,9 +1420,9 @@ theorem GAReachable.popLength_eq {G V : Type*} [Fintype V] [Group G] [MulAction 
     st.population.length = cfg.popSize := by
   induction hreach with
   | refl => exact hlen₀
-  | gen _ _ _ perm stepParams ih => rw [generationStep_popLength, ih]
-  | partialReset _ _ _ _ _ hlen _ => simpa [partialResetStep, List.length_append] using hlen
-  | completeReset _ _ _ freshPop hlen _ => exact hlen
+  | gen _ _ _ _ _ _ _ _ _ ih => rw [generationStep_popLength, ih]
+  | partialReset _ _ _ _ _ _ _ _ _ hlen _ => simpa [partialResetStep] using hlen
+  | completeReset _ _ _ _ _ hlen _ => exact hlen
 
 /-- **GA Search Soundness Theorem**: starting from any state `st₀` of `OrbitIndividual G orb k M`s,
 every individual in any reachable state `st` is a valid loopless `k`-regular `G`-invariant digraph
@@ -1226,10 +1434,9 @@ theorem gaSearchSound {G V : Type*} [Fintype V] [Group G] [MulAction G V]
     {M : Matrix (Fin b) (Fin b) ℕ} (hcard : Fintype.card V = v)
     (hparam : k ^ 2 = t + k * l + (v - k - 1) * μ) {cfg : GAConfig} {st₀ st : GAState G orb k M}
     (hreach : GAReachable cfg v t l μ st₀ st) (hlen₀ : st₀.population.length = cfg.popSize) :
-    st.population.length = cfg.popSize ∧
-      (∀ P ∈ st.population,
-        P.digraph.IsLoopless ∧ P.digraph.IsRegularOfDegree k ∧ P.digraph.IsAutAction G V ∧
-          ∀ i j : Fin b, Digraph.rowOrbitMatrix G P.digraph (orb i) (orb j) = M i j) ∧
+    st.population.length = cfg.popSize ∧ (∀ P ∈ st.population,
+      P.digraph.IsLoopless ∧ P.digraph.IsRegularOfDegree k ∧ P.digraph.IsAutAction G V ∧
+        ∀ i j : Fin b, Digraph.rowOrbitMatrix G P.digraph (orb i) (orb j) = M i j) ∧
       (∀ P ∈ st.population, fitness P.digraph t l μ = targetFitness v k t l μ →
         P.digraph.IsDSRGWith v k t l μ ∧ P.digraph.IsAutAction G V) :=
   ⟨hreach.popLength_eq hlen₀, fun P _ ↦ ⟨P.loopless, P.regular, P.autAction, P.rowOrbitEq⟩,
@@ -1250,242 +1457,42 @@ theorem gaSearchSound_of_bestFitness {G V : Type*} [Fintype V] [Group G] [MulAct
   obtain ⟨P, hP, hfit⟩ := exists_mem_fitness_eq_bestFitnessOf t l μ hne
   exact ⟨P, hP, (gaSearchSound hcard hparam hreach hlen₀).2.2 P hP (hfit.trans hbest)⟩
 
+/-- `TournamentFourValid` on a uniform quadruple `![P, P, P, P]`. -/
+theorem tournamentFourValid_const {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+    {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
+    (pop : List (OrbitIndividual G orb k M)) (t l μ : ℕ) (P : OrbitIndividual G orb k M)
+    (parentMut : StepMutationList orb M) (mask : Finset (Fin b))
+    (childMut₁ childMut₂ : StepMutationList orb M)
+    (hpar : applyBitMutations P parentMut ≠ P ∧ applyBitMutations P parentMut ∉ pop)
+    (hc₁ : applyBitMutations (crossover P (applyBitMutations P parentMut) mask).1 childMut₁ ∉ pop)
+    (hc₂ : applyBitMutations (crossover P (applyBitMutations P parentMut) mask).2 childMut₂ ∉ pop) :
+    TournamentFourValid pop t l μ ![P, P, P, P] parentMut mask childMut₁ childMut₂ := by
+  classical
+  dsimp only [TournamentFourValid]
+  have hfn : (fun idx : Fin 4 ↦ fitness (![P, P, P, P] idx).digraph t l μ) =
+      (fun _ ↦ fitness P.digraph t l μ) := by ext idx; fin_cases idx <;> rfl
+  rw [hfn, bestTwoIndices_const]; dsimp only
+  rw [show (![P, P, P, P] (0 : Fin 4)) = P from rfl, show (![P, P, P, P] (1 : Fin 4)) = P from rfl,
+    ite_eq_left_of_eq_true _ _ (eq_true (rfl : P = P))]
+  exact ⟨fun _ ↦ hpar, hc₁, hc₂⟩
+
+/-- `WorkOnPopValid` on a `4 * m`-element homogeneous population. -/
+theorem workOnPopValid_replicate {G V : Type*} [Fintype V] [Group G] [MulAction G V]
+    {b : ℕ} {orb : Fin b ≃ MulAction.orbitRel.Quotient G V} {k : ℕ} {M : Matrix (Fin b) (Fin b) ℕ}
+    (pop : List (OrbitIndividual G orb k M)) (t l μ : ℕ) (P : OrbitIndividual G orb k M)
+    (parentMut : StepMutationList orb M) (mask : Finset (Fin b))
+    (childMut₁ childMut₂ : StepMutationList orb M)
+    (hquad : TournamentFourValid pop t l μ ![P, P, P, P] parentMut mask childMut₁ childMut₂) :
+    ∀ (m idx : ℕ), WorkOnPopValid pop t l μ (fun _ ↦ (parentMut, mask, childMut₁, childMut₂))
+      idx (List.replicate (4 * m) P) := by
+  intro m; induction m with
+  | zero => intro _; trivial
+  | succ m ih =>
+    intro idx
+    rw [Nat.mul_succ, Nat.add_comm (4 * m) 4, List.replicate_add,
+      show List.replicate 4 P = [P, P, P, P] from rfl, List.cons_append, List.cons_append,
+      List.cons_append, List.cons_append, List.nil_append]
+    exact ⟨hquad, ih (idx + 1)⟩
+
 end GeneticOperatorsAndGA
-
-/-! ### 4. Concrete Witnesses on `Digraph.dsrgSix` -/
-
-section DSRGSixWitnesses
-
-private instance : DecidableRel Digraph.dsrgSix.Adj :=
-  fun u v ↦ by rw [Digraph.dsrgSix_adj]; infer_instance
-
-/-- Verification that `Digraph.dsrgSix` attains `targetFitness 6 2 1 0 1 = 36`. -/
-theorem fitness_dsrgSix_eq : fitness Digraph.dsrgSix 1 0 1 = targetFitness 6 2 1 0 1 :=
-  (isDSRGWith_iff_fitness_eq rfl
-    Digraph.isProperDSRGWith_dsrgSix.isDSRGWith.isLoopless
-    Digraph.isProperDSRGWith_dsrgSix.isDSRGWith.isRegularOfDegree
-    (by decide)).mp Digraph.isProperDSRGWith_dsrgSix.isDSRGWith
-
-private lemma rowOrbitMatrix_eq_card_filter {G V : Type*} [Fintype V] [Group G] [MulAction G V]
-    {b : ℕ} (orb : Fin b ≃ MulAction.orbitRel.Quotient G V) (rep : Fin b → V) (idx : V → Fin b)
-    (hrep : ∀ i, rep i ∈ Digraph.orbitSet G V (orb i))
-    (hidx : ∀ i y, y ∈ Digraph.orbitSet G V (orb i) ↔ idx y = i)
-    {D : Digraph V} [DecidableRel D.Adj] (hAut : D.IsAutAction G V) (i j : Fin b) :
-    Digraph.rowOrbitMatrix G D (orb i) (orb j) = #{y : V | D.Adj (rep i) y ∧ idx y = j} := by
-  have hset : D.outNeighborSet (rep i) ∩ Digraph.orbitSet G V (orb j) =
-      ((Finset.univ.filter fun y : V ↦ D.Adj (rep i) y ∧ idx y = j : Finset V) : Set V) := by
-    ext y; simp only [Set.mem_inter_iff, Digraph.mem_outNeighborSet_iff, hidx, Finset.mem_coe,
-      Finset.mem_filter, Finset.mem_univ, true_and]
-  rw [hAut.rowOrbitMatrix_apply (hrep i) (orb j), hset, Set.ncard_coe_finset]
-
-private lemma ncard_orbitSet_eq_finset {G V : Type*} [Group G] [MulAction G V]
-    {b : ℕ} (orb : Fin b ≃ MulAction.orbitRel.Quotient G V) (i : Fin b) (S : Finset V)
-    (h : ∀ x, x ∈ Digraph.orbitSet G V (orb i) ↔ x ∈ S) :
-    (Digraph.orbitSet G V (orb i)).ncard = S.card := by
-  rw [(Set.ext h : Digraph.orbitSet G V (orb i) = (S : Set V)), Set.ncard_coe_finset]
-
-section ZModTwoWitness
-attribute [local instance] Digraph.dsrgSixZModTwoAction
-
-/-- Orbit index map `Fin 6 → Fin 3` for `Digraph.dsrgSixZModTwoAction`. -/
-def zmodTwoIdx (x : Fin 6) : Fin 3 :=
-  match x with | 0 => 0 | 1 => 1 | 2 => 2 | 3 => 0 | 4 => 2 | 5 => 1
-/-- Orbit representative map `Fin 3 → Fin 6` for `Digraph.dsrgSixZModTwoAction`. -/
-def zmodTwoRep (i : Fin 3) : Fin 6 := match i with | 0 => 0 | 1 => 1 | 2 => 2
-
-/-- Orbit equivalence `Fin 3 ≃ MulAction.orbitRel.Quotient (Multiplicative (ZMod 2)) (Fin 6)`
-for `Digraph.dsrgSixZModTwoAction` with orbits `{0, 3}`, `{1, 5}`, `{2, 4}`. -/
-def dsrgSixZModTwoOrbitEquiv :
-    Fin 3 ≃ MulAction.orbitRel.Quotient (Multiplicative (ZMod 2)) (Fin 6) where
-  toFun i := Quotient.mk'' (zmodTwoRep i)
-  invFun ω := Quotient.liftOn' ω zmodTwoIdx
-    (fun a b hab ↦ by rcases hab with ⟨g, rfl⟩; revert g b; decide)
-  left_inv i := by revert i; decide
-  right_inv ω := Quotient.inductionOn' ω fun x ↦ Quotient.sound' (by
-    change ∃ g : Multiplicative (ZMod 2), g • x = zmodTwoRep (zmodTwoIdx x); revert x; decide)
-
-private lemma mem_orbitSet_zmodTwo_iff (i : Fin 3) (y : Fin 6) :
-    y ∈ Digraph.orbitSet (Multiplicative (ZMod 2)) (Fin 6)
-      (dsrgSixZModTwoOrbitEquiv i) ↔ zmodTwoIdx y = i := by
-  rw [Digraph.mem_orbitSet_iff, ← dsrgSixZModTwoOrbitEquiv.apply_symm_apply (Quotient.mk'' y),
-    dsrgSixZModTwoOrbitEquiv.injective.eq_iff]; rfl
-
-/-- Row orbit matrix of `Digraph.dsrgSix` under `Digraph.dsrgSixZModTwoAction`. -/
-def dsrgSixZModTwoMatrix : Matrix (Fin 3) (Fin 3) ℕ :=
-  Matrix.of ![![1, 1, 0], ![0, 0, 2], ![1, 1, 0]]
-
-/-- Automorphism action verification for `Digraph.dsrgSix` under `Digraph.dsrgSixZModTwoAction`. -/
-theorem dsrgSixZModTwo_aut : Digraph.dsrgSix.IsAutAction (Multiplicative (ZMod 2)) (Fin 6) := by
-  intro g u v; revert g u v; decide
-
-/-- Row orbit matrix verification for `Digraph.dsrgSix` under `Digraph.dsrgSixZModTwoAction`. -/
-theorem dsrgSixZModTwo_rowOrbitEq :
-    ∀ i j : Fin 3,
-      Digraph.rowOrbitMatrix (Multiplicative (ZMod 2)) Digraph.dsrgSix
-        (dsrgSixZModTwoOrbitEquiv i) (dsrgSixZModTwoOrbitEquiv j) =
-      dsrgSixZModTwoMatrix i j := by
-  intro i j; rw [rowOrbitMatrix_eq_card_filter dsrgSixZModTwoOrbitEquiv zmodTwoRep zmodTwoIdx
-    (fun _ ↦ rfl) mem_orbitSet_zmodTwo_iff dsrgSixZModTwo_aut]
-  fin_cases i <;> fin_cases j <;>
-    simp only [Digraph.dsrgSix_adj, Fin.zero_eta, Fin.isValue, Fin.mk_one, Fin.reduceFinMk,
-      dsrgSixZModTwoMatrix, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two] <;>
-    decide
-
-/-- Concrete `OrbitIndividual` for `Digraph.dsrgSix` under `Digraph.dsrgSixZModTwoAction`. -/
-noncomputable def dsrgSixZModTwoIndividual : OrbitIndividual (Multiplicative (ZMod 2))
-    dsrgSixZModTwoOrbitEquiv 2 dsrgSixZModTwoMatrix :=
-  { digraph := Digraph.dsrgSix, loopless := Digraph.isProperDSRGWith_dsrgSix.isDSRGWith.isLoopless
-    regular := Digraph.isProperDSRGWith_dsrgSix.isDSRGWith.isRegularOfDegree
-    autAction := dsrgSixZModTwo_aut, rowOrbitEq := dsrgSixZModTwo_rowOrbitEq }
-
-/-- Underlying digraph of `dsrgSixZModTwoIndividual`. -/
-@[simp] theorem dsrgSixZModTwoIndividual_digraph :
-    dsrgSixZModTwoIndividual.digraph = Digraph.dsrgSix := rfl
-
-/-- Fixed-bit, bit-mutation, and gene-crossover witness on `Digraph.dsrgSix` under
-`Multiplicative (ZMod 2)`: bit `(1, 2)` is fixed (so mutating it returns `dsrgSixZModTwoIndividual`
-unchanged), while mutating non-fixed bit `(0, 1)` produces a distinct valid `OrbitIndividual`,
-and `crossover` produces valid recombined `OrbitIndividual`s. -/
-theorem dsrgSix_zmodTwo_fixedBit_and_mutation_witness :
-    IsFixedBit (Multiplicative (ZMod 2)) dsrgSixZModTwoOrbitEquiv 1 2
-      (dsrgSixZModTwoMatrix 1 2) ∧
-    ∃ (B₁₂ : OrbitBit (Multiplicative (ZMod 2)) dsrgSixZModTwoOrbitEquiv 1 2
-        (dsrgSixZModTwoMatrix 1 2))
-      (B₀₁ : OrbitBit (Multiplicative (ZMod 2)) dsrgSixZModTwoOrbitEquiv 0 1
-        (dsrgSixZModTwoMatrix 0 1)),
-      mutateBit dsrgSixZModTwoIndividual 1 2 B₁₂ = dsrgSixZModTwoIndividual ∧
-      mutateBit dsrgSixZModTwoIndividual 0 1 B₀₁ ≠ dsrgSixZModTwoIndividual ∧
-      (crossover dsrgSixZModTwoIndividual
-        (mutateBit dsrgSixZModTwoIndividual 0 1 B₀₁) {0}).1.digraph.IsRegularOfDegree 2 := by
-  have hfix12 : IsFixedBit (Multiplicative (ZMod 2)) dsrgSixZModTwoOrbitEquiv 1 2
-      (dsrgSixZModTwoMatrix 1 2) :=
-    isFixedBit_of_eq_orbitLen (Multiplicative (ZMod 2)) dsrgSixZModTwoOrbitEquiv 1 2
-      (by rw [ncard_orbitSet_eq_finset dsrgSixZModTwoOrbitEquiv 2 {2, 4} fun x ↦ by
-        rw [mem_orbitSet_zmodTwo_iff]; revert x; decide]; decide)
-  let B₁₂ := extractOrbitBit dsrgSixZModTwoIndividual 1 2
-  let B₀₁ : OrbitBit (Multiplicative (ZMod 2)) dsrgSixZModTwoOrbitEquiv 0 1
-      (dsrgSixZModTwoMatrix 0 1) :=
-    { rel := fun x y ↦ (x = 0 ∧ y = 5) ∨ (x = 3 ∧ y = 1)
-      support_left := by
-        rintro x y (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> rw [mem_orbitSet_zmodTwo_iff] <;> decide
-      support_right := by
-        rintro x y (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> rw [mem_orbitSet_zmodTwo_iff] <;> decide
-      irrefl_of_eq := fun h ↦ absurd h (by decide), smul_iff := fun g x y ↦ by revert g x y; decide
-      row_ncard := fun x hx ↦ by
-        rw [mem_orbitSet_zmodTwo_iff] at hx
-        rcases (by revert x hx; decide : x = 0 ∨ x = 3) with rfl | rfl
-        · exact (congrArg Set.ncard (Set.ext fun y ↦ by
-            simp only [mem_orbitSet_zmodTwo_iff, Set.mem_singleton_iff]
-            revert y; decide)).trans (Set.ncard_singleton 5)
-        · exact (congrArg Set.ncard (Set.ext fun y ↦ by
-            simp only [mem_orbitSet_zmodTwo_iff, Set.mem_singleton_iff]
-            revert y; decide)).trans (Set.ncard_singleton 1) }
-  refine ⟨hfix12, B₁₂, B₀₁, mutateBit_eq_of_isFixedBit dsrgSixZModTwoIndividual hfix12 B₁₂, ?_,
-    (crossover dsrgSixZModTwoIndividual (mutateBit dsrgSixZModTwoIndividual 0 1 B₀₁)
-      {0}).1.regular⟩
-  intro heq
-  have hadj : (mutateBit dsrgSixZModTwoIndividual 0 1 B₀₁).digraph.Adj 0 5 := by
-    rw [mutateBit_adj_eq_of_mem dsrgSixZModTwoIndividual B₀₁
-      ((mem_orbitSet_zmodTwo_iff 0 0).mpr rfl) ((mem_orbitSet_zmodTwo_iff 1 5).mpr rfl)]
-    exact Or.inl ⟨rfl, rfl⟩
-  rw [heq, dsrgSixZModTwoIndividual_digraph] at hadj; exact absurd hadj (by decide)
-end ZModTwoWitness
-
-section ZModThreeWitness
-attribute [local instance] Digraph.dsrgSixZModThreeAction
-
-/-- Orbit index map `Fin 6 → Fin 2` for `Digraph.dsrgSixZModThreeAction`. -/
-def zmodThreeIdx (x : Fin 6) : Fin 2 := if x.val < 3 then 0 else 1
-/-- Orbit representative map `Fin 2 → Fin 6` for `Digraph.dsrgSixZModThreeAction`. -/
-def zmodThreeRep (i : Fin 2) : Fin 6 := if i = 0 then 0 else 3
-
-/-- Orbit equivalence `Fin 2 ≃ MulAction.orbitRel.Quotient (Multiplicative (ZMod 3)) (Fin 6)`
-for `Digraph.dsrgSixZModThreeAction` with orbits `{0, 1, 2}` and `{3, 4, 5}`. -/
-def dsrgSixZModThreeOrbitEquiv :
-    Fin 2 ≃ MulAction.orbitRel.Quotient (Multiplicative (ZMod 3)) (Fin 6) where
-  toFun i := Quotient.mk'' (zmodThreeRep i)
-  invFun ω := Quotient.liftOn' ω zmodThreeIdx
-    (fun a b hab ↦ by rcases hab with ⟨g, rfl⟩; revert g b; decide)
-  left_inv i := by revert i; decide
-  right_inv ω := Quotient.inductionOn' ω fun x ↦ Quotient.sound' (by
-    change ∃ g : Multiplicative (ZMod 3), g • x = zmodThreeRep (zmodThreeIdx x); revert x; decide)
-
-private lemma mem_orbitSet_zmodThree_iff (i : Fin 2) (y : Fin 6) :
-    y ∈ Digraph.orbitSet (Multiplicative (ZMod 3)) (Fin 6)
-      (dsrgSixZModThreeOrbitEquiv i) ↔ zmodThreeIdx y = i := by
-  rw [Digraph.mem_orbitSet_iff, ← dsrgSixZModThreeOrbitEquiv.apply_symm_apply (Quotient.mk'' y),
-    dsrgSixZModThreeOrbitEquiv.injective.eq_iff]; rfl
-
-/-- Row orbit matrix of `Digraph.dsrgSix` under `Digraph.dsrgSixZModThreeAction`. -/
-def dsrgSixZModThreeMatrix : Matrix (Fin 2) (Fin 2) ℕ := Matrix.of ![![1, 1], ![1, 1]]
-
-/-- Automorphism verification for `Digraph.dsrgSix` under `Digraph.dsrgSixZModThreeAction`. -/
-theorem dsrgSixZModThree_aut :
-    Digraph.dsrgSix.IsAutAction (Multiplicative (ZMod 3)) (Fin 6) := by
-  intro g u v; revert g u v; decide
-
-/-- Row orbit matrix verification for `Digraph.dsrgSix` under `Digraph.dsrgSixZModThreeAction`. -/
-theorem dsrgSixZModThree_rowOrbitEq :
-    ∀ i j : Fin 2,
-      Digraph.rowOrbitMatrix (Multiplicative (ZMod 3)) Digraph.dsrgSix
-        (dsrgSixZModThreeOrbitEquiv i) (dsrgSixZModThreeOrbitEquiv j) =
-      dsrgSixZModThreeMatrix i j := by
-  intro i j; rw [rowOrbitMatrix_eq_card_filter dsrgSixZModThreeOrbitEquiv zmodThreeRep zmodThreeIdx
-    (fun _ ↦ rfl) mem_orbitSet_zmodThree_iff dsrgSixZModThree_aut]
-  fin_cases i <;> fin_cases j <;>
-    simp only [Digraph.dsrgSix_adj, Fin.zero_eta, Fin.isValue, Fin.mk_one,
-      dsrgSixZModThreeMatrix, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one] <;>
-    decide
-
-/-- Concrete `OrbitIndividual` for `Digraph.dsrgSix` under `Digraph.dsrgSixZModThreeAction`. -/
-noncomputable def dsrgSixZModThreeIndividual : OrbitIndividual (Multiplicative (ZMod 3))
-    dsrgSixZModThreeOrbitEquiv 2 dsrgSixZModThreeMatrix :=
-  { digraph := Digraph.dsrgSix, loopless := Digraph.isProperDSRGWith_dsrgSix.isDSRGWith.isLoopless
-    regular := Digraph.isProperDSRGWith_dsrgSix.isDSRGWith.isRegularOfDegree
-    autAction := dsrgSixZModThree_aut, rowOrbitEq := dsrgSixZModThree_rowOrbitEq }
-
-/-- Underlying digraph of `dsrgSixZModThreeIndividual`. -/
-@[simp] theorem dsrgSixZModThreeIndividual_digraph :
-    dsrgSixZModThreeIndividual.digraph = Digraph.dsrgSix := rfl
-
-/-- Prime-order `OrbitBit` enumeration witness on `Digraph.dsrgSix` under
-`Multiplicative (ZMod 3)` (`p = 3`, orbit sizes `3`): off-diagonal bits have `3.choose 1 = 3`
-realizations and diagonal bits have `(3 - 1).choose 1 = 2` realizations. -/
-theorem dsrgSix_zmodThree_bit_card_witness :
-    Fintype.card (OrbitBit (Multiplicative (ZMod 3)) dsrgSixZModThreeOrbitEquiv 0 1 1) = 3 ∧
-    Fintype.card (OrbitBit (Multiplicative (ZMod 3)) dsrgSixZModThreeOrbitEquiv 0 0 1) = 2 := by
-  have horb0 : (Digraph.orbitSet (Multiplicative (ZMod 3)) (Fin 6)
-      (dsrgSixZModThreeOrbitEquiv 0)).ncard = 3 :=
-    (ncard_orbitSet_eq_finset dsrgSixZModThreeOrbitEquiv 0 {0, 1, 2}
-      (fun x ↦ by rw [mem_orbitSet_zmodThree_iff]; revert x; decide)).trans (by decide)
-  have horb1 : (Digraph.orbitSet (Multiplicative (ZMod 3)) (Fin 6)
-      (dsrgSixZModThreeOrbitEquiv 1)).ncard = 3 :=
-    (ncard_orbitSet_eq_finset dsrgSixZModThreeOrbitEquiv 1 {3, 4, 5}
-      (fun x ↦ by rw [mem_orbitSet_zmodThree_iff]; revert x; decide)).trans (by decide)
-  exact ⟨(card_orbitBit_of_prime_ne (Multiplicative (ZMod 3)) dsrgSixZModThreeOrbitEquiv
-      (by decide : Fintype.card (Multiplicative (ZMod 3)) = 3)
-      (by decide : (0 : Fin 2) ≠ 1) (by omega) 1).trans (by rw [horb1]; rfl),
-    (card_orbitBit_of_prime_self (Multiplicative (ZMod 3)) dsrgSixZModThreeOrbitEquiv
-      (by decide : Fintype.card (Multiplicative (ZMod 3)) = 3)
-      (i := 0) (by omega) 1).trans (by rw [horb0]; rfl)⟩
-
-/-- GA search soundness witness on `Digraph.dsrgSix` with `defaultGAConfig`. -/
-theorem dsrgSix_gaSearch_witness :
-    let pop₀ := List.replicate defaultGAConfig.popSize dsrgSixZModThreeIndividual
-    let st₀ := initialGAState 1 0 1 pop₀
-    GAReachable defaultGAConfig 6 1 0 1 st₀ st₀ ∧
-      ∃ P ∈ st₀.population, P.digraph.IsDSRGWith 6 2 1 0 1 ∧
-        P.digraph.IsAutAction (Multiplicative (ZMod 3)) (Fin 6) := by
-  let pop₀ := List.replicate defaultGAConfig.popSize dsrgSixZModThreeIndividual
-  let st₀ := initialGAState 1 0 1 pop₀
-  have hreach := GAReachable.refl (cfg := defaultGAConfig) (v := 6) (t := 1) (l := 0) (μ := 1) st₀
-  have hmem : dsrgSixZModThreeIndividual ∈ st₀.population := by
-    simp [st₀, initialGAState, pop₀, defaultGAConfig]
-  exact ⟨hreach, dsrgSixZModThreeIndividual, hmem, (gaSearchSound (G := Multiplicative (ZMod 3))
-    (V := Fin 6) (orb := dsrgSixZModThreeOrbitEquiv) (v := 6) (k := 2) (t := 1) (l := 0) (μ := 1)
-    rfl (by decide) hreach (by simp [st₀, initialGAState, pop₀])).2.2
-    dsrgSixZModThreeIndividual hmem fitness_dsrgSix_eq⟩
-end ZModThreeWitness
-end DSRGSixWitnesses
 end Papers.arxiv_2412_14787

@@ -23,7 +23,7 @@ import Papers.arxiv_2402_13803.TriangularCollapse
 
 Formalization of Sections 3.3.2–3.3.4 (`main.tex`, lines 844–965)
 of Théophile Dolmaire and Juan J. L. Velázquez, *Collapse of inelastic hard spheres in dimension
-$d \geq 2$* (`arXiv:2402.13803v1`), proved under standard Lean axioms.
+$d \geq 2$* (`arXiv:2402.13803v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

@@ -26,7 +26,7 @@ import TauCeti.GroupTheory.Perm.Basic
 # Cellular $\mathbb{Z}_2$ Surface Homology and Mod-2 Intersection Pairing
 
 Formalizes cellular first homology $H_1(\Sigma, \mathbb{Z}_2)$ (`SurfaceHomologyZ2`) and the mod-2
-intersection form (`surfaceIntersectionForm`) for Sections II.B, III, and Appendix A.1.1 of Sri
+intersection form (`surfaceIntersectionForm`) for Sections II.B, III, and Appendix B.1.1 of Sri
 Tata, *Rank-$N$ Dimer Models on Surfaces* (`arXiv:2408.12066v1`), proving
 $\dim_{\mathbb{Z}_2} H_1(\Sigma, \mathbb{Z}_2) = 2g$ and nondegeneracy.
 -/
@@ -631,7 +631,7 @@ theorem surfaceIntersectionForm_apply_raw {Γ : BipartiteRibbonGraph.{u}} (cil :
     (z₁ z₂ : CycleSubmodule Γ) :
     surfaceIntersectionForm Γ (toSurfaceHomology Γ z₁) (toSurfaceHomology Γ z₂) =
       rawIntersectionForm cil z₁.1 z₂.1 := by
-  rw [surfaceIntersectionForm_toSurfaceHomology, cycleIntersectionForm_eq_raw]
+  rw [surfaceIntersectionForm_toSurfaceHomology, cycleIntersectionForm_eq_raw cil z₁ z₂]
 
 /-- The surface intersection form on $H_1(\Sigma, \mathbb{Z}_2)$ is alternating. -/
 theorem surfaceIntersectionForm_isAlt (Γ : BipartiteRibbonGraph.{u}) :

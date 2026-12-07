@@ -1,14 +1,16 @@
-# Group-Convolutional Extended Dynamic Mode Decomposition (`arXiv:2411.00905v2`)
+# Group-Convolutional Extended Dynamic Mode Decomposition (`arXiv:2411.00905v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of every mathematical definition, lemma, proposition, theorem, and worked
 analytical example in Hans Harder, Feliks Nüske, Friedrich M. Philipp, Manuel Schaller, Karl
 Worthmann, and Sebastian Peitz, *Group-Convolutional Extended Dynamic Mode Decomposition*
-(`arXiv:2411.00905v2`, Physica D, DOI `10.1016/j.physd.2025.134725`).
+(`arXiv:2411.00905v3`, Physica D, DOI `10.1016/j.physd.2025.134725`).
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies found in the compiled TeX source
-`convolutional_edmd.tex` (`arXiv:2411.00905v2`) during formalization,
+`convolutional_edmd.tex` (`arXiv:2411.00905v3`) during formalization,
 together with formal counterexamples and corrected theorems in `namespace Papers.arxiv_2411_00905`.
 
 ### 1. Inverse-vs-direct right-orbit action in Lemma 1
@@ -87,10 +89,10 @@ as formalized in `springFourierKernelZero_eigenvalues_det_eq_zero` and
 - **Title**: *Group-Convolutional Extended Dynamic Mode Decomposition*
 - **Author(s)**: Hans Harder, Feliks Nüske, Friedrich M. Philipp, Manuel Schaller, Karl Worthmann, Sebastian Peitz
 - **Copyright**: Copyright © 2024–2025 Hans Harder, Feliks Nüske, Friedrich M. Philipp, Manuel Schaller, Karl Worthmann, Sebastian Peitz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.00905 (`arXiv:2411.00905v2`); DOI: https://doi.org/10.1016/j.physd.2025.134725
+- **Source**: https://arxiv.org/abs/2411.00905 (`arXiv:2411.00905v3`); DOI: https://doi.org/10.1016/j.physd.2025.134725
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2411.00905v2`). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint (`arXiv:2411.00905v3`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Module Overview
 
@@ -168,12 +170,12 @@ All formal declarations reside inside `namespace Papers.arxiv_2411_00905` and ar
 - **Axioms**: Every theorem and lemma is proved unconditionally under standard Lean axioms
   (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms.
 - **Scope**: All mathematical definitions, lemmas, propositions, theorems, and closed-form
-  examples in `arXiv:2411.00905v2` (`convolutional_edmd.tex`) are
+  examples in `arXiv:2411.00905v3` (`convolutional_edmd.tex`) are
   formalized. Empirical numerical experiments, neural-network training curves, and benchmark plots
   in Section 4 (such as empirical `SRR_eig` runtime curves and sensor-placement plots) are outside
   the scope of formal mathematical proof, while the mathematical definitions and equivariance
   properties of the underlying PDE operators and `SRR_eig` metric are formalized in
   `EuclideanPDEs.lean`.
-- **Formalization notes**: Three minor sign/convention/hypothesis discrepancies in `arXiv:2411.00905v2` are
+- **Formalization notes**: Three minor sign/convention/hypothesis discrepancies in `arXiv:2411.00905v3` are
   documented with formal counterexamples and corrected statements in
   `## Formalization Notes`.

@@ -1,16 +1,18 @@
 # High Probability Latency Quickest Change Detection over a Finite Horizon
 
-Lean 4 formalization of Yu-Han Huang and Venugopal V. Veeravalli, *High Probability Latency Quickest Change Detection over a Finite Horizon* (arXiv metadata title: *High Probability Latency Sequential Change Detection over an Unknown Finite Horizon*, `arXiv:2408.05817v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yu-Han Huang and Venugopal V. Veeravalli, *High Probability Latency Quickest Change Detection over a Finite Horizon* (arXiv metadata title: *High Probability Latency Sequential Change Detection over an Unknown Finite Horizon*, `arXiv:2408.05817v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record statement and proof-step discrepancies identified while formalizing the compiled LaTeX manuscript of Yu-Han Huang and Venugopal V. Veeravalli, *High Probability Latency Quickest Change Detection over a Finite Horizon* (`arXiv:2408.05817v1`), together with compiling Lean 4 counterexamples on genuine probability spaces (`Papers/arxiv_2408_05817/Counterexamples.lean`) and sharp amended statements.
+The notes below record statement and proof-step discrepancies identified while formalizing the compiled LaTeX manuscript of Yu-Han Huang and Venugopal V. Veeravalli, *High Probability Latency Quickest Change Detection over a Finite Horizon* (`arXiv:2408.05817v2`), together with compiling Lean 4 counterexamples on genuine probability spaces (`Papers/arxiv_2408_05817/Counterexamples.lean`) and sharp amended statements.
 
 ---
 
 ### 1. Missing Integer Ceiling in Theorem 2
 
-- **Source location**: `arXiv:2408.05817v1`, Section III (`Sections/3_CUSUM.tex`, Theorem 2 `\label{prop:HPDD_CuSum}`, Eq. `\label{eq:HPDD_upp}`, lines 97–104 and 147–160).
+- **Source location**: `arXiv:2408.05817v2`, Section III (`Sections/3_CUSUM.tex`, Theorem 2 `\label{prop:HPDD_CuSum}`, Eq. `\label{eq:HPDD_upp}`, lines 97–104 and 147–160).
 - **Note**: Equation `\label{eq:HPDD-CuSum}` defines the high-probability detection latency of the TVT-CuSum test as an integer infimum $d_r(T, \delta_{\mathrm{F}}, \delta_{\mathrm{D}}) \in \mathbb{N}$:
   $$d_r(T, \delta_{\mathrm{F}}, \delta_{\mathrm{D}}) \coloneqq \inf\left\{d \in \mathbb{N} : \mathbb{P}_\nu(\tau_r \ge \nu + d) \le \delta_{\mathrm{D}} \;\; \forall \nu \in \{1, \dots, T - d\}\right\}.$$
   Theorem 2 states that
@@ -28,7 +30,7 @@ The notes below record statement and proof-step discrepancies identified while f
 
 ### 2. Positive-Index Window False-Alarm Denominator (`\label{eq:FA_window_tilnu}` and `\label{lem:LowBoundFA}`)
 
-- **Source location**: `arXiv:2408.05817v1`, Section IV (`Sections/4_LowBound.tex`, lines 60–64 and 100–101, Eq. `\label{eq:FA_window_tilnu}` and Eq. `\label{eq:thm_1_sketch_4}`) and Appendix B (`Sections/B_Lem2.tex`, Lemma 2 `\label{lem:LowBoundFA}`, lines 3–16).
+- **Source location**: `arXiv:2408.05817v2`, Section IV (`Sections/4_LowBound.tex`, lines 60–64 and 100–101, Eq. `\label{eq:FA_window_tilnu}` and Eq. `\label{eq:thm_1_sketch_4}`) and Appendix B (`Sections/B_Lem2.tex`, Lemma 2 `\label{lem:LowBoundFA}`, lines 3–16).
 - **Note**: Lemma 2 states that for $\Pr_\infty(\tau \le T) \le \delta_{\mathrm{F}}$ and $d \in \{1, \dots, T\}$, there exists $\tilde{\nu} \in \{0, \dots, T - d\}$ such that
   $$\Pr_\infty(\tilde{\nu} \le \tau < \tilde{\nu} + d) \le \frac{\delta_{\mathrm{F}}}{\lfloor T / d \rfloor},$$
   proved by partitioning $\{0, \dots, d\lfloor T / d \rfloor - 1\}$ into the $\lfloor T / d \rfloor$ blocks $[di, d(i+1))$ for $i = 0, \dots, \lfloor T / d \rfloor - 1$ (note also that `B_Lem2.tex`, line 12 writes $\forall \nu \in \{1, \dots, T - d\}$ instead of $\{0, \dots, T - d\}$ in the contradiction hypothesis). In Section IV, the proof invokes Lemma 2 to obtain a positive change-point $\tilde{\nu} \in \{1, \dots, T - d^*\}$ (excluding $\tilde{\nu} = 0$, since `\label{eq:QCD}` only constrains $\nu \in \{1, \dots, T - d^*\}$) with the same denominator $\lfloor T / d^* \rfloor$, and then uses $\lfloor T / d^* \rfloor \ge (T - d^*) / d^*$ in `\label{eq:thm_1_sketch_4}`. Dropping the initial block $[0, d)$ removes one block of probability mass from the pigeonhole sum, so $\tilde{\nu} \in \{1, \dots, T - d\}$ need not achieve $\delta_{\mathrm{F}} / \lfloor T / d \rfloor$ (and when $d > T / 2$, $\lfloor T / d \rfloor = 1$ so the sole block $[0, d)$ starts at $0$).
@@ -51,8 +53,8 @@ The notes below record statement and proof-step discrepancies identified while f
 ### 3. Proof-Step Inequality Reversals in Appendices C and D (`\label{eq:sub_mart}` and `\label{eq:lem_4_proof_1}`)
 
 - **Source locations**:
-  1. `arXiv:2408.05817v1`, Appendix C (`Sections/C_Lem3.tex`, Lemma 3 `\label{lem:sub_martin}`, Eq. `\label{eq:sub_mart}`, line 27).
-  2. `arXiv:2408.05817v1`, Appendix D (`Sections/D_lem4.tex`, Lemma 4 `\label{lem:d_inf}`, Eq. `\label{eq:lem_4_proof_1}`, line 13).
+  1. `arXiv:2408.05817v2`, Appendix C (`Sections/C_Lem3.tex`, Lemma 3 `\label{lem:sub_martin}`, Eq. `\label{eq:sub_mart}`, line 27).
+  2. `arXiv:2408.05817v2`, Appendix D (`Sections/D_lem4.tex`, Lemma 4 `\label{lem:d_inf}`, Eq. `\label{eq:lem_4_proof_1}`, line 13).
 - **Discrepancies**:
   1. In `\label{eq:sub_mart}`, after showing $C \ge \mathrm{kl}(f_1; f_0) \ge 0$, the display writes
      $$e^C \prod_{i=\nu+1}^{\nu+m-1} \frac{f_1(X_i)}{f_0(X_i)} \le e^0 \prod_{i=\nu+1}^{\nu+m-1} \frac{f_1(X_i)}{f_0(X_i)}.$$
@@ -69,14 +71,14 @@ The notes below record statement and proof-step discrepancies identified while f
 - **Title**: *High Probability Latency Sequential Change Detection over an Unknown Finite Horizon* (compiled manuscript title: *High Probability Latency Quickest Change Detection over a Finite Horizon*)
 - **Author(s)**: Yu-Han Huang, Venugopal V. Veeravalli
 - **Copyright**: Copyright © 2024 Yu-Han Huang, Venugopal V. Veeravalli (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.05817 (`arXiv:2408.05817v1`); arXiv cs.DS (2024)
+- **Source**: https://arxiv.org/abs/2408.05817 (`arXiv:2408.05817v2`); arXiv cs.DS (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all mathematical definitions, propositions, lemmas, theorems, corollaries, and analytical benchmark instantiations in `arXiv:2408.05817v1`, implemented directly on canonical `Mathlib` and `TauCeti` measure-theoretic and martingale objects (`MeasureTheory.Measure.infinitePi`, `MeasureTheory.Measure.withDensity`, `TauCeti.Probability.blockSigma`, `MeasureTheory.Filtration`, `MeasureTheory.IsStoppingTime`, `MeasureTheory.Supermartingale`, `MeasureTheory.Submartingale`, `ProbabilityTheory.cgf`, `InformationTheory.klDiv`, `riemannZeta`, and `ProbabilityTheory.gaussianPDFReal`) under standard Lean axioms:
+This formalization covers all mathematical definitions, propositions, lemmas, theorems, corollaries, and analytical benchmark instantiations in `arXiv:2408.05817v2`, implemented directly on canonical `Mathlib` and `TauCeti` measure-theoretic and martingale objects (`MeasureTheory.Measure.infinitePi`, `MeasureTheory.Measure.withDensity`, `TauCeti.Probability.blockSigma`, `MeasureTheory.Filtration`, `MeasureTheory.IsStoppingTime`, `MeasureTheory.Supermartingale`, `MeasureTheory.Submartingale`, `ProbabilityTheory.cgf`, `InformationTheory.klDiv`, `riemannZeta`, and `ProbabilityTheory.gaussianPDFReal`) under standard Lean axioms:
 
 - **Problem formulation & change-of-measure foundations** (`Model.lean`): infinite-product pre-change ($\mathbb{P}_\infty$) and post-change ($\mathbb{P}_\nu$) path measures on `ℕ → 𝒳`, natural observation filtration $\mathcal{F}_n = \sigma(X_0, \dots, X_n)$, likelihood-ratio Radon–Nikodym bounds, null log-likelihood ratio cumulant generating function $\Lambda(\theta)$, upper constant $C = \log \mathbb{E}_{f_1}[f_1(X)/f_0(X)]$, Kullback–Leibler inequality $D(f_1 \Vert f_0) \le C$, and finite-horizon QCD minimax latency optimization $d^*(T, \delta_{\mathrm{F}}, \delta_{\mathrm{D}})$.
 - **TVT-CuSum detector & upper bounds** (`TVTCusum.lean`): Riemann zeta function $\zeta(r)$ for $r > 1$, logarithmic threshold $\beta(n, \delta_{\mathrm{F}}, r) = \log(\zeta(r) n^r / \delta_{\mathrm{F}})$, CuSum recursion $W_n = \max\{W_{n-1}, 0\} + \log(f_1(X_n)/f_0(X_n))$, stopping rule $\tau_r$, discounted likelihood-ratio supermartingale (Lemma 1), anytime and finite-horizon false-alarm control $\mathbb{P}_\infty(\tau_r \le T) \le \delta_{\mathrm{F}}$ (Theorem 1), and repaired high-probability latency upper bounds $d_r(T, \delta_{\mathrm{F}}, \delta_{\mathrm{D}}) \le \lceil \tilde{d}(\theta) \rceil$ and $d_r(T, \delta_{\mathrm{F}}, \delta_{\mathrm{D}}) = O(\log T)$ (Theorem 2).
@@ -86,7 +88,7 @@ This formalization covers all mathematical definitions, propositions, lemmas, th
 
 ## File Structure & Source Correspondence
 
-| Module | Source Section / Labels (`arXiv:2408.05817v1`) | Key Lean Declarations (`Papers.arxiv_2408_05817`) |
+| Module | Source Section / Labels (`arXiv:2408.05817v2`) | Key Lean Declarations (`Papers.arxiv_2408_05817`) |
 |:--- |:--- |:--- |
 | `Papers/arxiv_2408_05817.lean` | Paper umbrella (`ISIT2024_Extended.tex`) | Re-exports all six submodules below |
 | `Papers/arxiv_2408_05817/Model.lean` | Section II | `obs`, `lr`, `llr`, `preStepMeasure`, `postStepMeasure`, `preChangeMeasure`, `postChangeMeasure`, `obsFiltration`, `postChangeMeasure_real_le_mul_preChangeMeasure`, `nullLLRCgf`, `nullLLRCgf_neg_of_mem_Ioo`, `chi2UpperConst`, `chi2UpperConst_pos`, `klDiv_le_chi2UpperConst`, `IsQCDFeasible`, `optLatency`, `IsObliviousQCDFeasible`, `obliviousOptLatency` |

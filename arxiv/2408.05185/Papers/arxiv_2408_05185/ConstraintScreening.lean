@@ -1,5 +1,15 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Xuan He, Honglin Wen, Yufan Zhang, Yize
+   Chen, Danny H. K. Tsang, "Efficient Unit Commitment Constraint Screening under Uncertainty",
+   arXiv:2408.05185 (v1), https://arxiv.org/abs/2408.05185v1. Original paper copyright (c) 2024
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
+-/
+
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 public import TauCeti.Probability.Distributions.Gaussian.Multivariate
@@ -13,12 +23,16 @@ reformulations of linear Gaussian chance constraints, and abstract convex symmet
 screening lemmas used across `Papers.arxiv_2408_05185`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped NNReal RealInnerProductSpace
 
+namespace Papers.arxiv_2408_05185
+
 namespace ProbabilityTheory
+
+open _root_.ProbabilityTheory
 
 section GaussianProjection
 
@@ -30,7 +44,7 @@ noncomputable def gaussianProjVar (S : Matrix ι ι ℝ) (q : EuclideanSpace ℝ
 
 /-- Evaluation formula for `ProbabilityTheory.gaussianProjVar`. -/
 theorem gaussianProjVar_apply (S : Matrix ι ι ℝ) (q : EuclideanSpace ℝ ι) :
-    gaussianProjVar S q = ⟪q, S.toEuclideanLin q⟫ := rfl
+    gaussianProjVar S q = ⟪q, S.toEuclideanLin q⟫ := by rfl
 
 /-- Explicit double-sum expansion of `ProbabilityTheory.gaussianProjVar`. -/
 theorem gaussianProjVar_eq_sum (S : Matrix ι ι ℝ) (q : EuclideanSpace ℝ ι) :
@@ -53,7 +67,7 @@ noncomputable def gaussianProjStd (S : Matrix ι ι ℝ) (q : EuclideanSpace ℝ
 
 /-- Evaluation formula for `ProbabilityTheory.gaussianProjStd`. -/
 theorem gaussianProjStd_apply (S : Matrix ι ι ℝ) (q : EuclideanSpace ℝ ι) :
-    gaussianProjStd S q = √(gaussianProjVar S q) := rfl
+    gaussianProjStd S q = √(gaussianProjVar S q) := by rfl
 
 /-- Homogeneity of `ProbabilityTheory.gaussianProjStd` under scalar multiplication. -/
 theorem gaussianProjStd_smul (S : Matrix ι ι ℝ) (c : ℝ) (q : EuclideanSpace ℝ ι) :
@@ -154,7 +168,7 @@ def symmBoxFeasible (Q : Set E) (f : ι → E →ᵃ[ℝ] ℝ) (b : ι → ℝ) 
 /-- Membership characterization for `Optimization.symmBoxFeasible`. -/
 theorem mem_symmBoxFeasible_iff {Q : Set E} {f : ι → E →ᵃ[ℝ] ℝ} {b : ι → ℝ} {S : Finset ι}
     {x : E} :
-    x ∈ symmBoxFeasible Q f b S ↔ x ∈ Q ∧ ∀ j ∈ S, -b j ≤ f j x ∧ f j x ≤ b j := Iff.rfl
+    x ∈ symmBoxFeasible Q f b S ↔ x ∈ Q ∧ ∀ j ∈ S, -b j ≤ f j x ∧ f j x ≤ b j := by rfl
 
 /-- Screened active constraint indices whose two-sided bound `-b j ≤ f j x ≤ b j` is not strictly
 implied on `Q` by all other constraints `k ≠ j`. -/
@@ -203,7 +217,7 @@ theorem screenedActiveSet_subset_of_proj [Fintype ι] {P : Set E} {Q : Set F}
   · simpa only [hπeq k] using hother k hk
   · simpa only [hπeq j] using hviol
 
-private lemma affine_lineMap_eval {E : Type*} [AddCommGroup E] [Module ℝ E]
+private lemma affine_lineMap_eval
     (f : E →ᵃ[ℝ] ℝ) (x₀ x₁ : E) (t : ℝ) :
     f ((1 - t) • x₀ + t • x₁) = (1 - t) * f x₀ + t * f x₁ := by
   have hsmul : (1 - t) • x₀ + t • x₁ = AffineMap.lineMap x₀ x₁ t := by
@@ -355,3 +369,5 @@ theorem family_pullback_feasible_eq_of_subset [Fintype ι] {P : Set X} {g : α �
 end ConstraintScreening
 
 end Optimization
+
+end Papers.arxiv_2408_05185

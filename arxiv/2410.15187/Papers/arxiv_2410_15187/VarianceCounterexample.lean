@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhrubajyoti Ghosh, Tucker McElroy,
    Soumendra Lahiri, "Polyspectral Mean Estimation of General Nonlinear Processes",
-   arXiv:2410.15187 (v1, arXiv:2410.15187v1), https://arxiv.org/abs/2410.15187. Original paper
+   arXiv:2410.15187 (v1, arXiv:2410.15187v2), https://arxiv.org/abs/2410.15187. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 import TauCeti.Probability.Distributions.Gaussian.Moments
 
 /-!
-# Counterexample for Missing `(2π)^{m-1} / m!` Prefactor (`arXiv:2410.15187v1`)
+# Counterexample for Missing `(2π)^{m-1} / m!` Prefactor (`arXiv:2410.15187v2`)
 
 Defines the unscaled asymptotic covariance layer `asympCovLayerRaw` and variance `asympVarRaw`
 literally matching `\eqref{eq:asymp-var}` (omitting the `(2π)^{m-1}/m!` combinatorial prefactor)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Naudts, "Duality of quantum
-   geometries", arXiv:2401.17908 (v1), https://arxiv.org/abs/2401.17908. Original paper
+   geometries", arXiv:2401.17908 (v3), https://arxiv.org/abs/2401.17908. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.Analysis.SpecialFunctions.Exponential
 
 Formalization of the quantum exponential family, Kubo transform, explicit GNS representation on
 `ℂ^N ⊗ ℂ^N`, density-matrix parallel transport, and commutative flat m-connection from Jan Naudts,
-*Duality of quantum geometries* (`arXiv:2401.17908v1`), under standard Lean axioms. Mathlib's
+*Duality of quantum geometries* (`arXiv:2401.17908v3`), under standard Lean axioms. Mathlib's
 inner product `⟪u, v⟫_ℂ` is conjugate-linear in the first slot and linear in the second, so
 `Tr(ρ B) = ⟪Ω, (B ⊗ I) Ω⟫_ℂ` matches physics `(B ⊗ I Ω, Ω)`.
 
@@ -54,7 +54,7 @@ inner product `⟪u, v⟫_ℂ` is conjugate-linear in the first slot and linear 
 
 ## Source correspondence
 
-Corresponds to `alpha_arxiv_v3.tex` (`arXiv:2401.17908v1`):
+Corresponds to `alpha_arxiv_v3.tex` (`arXiv:2401.17908v3`):
 - Quantum exponential family and Kubo transform: `sect:exam`.
 - Explicit GNS representation and density-matrix transport: `sect:densmat` and `sect:discus`
   (commutative case).

@@ -28,10 +28,10 @@ import Papers.arxiv_2408_01825.TelegraphLaw
 # Section 3 Boundary Distribution, Edge Density, and Boundary Characteristic Function
 
 Formalization of the boundary probability calculations and distributional theorems of Section 3
-(together with Eq. `\label{intro:boundarymass}`) of Marchione and Orsingher,
+(together with Eq. (3)) of Marchione and Orsingher,
 *On a planar random motion with asymptotically correlated components* (`arXiv:2408.01825`):
 
-* **Theorem 4 (`\label{thm:probboundary}`, Eq. `\label{boundaryprob}`)**: exact boundary side
+* **Theorem 4 (Eq. (21))**: exact boundary side
   probabilities `ℙ(X(t) + Y(t) = ±c t) = (1 / 2) e^{-λ t (1 - p)}` and
   `ℙ(Y(t) - X(t) = c t) = ℙ(X(t) - Y(t) = c t) = (1 / 2) e^{-λ t p}`, deduced from the
   diagonal telegraph decomposition `X(t) = U(t) + V(t)`, `Y(t) = U(t) - V(t)`;
@@ -40,10 +40,10 @@ Formalization of the boundary probability calculations and distributional theore
   boundary square `∂S_{ct}` (accounting for the four corner atoms of total mass `e^{-λ t}`)
   and exact probability `(1 / 2) e^{-λ t (1 - p)} - (1 / 2) e^{-λ t}` of lying in the open
   top-right edge `X(t) + Y(t) = c t`, `|X(t) - Y(t)| < c t`;
-* **Theorem 5 (`\label{thm:gsol}`, Eq. `\label{g}`)**: exact boundary probability density
+* **Theorem 5 (Eq. (24), Eq. (28))**: exact boundary probability density
   `boundarySideDensity lam p c η t` for the conditional distribution of `X(t) - Y(t)` on the
   open top-right edge `X(t) + Y(t) = c t`, `η ∈ (-c t, c t)`;
-* **Theorem 6**: exact boundary characteristic function
+* **Theorem 6 (Eq. (36))**: exact boundary characteristic function
   `E[e^{i α (X(t) - Y(t))} 1_{X(t) + Y(t) = c t}]` on the closed top-right edge (including the
   two corner point masses), both in removable-singularity form `boundaryChfFormula` and in the
   explicit square-root quotient form when `λ² p² - α² c² ≠ 0`.
@@ -53,13 +53,12 @@ Formalization of the boundary probability calculations and distributional theore
 * `Papers.arxiv_2408_01825.prob_posX_add_posY_eq`,
   `Papers.arxiv_2408_01825.prob_posX_add_posY_eq_neg`,
   `Papers.arxiv_2408_01825.prob_posY_sub_posX_eq`,
-  `Papers.arxiv_2408_01825.prob_posX_sub_posY_eq`: Theorem 4 (`\label{thm:probboundary}`,
-  Eq. `\label{boundaryprob}`) for all four sides of `∂S_{ct}`.
+  `Papers.arxiv_2408_01825.prob_posX_sub_posY_eq`: Theorem 4 (Eq. (21)) for all four sides
+  of `∂S_{ct}`.
 * `Papers.arxiv_2408_01825.prob_pos_mem_boundarySquare`,
   `prob_topRightOpenEdge`: whole boundary probability and open top-right edge probability.
-* `Papers.arxiv_2408_01825.map_pos_topRightOpenEdge`: Theorem 5 (`\label{thm:gsol}`,
-  Eq. `\label{g}`) identifying `boundarySideDensity` as the Radon–Nikodym density on the open
-  top-right edge.
+* `Papers.arxiv_2408_01825.map_pos_topRightOpenEdge`: Theorem 5 (Eqs. (24), (28)) identifying
+  `boundarySideDensity` as the Radon–Nikodym density on the open top-right edge.
 * `Papers.arxiv_2408_01825.integral_cexp_topRightBoundary`,
   `integral_cexp_topRightBoundary_eq_div`: Theorem 6 for the boundary characteristic function on
   `X(t) + Y(t) = c t`.
@@ -67,15 +66,15 @@ Formalization of the boundary probability calculations and distributional theore
 ## Source correspondence
 
 * `MarchioneOrsingher_-_Arxiv.tex` (`arXiv:2408.01825`):
-  - Section 1, Eq. `\label{intro:boundarymass}` (lines 109–110) and Section 3 (line 234):
+  - Section 1, Eq. (3) (lines 109–110) and Section 3 (line 234):
     `prob_pos_mem_boundarySquare`.
-  - Section 3, Theorem 4 (`\label{thm:probboundary}`, Eq. `\label{boundaryprob}`, lines 230–234):
+  - Section 3, Theorem 4 (Eq. (21), lines 230–234):
     `prob_posX_add_posY_eq`, `prob_posX_add_posY_eq_neg`, `prob_posY_sub_posX_eq`,
     `prob_posX_sub_posY_eq`.
-  - Section 3, Eq. `\label{boundaryprobsidenomass}` (line 234): `prob_topRightOpenEdge`.
-  - Section 3, Theorem 5 (`\label{thm:gsol}`, Eq. `\label{g}`, lines 235–263):
+  - Section 3, Eq. (23) (line 234): `prob_topRightOpenEdge`.
+  - Section 3, Theorem 5 (Eqs. (24), (28), lines 235–263):
     `map_pos_topRightOpenEdge`.
-  - Section 3, Theorem 6 (`\label{boundarychf}`, lines 266–281):
+  - Section 3, Theorem 6 (Eq. (36), lines 266–281):
     `integral_cexp_topRightBoundary`, `integral_cexp_topRightBoundary_eq_div`.
 
 ## Formalization Notes
@@ -157,9 +156,9 @@ private lemma abs_telegraphV_le {c t : ℝ} (hc : 0 ≤ c) (ht : 0 ≤ t) (ω : 
   have h1 : |telegraphV c t ω| ≤ max |telegraphU c t ω| |telegraphV c t ω| := le_max_right _ _
   linarith
 
-/-! ### 2. Theorem 4 (`\label{thm:probboundary}`, Eq. `\label{boundaryprob}`): side masses -/
+/-! ### 2. Theorem 4 (Eq. (21)): side masses -/
 
-/-- **Theorem 4 (`\label{thm:probboundary}`, Eq. `\label{boundaryprob}`)**: the probability that
+/-- **Theorem 4 (Eq. (21))**: the probability that
 `(X(t), Y(t))` lies on the closed top-right edge `X(t) + Y(t) = c t` equals
 `(1 / 2) e^{-λ t (1 - p)}`. -/
 theorem prob_posX_add_posY_eq {lam p c t : ℝ} (hlam : 0 ≤ lam) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
@@ -400,7 +399,7 @@ theorem prob_topRightOpenEdge {lam p c t : ℝ} (hlam : 0 ≤ lam) (hp0 : 0 ≤ 
     _ = (1 / 2 : ℝ) * Real.exp (-lam * t * (1 - p)) - (1 / 2 : ℝ) * Real.exp (-lam * t) := by
         rw [hexp, show -(lam * (1 - p) * t) = -lam * t * (1 - p) by ring]
 
-/-! ### 4. Theorem 5 (`\label{thm:gsol}`, Eq. `\label{g}`): boundary probability density -/
+/-! ### 4. Theorem 5 (Eqs. (24), (28)): boundary probability density -/
 
 private lemma measurePreserving_two_mul_volume :
     MeasurePreserving (fun v : ℝ ↦ (2 : ℝ) * v) volume ((1 / 2 : ℝ≥0∞) • volume) := by
@@ -435,7 +434,7 @@ private lemma measurable_telegraphKernel_ENNReal (mu v t : ℝ) :
         ((measurable_const.div hrad).mul (hb1.comp harg)))
   exact ENNReal.measurable_ofReal.comp hk_meas
 
-/-- **Theorem 5 (`\label{thm:gsol}`, Eq. `\label{g}`)**: on the open top-right edge
+/-- **Theorem 5 (Eqs. (24), (28))**: on the open top-right edge
 `X(t) + Y(t) = c t`, `X(t) - Y(t) ∈ (-c t, c t)`, the difference coordinate `η = X(t) - Y(t)`
 has exact Lebesgue density `boundarySideDensity lam p c η t`. -/
 theorem map_pos_topRightOpenEdge {lam p c t : ℝ} (hlam : 0 ≤ lam) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
@@ -514,7 +513,7 @@ private lemma integral_cexp_eq_charFun_scaled (μ : Measure ℝ) (alpha : ℝ) :
   push_cast
   ring
 
-/-- **Theorem 6 (`\label{boundarychf}`, removable-singularity form)**: the boundary characteristic
+/-- **Theorem 6 (Eq. (36), removable-singularity form)**: the boundary characteristic
 function `E[e^{i α (X(t) - Y(t))} 1_{X(t) + Y(t) = c t}]` on the closed top-right edge equals
 `boundaryChfFormula lam p c alpha t` for all frequencies `alpha : ℝ`. -/
 theorem integral_cexp_topRightBoundary {lam p c t : ℝ} (hlam : 0 ≤ lam) (hp0 : 0 ≤ p)
@@ -596,7 +595,7 @@ theorem integral_cexp_topRightBoundary {lam p c t : ℝ} (hlam : 0 ≤ lam) (hp0
   rw [harg, boundaryChfFormula_def, ← mul_assoc, hexp]
   congr 2; push_cast; ring
 
-/-- **Theorem 6 (`\label{boundarychf}`, explicit quotient form)**: whenever
+/-- **Theorem 6 (Eq. (36), explicit quotient form)**: whenever
 `λ² p² - α² c² ≠ 0`, `E[e^{i α (X(t) - Y(t))} 1_{X(t) + Y(t) = c t}]` equals the explicit
 square-root quotient formula of Section 3. -/
 theorem integral_cexp_topRightBoundary_eq_div {lam p c t : ℝ} (hlam : 0 ≤ lam) (hp0 : 0 ≤ p)

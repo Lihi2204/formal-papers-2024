@@ -1,5 +1,7 @@
 # Linear Minimum-Variance Approximants for Noisy Data (`arXiv:2412.01287`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A Lean 4 formalization of Sergio López-Ureña and Dionisio F. Yáñez, *Linear minimum-variance
 approximants for noisy data* (`arXiv:2412.01287`).
 

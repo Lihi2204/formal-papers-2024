@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: El Mahdi Chayti, Martin Jaggi, "A New
-   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v1),
+   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v2),
    https://arxiv.org/abs/2409.03682. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -62,15 +62,15 @@ well-posedness (`|ν| * L₁ < μ`).
 
 ## Source correspondence
 
-* `arXiv:2409.03682v1`, Section 3.1–3.2 (`eq:MAMLobjective`, `eq:maml_gd`, `eq:FOMAML`,
+* `arXiv:2409.03682v2`, Section 3.1–3.2 (`eq:MAMLobjective`, `eq:maml_gd`, `eq:FOMAML`,
   `eq:Reptile`): `vanillaMAMLTaskObj`, `vanillaMAMLObj`, `oneStepGD`, `foMAMLGrad`, `reptileGrad`.
-* `arXiv:2409.03682v1`, Section 3.3–3.4 (`eq:OuterBMAML`, `eq:InnerBMAML`, `ES_perturbation`):
+* `arXiv:2409.03682v2`, Section 3.3–3.4 (`eq:OuterBMAML`, `eq:InnerBMAML`, `ES_perturbation`):
   `innerObj`, `innerSol`, `bmamlTaskObj`, `bmamlObj`, `esPerturbation_isMinOn_iff`.
-* `arXiv:2409.03682v1`, Section 4 (`eq:Perturbed`, `eq:FApprox`, `eq:SApprox`, `eq:ApproxSol`,
+* `arXiv:2409.03682v2`, Section 4 (`eq:Perturbed`, `eq:FApprox`, `eq:SApprox`, `eq:ApproxSol`,
   `alg:FOBMAML`): `perturbedInnerObj`, `perturbedSol`, `perturbedSol_linear_test_eq`,
   `forwardApprox`, `symmetricApprox`, `IsApproxPerturbedSol`, `IsStochasticApproxPerturbedSol`,
   `inexactForwardEst`, `inexactSymmetricEst`, `miniBatchGradEst`.
-* `arXiv:2409.03682v1`, Section 5.1 & 5.3 (`assumption1`, `assumption1_sym`, `assumption2`,
+* `arXiv:2409.03682v2`, Section 5.1 & 5.3 (`assumption1`, `assumption1_sym`, `assumption2`,
   `assumption3`, `assumption4`, `assumption5`): `TrainRegularity`, `TrainHigherRegularity`,
   `TestRegularity`, `TestHigherRegularity`, `IsInnerStronglyConvex`,
   `strongConvexOn_add_half_norm_sq_iff_isInnerStronglyConvex`, `HasTaskSimilarity`,

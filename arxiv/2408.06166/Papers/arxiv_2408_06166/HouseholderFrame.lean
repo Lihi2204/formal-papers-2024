@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gleb Smirnov,
-   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v1),
+   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v2),
    https://arxiv.org/abs/2408.06166. Original paper copyright (c) 2024 Gleb Smirnov,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import TauCeti.MeasureTheory.Measure.Haar.Unique
 This module develops the Householder frame, hyperplane embedding, spherical-cap parameterization,
 and orthogonal uniqueness machinery for `TauCeti.Probability.uniformSphereMeasure` used in the
 stationary sphere-intersection coupling of Gleb Smirnov, *Detecting adversarial attacks on random
-samples* (`arXiv:2408.06166v1`).
+samples* (`arXiv:2408.06166v2`).
 
 Specifically, in dimension `2 ≤ n`:
 * We prove that any probability measure on the unit sphere in `EuclideanSpace ℝ (Fin n)` (`1 ≤ n`)
@@ -68,7 +68,7 @@ Specifically, in dimension `2 ≤ n`:
 ## Source correspondence
 
 Corresponds to the geometric sphere-intersection construction and directional uniformity proof in
-Section 2 (`\label{ell2}`, lines 357–361) of `arXiv:2408.06166v1`.
+Section 2 (`\label{ell2}`, lines 357–361) of `arXiv:2408.06166v2`.
 -/
 
 public section

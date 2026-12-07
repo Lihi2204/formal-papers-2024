@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Dror Chawin, Ishay Haviv,
-"Nearly Orthogonal Sets over Finite Fields", arXiv:2402.08274 (v1),
+"Nearly Orthogonal Sets over Finite Fields", arXiv:2402.08274 (v2),
 https://arxiv.org/abs/2402.08274. Original paper copyright (c) 2024 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Data.Fintype.Pi
 
 This module formalizes the vector tensor product preliminaries and cardinality claim from
 Section 2 of Dror Chawin and Ishay Haviv, *Nearly Orthogonal Sets over Finite Fields*
-(`arXiv:2402.08274v1`). All proofs use only standard Lean axioms.
+(`arXiv:2402.08274v2`). All proofs use only standard Lean axioms.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Section 2 of Dror Chawin and Ishay Haviv, *Nearly Orthogonal Sets over Finite Fi
 
 ## Source correspondence
 
-Corresponds to `nearly.tex` (`arXiv:2402.08274v1`), Section 2:
+Corresponds to `nearly.tex` (`arXiv:2402.08274v2`), Section 2:
 
 - Section 2: `finPiFinEquiv`, `vecTensor`, `piVecTensor`, `vecTensorPow`,
   `dotProduct_vecTensor`, `dotProduct_piVecTensor`, `dotProduct_vecTensorPow`,

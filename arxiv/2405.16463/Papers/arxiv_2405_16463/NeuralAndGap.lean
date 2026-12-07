@@ -16,11 +16,13 @@ public import PaperLib.InformationTheory.KullbackLeibler.MultivariateGaussian
 public import PaperLib.Probability.MonteCarlo.Ergodicity
 public import TauCeti.Probability.Distributions.Gaussian.Affine
 
+import TauCeti.InformationTheory.KullbackLeibler.ChainRule
+
 /-!
 # Conditional Mutual Information Invariance, Nonlinear InfoMat, and Gaussian MI Gap
 
 Formalization of Section 4 (`Proposition 5`), the structural and
-nonlinear invariance results of Sections 5.1--5.2, and Appendix B (`Analysis of the Gap Between MI
+nonlinear invariance results of Sections 5.1--5.2, and Appendix E (`Analysis of the Gap Between MI
 and Gaussian MI`) of Dor Tsur and Haim Permuter, *"InfoMat: A Tool for the Analysis and
 Visualization Sequential Information Transfer"*, `arXiv:2405.16463v1`.
 
@@ -49,19 +51,26 @@ Visualization Sequential Information Transfer"*, `arXiv:2405.16463v1`.
   `Papers.arxiv_2405_16463.ennreal_mutualInfo_add_klDiv_prod_eq`,
   `Papers.arxiv_2405_16463.mutualInfo_sub_gaussian_eq_klDiv_sub`,
   `Papers.arxiv_2405_16463.mutualInfo_sub_gaussian_eq_klDiv_sub_of_marginal_integrals`:
-  Appendix B Goldfeld--Greenewald--Nuradha--Reeves (2022) identity expressing the gap between
+  Appendix E Goldfeld--Greenewald--Nuradha--Reeves (2022) identity expressing the gap between
   mutual information and moment-matched Gaussian mutual information as a difference of relative
   entropies.
 * `Papers.arxiv_2405_16463.condMutualInfo_gaussian_gap_integral_decomposition`,
+  `Papers.arxiv_2405_16463.condMutualInfo_sub_kernel_eq_condKL_sub`,
+  `Papers.arxiv_2405_16463.condMutualInfo_gaussian_gap_three_term_decomposition`,
   `Papers.arxiv_2405_16463.condMutualInfo_gaussian_gap_tv_bound`,
+  `Papers.arxiv_2405_16463.condMutualInfo_gaussian_gap_half_tv_bound`,
   `Papers.arxiv_2405_16463.condMutualInfo_gaussian_gap_density_tv_bound`,
-  `Papers.arxiv_2405_16463.abs_toReal_condMutualInfoRV_sub_le_tvDist`: Appendix B exact
-  integral decomposition $I(X; Y \mid Z) - I(X_G; Y_G \mid Z_G) = \Delta_G + \Delta_Z$ and
-  total-variation upper bound on $|\Delta_Z|$.
+  `Papers.arxiv_2405_16463.condMutualInfo_gaussian_gap_density_half_tv_bound`,
+  `Papers.arxiv_2405_16463.abs_toReal_condMutualInfoRV_sub_le_tvDist`,
+  `Papers.arxiv_2405_16463.abs_toReal_condMutualInfoRV_sub_le_half_tvDist`,
+  `Papers.arxiv_2405_16463.abs_toReal_condMutualInfoRV_sub_le_condKL_add_half_tvDist`,
+  `Papers.arxiv_2405_16463.counterexample_klDiv_sub_ne_klDiv_add`: Appendix E conditional KL
+  decomposition, sharp half-TV bounds ($d_{\mathrm{TV}} = \frac{1}{2}\mathrm{tvDist}$), three-term
+  conditional gap bound, and counterexample to the intermediate KL subtraction step.
 
 ## Source correspondence
 
-* `\label{prop:cmi_inv}` (`ISIT.tex:406-411` in `arXiv:2405.16463v1`):
+* Proposition 5 (`ISIT.tex:406-411` in `arXiv:2405.16463v1`):
   `condMutualInfoRV_pair_cond_eq`, `condMutualInfoRV_comp_fiberwiseEquiv`,
   `condMutualInfoRV_comp_fiberwiseHomeomorph`, `condMutualInfoRV_comp_homeomorph`.
 * Section 5.1 (`ISIT.tex:460-481` in `arXiv:2405.16463v1`):
@@ -70,19 +79,30 @@ Visualization Sequential Information Transfer"*, `arXiv:2405.16463v1`.
   `infoMat_comp_coordEquiv`, `infoMatReal_comp_coordEquiv`, `cubicHomeomorph`,
   `posLogHomeomorph`, `infoMat_comp_cubic`, `infoMatReal_comp_cubic`,
   `infoMat_comp_logPos_cubic`.
-* Appendix B (`ISIT.tex:757-809` in `arXiv:2405.16463v1`):
+* Appendix E (`ISIT.tex:757-809` in `arXiv:2405.16463v1`):
   `jointVec`, `gaussianJointLaw`, `ennreal_mutualInfo_add_klDiv_prod_eq`,
   `mutualInfo_sub_gaussian_eq_klDiv_sub`,
   `mutualInfo_sub_gaussian_eq_klDiv_sub_of_marginal_integrals`,
   `condMutualInfo_gaussian_gap_integral_decomposition`,
-  `condMutualInfo_gaussian_gap_tv_bound`, `condMutualInfo_gaussian_gap_density_tv_bound`,
-  `abs_toReal_condMutualInfoRV_sub_le_tvDist`.
+  `condMutualInfo_sub_kernel_eq_condKL_sub`,
+  `condMutualInfo_gaussian_gap_three_term_decomposition`,
+  `condMutualInfo_gaussian_gap_tv_bound`, `condMutualInfo_gaussian_gap_half_tv_bound`,
+  `condMutualInfo_gaussian_gap_density_tv_bound`,
+  `condMutualInfo_gaussian_gap_density_half_tv_bound`,
+  `abs_toReal_condMutualInfoRV_sub_le_tvDist`,
+  `abs_toReal_condMutualInfoRV_sub_le_half_tvDist`,
+  `abs_toReal_condMutualInfoRV_sub_le_condKL_add_half_tvDist`,
+  `counterexample_klDiv_sub_ne_klDiv_add`.
 
 ## Formalization Notes
 
 Minor typographical slips in `ISIT.tex:463` ($Y_{i-k}$ for $Y_{t-k}$), `ISIT.tex:466` ($N^Y_t$
 repeated for $N^X_t$), `ISIT.tex:785` ($P_{Z_G|Z_G}$ for $P_{X_G|Z_G}$), and
 `ISIT.tex:790, 797, 802` ($Z_g$ for $Z_G$) are corrected silently in the formalized statements.
+In Appendix E (`ISIT.tex:770-806`), the source derivation also conflates the fiberwise
+moment-matched Gaussian law with the global joint Gaussian conditional law and relies on an invalid
+KL-difference identity (`ISIT.tex:795-796`, refuted in `counterexample_klDiv_sub_ne_klDiv_add`);
+see `README.md#formalization-notes`.
 -/
 
 public section
@@ -125,7 +145,7 @@ theorem condMutualInfoRV_pair_cond_eq [Nonempty γ]
           condMutualInfoRV_comp_right_le (hX.prodMk hZ) (hY.prodMk hZ) hZ
             (g := fun q : (β × γ) × γ ↦ q.1.1) measurable_fst.fst
 
-/-- **Proposition 5 (`\label{prop:cmi_inv}`, Conditional mutual information invariance)**:
+/-- **Proposition 5 (Section 4, Conditional mutual information invariance)**:
 if $f : \alpha \times \gamma \to \alpha'$ and $g : \beta \times \gamma \to \beta'$ are realized as
 the first coordinates of fiber-preserving measurable equivalences $e_1 : \alpha \times \gamma
 \simeq^m \alpha' \times \gamma$ and $e_2 : \beta \times \gamma \simeq^m \beta' \times \gamma$,
@@ -427,9 +447,9 @@ theorem infoMat_eq_diagonal_of_iIndepFun {X : Fin m → Ω → α} {Y : Fin m �
 
 end InfoMatInvarianceAndStructure
 
-/-! ### 3. Appendix B: Gap Between Mutual Information and Gaussian Mutual Information -/
+/-! ### 3. Appendix E: Gap Between Mutual Information and Gaussian Mutual Information -/
 
-section AppendixBGaussianGap
+section AppendixEGaussianGap
 
 section JointGaussianIdentity
 
@@ -665,7 +685,7 @@ theorem mutualInfo_gaussianJointLaw_ne_top
     gaussianJointLaw_def, klDiv_map_sumEquivProd]
   exact klDiv_multivariateGaussian_ne_top hCov (posDef_fromBlocks_submatrix hCov)
 
-/-- **Extended-nonnegative Goldfeld--Greenewald--Nuradha--Reeves identity** (Appendix B,
+/-- **Extended-nonnegative Goldfeld--Greenewald--Nuradha--Reeves identity** (Appendix E,
 `ISIT.tex:764-767`): for any square-integrable joint probability measure `ρ` on
 `EuclideanSpace ℝ ιX × EuclideanSpace ℝ ιY` whose mean and covariance match
 `gaussianJointLaw mX mY Cov` (`Cov.PosDef`),
@@ -718,7 +738,7 @@ theorem ennreal_mutualInfo_add_klDiv_prod_eq
       Measure.fst_prod, Measure.snd_prod]
   rw [hkl_marg, ← add_assoc, ← klDiv_prod_eq_mutualInfo_add, hkl_prod]
 
-/-- **Appendix B Goldfeld--Greenewald--Nuradha--Reeves (2022) identity** (`ISIT.tex:764-767`):
+/-- **Appendix E Goldfeld--Greenewald--Nuradha--Reeves (2022) identity** (`ISIT.tex:764-767`):
 under matching first and second moments with a nondegenerate joint Gaussian $\gamma$,
 $I(\rho) - I(\gamma) =
   D(\rho \Vert \gamma) - D(\rho_X \otimes \rho_Y \Vert \gamma_X \otimes \gamma_Y)$. -/
@@ -790,7 +810,7 @@ variable {Ω ΩG α β γ : Type*} [MeasurableSpace Ω] [MeasurableSpace ΩG]
   [MeasurableSpace β] [StandardBorelSpace β] [Nonempty β]
   [MeasurableSpace γ]
 
-/-- **Appendix B integral decomposition of the Gaussian conditional mutual information gap**
+/-- **Appendix E integral decomposition of the Gaussian conditional mutual information gap**
 (`ISIT.tex:770-799`): under measurability and finite conditional mutual information
 ($I(X; Y \mid Z) < \infty$, $I(X_G; Y_G \mid Z_G) < \infty$, and
 $\int I(X_G; Y_G \mid Z_G = z)\,\mathrm{d}P_Z(z) < \infty$),
@@ -837,7 +857,7 @@ theorem condMutualInfo_gaussian_gap_integral_decomposition
   rw [h1, h2, integral_sub hint hintG_Z]
   ring
 
-/-- **Appendix B total-variation bound on $\Delta_Z$** (`ISIT.tex:800-806`):
+/-- **Appendix E total-variation bound on $\Delta_Z$** (`ISIT.tex:800-806`):
 for any two finite measures $P_Z, P_{Z_G}$ on $\gamma$ and any measurable function
 $K : \gamma \to \mathbb{R}$ bounded by $M \ge 0$ ($\forall z, |K(z)| \le M$),
 $\left|\int K(z)\,\mathrm{d}P_Z(z) - \int K(z)\,\mathrm{d}P_{Z_G}(z)\right| \le
@@ -850,7 +870,43 @@ theorem condMutualInfo_gaussian_gap_tv_bound
     |(∫ z, K z ∂PZ) - (∫ z, K z ∂PZG)| ≤ M * tvDist PZ PZG :=
   ProbabilityTheory.abs_integral_sub_integral_le_mul_tvDist hK hM
 
-/-- **Appendix B density-form total-variation bound** (`ISIT.tex:797-805`):
+/-- **Sharp Appendix E total-variation bound on $\Delta_Z$ for probability measures**
+(`ISIT.tex:800-806`): for probability measures $P_Z, P_{Z_G}$ on $\gamma$ and any measurable
+nonnegative function $K : \gamma \to \mathbb{R}$ bounded by $M$ ($\forall z, 0 \le K(z)$ and
+$\forall z, K(z) \le M$),
+$\left|\int K(z)\,\mathrm{d}P_Z(z) - \int K(z)\,\mathrm{d}P_{Z_G}(z)\right| \le
+  M \cdot \left(\frac{1}{2}\,\mathrm{tvDist}(P_Z, P_{Z_G})\right) =
+  M \cdot d_{\mathrm{TV}}(P_Z, P_{Z_G})$. -/
+theorem condMutualInfo_gaussian_gap_half_tv_bound
+    (PZ PZG : Measure γ) [IsProbabilityMeasure PZ] [IsProbabilityMeasure PZG]
+    {K : γ → ℝ} (hK : Measurable K) {M : ℝ} (hK0 : ∀ z, 0 ≤ K z) (hM : ∀ z, K z ≤ M) :
+    |(∫ z, K z ∂PZ) - (∫ z, K z ∂PZG)| ≤ M * (2⁻¹ * tvDist PZ PZG) := by
+  have hK_bd : ∀ z, |K z| ≤ M := fun z ↦ by
+    rw [abs_of_nonneg (hK0 z)]
+    exact hM z
+  have hK_intZ : Integrable K PZ :=
+    Integrable.of_bound hK.aestronglyMeasurable M
+      (ae_of_all _ fun z ↦ by simpa [Real.norm_eq_abs] using hK_bd z)
+  have hK_intZG : Integrable K PZG :=
+    Integrable.of_bound hK.aestronglyMeasurable M
+      (ae_of_all _ fun z ↦ by simpa [Real.norm_eq_abs] using hK_bd z)
+  let K' : γ → ℝ := fun z ↦ K z - M / 2
+  have hK'_meas : Measurable K' := hK.sub measurable_const
+  have hK'_bd : ∀ z, |K' z| ≤ M / 2 := fun z ↦ by
+    dsimp only [K']
+    exact abs_le.mpr ⟨by linarith [hK0 z], by linarith [hM z]⟩
+  have heq : (∫ z, K z ∂PZ) - (∫ z, K z ∂PZG) =
+      (∫ z, K' z ∂PZ) - (∫ z, K' z ∂PZG) := by
+    rw [integral_sub hK_intZ (integrable_const _),
+      integral_sub hK_intZG (integrable_const _)]
+    simp [integral_const]
+  rw [heq]
+  calc |(∫ z, K' z ∂PZ) - (∫ z, K' z ∂PZG)|
+      ≤ (M / 2) * tvDist PZ PZG :=
+        ProbabilityTheory.abs_integral_sub_integral_le_mul_tvDist hK'_meas hK'_bd
+    _ = M * (2⁻¹ * tvDist PZ PZG) := by ring
+
+/-- **Appendix E density-form total-variation bound** (`ISIT.tex:797-805`):
 when $P_Z$ and $P_{Z_G}$ have Radon--Nikodym densities $p_Z, p_{Z_G}$ with respect to a
 $\sigma$-finite reference measure $\mu$ and $|K(z)| \le M$ for all $z$,
 $\int |K(z)| \cdot |p_Z(z) - p_{Z_G}(z)|\,\mathrm{d}\mu(z) \le
@@ -872,7 +928,91 @@ theorem condMutualInfo_gaussian_gap_density_tv_bound
   refine integral_mono hprod_int (hdiff_abs.const_mul M) fun z ↦ ?_
   exact mul_le_mul_of_nonneg_right (hM z) (abs_nonneg _)
 
-/-- **Combined Appendix B conditional mutual information gap bound** (`ISIT.tex:770-806`):
+/-- **Sharp Appendix E density-form total-variation bound** (`ISIT.tex:797-805`):
+when $p_Z, p_{Z_G}$ are integrable probability densities ($\int p_Z = \int p_{Z_G} = 1$) with
+respect to $\mu$ and $0 \le K(z) \le M$ for all $z$,
+$\left|\int K(z)\,(p_Z(z) - p_{Z_G}(z))\,\mathrm{d}\mu(z)\right| \le
+  M \cdot \left(\frac{1}{2} \int |p_Z(z) - p_{Z_G}(z)|\,\mathrm{d}\mu(z)\right)$. -/
+theorem condMutualInfo_gaussian_gap_density_half_tv_bound
+    {μ : Measure γ} {pZ pZG : γ → ℝ}
+    (hpZ_int : Integrable pZ μ) (hpZG_int : Integrable pZG μ)
+    (hpZ_one : ∫ z, pZ z ∂μ = 1) (hpZG_one : ∫ z, pZG z ∂μ = 1)
+    {K : γ → ℝ} (hK : Measurable K) {M : ℝ} (hK0 : ∀ z, 0 ≤ K z) (hM : ∀ z, K z ≤ M) :
+    |∫ z, K z * (pZ z - pZG z) ∂μ| ≤ M * (2⁻¹ * ∫ z, |pZ z - pZG z| ∂μ) := by
+  have hdiff_int : Integrable (fun z ↦ pZ z - pZG z) μ := hpZ_int.sub hpZG_int
+  have hdiff_zero : ∫ z, (pZ z - pZG z) ∂μ = 0 := by
+    rw [integral_sub hpZ_int hpZG_int, hpZ_one, hpZG_one, sub_self]
+  have hK_bd : ∀ z, |K z| ≤ M := fun z ↦ by
+    rw [abs_of_nonneg (hK0 z)]
+    exact hM z
+  have hK'_bd : ∀ z, |K z - M / 2| ≤ M / 2 := fun z ↦
+    abs_le.mpr ⟨by linarith [hK0 z], by linarith [hM z]⟩
+  have hK_int : Integrable (fun z ↦ K z * (pZ z - pZG z)) μ :=
+    hdiff_int.bdd_mul hK.aestronglyMeasurable
+      (ae_of_all _ fun z ↦ by simpa [Real.norm_eq_abs] using hK_bd z)
+  have hK'_int : Integrable (fun z ↦ (K z - M / 2) * (pZ z - pZG z)) μ :=
+    hdiff_int.bdd_mul (hK.sub measurable_const).aestronglyMeasurable
+      (ae_of_all _ fun z ↦ by simpa [Real.norm_eq_abs] using hK'_bd z)
+  have hshift : ∫ z, K z * (pZ z - pZG z) ∂μ =
+      ∫ z, (K z - M / 2) * (pZ z - pZG z) ∂μ := by
+    have hsplit : (fun z ↦ (K z - M / 2) * (pZ z - pZG z)) =
+        fun z ↦ K z * (pZ z - pZG z) - (M / 2) * (pZ z - pZG z) := by
+      funext z; ring
+    rw [hsplit, integral_sub hK_int (hdiff_int.const_mul _),
+      integral_const_mul, hdiff_zero, mul_zero, sub_zero]
+  rw [hshift]
+  have hdiff_abs : Integrable (fun z ↦ |pZ z - pZG z|) μ := hdiff_int.abs
+  have hprod_abs_int : Integrable (fun z ↦ (M / 2) * |pZ z - pZG z|) μ :=
+    hdiff_abs.const_mul _
+  calc |∫ z, (K z - M / 2) * (pZ z - pZG z) ∂μ|
+      ≤ ∫ z, |(K z - M / 2) * (pZ z - pZG z)| ∂μ := abs_integral_le_integral_abs
+    _ ≤ ∫ z, (M / 2) * |pZ z - pZG z| ∂μ := by
+        refine integral_mono hK'_int.abs hprod_abs_int fun z ↦ ?_
+        rw [abs_mul]
+        exact mul_le_mul_of_nonneg_right (hK'_bd z) (abs_nonneg _)
+    _ = (M / 2) * ∫ z, |pZ z - pZG z| ∂μ := integral_const_mul _ _
+    _ = M * (2⁻¹ * ∫ z, |pZ z - pZG z| ∂μ) := by ring
+
+private lemma sampleCondMutualInfo_lintegral_ne_top_of_le
+    {XG : ΩG → α} {YG : ΩG → β} {ZG : ΩG → γ} {PG : Measure ΩG} [IsFiniteMeasure PG]
+    {μ : Measure γ} [IsFiniteMeasure μ] {M : ℝ}
+    (hM : ∀ z, sampleCondMutualInfo XG YG ZG PG z ≤ ENNReal.ofReal M) :
+    ∫⁻ z, sampleCondMutualInfo XG YG ZG PG z ∂μ ≠ ∞ := by
+  have hle : ∫⁻ z, sampleCondMutualInfo XG YG ZG PG z ∂μ ≤
+      ∫⁻ _ : γ, ENNReal.ofReal M ∂μ := lintegral_mono hM
+  have hconst : ∫⁻ _ : γ, ENNReal.ofReal M ∂μ = ENNReal.ofReal M * μ Set.univ := by simp
+  exact ne_top_of_le_ne_top
+    (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (measure_ne_top μ Set.univ))
+    (hle.trans_eq hconst)
+
+private lemma condMutualInfoRV_ne_top_of_sample_le
+    {XG : ΩG → α} {YG : ΩG → β} {ZG : ΩG → γ} {PG : Measure ΩG} [IsFiniteMeasure PG]
+    (hXG : AEMeasurable XG PG) (hYG : AEMeasurable YG PG) (hZG : AEMeasurable ZG PG)
+    {M : ℝ} (hM : ∀ z, sampleCondMutualInfo XG YG ZG PG z ≤ ENNReal.ofReal M) :
+    condMutualInfoRV XG YG ZG PG ≠ ∞ := by
+  rw [condMutualInfoRV_eq_lintegral_sampleCondMutualInfo hXG hYG hZG]
+  exact sampleCondMutualInfo_lintegral_ne_top_of_le hM
+
+private lemma condDistrib_fst_prod_snd_ae_eq
+    {X : Ω → α} {Y : Ω → β} {Z : Ω → γ} {P : Measure Ω} [IsProbabilityMeasure P]
+    (hX : AEMeasurable X P) (hY : AEMeasurable Y P) (hZ : AEMeasurable Z P) :
+    ∀ᵐ z ∂(P.map Z),
+      (condDistrib (fun ω ↦ (X ω, Y ω)) Z P z).fst.prod
+          (condDistrib (fun ω ↦ (X ω, Y ω)) Z P z).snd =
+        (condDistrib X Z P ×ₖ condDistrib Y Z P) z := by
+  have hfst : condDistrib X Z P =ᵐ[P.map Z]
+      Kernel.fst (condDistrib (fun ω ↦ (X ω, Y ω)) Z P) := by
+    have h := condDistrib_comp (μ := P) hZ (hX.prodMk hY) measurable_fst
+    rwa [Kernel.fst_eq]
+  have hsnd : condDistrib Y Z P =ᵐ[P.map Z]
+      Kernel.snd (condDistrib (fun ω ↦ (X ω, Y ω)) Z P) := by
+    have h := condDistrib_comp (μ := P) hZ (hX.prodMk hY) measurable_snd
+    rwa [Kernel.snd_eq]
+  filter_upwards [hfst, hsnd] with z h1 h2
+  rw [Kernel.prod_apply, h1, h2, Kernel.fst_apply, Kernel.snd_apply]
+  rfl
+
+/-- **Combined Appendix E conditional mutual information gap bound** (`ISIT.tex:770-806`):
 $|I(X; Y \mid Z) - I(X_G; Y_G \mid Z_G)| \le |\Delta_G| + M \cdot \mathrm{tvDist}(P_Z, P_{Z_G})$
 whenever $(X, Y, Z)$ has finite conditional mutual information and the Gaussian fiberwise
 conditional mutual information is uniformly bounded by $M \ge 0$ in $\mathbb{R}_{\ge 0}^\infty$. -/
@@ -888,20 +1028,8 @@ theorem abs_toReal_condMutualInfoRV_sub_le_tvDist
       |∫ z, ((sampleCondMutualInfo X Y Z P z).toReal -
           (sampleCondMutualInfo XG YG ZG PG z).toReal) ∂(P.map Z)| +
         M * tvDist (P.map Z) (PG.map ZG) := by
-  have hlint_le : ∀ {μ : Measure γ} [IsFiniteMeasure μ],
-      ∫⁻ z, sampleCondMutualInfo XG YG ZG PG z ∂μ ≠ ∞ := by
-    intro μ _
-    have hle : ∫⁻ z, sampleCondMutualInfo XG YG ZG PG z ∂μ ≤
-        ∫⁻ _ : γ, ENNReal.ofReal M ∂μ := lintegral_mono hM
-    have hconst : ∫⁻ _ : γ, ENNReal.ofReal M ∂μ = ENNReal.ofReal M * μ Set.univ := by
-      simp
-    exact ne_top_of_le_ne_top
-      (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (measure_ne_top μ Set.univ))
-      (hle.trans_eq hconst)
-  have hfinG : condMutualInfoRV XG YG ZG PG ≠ ∞ := by
-    rw [condMutualInfoRV_eq_lintegral_sampleCondMutualInfo hXG hYG hZG]
-    exact hlint_le
-  have hlintG_Z : ∫⁻ z, sampleCondMutualInfo XG YG ZG PG z ∂(P.map Z) ≠ ∞ := hlint_le
+  have hfinG := condMutualInfoRV_ne_top_of_sample_le hXG hYG hZG hM
+  have hlintG_Z := sampleCondMutualInfo_lintegral_ne_top_of_le (μ := P.map Z) hM
   have hM_real : ∀ z, |(sampleCondMutualInfo XG YG ZG PG z).toReal| ≤ M := by
     intro z
     rw [abs_of_nonneg ENNReal.toReal_nonneg]
@@ -912,8 +1040,403 @@ theorem abs_toReal_condMutualInfoRV_sub_le_tvDist
   exact condMutualInfo_gaussian_gap_tv_bound (P.map Z) (PG.map ZG)
     measurable_sampleCondMutualInfo.ennreal_toReal hM_real
 
+/-- **Sharp combined Appendix E conditional mutual information gap bound** (`ISIT.tex:770-806`):
+for probability measures $P, P_G$,
+$|I(X; Y \mid Z) - I(X_G; Y_G \mid Z_G)| \le |\Delta_G| +
+  M \cdot \left(\frac{1}{2}\,\mathrm{tvDist}(P_Z, P_{Z_G})\right)$
+matching $d_{\mathrm{TV}}(P_Z, P_{Z_G}) = \frac{1}{2}\,\mathrm{tvDist}(P_Z, P_{Z_G})$. -/
+theorem abs_toReal_condMutualInfoRV_sub_le_half_tvDist
+    {X : Ω → α} {Y : Ω → β} {Z : Ω → γ} {P : Measure Ω} [IsProbabilityMeasure P]
+    {XG : ΩG → α} {YG : ΩG → β} {ZG : ΩG → γ} {PG : Measure ΩG} [IsProbabilityMeasure PG]
+    (hX : AEMeasurable X P) (hY : AEMeasurable Y P) (hZ : AEMeasurable Z P)
+    (hXG : AEMeasurable XG PG) (hYG : AEMeasurable YG PG) (hZG : AEMeasurable ZG PG)
+    (hfinX : condMutualInfoRV X Y Z P ≠ ∞)
+    {M : ℝ} (hM0 : 0 ≤ M)
+    (hM : ∀ z, sampleCondMutualInfo XG YG ZG PG z ≤ ENNReal.ofReal M) :
+    |(condMutualInfoRV X Y Z P).toReal - (condMutualInfoRV XG YG ZG PG).toReal| ≤
+      |∫ z, ((sampleCondMutualInfo X Y Z P z).toReal -
+          (sampleCondMutualInfo XG YG ZG PG z).toReal) ∂(P.map Z)| +
+        M * (2⁻¹ * tvDist (P.map Z) (PG.map ZG)) := by
+  have : IsProbabilityMeasure (P.map Z) :=
+    ⟨by rw [Measure.map_apply_of_aemeasurable hZ MeasurableSet.univ,
+      Set.preimage_univ, measure_univ]⟩
+  have : IsProbabilityMeasure (PG.map ZG) :=
+    ⟨by rw [Measure.map_apply_of_aemeasurable hZG MeasurableSet.univ,
+      Set.preimage_univ, measure_univ]⟩
+  have hfinG := condMutualInfoRV_ne_top_of_sample_le hXG hYG hZG hM
+  have hlintG_Z := sampleCondMutualInfo_lintegral_ne_top_of_le (μ := P.map Z) hM
+  have hM_real : ∀ z, (sampleCondMutualInfo XG YG ZG PG z).toReal ≤ M := fun z ↦
+    (ENNReal.toReal_mono ENNReal.ofReal_ne_top (hM z)).trans_eq (ENNReal.toReal_ofReal hM0)
+  rw [condMutualInfo_gaussian_gap_integral_decomposition
+    hX hY hZ hXG hYG hZG hfinX hfinG hlintG_Z]
+  refine (abs_add_le _ _).trans (add_le_add le_rfl ?_)
+  exact condMutualInfo_gaussian_gap_half_tv_bound (P.map Z) (PG.map ZG)
+    measurable_sampleCondMutualInfo.ennreal_toReal
+    (fun _ ↦ ENNReal.toReal_nonneg) hM_real
+
 end ConditionalGapAndTVBound
 
-end AppendixBGaussianGap
+section ConditionalKLGap
+
+variable {Ω ΩG γ ιX ιY : Type*} [MeasurableSpace Ω] [MeasurableSpace ΩG] [MeasurableSpace γ]
+  [Fintype ιX] [DecidableEq ιX] [Fintype ιY] [DecidableEq ιY]
+
+/-- **Appendix E conditional KL decomposition of $\Delta_G^{\mathrm{fib}}$**
+(`ISIT.tex:775-781`): let $\kappa_G$ be a Markov kernel on $\gamma$ whose fiber $\kappa_G(z)$
+matches the first and second moments of the regular conditional law of $(X, Y)$ given $Z = z$ for
+$P_Z$-a.e. $z$. Under finite conditional KL divergence
+$D(P_{Z,X,Y} \Vert P_Z \otimes_m \kappa_G) < \infty$ and finite average Gaussian mutual
+information $\int I(\kappa_G(z))\,\mathrm{d}P_Z(z) < \infty$,
+$$\int \big(I(X; Y \mid Z = z) - I(\kappa_G(z))\big)\,\mathrm{d}P_Z(z) =
+  D(P_{Z,X,Y} \Vert P_Z \otimes_m \kappa_G) -
+  D(P_Z \otimes_m (P_{X|Z} \times_k P_{Y|Z}) \Vert
+    P_Z \otimes_m (\kappa_{G,X} \times_k \kappa_{G,Y})).$$ -/
+theorem condMutualInfo_sub_kernel_eq_condKL_sub
+    {X : Ω → EuclideanSpace ℝ ιX} {Y : Ω → EuclideanSpace ℝ ιY} {Z : Ω → γ}
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    (hX : AEMeasurable X P) (hY : AEMeasurable Y P) (hZ : AEMeasurable Z P)
+    (κG : Kernel γ (EuclideanSpace ℝ ιX × EuclideanSpace ℝ ιY)) [IsMarkovKernel κG]
+    (mX : γ → EuclideanSpace ℝ ιX) (mY : γ → EuclideanSpace ℝ ιY)
+    (Cov : γ → Matrix (ιX ⊕ ιY) (ιX ⊕ ιY) ℝ)
+    (hκG_eq : ∀ᵐ z ∂(P.map Z), κG z = gaussianJointLaw (mX z) (mY z) (Cov z))
+    (hMem : ∀ᵐ z ∂(P.map Z), MemLp id 2 (condDistrib (fun ω ↦ (X ω, Y ω)) Z P z))
+    (hCov : ∀ᵐ z ∂(P.map Z), (Cov z).PosDef)
+    (hm : ∀ᵐ z ∂(P.map Z),
+      ∫ x, x ∂((condDistrib (fun ω ↦ (X ω, Y ω)) Z P z).map
+        (EuclideanSpace.sumEquivProd (𝕜 := ℝ) (ι := ιX) (κ := ιY)).symm) =
+        jointVec (mX z) (mY z))
+    (hcov : ∀ᵐ z ∂(P.map Z),
+      TauCeti.covMatrix ((condDistrib (fun ω ↦ (X ω, Y ω)) Z P z).map
+        (EuclideanSpace.sumEquivProd (𝕜 := ℝ) (ι := ιX) (κ := ιY)).symm) = Cov z)
+    (hfin_kl : klDiv (P.map fun ω ↦ (Z ω, (X ω, Y ω))) ((P.map Z) ⊗ₘ κG) ≠ ∞)
+    (hfin_mi : ∫⁻ z, mutualInfo (κG z) ∂(P.map Z) ≠ ∞) :
+    (∫ z, ((sampleCondMutualInfo X Y Z P z).toReal -
+        (mutualInfo (κG z)).toReal) ∂(P.map Z)) =
+      (klDiv (P.map fun ω ↦ (Z ω, (X ω, Y ω))) ((P.map Z) ⊗ₘ κG)).toReal -
+        (klDiv ((P.map Z) ⊗ₘ (condDistrib X Z P ×ₖ condDistrib Y Z P))
+          ((P.map Z) ⊗ₘ (Kernel.fst κG ×ₖ Kernel.snd κG))).toReal := by
+  have hprod_ae := condDistrib_fst_prod_snd_ae_eq hX hY hZ
+  have hfib_ae : ∀ᵐ z ∂(P.map Z),
+      sampleCondMutualInfo X Y Z P z +
+          klDiv ((condDistrib X Z P ×ₖ condDistrib Y Z P) z)
+            ((Kernel.fst κG ×ₖ Kernel.snd κG) z) =
+        klDiv (condDistrib (fun ω ↦ (X ω, Y ω)) Z P z) (κG z) + mutualInfo (κG z) := by
+    filter_upwards [hκG_eq, hMem, hCov, hm, hcov, hprod_ae] with
+      z hzκ hzMem hzCov hzm hzcov hzprod
+    have hκ_prod : (κG z).fst.prod (κG z).snd = (Kernel.fst κG ×ₖ Kernel.snd κG) z := by
+      rw [Kernel.prod_apply, Kernel.fst_apply, Kernel.snd_apply]
+      rfl
+    have : IsProbabilityMeasure (condDistrib (fun ω ↦ (X ω, Y ω)) Z P z) :=
+      IsMarkovKernel.isProbabilityMeasure z
+    have hpyth := ennreal_mutualInfo_add_klDiv_prod_eq hzMem (mX z) (mY z) hzCov hzm hzcov
+    dsimp only at hpyth
+    rw [← hzκ, hκ_prod, hzprod] at hpyth
+    simpa [sampleCondMutualInfo_def] using hpyth
+  have hmi_κ_eq : (fun z ↦ mutualInfo (κG z)) =
+      fun z ↦ klDiv (κG z) ((Kernel.fst κG ×ₖ Kernel.snd κG) z) := by
+    funext z
+    rw [mutualInfo_def, Kernel.prod_apply, Kernel.fst_apply, Kernel.snd_apply]
+    rfl
+  have hmeas_miκ : Measurable fun z ↦ mutualInfo (κG z) := by
+    rw [hmi_κ_eq]
+    exact ProbabilityTheory.Kernel.measurable_klDiv κG (Kernel.fst κG ×ₖ Kernel.snd κG)
+  have hmeas_kl : Measurable fun z ↦ klDiv (condDistrib (fun ω ↦ (X ω, Y ω)) Z P z) (κG z) :=
+    ProbabilityTheory.Kernel.measurable_klDiv (condDistrib (fun ω ↦ (X ω, Y ω)) Z P) κG
+  have henn : condMutualInfoRV X Y Z P +
+      klDiv ((P.map Z) ⊗ₘ (condDistrib X Z P ×ₖ condDistrib Y Z P))
+        ((P.map Z) ⊗ₘ (Kernel.fst κG ×ₖ Kernel.snd κG)) =
+      klDiv (P.map fun ω ↦ (Z ω, (X ω, Y ω))) ((P.map Z) ⊗ₘ κG) +
+        ∫⁻ z, mutualInfo (κG z) ∂(P.map Z) := by
+    have hint_eq := lintegral_congr_ae hfib_ae
+    rw [lintegral_add_left measurable_sampleCondMutualInfo,
+      lintegral_add_left hmeas_kl,
+      ← condMutualInfoRV_eq_lintegral_sampleCondMutualInfo hX hY hZ,
+      ← TauCeti.klDiv_compProd_right,
+      ← TauCeti.klDiv_compProd_right,
+      compProd_map_condDistrib hZ (hX.prodMk hY)] at hint_eq
+    exact hint_eq
+  have hrhs_fin : klDiv (P.map fun ω ↦ (Z ω, (X ω, Y ω))) ((P.map Z) ⊗ₘ κG) +
+      ∫⁻ z, mutualInfo (κG z) ∂(P.map Z) ≠ ∞ :=
+    ENNReal.add_ne_top.mpr ⟨hfin_kl, hfin_mi⟩
+  have hlhs_fin : condMutualInfoRV X Y Z P +
+      klDiv ((P.map Z) ⊗ₘ (condDistrib X Z P ×ₖ condDistrib Y Z P))
+        ((P.map Z) ⊗ₘ (Kernel.fst κG ×ₖ Kernel.snd κG)) ≠ ∞ := by
+    rw [henn]
+    exact hrhs_fin
+  have hfin_cmi : condMutualInfoRV X Y Z P ≠ ∞ := (ENNReal.add_ne_top.mp hlhs_fin).1
+  have hfin_kl_prod :
+      klDiv ((P.map Z) ⊗ₘ (condDistrib X Z P ×ₖ condDistrib Y Z P))
+        ((P.map Z) ⊗ₘ (Kernel.fst κG ×ₖ Kernel.snd κG)) ≠ ∞ :=
+    (ENNReal.add_ne_top.mp hlhs_fin).2
+  have h1_lint : ∫⁻ z, sampleCondMutualInfo X Y Z P z ∂(P.map Z) ≠ ∞ := by
+    rwa [← condMutualInfoRV_eq_lintegral_sampleCondMutualInfo hX hY hZ]
+  have h1_ae : ∀ᵐ z ∂(P.map Z), sampleCondMutualInfo X Y Z P z < ∞ :=
+    ae_lt_top measurable_sampleCondMutualInfo h1_lint
+  have h2_ae : ∀ᵐ z ∂(P.map Z), mutualInfo (κG z) < ∞ :=
+    ae_lt_top hmeas_miκ hfin_mi
+  have hint1 : Integrable (fun z ↦ (sampleCondMutualInfo X Y Z P z).toReal) (P.map Z) :=
+    integrable_toReal_of_lintegral_ne_top measurable_sampleCondMutualInfo.aemeasurable h1_lint
+  have hint2 : Integrable (fun z ↦ (mutualInfo (κG z)).toReal) (P.map Z) :=
+    integrable_toReal_of_lintegral_ne_top hmeas_miκ.aemeasurable hfin_mi
+  have hreal_cmi : (condMutualInfoRV X Y Z P).toReal =
+      ∫ z, (sampleCondMutualInfo X Y Z P z).toReal ∂(P.map Z) := by
+    rw [condMutualInfoRV_eq_lintegral_sampleCondMutualInfo hX hY hZ,
+      ← integral_toReal measurable_sampleCondMutualInfo.aemeasurable h1_ae]
+  have hreal_mi : (∫⁻ z, mutualInfo (κG z) ∂(P.map Z)).toReal =
+      ∫ z, (mutualInfo (κG z)).toReal ∂(P.map Z) := by
+    rw [← integral_toReal hmeas_miκ.aemeasurable h2_ae]
+  have hreal := congrArg ENNReal.toReal henn
+  rw [ENNReal.toReal_add hfin_cmi hfin_kl_prod, ENNReal.toReal_add hfin_kl hfin_mi,
+    hreal_cmi, hreal_mi] at hreal
+  rw [integral_sub hint1 hint2]
+  linarith
+
+/-- **Corrected Appendix E three-term integral decomposition** (`ISIT.tex:770-799`):
+inserting both the fiberwise moment-matched Gaussian kernel $\kappa_G$ and the global Gaussian
+conditional mutual information $I(X_G; Y_G \mid Z_G = z)$ yields
+$I(X; Y \mid Z) - I(X_G; Y_G \mid Z_G) = \Delta_G^{\mathrm{fib}} + \Delta_{\mathrm{match}} +
+\Delta_Z$, where $\Delta_G^{\mathrm{fib}}$ is the conditional KL difference,
+$\Delta_{\mathrm{match}} = \int (I(\kappa_G(z)) - I(X_G; Y_G \mid Z_G = z))\,\mathrm{d}P_Z(z)$
+is the term misstated at `ISIT.tex:795-796`, and
+$\Delta_Z = \int I(X_G; Y_G \mid Z_G = z)\,\mathrm{d}P_Z(z) -
+\int I(X_G; Y_G \mid Z_G = z)\,\mathrm{d}P_{Z_G}(z)$. -/
+theorem condMutualInfo_gaussian_gap_three_term_decomposition
+    {X : Ω → EuclideanSpace ℝ ιX} {Y : Ω → EuclideanSpace ℝ ιY} {Z : Ω → γ}
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {XG : ΩG → EuclideanSpace ℝ ιX} {YG : ΩG → EuclideanSpace ℝ ιY} {ZG : ΩG → γ}
+    {PG : Measure ΩG} [IsProbabilityMeasure PG]
+    (hX : AEMeasurable X P) (hY : AEMeasurable Y P) (hZ : AEMeasurable Z P)
+    (hXG : AEMeasurable XG PG) (hYG : AEMeasurable YG PG) (hZG : AEMeasurable ZG PG)
+    (κG : Kernel γ (EuclideanSpace ℝ ιX × EuclideanSpace ℝ ιY)) [IsMarkovKernel κG]
+    (mX : γ → EuclideanSpace ℝ ιX) (mY : γ → EuclideanSpace ℝ ιY)
+    (Cov : γ → Matrix (ιX ⊕ ιY) (ιX ⊕ ιY) ℝ)
+    (hκG_eq : ∀ᵐ z ∂(P.map Z), κG z = gaussianJointLaw (mX z) (mY z) (Cov z))
+    (hMem : ∀ᵐ z ∂(P.map Z), MemLp id 2 (condDistrib (fun ω ↦ (X ω, Y ω)) Z P z))
+    (hCov : ∀ᵐ z ∂(P.map Z), (Cov z).PosDef)
+    (hm : ∀ᵐ z ∂(P.map Z),
+      ∫ x, x ∂((condDistrib (fun ω ↦ (X ω, Y ω)) Z P z).map
+        (EuclideanSpace.sumEquivProd (𝕜 := ℝ) (ι := ιX) (κ := ιY)).symm) =
+        jointVec (mX z) (mY z))
+    (hcov : ∀ᵐ z ∂(P.map Z),
+      TauCeti.covMatrix ((condDistrib (fun ω ↦ (X ω, Y ω)) Z P z).map
+        (EuclideanSpace.sumEquivProd (𝕜 := ℝ) (ι := ιX) (κ := ιY)).symm) = Cov z)
+    (hfin_kl : klDiv (P.map fun ω ↦ (Z ω, (X ω, Y ω))) ((P.map Z) ⊗ₘ κG) ≠ ∞)
+    (hfin_mi : ∫⁻ z, mutualInfo (κG z) ∂(P.map Z) ≠ ∞)
+    (hfinG : condMutualInfoRV XG YG ZG PG ≠ ∞)
+    (hlintG_Z : ∫⁻ z, sampleCondMutualInfo XG YG ZG PG z ∂(P.map Z) ≠ ∞) :
+    (condMutualInfoRV X Y Z P).toReal - (condMutualInfoRV XG YG ZG PG).toReal =
+      ((klDiv (P.map fun ω ↦ (Z ω, (X ω, Y ω))) ((P.map Z) ⊗ₘ κG)).toReal -
+        (klDiv ((P.map Z) ⊗ₘ (condDistrib X Z P ×ₖ condDistrib Y Z P))
+          ((P.map Z) ⊗ₘ (Kernel.fst κG ×ₖ Kernel.snd κG))).toReal) +
+        (∫ z, ((mutualInfo (κG z)).toReal -
+            (sampleCondMutualInfo XG YG ZG PG z).toReal) ∂(P.map Z)) +
+        ((∫ z, (sampleCondMutualInfo XG YG ZG PG z).toReal ∂(P.map Z)) -
+          (∫ z, (sampleCondMutualInfo XG YG ZG PG z).toReal ∂(PG.map ZG))) := by
+  have hmi_κ_eq : (fun z ↦ mutualInfo (κG z)) =
+      fun z ↦ klDiv (κG z) ((Kernel.fst κG ×ₖ Kernel.snd κG) z) := by
+    funext z
+    rw [mutualInfo_def, Kernel.prod_apply, Kernel.fst_apply, Kernel.snd_apply]
+    rfl
+  have hmeas_miκ : Measurable fun z ↦ mutualInfo (κG z) := by
+    rw [hmi_κ_eq]
+    exact ProbabilityTheory.Kernel.measurable_klDiv κG (Kernel.fst κG ×ₖ Kernel.snd κG)
+  have hint_κ : Integrable (fun z ↦ (mutualInfo (κG z)).toReal) (P.map Z) :=
+    integrable_toReal_of_lintegral_ne_top hmeas_miκ.aemeasurable hfin_mi
+  have hintG_Z : Integrable (fun z ↦ (sampleCondMutualInfo XG YG ZG PG z).toReal) (P.map Z) :=
+    integrable_toReal_of_lintegral_ne_top measurable_sampleCondMutualInfo.aemeasurable hlintG_Z
+  have hfinX : condMutualInfoRV X Y Z P ≠ ∞ := by
+    have hprod_ae := condDistrib_fst_prod_snd_ae_eq hX hY hZ
+    have hfib_le : ∀ᵐ z ∂(P.map Z),
+        sampleCondMutualInfo X Y Z P z ≤
+          klDiv (condDistrib (fun ω ↦ (X ω, Y ω)) Z P z) (κG z) + mutualInfo (κG z) := by
+      filter_upwards [hκG_eq, hMem, hCov, hm, hcov, hprod_ae] with
+        z hzκ hzMem hzCov hzm hzcov hzprod
+      have : IsProbabilityMeasure (condDistrib (fun ω ↦ (X ω, Y ω)) Z P z) :=
+        IsMarkovKernel.isProbabilityMeasure z
+      have hpyth := ennreal_mutualInfo_add_klDiv_prod_eq hzMem (mX z) (mY z) hzCov hzm hzcov
+      dsimp only at hpyth
+      rw [← hzκ] at hpyth
+      have hle : mutualInfo (condDistrib (fun ω ↦ (X ω, Y ω)) Z P z) ≤
+          klDiv (condDistrib (fun ω ↦ (X ω, Y ω)) Z P z) (κG z) + mutualInfo (κG z) := by
+        rw [← hpyth]
+        exact le_self_add
+      simpa [sampleCondMutualInfo_def] using hle
+    have hlint_le : ∫⁻ z, sampleCondMutualInfo X Y Z P z ∂(P.map Z) ≤
+        klDiv (P.map fun ω ↦ (Z ω, (X ω, Y ω))) ((P.map Z) ⊗ₘ κG) +
+          ∫⁻ z, mutualInfo (κG z) ∂(P.map Z) := by
+      have hmeas_kl : Measurable fun z ↦
+          klDiv (condDistrib (fun ω ↦ (X ω, Y ω)) Z P z) (κG z) :=
+        ProbabilityTheory.Kernel.measurable_klDiv (condDistrib (fun ω ↦ (X ω, Y ω)) Z P) κG
+      calc ∫⁻ z, sampleCondMutualInfo X Y Z P z ∂(P.map Z)
+          ≤ ∫⁻ z, (klDiv (condDistrib (fun ω ↦ (X ω, Y ω)) Z P z) (κG z) +
+              mutualInfo (κG z)) ∂(P.map Z) := lintegral_mono_ae hfib_le
+        _ = ∫⁻ z, klDiv (condDistrib (fun ω ↦ (X ω, Y ω)) Z P z) (κG z) ∂(P.map Z) +
+              ∫⁻ z, mutualInfo (κG z) ∂(P.map Z) := lintegral_add_left hmeas_kl _
+        _ = klDiv (P.map fun ω ↦ (Z ω, (X ω, Y ω))) ((P.map Z) ⊗ₘ κG) +
+              ∫⁻ z, mutualInfo (κG z) ∂(P.map Z) := by
+            rw [← TauCeti.klDiv_compProd_right, compProd_map_condDistrib hZ (hX.prodMk hY)]
+    rw [condMutualInfoRV_eq_lintegral_sampleCondMutualInfo hX hY hZ]
+    exact ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr ⟨hfin_kl, hfin_mi⟩) hlint_le
+  have h1_lint : ∫⁻ z, sampleCondMutualInfo X Y Z P z ∂(P.map Z) ≠ ∞ := by
+    rwa [← condMutualInfoRV_eq_lintegral_sampleCondMutualInfo hX hY hZ]
+  have hintX : Integrable (fun z ↦ (sampleCondMutualInfo X Y Z P z).toReal) (P.map Z) :=
+    integrable_toReal_of_lintegral_ne_top measurable_sampleCondMutualInfo.aemeasurable h1_lint
+  have hdec := condMutualInfo_gaussian_gap_integral_decomposition
+    hX hY hZ hXG hYG hZG hfinX hfinG hlintG_Z
+  have hkl := condMutualInfo_sub_kernel_eq_condKL_sub hX hY hZ κG mX mY Cov hκG_eq hMem hCov
+    hm hcov hfin_kl hfin_mi
+  have hsplit_int :
+      (∫ z, ((sampleCondMutualInfo X Y Z P z).toReal -
+          (sampleCondMutualInfo XG YG ZG PG z).toReal) ∂(P.map Z)) =
+        (∫ z, ((sampleCondMutualInfo X Y Z P z).toReal -
+            (mutualInfo (κG z)).toReal) ∂(P.map Z)) +
+          (∫ z, ((mutualInfo (κG z)).toReal -
+              (sampleCondMutualInfo XG YG ZG PG z).toReal) ∂(P.map Z)) := by
+    rw [integral_sub hintX hintG_Z, integral_sub hintX hint_κ, integral_sub hint_κ hintG_Z]
+    ring
+  rw [hdec, hsplit_int, hkl]
+
+/-- **Combined Appendix E conditional-KL and sharp half-TV gap bound** (`ISIT.tex:770-806`):
+$|I(X; Y \mid Z) - I(X_G; Y_G \mid Z_G)| \le |\Delta_G^{\mathrm{fib}}| +
+|\Delta_{\mathrm{match}}| + M \cdot \left(\frac{1}{2}\,\mathrm{tvDist}(P_Z, P_{Z_G})\right)$. -/
+theorem abs_toReal_condMutualInfoRV_sub_le_condKL_add_half_tvDist
+    {X : Ω → EuclideanSpace ℝ ιX} {Y : Ω → EuclideanSpace ℝ ιY} {Z : Ω → γ}
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {XG : ΩG → EuclideanSpace ℝ ιX} {YG : ΩG → EuclideanSpace ℝ ιY} {ZG : ΩG → γ}
+    {PG : Measure ΩG} [IsProbabilityMeasure PG]
+    (hX : AEMeasurable X P) (hY : AEMeasurable Y P) (hZ : AEMeasurable Z P)
+    (hXG : AEMeasurable XG PG) (hYG : AEMeasurable YG PG) (hZG : AEMeasurable ZG PG)
+    (κG : Kernel γ (EuclideanSpace ℝ ιX × EuclideanSpace ℝ ιY)) [IsMarkovKernel κG]
+    (mX : γ → EuclideanSpace ℝ ιX) (mY : γ → EuclideanSpace ℝ ιY)
+    (Cov : γ → Matrix (ιX ⊕ ιY) (ιX ⊕ ιY) ℝ)
+    (hκG_eq : ∀ᵐ z ∂(P.map Z), κG z = gaussianJointLaw (mX z) (mY z) (Cov z))
+    (hMem : ∀ᵐ z ∂(P.map Z), MemLp id 2 (condDistrib (fun ω ↦ (X ω, Y ω)) Z P z))
+    (hCov : ∀ᵐ z ∂(P.map Z), (Cov z).PosDef)
+    (hm : ∀ᵐ z ∂(P.map Z),
+      ∫ x, x ∂((condDistrib (fun ω ↦ (X ω, Y ω)) Z P z).map
+        (EuclideanSpace.sumEquivProd (𝕜 := ℝ) (ι := ιX) (κ := ιY)).symm) =
+        jointVec (mX z) (mY z))
+    (hcov : ∀ᵐ z ∂(P.map Z),
+      TauCeti.covMatrix ((condDistrib (fun ω ↦ (X ω, Y ω)) Z P z).map
+        (EuclideanSpace.sumEquivProd (𝕜 := ℝ) (ι := ιX) (κ := ιY)).symm) = Cov z)
+    (hfin_kl : klDiv (P.map fun ω ↦ (Z ω, (X ω, Y ω))) ((P.map Z) ⊗ₘ κG) ≠ ∞)
+    (hfin_mi : ∫⁻ z, mutualInfo (κG z) ∂(P.map Z) ≠ ∞)
+    {M : ℝ} (hM0 : 0 ≤ M)
+    (hM : ∀ z, sampleCondMutualInfo XG YG ZG PG z ≤ ENNReal.ofReal M) :
+    |(condMutualInfoRV X Y Z P).toReal - (condMutualInfoRV XG YG ZG PG).toReal| ≤
+      |(klDiv (P.map fun ω ↦ (Z ω, (X ω, Y ω))) ((P.map Z) ⊗ₘ κG)).toReal -
+        (klDiv ((P.map Z) ⊗ₘ (condDistrib X Z P ×ₖ condDistrib Y Z P))
+          ((P.map Z) ⊗ₘ (Kernel.fst κG ×ₖ Kernel.snd κG))).toReal| +
+        |∫ z, ((mutualInfo (κG z)).toReal -
+            (sampleCondMutualInfo XG YG ZG PG z).toReal) ∂(P.map Z)| +
+        M * (2⁻¹ * tvDist (P.map Z) (PG.map ZG)) := by
+  have : IsProbabilityMeasure (P.map Z) :=
+    ⟨by rw [Measure.map_apply_of_aemeasurable hZ MeasurableSet.univ,
+      Set.preimage_univ, measure_univ]⟩
+  have : IsProbabilityMeasure (PG.map ZG) :=
+    ⟨by rw [Measure.map_apply_of_aemeasurable hZG MeasurableSet.univ,
+      Set.preimage_univ, measure_univ]⟩
+  have hfinG := condMutualInfoRV_ne_top_of_sample_le hXG hYG hZG hM
+  have hlintG_Z := sampleCondMutualInfo_lintegral_ne_top_of_le (μ := P.map Z) hM
+  have hM_real : ∀ z, (sampleCondMutualInfo XG YG ZG PG z).toReal ≤ M := fun z ↦
+    (ENNReal.toReal_mono ENNReal.ofReal_ne_top (hM z)).trans_eq (ENNReal.toReal_ofReal hM0)
+  rw [condMutualInfo_gaussian_gap_three_term_decomposition
+    hX hY hZ hXG hYG hZG κG mX mY Cov hκG_eq hMem hCov hm hcov
+    hfin_kl hfin_mi hfinG hlintG_Z]
+  refine (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) ?_)
+  exact condMutualInfo_gaussian_gap_half_tv_bound (P.map Z) (PG.map ZG)
+    measurable_sampleCondMutualInfo.ennreal_toReal
+    (fun _ ↦ ENNReal.toReal_nonneg) hM_real
+
+end ConditionalKLGap
+
+section AppendixECounterexample
+
+/-- **Counterexample to the intermediate KL step in Appendix E (`ISIT.tex:795-796`)**:
+the source derivation asserts that a difference of KL divergences
+$D_{\mathrm{KL}}(P \Vert Q) - D_{\mathrm{KL}}(P' \Vert Q')$ equals
+$D_{\mathrm{KL}}(P \Vert P') + D_{\mathrm{KL}}(Q \Vert Q')$.
+Taking $P = P' = Q = \delta_{\mathrm{false}}$ and $Q' = \mathrm{Unif}(\mathrm{Bool})$ gives
+$D_{\mathrm{KL}}(P \Vert Q) - D_{\mathrm{KL}}(P' \Vert Q') = -\log 2 < 0 < \log 2 =
+D_{\mathrm{KL}}(P \Vert P') + D_{\mathrm{KL}}(Q \Vert Q')$. -/
+theorem counterexample_klDiv_sub_ne_klDiv_add :
+    ∃ (P Q P' Q' : Measure Bool),
+      IsProbabilityMeasure P ∧ IsProbabilityMeasure Q ∧
+      IsProbabilityMeasure P' ∧ IsProbabilityMeasure Q' ∧
+      klDiv P Q ≠ ∞ ∧ klDiv P' Q' ≠ ∞ ∧ klDiv P P' ≠ ∞ ∧ klDiv Q Q' ≠ ∞ ∧
+      (klDiv P Q).toReal - (klDiv P' Q').toReal ≠
+        (klDiv P P').toReal + (klDiv Q Q').toReal := by
+  let δ : Measure Bool := Measure.dirac false
+  let u : Measure Bool := uniformBoolMeasure
+  have hkl_du : klDiv δ u = ENNReal.ofReal (Real.log 2) := by
+    have hac : δ ≪ u := by
+      refine Measure.AbsolutelyContinuous.mk fun s hs hus ↦ ?_
+      by_cases hf : false ∈ s
+      · have hpos : 0 < u {false} := by
+          simp [u, uniformBoolMeasure_def]
+        have hle : u {false} ≤ u s := measure_mono (Set.singleton_subset_iff.mpr hf)
+        rw [hus] at hle
+        exact absurd hpos (not_lt.mpr hle)
+      · simp [δ, Measure.dirac_apply' _ hs, hf]
+    rw [klDiv_eq_lintegral_klFun]
+    simp only [hac, ↓reduceIte]
+    have htrue : (δ.rnDeriv u true).toReal = 0 := by
+      have h1 : (∫⁻ x in ({true} : Set Bool), δ.rnDeriv u x ∂u) = δ {true} :=
+        Measure.setLIntegral_rnDeriv hac {true}
+      have h0 : δ {true} = 0 := by simp [δ]
+      have hsing : (∫⁻ x in ({true} : Set Bool), δ.rnDeriv u x ∂u) =
+          δ.rnDeriv u true * u {true} := by
+        rw [lintegral_singleton]
+      rw [h0, hsing] at h1
+      have hu_pos : u {true} ≠ 0 := by simp [u, uniformBoolMeasure_def]
+      have := (mul_eq_zero.mp h1).resolve_right hu_pos
+      simp [this]
+    have hu_false : u {false} = (2 : ℝ≥0∞)⁻¹ := by simp [u, uniformBoolMeasure_def]
+    have hu_true : u {true} = (2 : ℝ≥0∞)⁻¹ := by simp [u, uniformBoolMeasure_def]
+    have hrn_false : δ.rnDeriv u false = 2 := by
+      have h1 : (∫⁻ x in ({false} : Set Bool), δ.rnDeriv u x ∂u) = δ {false} :=
+        Measure.setLIntegral_rnDeriv hac {false}
+      have hd1 : δ {false} = 1 := by simp [δ]
+      rw [hd1, lintegral_singleton, hu_false] at h1
+      have hmul := congrArg (· * (2 : ℝ≥0∞)) h1
+      rw [mul_assoc, ENNReal.inv_mul_cancel (by norm_num) ENNReal.ofNat_ne_top, mul_one,
+        one_mul] at hmul
+      exact hmul
+    have hsum : ∫⁻ x, ENNReal.ofReal (klFun (δ.rnDeriv u x).toReal) ∂u =
+        ENNReal.ofReal (klFun (δ.rnDeriv u false).toReal) * u {false} +
+          ENNReal.ofReal (klFun (δ.rnDeriv u true).toReal) * u {true} := by
+      rw [← lintegral_add_compl _ (MeasurableSet.singleton false)]
+      have hcompl : ({false} : Set Bool)ᶜ = {true} := by ext b; cases b <;> simp
+      rw [hcompl, lintegral_singleton, lintegral_singleton]
+    rw [hsum, hrn_false, htrue, hu_false, hu_true]
+    have h2 : (2 : ℝ≥0∞).toReal = 2 := by simp
+    rw [h2]
+    have hkl2_nn : 0 ≤ klFun (2 : ℝ) := by
+      have := klFun_nonneg (x := (2 : ℝ)) (by norm_num)
+      exact this
+    have hkl0_nn : 0 ≤ klFun (0 : ℝ) := by
+      have := klFun_nonneg (x := (0 : ℝ)) le_rfl
+      exact this
+    have h2inv : ((2 : ℝ≥0∞)⁻¹) = ENNReal.ofReal (2⁻¹ : ℝ) := by
+      rw [ENNReal.ofReal_inv_of_pos (by norm_num)]
+      norm_num
+    rw [h2inv, ← ENNReal.ofReal_mul hkl2_nn, ← ENNReal.ofReal_mul hkl0_nn,
+      ← ENNReal.ofReal_add (mul_nonneg hkl2_nn (by norm_num)) (mul_nonneg hkl0_nn (by norm_num))]
+    congr 1
+    simp [klFun]
+    ring
+  refine ⟨δ, δ, δ, u, inferInstance, inferInstance, inferInstance, inferInstance,
+    ?_, ?_, ?_, ?_, ?_⟩
+  · simp [klDiv_self]
+  · rw [hkl_du]; exact ENNReal.ofReal_ne_top
+  · simp [klDiv_self]
+  · rw [hkl_du]; exact ENNReal.ofReal_ne_top
+  · simp only [klDiv_self, ENNReal.toReal_zero, hkl_du,
+      ENNReal.toReal_ofReal (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 2))]
+    linarith [Real.log_pos one_lt_two]
+
+end AppendixECounterexample
+
+end AppendixEGaussianGap
 
 end Papers.arxiv_2405_16463

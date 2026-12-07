@@ -1,27 +1,29 @@
 # A Note on the Eigenvalues of Zero Divisor Graphs Associated with Commutative Rings
 
-Lean 4 formalization of `arXiv:2401.02554v1` under standard Lean axioms (`propext`,
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2401.02554v2` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 **Source**: Bilal Ahmad Rather, *"A note on the eigenvalues of zero divisor graphs associated with
-commutative rings"*, `arXiv:2401.02554v1` (`Note_on_Adjacency_spectra_of_zero_divisor_graphs_April_2023.tex`).
+commutative rings"*, `arXiv:2401.02554v2` (`Note_on_Adjacency_spectra_of_zero_divisor_graphs_April_2023.tex`).
 
 All main structural, spectral, energy-bound, energetic-classification, and Zagreb-index results of
-`arXiv:2401.02554v1` hold as stated. Below we record three localized notation/statement
-discrepancies in compiled displays of `arXiv:2401.02554v1`, together with compiling Lean 4
+`arXiv:2401.02554v2` hold as stated. Below we record three localized notation/statement
+discrepancies in compiled displays of `arXiv:2401.02554v2`, together with compiling Lean 4
 counterexamples on the paper's canonical carriers and the corresponding amended statements.
 
-*(Note: Theorems 2.2 and 3.3 in `arXiv:2401.02554v1` are quoted statements from Johnson and Sankar
+*(Note: Theorems 2.2 and 3.3 in `arXiv:2401.02554v2` are quoted statements from Johnson and Sankar
 (2023) that Rather provides an explicit counterexample to at $p = 3$; those refutations are
-formalized directly as part of the paper's results rather than as errata to `arXiv:2401.02554v1`.)*
+formalized directly as part of the paper's results rather than as errata to `arXiv:2401.02554v2`.)*
 
 ---
 
 ### 1. Displayed Set-Builder Expressions for Vertex Parts $B$ and $C$ (Section 2, lines 81–82)
 
-- **Source location (`arXiv:2401.02554v1`)**: Section 2, unnumbered display on
+- **Source location (`arXiv:2401.02554v2`)**: Section 2, unnumbered display on
   lines 81–82 of `Note_on_Adjacency_spectra_of_zero_divisor_graphs_April_2023.tex`:
   $$B = \bigl\{\, l x^3 + l x^2 \;\big|\; l = 1, 2, \dots, (p - 1) \text{ and } p \nmid l \,\bigr\},$$
   $$C = \bigl\{\, m x^3 + l x^2 + k x \;\big|\; m = 1, 2, \dots, (p - 1) \text{ and } p \nmid m \,\bigr\}.$$
@@ -36,7 +38,7 @@ formalized directly as part of the paper's results rather than as errata to `arX
   `Papers.arxiv_2401_02554.ModXPowFour 3` ($p = 3$) that the literal $l x^3 + l x^2$ set has
   cardinality $2 \neq 3(3 - 1) = 6$, and that the literal $m \neq 0$ set is not an independent set
   in `SimpleGraph.zeroDivisorGraph (Papers.arxiv_2401_02554.ModXPowFour 3)`.
-- **Amended definition**: Following lines 84–108 of `arXiv:2401.02554v1`,
+- **Amended definition**: Following lines 84–108 of `arXiv:2401.02554v2`,
   `Papers.arxiv_2401_02554.zeroDivisorPartB p` consists of nonzero zero divisors $l x^3 + k x^2$
   with $l \in \mathbb{Z}_p$ and $k \in \mathbb{Z}_p^\times$ ($|B| = p^2 - p$,
   `Papers.arxiv_2401_02554.card_zeroDivisorPartB`), and
@@ -48,7 +50,7 @@ formalized directly as part of the paper's results rather than as errata to `arX
 
 ### 2. Open-Neighborhood Difference vs. Closed-Neighborhood Union in Lemma 2.4 (Section 2, line 243)
 
-- **Source location (`arXiv:2401.02554v1`)**: Lemma 2.4 (line 243 of
+- **Source location (`arXiv:2401.02554v2`)**: Lemma 2.4 (line 243 of
   `Note_on_Adjacency_spectra_of_zero_divisor_graphs_April_2023.tex`):
   > *"Suppose $G$ is a graph of order $n$ with vertices $\{v_1, v_2, \dots, v_k\}, (k < n)$
   > satisfying $N(v_i) \setminus \{v_i\} = N(v_j) \setminus \{v_j\}$ for all
@@ -79,7 +81,7 @@ formalized directly as part of the paper's results rather than as errata to `arX
 
 ### 3. Fourth-Summand Degree Subscript in Corollary 3.6(i)–(iv) (Section 3, lines 566–569)
 
-- **Source location (`arXiv:2401.02554v1`)**: Corollary 3.6 (lines 566–569 of
+- **Source location (`arXiv:2401.02554v2`)**: Corollary 3.6 (lines 566–569 of
   `Note_on_Adjacency_spectra_of_zero_divisor_graphs_April_2023.tex`).
 - **Note**: By Theorem 3.1 (line 484), the
   $(p^3 - p^2)(p - 1) = p^2(p - 1)^2$ edges between $A$ and $C$ connect vertices of degree
@@ -121,7 +123,7 @@ formalized directly as part of the paper's results rather than as errata to `arX
 - **Author**: Bilal Ahmad Rather (Department of Mathematical Sciences, College of Science, United
   Arab Emirates University, Al Ain 15551, Abu Dhabi, UAE)
 - **Copyright**: Copyright © 2024 Bilal Ahmad Rather, retained under the license below.
-- **Source**: https://arxiv.org/abs/2401.02554 — formalized version `arXiv:2401.02554v1`
+- **Source**: https://arxiv.org/abs/2401.02554 — formalized version `arXiv:2401.02554v2`
   (submitted 2024-01-04).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   https://creativecommons.org/licenses/by/4.0/ (full legal code:
@@ -132,14 +134,14 @@ formalized directly as part of the paper's results rather than as errata to `arX
 - **Modifications / Adaptation Notice**: `Papers/arxiv_2401_02554.lean`,
   `Papers/arxiv_2401_02554/*.lean`, `Papers/arxiv_2401_02554/README.md`, and
   `## Formalization Notes` constitute an AI-generated Lean 4 formalization adapted from
-  `arXiv:2401.02554v1`, translating its mathematical definitions, counterexamples, statements, and
+  `arXiv:2401.02554v2`, translating its mathematical definitions, counterexamples, statements, and
   proofs into machine-checked Lean 4 code. No endorsement by or affiliation with the original
   author or copyright holder is implied.
 
 ## Mathematical Scope
 
 This formalization covers all mathematical definitions, lemmas, propositions, theorems,
-corollaries, and concrete counterexamples in `arXiv:2401.02554v1` (Sections 1–3; Section 4 is a
+corollaries, and concrete counterexamples in `arXiv:2401.02554v2` (Sections 1–3; Section 4 is a
 short prose conclusion). Every result is proved unconditionally under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`), using no `megatheorem` axioms and no conditional
 conjecture hypotheses.
@@ -151,7 +153,7 @@ modeled as `SimpleGraph.zeroDivisorGraph (Papers.arxiv_2401_02554.ModXPowFour p)
 `Ring.nonZeroZeroDivisors (Papers.arxiv_2401_02554.ModXPowFour p)` (with all paper-specific
 declarations placed in `namespace Papers.arxiv_2401_02554`).
 
-Three localized notation/statement discrepancies in `arXiv:2401.02554v1` (the displayed set-builder
+Three localized notation/statement discrepancies in `arXiv:2401.02554v2` (the displayed set-builder
 formulas for vertex parts $B$ and $C$ on lines 81–82, the `\setminus` vs. `\cup` neighborhood
 condition in Lemma 2.4, and the fourth-summand degree subscript $d_v$ vs. $d_u$ in Corollary
 3.6(i)–(iv)) are documented in `## Formalization Notes` alongside compiling counterexamples and
@@ -159,7 +161,7 @@ sharp amended theorems.
 
 ## Section-to-Module Mapping
 
-| Source section (`arXiv:2401.02554v1`) | Lean module | Main formalized content |
+| Source section (`arXiv:2401.02554v2`) | Lean module | Main formalized content |
 |:--- |:--- |:--- |
 | Section 1 & general graph preliminaries | `PaperLib.Combinatorics.SimpleGraph.Energetic`, `PaperLib.Combinatorics.TopologicalIndex.Randic`, `PaperLib.Combinatorics.TopologicalIndex.Parametric` | Graph singularity, simple spectrum, twin eigenvalue multiplicities, complete-graph energy, Gutman's energetic classes (hyperenergetic, borderenergetic, non-hyperenergetic, hypoenergetic), parametric VDB indices ($R_\alpha, \chi_\alpha, S_\alpha, SO_\alpha$), and the Hansen–Vukičević Zagreb ratio property |
 | Section 2 (lines 75–186, 265–272; Remark 2.1) | `Papers.arxiv_2401_02554.RingStructure` | Coordinate linear equivalence `(ZMod p)[X]/⟨X⁴⟩ ≃ₗ (Fin 4 → ZMod p)`, unit and zero-divisor characterizations (`p^3 - 1` vertices), partition $A \sqcup B \sqcup C$ of sizes $(p - 1, p^2 - p, p^3 - p^2)$, vertex degrees $(p^3 - 2, p^2 - 2, p - 1)$, clique number $p^2 - 1$, edge count $\frac{1}{2}(p - 1)(3p^3 - p^2 - 2p - 2)$, block-equitable adjacency matrix equivalence, and `p = 3` structural benchmark |

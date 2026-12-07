@@ -25,7 +25,7 @@ consecutive-base search loop (`noPalLoop`) reusable by subsequent sections, prov
 for ruling out palindromic representations and certifying `PaperLib.Nat.minPalindromicBase`, and
 formalizes the Section 1 base-representation examples, the full 99-entry Table 1 evaluation for
 `1 ≤ N ≤ 99` alongside `PaperLib.Nat.minPalindromicBase 100 = 3`, Theorem 1.1 (K. Brown's theorem)
-and the prime witness `N = 13`, Lemma 1.2 (`\label{binom}`), and Corollary 1.3 with its
+and the prime witness `N = 13`, Lemma 1.2, and Corollary 1.3 with its
 missing-hypothesis counterexample.
 
 ## Main declarations
@@ -66,11 +66,11 @@ missing-hypothesis counterexample.
     `example_2023_digits`, `example_2023_pal_multiple`.
   - Universal palindromic representation `(1, 1)_{N-1}` (lines 141–142):
     `remark_exists_palindromic`, `remark_sub_one_digits`.
-  - Table 1 (`\label{b(N)}`, lines 145 and 149–177, entries for `1 ≤ N ≤ 99`): `table1Expected`,
+  - Table 1 (lines 145 and 149–177, entries for `1 ≤ N ≤ 99`): `table1Expected`,
     `table1Expected_def`, `table1_exact`, `minPalindromicBase_hundred`.
   - Theorem 1.1 (`Theorem [K. Brown]`, lines 181–198) and Remark (`N = 13`, lines 200–203):
     `kBrown_theorem`, `remark_prime_13`, `proof_step_nine_erratum_witness`.
-  - Lemma 1.2 (`\label{binom}`, lines 241–253): `lemma_binom`.
+  - Lemma 1.2 (lines 241–253): `lemma_binom`.
   - Corollary 1.3 (lines 254–265): `corollary_binom_two_pow`, `corollary_binom_counterexample`.
 
 ## Formalization notes
@@ -85,13 +85,13 @@ missing-hypothesis counterexample.
    (even assuming `1 < b`), the stated hypotheses hold for `n = 2, x = 2, k = 1, r = 0, b = 4`, yet
    `2 ^ 2 = 4` does not have binomial form in base `4` (`corollary_binom_counterexample`). Adding
    `b = 2 ^ x - 1` repairs the statement (`corollary_binom_two_pow`).
-3. In Section 1 (`main.tex`, line 145), the text states that Table 1 (`\label{b(N)}`) enumerates
+3. In Section 1 (`main.tex`, line 145), the text states that Table 1 enumerates
    `b(N)` for all `N ≤ 100`, whereas Table 1 (`lines 149–177`) covers `1 ≤ N ≤ 99`
    (`table1_exact`), omitting `N = 100` (where `PaperLib.Nat.minPalindromicBase 100 = 3`,
    `minPalindromicBase_hundred`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_07351
 
@@ -99,6 +99,7 @@ namespace Papers.arxiv_2401_07351
 
 /-- Fuel-bounded computation of the leading (most significant) base-`b` digit of `n`.
 When `1 < b`, `0 < n`, and `n < 2 ^ fuel`, returns the last element of `Nat.digits b n`. -/
+@[expose]
 def topDigit (b : ℕ) : ℕ → ℕ → ℕ
   | 0, _ => 0
   | fuel + 1, n => if n < b then n else topDigit b fuel (n / b)
@@ -113,6 +114,7 @@ theorem topDigit_def (b fuel n : ℕ) :
 
 /-- Fuel-bounded tail-recursive accumulator computing the reversed base-`b` digits of `n`
 prepended to `acc`. When `1 < b` and `n < 2 ^ fuel`, equals `(Nat.digits b n).reverse ++ acc`. -/
+@[expose]
 def digitsAcc (b : ℕ) : ℕ → ℕ → List ℕ → List ℕ
   | 0, _, acc => acc
   | fuel + 1, n, acc =>
@@ -128,6 +130,7 @@ theorem digitsAcc_def (b fuel n : ℕ) (acc : List ℕ) :
   cases fuel <;> rfl
 
 /-- Fast boolean check for `PaperLib.Nat.IsPalindromicInBase b n` valid for all `n < 2 ^ fuel`. -/
+@[expose]
 def isPalBoolFast (fuel b n : ℕ) : Bool :=
   !(b ≤ 1 || n == 0 || n % b == 0) &&
     (n % b == topDigit b fuel n) &&
@@ -144,6 +147,7 @@ theorem isPalBoolFast_def (fuel b n : ℕ) :
   rfl
 
 /-- Checks `!isPalBoolFast fuel c n` for `k` consecutive bases `c = b, b + 1, ..., b + k - 1`. -/
+@[expose]
 def noPalLoop (fuel n b : ℕ) : ℕ → Bool
   | 0 => true
   | k + 1 => !isPalBoolFast fuel b n && noPalLoop fuel n (b + 1) k
@@ -356,6 +360,7 @@ theorem remark_sub_one_digits {N : ℕ} (hN : 3 ≤ N) : Nat.digits (N - 1) N = 
 /-! ### Minimum Palindromic Bases for `1 ≤ N ≤ 99` and `N = 100` -/
 
 /-- Expected values of `PaperLib.Nat.minPalindromicBase N` for `1 ≤ N ≤ 99` (and `0` otherwise). -/
+@[expose]
 def table1Expected (N : ℕ) : ℕ :=
   ([ 0,  2,  3,  2,  3,  2,  5,  2,  3,  2,
      3, 10,  5,  3,  6,  2,  3,  2,  5, 18,

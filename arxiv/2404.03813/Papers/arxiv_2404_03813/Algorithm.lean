@@ -21,6 +21,8 @@ import CslibFrontier.Probability.MinEntropy
 import CslibFrontier.Probability.PMF.Event
 import CslibFrontier.Probability.PMF.ToReal
 import CslibFrontier.Probability.Shearer
+import Papers.arxiv_2404_03813.BinomialMedian
+import Papers.arxiv_2404_03813.DKW
 
 /-!
 # Agnostic Tomography Definition, Algorithm 1, and Correctness
@@ -91,8 +93,8 @@ lemma sSup_stabProdStateSet_eq_stabProdFidelity {n : ℕ}
 
 /-- **Definition 1.1 (Agnostic tomography, `main.tex:255-260`)**:
 Given copies of an arbitrary unknown mixed state `ρ`, `alg ρ hρ` outputs a classical description
-`d : Desc` of a state `decode d` satisfying `⟨decode d|ρ|decode d⟩ ≥ sup_{|φ⟩ ∈ C} ⟨φ|ρ|φ⟩ - ε`
-with probability at least `1 - δ`. -/
+`d : Desc` of a pure quantum state `decode d` (`‖decode d‖ = 1`) satisfying
+`⟨decode d|ρ|decode d⟩ ≥ sup_{|φ⟩ ∈ C} ⟨φ|ρ|φ⟩ - ε` with probability at least `1 - δ`. -/
 def IsAgnosticTomography {n : ℕ} {Desc : Type*}
     (C : Set (EuclideanSpace ℂ (Fin n → Bool)))
     (decode : Desc → EuclideanSpace ℂ (Fin n → Bool))
@@ -100,8 +102,9 @@ def IsAgnosticTomography {n : ℕ} {Desc : Type*}
     (alg : (ρ : Matrix (Fin n → Bool) (Fin n → Bool) ℂ) → IsDensityMatrix ρ → PMF Desc) : Prop :=
   ∀ (ρ : Matrix (Fin n → Bool) (Fin n → Bool) ℂ) (hρ : IsDensityMatrix ρ),
     1 - δ ≤ ((alg ρ hρ).toOuterMeasure
-      {d : Desc | sSup ((fun φ => ((pureState φ * ρ).trace).re) '' C) - ε ≤
-        ((pureState (decode d) * ρ).trace).re}).toReal
+      {d : Desc | ‖decode d‖ = 1 ∧
+        sSup ((fun φ => ((pureState φ * ρ).trace).re) '' C) - ε ≤
+          ((pureState (decode d) * ρ).trace).re}).toReal
 
 /-- **Definition 1.1 (Proper agnostic tomography, `main.tex:261`)**:
 Agnostic tomography with respect to `C` whose output state always belongs to `C`. -/
@@ -121,8 +124,9 @@ lemma IsAgnosticTomography.prob_ge {n : ℕ} {Desc : Type*}
     (h : IsAgnosticTomography C decode ε δ alg)
     (ρ : Matrix (Fin n → Bool) (Fin n → Bool) ℂ) (hρ : IsDensityMatrix ρ) :
     1 - δ ≤ ((alg ρ hρ).toOuterMeasure
-      {d : Desc | sSup ((fun φ => ((pureState φ * ρ).trace).re) '' C) - ε ≤
-        ((pureState (decode d) * ρ).trace).re}).toReal :=
+      {d : Desc | ‖decode d‖ = 1 ∧
+        sSup ((fun φ => ((pureState φ * ρ).trace).re) '' C) - ε ≤
+          ((pureState (decode d) * ρ).trace).re}).toReal :=
   h ρ hρ
 
 lemma IsProperAgnosticTomography.isAgnosticTomography {n : ℕ} {Desc : Type*}
@@ -1056,7 +1060,7 @@ noncomputable def pickBestCandidate {n : ℕ} (G : Finset (StabProdGroup n)) (mE
     exact (Finset.exists_max_image cand score hcand).choose
   · exact defaultStabProdDesc n
 
-lemma pickBestCandidate_mem_and_ge {n : ℕ} (G : Finset (StabProdGroup n)) (mEst : ℕ)
+private lemma pickBestCandidate_mem_and_ge {n : ℕ} (G : Finset (StabProdGroup n)) (mEst : ℕ)
     (shots : (g : G) → Fin mEst → (Fin n → Bool))
     {axes : StabProdGroup n} (haxes : axes ∈ G) (signs : Fin n → Bool) :
     let d := pickBestCandidate G mEst shots
@@ -1393,6 +1397,9 @@ theorem isProperAgnosticTomography_stabilizerProductAlg {n : ℕ} (hn : 1 ≤ n)
       (fun d : StabProdDesc n => stabProdState d.1 d.2) ε δ
       (stabilizerProductAlg n (algParams n ε ε p δ)) := by
   refine ⟨fun ρ hρ => ?_, fun _ _ d _ => ⟨d, rfl⟩⟩
+  have hnorm : ∀ d : StabProdDesc n, ‖stabProdState d.1 d.2‖ = 1 :=
+    fun d => norm_stabProdState d.1 d.2
+  simp_rw [hnorm, true_and]
   rw [sSup_stabProdStateSet_eq_stabProdFidelity]
   by_cases hprom : ε ≤ stabProdFidelity ρ
   · exact alg_correctness_mixed hn hρ hε0 le_rfl hε1 hp0 hp1 hδ0 hδ1 hprom

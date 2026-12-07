@@ -25,7 +25,7 @@ import TauCeti.Analysis.Calculus.FDeriv.Norm
 
 Formalizes the foundational problem classes, higher-degree inexact $(\delta, L, q)$-models and
 oracles, Young-inequality reductions to zero-degree $(\widehat{\delta}, \widehat{L})$-models, and
-proximal model optimality lemmas for `arXiv:2405.16140v1` under standard Lean axioms.
+proximal model optimality lemmas for `arXiv:2405.16140v3` under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ proximal model optimality lemmas for `arXiv:2405.16140v1` under standard Lean ax
 ## Source correspondence
 
 Formalizes Sections 2 and 3 (Definitions and Remarks) of
-`main_arxiv.tex` (`arXiv:2405.16140v1`):
+`main_arxiv.tex` (`arXiv:2405.16140v3`):
 
 - `\label{sect_basics}`, `\label{smoothness_cond}`, `\label{smoothness_cond2}`,
   `\label{eq:str_cvx}`: `IsSmoothOn`, `HasLipschitzGradOn`, `IsSmoothOn.of_hasLipschitzGrad`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Maggi, Alois Herzog, Azra
    Zejnilagic, Christophe Grangeat, "Smooth Actual EIRP Control for EMF Compliance with Minimum
-   Traffic Guarantees", arXiv:2404.06624 (v1), https://arxiv.org/abs/2404.06624. Original paper
+   Traffic Guarantees", arXiv:2404.06624 (v5), https://arxiv.org/abs/2404.06624. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.Basic
 
 This module formalizes Section III (introduction and Section III-A) and Appendices A--B of
 Lorenzo Maggi, Aloïs Herzog, Azra Zejnilagic, and Christophe Grangeat, *Smooth Actual EIRP Control
-for EMF Compliance with Minimum Traffic Guarantees* (`arXiv:2404.06624v1`).
+for EMF Compliance with Minimum Traffic Guarantees* (`arXiv:2404.06624v5`).
 
 The positive part operator $[x]^+ = \max(x, 0)$ is represented by Mathlib's canonical
 `PosPart.posPart` (`x⁺`).

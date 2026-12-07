@@ -33,7 +33,8 @@ This module proves Section 3.2 of `arXiv:2407.08385` unconditionally under stand
   (Lemma 3.10), using exact Bernoulli majority evaluation via `bernsteinMaj` and unit-cube
   multilinear robustness (`multilinearExt_isRobustApproxOnUnitCube`).
 * **Lemma 1.3 (`lem: Maj as amplification function`)**:
-  `adeg(f ∘ Maj_t ∘ g) = Ω(adeg(f) · adeg(g))` for `t = Θ(log n)`.
+  `adeg(f ∘ Maj_t ∘ g) = Ω(adeg(f) · adeg(g))` for all `t ≥ 4 * Nat.clog 2 (n + 1) + 9`
+  (extended from odd to arbitrary arity via `isProjection_majority_odd_succ`).
 
 ## Main definitions
 
@@ -48,7 +49,8 @@ This module proves Section 3.2 of `arXiv:2407.08385` unconditionally under stand
   high accuracy of `μ₁` and `μ₀` on `g`.
 * `Papers.arxiv_2407_08385.lemma_3_9_L_decreases_deg`: degree contraction under `ampBlockAvgOp`.
 * `Papers.arxiv_2407_08385.lemma_3_10_approx_f`: `‖f - L p_h‖_∞ ≤ δ + ε`.
-* `Papers.arxiv_2407_08385.lemma_1_3_maj_amplification`:
+* `Papers.arxiv_2407_08385.lemma_1_3_maj_amplification`,
+  `Papers.arxiv_2407_08385.lemma_1_3_maj_amplification_odd`:
   `adeg(f ∘ Maj_t ∘ g) = Ω(adeg(f) · adeg(g))`.
 -/
 
@@ -702,11 +704,11 @@ theorem approxDegree_mul_le_comp_maj_exact {n k m : ℕ} (hn : 1 ≤ n)
     approxDegree_le_of_mem_lowDegree hL_deg hL_approx
   exact (Nat.le_div_iff_mul_le hdpos).1 hf_le
 
-/-- Lemma 1.3 (`lem: Maj as amplification function`): There exists a universal constant `C > 0`
-such that for all `n ≥ 1`, all `f : {0,1}^n → {0,1}`, all `g : {0,1}^m → {0,1}`, and every odd
-`t = 2k + 1` with `k ≥ 2 * Nat.clog 2 (n + 1) + 4`,
+/-- Odd-arity form of Lemma 1.3 (`lem: Maj as amplification function`): There exists a universal
+constant `C > 0` such that for all `n ≥ 1`, all `f : {0,1}^n → {0,1}`, all
+`g : {0,1}^m → {0,1}`, and every odd `t = 2k + 1` with `k ≥ 2 * Nat.clog 2 (n + 1) + 4`,
 `adeg_{1/3}(f) * adeg_{1/3}(g) ≤ C * adeg_{1/3}(f ∘ Maj_t ∘ g)`. -/
-theorem lemma_1_3_maj_amplification :
+theorem lemma_1_3_maj_amplification_odd :
     ∃ C : ℕ, 0 < C ∧ ∀ {n m k : ℕ}, 1 ≤ n → 2 * Nat.clog 2 (n + 1) + 4 ≤ k →
       ∀ (f : BooleanFunction n) (g : BooleanFunction m),
         approxDegree (1 / 3) f * approxDegree (1 / 3) g ≤
@@ -764,5 +766,66 @@ theorem lemma_1_3_maj_amplification :
     _ ≤ c₂ * (c₃ * approxDegree (1 / 3) (boolComp f (boolComp (majority (2 * k + 1)) g))) :=
         Nat.mul_le_mul_left _ hh_red
     _ = c₂ * c₃ * approxDegree (1 / 3) (boolComp f (boolComp (majority (2 * k + 1)) g)) := by ring
+
+/-- `Maj_{2k+1}` is a projection of `Maj_{2k+2}` by fixing the extra bit to `false`. -/
+theorem isProjection_majority_odd_succ (k : ℕ) :
+    IsProjection (majority (2 * k + 1)) (majority (2 * k + 2)) := by
+  refine ⟨fun j => if h : j.1 < 2 * k + 1 then Sum.inr ⟨j.1, h⟩ else Sum.inl false, fun x => ?_⟩
+  set y : BitString (2 * k + 2) :=
+    fun j => Sum.elim id x (if h : j.1 < 2 * k + 1 then Sum.inr ⟨j.1, h⟩ else Sum.inl false)
+  have hw : weight y = weight x := by
+    rw [weight_eq_sum_toNat, Fin.sum_univ_castSucc, weight_eq_sum_toNat]
+    have hlast : (y (Fin.last (2 * k + 1))).toNat = 0 := by
+      simp [y]
+    have hinit : ∀ i : Fin (2 * k + 1), y i.castSucc = x i := fun i => by
+      dsimp only [y]
+      split_ifs with h
+      · rfl
+      · exact absurd i.isLt h
+    simp [hlast, hinit]
+  simp only [majority, threshold_apply, hw]
+  congr 2
+  omega
+
+/-- Lemma 1.3 (`lem: Maj as amplification function`): There exists a universal constant `C > 0`
+such that for all `n ≥ 1`, all `f : {0,1}^n → {0,1}`, all `g : {0,1}^m → {0,1}`, and every
+`t ≥ 4 * Nat.clog 2 (n + 1) + 9` (whether odd or even),
+`adeg_{1/3}(f) * adeg_{1/3}(g) ≤ C * adeg_{1/3}(f ∘ Maj_t ∘ g)`. -/
+theorem lemma_1_3_maj_amplification :
+    ∃ C : ℕ, 0 < C ∧ ∀ {n m t : ℕ}, 1 ≤ n → 4 * Nat.clog 2 (n + 1) + 9 ≤ t →
+      ∀ (f : BooleanFunction n) (g : BooleanFunction m),
+        approxDegree (1 / 3) f * approxDegree (1 / 3) g ≤
+          C * approxDegree (1 / 3) (boolComp f (boolComp (majority t) g)) := by
+  obtain ⟨C, hC, hodd⟩ := lemma_1_3_maj_amplification_odd
+  refine ⟨C, hC, fun {n m t} hn ht f g => ?_⟩
+  rcases Nat.even_or_odd' t with ⟨k, rfl | rfl⟩
+  · obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+    have hk' : 2 * Nat.clog 2 (n + 1) + 4 ≤ k' := by omega
+    by_cases hx0 : ∃ x₀ : BitString m, g x₀ = false
+    · by_cases hx1 : ∃ x₁ : BitString m, g x₁ = true
+      · have hproj_maj : IsProjection (majority (2 * k' + 1)) (majority (2 * (k' + 1))) := by
+          have heq : ∀ a b : ℕ, a = b → IsProjection (majority a) (majority b) :=
+            fun _ _ h => h ▸ IsProjection.refl _
+          exact (isProjection_majority_odd_succ k').trans (heq _ _ (by ring))
+        have hproj : IsProjection
+            (boolComp f (boolComp (majority (2 * k' + 1)) g))
+            (boolComp f (boolComp (majority (2 * (k' + 1))) g)) :=
+          IsProjection.boolComp_right f (IsProjection.boolComp_left g hproj_maj hx0 hx1)
+        exact (hodd hn hk' f g).trans (Nat.mul_le_mul_left _ (hproj.approxDegree_le (1 / 3)))
+      · have hg1 : ∀ x : BitString m, g x = false := fun x => by
+          cases hgx : g x <;> [rfl; exact absurd ⟨x, hgx⟩ hx1]
+        have hadeg0 : approxDegree (1 / 3) g = 0 := Nat.le_zero.1 <|
+          approxDegree_le_of_mem_lowDegree (const_mem_lowDegree 0 (bitVal ℝ false)) fun x => by
+            simp [hg1 x]
+        rw [hadeg0, mul_zero]
+        exact Nat.zero_le _
+    · have hg0 : ∀ x : BitString m, g x = true := fun x => by
+        cases hgx : g x <;> [exact absurd ⟨x, hgx⟩ hx0; rfl]
+      have hadeg0 : approxDegree (1 / 3) g = 0 := Nat.le_zero.1 <|
+        approxDegree_le_of_mem_lowDegree (const_mem_lowDegree 0 (bitVal ℝ true)) fun x => by
+          simp [hg0 x]
+      rw [hadeg0, mul_zero]
+      exact Nat.zero_le _
+  · exact hodd hn (by omega) f g
 
 end Papers.arxiv_2407_08385

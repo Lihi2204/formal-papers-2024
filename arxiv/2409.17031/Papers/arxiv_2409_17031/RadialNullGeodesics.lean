@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohsen Fathi, J. R. Villanueva, Thiago R.
    P. Caramês, Alejandro Morales-Díaz, "Null geodesics around a black hole with weakly coupled
-   global monopole charge", arXiv:2409.17031 (v1), https://arxiv.org/abs/2409.17031v1, DOI:
+   global monopole charge", arXiv:2409.17031 (v2), https://arxiv.org/abs/2409.17031v2, DOI:
    https://doi.org/10.1016/j.aop.2024.169863. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -48,12 +48,12 @@ and the horizon asymptotic dichotomy for affine parameter versus distant-observe
 
 ## Source correspondence
 
-Formalized from `arXiv:2409.17031v1` (`Article_main.tex`, Section 3.1 `subsec:radial`,
+Formalized from `arXiv:2409.17031v2` (`Article_main.tex`, Section 3.1 `subsec:radial`,
 Eqs. (385)–(434)).
 
 ## Formalization Notes
 
-In `arXiv:2409.17031v1` (Section 3.1, Eqs. (391)–(423)), the radial integrals specialize `r_i` to
+In `arXiv:2409.17031v2` (Section 3.1, Eqs. (391)–(423)), the radial integrals specialize `r_i` to
 `r_5` (`F_D^{(6)}`), omit scaling of `c_j` by `u`, and print `+3` instead of `-3` in `t(u)`. On
 line 434, coordinate time diverges at `r_+` only when `r_5 = r_+`, remaining finite up to
 `max r_+ r_5` whenever `r_5 ≠ r_+` (with simple outer root).

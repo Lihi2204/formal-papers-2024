@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Bouwknegt, Shane Chern, Bolin Han,
-   "q-Identities for parafermion theories", arXiv:2403.03464 (v1),
+   "q-Identities for parafermion theories", arXiv:2403.03464 (v2),
    https://arxiv.org/abs/2403.03464. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Papers.arxiv_2403_03464.Sl4Modular
 # Explicit $(\widehat{\mathfrak{sl}}_4)_2$ String Functions and $\mathrm{PF}_2$ Characters
 
 This module proves Theorem `\ref{th:sl4strfun}` of Bouwknegt, Chern, and Han,
-*"q-Identities for parafermion theories"* (`arXiv:2403.03464v1`, Section 2.4), identifying the
+*"q-Identities for parafermion theories"* (`arXiv:2403.03464v2`, Section 2.4), identifying the
 canonical level-$2$ string functions `AffineKacMoody.stringFunction a3Base 2 Λ lam τ` of
 $(\widehat{\mathfrak{sl}}_4)_2$ with the Dedekind $\eta$-quotient expressions
 $\eta(\tau)^{-3} b^\Lambda_\lambda(\tau)$ under standard Lean axioms.
@@ -58,7 +58,7 @@ $\eta(\tau)^{-3} b^\Lambda_\lambda(\tau)$ under standard Lean axioms.
 ## Formalization notes
 
 * In Section 2.4, Theorem `\ref{th:sl4strfun}` and the third $S$-transformation equation of its
-  proof (`arXiv:2403.03464v1`), the paper prints $b^{0101}_{0002}(\tau) = b^{0101}_{2000}(\tau)$.
+  proof (`arXiv:2403.03464v2`), the paper prints $b^{0101}_{0002}(\tau) = b^{0101}_{2000}(\tau)$.
   However, $(0, 1, 0, 1) - (0, 0, 0, 2)$ does not lie in the $A_3$ root lattice (in $D_3$
   coordinates, `a3Weight0101.finitePart = ![1, 1, 0]` lies in $D_3$ whereas
   `a3Weight0002.finitePart = ![1, 1, 1]` does not), so $c^{0101}_{0002}(\tau) = 0$ identically

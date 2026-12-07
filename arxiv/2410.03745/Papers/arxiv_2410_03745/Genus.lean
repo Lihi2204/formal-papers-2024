@@ -38,13 +38,13 @@ import TauCeti.RingTheory.LaurentSeries.Puiseux.FiniteExtension
 /-!
 # Relation of $\gamma$ to the Genus and Holomorphic Differentials
 
-Formalization of Section 5.3 (Theorem 5.8) and Section 5.4
-(`\label{HoloDiff}`, eq. (5.12) `\label{AbelHoloform}`) of David A. Cox, *Notes on Three Formulas
-of Abel* (`arXiv:2410.03745v1`). Function-field holomorphicity, dimension equality, and
-initial-form distinctness of Puiseux highest terms (including principal $A$-determinant face
-nondegeneracy) are proved under standard Lean axioms; generic toric genus and
-holomorphic-differential results additionally use the published external theorem
-`PaperLib.AlgebraicGeometry.khovanskii_toricPolygonCurve_bertini`.
+Formalization of Section 5.3 (Theorem 5.8) and Section 5.4 (Equation (5.12)) of David A. Cox,
+*Notes on Three Formulas of Abel* (`arXiv:2410.03745v1`). All results—including function-field
+holomorphicity, dimension equality, initial-form distinctness of Puiseux highest terms (via
+principal $A$-determinant face nondegeneracy), and the generic toric genus and
+holomorphic-differential theorems (via
+`PaperLib.AlgebraicGeometry.khovanskii_toricPolygonCurve_bertini`)—are proved under standard Lean
+axioms.
 
 ## Main declarations
 - `curveFacetPolyhedron_eq`, `abel_gamma_eq_genus_generic`: facet polyhedron presentation of
@@ -58,8 +58,8 @@ holomorphic-differential results additionally use the published external theorem
   $\Omega_F(0)$.
 
 ## Source correspondence
-- Theorem 5.8 (`\label{gammagenus}`, `main.tex:1545-1555`): `abel_gamma_eq_genus_generic`.
-- Section 5.4 (`\label{HoloDiff}`, `\eqref{AbelHoloform}`, `main.tex:1557-1570`):
+- Theorem 5.8 (`main.tex:1545-1555`): `abel_gamma_eq_genus_generic`.
+- Section 5.4 (Equation (5.12), `main.tex:1557-1570`):
   `abelWeilDifferential`, `abelWeilDifferentialSpace`, `placeInftyToPuiseux`,
   `abelWeilDifferentialSpace_le_holomorphic`, `abelWeilDifferentialSpace_eq_holomorphic`,
   `hasDistinctHighestTerms_of_toricInitialForm`, `abel_holomorphic_differentials_generic`.

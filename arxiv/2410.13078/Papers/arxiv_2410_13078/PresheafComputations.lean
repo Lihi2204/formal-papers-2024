@@ -41,32 +41,27 @@ Intuitionistic Modal Logic with an Application to the Logic of Branching Spaceti
 ## Source correspondence
 
 - Compiled source `main.tex` (`arXiv:2410.13078v1`):
-  - `\label{proposition:presheafforcingsemanticsinteriorandclosure}` (Proposition 4.1,
-    `main.tex` L1781–1797): `presheaf_forces_alexandrovInt_iff`,
+  - Proposition 4.1 (`main.tex` L1781–1797): `presheaf_forces_alexandrovInt_iff`,
     `presheaf_forces_alexandrovInt_at_stage`, `presheaf_forces_alexandrovCl_iff`.
-  - Construction 4.1 & Examples 4.2–4.4
-    (`\label{example:classifyingmorphismforordersinpresheaftopos}`, `main.tex` L1808–1934):
+  - Construction 4.1 & Examples 4.2–4.4 (`main.tex` L1808–1934):
     `kernelRel`, `kernelRel_isEquivRel`, `presheaf_kernelRel_mem_iff`, `presheaf_eqRel_mem_iff`.
-  - Construction 4.2 & Examples 4.5–4.6
-    (`\label{example:completedescriptionofupsetanddownsetarrowsinpresheaftoposes}`,
-    `main.tex` L1936–2039): `presheaf_powerObject_map_app`, `presheaf_predTranspose_app`,
+  - Construction 4.2 & Examples 4.5–4.6 (`main.tex` L1936–2039):
+    `presheaf_powerObject_map_app`, `presheaf_predTranspose_app`,
     `presheaf_predName_app`, `presheaf_downsegment_mem_iff`, `presheaf_upsegment_mem_iff`,
     `presheaf_singleton_mem_iff`.
-  - Construction 4.3 & Example 4.7 (`\label{construction:powersetofupsetarrowdescription}`,
-    `main.tex` L2041–2138):
+  - Construction 4.3 & Example 4.7 (`main.tex` L2041–2138):
     `presheaf_invImage_upsegment_mem_iff`, `presheaf_alexandrovInt_mem_iff`,
     `presheaf_alexandrovInt_predName_mem_iff`.
-  - `§4.2` (`\label{subsection:indistinguishability}`, `main.tex` L2140–2256):
+  - `§4.2` (`main.tex` L2140–2256):
     `historiesPresheaf_box_forcing_iff`, `historiesPresheaf_diamond_forcing_iff`, `historyPred`,
     `historiesPresheaf_box_historyPred_iff`, `historiesPresheaf_diamond_historyPred_iff`.
 
 ## Formalization Notes
 
-- In Proposition 4.1(1) (`\label{proposition:presheafforcingsemanticsinteriorandclosure}`,
-  `main.tex` L1784), representable Kripke–Joyal forcing of `a ∈ □φ` at stage `c` requires
-  quantifying over all incoming morphisms `f : d ⟶ c` and elements `b ∈ X(d)` satisfying
-  `r_d(X(f)(a), b)` (matching the sieve computation in Example 4.7, L2113–2123), rather than
-  testing only `f = 𝟙 c` at stage `c` alone. Restricting to `f = 𝟙 c` gives the necessary
+- In Proposition 4.1(1) (`main.tex` L1784), representable Kripke–Joyal forcing of `a ∈ □φ` at
+  stage `c` requires quantifying over all incoming morphisms `f : d ⟶ c` and elements `b ∈ X(d)`
+  satisfying `r_d(X(f)(a), b)` (matching the sieve computation in Example 4.7, L2113–2123), rather
+  than testing only `f = 𝟙 c` at stage `c` alone. Restricting to `f = 𝟙 c` gives the necessary
   condition `presheaf_forces_alexandrovInt_at_stage`, whereas the sharp two-way equivalence is
   `presheaf_forces_alexandrovInt_iff`.
 -/
@@ -685,7 +680,7 @@ theorem historyPred_def (P : History W → Prop) :
 theorem forces_historyPred_iff (P : History W → Prop) {e : W}
     (h : (historiesPresheaf.{u} W).obj (.op e)) :
     (Presheaf.classifier W).Forces (uliftYonedaEquiv.{u}.symm h) (historyPred P) ↔ P h.1 := by
-  rw [Classifier.presheaf_forces_uliftYoneda_iff, historyPred_app_eq_top_iff]
+  rw [Classifier.presheaf_forces_uliftYoneda_iff, historyPred_app_eq_top_iff P]
 
 /-- Pointwise specialization of `□` forcing on `historiesPresheaf W` for `historyPred P`. -/
 theorem historiesPresheaf_box_historyPred_iff (P_H : PowerObject (historiesPresheaf.{u} W))
@@ -698,7 +693,7 @@ theorem historiesPresheaf_box_historyPred_iff (P_H : PowerObject (historiesPresh
         (P_H.memPred (Presheaf.classifier W)) ↔
       ∀ ⦃e' : W⦄ (hle : e' ≤ e) (h' : (historiesPresheaf.{u} W).obj (.op e')),
         ObviouslyUndivided e' ⟨h.1, h.1.lower_closed h.2 hle⟩ h' → P h'.1 := by
-  simp only [historiesPresheaf_box_forcing_iff, historyPred_app_eq_top_iff]
+  simp only [historiesPresheaf_box_forcing_iff, historyPred_app_eq_top_iff P]
 
 /-- Pointwise specialization of `◇` forcing on `historiesPresheaf W` for `historyPred P`. -/
 theorem historiesPresheaf_diamond_historyPred_iff (P_H : PowerObject (historiesPresheaf.{u} W))
@@ -710,7 +705,7 @@ theorem historiesPresheaf_diamond_historyPred_iff (P_H : PowerObject (historiesP
           alexandrovCl (Presheaf.classifier W) P_H P_PH P_Ω (obviouslyUndividedRel.{u} W)))
         (P_H.memPred (Presheaf.classifier W)) ↔
       ∃ h' : (historiesPresheaf.{u} W).obj (.op e), ObviouslyUndivided e h h' ∧ P h'.1 := by
-  simp only [historiesPresheaf_diamond_forcing_iff, historyPred_app_eq_top_iff]
+  simp only [historiesPresheaf_diamond_forcing_iff, historyPred_app_eq_top_iff P]
 
 /-- Pointwise specialization of `□` forcing for a constant global truth value `ψ`. -/
 theorem historiesPresheaf_box_const_iff (P_H : PowerObject (historiesPresheaf.{u} W))

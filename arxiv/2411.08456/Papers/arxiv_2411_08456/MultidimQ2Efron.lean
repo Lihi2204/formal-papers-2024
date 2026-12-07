@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-François Marckert, Ludovic Morin, "The
-   Sylvester question in $\\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v1),
+   Sylvester question in $\\mathbb{R}^d$: convex sets with a flat floor", arXiv:2411.08456 (v2),
    https://arxiv.org/abs/2411.08456. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2411_08456.MultidimQ2Aux
 
 This module establishes the Efron-type formula `Q_two_eq_one_sub_two_expect_height` (`eq:gefron`),
 Lemma 2.1 `lemma_eq_QL` (`eq:QL`), and the exact evaluations `Q_two_unitMountain` and
-`Q_two_unitPrism` for Marckert and Morin (`arXiv:2411.08456v1`).
+`Q_two_unitPrism` for Marckert and Morin (`arXiv:2411.08456v2`).
 -/
 
 namespace Papers.arxiv_2411_08456

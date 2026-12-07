@@ -1,19 +1,9 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, Lejla
-   Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535,
-   https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, and Lejla
-Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v1),
+Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v2),
 https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
@@ -27,42 +17,42 @@ public import PaperLib.Combinatorics.WeightedGraph.Metric
 /-!
 # Uniformly Lower-Bounded Graph Metrics and Laplacian-Adapted Distances
 
-This module formalizes Section 6.1 (`\label{sec: metric}`, `main.tex:984–1043`) and Section 7.2
-(`\label{sec. edge weighted dist}`, `main.tex:1171–1205`) of `arXiv:2404.11535v1`:
+This module formalizes Section 6.1 (`main.tex:984–1043`) and Section 7.2
+(`main.tex:1171–1205`) of `arXiv:2404.11535v2`:
 
-- **Uniformly lower-bounded graph metrics (`\eqref{eq. metric bound from below}`)**:
+- **Uniformly lower-bounded graph metrics (Eq. (22), `main.tex:988`)**:
   `LowerBoundedGraphMetric` and constructor `LowerBoundedGraphMetric.ofEdgeWeight`.
-- **Combinatorial graph distance (`\label{sec:graph_metric}`)**: `combGraphDist`,
+- **Combinatorial graph distance (Section 6.1.1, `main.tex:995–1008`)**: `combGraphDist`,
   `exists_walk_length_eq_combGraphDist`, and `mul_combGraphDist_le_weightedDist`.
 - **Laplacian-adapted metrics (`main.tex:1010–1043`)**: `normalizedCombGraphDist` with
-  `\eqref{eq. intr ineq}` (`normalizedCombGraphDist_adapted_le`), `degenerateConductanceDist`,
+  Eq. (23) (`normalizedCombGraphDist_adapted_le`), `degenerateConductanceDist`,
   and `laplacianAdaptedDist` (`laplacianAdaptedDist_adapted_le`).
 - **Edge-weighted graph distance under `(E1)` (`main.tex:1171–1205`)**:
   `HasEdgeWeightLowerBound` and `edgeWeightedGraphDist`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2404.11535v1`):
-- Section 6.1 (`\label{sec: metric}`, `main.tex:984–1043`): uniformly lower-bounded graph
-  metrics (`\eqref{eq. metric bound from below}`), combinatorial distance $d_G$, normalized
-  combinatorial distance $\rho_G$ (`\eqref{eq. intr ineq}`), degenerate conductance metric
+Corresponds to `main.tex` (`arXiv:2404.11535v2`):
+- Section 6.1 (`main.tex:984–1043`): uniformly lower-bounded graph
+  metrics (Eq. (22), `main.tex:988`), combinatorial distance $d_G$, normalized
+  combinatorial distance $\rho_G$ (Eq. (23), `main.tex:1023`), degenerate conductance metric
   $d_\theta^w$, and Laplacian-adapted path metric $\tilde{d}_G$.
-- Section 7.2 (`\label{sec. edge weighted dist}`, `main.tex:1171–1205`): `(E1)` and the
+- Section 7.2 (`main.tex:1171–1205`): `(E1)` and the
   edge-weighted graph distance $\tilde{d}_G$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_11535
 
 open WeightedGraph
 
-/-! ### 1. Uniformly Lower-Bounded Graph Metrics (`\eqref{eq. metric bound from below}`) -/
+/-! ### 1. Uniformly Lower-Bounded Graph Metrics (Eq. (22), `main.tex:988`) -/
 
 section LowerBoundedMetric
 
 /-- A graph metric $d : V \times V \to [0, \infty)$ uniformly bounded from below off the
-diagonal: $d(x, y) \ge \delta > 0$ for all $x \ne y$ (`\eqref{eq. metric bound from below}`). -/
+diagonal: $d(x, y) \ge \delta > 0$ for all $x \ne y$ (Eq. (22), `main.tex:988`). -/
 structure LowerBoundedGraphMetric (V : Type*) where
   /-- Distance function $d(x, y)$. -/
   dist : V → V → ℝ
@@ -118,7 +108,7 @@ noncomputable def ofEdgeWeight (G : SimpleGraph V) (hG : G.Connected)
 lemma ofEdgeWeight_apply (G : SimpleGraph V) (hG : G.Connected)
     (c : V → V → ℝ) (hc_symm : ∀ x y : V, c x y = c y x)
     (δ : ℝ) (hδ_pos : 0 < δ) (hδ_le : ∀ x y : V, G.Adj x y → δ ≤ c x y) (x y : V) :
-    (ofEdgeWeight G hG c hc_symm δ hδ_pos hδ_le).dist x y = G.weightedDist c x y := rfl
+    (ofEdgeWeight G hG c hc_symm δ hδ_pos hδ_le).dist x y = G.weightedDist c x y := by rfl
 
 end LowerBoundedGraphMetric
 
@@ -164,12 +154,12 @@ noncomputable def combGraphDist {V : Type*} (w : V → V → ℝ) (hw : IsGraphW
 
 @[simp, grind =]
 lemma combGraphDist_delta {V : Type*} (w : V → V → ℝ) (hw : IsGraphWeight w)
-    (hconn : (supportGraph w hw).Connected) : (combGraphDist w hw hconn).delta = 1 := rfl
+    (hconn : (supportGraph w hw).Connected) : (combGraphDist w hw hconn).delta = 1 := by rfl
 
 lemma combGraphDist_apply {V : Type*} (w : V → V → ℝ) (hw : IsGraphWeight w)
     (hconn : (supportGraph w hw).Connected) (u v : V) :
     (combGraphDist w hw hconn).dist u v =
-      (supportGraph w hw).weightedDist (fun _ _ ↦ 1) u v := rfl
+      (supportGraph w hw).weightedDist (fun _ _ ↦ 1) u v := by rfl
 
 lemma exists_walk_length_eq_combGraphDist {V : Type*} {w : V → V → ℝ}
     (hw : IsGraphWeight w) (hconn : (supportGraph w hw).Connected) (u v : V) :
@@ -256,14 +246,14 @@ lemma normalizedCombGraphDist_dist {V : Type*} (w : V → V → ℝ) (θ : V →
     [hG : IsInfiniteWeightedGraph V w θ] [IsLaplacianBounded w θ M] (x y : V) :
     (normalizedCombGraphDist w θ M).dist x y =
       (Real.sqrt (laplacianSupRatio w θ))⁻¹ *
-        (combGraphDist w hG.graphWeight hG.connected).dist x y := rfl
+        (combGraphDist w hG.graphWeight hG.connected).dist x y := by rfl
 
 @[simp, grind =]
 lemma normalizedCombGraphDist_delta {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (M : ℝ)
     [IsInfiniteWeightedGraph V w θ] [IsLaplacianBounded w θ M] :
-    (normalizedCombGraphDist w θ M).delta = (Real.sqrt M)⁻¹ := rfl
+    (normalizedCombGraphDist w θ M).delta = (Real.sqrt M)⁻¹ := by rfl
 
-/-- **Laplacian-adapted inequality (`\eqref{eq. intr ineq}`, `main.tex:1023–1025`)**:
+/-- **Laplacian-adapted inequality** (Eq. (23), `main.tex:1023–1025`):
 $\theta(x)^{-1} \sum_{y \in V} \rho_G(x, y)^2 w(x, y) \le 1$ at every vertex $x \in V$. -/
 theorem normalizedCombGraphDist_adapted_le {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (M : ℝ)
     [hG : IsInfiniteWeightedGraph V w θ] [IsLaplacianBounded w θ M] (x : V) :
@@ -323,6 +313,12 @@ noncomputable def degenerateConductanceDist {V : Type*} (w : V → V → ℝ) (�
     (Real.sqrt_pos.mpr (lt_min zero_lt_one (inv_pos.mpr hbd.bound_pos)))
     (degenerateConductanceEdgeCost_ge M)
 
+lemma degenerateConductanceDist_dist {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (M : ℝ)
+    [hG : IsInfiniteWeightedGraph V w θ] [hbd : IsLaplacianBounded w θ M] (x y : V) :
+    (degenerateConductanceDist w θ M).dist x y =
+      (supportGraph w hG.graphWeight).weightedDist (degenerateConductanceEdgeCost w θ) x y := by
+  rfl
+
 /-- Edge cost $\min(1, \sqrt{\min(\theta(u)/\mu(u), \theta(v)/\mu(v))})$ for the Laplacian-adapted
 path metric $\tilde{d}_G$ (`main.tex:1040–1042`). -/
 noncomputable def laplacianAdaptedEdgeCost {V : Type*} (w : V → V → ℝ) (θ : V → ℝ)
@@ -350,6 +346,12 @@ noncomputable def laplacianAdaptedDist {V : Type*} (w : V → V → ℝ) (θ : V
     (min 1 (Real.sqrt M⁻¹))
     (lt_min zero_lt_one (Real.sqrt_pos.mpr (inv_pos.mpr hbd.bound_pos)))
     (laplacianAdaptedEdgeCost_ge M)
+
+lemma laplacianAdaptedDist_dist {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (M : ℝ)
+    [hG : IsInfiniteWeightedGraph V w θ] [hbd : IsLaplacianBounded w θ M] (x y : V) :
+    (laplacianAdaptedDist w θ M).dist x y =
+      (supportGraph w hG.graphWeight).weightedDist (laplacianAdaptedEdgeCost w θ) x y := by
+  rfl
 
 /-- The path metric $\tilde{d}_G$ is adapted to the Laplacian $\Delta_G$ (`main.tex:1038`). -/
 theorem laplacianAdaptedDist_adapted_le {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (M : ℝ)
@@ -386,6 +388,13 @@ noncomputable def edgeWeightedGraphDist {V : Type*} (w : V → V → ℝ) (δ_ti
   LowerBoundedGraphMetric.ofEdgeWeight (supportGraph w hw) hconn w hw.symm
     δ_tilde hE1.lower_pos
     (fun x y hadj ↦ hE1.lower_le x y ((supportGraph_adj w hw x y).mp hadj).ne')
+
+lemma edgeWeightedGraphDist_dist {V : Type*} (w : V → V → ℝ) (δ_tilde : ℝ)
+    (hw : IsGraphWeight w) (hconn : (supportGraph w hw).Connected)
+    [hE1 : HasEdgeWeightLowerBound w δ_tilde] (x y : V) :
+    (edgeWeightedGraphDist w δ_tilde hw hconn).dist x y =
+      (supportGraph w hw).weightedDist w x y := by
+  rfl
 
 /-- The integer line graph on $\mathbb{Z}$ with unit edge weights satisfies `(E1)` with
 $\tilde{\delta} = 1 / 2$. -/

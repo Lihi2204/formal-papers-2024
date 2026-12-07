@@ -179,18 +179,47 @@ private lemma aestronglyMeasurable_of_pointwise_tendsto_pcZ {E : Type*}
   exact hf_ae.comp_quasiMeasurePreserving
     (measurePreserving_add_right volume (s n : ℝ)).quasiMeasurePreserving
 
+private lemma aestronglyMeasurable_clm_eval {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] {μ : Measure ℝ}
+    {K : ℝ → (E →L[𝕜] E)} (hK_ae : ∀ x : E, AEStronglyMeasurable (fun η ↦ K η x) μ)
+    {v : ℝ → E} (hv_ae : AEStronglyMeasurable v μ) :
+    AEStronglyMeasurable (fun η : ℝ ↦ K η (v η)) μ := by
+  let v' := hv_ae.mk v
+  have hv'_sm : StronglyMeasurable v' := hv_ae.stronglyMeasurable_mk
+  have hv_eq : v =ᵐ[μ] v' := hv_ae.ae_eq_mk
+  have h_approx : ∀ n : ℕ, AEStronglyMeasurable (fun η : ℝ ↦ K η (hv'_sm.approx n η)) μ := by
+    intro n
+    have h_eq : (fun η : ℝ ↦ K η (hv'_sm.approx n η)) = fun η ↦
+        ∑ x ∈ (hv'_sm.approx n).range,
+          (hv'_sm.approx n ⁻¹' {x}).indicator (fun ξ ↦ K ξ x) η := by
+      ext η
+      rw [Finset.sum_eq_single (hv'_sm.approx n η)]
+      · simp
+      · intro x _ hne
+        simp [Set.indicator_of_notMem, Ne.symm hne]
+      · intro hnot
+        exact absurd (SimpleFunc.mem_range_self _ _) hnot
+    rw [h_eq]
+    exact Finset.aestronglyMeasurable_fun_sum _ fun x _ ↦
+      (hK_ae x).indicator ((hv'_sm.approx n).measurableSet_fiber x)
+  have h_lim : ∀ᵐ η ∂μ, Tendsto (fun n : ℕ ↦ K η (hv'_sm.approx n η)) atTop (𝓝 (K η (v' η))) :=
+    Filter.Eventually.of_forall fun η ↦
+      ((K η).continuous.tendsto _).comp (hv'_sm.tendsto_approx η)
+  exact (aestronglyMeasurable_of_tendsto_ae atTop h_approx h_lim).congr
+    (hv_eq.mono fun η hη ↦ congrArg (K η) hη.symm)
+
 private lemma aestronglyMeasurable_clm_comp_sub {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] {K : ℝ → (E →L[𝕜] E)}
-    (hK_ae : AEStronglyMeasurable K (volume : Measure ℝ)) {u : ℝ → E}
+    (hK_ae : ∀ x : E, AEStronglyMeasurable (fun η ↦ K η x) (volume : Measure ℝ)) {u : ℝ → E}
     (hu_ae : AEStronglyMeasurable u (volume : Measure ℝ)) (t : ℝ) :
     AEStronglyMeasurable (fun η : ℝ ↦ K η (u (t - η))) (volume : Measure ℝ) :=
-  (isBoundedBilinearMap_apply (𝕜 := 𝕜) (E := E) (F := E)).continuous.comp_aestronglyMeasurable
-    (hK_ae.prodMk (hu_ae.comp_quasiMeasurePreserving
-      (Measure.measurePreserving_sub_left volume t).quasiMeasurePreserving))
+  aestronglyMeasurable_clm_eval hK_ae (hu_ae.comp_quasiMeasurePreserving
+    (Measure.measurePreserving_sub_left volume t).quasiMeasurePreserving)
 
 private lemma integrable_clm_comp_sub {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-    {K : ℝ → (E →L[𝕜] E)} (hK_ae : AEStronglyMeasurable K (volume : Measure ℝ))
+    {K : ℝ → (E →L[𝕜] E)}
+    (hK_ae : ∀ x : E, AEStronglyMeasurable (fun η ↦ K η x) (volume : Measure ℝ))
     {φ : ℝ → ℝ} (hφ : Integrable φ (volume : Measure ℝ))
     (hK_le : ∀ η : ℝ, ‖K η‖ ≤ φ η) {u : ℝ → E}
     (hu_ae : AEStronglyMeasurable u (volume : Measure ℝ)) {M : ℝ}
@@ -204,7 +233,8 @@ private lemma integrable_clm_comp_sub {𝕜 E : Type*} [NontriviallyNormedField 
 
 private lemma continuous_opConv_kernel {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedSpace ℝ E]
-    {K : ℝ → (E →L[𝕜] E)} (hK_ae : AEStronglyMeasurable K (volume : Measure ℝ))
+    {K : ℝ → (E →L[𝕜] E)}
+    (hK_ae : ∀ x : E, AEStronglyMeasurable (fun η ↦ K η x) (volume : Measure ℝ))
     {φ : ℝ → ℝ} (hφ : Integrable φ (volume : Measure ℝ))
     (hK_le : ∀ η : ℝ, ‖K η‖ ≤ φ η) {g : ℝ → E}
     (hg_disc : {t : ℝ | ¬ ContinuousAt g t}.Countable)
@@ -230,7 +260,8 @@ private lemma continuous_opConv_kernel {𝕜 E : Type*} [NontriviallyNormedField
 
 private lemma isBoundedZAA_opConv_kernel {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedSpace ℝ E]
-    {K : ℝ → (E →L[𝕜] E)} (hK_ae : AEStronglyMeasurable K (volume : Measure ℝ))
+    {K : ℝ → (E →L[𝕜] E)}
+    (hK_ae : ∀ x : E, AEStronglyMeasurable (fun η ↦ K η x) (volume : Measure ℝ))
     {φ : ℝ → ℝ} (hφ : Integrable φ (volume : Measure ℝ))
     (hK_le : ∀ η : ℝ, ‖K η‖ ≤ φ η) {f : ℝ → E}
     (hf : IsBoundedZAlmostAutomorphic f) :
@@ -327,8 +358,9 @@ private noncomputable def scalarToOpKernel (Φ : ℝ → ℝ) (η : ℝ) : E →
 
 private lemma aestronglyMeasurable_scalarToOpKernel {Φ : ℝ → ℝ}
     (hΦ : Integrable Φ (volume : Measure ℝ)) :
-    AEStronglyMeasurable (scalarToOpKernel (E := E) Φ) (volume : Measure ℝ) :=
-  hΦ.aestronglyMeasurable.smul aestronglyMeasurable_const
+    ∀ x : E, AEStronglyMeasurable (fun η ↦ scalarToOpKernel (E := E) Φ η x)
+      (volume : Measure ℝ) :=
+  fun _ ↦ hΦ.aestronglyMeasurable.smul aestronglyMeasurable_const
 
 private lemma opNorm_scalarToOpKernel_le (Φ : ℝ → ℝ) (η : ℝ) :
     ‖scalarToOpKernel (E := E) Φ η‖ ≤ ‖Φ η‖ :=
@@ -539,12 +571,20 @@ theorem integrableOn_Ici_satisfies_volterra_decay {Φ : ℝ → ℝ}
 
 private lemma indicator_Ici_opKernel_props {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-    {R : ℝ → (E →L[𝕜] E)} (hR_ae : AEStronglyMeasurable R ((volume : Measure ℝ).restrict (Ici 0)))
+    {R : ℝ → (E →L[𝕜] E)}
+    (hR_ae : ∀ x : E, AEStronglyMeasurable (fun t ↦ R t x)
+      ((volume : Measure ℝ).restrict (Ici 0)))
     {φ : ℝ → ℝ} (hφ : IntegrableOn φ (Ici (0 : ℝ))) (hR_le : ∀ η ≥ 0, ‖R η‖ ≤ φ η) :
-    AEStronglyMeasurable ((Ici (0 : ℝ)).indicator R) (volume : Measure ℝ) ∧
+    (∀ x : E, AEStronglyMeasurable (fun η ↦ ((Ici (0 : ℝ)).indicator R) η x)
+        (volume : Measure ℝ)) ∧
       Integrable ((Ici (0 : ℝ)).indicator φ) (volume : Measure ℝ) ∧
       ∀ η : ℝ, ‖((Ici (0 : ℝ)).indicator R) η‖ ≤ ((Ici (0 : ℝ)).indicator φ) η :=
-  ⟨(aestronglyMeasurable_indicator_iff measurableSet_Ici).mpr hR_ae,
+  ⟨fun x ↦ by
+     have hind : (fun η : ℝ ↦ ((Ici (0 : ℝ)).indicator R) η x) =
+         (Ici (0 : ℝ)).indicator (fun η ↦ R η x) := by
+       ext η; by_cases hη : η ∈ Ici (0 : ℝ) <;> simp [hη]
+     rw [hind]
+     exact (aestronglyMeasurable_indicator_iff measurableSet_Ici).mpr (hR_ae x),
    hφ.integrable_indicator measurableSet_Ici,
    fun η ↦ by
      by_cases hη : 0 ≤ η
@@ -602,7 +642,9 @@ private lemma countable_not_continuousAt_indicator_Iic_zero {E : Type*} [NormedA
 
 private lemma continuousOn_Iic_zero_op_integral {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedSpace ℝ E]
-    {R : ℝ → (E →L[𝕜] E)} (hR_ae : AEStronglyMeasurable R ((volume : Measure ℝ).restrict (Ici 0)))
+    {R : ℝ → (E →L[𝕜] E)}
+    (hR_ae : ∀ x : E, AEStronglyMeasurable (fun t ↦ R t x)
+      ((volume : Measure ℝ).restrict (Ici 0)))
     {φ : ℝ → ℝ} (hφ : IntegrableOn φ (Ici (0 : ℝ))) (hR_le : ∀ η ≥ 0, ‖R η‖ ≤ φ η)
     {g : ℝ → E} (hg : IsBoundedZAlmostAutomorphic g) :
     ContinuousOn (fun t : ℝ ↦ ∫ s in Iic (0 : ℝ), R (t - s) (g s)) (Ici (0 : ℝ)) := by
@@ -633,7 +675,9 @@ private lemma continuousOn_Iic_zero_op_integral {𝕜 E : Type*} [NontriviallyNo
 
 private lemma continuousOn_opVolterra_vanishing {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedSpace ℝ E]
-    {R : ℝ → (E →L[𝕜] E)} (hR_ae : AEStronglyMeasurable R ((volume : Measure ℝ).restrict (Ici 0)))
+    {R : ℝ → (E →L[𝕜] E)}
+    (hR_ae : ∀ x : E, AEStronglyMeasurable (fun t ↦ R t x)
+      ((volume : Measure ℝ).restrict (Ici 0)))
     {φ : ℝ → ℝ} (hφ : IntegrableOn φ (Ici (0 : ℝ))) (hR_le : ∀ η ≥ 0, ‖R η‖ ≤ φ η)
     {h : ℝ → E} (hh : IsVanishingPCZ h) :
     ContinuousOn (fun t : ℝ ↦ opVolterraConvOp R h t) (Ici (0 : ℝ)) := by
@@ -678,7 +722,9 @@ private lemma continuousOn_opVolterra_vanishing {𝕜 E : Type*} [NontriviallyNo
 
 private lemma integrableOn_opVolterra_piece {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-    {R : ℝ → (E →L[𝕜] E)} (hR_ae : AEStronglyMeasurable R ((volume : Measure ℝ).restrict (Ici 0)))
+    {R : ℝ → (E →L[𝕜] E)}
+    (hR_ae : ∀ x : E, AEStronglyMeasurable (fun t ↦ R t x)
+      ((volume : Measure ℝ).restrict (Ici 0)))
     {φ : ℝ → ℝ} (hφ : IntegrableOn φ (Ici (0 : ℝ))) (hR_le : ∀ η ≥ 0, ‖R η‖ ≤ φ η)
     (t : ℝ) {u : ℝ → E} {s : Set ℝ} (hs : MeasurableSet s) (hs_le : ∀ x ∈ s, x ≤ t)
     (hu_ae : AEStronglyMeasurable u ((volume : Measure ℝ).restrict s))
@@ -687,17 +733,14 @@ private lemma integrableOn_opVolterra_piece {𝕜 E : Type*} [NontriviallyNormed
   obtain ⟨hR_ind_ae, hφ_ind, _⟩ := indicator_Ici_opKernel_props hR_ae hφ hR_le
   let R_ind := (Ici (0 : ℝ)).indicator R
   let φ_ind := (Ici (0 : ℝ)).indicator φ
-  have hR_sub_ae : AEStronglyMeasurable (fun x : ℝ ↦ R_ind (t - x))
-      ((volume : Measure ℝ).restrict s) :=
-    (hR_ind_ae.comp_quasiMeasurePreserving
+  have hR_sub_ae : ∀ v : E, AEStronglyMeasurable (fun x : ℝ ↦ R_ind (t - x) v)
+      ((volume : Measure ℝ).restrict s) := fun v ↦
+    ((hR_ind_ae v).comp_quasiMeasurePreserving
       (Measure.measurePreserving_sub_left volume t).quasiMeasurePreserving).mono_measure
       Measure.restrict_le_self
   have hmeas : AEStronglyMeasurable (fun x : ℝ ↦ R (t - x) (u x))
       ((volume : Measure ℝ).restrict s) := by
-    have h_app :=
-      (isBoundedBilinearMap_apply (𝕜 := 𝕜) (E := E) (F := E)).continuous.comp_aestronglyMeasurable
-        (hR_sub_ae.prodMk hu_ae)
-    refine h_app.congr ?_
+    refine (aestronglyMeasurable_clm_eval hR_sub_ae hu_ae).congr ?_
     filter_upwards [ae_restrict_mem hs] with x hx
     simp [R_ind, sub_nonneg.mpr (hs_le x hx)]
   refine (((hφ_ind.comp_sub_left t).mul_const M).integrableOn).mono' hmeas ?_
@@ -710,7 +753,9 @@ private lemma integrableOn_opVolterra_piece {𝕜 E : Type*} [NontriviallyNormed
 
 private lemma tendsto_opVolterra_vanishing {𝕜 E : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedSpace ℝ E]
-    {R : ℝ → (E →L[𝕜] E)} (hR_ae : AEStronglyMeasurable R ((volume : Measure ℝ).restrict (Ici 0)))
+    {R : ℝ → (E →L[𝕜] E)}
+    (hR_ae : ∀ x : E, AEStronglyMeasurable (fun t ↦ R t x)
+      ((volume : Measure ℝ).restrict (Ici 0)))
     {φ : ℝ → ℝ} (hφ : IntegrableOn φ (Ici (0 : ℝ))) (hR_le : ∀ η ≥ 0, ‖R η‖ ≤ φ η)
     (hwin : ∃ r₀ > 0, ∀ r > r₀, Tendsto (fun t : ℝ ↦ ∫ s in Ioc 0 r, ‖φ (t - s)‖) atTop (𝓝 0))
     {h : ℝ → E} (hh : IsVanishingPCZ h) :
@@ -799,7 +844,8 @@ private lemma tendsto_opVolterra_vanishing {𝕜 E : Type*} [NontriviallyNormedF
 private theorem isBoundedAsymptoticallyZAA_opVolterra_general {𝕜 E : Type*}
     [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedSpace ℝ E]
     {R : ℝ → (E →L[𝕜] E)}
-    (hR_meas : AEStronglyMeasurable R ((volume : Measure ℝ).restrict (Ici (0 : ℝ))))
+    (hR_meas : ∀ x : E, AEStronglyMeasurable (fun t ↦ R t x)
+      ((volume : Measure ℝ).restrict (Ici (0 : ℝ))))
     {φ : ℝ → ℝ} (hφ : IntegrableOn φ (Ici (0 : ℝ))) (hR_le : ∀ η ≥ 0, ‖R η‖ ≤ φ η)
     (htail : Tendsto (fun t : ℝ ↦ ∫ s in Ioi t, ‖φ s‖) atTop (𝓝 0))
     (hwin : ∃ r₀ > 0, ∀ r > r₀, Tendsto (fun t : ℝ ↦ ∫ s in Ioc 0 r, ‖φ (t - s)‖) atTop (𝓝 0))
@@ -878,14 +924,14 @@ theorem isBoundedAsymptoticallyZAlmostAutomorphic_volterraConv {E : Type*}
     · rw [volterraConvOp_apply_neg Φ f (not_le.mp ht),
         opVolterraConvOp_apply_neg _ f (not_le.mp ht)]
   rw [h_eq]
-  have hR_ae : AEStronglyMeasurable (scalarToOpKernel (E := E) Φ)
-      ((volume : Measure ℝ).restrict (Ici (0 : ℝ))) := by
+  have hR_ae : ∀ x : E, AEStronglyMeasurable (fun η ↦ scalarToOpKernel (E := E) Φ η x)
+      ((volume : Measure ℝ).restrict (Ici (0 : ℝ))) := fun x ↦ by
     refine (aestronglyMeasurable_indicator_iff measurableSet_Ici).mp ?_
-    have hind_eq : (Ici (0 : ℝ)).indicator (scalarToOpKernel (E := E) Φ) =
-        scalarToOpKernel (E := E) ((Ici (0 : ℝ)).indicator Φ) := by
+    have hind_eq : (Ici (0 : ℝ)).indicator (fun η ↦ scalarToOpKernel (E := E) Φ η x) =
+        fun η ↦ scalarToOpKernel (E := E) ((Ici (0 : ℝ)).indicator Φ) η x := by
       ext η; by_cases hη : 0 ≤ η <;> simp [scalarToOpKernel, hη]
     rw [hind_eq]
-    exact aestronglyMeasurable_scalarToOpKernel (hΦ.integrable_indicator measurableSet_Ici)
+    exact aestronglyMeasurable_scalarToOpKernel (hΦ.integrable_indicator measurableSet_Ici) x
   refine isBoundedAsymptoticallyZAA_opVolterra_general hR_ae (Integrable.norm hΦ)
     (fun η _ ↦ opNorm_scalarToOpKernel_le Φ η) ?_ ?_ hf
   · refine htail.congr fun t ↦ setIntegral_congr_fun measurableSet_Ioi fun s _ ↦ ?_
@@ -907,13 +953,15 @@ theorem isBoundedAsymptoticallyZAlmostAutomorphic_volterraConv_of_integrableOn {
     ⟨1, zero_lt_one, fun r hr ↦ hwin r (zero_lt_one.trans hr)⟩ hf
 
 /-- **Corollary (Section 3.4)**: if `(R(t))_{t ≥ 0}` is a strongly measurable family of bounded
-linear operators on `E` satisfying the exponential bound `‖R(t)‖ ≤ M e^{-ω t}` (`M ≥ 0, ω > 0`),
-then the operator-valued Volterra convolution `t ↦ ∫₀ᵗ R(t - s) f(s) ds` leaves invariant the space
-of bounded asymptotically `ℤ`-almost automorphic functions `ℤAAA(ℝ⁺; E)`. -/
+linear operators on `E` (i.e. `t ↦ R(t) x` is a.e. strongly measurable on `[0, ∞)` for every
+`x : E`) satisfying the exponential bound `‖R(t)‖ ≤ M e^{-ω t}` (`M ≥ 0, ω > 0`), then the
+operator-valued Volterra convolution `t ↦ ∫₀ᵗ R(t - s) f(s) ds` leaves invariant the space of
+bounded asymptotically `ℤ`-almost automorphic functions `ℤAAA(ℝ⁺; E)`. -/
 theorem isBoundedAsymptoticallyZAlmostAutomorphic_opVolterraConv {𝕜 E : Type*}
     [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedSpace ℝ E]
     {R : ℝ → (E →L[𝕜] E)}
-    (hR_meas : AEStronglyMeasurable R ((volume : Measure ℝ).restrict (Ici (0 : ℝ))))
+    (hR_meas : ∀ x : E, AEStronglyMeasurable (fun t ↦ R t x)
+      ((volume : Measure ℝ).restrict (Ici (0 : ℝ))))
     (hR_bd : ∃ M ≥ 0, ∃ ω > 0, ∀ t ≥ 0, ‖R t‖ ≤ M * Real.exp (-ω * t))
     {f : ℝ → E} (hf : IsBoundedAsymptoticallyZAlmostAutomorphic f) :
     IsBoundedAsymptoticallyZAlmostAutomorphic (opVolterraConvOp R f) := by

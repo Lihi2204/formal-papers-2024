@@ -18,7 +18,7 @@ import Mathlib.LinearAlgebra.Basis.SMul
 /-!
 # Basis and Gram-Matrix Equivalence for Hilbert-Valued Weighted Square-Root LASSO
 
-This module formalizes Remark `\label{basis-practical-soln}` (`\label{min-equiv}`) from
+This module formalizes Remark 6.7 (Eq. (6.15)) from
 Adcock, Brugiapaglia, Dexter, and Moraga (`arXiv:2404.03761v1`, Section 6.5):
 
 1. **Gram-matrix basis reformulation**:
@@ -30,9 +30,9 @@ Adcock, Brugiapaglia, Dexter, and Moraga (`arXiv:2404.03761v1`, Section 6.5):
 2. **Orthonormal specialization**:
    - `isGammaMinimizer_expandInBasis_iff_of_orthonormal` recovers the literal Euclidean mixed
      $\ell^{2,1}_w$ formulation when `Orthonormal ℝ (fun k ↦ (φ k : V))`.
-3. **Counterexample to literal `\label{min-equiv}` for non-orthonormal bases**:
+3. **Counterexample to literal Eq. (6.15) for non-orthonormal bases**:
    - `literal_min_equiv_nonorthonormal_counterexample` refutes the literal un-Gram-weighted penalty
-     $\sum_j w_j \sqrt{\sum_k Z_{jk}^2}$ in `\label{min-equiv}` on `EuclideanSpace ℝ (Fin 2)`
+     $\sum_j w_j \sqrt{\sum_k Z_{jk}^2}$ in Eq. (6.15) on `EuclideanSpace ℝ (Fin 2)`
      with basis `φ 0 = !₂[2, 0]`, `φ 1 = !₂[0, 1]` (`G = diag(4, 1)`), proving under standard
      Lean axioms that `Z_* = !![1 / 2, 0]` is an exact `0`-minimizer of the literal problem while
      its basis expansion is not a `0`-minimizer of `weightedSqrtLassoObj`.
@@ -94,7 +94,7 @@ theorem basisLassoObj_def {ι J : Type*} [Fintype ι] [Fintype J] {K : ℕ}
         Real.sqrt (∑ i, ∑ a, ∑ b, (A * Z - F) i a * G a b * (A * Z - F) i b) := by
   rfl
 
-/-- Literal coordinate objective printed in `\label{min-equiv}`:
+/-- Literal coordinate objective printed in Eq. (6.15):
 $\lambda \sum_j w_j \sqrt{\sum_k Z_{jk}^2} +$
 $\sqrt{\sum_{i,a,b} (AZ - F)_{ia} G_{ab} (AZ - F)_{ib}}$,
 which omits the Gram matrix `G` inside the $\ell^{2,1}_w$ penalty. -/
@@ -156,7 +156,7 @@ theorem weightedSqrtLassoObj_expandInBasis {ι J V : Type*} [Fintype ι] [Fintyp
   rw [weightedSqrtLassoObj_eq, basisLassoObj_def, hilbertWeightedL1Norm_expandInBasis, hf_eq,
     ← Real.sqrt_sq (hilbertL2Norm_nonneg _), hilbertL2Norm_sq_matActHilbert_sub_expandInBasis]
 
-/-- **Repaired `\label{min-equiv}` (`isGammaMinimizer_expandInBasis_iff`)**:
+/-- **Repaired Eq. (6.15) (`isGammaMinimizer_expandInBasis_iff`)**:
 For any basis `φ : Module.Basis (Fin K) ℝ V_h`, data `f i = expandInBasis (fun k ↦ (φ k : V)) F i`,
 and Gram matrix `G = Matrix.gramMatrix (𝕜 := ℝ) (fun k ↦ (φ k : V))`, `expandInBasis` of `Z` is
 a `γ`-minimizer of `weightedSqrtLassoObj w lam A f` over `V_h` if and only if `Z` is a
@@ -181,7 +181,7 @@ theorem isGammaMinimizer_expandInBasis_iff {ι J V : Type*} [Fintype ι] [Fintyp
     obtain ⟨Z', rfl⟩ := exists_expandInBasis_of_mem φ hz
     simpa only [weightedSqrtLassoObj_expandInBasis w lam A _ hf] using hmat Z'
 
-/-- **Orthonormal specialization of `\label{min-equiv}`**:
+/-- **Orthonormal specialization of Eq. (6.15)**:
 When `φ` is an orthonormal basis of `V_h`, `expandInBasis` of `Z` is a `γ`-minimizer of
 `weightedSqrtLassoObj w lam A f` over `V_h` if and only if `Z` is a `γ`-minimizer of the literal
 Euclidean $\ell^{2,1}_w$ + Frobenius square-root LASSO objective. -/
@@ -218,7 +218,7 @@ theorem isGammaMinimizer_expandInBasis_iff_of_orthonormal {ι J V : Type*} [Fint
 
 end BasisEquivalence
 
-/-! ### 2. Counterexample refuting literal `\label{min-equiv}` for non-orthonormal bases -/
+/-! ### 2. Counterexample refuting literal Eq. (6.15) for non-orthonormal bases -/
 
 section Counterexample
 
@@ -352,11 +352,11 @@ private lemma ce_zero_isMin {V : Type*} [NormedAddCommGroup V] [InnerProductSpac
     simp only [Fin.sum_univ_one, Matrix.cons_val_zero, one_mul]
   rw [hl2_lhs, hl1]; linarith [norm_nonneg (z 0)]
 
-/-- **Counterexample refuting literal `\label{min-equiv}` for non-orthonormal bases**:
+/-- **Counterexample refuting literal Eq. (6.15) for non-orthonormal bases**:
 On `V = EuclideanSpace ℝ (Fin 2)` with `V_h = ⊤`, basis `φ 0 = !₂[2, 0]`, `φ 1 = !₂[0, 1]`
 (so `G = diag(4, 1) ≠ 1`), `lam = 3 / 2`, `w = ![1]`, `A = !![1]`, `F = !![1 / 2, 0]`, and
 `f = expandInBasis φ F = ![!₂[1, 0]]`, the matrix `Z_* = !![1 / 2, 0]` is an exact `0`-minimizer
-of the literal objective `\label{min-equiv}` (attaining value `3 / 4 < 1`), whereas
+of the literal objective Eq. (6.15) (attaining value `3 / 4 < 1`), whereas
 `expandInBasis φ Z_*` fails to be a `0`-minimizer of `weightedSqrtLassoObj w lam A f`
 (attaining `3 / 2 > 1 = weightedSqrtLassoObj w lam A f 0`, where `expandInBasis φ 0 = 0` is an
 exact `0`-minimizer). -/

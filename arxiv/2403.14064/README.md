@@ -1,16 +1,18 @@
-# Lean4Lean: Verifying a Typechecker for Lean, in Lean (`arXiv:2403.14064`)
+# Lean4Lean: Towards a Verified Typechecker for Lean, in Lean (`arXiv:2403.14064`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the base type theory, typing and definitional equality judgment,
 global environment model, structural metatheory, and conjectured-property corollaries from
-Mario Carneiro, *Lean4Lean: Verifying a Typechecker for Lean, in Lean* (`arXiv:2403.14064`),
+Mario Carneiro, *Lean4Lean: Towards a Verified Typechecker for Lean, in Lean* (`arXiv:2403.14064`),
 proved strictly under standard Lean axioms.
 
 ## Source & Attribution
 
-- **Title**: *Lean4Lean: Verifying a Typechecker for Lean, in Lean*
+- **Title**: *Lean4Lean: Towards a Verified Typechecker for Lean, in Lean*
 - **Author(s)**: Mario Carneiro
 - **Copyright**: Copyright © 2024 Mario Carneiro (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.14064 (`arXiv:2403.14064`)
+- **Source**: https://arxiv.org/abs/2403.14064 (`arXiv:2403.14064v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -37,7 +39,6 @@ formalized inside `namespace Papers.arxiv_2403_14064`:
   predicates (Conjectures 2.7, 2.9, 2.10), all proved consequences (Corollary 2.8(1)–(3) and
   Corollary 2.11(1)–(3)), and unconditional non-degenerate joint-hypothesis witnesses
   (`sampleEnv_ordered`, `joint_nonvacuity_metatheory`, `joint_nonvacuity_instDF`).
-- [`../arxiv-2403.14064.lean`](Papers/arxiv_2403_14064/): Top-level re-export module.
 
 ## Conditional Hypotheses
 
@@ -99,7 +100,8 @@ formalized inside `namespace Papers.arxiv_2403_14064`:
    (`inferLambda`, `RecM`, the Coquand–Abel nontermination illustration), prose discussions of
    inductive types and structure eta, runtime benchmarks comparing `lean4checker` and `lean4lean`
    (`fig:comparison`), and related work, without stating formal mathematical theorems. In
-   Section 4 (`main.tex:558-559,625`), `VInductDecl` is explicitly noted as unfinished future work,
+   Sections 4–5 (`main.tex:558-560,625`), `VInductDecl` is explicitly noted as unfinished future
+   work and `quot` is sketched informally in prose (relying on inductive propositional equality),
    so `VDecl` formalizes the five completely specified core declarations (`block`, `axiom`,
    `opaque`, `def`, `example`), while inductive and quotient extensions are supported at the
    `VEnv.Ordered` level via sequences of `const` and `defeq` additions.

@@ -53,7 +53,7 @@ closed-form Hilbert-projection nodal primal solvers.
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2407.14917v1`, Section 4,
+In `main.tex` (`arXiv:2407.14917v2`, Section 4,
 `\label{Sec: Control_Development}`, lines 131–218):
 - Eq. (7) (`\label{MPC_main}`, lines 133–140): `mpcObjective`, `mpcFeasibleSet`,
   `mpcFirstStepRef`, `convex_mpcFeasibleSet`, `isClosed_mpcFeasibleSet`,

@@ -1,11 +1,13 @@
 # Noncommutative Donoho–Stark–Elad–Bruckstein–Ricaud–Torrésani Uncertainty Principle
 
-Lean 4 formalization of K. Mahesh Krishna, *"Noncommutative Donoho-Stark-Elad-Bruckstein-Ricaud-Torr\'{e}sani Uncertainty Principle"*, `arXiv:2406.08504v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of K. Mahesh Krishna, *"Noncommutative Donoho-Stark-Elad-Bruckstein-Ricaud-Torr\'{e}sani Uncertainty Principle"*, `arXiv:2406.08504v2`.
 
 ## Formalization Notes
 
 - **Author**: K. Mahesh Krishna
-- **Source**: `arXiv:2406.08504v1` (`https://arxiv.org/abs/2406.08504`)
+- **Source**: `arXiv:2406.08504v2` (`https://arxiv.org/abs/2406.08504`)
 
 None.
 
@@ -14,14 +16,14 @@ None.
 - **Title**: *Noncommutative Donoho-Stark-Elad-Bruckstein-Ricaud-Torr\'{e}sani Uncertainty Principle*
 - **Author(s)**: K. Mahesh Krishna
 - **Copyright**: Copyright © 2024 K. Mahesh Krishna (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.08504 (`arXiv:2406.08504v1`, version `arXiv:2406.08504v1`); arXiv math.OA (2024)
+- **Source**: https://arxiv.org/abs/2406.08504 (`arXiv:2406.08504v2`, version `arXiv:2406.08504v2`); arXiv math.OA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-Every definition, construction, lemma, theorem, and conjecture in the compiled preprint `arXiv:2406.08504v1` (`UNCERTAINTY.tex`) is formalized inside `namespace Papers.arxiv_2406_08504` and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems or unproved assumptions:
+Every definition, construction, lemma, theorem, and conjecture in the compiled preprint `arXiv:2406.08504v2` (`UNCERTAINTY.tex`) is formalized inside `namespace Papers.arxiv_2406_08504` and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems or unproved assumptions:
 
 - **Section 1 (Classical Finite-Dimensional Support Uncertainty & Hilbert $C^*$-Modules)**:
   - Unitary discrete Fourier transform (`discreteFourierTransform`, `euclideanDFT`) and the Donoho–Stark uncertainty principle (`donoho_stark_uncertainty`, `donoho_stark_uncertainty_euclidean`).

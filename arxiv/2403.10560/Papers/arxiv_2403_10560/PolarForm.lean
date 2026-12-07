@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ittetsu Uchiyama, Chihiro Tsutake, Keita
    Takahashi, Toshiaki Fujii, "Holographic Phase Retrieval via Wirtinger Flow: Cartesian Form
-   with Auxiliary Amplitude", arXiv:2403.10560 (v1), https://arxiv.org/abs/2403.10560, DOI:
+   with Auxiliary Amplitude", arXiv:2403.10560 (v3), https://arxiv.org/abs/2403.10560, DOI:
    https://doi.org/10.1364/OE.523855. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 This module formalizes the polar-form Wirtinger flow (WFPF) baseline and the auxiliary-amplitude
 hologram representation from Sections 2 and 3.1 of Uchiyama, Tsutake, Takahashi, and Fujii
-(`arXiv:2403.10560v1`).
+(`arXiv:2403.10560v3`).
 
 ## Main declarations
 

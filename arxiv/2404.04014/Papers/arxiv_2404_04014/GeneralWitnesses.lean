@@ -18,7 +18,7 @@ import Mathlib.Data.Nat.Choose.Vandermonde
 
 Concrete domain instantiations validating the hypotheses of the ranked-poset operator framework in
 Florian Schreier-Aigner, *Growth diagram proofs for the Littlewood identities*, `arXiv:2404.04014v1`
-(`Littlewood_revisited.tex`, Section 4, `\label{sec:vier}`), under
+(`Littlewood_revisited.tex`, Section 4), under
 standard Lean axioms.
 
 ## Main declarations

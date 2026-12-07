@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Linard Hoessly, "Impossibility results for
    equating the Youden Index with average scoring rules and Tjur $R^2$-like metrics",
-   arXiv:2411.05391 (v1), https://arxiv.org/abs/2411.05391v1. Original paper copyright (c) 2024
+   arXiv:2411.05391 (v4), https://arxiv.org/abs/2411.05391v4. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -79,7 +79,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-From `arxiv_v14_Impossibility_Tjur_Youden.tex` (`arXiv:2411.05391v1`,
+From `arxiv_v14_Impossibility_Tjur_Youden.tex` (`arXiv:2411.05391v4`,
 Section 2):
 
 - $2 \times 2$ contingency table (lines 228–236): `countTP`, `countFP`, `countFN`, `countTN`,
@@ -102,7 +102,7 @@ Section 2):
 ## Formalization Notes
 
 - Section 2, equations `\label{gen_score_applied}` and `\label{gen_Tjur_applied}` (lines 270–277
-  of `arxiv_v14_Impossibility_Tjur_Youden.tex`, `arXiv:2411.05391v1`): in the contingency table
+  of `arxiv_v14_Impossibility_Tjur_Youden.tex`, `arXiv:2411.05391v4`): in the contingency table
   (lines 230–236), $c$ counts observations with $(f_c(x_i) = 0, y_i = 1)$ and $d$ counts
   observations with $(f_c(x_i) = 0, y_i = 0)$. Consequently, in $Av_S((g_p(x_i), y_i)_{i \in [n]})$
   and $Ev_S((g_p(x_i), y_i)_{i \in [n]})$, the $c$ observations have outcome argument $1$

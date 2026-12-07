@@ -37,11 +37,11 @@ import Mathlib.Tactic.Ring
 
 Formalization of Section 3 of *PosSLP and Sum of Squares* (`arXiv:2403.00115`):
 
-- `isTwoSoS_nat_iff` and `not_isTwoSoS_iff` (`thm:twososchar`, Dudley 2012 §18):
+- `isTwoSoS_nat_iff` and `not_isTwoSoS_iff` (Theorem 3.1, Dudley 2012 §18):
   characterization of sums of two squares via prime factors `p ≡ 3 (mod 4)` (direct recall
   of Mathlib's `Nat.eq_sq_add_sq_iff`).
-- `equSLP_reduces_twoSoSSLP` (`lem:2sosseqslphard`): `EquSLP ≤_P TwoSoSSLP`.
-- `posSLP_mem_NPWithOracle_twoSoSSLP_of_cramer` (`thm:2soshard`): assuming the Generalized
+- `equSLP_reduces_twoSoSSLP` (Lemma 3.1): `EquSLP ≤_P TwoSoSSLP`.
+- `posSLP_mem_NPWithOracle_twoSoSSLP_of_cramer` (Theorem 1.5): assuming the Generalized
   Cramér Conjecture A (`GeneralizedCramerConjectureA`), `PosSLP ∈ NP^{TwoSoSSLP}`.
 -/
 
@@ -51,7 +51,7 @@ namespace Papers.arxiv_2403_00115
 
 open Cslib.Complexity IntSLP Turing.MultiTapeTM
 
-/-! ### Characterization of Sums of Two Squares (`thm:twososchar`) -/
+/-! ### Characterization of Sums of Two Squares (Theorem 3.1) -/
 
 /-- A natural number `n` is a sum of two integer squares iff every prime `p ≡ 3 (mod 4)` has
 even exponent in the prime factorization of `n`. -/
@@ -84,7 +84,7 @@ theorem isTwoSoS_nat_iff (n : ℕ) :
     rw [← hfac_eq_padic hqp]
     exact h hqp hq3
 
-/-- **Theorem (`thm:twososchar`, Dudley 2012 §18)**: An integer `n > 1` is not a sum of two
+/-- **Theorem 3.1 (Dudley 2012 §18)**: An integer `n > 1` is not a sum of two
 squares iff its prime-power decomposition contains a prime `p ≡ 3 (mod 4)` to an odd power. -/
 theorem not_isTwoSoS_iff {n : ℕ} (_hn : 1 < n) :
     ¬ IsTwoSoS (n : ℤ) ↔ ∃ p : ℕ, p.Prime ∧ p % 4 = 3 ∧ Odd (n.factorization p) := by
@@ -106,7 +106,7 @@ theorem not_isTwoSoS_of_neg {N : ℤ} (hN : N < 0) : ¬ IsTwoSoS N := by
   rintro ⟨a, b, rfl⟩
   nlinarith [sq_nonneg a, sq_nonneg b]
 
-/-! ### `EquSLP ≤_P TwoSoSSLP` (`lem:2sosseqslphard`) -/
+/-! ### `EquSLP ≤_P TwoSoSSLP` (Lemma 3.1) -/
 
 /-- For every nonzero integer `N`, `3 * (N^2)^2` is not a sum of two squares. -/
 private theorem not_isTwoSoS_three_mul_pow_four {N : ℤ} (hN : N ≠ 0) :
@@ -141,7 +141,7 @@ theorem computableInPolyTime_equToTwoSoSGadget :
     ((ComputableInPolyTime.const (IntSLP.ofNatBinary 3)).prod
       (IntSLP.computableInPolyTime_sq.comp IntSLP.computableInPolyTime_sq))
 
-/-- **Lemma (`lem:2sosseqslphard`)**: `EquSLP ≤_P TwoSoSSLP`. -/
+/-- **Lemma 3.1**: `EquSLP ≤_P TwoSoSSLP`. -/
 theorem equSLP_reduces_twoSoSSLP :
     PolyTimeReducible encIntSLP encIntSLP EquSLP TwoSoSSLP := by
   refine ⟨equToTwoSoSGadget, computableInPolyTime_equToTwoSoSGadget, fun P => ?_⟩
@@ -151,7 +151,7 @@ theorem equSLP_reduces_twoSoSSLP :
   · intro h0; rw [h0]; exact ⟨0, 0, by norm_num⟩
   · intro h2; by_contra hne; exact not_isTwoSoS_three_mul_pow_four hne h2
 
-/-! ### Conditional Hardness `PosSLP ∈ NP^{TwoSoSSLP}` (`thm:2soshard`) -/
+/-! ### Conditional Hardness `PosSLP ∈ NP^{TwoSoSSLP}` (Theorem 1.5) -/
 
 /-- Elementary bound `(Real.log t) ^ 2 ≤ 16 * Real.sqrt t` for `t ≥ 1`. -/
 private theorem log_sq_le_sixteen_mul_sqrt {t : ℝ} (ht : 1 ≤ t) :
@@ -298,7 +298,7 @@ private theorem exists_prime_mod_four_eq_one_in_window (hCram : GeneralizedCrame
   have hdiff_nat : p - p_prev ≤ 2 ^ (3 * s) := by exact_mod_cast hdiff_le
   exact ⟨p, hp_spec.1, hp_spec.2.1, hp_spec.2.2, by omega⟩
 
-/-- **Theorem (`thm:2soshard`)**: Assuming Generalized Cramér Conjecture A (`conj:gencramconj`),
+/-- **Theorem 1.5**: Assuming Generalized Cramér Conjecture A (Conjecture 3.1),
 `PosSLP ∈ NP^{TwoSoSSLP}`. -/
 theorem posSLP_mem_NPWithOracle_twoSoSSLP_of_cramer (hCram : GeneralizedCramerConjectureA) :
     PosSLP ∈ NPWithOracle (encIntSLP '' TwoSoSSLP) encIntSLP := by

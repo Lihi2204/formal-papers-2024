@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
   Title: Deep Koopman-layered Model with Universal Property Based on Toeplitz Matrices
   Authors: Yuka Hashimoto, Tomoharu Iwata
-  Source: https://arxiv.org/abs/2410.02199 (arXiv:2410.02199v1)
+  Source: https://arxiv.org/abs/2410.02199 (arXiv:2410.02199v3)
   Copyright: Copyright (c) 2025 Yuka Hashimoto, Tomoharu Iwata (retained under CC BY 4.0)
   Source license: CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)
   Disclaimer: Provided without warranties (https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -25,7 +25,7 @@ import TauCeti.Probability.Distributions.Rademacher.Basic
 # Rademacher Complexity and PAC Generalization Bound for Deep Koopman-Layered Models
 
 This module formalizes Section 5 and the Rademacher generalization derivation of Appendix E.2
-(`ap:generalization_details`) of Hashimoto–Iwata (`arXiv:2410.02199v1`), building on the weighted
+(`ap:generalization_details`) of Hashimoto–Iwata (`arXiv:2410.02199v3`), building on the weighted
 Fourier RKHS in `Papers.«arxiv-2410.02199».RKHS`, strictly inside
 `namespace Papers.«arxiv-2410.02199»`.
 
@@ -42,7 +42,7 @@ Fourier RKHS in `Papers.«arxiv-2410.02199».RKHS`, strictly inside
   `prop_generalization_log_sign_counterexample`,
   `prop_generalization_unbounded_sup_counterexample`,
   `prop_generalization_nonlipschitz_counterexample`: counterexamples on genuine deep Koopman
-  loss classes to the literal discrepancies in `prop:generalization` (`arXiv:2410.02199v1`
+  loss classes to the literal discrepancies in `prop:generalization` (`arXiv:2410.02199v3`
   L488–499).
 
 ## Source correspondence (`main_arXiv_neurips.tex`, `v1`)
@@ -55,7 +55,7 @@ Fourier RKHS in `Papers.«arxiv-2410.02199».RKHS`, strictly inside
 
 ## Formalization notes
 
-In `arXiv:2410.02199v1` L488–499 (`prop:generalization`), the displayed generalization bound omits
+In `arXiv:2410.02199v3` L488–499 (`prop:generalization`), the displayed generalization bound omits
 `+` before the Rademacher term, writes `log(δ / 2) < 0` inside the square root for `δ ∈ (0, 1]`
 instead of `log(2 / δ)`, takes an unconstrained supremum over `L_1, ..., L_J ∈ T(N, ℂ)` (which is
 infinite whenever `N` contains a nonzero frequency), and omits the real-output projection, factor

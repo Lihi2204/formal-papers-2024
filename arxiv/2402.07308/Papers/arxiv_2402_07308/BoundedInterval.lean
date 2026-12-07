@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Harald Hanche-Olsen and Helge Holden,
-"The Aubin-Lions-Dubinskii theorems on compactness in Bochner spaces", arXiv:2402.07308 (v1),
+"The Aubin-Lions-Dubinskii theorems on compactness in Bochner spaces", arXiv:2402.07308 (v2),
 https://arxiv.org/abs/2402.07308 (published in Pure and Applied Functional Analysis, Vol. 9,
 No. 5, pp. 1133-1144, 2024). Original paper copyright (c) 2024 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.Constructions.EuclideanSpace
 # Compactness for Bochner Spaces Based on Bounded Intervals
 
 This module formalizes Section 3 of Harald Hanche-Olsen and Helge Holden,
-*"The Aubin–Lions–Dubinskiĭ theorems on compactness in Bochner spaces"* (`arXiv:2402.07308v1`).
+*"The Aubin–Lions–Dubinskiĭ theorems on compactness in Bochner spaces"* (`arXiv:2402.07308v2`).
 
 Specializing Bochner `Lᵖ` spaces (`1 ≤ p < ∞`) to a bounded time interval `(0, T)` modeled as
 `Lp B p (volume.restrict (Set.Ioo 0 T))`, we establish:
@@ -80,24 +80,24 @@ Specializing Bochner `Lᵖ` spaces (`1 ≤ p < ∞`) to a bounded time interval 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.07308v1`), Section 3:
+Corresponds to `main.tex` (`arXiv:2402.07308v2`), Section 3:
 * Section 3 overview (lines 777–781, 800–801) — `extendByZeroEuclideanIoo`,
   `isLpEquivanishing_extendByZeroEuclideanIoo`, `MemLpCone.extendByZeroIoo`,
   `lpGaugeNorm_extendByZeroIoo`, `totallyBounded_interval_of_compactlyGaugedCone`.
-* `\label{def:LP-eci}` — `isIntervalLpEquicontinuous_bochner_iff`.
-* `\label{prop:contint}` — `isLpEquicontinuous_zeroExtend_of_isBounded`,
+* Definition 3.1 (`main.tex:787–792`) — `isIntervalLpEquicontinuous_bochner_iff`.
+* Proposition 3.2 (`main.tex:803–810`) — `isLpEquicontinuous_zeroExtend_of_isBounded`,
   `isLpEquicontinuous_extendByZeroEuclideanIoo_of_isBounded`.
-* `\label{lemma:normtrans}` — `isIntervalL1Equicontinuous_normRpow_of_isBounded`.
-* `\label{thm:cjl}` — `isIntervalLpEquicontinuous_of_memLpCone_of_compatible`,
+* Lemma 3.3 (`main.tex:814–818`) — `isIntervalL1Equicontinuous_normRpow_of_isBounded`.
+* Theorem 3.4 (`main.tex:892–904`) — `isIntervalLpEquicontinuous_of_memLpCone_of_compatible`,
   `totallyBounded_interval_cjl`, `exists_nontrivial_interval_cjl_witness`.
 
 ## Formalization Notes
 
-None. (In `\label{thm:cjl}`, the `$L^p$-equivanishing in $L^p(0, T; B)$` clause is automatically
+None. (In Theorem 3.4, the `$L^p$-equivanishing in $L^p(0, T; B)$` clause is automatically
 satisfied after zero extension from `(0, T)` by `isLpEquivanishing_extendByZeroIoo`, so
 `totallyBounded_interval_cjl` omits that redundant hypothesis; moreover, transferring interval
 `Lᵖ`-equicontinuity from `Y` to `B` on `(0, T)` via the nonlinear Ehrling inequality prior to zero
-extension establishes `\label{thm:cjl}` in full generality without requiring boundedness in
+extension establishes Theorem 3.4 in full generality without requiring boundedness in
 `Lᵖ(0, T; Y)`.)
 -/
 

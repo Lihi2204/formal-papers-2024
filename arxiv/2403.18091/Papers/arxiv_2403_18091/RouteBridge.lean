@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Sarah K. Schaumann, Abhishake Kundu, Juan
    C. Pina-Pardo, Matthias Winkenbach, Ricardo A. Gatica, Stephan M. Wagner, Timothy I. Matis,
    "The flying sidekick traveling salesman problem with multiple drops: A simple and effective
-   heuristic approach", arXiv:2403.18091 (v1), https://arxiv.org/abs/2403.18091. Original paper
+   heuristic approach", arXiv:2403.18091 (v4), https://arxiv.org/abs/2403.18091. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Exact translation from feasible MD-SPP tour partitions `IsTourPartition` to sync
 truck-drone tandem routes `IsFeasibleFstspRoute`, proving preservation of total completion time,
 exact customer visitation order, uniqueness of the generating TSP tour, leg-level capacity and
 endurance feasibility, route chaining, and strict physical endpoint distinctness, from
-Schaumann et al. (`arXiv:2403.18091v1`).
+Schaumann et al. (`arXiv:2403.18091v4`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Schaumann et al. (`arXiv:2403.18091v1`).
 
 - **Depot-to-depot sortie endpoints (`\label{sec:problem_definition}` vs. `\label{alg:1}`)**
   (`02_Mainmatter/2_Literature_Review.tex`, lines 61–63, and `02_Mainmatter/3_Heuristic.tex`,
-  lines 172–204; `arXiv:2403.18091v1`): Positions `0` and `n + 1` both denote depot `0`.
+  lines 172–204; `arXiv:2403.18091v4`): Positions `0` and `n + 1` both denote depot `0`.
   `isFeasibleFstspRoute_partitionToFstspRoute` translates every MD-SPP tour partition to a feasible
   FSTSP-MD route, while `hasDistinctEndpoints_of_mem_partitionToFstspRoute` and
   `hasDistinctEndpoints_of_two_le_length` establish `FstspLeg.HasDistinctEndpoints` whenever no

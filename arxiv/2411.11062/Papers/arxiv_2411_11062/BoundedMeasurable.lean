@@ -47,14 +47,14 @@ kernels.
 
 ## Source correspondence
 
-Corresponds to `opt.tex` (`arXiv:2411.11062v2`), Section 2.1, plus shared irreducibility
+Corresponds to `opt.tex` (`arXiv:2411.11062v3`), Section 2.1, plus shared irreducibility
 definitions from Sections 3.2, 4.1–4.3, and 5.4:
 - Markov operator (Section 2.1): `Papers.arxiv_2411_11062.markovOp`.
 - Lemma 2.1: `Papers.arxiv_2411_11062.BoundedMeasurable.pointEval_nonneg`,
   `Papers.arxiv_2411_11062.BoundedMeasurable.pointEval_ne_zero`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped BoundedContinuousFunction ENNReal NNReal Topology
@@ -95,7 +95,7 @@ lemma measurable (f : BoundedMeasurable X) : Measurable (f : X → ℝ) := f.mea
 lemma bounded (f : BoundedMeasurable X) : ∃ C : ℝ, ∀ x : X, |f x| ≤ C := f.bounded'
 
 /-- Construct a `BoundedMeasurable` function from measurability and an explicit uniform bound. -/
-def ofBound (f : X → ℝ) (hm : Measurable f) (C : ℝ) (hC : ∀ x, |f x| ≤ C) :
+@[expose] def ofBound (f : X → ℝ) (hm : Measurable f) (C : ℝ) (hC : ∀ x, |f x| ≤ C) :
     BoundedMeasurable X where
   toFun := f
   measurable' := hm
@@ -259,14 +259,14 @@ instance instNormedSpace : NormedSpace ℝ (BoundedMeasurable X) where
     exact mul_le_mul_of_nonneg_left (abs_apply_le_norm f x) (abs_nonneg a)
 
 /-- Constant function in `BoundedMeasurable X`. -/
-def const (c : ℝ) : BoundedMeasurable X :=
+@[expose] def const (c : ℝ) : BoundedMeasurable X :=
   ofBound (fun _ ↦ c) measurable_const |c| (fun _ ↦ le_rfl)
 
 @[simp, grind =]
 lemma const_apply (c : ℝ) (x : X) : (const c : BoundedMeasurable X) x = c := rfl
 
 /-- Pointwise absolute value in `BoundedMeasurable X`. -/
-def abs (f : BoundedMeasurable X) : BoundedMeasurable X :=
+@[expose] def abs (f : BoundedMeasurable X) : BoundedMeasurable X :=
   ofBound (fun x ↦ |f x|) (continuous_abs.measurable.comp f.measurable) ‖f‖
     (fun x ↦ by rw [abs_abs]; exact abs_apply_le_norm f x)
 
@@ -274,7 +274,7 @@ def abs (f : BoundedMeasurable X) : BoundedMeasurable X :=
 lemma abs_apply (f : BoundedMeasurable X) (x : X) : f.abs x = |f x| := rfl
 
 /-- Pointwise maximum of two functions in `BoundedMeasurable X`. -/
-def max (f g : BoundedMeasurable X) : BoundedMeasurable X :=
+@[expose] def max (f g : BoundedMeasurable X) : BoundedMeasurable X :=
   ofBound (fun x ↦ Max.max (f x) (g x)) (f.measurable.max g.measurable) (‖f‖ + ‖g‖) fun x ↦ by
     rcases le_total (f x) (g x) with h | h
     · rw [max_eq_right h]
@@ -286,7 +286,7 @@ def max (f g : BoundedMeasurable X) : BoundedMeasurable X :=
 lemma max_apply (f g : BoundedMeasurable X) (x : X) : f.max g x = Max.max (f x) (g x) := rfl
 
 /-- Indicator function of a measurable set as an element of `BoundedMeasurable X`. -/
-def indicator (s : Set X) (hs : MeasurableSet s) : BoundedMeasurable X :=
+@[expose] def indicator (s : Set X) (hs : MeasurableSet s) : BoundedMeasurable X :=
   ofBound (s.indicator 1) (measurable_const.indicator hs) 1 (fun x ↦ by
     by_cases hx : x ∈ s <;> simp [hx])
 
@@ -302,7 +302,7 @@ instance instPartialOrder : PartialOrder (BoundedMeasurable X) where
 
 lemma le_iff {f g : BoundedMeasurable X} : f ≤ g ↔ ∀ x, f x ≤ g x := Iff.rfl
 
-lemma abs_nonneg (f : BoundedMeasurable X) : (0 : BoundedMeasurable X) ≤ f.abs :=
+lemma abs_nonneg (f : BoundedMeasurable X) : 0 ≤ f.abs :=
   fun x ↦ _root_.abs_nonneg (f x)
 
 @[simp]
@@ -370,7 +370,7 @@ section ContinuousEmbedding
 variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X] [OpensMeasurableSpace X]
 
 /-- Canonical embedding of a bounded continuous function into `BoundedMeasurable X`. -/
-def ofContinuous (f : X →ᵇ ℝ) : BoundedMeasurable X :=
+@[expose] def ofContinuous (f : X →ᵇ ℝ) : BoundedMeasurable X :=
   ofBound f f.continuous.measurable ‖f‖ fun x ↦ by
     simpa [Real.norm_eq_abs] using f.norm_coe_le_norm x
 
@@ -424,7 +424,7 @@ section PointEvaluation
 variable {X : Type*} [MeasurableSpace X]
 
 /-- Point evaluation functional $\delta_x(w) = w(x)$ on $b\mathsf{X}$. -/
-def pointEval (x : X) : BoundedMeasurable X →L[ℝ] ℝ :=
+@[expose] def pointEval (x : X) : BoundedMeasurable X →L[ℝ] ℝ :=
   LinearMap.mkContinuous
     { toFun := fun f : BoundedMeasurable X ↦ f x
       map_add' := fun _ _ ↦ rfl
@@ -437,12 +437,12 @@ def pointEval (x : X) : BoundedMeasurable X →L[ℝ] ℝ :=
 @[simp, grind =]
 lemma pointEval_apply (x : X) (f : BoundedMeasurable X) : pointEval x f = f x := rfl
 
-/-- Point evaluation is positive: $w \ge 0 \implies \delta_x(w) \ge 0$ (Lemma `l:pe`). -/
+/-- Point evaluation is positive: $w \ge 0 \implies \delta_x(w) \ge 0$ (Lemma 2.1). -/
 theorem pointEval_nonneg (x : X) {f : BoundedMeasurable X} (hf : 0 ≤ f) : 0 ≤ pointEval x f :=
   hf x
 
 /-- Every point evaluation functional is nonzero since $\delta_x(\mathbf{1}) = 1 \ne 0$
-(Lemma `l:pe`). -/
+(Lemma 2.1). -/
 theorem pointEval_ne_zero (x : X) : pointEval x ≠ 0 := by
   intro h
   have h1 : pointEval x 1 = 0 := by simp [h]
@@ -464,8 +464,8 @@ lemma BoundedMeasurable.integrable (μ : Measure X) [IsFiniteMeasure μ]
   exact f.abs_apply_le_norm x
 
 /-- The Markov operator $(Qf)(x) = \int f(x')\,Q(x, \mathrm{d}x')$ on $b\mathsf{X}$ induced by
-a Markov transition kernel $Q$ (Equation `eq:mo`). -/
-def markovOp (Q : Kernel X X) [IsMarkovKernel Q] :
+a Markov transition kernel $Q$ (Equation (2)). -/
+@[expose] def markovOp (Q : Kernel X X) [IsMarkovKernel Q] :
     BoundedMeasurable X →L[ℝ] BoundedMeasurable X :=
   LinearMap.mkContinuous
     { toFun := fun f : BoundedMeasurable X ↦
@@ -521,7 +521,7 @@ lemma markovOp_comp (R Q : Kernel X X) [IsMarkovKernel R] [IsMarkovKernel Q]
   simp only [markovOp_apply]
   exact Kernel.integral_comp (f.integrable ((R ∘ₖ Q) x))
 
-instance isMarkovKernel_pow (Q : Kernel X X) [IsMarkovKernel Q] (n : ℕ) :
+theorem isMarkovKernel_pow (Q : Kernel X X) [IsMarkovKernel Q] (n : ℕ) :
     IsMarkovKernel (Q ^ n) := by
   induction n with
   | zero => rw [_root_.pow_zero]; change IsMarkovKernel Kernel.id; infer_instance
@@ -537,6 +537,7 @@ theorem markovOp_pow_apply (Q : Kernel X X) [IsMarkovKernel Q] (n : ℕ)
     change f x = ∫ x', f x' ∂(Kernel.id x)
     rw [Kernel.id_apply, integral_dirac' f.toFun x f.measurable.stronglyMeasurable]
   | succ n ih =>
+    have : IsMarkovKernel (Q ^ n) := isMarkovKernel_pow Q n
     rw [pow_succ', pow_succ]
     change markovOp Q ((markovOp Q ^ n) f) x = ∫ x', f x' ∂(((Q ^ n) ∘ₖ Q) x)
     rw [markovOp_apply]
@@ -561,7 +562,7 @@ def IsLatticeIdeal {X : Type*} [MeasurableSpace X]
     (I : Submodule ℝ (BoundedMeasurable X)) : Prop :=
   ∀ ⦃f g : BoundedMeasurable X⦄, f ∈ I → g.abs ≤ f.abs → g ∈ I
 
-@[simp, grind =]
+@[grind =]
 lemma isLatticeIdeal_iff {X : Type*} [MeasurableSpace X]
     {I : Submodule ℝ (BoundedMeasurable X)} :
     IsLatticeIdeal I ↔ ∀ ⦃f g : BoundedMeasurable X⦄, f ∈ I → g.abs ≤ f.abs → g ∈ I :=
@@ -574,7 +575,7 @@ def IsInvariantSubmodule {X : Type*} [MeasurableSpace X]
     (I : Submodule ℝ (BoundedMeasurable X)) : Prop :=
   ∀ ⦃f : BoundedMeasurable X⦄, f ∈ I → K f ∈ I
 
-@[simp, grind =]
+@[grind =]
 lemma isInvariantSubmodule_iff {X : Type*} [MeasurableSpace X]
     {K : BoundedMeasurable X →L[ℝ] BoundedMeasurable X}
     {I : Submodule ℝ (BoundedMeasurable X)} :
@@ -587,7 +588,7 @@ def IsPositiveCLM {X : Type*} [MeasurableSpace X]
     (K : BoundedMeasurable X →L[ℝ] BoundedMeasurable X) : Prop :=
   ∀ ⦃f : BoundedMeasurable X⦄, 0 ≤ f → 0 ≤ K f
 
-@[simp, grind =]
+@[grind =]
 lemma isPositiveCLM_iff {X : Type*} [MeasurableSpace X]
     {K : BoundedMeasurable X →L[ℝ] BoundedMeasurable X} :
     IsPositiveCLM K ↔ ∀ ⦃f : BoundedMeasurable X⦄, 0 ≤ f → 0 ≤ K f :=
@@ -606,7 +607,7 @@ lemma isIrreducibleCLM_def {X : Type*} [MeasurableSpace X]
     IsIrreducibleCLM K ↔ IsPositiveCLM K ∧
       ∀ I : Submodule ℝ (BoundedMeasurable X), IsLatticeIdeal I → IsInvariantSubmodule K I →
         I = ⊥ ∨ I = ⊤ :=
-  Iff.rfl
+  by rfl
 
 /-- A Markov transition kernel $Q$ on $\mathsf{X}$ is strongly irreducible when its Markov
 operator on $b\mathsf{X}$ is irreducible in the Banach-lattice sense. -/
@@ -614,7 +615,7 @@ def IsStronglyIrreducible {X : Type*} [MeasurableSpace X]
     (Q : Kernel X X) [IsMarkovKernel Q] : Prop :=
   IsIrreducibleCLM (markovOp Q)
 
-@[simp, grind =]
+@[grind =]
 lemma isStronglyIrreducible_iff {X : Type*} [MeasurableSpace X]
     (Q : Kernel X X) [IsMarkovKernel Q] :
     IsStronglyIrreducible Q ↔ IsIrreducibleCLM (markovOp Q) :=
@@ -637,7 +638,7 @@ def IsOpenSetIrreducible {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
     (Q : Kernel X X) : Prop :=
   ∀ x y : X, IsReachable Q x y
 
-@[simp, grind =]
+@[grind =]
 lemma isOpenSetIrreducible_iff {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
     {Q : Kernel X X} :
     IsOpenSetIrreducible Q ↔ ∀ x y : X, IsReachable Q x y :=
@@ -673,7 +674,7 @@ $Q^m(x, \{y\}) > 0$ for some $m \in \mathbb{N}$. -/
 def IsAccessible {X : Type*} [MeasurableSpace X] (Q : Kernel X X) (x y : X) : Prop :=
   ∃ m : ℕ, 0 < ((Q ^ m) x) {y}
 
-@[simp, grind =]
+@[grind =]
 lemma isAccessible_iff {X : Type*} [MeasurableSpace X] {Q : Kernel X X} {x y : X} :
     IsAccessible Q x y ↔ ∃ m : ℕ, 0 < ((Q ^ m) x) {y} :=
   Iff.rfl

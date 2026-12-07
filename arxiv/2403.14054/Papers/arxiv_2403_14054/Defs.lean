@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Santiago Badia, Wei Li, Alberto F. Martín,
-   "Adaptive Finite Element Interpolated Neural Networks", arXiv:2403.14054 (v1),
-   https://arxiv.org/abs/2403.14054v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Adaptive Finite Element Interpolated Neural Networks", arXiv:2403.14054 (v2),
+   https://arxiv.org/abs/2403.14054v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import PaperLib.NumericalAnalysis.FiniteElement.SaddlePoint.PetrovGalerki
 # Continuous and Petrov–Galerkin Weak Formulations and Discrete Riesz Residuals
 
 This module formalizes Sections 2.1–2.2 and the discrete Riesz/basis residual operators of
-Section 2.4 of Badia, Li, and Martín (`arXiv:2403.14054v1`), establishing the continuous lifted
+Section 2.4 of Badia, Li, and Martín (`arXiv:2403.14054v2`), establishing the continuous lifted
 weak PDE problem, continuous and discrete inf–sup well-posedness, the discrete finite element
 residual `R_h`, its discrete Riesz projection `r_h = B_h⁻¹ R_h`, coordinate residual vectors,
 and spectrally equivalent Riesz preconditioning.
@@ -36,7 +36,7 @@ and spectrally equivalent Riesz preconditioning.
 
 ## Source correspondence
 
-- `method.tex` (`arXiv:2403.14054v1`):
+- `method.tex` (`arXiv:2403.14054v2`):
   - `\label{subsec:method-contprob}`,
     `\label{eq:conv_diff_react_weak_residual}`: `restrictedForm`, `shiftedRhs`, `liftedState`,
     `IsWeakSolution`, `pdeResidual`, `pdeResidual_eq_zero_iff`, `existsUnique_weakSolution`,

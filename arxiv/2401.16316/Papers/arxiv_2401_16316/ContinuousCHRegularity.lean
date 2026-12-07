@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amanda E. Diegel, Cheng Wang, Steven M.
    Wise, "Convergence Analysis of a Preconditioned Steepest Descent Solver for the Cahn-Hilliard
-   Equation with Logarithmic Potential", arXiv:2401.16316 (v1),
-   https://arxiv.org/abs/2401.16316v1. Original paper copyright (c) 2024 the author(s), licensed
+   Equation with Logarithmic Potential", arXiv:2401.16316 (v2),
+   https://arxiv.org/abs/2401.16316v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -44,7 +44,7 @@ on $[0, T] \times \mathbb{T}^2$.
 
 ## Source correspondence
 
-- `psd_final.tex` (arXiv:2401.16316v1), Sections 2.2, 2.3:
+- `psd_final.tex` (arXiv:2401.16316v2), Sections 2.2, 2.3:
   Sobolev/Taylor/PDE consequences of `\label{assumption:regularity.1}` and
   `\label{assumption:separation}`.
 

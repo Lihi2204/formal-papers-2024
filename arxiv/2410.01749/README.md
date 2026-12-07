@@ -1,5 +1,7 @@
 # Fully Coupled Nonlinear FBS$\bigtriangleup$Es: Solvability and LQ Control Insights (`arXiv:2410.01749`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Zhipeng Niu, Qingxin Meng, Xun Li, and Maoning Tang, *Fully Coupled Nonlinear FBS$\bigtriangleup$Es: Solvability and LQ Control Insights* (`arXiv:2410.01749v2`, first submitted October 2024, revised 2025-07-31; compiled source `FBSDE2500801new.tex`), exported via [`Papers/arxiv_2410_01749.lean`](Papers/arxiv_2410_01749/) inside `namespace Papers.arxiv_2410_01749`.
 
 ## Formalization Scope

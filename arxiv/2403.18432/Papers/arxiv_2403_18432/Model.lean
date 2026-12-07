@@ -34,38 +34,38 @@ local $D$-optimality, and the sensitivity and directional-derivative functions.
 
 ## Main declarations
 
-* `Papers.«arxiv-2403.18432».regVec`: regression vector $\mathbf{f}(x) = (1, x)^\top$.
-* `Papers.«arxiv-2403.18432».poissonMean`, `Papers.«arxiv-2403.18432».poissonRegressionKernel`,
-  `Papers.«arxiv-2403.18432».poissonRegressionJointLaw`: conditional Poisson response model and
+* `Papers.arxiv_2403_18432.regVec`: regression vector $\mathbf{f}(x) = (1, x)^\top$.
+* `Papers.arxiv_2403_18432.poissonMean`, `Papers.arxiv_2403_18432.poissonRegressionKernel`,
+  `Papers.arxiv_2403_18432.poissonRegressionJointLaw`: conditional Poisson response model and
   joint covariate-response law.
-* `Papers.«arxiv-2403.18432».designOfDensity`, `Papers.«arxiv-2403.18432».indicatorDesign`,
-  `Papers.«arxiv-2403.18432».pointDesign`, `Papers.«arxiv-2403.18432».IsCovariateDensity`,
-  `Papers.«arxiv-2403.18432».HasFiniteTiltMoment`, `Papers.«arxiv-2403.18432».IsSubsamplingDesign`:
+* `Papers.arxiv_2403_18432.designOfDensity`, `Papers.arxiv_2403_18432.indicatorDesign`,
+  `Papers.arxiv_2403_18432.pointDesign`, `Papers.arxiv_2403_18432.IsCovariateDensity`,
+  `Papers.arxiv_2403_18432.HasFiniteTiltMoment`, `Papers.arxiv_2403_18432.IsSubsamplingDesign`:
   covariate law, exponential-tilt moment condition, and bounded continuous subsampling designs.
-* `Papers.«arxiv-2403.18432».elemInfo`, `Papers.«arxiv-2403.18432».designMoment`,
-  `Papers.«arxiv-2403.18432».designInfoMatrix`, `Papers.«arxiv-2403.18432».stdDet`: elemental and
+* `Papers.arxiv_2403_18432.elemInfo`, `Papers.arxiv_2403_18432.designMoment`,
+  `Papers.arxiv_2403_18432.designInfoMatrix`, `Papers.arxiv_2403_18432.stdDet`: elemental and
   design Fisher information matrices, tilted moments, standardized determinant, positive
   definiteness, and explicit inverse formula.
-* `Papers.«arxiv-2403.18432».IsLocallyDOptimalSubsampling`,
-  `Papers.«arxiv-2403.18432».IsLocallyDOptimalAtSlope`,
-  `Papers.«arxiv-2403.18432».sensitivityQuad`, `Papers.«arxiv-2403.18432».sensitivity`,
-  `Papers.«arxiv-2403.18432».directionalDerivD`, `Papers.«arxiv-2403.18432».traceSensitivity`:
+* `Papers.arxiv_2403_18432.IsLocallyDOptimalSubsampling`,
+  `Papers.arxiv_2403_18432.IsLocallyDOptimalAtSlope`,
+  `Papers.arxiv_2403_18432.sensitivityQuad`, `Papers.arxiv_2403_18432.sensitivity`,
+  `Papers.arxiv_2403_18432.directionalDerivD`, `Papers.arxiv_2403_18432.traceSensitivity`:
   local $D$-optimality, intercept invariance, sensitivity function, and directional derivative.
 
 ## Source correspondence
 
 From `ManuskriptPoisson.tex`:
 
-- Section 2 (`\label{sec:model}`, lines 147–175): `regVec`, `poissonMean`,
+- Section 2 (Model Specification, lines 147–175): `regVec`, `poissonMean`,
   `poissonRegressionKernel`, `poissonRegressionJointLaw`, `IsCovariateDensity`,
   `HasFiniteTiltMoment`.
-- Section 3 (`\label{sec:design}`, lines 187–262): `designOfDensity`, `indicatorDesign`,
+- Section 3 (Subsampling Design, lines 187–262): `designOfDensity`, `indicatorDesign`,
   `covariateCdf`, `covariateQuantile`, `covariateUpperQuantile`, `IsSubsamplingDesign`,
   `elemInfo`, `designMoment`, `designInfoMatrix`, `stdDet`, `IsLocallyDOptimalSubsampling`,
   `IsLocallyDOptimalAtSlope`, `sensitivityQuad`, `sensitivity`.
-- Remark 3.1 (`\label{remark:beta0}`, lines 238–242): `isLocallyDOptimalSubsampling_iff_of_eq_snd`,
+- Remark 3.1 (lines 238–242): `isLocallyDOptimalSubsampling_iff_of_eq_snd`,
   `isLocallyDOptimalSubsampling_iff_atSlope`.
-- Appendix A (`\section{Proofs}`, lines 830–843): `pointDesign`, `directionalDerivD`,
+- Appendix A (Proofs, lines 830–843): `pointDesign`, `directionalDerivD`,
   `traceSensitivity`, `hasDerivAt_log_det_designInfoMatrix_segment`,
   `traceSensitivity_eq_mul_sensitivity`, `directionalDerivD_designOfDensity`.
 -/
@@ -834,7 +834,7 @@ theorem designInfoMatrix_posDef {f_X : ℝ → ℝ} {α : ℝ} {f_ξ : ℝ → �
     linarith [sq_nonneg (m₀ * v 0 + m₁ * v 1)]
 
 /-- Explicit inverse formula for $\mathbf{M}(\xi, \boldsymbol{\beta})^{-1}$ (Section 3,
-eq. `\label{eq:info-inverse-linear}`). -/
+lines 215–223). -/
 theorem designInfoMatrix_inv {f_X : ℝ → ℝ} {α : ℝ} {f_ξ : ℝ → ℝ}
     (β : Fin 2 → ℝ) (hf : IsCovariateDensity f_X) (hm : HasFiniteTiltMoment f_X (β 1))
     (hξ : IsSubsamplingDesign f_X α f_ξ) (hα : 0 < α) :
@@ -858,7 +858,7 @@ theorem designInfoMatrix_inv {f_X : ℝ → ℝ} {α : ℝ} {f_ξ : ℝ → ℝ}
 
 /-! ### 5. Intercept Invariance (Remark 3.1) and Sensitivity Function Properties -/
 
-/-- Remark 3.1 (`\label{remark:beta0}`): local $D$-optimality depends only on the slope $\beta_1$
+/-- Remark 3.1 (lines 238–242): local $D$-optimality depends only on the slope $\beta_1$
 and is invariant under changes of the intercept $\beta_0$. -/
 theorem isLocallyDOptimalSubsampling_iff_atSlope {f_X : ℝ → ℝ} {α : ℝ}
     (β : Fin 2 → ℝ) (hf : IsCovariateDensity f_X) (hm : HasFiniteTiltMoment f_X (β 1))
@@ -933,8 +933,9 @@ theorem traceSensitivity_eq_mul_sensitivity {f_X : ℝ → ℝ} {α : ℝ} {f_ξ
     sensitivity_eq_quadForm β hf hm hξ hα x, elemInfo_def, Matrix.mul_smul, Matrix.trace_smul,
     smul_eq_mul, poissonMean_eq, ProbabilityTheory.trace_mul_elemInfoMatrix, dotProduct_comm]
 
-/-- Counterexample witness for Erratum 1: for any $\alpha \in (0, 1)$, the Appendix A formula
-`traceSensitivity` differs from the Section 3 formula `sensitivity` at every $x \in \mathbb{R}$. -/
+/-- Counterexample witness for the Section 3 vs. Appendix A sensitivity factor: for any
+$\alpha \in (0, 1)$, the Appendix A formula `traceSensitivity` differs from the Section 3 formula
+`sensitivity` at every $x \in \mathbb{R}$. -/
 theorem traceSensitivity_ne_sensitivity_of_lt_one {f_X : ℝ → ℝ} {α : ℝ} {f_ξ : ℝ → ℝ}
     (β : Fin 2 → ℝ) (hf : IsCovariateDensity f_X) (hm : HasFiniteTiltMoment f_X (β 1))
     (hξ : IsSubsamplingDesign f_X α f_ξ) (hα0 : 0 < α) (hα1 : α < 1) (x : ℝ) :

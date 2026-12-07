@@ -1,5 +1,7 @@
 # On Profinite Groups Admitting a Word with Only Few Values
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Pavel Shumyatsky
 - **Source**: `arXiv:2401.15707` (*Monatshefte für Mathematik*, 2024,
   DOI `10.1007/s00605-024-01967-x`; staged LaTeX source at `main.tex`)

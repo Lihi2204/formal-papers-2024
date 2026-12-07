@@ -1,5 +1,7 @@
 # On the Hartree--Fock Eigenvalue Problem (`arXiv:2408.07708`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This section records the mathematical discrepancies, missing hypotheses, regularity adjustments, and minor typographical issues identified while formalizing R. A. Zalik, *On the Hartree--Fock Eigenvalue Problem* (`f.tex`, `arXiv:2408.07708`, updated 2025-11-14). Equation numbers below follow the compiled numbering of `f.tex` (Eqs. (1)–(14); the display in Theorem 6(a) at `f.tex:540–542` is unnumbered). Each falsifiable discrepancy has a corresponding counterexample or discrepancy theorem (proved under standard Lean axioms) in `Papers.arxiv_2408_07708.Errata` or `Papers.arxiv_2408_07708.PoissonErrata`.
@@ -40,7 +42,7 @@ This section records the mathematical discrepancies, missing hypotheses, regular
 - **Title**: *On the Hartree-Fock Eigenvalue Problem*
 - **Author(s)**: Richard A. Zalik (`R. A. Zalik`)
 - **Copyright**: Copyright © 2025 Richard A. Zalik (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.07708 (`arXiv:2408.07708`); arXiv math.CA (2025, updated 2025-11-14)
+- **Source**: https://arxiv.org/abs/2408.07708 (`arXiv:2408.07708v3`); arXiv math.CA (2025, updated 2025-11-14)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and formalization notes are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

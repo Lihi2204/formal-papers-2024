@@ -1,14 +1,16 @@
-# Minimization of the Pseudospectral Abscissa of a Quadratic Matrix Polynomial (`arXiv:2409.04297v2`)
+# Minimization of the Pseudospectral Abscissa of a Quadratic Matrix Polynomial (`arXiv:2409.04297v3`)
 
-Lean 4 formalization of Volker Mehrmann and Emre Mengi, *"Minimization of the Pseudospectral Abscissa of a Quadratic Matrix Polynomial"* (`arXiv:2409.04297v2`, SIAM Journal on Scientific Computing, 2026, DOI: `10.1137/24m1692071`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
-All definitions, intermediate lemmas, main theorems, concrete damping-optimization models, joint non-vacuity witnesses, and source-discrepancy counterexamples are formalized inside `namespace Papers.arxiv_2409_04297` and proved with zero `sorry`s strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Two minor statement discrepancies in `arXiv:2409.04297v2` (vertical-scan root splitting in `alg:criss-cross` and local uniform boundedness in `thm:poly_psa_der` / `thm:poly_red_psa_der` / `thm:hermite_interpolate`) are documented with concrete `Fin 2` counterexamples and amended theorems in `## Formalization Notes`.
+Lean 4 formalization of Volker Mehrmann and Emre Mengi, *"Minimization of the Pseudospectral Abscissa of a Quadratic Matrix Polynomial"* (`arXiv:2409.04297v3`, SIAM Journal on Scientific Computing, 2026, DOI: `10.1137/24m1692071`).
+
+All definitions, intermediate lemmas, main theorems, concrete damping-optimization models, joint non-vacuity witnesses, and source-discrepancy counterexamples are formalized inside `namespace Papers.arxiv_2409_04297` and proved with zero `sorry`s strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Two minor statement discrepancies in `arXiv:2409.04297v3` (vertical-scan root splitting in `alg:criss-cross` and local uniform boundedness in `thm:poly_psa_der` / `thm:poly_red_psa_der` / `thm:hermite_interpolate`) are documented with concrete `Fin 2` counterexamples and amended theorems in `## Formalization Notes`.
 
 ## Formalization Notes
 
-Source: Volker Mehrmann and Emre Mengi, *"Minimization of the Pseudospectral Abscissa of a Quadratic Matrix Polynomial"*, `arXiv:2409.04297v2` (`MehM24_SISC_rev2-arXiv.tex`, published in SIAM Journal on Scientific Computing, 2026, DOI: `10.1137/24m1692071`).
+Source: Volker Mehrmann and Emre Mengi, *"Minimization of the Pseudospectral Abscissa of a Quadratic Matrix Polynomial"*, `arXiv:2409.04297v3` (`MehM24_SISC_rev2-arXiv.tex`, published in SIAM Journal on Scientific Computing, 2026, DOI: `10.1137/24m1692071`).
 
-Two statement discrepancies were identified in the compiled `arXiv:2409.04297v2` source. Both are repairable without sacrificing any downstream results: for each item, a formal counterexample to the literal formulation and a amended theorem recovering the full intended conclusion are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Two statement discrepancies were identified in the compiled `arXiv:2409.04297v3` source. Both are repairable without sacrificing any downstream results: for each item, a formal counterexample to the literal formulation and a amended theorem recovering the full intended conclusion are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
@@ -37,7 +39,7 @@ Two statement discrepancies were identified in the compiled `arXiv:2409.04297v2`
 - **Title**: *Minimization of the Pseudospectral Abscissa of a Quadratic Matrix Polynomial*
 - **Author(s)**: Volker Mehrmann, Emre Mengi
 - **Copyright**: Copyright © 2026 Volker Mehrmann, Emre Mengi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.04297 (`arXiv:2409.04297v2`); DOI: https://doi.org/10.1137/24m1692071; SIAM Journal on Scientific Computing
+- **Source**: https://arxiv.org/abs/2409.04297 (`arXiv:2409.04297v3`); DOI: https://doi.org/10.1137/24m1692071; SIAM Journal on Scientific Computing
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

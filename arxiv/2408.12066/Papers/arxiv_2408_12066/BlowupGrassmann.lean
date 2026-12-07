@@ -26,14 +26,13 @@ Tata, *Rank-$N$ Dimer Models on Surfaces* (`arXiv:2408.12066v1`):
    `prod_blowupChain_flanked_grassmann_kasteleyn`)**: specializes
    `ExteriorAlgebra.prod_blowupChain_grassmann` to `κ := (Γ.B × Fin N) ⊕ (Γ.W × Fin N)` to
    extract `(-1) ^ (r - 1)` for `r` consecutive reference-edge visits (`main.tex:874–915`).
-2. **Blowup alternating-cycle & doubled-edge sign identities
-   (`lem:grassmann_equals_winding_blowup`)**: specializes
+2. **Blowup alternating-cycle & doubled-edge sign identities (Lemma 5)**: specializes
    `ExteriorAlgebra.prod_alternatingCycle_grassmann`, checks the `m = 1` doubled-edge case, and
    matches both the scalar coefficient (`alternatingCycle_blowup_grassmann_coeff_eq_loopSpinSign`)
    and the full Grassmann alternating-cycle product
    (`prod_alternatingCycle_grassmann_blowup_eq_loopSpinSign`) on
    `BlowupAlternatingCycle Γ R₀ N m` against `PoincareHopf.loopSpinSign (C.relativeWinding ε)`.
-3. **Global blowup Grassmann pair evaluation (`eq:higher_rank_grassmann_sign_claim`, Eq. (38))**:
+3. **Global blowup Grassmann pair evaluation (Eq. (38))**:
    defines `blowupGrassmannProd` and `refBlowupConjGrassmannProd`, proves the global sign
    factorization `blowupGrassmannProd_eq_refSignN_mul_monomial`, shows reference sign cancellation
    in `blowupPairGrassmann_eq_sign`, evaluates the paired Berezin integral
@@ -71,9 +70,7 @@ Tata, *Rank-$N$ Dimer Models on Surfaces* (`arXiv:2408.12066v1`):
 
 ## Source correspondence
 
-- `main.tex`, `arXiv:2408.12066v1`, Section IV.B
-  (lines 825–960, Lemma `\ref{lem:grassmann_equals_winding_blowup}`,
-  Eq. `\ref{eq:higher_rank_grassmann_sign_claim}`).
+- `main.tex`, `arXiv:2408.12066v1`, Section IV.B (lines 825–960, Lemma 5, Eq. (38)).
 -/
 
 public section
@@ -277,7 +274,7 @@ theorem prod_blowupChain_flanked_grassmann_kasteleyn
   ring
 
 /-- **Blowup alternating-cycle Grassmann sign identity**
-(`lem:grassmann_equals_winding_blowup`, `main.tex:845–860`): on
+(Lemma 5, `main.tex:845–860`): on
 `κ := (Γ.B × Fin N) ⊕ (Γ.W × Fin N)`, an alternating cycle of `m ≥ 1` steps extracts
 `(-1)^(m + 1) * ∏ k, ε(eEven k) * ε(eOdd k)`. -/
 theorem prod_alternatingCycle_grassmann_blowup
@@ -330,7 +327,7 @@ theorem prod_doubledEdge_grassmann_blowup
     Fin.prod_univ_one, Nat.reduceAdd, neg_one_sq, units_int_cast_sq_bg, one_smul] at h
   exact h
 
-/-- **Blowup winding-to-Grassmann sign matching** (`lem:grassmann_equals_winding_blowup`,
+/-- **Blowup winding-to-Grassmann sign matching** (Lemma 5,
 `main.tex:845–860`): for any blowup alternating cycle `C : BlowupAlternatingCycle Γ R₀ N m`,
 the Grassmann cycle coefficient equals `(PoincareHopf.loopSpinSign (C.relativeWinding ε) : R)`,
 where `C.relativeWinding ε` is the `PoincareHopf.relativeWinding` of the continuous Section II.B
@@ -346,7 +343,7 @@ theorem alternatingCycle_blowup_grassmann_coeff_eq_loopSpinSign
   simpa using hcast.symm
 
 /-- **Blowup alternating-cycle Grassmann equals winding**
-(`lem:grassmann_equals_winding_blowup`, `main.tex:845–860`): for any blowup alternating cycle
+(Lemma 5, `main.tex:845–860`): for any blowup alternating cycle
 `C : BlowupAlternatingCycle Γ R₀ N m`, the Grassmann product along `C` equals
 `(PoincareHopf.loopSpinSign (C.relativeWinding ε) : R)` times the ordered vertex monomial
 `∏ k, (ψ_{b_k} ψ̄_{b_k})(ψ_{w_k} ψ̄_{w_k})`. -/
@@ -747,7 +744,7 @@ private lemma list_ofFn_prod_eq_noncommProd_univ_bg {R V : Type*} [CommRing R] [
     (c (Sum.inl (bIdx p.1, p.2)) : ExteriorAlgebra R V) * c (Sum.inr (wIdx p.1, p.2))).prod = _
   rw [h1, hprodC]; exact coe_finset_prod_center_bg Finset.univ c hcomm
 
-/-- **Global blowup Grassmann sign identity** (`eq:higher_rank_grassmann_sign_claim`, Eq. (38),
+/-- **Global blowup Grassmann sign identity** (Eq. (38),
 `main.tex:827–833`): `blowupGrassmannProd` equals the global reference sign `refSignN` times
 `(-1)^s = M.blowupSign R.ciliation * (-1)^q_η([M ⊔ ℛ̃])` times the ordered Grassmann monomial. -/
 theorem blowupGrassmannProd_eq_refSignN_mul_monomial
@@ -863,7 +860,7 @@ theorem berezinIntegral_blowupPairGrassmann_eq_sign
     ExteriorAlgebra.berezinPairInt_prod_univ b, smul_eq_mul, mul_one]
 
 /-- **Exponential Berezin integral representation of `det(K_η(Φ))`** over any `ℚ`-algebra `S`
-(`main.tex:825–835`, Prop. `\ref{prop:grassmanInt_equals_det}`). -/
+(`main.tex:825–835`, Proposition 7). -/
 theorem berezinIntegral_twistedKasteleyn_nilpotentExp_eq_det
     {S V : Type*} [CommRing S] [Algebra ℚ S] [AddCommGroup V] [Module S V]
     {Γ : BipartiteRibbonGraph.{u}} {n N : ℕ}

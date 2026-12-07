@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Robert Christian Subroto, "Wedderburn decomposition of commutative semisimple group algebras using
-the Combinatorial Nullstellensatz", arXiv:2406.11436 (v1), https://arxiv.org/abs/2406.11436.
+the Combinatorial Nullstellensatz", arXiv:2406.11436 (v2), https://arxiv.org/abs/2406.11436.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -49,7 +49,7 @@ extensions, and the complete worked calculation for $\mathcal{C}_{(5, 5)/\mathbb
 
 ## Source correspondence
 
-- `CiA_paper4_v1.tex` (`arXiv:2406.11436v1`, lines 903–955 and
+- `CiA_paper4_v1.tex` (`arXiv:2406.11436v2`, lines 903–955 and
   1072–1128):
   - Section 4.3, Theorem 4.6 (`\label{THM:equivalence_group_actions}`, lines 903–950):
     `CirculantRing.isSemisimpleRing_iff_forall_coprime_fintypeCard`,
@@ -69,7 +69,7 @@ extensions, and the complete worked calculation for $\mathcal{C}_{(5, 5)/\mathbb
 
 ## Formalization Notes
 
-- In `arXiv:2406.11436v1`, Section 4.4, Theorem 4.13 (`\label{THM:Wedderburn_finite_field}`,
+- In `arXiv:2406.11436v2`, Section 4.4, Theorem 4.13 (`\label{THM:Wedderburn_finite_field}`,
   lines 1074–1079), the multiplicity $\eta_{\vec{m}/\mathbb{F}_q}(\vec{d})$ is written with
   numerator $\prod_{i=1}^n \varphi(m_i)$ rather than $\prod_{i=1}^n \varphi(m_i / d_i)$ (see
   `CirculantRing.finiteField_wedderburn_unedited_counterexample`, where for $m = (5, 5)$, $q = 2$,

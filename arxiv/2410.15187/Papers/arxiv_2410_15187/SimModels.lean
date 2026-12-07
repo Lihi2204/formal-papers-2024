@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhrubajyoti Ghosh, Tucker McElroy,
    Soumendra Lahiri, "Polyspectral Mean Estimation of General Nonlinear Processes",
-   arXiv:2410.15187 (v1, arXiv:2410.15187v1), https://arxiv.org/abs/2410.15187. Original paper
+   arXiv:2410.15187 (v1, arXiv:2410.15187v2), https://arxiv.org/abs/2410.15187. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,9 +15,9 @@ public import PaperLib.Statistics.TimeSeries.ARMAFilter
 import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
-# Sections 5.1 & 5.2 AR(2) and ARMA(2,1) Simulation Models (`arXiv:2410.15187v1`)
+# Sections 5.1 & 5.2 AR(2) and ARMA(2,1) Simulation Models (`arXiv:2410.15187v2`)
 
-Formalizes the linear simulation processes from Sections 5.1 and 5.2 of `arXiv:2410.15187v1`
+Formalizes the linear simulation processes from Sections 5.1 and 5.2 of `arXiv:2410.15187v2`
 under standard Lean axioms:
 - `ar2Poly`, `arma21MAPoly`, `ar2Filter`, `arma21Filter`, Lyapunov stability of `ar2Companion`,
   exact difference equations (`ar2_difference_ae`, `arma21_difference_ae`), transfer functions

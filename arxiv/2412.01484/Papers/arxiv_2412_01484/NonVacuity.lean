@@ -22,7 +22,9 @@ This module provides unconditional non-degenerate joint-hypothesis witnesses for
   `IsHintikkaBranch.objRepl_iff`, `IsHintikkaBranch.atNom_iff`, and `branchModel_sat_of_mem` /
   `branchModel_not_sat_of_neg_mem` on a non-trivial 2-world, 2-object saturated branch;
 - `ClosedTabWithCut .tchflkPrimeAtBot` and `cut_admissible_tchflkPrimeAtBot` via an explicit
-  `ClosedTabWithCut.cut` derivation.
+  `ClosedTabWithCut.cut` derivation;
+- `completeness_frameClass_set` and `craig_interpolation_frameClass_set` on an infinite set of
+  nominal-free pure hybrid sentences (`frameClass_acyclic_infinite_witness`).
 -/
 
 public section
@@ -205,5 +207,192 @@ theorem cut_admissible_tchflkPrimeAtBot_witness :
       rw [List.mem_singleton] at hG; subst hG
       exact .closed _ (by simp)
   exact ⟨hsent, hj, hcut, cut_admissible_tchflkPrimeAtBot hsent.noFreeBinders ⟨0, hj, hcut⟩⟩
+
+/-- Iterated future operator $\mathsf{F}^n \varphi$. -/
+@[expose] def iterFuture {Pred : ℕ → Type _} {Cons : Type _} {Nom : Type _} :
+    ℕ → Form Pred Cons Nom → Form Pred Cons Nom
+  | 0, φ => φ
+  | n + 1, φ => .future (iterFuture n φ)
+
+@[simp] lemma iterFuture_zero {Pred : ℕ → Type _} {Cons : Type _} {Nom : Type _}
+    (φ : Form Pred Cons Nom) : iterFuture 0 φ = φ := rfl
+
+@[simp] lemma iterFuture_succ {Pred : ℕ → Type _} {Cons : Type _} {Nom : Type _}
+    (n : ℕ) (φ : Form Pred Cons Nom) :
+    iterFuture (n + 1) φ = .future (iterFuture n φ) := rfl
+
+/-- Family of acyclic pure-hybrid axioms $\downarrow_0 \neg \mathsf{F}^{n+1} 0$. -/
+@[expose] def acyclicPureAxiom {Pred : ℕ → Type _} {Cons : Type _} {Nom : Type _} (n : ℕ) :
+    Form Pred Cons Nom :=
+  .down 0 (.neg (iterFuture (n + 1) (.tenseAtom (.tvar 0))))
+
+lemma acyclicPureAxiom_def {Pred : ℕ → Type _} {Cons : Type _} {Nom : Type _} (n : ℕ) :
+    (acyclicPureAxiom n : Form Pred Cons Nom) =
+      .down 0 (.neg (iterFuture (n + 1) (.tenseAtom (.tvar 0)))) := rfl
+
+private lemma iterFuture_injective_tenseAtom :
+    Function.Injective (fun n : ℕ ↦
+      (iterFuture n (.tenseAtom (.tvar 0)) : Form (fun _ : ℕ ↦ ℕ) ℕ ℕ)) := by
+  intro m n h
+  induction m generalizing n with
+  | zero =>
+    cases n with
+    | zero => rfl
+    | succ n => simp [iterFuture] at h
+  | succ m ih =>
+    cases n with
+    | zero => simp [iterFuture] at h
+    | succ n =>
+      simp only [iterFuture, Form.future.injEq] at h
+      exact congrArg Nat.succ (ih h)
+
+private lemma acyclicPureAxiom_injective :
+    Function.Injective (acyclicPureAxiom : ℕ → Form (fun _ : ℕ ↦ ℕ) ℕ ℕ) := by
+  intro m n h
+  simp only [acyclicPureAxiom, Form.down.injEq, Form.neg.injEq] at h
+  exact Nat.succ_injective (iterFuture_injective_tenseAtom h.2)
+
+theorem acyclicPureAxiom_isPureHybrid {Pred : ℕ → Type _} {Cons : Type _} {Nom : Type _} (n : ℕ) :
+    (acyclicPureAxiom n : Form Pred Cons Nom).IsPureHybrid := by
+  have haux : ∀ k : ℕ,
+      (iterFuture k (.tenseAtom (.tvar 0)) : Form Pred Cons Nom).freeBVars = ∅ ∧
+      (iterFuture k (.tenseAtom (.tvar 0)) : Form Pred Cons Nom).freeTVars = {0} ∧
+      (iterFuture k (.tenseAtom (.tvar 0)) : Form Pred Cons Nom).preds = ∅ ∧
+      (iterFuture k (.tenseAtom (.tvar 0)) : Form Pred Cons Nom).consSet = ∅ ∧
+      (iterFuture k (.tenseAtom (.tvar 0)) : Form Pred Cons Nom).fvars = ∅ ∧
+      (iterFuture k (.tenseAtom (.tvar 0)) : Form Pred Cons Nom).noms = ∅ := by
+    intro k
+    induction k with
+    | zero => simp [iterFuture]
+    | succ k ih => simp [iterFuture, ih]
+  rcases haux n with ⟨hbv, htv, hp, hc, hf, hn⟩
+  rw [Form.isPureHybrid_iff]
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [Form.noFreeBinders_iff]
+    simp [acyclicPureAxiom, hbv, htv]
+  · simp [acyclicPureAxiom, hp]
+  · simp [acyclicPureAxiom, hc]
+  · simp [acyclicPureAxiom, hf]
+  · simp [acyclicPureAxiom, hn]
+
+/-- Unconditional non-degenerate joint-hypothesis witness for `completeness_frameClass_set` and
+`craig_interpolation_frameClass_set` on an infinite set `Ax` of nominal-free pure hybrid
+sentences (`Set.range acyclicPureAxiom`) and a non-trivial 2-world/2-object frame. -/
+theorem frameClass_acyclic_infinite_witness :
+    let Ax : Set (Form (fun _ : ℕ ↦ ℕ) ℕ ℕ) := Set.range acyclicPureAxiom
+    let φ : Form (fun _ : ℕ ↦ ℕ) ℕ ℕ :=
+      .and (.and (.tenseAtom (.nom 0)) (.future (.tenseAtom (.nom 1))))
+        (.pred (n := 1) 0 (fun _ ↦ .cons 0))
+    let ψ : Form (fun _ : ℕ ↦ ℕ) ℕ ℕ :=
+      .or (.neg (.tenseAtom (.nom 1))) (.pred (n := 1) 1 (fun _ ↦ .cons 1))
+    Ax.Infinite ∧
+    (∀ α ∈ Ax, α.IsPureHybrid) ∧
+    (FrameClass.{0, 0, 0, 0, 0} Ax).Nonempty ∧
+    φ.IsSentence ∧
+    ψ.IsSentence ∧
+    ValidOnFrames.{0, 0, 0, 0, 0} (FrameClass.{0, 0, 0, 0, 0} Ax) (φ.imp ψ) ∧
+    ¬ Valid.{0, 0, 0, 0, 0} (φ.imp ψ) ∧
+    (∃ M : TenseModel.{0, 0, 0, 0, 0} (fun _ : ℕ ↦ ℕ) ℕ ℕ,
+      M.frame ∈ FrameClass.{0, 0, 0, 0, 0} Ax ∧ ∃ v t, Sat M t v φ ∧ Sat M t v ψ) ∧
+    TabProofAx Ax .tchflkPrimeAtBot (φ.imp ψ) := by
+  intro Ax φ ψ
+  have hInf : Ax.Infinite := Set.infinite_range_of_injective acyclicPureAxiom_injective
+  have hAx : ∀ α ∈ Ax, α.IsPureHybrid := by
+    rintro α ⟨n, rfl⟩
+    exact acyclicPureAxiom_isPureHybrid n
+  have hφ : φ.IsSentence := by rw [Form.isSentence_iff]; simp [φ]
+  have hψ : ψ.IsSentence := by rw [Form.isSentence_iff]; simp [ψ]
+  let F0 : TenseFrame.{0, 0} :=
+    { Time := Fin 2
+      Obj := Fin 2
+      prec := {(0, 1)}
+      nonemptyTime := ⟨0⟩
+      nonemptyObj := ⟨0⟩ }
+  have hF0 : F0 ∈ FrameClass.{0, 0, 0, 0, 0} Ax := by
+    rw [mem_frameClass_iff]
+    rintro α ⟨n, rfl⟩
+    rw [frameValid_iff]
+    intro M hMF v t
+    rw [acyclicPureAxiom_def, sat_down, sat_neg]
+    intro hsat
+    have hsat_ne : ∀ (k : ℕ) (s : M.frame.Time) (w : Assignment M.frame),
+        Sat M s w (iterFuture (k + 1) (.tenseAtom (.tvar 0))) → s ≠ w.tvarVal 0 := by
+      intro k s w hk
+      cases k with
+      | zero =>
+        rw [iterFuture_succ, iterFuture_zero, sat_future] at hk
+        rcases hk with ⟨s₁, hs₁, htv⟩
+        rw [sat_tenseAtom, evalTenseAtom_tvar] at htv
+        rcases M with ⟨F, iN, iC, iP⟩
+        dsimp only at hMF
+        subst hMF
+        simp only [F0, Set.mem_singleton_iff, Prod.mk.injEq] at hs₁
+        have h01 : (0 : Fin 2) ≠ 1 := by decide
+        intro heq
+        rw [hs₁.1, ← htv, hs₁.2] at heq
+        exact h01 heq
+      | succ k =>
+        rw [iterFuture_succ, iterFuture_succ, sat_future] at hk
+        rcases hk with ⟨s₁, hs₁, hk'⟩
+        rw [sat_future] at hk'
+        rcases hk' with ⟨s₂, hs₂, _⟩
+        rcases M with ⟨F, iN, iC, iP⟩
+        dsimp only at hMF
+        subst hMF
+        simp only [F0, Set.mem_singleton_iff, Prod.mk.injEq] at hs₁ hs₂
+        exact absurd (hs₁.2.symm.trans hs₂.1) (by decide)
+    exact hsat_ne n t (v.updateTVar 0 t) hsat (Assignment.updateTVar_tvarVal_self v 0 t).symm
+  have hVal : ValidOnFrames.{0, 0, 0, 0, 0} (FrameClass.{0, 0, 0, 0, 0} Ax) (φ.imp ψ) := by
+    rw [validOnFrames_iff]
+    intro M hM v t
+    have hirr : ∀ s : M.frame.Time, (s, s) ∉ M.frame.prec := by
+      rw [mem_frameClass_iff] at hM
+      have h0 : FrameValid.{0, 0, 0, 0, 0} M.frame (irreflPureAxiom : Form (fun _ ↦ ℕ) ℕ ℕ) := by
+        rw [irreflPureAxiom_def]
+        exact hM (acyclicPureAxiom 0) ⟨0, rfl⟩
+      exact (frameValid_irreflPureAxiom_iff M.frame).mp h0
+    rw [sat_imp, sat_and, sat_and, sat_future]
+    rintro ⟨⟨ht0, s, hs, h1⟩, _⟩
+    rw [sat_tenseAtom, evalTenseAtom_nom] at ht0 h1
+    rw [sat_or, sat_neg, sat_tenseAtom, evalTenseAtom_nom]
+    left
+    intro hteq
+    rw [hteq] at hs
+    exact hirr (M.interpNom 1) (by simpa [h1] using hs)
+  have hNotVal : ¬ Valid.{0, 0, 0, 0, 0} (φ.imp ψ) := by
+    intro hvalid
+    let Frefl : TenseFrame.{0, 0} :=
+      { Time := Fin 2
+        Obj := Fin 2
+        prec := Set.univ
+        nonemptyTime := ⟨0⟩
+        nonemptyObj := ⟨0⟩ }
+    let Mrefl : TenseModel.{0, 0, 0, 0, 0} (fun _ : ℕ ↦ ℕ) ℕ ℕ :=
+      { frame := Frefl
+        interpNom := fun _ ↦ 0
+        interpCons := fun _ ↦ 0
+        interpPred := fun p _ ↦ if p = 0 then Set.univ else ∅ }
+    have hsat := (sat_imp Mrefl 0 (Assignment.default Frefl) φ ψ).mp
+      (hvalid.sat Mrefl 0 (Assignment.default Frefl))
+    have hφsat : Sat Mrefl 0 (Assignment.default Frefl) φ := by
+      simp [φ, sat_and, sat_future, sat_tenseAtom, sat_pred, evalTenseAtom_nom, Mrefl, Frefl]
+    have hψsat := hsat hφsat
+    simp [ψ, sat_or, sat_neg, sat_tenseAtom, sat_pred, evalTenseAtom_nom, Mrefl] at hψsat
+  let M0 : TenseModel.{0, 0, 0, 0, 0} (fun _ : ℕ ↦ ℕ) ℕ ℕ :=
+    { frame := F0
+      interpNom := fun j ↦ if j = 1 then 1 else 0
+      interpCons := fun _ ↦ 0
+      interpPred := fun _ _ ↦ Set.univ }
+  have hSatM0 : ∃ v t, Sat M0 t v φ ∧ Sat M0 t v ψ := by
+    refine ⟨Assignment.default F0, 0, ?_, ?_⟩
+    · simp [φ, sat_and, sat_future, sat_tenseAtom, sat_pred, evalTenseAtom_nom, M0, F0]
+    · simp [ψ, sat_or, sat_neg, sat_tenseAtom, evalTenseAtom_nom, M0]
+  have hnfbImp : (φ.imp ψ).NoFreeBinders := by
+    have hφn := (Form.noFreeBinders_iff φ).mp hφ.noFreeBinders
+    have hψn := (Form.noFreeBinders_iff ψ).mp hψ.noFreeBinders
+    rw [Form.noFreeBinders_iff]
+    simp [hφn.1, hφn.2, hψn.1, hψn.2]
+  exact ⟨hInf, hAx, ⟨F0, hF0⟩, hφ, hψ, hVal, hNotVal, ⟨M0, hF0, hSatM0⟩,
+    completeness_frameClass_set hAx hnfbImp hVal⟩
 
 end Papers.arxiv_2412_01484

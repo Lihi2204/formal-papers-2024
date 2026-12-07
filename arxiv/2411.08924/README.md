@@ -1,12 +1,14 @@
-# The Geometry of Codes for Random Access in DNA Storage (`arXiv:2411.08924v1`)
+# The Geometry of Codes for Random Access in DNA Storage (`arXiv:2411.08924v2`)
 
-Lean 4 (`v4.36.0`) formalization of **Anina Gruica, Maria Montanucci, and Ferdinando Zullo**, *The Geometry of Codes for Random Access in DNA Storage* (`arXiv:2411.08924v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero imported external megatheorems.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of **Anina Gruica, Maria Montanucci, and Ferdinando Zullo**, *The Geometry of Codes for Random Access in DNA Storage* (`arXiv:2411.08924v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero imported external megatheorems.
 
 ## Formalization Notes
 
 **Paper**: *The Geometry of Codes for Random Access in DNA Storage*  
 **Authors**: Anina Gruica, Maria Montanucci, Ferdinando Zullo  
-**Source Version**: `arXiv:2411.08924v1` (`main.tex`)
+**Source Version**: `arXiv:2411.08924v2` (`main.tex`)
 
 ### Statement and Proof Discrepancies
 
@@ -32,14 +34,14 @@ The statement of Proposition 5.7 (`main.tex:1039-1054`) holds unconditionally as
 - **Title**: *The Geometry of Codes for Random Access in DNA Storage*
 - **Author(s)**: Anina Gruica, Maria Montanucci, Ferdinando Zullo
 - **Copyright**: Copyright © 2025 Anina Gruica, Maria Montanucci, Ferdinando Zullo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.08924 (`arXiv:2411.08924v1`, `main.tex`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2411.08924 (`arXiv:2411.08924v2`, `main.tex`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint `arXiv:2411.08924v1`, translating its definitions, constructions, lemmas, propositions, theorems, corollaries, claims, and worked examples into machine-checked Lean 4 code. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint `arXiv:2411.08924v2`, translating its definitions, constructions, lemmas, propositions, theorems, corollaries, claims, and worked examples into machine-checked Lean 4 code. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all definitions, constructions, lemmas, propositions, theorems, corollaries, claims, and explicit worked examples across Sections 2–5 and Appendix A of `arXiv:2411.08924v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all definitions, constructions, lemmas, propositions, theorems, corollaries, claims, and explicit worked examples across Sections 2–5 and Appendix A of `arXiv:2411.08924v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section 2 (`\label{sec:prelim}` — Preliminaries)**: Projective geometry $\mathrm{PG}(k-1, F) = \mathbb{P}(F^k)$, projective span and projective lines (Definition 2.2(i)–(ii)), fundamental and non-fundamental points (Definition 2.2(iii)), rank-$k$ point multisets and point sets (Definition 2.2(iv)), the random access expectation $\mathbb{E}[\tau_P(\mathcal{G})]$ (Problem 2.3), and the harmonic-number expectation formula $\mathbb{E}[\tau_P(\mathcal{G})] = n H_n - \sum_{s=1}^{n-1} \alpha_P(\mathcal{G}, s) / \binom{n-1}{s}$ (Lemma 2.6).
 - **Section 3 (`\label{sec:quasi}` — Balanced Quasi-Arcs in Projective Planes)**: Balanced quasi-arcs of weight $x$ in $\mathrm{PG}(2, F)$ and the equivalence of the non-fundamental line secant condition with $\langle P_1, P_2, P_3 \rangle = \mathrm{PG}(2, F)$ for all $P_i \in \mathcal{G}_i$ (Definition 3.1), cardinality $|\mathcal{G}| = 3x + 3$ (Remark 3.2), the upper bound $x \le \lfloor (q - 1) / 2 \rfloor$ for $x > 0$ over a finite field of order $q$ (Proposition 3.3), $(S_1, S_2, S_3)$-projective triangles (Definition 3.4), the subgroup construction of balanced quasi-arcs from $(H, H, \tilde{H})$-projective triangles (Proposition 3.6), tightness for odd prime powers $q$ with $x = (q - 1) / 2$ via nonzero squares and non-squares (Corollary 3.7), worked examples for $q = 5$ of weight $2$ and $q = 4$ of weight $1$ (Example 3.8), the $q = 2$ degeneracy $x = 0$ showing Proposition 3.3 is trivially tight for $q = 2$ (Remark 3.9), and existence of balanced quasi-arcs of every weight $x \le (q - 1) / 2$ for odd $q$ (Corollary 3.10).
@@ -51,7 +53,7 @@ This formalization covers all definitions, constructions, lemmas, propositions, 
   - Worked computation for the $8$-point set $\mathcal{G}_4$ in $\mathrm{PG}(3, \mathbb{F}_2)$ giving $\delta = 34 / 105$ and $\mathbb{E}[\tau_F(\mathcal{G}_4)] = 403 / 105 < 4$ (Example 5.3).
   - The rate-$1/2$ point family $\mathcal{G}_k = \mathcal{F} \cup \mathcal{N}$ of $2k$ points in $\mathrm{PG}(k-1, F)$ (Definition 5.4), its full projective rank, pairwise distinctness for $k \ge 3$, fundamental and non-fundamental balancedness, and minimum distance $d = 3$ ($2$-erasure recovery for $s \ge 2k - 2$).
   - The exact first-order recurrence for $\beta_F(\mathcal{G}_k, s)$ over $\mathbb{F}_2$ (Proposition 5.6) and the recursive lower bound for $\beta_N(\mathcal{G}_k, s)$ over $\mathbb{F}_2$ (Proposition 5.7, whose proof discrepancy in `main.tex:1061, 1118` and sharp replacement are documented with compiling $k = 4$ counterexamples in [Formalization Notes](#formalization-notes)).
-  - The asymptotic binomial ratio evaluations $\sum_{s=13}^{2k-3} \binom{2k - 2j - 5}{s - j - 2} / \binom{2k - 1}{s} \sim c_j k$ for $j = 0, \dots, 9$ (Claim B, proved via Chu–Vandermonde convolution in Appendix A), the $10$-step unrolled asymptotic lower bound $\liminf_{k \to \infty} \delta_k / k \ge 4045443 / 37182145$ (Theorem 5.8), and the resulting asymptotic upper bound $\limsup_{k \to \infty} \mathbb{E}[\tau_F(\mathcal{G}_k)] / k \le 70318847 / 74364290 < 0.9456$ resolving the asymptotic inequality of Conjecture 5.5 from Bar-Lev et al. (Corollary 5.9, proved in `barLevConjectureAsymptotic_holds`). The first clause of Conjecture 5.5—that $\mathbb{E}[\tau_F(\mathcal{G}_k)] / k$ is monotonically decreasing in $k$—is not proved in `arXiv:2411.08924v1` and is formalized as the open predicate `BarLevConjectureMonotonicity` on `{k : ℕ | 3 ≤ k}` (the domain where $\mathcal{G}_k$ consists of $2k$ distinct points of rate $1/2$).
+  - The asymptotic binomial ratio evaluations $\sum_{s=13}^{2k-3} \binom{2k - 2j - 5}{s - j - 2} / \binom{2k - 1}{s} \sim c_j k$ for $j = 0, \dots, 9$ (Claim B, proved via Chu–Vandermonde convolution in Appendix A), the $10$-step unrolled asymptotic lower bound $\liminf_{k \to \infty} \delta_k / k \ge 4045443 / 37182145$ (Theorem 5.8), and the resulting asymptotic upper bound $\limsup_{k \to \infty} \mathbb{E}[\tau_F(\mathcal{G}_k)] / k \le 70318847 / 74364290 < 0.9456$ resolving the asymptotic inequality of Conjecture 5.5 from Bar-Lev et al. (Corollary 5.9, proved in `barLevConjectureAsymptotic_holds`). The first clause of Conjecture 5.5—that $\mathbb{E}[\tau_F(\mathcal{G}_k)] / k$ is monotonically decreasing in $k$—is not proved in `arXiv:2411.08924v2` and is formalized as the open predicate `BarLevConjectureMonotonicity` on `{k : ℕ | 3 ≤ k}` (the domain where $\mathcal{G}_k$ consists of $2k$ distinct points of rate $1/2$).
 
 ## Section-to-Module Mapping
 

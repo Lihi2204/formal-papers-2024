@@ -1,8 +1,10 @@
 # Hereditary Completeness of Exponential Systems in $\mathcal{H}_\Lambda(a, b)$ and Spectral Synthesis (`arXiv:2401.01132`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-**Source**: Elias Zikkos, Gajath Gunatillake, *"Hereditary completeness of Exponential systems $\{e^{\lambda_n t}\}_{n=1}^{\infty}$ in their closed span in $L^2 (a, b)$ and Spectral Synthesis"*, `arXiv:2401.01132` (`main.tex`).
+**Source**: Elias Zikkos, Gajath Gunatillake, *"Hereditary completeness of Exponential systems $\{e^{\lambda_n t}\}_{n=1}^{\infty}$ in their closed span in $L^2 (a, b)$ and Spectral Synthesis"*, `arXiv:2401.01132v1` (`main.tex`).
 
 ### 1. Proof-Step Inequality $\|e_n\|_{L^2(a, b)} < e^{\lambda_n b}$ for Small Positive $\lambda_n$ (`main.tex` lines 514, 684, 712)
 

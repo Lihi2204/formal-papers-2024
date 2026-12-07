@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Han Huang, Venugopal V. Veeravalli,
    "High Probability Latency Sequential Change Detection over an Unknown Finite Horizon",
-   arXiv:2408.05817 (v1), https://arxiv.org/abs/2408.05817v1. Original paper copyright (c) 2024
+   arXiv:2408.05817 (v2), https://arxiv.org/abs/2408.05817v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Probability.Independence.Integration
 
 This module formalizes the supporting lemmas for the asymptotic information-theoretic lower bound
 on high-probability detection latency from Yu-Han Huang and Venugopal V. Veeravalli, *High
-Probability Latency Quickest Change Detection over a Finite Horizon* (`arXiv:2408.05817v1`), in
+Probability Latency Quickest Change Detection over a Finite Horizon* (`arXiv:2408.05817v2`), in
 standard Lean axioms:
 
 1. Windowed false-alarm pigeonhole bounds (`exists_window_false_alarm_le_zero` and the
@@ -59,23 +59,23 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `\label{sec:lem2}` and `\label{lem:LowBoundFA}` (`arXiv:2408.05817v1`, Appendix B): existence
+- `\label{sec:lem2}` and `\label{lem:LowBoundFA}` (`arXiv:2408.05817v2`, Appendix B): existence
   of a low-false-alarm window $[\tilde{\nu}, \tilde{\nu} + d)$ of length $d$, formalized via
   `exists_window_false_alarm_le_zero` and `exists_window_false_alarm_le_pos`.
-- `\label{sec:lem3}` and `\label{lem:sub_martin}` (`arXiv:2408.05817v1`, Appendix C): nonnegative
+- `\label{sec:lem3}` and `\label{lem:sub_martin}` (`arXiv:2408.05817v2`, Appendix C): nonnegative
   submartingale property of $\prod_{i=\nu+1}^{\nu+m+1} (f_1(X_i) / f_0(X_i))$ under
   $\mathbb{P}_\nu$, formalized via `postObsFiltration`, `subMartingaleSeq`, and
   `submartingale_subMartingaleSeq`.
-- `\label{eq:thm_1_sketch_4}` (`arXiv:2408.05817v1`, Section IV): finite-horizon lower-bound
+- `\label{eq:thm_1_sketch_4}` (`arXiv:2408.05817v2`, Section IV): finite-horizon lower-bound
   inequality on $\delta_{\mathrm{D}}$, formalized via
   `delta_D_ge_one_sub_delta_F_sub_of_feasible` and `delta_D_ge_one_sub_delta_F_sub_optLatency`.
-- `\label{sec:lem4}` and `\label{lem:d_inf}` (`arXiv:2408.05817v1`, Appendix D): divergence
+- `\label{sec:lem4}` and `\label{lem:d_inf}` (`arXiv:2408.05817v2`, Appendix D): divergence
   $d^*(T, \delta_{\mathrm{F}}, \delta_{\mathrm{D}}) \to \infty$ as $T \to \infty$, formalized via
   `tendsto_optLatency_atTop`.
 
 ## Formalization Notes
 
-1. In `\label{lem:LowBoundFA}` (`arXiv:2408.05817v1`, Appendix B), the lemma establishes the
+1. In `\label{lem:LowBoundFA}` (`arXiv:2408.05817v2`, Appendix B), the lemma establishes the
    existence of $\tilde{\nu} \in \{0, \dots, T - d\}$ with
    $\mathbb{P}_\infty(\tilde{\nu} \le \tau < \tilde{\nu} + d) \le
    \delta_{\mathrm{F}} / \lfloor T / d \rfloor$,
@@ -90,13 +90,13 @@ standard Lean axioms:
    $\tilde{\nu} \in \{1, \dots, T - d\}$ with denominator $\lfloor T / d \rfloor - 1$
    (`exists_window_false_alarm_le_pos`), and replacing $\lfloor T / d \rfloor - 1$ by
    $(T - 2d) / d$ requires $2d < T$ so the denominator $T - 2d$ is strictly positive.
-2. In `\label{lem:sub_martin}` (`arXiv:2408.05817v1`, Appendix C), the proof
+2. In `\label{lem:sub_martin}` (`arXiv:2408.05817v2`, Appendix C), the proof
    displays $\le$ instead of $\ge$ at
    $e^C \prod_{i=\nu+1}^{\nu+m-1} \frac{f_1(X_i)}{f_0(X_i)} \ge
    e^0 \prod_{i=\nu+1}^{\nu+m-1} \frac{f_1(X_i)}{f_0(X_i)}$;
    since $C \ge \mathrm{kl}(f_1; f_0) \ge 0$, the inequality direction is $\ge$, which yields the
    submartingale property.
-3. In `\label{lem:d_inf}` (`arXiv:2408.05817v1`, Appendix D), assuming
+3. In `\label{lem:d_inf}` (`arXiv:2408.05817v2`, Appendix D), assuming
    $d^*(T, \delta_{\mathrm{F}}, \delta_{\mathrm{D}})$ is bounded above by $\bar{d}$ as
    $T \to \infty$, the proof substitutes $\bar{d}$ for $d^*$ in $-e^{-d^*(c - C)}$, writing
    $-e^{-\bar{d}(c - C)}$, which goes in the opposite direction since $c > C$ and $d^* \le \bar{d}$.

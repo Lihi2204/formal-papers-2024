@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2402.08770"
     source_category: "arxiv"
     arxiv: "2402.08770"
+    arxiv_version: "v1"
     submitted_date: "2024-02-13"
     doi: "10.7494/OpMath.2024.44.5.651"
     venue: "Opuscula Math. 44 (5), 2024"

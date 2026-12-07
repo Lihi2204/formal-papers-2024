@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sara Checcoli, Arno Fehm, "On Widmer’s
-   criteria for the Northcott property", arXiv:2401.03730, https://arxiv.org/abs/2401.03730,
+   criteria for the Northcott property", arXiv:2401.03730v2, https://arxiv.org/abs/2401.03730v2,
    DOI: https://doi.org/10.1090/proc/16926. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.RingTheory.Int.Basic
 This module formalizes Proposition 6 and the structural Galois properties
 of infinite composita of cyclic prime-degree extensions with pairwise coprime discriminants from
 Section 3 of Sara Checcoli and Arno Fehm, *On Widmer's criteria for the Northcott property*,
-`arXiv:2401.03730`, proved under standard Lean axioms.
+`arXiv:2401.03730v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Section 3 of Sara Checcoli and Arno Fehm, *On Widmer's criteria for the Northcot
 ## Source correspondence
 
 - `main.tex`, Section 3:
-  - Proposition 6 (`\label{main-details}`, lines 251–301):
+  - Proposition 6 (lines 251–301):
     `ofReal_widmerGammaSub_le_iSup_of_cyclic_coprime`,
     `coe_widmerGammaSub_le_iSup_ereal_of_cyclic_coprime`,
     `widmerGammaSub_le_ciSup_of_cyclic_coprime`,

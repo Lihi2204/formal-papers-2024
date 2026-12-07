@@ -59,7 +59,7 @@ convex.
   with `v(D_L) = v(P) = -1 < 0 = v(D̄_L)` showing failure of weak duality without even convexity.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -103,6 +103,7 @@ section PrimalAndLagrangeDefs
 variable {X T : Type*}
 
 /-- The feasible set `{x : X | ∀ t : T, h t x ≤ 0}` determined by inequality constraints `h`. -/
+@[expose]
 def feasibleSet (h : T → X → EReal) : Set X :=
   {x | ∀ t, h t x ≤ 0}
 
@@ -117,6 +118,7 @@ theorem mem_feasibleSet_iff {h : T → X → EReal} {x : X} :
   Iff.rfl
 
 /-- The finite-support Lagrange multiplier term `∑ t ∈ lam.support, (lam t : EReal) * h t x`. -/
+@[expose]
 def lagrangeTerm (h : T → X → EReal) (lam : T →₀ NNReal) (x : X) : EReal :=
   lam.sum fun t c ↦ ((c : ℝ) : EReal) * h t x
 
@@ -184,6 +186,7 @@ theorem lagrangeTerm_ne_top_iff {h : T → X → EReal} (hh_bot : ∀ t x, h t x
 
 /-- Domain-guarded DC objective `(f - g)(x)` evaluating to `⊤` whenever `f x = ⊤` and to
 `f x - g x` otherwise. -/
+@[expose]
 def primalObj (f g : X → EReal) (x : X) : EReal :=
   VariationalAnalysis.erealDomSub (f x) (g x)
 
@@ -215,6 +218,7 @@ theorem primalObj_ne_bot {f g : X → EReal} {x : X} (hf : f x ≠ ⊥)
 
 /-- Optimal value `v(P) = ⨅ x, (primalObj f g x + erealIndicator (feasibleSet h) x)` of the
 primal DC optimization problem. -/
+@[expose]
 def primalVal (f g : X → EReal) (h : T → X → EReal) : EReal :=
   ⨅ x, (primalObj f g x + TauCeti.erealIndicator (feasibleSet h) x)
 
@@ -244,6 +248,7 @@ theorem primalVal_eq_iInf_feasibleSet {f g : X → EReal} (h : T → X → EReal
 
 /-- Inner infimum `⨅ x, (primalObj f g x + lagrangeTerm h lam x)` of the standard Lagrange dual at
 multiplier `lam : T →₀ NNReal`. -/
+@[expose]
 def lagrangeDualInner (f g : X → EReal) (h : T → X → EReal) (lam : T →₀ NNReal) : EReal :=
   ⨅ x, (primalObj f g x + lagrangeTerm h lam x)
 
@@ -259,6 +264,7 @@ theorem lagrangeDualInner_le (f g : X → EReal) (h : T → X → EReal) (lam : 
 
 /-- Optimal value `v(D_L) = ⨆ lam : T →₀ NNReal, lagrangeDualInner f g h lam` of the standard
 Lagrange dual problem. -/
+@[expose]
 def lagrangeDualVal (f g : X → EReal) (h : T → X → EReal) : EReal :=
   ⨆ lam : T →₀ NNReal, lagrangeDualInner f g h lam
 
@@ -279,6 +285,7 @@ theorem lagrangeDualVal_le_iff {f g : X → EReal} {h : T → X → EReal} {a : 
 
 /-- `x₀ : X` solves the primal DC problem `(P)` when `x₀ ∈ feasibleSet h` and
 `primalObj f g x₀ = primalVal f g h`. -/
+@[expose]
 def IsPrimalSolvable (f g : X → EReal) (h : T → X → EReal) (x₀ : X) : Prop :=
   x₀ ∈ feasibleSet h ∧ primalObj f g x₀ = primalVal f g h
 
@@ -294,6 +301,7 @@ theorem isPrimalSolvable_iff {f g : X → EReal} {h : T → X → EReal} {x₀ :
   Iff.rfl
 
 /-- The primal DC problem `(P)` is solvable when some `x₀ : X` satisfies `IsPrimalSolvable`. -/
+@[expose]
 def HasPrimalSolution (f g : X → EReal) (h : T → X → EReal) : Prop :=
   ∃ x₀, IsPrimalSolvable f g h x₀
 
@@ -309,6 +317,7 @@ theorem hasPrimalSolution_iff {f g : X → EReal} {h : T → X → EReal} :
   Iff.rfl
 
 /-- Weak duality holds for `(P)–(D_L)` when `lagrangeDualVal f g h ≤ primalVal f g h`. -/
+@[expose]
 def HasLagrangeWeakDuality (f g : X → EReal) (h : T → X → EReal) : Prop :=
   lagrangeDualVal f g h ≤ primalVal f g h
 
@@ -324,6 +333,7 @@ theorem hasLagrangeWeakDuality_iff {f g : X → EReal} {h : T → X → EReal} :
   Iff.rfl
 
 /-- Zero duality gap holds for `(P)–(D_L)` when `lagrangeDualVal f g h = primalVal f g h`. -/
+@[expose]
 def HasLagrangeZeroDualityGap (f g : X → EReal) (h : T → X → EReal) : Prop :=
   lagrangeDualVal f g h = primalVal f g h
 
@@ -340,6 +350,7 @@ theorem hasLagrangeZeroDualityGap_iff {f g : X → EReal} {h : T → X → EReal
 
 /-- The standard Lagrange dual `(D_L)` is solvable when some multiplier attains
 `lagrangeDualVal f g h`. -/
+@[expose]
 def IsLagrangeDualSolvable (f g : X → EReal) (h : T → X → EReal) : Prop :=
   ∃ lam : T →₀ NNReal, lagrangeDualInner f g h lam = lagrangeDualVal f g h
 
@@ -358,6 +369,7 @@ theorem isLagrangeDualSolvable_iff {f g : X → EReal} {h : T → X → EReal} :
 
 /-- Strong duality holds for `(P)–(D_L)` when there is zero duality gap and `(D_L)` is
 solvable. -/
+@[expose]
 def HasLagrangeStrongDuality (f g : X → EReal) (h : T → X → EReal) : Prop :=
   lagrangeDualVal f g h = primalVal f g h ∧
     ∃ lam : T →₀ NNReal, lagrangeDualInner f g h lam = primalVal f g h
@@ -422,7 +434,9 @@ variable {X T : Type*} [TopologicalSpace X] [AddCommGroup X] [Module ℝ X]
 
 /-- Inner infimum of the `c`-conjugate Lagrange dual at multiplier `lam : T →₀ NNReal`:
 `⨅ w, erealDomSub (cConj g w) (cConj (f + lagrangeTerm h lam) w)`. -/
-def cConjLagrangeInner (f g : X → EReal) (h : T → X → EReal) (lam : T →₀ NNReal) : EReal :=
+@[expose]
+def cConjLagrangeInner (f g : X → EReal) (h : T → X → EReal)
+    (lam : T →₀ NNReal) : EReal :=
   ⨅ w : StrongDual ℝ X × StrongDual ℝ X × ℝ,
     VariationalAnalysis.erealDomSub (EvenlyConvex.cConj g w)
       (EvenlyConvex.cConj (fun x ↦ f x + lagrangeTerm h lam x) w)
@@ -459,6 +473,7 @@ theorem cConjLagrangeInner_eq_iInf_dom (f g : X → EReal) (h : T → X → ERea
 
 /-- Optimal value `v(D̄_L) = ⨆ lam : T →₀ NNReal, cConjLagrangeInner f g h lam` of the
 `c`-conjugate Lagrange dual problem. -/
+@[expose]
 def cConjLagrangeDualVal (f g : X → EReal) (h : T → X → EReal) : EReal :=
   ⨆ lam : T →₀ NNReal, cConjLagrangeInner f g h lam
 
@@ -478,6 +493,7 @@ theorem cConjLagrangeDualVal_le_iff {f g : X → EReal} {h : T → X → EReal} 
   iSup_le_iff
 
 /-- Weak duality holds for `(P)–(D̄_L)` when `cConjLagrangeDualVal f g h ≤ primalVal f g h`. -/
+@[expose]
 def HasCConjLagrangeWeakDuality (f g : X → EReal) (h : T → X → EReal) : Prop :=
   cConjLagrangeDualVal f g h ≤ primalVal f g h
 
@@ -493,6 +509,7 @@ theorem hasCConjLagrangeWeakDuality_iff {f g : X → EReal} {h : T → X → ERe
   Iff.rfl
 
 /-- Zero duality gap holds for `(P)–(D̄_L)` when `cConjLagrangeDualVal f g h = primalVal f g h`. -/
+@[expose]
 def HasCConjLagrangeZeroDualityGap (f g : X → EReal) (h : T → X → EReal) : Prop :=
   cConjLagrangeDualVal f g h = primalVal f g h
 
@@ -509,6 +526,7 @@ theorem hasCConjLagrangeZeroDualityGap_iff {f g : X → EReal} {h : T → X → 
 
 /-- The `c`-conjugate Lagrange dual `(D̄_L)` is solvable when some multiplier attains
 `cConjLagrangeDualVal f g h`. -/
+@[expose]
 def IsCConjLagrangeDualSolvable (f g : X → EReal) (h : T → X → EReal) : Prop :=
   ∃ lam : T →₀ NNReal, cConjLagrangeInner f g h lam = cConjLagrangeDualVal f g h
 
@@ -527,6 +545,7 @@ theorem isCConjLagrangeDualSolvable_iff {f g : X → EReal} {h : T → X → ERe
 
 /-- Strong duality holds for `(P)–(D̄_L)` when there is zero duality gap and `(D̄_L)` is
 solvable. -/
+@[expose]
 def HasCConjLagrangeStrongDuality (f g : X → EReal) (h : T → X → EReal) : Prop :=
   cConjLagrangeDualVal f g h = primalVal f g h ∧
     ∃ lam : T →₀ NNReal, cConjLagrangeInner f g h lam = primalVal f g h
@@ -786,6 +805,7 @@ section ConcreteExamples
 
 /-- Proper convex functional on `ℝ` equal to `x` for `x > 0`, `1` at `x = 0`, and `⊤` for `x < 0`,
 whose evenly convex epigraph hull is not the epigraph of any function. -/
+@[expose]
 def example22Fun (x : ℝ) : EReal := by
   classical exact if 0 < x then (x : EReal) else if x = 0 then (1 : EReal) else ⊤
 
@@ -988,6 +1008,7 @@ private lemma Ici_subset_halfSpace_iff (b α : ℝ) :
 
 /-- Objective component `f` in the weak-duality failure example: `f x = x` for `x ≥ 0` and `⊤`
 for `x < 0`. -/
+@[expose]
 def example31F (x : ℝ) : EReal := by
   classical exact if 0 ≤ x then (x : EReal) else ⊤
 
@@ -1031,6 +1052,7 @@ theorem convex_epigraph_example31F :
     (convexOn_id (convex_Ici 0))
 
 /-- Objective component `g` in the weak-duality failure example (coinciding with `example22Fun`). -/
+@[expose]
 def example31G (x : ℝ) : EReal :=
   example22Fun x
 
@@ -1049,6 +1071,7 @@ theorem convex_epigraph_example31G :
 
 /-- Constraint family `h : Unit → ℝ → EReal` in the weak-duality failure example: `h () x = -x`
 for `x ≥ 0` and `⊤` for `x < 0`. -/
+@[expose]
 def example31H (_ : Unit) (x : ℝ) : EReal := by
   classical exact if 0 ≤ x then ((-x : ℝ) : EReal) else ⊤
 

@@ -21,9 +21,9 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 Formalization of Section 4 of Ozaslan and Jovanović (`arXiv:2409.11713`):
 
 1. **Composite problems and proximal augmented Lagrangian flow** (`cor_pal_fxd`, Corollary 1,
-corresponding to equations `(15)`–`(17)`).
+corresponding to equations `(18)`–`(20)`).
 2. **Linearly constrained problems and generalized Lagrangian flow** (`cor_gen_lag_fxd`,
-   Corollary 2, corresponding to equations `(18)`–`(21)`).
+   Corollary 2, corresponding to equations `(21)`–`(24)`).
 3. **Combined equality and inequality constraints** (`remark_eq_ineq_constraints`, Remark 5).
 4. **Positive orthant invariance of dual variables** (`genLag_dual_orthant_invariant`, Section 4.2).
 -/
@@ -155,7 +155,8 @@ private lemma fixedTime_around_equilibrium {E : Type*}
   obtain ⟨hstab, Tbar, hTbar_nn, _, htraj_shift, _⟩ :=
     theorem_fxd_unsimplified hlyap_shift hF_shift0 hL hLip (div_pos hk₃ hL_V') zero_lt_one hlow
       hη₁ hη₂ hlam₁₀ hlam₁₁ hlam₂
-  have heu := lemma_exst_uni_fxd hlyap_shift hF_shift0 hL hLip hη₁ hη₂ hlam₁₁ hlam₂
+  have heu := lemma_exst_uni_fxd (isGloballyExpStable_of_quadraticLyapunov hlyap_shift)
+    hL hLip hη₁ hη₂ hlam₁₁ hlam₂
   have hfield_rel : ∀ w : E,
       normalizedField σ_shift F_shift w = normalizedField σ_fxd F (zStar + w) := fun _ ↦ rfl
   have hsol_iff : ∀ (z₀ : E) (z : ℝ → E),
@@ -204,10 +205,10 @@ section CompositeOptimization
 /-- **Corollary 1**: for $\mu_f$-strongly convex $f : \mathbb{R}^n \to
 \mathbb{R}$ with $L_f$-Lipschitz gradient, proper lower semicontinuous convex
 $g : \mathbb{R}^d \to \overline{\mathbb{R}}$, penalty $\mu > 0$, and full-row-rank (surjective)
-$T : \mathbb{R}^n \to_L \mathbb{R}^d$, the proximal augmented Lagrangian `(16)` has a unique
+$T : \mathbb{R}^n \to_L \mathbb{R}^d$, the proximal augmented Lagrangian `(19)` has a unique
 saddle point $z^\star = (x^\star, y^\star)$, and $z^\star$ is a globally fixed-time stable
 equilibrium of the scaled primal–dual gradient flow $\dot{z} = \sigma_{\mathrm{fxd}}(z)
-F_{\mathrm{PAL}}(z)$ with scaling factor `(11)`. -/
+F_{\mathrm{PAL}}(z)$ with scaling factor `(13)`. -/
 theorem cor_pal_fxd {n d : ℕ}
     {f : EuclideanSpace ℝ (Fin n) → ℝ} {gradf : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     {μ_f L_f : ℝ}
@@ -261,10 +262,10 @@ section LinearlyConstrainedOptimization
 
 /-- **Corollary 2**: for $\mu_f$-strongly convex $f : \mathbb{R}^n \to
 \mathbb{R}$ with $L_f$-Lipschitz gradient, penalty $\mu > 0$, and full-row-rank (surjective)
-$A : \mathbb{R}^n \to_L \mathbb{R}^d$, the generalized augmented Lagrangian `(19)` has a unique
+$A : \mathbb{R}^n \to_L \mathbb{R}^d$, the generalized augmented Lagrangian `(22)` has a unique
 saddle point $z^\star$, and $z^\star$ is a globally fixed-time stable equilibrium of the scaled
 primal–dual gradient flow $\dot{z} = \sigma_{\mathrm{fxd}}(z) F_{\mathrm{GL}}(z)$ with scaling
-factor `(11)`. -/
+factor `(13)`. -/
 theorem cor_gen_lag_fxd {n d : ℕ}
     {f : EuclideanSpace ℝ (Fin n) → ℝ} {gradf : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     {μ_f L_f : ℝ}
@@ -306,7 +307,7 @@ theorem cor_gen_lag_fxd {n d : ℕ}
     hzStar_eq hV_grad hk₁ hk₂ hk₃ hVz hbounds hdec hη₁ hη₂ hlam₁₀ hlam₁₁ hlam₂
   exact ⟨zStar, ⟨hzStar_eq, hstab, heu, hTbar⟩, fun w hw ↦ hzStar_uniq w hw.1⟩
 
-/-- **Remark 5** (`\label{sec.app}`, mixed inequality and equality constraints): when both linear
+/-- **Remark 5** (Section 4.2, mixed inequality and equality constraints): when both linear
 inequality constraints $Ax - b \le 0$ and equality constraints $Cx - d = 0$ are present and the
 stacked operator $M = [A^T\; C^T]^T$ has full row rank (is surjective), the generalized augmented
 Lagrangian flow with inequality mask on the $A$-block and equality mask on the $C$-block has a
@@ -374,7 +375,7 @@ theorem remark_eq_ineq_constraints {n d₁ d₂ : ℕ}
     hzStar_eq hV_grad hk₁ hk₂ hk₃ hVz hbounds hdec hη₁ hη₂ hlam₁₀ hlam₁₁ hlam₂
   exact ⟨zStar, ⟨hzStar_eq, hstab, hTbar⟩, fun w hw ↦ hzStar_uniq w hw.1⟩
 
-/-- **Positive orthant invariance of dual variables** (`\label{sec.app}`, Section 4.2): for linear
+/-- **Positive orthant invariance of dual variables** (Section 4.2): for linear
 inequality constraints $Ax - b \le 0$, if the initial dual vector satisfies $y_i(0) \ge 0$ for all
 $i \in \{1, \dots, d\}$, then along any global forward trajectory $z(t) = (x(t), y(t))$ of the
 fixed-time scaled generalized augmented Lagrangian flow $\dot{z} = \sigma_{\mathrm{fxd}}(z)
@@ -482,5 +483,111 @@ theorem genLag_dual_orthant_invariant {n d : ℕ}
   linarith [hs₀_mem.2]
 
 end LinearlyConstrainedOptimization
+
+/-! ### 4. Non-Vacuity Witnesses -/
+
+section Witnesses
+
+private lemma strongConvexOn_half_norm_sq_e2 :
+    StrongConvexOn Set.univ (1 : ℝ) (fun x : EuclideanSpace ℝ (Fin 2) ↦ ‖x‖ ^ 2 / 2) := by
+  refine ⟨convex_univ, fun x _ y _ a b ha hb hab ↦ ?_⟩
+  have h1 : ‖a • x + b • y‖ ^ 2 =
+      a ^ 2 * ‖x‖ ^ 2 + 2 * a * b * inner ℝ x y + b ^ 2 * ‖y‖ ^ 2 := by
+    rw [norm_add_sq_real, norm_smul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb,
+      inner_smul_left, inner_smul_right]
+    simp; ring
+  have h2 : ‖x - y‖ ^ 2 = ‖x‖ ^ 2 - 2 * inner ℝ x y + ‖y‖ ^ 2 := norm_sub_sq_real x y
+  dsimp only
+  simp only [smul_eq_mul]
+  rw [h1, h2]
+  have hb_eq : b = 1 - a := by linarith
+  subst hb_eq
+  linarith
+
+/-- Non-degenerate (`EuclideanSpace ℝ (Fin 2)`) joint-hypothesis witness for `cor_pal_fxd`,
+`cor_gen_lag_fxd`, `remark_eq_ineq_constraints`, and `genLag_dual_orthant_invariant`. -/
+theorem optimizationFlows_fin2_witness :
+    let E2 := EuclideanSpace ℝ (Fin 2)
+    let E1 := EuclideanSpace ℝ (Fin 1)
+    let proj0 : E2 →L[ℝ] E1 := LinearMap.toContinuousLinearMap
+      { toFun := fun x ↦ WithLp.toLp 2 (fun _ ↦ x 0)
+        map_add' := fun _ _ ↦ by ext i; rfl
+        map_smul' := fun _ _ ↦ by ext i; rfl }
+    let F_PAL := Optimization.proxAugLagField (id : E2 → E2) (fun _ : E1 ↦ (0 : EReal)) proj0 1
+    let F_GL := Optimization.genAugLagField (id : E2 → E2) proj0 0 1 (fun _ ↦ true)
+    (∃ zStar, F_PAL zStar = 0 ∧ IsGloballyFixedTimeStable
+      (normalizedField (fxdScaling (fun w ↦ F_PAL (zStar + w)) 1 1 (1 / 2) 2)
+        (fun w ↦ F_PAL (zStar + w)))) ∧
+    (∃ zStar, F_GL zStar = 0 ∧ IsGloballyFixedTimeStable
+      (normalizedField (fxdScaling (fun w ↦ F_GL (zStar + w)) 1 1 (1 / 2) 2)
+        (fun w ↦ F_GL (zStar + w)))) := by
+  dsimp only
+  let E2 := EuclideanSpace ℝ (Fin 2)
+  let E1 := EuclideanSpace ℝ (Fin 1)
+  let proj0 : E2 →L[ℝ] E1 := LinearMap.toContinuousLinearMap
+    { toFun := fun x ↦ WithLp.toLp 2 (fun _ ↦ x 0)
+      map_add' := fun _ _ ↦ by ext i; rfl
+      map_smul' := fun _ _ ↦ by ext i; rfl }
+  let proj1 : E2 →L[ℝ] E1 := LinearMap.toContinuousLinearMap
+    { toFun := fun x ↦ WithLp.toLp 2 (fun _ ↦ x 1)
+      map_add' := fun _ _ ↦ by ext i; rfl
+      map_smul' := fun _ _ ↦ by ext i; rfl }
+  have hT : Function.Surjective proj0 := fun y ↦
+    ⟨EuclideanSpace.single 0 (y 0), by ext i; fin_cases i; simp [proj0]⟩
+  have hAC : Function.Surjective (fun x : E2 ↦
+      (WithLp.toLp 2 (Fin.addCases (fun i ↦ proj0 x i) (fun j ↦ proj1 x j)) :
+        EuclideanSpace ℝ (Fin (1 + 1)))) := fun y ↦ by
+    refine ⟨WithLp.toLp 2 ![y 0, y 1], ?_⟩
+    ext k; fin_cases k <;> simp [proj0, proj1, Fin.addCases]
+  have hpal := cor_pal_fxd zero_lt_one strongConvexOn_half_norm_sq_e2
+    TauCeti.hasLipschitzGrad_half_norm_sq (TauCeti.isProper_coe _)
+    (fun p hp q hq a b ha hb _ ↦ by
+      change (0 : EReal) ≤ ((a * p.2 + b * q.2 : ℝ) : EReal)
+      exact EReal.coe_nonneg.mpr
+        (by nlinarith [EReal.coe_nonneg.mp hp, EReal.coe_nonneg.mp hq]))
+    continuous_const.lowerSemicontinuous proj0 hT (μ := 1) zero_lt_one
+    (lam₁ := 1 / 2) (lam₂ := 2) zero_lt_one zero_lt_one (by norm_num) (by norm_num) (by norm_num)
+  have hgl := cor_gen_lag_fxd zero_lt_one strongConvexOn_half_norm_sq_e2
+    TauCeti.hasLipschitzGrad_half_norm_sq proj0 0 hT (μ := 1) zero_lt_one
+    (lam₁ := 1 / 2) (lam₂ := 2) zero_lt_one zero_lt_one (by norm_num) (by norm_num) (by norm_num)
+  have hrem := remark_eq_ineq_constraints zero_lt_one strongConvexOn_half_norm_sq_e2
+    TauCeti.hasLipschitzGrad_half_norm_sq proj0 0 proj1 0 hAC (μ := 1) zero_lt_one
+    (lam₁ := 1 / 2) (lam₂ := 2) zero_lt_one zero_lt_one (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨zP, hzP, _⟩ := hpal
+  obtain ⟨zG, hzG, _⟩ := hgl
+  obtain ⟨zR, hzR, _⟩ := hrem
+  obtain ⟨z_traj, hz_traj⟩ := (hzG.2.2.1 0).1
+  have hz_traj0 : ODE.IsGlobalForwardODESol
+      (normalizedField (fxdScaling (Optimization.genAugLagField (id : E2 → E2) proj0 0 1
+        (fun _ ↦ true)) 1 1 (1 / 2) 2)
+        (Optimization.genAugLagField (id : E2 → E2) proj0 0 1 (fun _ ↦ true)))
+      Set.univ (z_traj 0) z_traj := by simpa [hz_traj.apply_zero] using hz_traj
+  have _horth := genLag_dual_orthant_invariant proj0 0 zero_lt_one zero_lt_one zero_lt_one
+    (lam₁ := 1 / 2) (lam₂ := 2) (by norm_num) (by norm_num) hz_traj0
+    (fun i ↦ by rw [hz_traj.apply_zero]; simp) zero_le_one 0
+  have _ := hzR.1
+  exact ⟨⟨zP, hzP.1.1, hzP.2.1⟩, ⟨zG, hzG.1, hzG.2.1⟩⟩
+
+/-- Non-vacuity witness showing a global ODE trajectory exists for
+`theorem_fxd_counterexample_small_k2`. -/
+theorem theorem_fxd_counterexample_small_k2_nonvacuous :
+    let E1 := EuclideanSpace ℝ (Fin 1)
+    let F : E1 → E1 := fun x ↦ -x
+    ∃ x : ℝ → E1, ODE.IsGlobalForwardODESol
+      (normalizedField (fxdScaling F 1 1 (1 / 2) 2) F) Set.univ (x 0) x ∧
+      ‖x 0‖ = 1 ∧ x (9 / 20000) ≠ 0 := by
+  have hce := theorem_fxd_counterexample_small_k2
+  dsimp only at hce
+  obtain ⟨x, hx⟩ := (lemma_exst_uni_fxd (isGloballyExpStable_of_quadraticLyapunov hce.1) zero_lt_one
+    hce.2.2.1 zero_lt_one zero_lt_one (lam₁ := 1 / 2) (lam₂ := 2) (by norm_num) (by norm_num)
+    (EuclideanSpace.single 0 (1 : ℝ))).1
+  have hx0 : ‖x 0‖ = 1 := by rw [hx.apply_zero]; simp [PiLp.norm_single]
+  have hx' : ODE.IsGlobalForwardODESol (normalizedField (fxdScaling
+      (fun x : EuclideanSpace ℝ (Fin 1) ↦ -x) 1 1 (1 / 2) 2)
+      (fun x : EuclideanSpace ℝ (Fin 1) ↦ -x)) Set.univ (x 0) x := by
+    simpa [hx.apply_zero] using hx
+  exact ⟨x, hx', hx0, hce.2.2.2.2.1 ▸ hce.2.2.2.2.2 x hx' hx0⟩
+
+end Witnesses
 
 end Papers.arxiv_2409_11713

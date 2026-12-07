@@ -1,5 +1,7 @@
 # `arxiv-2410.02819`: Physics-Informed Graph-Mesh Networks for PDEs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of the mathematical formulations, architectures, invariance principles, automatic-differentiation bias proofs, differentiable numerical kernel chain rules, variational boundary-constrained Lagrangian theory, and partial-differential-equation benchmarks of:
 
 > **Marien Chenaud, Frédéric Magoulès, and José Alves**, *Physics-Informed Graph-Mesh Networks for PDEs: A hybrid approach for complex problems*, *Advances in Engineering Software* **198**, 103758 (2024), DOI `10.1016/j.advengsoft.2024.103758`, `arXiv:2410.02819v1` (`paper.tex`).

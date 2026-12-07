@@ -33,9 +33,8 @@ $1$-Line* (`arXiv:2404.17250v1`), proving Theorem 1.4 under
 ## Source correspondence
 
 - `PNMLB.tex` (`arXiv:2404.17250v1`):
-  - Theorem 1.4 (`\label{thm4}`, lines 214–220) and Section 6 (`\label{proofthm4}`, lines
-    645–714, equations `\eqref{GRH approximate}`, `\eqref{Rchi1}`, `\eqref{S2S1J}`, `\eqref{1/2fq}`,
-    `\eqref{jingWx}`).
+  - Theorem 1.4 (lines 214–220) and Section 6 (lines 645–714, Eqs. (6.1), (6.2), (6.3), (6.4),
+    and (6.5)).
 
 ## Formalization Notes
 

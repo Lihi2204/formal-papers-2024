@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,8 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2405_16319.Caratheodory.Fourier
 public import Papers.arxiv_2405_16319.Defs
+
+import Papers.arxiv_2405_16319.Caratheodory.Fourier
 
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -33,7 +34,7 @@ complement limits (`iterSchurKernel`, `iterCoeffSchur`, `iterCoeffKernel`, `Iter
 ## Source correspondence
 
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
-`Shimorins_factorization.tex`: `\label{regdef}` and `\label{lemma1}`.
+`Shimorins_factorization.tex`: Definition 8.6 (regdef) and Lemma 8.8 (lemma1).
 -/
 
 public section

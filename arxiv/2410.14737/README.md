@@ -1,5 +1,7 @@
 # Pair Space in Classical Mechanics I. The Three-Body Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Alon Drory's paper *Pair Space in Classical Mechanics I. The Three-Body Problem* (`arXiv:2410.14737v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All definitions, equations of motion, variational derivations, conservation laws, equilateral (Lagrange) and collinear (Euler) classifications, collinear distance-ratio bounds, and homothetic motion theorems from the paper are formalized on shared canonical Euclidean, variational (`TauCeti`), ODE, and $N$-body carriers (`PaperLib.Dynamics.NBody`). Five statement discrepancies in the compiled source (`arXiv:2410.14737v1`) are paired with explicit counterexample theorems and sharp repairs under [`## Formalization Notes`](#formalization-notes).

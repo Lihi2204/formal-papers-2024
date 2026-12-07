@@ -32,14 +32,14 @@ operators.
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 2 (notation), Section 3
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 2 (notation), Section 3
 (`\label{Sob}`: Lemma `\label{tp}`, Lemma `\label{spl}`, rows estimate `\eqref{re}`, definition of
 left inverse, Lemma `\label{pa}`, off-diagonal decay `\eqref{oddgf}`), and Appendix Lemma
 `\label{ee}`.
 
 ## Formalization notes
 
-In `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), the proof of Lemma `\label{pa}` (lines 534 and
+In `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), the proof of Lemma `\label{pa}` (lines 534 and
 544–545) applies the tame inequality to the `2i`-fold product `(-N P)^i` without the multiplicity
 factor `i` from the `2i`-term sum. Including the factor `i` in `pertConst` restores the estimate
 for all `α ≥ 0` (`perturbation_leftInverse`, `pertConst_lt_top`).

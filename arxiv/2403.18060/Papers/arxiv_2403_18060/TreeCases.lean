@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Elliot Krop, Aryan Mittal, and Michael C. Wigal,
-   "The Cordiality Game and the Game Cordiality Number", arXiv:2403.18060 (v2),
-   https://arxiv.org/abs/2403.18060v2 (DOI: 10.1007/s00373-024-02798-1).
+   "The Cordiality Game and the Game Cordiality Number", arXiv:2403.18060 (v1),
+   https://arxiv.org/abs/2403.18060v1 (DOI: 10.1007/s00373-024-02798-1).
    Copyright (c) 2024 Elliot Krop, Aryan Mittal, and Michael C. Wigal; licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (CC BY 4.0
@@ -18,7 +18,7 @@ public import Papers.arxiv_2403_18060.Paths
 
 This module formalizes the notion of a branch of a graph and the seven even-order branch
 strategies (Cases 1–7) used in the inductive proof of Theorem 3.1 of Elliot Krop, Aryan Mittal,
-and Michael C. Wigal, *The Cordiality Game and the Game Cordiality Number* (`arXiv:2403.18060v2`,
+and Michael C. Wigal, *The Cordiality Game and the Game Cordiality Number* (`arXiv:2403.18060v1`,
 pp. 5–10), under standard Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ pp. 5–10), under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 3 (`arXiv:2403.18060v2`, pp. 5–10):
+- Section 3 (`arXiv:2403.18060v1`, pp. 5–10):
   - Branch definition (`IsBranchAt`).
   - Case 1 (`\label{Case:1}`, p. 5): `branchCase1Graph`,
     `gameCordialityNumber_le_of_branch_case1`.
@@ -634,7 +634,7 @@ private theorem gameCordialityNumber_le_of_two_pair_branch {V : Type*} [Fintype 
   rw [edgeBoundaryDiscrepancy_eq_natAbs_fin, edgeBoundaryDiscrepancy_eq_natAbs_fin]
   exact hDisc W hSub hWCard hMem
 
-/-- **Case 1** (`\label{Case:1}`, Section 3, p. 5 of `arXiv:2403.18060v2`): a branch isomorphic to
+/-- **Case 1** (`\label{Case:1}`, Section 3, p. 5 of `arXiv:2403.18060v1`): a branch isomorphic to
 `branchCase1Graph` ($P_5$ attached at endpoint `0`) yields `c_g(G) ≤ c_g(G - S) + 2`. -/
 theorem gameCordialityNumber_le_of_branch_case1 {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} {v : V} {S : Finset V}
@@ -648,7 +648,7 @@ theorem gameCordialityNumber_le_of_branch_case1 {V : Type*} [Fintype V] [Decidab
     (by decide) (by decide) (by decide) (by decide) fun W hSub hWCard hMem ↦ by
       revert hSub hWCard hMem; revert W; decide
 
-/-- **Case 2** (`\label{Case:2}`, Section 3, p. 6 of `arXiv:2403.18060v2`): a branch isomorphic to
+/-- **Case 2** (`\label{Case:2}`, Section 3, p. 6 of `arXiv:2403.18060v1`): a branch isomorphic to
 `branchCase2Graph` ($P_3$ attached at central vertex `0`) yields `c_g(G) ≤ c_g(G - S) + 1`. -/
 theorem gameCordialityNumber_le_of_branch_case2 {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} {v : V} {S : Finset V}
@@ -686,7 +686,7 @@ theorem gameCordialityNumber_le_of_branch_case2 {V : Type*} [Fintype V] [Decidab
     rw [edgeBoundaryDiscrepancy_eq_natAbs_fin, edgeBoundaryDiscrepancy_eq_natAbs_fin]
     revert hSub hWCard hMem; revert W; decide
 
-/-- **Case 3** (`\label{Case:3}`, Section 3, p. 6 of `arXiv:2403.18060v2`): a branch isomorphic to
+/-- **Case 3** (`\label{Case:3}`, Section 3, p. 6 of `arXiv:2403.18060v1`): a branch isomorphic to
 `branchCase3Graph` ($P_5 = v_1 v_2 v v_3 v_4$ attached at central vertex `0`) yields
 `c_g(G) ≤ c_g(G - S) + 2`. -/
 theorem gameCordialityNumber_le_of_branch_case3 {V : Type*} [Fintype V] [DecidableEq V]
@@ -701,7 +701,7 @@ theorem gameCordialityNumber_le_of_branch_case3 {V : Type*} [Fintype V] [Decidab
     (by decide) (by decide) (by decide) (by decide) fun W hSub hWCard hMem ↦ by
       revert hSub hWCard hMem; revert W; decide
 
-/-- **Case 4** (`\label{Case:4}`, Section 3, p. 7 of `arXiv:2403.18060v2`): a branch isomorphic to
+/-- **Case 4** (`\label{Case:4}`, Section 3, p. 7 of `arXiv:2403.18060v1`): a branch isomorphic to
 `branchCase4Graph` (edges `0 - 1`, `1 - 2 - 3`, `1 - 4` attached at `0`) yields
 `c_g(G) ≤ c_g(G - S) + 2`. -/
 theorem gameCordialityNumber_le_of_branch_case4 {V : Type*} [Fintype V] [DecidableEq V]
@@ -716,7 +716,7 @@ theorem gameCordialityNumber_le_of_branch_case4 {V : Type*} [Fintype V] [Decidab
     (by decide) (by decide) (by decide) (by decide) fun W hSub hWCard hMem ↦ by
       revert hSub hWCard hMem; revert W; decide
 
-/-- **Case 5** (`\label{Case:5}`, Section 3, p. 7 of `arXiv:2403.18060v2`): a branch isomorphic to
+/-- **Case 5** (`\label{Case:5}`, Section 3, p. 7 of `arXiv:2403.18060v1`): a branch isomorphic to
 `branchCase5Graph` ($P_5 = v_1 v v_2 v_3 v_4$ attached at `0`) yields
 `c_g(G) ≤ c_g(G - S) + 2`. -/
 theorem gameCordialityNumber_le_of_branch_case5 {V : Type*} [Fintype V] [DecidableEq V]
@@ -939,7 +939,7 @@ private lemma secondMakerWinsPass_branchTailBoard_six_case6 :
         simp only [Set.mem_ofPred_eq] at hA ⊢
         exact Or.inr (Or.inr (Or.inr (Or.inl hA)))
 
-/-- **Case 6** (`\label{Case:6}`, Section 3, pp. 8–9 of `arXiv:2403.18060v2`): a branch isomorphic
+/-- **Case 6** (`\label{Case:6}`, Section 3, pp. 8–9 of `arXiv:2403.18060v1`): a branch isomorphic
 to `branchCase6Graph` ($P_7 = v_1 v_2 v_3 v v_4 v_5 v_6$ attached at central vertex `0`) yields
 `c_g(G) ≤ c_g(G - S) + 3`. -/
 theorem gameCordialityNumber_le_of_branch_case6 {V : Type*} [Fintype V] [DecidableEq V]
@@ -967,7 +967,7 @@ theorem gameCordialityNumber_le_of_branch_case6 {V : Type*} [Fintype V] [Decidab
       decide
     exact hAll W hMemPow hMem
 
-/-- **Case 7** (`\label{Case:7}`, Section 3, p. 10 of `arXiv:2403.18060v2`): a branch isomorphic to
+/-- **Case 7** (`\label{Case:7}`, Section 3, p. 10 of `arXiv:2403.18060v1`): a branch isomorphic to
 `branchCase7Graph` (edges `0 - 1`, `1 - 2 - 3`, `1 - 4 - 5 - 6` attached at `0`) yields
 `c_g(G) ≤ c_g(G - S) + 3`. -/
 theorem gameCordialityNumber_le_of_branch_case7 {V : Type*} [Fintype V] [DecidableEq V]

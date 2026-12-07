@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Gugat, "New Lyapunov functions for
-   systems with source terms", arXiv:2410.00671, https://arxiv.org/abs/2410.00671. Original
+   systems with source terms", arXiv:2410.00671v1, https://arxiv.org/abs/2410.00671. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,8 +26,8 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 This module proves exponential stability of the closed-loop Bastin--Coron $C_0$-semigroup for all
 $L > 0$, $M \ge 0$, $M L < \pi / 2$, and $|k| < 1$, and deduces Proposition 3
-(`\label{proposition1b}`, $M L < 1/2$, $|k| < 1$) of Martin Gugat, *New Lyapunov functions for
-systems with source terms* (`arXiv:2410.00671`).
+(`main.tex:897-918`, $M L < 1/2$, $|k| < 1$) of Martin Gugat, *New Lyapunov functions for
+systems with source terms* (`arXiv:2410.00671v1`).
 
 ## Main results
 
@@ -517,7 +517,7 @@ theorem bastinCoron_exp_stable_of_lt_pi_div_two {L M k : ℝ} (hL : 0 < L) (hM :
     exists_neg_growthBound_of_resolvent_bounded_halfPlane Sℂ hSℂ hδ_pos hmem hbound
   exact isExponentiallyStableBastinCoron_of_complex_hasGrowthBound hL hγ hb'
 
-/-- **Proposition 3** of Gugat (`arXiv:2410.00671`):
+/-- **Proposition 3** of Gugat (`arXiv:2410.00671v1`, `main.tex:897-918`):
 if `0 < L`, `0 ≤ M`, `M * L < 1 / 2`, and `|k| < 1`, then the closed-loop Bastin--Coron
 $C_0$-semigroup is exponentially stable. -/
 theorem bastinCoron_proposition3_full {L M k : ℝ} (hL : 0 < L) (hM : 0 ≤ M)

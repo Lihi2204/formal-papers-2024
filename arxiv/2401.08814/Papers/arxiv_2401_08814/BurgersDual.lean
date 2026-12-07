@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Uditnarayan Kouskiya and Amit Acharya,
    "Inviscid Burgers as a degenerate elliptic problem", arXiv:2401.08814 (2024-01-16),
-   https://arxiv.org/abs/2401.08814v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2401.08814v6. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4 (licensed under Apache-2.0); no
@@ -22,7 +22,7 @@ This module formalizes the dual variational formulation, dual-to-primal (DtP) ma
 dual action functional, first variation, Euler–Lagrange primal recovery, and local degenerate
 ellipticity analysis of the inviscid Burgers conservation law from Section 2 (including
 Section 2.1) and the DtP Jacobian derivatives from Section 4.1 of Kouskiya and Acharya,
-*Inviscid Burgers as a degenerate elliptic problem* (`arXiv:2401.08814v1`).
+*Inviscid Burgers as a degenerate elliptic problem* (`arXiv:2401.08814v6`).
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ Section 2.1) and the DtP Jacobian derivatives from Section 4.1 of Kouskiya and A
 
 ## Source correspondence
 
-- Source paper: `main.tex` (`arXiv:2401.08814v1`).
+- Source paper: `main.tex` (`arXiv:2401.08814v6`).
 - `\label{sec:Burgers_formulation}`, `\label{eq:DtP_Burgers}`:
   `burgersAuxPot`, `burgersLagrangian`,
   `burgersShiftedLagrangian`, `hasDerivAt_burgersShiftedLagrangian_u`,

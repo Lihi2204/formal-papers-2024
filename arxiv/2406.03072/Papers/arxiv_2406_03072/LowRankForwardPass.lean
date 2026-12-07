@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashok Vardhan Makkuva, Marco Bondaschi,
    Chanakya Ekbote, Adway Girish, Alliot Nagle, Hyeji Kim, Michael Gastpar, "Local to Global:
-   Learning Dynamics and Effect of Initialization for Transformers", arXiv:2406.03072 (v1),
-   https://arxiv.org/abs/2406.03072v1. Original paper copyright (c) 2024 the author(s), licensed
+   Learning Dynamics and Effect of Initialization for Transformers", arXiv:2406.03072 (v2),
+   https://arxiv.org/abs/2406.03072v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -43,15 +43,15 @@ sign-matched canonical rank-1 realization valid for all real scalar parameters `
 
 ## Source correspondence
 
-- `arXiv:2406.03072v1`, `till_canonical.tex` (`\label{app:low-rank}`, and Eq. 133): low-rank
+- `arXiv:2406.03072v2`, `till_canonical.tex` (`\label{app:low-rank}`, and Eq. 133): low-rank
   forward pass through embedding, softmax
   attention, ReLU feed-forward, linear, and prediction layers.
-- `arXiv:2406.03072v1`, `background.tex` and `till_canonical.tex`:
+- `arXiv:2406.03072v2`, `background.tex` and `till_canonical.tex`:
   canonical rank-1 reparameterization and extension from `e > 0` to `e ∈ ℝ` via `α ∈ {±1}^d / √d`.
 
 ## Formalization Notes
 
-In `arXiv:2406.03072v1`, `till_canonical.tex` (`\label{app:reparam}`, lines 143 and 178) defines
+In `arXiv:2406.03072v2`, `till_canonical.tex` (`\label{app:reparam}`, lines 143 and 178) defines
 the canonical rank-1 weights initially with `e > 0` and a fixed unit sign vector
 `α ∈ {±1}^d / √d`, then remarks that allowing `e ∈ ℝ` yields the same prediction probability,
 while `background.tex` (`\label{sec:cannoli}`, lines 66 and 85–91)

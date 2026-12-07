@@ -13,8 +13,8 @@ module
 public import PaperLib.Analysis.EllipticPDE.DirichletResolvent
 public import PaperLib.Analysis.Sobolev.Duality.Basic
 public import Papers.arxiv_2412_01918.ConvexEllipticTools
-public import Papers.arxiv_2412_01918.NarrowConvexSobolev
 
+import Papers.arxiv_2412_01918.NarrowConvexSobolev
 import Mathlib.Analysis.Normed.Operator.Bilinear
 
 /-!
@@ -27,17 +27,15 @@ under standard Lean axioms:
 * `DriftDiffusionState`, `DriftDiffusionCodomain`, `DriftDiffusionParams`: the state space
   $\mathcal{H} = (W^{2,2}(\Omega) \cap H^1_0(\Omega)) \times H^1_0(\Omega) \times H^1_0(\Omega)$,
   codomain $\mathcal{G} = L^2(\Omega) \times H^{-1}(\Omega) \times H^{-1}(\Omega)$, and
-  physical/boundary parameters $(d_n, c_n, d_p, c_p, D, a_u, a_n, a_p)$ (`Definition 3.1`,
-  `\label{defF}`).
+  physical/boundary parameters $(d_n, c_n, d_p, c_p, D, a_u, a_n, a_p)$ (`Definition 3.1`).
 * `driftDiffusionF1`, `driftDiffusionF2`, `driftDiffusionF3`, `driftDiffusionF`: the nonlinear
   steady drift-diffusion operator $F : \mathcal{H} \times \mathbb{R} \to \mathcal{G}$
-  (`\label{sys11}`, `Lemma 3.1`; note that eq. `(12)` (`main.tex:379–381`) prints `n` in
-  $F_3[\psi]$ in place of $p = \tau + a_p$, whereas eq. `(11)` (`\label{sys11}`) and Lemma 3.2
-  eq. `(22)` (`\label{der1}`) use $p$).
+  (eq. `(11)`, `Lemma 3.1`; note that eq. `(12)` (`main.tex:379–381`) prints `n` in
+  $F_3[\psi]$ in place of $p = \tau + a_p$, whereas eq. `(11)` and `Lemma 3.2`
+  eq. `(22)` use $p$).
 * `driftDiffusionFh`, `hasFDerivAt_driftDiffusionF_state`, `driftDiffusionFlam`,
   `hasFDerivAt_driftDiffusionF_param`: the partial Fréchet derivatives $F_h(h, \lambda)$ and
-  $F_\lambda(h, \lambda)$ (`Lemma 3.2` `\label{Fh}` `\label{der1}`, `Lemma 3.3` `\label{Flam}`
-  `\label{Fdersys}`).
+  $F_\lambda(h, \lambda)$ (`Lemma 3.2` eq. `(22)`, `Lemma 3.3` eq. `(23)`).
 -/
 
 public section
@@ -54,13 +52,13 @@ open scoped Distributions ENNReal InnerProductSpace NNReal Real Topology
 section SpacesAndParams
 
 /-- State space $\mathcal{H} = (W^{2,2}(\Omega) \cap H^1_0(\Omega)) \times H^1_0(\Omega) \times
-H^1_0(\Omega)$ for the steady drift-diffusion system (`Definition 3.1`, `\label{defF}`). -/
+H^1_0(\Omega)$ for the steady drift-diffusion system (`Definition 3.1`). -/
 abbrev DriftDiffusionState (N : ℕ) (Omega : Opens (EuclideanSpace ℝ (Fin N))) :=
   TauCeti.PDE.DirichletW2p.ZeroTraceW2p volume Omega 2 ×
     TauCeti.W1p0 volume Omega 2 × TauCeti.W1p0 volume Omega 2
 
 /-- Codomain $\mathcal{G} = L^2(\Omega) \times H^{-1}(\Omega) \times H^{-1}(\Omega)$ for the
-steady drift-diffusion operator (`Definition 3.1`, `\label{defF}`). -/
+steady drift-diffusion operator (`Definition 3.1`). -/
 abbrev DriftDiffusionCodomain (N : ℕ) (Omega : Opens (EuclideanSpace ℝ (Fin N))) :=
   Lp ℝ 2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))) ×
     StrongDual ℝ (TauCeti.W1p0 volume Omega 2) ×
@@ -68,32 +66,32 @@ abbrev DriftDiffusionCodomain (N : ℕ) (Omega : Opens (EuclideanSpace ℝ (Fin 
 
 /-- Physical diffusion/mobility coefficients, permanent doping profile $D \in L^\infty(\Omega)$,
 and Dirichlet boundary lifts $(a_u, a_n, a_p) \in W^{2,2}(\Omega) \times H^1(\Omega) \times
-H^1(\Omega)$ (`Definition 3.1`, `\label{defF}`). -/
+H^1(\Omega)$ (`Definition 3.1`). -/
 structure DriftDiffusionParams (N : ℕ) (Omega : Opens (EuclideanSpace ℝ (Fin N))) where
   /-- Electron diffusion coefficient $d_n > 0$. -/
-  d_n : ℝ
+  dn : ℝ
   /-- Electron mobility coefficient $c_n > 0$. -/
-  c_n : ℝ
+  cn : ℝ
   /-- Hole diffusion coefficient $d_p > 0$. -/
-  d_p : ℝ
+  dp : ℝ
   /-- Hole mobility coefficient $c_p > 0$. -/
-  c_p : ℝ
+  cp : ℝ
   /-- Positivity of $d_n$. -/
-  hd_n : 0 < d_n
+  hd_n : 0 < dn
   /-- Positivity of $c_n$. -/
-  hc_n : 0 < c_n
+  hc_n : 0 < cn
   /-- Positivity of $d_p$. -/
-  hd_p : 0 < d_p
+  hd_p : 0 < dp
   /-- Positivity of $c_p$. -/
-  hc_p : 0 < c_p
+  hc_p : 0 < cp
   /-- Permanent background doping profile $D \in L^\infty(\Omega)$. -/
   D : Lp ℝ ∞ (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
   /-- Electrostatic potential Dirichlet boundary lift $a_u \in W^{2,2}(\Omega)$. -/
-  a_u : TauCeti.Wkp volume Omega 2 2
+  au : TauCeti.Wkp volume Omega 2 2
   /-- Negative-carrier density Dirichlet boundary lift $a_n \in H^1(\Omega)$. -/
-  a_n : TauCeti.W1p volume Omega 2
+  an : TauCeti.W1p volume Omega 2
   /-- Positive-carrier density Dirichlet boundary lift $a_p \in H^1(\Omega)$. -/
-  a_p : TauCeti.W1p volume Omega 2
+  ap : TauCeti.W1p volume Omega 2
 
 /-- Embedding of the bounded doping profile $D \in L^\infty(\Omega)$ into $L^2(\Omega)$ on a
 bounded open domain $\Omega \subset \mathbb{R}^N$. -/
@@ -216,7 +214,7 @@ end SpacesAndParams
 
 section BilinearLpInfrastructure
 
-/-- Canonical `Fact (1 ≤ (4 : ℝ≥0∞))` instance scoped to `Papers.«arxiv-2412.01918»`. -/
+/-- Canonical `Fact (1 ≤ (4 : ℝ≥0∞))` instance scoped to `Papers.arxiv_2412_01918`. -/
 scoped instance instFactOneLeFour : Fact (1 ≤ (4 : ℝ≥0∞)) := ⟨by norm_num⟩
 
 private lemma holderTriple_four_four_two : ENNReal.HolderTriple 4 4 2 := ⟨by
@@ -529,14 +527,14 @@ variable {N : ℕ} (hN : N = 2 ∨ N = 3)
   (hconv : Convex ℝ (Omega : Set (EuclideanSpace ℝ (Fin N))))
 
 /-- First component $F_1(\rho, \sigma, \tau; \lambda) = -\Delta u + \lambda (n - p) - D \in
-L^2(\Omega)$ of the drift-diffusion operator (`Definition 3.1`, `\label{sys11}`). -/
+L^2(\Omega)$ of the drift-diffusion operator (`Definition 3.1`, eq. `(11)`). -/
 @[expose]
 def driftDiffusionF1 (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega) (lam : ℝ) :
     Lp ℝ 2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))) :=
-  -wkpLaplacian ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u) +
-    lam • (TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) -
-      TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p)) -
+  -wkpLaplacian ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au) +
+    lam • (TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) -
+      TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap)) -
     P.dopingL2 hbdd
 
 /-- Explicit formula for `driftDiffusionF1`. -/
@@ -544,31 +542,31 @@ def driftDiffusionF1 (P : DriftDiffusionParams N Omega)
 theorem driftDiffusionF1_apply (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega) (lam : ℝ) :
     driftDiffusionF1 hbdd P h lam =
-      -wkpLaplacian ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u) +
-        lam • (TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) -
-          TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p)) -
+      -wkpLaplacian ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au) +
+        lam • (TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) -
+          TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap)) -
         P.dopingL2 hbdd :=
   rfl
 
 /-- Second component $F_2(\rho, \sigma, \tau) = -\nabla \cdot (d_n \nabla n - c_n n \nabla u) \in
-H^{-1}(\Omega)$ of the drift-diffusion operator (`Definition 3.1`, `\label{sys11}`). -/
+H^{-1}(\Omega)$ of the drift-diffusion operator (`Definition 3.1`, eq. `(11)`). -/
 def driftDiffusionF2 (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega) :
     StrongDual ℝ (TauCeti.W1p0 volume Omega 2) :=
   TauCeti.W1p0.divergencePairing 2 2
-    (0, P.d_n • TauCeti.W1p.gradient ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) -
+    (0, P.dn • TauCeti.W1p.gradient ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) -
       lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-        (P.c_n • w1pValueL4L hN hbdd hconv ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n))
-        (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u)))
+        (P.cn • w1pValueL4L hN hbdd hconv ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an))
+        (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au)))
 
 private lemma driftDiffusionF2_eq (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega) :
     driftDiffusionF2 hN hbdd hconv P h =
       TauCeti.W1p0.divergencePairing 2 2
-        (0, P.d_n • TauCeti.W1p.gradient ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) -
+        (0, P.dn • TauCeti.W1p.gradient ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) -
           lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-            (P.c_n • w1pValueL4L hN hbdd hconv ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n))
-            (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u))) :=
+            (P.cn • w1pValueL4L hN hbdd hconv ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an))
+            (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au))) :=
   rfl
 
 /-- Weak-form evaluation of `driftDiffusionF2` on a test function `φ ∈ H^1_0(Ω)` (`Lemma 3.1`). -/
@@ -577,37 +575,37 @@ theorem driftDiffusionF2_apply (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega) (φ : TauCeti.W1p0 volume Omega 2) :
     driftDiffusionF2 hN hbdd hconv P h φ =
       ∫ x in (Omega : Set (EuclideanSpace ℝ (Fin N))),
-        ⟪P.d_n • TauCeti.W1p.gradient ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) x -
-            (P.c_n * TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) x) •
+        ⟪P.dn • TauCeti.W1p.gradient ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) x -
+            (P.cn * TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) x) •
               TauCeti.W1p.gradient
-                (TauCeti.Wkp.firstOrder 1 ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u)) x,
+                (TauCeti.Wkp.firstOrder 1 ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au)) x,
           TauCeti.W1p.gradient (φ : TauCeti.W1p volume Omega 2) x⟫_ℝ := by
   refine divergencePairing_zero_snd_apply _ _ ?_ φ
-  generalize (h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u = u
-  generalize (h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n = n
-  exact (Lp.coeFn_sub (P.d_n • TauCeti.W1p.gradient n) _).trans
-    ((Lp.coeFn_smul P.d_n (TauCeti.W1p.gradient n)).fun_sub
-      (lp4SmulL2_drift_ae hN hbdd hconv P.c_n n u))
+  generalize (h.1 : TauCeti.Wkp volume Omega 2 2) + P.au = u
+  generalize (h.2.1 : TauCeti.W1p volume Omega 2) + P.an = n
+  exact (Lp.coeFn_sub (P.dn • TauCeti.W1p.gradient n) _).trans
+    ((Lp.coeFn_smul P.dn (TauCeti.W1p.gradient n)).fun_sub
+      (lp4SmulL2_drift_ae hN hbdd hconv P.cn n u))
 
 /-- Third component $F_3(\rho, \sigma, \tau) = -\nabla \cdot (d_p \nabla p + c_p p \nabla u) \in
-H^{-1}(\Omega)$ of the drift-diffusion operator (`Definition 3.1`, `\label{sys11}`). -/
+H^{-1}(\Omega)$ of the drift-diffusion operator (`Definition 3.1`, eq. `(11)`). -/
 def driftDiffusionF3 (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega) :
     StrongDual ℝ (TauCeti.W1p0 volume Omega 2) :=
   TauCeti.W1p0.divergencePairing 2 2
-    (0, P.d_p • TauCeti.W1p.gradient ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p) +
+    (0, P.dp • TauCeti.W1p.gradient ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap) +
       lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-        (P.c_p • w1pValueL4L hN hbdd hconv ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p))
-        (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u)))
+        (P.cp • w1pValueL4L hN hbdd hconv ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap))
+        (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au)))
 
 private lemma driftDiffusionF3_eq (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega) :
     driftDiffusionF3 hN hbdd hconv P h =
       TauCeti.W1p0.divergencePairing 2 2
-        (0, P.d_p • TauCeti.W1p.gradient ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p) +
+        (0, P.dp • TauCeti.W1p.gradient ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap) +
           lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-            (P.c_p • w1pValueL4L hN hbdd hconv ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p))
-            (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u))) :=
+            (P.cp • w1pValueL4L hN hbdd hconv ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap))
+            (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au))) :=
   rfl
 
 /-- Weak-form evaluation of `driftDiffusionF3` on a test function `ψ ∈ H^1_0(Ω)` (`Lemma 3.1`). -/
@@ -616,20 +614,20 @@ theorem driftDiffusionF3_apply (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega) (ψ : TauCeti.W1p0 volume Omega 2) :
     driftDiffusionF3 hN hbdd hconv P h ψ =
       ∫ x in (Omega : Set (EuclideanSpace ℝ (Fin N))),
-        ⟪P.d_p • TauCeti.W1p.gradient ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p) x +
-            (P.c_p * TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p) x) •
+        ⟪P.dp • TauCeti.W1p.gradient ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap) x +
+            (P.cp * TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap) x) •
               TauCeti.W1p.gradient
-                (TauCeti.Wkp.firstOrder 1 ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u)) x,
+                (TauCeti.Wkp.firstOrder 1 ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au)) x,
           TauCeti.W1p.gradient (ψ : TauCeti.W1p volume Omega 2) x⟫_ℝ := by
   refine divergencePairing_zero_snd_apply _ _ ?_ ψ
-  generalize (h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u = u
-  generalize (h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p = p
-  exact (Lp.coeFn_add (P.d_p • TauCeti.W1p.gradient p) _).trans
-    ((Lp.coeFn_smul P.d_p (TauCeti.W1p.gradient p)).fun_add
-      (lp4SmulL2_drift_ae hN hbdd hconv P.c_p p u))
+  generalize (h.1 : TauCeti.Wkp volume Omega 2 2) + P.au = u
+  generalize (h.2.2 : TauCeti.W1p volume Omega 2) + P.ap = p
+  exact (Lp.coeFn_add (P.dp • TauCeti.W1p.gradient p) _).trans
+    ((Lp.coeFn_smul P.dp (TauCeti.W1p.gradient p)).fun_add
+      (lp4SmulL2_drift_ae hN hbdd hconv P.cp p u))
 
 /-- The fundamental steady drift-diffusion mapping $F : \mathcal{H} \times \mathbb{R} \to
-\mathcal{G}$ (`Definition 3.1`, `\label{sys11}`, `Lemma 3.1`). -/
+\mathcal{G}$ (`Definition 3.1`, eq. `(11)`, `Lemma 3.1`). -/
 @[expose]
 def driftDiffusionF (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega) (lam : ℝ) :
@@ -668,23 +666,23 @@ private def driftDiffusionFlux2L (P : DriftDiffusionParams N Omega)
     DriftDiffusionState N Omega →L[ℝ]
       Lp (EuclideanSpace ℝ (Fin N)) 2
         (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))) :=
-  P.d_n • (TauCeti.W1p.gradientL.comp (stateSndW1pL N Omega)) -
+  P.dn • (TauCeti.W1p.gradientL.comp (stateSndW1pL N Omega)) -
     ((lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))).flip
-      (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u))).comp
-      (P.c_n • ((w1pValueL4L hN hbdd hconv).comp (stateSndW1pL N Omega))) -
-    (lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))) (P.c_n •
-      w1pValueL4L hN hbdd hconv ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n))).comp
+      (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au))).comp
+      (P.cn • ((w1pValueL4L hN hbdd hconv).comp (stateSndW1pL N Omega))) -
+    (lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))) (P.cn •
+      w1pValueL4L hN hbdd hconv ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an))).comp
       ((wkp2GradL4L hN hbdd hconv).comp (stateFstWkpL N Omega))
 
 private lemma driftDiffusionFlux2L_apply (P : DriftDiffusionParams N Omega)
     (h h' : DriftDiffusionState N Omega) :
     driftDiffusionFlux2L hN hbdd hconv P h h' =
-      P.d_n • TauCeti.W1p.gradient (h'.2.1 : TauCeti.W1p volume Omega 2) -
+      P.dn • TauCeti.W1p.gradient (h'.2.1 : TauCeti.W1p volume Omega 2) -
         lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-          (P.c_n • w1pValueL4L hN hbdd hconv (h'.2.1 : TauCeti.W1p volume Omega 2))
-          (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u)) -
+          (P.cn • w1pValueL4L hN hbdd hconv (h'.2.1 : TauCeti.W1p volume Omega 2))
+          (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au)) -
         lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-          (P.c_n • w1pValueL4L hN hbdd hconv ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n))
+          (P.cn • w1pValueL4L hN hbdd hconv ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an))
           (wkp2GradL4L hN hbdd hconv (h'.1 : TauCeti.Wkp volume Omega 2 2)) := by
   simp only [driftDiffusionFlux2L, sub_apply, ContinuousLinearMap.comp_apply, smul_apply,
     ContinuousLinearMap.flip_apply, stateSndW1pL, stateFstWkpL,
@@ -697,23 +695,23 @@ private def driftDiffusionFlux3L (P : DriftDiffusionParams N Omega)
     DriftDiffusionState N Omega →L[ℝ]
       Lp (EuclideanSpace ℝ (Fin N)) 2
         (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))) :=
-  P.d_p • (TauCeti.W1p.gradientL.comp (stateThdW1pL N Omega)) +
+  P.dp • (TauCeti.W1p.gradientL.comp (stateThdW1pL N Omega)) +
     ((lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))).flip
-      (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u))).comp
-      (P.c_p • ((w1pValueL4L hN hbdd hconv).comp (stateThdW1pL N Omega))) +
-    (lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))) (P.c_p •
-      w1pValueL4L hN hbdd hconv ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p))).comp
+      (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au))).comp
+      (P.cp • ((w1pValueL4L hN hbdd hconv).comp (stateThdW1pL N Omega))) +
+    (lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))) (P.cp •
+      w1pValueL4L hN hbdd hconv ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap))).comp
       ((wkp2GradL4L hN hbdd hconv).comp (stateFstWkpL N Omega))
 
 private lemma driftDiffusionFlux3L_apply (P : DriftDiffusionParams N Omega)
     (h h' : DriftDiffusionState N Omega) :
     driftDiffusionFlux3L hN hbdd hconv P h h' =
-      P.d_p • TauCeti.W1p.gradient (h'.2.2 : TauCeti.W1p volume Omega 2) +
+      P.dp • TauCeti.W1p.gradient (h'.2.2 : TauCeti.W1p volume Omega 2) +
         lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-          (P.c_p • w1pValueL4L hN hbdd hconv (h'.2.2 : TauCeti.W1p volume Omega 2))
-          (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u)) +
+          (P.cp • w1pValueL4L hN hbdd hconv (h'.2.2 : TauCeti.W1p volume Omega 2))
+          (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au)) +
         lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-          (P.c_p • w1pValueL4L hN hbdd hconv ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p))
+          (P.cp • w1pValueL4L hN hbdd hconv ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap))
           (wkp2GradL4L hN hbdd hconv (h'.1 : TauCeti.Wkp volume Omega 2 2)) := by
   simp only [driftDiffusionFlux3L, add_apply, ContinuousLinearMap.comp_apply, smul_apply,
     ContinuousLinearMap.flip_apply, stateThdW1pL, stateFstWkpL,
@@ -755,13 +753,13 @@ private def driftDiffusionFhImpl (P : DriftDiffusionParams N Omega)
     ((driftDiffusionFh2L hN hbdd hconv P h).prod (driftDiffusionFh3L hN hbdd hconv P h))
 
 /-- Partial Fréchet derivative $F_h(h, \lambda) : \mathcal{H} \to_L \mathcal{G}$ of $F$ with
-respect to the state $h = (\rho, \sigma, \tau)$ (`Lemma 3.2`, `\label{Fh}`, `\label{der1}`). -/
+respect to the state $h = (\rho, \sigma, \tau)$ (`Lemma 3.2`, eq. `(22)`). -/
 def driftDiffusionFh (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega) (lam : ℝ) :
     DriftDiffusionState N Omega →L[ℝ] DriftDiffusionCodomain N Omega :=
   driftDiffusionFhImpl hN hbdd hconv P h lam
 
-/-- Explicit formula for the first component of `driftDiffusionFh` (`\label{der1}`). -/
+/-- Explicit formula for the first component of `driftDiffusionFh` (eq. `(22)`). -/
 theorem driftDiffusionFh_fst_apply (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega) (lam : ℝ) (h' : DriftDiffusionState N Omega) :
     (driftDiffusionFh hN hbdd hconv P h lam h').1 =
@@ -789,57 +787,57 @@ private lemma driftDiffusionFh_snd_snd_eq (P : DriftDiffusionParams N Omega)
 
 private lemma flux2_ae_eq (P : DriftDiffusionParams N Omega)
     (u ρ' : TauCeti.Wkp volume Omega 2 2) (n σ' : TauCeti.W1p volume Omega 2) :
-    ((P.d_n • TauCeti.W1p.gradient σ' -
+    ((P.dn • TauCeti.W1p.gradient σ' -
         lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-          (P.c_n • w1pValueL4L hN hbdd hconv σ') (wkp2GradL4L hN hbdd hconv u) -
+          (P.cn • w1pValueL4L hN hbdd hconv σ') (wkp2GradL4L hN hbdd hconv u) -
         lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-          (P.c_n • w1pValueL4L hN hbdd hconv n) (wkp2GradL4L hN hbdd hconv ρ') :
+          (P.cn • w1pValueL4L hN hbdd hconv n) (wkp2GradL4L hN hbdd hconv ρ') :
         Lp (EuclideanSpace ℝ (Fin N)) 2
           (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))) :
         EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N))
       =ᵐ[volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))]
-      fun x ↦ P.d_n • TauCeti.W1p.gradient σ' x -
-        (P.c_n * TauCeti.W1p.value σ' x) •
+      fun x ↦ P.dn • TauCeti.W1p.gradient σ' x -
+        (P.cn * TauCeti.W1p.value σ' x) •
           TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 u) x -
-        (P.c_n * TauCeti.W1p.value n x) •
+        (P.cn * TauCeti.W1p.value n x) •
           TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 ρ') x := by
-  have h1 := (Lp.coeFn_sub (P.d_n • TauCeti.W1p.gradient σ') _).trans
-    ((Lp.coeFn_smul P.d_n (TauCeti.W1p.gradient σ')).fun_sub
-      (lp4SmulL2_drift_ae hN hbdd hconv P.c_n σ' u))
-  exact (Lp.coeFn_sub _ _).trans (h1.fun_sub (lp4SmulL2_drift_ae hN hbdd hconv P.c_n n ρ'))
+  have h1 := (Lp.coeFn_sub (P.dn • TauCeti.W1p.gradient σ') _).trans
+    ((Lp.coeFn_smul P.dn (TauCeti.W1p.gradient σ')).fun_sub
+      (lp4SmulL2_drift_ae hN hbdd hconv P.cn σ' u))
+  exact (Lp.coeFn_sub _ _).trans (h1.fun_sub (lp4SmulL2_drift_ae hN hbdd hconv P.cn n ρ'))
 
 private lemma flux3_ae_eq (P : DriftDiffusionParams N Omega)
     (u ρ' : TauCeti.Wkp volume Omega 2 2) (p τ' : TauCeti.W1p volume Omega 2) :
-    ((P.d_p • TauCeti.W1p.gradient τ' +
+    ((P.dp • TauCeti.W1p.gradient τ' +
         lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-          (P.c_p • w1pValueL4L hN hbdd hconv τ') (wkp2GradL4L hN hbdd hconv u) +
+          (P.cp • w1pValueL4L hN hbdd hconv τ') (wkp2GradL4L hN hbdd hconv u) +
         lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-          (P.c_p • w1pValueL4L hN hbdd hconv p) (wkp2GradL4L hN hbdd hconv ρ') :
+          (P.cp • w1pValueL4L hN hbdd hconv p) (wkp2GradL4L hN hbdd hconv ρ') :
         Lp (EuclideanSpace ℝ (Fin N)) 2
           (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))) :
         EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N))
       =ᵐ[volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))]
-      fun x ↦ P.d_p • TauCeti.W1p.gradient τ' x +
-        (P.c_p * TauCeti.W1p.value τ' x) •
+      fun x ↦ P.dp • TauCeti.W1p.gradient τ' x +
+        (P.cp * TauCeti.W1p.value τ' x) •
           TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 u) x +
-        (P.c_p * TauCeti.W1p.value p x) •
+        (P.cp * TauCeti.W1p.value p x) •
           TauCeti.W1p.gradient (TauCeti.Wkp.firstOrder 1 ρ') x := by
-  have h1 := (Lp.coeFn_add (P.d_p • TauCeti.W1p.gradient τ') _).trans
-    ((Lp.coeFn_smul P.d_p (TauCeti.W1p.gradient τ')).fun_add
-      (lp4SmulL2_drift_ae hN hbdd hconv P.c_p τ' u))
-  exact (Lp.coeFn_add _ _).trans (h1.fun_add (lp4SmulL2_drift_ae hN hbdd hconv P.c_p p ρ'))
+  have h1 := (Lp.coeFn_add (P.dp • TauCeti.W1p.gradient τ') _).trans
+    ((Lp.coeFn_smul P.dp (TauCeti.W1p.gradient τ')).fun_add
+      (lp4SmulL2_drift_ae hN hbdd hconv P.cp τ' u))
+  exact (Lp.coeFn_add _ _).trans (h1.fun_add (lp4SmulL2_drift_ae hN hbdd hconv P.cp p ρ'))
 
-/-- Weak-form evaluation of the second component of `driftDiffusionFh` (`\label{der1}`). -/
+/-- Weak-form evaluation of the second component of `driftDiffusionFh` (eq. `(22)`). -/
 theorem driftDiffusionFh_snd_fst_apply (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega) (lam : ℝ)
     (h' : DriftDiffusionState N Omega) (φ : TauCeti.W1p0 volume Omega 2) :
     (driftDiffusionFh hN hbdd hconv P h lam h').2.1 φ =
       ∫ x in (Omega : Set (EuclideanSpace ℝ (Fin N))),
-        ⟪P.d_n • TauCeti.W1p.gradient (h'.2.1 : TauCeti.W1p volume Omega 2) x -
-            (P.c_n * TauCeti.W1p.value (h'.2.1 : TauCeti.W1p volume Omega 2) x) •
+        ⟪P.dn • TauCeti.W1p.gradient (h'.2.1 : TauCeti.W1p volume Omega 2) x -
+            (P.cn * TauCeti.W1p.value (h'.2.1 : TauCeti.W1p volume Omega 2) x) •
               TauCeti.W1p.gradient
-                (TauCeti.Wkp.firstOrder 1 ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u)) x -
-            (P.c_n * TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) x) •
+                (TauCeti.Wkp.firstOrder 1 ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au)) x -
+            (P.cn * TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) x) •
               TauCeti.W1p.gradient
                 (TauCeti.Wkp.firstOrder 1 (h'.1 : TauCeti.Wkp volume Omega 2 2)) x,
           TauCeti.W1p.gradient (φ : TauCeti.W1p volume Omega 2) x⟫_ℝ :=
@@ -850,17 +848,17 @@ theorem driftDiffusionFh_snd_fst_apply (P : DriftDiffusionParams N Omega)
       (driftDiffusionFlux2L_apply hN hbdd hconv P h h'))).trans
       (flux2_ae_eq hN hbdd hconv P _ _ _ _)) φ
 
-/-- Weak-form evaluation of the third component of `driftDiffusionFh` (`\label{der1}`). -/
+/-- Weak-form evaluation of the third component of `driftDiffusionFh` (eq. `(22)`). -/
 theorem driftDiffusionFh_snd_snd_apply (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega) (lam : ℝ)
     (h' : DriftDiffusionState N Omega) (ψ : TauCeti.W1p0 volume Omega 2) :
     (driftDiffusionFh hN hbdd hconv P h lam h').2.2 ψ =
       ∫ x in (Omega : Set (EuclideanSpace ℝ (Fin N))),
-        ⟪P.d_p • TauCeti.W1p.gradient (h'.2.2 : TauCeti.W1p volume Omega 2) x +
-            (P.c_p * TauCeti.W1p.value (h'.2.2 : TauCeti.W1p volume Omega 2) x) •
+        ⟪P.dp • TauCeti.W1p.gradient (h'.2.2 : TauCeti.W1p volume Omega 2) x +
+            (P.cp * TauCeti.W1p.value (h'.2.2 : TauCeti.W1p volume Omega 2) x) •
               TauCeti.W1p.gradient
-                (TauCeti.Wkp.firstOrder 1 ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u)) x +
-            (P.c_p * TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p) x) •
+                (TauCeti.Wkp.firstOrder 1 ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au)) x +
+            (P.cp * TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap) x) •
               TauCeti.W1p.gradient
                 (TauCeti.Wkp.firstOrder 1 (h'.1 : TauCeti.Wkp volume Omega 2 2)) x,
           TauCeti.W1p.gradient (ψ : TauCeti.W1p volume Omega 2) x⟫_ℝ :=
@@ -939,46 +937,46 @@ private lemma driftDiffusionF1_state_rem_zero (P : DriftDiffusionParams N Omega)
       (driftDiffusionF1_apply hbdd P (h + h') lam)
       (driftDiffusionF1_apply hbdd P h lam))
     (driftDiffusionFh_fst_apply hN hbdd hconv P h lam h')).trans ?_
-  have hw1 : wkpLaplacian (((h + h').1 : TauCeti.Wkp volume Omega 2 2) + P.a_u) =
-      wkpLaplacian ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u) +
+  have hw1 : wkpLaplacian (((h + h').1 : TauCeti.Wkp volume Omega 2 2) + P.au) =
+      wkpLaplacian ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au) +
         wkpLaplacian (h'.1 : TauCeti.Wkp volume Omega 2 2) :=
-    (congrArg wkpLaplacian (state_add_coe1 h h' P.a_u)).trans (wkpLaplacian_add _ _)
-  have hv1 : TauCeti.W1p.value (((h + h').2.1 : TauCeti.W1p volume Omega 2) + P.a_n) =
-      TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) +
+    (congrArg wkpLaplacian (state_add_coe1 h h' P.au)).trans (wkpLaplacian_add _ _)
+  have hv1 : TauCeti.W1p.value (((h + h').2.1 : TauCeti.W1p volume Omega 2) + P.an) =
+      TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) +
         TauCeti.W1p.value (h'.2.1 : TauCeti.W1p volume Omega 2) :=
-    (congrArg TauCeti.W1p.value (state_add_coe21 h h' P.a_n)).trans (w1p_value_add _ _)
-  have hv2 : TauCeti.W1p.value (((h + h').2.2 : TauCeti.W1p volume Omega 2) + P.a_p) =
-      TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p) +
+    (congrArg TauCeti.W1p.value (state_add_coe21 h h' P.an)).trans (w1p_value_add _ _)
+  have hv2 : TauCeti.W1p.value (((h + h').2.2 : TauCeti.W1p volume Omega 2) + P.ap) =
+      TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap) +
         TauCeti.W1p.value (h'.2.2 : TauCeti.W1p volume Omega 2) :=
-    (congrArg TauCeti.W1p.value (state_add_coe22 h h' P.a_p)).trans (w1p_value_add _ _)
-  have hnum : (-wkpLaplacian (((h + h').1 : TauCeti.Wkp volume Omega 2 2) + P.a_u) +
-      lam • (TauCeti.W1p.value (((h + h').2.1 : TauCeti.W1p volume Omega 2) + P.a_n) -
-        TauCeti.W1p.value (((h + h').2.2 : TauCeti.W1p volume Omega 2) + P.a_p)) -
+    (congrArg TauCeti.W1p.value (state_add_coe22 h h' P.ap)).trans (w1p_value_add _ _)
+  have hnum : (-wkpLaplacian (((h + h').1 : TauCeti.Wkp volume Omega 2 2) + P.au) +
+      lam • (TauCeti.W1p.value (((h + h').2.1 : TauCeti.W1p volume Omega 2) + P.an) -
+        TauCeti.W1p.value (((h + h').2.2 : TauCeti.W1p volume Omega 2) + P.ap)) -
       P.dopingL2 hbdd) -
-      (-wkpLaplacian ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u) +
-        lam • (TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) -
-          TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p)) -
+      (-wkpLaplacian ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au) +
+        lam • (TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) -
+          TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap)) -
         P.dopingL2 hbdd) -
       (-wkpLaplacian (h'.1 : TauCeti.Wkp volume Omega 2 2) +
         lam • (TauCeti.W1p.value (h'.2.1 : TauCeti.W1p volume Omega 2) -
           TauCeti.W1p.value (h'.2.2 : TauCeti.W1p volume Omega 2))) =
-      (-(wkpLaplacian ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u) +
+      (-(wkpLaplacian ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au) +
           wkpLaplacian (h'.1 : TauCeti.Wkp volume Omega 2 2)) +
-        lam • ((TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) +
+        lam • ((TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) +
             TauCeti.W1p.value (h'.2.1 : TauCeti.W1p volume Omega 2)) -
-          (TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p) +
+          (TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap) +
             TauCeti.W1p.value (h'.2.2 : TauCeti.W1p volume Omega 2))) -
         P.dopingL2 hbdd) -
-      (-wkpLaplacian ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u) +
-        lam • (TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) -
-          TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p)) -
+      (-wkpLaplacian ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au) +
+        lam • (TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) -
+          TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap)) -
         P.dopingL2 hbdd) -
       (-wkpLaplacian (h'.1 : TauCeti.Wkp volume Omega 2 2) +
         lam • (TauCeti.W1p.value (h'.2.1 : TauCeti.W1p volume Omega 2) -
           TauCeti.W1p.value (h'.2.2 : TauCeti.W1p volume Omega 2))) :=
-    congrArg (fun x ↦ (x - (-wkpLaplacian ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u) +
-      lam • (TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) -
-        TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p)) -
+    congrArg (fun x ↦ (x - (-wkpLaplacian ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au) +
+      lam • (TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) -
+        TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap)) -
       P.dopingL2 hbdd)) - (-wkpLaplacian (h'.1 : TauCeti.Wkp volume Omega 2 2) +
       lam • (TauCeti.W1p.value (h'.2.1 : TauCeti.W1p volume Omega 2) -
         TauCeti.W1p.value (h'.2.2 : TauCeti.W1p volume Omega 2))))
@@ -1031,7 +1029,7 @@ private lemma driftDiffusionF_state_rem_comp2 (P : DriftDiffusionParams N Omega)
         driftDiffusionF hN hbdd hconv P h lam -
         driftDiffusionFh hN hbdd hconv P h lam h').2.1‖ ≤
       (‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ *
-        (P.c_n + P.c_p) * ‖w1pValueL4L hN hbdd hconv‖ *
+        (P.cn + P.cp) * ‖w1pValueL4L hN hbdd hconv‖ *
         ‖wkp2GradL4L hN hbdd hconv‖) * ‖h'‖ ^ 2 := by
   have hρ' := norm_fst_le_state h'
   have hσ' := norm_snd_fst_le_state h'
@@ -1040,7 +1038,7 @@ private lemma driftDiffusionF_state_rem_comp2 (P : DriftDiffusionParams N Omega)
         driftDiffusionFh hN hbdd hconv P h lam h').2.1 =
       -TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2
         (0, lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-          (P.c_n • w1pValueL4L hN hbdd hconv (h'.2.1 : TauCeti.W1p volume Omega 2))
+          (P.cn • w1pValueL4L hN hbdd hconv (h'.2.1 : TauCeti.W1p volume Omega 2))
           (wkp2GradL4L hN hbdd hconv (h'.1 : TauCeti.Wkp volume Omega 2 2))) := by
     refine (driftDiffusionF_rem_snd_fst_eq hN hbdd hconv P h h' lam).trans ?_
     refine (congrArg₂ (· - ·)
@@ -1052,43 +1050,43 @@ private lemma driftDiffusionF_state_rem_comp2 (P : DriftDiffusionParams N Omega)
     refine ((congrArg (· - _) (dP.map_sub _ _).symm).trans (dP.map_sub _ _).symm).trans ?_
     refine (congrArg dP (Prod.ext (by simp) ?_)).trans (dP.map_neg _)
     let μ := volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))
-    have hgn : TauCeti.W1p.gradient (((h + h').2.1 : TauCeti.W1p volume Omega 2) + P.a_n) =
-        TauCeti.W1p.gradient ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) +
+    have hgn : TauCeti.W1p.gradient (((h + h').2.1 : TauCeti.W1p volume Omega 2) + P.an) =
+        TauCeti.W1p.gradient ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) +
           TauCeti.W1p.gradient (h'.2.1 : TauCeti.W1p volume Omega 2) :=
-      (congrArg TauCeti.W1p.gradient (state_add_coe21 h h' P.a_n)).trans (w1p_gradient_add _ _)
+      (congrArg TauCeti.W1p.gradient (state_add_coe21 h h' P.an)).trans (w1p_gradient_add _ _)
     have hvn : w1pValueL4L hN hbdd hconv
-          (((h + h').2.1 : TauCeti.W1p volume Omega 2) + P.a_n) =
-        w1pValueL4L hN hbdd hconv ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) +
+          (((h + h').2.1 : TauCeti.W1p volume Omega 2) + P.an) =
+        w1pValueL4L hN hbdd hconv ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) +
           w1pValueL4L hN hbdd hconv (h'.2.1 : TauCeti.W1p volume Omega 2) :=
-      (congrArg (w1pValueL4L hN hbdd hconv) (state_add_coe21 h h' P.a_n)).trans
+      (congrArg (w1pValueL4L hN hbdd hconv) (state_add_coe21 h h' P.an)).trans
         ((w1pValueL4L hN hbdd hconv).map_add _ _)
     have hgu : wkp2GradL4L hN hbdd hconv
-          (((h + h').1 : TauCeti.Wkp volume Omega 2 2) + P.a_u) =
-        wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u) +
+          (((h + h').1 : TauCeti.Wkp volume Omega 2 2) + P.au) =
+        wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au) +
           wkp2GradL4L hN hbdd hconv (h'.1 : TauCeti.Wkp volume Omega 2 2) :=
-      (congrArg (wkp2GradL4L hN hbdd hconv) (state_add_coe1 h h' P.a_u)).trans
+      (congrArg (wkp2GradL4L hN hbdd hconv) (state_add_coe1 h h' P.au)).trans
         ((wkp2GradL4L hN hbdd hconv).map_add _ _)
-    have hplus : P.d_n • TauCeti.W1p.gradient
-          (((h + h').2.1 : TauCeti.W1p volume Omega 2) + P.a_n) -
-        lp4SmulL2 μ (P.c_n • w1pValueL4L hN hbdd hconv
-          (((h + h').2.1 : TauCeti.W1p volume Omega 2) + P.a_n))
-          (wkp2GradL4L hN hbdd hconv (((h + h').1 : TauCeti.Wkp volume Omega 2 2) + P.a_u)) =
-        (P.d_n • TauCeti.W1p.gradient ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) +
-          P.d_n • TauCeti.W1p.gradient (h'.2.1 : TauCeti.W1p volume Omega 2)) -
-        (lp4SmulL2 μ (P.c_n • w1pValueL4L hN hbdd hconv
-            ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n))
-            (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u)) +
-          lp4SmulL2 μ (P.c_n • w1pValueL4L hN hbdd hconv (h'.2.1 : TauCeti.W1p volume Omega 2))
-            (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u)) +
-          lp4SmulL2 μ (P.c_n • w1pValueL4L hN hbdd hconv
-            ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n))
+    have hplus : P.dn • TauCeti.W1p.gradient
+          (((h + h').2.1 : TauCeti.W1p volume Omega 2) + P.an) -
+        lp4SmulL2 μ (P.cn • w1pValueL4L hN hbdd hconv
+          (((h + h').2.1 : TauCeti.W1p volume Omega 2) + P.an))
+          (wkp2GradL4L hN hbdd hconv (((h + h').1 : TauCeti.Wkp volume Omega 2 2) + P.au)) =
+        (P.dn • TauCeti.W1p.gradient ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) +
+          P.dn • TauCeti.W1p.gradient (h'.2.1 : TauCeti.W1p volume Omega 2)) -
+        (lp4SmulL2 μ (P.cn • w1pValueL4L hN hbdd hconv
+            ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an))
+            (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au)) +
+          lp4SmulL2 μ (P.cn • w1pValueL4L hN hbdd hconv (h'.2.1 : TauCeti.W1p volume Omega 2))
+            (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au)) +
+          lp4SmulL2 μ (P.cn • w1pValueL4L hN hbdd hconv
+            ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an))
             (wkp2GradL4L hN hbdd hconv (h'.1 : TauCeti.Wkp volume Omega 2 2)) +
-          lp4SmulL2 μ (P.c_n • w1pValueL4L hN hbdd hconv (h'.2.1 : TauCeti.W1p volume Omega 2))
+          lp4SmulL2 μ (P.cn • w1pValueL4L hN hbdd hconv (h'.2.1 : TauCeti.W1p volume Omega 2))
             (wkp2GradL4L hN hbdd hconv (h'.1 : TauCeti.Wkp volume Omega 2 2))) :=
       congrArg₂ (· - ·)
-        ((congrArg (P.d_n • ·) hgn).trans (smul_add _ _ _))
-        ((congrArg₂ (fun x y ↦ lp4SmulL2 μ (P.c_n • x) y) hvn hgu).trans
-          (lp4SmulL2_add_add μ P.c_n _ _ _ _))
+        ((congrArg (P.dn • ·) hgn).trans (smul_add _ _ _))
+        ((congrArg₂ (fun x y ↦ lp4SmulL2 μ (P.cn • x) y) hvn hgu).trans
+          (lp4SmulL2_add_add μ P.cn _ _ _ _))
     refine (congrArg₂ (· - ·) (congrArg (· - _) hplus)
       (driftDiffusionFlux2L_apply hN hbdd hconv P h h')).trans ?_
     exact addGroup_sub_quad_cancel _ _ _ _ _ _
@@ -1098,7 +1096,7 @@ private lemma driftDiffusionF_state_rem_comp2 (P : DriftDiffusionParams N Omega)
           driftDiffusionFh hN hbdd hconv P h lam h').2.1‖ =
         ‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2
           (0, lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-            (P.c_n • w1pValueL4L hN hbdd hconv (h'.2.1 : TauCeti.W1p volume Omega 2))
+            (P.cn • w1pValueL4L hN hbdd hconv (h'.2.1 : TauCeti.W1p volume Omega 2))
             (wkp2GradL4L hN hbdd hconv (h'.1 : TauCeti.Wkp volume Omega 2 2)))‖ :=
     (congrArg norm hcomp2).trans (norm_neg _)
   have hsub := (norm_divP_lp4_smul_le P.hc_n
@@ -1111,7 +1109,7 @@ private lemma driftDiffusionF_state_rem_comp2 (P : DriftDiffusionParams N Omega)
       (sq ‖h'‖).symm)
       (mul_nonneg (mul_nonneg (mul_nonneg (norm_nonneg _) P.hc_n.le) (norm_nonneg _))
         (norm_nonneg _)))
-  have hsum := scalar_quad_sum_le (c₁ := P.c_n)
+  have hsum := scalar_quad_sum_le (c₁ := P.cn)
     (norm_nonneg (TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2))
     P.hc_p.le
     (mul_nonneg (mul_nonneg (norm_nonneg (w1pValueL4L hN hbdd hconv))
@@ -1119,15 +1117,15 @@ private lemma driftDiffusionF_state_rem_comp2 (P : DriftDiffusionParams N Omega)
   refine hnorm_eq.trans_le ?_
   calc ‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2
           (0, lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-            (P.c_n • w1pValueL4L hN hbdd hconv (h'.2.1 : TauCeti.W1p volume Omega 2))
+            (P.cn • w1pValueL4L hN hbdd hconv (h'.2.1 : TauCeti.W1p volume Omega 2))
             (wkp2GradL4L hN hbdd hconv (h'.1 : TauCeti.Wkp volume Omega 2 2)))‖
-      ≤ ‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ * P.c_n *
+      ≤ ‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ * P.cn *
           ‖w1pValueL4L hN hbdd hconv‖ * ‖wkp2GradL4L hN hbdd hconv‖ * ‖h'‖ ^ 2 := hsub
-    _ = ‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ * P.c_n *
+    _ = ‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ * P.cn *
           (‖w1pValueL4L hN hbdd hconv‖ * ‖wkp2GradL4L hN hbdd hconv‖ * ‖h'‖ ^ 2) := by ring
-    _ ≤ ‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ * (P.c_n + P.c_p) *
+    _ ≤ ‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ * (P.cn + P.cp) *
           (‖w1pValueL4L hN hbdd hconv‖ * ‖wkp2GradL4L hN hbdd hconv‖ * ‖h'‖ ^ 2) := hsum
-    _ = (‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ * (P.c_n + P.c_p) *
+    _ = (‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ * (P.cn + P.cp) *
           ‖w1pValueL4L hN hbdd hconv‖ * ‖wkp2GradL4L hN hbdd hconv‖) * ‖h'‖ ^ 2 := by ring
 
 private lemma driftDiffusionF_state_rem_comp3 (P : DriftDiffusionParams N Omega)
@@ -1136,7 +1134,7 @@ private lemma driftDiffusionF_state_rem_comp3 (P : DriftDiffusionParams N Omega)
         driftDiffusionF hN hbdd hconv P h lam -
         driftDiffusionFh hN hbdd hconv P h lam h').2.2‖ ≤
       (‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ *
-        (P.c_n + P.c_p) * ‖w1pValueL4L hN hbdd hconv‖ *
+        (P.cn + P.cp) * ‖w1pValueL4L hN hbdd hconv‖ *
         ‖wkp2GradL4L hN hbdd hconv‖) * ‖h'‖ ^ 2 := by
   have hρ' := norm_fst_le_state h'
   have hτ' := norm_snd_snd_le_state h'
@@ -1145,7 +1143,7 @@ private lemma driftDiffusionF_state_rem_comp3 (P : DriftDiffusionParams N Omega)
         driftDiffusionFh hN hbdd hconv P h lam h').2.2 =
       TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2
         (0, lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-          (P.c_p • w1pValueL4L hN hbdd hconv (h'.2.2 : TauCeti.W1p volume Omega 2))
+          (P.cp • w1pValueL4L hN hbdd hconv (h'.2.2 : TauCeti.W1p volume Omega 2))
           (wkp2GradL4L hN hbdd hconv (h'.1 : TauCeti.Wkp volume Omega 2 2))) := by
     refine (driftDiffusionF_rem_snd_snd_eq hN hbdd hconv P h h' lam).trans ?_
     refine (congrArg₂ (· - ·)
@@ -1157,43 +1155,43 @@ private lemma driftDiffusionF_state_rem_comp3 (P : DriftDiffusionParams N Omega)
     refine ((congrArg (· - _) (dP.map_sub _ _).symm).trans (dP.map_sub _ _).symm).trans ?_
     refine congrArg dP (Prod.ext (by simp) ?_)
     let μ := volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N)))
-    have hgp : TauCeti.W1p.gradient (((h + h').2.2 : TauCeti.W1p volume Omega 2) + P.a_p) =
-        TauCeti.W1p.gradient ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p) +
+    have hgp : TauCeti.W1p.gradient (((h + h').2.2 : TauCeti.W1p volume Omega 2) + P.ap) =
+        TauCeti.W1p.gradient ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap) +
           TauCeti.W1p.gradient (h'.2.2 : TauCeti.W1p volume Omega 2) :=
-      (congrArg TauCeti.W1p.gradient (state_add_coe22 h h' P.a_p)).trans (w1p_gradient_add _ _)
+      (congrArg TauCeti.W1p.gradient (state_add_coe22 h h' P.ap)).trans (w1p_gradient_add _ _)
     have hvp : w1pValueL4L hN hbdd hconv
-          (((h + h').2.2 : TauCeti.W1p volume Omega 2) + P.a_p) =
-        w1pValueL4L hN hbdd hconv ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p) +
+          (((h + h').2.2 : TauCeti.W1p volume Omega 2) + P.ap) =
+        w1pValueL4L hN hbdd hconv ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap) +
           w1pValueL4L hN hbdd hconv (h'.2.2 : TauCeti.W1p volume Omega 2) :=
-      (congrArg (w1pValueL4L hN hbdd hconv) (state_add_coe22 h h' P.a_p)).trans
+      (congrArg (w1pValueL4L hN hbdd hconv) (state_add_coe22 h h' P.ap)).trans
         ((w1pValueL4L hN hbdd hconv).map_add _ _)
     have hgu : wkp2GradL4L hN hbdd hconv
-          (((h + h').1 : TauCeti.Wkp volume Omega 2 2) + P.a_u) =
-        wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u) +
+          (((h + h').1 : TauCeti.Wkp volume Omega 2 2) + P.au) =
+        wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au) +
           wkp2GradL4L hN hbdd hconv (h'.1 : TauCeti.Wkp volume Omega 2 2) :=
-      (congrArg (wkp2GradL4L hN hbdd hconv) (state_add_coe1 h h' P.a_u)).trans
+      (congrArg (wkp2GradL4L hN hbdd hconv) (state_add_coe1 h h' P.au)).trans
         ((wkp2GradL4L hN hbdd hconv).map_add _ _)
-    have hplus : P.d_p • TauCeti.W1p.gradient
-          (((h + h').2.2 : TauCeti.W1p volume Omega 2) + P.a_p) +
-        lp4SmulL2 μ (P.c_p • w1pValueL4L hN hbdd hconv
-          (((h + h').2.2 : TauCeti.W1p volume Omega 2) + P.a_p))
-          (wkp2GradL4L hN hbdd hconv (((h + h').1 : TauCeti.Wkp volume Omega 2 2) + P.a_u)) =
-        (P.d_p • TauCeti.W1p.gradient ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p) +
-          P.d_p • TauCeti.W1p.gradient (h'.2.2 : TauCeti.W1p volume Omega 2)) +
-        (lp4SmulL2 μ (P.c_p • w1pValueL4L hN hbdd hconv
-            ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p))
-            (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u)) +
-          lp4SmulL2 μ (P.c_p • w1pValueL4L hN hbdd hconv (h'.2.2 : TauCeti.W1p volume Omega 2))
-            (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.a_u)) +
-          lp4SmulL2 μ (P.c_p • w1pValueL4L hN hbdd hconv
-            ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p))
+    have hplus : P.dp • TauCeti.W1p.gradient
+          (((h + h').2.2 : TauCeti.W1p volume Omega 2) + P.ap) +
+        lp4SmulL2 μ (P.cp • w1pValueL4L hN hbdd hconv
+          (((h + h').2.2 : TauCeti.W1p volume Omega 2) + P.ap))
+          (wkp2GradL4L hN hbdd hconv (((h + h').1 : TauCeti.Wkp volume Omega 2 2) + P.au)) =
+        (P.dp • TauCeti.W1p.gradient ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap) +
+          P.dp • TauCeti.W1p.gradient (h'.2.2 : TauCeti.W1p volume Omega 2)) +
+        (lp4SmulL2 μ (P.cp • w1pValueL4L hN hbdd hconv
+            ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap))
+            (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au)) +
+          lp4SmulL2 μ (P.cp • w1pValueL4L hN hbdd hconv (h'.2.2 : TauCeti.W1p volume Omega 2))
+            (wkp2GradL4L hN hbdd hconv ((h.1 : TauCeti.Wkp volume Omega 2 2) + P.au)) +
+          lp4SmulL2 μ (P.cp • w1pValueL4L hN hbdd hconv
+            ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap))
             (wkp2GradL4L hN hbdd hconv (h'.1 : TauCeti.Wkp volume Omega 2 2)) +
-          lp4SmulL2 μ (P.c_p • w1pValueL4L hN hbdd hconv (h'.2.2 : TauCeti.W1p volume Omega 2))
+          lp4SmulL2 μ (P.cp • w1pValueL4L hN hbdd hconv (h'.2.2 : TauCeti.W1p volume Omega 2))
             (wkp2GradL4L hN hbdd hconv (h'.1 : TauCeti.Wkp volume Omega 2 2))) :=
       congrArg₂ (· + ·)
-        ((congrArg (P.d_p • ·) hgp).trans (smul_add _ _ _))
-        ((congrArg₂ (fun x y ↦ lp4SmulL2 μ (P.c_p • x) y) hvp hgu).trans
-          (lp4SmulL2_add_add μ P.c_p _ _ _ _))
+        ((congrArg (P.dp • ·) hgp).trans (smul_add _ _ _))
+        ((congrArg₂ (fun x y ↦ lp4SmulL2 μ (P.cp • x) y) hvp hgu).trans
+          (lp4SmulL2_add_add μ P.cp _ _ _ _))
     refine (congrArg₂ (· - ·) (congrArg (· - _) hplus)
       (driftDiffusionFlux3L_apply hN hbdd hconv P h h')).trans ?_
     exact addGroup_add_quad_cancel _ _ _ _ _ _
@@ -1203,7 +1201,7 @@ private lemma driftDiffusionF_state_rem_comp3 (P : DriftDiffusionParams N Omega)
           driftDiffusionFh hN hbdd hconv P h lam h').2.2‖ =
         ‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2
           (0, lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-            (P.c_p • w1pValueL4L hN hbdd hconv (h'.2.2 : TauCeti.W1p volume Omega 2))
+            (P.cp • w1pValueL4L hN hbdd hconv (h'.2.2 : TauCeti.W1p volume Omega 2))
             (wkp2GradL4L hN hbdd hconv (h'.1 : TauCeti.Wkp volume Omega 2 2)))‖ :=
     congrArg norm hcomp3
   have hsub := (norm_divP_lp4_smul_le P.hc_p
@@ -1216,7 +1214,7 @@ private lemma driftDiffusionF_state_rem_comp3 (P : DriftDiffusionParams N Omega)
       (sq ‖h'‖).symm)
       (mul_nonneg (mul_nonneg (mul_nonneg (norm_nonneg _) P.hc_p.le) (norm_nonneg _))
         (norm_nonneg _)))
-  have hsum := scalar_quad_sum_le (c₁ := P.c_p)
+  have hsum := scalar_quad_sum_le (c₁ := P.cp)
     (norm_nonneg (TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2))
     P.hc_n.le
     (mul_nonneg (mul_nonneg (norm_nonneg (w1pValueL4L hN hbdd hconv))
@@ -1224,15 +1222,15 @@ private lemma driftDiffusionF_state_rem_comp3 (P : DriftDiffusionParams N Omega)
   refine hnorm_eq.trans_le ?_
   calc ‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2
           (0, lp4SmulL2 (volume.restrict (Omega : Set (EuclideanSpace ℝ (Fin N))))
-            (P.c_p • w1pValueL4L hN hbdd hconv (h'.2.2 : TauCeti.W1p volume Omega 2))
+            (P.cp • w1pValueL4L hN hbdd hconv (h'.2.2 : TauCeti.W1p volume Omega 2))
             (wkp2GradL4L hN hbdd hconv (h'.1 : TauCeti.Wkp volume Omega 2 2)))‖
-      ≤ ‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ * P.c_p *
+      ≤ ‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ * P.cp *
           ‖w1pValueL4L hN hbdd hconv‖ * ‖wkp2GradL4L hN hbdd hconv‖ * ‖h'‖ ^ 2 := hsub
-    _ = ‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ * P.c_p *
+    _ = ‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ * P.cp *
           (‖w1pValueL4L hN hbdd hconv‖ * ‖wkp2GradL4L hN hbdd hconv‖ * ‖h'‖ ^ 2) := by ring
-    _ ≤ ‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ * (P.c_p + P.c_n) *
+    _ ≤ ‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ * (P.cp + P.cn) *
           (‖w1pValueL4L hN hbdd hconv‖ * ‖wkp2GradL4L hN hbdd hconv‖ * ‖h'‖ ^ 2) := hsum
-    _ = (‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ * (P.c_n + P.c_p) *
+    _ = (‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ * (P.cn + P.cp) *
           ‖w1pValueL4L hN hbdd hconv‖ * ‖wkp2GradL4L hN hbdd hconv‖) * ‖h'‖ ^ 2 := by ring
 
 private lemma driftDiffusionF_state_rem_le (P : DriftDiffusionParams N Omega)
@@ -1241,7 +1239,7 @@ private lemma driftDiffusionF_state_rem_le (P : DriftDiffusionParams N Omega)
       driftDiffusionF hN hbdd hconv P h lam -
       driftDiffusionFh hN hbdd hconv P h lam h'‖ ≤
     (‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ *
-      (P.c_n + P.c_p) * ‖w1pValueL4L hN hbdd hconv‖ *
+      (P.cn + P.cp) * ‖w1pValueL4L hN hbdd hconv‖ *
       ‖wkp2GradL4L hN hbdd hconv‖) * ‖h'‖ ^ 2 := by
   refine norm_codomain_le ?_
     (driftDiffusionF_state_rem_comp2 hN hbdd hconv P h h' lam)
@@ -1256,13 +1254,13 @@ private lemma driftDiffusionF_state_rem_le (P : DriftDiffusionParams N Omega)
     (by positivity)) (norm_nonneg _)) (norm_nonneg _)) (sq_nonneg _))
 
 /-- Fréchet differentiability of $v \mapsto F(v, \lambda)$ with derivative $F_h(h, \lambda)$
-(`Lemma 3.2`, `\label{Fh}`). -/
+(`Lemma 3.2`). -/
 theorem hasFDerivAt_driftDiffusionF_state (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega) (lam : ℝ) :
     HasFDerivAt (fun v ↦ driftDiffusionF hN hbdd hconv P v lam)
       (driftDiffusionFh hN hbdd hconv P h lam) h := by
   let C_rem : ℝ := ‖TauCeti.W1p0.divergencePairing (mu := volume) (Omega := Omega) 2 2‖ *
-    (P.c_n + P.c_p) * ‖w1pValueL4L hN hbdd hconv‖ * ‖wkp2GradL4L hN hbdd hconv‖
+    (P.cn + P.cp) * ‖w1pValueL4L hN hbdd hconv‖ * ‖wkp2GradL4L hN hbdd hconv‖
   have hC_pos : 0 < C_rem + 1 := by
     have := P.hc_n.le; have := P.hc_p.le
     exact add_pos_of_nonneg_of_pos
@@ -1281,26 +1279,26 @@ theorem hasFDerivAt_driftDiffusionF_state (P : DriftDiffusionParams N Omega)
     _ = ε * ‖h'‖ := by field_simp [hC_pos.ne']
 
 /-- Partial Fréchet derivative $F_\lambda(h, \lambda) : \mathbb{R} \to_L \mathcal{G}$ of $F$ with
-respect to the homotopy parameter $\lambda$ (`Lemma 3.3`, `\label{Flam}`, `\label{Fdersys}`). -/
+respect to the homotopy parameter $\lambda$ (`Lemma 3.3`, eq. `(23)`). -/
 @[expose]
 def driftDiffusionFlam (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega) :
     ℝ →L[ℝ] DriftDiffusionCodomain N Omega :=
   ((ContinuousLinearMap.id ℝ ℝ).smulRight
-    (TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) -
-      TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p))).prod 0
+    (TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) -
+      TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap))).prod 0
 
-/-- Evaluation of `driftDiffusionFlam` on `θ : ℝ` (`\label{Fdersys}`). -/
+/-- Evaluation of `driftDiffusionFlam` on `θ : ℝ` (eq. `(23)`). -/
 @[simp]
 theorem driftDiffusionFlam_apply (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega) (θ : ℝ) :
     driftDiffusionFlam P h θ =
-      (θ • (TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) -
-        TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p)), 0, 0) :=
+      (θ • (TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) -
+        TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap)), 0, 0) :=
   rfl
 
 /-- Fréchet differentiability of $\mu \mapsto F(h, \mu)$ with derivative $F_\lambda(h, \lambda)$
-(`Lemma 3.3`, `\label{Flam}`). -/
+(`Lemma 3.3`). -/
 theorem hasFDerivAt_driftDiffusionF_param (P : DriftDiffusionParams N Omega)
     (h : DriftDiffusionState N Omega) (lam : ℝ) :
     HasFDerivAt (fun mu ↦ driftDiffusionF hN hbdd hconv P h mu)
@@ -1313,8 +1311,8 @@ theorem hasFDerivAt_driftDiffusionF_param (P : DriftDiffusionParams N Omega)
     refine Prod.ext ?_ (Prod.ext ?_ ?_)
     · change driftDiffusionF1 hbdd P h (lam + θ) -
         driftDiffusionF1 hbdd P h lam -
-        θ • (TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.a_n) -
-          TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.a_p)) = 0
+        θ • (TauCeti.W1p.value ((h.2.1 : TauCeti.W1p volume Omega 2) + P.an) -
+          TauCeti.W1p.value ((h.2.2 : TauCeti.W1p volume Omega 2) + P.ap)) = 0
       rw [driftDiffusionF1_apply, driftDiffusionF1_apply]
       exact lp2_f1_param_rem_zero _ _ _ _ _ _
     · refine ContinuousLinearMap.ext fun φ ↦ ?_

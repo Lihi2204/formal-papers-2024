@@ -46,7 +46,7 @@ the supremum partition of unity maps used to build isometric metric extensors.
 
 ## Source correspondence
 
-- Source preprint: Yoshito Ishiki, *An isometric extensor of metrics*, `arXiv:2407.03030v1`.
+- Source preprint: Yoshito Ishiki, *An isometric extensor of metrics*, `arXiv:2407.03030v4`.
 - Subsection 2.3: `FinSuppLInf` and its supremum metric.
 - Section 3: `WDCollection`, `WDCollection.dist_aPt_le`, and `exists_strong_wdCollection`.
 - Section 4, first part: `WDCollection.exists_supPartition`, `cutoffGamma`,
@@ -54,11 +54,11 @@ the supremum partition of unity maps used to build isometric metric extensors.
 
 ## Formalization Notes
 
-- In Lemma 4.1 of `arXiv:2407.03030v1`, item (3) quantifies over all `x ∈ X`,
+- In Lemma 4.1 of `arXiv:2407.03030v4`, item (3) quantifies over all `x ∈ X`,
   whereas item (2) forces `σ O x = 0` on `A` since `supp(φ O) ⊆ O ⊆ Aᶜ`. Theorem
   `not_exists_supPartition_forall_univ_real_Icc` gives a Lean counterexample on `ℝ` with
   `A = [0, 1]`, and `WDCollection.exists_supPartition` proves the sharp statement on `Aᶜ`.
-- In Lemma 4.2(3), `arXiv:2407.03030v1` writes `ξ_N(y) = ξ_N(y) = 1`;
+- In Lemma 4.2(3), `arXiv:2407.03030v4` writes `ξ_N(y) = ξ_N(y) = 1`;
   `exists_mem_cover_and_dist_le_of_dist_hrMap_lt_one` establishes the conclusion already from the
   single hypothesis `cutoffXi w A N y = 1`, with a symmetric two-point corollary immediately below.
 -/

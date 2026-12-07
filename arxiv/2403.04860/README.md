@@ -1,10 +1,12 @@
-# Lean 4 Formalization: *The stochastic Ravine accelerated gradient method with general extrapolation coefficients* (`arXiv:2403.04860v1`)
+# Lean 4 Formalization: *The stochastic Ravine accelerated gradient method with general extrapolation coefficients* (`arXiv:2403.04860v2`)
 
-Formalization in Lean 4 (`v4.36.0`) of Hedy Attouch, Jalal Fadili, and Vyacheslav Kungurtsev, *"The stochastic Ravine accelerated gradient method with general extrapolation coefficients"* (`arXiv:2403.04860v1`, `main.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`) of Hedy Attouch, Jalal Fadili, and Vyacheslav Kungurtsev, *"The stochastic Ravine accelerated gradient method with general extrapolation coefficients"* (`arXiv:2403.04860v2`, `main.tex`).
 
 ## Formalization Notes
 
-The notes below record the verified statement discrepancies encountered while formalizing `main.tex` (`arXiv:2403.04860v1`) in Lean 4, together with compiling counterexamples on genuine mathematical carriers and the exact resolutions formalized in `Papers/arxiv-2403.04860/`.
+The notes below record the verified statement discrepancies encountered while formalizing `main.tex` (`arXiv:2403.04860v2`) in Lean 4, together with compiling counterexamples on genuine mathematical carriers and the exact resolutions formalized in `Papers/arxiv-2403.04860/`.
 
 ---
 
@@ -47,7 +49,7 @@ The notes below record the verified statement discrepancies encountered while fo
 - **Title**: *The stochastic Ravine accelerated gradient method with general extrapolation coefficients*
 - **Author(s)**: Hedy Attouch, Jalal Fadili, Vyacheslav Kungurtsev
 - **Copyright**: Copyright © 2024 Hedy Attouch, Jalal Fadili, Vyacheslav Kungurtsev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.04860 (`arXiv:2403.04860v1`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2403.04860 (`arXiv:2403.04860v2`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -55,8 +57,8 @@ The notes below record the verified statement discrepancies encountered while fo
 ## Scope & Verification
 
 - **Axioms**: Every theorem, lemma, proposition, and corollary in `Papers/arxiv-2403.04860/` and its upstream dependencies (`Mathlib`, `TauCeti`, and `PaperLib.Probability.StochasticApproximation.RobbinsSiegmund`) is proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatic pillars.
-- **Compiled Scope**: All 15 core mathematical items (definitions, lemmas, propositions, theorems, and corollaries), all formally stated remark identities, and the geometric trajectories illustrated in Figure 1 of `main.tex` (`arXiv:2403.04860v1`) are formalized in `namespace Papers.arxiv_2403_04860`.
-- **Statement Discrepancies**: Three discrepancies in `arXiv:2403.04860v1`—a missing `1 -` in the statement of Theorem 2, a `(2 - h^2 L)` typo for `(1 - h^2 L)` in eq. `(32)`, and a non-valid Fubini–Tonelli deduction in Theorem 3(i)—are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
+- **Compiled Scope**: All 15 core mathematical items (definitions, lemmas, propositions, theorems, and corollaries), all formally stated remark identities, and the geometric trajectories illustrated in Figure 1 of `main.tex` (`arXiv:2403.04860v2`) are formalized in `namespace Papers.arxiv_2403_04860`.
+- **Statement Discrepancies**: Three discrepancies in `arXiv:2403.04860v2`—a missing `1 -` in the statement of Theorem 2, a `(2 - h^2 L)` typo for `(1 - h^2 L)` in eq. `(32)`, and a non-valid Fubini–Tonelli deduction in Theorem 3(i)—are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
 - **Intended-Domain Joint Non-Vacuity**: [`srag_joint_nonvacuity_witness`](Papers/arxiv_2403_04860/CounterexampleAndWitness.lean) instantiates a canonical `(SRAG)` probability space, objective `f(x) = \frac{1}{2}(x - 1)^2` (`L = 1`), strictly decreasing step size `s_k = \frac{1}{2} + \frac{1}{2(k+1)}` (`\inf_k s_k = \frac{1}{2} > 0`), and non-degenerate martingale-difference noise jointly satisfying all hypotheses and conclusions of Section 5 (`srag_cor_one_sub_div`, `srag_cor_div_add`, `srag_cor_one_sub_div_rpow`, and `srag_cor_const`).
 
 ## Module Map

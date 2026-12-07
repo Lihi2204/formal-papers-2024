@@ -49,13 +49,13 @@ dependence accuracy* (`arXiv:2402.08288`, *Probability Theory and Related Fields
 ## Source correspondence
 
 * `main.tex` (`arXiv:2402.08288`): Definition at L137–147
-  (`IsCovEstimator`), Definition `\label{def:L_4-L_2-assumption}` at L151–157
+  (`IsCovEstimator`), Definition `def:L_4-L_2-assumption` at L151–157
   (`SatisfiesL4L2Equiv`), Remark at L159–161 (`one_le_of_satisfiesL4L2Equiv`),
-  Assumption `\label{basic_assumption}` at L203–205 (`SatisfiesBasicAssumption`),
+  Assumption `basic_assumption` at L203–205 (`SatisfiesBasicAssumption`),
   and notation at L228–269, L283, and L488–491.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Matrix
 open scoped RealInnerProductSpace
@@ -63,21 +63,21 @@ open scoped RealInnerProductSpace
 namespace Papers.arxiv_2402_08288
 
 /-- The Euclidean unit sphere `S^{d-1}` in `ℝ^d`. -/
-noncomputable def unitSphere (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
+@[expose] noncomputable def unitSphere (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   Metric.sphere 0 1
 
 /-- The closed Euclidean unit ball `B_2^d` in `ℝ^d`. -/
-noncomputable def unitBall (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
+@[expose] noncomputable def unitBall (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   Metric.closedBall 0 1
 
 /-- The closed Euclidean unit ball `B_E = B_2^d ∩ E` of a subspace `E ⊆ ℝ^d`. -/
-noncomputable def subspaceUnitBall {d : ℕ} (E : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :
-    Set (EuclideanSpace ℝ (Fin d)) :=
+@[expose] noncomputable def subspaceUnitBall {d : ℕ}
+    (E : Submodule ℝ (EuclideanSpace ℝ (Fin d))) : Set (EuclideanSpace ℝ (Fin d)) :=
   unitBall d ∩ (E : Set (EuclideanSpace ℝ (Fin d)))
 
 /-- The Euclidean unit sphere `E ∩ S^{d-1}` of a subspace `E ⊆ ℝ^d`. -/
-noncomputable def subspaceUnitSphere {d : ℕ} (E : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :
-    Set (EuclideanSpace ℝ (Fin d)) :=
+@[expose] noncomputable def subspaceUnitSphere {d : ℕ}
+    (E : Submodule ℝ (EuclideanSpace ℝ (Fin d))) : Set (EuclideanSpace ℝ (Fin d)) :=
   unitSphere d ∩ (E : Set (EuclideanSpace ℝ (Fin d)))
 
 lemma unitSphere_def (d : ℕ) : unitSphere d = Metric.sphere 0 1 := rfl
@@ -113,7 +113,7 @@ lemma mem_subspaceUnitSphere_iff {d : ℕ} {E : Submodule ℝ (EuclideanSpace �
   simp [subspaceUnitSphere]
 
 /-- The `ℓ₂ → ℓ₂` operator norm `‖A‖_{2 → 2}` of a `d × d` real matrix `A`. -/
-noncomputable def opNorm {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
+@[expose] noncomputable def opNorm {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   ‖Matrix.toEuclideanCLM (𝕜 := ℝ) A‖
 
 lemma opNorm_def {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
@@ -165,7 +165,7 @@ lemma abs_inner_toEuclideanLin_le_opNorm {d : ℕ} (A : Matrix (Fin d) (Fin d) �
     _ = opNorm A * ‖u‖ * ‖v‖ := by ring
 
 /-- Quadratic form associated with a real matrix `A`: `u ↦ ⟪u, A u⟫`. -/
-noncomputable def quadForm {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
+@[expose] noncomputable def quadForm {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
     (u : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ⟪u, A.toEuclideanLin u⟫
 
@@ -211,7 +211,7 @@ lemma quadForm_add_eq {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ} (hA : A.IsHermi
 
 /-- The `k`-th largest (1-indexed) eigenvalue `λ_k` of a real symmetric matrix `S`,
 totalized to `0` if `S` is not Hermitian or if `k = 0` or `k > d`. -/
-noncomputable def orderedEigenvalue {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def orderedEigenvalue {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) (k : ℕ) : ℝ :=
   if hS : S.IsHermitian then
     if hk : 1 ≤ k ∧ k ≤ d then
       hS.eigenvalues₀ ⟨k - 1, by simp [Fintype.card_fin]; omega⟩
@@ -242,7 +242,7 @@ lemma orderedEigenvalue_of_gt {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) {k : �
   simp [orderedEigenvalue, hnot]
 
 /-- Tail sum of ordered eigenvalues `∑_{i ≥ k} λ_i` (1-indexed). -/
-noncomputable def tailEigenSum {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def tailEigenSum {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) (k : ℕ) : ℝ :=
   ∑ i : Fin d, if k ≤ i.1 + 1 then orderedEigenvalue S (i.1 + 1) else 0
 
 lemma tailEigenSum_def {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) (k : ℕ) :
@@ -250,19 +250,19 @@ lemma tailEigenSum_def {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) (k : ℕ) :
   rfl
 
 /-- Effective rank `r(S) = Tr(S) / λ_1(S)` of a positive semi-definite matrix `S`. -/
-noncomputable def effectiveRank {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
+@[expose] noncomputable def effectiveRank {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   S.trace / orderedEigenvalue S 1
 
 lemma effectiveRank_def {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) :
     effectiveRank S = S.trace / orderedEigenvalue S 1 := rfl
 
 /-- Directional second moment `σ²(u) = E⟨X, u⟩²` of a probability measure `μ` on `ℝ^d`. -/
-noncomputable def marginalVar {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d)))
+@[expose] noncomputable def marginalVar {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (u : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∫ x, ⟪x, u⟫ ^ 2 ∂μ
 
 /-- Directional `L₂` seminorm `σ(u) = (E⟨X, u⟩²)^{1/2}` of a probability measure `μ` on `ℝ^d`. -/
-noncomputable def marginalStd {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d)))
+@[expose] noncomputable def marginalStd {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (u : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Real.sqrt (marginalVar μ u)
 
@@ -300,12 +300,12 @@ lemma marginalVar_eq_quadForm_covMatrix {d : ℕ} {μ : Measure (EuclideanSpace 
   simp [marginalVar, real_inner_comm, sq]
 
 /-- The `L₂(X)` unit ball `D = {u ∈ ℝ^d : σ²(u) ≤ 1}`. -/
-def l2UnitBall {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d))) :
+@[expose] def l2UnitBall {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d))) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   {u | marginalVar μ u ≤ 1}
 
 /-- The `L₂(X)` unit sphere `∂D = {u ∈ ℝ^d : σ²(u) = 1}`. -/
-def l2UnitSphere {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d))) :
+@[expose] def l2UnitSphere {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d))) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   {u | marginalVar μ u = 1}
 
@@ -327,7 +327,7 @@ lemma mem_l2UnitSphere_iff {d : ℕ} {μ : Measure (EuclideanSpace ℝ (Fin d))}
 
 /-- A covariance estimation procedure `φ : (ℝ^d)^N × ℝ → ℝ^{d × d}` returns a positive
 semi-definite matrix for every sample and confidence parameter `δ ∈ (0, 1)` (`main.tex:137-147`). -/
-def IsCovEstimator {d N : ℕ}
+@[expose] def IsCovEstimator {d N : ℕ}
     (φ : (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ → Matrix (Fin d) (Fin d) ℝ) : Prop :=
   ∀ (x : Fin N → EuclideanSpace ℝ (Fin d)) (δ : ℝ),
     0 < δ → δ < 1 → (φ x δ).PosSemidef
@@ -345,10 +345,10 @@ lemma isCovEstimator_iff {d N : ℕ}
       ∀ (x : Fin N → EuclideanSpace ℝ (Fin d)) (δ : ℝ),
         0 < δ → δ < 1 → (φ x δ).PosSemidef := Iff.rfl
 
-/-- Definition `\label{def:L_4-L_2-assumption}` (`main.tex:151-157`): a centred probability
+/-- Definition `def:L_4-L_2-assumption` (`main.tex:151-157`): a centred probability
 measure `μ` on `ℝ^d` satisfies an `L₄–L₂` norm equivalence with constant `κ` if
 `(E⟨X, u⟩⁴)^{1/4} ≤ κ (E⟨X, u⟩²)^{1/2}` for every `u ∈ S^{d-1}`. -/
-def SatisfiesL4L2Equiv {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d))) (κ : ℝ) : Prop :=
+@[expose] def SatisfiesL4L2Equiv {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d))) (κ : ℝ) : Prop :=
   IsProbabilityMeasure μ ∧
   MemLp id 4 μ ∧
   ∫ x, x ∂μ = 0 ∧
@@ -462,10 +462,11 @@ theorem one_le_of_satisfiesL4L2Equiv {d : ℕ} {μ : Measure (EuclideanSpace ℝ
       _ = 1 := one_mul 1
   linarith
 
-/-- Standing Assumption `\label{basic_assumption}` (`main.tex:203-205`): `X` has a symmetric,
+/-- Standing Assumption `basic_assumption` (`main.tex:203-205`): `X` has a symmetric,
 absolutely continuous density with respect to Lebesgue measure, invertible (positive definite)
 covariance matrix, and satisfies an `L₄–L₂` norm equivalence with constant `κ`. -/
-def SatisfiesBasicAssumption {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d))) (κ : ℝ) : Prop :=
+@[expose] def SatisfiesBasicAssumption {d : ℕ}
+    (μ : Measure (EuclideanSpace ℝ (Fin d))) (κ : ℝ) : Prop :=
   SatisfiesL4L2Equiv μ κ ∧
   μ.map Neg.neg = μ ∧
   μ ≪ volume ∧
@@ -478,26 +479,26 @@ lemma satisfiesBasicAssumption_def {d : ℕ} (μ : Measure (EuclideanSpace ℝ (
 
 /-- The class `𝒫_S` of centred probability measures on `ℝ^d` with finite second moment whose
 covariance matrix equals `S` (`main.tex:283`). -/
-def covClassEq {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) :
+@[expose] def covClassEq {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) :
     Set (Measure (EuclideanSpace ℝ (Fin d))) :=
   {μ | IsProbabilityMeasure μ ∧ MemLp id 2 μ ∧ ∫ x, x ∂μ = 0 ∧ TauCeti.covMatrix μ = S}
 
 /-- The class `𝒫_{⪯ S}` of centred probability measures on `ℝ^d` with finite second moment whose
 covariance matrix satisfies `uᵀ Σ_X u ≤ uᵀ S u` for all `u ∈ S^{d-1}` (`main.tex:228-231`). -/
-def covClassLe {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) :
+@[expose] def covClassLe {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) :
     Set (Measure (EuclideanSpace ℝ (Fin d))) :=
   {μ | IsProbabilityMeasure μ ∧ MemLp id 2 μ ∧ ∫ x, x ∂μ = 0 ∧
     (S - TauCeti.covMatrix μ).PosSemidef}
 
 /-- The rotation-invariant spectral class `{μ : ‖Σ_μ‖_{2→2} ≤ λ_1(S), Tr(Σ_μ) ≤ Tr(S)}` of centred
 probability measures on `ℝ^d` (the minimax class of Lounici 2014). -/
-def covClassSpec {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) :
+@[expose] def covClassSpec {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) :
     Set (Measure (EuclideanSpace ℝ (Fin d))) :=
   {μ | IsProbabilityMeasure μ ∧ MemLp id 2 μ ∧ ∫ x, x ∂μ = 0 ∧
     opNorm (TauCeti.covMatrix μ) ≤ opNorm S ∧ (TauCeti.covMatrix μ).trace ≤ S.trace}
 
 /-- Orthogonal projection matrix onto a subspace `E ⊆ ℝ^d` in the standard orthonormal basis. -/
-noncomputable def orthProjMatrix {d : ℕ} (E : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :
+@[expose] noncomputable def orthProjMatrix {d : ℕ} (E : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :
     Matrix (Fin d) (Fin d) ℝ :=
   (Matrix.toEuclideanCLM (𝕜 := ℝ)).symm E.starProjection
 
@@ -531,7 +532,7 @@ lemma orthProjMatrix_mul_self {d : ℕ} (E : Submodule ℝ (EuclideanSpace ℝ (
 
 /-- The class `𝒫'_{S, u}` of centred probability measures on `ℝ^d` with `uᵀ Σ_X u = uᵀ S u`
 and `Tr(P_{E^⊥} Σ_X P_{E^⊥}ᵀ) ≤ Tr(P_{E^⊥} S P_{E^⊥}ᵀ)` (`main.tex:488-491`). -/
-def covClassMixed {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ)
+@[expose] def covClassMixed {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ)
     (E : Submodule ℝ (EuclideanSpace ℝ (Fin d))) (u : EuclideanSpace ℝ (Fin d)) :
     Set (Measure (EuclideanSpace ℝ (Fin d))) :=
   {μ | IsProbabilityMeasure μ ∧ MemLp id 2 μ ∧ ∫ x, x ∂μ = 0 ∧
@@ -540,12 +541,12 @@ def covClassMixed {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ)
       (orthProjMatrix Eᗮ * S * (orthProjMatrix Eᗮ)ᵀ).trace}
 
 /-- Support functional `‖x‖_T = sup_{t ∈ T} ⟨t, x⟩` (`main.tex:266-269`). -/
-noncomputable def supportNorm {d : ℕ} (T : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] noncomputable def supportNorm {d : ℕ} (T : Set (EuclideanSpace ℝ (Fin d)))
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   sSup ((fun t ↦ ⟪t, x⟫) '' T)
 
 /-- Gaussian mean width `ℓ*(T) = E sup_{t ∈ T} ⟨g, t⟩` (`main.tex:262-265`). -/
-noncomputable def gaussianMeanWidth {d : ℕ} (T : Set (EuclideanSpace ℝ (Fin d))) : ℝ :=
+@[expose] noncomputable def gaussianMeanWidth {d : ℕ} (T : Set (EuclideanSpace ℝ (Fin d))) : ℝ :=
   ∫ g, sSup ((fun t ↦ ⟪g, t⟫) '' T) ∂(stdGaussian (EuclideanSpace ℝ (Fin d)))
 
 lemma supportNorm_def {d : ℕ} (T : Set (EuclideanSpace ℝ (Fin d)))

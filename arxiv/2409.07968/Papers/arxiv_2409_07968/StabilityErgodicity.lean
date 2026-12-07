@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georg A. Gottwald, Sebastian Reich,
-   "Localized Schr\"odinger Bridge Sampler", arXiv:2409.07968 (v1),
-   https://arxiv.org/abs/2409.07968v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Localized Schr\"odinger Bridge Sampler", arXiv:2409.07968 (v3),
+   https://arxiv.org/abs/2409.07968v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Stability and Geometric Ergodicity of the Localized Sampler
 
-Formalizes Section 3.3 of Gottwald and Reich (`arXiv:2409.07968v1`):
+Formalizes Section 3.3 of Gottwald and Reich (`arXiv:2409.07968v3`):
 1. **Confinement in $\mathcal{C}_M$**: for every
    $\epsilon > 0$ and every $x \in \mathbb{R}^d$, the localized conditional mean vector
    $m_{\mathrm{loc}}(x; \epsilon)$ belongs to the coordinatewise sample hyperrectangle

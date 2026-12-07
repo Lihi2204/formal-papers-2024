@@ -2,18 +2,18 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Viktor Mirjanić and Challenger Mishra, "Symbolic Approximations to Ricci-flat Metrics Via Extrinsic
-Symmetries of Calabi-Yau Hypersurfaces", arXiv:2412.19778 (v1), https://arxiv.org/abs/2412.19778.
+Symmetries of Calabi-Yau Hypersurfaces", arXiv:2412.19778 (v2), https://arxiv.org/abs/2412.19778.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Papers.arxiv_2412_19778.DeterminantAndWirtinger
-public import Papers.arxiv_2412_19778.ExtrinsicSymmetries
 public import Papers.arxiv_2412_19778.FermatHypersurfaces
 public import Papers.arxiv_2412_19778.FubiniStudyPullback
 
+import Papers.arxiv_2412_19778.DeterminantAndWirtinger
+import Papers.arxiv_2412_19778.ExtrinsicSymmetries
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -23,27 +23,26 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Symmetry Graph Automorphisms and Exact Metrics on Pseudo-Origins
 
-Formalization of Section 6.1 (`\label{sec:exact_formulae}`, Propositions 6.4 and 6.7) and
+Formalization of Section 6.1 (Propositions 6.4 and 6.7) and
 symmetry-graph automorphism converses from Viktor Mirjanić and Challenger Mishra, *"Symbolic
 Approximations to Ricci-flat Metrics Via Extrinsic Symmetries of Calabi-Yau Hypersurfaces"*
-(`arXiv:2412.19778v1`):
+(`arXiv:2412.19778v2`):
 
-## Source correspondence (`arXiv:2412.19778v1`)
+## Source correspondence (`arXiv:2412.19778v2`)
 
 1. **Equimodular locus nonemptiness and symmetry-graph automorphism groups** (§3.1, §6):
    - `equimodularVec`, `equimodularPoint`, `equimodularPoint_isEquimodular`,
      `equimodularLocus_nonempty`: explicit root-of-unity points on the equimodular locus
      `|Z₀| = |Z₁| = … = |Zₙ|` of `fermatHypersurface n` for all `1 ≤ n`.
-   - `k3SymmetryGraph_aut_equiv`, `tianYauSymmetryGraph_aut_equiv`: full bijective
+   - `k3SymmetryGraphAutEquiv`, `tianYauSymmetryGraphAutEquiv`: full bijective
      characterizations of `Aut(k3SymmetryGraph) ≃ S₄` (`fig:k3_graph_sym`) and
      `Aut(tianYauSymmetryGraph) ≃ S₄ × S₂` (`fig:tian_graph_sym`).
-2. **Exact metric on pseudo-origins** (§6.1, Proposition 6.4, `\label{prop:pseudo_origin}`):
+2. **Exact metric on pseudo-origins** (§6.1, Proposition 6.4):
    - `pseudo_origin_metric_eq_scalar_one`, `pseudo_origin_flat_metric`: any positive-definite
      Hermitian metric on the `d`-dimensional tangent space at a pseudo-origin invariant under the
      toric `ℤ_{n+1}^d` and permutation `S_d` stabilizer and satisfying `det g_fl = κ / (n + 1)²`
      equals `λ I_d` with `λ = (κ / (n + 1)²)^{1 / d}`.
-3. **Zero-parameter `s₂` fit on pseudo-origins** (§6.1, Proposition 6.7,
-   `\label{prop:zero_param_fit}`):
+3. **Zero-parameter `s₂` fit on pseudo-origins** (§6.1, Proposition 6.7):
    - `affineS2`, `wirtHessian`, `pullback_sqrt_alpha_s2_metric`, `pullback_const_sqrt_s2_metric`:
      the pulled-back metric of `φ = √(α s₂)` at a pseudo-origin is `(1/(2π) - √(2α)/4) I_d`
      (and `(1/(2π) - (√2/4) c) I_d` for `φ = c √s₂`), matching `λ I_d` iff
@@ -149,7 +148,7 @@ theorem equimodularLocus_nonempty (n : ℕ) (hn : 1 ≤ n) :
   ⟨equimodularPoint n, equimodularPoint_isEquimodular n hn⟩
 
 /-- Full automorphism equivalence `Aut(k3SymmetryGraph) ≃ S₄`. -/
-@[expose] def k3SymmetryGraph_aut_equiv :
+@[expose] def k3SymmetryGraphAutEquiv :
     (k3SymmetryGraph ≃g k3SymmetryGraph) ≃ Equiv.Perm (Fin 4) where
   toFun e := e.toEquiv
   invFun σ := { toEquiv := σ, map_rel_iff' := σ.injective.ne_iff }
@@ -157,11 +156,11 @@ theorem equimodularLocus_nonempty (n : ℕ) (hn : 1 ≤ n) :
   right_inv σ := by ext x; rfl
 
 theorem k3SymmetryGraph_aut_equiv_refl :
-    k3SymmetryGraph_aut_equiv SimpleGraph.Iso.refl = Equiv.refl (Fin 4) := rfl
+    k3SymmetryGraphAutEquiv SimpleGraph.Iso.refl = Equiv.refl (Fin 4) := rfl
 
 theorem k3SymmetryGraph_aut_equiv_comp (e₁ e₂ : k3SymmetryGraph ≃g k3SymmetryGraph) :
-    k3SymmetryGraph_aut_equiv (e₁.comp e₂) =
-      (k3SymmetryGraph_aut_equiv e₂).trans (k3SymmetryGraph_aut_equiv e₁) := rfl
+    k3SymmetryGraphAutEquiv (e₁.comp e₂) =
+      (k3SymmetryGraphAutEquiv e₂).trans (k3SymmetryGraphAutEquiv e₁) := rfl
 
 private lemma tianYauSymmetryGraph_same_factor_iff_common_neighbor {u v : Fin 8}
     (hadj : tianYauSymmetryGraph.Adj u v) :
@@ -219,7 +218,7 @@ private lemma tianYauSymmetryGraph_iso_first_imp
     · exact hie
 
 /-- Full automorphism equivalence `Aut(tianYauSymmetryGraph) ≃ S₄ × S₂`. -/
-@[expose] def tianYauSymmetryGraph_aut_equiv :
+@[expose] def tianYauSymmetryGraphAutEquiv :
     (tianYauSymmetryGraph ≃g tianYauSymmetryGraph) ≃ Equiv.Perm (Fin 4) × Equiv.Perm (Fin 2) where
   toFun e :=
     let σ : Equiv.Perm (Fin 4) :=
@@ -274,11 +273,11 @@ private lemma tianYauSymmetryGraph_iso_first_imp
   right_inv g := Prod.ext (Equiv.ext fun i ↦ by simp) (Equiv.ext fun b ↦ by simp)
 
 theorem tianYauSymmetryGraph_aut_equiv_refl :
-    tianYauSymmetryGraph_aut_equiv SimpleGraph.Iso.refl =
+    tianYauSymmetryGraphAutEquiv SimpleGraph.Iso.refl =
       (Equiv.refl (Fin 4), Equiv.refl (Fin 2)) :=
   Prod.ext
-    (Equiv.ext fun i ↦ by dsimp only [tianYauSymmetryGraph_aut_equiv]; simp)
-    (Equiv.ext fun b ↦ by dsimp only [tianYauSymmetryGraph_aut_equiv]; simp)
+    (Equiv.ext fun i ↦ by dsimp only [tianYauSymmetryGraphAutEquiv]; simp)
+    (Equiv.ext fun b ↦ by dsimp only [tianYauSymmetryGraphAutEquiv]; simp)
 
 end EquimodularAndGraphs
 
@@ -470,8 +469,8 @@ theorem pderiv_last_affinePseudoOriginVec_norm_sq {d : ℕ} {ζ : ℂ} (hζ : ζ
     Fin.cons_succ, affinePseudoOriginVec_last, norm_mul, norm_pow, hnorm, one_pow, mul_one,
     Complex.norm_natCast]
 
-/-- At the pseudo-origin `z₀ = (0, …, 0, ζ)`, the pullback Jacobian `J` is `[I_d | 0]`. -/
-theorem hypersurfacePullbackJacobian_affinePseudoOriginVec (d : ℕ) (ζ : ℂ) :
+/-- At the pseudo-origin `z₀ = (0, …, 0, ζ)` (`ζ ≠ 0`), the pullback Jacobian `J` is `[I_d | 0]`. -/
+theorem hypersurfacePullbackJacobian_affinePseudoOriginVec (d : ℕ) (ζ : ℂ) (hζ : ζ ≠ 0) :
     hypersurfacePullbackJacobian
         (fun k : Fin (d + 1) ↦ MvPolynomial.eval (Fin.cons 1 (affinePseudoOriginVec d ζ))
           (MvPolynomial.pderiv k.succ (fermatPoly (d + 1)))) =
@@ -480,6 +479,11 @@ theorem hypersurfacePullbackJacobian_affinePseudoOriginVec (d : ℕ) (ζ : ℂ) 
   rw [Matrix.of_apply]
   refine Fin.lastCases ?_ (fun j ↦ ?_) k
   · rw [hypersurfacePullbackJacobian_apply_last, Fin.lastCases_last]
+    have hgrad_ne : MvPolynomial.eval (Fin.cons 1 (affinePseudoOriginVec d ζ))
+        (MvPolynomial.pderiv (Fin.last d).succ (fermatPoly (d + 1))) ≠ 0 := by
+      simp only [pderiv_fermatPoly_eq, map_mul, MvPolynomial.eval_C, map_pow,
+        MvPolynomial.eval_X, Fin.cons_succ, affinePseudoOriginVec_last]
+      exact mul_ne_zero (Nat.cast_ne_zero.mpr (by omega)) (pow_ne_zero _ hζ)
     simp only [pderiv_fermatPoly_eq, map_mul, MvPolynomial.eval_C, map_pow,
       MvPolynomial.eval_X, Fin.cons_succ, affinePseudoOriginVec_castSucc,
       zero_pow (Nat.succ_ne_zero d), mul_zero, neg_zero, zero_div]
@@ -526,7 +530,8 @@ theorem pullback_normalizedFubiniStudyMatrix_affinePseudoOriginVec {d : ℕ} (hd
     rw [TauCeti.fsR2_def, Fin.sum_univ_castSucc]
     simp [affinePseudoOriginVec_castSucc, affinePseudoOriginVec_last, hnorm]
     norm_num
-  refine pseudoOrigin_pullback_block (hypersurfacePullbackJacobian_affinePseudoOriginVec d ζ)
+  have hζ_ne : ζ ≠ 0 := norm_ne_zero_iff.mp (by rw [hnorm]; exact one_ne_zero)
+  refine pseudoOrigin_pullback_block (hypersurfacePullbackJacobian_affinePseudoOriginVec d ζ hζ_ne)
     fun i j ↦ ?_
   simp only [normalizedFubiniStudyMatrix_apply, rawFubiniStudyMatrix_apply, hr2,
     affinePseudoOriginVec_castSucc, star_zero, mul_zero, sub_zero]
@@ -987,7 +992,8 @@ theorem pullback_wirtHessian_affineS2_pseudoOrigin {d : ℕ} (hd : 1 ≤ d) {ζ 
       (-(1 / 2 : ℂ)) • (1 : Matrix (Fin d) (Fin d) ℂ) := by
   intro grad
   have hnorm : ‖ζ‖ = 1 := norm_eq_one_of_pow_eq_neg_one (by omega) hζ
-  refine pseudoOrigin_pullback_block (hypersurfacePullbackJacobian_affinePseudoOriginVec d ζ)
+  have hζ_ne : ζ ≠ 0 := norm_ne_zero_iff.mp (by rw [hnorm]; exact one_ne_zero)
+  refine pseudoOrigin_pullback_block (hypersurfacePullbackJacobian_affinePseudoOriginVec d ζ hζ_ne)
     fun i j ↦ wirtHessian_affineS2_pseudoOrigin hnorm i j
 
 private lemma wirtHessian_real_comp_affineS2_pseudoOrigin {d : ℕ} {ζ : ℂ} (hζ : ‖ζ‖ = 1)
@@ -1075,8 +1081,9 @@ theorem pullback_sqrt_alpha_s2_metric {d : ℕ} (hd : 1 ≤ d) {ζ : ℂ} (hζ :
             field_simp [hsqa_ne]
   have hw_pull : J * wirtHessian (fun u ↦ g (affineS2 u)) (affinePseudoOriginVec d ζ) * Jᴴ =
       (-(Real.sqrt (2 * α) / 4 : ℝ) : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) := by
-    refine pseudoOrigin_pullback_block (hypersurfacePullbackJacobian_affinePseudoOriginVec d ζ)
-      fun i j ↦ ?_
+    have hζ_ne : ζ ≠ 0 := norm_ne_zero_iff.mp (by rw [hnorm]; exact one_ne_zero)
+    refine pseudoOrigin_pullback_block
+      (hypersurfacePullbackJacobian_affinePseudoOriginVec d ζ hζ_ne) fun i j ↦ ?_
     rw [wirtHessian_real_comp_affineS2_pseudoOrigin hnorm hg_cd i j, hg_deriv]
     by_cases hij : i = j
     · subst hij; simp; ring
@@ -1124,8 +1131,9 @@ theorem pullback_const_sqrt_s2_metric {d : ℕ} (hd : 1 ≤ d) {ζ : ℂ} (hζ :
     field_simp [hsq2_ne]
   have hw_pull : J * wirtHessian (fun u ↦ g (affineS2 u)) (affinePseudoOriginVec d ζ) * Jᴴ =
       (-((Real.sqrt 2 / 4) * c : ℝ) : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) := by
-    refine pseudoOrigin_pullback_block (hypersurfacePullbackJacobian_affinePseudoOriginVec d ζ)
-      fun i j ↦ ?_
+    have hζ_ne : ζ ≠ 0 := norm_ne_zero_iff.mp (by rw [hnorm]; exact one_ne_zero)
+    refine pseudoOrigin_pullback_block
+      (hypersurfacePullbackJacobian_affinePseudoOriginVec d ζ hζ_ne) fun i j ↦ ?_
     rw [wirtHessian_real_comp_affineS2_pseudoOrigin hnorm hg_cd i j, hg_deriv]
     by_cases hij : i = j
     · subst hij; simp; ring

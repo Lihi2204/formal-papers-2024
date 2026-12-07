@@ -30,7 +30,7 @@ Formalizes the horizontal deviation step $\Delta_\sigma(w) = \mathrm{dev}_\sigma
 $\mathrm{prim}_\sigma(p)$, explicit rational polynomial formulas for $\Delta_\sigma(1), \ldots,
 \Delta_\sigma(10)$, and strict positivity of $\Delta_\sigma(w)$ for $1 \le w \le \min\{10, k - 1\}$
 and $\sigma \ge 2$, from Section 3.3 (first part) of Shay Golan and Arseny M. Shur, *Expected
-Density of Random Minimizers* (`arXiv:2410.16968v1`, `CC BY 4.0`), under standard Lean axioms.
+Density of Random Minimizers* (`arXiv:2410.16968v2`, `CC BY 4.0`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,11 +54,11 @@ Density of Random Minimizers* (`arXiv:2410.16968v1`, `CC BY 4.0`), under standar
 ## Source correspondence
 
 Corresponds to `arxiv.tex` (Section 3.3, lines 459–536,
-`arXiv:2410.16968v1`): `\label{l:delta_dev}`, and `\label{l:delta_smallw}`.
+`arXiv:2410.16968v2`): `\label{l:delta_dev}`, and `\label{l:delta_smallw}`.
 
 ## Formalization Notes
 
-In the proof display of `\label{l:delta_smallw}` (`arxiv.tex`, line 528, `arXiv:2410.16968v1`),
+In the proof display of `\label{l:delta_smallw}` (`arxiv.tex`, line 528, `arXiv:2410.16968v2`),
 the polynomial for $\Delta_\sigma(7)$ is printed as
 $\frac{1}{72}(2\sigma^7 - \sigma^6 + 3\sigma^5 + 6\sigma^4 - 11\sigma^3 + 10\sigma^2 - 5\sigma)$,
 with linear coefficient $-5\sigma$. Unwrapping `\eqref{e:s1}` and `\eqref{e:s2}` (or

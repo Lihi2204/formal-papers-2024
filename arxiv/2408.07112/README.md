@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2408.07112v1`: Higher-Dimensional Hexastix Arrangements
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jan Kristian Haugland, *"A generalization of the hexastix arrangement to
 higher dimensions"* (`arXiv:2408.07112v1`, `https://arxiv.org/abs/2408.07112`), verified under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external
@@ -16,8 +18,8 @@ Because Section 4 (`main.tex:97-109`, `arXiv:2408.07112v1`) defines
 the Voronoi cross-section $V$ solely from skew-line nearest points without clipping against parallel
 translates in $A^*_{n-1}$, its literal non-overlap and unclipped-volume coverage claims fail for
 $n \ge 13$. This discrepancy is formally refuted at $n = 13$ in
-`Papers.arxiv_2408_07112.PrismCounterexample13` (see [Refuted Key Results](#refuted-key-results)
-and [Formalization Notes](#formalization-notes)), while the repaired clipped-cell formulation on `prismCrossSection`
+`Papers.arxiv_2408_07112.PrismCounterexample13` (see [Formalization Notes](#formalization-notes)),
+while the repaired clipped-cell formulation on `prismCrossSection`
 holds for every prime power $n \ge 3$ and coincides with the unclipped cross-section for
 $n \in \{3, 4, 5\}$. In Section 5 (`main.tex:123`), the explicit $8$-direction arrangement in
 $\mathbb{R}^4$ is proved to attain minimal skew-line distance $\frac{\sqrt{5}}{6}$
@@ -33,34 +35,6 @@ optimality over all anchor choices is left as an unstated open question rather t
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Section 4 unclipped Voronoi cross-section and non-overlap claim (`main.tex:97-109`, `arXiv:2408.07112v1`)**:
-  In Section 4, the cross-section $V$ around $(0, \dots, 0) \in H_{n-1}$ is defined using only the
-  nearest points of skew lines $L_i$ ($1 \le i \le n$) to $\mathbb{R} v^{(n+1)}$
-  (`unclippedPrismCrossSection`), omitting parallel-line competitors in $A^*_{n-1}$, and it is
-  asserted that the resulting generalized prisms around all lines of the arrangement are
-  non-overlapping with projection $V$ and cover proportion $(n + 1)\sqrt{n}\lambda(V)$
-  (`Corollary 4.1.1`, `main.tex:107-109`). As noted in Section 2 (`main.tex:63`), for $n \ge 13$
-  the minimal parallel-line distance $\sqrt{1 - 1/n}$ is strictly smaller than the maximal
-  skew-line minimal distance $\sqrt{n(n - 2)/(12(n - 1))}$. Under standard Lean axioms (see
-  [Formalization Notes](#formalization-notes)), for the $\mathbb{F}_{13}$ prime-power anchor family
-  `Papers.arxiv_2408_07112.thirteenAnchor` (primitive root $2$, satisfying all Section 2–3
-  standing hypotheses via `thirteenAnchor_diag_eq_zero`, `coe_thirteenAnchor_last_right`,
-  `thirteenAnchor_last_eq_zero`, and `primePowerAnchor_skewLineMinDist_eq`),
-  `Papers.arxiv_2408_07112.unclippedPrismCrossSection_13_not_subset_voronoiCell` proves that
-  `unclippedPrismCrossSection 13 _ thirteenAnchor` escapes
-  `ZLattice.voronoiCell (Euclidean.permutohedralLattice 12)` on an open ball of radius $1/1000$
-  around $(101/200) v^{(0)}$, `Papers.arxiv_2408_07112.unclippedPrismCrossSection_13_overlap_volume_pos`
-  proves that its parallel lattice translates overlap in strictly positive $12$-dimensional volume,
-  `Papers.arxiv_2408_07112.volume_prismCrossSection_13_lt_unclipped` proves that clipping against
-  `ZLattice.voronoiCell (A*_{12})` strictly decreases volume, and
-  `Papers.arxiv_2408_07112.unclippedGeneralizedPrism_13_overlap_volume_pos` proves that distinct
-  parallel unclipped generalized prisms around `thirteenAnchor` overlap in strictly positive
-  $13$-dimensional Lebesgue measure.
-
-Downstream results not formalized (depend on refuted Section 4 unclipped Voronoi cross-section claim, `main.tex:97-109`): pairwise non-overlapping space partition and literal asymptotic coverage density formula $(n + 1)\sqrt{n}\lambda(V)$ for the unclipped skew-only cross-section `unclippedPrismCrossSection` across general prime powers $n \ge 13$. Instead, `PrismCoverage` proves both almost-everywhere disjointness (`Papers.arxiv_2408_07112.pairwise_aedisjoint_prismDirectionUnion`) and the asymptotic coverage proportion formula (`Papers.arxiv_2408_07112.hasAsymptoticBallDensity_prismArrangement_primePower`) for the clipped cross-section `prismCrossSection`, which agrees identically with `unclippedPrismCrossSection` for $n \in \{3, 4, 5\}$.
 
 ## Architecture & Module Inventory
 
@@ -162,8 +136,8 @@ comparing the origin against two sets in $H_{n-1}$:
 Lines 97–109 state that defining $V$ as the Voronoi cell of $(0, \dots, 0)$ with respect to the first
 set alone (`unclippedPrismCrossSection`) ensures that the generalized prisms around all lines of the
 arrangement are pairwise non-overlapping with central-line projection isometric to $V$, and
-conclude (Corollary 4.1.1) that the arrangement covers proportion $(n + 1)\sqrt{n}\lambda(V)$ of
-$n$-space.
+conclude (`Corollary 4.1.1`, `main.tex:107-109`) that the arrangement covers proportion
+$(n + 1)\sqrt{n}\lambda(V)$ of $n$-space.
 
 ### Mathematical discrepancy
 
@@ -227,6 +201,11 @@ clipped Voronoi cross-section `prismCrossSection` (and symmetrically `prismProje
   `unclippedPrismCrossSection_five_eq_polytope` + `prismFivePolytope_subset_voronoiCell`), so the
   clipped and unclipped cross-sections coincide identically in all explicit examples computed in the
   paper.
+
+Downstream results not formalized (which depend on the unclipped Section 4 Voronoi cross-section
+claim, `main.tex:97-109`): pairwise non-overlapping space partition and literal asymptotic coverage
+density formula $(n + 1)\sqrt{n}\lambda(V)$ for the unclipped skew-only cross-section
+`unclippedPrismCrossSection` across general prime powers $n \ge 13$.
 
 ### 2. Prime power $n = 2$ and Section 2 double-deletion subscripts
 

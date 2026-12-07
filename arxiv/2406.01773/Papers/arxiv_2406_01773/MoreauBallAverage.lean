@@ -30,7 +30,7 @@ Local Lebesgue ball-average invariance of `normalCount P` around arbitrary inter
 perturbations, and attainment of `maxNormalCount P` on `interior P \ bifurcationSet P` from
 Section 2 (`\label{SectionMorseTheor}`, Lemma at lines 323–333) of Nasonov–Panina–Siersma,
 *Concurrent normals problem for convex polytopes and Euclidean distance degree*
-(`arXiv:2406.01773v1`), formalized under standard Lean axioms:
+(`arXiv:2406.01773v2`), formalized under standard Lean axioms:
 
 - **Moreau ball average (`setIntegral_ball_normalCount`)**: for every convex polytope `P` in
   $\mathbb{R}^n$ and every `y₀ ∈ interior P`, there exists `r > 0` such that
@@ -54,7 +54,7 @@ Section 2 (`\label{SectionMorseTheor}`, Lemma at lines 323–333) of Nasonov–P
 
 ## Source correspondence
 
-Read against `ConcNormals.tex` (`arXiv:2406.01773v1`), Section 2:
+Read against `ConcNormals.tex` (`arXiv:2406.01773v2`), Section 2:
 - Lines 323–333: `setIntegral_ball_normalCount`, `exists_generic_near_ge`,
   `exists_generic_near_le`, `exists_generic_normalCount_eq_maxNormalCount`,
   `maxNormalCount_eq_sSup_generic`.

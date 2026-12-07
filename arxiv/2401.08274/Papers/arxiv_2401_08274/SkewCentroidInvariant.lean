@@ -56,7 +56,7 @@ difference families.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_08274
 
@@ -67,6 +67,7 @@ section AlgebraicSkewCentroid
 /-- Multiset of scaled skew-centroid differences
 `r • ((A.card - 1) • x + y - ∑ z ∈ A, z)` over all ordered off-diagonal pairs `(x, y) ∈ A.offDiag`.
 -/
+@[expose]
 def blockSkewCentroidDiffs {G : Type*} [AddCommGroup G]
     (r : ℤ) (A : Finset G) : Multiset G :=
   A.offDiag.val.map fun p ↦ r • ((A.card - 1) • p.1 + p.2 - ∑ z ∈ A, z)
@@ -148,6 +149,7 @@ theorem blockSkewCentroidDiffs_map_addEquiv {G H : Type*} [AddCommGroup G] [AddC
 
 /-- Number of matching skew-centroid difference pairs `(u, v)` with `u = v` between
 `blockSkewCentroidDiffs 1 A` and `blockSkewCentroidDiffs r B`. -/
+@[expose]
 def skewCentroidInnerCount {G : Type*} [AddCommGroup G] [DecidableEq G]
     (r : ℤ) (A B : Finset G) : ℕ :=
   ((blockSkewCentroidDiffs 1 A ×ˢ blockSkewCentroidDiffs r B).filter fun p ↦ p.1 = p.2).card
@@ -194,6 +196,7 @@ theorem skewCentroidInnerCount_map_addEquiv {G H : Type*} [AddCommGroup G] [AddC
 
 /-- Sorted-pair multiset signature of off-diagonal `skewCentroidInnerCount` tuples across a
 family `F : ι → Finset G`. -/
+@[expose]
 def familySkewCentroidSig {G ι : Type*} [AddCommGroup G] [DecidableEq G] [Fintype ι]
     (rs : List ℤ) (F : ι → Finset G) : Multiset (List ℕ) :=
   ((Finset.univ : Finset ι).offDiag.val).map fun p ↦
@@ -245,6 +248,7 @@ end AlgebraicSkewCentroid
 section ComputableZModSkewCentroid
 
 /-- Enumerates all ordered off-diagonal pairs `(x, y)` from a list `xs : List ℕ`. -/
+@[expose]
 def listOffDiagPairs : List ℕ → List (ℕ × ℕ)
   | [] => []
   | x :: xs => (xs.map fun y ↦ (x, y)) ++ (xs.map fun y ↦ (y, x)) ++ listOffDiagPairs xs
@@ -258,6 +262,7 @@ lemma listOffDiagPairs_cons (x : ℕ) (xs : List ℕ) :
 /-- Computable list of `(r * (((k - 1) * x + y + (v - s % v)) % v)) % v` skew-centroid codes over
 all ordered off-diagonal pairs `(x, y)` of `xs : List ℕ`, where `k = xs.length` and
 `s = xs.sum`. -/
+@[expose]
 def listSkewCentroidCodes (v r : ℕ) (xs : List ℕ) : List ℕ :=
   let k := xs.length
   let s := xs.sum
@@ -272,6 +277,7 @@ lemma listSkewCentroidCodes_def (v r : ℕ) (xs : List ℕ) :
         (r * (((k - 1) * p.1 + p.2 + (v - s % v)) % v)) % v := rfl
 
 /-- Counts matching pairs `(x, y) ∈ xs × ys` with `x = y`. -/
+@[expose]
 def listEqPairCount (xs ys : List ℕ) : ℕ :=
   xs.foldl (fun acc x ↦ ys.foldl (fun a y ↦ if Nat.beq x y then a + 1 else a) acc) 0
 
@@ -281,6 +287,7 @@ lemma listEqPairCount_def (xs ys : List ℕ) :
 
 /-- Computable sorted signature `List (List ℕ)` of pairwise `skewCentroidInnerCount` tuples for
 `blocks : List (List ℕ)` in `ZMod v` at multipliers `rs : List ℕ`. -/
+@[expose]
 def listFamilySkewCentroidSig (v : ℕ) (rs : List ℕ) (blocks : List (List ℕ)) :
     List (List ℕ) :=
   let baseCodes := blocks.map (listSkewCentroidCodes v 1)
@@ -644,6 +651,7 @@ theorem not_areMultiplierEquiv_of_listFamilySkewCentroidSig_ne {v t : ℕ} (hv :
     (pairwise_listFamilySkewCentroidSig v rs b₂) hperm)
 
 /-- Groups consecutive equal elements of `ys` into `(value, multiplicity)` pairs. -/
+@[expose]
 def listSortedRunsAux (cur cnt : ℕ) : List ℕ → List (ℕ × ℕ)
   | [] => [(cur, cnt)]
   | y :: ys =>
@@ -651,12 +659,14 @@ def listSortedRunsAux (cur cnt : ℕ) : List ℕ → List (ℕ × ℕ)
     else (cur, cnt) :: listSortedRunsAux y 1 ys
 
 /-- Groups consecutive equal elements of a sorted list into `(value, multiplicity)` pairs. -/
+@[expose]
 def listSortedRuns : List ℕ → List (ℕ × ℕ)
   | [] => []
   | x :: xs => listSortedRunsAux x 1 xs
 
 /-- Helper step for `listSortedRunMatch`, advancing along the right run list `ys` for head run
 `(x, nx)` with continuation `cont : List (ℕ × ℕ) → ℕ` on the tail `xs`. -/
+@[expose]
 def listSortedRunStep (x nx : ℕ) (cont : List (ℕ × ℕ) → ℕ) : List (ℕ × ℕ) → ℕ
   | [] => 0
   | (y, ny) :: ys =>
@@ -666,6 +676,7 @@ def listSortedRunStep (x nx : ℕ) (cont : List (ℕ × ℕ) → ℕ) : List (�
 
 /-- Counts matching pairs between two strictly-increasing `(value, multiplicity)` run lists
 (defined by structural recursion for fast kernel reduction). -/
+@[expose]
 def listSortedRunMatch : List (ℕ × ℕ) → List (ℕ × ℕ) → ℕ
   | [], _ => 0
   | (x, nx) :: xs, ys => listSortedRunStep x nx (listSortedRunMatch xs) ys
@@ -685,12 +696,14 @@ private lemma listSortedRunMatch_cons_cons (x nx : ℕ) (xs : List (ℕ × ℕ))
       else listSortedRunMatch ((x, nx) :: xs) ys := rfl
 
 /-- Fast sorted-run pair-equality counter for lists of natural numbers. -/
+@[expose]
 def listSortedRunEqCount (xs ys : List ℕ) : ℕ :=
   listSortedRunMatch
     (listSortedRuns (listInsSort (fun a b : ℕ ↦ decide (a ≤ b)) xs))
     (listSortedRuns (listInsSort (fun a b : ℕ ↦ decide (a ≤ b)) ys))
 
 /-- Fast sorted-run computable skew-centroid signature for `blocks : List (List ℕ)` in `ZMod v`. -/
+@[expose]
 def fastListFamilySkewCentroidSig (v : ℕ) (rs : List ℕ) (blocks : List (List ℕ)) :
     List (List ℕ) :=
   let baseCodes := blocks.map (listSkewCentroidCodes v 1)

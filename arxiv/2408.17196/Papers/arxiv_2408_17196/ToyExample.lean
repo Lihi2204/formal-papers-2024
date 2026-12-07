@@ -61,7 +61,7 @@ Corresponds to Section 2.2 ("Toy Example") of `main.tex`
 (arXiv:2408.17196v1, lines 172–353).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 
@@ -71,7 +71,7 @@ namespace Papers.arxiv_2408_17196
 
 /-- Piecewise-linear schedule-delay arrival penalty with late-arrival unit cost `α`, early-arrival
 unit cost `β`, and desired arrival time `T₀`. -/
-def arrivalPenalty (α β T₀ t : ℝ) : ℝ :=
+@[expose] def arrivalPenalty (α β T₀ t : ℝ) : ℝ :=
   α * max 0 (t - T₀) + β * max 0 (T₀ - t)
 
 theorem arrivalPenalty_def (α β T₀ t : ℝ) :
@@ -155,7 +155,7 @@ theorem one_add_lateCost_pos : 0 < 1 + p.lateCost :=
 /-! ### Closed-form boundary times and equilibrium user cost -/
 
 /-- Departure time `t₁` of the first driver in the bottleneck equilibrium. -/
-noncomputable def firstDeparture : ℝ :=
+@[expose] noncomputable def firstDeparture : ℝ :=
   p.desiredTime - p.freeTime -
     (p.lateCost / (p.lateCost + p.earlyCost)) * (p.volume / p.capacity)
 
@@ -166,7 +166,7 @@ theorem firstDeparture_def :
   rfl
 
 /-- Departure time `t₃` of the last driver in the bottleneck equilibrium. -/
-noncomputable def lastDeparture : ℝ :=
+@[expose] noncomputable def lastDeparture : ℝ :=
   p.desiredTime - p.freeTime +
     (p.earlyCost / (p.lateCost + p.earlyCost)) * (p.volume / p.capacity)
 
@@ -177,7 +177,7 @@ theorem lastDeparture_def :
   rfl
 
 /-- Departure time `t₂` of the punctual driver arriving at exactly `T₀`. -/
-noncomputable def punctualDeparture : ℝ :=
+@[expose] noncomputable def punctualDeparture : ℝ :=
   p.desiredTime - p.freeTime -
     (p.lateCost * p.earlyCost / (p.lateCost + p.earlyCost)) * (p.volume / p.capacity)
 
@@ -188,7 +188,7 @@ theorem punctualDeparture_def :
   rfl
 
 /-- Common equilibrium user cost experienced by every active driver. -/
-noncomputable def equilibriumCost : ℝ :=
+@[expose] noncomputable def equilibriumCost : ℝ :=
   p.freeTime +
     (p.lateCost * p.earlyCost / (p.lateCost + p.earlyCost)) * (p.volume / p.capacity)
 
@@ -331,14 +331,14 @@ theorem wardrop_boundary_system_iff (t₁ t₂ t₃ : ℝ) :
 /-! ### Equilibrium flow densities and mass conservation -/
 
 /-- Equilibrium departure-rate density `n₁ = x̂ / (1 - β)` for the early flow on `[t₁, t₂)`. -/
-noncomputable def earlyDensity : ℝ :=
+@[expose] noncomputable def earlyDensity : ℝ :=
   p.capacity / (1 - p.earlyCost)
 
 theorem earlyDensity_def : earlyDensity p = p.capacity / (1 - p.earlyCost) :=
   rfl
 
 /-- Equilibrium departure-rate density `n₂ = x̂ / (1 + α)` for the late flow on `[t₂, t₃)`. -/
-noncomputable def lateDensity : ℝ :=
+@[expose] noncomputable def lateDensity : ℝ :=
   p.capacity / (1 + p.lateCost)
 
 theorem lateDensity_def : lateDensity p = p.capacity / (1 + p.lateCost) :=
@@ -427,7 +427,7 @@ theorem mass_conservation_system_iff (n₁ n₂ : ℝ) :
 
 /-- Piecewise-constant equilibrium departure-rate density `n(t)` supported on `[t₁, t₃)`, equal to
 `earlyDensity p` on `[t₁, t₂)`, `lateDensity p` on `[t₂, t₃)`, and `0` elsewhere. -/
-noncomputable def departureDensity (t : ℝ) : ℝ :=
+@[expose] noncomputable def departureDensity (t : ℝ) : ℝ :=
   Set.indicator (Ico (firstDeparture p) (punctualDeparture p)) (fun _ ↦ earlyDensity p) t +
     Set.indicator (Ico (punctualDeparture p) (lastDeparture p)) (fun _ ↦ lateDensity p) t
 
@@ -523,7 +523,7 @@ theorem integral_departureDensity : ∫ t : ℝ, departureDensity p t = p.volume
 
 /-- Cumulative number of drivers who have departed by time `t`, given by the Lebesgue integral of
 `departureDensity p` over `(-∞, t]`. -/
-noncomputable def cumulativeDepartures (t : ℝ) : ℝ :=
+@[expose] noncomputable def cumulativeDepartures (t : ℝ) : ℝ :=
   ∫ s in Iic t, departureDensity p s
 
 theorem cumulativeDepartures_def (t : ℝ) :
@@ -657,7 +657,7 @@ theorem cumulativeDepartures_of_last_le {t : ℝ} (ht : lastDeparture p ≤ t) :
 the bottleneck is empty so travel takes free-flow time `t̄`; on `[t₁, t₃]` the bottleneck operates
 continuously at capacity `x̂` starting when the first driver reaches it, giving arrival time
 `t₁ + t̄ + cumulativeDepartures p t / x̂`. -/
-noncomputable def arrivalTime (t : ℝ) : ℝ :=
+@[expose] noncomputable def arrivalTime (t : ℝ) : ℝ :=
   if t ∈ Icc (firstDeparture p) (lastDeparture p) then
     firstDeparture p + p.freeTime + cumulativeDepartures p t / p.capacity
   else
@@ -827,7 +827,7 @@ theorem queueWait_le_punctual {t : ℝ}
 
 /-- Total user cost for a driver departing at time `t`, equal to travel time `arrivalTime p t - t`
 plus schedule-delay arrival penalty `arrivalPenalty α β T₀ (arrivalTime p t)`. -/
-noncomputable def userCost (t : ℝ) : ℝ :=
+@[expose] noncomputable def userCost (t : ℝ) : ℝ :=
   (arrivalTime p t - t) +
     arrivalPenalty p.lateCost p.earlyCost p.desiredTime (arrivalTime p t)
 
@@ -928,12 +928,27 @@ theorem fourth_branch_overlap_witness :
   ⟨firstDeparture_lt_lastDeparture p,
     fun _ ht ↦ ⟨ht.2.le, departureDensity_pos_of_mem_Ico p ht⟩⟩
 
+/-- Witness that for every `t > lastDeparture p`, all four literal printed branch guards in
+Section 2.2 of `arXiv:2408.17196v1` (`t < t₁`, `t₁ ≤ t < t₂`, `t₂ ≤ t < t₃`, and `t ≤ t₃`)
+fail, leaving `(t₃, ∞)` unassigned, whereas the repaired condition `t₃ ≤ t` assigns
+`departureDensity p t = 0`. -/
+theorem printed_fourth_branch_gap_witness {t : ℝ} (ht : lastDeparture p < t) :
+    ¬ t < firstDeparture p ∧
+      ¬ (firstDeparture p ≤ t ∧ t < punctualDeparture p) ∧
+      ¬ (punctualDeparture p ≤ t ∧ t < lastDeparture p) ∧
+      ¬ t ≤ lastDeparture p ∧
+      departureDensity p t = 0 := by
+  have h13 := firstDeparture_lt_lastDeparture p
+  have h23 := punctualDeparture_lt_lastDeparture p
+  refine ⟨by linarith, fun h ↦ by linarith, fun h ↦ by linarith, by linarith,
+    departureDensity_of_last_le p ht.le⟩
+
 end BottleneckParams
 
 /-! ### Concrete numerical witness -/
 
 /-- Concrete parameter instance with `T₀ = 9`, `t̄ = 1`, `N = 60`, `x̂ = 30`, `α = 2`, `β = 1/2`. -/
-noncomputable def sampleBottleneckParams : BottleneckParams where
+@[expose] noncomputable def sampleBottleneckParams : BottleneckParams where
   desiredTime := 9
   freeTime := 1
   volume := 60

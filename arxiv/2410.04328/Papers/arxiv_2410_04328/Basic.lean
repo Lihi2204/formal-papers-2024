@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Shin Huang, Peter Just, Hanyun Yin,
    Krishna Narayanan, Ruihong Huang, Chao Tian, "OD-Stega: LLM-Based Relatively Secure
-   Steganography via Optimized Distributions", arXiv:2410.04328 (v1),
-   https://arxiv.org/abs/2410.04328v1. Original paper copyright (c) 2026 the author(s), licensed
+   Steganography via Optimized Distributions", arXiv:2410.04328 (v2),
+   https://arxiv.org/abs/2410.04328v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Foundational finite-vocabulary probability definitions and divergence identities for
 *OD-Stega: LLM-Based Relatively Secure Steganography via Optimized Distributions*
-(`arXiv:2410.04328v1`), built on `PMF`, `InformationTheory.discreteKLDiv`,
+(`arXiv:2410.04328v2`), built on `PMF`, `InformationTheory.discreteKLDiv`,
 `InformationTheory.pmfShannonEntropyReal`, `InformationTheory.klDiv`, and
 `ProbabilityTheory.probTvDist`.
 
@@ -51,7 +51,7 @@ Foundational finite-vocabulary probability definitions and divergence identities
 
 ## Source correspondence
 
-In `ARR2025May_July.tex` (`arXiv:2410.04328v1`):
+In `ARR2025May_July.tex` (`arXiv:2410.04328v2`):
 - Section 3.1 (Eq. (1)–(5)): Shannon entropy objective and KL / total-variation constraints
   (`discreteKLDivPMF`, `tvDistL1`, `pmfShannonEntropyBase`, `discreteKLDivBase`).
 - Section 3.2: positive-support count $N_i$ (`supportCard`), uniform distribution on support

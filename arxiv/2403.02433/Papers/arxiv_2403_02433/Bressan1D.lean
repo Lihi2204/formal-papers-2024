@@ -17,7 +17,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 /-!
 # Bressan's 1D Mixing Lower Bound and Monge Formulation
 
-Formalization of Sections 2 and 3 (`Bressan.tex` and `OT.tex`) of Bohan Zhou (`arXiv:2403.02433`),
+Formalization of Sections 2 and 3 (`Bressan.tex` and `OT.tex`) of Bohan Zhou (`arXiv:2403.02433v1`),
 covering binary book-shifting densities on `[0, 1]`, elementary transpositions, the Monge
 flow-map formulation, and Bressan's `C(κ) |log ε|` mixing lower bound under standard Lean axioms.
 
@@ -32,10 +32,8 @@ flow-map formulation, and Bressan's `C(κ) |log ε|` mixing lower bound under st
   `monge_sorting_lower_bound`: geometric `κ`-mixing at scale `ε` and Bressan's 1D lower bound.
 
 ## Source correspondence
-- `Bressan.tex` (`\label{sec: Bressan1D}`, `\eqref{eq: rho_change}`, `\eqref{eq:geomixscale2}`,
-  `\label{lem: 1Dlemma}`, `\eqref{eq:bressan1d}`).
-- `OT.tex` (`\label{sec: OT}`, `\eqref{eq: ele_map}`, `\eqref{eq: Bressan_cost}`,
-  `\label{pb: Monge}`, `\eqref{eq: Monge}`).
+- `Bressan.tex` (Section 2, Eq. (2.1), Eq. (2.2), Lemma 2.1, Eq. (2.3)).
+- `OT.tex` (Section 3, Eq. (3.1), Eq. (3.2), Problem 1, Eq. (3.3)).
 -/
 
 public section
@@ -172,9 +170,10 @@ private lemma elementaryStep_diff_ae {ρ ρ' : ℝ → ℝ} {y a b : ℝ}
     · rw [hρ'1 x ⟨h2, hxyab'⟩]; simp only [Set.indicator_apply, Set.mem_Ioo]; split_ifs <;> grind
   rw [hρ'x, hρx]
 
-/-- Every elementary transposition preserves total white mass on `[0, 1]`. -/
+/-- Every elementary transposition of an integrable density preserves total white mass on
+`[0, 1]`. -/
 theorem IsElementaryStep.densityMass_eq {ρ ρ' : ℝ → ℝ} {y a b : ℝ}
-    (h : IsElementaryStep ρ ρ' y a b) :
+    (h : IsElementaryStep ρ ρ' y a b) (hρ : IntervalIntegrable ρ volume 0 1) :
     densityMass ρ' = densityMass ρ := by
   have hae := elementaryStep_diff_ae h
   rcases h with ⟨hy, ha, hb, hyab, _⟩
@@ -193,16 +192,10 @@ theorem IsElementaryStep.densityMass_eq {ρ ρ' : ℝ → ℝ} {y a b : ℝ}
       intervalIntegral_indicator_Ioo_of_subset hy (by linarith) (by linarith)]
     ring
   rw [densityMass_def, densityMass_def]
-  by_cases hρ : IntervalIntegrable ρ volume 0 1
-  · have hρ' : IntervalIntegrable ρ' volume 0 1 := by
-      have heq : ρ' = fun x ↦ ρ x + (ρ' x - ρ x) := by ext x; ring
-      rw [heq]; exact hρ.add hint_diff
-    linarith [intervalIntegral.integral_sub hρ' hρ]
-  · have hρ' : ¬ IntervalIntegrable ρ' volume 0 1 := by
-      intro hρ'; apply hρ
-      have heq : ρ = fun x ↦ ρ' x - (ρ' x - ρ x) := by ext x; ring
-      rw [heq]; exact hρ'.sub hint_diff
-    rw [intervalIntegral.integral_undef hρ', intervalIntegral.integral_undef hρ]
+  have hρ' : IntervalIntegrable ρ' volume 0 1 := by
+    have heq : ρ' = fun x ↦ ρ x + (ρ' x - ρ x) := by ext x; ring
+    rw [heq]; exact hρ.add hint_diff
+  linarith [intervalIntegral.integral_sub hρ' hρ]
 
 /-! ### Elementary transposition flow map -/
 
@@ -1363,7 +1356,7 @@ private lemma step_dyadic_overlap_sum_le (s : SortingStep) {r : ℝ} (hr0 : 0 < 
         have hcard_real : (((Finset.range M).filter P).card : ℝ) ≤ 1 := Nat.cast_le_one.mpr hcard
         nlinarith
 
-/-- Bressan's 1D mixing lower bound (`lem: 1Dlemma`, `\eqref{eq:bressan1d}`): any sorting plan for
+/-- Bressan's 1D mixing lower bound (Lemma 2.1, Eq. (2.3)): any sorting plan for
 a `κ`-mixed binary density at scale `ε ≤ κ / 4` has cumulative elementary cost at least
 `bressanLowerConstant κ * |Real.log ε|`. -/
 theorem bressan_one_dim_lower_bound {ρ₀ : ℝ → ℝ} {κ ε : ℝ}
@@ -1475,7 +1468,7 @@ theorem bressan_one_dim_lower_bound {ρ₀ : ℝ → ℝ} {κ ε : ℝ}
   have hcost_ge : (κ ^ 2 / 6) * (J : ℝ) ≤ plan.totalCost := by linarith
   exact le_trans (log_dyadic_count_bound hκ0 hκ1 hε0 hε hJ1 hJgt) hcost_ge
 
-/-- Monge formulation lower bound (`pb: Monge`, `\eqref{eq: Monge}`): any sorting plan for a
+/-- Monge formulation lower bound (Problem 1, Eq. (3.3)): any sorting plan for a
 `κ`-mixed binary density at scale `ε ≤ κ / 4` has Monge transport cost at least
 `bressanLowerConstant κ * |Real.log ε|`. -/
 theorem monge_sorting_lower_bound {ρ₀ : ℝ → ℝ} {κ ε : ℝ} (hρ₀ : IsBinaryDensity ρ₀)

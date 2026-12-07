@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2412.13561v1`: Higher Rank Elliptic Partition Functions and Multisymmetric Elliptic Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Allan John Gerrard, Kohei Motegi, and Kazumitsu Sakai, *"Higher rank elliptic partition functions and multisymmetric elliptic functions"* (`arXiv:2412.13561v1`, *Nuclear Physics B* **1011** (2025), 116805), including all rational, trigonometric, and elliptic $\mathfrak{gl}_{M+1}$ partition functions, nested Izergin–Korepin characterizations, multisymmetric weight-function identities, specializations to Konno and Rimányi–Tarasov–Varchenko (RTV) elliptic weight functions, and verified counterexamples + adjusted formulations for five minor typographical formalization notes in the source preprint.
 
 ## Formalization Notes

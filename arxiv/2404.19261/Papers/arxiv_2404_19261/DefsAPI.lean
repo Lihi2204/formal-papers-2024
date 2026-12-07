@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atish Agarwala, Jeffrey Pennington, "High
    dimensional analysis reveals conservative sharpening and a stochastic edge of stability",
-   arXiv:2404.19261 (v1), https://arxiv.org/abs/2404.19261. Original paper copyright (c) 2024
+   arXiv:2404.19261 (v2), https://arxiv.org/abs/2404.19261. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2404_19261.Defs
 Complements `Papers.arxiv-2404.19261.Defs` with `@[simp]` lemmas for minibatch fractions and
 projections together with the second-order quadratic regression model, exact `(z_t, J_t)` SGD
 state updates, spectral estimators, discrete derivatives, and random ensemble predicates from
-Section 3 and Appendix B.1 of `arXiv:2404.19261v1`.
+Section 3 and Appendix B.1 of `arXiv:2404.19261v2`.
 -/
 
 public section

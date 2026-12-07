@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jannik Irmai, Lucas Fabian Naumann, Bjoern
-   Andres, "Chorded cycle facets of the clique partitioning polytope", arXiv:2411.03407 (v1),
+   Andres, "Chorded cycle facets of the clique partitioning polytope", arXiv:2411.03407 (v3),
    https://arxiv.org/abs/2411.03407. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ inequality ($2 \le q \le k / 2$) induces a facet of $\mathrm{CP}_k$, then:
 
 ## Source correspondence
 
-- `sections/chorded-cycles.tex` (`arXiv:2411.03407v1`, Section 4,
+- `sections/chorded-cycles.tex` (`arXiv:2411.03407v3`, Section 4,
   lines 91–150): necessity proof of Theorem `thm:main-theorem`.
 -/
 

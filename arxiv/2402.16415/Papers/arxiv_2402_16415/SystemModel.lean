@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Anastasios Papazafeiropoulos, Jiancheng An,
    Pandelis Kourtessis, Tharmalingam Ratnarajah, Symeon Chatzinotas, "Achievable Rate
    Optimization for Stacked Intelligent Metasurface-Assisted Holographic MIMO Communications",
-   arXiv:2402.16415 (v1), https://arxiv.org/abs/2402.16415. Original paper copyright (c) 2024
+   arXiv:2402.16415 (v2), https://arxiv.org/abs/2402.16415. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ This module formalizes the physical geometry, Rayleigh–Sommerfeld diffraction 
 isotropic spatial correlation channels, achievable-rate objective, and feasible constraint sets
 from Section II of Anastasios Papazafeiropoulos, Jiancheng An, Pandelis Kourtessis, Tharmalingam
 Ratnarajah, and Symeon Chatzinotas, *"Achievable Rate Optimization for Stacked Intelligent
-Metasurface-Assisted Holographic MIMO Communications"*, arXiv:2402.16415v1.
+Metasurface-Assisted Holographic MIMO Communications"*, arXiv:2402.16415v2.
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ system schematic `SIM_MIMO_Tassos1.pdf`), equations `(1)`–`(20)`:
 
 ## Source notes
 
-In the source text of Section II (`arXiv:2402.16415v1`), three minor typographical slips appear:
+In the source text of Section II (`arXiv:2402.16415v2`), three minor typographical slips appear:
 (i) the receive layer spacing prints `d_r = D_r / L` instead of `D_r / K`, (ii) the receive phase
 matrix dimension prints `ℂ^{M × N}` and vector `ℂ^{M × 1}` instead of `ℂ^{N × N}` and
 `ℂ^{N × 1}`, and (iii) the first midpoint term in `r^1_{m,s}` and `t^1_{s,n}` places `+1` inside

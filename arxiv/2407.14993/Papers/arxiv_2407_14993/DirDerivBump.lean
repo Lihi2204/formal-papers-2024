@@ -22,14 +22,14 @@ import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 # Directional-Derivative Bump Prototypes and Regression Master Setup
 
 Auxiliary definitions, prototype positivity results, scaled ball-covering assumption
-`\assuRef{CoverScaled}`, and localized regression bump perturbations on `[0, R]^d` supporting the
-nonparametric regression minimax lower bounds in `NonparamRegression.lean` (`arXiv:2407.14993v1`,
-Appendix B.3 `\label{sec:nonparamreg}`).
+`CoverScaled` (Assumption B.8), and localized regression bump perturbations on `[0, R]^d`
+supporting the nonparametric regression minimax lower bounds in `NonparamRegression.lean`
+(`arXiv:2407.14993v1`, Appendix B.3).
 
 ## Main declarations
 
 - `HasCoverScaled`, `scaledGrid1D`, `hasCoverScaled_scaledGrid1D`: scaled design-point ball-count
-  assumption `\assuRef{CoverScaled}` on `[0, R]^d` and 1D regular grid witness.
+  assumption `CoverScaled` (Assumption B.8) on `[0, R]^d` and 1D regular grid witness.
 - `scalarToFin1`, `regObs`, `dirDerivVec`: 1D Euclidean lift of scalar observations and
   directional derivatives.
 - `iteratedDirDeriv_scaledBump`, `supNorm_dirDerivVec_bumpProto_pos`,
@@ -50,8 +50,8 @@ open scoped ContDiff ENNReal NNReal BigOperators Topology
 
 /-! ### 1. Scaled covering assumption and regular grid witness -/
 
-/-- Scaled ball-covering assumption `\assuRef{CoverScaled}` on `[0, R]^d`: `0 < R`, `0 < Ccvrsc`,
-and every open ball `B(z, r)` (`z ∈ [0, R]^d`, `0 < r`) contains at most a
+/-- Scaled ball-covering assumption `CoverScaled` (Assumption B.8) on `[0, R]^d`: `0 < R`,
+`0 < Ccvrsc`, and every open ball `B(z, r)` (`z ∈ [0, R]^d`, `0 < r`) contains at most a
 `max (1 / n) (Ccvrsc * (r / R) ^ d)` fraction of the design points `x : Fin n → ℝ^d`. -/
 def HasCoverScaled {d n : ℕ} (R : ℝ) (x : Fin n → EuclideanSpace ℝ (Fin d)) (Ccvrsc : ℝ) : Prop :=
   0 < R ∧ 0 < Ccvrsc ∧ ∀ z ∈ scaledCube d R, ∀ r > 0,

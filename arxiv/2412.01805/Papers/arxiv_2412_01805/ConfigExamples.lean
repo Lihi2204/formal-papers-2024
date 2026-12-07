@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the concrete orbital configuration Hasse diagrams and lineup examples in
 Sections 3.1–3.2 and Figures 3–5 of Liebert–Castillo–Labbé–Maciazek–Schilling
-(`arXiv:2412.01805v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+(`arXiv:2412.01805v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Figure 5 (`N = d = 3, S = 1/2`)**: complete enumeration of all `7` orbital configurations in
    `OrbitalConfig 3 3`, exact multiplicity `2` of `(1, 2, 3)`, `Fintype.card (SpinConfigState 3 1 3)
@@ -55,10 +55,10 @@ Sections 3.1–3.2 and Figures 3–5 of Liebert–Castillo–Labbé–Maciazek�
 
 ## Source correspondence
 
-* `w-spin-v5quantum.tex` (`arXiv:2412.01805v1`):
-  - Figure 3 (`\label{fig:spectrum-generic}`, `spectrum-generic_v3.pdf`, `N = 7, S = 3/2`)
-  - Figure 4 (`\label{fig:singlet-spectrum}`, `singlet-spectrum-v2.pdf`, `N = 6, S = 0`)
-  - Figure 5 (`\label{fig:BD}`, `BD-spectrum.pdf`, `N = d = 3, S = 1/2`, lines 409–419).
+* `w-spin-v5quantum.tex` (`arXiv:2412.01805v2`):
+  - Figure 3 (`w-spin-v5quantum.tex:372`, `spectrum-generic_v3.pdf`, `N = 7, S = 3/2`)
+  - Figure 4 (`w-spin-v5quantum.tex:377`, `singlet-spectrum-v2.pdf`, `N = 6, S = 0`)
+  - Figure 5 (`w-spin-v5quantum.tex:418`, `BD-spectrum.pdf`, `N = d = 3, S = 1/2`, lines 409–419).
 
 ## Formalization Notes
 

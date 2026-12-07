@@ -1,5 +1,7 @@
 # Hardness and Approximability of Dimension Reduction on the Probability Simplex
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Roberto Bruno, *"Hardness and Approximability of Dimension Reduction on the Probability Simplex"* (`arXiv:2407.16352v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

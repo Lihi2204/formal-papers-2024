@@ -155,7 +155,7 @@ def orFallFactR {α : Type*} (sVar : langOR.Term α) : ℕ → langOR.Term α
   | r + 1 => orMul (orFallFactR sVar r) (orSub sVar (orNatCast r))
 
 /-- Falling factorial `s (s - 1) ⋯ (s - r + 1)` as a polynomial function of `s : ℝ`. -/
-def fallFactR (s : ℝ) : ℕ → ℝ
+@[expose] def fallFactR (s : ℝ) : ℕ → ℝ
   | 0 => 1
   | r + 1 => fallFactR s r * (s - (r : ℝ))
 

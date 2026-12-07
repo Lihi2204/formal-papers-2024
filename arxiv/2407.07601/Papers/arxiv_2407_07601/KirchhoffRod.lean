@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Prasad Chakri Dhanakoti, "Stability of
-   Cantilever-like Structures with Applications to Soft Robot Arms", arXiv:2407.07601 (v1),
+   Cantilever-like Structures with Applications to Soft Robot Arms", arXiv:2407.07601 (v3),
    https://arxiv.org/abs/2407.07601, DOI: https://doi.org/10.1098/rspa.2024.0561. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ Quaternion kinematics, special-orthogonal director frames, Darboux angular-veloc
 linearly elastic constitutive laws, Legendre transformation to the Dichmann–Li–Maddocks
 Hamiltonian system, conservation laws, and natural free-tip boundary conditions for S. P. C.
 Dhanakoti, *Stability of Cantilever-like Structures with Applications to Soft Robot Arms*,
-`arXiv:2407.07601v1` (*Proc. R. Soc. A* **481**, 20240561, 2025).
+`arXiv:2407.07601v3` (*Proc. R. Soc. A* **481**, 20240561, 2025).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ Dhanakoti, *Stability of Cantilever-like Structures with Applications to Soft Ro
 
 ## Source correspondence
 
-Read against `Arxiv.tex` (`arXiv:2407.07601v1`), Section 3.1
+Read against `Arxiv.tex` (`arXiv:2407.07601v3`), Section 3.1
 (`\label{sec:s3}`, lines 282–469):
 * Euler parameters and generator matrices `B₁, B₂, B₃` (lines 300–358):
   `eulerParam_dot_self`, `clampQuat_eq_eulerParam`, `clampQuat_dot_self`, `quatGen_transpose`,

@@ -1,8 +1,10 @@
 # Smooth Actual EIRP Control for EMF Compliance with Minimum Traffic Guarantees
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Lorenzo Maggi, Aloïs Herzog, Azra Zejnilagic, and Christophe Grangeat**,
 *Smooth Actual EIRP Control for EMF Compliance with Minimum Traffic Guarantees*,
-`arXiv:2404.06624v1` (`https://arxiv.org/abs/2404.06624`).
+`arXiv:2404.06624v5` (`https://arxiv.org/abs/2404.06624`).
 
 ## Formalization Notes
 
@@ -10,7 +12,7 @@ Lean 4 formalization of **Lorenzo Maggi, Aloïs Herzog, Azra Zejnilagic, and Chr
 
 - **Source location**: `EIRP_control_arxiv.tex`, lines 368--371
   (Equation (20)) and line 404 (Algorithm 4), in
-  version `arXiv:2404.06624v1`.
+  version `arXiv:2404.06624v5`.
 - **Source statement**: After replacing $c_t(\gamma)$ with its upper bound $\gamma$ in Equation (18),
   the text states that minimizing $\overline{Q}_t \gamma - V f^{(\alpha)}(\gamma)$ over
   $\gamma \in [\rho \overline{C}, \Gamma_t]$ leads to the closed-form expression
@@ -55,7 +57,7 @@ Lean 4 formalization of **Lorenzo Maggi, Aloïs Herzog, Azra Zejnilagic, and Chr
 ### 2. Section III-C, Equation (13) and Appendix F (`EIRP_control_arxiv.tex:294, 533`)
 
 - **Source location**: `EIRP_control_arxiv.tex`, line 294 (Equation (13)) and line 533 (Appendix F),
-  in version `arXiv:2404.06624v1`.
+  in version `arXiv:2404.06624v5`.
 - **Mathematical note**: In display Equation (13) and Appendix F, the summand subscript is
   printed as $c_{t-1}$ and $c_t$ respectively for the sliding-window sum
   $\sum_{i=1}^{\min(t,W-1)} [c_{t-i} - \rho \overline{C}]^+$ described in the surrounding prose
@@ -70,7 +72,7 @@ Lean 4 formalization of **Lorenzo Maggi, Aloïs Herzog, Azra Zejnilagic, and Chr
 - **Title**: *Smooth Actual EIRP Control for EMF Compliance with Minimum Traffic Guarantees*
 - **Author(s)**: Lorenzo Maggi, Alois Herzog, Azra Zejnilagic, Christophe Grangeat
 - **Copyright**: Copyright © 2024 Lorenzo Maggi, Alois Herzog, Azra Zejnilagic, Christophe Grangeat (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.06624 (`arXiv:2404.06624v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2404.06624 (`arXiv:2404.06624v5`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -78,7 +80,7 @@ Lean 4 formalization of **Lorenzo Maggi, Aloïs Herzog, Azra Zejnilagic, and Chr
 ## Mathematical Scope
 
 This formalization covers the mathematical definitions, propositions, properties, algorithms, and
-Appendix proofs of `arXiv:2404.06624v1` under standard Lean axioms (`propext`,
+Appendix proofs of `arXiv:2404.06624v5` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), reusing canonical shared carriers from `Mathlib` and
 `PaperLib`:
 

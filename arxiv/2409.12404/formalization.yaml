@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2409.12404"
     source_category: "arxiv"
     arxiv: "2409.12404"
-    arxiv_version: "v2"
+    arxiv_version: "v5"
     # Initial arXiv posting: 2024-09; formalized manuscript is the EJC-revised arXiv version (2026-04-01).
     submitted_date: "2026-04-01"
     doi: "10.1016/j.ejc.2026.104348"

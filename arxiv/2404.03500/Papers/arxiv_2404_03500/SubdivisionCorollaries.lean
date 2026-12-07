@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lili Mu, Volkmar Welker, "Total positivity
-   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v1),
+   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v2),
    https://arxiv.org/abs/2404.03500. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ Formalization under standard Lean axioms of Corollary 2.4 (`\label{cor:bary}`, `
 359–363) and Corollary 2.6 (`\label{cor:edge}`, `main.tex` lines 378–382), together with explicit
 non-degenerate intended-domain witnesses in dimension `2` (`d = 3`), from Lili Mu and Volkmar
 Welker, *Total positivity and two inequalities by Athanasiadis and Tzanaki*
-(`arXiv:2404.03500v1`).
+(`arXiv:2404.03500v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Welker, *Total positivity and two inequalities by Athanasiadis and Tzanaki*
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2404.03500v1`):
+* `main.tex` (`arXiv:2404.03500v2`):
   - Corollary 2.4 (`\label{cor:bary}`, lines 359–363) ->
     `complexSatisfiesAthTzaOne_barycentricSubdivision_asc`,
     `complexSatisfiesAthTzaTwo_barycentricSubdivision_asc`,

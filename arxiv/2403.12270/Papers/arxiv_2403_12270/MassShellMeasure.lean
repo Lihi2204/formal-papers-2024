@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,8 +24,8 @@ import TauCeti.LinearAlgebra.QuadraticForm.Signature
 /-!
 # Concrete Hyperbolic Mass-Shell Measure `σ^m_x` & Spatial Momentum Charts
 
-This module constructs the intrinsic hyperbolic fiber measure `σ^m_x` on `U^m_x M` (Lemma 8,
-Section 3.1 of Basquens, Lasanta, Mompó, Varo, and Villaseñor, `arXiv:2403.12270v1`):
+This module constructs the intrinsic hyperbolic fiber measure `σ^m_x` on `U^m_x M` (Lemma 10,
+Section 3.1 of Basquens, Lasanta, Mompó, Varo, and Villaseñor, `arXiv:2403.12270v2`):
 
 1. **Orthochronous Lorentzian frames at every spacetime point**:
    `IsOrthochronousFrame`, `finrank_tangentSpace_of_isLorentzianMetric`, recursive positive-definite
@@ -33,11 +33,11 @@ Section 3.1 of Basquens, Lasanta, Mompó, Varo, and Villaseñor, `arXiv:2403.122
 2. **One-particle phase space `𝒫` and mass-shell bundles `U^m M`**:
    `IsOneParticlePhaseSpace`, `OneParticlePhaseSpace`, `IsMassShellObserver`, `MassShellBundle`,
    and `MassShellFiber`.
-3. **Spatial momentum chart & concrete hyperbolic measure `σ^m_x` (Lemma 8, `main.tex:586`)**:
+3. **Spatial momentum chart & concrete hyperbolic measure `σ^m_x` (Lemma 10, `main.tex:586`)**:
    `massShellTimeCoord` (`v⁰(w) = √(m² + ∑_i w_i²)`), `massShellCoordMeasurableEquiv`,
    `massShellCoordHomeomorph`, `massShellHyperbolicMeasure`, Lorentz-frame invariance
    `massShellHyperbolicMeasure_eq_of_frame` via `lintegral_image_eq_lintegral_abs_det_fderiv_mul`,
-   Bochner evaluation `integral_massShellHyperbolicMeasure_eq`, and Lemma 8's general coordinate
+   Bochner evaluation `integral_massShellHyperbolicMeasure_eq`, and Lemma 10's general coordinate
    density identity `(m / v⁰) |det(∂w/∂u)| = m √|det G_e| / |g_x(e_0, v)|`
    (`massShellHyperbolicMeasure_coord_jacobian`).
 
@@ -61,10 +61,10 @@ Section 3.1 of Basquens, Lasanta, Mompó, Varo, and Villaseñor, `arXiv:2403.122
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2403.12270v1`, Section 3.1):
+* `main.tex` (`arXiv:2403.12270v2`, Section 3.1):
   - One-particle phase space `𝒫` and mass-shell bundles `U^m M` (lines 553–565):
     `OneParticlePhaseSpace`, `MassShellBundle`, `MassShellFiber`.
-  - Lemma 8 (`σ^m_x(v) = (m √(-det g_x) / |g_{0μ} v^μ|) dv^1 ⋯ dv^n`, line 586):
+  - Lemma 10 (`σ^m_x(v) = (m √(-det g_x) / |g_{0μ} v^μ|) dv^1 ⋯ dv^n`, line 586):
     `massShellHyperbolicMeasure`, `massShellHyperbolicMeasure_eq_of_frame`,
     `massShellHyperbolicMeasure_coord_jacobian`.
 
@@ -449,7 +449,7 @@ theorem isOrthochronousFrame_canonical
 
 end OrthochronousFrames
 
-/-! ### 3. Spatial Momentum Chart & Concrete Hyperbolic Measure `σ^m_x` (Lemma 8) -/
+/-! ### 3. Spatial Momentum Chart & Concrete Hyperbolic Measure `σ^m_x` (Lemma 10) -/
 
 section HyperbolicMeasure
 
@@ -694,7 +694,7 @@ theorem massShellCoordHomeomorph_symm_apply
       ((continuous_apply (Fin.natAdd 1 i)).comp b_inv_E.continuous_of_finiteDimensional).measurable
     exact fun s hs ↦ ⟨_, hlin_meas hs, rfl⟩
 
-/-- Hyperbolic fiber measure on `U^m_x M` constructed in an orthochronous frame `b` via Lemma 8
+/-- Hyperbolic fiber measure on `U^m_x M` constructed in an orthochronous frame `b` via Lemma 10
 (`σ^m_x = (m / v⁰(w)) dw^1 ⋯ dw^n`, `main.tex:586`). -/
 @[expose] def massShellHyperbolicMeasureOfFrame [MeasurableSpace E] [BorelSpace E]
     (hg : IsLorentzianMetric n g) {x : M}
@@ -719,7 +719,7 @@ private lemma measurable_massShellDensity {n : ℕ} {m : ℝ} (hm : 0 < m) :
     (continuous_const.div (contDiff_massShellTimeCoord hm).continuous
       fun w ↦ (massShellTimeCoord_pos hm w).ne').measurable
 
-/-- **Lemma 8 general coordinate-chart Jacobian identity (`main.tex:586`)**:
+/-- **Lemma 10 general coordinate-chart Jacobian identity (`main.tex:586`)**:
 Let `b` be an orthochronous Lorentzian frame at `x`, let `e : (Fin (1 + n) → ℝ) ≃ₗ[ℝ] T_x M` be
 any linear frame at `x` with Gram matrix `G_{IJ} = g_x(e_I, e_J)`, and suppose `u ↦ u0(u)`
 parameterizes a region of `U^m_x M` in `e`-coordinates via
@@ -1194,7 +1194,7 @@ theorem massShellHyperbolicMeasureOfFrame_eq [MeasurableSpace E] [BorelSpace E]
   · have hφu : φ u ∉ e_b ⁻¹' s := fun h ↦ hu (hmem_iff.mp h)
     simp [g_ind, Set.indicator_of_notMem hφu, Set.indicator_of_notMem hu]
 
-/-- **Intrinsic hyperbolic mass-shell fiber measure `σ^m_x` on `U^m_x M`** (Lemma 8,
+/-- **Intrinsic hyperbolic mass-shell fiber measure `σ^m_x` on `U^m_x M`** (Lemma 10,
 `main.tex:586`), independent of the choice of orthochronous Lorentzian frame at `x`. -/
 @[expose] def massShellHyperbolicMeasure [MeasurableSpace E] [BorelSpace E]
     (hg : IsLorentzianMetric n g) (τ_or : TimeOrientation g)

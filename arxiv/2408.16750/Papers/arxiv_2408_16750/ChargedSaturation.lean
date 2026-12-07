@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Foligno, Bruno Bertini,
    "Entanglement of Disjoint Intervals in Dual-Unitary Circuits: Exact Results",
-   arXiv:2408.16750 (v1), https://arxiv.org/abs/2408.16750, DOI:
+   arXiv:2408.16750 (v3), https://arxiv.org/abs/2408.16750, DOI:
    https://doi.org/10.22331/q-2025-03-26-1678. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import PaperLib.Analysis.Matrix.HadamardProduct
 # Almost-Sure Saturation for Charged Dual-Unitary Circuits (Theorem 3)
 
 This module proves **Theorem 3** (Section IV, Eq. (28) saturation and Appendix C,
-Eqs. (62)–(64) of `arXiv:2408.16750v1`) under standard Lean axioms: for generic
+Eqs. (62)–(64) of `arXiv:2408.16750v3`) under standard Lean axioms: for generic
 qubit-block charged dual-unitary circuits (`genericBlockedGate UL UR bp` under
 `genericChargedBlockMeasure m`), the intermediate-time disjoint-interval reduced density matrix
 converges exponentially in `L²` operator norm (up to product-unitary equivalence and wire
@@ -35,7 +35,7 @@ When all right-moving projectors satisfy `(PR β)ᵀ = PR β`, this matches `cha
 ## Source correspondence
 
 * Section IV, Theorem 3, Eq. (28),
-  and Appendix C, Eqs. (62)–(64) of `arXiv:2408.16750v1`.
+  and Appendix C, Eqs. (62)–(64) of `arXiv:2408.16750v3`.
 -/
 
 public section

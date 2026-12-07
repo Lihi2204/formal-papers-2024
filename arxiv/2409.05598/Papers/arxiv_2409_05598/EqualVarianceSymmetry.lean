@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoyuki Obuchi, Toshiyuki Tanaka, "When
    resampling/reweighting improves feature learning in imbalanced classification?: A toy-model
-   study", arXiv:2409.05598 (v1), https://arxiv.org/abs/2409.05598v1. Original paper copyright (c)
+   study", arXiv:2409.05598 (v2), https://arxiv.org/abs/2409.05598v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -72,7 +72,7 @@ noncomputable def lossGp (ℓ : ℝ → ℝ) (x : ℝ) : ℝ := deriv (lossG ℓ
 lemma lossGp_def (ℓ : ℝ → ℝ) (x : ℝ) : lossGp ℓ x = deriv (lossG ℓ) x := by rfl
 /-- Repaired Appendix C denominator `D_y = 1 - σ^2 χ s_y g'_y`. -/
 noncomputable def denomD (σ χ s_y gp : ℝ) : ℝ := 1 - σ ^ 2 * χ * s_y * gp
-@[simp] lemma denomD_def (σ χ s_y gp : ℝ) :
+lemma denomD_def (σ χ s_y gp : ℝ) :
     denomD σ χ s_y gp = 1 - σ ^ 2 * χ * s_y * gp := by rfl
 
 /-- Smooth equal-variance (`σ_+ = σ_- = σ > 0`, `b = 0`) branch of zero-temperature EOS

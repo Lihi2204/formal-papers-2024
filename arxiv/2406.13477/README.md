@@ -1,8 +1,10 @@
-# A Unifying Framework for ADI-Like Methods for Linear Matrix Equations (`arXiv:2406.13477v1`)
+# A Unifying Framework for ADI-Like Methods for Linear Matrix Equations (`arXiv:2406.13477v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified in the compiled LaTeX source of Jonas Schulze and Jens Saak, *"A unifying framework for ADI-like methods for linear matrix equations and beneficial consequences"* (`arXiv:2406.13477v1`), together with compiling counterexamples and amended statements.
+The notes below record mathematical discrepancies identified in the compiled LaTeX source of Jonas Schulze and Jens Saak, *"A unifying framework for ADI-like methods for linear matrix equations and beneficial consequences"* (`arXiv:2406.13477v3`), together with compiling counterexamples and amended statements.
 
 ### 1. Complex-Conjugate Double-Step Factor $V_{k+1}$ in Algorithm 3
 
@@ -26,14 +28,14 @@ The notes below record mathematical discrepancies identified in the compiled LaT
 - **Title**: *A unifying framework for ADI-like methods for linear matrix equations and beneficial consequences*
 - **Author(s)**: Jonas Schulze, Jens Saak
 - **Copyright**: Copyright © 2024 Jonas Schulze, Jens Saak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.13477 (`arXiv:2406.13477v1`); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2406.13477 (`arXiv:2406.13477v3`); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This formalization covers the mathematical definitions, algorithms, propositions, lemmas, theorems, corollaries, and spectral bounds of `arXiv:2406.13477v1` (Sections 2–5 and Appendix A) in Lean 4, proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers the mathematical definitions, algorithms, propositions, lemmas, theorems, corollaries, and spectral bounds of `arXiv:2406.13477v3` (Sections 2–5 and Appendix A) in Lean 4, proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Nonstationary & Fully Commuting Splitting Schemes (Section 2)**: Stationary consistency and fixed-point characterizations, stationary complex matrix convergence via $\rho(M^{-1}N) < 1$, equivalence of first and second normal forms, error recursion, Proposition 2.1 (residual recursion $r^{k+1} = M_k^{-1}N_k r^k$), Corollaries 2.2–2.3 ($r^{k+1} = -N_k v^k$ and $M_k v^k = N_{k-1} v^{k-1}$), equivalence of both Algorithm 1 variants with the normal-form iteration, and Proposition 2.4 (permutation invariance of iterates and residuals under full commutation).
 - **Peaceman–Rachford ADI Method (Section 3)**: Two-half-step equivalence and consistency $M_k - N_k = H + V$, Theorem 3.1 (full commutation of nonstationary ADI when $H$ and $V$ commute), scaled double-step polynomial and combined-increment identities, and Theorem 3.2 (two-step preservation of maximal totally real subspaces, including complex-conjugate shift pairs and concrete matrix specializations).

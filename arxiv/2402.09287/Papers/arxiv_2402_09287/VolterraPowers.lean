@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.SeparableMeasure
 
 This module establishes the explicit $L^2$ kernels and interval-integral formulas for powers $V^n$,
 adjoint powers $V^{*n}$, real parts $\mathrm{Re}(V^n)$, and imaginary parts $\mathrm{Im}(V^n)$
-of the classical Volterra operator on $L^2([0, 1]; \mathbb{C})$ (`arXiv:2402.09287v4`, Sections 1
+of the classical Volterra operator on $L^2([0, 1]; \mathbb{C})$ (`arXiv:2402.09287v1`, Sections 1
 and 2), including a counterexample to the printed sign power in `\eqref{E:Impowers}` and the
 introductory compactness, Hilbert-Schmidt, injectivity, and non-vanishing properties.
 
@@ -55,7 +55,7 @@ introductory compactness, Hilbert-Schmidt, injectivity, and non-vanishing proper
 
 ## Source correspondence
 
-- `paper_v4.tex` (`arXiv:2402.09287v4`):
+- `paper_v4.tex` (`arXiv:2402.09287v1`):
   - `\label{S:intro}` (`\eqref{E:powers}`, `\eqref{E:Repowers}`, `\eqref{E:Impowers}`)
   - `\label{S:eigenvalues}` (introductory remarks on injectivity, absence of eigenvalues for $V^n$,
     compactness, Hilbert-Schmidt property, and non-vanishing of $\mathrm{Re}(V^n)$ and

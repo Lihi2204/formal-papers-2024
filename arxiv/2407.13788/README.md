@@ -1,5 +1,7 @@
 # New Borwein-Type Conjectures (`arXiv:2407.13788`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 ### 1. Modulus-7 Borwein Conjecture at $n = 2, 3$ (Conjecture 1.5, Section 1, lines 139–154)
@@ -38,7 +40,7 @@ In line 109 of `main.tex`, Conjecture 1.3 introduces $\nu_n(q)$, $\phi_n(q)$, $\
 - **Title**: *New Borwein-type conjectures*
 - **Author(s)**: Alexander Berkovich, Aritram Dhar
 - **Copyright**: Copyright © 2025 Alexander Berkovich, Aritram Dhar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.13788 (`arXiv:2407.13788`); DOI: https://doi.org/10.1080/10586458.2025.2471935; *Experimental Mathematics* (2025)
+- **Source**: https://arxiv.org/abs/2407.13788 (`arXiv:2407.13788v3`); DOI: https://doi.org/10.1080/10586458.2025.2471935; *Experimental Mathematics* (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -21,7 +21,7 @@ import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 # Problem Formulation, LTI Gaussian Mechanism, and Co-Design Optimization
 
 This module formalizes the system model, LTI Gaussian mechanism, and co-design optimization
-formulations of Section `\label{s:prob}` in Raman Goyal, Dhrubajit Chowdhury, and Shantanu Rane,
+formulations of Section 3 in Raman Goyal, Dhrubajit Chowdhury, and Shantanu Rane,
 *"System Design Approach for Control of Differentially Private Dynamical Systems"*
 (`arXiv:2403.08065v1`), developing:
 
@@ -64,7 +64,7 @@ formulations of Section `\label{s:prob}` in Raman Goyal, Dhrubajit Chowdhury, an
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2403.08065v1`), Section `\label{s:prob}`
+From `main.tex` (`arXiv:2403.08065v1`), Section 3
 (compiled lines 159–273):
 
 - Plant, output, performance, and estimator equations (lines 187–204): `plantNextState`,
@@ -83,7 +83,7 @@ From `main.tex` (`arXiv:2403.08065v1`), Section `\label{s:prob}`
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -100,7 +100,7 @@ variable {nₓ nᵤ n_y n_w n_z : Type*}
 
 /-- One-step state update of the discrete-time LTI plant with control-input privacy noise `w_p`
 and process disturbance `w`: `x_{k+1} = A *ᵥ x + B *ᵥ (u + w_p) + D *ᵥ w`. -/
-def plantNextState [Fintype nₓ] [Fintype nᵤ] [Fintype n_w]
+@[expose] def plantNextState [Fintype nₓ] [Fintype nᵤ] [Fintype n_w]
     (A : Matrix nₓ nₓ ℝ) (B : Matrix nₓ nᵤ ℝ) (D : Matrix nₓ n_w ℝ)
     (x : nₓ → ℝ) (u w_p : nᵤ → ℝ) (w : n_w → ℝ) : nₓ → ℝ :=
   A *ᵥ x + B *ᵥ (u + w_p) + D *ᵥ w
@@ -119,7 +119,7 @@ lemma plantNextState_apply [Fintype nₓ] [Fintype nᵤ] [Fintype n_w]
     plantNextState A B D x u w_p w i = (A *ᵥ x + B *ᵥ (u + w_p) + D *ᵥ w) i := rfl
 
 /-- Unperturbed sensor measurement equation `y_k = C *ᵥ x + v`. -/
-def plantUnperturbedOutput [Fintype nₓ]
+@[expose] def plantUnperturbedOutput [Fintype nₓ]
     (C : Matrix n_y nₓ ℝ) (x : nₓ → ℝ) (v : n_y → ℝ) : n_y → ℝ :=
   C *ᵥ x + v
 
@@ -136,7 +136,7 @@ lemma plantUnperturbedOutput_apply [Fintype nₓ]
 
 /-- Privatized sensor measurement transmitted over the communication channel:
 `y_bar_k = C *ᵥ x + v + v_p`. -/
-def plantPrivateOutput [Fintype nₓ]
+@[expose] def plantPrivateOutput [Fintype nₓ]
     (C : Matrix n_y nₓ ℝ) (x : nₓ → ℝ) (v v_p : n_y → ℝ) : n_y → ℝ :=
   C *ᵥ x + v + v_p
 
@@ -158,7 +158,7 @@ theorem plantPrivateOutput_eq_add [Fintype nₓ]
     plantPrivateOutput C x v v_p = plantUnperturbedOutput C x v + v_p := rfl
 
 /-- Regulated performance output `z_k = C_z *ᵥ x`. -/
-def plantPerfOutput [Fintype nₓ] (C_z : Matrix n_z nₓ ℝ) (x : nₓ → ℝ) : n_z → ℝ :=
+@[expose] def plantPerfOutput [Fintype nₓ] (C_z : Matrix n_z nₓ ℝ) (x : nₓ → ℝ) : n_z → ℝ :=
   C_z *ᵥ x
 
 /-- Definitional unfolding of `plantPerfOutput`. -/
@@ -172,7 +172,7 @@ lemma plantPerfOutput_apply [Fintype nₓ] (C_z : Matrix n_z nₓ ℝ) (x : nₓ
 
 /-- Smart adversary state-estimator update
 `x_hat_{k+1} = A_hat *ᵥ x_hat + B *ᵥ u + B_hat *ᵥ y_a`. -/
-def adversaryEstNextState [Fintype nₓ] [Fintype nᵤ] [Fintype n_y]
+@[expose] def adversaryEstNextState [Fintype nₓ] [Fintype nᵤ] [Fintype n_y]
     (A_hat : Matrix nₓ nₓ ℝ) (B : Matrix nₓ nᵤ ℝ) (B_hat : Matrix nₓ n_y ℝ)
     (x_hat : nₓ → ℝ) (u : nᵤ → ℝ) (y_a : n_y → ℝ) : nₓ → ℝ :=
   A_hat *ᵥ x_hat + B *ᵥ u + B_hat *ᵥ y_a
@@ -193,7 +193,7 @@ lemma adversaryEstNextState_apply [Fintype nₓ] [Fintype nᵤ] [Fintype n_y]
       (A_hat *ᵥ x_hat + B *ᵥ u + B_hat *ᵥ y_a) i := rfl
 
 /-- Dynamic output-feedback controller state update `x^c_{k+1} = A_c *ᵥ x_c + B_c *ᵥ y_bar`. -/
-def dynControllerNextState [Fintype nₓ] [Fintype n_y]
+@[expose] def dynControllerNextState [Fintype nₓ] [Fintype n_y]
     (A_c : Matrix nₓ nₓ ℝ) (B_c : Matrix nₓ n_y ℝ)
     (x_c : nₓ → ℝ) (y_bar : n_y → ℝ) : nₓ → ℝ :=
   A_c *ᵥ x_c + B_c *ᵥ y_bar
@@ -212,7 +212,7 @@ lemma dynControllerNextState_apply [Fintype nₓ] [Fintype n_y]
     dynControllerNextState A_c B_c x_c y_bar i = (A_c *ᵥ x_c + B_c *ᵥ y_bar) i := rfl
 
 /-- Dynamic output-feedback controller control-law output `u_k = C_c *ᵥ x_c + D_c *ᵥ y_bar`. -/
-def dynControllerOutput [Fintype nₓ] [Fintype n_y]
+@[expose] def dynControllerOutput [Fintype nₓ] [Fintype n_y]
     (C_c : Matrix nᵤ nₓ ℝ) (D_c : Matrix nᵤ n_y ℝ)
     (x_c : nₓ → ℝ) (y_bar : n_y → ℝ) : nᵤ → ℝ :=
   C_c *ᵥ x_c + D_c *ᵥ y_bar
@@ -337,7 +337,7 @@ theorem memℓp_trajRightShift {n : ℕ} (u : InformationTheory.TrajL2 n) :
 
 /-- Right-shift operator `S : TrajL2 n →L[ℝ] TrajL2 n` inserting `0` at time `0` and shifting
 `(S u) (k + 1) = u k`. -/
-def trajRightShift {n : ℕ} :
+@[expose] def trajRightShift {n : ℕ} :
     InformationTheory.TrajL2 n →L[ℝ] InformationTheory.TrajL2 n :=
   LinearMap.mkContinuous
     { toFun := fun u ↦ ⟨_, memℓp_trajRightShift u⟩
@@ -411,7 +411,7 @@ theorem norm_trajRightShift {n : ℕ} (u : InformationTheory.TrajL2 n) :
 
 /-- A bounded linear trajectory operator `G : TrajL2 nᵤ →L[ℝ] TrajL2 n_y` is **time-invariant**
 (LTI) if it commutes with `trajRightShift`: `∀ u, G (trajRightShift u) = trajRightShift (G u)`. -/
-def IsLtiSystemOp {nᵤ n_y : ℕ}
+@[expose] def IsLtiSystemOp {nᵤ n_y : ℕ}
     (G : InformationTheory.TrajL2 nᵤ →L[ℝ] InformationTheory.TrajL2 n_y) : Prop :=
   ∀ u : InformationTheory.TrajL2 nᵤ, G (trajRightShift u) = trajRightShift (G u)
 
@@ -431,7 +431,7 @@ theorem isLtiSystemOp_iff {nᵤ n_y : ℕ}
 
 /-- System $H_\infty$ gain `‖G‖_∞` of an $\ell^2$-bounded LTI operator `G`, coinciding by
 Plancherel's theorem with the $\ell^2 \to \ell^2$ induced operator norm `‖G‖`. -/
-def ltiHInfNorm {nᵤ n_y : ℕ}
+@[expose] def ltiHInfNorm {nᵤ n_y : ℕ}
     (G : InformationTheory.TrajL2 nᵤ →L[ℝ] InformationTheory.TrajL2 n_y) : ℝ :=
   ‖G‖
 
@@ -468,7 +468,7 @@ theorem ltiGaussianMechanism_isTrajDiffPrivate {nᵤ n_y : ℕ}
 
 /-- Markov impulse-response matrix `C * A ^ (m - 1) * B` (`D_ff` at `m = 0`) of a discrete-time
 LTI state-space realization `(A, B, C, D_ff)`. -/
-def stateSpaceKernelEntry {nₓ nᵤ n_y : ℕ}
+@[expose] def stateSpaceKernelEntry {nₓ nᵤ n_y : ℕ}
     (A : Matrix (Fin nₓ) (Fin nₓ) ℝ) (B : Matrix (Fin nₓ) (Fin nᵤ) ℝ)
     (C : Matrix (Fin n_y) (Fin nₓ) ℝ) (D_ff : Matrix (Fin n_y) (Fin nᵤ) ℝ) (m : ℕ) :
     Matrix (Fin n_y) (Fin nᵤ) ℝ :=
@@ -492,7 +492,7 @@ theorem stateSpaceKernelEntry_succ {nₓ nᵤ n_y : ℕ}
 
 /-- Zero-initial-state causal discrete-time state-space convolution sequence
 `y(k) = ∑_{j=0}^k stateSpaceKernelEntry A B C D_ff (k - j) *ᵥ u(j)`. -/
-def stateSpaceConvSeq {nₓ nᵤ n_y : ℕ}
+@[expose] def stateSpaceConvSeq {nₓ nᵤ n_y : ℕ}
     (A : Matrix (Fin nₓ) (Fin nₓ) ℝ) (B : Matrix (Fin nₓ) (Fin nᵤ) ℝ)
     (C : Matrix (Fin n_y) (Fin nₓ) ℝ) (D_ff : Matrix (Fin n_y) (Fin nᵤ) ℝ)
     (u : ℕ → EuclideanSpace ℝ (Fin nᵤ)) (k : ℕ) : EuclideanSpace ℝ (Fin n_y) :=
@@ -716,7 +716,7 @@ theorem memℓp_stateSpaceConvSeq {nₓ nᵤ n_y : ℕ}
 `A : Matrix (Fin nₓ) (Fin nₓ) ℝ`, input matrix `B`, output matrix `C`, and feedthrough matrix
 `D_ff`, maps an input trajectory `u ∈ TrajL2 nᵤ` to the zero-initial-state output trajectory
 `y(k) = D_ff u(k) + ∑_{j=0}^{k-1} C A^{k - 1 - j} B u(j)` in `TrajL2 n_y`. -/
-def ltiStateSpaceSystemOp {nₓ nᵤ n_y : ℕ}
+@[expose] def ltiStateSpaceSystemOp {nₓ nᵤ n_y : ℕ}
     (A : Matrix (Fin nₓ) (Fin nₓ) ℝ) (B : Matrix (Fin nₓ) (Fin nᵤ) ℝ)
     (C : Matrix (Fin n_y) (Fin nₓ) ℝ) (D_ff : Matrix (Fin n_y) (Fin nᵤ) ℝ)
     (hA : A.IsSchurStable) :
@@ -904,7 +904,7 @@ variable {nₓ nᵤ n_y n_w n_z : Type*}
 (`max tr(E) s.t. E[z_k z_k^T] ≤ Z_bar`): there exists a positive-definite closed-loop
 covariance `X_cl` solving the discrete Lyapunov covariance inequality
 `X_cl - A_cl X_cl A_cl^T - B_cl W_cl B_cl^T ≻ 0` with `C_cl X_cl C_cl^T ≺ Z_bar`. -/
-def IsPerfBoundedDesign
+@[expose] def IsPerfBoundedDesign
     [Fintype nₓ] [Fintype nᵤ] [Fintype n_y] [Fintype n_w]
     [DecidableEq nᵤ] [DecidableEq n_y]
     (A : Matrix nₓ nₓ ℝ) (B : Matrix nₓ nᵤ ℝ) (C : Matrix n_y nₓ ℝ)
@@ -942,7 +942,7 @@ theorem isPerfBoundedDesign_def
 
 /-- Steady-state Luenberger estimation-error lower-bound feasibility predicate for Eq. (12)
 (`min tr(Z_bar) s.t. E[e_k e_k^T] ≥ E_under` across candidate observer gains `B_hat`). -/
-def IsPrivacyBoundedDesign
+@[expose] def IsPrivacyBoundedDesign
     [Fintype nₓ] [Fintype nᵤ] [Fintype n_y] [Fintype n_w]
     [DecidableEq nᵤ] [DecidableEq n_y]
     (A : Matrix nₓ nₓ ℝ) (B : Matrix nₓ nᵤ ℝ) (C : Matrix n_y nₓ ℝ)

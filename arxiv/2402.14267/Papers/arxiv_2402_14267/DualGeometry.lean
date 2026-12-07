@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Bravetti, Miguel Ángel García
    Ariza, Pablo Padilla, "Asymmetric Relaxations Through the Lens of Information Geometry",
-   arXiv:2402.14267 (v1), https://arxiv.org/abs/2402.14267v1. Original paper copyright (c) 2024
+   arXiv:2402.14267 (v2), https://arxiv.org/abs/2402.14267v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 # Dually Flat Information Geometry and Bregman Divergence
 
 This module formalizes the differential-geometric and statistical-mechanical foundations of
-dually flat manifolds of equilibrium states (`arXiv:2402.14267v1`, Section 2):
+dually flat manifolds of equilibrium states (`arXiv:2402.14267v2`, Section 2):
 
 - **Hessian metric and conjugate connections**: given a smooth strictly convex potential `φ` on an
   open convex domain `Ω` in a real Banach space `E`, we define the Hessian Riemannian metric
@@ -88,7 +88,7 @@ dually flat manifolds of equilibrium states (`arXiv:2402.14267v1`, Section 2):
 
 ## Source correspondence
 
-- `drafta.tex` (`arXiv:2402.14267v1`, Section 2 `\label{sec:DG}`):
+- `drafta.tex` (`arXiv:2402.14267v2`, Section 2 `\label{sec:DG}`):
   - `\label{eq:dfe}`: `dual_connection_compatibility`.
   - `\label{eq:Gibbs}`: `expFamilyMeasure_tilted_eq`, `expFamily_legendre_eq_klDiv`.
   - `\label{eq:phi}`: `ProbabilityTheory.hasFDerivAt_logPartition`, `gibbsNegEntropy`,
@@ -195,7 +195,7 @@ theorem dualConn_def (φ : E → ℝ) (gInv : E → (E →L[ℝ] ℝ) → E)
       primalConn X Y θ + gInv θ (fderiv ℝ (fderiv ℝ (fderiv ℝ φ)) θ (X θ) (Y θ)) := by
   rw [dualConn]
 
-/-- **Dual connection compatibility identity** (`arXiv:2402.14267v1`, Eq. `(2)`):
+/-- **Dual connection compatibility identity** (`arXiv:2402.14267v2`, Eq. `(2)`):
 `X[g(Y, Z)] = g(∇_X Y, Z) + g(Y, ∇*_X Z)`. -/
 theorem dual_connection_compatibility {φ : E → ℝ} {gInv : E → (E →L[ℝ] ℝ) → E}
     {θ : E} (hφ : ContDiffAt ℝ 3 φ θ)
@@ -247,7 +247,7 @@ theorem primalConn_eq_dualConn_of_thirdFDeriv_eq_zero {φ : E → ℝ} {gInv : E
     primalConn X Y θ = dualConn φ gInv X Y θ := by
   simp [dualConn_def, h0, hgInv0]
 
-/-- **Amari–Chentsov cubic tensor** `C := -∇* g` (`arXiv:2402.14267v1`, Section 5):
+/-- **Amari–Chentsov cubic tensor** `C := -∇* g` (`arXiv:2402.14267v2`, Section 5):
 `C_θ(u, v, w) = -((∇*_u g)(v, w))`. -/
 noncomputable def amariChentsov (φ : E → ℝ) (gInv : E → (E →L[ℝ] ℝ) → E)
     (θ u v w : E) : ℝ :=
@@ -299,7 +299,7 @@ section BregmanLegendre
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The Legendre transform `ψ(η(θ)) = ⟨θ, η(θ)⟩ - φ(θ)`
-(`arXiv:2402.14267v1`, Eq. `(5)`, `drafta.tex:203–210`). -/
+(`arXiv:2402.14267v2`, Eq. `(5)`, `drafta.tex:203–210`). -/
 noncomputable def legendrePot (φ : E → ℝ) (θ : E) : ℝ :=
   fderiv ℝ φ θ θ - φ θ
 
@@ -308,7 +308,7 @@ theorem legendrePot_def (φ : E → ℝ) (θ : E) :
     legendrePot φ θ = fderiv ℝ φ θ θ - φ θ := by rw [legendrePot]
 
 /-- Legendre-potential form of `bregmanDivergence`:
-`D_φ(p ‖ q) = φ(p) + ψ(q) - Dφ(q)(p)` (`arXiv:2402.14267v1`, Eq. `(6)`). -/
+`D_φ(p ‖ q) = φ(p) + ψ(q) - Dφ(q)(p)` (`arXiv:2402.14267v2`, Eq. `(6)`). -/
 theorem bregmanDivergence_eq_add_legendrePot (φ : E → ℝ) (p q : E) :
     bregmanDivergence φ p q = φ p + legendrePot φ q - fderiv ℝ φ q p := by
   rw [bregmanDivergence_def, legendrePot_def, map_sub]
@@ -359,7 +359,7 @@ theorem bregmanDivergence_pos_of_ne {φ : E → ℝ} {Ω : Set E} (hconv : Stric
   rw [hm_sub, map_smul, smul_eq_mul] at hnonneg
   linarith
 
-/-- **Identity of indiscernibles for Bregman divergence** (`arXiv:2402.14267v1`, Section 2):
+/-- **Identity of indiscernibles for Bregman divergence** (`arXiv:2402.14267v2`, Section 2):
 `D(p ‖ q) = 0 ↔ p = q`. -/
 theorem bregmanDivergence_eq_zero_iff {φ : E → ℝ} {Ω : Set E} (hconv : StrictConvexOn ℝ Ω φ)
     {p q : E} (hp : p ∈ Ω) (hq : q ∈ Ω) (hdiff : DifferentiableAt ℝ φ q) :
@@ -371,7 +371,7 @@ theorem bregmanDivergence_eq_zero_iff {φ : E → ℝ} {Ω : Set E} (hconv : Str
   · rintro rfl
     exact bregmanDivergence_self φ p
 
-/-- **Legendre-dual symmetry of Bregman divergence** (`arXiv:2402.14267v1`, Eq. `(6)`):
+/-- **Legendre-dual symmetry of Bregman divergence** (`arXiv:2402.14267v2`, Eq. `(6)`):
 if `ψ` is the Legendre dual of `φ` at `p, q` (`φ x + ψ (Dφ x) = Dφ x (x)`) and
 `Dψ (Dφ p) (Dφ q - Dφ p) = (Dφ q - Dφ p) p`, then `D_φ(p ‖ q) = D_ψ(Dφ q ‖ Dφ p)`. -/
 theorem bregmanDivergence_legendre_dual {φ : E → ℝ} {ψ : (E →L[ℝ] ℝ) → ℝ} {p q : E}
@@ -385,7 +385,7 @@ theorem bregmanDivergence_legendre_dual {φ : E → ℝ} {ψ : (E →L[ℝ] ℝ)
   linarith
 
 /-- Coordinate-space **Legendre-dual symmetry of Bregman divergence** on `Fin n → ℝ`
-(`arXiv:2402.14267v1`, Eq. `(6)`). -/
+(`arXiv:2402.14267v2`, Eq. `(6)`). -/
 theorem bregmanDivergence_legendre_dual_fin {n : ℕ} {φ ψ : (Fin n → ℝ) → ℝ}
     {p q ηp ηq : Fin n → ℝ}
     (hdφ_q : HasFDerivAt φ
@@ -437,7 +437,7 @@ private lemma integral_exp_sub_expFamilyMeasure {μ : Measure 𝒳} {a : 𝒳 �
       ← partitionFn_def, inv_mul_eq_div]
 
 /-- An exponential-family measure `expFamilyMeasure μ a T η₁` is the exponential tilt of
-`expFamilyMeasure μ a T η₂` by `x ↦ ∑ j, (η₁ j - η₂ j) * T x j` (`arXiv:2402.14267v1`,
+`expFamilyMeasure μ a T η₂` by `x ↦ ∑ j, (η₁ j - η₂ j) * T x j` (`arXiv:2402.14267v2`,
 Eq. `(4)`). -/
 theorem expFamilyMeasure_tilted_eq {μ : Measure 𝒳} {a : 𝒳 → ℝ} (ha_meas : Measurable a)
     (ha_nn : ∀ x, 0 ≤ a x) {T : 𝒳 → Fin q → ℝ} (hT : Measurable T) {η₁ η₂ : Fin q → ℝ}
@@ -570,7 +570,7 @@ theorem expFamily_klDiv_eq {μ : Measure 𝒳} {a : 𝒳 → ℝ} (ha_meas : Mea
   rw [hsum]; ring
 
 /-- **Bregman divergence of `logPartition` equals `InformationTheory.klDiv.toReal`**
-(`arXiv:2402.14267v1`, Eq. `(6)`). -/
+(`arXiv:2402.14267v2`, Eq. `(6)`). -/
 theorem expFamily_bregmanDivergence_eq_klDiv {μ : Measure 𝒳} {a : 𝒳 → ℝ}
     (ha_meas : Measurable a) (ha_nn : ∀ x, 0 ≤ a x) {T : 𝒳 → Fin q → ℝ} (hT : Measurable T)
     {Ω : Set (Fin q → ℝ)} (hΩ : IsOpen Ω) (hΩ_sub : Ω ⊆ naturalParamDomain μ a T)
@@ -594,7 +594,7 @@ theorem expFamily_bregmanDivergence_eq_klDiv_ennreal {μ : Measure 𝒳} {a : �
     ENNReal.ofReal_toReal (expFamily_klDiv_ne_top ha_meas ha_nn hT hΩ hΩ_sub hη₁ hη₂)]
 
 /-- **Legendre potential of a Gibbs exponential family equals negative relative Shannon entropy**
-(`arXiv:2402.14267v1`, Eq. `(5)`), expressed as `∫ log (p_η / a) ∂P_η`. -/
+(`arXiv:2402.14267v2`, Eq. `(5)`), expressed as `∫ log (p_η / a) ∂P_η`. -/
 theorem expFamily_legendre_eq_neg_entropy {μ : Measure 𝒳} {a : 𝒳 → ℝ} (ha_meas : Measurable a)
     (ha_nn : ∀ x, 0 ≤ a x) {T : 𝒳 → Fin q → ℝ} (hT : Measurable T) {Ω : Set (Fin q → ℝ)}
     (hΩ : IsOpen Ω) (hΩ_sub : Ω ⊆ naturalParamDomain μ a T) {η : Fin q → ℝ} (hη : η ∈ Ω) :
@@ -636,7 +636,7 @@ theorem expFamily_legendre_eq_neg_entropy_integral {μ : Measure 𝒳} {a : 𝒳
 
 /-- When `a` defines a normalized base probability measure
 `ν₀ = μ.withDensity (ENNReal.ofReal ∘ a)`, the Legendre transform `∑ η_j θ^j - ψ(η)` equals
-`(InformationTheory.klDiv P_η ν₀).toReal` (`arXiv:2402.14267v1`, Eqs. `(3)` and `(5)`). -/
+`(InformationTheory.klDiv P_η ν₀).toReal` (`arXiv:2402.14267v2`, Eqs. `(3)` and `(5)`). -/
 theorem expFamily_legendre_eq_klDiv {μ : Measure 𝒳} {a : 𝒳 → ℝ} (ha_meas : Measurable a)
     (ha_nn : ∀ x, 0 ≤ a x) (ha_int : Integrable a μ) (ha_one : ∫ x, a x ∂μ = 1)
     {T : 𝒳 → Fin q → ℝ} (hT : Measurable T) {Ω : Set (Fin q → ℝ)} (hΩ : IsOpen Ω)
@@ -747,7 +747,7 @@ theorem expFamily_bregmanDivergence_eq_discreteKLDiv {ι : Type*} [Fintype ι] [
 /-! ### Legendre-dual negentropy `-S(θ)` and inverse function theorem for minimal families -/
 
 /-- The Gibbs negative-entropy potential `φ(θ) = -S(θ) = sup_{η ∈ Ω} (⟨η, θ⟩ - ψ(η))` on
-expectation space `Fin q → ℝ` (`arXiv:2402.14267v1`, Eqs. `(5)`–`(6)`). -/
+expectation space `Fin q → ℝ` (`arXiv:2402.14267v2`, Eqs. `(5)`–`(6)`). -/
 noncomputable def gibbsNegEntropy (μ : Measure 𝒳) (a : 𝒳 → ℝ) (T : 𝒳 → Fin q → ℝ)
     (Ω : Set (Fin q → ℝ)) (θ : Fin q → ℝ) : ℝ :=
   sSup (expFamilyLogLik μ a T θ '' Ω)
@@ -944,7 +944,7 @@ theorem hasStrictFDerivAt_expFamilyMeanParam {μ : Measure 𝒳} {a : 𝒳 → �
   rwa [hfd_at.fderiv, hL_eq_pi] at hstr
 
 /-- **Fréchet differentiability of the Legendre negentropy potential `gibbsNegEntropy` (`-S(θ)`)**
-via the Inverse Function Theorem on minimal exponential families (`arXiv:2402.14267v1`, Eq. `(5)`):
+via the Inverse Function Theorem on minimal exponential families (`arXiv:2402.14267v2`, Eq. `(5)`):
 at any realized mean parameter `θ = expFamilyMeanParam μ a T η` (`η ∈ Ω`), `D(-S)(θ) = η`. -/
 theorem hasFDerivAt_gibbsNegEntropy {μ : Measure 𝒳} {a : 𝒳 → ℝ} (ha_meas : Measurable a)
     (ha_nn : ∀ x, 0 ≤ a x) {T : 𝒳 → Fin q → ℝ} (hT : Measurable T) {Ω : Set (Fin q → ℝ)}
@@ -1029,7 +1029,7 @@ theorem hasFDerivAt_gibbsNegEntropy {μ : Measure 𝒳} {a : 𝒳 → ℝ} (ha_m
   ring
 
 /-- **Bregman divergence of `gibbsNegEntropy` equals Bregman divergence of `logPartition`**
-(`arXiv:2402.14267v1`, Eq. `(6)`):
+(`arXiv:2402.14267v2`, Eq. `(6)`):
 `D_{-S}(θ₁ ‖ θ₂) = D_ψ(η₂ ‖ η₁)`. -/
 theorem bregmanDivergence_gibbsNegEntropy_eq_bregmanDivergence_logPartition
     {μ : Measure 𝒳} {a : 𝒳 → ℝ} (ha_meas : Measurable a) (ha_nn : ∀ x, 0 ≤ a x)
@@ -1046,7 +1046,7 @@ theorem bregmanDivergence_gibbsNegEntropy_eq_bregmanDivergence_logPartition
     (by rw [gibbsNegEntropy_apply_meanParam ha_meas ha_nn hT hΩ hΩ_conv hΩ_sub hη₂]; ring)
 
 /-- **Bregman divergence of `gibbsNegEntropy` (`-S`) equals `InformationTheory.klDiv.toReal`**
-(`arXiv:2402.14267v1`, Eq. `(6)`):
+(`arXiv:2402.14267v2`, Eq. `(6)`):
 `D_{-S}(θ₁ ‖ θ₂) = D_KL(P_{η₁} ‖ P_{η₂})`. -/
 theorem bregmanDivergence_gibbsNegEntropy_eq_klDiv {μ : Measure 𝒳} {a : 𝒳 → ℝ}
     (ha_meas : Measurable a) (ha_nn : ∀ x, 0 ≤ a x) {T : 𝒳 → Fin q → ℝ} (hT : Measurable T)

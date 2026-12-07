@@ -22,7 +22,7 @@ public import Papers.arxiv_2409_03423.ZakTransform
 
 Formalization of Theorem 3 and Proposition 3 from Section 4 of Najib Khachiaa,
 *"Discrete Zak Transform and Multi-window Gabor Systems on Discrete Periodic Sets"*
-(`arXiv:2409.03423v1`):
+(`arXiv:2409.03423v3`):
 
 - **Theorem 3** (`\label{prop4.5}`, `exists_isCompleteFamily_gaborSystem_iff`):
   `ℓ²(𝕊)` admits a complete `L`-window Gabor system `𝒢(g, L, M, N)` if and only if

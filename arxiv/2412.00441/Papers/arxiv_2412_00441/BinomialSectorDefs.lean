@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 Defines the 2D iterated integral `blpSectorLengthIntegral`, intersection coordinates $y_A$, $y_B$,
 $y_{C,+}$, $y_{C,-}$, and the 6-regime closed form `blpSectorLengthClosedForm` from Theorem 2
-(`\label{th:theo2}`, `\label{eq:len_blcp}`) and Appendix A of `arXiv:2412.00441v1`, together
+(`th:theo2`, `eq:len_blcp`) and Appendix A of `arXiv:2412.00441v1`, together
 with shared integration helpers and exact proofs for Cases 1, 4, and 3. Cases 2, 5, 6, the
 unified closed-form theorem, and literal `eq:len_blcp` discrepancy witnesses are in
 `BinomialSectorCases`.
@@ -37,8 +37,8 @@ unified closed-form theorem, and literal `eq:len_blcp` discrepancy witnesses are
 ## Source correspondence
 
 - `main.tex` (`arXiv:2412.00441v1`):
-  - Section 3.2, Theorem 2 (`\label{th:theo2}`, `\label{eq:len_blcp}`, Eq. (5)) and
-    Appendix A (`\label{pr:thm_2}`): `blpSectorLengthIntegral`, `blpIntersectYA`,
+  - Section 3.2, Theorem 2 (`th:theo2`, `eq:len_blcp`, Eq. (5)) and
+    Appendix A (`pr:thm_2`): `blpSectorLengthIntegral`, `blpIntersectYA`,
     `blpIntersectYB`, `blpIntersectYCPlus`, `blpIntersectYCMinus`, `blpSectorLengthClosedForm`,
     `blpSectorLengthIntegral_eq_case1`, `blpSectorLengthIntegral_eq_case4`,
     `blpSectorLengthIntegral_eq_case3`.

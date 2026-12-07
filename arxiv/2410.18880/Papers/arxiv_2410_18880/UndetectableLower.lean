@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shahar Mendelson, Grigoris Paouris, Roman
-   Vershynin, "Can we spot a fake?", arXiv:2410.18880 (v1), https://arxiv.org/abs/2410.18880.
+   Vershynin, "Can we spot a fake?", arXiv:2410.18880 (v2), https://arxiv.org/abs/2410.18880.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,17 +18,17 @@ import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
-# Sign-Flipping Symmetry and Undetectability Lower Bound (`arXiv:2410.18880v1`)
+# Sign-Flipping Symmetry and Undetectability Lower Bound (`arXiv:2410.18880v2`)
 
 This module formalizes Section 3 and Part 2 of the main theorem of Mendelson, Paouris, and
-Vershynin, *Can we spot a fake?* (`arXiv:2410.18880v1`):
+Vershynin, *Can we spot a fake?* (`arXiv:2410.18880v2`):
 
-- Support decomposition of closed highly symmetric sets (`supportFamily`, `supportMinNorm`) and
+- Support decomposition of highly symmetric sets (`supportFamily`, `supportMinNorm`) and
   exact representations of the scaled width and inradius.
 - `sign_flipping_same_law`: invariance of the law of a coordinatewise symmetric independent
   random vector under coordinate sign flips measurable with respect to coordinate magnitudes.
 - `undetectable_lower`: non-asymptotic lower bound
-  $\gamma_n(A - rT) \ge \gamma_n(A) - \exp(-u^2/8)$ for closed highly symmetric sets $T$ when
+  $\gamma_n(A - rT) \ge \gamma_n(A) - \exp(-u^2/8)$ for highly symmetric sets $T$ when
   $0 \le r \le 2\bar{w}(T) - u/\rho(T)$.
 - `undetectability_error_sum_ge`, `undetectability_max_error_ge`,
   `not_undetectability_min_error_ge`, and `detectabilityRadius_ge`: error trade-offs in
@@ -44,7 +44,7 @@ open scoped BigOperators ENNReal NNReal Pointwise
 
 namespace Papers.arxiv_2410_18880
 
-/-! ### Support Decomposition of Closed Highly Symmetric Sets -/
+/-! ### Support Decomposition of Highly Symmetric Sets -/
 
 section SupportDecomposition
 
@@ -57,8 +57,12 @@ def supportFamily (T : Set (EuclideanSpace ℝ (Fin n))) : Finset (Finset (Fin n
   (Finset.univ : Finset (Finset (Fin n))).filter fun I ↦ ∃ x ∈ T, supportSet x = I
 
 /-- The infimum Euclidean norm `ν(I)` among elements of `T` having coordinate support `I`. -/
-def supportMinNorm (T : Set (EuclideanSpace ℝ (Fin n))) (I : Finset (Fin n)) : ℝ :=
+@[expose] def supportMinNorm (T : Set (EuclideanSpace ℝ (Fin n))) (I : Finset (Fin n)) : ℝ :=
   sInf {r : ℝ | ∃ x ∈ T, supportSet x = I ∧ r = ‖x‖}
+
+theorem supportMinNorm_def (T : Set (EuclideanSpace ℝ (Fin n))) (I : Finset (Fin n)) :
+    supportMinNorm T I = sInf {r : ℝ | ∃ x ∈ T, supportSet x = I ∧ r = ‖x‖} :=
+  rfl
 
 /-- The restriction of a vector `x ∈ ℝⁿ` to the coordinate subset `I`, zero-padded outside `I`. -/
 def restrictVec (I : Finset (Fin n)) (x : EuclideanSpace ℝ (Fin n)) :
@@ -272,10 +276,10 @@ theorem restrictNorm_eq_of_abs_eq {x y : EuclideanSpace ℝ (Fin n)}
   have hi : |x.ofLp i| ^ 2 = |y.ofLp i| ^ 2 := by rw [h i]
   simpa only [sq_abs] using hi
 
-/-- **Equation (3.3)**: for any closed highly symmetric set `T` with `0 < ρ(T)` and any `x ∈ ℝⁿ`,
-`sup_{t ∈ T} ⟪x, t / ‖t‖₂²⟫ = max_{I ∈ S} ‖x_I‖₂ / ν(I)`. -/
+/-- **Section 3 (Eqs. (3.2)–(3.3) decomposition)**: for any highly symmetric set `T` with
+`0 < ρ(T)` and any `x ∈ ℝⁿ`, `sup_{t ∈ T} ⟪x, t / ‖t‖₂²⟫ = max_{I ∈ S} ‖x_I‖₂ / ν(I)`. -/
 theorem sSup_scaledInner_eq_sSup_supportFamily {T : Set (EuclideanSpace ℝ (Fin n))}
-    (hT_closed : IsClosed T) (hT_sym : IsHighlySymmetric T) (hρ : 0 < inradius T)
+    (hT_sym : IsHighlySymmetric T) (hρ : 0 < inradius T)
     (x : EuclideanSpace ℝ (Fin n)) :
     sSup ((fun t ↦ inner ℝ x t / ‖t‖ ^ 2) '' T) =
       sSup ((fun I : Finset (Fin n) ↦ restrictNorm I x / supportMinNorm T I) ''
@@ -322,34 +326,125 @@ theorem sSup_scaledInner_eq_sSup_supportFamily {T : Set (EuclideanSpace ℝ (Fin
         exact (div_nonneg hneg_nonneg (sq_nonneg _)).trans (le_csSup hT_bdd ⟨-y₀, hny₀, rfl⟩)
     · have hxI_pos : 0 < restrictNorm I x :=
         lt_of_le_of_ne (restrictNorm_nonneg I x) (Ne.symm hxI)
-      let y : EuclideanSpace ℝ (Fin n) :=
-        (supportMinNorm T I / restrictNorm I x) • restrictVec I x
-      have hy_supp : supportSet y ⊆ I := by
-        rw [supportSet_smul (div_ne_zero hν_pos.ne' hxI_pos.ne')]
-        exact supportSet_restrictVec_subset I x
-      have hy_norm : ‖y‖ = supportMinNorm T I := by
-        rw [norm_smul, Real.norm_of_nonneg (div_nonneg hν_pos.le hxI_pos.le),
-          norm_restrictVec, div_mul_cancel₀ _ hxI_pos.ne']
-      have hy_mem : y ∈ T :=
-        mem_of_supportSet_subset_of_supportMinNorm_le hT_closed hT_sym hI hy_supp hy_norm.ge
-      have hy_val : inner ℝ x y / ‖y‖ ^ 2 = restrictNorm I x / supportMinNorm T I := by
-        rw [hy_norm, inner_smul_right, inner_restrictVec_self]; field_simp [hν_pos.ne', hxI_pos.ne']
-      rw [← hy_val]; exact le_csSup hT_bdd ⟨y, hy_mem, rfl⟩
+      let c : ℕ → ℝ := fun m ↦ 1 + 1 / (m + 1 : ℝ)
+      have hc_bound : ∀ m : ℕ, restrictNorm I x / (c m ^ 2 * supportMinNorm T I) ≤
+          sSup ((fun t ↦ inner ℝ x t / ‖t‖ ^ 2) '' T) := by
+        intro m
+        have hc_gt : 1 < c m := by
+          dsimp [c]
+          have : 0 < 1 / (m + 1 : ℝ) := by positivity
+          linarith
+        have hc_pos : 0 < c m := zero_lt_one.trans hc_gt
+        let z₀ : EuclideanSpace ℝ (Fin n) := restrictVec I x
+        let J : Finset (Fin n) := I \ supportSet z₀
+        let w : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 fun i ↦ if i ∈ J then 1 else 0
+        let η : ℝ := ((c m - 1) * restrictNorm I x) / (‖w‖ + 1)
+        have hη_pos : 0 < η := div_pos (mul_pos (sub_pos.mpr hc_gt) hxI_pos)
+          (add_pos_of_nonneg_of_pos (norm_nonneg w) zero_lt_one)
+        let z : EuclideanSpace ℝ (Fin n) := z₀ + η • w
+        have hz_supp : supportSet z = I := by
+          ext i
+          simp only [mem_supportSet_iff, z, z₀, w, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+            restrictVec_apply, J, Finset.mem_sdiff]
+          by_cases hi : i ∈ I
+          · by_cases hxi : x.ofLp i = 0
+            · simp [hi, hxi, hη_pos.ne']
+            · simp [hi, hxi]
+          · simp [hi]
+        have hx_w : inner ℝ x w = 0 := by
+          rw [PiLp.inner_apply]
+          refine Finset.sum_eq_zero fun i _ ↦ ?_
+          by_cases hiJ : i ∈ J
+          · have hiI : i ∈ I := (Finset.mem_sdiff.mp hiJ).1
+            have hi_not : i ∉ supportSet z₀ := (Finset.mem_sdiff.mp hiJ).2
+            have hxi : x.ofLp i = 0 := by
+              simpa [mem_supportSet_iff, z₀, restrictVec_apply, hiI] using hi_not
+            simp [hxi]
+          · simp [w, hiJ]
+        have hz_inner : inner ℝ x z = restrictNorm I x ^ 2 := by
+          rw [inner_add_right, inner_smul_right, hx_w, mul_zero, add_zero,
+            inner_restrictVec_self]
+        have hz_norm_ge : restrictNorm I x ≤ ‖z‖ := by
+          rw [← norm_restrictVec I x, ← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _),
+            EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+          refine Finset.sum_le_sum fun i _ ↦ ?_
+          simp only [Real.norm_eq_abs, sq_abs, z, z₀, w, PiLp.add_apply, PiLp.smul_apply,
+            smul_eq_mul, restrictVec_apply, J, Finset.mem_sdiff]
+          by_cases hi : i ∈ I <;> by_cases hxi : x.ofLp i = 0 <;> simp [hi, hxi, sq_nonneg]
+        have hz_pos : 0 < ‖z‖ := lt_of_lt_of_le hxI_pos hz_norm_ge
+        have hz_norm_le : ‖z‖ ≤ c m * restrictNorm I x := by
+          calc ‖z‖ ≤ ‖z₀‖ + ‖η • w‖ := norm_add_le z₀ (η • w)
+            _ = restrictNorm I x + η * ‖w‖ := by
+                rw [norm_restrictVec, norm_smul, Real.norm_of_nonneg hη_pos.le]
+            _ ≤ restrictNorm I x + (c m - 1) * restrictNorm I x := by
+                refine add_le_add le_rfl ?_
+                rw [show η * ‖w‖ = ((c m - 1) * restrictNorm I x) * (‖w‖ / (‖w‖ + 1)) by
+                  dsimp [η]; ring]
+                refine mul_le_of_le_one_right (mul_nonneg (sub_pos.mpr hc_gt).le hxI_pos.le) ?_
+                exact (div_le_one (by linarith [norm_nonneg w])).mpr (by linarith)
+            _ = c m * restrictNorm I x := by ring
+        let y : EuclideanSpace ℝ (Fin n) := (c m * supportMinNorm T I / ‖z‖) • z
+        have hscale_pos : 0 < c m * supportMinNorm T I / ‖z‖ :=
+          div_pos (mul_pos hc_pos hν_pos) hz_pos
+        have hy_supp : supportSet y = I := by
+          rw [supportSet_smul hscale_pos.ne', hz_supp]
+        have hy_norm : ‖y‖ = c m * supportMinNorm T I := by
+          rw [norm_smul, Real.norm_of_nonneg hscale_pos.le, div_mul_cancel₀ _ hz_pos.ne']
+        have hy_gt : supportMinNorm T I < ‖y‖ := by
+          rw [hy_norm]
+          exact lt_mul_of_one_lt_left hν_pos hc_gt
+        have hbdd_I : BddBelow {r : ℝ | ∃ t ∈ T, supportSet t = I ∧ r = ‖t‖} :=
+          ⟨0, fun _ ⟨_, _, _, ht⟩ ↦ ht ▸ norm_nonneg _⟩
+        have hne_I : {r : ℝ | ∃ t ∈ T, supportSet t = I ∧ r = ‖t‖}.Nonempty := by
+          rcases mem_supportFamily_iff.mp hI with ⟨t₀, ht₀, ht₀I⟩
+          exact ⟨‖t₀‖, t₀, ht₀, ht₀I, rfl⟩
+        obtain ⟨_, ⟨t₀, ht₀, ht₀I, rfl⟩, ht₀_lt⟩ := (csInf_lt_iff hbdd_I hne_I).mp hy_gt
+        have hy_mem : y ∈ T := hT_sym t₀ ht₀ y (by rw [hy_supp, ht₀I]) ht₀_lt.le
+        have hy_val : inner ℝ x y / ‖y‖ ^ 2 =
+            restrictNorm I x ^ 2 / (c m * supportMinNorm T I * ‖z‖) := by
+          rw [inner_smul_right, hz_inner, hy_norm]
+          field_simp [hc_pos.ne', hν_pos.ne', hz_pos.ne']
+        have hle_val : restrictNorm I x / (c m ^ 2 * supportMinNorm T I) ≤
+            inner ℝ x y / ‖y‖ ^ 2 := by
+          rw [hy_val]
+          have hden_pos : 0 < c m * supportMinNorm T I * ‖z‖ :=
+            mul_pos (mul_pos hc_pos hν_pos) hz_pos
+          have hden_le : c m * supportMinNorm T I * ‖z‖ ≤
+              c m ^ 2 * supportMinNorm T I * restrictNorm I x := by
+            calc c m * supportMinNorm T I * ‖z‖
+                ≤ c m * supportMinNorm T I * (c m * restrictNorm I x) :=
+                  mul_le_mul_of_nonneg_left hz_norm_le (mul_pos hc_pos hν_pos).le
+              _ = c m ^ 2 * supportMinNorm T I * restrictNorm I x := by ring
+          calc restrictNorm I x / (c m ^ 2 * supportMinNorm T I)
+              = restrictNorm I x ^ 2 / (c m ^ 2 * supportMinNorm T I * restrictNorm I x) := by
+                field_simp [hxI_pos.ne', hc_pos.ne', hν_pos.ne']
+            _ ≤ restrictNorm I x ^ 2 / (c m * supportMinNorm T I * ‖z‖) :=
+                div_le_div_of_nonneg_left (sq_nonneg _) hden_pos hden_le
+        exact hle_val.trans (le_csSup hT_bdd ⟨y, hy_mem, rfl⟩)
+      have htend_c : Filter.Tendsto c Filter.atTop (nhds 1) := by
+        simpa [c] using (tendsto_const_nhds (x := (1 : ℝ))).add
+          (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+      have htend_lhs : Filter.Tendsto
+          (fun m : ℕ ↦ restrictNorm I x / (c m ^ 2 * supportMinNorm T I)) Filter.atTop
+          (nhds (restrictNorm I x / supportMinNorm T I)) := by
+        simpa [Pi.div_def] using (tendsto_const_nhds (x := restrictNorm I x)).div
+          ((htend_c.pow 2).mul tendsto_const_nhds) (by simp [hν_pos.ne'])
+      exact le_of_tendsto htend_lhs (Filter.Eventually.of_forall hc_bound)
 
-/-- **Equation (3.3)** integrated: representation of `scaledWidth X P T` for closed highly
-symmetric `T`. -/
+/-- **Section 3 (Eqs. (3.2)–(3.3) decomposition, integrated)**: representation of
+`scaledWidth X P T` for highly symmetric `T`. -/
 theorem scaledWidth_eq_integral_sSup_supportFamily {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {X : Ω → EuclideanSpace ℝ (Fin n)}
-    {T : Set (EuclideanSpace ℝ (Fin n))} (hT_closed : IsClosed T)
+    {T : Set (EuclideanSpace ℝ (Fin n))}
     (hT_sym : IsHighlySymmetric T) (hρ : 0 < inradius T) :
     scaledWidth X P T =
       ∫ ω, sSup ((fun I : Finset (Fin n) ↦ restrictNorm I (X ω) / supportMinNorm T I) ''
         (supportFamily T : Set (Finset (Fin n)))) ∂P := by
   rw [scaledWidth_def]
   exact integral_congr_ae (Filter.Eventually.of_forall
-    fun ω ↦ sSup_scaledInner_eq_sSup_supportFamily hT_closed hT_sym hρ _)
+    fun ω ↦ sSup_scaledInner_eq_sSup_supportFamily hT_sym hρ _)
 
-/-- **Equation (3.3)** inradius identity: `ρ(T) = min_{I ∈ S} ν(I)` for nonempty `T`. -/
+/-- **Section 3 (inradius decomposition)**: `ρ(T) = min_{I ∈ S} ν(I)` for nonempty `T`. -/
 theorem inradius_eq_sInf_supportMinNorm {T : Set (EuclideanSpace ℝ (Fin n))} (hT : T.Nonempty) :
     inradius T =
       sInf ((supportMinNorm T) '' (supportFamily T : Set (Finset (Fin n)))) := by
@@ -363,10 +458,10 @@ theorem inradius_eq_sInf_supportMinNorm {T : Set (EuclideanSpace ℝ (Fin n))} (
       ⟨0, fun _ ⟨I, _, h'⟩ ↦ h' ▸ supportMinNorm_nonneg T I⟩
     exact (csInf_le hbdd ⟨supportSet t, hI, rfl⟩).trans (supportMinNorm_le ht)
 
-/-- For closed highly symmetric `T` with `0 < ρ(T)`, the function
+/-- For highly symmetric `T` with `0 < ρ(T)`, the function
 `x ↦ max_{I ∈ S} ‖x_I‖₂ / ν(I)` is `(1 / ρ(T))`-Lipschitz. -/
 theorem lipschitzWith_sSup_supportFamily {T : Set (EuclideanSpace ℝ (Fin n))}
-    (hT_closed : IsClosed T) (hT_sym : IsHighlySymmetric T) (hρ : 0 < inradius T) :
+    (hT_sym : IsHighlySymmetric T) (hρ : 0 < inradius T) :
     LipschitzWith ⟨1 / inradius T, by positivity⟩
       (fun x : EuclideanSpace ℝ (Fin n) ↦
         sSup ((fun I : Finset (Fin n) ↦ restrictNorm I x / supportMinNorm T I) ''
@@ -376,7 +471,7 @@ theorem lipschitzWith_sSup_supportFamily {T : Set (EuclideanSpace ℝ (Fin n))}
         (supportFamily T : Set (Finset (Fin n))))) =
       fun x : EuclideanSpace ℝ (Fin n) ↦
         sSup ((fun t : EuclideanSpace ℝ (Fin n) ↦ inner ℝ x t / ‖t‖ ^ 2) '' T) :=
-    funext fun x ↦ (sSup_scaledInner_eq_sSup_supportFamily hT_closed hT_sym hρ x).symm
+    funext fun x ↦ (sSup_scaledInner_eq_sSup_supportFamily hT_sym hρ x).symm
   rw [heq]; exact lipschitzWith_scaledSup hρ
 
 end SupportDecomposition
@@ -491,7 +586,7 @@ theorem sign_flipping_same_law {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : 
 
 end SignFlipping
 
-/-! ### Theorem 3.2, Section 3.1, and Theorem 1.1 Part 2 -/
+/-! ### Theorem 3.2, Section 3.1, and Theorem 1.2 Part 2 -/
 
 section UndetectableLower
 
@@ -499,7 +594,7 @@ variable {n : ℕ}
 
 private def validSupports (T : Set (EuclideanSpace ℝ (Fin n))) (r : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Finset (Finset (Fin n)) :=
-  (supportFamily T).filter fun I ↦ r / 2 ≤ restrictNorm I x / supportMinNorm T I
+  (supportFamily T).filter fun I ↦ r / 2 < restrictNorm I x / supportMinNorm T I
 
 private theorem measurable_validSupports (T : Set (EuclideanSpace ℝ (Fin n))) (r : ℝ) :
     Measurable (validSupports T r) := by
@@ -521,8 +616,8 @@ private theorem measurable_validSupports (T : Set (EuclideanSpace ℝ (Fin n))) 
     by_cases hS : S ⊆ supportFamily T
     · have hpre : validSupports T r ⁻¹' {S} =
           ⋂ I ∈ supportFamily T,
-            if I ∈ S then {x | r / 2 ≤ restrictNorm I x / supportMinNorm T I}
-            else {x | r / 2 ≤ restrictNorm I x / supportMinNorm T I}ᶜ := by
+            if I ∈ S then {x | r / 2 < restrictNorm I x / supportMinNorm T I}
+            else {x | r / 2 < restrictNorm I x / supportMinNorm T I}ᶜ := by
         ext x
         simp only [mem_preimage, mem_singleton_iff, mem_iInter, validSupports, Finset.ext_iff,
           Finset.mem_filter]
@@ -544,8 +639,8 @@ private theorem measurable_validSupports (T : Set (EuclideanSpace ℝ (Fin n))) 
       rw [hpre]
       refine MeasurableSet.biInter (supportFamily T).countable_toSet fun I _ ↦ ?_
       have hmeas_set : MeasurableSet {x : EuclideanSpace ℝ (Fin n) |
-          r / 2 ≤ restrictNorm I x / supportMinNorm T I} :=
-        (isClosed_le continuous_const ((hres_cont I).div_const _)).measurableSet
+          r / 2 < restrictNorm I x / supportMinNorm T I} :=
+        (isOpen_lt continuous_const ((hres_cont I).div_const _)).measurableSet
       by_cases hIS : I ∈ S <;> simp [hIS, hmeas_set, hmeas_set.compl]
     · have hemp : validSupports T r ⁻¹' {S} = ∅ := by
         ext x; simp only [mem_preimage, mem_singleton_iff, mem_empty_iff_false, iff_false]
@@ -565,11 +660,11 @@ private theorem pickSupport_mem {T : Set (EuclideanSpace ℝ (Fin n))} {I₀ : F
   · exact hS (Classical.choose_spec h)
   · exact hI₀
 
-/-- **Theorem 3.2**: for a closed highly symmetric set `T ⊆ ℝⁿ` with
+/-- **Theorem 3.2**: for a highly symmetric set `T ⊆ ℝⁿ` with
 `0 < ρ(T)`, any `u > 0`, and `0 ≤ r ≤ 2 w̄(T) - u / ρ(T)`, every measurable set `A ⊆ ℝⁿ`
 satisfies `γₙ(A - rT) ≥ γₙ(A) - exp(-u² / 8)`. -/
 theorem undetectable_lower {n : ℕ} {T : Set (EuclideanSpace ℝ (Fin n))}
-    (hT_closed : IsClosed T) (hT_sym : IsHighlySymmetric T) (hρ : 0 < inradius T)
+    (hT_sym : IsHighlySymmetric T) (hρ : 0 < inradius T)
     {u r : ℝ} (hu : 0 < u) (hr0 : 0 ≤ r)
     (hr : r ≤ 2 * scaledGaussianWidth n T - u / inradius T)
     {A : Set (EuclideanSpace ℝ (Fin n))} (hA : MeasurableSet A) :
@@ -590,10 +685,10 @@ theorem undetectable_lower {n : ℕ} {T : Set (EuclideanSpace ℝ (Fin n))}
     sSup ((fun I : Finset (Fin n) ↦ restrictNorm I x / supportMinNorm T I) ''
       (supportFamily T : Set (Finset (Fin n))))
   let K : ℝ≥0 := ⟨1 / inradius T, by positivity⟩
-  have hf_lip : LipschitzWith K f := lipschitzWith_sSup_supportFamily hT_closed hT_sym hρ
+  have hf_lip : LipschitzWith K f := lipschitzWith_sSup_supportFamily hT_sym hρ
   have hf_int : ∫ x, f x ∂γ = scaledGaussianWidth n T := by
     rw [scaledGaussianWidth_def]
-    exact (scaledWidth_eq_integral_sSup_supportFamily hT_closed hT_sym hρ).symm
+    exact (scaledWidth_eq_integral_sSup_supportFamily hT_sym hρ).symm
   have hconc := ProbabilityTheory.measureReal_stdGaussian_sub_integral_ge_le_of_lipschitzWith
     hf_lip.neg (by positivity : 0 ≤ u / (2 * inradius T))
   dsimp only [Pi.neg_apply] at hconc
@@ -601,15 +696,56 @@ theorem undetectable_lower {n : ℕ} {T : Set (EuclideanSpace ℝ (Fin n))}
   have hexp_eq : -(u / (2 * inradius T)) ^ 2 / (2 * (K : ℝ) ^ 2) = -u ^ 2 / 8 := by
     rw [hK_val]; field_simp [hρ.ne']; ring
   rw [integral_neg, hf_int, hexp_eq] at hconc
-  let E_good : Set (EuclideanSpace ℝ (Fin n)) := {x | r / 2 ≤ f x}
+  let E_zero : Set (EuclideanSpace ℝ (Fin n)) := {x | ∃ i : Fin n, x.ofLp i = 0}
+  let E_good : Set (EuclideanSpace ℝ (Fin n)) := {x | r / 2 < f x ∧ ∀ i : Fin n, x.ofLp i ≠ 0}
+  have htoLp_meas : Measurable (WithLp.toLp 2 : (Fin n → ℝ) → EuclideanSpace ℝ (Fin n)) :=
+    (PiLp.continuous_toLp 2 fun _ : Fin n ↦ ℝ).measurable
+  have hofLp_meas : Measurable (WithLp.ofLp : EuclideanSpace ℝ (Fin n) → Fin n → ℝ) :=
+    (PiLp.continuous_ofLp 2 _).measurable
+  let μπ : Measure (Fin n → ℝ) := Measure.pi fun _ : Fin n ↦ gaussianReal 0 1
+  have hE_zero_null : γ E_zero = 0 := by
+    have hE_eq : E_zero = ⋃ i : Fin n, (fun x : EuclideanSpace ℝ (Fin n) ↦ x.ofLp i) ⁻¹' {0} := by
+      ext x; simp [E_zero]
+    rw [hE_eq]
+    refine measure_iUnion_null fun i ↦ ?_
+    have hcoord_meas : Measurable (fun x : EuclideanSpace ℝ (Fin n) ↦ x.ofLp i) :=
+      (measurable_pi_apply i).comp hofLp_meas
+    have hmap_coord : γ.map (fun x : EuclideanSpace ℝ (Fin n) ↦ x.ofLp i) = gaussianReal 0 1 := by
+      dsimp [γ]
+      rw [← map_pi_eq_stdGaussian (ι := Fin n), Measure.map_map hcoord_meas htoLp_meas]
+      exact (measurePreserving_eval (fun _ : Fin n ↦ gaussianReal 0 1) i).map_eq
+    rw [← Measure.map_apply hcoord_meas (MeasurableSet.singleton 0), hmap_coord,
+      gaussianReal_of_var_ne_zero 0 (one_ne_zero : (1 : ℝ≥0) ≠ 0),
+      withDensity_apply _ (MeasurableSet.singleton 0)]
+    exact setLIntegral_measure_zero _ _ Real.volume_singleton
   have hE_sub : E_goodᶜ ⊆
-      {x : EuclideanSpace ℝ (Fin n) | u / (2 * inradius T) ≤ -f x - -scaledGaussianWidth n T} := by
-    intro x hx; simp only [E_good, mem_compl_iff, mem_ofPred_eq, not_le] at hx ⊢
-    have hdiv : r / 2 ≤ scaledGaussianWidth n T - u / (2 * inradius T) := by
-      linarith [show u / inradius T = 2 * (u / (2 * inradius T)) by ring]
-    linarith
-  have hE_compl_le : γ.real E_goodᶜ ≤ Real.exp (-u ^ 2 / 8) :=
-    (measureReal_mono hE_sub).trans hconc
+      {x : EuclideanSpace ℝ (Fin n) | u / (2 * inradius T) ≤ -f x - -scaledGaussianWidth n T} ∪
+        E_zero := by
+    intro x hx
+    simp only [E_good, mem_compl_iff, mem_ofPred_eq, not_and] at hx
+    by_cases hfx : r / 2 < f x
+    · right
+      have hnot := hx hfx
+      push Not at hnot
+      exact hnot
+    · left
+      change u / (2 * inradius T) ≤ -f x - -scaledGaussianWidth n T
+      have hfx_le : f x ≤ r / 2 := le_of_not_gt hfx
+      have hdiv : r / 2 ≤ scaledGaussianWidth n T - u / (2 * inradius T) := by
+        linarith [show u / inradius T = 2 * (u / (2 * inradius T)) by ring]
+      linarith
+  have hE_compl_le : γ.real E_goodᶜ ≤ Real.exp (-u ^ 2 / 8) := by
+    calc γ.real E_goodᶜ
+        ≤ γ.real ({x : EuclideanSpace ℝ (Fin n) |
+            u / (2 * inradius T) ≤ -f x - -scaledGaussianWidth n T} ∪ E_zero) :=
+          measureReal_mono hE_sub
+      _ ≤ γ.real {x : EuclideanSpace ℝ (Fin n) |
+            u / (2 * inradius T) ≤ -f x - -scaledGaussianWidth n T} + γ.real E_zero :=
+          measureReal_union_le _ _
+      _ = γ.real {x : EuclideanSpace ℝ (Fin n) |
+            u / (2 * inradius T) ≤ -f x - -scaledGaussianWidth n T} := by
+          simp [Measure.real, hE_zero_null]
+      _ ≤ Real.exp (-u ^ 2 / 8) := hconc
   have hSF_ne : (supportFamily T).Nonempty := supportFamily_nonempty hT_ne
   let I₀ := hSF_ne.choose
   have hI₀ : I₀ ∈ supportFamily T := hSF_ne.choose_spec
@@ -620,7 +756,7 @@ theorem undetectable_lower {n : ℕ} {T : Set (EuclideanSpace ℝ (Fin n))}
   have hchooseI_mem : ∀ x, chooseI x ∈ supportFamily T :=
     fun x ↦ pickSupport_mem hI₀ (Finset.filter_subset _ _)
   have hchooseI_spec : ∀ x ∈ E_good,
-      r / 2 ≤ restrictNorm (chooseI x) x / supportMinNorm T (chooseI x) := by
+      r / 2 < restrictNorm (chooseI x) x / supportMinNorm T (chooseI x) := by
     intro x hx
     have hval_ne : (validSupports T r x).Nonempty := by
       rcases Finset.exists_max_image (supportFamily T)
@@ -629,7 +765,7 @@ theorem undetectable_lower {n : ℕ} {T : Set (EuclideanSpace ℝ (Fin n))}
         refine csSup_le ((Finset.coe_nonempty.mpr hSF_ne).image _) ?_
         rintro _ ⟨I, hI, rfl⟩
         exact hmax I hI
-      exact ⟨Imax, Finset.mem_filter.mpr ⟨hImax, le_trans hx hf_le⟩⟩
+      exact ⟨Imax, Finset.mem_filter.mpr ⟨hImax, lt_of_lt_of_le hx.1 hf_le⟩⟩
     have hpick : chooseI x ∈ validSupports T r x := by
       dsimp [chooseI, pickSupport]
       split_ifs with h
@@ -638,10 +774,6 @@ theorem undetectable_lower {n : ℕ} {T : Set (EuclideanSpace ℝ (Fin n))}
     exact (Finset.mem_filter.mp hpick).2
   let θ : (Fin n → ℝ) → (Fin n → ℝ) :=
     fun y i ↦ if i ∈ chooseI (WithLp.toLp 2 y) then -1 else 1
-  have htoLp_meas : Measurable (WithLp.toLp 2 : (Fin n → ℝ) → EuclideanSpace ℝ (Fin n)) :=
-    (PiLp.continuous_toLp 2 fun _ : Fin n ↦ ℝ).measurable
-  have hofLp_meas : Measurable (WithLp.ofLp : EuclideanSpace ℝ (Fin n) → Fin n → ℝ) :=
-    (PiLp.continuous_ofLp 2 _).measurable
   have hθ_meas : Measurable θ := by
     refine Measurable.of_eval fun i ↦ ?_
     have hset : MeasurableSet {y : Fin n → ℝ | i ∈ chooseI (WithLp.toLp 2 y)} :=
@@ -654,7 +786,6 @@ theorem undetectable_lower {n : ℕ} {T : Set (EuclideanSpace ℝ (Fin n))}
       ext I; simp only [validSupports, Finset.mem_filter]
       rw [restrictNorm_eq_of_abs_eq (fun i ↦ hyz i) I]
     ext i; simp only [θ, chooseI, hval_eq]
-  let μπ : Measure (Fin n → ℝ) := Measure.pi fun _ : Fin n ↦ gaussianReal 0 1
   have hflip_pi : μπ.map (fun y i ↦ θ y i * y i) = μπ := by
     have hlaw := sign_flipping_same_law (P := μπ) (X := fun i (y : Fin n → ℝ) ↦ y i)
       (fun i ↦ measurable_pi_apply i)
@@ -681,21 +812,30 @@ theorem undetectable_lower {n : ℕ} {T : Set (EuclideanSpace ℝ (Fin n))}
     · left; set I := chooseI x
       have hI : I ∈ supportFamily T := hchooseI_mem x
       have hν_pos : 0 < supportMinNorm T I := supportMinNorm_pos hρ hI
-      have hr2 : r / 2 ≤ restrictNorm I x / supportMinNorm T I := hchooseI_spec x hx
+      have hr2 : r / 2 < restrictNorm I x / supportMinNorm T I := hchooseI_spec x hx
       let t : EuclideanSpace ℝ (Fin n) := (-2 / r) • restrictVec I x
-      have ht_supp : supportSet t ⊆ I := by
+      have ht_supp : supportSet t = I := by
         rw [supportSet_smul (div_ne_zero (by norm_num) hr_pos.ne')]
-        exact supportSet_restrictVec_subset I x
-      have ht_norm : supportMinNorm T I ≤ ‖t‖ := by
+        ext i
+        simp only [mem_supportSet_iff, restrictVec_apply]
+        by_cases hi : i ∈ I
+        · simp [hi, hx.2 i]
+        · simp [hi]
+      have ht_norm : supportMinNorm T I < ‖t‖ := by
         rw [norm_smul, Real.norm_eq_abs, abs_div, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2),
           abs_of_pos hr_pos, norm_restrictVec, div_mul_eq_mul_div]
-        have hcross : r * supportMinNorm T I ≤ 2 * restrictNorm I x := by
-          linarith [(div_le_div_iff₀ (by norm_num : (0 : ℝ) < 2) hν_pos).mp hr2]
-        refine (le_div_iff₀ (a := supportMinNorm T I) (b := 2 * restrictNorm I x)
+        have hcross : r * supportMinNorm T I < 2 * restrictNorm I x := by
+          linarith [(div_lt_div_iff₀ (by norm_num : (0 : ℝ) < 2) hν_pos).mp hr2]
+        refine (lt_div_iff₀ (a := supportMinNorm T I) (b := 2 * restrictNorm I x)
           (c := r) hr_pos).mpr ?_
         linarith [mul_comm (supportMinNorm T I) r]
-      have ht_mem : t ∈ T :=
-        mem_of_supportSet_subset_of_supportMinNorm_le hT_closed hT_sym hI ht_supp ht_norm
+      have hbdd_I : BddBelow {r : ℝ | ∃ z ∈ T, supportSet z = I ∧ r = ‖z‖} :=
+        ⟨0, fun _ ⟨_, _, _, hz⟩ ↦ hz ▸ norm_nonneg _⟩
+      have hne_I : {r : ℝ | ∃ z ∈ T, supportSet z = I ∧ r = ‖z‖}.Nonempty := by
+        rcases mem_supportFamily_iff.mp hI with ⟨z₀, hz₀, hz₀I⟩
+        exact ⟨‖z₀‖, z₀, hz₀, hz₀I, rfl⟩
+      obtain ⟨_, ⟨z₀, hz₀, hz₀I, rfl⟩, hz₀_lt⟩ := (csInf_lt_iff hbdd_I hne_I).mp ht_norm
+      have ht_mem : t ∈ T := hT_sym z₀ hz₀ t (by rw [ht_supp, hz₀I]) hz₀_lt.le
       have hΦ_eq : Φ x - r • t = x := by
         ext i; simp only [Φ, θ, t, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, restrictVec]
         change (if i ∈ I then (-1 : ℝ) else 1) * x.ofLp i -
@@ -718,14 +858,14 @@ theorem undetectable_lower {n : ℕ} {T : Set (EuclideanSpace ℝ (Fin n))}
 /-- **Section 3.1**: sum of false-positive and false-negative probabilities satisfies
 `γₙ(Aᶜ) + γₙ(A - rT) ≥ 1 - exp(-u² / 8)`. -/
 theorem undetectability_error_sum_ge {n : ℕ} {T : Set (EuclideanSpace ℝ (Fin n))}
-    (hT_closed : IsClosed T) (hT_sym : IsHighlySymmetric T) (hρ : 0 < inradius T)
+    (hT_sym : IsHighlySymmetric T) (hρ : 0 < inradius T)
     {u r : ℝ} (hu : 0 < u) (hr0 : 0 ≤ r)
     (hr : r ≤ 2 * scaledGaussianWidth n T - u / inradius T)
     {A : Set (EuclideanSpace ℝ (Fin n))} (hA : MeasurableSet A) :
     (stdGaussian (EuclideanSpace ℝ (Fin n))).real Aᶜ +
       (stdGaussian (EuclideanSpace ℝ (Fin n))).real (A - r • T) ≥
       1 - Real.exp (-u ^ 2 / 8) := by
-  have hlow := undetectable_lower hT_closed hT_sym hρ hu hr0 hr hA
+  have hlow := undetectable_lower hT_sym hρ hu hr0 hr hA
   have hcompl : (stdGaussian (EuclideanSpace ℝ (Fin n))).real Aᶜ =
       1 - (stdGaussian (EuclideanSpace ℝ (Fin n))).real A := by
     rw [measureReal_compl hA, probReal_univ]
@@ -734,14 +874,14 @@ theorem undetectability_error_sum_ge {n : ℕ} {T : Set (EuclideanSpace ℝ (Fin
 /-- **Section 3.1 (corrected max bound)**: at least one of the false-positive rate `γₙ(Aᶜ)` or the
 false-negative rate `γₙ(A - rT)` satisfies `max(γₙ(Aᶜ), γₙ(A - rT)) ≥ 1/2 - (1/2) exp(-u² / 8)`. -/
 theorem undetectability_max_error_ge {n : ℕ} {T : Set (EuclideanSpace ℝ (Fin n))}
-    (hT_closed : IsClosed T) (hT_sym : IsHighlySymmetric T) (hρ : 0 < inradius T)
+    (hT_sym : IsHighlySymmetric T) (hρ : 0 < inradius T)
     {u r : ℝ} (hu : 0 < u) (hr0 : 0 ≤ r)
     (hr : r ≤ 2 * scaledGaussianWidth n T - u / inradius T)
     {A : Set (EuclideanSpace ℝ (Fin n))} (hA : MeasurableSet A) :
     max ((stdGaussian (EuclideanSpace ℝ (Fin n))).real Aᶜ)
       ((stdGaussian (EuclideanSpace ℝ (Fin n))).real (A - r • T)) ≥
       1 / 2 - (1 / 2) * Real.exp (-u ^ 2 / 8) := by
-  have hsum := undetectability_error_sum_ge hT_closed hT_sym hρ hu hr0 hr hA
+  have hsum := undetectability_error_sum_ge hT_sym hρ hu hr0 hr hA
   have h1 := le_max_left ((stdGaussian (EuclideanSpace ℝ (Fin n))).real Aᶜ)
     ((stdGaussian (EuclideanSpace ℝ (Fin n))).real (A - r • T))
   have h2 := le_max_right ((stdGaussian (EuclideanSpace ℝ (Fin n))).real Aᶜ)
@@ -761,11 +901,11 @@ theorem not_undetectability_min_error_ge {n : ℕ} (T : Set (EuclideanSpace ℝ 
     rw [Real.exp_lt_one_iff]; have : 0 < u ^ 2 := sq_pos_of_pos hu; linarith
   linarith
 
-/-- **Theorem 1.1 (Part 2)**: for any closed highly
+/-- **Theorem 1.2 (Part 2)**: for any highly
 symmetric set `T ⊆ ℝⁿ` with `0 < ρ(T)`, the detectability radius satisfies
 `r(T) ≥ 2 w̄(T) - √(8 log(5/4)) / ρ(T)`. -/
 theorem detectabilityRadius_ge {n : ℕ} {T : Set (EuclideanSpace ℝ (Fin n))}
-    (hT_closed : IsClosed T) (hT_sym : IsHighlySymmetric T) (hρ : 0 < inradius T) :
+    (hT_sym : IsHighlySymmetric T) (hρ : 0 < inradius T) :
     2 * scaledGaussianWidth n T - Real.sqrt (8 * Real.log (5 / 4)) / inradius T ≤
       detectabilityRadius n T := by
   let γ : Measure (EuclideanSpace ℝ (Fin n)) := stdGaussian (EuclideanSpace ℝ (Fin n))
@@ -837,7 +977,7 @@ theorem detectabilityRadius_ge {n : ℕ} {T : Set (EuclideanSpace ℝ (Fin n))}
     have hu_pos : 0 < u := lt_trans (Real.sqrt_pos.mpr hlog_pos) hu0
     have hr_le : r ≤ 2 * scaledGaussianWidth n T - u / inradius T := by
       dsimp [u]; rw [mul_div_cancel_left₀ _ hρ.ne']; linarith
-    have hsum := undetectability_error_sum_ge hT_closed hT_sym hρ hu_pos hr_pos.le hr_le hA
+    have hsum := undetectability_error_sum_ge hT_sym hρ hu_pos hr_pos.le hr_le hA
     have hcompl : γ.real Aᶜ ≤ 1 / 10 := by rw [measureReal_compl hA, probReal_univ]; linarith
     have hu_sq : 8 * Real.log (5 / 4) < u ^ 2 := by
       calc 8 * Real.log (5 / 4) = Real.sqrt (8 * Real.log (5 / 4)) ^ 2 :=

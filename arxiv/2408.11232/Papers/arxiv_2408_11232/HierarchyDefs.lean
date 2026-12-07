@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Reiher and Sofia Zotova,
-   "Large sum-free sets in finite vector spaces I", arXiv:2408.11232 (v1),
+   "Large sum-free sets in finite vector spaces I", arXiv:2408.11232 (v2),
    https://arxiv.org/abs/2408.11232. Original paper copyright (c) 2024 Christian Reiher and
    Sofia Zotova, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Algebra.Field.ZMod
 
 This module formalizes the foundational definitions, coordinate decompositions, residue-interval
 constructions, and structural non-covering properties from Christian Reiher and Sofia Zotova,
-*Large sum-free sets in finite vector spaces I* (`arXiv:2408.11232v1`):
+*Large sum-free sets in finite vector spaces I* (`arXiv:2408.11232v2`):
 
 1. **Automorphism isomorphism and coordinate-splitting linear equivalences**:
    We define subset isomorphism `Set.IsAddAutIso` and sub-isomorphism `Set.IsAddAutSubiso` up to
@@ -76,7 +76,7 @@ constructions, and structural non-covering properties from Christian Reiher and 
 ## Source correspondence
 
 Formalizes the definitions and structural properties of `main.tex`
-(`arXiv:2408.11232v1`): automorphism isomorphism (Section 1, p. 3), Definition 1.2, Definition
+(`arXiv:2408.11232v2`): automorphism isomorphism (Section 1, p. 3), Definition 1.2, Definition
 1.3 (`\label{dfn:0117}`, pp. 3–4), and the unlabelled Section 3
 non-covering lemma (`\label{sec:3}`, p. 7).
 

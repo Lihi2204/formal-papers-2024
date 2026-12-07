@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Hillen, Maria R. D’Orsogna, Jacob C.
    Mantooth, Alan E. Lindsay, "Mean First Passage Times for Transport Equations",
-   arXiv:2404.00400v2, https://arxiv.org/abs/2404.00400v2, DOI: https://doi.org/10.1137/24m1647667.
+   arXiv:2404.00400v3, https://arxiv.org/abs/2404.00400v3, DOI: https://doi.org/10.1137/24m1647667.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,11 +18,11 @@ import TauCeti.Analysis.Calculus.SecondDerivative
 /-!
 # Parabolic Scaling for Anisotropic Transport and Mean First Passage Times
 
-Formalizes Section 5 (`\label{s:para}`, §5.1 `\label{s:paraforward}`, §5.2 `\label{s:parabackward}`)
+Formalizes Section 5 (§5.1, §5.2)
 of Hillen–D'Orsogna–Mantooth–Lindsay (*Mean First Passage Times for Transport Equations*,
 arXiv:2404.00400), connecting rank-one turning nullspaces and weighted pseudo-inverses to
 parabolic rescaling of the forward and backward transport equations, order-by-order asymptotic
-hierarchies, the macroscopic and microscopic anisotropic MFPT equations, and the Erratum #5
+hierarchies, the macroscopic and microscopic anisotropic MFPT equations, and the Note #5
 rescaling counterexamples.
 
 ## Main declarations
@@ -48,7 +48,7 @@ rescaling counterexamples.
   `backwardOrderOne_unique_of_integral_mul_eq_zero`,
   `backwardOrderTwo_eq_doubleContractionHessian`, `anisotropicMFPT_macroScale_eq_neg_one`,
   `integral_mul_hessian_eq_anisotropicDiffTensor`, `anisotropicMFPT_of_velIndependent`.
-- **Repaired rescaling, Erratum #5 & witnesses**:
+- **Repaired rescaling, Note #5 & witnesses**:
   `doubleContractionHessian_parabolicMFPTRescale_eq_neg_one`, `anisotropicMFPT_microScale_repaired`,
   `doubleContractionHessian_erratumScale_eq`, `anisotropicMFPT_erratum_formula_ne_neg_one`,
   `parabolicForward_hierarchy_witness`, `parabolicBackward_hierarchy_witness`,
@@ -56,18 +56,16 @@ rescaling counterexamples.
 
 ## Source correspondence
 
-- `main.tex`: Section 5 (`\label{s:para}`), `Lemma \ref{l:kernels}`,
-  `Lemma \ref{l:kernels2}`, §5.1 (`\label{s:paraforward}`, `\eqref{scales}`–`\eqref{forwardlimit}`),
-  and §5.2 (`\label{s:parabackward}`, `\eqref{qbackwardscaled}`–`\eqref{anisotropicMFPT3}`,
-  L1089–1090).
+- `main.tex`: Section 5, Lemma 5.1, Lemma 5.2, §5.1 (Eqs. (50)–(55)),
+  and §5.2 (Eqs. (56)–(60), L1089–1090).
 
 ## Formalization notes
 
-- **Note #1** (`Lemma \ref{l:kernels2}`, L823–869): claims `ran L*` includes `⟨1⟩^⊥` with
+- **Note #1** (Lemma 5.2, L823–869): claims `ran L*` includes `⟨1⟩^⊥` with
   pseudo-inverse `-μ⁻¹` on `L²(V)`; as proved in
   `PaperLib/Analysis/PDE/RankOneTurn.lean`, `ran L* = ⟨q⟩^⊥`
   (`not_exists_rankOneTurnAdjoint_eq_of_mean_zero_witness`). The first-order backward corrector
-  `\eqref{s1}` (`backwardOrderOne_solve`) holds even for non-uniform even `q` because
+  Eq. (58) (`backwardOrderOne_solve`) holds even for non-uniform even `q` because
   `v ↦ -v · ∇_ξ S₀` is odd (`rankOneTurnAdjoint_neg_inv_of_symm`).
 - **Note #5** (`main.tex`, L1081): writes `T(x) = ε² τ(ε x)` instead of `τ(ε x) = ε² T(x)`,
   i.e. `T(x) = ε⁻² τ(ε x)` (`parabolicMFPTRescale`). Under `T_err(x) = ε² τ(ε x)`,
@@ -76,7 +74,7 @@ rescaling counterexamples.
   and `anisotropicMFPT_erratum_witness` giving `-(1/16) ≠ -1` at `ε = 1/2`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open MeasureTheory Metric Set Filter Topology InnerProductSpace
@@ -159,7 +157,7 @@ private lemma deriv_mul_const_uncond (f : ℝ → ℝ) (c t : ℝ) :
 /-! ### 1. Anisotropic Diffusion Tensor and Rank-One Turning Spectral Bridges -/
 section DiffTensorAndSpectral
 /-- Anisotropic diffusion tensor `𝔻(ξ) = μ⁻¹ ∫_V (v ⊗ v) q(ξ, v) dν(v)`. -/
-def anisotropicDiffTensor {X : Type*} {n : ℕ} (ν : Measure (EuclideanSpace ℝ (Fin n)))
+@[expose] def anisotropicDiffTensor {X : Type*} {n : ℕ} (ν : Measure (EuclideanSpace ℝ (Fin n)))
     (μ : ℝ) (q : X → EuclideanSpace ℝ (Fin n) → ℝ) (ξ : X) : Matrix (Fin n) (Fin n) ℝ :=
   μ⁻¹ • Matrix.of fun i j ↦ ∫ v, v i * v j * q ξ v ∂ν
 
@@ -303,7 +301,7 @@ end DiffTensorAndSpectral
 /-! ### 2. Parabolic Rescaling and Perturbation Expansion -/
 section ParabolicRescaling
 /-- Parabolic coordinate rescaling `(x, v, t) ↦ P (ε • x) v (ε ^ 2 * t)`. -/
-def parabolicRescale {E V F : Type*} [SMul ℝ E] (ε : ℝ) (P : E → V → ℝ → F)
+@[expose] def parabolicRescale {E V F : Type*} [SMul ℝ E] (ε : ℝ) (P : E → V → ℝ → F)
     (x : E) (v : V) (t : ℝ) : F :=
   P (ε • x) v (ε ^ 2 * t)
 
@@ -329,7 +327,7 @@ theorem parabolicRescale_mul {E V F : Type*} [MulAction ℝ E] (ε₁ ε₂ : �
   ext x v t; simp only [parabolicRescale_apply, smul_smul, mul_pow]; ring_nf
 
 /-- Inverse-square parabolic MFPT rescaling `x ↦ ε ^ (-2 : ℤ) * τ (ε • x)`. -/
-def parabolicMFPTRescale {E : Type*} [SMul ℝ E] (ε : ℝ) (τ : E → ℝ) (x : E) : ℝ :=
+@[expose] def parabolicMFPTRescale {E : Type*} [SMul ℝ E] (ε : ℝ) (τ : E → ℝ) (x : E) : ℝ :=
   ε ^ (-2 : ℤ) * τ (ε • x)
 
 /-- Function-level unfolding lemma for `parabolicMFPTRescale`. -/
@@ -532,7 +530,7 @@ theorem backwardScaledResidual_expansion {ν : Measure V} (μ ε : ℝ) (q : E �
 end PerturbationExpansion
 end ParabolicRescaling
 
-/-! ### 3. Forward Asymptotic Hierarchy (`\eqref{p0}`, `\eqref{p1}`, `\eqref{forwardlimit}`) -/
+/-! ### 3. Forward Asymptotic Hierarchy (Eqs. (53)–(55)) -/
 section ForwardHierarchy
 variable {E V : Type*} [MeasurableSpace V]
 
@@ -720,7 +718,7 @@ theorem forwardOrderTwo_eq_doubleDivTensor {ν : Measure Euc} (μ : ℝ) (q : Eu
 end OrderOneAndTwo
 end ForwardHierarchy
 
-/-! ### 4. Backward Asymptotic Hierarchy (`\eqref{assumptions2}`–`\eqref{anisotropicMFPT3}`) -/
+/-! ### 4. Backward Asymptotic Hierarchy (Eqs. (57)–(60)) -/
 section BackwardHierarchy
 variable {E V : Type*} [MeasurableSpace V]
 

@@ -1,5 +1,7 @@
 # Formalization of arXiv:2407.00354 — *On selection dynamics for a nonlocal phenotype-structured model*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *On selection dynamics for a nonlocal phenotype-structured model*
@@ -9,7 +11,7 @@
 - **Copyright**: Dedicated to the public domain under CC0-1.0.
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source work. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-- **Paper**: Shen Bian and Jiale Bu, *On selection dynamics for a nonlocal phenotype-structured model*, *Comptes Rendus. Mathématique* (2025), DOI `10.5802/crmath.696` ([arXiv:2407.00354](https://arxiv.org/abs/2407.00354))
+- **Paper**: Shen Bian and Jiale Bu, *On selection dynamics for a nonlocal phenotype-structured model*, *Comptes Rendus. Mathématique* (2025), DOI `10.5802/crmath.696` ([arXiv:2407.00354v1](https://arxiv.org/abs/2407.00354))
 - **Source**: `main.tex`
 - **Root umbrella**: `Papers/arxiv-2407.00354.lean` (`Papers.arxiv_2407_00354`)
 - **Layer 1 & Layer 2 foundations reused**:

@@ -50,31 +50,29 @@ Intuitionistic Modal Logic with an Application to the Logic of Branching Spaceti
 - `Papers.arxiv_2410_13078.obviouslyUndividedRel`,
   `Papers.arxiv_2410_13078.obviouslyUndividedRel_isEquivRel`,
   `Papers.arxiv_2410_13078.presheaf_isEquivRel_iff_pointwise`
-- `Papers.arxiv_2410_13078.historiesPresheaf_maoCouple`,
-  `Papers.arxiv_2410_13078.historiesPresheaf_isDistributiveOrderIs4`,
+- `Papers.arxiv_2410_13078.historiesPresheafMaoCouple`,
+  `Papers.arxiv_2410_13078.historiesPresheafIsDistributiveOrderIs4`,
   `Papers.arxiv_2410_13078.simpleWorld_obviouslyUndividedRel_isEquivRel`,
-  `Papers.arxiv_2410_13078.simpleWorld_maoCouple`
+  `Papers.arxiv_2410_13078.simpleWorldMaoCouple`
 
 ## Source correspondence
 
 - Compiled source `main.tex` (`arXiv:2410.13078v1`):
-  - `\label{def:obviously-undivided}` (Definition 3.22, `main.tex` L1632–1640):
-    `ObviouslyUndivided`.
-  - `\label{example:simplesbranchingspacetimeredux}` (Example 3.23, `main.tex` L1642–1666):
+  - Definition 3.22 (`main.tex` L1632–1640): `ObviouslyUndivided`.
+  - Example 3.23 (`main.tex` L1642–1666):
     `simpleWorld_obviouslyUndivided_eNeg1`, `simpleWorld_choicePoint_e0`,
     `simpleWorld_obviouslyUndivided_iff`.
-  - `\label{lemma:obviouslyundividedisanequivalencerelation}` (Lemma 3.24, `main.tex` L1678–1686):
+  - Lemma 3.24 (`main.tex` L1678–1686):
     `HasChainInfima`, `HasPriorChoice`, `obviouslyUndivided_trans`,
     `obviouslyUndivided_equivalence`.
-  - `\label{lemma:pointwisecharacterofequivalencerelations}` (Lemma 3.25, `main.tex` L1694–1714):
-    `presheaf_isEquivRel_iff_pointwise`.
-  - `\label{theorem:historiespresheafmodelsIS5}` (Theorem 3.26, `main.tex` L1716–1728):
+  - Lemma 3.25 (`main.tex` L1694–1714): `presheaf_isEquivRel_iff_pointwise`.
+  - Theorem 3.26 (`main.tex` L1716–1728):
     `obviouslyUndividedRel`, `obviouslyUndividedRel_isEquivRel`,
-    `historiesPresheaf_maoCouple`, `historiesPresheaf_isDistributiveOrderIs4`.
+    `historiesPresheafMaoCouple`, `historiesPresheafIsDistributiveOrderIs4`.
 
 ## Formalization Notes
 
-- Lemma 3.24 (`\label{lemma:obviouslyundividedisanequivalencerelation}`, `main.tex` L1678–1686)
+- Lemma 3.24 (`main.tex` L1678–1686)
   omits Belnap's Prior Choice Principle (`HasPriorChoice W`) when citing Belnap (1992) Fact 46;
   infima and density alone do not make `ObviouslyUndivided` transitive (disproved in
   `ErrataCounterexamples.lean`). Adding `[HasPriorChoice W]` repairs transitivity.
@@ -388,7 +386,7 @@ theorem obviouslyUndividedRel_isEquivRel (W : Type u) [PartialOrder W] [HasChain
 /-- When `(W, ≤)` satisfies chain infima, density, and the Prior Choice Principle, the histories
 presheaf `historiesPresheaf W` with `obviouslyUndividedRel W` induces a canonical `MaoCouple` on
 its power object in `Wᵒᵖ ⥤ Type u`. -/
-noncomputable def historiesPresheaf_maoCouple (W : Type u) [PartialOrder W] [HasChainInfima W]
+noncomputable def historiesPresheafMaoCouple (W : Type u) [PartialOrder W] [HasChainInfima W]
     [DenselyOrdered W] [HasPriorChoice W] :
     let 𝒞 := Presheaf.classifier W
     let H := historiesPresheaf.{u} W
@@ -402,12 +400,12 @@ noncomputable def historiesPresheaf_maoCouple (W : Type u) [PartialOrder W] [Has
 
 /-- Under chain infima, density, and the Prior Choice Principle, `historiesPresheaf W` also
 induces a distributive `(IS4)` order model validating `(C) : ◇□φ ⊃ □◇φ`. -/
-noncomputable def historiesPresheaf_isDistributiveOrderIs4 (W : Type u) [PartialOrder W]
+noncomputable def historiesPresheafIsDistributiveOrderIs4 (W : Type u) [PartialOrder W]
     [HasChainInfima W] [DenselyOrdered W] [HasPriorChoice W] :
     let 𝒞 := Presheaf.classifier W
     let H := historiesPresheaf.{u} W
     IsDistributiveOrderIs4 (Wᵒᵖ ⥤ Type u) (𝒞.powerObject H).obj :=
-  (historiesPresheaf_maoCouple W).toIsDistributiveOrderIs4
+  (historiesPresheafMaoCouple W).toIsDistributiveOrderIs4
 
 /-- In `SimpleWorld`, `ObviouslyUndivided e` is directly an equivalence relation at every
 event `e : SimpleWorld` without density. -/
@@ -428,7 +426,7 @@ theorem simpleWorld_obviouslyUndividedRel_isEquivRel :
   Subobject.ofPointwiseRel_isEquivRel _ _ fun e ↦ simpleWorld_obviouslyUndivided_equivalence e.unop
 
 /-- The histories presheaf of `SimpleWorld` induces an `MaoCouple` on its power object. -/
-noncomputable def simpleWorld_maoCouple :
+noncomputable def simpleWorldMaoCouple :
     let 𝒞 := Presheaf.classifier SimpleWorld
     let H := historiesPresheaf SimpleWorld
     MaoCouple (SimpleWorldᵒᵖ ⥤ Type 0) (𝒞.powerObject H).obj :=

@@ -47,8 +47,7 @@ the unique global Kružkov boundary entropy solution (`IsLWREntropySolution`):
 
 ## Source correspondence (`arXiv:2403.11526v1`)
 
-* Step 2 of `\label{thm:micromacrointro}` (`main.tex` lines 2124--2143) and
-  `\label{thm:enttrace}`.
+* Step 2 of Theorem 1.1 (`main.tex:2124--2143`) and Theorem 4.2 (`main.tex:1709--1716`).
 
 ## Formalization Notes
 

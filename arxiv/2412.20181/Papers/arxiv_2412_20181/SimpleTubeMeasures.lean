@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rhoslyn Coles, Myfanwy E. Evans, "Can
    solvents tie knots? Helical folds of biopolymers in liquid environments", arXiv:2412.20181
-   (v1), https://arxiv.org/abs/2412.20181. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2412.20181. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,10 +17,10 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
-# Morphometric Measures of Simple Tubes and Hard-Sphere Solvation (`arXiv:2412.20181v1`)
+# Morphometric Measures of Simple Tubes and Hard-Sphere Solvation (`arXiv:2412.20181v2`)
 
 Main formalization (under standard Lean axioms) of the mathematical propositions and properties in
-Coles--Evans (`arXiv:2412.20181v1`):
+Coles--Evans (`arXiv:2412.20181v2`):
 
 1. **Proposition `prop:embeddedMeasuresOfThreadedBead`** (`suppliementary_material.tex:58-68`):
    exact closed-form formulas for `\mathrm{V}`, `\mathrm{A}`, `\mathrm{C}`, and `\mathrm{X}`

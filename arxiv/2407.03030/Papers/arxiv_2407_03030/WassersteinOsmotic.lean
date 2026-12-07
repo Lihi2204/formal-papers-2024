@@ -78,7 +78,7 @@ of metric spaces:
 
 ## Source correspondence
 
-- Source preprint: Yoshito Ishiki, *An isometric extensor of metrics*, `arXiv:2407.03030v1`
+- Source preprint: Yoshito Ishiki, *An isometric extensor of metrics*, `arXiv:2407.03030v4`
   (`extmet.tex`, shared `[thm]` counter in Section 2):
   - Subsection 2.4.2: `\yodbddsp{Z}{d}` (`MemMetricPlusConst`, `MetricPlusConst`),
     Theorem 2.6 (`\label{thm:wastop}`: `tendsto_wasserstein1Dist_iff_of_isComplete`),

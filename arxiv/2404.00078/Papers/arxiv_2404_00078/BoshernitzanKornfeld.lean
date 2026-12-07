@@ -41,20 +41,20 @@ This module formalizes the Boshernitzan–Kornfeld dissipative example from Sect
 
 ## Source correspondence
 
-- `\label{sec7}` (`paper-ids-bcy.tex:4326-4535`): `bkPoly`, `existsUnique_bkAlpha`, `bkAlpha`,
+- Section 7 (`paper-ids-bcy.tex:4326-4535`): `bkPoly`, `existsUnique_bkAlpha`, `bkAlpha`,
   `irrational_bkAlpha`, `bkBarrierReturn_eq_bkMap`.
-- `\label{eq7.1}`: `bkMap`, `bkMap_mapsTo_Ico`.
-- `\label{eq7.2}`: `firstReturnTime_bkMap_I1_left`, `firstReturnTime_bkMap_I1_mid`,
-  `firstReturnTime_bkMap_I1_right`, `inducedMap_bkMap_I1_eq`.
-- `\label{eq7.3}`: `bkRescale1`, `bkRescale1OrderIso`, `bkRescale1_inducedMap`,
-  `semiconj_bkRescale1`.
-- `\label{eq7.4}`: `firstReturnTime_bkMap_I2_left`, `firstReturnTime_bkMap_I2_mid`,
-  `firstReturnTime_bkMap_I2_right`, `inducedMap_bkMap_I2_eq`.
-- `\label{eq7.5}`: `bkRescale2`, `bkRescale2OrderIso`, `bkRescale2_inducedMap`,
-  `semiconj_bkRescale2`.
+- Equation `(7.1)` (`paper-ids-bcy.tex:4360`): `bkMap`, `bkMap_mapsTo_Ico`.
+- Equation `(7.2)` (`paper-ids-bcy.tex:4443`): `firstReturnTime_bkMap_I1_left`,
+  `firstReturnTime_bkMap_I1_mid`, `firstReturnTime_bkMap_I1_right`, `inducedMap_bkMap_I1_eq`.
+- Equation `(7.3)` (`paper-ids-bcy.tex:4455`): `bkRescale1`, `bkRescale1OrderIso`,
+  `bkRescale1_inducedMap`, `semiconj_bkRescale1`.
+- Equation `(7.4)` (`paper-ids-bcy.tex:4491`): `firstReturnTime_bkMap_I2_left`,
+  `firstReturnTime_bkMap_I2_mid`, `firstReturnTime_bkMap_I2_right`, `inducedMap_bkMap_I2_eq`.
+- Equation `(7.5)` (`paper-ids-bcy.tex:4503`): `bkRescale2`, `bkRescale2OrderIso`,
+  `bkRescale2_inducedMap`, `semiconj_bkRescale2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_00078
 
@@ -63,6 +63,7 @@ open Set
 section BoshernitzanKornfeldCubic
 
 /-- The Boshernitzan–Kornfeld cubic polynomial `p(x) = x^3 - x^2 - 3x + 1`. -/
+@[expose]
 def bkPoly (x : ℝ) : ℝ :=
   x ^ 3 - x ^ 2 - 3 * x + 1
 
@@ -70,6 +71,7 @@ def bkPoly (x : ℝ) : ℝ :=
 lemma bkPoly_def (x : ℝ) : bkPoly x = x ^ 3 - x ^ 2 - 3 * x + 1 := rfl
 
 /-- Integer polynomial `X^3 - X^2 - 3X + 1 ∈ ℤ[X]` associated with `bkPoly`. -/
+@[expose]
 noncomputable def bkIntPoly : Polynomial ℤ :=
   Polynomial.X ^ 3 - Polynomial.X ^ 2 - 3 * Polynomial.X + 1
 
@@ -134,6 +136,7 @@ theorem existsUnique_bkAlpha : ∃! α : ℝ, α ∈ Ioo (0 : ℝ) 1 ∧ bkPoly 
     linarith
 
 /-- The unique root `α ∈ (0, 1)` of `p(x) = x^3 - x^2 - 3x + 1`. -/
+@[expose]
 noncomputable def bkAlpha : ℝ :=
   Classical.choose existsUnique_bkAlpha.exists
 
@@ -261,6 +264,7 @@ section IntervalTranslationMap
 - `x + α` if `x ∈ [0, 1 - α)`
 - `x + α^2` if `x ∈ [1 - α, 1 - α^2)`
 - `x + α^2 - 1` otherwise (used on `[1 - α^2, 1)`). -/
+@[expose]
 noncomputable def bkMap (α x : ℝ) : ℝ :=
   if x ∈ Ico 0 (1 - α) then x + α
   else if x ∈ Ico (1 - α) (1 - α ^ 2) then x + α ^ 2
@@ -316,6 +320,7 @@ theorem bkMap_bkAlpha_mapsTo_Ico :
 /-- Two-piece one-sided vertical barrier set `[0, α^2) ∪ [1 - α + α^2, 1)` placed at horizontal
 coordinate `α` on the unit torus `[0, 1)^2` (the bottom barrier excludes its top endpoint `α^2`
 and the top barrier includes its bottom endpoint `1 - α + α^2`). -/
+@[expose]
 def bkBarrierSet (α : ℝ) : Set ℝ :=
   Ico 0 (α ^ 2) ∪ Ico (1 - α + α ^ 2) 1
 
@@ -335,12 +340,14 @@ lemma bkBarrierSet_subset_Ico {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1) :
 /-- Horizontal time of first return to the left vertical edge `{0} × [0, 1)` on the unit torus
 `[0, 1)^2` with one-sided barrier `{α} × bkBarrierSet α` under slope-`α` flow: equals `α` when
 the flow meets the barrier and `1` when it passes to the right vertical edge. -/
+@[expose]
 noncomputable def bkBarrierHorizTime (α x : ℝ) : ℝ := by
   classical
   exact if Int.fract (x + α ^ 2) ∈ bkBarrierSet α then α else 1
 
 /-- Vertical height on the left vertical edge `{0} × [0, 1)` upon first return from `(0, x)`
 under slope-`α` flow on `[0, 1)^2` with one-sided barrier `{α} × bkBarrierSet α`. -/
+@[expose]
 noncomputable def bkBarrierReturn (α x : ℝ) : ℝ :=
   Int.fract (x + α * bkBarrierHorizTime α x)
 
@@ -413,6 +420,7 @@ private lemma inducedMapSubtype_coe_of_exists {X : Type*} {T : X → X} {S : Set
   rfl
 
 /-- Restricted map `bkMap α` on `Ico 0 1` as a self-map of the subtype `Ico (0 : ℝ) 1`. -/
+@[expose]
 noncomputable def bkMapSubtype {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1) (x : Ico (0 : ℝ) 1) :
     Ico (0 : ℝ) 1 :=
   ⟨bkMap α x.1, bkMap_mapsTo_Ico hα x.2⟩
@@ -556,6 +564,7 @@ theorem inducedMap_bkMap_I1_eq {α y : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1) (hroo
       exact (firstReturnTime_bkMap_I1_right hα hroot ⟨h2, hy.2⟩).2
 
 /-- First affine rescaling `y = 1 - α + x α` (`eq7.3`) from `[0, 1)` onto `I₁ = [1 - α, 1)`. -/
+@[expose]
 def bkRescale1 (α x : ℝ) : ℝ :=
   1 - α + x * α
 
@@ -584,6 +593,7 @@ theorem bkRescale1_bijOn {α : ℝ} (hα : 0 < α) :
       ring
 
 /-- Order-preserving bijection `Ico 0 1 ≃o Ico (1 - α) 1` given by `bkRescale1 α` (`eq7.3`). -/
+@[expose]
 noncomputable def bkRescale1OrderIso {α : ℝ} (hα : 0 < α) : Ico (0 : ℝ) 1 ≃o Ico (1 - α) 1 where
   toFun x := ⟨bkRescale1 α x.1, (bkRescale1_bijOn hα).mapsTo x.2⟩
   invFun y := ⟨(y.1 - (1 - α)) / α,
@@ -879,6 +889,7 @@ theorem inducedMap_bkMap_I2_eq {α y : ℝ} (hα : α ∈ Ioo (0 : ℝ) 1) (hroo
       exact (firstReturnTime_bkMap_I2_right hα hroot ⟨h2, hy.2⟩).2
 
 /-- Second affine rescaling `y = α^2 x` (`eq7.5`) from `[0, 1)` onto `I₂ = [0, α^2)`. -/
+@[expose]
 def bkRescale2 (α x : ℝ) : ℝ :=
   α ^ 2 * x
 
@@ -905,6 +916,7 @@ theorem bkRescale2_bijOn {α : ℝ} (hα : 0 < α) :
       exact mul_div_cancel₀ y hsq.ne'
 
 /-- Order-preserving bijection `Ico 0 1 ≃o Ico 0 (α^2)` given by `bkRescale2 α` (`eq7.5`). -/
+@[expose]
 noncomputable def bkRescale2OrderIso {α : ℝ} (hα : 0 < α) : Ico (0 : ℝ) 1 ≃o Ico 0 (α ^ 2) where
   toFun x := ⟨bkRescale2 α x.1, (bkRescale2_bijOn hα).mapsTo x.2⟩
   invFun y := ⟨y.1 / α ^ 2,

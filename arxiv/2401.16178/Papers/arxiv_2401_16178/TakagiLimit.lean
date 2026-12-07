@@ -15,6 +15,7 @@ module
 -/
 
 public import PaperLib.Dynamics.IteratedFunctionSystem.Connectedness
+public import Papers.arxiv_2401_16178.BezierAttractor
 public import Papers.arxiv_2401_16178.DeCasteljau
 public import Papers.arxiv_2401_16178.TakagiFunction
 
@@ -43,7 +44,10 @@ iterated function system at parameter $t = \frac{1}{2} + i\beta$, in Lean with s
    dyadic Takagi approximation.
 6. **Higher-degree first-component generalization ($m \ge 1$)**: lower-triangular Pascal-conjugate
    orbit vectors, conjugacy $Z_{n,1}^{(d)}(\beta) = m Z_n^{(d)}(\beta)$, tangent vector field
-   $\mathbf{v}_m(x) = 2 m i\,\mathrm{T}(x / m)$, and scaled Hausdorff convergence to $\mathcal{T}$.
+   $\mathbf{v}_m(x) = 2 m i\,\mathrm{T}(x / m)$, the first-component IFS attractor
+   $\mathcal{A}_m(\beta)$ (bridged both to $\{m z : z \in \mathcal{A}(\beta)\}$ and to the
+   first-coordinate projection of the $m$-dimensional attractor $\mathcal{\bar{A}}(\beta)$), and
+   scaled Hausdorff convergence to $\mathcal{T}$.
 
 ## Main declarations
 * `Papers.arxiv_2401_16178.twoPointBezierIFS`,
@@ -70,26 +74,29 @@ iterated function system at parameter $t = \frac{1}{2} + i\beta$, in Lean with s
   `Papers.arxiv_2401_16178.degMBezierVectorField`,
   `Papers.arxiv_2401_16178.degMBezierVectorField_eq`,
   `Papers.arxiv_2401_16178.genAnisotropicScale`,
+  `Papers.arxiv_2401_16178.isHyperbolicIFS_degMFirstMap`,
   `Papers.arxiv_2401_16178.degMFirstAttractor`,
+  `Papers.arxiv_2401_16178.degMFirstAttractor_eq_mul_image`,
+  `Papers.arxiv_2401_16178.degMFirstAttractor_eq_fst_proj_bezierTypeIVPiAttractor`,
   `Papers.arxiv_2401_16178.image_genAnisotropicScale_degMFirstAttractor_eq`,
   `Papers.arxiv_2401_16178.tendsto_hausdorffDist_degMFirstAttractor_takagiCurve`.
 
 ## Source correspondence
-Section 4 (`\label{thm:Takagi}` to end of paper) of Lenka Ptáčková and Franco Vivaldi,
-*Bézier curves and the Takagi function* (`arXiv:2401.16178`):
+Section 4 (Theorem 4.1 to end of paper) of Lenka Ptáčková and Franco Vivaldi,
+*Bézier curves and the Takagi function* (`arXiv:2401.16178v2`):
 * Two-point attractor & scaling:
   `Papers.arxiv_2401_16178.twoPointBezierIFS`,
   `Papers.arxiv_2401_16178.twoPointBezierAttractor`,
   `Papers.arxiv_2401_16178.isConnected_twoPointBezierAttractor`,
   `Papers.arxiv_2401_16178.anisotropicScale`,
   `Papers.arxiv_2401_16178.scaledBezierAttractor`.
-* Attractor decomposition & Theorem `thm:Takagi` Proof 1:
+* Attractor decomposition & Theorem 4.1 Proof 1:
   `Papers.arxiv_2401_16178.twoPointBezierAttractor_eq_range_limitOrbit`,
   `Papers.arxiv_2401_16178.twoPointBezierAttractor_eq_image_limitOrbit_binDigits`,
   `Papers.arxiv_2401_16178.dist_anisotropicScale_limitOrbit_takagiCurve_le`,
   `Papers.arxiv_2401_16178.hausdorffDist_scaledBezierAttractor_takagiCurve_le`,
   `Papers.arxiv_2401_16178.tendsto_hausdorffDist_scaledBezierAttractor_takagiCurve`.
-* Theorem `thm:Takagi` Proof 2:
+* Theorem 4.1 Proof 2:
   `Papers.arxiv_2401_16178.revOrbitPolyBeta`, `Papers.arxiv_2401_16178.orbitApproxSet`,
   `Papers.arxiv_2401_16178.revOrbitPrefixSet`,
   `Papers.arxiv_2401_16178.revOrbitPrefixSet_subset_orbitApproxSet`,
@@ -103,7 +110,10 @@ Section 4 (`\label{thm:Takagi}` to end of paper) of Lenka Ptáčková and Franco
   `Papers.arxiv_2401_16178.degMOrbitVector_one_eq_mul_orbitPolyBeta`,
   `Papers.arxiv_2401_16178.degMBezierVectorField_eq`,
   `Papers.arxiv_2401_16178.genAnisotropicScale`,
+  `Papers.arxiv_2401_16178.isHyperbolicIFS_degMFirstMap`,
   `Papers.arxiv_2401_16178.degMFirstAttractor`,
+  `Papers.arxiv_2401_16178.degMFirstAttractor_eq_mul_image`,
+  `Papers.arxiv_2401_16178.degMFirstAttractor_eq_fst_proj_bezierTypeIVPiAttractor`,
   `Papers.arxiv_2401_16178.image_genAnisotropicScale_degMFirstAttractor_eq`,
   `Papers.arxiv_2401_16178.tendsto_hausdorffDist_degMFirstAttractor_takagiCurve`.
 -/
@@ -137,12 +147,12 @@ theorem twoPointBezierIFS_def (β : ℝ) :
   unfold twoPointBezierIFS; rfl
 /-- Branch $0$ of `twoPointBezierIFS` is $z \mapsto (\frac{1}{2} + i\beta) z$. -/
 theorem twoPointBezierIFS_zero (β : ℝ) (z : ℂ) :
-    twoPointBezierIFS β 0 z = halfPlusIBeta β * z := by unfold twoPointBezierIFS; rfl
+    twoPointBezierIFS β 0 z = halfPlusIBeta β * z := by unfold twoPointBezierIFS; simp
 /-- Branch $1$ of `twoPointBezierIFS` is
 $z \mapsto (1 - (\frac{1}{2} + i\beta)) z + (\frac{1}{2} + i\beta)$. -/
 theorem twoPointBezierIFS_one (β : ℝ) (z : ℂ) :
     twoPointBezierIFS β 1 z = (1 - halfPlusIBeta β) * z + halfPlusIBeta β := by
-  unfold twoPointBezierIFS; rfl
+  unfold twoPointBezierIFS; simp
 /-- Common similarity contraction ratio $\sqrt{1/4 + \beta^2}$ of `twoPointBezierIFS β`. -/
 noncomputable def bezierContractionRatio (β : ℝ) : ℝ := Real.sqrt (1 / 4 + β ^ 2)
 theorem bezierContractionRatio_def (β : ℝ) :
@@ -289,15 +299,16 @@ theorem iteratedBezierMap_mem_twoPointBezierAttractor {β : ℝ} (hβ : |β| < R
     (d : BinSeq) (n : ℕ) {z : ℂ} (hz : z ∈ twoPointBezierAttractor β hβ) :
     iteratedBezierMap (halfPlusIBeta β) d n z ∈ twoPointBezierAttractor β hβ := by
   induction n generalizing z with
-  | zero => exact hz
+  | zero => simpa using hz
   | succ n ih =>
     rw [iteratedBezierMap_succ]
     exact ih (image_twoPointBezierAttractor_subset hβ (d n) (mem_image_of_mem _ hz))
 /-- Every finite orbit point $Z_n^{(d)}(\beta) = f_n^{(d)}(0)$ belongs to $\mathcal{A}(\beta)$. -/
 theorem orbitPolyBeta_mem_twoPointBezierAttractor {β : ℝ} (hβ : |β| < Real.sqrt 3 / 2)
     (d : BinSeq) (n : ℕ) :
-    orbitPolyBeta d n β ∈ twoPointBezierAttractor β hβ :=
-  iteratedBezierMap_mem_twoPointBezierAttractor hβ d n (zero_mem_twoPointBezierAttractor hβ)
+    orbitPolyBeta d n β ∈ twoPointBezierAttractor β hβ := by
+  rw [orbitPolyBeta_def, bezierOrbitAt_def]
+  exact iteratedBezierMap_mem_twoPointBezierAttractor hβ d n (zero_mem_twoPointBezierAttractor hβ)
 /-- Every limiting orbit point $Z^{(d)}(\beta)$ belongs to $\mathcal{A}(\beta)$ when
 $|\beta| < 1 / 2$. -/
 theorem limitOrbit_mem_twoPointBezierAttractor {β : ℝ} (hβ : |β| < 1 / 2) (d : BinSeq) :
@@ -319,7 +330,7 @@ private lemma exists_binSeq_tendsto_orbitPolyBeta {β : ℝ} (hβ : |β| < Real.
   let d : BinSeq := fun n ↦ (step (state n)).2
   have hiter : ∀ n : ℕ, z = iteratedBezierMap (halfPlusIBeta β) d n (state n).1 := fun n ↦ by
     induction n with
-    | zero => rfl
+    | zero => simp [state]
     | succ n ih =>
       have hrel : twoPointBezierIFS β (d n) (state (n + 1)).1 = (state n).1 := hstep (state n)
       rw [iteratedBezierMap_succ, ← twoPointBezierIFS_apply, hrel, ih]
@@ -364,7 +375,7 @@ theorem scaledBezierAttractor_eq_image {β : ℝ} (hβ : |β| < 1 / 2) :
   rw [scaledBezierAttractor_def, twoPointBezierAttractor_eq_image_limitOrbit_binDigits hβ,
     image_image]
 
-/-! ### Theorem `thm:Takagi` — Proof 1: Uniform Power-Series Remainder Bound -/
+/-! ### Theorem 4.1 — Proof 1: Uniform Power-Series Remainder Bound -/
 
 private lemma norm_I_mul_ofReal_pow (β : ℝ) (k : ℕ) : ‖(Complex.I * (β : ℂ)) ^ k‖ = |β| ^ k := by
   rw [norm_pow, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
@@ -516,9 +527,9 @@ theorem hausdorffDist_scaledBezierAttractor_takagiCurve_le_sq {β : ℝ} (hβ0 :
   refine Metric.hausdorffDist_le_of_mem_dist
     (div_nonneg (mul_nonneg (by norm_num) (sq_nonneg _)) h4β.le) (fun w hw ↦ ?_) (fun z hz ↦ ?_)
   · rw [scaledBezierAttractor_eq_image hβ] at hw; rcases hw with ⟨α, hα, rfl⟩
-    refine ⟨(α : ℂ) + Complex.I * (takagi α : ℂ), ⟨α, hα, rfl⟩, ?_⟩
+    refine ⟨(α : ℂ) + Complex.I * (takagi α : ℂ), mem_takagiCurve_iff.mpr ⟨α, hα, rfl⟩, ?_⟩
     rw [dist_eq_norm]; exact dist_anisotropicScale_limitOrbit_takagiCurve_le_sq hβ0 hβ hα
-  · rcases hz with ⟨α, hα, rfl⟩
+  · rw [mem_takagiCurve_iff] at hz; rcases hz with ⟨α, hα, rfl⟩
     refine ⟨anisotropicScale (limitOrbit (binDigits α) β) ((2 * β)⁻¹),
       (scaledBezierAttractor_eq_image hβ).symm ▸ ⟨α, hα, rfl⟩, ?_⟩
     rw [dist_comm, dist_eq_norm]; exact dist_anisotropicScale_limitOrbit_takagiCurve_le_sq hβ0 hβ hα
@@ -537,7 +548,7 @@ theorem hausdorffDist_scaledBezierAttractor_takagiCurve_le {β : ℝ} (hβ0 : β
   rw [div_le_div_iff_of_pos_right h4β]
   have hsq : β ^ 2 = |β| * |β| := by rw [← sq, sq_abs]
   nlinarith [abs_nonneg β]
-/-- Theorem `thm:Takagi`: the scaled Bézier attractor
+/-- Theorem 4.1: the scaled Bézier attractor
 $\mathcal{A}^*(\beta) = \mathrm{g}(\mathcal{A}(\beta), (2\beta)^{-1})$ converges to the Takagi
 curve $\mathcal{T}$ in Hausdorff distance as $\beta \to 0$. -/
 theorem tendsto_hausdorffDist_scaledBezierAttractor_takagiCurve :
@@ -558,7 +569,7 @@ theorem tendsto_hausdorffDist_scaledBezierAttractor_takagiCurve :
             | exact hausdorffDist_scaledBezierAttractor_takagiCurve_le_sq hβ0 hβ
     · exact absurd (abs_lt_sqrt_three_div_two_of_abs_lt_half hβ) h
 
-/-! ### Theorem `thm:Takagi` — Proof 2: Finite Approximants, Reverse Orbits, and Closure -/
+/-! ### Theorem 4.1 — Proof 2: Finite Approximants, Reverse Orbits, and Closure -/
 
 /-- Reverse-ordered orbit sequence $\overleftarrow{Z}_0^{(d)}(\beta) = 0$,
 $\overleftarrow{Z}_{n+1}^{(d)}(\beta) = f^{(d_n)}(\overleftarrow{Z}_n^{(d)}(\beta))$. -/
@@ -595,14 +606,14 @@ private lemma iteratedBezierMap_succ_left (t : ℂ) (e : BinSeq) (n : ℕ) (z : 
     iteratedBezierMap t e (n + 1) z =
       linearBezierMap t (e 0) (iteratedBezierMap t (fun k ↦ e (k + 1)) n z) := by
   induction n generalizing z with
-  | zero => rfl
+  | zero => simp [iteratedBezierMap_succ]
   | succ n ih => rw [iteratedBezierMap_succ, ih, iteratedBezierMap_succ]
 
 private lemma iteratedBezierMap_congr_prefix (t : ℂ) {d₁ d₂ : BinSeq} {n : ℕ}
     (h : ∀ k < n, d₁ k = d₂ k) (z : ℂ) :
     iteratedBezierMap t d₁ n z = iteratedBezierMap t d₂ n z := by
   induction n generalizing z with
-  | zero => rfl
+  | zero => simp
   | succ n ih =>
     rw [iteratedBezierMap_succ, iteratedBezierMap_succ, h n (Nat.lt_succ_self n)]
     exact ih (fun k hk ↦ h k (Nat.lt_succ_of_lt hk)) _
@@ -620,7 +631,7 @@ theorem revOrbitPolyBeta_eq_orbitPolyBeta_revPrefix (d : BinSeq) (n : ℕ) (β :
     refine iteratedBezierMap_congr_prefix _ (fun k hk ↦ ?_) 0
     simp only [revPrefix_apply, show k + 1 < n + 1 by omega, show k < n by omega, ↓reduceIte]
     congr 1; omega
-/-- First inclusion in `\label{eq:Inclusions}`:
+/-- First inclusion in Eq. (47):
 $\overleftarrow{\Gamma}_n^{(d)}(\beta) \subseteq \Gamma_n(\beta)$. -/
 theorem revOrbitPrefixSet_subset_orbitApproxSet (d : BinSeq) (n : ℕ) (β : ℝ) :
     revOrbitPrefixSet d n β ⊆ orbitApproxSet n β := by
@@ -636,13 +647,13 @@ theorem revOrbitPrefixSet_subset_orbitApproxSet (d : BinSeq) (n : ℕ) (β : ℝ
       · simp [revPrefix_apply] at h
   refine ⟨revPrefix d k, ?_⟩; dsimp only
   rw [← Nat.add_sub_of_le hk', hpad, revOrbitPolyBeta_eq_orbitPolyBeta_revPrefix]
-/-- Second inclusion in `\label{eq:Inclusions}`:
+/-- Second inclusion in Eq. (47):
 $\Gamma_n(\beta) \subseteq \mathcal{A}(\beta)$ for $|\beta| < \sqrt{3}/2$. -/
 theorem orbitApproxSet_subset_twoPointBezierAttractor {β : ℝ} (hβ : |β| < Real.sqrt 3 / 2)
     (n : ℕ) :
     orbitApproxSet n β ⊆ twoPointBezierAttractor β hβ := by
   rw [orbitApproxSet_def]; rintro _ ⟨d, rfl⟩; exact orbitPolyBeta_mem_twoPointBezierAttractor hβ d n
-/-- Density `\label{eq:Closure}`: $\overline{\bigcup_{n \in \mathbb{N}} \Gamma_n(\beta)} =
+/-- Density Eq. (48): $\overline{\bigcup_{n \in \mathbb{N}} \Gamma_n(\beta)} =
 \mathcal{A}(\beta)$ for all $|\beta| < \sqrt{3}/2$. -/
 theorem closure_iUnion_orbitApproxSet_eq {β : ℝ} (hβ : |β| < Real.sqrt 3 / 2) :
     closure (⋃ n : ℕ, orbitApproxSet n β) = twoPointBezierAttractor β hβ := by
@@ -652,7 +663,7 @@ theorem closure_iUnion_orbitApproxSet_eq {β : ℝ} (hβ : |β| < Real.sqrt 3 / 
   · intro z hz; obtain ⟨d, hd⟩ := exists_binSeq_tendsto_orbitPolyBeta hβ hz
     exact mem_closure_of_tendsto hd (Eventually.of_forall fun n ↦
       mem_iUnion.mpr ⟨n, (orbitApproxSet_def n β).symm ▸ ⟨d, rfl⟩⟩)
-/-- Explicit $O(\beta^2)$ dyadic Takagi approximation `\label{eq:O}`:
+/-- Explicit $O(\beta^2)$ dyadic Takagi approximation Eq. (49):
 $\|\mathrm{g}(Z_n^{(d)}(\beta), (2\beta)^{-1}) - (r_n^{(d)} + i\,\mathrm{T}(r_n^{(d)}))\|
 \le 16\beta^2 / (1 - 4\beta^2)$ for $0 < |\beta| < 1/2$. -/
 theorem norm_anisotropicScale_orbitPolyBeta_sub_le (d : BinSeq) (n : ℕ) {β : ℝ}
@@ -669,7 +680,7 @@ theorem norm_anisotropicScale_orbitPolyBeta_sub_le (d : BinSeq) (n : ℕ) {β : 
 
 /-- Lower-triangular homogeneous $(m+1) \times (m+1)$ de Casteljau matrix
 $\mathbf{M}^{(i)} = (\mathbf{S}^{-1} \mathbf{M}_{\mathrm{sub}}^{(i)} \mathbf{S})^{\top}$
-of type IV in `\label{eq:affineLR}`. -/
+of type IV in Eq. (8). -/
 noncomputable def degMBezierHomogMat (m : ℕ) (t : ℂ) (i : Fin 2) :
     Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ :=
   if i = 0 then (pascalInvMat (R := ℂ) m * leftSubdivMat m t * pascalMat (R := ℂ) m)ᵀ
@@ -705,7 +716,7 @@ theorem degMInitialVec_def (m : ℕ) :
     degMInitialVec m = fun i ↦ if i = 0 then 1 else 0 := by unfold degMInitialVec; rfl
 @[simp] theorem degMInitialVec_apply (m : ℕ) (i : Fin (m + 1)) :
     degMInitialVec m i = if i = 0 then 1 else 0 := by unfold degMInitialVec; rfl
-/-- Homogeneous orbit vector `\label{eq:Zvector}`:
+/-- Homogeneous orbit vector Eq. (50):
 $\mathbf{M}_n(d)(1, 0, \dots, 0)^{\top} \in \mathbb{C}^{m+1}$ at $t = \frac{1}{2} + i\beta$. -/
 noncomputable def degMOrbitVector (m : ℕ) (d : BinSeq) (n : ℕ) (β : ℝ) : Fin (m + 1) → ℂ :=
   degMIteratedHomogMat m (halfPlusIBeta β) d n *ᵥ degMInitialVec m
@@ -900,17 +911,132 @@ theorem genAnisotropicScale_def (z : ℂ) (α β : ℝ) :
     (genAnisotropicScale z α β).re = α * z.re := by simp [genAnisotropicScale_def]
 @[simp] theorem genAnisotropicScale_im (z : ℂ) (α β : ℝ) :
     (genAnisotropicScale z α β).im = β * z.im := by simp [genAnisotropicScale_def]
-/-- First-component attractor $\mathcal{A}_m(\beta) = \{m z : z \in \mathcal{A}(\beta)\}$ of the
-degree-$m$ de Casteljau IFS. -/
+/-- Both branches of `degMFirstMap m (halfPlusIBeta β)` are contracting similarities on
+$\mathbb{C}$ with ratio $\sqrt{1/4 + \beta^2}$ whenever $|\beta| < \sqrt{3}/2$. -/
+theorem isContractingSimilarity_degMFirstMap (m : ℕ) {β : ℝ} (hβ : |β| < Real.sqrt 3 / 2)
+    (i : Fin 2) :
+    Dynamics.IsContractingSimilarity (bezierContractionRatio β)
+      (degMFirstMap m (halfPlusIBeta β) i) := by
+  refine ⟨bezierContractionRatio_pos β, bezierContractionRatio_lt_one hβ, fun x y ↦ ?_⟩
+  rcases fin_two_eq_zero_or_one i with rfl | rfl
+  · simp only [degMFirstMap_zero, dist_eq_norm, ← mul_sub, norm_mul, norm_halfPlusIBeta]
+  · simp only [degMFirstMap_one, dist_eq_norm, add_sub_add_right_eq_sub, ← mul_sub,
+      norm_mul, norm_one_sub_halfPlusIBeta]
+/-- For $|\beta| < \sqrt{3}/2$, the degree-$m$ first-component map family
+`degMFirstMap m (halfPlusIBeta β)` is a hyperbolic IFS on $\mathbb{C}$. -/
+theorem isHyperbolicIFS_degMFirstMap (m : ℕ) {β : ℝ} (hβ : |β| < Real.sqrt 3 / 2) :
+    Dynamics.IsHyperbolicIFS (degMFirstMap m (halfPlusIBeta β)) :=
+  Dynamics.isHyperbolicIFS_of_isContractingSimilarity
+    (isContractingSimilarity_degMFirstMap m hβ)
+/-- Unique nonempty compact attractor $\mathcal{A}_m(\beta) \subseteq \mathbb{C}$ of the
+degree-$m$ first-component IFS $\{f^{(0,m)}, f^{(1,m)}\}$ at $t = \frac{1}{2} + i\beta$
+for $|\beta| < \sqrt{3}/2$. -/
 noncomputable def degMFirstAttractor (m : ℕ) (β : ℝ) (hβ : |β| < Real.sqrt 3 / 2) : Set ℂ :=
-  (fun z : ℂ ↦ (m : ℂ) * z) '' twoPointBezierAttractor β hβ
+  ((isHyperbolicIFS_degMFirstMap m hβ).attractor : Set ℂ)
 theorem degMFirstAttractor_def (m : ℕ) (β : ℝ) (hβ : |β| < Real.sqrt 3 / 2) :
-    degMFirstAttractor m β hβ = (fun z : ℂ ↦ (m : ℂ) * z) '' twoPointBezierAttractor β hβ := by
+    degMFirstAttractor m β hβ = ((isHyperbolicIFS_degMFirstMap m hβ).attractor : Set ℂ) := by
   unfold degMFirstAttractor; rfl
+/-- Compactness of $\mathcal{A}_m(\beta)$ in $\mathbb{C}$. -/
+theorem isCompact_degMFirstAttractor (m : ℕ) {β : ℝ} (hβ : |β| < Real.sqrt 3 / 2) :
+    IsCompact (degMFirstAttractor m β hβ) :=
+  ((isHyperbolicIFS_degMFirstMap m hβ).attractor).isCompact
+/-- Self-similarity $\mathcal{A}_m(\beta) = f^{(0,m)}(\mathcal{A}_m(\beta)) \cup
+f^{(1,m)}(\mathcal{A}_m(\beta))$. -/
+theorem iUnion_image_degMFirstAttractor (m : ℕ) {β : ℝ} (hβ : |β| < Real.sqrt 3 / 2) :
+    (⋃ i : Fin 2, degMFirstMap m (halfPlusIBeta β) i '' degMFirstAttractor m β hβ) =
+      degMFirstAttractor m β hβ :=
+  Dynamics.iUnion_image_attractor (isHyperbolicIFS_degMFirstMap m hβ)
+/-- Connectedness of $\mathcal{A}_m(\beta)$ for $|\beta| < \sqrt{3}/2$, since
+$f^{(0,m)}(0) = 0$, $f^{(1,m)}(m) = m$, and $f^{(0,m)}(m) = m t = f^{(1,m)}(0)$. -/
+theorem isConnected_degMFirstAttractor (m : ℕ) {β : ℝ} (hβ : |β| < Real.sqrt 3 / 2) :
+    IsConnected (degMFirstAttractor m β hβ) :=
+  (isHyperbolicIFS_degMFirstMap m hβ).isConnected_attractor_fin_two_of_fixedPoints
+    (z₀ := 0) (z₁ := (m : ℂ)) (by rw [degMFirstMap_zero, mul_zero])
+    (by rw [degMFirstMap_one]; ring)
+    (by rw [degMFirstMap_zero, degMFirstMap_one]; ring)
+/-- Conjugacy identification $\mathcal{A}_m(\beta) = \{m z : z \in \mathcal{A}(\beta)\}$
+between the attractor of `degMFirstMap m (halfPlusIBeta β)` and the scaled two-point attractor. -/
+theorem degMFirstAttractor_eq_mul_image (m : ℕ) {β : ℝ} (hβ : |β| < Real.sqrt 3 / 2) :
+    degMFirstAttractor m β hβ = (fun z : ℂ ↦ (m : ℂ) * z) '' twoPointBezierAttractor β hβ := by
+  let K : NonemptyCompacts ℂ := ((isHyperbolicIFS_twoPointBezierIFS hβ).attractor).map
+    (fun z : ℂ ↦ (m : ℂ) * z) (continuous_const.mul continuous_id)
+  have hK : (⋃ i : Fin 2, degMFirstMap m (halfPlusIBeta β) i '' (K : Set ℂ)) = (K : Set ℂ) := by
+    simp only [K, NonemptyCompacts.coe_map]
+    ext w
+    simp only [mem_iUnion, mem_image, exists_exists_and_eq_and]
+    constructor
+    · rintro ⟨i, z, hz, rfl⟩
+      rw [← twoPointBezierAttractor_def β hβ] at hz
+      rw [degMFirstMap_mul]
+      refine ⟨twoPointBezierIFS β i z, ?_, rfl⟩
+      rw [← twoPointBezierAttractor_def β hβ, ← iUnion_image_twoPointBezierAttractor hβ]
+      exact mem_iUnion.mpr ⟨i, z, hz, rfl⟩
+    · rintro ⟨u, hu, rfl⟩
+      rw [← twoPointBezierAttractor_def β hβ, ← iUnion_image_twoPointBezierAttractor hβ,
+        mem_iUnion] at hu
+      obtain ⟨i, z, hz, rfl⟩ := hu
+      rw [twoPointBezierAttractor_def β hβ] at hz
+      exact ⟨i, z, hz, degMFirstMap_mul m (halfPlusIBeta β) i z⟩
+  have hEq : K = (isHyperbolicIFS_degMFirstMap m hβ).attractor :=
+    Dynamics.eq_attractor_of_iUnion_image_eq (isHyperbolicIFS_degMFirstMap m hβ) hK
+  exact (congrArg (fun S : NonemptyCompacts ℂ ↦ (S : Set ℂ)) hEq).symm
 @[simp] theorem mem_degMFirstAttractor_iff {m : ℕ} {β : ℝ} {hβ : |β| < Real.sqrt 3 / 2} {w : ℂ} :
     w ∈ degMFirstAttractor m β hβ ↔
       ∃ z ∈ twoPointBezierAttractor β hβ, (m : ℂ) * z = w := by
-  rw [degMFirstAttractor_def]; rfl
+  rw [degMFirstAttractor_eq_mul_image]; rfl
+/-- First-coordinate projection identity: the `0`-th coordinate of the degree-$m$ Type-IV IFS
+map `bezierTypeIVMap m t i v` evolves according to `degMFirstMap m t i`. -/
+theorem bezierTypeIVMap_apply_zero {m : ℕ} (hm : 1 ≤ m) (t : ℂ) (i : Fin 2) (v : Fin m → ℂ) :
+    bezierTypeIVMap m t i v ⟨0, hm⟩ = degMFirstMap m t i (v ⟨0, hm⟩) := by
+  let idx0 : Fin m := ⟨0, hm⟩
+  rcases fin_two_eq_zero_or_one i with rfl | rfl
+  · simp only [bezierTypeIVMap_zero, Pi.add_apply, bezierTypeIVTrans0_apply, add_zero,
+      Matrix.mulVec, dotProduct, bezierTypeIVLinMat0_apply, degMFirstMap_zero]
+    rw [Finset.sum_eq_single idx0]
+    · simp [idx0]
+    · intro j _ hj; simp [show (⟨0, hm⟩ : Fin m) ≠ j from hj.symm]
+    · intro h; exact False.elim (h (Finset.mem_univ idx0))
+  · simp only [bezierTypeIVMap_one, Pi.add_apply, Matrix.mulVec, dotProduct,
+      bezierTypeIVLinMat1_apply, bezierTypeIVTrans1_apply, degMFirstMap_one]
+    have hsum : (∑ j : Fin m, bezierUpperTriangEntry m t (j.1 + 1) 1 * v j) =
+        (1 - t) * v idx0 := by
+      rw [Finset.sum_eq_single idx0]
+      · simp [idx0, bezierUpperTriangEntry_def, hm]
+      · intro j _ hj
+        have hj0 : j.1 ≠ 0 := fun h ↦ hj (Fin.ext h)
+        simp [bezierUpperTriangEntry_def, show ¬ (j.1 + 1 ≤ 1) by omega]
+      · intro h; exact False.elim (h (Finset.mem_univ idx0))
+    rw [hsum]; simp [idx0, Nat.choose_one_right]
+/-- First-coordinate projection bridge: for $m \ge 1$ and $|\beta| < \sqrt{3}/2$,
+$\mathcal{A}_m(\beta)$ coincides with the first-coordinate projection of the $m$-dimensional
+Type-IV Bézier IFS attractor `bezierTypeIVPiAttractor`. -/
+theorem degMFirstAttractor_eq_fst_proj_bezierTypeIVPiAttractor {m : ℕ} (hm : 1 ≤ m) {β : ℝ}
+    (hβ : |β| < Real.sqrt 3 / 2) :
+    degMFirstAttractor m β hβ =
+      (fun v : Fin m → ℂ ↦ v ⟨0, hm⟩) ''
+        (bezierTypeIVPiAttractor hm (norm_halfPlusIBeta_lt_one_of_abs_lt hβ) :
+          Set (Fin m → ℂ)) := by
+  let ht := norm_halfPlusIBeta_lt_one_of_abs_lt hβ
+  let proj : (Fin m → ℂ) → ℂ := fun v ↦ v ⟨0, hm⟩
+  let K : NonemptyCompacts ℂ :=
+    (bezierTypeIVPiAttractor hm ht).map proj (continuous_apply (⟨0, hm⟩ : Fin m))
+  have hK : (⋃ i : Fin 2, degMFirstMap m (halfPlusIBeta β) i '' (K : Set ℂ)) = (K : Set ℂ) := by
+    simp only [K, NonemptyCompacts.coe_map]
+    ext w
+    simp only [mem_iUnion, mem_image, exists_exists_and_eq_and]
+    constructor
+    · rintro ⟨i, v, hv, rfl⟩
+      rw [← bezierTypeIVMap_apply_zero hm (halfPlusIBeta β) i v]
+      refine ⟨bezierTypeIVMap m (halfPlusIBeta β) i v, ?_, rfl⟩
+      rw [← iUnion_image_bezierTypeIVPiAttractor hm ht]
+      exact mem_iUnion.mpr ⟨i, v, hv, rfl⟩
+    · rintro ⟨u, hu, rfl⟩
+      rw [← iUnion_image_bezierTypeIVPiAttractor hm ht, mem_iUnion] at hu
+      obtain ⟨i, v, hv, rfl⟩ := hu
+      exact ⟨i, v, hv, (bezierTypeIVMap_apply_zero hm (halfPlusIBeta β) i v).symm⟩
+  have hEq : K = (isHyperbolicIFS_degMFirstMap m hβ).attractor :=
+    Dynamics.eq_attractor_of_iUnion_image_eq (isHyperbolicIFS_degMFirstMap m hβ) hK
+  exact (congrArg (fun S : NonemptyCompacts ℂ ↦ (S : Set ℂ)) hEq).symm
 /-- Scaling identity $\mathrm{g}(\mathcal{A}_m(\beta), 1/m, (2m\beta)^{-1}) =
 \mathcal{A}^*(\beta)$ for $m \ge 1$. -/
 theorem image_genAnisotropicScale_degMFirstAttractor_eq {m : ℕ} (hm : 1 ≤ m) {β : ℝ}
@@ -918,7 +1044,7 @@ theorem image_genAnisotropicScale_degMFirstAttractor_eq {m : ℕ} (hm : 1 ≤ m)
     (fun w ↦ genAnisotropicScale w ((m : ℝ)⁻¹) ((2 * (m : ℝ) * β)⁻¹)) ''
       degMFirstAttractor m β hβ = scaledBezierAttractor β hβ := by
   have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  rw [degMFirstAttractor_def, image_image, scaledBezierAttractor_def]
+  rw [degMFirstAttractor_eq_mul_image, image_image, scaledBezierAttractor_def]
   refine image_congr fun z _ ↦ ?_; apply Complex.ext
   · simp [mul_comm, mul_assoc]; field_simp [hm_ne]
   · simp only [genAnisotropicScale_im, anisotropicScale_im, Complex.mul_im, Complex.natCast_re,

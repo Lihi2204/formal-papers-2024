@@ -77,19 +77,19 @@ $\mathbf{u} = \cdots uuu$:
 ## Source correspondence
 
 - `parikh.tex`:
-  - Section 3.3 (lines 1023–1032, Upper growth bound Lemma):
+  - Section 3.3 (Lemma 3.14, lines 1023–1032):
     `coeff_qBinSeries_le_pow_sub_one`, `isBigO_coeff_qBinSeries_pow_sub_one`,
     `isBigO_coeff_qBinSeries_periodic`.
-  - Section 3.3 (lines 1034–1036, Growth dichotomy Theorem):
+  - Section 3.3 (Theorem 3.15, lines 1034–1036):
     `isTheta_coeff_qBinSeries_periodic_of_hasAdmissibleResidue`,
     `eventually_coeff_qBinSeries_periodic_eq_zero_iff`,
     `isTheta_coeff_qBinSeries_periodic_iff`, `thm_periodic_growth_dichotomy`,
     `periodic_growth_or`.
-  - Section 3.3 (`\label{eq:ups-bis}`, lines 1040–1046):
+  - Section 3.3 (Eq. (9), lines 1040–1046):
     `IsSuffixTuple`, `isSuffixTuple_def`, `isSuffixTuple_iff_getElem`,
     `isSuffixTuple_iff_periodicLeftWord`, `exists_isSuffixTuple_iff_subset`,
     `qBinomial_replicate_flatten_eq_zero_of_not_exists_isSuffixTuple`.
-  - Section 3.3 (Claim & `\label{eq:exponent-form}`, lines 1048–1066):
+  - Section 3.3 (Claim 1 & Eq. (10), lines 1048–1066):
     `eq_exponent_form`, `eq_exponent_form_nat`, `eq_exponent_form_subwordEmbedding`,
     `claim_distinct_copies`.
   - Section 3.3 (lines 1068–1082, Lower bound and congruence characterization):
@@ -97,7 +97,7 @@ $\mathbf{u} = \cdots uuu$:
     `coeff_qBinSeries_periodic_eq_zero_of_not_hasAdmissibleResidue`,
     `eventually_coeff_qBinSeries_periodic_ne_zero_iff`,
     `eventually_atTop_coeff_qBinSeries_periodic_ne_zero_iff`.
-  - Section 3.3 (`\label{rem:vanish}`, lines 1084–1086):
+  - Section 3.3 (Example 3.16, lines 1084–1086):
     `isSuffixTuple_0110_01_iff`, `not_hasAdmissibleResidue_0110_01_two`,
     `hasAdmissibleResidue_0110_01_zero`, `hasAdmissibleResidue_0110_01_one`,
     `hasAdmissibleResidue_0110_01_three`, `hasAdmissibleResidue_0110_01_iff`,

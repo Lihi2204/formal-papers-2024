@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zifeng Zhang, Peng Ding, Wen Zhou, Haonan
    Wang, "With random regressors, least squares inference is robust to correlated errors with
-   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v1. Original
+   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 # Local Power Approximation under Random Regressors and Correlated Errors (Theorem 3.1)
 
 Formalizes **Theorem 3.1** (`power_approx_bound`) from
-`ArxivVersionFinal.tex` (`arXiv:2410.05567v1`, Section 3 and
+`ArxivVersionFinal.tex` (`arXiv:2410.05567v2`, Section 3 and
 Supplementary Materials Section C).
 
 ## Main declarations
@@ -37,7 +37,7 @@ Supplementary Materials Section C).
 
 ## Source correspondence
 
-From `ArxivVersionFinal.tex` (`arXiv:2410.05567v1`):
+From `ArxivVersionFinal.tex` (`arXiv:2410.05567v2`):
 - Lines 778--806 (`\label{theorem: power}`, Theorem 3.1).
 - Lines 2977--3014 (Proof of Theorem 3.1).
 
@@ -625,7 +625,7 @@ private lemma power_approx_bound_pos {n₀ : ℕ} {d : ℕ → ℕ} {Ω : ℕ �
     _ = (2 * (wConstE1 K_w)⁻¹ + 22 + C_del + C_gamma) * lamMin ^ (-(3 / 2 : ℝ)) *
           max (d n : ℝ) (Real.log n) * Real.sqrt (Real.log n) * (Real.sqrt n)⁻¹ := h_sum_eq
 
-/-- **Theorem 3.1** (`\label{theorem: power}`, `arXiv:2410.05567v1` lines 788--806 and
+/-- **Theorem 3.1** (`\label{theorem: power}`, `arXiv:2410.05567v2` lines 788--806 and
 2977--3014): under Assumption 1 (`RegularityConditions`) and local alternative
 $\beta_j = h \sqrt{\sigma^2 \Sigma_{jj}^{-1} / (n - d)}$ with $h \ge 0$, there exist constants
 $C > 0$ (depending only on $K_w, K_z, V_{\mathrm{lo}}, V_{\mathrm{up}}, z_\alpha$) and $N \ge n_0$

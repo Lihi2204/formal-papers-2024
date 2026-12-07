@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 This module formalizes Section 4.2 (Theorem 4.9 and Corollary 4.10) and Appendix B of Fatih Selim
 Aktaş and Mustafa Çelebi Pınar, "Separable Bregman Framework for Sparsity Constrained Nonlinear
-Optimization" (`arXiv:2409.12343v1`) under standard Lean axioms.
+Optimization" (`arXiv:2409.12343v2`) under standard Lean axioms.
 
 ## Main declarations
 

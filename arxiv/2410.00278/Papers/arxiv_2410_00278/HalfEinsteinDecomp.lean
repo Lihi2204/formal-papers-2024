@@ -28,7 +28,7 @@ import Mathlib.Probability.Moments.Covariance
 # Half-Einstein Estimator Decomposition Carriers, Replica Scaling, and Kernel Calculus
 
 This module defines the single-path half-Einstein decomposition terms from the proof of
-Proposition 2.6 in `arXiv:2410.00278v1` (*Neural network approaches for variance reduction in
+Proposition 2.6 in `arXiv:2410.00278v2` (*Neural network approaches for variance reduction in
 fluctuation formulas* by G. A. Pavliotis, R. Spacek, G. Stoltz, and U. Vaes), proves exact
 $K$-replica expectation and variance reduction to the single-path functional, and provides the
 $C^1$/$C^2([0, 1])$ kernel calculus, deterministic Fubini integration-by-parts identities, and
@@ -67,7 +67,7 @@ strong predictability lemmas for parameter-dependent interval integrals:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.00278v1`), Section 2, proof of Proposition 2.6
+* `main.tex` (`arXiv:2410.00278v2`), Section 2, proof of Proposition 2.6
   (`\label{prop:var_standard_HE}`, lines 828–915 and 954–957; `\eqref{eq:estimator}`,
   `\eqref{eq:HE_est_proof}`, `\eqref{eq:var_sqr_split}`).
 

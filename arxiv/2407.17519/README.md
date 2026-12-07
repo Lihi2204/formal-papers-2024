@@ -1,5 +1,7 @@
 # Universal Methods for Variational Inequalities: Deterministic and Stochastic Cases
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory of **Anton Klimza, Alexander Gasnikov, Fedor Stonyakin, and Mohammad Alkousa**, *"Universal methods for variational inequalities: deterministic and stochastic cases"* (`arXiv:2407.17519v2`, submitted 2024-07-17; updated 2024-10-03).
 
 ## Formalization Notes
@@ -10,7 +12,7 @@ The notes below record statement discrepancies encountered while formalizing **A
 
 ### 1. Deterministic Adaptive Step-Size Bound (Section 3.1, Lemma 2)
 
-- **Source location**: `arXiv:2407.17519v2`, `cas-sc-template.tex`, Section 3.1, Lemma 2 (lines 410–415) and proof Equation (33) (lines 512–531).
+- **Source location**: `arXiv:2407.17519v2`, `cas-sc-template.tex`, Section 3.1, Lemma 2 (lines 410–415) and proof Equations (31)–(33) (lines 512–531).
 - **Source statement**: For a monotone, $(\nu, L_\nu)$-Hölder operator $g$ with $\nu \in (0, 1)$ on a compact convex subset $Q \subseteq \mathbb{R}^n$ of diameter at most $D > 0$, Algorithm 1 (initialized at $z_0 = \arg\min_{u \in Q} d(u)$ and $L_0 = \|g(z_0)\|$) satisfies
   $$L_{k+1} \le \left(\frac{8k}{D^2}\right)^{\frac{1 - \nu}{2}} L_\nu,$$
   derived via $L_{k+1}^{p+1} \le 2 k \alpha$ (assuming $L_0^{p+1} \le k \alpha$ for sufficiently large $k$) and the parallelogram estimate
@@ -97,7 +99,7 @@ All mathematical definitions, examples, assumptions, algorithms, lemmas, converg
 
 ## Section-to-Module Mapping
 
-All declarations reside in `namespace Papers.arxiv_2407_17519` and are exported via the umbrella module `Papers/arxiv_2407_17519.lean`. All lemma citations below use the compiled lemma numbering of the manuscript (where the mixed-power sequence lemma on lines 610–664 compiles as Lemma 3 and the stochastic step-size bound on lines 669–776 compiles as Lemma 4).
+All declarations reside in `namespace Papers.arxiv_2407_17519` across the five modules under `Papers/arxiv_2407_17519/`. All lemma citations below use the compiled lemma numbering of the manuscript (where the mixed-power sequence lemma on lines 610–664 compiles as Lemma 3 and the stochastic step-size bound on lines 669–776 compiles as Lemma 4).
 
 | Source section (`cas-sc-template.tex`) | Lean module | Main formalized content |
 |:--- |:--- |:--- |

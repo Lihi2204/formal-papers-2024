@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yumeng Zhang, Xiaodan Shao, Hongyu Li,
    Bruno Clerckx, Rui Zhang, "Full-Space Wireless Sensing Enabled by Multi-Sector Intelligent
-   Surfaces", arXiv:2406.15945 (v1), https://arxiv.org/abs/2406.15945. Original paper copyright
+   Surfaces", arXiv:2406.15945 (v2), https://arxiv.org/abs/2406.15945. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -58,7 +58,7 @@ and `unitEchoMeanMatrix`, and the Cramér-Rao bound (CRB) components `probingPow
 
 ## Formalization Notes
 
-* In Section II.C `\label{eq_re_signal2}` (arXiv:2406.15945v1, line 236), the column list for
+* In Section II.C `\label{eq_re_signal2}` (arXiv:2406.15945v2, line 236), the column list for
   $\mathbf{X}_l \in \mathbb{C}^{M_{\mathrm{I}} \times Q}$ writes $\mathbf{x}_{l, 0},
   \mathbf{x}_{l, 2}, \dots, \mathbf{x}_{l, Q-1}$, omitting $\mathbf{x}_{l, 1}$ in the ellipsis
   (whereas line 201 and the dimension $M_{\mathrm{I}} \times Q$ span all $q = 0, \dots, Q - 1$).

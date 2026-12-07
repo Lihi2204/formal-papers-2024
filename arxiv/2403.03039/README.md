@@ -1,5 +1,7 @@
 # A Hybrid Optimization Framework for the General Continuous Energy-Constrained Scheduling Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, dominance theorems, mixed-integer and linear programming formulations, bipartite max-flow relaxation, linear-time penalty lower bounds, and model extensions from Roel Brouwer, Marjan van den Akker, and Han Hoogeveen, *"A hybrid optimization framework for the General Continuous Energy-Constrained Scheduling Problem"* (`arXiv:2403.03039v1`), proved unconditionally under standard Lean axioms inside `namespace Papers.arxiv_2403_03039`.
 
 ## Formalization Notes

@@ -11,10 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.FieldTheory.GaloisGroups.Alternating
 public import PaperLib.NumberTheory.FunctionField.FourierAnalysis
 public import PaperLib.NumberTheory.FunctionField.StickelbergerSwan
+public import Mathlib.MeasureTheory.Measure.Real
 public import Papers.arxiv_2404_13559.MultiPrimeFourier
-public import Papers.arxiv_2404_13559.UniformBoxGalois
 
 /-!
 # Pushforward Expectations, Non-Squarefree Indicators, and Discriminant Expansion
@@ -102,7 +103,7 @@ None.
 
 public section
 
-open MeasureTheory ProbabilityTheory Polynomial
+open MeasureTheory Polynomial
 open scoped Polynomial
 
 namespace Papers.arxiv_2404_13559

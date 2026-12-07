@@ -28,11 +28,11 @@ import Mathlib.Tactic.Ring
 Formalization of Proposition 2.1 and the D\Delta^2 pKP, potential D\Delta^2 KP, and
 D\Delta^2 KP equations from Section 2.1 of `arXiv:2406.18101v1`:
 
-1. **Proposition 2.1 (`\label{2pKP-cm-1}`)**: Shift and `x`-derivative relations for the Sylvester
+1. **Proposition 2.1**: Shift and `x`-derivative relations for the Sylvester
    solution `M`, auxiliary vectors `u^{(i)}`, `w^{(j)}`, and scalar entries `S^{(i,j)}`.
-2. **D\Delta^2 pKP and potential D\Delta^2 KP equations (`\eqref{2pKP-1}`, `\eqref{2dkp-1}`)**:
+2. **D\Delta^2 pKP and potential D\Delta^2 KP equations (Eq. (2.9), Eq. (1.1))**:
    Closed equations for `u = S^{(0,0)}` and `u_pot = u - p n - q m`.
-3. **D\Delta^2 KP equation (`\eqref{2dkp-1==1}`)**: Logarithmic derivative identity for
+3. **D\Delta^2 KP equation (Eq. (2.10))**: Logarithmic derivative identity for
    `Q = \widehat{u_pot} - \widetilde{u_pot}` (with sign correction recorded in
    `README.md#formalization-notes`).
 
@@ -51,11 +51,11 @@ D\Delta^2 KP equations from Section 2.1 of `arXiv:2406.18101v1`:
 
 ## Source correspondence
 
-Corresponds to Section `\label{sec-1}` (`\eqref{2dkp-1}`) and Section 2.1 (`\label{2pKP-cm-1}`,
-`\eqref{2pKP-r-s}`–`\eqref{2dkp-1==1}`) of `arXiv:2406.18101v1`.
+Corresponds to Section 1 (Eq. (1.1)) and Section 2.1 (Proposition 2.1,
+Eq. (2.5)–Eq. (2.10)) of `arXiv:2406.18101v1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_18101
 
@@ -109,7 +109,7 @@ private theorem hasDerivAt_vecMul_const' {M N : ℕ} {w : ℝ → Fin M → ℂ}
 
 end Helpers
 
-/-! ### 2. Proposition 2.1 (`\label{2pKP-cm-1}`): Sylvester & dispersion relations -/
+/-! ### 2. Proposition 2.1: Sylvester & dispersion relations -/
 
 section Proposition21
 
@@ -486,7 +486,7 @@ theorem shiftM_cauchyAuxW_base {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
         cauchyScalar K L M r s 0 j n m x • shiftM (cauchyAuxW L M s 0) n m x :=
   shift_cauchyAuxW_aux hj hM hMm (shiftM_cauchyMatrix_base hKL hSylv hrm hsm n m x) (hsm n m x)
 
-/-- **Proposition 2.1 (`\eqref{2pKP-S-x}`)**: Continuous `x`-evolution of `S^{(i,j)}`:
+/-- **Proposition 2.1 (Eq. (2.6a))**: Continuous `x`-evolution of `S^{(i,j)}`:
 `S^{(i,j)}_x = S^{(i,j+1)} + S^{(i+1,j)} - S^{(0,j)} S^{(i,0)}`. -/
 theorem hasDerivAt_cauchyScalar_base {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     {M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ}
@@ -581,7 +581,7 @@ private theorem shift_cauchyScalar_aux {N : ℕ} {K L : Matrix (Fin N) (Fin N) �
   rw [hadd]
   ring
 
-/-- **Proposition 2.1 (`\eqref{2pKP-S-n}`)**: Forward `n`-shift relation for `S^{(i,j)}`:
+/-- **Proposition 2.1 (Eq. (2.6b))**: Forward `n`-shift relation for `S^{(i,j)}`:
 `p \widetilde{S}^{(i,j)} = \widetilde{S}^{(i,j+1)} + p S^{(i,j)} + S^{(i+1,j)} -
 \widetilde{S}^{(i,0)} S^{(0,j)}`. -/
 theorem shiftN_cauchyScalar_base {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
@@ -602,7 +602,7 @@ theorem shiftN_cauchyScalar_base {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
   shift_cauchyScalar_aux hi hj hM hMn (shiftN_cauchyMatrix_base hKL hSylv hrn hsn n m x)
     (hrn n m x) (hsn n m x)
 
-/-- **Proposition 2.1 (`\eqref{2pKP-S-m}`)**: Forward `m`-shift relation for `S^{(i,j)}`:
+/-- **Proposition 2.1 (Eq. (2.6c))**: Forward `m`-shift relation for `S^{(i,j)}`:
 `q \widehat{S}^{(i,j)} = \widehat{S}^{(i,j+1)} + q S^{(i,j)} + S^{(i+1,j)} -
 \widehat{S}^{(i,0)} S^{(0,j)}`. -/
 theorem shiftM_cauchyScalar_base {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
@@ -629,7 +629,7 @@ end Proposition21
 
 section SemiDiscretePKPAndKP
 
-/-- **D\Delta^2 pKP equation (`\eqref{2pKP-1}`)** (`HasDerivAt` form): for `u = S^{(0,0)}`,
+/-- **D\Delta^2 pKP equation (Eq. (2.9))** (`HasDerivAt` form): for `u = S^{(0,0)}`,
 `\partial_x(\widehat{u} - \widetilde{u}) = (p - q + \widehat{u} - \widetilde{u})
 (u + \widehat{\widetilde{u}} - \widehat{u} - \widetilde{u})`. -/
 theorem semiDiscretePKP_hasDerivAt {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
@@ -683,7 +683,7 @@ theorem semiDiscretePKP_hasDerivAt {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     linear_combination -hnm_n + hnm_m
   linear_combination hS01 + hS10
 
-/-- **D\Delta^2 pKP equation (`\eqref{2pKP-1}`)** (`deriv` form). -/
+/-- **D\Delta^2 pKP equation (Eq. (2.9))** (`deriv` form). -/
 theorem semiDiscretePKP_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     {M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ}
     {r s : ℤ → ℤ → ℝ → Fin N → ℂ} {p q : ℂ}
@@ -704,7 +704,7 @@ theorem semiDiscretePKP_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
         (u n m x + shiftNM u n m x - shiftM u n m x - shiftN u n m x) :=
   (semiDiscretePKP_hasDerivAt hKL hSylv hrn hrm hrx hsn hsm hsx hM hMn hMm hMnm).deriv
 
-/-- **Potential D\Delta^2 KP equation (`\eqref{2dkp-1}`)** (`HasDerivAt` form): under
+/-- **Potential D\Delta^2 KP equation (Eq. (1.1))** (`HasDerivAt` form): under
 `u_pot(n, m, x) = u(n, m, x) - p n - q m`,
 `\partial_x(\widehat{u_pot} - \widetilde{u_pot}) = (\widehat{u_pot} - \widetilde{u_pot})
 (u_pot + \widehat{\widetilde{u_pot}} - \widehat{u_pot} - \widetilde{u_pot})`. -/
@@ -740,7 +740,7 @@ theorem potentialSemiDiscreteKP_hasDerivAt {N : ℕ} {K L : Matrix (Fin N) (Fin 
   simp only [upot, shiftM_apply, shiftN_apply, shiftNM_apply, Int.cast_add, Int.cast_one]
   ring
 
-/-- **Potential D\Delta^2 KP equation (`\eqref{2dkp-1}`)** (`deriv` form). -/
+/-- **Potential D\Delta^2 KP equation (Eq. (1.1))** (`deriv` form). -/
 theorem potentialSemiDiscreteKP_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     {M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ}
     {r s : ℤ → ℤ → ℝ → Fin N → ℂ} {p q : ℂ}
@@ -762,7 +762,7 @@ theorem potentialSemiDiscreteKP_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
         (upot n m x + shiftNM upot n m x - shiftM upot n m x - shiftN upot n m x) :=
   (potentialSemiDiscreteKP_hasDerivAt hKL hSylv hrn hrm hrx hsn hsm hsx hM hMn hMm hMnm).deriv
 
-/-- **D\Delta^2 KP equation (`\eqref{2dkp-1==1}`)** (`Complex.log` form, repaired sign):
+/-- **D\Delta^2 KP equation (Eq. (2.10))** (`Complex.log` form, repaired sign):
 for `Q = \widehat{u_pot} - \widetilde{u_pot}`,
 `\partial_x(\ln \widetilde{Q} - \ln \widehat{Q}) =
 -(\widehat{\widetilde{Q}} - \widetilde{Q} - \widehat{Q} + Q)`. -/
@@ -827,7 +827,7 @@ theorem semiDiscreteKP_log_hasDerivAt {N : ℕ} {K L : Matrix (Fin N) (Fin N) �
   simp only [Q, shiftNM_apply, shiftN_apply, shiftM_apply, add_assoc]
   ring
 
-/-- **D\Delta^2 KP equation (`\eqref{2dkp-1==1}`)** (algebraic logarithmic-derivative form,
+/-- **D\Delta^2 KP equation (Eq. (2.10))** (algebraic logarithmic-derivative form,
 repaired sign): `Q_x(n+1,m) / Q(n+1,m) - Q_x(n,m+1) / Q(n,m+1) =
 -(\widehat{\widetilde{Q}} - \widetilde{Q} - \widehat{Q} + Q)`. -/
 theorem semiDiscreteKP_logDeriv_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}

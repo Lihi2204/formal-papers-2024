@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Slavomír Hanzely, Farshed Abdukhakimov,
    Martin Takáč, "Newton Method Revisited: Global Convergence Rates up to $\mathcal
    {O}\left(k^{-3} \right)$ for Stepsize Schedules and Linesearch Procedures", arXiv:2405.18926
-   (v1), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 Re-exports `HolderDefs` and `HolderTaylorBounds`, and establishes Lemma 1
 and the Appendix D interpolation relations between second- and third-order local-norm smoothness
 constants on `EuclideanSpace ℝ (Fin d)`
-(`UN.tex`, `arXiv:2405.18926v1`).
+(`UN.tex`, `arXiv:2405.18926v2`).
 
 ## Main declarations
 
@@ -35,13 +35,13 @@ constants on `EuclideanSpace ℝ (Fin d)`
 
 ## Source correspondence
 
-- `UN.tex` (`arXiv:2405.18926v1`):
+- `UN.tex` (`arXiv:2405.18926v2`):
   - Section 1.4 (Lemma 1 `\label{le:td_bound}`, lines 182–190, proof lines 1494–1518).
   - Appendix D (`\label{sec:smoothness_relations}`, lines 1057–1096).
 
 ## Formalization notes
 
-- In Appendix D (`\label{sec:smoothness_relations}`, line 1070, `arXiv:2405.18926v1`), the
+- In Appendix D (`\label{sec:smoothness_relations}`, line 1070, `arXiv:2405.18926v2`), the
   displayed intermediate step carries a typographical factor `τ^{1 - γ}` and exponent
   `1 / (1 + ν - γ)` on `L_{3, ν}` in place of `(1 - γ) / (1 + ν - γ)` (which cancels cleanly at
   `γ = 0, ν = 1` to yield `(3 / 2) √(L_{2, 0} L_{3, 1})` in line 1072); formalized in

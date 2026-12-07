@@ -2,7 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Itzhaki, "Asymptotically Optimal
-   Representation of Palindromic Structure", arXiv:2410.09984, https://arxiv.org/abs/2410.09984.
+   Representation of Palindromic Structure", arXiv:2410.09984v3,
+   https://arxiv.org/abs/2410.09984v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Periodic Palindromes, Centricity, and Maximal Periodic Runs
 
 This module formalizes the combinatorial foundations of Section 5 of Michael Itzhaki,
-*"Asymptotically Optimal Representation of Palindromic Structure"* (`arXiv:2410.09984`,
+*"Asymptotically Optimal Representation of Palindromic Structure"* (`arXiv:2410.09984v3`,
 `main.tex:535-628`):
 
 1. **Reflection-Composition Periodicity (`close_palindromes_isPeriod`)**: for any two centers
@@ -227,13 +228,13 @@ theorem nonPeriodic_manacher_cfSeparated [DecidableEq α] (w : List α)
 
 /-- **Lemma 5.1 (CF-Array realization)**: when `w` has no periodic maximal palindromes,
 `CFArray.build (2 * w.length + 1) 1 w.length (maxPalLen w)` retrieves every `maxPalLen w c`
-in `≤ Nat.logStar (maxPalLen w c) + 1` steps and `≤ 28 * (2 * w.length + 1) + 10` bits. -/
+in `≤ Nat.logStar (maxPalLen w c) + 1` steps and `≤ 48 * (2 * w.length + 1) + 21` bits. -/
 theorem nonPeriodic_manacher_cfArray [DecidableEq α] (w : List α)
     (hnp : ∀ c ≤ 2 * w.length, ¬ IsPeriodic (maxPalindrome w c)) :
     let cf := CFArray.build (2 * w.length + 1) 1 w.length (maxPalLen w)
     (∀ c ≤ 2 * w.length, cf.find c = maxPalLen w c) ∧
     (∀ c ≤ 2 * w.length, cf.findSteps c ≤ Nat.logStar (maxPalLen w c) + 1) ∧
-    cf.bitSize ≤ 28 * (2 * w.length + 1) + 10 := by
+    cf.bitSize ≤ 48 * (2 * w.length + 1) + 21 := by
   have hsep : CFSeparated (2 ^ 1) (2 * w.length + 1) (maxPalLen w) :=
     nonPeriodic_manacher_cfSeparated w hnp
   have hbound : ∀ c < 2 * w.length + 1, maxPalLen w c ≤ w.length := fun c hc ↦ by
@@ -253,6 +254,10 @@ is *centric* if it coincides with the center of a `q₀` block (`2 * j * d + |q�
 (`(2 * j + 1) * d + |q₀|`), i.e., `∃ t, c = t * (|q₀| + |q₁|) + |q₀|`. -/
 def IsCentric (q₀ q₁ : List α) (c : ℕ) : Prop :=
   ∃ t : ℕ, c = t * (q₀.length + q₁.length) + q₀.length
+
+theorem isCentric_iff (q₀ q₁ : List α) (c : ℕ) :
+    IsCentric q₀ q₁ c ↔ ∃ t : ℕ, c = t * (q₀.length + q₁.length) + q₀.length :=
+  Iff.rfl
 
 /-- **Lemma 5.3** (`main.tex:550-556`): let `P = (q₀ ++ q₁)^k ++ q₀` be a palindrome with
 minimal period `d = q₀.length + q₁.length = minPeriod P` (in particular any periodic palindrome
@@ -370,11 +375,30 @@ theorem centric_of_two_mul_period_le [DecidableEq α] {P q₀ q₁ : List α} {k
   have hlt := nonCentric_subpalindrome_length_lt hP hP_eq hd_pos hmin hab hb hpal hnc
   omega
 
+/-- A maximal periodic run `[L, R)` of minimal period `d` in `w`: `0 < d`, `2 * d ≤ R - L`,
+`R ≤ w.length`, `IsPeriod (w.extract L R) d`, `d = minPeriod (w.extract L R)`, and neither
+endpoint can extend by 1 while preserving period `d`. -/
+def IsMaximalRun [DecidableEq α] (w : List α) (L R d : ℕ) : Prop :=
+  0 < d ∧ L + 2 * d ≤ R ∧ R ≤ w.length ∧
+  IsPeriod (w.extract L R) d ∧
+  minPeriod (w.extract L R) = d ∧
+  (0 < L → w[L - 1]? ≠ w[L - 1 + d]?) ∧
+  (R < w.length → w[R - d]? ≠ w[R]?)
+
+theorem isMaximalRun_iff [DecidableEq α] (w : List α) (L R d : ℕ) :
+    IsMaximalRun w L R d ↔
+      0 < d ∧ L + 2 * d ≤ R ∧ R ≤ w.length ∧
+      IsPeriod (w.extract L R) d ∧
+      minPeriod (w.extract L R) = d ∧
+      (0 < L → w[L - 1]? ≠ w[L - 1 + d]?) ∧
+      (R < w.length → w[R - d]? ≠ w[R]?) :=
+  Iff.rfl
+
 /-- **Counterexample to Corollary 5.4 without containment** (`main.tex:558-560`):
-in `w = cabacab · abac abac aba · z` (length 19), `P = w.extract 7 18` is a periodic palindrome
-of minimal period `4` (`q₀ = aba`, `q₁ = c`), yet the maximal palindrome `Q = w.extract 0 15`
-centered at index `7` (inside `P`, relative center `1`) has length `15 ≥ 2 * 4` and is NOT
-centric in `P`. -/
+in `w = cabacab · abac abac aba · z` (length 19), `P = w.extract 7 18` is a maximal periodic
+palindrome (`IsMaximalRun w 7 18 4`, `maxPalindrome w 25 = P`) of minimal period `4`
+(`q₀ = aba`, `q₁ = c`), yet the maximal palindrome `Q = w.extract 0 15` centered strictly inside
+`P` at `c = 15` (relative center `1`) has length `15 ≥ 2 * 4` and is NOT centric in `P`. -/
 theorem corollary_centric_not_contained_counterexample :
     ∃ (w : List (Fin 4)) (i j : ℕ) (q₀ q₁ : List (Fin 4)),
       i ≤ j ∧ j ≤ w.length ∧
@@ -382,15 +406,14 @@ theorem corollary_centric_not_contained_counterexample :
       P.Palindrome ∧ P = repeatWord (q₀ ++ q₁) 2 ++ q₀ ∧
       q₀.Palindrome ∧ q₁.Palindrome ∧
       minPeriod P = q₀.length + q₁.length ∧
-      ∃ c : ℕ, 2 * i ≤ c ∧ c ≤ 2 * j ∧
+      IsMaximalRun w i j (q₀.length + q₁.length) ∧
+      maxPalindrome w (i + j) = P ∧
+      ∃ c : ℕ, 2 * i < c ∧ c < 2 * j ∧
         2 * (q₀.length + q₁.length) ≤ maxPalLen w c ∧
         ¬ IsCentric q₀ q₁ (c - 2 * i) := by
   let w : List (Fin 4) := [2, 0, 1, 0, 2, 0, 1, 0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0, 3]
-  refine ⟨w, 7, 18, [0, 1, 0], [2], by decide, by decide, ?_, ?_, by decide, by decide, ?_,
-    15, by decide, by decide, ?_, ?_⟩
-  · decide
-  · simp only [repeatWord_succ, repeatWord_zero, List.nil_append]; decide
-  · have hP_eq : w.extract 7 18 = [0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0] := rfl
+  have hmin4 : minPeriod (w.extract 7 18) = 4 := by
+    have hP_eq : w.extract 7 18 = [0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0] := rfl
     rw [hP_eq]
     apply le_antisymm
     · exact minPeriod_le_of_isPeriod (by decide) (by decide)
@@ -400,12 +423,24 @@ theorem corollary_centric_not_contained_counterexample :
       have hper := isPeriod_minPeriod ([0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0] : List (Fin 4))
       rw [isPeriod_iff] at hper
       set d := minPeriod ([0, 1, 0, 2, 0, 1, 0, 2, 0, 1, 0] : List (Fin 4))
-      simp only [List.length_cons, List.length_nil] at hlt
       have hd_cases : d = 1 ∨ d = 2 ∨ d = 3 := by omega
       rcases hd_cases with h1 | h2 | h3
       · have := hper 0 (by rw [h1]; decide); rw [h1] at this; exact absurd this (by decide)
       · have := hper 1 (by rw [h2]; decide); rw [h2] at this; exact absurd this (by decide)
       · have := hper 0 (by rw [h3]; decide); rw [h3] at this; exact absurd this (by decide)
+  have hmax : IsMaximalRun w 7 18 ([0, 1, 0].length + [2].length) :=
+    ⟨by decide, by decide, by decide, by decide, hmin4, by decide, by decide⟩
+  have hrad25 : radius w 25 = 5 := by
+    apply le_antisymm
+    · by_contra hgt
+      have h6 : IsPalRadius w 25 6 := (isPalRadius_iff_le_radius (by decide)).mpr (by omega)
+      exact absurd h6.2.2 (by decide)
+    · exact (isPalRadius_iff_le_radius (by decide)).mp ⟨by decide, by decide, by decide⟩
+  refine ⟨w, 7, 18, [0, 1, 0], [2], by decide, by decide, by decide,
+    by simp only [repeatWord_succ, repeatWord_zero, List.nil_append]; decide,
+    by decide, by decide, hmin4, hmax, ?_, 15, by decide, by decide, ?_, ?_⟩
+  · rw [maxPalindrome_eq_extract w 25]
+    simp only [maxPalLeft, maxPalRight, hrad25]
   · have hpal : (w.extract 0 15).Palindrome := by decide
     have hrad := (palindrome_extract_iff_le_radius (w := w) (a := 0) (b := 15)
       (by decide) (by decide)).mp hpal
@@ -420,56 +455,96 @@ theorem corollary_centric_not_contained_counterexample :
 (`main.tex:562-624`) -/
 
 /-- **Counterexample to Algorithm 4 endpoint extension `e_l`** (`main.tex:568, 608-610`):
-in `w = bac · acabacabaca · z` (`P = w.extract 3 14`, `q₀ = aca`, `q₁ = b`, `d = 4`), the maximal
-palindrome at `i = 3` (center `7`) has radius `e_l = 3` (`w.extract 0 7 = bacacab`), yet the
-centric palindrome at character `4` (center `9`, distance `1` from `i`) has actual length `3`,
+in `w = bac · acabacabaca · z` (`P = w.extract 3 14`, `q₀ = aca`, `q₁ = b`, `d = 4`, maximal run
+`[3, 14)` and maximal palindrome at `i + j = 17`), the maximal palindrome at `i = 3` (center `7`)
+has radius `e_l = 3` (`w.extract 0 7 = bacacab`), yet the centric palindrome at character `4`
+(`c_pos - i = 1 < 9 = (j - 1) - c_pos`, center `9`, relative center `3`) has actual length `3`,
 not `2 * (1 + e_l) = 8` (nor `2 * (1 + e_l) + 1 = 9`). -/
 theorem alg_find_ppd_counterexample_endpoint :
-    ∃ (w : List (Fin 4)) (i j c_pos : ℕ),
+    ∃ (w : List (Fin 4)) (i j c_pos : ℕ) (q₀ q₁ : List (Fin 4)),
       i < c_pos ∧ c_pos < j ∧ j ≤ w.length ∧
-      (w.extract i j).Palindrome ∧ IsPeriod (w.extract i j) 4 ∧
+      c_pos - i < (j - 1) - c_pos ∧
+      (w.extract i j).Palindrome ∧
+      IsMaximalRun w i j 4 ∧
+      maxPalindrome w (i + j) = w.extract i j ∧
+      q₀.Palindrome ∧ q₁.Palindrome ∧ q₀.length + q₁.length = 4 ∧
+      w.extract i j = repeatWord (q₀ ++ q₁) 2 ++ q₀ ∧
+      IsCentric q₀ q₁ (2 * c_pos + 1 - 2 * i) ∧
       radius w (2 * i + 1) = 3 ∧
       maxPalLen w (2 * c_pos + 1) = 3 ∧
       maxPalLen w (2 * c_pos + 1) ≠ 2 * (c_pos - i + radius w (2 * i + 1)) := by
   let w : List (Fin 4) := [1, 0, 2, 0, 2, 0, 1, 0, 2, 0, 1, 0, 2, 0, 3]
-  refine ⟨w, 3, 14, 4, by decide, by decide, by decide, by decide,
-    by decide, ?_, ?_, ?_⟩
-  · apply le_antisymm
+  have hmin4 : minPeriod (w.extract 3 14) = 4 := by
+    have hP_eq : w.extract 3 14 = [0, 2, 0, 1, 0, 2, 0, 1, 0, 2, 0] := rfl
+    rw [hP_eq]
+    apply le_antisymm
+    · exact minPeriod_le_of_isPeriod (by decide) (by decide)
+    · by_contra hlt
+      have hpos : 0 < minPeriod ([0, 2, 0, 1, 0, 2, 0, 1, 0, 2, 0] : List (Fin 4)) :=
+        minPeriod_pos (by decide)
+      have hper := isPeriod_minPeriod ([0, 2, 0, 1, 0, 2, 0, 1, 0, 2, 0] : List (Fin 4))
+      rw [isPeriod_iff] at hper
+      set d := minPeriod ([0, 2, 0, 1, 0, 2, 0, 1, 0, 2, 0] : List (Fin 4))
+      have hd_cases : d = 1 ∨ d = 2 ∨ d = 3 := by omega
+      rcases hd_cases with h1 | h2 | h3
+      · have := hper 0 (by rw [h1]; decide); rw [h1] at this; exact absurd this (by decide)
+      · have := hper 1 (by rw [h2]; decide); rw [h2] at this; exact absurd this (by decide)
+      · have := hper 0 (by rw [h3]; decide); rw [h3] at this; exact absurd this (by decide)
+  have hmax : IsMaximalRun w 3 14 4 :=
+    ⟨by decide, by decide, by decide, by decide, hmin4, by decide, by decide⟩
+  have hrad17 : radius w 17 = 5 := by
+    apply le_antisymm
+    · by_contra hgt
+      have h6 : IsPalRadius w 17 6 := (isPalRadius_iff_le_radius (by decide)).mpr (by omega)
+      exact absurd h6.2.2 (by decide)
+    · exact (isPalRadius_iff_le_radius (by decide)).mp ⟨by decide, by decide, by decide⟩
+  have hrad7 : radius w 7 = 3 := by
+    apply le_antisymm
     · exact radius_le_half w 7
     · exact (isPalRadius_iff_le_radius (by decide)).mp ⟨by decide, by decide, by decide⟩
-  · have hrad : radius w 9 = 1 := by
-      apply le_antisymm
-      · by_contra hgt
-        have h2 : IsPalRadius w 9 2 := (isPalRadius_iff_le_radius (by decide)).mpr (by omega)
-        exact absurd h2.2.2 (by decide)
-      · exact (isPalRadius_iff_le_radius (by decide)).mp ⟨by decide, by decide, by decide⟩
-    rw [maxPalLen_eq w (by decide), hrad]
-  · have hrad7 : radius w 7 = 3 := by
-      apply le_antisymm
-      · exact radius_le_half w 7
-      · exact (isPalRadius_iff_le_radius (by decide)).mp ⟨by decide, by decide, by decide⟩
-    have hrad9 : radius w 9 = 1 := by
-      apply le_antisymm
-      · by_contra hgt
-        have h2 : IsPalRadius w 9 2 := (isPalRadius_iff_le_radius (by decide)).mpr (by omega)
-        exact absurd h2.2.2 (by decide)
-      · exact (isPalRadius_iff_le_radius (by decide)).mp ⟨by decide, by decide, by decide⟩
-    rw [maxPalLen_eq w (by decide), hrad7, hrad9]
+  have hrad9 : radius w 9 = 1 := by
+    apply le_antisymm
+    · by_contra hgt
+      have h2 : IsPalRadius w 9 2 := (isPalRadius_iff_le_radius (by decide)).mpr (by omega)
+      exact absurd h2.2.2 (by decide)
+    · exact (isPalRadius_iff_le_radius (by decide)).mp ⟨by decide, by decide, by decide⟩
+  refine ⟨w, 3, 14, 4, [0, 2, 0], [1], by decide, by decide, by decide, by decide, by decide,
+    hmax, ?_, by decide, by decide, by decide,
+    by simp only [repeatWord_succ, repeatWord_zero, List.nil_append]; decide, ⟨0, by decide⟩,
+    hrad7, ?_, ?_⟩
+  · rw [maxPalindrome_eq_extract w 17]
+    simp only [maxPalLeft, maxPalRight, hrad17]
+  · rw [maxPalLen_eq w (by decide), hrad9]
+  · rw [maxPalLen_eq w (by decide), hrad7, hrad9]
     decide
 
 /-- **Counterexample to Algorithm 4 midpoint formula** (`main.tex:611-614`):
-in `w = z · ababa · z` (`P = w.extract 1 6`), `e_l = radius w 3 = 0` and `e_r = radius w 11 = 0`
-(and even at gap endpoints `radius w 2 = radius w 12 = 0`), yet at the midpoint `c = 7`,
+in `w = z · ababa · z` (`P = w.extract 1 6`, maximal run `[1, 6)` of minimal period `2`),
+`e_l = radius w 3 = 0` and `e_r = radius w 11 = 0` (and even at gap endpoints
+`radius w 2 = radius w 12 = 0`), yet at the midpoint `c = 7`,
 `maxPalLen w 7 = 7 ≠ 5 = P.length + 2 * min e_l e_r`. -/
 theorem alg_find_ppd_counterexample_midpoint :
     ∃ (w : List (Fin 3)) (i j : ℕ),
-      i < j ∧ j ≤ w.length ∧
-      (w.extract i j).Palindrome ∧ IsPeriod (w.extract i j) 2 ∧
+      i < j ∧ j ≤ w.length ∧ 2 * 2 ≤ j - i ∧
+      (w.extract i j).Palindrome ∧ IsMaximalRun w i j 2 ∧
       radius w (2 * i) = 0 ∧ radius w (2 * i + 1) = 0 ∧
       radius w (2 * j - 1) = 0 ∧ radius w (2 * j) = 0 ∧
       maxPalLen w (i + j) = 7 ∧
       maxPalLen w (i + j) ≠ (j - i) + 2 * min (radius w (2 * i + 1)) (radius w (2 * j - 1)) := by
   let w : List (Fin 3) := [2, 0, 1, 0, 1, 0, 2]
+  have hmin2 : minPeriod (w.extract 1 6) = 2 := by
+    have hP_eq : w.extract 1 6 = [0, 1, 0, 1, 0] := rfl
+    rw [hP_eq]
+    apply le_antisymm
+    · exact minPeriod_le_of_isPeriod (by decide) (by decide)
+    · by_contra hlt
+      have hpos : 0 < minPeriod ([0, 1, 0, 1, 0] : List (Fin 3)) := minPeriod_pos (by decide)
+      have h1 : minPeriod ([0, 1, 0, 1, 0] : List (Fin 3)) = 1 := by omega
+      have hper := isPeriod_minPeriod ([0, 1, 0, 1, 0] : List (Fin 3))
+      rw [isPeriod_iff, h1] at hper
+      exact absurd (hper 0 (by decide)) (by decide)
+  have hmax : IsMaximalRun w 1 6 2 :=
+    ⟨by decide, by decide, by decide, by decide, hmin2, by decide, by decide⟩
   have hr0 : ∀ c ∈ ([2, 3, 11, 12] : List ℕ), radius w c = 0 := by
     intro c hc
     apply Nat.eq_zero_of_le_zero
@@ -485,7 +560,7 @@ theorem alg_find_ppd_counterexample_midpoint :
     apply le_antisymm
     · exact radius_le_half w 7
     · exact (isPalRadius_iff_le_radius (by decide)).mp ⟨by decide, by decide, by decide⟩
-  refine ⟨w, 1, 6, by decide, by decide, by decide, by decide,
+  refine ⟨w, 1, 6, by decide, by decide, by decide, by decide, hmax,
     hr0 2 (by decide), hr0 3 (by decide), hr0 11 (by decide), hr0 12 (by decide),
     by rw [maxPalLen_eq w (by decide), hr7],
     by rw [maxPalLen_eq w (by decide), hr7, hr0 3 (by decide), hr0 11 (by decide)]; decide⟩
@@ -575,16 +650,6 @@ theorem nonCentric_single_P_counterexample (C : ℕ) :
     omega
 
 /-! ## Maximal Periodic Runs and Exact `O(1)` Palindrome Formula -/
-
-/-- A maximal periodic run `[L, R)` of minimal period `d` in `w`: `0 < d`, `2 * d ≤ R - L`,
-`R ≤ w.length`, `IsPeriod (w.extract L R) d`, `d = minPeriod (w.extract L R)`, and neither
-endpoint can extend by 1 while preserving period `d`. -/
-def IsMaximalRun [DecidableEq α] (w : List α) (L R d : ℕ) : Prop :=
-  0 < d ∧ L + 2 * d ≤ R ∧ R ≤ w.length ∧
-  IsPeriod (w.extract L R) d ∧
-  minPeriod (w.extract L R) = d ∧
-  (0 < L → w[L - 1]? ≠ w[L - 1 + d]?) ∧
-  (R < w.length → w[R - d]? ≠ w[R]?)
 
 private theorem isPeriod_extract_iff {w : List α} {L R d : ℕ} (hLR : L ≤ R) (hR : R ≤ w.length) :
     IsPeriod (w.extract L R) d ↔ ∀ i, L ≤ i → i + d < R → w[i]? = w[i + d]? := by

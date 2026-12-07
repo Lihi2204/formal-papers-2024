@@ -1,5 +1,7 @@
 # Attention is a smoothed cubic spline (`arXiv:2408.09624v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zehua Lai, Lek-Heng Lim, and Yucong Liu, *"Attention is a smoothed cubic spline"* (`arXiv:2408.09624v1`).
 
 ## Source & Attribution

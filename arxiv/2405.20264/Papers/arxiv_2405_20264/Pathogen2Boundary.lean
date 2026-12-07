@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clotilde Djuikem, Julien Arino,
-   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v1),
+   "Transmission of multiple pathogens across species", arXiv:2405.20264 (v2),
    https://arxiv.org/abs/2405.20264, DOI: https://doi.org/10.1007/s11538-025-01469-3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Pathogen-2 Boundary Stability at `R_0^2 ≤ 1`: Instability & Case A (`arXiv:2405.20264v1`)
+# Pathogen-2 Boundary Stability at `R_0^2 ≤ 1`: Instability & Case A (`arXiv:2405.20264v2`)
 
 This module provides differential comparison helpers, the unconstrained `ℝ⁴` DFE instability
 witness at `R₀ = 1` (`dfe_not_isLyapunovStable_at_R0_eq_one_witness`), the `2 × 2` spectral bounds

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shlomi Vituri, Meir Feder, "Universal Batch
-   Learning Under The Misspecification Setting", arXiv:2405.07252 (v1),
+   Learning Under The Misspecification Setting", arXiv:2405.07252 (v2),
    https://arxiv.org/abs/2405.07252. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Supervised Misspecified Batch Learning and Universal Mixture Regret
 
 Formalization of Section V-B (`Supervised Batch Learning`, Theorem 6,
-`main.tex:819-941`) of `arXiv:2405.07252v1`.
+`main.tex:819-941`) of `arXiv:2405.07252v2`.
 
 ## Formalization Notes
 
@@ -121,7 +121,7 @@ lemma channelSeqPMF_def [Fintype Y] (N : ℕ) (P_φ : X → PMF Y) (x : Fin N �
 @[simp] lemma channelSeqPMF_apply [Fintype Y] (N : ℕ) (P_φ : X → PMF Y) (x : Fin N → X)
     (y : Fin N → Y) : channelSeqPMF N P_φ x y = ∏ i : Fin N, P_φ (x i) (y i) := rfl
 
-/-- Joint $(X^N, Y^N)$ distribution $P(x^N) P_\phi(y^N \mid x^N)$ (`arXiv:2405.07252v1`, V-B). -/
+/-- Joint $(X^N, Y^N)$ distribution $P(x^N) P_\phi(y^N \mid x^N)$ (`arXiv:2405.07252v2`, V-B). -/
 @[expose] def supJointModel [Fintype X] [Fintype Y] (N : ℕ) (PX : PMF X) (P_φ : X → PMF Y) :
     PMF ((Fin N → X) × (Fin N → Y)) :=
   (iidFeaturePMF N PX).bind fun x ↦ (channelSeqPMF N P_φ x).map fun y ↦ (x, y)
@@ -158,7 +158,7 @@ lemma supCondSetDiv_le_of_mem (PX : PMF X) (P_φ : X → PMF Y) {P_θ : X → PM
     supCondSetDiv PX P_φ Θ ≤ supCondKLDivChannel PX P_φ P_θ := iInf₂_le P_θ hθ
 
 /-- Joint $(X^N, Y^N)$ model pairing `PX` and the $(N - 1)$-prefix of `P_φ` with predictor
-$Q(y_N \mid x^N, y^{N-1})$ (`arXiv:2405.07252v1`, eq. 50). -/
+$Q(y_N \mid x^N, y^{N-1})$ (`arXiv:2405.07252v2`, eq. 50). -/
 @[expose] def supPrefixBindKernel [Fintype X] [Fintype Y] {N : ℕ} (hN : 1 ≤ N)
     (PX : PMF X) (P_φ : X → PMF Y) (Q : ((Fin N → X) × (Fin (N - 1) → Y)) → PMF Y) :
     PMF ((Fin N → X) × (Fin N → Y)) :=
@@ -222,7 +222,7 @@ lemma minimaxSupRegret_def [Fintype X] [Fintype Y] {N : ℕ} (hN : 1 ≤ N)
       ⨆ P_θ ∈ Θ, ⨆ P_φ ∈ Φ, supRegret hN PX P_φ P_θ Q := rfl
 
 /-- Mixture conditional channel probability $\sum_\phi \pi(\phi) P_\phi(y^N \mid x^N)$
-(`arXiv:2405.07252v1`, eq. 53, `main.tex:862`). -/
+(`arXiv:2405.07252v2`, eq. 53, `main.tex:862`). -/
 @[expose] def supMixtureChannelProb {N : ℕ} (p : PMF (X → PMF Y))
     (x : Fin N → X) (y : Fin N → Y) : ℝ≥0∞ :=
   ∑' P_φ : X → PMF Y, p P_φ * ∏ i : Fin N, P_φ (x i) (y i)
@@ -249,7 +249,7 @@ private lemma supMixturePrefixProb_ne_top {N : ℕ} (hN : 1 ≤ N) (p : PMF (X �
     ENNReal.one_lt_top).ne
 
 /-- Bayesian mixture universal supervised predictor $Q_\pi(y_N \mid x^N, y^{N-1})$
-(`arXiv:2405.07252v1`, Theorem 6, eq. 53, `main.tex:862`). -/
+(`arXiv:2405.07252v2`, Theorem 6, eq. 53, `main.tex:862`). -/
 def supMixturePredictor [Fintype Y] [Nonempty Y] {N : ℕ} (hN : 1 ≤ N)
     (p : PMF (X → PMF Y)) (w : (Fin N → X) × (Fin (N - 1) → Y)) : PMF Y :=
   if hden : (∑' P_φ : X → PMF Y,
@@ -502,7 +502,7 @@ private lemma supJointModel_snocSeq_eq_zero_of_prefix_zero [Fintype X] [Fintype 
   exact mul_ne_zero hm.1 hden hpre
 
 /-- **Pythagorean / golden-formula identity for supervised conditional mutual information**:
-$I_\pi(Y_N; \Phi \mid X^N, Y^{N-1}) = E_\pi[D(P_\phi \Vert Q_\pi)]$ (`arXiv:2405.07252v1`,
+$I_\pi(Y_N; \Phi \mid X^N, Y^{N-1}) = E_\pi[D(P_\phi \Vert Q_\pi)]$ (`arXiv:2405.07252v2`,
 eqs. 58--60, `main.tex:918-939`). -/
 theorem supPriorCondMutualInfo_eq_priorExpectation_supCondKLDivPred
     {X Y : Type*} [Fintype X] [Fintype Y] [Nonempty Y]
@@ -804,7 +804,7 @@ private lemma priorExpectation_supCondKLDivPred_ge
 
 /-- **Supervised universal mixture predictor optimality**: for any finitely supported prior `p`,
 `supMixturePredictor hN p` attains `supRegretObjective hN PX Θ p` and minimizes expected
-worst-case regret over all supervised predictors `Q` (`arXiv:2405.07252v1`, Theorem 6,
+worst-case regret over all supervised predictors `Q` (`arXiv:2405.07252v2`, Theorem 6,
 `main.tex:859-864`). -/
 theorem thmSupervised_universal_predictor
     {X Y : Type*} [Fintype X] [Fintype Y] [Nonempty Y]

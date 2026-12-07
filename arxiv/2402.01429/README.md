@@ -1,5 +1,7 @@
 # Prefixes of Stanley's Catalan Paths with Odd Returns to the $x$-Axis
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Helmut Prodinger, *"Prefixes of Stanley's Catalan paths with odd returns to the $x$-axis -- standard version and skew Catalan-Stanley paths"* (`arXiv:2402.01429v1`).
 
 All definitions, lemmas, and theorems in this formalization are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`s. All formalizable definitions, recurrences, generating-function identities, coefficient formulas, and numerical values in `main.tex` (`arXiv:2402.01429v1`) are covered, with statement discrepancies repaired and witnessed by explicit counterexamples in `## Formalization Notes`.

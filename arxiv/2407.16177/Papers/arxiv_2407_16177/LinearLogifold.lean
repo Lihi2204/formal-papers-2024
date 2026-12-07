@@ -26,7 +26,7 @@ positive-measure chart domains, finite discrete targets, and bidirectional measu
 homeomorphisms onto graphs of linear logical functions) and linear logifolds (`LinearLogifold`,
 Definition II.5). Using Theorem II.4 (`exists_countable_linearLogical_cover`), we prove that the
 graph of any measurable function $f : D \to T$ on a finite positive-measure domain $D \subseteq
-\mathbb{R}^n$ naturally carries a linear logifold structure (`linearLogifold_of_measurable_graph`),
+\mathbb{R}^n$ naturally carries a linear logifold structure (`linearLogifoldOfMeasurableGraph`),
 and instantiate it on a concrete non-constant binary measurable function on $(0, 1] \subseteq
 \mathbb{R}^1$ (`exampleLinearLogifold`, `exists_nonempty_linearLogifold`).
 
@@ -40,7 +40,7 @@ and instantiate it on a concrete non-constant binary measurable function on $(0,
 * `Papers.arxiv_2407_16177.LinearLogifoldChart`: local chart of a linear logifold with
   bidirectional measure-preserving homeomorphism (Definition II.5 and Remark II.6).
 * `Papers.arxiv_2407_16177.LinearLogifold`: Definition II.5 (Linear Logifold).
-* `Papers.arxiv_2407_16177.linearLogifold_of_measurable_graph`: canonical linear logifold
+* `Papers.arxiv_2407_16177.linearLogifoldOfMeasurableGraph`: canonical linear logifold
   structure on the graph of a measurable function $f : D \to T$.
 * `Papers.arxiv_2407_16177.exampleLinearLogifold`,
   `Papers.arxiv_2407_16177.exists_nonempty_linearLogifold`: concrete non-vacuity witness on
@@ -50,7 +50,7 @@ and instantiate it on a concrete non-constant binary measurable function on $(0,
 
 * Definition II.5 (`submission.tex`, Section II-A): `LinearLogifoldChart`, `LinearLogifold`.
 * Remark II.6 (`submission.tex`, Section II-A): `functionGraph`, `graphEmbed`, `graphMeasure`,
-  `linearLogifold_of_measurable_graph`.
+  `linearLogifoldOfMeasurableGraph`.
 -/
 
 public section
@@ -361,7 +361,7 @@ Lebesgue-measurable domain $D \subseteq \mathbb{R}^n$ with $0 < \mu(D) < \infty$
 nonempty discrete target space $T$, and any measurable function $f : D \to T$, the dataset graph
 $X = \Gamma(f)$ equipped with the induced graph measure $\mu = \mathrm{graphMeasure}(D, f)$ forms
 a linear logifold with countably many charts. -/
-noncomputable def linearLogifold_of_measurable_graph {n : ℕ}
+noncomputable def linearLogifoldOfMeasurableGraph {n : ℕ}
     {D : Set (Fin n → ℝ)} (hD : MeasurableSet D) (hD_pos : 0 < volume D) (hD_fin : volume D < ⊤)
     {T : Type*} [Finite T] [Nonempty T] [TopologicalSpace T] [DiscreteTopology T]
     [MeasurableSpace T] [DiscreteMeasurableSpace T]
@@ -504,7 +504,7 @@ $(0, 1] \subseteq \mathbb{R}^1$. -/
 noncomputable def exampleLinearLogifold :
     LinearLogifold.{0, 0, 0} (functionGraph exampleUnitDomain exampleBinaryFn)
       (graphMeasure exampleUnitDomain exampleBinaryFn) :=
-  linearLogifold_of_measurable_graph
+  linearLogifoldOfMeasurableGraph
     measurableSet_exampleUnitDomain
     (by rw [volume_exampleUnitDomain]; exact zero_lt_one)
     (by rw [volume_exampleUnitDomain]; exact ENNReal.one_lt_top)

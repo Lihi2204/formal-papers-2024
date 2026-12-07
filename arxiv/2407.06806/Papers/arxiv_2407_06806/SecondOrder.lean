@@ -20,13 +20,13 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
 # Second-Order Moments, Covariance, and Sample Path/Box $L^1$ Bounds
 
-Formalization of the second-order theory (`\eqref{eqNu2}`, `\eqref{eqCov}`), mean identities for
+Formalization of the second-order theory (Eq. (9), Eq. (10)), mean identities for
 centered Lévy measures and antipersistent kernels (`∫ f = 0`), and the 1D and `d`-dimensional
 sample path/box $L^1$ bounds (`main.tex` lines 215–216 and 288) for `arXiv:2407.06806`.
 
 ## Main declarations
 
-* Second-order integrability and covariance (`\eqref{eqNu2}`, `\eqref{eqCov}`):
+* Second-order integrability and covariance (Eq. (9), Eq. (10)):
   `memLp_two_idMovingAverage`, `memLp_two_idMovingAverageReal`,
   `integral_idMovingAverage`, `integral_idMovingAverageReal`,
   `integral_idMovingAverage_of_integral_eq_zero`,
@@ -52,7 +52,7 @@ open scoped ENNReal NNReal ProbabilityTheory Topology
 
 namespace Papers.arxiv_2407_06806
 
-/-! ### Second-order properties, mean, and covariance (`\eqref{eqNu2}`, `\eqref{eqCov}`) -/
+/-! ### Second-order properties, mean, and covariance (Eq. (9), Eq. (10)) -/
 
 section SecondOrderAndCovariance
 
@@ -437,7 +437,7 @@ private lemma idMovingAverage_second_order_gen {E : Type*} [AddGroup E] [Measura
     MeasureTheory.integral_prod_mul (fun x : E ↦ f (-x) * f (t - x)) (fun y : ℝ ↦ y ^ 2),
     mul_comm]
 
-/-- **Square integrability of `X(t)` in `ℝ^d`** (`\eqref{eqNu2}`). -/
+/-- **Square integrability of `X(t)` in `ℝ^d`** (Eq. (9)). -/
 theorem memLp_two_idMovingAverage {d : ℕ} {ν : Measure ℝ} [SigmaFinite ν]
     {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf_meas : Measurable f) (hf1 : Integrable f volume)
     (hf2 : MemLp f 2 volume) (hν1 : Integrable (fun y : ℝ ↦ |y|) ν)
@@ -447,7 +447,7 @@ theorem memLp_two_idMovingAverage {d : ℕ} {ν : Measure ℝ} [SigmaFinite ν]
     hf_meas hf1 hf2 hν1 hν2 t (idMovingAverage_ae_eq_shotNoise hf_meas hf1 hν1 0)
     (idMovingAverage_ae_eq_shotNoise hf_meas hf1 hν1 t)).1
 
-/-- **Square integrability of `X(t)` in `ℝ`** (`\eqref{eqNu2}` for `d = 1`). -/
+/-- **Square integrability of `X(t)` in `ℝ`** (Eq. (9) for `d = 1`). -/
 theorem memLp_two_idMovingAverageReal {ν : Measure ℝ} [SigmaFinite ν]
     {f : ℝ → ℝ} (hf_meas : Measurable f) (hf1 : Integrable f volume)
     (hf2 : MemLp f 2 volume) (hν1 : Integrable (fun y : ℝ ↦ |y|) ν)
@@ -510,7 +510,7 @@ theorem integral_idMovingAverageReal_of_integral_f_eq_zero {ν : Measure ℝ} [S
   rw [integral_idMovingAverageReal hf_meas hf1 hν1 t, shotNoiseDriftReal_def, hf0, zero_mul,
     zero_mul, sub_zero]
 
-/-- **Covariance function of `X(t)` in `ℝ^d`** (`\eqref{eqCov}`). -/
+/-- **Covariance function of `X(t)` in `ℝ^d`** (Eq. (10)). -/
 theorem covariance_idMovingAverage {d : ℕ} {ν : Measure ℝ} [SigmaFinite ν]
     {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf_meas : Measurable f) (hf1 : Integrable f volume)
     (hf2 : MemLp f 2 volume) (hν1 : Integrable (fun y : ℝ ↦ |y|) ν)
@@ -521,7 +521,7 @@ theorem covariance_idMovingAverage {d : ℕ} {ν : Measure ℝ} [SigmaFinite ν]
     hf_meas hf1 hf2 hν1 hν2 t (idMovingAverage_ae_eq_shotNoise hf_meas hf1 hν1 0)
     (idMovingAverage_ae_eq_shotNoise hf_meas hf1 hν1 t)).2
 
-/-- **Covariance function of `X(t)` in `ℝ`** (`\eqref{eqCov}` for `d = 1`). -/
+/-- **Covariance function of `X(t)` in `ℝ`** (Eq. (10) for `d = 1`). -/
 theorem covariance_idMovingAverageReal {ν : Measure ℝ} [SigmaFinite ν]
     {f : ℝ → ℝ} (hf_meas : Measurable f) (hf1 : Integrable f volume)
     (hf2 : MemLp f 2 volume) (hν1 : Integrable (fun y : ℝ ↦ |y|) ν)
@@ -533,7 +533,7 @@ theorem covariance_idMovingAverageReal {ν : Measure ℝ} [SigmaFinite ν]
     hf_meas hf1 hf2 hν1 hν2 t (idMovingAverageReal_ae_eq_shotNoise hf_meas hf1 hν1 0)
     (idMovingAverageReal_ae_eq_shotNoise hf_meas hf1 hν1 t)).2
 
-/-- **Product expectation `𝔼[X(0) X(t)]` for centered `X` in `ℝ^d`** (`\eqref{eqCov}`). -/
+/-- **Product expectation `𝔼[X(0) X(t)]` for centered `X` in `ℝ^d`** (Eq. (10)). -/
 theorem integral_mul_idMovingAverage_of_centered {d : ℕ} {ν : Measure ℝ} [SigmaFinite ν]
     {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf_meas : Measurable f) (hf1 : Integrable f volume)
     (hf2 : MemLp f 2 volume) (hν1 : Integrable (fun y : ℝ ↦ |y|) ν)

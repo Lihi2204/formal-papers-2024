@@ -1,5 +1,7 @@
 # The Connectivity and Phase Transition in Inhomogeneous Random Graphs of Finite Types (`arXiv:2411.02898v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 (`v4.36.0`, `module` system) formalization of Hamin Jung's paper *"The connectivity and phase transition in inhomogeneous random graphs of finite types"* (`arXiv:2411.02898v1`, `MultiGraph.tex`) inside namespace `Papers.arxiv_2411_02898`, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All compiled definitions, constructions, lemmas, propositions, theorems, and corollaries in `MultiGraph.tex` (`arXiv:2411.02898v1`) are proved without external axioms, and minor statement/proof adjustments identified during formalization are documented with explicit counterexample witnesses and sharp repairs in `## Formalization Notes` below.

@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2410.14116"
     source_category: "arxiv"
     arxiv: "2410.14116"
-    arxiv_version: "v1"
+    arxiv_version: "v6"
     submitted_date: "2026-07-23"
     updated_date: "2026-07-24"
     venue: "arXiv eess.SY (2026)"

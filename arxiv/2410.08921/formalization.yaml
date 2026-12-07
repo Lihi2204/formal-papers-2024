@@ -26,6 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2410.08921"
     source_category: "arxiv"
     arxiv: "2410.08921"
+    arxiv_version: "v2"
     doi: "10.1112/blms.70195"
     venue: "Bulletin of the London Mathematical Society"
     language: "en"

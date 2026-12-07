@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Supporting module for the Lean 4 formalization of Michele Caprio, "Optimal Transport for
-   $ε$-Contaminated Credal Sets: To the Memory of Sayan Mukherjee", arXiv:2410.03267 (v1),
+   $ε$-Contaminated Credal Sets: To the Memory of Sayan Mukherjee", arXiv:2410.03267 (v3),
    https://arxiv.org/abs/2410.03267. Licensed under Apache-2.0.
 -/
 

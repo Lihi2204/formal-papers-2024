@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Reiher and Sofia Zotova,
-   "Large sum-free sets in finite vector spaces I", arXiv:2408.11232 (v1),
+   "Large sum-free sets in finite vector spaces I", arXiv:2408.11232 (v2),
    https://arxiv.org/abs/2408.11232. Original paper copyright (c) 2024 Christian Reiher and
    Sofia Zotova, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Papers.arxiv_2408_11232.KneserConsequences
 # First Steps: Extremal Sum-Free Cuboids, One-Dimensional Classification, and Middle-Third Structure
 
 This module formalizes Section 3 (`First steps`) of Christian Reiher and Sofia
-Zotova, *Large sum-free sets in finite vector spaces I* (`arXiv:2408.11232v1`):
+Zotova, *Large sum-free sets in finite vector spaces I* (`arXiv:2408.11232v2`):
 
 1. **Classification of $\widetilde{\mathrm{SF}}_0(\mathbb{F}_p^n)$ when $p \equiv 2 \pmod{3}$**:
    Using Vosper's theorem in dimension $1$ and the codimension-one Kneser stability theorem in
@@ -80,7 +80,7 @@ Zotova, *Large sum-free sets in finite vector spaces I* (`arXiv:2408.11232v1`):
 ## Source correspondence
 
 Formalizes Section 3 (`\label{sec:3}`, lines 670--896) of `main.tex`
-(`arXiv:2408.11232v1`):
+(`arXiv:2408.11232v2`):
 - `\label{lem:5}`: `ZMod.isAddAutIso_iff_exists_mul_image`,
   `ZMod.isAddAutSubiso_iff_exists_mul_image`, `ZMod.isAddAutIso_iccSet_middle_of_isSumFree`,
   `ZMod.exists_mul_image_eq_iccSet_middle_of_isSumFree`, `ZMod.sumFreeHierarchyCard_zero`,

@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2408_05984.GreedyUniversalCycle
+public import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fin.Rev
 import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.Tactic.FinCases
@@ -18,45 +19,52 @@ import Mathlib.Tactic.FinCases
 /-!
 # Row-Complement Family of Universal Cycles for Multi-Dimensional Permutations
 
-This module formalizes Remark 2.7 and the accompanying $U_{3;3}$
-illustrations and non-universal-cycle counterexamples from Section 2 of Sergey Kitaev and Dun Qiu,
+This module formalizes Remark 2.7 and the accompanying $U_{3;3}$, $U_3 = 142342$, and
+non-universal-cycle counterexamples from Sections 1.6 and 2 of Sergey Kitaev and Dun Qiu,
 *"On a family of universal cycles for multi-dimensional permutations"* (`arXiv:2408.05984`), under
 standard Lean axioms:
 
 1. **Row-complementation and preservation of universal cycles (Section 2, Remark 2.7)**:
    `WordMatrix.rowComplement U mask` complements the rows of an $r \times L$ word matrix `U`
-   selected by `mask : Fin r → Bool` by replacing each standardized rank $x \in \{0, \dots, L - 1\}$
-   with $(L - 1) - x$ (swapping the smallest letter with the largest letter, the second smallest
-   with the second largest, and so on). We prove that row-complementation preserves row distinctness
-   (`WordMatrix.hasDistinctRows_rowComplement`), acts on cyclic $n$-window reduced forms by
-   left-multiplying selected rows by `Fin.revPerm` (`WordMatrix.red_cyclicWindow_rowComplement`),
-   and preserves the universal cycle property (`IsMultiDimPermUniversalCycle.rowComplement`).
+   selected by `mask : Fin r → Bool` by sorting the distinct letters appearing in each selected row
+   and swapping the smallest letter with the largest letter, the second smallest with the second
+   largest, and so on (leaving unselected rows unchanged). We prove that row-complementation
+   preserves row distinctness (`WordMatrix.hasDistinctRows_rowComplement`), acts on cyclic
+   $n$-window reduced forms by left-multiplying selected rows by `Fin.revPerm`
+   (`WordMatrix.red_cyclicWindow_rowComplement`), and preserves the universal cycle property on any
+   universal cycle (`IsMultiDimPermUniversalCycle.rowComplement`), including words with globally
+   repeated letters such as $U_3 = 142342$ (`exampleUCycle142342`,
+   `exampleUCycle142342_isUniversalCycle`, `exampleUCycle142342_rowComplement`).
 2. **Cardinality $2^{d-1}$ of the greedy u-cycle family (Section 2, Remark 2.7)**:
-   For $d \ge 2$ and $n \ge 2$, $L = (n!)^{d-1}$ is even, so $(L - 1) - x \ne x$ for every
-   $x < L$. Consequently, the $2^{d-1}$ row-complements of any row-distinct $(d - 1) \times L$ word
-   matrix already have pairwise distinct prefixes of length $n - 1$
-   (`rowComplement_prefix_injective`), yielding $2^{d-1}$ distinct universal cycles when applied to
-   `greedyCycle d n hn` (`rowComplement_greedyCycle_injective`, `card_greedyCycleFamily`).
+   For $d \ge 2$ and $n \ge 2$, $L = (n!)^{d-1}$ is even, so on any row-distinct
+   $(d - 1) \times L$ word matrix every row has $L$ distinct letters and no entry is fixed by
+   row-complementation. Consequently, the $2^{d-1}$ row-complements already have pairwise distinct
+   prefixes of length $n - 1$ (`rowComplement_prefix_injective`), yielding $2^{d-1}$ distinct
+   universal cycles when applied to `greedyCycle d n hn` (`rowComplement_greedyCycle_injective`,
+   `card_greedyCycleFamily`).
 3. **Explicit $U_{3;3}$ illustration and negative witnesses for row reversal and cyclic shift**:
    We verify the explicit $2 \times 36$ universal cycle $U_{3;3}$ from Section 2
    (`exampleUCycle33_isUniversalCycle`), confirm that complementing its second row yields the
-   explicit matrix displayed after Remark 2.7 (`exampleUCycle33_rowComplement_snd`), and prove that
+   exact matrix displayed after Remark 2.7 (`exampleUCycle33_rowComplement_snd`), and prove that
    reversing row 1 (`exampleUCycle33_rowReverse_not_ucycle`) or cyclically shifting row 1 by 1
    (`exampleUCycle33_rowCyclicShift_not_ucycle`) fails to produce a universal cycle for
    $3$-dimensional $3$-permutations.
 
 ## Main declarations
 
-- `WordMatrix.rowComplement`, `WordMatrix.hasDistinctRows_rowComplement`,
-  `WordMatrix.red_cyclicWindow_rowComplement`, `IsMultiDimPermUniversalCycle.rowComplement`
+- `WordMatrix.rowComplement`, `WordMatrix.rowComplement_apply_lt_iff_of_mask`,
+  `WordMatrix.rowComplement_apply_of_not_mask`, `WordMatrix.rowComplement_apply_eq_iff`,
+  `WordMatrix.hasDistinctRows_rowComplement`, `WordMatrix.red_cyclicWindow_rowComplement`,
+  `IsMultiDimPermUniversalCycle.rowComplement`
 - `rowComplement_prefix_injective`, `rowComplement_greedyCycle_injective`, `card_greedyCycleFamily`
 - `exampleUCycle33`, `exampleUCycle33ComplementSnd`, `exampleUCycle33_isUniversalCycle`,
   `exampleUCycle33_rowComplement_snd`
+- `exampleUCycle142342`, `exampleUCycle142342_isUniversalCycle`, `exampleUCycle142342_rowComplement`
 - `WordMatrix.rowReverse`, `WordMatrix.rowCyclicShift`,
   `exampleUCycle33_rowReverse_not_ucycle`, `exampleUCycle33_rowCyclicShift_not_ucycle`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_05984
 
@@ -64,43 +72,187 @@ open Finset Function
 
 section RowComplementAndUniversalCycles
 
-/-- Complement the rows of an $r \times L$ word matrix `U` selected by `mask : Fin r → Bool`,
-replacing each standardized entry $x \in \{0, \dots, L - 1\}$ in a selected row by $(L - 1) - x$
-and leaving unselected rows in standardized form. -/
+/-- Complement the rows of an $r \times L$ word matrix `U` selected by `mask : Fin r → Bool` by
+swapping the smallest letter with the largest letter, the next smallest with the next largest,
+and so on within each selected row (leaving unselected rows unchanged). -/
 def WordMatrix.rowComplement {r L : ℕ} (U : WordMatrix r L ℕ) (mask : Fin r → Bool) :
     WordMatrix r L ℕ :=
-  fun j c ↦ if mask j then (L - 1) - (U.red j c).1 else (U.red j c).1
+  fun j c ↦
+    if mask j then
+      let S := (Finset.univ.image (U j)).sort (· ≤ ·)
+      let idx := S.length - 1 - S.idxOf (U j c)
+      if h : idx < S.length then S[idx] else U j c
+    else U j c
 
 lemma WordMatrix.rowComplement_def {r L : ℕ} (U : WordMatrix r L ℕ) (mask : Fin r → Bool) :
     U.rowComplement mask =
-      fun j c ↦ if mask j then (L - 1) - (U.red j c).1 else (U.red j c).1 := rfl
+      fun j c ↦
+        if mask j then
+          let S := (Finset.univ.image (U j)).sort (· ≤ ·)
+          let idx := S.length - 1 - S.idxOf (U j c)
+          if h : idx < S.length then S[idx] else U j c
+        else U j c := by
+  rfl
 
 @[simp, grind =]
 theorem WordMatrix.rowComplement_apply {r L : ℕ} (U : WordMatrix r L ℕ) (mask : Fin r → Bool)
     (j : Fin r) (c : Fin L) :
-    U.rowComplement mask j c = if mask j then (L - 1) - (U.red j c).1 else (U.red j c).1 := rfl
+    U.rowComplement mask j c =
+      if mask j then
+        let S := (Finset.univ.image (U j)).sort (· ≤ ·)
+        let idx := S.length - 1 - S.idxOf (U j c)
+        if h : idx < S.length then S[idx] else U j c
+      else U j c := by
+  rfl
+
+private lemma sort_pairwise_lt (A : Finset ℕ) : (A.sort (· ≤ ·)).Pairwise (· < ·) := by
+  have hle : (A.sort (· ≤ ·)).Pairwise (· ≤ ·) := Finset.pairwise_sort A (· ≤ ·)
+  have hne : (A.sort (· ≤ ·)).Pairwise (· ≠ ·) := Finset.sort_nodup A (· ≤ ·)
+  exact (hle.and hne).imp fun {a b} ⟨hab, hne'⟩ ↦ lt_of_le_of_ne hab hne'
+
+private lemma sort_getElem_lt_iff {A : Finset ℕ} {i j : ℕ}
+    (hi : i < (A.sort (· ≤ ·)).length) (hj : j < (A.sort (· ≤ ·)).length) :
+    (A.sort (· ≤ ·))[i] < (A.sort (· ≤ ·))[j] ↔ i < j := by
+  have hpw := List.pairwise_iff_getElem.mp (sort_pairwise_lt A)
+  refine ⟨fun hlt ↦ ?_, fun hij ↦ hpw i j hi hj hij⟩
+  rcases lt_trichotomy i j with hij | rfl | hji
+  · exact hij
+  · exact absurd hlt (lt_irrefl _)
+  · exact absurd (hpw j i hj hi hji) (lt_asymm hlt)
+
+private lemma sort_getElem_eq_iff {A : Finset ℕ} {i j : ℕ}
+    (hi : i < (A.sort (· ≤ ·)).length) (hj : j < (A.sort (· ≤ ·)).length) :
+    (A.sort (· ≤ ·))[i] = (A.sort (· ≤ ·))[j] ↔ i = j := by
+  refine ⟨fun heq ↦ ?_, fun h ↦ by subst h; rfl⟩
+  rcases lt_trichotomy i j with hij | heq' | hji
+  · exact absurd heq (ne_of_lt ((sort_getElem_lt_iff hi hj).mpr hij))
+  · exact heq'
+  · exact absurd heq.symm (ne_of_lt ((sort_getElem_lt_iff hj hi).mpr hji))
+
+private lemma sort_idxOf_eq_card_lt {A : Finset ℕ} {x : ℕ} (hx : x ∈ A) :
+    (A.sort (· ≤ ·)).idxOf x = #{y ∈ A | y < x} := by
+  let S := A.sort (· ≤ ·)
+  have hxS : x ∈ S := (Finset.mem_sort (· ≤ ·)).mpr hx
+  have hltS : S.idxOf x < S.length := List.idxOf_lt_length_of_mem hxS
+  have hget : S[S.idxOf x] = x := List.getElem_idxOf hltS
+  have hbij : #{y ∈ A | y < x} =
+      (Finset.univ.filter fun t : Fin S.length ↦ t.1 < S.idxOf x).card := by
+    refine Finset.card_bij (fun y hy ↦ ⟨S.idxOf y, List.idxOf_lt_length_of_mem
+        ((Finset.mem_sort (· ≤ ·)).mpr (Finset.mem_filter.mp hy).1)⟩) ?_ ?_ ?_
+    · intro y hy
+      rw [Finset.mem_filter] at hy ⊢
+      refine ⟨Finset.mem_univ _, ?_⟩
+      have hyS : y ∈ S := (Finset.mem_sort (· ≤ ·)).mpr hy.1
+      have hlt_y : S.idxOf y < S.length := List.idxOf_lt_length_of_mem hyS
+      rw [← sort_getElem_lt_iff hlt_y hltS, List.getElem_idxOf hlt_y, hget]
+      exact hy.2
+    · intro y₁ hy₁ y₂ hy₂ h
+      have h1S : y₁ ∈ S := (Finset.mem_sort (· ≤ ·)).mpr (Finset.mem_filter.mp hy₁).1
+      have h2S : y₂ ∈ S := (Finset.mem_sort (· ≤ ·)).mpr (Finset.mem_filter.mp hy₂).1
+      have hidx : S.idxOf y₁ = S.idxOf y₂ := congrArg Fin.val h
+      have he1 := List.getElem_idxOf (List.idxOf_lt_length_of_mem h1S)
+      have he2 := List.getElem_idxOf (List.idxOf_lt_length_of_mem h2S)
+      rw [← he1, ← he2]
+      simp only [hidx]
+    · intro t ht
+      rw [Finset.mem_filter] at ht
+      refine ⟨S[t.1], Finset.mem_filter.mpr
+        ⟨(Finset.mem_sort (· ≤ ·)).mp (List.getElem_mem t.2), ?_⟩, ?_⟩
+      · have hlt : S[t.1] < S[S.idxOf x] := (sort_getElem_lt_iff t.2 hltS).mpr ht.2
+        rwa [hget] at hlt
+      · apply Fin.ext
+        have ht_mem : S[t.1] ∈ S := List.getElem_mem t.2
+        have ht_lt := List.idxOf_lt_length_of_mem ht_mem
+        exact (sort_getElem_eq_iff ht_lt t.2).mp (List.getElem_idxOf ht_lt)
+  rw [hbij]
+  have hfilt : (Finset.univ.filter fun t : Fin S.length ↦ t.1 < S.idxOf x) =
+      Finset.Iio ⟨S.idxOf x, hltS⟩ := by
+    ext t
+    simp [Fin.lt_def]
+  rw [hfilt, Fin.card_Iio]
+
+private lemma sort_complement_eq {A : Finset ℕ} {x y : ℕ} (hx : x ∈ A) (hy : y ∈ A)
+    (hcard : #{z ∈ A | z < y} + #{z ∈ A | z < x} + 1 = A.card) :
+    let S := A.sort (· ≤ ·)
+    let idx := S.length - 1 - S.idxOf x
+    (if h : idx < S.length then S[idx] else x) = y := by
+  dsimp only
+  set S := A.sort (· ≤ ·)
+  have hxS : x ∈ S := (Finset.mem_sort (· ≤ ·)).mpr hx
+  have hyS : y ∈ S := (Finset.mem_sort (· ≤ ·)).mpr hy
+  have hlt_x : S.idxOf x < S.length := List.idxOf_lt_length_of_mem hxS
+  have hlt_y : S.idxOf y < S.length := List.idxOf_lt_length_of_mem hyS
+  have hlen : S.length = A.card := Finset.length_sort (· ≤ ·)
+  have heq_idx : S.length - 1 - S.idxOf x = S.idxOf y := by
+    have hx' : S.idxOf x = #{z ∈ A | z < x} := sort_idxOf_eq_card_lt hx
+    have hy' : S.idxOf y = #{z ∈ A | z < y} := sort_idxOf_eq_card_lt hy
+    omega
+  split_ifs with hidx
+  · have hget_y : S[S.idxOf y] = y := List.getElem_idxOf hlt_y
+    rw [← hget_y]
+    simp only [heq_idx]
+  · exfalso
+    omega
+
+/-- On complemented rows (`mask j = true`), `WordMatrix.rowComplement` reverses strict order. -/
+theorem WordMatrix.rowComplement_apply_lt_iff_of_mask {r L : ℕ} (U : WordMatrix r L ℕ)
+    {mask : Fin r → Bool} {j : Fin r} (hm : mask j = true) (c₁ c₂ : Fin L) :
+    U.rowComplement mask j c₁ < U.rowComplement mask j c₂ ↔ U j c₂ < U j c₁ := by
+  simp only [WordMatrix.rowComplement_apply, hm, ↓reduceIte]
+  set S := (Finset.univ.image (U j)).sort (· ≤ ·)
+  have h1S : U j c₁ ∈ S :=
+    (Finset.mem_sort (· ≤ ·)).mpr (Finset.mem_image_of_mem _ (Finset.mem_univ c₁))
+  have h2S : U j c₂ ∈ S :=
+    (Finset.mem_sort (· ≤ ·)).mpr (Finset.mem_image_of_mem _ (Finset.mem_univ c₂))
+  have hlt1 : S.idxOf (U j c₁) < S.length := List.idxOf_lt_length_of_mem h1S
+  have hlt2 : S.idxOf (U j c₂) < S.length := List.idxOf_lt_length_of_mem h2S
+  split_ifs with h1 h2
+  · rw [sort_getElem_lt_iff h1 h2]
+    have hidx_lt : S.idxOf (U j c₂) < S.idxOf (U j c₁) ↔ U j c₂ < U j c₁ := by
+      rw [← sort_getElem_lt_iff hlt2 hlt1, List.getElem_idxOf hlt2, List.getElem_idxOf hlt1]
+    rw [← hidx_lt]
+    omega
+  · exfalso; omega
+  · exfalso; omega
+  · exfalso; omega
+
+/-- On uncomplemented rows (`mask j = false`), `WordMatrix.rowComplement` leaves entries
+unchanged. -/
+theorem WordMatrix.rowComplement_apply_of_not_mask {r L : ℕ} (U : WordMatrix r L ℕ)
+    {mask : Fin r → Bool} {j : Fin r} (hm : mask j = false) (c : Fin L) :
+    U.rowComplement mask j c = U j c := by
+  simp [WordMatrix.rowComplement_apply, hm]
+
+/-- Within every row, `WordMatrix.rowComplement` preserves entry equality and distinctness. -/
+theorem WordMatrix.rowComplement_apply_eq_iff {r L : ℕ} (U : WordMatrix r L ℕ)
+    (mask : Fin r → Bool) (j : Fin r) (c₁ c₂ : Fin L) :
+    U.rowComplement mask j c₁ = U.rowComplement mask j c₂ ↔ U j c₁ = U j c₂ := by
+  by_cases hm : mask j
+  · simp only [WordMatrix.rowComplement_apply, hm, ↓reduceIte]
+    set S := (Finset.univ.image (U j)).sort (· ≤ ·)
+    have h1S : U j c₁ ∈ S :=
+      (Finset.mem_sort (· ≤ ·)).mpr (Finset.mem_image_of_mem _ (Finset.mem_univ c₁))
+    have h2S : U j c₂ ∈ S :=
+      (Finset.mem_sort (· ≤ ·)).mpr (Finset.mem_image_of_mem _ (Finset.mem_univ c₂))
+    have hlt1 : S.idxOf (U j c₁) < S.length := List.idxOf_lt_length_of_mem h1S
+    have hlt2 : S.idxOf (U j c₂) < S.length := List.idxOf_lt_length_of_mem h2S
+    split_ifs with h1 h2
+    · rw [sort_getElem_eq_iff h1 h2]
+      have hidx_eq : S.idxOf (U j c₁) = S.idxOf (U j c₂) ↔ U j c₁ = U j c₂ := by
+        rw [← sort_getElem_eq_iff hlt1 hlt2, List.getElem_idxOf hlt1, List.getElem_idxOf hlt2]
+      rw [← hidx_eq]
+      omega
+    · exfalso; omega
+    · exfalso; omega
+    · exfalso; omega
+  · have hmf : mask j = false := Bool.eq_false_iff.mpr hm
+    simp [WordMatrix.rowComplement_apply, hmf]
 
 /-- Row-complementation preserves the property of having distinct elements in each row. -/
 theorem WordMatrix.hasDistinctRows_rowComplement {r L : ℕ} {U : WordMatrix r L ℕ}
     (hU : U.HasDistinctRows) (mask : Fin r → Bool) :
-    (U.rowComplement mask).HasDistinctRows := by
-  intro j c₁ c₂ heq
-  by_contra hne
-  have hlt_or : U j c₁ < U j c₂ ∨ U j c₂ < U j c₁ :=
-    lt_or_gt_of_ne fun hval ↦ hne (hU j hval)
-  rcases hlt_or with h12 | h21
-  · have hr : (U.red j c₁).1 < (U.red j c₂).1 :=
-      (WordMatrix.red_apply_lt_iff_of_injective (hU j) c₁ c₂).mpr h12
-    have hb₁ := (U.red j c₁).2
-    have hb₂ := (U.red j c₂).2
-    simp only [WordMatrix.rowComplement_apply] at heq
-    split_ifs at heq with hm <;> omega
-  · have hr : (U.red j c₂).1 < (U.red j c₁).1 :=
-      (WordMatrix.red_apply_lt_iff_of_injective (hU j) c₂ c₁).mpr h21
-    have hb₁ := (U.red j c₁).2
-    have hb₂ := (U.red j c₂).2
-    simp only [WordMatrix.rowComplement_apply] at heq
-    split_ifs at heq with hm <;> omega
+    (U.rowComplement mask).HasDistinctRows :=
+  fun j _ _ heq ↦ hU j ((WordMatrix.rowComplement_apply_eq_iff U mask j _ _).mp heq)
 
 /-- When row `j` of `U` has distinct elements, the standardized value `(U.red j c).1` equals the
 number of entries in row `j` strictly smaller than `U j c`. -/
@@ -120,25 +272,16 @@ theorem WordMatrix.red_val_eq_card_lt {r L : ℕ} {U : WordMatrix r L ℕ}
     Fin.ext (by simpa [Fin.ext_iff] using congrArg Fin.val ((U.red j).symm.injective h))),
     Finset.card_univ, Fintype.card_fin]
 
-/-- Complementing rows of a row-distinct word matrix `U` acts on the reduced form of every cyclic
-$n$-window (for `n ≤ L`) by left-multiplying each complemented row by `Fin.revPerm`. -/
-theorem WordMatrix.red_cyclicWindow_rowComplement {d n L : ℕ} (hL : 0 < L) (hnL : n ≤ L)
-    {U : WordMatrix (d - 1) L ℕ} (hU : U.HasDistinctRows) (mask : Fin (d - 1) → Bool) (k : ℕ) :
+/-- Complementing rows of a word matrix `U` acts on the reduced form of any cyclic $n$-window
+having distinct row entries by left-multiplying each complemented row by `Fin.revPerm`. -/
+theorem WordMatrix.red_cyclicWindow_rowComplement {d n L : ℕ} (hL : 0 < L)
+    {U : WordMatrix (d - 1) L ℕ} (k : ℕ)
+    (hwinU : (U.cyclicWindow k n hL).HasDistinctRows) (mask : Fin (d - 1) → Bool) :
     ((U.rowComplement mask).cyclicWindow k n hL).red =
       fun j ↦ if mask j then Fin.revPerm * ((U.cyclicWindow k n hL).red j)
               else (U.cyclicWindow k n hL).red j := by
-  have hc_inj : ∀ i₁ i₂ : Fin n,
-      (⟨(k + i₁.1) % L, Nat.mod_lt _ hL⟩ : Fin L) =
-        ⟨(k + i₂.1) % L, Nat.mod_lt _ hL⟩ → i₁ = i₂ := by
-    intro i₁ i₂ h
-    have hmod : k + i₁.1 ≡ k + i₂.1 [MOD L] := congrArg Fin.val h
-    have hmod' : i₁.1 ≡ i₂.1 [MOD L] := Nat.ModEq.add_left_cancel' k hmod
-    rw [Nat.ModEq, Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at hmod'
-    exact Fin.ext hmod'
-  have hwinU : (U.cyclicWindow k n hL).HasDistinctRows :=
-    fun j i₁ i₂ h ↦ hc_inj i₁ i₂ (hU j h)
   have hwinC : ((U.rowComplement mask).cyclicWindow k n hL).HasDistinctRows :=
-    fun j i₁ i₂ h ↦ hc_inj i₁ i₂ (U.hasDistinctRows_rowComplement hU mask j h)
+    fun j i₁ i₂ heq ↦ hwinU j ((WordMatrix.rowComplement_apply_eq_iff U mask j _ _).mp heq)
   symm
   apply WordMatrix.eq_red_of_lt_iff
   intro j i₁ i₂
@@ -151,19 +294,12 @@ theorem WordMatrix.red_cyclicWindow_rowComplement {d n L : ℕ} (hL : 0 < L) (hn
   let c₂ : Fin L := ⟨(k + i₂.1) % L, Nat.mod_lt _ hL⟩
   by_cases hm : mask j
   · simp only [hm, ↓reduceIte, Equiv.Perm.mul_apply, Fin.revPerm_apply, Fin.rev_lt_rev,
+      WordMatrix.red_apply_lt_iff_of_injective (hwinU j), WordMatrix.cyclicWindow_apply]
+    exact (WordMatrix.rowComplement_apply_lt_iff_of_mask U hm c₁ c₂).symm
+  · have hmf : mask j = false := Bool.eq_false_iff.mpr hm
+    simp only [hmf, Bool.false_eq_true, ↓reduceIte,
       WordMatrix.red_apply_lt_iff_of_injective (hwinU j), WordMatrix.cyclicWindow_apply,
-      WordMatrix.rowComplement_apply]
-    change U j c₂ < U j c₁ ↔ (L - 1) - (U.red j c₁).1 < (L - 1) - (U.red j c₂).1
-    rw [← WordMatrix.red_apply_lt_iff_of_injective (hU j) c₂ c₁]
-    have hb₁ := (U.red j c₁).2
-    have hb₂ := (U.red j c₂).2
-    change (U.red j c₂).1 < (U.red j c₁).1 ↔ (L - 1) - (U.red j c₁).1 < (L - 1) - (U.red j c₂).1
-    omega
-  · simp only [hm, Bool.false_eq_true, ↓reduceIte,
-      WordMatrix.red_apply_lt_iff_of_injective (hwinU j), WordMatrix.cyclicWindow_apply,
-      WordMatrix.rowComplement_apply]
-    change U j c₁ < U j c₂ ↔ (U.red j c₁).1 < (U.red j c₂).1
-    exact (WordMatrix.red_apply_lt_iff_of_injective (hU j) c₁ c₂).symm
+      WordMatrix.rowComplement_apply_of_not_mask U hmf]
 
 /-- **Remark 2.7 (Row-complementation preserves universal cycles)**: complementing any subset of
 rows of a universal cycle `U` for $d$-dimensional $n$-permutations yields another universal cycle
@@ -172,43 +308,31 @@ theorem IsMultiDimPermUniversalCycle.rowComplement {d n L : ℕ} {U : WordMatrix
     (hU : IsMultiDimPermUniversalCycle d n U) (mask : Fin (d - 1) → Bool) :
     IsMultiDimPermUniversalCycle d n (U.rowComplement mask) := by
   obtain ⟨hL, hdist, hbij⟩ := hU
-  refine ⟨hL, U.hasDistinctRows_rowComplement hdist mask, ?_⟩
   have hL_pos : 0 < L := by
     have := Nat.factorial_pos n
     exact hL ▸ Nat.pow_pos this
-  by_cases hd : 2 ≤ d
-  · have hnL : n ≤ L := by
-      calc n ≤ n.factorial := Nat.self_le_factorial n
-        _ = (n.factorial) ^ 1 := (pow_one _).symm
-        _ ≤ (n.factorial) ^ (d - 1) := Nat.pow_le_pow_right (Nat.factorial_pos n) (by omega)
-        _ = L := hL.symm
-    let act (P : MultiDimPerm d n) : MultiDimPerm d n :=
-      fun j ↦ if mask j then Fin.revPerm * P j else P j
-    have hact_inv : Function.Involutive act := by
-      intro P
-      funext j
-      dsimp only [act]
-      split_ifs with hm
-      · ext x
-        simp
-      · rfl
-    have hcomp :
-        (fun k : Fin ((n.factorial) ^ (d - 1)) ↦
-          ((U.rowComplement mask).cyclicWindow k.1 n hL_pos).red) =
-        act ∘ (fun k : Fin ((n.factorial) ^ (d - 1)) ↦ (U.cyclicWindow k.1 n hL_pos).red) := by
-      funext k
-      exact WordMatrix.red_cyclicWindow_rowComplement hL_pos hnL hdist mask k.1
-    rw [hcomp]
-    exact hact_inv.bijective.comp hbij
-  · have hd0 : d - 1 = 0 := by omega
-    have hfun :
-        (fun k : Fin ((n.factorial) ^ (d - 1)) ↦
-          ((U.rowComplement mask).cyclicWindow k.1 n hL_pos).red) =
-        (fun k : Fin ((n.factorial) ^ (d - 1)) ↦ (U.cyclicWindow k.1 n hL_pos).red) := by
-      funext k j
-      exact Fin.elim0 (hd0 ▸ j)
-    rw [hfun]
-    exact hbij
+  have hdistC : ∀ k : Fin ((n.factorial) ^ (d - 1)),
+      ((U.rowComplement mask).cyclicWindow k.1 n hL_pos).HasDistinctRows :=
+    fun k j _ _ heq ↦ hdist k j ((WordMatrix.rowComplement_apply_eq_iff U mask j _ _).mp heq)
+  refine ⟨hL, hdistC, ?_⟩
+  let act (P : MultiDimPerm d n) : MultiDimPerm d n :=
+    fun j ↦ if mask j then Fin.revPerm * P j else P j
+  have hact_inv : Function.Involutive act := by
+    intro P
+    funext j
+    dsimp only [act]
+    split_ifs with hm
+    · ext x
+      simp
+    · rfl
+  have hcomp :
+      (fun k : Fin ((n.factorial) ^ (d - 1)) ↦
+        ((U.rowComplement mask).cyclicWindow k.1 n hL_pos).red) =
+      act ∘ (fun k : Fin ((n.factorial) ^ (d - 1)) ↦ (U.cyclicWindow k.1 n hL_pos).red) := by
+    funext k
+    exact WordMatrix.red_cyclicWindow_rowComplement hL_pos k.1 (hdist k) mask
+  rw [hcomp]
+  exact hact_inv.bijective.comp hbij
 
 end RowComplementAndUniversalCycles
 
@@ -238,16 +362,32 @@ theorem rowComplement_prefix_injective {d n L : ℕ} (hd : 2 ≤ d) (hn : 2 ≤ 
   let c₀ : Fin L := ⟨0, by
     have := Nat.pow_pos (Nat.factorial_pos n) (n := d - 1)
     omega⟩
+  set A := Finset.univ.image (U j)
+  set S := A.sort (· ≤ ·)
+  have hA_card : A.card = L := by
+    rw [Finset.card_image_of_injective _ (hU j), Finset.card_univ, Fintype.card_fin]
+  have hS_len : S.length = L := (Finset.length_sort (· ≤ ·)).trans hA_card
+  have hc₀S : U j c₀ ∈ S :=
+    (Finset.mem_sort (· ≤ ·)).mpr (Finset.mem_image_of_mem _ (Finset.mem_univ c₀))
+  have hltS : S.idxOf (U j c₀) < S.length := List.idxOf_lt_length_of_mem hc₀S
+  have hget_c₀ : S[S.idxOf (U j c₀)] = U j c₀ := List.getElem_idxOf hltS
+  have hcomp_ne :
+      (if h : S.length - 1 - S.idxOf (U j c₀) < S.length then
+          S[S.length - 1 - S.idxOf (U j c₀)]
+        else U j c₀) ≠ U j c₀ := by
+    split_ifs with hlt
+    · intro heq
+      have hidx_eq := (sort_getElem_eq_iff hlt hltS).mp (heq.trans hget_c₀.symm)
+      omega
+    · omega
   have hcol := congrFun (congrFun h j) ⟨0, by omega⟩
   simp only [WordMatrix.window_apply, WordMatrix.rowComplement_apply, Nat.zero_add] at hcol
-  have hrank := WordMatrix.red_val_eq_card_lt hU j c₀
-  have hltL : (U.red j c₀).1 < L := (U.red j c₀).2
   cases h1 : mask₁ j <;> cases h2 : mask₂ j
   · rfl
   · simp only [h1, h2, Bool.false_eq_true, ↓reduceIte] at hcol
-    omega
+    exact absurd hcol.symm hcomp_ne
   · simp only [h1, h2, Bool.false_eq_true, ↓reduceIte] at hcol
-    omega
+    exact absurd hcol hcomp_ne
   · rfl
 
 /-- Applying all $2^{d-1}$ row-complement masks to the greedy universal cycle `greedyCycle d n hn`
@@ -284,7 +424,7 @@ section ConcreteComplementIllustrationAndCounterexamples
 
 /-- The explicit $2 \times 36$ universal cycle $U_{3;3}$ for $3$-dimensional $3$-permutations
 displayed in Section 2 of the paper. -/
-def exampleUCycle33 : WordMatrix 2 36 ℕ :=
+@[expose] def exampleUCycle33 : WordMatrix 2 36 ℕ :=
   ![![35, 36, 34, 33, 32, 31, 30, 26, 29, 25, 28, 24, 27, 23, 3, 22, 2, 21,
       1, 5, 4, 7, 6, 9, 8, 11, 10, 13, 12, 15, 14, 16, 17, 18, 19, 20],
     ![35, 36, 34, 2, 3, 1, 33, 32, 31, 4, 6, 5, 7, 9, 30, 8, 11, 10,
@@ -292,7 +432,7 @@ def exampleUCycle33 : WordMatrix 2 36 ℕ :=
 
 /-- The explicit $2 \times 36$ universal cycle obtained by complementing the second row of
 $U_{3;3}$, displayed after Remark 2.7 in Section 2 of the paper. -/
-def exampleUCycle33ComplementSnd : WordMatrix 2 36 ℕ :=
+@[expose] def exampleUCycle33ComplementSnd : WordMatrix 2 36 ℕ :=
   ![![35, 36, 34, 33, 32, 31, 30, 26, 29, 25, 28, 24, 27, 23, 3, 22, 2, 21,
       1, 5, 4, 7, 6, 9, 8, 11, 10, 13, 12, 15, 14, 16, 17, 18, 19, 20],
     ![2, 1, 3, 35, 34, 36, 4, 5, 6, 33, 31, 32, 30, 28, 7, 29, 26, 27,
@@ -342,28 +482,140 @@ private lemma exampleUCycle33_cyclicWindow_injective :
 cycle for $3$-dimensional $3$-permutations. -/
 theorem exampleUCycle33_isUniversalCycle :
     IsMultiDimPermUniversalCycle 3 3 exampleUCycle33 := by
-  refine ⟨by decide, exampleUCycle33_hasDistinctRows, ?_⟩
+  refine ⟨by decide, fun k ↦ exampleUCycle33_cyclicWindow_hasDistinctRows k.1, ?_⟩
   rw [Fintype.bijective_iff_injective_and_card]
   refine ⟨exampleUCycle33_cyclicWindow_injective, ?_⟩
   rw [Fintype.card_fin, MultiDimPerm.card]
 
+private lemma exampleUCycle33_row1_image :
+    Finset.univ.image (exampleUCycle33 1) = Finset.Icc 1 36 := by
+  refine Finset.eq_of_subset_of_card_le ?_ ?_
+  · intro x hx
+    rcases Finset.mem_image.mp hx with ⟨c, _, rfl⟩
+    have hb : ∀ c' : Fin 36, 1 ≤ exampleUCycle33 1 c' ∧ exampleUCycle33 1 c' ≤ 36 := by decide
+    exact Finset.mem_Icc.mpr (hb c)
+  · rw [Finset.card_image_of_injective _ (exampleUCycle33_hasDistinctRows 1),
+      Finset.card_univ, Fintype.card_fin]
+    decide
+
+private lemma card_filter_lt_Icc_one {n y : ℕ} (hyn : y ≤ n) :
+    #{z ∈ Finset.Icc 1 n | z < y} = y - 1 := by
+  have hfilt : (Finset.Icc 1 n).filter (· < y) = Finset.Ico 1 y := by
+    ext z
+    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_Ico]
+    omega
+  rw [hfilt, Nat.card_Ico]
+
 /-- Complementing the second row (`mask = ![false, true]`) of `exampleUCycle33` yields the exact
-$2 \times 36$ universal cycle displayed after Remark 2.7 in Section 2 of the paper (shifted from
-$0$-indexed ranks $\{0, \dots, 35\}$ to $\{1, \dots, 36\}$). -/
+$2 \times 36$ universal cycle displayed after Remark 2.7 in Section 2 of the paper. -/
 theorem exampleUCycle33_rowComplement_snd :
     ∀ (j : Fin 2) (c : Fin 36),
-      (exampleUCycle33.rowComplement ![false, true]) j c + 1 =
+      (exampleUCycle33.rowComplement ![false, true]) j c =
         exampleUCycle33ComplementSnd j c := by
-  have hcomp :
-      ∀ (j : Fin 2) (c : Fin 36),
-        (if (![false, true] : Fin 2 → Bool) j then
-            35 - #{c' : Fin 36 | exampleUCycle33 j c' < exampleUCycle33 j c}
-          else #{c' : Fin 36 | exampleUCycle33 j c' < exampleUCycle33 j c}) + 1 =
-          exampleUCycle33ComplementSnd j c := by
-    decide
   intro j c
-  simpa only [WordMatrix.rowComplement_apply,
-    WordMatrix.red_val_eq_card_lt exampleUCycle33_hasDistinctRows j c] using hcomp j c
+  fin_cases j
+  · have hrow0 : ∀ c' : Fin 36, exampleUCycle33 0 c' = exampleUCycle33ComplementSnd 0 c' := by
+      decide
+    simpa [WordMatrix.rowComplement_apply_of_not_mask exampleUCycle33
+      (by decide : (![false, true] : Fin 2 → Bool) 0 = false)] using hrow0 c
+  · have hsum : ∀ c' : Fin 36,
+        exampleUCycle33 1 c' + exampleUCycle33ComplementSnd 1 c' = 37 := by
+      decide
+    have hmem_x : exampleUCycle33 1 c ∈ Finset.univ.image (exampleUCycle33 1) :=
+      Finset.mem_image_of_mem _ (Finset.mem_univ c)
+    have hx_icc := Finset.mem_Icc.mp (exampleUCycle33_row1_image ▸ hmem_x)
+    have hsc := hsum c
+    have hy_icc : exampleUCycle33ComplementSnd 1 c ∈ Finset.Icc 1 36 := by
+      rw [Finset.mem_Icc]
+      omega
+    have hmem_y : exampleUCycle33ComplementSnd 1 c ∈ Finset.univ.image (exampleUCycle33 1) :=
+      exampleUCycle33_row1_image ▸ hy_icc
+    have hcard :
+        #{z ∈ Finset.univ.image (exampleUCycle33 1) | z < exampleUCycle33ComplementSnd 1 c} +
+          #{z ∈ Finset.univ.image (exampleUCycle33 1) | z < exampleUCycle33 1 c} + 1 =
+          (Finset.univ.image (exampleUCycle33 1)).card := by
+      rw [exampleUCycle33_row1_image, card_filter_lt_Icc_one (Finset.mem_Icc.mp hy_icc).2,
+        card_filter_lt_Icc_one hx_icc.2]
+      simp only [Nat.card_Icc]
+      omega
+    rw [WordMatrix.rowComplement_apply]
+    split_ifs with hm
+    · exact sort_complement_eq hmem_x hmem_y hcard
+    · simp at hm
+
+/-- The $4$-letter universal cycle $U_3 = 142342$ for $3$-permutations from Section 1.6 of the
+paper, which repeats letters globally (`4` and `2`) while keeping every cyclic $3$-window
+distinct. -/
+@[expose] def exampleUCycle142342 : WordMatrix 1 6 ℕ :=
+  ![![1, 4, 2, 3, 4, 2]]
+
+private lemma exampleUCycle142342_cyclicWindow_hasDistinctRows (k : Fin 6) :
+    (exampleUCycle142342.cyclicWindow k.1 3 (by decide)).HasDistinctRows := by
+  intro j i₁ i₂ h
+  fin_cases k <;> fin_cases j <;> fin_cases i₁ <;> fin_cases i₂ <;>
+    simp_all [exampleUCycle142342]
+
+private lemma exampleUCycle142342_orderIso_inj :
+    ∀ k₁ k₂ : Fin 6,
+      (∀ (j : Fin 1) (i₁ i₂ : Fin 3),
+        exampleUCycle142342.cyclicWindow k₁.1 3 (by decide) j i₁ <
+          exampleUCycle142342.cyclicWindow k₁.1 3 (by decide) j i₂ ↔
+        exampleUCycle142342.cyclicWindow k₂.1 3 (by decide) j i₁ <
+          exampleUCycle142342.cyclicWindow k₂.1 3 (by decide) j i₂) →
+      k₁ = k₂ := by
+  decide
+
+/-- Verification that the $4$-letter word $U_3 = 142342$ from Section 1.6 satisfies
+`IsMultiDimPermUniversalCycle 2 3`. -/
+theorem exampleUCycle142342_isUniversalCycle :
+    IsMultiDimPermUniversalCycle 2 3 exampleUCycle142342 := by
+  refine ⟨by decide, fun k ↦ exampleUCycle142342_cyclicWindow_hasDistinctRows k, ?_⟩
+  rw [Fintype.bijective_iff_injective_and_card]
+  refine ⟨fun k₁ k₂ h ↦ ?_, by rw [Fintype.card_fin, MultiDimPerm.card]⟩
+  dsimp only at h
+  have hk := exampleUCycle142342_orderIso_inj ⟨k₁.1, k₁.2⟩ ⟨k₂.1, k₂.2⟩ fun j i₁ i₂ ↦ by
+    rw [← WordMatrix.red_apply_lt_iff_of_injective
+          (exampleUCycle142342_cyclicWindow_hasDistinctRows k₁ j),
+      ← WordMatrix.red_apply_lt_iff_of_injective
+          (exampleUCycle142342_cyclicWindow_hasDistinctRows k₂ j),
+      h]
+  exact Fin.ext (congrArg Fin.val hk)
+
+/-- Complementing the $4$-letter universal cycle $142342$ swaps $1 \leftrightarrow 4$ and
+$2 \leftrightarrow 3$ to yield the $4$-letter universal cycle $413213$. -/
+theorem exampleUCycle142342_rowComplement :
+    exampleUCycle142342.rowComplement ![true] = ![![4, 1, 3, 2, 1, 3]] ∧
+      IsMultiDimPermUniversalCycle 2 3 (exampleUCycle142342.rowComplement ![true]) := by
+  refine ⟨?_, exampleUCycle142342_isUniversalCycle.rowComplement ![true]⟩
+  funext j c
+  fin_cases j
+  have himg : Finset.univ.image (exampleUCycle142342 0) = Finset.Icc 1 4 := by decide
+  have hsum : ∀ c' : Fin 6,
+      exampleUCycle142342 0 c' + (![![4, 1, 3, 2, 1, 3]] : WordMatrix 1 6 ℕ) 0 c' = 5 := by
+    decide
+  have hmem_x : exampleUCycle142342 0 c ∈ Finset.univ.image (exampleUCycle142342 0) :=
+    Finset.mem_image_of_mem _ (Finset.mem_univ c)
+  have hx_icc := Finset.mem_Icc.mp (himg ▸ hmem_x)
+  have hsc := hsum c
+  have hy_icc : (![![4, 1, 3, 2, 1, 3]] : WordMatrix 1 6 ℕ) 0 c ∈ Finset.Icc 1 4 := by
+    rw [Finset.mem_Icc]
+    omega
+  have hmem_y : (![![4, 1, 3, 2, 1, 3]] : WordMatrix 1 6 ℕ) 0 c ∈
+      Finset.univ.image (exampleUCycle142342 0) :=
+    himg ▸ hy_icc
+  have hcard :
+      #{z ∈ Finset.univ.image (exampleUCycle142342 0) |
+          z < (![![4, 1, 3, 2, 1, 3]] : WordMatrix 1 6 ℕ) 0 c} +
+        #{z ∈ Finset.univ.image (exampleUCycle142342 0) | z < exampleUCycle142342 0 c} + 1 =
+        (Finset.univ.image (exampleUCycle142342 0)).card := by
+    rw [himg, card_filter_lt_Icc_one (Finset.mem_Icc.mp hy_icc).2,
+      card_filter_lt_Icc_one hx_icc.2]
+    simp only [Nat.card_Icc]
+    omega
+  rw [WordMatrix.rowComplement_apply]
+  split_ifs with hm
+  · exact sort_complement_eq hmem_x hmem_y hcard
+  · simp at hm
 
 /-- Reverse row `j₀` of an $r \times L$ word matrix `M`, leaving all other rows unchanged. -/
 def WordMatrix.rowReverse {r L : ℕ} {α : Type*} (M : WordMatrix r L α) (j₀ : Fin r) :
@@ -371,12 +623,14 @@ def WordMatrix.rowReverse {r L : ℕ} {α : Type*} (M : WordMatrix r L α) (j₀
   fun j c ↦ if j = j₀ then M j c.rev else M j c
 
 lemma WordMatrix.rowReverse_def {r L : ℕ} {α : Type*} (M : WordMatrix r L α) (j₀ : Fin r) :
-    M.rowReverse j₀ = fun j c ↦ if j = j₀ then M j c.rev else M j c := rfl
+    M.rowReverse j₀ = fun j c ↦ if j = j₀ then M j c.rev else M j c := by
+  rfl
 
 @[simp, grind =]
 theorem WordMatrix.rowReverse_apply {r L : ℕ} {α : Type*} (M : WordMatrix r L α) (j₀ : Fin r)
     (j : Fin r) (c : Fin L) :
-    M.rowReverse j₀ j c = if j = j₀ then M j c.rev else M j c := rfl
+    M.rowReverse j₀ j c = if j = j₀ then M j c.rev else M j c := by
+  rfl
 
 /-- Cyclically shift row `j₀` of an $r \times L$ word matrix `M` left by `s` positions modulo `L`,
 leaving all other rows unchanged. -/
@@ -387,13 +641,15 @@ def WordMatrix.rowCyclicShift {r L : ℕ} {α : Type*} (M : WordMatrix r L α) (
 lemma WordMatrix.rowCyclicShift_def {r L : ℕ} {α : Type*} (M : WordMatrix r L α) (j₀ : Fin r)
     (s : ℕ) (hL : 0 < L) :
     M.rowCyclicShift j₀ s hL =
-      fun j c ↦ if j = j₀ then M j ⟨(c.1 + s) % L, Nat.mod_lt _ hL⟩ else M j c := rfl
+      fun j c ↦ if j = j₀ then M j ⟨(c.1 + s) % L, Nat.mod_lt _ hL⟩ else M j c := by
+  rfl
 
 @[simp, grind =]
 theorem WordMatrix.rowCyclicShift_apply {r L : ℕ} {α : Type*} (M : WordMatrix r L α) (j₀ : Fin r)
     (s : ℕ) (hL : 0 < L) (j : Fin r) (c : Fin L) :
     M.rowCyclicShift j₀ s hL j c =
-      if j = j₀ then M j ⟨(c.1 + s) % L, Nat.mod_lt _ hL⟩ else M j c := rfl
+      if j = j₀ then M j ⟨(c.1 + s) % L, Nat.mod_lt _ hL⟩ else M j c := by
+  rfl
 
 /-- **Remark 2.7 (Row reversal can fail for multi-dimensional permutations)**: reversing the second
 row of the $3$-dimensional $3$-permutation universal cycle $U_{3;3}$ fails to produce a universal

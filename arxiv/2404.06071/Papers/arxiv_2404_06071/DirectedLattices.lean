@@ -100,9 +100,9 @@ Guram Bezhanishvili, James Madden, M. Andrew Moshier, Marcus Tressl, and Joanne 
     `Ideal.RadicalIdeal.isJoinSubfit_of_finiteType`,
     `MaximalSpectrum.comapOfRingHomFiniteType`, and
     `Ideal.RadicalIdeal.isJoinSubfit_and_comap_maximalSpectrum_of_finiteType`.
-  - Section 2 (`\label{secLattice}`, `subfit.tex:359–464`):
+  - Section 2 (`subfit.tex:359–464`):
     - Unit-join reduction (`subfit.tex:371`): `Order.isJoinSubfit_of_sup_eq_top`.
-    - `\label{SubfitIsJoinStableInDLat}` (`subfit.tex:366–408`):
+    - Theorem 2.1 (`subfit.tex:366–408`):
       `Order.isIdeal_setOf_isJoinSubfitElem_of_boundedOrder` (alongside `Order.IsJoinSubfitElem.sup`
       and `Order.joinSubfitIdeal`).
     - Unlabelled frame corollary (`subfit.tex:461–463`):
@@ -113,7 +113,7 @@ Guram Bezhanishvili, James Madden, M. Andrew Moshier, Marcus Tressl, and Joanne 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_06071
 
@@ -395,7 +395,7 @@ instance instPartialOrder : PartialOrder (RadicalIdeal R) :=
     I.asIdeal < J.asIdeal ↔ I < J := Iff.rfl
 
 /-- Radicalization map sending any `I : Ideal R` to `⟨I.radical, Ideal.radical_isRadical I⟩`. -/
-def ofIdeal (I : Ideal R) : RadicalIdeal R :=
+@[expose] def ofIdeal (I : Ideal R) : RadicalIdeal R :=
   ⟨I.radical, Ideal.radical_isRadical I⟩
 
 /-- Unfolding equation for `Ideal.RadicalIdeal.ofIdeal`. -/
@@ -416,7 +416,7 @@ theorem ofIdeal_def (I : Ideal R) :
 variable (R) in
 /-- Galois insertion `(RadicalIdeal.ofIdeal, RadicalIdeal.asIdeal)` between `Ideal R` and
 `Ideal.RadicalIdeal R`. -/
-def giOfIdeal :
+@[expose] def giOfIdeal :
     GaloisInsertion (ofIdeal (R := R)) (asIdeal (R := R)) where
   choice I hI := ⟨I, hI⟩
   gc _ _ := ofIdeal_le_iff
@@ -512,7 +512,7 @@ variable (R) in
 /-- Order isomorphism between the frame `Ideal.RadicalIdeal R` of radical ideals of `R` and the
 Zariski open-set frame `TopologicalSpace.Opens (PrimeSpectrum R)`, sending `I` to the complement of
 `PrimeSpectrum.zeroLocus I.asIdeal` and `U` to `PrimeSpectrum.vanishingIdeal Uᶜ`. -/
-def orderIsoOpensPrimeSpectrum :
+@[expose] def orderIsoOpensPrimeSpectrum :
     RadicalIdeal R ≃o TopologicalSpace.Opens (PrimeSpectrum R) where
   toFun I :=
     ⟨(PrimeSpectrum.zeroLocus (I.asIdeal : Set R))ᶜ,
@@ -629,7 +629,7 @@ open _root_.MaximalSpectrum
 
 /-- Continuous pullback `MaximalSpectrum S → MaximalSpectrum R` sending `m ↦ m.comap f` induced by
 a finite-type ring homomorphism `f : R →+* S` over a Jacobson ring `R`. -/
-def comapOfRingHomFiniteType {R S : Type*} [CommRing R] [CommRing S] [IsJacobsonRing R]
+@[expose] def comapOfRingHomFiniteType {R S : Type*} [CommRing R] [CommRing S] [IsJacobsonRing R]
     {f : R →+* S} (hf : f.FiniteType) :
     C(MaximalSpectrum S, MaximalSpectrum R) :=
   let _ := RingHom.FiniteType.isMaximalContracting hf

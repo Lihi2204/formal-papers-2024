@@ -43,7 +43,7 @@ carriers from `Cslib.Quantum` (`Gate`, `Qubits`, `pureState`, `maxEntangled`, `p
 * **Amortized magic & Appendix A properties** (`AmortizedMagic.lean`):
   `MagicMeasure`, `amortizedMagic`, `strictAmortizedMagic`, `amortizedMagic_eq_zero_iff`
   (Faithfulness), `amortizedMagic_mul_le` (`lem:subadd_comp`), `amortizedMagic_clifford_mul` &
-  `amortizedMagic_mul_clifford` (`lem:inv_clif`), `amortizedMagic_tensor_le`, Case-1 disproof
+  `amortizedMagic_mul_clifford` (`lem:inv_clif`), `amortizedMagic_tensor_le`, disproof
   `lem_equal_dim_literal_swapped_false` and sharp repair `lem_equal_dim_repaired` of Lemma
   `lem:equal_dim`, and Proposition `prop:SMA_meqn` (`strictAmortizedSRE_eq_iSup_2n`,
   `strictAmortizedSRE_attained`).
@@ -59,11 +59,11 @@ carriers from `Cslib.Quantum` (`Gate`, `Qubits`, `pureState`, `maxEntangled`, `p
   `tCount_qft4_ge_eight`.
 * **Counterexamples** (`Counterexamples.lean`, `StabilizerRenyiBounds.lean`):
   `nonstabilizingPower_not_subadditive` (`main.tex:627`), `ancilla_necessary_sqrtT_H_sqrtT`
-  (`main.tex:574`), and `stabilizerRenyiEntropy_two_sqrtT_magic_boost` (`main.tex:570`).
+  (`main.tex:574`), and `stabilizerRenyiEntropy_two_sqrtT_magic_boost` (`main.tex:519-530`).
 * **Appendix B: Amortized log RoM & log stabilizer extent** (`RobustnessOfMagic.lean`,
   `StabilizerExtent.lean`, `StabilizerExtentT.lean`): Proposition `pro:str_amo_log_RoM`
   (`pro_str_amo_log_RoM`), Proposition `pro:str_amo_stab_extent` (`pro_str_amo_stab_extent`),
-  Case-1 disproof `amortizedLogExtent_phaseT_ne_sq_sec`, and repaired `T`-gate Lemma
+  disproof `amortizedLogExtent_phaseT_ne_sq_sec`, and repaired `T`-gate Lemma
   `amortizedLogExtent_phaseT_eq` (`main.tex:928-930`).
 -/
 

@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2403.19693"
     source_category: "arxiv"
     arxiv: "2403.19693"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2024-03-06"
     updated_date: "2024-04-15"
     doi: "10.3390/axioms13040262"

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ramin Okhrati, "Dynamic Estimation of
-   Learning Rates Using a Non-Linear Autoregressive Model", arXiv:2410.09943 (v1),
+   Learning Rates Using a Non-Linear Autoregressive Model", arXiv:2410.09943 (v2),
    https://arxiv.org/abs/2410.09943. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ Almost-sure Cesàro averaging laws for $L^2$ martingale-difference sequences, st
 adapted processes multiplied by independent centered noise, deterministic Kronecker averaging,
 and `liminf`-positive Cesàro ratio convergence supporting the consistency proofs of Ramin
 Okhrati's *Dynamic Estimation of Learning Rates Using a Non-Linear Autoregressive Model*
-(`arXiv:2410.09943v1`).
+(`arXiv:2410.09943v2`).
 
 ## Main declarations
 

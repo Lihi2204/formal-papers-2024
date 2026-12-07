@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jose Luis Castiglioni, Rodolfo
-   Ertola-Biraben, "Assume-guarantee contract algebras are dp-algebras", arXiv:2402.12514 (v1),
+   Ertola-Biraben, "Assume-guarantee contract algebras are dp-algebras", arXiv:2402.12514 (v3),
    https://arxiv.org/abs/2402.12514. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Mathlib.Order.Hom.Basic
 # Assume-Guarantee Contracts, Contract Algebras, and Orthopairs
 
 This module formalizes Section 2 (`\label{AGC}`) of Castiglioni and Ertola-Biraben,
-*Assume-guarantee contract algebras are dp-algebras* (`arXiv:2402.12514v1`):
+*Assume-guarantee contract algebras are dp-algebras* (`arXiv:2402.12514v3`):
 
 1. **Assume-guarantee contracts (`Contract`)**: pairs `(a, g)` over a Boolean algebra `B`, the
    refinement preorder `Contract.Refines`, mutual refinement equivalence `Contract.Equiv`,

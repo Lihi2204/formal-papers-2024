@@ -14,7 +14,6 @@ public import CslibFrontier.Algorithms.Lean.Submodular.Basic
 public import CslibFrontier.Computability.RandomizedCost
 public import Papers.arxiv_2404_07026.LowerBound
 public import Papers.arxiv_2404_07026.Model
-public import Papers.arxiv_2404_07026.SubmodularCoverage
 import CslibFrontier.Probability.PMF.Event
 import CslibFrontier.Probability.PMF.Map
 import CslibFrontier.Probability.PMF.ToReal
@@ -24,6 +23,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2404_07026.SubmodularCoverage
 
 /-!
 # Streaming Application: Monotone Submodular Maximization (Section 4.2)
@@ -55,6 +55,8 @@ namespace Papers.arxiv_2404_07026
 open Cslib Cslib.Probability.PMF
 open Cslib.Algorithms.Lean.Submodular (IsSubmodular)
 open scoped ENNReal
+
+universe u
 
 /-! ### Section 4.2: Streaming Submodular Maximization -/
 
@@ -252,18 +254,67 @@ private theorem iidPMF_toOuterMeasure_forall {α : Type*} (μ : PMF α) (A : Set
         simp [Set.indicator_of_notMem ha]
     simp_rw [hterm, ENNReal.tsum_mul_right, ← PMF.toOuterMeasure_apply, pow_succ']
 
+/-- Transport `covObj sel` onto an arbitrary ambient universe `V` along an embedding `emb`. -/
+private noncomputable def covObjOn {n ℓ : ℕ} {V : Type*}
+    (emb : SubmodElem n ℓ ↪ V) (sel : Fin ℓ → Fin n) (S : Finset V) : ℝ :=
+  covObj sel (S.preimage emb emb.injective.injOn)
+
+private theorem covObjOn_empty {n ℓ : ℕ} {V : Type*}
+    (emb : SubmodElem n ℓ ↪ V) (sel : Fin ℓ → Fin n) : covObjOn emb sel ∅ = 0 := by
+  simp [covObjOn, covObj_empty]
+
+private theorem covObjOn_monotone {n ℓ : ℕ} {V : Type*}
+    (emb : SubmodElem n ℓ ↪ V) (sel : Fin ℓ → Fin n) : Monotone (covObjOn emb sel) :=
+  fun _ _ h => covObj_monotone sel fun _ hx =>
+    Finset.mem_preimage.mpr (h (Finset.mem_preimage.mp hx))
+
+private theorem covObjOn_submodular {n ℓ : ℕ} {V : Type*} [DecidableEq V]
+    (emb : SubmodElem n ℓ ↪ V) (sel : Fin ℓ → Fin n) : IsSubmodular (covObjOn emb sel) :=
+  fun A B => by
+    have hinter : (A ∩ B).preimage emb emb.injective.injOn =
+        A.preimage emb emb.injective.injOn ∩ B.preimage emb emb.injective.injOn := by
+      ext x; simp
+    rw [covObjOn, covObjOn, covObjOn, covObjOn, Finset.preimage_union, hinter]
+    exact covObj_submodular sel _ _
+
+private theorem covObjOn_nonneg {n ℓ : ℕ} {V : Type*}
+    (emb : SubmodElem n ℓ ↪ V) (sel : Fin ℓ → Fin n) (S : Finset V) :
+    0 ≤ covObjOn emb sel S :=
+  covObj_nonneg sel _
+
+private theorem covObjOn_le_one {n ℓ : ℕ} {V : Type*}
+    (emb : SubmodElem n ℓ ↪ V) (sel : Fin ℓ → Fin n) (S : Finset V) :
+    covObjOn emb sel S ≤ 1 :=
+  covObj_le_one sel _
+
+private theorem covObjOn_image {n ℓ : ℕ} {V : Type*} [DecidableEq V]
+    (emb : SubmodElem n ℓ ↪ V) (sel : Fin ℓ → Fin n) (S : Finset (SubmodElem n ℓ)) :
+    covObjOn emb sel (S.image emb) = covObj sel S := by
+  rw [covObjOn]; congr 1; ext x; simp
+
+private theorem covObjOn_congr_prefix {n ℓ : ℕ} {V : Type*}
+    (emb : SubmodElem n ℓ ↪ V) {σ₁ σ₂ : Fin ℓ → Fin n} (i : Fin ℓ)
+    (hσ : ∀ r : Fin ℓ, r < i → σ₁ r = σ₂ r)
+    {T : Finset V} (hT : ∀ v ∈ T, ∃ u : SubmodElem n ℓ, emb u = v ∧ elemLayer u ≤ i) :
+    covObjOn emb σ₁ T = covObjOn emb σ₂ T := by
+  refine covObj_congr_prefix i hσ ?_
+  intro u hu
+  rcases hT (emb u) (Finset.mem_preimage.mp hu) with ⟨u', hu', hle⟩
+  rwa [emb.injective hu'] at hle
+
 /-- Run `r` streaming algorithms in parallel across `ℓ` blackboard rounds (`ℓ * r * s` bits),
-returning `true` iff at least one copy achieves `covObj sel (output) > 1 / 2 + ε / 2`. -/
-private noncomputable def submodParallelProtoAux {n ℓ s r : ℕ} (hn : 0 < n) (ε : ℝ)
-    (algs : Fin r → SubmodularStreamAlg (SubmodElem n ℓ) ℓ s) :
+returning `true` iff at least one copy achieves `covObjOn emb sel (output) > 1 / 2 + ε / 2`. -/
+private noncomputable def submodParallelProtoAux {V : Type*} [DecidableEq V] {n ℓ s r : ℕ}
+    (hn : 0 < n) (ε : ℝ) (emb : SubmodElem n ℓ ↪ V)
+    (algs : Fin r → SubmodularStreamAlg V ℓ s) :
     (d : ℕ) → (hd : d ≤ ℓ) → (sts : Fin r → Fin s → Bool) →
     (σPrev : Fin (ℓ - d) → Fin n) →
     BlackboardProtocol d (fun _ => Fin n → Bool) (fun _ => Fin n)
   | 0, _, sts, σPrev =>
       let σFull : Fin ℓ → Fin n := fun i => σPrev ⟨i.1, by omega⟩
       BlackboardProtocol.finish (@decide (∃ c : Fin r,
-        1 / 2 + ε / 2 < covObj σFull
-          ((algs c).output (sts c) fun T => covObj σFull (T.image Subtype.val)))
+        1 / 2 + ε / 2 < covObjOn emb σFull
+          ((algs c).output (sts c) fun T => covObjOn emb σFull (T.image Subtype.val)))
         (Classical.dec _))
   | d + 1, hd, sts, σPrev =>
       let m := ℓ - (d + 1)
@@ -272,26 +323,27 @@ private noncomputable def submodParallelProtoAux {n ℓ s r : ℕ} (hn : 0 < n) 
       let σPad : Fin ℓ → Fin n := fun u =>
         if hu : u.1 < m then σPrev ⟨u.1, hu⟩ else ⟨0, hn⟩
       let nextSts (Xi : Fin n → Bool) (c : Fin r) : Fin s → Bool :=
-        (algs c).runList (covObj σPad) (sts c) (layerStream i Xi)
+        (algs c).runList (covObjOn emb σPad) (sts c) ((layerStream i Xi).map emb)
       BlackboardProtocol.round (MsgTree.sendBits (r * s)
         (fun Xi idx => nextSts Xi (finProdFinEquiv.symm idx).1 (finProdFinEquiv.symm idx).2)
         (fun bits σi =>
           let sts' : Fin r → Fin s → Bool := fun c j => bits (finProdFinEquiv (c, j))
           let σPrev' : ∀ u : Fin (ℓ - d), Fin n := fun u =>
             if hu : u.1 < m then σPrev ⟨u.1, hu⟩ else σi
-          submodParallelProtoAux hn ε algs d (by omega) sts' σPrev'))
+          submodParallelProtoAux hn ε emb algs d (by omega) sts' σPrev'))
 
-private theorem commAt_submodParallelProtoAux {n ℓ s r : ℕ} (hn : 0 < n) (ε : ℝ)
-    (algs : Fin r → SubmodularStreamAlg (SubmodElem n ℓ) ℓ s) :
+private theorem commAt_submodParallelProtoAux {V : Type*} [DecidableEq V] {n ℓ s r : ℕ}
+    (hn : 0 < n) (ε : ℝ) (emb : SubmodElem n ℓ ↪ V)
+    (algs : Fin r → SubmodularStreamAlg V ℓ s) :
     ∀ (d : ℕ) (hd : d ≤ ℓ) (sts : Fin r → Fin s → Bool)
       (σPrev : Fin (ℓ - d) → Fin n)
       (x : Fin d → Fin n → Bool) (rev : Fin d → Fin n),
-      (submodParallelProtoAux hn ε algs d hd sts σPrev).commAt x rev = d * (r * s)
+      (submodParallelProtoAux hn ε emb algs d hd sts σPrev).commAt x rev = d * (r * s)
   | 0, _, _, _, _, _ => by simp [submodParallelProtoAux, BlackboardProtocol.commAt_finish]
   | d + 1, hd, sts, σPrev, x, rev => by
     simp only [submodParallelProtoAux, BlackboardProtocol.commAt_round,
       MsgTree.transcript_length_sendBits, MsgTree.run_sendBits,
-      commAt_submodParallelProtoAux hn ε algs d (by omega)]
+      commAt_submodParallelProtoAux hn ε emb algs d (by omega)]
     ring
 
 private def prefixSubmodStream {n ℓ : ℕ} (X : Fin ℓ → Fin n → Bool) (m : ℕ) (hm : m ≤ ℓ) :
@@ -318,33 +370,36 @@ private theorem elemLayer_lt_of_mem_prefix {n ℓ : ℕ} (X : Fin ℓ → Fin n 
   rcases he with ⟨u, j, _, rfl⟩
   split_ifs <;> simp [u.2]
 
-private theorem eval_submodParallelProtoAux {n ℓ s r : ℕ} (hn : 0 < n) (ε : ℝ)
-    (algs : Fin r → SubmodularStreamAlg (SubmodElem n ℓ) ℓ s)
+private theorem eval_submodParallelProtoAux {V : Type*} [DecidableEq V] {n ℓ s r : ℕ}
+    (hn : 0 < n) (ε : ℝ) (emb : SubmodElem n ℓ ↪ V)
+    (algs : Fin r → SubmodularStreamAlg V ℓ s)
     (X : Fin ℓ → Fin n → Bool) (sel : Fin ℓ → Fin n) :
     ∀ (d : ℕ) (hd : d ≤ ℓ) (sts : Fin r → Fin s → Bool)
       (σPrev : Fin (ℓ - d) → Fin n),
       (∀ c : Fin r, sts c =
-        (algs c).runList (covObj sel) (algs c).init
-          (prefixSubmodStream X (ℓ - d) (Nat.sub_le _ _))) →
+        (algs c).runList (covObjOn emb sel) (algs c).init
+          ((prefixSubmodStream X (ℓ - d) (Nat.sub_le _ _)).map emb)) →
       (∀ u : Fin (ℓ - d), σPrev u = sel ⟨u.1, by omega⟩) →
-      (submodParallelProtoAux hn ε algs d hd sts σPrev).eval
+      (submodParallelProtoAux hn ε emb algs d hd sts σPrev).eval
         (fun j => X ⟨ℓ - d + j.1, by omega⟩) (fun j => sel ⟨ℓ - d + j.1, by omega⟩) =
       @decide (∃ c : Fin r,
-          1 / 2 + ε / 2 < covObj sel ((algs c).run (covObj sel) (fullSubmodStream X)))
+          1 / 2 + ε / 2 < covObjOn emb sel
+            ((algs c).run (covObjOn emb sel) ((fullSubmodStream X).map emb)))
         (Classical.dec _)
   | 0, _, sts, σPrev, hsts, hσ => by
     have hσ_eq : (fun i : Fin ℓ => σPrev ⟨i.1, by omega⟩) = sel := by
       funext i; rw [hσ ⟨i.1, by omega⟩]
     have hsts_eq : ∀ c : Fin r,
-        sts c = (algs c).runList (covObj sel) (algs c).init (fullSubmodStream X) := by
+        sts c = (algs c).runList (covObjOn emb sel) (algs c).init
+          ((fullSubmodStream X).map emb) := by
       intro c
       have hc := hsts c
       simpa only [Nat.sub_zero, prefixSubmodStream_full] using hc
     have hprop :
-        (∃ c : Fin r, 1 / 2 + ε / 2 < covObj sel
-          ((algs c).output (sts c) fun T => covObj sel (T.image Subtype.val))) ↔
-        (∃ c : Fin r, 1 / 2 + ε / 2 < covObj sel
-          ((algs c).run (covObj sel) (fullSubmodStream X))) := by
+        (∃ c : Fin r, 1 / 2 + ε / 2 < covObjOn emb sel
+          ((algs c).output (sts c) fun T => covObjOn emb sel (T.image Subtype.val))) ↔
+        (∃ c : Fin r, 1 / 2 + ε / 2 < covObjOn emb sel
+          ((algs c).run (covObjOn emb sel) ((fullSubmodStream X).map emb))) := by
       constructor <;> rintro ⟨c, hc⟩
       · exact ⟨c, by rwa [SubmodularStreamAlg.run, ← hsts_eq c]⟩
       · exact ⟨c, by rwa [SubmodularStreamAlg.run, ← hsts_eq c] at hc⟩
@@ -368,38 +423,45 @@ private theorem eval_submodParallelProtoAux {n ℓ s r : ℕ} (hn : 0 < n) (ε :
         fun j : Fin d => sel ⟨ℓ - d + j.1, by omega⟩ := by
       funext j; congr 1; ext; simp only [Fin.val_succ]; omega
     rw [htailX, htailσ]
-    refine eval_submodParallelProtoAux hn ε algs X sel d (by omega) _ _ ?_ ?_
+    refine eval_submodParallelProtoAux hn ε emb algs X sel d (by omega) _ _ ?_ ?_
     · intro c
       have hsimp : (fun j : Fin s =>
-          (algs (finProdFinEquiv.symm (finProdFinEquiv (c, j))).1).runList (covObj σPad)
-            (sts (finProdFinEquiv.symm (finProdFinEquiv (c, j))).1) (layerStream i (X i))
+          (algs (finProdFinEquiv.symm (finProdFinEquiv (c, j))).1).runList
+            (covObjOn emb σPad)
+            (sts (finProdFinEquiv.symm (finProdFinEquiv (c, j))).1)
+            ((layerStream i (X i)).map emb)
             (finProdFinEquiv.symm (finProdFinEquiv (c, j))).2) =
-          (algs c).runList (covObj σPad) (sts c) (layerStream i (X i)) := by
+          (algs c).runList (covObjOn emb σPad) (sts c) ((layerStream i (X i)).map emb) := by
         funext j; simp only [Equiv.symm_apply_apply]
       rw [hsimp]
       have hcongr :
-          (algs c).runList (covObj σPad) (sts c) (layerStream i (X i)) =
-          (algs c).runList (covObj sel) (sts c) (layerStream i (X i)) := by
-        refine (algs c).runList_congr (P := fun e => elemLayer e ≤ i) (sts c) (layerStream i (X i))
-          ?_ ?_ ?_
-        · intro e he
-          rw [hsts c] at he
-          rcases (algs c).stored_runList_subset _ _ _ e he with hinit | hpre
+          (algs c).runList (covObjOn emb σPad) (sts c) ((layerStream i (X i)).map emb) =
+          (algs c).runList (covObjOn emb sel) (sts c) ((layerStream i (X i)).map emb) := by
+        refine (algs c).runList_congr
+          (P := fun v => ∃ u : SubmodElem n ℓ, emb u = v ∧ elemLayer u ≤ i)
+          (sts c) ((layerStream i (X i)).map emb) ?_ ?_ ?_
+        · intro v hv
+          rw [hsts c] at hv
+          rcases (algs c).stored_runList_subset _ _ _ v hv with hinit | hmem
           · rw [(algs c).stored_init] at hinit; simp at hinit
-          · exact le_of_lt (elemLayer_lt_of_mem_prefix X m (Nat.sub_le _ _) hpre)
-        · intro e he
-          simp only [layerStream, List.mem_map] at he
-          rcases he with ⟨j, _, rfl⟩
-          split_ifs <;> simp
+          · rcases List.mem_map.mp hmem with ⟨u, hu, rfl⟩
+            exact ⟨u, rfl, le_of_lt (elemLayer_lt_of_mem_prefix X m (Nat.sub_le _ _) hu)⟩
+        · intro v hv
+          rcases List.mem_map.mp hv with ⟨u, hu, rfl⟩
+          simp only [layerStream, List.mem_map] at hu
+          rcases hu with ⟨j, _, rfl⟩
+          exact ⟨_, rfl, by split_ifs <;> simp⟩
         · intro T hT
-          refine covObj_congr_prefix i ?_ hT
+          refine covObjOn_congr_prefix emb i ?_ hT
           intro u hu
           have hum : u.1 < m := hu
           simp only [σPad, hum, ↓reduceDIte, hσ ⟨u.1, hum⟩]
       rw [hcongr, hsts c, ← SubmodularStreamAlg.runList_append]
       have hpre_eq :
-          prefixSubmodStream X m (Nat.sub_le _ _) ++ layerStream i (X i) =
-          prefixSubmodStream X (ℓ - d) (Nat.sub_le _ _) := by
+          (prefixSubmodStream X m (Nat.sub_le _ _)).map emb ++ (layerStream i (X i)).map emb =
+          (prefixSubmodStream X (ℓ - d) (Nat.sub_le _ _)).map emb := by
+        rw [← List.map_append]
+        congr 1
         have h1 := prefixSubmodStream_succ X m hm
         have h2 : prefixSubmodStream X (m + 1) hm =
             prefixSubmodStream X (ℓ - d) (Nat.sub_le _ _) := by
@@ -417,15 +479,16 @@ end SubmodularConstruction
 
 /-- **Proposition 4.3** (`prop:chain-submod-maxim`, `applications.tex:47-50`,
 Feldman–Norouzi-Fard–Svensson–Zenklusen 2020 Thms. 1.3–1.4): for every `ε > 0`, there exists
-`ℓ₀ = max 2 ⌈(12 / ε)^4⌉` such that for all `ℓ ≥ ℓ₀` and all `n ≥ 1`, any `s`-bit randomized
-value-oracle streaming algorithm achieving expected `(1 / 2 + ε)`-approximation for cardinality-`ℓ`
-monotone submodular maximization on streams of length `n * ℓ` yields a public-coin blackboard
-protocol for `chain_{n, ℓ}` solving it with error `≤ 1 / 3` and communication at most
-`ℓ * ⌈2 / ε⌉ * s` (`= s * O(ℓ / ε)`) bits. -/
+`ℓ₀ = max 2 ⌈(12 / ε)^4⌉` such that for any finite ground set `V` with `|V| ≥ 2 * n * ℓ`,
+all `ℓ ≥ ℓ₀`, and all `n ≥ 1`, any `s`-bit randomized value-oracle streaming algorithm achieving
+expected `(1 / 2 + ε)`-approximation for cardinality-`ℓ` monotone submodular maximization on
+streams of length `n * ℓ` yields a public-coin blackboard protocol for `chain_{n, ℓ}` solving it
+with error `≤ 1 / 3` and communication at most `ℓ * ⌈2 / ε⌉ * s` (`= s * O(ℓ / ε)`) bits. -/
 theorem chain_of_streamingSubmodular {ε : ℝ} (hε : 0 < ε) :
-    ∃ ℓ₀ : ℕ, 2 ≤ ℓ₀ ∧ ∀ {n ℓ s : ℕ}, 1 ≤ n → ℓ₀ ≤ ℓ →
-      ∀ μ : PMF (SubmodularStreamAlg (SubmodElem n ℓ) ℓ s),
-        ApproximatesSubmodular (SubmodElem n ℓ) (n * ℓ) ℓ s (1 / 2 + ε) μ →
+    ∃ ℓ₀ : ℕ, 2 ≤ ℓ₀ ∧ ∀ {V : Type u} [Fintype V] [DecidableEq V] {n ℓ s : ℕ},
+      1 ≤ n → ℓ₀ ≤ ℓ → 2 * n * ℓ ≤ Fintype.card V →
+      ∀ μ : PMF (SubmodularStreamAlg V ℓ s),
+        ApproximatesSubmodular V (n * ℓ) ℓ s (1 / 2 + ε) μ →
         ∃ ν : PMF (BlackboardProtocol ℓ (fun _ => Fin n → Bool) (fun _ => Fin n)),
           (blackboardRandomizedCost ℓ (fun _ => Fin n → Bool) (fun _ => Fin n)).Solves
             ν (1 / 3) (ChainRel n ℓ) (ChainPromise n ℓ) ∧
@@ -433,30 +496,40 @@ theorem chain_of_streamingSubmodular {ε : ℝ} (hε : 0 < ε) :
             ℓ * Nat.ceil (2 / ε) * s := by
   classical
   refine ⟨max 2 (Nat.ceil ((12 / ε) ^ 4)), le_max_left _ _, ?_⟩
-  intro n ℓ s hn hℓ μ happrox
+  intro V _ _ n ℓ s hn hℓ hcardV μ happrox
   have hℓ2 : 2 ≤ ℓ := (le_max_left _ _).trans hℓ
   have hℓ0 : 0 < ℓ := by omega
+  have hcard_elem : Fintype.card (SubmodElem n ℓ) ≤ Fintype.card V := by
+    have h : Fintype.card (SubmodElem n ℓ) = 2 * n * ℓ := by
+      change Fintype.card ((Fin ℓ × Fin n) ⊕ (Fin ℓ × Fin n)) = 2 * n * ℓ
+      simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
+      ring
+    linarith
+  have hemb_ne : Nonempty (SubmodElem n ℓ ↪ V) :=
+    Function.Embedding.nonempty_of_card_le hcard_elem
+  let emb : SubmodElem n ℓ ↪ V := Classical.arbitrary _
   set r := Nat.ceil (2 / ε)
-  let protoOf (algs : Fin r → SubmodularStreamAlg (SubmodElem n ℓ) ℓ s) :
+  let protoOf (algs : Fin r → SubmodularStreamAlg V ℓ s) :
       BlackboardProtocol ℓ (fun _ => Fin n → Bool) (fun _ => Fin n) :=
-    submodParallelProtoAux hn ε algs ℓ le_rfl (fun c => (algs c).init)
+    submodParallelProtoAux hn ε emb algs ℓ le_rfl (fun c => (algs c).init)
       (fun u => absurd u.2 (by omega))
   refine ⟨(iidPMF μ r).map protoOf, ?_, ?_⟩
   · intro p hp
     rcases mem_chainPromise_iff.mp hp with ⟨z, hz⟩
     let X := p.1
     let sel := p.2
-    have heval (algs : Fin r → SubmodularStreamAlg (SubmodElem n ℓ) ℓ s) :
+    have heval (algs : Fin r → SubmodularStreamAlg V ℓ s) :
         (protoOf algs).eval X sel =
         @decide (∃ c : Fin r,
-          1 / 2 + ε / 2 < covObj sel ((algs c).run (covObj sel) (fullSubmodStream X)))
+          1 / 2 + ε / 2 < covObjOn emb sel
+            ((algs c).run (covObjOn emb sel) ((fullSubmodStream X).map emb)))
           (Classical.dec _) := by
-      have h1 := eval_submodParallelProtoAux hn ε algs X sel ℓ le_rfl (fun c => (algs c).init)
-        (fun u => absurd u.2 (by omega))
+      have h1 := eval_submodParallelProtoAux hn ε emb algs X sel ℓ le_rfl
+        (fun c => (algs c).init) (fun u => absurd u.2 (by omega))
         (fun c => by
           have hpre0 : prefixSubmodStream X (ℓ - ℓ) (Nat.sub_le _ _) = [] := by
             simp [prefixSubmodStream]
-          rw [hpre0, SubmodularStreamAlg.runList])
+          rw [hpre0, List.map_nil, SubmodularStreamAlg.runList])
         (fun u => absurd u.2 (by omega))
       have hXeq : (fun j : Fin ℓ => X ⟨ℓ - ℓ + j.1, by omega⟩) = X := by
         funext j; congr 1; ext; simp
@@ -467,27 +540,39 @@ theorem chain_of_streamingSubmodular {ε : ℝ} (hε : 0 < ε) :
     simp only [RandomizedCost.errorProb, Cslib.Probability.PMF.errorProb,
       blackboardRandomizedCost_eval, PMF.toOuterMeasure_map_apply]
     cases z
-    · -- `z = false`: EVERY algorithm achieves `covObj sel (alg.run) ≤ 1/2 + ε/2`, so error is `0`.
+    · -- `z = false`: EVERY algorithm achieves `covObjOn emb sel (alg.run) ≤ 1/2 + ε/2`.
       have hpre_empty :
           protoOf ⁻¹' { π | ¬ChainRel n ℓ p (π.eval X sel) } = ∅ := by
         ext algs
         simp only [Set.mem_preimage, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false,
           not_not, chainRel_iff]
         have hnone : ¬∃ c : Fin r,
-            1 / 2 + ε / 2 < covObj sel ((algs c).run (covObj sel) (fullSubmodStream X)) := by
+            1 / 2 + ε / 2 < covObjOn emb sel
+              ((algs c).run (covObjOn emb sel) ((fullSubmodStream X).map emb)) := by
           rintro ⟨c, hc⟩
-          let S := (algs c).run (covObj sel) (fullSubmodStream X)
-          have havoid : ∀ i : Fin ℓ, Sum.inl (i, sel i) ∉ S := by
+          let S := (algs c).run (covObjOn emb sel) ((fullSubmodStream X).map emb)
+          have havoid : ∀ i : Fin ℓ, Sum.inl (i, sel i) ∉
+              S.preimage emb emb.injective.injOn := by
             intro i hiS
-            have hst := (algs c).output_subset _ _ hiS
+            have himem : emb (Sum.inl (i, sel i)) ∈ S := Finset.mem_preimage.mp hiS
+            have hst := (algs c).output_subset _ _ himem
             rcases (algs c).stored_runList_subset _ _ _ _ hst with hinit | hmem
             · rw [(algs c).stored_init] at hinit; simp at hinit
-            · have htrue := (mem_fullSubmodStream_inl X i (sel i)).mp hmem
+            · rcases List.mem_map.mp hmem with ⟨u, hu, heq⟩
+              have hu_eq : u = Sum.inl (i, sel i) := emb.injective heq
+              subst hu_eq
+              have htrue := (mem_fullSubmodStream_inl X i (sel i)).mp hu
               have hzi : X i (sel i) = false := hz i
               rw [hzi] at htrue
               exact Bool.noConfusion htrue
-          have h1 := covObj_avoid_planted_le hℓ2 sel havoid ((algs c).run_card_le _ _)
+          have hcard_pre : (S.preimage emb emb.injective.injOn).card ≤ ℓ := by
+            have hle : (S.preimage emb emb.injective.injOn).card ≤ S.card :=
+              Finset.card_le_card_of_injOn emb (fun _ hx => Finset.mem_preimage.mp hx)
+                emb.injective.injOn
+            exact hle.trans ((algs c).run_card_le _ _)
+          have h1 := covObj_avoid_planted_le hℓ2 sel havoid hcard_pre
           have h2 := submod_gap_le_half_eps hε hℓ
+          change 1 / 2 + ε / 2 < covObj sel (S.preimage emb emb.injective.injOn) at hc
           linarith
         intro i
         rw [hz i, heval algs]
@@ -495,40 +580,51 @@ theorem chain_of_streamingSubmodular {ε : ℝ} (hε : 0 < ε) :
       rw [hpre_empty]
       simp
     · -- `z = true`: reverse Markov gives `Pr[Good] ≥ ε`, so `r` copies fail with prob `≤ 1/3`.
-      let Sstar : Finset (SubmodElem n ℓ) := Finset.univ.image fun i : Fin ℓ => Sum.inl (i, sel i)
-      have hSstar_sub : Sstar ⊆ (fullSubmodStream X).toFinset := by
-        intro e he
-        rcases Finset.mem_image.mp he with ⟨i, _, rfl⟩
-        rw [List.mem_toFinset, mem_fullSubmodStream_inl]
+      let Sstar : Finset V :=
+        (Finset.univ.image fun i : Fin ℓ => Sum.inl (i, sel i)).image emb
+      have hSstar_sub : Sstar ⊆ ((fullSubmodStream X).map emb).toFinset := by
+        intro v hv
+        rcases Finset.mem_image.mp hv with ⟨u, hu, rfl⟩
+        rcases Finset.mem_image.mp hu with ⟨i, _, rfl⟩
+        rw [List.mem_toFinset, List.mem_map]
+        refine ⟨Sum.inl (i, sel i), ?_, rfl⟩
+        rw [mem_fullSubmodStream_inl]
         exact hz i
       have hSstar_card : Sstar.card ≤ ℓ :=
-        (Finset.card_image_le).trans (by simp)
-      have hexp := happrox (covObj sel) (covObj_empty sel) (covObj_monotone sel)
-        (covObj_submodular sel) (fullSubmodStream X) (fullSubmodStream_nodup X)
-        (fullSubmodStream_length X) Sstar hSstar_sub hSstar_card
-      rw [covObj_planted_eq_one hℓ0 sel, mul_one] at hexp
-      let Good : Set (SubmodularStreamAlg (SubmodElem n ℓ) ℓ s) :=
-        { alg | 1 / 2 + ε / 2 < covObj sel (alg.run (covObj sel) (fullSubmodStream X)) }
+        (Finset.card_image_le).trans ((Finset.card_image_le).trans (by simp))
+      have hnodup : ((fullSubmodStream X).map emb).Nodup :=
+        (fullSubmodStream_nodup X).map emb.injective
+      have hlen : ((fullSubmodStream X).map emb).length = n * ℓ := by
+        rw [List.length_map, fullSubmodStream_length]
+      have hexp := happrox (covObjOn emb sel) (covObjOn_empty emb sel)
+        (covObjOn_monotone emb sel) (covObjOn_submodular emb sel)
+        ((fullSubmodStream X).map emb) hnodup hlen Sstar hSstar_sub hSstar_card
+      rw [covObjOn_image, covObj_planted_eq_one hℓ0 sel, mul_one] at hexp
+      let Good : Set (SubmodularStreamAlg V ℓ s) :=
+        { alg | 1 / 2 + ε / 2 <
+            covObjOn emb sel (alg.run (covObjOn emb sel) ((fullSubmodStream X).map emb)) }
       have hsumm_μ : Summable fun alg => (μ alg).toReal :=
         ENNReal.summable_toReal (by rw [μ.tsum_coe]; exact ENNReal.one_ne_top)
       have htsum_μ : ∑' alg, (μ alg).toReal = 1 := by
         rw [← ENNReal.tsum_toReal_eq (fun alg => PMF.apply_ne_top μ alg), μ.tsum_coe,
           ENNReal.toReal_one]
       have hsumm_obj : Summable fun alg =>
-          (μ alg).toReal * covObj sel (alg.run (covObj sel) (fullSubmodStream X)) := by
+          (μ alg).toReal *
+            covObjOn emb sel (alg.run (covObjOn emb sel) ((fullSubmodStream X).map emb)) := by
         refine Summable.of_nonneg_of_le (fun alg =>
-            mul_nonneg ENNReal.toReal_nonneg (covObj_nonneg sel _))
+            mul_nonneg ENNReal.toReal_nonneg (covObjOn_nonneg emb sel _))
           (fun alg => by
-            simpa using mul_le_mul_of_nonneg_left (covObj_le_one sel _)
+            simpa using mul_le_mul_of_nonneg_left (covObjOn_le_one emb sel _)
               (ENNReal.toReal_nonneg (a := μ alg))) hsumm_μ
       have hε_le_half : ε ≤ 1 / 2 := by
         have hle1 :
-            ∑' alg, (μ alg).toReal * covObj sel (alg.run (covObj sel) (fullSubmodStream X)) ≤
+            ∑' alg, (μ alg).toReal *
+              covObjOn emb sel (alg.run (covObjOn emb sel) ((fullSubmodStream X).map emb)) ≤
             1 := by
           calc
             _ ≤ ∑' alg, (μ alg).toReal := hsumm_obj.tsum_le_tsum
                 (fun alg => by
-                  simpa using mul_le_mul_of_nonneg_left (covObj_le_one sel _)
+                  simpa using mul_le_mul_of_nonneg_left (covObjOn_le_one emb sel _)
                     (ENNReal.toReal_nonneg (a := μ alg))) hsumm_μ
             _ = 1 := htsum_μ
         linarith
@@ -543,17 +639,21 @@ theorem chain_of_streamingSubmodular {ε : ℝ} (hε : 0 < ε) :
       have hmarkov :
           1 / 2 + ε ≤ (1 / 2 + ε / 2) + (1 / 2 - ε / 2) * (μ.toOuterMeasure Good).toReal := by
         have hstep : ∀ alg,
-            (μ alg).toReal * covObj sel (alg.run (covObj sel) (fullSubmodStream X)) ≤
+            (μ alg).toReal *
+              covObjOn emb sel (alg.run (covObjOn emb sel) ((fullSubmodStream X).map emb)) ≤
             (1 / 2 + ε / 2) * (μ alg).toReal +
               (1 / 2 - ε / 2) * Good.indicator (fun a => (μ a).toReal) alg := by
           intro alg
           by_cases hg : alg ∈ Good
           · rw [Set.indicator_of_mem hg]
-            have hle1 := covObj_le_one sel (alg.run (covObj sel) (fullSubmodStream X))
+            have hle1 := covObjOn_le_one emb sel
+              (alg.run (covObjOn emb sel) ((fullSubmodStream X).map emb))
             have hnn : 0 ≤ (μ alg).toReal := ENNReal.toReal_nonneg
             nlinarith
           · rw [Set.indicator_of_notMem hg, mul_zero, add_zero]
-            have hle : covObj sel (alg.run (covObj sel) (fullSubmodStream X)) ≤ 1 / 2 + ε / 2 :=
+            have hle :
+                covObjOn emb sel (alg.run (covObjOn emb sel) ((fullSubmodStream X).map emb)) ≤
+                  1 / 2 + ε / 2 :=
               not_lt.mp hg
             have hnn : 0 ≤ (μ alg).toReal := ENNReal.toReal_nonneg
             nlinarith
@@ -576,15 +676,15 @@ theorem chain_of_streamingSubmodular {ε : ℝ} (hε : 0 < ε) :
         linarith
       have hpre_sub :
           protoOf ⁻¹' { π | ¬ChainRel n ℓ p (π.eval X sel) } ⊆
-          { algs : Fin r → SubmodularStreamAlg (SubmodElem n ℓ) ℓ s |
-            ∀ c : Fin r, algs c ∈ Goodᶜ } := by
+          { algs : Fin r → SubmodularStreamAlg V ℓ s | ∀ c : Fin r, algs c ∈ Goodᶜ } := by
         intro algs halgs c hc
         simp only [Set.mem_preimage, Set.mem_ofPred_eq, chainRel_iff] at halgs
         apply halgs
         intro i
         rw [hz i, heval algs]
         have hex : ∃ c : Fin r, 1 / 2 + ε / 2 <
-            covObj sel ((algs c).run (covObj sel) (fullSubmodStream X)) := ⟨c, hc⟩
+            covObjOn emb sel
+              ((algs c).run (covObjOn emb sel) ((fullSubmodStream X).map emb)) := ⟨c, hc⟩
         exact (@decide_eq_true _ (Classical.dec _) hex).symm
       have hfail_le :
           ((iidPMF μ r).toOuterMeasure
@@ -592,8 +692,7 @@ theorem chain_of_streamingSubmodular {ε : ℝ} (hε : 0 < ε) :
         have hmono :
             (iidPMF μ r).toOuterMeasure (protoOf ⁻¹' { π | ¬ChainRel n ℓ p (π.eval X sel) }) ≤
             (iidPMF μ r).toOuterMeasure
-              { algs : Fin r → SubmodularStreamAlg (SubmodElem n ℓ) ℓ s |
-                ∀ c : Fin r, algs c ∈ Goodᶜ } :=
+              { algs : Fin r → SubmodularStreamAlg V ℓ s | ∀ c : Fin r, algs c ∈ Goodᶜ } :=
           (iidPMF μ r).toOuterMeasure.mono hpre_sub
         rw [iidPMF_toOuterMeasure_forall μ Goodᶜ r] at hmono
         have hto := ENNReal.toReal_mono (ENNReal.pow_ne_top (toOuterMeasure_ne_top _ _)) hmono
@@ -622,72 +721,140 @@ theorem chain_of_streamingSubmodular {ε : ℝ} (hε : 0 < ε) :
     have hcost : (protoOf algs).worstCaseCost ≤ ℓ * r * s := by
       rw [BlackboardProtocol.worstCaseCost_le_iff]
       intro x rev
-      rw [commAt_submodParallelProtoAux hn ε algs ℓ le_rfl, mul_assoc]
+      rw [commAt_submodParallelProtoAux hn ε emb algs ℓ le_rfl, mul_assoc]
     rw [blackboardRandomizedCost_cost]
     exact Nat.cast_le.mpr hcost
 
-/-- **Corollary 4.4** (`cor:submod-max-chain`, `applications.tex:54-56`): for every
-`ε ∈ (0, 1 / 2]`, there exists `ℓ₀ = max 2 ⌈(12 / ε)^4⌉` such that for all `ℓ ≥ ℓ₀` and all
-`n ≥ 1` (ground set size `|V| = n * ℓ`), any `s`-bit randomized value-oracle streaming algorithm
-achieving expected `(1 / 2 + ε)`-approximation for cardinality-`ℓ` monotone submodular maximization
-requires
-`s ≥ (|V| * ε) / (225 * ℓ²) - (ε / 3) * log₂ (|V| / ℓ)` (`= Ω(|V| ε / ℓ² - ε log |V|)`)
-bits of space. -/
-theorem streamingSubmodular_space_lower_bound {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 2) :
-    ∃ ℓ₀ : ℕ, 2 ≤ ℓ₀ ∧ ∀ {n ℓ s : ℕ}, 1 ≤ n → ℓ₀ ≤ ℓ →
-      ∀ μ : PMF (SubmodularStreamAlg (SubmodElem n ℓ) ℓ s),
-        ApproximatesSubmodular (SubmodElem n ℓ) (n * ℓ) ℓ s (1 / 2 + ε) μ →
+/-- **Corollary 4.4** (`cor:submod-max-chain`, `applications.tex:54-56`): for every `ε > 0`,
+there exists `ℓ₀ = max 2 ⌈(12 / ε)^4⌉` such that for any finite ground set `V` with
+`|V| ≥ 2 * n * ℓ`, all `ℓ ≥ ℓ₀`, and all `n ≥ 1`, any `s`-bit randomized value-oracle streaming
+algorithm achieving expected `(1 / 2 + ε)`-approximation for cardinality-`ℓ` monotone submodular
+maximization on streams of length `n * ℓ` requires
+`s ≥ (n * ℓ * ε) / (225 * ℓ²) - (ε / 3) * log₂ n` (`= Ω(|V| ε / ℓ² - ε log |V|)`) bits of
+space. -/
+theorem streamingSubmodular_space_lower_bound {ε : ℝ} (hε0 : 0 < ε) :
+    ∃ ℓ₀ : ℕ, 2 ≤ ℓ₀ ∧ ∀ {V : Type u} [Fintype V] [DecidableEq V] {n ℓ s : ℕ},
+      1 ≤ n → ℓ₀ ≤ ℓ → 2 * n * ℓ ≤ Fintype.card V →
+      ∀ μ : PMF (SubmodularStreamAlg V ℓ s),
+        ApproximatesSubmodular V (n * ℓ) ℓ s (1 / 2 + ε) μ →
         (((n * ℓ : ℕ) : ℝ) * ε) / (225 * (ℓ : ℝ) ^ 2) - (ε / 3) * Real.logb 2 n ≤ (s : ℝ) := by
   obtain ⟨ℓ₀, hℓ₀2, hred⟩ := chain_of_streamingSubmodular hε0
-  refine ⟨ℓ₀, hℓ₀2, fun {n ℓ s} hn hℓ μ happrox => ?_⟩
-  obtain ⟨ν, hsol, hcost⟩ := hred hn hℓ μ happrox
-  have hℓ1 : 1 ≤ ℓ := by omega
-  have hlb := (chain_comm_lower_bound hn hℓ1 ν hsol hcost).1
-  have hceil_le : (Nat.ceil (2 / ε) : ℝ) ≤ 3 / ε := by
-    have hlt := Nat.ceil_lt_add_one (by positivity : 0 ≤ 2 / ε)
-    have h1 : (1 : ℝ) ≤ 1 / ε := (one_le_div hε0).mpr (by linarith)
-    have h2 : (2 : ℝ) / ε + 1 / ε = 3 / ε := by ring
+  refine ⟨ℓ₀, hℓ₀2, fun {V} _ _ {n ℓ s} hn hℓ hcardV μ happrox => ?_⟩
+  by_cases hε1 : ε ≤ 1 / 2
+  · obtain ⟨ν, hsol, hcost⟩ := hred hn hℓ hcardV μ happrox
+    have hℓ1 : 1 ≤ ℓ := by omega
+    have hlb := (chain_comm_lower_bound hn hℓ1 ν hsol hcost).1
+    have hceil_le : (Nat.ceil (2 / ε) : ℝ) ≤ 3 / ε := by
+      have hlt := Nat.ceil_lt_add_one (by positivity : 0 ≤ 2 / ε)
+      have h1 : (1 : ℝ) ≤ 1 / ε := (one_le_div hε0).mpr (by linarith)
+      have h2 : (2 : ℝ) / ε + 1 / ε = 3 / ε := by ring
+      linarith
+    have hℓ_pos : (0 : ℝ) < ℓ := by exact_mod_cast hℓ1
+    have hr_pos : (0 : ℝ) < (ℓ : ℝ) * (3 / ε) := by positivity
+    have hs_mul : ((ℓ * Nat.ceil (2 / ε) * s : ℕ) : ℝ) ≤ ((ℓ : ℝ) * (3 / ε)) * (s : ℝ) := by
+      push_cast
+      have h1 : (ℓ : ℝ) * (Nat.ceil (2 / ε) : ℝ) ≤ (ℓ : ℝ) * (3 / ε) :=
+        mul_le_mul_of_nonneg_left hceil_le hℓ_pos.le
+      exact mul_le_mul_of_nonneg_right h1 (Nat.cast_nonneg s)
+    have hcomb : (n : ℝ) / 75 - (ℓ : ℝ) * Real.logb 2 n ≤ ((ℓ : ℝ) * (3 / ε)) * (s : ℝ) :=
+      hlb.trans hs_mul
+    have hdiv := div_le_div_of_nonneg_right hcomb hr_pos.le
+    have hrhs : (((ℓ : ℝ) * (3 / ε)) * (s : ℝ)) / ((ℓ : ℝ) * (3 / ε)) = (s : ℝ) := by field_simp
+    have hlhs : ((n : ℝ) / 75 - (ℓ : ℝ) * Real.logb 2 n) / ((ℓ : ℝ) * (3 / ε)) =
+        (((n * ℓ : ℕ) : ℝ) * ε) / (225 * (ℓ : ℝ) ^ 2) - (ε / 3) * Real.logb 2 n := by
+      push_cast; field_simp; ring
+    rw [hlhs, hrhs] at hdiv
+    exact hdiv
+  · -- When `1 / 2 < ε`, no algorithm can achieve `> 1` approximation on a unit step function.
+    exfalso
+    have hε_gt : 1 / 2 < ε := lt_of_not_ge hε1
+    have hcard_pos : 0 < Fintype.card V := by
+      have : 2 ≤ ℓ := hℓ₀2.trans hℓ
+      nlinarith
+    have hne : (Finset.univ : Finset V).Nonempty := Finset.card_pos.mp hcard_pos
+    have hsub_le : n * ℓ ≤ Fintype.card V := by nlinarith
+    obtain ⟨xs, hxs_nodup, hxs_len⟩ : ∃ xs : List V, xs.Nodup ∧ xs.length = n * ℓ := by
+      obtain ⟨S, -, hS_card⟩ :=
+        Finset.exists_subset_card_eq (s := (Finset.univ : Finset V)) (by simpa using hsub_le)
+      exact ⟨S.toList, S.nodup_toList, by simp [hS_card]⟩
+    have hxs_ne : xs ≠ [] := by
+      intro hnil
+      rw [hnil, List.length_nil] at hxs_len
+      have : 2 ≤ ℓ := hℓ₀2.trans hℓ
+      nlinarith
+    obtain ⟨v0, hv0⟩ := List.exists_mem_of_ne_nil xs hxs_ne
+    let f : Finset V → ℝ := fun S => if S.Nonempty then 1 else 0
+    have hf0 : f ∅ = 0 := by simp [f]
+    have hf_mono : Monotone f := by
+      intro A B hAB
+      simp only [f]
+      split_ifs with hA hB
+      · exact le_rfl
+      · exact absurd (hA.mono hAB) hB
+      · norm_num
+      · exact le_rfl
+    have hf_sub : IsSubmodular f := by
+      intro A B
+      simp only [f]
+      by_cases hA : A.Nonempty <;> by_cases hB : B.Nonempty
+      · have hAB : (A ∪ B).Nonempty := hA.mono Finset.subset_union_left
+        simp only [hA, hB, hAB, ↓reduceIte]
+        split_ifs <;> norm_num
+      · have hAB : (A ∪ B).Nonempty := hA.mono Finset.subset_union_left
+        have hinter : ¬(A ∩ B).Nonempty := fun ⟨x, hx⟩ => hB ⟨x, (Finset.mem_inter.mp hx).2⟩
+        simp [hA, hB, hAB, hinter]
+      · have hAB : (A ∪ B).Nonempty := hB.mono Finset.subset_union_right
+        have hinter : ¬(A ∩ B).Nonempty := fun ⟨x, hx⟩ => hA ⟨x, (Finset.mem_inter.mp hx).1⟩
+        simp [hA, hB, hAB, hinter]
+      · have hAB : ¬(A ∪ B).Nonempty := by
+          rintro ⟨x, hx⟩
+          rcases Finset.mem_union.mp hx with hxA | hxB
+          · exact hA ⟨x, hxA⟩
+          · exact hB ⟨x, hxB⟩
+        have hinter : ¬(A ∩ B).Nonempty := fun ⟨x, hx⟩ => hA ⟨x, (Finset.mem_inter.mp hx).1⟩
+        simp [hA, hB, hAB, hinter]
+    have hSstar_sub : ({v0} : Finset V) ⊆ xs.toFinset := by
+      simpa [Finset.singleton_subset_iff, List.mem_toFinset] using hv0
+    have hSstar_card : ({v0} : Finset V).card ≤ ℓ := by
+      have : 2 ≤ ℓ := hℓ₀2.trans hℓ
+      simp; omega
+    have hexp := happrox f hf0 hf_mono hf_sub xs hxs_nodup hxs_len {v0} hSstar_sub hSstar_card
+    have hf_v0 : f {v0} = 1 := by simp [f]
+    rw [hf_v0, mul_one] at hexp
+    have hsumm_μ : Summable fun alg => (μ alg).toReal :=
+      ENNReal.summable_toReal (by rw [μ.tsum_coe]; exact ENNReal.one_ne_top)
+    have htsum_μ : ∑' alg, (μ alg).toReal = 1 := by
+      rw [← ENNReal.tsum_toReal_eq (fun alg => PMF.apply_ne_top μ alg), μ.tsum_coe,
+        ENNReal.toReal_one]
+    have hle1 : ∀ alg, (μ alg).toReal * f (alg.run f xs) ≤ (μ alg).toReal := fun alg => by
+      have hf1 : f (alg.run f xs) ≤ 1 := by simp only [f]; split_ifs <;> norm_num
+      simpa using mul_le_mul_of_nonneg_left hf1 (ENNReal.toReal_nonneg (a := μ alg))
+    have hsumm_f : Summable fun alg => (μ alg).toReal * f (alg.run f xs) :=
+      Summable.of_nonneg_of_le
+        (fun alg => mul_nonneg ENNReal.toReal_nonneg (by simp only [f]; split_ifs <;> norm_num))
+        hle1 hsumm_μ
+    have htsum_le : ∑' alg, (μ alg).toReal * f (alg.run f xs) ≤ 1 :=
+      (hsumm_f.tsum_le_tsum hle1 hsumm_μ).trans_eq htsum_μ
     linarith
-  have hℓ_pos : (0 : ℝ) < ℓ := by exact_mod_cast hℓ1
-  have hr_pos : (0 : ℝ) < (ℓ : ℝ) * (3 / ε) := by positivity
-  have hs_mul : ((ℓ * Nat.ceil (2 / ε) * s : ℕ) : ℝ) ≤ ((ℓ : ℝ) * (3 / ε)) * (s : ℝ) := by
-    push_cast
-    have h1 : (ℓ : ℝ) * (Nat.ceil (2 / ε) : ℝ) ≤ (ℓ : ℝ) * (3 / ε) :=
-      mul_le_mul_of_nonneg_left hceil_le hℓ_pos.le
-    exact mul_le_mul_of_nonneg_right h1 (Nat.cast_nonneg s)
-  have hcomb : (n : ℝ) / 75 - (ℓ : ℝ) * Real.logb 2 n ≤ ((ℓ : ℝ) * (3 / ε)) * (s : ℝ) :=
-    hlb.trans hs_mul
-  have hdiv := div_le_div_of_nonneg_right hcomb hr_pos.le
-  have hrhs : (((ℓ : ℝ) * (3 / ε)) * (s : ℝ)) / ((ℓ : ℝ) * (3 / ε)) = (s : ℝ) := by field_simp
-  have hlhs : ((n : ℝ) / 75 - (ℓ : ℝ) * Real.logb 2 n) / ((ℓ : ℝ) * (3 / ε)) =
-      (((n * ℓ : ℕ) : ℝ) * ε) / (225 * (ℓ : ℝ) ^ 2) - (ε / 3) * Real.logb 2 n := by
-    push_cast; field_simp; ring
-  rw [hlhs, hrhs] at hdiv
-  exact hdiv
 
 /-- Non-degenerate joint-hypothesis witness showing that `ApproximatesSubmodular` is inhabited on
-`SubmodElem n ℓ` by a deterministic `2 * n * ℓ`-bit streaming algorithm storing all seen elements
-and returning an exact cardinality-`≤ ℓ` maximizer (so `streamingSubmodular_space_lower_bound` is
-non-vacuous for all `ε ∈ (0, 1 / 2]`, `ℓ ≥ ℓ₀`, `n ≥ 1`). -/
-theorem streamingSubmodular_nonvacuity_witness (n ℓ : ℕ) {ε : ℝ} (hε1 : ε ≤ 1 / 2) :
-    ∃ μ : PMF (SubmodularStreamAlg (SubmodElem n ℓ) ℓ (2 * n * ℓ)),
-      ApproximatesSubmodular (SubmodElem n ℓ) (n * ℓ) ℓ (2 * n * ℓ) (1 / 2 + ε) μ := by
+any finite universe `V` (for all `N, ℓ` and `ε ≤ 1 / 2`) by a deterministic `|V|`-bit streaming
+algorithm storing all seen elements and returning an exact cardinality-`≤ ℓ` maximizer. -/
+theorem streamingSubmodular_nonvacuity_witness (V : Type*) [Fintype V] [DecidableEq V]
+    (N ℓ : ℕ) {ε : ℝ} (hε1 : ε ≤ 1 / 2) :
+    ∃ μ : PMF (SubmodularStreamAlg V ℓ (Fintype.card V)),
+      ApproximatesSubmodular V N ℓ (Fintype.card V) (1 / 2 + ε) μ := by
   classical
-  have hcard : Fintype.card (SubmodElem n ℓ) = 2 * n * ℓ := by
-    change Fintype.card ((Fin ℓ × Fin n) ⊕ (Fin ℓ × Fin n)) = 2 * n * ℓ
-    simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-    ring
-  let e : SubmodElem n ℓ ≃ Fin (2 * n * ℓ) := Fintype.equivFinOfCardEq hcard
-  let storedFn (st : Fin (2 * n * ℓ) → Bool) : Finset (SubmodElem n ℓ) :=
+  let e : V ≃ Fin (Fintype.card V) := Fintype.equivFin V
+  let storedFn (st : Fin (Fintype.card V) → Bool) : Finset V :=
     Finset.univ.filter fun x => st (e x) = true
-  let outFn (st : Fin (2 * n * ℓ) → Bool)
-      (oracle : Finset { x : SubmodElem n ℓ // x ∈ storedFn st } → ℝ) :
-      Finset (SubmodElem n ℓ) :=
-    let cands : Finset (Finset { x : SubmodElem n ℓ // x ∈ storedFn st }) :=
+  let outFn (st : Fin (Fintype.card V) → Bool)
+      (oracle : Finset { x : V // x ∈ storedFn st } → ℝ) : Finset V :=
+    let cands : Finset (Finset { x : V // x ∈ storedFn st }) :=
       Finset.univ.filter fun T => T.card ≤ ℓ
     have hne : cands.Nonempty := ⟨∅, by simp [cands]⟩
     ((Finset.exists_max_image cands oracle hne).choose).image Subtype.val
-  let alg : SubmodularStreamAlg (SubmodElem n ℓ) ℓ (2 * n * ℓ) :=
+  let alg : SubmodularStreamAlg V ℓ (Fintype.card V) :=
     { init := fun _ => false
       stored := storedFn
       stored_init := by ext x; simp [storedFn]
@@ -708,12 +875,11 @@ theorem streamingSubmodular_nonvacuity_witness (n ℓ : ℕ) {ε : ℝ} (hε1 : 
         dsimp only [outFn]
         refine Finset.card_image_le.trans ?_
         have hmem := (Finset.exists_max_image
-          (Finset.univ.filter fun T : Finset { x : SubmodElem n ℓ // x ∈ storedFn st } =>
-            T.card ≤ ℓ)
+          (Finset.univ.filter fun T : Finset { x : V // x ∈ storedFn st } => T.card ≤ ℓ)
           oracle ⟨∅, by simp⟩).choose_spec.1
         exact (Finset.mem_filter.mp hmem).2 }
-  have hstored_runList (f : Finset (SubmodElem n ℓ) → ℝ) :
-      ∀ (xs : List (SubmodElem n ℓ)) (st : Fin (2 * n * ℓ) → Bool),
+  have hstored_runList (f : Finset V → ℝ) :
+      ∀ (xs : List V) (st : Fin (Fintype.card V) → Bool),
         alg.stored (alg.runList f st xs) = alg.stored st ∪ xs.toFinset := by
     intro xs
     induction xs with
@@ -729,7 +895,7 @@ theorem streamingSubmodular_nonvacuity_witness (n ℓ : ℕ) {ε : ℝ} (hε1 : 
       · simp [hxa]
   refine ⟨PMF.pure alg, fun f hf0 hmono _ xs _ _ Sstar hSsub hScard => ?_⟩
   have hterm :
-      ∑' a : SubmodularStreamAlg (SubmodElem n ℓ) ℓ (2 * n * ℓ),
+      ∑' a : SubmodularStreamAlg V ℓ (Fintype.card V),
         ((PMF.pure alg) a).toReal * f (a.run f xs) = f (alg.run f xs) := by
     rw [tsum_eq_single alg]
     · simp
@@ -739,7 +905,7 @@ theorem streamingSubmodular_nonvacuity_witness (n ℓ : ℕ) {ε : ℝ} (hε1 : 
   have hstored_eq : storedFn stFin = xs.toFinset := by
     have h := hstored_runList f xs alg.init
     simpa [alg.stored_init] using h
-  let Tstar : Finset { x : SubmodElem n ℓ // x ∈ storedFn stFin } :=
+  let Tstar : Finset { x : V // x ∈ storedFn stFin } :=
     (storedFn stFin).attach.filter fun x => x.1 ∈ Sstar
   have hTstar_img : Tstar.image Subtype.val = Sstar := by
     ext x
@@ -753,8 +919,7 @@ theorem streamingSubmodular_nonvacuity_witness (n ℓ : ℕ) {ε : ℝ} (hε1 : 
     exact hScard
   have hmax : f (Tstar.image Subtype.val) ≤ f (alg.run f xs) := by
     have hspec := (Finset.exists_max_image
-      (Finset.univ.filter fun T : Finset { x : SubmodElem n ℓ // x ∈ storedFn stFin } =>
-        T.card ≤ ℓ)
+      (Finset.univ.filter fun T : Finset { x : V // x ∈ storedFn stFin } => T.card ≤ ℓ)
       (fun T => f (T.image Subtype.val)) ⟨∅, by simp⟩).choose_spec.2
     exact hspec Tstar (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hTstar_card⟩)
   rw [hTstar_img] at hmax

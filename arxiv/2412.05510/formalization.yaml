@@ -22,7 +22,8 @@ sources:
     year: 2024
     url: "https://arxiv.org/abs/2412.05510"
     source_category: "arxiv"
-    arxiv: "2412.05510v1"
+    arxiv: "2412.05510"
+    arxiv_version: "v1"
     submitted_date: "2024-12-06"
     venue: "Bull. Iran. Math. Soc. 51 (2025)"
 

@@ -48,9 +48,9 @@ for multiple complexes* (`arXiv:2405.16271`, Section 2).
 
 * `identZ.tex` (Section 2,
   lines 1555–1860):
-  - Iterated directional differential words and slot assignments (`\eqref{pirdos}`,
-    `\eqref{hier}`): `dirSeqToWord`, `consDir`, `applyWordTuple`, `slotWords`, `slotDirSeq`.
-  - Commutation normal-form reduction (`\eqref{roda}`):
+  - Iterated directional differential words and slot assignments (Eqs. (2.6), (2.8)):
+    `dirSeqToWord`, `consDir`, `applyWordTuple`, `slotWords`, `slotDirSeq`.
+  - Commutation normal-form reduction (Eq. (2.5)):
     `iterated_deriv_comm_of_satisfiesCommRel`, `evalDiffWord_eq_smul_normalForm`.
 
 ## Formalization Notes

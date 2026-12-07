@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim Tsz-Kit Lau, Weijian Li, Chenwei Xu,
    Han Liu, Mladen Kolar, "Communication-Efficient Adaptive Batch Size Strategies for
-   Distributed Local Gradient Methods", arXiv:2406.13936 (v1), https://arxiv.org/abs/2406.13936v1.
+   Distributed Local Gradient Methods", arXiv:2406.13936 (v2), https://arxiv.org/abs/2406.13936v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,12 +17,12 @@ public import Papers.arxiv_2406_13936.Assumptions
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Slow Sequences and Technical Lemmas (`arXiv:2406.13936v1`, Appendix B.1)
+# Slow Sequences and Technical Lemmas (`arXiv:2406.13936v2`, Appendix B.1)
 
 This module formalizes Definition B.1 ($\tau$-slow decreasing and increasing sequences) and
 Technical Lemmas B.1–B.7 from Appendix B.1 (`main_batch_local.tex:1252-1314`) of Tim Tsz-Kit Lau,
 Weijian Li, Chenwei Xu, Han Liu, and Mladen Kolar, *Communication-Efficient Adaptive Batch Size
-Strategies for Distributed Local Gradient Methods* (`arXiv:2406.13936v1`).
+Strategies for Distributed Local Gradient Methods* (`arXiv:2406.13936v2`).
 
 ## Main declarations
 
@@ -69,7 +69,7 @@ Strategies for Distributed Local Gradient Methods* (`arXiv:2406.13936v1`).
 ## Formalization Notes
 
 * **Technical Lemma B.7 (`\label{lemma:sublinear}`, `main_batch_local.tex:1308-1312` in
-  `arXiv:2406.13936v1`)**: At $u_0 = 0$ with $\sigma > 0$ (e.g. $u = (0, 0, 1, 1, \dots)$,
+  `arXiv:2406.13936v2`)**: At $u_0 = 0$ with $\sigma > 0$ (e.g. $u = (0, 0, 1, 1, \dots)$,
   $\kappa = 1$, $\sigma = 1$, $K = 0$), the stated right-hand side evaluates to $0$, whereas every
   positive step size $0 < \alpha \le 1/\kappa$ yields $\Psi_0 = \alpha > 0$
   (`not_sublinear_recurrence_bound_at_zero_init`). `sublinear_recurrence_bound` proves the exact
@@ -617,7 +617,7 @@ theorem sublinear_recurrence_bound_eps {u : ℕ → ℝ} (hu : ∀ k, 0 ≤ u k)
     simpa using hfixed.trans (by simpa using hσα)
 
 /-- Zero-initialization boundary counterexample to the literal statement of Technical Lemma B.7
-(`\label{lemma:sublinear}`, `main_batch_local.tex:1308-1312` in `arXiv:2406.13936v1`): for the
+(`\label{lemma:sublinear}`, `main_batch_local.tex:1308-1312` in `arXiv:2406.13936v2`): for the
 nontrivial nonnegative sequence $u = (0, 0, 1, 1, \dots)$ with $\kappa = 1$, $\sigma = 1$, $K = 0$,
 every positive step size $0 < \alpha \le 1/\kappa$ yields $\Psi_0 = \alpha > 0$, strictly exceeding
 $\frac{\kappa u_0}{K + 1} + 2\sqrt{\frac{\sigma u_0}{K + 1}} = 0$. -/

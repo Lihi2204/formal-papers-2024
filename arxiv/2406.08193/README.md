@@ -1,5 +1,7 @@
 # Minimal Communication-Cost Statistical Learning (`arXiv:2406.08193v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the mathematical definitions, lemmas, theorems,
 remarks, and appendix proofs of **Milad Sefidgaran, Abdellatif Zaidi, and Piotr Krasnowski**,
 *Minimal Communication-Cost Statistical Learning* (`arXiv:2406.08193v1`). All results are proved
@@ -20,8 +22,8 @@ statements in `Papers/arxiv_2406_08193/`.
 ### 1. Omitted Mean Quantization Distance Term $\mathfrak{I}(W)$ in Equations (16)–(17) and Theorem 1 Part i
 
 - **Source location (`arXiv:2406.08193v1`)**:
-  - Section III, Theorem 1 Part i (`\label{th:expectation}`, `main.tex`, lines 129–136, Eq. (5)).
-  - Section V, Proof of Theorem 1 Part i (`\label{pr:expectation}`, `main.tex`, lines 250–292, Eqs. (12)–(17)).
+  - Section III, Theorem 1 Part i (`main.tex`, lines 129–136, Eq. (5)).
+  - Section V, Proof of Theorem 1 Part i (`main.tex`, lines 250–292, Eqs. (12)–(17)).
   - Section V, Proof of Theorem 1 Part ii (`main.tex`, lines 319–325).
 
 - **Description of discrepancy**:
@@ -90,7 +92,7 @@ statements in `Papers/arxiv_2406_08193/`.
 ### 2. Omitted Mean Quantization Distance Term $\mathfrak{I}(W)$ in Remark 4 Equation (7)
 
 - **Source location (`arXiv:2406.08193v1`)**:
-  - Section III, Remark 4, Equation (7) (`\label{eq:genOriginalExpectation}`, `main.tex`, lines 172–183).
+  - Section III, Remark 4, Equation (7) (`main.tex`, lines 172–183).
 
 - **Description of discrepancy**:
   In Remark 4, Eq. (7) (`main.tex`, line 175) states a conditional generalization bound on
@@ -120,13 +122,26 @@ statements in `Papers/arxiv_2406_08193/`.
 
 ---
 
-### 3. Variable Stream-ORC Codebook Size Rounding and Null-Weight Fallback
+### 3. Variable Stream-ORC Codebook Size Rounding, Part i Bridge, and Null-Weight Fallback
 
-- **Variable stream codebook size**: Under the unified stream ORC encoder using unclipped codebook
-  size $M_w = \lceil e^{L_w + t} \rceil$ (`orcStreamSize`), the integer ceiling satisfies
-  $e^{L_w + t} \le M_w$ unconditionally (needed for Part i with no finite ceiling $N$) and
-  $\log M_w \le L_w + t + \log 2$, contributing an explicit $+\frac{\log 2}{2n - 1}$ term inside
-  the square root of `thm1_part_ii_genError` and `thm1_part_ii_genError_noPrecision` (`StreamORCGeneralization.lean`).
+- **Variable stream codebook size**: The source manuscript (`main.tex`, lines 238–242) sets
+  $N_W = e^{L_W + t}$ as a real scale parameter, using $a / N_W = e^{-t/2}$ in Appendix A and
+  $\log N_W = L_W + t$ in Theorem 1 Part ii. Taking the integer prefix size
+  $M_w = \lceil e^{L_w + t} \rceil$ (`orcStreamSize`) ensures $e^{L_w + t} \le M_w$ (so
+  $a / M_w \le e^{-t/2}$, preserving Part i and Part iii literally). In Part ii, rather than
+  bounding via $\log M_w$, `klDiv_orcOutputLaw_le` (`StreamORCGeneralization.lean`) proves the
+  KL-contraction inequality
+  $D_{\mathrm{KL}}(\mathrm{Law}(\tilde{W}_{\mathbf{U}}[K_{\mathrm{ORC}}]) \| Q) \le D_{\mathrm{KL}}(P_{\hat{W}|W=w} \| Q) = L_w$
+  for every $M_w \ge 1$, so `thm1_part_ii_genError`, `thm1_part_ii_genError_noPrecision`
+  (`StreamORCGeneralization.lean`), and `theorem_expectation` (`InExpectation.lean`) match Eq. (6)
+  verbatim without any $\log 2$ ceiling-rounding penalty.
+- **Theorem 1 Part i ORC-to-MRC formulation**: Matching Section V (`main.tex`, lines 254–292),
+  `theorem_expectation` states Part i via the per-codebook high-probability `mrcExpectation`
+  concentration bound (`thm1_part_i_empiricalRisk`) together with the exact
+  $(\mathbf{U}, \mathbf{G})$-expectation identity bridging `orcEncoder` to `orcExpectation` under
+  permutation-equivariant precision refinement (`IsPermEquivariantPrecision`). Both
+  `thm1_part_ii_genError` and `theorem_expectation` hold for all $0 \le \mathfrak{L}$ (matching
+  Part i and Theorem 2).
 - **Null total importance weight**: When all codewords in a finite prefix have zero density
   $\sum_{i} \rho_w(\tilde{W}_{\mathbf{U}}[i]) = 0$, `orcScore` maps every entry to `⊥` in
   `WithBot ℝ` and `orcEncoder` deterministically returns index `0`, captured by `orcExpectation`
@@ -167,13 +182,14 @@ measure-theoretic, information-theoretic, and metric carriers (`MeasureTheory.Me
    and pointwise Kullback–Leibler divergence $L_W = D_{\mathrm{KL}}(P_{\hat{W}|W} \| Q)$, Theorem 1
    unifies all three parts under the explicit stream-ORC encoder `orcEncoder` with prefix size
    $M_W = \lceil e^{L_W + t} \rceil$: high-probability bounds on the encoder-averaged empirical risk
-   (Theorem 1 Part i and Appendix A Claim (11)), the stream-ORC generalization error and
+   (Theorem 1 Part i and Appendix A Claim (12)), the stream-ORC generalization error and
    compressibility distortion envelope $\varepsilon \le \varepsilon_\delta$ over $\mathcal{G}_\delta(W)$
    (Theorem 1 Part ii, Remark 3, and Remark 4 Eq. (7)), and the expected binary prefix-code rate
-   $C + \log(C + 1) + 4$ via Rényi order-statistic monotonicity, exponential-race reduction,
-   dominated convergence, and the constructive universal binary prefix-free code
-   `natZetaBinaryCode` on `ℕ` (Theorem 1 Part iii and Remark 4). See `## Formalization Notes` for
-   discrepancies in Eqs. (16)–(17) and Remark 4 Eq. (7).
+   $(\log 2)\mathbb{E}[\mathrm{length}] \le C + \log(C + 1) + 4$ (in nats) via Rényi
+   order-statistic monotonicity, exponential-race reduction, dominated convergence, and the
+   constructive universal binary prefix-free code `natZetaBinaryCode` on `ℕ` (Theorem 1 Part iii
+   and Remark 4). See `## Formalization Notes` for discrepancies in Eqs. (16)–(17) and Remark 4
+   Eq. (7).
 2. **One-Shot Scheme via Vector Quantization (Section III Theorem 2 and Section V)**:
    For the nearest-neighbor vector quantizer encoder
    $\mathcal{E}_{\mathrm{VQ}}(S, W) = \arg\min_{n \in [N]} \|W - \tilde{W}_{\mathbf{U}}[n]\|$, the
@@ -188,11 +204,11 @@ measure-theoretic, information-theoretic, and metric carriers (`MeasureTheory.Me
 | Paper Section / Result | Lean Module | Primary Declarations |
 |:--- |:--- |:--- |
 | Section II & Fig. 1: Data, learning algorithm, risks, codebook, precision refinement, decoder $\mathcal{D}$, distance gain $\Delta_{\mathbf{U}}$ | `Papers/arxiv_2406_08193/Setup.lean` | `sampleMeasure`, `jointSampleModelMeasure`, `marginalModelMeasure`, `codebookMeasure`, `IsUnitBoundedLoss`, `IsHypothesisLipschitzLoss`, `clippedDistLoss`, `populationRisk`, `empiricalRisk`, `genError`, `decodeModel`, `noPrecision`, `fullPrecision`, `IsValidPrecision`, `precisionGain`, `empiricalRisk_decodeModel_le`, `abs_genError_decodeModel_sub_le`, `sq_genError_decodeModel_sub_sq_le`, `twoPointMeasure`, `sampleMeanKernel` |
-| Section V Part i & Appendix A: MRC importance sampling, Claim (11), Theorem 1 Part i | `Papers/arxiv_2406_08193/ImportanceSampling.lean` | `rnDensity`, `pointwiseKL`, `orcCodebookScale`, `orcCutoff`, `orcErrorParam`, `quantizationMeanDist`, `quantizationRMS`, `empiricalWeightedDist`, `empiricalWeightMean`, `mrcExpectation`, `mrcExpectedDist`, `claim_empiricalWeightedDist_l1_bound`, `claim_empiricalWeightMean_l1_bound`, `prob_mrcExpectedDist_le`, `thm1_part_i_empiricalRisk`, `thm1_part_i_empiricalRisk_of_meanDist_eq_zero`, `errata_thm1_part_i_counterexample` |
-| Section V Eq. (10): `WithBot ℝ` ORC encoder, Gumbel-Max equivalence, rank-monotonicity, and permutation-equivariant ORC-to-MRC bridge | `Papers/arxiv_2406_08193/ORCBridge.lean` | `orcScore`, `orcGumbelLaw`, `orcGumbelTupleLaw`, `orderedGumbel`, `orcEncoder`, `gumbelMaxEncoder`, `orcIndexLaw`, `orcIndexProb_antitone`, `measurePreserving_sortDesc_codebook`, `gumbelMaxEncoder_eq_firstArgmin`, `integral_orcEncoder_permEquiv_eq_mrcExpectation`, `integral_orcEncoder_eq_mrcExpectation` |
+| Section V Part i & Appendix A: MRC importance sampling, Claim (12), Theorem 1 Part i | `Papers/arxiv_2406_08193/ImportanceSampling.lean` | `rnDensity`, `pointwiseKL`, `orcCodebookScale`, `orcCutoff`, `orcErrorParam`, `quantizationMeanDist`, `quantizationRMS`, `empiricalWeightedDist`, `empiricalWeightMean`, `mrcExpectation`, `mrcExpectedDist`, `claim_empiricalWeightedDist_l1_bound`, `claim_empiricalWeightMean_l1_bound`, `prob_mrcExpectedDist_le`, `thm1_part_i_empiricalRisk`, `thm1_part_i_empiricalRisk_of_meanDist_eq_zero`, `errata_thm1_part_i_counterexample` |
+| Section V Eq. (11): `WithBot ℝ` ORC encoder, Gumbel-Max equivalence, rank-monotonicity, and permutation-equivariant ORC-to-MRC bridge | `Papers/arxiv_2406_08193/ORCBridge.lean` | `orcScore`, `orcGumbelLaw`, `orcGumbelTupleLaw`, `orderedGumbel`, `orcEncoder`, `gumbelMaxEncoder`, `orcIndexLaw`, `orcIndexProb_antitone`, `measurePreserving_sortDesc_codebook`, `gumbelMaxEncoder_eq_firstArgmin`, `integral_orcEncoder_permEquiv_eq_mrcExpectation`, `integral_orcEncoder_eq_mrcExpectation` |
 | `Theis & Yosri 2022` Theorem 3.2 (`main.tex`, line 328): Rényi representation, codebook-size monotonicity, exponential race, and $\mathbb{E}[\log(K+1)] \le L_w + 1 + e^{-1}$ | `Papers/arxiv_2406_08193/{ExpectedLogRank,ExpectedLogRankRace,ExpectedLogRankLimit}.lean` | `renyiOrder`, `map_renyiOrder_eq_map_sort`, `expectedLogRank_orcIndexLaw_mono`, `expSurvive`, `integral_log_orcIndexLaw_le_expSurvive`, `expectedLogRank_orcIndexLaw_le` |
 | `Theis & Yosri 2022` Theorem 3.3 & Section III Theorem 1 Part iii / Remark 4: Zeta entropy bound, universal `ℕ` binary prefix code, and expected communication rate | `Papers/arxiv_2406_08193/{ZetaPrefixCode,CommunicationRate}.lean` | `zetaWeight`, `shannonEntropyReal_le_of_expectedLogRank_le`, `zetaPrefixCodeLength`, `zetaBinaryCodeLength`, `natZetaBinaryCode`, `isPrefixFreeCode_natZetaBinaryCode`, `commRateBound`, `thm1_part_iii_comm_rate`, `thm1_part_iii_comm_rate_var`, `remark_conditional_comm_rate`, `remark_conditional_comm_rate_var`, `thm1_part_iii_entropy_comm_rate` |
 | Section III & Section V Part ii (lines 145–154, 170, 295–326): KL neighborhood $\mathcal{G}_\delta(W)$, variable-size prefix & stream codebooks, compressibility distortion inequalities | `Papers/arxiv_2406_08193/Compressibility.lean` | `klBall`, `snd_mem_klBall_of_klDiv_le`, `cond_snd_mem_klBall_of_measureReal_ge`, `jointQuantizationRMS`, `orcDistortionTerm`, `orcDistortionEnvelope`, `orcPrefixSize`, `orcCeilPrefixSize`, `orcStreamSize`, `streamCodebookMeasure`, `streamPrefix`, `expectedGenSqGap`, `mrcExpectedPrecisionNorm`, `orcBalancing_identity`, `orcDistortion_cauchy_schwarz_bound`, `compressibility_distortion_chain`, `compressibility_streamPrefix_distortion_chain` |
 | Section III & Section V Part ii: Sub-Gaussian quadratic MGF, connected stream-ORC Theorem 1 Part ii, Remark 3, repaired Remark 4 + counterexample, Combined Theorem 1 | `Papers/arxiv_2406_08193/{PACBayesBound,StreamORCGeneralization,InExpectation}.lean` | `integral_exp_two_mul_sub_one_sq_genError_le_sqrt_two_mul`, `pacBayesExpMoment`, `IsPermEquivariantPrecision`, `orcExpectation`, `orcPrecisionNorm`, `orcStreamGenError`, `thm1_part_ii_genError`, `thm1_part_ii_genError_noPrecision`, `thm1_part_ii_genError_samplewise`, `condKLMean`, `condRateParam`, `remark_original_genError_expectation`, `errata_remark4_counterexample`, `theorem_expectation`, `exists_nonvacuous_in_expectation_witness` |
-| Section III & Section V (`\label{pr:one-shot}`, Eqs. (18)–(19)): VQ encoder, Verdú's covering lemma, multi-block covering, failure probability $\tau_\epsilon$ | `Papers/arxiv_2406_08193/OneShotCovering.lean` | `distortionBall`, `vqEncoder`, `norm_sub_vqEncoder_le`, `lt_norm_sub_vqEncoder_iff`, `infoSublevelSet`, `logInfoSublevelSet`, `verdu_covering_logInfoSublevelSet`, `verdu_covering_infoSublevelSet`, `add_pow_le_pow_add_mul`, `multiBlock_covering_infoSublevelSet`, `IsAdmissibleOneShotParam`, `oneShotFailureProb`, `prob_vqEncoder_gt_le_oneShotFailureProb` |
-| Section III & Section V (`\label{th:one-shot}`, Eqs. (8)–(9)): Theorem 2 Part i, Hoeffding concentration, Theorem 2 Part ii, Combined Theorem 2 | `Papers/arxiv_2406_08193/OneShot.lean` | `empiricalRisk_decodeModel_vqEncoder_le`, `thm2_part_i_empiricalRisk`, `hoeffding_genError_sampleMeasure`, `prob_exists_codeword_genError_gt_le`, `thm2_part_ii_genError`, `theorem_one_shot`, `exists_nonvacuous_one_shot_witness` |
+| Section III & Section V (One-Shot Proof, Eqs. (18)–(19)): VQ encoder, Verdú's covering lemma, multi-block covering, failure probability $\tau_\epsilon$ | `Papers/arxiv_2406_08193/OneShotCovering.lean` | `distortionBall`, `vqEncoder`, `norm_sub_vqEncoder_le`, `lt_norm_sub_vqEncoder_iff`, `infoSublevelSet`, `logInfoSublevelSet`, `verdu_covering_logInfoSublevelSet`, `verdu_covering_infoSublevelSet`, `add_pow_le_pow_add_mul`, `multiBlock_covering_infoSublevelSet`, `IsAdmissibleOneShotParam`, `oneShotFailureProb`, `prob_vqEncoder_gt_le_oneShotFailureProb` |
+| Section III & Section V (Theorem 2, Eqs. (8)–(9)): Theorem 2 Part i, Hoeffding concentration, Theorem 2 Part ii, Combined Theorem 2 | `Papers/arxiv_2406_08193/OneShot.lean` | `empiricalRisk_decodeModel_vqEncoder_le`, `thm2_part_i_empiricalRisk`, `hoeffding_genError_sampleMeasure`, `prob_exists_codeword_genError_gt_le`, `thm2_part_ii_genError`, `theorem_one_shot`, `exists_nonvacuous_one_shot_witness` |

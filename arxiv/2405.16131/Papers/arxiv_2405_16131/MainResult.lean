@@ -21,11 +21,11 @@ import Mathlib.RingTheory.Polynomial.GaussLemma
 import Mathlib.RingTheory.PrincipalIdealDomain
 
 /-!
-# Main Theorem for `arXiv:2405.16131v1`
+# Main Theorem for `arXiv:2405.16131v2`
 
 Formalization of Section 3 of Sarah Nakato and Roswitha Rissner,
 *Irreducible integer-valued polynomials with prescribed minimal power that factors non-uniquely*
-(`arXiv:2405.16131v1`): for every principal ideal domain `D` with infinitely many prime ideals of
+(`arXiv:2405.16131v2`): for every principal ideal domain `D` with infinitely many prime ideals of
 finite index and every integer `N ≥ 2`, there exists an irreducible `F ∈ Polynomial.intValued D K`
 whose powers `F ^ n` factor uniquely for all `n < N`, while `F ^ N` has exactly two essentially
 different factorizations — one of length `2` and one of length `N`.
@@ -45,7 +45,7 @@ Finite (ℤ ⧸ P)}` and instantiating the main theorem on `(ℤ, ℚ)` for arbi
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.16131v1`):
+* `main.tex` (`arXiv:2405.16131v2`):
   * Section 3 (`\label{theorem:main}`, lines 365–529): `Papers.arxiv_2405_16131.theorem_main`,
     `Papers.arxiv_2405_16131.theorem_main_int`, `Papers.arxiv_2405_16131.theorem_main_int_two`,
     `Papers.arxiv_2405_16131.theorem_main_int_three`.
@@ -717,7 +717,7 @@ end Helpers
 
 section MainTheorem
 
-/-- **Main Theorem** (`\label{theorem:main}`, Section 3 of Nakato & Rissner, `arXiv:2405.16131v1`):
+/-- **Main Theorem** (`\label{theorem:main}`, Section 3 of Nakato & Rissner, `arXiv:2405.16131v2`):
 for every principal ideal domain `D` with fraction field `K` and infinitely many prime ideals of
 finite index, and every integer `N ≥ 2`, there exists an irreducible element
 `F ∈ Polynomial.intValued D K` such that:

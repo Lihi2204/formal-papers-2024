@@ -19,7 +19,7 @@ public import Papers.arxiv_2404_04014.RibbonIdentities
 /-!
 # Projection Identities for the Five Littlewood Partition Families
 
-Formalization of Theorem 3.1 (`\label{thm:projection identities}`, Equations `(15)–(19)`) of
+Formalization of Theorem 3.1 (Equations `(35)–(39)`) of
 Florian Schreier-Aigner, *Growth diagram proofs for the Littlewood identities*,
 `arXiv:2404.04014v1` (`Littlewood_revisited.tex`, Section 3.1).
 All declarations in this module rely only on standard Lean axioms.

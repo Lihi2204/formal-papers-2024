@@ -1,8 +1,10 @@
-# Prime Divisors of the Index of a Quadrinomial (`arXiv:2408.14524v1`)
+# Prime Divisors of the Index of a Quadrinomial (`arXiv:2408.14524v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All notes below refer strictly to the compiled text of Tapas Chatterjee and Karishan Kumar, *"On characterization of prime divisors of the index of a quadrinomial"* (`arXiv:2408.14524v1`, `main.tex`).
+All notes below refer strictly to the compiled text of Tapas Chatterjee and Karishan Kumar, *"On characterization of prime divisors of the index of a quadrinomial"* (`arXiv:2408.14524v2`, `main.tex`).
 
 ### 1. Closed-Form Discriminant Formula (Eq. (1), lines 149–153; repeated in lines 287–294 and 472–478)
 
@@ -42,14 +44,14 @@ All notes below refer strictly to the compiled text of Tapas Chatterjee and Kari
 - **Title**: *On characterization of prime divisors of the index of a quadrinomial*
 - **Author(s)**: Tapas Chatterjee, Karishan Kumar
 - **Copyright**: Copyright © 2024 Tapas Chatterjee, Karishan Kumar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.14524 (`arXiv:2408.14524v1`, submitted `2024-08-26`); arXiv math.NT (2024)
+- **Source**: https://arxiv.org/abs/2408.14524 (`arXiv:2408.14524v2`, submitted `2024-08-26`); arXiv math.NT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This Lean 4 formalization covers the mathematical results of Chatterjee and Kumar (`arXiv:2408.14524v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This Lean 4 formalization covers the mathematical results of Chatterjee and Kumar (`arXiv:2408.14524v2`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Kummer–Dedekind factorization & Dedekind's index criterion** (Theorem 1.1, lines 141–144; Theorem 2.2; Lemma 2.4): prime-ideal decomposition of $p\mathcal{O}_K$ when $p \nmid [\mathcal{O}_K : \mathbb{Z}[\theta]]$, canonical monic lifts `zmodMonicLift` and Dedekind cofactor `dedekindCofactor` (Eq. (2)), Dedekind's criterion for arbitrary lifts and `dedekindCofactor`, its repeated-root formulation over $\overline{\mathbb{F}}_p$, and the Eisenstein-type index criterion $p \nmid [\mathcal{O}_K : \mathbb{Z}[\theta]] \iff p^2 \nmid a_0$.
 - **Closed-form quadrinomial discriminant** (Eq. (1), lines 149–153): Gajdzica's explicit formula for $\mathrm{discr}(X^n + a X^{n-1} + b X + c)$ when $n > 4$ and $abc \neq 0$, proven via resultant factorization over the algebraic closure of $\mathbb{Q}(X_0, X_1, X_2)$ with the sign/bracket alignment documented in `## Formalization Notes`.

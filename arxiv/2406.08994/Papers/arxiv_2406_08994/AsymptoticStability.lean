@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Delin Chu, Volker Mehrmann, "Asymptotic
    Stability and Strict Passivity of Port-Hamiltonian Descriptor Systems via State Feedback",
-   arXiv:2406.08994 (v1), https://arxiv.org/abs/2406.08994v1. Original paper copyright (c) 2024 the
+   arXiv:2406.08994 (v3), https://arxiv.org/abs/2406.08994v3. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2406_08994.Section2Lemmas
 
 This module formalizes Theorem 3.1 of Delin Chu and Volker Mehrmann,
 *Asymptotic Stability and Strict Passivity of Port-Hamiltonian Descriptor Systems via State
-Feedback* (`arXiv:2406.08994v1`): a necessary and sufficient rank characterization for the
+Feedback* (`arXiv:2406.08994v3`): a necessary and sufficient rank characterization for the
 existence of a proportional state feedback $u = F x + v$ that preserves the port-Hamiltonian
 descriptor structure while making the closed-loop pencil $s E - (\tilde{J} - \tilde{R})$ regular,
 of index at most one, and asymptotically stable (all finite eigenvalues in $\mathbb{C}_-$),
@@ -40,7 +40,7 @@ together with an explicit closed-form feedback construction.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.08994v1`), Section ,
+- `main.tex` (`arXiv:2406.08994v3`), Section ,
   Theorem  (`\eqref{con1}`, `\eqref{con1-2}`, lines 643–938):
   `theorem1StabilizingFeedback`, `theorem1StabilizingFeedback_isClosedLoopPH`,
   `theorem1StabilizingFeedback_rank_closedLoopR`, `theorem1StabilizingFeedback_spec`, and

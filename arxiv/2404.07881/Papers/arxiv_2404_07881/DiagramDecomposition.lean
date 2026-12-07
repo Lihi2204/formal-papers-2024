@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Lucas Pesenti, "Fourier
-   Analysis of Iterative Algorithms", arXiv:2404.07881, https://arxiv.org/abs/2404.07881.
+   Analysis of Iterative Algorithms", arXiv:2404.07881v2, https://arxiv.org/abs/2404.07881.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2404_07881.NonNegligibleDiagrams
 Formalizes Corollary `cor:classify-full` (`app-scalars.tex:127-134`) and the iterated
 hanging-double-edge reduction of connected order-1 vector diagrams to trees
 (`results-statement.tex:191-193`) of Jones and Pesenti, *"Fourier Analysis of Iterative
-Algorithms"* (`arXiv:2404.07881`), together with the canonical definitions of forests $\calF$,
+Algorithms"* (`arXiv:2404.07881v2`), together with the canonical definitions of forests $\calF$,
 $\calF_\scalar$, trees $\calT$, $\calT_\scalar$, and single-edge-from-root trees $\calS$.
 -/
 

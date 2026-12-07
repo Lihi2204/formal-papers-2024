@@ -1,5 +1,7 @@
 # Tail Inference in Scale-Free Inhomogeneous Random Graphs (`arXiv:2410.22703`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Reference source: Daniel Cirkovic, Tiandong Wang, and Daren B. H. Cline, *"On tail inference in scale-free inhomogeneous random graphs"*, `arXiv:2410.22703`, compiled TeX `InhomogeneousMRV2.tex`.
@@ -37,7 +39,7 @@ All downstream results in the paper (Theorems 1–5 and Lemmas 4–14) are unaff
 - **Title**: *On tail inference in scale-free inhomogeneous random graphs*
 - **Author(s)**: Daniel Cirkovic, Tiandong Wang, Daren B. H. Cline
 - **Copyright**: Copyright © 2024 Daniel Cirkovic, Tiandong Wang, Daren B. H. Cline (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.22703 (`arXiv:2410.22703`); arXiv math.ST (2024)
+- **Source**: https://arxiv.org/abs/2410.22703 (`arXiv:2410.22703v1`); arXiv math.ST (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

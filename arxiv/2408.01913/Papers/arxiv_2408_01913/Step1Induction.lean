@@ -7,7 +7,7 @@ public import Papers.arxiv_2408_01913.Step1IndC2
 # Inductive Step-1 Spectral Root Selection and `0`-Sobolev Green's Function Bounds
 
 Combines the separated `(C1)_s`, proximity `(C2)_s`, and inactive Step-1 cases (`s → s + 1`,
-`s ≥ 1`) of the multiscale inductive step in `arXiv:2408.01913v1`, constructing `θ_{s+1}` and
+`s ≥ 1`) of the multiscale inductive step in `arXiv:2408.01913v2`, constructing `θ_{s+1}` and
 verifying `ScalePropD` and `ScalePropF` at scale `s + 1` uniformly for `0 < ε₀ ≤ ε_bound`,
 `‖ε‖ ≤ ε₀`, `θ₀ ∈ complexStrip (R / 2)`, and `E = v θ₀` (`ShiWen-manuscript.tex`, Section 4.3
 Step 1, `\eqref{-+s}`–`\eqref{tos+1}`, lines 1621–2292).

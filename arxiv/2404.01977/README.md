@@ -1,5 +1,7 @@
 # Least Squares Inference for Data with Network Dependency (`arXiv:2404.01977v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, assumptions, central limit theorems, variance
 estimation consistency, network autoregressive (NAR) correlation decay, linear-contrast inference,
 three-column design--covariance alignment analysis, and permutation-calibrated truncation selection

@@ -39,18 +39,17 @@ This module formalizes Section 3 (`sec:combinatorics`, `main.tex:167-218`) of Dm
 
 * `Papers.arxiv_2410_00209.card_rightClosedRepeats_le`,
   `Papers.arxiv_2410_00209.card_leftClosedRepeats_le`,
-  `Papers.arxiv_2410_00209.card_closedRepeats_le`: Theorem 1 (`\label{thm:upper}`,
-  `main.tex:172-184`), proving the exact upper bound `≤ 2 * |s| * Nat.log 2 |s|` (hence
-  `O(n log n)`) via light-edge charging and reversal duality.
+  `Papers.arxiv_2410_00209.card_closedRepeats_le`: Theorem 1 (`main.tex:172-184`), proving the
+  exact upper bound `≤ 2 * |s| * Nat.log 2 |s|` (hence `O(n log n)`) via light-edge charging and
+  reversal duality.
 * `Papers.arxiv_2410_00209.prob_closedRepeat_gt_one_eighth`,
   `Papers.arxiv_2410_00209.expectedClosedRepeats_ge`,
-  `Papers.arxiv_2410_00209.expectedClosedRepeats_omega`: Theorem 2 (`\label{thm:lower}`,
-  `main.tex:188-202`), proving `Ω(n log n)` expected closed repeats in uniformly random binary
-  strings.
+  `Papers.arxiv_2410_00209.expectedClosedRepeats_omega`: Theorem 2 (`main.tex:188-202`), proving
+  `Ω(n log n)` expected closed repeats in uniformly random binary strings.
 * `Papers.arxiv_2410_00209.rightClosedRepeat_nextOcc_strictMono`,
   `Papers.arxiv_2410_00209.rightClosedRepeats_list_strictMono`,
-  `Papers.arxiv_2410_00209.closedRepeats_list_strictMono`: Lemma 1 (`\label{lem:occ-increase}`,
-  `main.tex:206-208`) for right closed and closed repeats.
+  `Papers.arxiv_2410_00209.closedRepeats_list_strictMono`: Lemma 1 (`main.tex:206-208`) for right
+  closed and closed repeats.
 * `Papers.arxiv_2410_00209.not_leftClosedRepeat_nextOcc_strictMono`,
   `Papers.arxiv_2410_00209.leftClosedRepeat_nextOcc_mono`,
   `Papers.arxiv_2410_00209.leftClosedRepeat_end_nextOcc_strictMono`: counterexample (`banana`)
@@ -58,15 +57,15 @@ This module formalizes Section 3 (`sec:combinatorics`, `main.tex:167-218`) of Dm
   position, together with the sharp repairs (weak monotonicity when starting at `i` and strict
   monotonicity of end positions when ending at `j`).
 * `Papers.arxiv_2410_00209.rightClosedRepeat_nextOcc_gap`,
-  `Papers.arxiv_2410_00209.rightClosedRepeats_list_gap`: Lemma 2 (`\label{lem:next-occ}`,
-  `main.tex:212-217`), proving `q_{x+2} > q_x + t_x`.
+  `Papers.arxiv_2410_00209.rightClosedRepeats_list_gap`: Lemma 2 (`main.tex:212-217`), proving
+  `q_{x+2} > q_x + t_x`.
 -/
 
 public section
 
 namespace Papers.arxiv_2410_00209
 
-/-! ## Theorem 1: `O(n log n)` Upper Bound (`\label{thm:upper}`, `main.tex:172-184`) -/
+/-! ## Theorem 1: `O(n log n)` Upper Bound (`main.tex:172-184`) -/
 
 section UpperBound
 
@@ -204,8 +203,8 @@ private theorem card_light_lengths_le_log {s : List α} {z : ℕ} (hz : z < s.le
     (Nat.pow_le_pow_right (by omega) hcard_le).trans hpow
   exact Nat.le_log_of_pow_le (by omega) hpow'
 
-/-- Theorem 1 (`\label{thm:upper}`, `main.tex:172-184`): any string `s` of length `n` contains
-at most `2 * n * Nat.log 2 n` right closed repeats. -/
+/-- Theorem 1 (`main.tex:172-184`): any string `s` of length `n` contains at most
+`2 * n * Nat.log 2 n` right closed repeats. -/
 theorem card_rightClosedRepeats_le (s : List α) :
     (rightClosedRepeats s).card ≤ 2 * s.length * Nat.log 2 s.length := by
   let lightAt : ℕ → Finset (ℕ × ℕ) := fun z =>
@@ -296,8 +295,8 @@ theorem card_rightClosedRepeats_le (s : List α) :
       exact Prod.ext hi_eq rfl
   exact (Finset.card_le_card_of_injOn charge hmaps hinj).trans htarget_card
 
-/-- Theorem 1 (`\label{thm:upper}`, `main.tex:172-184`): any string `s` of length `n` contains
-at most `2 * n * Nat.log 2 n` left closed repeats. -/
+/-- Theorem 1 (`main.tex:172-184`): any string `s` of length `n` contains at most
+`2 * n * Nat.log 2 n` left closed repeats. -/
 theorem card_leftClosedRepeats_le (s : List α) :
     (leftClosedRepeats s).card ≤ 2 * s.length * Nat.log 2 s.length := by
   rw [card_leftClosedRepeats_eq_reverse]
@@ -312,7 +311,7 @@ theorem card_closedRepeats_le (s : List α) :
 
 end UpperBound
 
-/-! ## Theorem 2: `Ω(n log n)` Expected Lower Bound (`\label{thm:lower}`, `main.tex:188-202`) -/
+/-! ## Theorem 2: `Ω(n log n)` Expected Lower Bound (`main.tex:188-202`) -/
 
 section LowerBound
 
@@ -881,9 +880,9 @@ theorem prob_closedRepeat_gt_one_eighth {n i b : ℕ} (hn : 8 ≤ n)
     exact div_le_div_of_nonneg_right hsum_real h2n_pos.le
   linarith
 
-/-- Explicit quantitative lower bound for Theorem 2 (`\label{thm:lower}`, `main.tex:188-202`):
-for every `n ≥ 8`, the expected number of closed repeats in a uniformly random binary string of
-length `n` exceeds `((n / 2) * (Nat.log 2 n / 3)) / 8`. -/
+/-- Explicit quantitative lower bound for Theorem 2 (`main.tex:188-202`): for every `n ≥ 8`,
+the expected number of closed repeats in a uniformly random binary string of length `n` exceeds
+`((n / 2) * (Nat.log 2 n / 3)) / 8`. -/
 theorem expectedClosedRepeats_ge {n : ℕ} (hn : 8 ≤ n) :
     (((n / 2 : ℕ) * (Nat.log 2 n / 3 : ℕ) : ℕ) : ℝ) / 8 < expectedClosedRepeats n := by
   classical
@@ -933,9 +932,8 @@ theorem expectedClosedRepeats_ge {n : ℕ} (hn : 8 ≤ n) :
     div_le_div_of_nonneg_right hle_sum (by positivity)
   linarith
 
-/-- Theorem 2 (`\label{thm:lower}`, `main.tex:188-202`): the uniformly random binary string of
-length `n` has `Ω(n log₂ n)` closed repeats in expectation (with explicit constant `1 / 128` for
-all `n ≥ 8`). -/
+/-- Theorem 2 (`main.tex:188-202`): the uniformly random binary string of length `n` has
+`Ω(n log₂ n)` closed repeats in expectation (with explicit constant `1 / 128` for all `n ≥ 8`). -/
 theorem expectedClosedRepeats_omega :
     ∃ c > (0 : ℝ), ∀ n : ℕ, 8 ≤ n → c * (n : ℝ) * Real.logb 2 n ≤ expectedClosedRepeats n := by
   refine ⟨1 / 128, by norm_num, fun n hn => ?_⟩
@@ -979,15 +977,15 @@ theorem expectedClosedRepeats_omega :
 
 end LowerBound
 
-/-! ## Lemma 1: Monotonicity of Next Occurrences (`\label{lem:occ-increase}`, `main.tex:206-208`) -/
+/-! ## Lemma 1: Monotonicity of Next Occurrences (`main.tex:206-208`) -/
 
 section Monotonicity
 
 variable {α : Type*}
 
-/-- Lemma 1 (`\label{lem:occ-increase}`, `main.tex:206-208`) for right closed repeats: if
-`s[i .. i + t₁)` and `s[i .. i + t₂)` are right closed repeats at `i` with `t₁ < t₂` and next
-occurrences `q₁, q₂`, then `q₁ < q₂`. -/
+/-- Lemma 1 (`main.tex:206-208`) for right closed repeats: if `s[i .. i + t₁)` and
+`s[i .. i + t₂)` are right closed repeats at `i` with `t₁ < t₂` and next occurrences `q₁, q₂`,
+then `q₁ < q₂`. -/
 theorem rightClosedRepeat_nextOcc_strictMono {s : List α} {i t₁ t₂ q₁ q₂ : ℕ}
     (hR₁ : IsRightClosedRepeat s i t₁) (hnext₁ : IsNextOcc s i t₁ q₁)
     (hnext₂ : IsNextOcc s i t₂ q₂) (hlt : t₁ < t₂) : q₁ < q₂ := by
@@ -1006,17 +1004,16 @@ theorem rightClosedRepeat_nextOcc_strictMono {s : List α} {i t₁ t₂ q₁ q�
     List.getElem?_eq_getElem (by have := hnext₂.add_le; omega)]
   exact congrArg some hchar.symm
 
-/-- Lemma 1 (`\label{lem:occ-increase}`, `main.tex:206-208`) for closed repeats: since every
-closed repeat is right closed, next occurrences are strictly increasing in length. -/
+/-- Lemma 1 (`main.tex:206-208`) for closed repeats: since every closed repeat is right closed,
+next occurrences are strictly increasing in length. -/
 theorem closedRepeat_nextOcc_strictMono {s : List α} {i t₁ t₂ q₁ q₂ : ℕ}
     (hC₁ : IsClosedRepeat s i t₁) (hnext₁ : IsNextOcc s i t₁ q₁)
     (hnext₂ : IsNextOcc s i t₂ q₂) (hlt : t₁ < t₂) : q₁ < q₂ :=
   rightClosedRepeat_nextOcc_strictMono hC₁.2 hnext₁ hnext₂ hlt
 
-/-- List formulation of Lemma 1 (`\label{lem:occ-increase}`, `main.tex:206-208`) for right closed
-repeats: any duplicate-free list `ts` of lengths of right closed repeats at `i` sorted with `≤`
-is strictly increasing (`t₁ < ⋯ < t_k`), and its next occurrences are strictly increasing
-(`q₁ < ⋯ < q_k`). -/
+/-- List formulation of Lemma 1 (`main.tex:206-208`) for right closed repeats: any duplicate-free
+list `ts` of lengths of right closed repeats at `i` sorted with `≤` is strictly increasing
+(`t₁ < ⋯ < t_k`), and its next occurrences are strictly increasing (`q₁ < ⋯ < q_k`). -/
 theorem rightClosedRepeats_list_strictMono [DecidableEq α] {s : List α} {i : ℕ} {ts : List ℕ}
     (hnodup : ts.Nodup) (hsorted : ts.Pairwise (· ≤ ·))
     (hall : ∀ t ∈ ts, IsRightClosedRepeat s i t) :
@@ -1043,8 +1040,7 @@ theorem rightClosedRepeats_list_strictMono [DecidableEq α] {s : List α} {i : �
     exact rightClosedRepeat_nextOcc_strictMono hR₁ hnext₁ hnext₂ hlt
   exact hstrict.imp_of_mem fun {t₁ t₂} ht₁ ht₂ hlt => hrel t₁ ht₁ t₂ ht₂ hlt
 
-/-- List formulation of Lemma 1 (`\label{lem:occ-increase}`, `main.tex:206-208`) for closed
-repeats. -/
+/-- List formulation of Lemma 1 (`main.tex:206-208`) for closed repeats. -/
 theorem closedRepeats_list_strictMono [DecidableEq α] {s : List α} {i : ℕ} {ts : List ℕ}
     (hnodup : ts.Nodup) (hsorted : ts.Pairwise (· ≤ ·))
     (hall : ∀ t ∈ ts, IsClosedRepeat s i t) :
@@ -1109,15 +1105,15 @@ theorem leftClosedRepeat_end_nextOcc_strictMono {s : List α} {j t₁ t₂ q₁ 
 
 end Monotonicity
 
-/-! ## Lemma 2: Growth of Next Occurrences (`\label{lem:next-occ}`, `main.tex:212-217`) -/
+/-! ## Lemma 2: Growth of Next Occurrences (`main.tex:212-217`) -/
 
 section NextOccGap
 
 variable {α : Type*}
 
-/-- Lemma 2 (`\label{lem:next-occ}`, `main.tex:212-217`): for any three right closed repeats
-`s[i .. i + t₁)`, `s[i .. i + t₂)`, `s[i .. i + t₃)` at position `i` with `t₁ < t₂ < t₃` and
-next occurrences `q₁, q₂, q₃`, we have `q₁ + t₁ < q₃`. -/
+/-- Lemma 2 (`main.tex:212-217`): for any three right closed repeats `s[i .. i + t₁)`,
+`s[i .. i + t₂)`, `s[i .. i + t₃)` at position `i` with `t₁ < t₂ < t₃` and next occurrences
+`q₁, q₂, q₃`, we have `q₁ + t₁ < q₃`. -/
 theorem rightClosedRepeat_nextOcc_gap {s : List α} {i t₁ t₂ t₃ q₁ q₂ q₃ : ℕ}
     (hR₁ : IsRightClosedRepeat s i t₁) (hR₂ : IsRightClosedRepeat s i t₂)
     (hnext₁ : IsNextOcc s i t₁ q₁) (hnext₂ : IsNextOcc s i t₂ q₂)
@@ -1184,9 +1180,9 @@ theorem rightClosedRepeat_nextOcc_gap {s : List α} {i t₁ t₂ t₃ q₁ q₂ 
     _ = s[q₃ + (r + p)]'(by omega) := h2.symm
     _ = s[q₂ + t₁]'hq2t1_lt := by congr 1
 
-/-- List formulation of Lemma 2 (`\label{lem:next-occ}`, `main.tex:212-217`): for any strictly
-increasing list `ts` of lengths of right closed repeats at position `i`, every index `x` with
-`x + 2 < ts.length` satisfies `nextOcc s i ts[x] + ts[x] < nextOcc s i ts[x + 2]`. -/
+/-- List formulation of Lemma 2 (`main.tex:212-217`): for any strictly increasing list `ts` of
+lengths of right closed repeats at position `i`, every index `x` with `x + 2 < ts.length` satisfies
+`nextOcc s i ts[x] + ts[x] < nextOcc s i ts[x + 2]`. -/
 theorem rightClosedRepeats_list_gap [DecidableEq α] {s : List α} {i : ℕ} {ts : List ℕ}
     (hstrict : ts.Pairwise (· < ·))
     (hall : ∀ t ∈ ts, IsRightClosedRepeat s i t)
@@ -1206,7 +1202,7 @@ theorem rightClosedRepeats_list_gap [DecidableEq α] {s : List α} {i : ℕ} {ts
   rw [nextOcc_eq_of_isNextOcc hnext₁, nextOcc_eq_of_isNextOcc hnext₃]
   exact rightClosedRepeat_nextOcc_gap hR₁ hR₂ hnext₁ hnext₂ hnext₃ h12 h23
 
-/-- List formulation of Lemma 2 (`\label{lem:next-occ}`, `main.tex:212-217`) for closed repeats. -/
+/-- List formulation of Lemma 2 (`main.tex:212-217`) for closed repeats. -/
 theorem closedRepeats_list_gap [DecidableEq α] {s : List α} {i : ℕ} {ts : List ℕ}
     (hstrict : ts.Pairwise (· < ·))
     (hall : ∀ t ∈ ts, IsClosedRepeat s i t)

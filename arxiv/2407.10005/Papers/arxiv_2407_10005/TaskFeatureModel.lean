@@ -16,8 +16,8 @@ public import Papers.arxiv_2407_10005.DecompStrongConvexity
 /-!
 # Task-Feature Alignment Linear Data Model and Assumptions
 
-Formalizes the Task-Feature Alignment (TFA) linear data model (`\eqref{data tfa}`,
-`\eqref{data feature app}`), its canonical Gaussian product construction, the scaled-label
+Formalizes the Task-Feature Alignment (TFA) linear data model (Eq. (11),
+Eq. (41)), its canonical Gaussian product construction, the scaled-label
 equivalence `tfaScaledRisk_eq_pgdRisk`, and verification of Assumptions 1 and 2 together with
 demonstration exchangeability (`HasExchangeableDemos`) under `γ • β`.
 
@@ -36,15 +36,15 @@ demonstration exchangeability (`HasExchangeableDemos`) under `γ • β`.
 
 ## Source correspondence
 
-* `sec/main.tex`: lines 73–77 (`\eqref{data tfa}`).
-* `app/proof_feature.tex`: lines 1–12 (`\eqref{data feature app}`).
+* `sec/main.tex`: lines 73–77 (Eq. (11)).
+* `app/proof_feature.tex`: lines 1–12 (Eq. (41)).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -60,7 +60,7 @@ variable {n d : ℕ}
 /-! ### 1. Canonical TFA Gaussian distribution and scaled-label risk -/
 
 /-- Latent-to-data map `(β, g, G) ↦ (X, x, β)` where `x = α β + g` and `X_i = α β + G_i`. -/
-def tfaSignalMap (α : ℝ) :
+@[expose] def tfaSignalMap (α : ℝ) :
     EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) × (Fin n → EuclideanSpace ℝ (Fin d)) →
       Matrix (Fin n) (Fin d) ℝ × (Fin d → ℝ) × (Fin d → ℝ) :=
   fun s ↦ (Matrix.of fun i k ↦ α * s.1 k + s.2.2 i k, fun k ↦ α * s.1 k + s.2.1 k, s.1.ofLp)
@@ -68,7 +68,7 @@ def tfaSignalMap (α : ℝ) :
 theorem tfaSignalMap_def (α : ℝ) :
     tfaSignalMap (n := n) (d := d) α =
       fun s ↦ (Matrix.of fun i k ↦ α * s.1 k + s.2.2 i k, fun k ↦ α * s.1 k + s.2.1 k,
-        s.1.ofLp) := rfl
+        s.1.ofLp) := by rfl
 
 @[fun_prop]
 theorem measurable_tfaSignalMap (α : ℝ) :
@@ -84,7 +84,7 @@ theorem measurable_tfaSignalMap (α : ℝ) :
   · exact (hc k).comp measurable_fst
 
 /-- Independent latent Gaussian law `(β, g, G)` with `β, g, G_1, …, G_n ~ N(0, I_d)`. -/
-def tfaLatentDataLaw (n d : ℕ) :
+@[expose] def tfaLatentDataLaw (n d : ℕ) :
     Measure (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ×
       (Fin n → EuclideanSpace ℝ (Fin d))) :=
   (stdGaussian (EuclideanSpace ℝ (Fin d))).prod
@@ -95,7 +95,7 @@ theorem tfaLatentDataLaw_def (n d : ℕ) :
     tfaLatentDataLaw n d =
       (stdGaussian (EuclideanSpace ℝ (Fin d))).prod
         ((stdGaussian (EuclideanSpace ℝ (Fin d))).prod
-          (Measure.pi fun _ : Fin n ↦ stdGaussian (EuclideanSpace ℝ (Fin d)))) := rfl
+          (Measure.pi fun _ : Fin n ↦ stdGaussian (EuclideanSpace ℝ (Fin d)))) := by rfl
 
 /-- `tfaLatentDataLaw n d` is a probability measure. -/
 instance isProbabilityMeasure_tfaLatentDataLaw (n d : ℕ) :
@@ -103,12 +103,12 @@ instance isProbabilityMeasure_tfaLatentDataLaw (n d : ℕ) :
   rw [tfaLatentDataLaw_def]; infer_instance
 
 /-- Independent centered Gaussian label-noise law `N(0, σ² I_{n+1})` for `(ξ, ξ_query)`. -/
-def tfaNoiseLaw (n : ℕ) (σ : ℝ) : Measure (Fin (n + 1) → ℝ) :=
+@[expose] def tfaNoiseLaw (n : ℕ) (σ : ℝ) : Measure (Fin (n + 1) → ℝ) :=
   Measure.pi fun _ : Fin (n + 1) ↦ gaussianReal 0 (NNReal.mk (σ ^ 2) (sq_nonneg σ))
 
 theorem tfaNoiseLaw_def (n : ℕ) (σ : ℝ) :
     tfaNoiseLaw n σ =
-      Measure.pi fun _ : Fin (n + 1) ↦ gaussianReal 0 (NNReal.mk (σ ^ 2) (sq_nonneg σ)) := rfl
+      Measure.pi fun _ : Fin (n + 1) ↦ gaussianReal 0 (NNReal.mk (σ ^ 2) (sq_nonneg σ)) := by rfl
 
 /-- `tfaNoiseLaw n σ` is a probability measure. -/
 instance isProbabilityMeasure_tfaNoiseLaw (n : ℕ) (σ : ℝ) :
@@ -120,13 +120,13 @@ instance isProbabilityMeasure_tfaNoiseLaw (n : ℕ) (σ : ℝ) :
   infer_instance
 
 /-- Canonical product measure on latent Gaussian variables and label noise for TFA data. -/
-def tfaCanonicalMeasure (n d : ℕ) (σ : ℝ) :
+@[expose] def tfaCanonicalMeasure (n d : ℕ) (σ : ℝ) :
     Measure ((EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ×
       (Fin n → EuclideanSpace ℝ (Fin d))) × (Fin (n + 1) → ℝ)) :=
   (tfaLatentDataLaw n d).prod (tfaNoiseLaw n σ)
 
 theorem tfaCanonicalMeasure_def (n d : ℕ) (σ : ℝ) :
-    tfaCanonicalMeasure n d σ = (tfaLatentDataLaw n d).prod (tfaNoiseLaw n σ) := rfl
+    tfaCanonicalMeasure n d σ = (tfaLatentDataLaw n d).prod (tfaNoiseLaw n σ) := by rfl
 
 /-- `tfaCanonicalMeasure n d σ` is a probability measure. -/
 instance isProbabilityMeasure_tfaCanonicalMeasure (n d : ℕ) (σ : ℝ) :
@@ -134,12 +134,12 @@ instance isProbabilityMeasure_tfaCanonicalMeasure (n d : ℕ) (σ : ℝ) :
   rw [tfaCanonicalMeasure_def]; infer_instance
 
 /-- Canonical joint law of `((X, x, β), noiseCoord ξ ξ_query)` for task-feature alignment. -/
-def tfaDataLaw (n d : ℕ) (α σ : ℝ) :
+@[expose] def tfaDataLaw (n d : ℕ) (α σ : ℝ) :
     Measure ((Matrix (Fin n) (Fin d) ℝ × (Fin d → ℝ) × (Fin d → ℝ)) × (Fin (n + 1) → ℝ)) :=
   ((tfaLatentDataLaw n d).map (tfaSignalMap α)).prod (tfaNoiseLaw n σ)
 
 theorem tfaDataLaw_def (n d : ℕ) (α σ : ℝ) :
-    tfaDataLaw n d α σ = ((tfaLatentDataLaw n d).map (tfaSignalMap α)).prod (tfaNoiseLaw n σ) :=
+    tfaDataLaw n d α σ = ((tfaLatentDataLaw n d).map (tfaSignalMap α)).prod (tfaNoiseLaw n σ) := by
   rfl
 
 /-- The canonical TFA distribution `tfaDataLaw n d α σ` is a probability measure. -/
@@ -154,7 +154,7 @@ instance isProbabilityMeasure_tfaDataLaw_inst (n d : ℕ) (α σ : ℝ) :
 
 /-- Random variables `(X, x, β, ξ, ξ_query)` follow the TFA data model with correlation `α`
 and noise scale `σ` when their joint law under `P` equals `tfaDataLaw n d α σ`. -/
-def IsTfaLinearData {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (α σ : ℝ)
+@[expose] def IsTfaLinearData {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (α σ : ℝ)
     (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x β : Ω → Fin d → ℝ)
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ) : Prop :=
   HasLaw (fun ω ↦ ((X ω, x ω, β ω), noiseCoord (ξ ω) (ξ_query ω))) (tfaDataLaw n d α σ) P
@@ -199,13 +199,13 @@ def tfaDemoLabels (γ : ℝ) (X : Matrix (Fin n) (Fin d) ℝ) (β : Fin d → �
     Fin n → ℝ := fun i ↦ γ * (X i ⬝ᵥ β) + ξ i
 
 theorem tfaDemoLabels_def (γ : ℝ) (X : Matrix (Fin n) (Fin d) ℝ) (β : Fin d → ℝ) (ξ : Fin n → ℝ) :
-    tfaDemoLabels γ X β ξ = fun i ↦ γ * (X i ⬝ᵥ β) + ξ i := rfl
+    tfaDemoLabels γ X β ξ = fun i ↦ γ * (X i ⬝ᵥ β) + ξ i := by rfl
 
 /-- Label-scaled TFA query label `y = γ (xᵀ β) + ξ_query`. -/
 def tfaQueryLabel (γ : ℝ) (x β : Fin d → ℝ) (ξ_query : ℝ) : ℝ := γ * (x ⬝ᵥ β) + ξ_query
 
 theorem tfaQueryLabel_def (γ : ℝ) (x β : Fin d → ℝ) (ξ_query : ℝ) :
-    tfaQueryLabel γ x β ξ_query = γ * (x ⬝ᵥ β) + ξ_query := rfl
+    tfaQueryLabel γ x β ξ_query = γ * (x ⬝ᵥ β) + ξ_query := by rfl
 
 @[simp, grind =]
 theorem tfaDemoLabels_eq_linearDemoLabels (γ : ℝ) (X : Matrix (Fin n) (Fin d) ℝ)
@@ -231,7 +231,7 @@ theorem tfaScaledRisk_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (γ
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ) (W : Matrix (Fin d) (Fin d) ℝ) :
     tfaScaledRisk P γ X x β ξ ξ_query W =
       ∫ ω, (tfaQueryLabel γ (x ω) (β ω) (ξ_query ω) -
-        pgdPred W (X ω) (tfaDemoLabels γ (X ω) (β ω) (ξ ω)) (x ω)) ^ 2 ∂P := rfl
+        pgdPred W (X ω) (tfaDemoLabels γ (X ω) (β ω) (ξ ω)) (x ω)) ^ 2 ∂P := by rfl
 
 /-- Label-scaled TFA PGD risk coincides identically with `pgdRisk` evaluated on `ω ↦ γ • β ω`. -/
 @[simp, grind =]

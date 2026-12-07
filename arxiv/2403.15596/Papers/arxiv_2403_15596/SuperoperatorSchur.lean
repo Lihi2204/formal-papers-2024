@@ -45,7 +45,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 This module formalizes four foundational components from
 `mainREVISED.tex` (Harish S. Bhat, Hardeep Bassi, Karnamohit Ranka,
 and Christine M. Isborn, *Incorporating Memory into Propagation of 1-Electron Reduced Density
-Matrices*, `arXiv:2403.15596v2`), proved under standard Lean axioms:
+Matrices*, `arXiv:2403.15596v4`), proved under standard Lean axioms:
 
 1. **Vectorization & Superoperator TDCI Dynamics** (Section 3.2): column-major vectorization
    `vecCol` / `unvecCol` / `vecColLinearEquiv`, Kronecker product vectorization `vecCol_mul_mul`,

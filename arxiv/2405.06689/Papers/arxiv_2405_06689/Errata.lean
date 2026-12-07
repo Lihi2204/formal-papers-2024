@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikoto Kudo, Youhei Akimoto, "Policy
-   Iteration for Two-Player General-Sum Stochastic Stackelberg Games", arXiv:2405.06689 (v1),
-   https://arxiv.org/abs/2405.06689v1. Original paper copyright (c) 2026 the author(s), licensed
+   Iteration for Two-Player General-Sum Stochastic Stackelberg Games", arXiv:2405.06689 (v2),
+   https://arxiv.org/abs/2405.06689v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Tactic.NormNum
 # Source Counterexamples and Closed-Reachability Non-Vacuity Witnesses
 
 Two-state general-sum stochastic Stackelberg game counterexamples and closed-reachability
-non-vacuity witnesses accompanying Kudo and Akimoto (`arXiv:2405.06689v1`):
+non-vacuity witnesses accompanying Kudo and Akimoto (`arXiv:2405.06689v2`):
 
 - **Part 1 (`errataGame`)**: a `Fin 2` general-sum SSG with $\gamma_A = 0$, $\gamma_B = 1 / 2$,
   and deterministic `Finset.min'` tie-breaking whose reachable set $\mathcal{V} = \{(1, 0)\} \cup
@@ -265,7 +265,7 @@ private lemma errata_detZero_value :
   rw [errata_leaderBestResponseValue]; simp [detLeaderPolicy_apply, PMF.pure_apply]
 
 /-- Counterexample to unguarded Theorem (`\label{thrm:lemma_impliesPO}`, lines 795–806;
-Appendix E, line 1381) of `arXiv:2405.06689v1` under all standing assumptions of Section 3. -/
+Appendix E, line 1381) of `arXiv:2405.06689v2` under all standing assumptions of Section 3. -/
 theorem errata_lemma_impliesPO_counterexample :
     let f' : LeaderPolicy (Fin 2) (Fin 2) := detLeaderPolicy (fun _ ↦ 0)
     (∀ f : LeaderPolicy (Fin 2) (Fin 2),
@@ -315,7 +315,7 @@ private lemma errata_closure_le_ones {v : ValueFn (Fin 2)}
     (isClosed_le (continuous_apply 1) continuous_const)) hv
 
 /-- Strict supremum-versus-maximum gap ($1 / 2 < 1$) on `errataGame` pinpointing Appendix F line
-1536 of `arXiv:2405.06689v1`. -/
+1536 of `arXiv:2405.06689v2`. -/
 theorem errata_appendixF_sup_strict_lt :
     let L : ParetoScalarization (Fin 2) :=
       weightedSumScalarization (fun _ ↦ (1 / 2 : ℝ)) (by norm_num)
@@ -339,7 +339,7 @@ theorem errata_appendixF_sup_strict_lt :
   exact ⟨hsup_reach, hgreat_cl, by rw [hsup_reach, hgreat_cl.csSup_eq]; norm_num⟩
 
 /-- Counterexample to unguarded Theorem (d) (line 867; Appendix F,
-lines 1530–1536) of `arXiv:2405.06689v1`. -/
+lines 1530–1536) of `arXiv:2405.06689v2`. -/
 theorem errata_algo_myopic_counterexample :
     let L : ParetoScalarization (Fin 2) :=
       weightedSumScalarization (fun _ ↦ (1 / 2 : ℝ)) (by norm_num)

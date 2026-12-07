@@ -1,10 +1,12 @@
-# Finite Sample Analysis and Bounds of Generalization Error of Gradient Descent in In-Context Linear Regression (`arXiv:2405.02462v1`)
+# Finite Sample Analysis and Bounds of Generalization Error of Gradient Descent in In-Context Linear Regression (`arXiv:2405.02462v2`)
 
-Lean 4 formalization of Karthik Duraisamy, *Finite Sample Analysis and Bounds of Generalization Error of Gradient Descent in In-Context Linear Regression* (`arXiv:2405.02462v1`, 2024-05-03; active LaTeX source: `ex_article.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Karthik Duraisamy, *Finite Sample Analysis and Bounds of Generalization Error of Gradient Descent in In-Context Linear Regression* (`arXiv:2405.02462v2`, 2024-05-03; active LaTeX source: `ex_article.tex`).
 
 ## Formalization Notes
 
-This note records verified mathematical discrepancies found while formalizing Karthik Duraisamy, *Finite Sample Analysis and Bounds of Generalization Error of Gradient Descent in In-Context Linear Regression* (`arXiv:2405.02462v1`, compiled source `ex_article.tex`). Each item is repairable, has both a formal counterexample (in [`Errata.lean`](Papers/arxiv_2405_02462/Errata.lean) or [`GeneralizationBounds.lean`](Papers/arxiv_2405_02462/GeneralizationBounds.lean)) and a sharp repaired formal theorem proved under standard Lean axioms.
+This note records verified mathematical discrepancies found while formalizing Karthik Duraisamy, *Finite Sample Analysis and Bounds of Generalization Error of Gradient Descent in In-Context Linear Regression* (`arXiv:2405.02462v2`, compiled source `ex_article.tex`). Each item is repairable, has both a formal counterexample (in [`Errata.lean`](Papers/arxiv_2405_02462/Errata.lean) or [`GeneralizationBounds.lean`](Papers/arxiv_2405_02462/GeneralizationBounds.lean)) and a sharp repaired formal theorem proved under standard Lean axioms.
 
 ### 1. Missing Factor `m` on the Multi-Output Training Noise Term (Theorem 2.1)
 
@@ -61,7 +63,7 @@ This note records verified mathematical discrepancies found while formalizing Ka
 - **Title**: *Finite Sample Analysis and Bounds of Generalization Error of Gradient Descent in In-Context Linear Regression*
 - **Author(s)**: Karthik Duraisamy
 - **Copyright**: Copyright © 2024 Karthik Duraisamy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.02462 (`arXiv:2405.02462v1`, math.ST)
+- **Source**: https://arxiv.org/abs/2405.02462 (`arXiv:2405.02462v2`, math.ST)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -118,7 +120,7 @@ All empirical Monte-Carlo simulation plots (Figures 1–7 in `ex_article.tex`) v
 
 ## Formalization Context
 
-Five minor mathematical discrepancies in `arXiv:2405.02462v1` (`ex_article.tex`) have formal counterexamples (`Errata.lean`, `GeneralizationBounds.lean`) and sharp amended theorems:
+Five minor mathematical discrepancies in `arXiv:2405.02462v2` (`ex_article.tex`) have formal counterexamples (`Errata.lean`, `GeneralizationBounds.lean`) and sharp amended theorems:
 1. Missing factor `m` on the training-noise term in multi-output Theorem 2.1 (`ex_article.tex:66, 88`: `m σ² (1 + η² n / N)` vs. `σ² (m + η² n / N)`).
 2. Theorem prose typo `σ² z_i` (and `z_i ∈ ℝ^m` when `m = 1`) instead of `σ z_i` (`ex_article.tex:65, 163, 333`).
 3. Wishart notation slip for rectangular `ΔW` in Proof 2.1 (`ex_article.tex:79–80`).

@@ -1,10 +1,12 @@
-# On the Hypomonotone Class of Variational Inequalities (`arXiv:2410.09182v1`)
+# On the Hypomonotone Class of Variational Inequalities (`arXiv:2410.09182v2`)
 
-Lean 4 formalization of Khaled Alomar and Tatjana Chavdarova, *On the Hypomonotone Class of Variational Inequalities* (`arXiv:2410.09182v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Khaled Alomar and Tatjana Chavdarova, *On the Hypomonotone Class of Variational Inequalities* (`arXiv:2410.09182v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Statement discrepancies and formalization notes recorded against the compiled source `main.tex` (`arXiv:2410.09182v1`).
+Statement discrepancies and formalization notes recorded against the compiled source `main.tex` (`arXiv:2410.09182v2`).
 
 ### 1. Non-Normality of the Linear Part in Example 2 (`main.tex:254-273`)
 
@@ -37,14 +39,14 @@ Statement discrepancies and formalization notes recorded against the compiled so
 - **Title**: *On the Hypomonotone Class of Variational Inequalities*
 - **Author(s)**: Khaled Alomar, Tatjana Chavdarova
 - **Copyright**: Copyright © 2024 Khaled Alomar, Tatjana Chavdarova (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.09182 (`arXiv:2410.09182v1`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2410.09182 (`arXiv:2410.09182v2`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all definitions, theorems, examples, and appendix characterizations from `arXiv:2410.09182v1` (`main.tex`) over real and complex inner product spaces and Euclidean spaces, proved under standard Lean axioms:
+This formalization covers all definitions, theorems, examples, and appendix characterizations from `arXiv:2410.09182v2` (`main.tex`) over real and complex inner product spaces and Euclidean spaces, proved under standard Lean axioms:
 
 1. **Core Definitions & Operator Relations (`Papers/arxiv_2410_09182/Defs.lean`)**:
    - Unconstrained variational inequality (`\eqref{eq:vi}`) and its equivalence with `F xStar = 0` (`isVariationalInequalitySol_univ_iff`, `isVariationalInequalitySol_univ_iff_eq_zero`).

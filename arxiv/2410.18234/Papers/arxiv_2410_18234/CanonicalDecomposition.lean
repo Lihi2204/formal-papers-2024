@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashish Khisti, M. Reza Ebrahimi, Hassan
    Dbouk, Arash Behboodi, Roland Memisevic, Christos Louizos, "Multi-Draft Speculative Sampling:
-   Canonical Decomposition and Theoretical Limits", arXiv:2410.18234 (v1),
+   Canonical Decomposition and Theoretical Limits", arXiv:2410.18234 (v2),
    https://arxiv.org/abs/2410.18234. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,11 +18,11 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
 /-!
-# Canonical Two-Step Speculative Sampling Decomposition (`arXiv:2410.18234v1`)
+# Canonical Two-Step Speculative Sampling Decomposition (`arXiv:2410.18234v2`)
 
 This module proves the canonical two-step decomposition of optimal multi-draft token-level
 selection rules into support-restricted importance-weighted sampling followed by single-draft
-speculative sampling (Section 3 and Appendix B of `arXiv:2410.18234v1`):
+speculative sampling (Section 3 and Appendix B of `arXiv:2410.18234v2`):
 
 1. **Step-2 marginal preservation and acceptance bounds**: composing any selection kernel `β` with
    single-draft speculative sampling preserves `q`; for support-restricted `β`, its acceptance

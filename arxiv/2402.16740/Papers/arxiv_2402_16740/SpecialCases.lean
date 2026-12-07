@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dorje C. Brody, Lane P. Hughston,
-   "Decoherence Implies Information Gain", arXiv:2402.16740 (v1),
-   https://arxiv.org/abs/2402.16740v1, DOI: https://doi.org/10.1103/PhysRevResearch.7.L012040.
+   "Decoherence Implies Information Gain", arXiv:2402.16740 (v2),
+   https://arxiv.org/abs/2402.16740v2, DOI: https://doi.org/10.1103/PhysRevResearch.7.L012040.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Probability.Independence.Integration
 # Special Cases, Phase-Independence Counterexample, and Joint Non-Vacuity Witness
 
 Formalization of the post-Proposition 1 regimes in Brody and Hughston, "Decoherence Implies
-Information Gain" (`arXiv:2402.16740v1`):
+Information Gain" (`arXiv:2402.16740v2`):
 1. Independent probabilities and random phases, including the exact equality criterion and an
    explicit counterexample to the paper's remark at line 294.
 2. Maximal information (`mI ≥ σ[X]`), causing off-diagonal density matrix elements to vanish.
@@ -50,7 +50,7 @@ Information Gain" (`arXiv:2402.16740v1`):
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2402.16740v1`):
+In `main.tex` (`arXiv:2402.16740v2`):
 - Von Neumann entropy non-decrease after transformation (lines 182--186):
   `vonNeumannEntropy_pureDensityMatrix_le_meanDensityMatrix`.
 - Independent `π` and `φ` remark (lines 294--295): `indep_meanDensityMatrix_eq_mul`,
@@ -209,7 +209,7 @@ private lemma indepFun_fst_snd_prod {α β : Type*} [MeasurableSpace α] [Measur
     MeasureTheory.Measure.prod_prod]
   simp only [measure_univ, mul_one, one_mul]
 
-/-- Counterexample to the remark at line 294 of `arXiv:2402.16740v1`: there exist a probability
+/-- Counterexample to the remark at line 294 of `arXiv:2402.16740v2`: there exist a probability
 space, linearly independent positive random probabilities `π`, and random phases `φ` independent
 of `π` satisfying `E[π k] = 1/2`, yet `‖ρ_{01}‖ = 0 < √3 / 4 = E[√(π_0 π_1)]`. -/
 theorem exists_counterexample_indep_phases_strict :

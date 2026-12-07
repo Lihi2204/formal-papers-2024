@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luis Adrián Lizama-Pérez, "Introducing a
-   Novel Quantum-Resistant Secret Key Establishment Method", arXiv:2403.00992 (v1),
+   Novel Quantum-Resistant Secret Key Establishment Method", arXiv:2403.00992 (v2),
    https://arxiv.org/abs/2403.00992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.FieldTheory.Finite.Basic
 
 This module formalizes the Perfect Forward Secrecy (PFS) key-renewal operation and key-recovery
 multiplicity analysis over prime fields `ZMod p` from Luis Adrián Lizama-Pérez
-(`arXiv:2403.00992v1`), together with counterexamples and sharp repairs for three mathematical
+(`arXiv:2403.00992v2`), together with counterexamples and sharp repairs for three mathematical
 discrepancies in the source presentation.
 
 ## Main declarations
@@ -47,11 +47,11 @@ discrepancies in the source presentation.
 ## Source correspondence
 
 Formalizes the Perfect Forward Secrecy key-renewal construction and security argument in
-`SECRET.tex` (`arXiv:2403.00992v1`).
+`SECRET.tex` (`arXiv:2403.00992v2`).
 
 ## Formalization notes
 
-Three discrepancies in the Perfect Forward Secrecy discussion of `arXiv:2403.00992v1` are
+Three discrepancies in the Perfect Forward Secrecy discussion of `arXiv:2403.00992v2` are
 documented and repaired:
 1. The text states that every integer in the ring `ZMod p` is invertible; in fact `0` is not a
    unit in `ZMod p` (`erratum_zero_not_unit_zmod`), and invertibility holds instead for nonzero

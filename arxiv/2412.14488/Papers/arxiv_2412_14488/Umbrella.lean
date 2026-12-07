@@ -22,11 +22,11 @@ public import Papers.arxiv_2412_14488.Parameters
 public import Papers.arxiv_2412_14488.Schedules
 
 /-!
-# Stochastic First-Order Method with Multi-Extrapolated Momentum (`arXiv:2412.14488v1`)
+# Stochastic First-Order Method with Multi-Extrapolated Momentum (`arXiv:2412.14488v4`)
 
 This umbrella module re-exports the Lean 4 formalization of Chuan He, *"A stochastic first-order
 method with multi-extrapolated momentum for highly smooth unconstrained optimization"*
-(`arXiv:2412.14488v1`, `https://arxiv.org/abs/2412.14488`), and instantiates both the `p = 3` and
+(`arXiv:2412.14488v4`, `https://arxiv.org/abs/2412.14488`), and instantiates both the `p = 3` and
 general `p ≥ 2` convergence and sample-complexity theorems end-to-end on the non-mean-squared-smooth
 Gaussian counterexample from Section 4 and Appendix A.
 

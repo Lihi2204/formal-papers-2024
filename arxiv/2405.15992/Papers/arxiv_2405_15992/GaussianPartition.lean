@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikola B. Kovachki, Samuel Lanthaler,
-   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v1),
+   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v2),
    https://arxiv.org/abs/2405.15992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import TauCeti.Probability.Distributions.Gaussian.Smooth
 public import TauCeti.Probability.Quantile
 
 /-!
-# Gaussian Knothe–Rosenblatt Map, Bumps, and $L^p_{\rho_d}$ Embeddings (`arXiv:2405.15992v1`)
+# Gaussian Knothe–Rosenblatt Map, Bumps, and $L^p_{\rho_d}$ Embeddings (`arXiv:2405.15992v2`)
 
 This module formalizes Appendix C.2.1 (`subsec:partition_rd`, `paper.tex` lines 1163–1227) and the
 canonical $L^p_{\rho_d}$ embedding and bump-combination infrastructure for the standard
@@ -64,7 +64,7 @@ $d$-dimensional Gaussian measure $\rho_d$ (`ProbabilityTheory.stdGaussian`):
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2405.15992v1`):
+* `paper.tex` (`arXiv:2405.15992v2`):
   - Section 2.2.2 (lines 246–248): Knothe–Rosenblatt CDF map $\xi_d$.
   - Appendix C.2.1 (`subsec:partition_rd`, lines 1163–1227): stretched bumps
     $\tilde{\phi}_{\gamma,j}$, eqs. (C.10)–(C.11).

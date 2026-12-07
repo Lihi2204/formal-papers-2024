@@ -35,7 +35,8 @@ unitarity and optional physical inner products in Hilbert space*, `arXiv:2408.02
   $\mathfrak{h} = \Omega H \Omega^{-1}$.
 * `isHermitian_dysonAvatar_iff_isPseudoHermitianWith`,
   `isHermitian_dysonAvatar_iff_isQuasiHermitianWith`,
-  `clm_selfAdjoint_metricAmended_iff`, `isSelfAdjoint_dysonAvatar_clm_iff`,
+  `clm_selfAdjoint_metricAmended_iff`, `clm_selfAdjoint_metricAmended_iff_forall`,
+  `isSelfAdjoint_dysonAvatar_clm_iff`,
   `isQuasiHermitianWith_dysonPullDown_clm_iff`: equivalences between self-adjointness of the
   Dyson avatar $\mathfrak{h}$ and $\Theta$-quasi-Hermiticity $H^* \Theta = \Theta H$.
 * `dysonEigenBasisMatrix`, `dysonMetric_dysonEigenBasisMatrix_eq_sum`,

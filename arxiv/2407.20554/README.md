@@ -1,5 +1,7 @@
 # An Anisotropic Traffic Flow Model with Look-Ahead Effect for Mixed Autonomy Traffic (`arXiv:2407.20554`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source `draftTRR.tex` (`arXiv:2407.20554v2`, updated 2024-12-06). For each discrepancy, the formalization provides both a compiling counterexample to the printed formula and a proof of the consistent amended statement.

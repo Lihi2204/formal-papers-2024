@@ -40,7 +40,7 @@ policy (`discountedValue0_eq_of_constOptimal`), and the period-`n` shifting iden
 
 ## Source correspondence
 
-* `Thompson-Sampling.tex` (`arXiv:2405.08253v1`):
+* `Thompson-Sampling.tex` (`arXiv:2405.08253v4`):
   Section 3.2.3 (Objective Function: Equations `V(0)`, `V(n)`, `v(x)`) and Section 5.2
   (Equation `shifting`).
 

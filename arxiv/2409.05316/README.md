@@ -1,5 +1,7 @@
 # Continuous Relaxation of Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory of `arXiv:2409.05316v4` (published in *IEEE Open
 Journal of Signal Processing*, 2025) inside `namespace Papers.arxiv_2409_05316`, proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -9,8 +11,8 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 The notes below record two constant-shift and threshold refinements encountered while formalizing
 Masahiro Yukawa, *"Continuous Relaxation of Discontinuous Shrinkage Operator: Proximal Inclusion
 and Conversion"*, `arXiv:2409.05316v4` (`paper_ojsp_accept.tex`, *IEEE Open Journal of Signal
-Processing*, 2025), followed by three historical remarks from the earlier `arXiv:2409.05316v1`
-preprint that are already resolved in the pinned v4/OJSP manuscript. In each case, the core
+Processing*, 2025), followed by three historical remarks from the earlier preprint revision
+that are already resolved in the pinned v4/OJSP manuscript. In each case, the core
 mathematical mechanism of the paper holds and is formalized together with both a compiling witness
 on genuine carriers satisfying the paper's standing assumptions and the sharp amended theorem under
 standard Lean axioms.
@@ -92,24 +94,27 @@ standard Lean axioms.
 
 ---
 
-### Historical Notes on `arXiv:2409.05316v1` (Already Resolved in v4 / OJSP)
+#### Historical Notes on the Earlier Preprint Revision (Already Resolved in v4 / OJSP)
 
-The following three boundary remarks arose in the initial `arXiv:2409.05316v1` preprint and are
+The following three boundary remarks arose in the initial preprint revision and are
 **already resolved** in the pinned `arXiv:2409.05316v4` / OJSP manuscript (`paper_ojsp_accept.tex`).
 The formalization proves the exact v4 statements (and, in Corollary 1(2), also removes assumption
 (ii) via Brøndsted–Rockafellar, confirming the footnote in Corollary 1(2)), while retaining the
-earlier v1 boundary witnesses as companion lemmas:
+earlier boundary witnesses as companion lemmas:
 
 1. **Corollary 1(2) weak-convexity threshold and existential strict inclusion (Section III-B)**:
    In `arXiv:2409.05316v4`, Corollary 1(2) already restricts to $f + \frac{1}{2}\|\cdot\|^2 \notin
    \Gamma_0(\mathcal{H})$ and states existential strict inclusion
-   $\mathbf{Prox}_f(\hat{x}) \subsetneq \mathbf{Prox}_{\widetilde{f}}(\hat{x})$ at $\hat{x}$
-   (with a footnote noting that assumption (ii) might be removable). Our Lean theorems
+   $\mathbf{Prox}_f(\hat{x}) \subsetneq \mathbf{Prox}_{\widetilde{f}}(\hat{x})$ at $\hat{x}$,
+   implying that $\mathbf{Prox}_f$ is not maximally monotone (with a footnote noting that
+   assumption (ii) might be removable). Our Lean theorems
+   `Papers.arxiv_2409_05316.not_isMaximalMonotone_proxSet`,
    `Papers.arxiv_2409_05316.not_isMaximalCyclicallyMonotone_proxSet`,
-   `Papers.arxiv_2409_05316.exists_ssubset_proxSet_weaklyConvexEnv`, and
-   `Papers.arxiv_2409_05316.not_isMaximalCyclicallyMonotone_and_exists_ssubset_of_gt_one`
+   `Papers.arxiv_2409_05316.exists_ssubset_proxSet_weaklyConvexEnv`,
+   `Papers.arxiv_2409_05316.not_isMaximalMonotone_and_exists_ssubset_of_gt_one`, and
+   `Papers.arxiv_2409_05316.exists_ssubset_and_not_isMaximalMonotone_of_gt_one`
    (`Papers/arxiv_2409_05316/ProximalInclusion.lean`) establish this without assumption (ii).
-   Companion witnesses illustrating why the earlier v1 phrasing (requiring only $f +
+   Companion witnesses illustrating why the earlier phrasing (requiring only $f +
    (\varrho/2)\|\cdot\|^2 \in \Gamma_0(\mathcal{H})$ with $\varrho > 1$ and asserting strict
    inclusion at every $x \in \mathcal{H}$) was tightened in v4 are recorded in
    `Papers.arxiv_2409_05316.corollary_1b_nonminimal_modulus_counterexample`,
@@ -117,30 +122,35 @@ earlier v1 boundary witnesses as companion lemmas:
    (`Papers/arxiv_2409_05316/ProximalInclusion.lean`), and
    `Papers.arxiv_2409_05316.proxSet_l0Penalty_zero_eq_proxSet_weaklyConvexEnv`
    (`Papers/arxiv_2409_05316/HardFirmShrinkage.lean`).
-2. **Breakpoint behavior at $\pm\sqrt{2}$ in the pointwise $\delta \downarrow 0$ limit of firm
+2. **Breakpoint behavior at $\pm\tau$ in the pointwise $\delta \downarrow 0$ limit of firm
    shrinkage (Section IV-A)**:
-   In `arXiv:2409.05316v4`, Section IV-A already identifies the pointwise limit as
+   In `arXiv:2409.05316v4`, Section IV-A develops the general threshold $\tau > 0$ with
+   $g_\tau(x) = \frac{\tau^2}{2}\|x\|_0$ (`scaledL0Penalty`) and identifies the pointwise limit as
    $\lim_{\delta \downarrow 0} \mathrm{firm}_{\tau/(\delta+1),\tau}(x) =
    \widehat{\mathrm{hard}}_\tau(x) = x\mathbf{1}(|x| \ge \tau) \in \mathbf{Prox}_{g_\tau}(x)$
-   for every $x \in \mathbb{R}$, resolving the earlier v1 statement that used the lower-threshold
-   selection $\mathrm{hard}_{\sqrt{2}}(\pm\sqrt{2}) = 0$. The global limit and off-breakpoint
-   convergence are formalized in `Papers.arxiv_2409_05316.tendsto_firmShrinkage_ite_lt_sqrt_two`
-   and `Papers.arxiv_2409_05316.tendsto_firmShrinkage_hardShrinkage_of_abs_ne`, with v1 breakpoint
-   witnesses `Papers.arxiv_2409_05316.not_tendsto_firmShrinkage_hardShrinkage_sqrt_two` and
-   `Papers.arxiv_2409_05316.not_tendsto_firmShrinkage_hardShrinkage_neg_sqrt_two`
-   (`Papers/arxiv_2409_05316/HardFirmShrinkage.lean`).
+   for every $x \in \mathbb{R}$, resolving the earlier preprint statement that used the
+   lower-threshold selection $\mathrm{hard}_{\sqrt{2}}(\pm\sqrt{2}) = 0$. The general $\tau > 0$
+   limit and off-breakpoint convergence are formalized in
+   `Papers.arxiv_2409_05316.tendsto_firmShrinkage_ite_lt` and
+   `Papers.arxiv_2409_05316.tendsto_firmShrinkage_hardShrinkage_of_abs_ne'`, with threshold
+   discontinuity lemmas `Papers.arxiv_2409_05316.not_tendsto_firmShrinkage_hardShrinkage_at_threshold`
+   and `Papers.arxiv_2409_05316.not_tendsto_firmShrinkage_hardShrinkage_at_neg_threshold`
+   (together with their $\tau = \sqrt{2}$ specializations for `l0Penalty`,
+   `tendsto_firmShrinkage_ite_lt_sqrt_two`, `tendsto_firmShrinkage_hardShrinkage_of_abs_ne`,
+   `not_tendsto_firmShrinkage_hardShrinkage_sqrt_two`, and
+   `not_tendsto_firmShrinkage_hardShrinkage_neg_sqrt_two` in
+   `Papers/arxiv_2409_05316/HardFirmShrinkage.lean`).
 3. **Inner $\ell_1$-diamond regime $|x_1| + |x_2| < w_2 - w_1$ of the envelope
    $\widetilde{\Omega}_{\mathbf{w}}$ (Section IV-B)**:
-   In `arXiv:2409_05316v4`, the display for $\widetilde{\Omega}_{\mathbf{w}}$ in Section IV-B
+   In `arXiv:2409.05316v4`, the display for $\widetilde{\Omega}_{\mathbf{w}}$ in Section IV-B
    already includes the third branch $\mathcal{K}_3$ ($|x_1| + |x_2| < w_2 - w_1$), where
    $\widetilde{\Omega}_{\mathbf{w}}(\mathbf{x}) = w_1(|x_1| + |x_2|) + |x_1||x_2|$, matching our
    three-piece closed form `rowlEnvExact`
-   (`Papers.arxiv_2409_05316.weaklyConvexEnv_rowlPenalty_eq_exact`). This resolves the earlier v1
+   (`Papers.arxiv_2409_05316.weaklyConvexEnv_rowlPenalty_eq_exact`). This resolves the earlier
    two-piece display (for $\mathbf{w} = [1, 5]^\top$, plotted in Figure 4 of
-   `paper_ojsp_accept.tex`, $\widetilde{\Omega}_{[1,5]}(\mathbf{0}) = 0$, whereas the v1 two-piece
-   display gave $-4$). Companion lemmas comparing the exact formula against the v1 two-piece
-   display are retained in
-   `Papers.arxiv_2409_05316.weaklyConvexEnv_rowlPenalty_eq_paperDisplay_of_sum_ge`,
+   `paper_ojsp_accept.tex`, $\widetilde{\Omega}_{[1,5]}(\mathbf{0}) = 0$, whereas the two-piece
+   display gave $-4$). Companion lemmas comparing the exact formula against the two-piece display
+   are retained in `Papers.arxiv_2409_05316.weaklyConvexEnv_rowlPenalty_eq_paperDisplay_of_sum_ge`,
    `Papers.arxiv_2409_05316.rowlEnvExact_eq_paperDisplay_iff`,
    `Papers.arxiv_2409_05316.weaklyConvexEnv_rowlPenalty_zero_ne_paperDisplay`, and
    `Papers.arxiv_2409_05316.weaklyConvexEnv_rowlPenalty_fig3_zero`
@@ -176,11 +186,11 @@ earlier v1 boundary witnesses as companion lemmas:
 
 | Paper Section (`arXiv:2409.05316v4`) | Lean Module | Key Formalized Content |
 |:--- |:--- |:--- |
-| Section II (Preliminaries, Facts 1–5, Lemma 1) | `Papers/arxiv_2409_05316/Defs.lean` | Operator selections (`IsSelection`), $\rho$-weak convexity (`IsWeaklyConvexExt`), set-valued and single-valued proximity operators (`proxSet`, `sProx`), $1$-weakly-convex envelope (`weaklyConvexEnv`), Fenchel–Moreau biconjugation, resolvent decomposition $\mathbf{Prox}_{\gamma f} = [\partial(f + \frac{\gamma^{-1}}{2}\|\cdot\|^2)]^{-1} \circ (\gamma^{-1}\mathrm{Id})$, $(1-\eta)^{-1}$-Lipschitz continuity of $\mathrm{s\text{-}Prox}_f$, and smooth convex-gradient duality |
-| Sections III-A & III-B (Proposition 1, Remark 1, Theorem 1, Corollary 1, Remark 2) | `Papers/arxiv_2409_05316/ProximalInclusion.lean` | Equivalence between $\mathsf{T} = \partial\psi$ ($\psi \in \Gamma_0(\mathcal{H})$) and $\mathsf{T} = \mathbf{Prox}_\varphi$ ($\varphi + \frac{1}{2}\|\cdot\|^2 \in \Gamma_0(\mathcal{H})$), characterization of maximal cyclic monotonicity, proximal inclusion $\mathbf{Prox}_f(x) \subseteq \mathbf{Prox}_{\widetilde{f}}(x)$, maximal lower-semicontinuous $1$-weakly-convex minorant property of $\widetilde{f}$, and the weak-convexity trichotomy ($\eta \le 1$, $\eta < 1$, and $f + \frac{1}{2}\|\cdot\|^2 \notin \Gamma_0(\mathcal{H})$) |
+| Section II (Preliminaries, Facts 1–5, Lemma 1) | `Papers/arxiv_2409_05316/Defs.lean` | Operator selections (`IsSelection`), $\rho$-weak convexity (`IsWeaklyConvexExt`), set-valued and single-valued proximity operators (`proxSet`, `sProx`), $1$-weakly-convex envelope (`weaklyConvexEnv`), Fenchel–Moreau biconjugation, resolvent decomposition $\mathbf{Prox}_{\gamma f} = [\partial(f + \frac{\gamma^{-1}}{2}\|\cdot\|^2)]^{-1} \circ (\gamma^{-1}\mathrm{Id})$, $(1-\eta)^{-1}$-Lipschitz continuity of $\mathrm{s\text{-}Prox}_f$, and smooth convex-gradient duality (`exists_sProx_iff_exists_hasLipschitzGrad` for $\beta > 0$, `exists_sProx_iff_exists_hasLipschitzGrad_eta` for $\eta \in [0, 1)$) |
+| Sections III-A & III-B (Proposition 1, Remark 1, Theorem 1, Corollary 1, Remark 2) | `Papers/arxiv_2409_05316/ProximalInclusion.lean` | Equivalence between $\mathsf{T} = \partial\psi$ ($\psi \in \Gamma_0(\mathcal{H})$) and $\mathsf{T} = \mathbf{Prox}_\varphi$ ($\varphi + \frac{1}{2}\|\cdot\|^2 \in \Gamma_0(\mathcal{H})$), characterization of maximal cyclic monotonicity, proximal inclusion $\mathbf{Prox}_f(x) \subseteq \mathbf{Prox}_{\widetilde{f}}(x)$, maximal lower-semicontinuous $1$-weakly-convex minorant property of $\widetilde{f}$, and the weak-convexity trichotomy ($\eta \le 1$, $\eta < 1$, and $f + \frac{1}{2}\|\cdot\|^2 \notin \Gamma_0(\mathcal{H})$ with `not_isMaximalMonotone_proxSet` and `exists_ssubset_and_not_isMaximalMonotone_of_gt_one`) |
 | Sections III-C & III-D (Theorem 2, Remark 3, Lemma 2, Proposition 2) | `Papers/arxiv_2409_05316/ProximalConversion.lean` | Proximal conversion $\mathrm{s\text{-}Prox}_{\varphi / (\delta + 1)} = [\mathbf{Prox}_\varphi^{-1} + \delta\,\mathrm{Id}]^{-1} \circ (\delta + 1)\,\mathrm{Id}$, continuous $(1 + 1/\delta)$-Lipschitz convex-gradient relaxation of discontinuous proximity selections, equivalence between $\mathrm{dom}\,\partial f = \mathcal{H}$ and global convexity and continuity of $f$, and surjectivity criteria for proximity operators |
-| Section IV-A (Hard & Firm Shrinkage) | `Papers/arxiv_2409_05316/HardFirmShrinkage.lean` | $\ell_0$ pseudo-norm (`l0Penalty`), hard shrinkage (`hardShrinkage`), MC penalty (`mcPenalty`), envelope identity $\widetilde{\|\cdot\|}_0 = \sqrt{2}\,\varphi_{\sqrt{2}}^{\mathrm{MC}}$, unique maximally monotone extension $\mathbf{Prox}_{\widetilde{\|\cdot\|}_0}$, selection non-surjectivity, conversion to firm shrinkage (`firmShrinkage`), and $\delta \downarrow 0$ pointwise convergence |
-| Section IV-B, Part 1 (ROWL Penalty & Eq. 19) | `Papers/arxiv_2409_05316/RowlPenalty.lean` | $N$-dimensional ROWL penalty $\Omega_{\mathbf{w}}$ (`rowlPenalty`) on `EuclideanSpace ℝ (Fin N)`, OWL convexity for nonincreasing weights, failure of $\rho$-weak convexity when $w_1 < w_2$, exact nonconvex proximity operator Eq. (19), and closed-convex-hull relaxed operator $\mathsf{R}$ (`rowlRelaxedOp`, Eq. 20) |
-| Section IV-B, Part 2 (ROWL Envelope & Eq. 20) | `Papers/arxiv_2409_05316/RowlEnvelope.lean` | Explicit Fenchel conjugate of $\Omega_{\mathbf{w}} + \frac{1}{2}\|\cdot\|^2$, envelope proximity identity $\mathbf{Prox}_{\widetilde{\Omega}_{\mathbf{w}}} = \mathsf{R}$ (Eq. 20), and exact three-piece closed form and continuity of $\widetilde{\Omega}_{\mathbf{w}}$ (`rowlEnvExact`) |
-| Section IV-B, Part 3 (eROWL Shrinkage & Eq. 22) | `Papers/arxiv_2409_05316/RowlShrinkage.lean` | Extended ROWL shrinkage $R_\delta$ (`erowlShrinkage`), proximal conversion identities, planar polyhedral regions $\mathcal{C}_1, \mathcal{C}_2$ and hyperslab $\mathcal{S}$, geometric preimage derivations under $\mathsf{R}^{-1} + \delta\,\mathrm{Id}$, sign equivariance, and global closed-form formula on $\mathbb{R}^2$ (`erowlShrinkage_eq_formula`) |
+| Section IV-A (Hard & Firm Shrinkage) | `Papers/arxiv_2409_05316/HardFirmShrinkage.lean` | Scaled $\ell_0$ pseudo-norm $g_\tau = \frac{\tau^2}{2}\|\cdot\|_0$ (`scaledL0Penalty`, with $\tau = \sqrt{2}$ recovering `l0Penalty`), hard shrinkage (`hardShrinkage`), MC penalty (`mcPenalty`), envelope identity $\widetilde{g}_\tau = \tau\,\varphi_\tau^{\mathrm{MC}}$, unique maximally monotone extension $\mathbf{Prox}_{\widetilde{g}_\tau}$, selection non-surjectivity, conversion to firm shrinkage (`firmShrinkage`), and $\delta \downarrow 0$ pointwise convergence |
+| Section IV-B, Part 1 (ROWL Penalty & Eq. 23) | `Papers/arxiv_2409_05316/RowlPenalty.lean` | $N$-dimensional ROWL penalty $\Omega_{\mathbf{w}}$ (`rowlPenalty`) on `EuclideanSpace ℝ (Fin N)`, OWL convexity for nonincreasing weights, failure of $\rho$-weak convexity when $w_1 < w_2$, exact nonconvex proximity operator Eq. (23), and closed-convex-hull relaxed operator $\mathsf{R}$ (`rowlRelaxedOp`, Eq. 24) |
+| Section IV-B, Part 2 (ROWL Envelope & Eq. 24) | `Papers/arxiv_2409_05316/RowlEnvelope.lean` | Explicit Fenchel conjugate of $\Omega_{\mathbf{w}} + \frac{1}{2}\|\cdot\|^2$, envelope proximity identity $\mathbf{Prox}_{\widetilde{\Omega}_{\mathbf{w}}} = \mathsf{R}$ (Eq. 24), and exact three-piece closed form and continuity of $\widetilde{\Omega}_{\mathbf{w}}$ (`rowlEnvExact`) |
+| Section IV-B, Part 3 (eROWL Shrinkage & Eq. 31) | `Papers/arxiv_2409_05316/RowlShrinkage.lean` | Extended ROWL shrinkage $R_\delta$ (`erowlShrinkage`), proximal conversion identities, planar polyhedral regions $\mathcal{C}_1, \mathcal{C}_2$ and hyperslab $\mathcal{S}$, geometric preimage derivations under $\mathsf{R}^{-1} + \delta\,\mathrm{Id}$, sign equivariance, and global closed-form formula on $\mathbb{R}^2$ (`erowlShrinkage_eq_formula`) |
 | Section IV-B, Part 4 (Asymptotics & Corollary 2) | `Papers/arxiv_2409_05316/RowlRelaxation.lean` | Pointwise $\delta \downarrow 0$ limit (`tendsto_erowlShrinkage`), diagonal limit threshold characterization, non-surjectivity of selections of $\mathsf{R}$, surjectivity $\mathrm{ran}\,R_\delta = \mathbb{R}^2$, $(1 + 1/\delta)$-Lipschitz convex-gradient representation of $R_\delta$ (Corollary 2), diagonal displacement alignment, and $(\eta, \widetilde{\mathbf{w}})$ reparameterization |

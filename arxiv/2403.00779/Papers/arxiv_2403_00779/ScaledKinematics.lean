@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amit Acharya, "Mid-surface scaling
    invariance of some bending strain measures", arXiv:2403.00779,
-   https://arxiv.org/abs/2403.00779v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2403.00779v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -76,7 +76,7 @@ $a \in \mathbb{R}$ where valid) under standard Lean axioms, building on
 
 ## Source correspondence
 
-Corresponds to Section 2 (`main.tex`, `arXiv:2403.00779v1`):
+Corresponds to Section 2 (`main.tex`, `arXiv:2403.00779v3`):
 the mid-surface scaling $\mathbf{x} \mapsto a\mathbf{x}$ ($0 < a \in \mathbb{R}$), its effect on
 the right polar decomposition $\mathbf{f} = \mathbf{r}\cdot\mathbf{U} \mapsto a\mathbf{f} =
 \mathbf{r}\cdot(a\mathbf{U})$, and the resulting scaling laws for $\mathbf{b}$, $|\mathbf{U}|$,

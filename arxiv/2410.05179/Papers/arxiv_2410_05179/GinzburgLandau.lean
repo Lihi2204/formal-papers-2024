@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mia Kyler, Eugene B. Kolomeisky,
-   "Sarma-Bogomol'nyi equations in superconductivity", arXiv:2410.05179 (v1),
-   https://arxiv.org/abs/2410.05179v1, DOI: https://doi.org/10.1007/s10948-025-07071-x. Original
+   "Sarma-Bogomol'nyi equations in superconductivity", arXiv:2410.05179 (v2),
+   https://arxiv.org/abs/2410.05179v2, DOI: https://doi.org/10.1007/s10948-025-07071-x. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 # Ginzburg-Landau Free Energy, Madelung Representation, and Length Scales
 
 Formalizes Section II ("Statement of the problem", `sarma4.tex:47–102`) of Kyler and Kolomeisky,
-*Sarma-Bogomol'nyi equations in superconductivity* (`arXiv:2410.05179v1`):
+*Sarma-Bogomol'nyi equations in superconductivity* (`arXiv:2410.05179v2`):
 
 * 3D differential operators (`partialDeriv3D`, `cPartialDeriv3D`, `grad3D`, `div3D`, `curl3D`,
   `laplacian3D`, `covariantGrad3D`, `covariantLaplacian3D`) defined via Mathlib's `deriv` along

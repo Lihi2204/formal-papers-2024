@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Arman Adibi, Nicolo Dal Fabbro, Luca
    Schenato, Sanjeev Kulkarni, H. Vincent Poor, George J. Pappas, Hamed Hassani, Aritra Mitra,
    "Stochastic Approximation with Delayed Updates: Finite-Time Rates under Markovian Sampling",
-   arXiv:2402.11800 (v1), https://arxiv.org/abs/2402.11800v1. Original paper copyright (c) 2024
+   arXiv:2402.11800 (v3), https://arxiv.org/abs/2402.11800v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2402_11800.DelayAdaptive
 Initial `[0, τMix]` boundedness (`eq:initial_cond`), general Markovian quadratic one-step
 descent lemma (`delayAdaptive_markov_quad_step_le`), unconditional repaired Lemma 10(i)
 (`expect_adaptJ1_le`), and pathwise repaired Lemma 10(ii) (`adaptJ2_on_gate_le`) for
-`arXiv:2402.11800v1` (Section 5 and Appendix B.3).
+`arXiv:2402.11800v3` (Section 5 and Appendix B.3).
 
 ## Formalization Notes
 

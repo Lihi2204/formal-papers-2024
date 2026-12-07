@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Riccardo Grazzi, Massimiliano Pontil, and Saverio Salzo, "Nonsmooth Implicit Differentiation:
-Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v1),
-https://arxiv.org/abs/2403.11687v1. Original paper copyright (c) 2024 the authors, licensed under
+Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v3),
+https://arxiv.org/abs/2403.11687v3. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -18,7 +18,7 @@ public import Papers.arxiv_2403_11687.ParametricFixedPoint
 
 Formalizes the composite conservative derivative chain rule \eqref{eq:dphi}, Assumption
 `ass:contlip`, the adjoint identity \eqref{eq:20240202a}--\eqref{eq:20240202b}, and the piecewise
-Lipschitz excess bounds (`lm:lipgt`) for `arXiv:2403.11687v1` (Section 5 and Appendix D).
+Lipschitz excess bounds (`lm:lipgt`) for `arXiv:2403.11687v3` (Section 5 and Appendix D).
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Lipschitz excess bounds (`lm:lipgt`) for `arXiv:2403.11687v1` (Section 5 and App
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.11687v1`):
+- `main.tex` (`arXiv:2403.11687v3`):
   - Assumption `ass:contlip` (lines 486–495): `Papers.arxiv_2403_11687.AssContlip`.
   - Equations \eqref{eq:20240202a}--\eqref{eq:20240202b} (lines 522–531):
     `Papers.arxiv_2403_11687.AssContlip.dPhi₂Sel_adjoint_apply_mem_impConservativeDeriv_adjoint`.

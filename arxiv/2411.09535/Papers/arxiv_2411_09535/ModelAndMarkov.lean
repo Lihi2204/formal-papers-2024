@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nataliya A. Balabanova, Manh Hong Duong,
    Christian Hilbe, "Adaptive dynamics of direct reciprocity with N rounds of memory",
-   arXiv:2411.09535 (v1), https://arxiv.org/abs/2411.09535v1. Original paper copyright (c) 2024
+   arXiv:2411.09535 (v2), https://arxiv.org/abs/2411.09535v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import TauCeti.LinearAlgebra.Matrix.PerronFrobenius.Irreducible
 # Memory-$N$ Markov Chain, Recursive Constructions, and Press-Dyson Payoff Formula
 
 Formalizes Section 2 (`main.tex:239-425`) and Lemma 5.3 (`main.tex:1683-1696`) of
-`arXiv:2411.09535v1` under standard Lean axioms: row-stochasticity, primitivity, irreducibility,
+`arXiv:2411.09535v2` under standard Lean axioms: row-stochasticity, primitivity, irreducibility,
 unique positive `stationaryDist`, and `expectedPayoff`; Lemmas 2.4–2.5 and Remark 2.6 recursive
 constructions of $\mathbf{M}_N$ and $\mathbf{f}_N$; Lemma 2.7 Press-Dyson determinant payoff
 formula and $4 \times 4$ memory-1 reduction; and strict negativity of the Press-Dyson denominator

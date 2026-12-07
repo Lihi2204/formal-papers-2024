@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Debankur Mukherjee, Adam
-   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v1),
+   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v2),
    https://arxiv.org/abs/2411.08355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,10 +22,10 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 This module formalizes the full-component Model Predictive Control `MPC(k)` window minimization
 reduction from `IsLpcSeq` (`N ≤ r`), the strong convexity of cumulative trajectory cost `totalCost`,
 the discrete Euler–Lagrange optimality conditions, and the quadratic smoothness upper bound on
-`totalCost x - totalCost xOpt` for Section `\ref{sec:lpc_comparison}` of:
+`totalCost x - totalCost xOpt` for Section 4 of:
 
 * Neelkamal Bhuyan, Debankur Mukherjee, and Adam Wierman, *Optimal Decentralized Smoothed Online
-  Convex Optimization*, arXiv:2411.08355v1.
+  Convex Optimization*, arXiv:2411.08355v2.
 
 ## Main declarations
 
@@ -42,9 +42,9 @@ the discrete Euler–Lagrange optimality conditions, and the quadratic smoothnes
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2411.08355v1`):
+From `main.tex` (`arXiv:2411.08355v2`):
 
-* Section `\ref{sec:lpc_comparison}` (`main.tex:300, 308-310`, Corollary `\ref{corr:lpc_sub_opt}`):
+* Section 4 (`main.tex:300, 308-310`, Corollary 4.1):
   `mpcWindowObj`, `isMinOn_mpcWindowObj_of_isLpcSeq`, `euler_lagrange_totalCost_interior`,
   `euler_lagrange_totalCost_last`, `totalCost_sub_opt_le`.
 

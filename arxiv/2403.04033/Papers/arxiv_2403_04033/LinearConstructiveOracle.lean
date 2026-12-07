@@ -609,6 +609,15 @@ noncomputable def linearConstructiveOracleDist {Ω : Type*} {d : ℕ}
     (t : ℕ) (ω : Ω) : Measure (EuclideanSpace ℝ (Fin d)) :=
   ogdCaratheodoryDist (fun s ↦ O_seq s ω) (fun s ↦ g s ω) η a_init t
 
+/-- Definitional expansion of `linearConstructiveOracleDist`. -/
+theorem linearConstructiveOracleDist_def {Ω : Type*} {d : ℕ}
+    (O_seq : ℕ → Ω → Set (EuclideanSpace ℝ (Fin d)))
+    (g : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (η : ℝ) (a_init : EuclideanSpace ℝ (Fin d))
+    (t : ℕ) (ω : Ω) :
+    linearConstructiveOracleDist O_seq g η a_init t ω =
+      ogdCaratheodoryDist (fun s ↦ O_seq s ω) (fun s ↦ g s ω) η a_init t := by
+  unfold linearConstructiveOracleDist; rfl
+
 private lemma three_fifths_lt_log_two : (3 / 5 : ℝ) < Real.log 2 := by
   have h1 : (4 / 5 : ℝ) ≤ Real.exp (-(1 / 5 : ℝ)) := by
     linarith [Real.add_one_le_exp (-(1 / 5 : ℝ))]
@@ -942,7 +951,7 @@ private lemma two_sqrt_add_sqrt_two_log_le_four {T : ℕ} {D_a D_f δ : ℝ}
     (by positivity : 0 ≤ D_f * D_a * Real.sqrt T)
   rw [Real.sqrt_mul (Nat.cast_nonneg T)]; linarith
 
-/-- **Lemma 5.3 — Form (b) (`\label{lem:ex:linearconstructiveoracleol}`, `sec_appendix.tex:607`)**:
+/-- **Lemma 5.3 — Form (b) (`sec_appendix.tex:607`)**:
 under norm-radius bound `‖a‖ ≤ D_a`, realized-sample regret is at most
 `2 * D_f * D_a * √T + D_f * D_a * √(2 T log(1 / δ)) ≤ 4 * D_f * D_a * √(T log(2 / δ))` with
 probability at least `1 - δ`. -/

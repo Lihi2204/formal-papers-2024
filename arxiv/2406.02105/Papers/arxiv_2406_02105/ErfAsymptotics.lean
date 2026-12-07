@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vignesh Kothapalli, Tom Tirer, "Can Kernel
-   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v1),
+   Methods Explain How the Data Affects Neural Collapse?", arXiv:2406.02105 (v3),
    https://arxiv.org/abs/2406.02105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 
 This module formalizes Appendix E (`app:thm:exp_nc_nngp_1d_erf` and `app:relative_nc1_ntk_erf`,
 Eqs. (58)–(146)) of Vignesh Kothapalli and Tom Tirer, *"Can Kernel Methods Explain How the Data
-Affects Neural Collapse?"* (`arXiv:2406.02105v1`), under standard Lean axioms.
+Affects Neural Collapse?"* (`arXiv:2406.02105v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ Affects Neural Collapse?"* (`arXiv:2406.02105v1`), under standard Lean axioms.
 
 ## Formalization Notes
 
-1. **Omitted sign in the cross-class $\mathrm{erf}$ NNGP kernel approximation (`arXiv:2406.02105v1`,
+1. **Omitted sign in the cross-class $\mathrm{erf}$ NNGP kernel approximation (`arXiv:2406.02105v3`,
    Appendix E.1, `eq:app:Q_GP_Erf_cases` / Eq. (87) and Eqs. (93)–(98))**: In Eq. (65), for
    $c \ne c'$,
    $Q_{GP-Erf}^{(1)}(x^{c,i}, x^{c',j}) = -\frac{2}{\pi}\arcsin(1/\rho(x^{c,i}, x^{c',j})) < 0$.
@@ -77,7 +77,7 @@ Affects Neural Collapse?"* (`arXiv:2406.02105v1`), under standard Lean axioms.
    restoring the minus sign from Eq. (65) yields the positive leading denominator
    $1 - \frac{T(1)+T(2)}{4\sigma_w^2} - \frac{(T(1)+T(2))^2}{64\sigma_w^4}$
    (`erf_balanced_denominator_signed_eq`).
-2. **Taylor expansion of $\kappa(x, x') = \sqrt{1 - u}$ near $u \approx 1$ (`arXiv:2406.02105v1`,
+2. **Taylor expansion of $\kappa(x, x') = \sqrt{1 - u}$ near $u \approx 1$ (`arXiv:2406.02105v3`,
    Appendix E.2, Eqs. (113)–(115), Eqs. (125)–(128), and Eqs. (135)–(136))**: Writing
    $\kappa(x, x) = \sqrt{1 - u}$ with $u = 1 - \frac{1}{\sigma_w^2 x^4} - \frac{4}{x^2}$ and
    applying $\sqrt{1 - u} = 1 - \frac{1}{2}u + \xi_{h.o.t}$ yields
@@ -86,7 +86,7 @@ Affects Neural Collapse?"* (`arXiv:2406.02105v1`), under standard Lean axioms.
    whereas under Assumption 1 ($|x|$ large) $u$ is near $1$ rather than $0$ and the true value
    $\kappa(x, x) = \sqrt{\frac{1}{\sigma_w^2 x^4} + \frac{4}{x^2}}$ tends to $0$ as $|x| \to \infty$
    (`tendsto_erfKappa_self_atTop`, concrete witness `exists_erfKappa_sqrt_expansion_mismatch`).
-3. **Large-$|\mu_c|$ expansion of $(\mu_c^2 + \sigma_c^2)^{-1}$ (`arXiv:2406.02105v1`, Appendix E.1,
+3. **Large-$|\mu_c|$ expansion of $(\mu_c^2 + \sigma_c^2)^{-1}$ (`arXiv:2406.02105v3`, Appendix E.1,
    Eq. (92) and Eq. (100))**: Replacing $\mu_c^2 + \sigma_c^2$ by $\mu_c^2$ in both terms of
    $T(c) = (\mu_c^2 + \sigma_c^2)^{-1} +
    (2\sigma_c^4 + 4\sigma_c^2 \mu_c^2)(\mu_c^2 + \sigma_c^2)^{-3}$

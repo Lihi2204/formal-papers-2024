@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Robert Christian Subroto, "Wedderburn decomposition of commutative semisimple group algebras using
-the Combinatorial Nullstellensatz", arXiv:2406.11436 (v1), https://arxiv.org/abs/2406.11436.
+the Combinatorial Nullstellensatz", arXiv:2406.11436 (v2), https://arxiv.org/abs/2406.11436.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -43,7 +43,7 @@ $k[X_1, \dots, X_n] / (X_1^{m_1} - 1, \dots, X_n^{m_n} - 1)$ over any commutativ
 
 ## Source correspondence
 
-- `CiA_paper4_v1.tex` (`arXiv:2406.11436v1`, lines 291–403):
+- `CiA_paper4_v1.tex` (`arXiv:2406.11436v2`, lines 291–403):
   - Section 1.2 (Example 1.1, lines 291–294):
     `subrotoDegreeExample`, `subrotoDegreeExample_def`, `subrotoDegreeExample_degrees`.
   - Section 2.1 (Definition 2.1, lines 330–336):

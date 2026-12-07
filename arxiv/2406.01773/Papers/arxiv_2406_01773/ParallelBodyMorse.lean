@@ -27,7 +27,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 
 Formalization of Proposition L265–272 (2) from Section 2 (`\label{SectionMorseTheor}`, lines
 269–277) of Nasonov–Panina–Siersma, *Concurrent normals problem for convex polytopes and Euclidean
-distance degree* (`arXiv:2406.01773v1`), under standard Lean axioms:
+distance degree* (`arXiv:2406.01773v2`), under standard Lean axioms:
 
 - **Local orthogonal face projection**: near $w_0 = y + r(\theta_0)\theta_0$ for a generic
   interior point $y \in \mathrm{int}(P) \setminus \mathcal{B}(P)$ and critical direction
@@ -64,7 +64,7 @@ distance degree* (`arXiv:2406.01773v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-Read against `ConcNormals.tex` (`arXiv:2406.01773v1`), Section 2:
+Read against `ConcNormals.tex` (`arXiv:2406.01773v2`), Section 2:
 - Lines 269–277: Proposition L265–272 (2) (`eventuallyEq_nearestPointProj_faceOrthProj`,
   `radialBoundary_quadratic_eq_eventually`, `contMDiffAt_sqdRadial_of_isGeneric`,
   `isManifoldNondegenerateCriticalPoint_sqdRadial`, `manifoldMorseIndex_sqdRadial_eq`,

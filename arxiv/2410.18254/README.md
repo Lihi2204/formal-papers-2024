@@ -1,6 +1,8 @@
 # Refining Ky Fan's Majorization Relation with Linear Programming
 
-Lean 4 formalization of Mohammad A. Alhejji, *"Refining Ky Fan's majorization relation with linear programming"*, `arXiv:2410.18254v1` (Ann. Henri Poincaré, 2025).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mohammad A. Alhejji, *"Refining Ky Fan's majorization relation with linear programming"*, `arXiv:2410.18254v3` (Ann. Henri Poincaré, 2025).
 
 Every definition, construction, lemma, proposition, theorem, corollary, and counterexample in the compiled preprint (`main.tex`) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with minor index-range and intermediate proof repairs for Proposition 3.3 documented in [Formalization Notes](#formalization-notes). All declarations reside in `namespace Papers.arxiv_2410_18254`.
 
@@ -9,7 +11,7 @@ Every definition, construction, lemma, proposition, theorem, corollary, and coun
 - **Title**: *Refining Ky Fan's majorization relation with linear programming*
 - **Author(s)**: Mohammad A. Alhejji
 - **Copyright**: Copyright © 2025 Mohammad A. Alhejji (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.18254 (`arXiv:2410.18254v1`); DOI: https://doi.org/10.1007/s00023-025-01592-w; Ann. Henri Poincaré (2025)
+- **Source**: https://arxiv.org/abs/2410.18254 (`arXiv:2410.18254v3`); DOI: https://doi.org/10.1007/s00023-025-01592-w; Ann. Henri Poincaré (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -29,7 +31,7 @@ Every definition, construction, lemma, proposition, theorem, corollary, and coun
 | [`PlatypusChannel.lean`](Papers/arxiv_2410_18254/PlatypusChannel.lean) | Complete Section V reduction of Leditzky et al. (`platypus_coherentInfo_tensorTwo_le_of_spinAlignment`), reducing 2-letter coherent information additivity for generalized platypus channels to the 2-letter spin-alignment entropy inequality. |
 | [`SpinAlignment.lean`](Papers/arxiv_2410_18254/SpinAlignment.lean) | Sections 1 and 4.3: 2-letter spin alignment majorization (`spin_alignment_n2`), 2-letter spin alignment entropy inequality (`spin_alignment_n2_entropy`), 2-letter platypus channel additivity (`platypus_channel_additivity`), and joint non-vacuity checks (`exists_spin_alignment_n2_nontrivial`, `exists_platypus_channel_additivity_nontrivial`). |
 | [`Counterexamples.lean`](Papers/arxiv_2410_18254/Counterexamples.lean) | Sections 4 and 5: Hermitian counterexample showing positive semidefiniteness cannot be omitted (`ex41_not_isMatrixMajorizedBy`), single-factor alignment majorization (`isMatrixMajorizedBy_one_factor_aligned`), and PSD counterexample against aligning only one tensor factor (`ex51_opKyFanSum_two_sub_lt`, `ex51_not_isMatrixMajorizedBy`). |
-| [Formalization Notes](#formalization-notes) | Statement and proof discrepancies in Proposition 3.3 of `arXiv:2410.18254v1`, counterexamples, and repairs. |
+| [Formalization Notes](#formalization-notes) | Statement and proof discrepancies in Proposition 3.3 of `arXiv:2410.18254v3`, counterexamples, and repairs. |
 
 ## Main Formalized Results
 
@@ -46,17 +48,17 @@ All Lean identifiers below are in `namespace Papers.arxiv_2410_18254`:
 
 ## Formalization Notes
 
-In `arXiv:2410.18254v1`, Proposition 3.3 (`prop: inequality for s_k based on ell_1, ell_2`, `main.tex:400-447`) omits the index-range bounds $k - m + \ell_1 \le d$ and $k - m + \ell_2 \le d$ needed for the staggered subscripts in $\mu$, and its proof claims equality rather than an upper bound for the single-constraint LP value. Counterexamples (`exists_prop33_out_of_bounds`, `exists_prop33_lp_strict_lt`) and both the unconditional and guarded repairs are formalized in [`AlignmentBounds.lean`](Papers/arxiv_2410_18254/AlignmentBounds.lean) and detailed in [Formalization Notes](#formalization-notes).
+In `arXiv:2410.18254v3`, Proposition 3.3 (`prop: inequality for s_k based on ell_1, ell_2`, `main.tex:400-447`) omits the index-range bounds $k - m + \ell_1 \le d$ and $k - m + \ell_2 \le d$ needed for the staggered subscripts in $\mu$, and its proof claims equality rather than an upper bound for the single-constraint LP value. Counterexamples (`exists_prop33_out_of_bounds`, `exists_prop33_lp_strict_lt`) and both the unconditional and guarded repairs are formalized in [`AlignmentBounds.lean`](Papers/arxiv_2410_18254/AlignmentBounds.lean) and detailed in [Formalization Notes](#formalization-notes).
 
 Compiled-source discrepancies identified while formalizing Mohammad A. Alhejji,
 *"Refining Ky Fan's majorization relation with linear programming"*,
-`arXiv:2410.18254v1` (Ann. Henri Poincaré, 2025).
+`arXiv:2410.18254v3` (Ann. Henri Poincaré, 2025).
 
 ### 1. Index-range and single-constraint LP equality in Proposition 3.3 (`prop: inequality for s_k based on ell_1, ell_2`)
 
 - **Location**: `main.tex`, Proposition 3.3
   (`prop: inequality for s_k based on ell_1, ell_2`, L400–447), `def: staggered vec` (L404–406),
-  and `def: lin prog for stagg` (L414–419), `arXiv:2410.18254v1`.
+  and `def: lin prog for stagg` (L414–419), `arXiv:2410.18254v3`.
 - **Discrepancies**:
   1. **Out-of-bounds eigenvalue subscripts in $\mu$**: Proposition 3.3 defines
      `m := \lceil \alpha_{(\ell_1, \ell_2)}^{(k)} \rceil - k` under the standing assumptions

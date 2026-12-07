@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jonathan P Williams, Yang Liu, "Decision
-   theory via model-free generalized fiducial inference", arXiv:2405.10458,
+   theory via model-free generalized fiducial inference", arXiv:2405.10458v1,
    https://arxiv.org/abs/2405.10458. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,9 +11,9 @@ module
 -/
 
 public import Mathlib.Analysis.Convex.Continuous
-public import Mathlib.Analysis.Convex.Jensen
 public import TauCeti.Data.Fin.Tuple.OrderStatistic
 
+import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Topology.Order.OrderClosed
 
 /-!
@@ -42,16 +42,17 @@ reduction of the MFGF upper risk in Section 3.1 of
 
 ## Source correspondence
 
-- `manuscript_mfgf_risk.tex` (arXiv:2405.10458):
-  - `\eqref{eq:upper_prev_intermediate}`: `sSup_image_Ioc_eq_max`, `sSup_image_Ioo_eq_max`,
-    `sSup_image_Icc_eq_max`, `continuousWithinAt_of_convexOn_Icc`.
-  - `\eqref{eq:upper_prev_simplified}`: `sum_max_adj_eq_sum_sub_inf'`,
+- `manuscript_mfgf_risk.tex` (`arXiv:2405.10458v1`):
+  - Eq. (8) (`manuscript_mfgf_risk.tex:203-205`): `sSup_image_Ioc_eq_max`,
+    `sSup_image_Ioo_eq_max`, `sSup_image_Icc_eq_max`, `continuousWithinAt_of_convexOn_Icc`.
+  - Eq. (9) (`manuscript_mfgf_risk.tex:207-211`): `sum_max_adj_eq_sum_sub_inf'`,
     `sum_max_adj_paddedOrderStats`.
-  - `\eqref{eq:M_bound}` and `\eqref{eq:term_2}`: `max_endpoints_le_boundaryExcess`,
+  - Eq. (10) (`manuscript_mfgf_risk.tex:243-248`) and Eq. (12)
+    (`manuscript_mfgf_risk.tex:258-263`): `max_endpoints_le_boundaryExcess`,
     `boundaryExcess_le_add_endpoints`, `empiricalMean_le_max_endpoints`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_10458
 
@@ -283,7 +284,7 @@ section PaddedOrderStatistics
 
 /-- The `(n + 2)`-tuple `(a, y_(0), ..., y_(n-1), b)` obtained by sorting `y : Fin n → ℝ` into
 ascending order and padding with endpoints `a` and `b`. -/
-noncomputable def paddedOrderStats {n : ℕ} (a b : ℝ) (y : Fin n → ℝ) : Fin (n + 2) → ℝ :=
+@[expose] noncomputable def paddedOrderStats {n : ℕ} (a b : ℝ) (y : Fin n → ℝ) : Fin (n + 2) → ℝ :=
   Fin.cons a (Fin.snoc (fun i : Fin n ↦ TauCeti.orderStatistic i y) b)
 
 /-- Definitional unfolding of `paddedOrderStats`. -/

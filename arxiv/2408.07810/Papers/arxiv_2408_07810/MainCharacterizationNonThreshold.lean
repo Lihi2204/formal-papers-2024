@@ -36,10 +36,10 @@ L559–636), together with both concrete running examples, under standard Lean a
 
 ## Source correspondence
 
-- `\label{prop:4blocks}`, `\label{thrm:main_i}` (`submission.tex` L559–595):
+- Theorem C(i) (`submission.tex` L559–595):
   `prop_fourBlocks_not_isUniformAsummable_two`, `prop_fourBlocks_not_isThreshold`,
   `example_fourBlocks_18`.
-- `\label{prop:3blocks}`, `\label{thrm:main_iiib}` (`submission.tex` L599–636):
+- Theorem C(iii.b) (`submission.tex` L599–636):
   `prop_threeBlocks_not_isUniformAsummable_two`, `prop_threeBlocks_not_isThreshold`,
   `example_threeBlocks_12`.
 -/
@@ -475,21 +475,35 @@ theorem prop_fourBlocks_not_isThreshold {n : ℕ} [NeZero n] {T : Finset (Fin n)
 witnesses non-`2`-uniform-asummability via `D₁, D₂`, and is neither `2`-uniform asummable nor
 threshold. -/
 theorem example_fourBlocks_18 :
-    let T : Finset (Fin 18) := {1, 2, 3, 6, 7, 8, 10, 11, 13, 15, 17}
-    let T' : Finset (Fin 18) := {1, 2, 3, 6, 7, 8, 10, 11, 13, 14, 15}
-    let D₁ : Finset (Fin 18) := {0, 1, 2, 3, 7, 8, 11, 12, 13, 14, 15}
-    let D₂ : Finset (Fin 18) := {2, 3, 5, 6, 7, 8, 9, 10, 11, 14, 15}
-    (blocks T).length = 6 ∧ (blocks T').length = 4 ∧ T'.GaleLe T ∧
-      ¬ D₁.GaleLe T ∧ ¬ D₂.GaleLe T ∧ Multiset.CompLe (D₁.val + D₂.val) (T'.val + T'.val) ∧
-      ¬ (Matroid.lowerSchubertMatroid T).IsUniformAsummable 2 ∧
-      ¬ (Matroid.lowerSchubertMatroid T).IsThreshold := by
-  intro T T' D₁ D₂
+    (blocks ({1, 2, 3, 6, 7, 8, 10, 11, 13, 15, 17} : Finset (Fin 18))).length = 6 ∧
+      (blocks ({1, 2, 3, 6, 7, 8, 10, 11, 13, 14, 15} : Finset (Fin 18))).length = 4 ∧
+      ({1, 2, 3, 6, 7, 8, 10, 11, 13, 14, 15} : Finset (Fin 18)).GaleLe
+        {1, 2, 3, 6, 7, 8, 10, 11, 13, 15, 17} ∧
+      ¬ ({0, 1, 2, 3, 7, 8, 11, 12, 13, 14, 15} : Finset (Fin 18)).GaleLe
+        {1, 2, 3, 6, 7, 8, 10, 11, 13, 15, 17} ∧
+      ¬ ({2, 3, 5, 6, 7, 8, 9, 10, 11, 14, 15} : Finset (Fin 18)).GaleLe
+        {1, 2, 3, 6, 7, 8, 10, 11, 13, 15, 17} ∧
+      Multiset.CompLe
+        (({0, 1, 2, 3, 7, 8, 11, 12, 13, 14, 15} : Finset (Fin 18)).val +
+          ({2, 3, 5, 6, 7, 8, 9, 10, 11, 14, 15} : Finset (Fin 18)).val)
+        (({1, 2, 3, 6, 7, 8, 10, 11, 13, 14, 15} : Finset (Fin 18)).val +
+          ({1, 2, 3, 6, 7, 8, 10, 11, 13, 14, 15} : Finset (Fin 18)).val) ∧
+      ¬ (Matroid.lowerSchubertMatroid
+        ({1, 2, 3, 6, 7, 8, 10, 11, 13, 15, 17} : Finset (Fin 18))).IsUniformAsummable 2 ∧
+      ¬ (Matroid.lowerSchubertMatroid
+        ({1, 2, 3, 6, 7, 8, 10, 11, 13, 15, 17} : Finset (Fin 18))).IsThreshold := by
+  let T : Finset (Fin 18) := {1, 2, 3, 6, 7, 8, 10, 11, 13, 15, 17}
+  let T' : Finset (Fin 18) := {1, 2, 3, 6, 7, 8, 10, 11, 13, 14, 15}
+  let D₁ : Finset (Fin 18) := {0, 1, 2, 3, 7, 8, 11, 12, 13, 14, 15}
+  let D₂ : Finset (Fin 18) := {2, 3, 5, 6, 7, 8, 9, 10, 11, 14, 15}
   have hlenT : (blocks T).length = 6 := by rw [blocks_def]; decide
   have hlenT' : (blocks T').length = 4 := by rw [blocks_def]; decide
   have h0 : (0 : Fin 18) ∉ T := by decide
-  refine ⟨hlenT, hlenT', by decide, by decide, by decide, ?_,
-    prop_fourBlocks_not_isUniformAsummable_two h0 (by omega),
-    prop_fourBlocks_not_isThreshold h0 (by omega)⟩
+  have hnu : ¬ (Matroid.lowerSchubertMatroid T).IsUniformAsummable 2 :=
+    prop_fourBlocks_not_isUniformAsummable_two h0 (by omega)
+  have hnt : ¬ (Matroid.lowerSchubertMatroid T).IsThreshold :=
+    prop_fourBlocks_not_isThreshold h0 (by omega)
+  refine ⟨hlenT, hlenT', by decide, by decide, by decide, ?_, hnu, hnt⟩
   have hU1 : ({0, 2, 3, 6, 7, 8, 10, 11, 12, 14, 15} : Finset (Fin 18)).GaleLe T' := by decide
   have hU2 : ({1, 2, 3, 5, 7, 8, 9, 11, 13, 14, 15} : Finset (Fin 18)).GaleLe T' := by decide
   have hUsum : ({0, 2, 3, 6, 7, 8, 10, 11, 12, 14, 15} : Finset (Fin 18)).val +
@@ -680,16 +694,25 @@ theorem prop_threeBlocks_not_isThreshold {n : ℕ} [NeZero n] {T : Finset (Fin n
 blocks, middle block `{6, 7, 8}` of size `3`, middle gap `{4, 5}` of size `2`, witnesses
 non-`2`-uniform-asummability via `D₁, D₂`, and is neither `2`-uniform asummable nor threshold. -/
 theorem example_threeBlocks_12 :
-    let T : Finset (Fin 12) := {1, 2, 3, 6, 7, 8, 10, 11}
-    let D₁ : Finset (Fin 12) := {0, 1, 2, 3, 8, 9, 10, 11}
-    let D₂ : Finset (Fin 12) := {2, 3, 4, 5, 6, 7, 8, 11}
-    (blocks T).length = 3 ∧
-      ∃ (hb : 1 < (blocks T).length) (hg : 1 < (gaps T).length),
-        ((blocks T)[1]'hb).card = 3 ∧ ((gaps T)[1]'hg).card = 2 ∧
-        ¬ D₁.GaleLe T ∧ ¬ D₂.GaleLe T ∧ Multiset.CompLe (D₁.val + D₂.val) (T.val + T.val) ∧
-        ¬ (Matroid.lowerSchubertMatroid T).IsUniformAsummable 2 ∧
-        ¬ (Matroid.lowerSchubertMatroid T).IsThreshold := by
-  intro T D₁ D₂
+    (blocks ({1, 2, 3, 6, 7, 8, 10, 11} : Finset (Fin 12))).length = 3 ∧
+      ∃ (hb : 1 < (blocks ({1, 2, 3, 6, 7, 8, 10, 11} : Finset (Fin 12))).length)
+        (hg : 1 < (gaps ({1, 2, 3, 6, 7, 8, 10, 11} : Finset (Fin 12))).length),
+        ((blocks ({1, 2, 3, 6, 7, 8, 10, 11} : Finset (Fin 12)))[1]'hb).card = 3 ∧
+        ((gaps ({1, 2, 3, 6, 7, 8, 10, 11} : Finset (Fin 12)))[1]'hg).card = 2 ∧
+        ¬ ({0, 1, 2, 3, 8, 9, 10, 11} : Finset (Fin 12)).GaleLe {1, 2, 3, 6, 7, 8, 10, 11} ∧
+        ¬ ({2, 3, 4, 5, 6, 7, 8, 11} : Finset (Fin 12)).GaleLe {1, 2, 3, 6, 7, 8, 10, 11} ∧
+        Multiset.CompLe
+          (({0, 1, 2, 3, 8, 9, 10, 11} : Finset (Fin 12)).val +
+            ({2, 3, 4, 5, 6, 7, 8, 11} : Finset (Fin 12)).val)
+          (({1, 2, 3, 6, 7, 8, 10, 11} : Finset (Fin 12)).val +
+            ({1, 2, 3, 6, 7, 8, 10, 11} : Finset (Fin 12)).val) ∧
+        ¬ (Matroid.lowerSchubertMatroid
+          ({1, 2, 3, 6, 7, 8, 10, 11} : Finset (Fin 12))).IsUniformAsummable 2 ∧
+        ¬ (Matroid.lowerSchubertMatroid
+          ({1, 2, 3, 6, 7, 8, 10, 11} : Finset (Fin 12))).IsThreshold := by
+  let T : Finset (Fin 12) := {1, 2, 3, 6, 7, 8, 10, 11}
+  let D₁ : Finset (Fin 12) := {0, 1, 2, 3, 8, 9, 10, 11}
+  let D₂ : Finset (Fin 12) := {2, 3, 4, 5, 6, 7, 8, 11}
   have hblk : blocks T = [{1, 2, 3}, {6, 7, 8}, {10, 11}] := by rw [blocks_def]; decide
   have hlen : (blocks T).length = 3 := by simp [hblk]
   have h0 : (0 : Fin 12) ∉ T := by decide
@@ -697,9 +720,12 @@ theorem example_threeBlocks_12 :
   have hgap1 : ((gaps T)[1]'hg1_len).card = 2 := by
     rw [card_getElem_gaps_succ_of_zero_notMem h0 (by omega)]; simp [hblk]
   have hb1_card : ((blocks T)[1]'(by omega)).card = 3 := by simp [hblk]
-  refine ⟨hlen, by omega, hg1_len, hb1_card, hgap1, by decide, by decide, ?_,
-    prop_threeBlocks_not_isUniformAsummable_two h0 hlen (by omega) (by omega),
-    prop_threeBlocks_not_isThreshold h0 hlen (by omega) (by omega)⟩
+  have hb1_len : 1 < (blocks T).length := by omega
+  have hnu : ¬ (Matroid.lowerSchubertMatroid T).IsUniformAsummable 2 :=
+    prop_threeBlocks_not_isUniformAsummable_two h0 hlen (by omega) (by omega)
+  have hnt : ¬ (Matroid.lowerSchubertMatroid T).IsThreshold :=
+    prop_threeBlocks_not_isThreshold h0 hlen (by omega) (by omega)
+  refine ⟨hlen, hb1_len, hg1_len, hb1_card, hgap1, by decide, by decide, ?_, hnu, hnt⟩
   have hU1 : ({0, 2, 3, 5, 7, 8, 10, 11} : Finset (Fin 12)).GaleLe T := by decide
   have hU2 : ({1, 2, 3, 4, 6, 8, 9, 11} : Finset (Fin 12)).GaleLe T := by decide
   have hUsum : ({0, 2, 3, 5, 7, 8, 10, 11} : Finset (Fin 12)).val +

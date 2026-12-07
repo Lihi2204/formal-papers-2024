@@ -407,7 +407,7 @@ $1 \le b \mathbf{p}^2 \le 32$. -/
 theorem co_SVRG_complexity {E Ω : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {ℱ : Filtration ℕ mΩ} {n b : ℕ} (hn : 0 < n) {p L : ℝ} {G : Fin n → E → E}
-    {xStar x₀ : E} {x : ℕ → Ω → E} {c : ℕ → Ω → Bool} {B : ℕ → Ω → Finset (Fin n)}
+    {xStar x₀ : E} {x : ℕ → Ω → E} {c : ℕ → Ω → Bool} {B : ℕ → Ω → Fin b → Fin n}
     (hG : IsAveragedCocoercive L G)
     (hxStar : xStar ∈ MonotoneEquation.zeroSet (finiteSumOp G))
     (hS : IsLooplessSVRG ℱ μ n b p c B)
@@ -511,7 +511,7 @@ $b = \lceil n^{2/3}\rceil$, and $\mathbf{p} = n^{-1/3}$. -/
 theorem co_SVRG_oracle_complexity {E Ω : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {ℱ : Filtration ℕ mΩ} {n b : ℕ} (hn : 2 ≤ n) {p L : ℝ} {G : Fin n → E → E}
-    {xStar x₀ : E} {x : ℕ → Ω → E} {c : ℕ → Ω → Bool} {B : ℕ → Ω → Finset (Fin n)}
+    {xStar x₀ : E} {x : ℕ → Ω → E} {c : ℕ → Ω → Bool} {B : ℕ → Ω → Fin b → Fin n}
     (hb : b = Nat.ceil ((n : ℝ) ^ ((2 : ℝ) / 3)))
     (hp : p = ((n : ℝ) ^ ((1 : ℝ) / 3))⁻¹)
     (hG : IsAveragedCocoercive L G)
@@ -793,7 +793,7 @@ $r = 3$ under the repaired mini-batch bound $b^3 \le 64 n^2$ (i.e. $b \le 4 n^{2
 theorem co_SAGA_complexity {E Ω : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {ℱ : Filtration ℕ mΩ} {n b : ℕ} {L : ℝ} {G : Fin n → E → E}
-    {xStar x₀ : E} {x : ℕ → Ω → E} {Bhat B : ℕ → Ω → Finset (Fin n)}
+    {xStar x₀ : E} {x : ℕ → Ω → E} {Bhat : ℕ → Ω → Finset (Fin n)} {B : ℕ → Ω → Fin b → Fin n}
     (hG : IsAveragedCocoercive L G)
     (hxStar : xStar ∈ MonotoneEquation.zeroSet (finiteSumOp G))
     (hS : IsTwoBatchSAGA ℱ μ n b Bhat B)
@@ -886,7 +886,7 @@ $b = \lceil n^{2/3}\rceil$. -/
 theorem co_SAGA_oracle_complexity {E Ω : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {ℱ : Filtration ℕ mΩ} {n b : ℕ} (hn : 1 ≤ n) {L : ℝ} {G : Fin n → E → E}
-    {xStar x₀ : E} {x : ℕ → Ω → E} {Bhat B : ℕ → Ω → Finset (Fin n)}
+    {xStar x₀ : E} {x : ℕ → Ω → E} {Bhat : ℕ → Ω → Finset (Fin n)} {B : ℕ → Ω → Fin b → Fin n}
     (hb : b = Nat.ceil ((n : ℝ) ^ ((2 : ℝ) / 3)))
     (hG : IsAveragedCocoercive L G)
     (hxStar : xStar ∈ MonotoneEquation.zeroSet (finiteSumOp G))
@@ -1072,12 +1072,12 @@ theorem linear_oracle_params_valid {n b : ℕ} {p : ℝ} (hn : 2 ≤ n)
 
 /-- Explicit linear-rate expected oracle complexity $\mathcal{O}(n + \max\{n, n^{2/3}\kappa\}
 \log(\varepsilon^{-1}))$ for `(VFKM)` with the loopless-SVRG estimator under $n \ge 2$,
-$b = \lfloor n^{2/3}\rfloor$, $\mathbf{p} = n^{-1/3}$, and $\beta = \bar{\beta}$. -/
+$b = \lfloor n^{2/3}\rfloor$, $\mathbf{p} = n^{-1/3}$, and $\beta = \bar{\beta} / 2$. -/
 theorem co_complexity_for_AVFR4SNE_svrg {E Ω : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {ℱ : Filtration ℕ mΩ} {n b : ℕ} (hn : 2 ≤ n) {p L σ : ℝ}
     {G : Fin n → E → E} {xStar x₀ : E} {x : ℕ → Ω → E} {c : ℕ → Ω → Bool}
-    {B : ℕ → Ω → Finset (Fin n)}
+    {B : ℕ → Ω → Fin b → Fin n}
     (hb : b = Nat.floor ((n : ℝ) ^ ((2 : ℝ) / 3)))
     (hp : p = ((n : ℝ) ^ ((1 : ℝ) / 3))⁻¹)
     (hG : IsAveragedCocoercive L G)
@@ -1085,16 +1085,17 @@ theorem co_complexity_for_AVFR4SNE_svrg {E Ω : Type*} [NormedAddCommGroup E]
     (hS : IsLooplessSVRG ℱ μ n b p c B)
     (hx0 : ∀ ω, x 0 ω = x₀)
     (hVFKM : IsVFKM (finiteSumOp G) (fun _ ↦ (1 / 3 : ℝ)) (fun _ ↦ (1 / 2 : ℝ))
-      (fun _ ↦ betaBarLinear L σ (svrgRho p) (svrgTheta b p) (svrgThetaHat b p))
+      (fun _ ↦ betaBarLinear L σ (svrgRho p) (svrgTheta b p) (svrgThetaHat b p) / 2)
       ℱ x (svrgSTilde G (fun _ ↦ (1 / 2 : ℝ)) x (svrgRef x c) B)) :
     ∀ ε > 0, ∃ k : ℕ,
       ∫ ω, ‖x k ω - xStar‖ ^ 2 ∂μ ≤ ε ^ 2 ∧
       svrgExpectedOracleEval n b p k ≤
         (n : ℝ) + 4 * (n : ℝ) ^ ((2 : ℝ) / 3) +
-          428 * max (n : ℝ) ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ) *
+          856 * max (n : ℝ) ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ) *
             max 0 (Real.log (6 * ‖x₀ - xStar‖ ^ 2 / ε ^ 2)) := by
   obtain ⟨hb1, hbn, hp_pos, hp_lt, hb_lo, hb_le⟩ := linear_oracle_params_valid hn hb hp
-  set β := betaBarLinear L σ (svrgRho p) (svrgTheta b p) (svrgThetaHat b p)
+  set βbar := betaBarLinear L σ (svrgRho p) (svrgTheta b p) (svrgThetaHat b p)
+  set β := βbar / 2
   have hn1 : 1 ≤ n := by omega
   have hL : 0 < L := hG.pos
   have hσ : 0 < σ := hSQM.pos
@@ -1104,16 +1105,19 @@ theorem co_complexity_for_AVFR4SNE_svrg {E Ω : Type*} [NormedAddCommGroup E]
     add_nonneg (svrgTheta_pos hS.hb_pos hS.hp_pos).le
       (svrgThetaHat_nonneg hS.hp_pos.le hS.hp_lt_one.le)
   have hdisc := linDisc_nonneg hL hσ hρ_pos.le hθ_nn
-  have hβ_pos : 0 < β := betaBarLinear_pos hL hσ hρ_pos h2ρ
+  have hβbar_pos : 0 < βbar := betaBarLinear_pos hL hσ hρ_pos h2ρ
     (svrgTheta_pos hS.hb_pos hS.hp_pos).le (svrgThetaHat_nonneg hS.hp_pos.le hS.hp_lt_one.le)
+  have hβ_pos : 0 < β := by dsimp only [β]; positivity
+  have hβ_le : β ≤ βbar := by dsimp only [β]; linarith
   have hVR := isVarianceReducedEstimator_svrg hG
     (fun _ ↦ ⟨by norm_num, by norm_num⟩) hS hVFKM (memLp_const_of_forall_eq hx0)
   have hΔ0 : svrgDelta G (fun _ ↦ (1 / 2 : ℝ)) x (svrgRef x c) b 0 =ᵐ[μ] 0 :=
     Filter.Eventually.of_forall (svrgDelta_zero G _ x c b)
-  have hmain := th_AVFR4SNE_convergence (by omega : 0 < n) hG hSQM h2ρ hdisc hβ_pos le_rfl
+  have hmain := th_AVFR4SNE_convergence (by omega : 0 < n) hG hSQM h2ρ hdisc hβ_pos hβ_le
     hVFKM hVR hx0 hΔ0
   have hLβ : L * β ≤ 1 / 2 := by
-    calc L * β ≤ L * (2 * L)⁻¹ :=
+    calc L * β ≤ L * βbar := mul_le_mul_of_nonneg_left hβ_le hL.le
+      _ ≤ L * (2 * L)⁻¹ :=
           mul_le_mul_of_nonneg_left
             (@betaBarLinear_le_inv_two_mul_L L σ (svrgRho p) (svrgTheta b p) (svrgThetaHat b p)
               hL hσ)
@@ -1158,9 +1162,9 @@ theorem co_complexity_for_AVFR4SNE_svrg {E Ω : Type*} [NormedAddCommGroup E]
       field_simp [hn13_pos.ne']; ring
     rw [h2, hinv_rho] at h1
     nlinarith [mul_le_mul_of_nonneg_right h3 (by positivity : 0 ≤ 2 * (n : ℝ) ^ ((1 : ℝ) / 3))]
-  have hω_inv : 2 + 3 / (2 * β * σ) ≤
+  have hω_inv_bar : 2 + 3 / (2 * βbar * σ) ≤
       (13 / 2) * (n : ℝ) ^ ((1 : ℝ) / 3) + (201 / 2) * kappaConst L σ := by
-    have hbase : 2 + 3 / (2 * β * σ) ≤
+    have hbase : 2 + 3 / (2 * βbar * σ) ≤
         9 / 2 + (svrgRho p)⁻¹ +
           (9 / 2 + 3 * (svrgTheta b p + svrgThetaHat b p) / svrgRho p) * kappaConst L σ :=
       inv_omegaLinConst_at_betaBarLinear_le hL hσ hρ_pos h2ρ hθ_nn
@@ -1174,6 +1178,11 @@ theorem co_complexity_for_AVFR4SNE_svrg {E Ω : Type*} [NormedAddCommGroup E]
     have hmul_div : 3 * (svrgTheta b p + svrgThetaHat b p) / svrgRho p =
         3 * ((svrgTheta b p + svrgThetaHat b p) / svrgRho p) := by ring
     rw [hmul_div] at hbase
+    linarith
+  have hω_inv : 2 + 3 / (2 * β * σ) ≤
+      13 * (n : ℝ) ^ ((1 : ℝ) / 3) + 201 * kappaConst L σ := by
+    have hhalf : 2 + 3 / (2 * β * σ) = 2 * (2 + 3 / (2 * βbar * σ)) - 2 := by
+      dsimp only [β]; field_simp [hβbar_pos.ne', hσ.ne']; ring
     linarith
   have hstep_cost : p * (n : ℝ) + 3 * (b : ℝ) ≤ 4 * (n : ℝ) ^ ((2 : ℝ) / 3) := by
     rw [hp, inv_rpow_one_third_mul_cast hn1]; linarith
@@ -1207,18 +1216,18 @@ theorem co_complexity_for_AVFR4SNE_svrg {E Ω : Type*} [NormedAddCommGroup E]
       linarith
     have hmul2 : 4 * (n : ℝ) ^ ((2 : ℝ) / 3) * ((2 + 3 / (2 * β * σ)) * L_log) ≤
         4 * (n : ℝ) ^ ((2 : ℝ) / 3) *
-          (((13 / 2) * (n : ℝ) ^ ((1 : ℝ) / 3) + (201 / 2) * kappaConst L σ) * L_log) :=
+          ((13 * (n : ℝ) ^ ((1 : ℝ) / 3) + 201 * kappaConst L σ) * L_log) :=
       mul_le_mul_of_nonneg_left
         (mul_le_mul_of_nonneg_right hω_inv hL_pos.le) (by positivity)
     have hid : 4 * (n : ℝ) ^ ((2 : ℝ) / 3) *
-        (((13 / 2) * (n : ℝ) ^ ((1 : ℝ) / 3) + (201 / 2) * kappaConst L σ) * L_log) =
-        (26 * ((n : ℝ) ^ ((2 : ℝ) / 3) * (n : ℝ) ^ ((1 : ℝ) / 3)) +
-          402 * ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ)) * L_log := by ring
+        ((13 * (n : ℝ) ^ ((1 : ℝ) / 3) + 201 * kappaConst L σ) * L_log) =
+        (52 * ((n : ℝ) ^ ((2 : ℝ) / 3) * (n : ℝ) ^ ((1 : ℝ) / 3)) +
+          804 * ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ)) * L_log := by ring
     have hpow_sum : (n : ℝ) ^ ((2 : ℝ) / 3) * (n : ℝ) ^ ((1 : ℝ) / 3) = (n : ℝ) := by
       rw [← Real.rpow_add (Nat.cast_pos.mpr hn1)]; norm_num
     rw [hpow_sum] at hid
-    have hmax : (26 * (n : ℝ) + 402 * ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ)) * L_log ≤
-        428 * max (n : ℝ) ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ) * L_log := by
+    have hmax : (52 * (n : ℝ) + 804 * ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ)) * L_log ≤
+        856 * max (n : ℝ) ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ) * L_log := by
       refine mul_le_mul_of_nonneg_right ?_ hL_pos.le
       have h1 := le_max_left (n : ℝ) ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ)
       have h2 := le_max_right (n : ℝ) ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ)
@@ -1227,29 +1236,30 @@ theorem co_complexity_for_AVFR4SNE_svrg {E Ω : Type*} [NormedAddCommGroup E]
 
 /-- Explicit linear-rate expected oracle complexity $\mathcal{O}(n + \max\{n, n^{2/3}\kappa\}
 \log(\varepsilon^{-1}))$ for `(VFKM)` with the repaired two-batch SAGA estimator under $n \ge 2$,
-$b = \lfloor n^{2/3}\rfloor$, and $\beta = \bar{\beta}$. -/
+$b = \lfloor n^{2/3}\rfloor$, and $\beta = \bar{\beta} / 2$. -/
 theorem co_complexity_for_AVFR4SNE_saga {E Ω : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {ℱ : Filtration ℕ mΩ} {n b : ℕ} (hn : 2 ≤ n) {L σ : ℝ}
     {G : Fin n → E → E} {xStar x₀ : E} {x : ℕ → Ω → E}
-    {Bhat B : ℕ → Ω → Finset (Fin n)}
+    {Bhat : ℕ → Ω → Finset (Fin n)} {B : ℕ → Ω → Fin b → Fin n}
     (hb : b = Nat.floor ((n : ℝ) ^ ((2 : ℝ) / 3)))
     (hG : IsAveragedCocoercive L G)
     (hSQM : IsStronglyQuasiMonotoneAt σ (finiteSumOp G) xStar)
     (hS : IsTwoBatchSAGA ℱ μ n b Bhat B)
     (hx0 : ∀ ω, x 0 ω = x₀)
     (hVFKM : IsVFKM (finiteSumOp G) (fun _ ↦ (1 / 3 : ℝ)) (fun _ ↦ (1 / 2 : ℝ))
-      (fun _ ↦ betaBarLinear L σ (sagaRho n b) (sagaTheta n b) (sagaThetaHat n b))
+      (fun _ ↦ betaBarLinear L σ (sagaRho n b) (sagaTheta n b) (sagaThetaHat n b) / 2)
       ℱ x (sagaSTilde G (fun _ ↦ (1 / 2 : ℝ)) x (sagaTable G x Bhat) B)) :
     ∀ ε > 0, ∃ k : ℕ,
       ∫ ω, ‖x k ω - xStar‖ ^ 2 ∂μ ≤ ε ^ 2 ∧
       sagaOracleEval n b k ≤
         (n : ℝ) + 2 * (n : ℝ) ^ ((2 : ℝ) / 3) +
-          794 * max (n : ℝ) ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ) *
+          1588 * max (n : ℝ) ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ) *
             max 0 (Real.log (6 * ‖x₀ - xStar‖ ^ 2 / ε ^ 2)) := by
   obtain ⟨hb1, hbn, _, _, hb_lo, hb_le⟩ :=
     linear_oracle_params_valid hn hb (p := ((n : ℝ) ^ ((1 : ℝ) / 3))⁻¹) rfl
-  set β := betaBarLinear L σ (sagaRho n b) (sagaTheta n b) (sagaThetaHat n b)
+  set βbar := betaBarLinear L σ (sagaRho n b) (sagaTheta n b) (sagaThetaHat n b)
+  set β := βbar / 2
   have hn1 : 1 ≤ n := by omega
   have hL : 0 < L := hG.pos
   have hσ : 0 < σ := hSQM.pos
@@ -1258,16 +1268,19 @@ theorem co_complexity_for_AVFR4SNE_saga {E Ω : Type*} [NormedAddCommGroup E]
   have hθ_nn : 0 ≤ sagaTheta n b + sagaThetaHat n b :=
     add_nonneg (sagaTheta_pos hS.hb_pos hS.hb_le).le (sagaThetaHat_nonneg hS.hb_le)
   have hdisc := linDisc_nonneg hL hσ hρ_pos.le hθ_nn
-  have hβ_pos := betaBarLinear_pos hL hσ hρ_pos h2ρ
+  have hβbar_pos := betaBarLinear_pos hL hσ hρ_pos h2ρ
     (sagaTheta_pos hS.hb_pos hS.hb_le).le (sagaThetaHat_nonneg hS.hb_le)
+  have hβ_pos : 0 < β := by dsimp only [β]; positivity
+  have hβ_le : β ≤ βbar := by dsimp only [β]; linarith
   have hVR := isVarianceReducedEstimator_saga hG
     (fun _ ↦ ⟨by norm_num, by norm_num⟩) hS hVFKM (memLp_const_of_forall_eq hx0)
   have hΔ0 : sagaDelta G (fun _ ↦ (1 / 2 : ℝ)) x (sagaTable G x Bhat) b 0 =ᵐ[μ] 0 :=
     Filter.Eventually.of_forall (sagaDelta_zero G _ x Bhat b)
-  have hmain := th_AVFR4SNE_convergence (by omega : 0 < n) hG hSQM h2ρ hdisc hβ_pos le_rfl
+  have hmain := th_AVFR4SNE_convergence (by omega : 0 < n) hG hSQM h2ρ hdisc hβ_pos hβ_le
     hVFKM hVR hx0 hΔ0
   have hLβ : L * β ≤ 1 / 2 := by
-    calc L * β ≤ L * (2 * L)⁻¹ :=
+    calc L * β ≤ L * βbar := mul_le_mul_of_nonneg_left hβ_le hL.le
+      _ ≤ L * (2 * L)⁻¹ :=
           mul_le_mul_of_nonneg_left
             (@betaBarLinear_le_inv_two_mul_L L σ (sagaRho n b) (sagaTheta n b) (sagaThetaHat n b)
               hL hσ)
@@ -1318,9 +1331,9 @@ theorem co_complexity_for_AVFR4SNE_saga {E Ω : Type*} [NormedAddCommGroup E]
       rw [div_le_iff₀ (by positivity)]
       nlinarith
     exact h1.trans h3
-  have hω_inv : 2 + 3 / (2 * β * σ) ≤
+  have hω_inv_bar : 2 + 3 / (2 * βbar * σ) ≤
       (17 / 2) * (n : ℝ) ^ ((1 : ℝ) / 3) + (777 / 2) * kappaConst L σ := by
-    have hbase : 2 + 3 / (2 * β * σ) ≤
+    have hbase : 2 + 3 / (2 * βbar * σ) ≤
         9 / 2 + (sagaRho n b)⁻¹ +
           (9 / 2 + 3 * (sagaTheta n b + sagaThetaHat n b) / sagaRho n b) * kappaConst L σ :=
       inv_omegaLinConst_at_betaBarLinear_le hL hσ hρ_pos h2ρ hθ_nn
@@ -1333,6 +1346,11 @@ theorem co_complexity_for_AVFR4SNE_saga {E Ω : Type*} [NormedAddCommGroup E]
     have hmul_div : 3 * (sagaTheta n b + sagaThetaHat n b) / sagaRho n b =
         3 * ((sagaTheta n b + sagaThetaHat n b) / sagaRho n b) := by ring
     rw [hmul_div] at hbase
+    linarith
+  have hω_inv : 2 + 3 / (2 * β * σ) ≤
+      17 * (n : ℝ) ^ ((1 : ℝ) / 3) + 777 * kappaConst L σ := by
+    have hhalf : 2 + 3 / (2 * β * σ) = 2 * (2 + 3 / (2 * βbar * σ)) - 2 := by
+      dsimp only [β]; field_simp [hβbar_pos.ne', hσ.ne']; ring
     linarith
   have hstep_cost : 2 * (b : ℝ) ≤ 2 * (n : ℝ) ^ ((2 : ℝ) / 3) := by linarith
   have hstep_nn : 0 ≤ 2 * (b : ℝ) := by positivity
@@ -1364,18 +1382,18 @@ theorem co_complexity_for_AVFR4SNE_saga {E Ω : Type*} [NormedAddCommGroup E]
       linarith
     have hmul2 : 2 * (n : ℝ) ^ ((2 : ℝ) / 3) * ((2 + 3 / (2 * β * σ)) * L_log) ≤
         2 * (n : ℝ) ^ ((2 : ℝ) / 3) *
-          (((17 / 2) * (n : ℝ) ^ ((1 : ℝ) / 3) + (777 / 2) * kappaConst L σ) * L_log) :=
+          ((17 * (n : ℝ) ^ ((1 : ℝ) / 3) + 777 * kappaConst L σ) * L_log) :=
       mul_le_mul_of_nonneg_left
         (mul_le_mul_of_nonneg_right hω_inv hL_pos.le) (by positivity)
     have hid : 2 * (n : ℝ) ^ ((2 : ℝ) / 3) *
-        (((17 / 2) * (n : ℝ) ^ ((1 : ℝ) / 3) + (777 / 2) * kappaConst L σ) * L_log) =
-        (17 * ((n : ℝ) ^ ((2 : ℝ) / 3) * (n : ℝ) ^ ((1 : ℝ) / 3)) +
-          777 * ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ)) * L_log := by ring
+        ((17 * (n : ℝ) ^ ((1 : ℝ) / 3) + 777 * kappaConst L σ) * L_log) =
+        (34 * ((n : ℝ) ^ ((2 : ℝ) / 3) * (n : ℝ) ^ ((1 : ℝ) / 3)) +
+          1554 * ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ)) * L_log := by ring
     have hpow_sum : (n : ℝ) ^ ((2 : ℝ) / 3) * (n : ℝ) ^ ((1 : ℝ) / 3) = (n : ℝ) := by
-      rw [← Real.rpow_add hn_pos]; norm_num
+      rw [← Real.rpow_add (Nat.cast_pos.mpr hn1)]; norm_num
     rw [hpow_sum] at hid
-    have hmax : (17 * (n : ℝ) + 777 * ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ)) * L_log ≤
-        794 * max (n : ℝ) ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ) * L_log := by
+    have hmax : (34 * (n : ℝ) + 1554 * ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ)) * L_log ≤
+        1588 * max (n : ℝ) ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ) * L_log := by
       refine mul_le_mul_of_nonneg_right ?_ hL_pos.le
       have h1 := le_max_left (n : ℝ) ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ)
       have h2 := le_max_right (n : ℝ) ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ)
@@ -1388,48 +1406,47 @@ universe u v
 
 /-- Combined linear-rate expected oracle complexity $\mathcal{O}(n + \max\{n, n^{2/3}\kappa\}
 \log(\varepsilon^{-1}))$ for both the loopless-SVRG and two-batch SAGA variants under
-$n \ge 17^3$ and $\sigma$-strong quasi-monotonicity. -/
+$n \ge 2$, $\beta = \bar{\beta} / 2$, and $\sigma$-strong quasi-monotonicity. -/
 theorem co_complexity_for_AVFR4SNE {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [CompleteSpace E] {n : ℕ} (hn : 17 ^ 3 ≤ n) {L σ : ℝ}
+    [InnerProductSpace ℝ E] [CompleteSpace E] {n : ℕ} (hn : 2 ≤ n) {L σ : ℝ}
     {G : Fin n → E → E} {xStar x₀ : E}
     (hG : IsAveragedCocoercive L G)
     (hSQM : IsStronglyQuasiMonotoneAt σ (finiteSumOp G) xStar) :
     (∀ {Ω : Type u} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
         {ℱ : Filtration ℕ mΩ} {b : ℕ} {p : ℝ} {x : ℕ → Ω → E} {c : ℕ → Ω → Bool}
-        {B : ℕ → Ω → Finset (Fin n)},
+        {B : ℕ → Ω → Fin b → Fin n},
       b = Nat.floor ((n : ℝ) ^ ((2 : ℝ) / 3)) →
       p = ((n : ℝ) ^ ((1 : ℝ) / 3))⁻¹ →
       IsLooplessSVRG ℱ μ n b p c B →
       (∀ ω, x 0 ω = x₀) →
       IsVFKM (finiteSumOp G) (fun _ ↦ (1 / 3 : ℝ)) (fun _ ↦ (1 / 2 : ℝ))
-        (fun _ ↦ betaBarLinear L σ (svrgRho p) (svrgTheta b p) (svrgThetaHat b p))
+        (fun _ ↦ betaBarLinear L σ (svrgRho p) (svrgTheta b p) (svrgThetaHat b p) / 2)
         ℱ x (svrgSTilde G (fun _ ↦ (1 / 2 : ℝ)) x (svrgRef x c) B) →
       ∀ ε > 0, ∃ k : ℕ,
         ∫ ω, ‖x k ω - xStar‖ ^ 2 ∂μ ≤ ε ^ 2 ∧
         svrgExpectedOracleEval n b p k ≤
           (n : ℝ) + 4 * (n : ℝ) ^ ((2 : ℝ) / 3) +
-            428 * max (n : ℝ) ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ) *
+            856 * max (n : ℝ) ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ) *
               max 0 (Real.log (6 * ‖x₀ - xStar‖ ^ 2 / ε ^ 2))) ∧
     (∀ {Ω : Type v} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
         {ℱ : Filtration ℕ mΩ} {b : ℕ} {x : ℕ → Ω → E}
-        {Bhat B : ℕ → Ω → Finset (Fin n)},
+        {Bhat : ℕ → Ω → Finset (Fin n)} {B : ℕ → Ω → Fin b → Fin n},
       b = Nat.floor ((n : ℝ) ^ ((2 : ℝ) / 3)) →
       IsTwoBatchSAGA ℱ μ n b Bhat B →
       (∀ ω, x 0 ω = x₀) →
       IsVFKM (finiteSumOp G) (fun _ ↦ (1 / 3 : ℝ)) (fun _ ↦ (1 / 2 : ℝ))
-        (fun _ ↦ betaBarLinear L σ (sagaRho n b) (sagaTheta n b) (sagaThetaHat n b))
+        (fun _ ↦ betaBarLinear L σ (sagaRho n b) (sagaTheta n b) (sagaThetaHat n b) / 2)
         ℱ x (sagaSTilde G (fun _ ↦ (1 / 2 : ℝ)) x (sagaTable G x Bhat) B) →
       ∀ ε > 0, ∃ k : ℕ,
         ∫ ω, ‖x k ω - xStar‖ ^ 2 ∂μ ≤ ε ^ 2 ∧
         sagaOracleEval n b k ≤
           (n : ℝ) + 2 * (n : ℝ) ^ ((2 : ℝ) / 3) +
-            794 * max (n : ℝ) ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ) *
+            1588 * max (n : ℝ) ((n : ℝ) ^ ((2 : ℝ) / 3) * kappaConst L σ) *
               max 0 (Real.log (6 * ‖x₀ - xStar‖ ^ 2 / ε ^ 2))) := by
-  have hn2 : 2 ≤ n := le_trans (by norm_num) hn
   refine ⟨fun hb hp hS hx0 hVFKM ↦
-      co_complexity_for_AVFR4SNE_svrg hn2 hb hp hG hSQM hS hx0 hVFKM,
+      co_complexity_for_AVFR4SNE_svrg hn hb hp hG hSQM hS hx0 hVFKM,
     fun hb hS hx0 hVFKM ↦
-      co_complexity_for_AVFR4SNE_saga hn2 hb hG hSQM hS hx0 hVFKM⟩
+      co_complexity_for_AVFR4SNE_saga hn hb hG hSQM hS hx0 hVFKM⟩
 
 end CombinedLinearOracle
 

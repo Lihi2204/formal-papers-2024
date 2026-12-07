@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arian L. von Blanckenburg, Philip K.
    Schwartz, "On gauge transformations in twistless-torsional Newton--Cartan geometry",
-   arXiv:2402.05105 (v1), https://arxiv.org/abs/2402.05105v1, DOI:
+   arXiv:2402.05105 (v3), https://arxiv.org/abs/2402.05105v3, DOI:
    https://doi.org/10.1088/1361-6382/ae1801. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Section.Extension
 # Newton--Coriolis Form, `(T, v, Ω)` Parametrisation, and Mass Torsion
 
 Formalizes Subsection 4.2 (`\label{sec:comp_conn}`, Eqs. 4.6–4.8) of von Blanckenburg and Schwartz
-(`arXiv:2402.05105v1`) under standard Lean axioms:
+(`arXiv:2402.05105v3`) under standard Lean axioms:
 1. `newtonCoriolisForm` (Eq. 4.6), smoothness (`isSmoothForm_newtonCoriolisForm`), and local
    Galilei frame expansion `Ω = ∑_a ϖ^a ∧ e^a` (`newtonCoriolisForm_eq_sum_boost_wedge`, Eq. 4.7).
 2. Uniqueness (`eq_of_isGalileiConnection_of_torsion_eq_of_newtonCoriolisForm_eq`) and existence

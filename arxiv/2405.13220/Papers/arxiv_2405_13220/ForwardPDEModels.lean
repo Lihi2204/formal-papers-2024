@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthias Chung, Emma Hart, Julianne Chung,
    Bas Peters, Eldad Haber, "Paired Autoencoders for Likelihood-free Estimation in Inverse
-   Problems", arXiv:2405.13220 (v1), https://arxiv.org/abs/2405.13220v1. Original paper copyright
+   Problems", arXiv:2405.13220 (v2), https://arxiv.org/abs/2405.13220v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 
 This module formalizes the continuous and discretized forward PDE models from Section 5 and
 Appendix 7.2 of Matthias Chung, Emma Hart, Julianne Chung, Bas Peters, and Eldad Haber, *Paired
-Autoencoders for Likelihood-free Estimation in Inverse Problems* (`arXiv:2405.13220v1`), under
+Autoencoders for Likelihood-free Estimation in Inverse Problems* (`arXiv:2405.13220v2`), under
 standard Lean axioms.
 
 ## Main declarations

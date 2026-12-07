@@ -48,7 +48,7 @@ Sergey Kitaev and Dun Qiu, *"On a family of universal cycles for multi-dimension
   `greedyWord_window_eq_raw`, `greedyWord_isMultiDimPermUniversalWord`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_05984
 
@@ -222,7 +222,8 @@ noncomputable def greedyWordRaw (d n : ℕ) (hn : 2 ≤ n) :
 
 /-- Definitional equation for `greedyWordRaw`. -/
 lemma greedyWordRaw_def (d n : ℕ) (hn : 2 ≤ n) :
-    greedyWordRaw d n hn = greedyMat d n hn (greedyStopStep d n hn) := rfl
+    greedyWordRaw d n hn = greedyMat d n hn (greedyStopStep d n hn) := by
+  rfl
 
 private lemma greedyWordRaw_hasDistinctRows (d n : ℕ) (hn : 2 ≤ n) :
     (greedyWordRaw d n hn).HasDistinctRows :=
@@ -726,7 +727,8 @@ noncomputable def greedyWord (d n : ℕ) (hn : 2 ≤ n) :
 /-- Definitional equation for `greedyWord`. -/
 lemma greedyWord_def (d n : ℕ) (hn : 2 ≤ n) :
     greedyWord d n hn =
-      reindexCols (by have := greedyStopStep_eq_card d n hn; omega) (greedyWordRaw d n hn) := rfl
+      reindexCols (by have := greedyStopStep_eq_card d n hn; omega) (greedyWordRaw d n hn) := by
+  rfl
 
 /-- Every row of the universal word $U'_{d;n}$ consists of pairwise distinct entries. -/
 theorem greedyWord_hasDistinctRows (d n : ℕ) (hn : 2 ≤ n) :
@@ -747,7 +749,7 @@ theorem greedyWord_window_eq_raw (d n : ℕ) (hn : 2 ≤ n)
 $n$-permutations. -/
 theorem greedyWord_isMultiDimPermUniversalWord (d n : ℕ) (hn : 2 ≤ n) :
     IsMultiDimPermUniversalWord d n (greedyWord d n hn) := by
-  refine ⟨rfl, greedyWord_hasDistinctRows d n hn, ?_⟩
+  refine ⟨rfl, fun k ↦ window_hasDistinctRows (greedyWord_hasDistinctRows d n hn) k.1 _, ?_⟩
   let N := (n.factorial) ^ (d - 1)
   let e : Fin N ≃ Fin (greedyStopStep d n hn) := finCongr (greedyStopStep_eq_card d n hn).symm
   let f : Fin (greedyStopStep d n hn) → MultiDimPerm d n := fun j ↦

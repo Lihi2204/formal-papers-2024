@@ -11,7 +11,7 @@ module
 -/
 
 public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Papers.arxiv_2405_04330.Defs
+public import PaperLib.NumericalAnalysis.LinearAlgebra.MatrixVolume
 
 import Mathlib.Data.Nat.Choose.Basic
 
@@ -35,7 +35,7 @@ Formalizes Sections 2 and 7 of Anil Damle, Silke Glas, Alex Townsend, and Annan 
 None for the declarations in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -53,6 +53,7 @@ abbrev SubmatrixNode (m n p q : ℕ) : Type :=
   { I : Finset (Fin m) // I.card = p } × { J : Finset (Fin n) // J.card = q }
 
 /-- Ordered submatrix `A[I, J] ∈ ℝ^{p × q}` corresponding to `u : SubmatrixNode m n p q`. -/
+@[expose]
 def submatrixOf {m n p q : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (u : SubmatrixNode m n p q) :
     Matrix (Fin p) (Fin q) ℝ :=
   A.submatrix (u.1.1.orderEmbOfFin u.1.2) (u.2.1.orderEmbOfFin u.2.2)
@@ -64,6 +65,7 @@ theorem submatrixOf_def {m n p q : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
 
 /-- Canonical `SubmatrixNode m n p q` determined by injective row and column maps
 `f : Fin p ↪ Fin m` and `g : Fin q ↪ Fin n`. -/
+@[expose]
 def nodeOfEmb {m n p q : ℕ} (f : Fin p ↪ Fin m) (g : Fin q ↪ Fin n) :
     SubmatrixNode m n p q :=
   (⟨Finset.univ.image f, by rw [Finset.card_image_of_injective _ f.injective, Finset.card_univ,
@@ -119,6 +121,7 @@ theorem matrixVolume_submatrixOf_nodeOfEmb {m n p q : ℕ} (A : Matrix (Fin m) (
 /-- The **volume submatrix graph** (`§2.1`): vertices are all `p × q` submatrices of an
 `m × n` matrix, with edges joining distinct submatrices that differ in at most one row and at
 most one column (`(v.1.1 \ u.1.1).card ≤ 1` and `(v.2.1 \ u.2.1).card ≤ 1`). -/
+@[expose]
 def volumeSubmatrixGraph (m n p q : ℕ) : SimpleGraph (SubmatrixNode m n p q) where
   Adj u v := u ≠ v ∧ (v.1.1 \ u.1.1).card ≤ 1 ∧ (v.2.1 \ u.2.1).card ≤ 1
   symm := ⟨fun {u v} h ↦ by
@@ -300,6 +303,7 @@ section MaxVolAndMetric
 submatrix** with parameter `γ` (`eq:NearLocalMaxVol`) if `0 < vol(A[u])` and
 `vol(A[u]) ≥ (1 / γ) * vol(A[v])` (equivalently `vol(A[v]) ≤ γ * vol(A[u])`) for every `p × q`
 submatrix `v` differing from `u` in at most one row and at most one column. -/
+@[expose]
 def IsNearLocalMaxVolSubmatrix {m n p q : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (u : SubmatrixNode m n p q) (γ : ℝ) : Prop :=
   0 < Matrix.matrixVolume (submatrixOf A u) ∧
@@ -338,6 +342,7 @@ theorem isNearLocalMaxVolSubmatrix_iff_adj {m n p q : ℕ} {A : Matrix (Fin m) (
 /-- A `p × q` submatrix `u` of `A` is a **local maximum volume submatrix** (`dfn:maxvolgeneral`)
 if `0 < vol(A[u])` and `vol(A[v]) ≤ vol(A[u])` for every `p × q` submatrix `v` differing from
 `u` in at most one row and at most one column (i.e., `γ = 1`). -/
+@[expose]
 def IsLocalMaxVolSubmatrix {m n p q : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (u : SubmatrixNode m n p q) : Prop :=
   IsNearLocalMaxVolSubmatrix A u 1
@@ -359,6 +364,7 @@ theorem isLocalMaxVolSubmatrix_iff {m n p q : ℕ} (A : Matrix (Fin m) (Fin n) �
 /-- The **pivot volume assessment metric** `μ_B = max(1, max_{B̂ ∈ S_B} vol(B̂) / vol(B))`
 (`eq:metric`, §7). (Meaningful when `0 < vol(submatrixOf A u)`; at singular submatrices Lean's
 division by zero yields `1`.) -/
+@[expose]
 noncomputable def pivotVolumeMetric {m n p q : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (u : SubmatrixNode m n p q) : ℝ :=
   Finset.fold max 1
@@ -424,6 +430,7 @@ end MaxVolAndMetric
 section SimpleMatWitness
 
 /-- Witness matrix for `example.simplemat`: `diag([[1, 3], [3, 1]], [[√3, 2], [2, -√3]])`. -/
+@[expose]
 noncomputable def simpleMat : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun i j ↦
     match i.1, j.1 with

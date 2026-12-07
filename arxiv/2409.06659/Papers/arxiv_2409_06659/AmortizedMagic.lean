@@ -48,7 +48,7 @@ repair of Lemma `lem:equal_dim` (`main.tex:787-810`), and Proposition `prop:SMA_
 * `Papers.arxiv_2409_06659.lem_equal_dim_literal_swapped_false` and
   `Papers.arxiv_2409_06659.lem_equal_dim_repaired`: Disproof of the quantifier-swapped
   literal statement of Lemma `lem:equal_dim` and proof of its sharp repair.
-* `Papers.arxiv_2409_06659.strictAmortizedSRE_eq_max_2n` and
+* `Papers.arxiv_2409_06659.strictAmortizedSRE_eq_iSup_2n` and
   `Papers.arxiv_2409_06659.strictAmortizedSRE_attained`: Proposition `prop:SMA_meqn`.
 -/
 
@@ -92,7 +92,7 @@ theorem MagicMeasure.val_castState (M : MagicMeasure) {n m : ℕ} (h : n = m) (�
     M.val (castState h ψ) = M.val ψ := by
   subst h
   have heq : castState rfl ψ = ψ := by ext x; exact castState_apply rfl ψ x
-  rw [heq]
+  exact congrArg M.val heq
 
 /-- The **amortized magic** `M^A(U)` of an `n`-qubit unitary `U` with respect to a pure-state
 magic measure `M` (Definition 1, `main.tex:534-538`), valued in `ℝ≥0∞` so all Appendix A
@@ -308,7 +308,7 @@ theorem amortizedMagic_castGate (M : MagicMeasure) {n m : ℕ} (h : n = m) (U : 
   subst h
   have heq : castGate rfl U = U := by
     apply Subtype.ext; ext y x; rw [castGate_coe, castMat_apply]; rfl
-  rw [heq]
+  exact congrArg (amortizedMagic M) heq
 
 theorem amortizedMagic_one_tensor_le (M : MagicMeasure) (k : ℕ) {n : ℕ} (V : Gate n) :
     amortizedMagic M (tensorGate (1 : Gate k) V) ≤ amortizedMagic M V := by

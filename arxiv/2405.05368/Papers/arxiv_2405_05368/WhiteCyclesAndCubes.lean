@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marietta Galea, John Baptist Gauci, "The
    minimum orientable genus of the repeated Cartesian product of graphs", arXiv:2405.05368,
-   https://arxiv.org/abs/2405.05368v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2405.05368v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the classical White (1970) repeated Cartesian product genus theorems cited in Section 2
 of Marietta Galea and John Baptist Gauci, *"The minimum orientable genus of the repeated Cartesian
-product of graphs"* (`arXiv:2405.05368v1`, `GaleaGauci-final-arxiv.tex`):
+product of graphs"* (`arXiv:2405.05368v2`, `GaleaGauci-final-arxiv.tex`):
 1. **Unified $d$-matching alternation** (`matchingBoxRot`, `isQuadRotation_matchingBoxRot`,
    `matchingBoxPart`, `vertexExactFaces_matchingBoxPart`, `disjoint_matchingBoxPart`).
 2. **Repeated even-cycle products** (`hasQuadEmbedding_repCycle`, `graphGenus_repCycle`):
@@ -32,7 +32,7 @@ product of graphs"* (`arXiv:2405.05368v1`, `GaleaGauci-final-arxiv.tex`):
    `graphGenus_repCube_general`, `graphGenus_repCube`): `((repCube j r).graphGenus : ℚ) =
    1 + 2 ^ ((j : ℤ) - 3) * r ^ j * (j * r - 4)`.
 
-## Source correspondence (`arXiv:2405.05368v1`, `GaleaGauci-final-arxiv.tex`)
+## Source correspondence (`arXiv:2405.05368v2`, `GaleaGauci-final-arxiv.tex`)
 * Section 2, Proposition (L218–225), Item 2 (L222, White 1970): `hasQuadEmbedding_repCycle`,
   `graphGenus_repCycle`.
 * Section 2, Proposition (L218–225), Item 3 (L223, White 1970): `graphGenus_repCube`,

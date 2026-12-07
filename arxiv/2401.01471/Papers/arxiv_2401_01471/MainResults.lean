@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.Polynomial
 /-!
 # Main Theorems: Polynomials of Nonnegative Monomial Matrices and $\mathscr{P}_n^{\mathrm{mon}}$
 
-This module formalizes Section 4 (and Equation `\eqref{necessary_condition}` of Section 1) of
+This module formalizes Section 4 (and Equation (1) of Section 1) of
 Benjamin J. Clark and Pietro Paparella, *Polynomials that preserve nonnegative monomial matrices*
 (`arXiv:2401.01471v1`):
 
@@ -34,10 +34,11 @@ Benjamin J. Clark and Pietro Paparella, *Polynomials that preserve nonnegative m
    together with the division-free polynomial-coefficient form valid for all $x \in R^n$
    (including vectors with zero entries).
 2. **Polynomial of a nonnegative monomial matrix** (Corollary 4.2,
-   Equation `\eqref{eq:monpoly}`): if $A = D_x P \ge 0$ has Frobenius normal form
-   $Q^\top A Q = \bigoplus_{i=1}^k K_{y_i}$ with $y = Q^\top x$, then $p(A)$ is obtained by
-   applying Theorem 4.1 blockwise to each permuted block $y_i$ (repairing the source typo $x_i$
-   for $y_i$ and handling $\alpha_{y_i} = 0$ via the division-free coefficient formula).
+   Equation (7)): if $A = D_x P \ge 0$ is a nonnegative monomial matrix ($x > 0$)
+   with Frobenius normal form $Q^\top A Q = \bigoplus_{i=1}^k K_{y_i}$ ($y = Q^\top x$), then
+   $p(A)$ is obtained by applying Theorem 4.1 blockwise to each permuted block $y_i$ (repairing
+   the source notation $x_i$ for $y_i$, and also providing a division-free generalization valid for
+   arbitrary $x \in \mathbb{R}^n$).
 3. **Numerical illustration** (Example 4.3): exact evaluation of
    $p(t) = t^{20} + 4t^{15} + 2t^8 + 3t^2 + t + 5$ at $K_{(3,5,2,1)}$, showing that the $A^3$
    coefficient is $4 \cdot 30^3$ (and disproving the printed $30^3$).
@@ -45,7 +46,7 @@ Benjamin J. Clark and Pietro Paparella, *Polynomials that preserve nonnegative m
    $p \in \mathscr{P}_n^{\mathrm{mon}}$ if and only if $p_{(r,k)} \in \mathscr{P}_1$ for all
    $k \in \{1, \ldots, n\}$ and all $r \in \{0, \ldots, k - 1\}$ (equivalently, all
    $r \in \{0, \ldots, n - 1\}$).
-5. **Necessary condition for $\mathscr{P}_n$** (Section 1, Equation `\eqref{necessary_condition}`)
+5. **Necessary condition for $\mathscr{P}_n$** (Section 1, Equation (1))
    and a non-degenerate intended-domain witness $(t^6 - 1)^2 \in \mathscr{P}_3^{\mathrm{mon}}$.
 
 ## Main declarations
@@ -56,7 +57,7 @@ Benjamin J. Clark and Pietro Paparella, *Polynomials that preserve nonnegative m
 * `Papers.arxiv_2401_01471.aeval_monomialMatrix_of_frobenius_normal_form`,
   `Papers.arxiv_2401_01471.aeval_monomialMatrix_of_frobenius_normal_form_of_pos`: Corollary 4.2.
 * `Papers.arxiv_2401_01471.cor_monpoly_unpermuted_counterexample`: compiling counterexample
-  showing why $y_i = (Q^\top x)_i$ cannot be replaced by unpermuted $x_i$ in `\eqref{eq:monpoly}`.
+  showing why $y_i = (Q^\top x)_i$ cannot be replaced by unpermuted $x_i$ in Equation (7).
 * `Papers.arxiv_2401_01471.example43Matrix`, `Papers.arxiv_2401_01471.example43Poly`,
   `Papers.arxiv_2401_01471.example_4_3_exact`,
   `Papers.arxiv_2401_01471.example_4_3_printed_disproof`: Example 4.3 and disproof of the
@@ -64,7 +65,7 @@ Benjamin J. Clark and Pietro Paparella, *Polynomials that preserve nonnegative m
 * `Papers.arxiv_2401_01471.mem_nonnegMonomialPreservingPolys_iff_all_parts`,
   `Papers.arxiv_2401_01471.mem_nonnegMonomialPreservingPolys_iff_range_n`: Theorem 4.4.
 * `Papers.arxiv_2401_01471.residueModPart_mem_of_mem_nonnegMatrixPreservingPolys`: Section 1
-  Equation `\eqref{necessary_condition}`.
+  Equation (1).
 * `Papers.arxiv_2401_01471.nonnegMonomialPreservingPolys_three_witness`: non-degenerate
   intended-domain witness in $\mathscr{P}_3^{\mathrm{mon}}$ with a negative coefficient.
 
@@ -72,33 +73,34 @@ Benjamin J. Clark and Pietro Paparella, *Polynomials that preserve nonnegative m
 
 * `monomialmatrices.tex` (`arXiv:2401.01471v1`, Section 4,
   lines 217–301, and Section 1, lines 59–62):
-  - Theorem 4.1 (`\label{thm:circpoly}`, lines 227–248):
+  - Theorem 4.1 (lines 227–248):
     `aeval_fundamentalMonomial_eq_sum_quot`, `aeval_fundamentalMonomial_of_pos`.
-  - Corollary 4.2 (`\label{cor:monpoly}`, lines 251–265):
+  - Corollary 4.2 (Equation (7), lines 251–265):
     `aeval_monomialMatrix_of_frobenius_normal_form`,
     `aeval_monomialMatrix_of_frobenius_normal_form_of_pos`.
   - Example 4.3 (lines 268–289): `example43Matrix`, `example43Poly`, `example_4_3_exact`,
     `example_4_3_printed_disproof`.
-  - Theorem 4.4 (`\label{thm:charmon}`, lines 292–301):
+  - Theorem 4.4 (lines 292–301):
     `mem_nonnegMonomialPreservingPolys_iff_all_parts`,
     `mem_nonnegMonomialPreservingPolys_iff_range_n`.
-  - Section 1 Equation `\eqref{necessary_condition}` (lines 59–62):
+  - Section 1 Equation (1) (lines 59–62):
     `residueModPart_mem_of_mem_nonnegMatrixPreservingPolys`.
 
 ## Formalization Notes
 
-* **Corollary 4.2 (`\label{cor:monpoly}`, line 258)**: the source writes $x_i$
-  instead of the permuted block vectors $y_i$ ($y = Q^\top x$) from `\eqref{fnfmm}` and divides by
-  $\alpha_{x_i}^{r/n_i}$ under $A = D_x P \ge 0$ even when $\alpha_{y_i} = 0$. Formalized using
-  $y_i$ with both the division-free formula valid for all $y_i \ge 0$ and the fractional-power
-  formula for $x > 0$, accompanied by `cor_monpoly_unpermuted_counterexample`.
+* **Corollary 4.2 (Equation (7), line 258)**: the source writes $x_i$
+  instead of the permuted block vectors $y_i$ ($y = Q^\top x$) from Equation (5) (since
+  monomial matrices in Section 2 have invertible $D_x$, $A = D_x P \ge 0$ implies $x > 0$ and
+  $\alpha_{y_i} > 0$). Formalized using $y_i$ with both the fractional-power formula for $x > 0$
+  and a division-free generalization valid for all $x \in \mathbb{R}^n$, accompanied by
+  `cor_monpoly_unpermuted_counterexample`.
 * **Example 4.3 (line 287)**: for $p(t) = t^{20} + 4t^{15} + 2t^8 + 3t^2 + t + 5$, the $r = 3$
   coefficient is $p_{(3,4)}(30^{1/4}) / 30^{3/4} = 4 \cdot 30^3$, whereas line 287 omits the
   factor $4$ and prints $30^3 A^3$. Formalized in `example_4_3_exact` and disproved in
   `example_4_3_printed_disproof`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Polynomial
 
@@ -122,8 +124,8 @@ theorem aeval_fundamentalMonomial_eq_sum_quot {n : ℕ} (hn : 0 < n) {R : Type*}
   rw [← Finset.sum_fiberwise_of_maps_to hmaps]
   refine Finset.sum_congr rfl fun r _ ↦ ?_
   rw [Finset.sum_smul]
-  refine Finset.sum_congr rfl fun k hk ↦ ?_
-  have hk_mod : k % n = r := (Finset.mem_filter.mp hk).2
+  refine Finset.sum_congr (residueIndexSet_def p.natDegree n r).symm fun k hk ↦ ?_
+  have hk_mod : k % n = r := (mem_residueIndexSet_iff.mp hk).2
   rw [fundamentalMonomial_pow_eq_diagonalProd_pow_smul x k, hk_mod, smul_smul]
 
 private lemma residueModPart_eval_rpow_div {n r : ℕ} (hn : 0 < n) {α : ℝ}
@@ -149,7 +151,7 @@ private lemma residueModPart_eval_rpow_div {n r : ℕ} (hn : 0 < n) {α : ℝ}
   rw [hpow, ← mul_assoc, mul_div_cancel_right₀ _ hr_denom_ne]
 
 /-- **Theorem 4.1**: if $x > 0$ in $\mathbb{R}^n$ ($n \ge 1$) and $K_x$
-is defined as in `\eqref{fundamental_monomial}`, then
+is defined as in Equation (2), then
 $$p(K_x) = \sum_{r=0}^{n-1} \frac{p_{(r, n)}(\alpha_x^{1/n})}{\alpha_x^{r/n}} K_x^r.$$ -/
 theorem aeval_fundamentalMonomial_of_pos {n : ℕ} (hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) (p : ℝ[X]) :
@@ -195,7 +197,7 @@ private lemma aeval_permMatrix_conj {n : ℕ} {R : Type*} [CommRing R]
     Algebra.commutes]
   simp only [Matrix.mul_assoc, Q]
 
-/-- **Corollary 4.2 (`\label{cor:monpoly}`, Equation `\eqref{eq:monpoly}`, division-free form)**:
+/-- **Corollary 4.2 (Equation (7), division-free form)**:
 for any nonnegative monomial matrix $A = D_x P_\sigma \ge 0$ ($n \ge 1$) with Frobenius normal
 form $Q^\top A Q = \bigoplus_{i=1}^k K_{y_i}$ ($y = Q^\top x$),
 $$p(A) = Q \left(\bigoplus_{i=1}^k \sum_{r=0}^{n_i - 1}
@@ -237,7 +239,7 @@ theorem aeval_monomialMatrix_of_frobenius_normal_form {n : ℕ} {k : ℕ}
   exact aeval_fundamentalMonomial_eq_sum_quot (Nat.pos_of_ne_zero (by have := hblocks_pos i; omega))
     (blockPartitionSlice hsum y i) p
 
-/-- **Corollary 4.2 (`\label{cor:monpoly}`, Equation `\eqref{eq:monpoly}`, positive-entries form)**:
+/-- **Corollary 4.2 (Equation (7), positive-entries form)**:
 when $x > 0$ (so each permuted block $y_i > 0$ has $\alpha_{y_i} > 0$),
 $$p(A) = Q \left(\bigoplus_{i=1}^k \sum_{r=0}^{n_i - 1}
   \frac{p_{(r, n_i)}(\alpha_{y_i}^{1/n_i})}{\alpha_{y_i}^{r/n_i}} K_{y_i}^r\right) Q^\top.$$ -/
@@ -277,7 +279,7 @@ theorem aeval_monomialMatrix_of_frobenius_normal_form_of_pos {n : ℕ} {k : ℕ}
   refine Finset.sum_congr rfl fun r _ ↦ ?_
   rw [residueModPart_eval_rpow_div hni hα p]
 
-/-- **Counterexample to unpermuted $x_i$ in Equation `\eqref{eq:monpoly}`
+/-- **Counterexample to unpermuted $x_i$ in Equation (7)
 (`README.md#formalization-notes` Item 1)**:
 for $x = (1, 2, 1) > 0$, $\sigma = (0\;1)$, $A = D_x P_\sigma$, $p(t) = t$, and permutation $\gamma$
 putting the fixed index $2$ first ($n_0 = 1, n_1 = 2$, so $y = Q^\top x = (1, 1, 2)$), replacing
@@ -372,11 +374,11 @@ theorem cor_monpoly_unpermuted_counterexample :
     simp [x, hσ0, hγ0, hγ1] at h01
 
 /-- The `4 × 4` fundamental monomial matrix $A = K_{(3, 5, 2, 1)}$ of Example 4.3. -/
-def example43Matrix : Matrix (Fin 4) (Fin 4) ℝ :=
+@[expose] def example43Matrix : Matrix (Fin 4) (Fin 4) ℝ :=
   fundamentalMonomial ℝ ![3, 5, 2, 1]
 
 /-- The polynomial $p(t) = t^{20} + 4t^{15} + 2t^8 + 3t^2 + t + 5$ of Example 4.3. -/
-noncomputable def example43Poly : ℝ[X] :=
+@[expose] noncomputable def example43Poly : ℝ[X] :=
   Polynomial.X ^ 20 + Polynomial.C 4 * Polynomial.X ^ 15 + Polynomial.C 2 * Polynomial.X ^ 8 +
     Polynomial.C 3 * Polynomial.X ^ 2 + Polynomial.X + Polynomial.C 5
 
@@ -443,19 +445,6 @@ end MonomialMatrixCorollaryAndExample
 
 section CharacterizationOfMonomialPreservers
 
-private lemma aeval_zero_matrix {n : ℕ} {R : Type*} [CommRing R] (p : R[X]) :
-    Polynomial.aeval (0 : Matrix (Fin n) (Fin n) R) p =
-      p.coeff 0 • (1 : Matrix (Fin n) (Fin n) R) := by
-  rw [Polynomial.aeval_eq_sum_range]
-  rcases Nat.eq_zero_or_pos (p.natDegree + 1) with h0 | hpos
-  · omega
-  · rw [Finset.sum_eq_single 0]
-    · simp
-    · intro k _ hk
-      simp [zero_pow hk]
-    · intro hmem
-      exact absurd (Finset.mem_range.mpr hpos) hmem
-
 private lemma fundamentalMonomial_pow_zero_apply {m : ℕ} (hm : 0 < m) (x : Fin m → ℝ)
     {s r : ℕ} (hs : s < m) (hr : r < m) :
     ((fundamentalMonomial ℝ x) ^ s) ⟨0, hm⟩ ⟨r, hr⟩ =
@@ -470,31 +459,14 @@ private lemma fundamentalMonomial_pow_zero_apply {m : ℕ} (hm : 0 < m) (x : Fin
 
 private lemma residueModPart_mem_of_nonneg_aeval_fundamentalMonomial {m : ℕ} (hm : 0 < m)
     {p : ℝ[X]}
-    (hp : ∀ x : Fin m → ℝ, (∀ i, 0 ≤ x i) →
+    (hp : ∀ x : Fin m → ℝ, (∀ i, 0 < x i) →
       ∀ a b, 0 ≤ Polynomial.aeval (fundamentalMonomial ℝ x) p a b)
     {r : ℕ} (hr : r < m) :
     residueModPart p m r ∈ nonnegMatrixPreservingPolys 1 := by
   rw [mem_nonnegMatrixPreservingPolys_one_iff]
-  have hzero : 0 ≤ (residueModPart p m r).eval 0 := by
-    have h0mat : fundamentalMonomial ℝ (fun _ : Fin m ↦ (0 : ℝ)) = 0 := by
-      ext a b
-      simp
-    have h0entry := hp (fun _ ↦ 0) (fun _ ↦ le_rfl) ⟨0, hm⟩ ⟨0, hm⟩
-    rw [h0mat, aeval_zero_matrix, Matrix.smul_apply, Matrix.one_apply, ite_eq_left rfl,
-      smul_eq_mul, mul_one] at h0entry
-    rw [Polynomial.eval_eq_sum_range, Finset.sum_eq_single 0]
-    · simp only [pow_zero, mul_one, coeff_residueModPart]
-      split_ifs
-      · exact h0entry
-      · exact le_rfl
-    · intro k _ hk
-      simp [zero_pow hk]
-    · intro hmem
-      exact absurd (Finset.mem_range.mpr (Nat.succ_pos _)) hmem
-  intro t ht
-  rcases eq_or_lt_of_le ht with rfl | ht_pos
-  · exact hzero
-  · set u : ℝ := t ^ (m : ℝ)
+  have hpos : ∀ t : ℝ, 0 < t → 0 ≤ (residueModPart p m r).eval t := by
+    intro t ht_pos
+    set u : ℝ := t ^ (m : ℝ)
     have hu_pos : 0 < u := Real.rpow_pos_of_pos ht_pos _
     have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
     have hu_rpow : u ^ ((1 : ℝ) / m) = t := by
@@ -506,7 +478,7 @@ private lemma residueModPart_mem_of_nonneg_aeval_fundamentalMonomial {m : ℕ} (
     have hα : diagonalProd x = u := by
       rw [diagonalProd_def, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
       rw [← Real.rpow_natCast, ← Real.rpow_mul hu_pos.le, one_div_mul_cancel hm_ne, Real.rpow_one]
-    have hentry := hp x (fun i ↦ (hx_pos i).le) ⟨0, hm⟩ ⟨r, hr⟩
+    have hentry := hp x hx_pos ⟨0, hm⟩ ⟨r, hr⟩
     rw [aeval_fundamentalMonomial_of_pos hm hx_pos p, Matrix.sum_apply] at hentry
     have hsum_single :
         (∑ s ∈ Finset.range m,
@@ -531,6 +503,14 @@ private lemma residueModPart_mem_of_nonneg_aeval_fundamentalMonomial {m : ℕ} (
       rw [div_eq_mul_inv, mul_assoc]
     rw [hrew] at hentry
     exact nonneg_of_mul_nonneg_left hentry hfac_pos
+  intro t ht
+  rcases eq_or_lt_of_le ht with rfl | ht_pos
+  · have htend : Filter.Tendsto (fun n : ℕ ↦ (residueModPart p m r).eval (1 / ((n : ℝ) + 1)))
+        Filter.atTop (nhds ((residueModPart p m r).eval 0)) :=
+      (residueModPart p m r).continuous.continuousAt.tendsto.comp
+        tendsto_one_div_add_atTop_nhds_zero_nat
+    exact ge_of_tendsto' htend fun n ↦ hpos _ (by positivity)
+  · exact hpos t ht_pos
 
 private lemma coeff_nonneg_of_residueModPart_mem {m r : ℕ} (hr : r < m) {p : ℝ[X]}
     (hp : residueModPart p m r ∈ nonnegMatrixPreservingPolys 1) :
@@ -580,7 +560,7 @@ private lemma aeval_fundamentalMonomial_nonneg_of_residueModPart {m : ℕ} (hm :
     ∀ a b, 0 ≤ Polynomial.aeval (fundamentalMonomial ℝ x) p a b := by
   rw [aeval_fundamentalMonomial_eq_sum_quot hm x p]
   have hK_nonneg : ∀ a b, 0 ≤ fundamentalMonomial ℝ x a b :=
-    (fundamentalMonomial_isNonnegMonomialMatrix hx).nonneg
+    fundamentalMonomial_nonneg hx
   have hα_nonneg : 0 ≤ diagonalProd x := diagonalProd_nonneg_of_nonneg hx
   intro a b
   rw [Matrix.sum_apply]
@@ -632,12 +612,12 @@ private def padFundamentalMonomial {m : ℕ} (n : ℕ) (x : Fin m → ℝ) :
   Matrix.of fun a b ↦
     if ha : a.val < m then
       if hb : b.val < m then fundamentalMonomial ℝ x ⟨a.val, ha⟩ ⟨b.val, hb⟩ else 0
-    else 0
+    else if a = b then 1 else 0
 
 private lemma padFundamentalMonomial_isNonnegMonomialMatrix {m n : ℕ} (hmn : m ≤ n)
-    {x : Fin m → ℝ} (hx : ∀ i, 0 ≤ x i) :
+    {x : Fin m → ℝ} (hx : ∀ i, 0 < x i) :
     IsNonnegMonomialMatrix (padFundamentalMonomial n x) := by
-  let x' : Fin n → ℝ := fun a ↦ if ha : a.val < m then x ⟨a.val, ha⟩ else 0
+  let x' : Fin n → ℝ := fun a ↦ if ha : a.val < m then x ⟨a.val, ha⟩ else 1
   let σ : Equiv.Perm (Fin n) :=
     { toFun := fun a ↦
         if ha : a.val < m then Fin.castLE hmn (finRotate m ⟨a.val, ha⟩) else a
@@ -655,10 +635,11 @@ private lemma padFundamentalMonomial_isNonnegMonomialMatrix {m n : ℕ} (hmn : m
         · exact congrArg (Fin.castLE hmn) ((finRotate m).apply_symm_apply ⟨a.val, ha⟩)
         · exact absurd ((finRotate m).symm ⟨a.val, ha⟩).isLt hlt
         · rfl }
+  rw [isNonnegMonomialMatrix_iff_pos]
   refine ⟨x', σ, fun a ↦ by
     dsimp only [x']; split_ifs with ha
     · exact hx _
-    · exact le_rfl, ?_⟩
+    · exact zero_lt_one, ?_⟩
   ext a b
   rw [padFundamentalMonomial, Matrix.of_apply, Matrix.diagonal_mul, permMatrix_apply_eq]
   by_cases ha : a.val < m
@@ -683,8 +664,8 @@ private lemma padFundamentalMonomial_isNonnegMonomialMatrix {m n : ℕ} (hmn : m
         omega
       rw [ite_eq_right hne, mul_zero]
   · have hσa : σ a = a := by simp [σ, ha]
-    have hx'a : x' a = 0 := by simp [x', ha]
-    rw [hσa, hx'a, dite_eq_right ha, zero_mul]
+    have hx'a : x' a = 1 := by simp [x', ha]
+    rw [hσa, hx'a, dite_eq_right ha, one_mul]
 
 private lemma padFundamentalMonomial_pow_block {m n : ℕ} (hmn : m ≤ n) (x : Fin m → ℝ)
     (s : ℕ) (i j : Fin m) :
@@ -714,13 +695,14 @@ private lemma padFundamentalMonomial_pow_block {m n : ℕ} (hmn : m ≤ n) (x : 
       refine (Finset.sum_subset (Finset.subset_univ _) fun l _ hl ↦ ?_).symm
       have hnot_lt : ¬ l.val < m := fun hlt ↦
         hl (Finset.mem_image.mpr ⟨⟨l.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩)
-      simp [padFundamentalMonomial, hnot_lt]
+      have hne : l ≠ Fin.castLE hmn j := fun h ↦ hnot_lt (h ▸ j.isLt)
+      simp [padFundamentalMonomial, hnot_lt, hne]
     rw [hsum_eq]
     refine Finset.sum_congr rfl fun l _ ↦ ?_
     rw [ih i l]
     simp [padFundamentalMonomial, l.isLt, j.isLt]
 
-/-- **Theorem 4.4 (`\label{thm:charmon}`, canonical residue range $0 \le r < k$)**:
+/-- **Theorem 4.4 (canonical residue range $0 \le r < k$)**:
 $p \in \mathscr{P}_n^{\mathrm{mon}}$ if and only if $p_{(r, k)} \in \mathscr{P}_1$ for all
 $k \in \{1, \ldots, n\}$ and all $r \in \{0, \ldots, k - 1\}$. -/
 theorem mem_nonnegMonomialPreservingPolys_iff_all_parts {n : ℕ} {p : ℝ[X]} :
@@ -733,7 +715,7 @@ theorem mem_nonnegMonomialPreservingPolys_iff_all_parts {n : ℕ} {p : ℝ[X]} :
     have hk_pos : 0 < k := by omega
     refine residueModPart_mem_of_nonneg_aeval_fundamentalMonomial hk_pos (fun x hx i j ↦ ?_)
       (Finset.mem_range.mp hr)
-    have hpad := hp (padFundamentalMonomial n x)
+    have hpad := (mem_nonnegMonomialPreservingPolys_iff.mp hp) (padFundamentalMonomial n x)
       (padFundamentalMonomial_isNonnegMonomialMatrix hkn hx)
       (Fin.castLE hkn i) (Fin.castLE hkn j)
     have heq : Polynomial.aeval (padFundamentalMonomial n x) p
@@ -745,11 +727,14 @@ theorem mem_nonnegMonomialPreservingPolys_iff_all_parts {n : ℕ} {p : ℝ[X]} :
       rw [Matrix.smul_apply, Matrix.smul_apply, smul_eq_mul, smul_eq_mul,
         padFundamentalMonomial_pow_block]
     rwa [heq] at hpad
-  · intro hparts A hA
+  · intro hparts
+    rw [mem_nonnegMonomialPreservingPolys_iff]
+    intro A hA
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · intro i
       exact Fin.elim0 i
-    · rcases hA with ⟨x, σ, hx, rfl⟩
+    · rw [isNonnegMonomialMatrix_iff] at hA
+      rcases hA with ⟨x, σ, _, hx, rfl⟩
       obtain ⟨k, _, blockSizes, hblocks_pos, hsum, γ, hfnf⟩ :=
         exists_monomialMatrix_frobenius_normal_form hn x σ
       dsimp only at hfnf
@@ -773,7 +758,7 @@ theorem mem_nonnegMonomialPreservingPolys_iff_all_parts {n : ℕ} {p : ℝ[X]} :
         have hni_mem : blockSizes i ∈ Finset.Icc 1 n :=
           Finset.mem_Icc.mpr ⟨hblocks_pos i, hni_le⟩
         exact aeval_fundamentalMonomial_nonneg_of_residueModPart hni_pos (hparts _ hni_mem)
-          (fun j ↦ hy_nonneg _) u v
+          (fun j ↦ by rw [blockPartitionSlice_apply]; exact hy_nonneg _) u v
       have hdiag_nonneg : ∀ a b,
           0 ≤ blockDirectSum hsum
             (fun i ↦ Polynomial.aeval (fundamentalMonomial ℝ (blockPartitionSlice hsum y i)) p)
@@ -797,7 +782,7 @@ theorem mem_nonnegMonomialPreservingPolys_iff_all_parts {n : ℕ} {p : ℝ[X]} :
       refine mul_nonneg (Finset.sum_nonneg fun d _ ↦ mul_nonneg (hQ_nonneg a d)
         (hdiag_nonneg d c)) (hQt_nonneg c b)
 
-/-- **Theorem 4.4 (`\label{thm:charmon}`, full range $0 \le r < n$ as printed on line 294)**:
+/-- **Theorem 4.4 (full range $0 \le r < n$ as printed on line 294)**:
 $p \in \mathscr{P}_n^{\mathrm{mon}}$ if and only if $p_{(r, k)} \in \mathscr{P}_1$ for all
 $k \in \{1, \ldots, n\}$ and all $r \in \{0, \ldots, n - 1\}$. -/
 theorem mem_nonnegMonomialPreservingPolys_iff_range_n {n : ℕ} {p : ℝ[X]} :
@@ -823,7 +808,7 @@ theorem mem_nonnegMonomialPreservingPolys_iff_range_n {n : ℕ} {p : ℝ[X]} :
     obtain ⟨_, hkn⟩ := Finset.mem_Icc.mp hk
     exact h k hk r (Finset.mem_range.mpr (lt_of_lt_of_le (Finset.mem_range.mp hr) hkn))
 
-/-- **Section 1 Necessary Condition (Equation `\eqref{necessary_condition}`, lines 59–62)**: if
+/-- **Section 1 Necessary Condition (Equation (1), lines 59–62)**: if
 $p \in \mathscr{P}_n$, then $p_{(r, k)} \in \mathscr{P}_1$ for all $k \in \{1, \ldots, n\}$ and
 all $r \in \{0, \ldots, k - 1\}$. -/
 theorem residueModPart_mem_of_mem_nonnegMatrixPreservingPolys {n : ℕ} {p : ℝ[X]}
@@ -899,8 +884,9 @@ theorem nonnegMonomialPreservingPolys_three_witness :
     · exact sq_nonneg _
     · exact le_rfl
   have hA_mon : IsNonnegMonomialMatrix A :=
-    ⟨![2, 3, 5], Equiv.swap 0 1, fun i ↦ by fin_cases i <;> norm_num, rfl⟩
-  exact ⟨hcoeff6, hp_mem, hA_mon, hp_mem A hA_mon⟩
+    isNonnegMonomialMatrix_iff_pos.mpr
+      ⟨![2, 3, 5], Equiv.swap 0 1, fun i ↦ by fin_cases i <;> norm_num, rfl⟩
+  exact ⟨hcoeff6, hp_mem, hA_mon, (mem_nonnegMonomialPreservingPolys_iff.mp hp_mem) A hA_mon⟩
 
 end CharacterizationOfMonomialPreservers
 

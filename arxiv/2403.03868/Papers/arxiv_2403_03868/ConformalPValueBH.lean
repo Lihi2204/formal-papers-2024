@@ -17,18 +17,18 @@ public import PaperLib.Statistics.MultipleTesting.StepUp
 # JOMI for Conformal P-Values with the Benjamini--Hochberg Threshold
 
 Formalization of the Benjamini--Hochberg conformal p-value selection rule
-(`implementation.tex:227-230`), Appendix E.3 **Lemma 4** (`\label{lem:bf_ref}`,
-`appendix.tex:2610-2666`), and the specialized two-regime reference-set and prediction-set
-reductions instantiated from Section 4.2 Proposition 4 / Algorithm 2 (`implementation.tex:264-336`)
-in Jin and Ren, *Confidence on the Focal: Conformal Prediction with Selection-Conditional Coverage*
-(`arXiv:2403.03868v3`), under standard Lean axioms:
+(`implementation.tex:227-230`), Appendix E.3 **Lemma 4** (`appendix.tex:2610-2666`), and the
+specialized two-regime reference-set and prediction-set reductions instantiated from Section 4.2
+Proposition 4 / Algorithm 2 (`implementation.tex:264-336`) in Jin and Ren, *Confidence on the
+Focal: Conformal Prediction with Selection-Conditional Coverage* (`arXiv:2403.03868v3`), under
+standard Lean axioms:
 
 1. **Benjamini--Hochberg conformal p-value selection and stopping-time representation**:
    - Data-driven BH selection rule `bhPValSelection` built on canonical `Statistics.bhRejectionSet`
      and its calibration-permutation invariance `isCalibPermInvariant_bhPValSelection`.
    - Stopping time `bhPValStopTime` (`T^{\mathrm{BH}}`, `appendix.tex:2616-2617`) and **Lemma 4**
-     (`\label{lem:bf_ref}`, `bhPValSelection_eq_tilde`, proved for all `q : ℝ` without
-     tie-breaking or distinctness assumptions).
+     (`bhPValSelection_eq_tilde`, proved for all `q : ℝ` without tie-breaking or distinctness
+     assumptions).
    - Swapped stopping time `bhSwapStopTime` (`T^{\mathrm{swap}(i,j)}(y)`), dataset-swap identity
      `bhSwapStopTime_eq`, and swapped selection characterization `swapSelection_bhPValSelection_eq`.
 2. **Two-regime BH reference-set reduction and tractable prediction set** (BH specialization of
@@ -56,8 +56,7 @@ in Jin and Ren, *Confidence on the Focal: Conformal Prediction with Selection-Co
 ## Source correspondence
 
 - `implementation.tex:227-230`: `bhPValSelection`, `isCalibPermInvariant_bhPValSelection`.
-- **Lemma 4** (`\label{lem:bf_ref}`, `appendix.tex:2610-2666`): `bhPValStopTime`,
-  `bhPValSelection_eq_tilde`.
+- **Lemma 4** (`appendix.tex:2610-2666`): `bhPValStopTime`, `bhPValSelection_eq_tilde`.
 - BH specialization of Section 4.2 Proposition 4 and Algorithm 2 (`implementation.tex:264-336`):
   `bhSwapStopTime`, `bhSwapStopTime_eq`, `swapSelection_bhPValSelection_eq`, `bhPValThreshold`,
   `bhPValRefSet`, `refSet_bhPValSelection_eq`, `bhPValPredictionSet`,
@@ -108,8 +107,7 @@ theorem isCalibPermInvariant_bhPValSelection (S : 𝒳 → ℝ → ℝ) (q : ℝ
     funext fun j ↦ conformalPValue_comp_perm S σ dc dt j
   rw [hp]
 
-/-- Extended-real BH stopping time `T^{\mathrm{BH}}` (`\label{lem:bf_ref}`,
-`appendix.tex:2616-2617`). -/
+/-- Extended-real BH stopping time `T^{\mathrm{BH}}` (**Lemma 4**, `appendix.tex:2616-2617`). -/
 noncomputable def bhPValStopTime (S : 𝒳 → ℝ → ℝ) (q : ℝ)
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ) : WithTop ℝ :=
   finiteThresholdInf (pvalScorePool S dc dt) (fun t ↦
@@ -208,9 +206,9 @@ private lemma card_testAbove_le_bhCount (S : 𝒳 → ℝ → ℝ) (q : ℝ)
     (pvalAtThreshold_test_eq S dc dt j).symm.trans_le
       ((antitone_pvalAtThreshold S dc htj).trans hg)⟩
 
-/-- Stopping-time reformulation of Benjamini--Hochberg conformal p-value selection
-(`\label{lem:bf_ref}`, `appendix.tex:2610-2666`): `\widehat{\mathcal{S}}_{\mathrm{BH}}` coincides
-with `\{j \in [m] : \widehat{S}_{n+j} \ge T^{\mathrm{BH}}\}` without any tie-free assumption. -/
+/-- Stopping-time reformulation of Benjamini--Hochberg conformal p-value selection (**Lemma 4**,
+`appendix.tex:2610-2666`): `\widehat{\mathcal{S}}_{\mathrm{BH}}` coincides with
+`\{j \in [m] : \widehat{S}_{n+j} \ge T^{\mathrm{BH}}\}` without any tie-free assumption. -/
 theorem bhPValSelection_eq_tilde (S : 𝒳 → ℝ → ℝ) (q : ℝ)
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ) :
     bhPValSelection S q dc dt =
@@ -425,7 +423,7 @@ theorem swapSelection_bhPValSelection_eq (S : 𝒳 → ℝ → ℝ) (q : ℝ)
         (Classical.decPred _) Finset.univ := by
   rw [swapSelection_def, bhPValSelection_eq_tilde, bhSwapStopTime_eq]
 
-/-- Candidate BH stopping-time threshold `T_j^{\mathrm{BH}}(k, \ell)` (`\label{eq:bh_T}`,
+/-- Candidate BH stopping-time threshold `T_j^{\mathrm{BH}}(k, \ell)` (**Proposition 4**,
 `implementation.tex:281-288`). -/
 noncomputable def bhPValThreshold (S : 𝒳 → ℝ → ℝ) (q : ℝ)
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ)
@@ -453,7 +451,7 @@ theorem bhPValThreshold_def (S : 𝒳 → ℝ → ℝ) (q : ℝ)
         ((m : ℝ) / ((n : ℝ) + 1)) ≤ q) := by rfl
 
 /-- Closed-form two-regime BH reference set `\widehat{\mathcal{R}}_{n+j}^{\mathrm{BH}, k}`
-(`\label{eq:conf_pval_ref}`, `implementation.tex:274-279`). -/
+(**Proposition 4**, `implementation.tex:274-279`). -/
 noncomputable def bhPValRefSet (S : 𝒳 → ℝ → ℝ) (q : ℝ) (𝔖 : Set (Finset (Fin m)))
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ) (j : Fin m) (k : ℕ) :
     Finset (Fin n) :=
@@ -529,8 +527,8 @@ private lemma finiteThresholdInf_eq_of_min_le_coe {calT : Finset ℝ} {P Q : ℝ
 private lemma max_one_add_nat_eq (c : ℕ) : max (1 + (c : ℝ)) 1 = 1 + (c : ℝ) :=
   max_eq_left (le_add_of_nonneg_right (Nat.cast_nonneg c))
 
-/-- First BH stopping-time identity for `y \le c_{n+j}` (`\label{lemma:bh_smally}`,
-`appendix.tex:1039-1076`): when `Y_i \le c_i` and
+/-- First BH stopping-time identity for `y \le c_{n+j}` (`appendix.tex:1039-1076`): when
+`Y_i \le c_i` and
 `\min(T_j^{\mathrm{BH}}(1, 0), T^{\mathrm{swap}(i,j)}(y)) \le \widehat{S}_i`, we have
 `T_j^{\mathrm{BH}}(1, 0) = T^{\mathrm{swap}(i,j)}(y)`. -/
 theorem bhSwapStopTime_eq_one_zero_of_le (S : 𝒳 → ℝ → ℝ) (q : ℝ)
@@ -547,8 +545,8 @@ theorem bhSwapStopTime_eq_one_zero_of_le (S : 𝒳 → ℝ → ℝ) (q : ℝ)
     zero_add, one_mul, max_one_add_nat_eq]
   rw [add_comm _ 1]
 
-/-- Second BH stopping-time identity for `y \le c_{n+j}` (`\label{lemma:bh_smally}`,
-`appendix.tex:1080-1120`): when `c_i < Y_i` and
+/-- Second BH stopping-time identity for `y \le c_{n+j}` (`appendix.tex:1080-1120`): when
+`c_i < Y_i` and
 `\min(T_j^{\mathrm{BH}}(1, 1), T^{\mathrm{swap}(i,j)}(y)) \le \widehat{S}_i`, we have
 `T_j^{\mathrm{BH}}(1, 1) = T^{\mathrm{swap}(i,j)}(y)`. -/
 theorem bhSwapStopTime_eq_one_one_of_gt (S : 𝒳 → ℝ → ℝ) (q : ℝ)
@@ -563,8 +561,8 @@ theorem bhSwapStopTime_eq_one_one_of_gt (S : 𝒳 → ℝ → ℝ) (q : ℝ)
   rw [card_filter_univ_eq_erase_add_ite _ i]
   simp [not_le_of_gt hi, ht, hy]
 
-/-- First BH stopping-time identity for `c_{n+j} < y` (`\label{lemma:bh_bigy}`,
-`appendix.tex:1170-1240`): when `Y_i \le c_i` and
+/-- First BH stopping-time identity for `c_{n+j} < y` (`appendix.tex:1170-1240`): when
+`Y_i \le c_i` and
 `\min(T_j^{\mathrm{BH}}(0, 0), T^{\mathrm{swap}(i,j)}(y)) \le \widehat{S}_i`, we have
 `T_j^{\mathrm{BH}}(0, 0) = T^{\mathrm{swap}(i,j)}(y)`. -/
 theorem bhSwapStopTime_eq_zero_zero_of_le (S : 𝒳 → ℝ → ℝ) (q : ℝ)
@@ -582,8 +580,8 @@ theorem bhSwapStopTime_eq_zero_zero_of_le (S : 𝒳 → ℝ → ℝ) (q : ℝ)
     zero_mul, add_zero, max_one_add_nat_eq]
   rw [add_comm _ 1]
 
-/-- Second BH stopping-time identity for `c_{n+j} < y` (`\label{lemma:bh_bigy}`,
-`appendix.tex:1250-1420`): when `c_i < Y_i` and
+/-- Second BH stopping-time identity for `c_{n+j} < y` (`appendix.tex:1250-1420`): when
+`c_i < Y_i` and
 `\min(T_j^{\mathrm{BH}}(0, 1), T^{\mathrm{swap}(i,j)}(y)) \le \widehat{S}_i`, we have
 `T_j^{\mathrm{BH}}(0, 1) = T^{\mathrm{swap}(i,j)}(y)`. -/
 theorem bhSwapStopTime_eq_zero_one_of_gt (S : 𝒳 → ℝ → ℝ) (q : ℝ)
@@ -635,7 +633,7 @@ private lemma refSet_bhPValSelection_eq_of_stopTime_cases (S : 𝒳 → ℝ → 
       · exact hgt i hi (min_le_of_left_le hth) ▸ ⟨hth, hS⟩
 
 /-- Reference-set simplification for BH conformal p-value selection when `c_{n+j} < y`
-(`\label{prop:general_conf_pval}`, `implementation.tex:274`, `appendix.tex:1165-1420`):
+(**Proposition 4**, `implementation.tex:274`, `appendix.tex:1165-1420`):
 `\widehat{\mathcal{R}}_{n+j}(y) = \widehat{\mathcal{R}}_{n+j}^{\mathrm{BH}, 0}`. -/
 theorem refSet_bhPValSelection_of_gt (S : 𝒳 → ℝ → ℝ) (q : ℝ) (𝔖 : Set (Finset (Fin m)))
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ) (j : Fin m) {y : ℝ}
@@ -646,7 +644,7 @@ theorem refSet_bhPValSelection_of_gt (S : 𝒳 → ℝ → ℝ) (q : ℝ) (𝔖 
     (fun i hi hmin ↦ bhSwapStopTime_eq_zero_one_of_gt S q dc dt i j hy hi hmin)
 
 /-- Reference-set simplification for BH conformal p-value selection when `y \le c_{n+j}`
-(`\label{prop:general_conf_pval}`, `implementation.tex:275`, `appendix.tex:1035-1160`):
+(**Proposition 4**, `implementation.tex:275`, `appendix.tex:1035-1160`):
 `\widehat{\mathcal{R}}_{n+j}(y) = \widehat{\mathcal{R}}_{n+j}^{\mathrm{BH}, 1}`. -/
 theorem refSet_bhPValSelection_of_le (S : 𝒳 → ℝ → ℝ) (q : ℝ) (𝔖 : Set (Finset (Fin m)))
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ) (j : Fin m) {y : ℝ}
@@ -657,10 +655,9 @@ theorem refSet_bhPValSelection_of_le (S : 𝒳 → ℝ → ℝ) (q : ℝ) (𝔖 
     (fun i hi hmin ↦ bhSwapStopTime_eq_one_one_of_gt S q dc dt i j hy hi hmin)
 
 /-- Combined two-regime reference-set reduction for Benjamini--Hochberg conformal p-value
-selection (`\label{prop:general_conf_pval}`, `implementation.tex:264-290`): for every
-`y \in \mathbb{R}`, `\widehat{\mathcal{R}}_{n+j}(y)` equals
-`\widehat{\mathcal{R}}_{n+j}^{\mathrm{BH}, 0}` when `c_{n+j} < y` and
-`\widehat{\mathcal{R}}_{n+j}^{\mathrm{BH}, 1}` when `y \le c_{n+j}`. -/
+selection (**Proposition 4**, `implementation.tex:264-290`): for every `y \in \mathbb{R}`,
+`\widehat{\mathcal{R}}_{n+j}(y)` equals `\widehat{\mathcal{R}}_{n+j}^{\mathrm{BH}, 0}` when
+`c_{n+j} < y` and `\widehat{\mathcal{R}}_{n+j}^{\mathrm{BH}, 1}` when `y \le c_{n+j}`. -/
 theorem refSet_bhPValSelection_eq (S : 𝒳 → ℝ → ℝ) (q : ℝ) (𝔖 : Set (Finset (Fin m)))
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ) (j : Fin m) (y : ℝ) :
     refSet (bhPValSelection S q) 𝔖 dc dt j y =
@@ -678,7 +675,7 @@ theorem refSet_bhPValSelection_eq (S : 𝒳 → ℝ → ℝ) (q : ℝ) (𝔖 : S
   · exact refSet_bhPValSelection_of_le S q 𝔖 dc dt j (le_of_not_gt hy)
 
 /-- Closed-form two-regime JOMI prediction set for Benjamini--Hochberg conformal p-value
-selection (`\label{alg:pval_fix}`, `implementation.tex:312-336`). -/
+selection (**Algorithm 2**, `implementation.tex:312-336`). -/
 def bhPValPredictionSet (V S : 𝒳 → ℝ → ℝ) (q : ℝ) (𝔖 : Set (Finset (Fin m)))
     (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ) (α : ℝ) (j : Fin m) : Set ℝ :=
   {y : ℝ | (dt j).2 < y ∧
@@ -718,7 +715,7 @@ theorem mem_bhPValPredictionSet_iff (V S : 𝒳 → ℝ → ℝ) (q : ℝ)
 
 /-- Exact agreement between `jomiPredictionSet` (with nonconformity score `V` lifted to
 `(X_k, c_k) \in \mathcal{X} \times \mathbb{R}`) and the closed-form two-regime BH prediction set
-`bhPValPredictionSet` (`\label{alg:pval_fix}`, `implementation.tex:312-336`). -/
+`bhPValPredictionSet` (**Algorithm 2**, `implementation.tex:312-336`). -/
 theorem jomiPredictionSet_bhPValSelection_eq (V S : 𝒳 → ℝ → ℝ) (q : ℝ)
     (𝔖 : Set (Finset (Fin m))) (dc : Fin n → (𝒳 × ℝ) × ℝ) (dt : Fin m → 𝒳 × ℝ)
     (α : ℝ) (j : Fin m) :

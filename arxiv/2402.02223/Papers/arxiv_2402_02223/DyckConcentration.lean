@@ -23,7 +23,7 @@ conditional distribution pushforwards from `IsCrossingFree` and `IsNestingFree` 
 `dyckTrace`, Chernoff-bound height concentration for uniform Dyck words, and conditional
 sock-number concentration for Remark 3.1 of Andrzej Dudek, Jarosław Grytczuk, and
 Andrzej Ruciński, *Largest bipartite sub-matchings of a random ordered matching or a problem with
-socks* (`arXiv:2402.02223v1`, `main.tex`).
+socks* (`arXiv:2402.02223v2`, `main.tex`).
 
 ## Main declarations
 

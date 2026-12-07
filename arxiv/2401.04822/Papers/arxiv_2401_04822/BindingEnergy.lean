@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Otis Chodosh, Ian Ruohoniemi, "On
-   minimizers in the liquid drop model", arXiv:2401.04822, https://arxiv.org/abs/2401.04822.
-   Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   minimizers in the liquid drop model", arXiv:2401.04822v2, https://arxiv.org/abs/2401.04822.
+   Original paper copyright (c) 2024 Otis Chodosh, Ian Ruohoniemi, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -11,16 +11,16 @@ module
 -/
 
 public import PaperLib.Analysis.Calculus.LiquidDrop.RegularityExistence
-public import Papers.arxiv_2401_04822.SantaloEstimates
 
+import Papers.arxiv_2401_04822.SantaloEstimates
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Binding Energy per Particle, Sharp Scaling Inequality, and Santaló Lower Bound
 
-Complete formalization of Appendix B (`\section{Binding energy per particle}\label{sec:binding}`,
+Complete formalization of Appendix B (*Binding energy per particle*,
 lines 723–750) of O. Chodosh and I. Ruohoniemi, *On minimizers in the liquid drop model*
-(`arXiv:2401.04822`), connecting the sharp Santaló–Coulomb bulk inequality to the Frank–Lieb
+(`arXiv:2401.04822v2`), connecting the sharp Santaló–Coulomb bulk inequality to the Frank–Lieb
 specific binding energy per particle `PaperLib.LiquidDrop.specificBindingEnergy`:
 
 1. **Minimum specific binding energy per particle (`e_* = min_{0 < |Ω| < ∞} ℰ(Ω) / |Ω|`)**:
@@ -28,7 +28,7 @@ specific binding energy per particle `PaperLib.LiquidDrop.specificBindingEnergy`
    finiteness restriction on `PaperLib.LiquidDrop.liquidDropEnergy Ω`) and `ℝ` (attained by a
    nonempty compact
    smooth-boundary domain).
-2. **Sharp scale-invariant cubic inequality, errata counterexamples, and repaired `↔`
+2. **Sharp scale-invariant cubic inequality, sharpness counterexamples, and repaired `↔`
    characterizations**:
    unconditional `ℝ≥0∞` and finite-energy `ℝ` forms of
    `|Ω| ^ 3 ≤ (27 / (4 * e_* ^ 3)) * P(Ω) ^ 2 * D(Ω)`; explicit infinite-volume counterexample
@@ -71,12 +71,11 @@ specific binding energy per particle `PaperLib.LiquidDrop.specificBindingEnergy`
 
 ## Source correspondence
 
-* `Chodosh_Ruohoniemi_-_Liquid_Drop.tex`, Section
-  `\label{sec:binding}` (lines 723–750):
-  - Equation `\eqref{eq:min-binding}`, lines 725–728
+* `Chodosh_Ruohoniemi_-_Liquid_Drop.tex`, Appendix B (lines 723–750):
+  - Eq. (16), lines 725–728
     (`specificBindingEnergyENNReal_le_div`, `isLeast_specificBindingEnergyENNReal`,
     `specificBindingEnergy_le_div`, `isLeast_specificBindingEnergy`)
-  - Lemma `\label{lem:estar-ineq}`, lines 729–735
+  - Lemma 18, lines 729–735
     (`volume_pow_three_le_specificBindingEnergy`,
     `mul_volume_pow_three_le_perimeter_sq_coulombEnergy`,
     `volume_real_pow_three_le_specificBindingEnergy`, `not_volume_pow_three_le_univ`,
@@ -84,10 +83,10 @@ specific binding energy per particle `PaperLib.LiquidDrop.specificBindingEnergy`
     `exists_cubic_equality_and_liquidDropEnergyReal_ne`,
     `volume_real_pow_three_eq_specificBindingEnergy_iff`,
     `liquidDropEnergyReal_eq_specificBindingEnergy_mul_volume_real_iff`)
-  - Corollary `\label{coro:binding-est}`, lines 738–740
+  - Corollary 19, lines 738–740
     (`three_six_pi_rpow_lt_specificBindingEnergy`, `three_six_pi_rpow_bounds`,
     `four_point_eight_three_five_lt_specificBindingEnergy`)
-  - Unlabelled remark on Knüpfer–Muratov–Novaga, lines 742–744
+  - Remark 20 (Knüpfer–Muratov–Novaga), lines 742–744
     (`knupferMuratovNovaga_bound_lt_three_six_pi_rpow`,
     `knupferMuratovNovaga_bound_lt_specificBindingEnergy`,
     `knupferMuratovNovaga_bound_bounds`)
@@ -97,7 +96,7 @@ specific binding energy per particle `PaperLib.LiquidDrop.specificBindingEnergy`
 
 ## Formalization notes
 
-* **Missing finite-volume hypothesis `|Ω| < ∞` in Lemma `\label{lem:estar-ineq}`** (line 730):
+* **Missing finite-volume hypothesis `|Ω| < ∞` in Lemma 18** (line 730):
   Line 730 states `|Ω| ^ 3 ≤ (27 / (4 * e_* ^ 3)) * P(Ω) ^ 2 * D(Ω)` for arbitrary measurable
   `Ω ⊆ ℝ³` without requiring `volume Ω ≠ ⊤`. Taking `Ω = Set.univ` in `ℝ³` gives a Borel-measurable
   set with `volume Set.univ = ⊤` and `perimeter volume ⊤ Set.univ = 0`, so in `[0, ∞]` the left-hand
@@ -108,7 +107,7 @@ specific binding energy per particle `PaperLib.LiquidDrop.specificBindingEnergy`
   (`Papers.arxiv_2401_04822.volume_pow_three_le_specificBindingEnergy`,
   `Papers.arxiv_2401_04822.mul_volume_pow_three_le_perimeter_sq_coulombEnergy`,
   `Papers.arxiv_2401_04822.volume_real_pow_three_le_specificBindingEnergy`).
-* **Scale-invariance failure of the forward equality direction in Lemma `\label{lem:estar-ineq}`**
+* **Scale-invariance failure of the forward equality direction in Lemma 18**
   (line 734):
   Line 734 asserts that equality holds in `|Ω| ^ 3 ≤ (27 / (4 * e_* ^ 3)) * P(Ω) ^ 2 * D(Ω)` if and
   only if `ℰ(Ω) = e_* |Ω|`. Because `|r • Ω| ^ 3 = r ^ 9 |Ω| ^ 3` and
@@ -126,7 +125,7 @@ specific binding energy per particle `PaperLib.LiquidDrop.specificBindingEnergy`
   scale with virial equipartition `P(Ω) = 2 D(Ω)`
   (`Papers.arxiv_2401_04822.liquidDropEnergyReal_eq_specificBindingEnergy_mul_volume_real_iff`) —
   are proved.
-* **Decimal approximation typo `(36 π) ^ (1 / 3) ≈ 3.836` in Corollary `\label{coro:binding-est}`**
+* **Decimal approximation typo `(36 π) ^ (1 / 3) ≈ 3.836` in Corollary 19**
   (line 739):
   Line 739 writes `e_* > (36 π) ^ (1 / 3) ≈ 3.836`, dropping `1` in the units digit: in fact
   `(36 π) ^ (1 / 3) = 4.83597586... ≈ 4.836`, verified under standard Lean axioms by

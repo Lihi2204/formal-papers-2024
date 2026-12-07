@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nour-eddine Toutlini, Abdelaziz Beljadid, and
-   Azzeddine Soulaïmani, "Analysis of second-order temporal schemes for modeling flow-solute
-   transport in unsaturated porous media", arXiv:2404.03603 (v3), https://arxiv.org/abs/2404.03603.
-   Dedicated to the public domain (2024) under CC0 1.0
+   Azzeddine Soulaïmani, "A semi-implicit second-order temporal scheme for solving the pressure
+   head-based form of Richards' and advection-dispersion equations", arXiv:2404.03603 (v3),
+   https://arxiv.org/abs/2404.03603. Dedicated to the public domain (2024) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -55,24 +55,24 @@ Galerkin finite element formulation from Toutlini, Beljadid, and Soulaïmani (`a
 
 ## Source correspondence
 
-- `Docts/ARichards_equation.tex` (`\label{equ21}`, `\label{equ22}`, `\label{equ23}`, lines 23–24):
+- `Docts/ARichards_equation.tex` (Eqs. (2.1)–(2.3), lines 23–24):
   `darcyFlux`, `richardsMixedResidual`, `richardsHeadResidual`, `richardsMoistureResidual`,
   `richardsMixedResidual_eq_richardsHeadResidual`,
   `richardsMixedResidual_eq_richardsMoistureResidual_vg`.
-- `Docts/ADE.tex` (`\label{ADE}`): `advectionDispersionResidual`,
+- `Docts/ADE.tex` (Eq. (2.4)): `advectionDispersionResidual`,
   `advectionDispersionResidual_eq_nonconservative_of_continuity`.
-- `Docts/weak_form.tex` (`\label{equ31}`, line 8, `\label{equ32}`, `\label{eq:domain_partition}`,
-  `\label{eq:mesh_size}`, `\label{equ3w}`): `richardsSaturationResidual`,
-  `richardsMixedResidual_eq_richardsSaturationResidual`, `weakRichardsForm`, `weakADEForm`,
-  `weakRichardsForm_dirichletLift`, `weakADEForm_dirichletLift`, `SimplicialTriangulation`,
-  `SimplicialTriangulation.meshSize`, `semiDiscreteGalerkinSystem`.
+- `Docts/weak_form.tex` (Eq. (3.1), line 8, Eq. (3.2), Eq. (3.4), Eq. (3.5), Eq. (3.6)):
+  `richardsSaturationResidual`, `richardsMixedResidual_eq_richardsSaturationResidual`,
+  `weakRichardsForm`, `weakADEForm`, `weakRichardsForm_dirichletLift`,
+  `weakADEForm_dirichletLift`, `SimplicialTriangulation`, `SimplicialTriangulation.meshSize`,
+  `semiDiscreteGalerkinSystem`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_03603
 
-open MeasureTheory
+open Filter MeasureTheory Topology
 open scoped Matrix
 
 /-! ### Part 1: Spatial Differential Operators and Darcy Flux -/
@@ -89,13 +89,13 @@ noncomputable def spatialGrad {d : ℕ} (u : EuclideanSpace ℝ (Fin d) → ℝ)
 lemma spatialGrad_def {d : ℕ} (u : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     spatialGrad u x =
-      (WithLp.equiv 2 (Fin d → ℝ)).symm fun i ↦ fderiv ℝ u x (EuclideanSpace.single i 1) := rfl
+      (WithLp.equiv 2 (Fin d → ℝ)).symm fun i ↦ fderiv ℝ u x (EuclideanSpace.single i 1) := by rfl
 
 /-- Coordinate evaluation of `spatialGrad u x`. -/
 @[simp, grind =]
 lemma spatialGrad_apply {d : ℕ} (u : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
-    spatialGrad u x i = fderiv ℝ u x (EuclideanSpace.single i 1) := rfl
+    spatialGrad u x i = fderiv ℝ u x (EuclideanSpace.single i 1) := by rfl
 
 /-- Spatial divergence $\nabla \cdot \mathbf{F}(\mathbf{x}) = \sum_{i=1}^d \partial_{x_i} F_i$
 of a vector field on `EuclideanSpace ℝ (Fin d)`. -/
@@ -108,7 +108,7 @@ noncomputable def spatialDiv {d : ℕ}
 lemma spatialDiv_def {d : ℕ}
     (F : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) :
-    spatialDiv F x = ∑ i : Fin d, fderiv ℝ (fun y ↦ F y i) x (EuclideanSpace.single i 1) := rfl
+    spatialDiv F x = ∑ i : Fin d, fderiv ℝ (fun y ↦ F y i) x (EuclideanSpace.single i 1) := by rfl
 
 /-- Partial time derivative $\partial_t u(t, \mathbf{x})$ of a time-dependent scalar field. -/
 noncomputable def timeDeriv {α : Type*} (u : ℝ → α → ℝ) (t : ℝ) (x : α) : ℝ :=
@@ -116,7 +116,7 @@ noncomputable def timeDeriv {α : Type*} (u : ℝ → α → ℝ) (t : ℝ) (x :
 
 /-- Definitional unfolding of `timeDeriv`. -/
 lemma timeDeriv_def {α : Type*} (u : ℝ → α → ℝ) (t : ℝ) (x : α) :
-    timeDeriv u t x = deriv (fun s ↦ u s x) t := rfl
+    timeDeriv u t x = deriv (fun s ↦ u s x) t := by rfl
 
 /-- Matrix-vector multiplication $D \xi$ on `EuclideanSpace ℝ (Fin d)`. -/
 noncomputable def matMulVecEuclidean {d : ℕ} (D : Matrix (Fin d) (Fin d) ℝ)
@@ -126,13 +126,13 @@ noncomputable def matMulVecEuclidean {d : ℕ} (D : Matrix (Fin d) (Fin d) ℝ)
 /-- Definitional unfolding of `matMulVecEuclidean`. -/
 lemma matMulVecEuclidean_def {d : ℕ} (D : Matrix (Fin d) (Fin d) ℝ)
     (ξ : EuclideanSpace ℝ (Fin d)) :
-    matMulVecEuclidean D ξ = (WithLp.equiv 2 (Fin d → ℝ)).symm (D *ᵥ ⇑ξ) := rfl
+    matMulVecEuclidean D ξ = (WithLp.equiv 2 (Fin d → ℝ)).symm (D *ᵥ ⇑ξ) := by rfl
 
 /-- Coordinate evaluation of `matMulVecEuclidean`. -/
 @[simp, grind =]
 lemma matMulVecEuclidean_apply {d : ℕ} (D : Matrix (Fin d) (Fin d) ℝ)
     (ξ : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
-    matMulVecEuclidean D ξ i = (D *ᵥ ⇑ξ) i := rfl
+    matMulVecEuclidean D ξ i = (D *ᵥ ⇑ξ) i := by rfl
 
 /-- The spatial gradient of the coordinate projection $\mathbf{x} \mapsto x_{z_{\mathrm{idx}}}$ is
 the unit vertical basis vector $\mathbf{e}_{z_{\mathrm{idx}}}$. -/
@@ -157,7 +157,7 @@ noncomputable def darcyFlux {d : ℕ} (K : EuclideanSpace ℝ (Fin d) → ℝ) (
 /-- Definitional unfolding of `darcyFlux`. -/
 lemma darcyFlux_def {d : ℕ} (K : EuclideanSpace ℝ (Fin d) → ℝ) (zIdx : Fin d)
     (ψ : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
-    darcyFlux K zIdx ψ x = (-K x) • (spatialGrad ψ x + EuclideanSpace.single zIdx 1) := rfl
+    darcyFlux K zIdx ψ x = (-K x) • (spatialGrad ψ x + EuclideanSpace.single zIdx 1) := by rfl
 
 /-- Linearity of `spatialGrad` under scalar addition. -/
 lemma spatialGrad_add {d : ℕ} {u v : EuclideanSpace ℝ (Fin d) → ℝ}
@@ -225,6 +225,17 @@ noncomputable def richardsMoistureResidual {d : ℕ} (D : ℝ → ℝ)
   timeDeriv θ t x -
     (spatialDiv (fun y ↦ D (θ t y) • spatialGrad (θ t) y) x +
       fderiv ℝ (fun y ↦ Kθ y (θ t y)) x (EuclideanSpace.single zIdx 1) + s (θ t x))
+
+/-- Definitional unfolding of `richardsMoistureResidual`. -/
+lemma richardsMoistureResidual_def {d : ℕ} (D : ℝ → ℝ)
+    (Kθ : EuclideanSpace ℝ (Fin d) → ℝ → ℝ) (zIdx : Fin d) (s : ℝ → ℝ)
+    (θ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ)
+    (t : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
+    richardsMoistureResidual D Kθ zIdx s θ t x =
+      timeDeriv θ t x -
+        (spatialDiv (fun y ↦ D (θ t y) • spatialGrad (θ t) y) x +
+          fderiv ℝ (fun y ↦ Kθ y (θ t y)) x (EuclideanSpace.single zIdx 1) + s (θ t x)) := by
+  rfl
 
 /-- Saturation-based mixed Richards PDE residual without source term
 $\phi \partial_t S - \nabla \cdot [K(\mathbf{x}, \Psi)\nabla(\Psi + z)]$. -/
@@ -318,8 +329,8 @@ soils, where $K_\theta(\theta) = K(\Psi(\theta))$ and $s_\theta(\theta) = s(\Psi
 theorem richardsMixedResidual_eq_richardsMoistureResidual_vg {d : ℕ}
     {p : VanGenuchtenParams} (hp : p.IsPhysical) (zIdx : Fin d) (s : ℝ → ℝ)
     {ψ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ} {t : ℝ} {x : EuclideanSpace ℝ (Fin d)}
-    (hψ_neg : ∀ y, ψ t y < 0)
-    (hψ_diff : ∀ y, DifferentiableAt ℝ (ψ t) y)
+    (hψ_neg : ∀ᶠ y in 𝓝 x, ψ t y < 0)
+    (hψ_diff : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ (ψ t) y)
     (hflux_diff : ∀ i : Fin d,
       DifferentiableAt ℝ (fun y ↦ vgUnsatCond p (ψ t y) * spatialGrad (ψ t) y i) x)
     (hcond_diff : DifferentiableAt ℝ (fun y ↦ vgUnsatCond p (ψ t y)) x) :
@@ -330,18 +341,19 @@ theorem richardsMixedResidual_eq_richardsMoistureResidual_vg {d : ℕ}
         (fun θ ↦ s (vgInverseHead p θ))
         (fun r y ↦ vgWaterContent p (ψ r y)) t x := by
   rw [richardsMixedResidual, richardsMoistureResidual]
+  have hψx_neg : ψ t x < 0 := hψ_neg.self_of_nhds
   have hs_eq : s (vgInverseHead p (vgWaterContent p (ψ t x))) = s (ψ t x) := by
-    rw [vgInverseHead_vgWaterContent hp (hψ_neg x).le]
-  have hcond_eq : (fun y ↦ vgUnsatCond p (vgInverseHead p (vgWaterContent p (ψ t y)))) =
-      fun y ↦ vgUnsatCond p (ψ t y) := by
-    ext y; rw [vgInverseHead_vgWaterContent hp (hψ_neg y).le]
+    rw [vgInverseHead_vgWaterContent hp hψx_neg.le]
+  have hcond_eq : (fun y ↦ vgUnsatCond p (vgInverseHead p (vgWaterContent p (ψ t y)))) =ᶠ[𝓝 x]
+      fun y ↦ vgUnsatCond p (ψ t y) :=
+    hψ_neg.mono fun y hy ↦ by dsimp only; rw [vgInverseHead_vgWaterContent hp hy.le]
   have hdiv : spatialDiv (fun y ↦ vgUnsatCond p (ψ t y) •
         (spatialGrad (ψ t) y + EuclideanSpace.single zIdx 1)) x =
       spatialDiv (fun y ↦ vgUnsatDiffusivity p (vgWaterContent p (ψ t y)) •
           spatialGrad (fun w ↦ vgWaterContent p (ψ t w)) y) x +
         fderiv ℝ (fun y ↦ vgUnsatCond p (vgInverseHead p (vgWaterContent p (ψ t y)))) x
           (EuclideanSpace.single zIdx 1) := by
-    rw [spatialDiv_def, spatialDiv_def, hcond_eq]
+    rw [spatialDiv_def, spatialDiv_def, hcond_eq.fderiv_eq]
     have hterm : ∀ i : Fin d,
         fderiv ℝ (fun y ↦ (vgUnsatCond p (ψ t y) •
           (spatialGrad (ψ t) y + EuclideanSpace.single zIdx 1)).ofLp i) x
@@ -354,12 +366,12 @@ theorem richardsMixedResidual_eq_richardsMoistureResidual_vg {d : ℕ}
         else 0 := by
       intro i
       have h1 : (fun y ↦ (vgUnsatDiffusivity p (vgWaterContent p (ψ t y)) •
-            spatialGrad (fun w ↦ vgWaterContent p (ψ t w)) y).ofLp i) =
+            spatialGrad (fun w ↦ vgWaterContent p (ψ t w)) y).ofLp i) =ᶠ[𝓝 x]
           fun y ↦ vgUnsatCond p (ψ t y) * spatialGrad (ψ t) y i := by
-        ext y
+        filter_upwards [hψ_diff, hψ_neg] with y hy_diff hy_neg
         have hg := congr_fun
           (congr_arg WithLp.ofLp
-            (vgUnsatDiffusivity_smul_spatialGrad_eq hp (hψ_diff y) (hψ_neg y))) i
+            (vgUnsatDiffusivity_smul_spatialGrad_eq hp hy_diff hy_neg)) i
         simpa using hg
       by_cases hi : i = zIdx
       · subst hi
@@ -371,7 +383,7 @@ theorem richardsMixedResidual_eq_richardsMoistureResidual_vg {d : ℕ}
           simp only [PiLp.smul_apply, PiLp.add_apply, smul_eq_mul, EuclideanSpace.single,
             PiLp.single_apply, ↓reduceIte, Pi.add_apply]
           ring
-        rw [htot, h1, fderiv_add (hflux_diff i) hcond_diff]
+        rw [htot, h1.fderiv_eq, fderiv_add (hflux_diff i) hcond_diff]
         simp
       · have htot : (fun y ↦ (vgUnsatCond p (ψ t y) •
               (spatialGrad (ψ t) y + EuclideanSpace.single zIdx 1)).ofLp i) =
@@ -379,7 +391,7 @@ theorem richardsMixedResidual_eq_richardsMoistureResidual_vg {d : ℕ}
           ext y
           simp only [PiLp.smul_apply, PiLp.add_apply, smul_eq_mul, EuclideanSpace.single,
             PiLp.single_apply, hi, ↓reduceIte, add_zero]
-        rw [htot, h1]
+        rw [htot, h1.fderiv_eq]
         simp only [hi, ↓reduceIte, add_zero]
     simp only [hterm, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
   rw [hdiv, hs_eq]
@@ -473,6 +485,21 @@ noncomputable def weakRichardsForm {d : ℕ}
         spatialGrad v x i ∂μ) +
     ∫ x in Γ, qw x * v x ∂μΓ
 
+/-- Definitional unfolding of `weakRichardsForm`. -/
+lemma weakRichardsForm_def {d : ℕ}
+    [MeasurableSpace (EuclideanSpace ℝ (Fin d))]
+    (μ μΓ : Measure (EuclideanSpace ℝ (Fin d)))
+    (Ω Γ : Set (EuclideanSpace ℝ (Fin d)))
+    (φ : EuclideanSpace ℝ (Fin d) → ℝ)
+    (K : EuclideanSpace ℝ (Fin d) → ℝ → ℝ) (zIdx : Fin d)
+    (dSdt ψ qw v : EuclideanSpace ℝ (Fin d) → ℝ) :
+    weakRichardsForm μ μΓ Ω Γ φ K zIdx dSdt ψ qw v =
+      (∫ x in Ω, φ x * dSdt x * v x ∂μ) +
+        (∫ x in Ω, ∑ i : Fin d,
+          (K x (ψ x) * (spatialGrad ψ x i + (EuclideanSpace.single zIdx 1) i)) *
+            spatialGrad v x i ∂μ) +
+        ∫ x in Γ, qw x * v x ∂μΓ := by rfl
+
 /-- Continuous weak residual of the conservative advection-dispersion equation on $\Omega$ with
 boundary solute flux $q_c$ on $\Gamma$, tested against $v \in H^1_0(\Omega)$. -/
 noncomputable def weakADEForm {d : ℕ}
@@ -488,6 +515,22 @@ noncomputable def weakADEForm {d : ℕ}
       (θ x * matMulVecEuclidean (D x) (spatialGrad c x) i - c x * q x i) *
         spatialGrad v x i ∂μ) +
     ∫ x in Γ, qc x * v x ∂μΓ
+
+/-- Definitional unfolding of `weakADEForm`. -/
+lemma weakADEForm_def {d : ℕ}
+    [MeasurableSpace (EuclideanSpace ℝ (Fin d))]
+    (μ μΓ : Measure (EuclideanSpace ℝ (Fin d)))
+    (Ω Γ : Set (EuclideanSpace ℝ (Fin d)))
+    (dθcdt θ : EuclideanSpace ℝ (Fin d) → ℝ)
+    (D : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ)
+    (q : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (c qc v : EuclideanSpace ℝ (Fin d) → ℝ) :
+    weakADEForm μ μΓ Ω Γ dθcdt θ D q c qc v =
+      (∫ x in Ω, dθcdt x * v x ∂μ) +
+        (∫ x in Ω, ∑ i : Fin d,
+          (θ x * matMulVecEuclidean (D x) (spatialGrad c x) i - c x * q x i) *
+            spatialGrad v x i ∂μ) +
+        ∫ x in Γ, qc x * v x ∂μΓ := by rfl
 
 /-- Inhomogeneous Dirichlet boundary lift for Richards' equation: decomposing $S = S_0 + S_D$
 splits the time-derivative load into the homogeneous unknown $S_0 \in H^1_0(\Omega)$ and the
@@ -555,8 +598,9 @@ theorem weakADEForm_dirichletLift {d : ℕ}
     rw [hmat]; ring
   rw [weakADEForm, weakADEForm, hflux, integral_add h0 hD]; ring
 
-/-- Finite simplicial mesh partition $\mathcal{T}_h$ covering $\Omega \subset \mathbb{R}^d$
-with element mesh size $h = \max_{\kappa \in \mathcal{T}_h} \mathrm{diam}(\kappa)$. -/
+/-- Finite mesh partition $\mathcal{T}_h$ covering $\overline{\Omega} \subset \mathbb{R}^d$
+with closed bounded elements having pairwise disjoint interiors and mesh size
+$h = \max_{\kappa \in \mathcal{T}_h} \mathrm{diam}(\kappa)$. -/
 structure SimplicialTriangulation (d : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin d))) where
   /-- Index set of mesh elements $\kappa \in \mathcal{T}_h$. -/
   Elem : Type*
@@ -564,10 +608,14 @@ structure SimplicialTriangulation (d : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin d
   fintypeElem : Fintype Elem
   /-- Nonemptiness of the triangulation. -/
   nonemptyElem : Nonempty Elem
-  /-- Closed simplex region $\kappa \subset \mathbb{R}^d$ associated with each element. -/
+  /-- Closed mesh cell $\kappa \subset \mathbb{R}^d$ associated with each element. -/
   cell : Elem → Set (EuclideanSpace ℝ (Fin d))
-  /-- Exact covering condition $\Omega = \bigcup_{\kappa \in \mathcal{T}_h} \kappa$. -/
-  cover_eq : (⋃ κ : Elem, cell κ) = Ω
+  /-- Closedness of each mesh cell $\kappa \in \mathcal{T}_h$. -/
+  isClosed_cell : ∀ κ : Elem, IsClosed (cell κ)
+  /-- Exact covering condition $\overline{\Omega} = \bigcup_{\kappa \in \mathcal{T}_h} \kappa$. -/
+  cover_eq : (⋃ κ : Elem, cell κ) = closure Ω
+  /-- Pairwise disjointness of distinct element interiors. -/
+  disjoint_interior : Pairwise fun κ₁ κ₂ ↦ Disjoint (interior (cell κ₁)) (interior (cell κ₂))
   /-- Boundedness of each mesh cell so `Metric.diam (cell κ)` is finite. -/
   isBounded_cell : ∀ κ : Elem, Bornology.IsBounded (cell κ)
 
@@ -578,6 +626,12 @@ of a finite simplicial triangulation. -/
 noncomputable def SimplicialTriangulation.meshSize {d : ℕ}
     {Ω : Set (EuclideanSpace ℝ (Fin d))} (Th : SimplicialTriangulation d Ω) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun κ ↦ Metric.diam (Th.cell κ)
+
+/-- Definitional unfolding of `SimplicialTriangulation.meshSize`. -/
+lemma SimplicialTriangulation.meshSize_def {d : ℕ}
+    {Ω : Set (EuclideanSpace ℝ (Fin d))} (Th : SimplicialTriangulation d Ω) :
+    Th.meshSize =
+      Finset.univ.sup' Finset.univ_nonempty fun κ ↦ Metric.diam (Th.cell κ) := by rfl
 
 /-- Nonnegativity of `SimplicialTriangulation.meshSize`. -/
 theorem SimplicialTriangulation.meshSize_nonneg {d : ℕ}
@@ -593,9 +647,21 @@ theorem SimplicialTriangulation.diam_cell_le_meshSize {d : ℕ}
     Metric.diam (Th.cell κ) ≤ Th.meshSize :=
   Finset.le_sup' (fun e ↦ Metric.diam (Th.cell e)) (Finset.mem_univ κ)
 
+example :
+    Nonempty (SimplicialTriangulation.{0} 2 (Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) 1)) :=
+  ⟨{ Elem := Unit
+     fintypeElem := inferInstance
+     nonemptyElem := ⟨()⟩
+     cell := fun _ ↦ closure (Metric.ball 0 1)
+     isClosed_cell := fun _ ↦ isClosed_closure
+     cover_eq := Set.iUnion_const _
+     disjoint_interior := fun _ _ h ↦ absurd rfl h
+     isBounded_cell := fun _ ↦ Metric.isBounded_ball.closure }⟩
+
 /-- Semi-discrete Galerkin variational system on a conforming finite-dimensional subspace
-$V_h \subseteq H^1_0(\Omega)$ at time $t \in (0, T]$: for every test function $v_h \in V_h$, both
-the semi-discrete Richards residual and the semi-discrete ADE residual vanish. -/
+$V_h \subseteq H^1_0(\Omega)$ at time $t \in (0, T]$: for every test function $v_h \in V_h$, all
+volume and boundary integrands are integrable and both the semi-discrete Richards residual and the
+semi-discrete ADE residual vanish. -/
 def semiDiscreteGalerkinSystem {d : ℕ}
     [MeasurableSpace (EuclideanSpace ℝ (Fin d))]
     (μ μΓ : Measure (EuclideanSpace ℝ (Fin d)))
@@ -608,8 +674,45 @@ def semiDiscreteGalerkinSystem {d : ℕ}
     (qh : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (ch qc : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ∀ vh ∈ Vh,
-    weakRichardsForm μ μΓ Ω Γ φh Kh zIdx dShdt ψh qw vh = 0 ∧
-      weakADEForm μ μΓ Ω Γ dθhchdt θh Dh qh ch qc vh = 0
+    IntegrableOn (fun x ↦ φh x * dShdt x * vh x) Ω μ ∧
+      IntegrableOn (fun x ↦ ∑ i : Fin d,
+        (Kh x (ψh x) * (spatialGrad ψh x i + (EuclideanSpace.single zIdx 1) i)) *
+          spatialGrad vh x i) Ω μ ∧
+      IntegrableOn (fun x ↦ qw x * vh x) Γ μΓ ∧
+      IntegrableOn (fun x ↦ dθhchdt x * vh x) Ω μ ∧
+      IntegrableOn (fun x ↦ ∑ i : Fin d,
+        (θh x * matMulVecEuclidean (Dh x) (spatialGrad ch x) i - ch x * qh x i) *
+          spatialGrad vh x i) Ω μ ∧
+      IntegrableOn (fun x ↦ qc x * vh x) Γ μΓ ∧
+      weakRichardsForm μ μΓ Ω Γ φh Kh zIdx dShdt ψh qw vh = 0 ∧
+        weakADEForm μ μΓ Ω Γ dθhchdt θh Dh qh ch qc vh = 0
+
+/-- Definitional unfolding of `semiDiscreteGalerkinSystem`. -/
+lemma semiDiscreteGalerkinSystem_def {d : ℕ}
+    [MeasurableSpace (EuclideanSpace ℝ (Fin d))]
+    (μ μΓ : Measure (EuclideanSpace ℝ (Fin d)))
+    (Ω Γ : Set (EuclideanSpace ℝ (Fin d)))
+    (Vh : Submodule ℝ (EuclideanSpace ℝ (Fin d) → ℝ))
+    (φh : EuclideanSpace ℝ (Fin d) → ℝ)
+    (Kh : EuclideanSpace ℝ (Fin d) → ℝ → ℝ) (zIdx : Fin d)
+    (dShdt ψh qw dθhchdt θh : EuclideanSpace ℝ (Fin d) → ℝ)
+    (Dh : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ)
+    (qh : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (ch qc : EuclideanSpace ℝ (Fin d) → ℝ) :
+    semiDiscreteGalerkinSystem μ μΓ Ω Γ Vh φh Kh zIdx dShdt ψh qw dθhchdt θh Dh qh ch qc =
+      (∀ vh ∈ Vh,
+        IntegrableOn (fun x ↦ φh x * dShdt x * vh x) Ω μ ∧
+          IntegrableOn (fun x ↦ ∑ i : Fin d,
+            (Kh x (ψh x) * (spatialGrad ψh x i + (EuclideanSpace.single zIdx 1) i)) *
+              spatialGrad vh x i) Ω μ ∧
+          IntegrableOn (fun x ↦ qw x * vh x) Γ μΓ ∧
+          IntegrableOn (fun x ↦ dθhchdt x * vh x) Ω μ ∧
+          IntegrableOn (fun x ↦ ∑ i : Fin d,
+            (θh x * matMulVecEuclidean (Dh x) (spatialGrad ch x) i - ch x * qh x i) *
+              spatialGrad vh x i) Ω μ ∧
+          IntegrableOn (fun x ↦ qc x * vh x) Γ μΓ ∧
+          weakRichardsForm μ μΓ Ω Γ φh Kh zIdx dShdt ψh qw vh = 0 ∧
+            weakADEForm μ μΓ Ω Γ dθhchdt θh Dh qh ch qc vh = 0) := by rfl
 
 end WeakFormulations
 

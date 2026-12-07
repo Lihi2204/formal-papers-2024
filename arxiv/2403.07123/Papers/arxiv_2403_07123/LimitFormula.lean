@@ -29,48 +29,48 @@ import Papers.arxiv_2403_07123.HankelContinuation
 import Papers.arxiv_2403_07123.LimitAsymptotics
 
 /-!
-# Limit Representation for $\gamma_{A(k)}(m)$ (`Theorem mteo2`)
+# Limit Representation for $\gamma_{A(k)}(m)$ (Theorem 3.2)
 
-This module formalizes Section 3.1 (`lem2`, `lem3`, `lem4`, and `Theorem mteo2`) of
+This module formalizes Section 3.1 (Lemmas 3.2, 3.4, 3.5, and Theorem 3.2) of
 `C_H_Zeta.tex`:
 
 - `zetaA_eq_integral_sum`: Mellin-Abel integral representation of $\zeta_{A(k)}(s)$ for
-  $\mathrm{Re}(s) > 1$ via Abel summation (`lem2`).
+  $\mathrm{Re}(s) > 1$ via Abel summation (Lemma 3.2).
 - `analyticOnNhd_asympAuxiliary`, `asympAuxiliary_eq_zetaA_sub`,
   `asympAuxiliary_eq_zetaA_sub_add`, `hasSum_asympAuxiliary_laurent`,
   `asympAuxiliary_one`, `iteratedDeriv_asympAuxiliary_one`, `asympAuxiliary_ofReal_im`,
   `iteratedDeriv_asympAuxiliary_ofReal_im`, `gammaA_im_eq_zero`: holomorphicity of $f(s, k)$ on
   $\mathrm{Re}(s) > 0$, continuation identity for $\mathrm{Re}(s) > 1$, Taylor expansion on
-  $\|s - 1\| < 1$, evaluation of $f^{(m)}(1, k)$ in terms of $\gamma_{A(k)}(m)$ (`lem3`, Eq.
-  `(14)`), and real-valuedness of $\gamma_{A(k)}(m)$.
+  $\|s - 1\| < 1$, evaluation of $f^{(m)}(1, k)$ in terms of $\gamma_{A(k)}(m)$ (Lemma 3.4,
+  Eq. (27)), and real-valuedness of $\gamma_{A(k)}(m)$.
 - `lemma_lem4`, `lemma_lem4_complex`: weighted asymptotic formula for
   $\sum_{n \le x} A_n(k) n^u \log^m n$ ($u < 0$) with remainder $O(x^u \log^{m+1} x)$
-  (`lem4`).
+  (Lemma 3.5).
 - `theorem_mteo2`, `theorem_mteo2_real`: limit formula for $\gamma_{A(k)}(m)$ in $\mathbb{C}$
-  and $\mathbb{R}$ (`Theorem mteo2`, Eq. `lim`).
+  and $\mathbb{R}$ (Theorem 3.2, Eq. (23)).
 
 ## Source correspondence (`C_H_Zeta.tex`)
 
-- Lemma `lem2` (L1173–1180): `zetaA_eq_integral_sum`.
-- Lemma `lem3` (L1268–1281): `analyticOnNhd_asympAuxiliary`, `asympAuxiliary_eq_zetaA_sub`,
+- Lemma 3.2 (L1173–1180): `zetaA_eq_integral_sum`.
+- Lemma 3.4 (L1268–1281): `analyticOnNhd_asympAuxiliary`, `asympAuxiliary_eq_zetaA_sub`,
   `asympAuxiliary_eq_zetaA_sub_add`, `hasSum_asympAuxiliary_laurent`.
-- Eq. `(14)` (L1369–1372): `asympAuxiliary_one`, `iteratedDeriv_asympAuxiliary_one`.
-- Lemma `lem4` (L1297–1362): `lemma_lem4`, `lemma_lem4_complex`.
-- Theorem `mteo2` (Eq. `lim`, L1143–1153 & L1366–1395): `theorem_mteo2`,
+- Eq. (27) (L1369–1372): `asympAuxiliary_one`, `iteratedDeriv_asympAuxiliary_one`.
+- Lemma 3.5 (L1297–1362): `lemma_lem4`, `lemma_lem4_complex`.
+- Theorem 3.2 (Eq. (23), L1143–1153 & L1366–1395): `theorem_mteo2`,
   `theorem_mteo2_real`.
 
 ## Formalization notes
 
-- **Erratum 7 (`lem3`, L1274–1279)**: the compiled statement of Lemma `lem3` asserts the Taylor
+- **Erratum 7 (Lemma 3.4, L1274–1279)**: the compiled statement of Lemma 3.4 asserts the Taylor
   series of $f(s, k)$ around $s = 1$ for $\mathrm{Re}(s) > 0$; because $\zeta_{A(k)}(s)$ has a
   simple pole at $s = 0$ with nonzero residue $1 / 2$, the exact disk of convergence around
-  $s = 1$ is $\|s - 1\| < 1$ (proved in `hasSum_asympAuxiliary_laurent` and covering Eq. `(14)` at
+  $s = 1$ is $\|s - 1\| < 1$ (proved in `hasSum_asympAuxiliary_laurent` and covering Eq. (27) at
   $s = 1$). At $s = 3$ ($\mathrm{Re}(3) > 0$) and $k = 1$, the series fails to converge
   (`erratum7_lem3_series_not_summable`, `erratum7_lem3_not_hasSum` in
   `ErrataCounterexamples.lean`).
-- **Minor proof-body note**: in the proof of Theorem `mteo2` (Eq. `(15)`, L1380), the error term is
+- **Minor proof-body note**: in the proof of Theorem 3.2 (Eq. (28), L1380), the error term is
   printed as $O(x^u \log^{m+1} x)$ instead of $O(x^{-1} \log^{m+1} x)$ after specializing
-  $u = -1$; the statements of Lemma `lem4` and Theorem `mteo2` hold as written.
+  $u = -1$; the statements of Lemma 3.5 and Theorem 3.2 hold as written.
 -/
 
 public section
@@ -260,9 +260,9 @@ private lemma integral_cpow_neg_mul_log_Ioi_one {s : ℂ} (hs : 1 < s.re) :
     zero_div, zero_add] at hftc
   simpa using hftc
 
-/-! ### 2. Lemma `lem2`: Mellin-Abel Integral Representation of $\zeta_{A(k)}(s)$ -/
+/-! ### 2. Lemma 3.2: Mellin-Abel Integral Representation of $\zeta_{A(k)}(s)$ -/
 
-/-- Lemma `lem2` (`C_H_Zeta.tex`, L1173–1180): for $k \ge 1$ and $\mathrm{Re}(s) > 1$,
+/-- Lemma 3.2 (`C_H_Zeta.tex`, L1173–1180): for $k \ge 1$ and $\mathrm{Re}(s) > 1$,
 $$\zeta_{A(k)}(s) = s \int_1^\infty t^{-s-1}
   \left(\sum_{n=1}^{\lfloor t \rfloor} A_n(k)\right) dt.$$
 -/
@@ -360,7 +360,7 @@ theorem zetaA_eq_integral_sum {k : ℕ} (hk : 1 ≤ k) {s : ℂ} (hs : 1 < s.re)
   filter_upwards [eventually_ge_atTop 1] with N hN1
   exact (habel N hN1).symm
 
-/-! ### 3. Lemma `lem3` and Eq. `(14)`: Analyticity, Laurent Series, and Derivatives -/
+/-! ### 3. Lemma 3.4 and Eq. (27): Analyticity, Laurent Series, and Derivatives -/
 
 private noncomputable def asympLogIntegral (k n : ℕ) (s : ℂ) : ℂ :=
   ∫ t in Set.Ioi (1 : ℝ), (t : ℂ) ^ (-s - 1) * (Real.log t : ℂ) ^ n * (asympError t k : ℂ)
@@ -434,7 +434,7 @@ private lemma hasDerivAt_asympLogIntegral {k : ℕ} (hk : 1 ≤ k) (n : ℕ) {s�
   exact hint_eq ▸ hint_deriv
 
 /-- Holomorphicity of the auxiliary Mellin transform $f(s, k)$ on $\mathrm{Re}(s) > 0$
-(`lem3`, `C_H_Zeta.tex`, L1284–1285). -/
+(Lemma 3.4, `C_H_Zeta.tex`, L1284–1285). -/
 theorem analyticOnNhd_asympAuxiliary {k : ℕ} (hk : 1 ≤ k) :
     AnalyticOnNhd ℂ (fun s : ℂ ↦ asympAuxiliary s k) {s : ℂ | 0 < s.re} := by
   have hopen : IsOpen {s : ℂ | 0 < s.re} := isOpen_lt continuous_const Complex.continuous_re
@@ -506,7 +506,7 @@ private lemma mul_iteratedDeriv_asympAuxiliary {k : ℕ} (hk : 1 ≤ k) (m : ℕ
           rw [hsign1, hsign2]; push_cast; ring
 
 /-- Half-plane identity relating `asympAuxiliary` and `zetaA` for $\mathrm{Re}(s) > 1$
-(`lem3`, `C_H_Zeta.tex`, L1286–1294). -/
+(Lemma 3.4, `C_H_Zeta.tex`, L1286–1294). -/
 theorem asympAuxiliary_eq_zetaA_sub {k : ℕ} (hk : 1 ≤ k) {s : ℂ} (hs : 1 < s.re) :
     asympAuxiliary s k =
       zetaA k s - s / ((k : ℂ) * (s - 1) ^ 2) -
@@ -657,9 +657,9 @@ private lemma iteratedDeriv_asympAuxiliary_sub_eq_gammaA {k : ℕ} (hk : 1 ≤ k
     rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
   rw [hg_eq_h.iteratedDeriv_eq m, hcoeff, ← mul_assoc, hsign, one_mul]
 
-/-- Taylor/Laurent expansion of $f(s, k)$ on $\|s - 1\| < 1$ (repaired `lem3`, `C_H_Zeta.tex`,
+/-- Taylor/Laurent expansion of $f(s, k)$ on $\|s - 1\| < 1$ (repaired Lemma 3.4, `C_H_Zeta.tex`,
 L1274–1279; restricts $\mathrm{Re}(s) > 0$ to $\|s - 1\| < 1$, see `README.md#formalization-notes`
-§7):
+item 7):
 $$f(s, k) - \left(\frac{1}{k} - \frac{\gamma}{k} - C_k\right)
   = \sum_{m=0}^\infty (-1)^m \frac{\gamma_{A(k)}(m)}{m!} (s - 1)^m.$$
 -/
@@ -680,7 +680,7 @@ theorem hasSum_asympAuxiliary_laurent {k : ℕ} (hk : 1 ≤ k) {s : ℂ} (hs : �
   rw [smul_eq_mul, smul_eq_mul, ← hg_ev.iteratedDeriv_eq m, hderiv m, div_eq_mul_inv]
   ring
 
-/-- Value at $s = 1$ (`C_H_Zeta.tex`, Eq. `(14)`, L1371–1372):
+/-- Value at $s = 1$ (`C_H_Zeta.tex`, Eq. (27), L1371–1372):
 $$f(1, k) = \frac{1 - \gamma}{k} - C_k + \gamma_{A(k)}(0).$$
 -/
 theorem asympAuxiliary_one {k : ℕ} (hk : 1 ≤ k) :
@@ -691,7 +691,7 @@ theorem asympAuxiliary_one {k : ℕ} (hk : 1 ≤ k) :
   simp only [iteratedDeriv_zero, pow_zero, one_mul] at h0
   linear_combination h0
 
-/-- Higher derivatives at $s = 1$ (`C_H_Zeta.tex`, Eq. `(14)`, L1369–1370): for $k \ge 1$ and
+/-- Higher derivatives at $s = 1$ (`C_H_Zeta.tex`, Eq. (27), L1369–1370): for $k \ge 1$ and
 $m \ge 1$,
 $$f^{(m)}(1, k) = (-1)^m \gamma_{A(k)}(m).$$
 -/
@@ -785,7 +785,7 @@ theorem gammaA_im_eq_zero {k : ℕ} (hk : 1 ≤ k) (m : ℕ) : (gammaA k m).im =
     rw [hgamma, Complex.mul_im, Complex.ofReal_im, zero_mul, add_zero,
       iteratedDeriv_asympAuxiliary_ofReal_im hk (m + 1) zero_lt_one, mul_zero]
 
-/-! ### 4. Lemma `lem4`: Weighted Partial-Sum Asymptotics -/
+/-! ### 4. Lemma 3.5: Weighted Partial-Sum Asymptotics -/
 
 private lemma hasDerivAt_rpow_mul_log_pow {u : ℝ} (m : ℕ) {t : ℝ} (ht : 0 < t) :
     HasDerivAt (fun y : ℝ ↦ y ^ u * (Real.log y) ^ m)
@@ -1003,7 +1003,7 @@ private lemma isBigO_tail_integral_vDeriv_asympError {k : ℕ} (hk : 1 ≤ k) (m
     _ = C * ‖x ^ u * (Real.log x) ^ (m + 1)‖ := by
         rw [Real.norm_of_nonneg hxpow_nn]; dsimp only [C, H]; ring
 
-/-- Lemma `lem4` (`C_H_Zeta.tex`, L1297–1313): for $k \ge 1$, $m \in \mathbb{N}$, and $u < 0$,
+/-- Lemma 3.5 (`C_H_Zeta.tex`, L1297–1313): for $k \ge 1$, $m \in \mathbb{N}$, and $u < 0$,
 $$\sum_{n \le x} A_n(k) n^u \log^m n = \frac{1}{k}\int_1^x \left(t^u \log^{m+1} t
 + \gamma t^u \log^m t\right)\,dt + (-1)^m \mathrm{Re}\bigl(f^{(m)}(-u, k)\bigr)
 + \left(C_k + \frac{\gamma - 1}{k}\right) \mathbf{1}_{m=0} + O(x^u \log^{m+1} x).$$
@@ -1145,7 +1145,7 @@ theorem lemma_lem4 {k : ℕ} (hk : 1 ≤ k) (m : ℕ) {u : ℝ} (hu : u < 0) :
   filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
   exact (hdecomp x hx).symm
 
-/-- Complex-valued version of Lemma `lem4` (`C_H_Zeta.tex`, L1297–1313). -/
+/-- Complex-valued version of Lemma 3.5 (`C_H_Zeta.tex`, L1297–1313). -/
 theorem lemma_lem4_complex {k : ℕ} (hk : 1 ≤ k) (m : ℕ) {u : ℝ} (hu : u < 0) :
     (fun x : ℝ ↦
       (∑ n ∈ Finset.Icc 1 ⌊x⌋₊,
@@ -1215,10 +1215,10 @@ theorem lemma_lem4_complex {k : ℕ} (hk : 1 ≤ k) (m : ℕ) {u : ℝ} (hu : u 
   | zero => simp
   | succ m => simp
 
-/-! ### 5. Theorem `mteo2`: Limit Formula for $\gamma_{A(k)}(m)$ -/
+/-! ### 5. Theorem 3.2: Limit Formula for $\gamma_{A(k)}(m)$ -/
 
-/-- Real-valued limit representation for $\gamma_{A(k)}(m)$ (`Theorem mteo2`,
-`C_H_Zeta.tex`, Eq. `lim`): for $k \ge 1$ and $m \in \mathbb{N}$,
+/-- Real-valued limit representation for $\gamma_{A(k)}(m)$ (Theorem 3.2,
+`C_H_Zeta.tex`, Eq. (23)): for $k \ge 1$ and $m \in \mathbb{N}$,
 $$\lim_{x \to \infty} \left(\sum_{n=1}^{\lfloor x \rfloor} \frac{A_n(k) \log^m n}{n}
 - \frac{1}{k}\frac{\log^{m+2} x}{m+2} - \frac{\gamma}{k}\frac{\log^{m+1} x}{m+1}\right)
 = \mathrm{Re}\bigl(\gamma_{A(k)}(m)\bigr).$$
@@ -1321,7 +1321,7 @@ theorem theorem_mteo2_real {k : ℕ} (hk : 1 ≤ k) (m : ℕ) :
     dsimp only [G]; ring
   simpa using (hdiff0.congr' hev.symm).add_const (gammaA k m).re
 
-/-- Limit representation for $\gamma_{A(k)}(m)$ (`Theorem mteo2`, `C_H_Zeta.tex`, Eq. `lim`):
+/-- Limit representation for $\gamma_{A(k)}(m)$ (Theorem 3.2, `C_H_Zeta.tex`, Eq. (23)):
 for $k \ge 1$ and $m \in \mathbb{N}$,
 $$\lim_{x \to \infty} \left(\sum_{n=1}^{\lfloor x \rfloor} \frac{A_n(k) \log^m n}{n}
 - \frac{1}{k}\frac{\log^{m+2} x}{m+2} - \frac{\gamma}{k}\frac{\log^{m+1} x}{m+1}\right)

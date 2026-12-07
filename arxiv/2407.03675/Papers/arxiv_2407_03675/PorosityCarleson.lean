@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei Vasin, "Characterization of weakly
-   porous sets via dyadic coverings", arXiv:2407.03675v1, https://arxiv.org/abs/2407.03675.
+   porous sets via dyadic coverings", arXiv:2407.03675v2, https://arxiv.org/abs/2407.03675.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 This module formalizes Vasin's dyadic characterizations of uniformly porous sets in
 `EuclideanSpace ℝ (Fin d)` ($d \ge 1$) and the resulting dyadic Carleson embedding inequalities
-(`main.tex`, `arXiv:2407.03675v1`, Sections 1.5 and 2.5–2.6:
+(`main.tex`, `arXiv:2407.03675v2`, Sections 1.5 and 2.5–2.6:
 Theorem 7 / `cor3` and Corollary 8 / `cor4`), proved under standard Lean axioms, together with
 joint intended-domain non-vacuity witnesses on singletons in every positive dimension and an
 infinite coordinate line in $\mathbb{R}^2$.
@@ -54,7 +54,7 @@ infinite coordinate line in $\mathbb{R}^2$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.03675v1`, Sections 1.5 and 2.5–2.6:
+- `main.tex` (`arXiv:2407.03675v2`, Sections 1.5 and 2.5–2.6:
   Theorem 7 / `\label{cor3}`, Corollary 8 / `\label{cor4}`).
 
 ## Formalization notes

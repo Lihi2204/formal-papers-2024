@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Wright, "Carmichael numbers and
-   least common multiples of $p-1$", arXiv:2409.16397 (v1), https://arxiv.org/abs/2409.16397.
+   least common multiples of $p-1$", arXiv:2409.16397 (v2), https://arxiv.org/abs/2409.16397.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Data.Nat.Squarefree
 # Smooth-Shifted Prime Construction of the Auxiliary Moduli $L_1, L_2$
 
 This module formalizes Sections 3 and 4 of Thomas Wright, *Carmichael numbers and least common
-multiples of $p-1$* (`arXiv:2409.16397v1`, lines 128--202):
+multiples of $p-1$* (`arXiv:2409.16397v2`, lines 128--202):
 
 - **Section 3 (Constructing $L_i$)**:
   - Size bounds on divisors $g \mid J(z)$ with $\omega(g) = \lfloor \log z \rfloor$:

@@ -63,12 +63,26 @@ namespace Papers.arxiv_2408_02826
 @[expose] def subMod (p a b : ℕ) : ℕ :=
   (a % p + p - b % p) % p
 
-private lemma subMod_cast {p : ℕ} (hp : 0 < p) (a b : ℕ) :
+/-- Casting `subMod p a b` to `ZMod p` equals `(a : ZMod p) - (b : ZMod p)`. -/
+theorem subMod_cast {p : ℕ} (hp : 0 < p) (a b : ℕ) :
     ((subMod p a b : ℕ) : ZMod p) = (a : ZMod p) - (b : ZMod p) := by
   have hb : b % p ≤ a % p + p := by
     have hlt : b % p < p := Nat.mod_lt b hp
     omega
   simp only [subMod, ZMod.natCast_mod, Nat.cast_sub hb, Nat.cast_add, ZMod.natCast_self, add_zero]
+
+/-- Factor-ring (`r ∣ p`) cast of `subMod p a b` to `ZMod r`. -/
+theorem subMod_cast_dvd {r p : ℕ} (hr : r ∣ p) (hp : 0 < p) (a b : ℕ) :
+    ((subMod p a b : ℕ) : ZMod r) = (a : ZMod r) - (b : ZMod r) := by
+  have hb : b % p ≤ a % p + p := by
+    have hlt : b % p < p := Nat.mod_lt b hp
+    omega
+  have hpz : (p : ZMod r) = 0 := (ZMod.natCast_eq_zero_iff p r).mpr hr
+  have hmod : ∀ x : ℕ, ((x % p : ℕ) : ZMod r) = (x : ZMod r) := fun x => by
+    have hd : x / p * p + x % p = x := Nat.div_add_mod' x p
+    have hc := congrArg (Nat.cast (R := ZMod r)) hd
+    simpa [hpz] using hc
+  simp only [subMod, hmod, Nat.cast_sub hb, Nat.cast_add, hpz, add_zero]
 
 /-- Jacobian doubling `(X, Y, Z) ↦ 2 (X, Y, Z)` modulo `p` for `y² = x³ + a x + b`. -/
 @[expose] def jacDoubleMod (p a : ℕ) (P : ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ :=
@@ -133,6 +147,32 @@ def JacRepresents {p : ℕ} [Fact p.Prime] (a b : ZMod p)
         ((T.1 : ZMod p) / (T.2.2 : ZMod p) ^ 2) ((T.2.1 : ZMod p) / (T.2.2 : ZMod p) ^ 3),
       P = .some _ _ h
 
+/-- `JacRepresents` when `Z ≡ 0 (mod p)` reduces to `P = 0`. -/
+theorem jacRepresents_of_z_eq_zero {p : ℕ} [Fact p.Prime] {a b : ZMod p}
+    {P : (shortWeierstrassCurve a b).toAffine.Point} {T : ℕ × ℕ × ℕ}
+    (hz : (T.2.2 : ZMod p) = 0) :
+    JacRepresents a b P T ↔ P = 0 := by
+  simp [JacRepresents, hz]
+
+/-- `JacRepresents` when `Z ≢ 0 (mod p)` reduces to affine representation. -/
+theorem jacRepresents_of_z_ne_zero {p : ℕ} [Fact p.Prime] {a b : ZMod p}
+    {P : (shortWeierstrassCurve a b).toAffine.Point} {T : ℕ × ℕ × ℕ}
+    (hz : (T.2.2 : ZMod p) ≠ 0) :
+    JacRepresents a b P T ↔
+      ∃ h : (shortWeierstrassCurve a b).toAffine.Nonsingular
+          ((T.1 : ZMod p) / (T.2.2 : ZMod p) ^ 2) ((T.2.1 : ZMod p) / (T.2.2 : ZMod p) ^ 3),
+        P = .some _ _ h := by
+  simp [JacRepresents, hz]
+
+/-- `JacRepresents` depends only on the `ZMod p` residues of `(X, Y, Z)`. -/
+theorem jacRepresents_congr_zmod {p : ℕ} [Fact p.Prime] {a b : ZMod p}
+    {P : (shortWeierstrassCurve a b).toAffine.Point} {T₁ T₂ : ℕ × ℕ × ℕ}
+    (hx : (T₁.1 : ZMod p) = (T₂.1 : ZMod p))
+    (hy : (T₁.2.1 : ZMod p) = (T₂.2.1 : ZMod p))
+    (hz : (T₁.2.2 : ZMod p) = (T₂.2.2 : ZMod p)) :
+    JacRepresents a b P T₁ ↔ JacRepresents a b P T₂ := by
+  simp only [JacRepresents, hx, hy, hz]
+
 private lemma nat_mod_eq_zero_iff_zmod {p : ℕ} (x : ℕ) :
     x % p = 0 ↔ (x : ZMod p) = 0 := by
   rw [ZMod.natCast_eq_zero_iff, Nat.dvd_iff_mod_eq_zero]
@@ -168,7 +208,8 @@ private lemma shortWeierstrass_slope_self {F : Type*} [Field F] [DecidableEq F] 
   simp only [shortWeierstrassCurve_a₁, shortWeierstrassCurve_a₂, shortWeierstrassCurve_a₄]
   ring_nf
 
-private lemma jacDoubleMod_sound {p : ℕ} [Fact p.Prime] (hp2 : (2 : ZMod p) ≠ 0)
+/-- Soundness of Jacobian doubling `jacDoubleMod` with respect to `JacRepresents`. -/
+theorem jacDoubleMod_sound {p : ℕ} [Fact p.Prime] (hp2 : (2 : ZMod p) ≠ 0)
     (a : ℕ) (b : ZMod p) {P : (shortWeierstrassCurve (a : ZMod p) b).toAffine.Point}
     {T : ℕ × ℕ × ℕ} (hT : JacRepresents (a : ZMod p) b P T) :
     JacRepresents (a : ZMod p) b (P + P) (jacDoubleMod p a T) := by
@@ -276,7 +317,8 @@ private lemma jacDoubleMod_sound {p : ℕ} [Fact p.Prime] (hp2 : (2 : ZMod p) �
     rw [hadd]
     exact WeierstrassCurve.Affine.Point.some.injEq .. |>.mpr ⟨hX3.symm, hY3.symm⟩
 
-private lemma jacAddMod_sound {p : ℕ} [Fact p.Prime] (hp2 : (2 : ZMod p) ≠ 0)
+/-- Soundness of Jacobian addition `jacAddMod` with respect to `JacRepresents`. -/
+theorem jacAddMod_sound {p : ℕ} [Fact p.Prime] (hp2 : (2 : ZMod p) ≠ 0)
     (a : ℕ) (b : ZMod p) {P₁ P₂ : (shortWeierstrassCurve (a : ZMod p) b).toAffine.Point}
     {T₁ T₂ : ℕ × ℕ × ℕ} (hT₁ : JacRepresents (a : ZMod p) b P₁ T₁)
     (hT₂ : JacRepresents (a : ZMod p) b P₂ T₂) :
@@ -637,6 +679,9 @@ theorem jacPow2_certifies_nsmul_eq_zero {p : ℕ} [Fact p.Prime] (hp2 : (2 : ZMo
 @[expose] def subModFast (p a b : ℕ) : ℕ :=
   Nat.mod (Nat.sub (Nat.add (Nat.mod a p) p) (Nat.mod b p)) p
 
+/-- `subModFast` equals `subMod`. -/
+theorem subModFast_eq (p a b : ℕ) : subModFast p a b = subMod p a b := rfl
+
 /-- Low-overhead direct-`Nat` Jacobian doubling matching `jacDoubleMod`. -/
 @[expose] def jacDoubleFast (p a : ℕ) (T : ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ :=
   match T with
@@ -721,7 +766,8 @@ private lemma nat_beq_false_of_ne' {a b : ℕ} (h : a ≠ b) : Nat.beq a b = fal
   | false => rfl
   | true => exact absurd (Nat.eq_of_beq_eq_true hb) h
 
-private lemma jacDoubleFast_eq (p a : ℕ) (T : ℕ × ℕ × ℕ) :
+/-- `jacDoubleFast` equals `jacDoubleMod`. -/
+theorem jacDoubleFast_eq (p a : ℕ) (T : ℕ × ℕ × ℕ) :
     jacDoubleFast p a T = jacDoubleMod p a T := by
   rcases T with ⟨X, Y, Z⟩
   unfold jacDoubleFast jacDoubleMod
@@ -736,6 +782,86 @@ private lemma jacDoubleFast_eq (p a : ℕ) (T : ℕ × ℕ × ℕ) :
       have hnot : ¬ (Z % p = 0 ∨ Y % p = 0) := not_or.mpr ⟨hZ, hY⟩
       simp only [hZb, hYb, hnot, ↓reduceIte]
       rfl
+
+/-- `jacDoubleMod` returns `(0, 1, 0)` when `Z ≡ 0 (mod p)`. -/
+theorem jacDoubleMod_of_z_eq_zero {p a X Y Z : ℕ} (hZ : Z % p = 0) :
+    jacDoubleMod p a (X, Y, Z) = (0, 1, 0) := by
+  unfold jacDoubleMod
+  simp only [hZ, true_or, ↓reduceIte]
+
+/-- `jacDoubleMod` returns `(0, 1, 0)` when `Y ≡ 0 (mod p)`. -/
+theorem jacDoubleMod_of_y_eq_zero {p a X Y Z : ℕ} (hY : Y % p = 0) :
+    jacDoubleMod p a (X, Y, Z) = (0, 1, 0) := by
+  unfold jacDoubleMod
+  simp only [hY, or_true, ↓reduceIte]
+
+/-- Explicit non-branching formula for `jacDoubleMod` when `Z ≢ 0` and `Y ≢ 0 (mod p)`. -/
+theorem jacDoubleMod_of_ne {p a X Y Z : ℕ} (hZ : Z % p ≠ 0) (hY : Y % p ≠ 0) :
+    jacDoubleMod p a (X, Y, Z) =
+      let X' := X % p; let Y' := Y % p; let Z' := Z % p
+      let Y2 := Y' * Y' % p
+      let S := 4 * X' * Y2 % p
+      let X2 := X' * X' % p
+      let Z2 := Z' * Z' % p
+      let Z4 := Z2 * Z2 % p
+      let M := (3 * X2 + a * Z4) % p
+      let X3 := subMod p (M * M % p) (2 * S % p)
+      let Y4 := Y2 * Y2 % p
+      let Y3 := subMod p (M * subMod p S X3 % p) (8 * Y4 % p)
+      let Z3 := 2 * Y' * Z' % p
+      (X3, Y3, Z3) := by
+  have hnot : ¬ (Z % p = 0 ∨ Y % p = 0) := not_or.mpr ⟨hZ, hY⟩
+  unfold jacDoubleMod
+  simp only [hnot, ↓reduceIte]
+
+/-- `jacAddMod` reduces to `jacDoubleMod` when both points have the same affine `(x, y)`. -/
+theorem jacAddMod_of_eq_eq {p a X₁ Y₁ Z₁ X₂ Y₂ Z₂ : ℕ}
+    (hZ₁ : Z₁ % p ≠ 0) (hZ₂ : Z₂ % p ≠ 0)
+    (hU : X₁ % p * (Z₂ % p * (Z₂ % p) % p) % p =
+      X₂ % p * (Z₁ % p * (Z₁ % p) % p) % p)
+    (hS : Y₁ % p * (Z₂ % p * (Z₂ % p) % p * (Z₂ % p) % p) % p =
+      Y₂ % p * (Z₁ % p * (Z₁ % p) % p * (Z₁ % p) % p) % p) :
+    jacAddMod p a (X₁, Y₁, Z₁) (X₂, Y₂, Z₂) =
+      jacDoubleMod p a (X₁ % p, Y₁ % p, Z₁ % p) := by
+  unfold jacAddMod
+  simp only [hZ₁, hZ₂, hU, hS, ↓reduceIte]
+
+/-- `jacAddMod` returns `(0, 1, 0)` when two points have equal `x` and distinct `y`. -/
+theorem jacAddMod_of_eq_ne {p a X₁ Y₁ Z₁ X₂ Y₂ Z₂ : ℕ}
+    (hZ₁ : Z₁ % p ≠ 0) (hZ₂ : Z₂ % p ≠ 0)
+    (hU : X₁ % p * (Z₂ % p * (Z₂ % p) % p) % p =
+      X₂ % p * (Z₁ % p * (Z₁ % p) % p) % p)
+    (hS : Y₁ % p * (Z₂ % p * (Z₂ % p) % p * (Z₂ % p) % p) % p ≠
+      Y₂ % p * (Z₁ % p * (Z₁ % p) % p * (Z₁ % p) % p) % p) :
+    jacAddMod p a (X₁, Y₁, Z₁) (X₂, Y₂, Z₂) = (0, 1, 0) := by
+  unfold jacAddMod
+  simp only [hZ₁, hZ₂, hU, hS, ↓reduceIte]
+
+/-- Explicit non-branching formula for `jacAddMod` when `U₁ ≠ U₂`. -/
+theorem jacAddMod_of_ne {p a X₁ Y₁ Z₁ X₂ Y₂ Z₂ : ℕ}
+    (hZ₁ : Z₁ % p ≠ 0) (hZ₂ : Z₂ % p ≠ 0)
+    (hU : X₁ % p * (Z₂ % p * (Z₂ % p) % p) % p ≠
+      X₂ % p * (Z₁ % p * (Z₁ % p) % p) % p) :
+    jacAddMod p a (X₁, Y₁, Z₁) (X₂, Y₂, Z₂) =
+      let X₁' := X₁ % p; let Y₁' := Y₁ % p; let Z₁' := Z₁ % p
+      let X₂' := X₂ % p; let Y₂' := Y₂ % p; let Z₂' := Z₂ % p
+      let Z1sq := Z₁' * Z₁' % p
+      let Z2sq := Z₂' * Z₂' % p
+      let U₁ := X₁' * Z2sq % p
+      let U₂ := X₂' * Z1sq % p
+      let S₁ := Y₁' * (Z2sq * Z₂' % p) % p
+      let S₂ := Y₂' * (Z1sq * Z₁' % p) % p
+      let H := subMod p U₂ U₁
+      let R := subMod p S₂ S₁
+      let H2 := H * H % p
+      let H3 := H2 * H % p
+      let U1H2 := U₁ * H2 % p
+      let X3 := subMod p (subMod p (R * R % p) H3) (2 * U1H2 % p)
+      let Y3 := subMod p (R * subMod p U1H2 X3 % p) (S₁ * H3 % p)
+      let Z3 := H * Z₁' % p * Z₂' % p
+      (X3, Y3, Z3) := by
+  unfold jacAddMod
+  simp only [hZ₁, hZ₂, hU, ↓reduceIte]
 
 private lemma jacAddFast_eq (p a : ℕ) (T₁ T₂ : ℕ × ℕ × ℕ) :
     jacAddFast p a T₁ T₂ = jacAddMod p a T₁ T₂ := by

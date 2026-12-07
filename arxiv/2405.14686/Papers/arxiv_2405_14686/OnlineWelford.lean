@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Harary, "Efficient algorithms for the
    sensitivities of the Pearson correlation coefficient and its statistical significance to
-   online data", arXiv:2405.14686 (v1), https://arxiv.org/abs/2405.14686. Original paper
+   online data", arXiv:2405.14686 (v3), https://arxiv.org/abs/2405.14686. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,7 +44,7 @@ elementary-operation runtime bounds (`\label{thm:linear}` and its constant-time 
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2405.14686v1`):
+From `main.tex` (`arXiv:2405.14686v3`):
 * `\label{thm:welford}`: `welfordStep`, `welfordAccumulate`, `welfordOnline`,
   `welfordOnline_correct`.
 * `\label{alg}`: `sensitivitiesFromMoments`, `computePrimarySensitivities`.

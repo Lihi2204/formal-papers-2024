@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Debankur Mukherjee, Adam
-   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v1),
+   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v2),
    https://arxiv.org/abs/2411.08355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ two-sided sandwich, and tightness of `acordSigma`, the non-asymptotic and `Θ(D 
 iteration-complexity bounds for `acordKt` and `acordKtSteps` (with the `1 / ε^2` accuracy variant
 and cycle/complete graph witnesses), and general-graph scaling bounds in terms of `G.minDegree`
 and `G.signlessLapSpectralRadius`, from Neelkamal Bhuyan, Debankur Mukherjee, and Adam Wierman,
-*Optimal Decentralized Smoothed Online Convex Optimization*, arXiv:2411.08355v1.
+*Optimal Decentralized Smoothed Online Convex Optimization*, arXiv:2411.08355v2.
 
 ## Main declarations
 
@@ -43,21 +43,20 @@ and `G.signlessLapSpectralRadius`, from Neelkamal Bhuyan, Debankur Mukherjee, an
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2411.08355v1`):
-* Section `\ref{sec: main_results}`, Definition (`main.tex:251-253`):
+From `main.tex` (`arXiv:2411.08355v2`):
+* Section 3.3, Definition 3.6 (`main.tex:251-253`):
   `lt_card_of_isRegularOfDegree`, `three_le_of_isRegularOfDegree`,
   `exists_isRegularOfDegree_not_connected`.
-* Appendix `\ref{appendix_sec: graph_dependence}` (`\eqref{eqn15}`–`\eqref{eqn32}`,
-  `main.tex:1805-1847`): `min_diag_eq_two_mul_add_min_kappa`,
+* Appendix F (`main.tex:1805-1847`): `min_diag_eq_two_mul_add_min_kappa`,
   `acordSigma_eq_four_mul_div_of_isRegularOfDegree`, `acordSigma_homog_le_of_isRegularOfDegree`,
   `le_acordSigma_homog_of_isRegularOfDegree`, `acordSigma_homog_sandwich_of_isRegularOfDegree`,
   `acordSigma_tight_on_isRegularOfDegree`.
-* Theorem `\ref{main_thm:graph_dependence}` (`main.tex:255-258`, `1849-1864`):
+* Theorem 3.7 (`main.tex:255-258`, `1849-1864`):
   `inv_log_acord_sandwich`, `acordKt_regular_nonasymptotic_sandwich`,
   `acordKt_theta_of_isRegularOfDegree`, `acordKtSteps_theta_of_isRegularOfDegree`, `acordKtEps`,
   `acordKtEps_theta_of_isRegularOfDegree`, `acordKtSteps_theta_cycleGraph`,
   `acordKtSteps_theta_completeGraph`.
-* Remark (`main.tex:260-266`) and `\eqref{eqn16}` (`main.tex:1809-1811`):
+* Remark 3.8 (`main.tex:260-266`) and Appendix F (`main.tex:1809-1811`):
   `acordSigma_eq_div_general`, `acordSigma_general_graph_lower_bound`.
 
 ## Formalization Notes

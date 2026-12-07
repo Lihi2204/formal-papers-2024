@@ -17,28 +17,27 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # Blowup Time and Blowup Rate Lower Bounds (Theorem 3.2)
 
-This module formalizes Theorem 3.2 (`\label{xiajie}`) of Shao, Huang, and O'Regan
+This module formalizes Theorem 3.2 of Shao, Huang, and O'Regan
 (`arXiv:2405.11707`): if a weak solution $u$ on $[0, T)$ ($T > 0$) blows up in finite time
 $T$ in the sense that
 $$\lim_{t \to T^-} \left(\int_\Omega |x|^{-s} u^2\,dx + \|\nabla u\|_2^2\right) = \infty,$$
 then:
 1. $T \ge \frac{1}{C_*^p (p - 2)} \left(\int_\Omega \frac{u_0^2}{|x|^s}\,dx +
-   \|\nabla u_0\|_2^2\right)^{\frac{2 - p}{2}}$ (`\label{xiajie}`),
+   \|\nabla u_0\|_2^2\right)^{\frac{2 - p}{2}}$ (Theorem 3.2),
 2. $\int_\Omega \frac{u(t)^2}{|x|^s}\,dx + \|\nabla u(t)\|_2^2 \ge
    \frac{1}{C_*^{2p/(p-2)} (p - 2)^{2/(p-2)}} (T - t)^{-\frac{2}{p - 2}}$ for every
-   $t \in [0, T)$ (`\label{lorate}`).
+   $t \in [0, T)$ (Eq. (3.16)).
 
 ## Main declarations
 
-* `Papers.«arxiv-2405.11707».blowup_lower_bounds`: Theorem 3.2 (`\label{xiajie}`).
+* `Papers.«arxiv-2405.11707».blowup_lower_bounds`: Theorem 3.2.
 
 ## Source correspondence
 
-* `main.tex`: Section 3, Theorem 3.2 (`\label{xiajie}`,
-  `\label{lorate}`).
+* `main.tex`: Section 3, Theorem 3.2, Eq. (3.16).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -202,7 +201,7 @@ private lemma halfEnergyNorm_pos_of_blowup
   have hM_le0 : M⁻¹ ≤ 0 := ge_of_tendsto hpow_tendsto hev_ge
   linarith [inv_pos.2 hM_pos]
 
-/-- Lower bounds on the blowup time and blowup rate (`\label{xiajie}`, `\label{lorate}`): if $u$ is
+/-- Lower bounds on the blowup time and blowup rate (Theorem 3.2, Eq. (3.16)): if $u$ is
 a weak solution on $[0, T)$ ($T > 0$) blowing up in finite time $T$ in the sense that
 $$\lim_{t \to T^-} \left(\int_\Omega \frac{u^2}{|x|^s}\,dx + \|\nabla u\|_2^2\right) = \infty,$$
 then:

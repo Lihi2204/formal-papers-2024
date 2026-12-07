@@ -1,13 +1,15 @@
 # Multirate Time-Integration based on Dynamic ODE Partitioning through Adaptively Refined Meshes for Compressible Fluid Dynamics
 
-Lean 4 formalization of the mathematical foundations, stability polynomial constructions, adaptive mesh refinement (AMR) performance accounting, and fluid dynamics test configurations of Daniel Doehring, Michael Schlottke-Lakemper, Gregor J. Gassner, and Manuel Torrilhon (`arXiv:2403.05144v1`, *Journal of Computational Physics*, 2024).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical foundations, stability polynomial constructions, adaptive mesh refinement (AMR) performance accounting, and fluid dynamics test configurations of Daniel Doehring, Michael Schlottke-Lakemper, Gregor J. Gassner, and Manuel Torrilhon (`arXiv:2403.05144v2`, *Journal of Computational Physics*, 2024).
 
 ## Source & Attribution
 
 - **Title**: *Multirate Time-Integration based on Dynamic ODE Partitioning through Adaptively Refined Meshes for Compressible Fluid Dynamics*
 - **Author(s)**: Daniel Doehring, Michael Schlottke-Lakemper, Gregor J. Gassner, Manuel Torrilhon
 - **Copyright**: Copyright © 2024 Daniel Doehring, Michael Schlottke-Lakemper, Gregor J. Gassner, Manuel Torrilhon (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.05144 (`arXiv:2403.05144v1`); DOI: https://doi.org/10.1016/j.jcp.2024.113223
+- **Source**: https://arxiv.org/abs/2403.05144 (`arXiv:2403.05144v2`); DOI: https://doi.org/10.1016/j.jcp.2024.113223
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -35,7 +37,7 @@ Lean 4 formalization of the mathematical foundations, stability polynomial const
 
 ## Formalization Notes
 
-All items below refer to minor typographical and indexing discrepancies in the compiled source `article.tex` (`arXiv:2403.05144v1`, DOI `10.1016/j.jcp.2024.113223`), each paired with a concrete counterexample/witness and repaired formulation:
+All items below refer to minor typographical and indexing discrepancies in the compiled source `article.tex` (`arXiv:2403.05144v2`, DOI `10.1016/j.jcp.2024.113223`), each paired with a concrete counterexample/witness and repaired formulation:
 
 1. **Kronecker factor ordering in the PRK matrix stability function (Section 2.2, `article.tex:559`)**: The matrix-valued stability function is printed with `(Z^{(r)} \otimes I)` instead of `(I_S \otimes Z^{(r)})` in both `(\boldsymbol b^{(r)} \otimes I)^T (Z^{(r)} \otimes I)` and `(A^{(r)} \otimes I)(Z^{(r)} \otimes I)`, making products dimensionally incompatible with $I_{NS}$ whenever $S \ne N$ and unequal to $A^{(r)} \otimes Z^{(r)}$ when $S = N$. `Papers.arxiv_2403_05144.paperStabFuncPRK_kronecker_discrepancy` in [`PairedExplicitRK.lean`](Papers/arxiv_2403_05144/PairedExplicitRK.lean) witnesses a finite instance ($R = 1, S = N = 2$, $Z = \mathrm{diag}(1, 2)$) where the literal `(Z \otimes I_2)` factors produce `(1, 1)` entry `4`, whereas the repaired Hundsdorfer–Steininger formulas `kroneckerPencil_eq_mul` and `kroneckerStabilityMatrix` in [`MultiratePartitionedRK.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/NumericalAnalysis/TimeIntegration/RungeKutta/MultiratePartitionedRK.lean) using `(I_S \otimes Z^{(r)})` yield `5`.
 2. **Subscript typo in the classic $\{4, 6\}$ P-ERK Butcher tableau (Section 3.1, `article.tex:674`)**: In row $i = 6$ of $A^{(2)}$, the active subdiagonal entry in column $5$ is printed as $a_{6, 4}^{(2)}$ (and column $1$ as $\tfrac{5}{10} - a_{6, 4}^{(2)}$), whereas the subdiagonal pattern $a_{i, i-1}^{(2)}$ has $i - 1 = 5$. `Papers.arxiv_2403_05144.perkClassic46Family` in [`PairedExplicitRK2Stability.lean`](Papers/arxiv_2403_05144/PairedExplicitRK2Stability.lean) places $a_{6, 5}^{(2)}$ in row $6$, column $5$ (and $c_6 - a_{6, 5}^{(2)}$ in column $1$), matching $P_{2; 6}^{(2)}(z)$ in `\label{eq:PERK_StabPolys}` (`perkClassic46Family_properties`).

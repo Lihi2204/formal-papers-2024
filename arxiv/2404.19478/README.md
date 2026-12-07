@@ -1,16 +1,18 @@
-# Non-Gaussian Statistics in Static and Dynamic Galton Boards (`arXiv:2404.19478v1`)
+# Non-Gaussian Statistics in Static and Dynamic Galton Boards (`arXiv:2404.19478v2`)
 
-Lean 4 formalization of **Dhruv Shah, R. K. Shishir, Manjaree, Shreya Pithva, T. Y. Booritth Balaji, and Rahul Agarwal Singh**, *"Non Gaussian statistics in static and dynamic Galton boards"* (titled *"Non-Gaussian statistics in static and dynamic Galton Boards"* in `main.tex`), `arXiv:2404.19478v1`, verified under standard Lean axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Dhruv Shah, R. K. Shishir, Manjaree, Shreya Pithva, T. Y. Booritth Balaji, and Rahul Agarwal Singh**, *"Non Gaussian statistics in static and dynamic Galton boards"* (titled *"Non-Gaussian statistics in static and dynamic Galton Boards"* in `main.tex`), `arXiv:2404.19478v2`, verified under standard Lean axioms.
 
 ## Source & Attribution
 
 - **Title**: Non Gaussian statistics in static and dynamic Galton boards (*Non-Gaussian statistics in static and dynamic Galton Boards* in `main.tex`)
 - **Authors**: Dhruv Shah, R. K. Shishir, Manjaree, Shreya Pithva, T. Y. Booritth Balaji, Rahul Agarwal Singh
 - **Copyright**: Copyright © 2024 Dhruv Shah, R. K. Shishir, Manjaree, Shreya Pithva, T. Y. Booritth Balaji, Rahul Agarwal Singh (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2404.19478 (`arXiv:2404.19478v1`, submitted 2024-04-30)
+- **Source**: https://arxiv.org/abs/2404.19478 (`arXiv:2404.19478v2`, submitted 2024-04-30)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/; full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is provided "as-is" without warranties or conditions of any kind, as set forth in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 source files (`Papers/arxiv-2404.19478.lean` and `Papers/arxiv-2404.19478/*.lean`) and this `README.md` are an AI-generated Lean 4 formalization and accompanying mathematical documentation adapted from `arXiv:2404.19478v1`, translating the paper's probabilistic models, equations, and derivations into machine-checked definitions and theorems (including formal repairs and counterexamples for minor algebraic misprints noted below). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 source files (`Papers/arxiv-2404.19478.lean` and `Papers/arxiv-2404.19478/*.lean`) and this `README.md` are an AI-generated Lean 4 formalization and accompanying mathematical documentation adapted from `arXiv:2404.19478v2`, translating the paper's probabilistic models, equations, and derivations into machine-checked definitions and theorems (including formal repairs and counterexamples for minor algebraic misprints noted below). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 

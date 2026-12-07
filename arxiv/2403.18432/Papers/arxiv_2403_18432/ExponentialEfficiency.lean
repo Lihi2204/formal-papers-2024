@@ -24,7 +24,7 @@ joint-hypothesis benchmarks for univariate Poisson regression subsampling.
 
 From `ManuskriptPoisson.tex`:
 
-- Section 4, Example 4.1 (`\label{example:Exp-Eff}`, lines 723–801):
+- Section 4, Example 4.1 (lines 723–801):
   `dEfficiency_exp_uniformSubsampling_scale_ratio`, `dEfficiency_exp_oneSidedDesign_scale_ratio`,
   `dEfficiency_exp_twoSidedDesign_scale_ratio`, `dEfficiency_exp_misspecified_scale_ratio`,
   `tendsto_dEfficiency_exp_uniformSubsampling_atBot`,

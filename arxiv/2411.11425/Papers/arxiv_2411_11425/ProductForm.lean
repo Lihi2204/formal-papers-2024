@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Frank Redig and Berend van Tol,
-"Non-equilibrium steady states with a spatial Markov structure", arXiv:2411.11425 (v1),
+"Non-equilibrium steady states with a spatial Markov structure", arXiv:2411.11425 (v2),
 https://arxiv.org/abs/2411.11425. Original paper copyright (c) 2025 Frank Redig and
 Berend van Tol, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -24,7 +24,7 @@ import Mathlib.Tactic.TFAE
 # Product Form and Marginal Symmetry for Two-Sided Markov Families
 
 This module formalizes Subsections 2.1–2.2 (lines 281–414) of Frank Redig and Berend van Tol,
-*"Non-equilibrium steady states with a spatial Markov structure"* (`arXiv:2411.11425v1`), under
+*"Non-equilibrium steady states with a spatial Markov structure"* (`arXiv:2411.11425v2`), under
 standard Lean axioms:
 
 * **Proposition 2.4** (`IsSiteDensityFamily.hasTwoSidedMarkovEq_tfae`, `isTwoSidedMarkov_tfae`):

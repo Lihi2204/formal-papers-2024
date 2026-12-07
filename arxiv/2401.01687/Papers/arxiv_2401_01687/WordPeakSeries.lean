@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walaa Asakly and Noor Kezil,
-   "Counting symmetric and non-symmetric peaks in a set partition", arXiv:2401.01687 (v1),
+   "Counting symmetric and non-symmetric peaks in a set partition", arXiv:2401.01687 (v3),
    https://arxiv.org/abs/2401.01687. Original paper copyright (c) 2024 Walaa Asakly and
    Noor Kezil, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5 of CC BY 4.0,
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Word-Peak Generating Series: Paper Recurrences and Exact Transfer Matrices
 
-Formalizes the word-peak generating series over $[k]^n$ for `arXiv:2401.01687v1`:
+Formalizes the word-peak generating series over $[k]^n$ for `arXiv:2401.01687v3`:
 
 - **Paper's rational recurrences**: `paperWordSymPeakSeries` ($W_j(x, q)$) and
   `paperWordNonSymPeakSeries` ($\widetilde{W}_j(x, q)$), field-inverse

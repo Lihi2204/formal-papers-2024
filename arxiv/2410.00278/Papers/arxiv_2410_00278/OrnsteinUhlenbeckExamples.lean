@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 # Exact 1D Ornstein–Uhlenbeck Calculations, Table C.1 Instantiations, and Discrepancy Witnesses
 
 This module formalizes Appendix C.1 (`\label{appendix:weight_num_ill}` and
-`\label{table:weights_num_illustration}`) of `arXiv:2410.00278v1` for the canonical stationary
+`\label{table:weights_num_illustration}`) of `arXiv:2410.00278v2` for the canonical stationary
 one-dimensional Ornstein–Uhlenbeck diffusion `ouDiffusion` under standard Lean axioms, together
 with explicit counterexample witnesses on `ouDiffusion` documenting the sharp boundary conditions
 for Proposition 2.4 (`\eqref{eq:prop_HE_bias_statement}`) and Lemma A.1 (`\eqref{eq:statement}`):
@@ -48,7 +48,7 @@ for Proposition 2.4 (`\eqref{eq:prop_HE_bias_statement}`) and Lemma A.1 (`\eqref
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.00278v1`), Appendix C.1 (`\label{appendix:weight_num_ill}`,
+* `main.tex` (`arXiv:2410.00278v2`), Appendix C.1 (`\label{appendix:weight_num_ill}`,
   `\label{table:weights_num_illustration}`, lines 2354–2449), Section 2
   (`\eqref{eq:prop_HE_bias_statement}`, line 748), and Appendix A (`\eqref{eq:statement}`,
   line 1956).

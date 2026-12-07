@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muthu Chidambaram, Rong Ge, "Reassessing
    How to Compare and Improve the Calibration of Machine Learning Models", arXiv:2406.04068
-   (v1), https://arxiv.org/abs/2406.04068v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.04068v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,16 +24,16 @@ import Mathlib.Probability.StrongLaw
 # Consistency of the Plugin Bregman Calibration Estimator (`consistthm`, `consistencyprop`)
 
 This module formalizes Section 4.2 (`consistencyprop`) and Appendix C (`consistthm`,
-`\eqref{plugin}`, `\eqref{finalconverge}`) of Chidambaram and Ge (2024) (`arXiv:2406.04068v1`):
+Eq. (C.3), Eq. (C.4)) of Chidambaram and Ge (2024) (`arXiv:2406.04068v2`):
 
 1. `pluginBregmanECE`: the 1D Nadaraya–Watson plugin Bregman confidence calibration estimator
-   `\eqref{plugin}`, together with `pluginBregmanECE_def` and measurability / a.e. strong
+   Eq. (C.3), together with `pluginBregmanECE_def` and measurability / a.e. strong
    measurability results (`measurable_pluginBregmanECE`, `aestronglyMeasurable_pluginBregmanECE`).
 2. `tendsto_ae_pluginBregmanECE`: almost sure consistency of `pluginBregmanECE` under the infinite
    i.i.d. product measure `Measure.infinitePi`, combining `theoremdevroye_interval_real`, uniform
    continuity of `ψ` on `[0, 1]`, the strong law of large numbers (`strong_law_ae_real`), and
    covariance matching (`integral_fderiv_condExp_eq`).
-3. `consistthm` (`\eqref{finalconverge}`) and `consistthm_of_contDiff`: convergence in probability
+3. `consistthm` (Eq. (C.4)) and `consistthm_of_contDiff`: convergence in probability
    (`TendstoInMeasure`) under standard Lean axioms.
 4. `consistthm_brier`, `consistthm_kl_bounded_interior`, and `consistencyprop`: concrete
    instantiations for Brier score (`ψ(t) = t^2`), binary KL / logistic loss
@@ -50,7 +50,7 @@ namespace Papers.arxiv_2406_04068
 
 section PluginEstimator
 
-/-- Plugin Bregman confidence calibration estimator `\eqref{plugin}` using the 1D Nadaraya–Watson
+/-- Plugin Bregman confidence calibration estimator Eq. (C.3) using the 1D Nadaraya–Watson
 kernel regression estimate $\hat{m}_{\sigma}(h(g(x_i)))$:
 $$\hat{d}_{\varphi, n} = \frac{1}{n} \sum_{i = 1}^n \Bigl(
   \varphi\bigl(\hat{m}_{\sigma}(h(g(x_i)))\bigr) - \varphi\bigl(h(g(x_i))\bigr)
@@ -505,7 +505,7 @@ private lemma integral_bregman_condExp_eq_expanded {Ω : Type*} [MeasurableSpace
     rw [ha, hb, heq, hc]
   rw [hRHS_congr, hLHS_split, hRHS_split, hψm_eq_E, hcov_mul]
 
-/-- **Almost sure plugin Bregman ECE consistency** (`\eqref{finalconverge}`): under
+/-- **Almost sure plugin Bregman ECE consistency** (Eq. (C.4)): under
 `IsPaperKernel1D K`, bandwidth conditions `σ_n → 0` and `n σ_n² / log n → ∞`, interval support
 `[a, b] ⊆ [0, 1]` with density bounded below by `c₀ > 0`, continuous conditional accuracy `m_acc`
 on `[a, b]`, and a potential `ψ` continuous on `[0, 1]` with `deriv ψ (h(g(X)))` integrable, the
@@ -685,7 +685,7 @@ theorem tendsto_ae_pluginBregmanECE {Ω α : Type*} [MeasurableSpace Ω] [Measur
   rw [Set.piecewise_eq_of_mem _ _ _ hm_01, Set.piecewise_eq_of_mem _ _ _ hi_01]
   ring
 
-/-- **Theorem `consistthm`** (`\eqref{finalconverge}`): under the assumptions of
+/-- **Theorem `consistthm`** (Eq. (C.4)): under the assumptions of
 `tendsto_ae_pluginBregmanECE`, the plugin Bregman calibration estimator `pluginBregmanECE`
 converges in probability (`TendstoInMeasure` on `Measure.infinitePi (fun _ ↦ μ)`) to
 `𝔼[d_ψ(𝔼[1_{Y = c(g(X))} | h(g(X))], h(g(X)))]`, under standard Lean axioms. -/

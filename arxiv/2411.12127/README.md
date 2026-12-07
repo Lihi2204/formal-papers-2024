@@ -1,8 +1,10 @@
-# Fine-Grained Uncertainty Quantification via Collisions (`arXiv:2411.12127v1`)
+# Fine-Grained Uncertainty Quantification via Collisions (`arXiv:2411.12127v5`)
+
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record two mathematical discrepancies identified in `main.tex` (`arXiv:2411.12127v1`, *"Fine-Grained Uncertainty Quantification via Collisions"*, Jesse Friedbaum, Sudarshan Adiga, Ravi Tandon) during formalization, along with formalized counterexamples on genuine probability spaces and sharp amended theorems in `Papers/arxiv_2411_12127/PosteriorEstimation.lean`.
+The notes below record two mathematical discrepancies identified in `main.tex` (`arXiv:2411.12127v5`, *"Fine-Grained Uncertainty Quantification via Collisions"*, Jesse Friedbaum, Sudarshan Adiga, Ravi Tandon) during formalization, along with formalized counterexamples on genuine probability spaces and sharp amended theorems in `Papers/arxiv_2411_12127/PosteriorEstimation.lean`.
 
 ### 1. Within-Class Empirical Risk Normalization and Contrastive PAC Deviation Rate (Section 3.2, Eq. (33) and Theorem 2)
 
@@ -41,14 +43,14 @@ The notes below record two mathematical discrepancies identified in `main.tex` (
 - **Title**: *Fine-Grained Uncertainty Quantification via Collisions*
 - **Author(s)**: Jesse Friedbaum, Sudarshan Adiga, Ravi Tandon
 - **Copyright**: Copyright © 2026 Jesse Friedbaum, Sudarshan Adiga, Ravi Tandon (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.12127 (`arXiv:2411.12127v1`); DOI: https://doi.org/10.1109/tit.2026.3675977; IEEE Transactions on Information Theory
+- **Source**: https://arxiv.org/abs/2411.12127 (`arXiv:2411.12127v5`); DOI: https://doi.org/10.1109/tit.2026.3675977; IEEE Transactions on Information Theory
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of the mathematical definitions, propositions, lemmas, theorems, algorithms, and analytical Gaussian case studies in Jesse Friedbaum, Sudarshan Adiga, and Ravi Tandon, *"Fine-Grained Uncertainty Quantification via Collisions"* (`arXiv:2411.12127v1`, `main.tex`). All declarations are encapsulated inside `namespace Papers.arxiv_2411_12127` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory contains a complete, `sorry`-free Lean 4 formalization of the mathematical definitions, propositions, lemmas, theorems, algorithms, and analytical Gaussian case studies in Jesse Friedbaum, Sudarshan Adiga, and Ravi Tandon, *"Fine-Grained Uncertainty Quantification via Collisions"* (`arXiv:2411.12127v5`, `main.tex`). All declarations are encapsulated inside `namespace Papers.arxiv_2411_12127` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## File Structure
 
@@ -59,7 +61,7 @@ This directory contains a complete, `sorry`-free Lean 4 formalization of the mat
 - `Papers/arxiv_2411_12127/ContrastiveEstimation.lean` — Row Gramian Fubini and pairwise Bayes classifier expectations, contrastive difference dataset cardinality $n^2$ and $1 - 1/K$ class imbalance (`differenceTrainingData_card`, `balanced_differenceTrainingData_zero_proportion`), population and empirical contrastive risks, unbiasedness of empirical row Gramians (`integral_empiricalGramianStratified_eq_of_posteriorSim`), and global minimizer uniqueness for Frobenius Gramian recovery (`unique_minimizer_gramianFitObjective_of_uniform`, Algorithm 1).
 - `Papers/arxiv_2411_12127/PosteriorEstimation.lean` — Calibration insufficiency (`isWellCalibrated_const_classPrior`, `const_classPrior_ne_posteriorProb_nonUniformMeasureThree`), expected similarity vector estimator (`expectedSimVec_eq_collisionMatrix_mulVec`, `measureReal_abs_empiricalSimVec_sub_le_ge`), Theorem 3 (`posteriorProb_eq_inv_collisionMatrix_mulVec`), Algorithm 2 (`estimatePosterior`), Varah $\ell_\infty$ conditioning (`collisionMatrix_linfty_opNorm_inv_le`, `collisionMatrix_linftyCondNumber_le`), amended Lemma 2 perturbation bound (`posterior_estimate_error_bound`), amended Theorem 2 PAC generalization bounds (`contrastive_pac_bound_finite`, `contrastive_pac_bound_covering`), and formalized counterexamples (`erratum_rawContrastiveEmpiricalRisk_singular_and_biased`, `erratum_pac_rate_counterexample`, `erratum_lemma_error_bound_counterexamples`).
 - `Papers/arxiv_2411_12127/GaussianWitnesses.lean` — Univariate symmetric Gaussians $\mathcal{N}(\pm \mu, 1)$ (hyperbolic-secant integral representation, $S_{0, 1}(0) = 1/2$, and $0 < S_{0, 1}(\mu) < 1/2$ for $\mu \ne 0$), multivariate isotropic Gaussian mixtures $\mathcal{N}(\mu_k, I_d)$ and Synthetic Scenario A ($d = 4, K = 3$), and a concrete well-separated 4D 3-class Gaussian mixture (`joint_main_theorems_witness`) jointly satisfying the hypotheses and conclusions of the main recovery, estimation, perturbation, and PAC theorems.
-- `## Formalization Notes` — Detailed summary of the two formalization notes in `arXiv:2411.12127v1` and their formalized counterexamples and repairs.
+- `## Formalization Notes` — Detailed summary of the two formalization notes in `arXiv:2411.12127v5` and their formalized counterexamples and repairs.
 
 ## Source Correspondence
 

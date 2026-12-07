@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aryeh Kontorovich, Ariel Avital, "Sharp
-   bounds on aggregate expert error", arXiv:2407.16642 (v1), https://arxiv.org/abs/2407.16642v1.
+   bounds on aggregate expert error", arXiv:2407.16642 (v4), https://arxiv.org/abs/2407.16642v4.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Lower Bounds on Bayes-Optimal Aggregate Expert Error
 
 Formalizes the information-theoretic and harmonic-mean lower bounds on the Bayes-optimal
-aggregate expert error probability from Kontorovich and Avital (`arXiv:2407.16642v1`, Section 3
+aggregate expert error probability from Kontorovich and Avital (`arXiv:2407.16642v4`, Section 3
 and Sections 4.3–4.5), under standard Lean axioms.
 
 ## Main declarations

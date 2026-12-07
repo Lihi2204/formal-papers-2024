@@ -11,12 +11,14 @@ module
 -/
 
 public import Papers.arxiv_2411_03046.AlgebraCohomology
-public import Papers.arxiv_2411_03046.ModulesBasic
+public import Papers.arxiv_2411_03046.ModuleDefs
+
+import Papers.arxiv_2411_03046.ModulesBasic
 
 /-!
 # Cohomology Modules of Weighted Differential Poisson Modules
 
-This module formalizes the cohomology module construction (`pro:coho-module`, Section 2.2 of
+This module formalizes the cohomology module construction (Proposition 2.20, Section 2.2 of
 `arXiv:2411.03046v1`) for left `λ`-differential Poisson (`λ`-DP) and modified `λ`-differential
 Poisson (`λ`-mDP) modules over `(A, B, dA)`, together with functoriality, isomorphism invariance,
 counterexamples for the omitted complex hypotheses, and the shifted `λ`-mDP module cohomology
@@ -36,7 +38,7 @@ construction, proved under standard Lean axioms:
 - Counterexamples showing that (i) even when `dA^2 = 0` holds, `IsLeftLambdaDPMod (0 : K)` does not
   imply `dM^2 = 0` or `im dM ≤ ker dM`, and (ii) for `lam ≠ 0`, `IsLeftModLambdaDiffMod lam 0 0`
   cannot hold on any nontrivial module over a unital algebra; paired with a non-vacuity witness on
-  the regular module of `MvPolynomial (Unit ⊕ Unit) K ⊗[K] TrivSqZeroExt K (K × K)`.
+  the regular module of `MvPolynomial (Fin 1 ⊕ Fin 1) K ⊗[K] TrivSqZeroExt K (K × K)`.
 
 ## Main declarations
 
@@ -54,12 +56,12 @@ construction, proved under standard Lean axioms:
 ## Source correspondence
 
 From `main.tex` (`arXiv:2411.03046v1`):
-- Section 2.2 (`main.tex:1266-1278`): Proposition 2.18, `\label{pro:coho-module}` (cohomology
-  `λ`-DP and `λ`-mDP modules over `H(A)` and isomorphism invariance).
+- Section 2.2 (`main.tex:1266-1278`): Proposition 2.20 (cohomology `λ`-DP and `λ`-mDP modules
+  over `H(A)` and isomorphism invariance).
 
 ## Formalization Notes
 
-See `README.md#formalization-notes`. Proposition `\label{pro:coho-module}` omits the complex
+See `README.md#formalization-notes`. Proposition 2.20 omits the complex
 hypotheses `dA^2 = 0` and `dM^2 = 0` and writes formulas for all `a ∈ A`, `m ∈ M` rather than
 `a ∈ ker dA`, `m ∈ ker dM`; moreover, in the modified case `lam ≠ 0`, `dA^2 = 0` fails on every
 nontrivial unital algebra and zero differentials on nontrivial `(H(A), H(M))` violate the module
@@ -1226,6 +1228,10 @@ theorem exists_isLeftLambdaDPMod_zero_comp_ne_zero (K : Type*) [Field K] [CharZe
     rw [Polynomial.derivative_X_pow, Polynomial.derivative_mul, Polynomial.derivative_C,
       zero_mul, zero_add, show (2 : ℕ) - 1 = 1 from rfl, pow_one, Polynomial.derivative_X,
       mul_one, Nat.cast_ofNat, Polynomial.C_ofNat]
+  have h2ne0 : (2 : Polynomial K) ≠ 0 := fun h ↦ by
+    have hev := congrArg (Polynomial.eval (0 : K)) h
+    simp only [Polynomial.eval_ofNat, Polynomial.eval_zero] at hev
+    exact two_ne_zero hev
   refine ⟨?_, by simp [dA], ?_, fun hcomp ↦ ?_, Polynomial.X ^ 2, fun hmem ↦ ?_⟩
   · rw [isLambdaDP_iff]
     exact ⟨LinearMap.isPoissonBracket_zero, isLambdaDiffOp_zero 0,
@@ -1236,15 +1242,8 @@ theorem exists_isLeftLambdaDPMod_zero_comp_ne_zero (K : Type*) [Field K] [CharZe
       (0 : K) • (0 • Polynomial.derivative p)
     rw [map_smul, zero_smul, zero_add, zero_smul, add_zero]
   · have h2 := LinearMap.congr_fun hcomp (Polynomial.X ^ 2)
-    rw [LinearMap.comp_apply, LinearMap.zero_apply, hdd] at h2
-    have hev := congrArg (Polynomial.eval (0 : K)) h2
-    simp only [Polynomial.eval_ofNat, Polynomial.eval_zero] at hev
-    exact two_ne_zero hev
-  · rw [LinearMap.mem_ker] at hmem
-    rw [hdd] at hmem
-    have hev := congrArg (Polynomial.eval (0 : K)) hmem
-    simp only [Polynomial.eval_ofNat, Polynomial.eval_zero] at hev
-    exact two_ne_zero hev
+    rw [LinearMap.comp_apply, LinearMap.zero_apply, hdd] at h2; exact h2ne0 h2
+  · rw [LinearMap.mem_ker, hdd] at hmem; exact h2ne0 hmem
 
 /-- Obstruction showing why naive zero-differential module cohomology fails in the modified `λ`-DP
 case for `lam ≠ 0` over any field `K`: for any nontrivial unital `K`-algebra `HA` and nontrivial
@@ -1261,8 +1260,7 @@ theorem not_cohoMod_modLambdaDP_naive (K : Type*) [Field K] {A : Type*} [CommRin
         [Module HA HM] [Nontrivial HM],
         ¬ IsLeftModLambdaDiffMod lam (0 : HA →ₗ[K] HA) (0 : HM →ₗ[K] HM) := by
   have hdA : IsModLambdaDiffOp lam dA := by
-    rw [isModLambdaDiffOp_iff]
-    intro a b
+    rw [isModLambdaDiffOp_iff]; intro a b
     simpa only [smul_eq_mul] using
       (isLeftModLambdaDiffMod_iff lam dA dA).mp ((isLeftModLambdaDPMod_iff lam B dA B dA).mp h).2.1
         a b
@@ -1274,10 +1272,8 @@ theorem not_cohoMod_modLambdaDP_naive (K : Type*) [Field K] {A : Type*} [CommRin
   have h2ne : (lam * lam) • (1 : A) ≠ 0 := fun hz ↦
     one_ne_zero ((smul_eq_zero.mp hz).resolve_left (mul_ne_zero hlam hlam))
   refine ⟨hdd1, fun hcomp ↦ h2ne ?_, fun hker ↦ h1ne ?_, fun HA _ _ HM _ _ _ _ hmod ↦ ?_⟩
-  · have := LinearMap.congr_fun hcomp 1
-    rwa [LinearMap.zero_apply, hdd1] at this
-  · rw [LinearMap.mem_ker, hd1, neg_eq_zero] at hker
-    exact hker
+  · have := LinearMap.congr_fun hcomp 1; rwa [LinearMap.zero_apply, hdd1] at this
+  · rw [LinearMap.mem_ker, hd1, neg_eq_zero] at hker; exact hker
   · obtain ⟨z, hz⟩ := exists_ne (0 : HM)
     have h0 := (isLeftModLambdaDiffMod_iff lam (0 : HA →ₗ[K] HA) (0 : HM →ₗ[K] HM)).mp hmod 1 z
     simp only [LinearMap.zero_apply, zero_smul, one_smul, zero_add] at h0
@@ -1289,12 +1285,11 @@ private def tszeModDiff (K : Type*) [Field K] :
   map_add' _ _ := TrivSqZeroExt.ext (by simp) (Prod.ext (by simp) (by simp))
   map_smul' _ _ := TrivSqZeroExt.ext (by simp) (Prod.ext (by simp) (by simp))
 
-private lemma tszeModDiff_apply (K : Type*) [Field K] (x : TrivSqZeroExt K (K × K)) :
+private lemma tszeModDiff_apply {K : Type*} [Field K] (x : TrivSqZeroExt K (K × K)) :
     tszeModDiff K x = TrivSqZeroExt.inr (0, x.snd.1) := rfl
 
 private lemma tszeModDiff_isDiffOp (K : Type*) [Field K] : IsDiffOp (tszeModDiff K) := by
-  rw [isDiffOp_iff]
-  intro x y
+  rw [isDiffOp_iff]; intro x y
   refine TrivSqZeroExt.ext (by simp [tszeModDiff_apply])
     (Prod.ext (by simp [tszeModDiff_apply, op_smul_eq_smul]) ?_)
   simp only [tszeModDiff_apply, TrivSqZeroExt.snd_inr, TrivSqZeroExt.snd_mul,
@@ -1307,6 +1302,147 @@ private lemma tszeModDiff_comp_self (K : Type*) [Field K] :
   LinearMap.ext fun _ ↦ TrivSqZeroExt.ext (by simp [tszeModDiff_apply])
     (Prod.ext (by simp [tszeModDiff_apply]) (by simp [tszeModDiff_apply]))
 
+private noncomputable def darTSZEDiff (K : Type*) [Field K] (lam : K) :
+    (MvPolynomial (Fin 1 ⊕ Fin 1) K ⊗[K] TrivSqZeroExt K (K × K)) →ₗ[K]
+      (MvPolynomial (Fin 1 ⊕ Fin 1) K ⊗[K] TrivSqZeroExt K (K × K)) :=
+  tensorModLambdaDiffMap lam (-(lam • LinearMap.id)) (tszeModDiff K - lam • LinearMap.id)
+
+private lemma darTSZEDiff_isModLambdaDP (K : Type*) [Field K] (lam : K) :
+    IsModLambdaDP lam
+      ((MvPolynomial.darbouxBracket K (Fin 1)).tensorPoisson
+        (0 : TrivSqZeroExt K (K × K) →ₗ[K] TrivSqZeroExt K (K × K) →ₗ[K]
+          TrivSqZeroExt K (K × K)))
+      (darTSZEDiff K lam) := by
+  have h1 : IsModLambdaDP lam (MvPolynomial.darbouxBracket K (Fin 1)) (-(lam • LinearMap.id)) := by
+    rw [isModLambdaDP_iff_add_smul_id, neg_add_cancel]
+    exact (isLambdaDP_iff _ _ _).mpr ⟨MvPolynomial.isPoissonBracket_darbouxBracket K (Fin 1),
+      isLambdaDiffOp_zero 0, (isLambdaDiffBracket_iff _ _ _).mpr fun _ _ ↦ by simp⟩
+  have h2 : IsModLambdaDP lam
+      (0 : TrivSqZeroExt K (K × K) →ₗ[K] TrivSqZeroExt K (K × K) →ₗ[K] TrivSqZeroExt K (K × K))
+      (tszeModDiff K - lam • LinearMap.id) := by
+    rw [isModLambdaDP_iff_add_smul_id, sub_add_cancel]
+    exact (isLambdaDP_iff _ _ _).mpr ⟨LinearMap.isPoissonBracket_zero,
+      (isDiffOp_def (tszeModDiff K)).mp (tszeModDiff_isDiffOp K),
+      (isLambdaDiffBracket_iff _ _ _).mpr fun _ _ ↦ by simp⟩
+  exact IsModLambdaDP.tensor h1 h2
+
+private lemma darTSZEDiff_shift (K : Type*) [Field K] (lam : K) :
+    darTSZEDiff K lam + lam • LinearMap.id =
+      TensorProduct.map (LinearMap.id : MvPolynomial (Fin 1 ⊕ Fin 1) K →ₗ[K] _)
+        (tszeModDiff K) := by
+  apply TensorProduct.ext'; intro p u
+  simp only [darTSZEDiff, tensorModLambdaDiffMap_add_smul_id, neg_add_cancel, sub_add_cancel,
+    tensorLambdaDiffMap_tmul, LinearMap.zero_apply, TensorProduct.zero_tmul, zero_smul,
+    add_zero, zero_add, TensorProduct.map_tmul, LinearMap.id_apply]
+
+private lemma darTSZEDiff_shift2 (K : Type*) [Field K] (lam : K) :
+    (darTSZEDiff K lam + lam • LinearMap.id) ∘ₗ
+      (darTSZEDiff K lam + lam • LinearMap.id) = 0 := by
+  rw [darTSZEDiff_shift]; apply TensorProduct.ext'; intro p u
+  simp only [LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.id_apply, LinearMap.zero_apply]
+  rw [← LinearMap.comp_apply (f := tszeModDiff K), tszeModDiff_comp_self K,
+    LinearMap.zero_apply, TensorProduct.tmul_zero]
+
+private lemma darTSZEDiff_ne_neg_smul {K : Type*} [Field K] (lam : K) :
+    let P := MvPolynomial (Fin 1 ⊕ Fin 1) K
+    let T := TrivSqZeroExt K (K × K)
+    darTSZEDiff K lam ≠ -(lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))) := by
+  intro P T hd_scal
+  let evalSnd2 : (P ⊗[K] T) →ₗ[K] K := (Algebra.TensorProduct.lid K K).toLinearMap ∘ₗ
+    TensorProduct.map (MvPolynomial.aeval (fun _ : Fin 1 ⊕ Fin 1 ↦ (0 : K))).toLinearMap
+      ((LinearMap.snd K K K) ∘ₗ TrivSqZeroExt.sndHom K (K × K))
+  have hw : (darTSZEDiff K lam + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T)))
+      ((1 : P) ⊗ₜ[K] TrivSqZeroExt.inr ((1 : K), (0 : K))) =
+      (1 : P) ⊗ₜ[K] TrivSqZeroExt.inr ((0 : K), (1 : K)) := by
+    rw [darTSZEDiff_shift, TensorProduct.map_tmul, LinearMap.id_apply, tszeModDiff_apply,
+      TrivSqZeroExt.snd_inr]
+  have h0 : (darTSZEDiff K lam + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T)))
+      ((1 : P) ⊗ₜ[K] TrivSqZeroExt.inr ((1 : K), (0 : K))) = 0 := by
+    have := LinearMap.congr_fun
+      (congrArg (· + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))) hd_scal)
+      ((1 : P) ⊗ₜ[K] TrivSqZeroExt.inr ((1 : K), (0 : K)))
+    rwa [neg_add_cancel, LinearMap.zero_apply] at this
+  have hev := congrArg evalSnd2 (hw.symm.trans h0)
+  have hlhs : evalSnd2 ((1 : P) ⊗ₜ[K] TrivSqZeroExt.inr ((0 : K), (1 : K))) = (1 : K) := by
+    simp only [evalSnd2, LinearMap.comp_apply, TensorProduct.map_tmul, AlgHom.toLinearMap_apply,
+      map_one, LinearMap.snd_apply, LinearEquiv.coe_toLinearMap]
+    exact (Algebra.TensorProduct.lid_tmul (1 : K) 1).trans (mul_one 1)
+  rw [hlhs, map_zero] at hev; exact one_ne_zero hev
+
+private lemma darTSZEDiff_coho_witness {K : Type*} [Field K] {lam : K} (hlam : lam ≠ 0) :
+    let P := MvPolynomial (Fin 1 ⊕ Fin 1) K
+    let T := TrivSqZeroExt K (K × K)
+    let B : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T) →ₗ[K] (P ⊗[K] T) :=
+      (MvPolynomial.darbouxBracket K (Fin 1)).tensorPoisson (0 : T →ₗ[K] T →ₗ[K] T)
+    let d := darTSZEDiff K lam
+    let hmDP := darTSZEDiff_isModLambdaDP K lam
+    let hMod := hmDP.isLeftModLambdaDPMod_self
+    let hShift2 := darTSZEDiff_shift2 K lam
+    Nontrivial (modCohomologyModule lam d d ((isModLambdaDP_iff lam B d).mp hmDP).2.1
+      ((isLeftModLambdaDPMod_iff lam B d B d).mp hMod).2.1 hShift2) ∧
+      modCohomologyConn lam d B d ((isModLambdaDP_iff lam B d).mp hmDP).2.1 hShift2
+        ((isLeftModLambdaDPMod_iff lam B d B d).mp hMod).2.1
+        ((isLeftModLambdaDPMod_iff lam B d B d).mp hMod).2.2 hShift2 ≠ 0 ∧
+      modCohomologyModDiff lam d d ((isModLambdaDP_iff lam B d).mp hmDP).2.1
+        ((isLeftModLambdaDPMod_iff lam B d B d).mp hMod).2.1 hShift2 ≠ 0 := by
+  intro P T B d hmDP hMod hShift2
+  let counit : (P ⊗[K] T) →ₐ[K] P := Algebra.TensorProduct.lift (AlgHom.id K P)
+    ((Algebra.ofId K P).comp (TrivSqZeroExt.fstHom K K (K × K))) (fun _ _ ↦ Commute.all _ _)
+  have hcounit_tmul (p : P) (u : T) : counit (p ⊗ₜ[K] u) = p * algebraMap K P u.fst :=
+    Algebra.TensorProduct.lift_tmul _ _ _ p u
+  have hcounit_shift (z : P ⊗[K] T) :
+      counit ((d + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))) z) = 0 := by
+    rw [darTSZEDiff_shift]
+    induction z using TensorProduct.inductionOn with
+    | tmul p u =>
+      change counit (p ⊗ₜ[K] tszeModDiff K u) = 0
+      rw [hcounit_tmul, tszeModDiff_apply, TrivSqZeroExt.fst_inr, map_zero, mul_zero]
+    | add z₁ z₂ ih₁ ih₂ => simp only [map_add, ih₁, ih₂, add_zero]
+  have hdA := ((isModLambdaDP_iff lam B d).mp hmDP).2.1
+  have hModDiff := ((isLeftModLambdaDPMod_iff lam B d B d).mp hMod).2.1
+  let HM := modCohomologyModule lam d d hdA hModDiff hShift2
+  let dShift : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T) :=
+    d + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))
+  let hdShift := (isModLambdaDiffOp_iff_add_smul_id lam d).mp hdA
+  let hModShift := (isLeftModLambdaDiffMod_iff_add_smul_id lam d d).mp hModDiff
+  let π : HM →ₗ[K] P := cohomologyModLiftQ (counit.toLinearMap ∘ₗ
+      (kerDiffModSubmodule (0 : K) dShift dShift hdShift hModShift).subtype.restrictScalars K)
+    fun m hm ↦ by
+      obtain ⟨z, hz⟩ :=
+        (mem_imDiffModSubmodule_iff (0 : K) dShift dShift hdShift hModShift hShift2 m).mp hm
+      rw [LinearMap.mem_ker, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
+        Submodule.subtype_apply, AlgHom.toLinearMap_apply, ← hz]
+      exact hcounit_shift z
+  have htmulOne (p : P) :
+      (d + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))) (p ⊗ₜ[K] (1 : T)) = 0 := by
+    rw [darTSZEDiff_shift, TensorProduct.map_tmul, LinearMap.id_apply, tszeModDiff_apply]
+    change p ⊗ₜ[K] TrivSqZeroExt.inr (0 : K × K) = 0
+    rw [TrivSqZeroExt.inr_zero, TensorProduct.tmul_zero]
+  let oneHM : HM := modCohomologyModMk lam d d hdA hModDiff hShift2 (1 : P ⊗[K] T) (htmulOne 1)
+  have hπone : π oneHM = 1 := by
+    change cohomologyModLiftQ _ _ (cohomologyModMk _ _ _ _ _ _ (1 : P ⊗[K] T) (htmulOne 1)) = 1
+    rw [cohomologyModLiftQ_mk]; exact map_one counit
+  have h10 : oneHM ≠ 0 := fun h0 ↦ by
+    have h := congrArg π h0; rw [hπone, map_zero] at h; exact one_ne_zero h
+  refine ⟨⟨⟨oneHM, 0, h10⟩⟩, fun hConn0 ↦ ?_, fun hdH0 ↦ ?_⟩
+  · let qT : P ⊗[K] T := MvPolynomial.X (Sum.inl 0) ⊗ₜ[K] (1 : T)
+    let pT : P ⊗[K] T := MvPolynomial.X (Sum.inr 0) ⊗ₜ[K] (1 : T)
+    have hbr := LinearMap.congr_fun
+      (LinearMap.congr_fun hConn0 (modCohomologyMk lam d hdA hShift2 qT (htmulOne _)))
+      (modCohomologyModMk lam d d hdA hModDiff hShift2 pT (htmulOne _))
+    simp only [modCohomologyConn_mk, LinearMap.zero_apply] at hbr
+    have hπ := congrArg π hbr; rw [map_zero] at hπ
+    change cohomologyModLiftQ _ _ (cohomologyModMk _ _ _ _ _ _ (B qT pT) _) = 0 at hπ
+    rw [cohomologyModLiftQ_mk] at hπ; change counit (B qT pT) = 0 at hπ
+    simp only [B, qT, pT, LinearMap.tensorPoisson_tmul, LinearMap.zero_apply,
+      TensorProduct.tmul_zero, add_zero, MvPolynomial.darbouxBracket_X_inl_X_inr_self, mul_one,
+      hcounit_tmul, TrivSqZeroExt.fst_one, map_one] at hπ
+    exact one_ne_zero hπ
+  · have h1 : -(lam • oneHM) = 0 := by
+      simpa only [modCohomologyModDiff_apply, LinearMap.zero_apply] using
+        LinearMap.congr_fun hdH0 oneHM
+    exact h10 ((smul_eq_zero.mp (neg_eq_zero.mp h1)).resolve_left hlam)
+
 /-- Joint intended-domain non-vacuity witness for repaired `λ`-mDP module cohomology over any
 field `K` and nonzero weight `lam ≠ 0`: taking `A = M = K[q, p] ⊗[K] TrivSqZeroExt K (K × K)` as
 its regular left `λ`-mDP module with Poisson bracket `B = darbouxBracket ⊗ 0` and non-scalar
@@ -1316,13 +1452,12 @@ bracket connection `modCohomologyConn` and nonzero differential `modCohomologyMo
 standard Lean axioms. -/
 theorem nonvacuity_modCohomologyMod_darbouxTensorSquareZero (K : Type*) [Field K] {lam : K}
     (hlam : lam ≠ 0) :
-    let P := MvPolynomial (Unit ⊕ Unit) K
+    let P := MvPolynomial (Fin 1 ⊕ Fin 1) K
     let T := TrivSqZeroExt K (K × K)
     let B : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T) →ₗ[K] (P ⊗[K] T) :=
-      (MvPolynomial.darbouxBracket K Unit).tensorPoisson (0 : T →ₗ[K] T →ₗ[K] T)
+      (MvPolynomial.darbouxBracket K (Fin 1)).tensorPoisson (0 : T →ₗ[K] T →ₗ[K] T)
     ∃ (d : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))
-      (hmDP : IsModLambdaDP lam B d)
-      (hMod : IsLeftModLambdaDPMod lam B d B d)
+      (hmDP : IsModLambdaDP lam B d) (hMod : IsLeftModLambdaDPMod lam B d B d)
       (hShift2 :
         (d + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))) ∘ₗ
           (d + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))) = 0),
@@ -1345,138 +1480,11 @@ theorem nonvacuity_modCohomologyMod_darbouxTensorSquareZero (K : Type*) [Field K
         modCohomologyModDiff lam d d ((isModLambdaDP_iff lam B d).mp hmDP).2.1
           ((isLeftModLambdaDPMod_iff lam B d B d).mp hMod).2.1 hShift2 ≠ 0 := by
   intro P T B
-  let d₁ : P →ₗ[K] P := -(lam • LinearMap.id)
-  let d₂ : T →ₗ[K] T := tszeModDiff K - lam • LinearMap.id
-  let d : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T) := tensorModLambdaDiffMap lam d₁ d₂
-  have hDP1 : IsModLambdaDP lam (MvPolynomial.darbouxBracket K Unit) d₁ := by
-    rw [isModLambdaDP_iff_add_smul_id, show d₁ + lam • LinearMap.id = 0 from neg_add_cancel _]
-    exact (isLambdaDP_iff _ _ _).mpr ⟨MvPolynomial.isPoissonBracket_darbouxBracket K Unit,
-      isLambdaDiffOp_zero 0, (isLambdaDiffBracket_iff _ _ _).mpr fun _ _ ↦ by simp⟩
-  have hDP2 : IsModLambdaDP lam (0 : T →ₗ[K] T →ₗ[K] T) d₂ := by
-    rw [isModLambdaDP_iff_add_smul_id,
-      show d₂ + lam • LinearMap.id = tszeModDiff K from sub_add_cancel _ _]
-    exact (isLambdaDP_iff _ _ _).mpr ⟨LinearMap.isPoissonBracket_zero,
-      (isDiffOp_def (tszeModDiff K)).mp (tszeModDiff_isDiffOp K),
-      (isLambdaDiffBracket_iff _ _ _).mpr fun _ _ ↦ by simp⟩
-  have hmDP : IsModLambdaDP lam B d := IsModLambdaDP.tensor hDP1 hDP2
-  have hMod : IsLeftModLambdaDPMod lam B d B d := hmDP.isLeftModLambdaDPMod_self
-  have hShift : d + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T)) =
-      TensorProduct.map (LinearMap.id : P →ₗ[K] P) (tszeModDiff K) := by
-    apply TensorProduct.ext'
-    intro p u
-    simp only [d, d₁, d₂, tensorModLambdaDiffMap_add_smul_id, neg_add_cancel, sub_add_cancel,
-      tensorLambdaDiffMap_tmul, LinearMap.zero_apply, TensorProduct.zero_tmul, zero_smul,
-      add_zero, zero_add, TensorProduct.map_tmul, LinearMap.id_apply]
-  have hShift2 :
-      (d + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))) ∘ₗ
-        (d + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))) = 0 := by
-    rw [hShift]
-    apply TensorProduct.ext'
-    intro p u
-    simp only [LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.id_apply,
-      LinearMap.zero_apply]
-    have hu : tszeModDiff K (tszeModDiff K u) = 0 :=
-      LinearMap.congr_fun (tszeModDiff_comp_self K) u
-    rw [hu, TensorProduct.tmul_zero]
-  refine ⟨d, hmDP, hMod, hShift2, ?_, hMod.modCohomology hmDP hShift2 hShift2, ?_⟩
-  · intro hd_scal
-    let evalSnd2 : (P ⊗[K] T) →ₗ[K] K :=
-      (Algebra.TensorProduct.lid K K).toLinearMap ∘ₗ
-        TensorProduct.map (MvPolynomial.aeval (fun _ : Unit ⊕ Unit ↦ (0 : K))).toLinearMap
-          ((LinearMap.snd K K K) ∘ₗ TrivSqZeroExt.sndHom K (K × K))
-    have hw :
-        (d + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T)))
-            ((1 : P) ⊗ₜ[K] TrivSqZeroExt.inr ((1 : K), (0 : K))) =
-          (1 : P) ⊗ₜ[K] TrivSqZeroExt.inr ((0 : K), (1 : K)) := by
-      rw [hShift, TensorProduct.map_tmul, LinearMap.id_apply, tszeModDiff_apply,
-        TrivSqZeroExt.snd_inr]
-    have h0 :
-        (d + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T)))
-            ((1 : P) ⊗ₜ[K] TrivSqZeroExt.inr ((1 : K), (0 : K))) = 0 := by
-      have := LinearMap.congr_fun
-        (congrArg (· + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))) hd_scal)
-        ((1 : P) ⊗ₜ[K] TrivSqZeroExt.inr ((1 : K), (0 : K)))
-      rwa [neg_add_cancel, LinearMap.zero_apply] at this
-    have hev := congrArg evalSnd2 (hw.symm.trans h0)
-    have hlhs :
-        evalSnd2 ((1 : P) ⊗ₜ[K] TrivSqZeroExt.inr ((0 : K), (1 : K))) = (1 : K) := by
-      rw [LinearMap.comp_apply, TensorProduct.map_tmul]
-      simp only [AlgHom.toLinearMap_apply, map_one, LinearMap.comp_apply, LinearMap.snd_apply,
-        LinearEquiv.coe_toLinearMap]
-      exact (Algebra.TensorProduct.lid_tmul (1 : K) 1).trans (mul_one 1)
-    rw [hlhs, map_zero] at hev
-    exact one_ne_zero hev
-  · let counit : (P ⊗[K] T) →ₐ[K] P :=
-      Algebra.TensorProduct.lift (AlgHom.id K P)
-        ((Algebra.ofId K P).comp (TrivSqZeroExt.fstHom K K (K × K)))
-        (fun _ _ ↦ Commute.all _ _)
-    have hcounit_tmul : ∀ (p : P) (u : T),
-        counit (p ⊗ₜ[K] u) = p * algebraMap K P u.fst := fun p u ↦
-      Algebra.TensorProduct.lift_tmul _ _ _ p u
-    have hcounit_shift :
-        ∀ z : P ⊗[K] T,
-          counit ((d + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))) z) = 0 := by
-      intro z
-      rw [hShift]
-      induction z using TensorProduct.inductionOn with
-      | tmul p u =>
-        change counit (p ⊗ₜ[K] tszeModDiff K u) = 0
-        rw [hcounit_tmul, tszeModDiff_apply, TrivSqZeroExt.fst_inr, map_zero, mul_zero]
-      | add z₁ z₂ ih₁ ih₂ => simp only [map_add, ih₁, ih₂, add_zero]
-    have hdA := ((isModLambdaDP_iff lam B d).mp hmDP).2.1
-    have hModDiff := ((isLeftModLambdaDPMod_iff lam B d B d).mp hMod).2.1
-    let HM := modCohomologyModule lam d d hdA hModDiff hShift2
-    let dShift : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T) :=
-      d + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))
-    let hdShift := (isModLambdaDiffOp_iff_add_smul_id lam d).mp hdA
-    let hModShift := (isLeftModLambdaDiffMod_iff_add_smul_id lam d d).mp hModDiff
-    let π : HM →ₗ[K] P :=
-      cohomologyModLiftQ
-        (counit.toLinearMap ∘ₗ
-          (kerDiffModSubmodule (0 : K) dShift dShift hdShift hModShift).subtype.restrictScalars K)
-        fun m hm ↦ by
-          obtain ⟨z, hz⟩ :=
-            (mem_imDiffModSubmodule_iff (0 : K) dShift dShift hdShift hModShift hShift2 m).mp hm
-          rw [LinearMap.mem_ker, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
-            Submodule.subtype_apply, AlgHom.toLinearMap_apply, ← hz]
-          exact hcounit_shift z
-    have htmulOne (p : P) :
-        (d + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))) (p ⊗ₜ[K] (1 : T)) = 0 := by
-      rw [hShift, TensorProduct.map_tmul, LinearMap.id_apply, tszeModDiff_apply]
-      change p ⊗ₜ[K] TrivSqZeroExt.inr (0 : K × K) = 0
-      rw [TrivSqZeroExt.inr_zero, TensorProduct.tmul_zero]
-    have h1shift :
-        (d + lam • (LinearMap.id : (P ⊗[K] T) →ₗ[K] (P ⊗[K] T))) (1 : P ⊗[K] T) = 0 :=
-      htmulOne 1
-    let oneHM : HM := modCohomologyModMk lam d d hdA hModDiff hShift2 (1 : P ⊗[K] T) h1shift
-    have hπone : π oneHM = 1 := by
-      change cohomologyModLiftQ _ _ (cohomologyModMk _ _ _ _ _ _ (1 : P ⊗[K] T) h1shift) = 1
-      rw [cohomologyModLiftQ_mk]
-      exact map_one counit
-    have h10 : oneHM ≠ 0 := fun h0 ↦ by
-      have h := congrArg π h0
-      rw [hπone, map_zero] at h
-      exact one_ne_zero h
-    refine ⟨⟨⟨oneHM, 0, h10⟩⟩, fun hConn0 ↦ ?_, fun hdH0 ↦ ?_⟩
-    · let qT : P ⊗[K] T := MvPolynomial.X (Sum.inl ()) ⊗ₜ[K] (1 : T)
-      let pT : P ⊗[K] T := MvPolynomial.X (Sum.inr ()) ⊗ₜ[K] (1 : T)
-      have hbr := LinearMap.congr_fun
-        (LinearMap.congr_fun hConn0 (modCohomologyMk lam d hdA hShift2 qT (htmulOne _)))
-        (modCohomologyModMk lam d d hdA hModDiff hShift2 pT (htmulOne _))
-      simp only [modCohomologyConn_mk, LinearMap.zero_apply] at hbr
-      have hπ := congrArg π hbr
-      rw [map_zero] at hπ
-      change cohomologyModLiftQ _ _ (cohomologyModMk _ _ _ _ _ _ (B qT pT) _) = 0 at hπ
-      rw [cohomologyModLiftQ_mk] at hπ
-      change counit (B qT pT) = 0 at hπ
-      simp only [B, qT, pT, LinearMap.tensorPoisson_tmul, LinearMap.zero_apply,
-        TensorProduct.tmul_zero, add_zero, MvPolynomial.darbouxBracket_X_inl_X_inr_self, mul_one,
-        hcounit_tmul, TrivSqZeroExt.fst_one, map_one] at hπ
-      exact one_ne_zero hπ
-    · have h1 := LinearMap.congr_fun hdH0 oneHM
-      change modCohomologyModDiff lam d d hdA hModDiff hShift2 oneHM = 0 at h1
-      rw [modCohomologyModDiff_apply, neg_eq_zero] at h1
-      exact h10 ((smul_eq_zero.mp h1).resolve_left hlam)
+  let hmDP := darTSZEDiff_isModLambdaDP K lam
+  let hMod := hmDP.isLeftModLambdaDPMod_self
+  let hShift2 := darTSZEDiff_shift2 K lam
+  refine ⟨darTSZEDiff K lam, hmDP, hMod, hShift2, darTSZEDiff_ne_neg_smul lam,
+    hMod.modCohomology hmDP hShift2 hShift2, darTSZEDiff_coho_witness hlam⟩
 
 end ModuleCounterexamplesAndWitness
 

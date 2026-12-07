@@ -20,7 +20,7 @@ import Papers.arxiv_2412_21125.LooselyConstrained
 # Mean Estimation for Heavy-Tailed Distributions
 
 This module formalizes Subsection 10.2 (`sec:heavy`, `main.tex:594–608`) from Eugenio Clerico,
-*Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v2`), under
+*Optimal e-value testing for properly constrained hypotheses* (`arXiv:2412.21125v3`), under
 standard Lean axioms:
 
 - 1D second-moment heavy-tailed mean hypotheses `secondMomentHyp μ` on `ℝ¹`, automatic

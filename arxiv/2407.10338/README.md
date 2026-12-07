@@ -1,5 +1,7 @@
 # Long Sequence Decoder Network for Mobile Sensing (`arXiv:2407.10338v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 `sorry`-free Lean 4 formalization of the mathematical theory, state-space and Butterworth filter constructions, dynamical systems, and SHRED-rS4D neural sensing architecture in Jiazhong Mei and J. Nathan Kutz, *Long Sequence Decoder Network for Mobile Sensing* (`arXiv:2407.10338v1`).
 
 All definitions and proofs are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

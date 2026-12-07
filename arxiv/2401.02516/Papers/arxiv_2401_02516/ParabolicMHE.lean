@@ -48,7 +48,7 @@ nonlocal boundary observer PDEs, exponential $L^2$ stability and horizon contrac
 `eq-overshootM`, `eq:parabolicContract`), repaired explicit Dirichlet sine-series moving-horizon
 estimator (**Theorem 6**, `eq:parabolicUhatBckstep`, `eq:whatsolution`, `eq:whatinit`), and the
 Section 4 Chebyshev numerical-experiment parameter witness (`sec:simParabolic`) for
-`arXiv:2401.02516v1`.
+`arXiv:2401.02516v2`.
 
 ## Main declarations
 
@@ -69,7 +69,7 @@ Section 4 Chebyshev numerical-experiment parameter witness (`sec:simParabolic`) 
 
 ## Source correspondence
 
-* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v1`, Sections III--IV):
+* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v2`, Sections III--IV):
   * Parabolic plant & observer well-posedness (`\label{eq:parabolicSys1}`--
     `\label{eq:parabolicObs3}`, `\label{iasson1}`--`\label{iasson7}`, L329-355):
     `existsUnique_isParabolicPlantSol`, `existsUnique_isParabolicObsSol`.

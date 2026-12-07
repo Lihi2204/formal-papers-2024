@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sandeep Nagar, Girish Varma, "Parallel
    Backpropagation for Inverse of a Convolution with Application to Normalizing Flows",
-   arXiv:2410.14634 (v1), https://arxiv.org/abs/2410.14634. Original paper copyright (c) 2025
+   arXiv:2410.14634 (v3), https://arxiv.org/abs/2410.14634. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,9 +22,9 @@ import Mathlib.Data.Matrix.Mul
 # Input Gradients and Chain Rule for Inverse 2D Convolution
 
 Formalizes the Fréchet derivative of `invConv2D`, the coordinate Jacobian entries `dxDy`,
-repaired Theorem 1 (`the:dx_dy`), matrix-inverse entry identification, and the backpropagation
+repaired Theorem 1, matrix-inverse entry identification, and the backpropagation
 chain rule for input gradients (Eq. (2)) from Section 3.1 and Supplementary Section 5.1 of
-Nagar and Varma (`arXiv:2410.14634v1`).
+Nagar and Varma (`arXiv:2410.14634v3`).
 
 ## Main declarations
 
@@ -48,13 +48,13 @@ Nagar and Varma (`arXiv:2410.14634v1`).
 
 ## Source correspondence
 
-* `sections/3_inv_bpp.tex` (Section 3.1, Eq. `\ref{eqn:conv}`, Eq. (2), Theorem `\ref{the:dx_dy}`)
-  and `supplement.tex` (Section `\ref{sec:proofs}`, Theorem 1), in `arXiv:2410.14634v1`.
+* `sections/3_inv_bpp.tex` (Section 3.1, Eq. (1), Eq. (2), Theorem 1)
+  and `supplement.tex` (Section 5, Theorem 1), in `arXiv:2410.14634v3`.
 
 ## Formalization Notes
 
 * In `sections/3_inv_bpp.tex` line 68 (and `supplement.tex` line 151, Eq. (9)), the vanishing
-  branch of Theorem `\ref{the:dx_dy}` prints `q ≰ p` instead of `p ≰ q`.
+  branch of Theorem 1 prints `q ≰ p` instead of `p ≰ q`.
 * In `sections/3_inv_bpp.tex` line 69 (and `supplement.tex` line 152, Eq. (9)), the recursive
   branch prints `-\sum_{r \in \Delta(p)} W_{(k,k)-r} \partial x_{p-r'}/\partial y_p` instead of
   the sum over `r \in \Delta(q)` derived at `supplement.tex` line 196 (Eq. (12)).

@@ -18,18 +18,18 @@ import Mathlib.Data.Nat.Log
 import Mathlib.Topology.Algebra.Polynomial
 
 /-!
-# Tanh DNN Polynomial Emulation and Theorem `thm:dnn-emulation` (`arxiv-2404.03761`)
+# Tanh DNN Polynomial Emulation and Theorem 7.1 (`arxiv-2404.03761`)
 
-Formalizes the Legendre real-root factorization and Theorem `thm:dnn-emulation` (Section 7.4,
+Formalizes the Legendre real-root factorization and Theorem 7.1 (Sections 7.3–7.4,
 steps (iii)–(iv)) of Ben Adcock, Simone Brugiapaglia, Nick Dexter, and Sebastian Moraga,
 *Learning smooth functions in high dimensions: from sparse polynomials to deep neural networks*
-(`arXiv:2404.03761v1`), building on `Papers.arxiv-2404.03761.TanhBasics`.
+(`arXiv:2404.03761v1`), building on `Papers.arxiv_2404_03761.TanhBasics`.
 
 ## Main declarations
 
-- **Legendre real-root factorization (Section 7.4, step (iii), `\label{Psi-nu-product}`)**:
+- **Legendre real-root factorization (Section 7.4, step (iii), Eq. (7.3))**:
   `exists_roots_legendre`, `legendreMulti_eq_prod_linearFactors`.
-- **Theorem `thm:dnn-emulation` and downstream interfaces**:
+- **Theorem 7.1 and downstream interfaces**:
   `exists_tanh_dnn_emulate_legendre`,
   `exists_tanh_dnn_emulate_legendre_single`,
   `exists_tanh_dnn_emulate_legendre_linearComb`.
@@ -37,14 +37,14 @@ steps (iii)–(iv)) of Ben Adcock, Simone Brugiapaglia, Nick Dexter, and Sebasti
 ## Source correspondence
 
 - `adcock-smooth-high-dim-arXiv.tex` (`arXiv:2404.03761v1`,
-  Section 7.4): `\label{Psi-nu-product}`, `\label{thm:dnn-emulation}`.
+  Sections 7.3–7.4): Eq. (7.3), Theorem 7.1.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_03761
 
@@ -201,7 +201,7 @@ theorem exists_roots_legendre (k : ℕ) :
   dsimp only [P] at hH; rw [hH, ← hc, hc_eq, mul_comm]
 
 /-- Product factorization of the multivariate Legendre polynomial `Ψ_ν`
-(eq. `\label{Psi-nu-product}`): for `ν.support ⊆ Θ` and `d = ∑ i, ν_i`,
+(Eq. (7.3)): for `ν.support ⊆ Θ` and `d = ∑ i, ν_i`,
 `Ψ_ν(y) = c * ∏_{t < d} (T_Θ(y)_{idx(t)} - r_t)` with `c ≠ 0` and `r_t ∈ (-1, 1)`. -/
 theorem legendreMulti_eq_prod_linearFactors (ν : ℕ →₀ ℕ) (Θ : Finset ℕ) (hsupp : ν.support ⊆ Θ) :
     let d : ℕ := ν.sum fun _ k ↦ k
@@ -249,7 +249,7 @@ theorem legendreMulti_eq_prod_linearFactors (ν : ℕ →₀ ℕ) (Θ : Finset �
 
 end LegendreRoots
 
-/-! ### 2. Theorem `thm:dnn-emulation` (`exists_tanh_dnn_emulate_legendre`) -/
+/-! ### 2. Theorem 7.1 (`exists_tanh_dnn_emulate_legendre`) -/
 
 section EmulationTheorem
 
@@ -362,7 +362,7 @@ private lemma emulate_single_legendre {ν : ℕ →₀ ℕ} {Θ : Finset ℕ} (h
             mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) hε.le
         _ = δ := by field_simp [(by positivity : |c| + 1 ≠ 0)]
 
-/-- **Theorem `thm:dnn-emulation` (Emulating multivariate Legendre polynomials with tanh DNNs)**:
+/-- **Theorem 7.1 (Emulating multivariate Legendre polynomials with tanh DNNs)**:
 Given a finite multi-index set `Λ` with `supp(ν) ⊆ Θ` for all `ν ∈ Λ`, an enumeration
 `e : Fin Λ.card ≃ Λ`, and accuracy `0 < δ`, there exists a tanh DNN `Φ` with `Φ.inDim = Θ.card`
 and `Φ.outDim = Λ.card` approximating `(Ψ_ν ∘ T_Θ)_{ν ∈ Λ}` uniformly to within `δ` on `[-1, 1]^ℕ`,

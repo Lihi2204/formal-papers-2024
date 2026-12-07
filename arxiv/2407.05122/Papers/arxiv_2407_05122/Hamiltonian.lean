@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evgeni Grishin, "Irregular Fixation: I.
-   Fixed points and librating orbits of the Brown Hamiltonian", arXiv:2407.05122 (v1),
+   Fixed points and librating orbits of the Brown Hamiltonian", arXiv:2407.05122 (v3),
    https://arxiv.org/abs/2407.05122, DOI: https://doi.org/10.1093/mnras/stae1833. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 Formalizes the double-averaged quadrupole Hamiltonian `ℋ_sec`, the Brown Hamiltonian `ℋ_B`, their
 Delaunay-element representations, and the resulting secular equations of motion for `dω₁/dt`,
 `dΩ₁/dt`, `dϖ₁/dt`, and `de₁/dt` from Sections 2.1 and 2.2 of Evgeni Grishin, *Irregular Fixation:
-I. Fixed points and librating orbits of the Brown Hamiltonian* (`arXiv:2407.05122v1`).
+I. Fixed points and librating orbits of the Brown Hamiltonian* (`arXiv:2407.05122v3`).
 
 ## Main declarations
 

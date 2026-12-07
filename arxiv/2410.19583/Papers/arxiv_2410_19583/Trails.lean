@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Attila Joó, "Hindrance from a wasteful
-   partial linkage", arXiv:2410.19583v1, https://arxiv.org/abs/2410.19583. Original paper
+   partial linkage", arXiv:2410.19583v2, https://arxiv.org/abs/2410.19583. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.SetTheory.Cardinal.Ordinal
 
 Core definitions and APIs for strict set in-neighbourhoods, directed trails, paths, endpoint
 restrictions, initial-segment truncations, and disjoint / $v$-joint trail families for Attila Joó,
-*Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v1`, Section 2), formalized under
+*Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v2`, Section 2), formalized under
 standard Lean axioms.
 
 ## Main declarations
@@ -35,7 +35,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- Section 2 (`arXiv:2410.19583v1`): strict in-neighbourhood (`strictInNeigh`), trails and paths
+- Section 2 (`arXiv:2410.19583v2`): strict in-neighbourhood (`strictInNeigh`), trails and paths
   (`Trail`, `IsNontrivialTrail`, `IsTrail`, `IsXYTrail`, `IsPath`, `IsXYPath`), initial
   segments (`Trail.initialSegmentTo`), and trail families (`inSet`, `terSet`, `trailVertSet`,
   `trailArcSet`, `AreDisjoint`, `IsVJoint`, `LinksOnto`).

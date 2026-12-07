@@ -1,5 +1,7 @@
 # Elementary Characterization of the Galois Groups of $x^{12}+ax^6+b$
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Malcolm Hoong Wai Chen**, *Elementary characterization of the Galois groups of $x^{12}+ax^6+b$*, `arXiv:2410.00870v3` (`main.tex`).
 
 ## Formalization Notes

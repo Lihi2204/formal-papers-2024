@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikita Karagodin, Yury Polyanskiy, Philippe
-   Rigollet, "Clustering in Causal Attention Masking", arXiv:2411.04990 (v1),
+   Rigollet, "Clustering in Causal Attention Masking", arXiv:2411.04990 (v2),
    https://arxiv.org/abs/2411.04990. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 Formalizes the almost-sure single-cluster collapse theorem for continuous-time causal
 self-attention dynamics on $(\mathbb{S}^{d-1})^n$ when the value matrix is the identity ($V = I_d$)
 and $Q, K \in \mathbb{R}^{d \times d}$, $\beta \in \mathbb{R}$ are arbitrary (Theorem 4.1
-of Karagodin, Polyanskiy, and Rigollet, `arXiv:2411.04990v1`), together with a concrete $d = 1$
+of Karagodin, Polyanskiy, and Rigollet, `arXiv:2411.04990v2`), together with a concrete $d = 1$
 counterexample showing sharpness of the standing dimension bound $2 \le d$.
 
 ## Main declarations
@@ -50,7 +50,7 @@ counterexample showing sharpness of the standing dimension bound $2 \le d$.
 
 ## Source correspondence
 
-Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`):
+Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v2`):
 - Theorem 4.1 (Section 4, lines 435–440; proof in Appendix B.2, lines
   1259–1431): `causalAttention_identity_value_ae_clustering`.
 - Sharpness of $2 \le d$: `thm1_dim_one_counterexample`.

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: El Mahdi Chayti, Martin Jaggi, "A New
-   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v1),
+   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v2),
    https://arxiv.org/abs/2409.03682. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Constructions.Pi
 
 This module provides the smoothness bridges, Algorithm 1 (FO-B-MAML) outer meta-gradient
 estimators, and finite-population / product-measure bias-variance decompositions supporting
-the convergence proofs of `arXiv:2409.03682v1` under standard Lean axioms:
+the convergence proofs of `arXiv:2409.03682v2` under standard Lean axioms:
 
 1. **Smoothness bridges**: embedding `bmamlObj` into `Optimization.IsMinL0L1Smooth` (under
    `HasTaskSimilarity` in both the `2 * LHat₁ ≤ lam` and sharp `IsInnerStronglyConvex` regimes)
@@ -50,10 +50,10 @@ the convergence proofs of `arXiv:2409.03682v1` under standard Lean axioms:
 
 ## Source correspondence
 
-* `arXiv:2409.03682v1`, Section 4 (`alg:FOBMAML`, `main.tex:319-337`) and Remark (`main.tex:303`):
+* `arXiv:2409.03682v2`, Section 4 (`alg:FOBMAML`, `main.tex:319-337`) and Remark (`main.tex:303`):
   `foBmamlBatchForwardEst`, `foBmamlBatchSymmetricEst`, `foBmamlStochForwardEst`,
   `foBmamlStochSymmetricEst`.
-* `arXiv:2409.03682v1`, Section 5.2–5.3 (`prop:smooth`, `Th1`, `Th2`, `main.tex:417-439`):
+* `arXiv:2409.03682v2`, Section 5.2–5.3 (`prop:smooth`, `Th1`, `Th2`, `main.tex:417-439`):
   `isMinL0L1Smooth_bmamlObj`, `isMinL0L1Smooth_bmamlObj_sharp`,
   `hasLipschitzGrad_bmamlObj`, `hasLipschitzGrad_bmamlObj_sharp`,
   `batch_metaGrad_decomposition`, `stochInner_metaGrad_decomposition`,

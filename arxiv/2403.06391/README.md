@@ -1,11 +1,13 @@
-# Formalization of *Towards verifications of Krylov complexity* (`arXiv:2403.06391v1`)
+# Formalization of *Towards verifications of Krylov complexity* (`arXiv:2403.06391v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Towards verifications of Krylov complexity*
 - **Author(s)**: Ryu Sasaki
 - **Copyright**: Copyright © 2024 Ryu Sasaki (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.06391 (`arXiv:2403.06391v1`); DOI: https://doi.org/10.1093/ptep/ptae073; Progress of Theoretical and Experimental Physics, Volume 2024,   Issue 6, June 2024, 063A01,
+- **Source**: https://arxiv.org/abs/2403.06391 (`arXiv:2403.06391v2`); DOI: https://doi.org/10.1093/ptep/ptae073; Progress of Theoretical and Experimental Physics, Volume 2024,   Issue 6, June 2024, 063A01,
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -14,7 +16,7 @@
 
 This directory formalizes the mathematical definitions, constructions, lemmas, propositions,
 theorems, and remarks of Ryu Sasaki, *Towards verifications of Krylov complexity*
-(`arXiv:2403.06391v1`, `main.tex` through `\end{document}` at line
+(`arXiv:2403.06391v2`, `main.tex` through `\end{document}` at line
 2014) in Lean 4 inside `namespace Papers.arxiv_2403_06391`.
 
 All declarations are proved **under standard Lean axioms** (`propext`, `Classical.choice`,
@@ -60,7 +62,7 @@ counterexamples in [Formalization Notes](#formalization-notes).
 ## Formalization Notes
 
 This document records mathematical statement discrepancies identified between the compiled LaTeX
-source (`main.tex`, `arXiv:2403.06391v1`, Ryu Sasaki, *Towards
+source (`main.tex`, `arXiv:2403.06391v2`, Ryu Sasaki, *Towards
 verifications of Krylov complexity*) and the Lean 4 formalization in
 `Papers/arxiv_2403_06391/`. Each item gives a compiling counterexample inside the source's
 standing assumptions and a verified repaired theorem under standard Lean axioms.

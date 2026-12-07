@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aritra Mitra,
    "A Simple Finite-Time Analysis of TD Learning with Linear Function Approximation",
-   arXiv:2403.02476 (v1), https://arxiv.org/abs/2403.02476. Original paper copyright (c) 2024 the
+   arXiv:2403.02476 (v2), https://arxiv.org/abs/2403.02476. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -12,7 +12,7 @@ module
 public import Papers.arxiv_2403_02476.TDAnalysis
 
 /-!
-# Counterexample for the One-Sided Reward Assumption in `arXiv:2403.02476v1`
+# Counterexample for the One-Sided Reward Assumption in `arXiv:2403.02476v2`
 
 This module formalizes a compiling counterexample on a genuine $3$-state, $1$-action, $1$-feature
 irreducible and aperiodic discounted MDP demonstrating why the one-sided reward assumption

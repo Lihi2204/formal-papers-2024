@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saptarshi Chakraborty, Kshitij Khare,
    George Michailidis, "A generalized Bayesian approach for high-dimensional robust regression
-   with serially correlated errors and predictors", arXiv:2412.05673 (v1),
+   with serially correlated errors and predictors", arXiv:2412.05673 (v3),
    https://arxiv.org/abs/2412.05673. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Probability.Distributions.Gaussian.Basic
 # Errata Counterexamples and Formula Discrepancy Witnesses
 
 Genuine-carrier counterexamples and concrete witness theorems for statement discrepancies in
-`arXiv:2412.05673v1`:
+`arXiv:2412.05673v3`:
 
 1. **Triangular-array curvature counterexample for Theorem 1
    (`counterexample_thm_postmean_without_uniform_curvature`)**: demonstrates that without
@@ -60,7 +60,7 @@ Genuine-carrier counterexamples and concrete witness theorems for statement disc
 
 ## Source correspondence
 
-* `paper_arxiv.tex` (`arXiv:2412.05673v1`):
+* `paper_arxiv.tex` (`arXiv:2412.05673v3`):
   Equations `\label{huber}`, Theorem 1,
   Theorem 3, and Supplement Section S.2
   (lines 170–204, 457–466, 553–557, 838–884, 978–1035).

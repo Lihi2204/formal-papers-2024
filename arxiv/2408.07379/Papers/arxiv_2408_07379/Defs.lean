@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Difeng Cai, Edmond Chow, Yuanzhe Xi,
-   "Posterior Covariance Structures in Gaussian Processes", arXiv:2408.07379 (v1),
-   https://arxiv.org/abs/2408.07379v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Posterior Covariance Structures in Gaussian Processes", arXiv:2408.07379 (v2),
+   https://arxiv.org/abs/2408.07379v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -84,7 +84,7 @@ noise-level monotonicity, and the global Lipschitz/gradient estimate for the Gau
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2408.07379v1`):
+Anchored to `main.tex` (`arXiv:2408.07379v2`):
 - Section 1: `\eqref{eq:GPprior}` (`posSemidef_priorBlock`,
   `jointPriorCovMatrix`), `\eqref{eq:cov}` (`gaussianCov`, `scaledGaussianCov`),
   `\eqref{eq:GPpost}` (`posteriorMeanVec`, `condDistrib_gaussianProcess`),

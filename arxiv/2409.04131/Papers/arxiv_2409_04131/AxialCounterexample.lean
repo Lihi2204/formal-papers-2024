@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. S. Il'yn, A. V. Kopyev, V. A. Sirota, K.
-   P. Zybin, "Stochastic identities for random isotropic fields", arXiv:2409.04131 (v1),
+   P. Zybin, "Stochastic identities for random isotropic fields", arXiv:2409.04131 (v2),
    https://arxiv.org/abs/2409.04131, DOI: https://doi.org/10.1103/PhysRevFluids.10.L022602.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.UnitaryGroup
 
 Explicit counterexample proving the `-` entries in Row 1 of Table 2 and the
 remark at L323–L325 in Section 5 of A. S. Il'yn, A. V. Kopyev, V. A. Sirota, and K. P. Zybin,
-*Stochastic identities for random isotropic fields* (`arXiv:2409.04131v1`, *Phys. Rev. Fluids* 10,
+*Stochastic identities for random isotropic fields* (`arXiv:2409.04131v2`, *Phys. Rev. Fluids* 10,
 L022602): when `e₂` (`y`-axis) is the axis of symmetry, neither of the two Table 1 identities in
 the standard frame `(e₁, e₂, e₃)` holds in general.
 
@@ -33,7 +33,7 @@ the standard frame `(e₁, e₂, e₃)` holds in general.
 
 ## Source correspondence
 
-* `png-PRFluids-Let_2024_invariants_v-arx.tex` (`arXiv:2409.04131v1`, Section 5):
+* `png-PRFluids-Let_2024_invariants_v-arx.tex` (`arXiv:2409.04131v2`, Section 5):
   - L323–L325 & Table 2 Row 1 `y`-column (`-` entries, L358–L359) ->
     `exists_y_axial_symmetric_table1_fails`
 

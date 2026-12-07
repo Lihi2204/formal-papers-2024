@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maurizio Ceseri, Roberto Natalini, Mario
    Pezzella, "An Integro-Differential Model of Cadmium Yellow Photodegradation",
-   arXiv:2411.06997v2, https://arxiv.org/abs/2411.06997v2, DOI: https://doi.org/10.1137/24m1709704.
+   arXiv:2411.06997v1, https://arxiv.org/abs/2411.06997v1, DOI: https://doi.org/10.1137/24m1709704.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,9 +18,8 @@ public import Papers.arxiv_2411_06997.DimensionalModel
 # Explicit Predictor–Corrector Discretization for Cadmium Yellow Photodegradation
 
 Explicit numerical discretizations for the dimensionless cadmium yellow photodegradation model on
-$[0, 1] \times [0, 1]$ from Sections 3 (`\label{sec:Num_Method}`) and 4
-(`\label{sec:Simulations}`) of Maurizio Ceseri, Roberto Natalini, and Mario Pezzella,
-*An Integro-differential Model of Cadmium Yellow Photodegradation*
+$[0, 1] \times [0, 1]$ from Sections 3 and 4 of Maurizio Ceseri, Roberto Natalini, and Mario
+Pezzella, *An Integro-differential Model of Cadmium Yellow Photodegradation*
 (`Ceseri_Natalini_Pezzella_Preprint.tex`): uniform unit-interval
 grids and spatial prefix quadratures (`meshStep`, `meshNode`, `spatialLeftSum`, `spatialTrapSum`,
 `spatialLiteralSum`), the repaired second-order Predictor–Corrector scheme (`pcAlpha`,
@@ -52,14 +51,13 @@ witnesses.
 
 ## Source correspondence
 
-- Section 3 (`\label{sec:Num_Method}`, `lines 225–249`): uniform unit-interval grids (`meshStep`,
-  `meshNode`), explicit Predictor–Corrector discretization `\eqref{eq:PC method ADIM}`
-  (`lines 227–240`), and the unconditional positivity and monotonicity theorem (`lines 244–249`).
-- Subsection 3.1 (`lines 274–278`): first-order solo predictor `\eqref{eq:solo_predictor}`
+- Section 3 (`lines 225–249`): uniform unit-interval grids (`meshStep`, `meshNode`), explicit
+  Predictor–Corrector discretization in Equation (3.10) (`lines 227–240`), and the unconditional
+  positivity and monotonicity theorem (`lines 244–249`).
+- Subsection 3.1 (`lines 274–278`): first-order solo predictor in Equation (3.13)
   (`lines 275–277`: `predOnlySol`).
-- Section 4 (`\label{sec:Simulations}`, Test 4 `\label{defn: WPT}`, `lines 557–564`): exact
-  impermeable-node stationarity (`pcSol_eq_one_of_water_eq_zero`) and discrete prefix agreement
-  (`pcSol_eq_of_eq_le`).
+- Section 4 (Test 4 WPT, `lines 557–564`): exact impermeable-node stationarity
+  (`pcSol_eq_one_of_water_eq_zero`) and discrete prefix agreement (`pcSol_eq_of_eq_le`).
 
 ## Formalization notes
 
@@ -70,7 +68,7 @@ witnesses.
   (`pcSol_one_gt_one_of_neg`, `exists_not_antitone_pcSol`). Adding $0 \le \xi \cdot w(z_j)$
   restores non-increasing time-monotonicity (`pcSol_antitone`, `pcLiteralSol_antitone`,
   `predOnlySol_antitone`).
-- **Degenerate $j = 0$ boundary term in Equation (3.2) (lines 231–232)**: Writing
+- **Degenerate $j = 0$ boundary term in Equation (3.10) (lines 231–232)**: Writing
   $c_n^0 + 2 \sum_{r=1}^{j-1} c_n^r + c_n^j$ at $j = 0$ yields $2 c_n^0$, introducing a spurious
   $O(\Delta z)$ optical depth $\Delta z \cdot c_n^0$ (`spatialLiteralSum_zero`,
   `pcLiteralSol_one_zero_ne_pcSol`) for $\int_0^0 c(\zeta, t)\,d\zeta = 0$. Setting the $j = 0$
@@ -78,7 +76,7 @@ witnesses.
   $j \in \mathbb{N}$ (`spatialTrapSum_eq_compositeTrapezoidal`) while agreeing with
   `spatialLiteralSum` for all $j > 0$ (`spatialLiteralSum_eq_spatialTrapSum_of_pos`).
 -/
-@[expose] public section
+public section
 
 open Set MeasureTheory
 open scoped BigOperators
@@ -90,7 +88,7 @@ noncomputable section
 
 /-- Uniform unit-interval mesh step `1 / N`, vanishing at `N = 0`. -/
 def meshStep (N : ℕ) : ℝ := 1 / (N : ℝ)
-theorem meshStep_def (N : ℕ) : meshStep N = 1 / (N : ℝ) := rfl
+theorem meshStep_def (N : ℕ) : meshStep N = 1 / (N : ℝ) := by rfl
 @[simp, grind =] theorem meshStep_zero : meshStep 0 = 0 := by simp [meshStep_def]
 @[simp, grind =] theorem meshStep_one : meshStep 1 = 1 := by simp [meshStep_def]
 
@@ -110,7 +108,7 @@ theorem meshStep_eq_trapezoidalStep (N : ℕ) :
 
 /-- The `k`-th uniform grid node `k * meshStep N` on `[0, 1]`. -/
 def meshNode (N k : ℕ) : ℝ := (k : ℝ) * meshStep N
-theorem meshNode_def (N k : ℕ) : meshNode N k = (k : ℝ) * meshStep N := rfl
+theorem meshNode_def (N k : ℕ) : meshNode N k = (k : ℝ) * meshStep N := by rfl
 @[simp, grind =] theorem meshNode_zero (N : ℕ) : meshNode N 0 = 0 := by simp [meshNode_def]
 
 theorem meshNode_self {N : ℕ} (hN : 0 < N) : meshNode N N = 1 := by
@@ -151,7 +149,7 @@ theorem compositeTrapezoidal_unit_eq_meshStep {N : ℕ} (hN : 0 < N) (f : ℝ �
 /-- Discrete spatial left-endpoint prefix sum `Δz * ∑_{r=0}^{j-1} u_r` on `[0, z_j]`. -/
 def spatialLeftSum (N_z : ℕ) (u : ℕ → ℝ) (j : ℕ) : ℝ := meshStep N_z * ∑ r ∈ Finset.range j, u r
 theorem spatialLeftSum_def (N_z : ℕ) (u : ℕ → ℝ) (j : ℕ) :
-    spatialLeftSum N_z u j = meshStep N_z * ∑ r ∈ Finset.range j, u r := rfl
+    spatialLeftSum N_z u j = meshStep N_z * ∑ r ∈ Finset.range j, u r := by rfl
 @[simp, grind =] theorem spatialLeftSum_zero (N_z : ℕ) (u : ℕ → ℝ) :
     spatialLeftSum N_z u 0 = 0 := by simp [spatialLeftSum_def]
 
@@ -191,7 +189,7 @@ def spatialTrapSum (N_z : ℕ) (u : ℕ → ℝ) (j : ℕ) : ℝ :=
   if j = 0 then 0 else (meshStep N_z / 2) * (u 0 + 2 * (∑ r ∈ Finset.Ico 1 j, u r) + u j)
 theorem spatialTrapSum_def (N_z : ℕ) (u : ℕ → ℝ) (j : ℕ) :
     spatialTrapSum N_z u j =
-      if j = 0 then 0 else (meshStep N_z / 2) * (u 0 + 2 * (∑ r ∈ Finset.Ico 1 j, u r) + u j) :=
+      if j = 0 then 0 else (meshStep N_z / 2) * (u 0 + 2 * (∑ r ∈ Finset.Ico 1 j, u r) + u j) := by
   rfl
 @[simp, grind =] theorem spatialTrapSum_zero (N_z : ℕ) (u : ℕ → ℝ) :
     spatialTrapSum N_z u 0 = 0 := by simp [spatialTrapSum_def]
@@ -271,7 +269,7 @@ def spatialLiteralSum (N_z : ℕ) (u : ℕ → ℝ) (j : ℕ) : ℝ :=
   (meshStep N_z / 2) * (u 0 + 2 * (∑ r ∈ Finset.Ico 1 j, u r) + u j)
 theorem spatialLiteralSum_def (N_z : ℕ) (u : ℕ → ℝ) (j : ℕ) :
     spatialLiteralSum N_z u j =
-      (meshStep N_z / 2) * (u 0 + 2 * (∑ r ∈ Finset.Ico 1 j, u r) + u j) := rfl
+      (meshStep N_z / 2) * (u 0 + 2 * (∑ r ∈ Finset.Ico 1 j, u r) + u j) := by rfl
 
 /-- At `j = 0`, `spatialLiteralSum` equals the spurious term `meshStep N_z * u 0`. -/
 @[simp, grind =] theorem spatialLiteralSum_zero (N_z : ℕ) (u : ℕ → ℝ) :
@@ -302,7 +300,7 @@ def pcAlpha (μ : ℝ) (I ε_ν ε_g : ℝ → ℝ) (N_z N_lam : ℕ) (u : ℕ �
   adimIntensity μ I ε_ν ε_g (meshNode N_lam l) (meshNode N_z j) (spatialLeftSum N_z u j)
 theorem pcAlpha_def (μ : ℝ) (I ε_ν ε_g : ℝ → ℝ) (N_z N_lam : ℕ) (u : ℕ → ℝ) (j l : ℕ) :
     pcAlpha μ I ε_ν ε_g N_z N_lam u j l =
-      adimIntensity μ I ε_ν ε_g (meshNode N_lam l) (meshNode N_z j) (spatialLeftSum N_z u j) :=
+      adimIntensity μ I ε_ν ε_g (meshNode N_lam l) (meshNode N_z j) (spatialLeftSum N_z u j) := by
   rfl
 @[simp, grind =] theorem pcAlpha_zero_space (μ : ℝ) (I ε_ν ε_g : ℝ → ℝ) (N_z N_lam : ℕ)
     (u : ℕ → ℝ) (l : ℕ) : pcAlpha μ I ε_ν ε_g N_z N_lam u 0 l = I (meshNode N_lam l) := by
@@ -332,7 +330,7 @@ def pcPredStep (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam : ℕ
 theorem pcPredStep_def (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam : ℕ) (u : ℕ → ℝ) (j : ℕ) :
     pcPredStep ξ μ w I ε_ν ε_g N_z N_t N_lam u j =
       u j * Real.exp (-meshStep N_t * meshStep N_lam * ξ * w (meshNode N_z j) *
-        ∑ l ∈ Finset.range N_lam, eilersPeeters (pcAlpha μ I ε_ν ε_g N_z N_lam u j l)) := rfl
+        ∑ l ∈ Finset.range N_lam, eilersPeeters (pcAlpha μ I ε_ν ε_g N_z N_lam u j l)) := by rfl
 
 /-- Exact bridge from the predictor wavelength sum to `Quadrature.compositeLeftEndpointSum` on
 `[0, 1]` for `0 < N_lam`. -/
@@ -377,7 +375,7 @@ def pcBeta (μ : ℝ) (I ε_ν ε_g : ℝ → ℝ) (N_z N_lam : ℕ) (u : ℕ �
   adimIntensity μ I ε_ν ε_g (meshNode N_lam l) (meshNode N_z j) (spatialTrapSum N_z u j)
 theorem pcBeta_def (μ : ℝ) (I ε_ν ε_g : ℝ → ℝ) (N_z N_lam : ℕ) (u : ℕ → ℝ) (j l : ℕ) :
     pcBeta μ I ε_ν ε_g N_z N_lam u j l =
-      adimIntensity μ I ε_ν ε_g (meshNode N_lam l) (meshNode N_z j) (spatialTrapSum N_z u j) :=
+      adimIntensity μ I ε_ν ε_g (meshNode N_lam l) (meshNode N_z j) (spatialTrapSum N_z u j) := by
   rfl
 @[simp, grind =] theorem pcBeta_zero_space (μ : ℝ) (I ε_ν ε_g : ℝ → ℝ) (N_z N_lam : ℕ)
     (u : ℕ → ℝ) (l : ℕ) : pcBeta μ I ε_ν ε_g N_z N_lam u 0 l = I (meshNode N_lam l) := by
@@ -456,7 +454,7 @@ theorem pcGamma_def (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam 
           (eilersPeeters (pcBeta μ I ε_ν ε_g N_z N_lam u j l) +
             eilersPeeters (pcBeta μ I ε_ν ε_g N_z N_lam p j l))) +
         eilersPeeters (pcBeta μ I ε_ν ε_g N_z N_lam u j N_lam) +
-        eilersPeeters (pcBeta μ I ε_ν ε_g N_z N_lam p j N_lam) := rfl
+        eilersPeeters (pcBeta μ I ε_ν ε_g N_z N_lam p j N_lam) := by rfl
 
 /-- Exact bridge from `(meshStep N_lam / 2) * pcGamma` to the sum of the two unit-interval
 `intervalIntegral.compositeTrapezoidal` wavelength quadratures for `0 < N_lam`. -/
@@ -496,7 +494,7 @@ def pcStep (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam : ℕ) (u
 theorem pcStep_def (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam : ℕ) (u : ℕ → ℝ) (j : ℕ) :
     pcStep ξ μ w I ε_ν ε_g N_z N_t N_lam u j =
       u j * Real.exp (-(meshStep N_t / 2) * (meshStep N_lam / 2) * ξ * w (meshNode N_z j) *
-        pcGamma ξ μ w I ε_ν ε_g N_z N_t N_lam u j) := rfl
+        pcGamma ξ μ w I ε_ν ε_g N_z N_t N_lam u j) := by rfl
 
 /-- Repaired corrector step expressed via `intervalIntegral.compositeTrapezoidal` for `0 < N_lam`.
 -/
@@ -535,16 +533,16 @@ def pcSol (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam : ℕ) : �
   | 0 => fun _ ↦ 1
   | n + 1 => pcStep ξ μ w I ε_ν ε_g N_z N_t N_lam (pcSol ξ μ w I ε_ν ε_g N_z N_t N_lam n)
 @[simp, grind =] theorem pcSol_zero (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam j : ℕ) :
-    pcSol ξ μ w I ε_ν ε_g N_z N_t N_lam 0 j = 1 := rfl
+    pcSol ξ μ w I ε_ν ε_g N_z N_t N_lam 0 j = 1 := by rfl
 @[simp, grind =] theorem pcSol_succ (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam n j : ℕ) :
     pcSol ξ μ w I ε_ν ε_g N_z N_t N_lam (n + 1) j =
-      pcStep ξ μ w I ε_ν ε_g N_z N_t N_lam (pcSol ξ μ w I ε_ν ε_g N_z N_t N_lam n) j := rfl
+      pcStep ξ μ w I ε_ν ε_g N_z N_t N_lam (pcSol ξ μ w I ε_ν ε_g N_z N_t N_lam n) j := by rfl
 
 theorem pcSol_succ_eq_exp (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam n j : ℕ) :
     pcSol ξ μ w I ε_ν ε_g N_z N_t N_lam (n + 1) j =
       pcSol ξ μ w I ε_ν ε_g N_z N_t N_lam n j *
         Real.exp (-(meshStep N_t / 2) * (meshStep N_lam / 2) * ξ * w (meshNode N_z j) *
-          pcGamma ξ μ w I ε_ν ε_g N_z N_t N_lam (pcSol ξ μ w I ε_ν ε_g N_z N_t N_lam n) j) := rfl
+          pcGamma ξ μ w I ε_ν ε_g N_z N_t N_lam (pcSol ξ μ w I ε_ν ε_g N_z N_t N_lam n) j) := by rfl
 
 /-- Closed-form telescoping exponential representation of `pcSol` over `m ∈ Finset.range n`. -/
 theorem pcSol_eq_exp_sum (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam n j : ℕ) :
@@ -583,7 +581,7 @@ def pcPred (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam n j : ℕ
   pcPredStep ξ μ w I ε_ν ε_g N_z N_t N_lam (pcSol ξ μ w I ε_ν ε_g N_z N_t N_lam n) j
 theorem pcPred_def (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam n j : ℕ) :
     pcPred ξ μ w I ε_ν ε_g N_z N_t N_lam n j =
-      pcPredStep ξ μ w I ε_ν ε_g N_z N_t N_lam (pcSol ξ μ w I ε_ν ε_g N_z N_t N_lam n) j := rfl
+      pcPredStep ξ μ w I ε_ν ε_g N_z N_t N_lam (pcSol ξ μ w I ε_ν ε_g N_z N_t N_lam n) j := by rfl
 
 /-! ### 3. Literal Manuscript PC Scheme and Solo Predictor Scheme -/
 
@@ -593,8 +591,8 @@ def pcLiteralBeta (μ : ℝ) (I ε_ν ε_g : ℝ → ℝ) (N_z N_lam : ℕ) (u :
   adimIntensity μ I ε_ν ε_g (meshNode N_lam l) (meshNode N_z j) (spatialLiteralSum N_z u j)
 theorem pcLiteralBeta_def (μ : ℝ) (I ε_ν ε_g : ℝ → ℝ) (N_z N_lam : ℕ) (u : ℕ → ℝ) (j l : ℕ) :
     pcLiteralBeta μ I ε_ν ε_g N_z N_lam u j l =
-      adimIntensity μ I ε_ν ε_g (meshNode N_lam l) (meshNode N_z j) (spatialLiteralSum N_z u j) :=
-  rfl
+      adimIntensity μ I ε_ν ε_g (meshNode N_lam l) (meshNode N_z j)
+        (spatialLiteralSum N_z u j) := by rfl
 
 /-- Explicit exponential formula for `pcLiteralBeta`, valid literally for all `j : ℕ`. -/
 theorem pcLiteralBeta_eq_exp (μ : ℝ) (I ε_ν ε_g : ℝ → ℝ) (N_z N_lam : ℕ) (u : ℕ → ℝ) (j l : ℕ) :
@@ -643,7 +641,7 @@ theorem pcLiteralGamma_def (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t
           (eilersPeeters (pcLiteralBeta μ I ε_ν ε_g N_z N_lam u j l) +
             eilersPeeters (pcLiteralBeta μ I ε_ν ε_g N_z N_lam p j l))) +
         eilersPeeters (pcLiteralBeta μ I ε_ν ε_g N_z N_lam u j N_lam) +
-        eilersPeeters (pcLiteralBeta μ I ε_ν ε_g N_z N_lam p j N_lam) := rfl
+        eilersPeeters (pcLiteralBeta μ I ε_ν ε_g N_z N_lam p j N_lam) := by rfl
 
 /-- On the same input profile `u`, `pcLiteralGamma` equals `pcGamma` at every node `0 < j`. -/
 theorem pcLiteralGamma_eq_pcGamma_of_pos (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam : ℕ)
@@ -665,7 +663,7 @@ def pcLiteralStep (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam : 
 theorem pcLiteralStep_def (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam : ℕ) (u : ℕ → ℝ) (j : ℕ) :
     pcLiteralStep ξ μ w I ε_ν ε_g N_z N_t N_lam u j =
       u j * Real.exp (-(meshStep N_t / 2) * (meshStep N_lam / 2) * ξ * w (meshNode N_z j) *
-        pcLiteralGamma ξ μ w I ε_ν ε_g N_z N_t N_lam u j) := rfl
+        pcLiteralGamma ξ μ w I ε_ν ε_g N_z N_t N_lam u j) := by rfl
 
 /-- On the same input profile `u`, `pcLiteralStep` agrees with `pcStep` for every `0 < j`. -/
 theorem pcLiteralStep_eq_pcStep_of_pos (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam : ℕ)
@@ -691,19 +689,19 @@ def pcLiteralSol (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam : �
   | n + 1 =>
     pcLiteralStep ξ μ w I ε_ν ε_g N_z N_t N_lam (pcLiteralSol ξ μ w I ε_ν ε_g N_z N_t N_lam n)
 @[simp, grind =] theorem pcLiteralSol_zero (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam j : ℕ) :
-    pcLiteralSol ξ μ w I ε_ν ε_g N_z N_t N_lam 0 j = 1 := rfl
+    pcLiteralSol ξ μ w I ε_ν ε_g N_z N_t N_lam 0 j = 1 := by rfl
 @[simp, grind =] theorem pcLiteralSol_succ (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ)
     (N_z N_t N_lam n j : ℕ) :
     pcLiteralSol ξ μ w I ε_ν ε_g N_z N_t N_lam (n + 1) j =
       pcLiteralStep ξ μ w I ε_ν ε_g N_z N_t N_lam
-        (pcLiteralSol ξ μ w I ε_ν ε_g N_z N_t N_lam n) j := rfl
+        (pcLiteralSol ξ μ w I ε_ν ε_g N_z N_t N_lam n) j := by rfl
 
 theorem pcLiteralSol_succ_eq_exp (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam n j : ℕ) :
     pcLiteralSol ξ μ w I ε_ν ε_g N_z N_t N_lam (n + 1) j =
       pcLiteralSol ξ μ w I ε_ν ε_g N_z N_t N_lam n j *
         Real.exp (-(meshStep N_t / 2) * (meshStep N_lam / 2) * ξ * w (meshNode N_z j) *
           pcLiteralGamma ξ μ w I ε_ν ε_g N_z N_t N_lam
-            (pcLiteralSol ξ μ w I ε_ν ε_g N_z N_t N_lam n) j) := rfl
+            (pcLiteralSol ξ μ w I ε_ν ε_g N_z N_t N_lam n) j) := by rfl
 
 /-- Closed-form telescoping exponential representation of `pcLiteralSol`. -/
 theorem pcLiteralSol_eq_exp_sum (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam n j : ℕ) :
@@ -730,19 +728,19 @@ def predOnlySol (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam : �
   | n + 1 =>
     pcPredStep ξ μ w I ε_ν ε_g N_z N_t N_lam (predOnlySol ξ μ w I ε_ν ε_g N_z N_t N_lam n)
 @[simp, grind =] theorem predOnlySol_zero (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam j : ℕ) :
-    predOnlySol ξ μ w I ε_ν ε_g N_z N_t N_lam 0 j = 1 := rfl
+    predOnlySol ξ μ w I ε_ν ε_g N_z N_t N_lam 0 j = 1 := by rfl
 @[simp, grind =] theorem predOnlySol_succ (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ)
     (N_z N_t N_lam n j : ℕ) :
     predOnlySol ξ μ w I ε_ν ε_g N_z N_t N_lam (n + 1) j =
       pcPredStep ξ μ w I ε_ν ε_g N_z N_t N_lam
-        (predOnlySol ξ μ w I ε_ν ε_g N_z N_t N_lam n) j := rfl
+        (predOnlySol ξ μ w I ε_ν ε_g N_z N_t N_lam n) j := by rfl
 
 theorem predOnlySol_succ_eq_exp (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam n j : ℕ) :
     predOnlySol ξ μ w I ε_ν ε_g N_z N_t N_lam (n + 1) j =
       predOnlySol ξ μ w I ε_ν ε_g N_z N_t N_lam n j *
         Real.exp (-meshStep N_t * meshStep N_lam * ξ * w (meshNode N_z j) *
           ∑ l ∈ Finset.range N_lam, eilersPeeters (pcAlpha μ I ε_ν ε_g N_z N_lam
-            (predOnlySol ξ μ w I ε_ν ε_g N_z N_t N_lam n) j l)) := rfl
+            (predOnlySol ξ μ w I ε_ν ε_g N_z N_t N_lam n) j l)) := by rfl
 
 /-- Closed-form telescoping exponential representation of `predOnlySol`. -/
 theorem predOnlySol_eq_exp_sum (ξ μ : ℝ) (w I ε_ν ε_g : ℝ → ℝ) (N_z N_t N_lam n j : ℕ) :

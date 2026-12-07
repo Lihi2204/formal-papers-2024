@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Gugat, "New Lyapunov functions for
-   systems with source terms", arXiv:2410.00671, https://arxiv.org/abs/2410.00671. Original
+   systems with source terms", arXiv:2410.00671v1, https://arxiv.org/abs/2410.00671. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,22 +23,22 @@ import Mathlib.Tactic.Ring
 /-!
 # Instability of Quasilinear 2×2 Balance Laws with Exponential Lyapunov Weights
 
-This module formalizes Theorem 2 from Section 8 of Martin Gugat,
-*New Lyapunov functions for systems with source terms* (`arXiv:2410.00671`), together with an
+This module formalizes Theorem 2 from Section 8 (`main.tex:2444-2559`) of Martin Gugat,
+*New Lyapunov functions for systems with source terms* (`arXiv:2410.00671v1`), together with an
 intended-domain growing solution witness and a classical counterexample showing that the upper
-characteristic speed bound $d$ (rather than the lower bound $c$) is required in `\eqref{2602a}`
-and `\eqref{2602cordnung}`.
+characteristic speed bound $d$ (rather than the lower bound $c$) is required in Eq. (32)
+(`main.tex:2283-2288`) and Eq. (36) (`main.tex:2501-2516`).
 
 ## Main declarations
 
 - `Papers.arxiv_2410_00671.HyperbolicBalance.hasDerivWithinAt_quasilinearExpLyapunov_nonneg`:
-  differential inequality $\mathcal{E}'(t) \ge 0$ under `\eqref{2602a}` (with upper speed bound
-  $d$, $N - \varepsilon_0 > d\psi$) and `\eqref{suffsmallgainin}` with $\upsilon = 1$.
+  differential inequality $\mathcal{E}'(t) \ge 0$ under Eq. (32) (with upper speed bound
+  $d$, $N - \varepsilon_0 > d\psi$) and Eq. (35) with $\upsilon = 1$.
 - `Papers.arxiv_2410_00671.HyperbolicBalance.quasilinear_instability_of_expWeights`:
-  monotonicity ($\mathcal{E}$ does not decrease on $[0, T]$) under `\eqref{2602a}` (with upper
-  speed bound $d$) and `\eqref{suffsmallgainin}` with $\upsilon = 1$.
+  monotonicity ($\mathcal{E}$ does not decrease on $[0, T]$) under Eq. (32) (with upper
+  speed bound $d$) and Eq. (35) with $\upsilon = 1$.
 - `Papers.arxiv_2410_00671.HyperbolicBalance.quasilinear_instability_of_eta`:
-  sufficiency of `\eqref{2602cordnung}` (with upper speed bound $d$:
+  sufficiency of Eq. (36) (with upper speed bound $d$:
   $(N - \varepsilon_0)L > \eta d$ and $k_\iota^2 \ge \frac{d}{c}e^{-\eta}$) for non-decreasing
   $\mathcal{E}$ on $[0, T]$.
 - `Papers.arxiv_2410_00671.HyperbolicBalance.quasilinear_instability_of_large_length`:
@@ -48,15 +48,15 @@ and `\eqref{2602cordnung}`.
   concrete growing smooth solution witness satisfying all hypotheses of Theorem 2.
 - `HyperbolicBalance.quasilinear_instability_counterexample_with_lower_speed`:
   concrete classical solution showing that using the lower speed bound $c$ instead of $d$ in
-  `\eqref{2602a}` and `\eqref{2602cordnung}` fails when $c < d$.
+  Eq. (32) and Eq. (36) fails when $c < d$.
 - `HyperbolicBalance.quasilinear_instability_lower_speed_false`:
   formal disproof negating the universal implication of Theorem 2
-  under the unadjusted lower-speed inequalities `\eqref{2602a}` and `\eqref{2602cordnung}`.
+  under the unadjusted lower-speed inequalities Eq. (32) and Eq. (36).
 
 ## Source correspondence
 
-- `main.tex`, Section 8:
-  - `\eqref{2602a}`, `\eqref{suffsmallgainin}`, `\eqref{2602cordnung}`, Theorem 2:
+- `main.tex`, Section 8 (`main.tex:2167-2559`):
+  - Eqs. (32), (35), (36), and Theorem 2 (`main.tex:2444-2559`):
     `HyperbolicBalance.quasilinear_instability_of_expWeights`,
     `HyperbolicBalance.quasilinear_instability_of_eta`,
     `HyperbolicBalance.quasilinear_instability_of_large_length`,
@@ -65,17 +65,17 @@ and `\eqref{2602cordnung}`.
 
 ## Formalization Notes
 
-In `main.tex`, Section 8 (`\eqref{2602a}`, `\eqref{2602cordnung}`,
-and Theorem 2 `\label{proposition2223in}`), the energy lower bound writes the lower speed bound $c$
-rather than the upper speed bound $d$ from `\eqref{aprioribound1lemma}` when bounding
+In `main.tex`, Section 8 (Eq. (32) at `main.tex:2283-2288`, Eqs. (33)--(34) at `main.tex:2308-2328`,
+and Theorem 2 / Eq. (36) at `main.tex:2444-2559`), the energy lower bound writes the lower speed
+bound $c$ rather than the upper speed bound $d$ from Eq. (21) (`main.tex:1727-1737`) when bounding
 $-\psi \lambda_+(\delta) \ge -\psi d$ and $-\psi |\lambda_-(\delta)| \ge -\psi d$. When $c < d$,
 the unadjusted inequality `(N - ε₀) L > η c` permits exponentially decaying solutions (see
 `quasilinear_instability_counterexample_with_lower_speed` and
-`quasilinear_instability_lower_speed_false`); replacing $c$ by $d$ in `\eqref{2602a}`
-and `\eqref{2602cordnung}` restores the conclusion of Theorem 2.
+`quasilinear_instability_lower_speed_false`); replacing $c$ by $d$ in Eq. (32)
+and Eq. (36) restores the conclusion of Theorem 2.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -196,11 +196,11 @@ private lemma quasilinear_instab_bcL
     mul_le_mul_of_nonneg_left hlamL_le hhPlusHalf.le
   linarith
 
-/-- Differential Lyapunov inequality for Theorem 2: under
-destabilizing source bound `\eqref{quelltermvoraussetzungdesta}` ($N > \varepsilon_0 > 0$),
-speed bounds `\eqref{sourcetermassumption}` and `\eqref{aprioribound1lemma}`, exponential weight
-$\upsilon = 1$ with $\psi > 0$ satisfying `\eqref{2602a}` (with upper speed bound $d$, i.e.,
-$N - \varepsilon_0 > d \psi$), and boundary gain lower bounds `\eqref{suffsmallgainin}`, the time
+/-- Differential Lyapunov inequality for Theorem 2 (`main.tex:2444-2559`): under
+destabilizing source bound Eq. (30) ($N > \varepsilon_0 > 0$),
+speed bounds Eq. (20) and Eq. (21), exponential weight
+$\upsilon = 1$ with $\psi > 0$ satisfying Eq. (32) (with upper speed bound $d$, i.e.,
+$N - \varepsilon_0 > d \psi$), and boundary gain lower bounds Eq. (35), the time
 derivative of `quasilinearHyperbolicLyapunov` satisfies $\mathcal{E}'(t) \ge 0$ for all
 $t \in [0, T]$. -/
 theorem hasDerivWithinAt_quasilinearExpLyapunov_nonneg
@@ -520,10 +520,10 @@ theorem hasDerivWithinAt_quasilinearExpLyapunov_nonneg
     rw [Set.Icc_self, hasDerivWithinAt_iff_tendsto, nhdsWithin_singleton]
     exact htend
 
-/-- **Theorem 2 (`\label{proposition2223in}`, exponential-weight form)** — instability of the
+/-- **Theorem 2 (`main.tex:2444-2559`, exponential-weight form)** — instability of the
 quasilinear $2 \times 2$ balance law system on $[0, T]$: with $\upsilon = 1$ and $\psi > 0$
-satisfying `\eqref{2602a}` (with upper speed bound $d$, i.e., $N - \varepsilon_0 > d \psi$) and
-boundary gain lower bounds `\eqref{suffsmallgainin}`, the Lyapunov functional
+satisfying Eq. (32) (with upper speed bound $d$, i.e., $N - \varepsilon_0 > d \psi$) and
+boundary gain lower bounds Eq. (35), the Lyapunov functional
 `quasilinearHyperbolicLyapunov` is nondecreasing on $[0, T]$. -/
 theorem quasilinear_instability_of_expWeights
     {L T : ℝ} {lamPlus lamMinus GPlus GMinus : ℝ → ℝ → ℝ} {k₀ kL : ℝ}
@@ -544,7 +544,7 @@ theorem quasilinear_instability_of_expWeights
     hsol hspd hsrc hε₀ hN hψ hparam hk0 hkL
   exact monotoneOn_Icc_of_hasDerivWithinAt_nonneg hE'.1 hE'.2
 
-/-- **Theorem 2 (`\label{proposition2223in}`, $\eta$-parameter form `\eqref{2602cordnung}`)**:
+/-- **Theorem 2 (`main.tex:2444-2559`, $\eta$-parameter form Eq. (36))**:
 for $\eta > 0$, if $(N - \varepsilon_0) L > \eta d$ and $k_\iota^2 \ge \frac{d}{c} e^{-\eta}$ for
 $\iota \in \{0, L\}$, then choosing $\psi = \eta / L$ and $\upsilon = 1$, the Lyapunov functional
 `quasilinearHyperbolicLyapunov` is nondecreasing on $[0, T]$. -/
@@ -590,12 +590,11 @@ theorem quasilinear_instability_of_eta
     rw [hratio_eq]; exact hkL
   exact quasilinear_instability_of_expWeights hsol hspd hsrc hε₀ hN hψ hparam hk0' hkL'
 
-/-- **Theorem 2 (`\label{proposition2223in}`, large-$L$ conclusion)**: for any fixed
+/-- **Theorem 2 (`main.tex:2444-2559`, large-$L$ conclusion)**: for any fixed
 $c, d, \varepsilon_0, N$ with $0 < c \le d$ and $N > \varepsilon_0 > 0$, and any nonzero boundary
 gains $k_0 \ne 0, k_L \ne 0$, there exist $\eta > 0$ and $L_0 > 0$ such that for every $L > L_0$
-and every classical solution on $[0, T]$ satisfying `\eqref{sourcetermassumption}` and
-`\eqref{aprioribound1lemma}`, the Lyapunov functional `quasilinearHyperbolicLyapunov L 1 (η / L)`
-is nondecreasing on $[0, T]$. -/
+and every classical solution on $[0, T]$ satisfying Eq. (20) and Eq. (21), the Lyapunov functional
+`quasilinearHyperbolicLyapunov L 1 (η / L)` is nondecreasing on $[0, T]$. -/
 theorem quasilinear_instability_of_large_length
     {ε₀ c d N k₀ kL : ℝ} (hε₀ : 0 < ε₀) (hN : ε₀ < N) (hc : 0 < c) (hcd : c ≤ d)
     (hk0_ne : k₀ ≠ 0) (hkL_ne : kL ≠ 0) :
@@ -652,7 +651,8 @@ theorem quasilinear_instability_witness_nonvacuous :
         quasilinearHyperbolicLyapunov L 1 (1 / L) δPlus δMinus 1 := by
   dsimp only
   refine ⟨?_, ?_, ?_, by norm_num, ?_, ?_⟩
-  · refine ⟨⟨by norm_num, zero_le_one⟩, ?_, ?_, ?_, ?_⟩
+  · rw [isClassicalQuasilinearSol_iff]
+    refine ⟨⟨by norm_num, zero_le_one⟩, ?_, ?_, ?_, ?_⟩
     · exact (Real.contDiff_exp.comp (contDiff_const.mul contDiff_fst)).contDiffOn
     · exact (Real.contDiff_exp.comp (contDiff_const.mul contDiff_fst)).contDiffOn
     · intro t _ x _
@@ -711,8 +711,8 @@ theorem quasilinear_instability_witness_nonvacuous :
       nlinarith
     nlinarith
 
-/-- Counterexample demonstrating that Theorem 2 requires the upper
-speed bound $d$ rather than the lower speed bound $c$ in `\eqref{2602a}` and `\eqref{2602cordnung}`:
+/-- Counterexample demonstrating that Theorem 2 (`main.tex:2444-2559`) requires the upper
+speed bound $d$ rather than the lower speed bound $c$ in Eq. (32) and Eq. (36):
 for $L = 1$, $T = 1$, $c = 1$, $d = 20$, $\varepsilon_0 = 1$, $N = 6$, $\eta = 4$, $\psi = 4$,
 $\upsilon = 1$, $k_0 = k_L = \sqrt{20 e^{-4}}$, constant speeds $\lambda_+ \equiv 20$,
 $\lambda_- \equiv -20$, and destabilizing source $G_\pm(\delta_+, \delta_-) = 6 \delta_\pm$,
@@ -747,7 +747,8 @@ theorem quasilinear_instability_counterexample_with_lower_speed :
   have hr_sq : Real.sqrt (20 * Real.exp (-4)) ^ 2 = 20 * Real.exp (-4) :=
     Real.sq_sqrt (by positivity)
   refine ⟨?_, ?_, ?_, hr_pos.ne', by norm_num, ?_, ?_⟩
-  · refine ⟨⟨zero_lt_one, zero_le_one⟩, ?_, ?_, ?_, ?_⟩
+  · rw [isClassicalQuasilinearSol_iff]
+    refine ⟨⟨zero_lt_one, zero_le_one⟩, ?_, ?_, ?_, ?_⟩
     · exact (contDiff_const.mul (Real.contDiff_exp.comp
         ((contDiff_const.mul contDiff_fst).add (contDiff_const.mul contDiff_snd)))).contDiffOn
     · exact (Real.contDiff_exp.comp
@@ -863,9 +864,9 @@ theorem quasilinear_instability_counterexample_with_lower_speed :
     have hexp_lt : Real.exp (2 * σ) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
     nlinarith
 
-/-- Formal disproof of the unadjusted lower-speed statement of Theorem 2: with the lower speed
-bound $c$ instead of the upper speed bound $d$
-in `\eqref{2602a}` and `\eqref{2602cordnung}`, the universal monotonicity claim for
+/-- Formal disproof of the unadjusted lower-speed statement of Theorem 2 (`main.tex:2444-2559`):
+with the lower speed bound $c$ instead of the upper speed bound $d$
+in Eq. (32) and Eq. (36), the universal monotonicity claim for
 `quasilinearHyperbolicLyapunov` on $[0, T]$ is false. -/
 theorem quasilinear_instability_lower_speed_false :
     ¬ (∀ {L T c d ε₀ N η k₀ kL : ℝ}

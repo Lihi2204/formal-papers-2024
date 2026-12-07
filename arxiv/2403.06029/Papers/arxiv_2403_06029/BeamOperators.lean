@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Lihong Feng, Peter Benner,
    "Estimates of the Kolmogorov n-width for nonlinear transformations with application to
-   distributed-parameter control systems", arXiv:2403.06029 (v1),
+   distributed-parameter control systems", arXiv:2403.06029 (v2),
    https://arxiv.org/abs/2403.06029, DOI: https://doi.org/10.1109/LCSYS.2024.3418314. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,6 +17,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import PaperLib.Analysis.Sobolev.IntervalWeakDeriv
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
@@ -29,40 +30,44 @@ import TauCeti.MeasureTheory.Function.LocallyIntegrable
 
 This module formalizes Section 5.1--5.2 (`sec_beam`, lines 446--560) of Alexander Zuyev,
 Lihong Feng, and Peter Benner, *Estimates of the Kolmogorov n-width for nonlinear transformations
-with application to distributed-parameter control systems* (`arXiv:2403.06029v1`).
+with application to distributed-parameter control systems* (`arXiv:2403.06029v2`).
 
 We define the kinetic energy $\mathcal{K}$, bending potential energy $\mathcal{U}$, and actuator
 virtual work $\delta\mathcal{A}$, prove the spatial integration-by-parts identities connecting
 Hamilton's principle to the fourth-order Euler--Bernoulli operator $E I w_{zzzz} - f(\chi w_z)_z$
 and the simply supported natural boundary conditions $w_{zz}(0) = w_{zz}(L) = 0$, construct the
-fourth-order differential operator $U = d^4/dz^4$ together with its $L^2((0, L); \mathbb{R})$
+fourth-order differential operator $U = d^4/dz^4$ on its Sobolev domain
+$D(U) = \{\varphi \in H^4(0, L) \mid \varphi(0) = \varphi(L) = 0,\,
+\varphi''(0) = \varphi''(L) = 0\} \subseteq L^2((0, L); \mathbb{R})$ together with its
+$L^2((0, L); \mathbb{R})$
 eigenbasis $\{\varphi_n\}_{n \ge 1}$, and derive the closed-form Galerkin modal frequencies
 $\omega_n$ and coupling matrix entries $b_{nj}$ and $b_{nn}$ (including the full-span reduction
 $[z_1, z_2] = [0, L]$). All results are proved under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2403.06029».beamKineticEnergy`, `Papers.«arxiv-2403.06029».beamPotentialEnergy`,
-  `Papers.«arxiv-2403.06029».beamVirtualWork`, `Papers.«arxiv-2403.06029».beamActionLagrangian`:
+* `Papers.arxiv_2403_06029.beamKineticEnergy`, `Papers.arxiv_2403_06029.beamPotentialEnergy`,
+  `Papers.arxiv_2403_06029.beamVirtualWork`, `Papers.arxiv_2403_06029.beamActionLagrangian`:
   energy and virtual-work functionals for the controlled Euler--Bernoulli beam.
-* `Papers.«arxiv-2403.06029».integral_mul_deriv2_eq_boundary_add_integral_deriv4`,
-  `Papers.«arxiv-2403.06029».integral_mul_deriv2_eq_integral_deriv4_iff_natural_bc`,
-  `Papers.«arxiv-2403.06029».integral_smoothControl_mul_deriv_eq`,
-  `Papers.«arxiv-2403.06029».beamHamiltonSpatialVariation_eq`: spatial integration-by-parts
+* `Papers.arxiv_2403_06029.integral_mul_deriv2_eq_boundary_add_integral_deriv4`,
+  `Papers.arxiv_2403_06029.integral_mul_deriv2_eq_integral_deriv4_iff_natural_bc`,
+  `Papers.arxiv_2403_06029.integral_smoothControl_mul_deriv_eq`,
+  `Papers.arxiv_2403_06029.beamHamiltonSpatialVariation_eq`: spatial integration-by-parts
   variational identities and natural boundary condition characterization.
-* `Papers.«arxiv-2403.06029».IsBeamOperatorDomain`, `Papers.«arxiv-2403.06029».beamFourthDerivOp`,
-  `Papers.«arxiv-2403.06029».beamEigVal`, `Papers.«arxiv-2403.06029».beamEigFun`,
-  `Papers.«arxiv-2403.06029».integral_beamEigFun_mul_eq_ite`,
-  `Papers.«arxiv-2403.06029».beamHilbertBasis`: fourth-order Euler--Bernoulli operator and its
-  complete orthonormal eigenbasis in $L^2((0, L); \mathbb{R})$.
-* `Papers.«arxiv-2403.06029».beamFreq`, `Papers.«arxiv-2403.06029».beamCouplingCoeff`,
-  `Papers.«arxiv-2403.06029».beamCouplingCoeff_of_ne`,
-  `Papers.«arxiv-2403.06029».beamCouplingCoeff_diag`,
-  `Papers.«arxiv-2403.06029».beamCouplingCoeff_fullSpan`: Galerkin modal frequencies and
+* `Papers.arxiv_2403_06029.BeamH4`, `Papers.arxiv_2403_06029.beamH4DomainSubmodule`,
+  `Papers.arxiv_2403_06029.beamDomainSubmodule`, `Papers.arxiv_2403_06029.IsBeamOperatorDomain`,
+  `Papers.arxiv_2403_06029.beamFourthDerivOp`, `Papers.arxiv_2403_06029.beamEigVal`,
+  `Papers.arxiv_2403_06029.beamEigFun`, `Papers.arxiv_2403_06029.integral_beamEigFun_mul_eq_ite`,
+  `Papers.arxiv_2403_06029.beamHilbertBasis`: fourth-order Euler--Bernoulli operator on
+  $D(U) \subseteq H^4(0, L)$ and its complete orthonormal eigenbasis in $L^2((0, L); \mathbb{R})$.
+* `Papers.arxiv_2403_06029.beamFreq`, `Papers.arxiv_2403_06029.beamCouplingCoeff`,
+  `Papers.arxiv_2403_06029.beamCouplingCoeff_of_ne`,
+  `Papers.arxiv_2403_06029.beamCouplingCoeff_diag`,
+  `Papers.arxiv_2403_06029.beamCouplingCoeff_fullSpan`: Galerkin modal frequencies and
   closed-form piezoactuator coupling matrix entries.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_06029
 
@@ -73,6 +78,7 @@ open scoped Real Interval
 
 /-- Kinetic energy $\mathcal{K} = \frac{1}{2} \int_0^L \rho_0 w_t(z)^2\,dz$ of a beam of length
 `L` and linear mass density `ρ₀`. -/
+@[expose]
 noncomputable def beamKineticEnergy (ρ₀ L : ℝ) (wt : ℝ → ℝ) : ℝ :=
   (1 / 2) * ∫ z in (0 : ℝ)..L, ρ₀ * (wt z) ^ 2
 
@@ -83,6 +89,7 @@ theorem beamKineticEnergy_def (ρ₀ L : ℝ) (wt : ℝ → ℝ) :
 
 /-- Bending potential energy $\mathcal{U} = \frac{1}{2} \int_0^L E I w_{zz}(z)^2\,dz$ of an
 Euler--Bernoulli beam of length `L` and flexural rigidity `E * I`. -/
+@[expose]
 noncomputable def beamPotentialEnergy (E I L : ℝ) (wzz : ℝ → ℝ) : ℝ :=
   (1 / 2) * ∫ z in (0 : ℝ)..L, E * I * (wzz z) ^ 2
 
@@ -93,6 +100,7 @@ theorem beamPotentialEnergy_def (E I L : ℝ) (wzz : ℝ → ℝ) :
 
 /-- Virtual work $\delta\mathcal{A} = -f \int_0^L \chi_{[z_1, z_2]}(z) w_z(z) \delta w_z(z)\,dz$
 done by a contraction force `f` applied across `[z₁, z₂]`. -/
+@[expose]
 noncomputable def beamVirtualWork (f L z₁ z₂ : ℝ) (wz δwz : ℝ → ℝ) : ℝ :=
   -f * ∫ z in (0 : ℝ)..L, Set.indicator (Set.Icc z₁ z₂) 1 z * wz z * δwz z
 
@@ -103,6 +111,7 @@ theorem beamVirtualWork_def (f L z₁ z₂ : ℝ) (wz δwz : ℝ → ℝ) :
   rfl
 
 /-- Instantaneous action Lagrangian $\mathcal{K} - \mathcal{U}$ of the Euler--Bernoulli beam. -/
+@[expose]
 noncomputable def beamActionLagrangian (ρ₀ E I L : ℝ) (wt wzz : ℝ → ℝ) : ℝ :=
   beamKineticEnergy ρ₀ L wt - beamPotentialEnergy E I L wzz
 
@@ -322,31 +331,125 @@ theorem beamVirtualWork_eq_intervalIntegral {f L z₁ z₂ : ℝ} (hz₁ : 0 ≤
   refine ⟨measure_mono_null hdiff (measure_singleton z₁), ?_⟩
   simp [sdiff_eq_empty.mpr hsub]
 
-/-! ### 2. Fourth-order differential operator $U$ and $L^2((0, L); \mathbb{R})$ eigenbasis -/
+/-! ### 2. Fourth-order differential operator $U$ on $D(U) \subseteq H^4(0, L)$ & eigenbasis -/
 
-/-- Domain $D(U)$ of the simply supported fourth-order Euler--Bernoulli differential operator on
-`(0, L)`: $C^4$ functions satisfying $\varphi(0) = \varphi(L) = 0$ and
-$\varphi''(0) = \varphi''(L) = 0$. -/
-def IsBeamOperatorDomain (L : ℝ) (φ : ℝ → ℝ) : Prop :=
-  ContDiff ℝ 4 φ ∧ φ 0 = 0 ∧ φ L = 0 ∧ deriv^[2] φ 0 = 0 ∧ deriv^[2] φ L = 0
+/-- The fourth-order Sobolev space $H^4(0, L) = W^{4, 2}(0, L)$ on $(0, L)$. -/
+abbrev BeamH4 (L : ℝ) :=
+  TauCeti.Wkp volume ⟨Set.Ioo (0 : ℝ) L, isOpen_Ioo⟩ 2 4
 
-@[simp]
-theorem isBeamOperatorDomain_iff (L : ℝ) (φ : ℝ → ℝ) :
-    IsBeamOperatorDomain L φ ↔
-      ContDiff ℝ 4 φ ∧ φ 0 = 0 ∧ φ L = 0 ∧ deriv^[2] φ 0 = 0 ∧ deriv^[2] φ L = 0 :=
-  Iff.rfl
+/-- Subspace of $H^4(0, L)$ satisfying the simply supported boundary conditions
+$\varphi(0) = \varphi(L) = 0$ and $\varphi''(0) = \varphi''(L) = 0$. -/
+@[expose]
+noncomputable def beamH4DomainSubmodule {L : ℝ} (hL : 0 < L) : Submodule ℝ (BeamH4 L) :=
+  LinearMap.ker (Sobolev.trace4Left0L hL).toLinearMap ⊓
+    LinearMap.ker (Sobolev.trace4Right0L hL).toLinearMap ⊓
+    LinearMap.ker (Sobolev.trace4Left2L hL).toLinearMap ⊓
+    LinearMap.ker (Sobolev.trace4Right2L hL).toLinearMap
 
-/-- Fourth-order spatial differential operator $(U \varphi)(z) = \frac{d^4 \varphi}{dz^4}(z)$. -/
-noncomputable def beamFourthDerivOp (φ : ℝ → ℝ) (z : ℝ) : ℝ :=
-  deriv^[4] φ z
+theorem mem_beamH4DomainSubmodule_iff {L : ℝ} (hL : 0 < L) (u : BeamH4 L) :
+    u ∈ beamH4DomainSubmodule hL ↔
+      Sobolev.trace4Left0L hL u = 0 ∧ Sobolev.trace4Right0L hL u = 0 ∧
+        Sobolev.trace4Left2L hL u = 0 ∧ Sobolev.trace4Right2L hL u = 0 := by
+  simp [beamH4DomainSubmodule, and_assoc]
 
-@[simp]
-theorem beamFourthDerivOp_apply (φ : ℝ → ℝ) (z : ℝ) :
-    beamFourthDerivOp φ z = deriv^[4] φ z :=
-  rfl
+/-- Domain $D(U) = \{\varphi \in H^4(0, L) \mid \varphi(0) = \varphi(L) = 0,\,
+\varphi''(0) = \varphi''(L) = 0\}$ viewed as a linear subspace of $L^2((0, L); \mathbb{R})$
+(equation `U_op`, lines 490–491). -/
+@[expose]
+noncomputable def beamDomainSubmodule {L : ℝ} (hL : 0 < L) :
+    Submodule ℝ (Lp ℝ 2 (volume.restrict (Set.Ioo (0 : ℝ) L))) :=
+  (beamH4DomainSubmodule hL).map (TauCeti.Wkp.valueL (mu := volume)
+    (Omega := ⟨Set.Ioo (0 : ℝ) L, isOpen_Ioo⟩) (p := 2) 4).toLinearMap
+
+/-- Domain membership predicate for $D(U) \subseteq L^2((0, L); \mathbb{R})$:
+$\varphi \in H^4(0, L)$ with $\varphi(0) = \varphi(L) = 0$ and
+$\varphi''(0) = \varphi''(L) = 0$ (equation `U_op`, lines 490–491). -/
+@[expose]
+def IsBeamOperatorDomain {L : ℝ} (hL : 0 < L)
+    (φ : Lp ℝ 2 (volume.restrict (Set.Ioo (0 : ℝ) L))) : Prop :=
+  φ ∈ beamDomainSubmodule hL
+
+theorem isBeamOperatorDomain_iff {L : ℝ} (hL : 0 < L)
+    (φ : Lp ℝ 2 (volume.restrict (Set.Ioo (0 : ℝ) L))) :
+    IsBeamOperatorDomain hL φ ↔
+      ∃ u : BeamH4 L, TauCeti.Wkp.value 4 u = φ ∧
+        Sobolev.trace4Left0L hL u = 0 ∧ Sobolev.trace4Right0L hL u = 0 ∧
+        Sobolev.trace4Left2L hL u = 0 ∧ Sobolev.trace4Right2L hL u = 0 := by
+  simp only [IsBeamOperatorDomain, beamDomainSubmodule, Submodule.mem_map]
+  constructor
+  · rintro ⟨u, hu, rfl⟩
+    refine ⟨u, ?_, (mem_beamH4DomainSubmodule_iff hL u).mp hu⟩
+    exact (TauCeti.Wkp.valueL_apply (mu := volume)
+      (Omega := ⟨Set.Ioo (0 : ℝ) L, isOpen_Ioo⟩) (p := 2) 4 u).symm
+  · rintro ⟨u, hval, hu⟩
+    refine ⟨u, (mem_beamH4DomainSubmodule_iff hL u).mpr hu, ?_⟩
+    change TauCeti.Wkp.valueL (mu := volume)
+      (Omega := ⟨Set.Ioo (0 : ℝ) L, isOpen_Ioo⟩) (p := 2) 4 u = φ
+    rw [TauCeti.Wkp.valueL_apply]
+    exact hval
+
+/-- Fourth-order spatial differential operator $U : D(U) \to L^2((0, L); \mathbb{R})$,
+$(U \varphi)(z) = \frac{d^4 \varphi}{dz^4}(z)$ defined via the weak fourth derivative on $H^4(0, L)$
+(equation `U_op`, lines 486–493). -/
+noncomputable def beamFourthDerivOp {L : ℝ} (hL : 0 < L) :
+    ↥(beamDomainSubmodule hL) →ₗ[ℝ] Lp ℝ 2 (volume.restrict (Set.Ioo (0 : ℝ) L)) where
+  toFun φ := Sobolev.fourthDerivLp 0 L 2 (Classical.choose φ.2)
+  map_add' φ ψ := by
+    have hφ : TauCeti.Wkp.value 4 (Classical.choose φ.2) = φ.1 := by
+      rw [← TauCeti.Wkp.valueL_apply]; exact (Classical.choose_spec φ.2).2
+    have hψ : TauCeti.Wkp.value 4 (Classical.choose ψ.2) = ψ.1 := by
+      rw [← TauCeti.Wkp.valueL_apply]; exact (Classical.choose_spec ψ.2).2
+    have hφψ : TauCeti.Wkp.value 4 (Classical.choose (φ + ψ).2) = (φ + ψ).1 := by
+      rw [← TauCeti.Wkp.valueL_apply]; exact (Classical.choose_spec (φ + ψ).2).2
+    have huniq : Classical.choose (φ + ψ).2 = Classical.choose φ.2 + Classical.choose ψ.2 := by
+      apply TauCeti.Wkp.ext 4
+      rw [TauCeti.Wkp.value_add]
+      exact hφψ.trans (congrArg₂ (· + ·) hφ hψ).symm
+    rw [huniq, ← Sobolev.fourthDerivLpL_apply, map_add, Sobolev.fourthDerivLpL_apply,
+      Sobolev.fourthDerivLpL_apply]
+  map_smul' c φ := by
+    have hφ : TauCeti.Wkp.value 4 (Classical.choose φ.2) = φ.1 := by
+      rw [← TauCeti.Wkp.valueL_apply]; exact (Classical.choose_spec φ.2).2
+    have hcφ : TauCeti.Wkp.value 4 (Classical.choose (c • φ).2) = (c • φ).1 := by
+      rw [← TauCeti.Wkp.valueL_apply]; exact (Classical.choose_spec (c • φ).2).2
+    have huniq : Classical.choose (c • φ).2 = c • Classical.choose φ.2 := by
+      apply TauCeti.Wkp.ext 4
+      rw [TauCeti.Wkp.value_smul]
+      exact hcφ.trans (congrArg (c • ·) hφ).symm
+    rw [huniq, ← Sobolev.fourthDerivLpL_apply, map_smul, Sobolev.fourthDerivLpL_apply,
+      RingHom.id_apply]
+
+theorem beamFourthDerivOp_apply {L : ℝ} (hL : 0 < L)
+    (φ : Lp ℝ 2 (volume.restrict (Set.Ioo (0 : ℝ) L))) (hφ : IsBeamOperatorDomain hL φ)
+    {u : BeamH4 L} (hu : TauCeti.Wkp.value 4 u = φ) :
+    beamFourthDerivOp hL ⟨φ, hφ⟩ = Sobolev.fourthDerivLp 0 L 2 u := by
+  change Sobolev.fourthDerivLp 0 L 2 (Classical.choose hφ) = _
+  congr 1
+  apply TauCeti.Wkp.ext 4
+  have hchoose : TauCeti.Wkp.value 4 (Classical.choose hφ) = φ := by
+    rw [← TauCeti.Wkp.valueL_apply]; exact (Classical.choose_spec hφ).2
+  exact hchoose.trans hu.symm
+
+theorem beamFourthDerivOp_eq_fourthDerivLp {L : ℝ} (hL : 0 < L) (u : BeamH4 L)
+    (hu : u ∈ beamH4DomainSubmodule hL) :
+    beamFourthDerivOp hL
+        ⟨TauCeti.Wkp.valueL (mu := volume)
+          (Omega := ⟨Set.Ioo (0 : ℝ) L, isOpen_Ioo⟩) (p := 2) 4 u,
+          Submodule.mem_map_of_mem hu⟩ =
+      Sobolev.fourthDerivLp 0 L 2 u := by
+  change Sobolev.fourthDerivLp 0 L 2 (Classical.choose _) = _
+  congr 1
+  apply TauCeti.Wkp.ext 4
+  rw [← TauCeti.Wkp.valueL_apply, ← TauCeti.Wkp.valueL_apply]
+  exact (Classical.choose_spec
+    (Submodule.mem_map_of_mem hu :
+      TauCeti.Wkp.valueL (mu := volume)
+        (Omega := ⟨Set.Ioo (0 : ℝ) L, isOpen_Ioo⟩) (p := 2) 4 u ∈
+        beamDomainSubmodule hL)).2
 
 /-- Eigenvalues $\lambda_{n+1} = \left(\frac{\pi (n + 1)}{L}\right)^4$ of the simply supported
 fourth-order beam operator (0-indexed by `n : ℕ` corresponding to mode `n + 1 ≥ 1`). -/
+@[expose]
 noncomputable def beamEigVal (L : ℝ) (n : ℕ) : ℝ :=
   (Real.pi * (n + 1 : ℕ) / L) ^ 4
 
@@ -361,6 +464,7 @@ theorem beamEigVal_pos {L : ℝ} (hL : 0 < L) (n : ℕ) : 0 < beamEigVal L n := 
 
 /-- Normalized $L^2((0, L); \mathbb{R})$ eigenfunctions
 $\varphi_{n+1}(z) = \sqrt{\frac{2}{L}} \sin\left(\frac{\pi (n + 1) z}{L}\right)$ of $U$. -/
+@[expose]
 noncomputable def beamEigFun (L : ℝ) (n : ℕ) (z : ℝ) : ℝ :=
   Real.sqrt (2 / L) * Real.sin (Real.pi * (n + 1 : ℕ) * z / L)
 
@@ -410,21 +514,20 @@ private theorem beamEigFun_end_eq_zero (L : ℝ) (n : ℕ) : beamEigFun L n L = 
       simpa [mul_comm] using Real.sin_nat_mul_pi (n + 1)
     rw [hsin, mul_zero]
 
-/-- Every normalized eigenfunction `beamEigFun L n` belongs to the domain $D(U)$ of the simply
-supported fourth-order operator. -/
-theorem isBeamOperatorDomain_beamEigFun (L : ℝ) (n : ℕ) :
-    IsBeamOperatorDomain L (beamEigFun L n) := by
-  refine ⟨?_, by simp [beamEigFun], beamEigFun_end_eq_zero L n, ?_, ?_⟩
-  · unfold beamEigFun
-    fun_prop
+/-- Simply supported boundary conditions $\varphi_{n+1}(0) = \varphi_{n+1}(L) = 0$ and
+$\varphi_{n+1}''(0) = \varphi_{n+1}''(L) = 0$ for every normalized beam eigenfunction. -/
+theorem beamEigFun_boundary (L : ℝ) (n : ℕ) :
+    beamEigFun L n 0 = 0 ∧ beamEigFun L n L = 0 ∧
+      deriv^[2] (beamEigFun L n) 0 = 0 ∧ deriv^[2] (beamEigFun L n) L = 0 := by
+  refine ⟨by simp [beamEigFun], beamEigFun_end_eq_zero L n, ?_, ?_⟩
   · simp [deriv2_beamEigFun]
   · rw [deriv2_beamEigFun, beamEigFun_end_eq_zero, mul_zero]
 
-/-- Eigenvalue equation $(U \varphi_n)(z) = \lambda_n \varphi_n(z)$ for the fourth-order
-Euler--Bernoulli differential operator. -/
-theorem beamFourthDerivOp_beamEigFun (L : ℝ) (n : ℕ) (z : ℝ) :
-    beamFourthDerivOp (beamEigFun L n) z = beamEigVal L n * beamEigFun L n z := by
-  have hw_cd : ContDiff ℝ 4 (beamEigFun L n) := (isBeamOperatorDomain_beamEigFun L n).1
+/-- Fourth-derivative eigenvalue identity $\varphi_{n+1}^{(4)}(z) = \lambda_{n+1} \varphi_{n+1}(z)$
+pointwise on `ℝ`. -/
+theorem deriv4_beamEigFun (L : ℝ) (n : ℕ) (z : ℝ) :
+    deriv^[4] (beamEigFun L n) z = beamEigVal L n * beamEigFun L n z := by
+  have hw_cd : ContDiff ℝ 4 (beamEigFun L n) := by unfold beamEigFun; fun_prop
   have hw1_cd : ContDiff ℝ 3 (deriv (beamEigFun L n)) := hw_cd.deriv'
   have hw_diff : Differentiable ℝ (beamEigFun L n) := hw_cd.differentiable (by norm_num)
   have hw1_diff : Differentiable ℝ (deriv (beamEigFun L n)) :=
@@ -439,7 +542,6 @@ theorem beamFourthDerivOp_beamEigFun (L : ℝ) (n : ℕ) (z : ℝ) :
   have hd4 : deriv (fun y => -((Real.pi * (n + 1 : ℕ) / L) ^ 2) * deriv (beamEigFun L n) y) z =
       -((Real.pi * (n + 1 : ℕ) / L) ^ 2) * deriv^[2] (beamEigFun L n) z :=
     deriv_const_mul _ hw1_diff.differentiableAt
-  rw [beamFourthDerivOp_apply]
   change deriv (deriv (deriv^[2] (beamEigFun L n))) z = _
   rw [h2, hd3, hd4, deriv2_beamEigFun, beamEigVal_def]
   ring
@@ -487,9 +589,119 @@ theorem memLp_beamEigFun {L : ℝ} (n : ℕ) :
 
 /-- The `n`-th normalized beam eigenfunction viewed as an element of
 `Lp ℝ 2 (volume.restrict (Set.Ioo 0 L))`. -/
+@[expose]
 noncomputable def beamEigFunLp (L : ℝ) (n : ℕ) :
     Lp ℝ 2 (volume.restrict (Set.Ioo (0 : ℝ) L)) :=
   (memLp_beamEigFun n).toLp (beamEigFun L n)
+
+/-- Classical $C^4([0, L])$ lifting into the Sobolev domain $D(U) \subseteq H^4(0, L)$:
+any $C^4([0, L])$ function satisfying the simply supported boundary conditions belongs to
+`beamDomainSubmodule hL`, with $U f = f^{(4)}$ almost everywhere on $(0, L)$. -/
+theorem isBeamOperatorDomain_of_contDiffOn {L : ℝ} (hL : 0 < L) {f : ℝ → ℝ}
+    (hf : ContDiffOn ℝ 4 f (Set.Icc 0 L))
+    (hf0 : f 0 = 0) (hfL : f L = 0)
+    (hf20 : iteratedDerivWithin 2 f (Set.Icc 0 L) 0 = 0)
+    (hf2L : iteratedDerivWithin 2 f (Set.Icc 0 L) L = 0) :
+    ∃ (hf_mem : MemLp f 2 (volume.restrict (Set.Ioo (0 : ℝ) L)))
+      (hdom : IsBeamOperatorDomain hL (hf_mem.toLp f)),
+      (beamFourthDerivOp hL ⟨hf_mem.toLp f, hdom⟩ : ℝ → ℝ) =ᵐ[volume.restrict (Set.Ioo (0 : ℝ) L)]
+        iteratedDerivWithin 4 f (Set.Icc 0 L) := by
+  have hmem : MemLp f 2 (volume.restrict (Set.Ioo (0 : ℝ) L)) :=
+    (hf.continuousOn).memLp_restrict_of_subset_isCompact isCompact_Icc measurableSet_Ioo
+      Set.Ioo_subset_Icc_self 2
+  obtain ⟨u, h0, _, h2, _, h4⟩ := Sobolev.exists_four_of_contDiffOn_Icc (p := 2) hL hf
+  have hval : TauCeti.Wkp.value 4 u = hmem.toLp f := by
+    apply Lp.ext
+    have hval_eq : TauCeti.Wkp.value 4 u =
+        TauCeti.W1p.value (TauCeti.Wkp.lowerOrder 1 (Sobolev.lowerOrder4To2L 0 L 2 u)) := by
+      rw [TauCeti.Wkp.value_succ 3 u, TauCeti.Wkp.value_succ 2 (TauCeti.Wkp.lowerOrder 3 u),
+        ← Sobolev.lowerOrder4To2L_apply 0 L 2 u,
+        TauCeti.Wkp.value_succ 1 (Sobolev.lowerOrder4To2L 0 L 2 u), TauCeti.Wkp.value_one]
+    rw [hval_eq]
+    filter_upwards
+      [TauCeti.W1p.value_ae_eq_intervalRepresentativeL hL
+        (TauCeti.Wkp.lowerOrder 1 (Sobolev.lowerOrder4To2L 0 L 2 u)),
+       hmem.coeFn_toLp, ae_restrict_mem measurableSet_Ioo] with z hz hto hmem_z
+    rw [hz, hto, Set.projIcc_of_mem hL.le (Set.Ioo_subset_Icc_self hmem_z),
+      h0 ⟨z, Set.Ioo_subset_Icc_self hmem_z⟩, iteratedDerivWithin_zero]
+  have ha0 : Sobolev.trace4Left0L hL u = 0 := by
+    rw [Sobolev.trace4Left0L_apply, h0 ⟨0, left_mem_Icc.mpr hL.le⟩, iteratedDerivWithin_zero, hf0]
+  have haL : Sobolev.trace4Right0L hL u = 0 := by
+    rw [Sobolev.trace4Right0L_apply, h0 ⟨L, right_mem_Icc.mpr hL.le⟩, iteratedDerivWithin_zero, hfL]
+  have ha20 : Sobolev.trace4Left2L hL u = 0 := by
+    rw [Sobolev.trace4Left2L_apply, h2 ⟨0, left_mem_Icc.mpr hL.le⟩, hf20]
+  have ha2L : Sobolev.trace4Right2L hL u = 0 := by
+    rw [Sobolev.trace4Right2L_apply, h2 ⟨L, right_mem_Icc.mpr hL.le⟩, hf2L]
+  have hu_dom : u ∈ beamH4DomainSubmodule hL :=
+    (mem_beamH4DomainSubmodule_iff hL u).mpr ⟨ha0, haL, ha20, ha2L⟩
+  have hvalL : TauCeti.Wkp.valueL (mu := volume)
+      (Omega := ⟨Set.Ioo (0 : ℝ) L, isOpen_Ioo⟩) (p := 2) 4 u = hmem.toLp f := by
+    rw [TauCeti.Wkp.valueL_apply]
+    exact hval
+  have hdom : IsBeamOperatorDomain hL (hmem.toLp f) := by
+    rw [← hvalL]
+    exact Submodule.mem_map_of_mem hu_dom
+  refine ⟨hmem, hdom, ?_⟩
+  have hsub : beamFourthDerivOp hL ⟨hmem.toLp f, hdom⟩ = Sobolev.fourthDerivLp 0 L 2 u := by
+    have heq : (⟨hmem.toLp f, hdom⟩ : ↥(beamDomainSubmodule hL)) =
+        ⟨TauCeti.Wkp.valueL (mu := volume)
+          (Omega := ⟨Set.Ioo (0 : ℝ) L, isOpen_Ioo⟩) (p := 2) 4 u,
+          Submodule.mem_map_of_mem hu_dom⟩ := by
+      ext1; exact hvalL.symm
+    rw [heq]
+    exact beamFourthDerivOp_eq_fourthDerivLp hL u hu_dom
+  rw [hsub]
+  exact h4
+
+/-- Every normalized eigenfunction `beamEigFunLp L n` belongs to the Sobolev domain
+$D(U) \subseteq H^4(0, L)$ of the simply supported fourth-order operator. -/
+theorem isBeamOperatorDomain_beamEigFun {L : ℝ} (hL : 0 < L) (n : ℕ) :
+    IsBeamOperatorDomain hL (beamEigFunLp L n) := by
+  have hud : UniqueDiffOn ℝ (Set.Icc 0 L) := uniqueDiffOn_Icc hL
+  have hcd : ContDiff ℝ 4 (beamEigFun L n) := by unfold beamEigFun; fun_prop
+  have hb := beamEigFun_boundary L n
+  have h20 : iteratedDerivWithin 2 (beamEigFun L n) (Set.Icc 0 L) 0 = 0 := by
+    rw [iteratedDerivWithin_eq_iteratedDeriv hud (hcd.of_le (by norm_num)).contDiffAt
+      (left_mem_Icc.mpr hL.le), iteratedDeriv_eq_iterate]
+    exact hb.2.2.1
+  have h2L : iteratedDerivWithin 2 (beamEigFun L n) (Set.Icc 0 L) L = 0 := by
+    rw [iteratedDerivWithin_eq_iteratedDeriv hud (hcd.of_le (by norm_num)).contDiffAt
+      (right_mem_Icc.mpr hL.le), iteratedDeriv_eq_iterate]
+    exact hb.2.2.2
+  obtain ⟨hmem, hdom, _⟩ := isBeamOperatorDomain_of_contDiffOn hL hcd.contDiffOn
+    hb.1 hb.2.1 h20 h2L
+  simpa [beamEigFunLp] using hdom
+
+/-- Eigenvalue equation $U \varphi_{n+1} = \lambda_{n+1} \varphi_{n+1}$ in $L^2((0, L); \mathbb{R})$
+for the fourth-order Euler--Bernoulli differential operator on $D(U) \subseteq H^4(0, L)$. -/
+theorem beamFourthDerivOp_beamEigFun {L : ℝ} (hL : 0 < L) (n : ℕ) :
+    beamFourthDerivOp hL ⟨beamEigFunLp L n, isBeamOperatorDomain_beamEigFun hL n⟩ =
+      beamEigVal L n • beamEigFunLp L n := by
+  have hud : UniqueDiffOn ℝ (Set.Icc 0 L) := uniqueDiffOn_Icc hL
+  have hcd : ContDiff ℝ 4 (beamEigFun L n) := by unfold beamEigFun; fun_prop
+  have hb := beamEigFun_boundary L n
+  have h20 : iteratedDerivWithin 2 (beamEigFun L n) (Set.Icc 0 L) 0 = 0 := by
+    rw [iteratedDerivWithin_eq_iteratedDeriv hud (hcd.of_le (by norm_num)).contDiffAt
+      (left_mem_Icc.mpr hL.le), iteratedDeriv_eq_iterate]
+    exact hb.2.2.1
+  have h2L : iteratedDerivWithin 2 (beamEigFun L n) (Set.Icc 0 L) L = 0 := by
+    rw [iteratedDerivWithin_eq_iteratedDeriv hud (hcd.of_le (by norm_num)).contDiffAt
+      (right_mem_Icc.mpr hL.le), iteratedDeriv_eq_iterate]
+    exact hb.2.2.2
+  obtain ⟨hmem, hdom, h4⟩ := isBeamOperatorDomain_of_contDiffOn hL hcd.contDiffOn
+    hb.1 hb.2.1 h20 h2L
+  have heq : (⟨beamEigFunLp L n, isBeamOperatorDomain_beamEigFun hL n⟩ :
+      ↥(beamDomainSubmodule hL)) = ⟨hmem.toLp (beamEigFun L n), hdom⟩ := rfl
+  rw [heq]
+  apply Lp.ext
+  filter_upwards [h4, (memLp_beamEigFun (L := L) n).coeFn_toLp,
+    Lp.coeFn_smul (beamEigVal L n) (beamEigFunLp L n),
+    ae_restrict_mem measurableSet_Ioo] with z hz4 hto hsmul hmem_z
+  have hiter4 : iteratedDerivWithin 4 (beamEigFun L n) (Set.Icc 0 L) z =
+      deriv^[4] (beamEigFun L n) z := by
+    rw [iteratedDerivWithin_eq_iteratedDeriv hud hcd.contDiffAt (Set.Ioo_subset_Icc_self hmem_z),
+      iteratedDeriv_eq_iterate]
+  rw [hz4, hiter4, deriv4_beamEigFun, hsmul, Pi.smul_apply, smul_eq_mul, beamEigFunLp, hto]
 
 /-- Orthonormality of `beamEigFunLp L` in `Lp ℝ 2 (volume.restrict (Set.Ioo 0 L))` for `0 < L`. -/
 theorem orthonormal_beamEigFunLp {L : ℝ} (hL : 0 < L) :
@@ -565,6 +777,7 @@ theorem beamHilbertBasis_apply (L : ℝ) (hL : 0 < L) (n : ℕ) :
 
 /-- Natural modal frequency $\omega_{n+1} = a \left(\frac{\pi (n + 1)}{L}\right)^2$ of the
 `n`-th beam mode (0-indexed `n : ℕ` corresponding to mode `n + 1 ≥ 1`). -/
+@[expose]
 noncomputable def beamFreq (a L : ℝ) (n : ℕ) : ℝ :=
   a * (Real.pi * (n + 1 : ℕ) / L) ^ 2
 
@@ -586,6 +799,7 @@ theorem beamFreq_sq (a L : ℝ) (n : ℕ) :
 /-- Galerkin bilinear coupling matrix entry
 $b_{n+1, j+1} = -\frac{1}{\omega_{j+1}}
 \langle \chi_{[z_1, z_2]} \varphi_{j+1}', \varphi_{n+1}' \rangle_{L^2(0, L)}$. -/
+@[expose]
 noncomputable def beamCouplingCoeff (a L z₁ z₂ : ℝ) (n j : ℕ) : ℝ :=
   -(1 / beamFreq a L j) *
     ∫ z in (0 : ℝ)..L,

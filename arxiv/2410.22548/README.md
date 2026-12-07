@@ -1,5 +1,7 @@
 # Fixed Point Homing Shuffles (`arXiv:2410.22548`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All items below concern the published DMTCS LaTeX source `main.tex` of *Fixed Point Homing Shuffles* (`arXiv:2410.22548`, DMTCS vol. 27:1, 2025, DOI `10.46298/dmtcs.14653`). Each entry includes an explicit amended statement or proof together with a compiling Lean verification on `Equiv.Perm (Fin n)` satisfying all standing assumptions of the paper.
@@ -43,7 +45,7 @@ All items below concern the published DMTCS LaTeX source `main.tex` of *Fixed Po
 - **Title**: *Fixed Point Homing Shuffles*
 - **Author(s)**: Jonathan Parlett
 - **Copyright**: Copyright © 2025 Jonathan Parlett (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.22548 (`arXiv:2410.22548`, originally submitted October 2024); DOI: https://doi.org/10.46298/dmtcs.14653; Discrete Mathematics & Theoretical Computer Science, vol. 27:1, #9, Permutation Patterns 2024, Special issues (August 18, 2025) dmtcs:14653.
+- **Source**: https://arxiv.org/abs/2410.22548 (`arXiv:2410.22548v3`, originally submitted October 2024); DOI: https://doi.org/10.46298/dmtcs.14653; Discrete Mathematics & Theoretical Computer Science, vol. 27:1, #9, Permutation Patterns 2024, Special issues (August 18, 2025) dmtcs:14653.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source paper. No endorsement by or affiliation with the original authors or copyright holders is implied.

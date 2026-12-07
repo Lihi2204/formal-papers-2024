@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Main Optimal Recovery Theorems for General Homogeneous Weights ($2 < p \le \infty$)
 
-Completion of Theorem 1 (`\label{pred1}`, lines 157–185) from Section 3 of
+Completion of Theorem 1 (`main.tex` lines 157–185) from Section 3 of
 K. Yu. Osipenko, *Recovery of differential operators from a noisy Fourier transform*
 (`arXiv:2404.03917`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
@@ -28,7 +28,7 @@ K. Yu. Osipenko, *Recovery of differential operators from a noisy Fourier transf
    `sharpConstHomog_pos`, and `optimalErrorHomog_pos`.
 2. **Exact optimal recovery error and optimality of $\widehat{m}$**:
    `optimalRecoveryError_homogeneous` and `methodError_optimalMethodHomog_eq`.
-3. **Sharp Carlson/Kolmogorov-type inequality (`\eqref{ene}`) and unified Theorem 1**:
+3. **Sharp Carlson/Kolmogorov-type inequality (Theorem 1) and unified Theorem 1**:
    `norm_opLambda_homogeneous_le`, `sharpConstHomog_optimal`, and
    `theorem_1_optimalRecovery_homogeneous`.
 
@@ -77,7 +77,8 @@ $E_p(\Lambda, D) = (2\pi)^{-d\gamma/2} C_p(\nu, \eta) I^{1/q^*} \delta^\gamma$. 
 
 /-- Sharp constant
 $K = C_p(\nu, \eta) I^{1/q^*} / (2\pi)^{d\gamma/2}$
-in the Carlson/Kolmogorov-type inequality (`\eqref{ene}`) for homogeneous weights. -/
+in the Carlson/Kolmogorov-type inequality of Theorem 1 (`main.tex` lines 178–184) for homogeneous
+weights. -/
 @[expose] noncomputable def sharpConstHomog (d : ℕ) (p : ℝ≥0∞) (ν η Ival : ℝ) : ℝ :=
   cpConst d p ν η * Ival ^ (1 / qStarHomog d p ν η) /
     (2 * Real.pi) ^ ((d : ℝ) * gammaHomog d p ν η / 2)
@@ -1186,8 +1187,8 @@ theorem methodError_optimalMethodHomog_eq {d : ℕ} {p : ℝ≥0∞} [Fact (1 �
   dsimp only at hub
   rwa [← optimalErrorHomog_eq_one_div] at hub
 
-/-- Sharp Carlson/Kolmogorov-type inequality (`\eqref{ene}`) for general homogeneous operators
-$\Lambda$ and $D$ when $2 < p \le \infty$ and $\gamma \in (0, 1)$. -/
+/-- Sharp Carlson/Kolmogorov-type inequality of Theorem 1 (`main.tex` lines 178–184) for general
+homogeneous operators $\Lambda$ and $D$ when $2 < p \le \infty$ and $\gamma \in (0, 1)$. -/
 theorem norm_opLambda_homogeneous_le {d : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {ν η : ℝ} {φ ψ : EuclideanSpace ℝ (Fin d) → ℂ}
     (hd : 2 ≤ d) (hp : 2 < p)
@@ -1269,8 +1270,8 @@ theorem norm_opLambda_homogeneous_le {d : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     simp only [add_zero] at htend
     exact ge_of_tendsto htend (eventually_nhdsWithin_of_forall hε_bound)
 
-/-- Sharpness of the constant `sharpConstHomog` in the Carlson/Kolmogorov-type inequality
-(`\eqref{ene}`). -/
+/-- Sharpness of the constant `sharpConstHomog` in the Carlson/Kolmogorov-type inequality of
+Theorem 1 (`main.tex` lines 178–184). -/
 theorem sharpConstHomog_optimal {d : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {ν η : ℝ} {φ ψ : EuclideanSpace ℝ (Fin d) → ℂ}
     (hd : 2 ≤ d) (hp : 2 < p)
@@ -1318,7 +1319,8 @@ theorem sharpConstHomog_optimal {d : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
 /-- **Theorem 1**: Exact optimal recovery error, optimality of the truncated
 frequency-multiplier method $\widehat{m}$, and the sharp Carlson/Kolmogorov-type inequality
-(`\eqref{ene}`) for general homogeneous operators $\Lambda$ and $D$ when $2 < p \le \infty$. -/
+(`main.tex` lines 178–184) for general homogeneous operators $\Lambda$ and $D$ when
+$2 < p \le \infty$. -/
 theorem theorem_1_optimalRecovery_homogeneous {d : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {ν η δ : ℝ} {φ ψ : EuclideanSpace ℝ (Fin d) → ℂ}
     (hd : 2 ≤ d) (hp : 2 < p)

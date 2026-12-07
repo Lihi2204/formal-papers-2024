@@ -1,7 +1,9 @@
 # Regularized E-Processes: Anytime Valid Inference with Knowledge-Based Efficiency Gains (`arXiv:2410.01427`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ryan Martin, *Regularized e-processes: anytime valid inference with
-knowledge-based efficiency gains* (`arXiv:2410.01427v2`, *Bernoulli* 32 (2026), 1947–1974;
+knowledge-based efficiency gains* (`arXiv:2410.01427v4`, *Bernoulli* 32 (2026), 1947–1974;
 `imeval.tex`), inside `namespace Papers.arxiv_2410_01427` with
 umbrella module `Papers/arxiv_2410_01427.lean`.
 
@@ -16,7 +18,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *Regularized e-processes: anytime valid inference with knowledge-based efficiency gains*
 - **Authors**: Ryan Martin
 - **Copyright**: Copyright © 2026 Ryan Martin (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2410.01427 (`arXiv:2410.01427v2`); DOI: https://doi.org/10.3150/25-BEJ1939; *Bernoulli*, volume 32, pages 1947–1974, 2026
+- **Source**: https://arxiv.org/abs/2410.01427 (`arXiv:2410.01427v4`); DOI: https://doi.org/10.3150/25-BEJ1939; *Bernoulli*, volume 32, pages 1947–1974, 2026
 - **Source Paper License**: `CC-BY-4.0` — Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization License**: `Apache-2.0` (https://www.apache.org/licenses/LICENSE-2.0)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).

@@ -1,5 +1,7 @@
 # Simultaneous Information and Energy Transmission with Short Packets and Finite Constellations (`arXiv:2408.07807v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below pertain strictly to compiled source files of `arXiv:2408.07807v1` (*"Simultaneous Information and Energy Transmission with Short Packets and Finite Constellations"*, Sadaf ul Zuhra, Samir M. Perlaza, H. Vincent Poor, Mikael Skoglund). Each item documents a discrepancy in a literal source statement relative to the standing assumptions of the paper, pairs it with a compiling counterexample on genuine `NMXCode` or `LayeredCode` objects in [`Errata.lean`](Papers/arxiv_2408_07807/Errata.lean), and identifies the repaired formal statement.

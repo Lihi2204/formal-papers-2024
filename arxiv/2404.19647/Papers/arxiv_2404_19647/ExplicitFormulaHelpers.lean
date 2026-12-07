@@ -19,7 +19,7 @@ import TauCeti.NumberTheory.LSeries.RiemannZeta
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Conrey, "Character Sums and the
-   Riemann Hypothesis", arXiv:2404.19647, https://arxiv.org/abs/2404.19647. Original paper
+   Riemann Hypothesis", arXiv:2404.19647v1, https://arxiv.org/abs/2404.19647v1. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,10 +28,10 @@ import TauCeti.NumberTheory.LSeries.RiemannZeta
 -/
 
 /-!
-# Explicit Formula Helpers for `arXiv:2404.19647`
+# Explicit Formula Helpers for `arXiv:2404.19647v1`
 
 Supporting analytic, Mellin, and functional-equation infrastructure for Theorem 2 of Brian
-Conrey's paper *"Character Sums and the Riemann Hypothesis"* (`arXiv:2404.19647`, compiled
+Conrey's paper *"Character Sums and the Riemann Hypothesis"* (`arXiv:2404.19647v1`, compiled
 lines 1–598):
 
 - `riemannZeta_half_im_and_lt_zero`, `riemannZeta_half_ne_zero`,

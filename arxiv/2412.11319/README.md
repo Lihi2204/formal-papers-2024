@@ -1,5 +1,7 @@
 # Binary Sequences Meet the Fibonacci Sequence (`arXiv:2412.11319v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Piotr Miska, Bartosz Sobolewski, and Maciej Ulas, *"Binary sequences meet
 the Fibonacci sequence"* (`arXiv:2412.11319v2`), studying binary-shifted meta-Fibonacci sequences
 $$f(n) = a f(n - u_n - 1) + b f(n - u_n - 2), \qquad f(0) = f(1) = 1,\; f(2) = a + b,$$

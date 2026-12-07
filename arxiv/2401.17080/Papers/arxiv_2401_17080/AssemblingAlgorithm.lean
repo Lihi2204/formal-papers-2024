@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ha Pham, Florian Faucher, Damien Fournier,
    Hélène Barucq, Laurent Gizon, "Assembling algorithm for Green's tensors and absorbing
-   boundary conditions for Galbrun's equation in radial symmetry", arXiv:2401.17080 (v1),
+   boundary conditions for Galbrun's equation in radial symmetry", arXiv:2401.17080 (v2),
    https://arxiv.org/abs/2401.17080. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ across Lamb singularities, scale invariance of all directional modal Green's ker
 two-dimensional Wronskian-ratio homogeneous basis and absorbing-boundary uniqueness, exactness of
 the Green's-tensor assembling algorithm, and its joint instantiation on `canonicalSolarBackground`
 from Ha Pham, Florian Faucher, Damien Fournier, Hélène Barucq, and Laurent Gizon
-(`arXiv:2401.17080v1`), under standard Lean axioms.
+(`arXiv:2401.17080v2`), under standard Lean axioms.
 
 ## Source correspondence
 

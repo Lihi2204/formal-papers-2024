@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marcin Łoś, Tomasz Służalec, Paweł Maczuga,
    Askold Vilkha, Carlos Uriarte, Maciej Paszyński, "Collocation-based Robust Variational
-   Physics-Informed Neural Networks (CRVPINN)", arXiv:2401.02300 (v1),
+   Physics-Informed Neural Networks (CRVPINN)", arXiv:2401.02300 (v3),
    https://arxiv.org/abs/2401.02300. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 
 This module formalizes the manufactured Stokes PDE solution from Section 3.6
 (`main.tex:940–973`) of *Collocation-based Robust Variational Physics-Informed Neural Networks
-(CRVPINN)* (`arXiv:2401.02300v1`) under standard Lean axioms:
+(CRVPINN)* (`arXiv:2401.02300v3`) under standard Lean axioms:
 
 - `uStokes1Typo`, its divergence-free repair `uStokes1Sharp` (replacing `x₂² + x₂` by `x₂² - x₂`),
   `uStokes2`, `pStokes`, `fStokes1`, `fStokes2`, `gStokes1`, and `gStokes2`;

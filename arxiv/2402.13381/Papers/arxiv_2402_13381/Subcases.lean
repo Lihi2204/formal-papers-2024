@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nithin Govindarajan, Shivkumar
    Chandrasekaran, Patrick Dewilde, "Tree Quasi-separable Matrices: A Simultaneous
    Generalization of Sequentially and Hierarchically Semiseparable Representations",
-   arXiv:2402.13381 (staged source: arXiv:2402.13381v1), https://arxiv.org/abs/2402.13381,
+   arXiv:2402.13381 (staged source: arXiv:2402.13381v2), https://arxiv.org/abs/2402.13381,
    DOI: https://doi.org/10.1137/24m1682348. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2402_13381.HSSRankProfile
 This module formalizes sequentially semi-separable (SSS) matrices and their exact bidirectional
 unification as path-graph tree semi-separable (TSS) matrices, and re-exports the binary-tree
 hierarchically semi-separable (HSS) unification from Sections 2.1, 2.2, and 3.4 of Govindarajan
-and Chandrasekaran, *Tree Semi-separable Matrices* (`arXiv:2402.13381v1`), under standard Lean
+and Chandrasekaran, *Tree Semi-separable Matrices* (`arXiv:2402.13381v2`), under standard Lean
 axioms.
 
 ## Main declarations

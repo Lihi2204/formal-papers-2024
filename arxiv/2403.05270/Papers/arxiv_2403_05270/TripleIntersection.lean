@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rom Pinchasi, "A Note on Lenses in
-   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270,
-   https://arxiv.org/abs/2403.05270, DOI: https://doi.org/10.37236/12054. Original paper
+   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270v1,
+   https://arxiv.org/abs/2403.05270v1, DOI: https://doi.org/10.37236/12054. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 
 Formalizes the three-circle common-point analysis of Section 2 (lines 314–402) of Rom Pinchasi,
 *"A note on lenses in arrangements of pairwise intersecting circles in the plane"*
-(`arXiv:2403.05270`, Figures `\ref{fig:s_i}`–`\ref{fig:special_conf}`):
+(`arXiv:2403.05270v1`, Figures 4–8):
 
 * **Opposite external tangency (`externallyTouching_opposite_of_triple_mem`)**:
   for four pairwise intersecting circles `C₁, C₂, C₃, C₄` with `NoNestedDiscs`, clockwise strictly

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vikrant Malik, Taylan Kargin, Victoria
    Kostina, Babak Hassibi, "A Distributionally Robust Approach to Shannon Limits using the
-   Wasserstein Distance", arXiv:2405.06528 (v1), https://arxiv.org/abs/2405.06528. Original
+   Wasserstein Distance", arXiv:2405.06528 (v2), https://arxiv.org/abs/2405.06528. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 # Bures–Wasserstein Metric, Gelbrich Bound, and Gaussian Vector Channel Saddle-Point Theory
 
 This module formalizes the Bures–Wasserstein distance and Gelbrich lower bound from Section II and
-Section III of `arXiv:2405.06528v1` (compiled IEEEtran equation numbers `(1)–(54)`), together
+Section III of `arXiv:2405.06528v2` (compiled IEEEtran equation numbers `(1)–(54)`), together
 with the multivariate Gaussian mutual information extremality and saddle-point lemmas from
 Appendix A (`\label{lem:gwc}`, Eqs. `(32)–(44)`) and Appendix B (Lemma B.2, `\label{lem:B1}`,
 Eqs. `(49)–(50)`):

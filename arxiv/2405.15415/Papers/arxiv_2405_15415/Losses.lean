@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Houssem Sifaou, Osvaldo Simeone,
    "Semi-Supervised Learning via Cross-Prediction-Powered Inference for Wireless Systems",
-   arXiv:2405.15415 (v1), https://arxiv.org/abs/2405.15415v1. Original paper copyright (c) 2024
+   arXiv:2405.15415 (v2), https://arxiv.org/abs/2405.15415v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ This module formalizes the algebraic reductions, unbiasedness theorems, and conv
 for the finite-sample and population loss functionals (defined in
 `Papers.arxiv_2405_15415.Defs`) from Sections I–IV-A (and the GLM convexity remark in
 Section IV-B) of Sifaou and Simeone, *Semi-Supervised Learning via Cross-Prediction-Powered
-Inference for Wireless Systems* (`arXiv:2405.15415v1`), in Lean under standard Lean axioms.
+Inference for Wireless Systems* (`arXiv:2405.15415v2`), in Lean under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ Inference for Wireless Systems* (`arXiv:2405.15415v1`), in Lean under standard L
 
 ## Source correspondence
 
-From `arxiv_version.tex` (arXiv:2405.15415v1):
+From `arxiv_version.tex` (arXiv:2405.15415v2):
 
 * Section II (`\label{problem_def}`, `\eqref{estimand}`, `\eqref{classic_loss}`,
   `\eqref{SS_loss}`): `integral_ermLoss`, `integral_ssLoss`,

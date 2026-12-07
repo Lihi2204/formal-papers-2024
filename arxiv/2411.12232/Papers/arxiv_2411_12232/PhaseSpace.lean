@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuhui Chen, Michael C. Dallaston,
    "Wavespeed selection and interstitial gap formation in an acid-mediated cancer invasion
-   model", arXiv:2411.12232 (v1), https://arxiv.org/abs/2411.12232v1. Original paper copyright (c)
+   model", arXiv:2411.12232 (v2), https://arxiv.org/abs/2411.12232v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -42,7 +42,7 @@ import TauCeti.Analysis.ODE.LyapunovPerron.VectorField
 
 This module formalizes under standard Lean axioms the phase-space linearization, spectral
 analysis, resonance Jordan structure, and smooth two-dimensional local unstable manifold structure
-for `invasionODEField γ c` of Yuhui Chen and Michael C. Dallaston (`arXiv:2411.12232v1`).
+for `invasionODEField γ c` of Yuhui Chen and Michael C. Dallaston (`arXiv:2411.12232v2`).
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ for `invasionODEField γ c` of Yuhui Chen and Michael C. Dallaston (`arXiv:2411.
 
 ## Formalization Notes
 
-* In `arXiv:2411.12232v1` (`article.tex`, line 222), the `λ₁ = γ / c` eigenvector at `(1, 0, 0)` is
+* In `arXiv:2411.12232v2` (`article.tex`, line 222), the `λ₁ = γ / c` eigenvector at `(1, 0, 0)` is
   written as `[0, 1, 0]^T`. Because `∂F₂/∂V (1, 0, 0) = 1`, `J * [0, 1, 0]^T = [0, γ / c, 1]^T`,
   never a scalar multiple of `[0, 1, 0]^T` (`paperInvadedVec1_not_eigenvector`). The exact scaled
   eigenvector is `[1, (γ / c)^2 + γ - 1, γ / c]^T` (`invadedJacobian_mulVec_eigvec1Scaled`),
@@ -219,7 +219,7 @@ theorem invadedEigvec2_def (c : ℝ) : invadedEigvec2 c = ![1, 0, invadedEig2 c]
 def invadedEigvec3 (c : ℝ) : Fin 3 → ℝ := ![1, 0, invadedEig3 c]
 theorem invadedEigvec3_def (c : ℝ) : invadedEigvec3 c = ![1, 0, invadedEig3 c] := by rfl
 
-/-- Vector `[0, 1, 0]^T` printed as `E₁` in `arXiv:2411.12232v1` (`eqs:eigsAtNegativeInfinity`). -/
+/-- Vector `[0, 1, 0]^T` printed as `E₁` in `arXiv:2411.12232v2` (`eqs:eigsAtNegativeInfinity`). -/
 def paperInvadedVec1 : Fin 3 → ℝ := ![0, 1, 0]
 theorem paperInvadedVec1_def : paperInvadedVec1 = ![0, 1, 0] := by rfl
 

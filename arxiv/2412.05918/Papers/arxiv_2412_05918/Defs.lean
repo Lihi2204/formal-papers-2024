@@ -22,11 +22,11 @@ public import TauCeti.Analysis.Convex.Differentiability
 import Mathlib.Analysis.Convex.Deriv
 
 /-!
-# Core Definitions for Structured Nonconvex Block Coordinate Descent (`arXiv:2412.05918v1`)
+# Core Definitions for Structured Nonconvex Block Coordinate Descent (`arXiv:2412.05918v2`)
 
 This module establishes the foundational mathematical definitions for Problem (1), Algorithms 1–3,
 the four motivating applications (SIT, NNSPCA, DCPB1, DCPB2), and the optimality and nonconvexity
-predicates from Yuan–Yuan–Sun (`arXiv:2412.05918v1`, Sections 1–6, 9–10).
+predicates from Yuan–Yuan–Sun (`arXiv:2412.05918v2`, Sections 1–6, 9–10).
 
 ## Main declarations
 

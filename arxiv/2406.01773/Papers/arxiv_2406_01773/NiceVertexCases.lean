@@ -33,7 +33,7 @@ of Theorem `\label{Thm10nicevertex}` (`maxNormalCount_ge_ten_of_isNiceVertex`) i
 
 ## Source correspondence
 
-Read against `ConcNormals.tex` (`arXiv:2406.01773v1`), Section 5:
+Read against `ConcNormals.tex` (`arXiv:2406.01773v2`), Section 5:
 - Lines 777–818: ray-termination cases (1), (2), (3a), (3b).
 -/
 

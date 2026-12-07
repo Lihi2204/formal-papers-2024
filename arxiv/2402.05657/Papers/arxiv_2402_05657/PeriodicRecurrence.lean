@@ -37,7 +37,7 @@ theorem, and the complete worked benchmark examples for $u = 0110$ and $z = 01$.
   `Papers.arxiv_2402_05657.IsCyclotomicBlockProd`, `Papers.arxiv_2402_05657.unzRatTerms`,
   `Papers.arxiv_2402_05657.thm_unz`, `Papers.arxiv_2402_05657.thm_unz_qBinomialInt`,
   `Papers.arxiv_2402_05657.tendsto_qBinomial_wordPow`,
-  `Papers.arxiv_2402_05657.thm_unz_series`:
+  `Papers.arxiv_2402_05657.thm_unz_joint`, `Papers.arxiv_2402_05657.thm_unz_series`:
   last-column recurrence, constructive cyclotomic-block rational decomposition of $\binom{u^n}{z}_q$
   in `FractionRing (Polynomial ℤ)`, convergence in `PowerSeries.WithPiTopology`, and rational unit
   representation of $\mathfrak{s}_{\mathbf{u}, z}$ in `PowerSeries ℤ`.
@@ -47,8 +47,8 @@ theorem, and the complete worked benchmark examples for $u = 0110$ and $z = 01$.
   `Papers.arxiv_2402_05657.cor_rec_printed_false`,
   `Papers.arxiv_2402_05657.cor_gen_sal`, `Papers.arxiv_2402_05657.cor_gen_sal_eval_one`:
   elementary symmetric $q$-power polynomials $\mathfrak{D}_k$, linear recurrences for exponential
-  and partial geometric sums, counterexample to the printed index in `cor:rec`, and polynomial and
-  constant-coefficient linear recurrences for $(\binom{u^n}{z}_q)_{n \ge 0}$ and
+  and partial geometric sums, counterexample to the printed index in Corollary 3.11, and
+  polynomial and constant-coefficient linear recurrences for $(\binom{u^n}{z}_q)_{n \ge 0}$ and
   $(\binom{u^n}{z})_{n \ge 0}$.
 - `Papers.arxiv_2402_05657.u0110`, `Papers.arxiv_2402_05657.z01`,
   `Papers.arxiv_2402_05657.exa_powunz_parikhMatrix`,
@@ -65,30 +65,30 @@ theorem, and the complete worked benchmark examples for $u = 0110$ and $z = 01$.
 ## Source correspondence
 
 - `parikh.tex`:
-  - Section 3.2 (`\label{cor:matH}`, lines 854–866):
+  - Section 3.2 (Corollary 3.7, lines 854–866):
     `wordPow`, `parikhMatrixOver_wordPow_succ`, `parikhMatrix_wordPow_succ`,
     `parikhMatrixInt_wordPow_succ`, `parikhMatrixOver_wordPow`, `cor_matH`, `cor_matH_int`.
-  - Section 3.2 (`\label{thm:unz}`, lines 868–934):
+  - Section 3.2 (Theorem 3.8, lines 868–934):
     `parikhLastCol`, `parikhLastCol_succ`, `IsCyclotomicBlockProd`, `unzRatTerms`, `thm_unz`,
     `thm_unz_qBinomialInt`, `tendsto_qBinomial_wordPow`, `tendsto_qBinomialInt_wordPow`,
-    `thm_unz_series`.
-  - Section 3.2 (`\label{exa:powunz}`, lines 936–977):
-    `u0110`, `z01`, `exa_powunz_denom`, `exa_powunz_parikhMatrix`, `exa_powunz_qBinomialInt_one`,
+    `thm_unz_joint`, `thm_unz_series`.
+  - Section 3.2 (Example 3.9, lines 936–977):
+    `u0110`, `z01`, `exaPowunzDenom`, `exa_powunz_parikhMatrix`, `exa_powunz_qBinomialInt_one`,
     `exa_powunz_closed_form`, `exa_powunz_denom_expand`, `exa_powunz_series_eq`,
     `exa_powunz_coeff_recurrence`.
-  - Section 3.2 (`\label{lem:rec}`, lines 981–991):
+  - Section 3.2 (Lemma 3.10, lines 981–991):
     `elemSymmQPow`, `lem_rec`.
-  - Section 3.2 (`\label{cor:rec}`, lines 993–1004):
+  - Section 3.2 (Corollary 3.11, lines 993–1004):
     `recCoeffExt`, `cor_rec_repaired`, `cor_rec_repaired_rat`, `cor_rec_printed_false`.
-  - Section 3.2 (`\label{cor:gen_sal}`, lines 1006–1010):
+  - Section 3.2 (Corollary 3.12, lines 1006–1010):
     `cor_gen_sal`, `cor_gen_sal_eval_one`.
-  - Section 3.2 (continuation example, lines 1012–1018):
+  - Section 3.2 (Example 3.13, lines 1012–1018):
     `exa_powunz_poly_recurrence`, `exa_powunz_eval_one`, `exa_powunz_first_eleven`,
     `exa_powunz_int_recurrence`.
 
 ## Formalization Notes
 
-- In `parikh.tex`, Section 3.2, Corollary (`\label{cor:rec}`,
+- In `parikh.tex`, Section 3.2, Corollary 3.11 (
   line 998), the recurrence for $p_n = \sum_{j=1}^s R_j(q) \sum_{i=0}^n q^{c_j i}$ is printed
   with ascending index $p_{n+k}$ instead of descending index $p_{n+s+1-k}$. Under the standing
   assumptions ($s = 2$, pairwise distinct $c = (4, 8)$, $R_1 = R_2 = 1$), at $n = 0$ the printed
@@ -158,15 +158,17 @@ theorem parikhMatrixOver_wordPow_succ {α R : Type*} [DecidableEq α] [Semiring 
 $\mathbb{N}[q]$. -/
 theorem parikhMatrix_wordPow_succ {α : Type*} [DecidableEq α] (z u : List α) (n : ℕ) :
     parikhMatrix z (wordPow u (n + 1)) =
-      hMatrix z u (n * u.length) * parikhMatrix z (wordPow u n) :=
-  parikhMatrixOver_wordPow_succ Polynomial.X z u n
+      hMatrix z u (n * u.length) * parikhMatrix z (wordPow u n) := by
+  simp only [parikhMatrix_def, hMatrix_eq_hMatrixOver]
+  exact parikhMatrixOver_wordPow_succ (Polynomial.X : Polynomial ℕ) z u n
 
 /-- Step identity $\mathcal{P}_z(u^{n+1}) = H_{z, n|u|}(u) \cdot \mathcal{P}_z(u^n)$ over
 $\mathbb{Z}[q]$. -/
 theorem parikhMatrixInt_wordPow_succ {α : Type*} [DecidableEq α] (z u : List α) (n : ℕ) :
     parikhMatrixInt z (wordPow u (n + 1)) =
-      hMatrixInt z u (n * u.length) * parikhMatrixInt z (wordPow u n) :=
-  parikhMatrixOver_wordPow_succ Polynomial.X z u n
+      hMatrixInt z u (n * u.length) * parikhMatrixInt z (wordPow u n) := by
+  simp only [parikhMatrixInt_def, hMatrixInt_eq_hMatrixOver]
+  exact parikhMatrixOver_wordPow_succ (Polynomial.X : Polynomial ℤ) z u n
 
 /-- Shifted Hadamard product factorization of $\mathcal{P}_z(u^n)$ over any semiring $R$:
 $\mathcal{P}_z(u^n) = H_{z, (n-1)|u|}(u) \cdots H_{z, |u|}(u) \cdot H_{z, 0}(u)$. -/
@@ -188,15 +190,16 @@ theorem parikhMatrixOver_wordPow {α R : Type*} [DecidableEq α] [Semiring R] (q
 $\mathcal{P}_z(u^n) = H_{z, (n-1)|u|}(u) \cdots H_{z, |u|}(u) \cdot H_{z, 0}(u)$. -/
 theorem cor_matH {α : Type*} [DecidableEq α] (z u : List α) (n : ℕ) :
     parikhMatrix z (wordPow u n) =
-      ((List.finRange n).map fun i : Fin n ↦ hMatrix z u ((n - 1 - (i : ℕ)) * u.length)).prod :=
-  parikhMatrixOver_wordPow Polynomial.X z u n
+      ((List.finRange n).map fun i : Fin n ↦ hMatrix z u ((n - 1 - (i : ℕ)) * u.length)).prod := by
+  rw [parikhMatrix_def]; simp [hMatrix_eq_hMatrixOver, parikhMatrixOver_wordPow]
 
 /-- Shifted Hadamard product factorization of $\mathcal{P}_z(u^n)$ over $\mathbb{Z}[q]$:
 $\mathcal{P}_z(u^n) = H_{z, (n-1)|u|}(u) \cdots H_{z, |u|}(u) \cdot H_{z, 0}(u)$. -/
 theorem cor_matH_int {α : Type*} [DecidableEq α] (z u : List α) (n : ℕ) :
     parikhMatrixInt z (wordPow u n) =
-      ((List.finRange n).map fun i : Fin n ↦ hMatrixInt z u ((n - 1 - (i : ℕ)) * u.length)).prod :=
-  parikhMatrixOver_wordPow Polynomial.X z u n
+      ((List.finRange n).map fun i : Fin n ↦
+        hMatrixInt z u ((n - 1 - (i : ℕ)) * u.length)).prod := by
+  rw [parikhMatrixInt_def]; simp [hMatrixInt_eq_hMatrixOver, parikhMatrixOver_wordPow]
 
 end WordPowers
 
@@ -722,12 +725,16 @@ private lemma cleared_denom_poly_unz {m L n : ℕ} (hL : 0 < L)
     _ = φ (N k * (1 - Polynomial.X ^ (c k * n * L)) * ∏ j ∈ Finset.univ.erase k, B j) := by
         rw [mul_inv_cancel₀ hBk, one_mul, map_mul, map_mul]
 
-/-- Rational formal power series representation of $\mathfrak{s}_{\mathbf{u}, z}$ in
-`PowerSeries ℤ`: using the same constructive data $(m, N, D, c)$ as `thm_unz`, each denominator
-factor is a unit in `PowerSeries ℤ` with constant coefficient $1$ and
+/-- Joint rational decomposition and formal power series limit (Theorem 3.8): for non-empty
+words $u, z$, there exist $m > 0$, $N_k, D_k \in \mathbb{Z}[q]$, and $c_k > 0$ such that
+simultaneously for the same $(m, N, D, c)$: (1) $D_k$ is a product of at most $|z| - 1$ factors
+$1 - q^{t|u|}$ and $D_k, 1 - q^{c_k|u|}$ are units in $\mathbb{Z}\llbracket q \rrbracket$; (2) for
+all $n \ge 0$, $q^{\mathsf{s}(|z|-1)} \binom{u^n}{z}_q$ (and $\binom{u^n}{z}_q$) expands in
+`FractionRing (Polynomial ℤ)` via $(N_k, D_k, c_k)$; (3) $\binom{u^n}{z}_q$ converges
+coefficientwise to $\mathfrak{s}_{\mathbf{u}, z}$; and (4)
 $q^{\mathsf{s}(|z|-1)} \mathfrak{s}_{\mathbf{u}, z} =
-\sum_{k=1}^m N_k(q) D_k(q)^{-1} (1 - q^{c_k |u|})^{-1}$. -/
-theorem thm_unz_series {α : Type*} [DecidableEq α] {u z : List α}
+\sum_{k=1}^m N_k(q) D_k(q)^{-1} (1 - q^{c_k |u|})^{-1}$ in $\mathbb{Z}\llbracket q \rrbracket$. -/
+theorem thm_unz_joint {α : Type*} [DecidableEq α] {u z : List α}
     (hu : u ≠ []) (hz : z ≠ []) :
     ∃ m : ℕ, 0 < m ∧
       ∃ (N D : Fin m → Polynomial ℤ) (c : Fin m → ℕ)
@@ -735,6 +742,30 @@ theorem thm_unz_series {α : Type*} [DecidableEq α] {u z : List α}
         (hc_unit : ∀ k, IsUnit (1 - (PowerSeries.X : PowerSeries ℤ) ^ (c k * u.length))),
         (∀ k, 0 < c k) ∧
         (∀ k, IsCyclotomicBlockProd u.length (z.length - 1) (D k)) ∧
+        (∀ n : ℕ,
+          algebraMap (Polynomial ℤ) (FractionRing (Polynomial ℤ))
+              (Polynomial.X ^ triNat (z.length - 1) * qBinomialInt (wordPow u n) z) =
+            ∑ k : Fin m,
+              (algebraMap (Polynomial ℤ) (FractionRing (Polynomial ℤ)) (N k) /
+                algebraMap (Polynomial ℤ) (FractionRing (Polynomial ℤ)) (D k)) *
+              (algebraMap (Polynomial ℤ) (FractionRing (Polynomial ℤ))
+                  (1 - Polynomial.X ^ (c k * n * u.length)) /
+                algebraMap (Polynomial ℤ) (FractionRing (Polynomial ℤ))
+                  (1 - Polynomial.X ^ (c k * u.length)))) ∧
+        (∀ n : ℕ,
+          algebraMap (Polynomial ℤ) (FractionRing (Polynomial ℤ))
+              (qBinomialInt (wordPow u n) z) =
+            (algebraMap (Polynomial ℤ) (FractionRing (Polynomial ℤ))
+                (Polynomial.X ^ triNat (z.length - 1)))⁻¹ *
+              ∑ k : Fin m,
+                (algebraMap (Polynomial ℤ) (FractionRing (Polynomial ℤ)) (N k) /
+                  algebraMap (Polynomial ℤ) (FractionRing (Polynomial ℤ)) (D k)) *
+                (algebraMap (Polynomial ℤ) (FractionRing (Polynomial ℤ))
+                    (1 - Polynomial.X ^ (c k * n * u.length)) /
+                  algebraMap (Polynomial ℤ) (FractionRing (Polynomial ℤ))
+                    (1 - Polynomial.X ^ (c k * u.length)))) ∧
+        Filter.Tendsto (fun n ↦ (qBinomial (wordPow u n) z : PowerSeries ℕ))
+          Filter.atTop (nhds (qBinSeries (periodicLeftWord u hu) z)) ∧
         (PowerSeries.X : PowerSeries ℤ) ^ triNat (z.length - 1) *
             qBinSeriesInt (periodicLeftWord u hu) z =
           ∑ k : Fin m, (N k : PowerSeries ℤ) * ↑((IsUnit.unit (hD_unit k))⁻¹) *
@@ -744,7 +775,13 @@ theorem thm_unz_series {α : Type*} [DecidableEq α] {u z : List α}
   have hD_unit : ∀ k, IsUnit (D k : PowerSeries ℤ) := fun k ↦ (hD k).isUnit_powerSeries hL
   have hc_unit : ∀ k, IsUnit (1 - (PowerSeries.X : PowerSeries ℤ) ^ (c k * u.length)) :=
     fun k ↦ isUnit_one_sub_X_pow_powerSeries (Nat.mul_pos (hc k) hL)
-  refine ⟨m, hm, N, D, c, hD_unit, hc_unit, hc, hD, ?_⟩
+  refine ⟨m, hm, N, D, c, hD_unit, hc_unit, hc, hD, hfn, ?_,
+    tendsto_qBinomial_wordPow hu z, ?_⟩
+  · intro n
+    have hX : algebraMap (Polynomial ℤ) (FractionRing (Polynomial ℤ))
+        (Polynomial.X ^ triNat (z.length - 1)) ≠ 0 :=
+      algebraMap_poly_ne_zero (pow_ne_zero _ Polynomial.X_ne_zero)
+    have h := hfn n; rw [map_mul] at h; rw [← h, inv_mul_cancel_left₀ hX]
   let B : Fin m → Polynomial ℤ := fun k ↦ D k * (1 - Polynomial.X ^ (c k * u.length))
   have hpoly_n : ∀ n : ℕ,
       (∏ k : Fin m, B k) *
@@ -819,6 +856,26 @@ theorem thm_unz_series {α : Type*} [DecidableEq α] {u z : List α}
     _ = (N k : PowerSeries ℤ) * ↑((IsUnit.unit (hD_unit k))⁻¹) *
           ↑((IsUnit.unit (hc_unit k))⁻¹) := by
         rw [Units.inv_mul, mul_one]; simp only [uB, mul_inv_rev, Units.val_mul]; ring
+
+/-- Rational formal power series representation of $\mathfrak{s}_{\mathbf{u}, z}$ in
+`PowerSeries ℤ`: using the same constructive data $(m, N, D, c)$ as `thm_unz`, each denominator
+factor is a unit in `PowerSeries ℤ` with constant coefficient $1$ and
+$q^{\mathsf{s}(|z|-1)} \mathfrak{s}_{\mathbf{u}, z} =
+\sum_{k=1}^m N_k(q) D_k(q)^{-1} (1 - q^{c_k |u|})^{-1}$. -/
+theorem thm_unz_series {α : Type*} [DecidableEq α] {u z : List α}
+    (hu : u ≠ []) (hz : z ≠ []) :
+    ∃ m : ℕ, 0 < m ∧
+      ∃ (N D : Fin m → Polynomial ℤ) (c : Fin m → ℕ)
+        (hD_unit : ∀ k, IsUnit (D k : PowerSeries ℤ))
+        (hc_unit : ∀ k, IsUnit (1 - (PowerSeries.X : PowerSeries ℤ) ^ (c k * u.length))),
+        (∀ k, 0 < c k) ∧
+        (∀ k, IsCyclotomicBlockProd u.length (z.length - 1) (D k)) ∧
+        (PowerSeries.X : PowerSeries ℤ) ^ triNat (z.length - 1) *
+            qBinSeriesInt (periodicLeftWord u hu) z =
+          ∑ k : Fin m, (N k : PowerSeries ℤ) * ↑((IsUnit.unit (hD_unit k))⁻¹) *
+            ↑((IsUnit.unit (hc_unit k))⁻¹) := by
+  obtain ⟨m, hm, N, D, c, hD_unit, hc_unit, hc, hD, _, _, _, hser⟩ := thm_unz_joint hu hz
+  exact ⟨m, hm, N, D, c, hD_unit, hc_unit, hc, hD, hser⟩
 
 end RationalDecomposition
 
@@ -1133,23 +1190,23 @@ lemma z01_def : z01 = [false, true] := rfl
 
 /-- The rational-series denominator polynomial
 $D(q) = (q - 1)^2 (q^2 + 1)^2 (q^4 + 1) \in \mathbb{Z}[q]$ for $u = 0110$ and $z = 01$. -/
-noncomputable def exa_powunz_denom : Polynomial ℤ :=
+noncomputable def exaPowunzDenom : Polynomial ℤ :=
   (Polynomial.X - 1) ^ 2 * (Polynomial.X ^ 2 + 1) ^ 2 * (Polynomial.X ^ 4 + 1)
 
-/-- Definitional unfolding of `exa_powunz_denom`. -/
-lemma exa_powunz_denom_def :
-    exa_powunz_denom =
+/-- Definitional unfolding of `exaPowunzDenom`. -/
+lemma exaPowunzDenom_def :
+    exaPowunzDenom =
       (Polynomial.X - 1) ^ 2 * (Polynomial.X ^ 2 + 1) ^ 2 * (Polynomial.X ^ 4 + 1) := by rfl
 
-/-- Expanded degree-$10$ palindromic form of `exa_powunz_denom`. -/
+/-- Expanded degree-$10$ palindromic form of `exaPowunzDenom`. -/
 theorem exa_powunz_denom_expand :
-    exa_powunz_denom =
+    exaPowunzDenom =
       Polynomial.X ^ 10 - 2 * Polynomial.X ^ 9 + 3 * Polynomial.X ^ 8 - 4 * Polynomial.X ^ 7 +
         4 * Polynomial.X ^ 6 - 4 * Polynomial.X ^ 5 + 4 * Polynomial.X ^ 4 -
         4 * Polynomial.X ^ 3 + 3 * Polynomial.X ^ 2 - 2 * Polynomial.X + 1 := by
-  rw [exa_powunz_denom_def]; ring
+  rw [exaPowunzDenom_def]; ring
 
-private lemma exa_powunz_denom_ne_zero : exa_powunz_denom ≠ 0 := fun h ↦ by
+private lemma exa_powunz_denom_ne_zero : exaPowunzDenom ≠ 0 := fun h ↦ by
   have hc := congrArg (fun p : Polynomial ℤ ↦ p.coeff 0) h
   rw [exa_powunz_denom_expand] at hc; simp at hc
 
@@ -1206,10 +1263,11 @@ private lemma exa_powunz_qBinomialInt_one_all (n : ℕ) :
         parikhLastCol z01 u0110 m (1 : Fin 3) = qBinomialInt (wordPow u0110 m) [true] := fun m ↦ by
       rw [parikhLastCol_of_lt z01 u0110 m (i := (1 : Fin 3)) (by decide)]; simp [z01_def]
     have hp2 : parikhLastCol z01 u0110 n (2 : Fin 3) = 1 := parikhLastCol_last z01 u0110 n
-    have h10 : hMatrixInt z01 u0110 (n * u0110.length) 1 0 = 0 :=
-      hMatrixOver_apply_of_lt Polynomial.X z01 u0110 _ (by decide)
-    have h11 : hMatrixInt z01 u0110 (n * u0110.length) 1 1 = 1 :=
-      hMatrixOver_apply_diag Polynomial.X z01 u0110 _ 1
+    have h10 : hMatrixInt z01 u0110 (n * u0110.length) 1 0 = 0 := by
+      rw [hMatrixInt_eq_hMatrixOver]
+      exact hMatrixOver_apply_of_lt Polynomial.X z01 u0110 _ (by decide)
+    have h11 : hMatrixInt z01 u0110 (n * u0110.length) 1 1 = 1 := by
+      rw [hMatrixInt_eq_hMatrixOver]; exact hMatrixOver_apply_diag Polynomial.X z01 u0110 _ 1
     have h12 : hMatrixInt z01 u0110 (n * u0110.length) 1 2 =
         Polynomial.X ^ (4 * n) * (Polynomial.X ^ 2 + Polynomial.X) := by
       rw [hMatrixInt_apply_of_lt z01 u0110 _ (by decide)]
@@ -1229,7 +1287,7 @@ theorem exa_powunz_qBinomialInt_one (n : ℕ) :
   exa_powunz_qBinomialInt_one_all (n + 1)
 
 private lemma exa_powunz_denom_mul_closed_form (n : ℕ) :
-    exa_powunz_denom * qBinomialInt (wordPow u0110 n) z01 =
+    exaPowunzDenom * qBinomialInt (wordPow u0110 n) z01 =
       Polynomial.X ^ 3 -
         (Polynomial.X ^ 2 - Polynomial.X + 1) * (Polynomial.X ^ 4 + 1) * Polynomial.X ^ (4 * n) +
         (Polynomial.X ^ 6 - Polynomial.X ^ 5 + Polynomial.X ^ 4 - Polynomial.X ^ 3 +
@@ -1248,8 +1306,8 @@ private lemma exa_powunz_denom_mul_closed_form (n : ℕ) :
     have hp1 : parikhLastCol z01 u0110 n (1 : Fin 3) = qBinomialInt (wordPow u0110 n) [true] := by
       rw [parikhLastCol_of_lt z01 u0110 n (i := (1 : Fin 3)) (by decide)]; simp [z01_def]
     have hp2 : parikhLastCol z01 u0110 n (2 : Fin 3) = 1 := parikhLastCol_last z01 u0110 n
-    have h00 : hMatrixInt z01 u0110 (n * u0110.length) 0 0 = 1 :=
-      hMatrixOver_apply_diag Polynomial.X z01 u0110 _ 0
+    have h00 : hMatrixInt z01 u0110 (n * u0110.length) 0 0 = 1 := by
+      rw [hMatrixInt_eq_hMatrixOver]; exact hMatrixOver_apply_diag Polynomial.X z01 u0110 _ 0
     have h01 : hMatrixInt z01 u0110 (n * u0110.length) 0 1 =
         Polynomial.X ^ (4 * n) * (Polynomial.X ^ 3 + 1) := by
       rw [hMatrixInt_apply_of_lt z01 u0110 _ (by decide)]
@@ -1265,19 +1323,19 @@ private lemma exa_powunz_denom_mul_closed_form (n : ℕ) :
         show (2 - 0) * (n * 4) + triNat 1 = 8 * n + 1 by simp [triNat_def]; ring]
     rw [Fin.sum_univ_three, hp0 (n + 1), hp0 n, hp1, hp2, h00, h01, h02, one_mul, mul_one] at hstep
     apply mul_left_cancel₀ (Polynomial.X_ne_zero (R := ℤ))
-    have hX : Polynomial.X * (exa_powunz_denom * qBinomialInt (wordPow u0110 (n + 1)) z01) =
-        exa_powunz_denom * (Polynomial.X * qBinomialInt (wordPow u0110 (n + 1)) z01) := by ring
+    have hX : Polynomial.X * (exaPowunzDenom * qBinomialInt (wordPow u0110 (n + 1)) z01) =
+        exaPowunzDenom * (Polynomial.X * qBinomialInt (wordPow u0110 (n + 1)) z01) := by ring
     rw [hX, hstep, mul_add, mul_add,
-      show exa_powunz_denom * (Polynomial.X * qBinomialInt (wordPow u0110 n) z01) =
-        Polynomial.X * (exa_powunz_denom * qBinomialInt (wordPow u0110 n) z01) by ring, ih]
-    have hmid : exa_powunz_denom *
+      show exaPowunzDenom * (Polynomial.X * qBinomialInt (wordPow u0110 n) z01) =
+        Polynomial.X * (exaPowunzDenom * qBinomialInt (wordPow u0110 n) z01) by ring, ih]
+    have hmid : exaPowunzDenom *
           (Polynomial.X ^ (4 * n) * (Polynomial.X ^ 3 + 1) *
             qBinomialInt (wordPow u0110 n) [true]) =
         (1 - Polynomial.X) * (Polynomial.X ^ 2 + 1) * (Polynomial.X ^ 4 + 1) *
           (Polynomial.X ^ 2 - Polynomial.X + 1) * Polynomial.X ^ (4 * n) *
           ((1 - Polynomial.X ^ 4) * qBinomialInt (wordPow u0110 n) [true]) := by
-      rw [exa_powunz_denom_def]; ring
-    rw [hmid, exa_powunz_qBinomialInt_one_all n, exa_powunz_denom_def,
+      rw [exaPowunzDenom_def]; ring
+    rw [hmid, exa_powunz_qBinomialInt_one_all n, exaPowunzDenom_def,
       show 4 * (n + 1) = 4 * n + 4 by ring, show 8 * (n + 1) = 8 * n + 8 by ring]
     simp only [pow_add]; ring
 
@@ -1291,7 +1349,7 @@ theorem exa_powunz_closed_form (n : ℕ) :
           (Polynomial.X ^ 6 - Polynomial.X ^ 5 + Polynomial.X ^ 4 - Polynomial.X ^ 3 +
             Polynomial.X ^ 2 - Polynomial.X + 1) * Polynomial.X ^ (8 * n)) := by
   have hfac : (1 - (Polynomial.X : Polynomial ℤ) ^ 4) ^ 2 * (1 + Polynomial.X ^ 4) =
-      (Polynomial.X + 1) ^ 2 * exa_powunz_denom := by rw [exa_powunz_denom_def]; ring
+      (Polynomial.X + 1) ^ 2 * exaPowunzDenom := by rw [exaPowunzDenom_def]; ring
   rw [hfac, mul_assoc, exa_powunz_denom_mul_closed_form n]
 
 /-- Order-$3$ polynomial recurrence for $p_n = \binom{(0110)^n}{01}_q$:
@@ -1303,17 +1361,17 @@ theorem exa_powunz_poly_recurrence (n : ℕ) :
           qBinomialInt (wordPow u0110 (n + 1)) z01 +
         Polynomial.X ^ 12 * qBinomialInt (wordPow u0110 n) z01 := by
   apply mul_left_cancel₀ exa_powunz_denom_ne_zero
-  calc exa_powunz_denom * qBinomialInt (wordPow u0110 (n + 3)) z01
+  calc exaPowunzDenom * qBinomialInt (wordPow u0110 (n + 3)) z01
       = _ := exa_powunz_denom_mul_closed_form (n + 3)
     _ = (1 + Polynomial.X ^ 4 + Polynomial.X ^ 8) *
-            (exa_powunz_denom * qBinomialInt (wordPow u0110 (n + 2)) z01) -
+            (exaPowunzDenom * qBinomialInt (wordPow u0110 (n + 2)) z01) -
           (Polynomial.X ^ 4 + Polynomial.X ^ 8 + Polynomial.X ^ 12) *
-            (exa_powunz_denom * qBinomialInt (wordPow u0110 (n + 1)) z01) +
-          Polynomial.X ^ 12 * (exa_powunz_denom * qBinomialInt (wordPow u0110 n) z01) := by
+            (exaPowunzDenom * qBinomialInt (wordPow u0110 (n + 1)) z01) +
+          Polynomial.X ^ 12 * (exaPowunzDenom * qBinomialInt (wordPow u0110 n) z01) := by
         rw [exa_powunz_denom_mul_closed_form n, exa_powunz_denom_mul_closed_form (n + 1),
           exa_powunz_denom_mul_closed_form (n + 2)]
         simp only [Nat.mul_add, pow_add]; ring
-    _ = exa_powunz_denom *
+    _ = exaPowunzDenom *
           ((1 + Polynomial.X ^ 4 + Polynomial.X ^ 8) * qBinomialInt (wordPow u0110 (n + 2)) z01 -
             (Polynomial.X ^ 4 + Polynomial.X ^ 8 + Polynomial.X ^ 12) *
               qBinomialInt (wordPow u0110 (n + 1)) z01 +
@@ -1335,12 +1393,7 @@ theorem exa_powunz_eval_one (n : ℕ) :
     qBinomialEval (1 : ℕ) (wordPow u0110 n) z01 = 2 * n ^ 2 := by
   suffices hint : ∀ m : ℕ, qBinomialEval (1 : ℤ) (wordPow u0110 m) z01 = 2 * (m : ℤ) ^ 2 by
     have hcast : ((qBinomialEval (1 : ℕ) (wordPow u0110 n) z01 : ℕ) : ℤ) =
-        qBinomialEval (1 : ℤ) (wordPow u0110 n) z01 := by
-      have hh := Polynomial.hom_eval₂ (qBinomial (wordPow u0110 n) z01) (Nat.castRingHom ℕ)
-        (Nat.castRingHom ℤ) 1
-      have hcomp : (Nat.castRingHom ℤ).comp (Nat.castRingHom ℕ) = Nat.castRingHom ℤ :=
-        Subsingleton.elim _ _
-      rw [hcomp, map_one] at hh; exact hh
+        qBinomialEval (1 : ℤ) (wordPow u0110 n) z01 := by simp [qBinomialEval_def]
     exact Nat.cast_injective (by rw [hcast, hint n]; push_cast; ring)
   intro m; induction m using Nat.strong_induction_on with
   | ind m ih =>
@@ -1367,14 +1420,14 @@ theorem exa_powunz_first_eleven :
 $D(q) \cdot \mathfrak{s}_{\mathbf{u}, 01}(q) = q^3$ in $\mathbb{Z}\llbracket q \rrbracket$ for
 $\mathbf{u} = \cdots (0110)(0110)$. -/
 theorem exa_powunz_series_eq :
-    (exa_powunz_denom : PowerSeries ℤ) *
+    (exaPowunzDenom : PowerSeries ℤ) *
         qBinSeriesInt (periodicLeftWord u0110 (by decide)) z01 =
       (PowerSeries.X : PowerSeries ℤ) ^ 3 := by
   ext r; let n := r + 3
   have hlhs : PowerSeries.coeff r
-        ((exa_powunz_denom : PowerSeries ℤ) *
+        ((exaPowunzDenom : PowerSeries ℤ) *
           qBinSeriesInt (periodicLeftWord u0110 (by decide)) z01) =
-      (exa_powunz_denom * qBinomialInt (wordPow u0110 n) z01).coeff r := by
+      (exaPowunzDenom * qBinomialInt (wordPow u0110 n) z01).coeff r := by
     rw [← Polynomial.coeff_coe, Polynomial.coe_mul, PowerSeries.coeff_mul, PowerSeries.coeff_mul]
     refine Finset.sum_congr rfl fun p hp ↦ ?_; congr 1
     have hp2 : p.2 ≤ r := Finset.mem_antidiagonal.mp hp ▸ Nat.le_add_left p.2 p.1
@@ -1411,18 +1464,18 @@ theorem exa_powunz_coeff_recurrence (n : ℕ) :
   have hps := congrArg (PowerSeries.coeff (n + 10)) exa_powunz_series_eq
   have hrhs : PowerSeries.coeff (n + 10) ((PowerSeries.X : PowerSeries ℤ) ^ 3) = 0 := by
     rw [PowerSeries.coeff_X_pow]; simp
-  have hexp : (exa_powunz_denom : PowerSeries ℤ) * S =
+  have hexp : (exaPowunzDenom : PowerSeries ℤ) * S =
       PowerSeries.C 1 * (PowerSeries.X ^ 10 * S) - PowerSeries.C 2 * (PowerSeries.X ^ 9 * S) +
         PowerSeries.C 3 * (PowerSeries.X ^ 8 * S) - PowerSeries.C 4 * (PowerSeries.X ^ 7 * S) +
         PowerSeries.C 4 * (PowerSeries.X ^ 6 * S) - PowerSeries.C 4 * (PowerSeries.X ^ 5 * S) +
         PowerSeries.C 4 * (PowerSeries.X ^ 4 * S) - PowerSeries.C 4 * (PowerSeries.X ^ 3 * S) +
         PowerSeries.C 3 * (PowerSeries.X ^ 2 * S) - PowerSeries.C 2 * (PowerSeries.X ^ 1 * S) +
         PowerSeries.C 1 * (PowerSeries.X ^ 0 * S) := by
-    change Polynomial.coeToPowerSeries.ringHom exa_powunz_denom * S = _
+    change Polynomial.coeToPowerSeries.ringHom exaPowunzDenom * S = _
     rw [exa_powunz_denom_expand]
     simp only [map_add, map_sub, map_mul, map_pow, map_one, map_ofNat,
       Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coe_X]; ring
-  change PowerSeries.coeff (n + 10) ((exa_powunz_denom : PowerSeries ℤ) * S) = _ at hps
+  change PowerSeries.coeff (n + 10) ((exaPowunzDenom : PowerSeries ℤ) * S) = _ at hps
   rw [hexp, hrhs] at hps
   have hterm : ∀ (a : ℤ) (k : ℕ) (hk : k ≤ 10),
       PowerSeries.coeff (n + 10) (PowerSeries.C a * ((PowerSeries.X : PowerSeries ℤ) ^ k * S)) =

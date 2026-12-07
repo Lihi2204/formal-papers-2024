@@ -23,7 +23,7 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 Formalizes convex-concave saddle-point problems on Euclidean product spaces, the smooth
 saddle-point VI operator, $(\delta, L, q)$-models for saddle-point problems, VI reductions, a
 counterexample, and repaired $O(1/N + \delta / N^{q/2})$ primal-dual Mirror-Prox gap
-bounds for `arXiv:2405.16140v1` under standard Lean axioms.
+bounds for `arXiv:2405.16140v3` under standard Lean axioms.
 
 ## Main declarations
 - `isSaddlePointOn_iff_forall_le`, `withLp_two_prod_norm`, `withLp_two_prod_norm_sq`,
@@ -40,7 +40,7 @@ bounds for `arXiv:2405.16140v1` under standard Lean axioms.
 ## Source correspondence
 Section 8 (`\label{Sect:SPP}`, `\eqref{eq31}`, `\eqref{SPP_problem}`, `\eqref{operator_spp}`,
 `\label{DefSaddleModel}`, `\eqref{eq33}`, `\eqref{eq36}`, `\eqref{eq37}`) of
-`main_arxiv.tex` (`arXiv:2405.16140v1`).
+`main_arxiv.tex` (`arXiv:2405.16140v3`).
 
 ## Formalization notes
 1. Convexity of $u \mapsto f(u, v)$ on $Q_1$ and concavity of $v \mapsto f(u, v)$ on $Q_2$

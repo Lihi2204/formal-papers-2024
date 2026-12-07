@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabien Le Floc'h, "Notes on the SWIFT
-   method based on Shannon Wavelets for Option Pricing -- Revisited", arXiv:2401.01758 (v1),
+   method based on Shannon Wavelets for Option Pricing -- Revisited", arXiv:2401.01758 (v3),
    https://arxiv.org/abs/2401.01758. Original paper copyright (c) 2023 Fabien Le Floc'h, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 Formalizes Section 2 ("Quick summary of the SWIFT method") of Fabien Le Floc'h,
 *Notes on the SWIFT method based on Shannon Wavelets for Option Pricing -- Revisited*,
-`arXiv:2401.01758v1`, under standard Lean axioms.
+`arXiv:2401.01758v3`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ Formalizes Section 2 ("Quick summary of the SWIFT method") of Fabien Le Floc'h,
 
 ## Source correspondence
 
-- `swift_notes_revisited.tex` (`arXiv:2401.01758v1`, Section 2,
+- `swift_notes_revisited.tex` (`arXiv:2401.01758v3`, Section 2,
   lines 73–114):
   - Display eq. (lines 75–77) and `\label{eqn:vmk}` (lines 80–83): `vanillaPutPayoff`,
     `swiftDensityCoeff`, `swiftPayoffCoeff`, `swiftPrice`.
@@ -73,7 +73,7 @@ Formalizes Section 2 ("Quick summary of the SWIFT method") of Fabien Le Floc'h,
 
 ## Formalization Notes
 
-- Section 2, line 96 (`arXiv:2401.01758v1`): the displayed Vieta put payoff formula writes the
+- Section 2, line 96 (`arXiv:2401.01758v3`): the displayed Vieta put payoff formula writes the
   integration domain as $\int_0^c (1 - e^y) e^{i\omega_j 2^m y}\,dy$, whereas the vanilla put
   payoff $v(y, T) = K \max(1 - e^y, 0)$ is supported on $(-\infty, 0]$ (so on $I_m = [-c, c]$ with
   $c > 0$ the support is $[-c, 0]$, while $1 - e^y < 0$ on $(0, c]$). Both the corrected $[-c, 0]$
@@ -450,7 +450,7 @@ theorem vietaPayoffCoeff_apply (K c : ℝ) (m J : ℕ) (k : ℤ) :
                 ((2 : ℝ) ^ m : ℂ) * (y : ℂ))).re := by
   rfl
 
-/-- The literally printed $[0, c]$ formula from Section 2, line 96 (`arXiv:2401.01758v1`), retained
+/-- The literally printed $[0, c]$ formula from Section 2, line 96 (`arXiv:2401.01758v3`), retained
 to state and prove the counterexample in `README.md#formalization-notes` Item 1. -/
 def vietaPayoffCoeffPrinted (K c : ℝ) (m J : ℕ) (k : ℤ) : ℝ :=
   K * ((2 : ℝ) ^ ((m : ℝ) / 2) / (J : ℝ)) *

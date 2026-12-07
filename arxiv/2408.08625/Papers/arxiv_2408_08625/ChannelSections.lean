@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergey Gavrilyuk, Mario Ricchiuto, "A
    geometrical Green-Naghdi type system for dispersive-like waves in prismatic channels",
-   arXiv:2408.08625 (v1), https://arxiv.org/abs/2408.08625v1. Original paper copyright (c) 2025
+   arXiv:2408.08625 (v3), https://arxiv.org/abs/2408.08625v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.Topology.Order.OrderClosed
 Explicit piecewise-linear bathymetry functions, transverse averages, geometrical primitives,
 exact dispersion coefficients $\chi$, symmetry/asymmetry comparisons, global dimensionless maxima,
 and wet-section depth inversion formulas for triangular and trapezoidal prismatic channels in
-`arXiv:2408.08625v1` (*A geometrical Green-Naghdi type system for dispersive-like waves in
+`arXiv:2408.08625v3` (*A geometrical Green-Naghdi type system for dispersive-like waves in
 prismatic channels*, Sergey Gavrilyuk and Mario Ricchiuto), formalized under standard Lean axioms.
 
 ## Main declarations

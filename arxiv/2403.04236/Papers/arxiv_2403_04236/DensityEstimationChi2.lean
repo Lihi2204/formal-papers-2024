@@ -19,8 +19,8 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 # Conditional $\chi^2$-MLE Rates and Operator Error
 
 Non-asymptotic convergence rates and conditional expectation operator error bounds for Stage-1
-conditional density estimation via conditional $\chi^2$-MLE from Section 4 and Appendix G.2 of
-Li, Lan, Syrgkanis, Wang, and Uehara (`arXiv:2403.04236v1`).
+conditional density estimation via conditional $\chi^2$-MLE from Section 6 (Remark 11),
+Appendix B, and Appendix G.2 of Li, Lan, Syrgkanis, Wang, and Uehara (`arXiv:2403.04236v1`).
 
 ## Main definitions
 
@@ -33,23 +33,25 @@ Li, Lan, Syrgkanis, Wang, and Uehara (`arXiv:2403.04236v1`).
 - `popChi2MLERisk_sub_eq`: exact population $\chi^2$-MLE excess-risk identity.
 - `condL1DensitySq_le_measureReal_mul_condL2DensitySq`: Cauchy–Schwarz comparison between
   `condL1DensitySq` and `condL2DensitySq`.
-- `chi2MLE_l2_convergence`, `chi2MLE_l1_sq_convergence`: high-probability conditional $\chi^2$-MLE
-  density convergence rates without lower bounds on $g_0$.
+- `chi2MLE_l2_good_subset`, `chi2MLE_l1_sq_good_subset`: measurable Stage-1 good events and
+  complement tail bounds.
+- `chi2MLE_l2_convergence`, `chi2MLE_l2_convergence_compl_le`, `chi2MLE_l1_sq_convergence`:
+  high-probability conditional $\chi^2$-MLE density convergence rates without lower bounds on $g_0$.
 - `chi2MLE_operator_l2_error_of_l2`, `chi2MLE_operator_l2_error`: deterministic and
   high-probability $L^2(P_Z)$ operator error bounds.
 
 ## References
 
 - Zihao Li, Hui Lan, Vasilis Syrgkanis, Mengdi Wang, and Masatoshi Uehara,
-  *Regularized DeepIV with Model Selection*, `arXiv:2403.04236v1` (2024), Section 4 and
-  Appendix G.2.
+  *Regularized DeepIV with Model Selection*, `arXiv:2403.04236v1` (2024), Section 6 (Remark 11),
+  Appendix B, and Appendix G.2.
 -/
 
 public section
 noncomputable section
 
-open MeasureTheory ProbabilityTheory Real Set
-open scoped ENNReal
+open Filter MeasureTheory ProbabilityTheory Real Set
+open scoped ENNReal Topology
 
 namespace Papers.arxiv_2403_04236
 
@@ -76,12 +78,6 @@ private lemma memLp_two_of_abs_le {α : Type*} [MeasurableSpace α] {μ : Measur
     MemLp f 2 μ :=
   MemLp.of_bound hf.aestronglyMeasurable C (ae_of_all μ fun x ↦ Real.norm_eq_abs _ ▸ hC x)
 
-private lemma measureReal_compl_ge_of_bad_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {G B : Set Ω} {p : ℝ} (hB : μ.real B ≤ p)
-    (hcov : ∀ ω, ω ∈ G ∨ ω ∈ B) : 1 - p ≤ μ.real G := by
-  linarith [(probReal_univ (μ := μ)).symm.le.trans
-    ((measureReal_mono (fun ω _ ↦ hcov ω) (measure_ne_top μ _)).trans (measureReal_union_le _ _))]
-
 private lemma linear_localized_tail_one {α : Type*} [MeasurableSpace α] (μ : Measure α)
     [IsProbabilityMeasure μ] {n : ℕ} (hn : 0 < n) {ℱ : Set (α → ℝ)} {C_G δ : ℝ}
     (hCG : 0 < C_G) (hsep : HasCountablePointwiseDense ℱ) (hm : ∀ f ∈ ℱ, Measurable f)
@@ -95,6 +91,48 @@ private lemma linear_localized_tail_one {α : Type*} [MeasurableSpace α] (μ : 
         hf) (B := 2 * C_G) (by positivity) (fun _ hf x ↦ abs_le_of_mem_symmStarHull (B := C_G)
         (fun f hf y ↦ (abs_of_nonneg (hb f hf y).1).symm ▸ (hb f hf y).2) hf x)
       (a := fun _ ↦ (1 : ℝ)) measurable_const (M := 1) one_pos (fun _ ↦ by norm_num) hc
+
+private lemma measurableSet_symmStarHull_linear_good {α : Type*} [MeasurableSpace α]
+    (μ : Measure α) [IsProbabilityMeasure μ] {n : ℕ} {ℱ : Set (α → ℝ)} {B δ : ℝ}
+    (hsep : HasCountablePointwiseDense ℱ) (hm : ∀ f ∈ ℱ, Measurable f)
+    (hb : ∀ f ∈ ℱ, ∀ x, |f x| ≤ B) :
+    MeasurableSet { ω : Fin n → α | ∀ f ∈ symmStarHull ℱ,
+      |empiricalExpectation ω f - ∫ x, f x ∂μ| ≤ 9 * δ * max δ (l2Norm μ f) } := by
+  obtain ⟨𝒟, hsub, hcnt, hlim⟩ := hasCountablePointwiseDense_symmStarHull hsep
+  have hm' : ∀ f ∈ symmStarHull ℱ, Measurable f := fun _ hf ↦ measurable_of_mem_symmStarHull hm hf
+  have hb' : ∀ f ∈ symmStarHull ℱ, ∀ x, |f x| ≤ 2 * B :=
+    fun _ hf x ↦ abs_le_of_mem_symmStarHull hb hf x
+  have heq : { ω : Fin n → α | ∀ f ∈ symmStarHull ℱ,
+        |empiricalExpectation ω f - ∫ x, f x ∂μ| ≤ 9 * δ * max δ (l2Norm μ f) } =
+      ⋂ f ∈ 𝒟, { ω : Fin n → α |
+        |empiricalExpectation ω f - ∫ x, f x ∂μ| ≤ 9 * δ * max δ (l2Norm μ f) } := by
+    ext ω; simp only [mem_ofPred_eq, mem_iInter]
+    refine ⟨fun hω f hf ↦ hω f (hsub hf), fun hω f hf ↦ ?_⟩
+    obtain ⟨u, hu, hu_lim⟩ := hlim f hf
+    have hemp_lim : Tendsto (fun k ↦ empiricalExpectation ω (u k)) atTop
+        (𝓝 (empiricalExpectation ω f)) := by
+      simp_rw [empiricalExpectation_def]
+      exact tendsto_const_nhds.mul (tendsto_finsetSum Finset.univ fun i _ ↦ hu_lim (ω i))
+    have hint_lim : Tendsto (fun k ↦ ∫ x, u k x ∂μ) atTop (𝓝 (∫ x, f x ∂μ)) :=
+      tendsto_integral_of_dominated_convergence (fun _ ↦ 2 * B)
+        (fun k ↦ (hm' _ (hsub (hu k))).aestronglyMeasurable) (integrable_const _)
+        (fun k ↦ ae_of_all μ fun x ↦ Real.norm_eq_abs _ ▸ hb' _ (hsub (hu k)) x)
+        (ae_of_all μ hu_lim)
+    have hl2_lim : Tendsto (fun k ↦ l2Norm μ (u k)) atTop (𝓝 (l2Norm μ f)) :=
+      Real.continuous_sqrt.continuousAt.tendsto.comp <|
+        tendsto_integral_of_dominated_convergence (fun _ ↦ (2 * B) ^ 2)
+          (fun k ↦ ((hm' _ (hsub (hu k))).pow_const 2).aestronglyMeasurable)
+          (integrable_const _) (fun k ↦ ae_of_all μ fun x ↦ by
+            rw [Real.norm_of_nonneg (sq_nonneg _), ← sq_abs]
+            exact pow_le_pow_left₀ (abs_nonneg _) (hb' _ (hsub (hu k)) x) 2)
+          (ae_of_all μ fun x ↦ (hu_lim x).pow 2)
+    exact le_of_tendsto_of_tendsto (hemp_lim.sub hint_lim).abs
+      ((tendsto_const_nhds.max hl2_lim).const_mul (9 * δ))
+      (Eventually.of_forall fun k ↦ hω _ (hu k))
+  rw [heq]
+  exact MeasurableSet.biInter hcnt fun f hf ↦ measurableSet_le
+    (continuous_abs.measurable.comp ((measurable_empiricalExpectation (hm' f (hsub hf))).sub
+      measurable_const)) measurable_const
 
 section DensityHelpers
 
@@ -383,32 +421,30 @@ private lemma chi2MLE_l2_sqNorm_bound {g₁ g₂ : 𝒳 → 𝒵 → ℝ} {C_G :
     (hcs.trans (mul_le_mul_of_nonneg_left hsum_le (integral_nonneg fun _ ↦ sq_nonneg _)))).trans_eq
     (by ring)
 
-/-- High-probability conditional $\chi^2$-MLE $L^2(\mu_X)$-density convergence rate without any
-lower bound assumption on `g₀`. -/
-theorem chi2MLE_l2_convergence {n : ℕ} (hn : 0 < n) {g₀ gDagger : 𝒳 → 𝒵 → ℝ}
+/-- Measurable Stage-1 good event and complement tail bound for conditional $\chi^2$-MLE
+squared $L^2(\mu_X)$-density convergence without any lower bound assumption on `g₀`. -/
+theorem chi2MLE_l2_good_subset {n : ℕ} (hn : 0 < n) {g₀ gDagger : 𝒳 → 𝒵 → ℝ}
     {𝒢 : Set (𝒳 → 𝒵 → ℝ)} {C_G δ_G ε_G : ℝ} (hg₀ : IsCondDensity μX g₀)
     (hg₀_ub : ∀ x z, g₀ x z ≤ C_G) (h𝒢 : ∀ g ∈ 𝒢, IsCondDensity μX g ∧ ∀ x z, g x z ≤ C_G)
     (hgD_mem : gDagger ∈ 𝒢) (hmiss : condL2DensitySq μX PZ g₀ gDagger ≤ ε_G)
     (hsep : HasCountablePointwiseDense (Function.uncurry '' 𝒢))
     (hcrit_g : IsCriticalRadius (jointXZMeasure μX PZ g₀) n (Function.uncurry '' 𝒢) δ_G)
     (hcrit_sq : IsCriticalRadius PZ n (condDensitySqNorm μX '' 𝒢) δ_G) :
-    1 - 2 * Real.exp (-(1 / (2 * (1 + 18 * C_G))) * (n : ℝ) * δ_G ^ 2) ≤
-      (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real
-        { ω | ∀ gHat, IsChi2MLE μX ω 𝒢 gHat →
-          condL2DensitySq μX PZ g₀ gHat ≤ (54 + 5184 * C_G) * (δ_G ^ 2 + ε_G) } := by
+    ∃ M_good : Set (Fin n → 𝒳 × 𝒵), MeasurableSet M_good ∧
+      (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real M_goodᶜ ≤
+        2 * Real.exp (-(1 / (2 * (1 + 18 * C_G))) * (n : ℝ) * δ_G ^ 2) ∧
+      M_good ⊆ { ω | ∀ gHat, IsChi2MLE μX ω 𝒢 gHat →
+        condL2DensitySq μX PZ g₀ gHat ≤ (54 + 5184 * C_G) * (δ_G ^ 2 + ε_G) } := by
   have hgD := (h𝒢 gDagger hgD_mem).1; have hgD_ub := (h𝒢 gDagger hgD_mem).2
   have hCG := pos_of_isCondDensity_le PZ hg₀ hg₀_ub
   have := isProbabilityMeasure_jointXZMeasure μX PZ hg₀
   have hδ := hcrit_g.1; have hε_nn := (condL2DensitySq_nonneg μX PZ g₀ gDagger).trans hmiss
   let P := jointXZMeasure μX PZ g₀; let Pn := Measure.pi fun _ : Fin n ↦ P
   let PZn := Measure.pi fun _ : Fin n ↦ PZ; let π₂ : (Fin n → 𝒳 × 𝒵) → (Fin n → 𝒵) := (· · |>.2)
-  let B₁ : Set (Fin n → 𝒳 × 𝒵) := { ω | ∃ f ∈ symmStarHull (Function.uncurry '' 𝒢),
-    |empiricalExpectation ω f - ∫ p, f p ∂P| > 9 * δ_G * max δ_G (l2Norm P f) }
-  let B₂Z : Set (Fin n → 𝒵) := { ζ | ∃ f ∈ symmStarHull (condDensitySqNorm μX '' 𝒢),
-    |empiricalExpectation ζ f - ∫ z, f z ∂PZ| > 9 * δ_G * max δ_G (l2Norm PZ f) }
-  have hB₁ : Pn.real B₁ ≤ Real.exp (-(1 / (2 * (1 + 18 * C_G))) * (n : ℝ) * δ_G ^ 2) :=
-    linear_localized_tail_one P hn hCG hsep (by rintro _ ⟨g, hg, rfl⟩; exact (h𝒢 g hg).1.measurable)
-      (by rintro _ ⟨g, hg, rfl⟩ q; exact ⟨(h𝒢 g hg).1.nonneg q.1 q.2, (h𝒢 g hg).2 q.1 q.2⟩) hcrit_g
+  let G₁ : Set (Fin n → 𝒳 × 𝒵) := { ω | ∀ f ∈ symmStarHull (Function.uncurry '' 𝒢),
+    |empiricalExpectation ω f - ∫ p, f p ∂P| ≤ 9 * δ_G * max δ_G (l2Norm P f) }
+  let G₂Z : Set (Fin n → 𝒵) := { ζ | ∀ f ∈ symmStarHull (condDensitySqNorm μX '' 𝒢),
+    |empiricalExpectation ζ f - ∫ z, f z ∂PZ| ≤ 9 * δ_G * max δ_G (l2Norm PZ f) }
   have hsep_sq : HasCountablePointwiseDense (condDensitySqNorm μX '' 𝒢) := by
     obtain ⟨𝒟, hsub, hcnt, hlim⟩ := hsep
     let Φ : (𝒳 × 𝒵 → ℝ) → (𝒵 → ℝ) := fun u z ↦ ∫ x, (u (x, z)) ^ 2 ∂μX
@@ -424,89 +460,168 @@ theorem chi2MLE_l2_convergence {n : ℕ} (hn : 0 < n) {g₀ gDagger : 𝒳 → �
           rw [← e, Function.uncurry_apply_pair, Real.norm_of_nonneg (sq_nonneg _)]
           exact pow_le_pow_left₀ ((h𝒢 gk hgk).1.nonneg x z) ((h𝒢 gk hgk).2 x z) 2)
         (ae_of_all μX fun x ↦ (hu_lim (x, z)).pow 2)⟩
-  have hB₂ : Pn.real (π₂ ⁻¹' B₂Z) ≤
+  have hG₁_m : MeasurableSet G₁ := measurableSet_symmStarHull_linear_good P hsep
+    (by rintro _ ⟨g, hg, rfl⟩; exact (h𝒢 g hg).1.measurable)
+    (by rintro _ ⟨g, hg, rfl⟩ q
+        exact (abs_of_nonneg ((h𝒢 g hg).1.nonneg q.1 q.2)).symm ▸ (h𝒢 g hg).2 q.1 q.2)
+  have hG₂Z_m : MeasurableSet G₂Z := measurableSet_symmStarHull_linear_good PZ hsep_sq
+    (by rintro _ ⟨g, hg, rfl⟩; exact measurable_condDensitySqNorm μX (h𝒢 g hg).1)
+    (by rintro _ ⟨g, hg, rfl⟩ w; exact (abs_of_nonneg
+          (condDensitySqNorm_bounds μX (h𝒢 g hg).1 (h𝒢 g hg).2 w).1).symm ▸
+        (condDensitySqNorm_bounds μX (h𝒢 g hg).1 (h𝒢 g hg).2 w).2)
+  have hπ₂ : Measurable π₂ := Measurable.of_eval fun i ↦ measurable_snd.comp (measurable_pi_apply i)
+  have hB₁ : Pn.real G₁ᶜ ≤ Real.exp (-(1 / (2 * (1 + 18 * C_G))) * (n : ℝ) * δ_G ^ 2) := by
+    rw [show G₁ᶜ = { ω | ∃ f ∈ symmStarHull (Function.uncurry '' 𝒢),
+        |empiricalExpectation ω f - ∫ p, f p ∂P| > 9 * δ_G * max δ_G (l2Norm P f) } by
+      ext; simp only [G₁, mem_compl_iff, mem_ofPred_eq, not_forall, not_le, gt_iff_lt]
+      exact exists_congr fun _ ↦ ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, h2⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, h2⟩⟩]
+    exact linear_localized_tail_one P hn hCG hsep
+      (by rintro _ ⟨g, hg, rfl⟩; exact (h𝒢 g hg).1.measurable)
+      (by rintro _ ⟨g, hg, rfl⟩ q; exact ⟨(h𝒢 g hg).1.nonneg q.1 q.2, (h𝒢 g hg).2 q.1 q.2⟩) hcrit_g
+  have hB₂ : Pn.real (π₂ ⁻¹' G₂Z)ᶜ ≤
       Real.exp (-(1 / (2 * (1 + 18 * C_G))) * (n : ℝ) * δ_G ^ 2) := by
     have : ∀ _ : Fin n, SigmaFinite (P.map Prod.snd) := fun _ ↦ by
       dsimp only [P]; rw [jointXZMeasure_map_snd μX PZ hg₀]; infer_instance
-    have hπ₂ : Measurable π₂ :=
-      Measurable.of_eval fun i ↦ measurable_snd.comp (measurable_pi_apply i)
     have hmap : Pn.map π₂ = PZn := by
       dsimp only [Pn, PZn, π₂]; rw [Measure.pi_map_pi (fun _ ↦ measurable_snd.aemeasurable)]
       dsimp only [P]; simp_rw [jointXZMeasure_map_snd μX PZ hg₀]
-    refine ((measureReal_mono (preimage_mono (subset_toMeasurable PZn B₂Z))
-      (measure_ne_top Pn _)).trans_eq (by
-        rw [Measure.real, Measure.real, ← Measure.map_apply hπ₂ (measurableSet_toMeasurable PZn
-          B₂Z), hmap, measure_toMeasurable])).trans (linear_localized_tail_one PZ hn hCG hsep_sq
-        (by rintro _ ⟨g, hg, rfl⟩; exact measurable_condDensitySqNorm μX (h𝒢 g hg).1)
-        (by rintro _ ⟨g, hg, rfl⟩ w; exact condDensitySqNorm_bounds μX (h𝒢 g hg).1 (h𝒢 g hg).2 w)
-        hcrit_sq)
-  refine measureReal_compl_ge_of_bad_le ((measureReal_union_le B₁ (π₂ ⁻¹' B₂Z)).trans (by linarith))
-    fun ω ↦ Classical.byCases (p := ω ∈ B₁ ∪ π₂ ⁻¹' B₂Z) Or.inr fun hω ↦ Or.inl fun gHat hmle ↦ ?_
-  have hgHat := (h𝒢 gHat hmle.1).1; have hgHat_ub := (h𝒢 gHat hmle.1).2
-  set x := Real.sqrt (condL2DensitySq μX PZ g₀ gHat)
-  have hx_sq : x ^ 2 = condL2DensitySq μX PZ g₀ gHat :=
-    Real.sq_sqrt (condL2DensitySq_nonneg μX PZ g₀ gHat)
-  let Δg : 𝒳 × 𝒵 → ℝ := fun p ↦ gHat p.1 p.2 - gDagger p.1 p.2
-  let Δs : 𝒵 → ℝ := fun z ↦ condDensitySqNorm μX gHat z - condDensitySqNorm μX gDagger z
-  have hL2_pair : condL2DensitySq μX PZ gDagger gHat ≤ 2 * (x + Real.sqrt ε_G) ^ 2 := by
-    have htri : condL2DensitySq μX PZ gDagger gHat ≤
-        2 * (condL2DensitySq μX PZ g₀ gHat + condL2DensitySq μX PZ g₀ gDagger) := by
-      have i1 := integrable_sq_sub_fiber μX PZ hgHat hg₀ hgHat_ub hg₀_ub
-      have i2 := integrable_sq_sub_fiber μX PZ hgD hg₀ hgD_ub hg₀_ub
-      rw [condL2DensitySq_def, condL2DensitySq_def, condL2DensitySq_def, ← integral_add i1 i2,
-        ← integral_const_mul]
-      refine integral_mono (integrable_sq_sub_fiber μX PZ hgHat hgD hgHat_ub hgD_ub)
-        ((i1.add i2).const_mul 2) fun z ↦ ?_
-      have j1 := integrable_sq_sub_condDensity_x hgHat hg₀ hgHat_ub hg₀_ub z
-      have j2 := integrable_sq_sub_condDensity_x hgD hg₀ hgD_ub hg₀_ub z
-      rw [← integral_add j1 j2, ← integral_const_mul]
-      exact integral_mono (integrable_sq_sub_condDensity_x hgHat hgD hgHat_ub hgD_ub z)
-        ((j1.add j2).const_mul 2) fun y ↦ by
-          nlinarith [sq_nonneg (gHat y z - g₀ y z + (gDagger y z - g₀ y z))]
-    rw [add_sq, hx_sq, Real.sq_sqrt hε_nn]
-    nlinarith [Real.sqrt_nonneg ε_G, (Real.sqrt_nonneg _ : 0 ≤ x)]
-  have hl2_g : l2Norm P Δg ≤ Real.sqrt (2 * C_G) * (x + Real.sqrt ε_G) := by
-    rw [← sq_le_sq₀ (l2Norm_nonneg _ _) (by positivity), mul_pow, Real.sq_sqrt (by positivity)]
-    exact (l2Norm_sq_sub_le_mul_condL2 μX PZ hg₀ hgHat hgD hg₀_ub hgHat_ub hgD_ub).trans
-      ((mul_le_mul_of_nonneg_left hL2_pair hCG.le).trans_eq (by ring))
-  have hl2_sq : l2Norm PZ Δs ≤ 2 * Real.sqrt (2 * C_G) * (x + Real.sqrt ε_G) := by
-    rw [← sq_le_sq₀ (l2Norm_nonneg _ _) (by positivity), mul_pow, mul_pow,
-      Real.sq_sqrt (by positivity)]
-    exact (chi2MLE_l2_sqNorm_bound μX PZ hgHat hgD hgHat_ub hgD_ub).trans
-      ((mul_le_mul_of_nonneg_left hL2_pair (by positivity)).trans_eq (by ring))
-  have hpop := popChi2MLERisk_sub_eq μX PZ hg₀ hgHat hgD hg₀_ub hgHat_ub hgD_ub
-  rw [popChi2MLERisk_eq_sub μX PZ hg₀ hgHat hgHat_ub, popChi2MLERisk_eq_sub μX PZ hg₀ hgD hgD_ub,
-    show (1 / 2) * ∫ z, condDensitySqNorm μX gHat z ∂PZ - ∫ p, gHat p.1 p.2 ∂P -
-      ((1 / 2) * ∫ z, condDensitySqNorm μX gDagger z ∂PZ - ∫ p, gDagger p.1 p.2 ∂P) =
-      (1 / 2) * ∫ z, Δs z ∂PZ - ∫ p, Δg p ∂P by
-      dsimp only [Δs, Δg]
-      rw [integral_sub (integrable_condDensitySqNorm_z μX PZ hgHat hgHat_ub)
-        (integrable_condDensitySqNorm_z μX PZ hgD hgD_ub),
-        integral_sub (integrable_condDensity_P μX PZ hg₀ hgHat hgHat_ub)
-        (integrable_condDensity_P μX PZ hg₀ hgD hgD_ub)]; ring] at hpop
-  have hemp_split : empChi2MLERisk μX ω gHat - empChi2MLERisk μX ω gDagger =
-      (1 / 2) * empiricalExpectation (π₂ ω) Δs - empiricalExpectation ω Δg := by
-    simp only [empChi2MLERisk_def, empiricalExpectation_def, condDensitySqNorm_def, π₂, Δs, Δg,
-      Finset.sum_sub_distrib, mul_sub]; ring
-  have h1 : empiricalExpectation ω Δg - ∫ p, Δg p ∂P ≤
-      9 * δ_G * (δ_G + Real.sqrt (2 * C_G) * (x + Real.sqrt ε_G)) :=
-    (le_abs_self _).trans ((not_lt.mp fun hgt ↦ hω (Or.inl ⟨_, sub_mem_symmStarHull
-      (mem_image_of_mem _ hmle.1) (mem_image_of_mem _ hgD_mem), hgt⟩)).trans
-      (mul_le_mul_of_nonneg_left (max_le (le_add_of_nonneg_right (by positivity))
-        (hl2_g.trans (le_add_of_nonneg_left hδ.le))) (by positivity)))
-  have h2 : -(empiricalExpectation (π₂ ω) Δs - ∫ z, Δs z ∂PZ) ≤
-      9 * δ_G * (δ_G + 2 * Real.sqrt (2 * C_G) * (x + Real.sqrt ε_G)) :=
-    (neg_le_abs _).trans ((not_lt.mp fun hgt ↦ hω (Or.inr ⟨_, sub_mem_symmStarHull
-      (mem_image_of_mem _ hmle.1) (mem_image_of_mem _ hgD_mem), hgt⟩)).trans
-      (mul_le_mul_of_nonneg_left (max_le (le_add_of_nonneg_right (by positivity))
-        (hl2_sq.trans (le_add_of_nonneg_left hδ.le))) (by positivity)))
-  have hopt := sub_nonpos.mpr (hmle.2 gDagger hgD_mem)
-  have hsq2CG : Real.sqrt (2 * C_G) ^ 2 = 2 * C_G := Real.sq_sqrt (by positivity)
-  have ham := sq_nonneg (Real.sqrt ε_G - 36 * Real.sqrt (2 * C_G) * δ_G)
-  rw [sub_sq, Real.sq_sqrt hε_nn, mul_pow, mul_pow, hsq2CG] at ham
-  have hq := quad_rate_bound (show x ^ 2 ≤ (36 * Real.sqrt (2 * C_G) * δ_G) * x +
-    ((3 / 2) * ε_G + (27 + 1296 * C_G) * δ_G ^ 2) by rw [hx_sq]; linarith)
-  rw [mul_pow, mul_pow, hsq2CG] at hq; rw [← hx_sq]; nlinarith [hCG, hε_nn]
+    rw [← preimage_compl, Measure.real, ← Measure.map_apply hπ₂ hG₂Z_m.compl, hmap]
+    rw [show G₂Zᶜ = { ζ | ∃ f ∈ symmStarHull (condDensitySqNorm μX '' 𝒢),
+        |empiricalExpectation ζ f - ∫ z, f z ∂PZ| > 9 * δ_G * max δ_G (l2Norm PZ f) } by
+      ext; simp only [G₂Z, mem_compl_iff, mem_ofPred_eq, not_forall, not_le, gt_iff_lt]
+      exact exists_congr fun _ ↦ ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, h2⟩, fun ⟨h1, h2⟩ ↦ ⟨h1, h2⟩⟩]
+    exact linear_localized_tail_one PZ hn hCG hsep_sq
+      (by rintro _ ⟨g, hg, rfl⟩; exact measurable_condDensitySqNorm μX (h𝒢 g hg).1)
+      (by rintro _ ⟨g, hg, rfl⟩ w; exact condDensitySqNorm_bounds μX (h𝒢 g hg).1 (h𝒢 g hg).2 w)
+      hcrit_sq
+  refine ⟨G₁ ∩ π₂ ⁻¹' G₂Z, hG₁_m.inter (hG₂Z_m.preimage hπ₂), ?_, fun ω ⟨hω₁, hω₂⟩ gHat hmle ↦ ?_⟩
+  · rw [compl_inter]
+    exact (measureReal_union_le G₁ᶜ (π₂ ⁻¹' G₂Z)ᶜ).trans (by linarith)
+  · have hgHat := (h𝒢 gHat hmle.1).1; have hgHat_ub := (h𝒢 gHat hmle.1).2
+    set x := Real.sqrt (condL2DensitySq μX PZ g₀ gHat)
+    have hx_sq : x ^ 2 = condL2DensitySq μX PZ g₀ gHat :=
+      Real.sq_sqrt (condL2DensitySq_nonneg μX PZ g₀ gHat)
+    let Δg : 𝒳 × 𝒵 → ℝ := fun p ↦ gHat p.1 p.2 - gDagger p.1 p.2
+    let Δs : 𝒵 → ℝ := fun z ↦ condDensitySqNorm μX gHat z - condDensitySqNorm μX gDagger z
+    have hL2_pair : condL2DensitySq μX PZ gDagger gHat ≤ 2 * (x + Real.sqrt ε_G) ^ 2 := by
+      have htri : condL2DensitySq μX PZ gDagger gHat ≤
+          2 * (condL2DensitySq μX PZ g₀ gHat + condL2DensitySq μX PZ g₀ gDagger) := by
+        have i1 := integrable_sq_sub_fiber μX PZ hgHat hg₀ hgHat_ub hg₀_ub
+        have i2 := integrable_sq_sub_fiber μX PZ hgD hg₀ hgD_ub hg₀_ub
+        rw [condL2DensitySq_def, condL2DensitySq_def, condL2DensitySq_def, ← integral_add i1 i2,
+          ← integral_const_mul]
+        refine integral_mono (integrable_sq_sub_fiber μX PZ hgHat hgD hgHat_ub hgD_ub)
+          ((i1.add i2).const_mul 2) fun z ↦ ?_
+        have j1 := integrable_sq_sub_condDensity_x hgHat hg₀ hgHat_ub hg₀_ub z
+        have j2 := integrable_sq_sub_condDensity_x hgD hg₀ hgD_ub hg₀_ub z
+        rw [← integral_add j1 j2, ← integral_const_mul]
+        exact integral_mono (integrable_sq_sub_condDensity_x hgHat hgD hgHat_ub hgD_ub z)
+          ((j1.add j2).const_mul 2) fun y ↦ by
+            nlinarith [sq_nonneg (gHat y z - g₀ y z + (gDagger y z - g₀ y z))]
+      rw [add_sq, hx_sq, Real.sq_sqrt hε_nn]
+      nlinarith [Real.sqrt_nonneg ε_G, (Real.sqrt_nonneg _ : 0 ≤ x)]
+    have hl2_g : l2Norm P Δg ≤ Real.sqrt (2 * C_G) * (x + Real.sqrt ε_G) := by
+      rw [← sq_le_sq₀ (l2Norm_nonneg _ _) (by positivity), mul_pow, Real.sq_sqrt (by positivity)]
+      exact (l2Norm_sq_sub_le_mul_condL2 μX PZ hg₀ hgHat hgD hg₀_ub hgHat_ub hgD_ub).trans
+        ((mul_le_mul_of_nonneg_left hL2_pair hCG.le).trans_eq (by ring))
+    have hl2_sq : l2Norm PZ Δs ≤ 2 * Real.sqrt (2 * C_G) * (x + Real.sqrt ε_G) := by
+      rw [← sq_le_sq₀ (l2Norm_nonneg _ _) (by positivity), mul_pow, mul_pow,
+        Real.sq_sqrt (by positivity)]
+      exact (chi2MLE_l2_sqNorm_bound μX PZ hgHat hgD hgHat_ub hgD_ub).trans
+        ((mul_le_mul_of_nonneg_left hL2_pair (by positivity)).trans_eq (by ring))
+    have hpop := popChi2MLERisk_sub_eq μX PZ hg₀ hgHat hgD hg₀_ub hgHat_ub hgD_ub
+    rw [popChi2MLERisk_eq_sub μX PZ hg₀ hgHat hgHat_ub, popChi2MLERisk_eq_sub μX PZ hg₀ hgD hgD_ub,
+      show (1 / 2) * ∫ z, condDensitySqNorm μX gHat z ∂PZ - ∫ p, gHat p.1 p.2 ∂P -
+        ((1 / 2) * ∫ z, condDensitySqNorm μX gDagger z ∂PZ - ∫ p, gDagger p.1 p.2 ∂P) =
+        (1 / 2) * ∫ z, Δs z ∂PZ - ∫ p, Δg p ∂P by
+        dsimp only [Δs, Δg]
+        rw [integral_sub (integrable_condDensitySqNorm_z μX PZ hgHat hgHat_ub)
+          (integrable_condDensitySqNorm_z μX PZ hgD hgD_ub),
+          integral_sub (integrable_condDensity_P μX PZ hg₀ hgHat hgHat_ub)
+          (integrable_condDensity_P μX PZ hg₀ hgD hgD_ub)]; ring] at hpop
+    have hemp_split : empChi2MLERisk μX ω gHat - empChi2MLERisk μX ω gDagger =
+        (1 / 2) * empiricalExpectation (π₂ ω) Δs - empiricalExpectation ω Δg := by
+      simp only [empChi2MLERisk_def, empiricalExpectation_def, condDensitySqNorm_def, π₂, Δs, Δg,
+        Finset.sum_sub_distrib, mul_sub]; ring
+    have h1 : empiricalExpectation ω Δg - ∫ p, Δg p ∂P ≤
+        9 * δ_G * (δ_G + Real.sqrt (2 * C_G) * (x + Real.sqrt ε_G)) :=
+      (le_abs_self _).trans ((hω₁ Δg (sub_mem_symmStarHull (mem_image_of_mem _ hmle.1)
+        (mem_image_of_mem _ hgD_mem))).trans (mul_le_mul_of_nonneg_left
+        (max_le (le_add_of_nonneg_right (by positivity))
+          (hl2_g.trans (le_add_of_nonneg_left hδ.le))) (by positivity)))
+    have h2 : -(empiricalExpectation (π₂ ω) Δs - ∫ z, Δs z ∂PZ) ≤
+        9 * δ_G * (δ_G + 2 * Real.sqrt (2 * C_G) * (x + Real.sqrt ε_G)) :=
+      (neg_le_abs _).trans ((hω₂ Δs (sub_mem_symmStarHull (mem_image_of_mem _ hmle.1)
+        (mem_image_of_mem _ hgD_mem))).trans (mul_le_mul_of_nonneg_left
+        (max_le (le_add_of_nonneg_right (by positivity))
+          (hl2_sq.trans (le_add_of_nonneg_left hδ.le))) (by positivity)))
+    have hopt := sub_nonpos.mpr (hmle.2 gDagger hgD_mem)
+    have hsq2CG : Real.sqrt (2 * C_G) ^ 2 = 2 * C_G := Real.sq_sqrt (by positivity)
+    have ham := sq_nonneg (Real.sqrt ε_G - 36 * Real.sqrt (2 * C_G) * δ_G)
+    rw [sub_sq, Real.sq_sqrt hε_nn, mul_pow, mul_pow, hsq2CG] at ham
+    have hq := quad_rate_bound (show x ^ 2 ≤ (36 * Real.sqrt (2 * C_G) * δ_G) * x +
+      ((3 / 2) * ε_G + (27 + 1296 * C_G) * δ_G ^ 2) by rw [hx_sq]; linarith)
+    rw [mul_pow, mul_pow, hsq2CG] at hq; rw [← hx_sq]; nlinarith [hCG, hε_nn]
+
+/-- High-probability conditional $\chi^2$-MLE $L^2(\mu_X)$-density convergence rate without any
+lower bound assumption on `g₀`. -/
+theorem chi2MLE_l2_convergence {n : ℕ} (hn : 0 < n) {g₀ gDagger : 𝒳 → 𝒵 → ℝ}
+    {𝒢 : Set (𝒳 → 𝒵 → ℝ)} {C_G δ_G ε_G : ℝ} (hg₀ : IsCondDensity μX g₀)
+    (hg₀_ub : ∀ x z, g₀ x z ≤ C_G) (h𝒢 : ∀ g ∈ 𝒢, IsCondDensity μX g ∧ ∀ x z, g x z ≤ C_G)
+    (hgD_mem : gDagger ∈ 𝒢) (hmiss : condL2DensitySq μX PZ g₀ gDagger ≤ ε_G)
+    (hsep : HasCountablePointwiseDense (Function.uncurry '' 𝒢))
+    (hcrit_g : IsCriticalRadius (jointXZMeasure μX PZ g₀) n (Function.uncurry '' 𝒢) δ_G)
+    (hcrit_sq : IsCriticalRadius PZ n (condDensitySqNorm μX '' 𝒢) δ_G) :
+    1 - 2 * Real.exp (-(1 / (2 * (1 + 18 * C_G))) * (n : ℝ) * δ_G ^ 2) ≤
+      (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real
+        { ω | ∀ gHat, IsChi2MLE μX ω 𝒢 gHat →
+          condL2DensitySq μX PZ g₀ gHat ≤ (54 + 5184 * C_G) * (δ_G ^ 2 + ε_G) } := by
+  have := isProbabilityMeasure_jointXZMeasure μX PZ hg₀
+  obtain ⟨M_good, hMm, hMc, hsub⟩ :=
+    chi2MLE_l2_good_subset μX PZ hn hg₀ hg₀_ub h𝒢 hgD_mem hmiss hsep hcrit_g hcrit_sq
+  have hM : 1 - 2 * Real.exp (-(1 / (2 * (1 + 18 * C_G))) * (n : ℝ) * δ_G ^ 2) ≤
+      (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real M_good := by
+    rw [probReal_compl_eq_one_sub hMm] at hMc; linarith
+  exact hM.trans (measureReal_mono hsub)
+
+/-- Complement tail bound for conditional $\chi^2$-MLE $L^2(\mu_X)$-density convergence. -/
+theorem chi2MLE_l2_convergence_compl_le {n : ℕ} (hn : 0 < n) {g₀ gDagger : 𝒳 → 𝒵 → ℝ}
+    {𝒢 : Set (𝒳 → 𝒵 → ℝ)} {C_G δ_G ε_G : ℝ} (hg₀ : IsCondDensity μX g₀)
+    (hg₀_ub : ∀ x z, g₀ x z ≤ C_G) (h𝒢 : ∀ g ∈ 𝒢, IsCondDensity μX g ∧ ∀ x z, g x z ≤ C_G)
+    (hgD_mem : gDagger ∈ 𝒢) (hmiss : condL2DensitySq μX PZ g₀ gDagger ≤ ε_G)
+    (hsep : HasCountablePointwiseDense (Function.uncurry '' 𝒢))
+    (hcrit_g : IsCriticalRadius (jointXZMeasure μX PZ g₀) n (Function.uncurry '' 𝒢) δ_G)
+    (hcrit_sq : IsCriticalRadius PZ n (condDensitySqNorm μX '' 𝒢) δ_G) :
+    (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real
+        { ω | ∀ gHat, IsChi2MLE μX ω 𝒢 gHat →
+          condL2DensitySq μX PZ g₀ gHat ≤ (54 + 5184 * C_G) * (δ_G ^ 2 + ε_G) }ᶜ ≤
+      2 * Real.exp (-(1 / (2 * (1 + 18 * C_G))) * (n : ℝ) * δ_G ^ 2) := by
+  have := isProbabilityMeasure_jointXZMeasure μX PZ hg₀
+  obtain ⟨M_good, _, hMc, hsub⟩ :=
+    chi2MLE_l2_good_subset μX PZ hn hg₀ hg₀_ub h𝒢 hgD_mem hmiss hsep hcrit_g hcrit_sq
+  exact (measureReal_mono (compl_subset_compl.mpr hsub) (measure_ne_top _ _)).trans hMc
+
+/-- Measurable Stage-1 good event and complement tail bound for conditional $\chi^2$-MLE
+squared $L^1(\mu_X)$-density convergence. -/
+theorem chi2MLE_l1_sq_good_subset {n : ℕ} (hn : 0 < n) {g₀ gDagger : 𝒳 → 𝒵 → ℝ}
+    {𝒢 : Set (𝒳 → 𝒵 → ℝ)} {C_G δ_G ε_G : ℝ} (hg₀ : IsCondDensity μX g₀)
+    (hg₀_ub : ∀ x z, g₀ x z ≤ C_G) (h𝒢 : ∀ g ∈ 𝒢, IsCondDensity μX g ∧ ∀ x z, g x z ≤ C_G)
+    (hgD_mem : gDagger ∈ 𝒢) (hmiss : condL2DensitySq μX PZ g₀ gDagger ≤ ε_G)
+    (hsep : HasCountablePointwiseDense (Function.uncurry '' 𝒢))
+    (hcrit_g : IsCriticalRadius (jointXZMeasure μX PZ g₀) n (Function.uncurry '' 𝒢) δ_G)
+    (hcrit_sq : IsCriticalRadius PZ n (condDensitySqNorm μX '' 𝒢) δ_G) :
+    ∃ M_good : Set (Fin n → 𝒳 × 𝒵), MeasurableSet M_good ∧
+      (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real M_goodᶜ ≤
+        2 * Real.exp (-(1 / (2 * (1 + 18 * C_G))) * (n : ℝ) * δ_G ^ 2) ∧
+      M_good ⊆ { ω | ∀ gHat, IsChi2MLE μX ω 𝒢 gHat →
+        condL1DensitySq μX PZ g₀ gHat ≤
+          μX.real univ * (54 + 5184 * C_G) * (δ_G ^ 2 + ε_G) } := by
+  obtain ⟨M_good, hMm, hMc, hsub⟩ :=
+    chi2MLE_l2_good_subset μX PZ hn hg₀ hg₀_ub h𝒢 hgD_mem hmiss hsep hcrit_g hcrit_sq
+  refine ⟨M_good, hMm, hMc, hsub.trans fun ω hω gHat hmle ↦
+    (condL1DensitySq_le_measureReal_mul_condL2DensitySq μX PZ hg₀ (h𝒢 gHat hmle.1).1 hg₀_ub
+      (h𝒢 gHat hmle.1).2).trans
+      ((mul_le_mul_of_nonneg_left (hω gHat hmle) measureReal_nonneg).trans_eq (by ring))⟩
 
 /-- High-probability conditional $\chi^2$-MLE squared $L^1(\mu_X)$-density convergence rate. -/
 theorem chi2MLE_l1_sq_convergence {n : ℕ} (hn : 0 < n) {g₀ gDagger : 𝒳 → 𝒵 → ℝ}
@@ -522,10 +637,12 @@ theorem chi2MLE_l1_sq_convergence {n : ℕ} (hn : 0 < n) {g₀ gDagger : 𝒳 �
           condL1DensitySq μX PZ g₀ gHat ≤
             μX.real univ * (54 + 5184 * C_G) * (δ_G ^ 2 + ε_G) } := by
   have := isProbabilityMeasure_jointXZMeasure μX PZ hg₀
-  exact (chi2MLE_l2_convergence μX PZ hn hg₀ hg₀_ub h𝒢 hgD_mem hmiss hsep hcrit_g hcrit_sq).trans
-    (measureReal_mono fun ω hω gHat hmle ↦ (condL1DensitySq_le_measureReal_mul_condL2DensitySq
-      μX PZ hg₀ (h𝒢 gHat hmle.1).1 hg₀_ub (h𝒢 gHat hmle.1).2).trans
-        ((mul_le_mul_of_nonneg_left (hω gHat hmle) measureReal_nonneg).trans_eq (by ring)))
+  obtain ⟨M_good, hMm, hMc, hsub⟩ :=
+    chi2MLE_l1_sq_good_subset μX PZ hn hg₀ hg₀_ub h𝒢 hgD_mem hmiss hsep hcrit_g hcrit_sq
+  have hM : 1 - 2 * Real.exp (-(1 / (2 * (1 + 18 * C_G))) * (n : ℝ) * δ_G ^ 2) ≤
+      (Measure.pi fun _ : Fin n ↦ jointXZMeasure μX PZ g₀).real M_good := by
+    rw [probReal_compl_eq_one_sub hMm] at hMc; linarith
+  exact hM.trans (measureReal_mono hsub)
 
 /-- Deterministic $L^2(P_Z)$ operator error bound for $\chi^2$-MLE on bounded measurable
 functions `|h x| ≤ M`. -/

@@ -1,5 +1,7 @@
 # Formally Verifying the Safety of Pipelined Moonshot Consensus Protocol
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the Pipelined Moonshot Byzantine Fault Tolerant (BFT)
 State Machine Replication (SMR) consensus protocol and its inductive safety proof from
 M. Praveen, Raghavendra Ramesh, and Isaac Doidge, *Formally Verifying the Safety of Pipelined
@@ -10,7 +12,7 @@ Moonshot Consensus Protocol* (`arXiv:2403.16637`, FMBC 2024).
 - **Title**: *Formally Verifying the Safety of Pipelined Moonshot Consensus Protocol*
 - **Author(s)**: M. Praveen, Raghavendra Ramesh, Isaac Doidge
 - **Copyright**: `\Copyright{Supra. This work, as part of the collaborative efforts of M.~Praveen, Raghavendra Ramesh and Isaac Doidge, falls under the intellectual property rights asigned to Supra in accordance with their agreements}`
-- **Source**: https://arxiv.org/abs/2403.16637 (`arXiv:2403.16637`)
+- **Source**: https://arxiv.org/abs/2403.16637 (`arXiv:2403.16637v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

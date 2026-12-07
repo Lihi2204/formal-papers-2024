@@ -60,7 +60,7 @@ def inducedSubtreeEdge (G : WeightedCircuit V) (U : Finset V) (α : V → Bool) 
 omit [DecidableEq V] in
 theorem inducedSubtreeEdge_iff (G : WeightedCircuit V) (U : Finset V) (α : V → Bool) {u v : V} :
     inducedSubtreeEdge G U α u v ↔ u ∈ U ∧ v ∈ U ∧ G.inducedEdge α u v :=
-  Iff.rfl
+  by rfl
 
 /-- A gate `u` with assigned value `b` requires an existential witness input (`OR` set to
 `true`, or `AND` set to `false`). -/
@@ -71,7 +71,7 @@ omit [DecidableEq V] in
 theorem needsWitness_iff (G : WeightedCircuit V) (u : V) (b : Bool) :
     NeedsWitness G u b ↔
       ¬ G.IsInput u ∧ ((G.gate u = .or ∧ b = true) ∨ (G.gate u = .and ∧ b = false)) :=
-  Iff.rfl
+  by rfl
 
 /-- `u` has a justifying witness input in `U` under `α`: an in-neighbor `v ∈ U` with
 `α v = α u`. -/
@@ -81,7 +81,7 @@ def HasWitnessIn (G : WeightedCircuit V) (U : Finset V) (α : V → Bool) (u : V
 omit [DecidableEq V] in
 theorem hasWitnessIn_iff (G : WeightedCircuit V) (U : Finset V) (α : V → Bool) (u : V) :
     HasWitnessIn G U α u ↔ ∃ v ∈ U, G.graph.Adj v u ∧ α v = α u :=
-  Iff.rfl
+  by rfl
 
 /-- Universal local edge consistency of `α` on `U`: every `AND` gate set to `true` has all
 in-neighbors in `U` set to `true`, and every `OR` gate set to `false` has all in-neighbors
@@ -98,6 +98,14 @@ def SubtreeValid (G : WeightedCircuit V) (T : SimpleGraph.NiceTree V) (α : V �
     Relation.Acyclic (inducedSubtreeEdge G T.subtreeVerts α) ∧
     (∀ u ∈ T.subtreeVerts, u ∈ G.outputs → α u = true)
 
+theorem subtreeValid_leaf (G : WeightedCircuit V) (α : V → Bool) : SubtreeValid G .leaf α := by
+  refine ⟨fun _ h ↦ absurd h (Finset.notMem_empty _),
+    fun _ h ↦ absurd (Finset.mem_sdiff.mp h).1 (Finset.notMem_empty _), ⟨fun _ h ↦ ?_⟩,
+    fun _ h ↦ absurd h (Finset.notMem_empty _)⟩
+  cases h with
+  | single h => exact Finset.notMem_empty _ h.1
+  | tail _ h => exact Finset.notMem_empty _ h.1
+
 /-- Partial input cost of `α` restricted to `U`. -/
 noncomputable def partialCost (G : WeightedCircuit V) (U : Finset V) (α : V → Bool) : ℝ := by
   classical
@@ -109,8 +117,29 @@ theorem partialCost_eq_sum_ite (G : WeightedCircuit V) (U : Finset V) (α : V �
     partialCost G U α = ∑ u ∈ U, if G.IsInput u ∧ α u = true then G.cost u else 0 := by
   classical
   unfold partialCost
-  refine Finset.sum_congr rfl fun u _ ↦ ?_
-  by_cases h : G.IsInput u ∧ α u = true <;> simp [h]
+  exact Finset.sum_congr rfl fun u _ ↦ by by_cases h : G.IsInput u ∧ α u = true <;> simp [h]
+
+omit [DecidableEq V] in
+theorem partialCost_empty (G : WeightedCircuit V) (α : V → Bool) : partialCost G ∅ α = 0 := by
+  cases G; unfold partialCost; exact Finset.sum_empty
+
+theorem partialCost_insert (G : WeightedCircuit V) {v : V} {U : Finset V} (hv : v ∉ U)
+    (α : V → Bool) [Decidable (G.IsInput v ∧ α v = true)] :
+    partialCost G (insert v U) α =
+      partialCost G U α + (if G.IsInput v ∧ α v = true then G.cost v else 0) := by
+  classical
+  unfold partialCost
+  rw [Finset.sum_insert hv, add_comm]
+  congr 1
+  by_cases h : G.IsInput v ∧ α v = true <;> simp [h]
+
+theorem partialCost_union_inter (G : WeightedCircuit V) (U₁ U₂ : Finset V) (α : V → Bool) :
+    partialCost G (U₁ ∪ U₂) α + partialCost G (U₁ ∩ U₂) α =
+      partialCost G U₁ α + partialCost G U₂ α := by
+  classical
+  unfold partialCost
+  exact Finset.sum_union_inter
+    (f := fun u ↦ if G.IsInput u ∧ α u = true then G.cost u else 0)
 
 /-- Partial input cost restricted to a bag `X`, computed solely from `val : X → Bool`. -/
 noncomputable def bagInputCost (G : WeightedCircuit V) (X : Finset V) (val : X → Bool) : ℝ := by
@@ -118,7 +147,7 @@ noncomputable def bagInputCost (G : WeightedCircuit V) (X : Finset V) (val : X �
   exact ∑ x ∈ X.attach, if G.IsInput x.1 ∧ val x = true then G.cost x.1 else 0
 
 omit [DecidableEq V] in
-private theorem bagInputCost_eq_partialCost (G : WeightedCircuit V) (X : Finset V) (α : V → Bool) :
+theorem bagInputCost_eq_partialCost (G : WeightedCircuit V) (X : Finset V) (α : V → Bool) :
     bagInputCost G X (fun x ↦ α x.1) = partialCost G X α := by
   classical
   unfold bagInputCost partialCost
@@ -134,6 +163,13 @@ noncomputable def summaryOf (G : WeightedCircuit V) (T : SimpleGraph.NiceTree V)
         if NeedsWitness G x.1 (α x.1) then decide (HasWitnessIn G T.subtreeVerts α x.1) else true
       reach := fun x y ↦
         decide (Relation.TransGen (inducedSubtreeEdge G T.subtreeVerts α) x.1 y.1) }
+
+theorem summaryOf_val (G : WeightedCircuit V) (T : SimpleGraph.NiceTree V) (α : V → Bool)
+    (x : T.bag) : (summaryOf G T α).val x = α x.1 := by
+  classical
+  cases G
+  unfold summaryOf
+  rfl
 
 private theorem summaryOf_reach_iff (G : WeightedCircuit V) (T : SimpleGraph.NiceTree V)
     (α : V → Bool) (x y : T.bag) :
@@ -153,7 +189,7 @@ private theorem summaryOf_justified_iff (G : WeightedCircuit V) (T : SimpleGraph
   · simp [h]
   · simp [h]
 
-private theorem subtree_congr_on {G : WeightedCircuit V} (T : SimpleGraph.NiceTree V)
+theorem subtree_congr_on {G : WeightedCircuit V} (T : SimpleGraph.NiceTree V)
     {α β : V → Bool} (hag : ∀ u ∈ T.subtreeVerts, α u = β u) :
     (SubtreeValid G T α ↔ SubtreeValid G T β) ∧
     summaryOf G T α = summaryOf G T β ∧
@@ -279,7 +315,7 @@ theorem subtreeValid_root_iff {G : WeightedCircuit V}
     · rw [hedge_eq]
       exact ⟨(WeightedCircuit.isAcyclicEval_iff _ _).mp hacyc⟩
 
-private theorem partialCost_root [Fintype V] {G : WeightedCircuit V}
+theorem partialCost_root [Fintype V] {G : WeightedCircuit V}
     (N : G.underlyingGraph.NiceTreeDecomposition) (α : V → Bool) :
     partialCost G N.tree.subtreeVerts α = G.evalCost α := by
   classical
@@ -291,30 +327,27 @@ private theorem partialCost_root [Fintype V] {G : WeightedCircuit V}
 
 /-! ### DP Transitions and Recurrence (`main.tex:274-296`) -/
 
-private def castSummary {X Y : Finset V} (h : X = Y) (s : BagSummary X) : BagSummary Y :=
-  h ▸ s
+/-- Transport a `BagSummary` along an equality of bag finsets. -/
+def castSummary {X Y : Finset V} (h : X = Y) (s : BagSummary X) : BagSummary Y := h ▸ s
 
 omit [DecidableEq V] in
-private theorem castSummary_val {X Y : Finset V} (h : X = Y) (s : BagSummary X) (x : Y) :
-    (castSummary h s).val x = s.val ⟨x.1, h ▸ x.2⟩ := by
-  cases h; rfl
+theorem castSummary_val {X Y : Finset V} (h : X = Y) (s : BagSummary X) (x : Y) :
+    (castSummary h s).val x = s.val ⟨x.1, h ▸ x.2⟩ := by cases h; cases s; rfl
 
 omit [DecidableEq V] in
 private theorem castSummary_justified {X Y : Finset V} (h : X = Y) (s : BagSummary X) (x : Y) :
-    (castSummary h s).justified x = s.justified ⟨x.1, h ▸ x.2⟩ := by
-  cases h; rfl
+    (castSummary h s).justified x = s.justified ⟨x.1, h ▸ x.2⟩ := by cases h; rfl
 
 omit [DecidableEq V] in
 private theorem castSummary_reach {X Y : Finset V} (h : X = Y) (s : BagSummary X) (x y : Y) :
-    (castSummary h s).reach x y = s.reach ⟨x.1, h ▸ x.2⟩ ⟨y.1, h ▸ y.2⟩ := by
-  cases h; rfl
+    (castSummary h s).reach x y = s.reach ⟨x.1, h ▸ x.2⟩ ⟨y.1, h ▸ y.2⟩ := by cases h; rfl
 
 omit [DecidableEq V] in
-private theorem castSummary_castSummary {X Y : Finset V} (h : X = Y) (s : BagSummary X) :
-    castSummary h.symm (castSummary h s) = s := by
-  cases h; rfl
+theorem castSummary_castSummary {X Y : Finset V} (h : X = Y) (s : BagSummary X) :
+    castSummary h.symm (castSummary h s) = s := by cases h; cases s; rfl
 
-private def emptyBagSummary (X : Finset V) (hX : X = ∅) : BagSummary X where
+/-- The canonical `BagSummary` on an empty bag `X = ∅`. -/
+def emptyBagSummary (X : Finset V) (hX : X = ∅) : BagSummary X where
   val x := (Finset.notMem_empty x.1 (by rw [← hX]; exact x.2)).elim
   justified x := (Finset.notMem_empty x.1 (by rw [← hX]; exact x.2)).elim
   reach x _ := (Finset.notMem_empty x.1 (by rw [← hX]; exact x.2)).elim
@@ -329,7 +362,8 @@ private def introduceStepRel (G : WeightedCircuit V) (Y : Finset V) (v : V)
     ((x.1 = v ∨ y.1 = v) ∧ extVal Y v s'.val b x = true ∧ extVal Y v s'.val b y = true ∧
       G.graph.Adj x.1 y.1)
 
-private def introduceStepValid (G : WeightedCircuit V) (Y : Finset V) (v : V)
+/-- Local validity and acyclicity condition for extending `s' : BagSummary Y` at `introduce v`. -/
+def introduceStepValid (G : WeightedCircuit V) (Y : Finset V) (v : V)
     (s' : BagSummary Y) (b : Bool) : Prop :=
   (v ∈ G.outputs → b = true) ∧
   (¬ G.IsInput v → ∀ y : ↥(insert v Y), G.graph.Adj y.1 v →
@@ -340,7 +374,8 @@ private def introduceStepValid (G : WeightedCircuit V) (Y : Finset V) (v : V)
     (G.gate y.1 = .or → s'.val y = false → b = false)) ∧
   Relation.Acyclic (introduceStepRel G Y v s' b)
 
-private noncomputable def introduceSummary (G : WeightedCircuit V) (Y : Finset V) (v : V)
+/-- Updated `BagSummary` obtained by introducing `v` with value `b` over child summary `s'`. -/
+noncomputable def introduceSummary (G : WeightedCircuit V) (Y : Finset V) (v : V)
     (s' : BagSummary Y) (b : Bool) : BagSummary (insert v Y) := by
   classical
   exact
@@ -358,16 +393,19 @@ private noncomputable def introduceSummary (G : WeightedCircuit V) (Y : Finset V
           else true
       reach := fun x y ↦ decide (Relation.TransGen (introduceStepRel G Y v s' b) x y) }
 
-private def forgetSummary (Y : Finset V) (v : V) (s' : BagSummary Y) :
+/-- Restriction of a `BagSummary` on `Y` to `Y.erase v` at a `forget v` node. -/
+def forgetSummary (Y : Finset V) (v : V) (s' : BagSummary Y) :
     BagSummary (Y.erase v) where
   val x := s'.val ⟨x.1, Finset.mem_of_mem_erase x.2⟩
   justified x := s'.justified ⟨x.1, Finset.mem_of_mem_erase x.2⟩
   reach x y := s'.reach ⟨x.1, Finset.mem_of_mem_erase x.2⟩ ⟨y.1, Finset.mem_of_mem_erase y.2⟩
 
-private def joinStepRel {X : Finset V} (sL sR : BagSummary X) (x y : X) : Prop :=
+/-- Combined bag-level reachability relation used at a `join` node. -/
+def joinStepRel {X : Finset V} (sL sR : BagSummary X) (x y : X) : Prop :=
   sL.reach x y = true ∨ sR.reach x y = true
 
-private noncomputable def joinSummary {X : Finset V} (sL sR : BagSummary X) : BagSummary X := by
+/-- Merged `BagSummary` combining compatible left and right summaries at a `join` node. -/
+noncomputable def joinSummary {X : Finset V} (sL sR : BagSummary X) : BagSummary X := by
   classical
   exact
     { val := sL.val
@@ -408,15 +446,92 @@ noncomputable def dpTable (G : WeightedCircuit V) :
             else none
         else none
 
+theorem dpTable_leaf (G : WeightedCircuit V)
+    (s : BagSummary (SimpleGraph.NiceTree.leaf : SimpleGraph.NiceTree V).bag) :
+    dpTable G .leaf s = some 0 := by cases G; cases s; simp [dpTable]
+
+theorem dpTable_introduce_eq_some (G : WeightedCircuit V) {v : V}
+    {child : SimpleGraph.NiceTree V}
+    {s : BagSummary (SimpleGraph.NiceTree.introduce v child).bag} {c : ℝ}
+    [DecidablePred fun b : Bool ↦ G.IsInput v ∧ b = true]
+    (hc : dpTable G (.introduce v child) s = some c) :
+    ∃ p : BagSummary child.bag × Bool, ∃ c' : ℝ,
+      introduceStepValid G child.bag v p.1 p.2 ∧
+      introduceSummary G child.bag v p.1 p.2 = s ∧
+      dpTable G child p.1 = some c' ∧
+      c' + (if G.IsInput v ∧ p.2 = true then G.cost v else 0) = c := by
+  classical
+  unfold dpTable at hc
+  obtain ⟨⟨p, _, hmem⟩, _⟩ := (finsetOptMin_eq_some_iff _ _ c).mp hc
+  by_cases hcond : introduceStepValid G child.bag v p.1 p.2 ∧
+      introduceSummary G child.bag v p.1 p.2 = s
+  · rw [ite_eq_left_iff.mpr (fun h ↦ absurd hcond h)] at hmem
+    cases hdp : dpTable G child p.1 with
+    | none => simp [hdp] at hmem
+    | some c' =>
+      simp only [hdp, Option.map_some, Option.some.injEq] at hmem
+      refine ⟨p, c', hcond.1, hcond.2, hdp, ?_⟩
+      split_ifs at hmem ⊢ <;> exact hmem
+  · simp [hcond] at hmem
+
+theorem dpTable_forget_eq_some (G : WeightedCircuit V) {v : V}
+    {child : SimpleGraph.NiceTree V}
+    {s : BagSummary (SimpleGraph.NiceTree.forget v child).bag} {c : ℝ}
+    (hc : dpTable G (.forget v child) s = some c) :
+    ∃ s' : BagSummary child.bag,
+      (∀ hmem : v ∈ child.bag, s'.justified ⟨v, hmem⟩ = true) ∧
+      forgetSummary child.bag v s' = s ∧
+      dpTable G child s' = some c := by
+  classical
+  unfold dpTable at hc
+  obtain ⟨⟨s', _, hmem⟩, _⟩ := (finsetOptMin_eq_some_iff _ _ c).mp hc
+  by_cases hcond : (∀ hmem : v ∈ child.bag, s'.justified ⟨v, hmem⟩ = true) ∧
+      forgetSummary child.bag v s' = s
+  · rw [ite_eq_left_iff.mpr (fun h ↦ absurd hcond h)] at hmem
+    exact ⟨s', hcond.1, hcond.2, hmem⟩
+  · simp [hcond] at hmem
+
+theorem dpTable_join_eq_some (G : WeightedCircuit V)
+    {left right : SimpleGraph.NiceTree V} (hbag : left.bag = right.bag)
+    {s : BagSummary (SimpleGraph.NiceTree.join left right).bag} {c : ℝ}
+    (hc : dpTable G (.join left right) s = some c) :
+    ∃ p : BagSummary left.bag × BagSummary left.bag, ∃ cL cR : ℝ,
+      p.1.val = p.2.val ∧
+      Relation.Acyclic (joinStepRel p.1 p.2) ∧
+      joinSummary p.1 p.2 = s ∧
+      dpTable G left p.1 = some cL ∧
+      dpTable G right (castSummary hbag p.2) = some cR ∧
+      cL + cR - bagInputCost G left.bag p.1.val = c := by
+  classical
+  unfold dpTable at hc
+  simp only [hbag, ↓reduceDIte] at hc
+  obtain ⟨⟨p, _, hmem⟩, _⟩ := (finsetOptMin_eq_some_iff _ _ c).mp hc
+  by_cases hcond : p.1.val = p.2.val ∧ Relation.Acyclic (joinStepRel p.1 p.2) ∧
+      joinSummary p.1 p.2 = s
+  · rw [ite_eq_left_iff.mpr (fun h ↦ absurd hcond h)] at hmem
+    cases hdpL : dpTable G left p.1 with
+    | none => simp [hdpL] at hmem
+    | some cL =>
+      cases hdpR : dpTable G right (castSummary hbag p.2) with
+      | none => simp [hdpL, hdpR] at hmem
+      | some cR =>
+        simp only [hdpL, hdpR, Option.some.injEq] at hmem
+        exact ⟨p, cL, cR, hcond.1, hcond.2.1, hcond.2.2, hdpL, hdpR, hmem⟩
+  · simp [hcond] at hmem
+
 /-- Optimal acyclic circuit evaluation cost extracted at the root of a nice tree
 decomposition `N` (Section 3.2, Step 5, `main.tex:295`). -/
 noncomputable def dpOptimalCost (G : WeightedCircuit V)
     (N : G.underlyingGraph.NiceTreeDecomposition) : Option ℝ :=
   dpTable G N.tree (emptyBagSummary N.tree.bag N.bag_root)
 
+theorem dpOptimalCost_eq (G : WeightedCircuit V) (N : G.underlyingGraph.NiceTreeDecomposition) :
+    dpOptimalCost G N = dpTable G N.tree (emptyBagSummary N.tree.bag N.bag_root) := by
+  cases G; unfold dpOptimalCost; rfl
+
 /-! ### Step Lemmas for `introduce`, `forget`, and `join` -/
 
-private theorem introduce_step_spec {G : WeightedCircuit V} {v : V}
+theorem introduce_step_spec {G : WeightedCircuit V} {v : V}
     {child : SimpleGraph.NiceTree V} (hsep : SubtreeEdgeSep G.underlyingGraph (.introduce v child))
     {α : V → Bool} (hsubC : SubtreeValid G child α) :
     let Y := child.bag
@@ -432,12 +547,8 @@ private theorem introduce_step_spec {G : WeightedCircuit V} {v : V}
     intro u hu hadj
     have hne : v ≠ u := fun h ↦ hv_not (h ▸ hu)
     exact introduce_adj_mem_bag hsep hu ((G.underlyingGraph_adj_iff).mpr ⟨hne, hadj⟩)
-  have hextVal : ∀ x : ↥(insert v Y), extVal Y v s'.val b x = α x.1 := by
-    intro x
-    unfold extVal
-    split_ifs with hx
-    · rw [hx]
-    · rfl
+  have hextVal : ∀ x : ↥(insert v Y), extVal Y v s'.val b x = α x.1 := fun x ↦ by
+    unfold extVal; split_ifs with hx <;> [rw [hx]; rfl]
   let A : Set V := (child.subtreeVerts : Set V)
   let X' : Set V := ((insert v Y : Finset V) : Set V)
   let Ys : Set V := (Y : Set V)
@@ -688,7 +799,7 @@ private theorem introduce_child_valid {G : WeightedCircuit V} {v : V}
       ((G.underlyingGraph_adj_iff).mpr ⟨fun heq ↦ hv_not (heq ▸ huC), Or.inl hwu⟩))
   · exact ⟨w, hwC, hwu, hαw⟩
 
-private theorem forget_step_spec {G : WeightedCircuit V} {v : V}
+theorem forget_step_spec {G : WeightedCircuit V} {v : V}
     {child : SimpleGraph.NiceTree V} (hsep : SubtreeEdgeSep G.underlyingGraph (.forget v child))
     {α : V → Bool} :
     (SubtreeValid G (.forget v child) α ↔
@@ -719,7 +830,7 @@ private theorem forget_step_spec {G : WeightedCircuit V} {v : V}
     · funext x; rfl
     · funext x y; rfl
 
-private theorem join_step_spec {G : WeightedCircuit V}
+theorem join_step_spec {G : WeightedCircuit V}
     {left right : SimpleGraph.NiceTree V}
     (hsep : SubtreeEdgeSep G.underlyingGraph (.join left right))
     {α : V → Bool} (hsubL : SubtreeValid G left α) (hsubR : SubtreeValid G right α) :
@@ -1268,14 +1379,10 @@ private theorem dpTable_spec {G : WeightedCircuit V} (T : SimpleGraph.NiceTree V
             simp only [hdpL, hdpR, Option.some.injEq] at hmem
             obtain ⟨⟨αL, hαLV, hαLS, hαLC⟩, _⟩ := (ihL hsepL sL).2 cL hdpL
             obtain ⟨⟨αR, hαRV, hαRS, hαRC⟩, _⟩ := (ihR hsepR (castSummary hbag sR)).2 cR hdpR
-            have hag_bag : ∀ x : left.bag, αL x.1 = αR x.1 := by
-              intro x
+            have hag_bag : ∀ x : left.bag, αL x.1 = αR x.1 := fun x ↦ by
               have h1 : αL x.1 = sL.val x := congrFun (congrArg BagSummary.val hαLS) x
-              have h2 : sR.val x = αR x.1 := by
-                have h3 := congrFun (congrArg BagSummary.val hαRS) ⟨x.1, hbag ▸ x.2⟩
-                rw [castSummary_val] at h3
-                exact h3.symm
-              rw [h1, hvalEq, h2]
+              have h2 := congrFun (congrArg BagSummary.val hαRS) ⟨x.1, hbag ▸ x.2⟩
+              rw [castSummary_val] at h2; rw [h1, hvalEq, ← h2]; rfl
             let α : V → Bool := fun u ↦ if u ∈ left.subtreeVerts then αL u else αR u
             obtain ⟨hagL, hagR⟩ := hglue hag_bag
             obtain ⟨hVL, hSL, hCL⟩ := subtree_congr_on left hagL
@@ -1299,11 +1406,8 @@ private theorem dpTable_spec {G : WeightedCircuit V} (T : SimpleGraph.NiceTree V
             let tR : BagSummary left.bag := castSummary hbag.symm (summaryOf G right β)
             have htR_eq : castSummary hbag tR = summaryOf G right β :=
               castSummary_castSummary hbag.symm _
-            have htvalEq : tL.val = tR.val := by
-              funext x
-              dsimp only [tL, tR]
-              rw [castSummary_val]
-              rfl
+            have htvalEq : tL.val = tR.val := funext fun x ↦ by
+              dsimp only [tL, tR]; rw [castSummary_val]; rfl
             obtain ⟨dL, hdL⟩ := Option.isSome_iff_exists.mp
               ((ihL hsepL tL).1.mpr ⟨β, hβVL, rfl⟩)
             obtain ⟨dR, hdR⟩ := Option.isSome_iff_exists.mp
@@ -1319,8 +1423,7 @@ private theorem dpTable_spec {G : WeightedCircuit V} (T : SimpleGraph.NiceTree V
                 rw [ite_eq_left_iff.mpr (fun h ↦ absurd hcondβ h), hdL, hdR])
             rw [SimpleGraph.NiceTree.subtreeVerts, hcost_join]
             linarith
-      · rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hcond)] at hmem
-        cases hmem
+      · simp [hcond] at hmem
 
 /-- Exact characterization of `dpTable G T s = some c` at any edge-separated subtree `T`. -/
 theorem dpTable_eq_some_iff {G : WeightedCircuit V} (T : SimpleGraph.NiceTree V)

@@ -1,6 +1,8 @@
 # Boundary Behavior of $\alpha$-Harmonic Functions and Their Riesz–Fejér Inequalities (`arXiv:2410.12137`)
 
-Lean 4 formalization of Bo-Yong Long, *"Boundary behavior of $\alpha$-harmonic functions and their Riesz-Fejér inequalities"*, `arXiv:2410.12137` (`main.tex`). All declarations live inside `namespace Papers.arxiv_2410_12137` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Bo-Yong Long, *"Boundary behavior of $\alpha$-harmonic functions and their Riesz-Fejér inequalities"*, `arXiv:2410.12137v1` (`main.tex`). All declarations live inside `namespace Papers.arxiv_2410_12137` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 

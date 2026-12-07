@@ -42,7 +42,7 @@ estimators, `= 1` over constant estimators, and Gaussian counterexample).
 ## Source correspondence
 
 From `sec_app_master.tex` (`arXiv:2407.14993v1`):
-- Notation A.2(i) (`\label{not:analytical}`, `sec_app_kernel.tex`): `supNorm`.
+- Notation A.2(i) (`sec_app_kernel.tex`): `supNorm`.
 - Assumption B.5: `psiMax`, `psiMaxOn`, `chiCount`, `chiCountOn`,
   `HasInnerBallPacking`, `hasInnerBallPacking_scaledCube`, `hasInnerBallPacking_unitCube`.
 - Theorem B.6:

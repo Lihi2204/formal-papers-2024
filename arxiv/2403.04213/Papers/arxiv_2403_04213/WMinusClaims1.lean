@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chunguang Xia, Tianyu Ma, Xiao Dong,
    Mingjing Zhang, "Representations of non-finitely graded Lie algebras related to Virasoro
-   algebra", arXiv:2403.04213 (v1), https://arxiv.org/abs/2403.04213, DOI:
+   algebra", arXiv:2403.04213 (v2), https://arxiv.org/abs/2403.04213, DOI:
    https://doi.org/10.1515/forum-2023-0320. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ Formalization of the normalized action polynomials $Y_{i,m}(t) = \lambda^{-i} L_
 the fundamental difference equations `\eqref{Lj1,Li-j0}`–`\eqref{add-eqa-j=i}`, Claim 4.1
 (`\label{cliam-4.1}`), Claim 4.2 (`\label{cliam-4.2}`), and the $N = 3$ algebraic system
 (`\label{exam-N=3}`) from Section 4 of Chunguang Xia, Tianyu Ma, Xiao Dong, and Mingjing Zhang
-(`arXiv:2403.04213v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+(`arXiv:2403.04213v2`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Naudts, "Duality of quantum
-   geometries", arXiv:2401.17908 (v1), https://arxiv.org/abs/2401.17908. Original paper
+   geometries", arXiv:2401.17908 (v3), https://arxiv.org/abs/2401.17908. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 # Autoparallel Operator Fields and Geodesics of Quantum Connections
 
 This module formalizes autoparallel operator fields along smooth parameter paths and geodesics of
-quantum connections in Jan Naudts, *Duality of quantum geometries* (`arXiv:2401.17908v1`): the
+quantum connections in Jan Naudts, *Duality of quantum geometries* (`arXiv:2401.17908v3`): the
 induced covariant derivative along a path, path-domain and ambient autoparallelism, automatic
 differentiability and vanishing covariant derivative of autoparallel fields under assumption (A5),
 the complex subalgebra and involutive star-subalgebra structure of autoparallel fields,
@@ -49,7 +49,7 @@ length for self-dual quantum connections. All results are proved under standard 
 
 ## Source correspondence
 
-Corresponds to `alpha_arxiv_v3.tex` (`arXiv:2401.17908v1`):
+Corresponds to `alpha_arxiv_v3.tex` (`arXiv:2401.17908v3`):
 - Autoparallel operator fields: `sect:embed:auto`, `embed:geo:gen`, `embed:def:parallel`,
   `emb:paralleldef`, and the alpha-family autoparallel transport proposition.
 - Geodesics and constant speed: `sect:geo`, `geo:def:geodef`, `geo:geoeq`, `geo:prop:vp`,

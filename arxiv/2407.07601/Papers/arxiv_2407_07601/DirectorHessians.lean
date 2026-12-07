@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siva Prasad Chakri Dhanakoti, "Stability of
-   Cantilever-like Structures with Applications to Soft Robot Arms", arXiv:2407.07601 (v1),
+   Cantilever-like Structures with Applications to Soft Robot Arms", arXiv:2407.07601 (v3),
    https://arxiv.org/abs/2407.07601, DOI: https://doi.org/10.1098/rspa.2024.0561. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Prod
 First and second Fréchet derivatives of the normalized quaternion directors `director i q` and the
 Euler-parameter angular strains `quatStrain j q q'` away from `q = 0`, together with their
 continuity on `{uv | uv.1 ≠ 0} ×ˢ [0, l]`, for S. P. C. Dhanakoti, *Stability of Cantilever-like
-Structures with Applications to Soft Robot Arms*, `arXiv:2407.07601v1`
+Structures with Applications to Soft Robot Arms*, `arXiv:2407.07601v3`
 (*Proc. R. Soc. A* **481**, 20240561, 2025).
 
 ## Main declarations
@@ -44,7 +44,7 @@ Structures with Applications to Soft Robot Arms*, `arXiv:2407.07601v1`
 
 ## Source correspondence
 
-Read against `Arxiv.tex` (`arXiv:2407.07601v1`), Section 3.2
+Read against `Arxiv.tex` (`arXiv:2407.07601v3`), Section 3.2
 (`\label{sec:Elastic_rods_Jacobi_condition}`, lines 470–540), providing the exact unprojected
 Hessian ingredients for `\label{eqn:Energy_functional_}` and `\label{eqn:linearized_bcs}`.
 

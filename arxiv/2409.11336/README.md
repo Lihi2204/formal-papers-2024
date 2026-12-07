@@ -1,11 +1,13 @@
 # Flat bands in tight-binding lattices with anisotropic potentials
 
-Formalization in Lean 4 of Arindam Mallick and Alexei Andreanov, *Flat bands in tight-binding lattices with anisotropic potentials* (`arXiv:2409.11336v1`; Phys. Rev. B 111, 014201, 2025).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Arindam Mallick and Alexei Andreanov, *Flat bands in tight-binding lattices with anisotropic potentials* (`arXiv:2409.11336v2`; Phys. Rev. B 111, 014201, 2025).
 
 ## Formalization Notes
 
 1. **Missing $2\pi$ factor in the Aubry–André potential of Eq. `(B1)` (`eq:eigen_2d_AA`)**
-   - **Location**: Appendix B (`app:transition_deriv`), Eq. `(B1)` (`eq:eigen_2d_AA`, line 674 of `aa_fb_2_Jan_2025.tex` in `arXiv:2409.11336v1`).
+   - **Location**: Appendix B (`app:transition_deriv`), Eq. `(B1)` (`eq:eigen_2d_AA`, line 674 of `aa_fb_2_Jan_2025.tex` in `arXiv:2409.11336v2`).
    - **Note**: Eq. `(B1)` writes the onsite Aubry–André potential as $\lambda \sin(\beta z)$, omitting the factor of $2\pi$ present in Eq. `(17)` (`eq:1D_sin_aa`, line 332: $V(z) = \lambda \sin(2\pi\beta z)$) and required by the modified Fourier transformation in Eq. `(B2)` (`eq:app_fourier`, line 682: $\sum_m g_m e^{2\pi i m \beta z} i^m e^{i m k / 2}$) to produce the dual onsite term $4\cos(k/2)\sin(2\pi m\beta) g_m$ in Eq. `(B4)`, leading to the self-dual transition condition in Eq. `(B5)` (`eq:app_aa_trans`).
    - **Counterexample**: For $\beta = 1$, $\lambda = 1$, and $z = 1$, Eq. `(B1)` evaluates to $\lambda \sin(\beta z) = \sin(1) \neq 0$, whereas Eq. `(17)` evaluates to $\lambda \sin(2\pi\beta z) = \sin(2\pi) = 0$. Formalized in `Papers.arxiv_2409_11336.eq_eigen_2d_AA_missing_two_pi_counterexample` (`Papers/arxiv_2409_11336/PotentialsAndDuality.lean`).
    - **Formalization**: Using $V(z) = \lambda \sin(2\pi\beta z)$ from Eq. `(17)` in `aaBloch11Op`, the modified Fourier transformation (`modifiedFourier`) intertwines `aaBloch11Op` and `aaDual11Op` identically in `Papers.arxiv_2409_11336.aaBloch11Op_modifiedFourier`.
@@ -15,7 +17,7 @@ Formalization in Lean 4 of Arindam Mallick and Alexei Andreanov, *Flat bands in 
 - **Title**: *Flat bands in tight-binding lattices with anisotropic potentials*
 - **Author(s)**: Arindam Mallick, Alexei Andreanov
 - **Copyright**: Copyright © 2025 Arindam Mallick, Alexei Andreanov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.11336 (`arXiv:2409.11336v1`); DOI: https://doi.org/10.1103/PhysRevB.111.014201; Physical Review B 111, 014201 (2025)
+- **Source**: https://arxiv.org/abs/2409.11336 (`arXiv:2409.11336v2`); DOI: https://doi.org/10.1103/PhysRevB.111.014201; Physical Review B 111, 014201 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -24,7 +26,7 @@ Formalization in Lean 4 of Arindam Mallick and Alexei Andreanov, *Flat bands in 
 
 All theorems and lemmas in this formalization are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms.
 
-- **Analytical scope**: Covers every analytical definition, construction, equation, proposition, symmetry characterization, lattice realization, no-go theorem, participation-entropy bound, and duality transformation in Sections II–V and Appendices A–B of `aa_fb_2_Jan_2025.tex` (`arXiv:2409.11336v1`).
+- **Analytical scope**: Covers every analytical definition, construction, equation, proposition, symmetry characterization, lattice realization, no-go theorem, participation-entropy bound, and duality transformation in Sections II–V and Appendices A–B of `aa_fb_2_Jan_2025.tex` (`arXiv:2409.11336v2`).
 - **Open conjecture**: The absence of compact localized states (CLS) at $E = 0$ in anti-$\mathcal{PT}$ symmetric flat bands with non-constant anisotropic potentials (discussed in Sections IV and V) is formalized as the explicit `Prop` predicate `Papers.arxiv_2409_11336.NoCompactLocalizedStatesConjecture` rather than assumed as an axiom.
 - **Numerical figures**: Finite-size diagonalization plots in Section IV (Figs. 2–5) are empirical illustrations rather than mathematical theorems; their theoretical counterparts—the exact participation entropy bounds $0 \le \mathcal{S}(\psi) \le \ln L$ and the Aubry–André mobility-edge duality $k_c = 2\arccos(\lambda/4)$—are proved analytically.
 

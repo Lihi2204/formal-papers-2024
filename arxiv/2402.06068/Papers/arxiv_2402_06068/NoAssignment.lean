@@ -37,12 +37,10 @@ together with the impossibility results showing which complementary prisms do no
 ## Source correspondence
 
 Corresponds to `prisma_polinimial-dmtcs.tex` (`arXiv:2402.06068v1`,
-Section , Lemmas ,
-, , and
-).
+Section 3, Lemmas 3.1, 3.2, 3.3, and 3.4).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_06068
 
@@ -53,7 +51,7 @@ open SimpleGraph
 section GraphClasses
 
 /-- `G` is isomorphic to a complete bipartite graph `K_{n,m}` with `n, m ≥ 1`. -/
-def IsCompleteBipartiteGraph {V : Type*} (G : SimpleGraph V) : Prop :=
+@[expose] def IsCompleteBipartiteGraph {V : Type*} (G : SimpleGraph V) : Prop :=
   ∃ n m : ℕ, 1 ≤ n ∧ 1 ≤ m ∧ Nonempty (G ≃g completeBipartiteGraph (Fin n) (Fin m))
 
 theorem isCompleteBipartiteGraph_def {V : Type*} (G : SimpleGraph V) :
@@ -67,7 +65,7 @@ theorem isCompleteBipartiteGraph_iff {V : Type*} {G : SimpleGraph V} :
   Iff.rfl
 
 /-- `G` is isomorphic to a star graph `K_{1,m}` with `m ≥ 1`. -/
-def IsStarGraph {V : Type*} (G : SimpleGraph V) : Prop :=
+@[expose] def IsStarGraph {V : Type*} (G : SimpleGraph V) : Prop :=
   ∃ m : ℕ, 1 ≤ m ∧ Nonempty (G ≃g completeBipartiteGraph (Fin 1) (Fin m))
 
 theorem isStarGraph_def {V : Type*} (G : SimpleGraph V) :
@@ -80,7 +78,7 @@ theorem isStarGraph_iff {V : Type*} {G : SimpleGraph V} :
       ∃ m : ℕ, 1 ≤ m ∧ Nonempty (G ≃g completeBipartiteGraph (Fin 1) (Fin m)) := Iff.rfl
 
 /-- Every nontrivial connected component of `G` is isomorphic to `K_{n,m}` with `n, m ≥ 1`. -/
-def EveryNontrivialComponentCompleteBipartite {V : Type*} (G : SimpleGraph V) : Prop :=
+@[expose] def EveryNontrivialComponentCompleteBipartite {V : Type*} (G : SimpleGraph V) : Prop :=
   ∀ C : G.ConnectedComponent, Nontrivial C → IsCompleteBipartiteGraph C.toSimpleGraph
 
 theorem everyNontrivialComponentCompleteBipartite_def {V : Type*} (G : SimpleGraph V) :
@@ -94,7 +92,7 @@ theorem everyNontrivialComponentCompleteBipartite_iff {V : Type*} {G : SimpleGra
   Iff.rfl
 
 /-- Every connected component of `G` is isomorphic to a star graph `K_{1,m}` with `m ≥ 1`. -/
-def EveryComponentStar {V : Type*} (G : SimpleGraph V) : Prop :=
+@[expose] def EveryComponentStar {V : Type*} (G : SimpleGraph V) : Prop :=
   ∀ C : G.ConnectedComponent, IsStarGraph C.toSimpleGraph
 
 theorem everyComponentStar_def {V : Type*} (G : SimpleGraph V) :
@@ -105,7 +103,7 @@ theorem everyComponentStar_iff {V : Type*} {G : SimpleGraph V} :
     EveryComponentStar G ↔ ∀ C : G.ConnectedComponent, IsStarGraph C.toSimpleGraph := Iff.rfl
 
 /-- `G` is isomorphic to `K₁ ⊕g K_{1,m}` with `m ≥ 1`. -/
-def IsIsolatedPlusStar {V : Type*} (G : SimpleGraph V) : Prop :=
+@[expose] def IsIsolatedPlusStar {V : Type*} (G : SimpleGraph V) : Prop :=
   ∃ m : ℕ, 1 ≤ m ∧
     Nonempty (G ≃g completeGraph (Fin 1) ⊕g completeBipartiteGraph (Fin 1) (Fin m))
 
@@ -119,7 +117,7 @@ theorem isIsolatedPlusStar_iff {V : Type*} {G : SimpleGraph V} :
       Nonempty (G ≃g completeGraph (Fin 1) ⊕g completeBipartiteGraph (Fin 1) (Fin m)) := Iff.rfl
 
 /-- `G` is isomorphic to `K₂ ⊕g K_{1,m}` with `m ≥ 2`. -/
-def IsK2PlusStar {V : Type*} (G : SimpleGraph V) : Prop :=
+@[expose] def IsK2PlusStar {V : Type*} (G : SimpleGraph V) : Prop :=
   ∃ m : ℕ, 2 ≤ m ∧
     Nonempty (G ≃g completeGraph (Fin 2) ⊕g completeBipartiteGraph (Fin 1) (Fin m))
 
@@ -133,7 +131,7 @@ theorem isK2PlusStar_iff {V : Type*} {G : SimpleGraph V} :
       Nonempty (G ≃g completeGraph (Fin 2) ⊕g completeBipartiteGraph (Fin 1) (Fin m)) := Iff.rfl
 
 /-- `G` is isomorphic to `K_{1,m₁} ⊕g K_{1,m₂}` with `m₁, m₂ ≥ 2`. -/
-def IsTwoStarsGeTwo {V : Type*} (G : SimpleGraph V) : Prop :=
+@[expose] def IsTwoStarsGeTwo {V : Type*} (G : SimpleGraph V) : Prop :=
   ∃ m₁ m₂ : ℕ, 2 ≤ m₁ ∧ 2 ≤ m₂ ∧
     Nonempty (G ≃g completeBipartiteGraph (Fin 1) (Fin m₁) ⊕g
       completeBipartiteGraph (Fin 1) (Fin m₂))

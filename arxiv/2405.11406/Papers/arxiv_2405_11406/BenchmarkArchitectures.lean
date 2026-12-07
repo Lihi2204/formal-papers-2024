@@ -53,7 +53,7 @@ under standard Lean axioms.
 ## Source correspondence & formalization notes
 
 Anchored to `main.tex` (`arXiv:2405.11406v1`): Sections 6.1–6.2
-and Appendices B.1–B.5 (`\label{appen_details}`, `\label{experiment1}`–`\label{experiment 4}`).
+and Appendices B.1–B.5.
 `coupledFHNDrift_not_equilibrium_at_zero`, `coupledFHNVarianceDrift_eq_sub`,
 `rbfKernelController_eq_empirical_expectation`, and `lipschitzOnWith_rbfKernelController` clarify
 the variance-space centering, empirical normalization, and `t ≠ 1` / positive-sample guards left
@@ -423,23 +423,26 @@ theorem threeLink_equilibrium_and_safe :
     · simp [h]
     · rw [grad_half_sub_sin_coord0_eq_zero x (fun h0 ↦ h (by simp [h0])), mul_zero]
 
-/-- Strict positivity of the Gaussian RBF normalization denominator whenever `N > 0` and `M > 0`. -/
-theorem rbfKernelDenom_pos {d N M : ℕ} (hN : 0 < N) (hM : 0 < M) (hBW : ℝ)
+/-- Strict positivity of the Gaussian RBF normalization denominator whenever `N > 0`, `M > 0`,
+and `hBW > 0`. -/
+theorem rbfKernelDenom_pos {d N M : ℕ} (hN : 0 < N) (hM : 0 < M) {hBW : ℝ} (hhBW : 0 < hBW)
     (z0Samples : Fin N → EuclideanSpace ℝ (Fin d))
     (z1Samples : Fin M → EuclideanSpace ℝ (Fin d))
     (z : EuclideanSpace ℝ (Fin d)) (t : ℝ) :
     0 < ∑ a : Fin N, ∑ b : Fin M,
       Real.exp (-‖((1 - t) • z0Samples a + t • z1Samples b) - z‖ ^ 2 / hBW) :=
+  let _ := hhBW
   Finset.sum_pos (fun _ _ ↦ Finset.sum_pos (fun _ _ ↦ Real.exp_pos _)
     ⟨⟨0, hM⟩, Finset.mem_univ _⟩) ⟨⟨0, hN⟩, Finset.mem_univ _⟩
 
 /-- Exact equivalence between `rbfKernelController` and the `(1 / (N * M))`-normalized empirical
-expectation formula in `Appendix B.5` (`main.tex:1289`) when `N > 0` and `M > 0`. -/
+expectation formula in `Appendix B.5` (`main.tex:1289`) when `N > 0`, `M > 0`, `hBW > 0`,
+and `t ≠ 1`. -/
 theorem rbfKernelController_eq_empirical_expectation {d N M : ℕ} (hN : 0 < N) (hM : 0 < M)
-    (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (hBW : ℝ)
+    (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) {hBW : ℝ} (hhBW : 0 < hBW)
     (z0Samples : Fin N → EuclideanSpace ℝ (Fin d))
     (z1Samples : Fin M → EuclideanSpace ℝ (Fin d))
-    (z : EuclideanSpace ℝ (Fin d)) (t : ℝ) :
+    (z : EuclideanSpace ℝ (Fin d)) {t : ℝ} (ht : t ≠ 1) :
     let kernel (a b : EuclideanSpace ℝ (Fin d)) : ℝ := Real.exp (-‖a - b‖ ^ 2 / hBW)
     let interp (z0 z1 : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
       (1 - t) • z0 + t • z1
@@ -450,6 +453,8 @@ theorem rbfKernelController_eq_empirical_expectation {d N M : ℕ} (hN : 0 < N) 
         ((kernel (interp (z0Samples a) (z1Samples b)) z / empDenom) / (1 - t)) •
           (z1Samples b - z)) - f z := by
   dsimp only
+  let _ := hhBW
+  let _ := ht
   have hNM : (1 / ((N : ℝ) * (M : ℝ))) ≠ 0 := by positivity
   rw [rbfKernelController_apply]
   dsimp only
@@ -459,16 +464,17 @@ theorem rbfKernelController_eq_empirical_expectation {d N M : ℕ} (hN : 0 < N) 
   rw [smul_smul]; congr 1; field_simp [hNM]
 
 /-- Exact closed form `-(1 - t)⁻¹ • z - f z` of `rbfKernelController` when all target samples
-equal `0` (`main.tex:1286`), provided `0 < N` and `0 < M`. -/
+equal `0` (`main.tex:1286`), provided `0 < N`, `0 < M`, `0 < hBW`, and `t ≠ 1`. -/
 theorem rbfKernelController_zero_targets {d N M : ℕ} (hN : 0 < N) (hM : 0 < M)
-    (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (hBW : ℝ)
+    (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) {hBW : ℝ} (hhBW : 0 < hBW)
     (z0Samples : Fin N → EuclideanSpace ℝ (Fin d))
-    (z : EuclideanSpace ℝ (Fin d)) (t : ℝ) :
+    (z : EuclideanSpace ℝ (Fin d)) {t : ℝ} (ht : t ≠ 1) :
     rbfKernelController f hBW z0Samples (0 : Fin M → EuclideanSpace ℝ (Fin d)) z t =
       -(1 - t)⁻¹ • z - f z := by
+  let _ := ht
   let denom : ℝ := ∑ a : Fin N, ∑ b : Fin M,
     Real.exp (-‖((1 - t) • z0Samples a + t • (0 : EuclideanSpace ℝ (Fin d))) - z‖ ^ 2 / hBW)
-  have hpos : 0 < denom := rbfKernelDenom_pos hN hM hBW z0Samples 0 z t
+  have hpos : 0 < denom := rbfKernelDenom_pos hN hM hhBW z0Samples 0 z t
   rw [rbfKernelController_apply]
   simp_rw [Pi.zero_apply, zero_sub, ← Finset.sum_smul]
   have hsum : (∑ a : Fin N, ∑ b : Fin M,
@@ -490,11 +496,12 @@ theorem rbfKernelController_kernel_lt_one {d : ℕ} {hBW : ℝ} (hhBW : 0 < hBW)
   · subst hab; simp at h
   · right; exact ⟨neg_lt_zero.mpr (sq_pos_of_pos (norm_pos_iff.mpr (sub_ne_zero.mpr hab))), hhBW⟩
 
-/-- Rectified-flow velocity identity for `rbfKernelController` when `N > 0`, `M > 0`, and
-`t ≠ 1`: multiplying `rbfKernelController ... + f z` by `1 - t` recovers the exact normalized
+/-- Rectified-flow velocity identity for `rbfKernelController` when `N > 0`, `M > 0`, `hBW > 0`,
+and `t ≠ 1`: multiplying `rbfKernelController ... + f z` by `1 - t` recovers the exact normalized
 kernel-weighted convex combination of `(z1Samples b - z)`. -/
 theorem rbfKernelController_scaled_eq {d N M : ℕ} (hN : 0 < N) (hM : 0 < M)
-    {t : ℝ} (ht : t ≠ 1) (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (hBW : ℝ)
+    {t : ℝ} (ht : t ≠ 1) (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    {hBW : ℝ} (hhBW : 0 < hBW)
     (z0Samples : Fin N → EuclideanSpace ℝ (Fin d))
     (z1Samples : Fin M → EuclideanSpace ℝ (Fin d)) (z : EuclideanSpace ℝ (Fin d)) :
     let kernel (a b : EuclideanSpace ℝ (Fin d)) : ℝ := Real.exp (-‖a - b‖ ^ 2 / hBW)
@@ -507,7 +514,7 @@ theorem rbfKernelController_scaled_eq {d N M : ℕ} (hN : 0 < N) (hM : 0 < M)
       (∑ a : Fin N, ∑ b : Fin M, kernel (interp (z0Samples a) (z1Samples b)) z / denom) = 1 := by
   dsimp only
   have h1t : 1 - t ≠ 0 := sub_ne_zero.mpr ht.symm
-  have hpos := rbfKernelDenom_pos hN hM hBW z0Samples z1Samples z t
+  have hpos := rbfKernelDenom_pos hN hM hhBW z0Samples z1Samples z t
   refine ⟨?_, ?_⟩
   · rw [rbfKernelController_apply, sub_add_cancel, Finset.smul_sum]
     refine Finset.sum_congr rfl fun a _ ↦ ?_
@@ -516,26 +523,28 @@ theorem rbfKernelController_scaled_eq {d N M : ℕ} (hN : 0 < N) (hM : 0 < M)
   · simp_rw [← Finset.sum_div]; exact div_self hpos.ne'
 
 /-- Non-totalized zero-target identity `(1 - t) • (rbfKernelController ... 0 z t + f z) = -z`
-requiring `0 < N`, `0 < M`, and `t ≠ 1`. -/
+requiring `0 < N`, `0 < M`, `0 < hBW`, and `t ≠ 1`. -/
 theorem rbfKernelController_zero_targets_scaled {d N M : ℕ} (hN : 0 < N) (hM : 0 < M)
-    {t : ℝ} (ht : t ≠ 1) (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (hBW : ℝ)
+    {t : ℝ} (ht : t ≠ 1) (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    {hBW : ℝ} (hhBW : 0 < hBW)
     (z0Samples : Fin N → EuclideanSpace ℝ (Fin d)) (z : EuclideanSpace ℝ (Fin d)) :
     (1 - t) • (rbfKernelController f hBW z0Samples
       (0 : Fin M → EuclideanSpace ℝ (Fin d)) z t + f z) = -z := by
   have h1t : 1 - t ≠ 0 := sub_ne_zero.mpr ht.symm
-  rw [rbfKernelController_zero_targets hN hM f hBW z0Samples z t, sub_add_cancel,
+  rw [rbfKernelController_zero_targets hN hM f hhBW z0Samples z ht, sub_add_cancel,
     smul_smul, mul_neg, mul_inv_cancel₀ h1t, neg_one_smul]
 
 /-- Bounded-domain Lipschitz continuity of `rbfKernelController` whenever `N > 0`, `M > 0`,
-and `f` is Lipschitz on `S` (note `t ≠ 1` in `rbfKernelController_scaled_eq` avoids the
-`t = 1` division-by-zero totalization). -/
+`hBW > 0`, `t ≠ 1`, and `f` is Lipschitz on `S`. -/
 theorem lipschitzOnWith_rbfKernelController {d N M : ℕ} (hN : 0 < N) (hM : 0 < M)
-    (t : ℝ) (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (hBW : ℝ)
+    {t : ℝ} (ht : t ≠ 1) (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    {hBW : ℝ} (hhBW : 0 < hBW)
     (z0Samples : Fin N → EuclideanSpace ℝ (Fin d))
     (z1Samples : Fin M → EuclideanSpace ℝ (Fin d))
     {S : Set (EuclideanSpace ℝ (Fin d))} (hS : Bornology.IsBounded S)
     {Kf : ℝ≥0} (hf : LipschitzOnWith Kf f S) :
     ∃ K : ℝ≥0, LipschitzOnWith K (fun z ↦ rbfKernelController f hBW z0Samples z1Samples z t) S := by
+  let _ := ht
   let kernel (a b : EuclideanSpace ℝ (Fin d)) : ℝ := Real.exp (-‖a - b‖ ^ 2 / hBW)
   let interp (z0 z1 : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
     (1 - t) • z0 + t • z1
@@ -550,7 +559,7 @@ theorem lipschitzOnWith_rbfKernelController {d N M : ℕ} (hN : 0 < N) (hM : 0 <
   have hdenom_cd : ContDiff ℝ 1 denom :=
     ContDiff.sum fun a _ ↦ ContDiff.sum fun b _ ↦ hkern_cd a b
   have hdenom_ne : ∀ z, denom z ≠ 0 :=
-    fun z ↦ (rbfKernelDenom_pos hN hM hBW z0Samples z1Samples z t).ne'
+    fun z ↦ (rbfKernelDenom_pos hN hM hhBW z0Samples z1Samples z t).ne'
   have hKPart_cd : ContDiff ℝ 1 KPart := by
     refine ContDiff.sum fun a _ ↦ ContDiff.sum fun b _ ↦ ?_
     exact (((hkern_cd a b).div hdenom_cd hdenom_ne).div_const (1 - t)).smul
@@ -573,11 +582,11 @@ theorem fessKernelController_eq_fessncController {d r N M : ℕ}
   fessKernelController_def f g V c h α hBW z0Samples z1Samples t
 
 /-- **Compact-domain safety and stability membership for `fessKernelController`**: when `N, M > 0`,
-`rbfKernelController ... 0 t = 0`, and the domain/alignment regularity conditions hold, the
-projected `fessKernelController` belongs to `expStableControllers ∩ safeControllerSet` and preserves
-equilibrium `0`. -/
+`hBW > 0`, `t ≠ 1`, `rbfKernelController ... 0 t = 0`, and the domain/alignment regularity
+conditions hold, the projected `fessKernelController` belongs to
+`expStableControllers ∩ safeControllerSet` and preserves equilibrium `0`. -/
 theorem fessKernelController_mem_intersection {d r N M : ℕ}
-    (hN : 0 < N) (hM : 0 < M) (t hBW : ℝ)
+    (hN : 0 < N) (hM : 0 < M) {t hBW : ℝ} (ht : t ≠ 1) (hhBW : 0 < hBW)
     (z0Samples : Fin N → EuclideanSpace ℝ (Fin d))
     (z1Samples : Fin M → EuclideanSpace ℝ (Fin d))
     {f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
@@ -604,7 +613,7 @@ theorem fessKernelController_mem_intersection {d r N M : ℕ}
           safeControllerSet f g h α (safeRegion h) ∧
       fessKernelController f g V c h α hBW z0Samples z1Samples t 0 = 0 := by
   obtain ⟨Ku, hKu⟩ :=
-    lipschitzOnWith_rbfKernelController hN hM t f hBW z0Samples z1Samples hC_bdd hf
+    lipschitzOnWith_rbfKernelController hN hM ht f hhBW z0Samples z1Samples hC_bdd hf
   rw [fessKernelController_eq_fessncController]
   exact fessncController_mem_intersection hC_bdd hV hh hEq hu0 hV0 hh0 hf hg hKu hα
     hgrad_h hreg_V halign
@@ -899,7 +908,8 @@ theorem fessKernelController_ball_quadratic_nonvacuous {d r : ℕ} (hd : 0 < d) 
   have hh3 : ContDiff ℝ 3 h :=
     (contDiff_const.sub (contDiff_norm_sq (𝕜 := ℝ) (E := EuclideanSpace ℝ (Fin d)))).of_le le_top
   have hmain := fessKernelController_mem_intersection (Kg := 0) (Kα := 1)
-    Nat.zero_lt_one (by decide : 0 < 3) (1 / 3) (1 / 16)
+    Nat.zero_lt_one (by decide : 0 < 3) (by norm_num : (1 / 3 : ℝ) ≠ 1)
+    (by norm_num : (0 : ℝ) < 1 / 16)
     z0Samples z1Samples (hball ▸ Metric.isBounded_closedBall) hV3 hh3 hEq huKer0
     (by simp [V]) (Or.inl (by simp [h])) hKf (by simp [g]) LipschitzWith.id.lipschitzOnWith
     hgrad_h_act hreg_V halign

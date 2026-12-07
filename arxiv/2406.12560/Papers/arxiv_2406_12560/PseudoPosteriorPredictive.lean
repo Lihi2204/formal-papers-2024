@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julian Rodemann, "Towards Bayesian Data
-   Selection", arXiv:2406.12560 (v1), https://arxiv.org/abs/2406.12560v1. Original paper copyright
+   Selection", arXiv:2406.12560 (v2), https://arxiv.org/abs/2406.12560v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Pseudo-Label Likelihood, Pseudo Posterior Predictive, and Importance Sampling
 
 This module formalizes the Bayesian pseudo-label selection (BPLS) results of Julian Rodemann,
-"Towards Bayesian Data Selection" (`arXiv:2406.12560v1`):
+"Towards Bayesian Data Selection" (`arXiv:2406.12560v2`):
 
 1. **Pseudo-label likelihood utility** (`pseudoLabelLikelihood`, `pseudoLabelDecisionProblem`):
    defining $u((z, \mathcal{Y}), \theta) = p(\mathcal{D} \cup (z, \hat{y}(z)) \mid \theta, M)$

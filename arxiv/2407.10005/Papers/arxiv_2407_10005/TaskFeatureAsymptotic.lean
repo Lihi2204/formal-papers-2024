@@ -19,8 +19,8 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Non-Asymptotic Bounds, Theorem 3, and TFA Witness
 
 Derives non-asymptotic approximation bounds (`tfa_approx_nonasymptotic_bounds`), the large-dimension
-asymptotic limits of **Theorem 3** (`\label{thm:feature}`, `\eqref{formula task feature}`,
-`\eqref{formula task feature app 2}`), and a non-degenerate `d = 2, n = 2` intended-domain witness
+asymptotic limits of **Theorem 3** (Eq. (12),
+Eq. (43)), and a non-degenerate `d = 2, n = 2` intended-domain witness
 (`tfa_witness_dim2`) for `IsTfaLinearData`.
 
 ## Main declarations
@@ -32,10 +32,10 @@ asymptotic limits of **Theorem 3** (`\label{thm:feature}`, `\eqref{formula task 
 
 ## Source correspondence
 
-* `sec/main.tex`: lines 84–92 (`\label{thm:feature}`,
-  `\eqref{formula task feature}`).
-* `app/proof_feature.tex`: lines 46–52 (`\label{thm:feature app}`,
-  `\eqref{formula task feature app 2}`), lines 206–217.
+* `sec/main.tex`: lines 84–92 (Theorem 3,
+  Eq. (12)).
+* `app/proof_feature.tex`: lines 46–52 (Theorem 5,
+  Eq. (43)), lines 206–217.
 
 ## Formalization Notes
 
@@ -44,7 +44,7 @@ asymptotic limits of **Theorem 3** (`\label{thm:feature}`, `\eqref{formula task 
   identically.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

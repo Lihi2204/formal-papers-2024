@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonardo Pacheco, "Collapsing Constructive
-   and Intuitionistic Modal Logics", arXiv:2408.16428 (v1), https://arxiv.org/abs/2408.16428v1.
+   and Intuitionistic Modal Logics", arXiv:2408.16428 (v2), https://arxiv.org/abs/2408.16428v2.
    Original paper copyright (c) 2024 Leonardo Pacheco, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -18,7 +18,7 @@ public import Papers.arxiv_2408_16428.Defs
 # Preliminary Results, Confluence Equivalences, and Soundness for Constructive Modal Logics
 
 Formalization of Sections 2 and 3.1 of Leonardo Pacheco,
-*Collapsing Constructive and Intuitionistic Modal Logics* (`arXiv:2408.16428v1`,
+*Collapsing Constructive and Intuitionistic Modal Logics* (`arXiv:2408.16428v2`,
 `collapsing-c-and-i.tex`), together with logic separation witnesses
 and model/frame counterexamples for literal printed reading variants.
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Samin Riasat, Hessam Mahdavifar, "Decoding
-   Analog Subspace Codes: Algorithms for Character-Polynomial Codes", arXiv:2407.03606 (v1),
-   https://arxiv.org/abs/2407.03606v1. Original paper copyright (c) 2024 the author(s), licensed
+   Analog Subspace Codes: Algorithms for Character-Polynomial Codes", arXiv:2407.03606 (v3),
+   https://arxiv.org/abs/2407.03606v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.LinearAlgebra.Dimension.Free
 # Character-Polynomial Codes, GRS Subcode Structure, and Minimum Distance
 
 This module formalizes Sections 2.5 and 3.1.1 of Samin Riasat and Hessam Mahdavifar,
-*Decoding Analog Subspace Codes: Algorithms for Character-Polynomial Codes* (`arXiv:2407.03606v1`,
+*Decoding Analog Subspace Codes: Algorithms for Character-Polynomial Codes* (`arXiv:2407.03606v3`,
 lines 220–492).
 
 ## Main declarations
@@ -67,7 +67,7 @@ lines 220–492).
 
 ## Source correspondence
 
-- Specification: `update.tex` (`arXiv:2407.03606v1`), Sections
+- Specification: `update.tex` (`arXiv:2407.03606v3`), Sections
   2.5 and 3.1.1 (lines 220–492).
 - `\label{def:fpkq}`: `msgPolySubspace`, `frobeniusProjPoly`, `cpMsgPolySubspace`,
   `mem_cpMsgPolySubspace_iff_exists_sub_expand`, `cpQuotPolySubspace`, `cpMsgEquivQuot`,
@@ -90,7 +90,7 @@ lines 220–492).
 
 ## Formalization Notes
 
-1. In `\eqref{eq:CPsize}` (`arXiv:2407.03606v1`, line 268), the identity
+1. In `\eqref{eq:CPsize}` (`arXiv:2407.03606v3`, line 268), the identity
    $|\mathrm{CP}| = |\mathcal{F}_p(k, q)| = q^{k - \lfloor k/p \rfloor}$ requires the CP encoding
    map $f \mapsto \mathrm{CP}(f)$ to be injective on $\mathcal{F}_p(k, q)$. This holds over prime
    fields $q = p$ (`injOn_cpEncode_of_card_eq_prime`, `ncard_cpCodeSet_of_card_eq_prime`), but
@@ -98,14 +98,14 @@ lines 220–492).
    polynomial $X^3 \in \mathcal{F}_2(3, 4)$ collides with $0$ under the trace character
    (`not_injOn_cpEncode_gf4`), and $|\mathrm{CP}| < 4^{3 - \lfloor 3/2 \rfloor}$ for every
    nontrivial additive character (`ncard_cpCodeSet_gf4_lt`).
-2. In `\label{thm:GRSdmin}` (`arXiv:2407.03606v1`, lines 379 and 412), the equality
+2. In `\label{thm:GRSdmin}` (`arXiv:2407.03606v3`, lines 379 and 412), the equality
    $d_{\min}(\mathcal{C}) = d$ when $(k - 1) \mid (q - 1)$ uses
    $X^{k - 1} - 1 \in \mathcal{F}_p(k, q)'$, which holds if and only if $p \nmid k$
    (`hammingMinDist_cpQuotGRSCode_of_dvd_of_not_dvd`). When $p \mid k$ and $(k - 1) \mid (q - 1)$,
    $X^{k - 1} - 1 \notin \mathcal{F}_p(k, q)'$ and $d_{\min}(\mathcal{C})$ can strictly exceed $d$:
    for $q = 4, p = 2, n = 3, k = 2$, we have $(k - 1) \mid (q - 1)$ ($1 \mid 3$) and $d = 2$, yet
    $d_{\min}(\mathcal{C}) = 3$ (`cpQuotGRSCode_gf4_k2_counterexample`).
-3. In `\label{thm:CPdmin}` (`arXiv:2407.03606v1`, lines 476 and 489), the claims
+3. In `\label{thm:CPdmin}` (`arXiv:2407.03606v3`, lines 476 and 489), the claims
    $d_{\min}(\mathrm{CP}) = d_{\min}(\mathcal{C})$ and that $\mathrm{CP}$ is MDS when $k < p$ hold
    over prime fields $q = p$ (`hammingMinDist_cpCodeSet_of_card_eq_prime`), but fail when $q > p$
    even if $k < p$: for $q = 8, p = 2, n = 7, k = 1 < 2$, we have $d = 7$ and

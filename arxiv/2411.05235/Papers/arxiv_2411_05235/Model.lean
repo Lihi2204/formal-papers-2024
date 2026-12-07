@@ -21,11 +21,11 @@ Formalizes the antimicrobial resistance (AMR) plasmid-reversal model of Builes, 
 and Valencia (`arXiv:2411.05235v1`, Section 2, Section 3.1, and Appendix A.1):
 
 1. **Coupled sensitive–resistant system and reduced vector fields**: coupled 2D sensitive/resistant
-   drifts `amrSensitiveDrift` and `amrResistantDrift` (`\eqref{model-gen}`), reduced deterministic
+   drifts `amrSensitiveDrift` and `amrResistantDrift` (Eq. (1)), reduced deterministic
    and fractional drift
-   `amrDrift N μ γ β ε R = β * (R / (1 + ε * R)) * (N - R) - (γ + μ) * R` (`\eqref{model-det}`,
-   `\eqref{model-fra}`), and stochastic dispersion
-   `amrVolatility N ε σ R = σ * (R / (1 + ε * R)) * (N - R)` (`\eqref{model-stoc}`).
+   `amrDrift N μ γ β ε R = β * (R / (1 + ε * R)) * (N - R) - (γ + μ) * R` (Eq. (2),
+   Eq. (4)), and stochastic dispersion
+   `amrVolatility N ε σ R = σ * (R / (1 + ε * R)) * (N - R)` (Eq. (3)).
 2. **Reproduction thresholds and Lyapunov operators (Table 2)**:
    `detThreshold` ($\mathcal{K}_0^d$), `stochThreshold` ($\mathcal{K}_0^s$),
    `fracThreshold` ($\mathcal{K}_0^f$), and the operators `detLyapunovOp` ($L_d$),
@@ -67,11 +67,11 @@ and Valencia (`arXiv:2411.05235v1`, Section 2, Section 3.1, and Appendix A.1):
 ## Source correspondence
 
 `main.tex` (`arXiv:2411.05235v1`):
-* Equations `\eqref{model-gen}`, `\eqref{model-det}`, `\eqref{model-stoc}`, `\eqref{model-fra}`
+* Equations Eq. (1), Eq. (2), Eq. (3), Eq. (4)
   (`main.tex:85-118`): `amrSensitiveDrift`, `amrResistantDrift`, `amrDrift`, `amrVolatility`.
 * Table 2 (`main.tex:131-143`): `detThreshold`, `stochThreshold`, `fracThreshold`,
   `detLyapunovOp`, `stochLyapunovOp`, `fracLyapunovOp`.
-* Equations `\eqref{eq-det}`, `\eqref{eq-fra}` (`main.tex:151-153`, `277`, `435-437`):
+* Equations Eq. (5), Eq. (9) (`main.tex:151-153`, `277`, `435-437`):
   `detEndemicEquilibrium`, `fracEndemicEquilibrium`, `isODEEquilibrium_amrDrift_iff`,
   `isSDEEquilibrium_amrDrift_iff`, `isCaputoEquilibrium_amrDrift_iff`.
 * Persistence level formula (`main.tex:377`): `stochPersistenceLevel` (repaired signs) and
@@ -84,7 +84,7 @@ and Valencia (`arXiv:2411.05235v1`, Section 2, Section 3.1, and Appendix A.1):
 
 ## Formalization Notes
 
-* In `main.tex:377` (Theorem ), the formula for $\xi_s$ is printed with
+* In `main.tex:377` (Theorem 3.8), the formula for $\xi_s$ is printed with
   $-\sqrt{\beta^2 - 2\sigma^2(\gamma + \mu)}$ in the numerator and $+\epsilon\sqrt{\cdots}$ in the
   denominator, making $\xi_s < 0 \notin (0, N)$ whenever $\mathcal{K}_0^s > 1$.
   `stochPersistenceLevel` uses the positive-root signs $+\sqrt{\cdots}$ in the numerator and
@@ -105,7 +105,7 @@ namespace Papers.arxiv_2411_05235
 
 section ModelDefinitions
 
-/-- Sensitive-bacteria rate of change in the coupled 2D AMR system `\eqref{model-gen}`:
+/-- Sensitive-bacteria rate of change in the coupled 2D AMR system Eq. (1):
 $\frac{dS}{dt} = \mu(N - S) + \gamma R - \beta \frac{R}{1 + \epsilon R} S$. -/
 def amrSensitiveDrift (N μ γ β ε S R : ℝ) : ℝ :=
   μ * (N - S) + γ * R - β * (R / (1 + ε * R)) * S
@@ -121,7 +121,7 @@ lemma amrSensitiveDrift_apply (N μ γ β ε S R : ℝ) :
     amrSensitiveDrift N μ γ β ε S R =
       μ * (N - S) + γ * R - β * (R / (1 + ε * R)) * S := by rfl
 
-/-- Resistant-bacteria rate of change in the coupled 2D AMR system `\eqref{model-gen}`:
+/-- Resistant-bacteria rate of change in the coupled 2D AMR system Eq. (1):
 $\frac{dR}{dt} = \beta \frac{R}{1 + \epsilon R} S - (\gamma + \mu) R$. -/
 def amrResistantDrift (μ γ β ε S R : ℝ) : ℝ :=
   β * (R / (1 + ε * R)) * S - (γ + μ) * R
@@ -137,7 +137,7 @@ lemma amrResistantDrift_apply (μ γ β ε S R : ℝ) :
     amrResistantDrift μ γ β ε S R =
       β * (R / (1 + ε * R)) * S - (γ + μ) * R := by rfl
 
-/-- Total-population balance law for `\eqref{model-gen}`:
+/-- Total-population balance law for Eq. (1):
 $\frac{dS}{dt} + \frac{dR}{dt} = \mu(N - (S + R))$. -/
 theorem amrSensitiveDrift_add_amrResistantDrift (N μ γ β ε S R : ℝ) :
     amrSensitiveDrift N μ γ β ε S R + amrResistantDrift μ γ β ε S R = μ * (N - (S + R)) := by
@@ -452,8 +452,8 @@ lemma stochPersistenceLevel_mem_Ioo {N μ γ β ε σ : ℝ}
     mul_nonneg (mul_nonneg hN.le hε) (by linarith)
   linarith
 
-/-- On the constant-population manifold $S + R = N$, the resistant equation of `\eqref{model-gen}`
-reduces identically to `\eqref{model-det}` (`main.tex:93-98`). -/
+/-- On the constant-population manifold $S + R = N$, the resistant equation of Eq. (1)
+reduces identically to Eq. (2) (`main.tex:93-98`). -/
 theorem amrResistantDrift_of_add_eq {N μ γ β ε S R : ℝ} (hSR : S + R = N) :
     amrResistantDrift μ γ β ε S R = amrDrift N μ γ β ε R := by
   have hS : S = N - R := eq_sub_of_add_eq hSR
@@ -772,8 +772,8 @@ theorem isCaputoGloballyAsymptoticallyStable_iff {α : ℝ} {b : ℝ → ℝ} {I
           (∃ x : ℝ → ℝ, ODE.SolvesCaputoIVP α b x₀ x) ∧
           ∀ x : ℝ → ℝ, ODE.SolvesCaputoIVP α b x₀ x → Tendsto x atTop (𝓝 ξ) := by rfl
 
-/-- Complete characterization of ODE equilibria of `\eqref{model-det}` on any set `I` avoiding the
-pole `1 + ε * R = 0` (`\eqref{eq-det}`, `main.tex:151-153`). -/
+/-- Complete characterization of ODE equilibria of Eq. (2) on any set `I` avoiding the
+pole `1 + ε * R = 0` (Eq. (5), `main.tex:151-153`). -/
 theorem isODEEquilibrium_amrDrift_iff {N μ γ β ε : ℝ} {I : Set ℝ} {R : ℝ}
     (hden : β + ε * (γ + μ) ≠ 0) (hpole : ∀ x ∈ I, 1 + ε * x ≠ 0) :
     IsODEEquilibrium (amrDrift N μ γ β ε) I R ↔
@@ -785,7 +785,7 @@ theorem isODEEquilibrium_amrDrift_iff {N μ γ β ε : ℝ} {I : Set ℝ} {R : �
     mul_eq_zero, sub_eq_zero]
   simp [hne, eq_comm]
 
-/-- Complete characterization of SDE equilibria of `\eqref{model-stoc}` on `[0, N)` when `σ ≠ 0`:
+/-- Complete characterization of SDE equilibria of Eq. (3) on `[0, N)` when `σ ≠ 0`:
 $R = 0$ is the unique equilibrium point (`main.tex:277`). -/
 theorem isSDEEquilibrium_amrDrift_iff {N μ γ β ε σ : ℝ} {I : Set ℝ} {R : ℝ}
     (hσ : σ ≠ 0) (hpole : ∀ x ∈ I, 1 + ε * x ≠ 0 ∧ x ≠ N) :
@@ -804,8 +804,8 @@ theorem isSDEEquilibrium_amrDrift_iff {N μ γ β ε σ : ℝ} {I : Set ℝ} {R 
   · rintro rfl
     exact ⟨amrDrift_zero N μ γ β ε, amrVolatility_zero N ε σ⟩
 
-/-- Complete characterization of Caputo equilibria of `\eqref{model-fra}` on any set `I` avoiding
-`1 + ε * R = 0` (`\eqref{eq-fra}`, `main.tex:435-437`). -/
+/-- Complete characterization of Caputo equilibria of Eq. (4) on any set `I` avoiding
+`1 + ε * R = 0` (Eq. (9), `main.tex:435-437`). -/
 theorem isCaputoEquilibrium_amrDrift_iff {N μ γ β ε : ℝ} {I : Set ℝ} {R : ℝ}
     (hden : β + ε * (γ + μ) ≠ 0) (hpole : ∀ x ∈ I, 1 + ε * x ≠ 0) :
     IsCaputoEquilibrium (amrDrift N μ γ β ε) I R ↔

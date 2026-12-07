@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junyao Pan, "A note on the Cuntz algebra
-   automorphisms", arXiv:2412.20318v1, https://arxiv.org/abs/2412.20318v1, DOI:
+   automorphisms", arXiv:2412.20318v2, https://arxiv.org/abs/2412.20318v2, DOI:
    https://doi.org/10.1007/s11856-025-2851-x. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,11 +16,11 @@ public import PaperLib.GroupTheory.Perm.Tensor.Stability
 public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
-# Necessary Conditions for Rank-1 Stability of Fibered Double Transpositions (`arXiv:2412.20318v1`)
+# Necessary Conditions for Rank-1 Stability of Fibered Double Transpositions (`arXiv:2412.20318v2`)
 
 This module formalizes Section 2 up to Lemma 2.3 (`\label{pan2-0}`, and
 `\label{pan2-2}`) of Junyao Pan, *"A note on the Cuntz algebra automorphisms"*
-(`arXiv:2412.20318v1`), working over any alphabet `α` with decidable equality (and hence
+(`arXiv:2412.20318v2`), working over any alphabet `α` with decidable equality (and hence
 specializing directly to `[n] = Set.Icc 1 n` and `Fin n`).
 
 Given four distinct ordered pairs `(a₁, b₁), (a₁, b₂), (a₂, b₃), (a₂, b₄)` in `α²` with `a₁ ≠ a₂`,

@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ha Pham, Florian Faucher, Hélène Barucq,
    "Numerical investigation of stabilization in the Hybridizable Discontinuous Galerkin method
-   for linear anisotropic elastic equation", arXiv:2403.02862 (v1),
-   https://arxiv.org/abs/2403.02862v1. Original paper copyright (c) 2024 the author(s), licensed
+   for linear anisotropic elastic equation", arXiv:2403.02862 (v2),
+   https://arxiv.org/abs/2403.02862v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Stabilization Families, Analytical Plane Waves, and Directional Impedance Matching
 
-Sections 1, 4.3, and 6 of Ha Pham, Florian Faucher, and Hélène Barucq (`arXiv:2403.02862v1`),
+Sections 1, 4.3, and 6 of Ha Pham, Florian Faucher, and Hélène Barucq (`arXiv:2403.02862v2`),
 formalized under standard Lean axioms and connected directly to `godunovMatIso`,
 `godunovMatAniso`, `tauUGodunovScaled`, and `tauUGodunovUnit` from `GodunovStabilization`.
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marianna Euler, Norbert Euler, "On
    2nd-order fully-nonlinear equations with links to 3rd-order fully-nonlinear equations",
-   arXiv:2406.07425 (v1), https://arxiv.org/abs/2406.07425v1, DOI:
+   arXiv:2406.07425 (v2), https://arxiv.org/abs/2406.07425v2, DOI:
    https://doi.org/10.46298/ocnmp.13765. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2406_07425.ThirdOrderLinks.Subcase12And13a
 /-!
 # Section 3, Subcase 1.3c and Case 2: Multi-Potentialisation Links and Sign Erratum Repair
 
-This module formalizes Subcase 1.3c and Case 2 of Section 3 of `arXiv:2406.07425v1` under standard
+This module formalizes Subcase 1.3c and Case 2 of Section 3 of `arXiv:2406.07425v2` under standard
 Lean axioms, including the repair and disproof of the printed recursion-operator sign typo in Case 2
 (`main.tex` line 1028):
 
@@ -57,7 +57,7 @@ Lean axioms, including the repair and disproof of the printed recursion-operator
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.07425v1`), Section 3:
+- `main.tex` (`arXiv:2406.07425v2`), Section 3:
   - Subcase 1.3c (lines 954–991)
   - Case 2 (lines 995–1035)
 

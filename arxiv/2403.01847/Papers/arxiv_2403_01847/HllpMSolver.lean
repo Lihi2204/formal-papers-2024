@@ -40,11 +40,11 @@ Mossier–Jöns–Chiocchetti–Beck–Munz (`arXiv:2403.01847v1`).
 ## Source correspondence
 
 Corresponds to `gpr_paper_23.tex` (`arXiv:2403.01847v1`),
-Section 3.4 `\label{subsec:hllp_m}` (`\label{eq:e_l_no_q}`–`\label{eq:q_star_l}`, lines 780–819).
+Section 3.4 ($\text{HLLP}_m$, Eqs. (62)–(64), lines 780–819).
 
 ## Formalization Notes
 
-**`HLLP_m` heat-flux correction formula (`\label{eq:q_star_l}`, line 813)**:
+**`HLLP_m` heat-flux correction formula (Eq. (64), line 813)**:
 the printed text writes the outer mass fluxes $\dot{m}_v, \dot{m}_l$ in place of $\dot{m}^*$.
 `printedHllpMHeatFluxLeft_spurious_uniform` proves that the literal printed formula generates a
 nonzero spurious heat flux $-(\rho_v c_{s,v} + \rho_l c_{s,l}) e \ne 0$ on uniform resting data,
@@ -53,7 +53,7 @@ coincidence with `HLLP_{mq}` at $\dot{m}^* = 0$ and characterizes the $O(\dot{m}
 energy residual in general.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_01847
 
@@ -206,6 +206,7 @@ section HllpM
 /-- Initial no-heat-flux left star energy
 $e^*_{l,\mathrm{init}} = (\dot{m}_l e_l + u_l p_l - u^*_l p^*_l) / \dot{m}_l$
 in the simplified `HLLP_m` solver. -/
+@[expose]
 noncomputable def hllpMInitEnergyLeft (mL eL uL pL uStarL pStarL : ℝ) : ℝ :=
   (mL * eL + uL * pL - uStarL * pStarL) / mL
 
@@ -217,6 +218,7 @@ theorem hllpMInitEnergyLeft_def (mL eL uL pL uStarL pStarL : ℝ) :
 /-- Initial no-heat-flux right star energy
 $e^*_{v,\mathrm{init}} = (\dot{m}_v e_v + u_v p_v - u^*_v p^*_v) / \dot{m}_v$
 in the simplified `HLLP_m` solver. -/
+@[expose]
 noncomputable def hllpMInitEnergyRight (mV eV uV pV uStarV pStarV : ℝ) : ℝ :=
   (mV * eV + uV * pV - uStarV * pStarV) / mV
 
@@ -238,6 +240,7 @@ theorem hllpMInitEnergy_satisfies_no_q_jumps
 
 /-- Literal printed heat-flux correction formula using outer mass fluxes $\dot{m}_v, \dot{m}_l$ in
 place of $\dot{m}^*$. -/
+@[expose]
 def printedHllpMHeatFluxLeft
     (mL mV eInitL eInitV uStarL pStarL uStarV pStarV sSharp ΔpSigma qStarV : ℝ) : ℝ :=
   mV * eInitV + uStarV * pStarV + qStarV - (mL * eInitL + uStarL * pStarL + sSharp * ΔpSigma)
@@ -287,6 +290,7 @@ theorem printedHllpMHeatFluxLeft_spurious_uniform
 $\dot{m}^*$:
 $q^*_l = \dot{m}^* e^*_{v,\mathrm{init}} + u^*_v p^*_v + q^*_v
   - (\dot{m}^* e^*_{l,\mathrm{init}} + u^*_l p^*_l + s^{\#} \Delta p_\sigma)$. -/
+@[expose]
 def hllpMCorrHeatFluxLeft
     (mDotStar eInitL eInitV uStarL pStarL uStarV pStarV sSharp ΔpSigma qStarV : ℝ) : ℝ :=
   mDotStar * eInitV + uStarV * pStarV + qStarV -
@@ -302,6 +306,7 @@ theorem hllpMCorrHeatFluxLeft_def
 
 /-- Corrected left star energy $e^*_{l,\mathrm{corr}}$ in `HLLP_m` computed from the outer left
 energy jump with the heat fluxes $(q_l, q^*_l)$ restored. -/
+@[expose]
 noncomputable def hllpMCorrEnergyLeft (mL eL uL pL qL uStarL pStarL qStarL : ℝ) : ℝ :=
   (mL * eL + uL * pL + qL - uStarL * pStarL - qStarL) / mL
 
@@ -312,6 +317,7 @@ theorem hllpMCorrEnergyLeft_def (mL eL uL pL qL uStarL pStarL qStarL : ℝ) :
 
 /-- Corrected right star energy $e^*_{v,\mathrm{corr}}$ in `HLLP_m` computed from the outer right
 energy jump with the heat fluxes $(q_v, q^*_v)$ restored. -/
+@[expose]
 noncomputable def hllpMCorrEnergyRight (mV eV uV pV qV uStarV pStarV qStarV : ℝ) : ℝ :=
   (mV * eV + uV * pV + qV - uStarV * pStarV - qStarV) / mV
 

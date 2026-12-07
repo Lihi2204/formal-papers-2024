@@ -25,7 +25,7 @@ import Mathlib.Tactic.FinCases
 This module formalizes Sections 1 and 2 (mobilities, microscopic Blume-Capel Hamiltonian, Kac
 rescaling, and reference free-energy potentials) of Rainey Lyons, Grigor Nika, and Adrian Muntean,
 *A Bound Preserving Energy Stable Scheme for a Nonlocal Cahn-Hilliard Equation*
-(`arXiv:2404.03990v2`), under standard Lean axioms.
+(`arXiv:2404.03990v1`), under standard Lean axioms.
 
 ## Main declarations
 

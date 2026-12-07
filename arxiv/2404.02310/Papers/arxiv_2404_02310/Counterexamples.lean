@@ -22,7 +22,7 @@ This module proves standard-Lean-axiom (`propext`, `Classical.choice`, `Quot.sou
 documenting the three minor local statement discrepancies repaired in our formalization of
 `arXiv:2404.02310v1`:
 
-1. **Lemma 1 (`\label{muprops}`, `paper.tex:L67-L70`)**:
+1. **Lemma 1 (`paper.tex:L67-L70`)**:
    - At $t_0 = \infty$ (`⊤`), $\mu_\infty(r) = \max\left(\frac{1 - r}{a_1}, \frac{r}{a_2}\right)$
      has a corner at $r_c = \frac{a_2}{a_1 + a_2} \in (0, 1)$ with left derivative $-\frac{1}{a_1}$
      and right derivative $+\frac{1}{a_2}$, so $\mu_\infty$ is not differentiable (hence not smooth)
@@ -30,7 +30,7 @@ documenting the three minor local statement discrepancies repaired in our formal
    - For $t_0 = \frac{3}{2} \in (1, 2)$, $\mu_{3/2}$ is smooth on $(0, 1)$ (`contDiffOn_Ioo_muAt`)
      and $C^1$ on $[0, 1]$, rather than $C^2$ / $C^\infty$ up to the boundary $r = 0$
      (`counterexample_approx_three_halves_boundary`).
-2. **Lemma 2 (`\label{approx}`, `paper.tex:L103-L107`)**:
+2. **Lemma 2 (`paper.tex:L103-L107`)**:
    - The display in `paper.tex:L104-L105` prints $+\delta \mu_t'(n a_2 / x)$ paired with the
      sign-flipped perturbation $+\left(\frac{\delta}{a_1}, -\frac{\delta}{a_2}\right)$ in the
      second norm, contradicting both the hypothesis
@@ -40,21 +40,21 @@ documenting the three minor local statement discrepancies repaired in our formal
      uniformly up to $r = 0$, justifying `approx_compact_Ioo` on compact $[u, v] \subset (0, 1)$ for
      $1 < t < 2$ alongside `approx_global_ge_two` on $[0, 1]$ for $t \ge 2$
      (`counterexample_approx_three_halves_boundary`).
-3. **Proposition 4 (`\label{bigTprop}`, `paper.tex:L412-L414`)**:
+3. **Proposition 4 (`paper.tex:L412-L414`)**:
    - Line 413 writes $|\mu_t(r_0(t))| > \frac{1}{a_2}$ without the derivative prime, whereas
      $\mu_t(r_0(t)) = \frac{1}{a_2}$ identically for all $t \ge 1$, while lines 384 and 420–421
      prove $|\mu_t'(r_0(t))| = |P(t)| > \frac{1}{a_2}$
      (`counterexample_bigTprop_missing_deriv_prime`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_02310
 
 open scoped ENNReal NNReal
 open Filter Set Topology
 
-/-- **Counterexample 1** (Lemma 1, `\label{muprops}`, `paper.tex:L67`): at $t_0 = \infty$,
+/-- **Counterexample 1** (Lemma 1, `paper.tex:L67`): at $t_0 = \infty$,
 $\mu_\infty$ is not differentiable at its interior corner $r_c = \frac{a_2}{a_1 + a_2} \in (0, 1)$
 (hence not $C^\infty$ on $(0, 1)$), justifying restricting Lemma 1(2) smoothness to finite
 $t \in [1, \infty)$. -/
@@ -106,7 +106,7 @@ theorem counterexample_muprops_top_not_differentiableAt {a₁ a₂ : ℕ} (ha₁
   have hpos : 0 < 1 / (a₂ : ℝ) := by positivity
   linarith
 
-/-- **Counterexample 2a** (Lemma 2, `\label{approx}`, `paper.tex:L103-L107`): the printed display
+/-- **Counterexample 2a** (Lemma 2, `paper.tex:L103-L107`): the printed display
 $\left|\|(m,n)\|_t + \delta \mu_t'(n a_2 / x) - \|(m + \delta / a_1, n - \delta / a_2)\|_t\right|
 < k_t \delta^2 / x$ in `paper.tex:L104-L105` (with
 $+\left(\frac{\delta}{a_1}, -\frac{\delta}{a_2}\right)$ instead of the hypothesis
@@ -197,7 +197,7 @@ theorem counterexample_approx_sign_typo :
     linarith
   linarith
 
-/-- **Counterexample 2b** (Lemma 1 `\label{muprops}` `paper.tex:L67` & Lemma 2 `\label{approx}`
+/-- **Counterexample 2b** (Lemma 1 `paper.tex:L67` & Lemma 2
 `paper.tex:L103-L107`): at $t = \frac{3}{2} \in (1, 2)$, the Taylor remainder ratio at $r_1 = 0$
 blows up as $r_2 \to 0^+$, so no finite constant $K$ satisfies
 $|\mu_{3/2}(0) + r \mu_{3/2}'(0) - \mu_{3/2}(r)| \le K r^2$ on $[0, 1]$, justifying compact
@@ -354,7 +354,7 @@ theorem counterexample_approx_three_halves_boundary {a₁ a₂ : ℕ} (ha₁ : 0
     linarith
   linarith
 
-/-- **Counterexample 3** (Proposition 4, `\label{bigTprop}`, `paper.tex:L412-L414`): for every
+/-- **Counterexample 3** (Proposition 4, `paper.tex:L412-L414`): for every
 $0 < a_1 < a_2$ and $t \ge 1$, $|\mu_t(r_0(t))| = \frac{1}{a_2}$ identically, so no threshold $T$
 can satisfy $|\mu_t(r_0(t))| > \frac{1}{a_2}$ for all $t \in (T, \infty)$ without the derivative
 prime (`|\mu_t'(r_0(t))| > 1 / a_2`, proved in `proposition_4_bigTprop`). -/

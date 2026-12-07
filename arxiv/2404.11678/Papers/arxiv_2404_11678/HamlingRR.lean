@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Johnson-Vázquez, Alexander W.
    Hsu, Peng Zheng, Aleksandr Aravkin, "Corrected Correlation Estimates for Meta-Analysis",
-   arXiv:2404.11678 (v1), https://arxiv.org/abs/2404.11678v1. Original paper copyright (c) 2024
+   arXiv:2404.11678 (v2), https://arxiv.org/abs/2404.11678v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 Formalization of the Hamling log relative-risk (RR) nonlinear pseudo-count equations, the
 equal-variance quadratic ratio reduction and sharp solvability criteria, the benchmark RR
 non-existence examples, and statement-discrepancy counterexamples and cohort witnesses for
-`arXiv:2404.11678v1` under standard Lean axioms.
+`arXiv:2404.11678v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -68,7 +68,7 @@ non-existence examples, and statement-discrepancy counterexamples and cohort wit
 
 ## Formalization Notes
 
-In `\label{thm:equivariantRR}` and `\label{pf:equivariantRR}` (`arXiv:2404.11678v1`), isolating
+In `\label{thm:equivariantRR}` and `\label{pf:equivariantRR}` (`arXiv:2404.11678v2`), isolating
 $(1 - p) z$ from $r_1^2 z^2 p^2 + 4 r_1 r_2 z (p - 1)$ omits a factor of $r_1$ (repaired in
 `hamlingRRDiscriminant_ge_and_pos`; see `hamlingRR_errata_sufficiency_counterexample`), the
 coefficient sign conditions on $D$ are sufficient rather than necessary

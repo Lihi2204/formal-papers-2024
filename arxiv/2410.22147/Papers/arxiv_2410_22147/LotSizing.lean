@@ -71,20 +71,19 @@ lot-sizing models:
 Formalizes `section_misl.tex`, lines 152–282 and 327–329
 (`arXiv:2410.22147v1`):
 
-- `\label{eq:CLS}` (`section_misl.tex:159-167`): `CLSProblem`, `CLSProblem.objective`,
+- Eq. (6) (`section_misl.tex:159-167`): `CLSProblem`, `CLSProblem.objective`,
   `CLSProblem.feasibleSet`, `CLSProblem.toMixedIntegerProblem`, `CLSProblem.objective_eq_mip`,
   `CLSProblem.mem_feasibleSet_iff_mem_mip`.
-- `\label{Theorem:CLS:1-regular}`,
-  `\label{eq:CLS:FixedMatrixVectorForm}` (`section_misl.tex:177-206`): `clsFlowMatrix`,
+- Theorem 3.4, Eqs. (7)–(8) (`section_misl.tex:177-206`): `clsFlowMatrix`,
   `clsMatrix`, `clsFlowMatrix_fromCols_one_isTotallyUnimodular`,
   `clsFlowMatrix_isTotallyUnimodular`, `clsMatrix_isTotallyUnimodular`,
   `cls_isDeltaRegular_one`, `cls_isMinimalDeltaRegular`,
   `CLSProblem.toMixedIntegerProblem_A_isDeltaRegular`,
   `CLSProblem.toMixedIntegerProblem_A_isMinimalDeltaRegular`.
-- `\label{eq:MISL}` (`section_misl.tex:220-229`): `MISLProblem`, `MISLProblem.objective`,
+- Eq. (9) (`section_misl.tex:220-229`): `MISLProblem`, `MISLProblem.objective`,
   `MISLProblem.feasibleSet`, `MISLProblem.toMixedIntegerProblem`, `MISLProblem.objective_eq_mip`,
   `MISLProblem.mem_feasibleSet_iff_mem_mip`.
-- `\label{Theorem:MISL:Delta-regular}` (`section_misl.tex:236-282`): `mislDelta`,
+- Theorem 3.5 (`section_misl.tex:236-282`): `mislDelta`,
   `mislDelta_pos`, `mislMatrix`, `mislSubmatrix`, `mislSubmatrix_ones_isTotallyUnimodular`,
   `mislSubmatrix_isDeltaRegular`, `misl_isDeltaRegular`,
   `MISLProblem.toMixedIntegerProblem_A_isDeltaRegular`.
@@ -93,7 +92,10 @@ Formalizes `section_misl.tex`, lines 152–282 and 327–329
 
 ## Formalization Notes
 
-None.
+- **Corollary 3.7 (`section_misl.tex:327-329`)**: `misl_isMinimalDeltaRegular` and
+  `MISLProblem.toMixedIntegerProblem_A_isMinimalDeltaRegular` explicitly assume `hη : 0 < η`
+  (matching the paper's convention `[η] = {1, …, η}` with at least one period), since at `η = 0`
+  the constraint matrix has empty row index and is `1`-regular regardless of `a`.
 -/
 
 public section

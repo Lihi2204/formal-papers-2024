@@ -1,11 +1,13 @@
 # Formalization of *Laurel: Unblocking Automated Verification with Large Language Models* (`arXiv:2405.16792`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Laurel: Unblocking Automated Verification with Large Language Models*
 - **Author(s)**: Eric Mugnier, Emmanuel Anaya Gonzalez, Ranjit Jhala, Nadia Polikarpova, Yuanyuan Zhou
 - **Copyright**: Copyright © 2024 Eric Mugnier, Emmanuel Anaya Gonzalez, Ranjit Jhala, Nadia Polikarpova, Yuanyuan Zhou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.16792 (`arXiv:2405.16792`; published in *Proc. ACM Program. Lang.* 9, OOPSLA1, Article 134, 2025, DOI `10.1145/3720499`)
+- **Source**: https://arxiv.org/abs/2405.16792 (`arXiv:2405.16792v2`; published in *Proc. ACM Program. Lang.* 9, OOPSLA1, Article 134, 2025, DOI `10.1145/3720499`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -23,10 +25,9 @@
 
 ## Modules
 
-- `Papers/arxiv_2405_16792.lean` — Top-level umbrella importing all four submodules.
 - `Papers/arxiv_2405_16792/SeqSim.lean` — Algorithm 1 (`SeqSim`), prefix-table equivalence, optimal Wagner–Fischer alignment characterization, algebraic/range properties, and upstream `EditDistance`/`LCS` bridges.
-- `Papers/arxiv_2405_16792/ProofSim.lean` — `Token`, `tokenSim`, `lineSim`, `proofSim`, identifier-renaming invariance, Figure 5a verification (`22 / 35`), and `DemoExample` selection.
-- `Papers/arxiv_2405_16792/Localization.lean` — `BoogieCFG`, `Violation`, `candidateLocations`, structural theorems, and the 7-node `LemmaUnionSize` CFG example.
+- `Papers/arxiv_2405_16792/ProofSim.lean` — `Token`, `tokenSim`, `lineSim`, `proofSim`, identifier-renaming invariance, Figure 5a verification (`22 / 35`), and `DemoExample` top-`m` selection.
+- `Papers/arxiv_2405_16792/Localization.lean` — `BoogieStmt`, `BoogieCFG`, `PlaceholderLoc`, `Violation`, `candidateLocations`, structural theorems, and the 7-node `LemmaUnionSize` CFG example.
 - `Papers/arxiv_2405_16792/DafnyExamples.lean` — `lemmaCardinalityOfSet`, `parseDigitsAndDot_assertion`, `lemmaUnionSize`, and `seqAddInequality` with their assertion hints.
 
 ## Source Correspondence
@@ -34,16 +35,16 @@
 | Paper reference (`main.tex`) | Lean declaration (`Papers.arxiv_2405_16792`) |
 | :--- | :--- |
 | §1, `LemmaCardinalityOfSet` (`L369–378`) | `lemmaCardinalityOfSet_assertion`, `lemmaCardinalityOfSet` |
-| §2, Eq. (1) `\label{eq:helper}` (`L614–616`) | `parseDigitsAndDot_assertion` |
+| §2, Eq. (1) (`L614–616`) | `parseDigitsAndDot_assertion` |
 | §3, `LemmaUnionSize` & assertion (`L793–805, 886`) | `lemmaUnionSize_assertion`, `lemmaUnionSize` |
-| §3, Acyclic Boogie CFG & placeholder localization (`L836–875`) | `BoogieCFG`, `Violation`, `candidateLocations`, `candidateLocations_subset_ancestors`, `candidateLocations_nonempty`, `candidateLocations_faultyBranch_subset` |
-| §3, Fig. 3–4 running example (`L842–888`) | `unionSizeCFG`, `unionSize_candidates_without_faultyBranch`, `unionSize_candidates_with_faultyBranch`, `localization_nonvacuity` |
+| §3, Acyclic Boogie CFG & placeholder localization (`L836–875`) | `BoogieStmt`, `BoogieCFG`, `PlaceholderLoc`, `Violation`, `candidateLocations`, `candidateLocations_subset_ancestors`, `candidateLocations_pos_le_of_node`, `candidateLocations_nonempty`, `candidateLocations_faultyBranch_subset`, `candidateLocations_faultyBranch_subset_of_no_ancestor` |
+| §3, Fig. 3–4 running example (`L842–888`) | `unionSizeStmts`, `unionSizeCFG`, `unionSize_candidates_without_faultyBranch`, `unionSize_second_candidates_without_faultyBranch`, `unionSize_candidates_with_faultyBranch`, `localization_nonvacuity` |
 | §4, Algorithm 1 `SeqSim` (`L948–967`) | `seqSimDP`, `seqSimScore`, `seqSimPrefixDP`, `seqSim`, `seqSimPrefixDP_eq_seqSimScore` |
 | §4, Optimal matching & `[0, 1]` properties (`L969–975`) | `isGreatest_seqSimScore_editScript`, `seqSim_mem_Icc`, `seqSim_comm`, `seqSim_self`, `seqSim_eq_one_iff`, `seqSim_eq_one_iff_forall₂`, `seqSim_eq_zero_iff` |
 | §4, Relation to edit distance (`L977–988`) | `seqSimScore_kronecker_eq_lcsLength`, `seqSim_kronecker_eq_editDist_indel`, `one_sub_editDist_unit_div_le_seqSim`, `seqSim_kronecker_eq_one_sub_editDist_unit_of_sublist`, `seqSim_eq_one_sub_matchingDist`, `seqSim_kronecker_ne_one_sub_editDist_counterexample` |
 | §4, `TokenSim`, `LineSim`, `ProofSim` & renaming invariance (`L919, 990–1003`) | `Token`, `tokenSim`, `lineSim`, `proofSim`, `lineSim_rename`, `proofSim_rename`, `lineSim_eq_one_iff`, `proofSim_eq_one_iff`, `proofSim_nonvacuity` |
 | §4, Fig. 5a worked example (`L1005–1017, 1067–1075`) | `fig5aLine1`, `fig5aLine2`, `fig5a_lineSim` |
-| §4, Example selection (`L894–909`) | `DemoExample`, `exampleSim`, `exampleSim_rename`, `exists_max_exampleSim` |
+| §4, Example selection (`L894–909`) | `DemoExample`, `exampleSim`, `exampleSim_rename`, `exampleSim_rename_target`, `exampleSim_rename_example`, `exists_max_exampleSim`, `exists_topM_exampleSim` |
 | §5, `SeqAddInequality` (`L1187–1200`) | `seqAddInequality_same_prefix_assertion`, `seqAddInequality_diff_index_assertion`, `seqAddInequality` |
 
 ## Formalization Notes
@@ -55,3 +56,4 @@
    - Against standard unit-cost Levenshtein edit distance (`editDist Costs.unit`), the inequality `1 - editDist Costs.unit s₁ s₂ / max(|s₁|, |s₂|) ≤ seqSim kroneckerSim s₁ s₂` holds for all nonempty pairs (`one_sub_editDist_unit_div_le_seqSim`), with equality whenever one sequence is a subsequence of the other (`seqSim_kronecker_eq_one_sub_editDist_unit_of_sublist`).
    - Strict inequality can occur when substitutions and transpositions interact: on `s₁ = [false, true]` and `s₂ = [true, false]`, `seqSim kroneckerSim s₁ s₂ = 1 / 2`, whereas `1 - editDist Costs.unit s₁ s₂ / 2 = 0` and `1 - editDist Costs.indel s₁ s₂ / 2 = 0` (`Papers.arxiv_2405_16792.seqSim_kronecker_ne_one_sub_editDist_counterexample`).
 4. **Figure 5a tokenization convention (`main.tex:1010, 1013, 1074-1075`, `arXiv:2405.16792`)**: The reported similarity `22 / 35` for the two assertion lines in Figure 5a corresponds to tokenizing the slice operator `..` as two `.` tokens, yielding lengths `26` and `35` with an optimal matching of `22` tokens (`Papers.arxiv_2405_16792.fig5a_lineSim`).
+5. **Intra-block and maximal-ancestor placeholder localization (`main.tex:864-888`, `arXiv:2405.16792`)**: `candidateLocations` tracks intra-block statement positions `PlaceholderLoc`: without faulty-branch info, an enclosing violation block `viol.node` contributes `⟨viol.node, viol.stmtIdx⟩` when `viol.node` contains a preceding `assume` or `localVar` before `viol.stmtIdx` (`HasAssumptionOrLocalBefore`) or when no strict ancestor introduces assumptions or local variables (so branchless single-block lemmas yield `{⟨viol.node, viol.stmtIdx⟩}`), while strict ancestors carrying `assume` or `localVar` statements contribute their end-of-block locations `G.endLoc u` only when maximal (closest to `viol.node`, with no intermediate assumption/local-bearing strict ancestor). On `LemmaUnionSize` (`main.tex:797-805, 852-888`), node 3 (`2 : Fin 7`) carries `[.assume "ys != {}", .localVar "y"]` and is shadowed by its children nodes 4 and 5 (`3, 4 : Fin 7`), while node 7 (`6 : Fin 7`) contains only the two postcondition `assert`s; consequently both postcondition violations (`stmtIdx = 0` and `stmtIdx = 1`) yield `{endLoc 1, endLoc 3, endLoc 4}` (`unionSize_candidates_without_faultyBranch`, `unionSize_second_candidates_without_faultyBranch`).

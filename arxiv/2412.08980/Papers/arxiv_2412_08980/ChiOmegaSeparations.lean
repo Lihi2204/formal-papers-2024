@@ -1,8 +1,8 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-   Márton Marits, "Cover numbers by certain graph families", arXiv:2412.08980v1 (2024-12-12),
-   https://arxiv.org/abs/2412.08980v1. Original paper copyright (c) 2024 Márton Marits, licensed
+   Márton Marits, "Cover numbers by certain graph families", arXiv:2412.08980v2 (2024-12-12),
+   https://arxiv.org/abs/2412.08980v2. Original paper copyright (c) 2024 Márton Marits, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
    and proofs translated and formalized in Lean 4; no endorsement by the original author is
@@ -13,10 +13,10 @@ import PaperLib.Combinatorics.SimpleGraph.Mycielski.Coloring
 import TauCeti.Combinatorics.SimpleGraph.Sum
 
 /-!
-# Separation of `{χ = ω}` and Perfect Edge Covering Numbers (`arXiv:2412.08980v1`)
+# Separation of `{χ = ω}` and Perfect Edge Covering Numbers (`arXiv:2412.08980v2`)
 
 Formalization of Theorem `thm:far` (`ll. 152–154`, proof `ll. 201–205`) from Márton Marits,
-*Cover numbers by certain graph families* (`arXiv:2412.08980v1`,
+*Cover numbers by certain graph families* (`arXiv:2412.08980v2`,
 `main.tex`), separating `c_{χ = ω}` from `c_{PERF}`:
 
 - `Papers.arxiv_2412_08980.exists_edgeCoveringNumber_chiEqOmega_eq_and_le_perfect`: for all

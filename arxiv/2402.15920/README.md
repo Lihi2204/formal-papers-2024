@@ -1,22 +1,24 @@
 # On an Inequality of Lin, Kim and Hsieh and Strong Subadditivity
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization under standard Lean axioms of Eric A. Carlen and Michael P. Loss,
-*"On an inequality of Lin, Kim and Hsieh and Strong Subadditivity"* (`arXiv:2402.15920v1`).
+*"On an inequality of Lin, Kim and Hsieh and Strong Subadditivity"* (`arXiv:2402.15920v2`).
 
 ## Formalization Notes
 
-See [Formalization Notes](#formalization-notes) for two minor statement notes in `arXiv:2402.15920v1` (the projection
+See [Formalization Notes](#formalization-notes) for two minor statement notes in `arXiv:2402.15920v2` (the projection
 subspace $P_\perp$ onto $\mathcal{H}_2^\perp$ in Remark 1.1, and the domain of $\log \sigma_{23}$
 and $\log \sigma_3$ in (9) prior to the continuity step).
 
 This file records two minor statement notes encountered while formalizing Eric A. Carlen and
 Michael P. Loss, *"On an inequality of Lin, Kim and Hsieh and Strong Subadditivity"*
-(`arXiv:2402.15920v1`). Neither affects the validity of Theorem 1.1, Strong Subadditivity, or
+(`arXiv:2402.15920v2`). Neither affects the validity of Theorem 1.1, Strong Subadditivity, or
 Theorem 2.2.
 
 ### 1. Projection Subspace in Remark 1.1 (`main.tex` lines 611–613)
 
-- **Source passage (`arXiv:2402.15920v1`, Remark 1.1, `main.tex` lines 611–613)**:
+- **Source passage (`arXiv:2402.15920v2`, Remark 1.1, `main.tex` lines 611–613)**:
   To reduce Theorem 1.1 to the case $d_2 \ge \max\{d_1, d_3\}$, Remark 1.1 embeds $\mathcal{H}_2$
   as a proper subspace of $\widetilde{\mathcal{H}}_2$, lets $P$ be the projection onto
   $\mathcal{H}_2$ in $\widetilde{\mathcal{H}}_2$, and writes that if $\rho_{12}$ is invertible on
@@ -50,7 +52,7 @@ Theorem 2.2.
 
 ### 2. Invertibility of $\sigma_{23}$ in Equation (9) (`main.tex` lines 580–595)
 
-- **Source passage (`arXiv:2402.15920v1`, Section 1, `main.tex` lines 580–595)**:
+- **Source passage (`arXiv:2402.15920v2`, Section 1, `main.tex` lines 580–595)**:
   Immediately after Theorem 1.1 (which assumes $\rho_{12}$ is invertible and $\sigma_{23}$ is any
   density matrix), equation (9) applies operator monotonicity of $\log$ to (8)
   to write
@@ -84,14 +86,14 @@ Theorem 2.2.
 - **Title**: *On an inequality of Lin, Kim and Hsieh and Strong Subadditivity*
 - **Author(s)**: Eric A. Carlen, Michael P. Loss
 - **Copyright**: Copyright © 2024 Eric A. Carlen, Michael P. Loss (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.15920 (`arXiv:2402.15920v1`); arXiv quant-ph (2024)
+- **Source**: https://arxiv.org/abs/2402.15920 (`arXiv:2402.15920v2`); arXiv quant-ph (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
-Every theorem, lemma, remark, and displayed mathematical identity of `arXiv:2402.15920v1` is
+Every theorem, lemma, remark, and displayed mathematical identity of `arXiv:2402.15920v2` is
 proved in full under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero
 external `megatheorem` axioms and zero conditional conjecture hypotheses. Results are stated
 universe-polymorphically over any `RCLike` scalar field `𝕜` (`ℝ` or `ℂ`) on canonical matrix

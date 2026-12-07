@@ -43,7 +43,7 @@ together with the Boltzmann–Stein duality inequality (`\label{eq:Pf_ctr1}`).
 
 ## Source correspondence
 
-* `arXiv:2409.09810v2` (`final.tex`), Appendix A.1 (`\label{eq:PoisEqn}`, `\label{eq:Pf_ctr1}`,
+* `arXiv:2409.09810v3` (`final.tex`), Appendix A.1 (`\label{eq:PoisEqn}`, `\label{eq:Pf_ctr1}`,
   lines 968–988) and Appendix A.1.1 (`\label{lem:PoisGrad}`, lines 1034–1053).
 
 ## Formalization notes

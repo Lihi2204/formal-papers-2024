@@ -1,5 +1,7 @@
 # A Classification of Nilpotent Compatible Lie Algebras
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Manuel Ladra, Bernardo Leite da Cunha, and Samuel A. Lopes, *A classification of nilpotent compatible Lie algebras* (`arXiv:2406.04036v2`, DOI `10.1007/s12215-024-01126-z`), including the repaired classification of nilpotent compatible Lie algebras up to dimension $4$ over any field $K$ (and hence in particular whenever $\mathrm{char}(K) \neq 2$).
 
 The entire formalization is verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external axioms.

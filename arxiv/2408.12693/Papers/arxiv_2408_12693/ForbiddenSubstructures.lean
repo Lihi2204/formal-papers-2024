@@ -41,29 +41,39 @@ McDonald, *"On graphs with chromatic number and maximum degree both equal to nin
 - `Papers.arxiv_2408_12693.IsSConfig`, `ContainsS`: three triangles `{v₆, v₃, v₄}`,
   `{v₆, v₃, v₅}`, `{v₆, v₇, v₈}` meeting at `v₆`, with `v₃, v₄` of degree `Δ(G)` and `v₅, v₆`
   of degree `Δ(G) - 1`.
+- `Papers.arxiv_2408_12693.IsSOddConfig`, `ContainsSOdd`: alternative induced-odd-cycle reading
+  of `S` on seven distinct vertices `v₁, …, v₇`, with `(v₁, v₆, v₂)`, `(v₃, v₆, v₄)`, and
+  `(v₅, v₆, v₇)` on induced odd cycles, `v₃, v₄` of degree `Δ(G)`, and `v₅, v₆` of degree
+  `Δ(G) - 1`.
 - `Papers.arxiv_2408_12693.ContainsSubgraphMinus`, `k3JoinE6Minus`,
   `k3JoinE6Minus_of_k3JoinE6_copy`, `k3JoinE6Minus_of_embedding_missing_le`: subgraph containment
   after deleting `k` edges, specialized to `(K₃ ∨ E₆)^{-k}`.
 - Containment implications `containsR6_of_containsR2`, `containsR6_of_containsR5`,
   `containsQ_of_containsR1`, `containsQ_of_containsR3`, `containsQ_of_containsR10`,
-  `containsS_of_containsR8`, `containsS_of_containsR9`.
+  `containsS_of_containsR8`, `containsS_of_containsR9`, and
+  `containsSOdd_of_containsR4`, `containsSOdd_of_containsR5`, `containsSOdd_of_containsR7`,
+  `containsSOdd_of_containsR8`, `containsSOdd_of_containsR9`.
 - Explicit finite counterexamples `not_forall_containsS_of_containsR4`,
   `not_forall_containsS_of_containsR5`, `not_forall_containsS_of_containsR7` on `27`-vertex
   graphs with `χ(G) = Δ(G) = 9`.
 
 ## Formalization notes
 
-In Section 1, the paper states that `R₄`, `R₅`, and `R₇` each contain `S`, reasoning that each
-contains three triangles meeting at a vertex of degree `Δ - 1` with one triangle containing
-another vertex of degree `Δ - 1` and another containing two vertices of degree `Δ`. In fact,
-`R₄`, `R₅`, and `R₇` do not require all of those degree conditions to occur on the required
-triangles simultaneously: `not_forall_containsS_of_containsR4`,
-`not_forall_containsS_of_containsR5`, and `not_forall_containsS_of_containsR7` give explicit
-`27`-vertex graphs with `χ(G) = Δ(G) = 9` containing `R₄`, `R₅`, and `R₇` respectively, none of
-which contains `S`.
+Since `ForbiddenGraphs.pdf` is absent from `.source/`, `IsSConfig` is reconstructed from Table 1
+(`Δ`-vertices `v₃, v₄`; `(Δ - 1)`-vertices `v₅, v₆`) and the literal "three triangles" wording of
+`main.tex:166` as `{v₆, v₃, v₄}`, `{v₆, v₃, v₅}`, `{v₆, v₇, v₈}` meeting at `v₆`. In Section 1,
+the paper states that `R₄`, `R₅`, and `R₇` each contain `S`. When `(v₁, v₆, v₂)` lies on an induced
+odd cycle of length `≥ 5`, `R₄` and `R₇` fail any triangle-based `S`, and `R₅` places its second
+`(Δ - 1)`-vertex `v₇` in the second `K₄` rather than sharing `v₃` with `{v₆, v₃, v₄}`.
+`not_forall_containsS_of_containsR4`, `not_forall_containsS_of_containsR5`, and
+`not_forall_containsS_of_containsR7` give explicit `27`-vertex graphs with `χ(G) = Δ(G) = 9`
+containing `R₄`, `R₅`, and `R₇` respectively, none of which contains `S`. Under the alternative
+induced-odd-cycle reading `IsSOddConfig` / `ContainsSOdd` (aligned with `main.tex:101`, Table 1,
+and `main.tex:769`), all five of `R₄, R₅, R₇, R₈, R₉` contain `S` (`containsSOdd_of_containsR4`
+through `containsSOdd_of_containsR9`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset SimpleGraph SimpleGraph.Copy
 
@@ -76,7 +86,7 @@ section OddCycle
 /-- Three vertices `a, b, c` lie consecutively along an induced odd cycle in `G` if there is an
 induced graph embedding `SimpleGraph.cycleGraph (2 * m + 3) ↪g G` sending `0 ↦ a`, `1 ↦ b`, and
 `2 ↦ c`. -/
-def OnInducedOddCycle {V : Type*} (G : SimpleGraph V) (a b c : V) : Prop :=
+@[expose] def OnInducedOddCycle {V : Type*} (G : SimpleGraph V) (a b c : V) : Prop :=
   ∃ m : ℕ, ∃ e : SimpleGraph.cycleGraph (2 * m + 3) ↪g G, e 0 = a ∧ e 1 = b ∧ e 2 = c
 
 /-- Definitional expansion of `OnInducedOddCycle`. -/
@@ -187,7 +197,7 @@ section Substructures
 
 /-- Underlying configuration `F`: six distinct vertices `v1, …, v6` where `(v1, v3, v2)` lies
 consecutively on an induced odd cycle in `G` and `{v3, v4, v5, v6}` is a clique. -/
-def IsFConfig {V : Type*} (G : SimpleGraph V) (v1 v2 v3 v4 v5 v6 : V) : Prop :=
+@[expose] def IsFConfig {V : Type*} (G : SimpleGraph V) (v1 v2 v3 v4 v5 v6 : V) : Prop :=
   [v1, v2, v3, v4, v5, v6].Nodup ∧ OnInducedOddCycle G v1 v3 v2 ∧ G.IsClique {v3, v4, v5, v6}
 
 /-- Definitional expansion of `IsFConfig`. -/
@@ -205,7 +215,7 @@ theorem isFConfig_iff {V : Type*} (G : SimpleGraph V) (v1 v2 v3 v4 v5 v6 : V) :
 
 /-- `G` contains substructure `F` if it contains an `F`-configuration whose six vertices all have
 degree `G.maxDegree`. -/
-def ContainsF {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+@[expose] def ContainsF {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∃ v1 v2 v3 v4 v5 v6, IsFConfig G v1 v2 v3 v4 v5 v6 ∧
     G.degree v1 = G.maxDegree ∧ G.degree v2 = G.maxDegree ∧
     G.degree v3 = G.maxDegree ∧ G.degree v4 = G.maxDegree ∧
@@ -240,7 +250,7 @@ theorem containsF_iff_finset {V : Type*} [Fintype V] [DecidableEq V]
 /-- Underlying configuration `R`: nine distinct vertices `v1, …, v9` where `(v1, v6, v2)` lies
 consecutively on an induced odd cycle in `G`, and both `{v6, v3, v4, v5}` and `{v6, v7, v8, v9}`
 are cliques. -/
-def IsRConfig {V : Type*} (G : SimpleGraph V) (v1 v2 v3 v4 v5 v6 v7 v8 v9 : V) : Prop :=
+@[expose] def IsRConfig {V : Type*} (G : SimpleGraph V) (v1 v2 v3 v4 v5 v6 v7 v8 v9 : V) : Prop :=
   [v1, v2, v3, v4, v5, v6, v7, v8, v9].Nodup ∧
     OnInducedOddCycle G v1 v6 v2 ∧
     G.IsClique {v6, v3, v4, v5} ∧
@@ -265,7 +275,7 @@ theorem isRConfig_iff {V : Type*} (G : SimpleGraph V) (v1 v2 v3 v4 v5 v6 v7 v8 v
 
 /-- `G` contains substructure `R₁`: an `R`-configuration with `Δ`-vertices `v1, v2, v3, v4, v5,
 v7, v8, v9` and `(Δ - 1)`-vertex `v6`. -/
-def ContainsR1 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+@[expose] def ContainsR1 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∃ v1 v2 v3 v4 v5 v6 v7 v8 v9, IsRConfig G v1 v2 v3 v4 v5 v6 v7 v8 v9 ∧
     G.degree v1 = G.maxDegree ∧ G.degree v2 = G.maxDegree ∧
     G.degree v3 = G.maxDegree ∧ G.degree v4 = G.maxDegree ∧
@@ -296,7 +306,7 @@ theorem containsR1_iff {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel
 
 /-- `G` contains substructure `R₂`: an `R`-configuration with `Δ`-vertices `v3, v4, v5, v7, v8,
 v9` and `(Δ - 1)`-vertex `v6`. -/
-def ContainsR2 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+@[expose] def ContainsR2 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∃ v1 v2 v3 v4 v5 v6 v7 v8 v9, IsRConfig G v1 v2 v3 v4 v5 v6 v7 v8 v9 ∧
     G.degree v3 = G.maxDegree ∧ G.degree v4 = G.maxDegree ∧
     G.degree v5 = G.maxDegree ∧ G.degree v7 = G.maxDegree ∧
@@ -324,7 +334,7 @@ theorem containsR2_iff {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel
 
 /-- `G` contains substructure `R₃`: an `R`-configuration with `Δ`-vertices `v3, v4, v5, v7, v8,
 v9` and `(Δ - 1)`-vertices `v1, v6`. -/
-def ContainsR3 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+@[expose] def ContainsR3 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∃ v1 v2 v3 v4 v5 v6 v7 v8 v9, IsRConfig G v1 v2 v3 v4 v5 v6 v7 v8 v9 ∧
     G.degree v3 = G.maxDegree ∧ G.degree v4 = G.maxDegree ∧
     G.degree v5 = G.maxDegree ∧ G.degree v7 = G.maxDegree ∧
@@ -352,7 +362,7 @@ theorem containsR3_iff {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel
 
 /-- `G` contains substructure `R₄`: an `R`-configuration with `Δ`-vertices `v3, v4, v5` and
 `(Δ - 1)`-vertices `v1, v6`. -/
-def ContainsR4 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+@[expose] def ContainsR4 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∃ v1 v2 v3 v4 v5 v6 v7 v8 v9, IsRConfig G v1 v2 v3 v4 v5 v6 v7 v8 v9 ∧
     G.degree v3 = G.maxDegree ∧ G.degree v4 = G.maxDegree ∧ G.degree v5 = G.maxDegree ∧
     G.degree v1 = G.maxDegree - 1 ∧ G.degree v6 = G.maxDegree - 1
@@ -374,7 +384,7 @@ theorem containsR4_iff {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel
 
 /-- `G` contains substructure `R₅`: an `R`-configuration with `Δ`-vertices `v3, v4, v5` and
 `(Δ - 1)`-vertices `v6, v7`. -/
-def ContainsR5 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+@[expose] def ContainsR5 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∃ v1 v2 v3 v4 v5 v6 v7 v8 v9, IsRConfig G v1 v2 v3 v4 v5 v6 v7 v8 v9 ∧
     G.degree v3 = G.maxDegree ∧ G.degree v4 = G.maxDegree ∧ G.degree v5 = G.maxDegree ∧
     G.degree v6 = G.maxDegree - 1 ∧ G.degree v7 = G.maxDegree - 1
@@ -396,7 +406,7 @@ theorem containsR5_iff {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel
 
 /-- `G` contains substructure `R₆`: an `R`-configuration with `Δ`-vertices `v3, v4, v5` and
 `(Δ - 1)`-vertex `v6`. -/
-def ContainsR6 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+@[expose] def ContainsR6 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∃ v1 v2 v3 v4 v5 v6 v7 v8 v9, IsRConfig G v1 v2 v3 v4 v5 v6 v7 v8 v9 ∧
     G.degree v3 = G.maxDegree ∧ G.degree v4 = G.maxDegree ∧ G.degree v5 = G.maxDegree ∧
     G.degree v6 = G.maxDegree - 1
@@ -418,7 +428,7 @@ theorem containsR6_iff {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel
 
 /-- `G` contains substructure `R₇`: an `R`-configuration with `Δ`-vertices `v1, v2` and
 `(Δ - 1)`-vertices `v6, v7`. -/
-def ContainsR7 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+@[expose] def ContainsR7 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∃ v1 v2 v3 v4 v5 v6 v7 v8 v9, IsRConfig G v1 v2 v3 v4 v5 v6 v7 v8 v9 ∧
     G.degree v1 = G.maxDegree ∧ G.degree v2 = G.maxDegree ∧
     G.degree v6 = G.maxDegree - 1 ∧ G.degree v7 = G.maxDegree - 1
@@ -440,7 +450,7 @@ theorem containsR7_iff {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel
 
 /-- `G` contains substructure `R₈`: an `R`-configuration with `Δ`-vertices `v3, v4` and
 `(Δ - 1)`-vertices `v1, v5, v6`. -/
-def ContainsR8 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+@[expose] def ContainsR8 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∃ v1 v2 v3 v4 v5 v6 v7 v8 v9, IsRConfig G v1 v2 v3 v4 v5 v6 v7 v8 v9 ∧
     G.degree v3 = G.maxDegree ∧ G.degree v4 = G.maxDegree ∧
     G.degree v1 = G.maxDegree - 1 ∧ G.degree v5 = G.maxDegree - 1 ∧
@@ -465,7 +475,7 @@ theorem containsR8_iff {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel
 
 /-- `G` contains substructure `R₉`: an `R`-configuration with `Δ`-vertices `v3, v4` and
 `(Δ - 1)`-vertices `v5, v6, v7`. -/
-def ContainsR9 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+@[expose] def ContainsR9 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∃ v1 v2 v3 v4 v5 v6 v7 v8 v9, IsRConfig G v1 v2 v3 v4 v5 v6 v7 v8 v9 ∧
     G.degree v3 = G.maxDegree ∧ G.degree v4 = G.maxDegree ∧
     G.degree v5 = G.maxDegree - 1 ∧ G.degree v6 = G.maxDegree - 1 ∧
@@ -490,7 +500,7 @@ theorem containsR9_iff {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel
 
 /-- `G` contains substructure `R₁₀`: an `R`-configuration with `Δ`-vertices `v1, v2, v3, v4, v5`
 and `(Δ - 1)`-vertices `v6, v7`. -/
-def ContainsR10 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+@[expose] def ContainsR10 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∃ v1 v2 v3 v4 v5 v6 v7 v8 v9, IsRConfig G v1 v2 v3 v4 v5 v6 v7 v8 v9 ∧
     G.degree v1 = G.maxDegree ∧ G.degree v2 = G.maxDegree ∧
     G.degree v3 = G.maxDegree ∧ G.degree v4 = G.maxDegree ∧
@@ -518,7 +528,7 @@ theorem containsR10_iff {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRe
 
 /-- Underlying configuration `Q`: six distinct vertices `v1, …, v6` where `(v1, v6, v2)` lies
 consecutively on an induced odd cycle in `G` and `{v6, v3, v4, v5}` is a clique. -/
-def IsQConfig {V : Type*} (G : SimpleGraph V) (v1 v2 v3 v4 v5 v6 : V) : Prop :=
+@[expose] def IsQConfig {V : Type*} (G : SimpleGraph V) (v1 v2 v3 v4 v5 v6 : V) : Prop :=
   [v1, v2, v3, v4, v5, v6].Nodup ∧ OnInducedOddCycle G v1 v6 v2 ∧ G.IsClique {v6, v3, v4, v5}
 
 /-- Definitional expansion of `IsQConfig`. -/
@@ -536,7 +546,7 @@ theorem isQConfig_iff {V : Type*} (G : SimpleGraph V) (v1 v2 v3 v4 v5 v6 : V) :
 
 /-- `G` contains substructure `Q`: a `Q`-configuration with `Δ`-vertices `v1, v2, v3, v4, v5`
 and `(Δ - 1)`-vertex `v6`. -/
-def ContainsQ {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+@[expose] def ContainsQ {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∃ v1 v2 v3 v4 v5 v6, IsQConfig G v1 v2 v3 v4 v5 v6 ∧
     G.degree v1 = G.maxDegree ∧ G.degree v2 = G.maxDegree ∧
     G.degree v3 = G.maxDegree ∧ G.degree v4 = G.maxDegree ∧
@@ -561,7 +571,7 @@ theorem containsQ_iff {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel 
 
 /-- Underlying configuration `S`: six distinct vertices `v3, v4, v5, v6, v7, v8` forming three
 triangles `{v6, v3, v4}`, `{v6, v3, v5}`, and `{v6, v7, v8}` meeting at `v6`. -/
-def IsSConfig {V : Type*} (G : SimpleGraph V) (v3 v4 v5 v6 v7 v8 : V) : Prop :=
+@[expose] def IsSConfig {V : Type*} (G : SimpleGraph V) (v3 v4 v5 v6 v7 v8 : V) : Prop :=
   [v3, v4, v5, v6, v7, v8].Nodup ∧
     G.IsClique {v6, v3, v4} ∧
     G.IsClique {v6, v3, v5} ∧
@@ -586,7 +596,7 @@ theorem isSConfig_iff {V : Type*} (G : SimpleGraph V) (v3 v4 v5 v6 v7 v8 : V) :
 
 /-- `G` contains substructure `S`: an `S`-configuration with `Δ`-vertices `v3, v4` and
 `(Δ - 1)`-vertices `v5, v6`. -/
-def ContainsS {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+@[expose] def ContainsS {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∃ v3 v4 v5 v6 v7 v8, IsSConfig G v3 v4 v5 v6 v7 v8 ∧
     G.degree v3 = G.maxDegree ∧ G.degree v4 = G.maxDegree ∧
     G.degree v5 = G.maxDegree - 1 ∧ G.degree v6 = G.maxDegree - 1
@@ -606,6 +616,53 @@ theorem containsS_iff {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel 
         G.degree v3 = G.maxDegree ∧ G.degree v4 = G.maxDegree ∧
         G.degree v5 = G.maxDegree - 1 ∧ G.degree v6 = G.maxDegree - 1 := Iff.rfl
 
+/-- Alternative induced-odd-cycle configuration `S`: seven distinct vertices `v1, …, v7` where
+`(v1, v6, v2)`, `(v3, v6, v4)`, and `(v5, v6, v7)` each lie consecutively along induced odd cycles
+meeting at `v6`. -/
+@[expose] def IsSOddConfig {V : Type*} (G : SimpleGraph V) (v1 v2 v3 v4 v5 v6 v7 : V) : Prop :=
+  [v1, v2, v3, v4, v5, v6, v7].Nodup ∧
+    OnInducedOddCycle G v1 v6 v2 ∧
+    OnInducedOddCycle G v3 v6 v4 ∧
+    OnInducedOddCycle G v5 v6 v7
+
+/-- Definitional expansion of `IsSOddConfig`. -/
+theorem isSOddConfig_def {V : Type*} (G : SimpleGraph V) (v1 v2 v3 v4 v5 v6 v7 : V) :
+    IsSOddConfig G v1 v2 v3 v4 v5 v6 v7 =
+      ([v1, v2, v3, v4, v5, v6, v7].Nodup ∧
+        OnInducedOddCycle G v1 v6 v2 ∧
+        OnInducedOddCycle G v3 v6 v4 ∧
+        OnInducedOddCycle G v5 v6 v7) := rfl
+
+/-- Logical characterization of `IsSOddConfig`. -/
+theorem isSOddConfig_iff {V : Type*} (G : SimpleGraph V) (v1 v2 v3 v4 v5 v6 v7 : V) :
+    IsSOddConfig G v1 v2 v3 v4 v5 v6 v7 ↔
+      [v1, v2, v3, v4, v5, v6, v7].Nodup ∧
+        OnInducedOddCycle G v1 v6 v2 ∧
+        OnInducedOddCycle G v3 v6 v4 ∧
+        OnInducedOddCycle G v5 v6 v7 := Iff.rfl
+
+/-- `G` contains the induced-odd-cycle form of `S` (`ContainsSOdd`): an `IsSOddConfig` with
+`Δ`-vertices `v3, v4` and `(Δ - 1)`-vertices `v5, v6`. -/
+@[expose] def ContainsSOdd {V : Type*} [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] : Prop :=
+  ∃ v1 v2 v3 v4 v5 v6 v7, IsSOddConfig G v1 v2 v3 v4 v5 v6 v7 ∧
+    G.degree v3 = G.maxDegree ∧ G.degree v4 = G.maxDegree ∧
+    G.degree v5 = G.maxDegree - 1 ∧ G.degree v6 = G.maxDegree - 1
+
+/-- Definitional expansion of `ContainsSOdd`. -/
+theorem containsSOdd_def {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
+    ContainsSOdd G =
+      (∃ v1 v2 v3 v4 v5 v6 v7, IsSOddConfig G v1 v2 v3 v4 v5 v6 v7 ∧
+        G.degree v3 = G.maxDegree ∧ G.degree v4 = G.maxDegree ∧
+        G.degree v5 = G.maxDegree - 1 ∧ G.degree v6 = G.maxDegree - 1) := rfl
+
+/-- Logical characterization of `ContainsSOdd`. -/
+theorem containsSOdd_iff {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
+    ContainsSOdd G ↔
+      ∃ v1 v2 v3 v4 v5 v6 v7, IsSOddConfig G v1 v2 v3 v4 v5 v6 v7 ∧
+        G.degree v3 = G.maxDegree ∧ G.degree v4 = G.maxDegree ∧
+        G.degree v5 = G.maxDegree - 1 ∧ G.degree v6 = G.maxDegree - 1 := Iff.rfl
+
 end Substructures
 
 /-! ### 3. Edge-Deleted Subgraphs and `(K₃ ∨ E₆)^{-k}` -/
@@ -614,7 +671,7 @@ section SubgraphMinus
 
 /-- `G` contains `H` minus `k` edges (`H^{-k}`) if some spanning subgraph `H' ≤ H` obtained by
 removing `k` edges embeds into `G` (`H' ⊑ G`). -/
-def ContainsSubgraphMinus {U V : Type*}
+@[expose] def ContainsSubgraphMinus {U V : Type*}
     (H : SimpleGraph U) (k : ℕ) (G : SimpleGraph V) : Prop :=
   ∃ H' : SimpleGraph U, H' ≤ H ∧ (H.edgeSet \ H'.edgeSet).Finite ∧
     (H.edgeSet \ H'.edgeSet).ncard = k ∧ (H' ⊑ G)
@@ -635,7 +692,7 @@ theorem containsSubgraphMinus_iff {U V : Type*}
         (H.edgeSet \ H'.edgeSet).ncard = k ∧ (H' ⊑ G) := Iff.rfl
 
 /-- `G` contains `(K₃ ∨ E₆)^{-k}` as a subgraph. -/
-def k3JoinE6Minus (k : ℕ) {V : Type*} (G : SimpleGraph V) : Prop :=
+@[expose] def k3JoinE6Minus (k : ℕ) {V : Type*} (G : SimpleGraph V) : Prop :=
   ContainsSubgraphMinus SimpleGraph.k3JoinE6 k G
 
 /-- Definitional expansion of `k3JoinE6Minus`. -/
@@ -802,6 +859,119 @@ theorem containsS_of_containsR9 {V : Type*} [Fintype V] {G : SimpleGraph V}
   have h78 : G.IsClique {v6, v7, v8} :=
     hcl2.subset (fun x hx ↦ by rcases hx with rfl | rfl | rfl <;> simp)
   exact ⟨v3, v4, v5, v6, v7, v8, ⟨hnodup', h34, h35, h78⟩, hd3, hd4, hd5, hd6⟩
+
+private lemma nodup_sub7 {V : Type*} {v1 v2 v3 v4 v5 v6 v7 v8 v9 : V}
+    (hnodup : [v1, v2, v3, v4, v5, v6, v7, v8, v9].Nodup) :
+    [v1, v2, v3, v4, v6, v7, v8].Nodup :=
+  hnodup.sublist (by simp)
+
+private lemma nodup_v7834162 {V : Type*} {v1 v2 v3 v4 v5 v6 v7 v8 v9 : V}
+    (hnodup : [v1, v2, v3, v4, v5, v6, v7, v8, v9].Nodup) :
+    [v7, v8, v3, v4, v1, v6, v2].Nodup := by
+  have h7 := nodup_sub7 hnodup
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or] at h7
+  rcases h7 with ⟨⟨h12, h13, h14, h16, h17, h18⟩, ⟨h23, h24, h26, h27, h28⟩,
+    ⟨h34, h36, h37, h38⟩, ⟨h46, h47, h48⟩, ⟨h67, h68⟩, h78, _⟩
+  simp [h78, Ne.symm h37, Ne.symm h47, Ne.symm h17, Ne.symm h67, Ne.symm h27,
+    Ne.symm h38, Ne.symm h48, Ne.symm h18, Ne.symm h68, Ne.symm h28,
+    h34, Ne.symm h13, h36, Ne.symm h23, Ne.symm h14, h46, Ne.symm h24, h16, h12, Ne.symm h26]
+
+private lemma nodup_v1234768 {V : Type*} {v1 v2 v3 v4 v5 v6 v7 v8 v9 : V}
+    (hnodup : [v1, v2, v3, v4, v5, v6, v7, v8, v9].Nodup) :
+    [v1, v2, v3, v4, v7, v6, v8].Nodup :=
+  (nodup_sub7 hnodup).perm (List.Perm.cons v1 (List.Perm.cons v2
+    (List.Perm.cons v3 (List.Perm.cons v4 (List.Perm.swap v7 v6 [v8])))))
+
+private lemma nodup_v3412768 {V : Type*} {v1 v2 v3 v4 v5 v6 v7 v8 v9 : V}
+    (hnodup : [v1, v2, v3, v4, v5, v6, v7, v8, v9].Nodup) :
+    [v3, v4, v1, v2, v7, v6, v8].Nodup := by
+  have h7 := nodup_sub7 hnodup
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or] at h7
+  rcases h7 with ⟨⟨h12, h13, h14, h16, h17, h18⟩, ⟨h23, h24, h26, h27, h28⟩,
+    ⟨h34, h36, h37, h38⟩, ⟨h46, h47, h48⟩, ⟨h67, h68⟩, h78, _⟩
+  simp [h34, Ne.symm h13, Ne.symm h23, h37, h36, h38, Ne.symm h14, Ne.symm h24, h47, h46, h48,
+    h12, h17, h16, h18, h27, h26, h28, Ne.symm h67, h78, h68]
+
+private lemma cyc34_of_isRConfig {V : Type*} {G : SimpleGraph V}
+    {v1 v2 v3 v4 v5 v6 v7 v8 v9 : V}
+    (hnodup : [v1, v2, v3, v4, v5, v6, v7, v8, v9].Nodup)
+    (hcl1 : G.IsClique {v6, v3, v4, v5}) :
+    OnInducedOddCycle G v3 v6 v4 := by
+  have h7 := nodup_sub7 hnodup
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or] at h7
+  rcases h7 with ⟨_, _, ⟨h34, h36, _⟩, ⟨h46, _⟩, _⟩
+  exact onInducedOddCycle_of_triangle
+    (hcl1 (by simp) (by simp) h36)
+    (hcl1 (by simp) (by simp) (Ne.symm h46))
+    (hcl1 (by simp) (by simp) h34)
+
+private lemma cyc78_of_isRConfig {V : Type*} {G : SimpleGraph V}
+    {v1 v2 v3 v4 v5 v6 v7 v8 v9 : V}
+    (hnodup : [v1, v2, v3, v4, v5, v6, v7, v8, v9].Nodup)
+    (hcl2 : G.IsClique {v6, v7, v8, v9}) :
+    OnInducedOddCycle G v7 v6 v8 := by
+  have h7 := nodup_sub7 hnodup
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or] at h7
+  rcases h7 with ⟨_, _, _, _, ⟨h67, h68⟩, h78, _⟩
+  exact onInducedOddCycle_of_triangle
+    (hcl2 (by simp) (by simp) (Ne.symm h67))
+    (hcl2 (by simp) (by simp) h68)
+    (hcl2 (by simp) (by simp) h78)
+
+/-- Every graph containing `R₄` also contains `S` under the induced-odd-cycle reading
+(`ContainsSOdd`). -/
+theorem containsSOdd_of_containsR4 {V : Type*} [Fintype V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] (h : ContainsR4 G) : ContainsSOdd G := by
+  obtain ⟨v1, v2, v3, v4, v5, v6, v7, v8, v9,
+    ⟨hnodup, hcyc, hcl1, hcl2⟩, hd3, hd4, _, hd1, hd6⟩ := h
+  exact ⟨v7, v8, v3, v4, v1, v6, v2,
+    ⟨nodup_v7834162 hnodup, cyc78_of_isRConfig hnodup hcl2,
+      cyc34_of_isRConfig hnodup hcl1, hcyc⟩,
+    hd3, hd4, hd1, hd6⟩
+
+/-- Every graph containing `R₅` also contains `S` under the induced-odd-cycle reading
+(`ContainsSOdd`). -/
+theorem containsSOdd_of_containsR5 {V : Type*} [Fintype V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] (h : ContainsR5 G) : ContainsSOdd G := by
+  obtain ⟨v1, v2, v3, v4, v5, v6, v7, v8, v9,
+    ⟨hnodup, hcyc, hcl1, hcl2⟩, hd3, hd4, _, hd6, hd7⟩ := h
+  exact ⟨v1, v2, v3, v4, v7, v6, v8,
+    ⟨nodup_v1234768 hnodup, hcyc, cyc34_of_isRConfig hnodup hcl1,
+      cyc78_of_isRConfig hnodup hcl2⟩,
+    hd3, hd4, hd7, hd6⟩
+
+/-- Every graph containing `R₇` also contains `S` under the induced-odd-cycle reading
+(`ContainsSOdd`). -/
+theorem containsSOdd_of_containsR7 {V : Type*} [Fintype V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] (h : ContainsR7 G) : ContainsSOdd G := by
+  obtain ⟨v1, v2, v3, v4, v5, v6, v7, v8, v9,
+    ⟨hnodup, hcyc, hcl1, hcl2⟩, hd1, hd2, hd6, hd7⟩ := h
+  exact ⟨v3, v4, v1, v2, v7, v6, v8,
+    ⟨nodup_v3412768 hnodup, cyc34_of_isRConfig hnodup hcl1, hcyc,
+      cyc78_of_isRConfig hnodup hcl2⟩,
+    hd1, hd2, hd7, hd6⟩
+
+/-- Every graph containing `R₈` also contains `S` under the induced-odd-cycle reading
+(`ContainsSOdd`). -/
+theorem containsSOdd_of_containsR8 {V : Type*} [Fintype V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] (h : ContainsR8 G) : ContainsSOdd G := by
+  obtain ⟨v1, v2, v3, v4, v5, v6, v7, v8, v9,
+    ⟨hnodup, hcyc, hcl1, hcl2⟩, hd3, hd4, hd1, _, hd6⟩ := h
+  exact ⟨v7, v8, v3, v4, v1, v6, v2,
+    ⟨nodup_v7834162 hnodup, cyc78_of_isRConfig hnodup hcl2,
+      cyc34_of_isRConfig hnodup hcl1, hcyc⟩,
+    hd3, hd4, hd1, hd6⟩
+
+/-- Every graph containing `R₉` also contains `S` under the induced-odd-cycle reading
+(`ContainsSOdd`). -/
+theorem containsSOdd_of_containsR9 {V : Type*} [Fintype V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] (h : ContainsR9 G) : ContainsSOdd G := by
+  obtain ⟨v1, v2, v3, v4, v5, v6, v7, v8, v9,
+    ⟨hnodup, hcyc, hcl1, hcl2⟩, hd3, hd4, _, hd6, hd7⟩ := h
+  exact ⟨v1, v2, v3, v4, v7, v6, v8,
+    ⟨nodup_v1234768 hnodup, hcyc, cyc34_of_isRConfig hnodup hcl1,
+      cyc78_of_isRConfig hnodup hcl2⟩,
+    hd3, hd4, hd7, hd6⟩
 
 end Implications
 

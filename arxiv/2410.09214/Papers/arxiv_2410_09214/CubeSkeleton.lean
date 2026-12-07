@@ -64,22 +64,21 @@ Cauchy fluxes in Euclidean space:
 ## Source correspondence
 
 * Source: `arXiv:2410.09214v1` (`main.tex`).
-* Lemma 4.2 (`\label{lem:1d-bv}`, Eq. `\label{eq:weakform_taudiff}`):
+* Lemma 4.2 (Eq.):
   `exists_bv_density_of_distributional_deriv_eq`,
   `exists_bv_density_of_distributional_deriv_eq_smooth`.
-* Section 7.2 (`\label{defn:good_hyperplanes}`) and Lemma 7.9 (`\label{lem:cube_localisation}`):
+* Section 7.2 and Lemma 7.9:
   `openCube`, `closedCube`, `cubeTwoSkeleton`, `coordHalfSpacePos`, `coordHalfSpaceNeg`,
   `coordHyperplane`, `frontier_openCube_eq_iUnion_faces`, `pairwise_disjoint_openFaces`,
   `collarPos_inter_*`, `collarNeg_inter_*`, `countable_coordHyperplane_measure_ne_zero`,
   `volume_coordHyperplane_measure_ne_zero`.
-* Lemma 7.10 Steps 1.1–1.2 (`\label{lem:good_cubes}`, Eqs. `\label{eq:Mintersection_empty}`,
-  `\label{eq:kint_mu_null}`): `goodDirV`, `goodDirW`, `skeletonSweep`,
+* Lemma 7.10 Steps 1.1–1.2 (Eqs.
+  ): `goodDirV`, `goodDirW`, `skeletonSweep`,
   `measurableSet_skeletonSweep`, `iInter_translate_skeletonSweep_eq_empty`,
   `exists_countable_kInter_translate_skeletonSweep_measure_eq_zero`,
   `countable_translate_skeletonSweep_measure_ne_zero`,
   `volume_translate_skeletonSweep_measure_ne_zero`.
-* Lemma 9.3 (`\label{lem:good_cube_collection}`) and Lemma 9.4 Step 1
-  (`\label{lem:good_cube_union}`): `open_eq_iUnion_shifted_rat_openCube_closedCube_subset`,
+* Lemma 9.3 and Lemma 9.4 Step 1: `open_eq_iUnion_shifted_rat_openCube_closedCube_subset`,
   `open_eq_iUnion_shifted_rat_openCube`, `exists_disjoint_openCube_refinement`.
 
 ## Formalization notes

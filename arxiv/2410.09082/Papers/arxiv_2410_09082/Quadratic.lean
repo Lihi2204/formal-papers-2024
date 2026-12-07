@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # Hyperstability of the Quadratic Functional Equation in Modular Spaces
 
-Formalization of Section 2 (`\label{th2}` and its power-product corollary) of Baza, Rossafi, and
+Formalization of Section 2 (Theorem 1 and Corollary 1) of Baza, Rossafi, and
 Mouniane (`arXiv:2410.09082`), establishing hyperstability of the quadratic functional equation
 $$\varphi(x + y) + \varphi(x - y) = 2\varphi(x) + 2\varphi(y)$$
 in convex modular spaces satisfying the $\Delta_2$-condition.
@@ -38,13 +38,13 @@ in convex modular spaces satisfying the $\Delta_2$-condition.
 ## Source correspondence
 
 * `Paper_HyperStability_of_some_Eq_Mod_Spa.tex` (`arXiv:2410.09082`):
-  - Equation `\eqref{eqquad}` (line 118): `IsQuadraticOn`, `quadraticDefect`.
-  - Theorem 1 (`\label{th2}`, lines 179–265): `hyperstability_quadratic`.
+  - Eq. (4) (line 118): `IsQuadraticOn`, `quadraticDefect`.
+  - Theorem 1 (lines 179–265): `hyperstability_quadratic`.
   - Corollary 1 (lines 266–283): `hyperstability_quadratic_rpow`.
 
 ## Formalization Notes
 
-* In Corollary 1 (`\label{eqc1}`, lines 266–272), the source states the bound
+* In Corollary 1 (lines 266–272), the source states the bound
   `ρ (φ (x + y) + φ (x - y) - 2 φ x - 2 φ y) ≤ θ ‖x‖^p ‖y‖^q` (`p + q < 0`) "for all `x, y ∈ E`"
   without excluding `0`, even though `p < 0` or `q < 0` makes `‖0‖^p` or `‖0‖^q` undefined
   (and equal to `0` by totalization in Lean), and without assuming `E ≠ {0}` (when `E = {0}`,
@@ -54,7 +54,7 @@ in convex modular spaces satisfying the $\Delta_2$-condition.
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function Set
 open NormedSpace
@@ -68,7 +68,7 @@ variable {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
 
 /-- The quadratic functional equation defect
 `φ (x + y) + φ (x - y) - 2 • φ x - 2 • φ y`. -/
-def quadraticDefect (φ : X → Y) (x y : X) : Y :=
+@[expose] def quadraticDefect (φ : X → Y) (x y : X) : Y :=
   φ (x + y) + φ (x - y) - (2 : ℕ) • φ x - (2 : ℕ) • φ y
 
 /-- Definitional unfolding of `quadraticDefect`. -/
@@ -78,7 +78,7 @@ theorem quadraticDefect_def (φ : X → Y) (x y : X) :
 
 /-- Predicate asserting that `φ : X → Y` is quadratic on `E ⊆ X`, i.e.
 `φ (x + y) + φ (x - y) = 2 • φ x + 2 • φ y` for all `x, y ∈ E`. -/
-def IsQuadraticOn (E : Set X) (φ : X → Y) : Prop :=
+@[expose] def IsQuadraticOn (E : Set X) (φ : X → Y) : Prop :=
   ∀ x ∈ E, ∀ y ∈ E, φ (x + y) + φ (x - y) = (2 : ℕ) • φ x + (2 : ℕ) • φ y
 
 /-- Definitional unfolding of `IsQuadraticOn`. -/
@@ -370,7 +370,7 @@ private lemma quadratic_pointwise_step {𝕜' X Y : Type*} [RCLike 𝕜'] [AddCo
   norm_num at h7
   exact h7
 
-/-- **Theorem 1** (`\label{th2}` of `arXiv:2410.09082`): hyperstability of the quadratic
+/-- **Theorem 1** (lines 179–265 of `arXiv:2410.09082`): hyperstability of the quadratic
 functional equation in a convex modular space satisfying the `Δ_2`-condition. -/
 theorem hyperstability_quadratic {𝕜 𝕜' X Y : Type*} [Field 𝕜] [RCLike 𝕜'] [AddCommGroup X]
     [Module 𝕜 X] [AddCommGroup Y] [Module 𝕜' Y] {E : Set X} (hE : IsSymmetricLinearClosed 𝕜 E)
@@ -919,7 +919,7 @@ private lemma quadratic_on_of_ne_zero_generic {𝕜 𝕜' X Y : Type*} [Field �
           module
         · exact hgen x hx hx0 y hy hy0 hadd0 hsub0
 
-/-- **Corollary 1** (`\label{eqc1}` of `arXiv:2410.09082`): hyperstability of the quadratic
+/-- **Corollary 1** (lines 266–283 of `arXiv:2410.09082`): hyperstability of the quadratic
 functional equation under the control `θ * ‖x‖ ^ p * ‖y‖ ^ q` for `p + q < 0` on `E \ {0}`
 (with `∃ w ∈ E, w ≠ 0`). -/
 theorem hyperstability_quadratic_rpow {𝕜 𝕜' X Y : Type*} [Field 𝕜] [RCLike 𝕜']

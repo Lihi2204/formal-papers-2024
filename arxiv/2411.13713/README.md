@@ -1,18 +1,20 @@
 # Closed-form solutions of the nonlinear Schrödinger equation with arbitrary dispersion and potential
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Closed-form solutions of the nonlinear Schr\"odinger equation with arbitrary dispersion and potential*
 - **Author(s)**: Andrei D. Polyanin, Nikolay A. Kudryashov
 - **Copyright**: Copyright © 2024 Andrei D. Polyanin, Nikolay A. Kudryashov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.13713 (`arXiv:2411.13713v1`); arXiv nlin.SI (2024); preprint of *Chaos, Solitons & Fractals*, 2025, Vol. 191, 115822, doi: `10.1016/j.chaos.2024.115822`
+- **Source**: https://arxiv.org/abs/2411.13713 (`arXiv:2411.13713v2`); arXiv nlin.SI (2024); preprint of *Chaos, Solitons & Fractals*, 2025, Vol. 191, 115822, doi: `10.1016/j.chaos.2024.115822`
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Scope
 
-All formalized definitions, reductions, exact closed-form solutions, and quadrature theorems are proved in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2411_13713`. The compiled source (`main.tex`, `arXiv:2411.13713v1`) investigates the general nonlinear Schrödinger equation
+All formalized definitions, reductions, exact closed-form solutions, and quadrature theorems are proved in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2411_13713`. The compiled source (`main.tex`, `arXiv:2411.13713v2`) investigates the general nonlinear Schrödinger equation
 $$i u_t + [f(|u|) u]_{xx} + g(|u|) u = 0$$
 with arbitrary dispersion `f` and potential `g`, transforming it to a coupled real PDE system via polar coordinates and deriving closed-form solutions via functional constraints, the splitting principle, generalized separation of variables, quadrature integration, and nonlinear wave superpositions. No external conjectures or custom axioms are introduced.
 

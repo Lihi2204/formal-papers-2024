@@ -1,13 +1,15 @@
-# Almost Perfect Mutually Unbiased Bases that are Sparse (`arXiv:2402.03964v1`)
+# Almost Perfect Mutually Unbiased Bases that are Sparse (`arXiv:2402.03964v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, combinatorial constructions, intermediate
-lemmas, main theorems, corollaries, and worked examples of `arXiv:2402.03964v1` inside
+lemmas, main theorems, corollaries, and worked examples of `arXiv:2402.03964v2` inside
 `namespace Papers.arxiv_2402_03964`.
 
 ## Formalization Notes
 
 Source inspected: Ajeet Kumar, Subhamoy Maitra, and Somjit Roy, *"Almost Perfect Mutually Unbiased
-Bases that are Sparse"*, `arXiv:2402.03964v1` (`main.tex`).
+Bases that are Sparse"*, `arXiv:2402.03964v2` (`main.tex`).
 
 ### 1. Section 5.1, Corollary 2 (, `main.tex` lines 761–764; prose line 759)
 
@@ -51,7 +53,7 @@ Bases that are Sparse"*, `arXiv:2402.03964v1` (`main.tex`).
 - **Title**: *Almost Perfect Mutually Unbiased Bases that are Sparse*
 - **Author(s)**: Ajeet Kumar, Subhamoy Maitra, Somjit Roy
 - **Copyright**: Copyright © 2024 Ajeet Kumar, Subhamoy Maitra, Somjit Roy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.03964 (`arXiv:2402.03964v1`); arXiv cs.DM (2024)
+- **Source**: https://arxiv.org/abs/2402.03964 (`arXiv:2402.03964v2`); arXiv cs.DM (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -66,7 +68,7 @@ Bases that are Sparse"*, `arXiv:2402.03964v1` (`main.tex`).
   $m \equiv 1 \pmod 4$.
 - **Informal future-work remarks**: The open combinatorial problem on $d = q^2 - e^2$ in Section 5.3
   and the heuristic prime-density remarks in Section 6 are prose discussion rather than proved
-  claims in `arXiv:2402.03964v1`.
+  claims in `arXiv:2402.03964v2`.
 - **Formalization notes**: Section 5.1, Corollary 2 writes $q + 1$ bases where Theorem 2
   gives $N(q) + 1 = q$; see `## Formalization Notes` for details and the formal counterexample at
   $(q, e, d) = (5, 1, 20)$.

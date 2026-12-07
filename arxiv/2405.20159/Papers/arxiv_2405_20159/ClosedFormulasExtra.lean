@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siki Wang, Helen Wong, "Fast Algorithm for
-   Multiplication on the Skein Algebra of One-hole Torus", arXiv:2405.20159v1,
+   Multiplication on the Skein Algebra of One-hole Torus", arXiv:2405.20159v2,
    https://arxiv.org/abs/2405.20159, DOI: https://doi.org/10.1080/10586458.2025.2483946.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,10 +20,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Proposition `\label{p=2q}`, Example `\label{ex:10401}`, and $S$-Chebyshev Remark
+# Proposition 4.3, Example 2.6, and $S$-Chebyshev Remark
 
 This module completes Section 4 and Example 2.6 of Siki Wang and Helen Wong,
-*Fast Algorithm for Multiplication on the Skein Algebra of One-hole Torus* (`arXiv:2405.20159v1`),
+*Fast Algorithm for Multiplication on the Skein Algebra of One-hole Torus* (`arXiv:2405.20159v2`),
 inside `namespace Papers.arxiv_2405_20159`.
 
 ## Main declarations
@@ -51,7 +51,7 @@ open scoped MatrixGroups
 
 variable {R : Type*} [CommRing R]
 
-/-! ### Section 4.3: Proposition `\label{p=2q}` -/
+/-! ### Section 4.3: Proposition 4.3 -/
 
 private def gammaTwoOne : SL(2, ℤ) :=
   ⟨!![1, -1; -1, 2], by rw [Matrix.det_fin_two]; simp [Matrix.of_apply]⟩
@@ -151,7 +151,7 @@ private lemma pTwoQFormula_eq_sum_range (A : Rˣ) (q : ℕ) :
   rw [Finset.mem_range] at hj
   rw [pTwoQCoeff, ite_eq_left (by omega), zero_smul]
 
-/-- Proposition `\label{p=2q}` (L681): for all $q \in \mathbb{N}$ ($q \ge 1$ in the source, and
+/-- Proposition 4.3 (L681): for all $q \in \mathbb{N}$ ($q \ge 1$ in the source, and
 $0 = 0$ at $q = 0$),
 $D\binom{2q\ 0}{q\ 1} = \sum_{k=1}^{\lfloor (q+1)/2 \rfloor} [2k - 1]_{A^4}
 \binom{2(q - 2k + 1)}{q - 2k + 1}_{T'}$. -/
@@ -378,7 +378,7 @@ theorem discrepancy_2q_q_0_1 (A : Rˣ) (q : ℕ) :
               rw [pTwoQCoeff, ite_eq_right (by omega)]
             rw [ite_eq_left hlt, hm1, hm2]; ring
 
-/-! ### Example `\label{ex:10401}` (L286) and Exponent Erratum Counterexample -/
+/-! ### Example 2.6 (L286) and Exponent Erratum Counterexample -/
 
 private lemma unit_zpow_mul (A : Rˣ) (a b : ℤ) :
     (A ^ a : Rˣ).val * (A ^ b : Rˣ).val = (A ^ (a + b) : Rˣ).val := by
@@ -581,7 +581,7 @@ private lemma discrepancy_8_3_0_1 (A : Rˣ) :
   rw [h1c, show (2 : ℤ) + (-2 + -2) = -2 by rfl, show (2 : ℤ) + (-2 + 2) = 2 by rfl]
   abel
 
-/-- Example `\label{ex:10401}` (L286, corrected exponent $+6$ on $\binom{6}{3}_T$):
+/-- Example 2.6 (L286, corrected exponent $+6$ on $\binom{6}{3}_T$):
 over any commutative ring $R$ and unit $A \in R^\times$,
 $D\binom{10\ 0}{4\ 1} = A^{-2} \binom{8}{3}_T + A^{6} [2]_{A^4} \binom{6}{3}_T +
 A^{-4} [2]_{A^4} \binom{4}{1}_T + A^2 (\eta + [4]_{A^4}) \binom{2}{1}_T$.
@@ -662,7 +662,7 @@ theorem ex_10401_corrected (A : Rˣ) :
   rw [h41_coeff]
   abel
 
-/-- **Erratum counterexample (Example `\label{ex:10401}`, L287)**:
+/-- **Erratum counterexample (Example 2.6, L287)**:
 the source prints $A^{-6} [2]_{A^4} \binom{6}{3}_T$ instead of $A^{+6} [2]_{A^4} \binom{6}{3}_T$.
 Over `LaurentPolynomial ℤ` with `A = LaurentPolynomial.genericUnit ℤ`, the printed RHS differs
 from `discrepancy A 10 4 0 1` at the $(0, (6, 3))$-coordinate ($A^8 + A^4 \neq A^{-4} + A^{-8}$). -/

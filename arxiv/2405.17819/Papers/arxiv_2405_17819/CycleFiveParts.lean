@@ -44,17 +44,17 @@ Section 1 and Section 3).
 ## Source correspondence
 
 - **Section 1, lines 179–186**: `AreComplete`, `AreAnticomplete`, `bigVerts`.
-- **Section 3, Lemma `\ref{Vpart}` (lines 234–251)**: `ncard_neighborSet_inter_range_le_three`,
+- **Section 3, Lemma 1 (lines 234–251)**: `ncard_neighborSet_inter_range_le_three`,
   `setA`–`setT`, `univ_eq_cycleFive_partition`.
-- **Section 3, Lemma `\ref{ato}` (lines 255–280)**: `ato_O1`–`ato_O4`.
-- **Section 3, Lemma `\ref{lem:YZ}` (lines 283–326)**: `lem_YZ_M1`–`lem_YZ_M8`.
+- **Section 3, Lemma 2 (lines 255–280)**: `ato_O1`–`ato_O4`.
+- **Section 3, Lemma 3 (lines 283–326)**: `lem_YZ_M1`–`lem_YZ_M8`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_17819
 
@@ -68,7 +68,7 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- Subset `S` is **complete** to `T` in `G` if every vertex of `S` is adjacent to every vertex of
 `T`. -/
-def AreComplete (G : SimpleGraph V) (S T : Set V) : Prop :=
+@[expose] def AreComplete (G : SimpleGraph V) (S T : Set V) : Prop :=
   ∀ ⦃u⦄, u ∈ S → ∀ ⦃v⦄, v ∈ T → G.Adj u v
 
 lemma areComplete_def (G : SimpleGraph V) (S T : Set V) :
@@ -80,7 +80,7 @@ theorem areComplete_iff {S T : Set V} :
 
 /-- Subset `S` is **anticomplete** to `T` in `G` if no edge of `G` has one endpoint in `S` and the
 other in `T`. -/
-def AreAnticomplete (G : SimpleGraph V) (S T : Set V) : Prop :=
+@[expose] def AreAnticomplete (G : SimpleGraph V) (S T : Set V) : Prop :=
   ∀ ⦃u⦄, u ∈ S → ∀ ⦃v⦄, v ∈ T → ¬ G.Adj u v
 
 lemma areAnticomplete_def (G : SimpleGraph V) (S T : Set V) :
@@ -330,43 +330,43 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- `A_i` around an induced 5-cycle `c`: vertices outside `c` whose unique neighbor on `c` is
 `c i`. -/
-def setA (c : cycleGraph 5 ↪g G) (i : Fin 5) : Set V :=
+@[expose] def setA (c : cycleGraph 5 ↪g G) (i : Fin 5) : Set V :=
   {u : V | u ∉ Set.range c ∧ ∀ j : Fin 5, G.Adj u (c j) ↔ j = i}
 
 /-- `B_i` around an induced 5-cycle `c`: vertices outside `c` whose neighbors on `c` are `c i` and
 `c (i + 1)`. -/
-def setB (c : cycleGraph 5 ↪g G) (i : Fin 5) : Set V :=
+@[expose] def setB (c : cycleGraph 5 ↪g G) (i : Fin 5) : Set V :=
   {u : V | u ∉ Set.range c ∧ ∀ j : Fin 5, G.Adj u (c j) ↔ j = i ∨ j = i + 1}
 
 /-- `X_i` around an induced 5-cycle `c`: vertices outside `c` whose neighbors on `c` are
 `c (i - 1)` and `c (i + 1)`. -/
-def setX (c : cycleGraph 5 ↪g G) (i : Fin 5) : Set V :=
+@[expose] def setX (c : cycleGraph 5 ↪g G) (i : Fin 5) : Set V :=
   {u : V | u ∉ Set.range c ∧ ∀ j : Fin 5, G.Adj u (c j) ↔ j = i - 1 ∨ j = i + 1}
 
 /-- `Y_i` around an induced 5-cycle `c`: vertices outside `c` whose neighbors on `c` are
 `c (i - 1)`, `c i`, and `c (i + 1)`. -/
-def setY (c : cycleGraph 5 ↪g G) (i : Fin 5) : Set V :=
+@[expose] def setY (c : cycleGraph 5 ↪g G) (i : Fin 5) : Set V :=
   {u : V | u ∉ Set.range c ∧ ∀ j : Fin 5, G.Adj u (c j) ↔ j = i - 1 ∨ j = i ∨ j = i + 1}
 
 /-- `Z_i` around an induced 5-cycle `c`: vertices outside `c` whose neighbors on `c` are
 `c (i - 2)`, `c i`, and `c (i + 2)`. -/
-def setZ (c : cycleGraph 5 ↪g G) (i : Fin 5) : Set V :=
+@[expose] def setZ (c : cycleGraph 5 ↪g G) (i : Fin 5) : Set V :=
   {u : V | u ∉ Set.range c ∧ ∀ j : Fin 5, G.Adj u (c j) ↔ j = i - 2 ∨ j = i ∨ j = i + 2}
 
 /-- `T` around an induced 5-cycle `c`: vertices outside `c` with no neighbors on `c`. -/
-def setT (c : cycleGraph 5 ↪g G) : Set V :=
+@[expose] def setT (c : cycleGraph 5 ↪g G) : Set V :=
   {u : V | u ∉ Set.range c ∧ ∀ j : Fin 5, ¬ G.Adj u (c j)}
 
 /-- `A = ⋃ i, A_i`. -/
-def unionA (c : cycleGraph 5 ↪g G) : Set V := ⋃ i : Fin 5, setA c i
+@[expose] def unionA (c : cycleGraph 5 ↪g G) : Set V := ⋃ i : Fin 5, setA c i
 /-- `B = ⋃ i, B_i`. -/
-def unionB (c : cycleGraph 5 ↪g G) : Set V := ⋃ i : Fin 5, setB c i
+@[expose] def unionB (c : cycleGraph 5 ↪g G) : Set V := ⋃ i : Fin 5, setB c i
 /-- `X = ⋃ i, X_i`. -/
-def unionX (c : cycleGraph 5 ↪g G) : Set V := ⋃ i : Fin 5, setX c i
+@[expose] def unionX (c : cycleGraph 5 ↪g G) : Set V := ⋃ i : Fin 5, setX c i
 /-- `Y = ⋃ i, Y_i`. -/
-def unionY (c : cycleGraph 5 ↪g G) : Set V := ⋃ i : Fin 5, setY c i
+@[expose] def unionY (c : cycleGraph 5 ↪g G) : Set V := ⋃ i : Fin 5, setY c i
 /-- `Z = ⋃ i, Z_i`. -/
-def unionZ (c : cycleGraph 5 ↪g G) : Set V := ⋃ i : Fin 5, setZ c i
+@[expose] def unionZ (c : cycleGraph 5 ↪g G) : Set V := ⋃ i : Fin 5, setZ c i
 
 lemma setA_def (c : cycleGraph 5 ↪g G) (i : Fin 5) :
     setA c i = {u : V | u ∉ Set.range c ∧ ∀ j : Fin 5, G.Adj u (c j) ↔ j = i} := rfl
@@ -490,7 +490,7 @@ inductive CycleFivePart : Type
   deriving DecidableEq
 
 /-- Set assigned to each of the 26 `CycleFivePart` indices. -/
-def cycleFivePartSet (c : cycleGraph 5 ↪g G) : CycleFivePart → Set V
+@[expose] def cycleFivePartSet (c : cycleGraph 5 ↪g G) : CycleFivePart → Set V
   | .cycle => Set.range c | .partA i => setA c i | .partB i => setB c i | .partX i => setX c i
   | .partY i => setY c i | .partZ i => setZ c i | .partT => setT c
 
@@ -1004,7 +1004,7 @@ theorem ato_O4 (hG : IsP2P3GemFree G) (c : cycleGraph 5 ↪g G) (i : Fin 5) :
 
 /-- Vertices of `S` having at least one neighbor in `S` (equivalently, vertices belonging to a big
 component of `G.induce S`). -/
-def bigVerts (G : SimpleGraph V) (S : Set V) : Set V := {u ∈ S | ∃ v ∈ S, G.Adj u v}
+@[expose] def bigVerts (G : SimpleGraph V) (S : Set V) : Set V := {u ∈ S | ∃ v ∈ S, G.Adj u v}
 lemma bigVerts_def (G : SimpleGraph V) (S : Set V) :
     bigVerts G S = {u ∈ S | ∃ v ∈ S, G.Adj u v} := rfl
 @[simp, grind =] lemma mem_bigVerts {S : Set V} {u : V} :

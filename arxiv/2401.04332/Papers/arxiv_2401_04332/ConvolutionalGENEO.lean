@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiaxing He, Bingzhe Hou, Tieru Wu, Yue Xin,
    "Mix-GENEO: A Flexible Filtration for Multiparameter Persistent Homology Detects Digital
-   Images", arXiv:2401.04332 (v1), https://arxiv.org/abs/2401.04332v1. Original paper copyright
+   Images", arXiv:2401.04332 (v3), https://arxiv.org/abs/2401.04332v3. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Measure.Haar.InnerProductSpace
 
 Continuous radial convolutional GENEO constructions on `ℝ²` from Jiaxing He, Bingzhe Hou, Tieru
 Wu, and Yue Xin, *Mix-GENEO: A Flexible Filtration for Multiparameter Persistent Homology Detects
-Digital Images* (`arXiv:2401.04332v1`), with genuine-carrier counterexamples and sharp repairs,
+Digital Images* (`arXiv:2401.04332v3`), with genuine-carrier counterexamples and sharp repairs,
 formalized under standard Lean axioms.
 
 ## Main declarations
@@ -48,12 +48,12 @@ formalized under standard Lean axioms.
 
 ## Source correspondence
 
-- `sn-article_Mix.tex` (`arXiv:2401.04332v1`), Section 3.2
+- `sn-article_Mix.tex` (`arXiv:2401.04332v3`), Section 3.2
   ("Representation on Discrete Function Spaces", lines 473–486).
 
 ## Formalization Notes
 
-Section 3.2 (`arXiv:2401.04332v1`, lines 475–486) has three statement discrepancies:
+Section 3.2 (`arXiv:2401.04332v3`, lines 475–486) has three statement discrepancies:
 1. Line 476 omits the square on `t - \tau^i` in `g_{\tau^i}(t)` (and line 479 omits superscript
    `i` on `a_j^i`); both `gaussian1D` and `compiledKernel1D` are formalized and proved integrable.
 2. Line 483 divides by `\|G_p^i\|_{L^1}` for `p_i \in S` without `\|G_p^i\|_{L^1} \neq 0`;

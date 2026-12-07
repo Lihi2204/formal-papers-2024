@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yaogan Mensah, "Vector Fourier analysis on
-   compact groups and Assiamoua spaces", arXiv:2410.15211 (v1), https://arxiv.org/abs/2410.15211v1.
+   compact groups and Assiamoua spaces", arXiv:2410.15211 (v2), https://arxiv.org/abs/2410.15211v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -84,8 +84,8 @@ and transposed-inversion statements.
 
 ## Formalization Notes
 
-* Section 4, Theorem 4.4 (`arXiv:2410.15211v1`, lines 158–161): Section 4 takes `A` to be an
-  arbitrary complex Banach space (`arXiv:2410.15211v1`, line 114), and Theorem 4.4 states that
+* Section 4, Theorem 4.4 (`arXiv:2410.15211v2`, lines 158–161): Section 4 takes `A` to be an
+  arbitrary complex Banach space (`arXiv:2410.15211v2`, line 114), and Theorem 4.4 states that
   $f \mapsto \widehat{f}$ is an isometry from $L^2(G, A)$ onto $\mathscr{S}_2(\widehat{G}, A)$
   without assuming that `A` is a Hilbert space. Taking $G = \mathbb{Z}/2\mathbb{Z}$
   (`Multiplicative (ZMod 2)` with the discrete topology) and $A = \ell^1_2$
@@ -93,7 +93,7 @@ and transposed-inversion statements.
   $\|f\|_{L^2(G, A)} = 1$ whereas $\|\widehat{f}\|_{\mathscr{S}_2(\widehat{G}, A)}^2 \ge 3/2 > 1$;
   see `erratum_plancherel_non_hilbert_counterexample`. The formalization restricts
   `vectorPlancherelEquiv` and `hasSum_vectorFourier_l2` to complex Hilbert spaces `A`.
-* Section 4, line 160 (`arXiv:2410.15211v1`): First, the displayed inversion formula omits the
+* Section 4, line 160 (`arXiv:2410.15211v2`): First, the displayed inversion formula omits the
   basis arguments $(\xi_i^\sigma, \xi_j^\sigma)$ to $\widehat{f}(\sigma)$; applying
   $\widehat{f}(\sigma)$ to the transposed pair $(\xi_j^\sigma, \xi_i^\sigma)$ appearing in lines
   135, 182, 212, 223, and 234 fails on non-abelian compact groups such as $S_3$

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomasz Bochacik, Paweł Przybyłowicz,
    "Convergence and stability of randomized implicit two-stage Runge-Kutta schemes",
-   arXiv:2404.19059, https://arxiv.org/abs/2404.19059v1, DOI:
+   arXiv:2404.19059, https://arxiv.org/abs/2404.19059v3, DOI:
    https://doi.org/10.1007/s10543-024-01050-9. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import TauCeti.Probability.Independence.InfinitePi
 # Stiff Test IVP `(T)` and Joint Non-Vacuity Witness
 
 Formalizes the 1-dimensional Euclidean-space realization of the stiff linear test problem `(T)`
-from Section 4 of Bochacik–Przybyłowicz (`arXiv:2404.19059v1`) and
+from Section 4 of Bochacik–Przybyłowicz (`arXiv:2404.19059v3`) and
 constructs an explicit completed infinite-product probability space witnessing `IsUniformIID`,
 `IsODESolution`, `IsS1Sol`, `IsS2Sol`, the maximal `L^2` error bounds of Theorems 1 and 2, and
 stability/instability points across `regionMS` and `regionAS`.
@@ -44,7 +44,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2404.19059v1`), Section 4
+- `main.tex` (`arXiv:2404.19059v3`), Section 4
   (`\label{sec:experiments}`, L673–685).
 
 ## Formalization Notes

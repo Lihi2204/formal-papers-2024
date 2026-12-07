@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Sarah K. Schaumann, Abhishake Kundu, Juan
    C. Pina-Pardo, Matthias Winkenbach, Ricardo A. Gatica, Stephan M. Wagner, Timothy I. Matis,
    "The flying sidekick traveling salesman problem with multiple drops: A simple and effective
-   heuristic approach", arXiv:2403.18091 (v1), https://arxiv.org/abs/2403.18091. Original paper
+   heuristic approach", arXiv:2403.18091 (v4), https://arxiv.org/abs/2403.18091. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2403_18091.TourSearch
 
 Exact planar Euclidean witnesses and kernel-verified counterexamples for the Flying Sidekick
 Traveling Salesman Problem with Multiple Drops (FSTSP-MD) and Multi-Drop Shortest Path Problem
-(MD-SPP), from Schaumann et al. (`arXiv:2403.18091v1`), proved under standard Lean axioms.
+(MD-SPP), from Schaumann et al. (`arXiv:2403.18091v4`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -74,13 +74,13 @@ Traveling Salesman Problem with Multiple Drops (FSTSP-MD) and Multi-Drop Shortes
 
 ## Formalization notes
 
-- **Carried transit $k = i$ in `\label{c_ij}` (`arXiv:2403.18091v1`)**:
+- **Carried transit $k = i$ in `\label{c_ij}` (`arXiv:2403.18091v4`)**:
   `literalEq2_empty_on_singleCustomer_longEdge` exhibits a planar Euclidean instance (`n = 1`,
   depot `(0, 0)`, customer `(10, 0)`, truck speed `1`, drone speed `2`, `D = 1`, `E = 2`) where no
   `k : Fin 3` satisfies `IsLiteralEq2PartitionNode` on `(0, 1)`, whereas `IsPartitionNode`
   includes the carried transit `k = 0` and yields `mdSppOptimalCompletionTime = 20`.
 - **Depot-to-depot sortie endpoints in `\label{sec:problem_definition}` vs. `\label{alg:1}`
-  (`arXiv:2403.18091v1`)**: `depot_roundtrip_sortie_optimal_on_singleCustomer` exhibits a planar
+  (`arXiv:2403.18091v4`)**: `depot_roundtrip_sortie_optimal_on_singleCustomer` exhibits a planar
   Euclidean instance (`n = 1`, depot `(0, 0)`, customer `(1, 0)`, truck speed `1`, drone speed `2`,
   `D = 1`, `E = 10`) where `[⟨0, 1, 2⟩]` is a shortest tour partition achieving completion time
   `1 < 2`, while both `tspTourLoc 1 0` and `tspTourLoc 1 2` denote depot `0`.

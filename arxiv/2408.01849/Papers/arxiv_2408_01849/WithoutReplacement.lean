@@ -463,8 +463,9 @@ theorem uniform_map_decode_eq_sampleWithReplacement {α : Type*}
   rw [uniform_map_decode_eq_uniformOfFinset T hdisj,
     sampleWithReplacement_countWeight_eq_uniform T hdisj]
 
-/-- Concrete full-cycle modular PRNG permutation `j ↦ (a * j + c) mod N` on `Fin N` whenever
-`Nat.Coprime a N` (`main.tex:733`). -/
+/-- Concrete modular affine PRNG permutation `j ↦ (a * j + c) mod N` on `Fin N` whenever
+`Nat.Coprime a N` (`main.tex:733`). When `a = 1` and `Nat.Coprime c N`, iterating this permutation
+gives a full-cycle enumeration of `Fin N` (see `modularCyclePerm_one_fullCycle`). -/
 noncomputable def modularCyclePerm (N a c : ℕ) (hN : 0 < N) (ha : Nat.Coprime a N) :
     Equiv.Perm (Fin N) :=
   let f : Fin N → Fin N := fun j ↦ ⟨(a * j.val + c) % N, Nat.mod_lt _ hN⟩
@@ -477,15 +478,57 @@ noncomputable def modularCyclePerm (N a c : ℕ) (hN : 0 < N) (ha : Nat.Coprime 
     exact Fin.ext <| by
       rwa [Nat.ModEq, Nat.mod_eq_of_lt i.isLt, Nat.mod_eq_of_lt j.isLt] at hijCong
 
-/-- Full-cycle PRNG decoding (`main.tex:733`): applying `decode F` to any permutation
-`π : Equiv.Perm (Fin |F|)` (such as `modularCyclePerm`) enumerates every valid BCFL parse tree
-without repetition. -/
+private lemma modularCyclePerm_one_iterate (N c : ℕ) (hN : 0 < N) (j₀ : Fin N) (k : ℕ) :
+    ((modularCyclePerm N 1 c hN (Nat.coprime_one_left N))^[k] j₀).val =
+      (j₀.val + k * c) % N := by
+  induction k with
+  | zero => simp [Nat.mod_eq_of_lt j₀.isLt]
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    change (1 * ((modularCyclePerm N 1 c hN (Nat.coprime_one_left N))^[k] j₀).val + c) % N =
+      (j₀.val + (k + 1) * c) % N
+    rw [one_mul, ih, Nat.mod_add_mod, Nat.add_mul, one_mul, Nat.add_assoc]
+
+/-- Full-cycle orbit property for `modularCyclePerm N 1 c` (`main.tex:733`): whenever
+`Nat.Coprime c N`, iterating `j ↦ (j + c) mod N` for `k = 0, ..., N - 1` from any seed `j₀`
+visits every element of `Fin N` bijectively. -/
+theorem modularCyclePerm_one_fullCycle (N c : ℕ) (hN : 0 < N) (hc : Nat.Coprime c N)
+    (j₀ : Fin N) :
+    Function.Bijective
+      (fun k : Fin N ↦ (modularCyclePerm N 1 c hN (Nat.coprime_one_left N))^[k.val] j₀) := by
+  refine Finite.injective_iff_bijective.mp fun k₁ k₂ hk ↦ ?_
+  have hval := congrArg Fin.val hk
+  rw [modularCyclePerm_one_iterate, modularCyclePerm_one_iterate] at hval
+  have hcong : j₀.val + k₁.val * c ≡ j₀.val + k₂.val * c [MOD N] := hval
+  have hmul : k₁.val * c ≡ k₂.val * c [MOD N] := Nat.ModEq.add_left_cancel' j₀.val hcong
+  have hkCong : k₁.val ≡ k₂.val [MOD N] := Nat.ModEq.cancel_right_of_coprime hc.symm hmul
+  exact Fin.ext <| by
+    rwa [Nat.ModEq, Nat.mod_eq_of_lt k₁.isLt, Nat.mod_eq_of_lt k₂.isLt] at hkCong
+
+/-- Permutation PRNG decoding (`main.tex:733`): applying `decode F` to any permutation
+`π : Equiv.Perm (Fin |F|)` (or iterating a full-cycle PRNG via `decode_fullCycle_bijective`)
+enumerates every valid BCFL parse tree without repetition. -/
 theorem decode_perm_bijective {T : Type*} [DecidableEq T]
     (G : ChomskyNormalFormGrammar T) [DecidableEq G.NT] {n : ℕ} (hn : 0 < n)
     (σ : Fin n → Option T) {F : ParseForest (ForestSym T G.NT)}
     (hF : bcflForest G σ = some F) (π : Equiv.Perm (Fin F.treeCount)) :
     Function.Bijective (fun j : Fin F.treeCount ↦ bcflTreeEquiv G hn σ hF (π j)) :=
   (bcflTreeEquiv G hn σ hF).bijective.comp π.bijective
+
+/-- Full-cycle PRNG enumeration (`main.tex:733`): iterating `j ↦ (j + c) mod |F|` with
+`Nat.Coprime c |F|` from any seed `j₀` and lazily decoding via `bcflTreeEquiv` visits every valid
+BCFL parse tree bijectively without repetition. -/
+theorem decode_fullCycle_bijective {T : Type*} [DecidableEq T]
+    (G : ChomskyNormalFormGrammar T) [DecidableEq G.NT] {n c : ℕ} (hn : 0 < n)
+    (σ : Fin n → Option T) {F : ParseForest (ForestSym T G.NT)}
+    (hF : bcflForest G σ = some F) (hc : Nat.Coprime c F.treeCount)
+    (j₀ : Fin F.treeCount) :
+    Function.Bijective (fun k : Fin F.treeCount ↦
+      bcflTreeEquiv G hn σ hF
+        ((modularCyclePerm F.treeCount 1 c F.treeCount_pos
+          (Nat.coprime_one_left F.treeCount))^[k.val] j₀)) :=
+  (bcflTreeEquiv G hn σ hF).bijective.comp
+    (modularCyclePerm_one_fullCycle F.treeCount c F.treeCount_pos hc j₀)
 
 /-- Exact uniform sampling **without replacement** of `k` distinct parse trees
 (`main.tex:702,733`): sampling a uniform `k`-injection `Fin k ↪ Fin |F|` and lazily decoding it

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir I. Danilov, "Sequential choice
-   functions and stability problems", arXiv:2401.00748 (v1), https://arxiv.org/abs/2401.00748v1.
+   functions and stability problems", arXiv:2401.00748 (v2), https://arxiv.org/abs/2401.00748v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -52,14 +52,14 @@ stable systems under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 3 of `arXiv:2401.00748v1` (`sequent-3.tex`, lines 144–159):
+* Section 3 of `arXiv:2401.00748v2` (`sequent-3.tex`, lines 144–159):
   - Network frame, participant sets `P(e)`, agent contract sets `E(a)`, Plott stability problems,
     and linear/sequential/cardinally-monotone agents (`Frame`, `Problem`, `IsLinearAgent`,
     `IsSequentialAgent`, `IsCardinallyMonotoneAgent`).
   - Definition of stability (`IsAcceptableFor`, `IsDesirableFor`, `IsBlocking`, `IsStable`,
     `isStable_iff_forall_mem_of_desirable`) and bipartite framing (`Frame.IsBipartite`,
     `Frame.IsBipartite.isBlocking_iff`).
-* Section 4 of `arXiv:2401.00748v1` (`sequent-3.tex`,
+* Section 4 of `arXiv:2401.00748v2` (`sequent-3.tex`,
   lines 278, 286, 307–318):
   - Set `St(I)` of stable contract systems (`StableSystem`).
   - Non-interacting workers `|P(e) ∩ W| ≤ 1` (`Frame.WorkersNonInteracting`,

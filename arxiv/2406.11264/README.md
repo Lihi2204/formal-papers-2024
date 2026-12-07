@@ -1,5 +1,7 @@
 # Input-to-State Stabilization of 1-D Parabolic PDEs under Output Feedback Control (`arXiv:2406.11264`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yongchun Bi, Jun Zheng, and Guchuan Zhu, *"Input-to-State Stabilization of 1-D Parabolic PDEs under Output Feedback Control"* (`arXiv:2406.11264`, 2024-06-17, `ISS_Dirichlet_arxiv_0617.tex`).
 
 All declarations live in `namespace Papers.arxiv_2406_11264` and are proved cleanly with zero `sorry`s under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external `megatheorem` axioms.
@@ -9,7 +11,7 @@ All declarations live in `namespace Papers.arxiv_2406_11264` and are proved clea
 - **Title**: *Input-to-State Stabilization of 1-D Parabolic PDEs under Output Feedback Control*
 - **Author(s)**: Yongchun Bi, Jun Zheng, Guchuan Zhu
 - **Copyright**: Copyright © 2024 Yongchun Bi, Jun Zheng, Guchuan Zhu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.11264 (`arXiv:2406.11264`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2406.11264 (`arXiv:2406.11264v1`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

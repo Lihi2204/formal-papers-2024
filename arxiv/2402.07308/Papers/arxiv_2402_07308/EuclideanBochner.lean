@@ -13,7 +13,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Harald Hanche-Olsen and Helge Holden,
-"The Aubin-Lions-Dubinskii theorems on compactness in Bochner spaces", arXiv:2402.07308 (v1),
+"The Aubin-Lions-Dubinskii theorems on compactness in Bochner spaces", arXiv:2402.07308 (v2),
 https://arxiv.org/abs/2402.07308 (published in Pure and Applied Functional Analysis, Vol. 9,
 No. 5, pp. 1133-1144, 2024). Original paper copyright (c) 2024 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ import TauCeti.MeasureTheory.Constructions.EuclideanSpace
 # Compactness for Bochner Spaces Based on Euclidean Spaces
 
 This module formalizes Section 2 of Harald Hanche-Olsen and Helge Holden,
-*"The Aubin–Lions–Dubinskiĭ theorems on compactness in Bochner spaces"* (`arXiv:2402.07308v1`).
+*"The Aubin–Lions–Dubinskiĭ theorems on compactness in Bochner spaces"* (`arXiv:2402.07308v2`).
 
 Starting from the Pettis measurability characterization on arbitrary measure spaces (and its
 equivalence with almost everywhere limits of finite-measure simple functions on `σ`-finite measure
@@ -91,35 +91,35 @@ spaces), we specialize Bochner `Lᵖ` compactness to Euclidean spaces `ℝᵈ` m
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.07308v1`), Section 2:
+Corresponds to `main.tex` (`arXiv:2402.07308v2`), Section 2:
 * Section 2 overview (lines 297–335) —
   `aestronglyMeasurable_iff_weaklyMeasurable_and_separableRange`,
   `aefinStronglyMeasurable_iff_weaklyMeasurable_and_separableRange` (together with Mathlib's
   `Lp.completeSpace`, `Lp.simpleFunc.dense`, and `norm_integral_le_integral_norm`).
-* `\label{def:Lp-ev}` — `isLpEquivanishing_euclidean_iff`,
+* Definition 2.1 (`main.tex:365–373`) — `isLpEquivanishing_euclidean_iff`,
   `TotallyBounded.isLpEquivanishing_euclidean`.
-* `\label{def:Lp-ec}` — `isLpEquicontinuous_euclidean_iff`,
+* Definition 2.2 (`main.tex:375–381`) — `isLpEquicontinuous_euclidean_iff`,
   `TotallyBounded.isLpEquicontinuous_euclidean`.
-* `\label{def:tbm}` — `isTotallyBoundedInMean_euclidean_iff`,
+* Definition 2.3 (`main.tex:388–393`) — `isTotallyBoundedInMean_euclidean_iff`,
   `TotallyBounded.isTotallyBoundedInMean_euclidean`.
-* `\label{thm:kras}` — `totallyBounded_bochner_euclidean_iff`.
-* `\label{lemma:tb}` — `totallyBounded_metric_of_approx`.
+* Theorem 2.4 (`main.tex:408–414`) — `totallyBounded_bochner_euclidean_iff`.
+* Lemma 2.5 (`main.tex:421–429`) — `totallyBounded_metric_of_approx`.
 * Definitions 2.6 & lines 530–548 — `GaugedCone.isCompact_closure_sublevel_iff_of_pos`,
   `GaugedCone.IsCompactlyGauged.exists_unitRescaledCone`,
   `exists_upperHalfPlane_nonMeasurable_gauge`.
-* `\label{thm:ccc}` — `totallyBounded_euclidean_of_compactlyGaugedCone`.
-* `\label{def:u-int}`, `\label{lemma:uix}` —
+* Theorem 2.7 (`main.tex:551–558`) — `totallyBounded_euclidean_of_compactlyGaugedCone`.
+* Definition 2.8 (`main.tex:562–568`), Lemma 2.11 (`main.tex:599–604`) —
   `TotallyBounded.isUniformlyLpIntegrable_bochner`,
   `isUniformlyLpIntegrable_euclidean_of_isBounded`,
   `exists_setIntegral_norm_rpow_lt_euclidean_of_isUniformlyLpIntegrable`.
-* `\label{lemma:cone-ehrling}` — `exists_norm_sub_le_of_no_zero_limit`,
+* Lemma 2.12 (`main.tex:682–695`) — `exists_norm_sub_le_of_no_zero_limit`,
   `exists_norm_sub_le_of_cone_in_inter`.
-* `\label{thm:cjl+}` — `totallyBounded_euclidean_cjl`,
+* Theorem 2.13 (`main.tex:729–741`) — `totallyBounded_euclidean_cjl`,
   `exists_nontrivial_euclidean_cjl_witness`.
 
 ## Formalization Notes
 
-None. (In `\label{lemma:cone-ehrling}`, evaluating `⦀u - v⦀_Y` uses the standing context
+None. (In Lemma 2.12, evaluating `⦀u - v⦀_Y` uses the standing context
 `X ⊂ B ∩ Y` noted at line 667; we provide both the assumption-free relation form
 `exists_norm_sub_le_of_no_zero_limit` valid for arbitrary `X ⊂ B` whenever `u - v ∈ B ∩ Y`, and the
 cone-in-intersection form `exists_norm_sub_le_of_cone_in_inter`.)

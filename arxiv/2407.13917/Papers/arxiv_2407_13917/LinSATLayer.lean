@@ -64,7 +64,7 @@ systems, and entropic regularization KKT analysis of Wang, Zhang, Guo, Chen, Yan
 
 Formalizes `arXiv:2407.13917v1` (`example_paper.tex`):
 - Section 1, Eq. (1): positive linear constraint system.
-- Section 3.3, Eqs. (13)–(17): score matrix encoding,
+- Section 3.3, Eqs. (12)–(16): score matrix encoding,
   packing/covering/equality marginals, and multi-constraint marginal stacking.
 - Appendix C, Eqs. (35a)–(37c) & Eq. (38): entropic regularization
   Lagrangian, KKT stationarity, and temperature-scaled convergence bound.

@@ -45,8 +45,8 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- Lines 517–523 and 747–889 (Section 2.1 and Section 2.2, Theorem 2.7 `\label{productrule}` and
-  Corollary 2.9 `\label{cor:normaltrace_lipschitz_extension}`): continuous representative,
+- Lines 517–523 and 747–889 (Section 2.1 and Section 2.2, Theorem 2.7 Corollary 2.9): continuous
+representative,
   pointwise product, and interior mollification of $W^{1,\infty}(\Omega)$ test functions
   (`w1pTopRep`, `w1pTopConst`, `w1pTopOne`, `w1pTopMul`, `w1pTopOfBoundedLipschitz`,
   `IsStandardMollifier`, `scaledMollifier`, `mollifyOn`) and Radon-measure multiplication
@@ -580,7 +580,7 @@ theorem integral_innerSL_smulVectorMeasure (F : VecM n) {φ : Euc (Fin n) → �
   have hsmul {f : Euc (Fin n) → Euc (Fin n)} (hf : η.Integrable f) :
       F.Integrable (fun x ↦ φ x • f x) :=
     (integrable_smulVectorMeasure_iff F hφ).mp hf
-  by_cases hg : η.Integrable g; swap
+  rcases Classical.em (η.Integrable g) with hg | hg; swap
   · rw [VectorMeasure.integral_undef hg,
       VectorMeasure.integral_undef (mt (integrable_smulVectorMeasure_iff F hφ).mpr hg)]
   have hlint (u : Euc (Fin n) → Euc (Fin n)) :
@@ -605,7 +605,7 @@ theorem integral_innerSL_smulVectorMeasure (F : VecM n) {φ : Euc (Fin n) → �
       hcbm, ← VectorMeasure.integral_continuousLinearMap_comp
         (hφ.integrableOn.integrable_indicator hs)]
     refine VectorMeasure.integral_congr_ae (ae_of_all _ fun x ↦ ?_)
-    by_cases hx : x ∈ s <;> simp [hx]
+    rcases Classical.em (x ∈ s) with hx | hx <;> simp [hx]
   · intro f₁ f₂ _ hf₁ hf₂ h₁ h₂
     simp only [Pi.add_apply, smul_add]
     rw [VectorMeasure.integral_fun_add hf₁ hf₂, h₁, h₂,

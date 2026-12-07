@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Baradaran, L. M. Nieto, S. Zarrinkamar,
    "Dirac Equation with Space Contributions Embedded in a Quantum-Corrected Gravitational
-   Field", arXiv:2408.10598 (v1), https://arxiv.org/abs/2408.10598v1, DOI:
+   Field", arXiv:2408.10598 (v3), https://arxiv.org/abs/2408.10598v3, DOI:
    https://doi.org/10.1016/j.aop.2025.170033. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Analysis.Calculus.Deriv.Polynomial
 # Polynomial Bethe-Ansatz Theorem for Zhang's Differential Equation
 
 This module formalizes the polynomial Bethe-ansatz theorem in Section 3 of Baradaran, Nieto,
-and Zarrinkamar (`arXiv:2408.10598v1`, Ann. Phys. 478, 170033 (2025)): the differential operator
+and Zarrinkamar (`arXiv:2408.10598v3`, Ann. Phys. 478, 170033 (2025)): the differential operator
 `zhangPolyOp` acting on $\mathbb{R}[X]$ for Eq. (3.7), the monic product polynomial `bethePoly`
 from Eq. (3.9), and the exact equivalence between `zhangPolyOp ... (bethePoly roots) = 0` and
 the system of Bethe equations (`IsCorrectedBetheEquations`, `IsBetheRootSystem`).
@@ -43,7 +43,7 @@ the system of Bethe equations (`IsCorrectedBetheEquations`, `IsBetheRootSystem`)
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.10598v1`):
+* `main.tex` (`arXiv:2408.10598v3`):
   - Section `\label{sect:BAEZhang}`: Eqs. `\label{eq332}` (3.7), `\label{ansatZhang}` (3.9),
     `\label{BAEgeneqs}` (3.10), and `\label{BAroots}` (3.11).
 

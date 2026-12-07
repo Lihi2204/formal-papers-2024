@@ -48,7 +48,7 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2405.02462v1` (`ex_article.tex`):
+* `arXiv:2405.02462v2` (`ex_article.tex`):
   * Appendix moment catalog (`\label{sec:identities}`, Identities 28, 29, 30) and Section 4
     (`thm:LSQ`) orthogonal-group invariance and column moments.
 -/

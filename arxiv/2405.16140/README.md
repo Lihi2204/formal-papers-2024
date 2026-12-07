@@ -1,13 +1,15 @@
-# Higher Degree Inexact Model for Optimization Problems (`arXiv:2405.16140v1`)
+# Higher Degree Inexact Model for Optimization Problems (`arXiv:2405.16140v3`)
 
-Lean 4 formalization of *Higher Degree Inexact Model for Optimization Problems* (`arXiv:2405.16140v1`)
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Higher Degree Inexact Model for Optimization Problems* (`arXiv:2405.16140v3`)
 in `namespace Papers.arxiv_2405_16140`, verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero additional axioms or external megatheorems.
 
 ## Formalization Notes
 
 The notes below record minor statement discrepancies, omitted hypotheses, and typographical details
-observed while formalizing `arXiv:2405.16140v1` (*Higher Degree Inexact Model for Optimization
+observed while formalizing `arXiv:2405.16140v3` (*Higher Degree Inexact Model for Optimization
 Problems*, `main_arxiv.tex`) in Lean 4 under standard Lean axioms.
 Each item below is paired with a compiling counterexample on canonical Euclidean carriers satisfying
 the standing assumptions of the source text, together with the amended theorem proved in
@@ -17,7 +19,7 @@ the standing assumptions of the source text, together with the amended theorem p
 
 ### 1. Factor of $2$ in the Hölder-Smoothness Parameter $L(\delta)$ (Section 3, Example 3.9 & Subsection 5.3)
 
-- **Source location (`arXiv:2405.16140v1`)**: Section 3, Example 3.9 (Eqs. (3.10)–(3.11)) and
+- **Source location (`arXiv:2405.16140v3`)**: Section 3, Example 3.9 (Eqs. (3.10)–(3.11)) and
   Subsection 5.3.
 - **Observation**: Combining Eq. (3.10) with Eq. (3.11) states the upper bound
   $f(x) \le f(y) + \langle \nabla f(y), x - y \rangle + \frac{L(\delta)}{2}\|x - y\|^2 + \delta\|x - y\|^q$
@@ -45,7 +47,7 @@ the standing assumptions of the source text, together with the amended theorem p
 
 ### 2. Initial Step-Size Bound and Higher-Degree Line-Search Tolerance in Adaptive Methods (Sections 4, 5.1, 7 & 8)
 
-- **Source location (`arXiv:2405.16140v1`)**:
+- **Source location (`arXiv:2405.16140v3`)**:
   - Section 4, Algorithm 1 (Eqs. (4.1)–(4.2)) and Theorem 4.1 (Eq. (4.3));
   - Subsection 5.1, Algorithm 2 (Eqs. (5.1)–(5.4), where the cumulative weight update
     $A_{k+1} = A_k + \alpha_{k+1}$ is also left implicit) and Theorem 5.1 (Eq. (5.5));
@@ -98,7 +100,7 @@ the standing assumptions of the source text, together with the amended theorem p
 
 ### 3. Ceiling Placement and Ball Invariance in Strongly Convex FGM Restarts (Subsection 5.2)
 
-- **Source location (`arXiv:2405.16140v1`)**: Subsection 5.2, Eqs. (5.7)–(5.10), and Remark 5.3,
+- **Source location (`arXiv:2405.16140v3`)**: Subsection 5.2, Eqs. (5.7)–(5.10), and Remark 5.3,
   Eq. (5.11).
 - **Observation**: Setting the integer inner iteration count per restart epoch to
   $N = \lceil 4\sqrt{L/\mu} \rceil$ ensures $\frac{8L}{\mu N^2} \le \frac{1}{2}$ in Eq. (5.7),
@@ -123,7 +125,7 @@ the standing assumptions of the source text, together with the amended theorem p
 
 ### 4. Degree-$q$ Dependence of Cumulative Weights $A_N$ in the Universal Fast Gradient Method (Subsection 5.3)
 
-- **Source location (`arXiv:2405.16140v1`)**: Subsection 5.3, Eqs. (5.14)–(5.15), the unnumbered
+- **Source location (`arXiv:2405.16140v3`)**: Subsection 5.3, Eqs. (5.14)–(5.15), the unnumbered
   lower bound on $A_N$ following Eq. (5.15), and Eq. (5.16).
 - **Observation**: The potential bound Eq. (5.14) and the accuracy split Eq. (5.15) hold for every
   $q \in [0, 2)$ under the schedule
@@ -147,7 +149,7 @@ the standing assumptions of the source text, together with the amended theorem p
 
 ### 5. Best-Iterate Index Range and $\mu \le L$ Condition in Strongly Convex Inexact GM (Section 6, Theorem 6.4)
 
-- **Source location (`arXiv:2405.16140v1`)**: Section 6, Theorem 6.4 (displayed convergence bound
+- **Source location (`arXiv:2405.16140v3`)**: Section 6, Theorem 6.4 (displayed convergence bound
   Eq. (6.4) and proof inequality Eq. (6.5)).
 - **Observation**:
   1. In the proof of Theorem 6.4, the telescopes run over steps $i = 0, \ldots, k - 1$, producing
@@ -176,23 +178,23 @@ the standing assumptions of the source text, together with the amended theorem p
 - **Title**: *Higher Degree Inexact Model for Optimization problems* (*Higher Degree Inexact Model for Optimization Problems*)
 - **Author(s)**: Mohammad Alkousa, Fedor Stonyakin, Alexander Gasnikov, Asmaa Abdo, Mohammad Alcheikh
 - **Copyright**: Copyright © 2024 Mohammad Alkousa, Fedor Stonyakin, Alexander Gasnikov, Asmaa Abdo, Mohammad Alcheikh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.16140 (`arXiv:2405.16140v1`, `arXiv:2405.16140`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2405.16140 (`arXiv:2405.16140v3`, `arXiv:2405.16140`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Verification Summary
 
-- **Formalized version**: `arXiv:2405.16140v1` (`main_arxiv.tex`, submitted 2024-05-25).
+- **Formalized version**: `arXiv:2405.16140v3` (`main_arxiv.tex`, submitted 2024-05-25).
 - **Axiom footprint**: Proved entirely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). No custom axioms, open-conjecture hypotheses, or external megatheorems are used.
-- **Coverage**: All compiled mathematical definitions, remarks, examples, algorithms, convergence theorems, complexity bounds, and non-smooth distance-minimization objectives from Sections 2–9 of `arXiv:2405.16140v1` are formalized on general real Hilbert/inner-product spaces (`[NormedAddCommGroup E] [InnerProductSpace ℝ E]`) and canonical finite-dimensional Euclidean spaces (`EuclideanSpace ℝ (Fin n)`, `WithLp 2 (E₁ × E₂)`). Empirical benchmark plots in Section 9 (whose `.pdf` figure files are absent from the arXiv TeX bundle) are numerical experiments rather than theorem statements; the underlying non-smooth best-approximation and Fermat–Torricelli–Steiner optimization problems in Subsections 9.1–9.2 are formalized analytically and instantiated as end-to-end Universal Fast Gradient Method witnesses.
-- **Formalization notes**: Five statement discrepancies in `arXiv:2405.16140v1` (factor of $2$ in the Hölder-smoothness parameter $L(\delta)$, initial smoothness guess $L_0 \le 2L$ and reduced line-search/slack tolerances in adaptive schemes, integer inner-step ceiling placement in strongly convex restarts, zero-degree $q = 0$ scope of Nesterov's $R$-independent $A_N$ growth bound in Subsection 5.3, and best-iterate indexing $1 \le i \le k$ / $0 \le i \le k$ with $\mu \le L$ in Theorem 6.4) are documented in `## Formalization Notes`, each backed by a compiling Lean counterexample and an amended theorem.
+- **Coverage**: All compiled mathematical definitions, remarks, examples, algorithms, convergence theorems, complexity bounds, and non-smooth distance-minimization objectives from Sections 2–9 of `arXiv:2405.16140v3` are formalized on general real Hilbert/inner-product spaces (`[NormedAddCommGroup E] [InnerProductSpace ℝ E]`) and canonical finite-dimensional Euclidean spaces (`EuclideanSpace ℝ (Fin n)`, `WithLp 2 (E₁ × E₂)`). Empirical benchmark plots in Section 9 (whose `.pdf` figure files are absent from the arXiv TeX bundle) are numerical experiments rather than theorem statements; the underlying non-smooth best-approximation and Fermat–Torricelli–Steiner optimization problems in Subsections 9.1–9.2 are formalized analytically and instantiated as end-to-end Universal Fast Gradient Method witnesses.
+- **Formalization notes**: Five statement discrepancies in `arXiv:2405.16140v3` (factor of $2$ in the Hölder-smoothness parameter $L(\delta)$, initial smoothness guess $L_0 \le 2L$ and reduced line-search/slack tolerances in adaptive schemes, integer inner-step ceiling placement in strongly convex restarts, zero-degree $q = 0$ scope of Nesterov's $R$-independent $A_N$ growth bound in Subsection 5.3, and best-iterate indexing $1 \le i \le k$ / $0 \le i \le k$ with $\mu \le L$ in Theorem 6.4) are documented in `## Formalization Notes`, each backed by a compiling Lean counterexample and an amended theorem.
 
 ## Module Structure
 
 All declarations reside in `namespace Papers.arxiv_2405_16140` and are re-exported by `Papers/arxiv_2405_16140.lean`:
 
-| Module | Sections of `arXiv:2405.16140v1` | Key Formalized Results |
+| Module | Sections of `arXiv:2405.16140v3` | Key Formalized Results |
 |:--- |:--- |:--- |
 | `Papers/arxiv_2405_16140/Defs.lean` | Sections 2 & 3 (Definitions 3.1–3.2, Remarks 3.3–3.4) | `IsSmoothOn`, `HasLipschitzGradOn`, `IsInexactModelAt`, `IsConvexInexactModelOn`, `IsConvexInexactOracleOn`, Young's inequality reduction (`reducedLip`, `reducedDelta`, `young_rpow_le`, `IsConvexInexactModelOn.to_zero_deg`), and proximal three-point optimality (`proxModel_three_point_le`, `existsUnique_proxModel_min`) |
 | `Papers/arxiv_2405_16140/Examples.lean` | Section 3 (Examples 3.5, 3.6, 3.8, 3.9) & Subsections 9.1–9.2 | Relative gradient error (`isInexactModelAt_of_relativeGradError`), finite-sum mini-batch and absolute gradient error (`isSmoothOn_sum`, `isInexactModelAt_of_absoluteGradError`), shifted-point evaluation (`isInexactModelAt_of_shiftedPoint`), $\nu$-Hölder smooth and subgradient models (`HasHolderSubgradOn`, `repairedHolderLip`, `isConvexInexactModelOn_of_hasHolderSubgradOn`, `counterexample_example_3_9_paperHolderLip`), and distance objectives (`bestApproxObj`, `fermatTorricelliObj`, `hasHolderSubgradOn_bestApproxObj`) |

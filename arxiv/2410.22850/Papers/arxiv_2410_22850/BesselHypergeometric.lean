@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. Curcio, G. Dattoli, E. Di Palma, P.
    Natalini, P. E. Ricci, "Nearly cosine series and generalized trigonometric functions",
-   arXiv:2410.22850 (v1), https://arxiv.org/abs/2410.22850. Original paper copyright (c) 2024
+   arXiv:2410.22850 (v2), https://arxiv.org/abs/2410.22850. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric
 # Section 4: Elementary Forms, Bessel ODEs, Gaussian Convolution, and Lommel Bridge
 
 Formalization of Section 4 ("Euler NTF and Bessel functions", `main.tex:406-582`) of Curcio,
-Dattoli, Di Palma, Natalini, and Ricci (`arXiv:2410.22850v1`):
+Dattoli, Di Palma, Natalini, and Ricci (`arXiv:2410.22850v2`):
 
 1. Elementary closed forms for `nearlyCos 1`, `nearlyCos 2`, `nearlyCos 3`, `nearlySin 1`,
    `nearlySin 2`, recurrence identities, and derivative relations (`nearlyCos_one_eq_sinc`,
@@ -65,7 +65,7 @@ Dattoli, Di Palma, Natalini, and Ricci (`arXiv:2410.22850v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.22850v1`):
+* `main.tex` (`arXiv:2410.22850v2`):
   `\label{GrindEQ__24a_}` (`nearlyCos_one_eq_sinc`, `nearlyCos_two_of_ne_zero`,
   `nearlyCos_three_of_ne_zero`), `\label{GrindEQ__24b_}` (`nearlySin_one_of_ne_zero`,
   `nearlySin_two_of_ne_zero`), `\label{GrindEQ__25_}` (`nearlyCos_two_eq_sq_nearlyCos_one`,

@@ -54,17 +54,16 @@ Monica Torres, *Extended Divergence-Measure Fields, the Gauss-Green Formula and 
 
 ## Source correspondence
 
-- Lines 1210–1306 (`\label{prop:disintegration}`, `\label{localdisintegration}`,
-  `\label{eq:disint_notation}`): `IsLevelSetDisintegration`, `exists_isLevelSetDisintegration`,
+- Lines 1210–1306: `IsLevelSetDisintegration`, `exists_isLevelSetDisintegration`,
   `IsLevelSetDisintegration.apply_inter_Ioo_frontierDist`,
   `IsLevelSetDisintegration.apply_inter_parallelSet_diff_closure`, and
   `exists_counterexample_disintegration_slice_closure`.
-- Lines 1308–1355 (`\label{lem:disint_polar}`): `ae_signedMeasureDensity_slice_eq`.
-- Lines 1358–1370 (`\label{primera}`): `realMeasureDensity`, `realSingularMeasurePart`,
+- Lines 1308–1355: `ae_signedMeasureDensity_slice_eq`.
+- Lines 1358–1370: `realMeasureDensity`, `realSingularMeasurePart`,
   `realMeasure_eq_withDensity_realMeasureDensity_add_singular`,
   `realSingularMeasurePart_volume_eq_restrict`, `volume_realUpperMeasureDensity_eq_top`, and
   `realMeasureDensity_realSingularMeasurePart_ae_eq_zero`.
-- Lines 1545–1569 (`\label{lem:disint_tau_decomp}`): `exists_nonneg_levelSetDisintegration_decomp`.
+- Lines 1545–1569: `exists_nonneg_levelSetDisintegration_decomp`.
 
 ## Formalization notes
 
@@ -77,7 +76,7 @@ Monica Torres, *Extended Divergence-Measure Fields, the Gauss-Green Formula and 
   $\mu = \delta_{x_0}$, $A = U$, $t_1 = 1/2$, $t_2 = 1$, one has $\mu(A \cap (U^{1/2} \setminus
   \overline{U^1})) = 1$ whereas the $(1/2, 1)$ slice integral is $0$ for every disintegration
   satisfying Eq. (3.2) (`exists_counterexample_disintegration_slice_closure`). Replacing $U^{t_1}
-  \setminus \overline{U^{t_2}}$ by $\{x \in U : t_1 < d_U(x) < t_2\}$ holds unconditionally
+  \setminus \overline{U^{t_2}}$ by $\{x \in U: t_1 < d_U(x) < t_2\}$ holds unconditionally
   (`IsLevelSetDisintegration.apply_inter_Ioo_frontierDist`), and the literal formula holds whenever
   $\tau(\{t_2\}) = 0$ or $\partial U^{t_2} = d_U^{-1}(t_2)$
   (`IsLevelSetDisintegration.apply_inter_parallelSet_diff_closure`), both holding outside a

@@ -1,26 +1,28 @@
 # Explicit Folded Reed--Solomon and Multiplicity Codes Achieve Relaxed Generalized Singleton Bounds
 
-Lean 4 formalization of `arXiv:2408.15925v1`, carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2408.15925v3`, carried out under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems.
 
 ## Source & Attribution
 
 - **Title**: *Explicit Folded Reed-Solomon and Multiplicity Codes Achieve Relaxed Generalized Singleton Bounds*
 - **Author(s)**: Yeyuan Chen, Zihan Zhang
 - **Copyright**: Copyright © 2025 Yeyuan Chen, Zihan Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.15925 (`arXiv:2408.15925v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2408.15925 (`arXiv:2408.15925v3`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Verification Status
 
-All compiled definitions, intermediate lemmas, propositions, theorems, and corollaries in `main.tex` (`arXiv:2408.15925v1`) are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with the following scope notes:
+All compiled definitions, intermediate lemmas, propositions, theorems, and corollaries in `main.tex` (`arXiv:2408.15925v3`) are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with the following scope notes:
 
 - **Open conjecture (`conj:tight`)**: Conjecture 3.4 is formalized canonically as the universe-polymorphic `: Prop` predicate `InformationTheory.TightListRecoveryConjecture` in `PaperLib/InformationTheory/Coding/ListRecoveryConjectures.lean` (unproved, matching its open status in the preprint); the `(ℓ, L) = (2, 3)` case (`thm:special` and `conj_tight_two_three`) is proved unconditionally in `Papers/arxiv_2408_15925/ListRecoverySpecial.lean`.
 
 ## Formalization Notes
 
-During formalization of `arXiv:2408.15925v1` (`main.tex`), two minor side-condition discrepancies in compiled restatements were identified, verified via concrete counterexamples on canonical carriers, and sharply repaired with all downstream results proved:
+During formalization of `arXiv:2408.15925v3` (`main.tex`), two minor side-condition discrepancies in compiled restatements were identified, verified via concrete counterexamples on canonical carriers, and sharply repaired with all downstream results proved:
 
 1. **Appendix A restatement of `thm:main_mul` (`main.tex:1285-1287`)**:
    - **Discrepancy**: The Appendix A restatement allows arbitrary `k ≥ 1` (implicitly `k ≤ s * n` for rate `R = k / (s * n)`) without requiring `k ≤ p` (which is enforced via `k ∈ [n]` with distinct evaluation points `α₁, ..., α_n ∈ 𝔽_p` in Section 1.1 `thm:main_mul`, `main.tex:610-612`, and `p > k` in `cor:exact_mult`, `main.tex:1289-1291`), and without explicitly stating `L ≤ s`. When `k > p`, the classical Hasse Wronskian criterion (`lem:classical_wrons_ind`, `main.tex:1258-1259`) fails in positive characteristic `p` because Frobenius powers have vanishing Hasse derivatives.
@@ -44,7 +46,7 @@ All paper-specific declarations live in `namespace Papers.arxiv_2408_15925` expo
 - `Papers/arxiv_2408_15925/ListRecoverySpecial.lean`: unconditional tightness for `(ℓ, L) = (2, 3)` (`thm:special`, `conj_tight_two_three` instantiating `InformationTheory.TightListRecoveryConjecture`) and a `ZMod 7` witness.
 - `Papers/arxiv_2408_15925/MultiplicityListDecoding.lean`: Hasse derivative properties (`pro:hasse`, `clm:two_derivative`), classical Hasse Wronskian criterion (`lem:classical_wrons_ind`), multiplicity geometric polynomials (`lem:classical_geometric_poly`), root bounds (`thm:mult_lower_bound_root`), and list-decodability / capacity corollaries (`thm:main_mul`, `thm_main_mul_repaired`, `cor:exact_mult`, `cor:main_mul`).
 - `Papers/arxiv_2408_15925/SubspaceDesignableCodes.lean`: coordinate evaluation kernel subspaces, strong subspace designable codes (`def:designcodes`), modular list-decoding theorem (`thm:lowerbounddesign`, `lem:non-distinctdesign`, `thm:generalize`), and specializations to folded Reed--Solomon and multiplicity codes.
-- `Papers/arxiv_2408_15925/Counterexamples.lean`: concrete counterexamples verifying the two source discrepancies in `arXiv:2408.15925v1`.
+- `Papers/arxiv_2408_15925/Counterexamples.lean`: concrete counterexamples verifying the two source discrepancies in `arXiv:2408.15925v3`.
 
 ### Supporting Reusable `PaperLib` Modules
 

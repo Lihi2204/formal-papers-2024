@@ -55,8 +55,7 @@ of Section 4 (`lines 909–956` of `arXiv:2411.08796v1`):
 
 ## Source correspondence
 
-* `crocce_mordecki_OSP_jumps.tex` (`arXiv:2411.08796v1`,
-  `\label{section:application}`, `\label{eq:Ggorro}`):
+* `crocce_mordecki_OSP_jumps.tex` (`arXiv:2411.08796v1`, Section 4, `Eq. (24)`):
   * Jump Ornstein–Uhlenbeck example (`lines 909–916`):
     `intervalIntegral_exp_I_mul_add_quarter_sq_mul_sub`,
     `exampleJumpOUGreenFourierFormula`, `exampleJumpOUGreenIntegral_eq_erf`,
@@ -70,7 +69,7 @@ of Section 4 (`lines 909–956` of `arXiv:2411.08796v1`):
     `tendsto_exampleDiffusionOUGreenFourierFormula_zero`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Function MeasureTheory Set TopologicalSpace
@@ -319,7 +318,8 @@ theorem exampleJumpOUGreenFourierFormula_def (β x z : ℝ) :
             ((β : ℂ) - 2 * (x : ℂ)) *
             (Complex.erf ((x : ℂ) - Complex.I * (z : ℂ) / 2) - Complex.erf (x : ℂ)) -
           2 * Complex.I *
-            (Complex.exp (Complex.I * (z : ℂ) * (x : ℂ) + (z : ℂ) ^ 2 / 4) - 1)) := rfl
+            (Complex.exp (Complex.I * (z : ℂ) * (x : ℂ) + (z : ℂ) ^ 2 / 4) - 1)) := by
+  rw [exampleJumpOUGreenFourierFormula]
 
 @[simp, grind =]
 theorem exampleJumpOUGreenFourierFormula_apply (β x z : ℝ) :
@@ -329,7 +329,8 @@ theorem exampleJumpOUGreenFourierFormula_apply (β x z : ℝ) :
             ((β : ℂ) - 2 * (x : ℂ)) *
             (Complex.erf ((x : ℂ) - Complex.I * (z : ℂ) / 2) - Complex.erf (x : ℂ)) -
           2 * Complex.I *
-            (Complex.exp (Complex.I * (z : ℂ) * (x : ℂ) + (z : ℂ) ^ 2 / 4) - 1)) := rfl
+            (Complex.exp (Complex.I * (z : ℂ) * (x : ℂ) + (z : ℂ) ^ 2 / 4) - 1)) := by
+  rw [exampleJumpOUGreenFourierFormula]
 
 /-- For all `β x : ℝ` and `z ≠ 0` (both `z > 0` and `z < 0`), the Green-kernel Fourier integral
 representation with factors `|z|⁻¹` and `|ζ| / ζ` reduces by sign cancellation and complex error
@@ -451,14 +452,16 @@ theorem exampleDiffusionOUGreenFourierFormula_def (x z : ℝ) :
     exampleDiffusionOUGreenFourierFormula x z =
       Complex.I * (Real.sqrt Real.pi : ℂ) * Complex.exp (-(z : ℂ) ^ 2 / 4) * (z : ℂ)⁻¹ *
         Complex.exp ((x : ℂ) ^ 2) *
-        (Complex.erf ((x : ℂ) - Complex.I * (z : ℂ) / 2) - Complex.erf (x : ℂ)) := rfl
+        (Complex.erf ((x : ℂ) - Complex.I * (z : ℂ) / 2) - Complex.erf (x : ℂ)) := by
+  rw [exampleDiffusionOUGreenFourierFormula]
 
 @[simp, grind =]
 theorem exampleDiffusionOUGreenFourierFormula_apply (x z : ℝ) :
     exampleDiffusionOUGreenFourierFormula x z =
       Complex.I * (Real.sqrt Real.pi : ℂ) * Complex.exp (-(z : ℂ) ^ 2 / 4) * (z : ℂ)⁻¹ *
         Complex.exp ((x : ℂ) ^ 2) *
-        (Complex.erf ((x : ℂ) - Complex.I * (z : ℂ) / 2) - Complex.erf (x : ℂ)) := rfl
+        (Complex.erf ((x : ℂ) - Complex.I * (z : ℂ) / 2) - Complex.erf (x : ℂ)) := by
+  rw [exampleDiffusionOUGreenFourierFormula]
 
 /-- For all `x : ℝ` and `z ≠ 0` (both `z > 0` and `z < 0`), the pure-diffusion Green-kernel
 Fourier integral representation with factors `|z|⁻¹` and `|ζ| / ζ` reduces by sign cancellation

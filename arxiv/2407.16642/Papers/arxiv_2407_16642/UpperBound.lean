@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aryeh Kontorovich, Ariel Avital, "Sharp
-   bounds on aggregate expert error", arXiv:2407.16642 (v1), https://arxiv.org/abs/2407.16642v1.
+   bounds on aggregate expert error", arXiv:2407.16642 (v4), https://arxiv.org/abs/2407.16642v4.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 Formalizes the Hellinger affinity bounds for product Bernoulli distributions (`lem:ub-lb-pq`,
 `eq:base`, `eq:base'`) and the upper bound on the Bayes-optimal aggregate expert error
 probability (`thm:ub`) together with its limiting cases from Kontorovich and Avital
-(`arXiv:2407.16642v1`, Section 3 and Section 4.2).
+(`arXiv:2407.16642v4`, Section 3 and Section 4.2).
 
 ## Main declarations
 

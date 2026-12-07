@@ -26,11 +26,10 @@ import Mathlib.Analysis.Complex.Basic
 # Joint Spectral Radius and Connectedness of Complex Bézier IFS Attractors
 
 This module formalizes Section 2 and the remainder of Section 3
-(`\label{sec:IFSforSubdivision}`, from `\label{lem:JointSpectralRadius}` through
-`\label{thm:IFSAttractor}`) of Ptáčková and Vivaldi, establishing hyperbolicity and attractor
-connectedness for complex Bézier iterated function systems in both the Type-IV diagonal/triangular
-representation and the Schaefer–Goldman Type-II representation on $|t| < 1 \wedge |1 - t| < 1$,
-under standard Lean axioms.
+(from Lemma 3.1 through Theorem 3.2) of Ptáčková and Vivaldi, establishing hyperbolicity and
+attractor connectedness for complex Bézier iterated function systems in both the Type-IV
+diagonal/triangular representation and the Schaefer–Goldman Type-II representation on
+$|t| < 1 \wedge |1 - t| < 1$, under standard Lean axioms.
 
 ## Main declarations
 * `Papers.arxiv_2401_16178.banach_fixed_point_attractor`,
@@ -51,17 +50,17 @@ under standard Lean axioms.
 
 ## Source correspondence
 Sections 2 and 3 of Lenka Ptáčková and
-Franco Vivaldi, *Bézier curves and the Takagi function* (`arXiv:2401.16178`):
-* `\label{thm:BanachFixedPoint}`, `\label{thm:Connectedness}`:
+Franco Vivaldi, *Bézier curves and the Takagi function* (`arXiv:2401.16178v2`):
+* Theorem 2.1, Theorem 2.2, and Theorem 3.1:
   `Papers.arxiv_2401_16178.banach_fixed_point_attractor`,
   `Papers.arxiv_2401_16178.hutchinson_contraction_attractor`,
   `Papers.arxiv_2401_16178.binary_ifs_connectedness_dichotomy`.
-* `\label{lem:JointSpectralRadius}`:
+* Lemma 3.1:
   `Papers.arxiv_2401_16178.familyJointSpectralRadius_pair_eq_max_single`.
-* `\label{eq:ltM}` & fixed points: `Papers.arxiv_2401_16178.bezierTypeIVHomogMat0`,
+* Eq. (18) & fixed points: `Papers.arxiv_2401_16178.bezierTypeIVHomogMat0`,
   `bezierTypeIVHomogMat1`, `bezierTypeIVFixedPt0_isFixedPt`, `bezierTypeIVFixedPt1_isFixedPt`,
   `bezierTypeIV_fixedPt_meet`.
-* `\label{thm:IFSAttractor}`:
+* Theorem 3.2:
   `Papers.arxiv_2401_16178.familyJointSpectralRadius_bezierTypeIVLinMat`,
   `isConnected_bezierTypeIVAttractor`, `isConnected_bezierTypeIVPiAttractor`,
   `isConnected_schaeferGoldmanPiAttractor`, `isConnected_linearBezierAttractor`.
@@ -120,7 +119,7 @@ theorem binary_ifs_connectedness_dichotomy {X : Type*} [MetricSpace X] [Complete
 
 /-! ### Simultaneous Upper-Triangularization and Joint Spectral Radius -/
 
-/-- Lemma `\label{lem:JointSpectralRadius}`: if `S` simultaneously upper-triangularizes
+/-- Lemma 3.1: if `S` simultaneously upper-triangularizes
 `A₀` and `A₁`, then `ρ(A₀, A₁) = max (ρ(A₀)) (ρ(A₁))`. -/
 theorem familyJointSpectralRadius_pair_eq_max_single {n : Type*} [Fintype n] [LinearOrder n]
     [Nonempty n] (A₀ A₁ : Matrix n n ℂ) (S : (Matrix n n ℂ)ˣ)
@@ -410,7 +409,7 @@ theorem familyJointSpectralRadius_bezierTypeIVLinMat {n : ℕ} (hn : 1 ≤ n) {t
   · exact max_eq_left (by simpa using pow_le_pow_of_le_one (norm_nonneg t) ht0 hn)
   · exact max_eq_left (by simpa using pow_le_pow_of_le_one (norm_nonneg (1 - t)) ht1 hn)
 
-/-! ### Theorem `thm:IFSAttractor`: Type-IV and Schaefer–Goldman Bézier IFS Attractors -/
+/-! ### Theorem 3.2: Type-IV and Schaefer–Goldman Bézier IFS Attractors -/
 
 /-- Pair of Type-IV linear matrices `(A₀, A₁)`. -/
 def bezierTypeIVLinFamily (n : ℕ) (t : ℂ) : Fin 2 → Matrix (Fin n) (Fin n) ℂ :=
@@ -563,6 +562,44 @@ theorem iUnion_image_bezierTypeIVPiAttractor {n : ℕ} (hn : 1 ≤ n) {t : ℂ}
     e '' (bezierTypeIVAttractor n t r hr₁ : Set _)
   simp_rw [hcomm]; rw [← image_iUnion]; unfold bezierTypeIVAttractor
   rw [Dynamics.iUnion_image_attractor (isHyperbolicIFS_bezierTypeIVIFS n t r hr₁)]
+
+/-- Uniqueness of `bezierTypeIVPiAttractor`: any nonempty compact invariant set under
+`bezierTypeIVMap n t` coincides with `bezierTypeIVPiAttractor hn ht`. -/
+theorem eq_bezierTypeIVPiAttractor_of_iUnion_image_eq {n : ℕ} (hn : 1 ≤ n) {t : ℂ}
+    (ht : ‖t‖ < 1 ∧ ‖1 - t‖ < 1) {B : NonemptyCompacts (Fin n → ℂ)}
+    (hB : (⋃ i : Fin 2, bezierTypeIVMap n t i '' (B : Set (Fin n → ℂ))) =
+      (B : Set (Fin n → ℂ))) :
+    B = bezierTypeIVPiAttractor hn ht := by
+  have : Fact (Matrix.IsRotaStrangRadius (bezierTypeIVLinFamily n t)
+      (bezierTypeIVContractRadius t)) := ⟨isRotaStrangRadius_bezierTypeIVLinFamily hn ht⟩
+  let r := bezierTypeIVContractRadius t
+  let hr₁ := bezierTypeIVContractRadius_lt_one ht
+  let hifs := isHyperbolicIFS_bezierTypeIVIFS n t r hr₁
+  let e := Matrix.RotaStrangVec.toPiEquiv (bezierTypeIVLinFamily n t) r
+  have hstep : ∀ i u, e.symm (bezierTypeIVMap n t i u) = bezierTypeIVIFS n t r i (e.symm u) :=
+    fun i u ↦ e.injective <| by
+      rw [e.apply_symm_apply, bezierTypeIVIFS_def, Matrix.rotaStrangAffineIFS_apply,
+        Matrix.RotaStrangVec.toPiEquiv_apply, Matrix.RotaStrangVec.toPi_ofPi,
+        ← Matrix.RotaStrangVec.toPiEquiv_apply, e.apply_symm_apply, bezierTypeIVMap_def]
+  have hmap : B.map e.symm e.symm.continuous = hifs.attractor := by
+    refine Dynamics.eq_attractor_of_iUnion_image_eq hifs ?_
+    simp only [NonemptyCompacts.coe_map]; ext u
+    simp only [mem_iUnion, mem_image, exists_exists_and_eq_and]
+    constructor
+    · rintro ⟨i, b, hb, rfl⟩
+      refine ⟨bezierTypeIVMap n t i b, ?_, hstep i b⟩
+      rw [← hB]; exact mem_iUnion.mpr ⟨i, b, hb, rfl⟩
+    · rintro ⟨b, hb, rfl⟩
+      rw [← hB, mem_iUnion] at hb; obtain ⟨i, a, ha, rfl⟩ := hb
+      exact ⟨i, a, ha, (hstep i a).symm⟩
+  ext x
+  have hiff := congrArg (fun K : NonemptyCompacts _ ↦ e.symm x ∈ (K : Set _)) hmap
+  simp only [NonemptyCompacts.coe_map, mem_image, e.symm.injective.eq_iff,
+    exists_eq_right] at hiff
+  change x ∈ (B : Set (Fin n → ℂ)) ↔ x ∈ (e '' (hifs.attractor : Set _))
+  rw [hiff]
+  exact ⟨fun hx ↦ ⟨e.symm x, hx, e.apply_symm_apply x⟩,
+    fun ⟨y, hy, hyx⟩ ↦ by simpa [← hyx] using hy⟩
 
 /-! ### Schaefer–Goldman Type-II Representation -/
 
@@ -891,7 +928,9 @@ private lemma sgLinUnit_conj_schaeferGoldmanLin {n : ℕ} (hn : 1 ≤ n) {p : Fi
     _ = bezierTypeIVLinFamily n t i := by
           rw [← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mul]
 
-private theorem isRotaStrangRadius_schaeferGoldmanTransposeLinFamily {n : ℕ} (hn : 1 ≤ n)
+/-- Adapted Rota–Strang contraction radius for `schaeferGoldmanTransposeLinFamily` whenever
+`‖t‖ < 1 ∧ ‖1 - t‖ < 1` and $p_{n-1} \ne p_n$. -/
+theorem isRotaStrangRadius_schaeferGoldmanTransposeLinFamily {n : ℕ} (hn : 1 ≤ n)
     {p : Fin (n + 1) → ℂ} (hp : p ⟨n - 1, by omega⟩ ≠ p ⟨n, by omega⟩) {t : ℂ}
     (ht : ‖t‖ < 1 ∧ ‖1 - t‖ < 1) :
     Matrix.IsRotaStrangRadius (schaeferGoldmanTransposeLinFamily hn p t)
@@ -941,13 +980,12 @@ noncomputable def schaeferGoldmanPiAttractor {n : ℕ} (hn : 1 ≤ n) {p : Fin (
       (bezierTypeIVContractRadius t))
     (Matrix.RotaStrangVec.toPiEquiv _ _).continuous
 
-/-- Identification of `schaeferGoldmanPiAttractor` as the affine homeomorphic image of
-`bezierTypeIVPiAttractor`. -/
-theorem schaeferGoldmanPiAttractor_eq_map {n : ℕ} (hn : 1 ≤ n) {p : Fin (n + 1) → ℂ}
+/-- Invariance `(⋃ i, f_i(A)) = A` of `schaeferGoldmanPiAttractor` under `schaeferGoldmanMap`. -/
+theorem iUnion_image_schaeferGoldmanPiAttractor {n : ℕ} (hn : 1 ≤ n) {p : Fin (n + 1) → ℂ}
     (hp : p ⟨n - 1, by omega⟩ ≠ p ⟨n, by omega⟩) {t : ℂ} (ht : ‖t‖ < 1 ∧ ‖1 - t‖ < 1) :
-    (schaeferGoldmanPiAttractor hn hp ht : Set (Fin n → ℂ)) =
-      schaeferGoldmanAffineEquiv hn p hp ''
-        (bezierTypeIVPiAttractor hn ht : Set (Fin n → ℂ)) := by
+    (⋃ i : Fin 2, schaeferGoldmanMap hn p t i ''
+        (schaeferGoldmanPiAttractor hn hp ht : Set (Fin n → ℂ))) =
+      (schaeferGoldmanPiAttractor hn hp ht : Set (Fin n → ℂ)) := by
   have : Fact (Matrix.IsRotaStrangRadius (schaeferGoldmanTransposeLinFamily hn p t)
       (bezierTypeIVContractRadius t)) :=
     ⟨isRotaStrangRadius_schaeferGoldmanTransposeLinFamily hn hp ht⟩
@@ -955,15 +993,44 @@ theorem schaeferGoldmanPiAttractor_eq_map {n : ℕ} (hn : 1 ≤ n) {p : Fin (n +
   let hr₁ := bezierTypeIVContractRadius_lt_one ht
   let hifs := isHyperbolicIFS_schaeferGoldmanIFS hn p t r hr₁
   let eSG := Matrix.RotaStrangVec.toPiEquiv (schaeferGoldmanTransposeLinFamily hn p t) r
-  let eAff := schaeferGoldmanAffineEquiv hn p hp
   have hstep : ∀ i u, eSG.symm (schaeferGoldmanMap hn p t i u) =
       schaeferGoldmanIFS hn p t r i (eSG.symm u) := fun i u ↦ eSG.injective <| by
     rw [eSG.apply_symm_apply, schaeferGoldmanIFS_def, Matrix.rotaStrangAffineIFS_apply,
       Matrix.RotaStrangVec.toPiEquiv_apply, Matrix.RotaStrangVec.toPi_ofPi,
       ← Matrix.RotaStrangVec.toPiEquiv_apply, eSG.apply_symm_apply, schaeferGoldmanMap_def]; rfl
-  have pull : ∀ B : NonemptyCompacts (Fin n → ℂ),
-      (⋃ i : Fin 2, schaeferGoldmanMap hn p t i '' (B : Set (Fin n → ℂ))) = (B : Set _) →
-        B.map eSG.symm eSG.symm.continuous = hifs.attractor := fun B hB ↦ by
+  have hcomm : ∀ i : Fin 2,
+      schaeferGoldmanMap hn p t i '' (eSG '' (hifs.attractor : Set _)) =
+        eSG '' (schaeferGoldmanIFS hn p t r i '' (hifs.attractor : Set _)) := fun i ↦ by
+    ext x; simp only [mem_image, exists_exists_and_eq_and]
+    refine exists_congr fun y ↦ and_congr_right fun _ ↦ ?_
+    have hs := congrArg eSG (hstep i (eSG y))
+    simp only [eSG.apply_symm_apply, eSG.symm_apply_apply] at hs
+    rw [hs]
+  have hpi : (schaeferGoldmanPiAttractor hn hp ht : Set (Fin n → ℂ)) =
+      eSG '' (hifs.attractor : Set _) := by unfold schaeferGoldmanPiAttractor; rfl
+  rw [hpi]; simp_rw [hcomm]; rw [← image_iUnion, Dynamics.iUnion_image_attractor hifs]
+
+/-- Uniqueness of `schaeferGoldmanPiAttractor`: any nonempty compact invariant set under
+`schaeferGoldmanMap hn p t` coincides with `schaeferGoldmanPiAttractor hn hp ht`. -/
+theorem eq_schaeferGoldmanPiAttractor_of_iUnion_image_eq {n : ℕ} (hn : 1 ≤ n) {p : Fin (n + 1) → ℂ}
+    (hp : p ⟨n - 1, by omega⟩ ≠ p ⟨n, by omega⟩) {t : ℂ} (ht : ‖t‖ < 1 ∧ ‖1 - t‖ < 1)
+    {B : NonemptyCompacts (Fin n → ℂ)}
+    (hB : (⋃ i : Fin 2, schaeferGoldmanMap hn p t i '' (B : Set (Fin n → ℂ))) =
+      (B : Set (Fin n → ℂ))) :
+    B = schaeferGoldmanPiAttractor hn hp ht := by
+  have : Fact (Matrix.IsRotaStrangRadius (schaeferGoldmanTransposeLinFamily hn p t)
+      (bezierTypeIVContractRadius t)) :=
+    ⟨isRotaStrangRadius_schaeferGoldmanTransposeLinFamily hn hp ht⟩
+  let r := bezierTypeIVContractRadius t
+  let hr₁ := bezierTypeIVContractRadius_lt_one ht
+  let hifs := isHyperbolicIFS_schaeferGoldmanIFS hn p t r hr₁
+  let eSG := Matrix.RotaStrangVec.toPiEquiv (schaeferGoldmanTransposeLinFamily hn p t) r
+  have hstep : ∀ i u, eSG.symm (schaeferGoldmanMap hn p t i u) =
+      schaeferGoldmanIFS hn p t r i (eSG.symm u) := fun i u ↦ eSG.injective <| by
+    rw [eSG.apply_symm_apply, schaeferGoldmanIFS_def, Matrix.rotaStrangAffineIFS_apply,
+      Matrix.RotaStrangVec.toPiEquiv_apply, Matrix.RotaStrangVec.toPi_ofPi,
+      ← Matrix.RotaStrangVec.toPiEquiv_apply, eSG.apply_symm_apply, schaeferGoldmanMap_def]; rfl
+  have hmap : B.map eSG.symm eSG.symm.continuous = hifs.attractor := by
     refine Dynamics.eq_attractor_of_iUnion_image_eq hifs ?_
     simp only [NonemptyCompacts.coe_map]; ext u
     simp only [mem_iUnion, mem_image, exists_exists_and_eq_and]
@@ -974,20 +1041,23 @@ theorem schaeferGoldmanPiAttractor_eq_map {n : ℕ} (hn : 1 ≤ n) {p : Fin (n +
     · rintro ⟨b, hb, rfl⟩
       rw [← hB, mem_iUnion] at hb; obtain ⟨i, a, ha, rfl⟩ := hb
       exact ⟨i, a, ha, (hstep i a).symm⟩
-  have hinv1 : (⋃ i : Fin 2, schaeferGoldmanMap hn p t i ''
-      (schaeferGoldmanPiAttractor hn hp ht : Set (Fin n → ℂ))) =
-      (schaeferGoldmanPiAttractor hn hp ht : Set (Fin n → ℂ)) := by
-    have hcomm : ∀ i : Fin 2,
-        schaeferGoldmanMap hn p t i '' (eSG '' (hifs.attractor : Set _)) =
-          eSG '' (schaeferGoldmanIFS hn p t r i '' (hifs.attractor : Set _)) := fun i ↦ by
-      ext x; simp only [mem_image, exists_exists_and_eq_and]
-      refine exists_congr fun y ↦ and_congr_right fun _ ↦ ?_
-      have hs := congrArg eSG (hstep i (eSG y))
-      simp only [eSG.apply_symm_apply, eSG.symm_apply_apply] at hs
-      rw [hs]
-    have hpi : (schaeferGoldmanPiAttractor hn hp ht : Set (Fin n → ℂ)) =
-        eSG '' (hifs.attractor : Set _) := by unfold schaeferGoldmanPiAttractor; rfl
-    rw [hpi]; simp_rw [hcomm]; rw [← image_iUnion, Dynamics.iUnion_image_attractor hifs]
+  ext x
+  have hiff := congrArg (fun K : NonemptyCompacts _ ↦ eSG.symm x ∈ (K : Set _)) hmap
+  simp only [NonemptyCompacts.coe_map, mem_image, eSG.symm.injective.eq_iff,
+    exists_eq_right] at hiff
+  change x ∈ (B : Set (Fin n → ℂ)) ↔ x ∈ (eSG '' (hifs.attractor : Set _))
+  rw [hiff]
+  exact ⟨fun hx ↦ ⟨eSG.symm x, hx, eSG.apply_symm_apply x⟩,
+    fun ⟨y, hy, hyx⟩ ↦ by simpa [← hyx] using hy⟩
+
+/-- Identification of `schaeferGoldmanPiAttractor` as the affine homeomorphic image of
+`bezierTypeIVPiAttractor`. -/
+theorem schaeferGoldmanPiAttractor_eq_map {n : ℕ} (hn : 1 ≤ n) {p : Fin (n + 1) → ℂ}
+    (hp : p ⟨n - 1, by omega⟩ ≠ p ⟨n, by omega⟩) {t : ℂ} (ht : ‖t‖ < 1 ∧ ‖1 - t‖ < 1) :
+    (schaeferGoldmanPiAttractor hn hp ht : Set (Fin n → ℂ)) =
+      schaeferGoldmanAffineEquiv hn p hp ''
+        (bezierTypeIVPiAttractor hn ht : Set (Fin n → ℂ)) := by
+  let eAff := schaeferGoldmanAffineEquiv hn p hp
   let K2 : NonemptyCompacts (Fin n → ℂ) := (bezierTypeIVPiAttractor hn ht).map eAff eAff.continuous
   have hinv2 : (⋃ i : Fin 2, schaeferGoldmanMap hn p t i '' (K2 : Set (Fin n → ℂ))) =
       (K2 : Set (Fin n → ℂ)) := by
@@ -1002,15 +1072,10 @@ theorem schaeferGoldmanPiAttractor_eq_map {n : ℕ} (hn : 1 ≤ n) {p : Fin (n +
       rw [← iUnion_image_bezierTypeIVPiAttractor hn ht, mem_iUnion] at hz
       obtain ⟨i, y, hy, rfl⟩ := hz
       exact ⟨i, y, hy, schaeferGoldmanMap_conj_bezierTypeIVMap hn p hp t i y⟩
-  have hBeq : schaeferGoldmanPiAttractor hn hp ht = K2 := by
-    ext x
-    have hiff := congrArg (fun K : NonemptyCompacts _ ↦ eSG.symm x ∈ (K : Set _))
-      ((pull _ hinv1).trans (pull _ hinv2).symm)
-    simp only [NonemptyCompacts.coe_map, mem_image, eSG.symm.injective.eq_iff,
-      exists_eq_right] at hiff
-    exact iff_of_eq hiff
+  have hBeq : K2 = schaeferGoldmanPiAttractor hn hp ht :=
+    eq_schaeferGoldmanPiAttractor_of_iUnion_image_eq hn hp ht hinv2
   simpa only [K2, NonemptyCompacts.coe_map] using
-    congrArg (fun K : NonemptyCompacts (Fin n → ℂ) ↦ (K : Set (Fin n → ℂ))) hBeq
+    congrArg (fun K : NonemptyCompacts (Fin n → ℂ) ↦ (K : Set (Fin n → ℂ))) hBeq.symm
 
 theorem isCompact_schaeferGoldmanPiAttractor {n : ℕ} (hn : 1 ≤ n) {p : Fin (n + 1) → ℂ}
     (hp : p ⟨n - 1, by omega⟩ ≠ p ⟨n, by omega⟩) {t : ℂ} (ht : ‖t‖ < 1 ∧ ‖1 - t‖ < 1) :

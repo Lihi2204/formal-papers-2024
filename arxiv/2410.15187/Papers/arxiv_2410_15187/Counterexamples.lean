@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhrubajyoti Ghosh, Tucker McElroy,
    Soumendra Lahiri, "Polyspectral Mean Estimation of General Nonlinear Processes",
-   arXiv:2410.15187 (v1, arXiv:2410.15187v1), https://arxiv.org/abs/2410.15187. Original paper
+   arXiv:2410.15187 (v1, arXiv:2410.15187v2), https://arxiv.org/abs/2410.15187. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -24,10 +24,10 @@ import TauCeti.Probability.Distributions.Rademacher.Basic
 import TauCeti.Probability.Independence.InfinitePi
 
 /-!
-# Counterexamples for Section 2–3 Boundary Conditions (`arXiv:2410.15187v1`)
+# Counterexamples for Section 2–3 Boundary Conditions (`arXiv:2410.15187v2`)
 
 Constructs Lean-verified counterexamples on genuine canonical carriers establishing the exact
-necessity of the regularity hypotheses in `arXiv:2410.15187v1`:
+necessity of the regularity hypotheses in `arXiv:2410.15187v2`:
 1. `unboundedL1Weight` and `unboundedL1Weight_prop1_counterexample`: an `L¹`, Hermitian,
    a.e.-continuous weight on `[-π, π]` whose `polyspectralMean` is `0` for standard Gaussian white
    noise, while `E[Re M̂_g(f_1)] ≥ 2π T² → ∞`, showing boundedness on `[-π, π]` is indispensable
@@ -909,7 +909,7 @@ private lemma map_polyspectralMeanEst_perturbed_eq_gaussian (T : ℕ) :
     exact Measure.infinitePi_map_restrict (fun _ : ℤ ↦ gaussianReal 0 1) (I := S)
   rw [hmap1, hmap2]
 
-/-- **Counterexample to Theorem 1 under second-order-only stationarity (`arXiv:2410.15187v1`)**:
+/-- **Counterexample to Theorem 1 under second-order-only stationarity (`arXiv:2410.15187v2`)**:
 `perturbedWhiteNoise` is zero-mean, second-order stationary (`IsMomentStationaryUpTo 2`), has
 finite moments of all orders, and satisfies `Assumption A[r]` for all `r ≥ 2`, yet
 `asympVar perturbedWhiteNoise perturbedWhiteNoiseSeq 1 = 0` while

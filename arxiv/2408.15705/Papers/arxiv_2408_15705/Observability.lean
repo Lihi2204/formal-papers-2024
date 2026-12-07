@@ -35,7 +35,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Linear Observability Inequality for the Delayed Hirota–Satsuma System (`\eqref{eq:Obs.1}`)
 
-This module proves Proposition `eq:Obs.1` (`arXiv:2408.15705v1`, Section 3.2, `main.tex:713–776`),
+This module proves Proposition `eq:Obs.1` (`arXiv:2408.15705v2`, Section 3.2, `main.tex:713–776`),
 establishing that for every observation horizon $T > h$, the initial state energy
 $\|(u_0, v_0, z_0)\|_H^2$ is controlled by the $L^2(0, T)$ boundary traces
 $u_x(\cdot, L)$, $z(\cdot, 1) = u_x(\cdot - h, L)$, and $v_x(\cdot, 0)$:
@@ -67,7 +67,7 @@ $u_x(\cdot, L)$, $z(\cdot, 1) = u_x(\cdot - h, L)$, and $v_x(\cdot, 0)$:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.15705v1`):
+* `main.tex` (`arXiv:2408.15705v2`):
   * Section 3.2, Proposition (`\label{eq:Obs.1}`, `main.tex:713–776`):
     `Papers.«arxiv-2408.15705».linear_observability_inequality`.
 
@@ -1360,7 +1360,7 @@ section ObservabilityInequality
 variable (L α β h : ℝ) [Fact (0 < L)] [Fact (0 < β)] [Fact (0 < h)]
   (hcond : IsAdmissibleGain α β)
 
-/-- **Linear observability inequality (`arXiv:2408.15705v1`, Section 3.2, Proposition `eq:Obs.1`,
+/-- **Linear observability inequality (`arXiv:2408.15705v2`, Section 3.2, Proposition `eq:Obs.1`,
 `main.tex:713–718`)**: for every observation time $T > h$, there exists $C > 0$ such that for all
 initial states $U_0 = (u_0, v_0, z_0) \in H$,
 `‖U₀‖ ^ 2 ≤ C * (‖linearTraceUxRCLM L α β h hcond T U₀‖ ^ 2 +`

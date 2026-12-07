@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lara Du, "$2$-superirreducibility of
-   univariate polynomials over $\mathbb{Q}$ and $\mathbb{Z}$", arXiv:2409.16206 (v7),
+   univariate polynomials over $\mathbb{Q}$ and $\mathbb{Z}$", arXiv:2409.16206 (v2),
    https://arxiv.org/abs/2409.16206. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic
 This module proves unconditionally under standard Lean axioms that the Mordell elliptic curve
 $E : y^2 = x^3 + 6$ (Cremona label `15552bp1`, cited in Remark 5.10 of Lara Du's paper
 *$2$-superirreducibility of univariate polynomials over $\mathbb{Q}$ and $\mathbb{Z}$*,
-`arXiv:2409.16206v7`) has no affine rational points, i.e. $E(\mathbb{Q}) = \{\mathcal{O}\}$.
+`arXiv:2409.16206v2`) has no affine rational points, i.e. $E(\mathbb{Q}) = \{\mathcal{O}\}$.
 
 The proof is a self-contained $3$-descent using norm-Euclidean unique factorization in
 $\mathbb{Z}[\sqrt{6}]$ (with fundamental unit $5 + 2\sqrt{6}$) and $\mathbb{Z}[\sqrt{-2}]$

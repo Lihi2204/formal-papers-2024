@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quentin Badolle, Ankit Gupta, Mustafa
    Khammash, "Unbiased Estimation of Second-Order Parameter Sensitivities for Stochastic
-   Reaction Networks", arXiv:2410.11471, https://arxiv.org/abs/2410.11471, DOI:
+   Reaction Networks", arXiv:2410.11471v1, https://arxiv.org/abs/2410.11471, DOI:
    https://doi.org/10.1137/24m1710097. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,8 +24,8 @@ import TauCeti.Probability.MarkovChain.MarkovProperty
 
 Polynomial population Lyapunov bounds, almost-sure non-explosion, uniform moment bounds, Dynkin's
 formula, finite-state sublevel truncation with matrix-exponential semigroup representation, and
-Lemma A.1 for stochastic reaction networks (`arXiv:2410.11471`,
-`main.tex`, Section 3 and Appendix) under standard Lean axioms:
+Lemma A.1 for stochastic reaction networks (`arXiv:2410.11471v1`,
+`main.tex`, Section 2 and Appendix) under standard Lean axioms:
 
 1. **Polynomial population Lyapunov functions (`popLyapunov`)**:
    finite sublevel sets (`finite_sublevel_popLyapunov`), polynomial-growth bridge
@@ -69,9 +69,9 @@ Lemma A.1 for stochastic reaction networks (`arXiv:2410.11471`,
 ## Source correspondence
 
 * `main.tex`:
-  * Section 3 (`\label{assumption:propensity_dynkin}`, lines 206–225): Lyapunov drift,
+  * Section 2, Assumption 2.1 (`main.tex:206-225`): Lyapunov drift,
     non-explosion, moment bounds, Dynkin's formula, and finite-state truncation.
-  * Appendix (`\label{lemma:for_second_part}`, lines 1026–1064):
+  * Appendix, Lemma A.1, Eq. (46) (`main.tex:1026-1064`):
     `ReactionNetwork.srn_condExp_intervalIntegral_jumpInterval`,
     `ReactionNetwork.srn_setIntegral_intervalIntegral_jumpInterval`, and
     `integral_jumpProcess_interval_eq_tsum`.
@@ -607,11 +607,13 @@ theorem stoppedSrnJumpMapSub_of_mem (net : ReactionNetwork N M d) {B : ℝ} (k :
     {z : ↥(net.stoppedDomainPlus B)} (hz : z.1 ∈ stoppedDomain B) :
     net.stoppedSrnJumpMapSub B k z =
       ⟨net.srnJumpMap k z.1, net.srnJumpMap_mem_stoppedDomainPlus k hz⟩ := by
+  show net.stoppedSrnJumpMapSub B k z = _
   simp [stoppedSrnJumpMapSub, hz]
 
 theorem stoppedSrnJumpMapSub_of_notMem (net : ReactionNetwork N M d) {B : ℝ} (k : Fin M)
     {z : ↥(net.stoppedDomainPlus B)} (hz : z.1 ∉ stoppedDomain B) :
     net.stoppedSrnJumpMapSub B k z = z := by
+  show net.stoppedSrnJumpMapSub B k z = _
   simp [stoppedSrnJumpMapSub, hz]
 
 /-- Restricted stopped propensity rates on `net.stoppedDomainPlus B`. -/
@@ -632,12 +634,12 @@ theorem stoppedSrnRateSub_apply (net : ReactionNetwork N M d) (B : ℝ) (ξ : Fi
 theorem stoppedSrnRateSub_of_mem (net : ReactionNetwork N M d) {B : ℝ} (ξ : Fin d → ℝ)
     (k : Fin M) {z : ↥(net.stoppedDomainPlus B)} (hz : z.1 ∈ stoppedDomain B) :
     net.stoppedSrnRateSub B ξ k z = net.propensity k z.1 ξ := by
-  rw [stoppedSrnRateSub_apply, stoppedJumpRate_of_mem _ _ hz, srnRate_apply]
+  rw [stoppedSrnRateSub_apply net, stoppedJumpRate_of_mem _ _ hz, srnRate_apply net]
 
 theorem stoppedSrnRateSub_of_notMem (net : ReactionNetwork N M d) {B : ℝ} (ξ : Fin d → ℝ)
     (k : Fin M) {z : ↥(net.stoppedDomainPlus B)} (hz : z.1 ∉ stoppedDomain B) :
     net.stoppedSrnRateSub B ξ k z = 0 := by
-  rw [stoppedSrnRateSub_apply, stoppedJumpRate_of_notMem _ _ hz]
+  rw [stoppedSrnRateSub_apply net, stoppedJumpRate_of_notMem _ _ hz]
 
 theorem stoppedSrnRateSub_nonneg (net : ReactionNetwork N M d) (B : ℝ) {ξ : Fin d → ℝ}
     (hnn : ∀ k x, 0 ≤ net.propensity k x ξ) (k : Fin M) (z : ↥(net.stoppedDomainPlus B)) :

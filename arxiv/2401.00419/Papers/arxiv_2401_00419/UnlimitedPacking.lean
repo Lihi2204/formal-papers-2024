@@ -32,21 +32,21 @@ This module formalizes Section 5.3 (`subsec:opt_inf`) of Bergé, Chaikovskaia, G
 * `nonOptVolBound`: `W(P) = P · P(P - 1) / 2`, the volume upper bound for non-optimal
   configurations of a single job type (`main.tex:716`).
 * `IsInductivePacking`: the inductive invariant of packings `π_j` (`main.tex:719-724`).
-* `piZero`: analytical base packing `π_0` using only optimal configurations (`main.tex:726-728`).
-* `buildNextPacking`, `solveMultiBot1P`: the inductive step `π_j ↦ π_{j+1}` (`le:induction`)
-  using the single-job restriction of `dpTable`/`dpRecover` and the repaired volume objective
+* `piZero`, `piZeroArrM`, `piZeroM`: analytical base packing `π_0` using only optimal
+  configurations (`main.tex:726-728`) and its `O(KP)` `TimeM ℕ` implementation.
+* `buildNextPackingM`, `buildNextPacking`, `solveMultiBot1PM`, `solveMultiBot1P`: step-counted
+  `TimeM ℕ` implementations of the inductive step `π_j ↦ π_{j+1}` (`le:induction`) using the
+  single-job DP (`dpFillJLoopM`, `dpRecoverJLoopM`) and the repaired volume objective
   `W + p₀(k) · ⌈max(0, d_k - Table[P, 1, W, 0]) / c_{p₀(k), k}⌉`, iterated `K` times to obtain
   `π(∞) = π_K`.
-* `buildNextPackingOps`, `solveMultiBot1POps`: operation counts for Lemma 4 (`O(W(P)² P)`) and
-  Theorem 7 (`O(K P⁷)`).
 
 ## Main results
 
 * `nonOptVol_le_bound`: every normalized job column has non-optimal volume at most `W(P)`.
 * `buildNextPacking_spec`, `buildNextPacking_cost_isBigO`: Lemma 4 (`le:induction`,
-  `main.tex:730-749`).
+  `main.tex:730-749`), bounding `(buildNextPackingM ...).time` by `O(W(P)² P)`.
 * `solveMultiBot1P_spec`, `solveMultiBot1P_cost_isBigO`: Theorem 7 (`th:packing_inf`,
-  `main.tex:751-757`).
+  `main.tex:751-757`), bounding `(solveMultiBot1PM inst).time` by `O(K P⁷)`.
 * `literal_eq_min_volume_suboptimal`: compiling counterexample showing that omitting the factor
   `p₀(j+1)` in Equation `eq:min_volume` (`main.tex:741`) uniquely selects a strictly suboptimal
   packing on a concrete `Multi_Bot_1P` instance.
@@ -56,7 +56,7 @@ public section
 
 namespace Papers.arxiv_2401_00419
 
-open Finset
+open Cslib.Algorithms.Lean Finset
 
 /-! ### Ceiling division and the non-optimal volume bound `W(P)` -/
 
@@ -253,32 +253,154 @@ Equation `eq:min_volume`, `main.tex:741`). -/
   W + ((optConfig inst k).val + 1) *
     natCeilDiv (inst.demand k - nonOptMaxProd inst k W) (inst.cap (optConfig inst k) k)
 
-/-- Select a volume `W* ∈ {0, ..., W(P)}` minimizing `singleJobVolScore inst k W`. -/
-@[expose] def bestNonOptVol (inst : MultiBotInstance) (k : Fin inst.K) : ℕ :=
-  (List.range (nonOptVolBound inst.P + 1)).foldl
-    (fun best W ↦ if singleJobVolScore inst k W < singleJobVolScore inst k best then W else best)
-    0
+/-- Step-counted ceiling division `⌈a / b⌉` in `TimeM ℕ`. -/
+@[expose] def natCeilDivM (a b : ℕ) : TimeM ℕ ℕ := do
+  let s ← addM a b
+  let s1 ← subM s 1
+  divM s1 b
 
-/-- Optimal single-job column for job type `k` combining the DP non-optimal packing at
-`W* = bestNonOptVol inst k` with `⌈(d_k - Table[P, 1, W*, 0]) / c_{p₀(k),k}⌉` copies of `p₀(k)`
+private theorem natCeilDivM_ret (a b : ℕ) : (natCeilDivM a b).ret = natCeilDiv a b := rfl
+private theorem natCeilDivM_time (a b : ℕ) : (natCeilDivM a b).time = 3 := rfl
+
+/-- Single comparison step of `optConfigM`. -/
+@[expose] def optConfigStepM (inst : MultiBotInstance) (k : Fin inst.K)
+    (i : ℕ) (best : Fin inst.P) : TimeM ℕ (Fin inst.P) :=
+  if hi : i < inst.P then do
+    let p : Fin inst.P := ⟨i, hi⟩
+    let p1 ← addM p.val 1
+    let b1 ← addM best.val 1
+    let lhs ← mulM (inst.cap best k) p1
+    let rhs ← mulM (inst.cap p k) b1
+    let better ← ltM lhs rhs
+    pure (if better then p else best)
+  else
+    pure best
+
+/-- Step-counted `optConfig` computation in `TimeM ℕ` (`O(P)`). -/
+@[expose] def optConfigM (inst : MultiBotInstance) (k : Fin inst.K) :
+    TimeM ℕ (Fin inst.P) :=
+  forNatM inst.P ⟨0, inst.hP⟩ (optConfigStepM inst k)
+
+/-- Step-counted `π_0` column initialization step in `TimeM ℕ`. -/
+@[expose] def piZeroStepM (inst : MultiBotInstance) (k : ℕ) (arr : Array ℕ) :
+    TimeM ℕ (Array ℕ) :=
+  if hk : k < inst.K then do
+    let kf : Fin inst.K := ⟨k, hk⟩
+    let p0 ← optConfigM inst kf
+    let q ← natCeilDivM (inst.demand kf) (inst.cap p0 kf)
+    let row ← mulM p0.val inst.K
+    let idx ← addM row k
+    arrSetM arr idx q
+  else
+    pure arr
+
+/-- Step-counted `O(KP)` construction of `π_0` as a flat `P × K` array. -/
+@[expose] def piZeroArrM (inst : MultiBotInstance) : TimeM ℕ (Array ℕ) := do
+  let arr0 ← mkArrayM (inst.P * inst.K) 0
+  forNatM inst.K arr0 (piZeroStepM inst)
+
+/-- Step-counted `O(KP)` computation of `π_0`. -/
+@[expose] def piZeroM (inst : MultiBotInstance) : TimeM ℕ (Packing inst.P inst.K) := do
+  let arr ← piZeroArrM inst
+  pure (packingOfArray inst.P arr)
+
+/-- Step-counted computation of `W(P) = P · (P(P - 1) / 2)`. -/
+@[expose] def nonOptVolBoundM (P : ℕ) : TimeM ℕ ℕ := do
+  let pm1 ← subM P 1
+  let pp1 ← mulM P pm1
+  let half ← divM pp1 2
+  mulM P half
+
+private theorem nonOptVolBoundM_ret (P : ℕ) : (nonOptVolBoundM P).ret = nonOptVolBound P := rfl
+private theorem nonOptVolBoundM_time (P : ℕ) : (nonOptVolBoundM P).time = 4 := rfl
+
+/-- Single `W`-scan step minimizing the repaired objective `eq:min_volume` (`main.tex:741`). -/
+@[expose] def nonOptVolScanStepM (inst : MultiBotInstance) (k : Fin inst.K) (p0 : Fin inst.P)
+    (Wmax : ℕ) (tableArr : Array (Option ℕ)) (W : ℕ) (acc : ℕ × ℕ) : TimeM ℕ (ℕ × ℕ) := do
+  let idx ← dpIdxM inst.P Wmax 0 0 inst.P W 0
+  let optV ← arrGetM tableArr idx
+  let v := optV.getD 0
+  let diff ← subM (inst.demand k) v
+  let q ← natCeilDivM diff (inst.cap p0 k)
+  let p0Size ← addM p0.val 1
+  let pq ← mulM p0Size q
+  let score ← addM W pq
+  if W = 0 then
+    pure (0, score)
+  else
+    let better ← ltM score acc.2
+    pure (if better then (W, score) else acc)
+
+/-- Step-counted computation of the optimal single-job column for job type `k`
+(`le:induction`, `main.tex:730-749`) as a size-`P` `Array ℕ` in `O(W(P)² P)` operations. -/
+@[expose] def buildNextPackingColM (inst : MultiBotInstance) (k : Fin inst.K) :
+    TimeM ℕ (Array ℕ) := do
+  let Wmax ← nonOptVolBoundM inst.P
+  let threeP ← mulM 3 inst.P
+  let p0 ← optConfigM inst k
+  let cap1 : Fin inst.P → Fin 1 → ℕ := fun p _ ↦ if p = p0 then 0 else inst.cap p k
+  let res ← dpFillJLoopM cap1 zeroDemand1 threeP inst.P Wmax 0 le_rfl
+  let scan ← forNatM (Wmax + 1) (0, 0) (nonOptVolScanStepM inst k p0 Wmax res.1)
+  let wStar := scan.1
+  let π₁ ← dpRecoverJLoopM inst.P 1 threeP inst.P Wmax 0 res.2 wStar 0
+  let wIdx ← dpIdxM inst.P Wmax 0 0 inst.P wStar 0
+  let optVStar ← arrGetM res.1 wIdx
+  let diffStar ← subM (inst.demand k) (optVStar.getD 0)
+  let qStar ← natCeilDivM diffStar (inst.cap p0 k)
+  let col0 ← mkArrayM inst.P 0
+  forNatM inst.P col0 fun p a ↦ do
+    if hp : p < inst.P then
+      let val := if p = p0.val then qStar else π₁ ⟨p, hp⟩ ⟨0, Nat.one_pos⟩
+      arrSetM a p val
+    else
+      pure a
+
+/-- Optimal single-job column for job type `k` computed by `buildNextPackingColM`
 (`main.tex:746-748`). -/
 @[expose] def optJobColumn (inst : MultiBotInstance) (k : Fin inst.K) (p : Fin inst.P) : ℕ :=
-  let Wstar := bestNonOptVol inst k
-  if p = optConfig inst k then
-    natCeilDiv (inst.demand k - nonOptMaxProd inst k Wstar) (inst.cap (optConfig inst k) k)
-  else
-    nonOptBestPacking inst k Wstar p ⟨0, Nat.one_pos⟩
+  let col := (buildNextPackingColM inst k).ret
+  if h : p.val < col.size then col[p.val] else 0
+
+/-- Step-counted inductive step (`le:induction`, `main.tex:730-749`) in `TimeM ℕ`, replacing
+column `k` in `O(W(P)² P)` operations. -/
+@[expose] def buildNextPackingM (inst : MultiBotInstance) (k : Fin inst.K)
+    (π : Packing inst.P inst.K) : TimeM ℕ (Packing inst.P inst.K) := do
+  let col ← buildNextPackingColM inst k
+  pure fun p i ↦ if i = k then (if h : p.val < col.size then col[p.val] else 0) else π p i
 
 /-- Inductive step (`le:induction`, `main.tex:730-749`): given packing `π_j` and job index `k`,
 replace column `k` with `optJobColumn inst k` to build `π_{j+1}`. -/
 @[expose] def buildNextPacking (inst : MultiBotInstance) (k : Fin inst.K)
     (π : Packing inst.P inst.K) : Packing inst.P inst.K :=
-  fun p i ↦ if i = k then optJobColumn inst k p else π p i
+  (buildNextPackingM inst k π).ret
+
+/-- Single job-type array-update step for `solveMultiBot1PM`. -/
+@[expose] def solveMultiBot1PStepM (inst : MultiBotInstance) (k : ℕ) (arr : Array ℕ) :
+    TimeM ℕ (Array ℕ) :=
+  if hk : k < inst.K then do
+    let col ← buildNextPackingColM inst ⟨k, hk⟩
+    forNatM inst.P arr fun p a ↦ do
+      if _hp : p < inst.P then
+        let val ← arrGetM col p
+        let row ← mulM p inst.K
+        let idx ← addM row k
+        arrSetM a idx val
+      else
+        pure a
+  else
+    pure arr
+
+/-- Step-counted full `Multi_Bot_1P` solver (`th:packing_inf`, `main.tex:751-757`) in `TimeM ℕ`
+(`O(K P⁷)`). -/
+@[expose] def solveMultiBot1PM (inst : MultiBotInstance) : TimeM ℕ (Packing inst.P inst.K) := do
+  let arr0 ← piZeroArrM inst
+  let arrFin ← forNatM inst.K arr0 (solveMultiBot1PStepM inst)
+  pure (packingOfArray inst.P arrFin)
 
 /-- Full `Multi_Bot_1P` solver (`th:packing_inf`, `main.tex:751-757`): starts from `π_0` and
 applies `buildNextPacking` across all `K` job types to obtain `π_K = π(∞)`. -/
 @[expose] def solveMultiBot1P (inst : MultiBotInstance) : Packing inst.P inst.K :=
-  (List.finRange inst.K).foldl (fun π k ↦ buildNextPacking inst k π) (piZero inst)
+  (solveMultiBot1PM inst).ret
 
 /-! ### Correctness of `buildNextPacking` (Lemma 4) and `solveMultiBot1P` (Theorem 7) -/
 
@@ -358,23 +480,394 @@ private theorem nonOptDP_spec (inst : MultiBotInstance) (k : Fin inst.K) (W : �
       simp [nonOptCap, πy, hne]
     exact hprody ▸ hle
 
-private theorem foldl_argMin_le {f : ℕ → ℕ} (l : List ℕ) (init : ℕ) :
-    f (l.foldl (fun best x ↦ if f x < f best then x else best) init) ≤ f init ∧
-      ∀ x ∈ l, f (l.foldl (fun best x ↦ if f x < f best then x else best) init) ≤ f x := by
-  induction l generalizing init with
-  | nil => exact ⟨le_rfl, fun _ h ↦ (List.not_mem_nil h).elim⟩
-  | cons a l ih =>
-    simp only [List.foldl_cons, List.mem_cons]
-    let next := if f a < f init then a else init
-    have hnext_init : f next ≤ f init := by
-      dsimp only [next]; split_ifs with h <;> omega
-    have hnext_a : f next ≤ f a := by
-      dsimp only [next]; split_ifs with h <;> omega
-    obtain ⟨h1, h2⟩ := ih next
-    refine ⟨h1.trans hnext_init, ?_⟩
-    rintro x (rfl | hx)
-    · exact h1.trans hnext_a
-    · exact h2 x hx
+private theorem optConfigStepM_time_le (inst : MultiBotInstance) (k : Fin inst.K)
+    (i : ℕ) (best : Fin inst.P) :
+    (optConfigStepM inst k i best).time ≤ 5 := by
+  dsimp only [optConfigStepM]
+  split_ifs with hi
+  · simp only [TimeM.time_bind, TimeM.time_pure]
+    have h1 : ∀ a b, (addM a b).time = 1 := fun _ _ ↦ rfl
+    have h2 : ∀ a b, (mulM a b).time = 1 := fun _ _ ↦ rfl
+    have h3 : ∀ a b, (ltM a b).time = 1 := fun _ _ ↦ rfl
+    rw [h1, h1, h2, h2, h3]
+    omega
+  · simp [TimeM.time_pure]
+
+private theorem optConfigM_ret (inst : MultiBotInstance) (k : Fin inst.K) :
+    (optConfigM inst k).ret = optConfig inst k := by
+  let stepFn : Fin inst.P → Fin inst.P → Fin inst.P := fun best p ↦
+    if inst.cap best k * (p.val + 1) < inst.cap p k * (best.val + 1) then p else best
+  have hInv := forNatM_ret_spec inst.P ⟨0, inst.hP⟩ (optConfigStepM inst k)
+    (fun m best ↦ best = ((List.finRange inst.P).take m).foldl stepFn ⟨0, inst.hP⟩)
+    rfl fun i hi best hbest ↦ by
+      have htake : (List.finRange inst.P).take (i + 1) =
+          (List.finRange inst.P).take i ++ [⟨i, hi⟩] := by
+        rw [List.take_succ_eq_append_getElem (by simp [hi])]; simp
+      rw [htake, List.foldl_append, List.foldl_cons, List.foldl_nil, ← hbest]
+      simp only [optConfigStepM, hi, ↓reduceDIte, TimeM.ret_bind, TimeM.ret_pure,
+        addM_ret, mulM_ret, ltM_ret, decide_eq_true_eq]
+      rfl
+  rw [List.take_of_length_le (by simp)] at hInv
+  exact hInv
+
+private theorem optConfigM_time_le (inst : MultiBotInstance) (k : Fin inst.K) :
+    (optConfigM inst k).time ≤ 1 + inst.P * 6 := by
+  dsimp only [optConfigM]
+  exact forNatM_time_le_const inst.P ⟨0, inst.hP⟩ (optConfigStepM inst k) 5
+    fun i _ s ↦ optConfigStepM_time_le inst k i s
+
+private theorem piZeroArrM_spec (inst : MultiBotInstance) :
+    (piZeroArrM inst).ret.size = inst.P * inst.K ∧
+    packingOfArray inst.P (piZeroArrM inst).ret = piZero inst := by
+  dsimp only [piZeroArrM]
+  simp only [TimeM.ret_bind]
+  have hInv := forNatM_ret_spec inst.K (mkArrayM (inst.P * inst.K) 0).ret (piZeroStepM inst)
+    (fun m arr ↦ arr.size = inst.P * inst.K ∧
+      ∀ (p : Fin inst.P) (k' : Fin inst.K),
+        packingOfArray inst.P arr p k' = if k'.val < m then piZero inst p k' else 0)
+    ⟨mkArrayM_size _ _, fun p k' ↦ by
+      rw [packingOfArray_mkArray]
+      simp⟩
+    fun m hm arr ⟨hsz, harr⟩ ↦ by
+      simp only [piZeroStepM, hm, ↓reduceDIte, TimeM.ret_bind,
+        optConfigM_ret, natCeilDivM_ret, mulM_ret, addM_ret]
+      refine ⟨(arrSetM_size _ _ _).trans hsz, fun p k' ↦ ?_⟩
+      rw [packingOfArray_set inst.P le_rfl arr hsz (optConfig inst ⟨m, hm⟩).isLt hm]
+      dsimp only
+      by_cases hkm : k' = ⟨m, hm⟩
+      · subst hkm
+        have hlt : ¬ m < m := Nat.lt_irrefl m
+        have hlt1 : m < m + 1 := Nat.lt_succ_self m
+        simp only [hlt1, ↓reduceIte, and_true, harr p ⟨m, hm⟩, hlt]
+        by_cases hp : p = optConfig inst ⟨m, hm⟩
+        · subst hp; simp [piZero]
+        · simp [piZero, hp]
+      · have hkne : k'.val ≠ m := fun h ↦ hkm (Fin.ext h)
+        have hiff : k'.val < m + 1 ↔ k'.val < m := by omega
+        have hand : ¬(p = optConfig inst ⟨m, hm⟩ ∧ k' = ⟨m, hm⟩) := fun h ↦ hkm h.2
+        simp only [hand, ↓reduceIte, harr p k', hiff]
+  refine ⟨hInv.1, ?_⟩
+  ext p k'
+  have hlt : k'.val < inst.K := k'.isLt
+  simp only [hInv.2 p k', hlt, ↓reduceIte]
+
+private theorem piZeroArrM_time_le (inst : MultiBotInstance) :
+    (piZeroArrM inst).time ≤ 17 * (inst.K * inst.P) := by
+  dsimp only [piZeroArrM]
+  simp only [TimeM.time_bind]
+  have hmk : (mkArrayM (inst.P * inst.K) 0).time = inst.P * inst.K + 1 := rfl
+  rw [hmk]
+  have hstep : ∀ i < inst.K, ∀ arr, (piZeroStepM inst i arr).time ≤ 7 + 6 * inst.P := by
+    intro i hi arr
+    simp only [piZeroStepM, hi, ↓reduceDIte, TimeM.time_bind]
+    have hopt := optConfigM_time_le inst ⟨i, hi⟩
+    have hm : ∀ a b, (mulM a b).time = 1 := fun _ _ ↦ rfl
+    have ha : ∀ a b, (addM a b).time = 1 := fun _ _ ↦ rfl
+    have hs : ∀ (a : Array ℕ) idx v, (arrSetM a idx v).time = 1 := fun _ _ _ ↦ rfl
+    rw [natCeilDivM_time, hm, ha, hs]
+    omega
+  have hloop := forNatM_time_le_const inst.K (mkArrayM (inst.P * inst.K) 0).ret (piZeroStepM inst)
+    (7 + 6 * inst.P) hstep
+  have hK := inst.hK
+  have hP := inst.hP
+  have hKP : 1 ≤ inst.K * inst.P := Nat.mul_pos hK hP
+  have hcomm : inst.P * inst.K = inst.K * inst.P := mul_comm _ _
+  have hK_le : inst.K ≤ inst.K * inst.P := Nat.le_mul_of_pos_right _ hP
+  nlinarith
+
+private theorem nonOptVolScanStepM_time_le (inst : MultiBotInstance) (k : Fin inst.K)
+    (p0 : Fin inst.P) (Wmax : ℕ) (tableArr : Array (Option ℕ)) (W : ℕ) (acc : ℕ × ℕ) :
+    (nonOptVolScanStepM inst k p0 Wmax tableArr W acc).time ≤ 17 := by
+  dsimp only [nonOptVolScanStepM]
+  simp only [TimeM.time_bind]
+  have hidx : (dpIdxM inst.P Wmax 0 0 inst.P W 0).time = 6 := rfl
+  have hget : ∀ a i, (arrGetM (α := Option ℕ) a i).time = 1 := fun _ _ ↦ rfl
+  have hsub : ∀ a b, (subM a b).time = 1 := fun _ _ ↦ rfl
+  have hadd : ∀ a b, (addM a b).time = 1 := fun _ _ ↦ rfl
+  have hmul : ∀ a b, (mulM a b).time = 1 := fun _ _ ↦ rfl
+  have hlt : ∀ a b, (ltM a b).time = 1 := fun _ _ ↦ rfl
+  rw [hidx, hget, hsub, natCeilDivM_time, hadd, hmul, hadd]
+  split_ifs
+  · simp
+  · simp [hlt]
+
+private theorem nonOptVolScanM_spec (inst : MultiBotInstance) (k : Fin inst.K)
+    (Wmax : ℕ) (arr : Array (Option ℕ))
+    (hTabEq : ∀ W ≤ Wmax,
+      (arrGetM arr (dpIdx inst.P Wmax 0 0 inst.P W 0)).ret.getD 0 = nonOptMaxProd inst k W) :
+    let wStar :=
+      (forNatM (Wmax + 1) (0, 0) (nonOptVolScanStepM inst k (optConfig inst k) Wmax arr)).ret.1
+    wStar ≤ Wmax ∧
+    ∀ W ≤ Wmax, singleJobVolScore inst k wStar ≤ singleJobVolScore inst k W := by
+  let p0 := optConfig inst k
+  have hScan := forNatM_ret_spec (Wmax + 1) (0, 0) (nonOptVolScanStepM inst k p0 Wmax arr)
+    (fun m acc ↦
+      (m = 0 → acc = (0, 0)) ∧
+      (0 < m → acc.1 ≤ Wmax ∧ acc.1 < m ∧ acc.2 = singleJobVolScore inst k acc.1 ∧
+        ∀ W < m, singleJobVolScore inst k acc.1 ≤ singleJobVolScore inst k W))
+    ⟨fun _ ↦ rfl, fun h ↦ absurd h (Nat.not_lt_zero _)⟩
+    fun W hW acc ⟨hz, hpos⟩ ↦ by
+      have hWle : W ≤ Wmax := Nat.lt_succ_iff.mp hW
+      dsimp only [nonOptVolScanStepM]
+      simp only [TimeM.ret_bind, dpIdxM_ret, subM_ret, natCeilDivM_ret, addM_ret, mulM_ret]
+      have hsc : W + (p0.val + 1) *
+          natCeilDiv (inst.demand k - (arrGetM arr (dpIdx inst.P Wmax 0 0 inst.P W 0)).ret.getD 0)
+            (inst.cap p0 k) = singleJobVolScore inst k W := by
+        rw [hTabEq W hWle]; rfl
+      rw [hsc]
+      by_cases hW0 : W = 0
+      · subst hW0
+        simp only [↓reduceIte, TimeM.ret_pure]
+        refine ⟨fun h ↦ absurd h (Nat.succ_ne_zero 0),
+          fun _ ↦ ⟨Nat.zero_le _, Nat.one_pos, trivial, ?_⟩⟩
+        intro W' hW'
+        have : W' = 0 := Nat.lt_one_iff.mp hW'
+        subst this; exact le_rfl
+      · simp only [hW0, ↓reduceIte, TimeM.ret_bind, TimeM.ret_pure, ltM_ret]
+        obtain ⟨haccLe, haccLt, haccEq, haccMin⟩ := hpos (Nat.pos_of_ne_zero hW0)
+        refine ⟨fun h ↦ absurd h (Nat.succ_ne_zero _), fun _ ↦ ?_⟩
+        by_cases hlt : singleJobVolScore inst k W < acc.2
+        · have hlt' : singleJobVolScore inst k W < singleJobVolScore inst k acc.1 := by
+            rw [← haccEq]; exact hlt
+          simp only [hlt, decide_true, ↓reduceIte]
+          refine ⟨hWle, Nat.lt_succ_self W, trivial, fun W' hW' ↦ ?_⟩
+          rcases Nat.lt_succ_iff_lt_or_eq.mp hW' with hltW | rfl
+          · exact hlt'.le.trans (haccMin W' hltW)
+          · exact le_rfl
+        · have hge : singleJobVolScore inst k acc.1 ≤ singleJobVolScore inst k W := by
+            rw [← haccEq]; exact not_lt.mp hlt
+          simp only [hlt, decide_false, Bool.false_eq_true, ↓reduceIte]
+          refine ⟨haccLe, Nat.lt_succ_of_lt haccLt, haccEq, fun W' hW' ↦ ?_⟩
+          rcases Nat.lt_succ_iff_lt_or_eq.mp hW' with hltW | rfl
+          · exact haccMin W' hltW
+          · exact hge
+  obtain ⟨hwStarLe, _, _, hwStarMin⟩ := hScan.2 (Nat.succ_pos _)
+  exact ⟨hwStarLe, fun W hW ↦ hwStarMin W (Nat.lt_succ_of_le hW)⟩
+
+private theorem buildColArr_spec (P qStar : ℕ) (p0 : Fin P) (π₁ : Packing P 1) :
+    let col := (forNatM P (mkArrayM P 0).ret fun p a ↦
+      if hp : p < P then
+        arrSetM a p (if p = p0.val then qStar else π₁ ⟨p, hp⟩ ⟨0, Nat.one_pos⟩)
+      else pure a).ret
+    col.size = P ∧
+    ∀ p : Fin P, (arrGetM col p.val).ret =
+      if p = p0 then qStar else π₁ p ⟨0, Nat.one_pos⟩ := by
+  have hLoop := forNatM_ret_spec P (mkArrayM P 0).ret
+    (fun p a ↦ if hp : p < P then
+        arrSetM a p (if p = p0.val then qStar else π₁ ⟨p, hp⟩ ⟨0, Nat.one_pos⟩)
+      else pure a)
+    (fun m a ↦ a.size = P ∧ ∀ (p : Fin P), p.val < m →
+      (arrGetM a p.val).ret = if p = p0 then qStar else π₁ p ⟨0, Nat.one_pos⟩)
+    ⟨mkArrayM_size _ _, fun _ h ↦ absurd h (Nat.not_lt_zero _)⟩
+    fun m hm a ⟨hsz, ha⟩ ↦ by
+      simp only [hm, ↓reduceDIte]
+      refine ⟨(arrSetM_size _ _ _).trans hsz, fun p hp ↦ ?_⟩
+      rw [arrGetM_ret _ (((arrSetM_size _ _ _).trans hsz).symm ▸ p.isLt)]
+      rcases Nat.lt_succ_iff_lt_or_eq.mp hp with hlt | heq
+      · have hne : m ≠ p.val := by omega
+        rw [arrSetM_get_ne a (hsz ▸ p.isLt) hne, ← arrGetM_ret a (hsz ▸ p.isLt)]
+        exact ha p hlt
+      · have hpeq : p = ⟨m, hm⟩ := Fin.ext heq
+        subst hpeq
+        rw [arrSetM_get_eq a (hsz ▸ hm)]
+        have heq_iff : m = p0.val ↔ (⟨m, hm⟩ : Fin P) = p0 := by
+          constructor
+          · intro h; exact Fin.ext h
+          · intro h; exact congrArg Fin.val h
+        simp [heq_iff]
+  exact ⟨hLoop.1, fun p ↦ hLoop.2 p p.isLt⟩
+
+private theorem buildNextPackingColM_spec (inst : MultiBotInstance) (k : Fin inst.K) :
+    let col := (buildNextPackingColM inst k).ret
+    col.size = inst.P ∧
+    ∃ wStar ≤ nonOptVolBound inst.P,
+      (∀ W ≤ nonOptVolBound inst.P,
+        singleJobVolScore inst k wStar ≤ singleJobVolScore inst k W) ∧
+      (∀ (p : Fin inst.P), p = optConfig inst k →
+        (arrGetM col p.val).ret =
+          natCeilDiv (inst.demand k - nonOptMaxProd inst k wStar) (inst.cap (optConfig inst k) k)) ∧
+      (∑ p ∈ Finset.univ.erase (optConfig inst k),
+        (p.val + 1) * (arrGetM col p.val).ret ≤ wStar) ∧
+      (∑ p ∈ Finset.univ.erase (optConfig inst k),
+        inst.cap p k * (arrGetM col p.val).ret = nonOptMaxProd inst k wStar) := by
+  let p0 := optConfig inst k
+  let Wmax := nonOptVolBound inst.P
+  let k0 : Fin 1 := ⟨0, Nat.one_pos⟩
+  have hpEq : inst.P = min inst.P (3 * inst.P) := (Nat.min_eq_left (by omega)).symm
+  have hP_le_min : inst.P ≤ min inst.P (3 * inst.P) := by rw [← hpEq]
+  have hFill := dpFillJLoopM_spec (nonOptCap inst k) zeroDemand1 (3 * inst.P) inst.P Wmax 0
+    le_rfl hpEq
+  generalize hRes :
+    (dpFillJLoopM (nonOptCap inst k) zeroDemand1 (3 * inst.P) inst.P Wmax 0 le_rfl).ret = res
+  rw [hRes] at hFill
+  have hTabEq : ∀ W ≤ Wmax,
+      (arrGetM res.1 (dpIdx inst.P Wmax 0 0 inst.P W 0)).ret.getD 0 = nonOptMaxProd inst k W := by
+    intro W hW
+    rw [hFill.2.2.1 0 Nat.one_pos inst.P le_rfl W hW 0 le_rfl]
+    rfl
+  have hScan := nonOptVolScanM_spec inst k Wmax res.1 hTabEq
+  generalize hwS :
+    (forNatM (Wmax + 1) (0, 0) (nonOptVolScanStepM inst k p0 Wmax res.1)).ret.1 = wStar
+  rw [hwS] at hScan
+  obtain ⟨hwStarLe, hwStarMin⟩ := hScan
+  have hzero_valid : PartialPackingValid (nonOptCap inst k) zeroDemand1 (3 * inst.P) inst.P
+      k0 wStar 0 (fun _ _ ↦ 0) :=
+    ⟨fun _ _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ _ ↦ rfl,
+      fun k' hk' ↦ absurd hk' (Nat.not_lt_zero _), by simp, by simp⟩
+  obtain ⟨vStar, hvStar, _⟩ := dpTable_complete (nonOptCap inst k) zeroDemand1 (3 * inst.P)
+    k0 inst.P wStar 0 hP_le_min hzero_valid
+  have hvStar_eq : vStar = nonOptMaxProd inst k wStar := by
+    change vStar = (dpTable (nonOptCap inst k) zeroDemand1 (3 * inst.P) inst.P k0 wStar 0).getD 0
+    rw [hvStar]; rfl
+  have hRec := dpRecoverJLoopM_spec Nat.one_pos (nonOptCap inst k) zeroDemand1 (3 * inst.P)
+    inst.P Wmax 0 le_rfl hpEq res.2 wStar 0 vStar hwStarLe (le_refl 0) hvStar
+    fun k' hk' p' hp' W' hW' t' ht' v hv ↦ hFill.2.2.2 k' hk' p' hp' W' hW' t' ht' v hv
+  generalize hPi1 : (dpRecoverJLoopM inst.P 1 (3 * inst.P) inst.P Wmax 0 res.2 wStar 0).ret = π₁
+  rw [hPi1] at hRec
+  let qStar := natCeilDiv (inst.demand k - nonOptMaxProd inst k wStar) (inst.cap p0 k)
+  have hCol := buildColArr_spec inst.P qStar p0 π₁
+  have hVstar_arr : (arrGetM res.1 (dpIdx inst.P Wmax 0 0 inst.P wStar 0)).ret.getD 0 =
+      nonOptMaxProd inst k wStar := hTabEq wStar hwStarLe
+  have hRetEq : (buildNextPackingColM inst k).ret =
+      (forNatM inst.P (mkArrayM inst.P 0).ret fun p a ↦
+        if hp : p < inst.P then
+          arrSetM a p (if p = p0.val then qStar else π₁ ⟨p, hp⟩ ⟨0, Nat.one_pos⟩)
+        else pure a).ret := by
+    dsimp only [buildNextPackingColM]
+    simp only [TimeM.ret_bind, nonOptVolBoundM_ret, mulM_ret, optConfigM_ret]
+    rw [show (fun p (_ : Fin 1) ↦ if p = optConfig inst k then 0 else inst.cap p k) =
+        nonOptCap inst k from rfl]
+    rw [hRes, hwS, hPi1]
+    refine forNatM_ret_congr inst.P _ _ _ fun p _ a ↦ ?_
+    simp only [dpIdxM_ret, subM_ret, natCeilDivM_ret]
+    change (if hp : p < inst.P then
+        arrSetM a p (if p = p0.val then
+          natCeilDiv (inst.demand k -
+            (arrGetM res.1 (dpIdx inst.P Wmax 0 0 inst.P wStar 0)).ret.getD 0) (inst.cap p0 k)
+        else π₁ ⟨p, hp⟩ ⟨0, Nat.one_pos⟩)
+      else pure a).ret = _
+    rw [hVstar_arr]
+  rw [hRetEq]
+  refine ⟨hCol.1, wStar, hwStarLe, hwStarMin, fun p hp ↦ ?_, ?_, ?_⟩
+  · have hp0 : p = p0 := hp
+    rw [hCol.2 p]
+    simp [hp0, qStar, p0]
+  · calc ∑ p ∈ Finset.univ.erase p0,
+            (p.val + 1) * (arrGetM _ p.val).ret
+          = ∑ p ∈ Finset.univ.erase p0, (p.val + 1) * π₁ p ⟨0, Nat.one_pos⟩ := by
+            refine Finset.sum_congr rfl fun p hp ↦ ?_
+            have hne : p ≠ p0 := (Finset.mem_erase.mp hp).1
+            rw [hCol.2 p]
+            simp [hne]
+        _ ≤ ∑ p : Fin inst.P, (p.val + 1) * π₁ p ⟨0, Nat.one_pos⟩ :=
+            Finset.sum_le_sum_of_subset (Finset.erase_subset _ _)
+        _ ≤ packingVolume π₁ :=
+            Finset.single_le_sum
+              (f := fun k' : Fin 1 ↦ ∑ p : Fin inst.P, (p.val + 1) * π₁ p k')
+              (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ k0)
+        _ ≤ wStar := hRec.1.2.2.2.2.1
+  · have h0 : nonOptCap inst k p0 k0 = 0 := by simp [nonOptCap, p0]
+    rw [← hvStar_eq, ← hRec.2, jobProduction_erase_of_zero h0]
+    refine Finset.sum_congr rfl fun p hp ↦ ?_
+    have hne : p ≠ p0 := (Finset.mem_erase.mp hp).1
+    rw [hCol.2 p]
+    simp [nonOptCap, hne, p0, k0]
+
+private theorem arrSetLoop_time_le (P : ℕ) (arr0 : Array ℕ) (f : ∀ p, p < P → ℕ) :
+    (forNatM P arr0 fun p a ↦
+      if hp : p < P then arrSetM a p (f p hp) else pure a).time ≤ 1 + P * 2 :=
+  forNatM_time_le_const P arr0 _ 1 fun p _ a ↦ by
+    by_cases hp : p < P
+    · simp only [hp, ↓reduceDIte]
+      have hs : ∀ x y z, (arrSetM (α := ℕ) x y z).time = 1 := fun _ _ _ ↦ rfl
+      rw [hs]
+    · simp [hp]
+
+private theorem buildNextPackingColM_time_le (inst : MultiBotInstance) (k : Fin inst.K) :
+    (inst.P = 1 → (buildNextPackingColM inst k).time ≤ 200) ∧
+    (2 ≤ inst.P →
+      (buildNextPackingColM inst k).time ≤ 350 * ((nonOptVolBound inst.P) ^ 2 * inst.P)) := by
+  have htime : (buildNextPackingColM inst k).time ≤
+      24 + 6 * inst.P +
+      (30 * (1 * (inst.P + 1) * (nonOptVolBound inst.P + 1) * (0 + 1)) +
+       30 * (1 * inst.P * (nonOptVolBound inst.P + 1) * (0 + 1) * (nonOptVolBound inst.P + 1))) +
+      (1 + (nonOptVolBound inst.P + 1) * 18) +
+      (inst.P * 1 + 1 + 1 * (inst.P + 1) * 22) +
+      (inst.P + 1 + 1 + inst.P * 2) := by
+    dsimp only [buildNextPackingColM]
+    simp only [TimeM.time_bind, nonOptVolBoundM_ret, mulM_ret, optConfigM_ret]
+    have h1 : (nonOptVolBoundM inst.P).time = 4 := rfl
+    have h2 : (mulM 3 inst.P).time = 1 := rfl
+    have hopt := optConfigM_time_le inst k
+    set p0 := optConfig inst k
+    set Wmax := nonOptVolBound inst.P
+    set cap1 : Fin inst.P → Fin 1 → ℕ := fun p _ ↦ if p = p0 then 0 else inst.cap p k
+    have hfill := dpFillJLoopM_time_le Nat.one_pos cap1 zeroDemand1 (3 * inst.P) inst.P Wmax 0
+      le_rfl
+    set res := (dpFillJLoopM cap1 zeroDemand1 (3 * inst.P) inst.P Wmax 0 le_rfl).ret
+    have hscan := forNatM_time_le_const (Wmax + 1) (0, 0)
+      (nonOptVolScanStepM inst k p0 Wmax res.1) 17
+      fun W _ acc ↦ nonOptVolScanStepM_time_le inst k p0 Wmax res.1 W acc
+    set wStar := (forNatM (Wmax + 1) (0, 0) (nonOptVolScanStepM inst k p0 Wmax res.1)).ret.1
+    have hrec := dpRecoverJLoopM_time_le inst.P 1 Nat.one_pos (3 * inst.P) inst.P Wmax 0
+      res.2 wStar 0
+    have hwIdx : (dpIdxM inst.P Wmax 0 0 inst.P wStar 0).time = 6 := rfl
+    have hget : ∀ a i, (arrGetM (α := Option ℕ) a i).time = 1 := fun _ _ ↦ rfl
+    have hsub : ∀ a b, (subM a b).time = 1 := fun _ _ ↦ rfl
+    have hmk : (mkArrayM inst.P 0).time = inst.P + 1 := rfl
+    have hcol := arrSetLoop_time_le inst.P (mkArrayM inst.P 0).ret
+      (fun p hp ↦ if p = p0.val then
+        (natCeilDivM (subM (inst.demand k)
+          ((arrGetM res.1 (dpIdxM inst.P Wmax 0 0 inst.P wStar 0).ret).ret.getD 0)).ret
+          (inst.cap p0 k)).ret
+      else (dpRecoverJLoopM inst.P 1 (3 * inst.P) inst.P Wmax 0 res.2 wStar 0).ret
+        ⟨p, hp⟩ ⟨0, Nat.one_pos⟩)
+    rw [h1, h2, hwIdx, hget, hsub, natCeilDivM_time, hmk]
+    dsimp only [p0, Wmax, res, wStar] at *
+    omega
+  constructor
+  · intro hP1
+    have hW0 : nonOptVolBound 1 = 0 := by decide
+    rw [hP1, hW0] at htime
+    omega
+  · intro hP2
+    set W := nonOptVolBound inst.P
+    have hW_pos : 1 ≤ W := by
+      have h2W := two_mul_nonOptVolBound inst.P
+      have : 2 ≤ inst.P * inst.P * (inst.P - 1) := by
+        have h1 : 1 ≤ inst.P - 1 := by omega
+        have h2 : 4 ≤ inst.P * inst.P := by nlinarith
+        nlinarith
+      omega
+    have hW1 : W + 1 ≤ 2 * W := by omega
+    have hP1 : inst.P + 1 ≤ 2 * inst.P := by omega
+    have hW_le : W ≤ W ^ 2 * inst.P := by
+      calc W = W * 1 * 1 := by ring
+        _ ≤ W * W * inst.P := Nat.mul_le_mul (Nat.mul_le_mul_left _ hW_pos) (by omega)
+        _ = W ^ 2 * inst.P := by ring
+    have hP_le : inst.P ≤ W ^ 2 * inst.P := by
+      have h1 : 1 ≤ W ^ 2 := Nat.one_le_pow 2 W hW_pos
+      calc inst.P = 1 * inst.P := (one_mul _).symm
+        _ ≤ W ^ 2 * inst.P := Nat.mul_le_mul_right _ h1
+    have hPW_le : inst.P * W ≤ W ^ 2 * inst.P := by
+      calc inst.P * W = (1 * W) * inst.P := by ring
+        _ ≤ (W * W) * inst.P := Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hW_pos)
+        _ = W ^ 2 * inst.P := by ring
+    have h1_le : 1 ≤ W ^ 2 * inst.P := Nat.mul_pos (Nat.pow_pos hW_pos) (by omega)
+    have hdp1 : 30 * (1 * (inst.P + 1) * (W + 1) * (0 + 1)) ≤ 120 * (W ^ 2 * inst.P) := by
+      calc 30 * (1 * (inst.P + 1) * (W + 1) * (0 + 1))
+          ≤ 30 * (1 * (2 * inst.P) * (2 * W) * 1) := by
+            refine Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul
+              (Nat.mul_le_mul_left 1 hP1) hW1))
+        _ = 120 * (inst.P * W) := by ring
+        _ ≤ 120 * (W ^ 2 * inst.P) := Nat.mul_le_mul_left _ hPW_le
+    have hdp2 : 30 * (1 * inst.P * (W + 1) * (0 + 1) * (W + 1)) ≤ 120 * (W ^ 2 * inst.P) := by
+      calc 30 * (1 * inst.P * (W + 1) * (0 + 1) * (W + 1))
+          ≤ 30 * (1 * inst.P * (2 * W) * 1 * (2 * W)) := by
+            refine Nat.mul_le_mul_left _ (Nat.mul_le_mul (Nat.mul_le_mul_right _
+              (Nat.mul_le_mul_left _ hW1)) hW1)
+        _ = 120 * (W ^ 2 * inst.P) := by ring
+    omega
 
 /-- `optJobColumn inst k` satisfies demand `d_k` with minimum resource volume across all
 configurations. -/
@@ -384,38 +877,43 @@ theorem optJobColumn_isOpt (inst : MultiBotInstance) (k : Fin inst.K) :
       ∑ p : Fin inst.P, (p.val + 1) * optJobColumn inst k p ≤
         ∑ p : Fin inst.P, (p.val + 1) * y p := by
   set p0 := optConfig inst k
-  set Wstar := bestNonOptVol inst k
-  have hdp := nonOptDP_spec inst k Wstar
+  obtain ⟨hsz, wStar, hwStarLe, hwStarMin, hcol0, hcolVol, hcolProd⟩ :=
+    buildNextPackingColM_spec inst k
+  have hcol_eq : ∀ p : Fin inst.P,
+      optJobColumn inst k p = (arrGetM (buildNextPackingColM inst k).ret p.val).ret := by
+    intro p
+    have hp : p.val < (buildNextPackingColM inst k).ret.size := hsz.symm ▸ p.isLt
+    dsimp only [optJobColumn]
+    simp only [hp, ↓reduceDIte]
+    exact (arrGetM_ret _ hp).symm
   have hc0_pos : 0 < inst.cap p0 k := cap_optConfig_pos inst k
   have hvol_optCol : ∑ p : Fin inst.P, (p.val + 1) * optJobColumn inst k p ≤
-      singleJobVolScore inst k Wstar := by
+      singleJobVolScore inst k wStar := by
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ p0)]
     have h0 : optJobColumn inst k p0 =
-        natCeilDiv (inst.demand k - nonOptMaxProd inst k Wstar) (inst.cap p0 k) := by
-      simp [optJobColumn, p0, Wstar]
-    have hnon : ∑ p ∈ Finset.univ.erase p0, (p.val + 1) * optJobColumn inst k p =
-        ∑ p ∈ Finset.univ.erase p0,
-          (p.val + 1) * nonOptBestPacking inst k Wstar p ⟨0, Nat.one_pos⟩ := by
-      refine Finset.sum_congr rfl fun p hp ↦ ?_
-      simp [optJobColumn, (Finset.mem_erase.mp hp).1, p0, Wstar]
-    rw [h0, hnon, singleJobVolScore, add_comm]
-    exact Nat.add_le_add_right hdp.1 _
+        natCeilDiv (inst.demand k - nonOptMaxProd inst k wStar) (inst.cap p0 k) := by
+      rw [hcol_eq p0]; exact hcol0 p0 rfl
+    have hnon : ∑ p ∈ Finset.univ.erase p0, (p.val + 1) * optJobColumn inst k p ≤ wStar := by
+      calc ∑ p ∈ Finset.univ.erase p0, (p.val + 1) * optJobColumn inst k p
+          = ∑ p ∈ Finset.univ.erase p0,
+              (p.val + 1) * (arrGetM (buildNextPackingColM inst k).ret p.val).ret := by
+            refine Finset.sum_congr rfl fun p _ ↦ by rw [hcol_eq p]
+        _ ≤ wStar := hcolVol
+    rw [h0, singleJobVolScore, add_comm]
+    exact Nat.add_le_add_right hnon _
   constructor
   · rw [← Finset.add_sum_erase _ _ (Finset.mem_univ p0)]
     have h0 : optJobColumn inst k p0 =
-        natCeilDiv (inst.demand k - nonOptMaxProd inst k Wstar) (inst.cap p0 k) := by
-      simp [optJobColumn, p0, Wstar]
+        natCeilDiv (inst.demand k - nonOptMaxProd inst k wStar) (inst.cap p0 k) := by
+      rw [hcol_eq p0]; exact hcol0 p0 rfl
     have hnon : ∑ p ∈ Finset.univ.erase p0, inst.cap p k * optJobColumn inst k p =
-        nonOptMaxProd inst k Wstar := by
-      rw [← hdp.2.1]
-      refine Finset.sum_congr rfl fun p hp ↦ ?_
-      have hne : p ≠ optConfig inst k := (Finset.mem_erase.mp hp).1
-      simp [optJobColumn, hne, Wstar]
+        nonOptMaxProd inst k wStar := by
+      rw [← hcolProd]
+      refine Finset.sum_congr rfl fun p _ ↦ by rw [hcol_eq p]
     rw [h0, hnon]
-    have hceil := le_mul_natCeilDiv (a := inst.demand k - nonOptMaxProd inst k Wstar) hc0_pos
+    have hceil := le_mul_natCeilDiv (a := inst.demand k - nonOptMaxProd inst k wStar) hc0_pos
     omega
   · intro y hy
-    -- Normalize `y` via Lemma 1's single-column exchange so `y' p < p0 + 1` for `p ≠ p0`.
     let y' : Fin inst.P → ℕ := fun p ↦
       if p = p0 then
         y p0 + ∑ p' ∈ Finset.univ.erase p0, (p'.val + 1) * (y p' / (p0.val + 1))
@@ -470,18 +968,25 @@ theorem optJobColumn_isOpt (inst : MultiBotInstance) (k : Fin inst.K) :
       omega
     have hq_le : natCeilDiv (inst.demand k - nonOptMaxProd inst k W') (inst.cap p0 k) ≤ y' p0 :=
       (natCeilDiv_le_iff hc0_pos).mpr hrem
-    have hscore_le : singleJobVolScore inst k Wstar ≤ singleJobVolScore inst k W' :=
-      (foldl_argMin_le (f := singleJobVolScore inst k) _ 0).2 W'
-        (List.mem_range.mpr (Nat.lt_succ_of_le hW'_le))
+    have hscore_le : singleJobVolScore inst k wStar ≤ singleJobVolScore inst k W' :=
+      hwStarMin W' hW'_le
     have hW'_vol : ∑ p : Fin inst.P, (p.val + 1) * y' p = W' + (p0.val + 1) * y' p0 := by
       rw [← Finset.add_sum_erase _ _ (Finset.mem_univ p0), add_comm]
     calc ∑ p : Fin inst.P, (p.val + 1) * optJobColumn inst k p
-        ≤ singleJobVolScore inst k Wstar := hvol_optCol
+        ≤ singleJobVolScore inst k wStar := hvol_optCol
       _ ≤ singleJobVolScore inst k W' := hscore_le
       _ ≤ W' + (p0.val + 1) * y' p0 :=
           Nat.add_le_add_left (Nat.mul_le_mul_left _ hq_le) W'
       _ = ∑ p : Fin inst.P, (p.val + 1) * y' p := hW'_vol.symm
       _ = ∑ p : Fin inst.P, (p.val + 1) * y p := hvol_y'
+
+private theorem buildNextPacking_eq_col (inst : MultiBotInstance) (k : Fin inst.K)
+    (π : Packing inst.P inst.K) :
+    buildNextPacking inst k π =
+      fun p i ↦ if i = k then optJobColumn inst k p else π p i := by
+  ext p i
+  dsimp only [buildNextPacking, buildNextPackingM]
+  simp [optJobColumn]
 
 /-- **Lemma 4 (`le:induction`, correctness, `main.tex:730-749`)**: Given a packing `π_j` satisfying
 `IsInductivePacking inst j π_j` (with `j < K`), `buildNextPacking inst ⟨j, hj⟩ π_j` satisfies
@@ -490,66 +995,265 @@ theorem buildNextPacking_spec (inst : MultiBotInstance) {j : ℕ} (hj : j < inst
     {π : Packing inst.P inst.K} (hπ : IsInductivePacking inst j π) :
     IsInductivePacking inst (j + 1) (buildNextPacking inst ⟨j, hj⟩ π) := by
   set k : Fin inst.K := ⟨j, hj⟩
-  have hkv : k.val = j := rfl
+  have heq := buildNextPacking_eq_col inst k π
   have hcol := optJobColumn_isOpt inst k
+  rw [heq]
   refine ⟨?_, ?_, ?_⟩
   · intro i
     by_cases hi : i = k
-    · subst hi
-      simpa [buildNextPacking] using hcol.1
-    · simpa [buildNextPacking, hi] using hπ.1 i
+    · subst hi; simpa using hcol.1
+    · simpa [hi] using hπ.1 i
   · intro i hi
-    by_cases heq : i.val = j
-    · have hik : i = k := Fin.ext heq
+    by_cases heqi : i.val = j
+    · have hik : i = k := Fin.ext heqi
       subst hik
-      refine ⟨?_, fun y hy ↦ by simpa [jobVolume, buildNextPacking] using hcol.2 y hy⟩
-      rw [jobProduction_congr_col (π₂ := fun p _ ↦ optJobColumn inst k p)
-        (fun p ↦ by simp [buildNextPacking])]
+      refine ⟨?_, fun y hy ↦ by simpa [jobVolume] using hcol.2 y hy⟩
+      rw [jobProduction_congr_col (π₂ := fun p _ ↦ optJobColumn inst k p) (fun _ ↦ by simp)]
       exact hcol.1
-    · have hne : i ≠ k := fun h ↦ heq (congrArg Fin.val h)
+    · have hne : i ≠ k := fun h ↦ heqi (congrArg Fin.val h)
       have hlt : i.val < j := by omega
       have hprev := hπ.2.1 i hlt
-      refine ⟨?_, fun y hy ↦ by simpa [jobVolume, buildNextPacking, hne] using hprev.2 y hy⟩
-      rw [jobProduction_congr_col (π₂ := π) (fun p ↦ by simp [buildNextPacking, hne])]
+      refine ⟨?_, fun y hy ↦ by simpa [jobVolume, hne] using hprev.2 y hy⟩
+      rw [jobProduction_congr_col (π₂ := π) (fun _ ↦ by simp [hne])]
       exact hprev.1
   · intro i hi
-    have hne : i ≠ k := fun h ↦ by have := congrArg Fin.val h; omega
+    have hne : i ≠ k := fun h ↦ by
+      have hv := congrArg Fin.val h
+      dsimp only [k] at hv
+      omega
     have hge : j ≤ i.val := by omega
     have hprev := hπ.2.2 i hge
-    exact ⟨fun p hp ↦ by simpa [buildNextPacking, hne] using hprev.1 p hp,
-      by simpa [buildNextPacking, hne] using hprev.2⟩
+    exact ⟨fun p hp ↦ by simpa [hne] using hprev.1 p hp, by simpa [hne] using hprev.2⟩
 
 /-- **Theorem 7 (`th:packing_inf`, correctness, `main.tex:751-757`)**: `solveMultiBot1P inst`
 computes an optimal packing `π(∞)` for `Multi_Bot_1P`. -/
 theorem solveMultiBot1P_spec (inst : MultiBotInstance) :
     IsOptMultiBot1PUnlim inst (solveMultiBot1P inst) := by
-  have hinv : ∀ m (hm : m ≤ inst.K),
-      IsInductivePacking inst m
-        (((List.finRange inst.K).take m).foldl
-          (fun π k ↦ buildNextPacking inst k π) (piZero inst)) := by
-    intro m
-    induction m with
-    | zero =>
-      intro _
-      simpa using isInductivePacking_piZero inst
-    | succ m ih =>
-      intro hm
-      have hm_lt : m < inst.K := hm
-      have htake : (List.finRange inst.K).take (m + 1) =
-          (List.finRange inst.K).take m ++ [⟨m, hm_lt⟩] := by
-        rw [List.take_succ_eq_append_getElem (by simp [hm_lt])]
-        simp
-      rw [htake, List.foldl_append, List.foldl_cons, List.foldl_nil]
-      exact buildNextPacking_spec inst hm_lt (ih (Nat.le_of_lt hm_lt))
-  have hK := hinv inst.K le_rfl
-  have htakeK : (List.finRange inst.K).take inst.K = List.finRange inst.K := by
-    rw [List.take_of_length_le (by simp)]
-  rw [htakeK] at hK
-  exact isOptMultiBot1PUnlim_of_inductive inst hK
+  dsimp only [solveMultiBot1P, solveMultiBot1PM]
+  simp only [TimeM.ret_bind, TimeM.ret_pure]
+  have h0 := piZeroArrM_spec inst
+  have hInv := forNatM_ret_spec inst.K (piZeroArrM inst).ret (solveMultiBot1PStepM inst)
+    (fun m arr ↦ arr.size = inst.P * inst.K ∧
+      IsInductivePacking inst m (packingOfArray inst.P arr))
+    ⟨h0.1, by rw [h0.2]; exact isInductivePacking_piZero inst⟩
+    fun m hm arr ⟨hsz, harr⟩ ↦ by
+      simp only [solveMultiBot1PStepM, hm, ↓reduceDIte, TimeM.ret_bind]
+      set col := (buildNextPackingColM inst ⟨m, hm⟩).ret
+      have hColLoop := forNatM_ret_spec inst.P arr
+        (fun p a ↦ if _hp : p < inst.P then
+            arrSetM a (p * inst.K + m) (arrGetM col p).ret
+          else pure a)
+        (fun n a ↦ a.size = inst.P * inst.K ∧
+          ∀ (p : Fin inst.P) (i : Fin inst.K),
+            packingOfArray inst.P a p i =
+              if i = ⟨m, hm⟩ ∧ p.val < n then (arrGetM col p.val).ret
+              else packingOfArray inst.P arr p i)
+        ⟨hsz, fun p i ↦ by simp⟩
+        fun p hp a ⟨hasz, ha⟩ ↦ by
+          simp only [hp, ↓reduceDIte]
+          refine ⟨(arrSetM_size _ _ _).trans hasz, fun q i ↦ ?_⟩
+          rw [packingOfArray_set inst.P le_rfl a hasz hp hm]
+          dsimp only
+          by_cases hqi : q = ⟨p, hp⟩ ∧ i = ⟨m, hm⟩
+          · obtain ⟨rfl, rfl⟩ := hqi
+            simp only [and_self, ↓reduceIte, Nat.lt_succ_self]
+          · simp only [hqi, ↓reduceIte]
+            rw [ha q i]
+            by_cases hi : i = ⟨m, hm⟩
+            · have hqp : q.val ≠ p := fun h ↦ hqi ⟨Fin.ext h, hi⟩
+              have hiff : q.val < p + 1 ↔ q.val < p := by omega
+              simp only [hi, true_and, hiff]
+            · have h1 : ¬(i = ⟨m, hm⟩ ∧ q.val < p) := fun h ↦ hi h.1
+              have h2 : ¬(i = ⟨m, hm⟩ ∧ q.val < p + 1) := fun h ↦ hi h.1
+              simp only [h1, h2, ↓reduceIte]
+      have hCon : (forNatM inst.P arr fun p a ↦
+          if _hp : p < inst.P then do
+            let val ← arrGetM col p
+            let row ← mulM p inst.K
+            let idx ← addM row m
+            arrSetM a idx val
+          else pure a).ret =
+          (forNatM inst.P arr fun p a ↦
+            if _hp : p < inst.P then
+              arrSetM a (p * inst.K + m) (arrGetM col p).ret
+            else pure a).ret := by
+        refine forNatM_ret_congr inst.P arr _ _ fun p _ a ↦ ?_
+        by_cases hp : p < inst.P
+        · simp [hp, TimeM.ret_bind, mulM_ret, addM_ret]
+        · simp [hp]
+      rw [hCon]
+      refine ⟨hColLoop.1, ?_⟩
+      have hPackEq : packingOfArray inst.P
+          (forNatM inst.P arr fun p a ↦
+            if _hp : p < inst.P then
+              arrSetM a (p * inst.K + m) (arrGetM col p).ret
+            else pure a).ret =
+          buildNextPacking inst ⟨m, hm⟩ (packingOfArray inst.P arr) := by
+        rw [buildNextPacking_eq_col]
+        ext p i
+        rw [hColLoop.2 p i]
+        by_cases hi : i = ⟨m, hm⟩
+        · have hcs : p.val < col.size :=
+            (buildNextPackingColM_spec inst ⟨m, hm⟩).1.symm ▸ p.isLt
+          simp only [hi, p.isLt, and_self, ↓reduceIte, optJobColumn, col, hcs, ↓reduceDIte,
+            arrGetM_ret _ hcs]
+        · simp only [hi, false_and, ↓reduceIte]
+      rw [hPackEq]
+      exact buildNextPacking_spec inst hm harr
+  exact isOptMultiBot1PUnlim_of_inductive inst hInv.2
 
-/-! ### Exact operation counts and `CostIsBigO` bounds for Lemma 4 and Theorem 7 -/
+/-! ### Actual `TimeM ℕ` step counts and `CostIsBigO` bounds for Lemma 4 and Theorem 7 -/
 
-/-- Exact arithmetic/comparison operation count for one inductive step `π_j ↦ π_{j+1}`
+/-- Explicit bound for `nonOptVolBound P`: `2 * W(P) ≤ P^3`, hence `W(P) ≤ P^3`. -/
+theorem nonOptVolBound_le_cube (P : ℕ) : nonOptVolBound P ≤ P ^ 3 := by
+  have h2 := two_mul_nonOptVolBound P
+  have hle : P * P * (P - 1) ≤ P ^ 3 := by
+    calc P * P * (P - 1) ≤ P * P * P := Nat.mul_le_mul_left _ (Nat.sub_le P 1)
+      _ = P ^ 3 := by ring
+  omega
+
+/-- Explicit polynomial upper bound on `(buildNextPackingM inst k π).time` for Lemma 4:
+`(buildNextPackingM inst k π).time ≤ 200` when `P = 1`, and
+`≤ 350 * (W(P)² · P)` when `P ≥ 2`. -/
+theorem buildNextPackingM_time_le (inst : MultiBotInstance) (k : Fin inst.K)
+    (π : Packing inst.P inst.K) :
+    (inst.P = 1 → (buildNextPackingM inst k π).time ≤ 200) ∧
+    (2 ≤ inst.P →
+      (buildNextPackingM inst k π).time ≤ 350 * ((nonOptVolBound inst.P) ^ 2 * inst.P)) := by
+  have h : (buildNextPackingM inst k π).time = (buildNextPackingColM inst k).time := by
+    dsimp only [buildNextPackingM]
+    simp
+  rw [h]
+  exact buildNextPackingColM_time_le inst k
+
+/-- Explicit polynomial upper bound on `(solveMultiBot1PM inst).time`:
+`(solveMultiBot1PM inst).time ≤ 380 * (K · P^7)`. -/
+theorem solveMultiBot1PM_time_le (inst : MultiBotInstance) :
+    (solveMultiBot1PM inst).time ≤ 380 * (inst.K * inst.P ^ 7) := by
+  dsimp only [solveMultiBot1PM]
+  simp only [TimeM.time_bind, TimeM.time_pure, add_zero]
+  have h0 := piZeroArrM_time_le inst
+  have hstep : ∀ k < inst.K, ∀ arr,
+      (solveMultiBot1PStepM inst k arr).time ≤ 356 * inst.P ^ 7 + 1 := by
+    intro k hk arr
+    simp only [solveMultiBot1PStepM, hk, ↓reduceDIte, TimeM.time_bind]
+    have hcol := buildNextPackingColM_time_le inst ⟨k, hk⟩
+    have hloop : (forNatM inst.P arr fun p a ↦
+        if _hp : p < inst.P then do
+          let val ← arrGetM (buildNextPackingColM inst ⟨k, hk⟩).ret p
+          let row ← mulM p inst.K
+          let idx ← addM row k
+          arrSetM a idx val
+        else pure a).time ≤ 1 + inst.P * 5 :=
+      forNatM_time_le_const inst.P arr _ 4 fun p _ a ↦ by
+        by_cases hp : p < inst.P
+        · simp only [hp, ↓reduceDIte, TimeM.time_bind]
+          have hget : ∀ c i, (arrGetM (α := ℕ) c i).time = 1 := fun _ _ ↦ rfl
+          have hmul : ∀ x y, (mulM x y).time = 1 := fun _ _ ↦ rfl
+          have hadd : ∀ x y, (addM x y).time = 1 := fun _ _ ↦ rfl
+          have hset : ∀ (c : Array ℕ) i v, (arrSetM c i v).time = 1 := fun _ _ _ ↦ rfl
+          rw [hget, hmul, hadd, hset]
+        · simp [hp, TimeM.time_pure]
+    rcases eq_or_lt_of_le (Nat.succ_le_of_lt inst.hP) with h1 | h2
+    · have hP1 : inst.P = 1 := h1.symm
+      have hc := hcol.1 hP1
+      rw [hP1] at hloop ⊢
+      omega
+    · have hc := hcol.2 h2
+      have hcube := nonOptVolBound_le_cube inst.P
+      have hW7 : (nonOptVolBound inst.P) ^ 2 * inst.P ≤ inst.P ^ 7 := by
+        calc (nonOptVolBound inst.P) ^ 2 * inst.P
+            ≤ (inst.P ^ 3) ^ 2 * inst.P :=
+              Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hcube 2)
+          _ = inst.P ^ 7 := by ring
+      have hP_le : inst.P ≤ inst.P ^ 7 := by
+        have h1 : 1 ≤ inst.P ^ 6 := Nat.one_le_pow 6 inst.P inst.hP
+        calc inst.P = inst.P * 1 := (mul_one _).symm
+          _ ≤ inst.P * inst.P ^ 6 := Nat.mul_le_mul_left _ h1
+          _ = inst.P ^ 7 := by ring
+      have h1_le : 1 ≤ inst.P ^ 7 := Nat.pow_pos inst.hP
+      omega
+  have hfor := forNatM_time_le_const inst.K (piZeroArrM inst).ret (solveMultiBot1PStepM inst)
+    (356 * inst.P ^ 7 + 1) hstep
+  have hP_le : inst.P ≤ inst.P ^ 7 := by
+    have h1 : 1 ≤ inst.P ^ 6 := Nat.one_le_pow 6 inst.P inst.hP
+    calc inst.P = inst.P * 1 := (mul_one _).symm
+      _ ≤ inst.P * inst.P ^ 6 := Nat.mul_le_mul_left _ h1
+      _ = inst.P ^ 7 := by ring
+  have hKP7 : inst.K * inst.P ≤ inst.K * inst.P ^ 7 := Nat.mul_le_mul_left _ hP_le
+  have h1le : 1 ≤ inst.K * inst.P ^ 7 := Nat.mul_pos inst.hK (Nat.pow_pos inst.hP)
+  have hP7pos : 1 ≤ inst.P ^ 7 := Nat.pow_pos inst.hP
+  have hstep2 : 356 * inst.P ^ 7 + 1 + 1 ≤ 358 * inst.P ^ 7 := by omega
+  have hexp : inst.K * (356 * inst.P ^ 7 + 1 + 1) ≤ 358 * (inst.K * inst.P ^ 7) := by
+    calc inst.K * (356 * inst.P ^ 7 + 1 + 1)
+        ≤ inst.K * (358 * inst.P ^ 7) := Nat.mul_le_mul_left _ hstep2
+      _ = 358 * (inst.K * inst.P ^ 7) := by ring
+  calc (piZeroArrM inst).time +
+        (forNatM inst.K (piZeroArrM inst).ret (solveMultiBot1PStepM inst)).time
+      ≤ 17 * (inst.K * inst.P) + (1 + inst.K * (356 * inst.P ^ 7 + 1 + 1)) :=
+        Nat.add_le_add h0 hfor
+    _ ≤ 17 * (inst.K * inst.P ^ 7) + (1 + 358 * (inst.K * inst.P ^ 7)) :=
+        Nat.add_le_add (Nat.mul_le_mul_left 17 hKP7) (Nat.add_le_add_left hexp 1)
+    _ ≤ 380 * (inst.K * inst.P ^ 7) := by omega
+
+/-- **Lemma 4 (`le:induction`, complexity, `main.tex:731`)**: Building `π_{j+1}` from `π_j` runs
+in `O(W(P)² P)` operations (`Cslib.CostIsBigO`). -/
+theorem buildNextPacking_cost_isBigO :
+    Cslib.CostIsBigO Filter.atTop
+      (fun P : ℕ ↦ (((nonOptVolBound P) ^ 2 * P : ℕ) : ℝ))
+      (fun inst : MultiBotInstance ↦ inst.P)
+      (fun inst ↦ (buildNextPackingM inst ⟨0, inst.hK⟩ (piZero inst)).time) := by
+  refine Cslib.CostIsBigO.of_le_nat
+    (F := fun P : ℕ ↦ 200 + 350 * ((nonOptVolBound P) ^ 2 * P)) ?_ ?_ ?_
+  · intro a b hab
+    have hW : nonOptVolBound a ≤ nonOptVolBound b := by
+      unfold nonOptVolBound
+      exact Nat.mul_le_mul hab
+        (Nat.div_le_div_right (Nat.mul_le_mul hab (Nat.sub_le_sub_right hab 1)))
+    exact Nat.add_le_add_left
+      (Nat.mul_le_mul_left 350 (Nat.mul_le_mul (Nat.pow_le_pow_left hW 2) hab)) 200
+  · refine Asymptotics.IsBigO.of_bound 550 ?_
+    filter_upwards [Filter.eventually_ge_atTop 2] with P hP
+    rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
+    have hW_pos : 1 ≤ nonOptVolBound P := by
+      have h2W := two_mul_nonOptVolBound P
+      have : 2 ≤ P * P * (P - 1) := by
+        have h1 : 1 ≤ P - 1 := by omega
+        have h2 : 4 ≤ P * P := by nlinarith
+        nlinarith
+      omega
+    have h1 : 1 ≤ (nonOptVolBound P) ^ 2 * P := Nat.mul_pos (by positivity) (by omega)
+    have hnat : 200 + 350 * ((nonOptVolBound P) ^ 2 * P) ≤
+        550 * ((nonOptVolBound P) ^ 2 * P) := by omega
+    exact_mod_cast hnat
+  · intro inst
+    have ht := buildNextPackingM_time_le inst ⟨0, inst.hK⟩ (piZero inst)
+    rcases eq_or_lt_of_le (Nat.succ_le_of_lt inst.hP) with h1 | h2
+    · exact (ht.1 h1.symm).trans (Nat.le_add_right _ _)
+    · exact (ht.2 h2).trans (Nat.le_add_left _ 200)
+
+/-- **Theorem 7 (`th:packing_inf`, complexity, `main.tex:752`)**: `solveMultiBot1P` solves
+`Multi_Bot_1P` in `O(K P⁷)` operations (`Cslib.CostIsBigO`). -/
+theorem solveMultiBot1P_cost_isBigO :
+    Cslib.CostIsBigO Filter.atTop
+      (fun s : ℕ × ℕ ↦ ((s.1 * s.2 ^ 7 : ℕ) : ℝ))
+      (fun inst : MultiBotInstance ↦ (inst.K, inst.P))
+      (fun inst ↦ (solveMultiBot1PM inst).time) := by
+  refine Cslib.CostIsBigO.of_le_nat
+    (F := fun s : ℕ × ℕ ↦ 380 * (s.1 * s.2 ^ 7)) ?_ ?_ ?_
+  · intro a b hab
+    exact Nat.mul_le_mul_left 380 (Nat.mul_le_mul hab.1 (Nat.pow_le_pow_left hab.2 7))
+  · refine Asymptotics.IsBigO.of_bound 380 ?_
+    filter_upwards with s
+    rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
+    push_cast
+    exact le_rfl
+  · intro inst
+    exact solveMultiBot1PM_time_le inst
+
+/-! ### Closed-form operation counts and polynomial bounds (preserved) -/
+
+/-- Closed-form arithmetic/comparison operation count for one inductive step `π_j ↦ π_{j+1}`
 (`le:induction`, `main.tex:731`): single-job DP with volume bound `W(P)` and `1` scale value
 (`τ = 0`), plus scanning `0 ≤ W ≤ W(P)` and recovering `π_{j+1}`. -/
 @[expose] def buildNextPackingOps (P : ℕ) : ℕ :=
@@ -557,8 +1261,8 @@ theorem solveMultiBot1P_spec (inst : MultiBotInstance) :
   let dpOps := (Wmax + 1) + ∑ p ∈ Finset.range P, ∑ W ∈ Finset.range (Wmax + 1), (W / (p + 1) + 1)
   dpOps + (Wmax + 1) + (P + 1 + Wmax)
 
-/-- Exact operation count of `solveMultiBot1P` (`th:packing_inf`, `main.tex:752`): analytical
-initialization `O(KP)` plus `K` calls to `buildNextPacking`. -/
+/-- Closed-form operation count of `solveMultiBot1P` (`th:packing_inf`, `main.tex:752`):
+analytical initialization `O(KP)` plus `K` calls to `buildNextPacking`. -/
 @[expose] def solveMultiBot1POps (K P : ℕ) : ℕ :=
   K * P + K * buildNextPackingOps P
 
@@ -601,14 +1305,6 @@ theorem buildNextPackingOps_le (P : ℕ) (hP : 2 ≤ P) :
     exact Nat.mul_pos h1 (by omega)
   omega
 
-/-- Explicit bound for `nonOptVolBound P`: `2 * W(P) ≤ P^3`, hence `W(P) ≤ P^3`. -/
-theorem nonOptVolBound_le_cube (P : ℕ) : nonOptVolBound P ≤ P ^ 3 := by
-  have h2 := two_mul_nonOptVolBound P
-  have hle : P * P * (P - 1) ≤ P ^ 3 := by
-    calc P * P * (P - 1) ≤ P * P * P := Nat.mul_le_mul_left _ (Nat.sub_le P 1)
-      _ = P ^ 3 := by ring
-  omega
-
 /-- Explicit bound for Theorem 7: for `K, P ≥ 1`, `solveMultiBot1POps K P ≤ 12 * K * P^7`. -/
 theorem solveMultiBot1POps_le (K P : ℕ) (hP : 1 ≤ P) :
     solveMultiBot1POps K P ≤ 12 * (K * P ^ 7) := by
@@ -635,63 +1331,6 @@ theorem solveMultiBot1POps_le (K P : ℕ) (hP : 1 ≤ P) :
           Nat.add_le_add (Nat.mul_le_mul_left K hP_le) (Nat.mul_le_mul_left K hstep7)
       _ = 11 * (K * P ^ 7) := by ring
       _ ≤ 12 * (K * P ^ 7) := by omega
-
-/-- **Lemma 4 (`le:induction`, complexity, `main.tex:731`)**: Building `π_{j+1}` from `π_j` runs
-in `O(W(P)² P)` operations (`Cslib.CostIsBigO`). -/
-theorem buildNextPacking_cost_isBigO :
-    Cslib.CostIsBigO Filter.atTop
-      (fun P : ℕ ↦ (((nonOptVolBound P) ^ 2 * P : ℕ) : ℝ))
-      (fun inst : MultiBotInstance ↦ inst.P)
-      (fun inst ↦ buildNextPackingOps inst.P) := by
-  refine Cslib.CostIsBigO.of_le_nat
-    (F := fun P : ℕ ↦ 5 + 10 * ((nonOptVolBound P) ^ 2 * P)) ?_ ?_ ?_
-  · intro a b hab
-    have hW : nonOptVolBound a ≤ nonOptVolBound b := by
-      unfold nonOptVolBound
-      exact Nat.mul_le_mul hab
-        (Nat.div_le_div_right (Nat.mul_le_mul hab (Nat.sub_le_sub_right hab 1)))
-    exact Nat.add_le_add_left
-      (Nat.mul_le_mul_left 10 (Nat.mul_le_mul (Nat.pow_le_pow_left hW 2) hab)) 5
-  · refine Asymptotics.IsBigO.of_bound 15 ?_
-    filter_upwards [Filter.eventually_ge_atTop 2] with P hP
-    rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
-    have hW_pos : 1 ≤ nonOptVolBound P := by
-      have h2W := two_mul_nonOptVolBound P
-      have : 2 ≤ P * P * (P - 1) := by
-        have h1 : 1 ≤ P - 1 := by omega
-        have h2 : 4 ≤ P * P := by nlinarith
-        nlinarith
-      omega
-    have h1 : 1 ≤ (nonOptVolBound P) ^ 2 * P := Nat.mul_pos (by positivity) (by omega)
-    have hnat : 5 + 10 * ((nonOptVolBound P) ^ 2 * P) ≤ 15 * ((nonOptVolBound P) ^ 2 * P) := by
-      omega
-    exact_mod_cast hnat
-  · intro inst
-    rcases eq_or_lt_of_le (Nat.succ_le_of_lt inst.hP) with h1 | h2
-    · have hP1 : inst.P = 1 := h1.symm
-      rw [hP1]
-      have : buildNextPackingOps 1 = 5 := by decide
-      omega
-    · exact (buildNextPackingOps_le inst.P h2).trans (Nat.le_add_left _ 5)
-
-/-- **Theorem 7 (`th:packing_inf`, complexity, `main.tex:752`)**: `solveMultiBot1P` solves
-`Multi_Bot_1P` in `O(K P⁷)` operations (`Cslib.CostIsBigO`). -/
-theorem solveMultiBot1P_cost_isBigO :
-    Cslib.CostIsBigO Filter.atTop
-      (fun s : ℕ × ℕ ↦ ((s.1 * s.2 ^ 7 : ℕ) : ℝ))
-      (fun inst : MultiBotInstance ↦ (inst.K, inst.P))
-      (fun inst ↦ solveMultiBot1POps inst.K inst.P) := by
-  refine Cslib.CostIsBigO.of_le_nat
-    (F := fun s : ℕ × ℕ ↦ 12 * (s.1 * s.2 ^ 7)) ?_ ?_ ?_
-  · intro a b hab
-    exact Nat.mul_le_mul_left 12 (Nat.mul_le_mul hab.1 (Nat.pow_le_pow_left hab.2 7))
-  · refine Asymptotics.IsBigO.of_bound 12 ?_
-    filter_upwards with s
-    rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
-    push_cast
-    exact le_rfl
-  · intro inst
-    exact solveMultiBot1POps_le inst.K inst.P inst.hP
 
 /-! ### Formalization Note 2: Counterexample to literal Equation `eq:min_volume` (`main.tex:741`) -/
 

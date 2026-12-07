@@ -1,5 +1,7 @@
 # Indefinite Linear Quadratic Control of Mean-Field BSDE (`arXiv:2412.20650v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of all theorems, propositions, lemmas, corollaries, and illustrative
 examples from Wencan Wang and Huanjun Zhang, *Indefinite linear quadratic control of mean-field
 backward stochastic differential equation* (`arXiv:2412.20650v1`), proved entirely under

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Arman Adibi, Nicolo Dal Fabbro, Luca
    Schenato, Sanjeev Kulkarni, H. Vincent Poor, George J. Pappas, Hamed Hassani, Aritra Mitra,
    "Stochastic Approximation with Delayed Updates: Finite-Time Rates under Markovian Sampling",
-   arXiv:2402.11800 (v1), https://arxiv.org/abs/2402.11800v1. Original paper copyright (c) 2024
+   arXiv:2402.11800 (v3), https://arxiv.org/abs/2402.11800v3. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2402_11800.TimeVaryingDelay
 
 Complete finite-time convergence rate theorem (`thm2`, `eq:boundVanNoAlpha`) and inductive
 uniform boundedness lemmas (`th:baseCaseBounded`, `th:thm2_l3`) for stochastic approximation
-with bounded time-varying delays under Markovian sampling (`arXiv:2402.11800v1`, Section 4 and
+with bounded time-varying delays under Markovian sampling (`arXiv:2402.11800v3`, Section 4 and
 Appendix B.2):
 
 1. `tv_step_dist_sq_le` (`eq:mainRecSec5`, `eqmaindelayedApp`): one-step MSE recursion combining
@@ -32,7 +32,7 @@ Appendix B.2):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2402.11800v1`):
+* `main.tex` (`arXiv:2402.11800v3`):
   * `\label{eq:mainRecSec5}`, `\label{eqmaindelayedApp}`: `tv_step_dist_sq_le`.
   * `\label{th:baseCaseBounded}`: `tv_baseCase_dist_sq_le_of_step`, `tv_baseCase_dist_sq_le`.
   * `\label{th:thm2_l3}`: `tv_uniform_dist_sq_le`.

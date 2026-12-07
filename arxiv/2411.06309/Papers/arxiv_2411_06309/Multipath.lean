@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Gabriele Gradoni, Bruno
    Clerckx, "Physics-Compliant Modeling and Scaling Laws of Multi-RIS Aided MIMO Systems",
-   arXiv:2411.06309 (v1), https://arxiv.org/abs/2411.06309v1. Original paper copyright (c) 2025
+   arXiv:2411.06309 (v2), https://arxiv.org/abs/2411.06309v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 # Single-RIS Equivalent Channels and Bilinear Optimization for Multipath Multi-RIS MIMO
 
 This module formalizes the single-RIS equivalent channel factorizations and subproblem optimality
-theory from Section VII-A and Section VII-B of Nerini–Gradoni–Clerckx (`arXiv:2411.06309v1`)
+theory from Section VII-A and Section VII-B of Nerini–Gradoni–Clerckx (`arXiv:2411.06309v2`)
 under standard Lean axioms: single-RIS equivalent channel matrices and coordinate-update
 invariance for both the physics-compliant and widely used multi-hop models, the auxiliary
 unit-vector bilinear reformulation of spectral-norm maximization, dominant singular-vector

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Albert C. Soewongsono, Michael J. Landis,
    "A Diffusion-Based Approach for Simulating Forward-in-Time State-Dependent Speciation and
-   Extinction Dynamics", arXiv:2402.00246 (v1), https://arxiv.org/abs/2402.00246. Original paper
+   Extinction Dynamics", arXiv:2402.00246 (v2), https://arxiv.org/abs/2402.00246. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 
 Core carriers and infinitesimal parameter definitions for the diffusion approximation of
 cladogenetic state-dependent speciation and extinction (ClaSSE) and geographic-state speciation
-and extinction (GeoSSE) models (`arXiv:2402.00246v1`, Sections 2.2–2.7).
+and extinction (GeoSSE) models (`arXiv:2402.00246v2`, Sections 2.2–2.7).
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ and extinction (GeoSSE) models (`arXiv:2402.00246v1`, Sections 2.2–2.7).
 ## Implementation notes
 
 In Section 2.4, Eqs. (12)–(13) (lines 385–408) and Section 2.6 (lines 688–707) of
-`arXiv:2402.00246v1`, the display summation for $E_i^+$ omits $i \subseteq j$ and the inner
+`arXiv:2402.00246v2`, the display summation for $E_i^+$ omits $i \subseteq j$ and the inner
 summation for $D_i^-$ writes $\ell \in R \setminus \{k\}$ rather than $\ell \in R \setminus i$.
 Both the adjusted definitions (`extinctionGainRate`, `dispersalLossRate`) matching the paper's
 explicit 2-region formulas and the literal displays (`literalExtinctionGainRate`,

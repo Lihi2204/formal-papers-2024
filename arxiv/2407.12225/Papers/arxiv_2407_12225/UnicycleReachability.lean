@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saber Jafarpour, Zishun Liu, Yongxin Chen,
-   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v1),
-   https://arxiv.org/abs/2407.12225v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v2),
+   https://arxiv.org/abs/2407.12225v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import TauCeti.Probability.Process.Progressive
 import TauCeti.Probability.Process.TimeAverage
 
 /-!
-# Time-Varying Contraction & Unicycle Reachability (`arXiv:2407.12225v1`, Sec. VII-A, VIII-C)
+# Time-Varying Contraction & Unicycle Reachability (`arXiv:2407.12225v2`, Sec. VII-A, VIII-C)
 
 Formalizes the time-varying contraction generalization (`main.tex:1015-1017`) of Assumption 2 and
 Proposition 2, and the Section VIII-C Nonlinear Unicycle case study
@@ -44,7 +44,7 @@ Proposition 2, and the Section VIII-C Nonlinear Unicycle case study
 
 ## Source correspondence & errata
 
-* `main.tex` (`arXiv:2407.12225v1`, Sec. VII-A & Sec. VIII-C,
+* `main.tex` (`arXiv:2407.12225v2`, Sec. VII-A & Sec. VIII-C,
   lines 971–1037).
 * Erratum (`main.tex:1004` vs `main.tex:1007`): `unicycle_gain_sign_mismatch_counterexample`
   shows that `K_r > 0, K_α ≥ 0` causes exponential radial divergence along an exact trajectory

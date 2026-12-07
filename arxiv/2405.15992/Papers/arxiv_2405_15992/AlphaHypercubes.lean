@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikola B. Kovachki, Samuel Lanthaler,
-   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v1),
+   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v2),
    https://arxiv.org/abs/2405.15992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import TauCeti.Analysis.Sobolev.LipschitzDomain.Basic
 public import TauCeti.Analysis.Sobolev.Wkp.Classical
 
 /-!
-# $\alpha$-Hypercubes in Smooth and Sobolev Function-Space Unit Balls (`arXiv:2405.15992v1`)
+# $\alpha$-Hypercubes in Smooth and Sobolev Function-Space Unit Balls (`arXiv:2405.15992v2`)
 
 This module formalizes Proposition 2.8 (`prop:alpha-cubes`, `paper.tex` lines 304–308 and
 1282–1355) together with a finite-regularity bridge relating multi-index partial derivatives
@@ -59,7 +59,7 @@ This module formalizes Proposition 2.8 (`prop:alpha-cubes`, `paper.tex` lines 30
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2405.15992v1`):
+* `paper.tex` (`arXiv:2405.15992v2`):
   - Section 2.3 (lines 304–308): Proposition 2.8 (`prop:alpha-cubes`).
   - Appendix D (lines 1282–1355): Proof of Proposition 2.8 (Cases I and II).
 -/

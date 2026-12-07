@@ -44,7 +44,7 @@ Theorem 3.7 (`Theorem_LDP`) of Gorin–Kenyon (`arXiv:2408.14446`):
 
 ## Source correspondence
 
-Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v1`):
+Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v2`):
 * `\label{Section_asymptotic_regime}` and `\label{Theorem_LDP}`: combinatorial permutation counting
   and discretization bridges for `Theorem_LDP`.
 

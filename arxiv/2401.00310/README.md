@@ -1,20 +1,22 @@
 # Iterative Approximations of Periodic Trajectories for Nonlinear Systems with Discontinuous Inputs
 
-Lean 4 formalization of Alexander Zuyev and Peter Benner, *"Iterative approximations of periodic trajectories for nonlinear systems with discontinuous inputs"* (`arXiv:2401.00310v1`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Alexander Zuyev and Peter Benner, *"Iterative approximations of periodic trajectories for nonlinear systems with discontinuous inputs"* (`arXiv:2401.00310v4`).
 
 ## Source & Attribution
 
 - **Title**: *Iterative approximations of periodic trajectories for nonlinear systems with discontinuous inputs*
 - **Author(s)**: Alexander Zuyev, Peter Benner
 - **Copyright**: Copyright © 2025 Alexander Zuyev, Peter Benner (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.00310 (`arXiv:2401.00310v1`); DOI: https://doi.org/10.1109/LCSYS.2025.3579409; IEEE Control Systems Letters, 2025
+- **Source**: https://arxiv.org/abs/2401.00310 (`arXiv:2401.00310v4`); DOI: https://doi.org/10.1109/LCSYS.2025.3579409; IEEE Control Systems Letters, 2025
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- Every compiled mathematical definition, operator construction, lemma, theorem, remark, and discrete algorithm specification in `Periodic_Caratheodory-preprint.tex` (`arXiv:2401.00310v1`) is formalized inside `namespace Papers.arxiv_2401_00310` and exported through `Papers/arxiv_2401_00310.lean`.
+- Every compiled mathematical definition, operator construction, lemma, theorem, remark, and discrete algorithm specification in `Periodic_Caratheodory-preprint.tex` (`arXiv:2401.00310v4`) is formalized inside `namespace Papers.arxiv_2401_00310` and exported through `Papers/arxiv_2401_00310.lean`.
 - Canonical shared carriers are used throughout: `EuclideanSpace ℝ (Fin n)` for $\mathbb{R}^n$, `Matrix (Fin n) (Fin n) ℝ` with the induced Euclidean operator norm (`Matrix.Norms.L2Operator` and `Matrix.toEuclideanCLM`), `C(Set.Icc (0 : ℝ) τ, EuclideanSpace ℝ (Fin n))` for $X = C([0, \tau]; \mathbb{R}^n)$, `NormedSpace.exp` for $e^{tA}$, `Dynamics.ltvStateTransition` for the variational fundamental matrix $\Phi_x(t)$, and `TauCeti.HasKantorovichConditionOn` (`PaperLib.Optimization.SecondOrder.NewtonKantorovich`) for the Banach-space Newton–Kantorovich theorem.
 - Empirical Maple 2020 simulation outputs in Section 4 (Figure 1 and Table 1) and the prose discussion in Section 5 (*Conclusions and future work*) are not formal theorem statements; all mathematical models, bang-bang control parameterizations (4.3)–(4.5), discrete iteration recurrences (Algorithms 1 and 2), and discrete integral residuals (4.6) from Section 4 are formalized.
 - A minor typesetting discrepancy in equation (4.1) regarding missing parentheses around the Arrhenius rate factor in the equilibrium remark is documented in [Formalization Notes](#formalization-notes), with both the literal formula (and disproof of $g(0) = 0$ for the hydrolysis parameters) and the intended factored form formalized.
@@ -62,12 +64,12 @@ Lean 4 formalization of Alexander Zuyev and Peter Benner, *"Iterative approximat
 ## Formalization Notes
 
 This document records minor discrepancies observed in the compiled LaTeX source
-`Periodic_Caratheodory-preprint.tex` (`arXiv:2401.00310v1`) during
+`Periodic_Caratheodory-preprint.tex` (`arXiv:2401.00310v4`) during
 formalization.
 
 ### 1. Missing Parentheses in the Chemical Reaction Nonlinearity (Equation (4.1))
 
-- **Location**: `Periodic_Caratheodory-preprint.tex:464-470` (`arXiv:2401.00310v1`), Section 4,
+- **Location**: `Periodic_Caratheodory-preprint.tex:464-470` (`arXiv:2401.00310v4`), Section 4,
   equation `(4.1)` and the subsequent equilibrium remark.
 - **Compiled text**: Equation `(4.1)` displays
   $$g(x) = \begin{pmatrix} k_1 e^{-\varkappa} - (x_1+1)^\gamma e^{-\varkappa/(x_2+1)} \\ k_2 e^{-\varkappa} - (x_1+1)^\gamma e^{-\varkappa/(x_2+1)} \end{pmatrix},$$

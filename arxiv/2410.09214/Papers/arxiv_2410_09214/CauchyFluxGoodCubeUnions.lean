@@ -14,18 +14,16 @@ public import Papers.arxiv_2410_09214.CauchyFluxGoodCubes
 /-!
 # Recovery of the Cauchy Flux on Finite Unions of Good Cubes
 
-This module formalizes Section 9.1, Lemma 9.4 (`\label{lem:good_cube_union}`,
-`\label{eq:closure_union}`, `\label{eq:two_sided_recovery}`, `\label{eq:V_flux_add}`,
-lines 3943–4106) of Gui-Qiang G. Chen, Christopher Irving, and Monica Torres, *Extended
+This module formalizes Section 9.1, Lemma 9.4 (lines 3943–4106) of Gui-Qiang G. Chen, Christopher
+Irving, and Monica Torres, *Extended
 Divergence-Measure Fields, the Gauss-Green Formula and Cauchy Fluxes* (`arXiv:2410.09214v1`),
 under standard Lean axioms.
 
 ## Main declarations & source correspondence
 
-- **Collection $\mathcal{V}_\Omega$ (`\label{eq:closure_union}`, lines 3946–3951)**:
+- **Collection $\mathcal{V}_\Omega$ (lines 3946–3951)**:
   `goodCubeUnionCollection`, `mem_goodCubeUnionCollection`.
-- **Lemma 9.4 (`\label{lem:good_cube_union}`, `\label{eq:two_sided_recovery}`,
-  `\label{eq:V_flux_add}`, lines 3952–4106)**: `exists_elementary_goodCube_refinement`,
+- **Lemma 9.4 (lines 3952–4106)**: `exists_elementary_goodCube_refinement`,
   `goodCubeUnion_strongAdapted_and_frontier_null`, `goodCubeUnion_flux_eq_sum_disjoint`,
   `goodCubeUnion_recovery`.
 
@@ -51,7 +49,7 @@ section GoodCubeUnion
 variable {n : ℕ}
 
 /-- Collection $\mathcal{V}_\Omega$ of interiors of finite unions of closures of cubes from
-$\mathcal{Q}_\Omega$ (`\label{eq:closure_union}`, Lemma 9.4, `main.tex` lines 3946–3951). -/
+$\mathcal{Q}_\Omega$ (Lemma 9.4, `main.tex` lines 3946–3951). -/
 def goodCubeUnionCollection (𝒬 : Set (Set (Euc (Fin n)))) : Set (Set (Euc (Fin n))) :=
   {V | ∃ (k : ℕ) (Q : Fin k → Set (Euc (Fin n))),
     (∀ r : Fin k, Q r ∈ 𝒬) ∧ V = interior (⋃ r : Fin k, closure (Q r))}
@@ -1316,7 +1314,7 @@ private lemma goodCubeUnion_flux_eq_sum_elementary {Ω : Set (Euc (Fin n))} {σ 
               (subset_biUnion_of_mem (u := fun p ↦ frontier (Qp p)) hq))
             (hFQ_S₂ q hq).2 hB).symm
 
-/-- **Equation (9.22) (`\label{eq:V_flux_add}`, Lemma 9.4, `main.tex` lines 4096–4102)**:
+/-- **Equation (9.22) (Lemma 9.4, `main.tex` lines 4096–4102)**:
 for any pairwise disjoint family $\{Q_r\}_{r=1}^k \subseteq \mathcal{Q}_\Omega(x_0)$ and
 $V = \mathrm{int}\left(\bigcup_{r=1}^k \overline{Q_r}\right)$,
 $\mathcal{F}_V = \sum_{r=1}^k \mathcal{F}_{Q_r}$ and
@@ -1404,7 +1402,7 @@ theorem goodCubeUnion_flux_eq_sum_disjoint {Ω : Set (Euc (Fin n))} {σ : SignM 
   exact ⟨Finset.sum_congr rfl fun r _ ↦ (hQr_elem r).1.symm,
     Finset.sum_congr rfl fun r _ ↦ (hQr_elem r).2.symm⟩
 
-/-- **Lemma 9.4 (`\label{lem:good_cube_union}`, `\label{eq:two_sided_recovery}`, `main.tex`
+/-- **Lemma 9.4 (`main.tex`
 lines 3943–4106)**: for every $V \in \mathcal{V}_\Omega = \mathrm{goodCubeUnionCollection}\,
 (\mathrm{goodCubeCollection}\,\Omega\,x_0)$, $V \in \widetilde{\mathcal{O}}_\mu$,
 $(\overline{V})^{\mathrm{c}} \in \widetilde{\mathcal{O}}_\mu$, $\mu(\partial V) = 0$, and

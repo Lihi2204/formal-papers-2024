@@ -552,6 +552,7 @@ theorem computableInPolyTime_isDAGWithMaxPathLenBool (L : ℕ) :
 @[expose] def BankruptcyMinDAGRestriction (I : IDMInstance) : Prop :=
   I.lifetime = 1 ∧
   I.IsDAGWithMaxPathLen 4 ∧
+  ¬ I.IsDAGWithMaxPathLen 3 ∧
   (∀ v < I.numNodes, I.outDegree v ≤ 2) ∧
   (∀ v < I.numNodes, I.inDegree v ≤ 3) ∧
   (∀ d ∈ I.debts, d.amount ≤ 3) ∧
@@ -563,6 +564,7 @@ theorem computableInPolyTime_isDAGWithMaxPathLenBool (L : ℕ) :
   (I.debts.all fun d => decide (d.deadline = 1) && decide (d.amount ≤ 3)) &&
   (I.initAssets.all fun a => decide (a ≤ 3)) &&
   isDAGWithMaxPathLenBool 4 I &&
+  !isDAGWithMaxPathLenBool 3 I &&
   ((List.range I.initAssets.length).all fun v =>
     decide (I.outDegree v ≤ 2) && decide (I.inDegree v ≤ 3))
 
@@ -605,13 +607,15 @@ theorem bankruptcyMinDAGRestrictionBool_eq_true_iff {I : IDMInstance} (hI : I.Is
   unfold bankruptcyMinDAGRestrictionBool BankruptcyMinDAGRestriction
   simp only [Bool.and_eq_true, Bool.not_eq_true', List.isEmpty_eq_false_iff,
     List.all_eq_true, List.mem_range, decide_eq_true_eq, hI.1,
-    isDAGWithMaxPathLenBool_eq_true_iff hI 4, lifetime_eq_one_iff hI]
+    isDAGWithMaxPathLenBool_eq_true_iff hI 4,
+    ← Bool.not_eq_true (isDAGWithMaxPathLenBool 3 I),
+    isDAGWithMaxPathLenBool_eq_true_iff hI 3, lifetime_eq_one_iff hI]
   constructor
-  · rintro ⟨⟨⟨⟨hne, hda⟩, ha⟩, hdag⟩, hdeg⟩
-    exact ⟨⟨hne, fun d hd => (hda d hd).1⟩, hdag, fun v hv => (hdeg v hv).1,
+  · rintro ⟨⟨⟨⟨⟨hne, hda⟩, ha⟩, hdag⟩, hdag3⟩, hdeg⟩
+    exact ⟨⟨hne, fun d hd => (hda d hd).1⟩, hdag, hdag3, fun v hv => (hdeg v hv).1,
       fun v hv => (hdeg v hv).2, fun d hd => (hda d hd).2, ha⟩
-  · rintro ⟨⟨hne, hdl⟩, hdag, hout, hin, hamt, ha⟩
-    exact ⟨⟨⟨⟨hne, fun d hd => ⟨hdl d hd, hamt d hd⟩⟩, ha⟩, hdag⟩,
+  · rintro ⟨⟨hne, hdl⟩, hdag, hdag3, hout, hin, hamt, ha⟩
+    exact ⟨⟨⟨⟨⟨hne, fun d hd => ⟨hdl d hd, hamt d hd⟩⟩, ha⟩, hdag⟩, hdag3⟩,
       fun v hv => ⟨hout v hv, hin v hv⟩⟩
 
 theorem computableInPolyTime_bankruptcyMinDAGRestrictionBool :
@@ -649,6 +653,10 @@ theorem computableInPolyTime_bankruptcyMinDAGRestrictionBool :
     exact (show ComputableInPolyTime (fun n : ℕ => decide (n ≤ 3)) encNat encBool by fun_prop).comp
       (snd encIDM encNat)
   have h4 := computableInPolyTime_isDAGWithMaxPathLenBool 4
+  have h4b : ComputableInPolyTime (fun I : IDMInstance => !isDAGWithMaxPathLenBool 3 I)
+      encIDM encBool :=
+    (show ComputableInPolyTime (fun b : Bool => !b) encBool encBool by fun_prop).comp
+      (computableInPolyTime_isDAGWithMaxPathLenBool 3)
   have h5 : ComputableInPolyTime
       (fun I : IDMInstance => (List.range I.initAssets.length).all fun v =>
         decide (I.outDegree v ≤ 2) && decide (I.inDegree v ≤ 3))
@@ -702,8 +710,8 @@ theorem computableInPolyTime_bankruptcyMinDAGRestrictionBool :
       (encPair encBool encBool) encBool by fun_prop)
   have hand : ComputableInPolyTime (fun s : Bool × Bool => s.1 && s.2)
       (encPair encBool encBool) encBool := by fun_prop
-  exact ((((((h1.prod h2).trans hand).prod h3).trans hand).prod h4).trans hand).prod h5
-    |>.trans hand
+  exact (((((((h1.prod h2).trans hand).prod h3).trans hand).prod h4).trans hand).prod h4b
+    |>.trans hand).prod h5 |>.trans hand
 
 /-! ### Theorem 1 Reduction: `ThreeSatThreeReg` → Restricted `BankruptcyMinimization` -/
 

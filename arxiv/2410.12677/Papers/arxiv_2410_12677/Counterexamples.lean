@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antônio H. Ribeiro, Thomas B. Schön, Dave
    Zachariah, Francis Bach, "Efficient Optimization Algorithms for Linear Adversarial Training",
-   arXiv:2410.12677 (v1), https://arxiv.org/abs/2410.12677. Original paper copyright (c) 2025
+   arXiv:2410.12677 (v2), https://arxiv.org/abs/2410.12677. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import Mathlib.Analysis.Matrix.Spectrum
 # Counterexamples to Source Statement Discrepancies
 
 Self-contained counterexamples on canonical `EuclideanSpace` and `Matrix` carriers demonstrating
-the mathematical discrepancies in `arXiv:2410.12677v1`, proved under standard Lean axioms. Every
+the mathematical discrepancies in `arXiv:2410.12677v2`, proved under standard Lean axioms. Every
 counterexample explicitly verifies all standing and local assumptions of the corresponding source
 statement.
 
@@ -61,7 +61,7 @@ statement.
 ## Source correspondence
 
 Documents and witnesses the seven statement discrepancies recorded in
-`README.md#formalization-notes`, corresponding to `main.tex` (`arXiv:2410.12677v1`):
+`README.md#formalization-notes`, corresponding to `main.tex` (`arXiv:2410.12677v2`):
 * `\label{thm:advtrain-classif-closeform}` (`main.tex:213-221`)
 * `\label{thm:proj}` Part 1 (`main.tex:282-283`) and Part 2 / `\label{eq:piecewise-linear}`
   (`main.tex:285-292`)

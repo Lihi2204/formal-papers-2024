@@ -10,6 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2406_15436.Defs
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Hyers–Ulam Stability in Modular Spaces with the Fatou Property
@@ -327,6 +328,7 @@ theorem stability_fatou_left {X Y : Type*} [AddCommGroup X] [Module ℝ X]
     rw [smul_smul, ← pow_add, ← mul_assoc, ← pow_add]; ring_nf
   choose A hAlim using hex
   have hA_eq : IsAddQuadEq A := by
+    rw [isAddQuadEq_iff]
     refine ⟨fun z ↦ ?_, fun x ↦ ?_, fun x y z w ↦ ?_⟩
     · have h0 : ρ.restrictSpace.Tendsto (fun _ : ℕ ↦ (0 : ρ.space)) Filter.atTop (A (0, z)) := by
         rw [ρ.tendsto_restrictSpace_iff]; simpa [hφ0z] using hAlim (0, z)
@@ -372,6 +374,7 @@ theorem stability_fatou_left {X Y : Type*} [AddCommGroup X] [Module ℝ X]
       (ρ.space.sub_mem (A _).2 (φ _).2) hlim (Filter.Eventually.of_forall fun n ↦ ?_)
     refine (left_pow_bound hα_nonneg hφ0z hφx0 hφ_bound n x z).trans (ENNReal.ofReal_le_ofReal ?_)
     refine mul_le_mul_of_nonneg_right ?_ (hα_nonneg _)
+    rw [fatouPhi_apply]
     exact (hα_sum x x).sum_le_tsum (Finset.range n) fun j _ ↦
       mul_nonneg (by positivity) (hα_nonneg _)
   refine ⟨A, ⟨hA_eq.isAdditiveQuadratic, hA_bound⟩, fun B ⟨hB_aq, hB_bound⟩ ↦ ?_⟩
@@ -496,6 +499,7 @@ theorem stability_fatou_right {X Y : Type*} [AddCommGroup X] [Module ℝ X]
     rw [smul_smul, ← pow_add, ← mul_assoc, ← pow_add]; ring_nf
   choose C hClim using hex
   have hC_eq : IsAddQuadEq C := by
+    rw [isAddQuadEq_iff]
     refine ⟨fun z ↦ ?_, fun x ↦ ?_, fun x y z w ↦ ?_⟩
     · have h0 : ρ.restrictSpace.Tendsto (fun _ : ℕ ↦ (0 : ρ.space)) Filter.atTop (C (0, z)) := by
         rw [ρ.tendsto_restrictSpace_iff]; simpa [hφ0z] using hClim (0, z)
@@ -541,6 +545,7 @@ theorem stability_fatou_right {X Y : Type*} [AddCommGroup X] [Module ℝ X]
       (ρ.space.sub_mem (C _).2 (φ _).2) hlim (Filter.Eventually.of_forall fun n ↦ ?_)
     refine (right_pow_bound hα_nonneg hφx0 hφ_bound n x z).trans (ENNReal.ofReal_le_ofReal ?_)
     refine mul_le_mul_of_nonneg_right ?_ (hα_nonneg _)
+    rw [fatouPsi_apply]
     exact (hα_sum z z).sum_le_tsum (Finset.range n) fun j _ ↦
       mul_nonneg (by positivity) (hα_nonneg _)
   refine ⟨C, ⟨hC_eq.isAdditiveQuadratic, hC_bound⟩, fun D ⟨hD_aq, hD_bound⟩ ↦ ?_⟩

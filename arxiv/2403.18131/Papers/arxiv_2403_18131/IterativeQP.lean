@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luke S. Baker, Andre Luiz P. de Lima,
    Anatoly Zlotnik, Jr-Shin Li, and Michael J. Martin, "Convergence of Iterative Quadratic
-   Programming for Robust Fixed-Endpoint Transfer of Bilinear Systems", arXiv:2403.18131 (v1),
+   Programming for Robust Fixed-Endpoint Transfer of Bilinear Systems", arXiv:2403.18131 (v2),
    https://arxiv.org/abs/2403.18131. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,71 +22,68 @@ import Mathlib.Topology.Compactness.Compact
 
 This module formalizes the recursive state-transition rollout, the condensed terminal
 sensitivity matrix $H$, the discrete box and slew-rate control constraints, and the two-stage
-iterative quadratic programming (IQP) subproblems from Section IV (`\label{sec:sqp}`) of Luke S.
-Baker, Andre Luiz P. de Lima, Anatoly Zlotnik, Jr-Shin Li, and Michael J. Martin, *"Convergence of
-Iterative Quadratic Programming for Robust Fixed-Endpoint Transfer of Bilinear Systems"*
-(`arXiv:2403.18131v1`), in Lean with standard Lean axioms.
+iterative quadratic programming (IQP) subproblems from Section IV of Luke S. Baker, Andre
+Luiz P. de Lima, Anatoly Zlotnik, Jr-Shin Li, and Michael J. Martin, *"Convergence of Iterative
+Quadratic Programming for Robust Fixed-Endpoint Transfer of Bilinear Systems"*
+(`arXiv:2403.18131v2`), in Lean with standard Lean axioms.
 
 ## Main declarations
 
-* **Recursive rollout and terminal sensitivity matrix (`\eqref{eq:evolution_recursion}`,
-  `\eqref{eq:H}`)**:
-  - `Papers.«arxiv-2403.18131».IterativeQP.stateTransitionProd`,
-    `Papers.«arxiv-2403.18131».IterativeQP.stateTransitionProd_self`,
-    `Papers.«arxiv-2403.18131».IterativeQP.stateTransitionProd_succ`.
-  - `Papers.«arxiv-2403.18131».IterativeQP.discThenLinRolloutFrom`,
-    `Papers.«arxiv-2403.18131».IterativeQP.discThenLinRolloutFrom_eq_sum`,
-    `Papers.«arxiv-2403.18131».IterativeQP.discThenLinRollout_eq_sum`.
-  - `Papers.«arxiv-2403.18131».IterativeQP.evolutionMatrixH`,
-    `Papers.«arxiv-2403.18131».IterativeQP.discThenLinRollout_last_eq_evolutionMatrixH_mulVec`.
-* **Discrete control constraints and time-step weighting
-  (`\eqref{eq:control_inequalities_discrete}`)**:
-  - `Papers.«arxiv-2403.18131».IterativeQP.IsDiscreteControlFeasible`,
-    `Papers.«arxiv-2403.18131».IterativeQP.IsDiscretePerturbationFeasible`,
-    `Papers.«arxiv-2403.18131».IterativeQP.zero_mem_discretePerturbationFeasible`,
-    `Papers.«arxiv-2403.18131».IterativeQP.convex_discretePerturbationFeasible`,
-    `Papers.«arxiv-2403.18131».IterativeQP.isCompact_discretePerturbationFeasible`.
-  - `Papers.«arxiv-2403.18131».IterativeQP.stepWeightMatrix`,
-    `Papers.«arxiv-2403.18131».IterativeQP.stepWeightMatrix_apply`,
-    `Papers.«arxiv-2403.18131».IterativeQP.norm_toLp_stepWeightMatrix_mulVec_sq`,
-    `Papers.«arxiv-2403.18131».IterativeQP.stepWeightMatrix_mulVec_eq_zero_iff`.
-* **Stage 1 steering QP (`\eqref{eq:ocp_discrete_min_term}`)**:
-  - `Papers.«arxiv-2403.18131».IterativeQP.stage1Objective`,
-    `Papers.«arxiv-2403.18131».IterativeQP.stage1RegParam`,
-    `Papers.«arxiv-2403.18131».IterativeQP.IsStage1Terminated`,
-    `Papers.«arxiv-2403.18131».IterativeQP.strictConvexOn_stage1Objective`,
-    `Papers.«arxiv-2403.18131».IterativeQP.existsUnique_stage1Minimizer`,
-    `Papers.«arxiv-2403.18131».IterativeQP.stage1Minimizer_terminalResidual_le`,
-    `Papers.«arxiv-2403.18131».IterativeQP.stage1Minimizer_terminalResidual_lt`.
-* **Stage 2 minimum-energy QP (`\eqref{eq:ocp_discrete_min_energy}`)**:
-  - `Papers.«arxiv-2403.18131».IterativeQP.stage2Objective`,
-    `Papers.«arxiv-2403.18131».IterativeQP.IsStage2LinearizedTerminalInvariant`,
-    `Papers.«arxiv-2403.18131».IterativeQP.IsStage2Feasible`,
-    `Papers.«arxiv-2403.18131».IterativeQP.stage2RegUpdate`,
-    `Papers.«arxiv-2403.18131».IterativeQP.IsStage2Terminated`,
-    `Papers.«arxiv-2403.18131».IterativeQP.stage2LinearizedTerminalInvariant_iff_terminal_eq`,
-    `Papers.«arxiv-2403.18131».IterativeQP.strictConvexOn_stage2Objective`,
-    `Papers.«arxiv-2403.18131».IterativeQP.existsUnique_stage2Minimizer`,
-    `Papers.«arxiv-2403.18131».IterativeQP.stage2Minimizer_weightedNorm_le`,
-    `Papers.«arxiv-2403.18131».IterativeQP.stage2Minimizer_weightedNorm_lt`.
+* **Recursive rollout and terminal sensitivity matrix (Eqs. (26)–(27))**:
+  - `Papers.arxiv_2403_18131.IterativeQP.stateTransitionProd`,
+    `Papers.arxiv_2403_18131.IterativeQP.stateTransitionProd_self`,
+    `Papers.arxiv_2403_18131.IterativeQP.stateTransitionProd_succ`.
+  - `Papers.arxiv_2403_18131.IterativeQP.discThenLinRolloutFrom`,
+    `Papers.arxiv_2403_18131.IterativeQP.discThenLinRolloutFrom_eq_sum`,
+    `Papers.arxiv_2403_18131.IterativeQP.discThenLinRollout_eq_sum`.
+  - `Papers.arxiv_2403_18131.IterativeQP.evolutionMatrixH`,
+    `Papers.arxiv_2403_18131.IterativeQP.discThenLinRollout_last_eq_evolutionMatrixH_mulVec`.
+* **Discrete control constraints and time-step weighting (Eqs. (28a)–(28b))**:
+  - `Papers.arxiv_2403_18131.IterativeQP.IsDiscreteControlFeasible`,
+    `Papers.arxiv_2403_18131.IterativeQP.IsDiscretePerturbationFeasible`,
+    `Papers.arxiv_2403_18131.IterativeQP.zero_mem_discretePerturbationFeasible`,
+    `Papers.arxiv_2403_18131.IterativeQP.convex_discretePerturbationFeasible`,
+    `Papers.arxiv_2403_18131.IterativeQP.isCompact_discretePerturbationFeasible`.
+  - `Papers.arxiv_2403_18131.IterativeQP.stepWeightMatrix`,
+    `Papers.arxiv_2403_18131.IterativeQP.stepWeightMatrix_apply`,
+    `Papers.arxiv_2403_18131.IterativeQP.norm_toLp_stepWeightMatrix_mulVec_sq`,
+    `Papers.arxiv_2403_18131.IterativeQP.stepWeightMatrix_mulVec_eq_zero_iff`.
+* **Stage 1 steering QP (Eq. (29))**:
+  - `Papers.arxiv_2403_18131.IterativeQP.stage1Objective`,
+    `Papers.arxiv_2403_18131.IterativeQP.stage1RegParam`,
+    `Papers.arxiv_2403_18131.IterativeQP.IsStage1Terminated`,
+    `Papers.arxiv_2403_18131.IterativeQP.strictConvexOn_stage1Objective`,
+    `Papers.arxiv_2403_18131.IterativeQP.existsUnique_stage1Minimizer`,
+    `Papers.arxiv_2403_18131.IterativeQP.stage1Minimizer_terminalResidual_le`,
+    `Papers.arxiv_2403_18131.IterativeQP.stage1Minimizer_terminalResidual_lt`.
+* **Stage 2 minimum-energy QP (Eq. (30))**:
+  - `Papers.arxiv_2403_18131.IterativeQP.stage2Objective`,
+    `Papers.arxiv_2403_18131.IterativeQP.IsStage2LinearizedTerminalInvariant`,
+    `Papers.arxiv_2403_18131.IterativeQP.IsStage2Feasible`,
+    `Papers.arxiv_2403_18131.IterativeQP.stage2RegUpdate`,
+    `Papers.arxiv_2403_18131.IterativeQP.IsStage2Terminated`,
+    `Papers.arxiv_2403_18131.IterativeQP.stage2LinearizedTerminalInvariant_iff_terminal_eq`,
+    `Papers.arxiv_2403_18131.IterativeQP.strictConvexOn_stage2Objective`,
+    `Papers.arxiv_2403_18131.IterativeQP.existsUnique_stage2Minimizer`,
+    `Papers.arxiv_2403_18131.IterativeQP.stage2Minimizer_weightedNorm_le`,
+    `Papers.arxiv_2403_18131.IterativeQP.stage2Minimizer_weightedNorm_lt`.
 
 ## Source correspondence
 
 Coverage of Section IV of `main.tex`:
-- `\label{sec:sqp}`, `\label{eq:evolution_recursion}` (recursive elimination of intermediate
-  state perturbations): `stateTransitionProd`, `discThenLinRolloutFrom_eq_sum`,
-  `discThenLinRollout_eq_sum`.
-- `\label{eq:H}` (condensed terminal sensitivity matrix $H$): `evolutionMatrixH`,
+- Section IV, Eq. (26) (recursive elimination of intermediate state perturbations):
+  `stateTransitionProd`, `discThenLinRolloutFrom_eq_sum`, `discThenLinRollout_eq_sum`.
+- Eq. (27) (condensed terminal sensitivity matrix $H$): `evolutionMatrixH`,
   `discThenLinRollout_last_eq_evolutionMatrixH_mulVec`.
-- `\label{eq:control_inequalities_discrete}` (discrete amplitude and slew-rate inequalities):
+- Eqs. (28a)–(28b) (discrete amplitude and slew-rate inequalities):
   `IsDiscreteControlFeasible`, `IsDiscretePerturbationFeasible`,
   `convex_discretePerturbationFeasible`, `isCompact_discretePerturbationFeasible`.
-- `\label{eq:ocp_discrete_min_term}` (Stage 1 terminal-error minimization QP with step penalty
+- Eq. (29) (Stage 1 terminal-error minimization QP with step penalty
   $\lambda \|\Lambda \delta u\|^2$ and update $\lambda = \lambda_0 \|P(\overline x_K - x_T)\|^2$):
   `stepWeightMatrix`, `stage1Objective`, `stage1RegParam`, `IsStage1Terminated`,
   `strictConvexOn_stage1Objective`, `existsUnique_stage1Minimizer`,
   `stage1Minimizer_terminalResidual_lt`.
-- `\label{eq:ocp_discrete_min_energy}` (Stage 2 minimum-energy QP subject to $P H \delta u = 0$
+- Eq. (30) (Stage 2 minimum-energy QP subject to $P H \delta u = 0$
   and adaptive regularization $\mu \leftarrow 0.9\mu$): `stage2Objective`,
   `IsStage2LinearizedTerminalInvariant`, `IsStage2Feasible`, `stage2RegUpdate`,
   `IsStage2Terminated`, `strictConvexOn_stage2Objective`, `existsUnique_stage2Minimizer`,
@@ -193,7 +190,7 @@ theorem discThenLinRolloutFrom_zero_init {n m K : ℕ} (A : Matrix (Fin n) (Fin 
   · intro k ih
     rw [discThenLinRolloutFrom_succ, discThenLinRollout_succ, ih]
 
-/-- Closed-form recursive rollout (`\eqref{eq:evolution_recursion}`): at every step
+/-- Closed-form recursive rollout (Eq. (26)): at every step
 `i : Fin (K + 1)`, `δx_i = Φ_{i,0} δx₀ + ∑ k : Fin i, Φ_{i, k+1} B_k δu_k`. -/
 theorem discThenLinRolloutFrom_eq_sum {n m K : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (G : TimeGrid K) (U_bar : Fin K → Fin m → ℝ)
@@ -239,7 +236,7 @@ theorem discThenLinRollout_eq_sum {n m K : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   rw [← discThenLinRolloutFrom_zero_init, discThenLinRolloutFrom_eq_sum, Matrix.mulVec_zero,
     zero_add]
 
-/-- Condensed terminal sensitivity matrix `H` (`\eqref{eq:H}`) of dimension `n × (K * m)` whose
+/-- Condensed terminal sensitivity matrix `H` (Eq. (27)) of dimension `n × (K * m)` whose
 `k`-th `n × m` block column is `Φ_{K, k+1} B_k = A_{K-1} ⋯ A_{k+1} B_k`. -/
 noncomputable def evolutionMatrixH {n m K : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (G : TimeGrid K) (U_bar : Fin K → Fin m → ℝ)
@@ -258,7 +255,7 @@ theorem evolutionMatrixH_apply {n m K : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
         discThenLinB A B (stepSize G k) (U_bar k) (x_bar k.castSucc)) r i) := by
   simp [evolutionMatrixH]
 
-/-- Condensed terminal sensitivity identity (`\eqref{eq:H}`): the terminal perturbation `δx_K`
+/-- Condensed terminal sensitivity identity (Eq. (27)): the terminal perturbation `δx_K`
 produced by `discThenLinRollout` equals `(evolutionMatrixH A B G U_bar x_bar).mulVec δu`. -/
 theorem discThenLinRollout_last_eq_evolutionMatrixH_mulVec {n m K : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (G : TimeGrid K)
@@ -278,7 +275,7 @@ end CondensedRollout
 section DiscreteConstraints
 
 /-- Discrete amplitude and finite-difference slew-rate bounds
-(`\eqref{eq:control_inequalities_discrete}`) on a piecewise-constant control sequence
+(Eqs. (28a)–(28b)) on a piecewise-constant control sequence
 `U_seq : Fin K → Fin m → ℝ` over grid `G`. -/
 def IsDiscreteControlFeasible {K m : ℕ} (U_min U_max dU_min dU_max : ℝ) (G : TimeGrid K)
     (U_seq : Fin K → Fin m → ℝ) : Prop :=
@@ -290,7 +287,7 @@ def IsDiscreteControlFeasible {K m : ℕ} (U_min U_max dU_min dU_max : ℝ) (G :
       (U_seq k₁ i - U_seq k₀ i) / stepSize G k₀ ≤ dU_max)
 
 /-- Feasibility predicate for a control perturbation `δU` relative to nominal control `U_bar`
-(`\eqref{eq:control_inequalities_discrete}`): `U_bar + δU` satisfies `IsDiscreteControlFeasible`. -/
+(Eqs. (28a)–(28b)): `U_bar + δU` satisfies `IsDiscreteControlFeasible`. -/
 def IsDiscretePerturbationFeasible {K m : ℕ} (U_min U_max dU_min dU_max : ℝ) (G : TimeGrid K)
     (U_bar δU : Fin K → Fin m → ℝ) : Prop :=
   IsDiscreteControlFeasible U_min U_max dU_min dU_max G (U_bar + δU)
@@ -403,8 +400,7 @@ theorem isCompact_discretePerturbationFeasible {K m : ℕ} (U_min U_max dU_min d
     simp only [Pi.add_apply] at hl hu
     exact ⟨by linarith, by linarith⟩
 
-/-- Diagonal step-size weighting matrix `Λ = diag(Δt_0, ..., Δt_{K-1}) ⊗ I_m`
-(`\label{sec:sqp}`). -/
+/-- Diagonal step-size weighting matrix `Λ = diag(Δt_0, ..., Δt_{K-1}) ⊗ I_m` (Section IV). -/
 noncomputable def stepWeightMatrix {K m : ℕ} (G : TimeGrid K) :
     Matrix (Fin K × Fin m) (Fin K × Fin m) ℝ :=
   Matrix.diagonal (stepSize G) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℝ)
@@ -552,7 +548,7 @@ private theorem injective_stepWeightLinearMap {K m : ℕ} (G : TimeGrid K) :
     (WithLp.toLp_injective 2) hδU
   exact (stepWeightMatrix_mulVec_eq_zero_iff G δU).1 hvec
 
-/-- Stage 1 terminal-state steering quadratic objective (`\eqref{eq:ocp_discrete_min_term}`):
+/-- Stage 1 terminal-state steering quadratic objective (Eq. (29)):
 `‖P(H δu + x_bar_K - x_T)‖² + λ ‖Λ δu‖²`. -/
 noncomputable def stage1Objective {n m p K : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (P : Matrix (Fin p) (Fin n) ℝ) (G : TimeGrid K)
@@ -563,12 +559,12 @@ noncomputable def stage1Objective {n m p K : ℕ} (A : Matrix (Fin n) (Fin n) �
     lam * ‖WithLp.toLp 2 ((stepWeightMatrix G).mulVec (Function.uncurry δU))‖ ^ 2
 
 /-- Adaptive Stage 1 regularization parameter `λ = λ₀ ‖P(x_bar_K - x_T)‖²`
-(`\label{sec:sqp}` L358). -/
+(Section IV, `main.tex` line 358). -/
 noncomputable def stage1RegParam {n p : ℕ} (lam₀ : ℝ) (P : Matrix (Fin p) (Fin n) ℝ)
     (x_bar_last x_T : Fin n → ℝ) : ℝ :=
   lam₀ * ‖WithLp.toLp 2 (P.mulVec (x_bar_last - x_T))‖ ^ 2
 
-/-- Stage 1 termination condition (`\label{sec:sqp}` L356): `‖P(x_bar_K - x_T)‖ ≤ ε` or
+/-- Stage 1 termination condition (Section IV, `main.tex` line 356): `‖P(x_bar_K - x_T)‖ ≤ ε` or
 `‖Λ δu‖ ≤ δ`. -/
 def IsStage1Terminated {n p K m : ℕ} (P : Matrix (Fin p) (Fin n) ℝ)
     (x_bar_last x_T : Fin n → ℝ) (G : TimeGrid K) (eps delta : ℝ)
@@ -621,8 +617,8 @@ theorem strictConvexOn_stage1Objective {n m p K : ℕ} (A : Matrix (Fin n) (Fin 
   rw [heq]
   exact h1.add_strictConvexOn (strictConvexOn_const_mul h2 hlam)
 
-/-- Existence and uniqueness of the Stage 1 QP global minimizer
-(`\eqref{eq:ocp_discrete_min_term}`) when `0 < lam` and `U_bar` is discrete-control feasible. -/
+/-- Existence and uniqueness of the Stage 1 QP global minimizer (Eq. (29)) when `0 < lam` and
+`U_bar` is discrete-control feasible. -/
 theorem existsUnique_stage1Minimizer {n m p K : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (P : Matrix (Fin p) (Fin n) ℝ)
     {U_min U_max dU_min dU_max : ℝ} (G : TimeGrid K) {U_bar : Fin K → Fin m → ℝ}
@@ -719,23 +715,21 @@ theorem stage1Minimizer_terminalResidual_lt {n m p K : ℕ} {A : Matrix (Fin n) 
         x_bar (Fin.last K) - x_T))‖ ^ 2 +
     lam * ‖WithLp.toLp 2 ((stepWeightMatrix G).mulVec (Function.uncurry δU_opt))‖ ^ 2 from rfl]
 
-/-- Stage 2 minimum-energy quadratic objective (`\eqref{eq:ocp_discrete_min_energy}`):
-`‖Λ(U_bar + δu)‖² + μ ‖Λ δu‖²`. -/
+/-- Stage 2 minimum-energy quadratic objective (Eq. (30)): `‖Λ(U_bar + δu)‖² + μ ‖Λ δu‖²`. -/
 noncomputable def stage2Objective {K m : ℕ} (G : TimeGrid K) (U_bar : Fin K → Fin m → ℝ)
     (mu : ℝ) (δU : Fin K → Fin m → ℝ) : ℝ :=
   ‖WithLp.toLp 2 ((stepWeightMatrix G).mulVec (Function.uncurry (U_bar + δU)))‖ ^ 2 +
     mu * ‖WithLp.toLp 2 ((stepWeightMatrix G).mulVec (Function.uncurry δU))‖ ^ 2
 
-/-- Stage 2 linearized terminal-state invariance constraint `P H δu = 0`
-(`\eqref{eq:ocp_discrete_min_energy}`). -/
+/-- Stage 2 linearized terminal-state invariance constraint `P H δu = 0` (Eq. (30)). -/
 def IsStage2LinearizedTerminalInvariant {n m p K : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (P : Matrix (Fin p) (Fin n) ℝ) (G : TimeGrid K)
     (U_bar : Fin K → Fin m → ℝ) (x_bar : Fin (K + 1) → Fin n → ℝ)
     (δU : Fin K → Fin m → ℝ) : Prop :=
   P.mulVec ((evolutionMatrixH A B G U_bar x_bar).mulVec (Function.uncurry δU)) = 0
 
-/-- Combined Stage 2 feasible set (`\eqref{eq:ocp_discrete_min_energy}`): `P H δu = 0` together
-with discrete amplitude and slew-rate bounds `\eqref{eq:control_inequalities_discrete}`. -/
+/-- Combined Stage 2 feasible set (Eq. (30)): `P H δu = 0` together with discrete amplitude and
+slew-rate bounds (Eqs. (28a)–(28b)). -/
 def IsStage2Feasible {n m p K : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (P : Matrix (Fin p) (Fin n) ℝ)
     (U_min U_max dU_min dU_max : ℝ) (G : TimeGrid K) (U_bar : Fin K → Fin m → ℝ)
@@ -743,7 +737,7 @@ def IsStage2Feasible {n m p K : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   IsStage2LinearizedTerminalInvariant A B P G U_bar x_bar δU ∧
     IsDiscretePerturbationFeasible U_min U_max dU_min dU_max G U_bar δU
 
-/-- Stage 2 adaptive regularization update (`\label{sec:sqp}` L368): `μ := 0.9 μ` when
+/-- Stage 2 adaptive regularization update (Section IV, `main.tex` line 368): `μ := 0.9 μ` when
 `‖Λ δu‖ ≤ 2 δ`, and `μ` unchanged otherwise. -/
 noncomputable def stage2RegUpdate {K m : ℕ} (G : TimeGrid K) (delta mu : ℝ)
     (δU : Fin K → Fin m → ℝ) : ℝ :=
@@ -751,7 +745,7 @@ noncomputable def stage2RegUpdate {K m : ℕ} (G : TimeGrid K) (delta mu : ℝ)
     (9 / 10 : ℝ) * mu
   else mu
 
-/-- Stage 2 termination predicate (`\label{sec:sqp}` L368): `‖Λ δu‖ ≤ δ`. -/
+/-- Stage 2 termination predicate (Section IV, `main.tex` line 368): `‖Λ δu‖ ≤ δ`. -/
 def IsStage2Terminated {K m : ℕ} (G : TimeGrid K) (delta : ℝ) (δU : Fin K → Fin m → ℝ) : Prop :=
   ‖WithLp.toLp 2 ((stepWeightMatrix G).mulVec (Function.uncurry δU))‖ ≤ delta
 
@@ -811,8 +805,8 @@ theorem strictConvexOn_stage2Objective {K m : ℕ} (G : TimeGrid K) (U_bar : Fin
   rw [heq]
   exact h1.add_convexOn (convexOn_const_mul h2 hmu)
 
-/-- Existence and uniqueness of the Stage 2 minimum-energy QP global minimizer
-(`\eqref{eq:ocp_discrete_min_energy}`) when `0 ≤ mu` and `U_bar` is discrete-control feasible. -/
+/-- Existence and uniqueness of the Stage 2 minimum-energy QP global minimizer (Eq. (30)) when
+`0 ≤ mu` and `U_bar` is discrete-control feasible. -/
 theorem existsUnique_stage2Minimizer {n m p K : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Fin m → Matrix (Fin n) (Fin n) ℝ) (P : Matrix (Fin p) (Fin n) ℝ)
     {U_min U_max dU_min dU_max : ℝ} (G : TimeGrid K) {U_bar : Fin K → Fin m → ℝ}

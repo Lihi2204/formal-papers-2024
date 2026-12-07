@@ -55,7 +55,12 @@ open scoped Nat
 
 lemma isWellFormedBool_eq_true_iff (I : IDMInstance) :
     isWellFormedBool I = true ↔ I.IsWellFormed := by
-  dsimp only [isWellFormedBool, IDMInstance.IsWellFormed_eq]
+  change (decide (I.initAssets.length = I.numNodes) &&
+      I.debts.all fun d => decide (d.debtor < I.numNodes ∧ d.creditor < I.numNodes ∧
+        1 ≤ d.amount ∧ 1 ≤ d.start ∧ d.start ≤ d.deadline)) = true ↔
+    I.initAssets.length = I.numNodes ∧
+      ∀ d ∈ I.debts, d.debtor < I.numNodes ∧ d.creditor < I.numNodes ∧
+        1 ≤ d.amount ∧ 1 ≤ d.start ∧ d.start ≤ d.deadline
   simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
 
 private lemma polyTime_idIDM :

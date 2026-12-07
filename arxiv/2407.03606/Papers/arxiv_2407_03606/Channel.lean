@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Samin Riasat, Hessam Mahdavifar, "Decoding
-   Analog Subspace Codes: Algorithms for Character-Polynomial Codes", arXiv:2407.03606 (v1),
-   https://arxiv.org/abs/2407.03606v1. Original paper copyright (c) 2024 the author(s), licensed
+   Analog Subspace Codes: Algorithms for Character-Polynomial Codes", arXiv:2407.03606 (v3),
+   https://arxiv.org/abs/2407.03606v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import PaperLib.Topology.Grassmannian.ChordalMetric
 # Analog Operator Channel, Subspace Distance, and Minimum-Distance Recovery
 
 This module formalizes Sections 2.1–2.3 of Samin Riasat and Hessam Mahdavifar,
-*Decoding Analog Subspace Codes: Algorithms for Character-Polynomial Codes* (`arXiv:2407.03606v1`,
+*Decoding Analog Subspace Codes: Algorithms for Character-Polynomial Codes* (`arXiv:2407.03606v3`,
 lines 34–219).
 
 ## Main declarations
@@ -43,7 +43,7 @@ lines 34–219).
 
 ## Source correspondence
 
-- Specification: `update.tex` (`arXiv:2407.03606v1`), Sections
+- Specification: `update.tex` (`arXiv:2407.03606v3`), Sections
   2.1–2.3 (lines 34–219).
 - `\label{def:chordal}` and `\label{def:dist2}`: `subspaceDistFrob`,
   `subspaceDistFrob_toEuclidean_eq`, `subspaceDistFrob_span_singleton`, `subspaceMinDist`.

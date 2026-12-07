@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Slavomír Hanzely, Farshed Abdukhakimov,
    Martin Takáč, "Newton Method Revisited: Global Convergence Rates up to $\mathcal
    {O}\left(k^{-3} \right)$ for Stepsize Schedules and Linesearch Procedures", arXiv:2405.18926
-   (v1), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 Genuine-carrier counterexamples on `EuclideanSpace ℝ (Fin 1)` witnessing every statement
 discrepancy in Section 6 and Appendix G of `UN.tex`
-(`arXiv:2405.18926v1`):
+(`arXiv:2405.18926v2`):
 
 - `exists_counterexample_lemma_nine_next_norm`: refutes the next-point dual norm
   `‖∇f(x_{k+1})‖_{x_{k+1}}^{*2}` in Lemma 10 (`\label{le:strictly_one_step}`, line 1285).
@@ -879,7 +879,7 @@ end LemmaNineWitness
 section DiscrepancyCounterexamples
 
 /-- Counterexample refuting the next-point dual norm `‖∇f(x_{k+1})‖_{x_{k+1}}^{*2}` in Lemma 10
-(`\label{le:strictly_one_step}`, `UN.tex`, line 1285, `arXiv:2405.18926v1`). -/
+(`\label{le:strictly_one_step}`, `UN.tex`, line 1285, `arXiv:2405.18926v2`). -/
 theorem exists_counterexample_lemma_nine_next_norm :
     ∃ (d : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
       (x : ℕ → EuclideanSpace ℝ (Fin d)) (x_star : EuclideanSpace ℝ (Fin d))
@@ -1029,7 +1029,7 @@ private lemma log_four_lt_two : Real.log 4 < 2 := by
   exact (Real.log_lt_iff_lt_exp (by norm_num)).mpr h4
 
 /-- Counterexample refuting placing `γ` in the numerator of Theorem 9 (`\label{th:linrate_1}`,
-`s = q`, `UN.tex`, line 1324, `arXiv:2405.18926v1`). -/
+`s = q`, `UN.tex`, line 1324, `arXiv:2405.18926v2`). -/
 theorem exists_counterexample_theorem_seven_gamma_numerator :
     ∃ (d : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
       (x₀ x_star : EuclideanSpace ℝ (Fin d)) (k : ℕ) (q M_q V D D_q γ ε : ℝ),
@@ -1068,7 +1068,7 @@ theorem exists_counterexample_theorem_seven_gamma_numerator :
   linarith [log_four_lt_two]
 
 /-- Counterexample refuting placing `γ` in the numerator of Theorem 9 (`\label{th:linrate_1}`,
-`q < s`, `UN.tex`, line 1319, `arXiv:2405.18926v1`). -/
+`q < s`, `UN.tex`, line 1319, `arXiv:2405.18926v2`). -/
 theorem exists_counterexample_theorem_seven_gt_gamma_numerator :
     ∃ (d : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
       (x₀ x_star : EuclideanSpace ℝ (Fin d)) (k : ℕ) (q M_q s V D D_s γ ε : ℝ),
@@ -1140,7 +1140,7 @@ theorem exists_counterexample_theorem_seven_gt_gamma_numerator :
   rw [hlog2]; linarith [log_four_lt_two]
 
 /-- Counterexample refuting placing `γ` in the numerator of Theorem 10 (`\label{th:linrate2}`,
-`UN.tex`, line 1355, `arXiv:2405.18926v1`), both with the repaired bracket and the literal
+`UN.tex`, line 1355, `arXiv:2405.18926v2`), both with the repaired bracket and the literal
 `(s / (s - 1)) ^ (s - 1)` bracket. -/
 theorem exists_counterexample_theorem_eight_gamma_numerator :
     ∃ (d : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ)

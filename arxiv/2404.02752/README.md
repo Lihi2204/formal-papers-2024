@@ -1,5 +1,7 @@
 # arXiv:2404.02752 — Non-Abelian Extensions of Relative Rota–Baxter Lie Algebras and Wells Type Exact Sequences
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Qinxiu Sun and Qianwen Zhu, *Non-abelian extensions of relative Rota-Baxter Lie algebras and Wells type exact sequences* (`arXiv:2404.02752v1`, `Ws.tex`). All definitions, intermediate lemmas, propositions, theorems, and corollaries of the compiled source (including the cited external results Proposition 3.1 of Sun–Li `[131]` and the abelian-extension classification of Jiang–Sheng `[35]`) are formalized and proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no `sorry`s and no additional axioms.
 
 ## Formalization Notes

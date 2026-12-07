@@ -27,15 +27,15 @@ Operators"* (`arXiv:2412.01414`, `main.tex`, lines 290–553):
    axioms (Rosser, Da Costa) and weak Russellian principles (`wEXT`, `wAV`) are formalized in
    `Papers.arxiv_2412_01414.DescriptionTheories`.
 2. **Sequent Calculi for S-Theory** (lines 353–489, 522–553):
-   `GCI_ExtAV`, `GCI_ExtAVCombined`, pure parameter-witness calculi `GS` and `GS'`, and
-   proof-search variants `GS_oneLL`, `GS'_oneLL`, `GS_refPrime`, and `GS'_refPrime`, together
+   `GCIExtAV`, `GCIExtAVCombined`, pure parameter-witness calculi `GS` and `GS'`, and
+   proof-search variants `GSOneLL`, `GS'OneLL`, `GSRefPrime`, and `GS'RefPrime`, together
    with `ParamSubstClosed` instances (`gci_extAV_paramSubstClosed`,
    `gci_extAVCombined_paramSubstClosed`, `gs_paramSubstClosed`, `gs'_paramSubstClosed`,
    `gs_cutFree_paramSubstClosed`, `gs'_cutFree_paramSubstClosed`).
-3. **Theorem 1** (line 387): equivalence of `GCI + {(Ext), (AV)}` (`GCI_ExtAV`) and
-   `GCI + {(ExtAV)}` (`GCI_ExtAVCombined`) with their axiomatic formulations
+3. **Theorem 1** (line 387): equivalence of `GCI + {(Ext), (AV)}` (`GCIExtAV`) and
+   `GCI + {(ExtAV)}` (`GCIExtAVCombined`) with their axiomatic formulations
    (`theorem_1_gci_extAV`, `theorem_1_gci_extAVCombined`), as well as deductive equivalence
-   between `GCI_ExtAV` and `GCI_ExtAVCombined` (`gci_extAV_to_gci_extAVCombined`,
+   between `GCIExtAV` and `GCIExtAVCombined` (`gci_extAV_to_gci_extAVCombined`,
    `gci_extAVCombined_to_gci_extAV`).
 4. **Lemma 1** (line 490): full Leibniz's Law (`lemma_1_1_gs`, `lemma_1_1_gs'`) and
    height-preserving parameter substitution (`lemma_1_2_gs`, `lemma_1_2_gs'`) for `GS` and `GS'`.
@@ -45,7 +45,7 @@ Operators"* (`arXiv:2412.01414`, `main.tex`, lines 290–553):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_01414
 
@@ -79,36 +79,36 @@ private theorem not_mem_params_singleton {a : ℕ} {φ : TFOFormula P ar} (h : a
   change a ∉ paramsMultiset (φ ::ₘ 0)
   rw [paramsMultiset_cons, paramsMultiset_zero, Finset.union_empty]; exact h
 
-/-- List-indexed left weakening helper for `weakL_multiset`. -/
-def weakL_list {spec : CalcSpec P ar} :
+/-- List-indexed left weakening helper for `weakLMultiset`. -/
+def weakLList {spec : CalcSpec P ar} :
     (l : List (TFOFormula P ar)) → {Γ Δ : Multiset (TFOFormula P ar)} →
       TFODeriv spec ⟨Γ, Δ⟩ → TFODeriv spec ⟨(l : Multiset (TFOFormula P ar)) + Γ, Δ⟩
   | [], _, _, d => TFODeriv.castAnt (by simp) d
   | φ :: l, _, _, d =>
-    TFODeriv.castAnt (by rw [← Multiset.cons_coe, Multiset.cons_add]) (.weakL φ (weakL_list l d))
+    TFODeriv.castAnt (by rw [← Multiset.cons_coe, Multiset.cons_add]) (.weakL φ (weakLList l d))
 
 /-- Left weakening by an entire multiset `M`. -/
-noncomputable def weakL_multiset {spec : CalcSpec P ar} (M : Multiset (TFOFormula P ar))
+noncomputable def weakLMultiset {spec : CalcSpec P ar} (M : Multiset (TFOFormula P ar))
     {Γ Δ : Multiset (TFOFormula P ar)} (d : TFODeriv spec ⟨Γ, Δ⟩) :
     TFODeriv spec ⟨M + Γ, Δ⟩ :=
-  TFODeriv.castAnt (by rw [Multiset.coe_toList]) (weakL_list M.toList d)
+  TFODeriv.castAnt (by rw [Multiset.coe_toList]) (weakLList M.toList d)
 
-/-- List-indexed right weakening helper for `weakR_multiset`. -/
-def weakR_list {spec : CalcSpec P ar} :
+/-- List-indexed right weakening helper for `weakRMultiset`. -/
+def weakRList {spec : CalcSpec P ar} :
     (l : List (TFOFormula P ar)) → {Γ Δ : Multiset (TFOFormula P ar)} →
       TFODeriv spec ⟨Γ, Δ⟩ → TFODeriv spec ⟨Γ, (l : Multiset (TFOFormula P ar)) + Δ⟩
   | [], _, _, d => TFODeriv.castSuc (by simp) d
   | φ :: l, _, _, d =>
-    TFODeriv.castSuc (by rw [← Multiset.cons_coe, Multiset.cons_add]) (.weakR φ (weakR_list l d))
+    TFODeriv.castSuc (by rw [← Multiset.cons_coe, Multiset.cons_add]) (.weakR φ (weakRList l d))
 
 /-- Right weakening by an entire multiset `M`. -/
-noncomputable def weakR_multiset {spec : CalcSpec P ar} (M : Multiset (TFOFormula P ar))
+noncomputable def weakRMultiset {spec : CalcSpec P ar} (M : Multiset (TFOFormula P ar))
     {Γ Δ : Multiset (TFOFormula P ar)} (d : TFODeriv spec ⟨Γ, Δ⟩) :
     TFODeriv spec ⟨Γ, M + Δ⟩ :=
-  TFODeriv.castSuc (by rw [Multiset.coe_toList]) (weakR_list M.toList d)
+  TFODeriv.castSuc (by rw [Multiset.coe_toList]) (weakRList M.toList d)
 
-/-- List-indexed left contraction helper for `contrL_multiset`. -/
-def contrL_list {spec : CalcSpec P ar} :
+/-- List-indexed left contraction helper for `sContrLMultiset`. -/
+def sContrLList {spec : CalcSpec P ar} :
     (l : List (TFOFormula P ar)) → {Γ Δ : Multiset (TFOFormula P ar)} →
       TFODeriv spec ⟨(l : Multiset (TFOFormula P ar)) + (l : Multiset (TFOFormula P ar)) + Γ, Δ⟩ →
       TFODeriv spec ⟨(l : Multiset (TFOFormula P ar)) + Γ, Δ⟩
@@ -126,18 +126,18 @@ def contrL_list {spec : CalcSpec P ar} :
         ((φ :: l : List (TFOFormula P ar)) : Multiset (TFOFormula P ar)) + Γ := by
       rw [← Multiset.cons_coe, Multiset.cons_add]
     TFODeriv.castAnt h3 (.contrL φ
-      (TFODeriv.castAnt h2 (contrL_list (Γ := φ ::ₘ φ ::ₘ Γ) (Δ := Δ) l (TFODeriv.castAnt h1 d))))
+      (TFODeriv.castAnt h2 (sContrLList (Γ := φ ::ₘ φ ::ₘ Γ) (Δ := Δ) l (TFODeriv.castAnt h1 d))))
 
 /-- Left contraction of an arbitrary multiset `M`: `M + M + Γ ⇒ Δ` yields `M + Γ ⇒ Δ`. -/
-noncomputable def contrL_multiset {spec : CalcSpec P ar} (M : Multiset (TFOFormula P ar))
+noncomputable def sContrLMultiset {spec : CalcSpec P ar} (M : Multiset (TFOFormula P ar))
     {Γ Δ : Multiset (TFOFormula P ar)} (d : TFODeriv spec ⟨M + M + Γ, Δ⟩) :
     TFODeriv spec ⟨M + Γ, Δ⟩ :=
   have h1 : M + M + Γ = (M.toList : Multiset (TFOFormula P ar)) +
       (M.toList : Multiset (TFOFormula P ar)) + Γ := by rw [Multiset.coe_toList]
-  TFODeriv.castAnt (by rw [Multiset.coe_toList]) (contrL_list M.toList (TFODeriv.castAnt h1 d))
+  TFODeriv.castAnt (by rw [Multiset.coe_toList]) (sContrLList M.toList (TFODeriv.castAnt h1 d))
 
-/-- List-indexed right contraction helper for `contrR_multiset`. -/
-def contrR_list {spec : CalcSpec P ar} :
+/-- List-indexed right contraction helper for `sContrRMultiset`. -/
+def sContrRList {spec : CalcSpec P ar} :
     (l : List (TFOFormula P ar)) → {Γ Δ : Multiset (TFOFormula P ar)} →
       TFODeriv spec ⟨Γ, (l : Multiset (TFOFormula P ar)) + (l : Multiset (TFOFormula P ar)) + Δ⟩ →
       TFODeriv spec ⟨Γ, (l : Multiset (TFOFormula P ar)) + Δ⟩
@@ -155,17 +155,18 @@ def contrR_list {spec : CalcSpec P ar} :
         ((φ :: l : List (TFOFormula P ar)) : Multiset (TFOFormula P ar)) + Δ := by
       rw [← Multiset.cons_coe, Multiset.cons_add]
     TFODeriv.castSuc h3 (.contrR φ
-      (TFODeriv.castSuc h2 (contrR_list (Γ := Γ) (Δ := φ ::ₘ φ ::ₘ Δ) l (TFODeriv.castSuc h1 d))))
+      (TFODeriv.castSuc h2 (sContrRList (Γ := Γ) (Δ := φ ::ₘ φ ::ₘ Δ) l (TFODeriv.castSuc h1 d))))
 
 /-- Right contraction of an arbitrary multiset `M`: `Γ ⇒ M + M + Δ` yields `Γ ⇒ M + Δ`. -/
-noncomputable def contrR_multiset {spec : CalcSpec P ar} (M : Multiset (TFOFormula P ar))
+noncomputable def sContrRMultiset {spec : CalcSpec P ar} (M : Multiset (TFOFormula P ar))
     {Γ Δ : Multiset (TFOFormula P ar)} (d : TFODeriv spec ⟨Γ, M + M + Δ⟩) :
     TFODeriv spec ⟨Γ, M + Δ⟩ :=
   have h1 : M + M + Δ = (M.toList : Multiset (TFOFormula P ar)) +
       (M.toList : Multiset (TFOFormula P ar)) + Δ := by rw [Multiset.coe_toList]
-  TFODeriv.castSuc (by rw [Multiset.coe_toList]) (contrR_list M.toList (TFODeriv.castSuc h1 d))
+  TFODeriv.castSuc (by rw [Multiset.coe_toList]) (sContrRList M.toList (TFODeriv.castSuc h1 d))
 
 /-- Side-condition predicate characterizing classical S-theory calculus specifications. -/
+@[expose]
 def IsBasicSTheorySpec (spec : CalcSpec P ar) : Prop :=
   spec.freeLogic = false ∧ spec.strictPred = false ∧ spec.hasRefN = false ∧
     spec.freeTennantRel = none ∧ spec.classicalTennantRel = none ∧ spec.nfSetData = none ∧
@@ -190,6 +191,11 @@ theorem lift_sTheory_deriv {spec₁ spec₂ : CalcSpec P ar}
     (href : spec₁.hasRef = true → spec₂.hasRef = true := by intro h; exact h)
     (hrefP : spec₁.hasRefPrime = true → spec₂.hasRefPrime = true := by intro h; exact h)
     (h2ll : spec₁.has2LL = true → spec₂.has2LL = true := by intro h; exact h)
+    (h2llr : spec₁.has2LLRestricted = true → ∀ (x : ℕ) (t₁ t₂ : TFOTerm P ar),
+      LocallyClosedTerm t₁ → LocallyClosedTerm t₂ → ∀ {φ : TFOFormula P ar},
+      IsTwoLLRestricted x t₁ t₂ φ → ∀ {Γ Δ : Multiset (TFOFormula P ar)},
+      Proves spec₂ ⟨Γ, .eq t₁ t₂ ::ₘ Δ⟩ → Proves spec₂ ⟨Γ, instBVarFormula x t₁ φ ::ₘ Δ⟩ →
+      Proves spec₂ ⟨Γ, instBVarFormula x t₂ φ ::ₘ Δ⟩ := by intro h; nomatch h)
     (h1ll : spec₁.has1LL = true → spec₂.has1LL = true := by intro h; exact h)
     (hex : ∀ {s}, s ∈ spec₁.extraAxioms → Proves spec₂ s := by intro _ hs; exact False.elim hs)
     (hcutC : spec₁.allowCut = true → ∀ {φ : TFOFormula P ar}
@@ -279,6 +285,8 @@ theorem lift_sTheory_deriv {spec₁ spec₂ : CalcSpec P ar}
   | twoLL h x t₁ t₂ ht₁ ht₂ ha _ _ ih₁ ih₂ =>
     rcases ih₁ with ⟨d₁'⟩; rcases ih₂ with ⟨d₂'⟩
     exact ⟨.twoLL (h2ll h) x t₁ t₂ ht₁ ht₂ ha d₁' d₂'⟩
+  | twoLLRestricted h x t₁ t₂ ht₁ ht₂ hr _ _ ih₁ ih₂ =>
+    exact h2llr h x t₁ t₂ ht₁ ht₂ hr ih₁ ih₂
   | oneLL h x t₁ t₂ ht₁ ht₂ hc _ ih => exact h1llC h x t₁ t₂ ht₁ ht₂ _ hc ih
   | ext h x a htφ htψ hf _ _ ih₁ ih₂ => exact hext h x a htφ htψ hf ih₁ ih₂
   | av h x y ht₁ ht₂ ha _ ih => exact hav h x y ht₁ ht₂ ha ih
@@ -302,6 +310,7 @@ theorem lift_sTheory_deriv {spec₁ spec₂ : CalcSpec P ar}
 
 /-- Extensionality axiom schema `EXT` of S-theory:
 `∀ x (φ(x) ↔ ψ(x)) → τ x φ(x) = τ x ψ(x)`. -/
+@[expose]
 def extFormula (x : ℕ) (φ ψ : TFOFormula P ar) : TFOFormula P ar :=
   .imp (.all x (.iff φ ψ)) (.eq (.tfo x φ) (.tfo x ψ))
 
@@ -315,6 +324,7 @@ theorem substParamFormula_extFormula (b₁ b₂ x : ℕ) (φ ψ : TFOFormula P a
       extFormula x (substParamFormula b₁ b₂ φ) (substParamFormula b₁ b₂ ψ) := rfl
 
 /-- Alphabetic variance axiom schema `AV` of S-theory: `τ x φ₁(x) = τ y φ₂(y)`. -/
+@[expose]
 def avFormula (x y : ℕ) (φ₁ φ₂ : TFOFormula P ar) : TFOFormula P ar :=
   .eq (.tfo x φ₁) (.tfo y φ₂)
 
@@ -330,6 +340,7 @@ theorem substParamFormula_avFormula (b₁ b₂ x y : ℕ) (φ₁ φ₂ : TFOForm
 /-- Combined extensionality and alphabetic variance schema `EXTAV` of S-theory using fresh
 bound variables `u, v` to avoid variable capture for arbitrary `x, y, φ, ψ`:
 `∀ u v (u = v → (φ[x/u] ↔ ψ[y/v])) → τ x φ(x) = τ y ψ(y)`. -/
+@[expose]
 def extAVFormula (x y : ℕ) (φ ψ : TFOFormula P ar) : TFOFormula P ar :=
   let u := freshParam (allBVarsFormula φ ∪ allBVarsFormula ψ ∪ {x, y})
   let v := freshParam (allBVarsFormula φ ∪ allBVarsFormula ψ ∪ {x, y, u})
@@ -339,6 +350,7 @@ def extAVFormula (x y : ℕ) (φ ψ : TFOFormula P ar) : TFOFormula P ar :=
 
 /-- Direct `EXTAV` formula `∀ x y (x = y → (φ(x) ↔ ψ(y))) → τ x φ(x) = τ y ψ(y)` when `x` and `y`
 are distinct and do not cross-capture free bound variables. -/
+@[expose]
 def extAVFormulaDirect (x y : ℕ) (φ ψ : TFOFormula P ar) : TFOFormula P ar :=
   .imp (.all x (.all y (.imp (.eq (.bvar x) (.bvar y)) (.iff φ ψ))))
     (.eq (.tfo x φ) (.tfo y ψ))
@@ -365,37 +377,57 @@ private theorem not_mem_params_instBVar {x : ℕ} {t : TFOTerm P ar} {φ : TFOFo
   · exact hφ h1
   · exact ht h2
 
-/-! ### 2. Sequent Calculi for S-Theory (`GCI_ExtAV`, `GCI_ExtAVCombined`, `GS`, `GS'`, Variants) -/
+/-! ### 2. Sequent Calculi for S-Theory (`GCIExtAV`, `GCIExtAVCombined`, `GS`, `GS'`, Variants) -/
 
 /-- Gentzen calculus `GCI + {(Ext), (AV)}` for S-theory (`main.tex`, line 355). -/
-def GCI_ExtAV : CalcSpec P ar := { GCI with hasExt := true, hasAV := true }
+@[expose]
+def GCIExtAV : CalcSpec P ar := { GCI with hasExt := true, hasAV := true }
 
 /-- Gentzen calculus `GCI + {(ExtAV)}` for S-theory (`main.tex`, line 375). -/
-def GCI_ExtAVCombined : CalcSpec P ar := { GCI with hasExtAV := true }
+@[expose]
+def GCIExtAVCombined : CalcSpec P ar := { GCI with hasExtAV := true }
 
 /-- Pure parameter-witness sequent calculus `GS := GPCI + {(Ext), (AV), (a⇒)}` (`main.tex`). -/
+@[expose]
 def GS : CalcSpec P ar := { GPCI with hasExt := true, hasAV := true, hasWitnessParam := true }
 
 /-- Pure parameter-witness sequent calculus `GS' := GPCI + {(ExtAV), (a⇒)}` (`main.tex`). -/
+@[expose]
 def GS' : CalcSpec P ar := { GPCI with hasExtAV := true, hasWitnessParam := true }
 
 /-- Proof-search variant of `GS` admitting Negri–von Plato's one-premise rule `(1LL)`. -/
-def GS_oneLL : CalcSpec P ar := { GS with has1LL := true }
+@[expose]
+def GSOneLL : CalcSpec P ar := { GS with has1LL := true }
 
 /-- Proof-search variant of `GS'` admitting Negri–von Plato's one-premise rule `(1LL)`. -/
-def GS'_oneLL : CalcSpec P ar := { GS' with has1LL := true }
+@[expose]
+def GS'OneLL : CalcSpec P ar := { GS' with has1LL := true }
+
+/-- Strict proof-search variant of `GS` replacing unrestricted `(2LL)` by `(1LL)` plus
+`(2LL)` restricted to the non-`(1LL)` cases (`main.tex`, lines 532–540). -/
+@[expose]
+def GSOneLLStrict : CalcSpec P ar :=
+  { GS with has2LL := false, has2LLRestricted := true, has1LL := true }
+
+/-- Strict proof-search variant of `GS'` replacing unrestricted `(2LL)` by `(1LL)` plus
+`(2LL)` restricted to the non-`(1LL)` cases (`main.tex`, lines 532–540). -/
+@[expose]
+def GS'OneLLStrict : CalcSpec P ar :=
+  { GS' with has2LL := false, has2LLRestricted := true, has1LL := true }
 
 /-- Proof-search variant of `GS` replacing `(Ref)` by parameter-restricted `(Ref')`. -/
-def GS_refPrime : CalcSpec P ar := { GS with hasRef := false, hasRefPrime := true }
+@[expose]
+def GSRefPrime : CalcSpec P ar := { GS with hasRef := false, hasRefPrime := true }
 
 /-- Proof-search variant of `GS'` replacing `(Ref)` by parameter-restricted `(Ref')`. -/
-def GS'_refPrime : CalcSpec P ar := { GS' with hasRef := false, hasRefPrime := true }
+@[expose]
+def GS'RefPrime : CalcSpec P ar := { GS' with hasRef := false, hasRefPrime := true }
 
-theorem gci_extAV_paramSubstClosed : ParamSubstClosed (GCI_ExtAV (P := P) (ar := ar)) :=
+theorem gci_extAV_paramSubstClosed : ParamSubstClosed (GCIExtAV (P := P) (ar := ar)) :=
   paramSubstClosed_of_standard rfl rfl rfl rfl
 
 theorem gci_extAVCombined_paramSubstClosed :
-    ParamSubstClosed (GCI_ExtAVCombined (P := P) (ar := ar)) :=
+    ParamSubstClosed (GCIExtAVCombined (P := P) (ar := ar)) :=
   paramSubstClosed_of_standard rfl rfl rfl rfl
 
 theorem gs_paramSubstClosed : ParamSubstClosed (GS (P := P) (ar := ar)) :=
@@ -411,6 +443,7 @@ theorem gs'_cutFree_paramSubstClosed : ParamSubstClosed (GS' (P := P) (ar := ar)
   paramSubstClosed_of_standard rfl rfl rfl rfl
 
 /-- Axiomatic S-theory sequents corresponding to `EXT` and `AV`. -/
+@[expose]
 def sTheoryAxiomsExtAV : Set (Sequent P ar) :=
   {s | ∃ (x : ℕ) (φ ψ : TFOFormula P ar),
     LocallyClosedTerm (.tfo x φ) ∧ LocallyClosedTerm (.tfo x ψ) ∧
@@ -420,6 +453,7 @@ def sTheoryAxiomsExtAV : Set (Sequent P ar) :=
       IsAlphaVariant x φ₁ y φ₂ ∧ s = ⟨0, {avFormula x y φ₁ φ₂}⟩}
 
 /-- Axiomatic S-theory sequents corresponding to `EXTAV`. -/
+@[expose]
 def sTheoryAxiomsExtAVCombined : Set (Sequent P ar) :=
   {s | ∃ (x y : ℕ) (φ ψ : TFOFormula P ar),
     LocallyClosedTerm (.tfo x φ) ∧ LocallyClosedTerm (.tfo y ψ) ∧
@@ -619,10 +653,10 @@ theorem extAVFormula_iff_direct {x y : ℕ} {φ ψ : TFOFormula P ar}
     ⟨.impR (TFODeriv.castAnt (Multiset.pair_comm _ _)
       (.impL (TFODeriv.castSuc (Multiset.pair_comm _ _) (.weakR _ d12)) (.ax _ _ _)))⟩⟩
 
-/-- `EXT` is provable in `GCI_ExtAV` for locally closed `τ`-terms. -/
+/-- `EXT` is provable in `GCIExtAV` for locally closed `τ`-terms. -/
 theorem proves_extFormula_in_gci_extAV (x : ℕ) (φ ψ : TFOFormula P ar)
     (htφ : LocallyClosedTerm (.tfo x φ)) (htψ : LocallyClosedTerm (.tfo x ψ)) :
-    Proves (GCI_ExtAV (P := P) (ar := ar)) ⟨0, {extFormula x φ ψ}⟩ := by
+    Proves (GCIExtAV (P := P) (ar := ar)) ⟨0, {extFormula x φ ψ}⟩ := by
   let a := freshParam (paramsFormula φ ∪ paramsFormula ψ)
   have ha := freshParam_not_mem (paramsFormula φ ∪ paramsFormula ψ)
   simp only [Finset.mem_union, not_or] at ha
@@ -634,7 +668,7 @@ theorem proves_extFormula_in_gci_extAV (x : ℕ) (φ ψ : TFOFormula P ar)
       by simp⟩, ha.1⟩, ha.2⟩
   exact ⟨.impR (.ext rfl x a htφ htψ hfresh
     (TFODeriv.castAnt (Multiset.pair_comm _ _)
-      (.allL (spec := GCI_ExtAV (P := P) (ar := ar)) rfl x (.param a)
+      (.allL (spec := GCIExtAV (P := P) (ar := ar)) rfl x (.param a)
         (locallyClosedTerm_param a) (fun _ ↦ trivial) (φ := .iff φ ψ)
         (.iffL (ax_of_mem (ψ := instBVarFormula x (.param a) φ) (mem_mset_1 _ _) (mem_mset_1 _ _))
           (ax_of_mem (ψ := instBVarFormula x (.param a) ψ)
@@ -642,17 +676,17 @@ theorem proves_extFormula_in_gci_extAV (x : ℕ) (φ ψ : TFOFormula P ar)
     (TFODeriv.castAnt (Multiset.pair_comm _ _)
       (daCosta_iff_subst rfl rfl x (.param a) (locallyClosedTerm_param a) φ ψ)))⟩
 
-/-- `AV` is provable in `GCI_ExtAV` for locally closed `τ`-terms. -/
+/-- `AV` is provable in `GCIExtAV` for locally closed `τ`-terms. -/
 theorem proves_avFormula_in_gci_extAV {x y : ℕ} {φ₁ φ₂ : TFOFormula P ar}
     (ht₁ : LocallyClosedTerm (.tfo x φ₁)) (ht₂ : LocallyClosedTerm (.tfo y φ₂))
     (halpha : IsAlphaVariant x φ₁ y φ₂) :
-    Proves (GCI_ExtAV (P := P) (ar := ar)) ⟨0, {avFormula x y φ₁ φ₂}⟩ :=
+    Proves (GCIExtAV (P := P) (ar := ar)) ⟨0, {avFormula x y φ₁ φ₂}⟩ :=
   ⟨.av rfl x y ht₁ ht₂ halpha (.ax _ 0 0)⟩
 
-/-- `EXTAV` is provable in `GCI_ExtAVCombined` for locally closed `τ`-terms. -/
+/-- `EXTAV` is provable in `GCIExtAVCombined` for locally closed `τ`-terms. -/
 theorem proves_extAVFormula_in_gci_extAVCombined (x y : ℕ) (φ ψ : TFOFormula P ar)
     (ht₁ : LocallyClosedTerm (.tfo x φ)) (ht₂ : LocallyClosedTerm (.tfo y ψ)) :
-    Proves (GCI_ExtAVCombined (P := P) (ar := ar)) ⟨0, {extAVFormula x y φ ψ}⟩ := by
+    Proves (GCIExtAVCombined (P := P) (ar := ar)) ⟨0, {extAVFormula x y φ ψ}⟩ := by
   let a := freshParam (paramsFormula φ ∪ paramsFormula ψ)
   have ha := freshParam_not_mem (paramsFormula φ ∪ paramsFormula ψ)
   simp only [Finset.mem_union, not_or] at ha
@@ -666,13 +700,13 @@ theorem proves_extAVFormula_in_gci_extAVCombined (x y : ℕ) (φ ψ : TFOFormula
     refine ⟨⟨⟨not_mem_params_singleton (fun h ↦ by
       have := paramsFormula_extAVAntecedent_subset x y φ ψ h
       rw [Finset.mem_union] at this; exact this.elim hp.1 hp.2), by simp⟩, hp.1⟩, hp.2⟩
-  rcases extAV_inst_param (spec := GCI_ExtAVCombined (P := P) (ar := ar)) rfl x y a b φ ψ
+  rcases extAV_inst_param (spec := GCIExtAVCombined (P := P) (ar := ar)) rfl x y a b φ ψ
     (Γ := {.eq (.param a) (.param b), instBVarFormula x (.param a) φ})
     (Δ := {instBVarFormula y (.param b) ψ})
     ⟨.impL (ax_of_mem (ψ := .eq (.param a) (.param b)) (by simp) (by simp))
       (.iffL (ax_of_mem (ψ := instBVarFormula x (.param a) φ) (by simp) (by simp))
         (ax_of_mem (ψ := instBVarFormula y (.param b) ψ) (by simp) (by simp)))⟩ with ⟨d₁⟩
-  rcases extAV_inst_param (spec := GCI_ExtAVCombined (P := P) (ar := ar)) rfl x y a b φ ψ
+  rcases extAV_inst_param (spec := GCIExtAVCombined (P := P) (ar := ar)) rfl x y a b φ ψ
     (Γ := {.eq (.param a) (.param b), instBVarFormula y (.param b) ψ})
     (Δ := {instBVarFormula x (.param a) φ})
     ⟨.impL (ax_of_mem (ψ := .eq (.param a) (.param b)) (by simp) (by simp))
@@ -687,7 +721,7 @@ theorem proves_extAVFormula_in_gci_extAVCombined (x y : ℕ) (φ ψ : TFOFormula
 /-- **Theorem 1** (part 1): `GCI + {(Ext), (AV)}` is deductively equivalent to `GCI` extended
 with the axiomatic schemata `EXT` and `AV`. -/
 theorem theorem_1_gci_extAV (s : Sequent P ar) :
-    Proves (GCI_ExtAV (P := P) (ar := ar)) s ↔
+    Proves (GCIExtAV (P := P) (ar := ar)) s ↔
       Proves (GCI.withAxioms sTheoryAxiomsExtAV) s := by
   constructor
   · refine lift_sTheory_deriv (hext := ?_) (hav := ?_)
@@ -725,7 +759,7 @@ theorem theorem_1_gci_extAV (s : Sequent P ar) :
 /-- **Theorem 1** (part 2): `GCI + {(ExtAV)}` is deductively equivalent to `GCI` extended with
 the axiomatic schema `EXTAV`. -/
 theorem theorem_1_gci_extAVCombined (s : Sequent P ar) :
-    Proves (GCI_ExtAVCombined (P := P) (ar := ar)) s ↔
+    Proves (GCIExtAVCombined (P := P) (ar := ar)) s ↔
       Proves (GCI.withAxioms sTheoryAxiomsExtAVCombined) s := by
   constructor
   · refine lift_sTheory_deriv (hextAV := ?_)
@@ -768,13 +802,13 @@ theorem extAV_derivable_in_gci_extAV {x y a b : ℕ} {φ ψ : TFOFormula P ar}
     (hab : a ≠ b)
     (hfa : a ∉ paramsMultiset Γ ∪ paramsMultiset Δ ∪ paramsFormula φ ∪ paramsFormula ψ)
     (hfb : b ∉ paramsMultiset Γ ∪ paramsMultiset Δ ∪ paramsFormula φ ∪ paramsFormula ψ)
-    (d₁ : TFODeriv (GCI_ExtAV (P := P) (ar := ar))
+    (d₁ : TFODeriv (GCIExtAV (P := P) (ar := ar))
       ⟨.eq (.param a) (.param b) ::ₘ instBVarFormula x (.param a) φ ::ₘ Γ,
         instBVarFormula y (.param b) ψ ::ₘ Δ⟩)
-    (d₂ : TFODeriv (GCI_ExtAV (P := P) (ar := ar))
+    (d₂ : TFODeriv (GCIExtAV (P := P) (ar := ar))
       ⟨.eq (.param a) (.param b) ::ₘ instBVarFormula y (.param b) ψ ::ₘ Γ,
         instBVarFormula x (.param a) φ ::ₘ Δ⟩) :
-    Proves (GCI_ExtAV (P := P) (ar := ar)) ⟨Γ, .eq (.tfo x φ) (.tfo y ψ) ::ₘ Δ⟩ := by
+    Proves (GCIExtAV (P := P) (ar := ar)) ⟨Γ, .eq (.tfo x φ) (.tfo y ψ) ::ₘ Δ⟩ := by
   simp only [Finset.mem_union, not_or] at hfa hfb
   rcases exists_substParam_deriv gci_extAV_paramSubstClosed d₁.height d₁ le_rfl b a with ⟨d₁a, _⟩
   rcases exists_substParam_deriv gci_extAV_paramSubstClosed d₂.height d₂ le_rfl b a with ⟨d₂a, _⟩
@@ -786,7 +820,7 @@ theorem extAV_derivable_in_gci_extAV {x y a b : ℕ} {φ ψ : TFOFormula P ar}
     substParamFormula_instBVar_fresh hfb.2, ha_φ] at d₁a d₂a
   dsimp only [substParamFormula, substParamTerm] at d₁a d₂a
   simp only [eq_self, hab, ↓reduceIte] at d₁a d₂a
-  rcases proves_refl_eq (spec := GCI_ExtAV (P := P) (ar := ar))
+  rcases proves_refl_eq (spec := GCIExtAV (P := P) (ar := ar))
     rfl (.param a) (locallyClosedTerm_param a) with ⟨drefl⟩
   have d₁_cut := TFODeriv.cut rfl drefl d₁a; simp only [zero_add] at d₁_cut
   have d₂_cut := TFODeriv.cut rfl drefl d₂a; simp only [zero_add] at d₂_cut
@@ -804,25 +838,25 @@ theorem extAV_derivable_in_gci_extAV {x y a b : ℕ} {φ ψ : TFOFormula P ar}
     ← instBVarFormula_bvar_subst (t := .param a) hzψ] at d₁_cut d₂_cut
   have hφz := locallyClosedTerm_tfo_instBVar_bvar (z := z) hφ
   have hψz := locallyClosedTerm_tfo_instBVar_bvar (z := z) hψ
-  have dext : TFODeriv (GCI_ExtAV (P := P) (ar := ar))
+  have dext : TFODeriv (GCIExtAV (P := P) (ar := ar))
       ⟨Γ, .eq (.tfo z (instBVarFormula x (.bvar z) φ))
         (.tfo z (instBVarFormula y (.bvar z) ψ)) ::ₘ Δ⟩ :=
     .ext rfl z a hφz hψz hfa_z d₁_cut d₂_cut
-  have dav₁ : TFODeriv (GCI_ExtAV (P := P) (ar := ar))
+  have dav₁ : TFODeriv (GCIExtAV (P := P) (ar := ar))
       ⟨0, {.eq (.tfo x φ) (.tfo z (instBVarFormula x (.bvar z) φ))}⟩ :=
     .av rfl x z hφ hφz (isAlphaVariant_instBVar_fresh hzφ) (.ax _ 0 0)
-  have dav₂ : TFODeriv (GCI_ExtAV (P := P) (ar := ar))
+  have dav₂ : TFODeriv (GCIExtAV (P := P) (ar := ar))
       ⟨0, {.eq (.tfo z (instBVarFormula y (.bvar z) ψ)) (.tfo y ψ)}⟩ :=
     .av rfl z y hψz hψ (isAlphaVariant_symm (isAlphaVariant_instBVar_fresh hzψ)) (.ax _ 0 0)
-  rcases proves_trans_eq (spec := GCI_ExtAV (P := P) (ar := ar)) rfl
+  rcases proves_trans_eq (spec := GCIExtAV (P := P) (ar := ar)) rfl
     (.tfo x φ) (.tfo z (instBVarFormula x (.bvar z) φ))
     (.tfo z (instBVarFormula y (.bvar z) ψ)) hφz hψz with ⟨dtr₁⟩
-  rcases proves_trans_eq (spec := GCI_ExtAV (P := P) (ar := ar)) rfl
+  rcases proves_trans_eq (spec := GCIExtAV (P := P) (ar := ar)) rfl
     (.tfo x φ) (.tfo z (instBVarFormula y (.bvar z) ψ)) (.tfo y ψ) hψz hψ with ⟨dtr₂⟩
   have c₁ := TFODeriv.cut rfl dext (TFODeriv.castAnt (Multiset.pair_comm _ _) dtr₁)
   have c₂ := TFODeriv.cut rfl dav₁ (TFODeriv.castAnt (add_comm _ _) c₁)
   have c₃ := TFODeriv.cut rfl dav₂ (TFODeriv.castAnt (Multiset.pair_comm _ _) dtr₂)
-  have c₃' : TFODeriv (GCI_ExtAV (P := P) (ar := ar))
+  have c₃' : TFODeriv (GCIExtAV (P := P) (ar := ar))
       ⟨.eq (.tfo x φ) (.tfo z (instBVarFormula y (.bvar z) ψ)) ::ₘ 0,
         0 + {.eq (.tfo x φ) (.tfo y ψ)}⟩ := TFODeriv.castAnt (by simp) c₃
   have c₄ := TFODeriv.cut rfl
@@ -831,26 +865,26 @@ theorem extAV_derivable_in_gci_extAV {x y a b : ℕ} {φ ψ : TFOFormula P ar}
     (TFODeriv.castSuc (by rw [zero_add, add_comm, Multiset.singleton_add]) c₄)⟩
 
 private theorem gci_extAVCombined_leibniz_param_pair (x a b : ℕ) (χ : TFOFormula P ar) :
-    Proves (GCI_ExtAVCombined (P := P) (ar := ar))
+    Proves (GCIExtAVCombined (P := P) (ar := ar))
       ⟨{.eq (.param a) (.param b), instBVarFormula x (.param a) χ},
         {instBVarFormula x (.param b) χ}⟩ ∧
-    Proves (GCI_ExtAVCombined (P := P) (ar := ar))
+    Proves (GCIExtAVCombined (P := P) (ar := ar))
       ⟨{.eq (.param a) (.param b), instBVarFormula x (.param b) χ},
         {instBVarFormula x (.param a) χ}⟩ := by
   refine ⟨leibniz_law (Or.inl rfl) rfl x (.param a) (.param b)
       (locallyClosedTerm_param a) (locallyClosedTerm_param b) χ, ?_⟩
-  rcases leibniz_law (spec := GCI_ExtAVCombined (P := P) (ar := ar))
+  rcases leibniz_law (spec := GCIExtAVCombined (P := P) (ar := ar))
     (Or.inl rfl) rfl x (.param b) (.param a)
     (locallyClosedTerm_param b) (locallyClosedTerm_param a) χ with ⟨dll₂⟩
-  rcases proves_symm_eq (spec := GCI_ExtAVCombined (P := P) (ar := ar))
+  rcases proves_symm_eq (spec := GCIExtAVCombined (P := P) (ar := ar))
     rfl rfl (.param a) (.param b) (locallyClosedTerm_param a) (locallyClosedTerm_param b)
     with ⟨dsym⟩
   have d := TFODeriv.cut rfl dsym dll₂; simp only [zero_add] at d; exact ⟨d⟩
 
 /-- Every sequent provable in `GCI + {(Ext), (AV)}` is provable in `GCI + {(ExtAV)}`. -/
 theorem gci_extAV_to_gci_extAVCombined {s : Sequent P ar}
-    (h : Proves (GCI_ExtAV (P := P) (ar := ar)) s) :
-    Proves (GCI_ExtAVCombined (P := P) (ar := ar)) s := by
+    (h : Proves (GCIExtAV (P := P) (ar := ar)) s) :
+    Proves (GCIExtAVCombined (P := P) (ar := ar)) s := by
   refine lift_sTheory_deriv (hext := ?_) (hav := ?_) (h := h)
   · intro _ x a φ ψ htφ htψ Γ Δ hfresh ih₁ ih₂
     rcases ih₁ with ⟨d₁'⟩; rcases ih₂ with ⟨d₂'⟩
@@ -882,25 +916,25 @@ theorem gci_extAV_to_gci_extAVCombined {s : Sequent P ar}
     rw [halpha b hb.1.1.2 hb.1.2] at dll₁ dll₂'
     have hfa : a ∉ S := by simp only [S, Finset.mem_union, not_or]; exact ha
     have hfb : b ∉ S := by simp only [S, Finset.mem_union, not_or]; exact hb.1
-    have d_eq : TFODeriv (GCI_ExtAVCombined (P := P) (ar := ar))
+    have d_eq : TFODeriv (GCIExtAVCombined (P := P) (ar := ar))
         ⟨Γ, .eq (.tfo x φ₁) (.tfo y φ₂) ::ₘ Δ⟩ :=
       .extAV rfl x y a b ht₁ ht₂ (Ne.symm hb.2) hfa hfb
         (TFODeriv.castAnt (by simp only [← Multiset.singleton_add]; ac_rfl)
           (TFODeriv.castSuc (by simp only [← Multiset.singleton_add]; ac_rfl)
-            (weakL_multiset Γ (weakR_multiset Δ dll₁))))
+            (weakLMultiset Γ (weakRMultiset Δ dll₁))))
         (TFODeriv.castAnt (by simp only [← Multiset.singleton_add]; ac_rfl)
           (TFODeriv.castSuc (by simp only [← Multiset.singleton_add]; ac_rfl)
-            (weakL_multiset Γ (weakR_multiset Δ dll₂'))))
+            (weakLMultiset Γ (weakRMultiset Δ dll₂'))))
     have h_ant : Γ + Γ = Γ + Γ + 0 := (add_zero _).symm
     have h_suc : Δ + Δ = Δ + Δ + 0 := (add_zero _).symm
     exact ⟨TFODeriv.castAnt (add_zero _) (TFODeriv.castSuc (add_zero _)
-      (contrL_multiset Γ (contrR_multiset Δ
+      (sContrLMultiset Γ (sContrRMultiset Δ
         (TFODeriv.castAnt h_ant (TFODeriv.castSuc h_suc (TFODeriv.cut rfl d_eq d'))))))⟩
 
 /-- Every sequent provable in `GCI + {(ExtAV)}` is provable in `GCI + {(Ext), (AV)}`. -/
 theorem gci_extAVCombined_to_gci_extAV {s : Sequent P ar}
-    (h : Proves (GCI_ExtAVCombined (P := P) (ar := ar)) s) :
-    Proves (GCI_ExtAV (P := P) (ar := ar)) s := by
+    (h : Proves (GCIExtAVCombined (P := P) (ar := ar)) s) :
+    Proves (GCIExtAV (P := P) (ar := ar)) s := by
   refine lift_sTheory_deriv (hextAV := ?_) (h := h)
   intro _ x y a b φ ψ ht₁ ht₂ Γ Δ hab hfa hfb ⟨d₁⟩ ⟨d₂⟩
   exact extAV_derivable_in_gci_extAV ht₁ ht₂ hab hfa hfb d₁ d₂

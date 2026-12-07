@@ -1,5 +1,7 @@
 # Upper and lower bounds on the subgeometric convergence of adaptive Markov chain Monte Carlo
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified in the compiled LaTeX source of Austin Brown and Jeffrey S. Rosenthal, *Upper and lower bounds on the subgeometric convergence of adaptive Markov chain Monte Carlo* (`arXiv:2411.17084`, `arXiv math.ST (2026)`, publication date `2026-06-18`, `subgeometric_adaptive_mcmc.tex`, compiled lines 62–1495).
@@ -11,7 +13,7 @@ None.
 - **Title**: *Upper and lower bounds on the subgeometric convergence of adaptive Markov chain Monte Carlo*
 - **Author(s)**: Austin Brown, Jeffrey S. Rosenthal
 - **Copyright**: Copyright © 2026 Austin Brown, Jeffrey S. Rosenthal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.17084 (`arXiv:2411.17084`); arXiv math.ST (2026)
+- **Source**: https://arxiv.org/abs/2411.17084 (`arXiv:2411.17084v3`); arXiv math.ST (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

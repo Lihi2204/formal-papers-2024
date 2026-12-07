@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jerzy Dydak, "Splitting of homotopy
-   idempotents revisited", arXiv:2408.02785 (v1), https://arxiv.org/abs/2408.02785v1. Original paper
+   idempotents revisited", arXiv:2408.02785 (v2), https://arxiv.org/abs/2408.02785v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Topology.Homotopy.Path
 # Unpointed Homotopy Idempotents and the Thompson Group Obstruction
 
 This module formalizes Section 4 (`main.tex` lines 339–366) of Jerzy Dydak, *Splitting of homotopy
-idempotents revisited*, `arXiv:2408.02785v1`, together with the telescope-stage fundamental-group
+idempotents revisited*, `arXiv:2408.02785v2`, together with the telescope-stage fundamental-group
 colimit lemmas needed in Section 5. All declarations are proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 

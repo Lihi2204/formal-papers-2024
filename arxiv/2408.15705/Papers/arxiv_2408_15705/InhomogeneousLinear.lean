@@ -30,7 +30,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 This module formalizes the dense classical forcing subspace, classical inhomogeneous solutions via
 `StronglyContinuousSemigroup.duhamel`, and a priori state and boundary trace estimates for the
-delayed Hirota–Satsuma system with source `(f₁, f₂) ∈ L¹(0, T; X₀)` (`arXiv:2408.15705v1`,
+delayed Hirota–Satsuma system with source `(f₁, f₂) ∈ L¹(0, T; X₀)` (`arXiv:2408.15705v2`,
 Section 2, Theorem `th:KatoSou` and `\eqref{eq:KatoSou}`):
 
 1. **Dense classical forcing**: `spatialDomainSubmodule` (compactly supported smooth spatial
@@ -57,7 +57,7 @@ Section 2, Theorem `th:KatoSou` and `\eqref{eq:KatoSou}`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.15705v1`):
+* `main.tex` (`arXiv:2408.15705v2`):
   * Section 2, Theorem `th:KatoSou` (`main.tex:421–431`, `main.tex:436–460`): energy inequality
     with source and $C([0, T], H)$ / $L^2(0, T)$ trace bounds.
 

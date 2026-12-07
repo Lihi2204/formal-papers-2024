@@ -1,5 +1,7 @@
 # Depth scaling of unstructured search via quantum approximate optimization (`arXiv:2403.15540`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This package contains a complete, `sorry`-free Lean 4 (`v4.36.0`) formalization under standard Lean
 axioms of all analytical definitions, lemmas, equations, theorems, remarks, and appendices in
 Campos, Rabinovich, and Uvarov (`arXiv:2403.15540`), including self-contained proofs of Suzuki's

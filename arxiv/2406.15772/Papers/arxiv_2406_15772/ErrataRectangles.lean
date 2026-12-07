@@ -17,18 +17,18 @@ import Papers.arxiv_2406_15772.Union
 /-!
 # Two-Rectangle Subspace Discrepancy and Detached-Strut Wireframe Repair
 
-Formalizes the Section 5 two-rectangle subspace example of Badra and Singh (`arXiv:2406.15772v1`)
+Formalizes the Section 5 two-rectangle subspace example of Badra and Singh (`arXiv:2406.15772v2`)
 under standard Lean axioms: `TwoRectanglesSolid` / `erratum_line716_solid`,
 `TwoRectanglesWireframe` / `erratum_line716_wireframe`, and
 `RepairedRectanglesWireframe` / `repaired_line716_wireframe`.
 
 ## Source correspondence
 
-- `arXiv:2406.15772v1`, Section 5, Example at lines 716–727 (`(i)`–`(iv)`).
+- `arXiv:2406.15772v2`, Section 5, Example at lines 716–727 (`(i)`–`(iv)`).
 
 ## Formalization Notes
 
-In `arXiv:2406.15772v1`, lines 716–727 define `X ⊆ ℝ²` as `[0, 1] × [0, 2] ∪ [1, 2] × [0, 2]` and
+In `arXiv:2406.15772v2`, lines 716–727 define `X ⊆ ℝ²` as `[0, 1] × [0, 2] ∪ [1, 2] × [0, 2]` and
 assign positive radii to 1D segments in `X`. In `TwoRectanglesSolid`, every 1D segment has empty
 interior and radius `0`; in `TwoRectanglesWireframe`, `(i)`–`(ii)` hold while `(1, 0)` lies in
 `frontier ([0, 2] × {0})`, giving radius `1 / 2` in `(iii)`–`(iv)`. Detaching the middle strut to

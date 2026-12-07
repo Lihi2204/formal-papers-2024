@@ -34,7 +34,8 @@ verified under standard Lean axioms.
   `comp_sub2`, `comp_sub1`: substitutability predicate, sound existential substitution, and
   computational substitution theorems.
 - `Expr.paperHereditarySubst`, `paperHereditarySubst_counterexample_boxJ`,
-  `paperHereditarySubst_counterexample_closed_lamJ`: verbatim six-clause transcription and
+  `paperHereditarySubst_counterexample_closed_lamJ`,
+  `paperHereditarySubst_counterexample_closed_apJ`: verbatim six-clause transcription and
   genuine-carrier counterexamples.
 
 ## Source correspondence
@@ -55,13 +56,14 @@ of $\llbracket e / x \rrbracket e'$ wrap the recursive result $\llbracket e'' / 
 inside the outer constructor of $e$ ($\langle \llbracket e'' / x \rrbracket e' \rangle$,
 $\lambda_{\mathrm{j}} y.\, \llbracket e'' / x \rrbracket e'$, and
 $\mathsf{ap}_{\mathrm{j}}(\llbracket e'' / x \rrbracket e', t)$), which alters the target type
-$\gamma$ of $e'$ to the constructor form of $\varphi$ instead of preserving $\gamma$. Both
-`paperHereditarySubst_counterexample_boxJ` and `paperHereditarySubst_counterexample_closed_lamJ`
-exhibit typed derivations on `PropForm P` and `Expr` (including in the empty context) whose
-verbatim `paperHereditarySubst` output is not typable at $\gamma$. In `Expr.hereditarySubst`,
-Clause 4 substitutes the internalized term $\langle e'' \rangle$ via $[\langle e'' \rangle / x]e'$
-and non-eliminative $\lambda_{\mathrm{j}}$ / $\mathsf{ap}_{\mathrm{j}}$ expressions internalize
-via $\mathsf{let}\;\langle x \rangle\;\mathsf{be}\;\langle e \rangle\;\mathsf{in}\;e'$, restoring
+$\gamma$ of $e'$ to the constructor form of $\varphi$ instead of preserving $\gamma$.
+`paperHereditarySubst_counterexample_boxJ`, `paperHereditarySubst_counterexample_closed_lamJ`, and
+`paperHereditarySubst_counterexample_closed_apJ` exhibit typed derivations on `PropForm P` and
+`Expr` (including in the empty context) refuting Clauses 4, 5, and 6 respectively. In
+`Expr.hereditarySubst`, Clause 4 substitutes the internalized term $\langle e'' \rangle$ via
+$[\langle e'' \rangle / x]e'$ and non-eliminative $\lambda_{\mathrm{j}}$ /
+$\mathsf{ap}_{\mathrm{j}}$ expressions internalize via
+$\mathsf{let}\;\langle x \rangle\;\mathsf{be}\;\langle e \rangle\;\mathsf{in}\;e'$, restoring
 unconditional validity of Lemma 5 (`comp_sub1`).
 -/
 
@@ -992,5 +994,43 @@ theorem paperHereditarySubst_counterexample_closed_lamJ {P : Type u} (p q : P) :
       | exiElim hvar _ =>
           cases hvar with
           | hyp hl => simp [CompCtx.lookup_def] at hl
+
+/-- Closed counterexample to Clause 6 of `Expr.paperHereditarySubst` in the empty context `[]`:
+substituting `e = .apJ (.lamJ 0 (.boxJ (.var 0))) (.lam 1 (.var 1))`
+($\cdot \vdash e \therefore \triangle(p \to p)$) into
+`e' = .letBox 2 (.var 3) (.var 2)` ($3 : \triangle(p \to p) \vdash e' \therefore p \to p$)
+produces an ill-typed expression at $p \to p$. -/
+theorem paperHereditarySubst_counterexample_closed_apJ {P : Type u} (p : P) :
+    let ψ : PropForm P := .imp (.atom p) (.atom p)
+    let e : Expr := .apJ (.lamJ 0 (.boxJ (.var 0))) (.lam 1 (.var 1))
+    let e' : Expr := .letBox 2 (.var 3) (.var 2)
+    HasType ([] : CompCtx P) e .irr (.exi ψ) ∧
+      HasType [(3, .exi ψ)] e' .irr ψ ∧
+      ¬ HasType ([] : CompCtx P) (e.paperHereditarySubst 3 e') .irr ψ := by
+  dsimp only
+  refine ⟨.impElimJ (.impIntroJ (.exiIntroJ (.just (.hyp rfl)))) (.impIntro (.hyp rfl)),
+    .exiElim (.hyp rfl) (.just (.hyp rfl)), ?_⟩
+  have heval :
+      (Expr.apJ (.lamJ 0 (.boxJ (.var 0))) (.lam 1 (.var 1))).paperHereditarySubst 3
+        (.letBox 2 (.var 3) (.var 2)) =
+      .apJ (.lamJ 0 (.box (.letBox 2 (.var 0) (.var 2)))) (.lam 1 (.var 1)) := by
+    rw [Expr.paperHereditarySubst.eq_def]
+    simp only [Expr.isTermBool_apJ, Bool.false_eq_true, ↓reduceIte]
+    rw [Expr.paperHereditarySubst.eq_def]
+    simp only [Expr.isTermBool_lamJ, Bool.false_eq_true, ↓reduceIte]
+    rw [Expr.paperHereditarySubst.eq_def]
+    simp only [Expr.isTermBool_boxJ, Bool.false_eq_true, ↓reduceIte]
+    rw [Expr.paperHereditarySubst.eq_def]
+    simp
+  rw [heval]
+  intro hbad
+  cases hbad with
+  | just hrel => exact Expr.not_isTerm_apJ _ _ hrel.isTerm_of_rel
+  | impElimJ hfun _ =>
+      cases hfun with
+      | just hrel => exact Expr.not_isTerm_lamJ _ _ hrel.isTerm_of_rel
+      | impIntroJ hbody =>
+          have hrel := hbody.rel_of_irr_isTerm (by simp)
+          cases hrel
 
 end Papers.arxiv_2405_14481

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jelena Diakonikolas, "A Block Coordinate
    and Variance-Reduced Method for Generalized Variational Inequalities of Minty Type",
-   arXiv:2411.00979v1, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
+   arXiv:2411.00979v2, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2411_00979.GapAnalysis
 # Step-Size Schedules and Adaptive Growth Bounds (`arXiv:2411.00979`)
 
 Formalizes the constant (`remConstStep`), geometric (`remGeomStep`), and adaptive
-greedy (`remGreedyStep`) step-size schedules for Theorem 1 (`arXiv:2411.00979v1`), proving that each
+greedy (`remGreedyStep`) step-size schedules for Theorem 1 (`arXiv:2411.00979v2`), proving that each
 satisfies all step-size growth and variance-cancellation hypotheses, establishing the simultaneous
 linear-and-geometric cumulative weight lower bound `le_remA_remGreedyStep`, and constructing an
 explicit crossover counterexample `exists_literal_max_stepSize_violation` for the literal `max`
@@ -37,7 +37,7 @@ formula at `main.tex:434`.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2411.00979v1`):
+Read against `main.tex` (`arXiv:2411.00979v2`):
 
 - Theorem 1 Case 2 step size (`main.tex:545`): `remConstStep`, `remA_remConstStep`,
   `remConstStep_satisfies_conditions`.

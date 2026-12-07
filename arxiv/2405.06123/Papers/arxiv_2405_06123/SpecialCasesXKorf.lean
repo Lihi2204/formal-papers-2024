@@ -32,10 +32,9 @@ import TauCeti.Analysis.SpecialFunctions.Exp.Limits
 /-!
 # Special Cases for `m_X(t; j)`: Multisigmoidal Logistic & Modified Korf (`arXiv:2405.06123v1`)
 
-This module formalizes Cases (v)–(vi) of Section 7 (`\label{Sec:special-cases}`), the
-corresponding entries of Tables 3, 5, and 6 (`\label{tab:Tabella7}`, `\label{tab:Tabella8}`,
-`\label{tab:Tabella10}`), and canonical `canonicalMeasure` counterexamples and sharp repairs for
-all discrepancies in Cases (v)–(vi) under standard Lean axioms.
+This module formalizes Cases (v)–(vi) of Section 7, the corresponding entries of Tables 3, 5,
+and 6, and canonical `canonicalMeasure` counterexamples and sharp repairs for all discrepancies in
+Cases (v)–(vi) under standard Lean axioms.
 
 ## Source correspondence
 

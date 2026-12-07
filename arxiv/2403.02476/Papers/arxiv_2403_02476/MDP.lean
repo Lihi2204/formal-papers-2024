@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aritra Mitra,
    "A Simple Finite-Time Analysis of TD Learning with Linear Function Approximation",
-   arXiv:2403.02476 (v1), https://arxiv.org/abs/2403.02476. Original paper copyright (c) 2024 the
+   arXiv:2403.02476 (v2), https://arxiv.org/abs/2403.02476. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ public import TauCeti.Probability.MarkovChain.Filtered.Basic
 
 This module formalizes Section 2 (`\label{sec:model}`) and the projected Bellman fixed-point
 setup from Aritra Mitra, *"A Simple Finite-Time Analysis of TD Learning with Linear Function
-Approximation"* (`arXiv:2403.02476v1`):
+Approximation"* (`arXiv:2403.02476v2`):
 
 1. **Finite MDPs and policy evaluation**: `Papers.«arxiv-2403.02476».FiniteMDP` models
    $\mathcal{M} = (\mathcal{S}, \mathcal{A}, \mathcal{P}, \mathcal{R}, \gamma)$ on finite state

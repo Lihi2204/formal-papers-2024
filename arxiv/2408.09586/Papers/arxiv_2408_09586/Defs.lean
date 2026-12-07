@@ -20,15 +20,15 @@ import TauCeti.MeasureTheory.Integral.NormRpow
 import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
-# Section 2 Definitions, Function Spaces, and Control Problems (`arXiv:2408.09586v1`)
+# Section 2 Definitions, Function Spaces, and Control Problems (`arXiv:2408.09586v2`)
 
 Foundational notation, function spaces, admissible control sets, energy functionals, Fréchet
 derivatives, cost functionals, and admissible state-control sets of Section 2 (Subsections 2.1–2.2)
 of Joshua M. Siktar, *Existence of Solutions for Fractional Optimal Control Problems with
-Superlinear-subcritical Controls* (`arXiv:2408.09586v1`), under standard Lean axioms.
+Superlinear-subcritical Controls* (`arXiv:2408.09586v2`), under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -42,7 +42,7 @@ open scoped ENNReal InnerProductSpace Interval NNReal Topology
 section Kernels
 
 /-- The nonlocal interaction domain `Q := (Ω × ℝ^n) ∪ (ℝ^n × Ω)`. -/
-def nonlocalCylinder {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) :
+@[expose] def nonlocalCylinder {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) :
     Set (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :=
   (Ω ×ˢ Set.univ) ∪ (Set.univ ×ˢ Ω)
 
@@ -58,7 +58,7 @@ theorem nonlocalCylinder_eq_compl {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n
     nonlocalCylinder Ω = (Ωᶜ ×ˢ Ωᶜ)ᶜ := by ext z; simp [or_iff_not_imp_left]
 
 /-- Critical fractional Sobolev exponent `2^*_s := 2n / (n - 2s)`. -/
-def sobolevCritFrac (n : ℕ) (s : ℝ) : ℝ := 2 * (n : ℝ) / ((n : ℝ) - 2 * s)
+@[expose] def sobolevCritFrac (n : ℕ) (s : ℝ) : ℝ := 2 * (n : ℝ) / ((n : ℝ) - 2 * s)
 
 theorem sobolevCritFrac_def (n : ℕ) (s : ℝ) :
     sobolevCritFrac n s = 2 * (n : ℝ) / ((n : ℝ) - 2 * s) := rfl
@@ -69,7 +69,7 @@ theorem two_lt_sobolevCritFrac {n : ℕ} (hn : 2 < n) {s : ℝ} (hs0 : 0 < s) (h
   rw [sobolevCritFrac_def, lt_div_iff₀ (by linarith)]; linarith
 
 /-- Critical classical Sobolev exponent `2^*_1 := 2n / (n - 2)`. -/
-def sobolevCritLoc (n : ℕ) : ℝ := 2 * (n : ℝ) / ((n : ℝ) - 2)
+@[expose] def sobolevCritLoc (n : ℕ) : ℝ := 2 * (n : ℝ) / ((n : ℝ) - 2)
 
 theorem sobolevCritLoc_def (n : ℕ) : sobolevCritLoc n = 2 * (n : ℝ) / ((n : ℝ) - 2) := rfl
 
@@ -78,7 +78,7 @@ theorem two_lt_sobolevCritLoc {n : ℕ} (hn : 2 < n) : 2 < sobolevCritLoc n := b
   rw [sobolevCritLoc_def, lt_div_iff₀ (by linarith)]; linarith
 
 /-- Prototypical fractional Laplacian kernel `K_s(x) = ‖x‖^{-(n + 2s)}`. -/
-def fractionalKernel (n : ℕ) (s : ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
+@[expose] def fractionalKernel (n : ℕ) (s : ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ‖x‖ ^ (-((n : ℝ) + 2 * s))
 
 theorem fractionalKernel_def (n : ℕ) (s : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
@@ -177,7 +177,7 @@ theorem isAdmissibleKernel_fractionalKernel {n : ℕ} (hn : 0 < n) {s : ℝ}
 
 /-- Pointwise nonlocal operator
 `ℒ_K u(x) := (1 / 2) ∫_{ℝ^n} (u(x + y) + u(x - y) - 2 u(x)) K(y) dy`. -/
-def nonlocalOperator {n : ℕ} (K : EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] def nonlocalOperator {n : ℕ} (K : EuclideanSpace ℝ (Fin n) → ℝ)
     (u : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (1 / 2 : ℝ) * ∫ y : EuclideanSpace ℝ (Fin n), (u (x + y) + u (x - y) - 2 * u x) * K y
 
@@ -198,14 +198,14 @@ end Kernels
 section FractionalAndKernelSpaces
 
 /-- Fractional Gagliardo seminorm `[u]_{H^s(Ω)}` for `p = 2`. -/
-def hsSeminorm {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) (s : ℝ)
+@[expose] def hsSeminorm {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) (s : ℝ)
     (u : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ := TauCeti.gagliardoSeminorm 2 s Ω u
 
 theorem hsSeminorm_def {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) (s : ℝ)
     (u : EuclideanSpace ℝ (Fin n) → ℝ) : hsSeminorm Ω s u = TauCeti.gagliardoSeminorm 2 s Ω u := rfl
 
 /-- Fractional Sobolev norm `‖u‖_{H^s(Ω)} := ‖u‖_{L^2(Ω)} + [u]_{H^s(Ω)}`. -/
-def hsNorm {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) (s : ℝ)
+@[expose] def hsNorm {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) (s : ℝ)
     (u : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ :=
   (eLpNorm u 2 (volume.restrict Ω)).toReal + hsSeminorm Ω s u
 
@@ -214,7 +214,7 @@ theorem hsNorm_def {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) (s : ℝ)
     hsNorm Ω s u = (eLpNorm u 2 (volume.restrict Ω)).toReal + hsSeminorm Ω s u := rfl
 
 /-- Classical fractional Sobolev space `H^s(Ω)` as a real subspace of `ℝ^n → ℝ`. -/
-def HsSpace {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) (s : ℝ) :
+@[expose] def HsSpace {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) (s : ℝ) :
     Submodule ℝ (EuclideanSpace ℝ (Fin n) → ℝ) where
   carrier := {u | TauCeti.MemWsp 2 s Ω u}
   add_mem' hu hv := hu.add one_le_two hv
@@ -227,7 +227,7 @@ theorem mem_hsSpace_iff {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin n))} {s : �
 
 /-- Zero-exterior fractional Sobolev space `\widetilde{H^s}(ℝ^n)` as a real subspace
 of `ℝ^n → ℝ`. -/
-def HsZeroSpace {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) (s : ℝ) :
+@[expose] def HsZeroSpace {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) (s : ℝ) :
     Submodule ℝ (EuclideanSpace ℝ (Fin n) → ℝ) where
   carrier := {u | TauCeti.MemWsp 2 s Ω u ∧ ∀ x ∉ Ω, u x = 0}
   add_mem' hu hv := ⟨hu.1.add one_le_two hv.1, fun x hx ↦ by simp [hu.2 x hx, hv.2 x hx]⟩
@@ -240,7 +240,7 @@ theorem mem_hsZeroSpace_iff {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin n))} {s
     u ∈ HsZeroSpace Ω s ↔ TauCeti.MemWsp 2 s Ω u ∧ ∀ x ∉ Ω, u x = 0 := Iff.rfl
 
 /-- Extended-real kernel Gagliardo energy `∬_Q K(x - y) |u(x) - u(y)|^2 dx dy`. -/
-def kernelGagliardoEnergy {n : ℕ} (K : EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] def kernelGagliardoEnergy {n : ℕ} (K : EuclideanSpace ℝ (Fin n) → ℝ)
     (Ω : Set (EuclideanSpace ℝ (Fin n))) (u : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ≥0∞ :=
   ∫⁻ z in nonlocalCylinder Ω,
     ENNReal.ofReal (K (z.1 - z.2)) * ‖u z.1 - u z.2‖ₑ ^ (2 : ℝ) ∂(volume.prod volume)
@@ -252,7 +252,7 @@ theorem kernelGagliardoEnergy_def {n : ℕ} (K : EuclideanSpace ℝ (Fin n) → 
         ENNReal.ofReal (K (z.1 - z.2)) * ‖u z.1 - u z.2‖ₑ ^ (2 : ℝ) ∂(volume.prod volume) := rfl
 
 /-- Kernel Gagliardo seminorm `[u]_{X(Ω)} := (∬_Q K(x - y) |u(x) - u(y)|^2 dx dy)^{1/2}`. -/
-def xSeminorm {n : ℕ} (K : EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] def xSeminorm {n : ℕ} (K : EuclideanSpace ℝ (Fin n) → ℝ)
     (Ω : Set (EuclideanSpace ℝ (Fin n))) (u : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ :=
   (kernelGagliardoEnergy K Ω u).toReal ^ (1 / (2 : ℝ))
 
@@ -261,7 +261,7 @@ theorem xSeminorm_def {n : ℕ} (K : EuclideanSpace ℝ (Fin n) → ℝ)
     xSeminorm K Ω u = (kernelGagliardoEnergy K Ω u).toReal ^ (1 / (2 : ℝ)) := rfl
 
 /-- Kernel space norm `‖u‖_{X(Ω)} := ‖u‖_{L^2(Ω)} + [u]_{X(Ω)}`. -/
-def xNorm {n : ℕ} (K : EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] def xNorm {n : ℕ} (K : EuclideanSpace ℝ (Fin n) → ℝ)
     (Ω : Set (EuclideanSpace ℝ (Fin n))) (u : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ :=
   (eLpNorm u 2 (volume.restrict Ω)).toReal + xSeminorm K Ω u
 
@@ -271,7 +271,7 @@ theorem xNorm_def {n : ℕ} (K : EuclideanSpace ℝ (Fin n) → ℝ)
 
 /-- Membership predicate for `X(Ω)`: `u` measurable on `ℝ^n`, `u|_Ω ∈ L^2(Ω)`, and
 `kernelGagliardoEnergy K Ω u < ∞`. -/
-def MemXSpace {n : ℕ} (K : EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] def MemXSpace {n : ℕ} (K : EuclideanSpace ℝ (Fin n) → ℝ)
     (Ω : Set (EuclideanSpace ℝ (Fin n))) (u : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   AEStronglyMeasurable u volume ∧ MemLp u 2 (volume.restrict Ω) ∧
     kernelGagliardoEnergy K Ω u ≠ ⊤
@@ -284,7 +284,7 @@ theorem memXSpace_iff {n : ℕ} {K : EuclideanSpace ℝ (Fin n) → ℝ}
         kernelGagliardoEnergy K Ω u ≠ ⊤ := Iff.rfl
 
 /-- Kernel function space `X(Ω)` as a real submodule of `ℝ^n → ℝ`. -/
-def XSpace {n : ℕ} (K : EuclideanSpace ℝ (Fin n) → ℝ) (hK : Measurable K)
+@[expose] def XSpace {n : ℕ} (K : EuclideanSpace ℝ (Fin n) → ℝ) (hK : Measurable K)
     (Ω : Set (EuclideanSpace ℝ (Fin n))) : Submodule ℝ (EuclideanSpace ℝ (Fin n) → ℝ) where
   carrier := {u | MemXSpace K Ω u}
   add_mem' {u v} hu hv := by
@@ -593,7 +593,7 @@ theorem XZeroSpace.memXSpace_val (hn : 0 < n) {s : ℝ} (hK : IsAdmissibleKernel
   exact lt_irrefl ⊤ he
 
 /-- `InnerProductSpace.Core` for `\widetilde{X}(ℝ^n)` when `(n, Ω, K)` is admissible. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def xZeroCore [h : Fact (0 < n ∧ MeasurableSet Ω ∧ IsBounded Ω ∧
     ∃ s : ℝ, 0 < s ∧ IsAdmissibleKernel n s K)] :
     InnerProductSpace.Core ℝ (XZeroSpace Ω K) where
@@ -667,7 +667,7 @@ theorem XZeroSpace.norm_sq_eq_integral (u : XZeroSpace Ω K) :
     ‖u‖ ^ 2 =
       ∫ z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n),
         K (z.1 - z.2) * (u.val z.1 - u.val z.2) ^ 2 ∂(volume.prod volume) := by
-  rw [norm_sq_eq_re_inner (𝕜 := ℝ), RCLike.re_to_real, XZeroSpace.inner_eq_integral]
+  rw [norm_sq_eq_re_inner (𝕜 := ℝ) u, RCLike.re_to_real, XZeroSpace.inner_eq_integral u u]
   exact integral_congr_ae (Filter.Eventually.of_forall fun z ↦ by ring)
 
 instance : CompleteSpace (XZeroSpace Ω K) := by
@@ -756,14 +756,14 @@ scoped instance instInnerProductSpaceH1ZeroSpace {n : ℕ}
     (Ω : Opens (EuclideanSpace ℝ (Fin n))) : InnerProductSpace ℝ (H1ZeroSpace Ω) := inferInstance
 
 /-- Classical `H^1(Ω)` seminorm `[u]_{H^1(Ω)} := (∫_Ω |∇u(x)|^2 dx)^{1/2}`. -/
-def h1Seminorm {n : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin n))} (u : H1Space Ω) : ℝ :=
+@[expose] def h1Seminorm {n : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin n))} (u : H1Space Ω) : ℝ :=
   ‖TauCeti.W1p.gradient u‖
 
 theorem h1Seminorm_def {n : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin n))} (u : H1Space Ω) :
     h1Seminorm u = ‖TauCeti.W1p.gradient u‖ := rfl
 
 /-- Classical `H^1(Ω)` norm `‖u‖_{H^1(Ω)} := ‖u‖_{L^2(Ω)} + [u]_{H^1(Ω)}`. -/
-def h1Norm {n : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin n))} (u : H1Space Ω) : ℝ :=
+@[expose] def h1Norm {n : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin n))} (u : H1Space Ω) : ℝ :=
   ‖TauCeti.W1p.value u‖ + h1Seminorm u
 
 theorem h1Norm_def {n : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin n))} (u : H1Space Ω) :
@@ -777,7 +777,7 @@ section AdmissibleControls
 
 /-- Condition `A1`: for every `M > 0`, `g` is represented on `Ω × (-M, M)` by an element of
 `W^{1,r}(Ω × (-M, M))` with norm at most `C(M)`. -/
-def HasCylinderW1rBound {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
+@[expose] def HasCylinderW1rBound {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
     (r : ℝ) (hr : 1 ≤ r) (C : ℝ → ℝ) (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) : Prop :=
   let _ : Fact (1 ≤ ENNReal.ofReal r) := ⟨ENNReal.one_le_ofReal.mpr hr⟩
   ∀ M : ℝ, 0 < M →
@@ -787,7 +787,7 @@ def HasCylinderW1rBound {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
         fun z ↦ g z.fst z.snd
 
 /-- Nonlinearity primitive `G(x, t) := ∫ τ in 0..t, g(x, τ)`. -/
-def antiderivG {n : ℕ} (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ)
+@[expose] def antiderivG {n : ℕ} (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (t : ℝ) : ℝ :=
   ∫ τ in (0 : ℝ)..t, g x τ
 
@@ -800,7 +800,7 @@ theorem antiderivG_zero {n : ℕ} (g : EuclideanSpace ℝ (Fin n) → ℝ → �
     (x : EuclideanSpace ℝ (Fin n)) : antiderivG g x 0 = 0 := intervalIntegral.integral_same
 
 /-- Shared structural conditions (`A1`, `A2`, `A3`) for admissible controls on `Ω × ℝ`. -/
-def IsControlCore {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
+@[expose] def IsControlCore {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
     (a₁ a₂ μ r q : ℝ) (C : ℝ → ℝ) (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) : Prop :=
   0 < a₁ ∧ 0 < a₂ ∧ 2 < μ ∧ (n : ℝ) + 1 < r ∧ 2 < q ∧ (∀ M > 0, 0 < C M) ∧
     ContinuousOn (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦ g p.1 p.2)
@@ -811,7 +811,7 @@ def IsControlCore {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
       ∀ x ∈ (Ω : Set (EuclideanSpace ℝ (Fin n))), ∀ t : ℝ, t ≠ 0 → |t| < δ → |g x t / t| < ε)
 
 /-- Literal nonlocal admissible control predicate `Z_{ad}`. -/
-def IsAdmissibleControl {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
+@[expose] def IsAdmissibleControl {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
     (s a₁ a₂ μ r q : ℝ) (C : ℝ → ℝ) (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) : Prop :=
   q < sobolevCritFrac n s ∧ IsControlCore Ω a₁ a₂ μ r q C g ∧
     ∃ ω : ℝ, 0 < ω ∧ ∀ x ∈ (Ω : Set (EuclideanSpace ℝ (Fin n))), ∀ t : ℝ, ω ≤ |t| →
@@ -828,7 +828,7 @@ theorem isAdmissibleControl_iff {n : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin n
 /-- Repaired nonlocal admissible control predicate `Z_{ad}` with fixed small-`t` modulus
 `δ : ℝ → ℝ` (`|g(x, t) / t| ≤ ε` for `0 < |t| < δ(ε)`), fixed threshold `ω > 0`, and uniform
 coercivity floor `c₀ > 0` (`c₀ ≤ μ G(x, t)` for `|t| ≥ ω`). -/
-def IsAdmissibleControlRepaired {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
+@[expose] def IsAdmissibleControlRepaired {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
     (s a₁ a₂ μ r q ω c₀ : ℝ) (δ C : ℝ → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) : Prop :=
   q < sobolevCritFrac n s ∧ 0 < ω ∧ 0 < c₀ ∧ IsControlCore Ω a₁ a₂ μ r q C g ∧
@@ -859,7 +859,7 @@ theorem IsAdmissibleControlRepaired.toIsAdmissibleControl {n : ℕ}
     ⟨lt_of_lt_of_le hc0 (har x hx t ht).1, (har x hx t ht).2⟩⟩
 
 /-- Literal local admissible control predicate `Z^{loc}_{ad}`. -/
-def IsLocalAdmissibleControl {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
+@[expose] def IsLocalAdmissibleControl {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
     (a₁ a₂ μ r q : ℝ) (C : ℝ → ℝ) (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) : Prop :=
   q < sobolevCritLoc n ∧ IsControlCore Ω a₁ a₂ μ r q C g ∧
     ∃ ω : ℝ, 0 < ω ∧ ∀ x ∈ (Ω : Set (EuclideanSpace ℝ (Fin n))), ∀ t : ℝ, ω ≤ |t| →
@@ -876,7 +876,7 @@ theorem isLocalAdmissibleControl_iff {n : ℕ} {Ω : Opens (EuclideanSpace ℝ (
 /-- Repaired local admissible control predicate `Z^{loc}_{ad}` with fixed small-`t` modulus
 `δ : ℝ → ℝ`, fixed threshold `ω > 0`, and uniform coercivity floor `c₀ > 0`
 (`c₀ ≤ μ G(x, t)` for `|t| ≥ ω`). -/
-def IsLocalAdmissibleControlRepaired {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
+@[expose] def IsLocalAdmissibleControlRepaired {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
     (a₁ a₂ μ r q ω c₀ : ℝ) (δ C : ℝ → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) : Prop :=
   q < sobolevCritLoc n ∧ 0 < ω ∧ 0 < c₀ ∧ IsControlCore Ω a₁ a₂ μ r q C g ∧
@@ -914,8 +914,8 @@ section VariationalAndControlProblems
 
 variable {n : ℕ}
 
-/-- Literal nonlocal energy functional `\label{eq: NLEnergy}` with integrand `g(x, u(x)) u(x)`. -/
-def nonlocalEnergyLiteral {Ω : Set (EuclideanSpace ℝ (Fin n))}
+/-- Literal nonlocal energy functional (Eq. (2.18)) with integrand `g(x, u(x)) u(x)`. -/
+@[expose] def nonlocalEnergyLiteral {Ω : Set (EuclideanSpace ℝ (Fin n))}
     {K : EuclideanSpace ℝ (Fin n) → ℝ}
     [Fact (0 < n ∧ MeasurableSet Ω ∧ IsBounded Ω ∧
       ∃ s : ℝ, 0 < s ∧ IsAdmissibleKernel n s K)]
@@ -931,7 +931,7 @@ theorem nonlocalEnergyLiteral_def {Ω : Set (EuclideanSpace ℝ (Fin n))}
       (1 / 2 : ℝ) * ‖u‖ ^ 2 - ∫ x in Ω, g x (u.val x) * u.val x := rfl
 
 /-- Repaired nonlocal Euler–Lagrange energy `J^K_g(u) = (1/2) ‖u‖^2 - ∫_Ω G(x, u(x)) dx`. -/
-def nonlocalEnergy {Ω : Set (EuclideanSpace ℝ (Fin n))}
+@[expose] def nonlocalEnergy {Ω : Set (EuclideanSpace ℝ (Fin n))}
     {K : EuclideanSpace ℝ (Fin n) → ℝ}
     [Fact (0 < n ∧ MeasurableSet Ω ∧ IsBounded Ω ∧
       ∃ s : ℝ, 0 < s ∧ IsAdmissibleKernel n s K)]
@@ -947,7 +947,7 @@ theorem nonlocalEnergy_def {Ω : Set (EuclideanSpace ℝ (Fin n))}
       (1 / 2 : ℝ) * ‖u‖ ^ 2 - ∫ x in Ω, antiderivG g x (u.val x) := rfl
 
 /-- First Fréchet derivative `(J^K_g)'(u)(v)`. -/
-def nonlocalEnergyFrechet {Ω : Set (EuclideanSpace ℝ (Fin n))}
+@[expose] def nonlocalEnergyFrechet {Ω : Set (EuclideanSpace ℝ (Fin n))}
     {K : EuclideanSpace ℝ (Fin n) → ℝ}
     [Fact (0 < n ∧ MeasurableSet Ω ∧ IsBounded Ω ∧
       ∃ s : ℝ, 0 < s ∧ IsAdmissibleKernel n s K)]
@@ -962,8 +962,8 @@ theorem nonlocalEnergyFrechet_def {Ω : Set (EuclideanSpace ℝ (Fin n))}
     nonlocalEnergyFrechet g u v =
       inner ℝ u v - ∫ x in Ω, g x (u.val x) * v.val x := rfl
 
-/-- Literal local energy functional `\label{eq: LEnergy}` with integrand `g(x, u(x)) u(x)`. -/
-def localEnergyLiteral {Ω : Opens (EuclideanSpace ℝ (Fin n))}
+/-- Literal local energy functional (Eq. (2.22)) with integrand `g(x, u(x)) u(x)`. -/
+@[expose] def localEnergyLiteral {Ω : Opens (EuclideanSpace ℝ (Fin n))}
     (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) (u : H1ZeroSpace Ω) : ℝ :=
   (1 / 2 : ℝ) * ‖TauCeti.W1p.gradient (u : H1Space Ω)‖ ^ 2 -
     ∫ x in (Ω : Set (EuclideanSpace ℝ (Fin n))),
@@ -978,7 +978,7 @@ theorem localEnergyLiteral_def {Ω : Opens (EuclideanSpace ℝ (Fin n))}
 
 /-- Repaired local Euler–Lagrange energy
 `J^{loc}_g(u) = (1/2) [u]^2_{H^1(Ω)} - ∫_Ω G(x, u(x)) dx`. -/
-def localEnergy {Ω : Opens (EuclideanSpace ℝ (Fin n))}
+@[expose] def localEnergy {Ω : Opens (EuclideanSpace ℝ (Fin n))}
     (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) (u : H1ZeroSpace Ω) : ℝ :=
   (1 / 2 : ℝ) * ‖TauCeti.W1p.gradient (u : H1Space Ω)‖ ^ 2 -
     ∫ x in (Ω : Set (EuclideanSpace ℝ (Fin n))),
@@ -992,7 +992,7 @@ theorem localEnergy_def {Ω : Opens (EuclideanSpace ℝ (Fin n))}
           antiderivG g x (TauCeti.W1p.value (u : H1Space Ω) x) := rfl
 
 /-- First Fréchet derivative `(J^{loc}_g)'(u)(v)`. -/
-def localEnergyFrechet {Ω : Opens (EuclideanSpace ℝ (Fin n))}
+@[expose] def localEnergyFrechet {Ω : Opens (EuclideanSpace ℝ (Fin n))}
     (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) (u v : H1ZeroSpace Ω) : ℝ :=
   inner ℝ (TauCeti.W1p.gradient (u : H1Space Ω)) (TauCeti.W1p.gradient (v : H1Space Ω)) -
     ∫ x in (Ω : Set (EuclideanSpace ℝ (Fin n))),
@@ -1006,7 +1006,7 @@ theorem localEnergyFrechet_def {Ω : Opens (EuclideanSpace ℝ (Fin n))}
           g x (TauCeti.W1p.value (u : H1Space Ω) x) * TauCeti.W1p.value (v : H1Space Ω) x := rfl
 
 /-- Nonlocal optimal control cost functional `I_s(u, g)`. -/
-def nonlocalCost {Ω : Set (EuclideanSpace ℝ (Fin n))} {K : EuclideanSpace ℝ (Fin n) → ℝ}
+@[expose] def nonlocalCost {Ω : Set (EuclideanSpace ℝ (Fin n))} {K : EuclideanSpace ℝ (Fin n) → ℝ}
     (u_des : EuclideanSpace ℝ (Fin n) → ℝ) (lam : ℝ) (S : EuclideanSpace ℝ (Fin n) → ℝ)
     (u : XZeroSpace Ω K) (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) : ℝ :=
   xSeminorm K Ω (fun x ↦ u.val x - u_des x) ^ 2 + lam * ∫ x in Ω, |g x (S x)|
@@ -1017,8 +1017,23 @@ theorem nonlocalCost_def {Ω : Set (EuclideanSpace ℝ (Fin n))} {K : EuclideanS
     nonlocalCost u_des lam S u g =
       xSeminorm K Ω (fun x ↦ u.val x - u_des x) ^ 2 + lam * ∫ x in Ω, |g x (S x)| := rfl
 
+/-- Fractional `H^s(Ω)` optimal control cost functional
+`[u - u_des]_{H^s(Ω)}^2 + λ ∫_Ω |g(x, S(x))| dx` (Corollary 4.3). -/
+@[expose] def hsCost {Ω : Set (EuclideanSpace ℝ (Fin n))} {K : EuclideanSpace ℝ (Fin n) → ℝ}
+    (s : ℝ) (u_des : EuclideanSpace ℝ (Fin n) → ℝ) (lam : ℝ)
+    (S : EuclideanSpace ℝ (Fin n) → ℝ)
+    (u : XZeroSpace Ω K) (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) : ℝ :=
+  hsSeminorm Ω s (fun x ↦ u.val x - u_des x) ^ 2 + lam * ∫ x in Ω, |g x (S x)|
+
+theorem hsCost_def {Ω : Set (EuclideanSpace ℝ (Fin n))} {K : EuclideanSpace ℝ (Fin n) → ℝ}
+    (s : ℝ) (u_des : EuclideanSpace ℝ (Fin n) → ℝ) (lam : ℝ)
+    (S : EuclideanSpace ℝ (Fin n) → ℝ)
+    (u : XZeroSpace Ω K) (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) :
+    hsCost s u_des lam S u g =
+      hsSeminorm Ω s (fun x ↦ u.val x - u_des x) ^ 2 + lam * ∫ x in Ω, |g x (S x)| := rfl
+
 /-- Local optimal control cost functional `I_{loc}(u, g)`. -/
-def localCost {Ω : Opens (EuclideanSpace ℝ (Fin n))}
+@[expose] def localCost {Ω : Opens (EuclideanSpace ℝ (Fin n))}
     (u_des : H1Space Ω) (lam : ℝ) (S : EuclideanSpace ℝ (Fin n) → ℝ)
     (u : H1ZeroSpace Ω) (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) : ℝ :=
   ‖TauCeti.W1p.gradient ((u : H1Space Ω) - u_des)‖ ^ 2 +
@@ -1032,7 +1047,7 @@ theorem localCost_def {Ω : Opens (EuclideanSpace ℝ (Fin n))}
         lam * ∫ x in (Ω : Set (EuclideanSpace ℝ (Fin n))), |g x (S x)| := rfl
 
 /-- Admissible nonlocal state-control pairs `\mathcal{A}`. -/
-def NonlocalAdmissiblePairs (Ω : Opens (EuclideanSpace ℝ (Fin n)))
+@[expose] def NonlocalAdmissiblePairs (Ω : Opens (EuclideanSpace ℝ (Fin n)))
     (K : EuclideanSpace ℝ (Fin n) → ℝ)
     [Fact (0 < n ∧ MeasurableSet (Ω : Set (EuclideanSpace ℝ (Fin n))) ∧
       IsBounded (Ω : Set (EuclideanSpace ℝ (Fin n))) ∧
@@ -1058,7 +1073,7 @@ theorem mem_nonlocalAdmissiblePairs_iff {Ω : Opens (EuclideanSpace ℝ (Fin n))
           nonlocalEnergyFrechet p.2 p.1 v = 0 := Iff.rfl
 
 /-- Admissible local state-control pairs `\mathcal{A}^{loc}`. -/
-def LocalAdmissiblePairs (Ω : Opens (EuclideanSpace ℝ (Fin n)))
+@[expose] def LocalAdmissiblePairs (Ω : Opens (EuclideanSpace ℝ (Fin n)))
     (a₁ a₂ μ r q ω c₀ : ℝ) (δ C : ℝ → ℝ) :
     Set (H1ZeroSpace Ω × (EuclideanSpace ℝ (Fin n) → ℝ → ℝ)) :=
   {p | IsLocalAdmissibleControlRepaired Ω a₁ a₂ μ r q ω c₀ δ C p.2 ∧
@@ -1072,9 +1087,8 @@ theorem mem_localAdmissiblePairs_iff {Ω : Opens (EuclideanSpace ℝ (Fin n))}
       IsLocalAdmissibleControlRepaired Ω a₁ a₂ μ r q ω c₀ δ C p.2 ∧
         ∀ v : H1ZeroSpace Ω, localEnergyFrechet p.2 p.1 v = 0 := Iff.rfl
 
-/-- Literal global-minimizer pair predicate used in
-`\label{lem: theLSCLemmaLoc}`. -/
-def LocalAdmissiblePairsLiteral (Ω : Opens (EuclideanSpace ℝ (Fin n)))
+/-- Literal global-minimizer pair predicate used in Lemma 3.4. -/
+@[expose] def LocalAdmissiblePairsLiteral (Ω : Opens (EuclideanSpace ℝ (Fin n)))
     (a₁ a₂ μ r q : ℝ) (C : ℝ → ℝ) :
     Set (H1ZeroSpace Ω × (EuclideanSpace ℝ (Fin n) → ℝ → ℝ)) :=
   {p | IsLocalAdmissibleControl Ω a₁ a₂ μ r q C p.2 ∧

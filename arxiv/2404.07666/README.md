@@ -1,11 +1,13 @@
 # Formalization of `arXiv:2404.07666`: On the elliptic harmonic mappings and sense-preserving harmonic mappings
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *On the elliptic harmonic mappings and sense-preserving harmonic mappings*
 - **Author(s)**: Ming-Sheng Liu, Hao XU
 - **Copyright**: Copyright © 2024 Ming-Sheng Liu, Hao XU (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.07666 (`arXiv:2404.07666`); DOI: https://doi.org/10.1007/s00605-024-02019-0; Monatshefte für Mathematik
+- **Source**: https://arxiv.org/abs/2404.07666 (`arXiv:2404.07666v1`); DOI: https://doi.org/10.1007/s00605-024-02019-0; Monatshefte für Mathematik
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -15,17 +17,10 @@
 All modules compile in Lean 4 (`v4.36.0`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external `megatheorem` axioms, with every declaration isolated inside `namespace Papers.arxiv_2404_07666`.
 
 - **Formalized in full**: Definition 1.2 for harmonic mappings (`IsEllipticHarmonicOn` and `IsQuasiregularHarmonicOn`), Lemmas E–H, Theorems A–D, Theorems 1–4, Corollaries 1–5, Theorems 7–9, the Remark after Theorem 8, all sharpness theorems via the extremals `landauBoundedStretchExtremal` ($f_1$), `ellipticCoeffExtremal` ($f_n$), and `classicalLandauExtremal` ($f_0$), and Conjecture 1 (`QuasiregularCoeffConjecture`) as an open `Prop` together with its extremal equality verification on `quasiregularCoeffExtremal` ($F_n$).
-- **Formally refuted key results (Case 2)**:
+- **Theorems 5 and 6 (Section 2; see [Formalization Notes](#formalization-notes))**:
   - For **Theorem 5** (Section 2), the sharpness claim ("The radius $\rho_0$ is sharp with the extremal function $f_0$") is constructively refuted **even as a supremum (without relying on $f_0$)** for every $M \ge 8/5$ under all standing and local hypotheses (`not_sharp_classicalLandauRadius_of_ge_eight_fifths`, `not_sharp_classicalLandauRadius_sensePreserving_bounded_h`, with explicit strictly larger disk $\mathbb{D}_{3/10}$ at $M = 2$), alongside the extremal and proof-convexity counterexamples (`not_isSensePreservingOn_classicalLandauExtremal`, `not_convex_image_ball_sensePreserving_bounded_h`), standing-hypothesis witness, and verified univalence theorems (`M \ge 8/5` on $\mathbb{D}_{\rho_0}$ and strictly larger disks, and all $M > 1$ on $\mathbb{D}_{\rho_0} \cap h^{-1}(\mathbb{D}_{R_0})$ and $\mathbb{D}_{\rho_0^2}$).
   - For **Theorem 6** (Section 2), the univalence claim on $\mathbb{D}_{1/\Lambda}$ is directly refuted under all standing and local hypotheses (`exists_not_injOn_sensePreserving_bounded_deriv_h`, `not_sensePreserving_bounded_deriv_h_landau`), alongside verified repairs ($\Lambda \ge 9/5$ on $\mathbb{D}_{1/\Lambda}$, and all $\Lambda > 1$ on $\mathbb{D}_{1/(2\Lambda)}$) and standing-hypothesis non-vacuity witness.
-  - No downstream theorems in the paper depend on Theorem 5 or Theorem 6.
-
-## Refuted Key Results
-
-- **Theorem 5 (Section 2, `main.tex:625-627, 879-905`, `arXiv:2404.07666`)**: sharpness of $\rho_0$ is constructively refuted even as a supremum (without referencing $f_0$) by `Papers.arxiv_2404_07666.not_sharp_classicalLandauRadius_of_ge_eight_fifths` and `Papers.arxiv_2404_07666.not_sharp_classicalLandauRadius_sensePreserving_bounded_h` (via `Papers.arxiv_2404_07666.sensePreserving_bounded_h_injOn_exists_gt_of_ge_eight_fifths` for all $M \ge 8/5$ and explicit witness $r = 3/10 > 2 - \sqrt{3} = \rho_0(2)$ at $M = 2$ in `Papers.arxiv_2404_07666.sensePreserving_bounded_h_injOn_three_tenths_at_two`, `Papers.arxiv_2404_07666.classicalLandauRadius_two_lt_three_tenths`), alongside `Papers.arxiv_2404_07666.not_isSensePreservingOn_classicalLandauExtremal` ($f_0'(\rho_0) = 0$) and `Papers.arxiv_2404_07666.not_convex_image_ball_sensePreserving_bounded_h` ($h(\mathbb{D}_{\rho_0})$ fails real convexity at $M = 190/189$), with standing-hypothesis witness `Papers.arxiv_2404_07666.exists_sensePreserving_bounded_h_witness` and verified univalence theorems `Papers.arxiv_2404_07666.sensePreserving_bounded_h_injOn_ge_eight_fifths` ($M \ge 8/5$ on $\mathbb{D}_{\rho_0}$), `Papers.arxiv_2404_07666.sensePreserving_bounded_h_injOn_preimage_ball` ($M > 1$ on $\mathbb{D}_{\rho_0} \cap h^{-1}(\mathbb{D}_{R_0})$), and `Papers.arxiv_2404_07666.sensePreserving_bounded_h_injOn_sq_radius` ($M > 1$ on $\mathbb{D}_{\rho_0^2}$); logged in [Formalization Notes](#formalization-notes).
-- **Theorem 6 (Section 2, `main.tex:629-631, 907-920`, `arXiv:2404.07666`)**: refuted by `Papers.arxiv_2404_07666.not_sensePreserving_bounded_deriv_h_landau`, `Papers.arxiv_2404_07666.exists_not_injOn_sensePreserving_bounded_deriv_h` ($\Lambda = e^{1/25}$ sense-preserving counterexample failing injectivity on $\mathbb{D}_{1/\Lambda}$), and `Papers.arxiv_2404_07666.not_isSensePreservingOn_landauBoundedStretchExtremal` ($f_1'(1/\Lambda) = 0$), with standing-hypothesis witness `Papers.arxiv_2404_07666.exists_sensePreserving_bounded_deriv_h_witness` and verified repairs `Papers.arxiv_2404_07666.sensePreserving_bounded_deriv_h_injOn_ge_nine_fifths` ($\Lambda \ge 9/5$ full disk) and `Papers.arxiv_2404_07666.sensePreserving_bounded_deriv_h_injOn_half_inv` ($\Lambda > 1$ halved disk $\mathbb{D}_{1/(2\Lambda)}$); logged in [Formalization Notes](#formalization-notes).
-
-Downstream results not formalized (depend on refuted Theorems 5–6): None (all remaining theorems, corollaries, lemmas, and remarks in `main.tex` are logically independent of Theorems 5 and 6 and are formalized in full).
+  - No downstream theorems, corollaries, lemmas, or remarks in `main.tex` depend on Theorem 5 or Theorem 6; all remaining results are logically independent of Theorems 5 and 6 and are formalized in full.
 
 ## Module Inventory
 
@@ -59,7 +54,7 @@ Root module: `Papers/arxiv_2404_07666.lean` (`Papers.arxiv_2404_07666`).
 
 This section records mathematical discrepancies, proof gaps, and minor typographical notes found during the Lean 4 formalization of M.-S. Liu and H. Xu, *On the elliptic harmonic mappings and sense-preserving harmonic mappings* (`main.tex`, `arXiv:2404.07666`).
 
-### 1. Refuted Key Claims (Case 2)
+### 1. Statement Discrepancies in Theorems 5 and 6
 
 ### 1.1 Theorem 5 (Section 2, `main.tex:625-627`, proof Section 4.6, `main.tex:879-905`)
 
@@ -79,6 +74,8 @@ This section records mathematical discrepancies, proof gaps, and minor typograph
 - **Verified repairs (`SensePreservingBoundedDerivLandau.lean`)**:
   - Univalence on $\mathbb{D}_{1/\Lambda}$ holds for all $\Lambda \ge 9/5$ (`Papers.arxiv_2404_07666.sensePreserving_bounded_deriv_h_injOn_ge_nine_fifths`).
   - Univalence on the halved disk $\mathbb{D}_{1/(2\Lambda)}$ holds unconditionally for all $\Lambda > 1$ (`Papers.arxiv_2404_07666.sensePreserving_bounded_deriv_h_injOn_half_inv`).
+
+All remaining theorems, corollaries, lemmas, and remarks in `main.tex` are logically independent of Theorems 5 and 6 and are formalized in full.
 
 ### 2. Proof Discrepancy with Verified True Theorem
 

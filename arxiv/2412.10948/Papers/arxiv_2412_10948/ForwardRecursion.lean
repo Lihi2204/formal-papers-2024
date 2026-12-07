@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Le,
-   "Generative Modeling with Diffusion", arXiv:2412.10948 (v1),
+   "Generative Modeling with Diffusion", arXiv:2412.10948 (v2),
    https://arxiv.org/abs/2412.10948. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 
 This module formalizes Section 2.2 (`\label{sec:discretize}`, Corollary 1 `\label{cor_recursive}`,
 `\eqref{eq:Forward_Solution_Recursive}`, and Appendix A line 462) of Justin Le,
-*"Generative Modeling with Diffusion"*, `arXiv:2412.10948v1`.
+*"Generative Modeling with Diffusion"*, `arXiv:2412.10948v2`.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ This module formalizes Section 2.2 (`\label{sec:discretize}`, Corollary 1 `\labe
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2412.10948v1`):
+Corresponds to `main.tex` (`arXiv:2412.10948v2`):
 * Section 2.2 Corollary 1 (`\label{cor_recursive}`, `\eqref{eq:Forward_Solution_Recursive}`) and
   Appendix A (`main.tex:462`): `forwardOU1D_grid_step_decomposition`,
   `forwardOUMulti_grid_step_decomposition`, `forwardOU1DStepNoise`, `forwardOUMultiStepNoise`,

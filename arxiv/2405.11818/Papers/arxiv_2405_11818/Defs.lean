@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiakun Liu, H. Vincent Poor, Iickho Song,
    Wenyi Zhang, "A Rate-Distortion Analysis for Composite Sources Under Subsource-Dependent
-   Fidelity Criteria", arXiv:2405.11818 (v1), https://arxiv.org/abs/2405.11818. Original paper
+   Fidelity Criteria", arXiv:2405.11818 (v2), https://arxiv.org/abs/2405.11818. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,11 +21,11 @@ import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Order.LiminfLimsup
 
 /-!
-# Definitions, Admissible Test Channels, and Rate-Distortion Functions (`arXiv:2405.11818v1`)
+# Definitions, Admissible Test Channels, and Rate-Distortion Functions (`arXiv:2405.11818v2`)
 
 Core definitions and foundational characterizations from Sections II and IV-A of Jiakun Liu,
 H. Vincent Poor, Iickho Song, and Wenyi Zhang, *"A Rate-Distortion Analysis for Composite Sources
-Under Subsource-Dependent Fidelity Criteria"* (`arXiv:2405.11818v1`). The fidelity criteria,
+Under Subsource-Dependent Fidelity Criteria"* (`arXiv:2405.11818v2`). The fidelity criteria,
 code definitions, admissible reproduction predicate $\Xi(D)$, rate-distortion functions
 $R^*(D), R^{\mathrm{C}}(D), R^{\mathrm{G}}(D)$, and Corollary 7 are formulated on general
 measurable spaces $\mathcal{X}, \hat{\mathcal{X}}$ with finite state, criterion, and label

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Ferko, Eashan Iyer, Kasra
-   Mossayebi, Gregor Sanfey, "Hodge Theory for Entanglement Cohomology", arXiv:2410.12529 (v1),
-   https://arxiv.org/abs/2410.12529v1. Original paper copyright (c) 2025 the author(s), licensed
+   Mossayebi, Gregor Sanfey, "Hodge Theory for Entanglement Cohomology", arXiv:2410.12529 (v4),
+   https://arxiv.org/abs/2410.12529v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2410_12529.WedgeProduct
 # Construction, Phase Invariance, and Involution of the Entanglement Hodge Star Operator
 
 This module formalizes Section 3.1 of *Hodge Theory for Entanglement
-Cohomology* (`arXiv:2410.12529v1`) under standard Lean axioms, re-exporting
+Cohomology* (`arXiv:2410.12529v4`) under standard Lean axioms, re-exporting
 `Papers.arxiv_2410_12529.SchmidtDecomposition` and `Papers.arxiv_2410_12529.WedgeProduct`:
 
 1. **Support square-root and Moore–Penrose inverse square-root operators**:

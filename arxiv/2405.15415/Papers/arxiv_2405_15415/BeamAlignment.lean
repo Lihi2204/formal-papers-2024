@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Houssem Sifaou, Osvaldo Simeone,
    "Semi-Supervised Learning via Cross-Prediction-Powered Inference for Wireless Systems",
-   arXiv:2405.15415 (v1), https://arxiv.org/abs/2405.15415v1. Original paper copyright (c) 2024
+   arXiv:2405.15415 (v2), https://arxiv.org/abs/2405.15415v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ regression, convexity and strict convexity of the ERM and tuned CPPI objectives,
 map (CKM) multipath geometry, 2D uniform planar array (UPA) steering vectors, uniform UPA DFT
 grid codebooks, and CKM-driven beam prediction from Section VIII of Sifaou and Simeone,
 *Semi-Supervised Learning via Cross-Prediction-Powered Inference for Wireless Systems*
-(`arXiv:2405.15415v1`), in Lean under standard Lean axioms.
+(`arXiv:2405.15415v2`), in Lean under standard Lean axioms.
 
 ## Main declarations
 
@@ -65,7 +65,7 @@ grid codebooks, and CKM-driven beam prediction from Section VIII of Sifaou and S
 
 ## Source correspondence
 
-From `arxiv_version.tex` (`arXiv:2405.15415v1`):
+From `arxiv_version.tex` (`arXiv:2405.15415v2`):
 
 * Section VIII-A (`\label{beam_alignment}`, `\eqref{beam_selection}`,
   `\eqref{linear_softmax_reg}` [eq. (44), noting that the source omits a closing parenthesis in

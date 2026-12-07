@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dimitri Loutchko, Yuki Sughiyama, Tetsuya
    J. Kobayashi, "Cramer-Rao bound and absolute sensitivity in chemical reaction networks",
-   arXiv:2401.06987 (v1), https://arxiv.org/abs/2401.06987v1. Original paper copyright (c) 2025
+   arXiv:2401.06987 (v2), https://arxiv.org/abs/2401.06987v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Mathlib.Algebra.Order.Star.Real
 
 This module formalizes Sections 4.3 and 4.4 and Supplementary Section S1 (together with the
 corresponding preview statements in Section 1) of Loutchko, Sughiyama, and Kobayashi,
-*Cramer-Rao bound and absolute sensitivity in chemical reaction networks* (`arXiv:2401.06987v1`),
+*Cramer-Rao bound and absolute sensitivity in chemical reaction networks* (`arXiv:2401.06987v2`),
 under standard Lean axioms.
 
 ## Main declarations

@@ -167,8 +167,8 @@ theorem isUnrestartedFGMRESRun_def {I : Type*} [Fintype I] [DecidableEq I] {m : 
         b - A.toEuclideanLin x₀ = β • V.toEuclideanLin (EuclideanSpace.single 0 1) ∧
         ∀ j : Fin m, ((j : ℕ) + 1 < m ∨ m < Fintype.card I) → H j.succ j ≠ 0 := by rfl
 
-/-- Simplification characterization of `IsUnrestartedFGMRESRun`. -/
-@[simp, grind =] theorem isUnrestartedFGMRESRun_iff {I : Type*} [Fintype I] [DecidableEq I]
+/-- Equivalence characterization of `IsUnrestartedFGMRESRun`. -/
+@[grind =] theorem isUnrestartedFGMRESRun_iff {I : Type*} [Fintype I] [DecidableEq I]
     {m : ℕ} {A : Matrix I I ℝ} {b x₀ : EuclideanSpace ℝ I} {M : (I → ℝ) → (I → ℝ)}
     {V : Matrix I (Fin (m + 1)) ℝ} {H : Matrix (Fin (m + 1)) (Fin m) ℝ} {β : ℝ} :
     IsUnrestartedFGMRESRun A b x₀ M V H β ↔
@@ -214,8 +214,8 @@ theorem isThinQFactor_def {I : Type*} [Fintype I] {m : ℕ}
     IsThinQFactor B Q ↔
       Q.IsUnitaryCols ∧ ∃ R : Matrix (Fin m) (Fin m) ℝ, IsUnit R ∧ B = Q * R := by rfl
 
-/-- Simplification characterization of `IsThinQFactor`. -/
-@[simp, grind =] theorem isThinQFactor_iff {I : Type*} [Fintype I] {m : ℕ}
+/-- Equivalence characterization of `IsThinQFactor`. -/
+@[grind =] theorem isThinQFactor_iff {I : Type*} [Fintype I] {m : ℕ}
     {B Q : Matrix I (Fin m) ℝ} :
     IsThinQFactor B Q ↔
       Q.IsUnitaryCols ∧ ∃ R : Matrix (Fin m) (Fin m) ℝ, IsUnit R ∧ B = Q * R := by rfl
@@ -354,42 +354,56 @@ end ThinQProjector
 section MinimaxAndFixedPrecond
 
 /-- The minimax residual-polynomial approximation error
-$\epsilon^{(m)}(\Lambda) = \inf_{p \in \mathcal{P}_m^{(1)}(\mathbb{C})} \sup_i |p(d_i)|$. -/
+$\epsilon^{(m)}(\Lambda) = \inf_{p \in \mathcal{P}_m^{(1)}(\mathbb{C})} \sup_i |p(d_i)|$,
+computed in $\mathbb{R}_{\ge 0}^\infty$ before taking `.toReal` so that unbounded polynomials
+evaluate to $\top$ rather than collapsing to $0$. -/
 noncomputable def minimaxResidualPolyError {n : Type*} (d : n → ℂ) (m : ℕ) : ℝ :=
-  sInf ((fun p : ℂ[X] ↦ ⨆ i : n, ‖p.eval (d i)‖) '' Polynomial.residualPolySet ℂ m)
+  (⨅ p ∈ Polynomial.residualPolySet ℂ m, ⨆ i : n, ENNReal.ofReal ‖p.eval (d i)‖).toReal
 
 /-- Definitional expansion of `minimaxResidualPolyError`. -/
 theorem minimaxResidualPolyError_def {n : Type*} (d : n → ℂ) (m : ℕ) :
     minimaxResidualPolyError d m =
-      sInf ((fun p : ℂ[X] ↦ ⨆ i : n, ‖p.eval (d i)‖) '' Polynomial.residualPolySet ℂ m) := by
+      (⨅ p ∈ Polynomial.residualPolySet ℂ m,
+        ⨆ i : n, ENNReal.ofReal ‖p.eval (d i)‖).toReal := by
   rfl
 
 /-- `minimaxResidualPolyError d m` is always nonnegative. -/
 theorem minimaxResidualPolyError_nonneg {n : Type*} (d : n → ℂ) (m : ℕ) :
-    0 ≤ minimaxResidualPolyError d m := by
-  refine Real.sInf_nonneg ?_
-  rintro _ ⟨p, -, rfl⟩
-  exact Real.iSup_nonneg fun i ↦ norm_nonneg _
+    0 ≤ minimaxResidualPolyError d m :=
+  ENNReal.toReal_nonneg
 
-/-- Upper bound on `minimaxResidualPolyError d m` from any witness polynomial
+/-- Upper bound on `minimaxResidualPolyError d m` from any bounded witness polynomial
 $p \in \mathcal{P}_m^{(1)}(\mathbb{C})$. -/
 theorem minimaxResidualPolyError_le_of_mem_residualPolySet {n : Type*} (d : n → ℂ)
-    {m : ℕ} {p : ℂ[X]} (hp : p ∈ Polynomial.residualPolySet ℂ m) :
+    {m : ℕ} {p : ℂ[X]} (hp : p ∈ Polynomial.residualPolySet ℂ m)
+    (hbdd : BddAbove (Set.range fun i : n ↦ ‖p.eval (d i)‖)) :
     minimaxResidualPolyError d m ≤ ⨆ i : n, ‖p.eval (d i)‖ := by
-  refine csInf_le ⟨0, ?_⟩ ⟨p, hp, rfl⟩
-  rintro _ ⟨q, -, rfl⟩
-  exact Real.iSup_nonneg fun i ↦ norm_nonneg _
+  have hle : (⨅ q ∈ Polynomial.residualPolySet ℂ m, ⨆ i : n, ENNReal.ofReal ‖q.eval (d i)‖) ≤
+      ENNReal.ofReal (⨆ i : n, ‖p.eval (d i)‖) :=
+    (iInf₂_le p hp).trans (iSup_le fun i ↦ ENNReal.ofReal_le_ofReal (le_ciSup hbdd i))
+  exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hle).trans_eq
+    (ENNReal.toReal_ofReal (Real.iSup_nonneg fun i ↦ norm_nonneg _))
 
 /-- `minimaxResidualPolyError d m` is at most `1` (witnessed by $p = 1$). -/
 theorem minimaxResidualPolyError_le_one {n : Type*} (d : n → ℂ) (m : ℕ) :
     minimaxResidualPolyError d m ≤ 1 := by
-  refine (minimaxResidualPolyError_le_of_mem_residualPolySet d
-    (Polynomial.one_mem_residualPolySet m)).trans ?_
-  by_cases hn : Nonempty n
-  · have : Nonempty n := hn
-    simpa only [Polynomial.eval_one, norm_one] using (ciSup_const : (⨆ _ : n, (1 : ℝ)) = 1).le
-  · have : IsEmpty n := not_nonempty_iff.mp hn
-    simp
+  have h : (⨅ p ∈ Polynomial.residualPolySet ℂ m,
+      ⨆ i : n, ENNReal.ofReal ‖p.eval (d i)‖) ≤ 1 :=
+    (iInf₂_le (1 : ℂ[X]) (Polynomial.one_mem_residualPolySet m)).trans (iSup_le fun _ ↦ by simp)
+  exact (ENNReal.toReal_mono ENNReal.one_ne_top h).trans_eq ENNReal.toReal_one
+
+private lemma le_minimaxResidualPolyError {n : Type*} {d : n → ℂ} {m : ℕ} {c : ℝ}
+    (hc : ∀ p ∈ Polynomial.residualPolySet ℂ m, ∃ i : n, c ≤ ‖p.eval (d i)‖) :
+    c ≤ minimaxResidualPolyError d m := by
+  have hne : (⨅ p ∈ Polynomial.residualPolySet ℂ m,
+      ⨆ i : n, ENNReal.ofReal ‖p.eval (d i)‖) ≠ ⊤ :=
+    ne_top_of_le_ne_top ENNReal.one_ne_top
+      ((iInf₂_le (1 : ℂ[X]) (Polynomial.one_mem_residualPolySet m)).trans (iSup_le fun _ ↦ by simp))
+  have hle : ENNReal.ofReal c ≤
+      ⨅ p ∈ Polynomial.residualPolySet ℂ m, ⨆ i : n, ENNReal.ofReal ‖p.eval (d i)‖ :=
+    le_iInf₂ fun p hp ↦ let ⟨i, hi⟩ := hc p hp
+      (ENNReal.ofReal_le_ofReal hi).trans (le_iSup (fun j : n ↦ ENNReal.ofReal ‖p.eval (d j)‖) i)
+  exact (ENNReal.ofReal_le_iff_le_toReal hne).mp hle
 
 private noncomputable def toComplexEuclidean {I : Type*} (v : EuclideanSpace ℝ I) :
     EuclideanSpace ℂ I :=
@@ -745,7 +759,7 @@ private lemma norm_fgmresResidual_fixedPrecond_le_poly {I : Type*} [Fintype I] [
   exact hrtilde_le.trans
     (norm_aeval_toComplexEuclidean_le_of_conj_diagonal hX hAM_diag (1 - Polynomial.X * q) r₀)
 
-/-- **Fixed-preconditioner GMRES convergence bound** (`\label{app:proof}`): when FGMRES is run
+/-- **Fixed-preconditioner GMRES convergence bound** (Appendix C): when FGMRES is run
 with a fixed preconditioner matrix $\widetilde{M}$ and $A \widetilde{M}$ is diagonalized over
 $\mathbb{C}$ as $X^{-1} (A \widetilde{M}) X = \mathrm{diag}(d)$,
 $\|\widetilde{r}_m\|_2 \le \kappa_2(X) \epsilon^{(m)}(d) \|r_0\|_2$. -/
@@ -783,12 +797,13 @@ theorem norm_fgmresResidual_fixedPrecond_le {I : Type*} [Fintype I] [DecidableEq
         (norm_nonneg r₀)
     · have hfac_pos : 0 < X.l2CondNumber * ‖r₀‖ := lt_of_le_of_ne hnonneg_fac (Ne.symm hfac0)
       have hdiv_le : ‖rtilde‖ / (X.l2CondNumber * ‖r₀‖) ≤ minimaxResidualPolyError d m := by
-        refine le_csInf ⟨⨆ i : I, ‖(1 : ℂ[X]).eval (d i)‖,
-          ⟨1, Polynomial.one_mem_residualPolySet m, rfl⟩⟩ ?_
-        rintro _ ⟨p, hp, rfl⟩
-        rw [div_le_iff₀ hfac_pos]
-        calc ‖rtilde‖ ≤ X.l2CondNumber * (⨆ i : I, ‖p.eval (d i)‖) * ‖r₀‖ := hpoly_bound p hp
-          _ = (⨆ i : I, ‖p.eval (d i)‖) * (X.l2CondNumber * ‖r₀‖) := by ring
+        refine le_minimaxResidualPolyError fun p hp ↦ ?_
+        have hp_le : ‖rtilde‖ / (X.l2CondNumber * ‖r₀‖) ≤ ⨆ i : I, ‖p.eval (d i)‖ := by
+          rw [div_le_iff₀ hfac_pos]
+          calc ‖rtilde‖ ≤ X.l2CondNumber * (⨆ i : I, ‖p.eval (d i)‖) * ‖r₀‖ := hpoly_bound p hp
+            _ = (⨆ i : I, ‖p.eval (d i)‖) * (X.l2CondNumber * ‖r₀‖) := by ring
+        obtain ⟨i, hi⟩ := exists_eq_ciSup_of_finite (f := fun i : I ↦ ‖p.eval (d i)‖)
+        exact ⟨i, hi ▸ hp_le⟩
       rw [div_le_iff₀ hfac_pos] at hdiv_le
       change ‖rtilde‖ ≤ _
       calc ‖rtilde‖ ≤ minimaxResidualPolyError d m * (X.l2CondNumber * ‖r₀‖) := hdiv_le
@@ -803,11 +818,11 @@ theorem norm_fgmresResidual_fixedPrecond_le {I : Type*} [Fintype I] [DecidableEq
 
 end MinimaxAndFixedPrecond
 
-/-! ### 4. Main FGMRES convergence theorem (`\label{thm:fgmres}`) -/
+/-! ### 4. Main FGMRES convergence theorem (Theorem 1) -/
 
 section MainTheorem
 
-/-- **Theorem 1 (`\label{thm:fgmres}`)**: Suppose FGMRES is run without restart and without
+/-- **Theorem 1**: Suppose FGMRES is run without restart and without
 breakdown for $m$ steps with preconditioner $M$, producing
 $Z_m = \text{nonlinearPrecondBasis}(M, V)$ with thin-$Q$ factor $Q_m$ of $A Z_m$. For any fixed
 preconditioner matrix $\widetilde{M}$ producing $\widetilde{Z}_m = \widetilde{M} \widetilde{V}_m$
@@ -853,7 +868,7 @@ theorem thm_fgmres {I : Type*} [Fintype I] [DecidableEq I] {m : ℕ}
 
 end MainTheorem
 
-/-! ### 5. Completion convergence corollary (`\label{cor:fgmres}`) -/
+/-! ### 5. Completion convergence corollary (Corollary 2) -/
 
 section CompletionCorollary
 
@@ -1072,7 +1087,7 @@ private lemma fgmresResidual_completion_ge_card_of_mul_eq {I : Type*} [Fintype I
     simp only [Matrix.toEuclideanLin, ← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same]
   rw [hcomp1, hcomp2, hAZ_eq]
 
-/-- **Corollary 2 (`\label{cor:fgmres}`)**: Suppose FGMRES runs without restart and without
+/-- **Corollary 2**: Suppose FGMRES runs without restart and without
 breakdown to completion on `I` ($n = |I|$), producing orthogonal $V \in \mathbb{R}^{I \times n}$
 ($V^\top V = I_n$), upper Hessenberg $H \in \mathbb{R}^{n \times n}$, and search directions
 $Z \in \mathbb{R}^{I \times n}$ with $A Z = V H$ and $b - A x_0 = \beta v_0$. If $H$ is
@@ -1243,13 +1258,8 @@ theorem cor_fgmres {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} [NeZero n]
     have herr_eq : minimaxResidualPolyError (σ ∘ e) m = minimaxResidualPolyError σ m := by
       simp only [minimaxResidualPolyError]
       congr 1
-      ext x
-      simp only [Set.mem_image]
-      constructor
-      · rintro ⟨p, hp, rfl⟩
-        exact ⟨p, hp, (e.iSup_comp (g := fun j ↦ ‖p.eval (σ j)‖)).symm⟩
-      · rintro ⟨p, hp, rfl⟩
-        exact ⟨p, hp, e.iSup_comp (g := fun j ↦ ‖p.eval (σ j)‖)⟩
+      refine iInf_congr fun p ↦ iInf_congr fun _ ↦ ?_
+      exact e.iSup_comp (g := fun j ↦ ENNReal.ofReal ‖p.eval (σ j)‖)
     have hres_eq : fgmresResidual A b x₀ Zm Hm β =
         fgmresResidual A b x₀ (Mtilde * Vm.firstCols) Hm β := by
       rw [fgmresResidual_def, fgmresResidual_def, fgmresIterate_def, fgmresIterate_def,
@@ -1314,14 +1324,9 @@ theorem cor_fgmres {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ} [NeZero n]
     · obtain ⟨i₀, hi₀⟩ := h0
       have : Nonempty (Fin n) := ⟨i₀⟩
       have hYcond : 1 ≤ Y.l2CondNumber := Matrix.one_le_l2CondNumber hY
-      have herr_ge : 1 ≤ minimaxResidualPolyError σ m := by
-        refine le_csInf ⟨⨆ j : Fin n, ‖(1 : ℂ[X]).eval (σ j)‖,
-          ⟨1, Polynomial.one_mem_residualPolySet m, rfl⟩⟩ ?_
-        rintro _ ⟨p, hp, rfl⟩
-        have h1 : (1 : ℝ) ≤ ‖p.eval (σ i₀)‖ := by
-          rw [hi₀, (Polynomial.mem_residualPolySet_iff.mp hp).2, norm_one]
-        exact h1.trans (le_ciSup (f := fun j : Fin n ↦ ‖p.eval (σ j)‖)
-          (Finite.bddAbove_range _) i₀)
+      have herr_ge : 1 ≤ minimaxResidualPolyError σ m :=
+        le_minimaxResidualPolyError fun p hp ↦
+          ⟨i₀, by rw [hi₀, (Polynomial.mem_residualPolySet_iff.mp hp).2, norm_one]⟩
       have hle_r0 : ‖fgmresResidual A b x₀ Z Hn β‖ ≤ ‖r₀‖ := by
         have h0_opt := hopt 0
         rw [map_zero, add_zero, Matrix.linearResidual_def] at h0_opt

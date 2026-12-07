@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gianluca Audone, Francesco Della Santa,
    Emma Perracchione, Sandra Pieraccini, "A Recipe for Learning Variably Scaled Kernels via
-   Discontinuous Neural Networks", arXiv:2407.10651v2, https://arxiv.org/abs/2407.10651v2, DOI:
+   Discontinuous Neural Networks", arXiv:2407.10651v3, https://arxiv.org/abs/2407.10651v3, DOI:
    https://doi.org/10.1016/j.cam.2025.116653. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ public import Papers.arxiv_2407_10651.VariablyScaledKernels
 This module formalizes Section 3.1 of
 G. Audone, F. Della Santa, E. Perracchione, and S. Pieraccini,
 *A Recipe for Learning Variably Scaled Kernels via Discontinuous Neural Networks*
-(`arXiv:2407.10651v2`):
+(`arXiv:2407.10651v3`):
 
 1. **Lagrange / Cardinal Bases (`VariablyScaledKernel`)**:
    cardinal basis functions `kernelLagrangeBasis`, `vskLagrangeBasis`, and
@@ -96,7 +96,7 @@ G. Audone, F. Della Santa, E. Perracchione, and S. Pieraccini,
 
 ## Source correspondence
 
-Corresponds to `arXiv:2407.10651v2`, Section 3.1 (declarations live in
+Corresponds to `arXiv:2407.10651v3`, Section 3.1 (declarations live in
 `Papers.arxiv_2407_10651.VariablyScaledKernel`):
 - Cardinal/Lagrange bases: `kernelLagrangeBasis`, `vskLagrangeBasis`,
   `vskScalarLagrangeBasis`, `vskScalarLagrangeBasis_eq_augmented`,
@@ -122,7 +122,7 @@ Corresponds to `arXiv:2407.10651v2`, Section 3.1 (declarations live in
 
 ## Formalization notes
 
-In `arXiv:2407.10651v2`, Section 3.1, the final step of the proof of Corollary 3.1 writes
+In `arXiv:2407.10651v3`, Section 3.1, the final step of the proof of Corollary 3.1 writes
 $\|P_{\bar{f}}^{\bar{f}}\|_{N_\kappa^{\bar{f}}} =
 \bar{\boldsymbol{f}}^{\intercal} \mathsf{K}_{\bar{f}}^{-1} \bar{\boldsymbol{f}}$, omitting the
 square on the left-hand side (the exact identity is

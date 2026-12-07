@@ -10,8 +10,12 @@ module
 -/
 
 public import Papers.arxiv_2406_15436.Defs
-public import Papers.arxiv_2406_15436.FatouStability
-public import Papers.arxiv_2406_15436.Delta2Stability
+public import PaperLib.Analysis.ModularSpace.Instances
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import PaperLib.Analysis.ModularSpace.Sharpness
+import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Papers.arxiv_2406_15436.FatouStability
+import Papers.arxiv_2406_15436.Delta2Stability
 
 /-!
 # Counterexamples, Sharpness Witnesses, and Modular Instantiations
@@ -20,8 +24,8 @@ This module records:
 1. The scaling non-continuity witness from Remark 1.4 (`main.tex:99`) showing that
    `ρ`-convergence `u_n → u` does not imply `α • u_n → α • u` when `|α| > 1`.
 2. Compiling counterexamples on canonical modular spaces (`normModular`, `powerNormModular`)
-   for the three statement discrepancies in Section 1 (`Proposition 1.3`, bullet 2, and
-   `Remark 1.4`, parts 2 and 3).
+   for the Section 1 statement discrepancies (`Proposition 1.3`, bullet 2, and
+   `Remark 1.4`, parts 2, 3, and 5).
 3. Joint intended-domain non-vacuity instantiations of the Fatou-property and
    $\Delta_2$-condition stability theorems (`Corollary 2.3`, `Corollary 2.4`, and
    `Corollary 3.2`) on the non-homogeneous quadratic power modular
@@ -40,6 +44,9 @@ This module records:
 - `Papers.arxiv_2406_15436.erratum_remark1_4_sum_bound`: counterexample on
   `FunctionModular.powerNormModular 2` to `ρ (∑ i, w i • u i) ≤ ∑ i, w i * ρ (u i)` when
   `0 ≤ w i ≤ 1` without `∑ i, w i ≤ 1` (`main.tex:96`).
+- `Papers.arxiv_2406_15436.erratum_remark1_4_delta2_trivial`: counterexample on the trivial
+  modular space `FunctionModular.normModular ℝ PUnit` showing `HasDelta2 1` with `1 < 2`
+  without `[Nontrivial ρ.space]` (`main.tex:101-102`).
 - `Papers.arxiv_2406_15436.quadPowerModular`,
   `Papers.arxiv_2406_15436.indicatorPerturbation`,
   `Papers.arxiv_2406_15436.intended_domain_instantiation`: non-vacuity instantiation of the
@@ -49,8 +56,8 @@ This module records:
 
 - `Remark 1.4` (`main.tex:99`): `not_tendsto_smul_of_one_lt`.
 - `Proposition 1.3` (`main.tex:87`): `erratum_prop1_3_weights_empty`.
-- `Remark 1.4` (`main.tex:94, 96`): `erratum_remark1_4_smul_bound`,
-  `erratum_remark1_4_sum_bound`.
+- `Remark 1.4` (`main.tex:94, 96, 101-102`): `erratum_remark1_4_smul_bound`,
+  `erratum_remark1_4_sum_bound`, `erratum_remark1_4_delta2_trivial`.
 - `Corollary 2.3`, `Corollary 2.4`, `Corollary 3.2`: `intended_domain_instantiation`.
 
 ## Formalization notes
@@ -62,6 +69,8 @@ This module records:
 - `Remark 1.4` (`main.tex:96`): omits `∑_{i=1}^n λ_i ≤ 1` in the finite convex combination bound
   (falsified at `w = (1, 1)`, `u = (1, 1)` on `powerNormModular 2` in
   `erratum_remark1_4_sum_bound`).
+- `Remark 1.4` (`main.tex:101-102`): requires nontriviality of `ρ.space` for `2 ≤ τ`
+  (falsified on `PUnit` in `erratum_remark1_4_delta2_trivial`).
 -/
 
 public section
@@ -118,6 +127,16 @@ theorem erratum_remark1_4_sum_bound :
   rw [h4]
   norm_num
 
+/-- Counterexample for `Remark 1.4`, part 5 (`main.tex:101-102`): without nontriviality of
+`ρ.space`, the trivial convex modular `ρ = FunctionModular.normModular ℝ PUnit` satisfies
+`HasDelta2 1` with `1 < 2`. -/
+theorem erratum_remark1_4_delta2_trivial :
+    let ρ := FunctionModular.normModular ℝ PUnit
+    ρ.IsConvex ∧ ρ.HasDelta2 1 ∧ (1 : ℝ) < 2 := by
+  refine ⟨FunctionModular.instIsConvexNormModular ℝ PUnit, ⟨by norm_num, fun u _ ↦ ?_⟩,
+    by norm_num⟩
+  simp
+
 /-- Quadratic power modular `u ↦ ENNReal.ofReal (‖u‖ ^ 2)` on `ℝ`. -/
 noncomputable def quadPowerModular : FunctionModular ℝ ℝ :=
   FunctionModular.powerNormModular (𝕜 := ℝ) (E := ℝ) 2 (by norm_num)
@@ -134,7 +153,7 @@ theorem quadPowerModular_apply (u : ℝ) :
   unfold quadPowerModular; rfl
 
 /-- `quadPowerModular` is a convex modular. -/
-instance instIsConvexQuadPowerModular : quadPowerModular.IsConvex :=
+local instance instIsConvexQuadPowerModular : quadPowerModular.IsConvex :=
   FunctionModular.instIsConvexPowerNormModular (by norm_num)
 
 /-- Nontrivial off-axes indicator perturbation `φ (x, z) = 1` for `x ≠ 0 ∧ z ≠ 0`, and `0` on the

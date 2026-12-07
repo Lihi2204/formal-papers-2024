@@ -1,12 +1,14 @@
 # Formalization of `arXiv:2411.19256`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the convergence and rate-of-convergence analysis of nonmonotone proximal
 gradient (NPG) methods with average line search and max line search under local Lipschitz
 continuity of the smooth gradient and the Kurdyka–Łojasiewicz (KL) property.
 
 ## Formalization Notes
 
-Source version formalized: `arXiv:2411.19256v2` (source updated 2025-05-02;
+Source version formalized: `arXiv:2411.19256v3` (source updated 2025-05-02;
 `NMG.tex`).
 
 The main global convergence theorems for both algorithms (Theorems 3.6, 3.9, and 4.9), the
@@ -151,7 +153,7 @@ objects satisfying all standing and local assumptions of the paper, together wit
 - **Title**: *Convergence analysis of nonmonotone proximal gradient methods under local Lipschitz continuity and Kurdyka–Łojasiewicz property*
 - **Author(s)**: Xiaoxi Jia, Kai Wang
 - **Copyright**: Copyright © 2025 Xiaoxi Jia, Kai Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.19256v2 (`arXiv:2411.19256v2`, source updated 2025-05-02); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2411.19256v3 (`arXiv:2411.19256v3`, source updated 2025-05-02); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

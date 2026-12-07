@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maojiang Tian, Minyang Chen, Wei Du, Yang
    Tang, Yaochu Jin, Gary G. Yen, "A Composite Decomposition Method for Large-Scale Global
-   Optimization", arXiv:2403.01192 (v1), https://arxiv.org/abs/2403.01192v1. Original paper
+   Optimization", arXiv:2403.01192 (v2), https://arxiv.org/abs/2403.01192v2. Original paper
    copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the full executable Composite Separability Grouping (CSG) algorithm from Tian,
 Chen, Du, Tang, Jin, and Yen, *"A Composite Decomposition Method for Large-Scale Global
-Optimization"* (`arXiv:2403.01192v1`, Section III):
+Optimization"* (`arXiv:2403.01192v2`, Section III):
 
 1. **Golden-section coordinate minimizer (`csgGssMin`)**: executes `Optimization.GoldenSection`
    minimization of `-fun t ↦ f (coordReplace cv i t)` over `[lb i, ub i]` for
@@ -56,7 +56,7 @@ Optimization"* (`arXiv:2403.01192v1`, Section III):
 
 ## Source correspondence
 
-Anchored to `TAI_template.tex` (`arXiv:2403.01192v1`, Section III):
+Anchored to `TAI_template.tex` (`arXiv:2403.01192v2`, Section III):
 - Algorithm 1 (`\label{algorithm_CSG}`, lines 502–539): `csgGssMin`, `csgRun`.
 - Algorithm 2 (`\label{algorithm_GSVD}`, lines 577–603): `gsvdMaxSteps`, `probeLoopAux`,
   `gsvdPred`.

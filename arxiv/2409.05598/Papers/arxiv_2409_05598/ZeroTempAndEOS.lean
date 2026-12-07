@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomoyuki Obuchi, Toshiyuki Tanaka, "When
    resampling/reweighting improves feature learning in imbalanced classification?: A toy-model
-   study", arXiv:2409.05598 (v1), https://arxiv.org/abs/2409.05598v1. Original paper copyright (c)
+   study", arXiv:2409.05598 (v2), https://arxiv.org/abs/2409.05598v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -521,7 +521,7 @@ theorem hasDerivAt_rsZeroTempFunctional_mtilde (ℓ : ℝ → ℝ)
 
 /-- Partial derivative of `rsZeroTempFunctional` with respect to `chitilde`. -/
 theorem hasDerivAt_rsZeroTempFunctional_chitilde (ℓ : ℝ → ℝ)
-    (α b s r σPos σNeg Qtilde chitilde mtilde χ m : ℝ) :
+    (α b s r σPos σNeg Qtilde chitilde mtilde χ m : ℝ) (_hQ : Qtilde ≠ 0) :
     HasDerivAt (fun c' ↦ rsZeroTempFunctional ℓ α b s r σPos σNeg Qtilde c' mtilde χ m)
       (χ / 2 - 1 / (2 * Qtilde)) chitilde := by
   let C := -Qtilde / 2 + mtilde * m - mtilde ^ 2 / (2 * Qtilde) -
@@ -764,7 +764,8 @@ theorem eos_of_zeroTemp_stationary {ℓ : ℝ → ℝ} (hℓ : ContDiff ℝ 1 �
   rw [(hasDerivAt_rsZeroTempFunctional_Qtilde _ _ _ _ _ _ _ _ _ _ _ _ hQ_pos.ne').deriv] at hQ_stat
   rw [(hasDerivAt_rsZeroTempFunctional_mtilde _ _ _ _ _ _ _ _ _ _ _ _ hQ_pos.ne').deriv]
     at hmt_stat
-  rw [(hasDerivAt_rsZeroTempFunctional_chitilde _ _ _ _ _ _ _ _ _ _ _ _).deriv] at hct_stat
+  rw [(hasDerivAt_rsZeroTempFunctional_chitilde _ _ _ _ _ _ _ _ _ _ _ _ hQ_pos.ne').deriv]
+    at hct_stat
   rw [(hasDerivAt_rsZeroTempFunctional_m hℓ α b s r σPos σNeg Qtilde chitilde mtilde χ m hχ_pos
     hσPos hσNeg hδ hmax_m hdiff_m hmeas_m hsup_int hB_int
     (fun y ↦ (hB_bound y).mono fun _ hz ↦ hz.1)).deriv] at hm_stat

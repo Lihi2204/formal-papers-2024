@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javier Pavez-Cornejo, "On the
    abelianization of certain groups of formal power series", arXiv:2407.14019,
-   https://arxiv.org/abs/2407.14019v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2407.14019v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -55,10 +55,10 @@ minimality of the odd-degree elementary generators `\pi(X + X^{2i+1})` in
 
 ## Source correspondence
 
-* Section 3.3.1, Proposition 3.3.3 (`arXiv:2407.14019v1`, lines 978–1015): generator orders,
+* Section 3.3.1, Proposition 3.3.3 (`arXiv:2407.14019v2`, lines 978–1015): generator orders,
   relations, and minimal generating independence in `JenningsAbelianization ℤ k` for `5 ≤ k`
   (`orderOf_piElem_of_mod_four_three` through `piElem_not_mem_closure_sdiff_of_mod_four_zero`).
-* Section 3.3.1, Theorem 3.3.4 (`\label{thm:tors}`, `arXiv:2407.14019v1`, lines 1021–1038): exact
+* Section 3.3.1, Theorem 3.3.4 (`\label{thm:tors}`, `arXiv:2407.14019v2`, lines 1021–1038): exact
   structure of `T(H_1(\mathcal{J}_k(\mathbb{Z})))` for `5 ≤ k` across the four residue classes
   modulo `4` (`torsionJenningsAbelianizationIntGeFiveMod{Three,Two,One,Zero}Equiv`).
 

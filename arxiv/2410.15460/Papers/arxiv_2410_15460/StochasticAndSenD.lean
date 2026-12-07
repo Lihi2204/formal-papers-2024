@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shahrad Mohammadzadeh, Juan David Guerra,
    Marco Bonizzato, Reihaneh Rabbany, Golnoosh Farnadi, "Hallucination Detox: Sensitivity
-   Dropout (SenD) for Large Language Model Training", arXiv:2410.15460 (v1),
+   Dropout (SenD) for Large Language Model Training", arXiv:2410.15460 (v5),
    https://arxiv.org/abs/2410.15460, DOI: https://doi.org/10.18653/v1/2025.acl-long.276.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 # Efficient EigenScore (EES) Stochastic Algorithm and Sensitivity Dropout (SenD)
 
 Formalization of Algorithm 1 (`alg:ees`), Appendix B.3 (`section:stochastic`), and Algorithm 2
-(`alg:send`) from Mohammadzadeh et al. (`arXiv:2410.15460v1`), proved under standard Lean axioms:
+(`alg:send`) from Mohammadzadeh et al. (`arXiv:2410.15460v5`), proved under standard Lean axioms:
 
 1. **Embedding standardization & spectral scaling**: Row-wise mean/standard-deviation normalization
    (`columnMean`, `columnStd`, `standardizeRows`), singular-value rescaling (`euclideanOpNorm`,
@@ -72,7 +72,7 @@ Formalization of Algorithm 1 (`alg:ees`), Appendix B.3 (`section:stochastic`), a
 
 Formalizes Section 3.3 (`alg:ees`, lines 272-307), Section 4 (`alg:send`, lines 423-445), and
 Appendix B.3 (`section:stochastic`, lines 706-724) of `main.tex`
-(`arXiv:2410.15460v1`).
+(`arXiv:2410.15460v5`).
 -/
 
 public section

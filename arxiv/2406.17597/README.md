@@ -1,5 +1,7 @@
 # Constructing Structured Tensor Priors for Bayesian Inverse Problems (`arXiv:2406.17597v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, lemmas, theorems, algorithms, and analytical
 examples of Kim Batselier, *Constructing structured tensor priors for Bayesian inverse problems*,
 `arXiv:2406.17597v1` (2024-06-25).

@@ -13,10 +13,12 @@ module
 public import PaperLib.FieldTheory.Finite.QuadraticInvolution
 public import PaperLib.NumberTheory.Kloosterman.WeilBound.SharpBound
 public import TauCeti.InformationTheory.Coding.Basic
-public import TauCeti.InformationTheory.Coding.Krawtchouk
+public import TauCeti.InformationTheory.Coding.EuclideanDual
+public import TauCeti.InformationTheory.Coding.Weight.Enumerator
 
 import PaperLib.NumberTheory.Kloosterman.WeilBound.ExtensionIdentity
 import Mathlib.FieldTheory.Finite.Trace
+import TauCeti.InformationTheory.Coding.Krawtchouk
 
 /-!
 # Preliminaries: Quadratic Finite-Field Extensions, Kloosterman Sums, and Pless Power Moments
@@ -49,7 +51,7 @@ This module formalizes Section 2 ("Preliminaries") of Mengzhen Zhao and Yanxun C
    - **Lemma 2.2**: the unit-circle character sum identity
      $\sum_{x \in \Delta} \chi(a x) = -K_t(a^2)$ for every $a \in \mathbb{F}_{p^t}^\times$ across
      all prime characteristics $p$ (`sum_deltaSet_stdAddChar_eq_neg_kloostermanSumCanonical`);
-   - **Lemma 2.3 (Carlitz--Waring expansion, `\cite[Theorem 5.46]{1997-L}`)**:
+   - **Lemma 2.3 (Carlitz--Waring expansion, Lidl--Niederreiter 1997, Theorem 5.46)**:
      $K_t(a) = -\sum_{i = 0}^{\lfloor t / 2 \rfloor} (-1)^{t - i} \frac{t}{t - i} \binom{t - i}{i}
      p^i (K_1(a))^{t - 2i}$ (`kloostermanSumCanonical_eq_carlitz_waring`);
    - **Lemma 2.4**: for every $a \in \mathbb{F}_q^\times$, there is a unique
@@ -93,23 +95,23 @@ This module formalizes Section 2 ("Preliminaries") of Mengzhen Zhao and Yanxun C
     `deltaSet`, `gammaSet`, `orderOf_betaOfGen`, `orderOf_pow_add_one`,
     `deltaSet_eq_image_betaOfGen`, `deltaSet_eq_image_gammaSet`,
     `existsUnique_subfieldFt_mul_gammaSet`, `kloostermanSumCanonical`.
-  - `\label{bound}` (Lemma 2.1, lines 112--114): `norm_kloostermanSumCanonical_le`.
-  - `\label{equl}` (Lemma 2.2, lines 120--140):
+  - Lemma 2.1 (lines 112--114): `norm_kloostermanSumCanonical_le`.
+  - Lemma 2.2 (lines 120--140):
     `sum_deltaSet_stdAddChar_eq_neg_kloostermanSumCanonical`.
   - Lemma 2.3 (lines 153--155): `kloostermanSumCanonical_eq_carlitz_waring`,
     `kloostermanSum_comp_trace_eq_carlitz_waring`.
-  - `\label{tanpan}` (Lemma 2.4, lines 160--162):
+  - Lemma 2.4 (lines 160--162):
     `existsUnique_mem_gammaSet_tracetm_mul_eq_zero`, `gammaTraceZeroRep`.
-  - `\label{Pless}` (Lemma 2.5, lines 164--169): `pless_power_moment_zero`,
+  - Lemma 2.5 (lines 164--169): `pless_power_moment_zero`,
     `pless_power_moment_one`.
-  - `\label{character}` (Lemma 2.6, lines 171--177): `sum_addChar_mul_eq_ite`.
+  - Lemma 2.6 (lines 171--177): `sum_addChar_mul_eq_ite`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_10051
 
@@ -327,7 +329,7 @@ theorem ne_zero_of_mem_deltaSet [Fintype Fq] [DecidableEq Fq] {p t : ℕ}
   exact zero_ne_one h1
 
 /-- Membership in `gammaSet α p t`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_gammaSet_iff [DecidableEq Fq] {α : Fq} {p t : ℕ} {v : Fq} :
     v ∈ gammaSet α p t ↔ ∃ j < p ^ t + 1, α ^ j = v := by
   simp [gammaSet]
@@ -953,9 +955,9 @@ theorem waring_pow_add_pow (α β : ℂ) {t : ℕ} (ht : 1 ≤ t) :
   rw [add_comm 1 m]
   exact (hmain m).1
 
-/-- **Carlitz--Waring explicit polynomial expansion** (`\cite[Theorem 5.46]{1997-L}`) for any
-finite field extension $E / F$ of degree $t \ge 1$, nontrivial additive character $\psi$ on $F$,
-and $a, b \in F^\times$:
+/-- **Carlitz--Waring explicit polynomial expansion** (Lidl--Niederreiter 1997, Theorem 5.46)
+for any finite field extension $E / F$ of degree $t \ge 1$, nontrivial additive character $\psi$ on
+$F$, and $a, b \in F^\times$:
 \[
   K_E(\psi \circ \mathrm{Tr}_{E/F}; a, b) =
     -\sum_{i = 0}^{\lfloor t / 2 \rfloor}
@@ -999,7 +1001,7 @@ theorem kloostermanSum_comp_trace_eq_carlitz_waring
     (Fintype.card F : ℂ) ^ i) * hsign
 
 /-- **Lemma 2.3 (Carlitz--Waring formula for $K_t(a)$ over $\mathbb{F}_{p^t}$,
-`\cite[Theorem 5.46]{1997-L}`)**: for any $a \in \mathbb{F}_p^\times$ and $t \ge 1$
+Lidl--Niederreiter 1997, Theorem 5.46)**: for any $a \in \mathbb{F}_p^\times$ and $t \ge 1$
 (note: `main.tex` line 154 prints $a \in F_q^*$ as a typographical slip for $a \in F_p^*$,
 the domain of $K_1(a)$ in Lidl--Niederreiter Theorem 5.46),
 \[
@@ -1125,7 +1127,7 @@ theorem gammaTraceZeroRep_pow_sub_one_mem_deltaSet
   pow_sub_one_mem_deltaSet hq
     (ne_zero_of_mem_gammaSet ht hα (gammaTraceZeroRep_spec ht hq hα ha).1)
 
-/-- **Lemma 2.5 (`\label{Pless}`, first Pless power moment)**: for any linear code $C$ over
+/-- **Lemma 2.5 (first Pless power moment)**: for any linear code $C$ over
 $\mathbb{F}_p$ of length $n = |\iota|$ and dimension $k$,
 \[
   \sum_{j = 0}^n A_j(C) = p^k.
@@ -1138,7 +1140,7 @@ theorem pless_power_moment_zero {ι : Type*} [Fintype ι] {p : ℕ} [Fact p.Prim
   change Nat.card C = p ^ Module.finrank (ZMod p) C
   rw [Module.natCard_eq_pow_finrank (K := ZMod p) (V := C), Nat.card_zmod]
 
-/-- **Lemma 2.5 (`\label{Pless}`, second Pless power moment)**: for any linear code $C$ over
+/-- **Lemma 2.5 (second Pless power moment)**: for any linear code $C$ over
 $\mathbb{F}_p$ of length $n = |\iota|$ and dimension $k \ge 1$,
 \[
   \sum_{j = 0}^n j A_j(C) = p^{k - 1}(p n - n - A_1^\perp).

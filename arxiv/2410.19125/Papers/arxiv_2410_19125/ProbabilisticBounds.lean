@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renat Sergazinov, Armeen Taeb, Irina
    Gaynanova, "A spectral method for multi-view subspace learning using the product of
-   projections", arXiv:2410.19125 (v1), https://arxiv.org/abs/2410.19125. Original paper
+   projections", arXiv:2410.19125 (v2), https://arxiv.org/abs/2410.19125. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 /-!
 # High-Probability Perturbation and Subspace Estimation Bounds
 
-Formalizes Theorem `thm:probabilistic` from `arXiv:2410.19125v1` (`paper_arxiv_R1.tex:276-290`
+Formalizes Theorem `thm:probabilistic` from `arXiv:2410.19125v2` (`paper_arxiv_R1.tex:276-290`
 and `supplement1_technical_details_v0_arxiv_R1.tex:261-321`).
 
 ## Main declarations

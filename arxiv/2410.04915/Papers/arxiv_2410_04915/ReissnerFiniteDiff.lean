@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Milan Jirasek, Martin Horak, Emma La Malfa
    Ribolla, Chiara Bonvissuto, "Shear-flexible geometrically exact beam element based on finite
-   differences", arXiv:2410.04915 (v2), https://arxiv.org/abs/2410.04915v2, DOI:
+   differences", arXiv:2410.04915 (v3), https://arxiv.org/abs/2410.04915v3, DOI:
    https://doi.org/10.1016/j.cma.2024.117671. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -37,7 +37,7 @@ shear-flexible, Kirchhoff, Euler elastica, and rigid segments), rigid-body trans
 rigid-offset segment reduction, and second-order local truncation error bounds under standard Lean
 axioms for Milan Jirásek, Martin Horák, Emma La Malfa Ribolla, and Chiara Bonvissuto,
 *Shear-flexible geometrically exact beam element based on finite differences*
-(`arXiv:2410.04915v2`).
+(`arXiv:2410.04915v3`).
 
 ## Main declarations
 
@@ -75,7 +75,7 @@ axioms for Milan Jirásek, Martin Horák, Emma La Malfa Ribolla, and Chiara Bonv
 
 ## Formalization Notes
 
-* **Section 4.4, line 1732 (`arXiv:2410.04915v2`)**: In the rigid-segment shortcut update for the
+* **Section 4.4, line 1732 (`arXiv:2410.04915v3`)**: In the rigid-segment shortcut update for the
   distributed-load moment resultant `M_{pi}`, the trigonometric factors multiplying `P_{x, i-1/2}`
   and `P_{z, i-1/2}` are printed as `m(ξ_{i-1/2}) + P_{x, i-1/2} cos φ_{i-1} + P_{z, i-1/2}
   sin φ_{i-1}`. Substituting `Δx = Δξ_R cos φ_{i-1}` and `Δz = -Δξ_R sin φ_{i-1}` (lines 1722–1723)

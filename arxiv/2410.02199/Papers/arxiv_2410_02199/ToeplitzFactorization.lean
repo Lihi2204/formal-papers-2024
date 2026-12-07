@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
   Title: Deep Koopman-layered Model with Universal Property Based on Toeplitz Matrices
   Authors: Yuka Hashimoto, Tomoharu Iwata
-  Source: https://arxiv.org/abs/2410.02199 (arXiv:2410.02199v1)
+  Source: https://arxiv.org/abs/2410.02199 (arXiv:2410.02199v3)
   Copyright: Copyright (c) 2025 Yuka Hashimoto, Tomoharu Iwata (retained under CC BY 4.0)
   Source license: CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)
   Disclaimer: Provided without warranties (https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -25,7 +25,7 @@ import Mathlib.Order.PiLex
 # Multi-Index Toeplitz Factorization, Lie Generation, and Generator Family Surjectivity
 
 This module establishes the linear-algebraic and Lie-theoretic foundations of universality for the
-deep Koopman-layered model of Hashimoto–Iwata (`arXiv:2410.02199v1`), strictly inside
+deep Koopman-layered model of Hashimoto–Iwata (`arXiv:2410.02199v3`), strictly inside
 `namespace Papers.«arxiv-2410.02199»`.
 
 ## Main declarations
@@ -52,7 +52,7 @@ deep Koopman-layered model of Hashimoto–Iwata (`arXiv:2410.02199v1`), strictly
 
 ## Formalization notes
 
-In `prop:toeplitz` (`arXiv:2410.02199v1`, L462–464), the literal factor-count bound
+In `prop:toeplitz` (`arXiv:2410.02199v3`, L462–464), the literal factor-count bound
 `R = ⌊|N|/2⌋ + 1` (quoted from 1D generic-rank bounds) fails for singular `3 × 3` matrices
 (`R = 2`): `prop_toeplitz_counterexample` exhibits `B = E_{1,2} + E_{2,1}` on
 `N = {![1], ![2], ![3]}` (`0 ∉ N`), which cannot be written as `A₁ * A₂` for Toeplitz `A₁, A₂`.

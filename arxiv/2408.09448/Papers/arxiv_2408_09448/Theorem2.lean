@@ -20,7 +20,7 @@ three-term non-cancellation `a_i α_i^n + b_j β_j^m + c_k γ_k^ℓ ≠ 0` (`\eq
 the forward dichotomy `theorem2_three_recurrence_sum_dichotomy` (via Propositions 5.2–5.3), the
 exact bidirectional characterization `theorem2_three_recurrence_iff`, and Remarks 2.3, 5.4, and
 5.5 of Darsana N and S. S. Rout, *"Zeros and $S$-units in sums of terms of recurrence sequences in
-function fields"* (`arXiv:2408.09448v1`), all under standard Lean axioms.
+function fields"* (`arXiv:2408.09448v2`), all under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ function fields"* (`arXiv:2408.09448v1`), all under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09448v1`):
+* `main.tex` (`arXiv:2408.09448v2`):
   * Section 2, Theorem 2.2 (`\label{thm2}`) and Subsection 5.1:
     `theorem2_three_recurrence_sum_dichotomy`, `theorem2_three_recurrence_iff`.
   * Section 2, Remark 2.3 (`\label{rem3}`): `remark2_3_threeTerm_cancellation_example`.

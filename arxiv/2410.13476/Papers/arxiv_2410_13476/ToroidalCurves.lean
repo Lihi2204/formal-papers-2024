@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: C. L. Dinkova, R. P. Encheva, A. A. Ali,
-   "Focal Curves of Closed Toroidal Curves", arXiv:2410.13476 (v1),
+   "Focal Curves of Closed Toroidal Curves", arXiv:2410.13476 (v2),
    https://arxiv.org/abs/2410.13476. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Closed Toroidal Curves and the Toroidal Helix
 
 This module formalizes Section 5.1 (Closed toroidal curves) and Section 5.2 (A helical curve over
-torus) of Dinkova, Encheva, and Ali (`arXiv:2410.13476v1`), under standard Lean axioms.
+torus) of Dinkova, Encheva, and Ali (`arXiv:2410.13476v2`), under standard Lean axioms.
 
 ## Main declarations
 

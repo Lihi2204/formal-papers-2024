@@ -1,5 +1,7 @@
 # On a Family of Einstein-Like Walker Metrics (`arXiv:2410.06445v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 Issa Allassane Kaboye, Mamadou Ciss, and Abdoul Salam Diallo, *"On a family of Einstein like Walker
 metrics"* (`arXiv:2410.06445v1`).

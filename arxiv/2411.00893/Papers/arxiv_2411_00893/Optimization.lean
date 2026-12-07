@@ -46,7 +46,7 @@ standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-* Delay estimation `\eqref{eq:parameter estimates}` (`SBD.tex:578`): the formula
+* Delay estimation Eq. (4.12) (`SBD.tex:578`): the formula
   $\tau_{\mathbf{r}}[k] = -\frac{\tau}{2\pi}\mathrm{Im}(\log u_k)$ under the principal logarithm
   branch $\mathrm{Im}(\log z) \in (-\pi, \pi]$ fails for every $\tau > 0$ and every
   $\tau_{\mathbf{r}}[k] \in [\tau/2, \tau)$ (`delay_log_estimate_false`). The sharp repair

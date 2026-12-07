@@ -1,5 +1,7 @@
 # Conformal Transformation of Kernels: A Geometric Perspective on Text Classification (`arXiv:2406.00499v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ioana Rădulescu, Alexandra Băicoianu, and Adela Mihai, *Conformal Transformation of Kernels: A Geometric Perspective on Text Classification* (`arXiv:2406.00499v1`, DOI `10.22190/FUMI250126019R`, *Facta Universitatis, Series: Mathematics and Informatics* Vol. 41, No 2 (2026)).
 
 ## Formalization Notes

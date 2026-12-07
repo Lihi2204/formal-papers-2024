@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Debankur Mukherjee, Adam
-   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v1),
+   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v2),
    https://arxiv.org/abs/2411.08355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,33 +25,30 @@ This module formalizes per-round alternating-minimization accuracy, finite-horiz
 instance-independent asymptotic competitive ratios (bounded, unbounded, and Network Crawl),
 logarithmic `ε`-scaling, and `K_t → ∞` trajectory convergence to decoupled ROBD from:
 Neelkamal Bhuyan, Debankur Mukherjee, and Adam Wierman, *Optimal Decentralized Smoothed Online
-Convex Optimization*, arXiv:2411.08355v1.
+Convex Optimization*, arXiv:2411.08355v2.
 
-## Source correspondence (`main.tex`, `arXiv:2411.08355v1`)
+## Source correspondence (`main.tex`, `arXiv:2411.08355v2`)
 
-* Section `\ref{subsec:acord}`, Theorem `\ref{main_thm:CR}` (`\eqref{eqn:Kt_value}`,
-  `main.tex:205-216`) and Appendix `\ref{appendix_ssec: ACORD_CR}` (`\eqref{eqn12}`,
-  `main.tex:1606-1686`): `acordCrFactor`, `acordCrFactor_le_two_mul_add_one`,
+* Section 3.1, Theorem 3.1 (Eq. (3.1), `main.tex:205-216`) and Appendix E.2
+  (`main.tex:1606-1686`): `acordCrFactor`, `acordCrFactor_le_two_mul_add_one`,
   `tendsto_acordCrFactor`, `acord_round_accuracy`, `totalCost_acord_bounded_le_optTotalCost`,
   `hasAsymptoticCR_acord_bounded`.
-* Section `\ref{subsec:acord}`, Remark `\ref{remark: error_term_decay}` (`main.tex:217-222`):
+* Section 3.1, Remark 3.2 (`main.tex:217-222`):
   `acordCrEpsDelta`, `acordCrEpsKt`, `acordCrEpsSteps`, `acordCrEpsKt_bigO_log_inv_eps`,
   `acord_cr_within_eps_of_steps`.
-* Section `\ref{sec: main_results}`, Corollary `\ref{corr: acord_asym_opt}` (`main.tex:243-247`):
+* Section 3.2, Corollary 3.5 (`main.tex:243-247`):
   `robdPotential_coupledF_min_le`, `norm_coupledF_min_sub_le`, `existsUnique_isDecoupledRobdSeq`,
   `tendsto_acord_trajectory_of_tendsto_K`, `tendsto_totalCost_acord_of_tendsto_K`.
-* Section `\ref{sec: main_results}` ("Handling Unbounded Costs and Space",
-  `\eqref{eqn: K_t_value_unbounded}`, Sub-routine `\ref{alg:consensus}`, `main.tex:267-295`):
+* Section 3.4 ("Handling Unbounded Costs and Space", `main.tex:267-295`, Sub-routine 1):
   `totalCost_acord_unbounded_le_optTotalCost`, `totalCost_acord_networkCrawl_le_optTotalCost`,
   `hasAsymptoticCR_acord_unbounded`.
 
 ## Formalization Notes
 
-* In `\eqref{eqn: K_t_value_unbounded}` (`main.tex:272`), `\max_i (\mu_i + \lambda_1^i)` is
-  omitted from the numerator, while Sub-routine `\ref{alg:consensus}` (`main.tex:288`) uses `32`
-  instead of `128`; `acordKtUnbounded_paper_typo_counterexample` shows both strictly
-  underestimate `acordKt` at `F_0 = N (M_f + M_s^2 / 2)`. Using `acordKtUnboundedSteps` restores
-  the Theorem `\ref{main_thm:CR}` guarantee.
+* In the unbounded `K_t` formula (`main.tex:272`), `max_i (μ_i + λ_1^i)` is omitted from the
+  numerator, while Sub-routine 1 (`main.tex:288`) uses `32` instead of `128`;
+  `acordKtUnbounded_paper_typo_counterexample` shows both strictly underestimate `acordKt` at
+  `F_0 = N (M_f + M_s^2 / 2)`. Using `acordKtUnboundedSteps` restores the Theorem 3.1 guarantee.
 -/
 
 public section
@@ -289,9 +286,9 @@ theorem acord_round_accuracy (horient : G.IsGraphOrientation src tgt) {T : ℕ} 
   have harg : 32 * β * l * F0 * maxMuPlusRobdLambda μ /
       ((1 / (2 * (T : ℝ) ^ 2)) ^ 2 * (σ * minRobdLambda μ) ^ 2) =
       (T : ℝ) ^ 4 * 128 * β * l * F0 * maxMuPlusRobdLambda μ / (σ * minRobdLambda μ) ^ 2 := by
-    by_cases hden : (σ * minRobdLambda μ) ^ 2 = 0
-    · simp only [hden, mul_zero, div_zero]
-    · field_simp [hT_pos.ne', hden]; ring
+    have hden : (σ * minRobdLambda μ) ^ 2 ≠ 0 := by
+      have := minRobdLambda_pos hμ; positivity
+    field_simp [hT_pos.ne', hden]; ring
   have hk' : 1 + Nat.ceil (Real.log (32 * β * l * F0 * maxMuPlusRobdLambda μ /
         ((1 / (2 * (T : ℝ) ^ 2)) ^ 2 * (σ * minRobdLambda μ) ^ 2)) /
       Real.log (4 * β * l / (4 * β * l - σ))) ≤ k := by

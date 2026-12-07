@@ -36,8 +36,10 @@ Lean axioms without assuming `[Subsingleton P]`:
   separation showing `extAxTfo` is independent of `GPCI + {ExtAx, ABS}` yet cut-free in `GTNF`.
 - `pureQuantWitnessSeq`, `pureQuantWitnessSeq_def`, `gci_proves_pureQuantWitness`,
   `gci_nfExtAxAbs_proves_pureQuantWitness`, `gci_nfTennant_proves_pureQuantWitness`,
-  `not_gtnf_proves_pureQuantWitness`, `not_gtnfPrime_proves_pureQuantWitness`:
-  separation showing pure quantification keeps `∃ x (x = V)` unprovable in `GTNF` and `GTNF'`.
+  `gsnf_proves_pureQuantWitness`, `not_gtnf_proves_pureQuantWitness`,
+  `not_gtnfPrime_proves_pureQuantWitness`:
+  separation showing pure quantification keeps `∃ x (x = V)` unprovable in `GTNF` and `GTNF'`
+  (in contrast to `GCI` and `GSNF`).
 -/
 
 public section
@@ -68,7 +70,7 @@ theorem gtnf_proves_extAxInstance_univ (memPred : P) (hmem : ar memPred = 2) :
       ⟨0, {extAxInstanceFormula memPred hmem (.param 0) (.tfo 0 (.eq (.bvar 0) (.bvar 0)))}⟩ := by
   have ht₀ : LocallyClosedTerm (P := P) (ar := ar) (.tfo 0 (.eq (.bvar 0) (.bvar 0))) := by
     rw [locallyClosedTerm_def]; simp [freeBVarsTerm, freeBVarsFormula]
-  exact ⟨gtnf_extAxInstance_tfo_cutFree (.param 0) 0 (locallyClosedTerm_param 0) ht₀
+  exact ⟨gtnfExtAxInstanceTfoCutFree (.param 0) 0 (locallyClosedTerm_param 0) ht₀
     (isStratified_eq_bvar_self memPred hmem 0)⟩
 
 mutual
@@ -500,7 +502,8 @@ private theorem s1Eval_sound (memPred : P) (hmem : ar memPred = 2)
         exact ⟨_, Multiset.mem_cons_self _ _, hv₂⟩
       · exact ⟨ψ₂, Multiset.mem_cons_of_mem hΔ', hv₂⟩
     · exact ⟨ψ₁, Multiset.mem_cons_of_mem hΔ, hv₁⟩
-  | allLF h | allRF h | exLF h | exRF h | strict h | refPrime h | refN h | oneLL h | ext h
+  | allLF h | allRF h | exLF h | exRF h | strict h | refPrime h | refN h | twoLLRestricted h
+  | oneLL h | ext h
   | av h | extAV h | witnessParam h | tennantFreeR h | tennantFreeE1 h | tennantFreeE2 h
   | tennantFreeE3 h | tennantFreeL1 h | tennantFreeL2 h | tennantFreeL3 h | tennantClassR h
   | tennantClassL1 h | tennantClassL2 h | quineEqR h | quineEqL h | nfAbsL h | nfAbsR h
@@ -562,6 +565,13 @@ theorem gci_nfTennant_proves_pureQuantWitness (memPred : P) (hmem : ar memPred =
     CutFreeProves (GCI.withAxioms {s | nfTennantAxioms memPred hmem s})
       pureQuantWitnessSeq :=
   gci_extra_proves_pureQuantWitness _
+
+/-- Cut-free derivability of `pureQuantWitnessSeq` in `GSNF` (in contrast to `GTNF`/`GTNF'`). -/
+theorem gsnf_proves_pureQuantWitness (memPred : P) (hmem : ar memPred = 2) :
+    CutFreeProves (GSNF memPred hmem) pureQuantWitnessSeq := by
+  have hlc : LocallyClosedTerm (.tfo 0 (.eq (.bvar 0) (.bvar 0)) : TFOTerm P ar) := by
+    rw [locallyClosedTerm_def]; simp [freeBVarsTerm, freeBVarsFormula]
+  exact gsnf_proves_exists_eq_cutFree 1 (.tfo 0 (.eq (.bvar 0) (.bvar 0))) hlc
 
 mutual
   private noncomputable def s2EvalTerm (memPred : P) (hmem : ar memPred = 2)
@@ -997,7 +1007,8 @@ private theorem s2Eval_sound (memPred : P) (hmem : ar memPred = 2)
           · exact hΓ ψ h'
       · exact ⟨ψ₂, hΔ₂, hv₂⟩
     · exact ⟨ψ₁, hΔ₁, hv₁⟩
-  | allLF h | allRF h | exLF h | exRF h | strict h | refPrime h | refN h | twoLL h | oneLL h
+  | allLF h | allRF h | exLF h | exRF h | strict h | refPrime h | refN h | twoLL h
+  | twoLLRestricted h | oneLL h
   | ext h | av h | extAV h | witnessParam h | tennantFreeR h | tennantFreeE1 h
   | tennantFreeE2 h | tennantFreeE3 h | tennantFreeL1 h | tennantFreeL2 h | tennantFreeL3 h
   | tennantClassR h | tennantClassL1 h | tennantClassL2 h | trRule h | eRule h

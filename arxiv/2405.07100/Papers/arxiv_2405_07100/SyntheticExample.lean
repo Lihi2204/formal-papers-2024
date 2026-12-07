@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basil M. Idrees, Shivangi Dubey Sharma,
    Ketan Rajawat, "Analysis of Decentralized Stochastic Successive Convex Approximation for
-   composite non-convex problems", arXiv:2405.07100 (v4), https://arxiv.org/abs/2405.07100.
+   composite non-convex problems", arXiv:2405.07100 (v2), https://arxiv.org/abs/2405.07100.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 # Synthetic Three-Node Non-Convex Stochastic Example
 
 This module formalizes the three-node synthetic decentralized stochastic non-convex optimization
-problem from Section IV of Idrees, Sharma, and Rajawat (`arXiv:2405.07100v4`, lines 600–656),
+problem from Section IV of Idrees, Sharma, and Rajawat (`arXiv:2405.07100v2`, lines 600–656),
 establishing its analytic, probabilistic, convexity, and network-spectral properties under
 standard Lean axioms:
 

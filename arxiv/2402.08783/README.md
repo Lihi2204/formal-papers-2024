@@ -1,11 +1,13 @@
-# Formalization of arXiv:2402.08783v1 — *Remarks on MacMahon's $q$-series*
+# Formalization of arXiv:2402.08783v2 — *Remarks on MacMahon's $q$-series*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Remarks on MacMahon's q-series*
 - **Author(s)**: Ken Ono and Ajit Singh
 - **Copyright**: Copyright © 2024 Ken Ono and Ajit Singh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.08783 (`arXiv:2402.08783v1`); Journal of Combinatorial Theory, Series A
+- **Source**: https://arxiv.org/abs/2402.08783 (`arXiv:2402.08783v2`); Journal of Combinatorial Theory, Series A
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -14,7 +16,7 @@
 
 This directory provides a `sorry`-free Lean 4 formalization under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) of Ken Ono and Ajit Singh, *Remarks on MacMahon's
-$q$-series* (`arXiv:2402.08783v1`), exported via
+$q$-series* (`arXiv:2402.08783v2`), exported via
 `Papers/arxiv_2402_08783.lean` (`namespace Papers.arxiv_2402_08783`).
 
 1. **Reusable Part-Multiplicity & Overpartition Modules (`PaperLib.Combinatorics`)**:
@@ -60,7 +62,7 @@ $q$-series* (`arXiv:2402.08783v1`), exported via
 
 ## Source-to-Lean Correspondence
 
-| Paper Item (`arXiv:2402.08783v1`) | Primary Lean Module(s) | Key Declarations |
+| Paper Item (`arXiv:2402.08783v2`) | Primary Lean Module(s) | Key Declarations |
 | :--- | :--- | :--- |
 | Eq. (1.1), Eq. (1.2), and $A_0 \dots A_5$ (Section 1) | `PartMultiplicity/*`, `ThreeColorPartitions.lean` | `Nat.Partition.partMultSeries_zero`, `Nat.Partition.partMultSeries_eq_tsum`, `Nat.Partition.tsum_strictChain_div_eq_partMultSeriesEval`, `Nat.Partition.tsum_strictChain_mul_pow_eq_partMultSeriesEval`, `hasSum_partMultSeries_pnat`, `partMultSeries_low_coeffs` |
 | $A_1(q)$, $A_2(q)$ divisor sums (Section 1) | `DivisorSums.lean`, `ThreeColorPartitions.lean` | `Nat.Partition.partMultSeries_one`, `Nat.Partition.partMultSeriesEval_one`, `eight_mul_partMultSeries_two`, `partMultSeries_two_eq_one_eighth_mk`, `eight_mul_partMultSeriesEval_two`, `partMultSeriesEval_two_eq_one_eighth_tsum`, `errata_line213_constant_term`, `errata_line214_missing_q_pow_not_summable` |
@@ -89,7 +91,7 @@ $q$-series* (`arXiv:2402.08783v1`), exported via
 
 ## Formalization Notes
 
-During formalization of the introductory displays in Section 1 of `arXiv:2402.08783v1`
+During formalization of the introductory displays in Section 1 of `arXiv:2402.08783v2`
 (`main.tex`, lines 213–214), two minor typographical slips in the displayed expansions of
 $A_1(q)$ and $A_2(q)$ were identified. Neither affects any theorem or proof in the paper;
 both are recorded below together with their compiling Lean 4 witnesses (proved under standard

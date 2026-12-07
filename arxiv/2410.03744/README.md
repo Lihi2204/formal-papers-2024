@@ -1,20 +1,22 @@
 # `arxiv-2410.03744`: Coval Description of Numerical Ranges and Secondary Values
 
-Formalization in Lean 4 of Petr Blaschke, *"Coval description of the boundary of a numerical range and the secondary values of a matrix"*, `arXiv:2410.03744v1` (`math.HO`), compiled from `covalnumrange3rev.tex`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Petr Blaschke, *"Coval description of the boundary of a numerical range and the secondary values of a matrix"*, `arXiv:2410.03744v3` (`math.HO`), compiled from `covalnumrange3rev.tex`.
 
 ## Source & Attribution
 
 - **Title**: *Coval description of the boundary of a numerical range and the secondary values of a matrix*
 - **Author(s)**: Petr Blaschke
 - **Copyright**: Copyright © 2025 Petr Blaschke (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.03744 (`arXiv:2410.03744v1`); arXiv math.HO (2025)
+- **Source**: https://arxiv.org/abs/2410.03744 (`arXiv:2410.03744v3`); arXiv math.HO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all compiled definitions, lemmas, propositions, theorems, corollaries, examples, and open-problem constructions/disproofs in `covalnumrange3rev.tex` (`arXiv:2410.03744v1`) inside `namespace Papers.arxiv_2410_03744` using canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`Matrix.numericalRange`, `Matrix.normalityDepartureSq`, `Matrix.exists_mem_unitaryGroup_isUpperTriangular`, `PaperLib.Analysis.Matrix.NumericalRangeTwo`, `TauCeti.LinearAlgebra.Matrix.Charpoly.Newton`). Minor typographical and edge-case discrepancies in the preprint are documented with disproof theorems and sharp repairs in [Formalization Notes](#formalization-notes).
+This formalization covers all compiled definitions, lemmas, propositions, theorems, corollaries, examples, and open-problem constructions/disproofs in `covalnumrange3rev.tex` (`arXiv:2410.03744v3`) inside `namespace Papers.arxiv_2410_03744` using canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`Matrix.numericalRange`, `Matrix.normalityDepartureSq`, `Matrix.exists_mem_unitaryGroup_isUpperTriangular`, `PaperLib.Analysis.Matrix.NumericalRangeTwo`, `TauCeti.LinearAlgebra.Matrix.Charpoly.Newton`). Minor typographical and edge-case discrepancies in the preprint are documented with disproof theorems and sharp repairs in [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
@@ -70,21 +72,21 @@ This formalization covers all compiled definitions, lemmas, propositions, theore
 
 ## Formalization Notes
 
-Confirmed discrepancies between compiled claims in `covalnumrange3rev.tex` (`arXiv:2410.03744v1`, Petr Blaschke) and their exact mathematical statements. Each item is accompanied in `Papers.arxiv_2410_03744` by a standard-Lean-axioms disproof theorem on canonical matrices/coordinates and a proved sharp repair.
+Confirmed discrepancies between compiled claims in `covalnumrange3rev.tex` (`arXiv:2410.03744v3`, Petr Blaschke) and their exact mathematical statements. Each item is accompanied in `Papers.arxiv_2410_03744` by a standard-Lean-axioms disproof theorem on canonical matrices/coordinates and a proved sharp repair.
 
-1. **Non-degeneracy constant in Proposition 1 (`covalnumrange3rev.tex:155-161`, `arXiv:2410.03744v1`)**
+1. **Non-degeneracy constant in Proposition 1 (`covalnumrange3rev.tex:155-161`, `arXiv:2410.03744v3`)**
    - *Printed claim*: States that for every $2 \times 2$ complex matrix $A$ with eigenvalues $a, b$, $\partial W(A)$ satisfies $|z - a| + |z - b| = C$ for some $C > 0$.
    - *Discrepancy*: For scalar multiples of the identity ($A = cI$), $W(A) = \{c\}$ has boundary $\{c\}$ and $a = b = c$, forcing $C = 0$.
    - *Disproof*: [`n2prop_strict_pos_counterexample`](Papers/arxiv_2410_03744/CopolarAndGreedy.lean) witnesses $A = 0 \in M_2(\mathbb{C})$.
    - *Repair*: [`n2prop_ellipse`](Papers/arxiv_2410_03744/CopolarAndGreedy.lean) proves $|z - a| + |z - b| = C := \sqrt{\Delta_{\mathrm{F}}^2(A) + |a - b|^2} \ge 0$ unconditionally and $C > 0$ whenever $A$ is not a scalar multiple of the identity.
 
-2. **Eigenvalue collinearity and missing $|z|^2$ terms in Example `A₀` and Proposition 2 (`covalnumrange3rev.tex:205-210, 356-376`, L373, `arXiv:2410.03744v1`)**
+2. **Eigenvalue collinearity and missing $|z|^2$ terms in Example `A₀` and Proposition 2 (`covalnumrange3rev.tex:205-210, 356-376`, L373, `arXiv:2410.03744v3`)**
    - *Printed claim*: In §2, asserts $x = \frac{13 r(c)^2 - r(b)^2 - 27 r(a)^2 + 15}{90}$ and $y = \frac{r(b)^2 - 9 r(a)^2 - 4 r(c)^2 + 12}{36}$ for the eigenvalues $a = 1+i, b = 5-i, c = -1+2i$ of $A_0$.
    - *Discrepancy*: The three poles satisfy $b + 2c - 3a = 0$ ($\mathbb{R}$-collinear), so Lemma 1 yields $x - |z|^2/6$ and $y - |z|^2/3$ rather than $x$ and $y$ (the $|z|^2$ terms cancel only when solving for affine combinations summing to $1$ on non-collinear poles). Also note Proposition 2 (`covalnumrange3rev.tex:205-210`) states "linearly independent eigenvalues"; geometrically, as Remark (`covalnumrange3rev.tex:347-355`) notes, the sharp condition for three-pole oval triangulation is non-collinearity (`¬ Collinear ℝ ({a, b, c} : Set ℂ)`).
    - *Disproof*: [`A0_eigenvalues_collinear`](Papers/arxiv_2410_03744/OvalsAndTriangulation.lean) and [`example_L373_disproof`](Papers/arxiv_2410_03744/OvalsAndTriangulation.lean).
    - *Repair*: [`example_L373_exact_identity`](Papers/arxiv_2410_03744/OvalsAndTriangulation.lean) proves the exact shifted identities, and [`proposition_P2`](Papers/arxiv_2410_03744/ThreeByThreeCases.lean) proves Proposition 2 on the primal Kippenhahn curve [`kippenhahnCurve`](Papers/arxiv_2410_03744/KippenhahnDualBase.lean) (and $\partial W(A)$) via [`primalKippenhahnPoly`](Papers/arxiv_2410_03744/PrimalKippenhahnPoly.lean) under `A.charpoly.roots = {a, b, c}` and `¬ Collinear ℝ ({a, b, c} : Set ℂ)`.
 
-3. **Typographical errors in §3.1 ellipse and cardioid calculations (`covalnumrange3rev.tex:551-552, 568, 587, 591`, `arXiv:2410.03744v1`)**
+3. **Typographical errors in §3.1 ellipse and cardioid calculations (`covalnumrange3rev.tex:551-552, 568, 587, 591`, `arXiv:2410.03744v3`)**
    - *Printed claims*:
      - L551–552 prints $a_1 b_2 - a_2 b_2$ in the linear $x$ and $y$ coefficients of the ellipse singular-solution quadric (instead of $a_1 b_2 - a_2 b_1$).
      - L568 prints $p(a) = \frac{a_1 - \alpha a_1 - \beta}{\sqrt{1 + \alpha^2}}$ along $y = \alpha x + \beta$ (instead of $\frac{a_2 - \alpha a_1 - \beta}{\sqrt{1 + \alpha^2}}$).
@@ -92,37 +94,37 @@ Confirmed discrepancies between compiled claims in `covalnumrange3rev.tex` (`arX
    - *Disproofs*: [`ellipse_singularQuadric_sign_disproof`](Papers/arxiv_2410_03744/CovalsAndConics.lean), [`ellipse_lineSolution_pedalCoord_disproof`](Papers/arxiv_2410_03744/CovalsAndConics.lean), and [`cardioid_slopeCubic_disproof`](Papers/arxiv_2410_03744/CovalsAndConics.lean).
    - *Repairs*: [`ellipse_singularSolution_quadric`](Papers/arxiv_2410_03744/CovalsAndConics.lean), [`lineSolution_pedalCoord_slope`](Papers/arxiv_2410_03744/CovalsAndConics.lean), and [`cardioidSlopePoly_eq`](Papers/arxiv_2410_03744/CovalsAndConics.lean) / [`cardioid_of_singularSolution`](Papers/arxiv_2410_03744/CovalsAndConics.lean).
 
-4. **Cross-term sign in §3.3 parabola quadric (`covalnumrange3rev.tex:983`, `arXiv:2410.03744v1`)**
+4. **Cross-term sign in §3.3 parabola quadric (`covalnumrange3rev.tex:983`, `arXiv:2410.03744v3`)**
    - *Printed claim*: Prints the leading quadratic terms of $Q^2 - 4PR$ as $\cos^2\varphi\, y^2 + 2\cos\varphi\sin\varphi\, x y + \sin^2\varphi\, x^2 + \dots$.
    - *Discrepancy*: For $P = L + \cos\varphi(x - a_1)$, $Q = \cos\varphi(y - a_2) + \sin\varphi(x - a_1)$, $R = L + \sin\varphi(y - a_2)$, expanding $Q^2 - 4PR$ gives $-2\cos\varphi\sin\varphi\, x y$ (which equals $(\cos\varphi\, y - \sin\varphi\, x)^2$).
    - *Disproof*: [`parabola_quadric_crossTerm_disproof`](Papers/arxiv_2410_03744/CovalsAndConics.lean).
    - *Repair*: [`parabola_discriminant_eq`](Papers/arxiv_2410_03744/CovalsAndConics.lean).
 
-5. **Non-normality and invertibility hypotheses in Corollary 5 and Proposition 9 (§4.4 Centroid Proposition) (`covalnumrange3rev.tex:1779, 1783, 1787, 2008-2027`, `arXiv:2410.03744v1`)**
+5. **Non-normality and invertibility hypotheses in Corollary 5 and Proposition 9 (§4.4 Centroid Proposition) (`covalnumrange3rev.tex:1779, 1783, 1787, 2008-2027`, `arXiv:2410.03744v3`)**
    - *Printed claims*: Corollary 5 (L1787) and Proposition 9 (the §4.4 Centroid Proposition, L2008–2013) state that the centroid of the secondary values $\chi_j$ belongs to $W(A)$ without assuming $t_1(A) \ne 0$ (non-normality); L1779 and L1783 also write $A^{-1}$ formulas without assuming $\det A \ne 0$ or $t_1(A) \ne 0$. (In L2027, the proof also prints a minor index typo $r = j$ where $r = l$ is intended and used in L2032.)
    - *Discrepancy*: When $A$ is normal ($t_1(A) = 0$), the secondary polynomial [`secondaryPoly`](Papers/arxiv_2410_03744/Defs.lean) vanishes identically, so every complex number is a root and an arbitrary secondary-value centroid need not lie in $W(A)$.
    - *Disproofs*: [`centroid4by4_normal_disproof`](Papers/arxiv_2410_03744/FourByFourCases.lean) ($A = 0 \in M_4(\mathbb{C})$) and [`secondaryValue_centroid_normal_disproof`](Papers/arxiv_2410_03744/SecondaryValues.lean) ($A = 0 \in M_3(\mathbb{C})$).
    - *Repairs*: [`eval_secondaryPoly_fin_four_quadratic`](Papers/arxiv_2410_03744/FourByFourCases.lean) (unconditional polynomial form), [`eval_secondaryPoly_fin_four_inv`](Papers/arxiv_2410_03744/FourByFourCases.lean) and [`coval_fin_four_covalpa4`](Papers/arxiv_2410_03744/FourByFourCases.lean) ($\det A \ne 0$ and $\neg \mathrm{IsStarNormal}\, A$), [`centroid_mem_numericalRange_fin_four`](Papers/arxiv_2410_03744/FourByFourCases.lean) and [`secondaryValue_centroid_mem_numericalRange`](Papers/arxiv_2410_03744/SecondaryValues.lean) (under $\neg \mathrm{IsStarNormal}\, A$).
 
-6. **Off-diagonal $1/4$ scaling factors in two-ellipse block examples (`covalnumrange3rev.tex:1906, 1914-1921, 1942`, `arXiv:2410.03744v1`)**
+6. **Off-diagonal $1/4$ scaling factors in two-ellipse block examples (`covalnumrange3rev.tex:1906, 1914-1921, 1942`, `arXiv:2410.03744v3`)**
    - *Printed claims*: For the $4 \times 4$ block matrix with $2 \times 2$ blocks having superdiagonal entries $a, b > 0$, L1906 writes $\det(p(A)) = (p(\lambda_1)p(\lambda_2) - a^2)(p(\lambda_3)p(\lambda_4) - b^2)$, L1914–1917 uses tangent conditions $p(\lambda_3)p(\lambda_4) = b^2$ and $p(\lambda_1)p(\lambda_2) = a^2$, and L1942 writes $t_1(A) p(\chi_+) p(\chi_-) = 4 a^2 b^2 (\alpha - 1) + \gamma_2 / 4$.
    - *Discrepancy*: A $2 \times 2$ block with off-diagonal entry $a$ defines an ellipse $p(\lambda_1)p(\lambda_2) = a^2 / 4$ (semi-minor axis $a / 2$), not $a^2$. Thus under the literal matrix entries $(a, b)$, $\det(p(A)) = (p(\lambda_1)p(\lambda_2) - a^2/4)(p(\lambda_3)p(\lambda_4) - b^2/4)$, the scaled tangent conditions $p(\lambda_3)p(\lambda_4) = \alpha b^2 / 4$ yield $t_1(A) p(\chi_+) p(\chi_-) = \frac{a^2 b^2 (\alpha - 1)}{4} + \frac{\gamma_2}{4}$, and the literal equations L1906, L1914–1921, and L1942 fail. Replacing the matrix entries $(a, b)$ by $(2a, 2b)$ yields semi-minor axes $(a, b)$ and makes L1906, L1914–1921, and L1942 exact.
    - *Disproofs*: [`twoellipsenumrange_L1906_disproof`](Papers/arxiv_2410_03744/FourByFourCases.lean), [`twoellipsenumrange_L1914_disproof`](Papers/arxiv_2410_03744/FourByFourCases.lean), and [`twoellipsenumrangea_L1942_disproof`](Papers/arxiv_2410_03744/FourByFourCases.lean).
    - *Repairs*: [`det_pedalMatrix_twoEllipseMatrix`](Papers/arxiv_2410_03744/FourByFourCases.lean), [`twoellipsenumrangea_exact_identity`](Papers/arxiv_2410_03744/FourByFourCases.lean), [`twoellipsenumrange_innerConicLine_of_tangent`](Papers/arxiv_2410_03744/FourByFourCases.lean), and [`twoellipsenumrangea_exact_identity_doubled`](Papers/arxiv_2410_03744/FourByFourCases.lean).
 
-7. **Remainder sign, piecewise $\gamma_2$ formula, and $b = 0, 1/2$ counterexamples in §5 Example $A(b)$ (`covalnumrange3rev.tex:2151, 2159, 2161`, `arXiv:2410.03744v1`)**
+7. **Remainder sign, piecewise $\gamma_2$ formula, and $b = 0, 1/2$ counterexamples in §5 Example $A(b)$ (`covalnumrange3rev.tex:2151, 2159, 2161`, `arXiv:2410.03744v3`)**
    - *Printed claims*: L2151 writes $\det(p(A(b))) = p^4 - \frac{2|b|^2 + 4}{4} p(\chi_+)p(\chi_-) - \frac{\gamma_2}{16}$ with $\gamma_2 = 4 - (b+\bar b)^2 + |b|^4$ (L2159), concluding $\gamma_2 \ge 0$ and $\gamma_2 = 0 \iff b = \pm \sqrt{2}$ (L2161).
    - *Discrepancy*: First, the sign of $\gamma_2 / 16$ in L2151 is $+\gamma_2 / 16$ (consistent with Corollary 5), not $-\gamma_2 / 16$. Second, choosing the principal square-root sign $\pm\sqrt{b^2 + \bar b^2 - 4}$ in $\chi_\pm$ requires a piecewise formula for $\gamma_2$: when $(\Re b)^2 - (\Im b)^2 < 2$, $\gamma_2(b) = 2 - (2\Re b)^2 + |b|^4 + \frac{6(\Re b)^2 - 2(\Im b)^2 - 4}{2 + |b|^2}$ rather than $4 - (2\Re b)^2 + |b|^4$. In particular, for $b = 0$, $\gamma_2(0) = 0$ (not $4$), so $A(0)$ is also 2-normal and non-binormal despite $0 \ne \pm\sqrt{2}$ and $\chi_+ \ne \chi_-$; and for $b = 1/2$, $\gamma_2(1/2) = -7/144 < 0$, refuting $\gamma_2 \ge 0$. (Also note a minor index typo at L2193 printing $p(\lambda_1)\cdots p(\lambda_5)$ where $n = 7$ requires $p(\lambda_1)\cdots p(\lambda_7)$; the right-hand side of L2193 is the true $7 \times 7$ determinant.)
    - *Disproof*: [`example_Ab_erratum_disproof`](Papers/arxiv_2410_03744/OpenProblems.lean), [`refereeMatrix_zero_isTwoNormal_not_isBinormal`](Papers/arxiv_2410_03744/OpenProblems.lean), [`refereeGamma₂_half_neg`](Papers/arxiv_2410_03744/TwoNormalAndExamples.lean), and [`not_forall_refereeGamma₂_nonneg`](Papers/arxiv_2410_03744/TwoNormalAndExamples.lean).
    - *Repair*: [`det_pedalMatrix_refereeMatrix`](Papers/arxiv_2410_03744/OpenProblems.lean), [`refereeMatrix_sqrt_two_isTwoNormal_not_isBinormal`](Papers/arxiv_2410_03744/OpenProblems.lean), and [`det_pedalMatrix_refereeMatrix_half`](Papers/arxiv_2410_03744/TwoNormalAndExamples.lean).
 
-8. **Supporting-line positive definiteness in §5 "Missing case of Theorem 2" (`covalnumrange3rev.tex:2088, 2094`, `arXiv:2410.03744v1`)**
+8. **Supporting-line positive definiteness in §5 "Missing case of Theorem 2" (`covalnumrange3rev.tex:2088, 2094`, `arXiv:2410.03744v3`)**
    - *Printed claims*: For $A = \begin{pmatrix} \lambda & b^* \\ 0 & D \end{pmatrix}$ with $c \ne 0$, $\lambda = \frac{c^* D c}{c^* c} \in W(D)$, and $b = (\lambda I - D) c \ne 0$, L2088 and L2094 claim that $p(D)$ is positive definite at least for supporting lines of $\partial W(A)$, so $b^* \mathrm{adj}(p(D)) b > 0$ and $\det(p(A)) \ne p(\lambda)\det(p(D))$.
    - *Discrepancy*: A supporting line $(p, \theta)$ of $\partial W(A)$ yields only $p(A) \ge 0$ and hence $p(D) \ge 0$, which can still be singular when $\partial W(D)$ meets the line $p(w) = 0$. At such a shared supporting line, $p(D)$ fails to be positive definite, $b^* \mathrm{adj}(p(D)) b$ can vanish, and $\det(p(A)) = p(\lambda)\det(p(D)) = 0$.
    - *Disproof*: [`missing_case_T2_supportLine_disproof`](Papers/arxiv_2410_03744/MissingCaseT2.lean) witnesses $D = \mathrm{diag}(0, 1, 2)$, $c = (0, 1, 1)$, $\lambda = 3/2$, $b = (0, 1/2, -1/2)$, and $(p, \theta) = (0, -\pi/2)$ at $0 \in \partial W(A)$.
    - *Repair*: [`posDef_pedalMatrix_iff_forall_numericalRange`](Papers/arxiv_2410_03744/MissingCaseT2.lean), [`det_pedalMatrix_blockUpperMatrix_ne_iff`](Papers/arxiv_2410_03744/MissingCaseT2.lean), and [`missing_case_T2_det_ne`](Papers/arxiv_2410_03744/MissingCaseT2.lean) establish the sharp strict-separation criterion $\forall w \in W(D),\, p(w) > 0$ (equivalent to $p(D) > 0$) and the exact non-vanishing condition $b^* \mathrm{adj}(p(D)) b \ne 0$.
 
-9. **Boundedness and line-vs-segment hypotheses in §3.3 `p(a)p(b) = -L` and `p(a)p(b) = 0` (`covalnumrange3rev.tex:923-929`, `arXiv:2410.03744v1`)**
+9. **Boundedness and line-vs-segment hypotheses in §3.3 `p(a)p(b) = -L` and `p(a)p(b) = 0` (`covalnumrange3rev.tex:923-929`, `arXiv:2410.03744v3`)**
    - *Printed claims*: Asserts unconditionally for $L > 0$ that $p(a)p(b) = -L$ corresponds to a hyperbola, and that the singular solution of $p(a)p(b) = 0$ is just the line segment $[a, b]$.
    - *Discrepancy*: For every line $(p, \theta)$, $p(a)p(b) \ge -|a - b|^2/4$, so $p(a)p(b) = -L$ has quadric discriminant $16 L(|a - b|^2 - 4L) > 0$ (a hyperbola) only when $0 < 4L < |a - b|^2$; when $4L = |a - b|^2$ the quadric degenerates to a double perpendicular bisector, and when $4L > |a - b|^2$ the real quadric and pedal solution set are empty. Moreover, algebraic slope elimination for $p(a)p(b) = 0$ yields the entire affine line through $a$ and $b$ (strictly larger than $[a, b]$ when $a \ne b$); isolating $[a, b]$ uses the supporting inequality $p(a)p(b) \le 0$ on lines through $z$.
    - *Disproofs*: [`hyperbola_degenerate_of_le`](Papers/arxiv_2410_03744/HyperbolaAndDegenerateCovals.lean), [`pedalCoord_mul_ne_neg_of_lt`](Papers/arxiv_2410_03744/HyperbolaAndDegenerateCovals.lean), and [`singularSolution_zero_strictly_larger_than_segment`](Papers/arxiv_2410_03744/HyperbolaAndDegenerateCovals.lean).

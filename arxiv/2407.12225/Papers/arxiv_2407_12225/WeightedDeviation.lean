@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saber Jafarpour, Zishun Liu, Yongxin Chen,
-   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v1),
-   https://arxiv.org/abs/2407.12225v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v2),
+   https://arxiv.org/abs/2407.12225v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 Formalizes Sections V-D (`\eqref{sys: Pss}`, `\eqref{sys: Pds}`, `\eqref{eq: P weighted sto vib}`),
 V-E (`\eqref{eq: exam tight}` and comparison to `ltiGaussianRadius`), and Section VI (weighted
-ellipsoid `\delta`-PRS) of `arXiv:2407.12225v1`.
+ellipsoid `\delta`-PRS) of `arXiv:2407.12225v2`.
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ ellipsoid `\delta`-PRS) of `arXiv:2407.12225v1`.
 
 ## Source correspondence & errata
 
-`main.tex` (`arXiv:2407.12225v1`): Sections V-D, V-E, and VI.
+`main.tex` (`arXiv:2407.12225v2`): Sections V-D, V-E, and VI.
 Errata: None.
 -/
 

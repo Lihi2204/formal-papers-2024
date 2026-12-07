@@ -1,11 +1,12 @@
 # Formalization of arXiv:2402.15846 — *Investigations on a Riemannian manifold with a semi-symmetric non-metric connection and gradient solitons*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Krishnendu De, Uday Chand De, and Aydin Gezer, *Investigations on a Riemannian manifold with a semi-symmetric non-metric connection and gradient solitons* ([arXiv:2402.15846v1](https://arxiv.org/abs/2402.15846v1); *Kragujevac Journal of Mathematics* 49(3) (2025), 387–400)
 - **Source**: `main.tex`
-- **Root umbrella**: `Papers/arxiv_2402_15846.lean` (`Papers.arxiv_2402_15846`)
 - **Reusable Riemannian foundations**:
   - `PaperLib.Geometry.Riemannian.NonMetricConnection` (general-dimension Agashe–Chafle semi-symmetric non-metric connections, Ricci operator `Q`, `(1, 3)` Weyl conformal curvature tensor `C`, curvature/Ricci/scalar/projective relations, parallel-generator specializations, and non-existence of constant `∇̂`-sectional curvature)
-- **Axiom & Verification Status**: `0` errors, `0` warnings, `0` `sorry`s, proved under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`).
+- **Axiom & Verification Status**: `0` errors, `0` warnings, `0` `sorry`s, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
@@ -20,7 +21,7 @@ The notes below record statement and derivation discrepancies identified during 
   Because $\mathcal{S}(U, V) = \widehat{\mathcal{S}}(U, V) - 2\psi(U)\psi(V)$, taking the metric trace yields $r = \widehat{r} - 2$, i.e., $\widehat{r} = r + 2$ rather than $r - 2$. Substituting $r = \widehat{r} - 2$ into `b16` shifts the coefficients in `b17` by $-2$:
   $$\widehat{Q}U = \left(\frac{\widehat{r}}{2} - 1\right) U - \left(\frac{\widehat{r}}{2} - 3\right) \psi(U) \xi.$$
 - **Counterexample and formalization**:
-  - Counterexample: `Papers.arxiv_2402_15846.counterexample_b10_b17_euclid3` (`Counterexamples.lean`) on Euclidean three-space $\mathbb{R}^3$ with unit parallel $\xi = e_0$ ($r = 0$, $\widehat{r} = 2 \neq -2$, and $\widehat{Q}(e_1) = 0 \neq 2 e_1$), and `Papers.arxiv_2402_15846.counterexample_b10_example1` on the Section 3 manifold $N^3$ ($r = -6$, $\widehat{r} = 0 \neq -8$).
+  - Counterexample: `Papers.arxiv_2402_15846.counterexample_b10_b17_euclid3` (`Counterexamples.lean`) on Euclidean three-space $\mathbb{R}^3$ with unit parallel $\xi = e_0$ ($r = 0$, $\widehat{r} = 2 \neq -2$, and $\widehat{Q}(e_1) = 0 \neq 2 e_1$). Additionally, `Papers.arxiv_2402_15846.counterexample_b10_example1` checks Section 3's manifold $N^3$ (where $\xi = k_3$ is not Levi-Civita parallel, with $r = -6$ and $\widehat{r} = 0 \neq -8$).
   - Amended statements: `Papers.arxiv_2402_15846.scalarCurvature_ssnmc_dim_three` and `Papers.arxiv_2402_15846.ricciOperator_ssnmc_dim_three` (`Preliminaries.lean`).
 
 ### 2. Conformal Curvature Difference Formula (`b22`, lines 245–249)
@@ -38,11 +39,11 @@ The notes below record statement and derivation discrepancies identified during 
 
 - **Source statements (`arXiv:2402.15846v1`, Sections 1 and 4–7)**:
   - Section 1 introduces the gradient Ricci (`a4`, line 95), Yamabe (`a6`, line 112), Einstein (`a7`, line 118), and $m$-quasi Einstein (`a8`, line 123) soliton equations in terms of the covariant Hessian $(\widehat{\nabla}^2 f)(U, V) = (\widehat{\nabla}_U df)(V)$.
-  - Sections 4–7 rewrite those equations in operator form for $\widehat{\nabla}_U Df$ (`c1` at line 407, `4.1` at line 467, `5.1` at line 537, and `6.2` at line 608, where `6.2` also reverses the sign of $\lambda$ from $-\lambda g$ in `a8` to $+\lambda U$).
+  - Sections 4–7 rewrite those equations in operator form for $\widehat{\nabla}_U Df$ (`c1` at line 407, `4.1` at line 467, `5.1` at line 537, and `6.2` at line 608).
 - **Note**:
   Because $\widehat{\nabla}$ is non-metric (`b2`, line 139), $(\widehat{\nabla}^2 f)(U, V) = \mathrm{Hess}(f)(U, V) - \psi(V) df(U)$ whereas $g(\widehat{\nabla}_U Df, V) = \mathrm{Hess}(f)(U, V) + \psi(Df) g(U, V)$. Thus the tensor and operator formulations differ whenever $df \neq 0$.
 - **Counterexample and formalization**:
-  - Counterexamples: `Papers.arxiv_2402_15846.counterexample_gradientRicciSoliton_tensor_euclid3`, `Papers.arxiv_2402_15846.counterexample_gradientYamabeSoliton_op_euclid3`, `Papers.arxiv_2402_15846.counterexample_gradientEinsteinSoliton_tensor_euclid3`, and `Papers.arxiv_2402_15846.counterexample_gradientMQuasiEinsteinSoliton_op_euclid3` (`Counterexamples.lean`), each providing a smooth non-constant linear potential $f$ on Euclidean three-space with unit parallel $\xi = e_0$ satisfying one formulation while failing the other.
+  - Counterexamples: `Papers.arxiv_2402_15846.counterexample_gradientRicciSoliton_tensor_euclid3`, `Papers.arxiv_2402_15846.counterexample_gradientYamabeSoliton_op_euclid3`, `Papers.arxiv_2402_15846.counterexample_gradientEinsteinSoliton_tensor_euclid3`, and `Papers.arxiv_2402_15846.counterexample_gradientMQuasiEinsteinSoliton_op_euclid3` (`Counterexamples.lean`), each providing a smooth non-constant linear potential $f$ on Euclidean three-space with unit parallel $\xi = e_0$ satisfying one formulation while failing the other (alongside non-trivial `df ≠ 0` operator- and tensor-form witnesses).
   - Repair: Both the operator-form (`IsGradient*Op`) and tensor-form (`IsGradient*Tensor`) equations are formalized and classified separately across `RicciYamabeSolitons.lean`, `EinsteinSolitons.lean`, and `QuasiEinsteinSolitons.lean`.
 
 ### 4. Gradient Ricci Solitons: Curvature Identity (`c3`, line 418), Potential Constancy (`c11`, line 451), and Constant Sectional Curvature (Theorem 4.1, label `tc1`, lines 456–459)
@@ -64,17 +65,17 @@ The notes below record statement and derivation discrepancies identified during 
   - From this identity, Theorem 5.1 (label `thm4.1`) deduces that either $N^3$ has constant scalar curvature or the soliton is trivial.
   - Corollary 5.1 (label `tccc1`) further deduces that either $N^3$ has constant sectional curvature or the soliton is trivial.
 - **Note**:
-  Deriving `4.3` from `4.1` omits the torsion term $-(\widehat{r} - \lambda)\widehat{T}(U, V)$. Directly from `4.1`, $\mathrm{grad}\,f$ is Levi-Civita parallel (hence Killing) and $d\widehat{r} = 0, dr = 0$, so Theorem 5.1 holds. However, in Corollary 5.1 (label `tccc1`), neither $\widehat{R}$ (whenever $\xi \neq 0$) nor $R$ (when $\widehat{r} = 2, r = 4$) has constant sectional curvature; replacing constant sectional curvature by Levi-Civita flatness ($R = 0$) yields a valid dichotomy.
+  Deriving `4.3` from `4.1` omits the torsion term $+(\widehat{r} - \lambda)\widehat{T}(U, V)$. Directly from `4.1`, $\mathrm{grad}\,f$ is Levi-Civita parallel (hence Killing) and $d\widehat{r} = 0, dr = 0$, so Theorem 5.1 holds. However, in Corollary 5.1 (label `tccc1`), neither $\widehat{R}$ (whenever $\xi \neq 0$) nor $R$ (when $r \neq 0$, i.e., $\widehat{r} \neq 2$, in particular when $r = 4, \widehat{r} = 6$) has constant sectional curvature; replacing constant sectional curvature by Levi-Civita flatness ($R = 0$) yields a valid dichotomy with $\mathrm{grad}\,f$ Killing (`corollary_5_1_gradientYamabeSolitonOp_killing`) or $\mathrm{grad}\,f = (\widehat{r} - \lambda)\xi$ (`corollary_5_1_gradientYamabeSolitonOp_repaired`), reducing to constant $f$ under $\widehat{r} = \lambda$ (`corollary_5_1_gradientYamabeSolitonOp_const_potential`).
 - **Counterexample and formalization**:
   - Counterexample: `Papers.arxiv_2402_15846.counterexample_gradientYamabeSoliton_op_euclid3` (`Counterexamples.lean`: $\mathbb{R}^3$ with $\xi = e_0$, $\lambda = 0$, $f(x) = 2x_0$, where `4.1` holds, $\widehat{r} = 2$, $f$ is non-constant, and $\widehat{R}$ does not have constant sectional curvature).
-  - Amended statements: `Papers.arxiv_2402_15846.theorem_5_1_gradientYamabeSolitonOp`, `Papers.arxiv_2402_15846.theorem_5_1_gradientYamabeSolitonTensor`, `Papers.arxiv_2402_15846.corollary_5_1_gradientYamabeSolitonOp_killing`, and `Papers.arxiv_2402_15846.corollary_5_1_gradientYamabeSolitonOp_repaired` (`RicciYamabeSolitons.lean`).
+  - Amended statements: `Papers.arxiv_2402_15846.theorem_5_1_gradientYamabeSolitonOp`, `Papers.arxiv_2402_15846.theorem_5_1_gradientYamabeSolitonTensor`, `Papers.arxiv_2402_15846.corollary_5_1_gradientYamabeSolitonOp_killing`, `Papers.arxiv_2402_15846.corollary_5_1_gradientYamabeSolitonOp_repaired`, and `Papers.arxiv_2402_15846.corollary_5_1_gradientYamabeSolitonOp_const_potential` (`RicciYamabeSolitons.lean`).
 
 ### 6. Gradient Einstein Solitons: Curvature Identity (`5.3`, lines 547–548) and Constant Sectional Curvature Conclusion (Theorem 6.1, label `thm5.1`, lines 590–593)
 
 - **Source statement (`arXiv:2402.15846v1`, Section 6, lines 534–593)**:
   Equation `5.3` omits the torsion term in $\widehat{R}(U, V)Df$, and Theorem 6.1 (label `thm5.1`) concludes that $N^3$ has either constant scalar curvature or constant sectional curvature with respect to $\widehat{\nabla}$.
 - **Note**:
-  As in Sections 4–5, differentiating `5.1` produces the torsion term $(\widehat{Q} - (\frac{\widehat{r}}{2} - \lambda)I)\widehat{T}(U, V)$, and $\widehat{R}$ never has constant sectional curvature when $\xi \neq 0$ is parallel. On a connected three-manifold with unit parallel $\xi$, `5.1` implies that $r$ and $\widehat{r} = r + 2$ are constant everywhere (either $r = 0, \widehat{r} = 2$ with $R = 0$, or $r = 4, \widehat{r} = 6$ with $\widehat{\nabla}$ Einstein and $\mathrm{grad}\,f = (1 - \lambda)\xi$).
+  As in Sections 4–5, differentiating `5.1` produces the torsion term $-\big(\widehat{Q} - (\frac{\widehat{r}}{2} - \lambda)I\big)\widehat{T}(U, V)$, and $\widehat{R}$ never has constant sectional curvature when $\xi \neq 0$ is parallel. On a connected three-manifold with unit parallel $\xi$, `5.1` implies that $r$ and $\widehat{r} = r + 2$ are constant everywhere (either $r = 0, \widehat{r} = 2$ with $R = 0$, or $r = 4, \widehat{r} = 6$ with $\widehat{\nabla}$ Einstein and $\mathrm{grad}\,f = (1 - \lambda)\xi$).
 - **Counterexample and formalization**:
   - Counterexample: `Papers.arxiv_2402_15846.counterexample_gradientEinsteinSoliton_tensor_euclid3` (`Counterexamples.lean`) and `CovariantDerivative.not_constantCurvature_semiSymmetricNonMetricConnection_of_parallel`.
   - Amended statements: `Papers.arxiv_2402_15846.gradientEinsteinSolitonOp_classification`, `Papers.arxiv_2402_15846.theorem_6_1_gradientEinsteinSolitonOp`, and `Papers.arxiv_2402_15846.theorem_6_1_gradientEinsteinSolitonTensor` (`EinsteinSolitons.lean`).
@@ -87,7 +88,7 @@ The notes below record statement and derivation discrepancies identified during 
   1. Expanding $\widehat{\nabla}_U \widehat{\nabla}_V Df - \widehat{\nabla}_V \widehat{\nabla}_U Df - \widehat{\nabla}_{[U, V]} Df$ from `6.2` adds $\lambda \widehat{T}(U, V) - \widehat{Q}(\widehat{T}(U, V))$ to the right-hand side of `6.1`.
   2. On a connected three-manifold with unit parallel $\xi$ and $m \neq 0$, `6.2` holds either when $\lambda = 2 > 0$ (expanding) or when $\mathrm{grad}\,f = c\xi$ for a nonzero constant $c$ satisfying $c = \lambda - 2 + c^2 / m$ and $r = 4 - 2c^2 / m$, which admits shrinking solutions ($\lambda < 0$) with $(2m + \widehat{r} - 2\lambda + 2) \neq 0$ and non-constant $\widehat{\nabla}$-sectional curvature.
 - **Counterexample and formalization**:
-  - Counterexample: `Papers.arxiv_2402_15846.counterexample_gradientMQuasiEinsteinSoliton_op_euclid3` (`Counterexamples.lean`) on Euclidean three-space $\mathbb{R}^3$ with unit parallel $\xi = e_0$, integer $m = 2 \neq 0$, $\lambda = -2 < 0$ (shrinking), and $f(x) = -2x_0$, where `6.2` holds everywhere, $2m + \widehat{r} - 2\lambda + 2 = 12 \neq 0$, $\widehat{R}_0(e_0, e_1)(\mathrm{grad}\,f(0)) = 2e_1 \neq -2e_1$ (counterexample to `6.1`), and $\widehat{R}$ has non-constant sectional curvature.
+  - Counterexample: `Papers.arxiv_2402_15846.counterexample_gradientMQuasiEinsteinSoliton_op_euclid3` (`Counterexamples.lean`) on Euclidean three-space $\mathbb{R}^3$ with unit parallel $\xi = e_0$, integer $m = 2 \neq 0$, $\lambda = -2 < 0$ (shrinking), and $f(x) = -2x_0$, where `6.2` holds everywhere, $2m + \widehat{r} - 2\lambda + 2 = 12 \neq 0$, $\widehat{R}_0(e_0, e_1)(\mathrm{grad}\,f(0)) = 2e_1 \neq 0$ (since $(\widehat{\nabla}_{e_1}\widehat{Q})(e_0) - (\widehat{\nabla}_{e_0}\widehat{Q})(e_1) = 2e_1$ cancels the $-2e_1$ gradient term on the right-hand side of `6.1`, disproving `6.1`), and $\widehat{R}$ has non-constant sectional curvature.
   - Amended statements: `Papers.arxiv_2402_15846.repaired_lemma_7_1_curvature_mgradient`, `Papers.arxiv_2402_15846.repaired_theorem_7_1_gradientMQuasiEinsteinSolitonOp`, and `Papers.arxiv_2402_15846.repaired_theorem_7_1_gradientMQuasiEinsteinSolitonTensor` (`QuasiEinsteinSolitons.lean`).
 
 ## Source & Attribution
@@ -98,7 +99,7 @@ The notes below record statement and derivation discrepancies identified during 
 - **Source**: [https://arxiv.org/abs/2402.15846v1](https://arxiv.org/abs/2402.15846v1) (`arXiv:2402.15846v1`, published in *Kragujevac Journal of Mathematics* 49(3) (2025), 387–400)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work is provided under CC BY 4.0 without representations or warranties of any kind (see Section 5 of the [CC BY 4.0 legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2402_15846.lean`, `Papers/arxiv_2402_15846/*.lean`, `README.md`, and `PaperLib/Geometry/Riemannian/NonMetricConnection.lean`) is an AI-generated adaptation translating and formalizing the mathematical definitions, examples, theorems, and repaired classifications of `arXiv:2402.15846v1` in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2402_15846/*.lean` and `README.md`, building on `PaperLib.Geometry.Riemannian.NonMetricConnection`) is an AI-generated adaptation translating and formalizing the mathematical definitions, examples, theorems, and repaired classifications of `arXiv:2402.15846v1` in Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Overview & Highlights
 
@@ -133,11 +134,10 @@ The notes below record statement and derivation discrepancies identified during 
 
 | Module | Lines |
 |:--- | ---: |
-| `Papers/arxiv_2402_15846/Preliminaries.lean` | 831 |
-| `Papers/arxiv_2402_15846/Example1.lean` | 990 |
-| `Papers/arxiv_2402_15846/RicciYamabeSolitons.lean` | 717 |
-| `Papers/arxiv_2402_15846/EinsteinSolitons.lean` | 510 |
-| `Papers/arxiv_2402_15846/QuasiEinsteinSolitons.lean` | 584 |
-| `Papers/arxiv_2402_15846/Counterexamples.lean` | 541 |
-| `Papers/arxiv_2402_15846.lean` | 119 |
-| **Total (`Papers/arxiv_2402_15846*`)** | **4,292** |
+| `Papers/arxiv_2402_15846/Preliminaries.lean` | 842 |
+| `Papers/arxiv_2402_15846/Example1.lean` | 993 |
+| `Papers/arxiv_2402_15846/RicciYamabeSolitons.lean` | 724 |
+| `Papers/arxiv_2402_15846/EinsteinSolitons.lean` | 519 |
+| `Papers/arxiv_2402_15846/QuasiEinsteinSolitons.lean` | 588 |
+| `Papers/arxiv_2402_15846/Counterexamples.lean` | 801 |
+| **Total (`Papers/arxiv_2402_15846/*.lean`)** | **4,467** |

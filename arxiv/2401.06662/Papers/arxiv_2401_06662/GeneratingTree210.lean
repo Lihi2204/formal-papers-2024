@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Toufik Mansour, Howard Skogman, Rebecca
-   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v2), https://arxiv.org/abs/2401.06662v2,
+   Smith, "Sorting inversion sequences", arXiv:2401.06662 (v6), https://arxiv.org/abs/2401.06662v6,
    DOI: https://doi.org/10.46298/dmtcs.14010. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Generating Tree and Catalytic Functional Equations for `𝐈(120, 201, 210)`
 
 Formalizes the generating tree `𝐓'` and catalytic power-series equations `(eqA1)`–`(eqA8)` in
-Section 4.1 of *Sorting inversion sequences* (`arXiv:2401.06662v2`)
+Section 4.1 of *Sorting inversion sequences* (`arXiv:2401.06662v6`)
 under standard Lean axioms.
 
 ## Main declarations
@@ -35,7 +35,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v2):
+Corresponds to `InvSeqFinal.tex` (arXiv:2401.06662v6):
 - Section 4.1, lines 733–773 (, Lemma 4.2): `pat210`, `gtA`, `gtB`,
   `subtreeIso_gtB_append_lt`, `subtreeIso_gtB_append_eq`, `subtreeIso_gtB_append_gt`,
   `succession_rule_gtA`, `succession_rule_gtB`.

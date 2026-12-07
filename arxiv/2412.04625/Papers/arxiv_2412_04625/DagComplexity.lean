@@ -60,23 +60,23 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 3.3 (`\label{subsec:dag}`, Remark 3):
+- Section 3.3 (`interacttfssample.tex:666–758`, Remark 3):
   `IsStrictActiveImproving`, `uloDigraph`, `minPiece_pieceMin_lt_of_transGen`,
   `isAcyclic_uloDigraph`, `subOutdeg`, `exists_directed_walk_to_sink_in_complement`,
   `not_exists_table4_unrepaired`, `table4RepairedProblem`, `uloDigraph_adj_table4Repaired_iff`,
   `induce_uloDigraph_table4Repaired_adj_iff`.
-- Section 3.4 (`\label{A2}`,
-  `\label{eq:cost_es_k}`–`\label{eq:ratio_perf}`): `IsIncreasingOracleCost`, `enumRunTime`,
-  `uloRunTime`, `constraintSet_union_recurrence`, `powerLawCost`, `gammaES`, `gammaULO`,
-  `perfRatio`, `normalizedPerfRatio`, `simLowerBoundGap`, `IsAbstractAssignFeasible`,
-  `exists_optimal_abstractAssignLP`.
-- Section 4.0 (biconvex simplex formulation and `\label{eq:evolution}`): `simplexBiconvexObj`,
-  `optVal_eq_iInf_simplexBiconvexObj`, `isMinOn_simplexBiconvexObj_single_of_mem_exactActiveSet`,
+- Section 3.4 (Assumption 2, Eq. (50)–(52), `interacttfssample.tex:764–906`):
+  `IsIncreasingOracleCost`, `enumRunTime`, `uloRunTime`, `constraintSet_union_recurrence`,
+  `powerLawCost`, `gammaES`, `gammaULO`, `perfRatio`, `normalizedPerfRatio`, `simLowerBoundGap`,
+  `IsAbstractAssignFeasible`, `exists_optimal_abstractAssignLP`.
+- Section 4.0 (biconvex simplex formulation and Eq. (55), `interacttfssample.tex:1039–1041`):
+  `simplexBiconvexObj`, `optVal_eq_iInf_simplexBiconvexObj`,
+  `isMinOn_simplexBiconvexObj_single_of_mem_exactActiveSet`,
   `isMinOn_simplexBiconvexObj_pieceMin`, `enumPermTrace`, `enumPermTrace_full_sweep`.
 
 ## Formalization Notes
 
-- Section 3.3, Table 4 (`\label{tab:dag_example}` in `arXiv:2412.04625v1`): row $i = 2$ lists
+- Section 3.3, Table 4 (`interacttfssample.tex:680–701` in `arXiv:2412.04625v1`): row $i = 2$ lists
   $f^{(4)}(x^*(2)) = 5/2$ while row $i = 4$ lists $\nu^{(4)} = 3$. Because
   $x^*(2) \in \mathcal{X} \cap \mathcal{D}^{([m])}$ and $\nu^{(4)}$ is the minimum of $f^{(4)}$
   over $\mathcal{X} \cap \mathcal{D}^{([m])}$, every instance must satisfy
@@ -85,10 +85,10 @@ proved under standard Lean axioms.
   $f^{(4)}(x^*(2)) = 61/20 \in (3, 16/5)$ yields a smooth linear nine-piece `(MS)` instance on
   $\Delta^9$ (`table4RepairedProblem`) matching all optimal values $\nu^{(i)}$, all $\rho$-active
   sets $\mathcal{A}_\rho(x^*(i))$ across $\rho \in [0, 1/10]$, and both digraphs
-  (`\label{fig:dag}` and `\label{fig:dag2}`).
+  (Figures 3 and 4, `interacttfssample.tex:705–754`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Function Relation
 open scoped Topology NNReal Pointwise InnerProductSpace
@@ -133,7 +133,8 @@ theorem isStrictActiveImproving_def {d n m : ℕ} [NeZero n] {P : MSProblem d n 
     (O : SubproblemOracle P) (ρ : ℝ) :
     IsStrictActiveImproving O ρ ↔
       ∀ i iPlus : Fin n, iPlus ∈ P.activeSet ρ (O.pieceMin i) → iPlus ≠ i →
-        O.pieceOpt iPlus < P.minPiece (O.pieceMin i) := Iff.rfl
+        O.pieceOpt iPlus < P.minPiece (O.pieceMin i) :=
+  by rfl
 
 /-- Logical characterization of `IsStrictActiveImproving`. -/
 @[simp, grind =]
@@ -141,7 +142,7 @@ theorem isStrictActiveImproving_iff {d n m : ℕ} [NeZero n] {P : MSProblem d n 
     {O : SubproblemOracle P} {ρ : ℝ} :
     IsStrictActiveImproving O ρ ↔
       ∀ i iPlus : Fin n, iPlus ∈ P.activeSet ρ (O.pieceMin i) → iPlus ≠ i →
-        O.pieceOpt iPlus < P.minPiece (O.pieceMin i) := Iff.rfl
+        O.pieceOpt iPlus < P.minPiece (O.pieceMin i) := by rfl
 
 /-- Candidate transition digraph $G([n], E)$ whose directed arcs $(i, i_+)$ record distinct
 $\rho$-active candidate transitions $i_+ \in \mathcal{A}_\rho(x^*(i)) \setminus \{i\}$. -/
@@ -152,19 +153,23 @@ def uloDigraph {d n m : ℕ} [NeZero n] {P : MSProblem d n m}
 /-- Definitional unfolding of `uloDigraph`. -/
 theorem uloDigraph_def {d n m : ℕ} [NeZero n] {P : MSProblem d n m}
     (O : SubproblemOracle P) (ρ : ℝ) :
-    uloDigraph O ρ = ⟨fun i iPlus ↦ iPlus ∈ P.activeSet ρ (O.pieceMin i) ∧ iPlus ≠ i⟩ := rfl
+    uloDigraph O ρ = ⟨fun i iPlus ↦ iPlus ∈ P.activeSet ρ (O.pieceMin i) ∧ iPlus ≠ i⟩ :=
+  by rfl
 
 /-- Adjacency characterization for `uloDigraph`. -/
 @[simp, grind =]
 theorem uloDigraph_adj {d n m : ℕ} [NeZero n] {P : MSProblem d n m}
     (O : SubproblemOracle P) (ρ : ℝ) (i iPlus : Fin n) :
-    (uloDigraph O ρ).Adj i iPlus ↔ iPlus ∈ P.activeSet ρ (O.pieceMin i) ∧ iPlus ≠ i := Iff.rfl
+    (uloDigraph O ρ).Adj i iPlus ↔ iPlus ∈ P.activeSet ρ (O.pieceMin i) ∧ iPlus ≠ i :=
+  by rfl
 
 /-- `uloDigraph O ρ` has no self-loops for any oracle `O` and tolerance `ρ`. -/
 theorem isLoopless_uloDigraph {d n m : ℕ} [NeZero n] {P : MSProblem d n m}
     (O : SubproblemOracle P) (ρ : ℝ) :
-    (uloDigraph O ρ).IsLoopless :=
-  fun _ h ↦ h.2 rfl
+    (uloDigraph O ρ).IsLoopless := by
+  intro _ h
+  rw [uloDigraph_adj O ρ] at h
+  exact h.2 rfl
 
 /-- Under `IsStrictActiveImproving O ρ`, every single directed arc $(i, j)$ in `uloDigraph O ρ`
 satisfies $F(x^*(j)) \le \nu^{(j)} < F(x^*(i)) \le \nu^{(i)}$. -/
@@ -237,7 +242,8 @@ theorem subOutdeg_def {d n m : ℕ} [NeZero n] {P : MSProblem d n m}
     (O : SubproblemOracle P) (ρ : ℝ) (W : Finset (Fin n)) (i : Fin n)
     [DecidablePred fun iPlus ↦ (uloDigraph O ρ).Adj i iPlus] :
     subOutdeg O ρ W i = (W.filter fun iPlus ↦ (uloDigraph O ρ).Adj i iPlus).card := by
-  rw [subOutdeg]; congr
+  let _ := O
+  dsimp [subOutdeg]; congr
 
 /-- Outdegree in the induced subdigraph `((uloDigraph O ρ).induce (W : Set (Fin n)))` coincides
 with `subOutdeg O ρ W`. -/
@@ -262,6 +268,7 @@ theorem subOutdeg_univ_eq_outDegree {d n m : ℕ} [NeZero n] {P : MSProblem d n 
     (O : SubproblemOracle P) (ρ : ℝ) (i : Fin n) :
     subOutdeg O ρ Finset.univ i = (uloDigraph O ρ).outDegree i := by
   classical
+  let _ := O
   rw [subOutdeg, Digraph.outDegree_eq_card_filter]
 
 /-- `subOutdeg O ρ W i = 0` holds iff `⟨i, hi⟩` is a sink in `(uloDigraph O ρ).induce W`. -/
@@ -433,10 +440,24 @@ noncomputable def table4RepairedMatrix (ρ : ℝ) (i j : Fin 9) : ℝ :=
 /-- Repaired nine-piece linear `(MS)` problem on the standard simplex $\mathcal{X} = \Delta^9
 \subseteq \mathbb{R}^9$ with $m = 1$ affine constraint $\langle \mathbf{1}_9, x \rangle - 1 \le 0$
 and linear pieces $f^{(j)}(x) = \sum_{i \in \mathrm{Fin}\,9} V(\rho)_{i, j} x_i$. -/
+@[expose]
 noncomputable def table4RepairedProblem (ρ : ℝ) : MSProblem 9 9 1 where
   baseSet := simplexSet 9
   piece j x := ∑ i : Fin 9, table4RepairedMatrix ρ i j * x i
   constraint _ x := ⟪onesVec 9, x⟫_ℝ - 1
+
+/-- Base set of `table4RepairedProblem ρ`. -/
+theorem table4RepairedProblem_baseSet (ρ : ℝ) :
+    (table4RepairedProblem ρ).baseSet = simplexSet 9 := by rfl
+
+/-- Piece evaluation of `table4RepairedProblem ρ`. -/
+theorem table4RepairedProblem_piece (ρ : ℝ) (j : Fin 9) (x : EuclideanSpace ℝ (Fin 9)) :
+    (table4RepairedProblem ρ).piece j x = ∑ i : Fin 9, table4RepairedMatrix ρ i j * x i := by
+  rfl
+
+/-- Constraint evaluation of `table4RepairedProblem ρ`. -/
+theorem table4RepairedProblem_constraint (ρ : ℝ) (k : Fin 1) (x : EuclideanSpace ℝ (Fin 9)) :
+    (table4RepairedProblem ρ).constraint k x = ⟪onesVec 9, x⟫_ℝ - 1 := by rfl
 
 /-- Every relaxed or full feasible set of `table4RepairedProblem ρ` coincides with `simplexSet 9`.
 -/
@@ -795,13 +816,15 @@ def IsIncreasingOracleCost {n : ℕ} (m : ℕ) (T : Fin n → ℕ → ℝ) : Pro
 /-- Definitional unfolding of `IsIncreasingOracleCost`. -/
 theorem isIncreasingOracleCost_def {n : ℕ} (m : ℕ) (T : Fin n → ℕ → ℝ) :
     IsIncreasingOracleCost m T ↔
-      (∀ i : Fin n, ∀ s : ℕ, 0 ≤ T i s) ∧ ∀ i : Fin n, StrictMonoOn (T i) (Set.Icc 0 m) := Iff.rfl
+      (∀ i : Fin n, ∀ s : ℕ, 0 ≤ T i s) ∧ ∀ i : Fin n, StrictMonoOn (T i) (Set.Icc 0 m) := by
+  rfl
 
 /-- Logical characterization of `IsIncreasingOracleCost`. -/
 @[simp, grind =]
 theorem isIncreasingOracleCost_iff {n m : ℕ} {T : Fin n → ℕ → ℝ} :
     IsIncreasingOracleCost m T ↔
-      (∀ i : Fin n, ∀ s : ℕ, 0 ≤ T i s) ∧ ∀ i : Fin n, StrictMonoOn (T i) (Set.Icc 0 m) := Iff.rfl
+      (∀ i : Fin n, ∀ s : ℕ, 0 ≤ T i s) ∧ ∀ i : Fin n, StrictMonoOn (T i) (Set.Icc 0 m) := by
+  rfl
 
 /-- Under `IsIncreasingOracleCost m T`, solving for a proper constraint subset $S \subsetneq [m]$
 takes strictly less time than solving for all $m$ constraints. -/
@@ -818,7 +841,7 @@ def enumRunTime (n m : ℕ) (T : Fin n → ℕ → ℝ) : ℝ :=
 
 /-- Definitional unfolding of `enumRunTime`. -/
 theorem enumRunTime_def (n m : ℕ) (T : Fin n → ℕ → ℝ) :
-    enumRunTime n m T = ∑ i : Fin n, T i m := rfl
+    enumRunTime n m T = ∑ i : Fin n, T i m := by rfl
 
 /-- Total running time $\sum_{i \in H_K} T^{(i)}(m) + \sum_{k=1}^K \sum_{i \in [n] \setminus H_k}
 T^{(i)}(|S_k|)$ of the upper-lower optimization procedure stopping after $K$ outer iterations. -/
@@ -832,7 +855,7 @@ theorem uloRunTime_def {n : ℕ} (K m : ℕ) (H : Fin (K + 1) → Finset (Fin n)
     (S : Fin K → Finset (Fin m)) (T : Fin n → ℕ → ℝ) :
     uloRunTime K m H S T =
       (∑ i ∈ H (Fin.last K), T i m) +
-        ∑ k : Fin K, ∑ i ∈ Finset.univ \ H k.succ, T i (S k).card := rfl
+        ∑ k : Fin K, ∑ i ∈ Finset.univ \ H k.succ, T i (S k).card := by rfl
 
 /-- When $H_0 = \emptyset$ and $H$ is monotone ($H_k \subseteq H_{k+1}$), the full-constraint cost
 $\sum_{i \in H_K} T^{(i)}(m)$ telescopes into the sum over per-iteration increments
@@ -879,7 +902,7 @@ noncomputable def powerLawCost (C r : ℝ) (s : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `powerLawCost`. -/
 theorem powerLawCost_def (C r : ℝ) (s : ℕ) :
-    powerLawCost C r s = C + (s : ℝ) ^ r := rfl
+    powerLawCost C r s = C + (s : ℝ) ^ r := by rfl
 
 /-- Positivity $0 < C + s^r$ for $C > 0$ and any $r \in \mathbb{R}$, $s \in \mathbb{N}$. -/
 theorem powerLawCost_pos {C : ℝ} (hC : 0 < C) (r : ℝ) (s : ℕ) :
@@ -905,7 +928,7 @@ noncomputable def gammaES (C r : ℝ) (m k : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `gammaES`. -/
 theorem gammaES_def (C r : ℝ) (m k : ℕ) :
-    gammaES C r m k = (k : ℝ) * (C + (m : ℝ) ^ r) := rfl
+    gammaES C r m k = (k : ℝ) * (C + (m : ℝ) ^ r) := by rfl
 
 /-- Closed-form running time $\Gamma_{\mathrm{ULO}}(K) = |H_K| \cdot (C + m^r) +
 \sum_{k=1}^K (n - |H_k|) \cdot (C + |S_k|^r)$ under the power-law cost model. -/
@@ -919,7 +942,7 @@ theorem gammaULO_def (C r : ℝ) (n m K : ℕ) (H : Fin (K + 1) → Finset (Fin 
     (S : Fin K → Finset (Fin m)) :
     gammaULO C r n m K H S =
       ((H (Fin.last K)).card : ℝ) * (C + (m : ℝ) ^ r) +
-        ∑ k : Fin K, ((n - (H k.succ).card : ℕ) : ℝ) * (C + ((S k).card : ℝ) ^ r) := rfl
+        ∑ k : Fin K, ((n - (H k.succ).card : ℕ) : ℝ) * (C + ((S k).card : ℝ) ^ r) := by rfl
 
 /-- Exact specialization `enumRunTime n m (fun _ ↦ powerLawCost C r) = gammaES C r m n`. -/
 @[simp]
@@ -952,7 +975,7 @@ noncomputable def perfRatio (C r : ℝ) (n m K : ℕ) (H : Fin (K + 1) → Finse
 /-- Definitional unfolding of `perfRatio`. -/
 theorem perfRatio_def (C r : ℝ) (n m K : ℕ) (H : Fin (K + 1) → Finset (Fin n))
     (S : Fin K → Finset (Fin m)) :
-    perfRatio C r n m K H S = gammaULO C r n m K H S / gammaES C r m n := rfl
+    perfRatio C r n m K H S = gammaULO C r n m K H S / gammaES C r m n := by rfl
 
 /-- For $n > 0$ and $C > 0$, $\Upsilon < 1$ holds iff $\Gamma_{\mathrm{ULO}}(K) <
 \Gamma_{\mathrm{ES}}(n)$. -/
@@ -976,7 +999,8 @@ theorem normalizedPerfRatio_def (C r : ℝ) (n m : ℕ) (PSet : Finset (Fin n))
     (S : ∀ i, Fin (K i) → Finset (Fin m)) :
     normalizedPerfRatio C r n m PSet K H S =
       (gammaES C r m n)⁻¹ *
-        ∑ iHat ∈ PSet, ((PSet.card : ℝ)⁻¹ * gammaULO C r n m (K iHat) (H iHat) (S iHat)) := rfl
+        ∑ iHat ∈ PSet, ((PSet.card : ℝ)⁻¹ * gammaULO C r n m (K iHat) (H iHat) (S iHat)) := by
+  rfl
 
 /-- `normalizedPerfRatio` equals the sample mean $|P|^{-1} \sum_{\hat{i} \in P} \Upsilon(\hat{i})$
 of individual performance ratios. -/
@@ -1017,7 +1041,7 @@ noncomputable def simLowerBoundGap {m : ℕ} (Ci S : Finset (Fin m)) (θBar : �
 theorem simLowerBoundGap_def {m : ℕ} (Ci S : Finset (Fin m)) (θBar : ℝ) :
     simLowerBoundGap Ci S θBar =
       min (1 - ((Ci ∩ S).card : ℝ) / (Ci.card : ℝ))
-        ((1 - (S.card : ℝ) / (m : ℝ)) ^ ((3 : ℝ) / 2)) * θBar := rfl
+        ((1 - (S.card : ℝ) / (m : ℝ)) ^ ((3 : ℝ) / 2)) * θBar := by rfl
 
 /-- When $\bar{\theta} \ge 0$, `simLowerBoundGap Ci S θBar` is nonnegative, and when $m > 0$,
 $\mathcal{C}(i)$ is nonempty, and $\mathcal{C}(i) \subseteq S$, the lower-bound gap vanishes
@@ -1096,7 +1120,7 @@ theorem isAbstractAssignFeasible_def {n : ℕ} (G : Digraph (Fin n)) (θ : Fin n
       (∀ i : Fin n, FVec i ≤ νVec i ∧ νVec i ≤ Λ) ∧
         (∀ i iPlus : Fin n, G.Adj i iPlus →
           νVec iPlus ≤ νVec i - θ i iPlus ∧ νVec iPlus ≤ FVec i - ξ) ∧
-        (∀ i : Fin n, G.outDegree i = 0 → νVec i = FVec i) := Iff.rfl
+        (∀ i : Fin n, G.outDegree i = 0 → νVec i = FVec i) := by rfl
 
 /-- Logical characterization of `IsAbstractAssignFeasible`. -/
 @[simp, grind =]
@@ -1106,7 +1130,7 @@ theorem isAbstractAssignFeasible_iff {n : ℕ} {G : Digraph (Fin n)} {θ : Fin n
       (∀ i : Fin n, FVec i ≤ νVec i ∧ νVec i ≤ Λ) ∧
         (∀ i iPlus : Fin n, G.Adj i iPlus →
           νVec iPlus ≤ νVec i - θ i iPlus ∧ νVec iPlus ≤ FVec i - ξ) ∧
-        (∀ i : Fin n, G.outDegree i = 0 → νVec i = FVec i) := Iff.rfl
+        (∀ i : Fin n, G.outDegree i = 0 → νVec i = FVec i) := by rfl
 
 /-- If `ξ > 0` and `(FVec, νVec)` is feasible for the value-assignment LP on `G`, then `G` must be
 acyclic. -/
@@ -1210,7 +1234,7 @@ def simplexBiconvexObj {d n m : ℕ} (P : MSProblem d n m)
 /-- Definitional unfolding of `simplexBiconvexObj`. -/
 theorem simplexBiconvexObj_def {d n m : ℕ} (P : MSProblem d n m)
     (x : EuclideanSpace ℝ (Fin d)) (q : EuclideanSpace ℝ (Fin n)) :
-    simplexBiconvexObj P x q = ∑ i : Fin n, q i * P.piece i x := rfl
+    simplexBiconvexObj P x q = ∑ i : Fin n, q i * P.piece i x := by rfl
 
 /-- Evaluating `simplexBiconvexObj` at `EuclideanSpace.single iPlus 1` selects `P.piece iPlus x`.
 -/
@@ -1218,6 +1242,7 @@ theorem simplexBiconvexObj_def {d n m : ℕ} (P : MSProblem d n m)
 theorem simplexBiconvexObj_single_one {d n m : ℕ} (P : MSProblem d n m)
     (x : EuclideanSpace ℝ (Fin d)) (iPlus : Fin n) :
     simplexBiconvexObj P x (EuclideanSpace.single iPlus (1 : ℝ)) = P.piece iPlus x := by
+  let _ := P
   simp [simplexBiconvexObj]
 
 /-- For every fixed $x$, `q ↦ simplexBiconvexObj P x q` is convex on `simplexSet n`. -/
@@ -1342,7 +1367,7 @@ theorem enumPermTrace_def {d n m : ℕ} [NeZero n] {P : MSProblem d n m}
     enumPermTrace O t ϱ k hk =
       ((Finset.univ.filter fun j : Fin n ↦ j.1 < k).sum (fun j ↦ t (ϱ j)),
         (Finset.univ.filter fun j : Fin n ↦ j.1 < k).inf'
-          ⟨⟨0, NeZero.pos n⟩, by simp [hk]⟩ (fun j ↦ O.pieceOpt (ϱ j))) := rfl
+          ⟨⟨0, NeZero.pos n⟩, by simp [hk]⟩ (fun j ↦ O.pieceOpt (ϱ j))) := by rfl
 
 /-- Along any permutation $\varrho$, the primal upper bound of `enumPermTrace` is monotonically
 nonincreasing in $k$ and bounded below by $F^* = \mathrm{optReal}$. -/
@@ -1381,6 +1406,6 @@ theorem enumPermTrace_full_sweep {d n m : ℕ} [NeZero n] {P : MSProblem d n m}
 theorem enumPermTrace_full_sweep_eq_of_perm {d n m : ℕ} [NeZero n] {P : MSProblem d n m}
     (O : SubproblemOracle P) (t : Fin n → ℝ) (ϱ₁ ϱ₂ : Equiv.Perm (Fin n)) :
     enumPermTrace O t ϱ₁ n (NeZero.pos n) = enumPermTrace O t ϱ₂ n (NeZero.pos n) := by
-  rw [enumPermTrace_full_sweep, enumPermTrace_full_sweep]
+  rw [enumPermTrace_full_sweep O t ϱ₁, enumPermTrace_full_sweep O t ϱ₂]
 
 end Papers.arxiv_2412_04625

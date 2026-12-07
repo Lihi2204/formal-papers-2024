@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mita Dimpho Ramabulana, "On the Existence
    of an Extremal Function for the Delsarte Extremal Problem", arXiv:2407.04410,
-   https://arxiv.org/abs/2407.04410v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2407.04410v5. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original

@@ -1,8 +1,10 @@
 # Memory Complexity of Estimating Entropy and Mutual Information (`arXiv:2406.06312`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-During Lean 4 formalization of Tomer Berg, Or Ordentlich, and Ofer Shayevitz, *Memory Complexity of Estimating Entropy and Mutual Information* (`EntropyPaper.tex`, `arXiv:2406.06312`), the following minor boundary conditions and formula slips in the compiled TeX were identified and repaired cleanly under standard Lean axioms, with accompanying formalized counterexamples:
+During Lean 4 formalization of Tomer Berg, Or Ordentlich, and Ofer Shayevitz, *Memory Complexity of Estimating Entropy and Mutual Information* (`EntropyPaper.tex`, `arXiv:2406.06312v3`), the following minor boundary conditions and formula slips in the compiled TeX were identified and repaired cleanly under standard Lean axioms, with accompanying formalized counterexamples:
 
 1. **Morris Counter Expectation Bound at Small `m` (Theorem 4, lines 203–213; Lemma 6, line 487)**
    - *Source discrepancy*: Theorem 4 omits a lower bound on the increment count `m` (`|\phi(m)| \le \min\{1, 2^{\sqrt{16 \log m}} (\log m)^{4.5} / (2m)\}`). At `m = 1`, `\log_2 1 = 0`, so the right-hand side vanishes (`0`), whereas both Flajolet's `0`-started counter and the `1`-started counter satisfy `|\phi(1)| > 1`. For the `1`-started counter (Figure 1) at `m = 2`, the exact mean `15 / 8` gives `|\phi_1(2)| > 1.12 > 1`. Likewise, the remark `|\phi(x)| \le \min\{1, 2 \cdot 10^8 / \sqrt{x}\}` for all `x \ge 1` at line 487 fails at `x = 1` (while holding for all integers `m \ge 2`).

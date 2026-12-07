@@ -1210,12 +1210,12 @@ lemma measurable_dyadicTargetFin2 : Measurable dyadicTargetFin2 := by
       ((continuous_apply (0 : Fin 1)).comp continuous_subtype_val).measurable
   exact measurable_const.ite (hcomp (measurableSet_singleton 1)) measurable_const
 
-/-- Instantiation of Section II-A (`linearLogifold_of_measurable_graph`) on the alternating dyadic
+/-- Instantiation of Section II-A (`linearLogifoldOfMeasurableGraph`) on the alternating dyadic
 dataset $f : (0, 1] \to \{0, 1\}$ (Section III, line 258: "a simple example of a logifold"). -/
 noncomputable def dyadicTargetLinearLogifold :
     LinearLogifold.{0, 0, 0} (functionGraph exampleUnitDomain dyadicTargetFin2)
       (graphMeasure exampleUnitDomain dyadicTargetFin2) :=
-  linearLogifold_of_measurable_graph
+  linearLogifoldOfMeasurableGraph
     measurableSet_exampleUnitDomain
     (by rw [volume_exampleUnitDomain]; exact zero_lt_one)
     (by rw [volume_exampleUnitDomain]; exact ENNReal.one_lt_top)

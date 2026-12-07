@@ -1,5 +1,7 @@
 # On Computing Elastic Shape Distances between Curves in $d$-dimensional Space
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematics and algorithms of `arXiv:2409.19380v1` inside
 `namespace Papers.arxiv_2409_19380`.
 
@@ -48,9 +50,9 @@ Hagwood, *"On Computing Elastic Shape Distances between Curves in d-dimensional 
 
 ## Scope
 
-All declarations in `Papers/arxiv_2409_19380/` and `Papers/arxiv_2409_19380.lean` are proved under
-standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem
-axioms and no unproved conjecture hypotheses.
+All declarations in `Papers/arxiv_2409_19380/` are proved under standard Lean axioms (`propext`,
+`Classical.choice`, `Quot.sound`), with no external megatheorem axioms and no unproved conjecture
+hypotheses.
 
 - **Sections 1–5 (Mathematical Theory and Registration Algorithms)**: Every definition, proposition,
   theorem, corollary, identity, complexity bound, and registration procedure in Sections 1–5 is
@@ -59,11 +61,14 @@ axioms and no unproved conjecture hypotheses.
   duality between the two mismatch energies, clamped `C^2` cubic spline interpolation, piecewise-linear
   grid homeomorphisms, trailing-neighborhood dynamic programming (`Procedure DP` and
   `Procedure opt-diffeom`), Euclidean Voronoi cells and linear-time multiresolution adapting-strip
-  dynamic programming (`adapt-DP`), the purely algebraic justification of the Kabsch–Umeyama
-  algorithm (Proposition 1 and the SVD optimality Theorem), the orientation-preserving Euclidean
-  rigid-motion centroid reduction (Proposition 2 and its Corollary), cyclic DFT/FFT cross-covariance
-  evaluation (`KU2`) and its equivalence with sequential Kabsch–Umeyama, and the four registration
-  procedures (`Procedure 1`, `Procedure 1'`, `Procedure 2`, and `Procedure 3`).
+  dynamic programming (`adapt-DP` on dyadic sizes `2^n + 1` and its general `N × M` extension
+  `adaptDPGen` with default strip half-width `lstrp = 30`), the purely algebraic justification of the
+  Kabsch–Umeyama algorithm (Proposition 1 and the SVD optimality Theorem), the
+  orientation-preserving Euclidean rigid-motion centroid reduction (Proposition 2 and its
+  Corollary), cyclic DFT/FFT cross-covariance evaluation (`KU2`) and its equivalence with sequential
+  Kabsch–Umeyama, and the four registration procedures (`Procedure 1`, `Procedure 1'`,
+  `Procedure 2`, and `Procedure 3`, each wired to multiresolution `adaptDPGen` with default
+  `lstrp = 30`).
 - **Section 6 (Three-Dimensional Benchmark Curves and Preprocessing)**: Polygonal arc-length
   normalization, `[0, T]` partition rescaling, closed-curve `max N M` uniform common partitions,
   open-curve union partitions, and the analytical and algorithmic properties of the 3D circular
@@ -72,10 +77,10 @@ axioms and no unproved conjecture hypotheses.
   vs `(r, b, a)` spherical ellipsoids at `N = 1001 = max 1001 901` and `N = 46001 = max 46001 45001`
   under `KU2`, `Procedure 2`, and `Procedure 3` with `itop = 1`, strict positivity across all
   proper rotations and diffeomorphisms for `(6π, 8π)` and `(6π, 10π)` helices, strict positivity of
-  single-direction reversed spherical-ellipsoid `SO(3)` energy, and exact zero recovery under
-  bidirectional curve reversal). Empirical Matlab/Fortran wall-clock timings and floating-point
-  distances (`0.48221`, `0.60352`, `0.195`) reported from numerical software runs in Section 6 are
-  empirical execution measurements rather than mathematical theorems.
+  single-direction reversed spherical-ellipsoid `SO(3)` energy at `(t₀ = 1/4, γ = id)`, and exact
+  zero recovery under bidirectional curve reversal). Empirical Matlab/Fortran wall-clock timings
+  and floating-point distances (`0.48221`, `0.60352`, `0.195`) reported from numerical software runs
+  in Section 6 are empirical execution measurements rather than mathematical theorems.
 - **Statement notes**: Equation (11) (Section 4, line 1136)
   prints a typographical second factor of `R` that is absent in Equation (9) (line 966),
   Procedure 2 (line 1204), and Procedure 3 (line 1434); both formulas and a 2D unit-length injective
@@ -89,13 +94,13 @@ axioms and no unproved conjecture hypotheses.
 | Sections 2–4, 6 | `Papers/arxiv_2409_19380/Discretization.lean` | `UnitPartition`, `uniformUnitPartition` & shift characterization, `[0, T]` rescaling, positive `trapWeight` summing to `1`, closed-curve trapezoidal reduction, `polygonalLength` & `normalizeCurveNodes`, `centeredFiniteDiff`, `discreteSRVF`, `C^2` `cubicSplineInterp`, and discrete energies (`discrDiffeoEnergy`, `discrMismatchEnergy₁`, `discrMismatchEnergy₂`, `discrMismatchEnergy₂LiteralEq9`). |
 | Section 2 | `Papers/arxiv_2409_19380/GridChains.lean` | `N × M` grid vertices, `IsValidGridSet`, strictly monotone piecewise-linear chains `GridChain` & `GridChain.toHomeomorph`, trapezoidal `fullSegmentEnergy`, and `R`-adjusted `adjSegmentEnergy` / `adjPathEnergy`. |
 | Section 2 | `Papers/arxiv_2409_19380/DynamicProgramming.lean` | Trailing `ω × ω` square neighborhood `trailingNeighborhood` (`≤ ω^2` candidates, `O(ω^2 \|R\|)` transitions), `Procedure DP` (`dpCost`, `dpParent`), `Procedure opt-diffeom` (`dpBacktrackChain`, `optDiffeom`), `ω`-admissible optimality, and diagonal self-alignment. |
-| Section 2 | `Papers/arxiv_2409_19380/AdaptiveDP.lean` | Dyadic hierarchy `dyadicSize`, midpoint cell boundaries `multiresBoundary`, exact Euclidean Voronoi cells `mem_voronoiBin_iff_nearest`, `intersectedBins` (`≤ 2 · 2^r`) & `adaptingStrip` linear bounds, `sum_dyadicSize_range`, and Algorithm `adapt-DP` (`adaptDP`). |
+| Section 2 | `Papers/arxiv_2409_19380/AdaptiveDP.lean` | Dyadic hierarchy `dyadicSize`, midpoint cell boundaries `multiresBoundary`, exact Euclidean Voronoi cells `mem_voronoiBin_iff_nearest`, `intersectedBins` (`≤ 4 · 2^r`) & `adaptingStrip` linear bounds, `sum_dyadicSize_range`, and Algorithm `adapt-DP` (`adaptDP`). |
+| Section 2 | `Papers/arxiv_2409_19380/AdaptiveDPGeneral.lean` | General `N × M` (`N, M ≥ 2`) multiresolution `adapt-DP` (`genNumLevels`, `genGridFinset`, `genVoronoiBin`, `genIntersectedBins`, `genAdaptingStrip` linear bounds, and `adaptDPGen` with boundary, strict-monotonicity, strip-optimality, and diagonal self-alignment guarantees). |
 | Section 3 | `Papers/arxiv_2409_19380/KabschUmeyama.lean` | Discretized Wahba energy `discrRotEnergy` & `discrCrossCov`, Proposition 1 (`trace_mul_diagonal_le_sum`, `trace_mul_orthConj_diagonal_le_trace`, `trace_mul_diagonal_le_sum_sub_last_of_det_neg_one`), SVD Kabsch–Umeyama Theorem (`kabsch_umeyama_maximizes_trace`), `kabschUmeyama`, Proposition 2 (`recenterRigidMotion_strict_decrease`), and Corollary (`minimizes_rigidMotionEnergy_of_minimizes_centered_rot`, `kabschUmeyamaRigidMotion_minimizes_rigidMotionEnergy`). |
 | Section 5 | `Papers/arxiv_2409_19380/FFTAlignment.lean` | `shiftedRotEnergy`, cyclic `shiftedClosedNodes`, `discrShiftedRotEnergy`, `fftCrossCov`, `ZMod L` cyclic DFT convolution `invDFT_dft_revCoordZMod_mul_dft_coordZMod`, non-closed sharpness counterexample, `selectTopCouples`, and Algorithm `KU2` (`kabschUmeyamaFFT`) with shift equivalence to sequential `kabschUmeyama`. |
-| Section 4 | `Papers/arxiv_2409_19380/DirectRegistration.lean` | General-grid solver `solveDPDiffeom`, `Procedure 1` (`procedure1AtShift`, `procedure1`) with post-warping rotation optimality & shift optimality, and 1D distinct-partition `Procedure 1'` (`procedure1Prime`, `procedure1PrimeAdaptDP`). |
-| Section 4 | `Papers/arxiv_2409_19380/IterativeRegistration.lean` | Iterative top-`itop` alternating registration `Procedure 2` (`procedure2ScreenCouples`, `procedure2Step`, `procedure2`) with termination bounds `1 ≤ iters ≤ iten + 1`, energy monotonicity, and open- & closed-curve zero-energy recovery. |
-| Section 5 | `Papers/arxiv_2409_19380/FFTRegistration.lean` | FFT-accelerated closed-curve iterative registration `Procedure 3` (`discrClosedMismatchEnergy`, `procedure3Step`, `procedure3`) with closed trapezoidal equivalence, `q₂Reg` closure preservation, first-iteration shift agreement with `Procedure 2`, and zero-energy recovery. |
+| Section 4 | `Papers/arxiv_2409_19380/DirectRegistration.lean` | General full-grid solver `solveDPDiffeom`, `adaptDPGen`-backed `Procedure 1` (`procedure1AtShift`, `procedure1`) with post-warping rotation & shift optimality, and 1D distinct-partition `Procedure 1'` (`procedure1Prime`, `procedure1PrimeAdaptDP`). |
+| Section 4 | `Papers/arxiv_2409_19380/IterativeRegistration.lean` | Iterative top-`itop` alternating registration `Procedure 2` (`procedure2ScreenCouples`, `procedure2Step`, `procedure2`, backed by `adaptDPGen`) with termination bounds `1 ≤ iters ≤ iten + 1`, energy monotonicity, and open- & closed-curve zero-energy recovery. |
+| Section 5 | `Papers/arxiv_2409_19380/FFTRegistration.lean` | FFT-accelerated closed-curve iterative registration `Procedure 3` (`discrClosedMismatchEnergy`, `procedure3Step`, `procedure3`, backed by `adaptDPGen`) with closed trapezoidal equivalence, `q₂Reg` closure preservation, first-iteration shift agreement with `Procedure 2`, and zero-energy recovery. |
 | Sections 1, 6 | `Papers/arxiv_2409_19380/CircularHelix.lean` | 3D circular helices `circularHelixZ`, `circularHelixX`, `unitHelixZ`, `unitHelixX`, cyclic rotation `helixCyclicRot`, equal-loop zero continuous & discrete distances (`6π`), and distinct-loop strict positivity (`(6π, 8π)`, `(6π, 10π)`). |
-| Section 6 | `Papers/arxiv_2409_19380/SphericalEllipsoid.lean` | 3D spherical ellipsoids `sphericalEllipsoidZ`, `sphericalEllipsoidX`, `unitSphericalEllipsoidZ`, `unitSphericalEllipsoidX`, quarter-period alignment `ellipsoidAlignRot`, `kabschUmeyamaFFT` (`itop = 1`) zero-energy recovery at `N = 1001` & `N = 46001`, reversed `SO(3)` strict positivity, and unoriented `reverseCurve` recovery. |
+| Section 6 | `Papers/arxiv_2409_19380/SphericalEllipsoid.lean` | 3D spherical ellipsoids `sphericalEllipsoidZ`, `sphericalEllipsoidX`, `unitSphericalEllipsoidZ`, `unitSphericalEllipsoidX`, quarter-period alignment `ellipsoidAlignRot`, `kabschUmeyamaFFT` (`itop = 1`) zero-energy recovery at `N = 1001` & `N = 46001`, reversed `SO(3)` strict positivity at `(t₀ = 1/4, γ = id)`, and unoriented `reverseCurve` recovery. |
 | Sections 1, 6 | `Papers/arxiv_2409_19380/BenchmarkRegistration.lean` | Common-partition preprocessing (`closedCommonPartition`, `openUnionPartition`), end-to-end `procedure1`, `procedure2`, and `procedure3` (`itop = 1`) zero-energy registration on the Section 6 benchmark helices and spherical ellipsoids, and bidirectional discrete registration (`unorientedProcedure2Energy`, `unorientedProcedure3Energy`). |
-| Umbrella | `Papers/arxiv_2409_19380.lean` | Root umbrella module re-exporting all 13 modules of `Papers.arxiv_2409_19380`. |

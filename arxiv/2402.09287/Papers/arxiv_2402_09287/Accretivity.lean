@@ -19,7 +19,7 @@ import Mathlib.Topology.Algebra.Order.Field
 # Accretivity of Quadratic Polynomials in the Volterra Operator
 
 This module formalizes Section 4 (`\label{S:numranges}`, Theorem `\ref{T:accretive}` and its
-Corollary) of Ransford and Tsedenbayar (`arXiv:2402.09287v4`): quadratic identities for
+Corollary) of Ransford and Tsedenbayar (`arXiv:2402.09287v1`): quadratic identities for
 $\mathrm{Re}\langle Vf, f\rangle$, $\mathrm{Re}\langle V^2 f, f\rangle$, and
 $\mathrm{Re}\langle (aV + bV^2)f, f\rangle$, the exact characterization of when $aV + bV^2$ is
 accretive ($b \le 0$ and $2a + b \ge 0$), global invertibility of $I + aV + bV^2$, and the
@@ -42,7 +42,7 @@ resolvent contraction bound $\|(I + aV + bV^2)^{-1}\| \le 1$ for $a \ge -b/2 \ge
 
 ## Source correspondence
 
-- `paper_v4.tex` (`arXiv:2402.09287v4`), Section 4
+- `paper_v4.tex` (`arXiv:2402.09287v1`), Section 4
   (`\label{S:numranges}`):
   - Theorem `\ref{T:accretive}` and `\eqref{E:accretive}` (lines 692–748):
     `re_inner_volterra_eq_two_mul_norm_realPart_sq`,

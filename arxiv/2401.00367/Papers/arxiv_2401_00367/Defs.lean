@@ -57,12 +57,11 @@ Their Non-square Counterpart* (`arXiv:2401.00367`):
 
 ## Source correspondence
 
-* `VO2.tex`: Equations `(2)`–`(4)`, Definitions `1`–`7`
-  (`\label{squaredmatrix}`, `\label{def_NSQ_lyp_ind}`, `\label{def_NSQ_lyp}`,
-  `\label{def_CDD_lyp}`), Theorem `1` (`\label{theorem1}`), and Conjecture `1`.
+* `VO2.tex`: Equations `(2)`–`(4)`, Definitions `1`–`7` (`VO2.tex:212–271`), Theorem `1`
+  (`VO2.tex:149–158`), and Conjecture `1` (`VO2.tex:459–468`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix BigOperators
 
@@ -76,7 +75,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- A real square matrix `M : Matrix ι ι ℝ` is **positive stable** if every complex root of its
 characteristic polynomial has strictly positive real part. Equivalently, `-M` is Hurwitz stable. -/
-def IsPosStable (M : Matrix ι ι ℝ) : Prop :=
+@[expose] def IsPosStable (M : Matrix ι ι ℝ) : Prop :=
   ∀ z : ℂ, Polynomial.aeval z M.charpoly = 0 → 0 < z.re
 
 /-- Definitional unfolding of `IsPosStable`. -/
@@ -178,7 +177,7 @@ theorem isPosStable_submatrix_equiv_iff {ι' : Type*} [Fintype ι'] [DecidableEq
 
 /-- A real square matrix `A` is **D-stable** if `diagonal d * A` is positive stable for every
 strictly positive diagonal scaling `d : ι → ℝ`. -/
-def IsDStable (A : Matrix ι ι ℝ) : Prop :=
+@[expose] def IsDStable (A : Matrix ι ι ℝ) : Prop :=
   ∀ d : ι → ℝ, (∀ i, 0 < d i) → IsPosStable (Matrix.diagonal d * A)
 
 /-- Definitional unfolding of `IsDStable`. -/
@@ -203,7 +202,7 @@ theorem IsDStable.isPosStable_mul_diagonal {A : Matrix ι ι ℝ} (hA : IsDStabl
 /-- A real square matrix `A` is **Volterra–Lyapunov stable** if there exists a strictly positive
 diagonal matrix `diagonal d` (`∀ i, 0 < d i`) such that `A * diagonal d + diagonal d * Aᵀ` is
 positive definite. -/
-def IsVolterraLyapunovStable (A : Matrix ι ι ℝ) : Prop :=
+@[expose] def IsVolterraLyapunovStable (A : Matrix ι ι ℝ) : Prop :=
   ∃ d : ι → ℝ, (∀ i, 0 < d i) ∧ (A * Matrix.diagonal d + Matrix.diagonal d * Aᵀ).PosDef
 
 /-- Definitional unfolding of `IsVolterraLyapunovStable`. -/
@@ -220,7 +219,7 @@ theorem isVolterraLyapunovStable_iff {A : Matrix ι ι ℝ} :
   Iff.rfl
 
 /-- Entrywise absolute value of a real matrix `A : Matrix m n ℝ`. -/
-def absEntrywise {m n : Type*} (A : Matrix m n ℝ) : Matrix m n ℝ :=
+@[expose] def absEntrywise {m n : Type*} (A : Matrix m n ℝ) : Matrix m n ℝ :=
   Matrix.of fun i j ↦ |A i j|
 
 /-- Entrywise evaluation of `absEntrywise`. -/
@@ -232,7 +231,7 @@ theorem absEntrywise_apply {m n : Type*} (A : Matrix m n ℝ) (i : m) (j : n) :
 positive diagonal scaling `d` (`∀ i, 0 < d i`) such that
 `absEntrywise (A * diagonal d) + absEntrywise (diagonal d * Aᵀ)` is strictly column diagonally
 dominant. -/
-def IsStrictlyColDiagBalancedDominant (A : Matrix ι ι ℝ) : Prop :=
+@[expose] def IsStrictlyColDiagBalancedDominant (A : Matrix ι ι ℝ) : Prop :=
   ∃ d : ι → ℝ, (∀ i, 0 < d i) ∧
     (absEntrywise (A * Matrix.diagonal d) +
       absEntrywise (Matrix.diagonal d * Aᵀ)).IsStrictlyColDiagDominant
@@ -256,7 +255,7 @@ theorem isStrictlyColDiagBalancedDominant_iff {A : Matrix ι ι ℝ} :
 positive diagonal scaling `d` (`∀ i, 0 < d i`) such that
 `absEntrywise (A * diagonal d) + absEntrywise (diagonal d * Aᵀ)` is strictly column diagonally
 dominant and every diagonal entry of `A * diagonal d + diagonal d * Aᵀ` is strictly positive. -/
-def IsPosDiagBalancedDominant (A : Matrix ι ι ℝ) : Prop :=
+@[expose] def IsPosDiagBalancedDominant (A : Matrix ι ι ℝ) : Prop :=
   ∃ d : ι → ℝ, (∀ i, 0 < d i) ∧
     (absEntrywise (A * Matrix.diagonal d) +
       absEntrywise (Matrix.diagonal d * Aᵀ)).IsStrictlyColDiagDominant ∧
@@ -286,7 +285,7 @@ section PrincipalSubmatrix
 variable {ι : Type*}
 
 /-- The principal submatrix `[M]_J` indexed by `J : Finset ι`. -/
-def principalSubmatrix {R : Type*} (M : Matrix ι ι R) (J : Finset ι) : Matrix J J R :=
+@[expose] def principalSubmatrix {R : Type*} (M : Matrix ι ι R) (J : Finset ι) : Matrix J J R :=
   M.submatrix Subtype.val Subtype.val
 
 /-- Definitional unfolding of `principalSubmatrix`. -/
@@ -332,13 +331,13 @@ section NonSquareDefs
 
 /-- Canonical bijection identifying the dependent sum of `m` blocks of sizes `p i` (`∑ i, p i = n`)
 with `Fin n`. -/
-def blockEquiv {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n) :
+@[expose] def blockEquiv {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n) :
     (Σ i : Fin m, Fin (p i)) ≃ Fin n :=
   finSigmaFinEquiv.trans (finCongr hsum)
 
 /-- Block-diagonal gain matrix `K : Matrix (Fin n) (Fin m) ℝ` determined by channel weights
 `k i r` inside each input group `i : Fin m`, `r : Fin (p i)`. -/
-def blockDiagMatrix {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n)
+@[expose] def blockDiagMatrix {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n)
     (k : ∀ i : Fin m, Fin (p i) → ℝ) : Matrix (Fin n) (Fin m) ℝ :=
   Matrix.of fun row col ↦
     let idx := (blockEquiv p hsum).symm row
@@ -363,7 +362,7 @@ theorem blockDiagMatrix_apply_ne {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, 
 /-- Predicate expressing that `K : Matrix (Fin n) (Fin m) ℝ` has the block-diagonal structure
 associated with partition `p` (`∑ i, p i = n`), i.e., all entries outside the `i`-th row block
 in column `i` vanish. -/
-def IsBlockDiag {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n)
+@[expose] def IsBlockDiag {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n)
     (K : Matrix (Fin n) (Fin m) ℝ) : Prop :=
   ∀ (i c : Fin m) (r : Fin (p i)), i ≠ c → K (blockEquiv p hsum ⟨i, r⟩) c = 0
 
@@ -415,7 +414,7 @@ theorem mul_diagonal_mul_blockDiagMatrix_apply {m n : ℕ} (p : Fin m → ℕ) (
   simp
 
 /-- Uniform all-ones block-diagonal gain matrix `K` with `k i r = 1`. -/
-def blockDiagOnes {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n) :
+@[expose] def blockDiagOnes {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n) :
     Matrix (Fin n) (Fin m) ℝ :=
   blockDiagMatrix p hsum fun _ _ ↦ 1
 
@@ -443,7 +442,7 @@ theorem mul_diagonal_mul_blockDiagOnes_apply {m n : ℕ} (p : Fin m → ℕ) (hs
 /-- Active-channel condition for a diagonal gain vector `E : Fin n → ℝ` and loop subset
 `J : Finset (Fin m)`: `J` is nonempty, and every active output group `i ∈ J` has at least one
 input channel `r : Fin (p i)` with strictly positive gain `0 < E (blockEquiv p hsum ⟨i, r⟩)`. -/
-def IsActiveChannels {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n)
+@[expose] def IsActiveChannels {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n)
     (E : Fin n → ℝ) (J : Finset (Fin m)) : Prop :=
   J.Nonempty ∧ ∀ i ∈ J, ∃ r : Fin (p i), 0 < E (blockEquiv p hsum ⟨i, r⟩)
 
@@ -462,7 +461,7 @@ theorem isActiveChannels_iff {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i 
 
 /-- An $m$-order **squared matrix** `[A]^m_ζ` of `A : Matrix (Fin m) (Fin n) ℝ`, obtained by
 selecting one column `ζ c : Fin (p c)` from each input group `c : Fin m`. -/
-def squaredMatrix {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n)
+@[expose] def squaredMatrix {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n)
     (A : Matrix (Fin m) (Fin n) ℝ) (ζ : ∀ i : Fin m, Fin (p i)) : Matrix (Fin m) (Fin m) ℝ :=
   Matrix.of fun row col ↦ A row (blockEquiv p hsum ⟨col, ζ col⟩)
 
@@ -481,7 +480,7 @@ theorem squaredMatrix_apply {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i =
 /-- A real non-square matrix `A : Matrix (Fin m) (Fin n) ℝ` is **individual Volterra–Lyapunov
 stable** if every $m$-order squared matrix `squaredMatrix p hsum A ζ` admits an individual
 positive diagonal Lyapunov matrix `D_ζ > 0`. -/
-def IsIndividualVolterraLyapunovStable {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n)
+@[expose] def IsIndividualVolterraLyapunovStable {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n)
     (A : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   ∀ ζ : ∀ i : Fin m, Fin (p i), IsVolterraLyapunovStable (squaredMatrix p hsum A ζ)
 
@@ -501,6 +500,7 @@ theorem isIndividualVolterraLyapunovStable_iff {m n : ℕ} (p : Fin m → ℕ) (
 /-- A real non-square matrix `A : Matrix (Fin m) (Fin n) ℝ` is **simultaneous Volterra–Lyapunov
 stable** if a single positive diagonal matrix `diagonal d` (`∀ i, 0 < d i`) witnesses
 Volterra–Lyapunov stability across all $m$-order squared matrices `squaredMatrix p hsum A ζ`. -/
+@[expose]
 def IsSimultaneousVolterraLyapunovStable {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n)
     (A : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   ∃ d : Fin m → ℝ, (∀ i, 0 < d i) ∧
@@ -540,6 +540,7 @@ theorem IsSimultaneousVolterraLyapunovStable.isIndividualVolterraLyapunovStable
 balanced dominant** if there exists a common positive diagonal scaling `d : Fin m → ℝ` such that
 every `squaredMatrix p hsum A ζ * diagonal d + diagonal d * (squaredMatrix p hsum A ζ)ᵀ` is strictly
 column diagonally dominant with strictly positive diagonal entries. -/
+@[expose]
 def IsSimultaneousPosDiagBalancedDominant {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n)
     (A : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   ∃ d : Fin m → ℝ, (∀ i, 0 < d i) ∧
@@ -572,7 +573,7 @@ theorem isSimultaneousPosDiagBalancedDominant_iff {m n : ℕ} (p : Fin m → ℕ
 /-- **Non-square D-stability-like condition** of a real matrix `A` with respect to block-diagonal
 gain `K` (and partition `p`): for every nonnegative diagonal matrix `E` and every active nonempty
 channel subset `J`, the principal submatrix `[A * diagonal E * K]_J` is positive stable. -/
-def IsNonSquareDStable {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n)
+@[expose] def IsNonSquareDStable {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p i = n)
     (A : Matrix (Fin m) (Fin n) ℝ) (K : Matrix (Fin n) (Fin m) ℝ) : Prop :=
   IsBlockDiag p hsum K ∧ K.IsEntrywiseNonneg ∧
     ∀ (E : Fin n → ℝ), (∀ r, 0 ≤ E r) →
@@ -601,7 +602,7 @@ theorem isNonSquareDStable_iff {m n : ℕ} (p : Fin m → ℕ) (hsum : ∑ i, p 
 /-- **Conjecture 1** (`arXiv:2401.00367`): whether every individual Volterra–Lyapunov stable
 non-square real matrix admits a block-diagonal gain matrix `K` satisfying the non-square
 D-stability-like condition. -/
-def IndividualVolterraLyapunovConjecture : Prop :=
+@[expose] def IndividualVolterraLyapunovConjecture : Prop :=
   ∀ {m n : ℕ} (p : Fin m → ℕ), (∀ i, 0 < p i) → ∀ (hsum : ∑ i, p i = n)
     (A : Matrix (Fin m) (Fin n) ℝ),
     IsIndividualVolterraLyapunovStable p hsum A →
@@ -623,7 +624,7 @@ section StateSpaceDefs
 
 /-- Steady-state transfer gain matrix `A = H(0) = D - C * F⁻¹ * G` of a proper finite-dimensional
 linear time-invariant plant `(F, G, C, D)`. -/
-noncomputable def steadyStateGain {ι : Type*} [Fintype ι] [DecidableEq ι] {m n : ℕ}
+@[expose] noncomputable def steadyStateGain {ι : Type*} [Fintype ι] [DecidableEq ι] {m n : ℕ}
     (F : Matrix ι ι ℝ) (G : Matrix ι (Fin n) ℝ) (C : Matrix (Fin m) ι ℝ)
     (D : Matrix (Fin m) (Fin n) ℝ) : Matrix (Fin m) (Fin n) ℝ :=
   D - C * F⁻¹ * G
@@ -637,7 +638,7 @@ theorem steadyStateGain_def {ι : Type*} [Fintype ι] [DecidableEq ι] {m n : �
 /-- Closed-loop state matrix `M(ε)` of the plant `(F, G, C, D)` coupled to distributed negative
 integral feedback `z_J' = ε • y_J`, `u = -(E K)_J z_J` on active loop channels `J : Finset (Fin m)`
 with scalar integral gain `ε : ℝ`. -/
-def closedLoopPlant {ι : Type*} {m n : ℕ}
+@[expose] def closedLoopPlant {ι : Type*} {m n : ℕ}
     (F : Matrix ι ι ℝ) (G : Matrix ι (Fin n) ℝ) (C : Matrix (Fin m) ι ℝ)
     (D : Matrix (Fin m) (Fin n) ℝ) (E : Fin n → ℝ) (K : Matrix (Fin n) (Fin m) ℝ)
     (J : Finset (Fin m)) (ε : ℝ) : Matrix (ι ⊕ J) (ι ⊕ J) ℝ :=

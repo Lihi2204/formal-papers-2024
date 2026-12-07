@@ -1,5 +1,7 @@
 # The Riemann–Liouville Fractional Integral in Bochner–Lebesgue Spaces III (`arXiv:2408.10180`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of P. M. de Carvalho-Neto and R. Fehlberg Júnior, *The Riemann-Liouville
 fractional integral in Bochner-Lebesgue spaces III* (`arXiv:2408.10180`), in `namespace
 Papers.arxiv_2408_10180` and exported via `Papers/arxiv-2408.10180.lean`. Every compiled
@@ -254,7 +256,7 @@ standing assumptions (`main.tex:90`).
 - **Title**: *The Riemann-Liouville fractional integral in Bochner-Lebesgue spaces III*
 - **Author(s)**: Paulo M. de Carvalho-Neto, Renato Fehlberg Júnior
 - **Copyright**: Copyright © 2024 Paulo M. de Carvalho-Neto, Renato Fehlberg Júnior (arXiv:2408.10180; published in J. Math. Anal. Appl. 2025, retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.10180 (`arXiv:2408.10180`); DOI: https://doi.org/10.1016/j.jmaa.2024.129023; Journal of Mathematical Analysis and Applications
+- **Source**: https://arxiv.org/abs/2408.10180 (`arXiv:2408.10180v1`); DOI: https://doi.org/10.1016/j.jmaa.2024.129023; Journal of Mathematical Analysis and Applications
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

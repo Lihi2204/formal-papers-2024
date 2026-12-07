@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Brakensiek, Venkatesan Guruswami,
-   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v1),
+   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v2),
    https://arxiv.org/abs/2411.03451. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -39,34 +39,34 @@ import Mathlib.Tactic.Ring
 /-!
 # `O_p(n^{2 - 2/(2p - 1)} \log n)` Matching Vector Bound and Unresolved Predicates
 
-Formalization of §6.4 (`thm:ub-1.6` and the NRD part of `thm:3linG-intro`) and §7.1–§7.2
-(Predicates with Unresolved Non-Redundancy: `BCK` and `LIN_{k,6,{0,1}}`) of `arXiv:2411.03451v1`
-(*Redundancy Is All You Need (for CSP Sparsification)* by Joshua Brakensiek and Venkatesan
-Guruswami), proved under standard Lean axioms.
+Formalization of §7.4 (`thm:ub-1.6` / Theorem 7.13 and the NRD part of `thm:3linG-intro` / Theorem
+1.4) and §8.1–§8.2 (Predicates with Unresolved Non-Redundancy: `BCK` and `LIN_{k,6,{0,1}}`) of
+`arXiv:2411.03451v2` (*Redundancy Is All You Need (for CSP Sparsification)* by Joshua Brakensiek
+and Venkatesan Guruswami), proved under standard Lean axioms.
 
 ## Main results
 
 - `card_gEnsemble_le_ub`, `nrdCSP_threeLinStar_zmod_isBigO`, `nrdCSP_threeLinStar_zmod_three_bounds`
-  (§6.4, Theorem 6.13 & Theorem 1.3 NRD part): `O_p(n^{2 - 2/(2p - 1)} \log n)` upper bound and
+  (§7.4, Theorem 7.13 & Theorem 1.4 NRD part): `O_p(n^{2 - 2/(2p - 1)} \log n)` upper bound and
   the `[\Omega(n^{1.5}), O(n^{1.6} \log n)]` non-redundancy bounds for
   `\mathrm{3LIN}^*_{\mathbb{Z}/3\mathbb{Z}}`.
 - `bckPredicate`, `bckPlusPredicate`, `bckBoolPredicate`,
-  `nrdCSP_bckPredicate_le_bckBoolPredicate`, `nrdCSP_bckPredicate_isBigO` (§7.1): Booleanization
+  `nrdCSP_bckPredicate_le_bckBoolPredicate`, `nrdCSP_bckPredicate_isBigO` (§8.1): Booleanization
   inequality and `O(n^{1.5} \log n)` non-redundancy upper bound for `\mathrm{BCK}`.
 - `linModPredicate`, `HasQuadraticZeroSet`, `HasQuadraticIndicatorRep`,
-  `not_hasQuadraticZeroSet_linModSix`, `not_hasQuadraticIndicatorRep_linModSix` (§7.2,
-  Proposition 7.2): non-existence of quadratic representations of `\mathrm{LIN}_{k,6,\{0,1\}}`
+  `not_hasQuadraticZeroSet_linModSix`, `not_hasQuadraticIndicatorRep_linModSix` (§8.2,
+  Proposition 8.4): non-existence of quadratic representations of `\mathrm{LIN}_{k,6,\{0,1\}}`
   over any abelian group for `k \ge 16`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03451
 
 open Finset
 open scoped BigOperators
 
-/-! ### Section 1: `O_p(n^{2 - 2/(2p - 1)} \log n)` Upper Bound & Theorem 1.3 NRD Bounds (§6.4) -/
+/-! ### Section 1: `O_p(n^{2 - 2/(2p - 1)} \log n)` Upper Bound & Theorem 1.4 NRD Bounds (§7.4) -/
 
 section MatchingVectorUpperBound
 
@@ -237,7 +237,7 @@ private lemma card_sub_induction_bound {p d : ℕ} [Fact (Nat.Prime p)]
       _ = _ := by rw [hpow_mul]
   exact hmain.trans_eq (by rw [hN_eq])
 
-/-- Quantitative form of Theorem 6.13: any `\mathbb{Z}/p\mathbb{Z}`-
+/-- Quantitative form of Theorem 7.13: any `\mathbb{Z}/p\mathbb{Z}`-
 ensemble `E` on `|E.V| \ge 1` vectors satisfies an explicit `O_p(|V|^{2 - 2/(2p - 1)} \log(2|V|))`
 edge bound. -/
 theorem card_gEnsemble_le_ub {p d : ℕ} [Fact (Nat.Prime p)] (E : GEnsemble (ZMod p) d)
@@ -360,7 +360,7 @@ private lemma condNrdCSP_zmod_isBigO_of_poly {p : ℕ} [Fact (Nat.Prime p)]
     Real.norm_of_nonneg (mul_nonneg hrpow_nonneg (Real.log_nonneg (by linarith)))]
   dsimp only [C]; linarith
 
-/-- Theorem 6.13: for every prime `p`,
+/-- Theorem 7.13: for every prime `p`,
 `\mathrm{NRD}(\mathrm{3LIN}^*_{\mathbb{Z}/p\mathbb{Z}}, n) = O_p(n^{2 - 2/(2p - 1)} \log n)`. -/
 theorem nrdCSP_threeLinStar_zmod_isBigO (p : ℕ) [Fact (Nat.Prime p)] :
     (fun n : ℕ ↦ (nrdCSP (threeLinStar (ZMod p)) n : ℝ)) =O[Filter.atTop]
@@ -393,7 +393,7 @@ theorem nrdCSP_threeLinStar_zmod_isBigO (p : ℕ) [Fact (Nat.Prime p)] :
       rcases h01 with h0 | h1 <;> simp [ZMod.pow_card_sub_one_eq_one, *]⟩
   simpa [hcast] using hO
 
-/-- Theorem 1.3 (`\label{thm:3linG-intro}`, non-redundancy bounds for `G = \mathbb{Z}/3\mathbb{Z}`):
+/-- Theorem 1.4 (`thm:3linG-intro`, non-redundancy bounds for `G = \mathbb{Z}/3\mathbb{Z}`):
 `\mathrm{NRD}(\mathrm{3LIN}^*_{\mathbb{Z}/3\mathbb{Z}}, n)` satisfies both `\Omega(n^{1.5})` and
 `O(n^{1.6} \log n)`. -/
 theorem nrdCSP_threeLinStar_zmod_three_bounds :
@@ -408,13 +408,13 @@ theorem nrdCSP_threeLinStar_zmod_three_bounds :
 
 end MatchingVectorUpperBound
 
-/-! ### Section 2: Unresolved Predicates `BCK` and `LIN_{k,6,{0,1}}` (§7.1–§7.2) -/
+/-! ### Section 2: Unresolved Predicates `BCK` and `LIN_{k,6,{0,1}}` (§8.1–§8.2) -/
 
 section UnresolvedPredicates
 
 /-- The unresolved ternary predicate `\mathrm{BCK} = \{111, 222, 012, 120, 201\}` over
-`\mathbb{Z}/3\mathbb{Z}` (§7.1). -/
-def bckPredicate : Set (Fin 3 → ZMod 3) :=
+`\mathbb{Z}/3\mathbb{Z}` (§8.1). -/
+@[expose] def bckPredicate : Set (Fin 3 → ZMod 3) :=
   {![1, 1, 1], ![2, 2, 2], ![0, 1, 2], ![1, 2, 0], ![2, 0, 1]}
 
 theorem bckPredicate_def :
@@ -422,8 +422,8 @@ theorem bckPredicate_def :
       Set (Fin 3 → ZMod 3)) := rfl
 
 /-- The Mal'tsev closure `\mathrm{BCK}^+ = \mathrm{BCK} \cup \{000\}` over `\mathbb{Z}/3\mathbb{Z}`
-(§7.1). -/
-def bckPlusPredicate : Set (Fin 3 → ZMod 3) := insert 0 bckPredicate
+(§8.1). -/
+@[expose] def bckPlusPredicate : Set (Fin 3 → ZMod 3) := insert 0 bckPredicate
 
 theorem bckPlusPredicate_def : bckPlusPredicate = insert 0 bckPredicate := rfl
 
@@ -447,8 +447,8 @@ private lemma bckPlusPredicate_sdiff_eq :
     simp only [bckPredicate_def, Set.mem_insert_iff, Set.mem_singleton_iff]; decide
 
 /-- The `9`-ary Booleanization `\mathrm{BCK}_{\mathbb{B}} \subset \{0,1\}^9` of `\mathrm{BCK}`
-(§7.1), representing the five non-identity `3 × 3` permutation matrices. -/
-def bckBoolPredicate : Set (Fin 9 → Bool) :=
+(§8.1), representing the five non-identity `3 × 3` permutation matrices. -/
+@[expose] def bckBoolPredicate : Set (Fin 9 → Bool) :=
   {![false, true, false, true, false, false, false, false, true],
    ![false, false, true, false, true, false, true, false, false],
    ![true, false, false, false, false, true, false, true, false],
@@ -482,7 +482,7 @@ private lemma bckBoolOfZMod_mem_iff (x : Fin 3 → ZMod 3) :
       decide
 
 /-- Booleanization inequality
-`\mathrm{NRD}(\mathrm{BCK}, n) \le \mathrm{NRD}(\mathrm{BCK}_{\mathbb{B}}, 3n)` (§7.1). -/
+`\mathrm{NRD}(\mathrm{BCK}, n) \le \mathrm{NRD}(\mathrm{BCK}_{\mathbb{B}}, 3n)` (§8.1). -/
 theorem nrdCSP_bckPredicate_le_bckBoolPredicate (n : ℕ) :
     nrdCSP bckPredicate n ≤ nrdCSP bckBoolPredicate (3 * n) := by
   classical
@@ -511,7 +511,7 @@ theorem nrdCSP_bckPredicate_le_bckBoolPredicate (n : ℕ) :
   exact (card_image_of_injective Ψ hmk_inj).symm ▸ by
     simpa only [Fintype.card_fin] using hnr'.card_le_nrdCSP
 
-/-- Non-redundancy upper bound `\mathrm{NRD}(\mathrm{BCK}, n) = O(n^{1.5} \log n)` (§7.1),
+/-- Non-redundancy upper bound `\mathrm{NRD}(\mathrm{BCK}, n) = O(n^{1.5} \log n)` (§8.1),
 proved via the degree-3 polynomial `(1 - \langle x, u \rangle^2)(1 - \langle x, v \rangle)` over
 `\mathbb{Z}/3\mathbb{Z}`. -/
 theorem nrdCSP_bckPredicate_isBigO :
@@ -546,9 +546,9 @@ theorem nrdCSP_bckPredicate_isBigO :
         simp [show (2 : ZMod 3) ^ 2 = 1 by decide]⟩
   rwa [show (2 : ℝ) - 2 / ((3 : ℕ) + 1 : ℝ) = (3 / 2 : ℝ) by norm_num] at hO
 
-/-- The modulo Hamming-weight predicate `\mathrm{LIN}_{k, m, S}` (§7.2):
+/-- The modulo Hamming-weight predicate `\mathrm{LIN}_{k, m, S}` (§8.2):
 `\{x \in \{0, 1\}^k : \mathrm{Ham}(x) \in S \bmod m\}`. -/
-def linModPredicate (k m : ℕ) (S : Set (ZMod m)) : Set (Fin k → Bool) :=
+@[expose] def linModPredicate (k m : ℕ) (S : Set (ZMod m)) : Set (Fin k → Bool) :=
   {x | (hammingWeight x : ZMod m) ∈ S}
 
 theorem linModPredicate_def (k m : ℕ) (S : Set (ZMod m)) :
@@ -561,7 +561,8 @@ theorem mem_linModPredicate {k m : ℕ} {S : Set (ZMod m)} {x : Fin k → Bool} 
 /-- A Boolean predicate `P \subseteq \{0, 1\}^k` has a quadratic zero-set representation over an
 abelian group `G` if there exist `g₀`, `g₁ i`, and `g₂ i j` whose degree-`2` sum `g(x)` vanishes
 precisely on `P`. -/
-def HasQuadraticZeroSet {k : ℕ} (P : Set (Fin k → Bool)) (G : Type*) [AddCommGroup G] : Prop :=
+@[expose] def HasQuadraticZeroSet {k : ℕ} (P : Set (Fin k → Bool)) (G : Type*) [AddCommGroup G] :
+    Prop :=
   ∃ (g₀ : G) (g₁ : Fin k → G) (g₂ : Fin k → Fin k → G),
     ∀ x : Fin k → Bool,
       g₀ + (∑ i : Fin k, if x i then g₁ i else 0) +
@@ -570,8 +571,8 @@ def HasQuadraticZeroSet {k : ℕ} (P : Set (Fin k → Bool)) (G : Type*) [AddCom
 /-- A Boolean predicate `P \subseteq \{0, 1\}^k` has a quadratic indicator representation over an
 abelian group `G` if there exist a nonzero `oneG ∈ G` and degree-`2` sum `g(x)` equal to
 `\mathbf{1}[x \notin P] \cdot \mathrm{oneG}`. -/
-def HasQuadraticIndicatorRep {k : ℕ} (P : Set (Fin k → Bool)) (G : Type*) [AddCommGroup G] :
-    Prop :=
+@[expose] def HasQuadraticIndicatorRep {k : ℕ} (P : Set (Fin k → Bool)) (G : Type*)
+    [AddCommGroup G] : Prop :=
   ∃ (oneG : G) (g₀ : G) (g₁ : Fin k → G) (g₂ : Fin k → Fin k → G),
     oneG ≠ 0 ∧ ∀ x : Fin k → Bool,
       g₀ + (∑ i : Fin k, if x i then g₁ i else 0) +
@@ -584,7 +585,7 @@ private lemma hasQuadraticIndicatorRep_imp_zeroSet {k : ℕ} {P : Set (Fin k →
   obtain ⟨oneG, g₀, g₁, g₂, hone, hrep⟩ := h
   refine ⟨g₀, g₁, g₂, fun x ↦ ?_⟩; rw [hrep x]; by_cases hx : x ∈ P <;> simp [hx, hone]
 
-/-- Proposition 7.2 (§7.2): for every `k \ge 16`, `\mathrm{LIN}_{k, 6, \{0, 1\}}` admits no
+/-- Proposition 8.4 (§8.2): for every `k \ge 16`, `\mathrm{LIN}_{k, 6, \{0, 1\}}` admits no
 quadratic zero-set representation over any abelian group `G`. -/
 theorem not_hasQuadraticZeroSet_linModSix {k : ℕ} (hk : 16 ≤ k) (G : Type*) [AddCommGroup G] :
     ¬ HasQuadraticZeroSet (linModPredicate k 6 ({0, 1} : Set (ZMod 6))) G := by
@@ -649,7 +650,7 @@ theorem not_hasQuadraticZeroSet_linModSix {k : ℕ} (hk : 16 ≤ k) (G : Type*) 
   have hmem6 : ((#S : ℕ) : ZMod 6) ∈ ({0, 1} : Set (ZMod 6)) := (heval_mem S).mp hS_zero
   rw [hS_card] at hmem6; revert hmem6; decide
 
-/-- Proposition 7.2 (§7.2, indicator form): for every `k \ge 16`, `\mathrm{LIN}_{k, 6, \{0, 1\}}`
+/-- Proposition 8.4 (§8.2, indicator form): for every `k \ge 16`, `\mathrm{LIN}_{k, 6, \{0, 1\}}`
 admits no quadratic indicator representation over any abelian group `G`. -/
 theorem not_hasQuadraticIndicatorRep_linModSix {k : ℕ} (hk : 16 ≤ k) (G : Type*) [AddCommGroup G] :
     ¬ HasQuadraticIndicatorRep (linModPredicate k 6 ({0, 1} : Set (ZMod 6))) G :=

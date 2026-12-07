@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Titov, "Variants of Solovay
-   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v1. Original paper copyright
+   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v3. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Computability.SingleOracle.Primrec
 
 This module formalizes `\label{real-monotonization}` and
 `\label{eq:real-reducibility-is-monotonizable}` from Section 1.4 of Ivan Titov's preprint
-*Variants of Solovay reducibility* (`arXiv:2410.15563v1`) under standard Lean axioms:
+*Variants of Solovay reducibility* (`arXiv:2410.15563v3`) under standard Lean axioms:
 
 - **Running supremum and order/Lipschitz properties**: `monotonizeR` (clamped at $0$ for $x < 0$
   so that $\tilde{f}(x) = f(0)$ for $x \le 0$ and $\tilde{f}(x) = \max \{f(y) : y \in [0, x]\}$
@@ -44,7 +44,7 @@ This module formalizes `\label{real-monotonization}` and
 
 ## Source correspondence
 
-- `Artikel.tex` (`arXiv:2410.15563v1`, Section 1.4):
+- `Artikel.tex` (`arXiv:2410.15563v3`, Section 1.4):
   `\label{real-monotonization}` and `\label{eq:real-reducibility-is-monotonizable}`.
 
 ## Formalization Notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: María Jesús Lopez-Herrero, Diana Taipe,
-   "Disease Incidence in a Stochastic SVIRS Model with Waning Immunity", arXiv:2410.14883 (v1),
+   "Disease Incidence in a Stochastic SVIRS Model with Waning Immunity", arXiv:2410.14883 (v3),
    https://arxiv.org/abs/2410.14883. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ explicit matrix-vector action of each tridiagonal level block, strict diagonal d
 M-matrix inverse nonnegativity of `-A_{i,i}` and of the repaired Schur complement blocks
 `B_{i,i}`, and complex/real Taussky invertibility of the coupled infectious-level linear
 operator on `⋃_{i=1}^N S(i)` for `‖z‖ ≤ 1`, following María Jesús Lopez-Herrero and Diana Taipe,
-*Disease Incidence in a Stochastic SVIRS Model with Waning Immunity* (`arXiv:2410.14883v1`),
+*Disease Incidence in a Stochastic SVIRS Model with Waning Immunity* (`arXiv:2410.14883v3`),
 verified under standard Lean axioms.
 
 ## Main declarations
@@ -76,7 +76,7 @@ verified under standard Lean axioms.
 
 ## Source correspondence
 
-* `Eurocast24LH_DT.tex` (`arXiv:2410.14883v1`):
+* `Eurocast24LH_DT.tex` (`arXiv:2410.14883v3`):
   - Section 3 (`\label{eq:genQ}`, Theorem `\label{Teor1}`, eqs. `(\ref{pri})`–`(\ref{pr3})`):
     level partition `S = ⋃_{i=0}^N S(i)` (`levelToState`), block-tridiagonal generator blocks
     `A_{i,j}` (`levelBlock`), and matrix-vector action formulas.

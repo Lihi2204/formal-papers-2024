@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georgios Grekas, Charalambos G. Makridakis,
    "Deep Ritz-Finite Element methods: Neural Network Methods trained with Finite Elements",
-   arXiv:2409.08362 (v1), https://arxiv.org/abs/2409.08362, DOI:
+   arXiv:2409.08362 (v4), https://arxiv.org/abs/2409.08362, DOI:
    https://doi.org/10.1016/j.cma.2025.117798. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 Concrete 1D instantiation on `unitIntervalOpen = (0, 1)` of the analytical ingredients for
 joint non-vacuity of Theorem 2.1 in Section 2.2 of
-`DeepRitz_FE.tex` (`arXiv:2409.08362v1`):
+`DeepRitz_FE.tex` (`arXiv:2409.08362v4`):
 
 - Full non-homogeneous `P_1` space `unitIntervalFullLagrangeFE N` (`\tilde{\S}_h`), exact
   pointwise and `W^{1,2}` boundary decomposition relative to `unitIntervalLagrangeFE N` (`\S_h`),

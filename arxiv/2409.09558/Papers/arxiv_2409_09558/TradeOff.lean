@@ -81,18 +81,18 @@ the core algebra of $f$-differential privacy under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `arXiv:2409.09558v2` (`ht.tex`, `techniques.tex`):
-- `\label{eq:ht}` (`ht.tex:28–33`) and `techniques.tex:11–19` — `typeIError`, `typeIIError`,
+- Eq. (2.1) (`ht.tex:28–33`) and `techniques.tex:11–19` — `typeIError`, `typeIIError`,
   `tradeOff`, `exists_isMostPowerfulTest_attains_tradeOff`, `le_tradeOff_iff`, `tradeOff_le_iff`,
   `antitone_tradeOff`, `convexOn_tradeOff`, `continuous_tradeOff`.
-- `\label{eq:lration}` (`ht.tex:76–82`) — `tradeOff_npTest`, `tradeOff_measureReal_rnDeriv_le`.
+- Eq. (2.2) (`ht.tex:76–82`) — `tradeOff_npTest`, `tradeOff_measureReal_rnDeriv_le`.
 - `techniques.tex:21` (and Dong–Roth–Su characterization of trade-off functions) — `IsTradeOffFun`,
   `idTradeOff`, `unitUniform`, `canonicalAltStieltjes`, `canonicalAltMeasure`,
   `tradeOff_unitUniform_canonicalAltMeasure`, `isTradeOffFun_iff_exists_measure_real`.
-- `\label{def:kstable}` and `\label{eq:tf1}` (`techniques.tex:22–28`, plus post-processing in
+- Definition 3.1 and Eq. (3.1) (`techniques.tex:22–28`, plus post-processing in
   `ht.tex:57–69`) — `tradeOff_comp_ge`, `tradeOff_map_ge`, `tradeOff_map_measurableEquiv`,
   `IsFDiffPrivate`, `IsFDiffPrivate.mono`, `IsFDiffPrivate.comp_markovKernel`,
   `IsFDiffPrivate.map`, `isFDiffPrivate_const`.
-- `\label{eq:tf2}` (`techniques.tex:39–47`) — `tradeOffInv`, `tradeOffInv_tradeOff`,
+- Eq. (3.2) (`techniques.tex:39–47`) — `tradeOffInv`, `tradeOffInv_tradeOff`,
   `IsTradeOffFun.tradeOffInv`, `IsTradeOffFun.tradeOffInv_le_iff`,
   `IsTradeOffFun.tradeOffInv_tradeOffInv`, `tradeOffInv_mono_of_le`, `tradeOffInv_idTradeOff`,
   `IsTradeOffFun.sup_tradeOffInv`, `IsFDiffPrivate.tradeOffInv`, `IsFDiffPrivate.sup_tradeOffInv`.

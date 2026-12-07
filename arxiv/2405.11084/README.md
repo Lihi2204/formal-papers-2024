@@ -1,5 +1,7 @@
 # Shifting the Ordinates of Zeros of the Riemann Zeta Function
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of William D. Banks, *"Shifting the ordinates of zeros of the Riemann zeta function"* (`arXiv:2405.11084v2`, 2024; published in *Forum Mathematicum*, 2025, DOI `10.1515/forum-2024-0095`, source file `shiftzeta_v2.tex`).
 
 ## Formalization Notes

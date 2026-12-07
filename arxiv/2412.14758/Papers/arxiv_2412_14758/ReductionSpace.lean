@@ -44,17 +44,16 @@ and Pym, *"Semantic Foundations of Reductive Reasoning"* (`arXiv:2412.14758`), i
 ## Source correspondence
 
 - `main.tex` (lines 410–418 & 523): `redDestructor`, `subgoalsOf`.
-- `main.tex` (Definition 6 `\label{def:reduction-space}` & `(*)`):
+- `main.tex` (Definition 6 & `(*)`):
   `IsReductionSpaceFor`, `existsUnique_isReductionSpaceFor`, `reductionSpace`,
   `reductionSpace_head`, `reductionSpace_tail`, `reductionSpace_eq_mk`, `reductionSpace_tail_card`,
   `reductionSpace_bullet_existsUnique`.
-- `main.tex` (Example 7, Figure 3 `\label{fig:reduction-space}`):
+- `main.tex` (Example 7, Figure 3):
   `ex_fig_reduction_space`.
-- `main.tex` (Definition 8, Example 9, Figure 4
-  `\label{fig:reduction-tree}`, line 469): `RedTree`, `IsReductionTree`, `FinReductionTree`,
-  `extractRedTree`, `nonempty_finReductionTree_iff_reducesTo_empty`,
+- `main.tex` (Definition 8, Example 9, Figure 4, line 469): `RedTree`, `IsReductionTree`,
+  `FinReductionTree`, `extractRedTree`, `nonempty_finReductionTree_iff_reducesTo_empty`,
   `ex_infinite_coind_reduction_tree`, `figReductionTree`, `ex_fig_reduction_tree`.
-- `main.tex` (lines 471–534, Theorem 10 `\label{thm:coherence}`):
+- `main.tex` (lines 471–534, Theorem 10):
   `doubleFinsetFunctor`, `RedSpace`, `redSpaceComonad`, `redStageFinObj`, `redStageFinMap`,
   `redNabla`, `redNabla_finProj`, `redNabla_twoOmegaProj_succ`, `redNabla_eq_reductionSpace`.
 

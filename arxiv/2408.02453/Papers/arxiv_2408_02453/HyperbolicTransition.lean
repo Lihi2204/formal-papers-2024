@@ -37,7 +37,7 @@ $$
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.02453v1`), Section 6, Lemma 6.1
+* `main.tex` (`arXiv:2408.02453v3`), Section 6, Lemma 6.1
   (lines 549–602): `inv_cos_rpow_le_cosh_rpow_mul_sinh_div`.
 
 ## Formalization Notes

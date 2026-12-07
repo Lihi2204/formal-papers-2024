@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Debankur Mukherjee, Adam
-   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v1),
+   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v2),
    https://arxiv.org/abs/2411.08355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ identifying global minimizers of the decoupled ACORD objective `decoupledF` with
 of the coupled ROBD surrogate `coupledF`, from:
 
 * Neelkamal Bhuyan, Debankur Mukherjee, and Adam Wierman, *Optimal Decentralized Smoothed Online
-  Convex Optimization*, arXiv:2411.08355v1.
+  Convex Optimization*, arXiv:2411.08355v2.
 
 ## Main declarations
 
@@ -52,29 +52,26 @@ of the coupled ROBD surrogate `coupledF`, from:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2411.08355v1`):
+From `main.tex` (`arXiv:2411.08355v2`):
 
-* Section `\ref{sec: tech_challenges}`, Theorem `\ref{main_thm:no_bias_CR}`
-  (`\eqref{eqn: decentralized_robd_obj}`, `\eqref{eqn: z-block_obj}`, `main.tex:666-728`) and
-  Appendix `\ref{appendix_ssec: 3.1 proof}` (`main.tex:939-981`): `edgeMidpoint`,
+* Appendix B.1–B.2, Theorem B.1 (`main.tex:666-728`) and
+  Appendix D.1 (`main.tex:939-981`): `edgeMidpoint`,
   `decoupledF_eq_coupledF_add`, `isMinOn_snd_decoupledF_iff`,
   `isMinOn_decoupledF_iff_isMinOn_coupledF`, `no_bias_competitive_ratio_of_decoupledF`.
-* Appendix `\ref{appendix_sec: decoup_robd}`, Lemma
-  `\ref{lemma: decoupled-robd-strong-convexity_appendix}` (`main.tex:805-845`):
+* Appendix C, Lemma C.1 (`main.tex:805-845`):
   `strongConvexOn_coupledF`, `coupledF_ge_add_robdPotential_of_isMinOn` (proved directly for
   possibly nonsmooth strongly convex hitting costs without differentiability assumptions).
-* Appendix `\ref{appendix_sec: decoup_robd}`, Theorem `\ref{main_thm: decoup_robd}`
-  (`\eqref{eqn: potential_fn}`, `\eqref{eqn:potential_eqn}`, `main.tex:847-936`):
+* Appendix C, Theorem C.2 (`main.tex:847-936`):
   `robdPotential`, `robd_round_potential_le`, `robdGeneralCr`,
   `totalCost_le_robdGeneralCr_mul_optTotalCost`, `crStar_minMu_le_robdGeneralCr`,
   `robdGeneralCr_robdLambda`, `totalCost_le_crStar_mul_totalCost_of_isDecoupledRobdSeq`,
   `totalCost_le_crStar_mul_optTotalCost_of_isDecoupledRobdSeq`, `hasAsymptoticCR_decoupledRobd`.
-* Appendix `\ref{appendix_sec: approx_robd}` (`main.tex:1652-1670`): `coupledF_le_decoupledF`,
+* Appendix E (`main.tex:1652-1670`): `coupledF_le_decoupledF`,
   `decoupledF_eq_coupledF_of_isMinOn`.
 
 ## Formalization Notes
 
-* In the intermediate algebra of the proof of Theorem `\ref{main_thm: decoup_robd}`
+* In the intermediate algebra of the proof of Theorem C.2
   (`main.tex:912, 916, 920, 924`), dividing `main.tex:908` by `min_i λ_1^i` omits the
   denominator `min_i λ_1^i` (resp. `λ_1^i`) in the second branch of `max`, writing
   `max_i { λ_1^i (1 + λ_1^i / μ_i) }` instead of
@@ -83,8 +80,8 @@ From `main.tex` (`arXiv:2411.08355v1`):
   convex quadratic instance (`general_lam_unscaled_cr_counterexample`). Carrying the division
   through yields `robdGeneralCr`, which satisfies `crStar (minMu μ) ≤ robdGeneralCr μ lam` for
   all `lam > 0` and evaluates at `λ_1^i = robdLambda (μ_i)` (where
-  `λ_1^i (1 + λ_1^i / μ_i) = 1`) to `1 / min_i λ_1^i = crStar (minMu μ)`, so Theorem
-  `\ref{main_thm: decoup_robd}` itself holds verbatim without modification.
+  `λ_1^i (1 + λ_1^i / μ_i) = 1`) to `1 / min_i λ_1^i = crStar (minMu μ)`, so Theorem C.2
+  itself holds verbatim without modification.
 -/
 
 public section

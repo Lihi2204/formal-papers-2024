@@ -58,7 +58,7 @@ dichotomy between `k = 0` and `k \ge 4 R^2`.
 
 ## Source correspondence
 
-* Section 7 (`\label{gense}`, lines 1222–1521 of `main.tex` in `arXiv:2409.07954v1`):
+* Section 7 (`\label{gense}`, lines 1222–1521 of `main.tex` in `arXiv:2409.07954v2`):
   `\eqref{gensepreg}`–`\eqref{vwdef}`, `\eqref{uen1}`–`\eqref{Vlimexp}`,
   `\eqref{F1b}`–`\eqref{Wlim}`, and `\eqref{enk0}`–`\eqref{toten}`.
 

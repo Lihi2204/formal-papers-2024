@@ -337,37 +337,52 @@ private lemma infRound_step_and_inv (m : ℕ) (inv : InfRoundInv m) :
           have := inv.nomBound e he b hocc
           omega
       · rw [RuleKind.addsNew_iff]
-        exact ⟨false, [e0a, e0b], rfl, e0a, by simp,
-          hnotIn0 e0a.formula ((PrefixedFormula.nomAOccurs_iff _ _).2 (Or.inr (by simp [e0a])))⟩
+        intro b' c hc
+        cases b'
+        · simp only [RuleKind.childEntries_diaA_false, Option.some.injEq] at hc
+          subst hc
+          exact ⟨e0a, by simp [e0a],
+            hnotIn0 e0a.formula ((PrefixedFormula.nomAOccurs_iff _ _).2 (Or.inr (by simp [e0a])))⟩
+        · simp at hc
     · rw [hr1, hst1, RuleKind.applicable_iff]
       refine ⟨hopen _ (by simp), ?_, ?_⟩
       · simp [e0b]
       · rw [RuleKind.addsNew_iff]
-        refine ⟨false, [e1a, e1b], rfl, e1a, by simp, ?_⟩
-        intro hmem
-        rw [mem_entriesFormulaSet_iff] at hmem
-        rcases hmem with ⟨e, he, hEq⟩
-        rcases List.mem_append.1 he with h0 | h1
-        · exact hnotIn0 e1a.formula ((PrefixedFormula.nomAOccurs_iff _ _).2 (Or.inl rfl))
-            ((mem_entriesFormulaSet_iff).2 ⟨e, h0, hEq⟩)
-        · simp only [List.mem_cons, List.not_mem_nil, or_false] at h1
-          rcases h1 with rfl | rfl
-          · exact hba (congrArg PrefixedFormula.nomA hEq).symm
-          · exact absurd (congrArg PrefixedFormula.body hEq) (by simp [e0b, e1a])
+        intro b' c hc
+        cases b'
+        · simp only [RuleKind.childEntries_and_false, Option.some.injEq] at hc
+          subst hc
+          refine ⟨e1a, by simp [e1a], ?_⟩
+          intro hmem
+          rw [mem_entriesFormulaSet_iff] at hmem
+          rcases hmem with ⟨e, he, hEq⟩
+          rcases List.mem_append.1 he with h0 | h1
+          · exact hnotIn0 e1a.formula ((PrefixedFormula.nomAOccurs_iff _ _).2 (Or.inl rfl))
+              ((mem_entriesFormulaSet_iff).2 ⟨e, h0, hEq⟩)
+          · simp only [List.mem_cons, List.not_mem_nil, or_false] at h1
+            rcases h1 with rfl | rfl
+            · exact hba (congrArg PrefixedFormula.nomA hEq).symm
+            · exact absurd (congrArg PrefixedFormula.body hEq) (by simp [e0b, e1a])
+        · simp at hc
     · rw [hr2, hst2, RuleKind.applicable_iff]
       refine ⟨hopen _ (by simp), ?_, ?_⟩
       · simp [e1b]
       · rw [RuleKind.addsNew_iff]
-        refine ⟨false, [e2], rfl, e2, by simp, ?_⟩
-        intro hmem
-        rw [mem_entriesFormulaSet_iff] at hmem
-        rcases hmem with ⟨e, he, hEq⟩
-        rcases List.mem_append.1 he with h0 | h1
-        · exact hnotIn0 e2.formula ((PrefixedFormula.nomAOccurs_iff _ _).2 (Or.inl rfl))
-            ((mem_entriesFormulaSet_iff).2 ⟨e, h0, hEq⟩)
-        · simp only [List.mem_cons, List.not_mem_nil, or_false] at h1
-          rcases h1 with rfl | rfl | rfl | rfl <;>
-            exact hkk' (congrArg PrefixedFormula.nomK hEq)
+        intro b' c hc
+        cases b'
+        · simp only [RuleKind.childEntries_atK_false, Option.some.injEq] at hc
+          subst hc
+          refine ⟨e2, by simp [e2], ?_⟩
+          intro hmem
+          rw [mem_entriesFormulaSet_iff] at hmem
+          rcases hmem with ⟨e, he, hEq⟩
+          rcases List.mem_append.1 he with h0 | h1
+          · exact hnotIn0 e2.formula ((PrefixedFormula.nomAOccurs_iff _ _).2 (Or.inl rfl))
+              ((mem_entriesFormulaSet_iff).2 ⟨e, h0, hEq⟩)
+          · simp only [List.mem_cons, List.not_mem_nil, or_false] at h1
+            rcases h1 with rfl | rfl | rfl | rfl <;>
+              exact hkk' (congrArg PrefixedFormula.nomK hEq)
+        · simp at hc
     · rw [hr3, hst3, RuleKind.applicable_iff]
       refine ⟨hopen _ (by simp), ?_, ?_⟩
       · exact ⟨(nomAOccursInEntries_iff _ _).2
@@ -375,42 +390,52 @@ private lemma infRound_step_and_inv (m : ℕ) (inv : InfRoundInv m) :
           (nomKOccursInEntries_iff _ _).2
             ⟨e2, by simp, (PrefixedFormula.nomKOccurs_iff _ _).2 (Or.inl rfl)⟩⟩
       · rw [RuleKind.addsNew_iff]
-        refine ⟨false, [e3], rfl, e3, by simp, ?_⟩
-        intro hmem
-        rw [mem_entriesFormulaSet_iff] at hmem
-        rcases hmem with ⟨e, he, hEq⟩
-        rcases List.mem_append.1 he with h0 | h1
-        · exact hnotIn0 e3.formula ((PrefixedFormula.nomAOccurs_iff _ _).2 (Or.inl rfl))
-            ((mem_entriesFormulaSet_iff).2 ⟨e, h0, hEq⟩)
-        · simp only [List.mem_cons, List.not_mem_nil, or_false] at h1
-          rcases h1 with rfl | rfl | rfl | rfl | rfl
-          · exact hkk' (congrArg PrefixedFormula.nomK hEq)
-          · exact hkk' (congrArg PrefixedFormula.nomK hEq)
-          · exact hkk' (congrArg PrefixedFormula.nomK hEq)
-          · exact hkk' (congrArg PrefixedFormula.nomK hEq)
-          · have hbEq := congrArg PrefixedFormula.body hEq
-            simp [e2, e3] at hbEq
-            omega
+        intro b' c hc
+        cases b'
+        · simp only [RuleKind.childEntries_refA_false, Option.some.injEq] at hc
+          subst hc
+          refine ⟨e3, by simp [e3], ?_⟩
+          intro hmem
+          rw [mem_entriesFormulaSet_iff] at hmem
+          rcases hmem with ⟨e, he, hEq⟩
+          rcases List.mem_append.1 he with h0 | h1
+          · exact hnotIn0 e3.formula ((PrefixedFormula.nomAOccurs_iff _ _).2 (Or.inl rfl))
+              ((mem_entriesFormulaSet_iff).2 ⟨e, h0, hEq⟩)
+          · simp only [List.mem_cons, List.not_mem_nil, or_false] at h1
+            rcases h1 with rfl | rfl | rfl | rfl | rfl
+            · exact hkk' (congrArg PrefixedFormula.nomK hEq)
+            · exact hkk' (congrArg PrefixedFormula.nomK hEq)
+            · exact hkk' (congrArg PrefixedFormula.nomK hEq)
+            · exact hkk' (congrArg PrefixedFormula.nomK hEq)
+            · have hbEq := congrArg PrefixedFormula.body hEq
+              simp [e2, e3] at hbEq
+              omega
+        · simp at hc
     · rw [hr4, hst4, RuleKind.applicable_iff]
       refine ⟨hopen _ (by simp), ?_, ?_⟩
       · exact ⟨by simp [e3], by simp [e2]⟩
       · rw [RuleKind.addsNew_iff]
-        refine ⟨false, [e4], rfl, e4, by simp, ?_⟩
-        intro hmem
-        rw [mem_entriesFormulaSet_iff] at hmem
-        rcases hmem with ⟨e, he, hEq⟩
-        rcases List.mem_append.1 he with h0 | h1
-        · exact hnotIn0 e4.formula
-            ((PrefixedFormula.nomAOccurs_iff _ _).2 (Or.inr (by simp [e4])))
-            ((mem_entriesFormulaSet_iff).2 ⟨e, h0, hEq⟩)
-        · simp only [List.mem_cons, List.not_mem_nil, or_false] at h1
-          rcases h1 with rfl | rfl | rfl | rfl | rfl | rfl
-          · exact absurd (congrArg PrefixedFormula.body hEq) (by simp [e0a, e4])
-          · exact hb1 (congrArg PrefixedFormula.nomA hEq)
-          · exact hb1 (congrArg PrefixedFormula.nomA hEq)
-          · exact hb1 (congrArg PrefixedFormula.nomA hEq)
-          · exact hb1 (congrArg PrefixedFormula.nomA hEq)
-          · exact hb1 (congrArg PrefixedFormula.nomA hEq)
+        intro b' c hc
+        cases b'
+        · simp only [RuleKind.childEntries_idA_false, Option.some.injEq] at hc
+          subst hc
+          refine ⟨e4, by simp [e4], ?_⟩
+          intro hmem
+          rw [mem_entriesFormulaSet_iff] at hmem
+          rcases hmem with ⟨e, he, hEq⟩
+          rcases List.mem_append.1 he with h0 | h1
+          · exact hnotIn0 e4.formula
+              ((PrefixedFormula.nomAOccurs_iff _ _).2 (Or.inr (by simp [e4])))
+              ((mem_entriesFormulaSet_iff).2 ⟨e, h0, hEq⟩)
+          · simp only [List.mem_cons, List.not_mem_nil, or_false] at h1
+            rcases h1 with rfl | rfl | rfl | rfl | rfl | rfl
+            · exact absurd (congrArg PrefixedFormula.body hEq) (by simp [e0a, e4])
+            · exact hb1 (congrArg PrefixedFormula.nomA hEq)
+            · exact hb1 (congrArg PrefixedFormula.nomA hEq)
+            · exact hb1 (congrArg PrefixedFormula.nomA hEq)
+            · exact hb1 (congrArg PrefixedFormula.nomA hEq)
+            · exact hb1 (congrArg PrefixedFormula.nomA hEq)
+        · simp at hc
     · rw [hr5, hst5, RuleKind.applicable_iff]
       refine ⟨hopen _ (by simp), ?_, ?_⟩
       · refine ⟨?_, by simp [e4]⟩
@@ -420,22 +445,27 @@ private lemma infRound_step_and_inv (m : ℕ) (inv : InfRoundInv m) :
         · exact inv.hasPsi2
         · exact inv.hasPsi1
       · rw [RuleKind.addsNew_iff]
-        refine ⟨false, [e5], rfl, e5, by simp, ?_⟩
-        intro hmem
-        rw [mem_entriesFormulaSet_iff] at hmem
-        rcases hmem with ⟨e, he, hEq⟩
-        rcases List.mem_append.1 he with h0 | h1
-        · exact hnotIn0 e5.formula ((PrefixedFormula.nomAOccurs_iff _ _).2 (Or.inl rfl))
-            ((mem_entriesFormulaSet_iff).2 ⟨e, h0, hEq⟩)
-        · simp only [List.mem_cons, List.not_mem_nil, or_false] at h1
-          rcases h1 with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-          · exact hkk' (congrArg PrefixedFormula.nomK hEq)
-          · exact hkk' (congrArg PrefixedFormula.nomK hEq)
-          · exact hkk' (congrArg PrefixedFormula.nomK hEq)
-          · exact hkk' (congrArg PrefixedFormula.nomK hEq)
-          · exact hψ'ne 1 (congrArg PrefixedFormula.body hEq).symm
-          · exact hψ'ne b (congrArg PrefixedFormula.body hEq).symm
-          · exact hb1 (congrArg PrefixedFormula.nomA hEq).symm
+        intro b' c hc
+        cases b'
+        · simp only [RuleKind.childEntries_idA_false, Option.some.injEq] at hc
+          subst hc
+          refine ⟨e5, by simp [e5], ?_⟩
+          intro hmem
+          rw [mem_entriesFormulaSet_iff] at hmem
+          rcases hmem with ⟨e, he, hEq⟩
+          rcases List.mem_append.1 he with h0 | h1
+          · exact hnotIn0 e5.formula ((PrefixedFormula.nomAOccurs_iff _ _).2 (Or.inl rfl))
+              ((mem_entriesFormulaSet_iff).2 ⟨e, h0, hEq⟩)
+          · simp only [List.mem_cons, List.not_mem_nil, or_false] at h1
+            rcases h1 with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+            · exact hkk' (congrArg PrefixedFormula.nomK hEq)
+            · exact hkk' (congrArg PrefixedFormula.nomK hEq)
+            · exact hkk' (congrArg PrefixedFormula.nomK hEq)
+            · exact hkk' (congrArg PrefixedFormula.nomK hEq)
+            · exact hψ'ne 1 (congrArg PrefixedFormula.body hEq).symm
+            · exact hψ'ne b (congrArg PrefixedFormula.body hEq).symm
+            · exact hb1 (congrArg PrefixedFormula.nomA hEq).symm
+        · simp at hc
   · refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
     · rw [hst6]
       have h1 : (if (m + 1) % 2 = 0 then 1 else 2) = k' := by
@@ -510,12 +540,17 @@ private lemma infStep_valid (n : ℕ) :
         subst he; cases hEq
       · simp [infRule, infState, infRoot]
       · rw [RuleKind.addsNew_iff]
-        refine ⟨false, _, rfl, ⟨⟨0, 0, infPhi1⟩, false⟩, by simp, ?_⟩
-        intro hmem
-        rw [mem_entriesFormulaSet_iff] at hmem
-        rcases hmem with ⟨e, he, hEq⟩
-        simp only [infState, List.mem_singleton] at he
-        subst he; cases hEq
+        intro b' c hc
+        cases b'
+        · simp only [infRule, RuleKind.childEntries_and_false, Option.some.injEq] at hc
+          subst hc
+          refine ⟨⟨⟨0, 0, infPhi1⟩, false⟩, by simp, ?_⟩
+          intro hmem
+          rw [mem_entriesFormulaSet_iff] at hmem
+          rcases hmem with ⟨e, he, hEq⟩
+          simp only [infState, List.mem_singleton] at he
+          subst he; cases hEq
+        · simp [infRule] at hc
     · rw [RuleKind.applicable_iff]
       refine ⟨no_setClosed_of_no_neg ?_, ?_, ?_⟩
       · intro pf hpf ψ hEq
@@ -526,14 +561,19 @@ private lemma infStep_valid (n : ℕ) :
         rcases he with rfl | rfl | rfl <;> simp [infRoot, infPhi1, infPhi2] at hEq
       · simp [infRule, infState, infChild, infPhi1]
       · rw [RuleKind.addsNew_iff]
-        refine ⟨false, _, rfl, ⟨⟨1, 0, .atK 1 infPsi1⟩, false⟩, by simp, ?_⟩
-        intro hmem
-        rw [mem_entriesFormulaSet_iff] at hmem
-        rcases hmem with ⟨e, he, hEq⟩
-        simp only [infState, infChild, infRule, RuleKind.childEntries_and_false, List.cons_append,
-          List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at he
-        rcases he with rfl | rfl | rfl <;>
-          exact absurd (congrArg PrefixedFormula.nomA hEq) (by decide)
+        intro b' c hc
+        cases b'
+        · simp only [infRule, RuleKind.childEntries_atA_false, Option.some.injEq] at hc
+          subst hc
+          refine ⟨⟨⟨1, 0, .atK 1 infPsi1⟩, false⟩, by simp, ?_⟩
+          intro hmem
+          rw [mem_entriesFormulaSet_iff] at hmem
+          rcases hmem with ⟨e, he, hEq⟩
+          simp only [infState, infChild, infRule, RuleKind.childEntries_and_false,
+            List.cons_append, List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at he
+          rcases he with rfl | rfl | rfl <;>
+            exact absurd (congrArg PrefixedFormula.nomA hEq) (by decide)
+        · simp [infRule] at hc
     · rw [RuleKind.applicable_iff]
       refine ⟨no_setClosed_of_no_neg ?_, ?_, ?_⟩
       · intro pf hpf ψ hEq
@@ -545,15 +585,20 @@ private lemma infStep_valid (n : ℕ) :
         rcases he with rfl | rfl | rfl | rfl <;> simp [infRoot, infPhi1, infPhi2] at hEq
       · simp [infRule, infState, infChild]
       · rw [RuleKind.addsNew_iff]
-        refine ⟨false, _, rfl, ⟨⟨1, 1, infPsi1⟩, false⟩, by simp, ?_⟩
-        intro hmem
-        rw [mem_entriesFormulaSet_iff] at hmem
-        rcases hmem with ⟨e, he, hEq⟩
-        simp only [infState, infChild, infRule, RuleKind.childEntries_and_false,
-          RuleKind.childEntries_atA_false, List.cons_append,
-          List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at he
-        rcases he with rfl | rfl | rfl | rfl <;>
-          exact absurd (congrArg PrefixedFormula.nomK hEq) (by decide)
+        intro b' c hc
+        cases b'
+        · simp only [infRule, RuleKind.childEntries_atK_false, Option.some.injEq] at hc
+          subst hc
+          refine ⟨⟨⟨1, 1, infPsi1⟩, false⟩, by simp, ?_⟩
+          intro hmem
+          rw [mem_entriesFormulaSet_iff] at hmem
+          rcases hmem with ⟨e, he, hEq⟩
+          simp only [infState, infChild, infRule, RuleKind.childEntries_and_false,
+            RuleKind.childEntries_atA_false, List.cons_append,
+            List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at he
+          rcases he with rfl | rfl | rfl | rfl <;>
+            exact absurd (congrArg PrefixedFormula.nomK hEq) (by decide)
+        · simp [infRule] at hc
     · rw [RuleKind.applicable_iff]
       refine ⟨no_setClosed_of_no_neg ?_, ?_, ?_⟩
       · intro pf hpf ψ hEq
@@ -566,15 +611,20 @@ private lemma infStep_valid (n : ℕ) :
           simp [infRoot, infPhi1, infPhi2, infPsi1] at hEq
       · simp [infRule, infState, infChild, infPhi2]
       · rw [RuleKind.addsNew_iff]
-        refine ⟨false, _, rfl, ⟨⟨1, 0, .atK 2 infPsi2⟩, false⟩, by simp, ?_⟩
-        intro hmem
-        rw [mem_entriesFormulaSet_iff] at hmem
-        rcases hmem with ⟨e, he, hEq⟩
-        simp only [infState, infChild, infRule, RuleKind.childEntries_and_false,
-          RuleKind.childEntries_atA_false, RuleKind.childEntries_atK_false, List.cons_append,
-          List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at he
-        rcases he with rfl | rfl | rfl | rfl | rfl <;>
-          simp [infRoot, infPhi1, infPhi2, infPsi1, infPsi2] at hEq
+        intro b' c hc
+        cases b'
+        · simp only [infRule, RuleKind.childEntries_atA_false, Option.some.injEq] at hc
+          subst hc
+          refine ⟨⟨⟨1, 0, .atK 2 infPsi2⟩, false⟩, by simp, ?_⟩
+          intro hmem
+          rw [mem_entriesFormulaSet_iff] at hmem
+          rcases hmem with ⟨e, he, hEq⟩
+          simp only [infState, infChild, infRule, RuleKind.childEntries_and_false,
+            RuleKind.childEntries_atA_false, RuleKind.childEntries_atK_false, List.cons_append,
+            List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at he
+          rcases he with rfl | rfl | rfl | rfl | rfl <;>
+            simp [infRoot, infPhi1, infPhi2, infPsi1, infPsi2] at hEq
+        · simp [infRule] at hc
     · rw [RuleKind.applicable_iff]
       refine ⟨no_setClosed_of_no_neg ?_, ?_, ?_⟩
       · intro pf hpf ψ hEq
@@ -587,15 +637,20 @@ private lemma infStep_valid (n : ℕ) :
           simp [infRoot, infPhi1, infPhi2, infPsi1, infPsi2] at hEq
       · simp [infRule, infState, infChild]
       · rw [RuleKind.addsNew_iff]
-        refine ⟨false, _, rfl, ⟨⟨1, 2, infPsi2⟩, false⟩, by simp, ?_⟩
-        intro hmem
-        rw [mem_entriesFormulaSet_iff] at hmem
-        rcases hmem with ⟨e, he, hEq⟩
-        simp only [infState, infChild, infRule, RuleKind.childEntries_and_false,
-          RuleKind.childEntries_atA_false, RuleKind.childEntries_atK_false, List.cons_append,
-          List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at he
-        rcases he with rfl | rfl | rfl | rfl | rfl | rfl <;>
-          exact absurd (congrArg PrefixedFormula.nomK hEq) (by decide)
+        intro b' c hc
+        cases b'
+        · simp only [infRule, RuleKind.childEntries_atK_false, Option.some.injEq] at hc
+          subst hc
+          refine ⟨⟨⟨1, 2, infPsi2⟩, false⟩, by simp, ?_⟩
+          intro hmem
+          rw [mem_entriesFormulaSet_iff] at hmem
+          rcases hmem with ⟨e, he, hEq⟩
+          simp only [infState, infChild, infRule, RuleKind.childEntries_and_false,
+            RuleKind.childEntries_atA_false, RuleKind.childEntries_atK_false, List.cons_append,
+            List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at he
+          rcases he with rfl | rfl | rfl | rfl | rfl | rfl <;>
+            exact absurd (congrArg PrefixedFormula.nomK hEq) (by decide)
+        · simp [infRule] at hc
   · have hEq : n = 5 + 6 * ((n - 5) / 6) + (n - 5) % 6 := by omega
     rw [hEq]
     exact (infRound_step_and_inv ((n - 5) / 6) (infRoundInv_all _)).1 ((n - 5) % 6) (by omega)
@@ -964,7 +1019,14 @@ private lemma decStep_valid (n : ℕ) (r : RK) (hr : decRules[n]? = some r) :
         Option.some.injEq] at hr <;>
       subst hr <;>
       rw [RuleKind.addsNew_iff] <;>
-      refine ⟨false, _, rfl, _, List.mem_cons_self, ?_⟩ <;>
+      intro b' c hc <;>
+      (cases b'; swap; · simp at hc) <;>
+      simp only [RuleKind.childEntries_and_false, RuleKind.childEntries_atA_false,
+        RuleKind.childEntries_diaA_false, RuleKind.childEntries_refA_false,
+        RuleKind.childEntries_refK_false, RuleKind.childEntries_idA_false,
+        Option.some.injEq] at hc <;>
+      subst hc <;>
+      refine ⟨_, List.mem_cons_self, ?_⟩ <;>
       simp [decState, decRules, decRoot, bigBox]
 
 private def decFinalList : List TE :=
@@ -1013,25 +1075,21 @@ private lemma decLeaf_saturated :
       rfl | rfl | rfl | rfl | rfl | rfl <;>
       simp [decRoot, bigBox] at hocc <;> omega
   rw [RuleKind.addsNew_iff] at hnew
-  rcases hnew with ⟨b, c, hc, eNew, heNew, hnotMem⟩
-  rw [mem_entriesFormulaSet_iff] at hnotMem
   cases r with
   | refA a k =>
-      cases b
-      · simp only [RuleKind.childEntries_refA_false, Option.some.injEq] at hc; subst hc
-        simp only [List.mem_singleton] at heNew; subst heNew
-        rcases hnomA a hprem.1 with rfl | rfl | rfl | rfl <;>
-          rcases hnomK k hprem.2 with rfl <;>
-          exact hnotMem ⟨_, by simp [decFinalList], rfl⟩
-      · simp only [RuleKind.childEntries_refA_true] at hc; cases hc
+      rcases hnew false _ rfl with ⟨eNew, heNew, hnotMem⟩
+      rw [mem_entriesFormulaSet_iff] at hnotMem
+      simp only [List.mem_singleton] at heNew; subst heNew
+      rcases hnomA a hprem.1 with rfl | rfl | rfl | rfl <;>
+        rcases hnomK k hprem.2 with rfl <;>
+        exact hnotMem ⟨_, by simp [decFinalList], rfl⟩
   | refK a k =>
-      cases b
-      · simp only [RuleKind.childEntries_refK_false, Option.some.injEq] at hc; subst hc
-        simp only [List.mem_singleton] at heNew; subst heNew
-        rcases hnomA a hprem.1 with rfl | rfl | rfl | rfl <;>
-          rcases hnomK k hprem.2 with rfl <;>
-          exact hnotMem ⟨_, by simp [decFinalList], rfl⟩
-      · simp only [RuleKind.childEntries_refK_true] at hc; cases hc
+      rcases hnew false _ rfl with ⟨eNew, heNew, hnotMem⟩
+      rw [mem_entriesFormulaSet_iff] at hnotMem
+      simp only [List.mem_singleton] at heNew; subst heNew
+      rcases hnomA a hprem.1 with rfl | rfl | rfl | rfl <;>
+        rcases hnomK k hprem.2 with rfl <;>
+        exact hnotMem ⟨_, by simp [decFinalList], rfl⟩
   | negNeg a k φ =>
       simp [decFinalList, decRoot, bigBox] at hprem
   | and a k φ ψ =>
@@ -1042,12 +1100,11 @@ private lemma decLeaf_saturated :
       simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq, decRoot,
         AKTabFormula.and.injEq, and_true] at h
       rcases h with ⟨rfl, rfl, rfl, rfl⟩
-      cases b
-      · simp only [RuleKind.childEntries_and_false, Option.some.injEq] at hc; subst hc
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at heNew
-        rcases heNew with rfl | rfl <;>
-          exact hnotMem ⟨_, by simp [decFinalList], rfl⟩
-      · simp only [RuleKind.childEntries_and_true] at hc; cases hc
+      rcases hnew false _ rfl with ⟨eNew, heNew, hnotMem⟩
+      rw [mem_entriesFormulaSet_iff] at hnotMem
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at heNew
+      rcases heNew with rfl | rfl <;>
+        exact hnotMem ⟨_, by simp [decFinalList], rfl⟩
   | or a k φ ψ =>
       simp [decFinalList, decRoot, bigBox] at hprem
   | diaA a k φ d =>
@@ -1083,83 +1140,79 @@ private lemma decLeaf_saturated :
       · simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq,
           AKTabFormula.atA.injEq, and_true] at h
         rcases h with ⟨rfl, rfl, rfl, rfl⟩
-        cases b
-        · simp only [RuleKind.childEntries_atA_false, Option.some.injEq] at hc; subst hc
-          simp only [List.mem_singleton] at heNew; subst heNew
-          exact hnotMem ⟨_, by simp [decFinalList], rfl⟩
-        · simp only [RuleKind.childEntries_atA_true] at hc; cases hc
+        rcases hnew false _ rfl with ⟨eNew, heNew, hnotMem⟩
+        rw [mem_entriesFormulaSet_iff] at hnotMem
+        simp only [List.mem_singleton] at heNew; subst heNew
+        exact hnotMem ⟨_, by simp [decFinalList], rfl⟩
       · simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq,
           AKTabFormula.atA.injEq, and_true] at h
         rcases h with ⟨rfl, rfl, rfl, rfl⟩
-        cases b
-        · simp only [RuleKind.childEntries_atA_false, Option.some.injEq] at hc; subst hc
-          simp only [List.mem_singleton] at heNew; subst heNew
-          exact hnotMem ⟨_, by simp [decFinalList], rfl⟩
-        · simp only [RuleKind.childEntries_atA_true] at hc; cases hc
+        rcases hnew false _ rfl with ⟨eNew, heNew, hnotMem⟩
+        rw [mem_entriesFormulaSet_iff] at hnotMem
+        simp only [List.mem_singleton] at heNew; subst heNew
+        exact hnotMem ⟨_, by simp [decFinalList], rfl⟩
   | atK a k l φ =>
       simp [decFinalList, decRoot, bigBox] at hprem
   | idA a d k φ =>
       have h1 := hprem.1
       have h2 := hprem.2
-      cases b
-      · simp only [RuleKind.childEntries_idA_false, Option.some.injEq] at hc; subst hc
-        simp only [List.mem_singleton] at heNew; subst heNew
-        simp only [decFinalList, List.mem_cons, List.not_mem_nil, or_false] at h2
-        rcases h2 with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h <;>
-          try (simp [decRoot, bigBox] at h; done)
-        · simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq,
-            AKTabFormula.nomA.injEq, and_true] at h
-          rcases h with ⟨rfl, rfl, rfl⟩
-          simp only [decFinalList, List.mem_cons, List.not_mem_nil, or_false] at h1
-          rcases h1 with h' | h' | h' | h' | h' | h' | h' | h' | h' | h' | h' | h' | h' |
-            h' | h' | h' | h' <;>
-            try (simp [decRoot, bigBox] at h'; done)
-          all_goals
-            simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq, and_true] at h'
-            rcases h' with ⟨_, _, rfl⟩
-            exact hnotMem ⟨_, by simp [decFinalList], rfl⟩
-        · simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq,
-            AKTabFormula.nomA.injEq, and_true] at h
-          rcases h with ⟨rfl, rfl, rfl⟩
-          exact hnotMem ⟨_, hprem.1, rfl⟩
-        · simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq,
-            AKTabFormula.nomA.injEq, and_true] at h
-          rcases h with ⟨rfl, rfl, rfl⟩
-          exact hnotMem ⟨_, hprem.1, rfl⟩
-        · simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq,
-            AKTabFormula.nomA.injEq, and_true] at h
-          rcases h with ⟨rfl, rfl, rfl⟩
-          exact hnotMem ⟨_, hprem.1, rfl⟩
-        · simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq,
-            AKTabFormula.nomA.injEq, and_true] at h
-          rcases h with ⟨rfl, rfl, rfl⟩
-          exact hnotMem ⟨_, hprem.1, rfl⟩
-        · simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq,
-            AKTabFormula.nomA.injEq, and_true] at h
-          rcases h with ⟨rfl, rfl, rfl⟩
-          simp only [decFinalList, List.mem_cons, List.not_mem_nil, or_false] at h1
-          rcases h1 with h' | h' | h' | h' | h' | h' | h' | h' | h' | h' | h' | h' | h' |
-            h' | h' | h' | h' <;>
-            try (simp [decRoot, bigBox] at h'; done)
-          all_goals
-            simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq, and_true] at h'
-            rcases h' with ⟨_, _, rfl⟩
-            exact hnotMem ⟨_, by simp [decFinalList], rfl⟩
-      · simp only [RuleKind.childEntries_idA_true] at hc; cases hc
+      rcases hnew false _ rfl with ⟨eNew, heNew, hnotMem⟩
+      rw [mem_entriesFormulaSet_iff] at hnotMem
+      simp only [List.mem_singleton] at heNew; subst heNew
+      simp only [decFinalList, List.mem_cons, List.not_mem_nil, or_false] at h2
+      rcases h2 with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h <;>
+        try (simp [decRoot, bigBox] at h; done)
+      · simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq,
+          AKTabFormula.nomA.injEq, and_true] at h
+        rcases h with ⟨rfl, rfl, rfl⟩
+        simp only [decFinalList, List.mem_cons, List.not_mem_nil, or_false] at h1
+        rcases h1 with h' | h' | h' | h' | h' | h' | h' | h' | h' | h' | h' | h' | h' |
+          h' | h' | h' | h' <;>
+          try (simp [decRoot, bigBox] at h'; done)
+        all_goals
+          simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq, and_true] at h'
+          rcases h' with ⟨_, _, rfl⟩
+          exact hnotMem ⟨_, by simp [decFinalList], rfl⟩
+      · simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq,
+          AKTabFormula.nomA.injEq, and_true] at h
+        rcases h with ⟨rfl, rfl, rfl⟩
+        exact hnotMem ⟨_, hprem.1, rfl⟩
+      · simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq,
+          AKTabFormula.nomA.injEq, and_true] at h
+        rcases h with ⟨rfl, rfl, rfl⟩
+        exact hnotMem ⟨_, hprem.1, rfl⟩
+      · simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq,
+          AKTabFormula.nomA.injEq, and_true] at h
+        rcases h with ⟨rfl, rfl, rfl⟩
+        exact hnotMem ⟨_, hprem.1, rfl⟩
+      · simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq,
+          AKTabFormula.nomA.injEq, and_true] at h
+        rcases h with ⟨rfl, rfl, rfl⟩
+        exact hnotMem ⟨_, hprem.1, rfl⟩
+      · simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq,
+          AKTabFormula.nomA.injEq, and_true] at h
+        rcases h with ⟨rfl, rfl, rfl⟩
+        simp only [decFinalList, List.mem_cons, List.not_mem_nil, or_false] at h1
+        rcases h1 with h' | h' | h' | h' | h' | h' | h' | h' | h' | h' | h' | h' | h' |
+          h' | h' | h' | h' <;>
+          try (simp [decRoot, bigBox] at h'; done)
+        all_goals
+          simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq, and_true] at h'
+          rcases h' with ⟨_, _, rfl⟩
+          exact hnotMem ⟨_, by simp [decFinalList], rfl⟩
   | idK a k l φ =>
       have h2 := hprem.2
-      cases b
-      · simp only [RuleKind.childEntries_idK_false, Option.some.injEq] at hc; subst hc
-        simp only [List.mem_singleton] at heNew; subst heNew
-        simp only [decFinalList, List.mem_cons, List.not_mem_nil, or_false] at h2
-        rcases h2 with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h <;>
-          try (simp [decRoot, bigBox] at h; done)
-        all_goals
-          simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq,
-            AKTabFormula.nomK.injEq, and_true] at h
-          rcases h with ⟨rfl, rfl, rfl⟩
-          exact hnotMem ⟨_, hprem.1, rfl⟩
-      · simp only [RuleKind.childEntries_idK_true] at hc; cases hc
+      rcases hnew false _ rfl with ⟨eNew, heNew, hnotMem⟩
+      rw [mem_entriesFormulaSet_iff] at hnotMem
+      simp only [List.mem_singleton] at heNew; subst heNew
+      simp only [decFinalList, List.mem_cons, List.not_mem_nil, or_false] at h2
+      rcases h2 with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h <;>
+        try (simp [decRoot, bigBox] at h; done)
+      all_goals
+        simp only [TableauEntry.mk.injEq, PrefixedFormula.mk.injEq,
+          AKTabFormula.nomK.injEq, and_true] at h
+        rcases h with ⟨rfl, rfl, rfl⟩
+        exact hnotMem ⟨_, hprem.1, rfl⟩
 
 private def decTableau : Tableau decRoot where
   ruleAt := decRuleAt

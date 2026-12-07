@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lili Mu, Volkmar Welker, "Total positivity
-   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v1),
+   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v2),
    https://arxiv.org/abs/2404.03500. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Formalization under standard Lean axioms of the topological Euler-characteristic
 on finite simplicial complexes homeomorphic to the standard `(u - 1)`-simplex `CoordSimplex u`,
 underpinning the centrosymmetry `h_{i,j} = h_{d-i,d-j}` of Proposition 2.1 in Lili Mu and
 Volkmar Welker, *Total positivity and two inequalities by Athanasiadis and Tzanaki*
-(`arXiv:2404.03500v1`).
+(`arXiv:2404.03500v2`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Volkmar Welker, *Total positivity and two inequalities by Athanasiadis and Tzana
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2404.03500v1`), lines 262–271 (topological
+* `main.tex` (`arXiv:2404.03500v2`), lines 262–271 (topological
   local Euler characteristic step for Proposition 2.1 `[Atha22]`).
 
 ## Formalization notes

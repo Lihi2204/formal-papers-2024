@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, Martín Hötzel Escardó,
-   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956,
+   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956v5,
    https://arxiv.org/abs/2407.06956, DOI: https://doi.org/10.1016/j.jpaa.2025.108072. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -14,40 +14,40 @@ module
 public import Papers.arxiv_2407_06956.Bilimits
 
 /-!
-# Scott's `D_∞` Model of the Untyped Lambda-Calculus (Section 3.6)
+# Scott's `D_∞` Model of the Untyped Lambda-Calculus (Section 3.7)
 
 Formalization of the predicative construction of Scott's `D_∞` as a directed bilimit of
 iterated function spaces starting from `ℒ_{U_0}(1_{U_0})`, together with the isomorphism
-`D_∞ ≅ D_∞^{D_∞}` and non-triviality, from Section 3.6 of Tom de Jong and Martín Hötzel Escardó,
+`D_∞ ≅ D_∞^{D_∞}` and non-triviality, from Section 3.7 of Tom de Jong and Martín Hötzel Escardó,
 *Continuous and algebraic domains in univalent foundations*
 (`submission.tex`, lines 1666–1731).
 
 ## Main declarations
 
-- **Order-universe lifting and stages**: `pointedDCPOOrderLift`, `pointedDCPOOrderLift_iso`,
-  `scottDInftyStage`, `scottDInftyStage_zero_iso_lifting`, `scottDInftyStage_zero_locallySmall`.
+- **Order-universe lifting and stages**: `pointedDCPOOrderLift`, `pointedDCPOOrderLiftIso`,
+  `scottDInftyStage`, `scottDInftyStageZeroIsoLifting`, `scottDInftyStageZeroLocallySmall`.
 - **Step and composite ep-pairs**: `scottStepEP`, `scottChainEP`, `scottChainEP_id`,
   `scottChainEP_step`, `scottChainEP_succ`, `scottChainEP_comp`.
-- **Scott's `D_∞` bilimit**: `natPreorder`, `scottDInftyDiagram`, `scottDInfty`,
-  `scottDInfty_locallySmall`.
+- **Scott's `D_∞` bilimit**: `natPreorder`, `scottDInftyDiagram`, `scottDInfty`.
 - **Self-exponential isomorphism and non-triviality**: `scottPhiTerm`, `scottDInftyToExp`,
-  `scottPsiVal`, `scottDInftyOfExp`, `scottDInfty_iso_selfExp`, `scottDInfty_nontrivial`.
+  `scottPsiVal`, `scottDInftyOfExp`, `scottDInftyIsoSelfExp`, `scottDInfty_nontrivial`.
 
 ## Source correspondence
 
-- Section 3.6 (`\label{sec:Scott-D-infty}`, ll. 1666–1731): `scottDInftyStage` (l. 1674),
+- Section 3.7 (ll. 1666–1731): `scottDInftyStage` (l. 1674),
   `scottStepEP` (l. 1686), `scottChainEP` (l. 1713), `scottDInftyDiagram` / `scottDInfty`
-  (l. 1717), `scottDInfty_iso_selfExp` (ll. 1725–1727), `scottDInfty_nontrivial` (ll. 1729–1730).
+  (l. 1717), `scottDInftyIsoSelfExp` (ll. 1725–1727), `scottDInfty_nontrivial` (ll. 1729–1730).
 -/
 
 namespace Papers.arxiv_2407_06956
 
-@[expose] public section
+public section
 
 universe v u t t'
 
 /-- Lift the order universe of a `PointedDCPO.{v, u, t}` to `max t t'` while preserving
 the exact carrier, order relation, suprema, and least element. -/
+@[expose]
 def pointedDCPOOrderLift (D : PointedDCPO.{v, u, t}) :
     PointedDCPO.{v, u, max t t'} where
   toDCPO :=
@@ -84,14 +84,15 @@ def pointedDCPOOrderLift (D : PointedDCPO.{v, u, t}) :
 @[simp] theorem pointedDCPOOrderLift_le_iff (D : PointedDCPO.{v, u, t})
     (x y : D.toDCPO.carrier) :
     (pointedDCPOOrderLift.{v, u, t, t'} D).toDCPO.Le x y ↔ D.toDCPO.Le x y :=
-  Omega.holds_ofProp _
+  Omega.holds_ofProp (D.toDCPO.Le x y)
 
 /-- Canonical isomorphism between `D` and `pointedDCPOOrderLift D`. -/
-def pointedDCPOOrderLift_iso (D : PointedDCPO.{v, u, t}) :
+@[expose]
+def pointedDCPOOrderLiftIso (D : PointedDCPO.{v, u, t}) :
     DCPOIso (pointedDCPOOrderLift.{v, u, t, t'} D).toDCPO D.toDCPO where
   toHom :=
     { toFun := fun x ↦ x
-      continuous' := PLift.up (fun α hdir ↦ by
+      continuous' := ULift.up (PLift.up (fun α hdir ↦ by
         have h := (isDirected_iff (pointedDCPOOrderLift.{v, u, t, t'} D).toDCPO.toPoset).mp hdir
         have hdir' : IsDirected D.toDCPO.toPoset α := by
           refine (isDirected_iff D.toDCPO.toPoset).mpr ⟨h.1, fun i j ↦ ?_⟩
@@ -101,10 +102,10 @@ def pointedDCPOOrderLift_iso (D : PointedDCPO.{v, u, t}) :
         have hsup := (pointedDCPOOrderLift.{v, u, t, t'} D).toDCPO.isSup_sup α hdir
         exact ⟨fun i ↦ (pointedDCPOOrderLift_le_iff D _ _).mp (hsup.1 i),
           fun y hy ↦ (pointedDCPOOrderLift_le_iff D _ _).mp
-            (hsup.2 y fun i ↦ (pointedDCPOOrderLift_le_iff D _ _).mpr (hy i))⟩) }
+            (hsup.2 y fun i ↦ (pointedDCPOOrderLift_le_iff D _ _).mpr (hy i))⟩)) }
   invHom :=
     { toFun := fun x ↦ x
-      continuous' := PLift.up (fun α hdir ↦ by
+      continuous' := ULift.up (PLift.up (fun α hdir ↦ by
         have h := (isDirected_iff D.toDCPO.toPoset).mp hdir
         have hdir' : IsDirected (pointedDCPOOrderLift.{v, u, t, t'} D).toDCPO.toPoset α := by
           refine (isDirected_iff (pointedDCPOOrderLift.{v, u, t, t'} D).toDCPO.toPoset).mpr
@@ -115,53 +116,57 @@ def pointedDCPOOrderLift_iso (D : PointedDCPO.{v, u, t}) :
         have hsup := D.toDCPO.isSup_sup α hdir
         exact ⟨fun i ↦ (pointedDCPOOrderLift_le_iff D _ _).mpr (hsup.1 i),
           fun y hy ↦ (pointedDCPOOrderLift_le_iff D _ _).mpr
-            (hsup.2 y fun i ↦ (pointedDCPOOrderLift_le_iff D _ _).mp (hy i))⟩) }
+            (hsup.2 y fun i ↦ (pointedDCPOOrderLift_le_iff D _ _).mp (hy i))⟩)) }
   leftInv _ := PLift.up rfl
   rightInv _ := PLift.up rfl
 
-/-- Stages `D_n : PointedDCPO.{0, 1, 1}` of Scott's `D_∞` (Sec. 3.6, l. 1674):
-`D_0 := ℒ_{U_0}(1_{U_0})` (with order lifted to `Omega.{1}`) and `D_{n+1} := D_n^{D_n}`. -/
+/-- Stages `D_n : PointedDCPO.{0, 1, 1}` of Scott's `D_∞` (Sec. 3.7, l. 1674):
+`D_0 := ℒ_{U_0}(1_{U_0})` and `D_{n+1} := D_n^{D_n}`. -/
+@[expose]
 noncomputable def scottDInftyStage : Nat → PointedDCPO.{0, 1, 1}
-  | 0 => pointedDCPOOrderLift.{0, 1, 0, 1} (liftingDCPO.{0, 0} OneU.{0})
+  | 0 => pointedDCPOOrderLift.{0, 1, 1, 1} (liftingDCPO.{0, 0} OneU.{0})
   | n + 1 => pointedDcpoExp (scottDInftyStage n).toDCPO (scottDInftyStage n)
 
-/-- Isomorphism `D_0 ≅ ℒ_{U_0}(1_{U_0})` (Sec. 3.6, l. 1677). -/
-noncomputable def scottDInftyStage_zero_iso_lifting :
+/-- Isomorphism `D_0 ≅ ℒ_{U_0}(1_{U_0})` (Sec. 3.7, l. 1677). -/
+@[expose]
+noncomputable def scottDInftyStageZeroIsoLifting :
     DCPOIso (scottDInftyStage 0).toDCPO (liftingDCPO.{0, 0} OneU.{0}).toDCPO :=
-  pointedDCPOOrderLift_iso (liftingDCPO.{0, 0} OneU.{0})
+  pointedDCPOOrderLiftIso (liftingDCPO.{0, 0} OneU.{0})
 
 /-- Predicative local smallness of `scottDInftyStage 0` (`D_0 ≅ ℒ_{U_0}(1_{U_0})`). -/
-noncomputable def scottDInftyStage_zero_locallySmall :
+@[expose]
+noncomputable def scottDInftyStageZeroLocallySmall :
     LocalSmall.{0, 1, 1} (scottDInftyStage 0).toDCPO :=
   fun x y ↦
     let D0 := liftingDCPO.{0, 0} OneU.{0}
     let e : (scottDInftyStage 0).toDCPO.LeWitness x y ≃ D0.toDCPO.LeWitness x y :=
       { toFun := fun w ↦ Omega.witnessOfHolds
-          ((pointedDCPOOrderLift_le_iff D0 x y).mp (Omega.holdsOfWitness w))
+          ((pointedDCPOOrderLift_le_iff.{0, 1, 1, 1} D0 x y).mp (Omega.holdsOfWitness w))
         invFun := fun w ↦ Omega.witnessOfHolds
-          ((pointedDCPOOrderLift_le_iff D0 x y).mpr (Omega.holdsOfWitness w))
+          ((pointedDCPOOrderLift_le_iff.{0, 1, 1, 1} D0 x y).mpr (Omega.holdsOfWitness w))
         left_inv := fun _ ↦ (scottDInftyStage 0).toDCPO.toPoset.leWitness_isProp _ _ _ _
         right_inv := fun _ ↦ D0.toDCPO.toPoset.leWitness_isProp _ _ _ _ }
-    IsSmall.of_equiv e (liftingDCPO_locallySmall.{0, 0} OneU.{0} x y)
+    IsSmall.ofEquiv e (liftingDCPOLocallySmall.{0} OneU.{0} x y)
 
-/-- Step embedding-projection pairs `(ε_n, π_n)` from `D_n` to `D_{n+1}` (Sec. 3.6, l. 1686). -/
+/-- Step embedding-projection pairs `(ε_n, π_n)` from `D_n` to `D_{n+1}` (Sec. 3.7, l. 1686). -/
+@[expose]
 noncomputable def scottStepEP :
     (n : Nat) → EPPair (scottDInftyStage n).toDCPO (scottDInftyStage (n + 1)).toDCPO
   | 0 =>
     let D0 := scottDInftyStage 0
     { embedding :=
         { toFun := fun x ↦ ScottContinuousHom.const D0.toDCPO x
-          continuous' := PLift.up (fun _ hdir ↦ by
+          continuous' := ULift.up (PLift.up (fun _ hdir ↦ by
             refine dcpoExp_isSup_of_coord _ _ fun _ ↦ ?_
-            exact D0.toDCPO.isSup_sup _ hdir) }
+            exact D0.toDCPO.isSup_sup _ hdir)) }
       projection :=
         { toFun := fun (f : (dcpoExp D0.toDCPO D0.toDCPO).carrier) ↦ f.toFun D0.bot
-          continuous' := PLift.up (fun α hdir ↦ by
+          continuous' := ULift.up (PLift.up (fun α hdir ↦ by
             have hsup := dcpoExp_sup_apply (D := D0.toDCPO) (E := D0.toDCPO) α hdir D0.bot
             have hsup0 := D0.toDCPO.isSup_sup (fun i ↦ (α i).toFun D0.bot)
               (dcpoExp_coord_isDirected (D := D0.toDCPO) (E := D0.toDCPO) α hdir D0.bot)
             rw [← hsup] at hsup0
-            exact hsup0) }
+            exact hsup0)) }
       sectionSpec _ := PLift.up rfl
       deflationSpec := PLift.up (fun (f : (dcpoExp D0.toDCPO D0.toDCPO).carrier) ↦
         (dcpoExp_le_iff (ScottContinuousHom.const D0.toDCPO (f.toFun D0.bot)) f).mpr fun y ↦
@@ -177,7 +182,8 @@ noncomputable def scottStepEP :
 @[simp] theorem scottStepEP_succ_eq (n : Nat) :
     scottStepEP (n + 1) = EPPair.exp (scottStepEP n) (scottStepEP n) := rfl
 
-/-- Composite embedding-projection pairs `(ε_{n, m}, π_{n, m})` for `n ≤ m` (Sec. 3.6, l. 1713). -/
+/-- Composite embedding-projection pairs `(ε_{n, m}, π_{n, m})` for `n ≤ m` (Sec. 3.7, l. 1713). -/
+@[expose]
 noncomputable def scottChainEP (n : Nat) :
     (m : Nat) → n ≤ m → EPPair (scottDInftyStage n).toDCPO (scottDInftyStage m).toDCPO
   | 0, h =>
@@ -229,6 +235,7 @@ theorem scottChainEP_comp {n m k : Nat} (hnm : n ≤ m) (hmk : m ≤ k) (hnk : n
         ih hnm hmk' hnk', EPPair.comp_assoc]
 
 /-- Natural numbers as a `Preorder.{0, 0}` under `≤`. -/
+@[expose]
 noncomputable def natPreorder : Preorder.{0, 0} where
   carrier := Nat
   le n m := Omega.ofProp (n ≤ m)
@@ -241,15 +248,22 @@ noncomputable def natPreorder : Preorder.{0, 0} where
     natPreorder.Le n m ↔ n ≤ m :=
   Omega.holds_ofProp _
 
-theorem natPreorder_isDirected : IsDirectedIndexPreorder natPreorder :=
-  ⟨⟨(0 : Nat)⟩, fun i j ↦ ⟨Nat.max i j,
-    (natPreorder_le_iff _ _).mpr (Nat.le_max_left i j),
-    (natPreorder_le_iff _ _).mpr (Nat.le_max_right i j)⟩⟩
+/-- Constructive directedness witness for `natPreorder`. -/
+@[expose]
+noncomputable def natPreorderIsDirectedTrunc :
+    IsDirectedIndexPreorderTrunc natPreorder :=
+  ⟨PropTrunc.mk (0 : Nat), fun i j ↦ ExistsTrunc.mk (Nat.max i j)
+    ⟨Omega.witnessOfHolds ((natPreorder_le_iff _ _).mpr (Nat.le_max_left i j)),
+     Omega.witnessOfHolds ((natPreorder_le_iff _ _).mpr (Nat.le_max_right i j))⟩⟩
 
-/-- Directed ep-diagram `(D_n, ε_{n, m}, π_{n, m})` for Scott's `D_∞` (Sec. 3.6, l. 1717). -/
+theorem natPreorder_isDirected : IsDirectedIndexPreorder natPreorder :=
+  isDirectedIndexPreorder_of_trunc natPreorderIsDirectedTrunc
+
+/-- Directed ep-diagram `(D_n, ε_{n, m}, π_{n, m})` for Scott's `D_∞` (Sec. 3.7, l. 1717). -/
+@[expose]
 noncomputable def scottDInftyDiagram : DirectedEPDiagram.{0, 1, 1, 0} where
   I := natPreorder
-  directed := PLift.up natPreorder_isDirected
+  directedTrunc := natPreorderIsDirectedTrunc
   D := fun n ↦ (scottDInftyStage n).toDCPO
   ep := fun {n m} hnm ↦ scottChainEP n m ((natPreorder_le_iff n m).mp (Omega.holdsOfWitness hnm))
   epId := fun {n} hii ↦
@@ -261,7 +275,8 @@ noncomputable def scottDInftyDiagram : DirectedEPDiagram.{0, 1, 1, 0} where
       ((natPreorder_le_iff n k).mp (Omega.holdsOfWitness hik)))
 
 /-- Scott's `D_∞ : PointedDCPO.{0, 1, 1}` as the pointed bilimit of `scottDInftyDiagram`
-(Sec. 3.6, l. 1717). -/
+(Sec. 3.7, l. 1717). -/
+@[expose]
 noncomputable def scottDInfty : PointedDCPO.{0, 1, 1} :=
   pointedBilimitDCPO scottDInftyDiagram
     (fun n ↦ (scottDInftyStage n).bot)
@@ -270,21 +285,14 @@ noncomputable def scottDInfty : PointedDCPO.{0, 1, 1} :=
 @[simp] theorem scottDInfty_toDCPO :
     scottDInfty.toDCPO = bilimitDCPO scottDInftyDiagram := rfl
 
-/-- Local smallness witness for `scottDInfty` (`v = 0`). -/
-noncomputable def scottDInfty_locallySmall : LocalSmall.{0, 1, 1} scottDInfty.toDCPO :=
-  fun x y ↦
-    ⟨PLift (scottDInfty.toDCPO.Le x y),
-     { toFun := fun h ↦ Omega.witnessOfHolds h.down
-       invFun := fun w ↦ PLift.up (Omega.holdsOfWitness w)
-       left_inv := fun _ ↦ rfl
-       right_inv := fun _ ↦ scottDInfty.toDCPO.toPoset.leWitness_isProp _ _ _ _ }⟩
-
 /-- Canonical projection `D_∞ → D_n` specialized to `scottDInfty`. -/
+@[expose]
 noncomputable def scottStageProj (n : Nat) :
     ScottContinuousHom scottDInfty.toDCPO (scottDInftyStage n).toDCPO :=
   bilimitProj scottDInftyDiagram n
 
 /-- Canonical embedding `D_n → D_∞` specialized to `scottDInfty`. -/
+@[expose]
 noncomputable def scottStageEmb (n : Nat) :
     ScottContinuousHom (scottDInftyStage n).toDCPO scottDInfty.toDCPO :=
   bilimitEmb scottDInftyDiagram n
@@ -351,7 +359,8 @@ private theorem scottDInfty_compat_succ (σ : scottDInfty.toDCPO.carrier) (n : N
       (scottStageProj n).toFun σ :=
   congrArg (fun f ↦ f.toFun σ) (scottDInfty_proj_succ n)
 
-/-- Stage-`n` approximant `ε_{n, ∞} ∘ σ_{n+1} ∘ π_{n, ∞}` for `scottDInfty_iso_selfExp`. -/
+/-- Stage-`n` approximant `ε_{n, ∞} ∘ σ_{n+1} ∘ π_{n, ∞}` for `scottDInftyIsoSelfExp`. -/
+@[expose]
 noncomputable def scottPhiTerm (σ : scottDInfty.toDCPO.carrier) (n : Nat) :
     ScottContinuousHom scottDInfty.toDCPO scottDInfty.toDCPO :=
   let fn : ScottContinuousHom (scottDInftyStage n).toDCPO (scottDInftyStage n).toDCPO :=
@@ -424,13 +433,14 @@ private theorem scottPhiTerm_sigma_isSup {I : Type 0} (α : I → scottDInfty.to
   rw [← hsup_app, ← hsup_val] at hsc
   exact hsc
 
-/-- Forward map `D_∞ → D_∞^{D_∞}` for `scottDInfty_iso_selfExp`. -/
+/-- Forward map `D_∞ → D_∞^{D_∞}` for `scottDInftyIsoSelfExp`. -/
+@[expose]
 noncomputable def scottDInftyToExp :
     ScottContinuousHom scottDInfty.toDCPO (dcpoExp scottDInfty.toDCPO scottDInfty.toDCPO) where
   toFun σ :=
     (dcpoExp scottDInfty.toDCPO scottDInfty.toDCPO).sup
       (scottPhiTerm σ) (scottPhiTerm_isDirected σ)
-  continuous' := PLift.up (fun {I} α hdir ↦ by
+  continuous' := ULift.up (PLift.up (fun {I} α hdir ↦ by
     let E := dcpoExp scottDInfty.toDCPO scottDInfty.toDCPO
     let s := scottDInfty.toDCPO.sup α hdir
     refine ⟨fun i ↦ E.sup_le (scottPhiTerm_isDirected (α i)) fun n ↦ ?_, fun G hG ↦ ?_⟩
@@ -445,9 +455,10 @@ noncomputable def scottDInftyToExp :
       exact E.le_trans hterm (E.le_sup (scottPhiTerm s) (scottPhiTerm_isDirected s) n)
     · refine E.sup_le (scottPhiTerm_isDirected s) fun n ↦ ?_
       refine (scottPhiTerm_sigma_isSup α hdir n).2 G fun i ↦ ?_
-      exact E.le_trans (E.le_sup (scottPhiTerm (α i)) (scottPhiTerm_isDirected (α i)) n) (hG i))
+      exact E.le_trans (E.le_sup (scottPhiTerm (α i)) (scottPhiTerm_isDirected (α i)) n) (hG i)))
 
 /-- Coordinate projections `Ψ(F)_n` for `scottDInftyOfExp`. -/
+@[expose]
 noncomputable def scottPsiVal
     (F : ScottContinuousHom scottDInfty.toDCPO scottDInfty.toDCPO) :
     (n : Nat) → (scottDInftyStage n).toDCPO.carrier
@@ -485,7 +496,8 @@ theorem scottPsiVal_compat (F : ScottContinuousHom scottDInfty.toDCPO scottDInft
     dsimp only [EPPair.comp_projection, ScottContinuousHom.comp_apply]
     rw [scottPsiVal_step F m', ih]
 
-/-- Inverse map `D_∞^{D_∞} → D_∞` for `scottDInfty_iso_selfExp`. -/
+/-- Inverse map `D_∞^{D_∞} → D_∞` for `scottDInftyIsoSelfExp`. -/
+@[expose]
 noncomputable def scottDInftyOfExp :
     ScottContinuousHom (dcpoExp scottDInfty.toDCPO scottDInfty.toDCPO) scottDInfty.toDCPO where
   toFun F :=
@@ -494,7 +506,7 @@ noncomputable def scottDInftyOfExp :
         change (scottChainEP n m ((natPreorder_le_iff n m).mp
           (Omega.holdsOfWitness hnm))).projection.toFun (scottPsiVal F m) = scottPsiVal F n
         exact scottPsiVal_compat F _) }
-  continuous' := PLift.up (fun {I} α hdir ↦ by
+  continuous' := ULift.up (PLift.up (fun {I} α hdir ↦ by
     refine bilimitDCPO_isSup_of_coord _ _ fun n ↦ ?_
     have hsup_succ : ∀ k : Nat, IsSupremum (scottDInftyStage (k + 1)).toDCPO.toPoset
         (fun i ↦ scottPsiVal (α i) (k + 1))
@@ -529,7 +541,7 @@ noncomputable def scottDInftyOfExp :
         isSupremum_unique _ ((scottDInftyStage 1).toDCPO.isSup_sup _ hdir1) (hsup_succ 0)
       rw [heq] at hsc
       exact hsc
-    | succ k => exact hsup_succ k)
+    | succ k => exact hsup_succ k))
 
 private theorem scottDInfty_leftInv_aux (σ : scottDInfty.toDCPO.carrier)
     (n m : Nat) (x : (scottDInftyStage n).toDCPO.carrier) :
@@ -612,9 +624,10 @@ private theorem scottDInfty_emb_val_mono (x : scottDInfty.toDCPO.carrier)
   rw [← hx]
   exact (scottDInftyDiagram.epOfLe hle).emb_proj_le (x.val (n : Nat))
 
-/-- Theorem (Sec. 3.6, ll. 1725–1727):
+/-- Theorem (Sec. 3.7, ll. 1725–1727):
 Scott's `D_∞` is isomorphic to its own exponential `D_∞^{D_∞}`. -/
-noncomputable def scottDInfty_iso_selfExp :
+@[expose]
+noncomputable def scottDInftyIsoSelfExp :
     DCPOIso scottDInfty.toDCPO (dcpoExp scottDInfty.toDCPO scottDInfty.toDCPO) where
   toHom := scottDInftyToExp
   invHom := scottDInftyOfExp
@@ -722,7 +735,7 @@ noncomputable def scottDInfty_iso_selfExp :
           (fun i ↦ (scottPhiTerm (scottDInftyOfExp.toFun F) i).toFun x) hd n
       exact scottDInfty.toDCPO.le_trans h_k (scottDInfty.toDCPO.le_trans h_m h_le_sup))
 
-/-- Non-triviality of `scottDInfty` (Sec. 3.6, ll. 1729–1730): `ε_{0, ∞}(η(★)) ≠ ⊥`. -/
+/-- Non-triviality of `scottDInfty` (Sec. 3.7, ll. 1729–1730): `ε_{0, ∞}(η(★)) ≠ ⊥`. -/
 theorem scottDInfty_nontrivial :
     ∃ x : scottDInfty.toDCPO.carrier, x ≠ scottDInfty.bot := by
   refine ⟨(scottStageEmb 0).toFun (Lifting.eta.{0, 0} OneU.star), ?_⟩

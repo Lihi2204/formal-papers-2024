@@ -1,18 +1,20 @@
-# Formalization of *A mathematical framework to study organising principles in graphical representations of biochemical processes* (`arXiv:2410.18024v1`)
+# Formalization of *A mathematical framework to study organising principles in graphical representations of biochemical processes* (`arXiv:2410.18024v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *A mathematical framework to study organising principles in graphical representations of biochemical processes*
 - **Author(s)**: Adittya Chaudhuri, Ralf Köhl, Olaf Wolkenhauer
 - **Copyright**: Copyright © 2026 Adittya Chaudhuri, Ralf Köhl, Olaf Wolkenhauer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.18024 (`arXiv:2410.18024v1`); arXiv q-bio.MN (2026)
+- **Source**: https://arxiv.org/abs/2410.18024 (`arXiv:2410.18024v2`); arXiv q-bio.MN (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview and Mathematical Scope
 
-This directory contains a formalization of `arXiv:2410.18024v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero unproven statements or custom axioms.
+This directory contains a formalization of `arXiv:2410.18024v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero unproven statements or custom axioms.
 
 The paper introduces a category-theoretic framework for Systems Biology Graphical Notation Process Description (SBGN-PD) diagrams:
 
@@ -37,7 +39,7 @@ The paper introduces a category-theoretic framework for Systems Biology Graphica
 
 ## Formalization Notes
 
-### Remark 4.6 (`main.tex:1391`, `arXiv:2410.18024v1`): Global vs. Fiberwise Source-Map Injectivity for Petri Nets with Links
+### Remark 4.6 (`main.tex:1391`, `arXiv:2410.18024v2`): Global vs. Fiberwise Source-Map Injectivity for Petri Nets with Links
 
 In Remark 4.6 (*Relation to Petri net with link*, `main.tex:1382-1392`), the paper considers the subclass of Petri nets with links $P \colon \mathrm{Sch}(\mathrm{LPetri}) \to \mathbf{Set}$ satisfying:
 

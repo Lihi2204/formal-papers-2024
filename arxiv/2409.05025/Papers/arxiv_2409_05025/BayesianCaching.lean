@@ -75,23 +75,34 @@ Earth Orbit Satellite Networks* (`arXiv:2409.05025v1`), under standard Lean axio
   `not_posSemidef_literalPosExpKernel`, `gpPosteriorMean`, `gpPosteriorVar`, `gpPosteriorCov`,
   `gpPosteriorMean_at_train`, `gpPosteriorVar_pos_of_not_mem_range`, `literalAdditivePosterior`,
   `literalAdditivePosterior_at_train_eq_two`.
-- Section V-B-3 and V-B-4, Eqs. (24)–(29) (`\label{eq:PoI_func}`–`\label{eq:return}`),
+- Section V-B-3 and V-B-4, Eqs. (24)–(29),
   Algorithm 2, and Section VI-B-2 (`line 1110`): `boPI`, `boEI`, `boUCB`,
   `boLCB`, `boTrainSet`, `boBestValue`, `boBestValue_mono`, `boTrainSet_eq_univ_of_fresh`.
 
 ## Formalization Notes
 
-- Section V-B-2 (`arXiv:2409.05025v1`, line 691): writes the RBF kernel with a positive exponent
-  and unsquared norm $\exp(+\frac{1}{2\beta^2}\|\boldsymbol{\theta} - \boldsymbol{\theta}'\|)$,
-  which fails positive semidefiniteness for any $\boldsymbol{\theta}_1 \ne \boldsymbol{\theta}_2$
-  and $\beta \ne 0$ (`not_posSemidef_literalPosExpKernel`).
-- Section V-B-2 (`arXiv:2409.05025v1`, Eq. (23) `\label{eq:k_posterior}`, line 705): writes a `+`
-  sign (and evaluates at $(\tilde{\boldsymbol{\theta}}, \boldsymbol{\theta})$ with non-conformable
-  transposes) instead of the Schur-complement subtraction, yielding value $2$ at a training point
-  (`literalAdditivePosterior_at_train_eq_two`) rather than $0$ (`gpPosteriorVar_at_train_eq_zero`).
+- Section V-B-2 (`arXiv:2409.05025v1`, line 691): writes
+  $\|\boldsymbol{\theta} - \boldsymbol{\theta}'\|$ on discrete caching tuples without
+  specifying a Euclidean feature map (`cacheEmbed` supplies an injective one-hot embedding),
+  and writes the RBF kernel with a positive exponent and unsquared
+  norm $\exp(+\frac{1}{2\beta^2}\|\boldsymbol{\theta} - \boldsymbol{\theta}'\|)$, which fails
+  positive semidefiniteness for any $\boldsymbol{\theta}_1 \ne \boldsymbol{\theta}_2$ and
+  $\beta \ne 0$ (`not_posSemidef_literalPosExpKernel`).
+- Section V-B-2 (`arXiv:2409.05025v1`, Eqs. (22)–(23), lines 704–705): Eq. (22) writes the
+  leading prior-mean term as $\dot{\mu}(\tilde{\boldsymbol{\Theta}})$ rather than the candidate
+  prior mean $\mu_0(\boldsymbol{\theta})$ (`gpPosteriorMean` uses $\mu_0(\boldsymbol{\theta})$),
+  and Eq. (23) writes a `+` sign (and evaluates at $(\tilde{\boldsymbol{\theta}},
+  \boldsymbol{\theta})$ with non-conformable transposes) instead of the Schur-complement
+  subtraction, yielding value $2$ at a training point (`literalAdditivePosterior_at_train_eq_two`)
+  rather than $0$ (`gpPosteriorVar_at_train_eq_zero`).
+- Section V-B-3 (`arXiv:2409.05025v1`, Eq. (24), line 714): `boPI` inherits Mathlib's
+  `/ 0 = 0` totalization via `ProbabilityTheory.gaussianProbImprovement`, so
+  `boPI mMax mu 0 = 1 / 2` (on unevaluated candidates $\boldsymbol{\theta} \notin
+  \tilde{\boldsymbol{\Theta}}$, `gpPosteriorStd_pos_of_not_mem_range` guarantees
+  $\dot{\sigma}(\boldsymbol{\theta}) > 0$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_05025
 
@@ -103,12 +114,12 @@ section CachingStrategyAndServingRate
 /-- Ordered-slot system-wide VNF caching strategy
 $\boldsymbol{\theta} = \{\theta_i \mid \theta_i \in \mathbb{F}\}$, assigning `cap v` VNF slots to
 each satellite `v : Fin V`. -/
-def CachingStrategy (V F_cnt : ℕ) (cap : Fin V → ℕ) : Type :=
+@[expose] def CachingStrategy (V F_cnt : ℕ) (cap : Fin V → ℕ) : Type :=
   (v : Fin V) → Fin (cap v) → Fin F_cnt
 
 /-- Unfolding formula for `CachingStrategy`. -/
 lemma cachingStrategy_def (V F_cnt : ℕ) (cap : Fin V → ℕ) :
-    CachingStrategy V F_cnt cap = ((v : Fin V) → Fin (cap v) → Fin F_cnt) := rfl
+    CachingStrategy V F_cnt cap = ((v : Fin V) → Fin (cap v) → Fin F_cnt) := by rfl
 
 /-- Finite-type instance for `CachingStrategy V F_cnt cap`. -/
 instance (V F_cnt : ℕ) (cap : Fin V → ℕ) : Fintype (CachingStrategy V F_cnt cap) :=
@@ -149,10 +160,10 @@ def CachingStrategy.satCachedSet {V F_cnt : ℕ} {cap : Fin V → ℕ}
 /-- Unfolding formula for `CachingStrategy.satCachedSet`. -/
 lemma CachingStrategy.satCachedSet_def {V F_cnt : ℕ} {cap : Fin V → ℕ}
     (θ : CachingStrategy V F_cnt cap) (v : Fin V) :
-    θ.satCachedSet v = Finset.univ.image (θ v) := rfl
+    θ.satCachedSet v = Finset.univ.image (θ v) := by rfl
 
 /-- Membership characterization for `CachingStrategy.satCachedSet`. -/
-@[simp, grind =]
+@[grind =]
 lemma CachingStrategy.mem_satCachedSet_iff {V F_cnt : ℕ} {cap : Fin V → ℕ}
     (θ : CachingStrategy V F_cnt cap) (v : Fin V) (f : Fin F_cnt) :
     f ∈ θ.satCachedSet v ↔ ∃ k : Fin (cap v), θ v k = f := by
@@ -173,14 +184,14 @@ def CachingStrategy.networkCachedSet {V F_cnt : ℕ} {cap : Fin V → ℕ}
 /-- Unfolding formula for `CachingStrategy.networkCachedSet`. -/
 lemma CachingStrategy.networkCachedSet_def {V F_cnt : ℕ} {cap : Fin V → ℕ}
     (θ : CachingStrategy V F_cnt cap) :
-    θ.networkCachedSet = Finset.univ.biUnion θ.satCachedSet := rfl
+    θ.networkCachedSet = Finset.univ.biUnion θ.satCachedSet := by rfl
 
 /-- Membership characterization for `CachingStrategy.networkCachedSet`. -/
-@[simp, grind =]
+@[grind =]
 lemma CachingStrategy.mem_networkCachedSet_iff {V F_cnt : ℕ} {cap : Fin V → ℕ}
     (θ : CachingStrategy V F_cnt cap) (f : Fin F_cnt) :
     f ∈ θ.networkCachedSet ↔ ∃ v k, θ v k = f := by
-  simp [CachingStrategy.networkCachedSet_def]
+  simp [CachingStrategy.networkCachedSet_def, CachingStrategy.mem_satCachedSet_iff]
 
 /-- Every satellite's cached VNF set is a subset of `θ.networkCachedSet`. -/
 lemma CachingStrategy.satCachedSet_subset_networkCachedSet {V F_cnt : ℕ} {cap : Fin V → ℕ}
@@ -189,49 +200,50 @@ lemma CachingStrategy.satCachedSet_subset_networkCachedSet {V F_cnt : ℕ} {cap 
   Finset.subset_biUnion_of_mem θ.satCachedSet (Finset.mem_univ v)
 
 /-- Update an LSN specification `spec` by installing the VNF caches dictated by `θ`. -/
-def LSNSpec.withCaching (spec : LSNSpec) {cap : Fin spec.satCount → ℕ}
+@[expose] def LSNSpec.withCaching (spec : LSNSpec) {cap : Fin spec.satCount → ℕ}
     (θ : CachingStrategy spec.satCount spec.vnfCount cap) : LSNSpec :=
   { spec with cached := θ.satCachedSet }
 
 /-- Unfolding formula for `LSNSpec.withCaching`. -/
 lemma LSNSpec.withCaching_def (spec : LSNSpec) {cap : Fin spec.satCount → ℕ}
     (θ : CachingStrategy spec.satCount spec.vnfCount cap) :
-    spec.withCaching θ = { spec with cached := θ.satCachedSet } := rfl
+    spec.withCaching θ = { spec with cached := θ.satCachedSet } := by
+  exact Eq.refl (spec.withCaching θ)
 
 @[simp, grind =]
 lemma LSNSpec.withCaching_satCount (spec : LSNSpec) {cap : Fin spec.satCount → ℕ}
     (θ : CachingStrategy spec.satCount spec.vnfCount cap) :
-    (spec.withCaching θ).satCount = spec.satCount := rfl
+    (spec.withCaching θ).satCount = spec.satCount := by rfl
 
 @[simp, grind =]
 lemma LSNSpec.withCaching_vnfCount (spec : LSNSpec) {cap : Fin spec.satCount → ℕ}
     (θ : CachingStrategy spec.satCount spec.vnfCount cap) :
-    (spec.withCaching θ).vnfCount = spec.vnfCount := rfl
+    (spec.withCaching θ).vnfCount = spec.vnfCount := by rfl
 
 @[simp, grind =]
 lemma LSNSpec.withCaching_sfcCount (spec : LSNSpec) {cap : Fin spec.satCount → ℕ}
     (θ : CachingStrategy spec.satCount spec.vnfCount cap) :
-    (spec.withCaching θ).sfcCount = spec.sfcCount := rfl
+    (spec.withCaching θ).sfcCount = spec.sfcCount := by rfl
 
 @[simp, grind =]
 lemma LSNSpec.withCaching_chains (spec : LSNSpec) {cap : Fin spec.satCount → ℕ}
     (θ : CachingStrategy spec.satCount spec.vnfCount cap) :
-    (spec.withCaching θ).chains = spec.chains := rfl
+    (spec.withCaching θ).chains = spec.chains := by rfl
 
 @[simp, grind =]
 lemma LSNSpec.withCaching_cached (spec : LSNSpec) {cap : Fin spec.satCount → ℕ}
     (θ : CachingStrategy spec.satCount spec.vnfCount cap) :
-    (spec.withCaching θ).cached = θ.satCachedSet := rfl
+    (spec.withCaching θ).cached = θ.satCachedSet := by rfl
 
 @[simp, grind =]
 lemma LSNSpec.withCaching_penaltyCost (spec : LSNSpec) {cap : Fin spec.satCount → ℕ}
     (θ : CachingStrategy spec.satCount spec.vnfCount cap) :
-    (spec.withCaching θ).penaltyCost = spec.penaltyCost := rfl
+    (spec.withCaching θ).penaltyCost = spec.penaltyCost := by rfl
 
 @[simp, grind =]
 lemma LSNSpec.withCaching_maxDelayTol (spec : LSNSpec) {cap : Fin spec.satCount → ℕ}
     (θ : CachingStrategy spec.satCount spec.vnfCount cap) :
-    (spec.withCaching θ).maxDelayTol = spec.maxDelayTol := rfl
+    (spec.withCaching θ).maxDelayTol = spec.maxDelayTol := by rfl
 
 /-- Installing a new caching strategy preserves `IsArrivalDist`. -/
 lemma isArrivalDist_withCaching {spec : LSNSpec} (hdist : IsArrivalDist spec)
@@ -246,7 +258,7 @@ noncomputable def servingIndicator (cost penaltyCost : ℝ) : ℝ :=
 
 /-- Unfolding formula for `servingIndicator`. -/
 lemma servingIndicator_def (cost penaltyCost : ℝ) :
-    servingIndicator cost penaltyCost = if cost < penaltyCost then 1 else 0 := rfl
+    servingIndicator cost penaltyCost = if cost < penaltyCost then 1 else 0 := by rfl
 
 /-- `servingIndicator` is nonnegative. -/
 lemma servingIndicator_nonneg (cost penaltyCost : ℝ) :
@@ -289,7 +301,7 @@ lemma empiricalServingRate_def (spec : LSNSpec) {cap : Fin spec.satCount → ℕ
     empiricalServingRate spec θ π Ω traj =
       (1 / (Ω : ℝ)) *
         ∑ t : Fin Ω, servingIndicator (dpStageCost (spec.withCaching θ) (traj t) (π (traj t)))
-          spec.penaltyCost := rfl
+          spec.penaltyCost := by rfl
 
 /-- The empirical serving rate is always nonnegative. -/
 theorem empiricalServingRate_nonneg (spec : LSNSpec) {cap : Fin spec.satCount → ℕ}
@@ -297,7 +309,7 @@ theorem empiricalServingRate_nonneg (spec : LSNSpec) {cap : Fin spec.satCount �
     (π : DPState (spec.withCaching θ) → BoundedPlacement (spec.withCaching θ))
     (Ω : ℕ) (traj : Fin Ω → DPState (spec.withCaching θ)) :
     0 ≤ empiricalServingRate spec θ π Ω traj := by
-  rw [empiricalServingRate_def]
+  rw [empiricalServingRate_def spec]
   exact mul_nonneg (by positivity) (Finset.sum_nonneg fun t _ ↦ servingIndicator_nonneg _ _)
 
 /-- The empirical serving rate never exceeds $1$. -/
@@ -364,7 +376,7 @@ theorem not_placementFeasible_of_not_vnfSet_subset (spec : LSNSpec)
   obtain ⟨F, hF_mem, hF_not⟩ := Finset.not_subset.mp hnot
   have hF_list : F ∈ (spec.chains h).vnfs := ((spec.chains h).mem_vnfSet_iff F).mp hF_mem
   obtain ⟨i, hi, hget⟩ := List.mem_iff_getElem.mp hF_list
-  rcases hfeas with ⟨_, _, _, _, _, _, _, _, _, _, hcached, _, _⟩
+  rcases hfeas with ⟨_, _, _, _, _, _, _, _, _, _, _, hcached, _, _⟩
   let f : Fin (spec.chains h).vnfs.length := ⟨i, hi⟩
   have hcache_i := hcached f
   change (spec.chains h).vnfs[f] ∈ θ.satCachedSet (p.satAt (p.execSlots f)) at hcache_i
@@ -425,28 +437,29 @@ section SearchSpaceAndCombinatorics
 
 /-- Union $\bigcup_{h \in \mathbb{H}} \mathbb{S}_h$ of all VNFs appearing in at least one supported
 SFC of `spec`. -/
-def LSNSpec.activeVnfUnion (spec : LSNSpec) : Finset (Fin spec.vnfCount) :=
+@[expose] def LSNSpec.activeVnfUnion (spec : LSNSpec) : Finset (Fin spec.vnfCount) :=
   Finset.univ.biUnion (fun h ↦ (spec.chains h).vnfSet)
 
 /-- Unfolding formula for `LSNSpec.activeVnfUnion`. -/
 lemma LSNSpec.activeVnfUnion_def (spec : LSNSpec) :
-    spec.activeVnfUnion = Finset.univ.biUnion (fun h ↦ (spec.chains h).vnfSet) := rfl
+    spec.activeVnfUnion = Finset.univ.biUnion (fun h ↦ (spec.chains h).vnfSet) := by rfl
 
 /-- Membership characterization for `LSNSpec.activeVnfUnion`. -/
-@[simp, grind =]
+@[grind =]
 lemma LSNSpec.mem_activeVnfUnion_iff (spec : LSNSpec) (f : Fin spec.vnfCount) :
     f ∈ spec.activeVnfUnion ↔ ∃ h : Fin spec.sfcCount, f ∈ (spec.chains h).vnfSet := by
-  simp [LSNSpec.activeVnfUnion_def]
+  simp [LSNSpec.activeVnfUnion_def spec]
 
 /-- Set-valued VNF caching strategies over candidate VNF universe `U`: each satellite `v` caches a
 subset $\mathbb{F}_v \subseteq U$ of size `cap v` (no VNF cached more than once per satellite). -/
-def SetCachingStrategy {F_cnt : ℕ} (U : Finset (Fin F_cnt)) (V : ℕ) (cap : Fin V → ℕ) : Type :=
+@[expose] def SetCachingStrategy {F_cnt : ℕ} (U : Finset (Fin F_cnt)) (V : ℕ)
+    (cap : Fin V → ℕ) : Type :=
   (v : Fin V) → {S : Finset (Fin F_cnt) // S ⊆ U ∧ S.card = cap v}
 
 /-- Unfolding formula for `SetCachingStrategy`. -/
 lemma setCachingStrategy_def {F_cnt : ℕ} (U : Finset (Fin F_cnt)) (V : ℕ) (cap : Fin V → ℕ) :
     SetCachingStrategy U V cap =
-      ((v : Fin V) → {S : Finset (Fin F_cnt) // S ⊆ U ∧ S.card = cap v}) := rfl
+      ((v : Fin V) → {S : Finset (Fin F_cnt) // S ⊆ U ∧ S.card = cap v}) := by rfl
 
 /-- Finite-type instance for `SetCachingStrategy U V cap`. -/
 instance {F_cnt : ℕ} (U : Finset (Fin F_cnt)) (V : ℕ) (cap : Fin V → ℕ) :
@@ -465,17 +478,17 @@ lemma SetCachingStrategy.ext {F_cnt : ℕ} {U : Finset (Fin F_cnt)} {V : ℕ} {c
   funext fun v ↦ Subtype.ext (h v)
 
 /-- Network-wide union $\bigcup_{v=1}^V \mathbb{F}_v$ of cached VNFs for `SetCachingStrategy`. -/
-def SetCachingStrategy.networkCachedSet {F_cnt : ℕ} {U : Finset (Fin F_cnt)} {V : ℕ}
+@[expose] def SetCachingStrategy.networkCachedSet {F_cnt : ℕ} {U : Finset (Fin F_cnt)} {V : ℕ}
     {cap : Fin V → ℕ} (θ : SetCachingStrategy U V cap) : Finset (Fin F_cnt) :=
   Finset.univ.biUnion (fun v ↦ (θ v).1)
 
 /-- Unfolding formula for `SetCachingStrategy.networkCachedSet`. -/
 lemma SetCachingStrategy.networkCachedSet_def {F_cnt : ℕ} {U : Finset (Fin F_cnt)} {V : ℕ}
     {cap : Fin V → ℕ} (θ : SetCachingStrategy U V cap) :
-    θ.networkCachedSet = Finset.univ.biUnion (fun v ↦ (θ v).1) := rfl
+    θ.networkCachedSet = Finset.univ.biUnion (fun v ↦ (θ v).1) := by rfl
 
 /-- Membership characterization for `SetCachingStrategy.networkCachedSet`. -/
-@[simp, grind =]
+@[grind =]
 lemma SetCachingStrategy.mem_networkCachedSet_iff {F_cnt : ℕ} {U : Finset (Fin F_cnt)} {V : ℕ}
     {cap : Fin V → ℕ} (θ : SetCachingStrategy U V cap) (f : Fin F_cnt) :
     f ∈ θ.networkCachedSet ↔ ∃ v : Fin V, f ∈ (θ v).1 := by
@@ -551,7 +564,7 @@ theorem card_setCachingStrategy {F_cnt : ℕ} (U : Finset (Fin F_cnt)) (V : ℕ)
 /-- Valid set-caching search space $\boldsymbol{\Theta}$: set-caching strategies over
 $\bigcup_{h \in \mathbb{H}} \mathbb{S}_h$ with no duplicate VNFs on any satellite such that
 $\exists h \in \mathbb{H},\; \mathbb{S}_h \subseteq \boldsymbol{\theta}$. -/
-def ValidSetCachingStrategy (spec : LSNSpec) (cap : Fin spec.satCount → ℕ) : Type :=
+@[expose] def ValidSetCachingStrategy (spec : LSNSpec) (cap : Fin spec.satCount → ℕ) : Type :=
   {θ : SetCachingStrategy spec.activeVnfUnion spec.satCount cap //
     ∃ h : Fin spec.sfcCount, (spec.chains h).vnfSet ⊆ θ.networkCachedSet}
 
@@ -559,7 +572,7 @@ def ValidSetCachingStrategy (spec : LSNSpec) (cap : Fin spec.satCount → ℕ) :
 lemma validSetCachingStrategy_def (spec : LSNSpec) (cap : Fin spec.satCount → ℕ) :
     ValidSetCachingStrategy spec cap =
       {θ : SetCachingStrategy spec.activeVnfUnion spec.satCount cap //
-        ∃ h : Fin spec.sfcCount, (spec.chains h).vnfSet ⊆ θ.networkCachedSet} := rfl
+        ∃ h : Fin spec.sfcCount, (spec.chains h).vnfSet ⊆ θ.networkCachedSet} := by rfl
 
 /-- Finite-type instance for `ValidSetCachingStrategy spec cap`. -/
 instance (spec : LSNSpec) (cap : Fin spec.satCount → ℕ) :
@@ -576,7 +589,7 @@ binomial coefficients $\prod_{v=1}^V \binom{|\bigcup_h \mathbb{S}_h|}{|\mathbb{F
 theorem card_validSetCachingStrategy_le (spec : LSNSpec) (cap : Fin spec.satCount → ℕ) :
     Fintype.card (ValidSetCachingStrategy spec cap) ≤
       ∏ v : Fin spec.satCount, Nat.choose spec.activeVnfUnion.card (cap v) := by
-  rw [← card_setCachingStrategy]
+  rw [← card_setCachingStrategy spec.activeVnfUnion spec.satCount cap]
   exact Fintype.card_subtype_le _
 
 end SearchSpaceAndCombinatorics
@@ -594,7 +607,7 @@ noncomputable def cacheEmbed {V F_cnt : ℕ} {cap : Fin V → ℕ}
 lemma cacheEmbed_def {V F_cnt : ℕ} {cap : Fin V → ℕ}
     (θ : CachingStrategy V F_cnt cap) :
     cacheEmbed θ =
-      WithLp.toLp 2 (fun idx ↦ if θ idx.1 idx.2.1 = idx.2.2 then (1 : ℝ) else 0) := rfl
+      WithLp.toLp 2 (fun idx ↦ if θ idx.1 idx.2.1 = idx.2.2 then (1 : ℝ) else 0) := by rfl
 
 /-- `cacheEmbed` is injective on `CachingStrategy V F_cnt cap`. -/
 theorem cacheEmbed_injective {V F_cnt : ℕ} {cap : Fin V → ℕ} :
@@ -619,7 +632,7 @@ noncomputable def cachingRBFKernel {V F_cnt : ℕ} {cap : Fin V → ℕ} (β : �
 lemma cachingRBFKernel_def {V F_cnt : ℕ} {cap : Fin V → ℕ} (β : ℝ)
     (θ θ' : CachingStrategy V F_cnt cap) :
     cachingRBFKernel β θ θ' =
-      ProbabilityTheory.squaredExpKernel 1 β (cacheEmbed θ) (cacheEmbed θ') := rfl
+      ProbabilityTheory.squaredExpKernel 1 β (cacheEmbed θ) (cacheEmbed θ') := by rfl
 
 /-- Diagonal evaluation `cachingRBFKernel β θ θ = 1`. -/
 @[simp, grind =]
@@ -656,13 +669,13 @@ noncomputable def cachingRBFGramMatrix {ι : Type*} {V F_cnt : ℕ} {cap : Fin V
 lemma cachingRBFGramMatrix_def {ι : Type*} {V F_cnt : ℕ} {cap : Fin V → ℕ} (β : ℝ)
     (train : ι → CachingStrategy V F_cnt cap) :
     cachingRBFGramMatrix β train =
-      ProbabilityTheory.squaredExpGramMatrix 1 β (cacheEmbed ∘ train) := rfl
+      ProbabilityTheory.squaredExpGramMatrix 1 β (cacheEmbed ∘ train) := by rfl
 
 /-- Entrywise evaluation of `cachingRBFGramMatrix`. -/
 @[simp, grind =]
 lemma cachingRBFGramMatrix_apply {ι : Type*} {V F_cnt : ℕ} {cap : Fin V → ℕ} (β : ℝ)
     (train : ι → CachingStrategy V F_cnt cap) (i j : ι) :
-    cachingRBFGramMatrix β train i j = cachingRBFKernel β (train i) (train j) := rfl
+    cachingRBFGramMatrix β train i j = cachingRBFKernel β (train i) (train j) := by rfl
 
 /-- Unit diagonal entries `cachingRBFGramMatrix β train i i = 1`. -/
 @[grind =]
@@ -706,7 +719,7 @@ noncomputable def literalPosExpKernel {V F_cnt : ℕ} {cap : Fin V → ℕ} (β 
 lemma literalPosExpKernel_def {V F_cnt : ℕ} {cap : Fin V → ℕ} (β : ℝ)
     (θ θ' : CachingStrategy V F_cnt cap) :
     literalPosExpKernel β θ θ' =
-      Real.exp ((1 / (2 * β ^ 2)) * ‖cacheEmbed θ - cacheEmbed θ'‖) := rfl
+      Real.exp ((1 / (2 * β ^ 2)) * ‖cacheEmbed θ - cacheEmbed θ'‖) := by rfl
 
 /-- For any two distinct caching strategies $\boldsymbol{\theta}_1 \ne \boldsymbol{\theta}_2$ and
 any $\beta \ne 0$, the $2 \times 2$ Gram matrix of `literalPosExpKernel` has quadratic form
@@ -748,7 +761,7 @@ noncomputable def gpCrossCovVec {N V F_cnt : ℕ} {cap : Fin V → ℕ} (β : �
 lemma gpCrossCovVec_def {N V F_cnt : ℕ} {cap : Fin V → ℕ} (β : ℝ)
     (train : Fin N → CachingStrategy V F_cnt cap)
     (θ : CachingStrategy V F_cnt cap) :
-    gpCrossCovVec β train θ = fun i ↦ cachingRBFKernel β θ (train i) := rfl
+    gpCrossCovVec β train θ = fun i ↦ cachingRBFKernel β θ (train i) := by rfl
 
 /-- GP posterior mean $\dot{\mu}(\boldsymbol{\theta})$, expressed via
 `ProbabilityTheory.simpleKrigingPredMean`. -/
@@ -774,7 +787,7 @@ lemma gpPosteriorMean_def {N V F_cnt : ℕ} {cap : Fin V → ℕ} (β : ℝ)
         yTrain
         (fun i ↦ μ₀ (train i))
         (fun _ ↦ μ₀ θ)
-        0 := rfl
+        0 := by rfl
 
 /-- GP posterior variance $\dot{\sigma}^2(\boldsymbol{\theta})$ at candidate strategy `θ`,
 expressed via `ProbabilityTheory.simpleKrigingVar`. -/
@@ -794,7 +807,7 @@ lemma gpPosteriorVar_def {N V F_cnt : ℕ} {cap : Fin V → ℕ} (β : ℝ)
       ProbabilityTheory.simpleKrigingVar
         (cachingRBFGramMatrix β train)
         (gpCrossCovVec β train θ)
-        1 := rfl
+        1 := by rfl
 
 /-- GP posterior standard deviation
 $\dot{\sigma}(\boldsymbol{\theta}) = \sqrt{\dot{\sigma}^2(\boldsymbol{\theta})}$. -/
@@ -814,7 +827,7 @@ lemma gpPosteriorStd_def {N V F_cnt : ℕ} {cap : Fin V → ℕ} (β : ℝ)
       ProbabilityTheory.simpleKrigingStd
         (cachingRBFGramMatrix β train)
         (gpCrossCovVec β train θ)
-        1 := rfl
+        1 := by rfl
 
 /-- Multi-target GP posterior covariance matrix
 $\mathcal{K}_{\mathrm{post}}(\mathbb{\Delta}, \mathbb{\Delta})$
@@ -836,7 +849,7 @@ lemma gpPosteriorCov_def {N M V F_cnt : ℕ} {cap : Fin V → ℕ} (β : ℝ)
       ProbabilityTheory.simpleKrigingPredCov
         (cachingRBFGramMatrix β test)
         (Matrix.of fun j i ↦ cachingRBFKernel β (test j) (train i))
-        (cachingRBFGramMatrix β train) := rfl
+        (cachingRBFGramMatrix β train) := by rfl
 
 /-- Diagonal entries of `gpPosteriorCov` equal `gpPosteriorVar` at each candidate point. -/
 theorem gpPosteriorCov_diag_eq_gpPosteriorVar {N M V F_cnt : ℕ} {cap : Fin V → ℕ} (β : ℝ)
@@ -1022,7 +1035,7 @@ lemma literalAdditivePosterior_def {N V F_cnt : ℕ} {cap : Fin V → ℕ} (β :
     literalAdditivePosterior β train θTrain θ =
       cachingRBFKernel β θTrain θTrain +
         dotProduct (gpCrossCovVec β train θTrain)
-          ((cachingRBFGramMatrix β train)⁻¹ *ᵥ gpCrossCovVec β train θ) := rfl
+          ((cachingRBFGramMatrix β train)⁻¹ *ᵥ gpCrossCovVec β train θ) := by rfl
 
 /-- For pairwise distinct training strategies and $\beta \ne 0$, evaluating
 `literalAdditivePosterior` at training site $\tilde{\boldsymbol{\theta}}_i = \boldsymbol{\theta}$
@@ -1058,14 +1071,17 @@ section AcquisitionFunctionsAndBO
 
 /-- Probability of Improvement (PI):
 $I_{\mathrm{PI}}(\boldsymbol{\theta}) =
-1 - \Phi((M_{\max} - \dot{\mu}(\boldsymbol{\theta})) / \dot{\sigma}(\boldsymbol{\theta}))$. -/
+1 - \Phi((M_{\max} - \dot{\mu}(\boldsymbol{\theta})) / \dot{\sigma}(\boldsymbol{\theta}))$.
+Inherits Lean's `/ 0 = 0` totalization at `sigma = 0` via
+`ProbabilityTheory.gaussianProbImprovement` (giving `1 / 2` at `sigma = 0`);
+on unevaluated candidates, `gpPosteriorStd_pos_of_not_mem_range` provides `0 < sigma`. -/
 noncomputable def boPI (mMax mu sigma : ℝ) : ℝ :=
   1 - ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) ((mMax - mu) / sigma)
 
 /-- Unfolding formula for `boPI`. -/
 lemma boPI_def (mMax mu sigma : ℝ) :
     boPI mMax mu sigma =
-      1 - ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) ((mMax - mu) / sigma) := rfl
+      1 - ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) ((mMax - mu) / sigma) := by rfl
 
 /-- Exact bridge between maximization-form `boPI mMax mu sigma` and
 `ProbabilityTheory.gaussianProbImprovement (-mMax) (-mu) sigma`. -/
@@ -1073,7 +1089,7 @@ theorem boPI_eq_gaussianProbImprovement (mMax mu sigma : ℝ) :
     boPI mMax mu sigma = ProbabilityTheory.gaussianProbImprovement (-mMax) (-mu) sigma := by
   rw [boPI_def, ProbabilityTheory.gaussianProbImprovement_def,
     ProbabilityTheory.standardizedImprovement_def,
-    ← TauCeti.Probability.cdf_gaussianReal_zero_one_neg]
+    ← cdf_gaussianReal_zero_one_neg]
   congr 1
   ring
 
@@ -1124,7 +1140,7 @@ noncomputable def boEI (mMax mu sigma : ℝ) : ℝ :=
 
 /-- Unfolding formula for `boEI`. -/
 lemma boEI_def (mMax mu sigma : ℝ) :
-    boEI mMax mu sigma = ProbabilityTheory.expectedImprovement (-mMax) (-mu) sigma := rfl
+    boEI mMax mu sigma = ProbabilityTheory.expectedImprovement (-mMax) (-mu) sigma := by rfl
 
 /-- Closed-form Gaussian expression for `boEI` when $\dot{\sigma} > 0$:
 $I_{\mathrm{EI}} = (\dot{\mu} - M_{\max})\Phi((\dot{\mu} - M_{\max}) / \dot{\sigma}) +
@@ -1198,7 +1214,7 @@ $I_{\mathrm{UCB}}(\boldsymbol{\theta}) =
 def boUCB (ξ mu sigma : ℝ) : ℝ := mu + ξ * sigma
 
 /-- Unfolding formula for `boUCB`. -/
-lemma boUCB_def (ξ mu sigma : ℝ) : boUCB ξ mu sigma = mu + ξ * sigma := rfl
+lemma boUCB_def (ξ mu sigma : ℝ) : boUCB ξ mu sigma = mu + ξ * sigma := by rfl
 
 /-- Lower Confidence Bound (LCB):
 $I_{\mathrm{LCB}}(\boldsymbol{\theta}) =
@@ -1206,7 +1222,7 @@ $I_{\mathrm{LCB}}(\boldsymbol{\theta}) =
 def boLCB (ξ mu sigma : ℝ) : ℝ := mu - ξ * sigma
 
 /-- Unfolding formula for `boLCB`. -/
-lemma boLCB_def (ξ mu sigma : ℝ) : boLCB ξ mu sigma = mu - ξ * sigma := rfl
+lemma boLCB_def (ξ mu sigma : ℝ) : boLCB ξ mu sigma = mu - ξ * sigma := by rfl
 
 /-- For `0 ≤ ξ` and `0 ≤ sigma`, `boLCB ξ mu sigma ≤ boUCB ξ mu sigma`. -/
 theorem boLCB_le_boUCB {ξ sigma : ℝ} (hξ : 0 ≤ ξ) (hσ : 0 ≤ sigma) (mu : ℝ) :
@@ -1275,14 +1291,15 @@ def boTrainSet {Θ : Type*} [DecidableEq Θ] (selectNext : Finset Θ → Θ)
 /-- Initial training set `boTrainSet selectNext initSet 0 = initSet`. -/
 @[simp, grind =]
 lemma boTrainSet_zero {Θ : Type*} [DecidableEq Θ] (selectNext : Finset Θ → Θ)
-    (initSet : Finset Θ) : boTrainSet selectNext initSet 0 = initSet := rfl
+    (initSet : Finset Θ) : boTrainSet selectNext initSet 0 = initSet := by rfl
 
 /-- Step recurrence for `boTrainSet`. -/
 @[simp, grind =]
 lemma boTrainSet_succ {Θ : Type*} [DecidableEq Θ] (selectNext : Finset Θ → Θ)
     (initSet : Finset Θ) (k : ℕ) :
     boTrainSet selectNext initSet (k + 1) =
-      insert (selectNext (boTrainSet selectNext initSet k)) (boTrainSet selectNext initSet k) := rfl
+      insert (selectNext (boTrainSet selectNext initSet k))
+        (boTrainSet selectNext initSet k) := by rfl
 
 /-- Nonemptiness of `boTrainSet` when `initSet` is nonempty. -/
 lemma boTrainSet_nonempty {Θ : Type*} [DecidableEq Θ] (selectNext : Finset Θ → Θ)
@@ -1313,7 +1330,7 @@ noncomputable def boBestValue {Θ : Type*} [DecidableEq Θ] (obj : Θ → ℝ)
 lemma boBestValue_def {Θ : Type*} [DecidableEq Θ] (obj : Θ → ℝ)
     (selectNext : Finset Θ → Θ) {initSet : Finset Θ} (hinit : initSet.Nonempty) (k : ℕ) :
     boBestValue obj selectNext hinit k =
-      (boTrainSet selectNext initSet k).sup' (boTrainSet_nonempty selectNext hinit k) obj := rfl
+      (boTrainSet selectNext initSet k).sup' (boTrainSet_nonempty selectNext hinit k) obj := by rfl
 
 /-- Step-function recurrence: at each iteration, the best observed objective value updates via
 $\max(M_{\Pi}(\boldsymbol{\theta}_{\max}), M_{\max}^{(k)})$. -/
@@ -1387,6 +1404,72 @@ theorem boBestValue_eq_global_max {Θ : Type*} [Fintype Θ] [DecidableEq Θ]
   rw [boBestValue_def]
   congr 1
   exact boTrainSet_eq_univ_of_fresh selectNext initSet hfresh
+
+/-- **End-to-end BO finite exhaustion under Expected Improvement**: on the finite space
+`CachingStrategy V F_cnt cap`, if `β ≠ 0` and at every nonempty non-exhaustive training set `S`
+`selectNext S` maximizes `boEI` over `Set.univ` for an injective enumeration of `S`, then
+`boTrainSet` exhausts `Finset.univ` in `Fintype.card _ - initSet.card` steps. -/
+theorem boEI_boTrainSet_eq_univ {V F_cnt : ℕ} {cap : Fin V → ℕ} {β : ℝ} (hβ : β ≠ 0)
+    (obj : CachingStrategy V F_cnt cap → ℝ) (μ₀ : CachingStrategy V F_cnt cap → ℝ)
+    (selectNext : Finset (CachingStrategy V F_cnt cap) → CachingStrategy V F_cnt cap)
+    (initSet : Finset (CachingStrategy V F_cnt cap))
+    (hmax : ∀ (S : Finset (CachingStrategy V F_cnt cap)) (hS : S.Nonempty)
+      (N : ℕ) (train : Fin N → CachingStrategy V F_cnt cap),
+      Function.Injective train → Set.range train = (S : Set (CachingStrategy V F_cnt cap)) →
+      S ≠ Finset.univ →
+      IsMaxOn (fun θ ↦
+        boEI (S.sup' hS obj) (gpPosteriorMean β train (obj ∘ train) μ₀ θ)
+          (gpPosteriorStd β train θ))
+        Set.univ (selectNext S)) :
+    boTrainSet selectNext initSet
+        (Fintype.card (CachingStrategy V F_cnt cap) - initSet.card) = Finset.univ := by
+  refine boTrainSet_eq_univ_of_fresh selectNext initSet fun S hne ↦ ?_
+  by_cases hS : S.Nonempty
+  · let e := S.equivFin
+    let train : Fin S.card → CachingStrategy V F_cnt cap := fun i ↦ (e.symm i).1
+    have htrain : Function.Injective train :=
+      Subtype.coe_injective.comp e.symm.injective
+    have hrange : Set.range train = (S : Set (CachingStrategy V F_cnt cap)) := by
+      ext θ
+      simp only [Set.mem_range, Finset.mem_coe, train]
+      constructor
+      · rintro ⟨i, rfl⟩; exact (e.symm i).2
+      · intro hθ; exact ⟨e ⟨θ, hθ⟩, by simp⟩
+    have hsup : ∀ i : Fin S.card, (obj ∘ train) i ≤ S.sup' hS obj := fun i ↦
+      Finset.le_sup' obj (e.symm i).2
+    have hex : ∃ θ ∈ (Set.univ : Set (CachingStrategy V F_cnt cap)), θ ∉ Set.range train := by
+      have hsub : ¬ Finset.univ ⊆ S := fun h ↦
+        hne (Finset.eq_univ_iff_forall.mpr fun x ↦ h (Finset.mem_univ x))
+      obtain ⟨θ, _, hθS⟩ := Finset.not_subset.mp hsub
+      exact ⟨θ, Set.mem_univ θ, by rwa [hrange]⟩
+    have hnot := not_mem_range_of_isMaxOn_boEI htrain hβ hsup μ₀ Set.univ hex
+      (hmax S hS S.card train htrain hrange hne)
+    rwa [hrange] at hnot
+  · rw [Finset.not_nonempty_iff_eq_empty.mp hS]
+    exact Finset.notMem_empty _
+
+/-- **End-to-end BO global optimality under Expected Improvement**: under the hypotheses of
+`boEI_boTrainSet_eq_univ` with `initSet.Nonempty`, `boBestValue` at step
+`Fintype.card (CachingStrategy V F_cnt cap) - initSet.card` attains the global maximum of `obj`
+over all caching strategies. -/
+theorem boEI_boBestValue_eq_global_max {V F_cnt : ℕ} {cap : Fin V → ℕ} {β : ℝ} (hβ : β ≠ 0)
+    (obj : CachingStrategy V F_cnt cap → ℝ) (μ₀ : CachingStrategy V F_cnt cap → ℝ)
+    (selectNext : Finset (CachingStrategy V F_cnt cap) → CachingStrategy V F_cnt cap)
+    {initSet : Finset (CachingStrategy V F_cnt cap)} (hinit : initSet.Nonempty)
+    (hmax : ∀ (S : Finset (CachingStrategy V F_cnt cap)) (hS : S.Nonempty)
+      (N : ℕ) (train : Fin N → CachingStrategy V F_cnt cap),
+      Function.Injective train → Set.range train = (S : Set (CachingStrategy V F_cnt cap)) →
+      S ≠ Finset.univ →
+      IsMaxOn (fun θ ↦
+        boEI (S.sup' hS obj) (gpPosteriorMean β train (obj ∘ train) μ₀ θ)
+          (gpPosteriorStd β train θ))
+        Set.univ (selectNext S)) :
+    boBestValue obj selectNext hinit
+        (Fintype.card (CachingStrategy V F_cnt cap) - initSet.card) =
+      Finset.univ.sup' ⟨hinit.choose, Finset.mem_univ _⟩ obj := by
+  rw [boBestValue_def]
+  congr 1
+  exact boEI_boTrainSet_eq_univ hβ obj μ₀ selectNext initSet hmax
 
 end AcquisitionFunctionsAndBO
 

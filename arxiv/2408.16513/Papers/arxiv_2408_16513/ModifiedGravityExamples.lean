@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blixt, Alejandro Jiménez Cano, Aneta
    Wojnar, "Foliation-generating observers under Lorentz transformations", arXiv:2408.16513
-   (v1), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
+   (v2), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.LinearAlgebra.Matrix.Determinant.FinFour
 # Nashed Spherical Cotetrad Family and Vorticity-Free Observers (Section 4.4.2)
 
 This module formalizes Example 2 (Section 4.4.2) of Blixt, Jiménez Cano, and Wojnar,
-*Foliation-generating observers under Lorentz transformations* (`arXiv:2408.16513v1`), covering the
+*Foliation-generating observers under Lorentz transformations* (`arXiv:2408.16513v2`), covering the
 spherical coordinate chart `nashedChartDomain`, Nashed's reference and transformed cotetrad
 families `E^A_μ` and `\tilde{E}^A_μ`, the involutory local Lorentz boost `Λ^A_B`, proof that every
 observer `\tilde{u}` in this family is vorticity-free and generates an orthogonal spatial foliation,
@@ -56,7 +56,7 @@ standard Lean axioms. (Subsections 4.4.1 and 4.4.3 are formalized in `FerraroExa
 
 ## Source correspondence
 
-* `mainv2.tex` (`arXiv:2408.16513v1`), Section 4.4.2 (Example 2,
+* `mainv2.tex` (`arXiv:2408.16513v2`), Section 4.4.2 (Example 2,
   lines 615–668, Eqs. `\eqref{basic}` (619), `\eqref{nobasic}` (629), `\eqref{Sch_ba}` (641),
   (649), (653), (665), line 667): `nashedCotetradMatrix`, `nashedTildeCotetradMatrix`,
   `nashedLorentzMatrix`, `nashedTildeCotetradMatrix_eq_mul`, `nashedTransformedObserver_coords`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masataka Watanabe, "On perturbation around
-   closed exclusion processes", arXiv:2406.02675 (v1), https://arxiv.org/abs/2406.02675v1, DOI:
+   closed exclusion processes", arXiv:2406.02675 (v3), https://arxiv.org/abs/2406.02675v3, DOI:
    https://doi.org/10.21468/SciPostPhys.17.3.092. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ closed ASEP generator $M_0$ for all $q \ge 0$, full instantiations of Theorem 1 
 homogeneous Sato--Nishinari conjecture (Corollary 1), the open ASEP (Section 4.1), and the open
 ASEP with Langmuir kinetics (Section 4.2), together with the four-sector boundary desorption
 formulas (Section 4, eq. (4.10)) from Masataka Watanabe, *On perturbation around closed exclusion
-processes* (`arXiv:2406.02675v1`).
+processes* (`arXiv:2406.02675v3`).
 
 All results in this module are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -55,7 +55,7 @@ All results in this module are proved under standard Lean axioms (`propext`, `Cl
 
 ## Source correspondence
 
-- `scipost.tex` (`arXiv:2406.02675v1`):
+- `scipost.tex` (`arXiv:2406.02675v3`):
   - Section 2, eq. (2.9).
   - Section 3, Theorem 1, Corollary 1, eq. (3.1)–(3.24).
   - Section 4, eq. (4.10), Section 4.1 eq. (4.13)–(4.14), Section 4.2.

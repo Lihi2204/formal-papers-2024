@@ -26,19 +26,19 @@ import Papers.arxiv_2411_07538.SoftmaxPerturbation
 # Bounded-Ball Lipschitz Smoothness and Descent Lemma for Softmax Attention
 
 Bounded-ball Lipschitz continuity of `softmaxMHBatch` and of the gradients of `softmaxLoss`
-with respect to `(W^Q, W^K, W^V)` and `W^Q` (`\label{lemma:gap}`), together with the quadratic
-upper-bound descent inequality along line segments (`\label{lemma:descent}`) (`arXiv:2411.07538v1`,
+with respect to `(W^Q, W^K, W^V)` and `W^Q` (Lemma 3), together with the quadratic
+upper-bound descent inequality along line segments (Lemma 4) (`arXiv:2411.07538v1`,
 Appendix 1.2).
 
 ## Main declarations
 
-- Bounded-ball Lipschitz continuity (`\label{lemma:gap}`): `frobNorm_softmaxMHBatch_sub_le`,
+- Bounded-ball Lipschitz continuity (Lemma 3): `frobNorm_softmaxMHBatch_sub_le`,
   `lipschitz_softmaxLoss_grad_QKV`, `lipschitz_softmaxLoss_grad_WQ`.
-- Smooth descent lemma (`\label{lemma:descent}`): `descent_lemma_of_segment_lipschitz`.
+- Smooth descent lemma (Lemma 4): `descent_lemma_of_segment_lipschitz`.
 
 ## Source correspondence
 
-- Appendix 1.2 (`\label{lemma:gap}`, `\label{lemma:descent}`): local Lipschitz smoothness of the
+- Appendix 1.2 (Lemma 3, Lemma 4): local Lipschitz smoothness of the
   Softmax Transformer model and gradient, and the segment descent inequality.
 -/
 

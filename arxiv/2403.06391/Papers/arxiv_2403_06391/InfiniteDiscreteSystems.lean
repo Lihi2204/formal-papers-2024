@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Towards verifications of
-   Krylov complexity", arXiv:2403.06391 (v1), https://arxiv.org/abs/2403.06391v1, DOI:
+   Krylov complexity", arXiv:2403.06391 (v2), https://arxiv.org/abs/2403.06391v2, DOI:
    https://doi.org/10.1093/ptep/ptae073. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Analytic.OfScalars
 # Infinite Discrete Systems: Meixner and Charlier
 
 Formalizes Section 6.1 of Ryu Sasaki, *Towards verifications of Krylov
-complexity* (`arXiv:2403.06391v1`), under standard Lean axioms:
+complexity* (`arXiv:2403.06391v2`), under standard Lean axioms:
 
 1. **Charlier system (`\eqref{Cmu}`)**: birth-death rates `B(x) = a`, `D(x) = x`, three-term
    recurrence and difference equation, orthonormal eigenbasis `charlierHilbertBasis ha` on
@@ -43,7 +43,7 @@ complexity* (`arXiv:2403.06391v1`), under standard Lean axioms:
 ## Source correspondence
 
 - `main.tex` `\label{sec:MeiChar}`: equations `\eqref{Mmu}` and `\eqref{Cmu}`
-  (`arXiv:2403.06391v1`).
+  (`arXiv:2403.06391v2`).
 
 ## Formalization Notes
 

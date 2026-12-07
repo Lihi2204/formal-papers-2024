@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 
 Lean 4 formalization of the three-dimensional Symmetric Hyperbolic Thermodynamically Compatible
 (SHTC) total-energy conservation identity for the bulk GPR PDE system
-(`\label{eq:HPR_equations_1}`–`\label{eq:HPR_equations_4}`) of Pascal Mossier, Steven Jöns,
+(Eqs. (1a)–(1d)) of Pascal Mossier, Steven Jöns,
 Simone Chiocchetti, Andrea D. Beck, and Claus-Dieter Munz, *Numerical Simulation of Phase
 Transition with the Hyperbolic Godunov-Peshkov-Romenski Model* (`arXiv:2403.01847v1`), using
 Mathlib's `gradient` and `EuclideanGeometry.euclideanDiv` / `EuclideanGeometry.stdBasisVec`.
@@ -52,17 +52,16 @@ Mathlib's `gradient` and `EuclideanGeometry.euclideanDiv` / `EuclideanGeometry.s
 ## Source correspondence
 
 Corresponds to `gpr_paper_23.tex` (`arXiv:2403.01847v1`),
-Section 2.1 (`\label{eq:HPR_equations_1}`–`\label{eq:HPR_equations_4}`, lines 155–186) and
-Section 2.2 (`\label{eq:source_thermal}`, lines 285–295).
+Section 2.1 (Eqs. (1a)–(1d), lines 155–186) and
+Section 2.2 (Eq. (15), lines 285–295).
 
 ## Formalization Notes
 
 See `Papers/arxiv_2403_01847/BulkGPR.lean` and `README.md#formalization-notes` for the sign
-and exponent discrepancies in `\label{eq:HPR_equations_3}`, and
-`\label{eq:source_entropy}` repaired here.
+and exponent discrepancies in Eq. (1c) and Eq. (16) repaired here.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_01847
 

@@ -66,35 +66,35 @@ to low-rank subspaces"*, `arXiv:2412.12413v1` (Section 4.4).
 
 - Source LaTeX (`arXiv:2412.12413v1`),
   `Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex`:
-  - Lemma `\ref{lem:concentration_matrix_gaussian}` (repaired):
+  - Lemma 7 (line 1372, repaired):
     `matrixGaussianSeries_tail_le`, `matrixGaussianSeries_lowerTail_ge`,
     `matrixGaussianSeries_missing_two_erratum_witness`.
-  - Eq. `\eqref{eqn:variance_statistic}`: `opVarianceStat`, `opVarianceStat_def`,
+  - Eq. (71) (line 1390): `opVarianceStat`, `opVarianceStat_def`,
     `opVarianceStat_nonneg`, `opNorm_gaussianWeightOp_eq_matrix`,
     `opVarianceStat_eq_complexMatrixVarianceStat`, `opVarianceStat_le_of_sum_mul_adjoint_eq_one`,
     `opVarianceStat_le_mul_log_of_sum_mul_adjoint_eq_one`.
-  - Lemma `\ref{lemma:probabilistic_bound_norm_L}`: `gaussianWeightOp_tail_le`,
+  - Lemma 8 (line 1394): `gaussianWeightOp_tail_le`,
     `gaussianWeightOp_lowerTail_ge`.
-  - Corollary `\ref{cor:moment_bound_L_hat}`: `integrable_opNorm_pow_four_gaussianWeightOp`,
+  - Corollary 2 (line 1405): `integrable_opNorm_pow_four_gaussianWeightOp`,
     `integral_opNorm_pow_four_gaussianWeightOp_le`,
     `exists_integral_opNorm_pow_four_gaussianWeightOp_le`.
-  - Remark `\ref{remark:dimensional_dependence}`:
+  - Remark 3 (line 1442):
     `gaussianWeightOp_unit_fourth_moment_lower_bound`.
 
 ## Formalization Notes
 
-- In `arXiv:2412.12413v1`, Lemma `\ref{lem:concentration_matrix_gaussian}` omits the factor of $2$
+- In `arXiv:2412.12413v1`, Lemma 7 (Eq. (70), line 1380) omits the factor of $2$
   in the denominator $-l^2 / (2 \nu(B))$ of Tropp's matrix Gaussian tail bound (Tropp 2015,
   Theorem 4.1.1). For $r = 2$, $T = 1$, $B_0 = I_2$ ($\nu(B) = 1$), and $l = 3$, the true tail
   probability $\mathbb{P}(\|g_0 I_2\|_{\mathrm{op}} > 3) = \mathbb{P}(|g_0| > 3) \approx 0.00270$
   strictly exceeds $4 e^{-9} \approx 0.000494$ (`matrixGaussianSeries_missing_two_erratum_witness`),
-  whereas the sharp bound $4 e^{-9/2} \approx 0.0444$ holds. In Lemma
-  `\ref{lemma:probabilistic_bound_norm_L}`, the existential constant $c > 0$ absorbs the factor $2$.
+  whereas the sharp bound $4 e^{-9/2} \approx 0.0444$ holds. In Lemma 8 (line 1394), the
+  existential constant $c > 0$ absorbs the factor $2$.
   All tail and fourth-moment results here formalize the sharp bounds with $2$ in the exponent
   denominator.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -159,7 +159,7 @@ open scoped Matrix.Norms.L2Operator
 $\nu(\{L_t\}_{t=1}^T) = \max\bigl(\|\sum_{t=1}^T L_t L_t^\dagger\|_{\mathrm{op}},
 \|\sum_{t=1}^T L_t^\dagger L_t\|_{\mathrm{op}}\bigr)$
 for a finite family of endomorphisms $L_t : S \to_{\mathbb{C}} S$. -/
-def opVarianceStat {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
+@[expose] def opVarianceStat {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
     [FiniteDimensional ℂ S] {T : ℕ} (L : Fin T → (S →ₗ[ℂ] S)) : ℝ :=
   max ‖(∑ t, L t * LinearMap.adjoint (L t)).toContinuousLinearMap‖
     ‖(∑ t, LinearMap.adjoint (L t) * L t).toContinuousLinearMap‖

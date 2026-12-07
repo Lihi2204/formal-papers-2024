@@ -66,15 +66,15 @@ Source files: `introduction.tex` and
 - Section 2 (`nutsandbolts.tex:1-10`): sock sequences, standardization, equivalence classes,
   correspondence with set partitions of `[n]`, $S(M)$, sorted sock sequences, preimages, and
   fertility numbers.
-- `\label{Xialemma2.1}` (`nutsandbolts.tex:14-19`): recursive block decomposition of $\phi_{aba}$.
-- `\label{Lemma2.3}` (`nutsandbolts.tex:27-36`): premier sandwiched sock, sandwich decomposition,
+- Lemma 2.1 (`nutsandbolts.tex:14-19`): recursive block decomposition of $\phi_{aba}$.
+- Lemma 2.3 (`nutsandbolts.tex:27-36`): premier sandwiched sock, sandwich decomposition,
   and explicit formula $\phi_{\overline{aba}}(p) = \eta_1 \cdots \eta_k \mathrm{rev}(p')$.
 
 ## Formalization Notes
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_05377
 
@@ -83,16 +83,16 @@ open scoped List
 /-! ### 1. Standardization, Equivalence, Restricted Growth Functions, and Set Partitions -/
 
 /-- Append `x` to `seen` if `x` has not yet appeared, preserving first-occurrence order. -/
-def pushSeen {α : Type*} [DecidableEq α] (seen : List α) (x : α) : List α :=
+@[expose] def pushSeen {α : Type*} [DecidableEq α] (seen : List α) (x : α) : List α :=
   if x ∈ seen then seen else seen ++ [x]
 
 /-- The distinct socks of `p` listed from left to right in order of their first occurrence. -/
-def firstOccs {α : Type*} [DecidableEq α] (p : List α) : List α :=
+@[expose] def firstOccs {α : Type*} [DecidableEq α] (p : List α) : List α :=
   p.foldl pushSeen []
 
 /-- Standardize a sock sequence `p` by injectively renaming its elements to `0, 1, 2, ...` in
 order of their leftmost occurrence from left to right. -/
-def standardize {α : Type*} [DecidableEq α] (p : List α) : List ℕ :=
+@[expose] def standardize {α : Type*} [DecidableEq α] (p : List α) : List ℕ :=
   let seen := firstOccs p
   p.map seen.idxOf
 
@@ -354,7 +354,7 @@ theorem standardize_standardize {α : Type*} [DecidableEq α] (p : List α) :
     getElem_standardize_eq_iff p hip hjq⟩
 
 /-- Equivalence of sock sequences over the same alphabet up to standardization. -/
-def SockEquiv {α : Type*} [DecidableEq α] (p q : List α) : Prop :=
+@[expose] def SockEquiv {α : Type*} [DecidableEq α] (p q : List α) : Prop :=
   standardize p = standardize q
 
 @[simp, grind =]
@@ -362,7 +362,8 @@ theorem sockEquiv_def {α : Type*} [DecidableEq α] {p q : List α} :
     SockEquiv p q ↔ standardize p = standardize q := Iff.rfl
 
 /-- Decidability of `SockEquiv` via equality of standardized sequences. -/
-instance instDecidableRelSockEquiv {α : Type*} [DecidableEq α] : DecidableRel (@SockEquiv α _) :=
+instance instDecidableRelSockEquiv {α : Type*} [DecidableEq α] :
+    DecidableRel (@SockEquiv α _) :=
   fun p q ↦ inferInstanceAs (Decidable (standardize p = standardize q))
 
 @[refl]
@@ -385,7 +386,8 @@ def sockSetoid (α : Type*) [DecidableEq α] : Setoid (List α) where
 
 /-- Heterogeneous order-isomorphism (standardization equivalence) between sock sequences over
 possibly different alphabets. -/
-def OrderIsoSock {α β : Type*} [DecidableEq α] [DecidableEq β] (p : List α) (q : List β) : Prop :=
+@[expose] def OrderIsoSock {α β : Type*} [DecidableEq α] [DecidableEq β]
+    (p : List α) (q : List β) : Prop :=
   standardize p = standardize q
 
 @[simp, grind =]
@@ -441,7 +443,7 @@ theorem orderIsoSock_reverse_iff {α β : Type*} [DecidableEq α] [DecidableEq �
     simpa [hlen] using h
 
 /-- A natural-number sock sequence is standardized if it is fixed by `standardize`. -/
-def IsStandardized (p : List ℕ) : Prop := standardize p = p
+@[expose] def IsStandardized (p : List ℕ) : Prop := standardize p = p
 
 theorem isStandardized_def {p : List ℕ} : IsStandardized p ↔ standardize p = p := Iff.rfl
 
@@ -552,7 +554,7 @@ theorem IsStandardized.getElem_le_self {p : List ℕ} (hp : IsStandardized p)
     ((List.toFinset_card_le (p.take i)).trans (by simp [Nat.min_eq_left hi.le]))
 
 /-- Computable finite set of all standardized sock sequences of length `n`. -/
-def standardizedSeqs : ℕ → Finset (List ℕ)
+@[expose] def standardizedSeqs : ℕ → Finset (List ℕ)
   | 0 => {[]}
   | n + 1 =>
     (standardizedSeqs n).biUnion fun q ↦
@@ -591,7 +593,8 @@ theorem mem_standardizedSeqs {n : ℕ} {p : List ℕ} :
 
 /-- Canonical set partition of `Fin n` induced by a sock sequence `p` of length `n`, whose blocks
 are the nonempty position fibers `{i : Fin n | p[i.val] = x}`. -/
-def finpartitionOfSeq {α : Type*} [DecidableEq α] {n : ℕ} (p : List α) (hp : p.length = n) :
+@[expose] def finpartitionOfSeq {α : Type*} [DecidableEq α] {n : ℕ} (p : List α)
+    (hp : p.length = n) :
     Finpartition (Finset.univ : Finset (Fin n)) :=
   Finpartition.ofSetoid (Setoid.ker fun i : Fin n ↦ p[i.val]'(hp.symm ▸ i.isLt))
 
@@ -666,7 +669,8 @@ theorem finpartitionOfSeq_eq_iff {α β : Type*} [DecidableEq α] [DecidableEq �
         (mem_part_finpartitionOfSeq q hq i j).symm)
 
 /-- Canonical standardized sock sequence associated to a set partition `P` of `Fin n`. -/
-def seqOfFinpartition {n : ℕ} (P : Finpartition (Finset.univ : Finset (Fin n))) : List ℕ :=
+@[expose] def seqOfFinpartition {n : ℕ} (P : Finpartition (Finset.univ : Finset (Fin n))) :
+    List ℕ :=
   standardize (List.ofFn fun i : Fin n ↦ P.part i)
 
 @[simp, grind =]
@@ -688,7 +692,7 @@ private lemma finpartitionOfSeq_ofFn_part {n : ℕ}
 
 /-- Exact bijection between standardized sock sequences of length `n` and set partitions of
 `Fin n`. -/
-def standardizedSeqEquivFinpartition (n : ℕ) :
+@[expose] def standardizedSeqEquivFinpartition (n : ℕ) :
     {p : List ℕ // p.length = n ∧ IsStandardized p} ≃
       Finpartition (Finset.univ : Finset (Fin n)) where
   toFun p := finpartitionOfSeq p.1 p.2.1
@@ -866,7 +870,7 @@ theorem mem_alphabetSeqs_iff_exists_fin {k n : ℕ} {p : List ℕ} :
 /-- A sock sequence is sorted when all occurrences of each sock appear consecutively: whenever
 positions `i < j < k` have equal outer socks `p[i] = p[k]`, the middle sock satisfies
 `p[i] = p[j]`. -/
-def IsSortedSockSeq {α : Type*} (p : List α) : Prop :=
+@[expose] def IsSortedSockSeq {α : Type*} (p : List α) : Prop :=
   ∀ ⦃i j k : ℕ⦄ (hi : i < j) (hj : j < k) (hk : k < p.length),
     p[i]'(lt_trans (lt_trans hi hj) hk) = p[k]'hk →
     p[i]'(lt_trans (lt_trans hi hj) hk) = p[j]'(lt_trans hj hk)
@@ -972,7 +976,7 @@ theorem isSortedSockSeq_reverse {α : Type*} {p : List α} :
     fun h a b hab ↦ h a b (by simpa using List.reverse_sublist.2 hab)⟩
 
 /-- Subsequence sock-pattern containment: `w` contains a subsequence order-isomorphic to `σ`. -/
-def ContainsSockPattern {α β : Type*} [DecidableEq α] [DecidableEq β]
+@[expose] def ContainsSockPattern {α β : Type*} [DecidableEq α] [DecidableEq β]
     (w : List α) (σ : List β) : Prop :=
   ∃ s : List α, s <+ w ∧ OrderIsoSock s σ
 
@@ -981,7 +985,7 @@ theorem containsSockPattern_def {α β : Type*} [DecidableEq α] [DecidableEq β
     ContainsSockPattern w σ ↔ ∃ s : List α, s <+ w ∧ OrderIsoSock s σ := Iff.rfl
 
 /-- Computable boolean test for subsequence sock-pattern containment. -/
-def containsSockPatternBool {α β : Type*} [DecidableEq α] [DecidableEq β]
+@[expose] def containsSockPatternBool {α β : Type*} [DecidableEq α] [DecidableEq β]
     (w : List α) (σ : List β) : Bool :=
   w.sublists.any fun s ↦ decide (OrderIsoSock s σ)
 
@@ -998,7 +1002,7 @@ instance instDecidableContainsSockPattern {α β : Type*} [DecidableEq α] [Deci
 
 /-- Consecutive (infix/factor) sock-pattern containment: `w` contains a contiguous factor
 order-isomorphic to `σ`. -/
-def ContainsConsSockPattern {α β : Type*} [DecidableEq α] [DecidableEq β]
+@[expose] def ContainsConsSockPattern {α β : Type*} [DecidableEq α] [DecidableEq β]
     (w : List α) (σ : List β) : Prop :=
   ∃ s : List α, s <:+: w ∧ OrderIsoSock s σ
 
@@ -1007,7 +1011,7 @@ theorem containsConsSockPattern_def {α β : Type*} [DecidableEq α] [DecidableE
     ContainsConsSockPattern w σ ↔ ∃ s : List α, s <:+: w ∧ OrderIsoSock s σ := Iff.rfl
 
 /-- Computable boolean sliding-window test for consecutive sock-pattern containment. -/
-def containsConsSockPatternBool {α β : Type*} [DecidableEq α] [DecidableEq β]
+@[expose] def containsConsSockPatternBool {α β : Type*} [DecidableEq α] [DecidableEq β]
     (w : List α) (σ : List β) : Bool :=
   (List.range (w.length + 1)).any fun i ↦
     decide (i + σ.length ≤ w.length ∧ OrderIsoSock ((w.drop i).take σ.length) σ)
@@ -1036,8 +1040,9 @@ theorem containsConsSockPatternBool_eq_true_iff {α β : Type*} [DecidableEq α]
     exact hiso
 
 /-- Decidability of consecutive sock-pattern containment `ContainsConsSockPattern`. -/
-instance instDecidableContainsConsSockPattern {α β : Type*} [DecidableEq α] [DecidableEq β]
-    (w : List α) (σ : List β) : Decidable (ContainsConsSockPattern w σ) :=
+instance instDecidableContainsConsSockPattern {α β : Type*}
+    [DecidableEq α] [DecidableEq β] (w : List α) (σ : List β) :
+    Decidable (ContainsConsSockPattern w σ) :=
   decidable_of_iff (containsConsSockPatternBool w σ = true) containsConsSockPatternBool_eq_true_iff
 
 /-- Consecutive sock-pattern containment implies subsequence sock-pattern containment. -/
@@ -1079,13 +1084,13 @@ theorem containsConsSockPattern_reverse_iff {α β : Type*} [DecidableEq α] [De
       orderIsoSock_reverse_iff.1 (by simpa using hiso)⟩⟩
 
 /-- Canonical standardized sock pattern `aba = [0, 1, 0]`. -/
-def patAba : List ℕ := [0, 1, 0]
+@[expose] def patAba : List ℕ := [0, 1, 0]
 
 /-- Canonical standardized sock pattern `aab = [0, 0, 1]`. -/
-def patAab : List ℕ := [0, 0, 1]
+@[expose] def patAab : List ℕ := [0, 0, 1]
 
 /-- Canonical standardized sock pattern `abb = [0, 1, 1]`. -/
-def patAbb : List ℕ := [0, 1, 1]
+@[expose] def patAbb : List ℕ := [0, 1, 1]
 
 theorem patAba_def : patAba = [0, 1, 0] := rfl
 theorem patAab_def : patAab = [0, 0, 1] := rfl
@@ -1304,7 +1309,7 @@ theorem OrderIsoSock.containsConsSockPattern_iff {α α' β β' : Type*}
 
 /-- A sock pattern has the form $a \cdots a b a \cdots a$ (`a^i b a^j` with `a ≠ b` and
 `i, j > 0`). -/
-def IsAbaPowerPattern {β : Type*} (σ : List β) : Prop :=
+@[expose] def IsAbaPowerPattern {β : Type*} (σ : List β) : Prop :=
   ∃ (a b : β) (i j : ℕ), a ≠ b ∧ 0 < i ∧ 0 < j ∧
     σ = List.replicate i a ++ [b] ++ List.replicate j a
 

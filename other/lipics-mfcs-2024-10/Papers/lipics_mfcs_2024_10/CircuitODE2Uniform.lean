@@ -1407,11 +1407,11 @@ theorem lengthODE2Fam_isFOUniform {p : ℕ} (G K : LayeredCircuitFam p)
 
 /-! ### Closure Theorems for `ℓ-ODE₂` and `ℓ-ODE₁` (Propositions 12, 15, 20) -/
 
-/-- **Proposition 15**: `FAC⁰` is closed under `ℓ-ODE₂`. -/
-theorem inFAC0_lengthODE2 {p : ℕ} {g k : (Fin p → ℕ) → ℕ} {h : (Fin (p + 1) → ℕ) → ℕ}
-    (hg : InFAC0 g) (hkf : InFAC0 k) (hhf : InFAC0 h)
+/-- **Proposition 15** (`FO`-uniform): `InFOUniformFAC0` is closed under `ℓ-ODE₂`. -/
+theorem inFOUniformFAC0_lengthODE2 {p : ℕ} {g k : (Fin p → ℕ) → ℕ} {h : (Fin (p + 1) → ℕ) → ℕ}
+    (hg : InFOUniformFAC0 g) (hkf : InFOUniformFAC0 k) (hhf : InFOUniformFAC0 h)
     (hh : ∀ v, h v ≤ 1) (hk : ∀ x y, h (Fin.cons x y) ≠ 0 → k y ≠ 0) :
-    InFAC0 (lengthODE2 g k h) := by
+    InFOUniformFAC0 (lengthODE2 g k h) := by
   obtain ⟨G, hGAC, hGU, hGC⟩ := hg
   obtain ⟨K, hKAC, hKU, hKC⟩ := hkf
   obtain ⟨H, hHAC, hHU, hHC⟩ := hhf
@@ -1419,23 +1419,24 @@ theorem inFAC0_lengthODE2 {p : ℕ} {g k : (Fin p → ℕ) → ℕ} {h : (Fin (p
     lengthODE2Fam_isFOUniform G K H hGU hKU hHU,
     lengthODE2Fam_computes G K H hGC hKC hHC hh hk⟩
 
-/-- **Proposition 12**: `FAC⁰` is closed under `ℓ-ODE₁` (the special case `k(y) = 1` of
-`ℓ-ODE₂`). -/
-theorem inFAC0_lengthODE1 {p : ℕ} {g : (Fin p → ℕ) → ℕ} {h : (Fin (p + 1) → ℕ) → ℕ}
-    (hg : InFAC0 g) (hhf : InFAC0 h) (hh : ∀ v, h v ≤ 1) :
-    InFAC0 (lengthODE1 g h) := by
+/-- **Proposition 12** (`FO`-uniform): `InFOUniformFAC0` is closed under `ℓ-ODE₁`
+(the special case `k(y) = 1` of `ℓ-ODE₂`). -/
+theorem inFOUniformFAC0_lengthODE1 {p : ℕ} {g : (Fin p → ℕ) → ℕ} {h : (Fin (p + 1) → ℕ) → ℕ}
+    (hg : InFOUniformFAC0 g) (hhf : InFOUniformFAC0 h) (hh : ∀ v, h v ≤ 1) :
+    InFOUniformFAC0 (lengthODE1 g h) := by
   have heq : lengthODE1 g h = lengthODE2 g (fun _ ↦ 1) h := by
     funext v
     rw [← Fin.cons_self_tail v, lengthODE1_eq_sum, lengthODE2_eq_sum]
     simp
   rw [heq]
-  exact inFAC0_lengthODE2 hg (inFAC0_constOne p) hhf hh (fun _ _ _ ↦ Nat.one_ne_zero)
+  exact inFOUniformFAC0_lengthODE2 hg (inFOUniformFAC0_constOne p) hhf hh
+    (fun _ _ _ ↦ Nat.one_ne_zero)
 
-/-- **Proposition 20**: `FTC⁰` is closed under `ℓ-ODE₂`. -/
-theorem inFTC0_lengthODE2 {p : ℕ} {g k : (Fin p → ℕ) → ℕ} {h : (Fin (p + 1) → ℕ) → ℕ}
-    (hg : InFTC0 g) (hkf : InFTC0 k) (hhf : InFTC0 h)
+/-- **Proposition 20** (`FO`-uniform): `InFOUniformFTC0` is closed under `ℓ-ODE₂`. -/
+theorem inFOUniformFTC0_lengthODE2 {p : ℕ} {g k : (Fin p → ℕ) → ℕ} {h : (Fin (p + 1) → ℕ) → ℕ}
+    (hg : InFOUniformFTC0 g) (hkf : InFOUniformFTC0 k) (hhf : InFOUniformFTC0 h)
     (hh : ∀ v, h v ≤ 1) (hk : ∀ x y, h (Fin.cons x y) ≠ 0 → k y ≠ 0) :
-    InFTC0 (lengthODE2 g k h) := by
+    InFOUniformFTC0 (lengthODE2 g k h) := by
   obtain ⟨G, hGU, hGC⟩ := hg
   obtain ⟨K, hKU, hKC⟩ := hkf
   obtain ⟨H, hHU, hHC⟩ := hhf

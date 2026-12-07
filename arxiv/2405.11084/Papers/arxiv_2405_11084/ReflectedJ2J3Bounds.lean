@@ -27,9 +27,9 @@ import Papers.arxiv_2405_11084.OscillatorySeriesBound
 This module formalizes Sections 3.4 and 3.5 of W. D. Banks,
 *Shifting the ordinates of zeros of the Riemann zeta function* (`arXiv:2405.11084v2`):
 
-1. **Reflected `log π` integral (`contourJ2_bound`, `\eqref{eq:J2bound}`)**:
+1. **Reflected `log π` integral (`contourJ2_bound`, eq. (3.14))**:
    `J₂ ≪ Δ + Tbf * L ^ (-Theta + 1)`.
-2. **Reflected digamma integral (`contourJ3_asymptotic`, `\eqref{eq:J3estimate}`)**:
+2. **Reflected digamma integral (`contourJ3_asymptotic`, eq. (3.15))**:
    `J₃ = (p ^ (-i y) / (2π)) * Δ * log Tbf + O(Δ + Tbf * L ^ (-Theta + 2))`.
 
 Both estimates are derived unconditionally from a shared decomposition of the twisted
@@ -38,14 +38,14 @@ for `ζ(s - i y)`, `conrey_ghosh_gonek_chi_integral`, and `technical_oscillatory
 
 ## Main declarations
 
-* `Papers.arxiv_2405_11084.contourJ2_bound` (`\eqref{eq:J2bound}`)
-* `Papers.arxiv_2405_11084.contourJ3_asymptotic` (`\eqref{eq:J3estimate}`)
+* `Papers.arxiv_2405_11084.contourJ2_bound` (eq. (3.14))
+* `Papers.arxiv_2405_11084.contourJ3_asymptotic` (eq. (3.15))
 
 ## Source correspondence
 
 * `shiftzeta_v2.tex` (`arXiv:2405.11084v2`, Sections 3.4–3.5):
-  - `\eqref{eq:J2bound}`: `contourJ2_bound`.
-  - `\eqref{eq:J3estimate}`: `contourJ3_asymptotic`.
+  - Eq. (3.14): `contourJ2_bound`.
+  - Eq. (3.15): `contourJ3_asymptotic`.
 
 ## Formalization Notes
 
@@ -1187,7 +1187,7 @@ private lemma card_Ioc_mul_prime_sub_delta_le {y T₁ T₂ : ℝ} {p : ℕ}
   exact ⟨by linarith [(abs_le.mp habs).2], habs⟩
 
 /-- Unconditional upper bound on the reflected `log π` integral (`Section 3.4`,
-`\eqref{eq:J2bound}`). -/
+eq. (3.14)). -/
 theorem contourJ2_bound (y Theta : ℝ) (hy : y ≠ 0) (hTheta : 2 ≤ Theta) :
     ∃ C > 0, ∃ T₀ > 0, ∀ (T₁ T₂ : ℝ) (p : ℕ),
       T₀ ≤ midHeight T₁ T₂ →
@@ -1316,7 +1316,7 @@ private lemma cggMainFactor_sub_log_Tbf_le {y T₁ T₂ : ℝ} {p n : ℕ} {j : 
     rw [Complex.norm_real, Real.norm_eq_abs]; linarith
 
 /-- Unconditional asymptotic evaluation of the reflected digamma integral (`Section 3.5`,
-`\eqref{eq:J3estimate}`). -/
+eq. (3.15)). -/
 theorem contourJ3_asymptotic (y Theta : ℝ) (hy : y ≠ 0) (hTheta : 2 ≤ Theta) :
     ∃ C > 0, ∃ T₀ > 0, ∀ (T₁ T₂ : ℝ) (p : ℕ),
       T₀ ≤ midHeight T₁ T₂ →

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sergey Gavrilyuk, Mario Ricchiuto, "A
    geometrical Green-Naghdi type system for dispersive-like waves in prismatic channels",
-   arXiv:2408.08625 (v1), https://arxiv.org/abs/2408.08625v1. Original paper copyright (c) 2025
+   arXiv:2408.08625 (v3), https://arxiv.org/abs/2408.08625v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import TauCeti.Analysis.Calculus.SecondDerivative
 /-!
 # 2D Saint-Venant Scaling, Transverse Averaging, and Vorticity Conservation
 
-Formalizes the 2D shallow-water foundations of Section 2 and Section 2.1 of `arXiv:2408.08625v1`
+Formalizes the 2D shallow-water foundations of Section 2 and Section 2.1 of `arXiv:2408.08625v3`
 (*A geometrical Green-Naghdi type system for dispersive-like waves in prismatic channels*,
 Sergey Gavrilyuk and Mario Ricchiuto) under standard Lean axioms.
 

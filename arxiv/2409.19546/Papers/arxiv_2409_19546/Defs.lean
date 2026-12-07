@@ -20,7 +20,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 Core definitions and API lemmas for the Markovian stochastic Krasnoselskii–Mann (SKM)
 iteration, Poisson noise decomposition, and learning-rate schedules studied in Blaser–Zhang
-(`arXiv:2409.19546v1`).
+(`arXiv:2409.19546v5`).
 
 ## Main declarations
 

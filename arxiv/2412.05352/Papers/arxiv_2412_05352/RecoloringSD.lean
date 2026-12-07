@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuping Gao, Songling Shan, Guanghui Wang,
    "Vertex‐Distinguishing and Sum‐Distinguishing Edge Coloring of Regular Graphs",
-   arXiv:2412.05352v1, https://arxiv.org/abs/2412.05352, DOI: https://doi.org/10.1002/jgt.70049.
+   arXiv:2412.05352v2, https://arxiv.org/abs/2412.05352, DOI: https://doi.org/10.1002/jgt.70049.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,12 +16,12 @@ public import Papers.arxiv_2412_05352.BipartiteParity
 public import Papers.arxiv_2412_05352.SpanningSubgraphSD
 
 /-!
-# Sum-Distinguishing Precoloring of `Q` and Final Recoloring (`arXiv:2412.05352v1`)
+# Sum-Distinguishing Precoloring of `Q` and Final Recoloring (`arXiv:2412.05352v2`)
 
 Formalization under standard Lean axioms of the Theorem 1.2(ii) (`\label{thm}`(ii)) initial setup
 (`C₀`, palette `P = [1, d + 2] \ C₀`, precoloring `φ₀` of the spanning star/subdivided-star forest
 `Q ≤ G`) and the Step 6(ii) final recoloring (`φ₀' → ψ`, proving `G.IsSDEdgeKColoring (d + 2) ψ`)
-of Gao, Shan, and Wang (`arXiv:2412.05352v1`, Section 3, lines 478–486, 626–748, and 1052–1197).
+of Gao, Shan, and Wang (`arXiv:2412.05352v2`, Section 3, lines 478–486, 626–748, and 1052–1197).
 
 ## Main declarations
 

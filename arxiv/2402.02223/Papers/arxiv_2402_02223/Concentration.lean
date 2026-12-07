@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Andrzej Dudek, Jarosław Grytczuk, Andrzej Ruciński, "Largest bipartite sub-matchings of a random
-ordered matching or a problem with socks", arXiv:2402.02223v1, https://arxiv.org/abs/2402.02223.
+ordered matching or a problem with socks", arXiv:2402.02223v2, https://arxiv.org/abs/2402.02223.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ pushforward `chopPerm` (`Defs.lean`) and `ProbabilityTheory.perm_azuma_hoeffding
 (`UniformPermutation.lean`), proving the asymptotic almost sure concentration theorems of
 Section 1 and Section 2 of Andrzej Dudek, Jarosław Grytczuk, and Andrzej Ruciński,
 *Largest bipartite sub-matchings of a random ordered matching or a problem with socks*
-(`arXiv:2402.02223v1`, `main.tex`).
+(`arXiv:2402.02223v2`, `main.tex`).
 
 ## Main declarations
 

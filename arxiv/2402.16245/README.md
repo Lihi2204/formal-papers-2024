@@ -1,10 +1,12 @@
 # Random Staircase Generator Matrix Codes: Performance Analysis and Construction
 
-Formalization in Lean 4 of Qianfan Wang, Yiwen Wang, Yixin Wang, Jifan Liang, and Xiao Ma, *Random Staircase Generator Matrix Codes: Performance Analysis and Construction* (`arXiv:2402.16245v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Qianfan Wang, Yiwen Wang, Yixin Wang, Jifan Liang, and Xiao Ma, *Random Staircase Generator Matrix Codes: Performance Analysis and Construction* (`arXiv:2402.16245v2`).
 
 ## Formalization Notes
 
-The notes below record three mathematical discrepancies identified in `Random_Staircase_Generator_Matrix_Code_Ensembles.tex` (`arXiv:2402.16245v1`), together with compiling counterexamples and repaired formalizations in [`ErrataChecks.lean`](Papers/arxiv_2402_16245/ErrataChecks.lean).
+The notes below record three mathematical discrepancies identified in `Random_Staircase_Generator_Matrix_Code_Ensembles.tex` (`arXiv:2402.16245v2`), together with compiling counterexamples and repaired formalizations in [`ErrataChecks.lean`](Papers/arxiv_2402_16245/ErrataChecks.lean).
 
 ### 1. Algorithm 1 Row-Index Update in `RowReduction(ℓ)`
 
@@ -32,7 +34,7 @@ The notes below record three mathematical discrepancies identified in `Random_St
 - **Title**: *Random Staircase Generator Matrix Codes: Performance Analysis and Construction*
 - **Author(s)**: Qianfan Wang, Yiwen Wang, Yixin Wang, Jifan Liang, Xiao Ma
 - **Copyright**: Copyright © 2024 Qianfan Wang, Yiwen Wang, Yixin Wang, Jifan Liang, Xiao Ma (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.16245 (`arXiv:2402.16245v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2402.16245 (`arXiv:2402.16245v2`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -41,7 +43,7 @@ The notes below record three mathematical discrepancies identified in `Random_St
 
 All formalized definitions, theorems, algorithms, weight enumerator identities, finite-length upper and lower bounds, BPSK-AWGN Gaussian tail representations, and counterexample checks are proved unconditionally **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
-The formalization covers all analytical definitions, theorems, algorithms, and exact algebraic/probabilistic examples in Sections 2–4 of `arXiv:2402.16245v1`:
+The formalization covers all analytical definitions, theorems, algorithms, and exact algebraic/probabilistic examples in Sections 2–4 of `arXiv:2402.16245v2`:
 - Staircase profiles, staircase generator matrices, linear independence of rows, the $[8, 4]$ Reed–Muller staircase example (Example 1), random SGMC ensembles, the rightmost-one message partition $\mathcal{U}_\ell$, the exact layer codeword distribution, and nearly uniform (NU) profiles (Definitions 1–3).
 - Binary-input output-symmetric (BIOS) discrete memoryless channels, partial mutual information $I_0(p)$ and $I_1(p)$, BIOS channel capacity $C_{\mathrm{BIOS}} = I_0(1/2)$, Gallager's asymmetric error-exponent function $E_0(p, \gamma)$, uniform positivity of the SGMC error exponent below capacity, and codeword symmetry of ML error probability.
 - The random coding error-exponent upper bound on ensemble-average FER (Theorem 1) and the capacity-achieving existence theorem for SGMCs (Theorem 2).

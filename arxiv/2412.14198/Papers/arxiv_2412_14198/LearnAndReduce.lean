@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ernestine Großmann, Kenneth Langedal,
    Christian Schulz, "Accelerating Reductions Using Graph Neural Networks and a New Concurrent
-   Local Search for the Maximum Weight Independent Set Problem", arXiv:2412.14198 (v1),
-   https://arxiv.org/abs/2412.14198v1. Original paper copyright (c) 2025 the author(s), licensed
+   Local Search for the Maximum Weight Independent Set Problem", arXiv:2412.14198 (v2),
+   https://arxiv.org/abs/2412.14198v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,9 +16,9 @@ public import Mathlib.Data.Matrix.Mul
 public import Papers.arxiv_2412_14198.DominationReductions
 
 /-!
-# GNN Propagation Models and Exactness of Learn-and-Reduce (`arXiv:2412.14198v1`)
+# GNN Propagation Models and Exactness of Learn-and-Reduce (`arXiv:2412.14198v2`)
 
-Formalization of Sections 4.2, 4.3, and 4.4 of Großmann, Langedal, and Schulz (`arXiv:2412.14198v1`)
+Formalization of Sections 4.2, 4.3, and 4.4 of Großmann, Langedal, and Schulz (`arXiv:2412.14198v2`)
 under standard Lean axioms: element-wise ReLU and Sigmoid activations, the Graph Convolutional
 Network (GCN, Algorithm 1), GraphSAGE (Algorithm 2), and Learn-and-Reduce (LR, Algorithm 3) GNN
 message-passing layers with graph-isomorphism equivariance, single-layer detection of Extended

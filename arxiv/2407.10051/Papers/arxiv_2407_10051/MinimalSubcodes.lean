@@ -31,10 +31,10 @@ Kloosterman sums* (`arXiv:2407.10051v1`).
   `hammingMinDist_codeCD2`, `maxNonzeroWeight_codeCD2`, `isMinimalCodeword_codeCD2`,
   `isMinimalCode_one_codeCD2`.
 ## Source correspondence
-- `main.tex` (`arXiv:2407.10051v1`, Sections 3--5): `\label{1D}`
-  (Corollary 3.1), `\label{2D}` (Corollary 3.2, Table 2), and Section 5 (Conclusion).
+- `main.tex` (`arXiv:2407.10051v1`, Sections 3--5): Corollary 3.1,
+  Corollary 3.2 (Table 2), and Section 5 (Conclusion).
 ## Formalization Notes
-- In the proof of Corollary 3.2 (`\label{2D}`, lines 442--444 of `arXiv:2407.10051v1`), the authors
+- In the proof of Corollary 3.2 (lines 442--444 of `arXiv:2407.10051v1`), the authors
   claim $d(C_{D2}^\perp) \ge 2$ ($A_1(C_{D2}^\perp) = 0$) for every root $\alpha$ of any monic
   irreducible polynomial of degree $m = 2t$ over $\mathbb{F}_p$. We prove the general formula
   `weightDistribution_codeCD2_general`, the dichotomy $A_1(C_{D2}^\perp) \in \{0, p - 1\}$,
@@ -43,7 +43,7 @@ Kloosterman sums* (`arXiv:2407.10051v1`).
   `hammingMinDist_codeCD2`, `maxNonzeroWeight_codeCD2`, `isMinimalCode_one_codeCD2`). Concrete
   examples and the counterexample ($g(X) = X^6 + X^3 + 1$) are proved in `Examples.lean`. -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2407_10051
 open Finset Polynomial PaperLib.InformationTheory.Cryptography
 /-! ### 1. Corollary 3.1 and Section 5 Minimality of $C_{D1}$ -/
@@ -53,18 +53,18 @@ variable (Fq : Type*) [Field Fq] [Fintype Fq] [DecidableEq Fq] (p t : ℕ) [Fact
 /-- Ambient word space `WordCD Fq p t` on the defining set $D$. -/
 abbrev WordCD : Type _ := definingSet Fq p t → ZMod p
 /-- The subcode $C_{D1} = \{c(a, b) = (\mathrm{Tr}_1^m(a x + b y))_{(x, y) \in D} : a \in T, b \in
-\mathbb{F}_q\}$ from Corollary 3.1 (`\label{1D}`, line 216). -/
+\mathbb{F}_q\}$ from Corollary 3.1 (line 216). -/
 noncomputable def codeCD1 (T : Submodule (ZMod p) Fq) : TauCeti.LinearCode (ZMod p) (definingSet Fq
   p t) := (T.prod ⊤).map (codewordMap Fq p t)
 variable {Fq p t}
 /-- Membership in `codeCD1 Fq p t T`. -/
-@[simp, grind =] theorem mem_codeCD1_iff {T : Submodule (ZMod p) Fq} {c : WordCD Fq p t} : c ∈
+@[grind =] theorem mem_codeCD1_iff {T : Submodule (ZMod p) Fq} {c : WordCD Fq p t} : c ∈
     codeCD1 Fq p t T ↔ ∃ a ∈ T, ∃ b : Fq, codewordMap Fq p t (a, b) = c := by
   simp [codeCD1, Submodule.mem_map, Submodule.mem_prod, Prod.exists]
 /-- `codeCD1 Fq p t T` is a subcode of `codeCD Fq p t`. -/
 theorem codeCD1_le_codeCD (T : Submodule (ZMod p) Fq) : codeCD1 Fq p t T ≤ codeCD Fq p t := by
   rintro _ ⟨ab, _, rfl⟩; exact mem_codeCD_iff.mpr ⟨ab, rfl⟩
-/-- **Corollary 3.1 (`\label{1D}`, dimension)**: for $t > 2$, $|\mathbb{F}_q| = p^{2t}$, and
+/-- **Corollary 3.1 (dimension)**: for $t > 2$, $|\mathbb{F}_q| = p^{2t}$, and
 $\dim_{\mathbb{F}_p}(T) = r$, $\dim_{\mathbb{F}_p}(C_{D1}) = 2t + r$. -/
 theorem finrank_codeCD1 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) (T : Submodule (ZMod p)
     Fq) {r : ℕ} (hr : Module.finrank (ZMod p) T = r) : Module.finrank (ZMod p) (codeCD1 Fq p t T) =
@@ -72,7 +72,7 @@ theorem finrank_codeCD1 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) (T : S
   rw [codeCD1, ← (Submodule.equivMapOfInjective (codewordMap Fq p t) (codewordMap_injective ht hq)
     (T.prod ⊤)).finrank_eq, (Submodule.prodEquiv T (⊤ : Submodule (ZMod p) Fq)).finrank_eq,
     Module.finrank_prod, hr, finrank_top, finrank_eq_two_mul hq, add_comm]
-/-- **Corollary 3.1 (`\label{1D}`, cardinality)**: $|C_{D1}| = p^{2t + r}$. -/
+/-- **Corollary 3.1 (cardinality)**: $|C_{D1}| = p^{2t + r}$. -/
 theorem natCard_codeCD1 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) (T : Submodule (ZMod p)
     Fq) {r : ℕ} (hr : Module.finrank (ZMod p) T = r) : Nat.card (codeCD1 Fq p t T) = p ^ (2 * t + r)
     := by rw [Module.natCard_eq_pow_finrank (K := ZMod p) (V := codeCD1 Fq p t T), finrank_codeCD1
@@ -89,8 +89,8 @@ omit [Fintype Fq] [DecidableEq Fq] in
 /-- If $T \cap \mathbb{F}_p = \{0\}$, no element of $T$ belongs to $\mathbb{F}_p^\times$. -/
 theorem not_memBaseFieldUnits_of_mem {T : Submodule (ZMod p) Fq} (hT_int : ∀ z : ZMod p, algebraMap
     (ZMod p) Fq z ∈ T → z = 0) {a : Fq} (ha : a ∈ T) : ¬ memBaseFieldUnits p a := by
-  rintro ⟨z, hz, rfl⟩; exact hz (hT_int z ha)
-/-- **Corollary 3.1 (`\label{1D}`, constant nonzero weight)**: if $T \cap \mathbb{F}_p = \{0\}$,
+  intro ha'; obtain ⟨z, hz, rfl⟩ := memBaseFieldUnits_iff.mp ha'; exact hz (hT_int z ha)
+/-- **Corollary 3.1 (constant nonzero weight)**: if $T \cap \mathbb{F}_p = \{0\}$,
 every nonzero codeword $c \in C_{D1}$ has weight $w_1 = p^{2(2t) - 2}(p - 1)$. -/
 theorem hammingNorm_eq_weightW1_of_mem_codeCD1 (ht : 0 < t) (hq : Fintype.card Fq = p ^ (2 * t)) {T
     : Submodule (ZMod p) Fq} (hT_int : ∀ z : ZMod p, algebraMap (ZMod p) Fq z ∈ T → z = 0) {c :
@@ -107,7 +107,7 @@ theorem hammingNorm_eq_weightW1_of_mem_codeCD1 (ht : 0 < t) (hq : Fintype.card F
 theorem codeCD1_ne_bot (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) (T : Submodule (ZMod p) Fq)
     : codeCD1 Fq p t T ≠ ⊥ := by
   intro hbot; have hfin := finrank_codeCD1 ht hq T rfl; rw [hbot, finrank_bot] at hfin; omega
-/-- **Corollary 3.1 (`\label{1D}`, weight distribution)**: when $T \cap \mathbb{F}_p = \{0\}$ and
+/-- **Corollary 3.1 (weight distribution)**: when $T \cap \mathbb{F}_p = \{0\}$ and
 $\dim_{\mathbb{F}_p}(T) = r$, the weight distribution of $C_{D1}$ is concentrated at $0, w_1$. -/
 theorem weightDistribution_codeCD1 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) {T : Submodule
     (ZMod p) Fq} (hT_int : ∀ z : ZMod p, algebraMap (ZMod p) Fq z ∈ T → z = 0) {r : ℕ} (hr :
@@ -118,7 +118,7 @@ theorem weightDistribution_codeCD1 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 *
     (fun c hc hc0 ↦ hammingNorm_eq_weightW1_of_mem_codeCD1 (by omega) hq hT_int hc hc0) w, show
     Nat.card (codeCD1 Fq p t T : Set (WordCD Fq p t)) = Nat.card (codeCD1 Fq p t T) from rfl,
     natCard_codeCD1 ht hq T hr]
-/-- **Corollary 3.1 (`\label{1D}`, minimum distance)**: $d(C_{D1}) = w_1$. -/
+/-- **Corollary 3.1 (minimum distance)**: $d(C_{D1}) = w_1$. -/
 theorem hammingMinDist_codeCD1 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) {T : Submodule
     (ZMod p) Fq} (hT_int : ∀ z : ZMod p, algebraMap (ZMod p) Fq z ∈ T → z = 0) : (codeCD1 Fq p t T :
     Set (WordCD Fq p t)).hammingMinDist = weightW1 p t := by
@@ -135,7 +135,7 @@ theorem hammingMinDist_codeCD1 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t))
     · by_cases hw : w = weightW1 p t <;> simp [hw0, hw, hw1, hw1_ne, hsub_ne]
   change sInf {w : ℕ | 0 < w ∧ (codeCD1 Fq p t T : Set (WordCD Fq p t)).weightDistribution w ≠ 0} =
     weightW1 p t; rw [hset, csInf_singleton]
-/-- **Corollary 3.1 (`\label{1D}`, maximum weight)**: $w_{\max}(C_{D1}) = w_1$. -/
+/-- **Corollary 3.1 (maximum weight)**: $w_{\max}(C_{D1}) = w_1$. -/
 theorem maxNonzeroWeight_codeCD1 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) {T : Submodule
     (ZMod p) Fq} (hT_int : ∀ z : ZMod p, algebraMap (ZMod p) Fq z ∈ T → z = 0) :
     maxNonzeroWeight (codeCD1 Fq p t T) = weightW1 p t := by
@@ -144,7 +144,7 @@ theorem maxNonzeroWeight_codeCD1 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t
     (hammingNorm_eq_weightW1_of_mem_codeCD1 (by omega) hq hT_int hx hx0).le) ?_
   rw [← hammingNorm_eq_weightW1_of_mem_codeCD1 (by omega) hq hT_int hc hc0]; exact
     hammingNorm_le_maxNonzeroWeight hc
-/-- **Corollary 3.1 (`\label{1D}`, weight polynomial)** of $C_{D1}$. -/
+/-- **Corollary 3.1 (weight polynomial)** of $C_{D1}$. -/
 theorem weightPolynomial_codeCD1 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) {T : Submodule
     (ZMod p) Fq} (hT_int : ∀ z : ZMod p, algebraMap (ZMod p) Fq z ∈ T → z = 0) {r : ℕ} (hr :
     Module.finrank (ZMod p) T = r) : (codeCD1 Fq p t T : Set (WordCD Fq p t)).weightPolynomial = 1 +
@@ -188,15 +188,16 @@ def higherPowerSpan (α : Fq) : Submodule (ZMod p) Fq := Submodule.span (ZMod p)
   '' (Finset.Icc 1 (2 * t - 1) : Set ℕ))
 /-- Definitional equation for `higherPowerSpan`. -/
 theorem higherPowerSpan_def (α : Fq) : higherPowerSpan Fq p t α =
-    Submodule.span (ZMod p) ((fun i : ℕ ↦ α ^ i) '' (Finset.Icc 1 (2 * t - 1) : Set ℕ)) := rfl
+    Submodule.span (ZMod p) ((fun i : ℕ ↦ α ^ i) '' (Finset.Icc 1 (2 * t - 1) : Set ℕ)) := by
+  rfl
 /-- The parameter subspace $P_{D2}(\alpha) = \mathrm{span}_{\mathbb{F}_p}(\{(\alpha^i, 0) : 1 \le i
 \le 2t - 1\} \cup \{(0, \alpha^i) : 1 \le i \le 2t - 1\} \cup \{(1, 1)\}) \subseteq \mathbb{F}_q
-\times \mathbb{F}_q$ generating $C_{D2}$ in Corollary 3.2 (`\label{2D}`, line 229). -/
+\times \mathbb{F}_q$ generating $C_{D2}$ in Corollary 3.2 (line 229). -/
 def paramSubspaceCD2 (α : Fq) : Submodule (ZMod p) (Fq × Fq) := Submodule.span (ZMod p) (((fun i : ℕ
   ↦ (α ^ i, (0 : Fq))) '' (Finset.Icc 1 (2 * t - 1) : Set ℕ)) ∪ ((fun i : ℕ ↦ ((0 : Fq), α ^ i)) ''
   (Finset.Icc 1 (2 * t - 1) : Set ℕ)) ∪ {((1 : Fq), (1 : Fq))})
 variable {Fq p t} {α : Fq} {f : Polynomial (ZMod p)}
-/-- Equation (4.7) (line 437): $(a, b) \in P_{D2}(\alpha)$ iff $a = \nu + h_1, b = \nu + h_2$ with
+/-- Line 437: $(a, b) \in P_{D2}(\alpha)$ iff $a = \nu + h_1, b = \nu + h_2$ with
 $\nu \in \mathbb{F}_p, h_1, h_2 \in H_\alpha$. -/
 theorem mem_paramSubspaceCD2_iff {ab : Fq × Fq} : ab ∈ paramSubspaceCD2 Fq p t α ↔ ∃ ν : ZMod p, ∃
     h₁ ∈ higherPowerSpan Fq p t α, ∃ h₂ ∈ higherPowerSpan Fq p t α, ab.1 = algebraMap (ZMod p) Fq ν
@@ -368,18 +369,20 @@ theorem snd_ne_zero_of_mem_paramSubspaceCD2_of_memBaseFieldUnits (ht : 0 < t) (h
     = p ^ (2 * t)) (hf_monic : f.Monic) (hf_irr : Irreducible f) (hf_deg : f.natDegree = 2 * t)
     (hα_root : Polynomial.aeval α f = 0) {ab : Fq × Fq} (hab : ab ∈ paramSubspaceCD2 Fq p t α) (ha :
     memBaseFieldUnits p ab.1) : ab.2 ≠ 0 := by
-  rcases ha with ⟨z, hz, hza⟩; have heq := (mem_paramSubspaceCD2_iff_powerBasisCoordZero_eq ht hq
-    hf_monic hf_irr hf_deg hα_root).mp hab; rw [← hza, powerBasisCoordZero_algebraMap] at heq; intro
-    hb0; rw [hb0, map_zero] at heq; exact hz heq
+  rcases memBaseFieldUnits_iff.mp ha with ⟨z, hz, hza⟩
+  have heq := (mem_paramSubspaceCD2_iff_powerBasisCoordZero_eq ht hq hf_monic hf_irr hf_deg
+    hα_root).mp hab
+  rw [← hza, powerBasisCoordZero_algebraMap] at heq; intro hb0; rw [hb0, map_zero] at heq
+  exact hz heq
 variable (Fq p t) [DecidableEq Fq]
-/-- The linear code $C_{D2}$ of Corollary 3.2 (`\label{2D}`, line 229). -/
+/-- The linear code $C_{D2}$ of Corollary 3.2 (line 229). -/
 noncomputable def codeCD2 (α : Fq) : TauCeti.LinearCode (ZMod p) (definingSet Fq p t) :=
   (paramSubspaceCD2 Fq p t α).map (codewordMap Fq p t)
 /-- Euclidean dual code $C_{D2}^\perp$ of `codeCD2 Fq p t α`. -/
 noncomputable abbrev codeCD2Dual (α : Fq) := Submodule.euclideanDual (codeCD2 Fq p t α)
 variable {Fq p t} {α : Fq} {f : Polynomial (ZMod p)}
 /-- Membership in `codeCD2 Fq p t α`. -/
-@[simp, grind =] theorem mem_codeCD2_iff {c : WordCD Fq p t} : c ∈ codeCD2 Fq p t α ↔ ∃ ab ∈
+@[grind =] theorem mem_codeCD2_iff {c : WordCD Fq p t} : c ∈ codeCD2 Fq p t α ↔ ∃ ab ∈
     paramSubspaceCD2 Fq p t α, codewordMap Fq p t ab = c := by simp [codeCD2]
 /-- `codeCD2 Fq p t α` is literally the $\mathbb{F}_p$-span of the paper's generating codewords
 $\{c_{i, 1}, c_{i, 2} : 1 \le i \le 2t - 1\} \cup \{c_0\}$ (Corollary 3.2, line 229). -/
@@ -391,21 +394,21 @@ theorem codeCD2_eq_span_generators (α : Fq) : codeCD2 Fq p t α = Submodule.spa
 /-- `codeCD2 Fq p t α` is a subcode of `codeCD Fq p t`. -/
 theorem codeCD2_le_codeCD (α : Fq) : codeCD2 Fq p t α ≤ codeCD Fq p t := by
   rintro _ ⟨ab, _, rfl⟩; exact mem_codeCD_iff.mpr ⟨ab, rfl⟩
-/-- **Corollary 3.2 (`\label{2D}`, dimension)**: $\dim_{\mathbb{F}_p}(C_{D2}) = 2(2t) - 1$. -/
+/-- **Corollary 3.2 (dimension)**: $\dim_{\mathbb{F}_p}(C_{D2}) = 2(2t) - 1$. -/
 theorem finrank_codeCD2 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) (hf_monic : f.Monic)
     (hf_irr : Irreducible f) (hf_deg : f.natDegree = 2 * t) (hα_root : Polynomial.aeval α f = 0) :
     Module.finrank (ZMod p) (codeCD2 Fq p t α) = 2 * (2 * t) - 1 := by
   rw [codeCD2, ← (Submodule.equivMapOfInjective (codewordMap Fq p t) (codewordMap_injective ht hq)
     (paramSubspaceCD2 Fq p t α)).finrank_eq, finrank_paramSubspaceCD2 (by omega) hq hf_monic hf_irr
     hf_deg hα_root]
-/-- **Corollary 3.2 (`\label{2D}`, cardinality)**: for $t > 2$, $|C_{D2}| = p^{2(2t) - 1}$. -/
+/-- **Corollary 3.2 (cardinality)**: for $t > 2$, $|C_{D2}| = p^{2(2t) - 1}$. -/
 theorem natCard_codeCD2 (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 * t)) (hf_monic : f.Monic)
     (hf_irr : Irreducible f) (hf_deg : f.natDegree = 2 * t) (hα_root : Polynomial.aeval α f = 0) :
     Nat.card (codeCD2 Fq p t α) = p ^ (2 * (2 * t) - 1) := by
   rw [Module.natCard_eq_pow_finrank (K := ZMod p) (V := codeCD2 Fq p t α), finrank_codeCD2 ht hq
     hf_monic hf_irr hf_deg hα_root, Nat.card_zmod]
 /-- Table 2 frequency $A_{w_1}(C_{D2}) = p^{2m - 1} - 1 - p^{m - 1}(p - 1)$. -/
-def freqCD2W1 (p t : ℕ) : ℕ := p ^ (2 * (2 * t) - 1) - 1 - p ^ (2 * t - 1) * (p - 1)
+@[expose] def freqCD2W1 (p t : ℕ) : ℕ := p ^ (2 * (2 * t) - 1) - 1 - p ^ (2 * t - 1) * (p - 1)
 variable (Fq p t)
 /-- Table 2 frequency $A_{w_3}(C_{D2}) = (p - 1)(p^t + S - p + 1) p^{t - 2}$. -/
 noncomputable def freqCD2W3 : ℕ := (((p : ℤ) - 1) * ((p : ℤ) ^ t + deltaCharSumInt Fq p t - (p : ℤ)
@@ -417,11 +420,11 @@ variable {Fq p t} {α : Fq} {f : Polynomial (ZMod p)}
 /-- Definitional equation for `freqCD2W3`. -/
 theorem freqCD2W3_def : freqCD2W3 Fq p t =
     (((p : ℤ) - 1) * ((p : ℤ) ^ t + deltaCharSumInt Fq p t - (p : ℤ) + 1) *
-      (p : ℤ) ^ (t - 2)).toNat := rfl
+      (p : ℤ) ^ (t - 2)).toNat := by rfl
 /-- Definitional equation for `freqCD2W4`. -/
 theorem freqCD2W4_def : freqCD2W4 Fq p t =
     (((p : ℤ) - 1) * ((p : ℤ) ^ (t + 1) - (p : ℤ) ^ t + (p : ℤ) - 1 - deltaCharSumInt Fq p t) *
-      (p : ℤ) ^ (t - 2)).toNat := rfl
+      (p : ℤ) ^ (t - 2)).toNat := by rfl
 /-- For $t > 2$, $\mathbb{Z}$-cast formula for `freqCD2W1`. -/
 theorem coe_freqCD2W1 (ht : 2 < t) : (freqCD2W1 p t : ℤ) = (p : ℤ) ^ (2 * (2 * t) - 1) - 1 - (p : ℤ)
     ^ (2 * t - 1) * ((p : ℤ) - 1) := by
@@ -727,7 +730,7 @@ theorem weightDistribution_codeCD2_general (ht : 2 < t) (hq : Fintype.card Fq = 
     hA4_int : (C.weightDistribution (weightW4 Fq p t) : ℤ) = (freqCD2W4 Fq p t : ℤ) - ((codeCD2Dual
     Fq p t α : Set (WordCD Fq p t)).weightDistribution 1 : ℤ) * (p : ℤ) ^ (t - 1) :=
     (by linarith [hsum0_int, hf34_sum, hA3_int]); exact ⟨hA0, hA1, hA3_nat, hA4_int⟩
-/-- **Repaired Corollary 3.2 (`\label{2D}`, Table 2 weight distribution)**: when $A_1(C_{D2}^\perp)
+/-- **Repaired Corollary 3.2 (Table 2 weight distribution)**: when $A_1(C_{D2}^\perp)
 = 0$, the weight distribution of $C_{D2}$ matches Table 2. -/
 theorem weightDistribution_codeCD2_of_dual_one_eq_zero (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 *
     t)) (hf_monic : f.Monic) (hf_irr : Irreducible f) (hf_deg : f.natDegree = 2 * t) (hα_root :
@@ -751,7 +754,7 @@ theorem weightDistribution_codeCD2_of_dual_one_eq_zero (ht : 2 < t) (hq : Fintyp
         · subst hw4; simp [h4_nat, ((h03.trans h31).trans h14).ne', h14.ne', (h31.trans h14).ne']
         · rw [weightDistribution_codeCD2_eq_zero_of_not_mem ht hq hf_monic hf_irr hf_deg hα_root hw0
             hw1 hw3 hw4]; simp [hw0, hw1, hw3, hw4]
-/-- **Repaired Corollary 3.2 (`\label{2D}`, Table 2 weight polynomial)**: when $A_1(C_{D2}^\perp) =
+/-- **Repaired Corollary 3.2 (Table 2 weight polynomial)**: when $A_1(C_{D2}^\perp) =
 0$, the weight polynomial of $C_{D2}$ is given by Table 2. -/
 theorem weightPolynomial_codeCD2_of_dual_one_eq_zero (ht : 2 < t) (hq : Fintype.card Fq = p ^ (2 *
     t)) (hf_monic : f.Monic) (hf_irr : Irreducible f) (hf_deg : f.natDegree = 2 * t) (hα_root :
@@ -859,9 +862,11 @@ theorem weightDistribution_one_euclideanDual_codeCD2_eq_zero_or_sub_one
               hz (Finset.mem_singleton.mp this)
         refine ⟨xy, hy_ne, hy_s, fun ab hab ↦ ?_⟩
         have hdot := Submodule.mem_euclideanDual.mp hy_d (codewordMap Fq p t ab)
-          (mem_codeCD2_iff.mpr ⟨ab, hab, rfl⟩); rw [hy_s, dotProduct, Finset.sum_eq_single xy (fun z
-          _ hz ↦ by simp [Pi.single_eq_of_ne hz]) (fun hmem ↦ (hmem (Finset.mem_univ _)).elim),
-          Pi.single_eq_same] at hdot; exact (mul_eq_zero.mp hdot).resolve_right hy_ne
+          (mem_codeCD2_iff.mpr ⟨ab, hab, rfl⟩)
+        rw [hy_s, dotProduct, Finset.sum_eq_single xy (fun z _ hz ↦ by simp [Pi.single_eq_of_ne hz])
+          (fun hmem ↦ (hmem (Finset.mem_univ _)).elim), Pi.single_eq_same,
+          codewordMap_apply] at hdot
+        exact (mul_eq_zero.mp hdot).resolve_right hy_ne
       · rintro ⟨xy, hy_ne, hy_s, horth⟩; refine ⟨Submodule.mem_euclideanDual.mpr fun c hc ↦ ?_, ?_⟩
         · rcases mem_codeCD2_iff.mp hc with ⟨ab, hab, rfl⟩; rw [hy_s, dotProduct,
             Finset.sum_eq_single xy (fun z _ hz ↦ by simp [Pi.single_eq_of_ne hz]) (fun hmem ↦ (hmem

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gleb Smirnov,
-   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v1),
+   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v2),
    https://arxiv.org/abs/2408.06166. Original paper copyright (c) 2024 Gleb Smirnov,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -55,7 +55,7 @@ positivity region `{z | 0 < sampleMean z}` similarly achieves asymptotic error a
 
 ## Source correspondence
 
-Corresponds to Section 3 (`\label{coin_testing}`, lines 371–440) of `arXiv:2408.06166v1`:
+Corresponds to Section 3 (`\label{coin_testing}`, lines 371–440) of `arXiv:2408.06166v2`:
 
 - Section 3 setup and `\label{noga}` (lines 372–384):
   `Papers.«arxiv-2408.06166».biasedSignMeasure`,

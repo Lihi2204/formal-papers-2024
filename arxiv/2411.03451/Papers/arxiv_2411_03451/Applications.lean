@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Brakensiek, Venkatesan Guruswami,
-   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v1),
+   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v2),
    https://arxiv.org/abs/2411.03451. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -30,33 +30,36 @@ import Mathlib.Tactic.Ring
 /-!
 # Applications of Non-Redundancy and Chain Length
 
-Formalization of the structural applications in §5 and §8.4 of `arXiv:2411.03451v1` (*Redundancy Is
-All You Need (for CSP Sparsification)* by Joshua Brakensiek and Venkatesan Guruswami), proved under
-standard Lean axioms.
+Formalization of the structural applications in §6 of `arXiv:2411.03451v2` (*Redundancy Is All You
+Need (for CSP Sparsification)* by Joshua Brakensiek and Venkatesan Guruswami), proved under standard
+Lean axioms.
 
-## Source correspondence (`redundancy-arxiv-v1.tex`)
+## Source correspondence (`arxiv-v2.tex`)
 
-- §5.1 & §8.4.1 (`thm:group-sparsifier`, lines 1105–1126 & 1906–1923): non-Abelian group codes
-  `groupSupportCodeword`, `groupSupportCode`, `groupHammingWeight`, `groupWeightedVal`,
-  `IsGroupCodeSparsifier`, `IsWeightedGroupCodeSparsifier`, their equivalences with Boolean code
-  sparsifiers, and logarithmic bounds `two_pow_clCode_groupSupportCode_le`,
+- §6.1 & §6.5.1 (`thm:group-sparsifier` / Theorem 6.1 & Theorem 6.8, lines 1502–1520 & 1591–1608):
+  non-Abelian group codes `groupSupportCodeword`, `groupSupportCode`, `groupHammingWeight`,
+  `groupWeightedVal`, `IsGroupCodeSparsifier`, `IsWeightedGroupCodeSparsifier`, their equivalences
+  with Boolean code sparsifiers, and logarithmic bounds `two_pow_clCode_groupSupportCode_le`,
   `clCode_groupSupportCode_le_clog`, `clCode_groupSupportCode_le_log`, and
   `nrdCode_groupSupportCode_le_log`.
-- §5.2 & §8.4.2 (`thm:carbonnel`, `thm:carbonnel-cl`, lines 1127–1145 & 1925–1946): Boolean subcube
-  criterion `HasTwoCubeCopy` (with cardinality and Boolean-cube characterizations) and Carbonnel's
-  maximum-size dichotomies `nrdCSP_dichotomy_carbonnel` and `clCSP_dichotomy_carbonnel`, proved via
+- §6.2 & §6.5.2 (`thm:carbonnel` / Theorem 6.2 & `thm:carbonnel-cl` / Theorem 6.9,
+  lines 1524–1542 & 1610–1631): Boolean subcube criterion `HasTwoCubeCopy` (with cardinality and
+  Boolean-cube characterizations) and Carbonnel's maximum-size dichotomies
+  `nrdCSP_dichotomy_carbonnel` and `clCSP_dichotomy_carbonnel`, proved via
   `TauCeti.UniformHypergraph.exists_card_le_of_not_containsPartiteBox_last`.
-- §5.3 & §8.4.3 (`thm:maltsev-nrd`, `thm:maltsev-cl`, lines 1147–1163 & 1948–1960): Mal'tsev
-  operations and predicates `IsMaltsevOp`, `IsMaltsevPred`, the group Mal'tsev operation
-  `groupMaltsevOp` (with subgroup and coset instances), the Bulatov–Dalmau signature lemma
-  `eq_of_subset_of_maltsevSig_eq`, and linear bounds `clCSP_le_of_isMaltsevPred`,
-  `nrdCSP_le_of_isMaltsevPred`, `clCSP_maltsev_isBigO`, and `nrdCSP_maltsev_isBigO`.
-- §5.4 (`thm:nrd-gadget`, lines 1165–1177): gadget reductions for non-redundancy covering
-  contravariant minors (`nrdCSP_minor_le`), surjective and bijective direct-image projections
-  (`nrdCSP_proj_surjective_le`, `nrdCSP_proj_surjective_isBigO`, `nrdCSP_proj_bijective_eq`),
-  domain restrictions (`nrdCSP_domainRestrict_le_mul`, `nrdCSP_domainRestrict_le`,
-  `nrdCSP_domainRestrict_isBigO`), and conjunctions (`nrdCSP_inter_le`).
-- Source note on §5.4 (`thm:nrd-gadget`, item 1): the direct-image projection
+- §6.3 & §6.5.3 (`thm:maltsev-nrd` / Theorem 6.4 & `thm:maltsev-cl` / Theorem 6.11,
+  lines 1544–1560 & 1633–1645): Mal'tsev operations and predicates `IsMaltsevOp`,
+  `IsMaltsevPred`, the group Mal'tsev operation `groupMaltsevOp` (with subgroup and coset
+  instances), the Bulatov–Dalmau signature lemma `eq_of_subset_of_maltsevSig_eq`, and linear
+  bounds `clCSP_le_of_isMaltsevPred`, `nrdCSP_le_of_isMaltsevPred`, `clCSP_maltsev_isBigO`, and
+  `nrdCSP_maltsev_isBigO`.
+- §6.4 (`thm:nrd-gadget` / Theorem 6.6, lines 1562–1583): gadget reductions for non-redundancy
+  covering contravariant minors (`nrdCSP_minor_le`), surjective and bijective direct-image
+  projections (`nrdCSP_proj_surjective_le`, `nrdCSP_proj_surjective_isBigO`,
+  `nrdCSP_proj_bijective_eq`), domain restrictions (`nrdCSP_domainRestrict_le_mul`,
+  `nrdCSP_domainRestrict_le`, `nrdCSP_domainRestrict_isBigO`), and conjunctions
+  (`nrdCSP_inter_le`).
+- Source note on §6.4 (`thm:nrd-gadget`, item 1): the direct-image projection
   `R = {a ∘ π | a ∈ P}` does not in general satisfy `\mathrm{NRD}(R, n) = O(\mathrm{NRD}(P, n))`
   when `π : Fin s → Fin r` is non-surjective (existential quantification can increase
   non-redundancy from `O(n)` to `Ω(n²)`, witnessed by
@@ -65,7 +68,7 @@ standard Lean axioms.
   monotonicity bound.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03451
 
@@ -127,7 +130,7 @@ theorem groupWeightedVal_def [One G] [Fintype ι] (w : ι → ℝ) (h : ι → G
   exact sum_congr rfl fun i _ ↦ by by_cases hi : h i ≠ 1 <;> simp [hi]
 
 /-- `w : ι → ℝ` is an `ε`-sparsifier of the group code `H ≤ G^ι`. -/
-def IsGroupCodeSparsifier [Group G] [Fintype ι] (H : Subgroup (ι → G)) (ε : ℝ)
+@[expose] def IsGroupCodeSparsifier [Group G] [Fintype ι] (H : Subgroup (ι → G)) (ε : ℝ)
     (w : ι → ℝ) : Prop :=
   (∀ i, 0 ≤ w i) ∧ ∀ h ∈ H,
     (1 - ε) * (groupHammingWeight h : ℝ) ≤ groupWeightedVal w h ∧
@@ -139,8 +142,8 @@ theorem isGroupCodeSparsifier_def [Group G] [Fintype ι] (H : Subgroup (ι → G
         groupWeightedVal w h ≤ (1 + ε) * (groupHammingWeight h : ℝ)) := rfl
 
 /-- `w : ι → ℝ` is a `(w₀, ε)`-sparsifier of the group code `H ≤ G^ι`. -/
-def IsWeightedGroupCodeSparsifier [Group G] [Fintype ι] (H : Subgroup (ι → G)) (w₀ : ι → ℝ)
-    (ε : ℝ) (w : ι → ℝ) : Prop :=
+@[expose] def IsWeightedGroupCodeSparsifier [Group G] [Fintype ι] (H : Subgroup (ι → G))
+    (w₀ : ι → ℝ) (ε : ℝ) (w : ι → ℝ) : Prop :=
   (∀ i, 0 ≤ w i) ∧ ∀ h ∈ H,
     (1 - ε) * groupWeightedVal w₀ h ≤ groupWeightedVal w h ∧
       groupWeightedVal w h ≤ (1 + ε) * groupWeightedVal w₀ h
@@ -289,7 +292,7 @@ theorem nrdCSP_le_clCSP (R : Set (Fin r → D)) (n : ℕ) : nrdCSP R n ≤ clCSP
 
 /-- Predicate `R ⊆ D^r` contains a Boolean `2`-cube copy (`OR_r`-type subcube) if there exist
 `2`-element subsets `D_0, …, D_{r-1} ⊆ D` whose Cartesian product misses a unique tuple of `R`. -/
-def HasTwoCubeCopy (R : Set (Fin r → D)) : Prop :=
+@[expose] def HasTwoCubeCopy (R : Set (Fin r → D)) : Prop :=
   ∃ (D_sub : Fin r → Finset D), (∀ i, #(D_sub i) = 2) ∧
     ∃ t₀ : Fin r → D, (∀ i, t₀ i ∈ D_sub i) ∧ t₀ ∉ R ∧
       ∀ t : Fin r → D, (∀ i, t i ∈ D_sub i) → t ≠ t₀ → t ∈ R
@@ -590,20 +593,20 @@ section Maltsev
 variable {r : ℕ} {D G : Type*}
 
 /-- A ternary operation `φ : D³ → D` is a Mal'tsev operation if `φ x y y = x` and `φ y y x = x`. -/
-def IsMaltsevOp (φ : D → D → D → D) : Prop := ∀ x y : D, φ x y y = x ∧ φ y y x = x
+@[expose] def IsMaltsevOp (φ : D → D → D → D) : Prop := ∀ x y : D, φ x y y = x ∧ φ y y x = x
 theorem isMaltsevOp_def (φ : D → D → D → D) :
     IsMaltsevOp φ = (∀ x y : D, φ x y y = x ∧ φ y y x = x) := rfl
 
 /-- Predicate `R ⊆ D^r` is a Mal'tsev predicate with respect to `φ` if `φ` is a Mal'tsev operation
 preserving `R` coordinatewise. -/
-def IsMaltsevPred (φ : D → D → D → D) (R : Set (Fin r → D)) : Prop :=
+@[expose] def IsMaltsevPred (φ : D → D → D → D) (R : Set (Fin r → D)) : Prop :=
   IsMaltsevOp φ ∧ ∀ a b c : Fin r → D, a ∈ R → b ∈ R → c ∈ R → (fun i ↦ φ (a i) (b i) (c i)) ∈ R
 theorem isMaltsevPred_def (φ : D → D → D → D) (R : Set (Fin r → D)) :
     IsMaltsevPred φ R = (IsMaltsevOp φ ∧
       ∀ a b c : Fin r → D, a ∈ R → b ∈ R → c ∈ R → (fun i ↦ φ (a i) (b i) (c i)) ∈ R) := rfl
 
 /-- Canonical Mal'tsev operation `(x, y, z) ↦ x * y⁻¹ * z` on any group `G`. -/
-def groupMaltsevOp (G : Type*) [Group G] (x y z : G) : G := x * y⁻¹ * z
+@[expose] def groupMaltsevOp (G : Type*) [Group G] (x y z : G) : G := x * y⁻¹ * z
 theorem groupMaltsevOp_def [Group G] (x y z : G) : groupMaltsevOp G x y z = x * y⁻¹ * z := rfl
 /-- `groupMaltsevOp G` satisfies the Mal'tsev identities on every group `G`. -/
 theorem isMaltsevOp_groupMaltsevOp (G : Type*) [Group G] : IsMaltsevOp (groupMaltsevOp G) :=

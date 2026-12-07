@@ -1,5 +1,7 @@
 # Efficient Processing of Subsequent Densest Subgraph Query (`arXiv:2402.18883`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Chia-Yang Hung and Chih-Ya Shen,
 *Efficient Processing of Subsequent Densest Subgraph Query* (`arXiv:2402.18883`).
 
@@ -8,7 +10,7 @@ Lean 4 (`v4.36.0`) formalization of Chia-Yang Hung and Chih-Ya Shen,
 - **Title**: *Efficient Processing of Subsequent Densest Subgraph Query*
 - **Author(s)**: Chia-Yang Hung, Chih-Ya Shen
 - **Copyright**: Copyright © 2024 Chia-Yang Hung, Chih-Ya Shen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.18883 (`arXiv:2402.18883`)
+- **Source**: https://arxiv.org/abs/2402.18883 (`arXiv:2402.18883v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -30,43 +32,17 @@ This formalization covers all mathematical definitions, algorithm specifications
 - **Formally refuted (counterexamples under all standing and local hypotheses):** Theorem 1
   (`main.tex:337-349`), Lemma 3 (`\label{positive_delta_s}`, `main.tex:350-356`), Lemma 4
   (`\label{negative_delta_s}`, `main.tex:358-363`), Theorem 2 (`main.tex:365-370`), and
-  Theorem 3 (`main.tex:375-380`). Every counterexample satisfies all standing assumptions of
-  Section 3 (finite heterogeneous graph `G = (V, E, S)` with complete topology `E = ⊤` and
-  similarity edge weights in `(0, 1]`, similarity threshold `s ∈ (0, 1)`, positive size constraint
-  `p > 0`, and an initial `F₁` that is simultaneously the unique exact optimum and the unique
-  output of Modified SGSEL under any tie-breaking).
+  Theorem 3 (`main.tex:375-380`) — see [Formalization Notes](#formalization-notes). Every
+  counterexample satisfies all standing assumptions of Section 3 (finite heterogeneous graph
+  `G = (V, E, S)` with complete topology `E = ⊤` and similarity edge weights in `(0, 1]`,
+  similarity threshold `s ∈ (0, 1)`, positive size constraint `p > 0`, and an initial `F₁` that
+  is simultaneously the unique exact optimum and the unique output of Modified SGSEL under any
+  tie-breaking).
 
 Section 8 of `main.tex` reports empirical runtime and quality experiments on the Cora, Citeseer,
 and Pubmed datasets and contains no mathematical claims. The illustrative example at
 `main.tex:210` references figure `example_1`, whose image asset is absent from the staged source
 tarball (`arXiv:2402.18883`).
-
-## Refuted Key Results
-
-- **Theorem 1** (`main.tex:337-349`, `arXiv:2402.18883`): formally refuted by
-  `Papers.arxiv_2402_18883.not_theorem_dcsel_dynamic_size` (and the associated EDCMSP union
-  claim by `Papers.arxiv_2402_18883.not_edcmsp_union_thirdApprox`). See
-  [Formalization Notes](#formalization-notes).
-  Downstream results not formalized (depend on refuted Theorem 1): None (Lemmas 3–4, Theorem 2,
-  and Theorem 3 are each directly refuted below).
-- **Lemma 3 (`positive_delta_s`)** (`main.tex:350-356`, `arXiv:2402.18883`): formally refuted by
-  `Papers.arxiv_2402_18883.not_lemma_positive_delta_s`. See
-  [Formalization Notes](#formalization-notes).
-  Downstream results not formalized (depend on refuted Lemma 3): None (Theorem 2 is directly
-  refuted below).
-- **Lemma 4 (`negative_delta_s`)** (`main.tex:358-363`, `arXiv:2402.18883`): formally refuted by
-  `Papers.arxiv_2402_18883.not_lemma_negative_delta_s`. See
-  [Formalization Notes](#formalization-notes).
-  Downstream results not formalized (depend on refuted Lemma 4): None (Theorem 2 is directly
-  refuted below).
-- **Theorem 2** (`main.tex:365-370`, `arXiv:2402.18883`): formally refuted in both the `Δs > 0`
-  and `Δs < 0` regimes by `Papers.arxiv_2402_18883.not_theorem_dynamic_similarity`. See
-  [Formalization Notes](#formalization-notes).
-  Downstream results not formalized (depend on refuted Theorem 2): None.
-- **Theorem 3** (`main.tex:375-380`, `arXiv:2402.18883`): formally refuted by
-  `Papers.arxiv_2402_18883.not_theorem_extra_nodes`. See
-  [Formalization Notes](#formalization-notes).
-  Downstream results not formalized (depend on refuted Theorem 3): None.
 
 ## Module Structure
 
@@ -154,8 +130,8 @@ tarball (`arXiv:2402.18883`).
    `Δs = -1/2`, `p = 3`), `F₁ = A` is the unique optimal and Modified SGSEL solution for `(s, p)`,
    `U = C` (`α(C) = 57/8`), and **every** superset `F_out ⊇ F₁` satisfies
    `α(F_out) ≤ 24451/12000 < 19/8 = α(C) / 3`
-   (`Papers.arxiv_2402_18883.not_lemma_negative_delta_s`). Together with Lemma 3, this refutes
-   Theorem 2 in both the positive and negative regimes
+   (`Papers.arxiv_2402_18883.not_lemma_negative_delta_s`). Together with Lemma 3, this provides
+   counterexamples to Theorem 2 in both the `Δs > 0` and `Δs < 0` regimes
    (`Papers.arxiv_2402_18883.not_theorem_dynamic_similarity`).
 
 5. **Theorem 3 (`main.tex:375-380`, `arXiv:2402.18883`):**
@@ -164,4 +140,6 @@ tarball (`arXiv:2402.18883`).
    (`G = K₈₀ ∪ {z}`, `G' = K₁₅`, `s = 1/1000`, `p = 3`), `F₁ = K₈₀` (`α = 79/200`) is the unique
    optimal and Modified SGSEL solution on `G`, while on `G ∪ G'` every superset `F_out ⊇ F₁`
    satisfies `α(F_out) ≤ 27321/16000 < 7/3 = α(G') / 3`
-   (`Papers.arxiv_2402_18883.not_theorem_extra_nodes`).
+   (`Papers.arxiv_2402_18883.not_theorem_extra_nodes`). No strictly dependent downstream results
+   were omitted from formalization, as Lemmas 3–4, Theorem 2, and Theorem 3 are each directly
+   formalized with counterexamples.

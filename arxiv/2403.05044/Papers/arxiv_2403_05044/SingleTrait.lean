@@ -36,9 +36,9 @@ lines 411–544 and 718–757).
   `oneTraitScoreG`, `oneTraitHessG`, `oneTraitStep`, `oneTraitOrbit`: birth rate $b(\theta)$,
   competition rate $c_u(\theta)$, fitness kernel $G(x, \theta)$, log-fitness $\lambda(x, \theta)$,
   virtual-trait score $g(x, \theta)$, Hessian $h(x, \theta)$, discrete step, and $t$-step orbit.
-- `Papers.arxiv_2403_05044.oneTraitStep_eq_self_iff` and
-  `oneTrait_cond_missing_deriv_counterexample`: equilibrium characterization
-  (Equation (3.2)) and counterexample to Equation (3.3) without $b'(\theta)$.
+- `Papers.arxiv_2403_05044.oneTraitStep_eq_self_iff`,
+  `oneTraitStep_extinction_equilibrium`:
+  equilibrium characterization (Equation (3.2)) and extinction equilibrium $(0, 0)$.
 - `Papers.arxiv_2403_05044.thm_fishOneSpecOneTrait`, `integral_Ioi_mul_oneTraitG`,
   `neg_integral_oneTraitHessG_expMeasure`, `toReal_fisherInfo_expMeasure_oneTraitComp`:
   Theorem 3.1 (Equation (3.4)) and Appendix $A_1$.
@@ -46,12 +46,17 @@ lines 411–544 and 718–757).
   `cor_fishOneSpecOneTrait_eq_max_iff`, `oneTraitFisherInfo_gaussian_kernel`:
   Corollary 3.2 (Equation (3.5)) and Appendix $A_2$.
 - `Papers.arxiv_2403_05044.prop_oneTraitFixedPoints_neg`, `prop_oneTraitFixedPoints_zero`,
-  `prop_oneTraitFixedPoints_pos`, `prop33_missing_square_counterexample`: Proposition 3.3
-  trichotomy and counterexample omitting $\theta_*^2$.
+  `oneTraitEquilX_neg_of_discriminant_zero`, `prop_oneTraitFixedPoints_pos`,
+  `oneTrait_cond_missing_deriv_counterexample`, `prop33_missing_square_counterexample`:
+  Proposition 3.3 trichotomy, counterexample to Equation (3.3) without $b'(\theta)$ at a positive
+  nontrivial equilibrium, and counterexample omitting $\theta_*^2$.
 - `Papers.arxiv_2403_05044.expSpecial_cond_holds`, `expSpecialStep_equilibria`,
+  `expSpecialStep_pole_tendsto_atTop`, `expSpecialStep_hasFDerivAt_equil`,
+  `expSpecialStep_instability_threshold`, `expSpecialStep_local_oscillation`,
   `isMaxOn_iff_isMaxOn_log`, `deriv_log_eq_zero_iff_isMaxOn_of_concaveOn`,
-  `discussion_argmin_log_counterexample`: exponential special case
-  $b(\theta) = c_u(\theta) = \theta$ and Section 3.1 Discussion optimality equivalence.
+  `discussion_argmin_log_counterexample`:
+  exponential special case $b(\theta) = c_u(\theta) = \theta$, Remark 3.4 oscillatory
+  instability threshold $|\sigma| > e\sqrt{2}$, and Section 3.1 Discussion optimality equivalence.
 
 ## Source correspondence
 
@@ -60,7 +65,7 @@ lines 411–544 and 718–757).
     `oneTraitG`, `oneTraitLogG`, `oneTraitScoreG`, `oneTraitHessG`, `oneTraitStep`,
     `oneTraitOrbit`.
   - Lines 421–427 (Equations (3.2) and (3.3)): `oneTraitStep_eq_self_iff`,
-    `oneTrait_cond_missing_deriv_counterexample`.
+    `oneTraitStep_extinction_equilibrium`, `oneTrait_cond_missing_deriv_counterexample`.
   - Lines 429–434, 718–739 (Theorem 3.1, Appendix $A_1$):
     `oneTraitGamma`, `oneTraitFisherInfo`, `integral_Ioi_mul_oneTraitG`,
     `thm_fishOneSpecOneTrait`, `neg_integral_oneTraitHessG_expMeasure`,
@@ -71,10 +76,13 @@ lines 411–544 and 718–757).
   - Lines 451–458 (Proposition 3.3): `oneTraitDiscriminant`,
     `oneTraitEquilThetaPlus`, `oneTraitEquilThetaMinus`, `oneTraitEquilX`,
     `prop_oneTraitFixedPoints_neg`, `prop_oneTraitFixedPoints_zero`,
-    `prop_oneTraitFixedPoints_pos`, `prop33_missing_square_counterexample`.
-  - Lines 478–491, 543 (Special case & Discussion): `expSpecialG`, `expSpecialLogG`,
-    `expSpecialScoreG`, `expSpecialHessG`, `expSpecialStep`, `expSpecial_cond_holds`,
-    `expSpecialStep_equilibria`, `isMaxOn_iff_isMaxOn_log`,
+    `oneTraitEquilX_neg_of_discriminant_zero`, `prop_oneTraitFixedPoints_pos`,
+    `prop33_missing_square_counterexample`.
+  - Lines 478–491, 528–530, 543 (Special case, Remark 3.4 & Discussion): `expSpecialG`,
+    `expSpecialLogG`, `expSpecialScoreG`, `expSpecialHessG`, `expSpecialStep`,
+    `expSpecial_cond_holds`, `expSpecialStep_equilibria`, `expSpecialStep_pole_tendsto_atTop`,
+    `expSpecialStep_hasFDerivAt_equil`, `expSpecialStep_instability_threshold`,
+    `expSpecialStep_local_oscillation`, `isMaxOn_iff_isMaxOn_log`,
     `deriv_log_eq_zero_iff_isMaxOn_of_concaveOn`, `discussion_argmin_log_counterexample`.
 -/
 
@@ -88,7 +96,7 @@ namespace Papers.arxiv_2403_05044
 section ModelDefinitions
 
 /-- Parameters of the single-species, single-trait discrete Darwinian evolutionary model
-(`\eqref{eqn3}` in `Paper1_edited.tex:414-420`). -/
+(Equation (3.1) in `Paper1_edited.tex:414-420`). -/
 @[ext]
 structure OneTraitParams where
   /-- Initial (baseline) birth rate $b_0$. -/
@@ -138,11 +146,11 @@ $w = 3$, $\kappa = 3$, $b_0 = 10$, $c_0 = 0.5$, $u = 1$, $\sigma = 5$. -/
 @[expose] noncomputable def oneTraitHessG (p : OneTraitParams) (x θ : ℝ) : ℝ :=
   -1 / p.w ^ 2 - p.κ ^ 2 * oneTraitComp p θ * x
 
-/-- One discrete step $(x_t, \theta_t) \mapsto (x_{t+1}, \theta_{t+1})$ of `\eqref{eqn3}`. -/
+/-- One discrete step $(x_t, \theta_t) \mapsto (x_{t+1}, \theta_{t+1})$ of Equation (3.1). -/
 @[expose] noncomputable def oneTraitStep (p : OneTraitParams) (state : ℝ × ℝ) : ℝ × ℝ :=
   (state.1 * oneTraitG p state.1 state.2, state.2 + p.σ ^ 2 * oneTraitScoreG p state.1 state.2)
 
-/-- The $t$-step orbit $(x_t, \theta_t) = \Phi^t(s_0)$ of the discrete system `\eqref{eqn3}`. -/
+/-- The $t$-step orbit $(x_t, \theta_t) = \Phi^t(s_0)$ of the discrete system (Equation (3.1)). -/
 @[expose] noncomputable def oneTraitOrbit (p : OneTraitParams) (t : ℕ) (s₀ : ℝ × ℝ) : ℝ × ℝ :=
   Nat.iterate (oneTraitStep p) t s₀
 
@@ -276,7 +284,7 @@ end ModelDefinitions
 
 section EquilibriumEquations
 
-/-- Exact fixed-point equivalence for `\eqref{eqn3}` and `\eqref{eqn:OneTrait}`
+/-- Exact fixed-point equivalence for Equations (3.1) and (3.2)
 (`Paper1_edited.tex:421-425`) when $x \neq 0$, $0 < b_0$, and $\sigma \neq 0$. -/
 theorem oneTraitStep_eq_self_iff {p : OneTraitParams} (hb₀ : 0 < p.b₀)
     {x θ : ℝ} (hx : x ≠ 0) (hσ : p.σ ≠ 0) :
@@ -319,19 +327,13 @@ theorem oneTraitStep_eq_self_iff {p : OneTraitParams} (hb₀ : 0 < p.b₀)
     exact and_congr hG_iff hS_iff
   exact ⟨h1, h2⟩
 
-/-- Counterexample showing that `\eqref{Cond}` written without $b'(\theta)$
-(`Paper1_edited.tex:427`) fails for Gaussian birth rates, e.g. at
-$b_0 = 1, c_0 = 1, \kappa = 1, w = 1, u = 0, \theta = 0$. -/
-theorem oneTrait_cond_missing_deriv_counterexample :
-    let p : OneTraitParams := ⟨1, 1, 1, 1, 0, 1⟩
-    0 < p.b₀ ∧ 0 < p.c₀ ∧ p.w ≠ 0 ∧ p.κ ≠ 0 ∧ p.σ ≠ 0 ∧
-      Real.log (oneTraitBirth p 0) / oneTraitComp p 0 ≠
-        1 / (oneTraitBirth p 0 * deriv (oneTraitComp p) 0) := by
-  dsimp only
-  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, ?_⟩
-  rw [deriv_oneTraitComp]
-  simp only [oneTraitBirth_apply, oneTraitComp_apply]
-  norm_num
+/-- In the Gaussian birth-rate model (Equation (3.1)), $(0, 0)$ is a genuine singularity-free
+extinction fixed point whenever $w \neq 0$. -/
+theorem oneTraitStep_extinction_equilibrium (p : OneTraitParams) (_hw : p.w ≠ 0) :
+    oneTraitStep p (0, 0) = (0, 0) := by
+  have hscore : oneTraitScoreG p 0 0 = 0 := by
+    rw [oneTraitScoreG_apply, neg_zero, zero_div, mul_zero, zero_add]
+  rw [oneTraitStep_apply, zero_mul, hscore, mul_zero, add_zero]
 
 end EquilibriumEquations
 
@@ -342,7 +344,7 @@ section Theorem31AndAppendixA1
 @[expose] noncomputable def oneTraitGamma (p : OneTraitParams) (θ : ℝ) : ℝ :=
   oneTraitBirth p θ / oneTraitComp p θ
 
-/-- Fisher information $I(\theta) = 1 / w^2 + \kappa^2 \Gamma_u(\theta)$ (`\eqref{eqn:FishInfo}`,
+/-- Fisher information $I(\theta) = 1 / w^2 + \kappa^2 \Gamma_u(\theta)$ (Equation (3.4),
 `Paper1_edited.tex:432`). -/
 @[expose] noncomputable def oneTraitFisherInfo (p : OneTraitParams) (θ : ℝ) : ℝ :=
   1 / p.w ^ 2 + p.κ ^ 2 * oneTraitGamma p θ
@@ -399,8 +401,7 @@ theorem integral_Ioi_mul_oneTraitG {p : OneTraitParams} (hc₀ : 0 < p.c₀) (θ
   rw [hcongr, integral_const_mul, hid]
   field_simp [hr0]
 
-/-- Theorem 3.1 (`\label{thm:FishOneSpecOneTrait}`, `\label{eqn:FishInfo}`,
-`Paper1_edited.tex:429-434, 735-737`):
+/-- Theorem 3.1 (Equation (3.4), `Paper1_edited.tex:429-434, 735-737`):
 $1 / w^2 + \kappa^2 c_u(\theta) \int_{(0,\infty)} x G(x, \theta) \, dx = I(\theta)$. -/
 theorem thm_fishOneSpecOneTrait {p : OneTraitParams} (hc₀ : 0 < p.c₀) (θ : ℝ) :
     1 / p.w ^ 2 + p.κ ^ 2 * oneTraitComp p θ * ∫ x in Ioi (0 : ℝ), x * oneTraitG p x θ =
@@ -470,7 +471,7 @@ section Corollary32AndAppendixA2
 
 /-- Maximum Fisher information
 $I_{\max} = 1/w^2 + \kappa^2 (b_0/c_0) \exp((w\kappa)^2/2 - \kappa u)$
-(`\eqref{eqn:FishInfoMax}`, `Paper1_edited.tex:440`). -/
+(Equation (3.5), `Paper1_edited.tex:440`). -/
 @[expose] noncomputable def oneTraitFisherInfoMax (p : OneTraitParams) : ℝ :=
   1 / p.w ^ 2 + p.κ ^ 2 * (p.b₀ / p.c₀) * Real.exp ((p.w * p.κ) ^ 2 / 2 - p.κ * p.u)
 
@@ -504,7 +505,7 @@ theorem oneTraitFisherInfo_eq_gaussian {p : OneTraitParams} (hc₀ : 0 < p.c₀)
   rw [hratio, hsq, Real.exp_add]
   ring
 
-/-- Value of $I(\theta)$ at $\theta_{\max} = w^2 \kappa$ (`\eqref{eqn:FishInfoMax}`). -/
+/-- Value of $I(\theta)$ at $\theta_{\max} = w^2 \kappa$ (Equation (3.5)). -/
 theorem oneTraitFisherInfo_thetaMax {p : OneTraitParams} (hc₀ : 0 < p.c₀)
     (hw : p.w ≠ 0) :
     oneTraitFisherInfo p (oneTraitThetaMax p) = oneTraitFisherInfoMax p := by
@@ -512,7 +513,7 @@ theorem oneTraitFisherInfo_thetaMax {p : OneTraitParams} (hc₀ : 0 < p.c₀)
     sub_self, oneTraitFisherInfoMax_apply]
   norm_num
 
-/-- Corollary 3.2 (`\label{cor:FishOneSpecOneTrait}`, `Paper1_edited.tex:437-442`):
+/-- Corollary 3.2 (`Paper1_edited.tex:437-442`):
 $I(\theta) \le I_{\max}$ for all $\theta \in \mathbb{R}$. -/
 theorem cor_fishOneSpecOneTrait_max {p : OneTraitParams} (hb₀ : 0 < p.b₀) (hc₀ : 0 < p.c₀)
     (hw : p.w ≠ 0) (hκ : p.κ ≠ 0) (θ : ℝ) :
@@ -683,8 +684,8 @@ private lemma equil_system_iff_sq {p : OneTraitParams} (hb₀ : 0 < p.b₀) (hc�
         (-θ / p.w ^ 2 + p.κ * (Real.log p.b₀ - θ ^ 2 / (2 * p.w ^ 2))) = 0 := by linarith
     exact (mul_eq_zero.mp hmul).resolve_left (div_ne_zero (mul_ne_zero (by norm_num) hw2) hκ)
 
-/-- Proposition 3.3, Case 1 (`\label{prop:OnTraitfixedPoints}`, `Paper1_edited.tex:453`):
-if $\xi_1 < 0$, the Darwinian system `\eqref{eqn3}` has no nontrivial ($x \neq 0$) fixed point. -/
+/-- Proposition 3.3, Case 1 (`Paper1_edited.tex:453`):
+if $\xi_1 < 0$, the Darwinian system (Equation (3.1)) has no nontrivial ($x \neq 0$) fixed point. -/
 theorem prop_oneTraitFixedPoints_neg {p : OneTraitParams} (hb₀ : 0 < p.b₀) (hc₀ : 0 < p.c₀)
     (hw : p.w ≠ 0) (hκ : p.κ ≠ 0) (hσ : p.σ ≠ 0) (hdisc : oneTraitDiscriminant p < 0) :
     ¬ ∃ state : ℝ × ℝ, state.1 ≠ 0 ∧ oneTraitStep p state = state := by
@@ -693,7 +694,7 @@ theorem prop_oneTraitFixedPoints_neg {p : OneTraitParams} (hb₀ : 0 < p.b₀) (
   have hsq := ((equil_system_iff_sq hb₀ hc₀ hw hκ x θ).mp hGs).2
   linarith [sq_nonneg (θ + 1 / p.κ)]
 
-/-- Proposition 3.3, Case 2 (`\label{prop:OnTraitfixedPoints}`, `Paper1_edited.tex:454-455`):
+/-- Proposition 3.3, Case 2 (`Paper1_edited.tex:454-455`):
 if $\xi_1 = 0$, the unique nontrivial ($x \neq 0$) fixed point is
 $(x_*(-1/\kappa), -1/\kappa)$, and $x_*(-1/\kappa) \neq 0$. -/
 theorem prop_oneTraitFixedPoints_zero {p : OneTraitParams} (hb₀ : 0 < p.b₀) (hc₀ : 0 < p.c₀)
@@ -738,7 +739,32 @@ theorem prop_oneTraitFixedPoints_zero {p : OneTraitParams} (hb₀ : 0 < p.b₀) 
     refine ⟨hx_ne, (oneTraitStep_eq_self_iff hb₀ hx_ne hσ).1.mpr ?_⟩
     exact (equil_system_iff_sq hb₀ hc₀ hw hκ _ _).mpr ⟨rfl, by rw [hdisc]; ring⟩
 
-/-- Proposition 3.3, Case 3 (`\label{prop:OnTraitfixedPoints}`, `Paper1_edited.tex:456-457`):
+/-- In the zero-discriminant branch $\xi_1 = 0$ of Proposition 3.3, the unique equilibrium
+density $x_*(-1/\kappa)$ is strictly negative. -/
+theorem oneTraitEquilX_neg_of_discriminant_zero {p : OneTraitParams} (hc₀ : 0 < p.c₀)
+    (hw : p.w ≠ 0) (hκ : p.κ ≠ 0) (hdisc : oneTraitDiscriminant p = 0) :
+    oneTraitEquilX p (-1 / p.κ) < 0 := by
+  have hc_pos : 0 < oneTraitComp p (-1 / p.κ) := oneTraitComp_pos hc₀ _
+  have hw2 : p.w ^ 2 ≠ 0 := pow_ne_zero 2 hw
+  have hκ2 : p.κ ^ 2 ≠ 0 := pow_ne_zero 2 hκ
+  have hlog : Real.log p.b₀ = -1 / (2 * p.w ^ 2 * p.κ ^ 2) := by
+    rw [oneTraitDiscriminant_apply] at hdisc
+    have hmul : (2 * p.w ^ 2) * Real.log p.b₀ = -1 / p.κ ^ 2 := by
+      linarith [show -1 / p.κ ^ 2 = -(1 / p.κ ^ 2) by ring]
+    calc
+      Real.log p.b₀ = ((2 * p.w ^ 2) * Real.log p.b₀) / (2 * p.w ^ 2) := by field_simp [hw2]
+      _ = (-1 / p.κ ^ 2) / (2 * p.w ^ 2) := by rw [hmul]
+      _ = -1 / (2 * p.w ^ 2 * p.κ ^ 2) := by field_simp [hw2, hκ2]
+  rw [oneTraitEquilX_apply, hlog]
+  refine div_neg_of_neg_of_pos ?_ hc_pos
+  have hnum : -1 / (2 * p.w ^ 2 * p.κ ^ 2) - (-1 / p.κ) ^ 2 / (2 * p.w ^ 2) =
+      -(1 / (p.w ^ 2 * p.κ ^ 2)) := by
+    field_simp [hw2, hκ2]
+    ring
+  rw [hnum]
+  exact neg_neg_iff_pos.mpr (by positivity)
+
+/-- Proposition 3.3, Case 3 (`Paper1_edited.tex:456-457`):
 if $\xi_1 > 0$, the solutions to $G(x, \theta) = 1 \wedge g(x, \theta) = 0$ are precisely
 $(x_{*+}, \theta_{*+})$ and $(x_{*-}, \theta_{*-})$, which are distinct and both nontrivial
 ($x \neq 0$) whenever $b_0 \neq 1$. -/
@@ -846,6 +872,60 @@ theorem paperExampleParams_joint_nonvacuity :
   · exact (oneTraitStep_eq_self_iff hb₀ hx_plus hσ).1.mpr ((hsol _ _).mpr (Or.inl rfl))
   · exact (oneTraitStep_eq_self_iff hb₀ hx_minus hσ).1.mpr ((hsol _ _).mpr (Or.inr rfl))
 
+/-- Counterexample showing that Equation (3.3) written without $b'(\theta)$
+(`Paper1_edited.tex:427`) fails at a genuine positive nontrivial equilibrium of the Gaussian
+birth-rate model, namely `paperExampleParams` at $(x_{*+}, \theta_{*+})$. -/
+theorem oneTrait_cond_missing_deriv_counterexample :
+    let p : OneTraitParams := paperExampleParams
+    let θ : ℝ := oneTraitEquilThetaPlus p
+    let x : ℝ := oneTraitEquilX p θ
+    0 < p.b₀ ∧ 0 < p.c₀ ∧ p.w ≠ 0 ∧ p.κ ≠ 0 ∧ p.σ ≠ 0 ∧
+      0 < x ∧ oneTraitStep p (x, θ) = (x, θ) ∧
+      Real.log (oneTraitBirth p θ) / oneTraitComp p θ ≠
+        1 / (oneTraitBirth p θ * deriv (oneTraitComp p) θ) := by
+  dsimp only
+  obtain ⟨hb₀, hc₀, hw, hκ, hσ, _, hx_ne, _, hstep, _⟩ := paperExampleParams_joint_nonvacuity
+  set p : OneTraitParams := paperExampleParams
+  set θ : ℝ := oneTraitEquilThetaPlus p
+  set x : ℝ := oneTraitEquilX p θ
+  have hGs := (oneTraitStep_eq_self_iff hb₀ hx_ne hσ).1.mp hstep
+  have hlogb_pos : 0 < Real.log p.b₀ := by
+    simp only [p, paperExampleParams]
+    exact Real.log_pos (by norm_num)
+  have hκ_pos : 0 < p.κ := by norm_num [p, paperExampleParams]
+  have hw2_pos : 0 < p.w ^ 2 := sq_pos_of_ne_zero hw
+  have hdisc_gt : 1 / p.κ ^ 2 < oneTraitDiscriminant p := by
+    rw [oneTraitDiscriminant_apply]
+    linarith [mul_pos (by positivity : 0 < 2 * p.w ^ 2) hlogb_pos]
+  have hθ_pos : 0 < θ := by
+    dsimp only [θ]
+    rw [oneTraitEquilThetaPlus_apply]
+    have hsqrt_gt : 1 / p.κ < Real.sqrt (oneTraitDiscriminant p) := by
+      have hsq : Real.sqrt (1 / p.κ ^ 2) = 1 / p.κ := by
+        rw [one_div, Real.sqrt_inv, Real.sqrt_sq hκ_pos.le, one_div]
+      rw [← hsq]
+      exact Real.sqrt_lt_sqrt (by positivity) hdisc_gt
+    rw [neg_div]
+    linarith
+  have hc_pos : 0 < oneTraitComp p θ := oneTraitComp_pos hc₀ θ
+  have hx_pos : 0 < x := by
+    have hscore := hGs.2
+    rw [oneTraitScoreG_apply, neg_div] at hscore
+    have hmul : p.κ * oneTraitComp p θ * x = θ / p.w ^ 2 := by linarith
+    have hmul_pos : 0 < p.κ * oneTraitComp p θ * x := hmul ▸ div_pos hθ_pos hw2_pos
+    exact pos_of_mul_pos_right hmul_pos (mul_pos hκ_pos hc_pos).le
+  have hlhs_pos : 0 < Real.log (oneTraitBirth p θ) / oneTraitComp p θ := by
+    have hcx := ((oneTraitStep_eq_self_iff hb₀ hx_ne hσ).2.mp hGs).1
+    rw [← hcx, mul_div_cancel_left₀ _ hc_pos.ne']
+    exact hx_pos
+  have hrhs_neg : 1 / (oneTraitBirth p θ * deriv (oneTraitComp p) θ) < 0 := by
+    rw [deriv_oneTraitComp]
+    have hden_neg : oneTraitBirth p θ * (-p.κ * oneTraitComp p θ) < 0 :=
+      mul_neg_of_pos_of_neg (oneTraitBirth_pos hb₀ θ)
+        (mul_neg_of_neg_of_pos (neg_neg_iff_pos.mpr hκ_pos) hc_pos)
+    exact div_neg_of_pos_of_neg one_pos hden_neg
+  exact ⟨hb₀, hc₀, hw, hκ, hσ, hx_pos, hstep, ne_of_gt (lt_trans hrhs_neg hlhs_pos)⟩
+
 /-- Counterexample showing that omitting the square on $\theta_*^2$ in the numerator of $x_*$
 (`Paper1_edited.tex:455, 457`) violates $G(x_*, \theta_*) = 1$, e.g. at
 $w = 1, \kappa = 1, b_0 = e^{-1/2}, c_0 = 1, u = 0$. -/
@@ -929,7 +1009,7 @@ theorem deriv_expSpecialLogG_and_scoreG {θ : ℝ} (hθ : 0 < θ) (x : ℝ) :
     convert (hasDerivAt_inv hθ.ne').sub_const x using 1
   exact ⟨(hd1.congr_of_eventuallyEq hlog_eq).deriv, hd2.deriv⟩
 
-/-- Condition `\eqref{Cond}` holds for $b(\theta) = c_u(\theta) = \theta$ at
+/-- Condition (Equation (3.3)) holds for $b(\theta) = c_u(\theta) = \theta$ at
 $\theta_* = e$ (`Paper1_edited.tex:480`). -/
 theorem expSpecial_cond_holds :
     Real.log (Real.exp 1) / Real.exp 1 =
@@ -946,19 +1026,191 @@ theorem expSpecial_fisherInfo {θ : ℝ} (hθ : 0 < θ) :
   refine ⟨?_, InformationTheory.toReal_fisherInfo_expMeasure hθ⟩
   simp only [expSpecialHessG_apply, integral_const, probReal_univ, one_smul, neg_neg]
 
-/-- Extinction equilibrium $E_0 = (0, 0)$ and interior equilibrium $E_1 = (e^{-1}, e)$
-in the exponential special case (`Paper1_edited.tex:491`). -/
+/-- Interior equilibrium $E_1 = (e^{-1}, e)$ and extinction-population invariance for $\theta > 0$
+in the exponential special case (`Paper1_edited.tex:491`). Note that $\theta = 0$ is a pole of
+$g(x, \theta) = \theta^{-1} - x$ (`expSpecialStep_pole_tendsto_atTop`), whereas $(0, 0)$ is a
+genuine singularity-free equilibrium in the Gaussian birth model
+(`oneTraitStep_extinction_equilibrium`). -/
 theorem expSpecialStep_equilibria (σ : ℝ) :
-    expSpecialStep σ (0, 0) = (0, 0) ∧
-      expSpecialStep σ (Real.exp (-1), Real.exp 1) = (Real.exp (-1), Real.exp 1) := by
-  constructor
-  · simp only [expSpecialStep_apply, expSpecialG_apply, expSpecialScoreG_apply,
-      zero_mul, inv_zero, sub_self, mul_zero, add_zero]
+    expSpecialStep σ (Real.exp (-1), Real.exp 1) = (Real.exp (-1), Real.exp 1) ∧
+      ∀ θ : ℝ, 0 < θ → (expSpecialStep σ (0, θ)).1 = 0 := by
+  refine ⟨?_, fun θ _ ↦ ?_⟩
   · simp only [expSpecialStep_apply, expSpecialG_apply, expSpecialScoreG_apply]
     have hprod : Real.exp 1 * Real.exp (-1) = 1 := by
       rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
     rw [show -Real.exp 1 * Real.exp (-1) = -1 by linarith, hprod, mul_one,
       Real.exp_neg 1, sub_self, mul_zero, add_zero]
+  · simp only [expSpecialStep_apply, zero_mul]
+
+/-- Singularity of the exponential special case at $(0, 0)$ (`Paper1_edited.tex:491`):
+whenever $\sigma \neq 0$, the trait update $\theta + \sigma^2(\theta^{-1} - 0)$ diverges to
+$+\infty$ as $\theta \to 0^+$. -/
+theorem expSpecialStep_pole_tendsto_atTop {σ : ℝ} (hσ : σ ≠ 0) :
+    Tendsto (fun θ : ℝ ↦ (expSpecialStep σ (0, θ)).2) (𝓝[>] 0) atTop := by
+  have hσ2 : 0 < σ ^ 2 := sq_pos_of_ne_zero hσ
+  have hform : (fun θ : ℝ ↦ (expSpecialStep σ (0, θ)).2) =
+      fun θ : ℝ ↦ θ + σ ^ 2 * θ⁻¹ := by
+    ext θ; simp [expSpecialStep_apply, expSpecialScoreG_apply]
+  rw [hform]
+  refine tendsto_atTop_mono' (𝓝[>] (0 : ℝ)) ?_
+    (Tendsto.const_mul_atTop hσ2 tendsto_inv_nhdsGT_zero)
+  filter_upwards [self_mem_nhdsWithin] with θ (hθ : 0 < θ)
+  exact le_add_of_nonneg_left hθ.le
+
+/-- Jacobian of `expSpecialStep σ` at the interior equilibrium $E_1 = (e^{-1}, e)$
+(`Paper1_edited.tex:528-530`, Remark 3.4):
+$D\Phi(e^{-1}, e)(\Delta x, \Delta \theta) =
+  (0, -\sigma^2 \Delta x + (1 - \sigma^2 e^{-2}) \Delta \theta)$. -/
+theorem expSpecialStep_hasFDerivAt_equil (σ : ℝ) :
+    HasFDerivAt (expSpecialStep σ)
+      ((0 : ℝ × ℝ →L[ℝ] ℝ).prod
+        (-(σ ^ 2) • ContinuousLinearMap.fst ℝ ℝ ℝ +
+          (1 - σ ^ 2 / (Real.exp 1) ^ 2) • ContinuousLinearMap.snd ℝ ℝ ℝ))
+      (Real.exp (-1), Real.exp 1) := by
+  let p₀ : ℝ × ℝ := (Real.exp (-1), Real.exp 1)
+  have he_ne : Real.exp 1 ≠ 0 := Real.exp_ne_zero 1
+  have hprod1 : Real.exp 1 * Real.exp (-1) = 1 := by
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  have hfst : HasFDerivAt (fun p : ℝ × ℝ ↦ p.1) (ContinuousLinearMap.fst ℝ ℝ ℝ) p₀ :=
+    hasFDerivAt_fst
+  have hsnd : HasFDerivAt (fun p : ℝ × ℝ ↦ p.2) (ContinuousLinearMap.snd ℝ ℝ ℝ) p₀ :=
+    hasFDerivAt_snd
+  have hexpArg : HasFDerivAt (fun p : ℝ × ℝ ↦ -p.2 * p.1)
+      (-(p₀.1 • ContinuousLinearMap.snd ℝ ℝ ℝ + p₀.2 • ContinuousLinearMap.fst ℝ ℝ ℝ)) p₀ := by
+    convert (hsnd.mul hfst).neg using 1
+    · ext p; simp [neg_mul]
+    · apply ContinuousLinearMap.ext; rintro ⟨dx, dθ⟩
+      simp [add_comm]
+  have hexp : HasFDerivAt (fun p : ℝ × ℝ ↦ Real.exp (-p.2 * p.1))
+      (Real.exp (-p₀.2 * p₀.1) •
+        (-(p₀.1 • ContinuousLinearMap.snd ℝ ℝ ℝ + p₀.2 • ContinuousLinearMap.fst ℝ ℝ ℝ))) p₀ :=
+    hexpArg.exp
+  have hG : HasFDerivAt (fun p : ℝ × ℝ ↦ p.2 * Real.exp (-p.2 * p.1))
+      (p₀.2 • (Real.exp (-p₀.2 * p₀.1) •
+          (-(p₀.1 • ContinuousLinearMap.snd ℝ ℝ ℝ + p₀.2 • ContinuousLinearMap.fst ℝ ℝ ℝ))) +
+        Real.exp (-p₀.2 * p₀.1) • ContinuousLinearMap.snd ℝ ℝ ℝ) p₀ :=
+    hsnd.mul hexp
+  have hF1 : HasFDerivAt (fun p : ℝ × ℝ ↦ p.1 * (p.2 * Real.exp (-p.2 * p.1)))
+      (p₀.1 • (p₀.2 • (Real.exp (-p₀.2 * p₀.1) •
+          (-(p₀.1 • ContinuousLinearMap.snd ℝ ℝ ℝ + p₀.2 • ContinuousLinearMap.fst ℝ ℝ ℝ))) +
+        Real.exp (-p₀.2 * p₀.1) • ContinuousLinearMap.snd ℝ ℝ ℝ) +
+        (p₀.2 * Real.exp (-p₀.2 * p₀.1)) • ContinuousLinearMap.fst ℝ ℝ ℝ) p₀ :=
+    hfst.mul hG
+  have hF1_zero : HasFDerivAt (fun p : ℝ × ℝ ↦ (expSpecialStep σ p).1)
+      (0 : ℝ × ℝ →L[ℝ] ℝ) p₀ := by
+    convert hF1 using 1
+    · ext p; simp [expSpecialStep_apply, expSpecialG_apply]
+    · apply ContinuousLinearMap.ext; rintro ⟨dx, dθ⟩
+      have hpe : Real.exp (-p₀.2 * p₀.1) = Real.exp (-1) := by
+        simp only [p₀, neg_mul, hprod1]
+      simp only [zero_apply, add_apply, smul_apply, neg_apply,
+        ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul, hpe]
+      simp only [p₀, Real.exp_neg 1]
+      field_simp [he_ne]
+      ring
+  have hinv : HasFDerivAt (fun p : ℝ × ℝ ↦ p.2⁻¹)
+      (-((p₀.2 ^ 2)⁻¹) • ContinuousLinearMap.snd ℝ ℝ ℝ) p₀ :=
+    (hasDerivAt_inv he_ne).comp_hasFDerivAt p₀ hsnd
+  have hF2 : HasFDerivAt (fun p : ℝ × ℝ ↦ (expSpecialStep σ p).2)
+      (-(σ ^ 2) • ContinuousLinearMap.fst ℝ ℝ ℝ +
+        (1 - σ ^ 2 / (Real.exp 1) ^ 2) • ContinuousLinearMap.snd ℝ ℝ ℝ) p₀ := by
+    convert hsnd.add ((hinv.sub hfst).const_mul (σ ^ 2)) using 1
+    · ext p; simp [expSpecialStep_apply, expSpecialScoreG_apply]
+    · apply ContinuousLinearMap.ext; rintro ⟨dx, dθ⟩
+      simp only [add_apply, smul_apply, sub_apply,
+        ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul, p₀]
+      ring
+  exact hF1_zero.prodMk hF2
+
+/-- Remark 3.4 (`Paper1_edited.tex:528-530`): the nontrivial eigenvalue of the Jacobian of
+`expSpecialStep σ` at $(e^{-1}, e)$ is $\lambda(\sigma) = 1 - \sigma^2 e^{-2}$, which satisfies
+$|\lambda(\sigma)| > 1$ (linear oscillatory instability) if and only if $|\sigma| > e\sqrt{2}$,
+and $|\lambda(\sigma)| < 1$ if and only if $0 < |\sigma| < e\sqrt{2}$. -/
+theorem expSpecialStep_instability_threshold (σ : ℝ) :
+    (1 < |1 - σ ^ 2 / (Real.exp 1) ^ 2| ↔ Real.exp 1 * Real.sqrt 2 < |σ|) ∧
+      (|1 - σ ^ 2 / (Real.exp 1) ^ 2| < 1 ↔
+        0 < |σ| ∧ |σ| < Real.exp 1 * Real.sqrt 2) := by
+  have he_pos : 0 < Real.exp 1 := Real.exp_pos 1
+  have he2_pos : 0 < (Real.exp 1) ^ 2 := sq_pos_of_ne_zero he_pos.ne'
+  have hrhs_nonneg : 0 ≤ Real.exp 1 * Real.sqrt 2 := mul_nonneg he_pos.le (Real.sqrt_nonneg 2)
+  have hrhs_sq : (Real.exp 1 * Real.sqrt 2) ^ 2 = 2 * (Real.exp 1) ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+    ring
+  have hratio_nonneg : 0 ≤ σ ^ 2 / (Real.exp 1) ^ 2 := div_nonneg (sq_nonneg σ) he2_pos.le
+  have hsq_lt : (Real.exp 1 * Real.sqrt 2 < |σ|) ↔ 2 * (Real.exp 1) ^ 2 < σ ^ 2 := by
+    rw [← hrhs_sq, ← sq_abs σ, sq_lt_sq, abs_of_nonneg hrhs_nonneg, abs_abs]
+  have hsq_gt : (|σ| < Real.exp 1 * Real.sqrt 2) ↔ σ ^ 2 < 2 * (Real.exp 1) ^ 2 := by
+    rw [← hrhs_sq, ← sq_abs σ, sq_lt_sq, abs_of_nonneg hrhs_nonneg, abs_abs]
+  constructor
+  · rw [hsq_lt]
+    have h1 : 1 < |1 - σ ^ 2 / (Real.exp 1) ^ 2| ↔ 2 < σ ^ 2 / (Real.exp 1) ^ 2 := by
+      rw [lt_abs]
+      constructor
+      · rintro (h | h) <;> linarith
+      · intro h; right; linarith
+    rw [h1, lt_div_iff₀ he2_pos]
+  · rw [hsq_gt]
+    have h1 : |1 - σ ^ 2 / (Real.exp 1) ^ 2| < 1 ↔
+        0 < σ ^ 2 / (Real.exp 1) ^ 2 ∧ σ ^ 2 / (Real.exp 1) ^ 2 < 2 := by
+      rw [abs_lt]
+      constructor
+      · rintro ⟨hlo, hhi⟩; exact ⟨by linarith, by linarith⟩
+      · rintro ⟨h0, h2⟩; exact ⟨by linarith, by linarith⟩
+    rw [h1, div_pos_iff_of_pos_right he2_pos, div_lt_iff₀ he2_pos, sq_pos_iff, abs_pos]
+
+/-- Nonlinear oscillatory instability in Remark 3.4 (`Paper1_edited.tex:528-530`): when
+$|\sigma| > e\sqrt{2}$, small trait perturbations $\delta \neq 0$ around $E_1 = (e^{-1}, e)$
+reverse sign and amplify in a single step of `expSpecialStep σ`. -/
+theorem expSpecialStep_local_oscillation {σ : ℝ} (hσ : Real.exp 1 * Real.sqrt 2 < |σ|) :
+    ∀ᶠ δ : ℝ in 𝓝[≠] 0,
+      ((expSpecialStep σ (Real.exp (-1), Real.exp 1 + δ)).2 - Real.exp 1) / δ < -1 ∧
+        |δ| < |(expSpecialStep σ (Real.exp (-1), Real.exp 1 + δ)).2 - Real.exp 1| := by
+  have he_pos : 0 < Real.exp 1 := Real.exp_pos 1
+  have hthr := (expSpecialStep_instability_threshold σ).1.mpr hσ
+  have hlam : 1 - σ ^ 2 / (Real.exp 1) ^ 2 < -1 := by
+    have hle : 1 - σ ^ 2 / (Real.exp 1) ^ 2 ≤ 1 := by
+      have : 0 ≤ σ ^ 2 / (Real.exp 1) ^ 2 := div_nonneg (sq_nonneg σ) (sq_nonneg _)
+      linarith
+    rw [lt_abs] at hthr
+    rcases hthr with h | h <;> linarith
+  have htend : Tendsto (fun δ : ℝ ↦ 1 - σ ^ 2 / (Real.exp 1 * (Real.exp 1 + δ)))
+      (𝓝[≠] 0) (𝓝 (1 - σ ^ 2 / (Real.exp 1) ^ 2)) := by
+    have hden : Tendsto (fun δ : ℝ ↦ Real.exp 1 * (Real.exp 1 + δ))
+        (𝓝[≠] 0) (𝓝 ((Real.exp 1) ^ 2)) := by
+      have hadd : Tendsto (fun δ : ℝ ↦ Real.exp 1 + δ) (𝓝 0) (𝓝 (Real.exp 1 + 0)) :=
+        tendsto_const_nhds.add tendsto_id
+      have hmul := (tendsto_const_nhds (x := Real.exp 1)).mul hadd
+      rw [add_zero, ← sq] at hmul
+      exact hmul.mono_left nhdsWithin_le_nhds
+    have hdiv := (tendsto_const_nhds (x := σ ^ 2)).div hden (sq_pos_of_ne_zero he_pos.ne').ne'
+    exact tendsto_const_nhds.sub hdiv
+  have hev_lt : ∀ᶠ δ : ℝ in 𝓝[≠] 0, 1 - σ ^ 2 / (Real.exp 1 * (Real.exp 1 + δ)) < -1 :=
+    htend (Iio_mem_nhds hlam)
+  have hev_pos : ∀ᶠ δ : ℝ in 𝓝[≠] 0, 0 < Real.exp 1 + δ :=
+    (tendsto_const_nhds.add tendsto_id).mono_left nhdsWithin_le_nhds
+      (Ioi_mem_nhds (by simpa using he_pos))
+  filter_upwards [self_mem_nhdsWithin, hev_lt, hev_pos] with δ (hδ0 : δ ≠ 0) hlt hpos
+  have hdiff : ((expSpecialStep σ (Real.exp (-1), Real.exp 1 + δ)).2 - Real.exp 1) / δ =
+      1 - σ ^ 2 / (Real.exp 1 * (Real.exp 1 + δ)) := by
+    simp only [expSpecialStep_apply, expSpecialScoreG_apply]
+    rw [Real.exp_neg 1]
+    have hsub : (Real.exp 1 + δ)⁻¹ - (Real.exp 1)⁻¹ =
+        -δ / (Real.exp 1 * (Real.exp 1 + δ)) := by
+      field_simp [he_pos.ne', hpos.ne']
+      ring
+    calc
+      (Real.exp 1 + δ + σ ^ 2 * ((Real.exp 1 + δ)⁻¹ - (Real.exp 1)⁻¹) - Real.exp 1) / δ
+          = (δ + σ ^ 2 * (-δ / (Real.exp 1 * (Real.exp 1 + δ)))) / δ := by rw [hsub]; ring_nf
+      _ = 1 - σ ^ 2 / (Real.exp 1 * (Real.exp 1 + δ)) := by
+          field_simp [hδ0, he_pos.ne', hpos.ne']
+          ring
+  refine ⟨hdiff ▸ hlt, ?_⟩
+  have h1 : 1 < |((expSpecialStep σ (Real.exp (-1), Real.exp 1 + δ)).2 - Real.exp 1) / δ| := by
+    rw [hdiff, lt_abs]
+    right
+    linarith
+  rw [abs_div, one_lt_div (abs_pos.mpr hδ0)] at h1
+  exact h1
 
 /-- Monotonicity of $\ln$ equates global maximizers of a positive function $G(x, \cdot)$ on $\Omega$
 with global maximizers of $\ln G(x, \cdot)$ on $\Omega$. -/
@@ -1014,11 +1266,29 @@ theorem deriv_log_eq_zero_iff_isMaxOn_of_concaveOn {G : ℝ → ℝ → ℝ} {x 
 /-- Counterexample showing that the Section 3.1 Discussion claim
 $\mathrm{Argmax}_{\theta \in \Omega} G(x, \theta) =
   \mathrm{Argmin}_{\theta \in \Omega} \ln G(x, \theta)$
-(`Paper1_edited.tex:543`) is false: at $x = 1$, $\theta = 1$ maximizes $\theta e^{-\theta}$ on
-$(0, \infty)$ and therefore does not minimize $\ln(\theta e^{-\theta})$. -/
+(`Paper1_edited.tex:543`) is false: at $x = 1$, $\theta = 1$ maximizes $\theta e^{-\theta}$ and
+$\ln(\theta e^{-\theta})$ on $(0, \infty)$, and therefore does not minimize
+$\ln(\theta e^{-\theta})$. -/
 theorem discussion_argmin_log_counterexample :
-    ¬ IsMinOn (fun θ : ℝ ↦ Real.log (θ * Real.exp (-θ * 1))) (Ioi (0 : ℝ)) 1 := by
-  intro hmin
+    IsMaxOn (fun θ : ℝ ↦ θ * Real.exp (-θ * 1)) (Ioi (0 : ℝ)) 1 ∧
+      IsMaxOn (fun θ : ℝ ↦ Real.log (θ * Real.exp (-θ * 1))) (Ioi (0 : ℝ)) 1 ∧
+      ¬ IsMinOn (fun θ : ℝ ↦ Real.log (θ * Real.exp (-θ * 1))) (Ioi (0 : ℝ)) 1 := by
+  have hmaxG : IsMaxOn (fun θ : ℝ ↦ θ * Real.exp (-θ * 1)) (Ioi (0 : ℝ)) 1 := by
+    intro θ (_ : 0 < θ)
+    have hle : θ ≤ Real.exp (θ - 1) := by
+      linarith [Real.add_one_le_exp (θ - 1)]
+    calc
+      θ * Real.exp (-θ * 1) = θ * Real.exp (-θ) := by ring_nf
+      _ ≤ Real.exp (θ - 1) * Real.exp (-θ) :=
+          mul_le_mul_of_nonneg_right hle (Real.exp_pos _).le
+      _ = 1 * Real.exp (-1 * 1) := by
+          rw [← Real.exp_add]
+          ring_nf
+  have hmaxLog : IsMaxOn (fun θ : ℝ ↦ Real.log (θ * Real.exp (-θ * 1))) (Ioi (0 : ℝ)) 1 :=
+    (isMaxOn_iff_isMaxOn_log (G := fun x θ ↦ θ * Real.exp (-θ * x)) (x := 1)
+      (by norm_num : (1 : ℝ) ∈ Ioi (0 : ℝ))
+      (fun θ (hθ : 0 < θ) ↦ mul_pos hθ (Real.exp_pos _))).mp hmaxG
+  refine ⟨hmaxG, hmaxLog, fun hmin ↦ ?_⟩
   have hle : Real.log (1 * Real.exp (-1 * 1)) ≤ Real.log (2 * Real.exp (-2 * 1)) :=
     hmin (show (2 : ℝ) ∈ Ioi (0 : ℝ) by norm_num)
   rw [Real.log_mul (by norm_num) (Real.exp_ne_zero _), Real.log_one, Real.log_exp,

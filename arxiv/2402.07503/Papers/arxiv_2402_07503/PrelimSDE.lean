@@ -20,7 +20,7 @@ import TauCeti.Probability.Process.TimeAverage
 # Preliminary Characterization of Generating Affine Short-Rate SDEs
 
 This module formalizes Section 2.2 (Proposition 2.1(A)–(B) and Remark 2.2), Section 2.2.2 (1D
-generating equations), Example 2.3, and the boundary-drift erratum counterexample for
+generating equations), Example 2.3, and the boundary-drift counterexample for
 Proposition 2.1(A)(d) of Barski–Łochowski (`arXiv:2402.07503v1`), building on `PrelimSDECore`:
 
 - `isConservativeCBIFamily_toCBIParams_of_martingale_bonds`,
@@ -31,7 +31,7 @@ Proposition 2.1(A)(d) of Barski–Łochowski (`arXiv:2402.07503v1`), building on
   `prop2_1_A_d_counterexample`: Section 2.2.2 1D models, Example 2.3 non-uniqueness, and the
   boundary-drift counterexample.
 
-## Source correspondence & errata
+## Source correspondence
 
 Corresponds to `CIR_independent_new12022024.tex`
 (`arXiv:2402.07503v1`, lines `357–523`). See `README.md#formalization-notes` and
@@ -483,7 +483,7 @@ theorem isConservativeCBIFamily_toCBIParams_of_martingale_bonds {d : ℕ}
     cbiGenerator_eq_sdeGenerator_of_witness hgp.isLevyMeasure_ν hgp.integrableOn_largeJumps
       hgp.no_neg_jumps hgp.integrableOn_boundary_jumps params himm hμ hdiff hbr hdrift hf hx]
 
-/-- **Proposition 2.1(A) (`\label{prop wstepny}`):**
+/-- **Proposition 2.1(A):**
 Under `Q.PosSemidef`, Lévy measure `ν` with finite large-jump first moment, and `ContinuousOn`
 coefficients `F, G` on `[0, ∞)`, the SDE generates an affine short-rate model if and only if
 `HasCBILevySDECoefficients Q ν F G` holds (including the sharp boundary drift condition
@@ -514,11 +514,11 @@ theorem generatesAffineShortRateSDE_iff_hasCBILevySDECoefficients.{u} {d : ℕ}
         (fun f hf ↦ (isContDiffTwoBounded_of_mem_atsCompactC2 hf).continuous)
         hx (hCBI.martingaleProblem hx)⟩, hA, hB, hA0, hB0, hmart⟩
 
-/-- **Proposition 2.1(B) (`\label{prop wstepny}`):**
+/-- **Proposition 2.1(B):**
 The SDE generates an affine short-rate model if and only if there exist `(a, b, c, μ)` with
 `0 ≤ c`, `IsPosMartingaleJumpMeasure μ`, `IntegrableOn id (Ioi 0) (projectedJumpMeasure ν (G 0))`,
 `∫_{(0, ∞)} v ν_{G(0)}(dv) ≤ b`, and a stochastically continuous Feller nonnegative càdlàg Markov
-family solving the martingale problem on `atsTestDomain` for formula `(2.17)` agreeing with
+family solving the martingale problem on `atsTestDomain` for formula (2.19) agreeing with
 `sdeGenerator Q ν F G` on `atsTestDomain × [0, ∞)`. -/
 theorem generatesAffineShortRateSDE_iff_generator.{u} {d : ℕ}
     {Q : Matrix (Fin d) (Fin d) ℝ} {ν : Measure (EuclideanSpace ℝ (Fin d))} {F : ℝ → ℝ}
@@ -637,7 +637,7 @@ theorem jumpLaplaceExponent_smul_ofReal (ρ : Measure ℝ) {x : ℝ} (hx : 0 ≤
   rw [jumpLaplaceExponent_def, jumpLaplaceExponent_def, Measure.restrict_smul,
     integral_smul_measure, ENNReal.toReal_ofReal hx, smul_eq_mul]
 
-/-- **Remark 2.2 (`\label{rem warunki w eksp. Laplacea}`):**
+/-- **Remark 2.2:**
 Under `Q.PosSemidef`, Lévy measure `ν` with finite large-jump first moment, `ContinuousOn G`,
 nonnegative projected jumps `(2.13)`, and finite-variation boundary jumps `(2.14)`, `(G, (Q, ν))`
 is a generating pair if and only if there exist `c ≥ 0` and `IsPosMartingaleJumpMeasure μ` such
@@ -701,7 +701,7 @@ theorem isGeneratingPair_iff_laplace_decomp {d : ℕ} {Q : Matrix (Fin d) (Fin d
       linear_combination b ^ 2 * hd
     linarith
 
-/-! ### 5. Section 2.2.2 (1D Generating Equations), Example 2.3, and Erratum Counterexample -/
+/-! ### 5. Section 2.2.2 (1D Models), Example 2.3, and Boundary-Drift Counterexample -/
 
 theorem gen_of_coeff.{u} {d : ℕ} {Q : Matrix (Fin d) (Fin d) ℝ}
     {ν : Measure (EuclideanSpace ℝ (Fin d))} {F : ℝ → ℝ} {G : ℝ → EuclideanSpace ℝ (Fin d)}
@@ -842,7 +842,7 @@ theorem alphaStable_Ioc_pos {α σ a b : ℝ} (hα0 : 0 < α) (hα2 : α < 2) (h
         exact ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_left hσ.le
           (Real.rpow_pos_of_pos hv0 _) (Real.rpow_le_rpow hv0.le hv.2 (by linarith))))
 
-/-- Classical 1D CIR equation `(2.18a)`: `dR(t) = (a R(t) + b) dt + C sqrt(R(t)) dW(t)` with
+/-- Classical 1D CIR equation (Eq. (2.22)): `dR(t) = (a R(t) + b) dt + C sqrt(R(t)) dW(t)` with
 `b ≥ 0` satisfies `HasCBILevySDECoefficients` with `c = C^2 / 2`, `μ = 0`, and `ν_{G(0)} = 0`. -/
 theorem oneDimCIR_hasCBILevySDECoefficients (a b C : ℝ) (hb : 0 ≤ b) :
     HasCBILevySDECoefficients (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 (fun x ↦ a * x + b)
@@ -866,7 +866,20 @@ theorem oneDimCIR_generatesAffineShortRateSDE.{u} (a b C : ℝ) (hb : 0 ≤ b) :
       (fun x ↦ (C * Real.sqrt x) • EuclideanSpace.single 0 1) :=
   gen_of_coeff.{u} (oneDimCIR_hasCBILevySDECoefficients a b C hb)
 
-/-- Stable 1D CIR equation `(2.18b)`: `dR(t) = (a R(t) + b) dt + C R(t-)^{1/α} dZ^α(t)` with
+/-- Direct existential witness for `IsAutonomousLevyMartingaleSDESolution`: every 1D CIR SDE
+`dR(t) = (a R(t) + b) dt + C √R(t) dW(t)` with `b ≥ 0` admits a nonnegative càdlàg Feller Markov
+weak solution family. -/
+theorem oneDimCIR_exists_isAutonomousLevyMartingaleSDESolution.{u} (a b C : ℝ) (hb : 0 ≤ b) :
+    ∃ (Ω : Type u) (mΩ : MeasurableSpace Ω) (ℱ : Filtration ℝ≥0 mΩ)
+      (P : ℝ → Measure Ω) (R : ℝ≥0 → Ω → ℝ),
+      IsAutonomousLevyMartingaleSDESolution (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 (fun x ↦ a * x + b)
+        (fun x ↦ (C * Real.sqrt x) • EuclideanSpace.single 0 1) ℱ P R := by
+  have h := oneDimCIR_generatesAffineShortRateSDE.{u} a b C hb
+  rw [generatesAffineShortRateSDE_def] at h
+  obtain ⟨Ω, mΩ, ℱ, P, R, _, _, hsol, _⟩ := h
+  exact ⟨Ω, mΩ, ℱ, P, R, hsol⟩
+
+/-- Stable 1D CIR equation (Eq. (2.23)): `dR(t) = (a R(t) + b) dt + C R(t-)^{1/α} dZ^α(t)` with
 `α ∈ (1, 2)`, `b ≥ 0`, `C > 0` satisfies `HasCBILevySDECoefficients` with `c = 0`,
 `μ = alphaStableLevyMeasure α (C^α)`, and `ν_{G(0)} = 0`. -/
 theorem oneDimStableCIR_hasCBILevySDECoefficients {α a b C : ℝ} (hα1 : 1 < α) (hα2 : α < 2)
@@ -909,7 +922,7 @@ theorem oneDimStableCIR_generatesAffineShortRateSDE.{u} {α a b C : ℝ}
       (fun x ↦ a * x + b) (fun x ↦ (C * x ^ α⁻¹) • EuclideanSpace.single 0 1) :=
   gen_of_coeff.{u} (oneDimStableCIR_hasCBILevySDECoefficients hα1 hα2 hb hC)
 
-/-- Generalized 1D Vasicek equation `(2.18c)`: `dR(t) = (a R(t) + b) dt + C dZ(t)` for a
+/-- Generalized 1D Vasicek equation (Eq. (2.24)): `dR(t) = (a R(t) + b) dt + C dZ(t)` for a
 positive-jump finite-variation Lévy measure `μ₀` (`C ≥ 0`, `C * ∫_{(0, ∞)} v μ₀(dv) ≤ b`). -/
 theorem oneDimVasicek_hasCBILevySDECoefficients {a b C : ℝ} {μ₀ : Measure ℝ}
     (hμ₀ : IsLevyMeasure μ₀) (hμ₀_pos : μ₀ (Iio 0) = 0)
@@ -977,7 +990,7 @@ theorem oneDimVasicek_generatesAffineShortRateSDE.{u} {a b C : ℝ} {μ₀ : Mea
       (fun _ ↦ C • EuclideanSpace.single 0 1) :=
   gen_of_coeff.{u} (oneDimVasicek_hasCBILevySDECoefficients hμ₀ hμ₀_pos hμ₀_mom hC hb)
 
-/-- 2D Lévy measure of the first equation in Example 2.3 (`\eqref{ex pierwsze rownanie}`): two
+/-- 2D Lévy measure of the first equation in Example 2.3 (Eq. (2.25)): two
 independent canonical $\alpha$-stable martingales. -/
 def ex2_3_nu (α : ℝ) : Measure (EuclideanSpace ℝ (Fin 2)) :=
   (alphaStableLevyMeasure α 1).map (EuclideanSpace.single 0) +
@@ -987,7 +1000,7 @@ theorem ex2_3_nu_def (α : ℝ) :
     ex2_3_nu α = (alphaStableLevyMeasure α 1).map (EuclideanSpace.single 0) +
       (alphaStableLevyMeasure α 1).map (EuclideanSpace.single 1) := by rfl
 
-/-- 2D Lévy measure of the second equation in Example 2.3 (`\eqref{ex drugie rownanie}`): two
+/-- 2D Lévy measure of the second equation in Example 2.3 (Eq. (2.26)): two
 independent non-stable martingales whose jump measures partition `alphaStableLevyMeasure α 1`
 across `(0, 1]` and `(1, ∞)`. -/
 def ex2_3_barNu (α : ℝ) : Measure (EuclideanSpace ℝ (Fin 2)) :=
@@ -1147,7 +1160,7 @@ private lemma ex2_3_summary {α : ℝ} (hα1 : 1 < α) (hα2 : α < 2) (isBar : 
       ← Measure.restrict_add, ← Measure.map_add _ _ (by fun_prop), hadd_m,
       map_alphaStable_rpow_compl_zero hα0 hα2 one_pos hx, Real.one_rpow]
 
-/-- Both equations `(2.19)` and `(2.20)` of Example 2.3 satisfy `HasCBILevySDECoefficients` with
+/-- Both equations (2.25) and (2.26) of Example 2.3 satisfy `HasCBILevySDECoefficients` with
 zero Gaussian diffusion, zero drift, zero boundary jump measure, and canonical branching measure
 `alphaStableLevyMeasure α 1`. -/
 theorem ex2_3_hasCBILevySDECoefficients {α : ℝ} (hα1 : 1 < α) (hα2 : α < 2) :
@@ -1189,7 +1202,7 @@ theorem ex2_3_map_eq {α : ℝ} (hα1 : 1 < α) (hα2 : α < 2)
     isConservativeCBIFamily_toCBIParams_of_martingale_bonds hc₂ hsol₂ hA₂ hB₂ hA₂0 hB₂0 hmart₂
   rw [hp₁] at h1; rw [hp₂] at h2; exact h1.map_eq h2 hx t
 
-/-- **Erratum counterexample for Proposition 2.1(A)(d) (`\label{prop wstepny}`, line 387):**
+/-- **Boundary-drift counterexample for Proposition 2.1(A)(d) (line 387):**
 With `d = 1`, `Q = 0`, `ν = Measure.dirac ((1 / 2 : ℝ) • EuclideanSpace.single 0 1)`, `F ≡ 0`,
 and `G _ = EuclideanSpace.single 0 1`, `(G, (Q, ν))` is a generating pair (`IsGeneratingPair`),
 `F` is continuous and satisfies the paper's stated bound `b ≥ ∫_{(1, ∞)} (v - 1) ν_{G(0)}(dv)`

@@ -41,14 +41,14 @@ from Arnab Char and T. Karthick, *An optimal chromatic bound for ($P_2+P_3$, gem
 
 ## Source correspondence
 
-- **Section 1, lines 117–119 & Section 4.4, lines 767–770 (`structhm`)**:
+- **Section 1, Theorem 2 (lines 117–119) & Section 4.4 (lines 767–770)**:
   `inClassC_or_chromaticNumber_le_of_four_le_cliqueNum`.
-- **Section 1, lines 124–129 (`thm:p2p3-bnd`)**:
+- **Section 1, Corollary 1 (lines 124–129)**:
   `chromaticNumber_le_ceil_of_four_le_cliqueNum`.
-- **Section 1, lines 131–158 (`thm:p2p3-bndopt` / `optchrombd`)**:
+- **Section 1, Corollary 2 (lines 131–158)**:
   `chromaticNumber_le_optChiBound`, `isChiBindingFunction_optChiBound`,
   `isSmallestChiBindingFunction_optChiBound`, `sSup_chromaticNumber_eq_optChiBound`.
-- **Section 1, lines 166–173 (`optattaingr`)**:
+- **Section 1, Theorem 3 (lines 166–173)**:
   `chromaticNumber_eq_ceil_iff_inClassCAt`,
   `exists_extremal_cliqueNum_mem_four_five_not_inClassC`.
 
@@ -59,7 +59,7 @@ proof of part (ii) of
 the extremal characterization (`cliqueNum_gStarBlowup_three_notMem`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_17819
 

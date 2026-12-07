@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felipe Taha Sant'Ana, Hui Liu, "Two-spinon
-   effects on the thermal Tonks-Girardeau gas", arXiv:2410.20929 (v1),
+   effects on the thermal Tonks-Girardeau gas", arXiv:2410.20929 (v4),
    https://arxiv.org/abs/2410.20929, DOI: https://doi.org/10.1088/1402-4896/ae24c1. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,20 +28,22 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 # Lieb–Liniger Bethe Ansatz and Tonks–Girardeau Thermal Equilibrium
 
-This module formalizes the theoretical preliminaries for the one-dimensional repulsive
-Lieb–Liniger Bose gas and its infinite-coupling Tonks–Girardeau thermal equilibrium limit:
+This module formalizes Section 2 (`main.tex:110–205`, `arXiv:2410.20929v4`), covering the
+repulsive Lieb–Liniger Bose gas and its infinite-coupling Tonks–Girardeau thermal equilibrium limit:
 
 - Two-body scattering phase shift $\theta(\lambda) = \arctan(\lambda / \gamma)$ and scattering
-  kernel $K(\lambda - \mu) = \partial_\lambda \theta(\lambda - \mu) =
-  2\gamma / ((\lambda - \mu)^2 + \gamma^2)$.
+  kernel $K(\lambda - \mu) = \partial_\lambda (2\theta(\lambda - \mu)) =
+  2\gamma / ((\lambda - \mu)^2 + \gamma^2)$ (`main.tex:139, 158, 263`).
 - Equivalence between the logarithmic Bethe ansatz equations with half-integer quantum numbers
   (including the zero-temperature Fermi sea $\mathcal{I}_j = j - (N + 1)/2$) and the exponential
-  Bethe ansatz equations.
+  Bethe ansatz equations (`main.tex:134–146`).
 - Combinatorial partition-function identities relating symmetric sums over injective $N$-tuples to
-  sums over strictly increasing $N$-tuples and gap-index tuples $n_{j+1,j} = n_{j+1} - n_j \ge 1$.
+  sums over strictly increasing $N$-tuples and gap-index tuples $n_{j+1,j} = n_{j+1} - n_j \ge 1$
+  (`main.tex:167–173`).
 - Thermodynamic Bethe ansatz (TBA) root-hole density relation, Yang–Yang integral equation,
-  total particle density, thermodynamic entropy, and the infinite-coupling ($\gamma \to \infty$)
-  and zero-temperature ($\beta \to \infty$) Fermi–Dirac limits.
+  existence and uniform $\gamma \to \infty$ convergence of $\gamma$-dependent Yang–Yang and TBA
+  solutions, total particle density, thermodynamic entropy, and zero-temperature
+  ($\beta \to \infty$) Fermi–Dirac limits (`main.tex:152–204`).
 
 All declarations are proved using standard Lean axioms.
 -/
@@ -1086,6 +1088,73 @@ theorem tendsto_tbaDensity_rhs_atTop {beta : ℝ} (hbeta : 0 < beta) (eta lam : 
   have hint := tendsto_integral_scatteringKernel_mul_atTop
     (integrable_tonksGirardeauParticleDensity hbeta eta) lam
   simpa using (tendsto_const_nhds (x := (1 : ℝ))).add hint
+
+/-- Uniform convergence $\varepsilon_\gamma(\lambda) \to \lambda^2 - \eta$ as $\gamma \to +\infty$
+for any family of measurable solutions of the nonlinear Yang–Yang integral equation satisfying a
+uniform quadratic lower bound $\varepsilon_\gamma(\lambda) \ge \lambda^2 - \eta - C$. -/
+theorem tendsto_yangYang_of_lower_bound {beta : ℝ} (hbeta : 0 < beta) (eta : ℝ)
+    (eps : ℝ → ℝ → ℝ) (hYY : ∀ᶠ γ in atTop, yangYangEquation beta eta γ (eps γ))
+    (hmeas : ∀ᶠ γ in atTop, Measurable (eps γ))
+    {C : ℝ} (hlb : ∀ᶠ γ in atTop, ∀ lam : ℝ, lam ^ 2 - eta - C ≤ eps γ lam) :
+    ∀ δ > 0, ∀ᶠ γ in atTop, ∀ lam : ℝ,
+      |eps γ lam - tonksGirardeauPseudoEnergy eta lam| ≤ δ := by
+  intro δ hδ
+  let h : ℝ → ℝ := fun mu ↦ Real.exp (beta * (C + eta)) * Real.exp (-beta * mu ^ 2)
+  have hh : MeasureTheory.Integrable h := (integrable_exp_neg_mul_sq hbeta).const_mul _
+  have hγ_lim : Tendsto (fun γ : ℝ ↦ (∫ mu, h mu) / (Real.pi * beta * γ)) atTop (𝓝 0) := by
+    simpa [div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using
+      (tendsto_const_nhds (x := (∫ mu, h mu) / (Real.pi * beta))).mul
+        (tendsto_inv_atTop_zero (𝕜 := ℝ))
+  filter_upwards [hYY, hmeas, hlb, eventually_gt_atTop (0 : ℝ),
+    hγ_lim.eventually (Iic_mem_nhds hδ)] with γ hYYγ hmeasγ hlbγ hγ hδγ lam
+  have hker_cont : Continuous (fun mu ↦ scatteringKernel γ (lam - mu)) := by
+    unfold scatteringKernel
+    refine Continuous.div continuous_const ?_ fun mu ↦ by positivity
+    exact ((continuous_const.sub continuous_id).pow 2).add continuous_const
+  have hint : MeasureTheory.Integrable (fun mu ↦
+      scatteringKernel γ (lam - mu) * Real.log (1 + Real.exp (-beta * eps γ mu))) := by
+    refine (hh.const_mul (2 / γ)).mono'
+      ((hker_cont.measurable.mul
+        (((measurable_const.mul hmeasγ).exp.const_add 1).log)).aestronglyMeasurable)
+      (Eventually.of_forall fun mu ↦ ?_)
+    have hlog0 : 0 ≤ Real.log (1 + Real.exp (-beta * eps γ mu)) :=
+      Real.log_nonneg (by linarith [Real.exp_pos (-beta * eps γ mu)])
+    have hker0 : 0 ≤ scatteringKernel γ (lam - mu) := by
+      unfold scatteringKernel; positivity
+    rw [Real.norm_of_nonneg (mul_nonneg hker0 hlog0)]
+    have hlog_le : Real.log (1 + Real.exp (-beta * eps γ mu)) ≤ h mu := by
+      refine (Real.log_le_sub_one_of_pos (by positivity)).trans ?_
+      rw [add_sub_cancel_left]
+      have hexp : -beta * eps γ mu ≤ beta * (C + eta) + -beta * mu ^ 2 := by
+        nlinarith [hlbγ mu]
+      simpa [h, Real.exp_add] using Real.exp_le_exp.mpr hexp
+    exact mul_le_mul (scatteringKernel_le_two_div hγ _) hlog_le hlog0 (by positivity)
+  have heq : eps γ lam - tonksGirardeauPseudoEnergy eta lam =
+      -(1 / (2 * Real.pi * beta)) * ∫ mu, scatteringKernel γ (lam - mu) *
+        Real.log (1 + Real.exp (-beta * eps γ mu)) := by
+    rw [hYYγ lam, tonksGirardeauPseudoEnergy_apply]; ring
+  rw [heq, abs_mul, abs_neg, abs_of_pos (by positivity [Real.pi_pos])]
+  have hint_le : |∫ mu, scatteringKernel γ (lam - mu) *
+      Real.log (1 + Real.exp (-beta * eps γ mu))| ≤ (2 / γ) * ∫ mu, h mu := by
+    rw [← Real.norm_eq_abs]
+    refine (MeasureTheory.norm_integral_le_integral_norm _).trans ?_
+    rw [← MeasureTheory.integral_const_mul]
+    refine MeasureTheory.integral_mono hint.norm (hh.const_mul (2 / γ)) fun mu ↦ ?_
+    have hlog0 : 0 ≤ Real.log (1 + Real.exp (-beta * eps γ mu)) :=
+      Real.log_nonneg (by linarith [Real.exp_pos (-beta * eps γ mu)])
+    have hker0 : 0 ≤ scatteringKernel γ (lam - mu) := by unfold scatteringKernel; positivity
+    rw [Real.norm_of_nonneg (mul_nonneg hker0 hlog0)]
+    refine mul_le_mul (scatteringKernel_le_two_div hγ _) ?_ hlog0 (by positivity)
+    refine (Real.log_le_sub_one_of_pos (by positivity)).trans ?_
+    rw [add_sub_cancel_left]
+    have hexp : -beta * eps γ mu ≤ beta * (C + eta) + -beta * mu ^ 2 := by nlinarith [hlbγ mu]
+    simpa [h, Real.exp_add] using Real.exp_le_exp.mpr hexp
+  calc (1 / (2 * Real.pi * beta)) * |∫ mu, scatteringKernel γ (lam - mu) *
+        Real.log (1 + Real.exp (-beta * eps γ mu))|
+      ≤ (1 / (2 * Real.pi * beta)) * ((2 / γ) * ∫ mu, h mu) :=
+        mul_le_mul_of_nonneg_left hint_le (by positivity [Real.pi_pos])
+    _ = (∫ mu, h mu) / (Real.pi * beta * γ) := by field_simp [Real.pi_ne_zero, hbeta.ne', hγ.ne']
+    _ ≤ δ := hδγ
 
 /-- The Tonks–Girardeau Fermi–Dirac particle and hole densities satisfy the decoupled
 ($K \equiv 0$) thermodynamic Bethe ansatz density identity $2\pi(\rho(\lambda) + \rho_h(\lambda))

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2407.03338v1`: Error Inhibiting Methods for Finite Elements
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following five typographical discrepancies appear in the compiled LaTeX source `16_05_2024.tex` (`arXiv:2407.03338v1`, submitted 2024-05-16). Each entry below cites the exact compiled source location, describes the discrepancy, identifies the formal Lean counterexample under the paper's standing assumptions, and points to the amended definition and theorems.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco J. Perez-Reche, "Impact of
    heterogeneity on infection probability: Insights from single-hit dose-response models",
-   arXiv:2404.00822 (v1), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
+   arXiv:2404.00822 (v2), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Beta.Reflection
 This module formalizes the moment-parameterization geometry and the four probability density
 shape regimes of the Beta between-host infectivity model (Example `C₁` in Section 4.4) from
 Francisco J. Perez-Reche, *Impact of heterogeneity on infection probability: Insights from
-single-hit dose-response models* (`arXiv:2404.00822v1`), proved entirely under standard Lean
+single-hit dose-response models* (`arXiv:2404.00822v2`), proved entirely under standard Lean
 axioms.
 
 ## Main declarations
@@ -65,9 +65,9 @@ axioms.
 
 ## Source correspondence
 
-* Section 4.4 (`\label{sec:C1}`), Eqs. `eq:rho_beta`, `eq:alpha_beta_vs_mux_vx`, and `eq:vmax`,
-  Regimes (i)–(iv), Figure 3 (`\label{fig_rhox_4regimes}`), and Figure 4
-  (`\label{fig_4Regimes_mux_vx}`) of `arXiv:2404.00822v1`.
+* Section 4.4 (`sec:C1`), Eqs. `eq:rho_beta`, `eq:alpha_beta_vs_mux_vx`, and `eq:vmax`,
+  Regimes (i)–(iv), Figure 3 (`fig_rhox_4regimes`), and Figure 4
+  (`fig_4Regimes_mux_vx`) of `arXiv:2404.00822v2`.
 -/
 
 public section

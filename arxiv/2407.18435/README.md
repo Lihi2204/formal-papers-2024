@@ -1,5 +1,7 @@
 # Automorphism Group of the Holomorph of a Cyclic Group (`arXiv:2407.18435v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 **Paper:** Kazuki Sato, *Automorphism group of the holomorph of a cyclic group*, `arXiv:2407.18435v1` (https://arxiv.org/abs/2407.18435), *Mathematical Proceedings of the Royal Irish Academy* **124A** (2024), no. 2, 47–52.

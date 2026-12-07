@@ -27,7 +27,7 @@ This module formalizes the Einstein and generalized one-sided Einstein fluctuati
 exact expectation and nonasymptotic bias bounds of the generalized $K$-replica half-Einstein
 estimator $\widehat{\rho}^{\mathrm{HE}}_{K, T}$, the consistency condition $w(0) = 1$ and explicit
 $O(T^{-1})$ bias decay rate, and the unbiased lag-covariance weight $w(x) = (1 - x)^{-1}$ for
-`arXiv:2410.00278v1` (*Neural network approaches for variance reduction in fluctuation formulas*
+`arXiv:2410.00278v2` (*Neural network approaches for variance reduction in fluctuation formulas*
 by G. A. Pavliotis, R. Spacek, G. Stoltz, and U. Vaes), under standard Lean axioms:
 
 1. **Integrability and expectation of `heEstimator`**:
@@ -67,7 +67,7 @@ by G. A. Pavliotis, R. Spacek, G. Stoltz, and U. Vaes), under standard Lean axio
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.00278v1`), Section 2 (`\label{table:summary_fluctuations}`,
+* `main.tex` (`arXiv:2410.00278v2`), Section 2 (`\label{table:summary_fluctuations}`,
   `\eqref{eq:gen_einstein_gk_equiv}`, `\eqref{eq:gen_einstein_formula}`,
   `\eqref{eq:HE_gen_estimator}`, `\label{prop:bias_gen_standard_HE}`,
   `\eqref{eq:prop_HE_bias_statement}`, `\label{rem:consistency_w}`, `\eqref{eq:gen_HE_bias}`) and
@@ -75,7 +75,7 @@ by G. A. Pavliotis, R. Spacek, G. Stoltz, and U. Vaes), under standard Lean axio
 
 ## Formalization notes
 
-* In `arXiv:2410.00278v1`, `\eqref{eq:prop_HE_bias_statement}` writes the weight-bias contribution
+* In `arXiv:2410.00278v2`, `\eqref{eq:prop_HE_bias_statement}` writes the weight-bias contribution
   with the absolute value outside the integral,
   $T \bigl\lvert \int_0^1 (1 - w(u)(1 - u)) e^{-\lambda T u}\,\mathrm{d}u \bigr\rvert$, which
   requires $1 - w(u)(1 - u)$ not to change sign on $[0, 1]$. For general $w \in C^0([0, 1])$,

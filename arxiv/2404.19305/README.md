@@ -1,23 +1,25 @@
-# Formalization of `arXiv:2404.19305v1` (*Species of structure and physical dimensions*)
+# Formalization of `arXiv:2404.19305v3` (*Species of structure and physical dimensions*)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Species of structure and physical dimensions*
 - **Author(s)**: Heinz-Jürgen Schmidt
 - **Copyright**: Copyright © 2025 Heinz-Jürgen Schmidt (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.19305 (`arXiv:2404.19305v1`); arXiv math-ph (2025)
+- **Source**: https://arxiv.org/abs/2404.19305 (`arXiv:2404.19305v3`); arXiv math-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Compiled source**: `SSPDRevision.tex` (`arXiv:2404.19305v1`, 2337 lines) together with figures `FIGOHM.eps`, `PIG.eps`, and `FIGG.eps`.
+- **Compiled source**: `SSPDRevision.tex` (`arXiv:2404.19305v3`, 2337 lines) together with figures `FIGOHM.eps`, `PIG.eps`, and `FIGG.eps`.
 - **Namespace**: Every declaration is placed inside `namespace Papers.arxiv_2404_19305` with `0` `sorry`s.
 
 ## Formalization Notes
 
-- **Positive-range right distributivity (`SSPDRevision.tex:1909`, `arXiv:2404.19305v1`)**: The printed equation `(\lambda + \mu) \cdot p = \lambda \cdot p + \mu \cdot q` introduces a free variable `q` on the right-hand side instead of `p`, whereas lines 1932 and 2004 of `SSPDRevision.tex` apply the intended single-argument identity `(\lambda + \mu) \cdot p = \lambda \cdot p + \mu \cdot p`. Read with universal quantification over `p` and `q`, the printed equation fails on `PosReal` (`Papers.arxiv_2404_19305.literal_ax6_false_on_posReal`) and is inconsistent on any nonempty carrier satisfying additive commutativity, scalar associativity, and unit faithfulness (`Papers.arxiv_2404_19305.literal_ax6_inconsistent`). The axiomatic class `Papers.arxiv_2404_19305.PositiveRange` uses the intended identity (`Papers.arxiv_2404_19305.PositiveRange.add_smul_pos`), under which the shortening rule (`Papers.arxiv_2404_19305.posRange_add_right_cancel`) and embedding theorem (`Papers.arxiv_2404_19305.prop_positiveRange_embedding`) hold.
+- **Positive-range right distributivity (`SSPDRevision.tex:1909`, `arXiv:2404.19305v3`)**: The printed equation `(\lambda + \mu) \cdot p = \lambda \cdot p + \mu \cdot q` introduces a free variable `q` on the right-hand side instead of `p`, whereas lines 1932 and 2004 of `SSPDRevision.tex` apply the intended single-argument identity `(\lambda + \mu) \cdot p = \lambda \cdot p + \mu \cdot p`. Read with universal quantification over `p` and `q`, the printed equation fails on `PosReal` (`Papers.arxiv_2404_19305.literal_ax6_false_on_posReal`) and is inconsistent on any nonempty carrier satisfying additive commutativity, scalar associativity, and unit faithfulness (`Papers.arxiv_2404_19305.literal_ax6_inconsistent`). The axiomatic class `Papers.arxiv_2404_19305.PositiveRange` uses the intended identity (`Papers.arxiv_2404_19305.PositiveRange.add_smul_pos`), under which the shortening rule (`Papers.arxiv_2404_19305.posRange_add_right_cancel`) and embedding theorem (`Papers.arxiv_2404_19305.prop_positiveRange_embedding`) hold.
 
 ## Module Map
 

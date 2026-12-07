@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikos G. Evgenidis, Nikos A. Mitsiou,
    Sotiris A. Tegos, Panagiotis D. Diamantoulakis, Panagiotis Sarigiannidis, Ioannis T. Rekanos,
-   George K. Karagiannidis, "Waveform Design for Over-the-Air Computing", arXiv:2405.20877 (v1),
-   https://arxiv.org/abs/2405.20877v1, DOI: https://doi.org/10.1109/TWC.2025.3613838. Original
+   George K. Karagiannidis, "Waveform Design for Over-the-Air Computing", arXiv:2405.20877 (v2),
+   https://arxiv.org/abs/2405.20877v2, DOI: https://doi.org/10.1109/TWC.2025.3613838. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 # Waveform Design Optimization and Time-Frequency Discretization
 
 This module formalizes Section IV-A and the discretization / synchronization PMF reduction of
-Section IV-B of `arXiv:2405.20877v1` under standard Lean axioms: the continuous waveform design
+Section IV-B of `arXiv:2405.20877v2` under standard Lean axioms: the continuous waveform design
 feasibility problem `(P3)` and its Plancherel / band-limited properties, time-frequency
 discretization and zero-padding resolution, the discrete `(P4)` formulation using `ZMod.dft`, and
 the discrete synchronization PMF reduction of Remark 1. For the three-hidden-layer ReLU DNN
@@ -61,9 +61,9 @@ architecture, custom loss functions, and test-time waveform averaging of Section
 
 ## Source correspondence
 
-* `arXiv:2405.20877v1` Section IV-A (`Final.tex`): Problem `(P3)`,
+* `arXiv:2405.20877v2` Section IV-A (`Final.tex`): Problem `(P3)`,
   Proposition 3, Problem `(P4)`, and Eq. (40).
-* `arXiv:2405.20877v1` Section IV-B (`Final.tex`): Remark 1 and Eq. (43).
+* `arXiv:2405.20877v2` Section IV-B (`Final.tex`): Remark 1 and Eq. (43).
 
 ## Formalization Notes
 

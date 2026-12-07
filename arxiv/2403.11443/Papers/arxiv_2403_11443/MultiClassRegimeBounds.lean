@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 Pushforward integral identities (`setIntegral_abs_finalExtInv_finsetSum`), upper-exit sample-path
 characterizations (`coneUpperPreSet_samplePath_eq`), and uniform regret bounds in the low regime
 (`n < β₀ * T`, `multi_regret_bound_low`) and high regime (`β_{K - 2} * T < n`,
-`multi_regret_bound_high`) for Section 3 of Banerjee, Erera, and Toriello (`arXiv:2403.11443v1`),
+`multi_regret_bound_high`) for Section 3 of Banerjee, Erera, and Toriello (`arXiv:2403.11443v2`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -34,7 +34,7 @@ under standard Lean axioms.
 
 ## Source correspondence & errata
 
-- `_main.tex` (`arXiv:2403.11443v1`, Section 3, lines 449–476).
+- `_main.tex` (`arXiv:2403.11443v2`, Section 3, lines 449–476).
 - Uses the repaired upper threshold index `β_{K - 1}` (`β ⟨K - 2, _⟩`) from
   `Errata.erratum_line471_repaired`.
 -/

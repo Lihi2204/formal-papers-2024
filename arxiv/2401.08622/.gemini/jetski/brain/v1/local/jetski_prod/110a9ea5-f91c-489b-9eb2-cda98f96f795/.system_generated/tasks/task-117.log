@@ -1,2 +1,0 @@
-/paperlib/.lake/packages/TauCeti/TauCeti/Probability/Density.lean:122:theorem measureReal_withDensity_ofReal (hnn : 0 ≤ᵐ[μ.restrict s] ρ)
-/paperlib/.lake/packages/TauCeti/TauCeti/Probability/Distributions/NegativeBinomial/Transforms.lean:130:theorem memLp_id_map_cast_negativeBinomialMeasure {r p : ℝ} (q : ℝ≥0) :

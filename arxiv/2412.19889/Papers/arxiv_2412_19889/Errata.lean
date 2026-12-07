@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pablo Diaz, Esmeralda Mainar, "Cauchy-type
-   identities through collocation matrices", arXiv:2412.19889, https://arxiv.org/abs/2412.19889.
+   identities through collocation matrices", arXiv:2412.19889v1, https://arxiv.org/abs/2412.19889.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -413,7 +413,7 @@ theorem erratum_5_inv_one_add_sq_coeff_sign :
   rw [hG, hlit]; norm_num
 
 /-- At `n = 2`, `a = ![1 / 2, 0]`, `x = ![1 / 2, 0]`, substituting the literal `G_λ` formula with
-exponent `(2 * |λ| - n * (n - 1)) / 4` into `\eqref{Cor}` gives `4 / 17`, whereas the actual
+exponent `(2 * |λ| - n * (n - 1)) / 4` into Equation (1) gives `4 / 17`, whereas the actual
 collocation ratio equals `-(4 / 17) ≠ 4 / 17`. -/
 theorem erratum_5_inv_one_add_sq_sum_sign :
     let g : ℝ → ℝ := fun t ↦ (1 + t ^ 2)⁻¹

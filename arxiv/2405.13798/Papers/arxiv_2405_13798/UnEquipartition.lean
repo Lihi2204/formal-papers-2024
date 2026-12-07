@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Tyler Bell, Avinash Mudireddy, Ivan
    Johnson-Eversoll, Soura Dasgupta, Raghu Mudumbai, "Slaves to the Law of Large Numbers: An
    Asymptotic Equipartition Property for Perplexity in Generative Language Models",
-   arXiv:2405.13798 (v1), https://arxiv.org/abs/2405.13798. Original paper copyright (c) 2025
+   arXiv:2405.13798 (v4), https://arxiv.org/abs/2405.13798. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,12 +22,12 @@ import TauCeti.Probability.Moments.Chebyshev
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Un-Equipartition Property for Perplexity and Auxiliary Independent Model (`arXiv:2405.13798v1`)
+# Un-Equipartition Property for Perplexity and Auxiliary Independent Model (`arXiv:2405.13798v4`)
 
-Formalization of Section 2 (`sec:aep`, `theory.tex:103-199`, `fig:prob_tree`) and the $3\lambda$
-detection threshold bound from Section 5 (`sec:app`, `llm_experiment.tex:119`) of *Slaves to the
+Formalization of Section 3 (`theory.tex:103-199`, Figure 1) and the $3\lambda$
+detection threshold bound from Section 6 (`llm_experiment.tex:119`) of *Slaves to the
 Law of Large Numbers: An Asymptotic Equipartition Property for Perplexity in Generative Language
-Models* (`arXiv:2405.13798v1`), verified under standard Lean axioms.
+Models* (`arXiv:2405.13798v4`), verified under standard Lean axioms.
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ Models* (`arXiv:2405.13798v1`), verified under standard Lean axioms.
 - `theory.tex`:
   - Log-deviation vanishing (`theory.tex:138`): `SequentialModel.stringLogDev_sq_le_uniform`,
     `SequentialModel.stringLogDev_tendsto_zero`.
-  - Conditional surprisal process (`\label{eq:defln}`, lines 156–160): `surprisalPrefixFn`,
+  - Conditional surprisal process (Equation (15), lines 156–160): `surprisalPrefixFn`,
     `surprisalProcess`, `partialSum_surprisalPrefixFn_eq`, `condMean_surprisalPrefixFn_eq`,
     `condMeanSum_surprisalPrefixFn_eq`, `condVarSeq_surprisalPrefixFn_eq`,
     `abs_surprisalPrefixFn_le_of_pos_lower_bound`.
@@ -68,13 +68,13 @@ Models* (`arXiv:2405.13798v1`), verified under standard Lean axioms.
     `prop_newaep_tendstoInMeasure`, `prop_newaep_prefixPMF`, `tendsto_prob_mem_typicalSet`,
     `tendsto_prefixPMF_typicalSet`, `prop_newaep_logb_perplexity`,
     `prop_newaep_of_pos_lower_bound`.
-  - Auxiliary independent model and Chebyshev inequality (`\label{sec:informal}`,
-    `fig:prob_tree`, lines 178–186): `auxIndependent_condDistAt_eq`,
+  - Auxiliary independent model and Chebyshev inequality (Section 3.2,
+    Figure 1, lines 178–186): `auxIndependent_condDistAt_eq`,
     `auxIndependent_empiricalEntropy_eq`, `auxIndependent_stringLogDev_eq`,
     `auxIndependent_logPerplexity_eval_self`, `auxIndependent_chebyshev`,
     `auxIndependent_chebyshev_seqMeasure`, `auxIndependent_aep`.
 - `llm_experiment.tex`:
-  - Three-deviation threshold guarantee (`\label{sec:app}`, line 119):
+  - Three-deviation threshold guarantee (Section 6, line 119):
     `auxIndependent_chebyshev_three`, `auxIndependent_chebyshev_three_seqMeasure`.
 
 ## Formalization Notes

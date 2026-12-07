@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michiel de Bondt, "The Camel-Banana
-   Problem", arXiv:2403.19667 (v1), https://arxiv.org/abs/2403.19667v1. Original paper copyright
+   Problem", arXiv:2403.19667 (v2), https://arxiv.org/abs/2403.19667v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Half-Walk Variation Bounds in `[β, ∞)`
 
 Formalizes the piecewise-linear walk variation estimates used in Michiel de Bondt's February 10,
-2024 proof of Lemma B in *The Camel-Banana Problem* (`arXiv:2403.19667v1`, compiled source
+2024 proof of Lemma B in *The Camel-Banana Problem* (`arXiv:2403.19667v2`, compiled source
 `cbt.tex` lines 655–660):
 - During the `1/2` mile before eating a banana at `e'_i` and the `1/2` mile after eating it, the
   camel walks at most `max (e'_i + 1/2) β - max e'_i β` miles in `[β, ∞)`.

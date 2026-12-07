@@ -1,13 +1,15 @@
-# Optimal Transport for $\epsilon$-Contaminated Credal Sets (`arXiv:2410.03267v1`)
+# Optimal Transport for $\epsilon$-Contaminated Credal Sets (`arXiv:2410.03267v3`)
 
-Complete Lean 4 formalization of Michele Caprio, *Optimal Transport for $\epsilon$-Contaminated Credal Sets: To the Memory of Sayan Mukherjee* (`arXiv:2410.03267v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of Michele Caprio, *Optimal Transport for $\epsilon$-Contaminated Credal Sets: To the Memory of Sayan Mukherjee* (`arXiv:2410.03267v3`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Optimal Transport for $ε$-Contaminated Credal Sets: To the Memory of Sayan Mukherjee*
 - **Author(s)**: Michele Caprio
 - **Copyright**: Copyright © 2025 Michele Caprio (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.03267 (`arXiv:2410.03267v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2410.03267 (`arXiv:2410.03267v3`); arXiv stat.ML (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization License**: Apache License, Version 2.0 (`Apache-2.0`, https://www.apache.org/licenses/LICENSE-2.0)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -58,7 +60,7 @@ All declarations reside in `namespace Papers.arxiv_2410_03267` and are exported 
 
 ### Source Discrepancies, Counterexamples, and Sharp Repairs
 
-Six boundary-condition or inequality discrepancies in `arXiv:2410.03267v1` are resolved with both kernel-checked counterexamples on the shared package definitions (in [`Counterexamples.lean`](Papers/arxiv_2410_03267/Counterexamples.lean) and [`Kantorovich.lean`](Papers/arxiv_2410_03267/Kantorovich.lean)) and sharp repaired theorems:
+Six boundary-condition or inequality discrepancies in `arXiv:2410.03267v3` are resolved with both kernel-checked counterexamples on the shared package definitions (in [`Counterexamples.lean`](Papers/arxiv_2410_03267/Counterexamples.lean) and [`Kantorovich.lean`](Papers/arxiv_2410_03267/Kantorovich.lean)) and sharp repaired theorems:
 
 1. **Definition 12 (p. 11) and Lemma 13 (p. 11) — Unnormalized tightness threshold when $\epsilon \in (0, 1)$**:
    - *Discrepancy*: Definition 12 requires $\underline{\alpha}(K_\delta) > 1 - \delta$ for all $\delta \in (0, 1]$ (`IsLowerProbSetTight`), and Lemma 13 asserts that for every $\epsilon \in [0, 1)$, $\Gamma_R(\underline{P}, \underline{Q})$ is tight iff $\Gamma(P, Q)$ is tight. However, every $\underline{\alpha} = (1 - \epsilon)\alpha \in \Gamma_R(\underline{P}, \underline{Q})$ satisfies $\underline{\alpha}(K) \le 1 - \epsilon$, so for $\epsilon \in (0, 1)$ and $\delta \in (0, \epsilon]$ no compact set $K_\delta$ can satisfy $\underline{\alpha}(K_\delta) > 1 - \delta$ (in Lemma 13's proof, $\gamma = \epsilon + (1-\epsilon)\delta \in (\epsilon, 1]$ omits $(0, \epsilon]$).

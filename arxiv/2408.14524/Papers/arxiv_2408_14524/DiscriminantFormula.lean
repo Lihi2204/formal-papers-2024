@@ -38,7 +38,7 @@ the source preprint.
 
 ## Formalization Notes
 
-In `arXiv:2408.14524v1`, the displayed discriminant formula `\label{E1}` (lines 149–153; repeated
+In `arXiv:2408.14524v2`, the displayed discriminant formula `\label{E1}` (lines 149–153; repeated
 in lines 287–294 and 472–478) writes `+ \sum_{i=0}^{\lfloor (n-3)/2 \rfloor} [...]` inside the
 outer `(-1)^{(n+2)(n-1)/2}[...]` bracket and places `-(1 + (-1)^n) ...` outside that bracket.
 Both terms appear with `-` inside the outer sign bracket (`discr_quadrinomial`), and evaluating

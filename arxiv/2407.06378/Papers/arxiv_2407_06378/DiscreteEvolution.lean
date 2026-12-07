@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John E. Gough, Nina H. Amini, "An Exact
-   Formula for Quantum Entropy Production along Quantum Trajectories", arXiv:2407.06378 (v1),
+   Formula for Quantum Entropy Production along Quantum Trajectories", arXiv:2407.06378 (v2),
    https://arxiv.org/abs/2407.06378. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import TauCeti.LinearAlgebra.Matrix.Trace.Partial
 # Discrete-Time Quantum State Evolution and Multi-Ancilla Dilation
 
 Formalization of Section 2.1 (`main.tex`, ll. 183–257) of John E. Gough and Nina H. Amini, *An
-Exact Formula for Quantum Entropy Production along Quantum Trajectories* (`arXiv:2407.06378v1`),
+Exact Formula for Quantum Entropy Production along Quantum Trajectories* (`arXiv:2407.06378v2`),
 establishing the discrete-time repeated-interaction and repeated-measurement quantum trajectory
 model on `Matrix s s ℂ` with bundled `QuantumChannel` and `QuantumInstrument` bridges:
 

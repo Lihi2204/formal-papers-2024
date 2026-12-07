@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michela Mancini, John A. Christian, "On the
-   Intersection of Two Conics", arXiv:2403.08953, https://arxiv.org/abs/2403.08953v1. Original
+   Intersection of Two Conics", arXiv:2403.08953, https://arxiv.org/abs/2403.08953v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -65,7 +65,7 @@ Corresponds to `template.tex`, Section 4.1 (lines 370--601) and Section 4.2 (lin
 
 ## Formalization Notes
 
-Statement discrepancy in `arXiv:2403.08953v1`, Section 4.2 (line 607): the printed matrix for
+Statement discrepancy in `arXiv:2403.08953v2`, Section 4.2 (line 607): the printed matrix for
 $\mathbf{C}_1$ has $(1, 0)$ entry `672` instead of `72` (an apparent typographical insertion of
 `6` before `72`), violating conic matrix symmetry and failing incidence of the stated tangency
 point $\mathbf{p}_1 = [\sqrt{2}, -\sqrt{2}, 1]^\top$ (`erratum_sec42_matrix_entry_672`).

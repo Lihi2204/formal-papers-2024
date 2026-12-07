@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Legacci, Panayotis Mertikopoulos,
    Bary Pradelski, "A geometric decomposition of finite games: Convergence vs. recurrence under
-   exponential weights", arXiv:2405.07224, https://arxiv.org/abs/2405.07224v1. Original paper
+   exponential weights", arXiv:2405.07224, https://arxiv.org/abs/2405.07224v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 # Primitives, Effective Coordinates, and Payoff Fields
 
 This module sets up the mixed strategy spaces, effective "corner-of-cube" coordinates, multilinear
-extensions, and individual/effective payoff fields for `arXiv:2405.07224v1`.
+extensions, and individual/effective payoff fields for `arXiv:2405.07224v2`.
 
 ## Main results
 

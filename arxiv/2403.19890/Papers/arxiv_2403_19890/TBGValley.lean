@@ -316,14 +316,14 @@ section ValleyTheorem
 variable {nkx nky : ℕ} [NeZero nkx] [NeZero nky]
 
 /-- Classification of valleyful, spinless chiral TBG-2 Hartree-Fock ground states at half-filling:
-under `GridAssumption` and `∃ k₀ : KGrid nkx nky, k₀ ≠ -k₀`, the Hartree-Fock ground states are
-precisely the translation-invariant states with constant diagonal block `U P₀ U†`, where
-`U ∈ U(2) × U(2)` (`valleySymGroup U₁ U₂`) and
-`P₀ ∈ {diag(1,0,0,1), diag(1,1,0,0), diag(0,1,1,0)}`. -/
+under `GridAssumption` and the sharp non-degenerate grid condition `1 < nkx * nky`
+(`¬(nkx = 1 ∧ nky = 1)`), the Hartree-Fock ground states are precisely the translation-invariant
+states with constant diagonal block `U P₀ U†`, where `U ∈ U(2) × U(2)` (`valleySymGroup U₁ U₂`)
+and `P₀ ∈ {diag(1,0,0,1), diag(1,1,0,0), diag(0,1,1,0)}`. -/
 theorem tbg2_valley_ground_states (Z : TBG2ZeroMode)
     (V : CoulombPotential (tbgValleyBloch Z nkx nky).toFlatBandSystem)
     (hGrid : (tbgValleyBloch Z nkx nky).toFlatBandSystem.GridAssumption)
-    (hk0 : ∃ k₀ : KGrid nkx nky, k₀ ≠ -k₀)
+    (hnt : 1 < nkx * nky)
     (P : Matrix (ModeIndex 2 nkx nky) (ModeIndex 2 nkx nky) ℂ) :
     IsHFGroundState (tbgValleyBloch Z nkx nky).toFlatBandSystem V P ↔
       IsTranslationInvariant P ∧
@@ -338,11 +338,18 @@ theorem tbg2_valley_ground_states (Z : TBG2ZeroMode)
       if (![true, false, false, true] : Fin 4 → Bool) m then sqNormC(tbgBlochGrid Z nkx nky k r)
       else sqNormC(tbgBlochGrid Z nkx nky k (-r)) := by
     intro k r; rw [tbgValleyBloch_pairProduct]; congr 1; ext m; fin_cases m <;> rfl
+  have hff (k' : KGrid nkx nky) (q' : ℤ × ℤ) :
+      S.formFactorGrid k' q' = Matrix.diagonal fun m ↦
+        if (![true, false, false, true] : Fin 4 → Bool) m then
+          (tbgSpinlessBloch Z nkx nky).toFlatBandSystem.formFactorGrid k' q' 0 0
+        else (tbgSpinlessBloch Z nkx nky).toFlatBandSystem.formFactorGrid k' q' 1 1 := by
+    rw [show S.formFactorGrid k' q' = _ from tbgValleyBloch_formFactor_eq Z nkx nky k' q']
+    congr 1; ext m; fin_cases m <;> rfl
   constructor
   · intro hP
     obtain ⟨htrans, kstar, hchern⟩ :=
-      tbg_translation_invariant_and_chern_comm Z (tbgValleyBloch Z nkx nky)
-        ![true, false, false, true] hpair hP hGrid hk0
+      tbg_translation_invariant_and_chern_comm_of_nontrivial Z (tbgValleyBloch Z nkx nky)
+        ![true, false, false, true] hpair hff hP hGrid hnt
     have hcomm_chern : chernOpValley * block P kstar kstar -
         block P kstar kstar * chernOpValley = 0 := by
       ext m n

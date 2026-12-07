@@ -1,21 +1,23 @@
 # Applications of Multiscale Hierarchical Decomposition to Blind Deconvolution
 
-Lean 4 formalization of the analytical results in **Tobias Wolf, Stefan Kindermann, Elena Resmerita, and Luminita Vese**, *Applications of multiscale hierarchical decomposition to blind deconvolution* (`arXiv:2409.08734v1`).
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the analytical results in **Tobias Wolf, Stefan Kindermann, Elena Resmerita, and Luminita Vese**, *Applications of multiscale hierarchical decomposition to blind deconvolution* (`arXiv:2409.08734v5`).
 
 ## Formalization Notes
 
-The following three minor typographical and statement discrepancies were noted in the compiled LaTeX source (`ex_article.tex`) of Tobias Wolf, Stefan Kindermann, Elena Resmerita, and Luminita Vese, *Applications of multiscale hierarchical decomposition to blind deconvolution* (`arXiv:2409.08734v1`, 2025-08-20). None affects the main convergence theorems or the existence of real-valued Sobolev MHDM sequences with positive semi-definite kernel iterates.
+The following three minor typographical and statement discrepancies were noted in the compiled LaTeX source (`ex_article.tex`) of Tobias Wolf, Stefan Kindermann, Elena Resmerita, and Luminita Vese, *Applications of multiscale hierarchical decomposition to blind deconvolution* (`arXiv:2409.08734v5`, 2025-08-20). None affects the main convergence theorems or the existence of real-valued Sobolev MHDM sequences with positive semi-definite kernel iterates.
 
 ### 1. Phase-Alignment Condition in Lemma 3.7(ii)
 
-- **Source location**: `arXiv:2409.08734v1`, Section 3 (`ex_article.tex`, line 413, item (ii) of Lemma 3.7).
+- **Source location**: `arXiv:2409.08734v5`, Section 3 (`ex_article.tex`, line 413, item (ii) of Lemma 3.7).
 - **Note**: Item (ii) states that the optimal increments $(\hat u_{n+1}, \hat k_{n+1})$ satisfy $\mathrm{sgn}(\hat u_{n+1}) = \mathrm{sgn}(\hat f)$ everywhere on $\mathbb{R}^2$, whereas its proof (line 416) checks the invariant on the cumulative iterates $\hat U_n(x)$, namely $\overline{\hat f(x)}\hat U_n(x) \in [0, \infty)$ and $(\overline{\hat f(x)}\hat U_n(x))\hat K_n(x) \le |\hat f(x)|^2$ from Theorem 3.5. Whenever $0 < |\hat f(x)| \le \sqrt{a_0(x) b_0(x)}$, the initial Burger–Scherzer increment vanishes ($\hat u_0(x) = 0$) so $\mathrm{sgn}(\hat u_0(x)) = 0 \ne \mathrm{sgn}(\hat f(x))$ (and similarly $\mathrm{sgn}(\hat u_{n+1}(x)) = 0 \ne \mathrm{sgn}(\hat f(x))$ at any step where the optimal increment vanishes).
 - **Lean witness**: `burgerScherzerU_sgn_counterexample` (`Papers/arxiv_2409_08734/PointwiseCore.lean`) exhibits a vanishing initial increment $\hat u_0(x) = 0$ at $a_0 = b_0 = 1$ and $z = 1 \ne 0$, where $0 < |z| \le \sqrt{a_0 b_0}$ holds while $\mathrm{sgn}(\hat u_0) = 0 \ne 1 = \mathrm{sgn}(z)$ (and the same condition $0 < |\hat f(x)| \le \sqrt{a_1(x) b_1(x)} \le \sqrt{a_0(x) b_0(x)}$ yields $\hat u_1(x) = 0$ for $n = 0$).
 - **Amended statements**: `pointwiseIter_properties` (`Papers/arxiv_2409_08734/PointwiseAnalysis.lean`) and `exists_real_sobolev_mhdmSequence` (`Papers/arxiv_2409_08734/SobolevIteration.lean`), which establish the cumulative invariant $\overline{\hat f(x)}\hat U_n(x) \in [0, \infty)$ and $(\overline{\hat f(x)}\hat U_n(x))\hat K_n(x) \le |\hat f(x)|^2$ for all $n \in \mathbb{N}_0$ and all $x \in \mathbb{R}^2$.
 
 ### 2. Sobolev Weight Exponent in Equation (3.14)
 
-- **Source location**: `arXiv:2409.08734v1`, Section 3 (`ex_article.tex`, line 374, Eq. (3.14)).
+- **Source location**: `arXiv:2409.08734v5`, Section 3 (`ex_article.tex`, line 374, Eq. (3.14)).
 - **Note**: Substituting $q_{n+1}^*$ into Eq. (3.12) ($p + p_n = \frac{a_{n+1} p_n + z(\bar q + \bar q_n)}{|q + q_n|^2 + a_{n+1}}$, where $a_{n+1} = \lambda_{n+1}\Delta^r$ from Eq. (3.8)) is printed as
   $$\hat U_{n+1} = \frac{(\lambda_{n+1}\Delta^s)\hat U_n + \hat f \hat K_{n+1}}{|\hat K_{n+1}|^2 + \lambda_{n+1}\Delta^s},$$
   printing the kernel Sobolev exponent $\Delta^s$ in place of the image Sobolev exponent $\Delta^r$. When $r \ne s$ and $\Delta(x) > 1$, the printed formula violates the first-order optimality condition Eq. (3.10).
@@ -24,7 +26,7 @@ The following three minor typographical and statement discrepancies were noted i
 
 ### 3. Weight Index in the Degree-5 Critical Polynomial (Equations (3.15)–(3.16))
 
-- **Source location**: `arXiv:2409.08734v1`, Section 3 (`ex_article.tex`, lines 428–436, Eqs. (3.15) and (3.16)).
+- **Source location**: `arXiv:2409.08734v5`, Section 3 (`ex_article.tex`, lines 428–436, Eqs. (3.15) and (3.16)).
 - **Note**: Clearing denominators in Eq. (3.11) after substituting Eq. (3.13) mixes the previous-step weight $a_n$ into the $(a_{n+1} z \bar p_n + |z|^2(q + q_n))$ factor and the resulting cubic and quadratic $(q + q_n)$ coefficients:
   $$2 a_n b_{n+1}(q + q_n)^3 + \bigl[2 a_{n+1}\mathrm{Re}(\bar p_n z) - a_n z \bar p_n - 2 a_n b_{n+1} q_n\bigr](q + q_n)^2,$$
   whereas exact algebra with $a_{n+1}$ throughout yields
@@ -37,7 +39,7 @@ The following three minor typographical and statement discrepancies were noted i
 - **Title**: *Applications of multiscale hierarchical decomposition to blind deconvolution*
 - **Author(s)**: Tobias Wolf, Stefan Kindermann, Elena Resmerita, Luminita Vese
 - **Copyright**: Copyright © 2025 Tobias Wolf, Stefan Kindermann, Elena Resmerita, Luminita Vese (retained under CC BY 4.0).
-- **Source**: [https://arxiv.org/abs/2409.08734](https://arxiv.org/abs/2409.08734) (`arXiv:2409.08734v1`, posted 2025-08-20; arXiv `math.NA`)
+- **Source**: [https://arxiv.org/abs/2409.08734](https://arxiv.org/abs/2409.08734) (`arXiv:2409.08734v5`, posted 2025-08-20; arXiv `math.NA`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2409_08734.lean` and `Papers/arxiv_2409_08734/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -57,7 +59,7 @@ All formalized definitions and theorems are proved in **standard Lean axioms** (
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2409.08734v1`) | Lean Module | Key Declarations |
+| Paper Section (`arXiv:2409.08734v5`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Umbrella export | `Papers/arxiv_2409_08734.lean` | Re-exports all seven modules below |
 | §1 Introduction (eqs. (1.3)–(1.8)) & §2 Convergence properties and stopping rule (Theorem 2.1, eq. (2.2), Theorem 2.2) | `Papers/arxiv_2409_08734/VariationalMHDM.lean` | `convL2`, `convL2_scale_inv`, `exists_convL2_add_ne`, `indicatorPenalty`, `dataFidelity`, `unconstrainedFidelity`, `mhdmInitialObj`, `mhdmStepObj`, `mhdmSubstObj`, `isMHDMStepMin_iff_isMHDMSubstMin`, `IsMHDMSequence`, `mhdm_residual_antitone_noiseFree`, `mhdm_residual_le_noiseFree`, `discrepancyIndex`, `discrepancyIndex_eq_max_add_one`, `mhdm_residual_antitone_noisy`, `mhdm_residual_le_noisy`, `mhdm_discrepancy_residual_tendsto_zero`, `mhdm_discrepancy_trueResidual_tendsto_zero` |
@@ -68,4 +70,4 @@ All formalized definitions and theorems are proved in **standard Lean axioms** (
 | §3 Real-valued Sobolev MHDM sequences, mean constraints & convergence (Lemma 3.7, eq. (3.17), joint witness) | `Papers/arxiv_2409_08734/SobolevIteration.lean` | `sobolev_step_conj_symm`, `exists_real_sobolev_mhdmSequence`, `sobolev_step_phase_psi_invariance`, `meanImageConstraint`, `meanKernelConstraint`, `fourier_zero_eq_integral`, `ae_eq_of_eq_on_compl_singleton`, `sobolev_mhdm_noiseFree_convergence`, `sobolev_mhdm_noisy_convergence`, `exists_nontrivial_sobolev_mhdm_witness` |
 | §4.1 Discretization and Implementation (eq. (4.1), zero-frequency mean constraints) | `Papers/arxiv_2409_08734/Discretization.lean` | `discreteWeight`, `discreteSobolevNormSq`, `discreteSobolevNormSq_zero_order`, `discreteSobolevNormSq_sub_le`, `discreteConv2D`, `dft2D_discreteConv2D`, `discreteSpatialObj`, `discreteFourierObj`, `discreteSpatialObj_eq_inv_mul_discreteFourierObj`, `discreteSpatialObj_eq_inv_mul_sum_pointwiseObj`, `discreteInitialU`, `discreteInitialK`, `isPointwiseMin_discreteInitial`, `discreteStepU`, `discreteStepK`, `discreteCumU`, `discreteCumK`, `discreteStep_step_properties`, `discreteStep_hermitian`, `discrete_mean_constraints_iff_zero_freq`, `discrete_zero_freq_increment_iff`, `discrete_witness_two_by_two` |
 
-See `## Formalization Notes` for three minor typographical and statement discrepancies noted during formalization of `arXiv:2409.08734v1`.
+See `## Formalization Notes` for three minor typographical and statement discrepancies noted during formalization of `arXiv:2409.08734v5`.

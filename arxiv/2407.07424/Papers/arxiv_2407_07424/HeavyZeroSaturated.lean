@@ -26,19 +26,19 @@ Mortada and Olivier Togni,
 
 ## Main declarations
 
-* `isPackingColorable_fig4LeftGraph`, `isPackingColorable_fig4RightGraph`: Figure 4 (`\label{Fig1}`,
-  `main.tex` lines 476–525).
-* `three_vertex_at_most_one_two_neighbor_of_min_counterexample_122222`: Claim 3.1 (`\label{cl3.1}`,
-  `main.tex` lines 456–461).
-* `isPackingColorable_one_two_five_of_isHeavySaturatedSubcubic_zero`: Theorem 3 (`\label{thm5}`,
-  `main.tex` lines 451–474).
+* `isPackingColorable_fig4LeftGraph`, `isPackingColorable_fig4RightGraph`: Figure 4 (`main.tex`
+  lines 476–525).
+* `three_vertex_at_most_one_two_neighbor_of_min_counterexample_122222`: Claim 6 (`main.tex`
+  lines 456–458).
+* `isPackingColorable_one_two_five_of_isHeavySaturatedSubcubic_zero`: Theorem 3 (`main.tex`
+  lines 451–474).
 
 ## Formalization Notes
 
 None for Section 3.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_07424
 
@@ -73,7 +73,7 @@ private lemma card_pair_union_subtype_le {V : Type*} [DecidableEq V]
   have := Finset.card_le_two (a := a) (b := b)
   have := card_subtype_le p S; omega
 
-/-- Figure 4 left (`\label{Fig1}`, `arXiv:2407.07424`) admits a `[1, 2, 2, 2, 2, 2]`-packing
+/-- Figure 4 left (`arXiv:2407.07424`) admits a `[1, 2, 2, 2, 2, 2]`-packing
 coloring (using only the first five colors). -/
 theorem isPackingColorable_fig4LeftGraph :
     fig4LeftGraph.IsPackingColorable [1, 2, 2, 2, 2, 2] :=
@@ -81,7 +81,7 @@ theorem isPackingColorable_fig4LeftGraph :
     isPackingColoring_one_two_five_of_no_short_walks
       (by rw [fig4LeftGraph_def]; decide) (by rw [fig4LeftGraph_def]; decide)⟩
 
-/-- Figure 4 right (`\label{Fig1}`, `arXiv:2407.07424`) admits a `[1, 2, 2, 2, 2, 2]`-packing
+/-- Figure 4 right (`arXiv:2407.07424`) admits a `[1, 2, 2, 2, 2, 2]`-packing
 coloring (using only the first five colors). -/
 theorem isPackingColorable_fig4RightGraph :
     fig4RightGraph.IsPackingColorable [1, 2, 2, 2, 2, 2] :=
@@ -1261,7 +1261,7 @@ private lemma iso_fig4RightGraph_of_indep_clique {n : ℕ} {H : SimpleGraph (Fin
     hnbr_u5.trans (finset_triple_eq_of_iff fun _ ↦ or3_bca),
     hnbr_y0, hnbr_w7, hnbr_w8, hnbr_w9, hnbr_w10, hnbr_y2, hnbr_y3]
 
-/-- **Theorem 3** (`\label{thm5}`, `arXiv:2407.07424`): Every finite `(3, 0)`-saturated subcubic
+/-- **Theorem 3** (`arXiv:2407.07424`, Section 3): Every finite `(3, 0)`-saturated subcubic
 graph is `[1, 2, 2, 2, 2, 2]`-packing colorable. -/
 theorem isPackingColorable_one_two_five_of_isHeavySaturatedSubcubic_zero
     {V : Type*} [Finite V] {G : SimpleGraph V} (hG : IsHeavySaturatedSubcubic G 0) :

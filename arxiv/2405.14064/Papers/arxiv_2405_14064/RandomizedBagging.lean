@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jake A. Soloff, Rina Foygel Barber, Rebecca Willett, "Building a stable classifier with the
-inflated argmax", arXiv:2405.14064 (v1), https://arxiv.org/abs/2405.14064. Original paper
+inflated argmax", arXiv:2405.14064 (v2), https://arxiv.org/abs/2405.14064. Original paper
 copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -23,7 +23,7 @@ import TauCeti.Probability.Moments.Chebyshev
 # Extension to Randomized Base Learning Algorithms (Appendix B)
 
 Formalizes the randomized base-learner bagging extensions from Appendix B of Soloff, Barber, and
-Willett (`arXiv:2405.14064v1`).
+Willett (`arXiv:2405.14064v2`).
 
 ## Main declarations
 
@@ -40,10 +40,10 @@ Willett (`arXiv:2405.14064v1`).
 
 ## Source correspondence
 
-Source: `arXiv:2405.14064v1` (`src/appendix.tex`).
+Source: `arXiv:2405.14064v2` (`src/appendix.tex`).
 
-- Appendix B (`\label{sec:random}`, randomized extensions of Definition 6, Theorem 7, and
-  Theorem 5): `randBootstrapBagging`, `randSubbagging`, `hasRandTailStability_randBootstrapBagging`,
+- Appendix B (`sec:random`, randomized extensions of Definition 7, Theorem 8, and
+  Theorem 6): `randBootstrapBagging`, `randSubbagging`, `hasRandTailStability_randBootstrapBagging`,
   `hasRandTailStability_randSubbagging`,
   `hasRandSelectionStability_inflatedArgmax_randBootstrapBagging`,
   `hasRandSelectionStability_inflatedArgmax_randSubbagging`,
@@ -55,7 +55,7 @@ Source: `arXiv:2405.14064v1` (`src/appendix.tex`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Finset
 open scoped BigOperators RealInnerProductSpace
@@ -68,7 +68,7 @@ section RandomizedBagging
 
 /-- Derandomized bootstrap bagging applied seedwise to a randomized base learning algorithm
 $\mathcal{A}(\mathcal{D}; \xi)(x)$. -/
-noncomputable def randBootstrapBagging {𝒳 Ω : Type*} {L : ℕ}
+@[expose] noncomputable def randBootstrapBagging {𝒳 Ω : Type*} {L : ℕ}
     (A : ∀ m : ℕ, (Fin m → 𝒳 × Fin L) → 𝒳 → Ω → Convexity.StdSimplex ℝ (Fin L))
     (m n : ℕ) (D : Fin n → 𝒳 × Fin L) (x : 𝒳) (ω : Ω) : Convexity.StdSimplex ℝ (Fin L) :=
   bootstrapBagging (fun k D' x' ↦ A k D' x' ω) m n D x
@@ -83,7 +83,7 @@ theorem randBootstrapBagging_def {𝒳 Ω : Type*} {L : ℕ}
 
 /-- Derandomized subbagging applied seedwise to a randomized base learning algorithm
 $\mathcal{A}(\mathcal{D}; \xi)(x)$. -/
-noncomputable def randSubbagging {𝒳 Ω : Type*} {L : ℕ}
+@[expose] noncomputable def randSubbagging {𝒳 Ω : Type*} {L : ℕ}
     (A : ∀ m : ℕ, (Fin m → 𝒳 × Fin L) → 𝒳 → Ω → Convexity.StdSimplex ℝ (Fin L))
     (m n : ℕ) (D : Fin n → 𝒳 × Fin L) (x : 𝒳) (ω : Ω) : Convexity.StdSimplex ℝ (Fin L) :=
   subbagging (fun k D' x' ↦ A k D' x' ω) m n D x

@@ -1,14 +1,16 @@
-# Bounding the Optimal Number of Policies for Robust $K$-Adaptability (`arXiv:2409.12630v2`)
+# Bounding the Optimal Number of Policies for Robust $K$-Adaptability (`arXiv:2409.12630v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Jannis Kurtz, *"Bounding the Optimal Number of Policies for Robust
-K-Adaptability"* (`arXiv:2409.12630v2`, 2025-09-03).
+K-Adaptability"* (`arXiv:2409.12630v3`, 2025-09-03).
 
 ## Source & Attribution
 
 - **Title**: *Bounding the Optimal Number of Policies for Robust K-Adaptability*
 - **Author(s)**: Jannis Kurtz
 - **Copyright**: Copyright © 2025 Jannis Kurtz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.12630 (`arXiv:2409.12630v2`); arXiv math.OC
+- **Source**: https://arxiv.org/abs/2409.12630 (`arXiv:2409.12630v3`); arXiv math.OC
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,24 +18,24 @@ K-Adaptability"* (`arXiv:2409.12630v2`, 2025-09-03).
 ## Scope
 
 All definitions, lemmas, propositions, theorems, corollaries, examples, remarks, and algorithmic
-guarantees in Sections 2–5 of `arXiv:2409.12630v2` (`main.tex`) are
+guarantees in Sections 2–5 of `arXiv:2409.12630v3` (`main.tex`) are
 formalized inside `namespace Papers.arxiv_2409_12630` under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), reusing existing `PaperLib` optimization,
 hyperplane-arrangement, and complexity foundations with zero external megatheorems and zero open
 conjectures.
 
-Seven compiled statement discrepancies in `arXiv:2409.12630v2` (Section 3 `ex:bound_k_tight_objective`
+Seven compiled statement discrepancies in `arXiv:2409.12630v3` (Section 3 Example 4
 unboundedness without $\xi \ge 0$; Section 4.1 Tightness Example 1 sign typo, non-recourse-stability
 of half-open intervals, and sharp threshold $k^* = n_y$; Tightness Example 2 missing $^{n_\xi}$
-exponent and sharp threshold $k^* = n_y(n_\xi - 1)$; `ex:rhs-number-of-values` literal equality;
+exponent and sharp threshold $k^* = n_y(n_\xi - 1)$; Example 22 literal equality;
 Capital Budgeting constraint missing $\frac{1}{2}$ factor on $\Phi$; Section 5.1 explicit vs.
 implicit $0\text{--}1$ ILP representation; and Section 5.2 unconstrained threshold $v^*$) are
 accompanied by standard-Lean-axiom counterexamples/disproofs and sharp repaired theorems in
 [Formalization Notes](#formalization-notes).
 
-Figure 2 (`\label{fig:recourse_stable_regions}`, `ex:plot_recourse-stable_regions`) is formalized in
-`ConstraintRegions.lean`. Numerical evaluation tables and empirical benchmark plots (Table 1
-`\label{tbl:values_facility_location}`, Figure 1 `\label{fig:approximation_guarantee}`, and the
+Figure 2 (Example 14, `main.tex:521–534`) is formalized in
+`ConstraintRegions.lean`. Numerical evaluation tables and empirical benchmark plots (Table 1,
+Figure 1, and the
 Section 5.2 experimental runtime/bound plots Figures 3–4) are computational illustrations rather than
 mathematical theorems and are outside the theorem scope (while the underlying uniform-demand CFL
 bound and Algorithm 1 theoretical guarantees are proved in full).
@@ -42,12 +44,11 @@ bound and Algorithm 1 theoretical guarantees are proved in full).
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers/arxiv_2409_12630.lean` | Public umbrella module re-exporting all nine paper modules. |
 | `Papers/arxiv_2409_12630/Defs.lean` | Euclidean and integer carriers (`EuclidVec`, `intToEuclid`, `setDiam`, `finite_of_isBounded_intToEuclid`), Calafiore--Campi support theorem (`calafioreCampi_card_supportConstraints_le`) and epigraph Helly bridge (`exists_subset_isMinOn_concave_epigraph`), `(2RO)` / `(k-ARO)`, `(2RO-C)` / `(k-ARO-C)`, `AffineConstrSystem`, recourse stability (`IsRecourseStable`, `feasibleSecondStageOn`), and DDID, Capital Budgeting, and Capacitated Facility Location structures. |
-| `Papers/arxiv_2409_12630/ObjectiveUncertainty.lean` | Section 3 exact policy bound `k ≥ n_ξ + 1` (`isTwoStageOptimal_iff_isKAdaptOptimal_of_ge_succ`), linear-transform rank reduction (`isTwoStageOptimal_iff_isKAdaptOptimal_of_matrix_rank`), `ex:bound_k_tight_objective` counterexample (`ex_tight_unbounded_counterexample`) and repaired simplex tightness (`ex_tight_simplex_opt_eq`, `ex_tight_simplex_opt_sub_one_eq`), DDID concavity/Hoffman-Lipschitz continuity and `k = n_ξ + 1` bound (`ddid_isTwoStageOptimal_iff_isKAdaptOptimal`), Capital Budgeting example (`cb_objective_kAdapt_exact`), and logarithmic approximation bound (`kAdaptOptVal_sub_le_log`) with additive corollary (`kAdaptOptVal_le_twoStageOptVal_add_of_ge`). |
+| `Papers/arxiv_2409_12630/ObjectiveUncertainty.lean` | Section 3 exact policy bound `k ≥ n_ξ + 1` (`isTwoStageOptimal_iff_isKAdaptOptimal_of_ge_succ`), linear-transform rank reduction (`isTwoStageOptimal_iff_isKAdaptOptimal_of_matrix_rank`), Example 4 counterexample (`ex_tight_unbounded_counterexample`) and repaired simplex tightness (`ex_tight_simplex_opt_eq`, `ex_tight_simplex_opt_sub_one_eq`), DDID concavity/Hoffman-Lipschitz continuity and `k = n_ξ + 1` bound (`ddid_isTwoStageOptimal_iff_isKAdaptOptimal`), Capital Budgeting example (`cb_objective_kAdapt_exact`), and logarithmic approximation bound (`kAdaptOptVal_sub_le_log`) with additive corollary (`kAdaptOptVal_le_twoStageOptVal_add_of_ge`). |
 | `Papers/arxiv_2409_12630/ConstraintUncertainty.lean` | Section 4 `EReal` order/feasibility bridges, general recourse-stable cover bound `min (R * (n_ξ + 1)) |Y|` (`isTwoStageConstrOptimal_iff_isKAdaptConstrOptimal_of_cover`), uncertainty-independent objective improvement `min R |Y|` (`isTwoStageConstrOptimal_iff_isKAdaptConstrOptimal_of_obj_indep`), and `k = 1` equivalence for constraint-wise uncertainty with fixed recourse (`isConstrWiseTwoStageOptimal_iff_isConstrWiseKAdaptOptimal_one`). |
-| `Papers/arxiv_2409_12630/ConstraintRegions.lean` | Section 4.1 hyperplane family (`hyperplaneSet`), `maxHyperplaneCount` ($\eta$), Buck rank-quotient cover bounds (`sum_choose_le_three_mul_pow`, `exists_recourseStable_cover_of_isConstrFeasible`, `exists_recourseStable_cover_of_fixedRecourse`), general, fixed-recourse, and $\omega$-rank policy bounds (`isTwoStageConstrOptimal_iff_isKAdaptConstrOptimal_of_randomRecourse`, `..._of_fixedRecourse`, `..._of_maxFixedRecourseRank`), and Example / Figure 2 recourse-stable regions (`exPlotD1_isRecourseStable`–`exPlotD3_isRecourseStable`, `exPlot_hyperplaneSet_ncard`). |
-| `Papers/arxiv_2409_12630/ConstraintRegionsApps.lean` | Section 4.1 4-step integer hyperplane counting (`fourStep_maxHyperplaneCount_le`), mixed-integer row-wise bounds (`rowWise_maxHyperplaneCount_le`), `ex:rhs-number-of-values` equality disproof (`exRhs_literal_equality_disproof`) and sharp/paper bounds (`rhsBox_maxHyperplaneCount_le_sharp`), hyperplane-exclusion remark (`hyperplaneSet_ncard_le_of_compact_interval`), Capital Budgeting `1/2`-factor disproof (`cbConstrLiteralWrong_disproof`) and policy bounds (`cbConstr_twoStage_eq_kAdapt`), and Capacitated Facility Location rank/hyperplane/cover/policy bounds (`cfl_exists_recourseStable_cover`, `cfl_twoStage_eq_kAdapt`, `cfl_uniformDemand_kAdapt`). |
+| `Papers/arxiv_2409_12630/ConstraintRegions.lean` | Section 4.1 hyperplane family (`hyperplaneSet`), `maxHyperplaneCount` ($\eta$), Buck rank-quotient cover bounds (`sum_choose_le_three_mul_pow`, `exists_recourseStable_cover_of_isConstrFeasible`, `exists_recourseStable_cover_of_fixedRecourse`), general, fixed-recourse, and $\omega$-rank policy bounds (`isTwoStageConstrOptimal_iff_isKAdaptConstrOptimal_of_randomRecourse`, `..._of_fixedRecourse`, `..._of_maxFixedRecourseRank`), and Example 14 / Figure 2 recourse-stable regions (`exPlotD1_isRecourseStable`–`exPlotD3_isRecourseStable`, `exPlot_hyperplaneSet_ncard`). |
+| `Papers/arxiv_2409_12630/ConstraintRegionsApps.lean` | Section 4.1 4-step integer hyperplane counting (`fourStep_maxHyperplaneCount_le`), mixed-integer row-wise bounds (`rowWise_maxHyperplaneCount_le`), Example 22 equality disproof (`exRhs_literal_equality_disproof`) and sharp/paper bounds (`rhsBox_maxHyperplaneCount_le_sharp`), hyperplane-exclusion remark (`hyperplaneSet_ncard_le_of_compact_interval`), Capital Budgeting `1/2`-factor disproof (`cbConstrLiteralWrong_disproof`) and policy bounds (`cbConstr_twoStage_eq_kAdapt`), and Capacitated Facility Location rank/hyperplane/cover/policy bounds (`cfl_exists_recourseStable_cover`, `cfl_twoStage_eq_kAdapt`, `cfl_uniformDemand_kAdapt`). |
 | `Papers/arxiv_2409_12630/ConstraintApprox.lean` | Section 4.1 tightness Example 1 disproofs (`tightEx1_sign_typo_disproof`, `tightEx1_halfOpen_not_isRecourseStable_of_ge_two`, `tightEx1_kAdapt_ny_eq_zero`) and sharp threshold (`tightEx1_sharp_threshold`), tightness Example 2 repaired domain and threshold `k^* = n_y(n_ξ - 1)` (`tightEx2_twoStage_eq`, `tightEx2_kAdapt_mul_eq`, `tightEx2_kAdapt_lt_mul_gt`), and the constraint-uncertainty approximation bound (`kAdaptConstrOptVal_mul_le_twoStageConstrOptVal_add_log`, `kAdaptConstrOptVal_le_twoStageConstrOptVal_add_log_of_ge`). |
 | `Papers/arxiv_2409_12630/FiniteUncertainty.lean` | Section 5.1 explicit finite `(2RO-C)`/`(k-ARO-C)` encoding (`ExplicitFiniteKROInstance`), Euclidean embedding (`twoStageConstrOptVal_explicitFinite`, `kAdaptConstrOptVal_explicitFinite`), and unconditional $\mathrm{NP}$-completeness via Set Cover (`kEquivLanguage_inNP`, `polyTimeManyOneReducible_setCover_kEquiv`, `kEquivLanguage_isNPComplete`). |
 | `Papers/arxiv_2409_12630/FiniteUncertaintyImplicit.lean` | Implicit $0\text{--}1$ ILP finite-uncertainty representation (`ImplicitILPKROInstance`) and $\mathrm{coNP}$-hardness reduction from `zeroOneILPLanguageᶜ` (`polyTimeManyOneReducible_zeroOneILPCompl_kEquivImplicit`, `forall_compl_inNP_reducible_kEquivImplicit`). |
@@ -56,7 +57,7 @@ bound and Algorithm 1 theoretical guarantees are proved in full).
 ## Formalization Notes
 
 This document records compiled mathematical discrepancies observed in Jannis Kurtz,
-*"Bounding the Optimal Number of Policies for Robust K-Adaptability"*, `arXiv:2409.12630v2`
+*"Bounding the Optimal Number of Policies for Robust K-Adaptability"*, `arXiv:2409.12630v3`
 (`main.tex`), together with their Lean 4 counterexamples and
 repaired statements. All disproofs and repaired theorems are proved under standard Lean axioms.
 
@@ -81,7 +82,7 @@ repaired statements. All disproofs and repaired theorems are proved under standa
   $\mathrm{opt}(n_\xi) < \mathrm{opt}(n_\xi - 1)$ for $n_\xi \ge 2$ (`ex_tight_simplex_strict_gap`)
   in `Papers/arxiv_2409_12630/ObjectiveUncertainty.lean`.
 
-### 2. Tightness Example 1 for `\label{rem:bound_k_constraint_rank}` (`main.tex`, lines 592–619)
+### 2. Tightness Example 1 for Remark 19 (`main.tex`, lines 592–619)
 
 Three discrepancies appear in the first tightness example of Section 4.1:
 
@@ -145,7 +146,7 @@ Three discrepancies appear in the first tightness example of Section 4.1:
   \beta_l^i = (2 u^\top |b_l^i| + 1) \ \forall i \in [n_\xi], \quad \beta_l^0 = 2(u^\top |b_l| + 1)
   $$
   for the quantities $\beta_l^i = \max_{y \in \mathcal{Y}} y^\top b_l^i - \min_{y \in \mathcal{Y}} y^\top b_l^i + 1$
-  of `\eqref{eq:eta_procedure_betai_definition}`.
+  of Eq. (7) (`main.tex:659`).
 - **Discrepancy on genuine carriers**: Because $0 \le y \le u$, for any $y_1, y_2 \in \mathcal{Y}$ we
   have $y_1^\top b - y_2^\top b \le u^\top |b|$, so $\beta_l^i \le u^\top |b_l^i| + 1$ and
   $\beta_l^0 \le u^\top |b_l| + 1$ (without the factor of $2$, and without doubling $+1$ in
@@ -166,7 +167,7 @@ Three discrepancies appear in the first tightness example of Section 4.1:
 - **Compiled statement**: Section 2.2 (`main.tex:156`) defines project costs as
   $c_i(\xi) = \bigl(1 + \frac{1}{2} \Phi_i^\top \xi\bigr) c_i^0$ and the second-stage feasible set
   as $\mathcal{Y}(x, \xi) = \{ y \in \{0, 1\}^n : c(\xi)^\top (x + y) \le B,\ x + y \le e \}$.
-  Equation `\eqref{eq:constraint_capital_budgeting}` (`main.tex:688`) omits the $\frac{1}{2}$ factor
+  Equation (8) (`main.tex:687–688`) omits the $\frac{1}{2}$ factor
   on $\Phi$, writing
   $$
   \sum_{j=1}^{\rho} \left( \sum_{i=1}^n c_i^0 (x_i + y_i) \Phi_{ij} \right) \xi_j \le B - \sum_{i=1}^n c_i^0 (x_i + y_i),
@@ -177,7 +178,7 @@ Three discrepancies appear in the first tightness example of Section 4.1:
 - **Discrepancy on genuine carriers**: Omitting $\frac{1}{2}$ changes the feasible set of the budget
   constraint. For $n = \rho = 1$, $c_1^0 = 1$, $\Phi_{11} = 2$, $B = 2$, $x_1 = 1$, $y_1 = 0$, and
   $\xi_1 = 1 \in [-1, 1]$, we have $c(\xi)(x_1 + y_1) = (1 + \frac{1}{2} \cdot 2 \cdot 1) \cdot 1 = 2 \le B$
-  and $x_1 + y_1 \le 1$, whereas `\eqref{eq:constraint_capital_budgeting}` requires
+  and $x_1 + y_1 \le 1$, whereas Eq. (8) requires
   $2 \le 2 - 1 = 1$. Moreover, clearing the $\frac{1}{2}$ denominator by multiplying by $2$ (for
   integer $c^0, \Phi, 2B$) scales the $x_i + y_i$ bounds: enforcing $x_i + y_i \le 1$ yields
   $\eta \le (4 \sum |c_i^0| + 1) \prod_j (4 \sum |c_i^0 \Phi_{ij}| + 1)$, whereas without
@@ -194,12 +195,12 @@ Three discrepancies appear in the first tightness example of Section 4.1:
   `cbConstr_reward_twoStage_eq_kAdapt`, and `cbConstr_obj_indep_twoStage_eq_kAdapt`
   (`ConstraintRegionsApps.lean`).
 
-### 6. Input Representation in `\label{thm:np-completeness}` (`main.tex`, lines 819–845)
+### 6. Input Representation in Theorem 29 (`main.tex`, lines 819–845)
 
 - **Compiled statement**: Defines the $k$-equivalence problem without specifying whether the feasible
   sets $\mathcal{X}, \mathcal{Y}$ and finite uncertainty set $\mathcal{U}$ are encoded explicitly as
-  finite tables or implicitly by linear/integer inequalities, and states in Theorem
-  `\label{thm:np-completeness}` (`main.tex:840–842`) that *"The $k$-equivalence problem is
+  finite tables or implicitly by linear/integer inequalities, and states in
+  Theorem 29 (`main.tex:840–842`) that *"The $k$-equivalence problem is
   NP-complete, even if the uncertainty only appears in the objective function."*
 - **Representation discrepancy**: When $\mathcal{X}$, $\mathcal{Y}$, and $\mathcal{U}$ are encoded
   explicitly as finite tables (`ExplicitFiniteKROInstance`), $k$-equivalence is indeed unconditionally
@@ -218,7 +219,7 @@ Three discrepancies appear in the first tightness example of Section 4.1:
 
 ### 7. Unconstrained Threshold $v^*$ in Section 5.2 (`main.tex`, line 854)
 
-- **Compiled statement**: For the no-first-stage min-max-min problem `\eqref{eq:min-max-min}`, line 854
+- **Compiled statement**: For the no-first-stage min-max-min problem Eq. (9) (`main.tex:849`), line 854
   writes the optimal `(2RO-C)` value as
   $$
   v^* := \max_{\xi \in \mathcal{U}} \min_{y \in \mathcal{Y}} g(y, \xi),

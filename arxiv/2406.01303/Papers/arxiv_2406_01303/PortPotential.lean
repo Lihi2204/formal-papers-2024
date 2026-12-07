@@ -73,27 +73,29 @@ systems"* (`arXiv:2406.01303v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 4.1 (`\eqref{eq:pH}`, lines 421--496): `blockMatrix`, `blockMatrix_skewSymmetric`,
-  `blockMatrix_posSemidef_zero`, `TimeVaryingPortPotential`, `linearPortPotential`,
-  `grad_directSum`, `antiderivCurve`.
-- Section 4.2 (`\eqref{eq:metriplectic}` and `\eqref{eq:port-GENERIC}`, lines 501--585):
-  `blockMatrix_posSemidef_iff`, `PosSemidef.fst_of_blockMatrix`,
-  `PosSemidef.snd_of_blockMatrix`, `PosSemidef.snd_transpose_of_blockMatrix`,
-  `TimeVaryingPortPotential`, `antiderivCurve`.
+- Section 4.1 (Eq. (4.1), `Behavioural_arxiv.tex:421-496`): `blockMatrix`,
+  `blockMatrix_skewSymmetric`, `blockMatrix_posSemidef_zero`, `TimeVaryingPortPotential`,
+  `linearPortPotential`, `grad_directSum`, `antiderivCurve`.
+- Section 4.2 (Eqs. (4.2) and (4.4), `Behavioural_arxiv.tex:501-585`): `blockMatrix_posSemidef_iff`,
+  `PosSemidef.fst_of_blockMatrix`, `PosSemidef.snd_of_blockMatrix`,
+  `PosSemidef.snd_transpose_of_blockMatrix`, `TimeVaryingPortPotential`, `antiderivCurve`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
+
+namespace Papers.arxiv_2406_01303
 
 namespace Dynamics
 
 open scoped Matrix
 
 /-- The `i`-th coordinate partial derivative of a scalar field on `Fin n → ℝ`. -/
-noncomputable def partialDeriv {n : ℕ} (i : Fin n) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def partialDeriv {n : ℕ} (i : Fin n) (f : (Fin n → ℝ) → ℝ)
+    (x : Fin n → ℝ) : ℝ :=
   fderiv ℝ f x (Pi.single i 1)
 
 /-- Definitional unfolding of `Dynamics.partialDeriv`. -/
@@ -101,7 +103,7 @@ theorem partialDeriv_apply {n : ℕ} (i : Fin n) (f : (Fin n → ℝ) → ℝ) (
     partialDeriv i f x = fderiv ℝ f x (Pi.single i 1) := rfl
 
 /-- The coordinate gradient of a scalar field on `Fin n → ℝ`. -/
-noncomputable def grad {n : ℕ} (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
+@[expose] noncomputable def grad {n : ℕ} (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ partialDeriv i f x
 
 /-- Definitional unfolding of `Dynamics.grad`. -/
@@ -183,8 +185,6 @@ theorem dotProduct_mulVec_eq_zero_of_mulVec_eq_zero {n : ℕ} {J : Matrix (Fin n
 
 end Dynamics
 
-namespace Papers.arxiv_2406_01303
-
 open CategoryTheory
 open scoped Matrix
 
@@ -192,7 +192,7 @@ open scoped Matrix
 
 /-- Concatenate vectors $x \in \mathbb{R}^n$ and $z \in \mathbb{R}^m$ into
 $(x, z) \in \mathbb{R}^{n+m}$. -/
-def joinVec {n m : ℕ} (x : Fin n → ℝ) (z : Fin m → ℝ) : Fin (n + m) → ℝ :=
+@[expose] def joinVec {n m : ℕ} (x : Fin n → ℝ) (z : Fin m → ℝ) : Fin (n + m) → ℝ :=
   Fin.append x z
 
 /-- Definitional unfolding of `joinVec`. -/
@@ -200,7 +200,7 @@ theorem joinVec_def {n m : ℕ} (x : Fin n → ℝ) (z : Fin m → ℝ) :
     joinVec x z = Fin.append x z := rfl
 
 /-- Project $(x, z) \in \mathbb{R}^{n+m}$ onto its first $n$ coordinates. -/
-def fstVec {n m : ℕ} (ξ : Fin (n + m) → ℝ) : Fin n → ℝ :=
+@[expose] def fstVec {n m : ℕ} (ξ : Fin (n + m) → ℝ) : Fin n → ℝ :=
   fun i ↦ ξ (Fin.castAdd m i)
 
 /-- Definitional unfolding of `fstVec`. -/
@@ -213,7 +213,7 @@ theorem fstVec_apply {n m : ℕ} (ξ : Fin (n + m) → ℝ) (i : Fin n) :
     fstVec ξ i = ξ (Fin.castAdd m i) := rfl
 
 /-- Project $(x, z) \in \mathbb{R}^{n+m}$ onto its last $m$ coordinates. -/
-def sndVec {n m : ℕ} (ξ : Fin (n + m) → ℝ) : Fin m → ℝ :=
+@[expose] def sndVec {n m : ℕ} (ξ : Fin (n + m) → ℝ) : Fin m → ℝ :=
   fun j ↦ ξ (Fin.natAdd n j)
 
 /-- Definitional unfolding of `sndVec`. -/
@@ -445,7 +445,7 @@ theorem isC1TimeVaryingODESol_joinVec_iff {n m : ℕ} {τ : ContInterval}
 
 /-- Block matrix on $\mathbb{R}^{n+m}$ assembled from four blocks $M_{11}, M_{12}, M_{21}, M_{22}$
 via `finSumFinEquiv`. -/
-def blockMatrix {n m : ℕ}
+@[expose] def blockMatrix {n m : ℕ}
     (M₁₁ : Matrix (Fin n) (Fin n) ℝ) (M₁₂ : Matrix (Fin n) (Fin m) ℝ)
     (M₂₁ : Matrix (Fin m) (Fin n) ℝ) (M₂₂ : Matrix (Fin m) (Fin m) ℝ) :
     Matrix (Fin (n + m)) (Fin (n + m)) ℝ :=
@@ -815,8 +815,8 @@ theorem ext_apply {m : ℕ} {τ : ContInterval} {P Q : TimeVaryingPortPotential 
   ext ⟨t, z⟩; exact h t z
 
 /-- Spatial gradient $\nabla_z P(t, z)$ of a time-varying port potential. -/
-noncomputable def spatialGrad {m : ℕ} {τ : ContInterval} (P : TimeVaryingPortPotential m τ)
-    (t : Set.Icc (0 : ℝ) τ.val) (z : Fin m → ℝ) : Fin m → ℝ :=
+@[expose] noncomputable def spatialGrad {m : ℕ} {τ : ContInterval}
+    (P : TimeVaryingPortPotential m τ) (t : Set.Icc (0 : ℝ) τ.val) (z : Fin m → ℝ) : Fin m → ℝ :=
   Dynamics.grad (fun w ↦ P.toFun (t, w)) z
 
 /-- Definitional unfolding of `TimeVaryingPortPotential.spatialGrad`. -/
@@ -833,8 +833,8 @@ theorem continuous_spatialGrad_comp {m : ℕ} {τ : ContInterval}
 
 /-- Bundled continuous curve $t \mapsto \nabla_z P(t, \zeta(t))$ for
 $\zeta \in \mathcal{C}([0, \tau], \mathbb{R}^m)$. -/
-noncomputable def spatialGradCurve {m : ℕ} {τ : ContInterval} (P : TimeVaryingPortPotential m τ)
-    (ζ : ContCurve m τ) : ContCurve m τ where
+@[expose] noncomputable def spatialGradCurve {m : ℕ} {τ : ContInterval}
+    (P : TimeVaryingPortPotential m τ) (ζ : ContCurve m τ) : ContCurve m τ where
   toFun t := P.spatialGrad t (ζ t)
   continuous_toFun := P.continuous_spatialGrad_comp ζ.continuous_toFun
 
@@ -874,7 +874,7 @@ end TimeVaryingPortPotential
 
 /-- Time-varying linear port potential $(t, z) \mapsto u(t) \cdot z$ induced by a continuous
 control curve $u \in \mathcal{C}([0, \tau], \mathbb{R}^m)$. -/
-def linearPortPotential {m : ℕ} {τ : ContInterval} (u : ContCurve m τ) :
+@[expose] def linearPortPotential {m : ℕ} {τ : ContInterval} (u : ContCurve m τ) :
     TimeVaryingPortPotential m τ where
   toFun p := u p.1 ⬝ᵥ p.2
   continuous_toFun := by
@@ -930,8 +930,8 @@ namespace TimeVaryingPortPotential
 /-- Gauge-normalized time-and-space restriction of a port potential $P$ along a morphism
 $s : \tau_0 \to \tau_1$ in $\mathbf{Int}$ and spatial translation $c \in \mathbb{R}^m$, defined by
 $(t, z) \mapsto P(t + s.\mathrm{offset}, z + c) - P(t + s.\mathrm{offset}, c)$. -/
-noncomputable def shiftGauge {m : ℕ} {τ₁ τ₀ : ContInterval} (s : τ₀ ⟶ τ₁) (c : Fin m → ℝ)
-    (P : TimeVaryingPortPotential m τ₁) : TimeVaryingPortPotential m τ₀ where
+@[expose] noncomputable def shiftGauge {m : ℕ} {τ₁ τ₀ : ContInterval} (s : τ₀ ⟶ τ₁)
+    (c : Fin m → ℝ) (P : TimeVaryingPortPotential m τ₁) : TimeVaryingPortPotential m τ₀ where
   toFun p :=
     P.toFun (⟨p.1.1 + s.offset, s.add_offset_mem_Icc p.1.2⟩, p.2 + c) -
       P.toFun (⟨p.1.1 + s.offset, s.add_offset_mem_Icc p.1.2⟩, c)
@@ -1016,7 +1016,9 @@ theorem shiftGauge_comp {m : ℕ} {τ₂ τ₁ τ₀ : ContInterval} (f : τ₀ 
     (c₁ c₂ : Fin m → ℝ) (P : TimeVaryingPortPotential m τ₂) :
     (P.shiftGauge g c₁).shiftGauge f c₂ = P.shiftGauge (f ≫ g) (c₂ + c₁) := by
   refine ext_apply fun t z ↦ ?_
-  simp only [shiftGauge_toFun, contInterval_comp_offset, add_assoc]
+  rw [(P.shiftGauge g c₁).shiftGauge_toFun, P.shiftGauge_toFun, P.shiftGauge_toFun,
+    P.shiftGauge_toFun]
+  simp only [contInterval_comp_offset, add_assoc]
   ring
 
 /-- Locality for gauge-normalized time-varying port potentials: two potentials on $[0, t]$ whose
@@ -1240,7 +1242,7 @@ end TimeVaryingPortPotential
 
 /-- Integral antiderivative curve $t \mapsto \int_0^t v(w)\,\mathrm{d}w$ on $[0, \tau]$ for a
 continuous curve $v \in \mathcal{C}([0, \tau], \mathbb{R}^m)$. -/
-noncomputable def antiderivCurve {m : ℕ} {τ : ContInterval} (v : ContCurve m τ)
+@[expose] noncomputable def antiderivCurve {m : ℕ} {τ : ContInterval} (v : ContCurve m τ)
     (t : Set.Icc (0 : ℝ) τ.val) : Fin m → ℝ :=
   fun j ↦ ∫ w in (0 : ℝ)..t.1, v (Set.projIcc 0 τ.val τ.nonneg w) j
 

@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Harald Hanche-Olsen and Helge Holden,
-"The Aubin-Lions-Dubinskii theorems on compactness in Bochner spaces", arXiv:2402.07308 (v1),
+"The Aubin-Lions-Dubinskii theorems on compactness in Bochner spaces", arXiv:2402.07308 (v2),
 https://arxiv.org/abs/2402.07308 (published in Pure and Applied Functional Analysis, Vol. 9,
 No. 5, pp. 1133-1144, 2024). Original paper copyright (c) 2024 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Convex.TotallyBounded
 
 This module formalizes the interpolation inequalities and Chen–Jüngel–Liu compactness theorem
 from Section 1 of Harald Hanche-Olsen and Helge Holden, *"The Aubin–Lions–Dubinskiĭ theorems on
-compactness in Bochner spaces"* (`arXiv:2402.07308v1`):
+compactness in Bochner spaces"* (`arXiv:2402.07308v2`):
 
 1. **Aubin–Lions inequality** (Lions 1961): for normed spaces `X ↪ B ↪ Y` with `X ↪ B` compact
    and `B ↪ Y` continuous, `‖v‖_B ≤ ε ‖v‖_X + η ‖v‖_Y` for all `v ∈ X`.
@@ -51,7 +51,7 @@ compactness in Bochner spaces"* (`arXiv:2402.07308v1`):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.07308v1`), Section 1:
+Corresponds to `main.tex` (`arXiv:2402.07308v2`), Section 1:
 * Lines 139–146 (`\begin{lemma*}[Aubin–Lions inequality]`) — `aubinLions_inequality`.
 * Lines 206–215 (`\begin{lemma*}[Aubin--Lions–Dubinski\u{\i} inequality]`) —
   `aubinLionsDubinskii_inequality`.

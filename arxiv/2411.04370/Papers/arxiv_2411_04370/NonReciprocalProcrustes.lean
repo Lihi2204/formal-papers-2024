@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Bruno Clerckx, "Non-Reciprocal
    Beyond Diagonal RIS: Multiport Network Models and Performance Benefits in Full-Duplex
-   Systems", arXiv:2411.04370 (v1), https://arxiv.org/abs/2411.04370v1. Original paper copyright
+   Systems", arXiv:2411.04370 (v2), https://arxiv.org/abs/2411.04370v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Matrix.PosDef
 
 /-!
-# Non-Reciprocal BD-RIS Unitary Procrustes Design (`arXiv:2411.04370v1`)
+# Non-Reciprocal BD-RIS Unitary Procrustes Design (`arXiv:2411.04370v2`)
 
 This module formalizes Section IV.D and the Appendix of Hongyu Li and Bruno Clerckx,
 *Non-Reciprocal Beyond Diagonal RIS: Multiport Network Models and Performance Benefits in
-Full-Duplex Systems* (`arXiv:2411.04370v1`), under standard Lean axioms:
+Full-Duplex Systems* (`arXiv:2411.04370v2`), under standard Lean axioms:
 
 1. **Target and incident channel matrices** (Eqs. (41a)–(41b)):
    `targetMatrixSS`, `targetMatrixNoSS`, and `incidentMatrix`, together with column formulas and

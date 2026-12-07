@@ -21,14 +21,14 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 # Anisotropic Gaussian Smoothing Adam (AGS-Adam): Algorithm and Inner-Product Recurrence
 
 Algorithmic trajectory definition, preconditioned direction bounds, and unrolled expected
-gradient-direction inner-product lower bound (Lemma C.1) for Anisotropic Gaussian Smoothing Adam
-(AGS-Adam) on `EuclideanSpace ℝ (Fin d)`.
+gradient-direction inner-product lower bound (Lemma D.1, `main.tex:1605`) for Anisotropic Gaussian
+Smoothing Adam (AGS-Adam) on `EuclideanSpace ℝ (Fin d)`.
 
 ## Main declarations
 
 * `Papers.arxiv_2411_11747.AgsAdamState`: iterate state `(x, m, v)` of AGS-Adam.
 * `Papers.arxiv_2411_11747.adamDir`: coordinatewise preconditioned direction `m / √(v + eps)`.
-* `Papers.arxiv_2411_11747.agsadamIter`: stochastic trajectory of Algorithm `\ref{alg:agsadam}`.
+* `Papers.arxiv_2411_11747.agsadamIter`: stochastic trajectory of Algorithm 3 (`main.tex:620`).
 * `Papers.arxiv_2411_11747.norm_adamDir_le`,
   `Papers.arxiv_2411_11747.inner_self_adamDir_ge`,
   `Papers.arxiv_2411_11747.norm_adamDir_sub_adamDir_le`: deterministic direction bounds.
@@ -41,8 +41,8 @@ gradient-direction inner-product lower bound (Lemma C.1) for Anisotropic Gaussia
 
 From `main.tex` (`arXiv:2411.11747v1`), Section 5 and Appendix D:
 
-* `\label{alg:agsadam}`: `AgsAdamState`, `adamDir`, `agsadamIter`.
-* `\label{lem:adam_lemma19}`: `agsadam_theta_succ_ge`, `agsadam_inner_prod_lower_bound`.
+* Algorithm 3 (`main.tex:620`): `AgsAdamState`, `adamDir`, `agsadamIter`.
+* Lemma D.1 (`main.tex:1605`): `agsadam_theta_succ_ge`, `agsadam_inner_prod_lower_bound`.
 -/
 
 public section
@@ -255,6 +255,17 @@ def agsadamIter (S : ℕ → Matrix (Fin d) (Fin d) ℝ)
   | t + 1 => agsadamStep (S t) f (beta t) (theta t) eps (eta t) (ω t)
       (agsadamIter S f beta theta eps eta x0 ω t)
 
+/-- Definitional equation for `agsadamIter`. -/
+lemma agsadamIter_def (S : ℕ → Matrix (Fin d) (Fin d) ℝ)
+    (f : Fin K → EuclideanSpace ℝ (Fin d) → ℝ)
+    (beta theta : ℕ → ℝ) (eps : ℝ) (eta : ℕ → ℝ)
+    (x0 : EuclideanSpace ℝ (Fin d)) (ω : ℕ → Fin K) (t : ℕ) :
+    agsadamIter S f beta theta eps eta x0 ω t = match t with
+      | 0 => { x := x0, m := 0, v := 0 }
+      | k + 1 => agsadamStep (S k) f (beta k) (theta k) eps (eta k) (ω k)
+          (agsadamIter S f beta theta eps eta x0 ω k) := by
+  cases t <;> rfl
+
 @[simp]
 lemma agsadamIter_zero (S : ℕ → Matrix (Fin d) (Fin d) ℝ)
     (f : Fin K → EuclideanSpace ℝ (Fin d) → ℝ) (beta theta : ℕ → ℝ) (eps : ℝ) (eta : ℕ → ℝ)
@@ -428,6 +439,22 @@ def agsadamTheta (hK : 1 ≤ K) (S : ℕ → Matrix (Fin d) (Fin d) ℝ)
       let gradfBar := fun y ↦ (K : ℝ)⁻¹ • ∑ k : Fin K, gradf k y
       ∫ ω, ⟪gaussianSmoothGrad (S n) gradfBar (st ω n).x,
         adamDir (st ω (n + 1)).m (st ω (n + 1)).v eps⟫ ∂P
+
+/-- Definitional equation for `agsadamTheta`. -/
+lemma agsadamTheta_def (hK : 1 ≤ K) (S : ℕ → Matrix (Fin d) (Fin d) ℝ)
+    (f : Fin K → EuclideanSpace ℝ (Fin d) → ℝ)
+    (gradf : Fin K → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (beta theta : ℕ → ℝ) (eps : ℝ) (eta : ℕ → ℝ)
+    (x0 : EuclideanSpace ℝ (Fin d)) (n : ℕ) :
+    agsadamTheta hK S f gradf beta theta eps eta x0 n = match n with
+      | 0 => 0
+      | k + 1 =>
+          ∫ ω, ⟪gaussianSmoothGrad (S k) (fun y ↦ (K : ℝ)⁻¹ • ∑ j : Fin K, gradf j y)
+              (agsadamIter S f beta theta eps eta x0 ω k).x,
+            adamDir (agsadamIter S f beta theta eps eta x0 ω (k + 1)).m
+              (agsadamIter S f beta theta eps eta x0 ω (k + 1)).v eps⟫
+            ∂(unifSampleMeasure K hK) := by
+  cases n <;> rfl
 
 @[simp]
 lemma agsadamTheta_zero (hK : 1 ≤ K) (S : ℕ → Matrix (Fin d) (Fin d) ℝ)

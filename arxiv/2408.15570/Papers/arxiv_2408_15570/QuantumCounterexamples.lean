@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Suruga, "Direct sum theorems beyond
-   query complexity", arXiv:2408.15570, https://arxiv.org/abs/2408.15570, DOI:
+   query complexity", arXiv:2408.15570v1, https://arxiv.org/abs/2408.15570, DOI:
    https://doi.org/10.1109/ISIT63088.2025.11195428. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Papers.arxiv_2408_15570.QuantumCombDefs
 # Stochastic and Quantum Counterexamples to Problem-Independent Zero-Error Thresholds
 
 Zero-`sorry` counterexamples under standard Lean axioms for Section 3 (`Results.tex:127–160`) of
-Daiki Suruga, *Direct sum theorems beyond query complexity* (`arXiv:2408.15570`):
+Daiki Suruga, *Direct sum theorems beyond query complexity* (`arXiv:2408.15570v1`):
 
 ## Main results
 
@@ -49,7 +49,7 @@ open scoped ComplexOrder ENNReal Kronecker NNReal
 /-! ### Part 1: Counterexamples to Problem-Independent Thresholds in `Thm_direct_sum_expec_0` -/
 
 /-- **Counterexample to problem-independent threshold in `Thm_direct_sum_expec_0(i)` (`C = D`)**
-(`Results.tex:130–136`, `arXiv:2408.15570`): for any `m ≥ 1`, at
+(`Results.tex:130–136`, `arXiv:2408.15570v1`): for any `m ≥ 1`, at
 `ε = 1 / (4 * (2 : ℝ) ^ (2 * m)) < min(99 / 100, μ_min ^ 2)`, `noisyRevealDistProblem m` satisfies
 all standing hypotheses (`|Θ| = 2^m < ∞`, non-trivial uniform prior, `[P_D, 0] ≠ ∅`), yet
 `D̄([P_D, 0]) = m` while `D̄([P_D^1, ε]) ≤ 1`. Hence no universal `c > 0` satisfies
@@ -99,7 +99,7 @@ theorem not_thm_direct_sum_expec_0_d :
   linarith
 
 /-- **Counterexample to problem-independent threshold in `Thm_direct_sum_expec_0(ii)` (`C = R`)**
-(`Results.tex:138–143`, `arXiv:2408.15570`). -/
+(`Results.tex:138–143`, `arXiv:2408.15570v1`). -/
 theorem not_thm_direct_sum_expec_0_r :
     ¬∃ c : ℝ, 0 < c ∧ ∀ (m : ℕ) [NeZero m]
       (hη0 : 0 < (1 : ℝ) / (256 * (2 : ℝ) ^ (2 * m)))
@@ -137,7 +137,7 @@ theorem not_thm_direct_sum_expec_0_r :
   nlinarith
 
 /-- **Counterexample to problem-independent threshold in `Thm_direct_sum_expec_0(i)` (`C = QD`)**
-(`Results.tex:130–136`, `arXiv:2408.15570`). -/
+(`Results.tex:130–136`, `arXiv:2408.15570v1`). -/
 theorem not_thm_direct_sum_expec_0_qd :
     ¬∃ c : ℝ, 0 < c ∧ ∀ (m : ℕ) [NeZero m] (hη0 : 0 < (1 : ℝ) / (4 * (2 : ℝ) ^ (2 * m)))
       (hη1 : (1 : ℝ) / (4 * (2 : ℝ) ^ (2 * m)) < 1),
@@ -182,7 +182,7 @@ theorem not_thm_direct_sum_expec_0_qd :
   exact hle.trans hj_le
 
 /-- **Counterexample to problem-independent threshold in `Thm_direct_sum_expec_0(ii)` (`C = QR`)**
-(`Results.tex:138–143`, `arXiv:2408.15570`). -/
+(`Results.tex:138–143`, `arXiv:2408.15570v1`). -/
 theorem not_thm_direct_sum_expec_0_qr :
     ¬∃ c : ℝ, 0 < c ∧ ∀ (m : ℕ) [NeZero m]
       (hη0 : 0 < (1 : ℝ) / (256 * (2 : ℝ) ^ (2 * m)))
@@ -1460,7 +1460,7 @@ theorem hybridRotZDistProblem_witness (B : ℕ) [NeZero B] :
   exact ⟨hnontriv, hfeas0, hmin, oneQueryZTree_spec (128 * B), hybridRotZ_zero_error_cost_ge B⟩
 
 /-- **Refutation of the Quantum (`QD`) Zero-Error Direct-Sum Claim in `Cor_direct_sum_worst`**
-(`Results.tex:150–159`, `arXiv:2408.15570`): there is no universal positive constant `c > 0` such
+(`Results.tex:150–159`, `arXiv:2408.15570v1`): there is no universal positive constant `c > 0` such
 that for every finite-`Θ` quantum distributional problem `P_{QD}` with non-trivial prior satisfying
 `μ_min > 1 / 10` and `[P_{QD}, 0] ≠ ∅`, `c · QD̄([P_{QD}, 0]) ≤ QD([P_{QD}^1, 1 / 100])`. -/
 theorem not_cor_direct_sum_worst_zero_qd :

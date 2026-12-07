@@ -28,7 +28,7 @@ Jin and Ren, *Confidence on the Focal: Conformal Prediction with Selection-Condi
      `scpPredictionSet`, deterministic JOMI prediction set
      `jomiPredictionSet`, and randomized JOMI prediction set
      `jomiRandPredictionSet`.
-2. **Connection to Mondrian Conformal Prediction** (`\label{app:MCP}`, `appendix.tex:104-160`):
+2. **Connection to Mondrian Conformal Prediction** (Appendix A.2, `appendix.tex:104-160`):
    - `mcpRefSet` and `mcpPredictionSet`, proving that for `m = 1` and a
      permutation-equivariant binary classifier whose test label depends on the test covariate and
      calibration pairs, the JOMI reference set and prediction set coincide with MCP.
@@ -58,15 +58,16 @@ Jin and Ren, *Confidence on the Focal: Conformal Prediction with Selection-Condi
 
 ## Source correspondence
 
-- `\label{eq:vanilla_conformal}` (`general.tex:29-32`): `scpPredictionSet`.
-- `\label{fig:swap}` (`general.tex:100-190`): `swapCalib`, `swapTest`, `swapSelection`.
-- `\label{eq:def_hat_Rj}` (`general.tex:201-204`): `refSet`.
-- `\label{eq:PI_cond}` (`general.tex:213-216`): `jomiPredictionSet`.
-- `\label{eq:PI_cond_rand}` (`general.tex:223-230`): `jomiRandStat`, `jomiRandPredictionSet`.
-- `\label{app:MCP}`, `\label{eq:mcp_ref_set}` (`appendix.tex:104-160`): `mcpRefSet`,
+- Section 3.1, split conformal prediction (`general.tex:29-32`): `scpPredictionSet`.
+- Section 3.2, calibration-test swap (`general.tex:100-190`): `swapCalib`, `swapTest`,
+  `swapSelection`.
+- Section 3.2, JOMI reference set (`general.tex:201-204`): `refSet`.
+- Section 3.2, deterministic JOMI (`general.tex:213-216`): `jomiPredictionSet`.
+- Section 3.2, randomized JOMI (`general.tex:223-230`): `jomiRandStat`, `jomiRandPredictionSet`.
+- Appendix A.2, Mondrian Conformal Prediction (`appendix.tex:104-160`): `mcpRefSet`,
   `mcpPredictionSet`, `refSet_eq_mcpRefSet`, `jomiPredictionSet_eq_mcpPredictionSet`.
-- `general.tex:248-250`: `IsCalibPermInvariant`, `IsCondExchangeableAt`.
-- `\label{eq:iid_conf_pval}` (`implementation.tex:200-207`): `conformalPValue`.
+- Section 3.3 (`general.tex:248-250`): `IsCalibPermInvariant`, `IsCondExchangeableAt`.
+- Section 4.2, conformal p-value (`implementation.tex:200-207`): `conformalPValue`.
 -/
 
 public section
@@ -99,7 +100,7 @@ theorem isCalibPermInvariant_iff (S : (Fin n → 𝒳 × 𝒴) → (Fin m → �
       ∀ (σ : Equiv.Perm (Fin n)) (dc : Fin n → 𝒳 × 𝒴) (dt : Fin m → 𝒳),
         S (dc ∘ σ) dt = S dc dt := Iff.rfl
 
-/-- **Split conformal prediction set** (`\label{eq:vanilla_conformal}`, `general.tex:28-31`):
+/-- **Split conformal prediction set** (Section 3.1, `general.tex:28-31`):
 `Ĉ_{α,n+j}^{SCP} = {y ∈ 𝒴 : V(X_{n+j}, y) ≤ Quantile(1 - α; {V_i}_{i=1}^n ∪ {+∞})}`. -/
 @[expose] def scpPredictionSet (V : 𝒳 → 𝒴 → ℝ) (dc : Fin n → 𝒳 × 𝒴) (dt : Fin m → 𝒳)
     (α : ℝ) (j : Fin m) : Set 𝒴 :=
@@ -171,8 +172,8 @@ theorem swapSelection_def (S : (Fin n → 𝒳 × 𝒴) → (Fin m → 𝒳) →
     (dc : Fin n → 𝒳 × 𝒴) (dt : Fin m → 𝒳) (i : Fin n) (j : Fin m) (y : 𝒴) :
     swapSelection S dc dt i j y = S (swapCalib dc dt i j y) (swapTest dc dt i j) := rfl
 
-/-- **JOMI reference set** `R̂_{n+j}(y)` (`\label{eq:def_hat_Rj}`, `general.tex:199-202`): the set
-of calibration indices `i ∈ [n]` such that after swapping unit `i` with test unit `n + j` at
+/-- **JOMI reference set** `R̂_{n+j}(y)` (Section 3.2, `general.tex:199-202`): the set of
+calibration indices `i ∈ [n]` such that after swapping unit `i` with test unit `n + j` at
 hypothesized outcome `y`, test unit `j` is selected and the swapped selection set belongs to the
 taxonomy `𝔖`. -/
 @[expose] noncomputable def refSet (S : (Fin n → 𝒳 × 𝒴) → (Fin m → 𝒳) → Finset (Fin m))
@@ -198,8 +199,7 @@ theorem mem_refSet_iff (S : (Fin n → 𝒳 × 𝒴) → (Fin m → 𝒳) → Fi
       j ∈ swapSelection S dc dt i j y ∧ swapSelection S dc dt i j y ∈ 𝔖 := by
   simp [refSet_def]
 
-/-- **Deterministic JOMI prediction set** `Ĉ_{α,n+j}` (`\label{eq:PI_cond}`,
-`general.tex:211-214`):
+/-- **Deterministic JOMI prediction set** `Ĉ_{α,n+j}` (Section 3.2, `general.tex:211-214`):
 `{y ∈ 𝒴 : V(X_{n+j}, y) ≤ Quantile(1 - α; {V_i}_{i ∈ R̂_{n+j}(y)} ∪ {+∞})}`. -/
 @[expose] def jomiPredictionSet (V : 𝒳 → 𝒴 → ℝ)
     (S : (Fin n → 𝒳 × 𝒴) → (Fin m → 𝒳) → Finset (Fin m))
@@ -240,7 +240,7 @@ theorem mem_jomiPredictionSet_iff_lt_mul (V : 𝒳 → 𝒴 → ℝ)
   exact coe_le_augmentedQuantile_iff (q := 1 - α) (by linarith) (by linarith)
     (refSet S 𝔖 dc dt j y) (fun i : Fin n ↦ V (dc i).1 (dc i).2) (V (dt j) y)
 
-/-- **Randomized JOMI tie-breaking statistic** (`\label{eq:PI_cond_rand}`, `general.tex:221-228`):
+/-- **Randomized JOMI tie-breaking statistic** (Section 3.2, `general.tex:221-228`):
 normalized strict-exceedance count plus `u`-weighted tie count over `refSet`. -/
 @[expose] noncomputable def jomiRandStat (V : 𝒳 → 𝒴 → ℝ)
     (S : (Fin n → 𝒳 × 𝒴) → (Fin m → 𝒳) → Finset (Fin m))
@@ -263,7 +263,7 @@ theorem jomiRandStat_def (V : 𝒳 → 𝒴 → ℝ)
           (Classical.decPred _) (refSet S 𝔖 dc dt j y)) : ℝ))) /
         (1 + (#(refSet S 𝔖 dc dt j y) : ℝ))) := rfl
 
-/-- **Randomized JOMI prediction set** `Ĉ_{α,n+j}^{rand}` (`\label{eq:PI_cond_rand}`,
+/-- **Randomized JOMI prediction set** `Ĉ_{α,n+j}^{rand}` (Section 3.2,
 `general.tex:221-228`). -/
 @[expose] def jomiRandPredictionSet (V : 𝒳 → 𝒴 → ℝ)
     (S : (Fin n → 𝒳 × 𝒴) → (Fin m → 𝒳) → Finset (Fin m))
@@ -295,8 +295,7 @@ section MondrianReduction
 variable {𝒳 𝒴 : Type*} {n : ℕ}
 
 /-- **Mondrian Conformal Prediction reference set** `\tilde{\mathcal{R}}(y)`
-(`\label{eq:mcp_ref_set}`, `appendix.tex:128-131`) for `m = 1` test unit and target category
-`k`. -/
+(Appendix A.2, `appendix.tex:128-131`) for `m = 1` test unit and target category `k`. -/
 @[expose] noncomputable def mcpRefSet {Κ : Type*}
     (K : (Fin (n + 1) → 𝒳 × 𝒴) → Fin (n + 1) → Κ)
     (k : Κ) (dc : Fin n → 𝒳 × 𝒴) (xTest : 𝒳) (y : 𝒴) : Finset (Fin n) :=
@@ -327,9 +326,9 @@ theorem mcpPredictionSet_def {Κ : Type*} (V : 𝒳 → 𝒴 → ℝ)
         augmentedQuantile (1 - α) (mcpRefSet K k dc xTest y)
           (fun i : Fin n ↦ V (dc i).1 (dc i).2)} := rfl
 
-/-- **Appendix A.2** (`\label{app:MCP}`, `appendix.tex:138-150`): when `m = 1` and `K` is a binary
-classifier equivariant under all permutations of `Fin (n + 1)` whose test label `K(d, (x, y))_{n+1}`
-is determined by `(d, x)` via the selection rule `S(d, x) = {0}` iff the test unit receives label
+/-- **Appendix A.2** (`appendix.tex:138-150`): when `m = 1` and `K` is a binary classifier
+equivariant under all permutations of `Fin (n + 1)` whose test label `K(d, (x, y))_{n+1}` is
+determined by `(d, x)` via the selection rule `S(d, x) = {0}` iff the test unit receives label
 `true`, the JOMI reference set `refSet S Set.univ dc dt 0 y` coincides identically with
 `mcpRefSet K true dc (dt 0) y`. -/
 theorem refSet_eq_mcpRefSet
@@ -385,7 +384,7 @@ section SharedPrimitives
 variable {Ω 𝒳 𝒴 : Type*} {n m : ℕ}
 
 /-- Augmented calibration-plus-test tuple `(Z_1, ..., Z_n, Z_{n+j}) : Fin (n + 1) → 𝒳 × 𝒴`
-(`intro.tex:365-366`, `appendix.tex:282-286`). -/
+(`general.tex:249, 292`, `appendix.tex:757`). -/
 @[expose] def augmentedTuple (dc : Fin n → 𝒳 × 𝒴) (zt : Fin m → 𝒳 × 𝒴) (j : Fin m) :
     Fin (n + 1) → 𝒳 × 𝒴 :=
   Fin.snoc dc (zt j)
@@ -404,8 +403,8 @@ theorem augmentedTuple_last (dc : Fin n → 𝒳 × 𝒴) (zt : Fin m → 𝒳 �
     augmentedTuple dc zt j (Fin.last n) = zt j := by
   simp [augmentedTuple_def]
 
-/-- Remaining test covariates `D_j^c = {X_{n+ℓ}}_{ℓ ∈ [m] \ {j}}` (`intro.tex:367-368`,
-`appendix.tex:283`). -/
+/-- Remaining test covariates `D_j^c = {X_{n+ℓ}}_{ℓ ∈ [m] \ {j}}` (`general.tex:250, 293`,
+`appendix.tex:758`). -/
 @[expose] def otherTestCovariates (zt : Fin m → 𝒳 × 𝒴) (j : Fin m) :
     {ℓ : Fin m // ℓ ≠ j} → 𝒳 :=
   fun ℓ ↦ (zt ℓ.1).1
@@ -538,9 +537,9 @@ theorem IsCondExchangeableAt.of_exchangeableFamily [MeasurableSpace Ω] [Measura
     exact Fin.lastCases (by simp) (fun i ↦ by simp) k
   rw [← hL, ← hR, hmap]
 
-/-- **Conformal p-value** `p_j` (`\label{eq:iid_conf_pval}`, `implementation.tex:200-207`) for
-testing `H_{j,0} : Y_{n+j} ≤ c_{n+j}` with selection score function `S : 𝒳 → ℝ → ℝ`, calibration
-tuples `((X_i, c_i), Y_i)`, and test covariate-threshold pairs `(X_{n+j}, c_{n+j})`:
+/-- **Conformal p-value** `p_j` (Section 4.2, `implementation.tex:200-207`) for testing
+`H_{j,0} : Y_{n+j} ≤ c_{n+j}` with selection score function `S : 𝒳 → ℝ → ℝ`, calibration tuples
+`((X_i, c_i), Y_i)`, and test covariate-threshold pairs `(X_{n+j}, c_{n+j})`:
 `p_j = (1 + ∑_{i ∈ [n]} 1{Ŝ_i ≥ Ŝ_{n+j}, Y_i ≤ c_i}) / (n + 1)` where `Ŝ_k = S(X_k, c_k)`. -/
 @[expose] noncomputable def conformalPValue (S : 𝒳 → ℝ → ℝ) (dc : Fin n → (𝒳 × ℝ) × ℝ)
     (dt : Fin m → 𝒳 × ℝ) (j : Fin m) : ℝ :=

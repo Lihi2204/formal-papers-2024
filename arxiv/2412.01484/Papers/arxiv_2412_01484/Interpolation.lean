@@ -24,8 +24,8 @@ This module completes the constructive proof of the Craig Interpolation Theorem 
 tableau calculus
 $\mathscr{TC}'(\mathsf{FOHL}^{\mathsf{F,P}}_{\lambda,\iota})$ with $@_{\bm{j}}\bot/\bot$
 (`CalculusVariant.tchflkPrimeAtBot`), together with its extension to elementary frame classes
-definable by nominal-free pure hybrid sentences (`\label{sec::Completeness}` and
-`\label{sec::Interpolation}`).
+definable by arbitrary (finite or infinite) sets of nominal-free pure hybrid sentences
+(`main.tex:717, 934`).
 
 ## Main declarations
 
@@ -36,14 +36,18 @@ definable by nominal-free pure hybrid sentences (`\label{sec::Completeness}` and
   $\{@_{\bm{j}}\varphi, \neg@_{\bm{j}}\psi\}$ with $\bm{j} \notin \mathrm{NOM}(\varphi) \cup
   \mathrm{NOM}(\psi)$.
 - `craig_interpolation`: Craig Interpolation Theorem for arbitrary `NoFreeBinders` formulas over
-  an infinite nominal
-  vocabulary.
+  an infinite nominal vocabulary.
 - `Papers.arxiv_2412_01484.craig_interpolation_sentence`: sentence specialization of Craig
   interpolation.
 - `Papers.arxiv_2412_01484.Form.IsPureHybrid`, `Papers.arxiv_2412_01484.FrameClass`,
   `Papers.arxiv_2412_01484.completeness_frameClass`,
-  `Papers.arxiv_2412_01484.craig_interpolation_frameClass`: completeness and Craig interpolation
-  extensions to frame classes definable by finitely many nominal-free pure hybrid sentences.
+  `Papers.arxiv_2412_01484.craig_interpolation_frameClass`: finite-list pure-hybrid frame-class
+  extensions via conjunction relativization.
+- `Papers.arxiv_2412_01484.completeness_frameClass_set`,
+  `Papers.arxiv_2412_01484.tabProofAx_tchflkPrimeAtBot_iff_validOnFrames`,
+  `Papers.arxiv_2412_01484.craig_interpolation_frameClass_set`: completeness, soundness-and-
+  completeness equivalence, and Craig interpolation for arbitrary sets of nominal-free pure hybrid
+  sentences via zero-premise axiom rules.
 
 ## Source correspondence
 
@@ -794,19 +798,41 @@ predicates, individual constants, free object variables, or nominals. -/
 def Form.IsPureHybrid (α : Form Pred Cons Nom) : Prop :=
   α.NoFreeBinders ∧ α.preds = ∅ ∧ α.consSet = ∅ ∧ α.fvars = ∅ ∧ α.noms = ∅
 
+lemma Form.isPureHybrid_iff (α : Form Pred Cons Nom) :
+    α.IsPureHybrid ↔
+      α.NoFreeBinders ∧ α.preds = ∅ ∧ α.consSet = ∅ ∧ α.fvars = ∅ ∧ α.noms = ∅ :=
+  Iff.rfl
+
 /-- Frame validity of $\alpha$ on a tense frame $F$. -/
 def FrameValid (F : TenseFrame.{u₁, u₂}) (α : Form Pred Cons Nom) : Prop :=
   ∀ (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom),
     M.frame = F → ∀ (v : Assignment M.frame) (t : M.frame.Time), Sat M t v α
+
+lemma frameValid_iff (F : TenseFrame.{u₁, u₂}) (α : Form Pred Cons Nom) :
+    FrameValid.{u, v, w, u₁, u₂} F α ↔
+      ∀ (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom),
+        M.frame = F → ∀ (v : Assignment M.frame) (t : M.frame.Time), Sat M t v α :=
+  by rfl
 
 /-- Semantic validity of $\varphi$ across a class of tense frames $K$. -/
 def ValidOnFrames (K : Set TenseFrame.{u₁, u₂}) (φ : Form Pred Cons Nom) : Prop :=
   ∀ (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom),
     M.frame ∈ K → ∀ (v : Assignment M.frame) (t : M.frame.Time), Sat M t v φ
 
+lemma validOnFrames_iff (K : Set TenseFrame.{u₁, u₂}) (φ : Form Pred Cons Nom) :
+    ValidOnFrames.{u, v, w, u₁, u₂} K φ ↔
+      ∀ (M : TenseModel.{u, v, w, u₁, u₂} Pred Cons Nom),
+        M.frame ∈ K → ∀ (v : Assignment M.frame) (t : M.frame.Time), Sat M t v φ :=
+  by rfl
+
 /-- Elementary frame class defined by a set `Ax` of hybrid axioms. -/
 def FrameClass (Ax : Set (Form Pred Cons Nom)) : Set TenseFrame.{u₁, u₂} :=
   {F | ∀ α ∈ Ax, FrameValid.{u, v, w, u₁, u₂} F α}
+
+lemma mem_frameClass_iff (Ax : Set (Form Pred Cons Nom)) (F : TenseFrame.{u₁, u₂}) :
+    F ∈ FrameClass.{u, v, w, u₁, u₂} Ax ↔
+      ∀ α ∈ Ax, FrameValid.{u, v, w, u₁, u₂} F α :=
+  by rfl
 
 /-- Universal world quantification $\mathsf{A}_{\bm{x}} @_{\bm{x}} \alpha$: holds at a world iff
 $\alpha$ holds globally across all worlds of the model. -/
@@ -842,7 +868,7 @@ private lemma pureGlobalBox_noms (α : Form Pred Cons Nom) :
 private lemma pureAxConj_noFreeBinders {Ax : List (Form Pred Cons Nom)}
     (hAx : ∀ α ∈ Ax, α.IsPureHybrid) : (pureAxConj Ax).NoFreeBinders := by
   induction Ax with
-  | nil => simp [pureAxConj]
+  | nil => simp [pureAxConj, Form.noFreeBinders_iff]
   | cons α Ax ih =>
     have hn1 := pureGlobalBox_noFreeBinders (hAx α (by simp)).1
     have hn2 := ih fun β hβ ↦ hAx β (by simp [hβ])
@@ -974,7 +1000,7 @@ theorem completeness_frameClass [Infinite Nom] {Ax : List (Form Pred Cons Nom)}
     ((validOnFrames_iff_valid_pureAxConj hAx φ).mp hvalid)
 
 /-- Craig Interpolation for frame classes defined by finitely many nominal-free pure hybrid
-sentences (`\label{sec::Interpolation}`, final remark). -/
+sentences (`main.tex:934`, finite-list relativization). -/
 theorem craig_interpolation_frameClass [Infinite Nom] {Ax : List (Form Pred Cons Nom)}
     (hAx : ∀ α ∈ Ax, α.IsPureHybrid) {φ ψ : Form Pred Cons Nom}
     (hφ : φ.NoFreeBinders) (hψ : ψ.NoFreeBinders)
@@ -1014,8 +1040,12 @@ theorem craig_interpolation_frameClass [Infinite Nom] {Ax : List (Form Pred Cons
 
 /-- Hybrid irreflexivity axiom $\downarrow_{\bm{x}} \neg \mathsf{F}\bm{x}$, a canonical non-trivial
 nominal-free pure hybrid sentence (`Form.IsPureHybrid`). -/
-def irreflPureAxiom : Form Pred Cons Nom :=
+@[expose] def irreflPureAxiom : Form Pred Cons Nom :=
   .down 0 (.neg (.future (.tenseAtom (.tvar 0))))
+
+lemma irreflPureAxiom_def :
+    (irreflPureAxiom : Form Pred Cons Nom) = .down 0 (.neg (.future (.tenseAtom (.tvar 0)))) :=
+  rfl
 
 theorem irreflPureAxiom_isPureHybrid : (irreflPureAxiom : Form Pred Cons Nom).IsPureHybrid := by
   refine ⟨?_, by simp [irreflPureAxiom], by simp [irreflPureAxiom],
@@ -1103,19 +1133,19 @@ theorem frameClass_irrefl_witness :
   have hNotVal : ¬ Valid.{0, 0, 0, 0, 0} (φ.imp ψ) := by
     intro hvalid
     let Frefl : TenseFrame.{0, 0} :=
-      { Time := Unit
-        Obj := Unit
-        prec := {((), ())}
-        nonemptyTime := ⟨()⟩
-        nonemptyObj := ⟨()⟩ }
+      { Time := Fin 2
+        Obj := Fin 2
+        prec := Set.univ
+        nonemptyTime := ⟨0⟩
+        nonemptyObj := ⟨0⟩ }
     let Mrefl : TenseModel.{0, 0, 0, 0, 0} (fun _ : ℕ ↦ ℕ) ℕ ℕ :=
       { frame := Frefl
-        interpNom := fun _ ↦ ()
-        interpCons := fun _ ↦ ()
+        interpNom := fun _ ↦ 0
+        interpCons := fun _ ↦ 0
         interpPred := fun p _ ↦ if p = 0 then Set.univ else ∅ }
-    have hsat := (sat_imp Mrefl () (Assignment.default Frefl) φ ψ).mp
-      (hvalid.sat Mrefl () (Assignment.default Frefl))
-    have hφsat : Sat Mrefl () (Assignment.default Frefl) φ := by
+    have hsat := (sat_imp Mrefl 0 (Assignment.default Frefl) φ ψ).mp
+      (hvalid.sat Mrefl 0 (Assignment.default Frefl))
+    have hφsat : Sat Mrefl 0 (Assignment.default Frefl) φ := by
       simp [φ, sat_and, sat_future, sat_tenseAtom, sat_pred, evalTenseAtom_nom, Mrefl, Frefl]
     have hψsat := hsat hφsat
     simp [ψ, sat_or, sat_neg, sat_tenseAtom, sat_pred, evalTenseAtom_nom, Mrefl] at hψsat
@@ -1135,6 +1165,319 @@ theorem frameClass_irrefl_witness :
     simp [hφn.1, hφn.2, hψn.1, hψn.2]
   exact ⟨List.cons_ne_nil _ _, hAx, ⟨F0, hF0⟩, hφ, hψ, hVal, hNotVal, ⟨M0, hF0, hSatM0⟩,
     completeness_frameClass hAx hnfbImp hVal⟩
+
+private def liftAssign {M : TenseModel.{u, v, w, 0, 0} Pred Cons Nom}
+    (v : Assignment M.frame) : Assignment (M.ulift.{u, v, w, 0, 0, u₁, u₂}).frame where
+  tvarVal x := M.upTime.{u, v, w, 0, 0, u₁, u₂} (v.tvarVal x)
+  fvarVal a := M.upObj.{u, v, w, 0, 0, u₁, u₂} (v.fvarVal a)
+  bvarVal x := M.upObj.{u, v, w, 0, 0, u₁, u₂} (v.bvarVal x)
+
+private lemma liftAssign_updateBVar {M : TenseModel.{u, v, w, 0, 0} Pred Cons Nom}
+    (v : Assignment M.frame) (x : ℕ) (o : M.frame.Obj) :
+    (liftAssign.{u, v, w, u₁, u₂} (M := M) v).updateBVar x
+        (M.upObj.{u, v, w, 0, 0, u₁, u₂} o) =
+      liftAssign.{u, v, w, u₁, u₂} (M := M) (v.updateBVar x o) := by
+  ext y
+  · rw [Assignment.updateBVar_tvarVal]; simp [liftAssign]
+  · rw [Assignment.updateBVar_fvarVal]; simp [liftAssign]
+  · by_cases hy : y = x
+    · subst hy
+      rw [Assignment.updateBVar_bvarVal_self]
+      dsimp only [liftAssign]
+      rw [Assignment.updateBVar_bvarVal_self]
+    · rw [Assignment.updateBVar_bvarVal_of_ne _ hy]
+      dsimp only [liftAssign]
+      rw [Assignment.updateBVar_bvarVal_of_ne _ hy]
+
+private lemma liftAssign_updateTVar {M : TenseModel.{u, v, w, 0, 0} Pred Cons Nom}
+    (v : Assignment M.frame) (x : ℕ) (s : M.frame.Time) :
+    (liftAssign.{u, v, w, u₁, u₂} (M := M) v).updateTVar x
+        (M.upTime.{u, v, w, 0, 0, u₁, u₂} s) =
+      liftAssign.{u, v, w, u₁, u₂} (M := M) (v.updateTVar x s) := by
+  ext y
+  · by_cases hy : y = x
+    · subst hy
+      rw [Assignment.updateTVar_tvarVal_self]
+      dsimp only [liftAssign]
+      rw [Assignment.updateTVar_tvarVal_self]
+    · rw [Assignment.updateTVar_tvarVal_of_ne _ hy]
+      dsimp only [liftAssign]
+      rw [Assignment.updateTVar_tvarVal_of_ne _ hy]
+  · rw [Assignment.updateTVar_fvarVal]; simp [liftAssign]
+  · rw [Assignment.updateTVar_bvarVal]; simp [liftAssign]
+
+private lemma evalObjAtom_ulift_local {M : TenseModel.{u, v, w, 0, 0} Pred Cons Nom}
+    (v : Assignment M.frame) (η : ObjAtom Cons) :
+    evalObjAtom (M.ulift.{u, v, w, 0, 0, u₁, u₂})
+        (liftAssign.{u, v, w, u₁, u₂} (M := M) v) η =
+      M.upObj.{u, v, w, 0, 0, u₁, u₂} (evalObjAtom M v η) := by
+  cases η with
+  | fvar a => rw [evalObjAtom_fvar, evalObjAtom_fvar]; rfl
+  | cons c => rw [evalObjAtom_cons, evalObjAtom_cons, TenseModel.ulift_interpCons]
+  | bvar x => rw [evalObjAtom_bvar, evalObjAtom_bvar]; rfl
+
+private lemma evalTenseAtom_ulift_local {M : TenseModel.{u, v, w, 0, 0} Pred Cons Nom}
+    (v : Assignment M.frame) (ξ : TenseAtom Nom) :
+    evalTenseAtom (M.ulift.{u, v, w, 0, 0, u₁, u₂})
+        (liftAssign.{u, v, w, u₁, u₂} (M := M) v) ξ =
+      M.upTime.{u, v, w, 0, 0, u₁, u₂} (evalTenseAtom M v ξ) := by
+  cases ξ with
+  | tvar x => rw [evalTenseAtom_tvar, evalTenseAtom_tvar]; rfl
+  | nom j => rw [evalTenseAtom_nom, evalTenseAtom_nom, TenseModel.ulift_interpNom]
+
+private lemma sat_ulift_local {M : TenseModel.{u, v, w, 0, 0} Pred Cons Nom}
+    {t : M.frame.Time} {v : Assignment M.frame} (φ : Form Pred Cons Nom) :
+    Sat (M.ulift.{u, v, w, 0, 0, u₁, u₂}) (M.upTime.{u, v, w, 0, 0, u₁, u₂} t)
+      (liftAssign.{u, v, w, u₁, u₂} (M := M) v) φ ↔ Sat M t v φ := by
+  induction φ generalizing t v with
+  | bot => simp
+  | pred P args =>
+    simp only [sat_pred, TenseModel.mem_ulift_interpPred]
+    have hfun : (fun i ↦ (evalObjAtom (M.ulift.{u, v, w, 0, 0, u₁, u₂})
+        (liftAssign.{u, v, w, u₁, u₂} (M := M) v) (args i)).down) =
+        (fun i ↦ evalObjAtom M v (args i)) := by
+      funext i; rw [evalObjAtom_ulift_local]
+    rw [hfun]
+  | eq η₁ η₂ =>
+    rw [sat_eq, sat_eq, evalObjAtom_ulift_local, evalObjAtom_ulift_local]
+    exact ULift.up_inj
+  | tenseAtom ξ =>
+    rw [sat_tenseAtom, sat_tenseAtom, evalTenseAtom_ulift_local]
+    exact ULift.up_inj
+  | tenseIota x φ ih =>
+    rw [sat_tenseIota, sat_tenseIota, liftAssign_updateTVar]
+    refine and_congr ih ⟨fun h s hs ↦ ?_, fun h s hs ↦ ?_⟩
+    · apply ULift.up_inj.mp
+      exact h (M.upTime.{u, v, w, 0, 0, u₁, u₂} s)
+        ((liftAssign_updateTVar v x s).symm ▸ ih.mpr hs)
+    · rcases s with ⟨s⟩
+      exact congrArg ULift.up (h s (ih.mp (liftAssign_updateTVar v x s ▸ hs)))
+  | neg φ ih => simp only [sat_neg]; exact not_congr ih
+  | and φ ψ ih₁ ih₂ => simp only [sat_and]; exact and_congr ih₁ ih₂
+  | future φ ih =>
+    simp only [sat_future, TenseModel.ulift_frame]
+    exact ⟨fun ⟨⟨s⟩, hp, hs⟩ ↦ ⟨s, hp, ih.mp hs⟩,
+      fun ⟨s, hp, hs⟩ ↦ ⟨M.upTime.{u, v, w, 0, 0, u₁, u₂} s, hp, ih.mpr hs⟩⟩
+  | past φ ih =>
+    simp only [sat_past, TenseModel.ulift_frame]
+    exact ⟨fun ⟨⟨s⟩, hp, hs⟩ ↦ ⟨s, hp, ih.mp hs⟩,
+      fun ⟨s, hp, hs⟩ ↦ ⟨M.upTime.{u, v, w, 0, 0, u₁, u₂} s, hp, ih.mpr hs⟩⟩
+  | ex x φ ih =>
+    simp only [sat_ex]
+    exact ⟨fun ⟨⟨o⟩, ho⟩ ↦ ⟨o, ih.mp (liftAssign_updateBVar v x o ▸ ho)⟩,
+      fun ⟨o, ho⟩ ↦ ⟨M.upObj.{u, v, w, 0, 0, u₁, u₂} o,
+        (liftAssign_updateBVar v x o).symm ▸ ih.mpr ho⟩⟩
+  | lambdaAtom x ψ η ih =>
+    rw [sat_lambdaAtom, sat_lambdaAtom, evalObjAtom_ulift_local, liftAssign_updateBVar]
+    exact ih
+  | lambdaIota x ψ y φ ih₁ ih₂ =>
+    simp only [sat_lambdaIota]
+    constructor
+    · rintro ⟨⟨o⟩, hφ, hψ, hu⟩
+      refine ⟨o, ih₂.mp (liftAssign_updateBVar v y o ▸ hφ),
+        ih₁.mp (liftAssign_updateBVar v x o ▸ hψ), fun o' ho' ↦ ?_⟩
+      exact ULift.up_inj.mp (hu (M.upObj.{u, v, w, 0, 0, u₁, u₂} o')
+        ((liftAssign_updateBVar v y o').symm ▸ ih₂.mpr ho'))
+    · rintro ⟨o, hφ, hψ, hu⟩
+      refine ⟨M.upObj.{u, v, w, 0, 0, u₁, u₂} o,
+        (liftAssign_updateBVar v y o).symm ▸ ih₂.mpr hφ,
+        (liftAssign_updateBVar v x o).symm ▸ ih₁.mpr hψ, ?_⟩
+      rintro ⟨o'⟩ ho'
+      exact congrArg ULift.up (hu o' (ih₂.mp (liftAssign_updateBVar v y o' ▸ ho')))
+  | atAtom ξ φ ih =>
+    rw [sat_atAtom, sat_atAtom, evalTenseAtom_ulift_local]
+    exact ih
+  | atIota x θ φ ih₁ ih₂ =>
+    simp only [sat_atIota, sat_tenseIota]
+    constructor
+    · rintro ⟨⟨s⟩, ⟨hθ1, hθ2⟩, hφ⟩
+      refine ⟨s, ⟨ih₁.mp (liftAssign_updateTVar v x s ▸ hθ1), fun r hr ↦ ?_⟩, ih₂.mp hφ⟩
+      exact ULift.up_inj.mp (hθ2 (M.upTime.{u, v, w, 0, 0, u₁, u₂} r)
+        ((liftAssign_updateTVar v x r).symm ▸ ih₁.mpr hr))
+    · rintro ⟨s, ⟨hθ1, hθ2⟩, hφ⟩
+      refine ⟨M.upTime.{u, v, w, 0, 0, u₁, u₂} s,
+        ⟨(liftAssign_updateTVar v x s).symm ▸ ih₁.mpr hθ1, ?_⟩, ih₂.mpr hφ⟩
+      rintro ⟨r⟩ hr
+      exact congrArg ULift.up (hθ2 r (ih₁.mp (liftAssign_updateTVar v x r ▸ hr)))
+  | down x φ ih =>
+    rw [sat_down, sat_down, liftAssign_updateTVar]
+    exact ih
+
+private lemma isPureHybrid_of_mapSymbols {Pred₁ : ℕ → Type _} {Cons₁ : Type _} {Nom₁ : Type _}
+    {Pred₂ : ℕ → Type _} {Cons₂ : Type _} {Nom₂ : Type _}
+    (fP : ∀ {n : ℕ}, Pred₁ n → Pred₂ n) (fC : Cons₁ → Cons₂) (fN : Nom₁ → Nom₂)
+    {α₀ : Form Pred₁ Cons₁ Nom₁} (h : (α₀.mapSymbols fP fC fN).IsPureHybrid) :
+    α₀.IsPureHybrid := by
+  rcases h with ⟨hnfb, hp, hc, hf, hn⟩
+  refine ⟨(Form.noFreeBinders_mapSymbols_iff fP fC fN α₀).mp hnfb,
+    Set.eq_empty_iff_forall_notMem.mpr fun ⟨n, P⟩ hP ↦ ?_,
+    Set.eq_empty_iff_forall_notMem.mpr fun c hc' ↦ ?_,
+    Set.eq_empty_iff_forall_notMem.mpr fun a ha ↦ ?_,
+    Set.eq_empty_iff_forall_notMem.mpr fun j hj ↦ ?_⟩
+  · exact hp.subset (by rw [Form.preds_mapSymbols]; exact ⟨⟨n, P⟩, hP, rfl⟩)
+  · exact hc.subset (by rw [Form.consSet_mapSymbols]; exact ⟨c, hc', rfl⟩)
+  · exact hf.subset (by rw [Form.fvars_mapSymbols]; exact ha)
+  · exact hn.subset (by rw [Form.noms_mapSymbols]; exact ⟨j, hj, rfl⟩)
+
+/-- Soundness of `RuleStepAx` on models whose frame belongs to `FrameClass Ax`. -/
+theorem ruleStepAx_sound_frameClass {Ax : Set (Form Pred Cons Nom)}
+    {F : TenseFrame.{u₁, u₂}} (hF : F ∈ FrameClass.{u, v, w, u₁, u₂} Ax)
+    {v : CalculusVariant} {B : Set (Form Pred Cons Nom)}
+    {cs : List (Set (Form Pred Cons Nom))} (hstep : RuleStepAx Ax v B cs)
+    (hsat : SetSatisfiableOnFrame.{u, v, w, u₁, u₂} F B) :
+    ∃ C ∈ cs, SetSatisfiableOnFrame.{u, v, w, u₁, u₂} F (B ∪ C) := by
+  cases hstep with
+  | base hs => exact (ruleSoundOnFrame_iff F B cs).mp (ruleStep_sound_onFrame hs) hsat
+  | axRule α j hα _ =>
+    rw [setSatisfiableOnFrame_iff] at hsat
+    rcases hsat with ⟨M, t, val, hMF, hB⟩
+    refine ⟨{.atNom j α}, by simp, (setSatisfiableOnFrame_iff _ _).mpr ⟨M, t, val, hMF, ?_⟩⟩
+    intro ψ hψ
+    rcases hψ with hψ | hψ
+    · exact hB ψ hψ
+    · rw [Set.mem_singleton_iff] at hψ
+      subst hψ
+      rw [sat_atAtom, evalTenseAtom_nom]
+      exact hF α hα M hMF val (M.interpNom j)
+
+/-- Unsatisfiability of closed `Ax`-tableaux over frames in `FrameClass Ax`. -/
+theorem closedTabAx_unsat_frameClass {Ax : Set (Form Pred Cons Nom)}
+    {F : TenseFrame.{u₁, u₂}} (hF : F ∈ FrameClass.{u, v, w, u₁, u₂} Ax)
+    {v : CalculusVariant} {B : Set (Form Pred Cons Nom)} (h : ClosedTabAx Ax v B) :
+    ¬ SetSatisfiableOnFrame.{u, v, w, u₁, u₂} F B := by
+  induction h with
+  | closed B hbot =>
+    intro hsat
+    rw [setSatisfiableOnFrame_iff] at hsat
+    rcases hsat with ⟨M, t, val, _, hB⟩
+    exact absurd (hB .bot hbot) (by simp)
+  | step B cs hstep _ ih =>
+    intro hsat
+    rcases ruleStepAx_sound_frameClass hF hstep hsat with ⟨C, hC, hCsat⟩
+    exact ih C hC hCsat
+
+/-- Soundness of `TabProofAx` across `FrameClass Ax` (`main.tex:717`). -/
+theorem tabProofAx_validOnFrames {Ax : Set (Form Pred Cons Nom)} {v : CalculusVariant}
+    {φ : Form Pred Cons Nom} (h : TabProofAx Ax v φ) :
+    ValidOnFrames.{u, v, w, u₁, u₂} (FrameClass.{u, v, w, u₁, u₂} Ax) φ := by
+  classical
+  rw [tabProofAx_iff] at h
+  rcases h with ⟨j, hj, hclosed⟩
+  intro M hMF val t
+  by_contra hnsat
+  apply closedTabAx_unsat_frameClass hMF hclosed
+  refine (setSatisfiableOnFrame_iff _ _).mpr
+    ⟨M.withNom j t, t, val, M.withNom_frame j t, fun ψ hψ ↦ ?_⟩
+  rw [Set.mem_singleton_iff] at hψ
+  subst hψ
+  refine (sat_neg (M.withNom j t) t val (.atNom j φ)).mpr fun hsat ↦ ?_
+  have hsat' : Sat (M.withNom j t) t val φ := by
+    have h0 := (sat_atAtom (M.withNom j t) t val (.nom j) φ).mp hsat
+    rw [evalTenseAtom_nom (M.withNom j t) val j, TenseModel.withNom_interpNom_self] at h0
+    exact h0
+  exact hnsat ((sat_withNom_of_notMem hj).mp hsat')
+
+/-- Completeness for frame classes defined by arbitrary (possibly infinite) sets `Ax` of
+nominal-free pure hybrid sentences via zero-premise axiom rules (`main.tex:717`). -/
+theorem completeness_frameClass_set [Infinite Nom] {Ax : Set (Form Pred Cons Nom)}
+    (hAx : ∀ α ∈ Ax, α.IsPureHybrid) {φ : Form Pred Cons Nom} (hnfb : φ.NoFreeBinders)
+    (hvalid : ValidOnFrames.{u, v, w, u₁, u₂} (FrameClass.{u, v, w, u₁, u₂} Ax) φ) :
+    TabProofAx Ax .tchflkPrimeAtBot φ := by
+  classical
+  rcases Infinite.exists_notMem_finset φ.finite_noms.toFinset with ⟨j₀, hj₀'⟩
+  have hj₀ : j₀ ∉ φ.noms := fun hm ↦ hj₀' (φ.finite_noms.mem_toFinset.mpr hm)
+  rw [tabProofAx_iff]
+  refine ⟨j₀, hj₀, ?_⟩
+  by_contra hcons
+  have hNoms : (BranchNoms ({.neg (.atNom j₀ φ)} : Set (Form Pred Cons Nom))).Nonempty :=
+    ⟨j₀, mem_branchNoms_iff.mpr ⟨.neg (.atNom j₀ φ), rfl, by simp⟩⟩
+  have hAxPure : ∀ α ∈ Ax, α.preds = ∅ ∧ α.consSet = ∅ ∧ α.noms = ∅ := fun α hα ↦
+    ⟨(hAx α hα).2.1, (hAx α hα).2.2.1, (hAx α hα).2.2.2.2⟩
+  rcases exists_hintikka_of_consistent_finite_ax hAxPure (Set.finite_singleton _) hNoms hcons with
+    ⟨Pred₀, Cons₀, fP, fC, fN, B₀, hB₀, hfP, hfC, hfN, hmem, hAxSat⟩
+  rcases hmem (.neg (.atNom j₀ φ)) rfl with ⟨χ₀, hχ₀, hmap⟩
+  rcases Form.mapSymbols_eq_neg_atNom fP fC fN hmap with ⟨n₀, φ₀, rfl, _, hφ₀⟩
+  have hnfb₀ : φ₀.NoFreeBinders :=
+    (Form.noFreeBinders_mapSymbols_iff fP fC fN φ₀).mp (hφ₀.symm ▸ hnfb)
+  have hnsat0 := branchModel_not_sat_of_neg_mem hB₀ hnfb₀ hχ₀
+  let M₀ := branchModel hB₀
+  let M : TenseModel.{u, v, w, 0, 0} Pred Cons Nom := M₀.pushforward fP fC fN
+  have hMFrame : M.ulift.{u, v, w, 0, 0, u₁, u₂}.frame ∈ FrameClass.{u, v, w, u₁, u₂} Ax := by
+    intro α hα M' hMF v' s'
+    rcases hAxSat α hα with ⟨α₀, hmapα, hBα⟩
+    have hα₀_pure : α₀.IsPureHybrid := isPureHybrid_of_mapSymbols fP fC fN (hmapα.symm ▸ hAx α hα)
+    rcases M' with ⟨F', iN', iC', iP'⟩
+    dsimp only at hMF
+    subst hMF
+    rcases s' with ⟨s₀⟩
+    let s₁ : BranchTime hB₀ := s₀
+    have hn₀ : s₁.out.1 ∈ BranchNoms B₀ := s₁.out.2
+    have hsatα₀ : Sat M₀ (M₀.interpNom s₁.out.1) (branchAssign hB₀) α₀ :=
+      branchModel_sat_of_mem hB₀ hα₀_pure.1 (hBα s₁.out.1 hn₀)
+    have hinterp : M₀.interpNom s₁.out.1 = s₁ := by
+      rw [branchModel_interpNom_of_mem hB₀ s₁.out.2, Quotient.out_eq]
+    rw [hinterp] at hsatα₀
+    have hsatα : Sat M s₀ (branchAssign hB₀) α := by
+      rw [← hmapα]
+      exact (sat_pushforward_mapSymbols fP fC fN @hfP hfC hfN α₀).mpr hsatα₀
+    have hsat_ulift : Sat (M.ulift.{u, v, w, 0, 0, u₁, u₂}) (M.upTime.{u, v, w, 0, 0, u₁, u₂} s₀)
+        (liftAssign.{u, v, w, u₁, u₂} (M := M) (branchAssign hB₀)) α :=
+      (sat_ulift_local.{u, v, w, u₁, u₂} α).mpr hsatα
+    exact (sat_pure_same_frame (M₁ := M.ulift.{u, v, w, 0, 0, u₁, u₂})
+      (M₂ := ⟨(M.ulift.{u, v, w, 0, 0, u₁, u₂}).frame, iN', iC', iP'⟩)
+      rfl HEq.rfl _ v' (hAx α hα)).mp hsat_ulift
+  have hnsat : ¬ Sat M (M₀.interpNom n₀) (branchAssign hB₀) φ := by
+    rw [← hφ₀]
+    intro hsat
+    exact hnsat0 ((sat_pushforward_mapSymbols fP fC fN @hfP hfC hfN φ₀).mp hsat)
+  have hsat_up : Sat (M.ulift.{u, v, w, 0, 0, u₁, u₂})
+      (M.upTime.{u, v, w, 0, 0, u₁, u₂} (M₀.interpNom n₀))
+      (liftAssign.{u, v, w, u₁, u₂} (M := M) (branchAssign hB₀)) φ :=
+    hvalid (M.ulift.{u, v, w, 0, 0, u₁, u₂}) hMFrame _ _
+  exact hnsat ((sat_ulift_local.{u, v, w, u₁, u₂} φ).mp hsat_up)
+
+/-- Soundness and completeness equivalence for arbitrary pure-hybrid frame classes
+(`main.tex:717`). -/
+theorem tabProofAx_tchflkPrimeAtBot_iff_validOnFrames [Infinite Nom]
+    {Ax : Set (Form Pred Cons Nom)} (hAx : ∀ α ∈ Ax, α.IsPureHybrid)
+    {φ : Form Pred Cons Nom} (hnfb : φ.NoFreeBinders) :
+    TabProofAx Ax .tchflkPrimeAtBot φ ↔
+      ValidOnFrames.{u, v, w, u₁, u₂} (FrameClass.{u, v, w, u₁, u₂} Ax) φ :=
+  ⟨fun h ↦ tabProofAx_validOnFrames h, completeness_frameClass_set hAx hnfb⟩
+
+/-- Craig Interpolation for frame classes defined by arbitrary (possibly infinite) sets `Ax` of
+nominal-free pure hybrid sentences (`main.tex:934`, final remark). -/
+theorem craig_interpolation_frameClass_set [Infinite Nom] {Ax : Set (Form Pred Cons Nom)}
+    (hAx : ∀ α ∈ Ax, α.IsPureHybrid) {φ ψ : Form Pred Cons Nom}
+    (hφ : φ.NoFreeBinders) (hψ : ψ.NoFreeBinders)
+    (hvalid : ValidOnFrames.{u, v, w, u₁, u₂} (FrameClass.{u, v, w, u₁, u₂} Ax) (φ.imp ψ)) :
+    ∃ χ : Form Pred Cons Nom,
+      χ.NoFreeBinders ∧
+      χ.preds ⊆ φ.preds ∩ ψ.preds ∧
+      χ.consSet ⊆ φ.consSet ∩ ψ.consSet ∧
+      χ.fvars ⊆ φ.fvars ∩ ψ.fvars ∧
+      χ.noms ⊆ φ.noms ∩ ψ.noms ∧
+      ValidOnFrames.{u, v, w, u₁, u₂} (FrameClass.{u, v, w, u₁, u₂} Ax) (φ.imp χ) ∧
+      ValidOnFrames.{u, v, w, u₁, u₂} (FrameClass.{u, v, w, u₁, u₂} Ax) (χ.imp ψ) := by
+  have hnfbImp : (φ.imp ψ).NoFreeBinders := by
+    rw [Form.noFreeBinders_iff] at hφ hψ ⊢
+    simp [hφ.1, hφ.2, hψ.1, hψ.2]
+  have hproof : TabProofAx Ax .tchflkPrimeAtBot (φ.imp ψ) :=
+    completeness_frameClass_set hAx hnfbImp hvalid
+  rw [tabProofAx_iff] at hproof
+  rcases hproof with ⟨j, hj, hclosed⟩
+  rcases closedTabAx_finite_ax_subset hclosed with ⟨L, hLAx, hclosedL⟩
+  have hL : ∀ α ∈ L, α.IsPureHybrid := fun α hα ↦ hAx α (hLAx α hα)
+  have hvalidL : ValidOnFrames.{u, v, w, u₁, u₂}
+      (FrameClass.{u, v, w, u₁, u₂} {α | α ∈ L}) (φ.imp ψ) :=
+    tabProofAx_validOnFrames ((tabProofAx_iff _ _ _).mpr ⟨j, hj, hclosedL⟩)
+  rcases craig_interpolation_frameClass hL hφ hψ hvalidL with
+    ⟨χ, hnfb, hp, hc, hf, hn, h1, h2⟩
+  have hsub : FrameClass.{u, v, w, u₁, u₂} Ax ⊆ FrameClass.{u, v, w, u₁, u₂} {α | α ∈ L} :=
+    fun F hF α hα ↦ hF α (hLAx α hα)
+  exact ⟨χ, hnfb, hp, hc, hf, hn,
+    fun M hM v t ↦ h1 M (hsub hM) v t,
+    fun M hM v t ↦ h2 M (hsub hM) v t⟩
 
 end PureFrameExtensions
 

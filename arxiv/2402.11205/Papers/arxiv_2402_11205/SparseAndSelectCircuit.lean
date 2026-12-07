@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Diyi Liu, Weijie Du, Lin Lin, James P.
    Vary, Chao Yang, "An Efficient Quantum Circuit for Block Encoding a Pairing Hamiltonian",
-   arXiv:2402.11205 (v1), https://arxiv.org/abs/2402.11205. Original paper copyright (c) 2024
+   arXiv:2402.11205 (v3), https://arxiv.org/abs/2402.11205. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2402_11205.OCGateBlocks
 
 /-!
-# Sparse Block Encoding, Select Oracle, and $O_C$ Circuit Composition (`arXiv:2402.11205v1`)
+# Sparse Block Encoding, Select Oracle, and $O_C$ Circuit Composition (`arXiv:2402.11205v3`)
 
 This module formalizes Section 4 up to Theorem 4.2 (`circuit.tex:1-345`) of D. Liu, W. Du,
 L. Lin, J. P. Vary, and C. Yang, *"An Efficient Quantum Circuit for Block Encoding a Pairing
-Hamiltonian"* (`arXiv:2402.11205v1`) under standard Lean axioms:
+Hamiltonian"* (`arXiv:2402.11205v3`) under standard Lean axioms:
 
 1. **Theorem 4.1 (`circuit.tex:16-43`, Figure 4)**: `sparseAncillaEquiv`,
    `isExactQubitBlockEncoding_succ_iff`, `theorem_Usparse`, and `bitswap_target_bits`.
@@ -79,7 +79,7 @@ theorem isExactQubitBlockEncoding_succ_iff (m n : ℕ) (α : ℝ)
     ext i j; simp only [topLeftBlock_apply, Matrix.reindex_apply]; rfl
   rw [hblk]
 
-/-- **Theorem 4.1 (`\label{thm:Usparse}`, `circuit.tex:16-43`, Figure 4)**:
+/-- **Theorem 4.1 (`circuit.tex:16-43`, Figure 4)**:
 Composite sparse block-encoding factorization $U_A = (I_2 \otimes D_s \otimes I_N)
 (I_2 \otimes O_c) O_A (I_2 \otimes D_s \otimes I_N)$ encoding $A / 2^m$ at scale $1$ and $A$ at
 scale $2^m$ with $m + 1$ ancilla qubits. -/
@@ -121,7 +121,7 @@ theorem theorem_Usparse (m n : ℕ)
     (isExactQubitBlockEncoding_succ_iff m n 1 _ _).mpr hsp.2,
     (isExactQubitBlockEncoding_succ_iff m n (2 ^ m : ℝ) _ _).mpr hsp.1⟩
 
-/-- Target bit-swap occupations (`\label{eq:bitswap}`, `circuit.tex:118-124`). -/
+/-- Target bit-swap occupations (`Eq. (12)`, `circuit.tex:118-124`). -/
 theorem bitswap_target_bits {n : ℕ} (p q : Fin n) (j : Fin n → Bool) (h : pqCond p q j) :
     (j ∘ Equiv.swap p q) p = true ∧ (p ≠ q → (j ∘ Equiv.swap p q) q = false) := by
   by_cases hpq : p = q
@@ -183,7 +183,7 @@ lemma selectOracle_apply (m n : ℕ)
   · simp [h, Ne.symm h]
 
 /-- Controlled single-term operator $S_\ell = |\ell\rangle\langle\ell| \otimes \mathcal{H}_\ell +
-(I - |\ell\rangle\langle\ell|) \otimes I$ (`\label{eq:controlU}`, `circuit.tex:172-175`). -/
+(I - |\ell\rangle\langle\ell|) \otimes I$ (`Eq. (15)`, `circuit.tex:172-175`). -/
 def controlledTermOp (m n : ℕ) (ℓ : Fin m → Bool)
     (H_ℓ : Matrix (Fin n → Bool) (Fin n → Bool) ℂ) :
     Matrix ((Fin m → Bool) × (Fin n → Bool)) ((Fin m → Bool) × (Fin n → Bool)) ℂ :=
@@ -467,7 +467,7 @@ private lemma sum_fin_one_bool {M : Type*} [AddCommMonoid M] (f : (Fin 1 → Boo
 private lemma natToBits_one_one : natToBits 1 1 = ![true] := by
   ext i; rw [Fin.fin_one_eq_zero i, natToBits_apply]; rfl
 
-/-- Step 1 of Eq. (17) (`\label{equ:hsum}`, `circuit.tex:276-277`). -/
+/-- Step 1 of Eq. (17) (`circuit.tex:276-277`). -/
 theorem twoTerm_step1_diffusion (n : ℕ) (j : Fin n → Bool) :
     diffusionSel 1 n *ᵥ Pi.single (false, false, ![false], j) 1 =
       ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ • Pi.single (false, false, ![false], j) 1 +
@@ -496,7 +496,7 @@ theorem twoTerm_step3_uBlock0 (n : ℕ) (p₀ q₀ : Fin n) (j : Fin n → Bool)
     uBlock_mulVec_true_false, uBlock_mulVec_ne_false 1 n fin_one_false_ne_true.symm]
   simp [hpq₀]
 
-/-- Step 4 of Eq. (17) (`\label{equ:hsum}`, `circuit.tex:281`). -/
+/-- Step 4 of Eq. (17) (`circuit.tex:281`). -/
 theorem twoTerm_step4_both_valid (n : ℕ) (p₀ q₀ p₁ q₁ : Fin n) (j : Fin n → Bool)
     (hpq₀ : pqCond p₀ q₀ j) (hpq₁ : pqCond p₁ q₁ j) :
     uBlock 1 n ![true] p₁ q₁ *ᵥ (uBlock 1 n ![false] p₀ q₀ *ᵥ
@@ -555,7 +555,7 @@ private lemma ocGateCircuit_twoTerm_eq (n : ℕ) (p₀ q₀ p₁ q₁ : Fin n) :
   rw [ocGateCircuit_def, List.ofFn_succ, List.ofFn_succ, List.ofFn_zero]
   simp [fin_one_zero_eq, natToBits_one_one, mul_assoc]
 
-/-- Eq. (18) (`\label{eq:hij1}`, `circuit.tex:285-289`). -/
+/-- Eq. (18) (`circuit.tex:285-289`). -/
 theorem twoTerm_inner_both_valid (n : ℕ) (p₀ q₀ p₁ q₁ : Fin n) (i j : Fin n → Bool)
     (hpq₀ : pqCond p₀ q₀ j) (hpq₁ : pqCond p₁ q₁ j) :
     let ψ_out := uBlock 1 n ![true] p₁ q₁ *ᵥ (uBlock 1 n ![false] p₀ q₀ *ᵥ
@@ -583,7 +583,7 @@ theorem twoTerm_inner_both_valid (n : ℕ) (p₀ q₀ p₁ q₁ : Fin n) (i j : 
   rw [hermitian_sandwich_entry (diffusionSel_isHermitian 1 n), ocGateCircuit_twoTerm_eq,
     ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hinner]
 
-/-- Step 4 of Eq. (20) (`\label{equ:hsum2}`, `circuit.tex:296-303`). -/
+/-- Step 4 of Eq. (20) (`circuit.tex:296-303`). -/
 theorem twoTerm_step4_second_invalid (n : ℕ) (p₀ q₀ p₁ q₁ : Fin n) (j : Fin n → Bool)
     (hpq₀ : pqCond p₀ q₀ j) (hnpq₁ : ¬pqCond p₁ q₁ j) :
     uBlock 1 n ![true] p₁ q₁ *ᵥ (uBlock 1 n ![false] p₀ q₀ *ᵥ
@@ -595,7 +595,7 @@ theorem twoTerm_step4_second_invalid (n : ℕ) (p₀ q₀ p₁ q₁ : Fin n) (j 
     Matrix.mulVec_smul, uBlock_mulVec_ne_false 1 n fin_one_false_ne_true, uBlock_mulVec_true_false]
   simp [hnpq₁]
 
-/-- Eq. (21) (`\label{eq:hij2}`, `circuit.tex:305-309`). -/
+/-- Eq. (21) (`circuit.tex:305-309`). -/
 theorem twoTerm_inner_second_invalid (n : ℕ) (p₀ q₀ p₁ q₁ : Fin n) (i j : Fin n → Bool)
     (hpq₀ : pqCond p₀ q₀ j) (hnpq₁ : ¬pqCond p₁ q₁ j) :
     let ψ_out := uBlock 1 n ![true] p₁ q₁ *ᵥ (uBlock 1 n ![false] p₀ q₀ *ᵥ
@@ -711,7 +711,7 @@ private lemma threeReg_list_prod_mulVec_true {m n : ℕ}
       simp only [List.map_cons, List.mem_cons, heq, false_or]
       split_ifs <;> apply hhd
 
-/-- **Theorem 4.2 (`\label{thm:Ublock}`, `circuit.tex:311-345`, Figure 5)**:
+/-- **Theorem 4.2 (`circuit.tex:311-345`, Figure 5)**:
 Sequential three-register $O_C$ composition with validation initialization $X \otimes I$ applied
 first (for both $U_0 \cdots U_{L-1}$ and $U_{L-1} \cdots U_0$). -/
 theorem theorem_Ublock {m n L : ℕ}

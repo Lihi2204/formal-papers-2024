@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sara Checcoli, Arno Fehm, "On Widmer’s
-   criteria for the Northcott property", arXiv:2401.03730, https://arxiv.org/abs/2401.03730,
+   criteria for the Northcott property", arXiv:2401.03730v2, https://arxiv.org/abs/2401.03730v2,
    DOI: https://doi.org/10.1090/proc/16926. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
 # Widmer's Northcott Criterion and its Galois Simplification
 
 This module formalizes Widmer's relative-discriminant criterion for the Northcott property and its
-simplification for Galois and abelian extensions from `arXiv:2401.03730` (Sara Checcoli and Arno
+simplification for Galois and abelian extensions from `arXiv:2401.03730v2` (Sara Checcoli and Arno
 Fehm, *On Widmer's criteria for the Northcott property*), proved under standard Lean axioms.
 
 ## Main declarations
@@ -47,13 +47,13 @@ Fehm, *On Widmer's criteria for the Northcott property*), proved under standard 
 
 ## Source correspondence
 
-- `\label{new-crit-Wid}` (`main.tex`, lines 105–112):
+- Theorem 1 (`main.tex`, lines 105–112):
   `hasNorthcottProperty_of_widmerLiminf_eq_top`,
   `northcott_absLogHeight₁_of_widmerLiminf_eq_top`, `widmerLiminf_eq_liminf_strictSubextension`,
   `hasNorthcottProperty_of_liminf_strictSubextension_eq_top`.
-- `\label{simply-Wid-prop}` (`main.tex`, lines 187–225):
+- Proposition 4 (`main.tex`, lines 187–225):
   `widmerGammaAux_le_widmerGammaAux_inf_of_linearDisjoint`.
-- `\label{simply-Wid}` (`main.tex`, lines 227–239) and §3 (`main.tex`, lines 319–323):
+- Corollary 5 (`main.tex`, lines 227–239) and §3 (`main.tex`, lines 319–323):
   `widmerGammaSub_eq_widmerGamma`, `widmerLiminf_eq_widmerSubLiminf_of_forall_isGalois`,
   `widmerLiminf_eq_widmerSubLiminf_of_isAbelianGalois_extendScalars`,
   `widmerLiminf_eq_widmerSubLiminf_of_isAbelianGalois`,

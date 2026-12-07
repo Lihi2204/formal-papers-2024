@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ran Ben-Basat, Yaniv Ben-Itzhak, Michael
    Mitzenmacher, Shay Vargaftik, "Optimal and Near-Optimal Adaptive Vector Quantization",
-   arXiv:2402.03158 (v1), https://arxiv.org/abs/2402.03158v1. Original paper copyright (c) 2025
+   arXiv:2402.03158 (v2), https://arxiv.org/abs/2402.03158v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ This module formalizes the quadrangle inequality for the interval quantization v
 + C[k, j]`, a bounded-domain SMAWK DP step lemma via clamped costs `wClamp` and matrix
 congruence `smawk_congr`, and the `O(s * d)` QUIVER algorithm (`quiverDP`, `quiverK`,
 `quiverTrace`, `quiverQueries`) from `neurips_2024.tex`
-(`arXiv:2402.03158v1`), under standard Lean axioms.
+(`arXiv:2402.03158v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ congruence `smawk_congr`, and the `O(s * d)` QUIVER algorithm (`quiverDP`, `quiv
 
 ## Source correspondence
 
-Corresponds to `neurips_2024.tex` (`arXiv:2402.03158v1`),
+Corresponds to `neurips_2024.tex` (`arXiv:2402.03158v2`),
 Section 4 (`\label{sec:concave}`: Lemma 4.2 `\label{lem:Cisquanrangle}`, `\eqref{eq:quad1}`–
 `\eqref{eq:quad3}`, total monotonicity of `A`, and Algorithm 1 `\label{alg:concdp}`, QUIVER)
 and Appendix B. The uncompiled `\ifalse ... \fi` draft at lines 471–575 is

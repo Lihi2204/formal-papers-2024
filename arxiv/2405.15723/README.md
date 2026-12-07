@@ -1,5 +1,7 @@
 # Bisimulation Learning (`arXiv:2405.15723v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Alessandro Abate, Mirco Giacobbe, and Yannik Schnitzer, *Bisimulation Learning* (`arXiv:2405.15723v1`).
 
 Every formal mathematical definition, lemma, theorem, remark, and theoretical counterexample/case study from Sections 2, 3, 4, and 5.2.4 of the source paper is formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms. The empirical runtime benchmarks in Section 5.1 and Sections 5.2.1–5.2.3 (Tables 1–2, measuring Z3, nuXmv, Ultimate, and CPAChecker execution times) are computational experiments outside the scope of formal proof.

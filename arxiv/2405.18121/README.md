@@ -1,5 +1,7 @@
 # Linear Algebra and Galois Theory (`arXiv:2405.18121`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, `module` system, standard Lean axioms
 `propext`, `Classical.choice`, `Quot.sound`) of the compiled preprint *Linear Algebra and Galois
 Theory* by Ashish Gupta and Sugata Mandal (`arXiv:2405.18121`).

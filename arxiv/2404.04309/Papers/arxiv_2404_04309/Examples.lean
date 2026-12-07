@@ -15,35 +15,39 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Papers.arxiv_2404_04309.Convergence
 
 /-!
-# Examples and Errata Counterexamples (`arXiv:2404.04309v1`)
+# Examples and Discrepancy Counterexamples (`arXiv:2404.04309v1`)
 
 This module formalizes the mathematical examples from Sections 2–4 of `arXiv:2404.04309v1`,
-together with verified counterexamples for the six typographical errors documented in
+together with verified counterexamples for the formalization notes documented in
 `README.md#formalization-notes`:
 
-- **Example 1 (`\label{ex1}`, Section 2)**: the piecewise mapping $T : \mathbb{R} \to \mathbb{R}$
+- **Example 1 (Section 2)**: the piecewise mapping $T : \mathbb{R} \to \mathbb{R}$
   with $T(x) = 7/8$ for $x < 1$ and $T(1) = 1/4$ on $C = [0, 1]$, proving that $T$ has fixed point
   $7/8$, is $(2/3)$-demicontractive (with $I - T$ demiclosed at $0$), is not nonexpansive, is not
   quasi-nonexpansive, and is not $k$-strictly pseudocontractive for any $k < 1$.
-- **Example 2 (`\label{ex2}`, Section 3)**: instantiation of Theorem 1 to the mapping $T$ of
-  Example 1 on $H_1 = H_2 = \mathbb{R}$, $C = [0, 1]$, proving strong convergence $x_n \to 7/8$.
-- **Example 3 (`\label{ex3}`, Section 4)**: the $5 \times 5$ matrix system $S, A, b$ on
+- **Example 2 (Section 3)**: both the general consistent-SFP theorem
+  (`example2_tendsto_seven_eighths_of_sfp`) and a concrete non-vacuity instantiation
+  (`example2_tendsto_seven_eighths`) applying Theorem 1 to `example1Map` on $C = [0, 1]$, proving
+  strong convergence $x_n \to 7/8$.
+- **Example 3 (Section 4)**: the $5 \times 5$ matrix system $S, A, b$ on
   $\mathbb{R}^5$, verifying $S x^* = x^*$ and computing $A x^*$ at
   $x^* = (1/16, 1/8, 1/4, 1/2, 1)^T$.
-- **Errata counterexamples**:
+- **Formalization-note counterexamples**:
   1. `lemma2_iii_literal_counterexample`: failure of the typographical chain inequality
      $\langle x - y, P_C x - P_C y \rangle \le \|x - P_C x\|^2$ in Lemma 2(iii).
   2. `algorithm1_3_1_literal_counterexample`: failure of $y_n \in C$ under the misplaced
      parentheses $P_C((1 - \delta_n)u_n - \tau_n \nabla f(u_n)) + \delta_n S_\lambda u_n$ in
-     `\eqref{3.1}`.
+     Eq. (18).
   3. `algorithm1_stepsize_literal_counterexample`: denominator degeneracy when $\tau_n$ is written
      $\rho_n f(x_n) / \|f(u_n)\|^2$ instead of $\rho_n f(u_n) / \|\nabla f(u_n)\|^2$.
   4. `algorithm1_rho_liminf_zero_counterexample`: non-convergence when
      $\liminf_{n\to\infty} \rho_n = 0$ despite $\rho_n \in (0, 4)$.
   5. `lemma7_without_vi_counterexample`: failure of Lemma 7 when $x^*$ does not satisfy the
-     variational inequality `\eqref{1.7}`.
+     variational inequality Eq. (12).
   6. `example3_opA_apply`: verification that $(A x^*)_2 = 51/16 \ne 19/16 = b_2$ (third entry in
      1-based indexing) in Example 3.
+  7. `algorithm1_step3_stop_counterexample`: premature termination at $\nabla f(u_1) = 0$ under
+     literal Step 3 (`main.tex:326`) despite $u_1 \notin \mathrm{Fix}(S) \cap \mathrm{SFP}(C, Q)$.
 
 ## Main declarations
 
@@ -52,22 +56,22 @@ together with verified counterexamples for the six typographical errors document
   `isDemicontractiveMap_example1Map_Icc`, `not_isNonexpansiveMap_example1Map`,
   `not_isQuasiNonexpansiveMap_example1Map`, `not_isStrictlyPseudocontractiveMap_example1Map`,
   `isDemiclosedAtZero_sub_example1Map`
-- `example2_tendsto_seven_eighths`
+- `example2_tendsto_seven_eighths_of_sfp`, `example2_tendsto_seven_eighths`
 - `matrixToEuclideanCLM`, `example3MatS`, `example3MatA`, `example3VecB`, `example3VecXStar`,
   `example3_opS_fixed`, `example3_opA_apply`
 - `lemma2_iii_literal_counterexample`, `algorithm1_3_1_literal_counterexample`,
   `algorithm1_stepsize_literal_counterexample`, `algorithm1_rho_liminf_zero_counterexample`,
-  `lemma7_without_vi_counterexample`
+  `lemma7_without_vi_counterexample`, `algorithm1_step3_stop_counterexample`
 
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2404.04309v1`):
-- `\label{ex1}`: `example1Map`, `fixedPointsOn_example1Map_Icc`,
+- Example 1: `example1Map`, `fixedPointsOn_example1Map_Icc`,
   `isDemicontractiveMap_example1Map_Icc`, `not_isNonexpansiveMap_example1Map`,
   `not_isQuasiNonexpansiveMap_example1Map`, `not_isStrictlyPseudocontractiveMap_example1Map`,
   `isDemiclosedAtZero_sub_example1Map`
-- `\label{ex2}`: `example2_tendsto_seven_eighths`
-- `\label{ex3}`: `example3MatS`, `example3MatA`, `example3VecB`, `example3VecXStar`,
+- Example 2: `example2_tendsto_seven_eighths_of_sfp`, `example2_tendsto_seven_eighths`
+- Example 3: `example3MatS`, `example3MatA`, `example3VecB`, `example3VecXStar`,
   `example3_opS_fixed`, `example3_opA_apply`
 -/
 
@@ -80,7 +84,7 @@ open scoped Topology
 
 section Example1
 
-/-- The mapping $T : \mathbb{R} \to \mathbb{R}$ of Example 1 (`\label{ex1}`), defined by
+/-- The mapping $T : \mathbb{R} \to \mathbb{R}$ of Example 1, defined by
 $T(x) = 7/8$ for $x < 1$ and $T(x) = 1/4$ for $x \ge 1$ (so $T(1) = 1/4$ on $C = [0, 1]$). -/
 noncomputable def example1Map (x : ℝ) : ℝ :=
   @ite ℝ (x < 1) (Classical.propDecidable _) (7 / 8) (1 / 4)
@@ -254,13 +258,56 @@ end Example1
 
 section Example2
 
-/-- **Example 2 (`\label{ex2}`)**: Applying Theorem 1 to the $(2/3)$-demicontractive mapping
-`example1Map` on $H_1 = H_2 = \mathbb{R}$, $C = Q = [0, 1]$, $A = \mathrm{id}$,
-$g(x) = \frac{1}{2}x$, $\lambda = 1/6 \in (0, 1 - 2/3)$, $\alpha_n = \frac{1}{n + 3}$,
-$\beta_n = \frac{1}{2}$, $\gamma_n = \frac{1}{2} - \frac{1}{n + 3}$, $\delta_n = \frac{1}{2}$,
-$\rho_n = 2$, $\varepsilon_n = \frac{1}{(n + 3)^2}$ (the $n \ge 2$ indexing of Example 2 so that
-$\gamma_n > 0$ for all $n \ge 0$), the generated sequence $\{x_n\}$ converges strongly to
-$x^* = 7/8$. -/
+/-- **Example 2 (general consistent SFP)**: Theorem 1 applies to the
+$(2/3)$-demicontractive mapping `example1Map` on $H_1 = \mathbb{R}$, $C = [0, 1]$ for **any**
+real Hilbert space $H_2$, nonempty closed convex subset $Q \subseteq H_2$, bounded linear map
+$A : \mathbb{R} \to_L H_2$ with $\mathrm{Fix}(T) \cap \mathrm{SFP}(C, Q) \ne \emptyset$
+(equivalently, $A(7/8) \in Q$), and admissible algorithm parameters, converging strongly to
+$7/8$. -/
+theorem example2_tendsto_seven_eighths_of_sfp {H₂ : Type*} [NormedAddCommGroup H₂]
+    [InnerProductSpace ℝ H₂] [CompleteSpace H₂] {Q : Set H₂} (hneQ : Q.Nonempty)
+    (hclQ : IsClosed Q) (hconvQ : Convex ℝ Q) (A : ℝ →L[ℝ] H₂) {c : ℝ} {g : ℝ → ℝ}
+    (hc₀ : 0 ≤ c) (hc₁ : c < 1) (hg : ∀ x y, ‖g x - g y‖ ≤ c * ‖x - y‖) (x₀ x₁ : ℝ)
+    {θ lam : ℝ} (hθ : 0 ≤ θ) (hlam : lam ∈ Set.Ioo 0 (1 - (2 / 3 : ℝ)))
+    {ε ρ α β γ δ : ℕ → ℝ} (hε : ∀ n, 0 ≤ ε n) (hc1 : Filter.limsup β atTop < 1)
+    (hc2 : Tendsto (fun n ↦ ε n / α n) atTop (𝓝 0)) (hc3 : Tendsto α atTop (𝓝 0))
+    (hc3_sum : ¬ Summable α) (hc4_inf : 0 < Filter.liminf δ atTop)
+    (hc4_sup : Filter.limsup δ atTop < 1) (hsum : ∀ n, α n + β n + γ n = 1)
+    (hρ₀ : ∀ n, 0 < ρ n) (hρ₄ : ∀ n, ρ n < 4) (hρ_inf : 0 < Filter.liminf ρ atTop)
+    (hρ_sup : Filter.limsup ρ atTop < 4) (hα₀ : ∀ n, 0 < α n) (hα₁ : ∀ n, α n < 1)
+    (hβ₀ : ∀ n, 0 < β n) (hβ₁ : ∀ n, β n < 1) (hγ₀ : ∀ n, 0 < γ n) (hδ₀ : ∀ n, 0 < δ n)
+    (hδ₁ : ∀ n, δ n < 1)
+    (hneK : (fixedPointsOn Set.univ example1Map ∩ sfpSet (Set.Icc 0 1) Q A).Nonempty) :
+    let C : Set ℝ := Set.Icc 0 1
+    let hneC : C.Nonempty := ⟨7 / 8, by norm_num, by norm_num⟩
+    let hclC : IsClosed C := isClosed_Icc
+    let hconvC : Convex ℝ C := convex_Icc 0 1
+    Tendsto
+      (hybridInertialSeq C hneC hclC hconvC Q hneQ hclQ hconvQ A example1Map g x₀ x₁
+        θ lam ε ρ α β γ δ)
+      atTop (𝓝 (7 / 8)) := by
+  dsimp only
+  set C : Set ℝ := Set.Icc 0 1
+  have hneC : C.Nonempty := ⟨7 / 8, by norm_num, by norm_num⟩
+  have hclC : IsClosed C := isClosed_Icc
+  have hconvC : Convex ℝ C := convex_Icc 0 1
+  obtain ⟨xStar, ⟨hxStar_mem, _⟩, hxStar_lim⟩ :=
+    tendsto_hybridInertialSeq_of_isDemicontractiveMap hneC hclC hconvC hneQ hclQ hconvQ A
+      isDemicontractiveMap_example1Map_univ isDemiclosedAtZero_sub_example1Map
+      hc₀ hc₁ hg x₀ x₁ hθ hlam hε hc1 hc2 hc3 hc3_sum hc4_inf hc4_sup hsum hρ₀ hρ₄
+      hρ_inf hρ_sup hα₀ hα₁ hβ₀ hβ₁ hγ₀ hδ₀ hδ₁ hneK
+  have hxStar_eq : xStar = 7 / 8 := by
+    have hfix : xStar ∈ fixedPointsOn Set.univ example1Map := hxStar_mem.1
+    rwa [fixedPointsOn_example1Map_univ, mem_singleton_iff] at hfix
+  rwa [hxStar_eq] at hxStar_lim
+
+/-- **Example 2 (concrete non-vacuity instance)**: Applying Theorem 1 to the
+$(2/3)$-demicontractive mapping `example1Map` on $H_1 = H_2 = \mathbb{R}$, $C = Q = [0, 1]$,
+$A = \mathrm{id}$, $g(x) = \frac{1}{2}x$, $\lambda = 1/6 \in (0, 1 - 2/3)$,
+$\alpha_n = \frac{1}{n + 3}$, $\beta_n = \frac{1}{2}$,
+$\gamma_n = \frac{1}{2} - \frac{1}{n + 3}$, $\delta_n = \frac{1}{2}$, $\rho_n = 2$,
+$\varepsilon_n = \frac{1}{(n + 3)^2}$ (the $n \ge 2$ indexing of Example 2 so that $\gamma_n > 0$
+for all $n \ge 0$), the generated sequence $\{x_n\}$ converges strongly to $x^* = 7/8$. -/
 theorem example2_tendsto_seven_eighths :
     let C : Set ℝ := Set.Icc 0 1
     let hneC : C.Nonempty := ⟨7 / 8, by norm_num, by norm_num⟩
@@ -433,7 +480,7 @@ noncomputable def matrixToEuclideanCLM (M : Matrix (Fin 5) (Fin 5) ℝ) :
         ext i
         simp [Finset.mul_sum, mul_left_comm] }
 
-/-- The $5 \times 5$ matrix $S$ in Example 3 (`\label{ex3}`). -/
+/-- The $5 \times 5$ matrix $S$ in Example 3. -/
 noncomputable def example3MatS : Matrix (Fin 5) (Fin 5) ℝ :=
   !![1 / 3, 1 / 3, 0, 0, 0;
      0, 1 / 3, 1 / 3, 0, 0;
@@ -441,7 +488,7 @@ noncomputable def example3MatS : Matrix (Fin 5) (Fin 5) ℝ :=
      0, 0, 0, 1 / 3, 1 / 3;
      0, 0, 0, 0, 1]
 
-/-- The $5 \times 5$ matrix $A$ in Example 3 (`\label{ex3}`). -/
+/-- The $5 \times 5$ matrix $A$ in Example 3. -/
 def example3MatA : Matrix (Fin 5) (Fin 5) ℝ :=
   !![1, 1, 2, 2, 1;
      0, 2, 1, 5, -1;
@@ -457,7 +504,7 @@ noncomputable def example3VecB : EuclideanSpace ℝ (Fin 5) :=
 noncomputable def example3VecXStar : EuclideanSpace ℝ (Fin 5) :=
   WithLp.toLp 2 ![1 / 16, 1 / 8, 1 / 4, 1 / 2, 1]
 
-/-- **Example 3 (`\label{ex3}`)**: $x^* = (1/16, 1/8, 1/4, 1/2, 1)^T$ is a fixed point of the
+/-- **Example 3**: $x^* = (1/16, 1/8, 1/4, 1/2, 1)^T$ is a fixed point of the
 operator $S$ in Example 3. -/
 theorem example3_opS_fixed :
     matrixToEuclideanCLM example3MatS example3VecXStar = example3VecXStar := by
@@ -466,7 +513,7 @@ theorem example3_opS_fixed :
     simp [matrixToEuclideanCLM, example3MatS, example3VecXStar, Fin.sum_univ_five] <;>
     norm_num
 
-/-- **Example 3 (`\label{ex3}`) & Erratum 4**: Exact evaluation of $A x^*$ at
+/-- **Example 3 & Formalization Note 6**: Exact evaluation of $A x^*$ at
 $x^* = (1/16, 1/8, 1/4, 1/2, 1)^T$, showing $(A x^*)_i = b_i$ for $i \in \{0, 1, 3, 4\}$ while
 $(A x^*)_2 = 51/16 \ne 19/16 = b_2$. -/
 theorem example3_opA_apply :
@@ -481,7 +528,7 @@ theorem example3_opA_apply :
       Fin.sum_univ_five] <;>
     norm_num
 
-/-- **Erratum 1 counterexample (Lemma 2(iii), `main.tex:240`)**:
+/-- **Formalization Note 1 counterexample (Lemma 2(iii), `main.tex:240`)**:
 For $C = [0, 1] \subseteq \mathbb{R}$, $x = 1 \in C$, and $y = 0 \in C$, we have $P_C x = 1$ and
 $P_C y = 0$, so the literal chain inequality
 $\langle x - y, P_C x - P_C y \rangle \le \|x - P_C x\|^2$ gives $1 \le 0$. -/
@@ -504,7 +551,7 @@ theorem lemma2_iii_literal_counterexample :
   rw [hP1, hP0]
   norm_num
 
-/-- **Erratum 2 counterexample (Algorithm 1 `\eqref{3.1}`, `main.tex:301`)**: With
+/-- **Formalization Note 2 counterexample (Algorithm 1 Eq. (18), `main.tex:301`)**: With
 $H_1 = H_2 = \mathbb{R}$, $C = [0, 1]$, $Q = \{0\}$, $A = \mathrm{id}$, $S(x) = -3x$
 ($(1/2)$-demicontractive with fixed point $0$), $\lambda = 1/2$, $\delta = 1/2$, $\tau = 1/2$, and
 $u = 1$, the literal formula
@@ -568,7 +615,7 @@ theorem algorithm1_3_1_literal_counterexample :
     rw [mem_Icc]
     norm_num
 
-/-- **Erratum 3 counterexample (Algorithm 1 stepsize `\tau_n`, `main.tex:314`)**: With
+/-- **Formalization Note 3 counterexample (Algorithm 1 stepsize `\tau_n`, `main.tex:314`)**: With
 $H_1 = H_2 = \mathbb{R}$, $Q = \{0\}$, $A = \mathrm{id}$, $x_n = 1$, $u_n = 0$, and $\rho_n = 1$,
 we have $f(x_n) = 1/2 > 0$ while $f(u_n) = 0$, so the denominator $\|f(u_n)\|^2 = 0$ vanishes in
 the literal formula $\rho_n f(x_n) / \|f(u_n)\|^2$. -/
@@ -595,8 +642,8 @@ theorem algorithm1_stepsize_literal_counterexample :
   · rw [hPQ0]
     simp [A]
 
-/-- **Erratum 4 counterexample (missing $0 < \liminf_{n\to\infty} \rho_n \le \limsup_{n\to\infty}
-\rho_n < 4$, `main.tex:314,511,641`)**:
+/-- **Formalization Note 4 counterexample (missing
+$0 < \liminf_{n\to\infty} \rho_n \le \limsup_{n\to\infty} \rho_n < 4$, `main.tex:314,511,641`)**:
 With $H_1 = H_2 = \mathbb{R}$, $C = \mathbb{R}$, $Q = \{1\}$, $A = \mathrm{id}$, $S = \mathrm{id}$,
 $g(x) = \frac{1}{2}x$, $x_0 = x_1 = 0$, $\theta = 0$, $\lambda = \frac{1}{2}$, $\varepsilon_n = 0$,
 $\alpha_n = \frac{1}{n+2}$, $\beta_n = \frac{1}{2}$, $\gamma_n = \frac{1}{2} - \frac{1}{n+2}$,
@@ -683,7 +730,7 @@ theorem algorithm1_rho_liminf_zero_counterexample :
             simp [A]
           have hτ_val : adaptiveStepsize Q hneQ hclQ hconvQ A ρ
               (inertialExtrapolate 0 ε x) (k + 1) = ρ (k + 1) / 2 := by
-            rw [adaptiveStepsize_apply, hf_val, hgrad_val]
+            rw [adaptiveStepsize_eq_div, hf_val, hgrad_val]
             simp only [Real.norm_eq_abs, sq_abs]
             have hne1 : x (k + 1) - 1 ≠ 0 := by linarith
             have hsq : (1 - x (k + 1)) ^ 2 = (x (k + 1) - 1) ^ 2 := by ring
@@ -777,8 +824,8 @@ theorem algorithm1_rho_liminf_zero_counterexample :
     le_of_tendsto_of_tendsto' hlim tendsto_const_nhds hx_le_eighth
   norm_num at hlim_le
 
-/-- **Erratum 5 counterexample (missing variational inequality `\eqref{1.7}` on $x^*$ in Lemma 7,
-`main.tex:511,632`)**:
+/-- **Formalization Note 5 counterexample (missing variational inequality (Eq. (12)) on $x^*$
+in Lemma 7, `main.tex:511,632`)**:
 With $H_1 = H_2 = \mathbb{R}$, $C = Q = [0, 1]$, $A = \mathrm{id}$, $S = \mathrm{id}$, $g(x) = 0$,
 $x_0 = x_1 = 0$, $\theta = 0$, $\lambda = \frac{1}{2}$, $\varepsilon_n = 0$, $\rho_n = 2$,
 $\alpha_n = \frac{1}{n+2}$, $\beta_n = \frac{1}{2}$, $\gamma_n = \frac{1}{2} - \frac{1}{n+2}$,
@@ -874,7 +921,7 @@ theorem lemma7_without_vi_counterexample :
     rw [hybridInertialAuxV_apply, hu0 n, hy_seq0 n]
     simp
   refine ⟨⟨⟨mem_univ _, by simp [S]⟩,
-      ⟨⟨by norm_num, by norm_num⟩, by simp [A, Q]⟩⟩, fun n ↦ ?_, fun n ↦ ?_⟩
+      mem_sfpSet_iff.mpr ⟨⟨by norm_num, by norm_num⟩, by simp [A, Q]⟩⟩, fun n ↦ ?_, fun n ↦ ?_⟩
   · rw [hybridInertialPsi_def]
     simp [hu0 n, hf0, hgrad0, krasnoselskiiAvg_apply, adaptiveStepsize_apply,
       hybridInertialStepY_apply, hPC0, S]
@@ -885,6 +932,56 @@ theorem lemma7_without_vi_counterexample :
     have hpos : (0 : ℝ) < (n : ℝ) + 2 := by positivity
     have hnn : (0 : ℝ) ≤ 1 / ((n : ℝ) + 2) := by positivity
     linarith
+
+/-- **Formalization Note 10 counterexample (Algorithm 1 Step 3 stopping criterion,
+`main.tex:326`)**:
+In the setting of `example2_tendsto_seven_eighths` ($C = Q = [0, 1]$, $A = \mathrm{id}$,
+$S = \text{example1Map}$, $x_0 = 0$, $x_1 = 1$, $\theta = 0$), we have $u_1 = x_1 = 1 \in Q$ and
+therefore $\nabla f(u_1) = 0$. Halting at Step 3 would terminate at $u_1 = x_1 = 1 \notin
+\mathrm{Fix}(S) \cap \mathrm{SFP}(C, Q) = \{7/8\}$, whereas `adaptiveStepsize` sets $\tau_1 = 0$
+and `hybridInertialSeq` continues to converge strongly to $7/8$. -/
+theorem algorithm1_step3_stop_counterexample :
+    let C : Set ℝ := Set.Icc 0 1
+    let hneC : C.Nonempty := ⟨7 / 8, by norm_num, by norm_num⟩
+    let hclC : IsClosed C := isClosed_Icc
+    let hconvC : Convex ℝ C := convex_Icc 0 1
+    let A : ℝ →L[ℝ] ℝ := ContinuousLinearMap.id ℝ ℝ
+    let g : ℝ → ℝ := fun x ↦ (1 / 2 : ℝ) * x
+    let ε : ℕ → ℝ := fun n ↦ 1 / ((n : ℝ) + 3) ^ 2
+    let ρ : ℕ → ℝ := fun _ ↦ 2
+    let α : ℕ → ℝ := fun n ↦ 1 / ((n : ℝ) + 3)
+    let β : ℕ → ℝ := fun _ ↦ 1 / 2
+    let γ : ℕ → ℝ := fun n ↦ 1 / 2 - 1 / ((n : ℝ) + 3)
+    let δ : ℕ → ℝ := fun _ ↦ 1 / 2
+    let x := hybridInertialSeq C hneC hclC hconvC C hneC hclC hconvC A example1Map g 0 1
+      0 (1 / 6) ε ρ α β γ δ
+    let u := inertialExtrapolate 0 ε x
+    u 1 = 1 ∧
+    sfpGrad C hneC hclC hconvC A (u 1) = 0 ∧
+    adaptiveStepsize C hneC hclC hconvC A ρ u 1 = 0 ∧
+    u 1 ∉ fixedPointsOn Set.univ example1Map ∩ sfpSet C C A ∧
+    Tendsto x atTop (𝓝 (7 / 8)) := by
+  intro C hneC hclC hconvC A g ε ρ α β γ δ x u
+  have hu1 : u 1 = 1 := by
+    dsimp only [u, x]
+    rw [inertialExtrapolate_apply, hybridInertialSeq_one]
+    have hth0 : inertialTheta 0 ε x 1 = 0 :=
+      le_antisymm (inertialTheta_le x 1)
+        (inertialTheta_nonneg le_rfl (fun n ↦ by dsimp only [ε]; positivity) x 1)
+    rw [hth0, zero_smul, add_zero]
+  have hPC1 : GameTheory.hilbertProjection C hneC hclC.isComplete hconvC 1 = 1 :=
+    GameTheory.hilbertProjection_eq_self hneC hclC.isComplete hconvC ⟨by norm_num, by norm_num⟩
+  have hgrad1 : sfpGrad C hneC hclC hconvC A (u 1) = 0 := by
+    rw [hu1, sfpGrad_def]
+    simp [A, hPC1]
+  have hτ1 : adaptiveStepsize C hneC hclC hconvC A ρ u 1 = 0 :=
+    adaptiveStepsize_of_sfpGrad_eq_zero C hneC hclC hconvC A ρ u 1 hgrad1
+  have hnot_mem : u 1 ∉ fixedPointsOn Set.univ example1Map ∩ sfpSet C C A := by
+    intro hmem
+    have hfix : u 1 ∈ fixedPointsOn Set.univ example1Map := hmem.1
+    rw [fixedPointsOn_example1Map_univ, mem_singleton_iff, hu1] at hfix
+    norm_num at hfix
+  exact ⟨hu1, hgrad1, hτ1, hnot_mem, example2_tendsto_seven_eighths⟩
 
 end Example3AndErrata
 

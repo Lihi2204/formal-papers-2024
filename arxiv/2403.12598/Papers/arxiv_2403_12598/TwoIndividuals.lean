@@ -18,7 +18,7 @@ import TauCeti.Probability.MarkovChain.FiniteEntrance
 # Fixation Probability for Two Individuals on Directed Weighted Graphs
 
 This module formalizes Section 4.1 ($n = 2$) of Peter Keller and Mert Ugurlu,
-*Fixation probability in Moran-like Processes on graphs* (`arXiv:2403.12598v1`), in Lean with
+*Fixation probability in Moran-like Processes on graphs* (`arXiv:2403.12598v2`), in Lean with
 standard axioms:
 
 1. **Two-individual carriers and population structure**:
@@ -94,7 +94,7 @@ standard axioms:
 
 ## Formalization Notes
 
-* In `arXiv:2403.12598v1`, Section 4.1, Proposition 4.1 (`\label{prop:moranfixation}`,
+* In `arXiv:2403.12598v2`, Section 4.1, Proposition 4.1 (`\label{prop:moranfixation}`,
   `article.tex` lines 826–830), the non-stationary policy parameter
   $m = (a(r + 1) - r) / (a(r + 1)(1 - c) + c - r)$ on
   $a \in [\min(1, r)/(r + 1), \max(1, r)/(r + 1)]$ is guarded only by $\neg(c = 1 \wedge r = 1)$.
@@ -105,7 +105,7 @@ standard axioms:
   strictly nonzero across the entire interval for all $c > 0$ (`twoNonStationaryDenom_ne_zero`) and
   the formula yields a valid policy parameter in $[0, 1]$ achieving Moran fixation
   (`fixationProb_twoNonStationaryPolicyParam`).
-* In `arXiv:2403.12598v1`, Section 4.1, Corollary 4.1 (`\label{cor:Fsym}`, `article.tex`
+* In `arXiv:2403.12598v2`, Section 4.1, Corollary 4.1 (`\label{cor:Fsym}`, `article.tex`
   lines 904–906), the two printed identities $F(m, a \mid c, r) = F(m, 1 - a \mid c, 1 / r)$ and
   $F(m, a \mid c, r) = F(1 - m, a \mid 1 / c, r)$ do not hold in general: at
   $(w_1, w_2, m, r, a) = (1, 1 / 2, 1 / 4, 2, 1 / 5)$ one has $F(1 / 4, 1 / 5 \mid 2, 2) = 51 / 56$

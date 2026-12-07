@@ -53,7 +53,7 @@ rate for the Adaptive Moving Taylor Approximation method in Yassine Nabou and Io
 ## Source correspondence
 
 Compiled TeX `ex_article_rev2.tex` (`arXiv:2402.15022`):
-- Section 4.2 Algorithm 2 (`\label{alg:adap1}`, lines 597–634):
+- Section 4.2 Algorithm 2 (lines 597–634):
   `IsAdaptiveMTATrial`, `IsAdaptiveMTAStep`, `IsAdaptiveMTASeq`, `adaptiveMTAConstC`,
   `adaptive_mta_inner_loop_terminates`, `exists_minimal_adaptive_mta_trial`,
   `adaptive_mta_coupled_param_bounds`, `adaptive_mta_end_to_end_convergence`.
@@ -703,7 +703,7 @@ section CoupledAlgorithm2
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
 /-- Candidate trial condition at doubling index `j : ℕ` in Step 1 of Algorithm 2
-(`\label{alg:adap1}`, lines 608–617): `(x_next, u_next, Λ_next)`
+(lines 608–617): `(x_next, u_next, Λ_next)`
 satisfies `IsMTADescent` and `IsMTAApproxKKT` with parameters `2^j * M_p_cur` and
 `2^j * M_q_cur`, together with the adaptive decrease inequality and primal feasibility. -/
 def IsAdaptiveMTATrial {m : ℕ} (F₀ h : E → ℝ) (F : Fin m → E → ℝ) (p q : ℕ)
@@ -742,8 +742,8 @@ theorem isAdaptiveMTATrial_iff {m : ℕ} {F₀ h : E → ℝ} {F : Fin m → E �
         compositeObj F₀ h x_curr - compositeObj F₀ h x_next ∧
       x_next ∈ feasibleSet F := by rfl
 
-/-- Single outer iteration of Algorithm 2 (`\label{alg:adap1}`, lines 608–621): `j` is the
-minimal doubling index whose subproblem candidate satisfies `\eqref{desc:adaptiveMTA}`, and Step 2
+/-- Single outer iteration of Algorithm 2 (lines 608–621): `j` is the
+minimal doubling index whose subproblem candidate satisfies `(4.6)`, and Step 2
 updates `M_{p,k+1} = max(2^{j-1} M_{p,k}, M_{p,0})` and
 `M_{q,k+1}^i = max(2^{j-1} M_{q,k}^i, M_{q,0}^i)`. -/
 def IsAdaptiveMTAStep {m : ℕ} (F₀ h : E → ℝ) (F : Fin m → E → ℝ) (p q : ℕ)
@@ -1048,7 +1048,7 @@ theorem adaptive_mta_coupled_param_bounds {m : ℕ} {F₀ h : E → ℝ} {F : Fi
         _ = 2 * ((M_q0 i / M_p0) * capP) := by ring
   exact ⟨hMp_bound, hMq_bound, hMp_acc, hMq_acc⟩
 
-/-- **End-to-end Adaptive-MTA convergence theorem** (`\label{alg:adap1}`, lines
+/-- **End-to-end Adaptive-MTA convergence theorem** (Algorithm 2, lines
 597–634): along any coupled `IsAdaptiveMTASeq` starting from `x 0 ∈ feasibleSet F` with
 `M_{p,0} > 0`, `M_{q,0}^i > 0`, `R_p > 0`, and `M > 0`, under `HasSmoothData`,
 `HasFeasibleBoundedSublevels`, and `HasMFCQ`, the accepted regularization parameters, iterates,

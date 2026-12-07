@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Jansson, Ottmar Cronie, "Comparison
    of Point Process Learning and its special case Takacs-Fiksel estimation", arXiv:2405.19523
-   (v1), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
+   (v3), https://arxiv.org/abs/2405.19523. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ import TauCeti.Probability.PointProcess.Poisson.Basic
 
 Constructs compiling counterexamples on genuine canonical point-process carriers (`PointConfig ℝ`
 and the independent-thinning Poisson strip `stripMeasure` with retention $p \in (0, 1)$)
-witnessing Errata 5–6 of Jansson and Cronie (`arXiv:2405.19523v1`, Sections 3–4 and Appendix A.1):
+witnessing Errata 5–6 of Jansson and Cronie (`arXiv:2405.19523v3`, Sections 3–4 and Appendix A.1):
 5. `erratum_cor1_log_pplWeight_counterexample`, `erratum_cor1_powerTestFun_unbounded`
    (Corollary 1 `log V_θ` identity and unbounded `p_k^{-1}` under `powerTestFun 1`).
 6. `geyerOpitzExponent`, `erratum_lemma4_noninteger_s`, `erratum_lemma4_pplWeight_noninteger_s`,

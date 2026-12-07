@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anil Kumar Karn and Arindam Mandal,
-   "A generalization of Lipschitz mappings", arXiv:2410.10677 (v1),
-   https://arxiv.org/abs/2410.10677v1. Original paper copyright (c) 2024 the author(s), licensed
+   "A generalization of Lipschitz mappings", arXiv:2410.10677 (v2),
+   https://arxiv.org/abs/2410.10677v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2410_10677.ExtBoundedDefs
 
 This module formalizes Section 2 (`merge.tex`, lines 144–246) and the Section 3 bridge
 (`merge.tex`, lines 253–258) of Anil Kumar Karn and Arindam Mandal, *A generalization of Lipschitz
-mappings*, `arXiv:2410.10677v1`.
+mappings*, `arXiv:2410.10677v2`.
 
 We define the global modulus of continuity $\omega_f(t)$ and the modulus of continuity at a point
 $\omega_f^{x_0}(t)$, establish continuity at $x_0$ via $\lim_{t \to 0^+} \omega_f^{x_0}(t) = 0$,

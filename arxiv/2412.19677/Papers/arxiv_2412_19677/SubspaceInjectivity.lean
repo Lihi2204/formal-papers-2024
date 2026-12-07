@@ -50,7 +50,7 @@ dimension `≤ 2n`) across all row subsets `s` of size `≥ 2n`. In weak mode, `
 `≥ n` active outputs rather than `≥ n + 1`, so finite-`n` weak injectivity can fail on a positive-
 probability cone, while asymptotic typical weak injectivity holds as `n → ∞` because the boundary
 event `{‖max(A u₀, 0)‖₀ = n}` has probability `O(n^{-1/2}) → 0`; see
-`Papers/arxiv_2412_19677/README.md`.
+`README.md`.
 -/
 
 open Filter MeasureTheory ProbabilityTheory TauCeti.Probability

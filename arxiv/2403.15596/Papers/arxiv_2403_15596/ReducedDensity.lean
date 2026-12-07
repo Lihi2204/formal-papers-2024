@@ -42,7 +42,7 @@ Formalization of Section 4.1 (Definitions 4–6), Section 4.2 (Proposition 1 `\l
 Appendix A.1 (`\label{sect:proofBten}`), and Appendix B (Theorem 1 `\label{constanttrace}`) of
 `mainREVISED.tex` (Harish S. Bhat, Hardeep Bassi, Karnamohit Ranka,
 and Christine M. Isborn, *Incorporating Memory into Propagation of 1-Electron Reduced Density
-Matrices*, `arXiv:2403.15596v2`), proved under standard Lean axioms.
+Matrices*, `arXiv:2403.15596v4`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -75,13 +75,13 @@ Matrices*, `arXiv:2403.15596v2`), proved under standard Lean axioms.
 
 ## Formalization notes
 
-1. In `arXiv:2403.15596v2`, Section 4.2, Proposition 1 (`\label{Bten}`, `\label{eqn:radred4}`,
+1. In `arXiv:2403.15596v4`, Section 4.2, Proposition 1 (`\label{Bten}`, `\label{eqn:radred4}`,
    lines 512–516) asserts that whenever `q ≠ q'`, there exist `a ≠ a'` and `Z` such that the
    marginalized kernel equals `((-1)^Z / N) \phi_{\lceil a/2\rceil} \phi_{\lceil a'/2\rceil}^*`,
    omitting the zero case proved in Appendix A.1 (lines 917–918, 928) when `i(q)` and `i(q')`
    differ in two or more spin-orbitals or in one spin-orbital with opposite spin parity
    (`bten_erratum_caseII_counterexample`).
-2. In `arXiv:2403.15596v2`, Section 4.1 (`\label{eqn:Btendef}`, line 488) and Appendix B
+2. In `arXiv:2403.15596v4`, Section 4.1 (`\label{eqn:Btendef}`, line 488) and Appendix B
    (line 1045), `B_{k,\ell,b,c}` is written as a single spatial integral over `r` rather than
    the double spatial integral induced by `\label{eqn:pairdenop}`. On a two-point Hadamard
    orthonormal basis, the single-integral formula gives `1/2 ≠ 1`

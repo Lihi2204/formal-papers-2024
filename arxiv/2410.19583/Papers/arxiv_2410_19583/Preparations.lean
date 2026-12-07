@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Attila Joó, "Hindrance from a wasteful
-   partial linkage", arXiv:2410.19583v1, https://arxiv.org/abs/2410.19583. Original paper
+   partial linkage", arXiv:2410.19583v2, https://arxiv.org/abs/2410.19583. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.SetTheory.Cardinal.Ordinal
 
 Formalization of the cardinal path-meeting bounds and transfinite extraction of strongly disjoint
 subfamilies from Section 3.1 ("Preparations") of Attila Joó,
-*Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v1`), under standard Lean axioms.
+*Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ subfamilies from Section 3.1 ("Preparations") of Attila Joó,
 
 ## Source correspondence
 
-- Section 3.1 (`arXiv:2410.19583v1`, `obs: dis to strongly dis`):
+- Section 3.1 (`arXiv:2410.19583v2`, `obs: dis to strongly dis`):
   `exists_stronglyDisjoint_of_infinite` (generalized to arbitrary pairwise vertex-disjoint trail
   families, since the transfinite selection uses only vertex finiteness of trails).
 
@@ -158,7 +158,7 @@ theorem card_disjoint_meeting_lt {L : PartiallyLinkedWeb V} {𝒯 𝒯₀ : Set 
 
 /-- For every infinite cardinal `κ` and every `κ`-sized family `𝒯` of pairwise vertex-disjoint
 trails in `L`, there exists a `κ`-sized strongly disjoint subfamily `𝒯' ⊆ 𝒯`
-(`arXiv:2410.19583v1`, Section 3.1, `obs: dis to strongly dis`). -/
+(`arXiv:2410.19583v2`, Section 3.1, `obs: dis to strongly dis`). -/
 theorem exists_stronglyDisjoint_of_infinite (L : PartiallyLinkedWeb V) {𝒯 : Set (Trail V)}
     (hdisj : AreDisjoint 𝒯) {κ : Cardinal.{u}} (hinf : ℵ₀ ≤ κ) (hcard : #↥𝒯 = κ) :
     ∃ 𝒯' : Set (Trail V), 𝒯' ⊆ 𝒯 ∧ #↥𝒯' = κ ∧ AreStronglyDisjoint L 𝒯' := by

@@ -69,7 +69,7 @@ over `AddCircle T` (`[Fact (0 < T)]`):
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2408.02453v1`, Section 2, lines 146–212):
+In `main.tex` (`arXiv:2408.02453v3`, Section 2, lines 146–212):
 
 * Lines 147–182: two-parameter variational lower bound on $B_{p,s}$ and one-parameter `[0, 1]`
   reduction — `inv_rieszTestRatio_le_bestReverseRieszConst`,

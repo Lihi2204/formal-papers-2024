@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohamed Camil Belhadjoudja, Miroslav
    Krstic, Emmanuel Witrant, "Convection-Enabled Boundary Control of a 2D Channel Flow",
-   arXiv:2403.15958 (v1), https://arxiv.org/abs/2403.15958. Original paper copyright (c) 2024
+   arXiv:2403.15958 (v2), https://arxiv.org/abs/2403.15958. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ This module formalizes the Cardano-Lyapunov boundary feedback controller quantit
 II.B (`\eqref{pPsi}`–`\eqref{g_thm}`), the depressed cubic equation and discriminant analysis from
 Section III.C (`\eqref{cubic_eq_proof}` and line 451), and the differential Grönwall exponential
 stabilization inequality on `[0, ∞)` for Mohamed Camil Belhadjoudja, Miroslav Krstic, and Emmanuel
-Witrant, *"Convection-Enabled Boundary Control of a 2D Channel Flow"* (`arXiv:2403.15958v1`), under
+Witrant, *"Convection-Enabled Boundary Control of a 2D Channel Flow"* (`arXiv:2403.15958v2`), under
 standard Lean axioms.
 
 The signed real cube root `Real.signedCbrt` and Cardano's depressed cubic root formula

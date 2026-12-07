@@ -23,7 +23,7 @@ import TauCeti.Probability.Process.StoppedValue
 
 This module formalizes the martingale arguments and main stationary-selection results from
 Sections 1.1, 2.3, 3, 3.1, and 5 of Peter Keller and Mert Ugurlu, *Fixation probability in
-Moran-like Processes on graphs* (`arXiv:2403.12598v1`), under standard Lean axioms:
+Moran-like Processes on graphs* (`arXiv:2403.12598v2`), under standard Lean axioms:
 
 1. **Martingale optional stopping and finite-chain absorption**:
    optional stopping at almost surely finite stopping times for uniformly bounded martingales,
@@ -88,14 +88,14 @@ Moran-like Processes on graphs* (`arXiv:2403.12598v1`), under standard Lean axio
 
 ## Formalization Notes
 
-* In `arXiv:2403.12598v1`, Section 2.3, `\label{theo:IsothermalTheorem}` (line 413), the displayed
+* In `arXiv:2403.12598v2`, Section 2.3, `\label{theo:IsothermalTheorem}` (line 413), the displayed
   formula for $r \neq 1$ prints $(1 - 1 / r^i) / (1 - 1 / r)$, omitting the population-size
   exponent $n$ in the denominator $(1 - 1 / r^n)$ (which is written with $r^n$ in
   `\label{eq:MoranFixationProb}` and `\label{theo:stationarySelectionTheorem}`). The theorem
   `fixationProb_completeWeightMatrix_finTwo_ne_printedIsothermal` exhibits the discrepancy on
   $V = \mathrm{Fin}\,2$ with $W = \mathrm{completeWeightMatrix}\,(\mathrm{Fin}\,2)$, $r = 2$, and
   $i = 1$, where the fixation probability is $2 / 3$ while $(1 - 1 / 2^1) / (1 - 1 / 2) = 1$.
-* In `arXiv:2403.12598v1`, Section 3.1, `\label{eq:ratioConst}` (line 732), the ratio display
+* In `arXiv:2403.12598v2`, Section 3.1, `\label{eq:ratioConst}` (line 732), the ratio display
   prints $+ X_k (W_\mu - W_\mu^\top)\mathbf{1}^\top$ in the numerator rather than
   $- X_k (W_\mu - W_\mu^\top)\mathbf{1}^\top$ (equivalently
   $+ X_k (W_\mu^\top - W_\mu)\mathbf{1}^\top$). This sign does not affect the stationarity

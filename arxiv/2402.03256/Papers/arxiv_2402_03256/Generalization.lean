@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Huang, Vishal Gupta,
-   "Decision-Focused Learning with Directional Gradients", arXiv:2402.03256 (v1),
+   "Decision-Focused Learning with Directional Gradients", arXiv:2402.03256 (v4),
    https://arxiv.org/abs/2402.03256. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 Uniform error bounds relating empirical Backward Perturbation Gradient (PGB) risk to expected
 true decision risk over general compact feasible sets via Maurer vector contraction for
 Michael Huang and Vishal Gupta, *Decision-Focused Learning with Directional Gradients*
-(`arXiv:2402.03256v1`).
+(`arXiv:2402.03256v4`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Michael Huang and Vishal Gupta, *Decision-Focused Learning with Directional Grad
 
 ## Source correspondence
 
-Read against `1_Main.tex` (`arXiv:2402.03256v1`):
+Read against `1_Main.tex` (`arXiv:2402.03256v4`):
 
 * `\label{thm:gen-bound-all}` (`1_Main.tex:571-589, 1349-1456`):
   `uniform_pgbLoss_sub_trueDecisionLoss_general`,

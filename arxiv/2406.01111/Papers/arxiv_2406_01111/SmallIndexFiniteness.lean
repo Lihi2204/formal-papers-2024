@@ -39,7 +39,7 @@ has only finitely many solutions $(x, y) \in \mathbb{Z}^2$ (`finite_thueSplitEva
    irreducibility of $Q$ over $\mathbb{Q}$.
 -/
 
-@[expose] public section
+public section
 
 open Filter NumberField Polynomial
 open scoped BigOperators NumberField

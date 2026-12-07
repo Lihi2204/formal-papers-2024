@@ -27,13 +27,10 @@ import Mathlib.Tactic.Positivity
 This module constructs an explicit hop-weighted implication-form exponential input-to-state
 stability (eISS) Lyapunov function $V(e) = \max_{i \in V} r^{-\ell(i)} |e_i|$ (Eq. (52)) for the
 perturbed DBMC protocol Eq. (34) and error
-system Eqs. (37)–(39) (`\label{eq:tran}`–`\label{eq:overall}`) with directed-edge input carrier
-`G.Dart → ℝ` (Eq. (36)), proves Theorem 5 in both the
-Clarke generalized gradient sense (Definition 5, Eqs. (41)–(42)
-`\label{eq:radial}`) and upper-right Dini sense (Remark 5),
-and proves global exponential ISS (Definition 4, Eq. (40) `\label{eq:expISS}`)
-for Eq. (34) under Assumption 3 and for Eq. (43) (`\label{eq:abs-protocol}`,
-Remark 6 `\label{re:ltz}`) from arbitrary source-pinned initial states.
+system Eqs. (37)–(39) with directed-edge input carrier `G.Dart → ℝ` (Eq. (36)), proves
+Theorem 5 in both the Clarke generalized gradient sense (Definition 5, Eqs. (41)–(42)) and
+upper-right Dini sense (Remark 5), and proves global exponential ISS (Definition 4, Eq. (40)) for
+Eq. (34) under Assumption 3 and for Eq. (43) (Remark 6) from arbitrary source-pinned initial states.
 
 ## Main declarations
 
@@ -57,12 +54,9 @@ Remark 6 `\label{re:ltz}`) from arbitrary source-pinned initial states.
 ## Source correspondence
 
 Corresponds to `manuscript.tex` lines 702–854 and 1125–1135:
-- Eqs. (34)–(39) (`\label{eq:per-protocol}`–`\label{eq:overall}`), Definition 4
-  (`\label{def:expISS}`, Eq. (40) `\label{eq:expISS}`), Definition 5 (`\label{def:eISS}`, Eqs.
-  (41)–(42) `\label{eq:radial}`), Remark 5, Assumption 3, Remark 6 (`\label{re:ltz}`, Eq. (43)
-  `\label{eq:abs-protocol}`), Eq. (44), Lemma 11 (`\label{le:trajectory}`, Eqs. (45)–(46)), Eqs.
-  (47)–(51), Lemma
-  12, and Theorem 5 (`\label{th:small}`, Eq. (52) `\label{eq:V}`).
+- Eqs. (34)–(39), Definition 4 (Eq. (40)), Definition 5 (Eqs. (41)–(42)), Remark 5, Assumption 3,
+  Remark 6 (Eq. (43)), Eq. (44), Lemma 11 (Eqs. (45)–(46)), Eqs. (47)–(51), Lemma 12, and
+  Theorem 5 (Eq. (52)).
 
 ## Formalization notes
 
@@ -865,7 +859,7 @@ theorem hopWeightedLyapunov_isExpISSLyapunovDini [Fintype V] {G : SimpleGraph V}
       hopWeightedLyapunov_active_drift_le hG hζ hη he huNorm hu himp hi_max)
 
 /-- **Clarke Implication-Form eISS Lyapunov Theorem** (Theorem 5, and
-Definition 5, Eqs. (41)–(42) `\label{eq:radial}`): for all
+Definition 5, Eqs. (41)–(42)): for all
 $\eta > 0$, `hopWeightedLyapunov G w S ζ` is a Clarke eISS Lyapunov function for
 `perturbedErrorVecField` on `nonnegStateErrorDomain`. -/
 theorem hopWeightedLyapunov_isExpISSLyapunovClarke [Fintype V] {G : SimpleGraph V}
@@ -904,7 +898,7 @@ theorem hopWeightedLyapunov_abs_isExpISSLyapunovClarke [Fintype V] {G : SimpleGr
     (fun {_} he _ _ huNorm hu himp {_} hi_max ↦
       hopWeightedLyapunov_abs_active_drift_le hG hζ hη he huNorm hu himp hi_max)
 
-/-- **Theorem 5 (`\label{th:small}`, lines 843–845)**: under Assumptions 1 and 3 (`IsDBMCGraph` and
+/-- **Theorem 5 (lines 843–845)**: under Assumptions 1 and 3 (`IsDBMCGraph` and
 `nonnegStateErrorDomain`), for any $0 < \eta$ (generalizing the paper's $1 < \eta < 1/\zeta$), the
 perturbed DBMC error system Eq. (39) with input carrier `G.Dart → ℝ` admits
 `hopWeightedLyapunov G w S ζ` (Eq. (52)) as an implication-form eISS Lyapunov
@@ -968,7 +962,7 @@ theorem isCaratheodorySol_errorVec_of_absDbmc [Fintype V] (G : SimpleGraph V) [D
     rw [← hproj] at hxi; linarith
 
 /-- **Domain-Restricted Carathéodory Exponential ISS for Perturbed DBMC Error System**
-(Definition 4, Eq. (40) `\label{eq:expISS}`). -/
+(Definition 4, Eq. (40)). -/
 theorem isExpISSOn_perturbedErrorVecField [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {w : V → V → ℝ} {S : Set V} [DecidablePred (· ∈ S)] (hG : IsDBMCGraph G w S)
     {ζ : ℝ} (hζ : IsNonParentGainRatio G w S ζ) {η : ℝ} (hη : 0 < η) :
@@ -979,7 +973,7 @@ theorem isExpISSOn_perturbedErrorVecField [Fintype V] {G : SimpleGraph V} [Decid
     (hopWeightedLyapunov_isExpISSLyapunovDini hG hζ hη)
 
 /-- **Carathéodory Exponential ISS for the Absolute-Value Error System** (Eq. (43), and
-Definition 4, Eq. (40) `\label{eq:expISS}`). -/
+Definition 4, Eq. (40)). -/
 theorem isExpISSOn_absErrorVecField [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {w : V → V → ℝ} {S : Set V} [DecidablePred (· ∈ S)] (hG : IsDBMCGraph G w S)
     {ζ : ℝ} (hζ : IsNonParentGainRatio G w S ζ) {η : ℝ} (hη : 0 < η) :
@@ -1060,9 +1054,8 @@ theorem expISS_bound_absErrorVecField_of_isCaratheodorySol [Fintype V] {G : Simp
     hbound e₀ he₀ u hu e he
       (sourceZeroErrorDomain_mem_of_isCaratheodorySol_abs G w S η he he₀) t ht⟩
 
-/-- **Carathéodory Global Exponential ISS for Perturbed DBMC** (Definition 4,
-Eq. (40) `\label{eq:expISS}`): uniform `(c, p, lamU)` independent of `wMin, wMax, wPert, x₀, x,
-  t`. -/
+/-- **Carathéodory Global Exponential ISS for Perturbed DBMC** (Definition 4, Eq. (40)): uniform
+`(c, p, lamU)` independent of `wMin, wMax, wPert, x₀, x, t`. -/
 theorem expISS_bound_of_nonnegInit_of_isCaratheodorySol [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {w : V → V → ℝ} {S : Set V} [DecidablePred (· ∈ S)]
     (hG : IsDBMCGraph G w S) {ζ : ℝ} (hζ : IsNonParentGainRatio G w S ζ) {η : ℝ} (hη : 0 < η) :
@@ -1088,7 +1081,7 @@ theorem expISS_bound_of_nonnegInit_of_isCaratheodorySol [Fintype V] {G : SimpleG
     t ht
 
 /-- **Carathéodory Global Exponential ISS for the Absolute-Value Protocol Eq. (43)** (Remark 6,
-Definition 4 `\label{def:expISS}`, Eq. (40) `\label{eq:expISS}`): uniform
+Definition 4, Eq. (40)): uniform
 `(c, p, lamU)` giving the full `∀ t ≥ 0` bound in terms of `‖errorVec G w S x₀‖`. -/
 theorem expISS_bound_absDbmc_of_isCaratheodorySol [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {w : V → V → ℝ} {S : Set V} [DecidablePred (· ∈ S)]
@@ -1108,8 +1101,8 @@ theorem expISS_bound_absDbmc_of_isCaratheodorySol [Fintype V] {G : SimpleGraph V
   exact hbound (fun i hi ↦ by rw [errorVec_of_mem_sources hG x₀ hi, hxS i hi]) hu
     (isCaratheodorySol_errorVec_of_absDbmc G w wPert S η hx) t ht
 
-/-- **Global Exponential ISS for Perturbed DBMC (Definition 4, Eq. (40)
-`\label{eq:expISS}`)**: uniform `(c, p, lamU)` independent of `wMin, wMax, wPert, x, t` for all
+/-- **Global Exponential ISS for Perturbed DBMC (Definition 4, Eq. (40))**: uniform
+`(c, p, lamU)` independent of `wMin, wMax, wPert, x, t` for all
 classical `HasDerivWithinAt` solutions `x` to Eq. (34) obeying `IsPerturbedEdgeWeight` (Eq. (35)),
 `x 0 i = 0` on `S`, and Assumption 3 (`IsNonnegInit (x 0)`). -/
 theorem expISS_bound_of_nonnegInit [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -1139,7 +1132,7 @@ theorem expISS_bound_of_nonnegInit [Fintype V] {G : SimpleGraph V} [DecidableRel
       (inputSupNorm_nonneg hu) (abs_dart_le_inputSupNorm hu hs) himp hi_max) t ht
 
 /-- **Global Exponential ISS for the Absolute-Value Protocol Eq. (43)** (Remark 6,
-Definition 4 `\label{def:expISS}`, Eq. (40) `\label{eq:expISS}`): uniform `(c, p, lamU)` giving
+Definition 4, Eq. (40)): uniform `(c, p, lamU)` giving
 the full `∀ t ≥ 0` bound in terms of `‖errorVec G w S (x 0)‖` for classical `HasDerivWithinAt`
 solutions from arbitrary initial states `x 0` with `x 0 i = 0` on `S`. -/
 theorem expISS_bound_absDbmc [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]

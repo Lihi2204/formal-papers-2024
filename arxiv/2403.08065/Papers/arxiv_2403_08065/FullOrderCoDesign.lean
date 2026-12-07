@@ -16,7 +16,7 @@ public import PaperLib.Optimization.Control.OutputFeedbackLMI
 /-!
 # Full-Order Dynamic Controller and Adversary Estimator Co-Design (Theorems 1 & 2)
 
-This module formalizes Subsections 4.1 and 4.2 of Section `\label{s:design}` in Raman Goyal,
+This module formalizes Subsections 4.1 and 4.2 of Section 4 in Raman Goyal,
 Dhrubajit Chowdhury, and Shantanu Rane, *"System Design Approach for Control of Differentially
 Private Dynamical Systems"* (`arXiv:2403.08065v1`), developing:
 
@@ -62,7 +62,7 @@ Private Dynamical Systems"* (`arXiv:2403.08065v1`), developing:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2403.08065v1`), Section `\label{s:design}`,
+From `main.tex` (`arXiv:2403.08065v1`), Section 4,
 Subsections 4.1–4.2 (compiled lines 274–558):
 
 - Subsection 4.1 (Adversary with access to communication channels, Theorem 1, Eqs. 13–30,
@@ -78,7 +78,7 @@ Subsections 4.1–4.2 (compiled lines 274–558):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -96,7 +96,7 @@ variable {nₓ nᵤ n_y n_w : Type*}
 /-- Augmented plant–estimator state transition matrix
 `A_hat_cl = [A, 0; B_hat * C, A_hat]` coupling plant state `x_k` and estimator state `x_hat_k`
 when `u_k` enters both equations identically. -/
-def fullOrderEstAugA [Fintype n_y] (A : Matrix nₓ nₓ ℝ) (C : Matrix n_y nₓ ℝ)
+@[expose] def fullOrderEstAugA [Fintype n_y] (A : Matrix nₓ nₓ ℝ) (C : Matrix n_y nₓ ℝ)
     (A_hat : Matrix nₓ nₓ ℝ) (B_hat : Matrix nₓ n_y ℝ) :
     Matrix (nₓ ⊕ nₓ) (nₓ ⊕ nₓ) ℝ :=
   fromBlocks A 0 (B_hat * C) A_hat
@@ -123,7 +123,8 @@ theorem fullOrderEstAugA_eq_closedLoopAugA [Fintype nᵤ] [Fintype n_y]
 /-- Augmented plant–estimator noise input matrix under a communication-channel adversary
 observing `y_k^a = y_bar_k`:
 `B_hat_cl = [D, B, 0, 0; 0, 0, B_hat, B_hat] = Dynamics.closedLoopAugB D B B_hat`. -/
-def channelFullEstAugB (D : Matrix nₓ n_w ℝ) (B : Matrix nₓ nᵤ ℝ) (B_hat : Matrix nₓ n_y ℝ) :
+@[expose] def channelFullEstAugB
+    (D : Matrix nₓ n_w ℝ) (B : Matrix nₓ nᵤ ℝ) (B_hat : Matrix nₓ n_y ℝ) :
     Matrix (nₓ ⊕ nₓ) ((n_w ⊕ nᵤ) ⊕ (n_y ⊕ n_y)) ℝ :=
   Dynamics.closedLoopAugB D B B_hat
 
@@ -140,7 +141,7 @@ theorem channelFullEstAugB_apply (D : Matrix nₓ n_w ℝ) (B : Matrix nₓ nᵤ
 
 /-- Estimation-error readout matrix `C_hat_cl = [I, -I]` mapping `(x_k, x_hat_k)` to
 `e_k = x_k - x_hat_k`. -/
-def fullOrderEstAugC [DecidableEq nₓ] : Matrix nₓ (nₓ ⊕ nₓ) ℝ :=
+@[expose] def fullOrderEstAugC [DecidableEq nₓ] : Matrix nₓ (nₓ ⊕ nₓ) ℝ :=
   fromCols 1 (-1)
 
 /-- Definitional unfolding of `fullOrderEstAugC`. -/
@@ -215,7 +216,7 @@ variable {nₓ nᵤ n_y n_w n_z : Type*}
 
 /-- Linearized full-order estimator covariance LMI under a communication-channel adversary
 observing `y_k^a = y_bar_k = C x_k + v_k + v_k^p`. -/
-def channelFullEstGainLMI [Fintype nₓ] [Fintype nᵤ] [Fintype n_y] [Fintype n_w]
+@[expose] def channelFullEstGainLMI [Fintype nₓ] [Fintype nᵤ] [Fintype n_y] [Fintype n_w]
     [DecidableEq nₓ] [DecidableEq nᵤ] [DecidableEq n_y] [DecidableEq n_w]
     (A : Matrix nₓ nₓ ℝ) (B : Matrix nₓ nᵤ ℝ) (C : Matrix n_y nₓ ℝ) (D : Matrix nₓ n_w ℝ)
     (X_hat Y_hat Q_hat : Matrix nₓ nₓ ℝ) (F_hat : Matrix nₓ n_y ℝ)
@@ -249,7 +250,7 @@ theorem channelFullEstGainLMI_apply [Fintype nₓ] [Fintype nᵤ] [Fintype n_y] 
 /-- Linearized full-order estimation-error covariance upper-bound LMI
 `fromBlocks E_bar (fromCols (X_hat - U_hat) 1) (fromRows (X_hatᵀ - U_hatᵀ) 1)
   (fromBlocks X_hat 1 1 Y_hat)` enforcing `C_hat_cl * X_hat_cl * C_hat_clᵀ < E_bar`. -/
-def fullEstBoundLMI [DecidableEq nₓ]
+@[expose] def fullEstBoundLMI [DecidableEq nₓ]
     (E_bar X_hat Y_hat U_hat : Matrix nₓ nₓ ℝ) :
     Matrix (nₓ ⊕ (nₓ ⊕ nₓ)) (nₓ ⊕ (nₓ ⊕ nₓ)) ℝ :=
   fromBlocks E_bar (fromCols (X_hat - U_hat) 1) (fromRows (X_hatᵀ - U_hatᵀ) 1)
@@ -587,7 +588,7 @@ variable {nₓ nᵤ n_y n_w n_z : Type*}
 /-- Block-diagonal noise covariance `blockDiag(blockDiag(W, Γ_w_inv), V)` for the three-channel
 noise vector `(w_k, w_k^p, v_k)` when the adversary accesses `y_k^a = y_k = C x_k + v_k`
 directly (omitting `v_k^p`). -/
-def sensorFullEstNoiseCov
+@[expose] def sensorFullEstNoiseCov
     (W : Matrix n_w n_w ℝ) (Γ_w_inv : Matrix nᵤ nᵤ ℝ) (V : Matrix n_y n_y ℝ) :
     Matrix ((n_w ⊕ nᵤ) ⊕ n_y) ((n_w ⊕ nᵤ) ⊕ n_y) ℝ :=
   fromBlocks (fromBlocks W 0 0 Γ_w_inv) 0 0 V
@@ -624,7 +625,7 @@ private lemma posDef_sensorFullEstNoiseCov [Finite n_w] [Finite nᵤ] [Finite n_
 
 /-- Augmented plant–estimator noise input matrix under a direct-sensor adversary observing
 `y_k^a = y_k`: `B_hat_sens = [D, B, 0; 0, 0, B_hat]`. -/
-def sensorFullEstAugB
+@[expose] def sensorFullEstAugB
     (D : Matrix nₓ n_w ℝ) (B : Matrix nₓ nᵤ ℝ) (B_hat : Matrix nₓ n_y ℝ) :
     Matrix (nₓ ⊕ nₓ) ((n_w ⊕ nᵤ) ⊕ n_y) ℝ :=
   fromBlocks (fromCols D B) 0 0 B_hat
@@ -642,7 +643,7 @@ theorem sensorFullEstAugB_apply
 
 /-- Linearized full-order estimator covariance LMI (Eq. 31) under a direct-sensor adversary
 measuring `y_k^a = y_k = C x_k + v_k` directly. -/
-def sensorFullEstGainLMI [Fintype nₓ] [Fintype n_y] [Fintype n_w]
+@[expose] def sensorFullEstGainLMI [Fintype nₓ] [Fintype n_y] [Fintype n_w]
     [DecidableEq nₓ] [DecidableEq n_y] [DecidableEq n_w]
     (A : Matrix nₓ nₓ ℝ) (B : Matrix nₓ nᵤ ℝ) (C : Matrix n_y nₓ ℝ) (D : Matrix nₓ n_w ℝ)
     (X_hat Y_hat Q_hat : Matrix nₓ nₓ ℝ) (F_hat : Matrix nₓ n_y ℝ)

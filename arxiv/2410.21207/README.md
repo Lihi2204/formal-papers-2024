@@ -1,5 +1,7 @@
 # Analysis of Different Algorithmic Design Techniques for Seam Carving (`arXiv:2410.21207v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of S Muhammad Ali, Owais Aijaz, and Yousuf Uyghur, *Analysis of Different Algorithmic Design Techniques for Seam Carving* (`arXiv:2410.21207v1`). All Lean declarations are housed inside `namespace Papers.arxiv_2410_21207`.
 
 ## Formalization Notes

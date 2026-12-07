@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shahriar Akbar Sakib, Shaowu Pan,
 "Learning Noise-Robust Stable Koopman Operator for Control with Hankel DMD",
-arXiv:2408.06607v2, https://arxiv.org/abs/2408.06607v2.
+arXiv:2408.06607v6, https://arxiv.org/abs/2408.06607v6.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).

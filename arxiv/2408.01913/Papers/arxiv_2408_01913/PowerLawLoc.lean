@@ -7,7 +7,7 @@ public import Papers.arxiv_2408_01913.LocCore
 
 Formalizes Section 5 (`Theorem 1.2` / `\ref{apl}`) of Yunfeng Shi and Li Wen, *Green's function
 estimates for quasi-periodic operators on `ℤ^d` with power-law long-range hopping*
-(`arXiv:2408.01913v1`, *Advances in Mathematics* 2025, CC0 1.0), together with the parameterized
+(`arXiv:2408.01913v2`, *Advances in Mathematics* 2025, CC0 1.0), together with the parameterized
 annulus-decay theorem shared with Section 6 (`DynamicalLoc.lean`).
 
 ## Main declarations
@@ -21,7 +21,7 @@ annulus-decay theorem shared with Section 6 (`DynamicalLoc.lean`).
 
 ## Source correspondence
 
-Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), Section 1.1.1 (`Theorem \ref{apl}`,
+Corresponds to `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), Section 1.1.1 (`Theorem \ref{apl}`,
 lines 273–280) and Section 5 (`\eqref{4.1}`–`\eqref{4.4}`, lines 2674–2812).
 
 ## Formalization notes

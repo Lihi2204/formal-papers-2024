@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mengwei Xu, Yu-Hong Dai, Xin-Wei Liu, Bo
    Wang, "Enhanced Barrier-Smoothing Technique for Bilevel Optimization with Nonsmooth
-   Mappings", arXiv:2408.09661v1, https://arxiv.org/abs/2408.09661v1. Original paper copyright (c)
+   Mappings", arXiv:2408.09661v2, https://arxiv.org/abs/2408.09661v2. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,9 +33,9 @@ regularity hypotheses.
 
 ## Source correspondence
 
-- `arXiv:2408.09661v1`, Section 2.2 (`\label{minmax}`, lines 795-865).
-- `arXiv:2408.09661v1`, Section 3 (`\label{kkt1}`, lines 1066-1075, 1575-1630).
-- `arXiv:2408.09661v1`, Section 4 (`\label{Fass}`, lines 1944-1960, 2109-2120).
+- `arXiv:2408.09661v2`, Section 2.2 (`\label{minmax}`, lines 795-865).
+- `arXiv:2408.09661v2`, Section 3 (`\label{kkt1}`, lines 1066-1075, 1575-1630).
+- `arXiv:2408.09661v2`, Section 4 (`\label{Fass}`, lines 1944-1960, 2109-2120).
 
 ## Formalization Notes
 

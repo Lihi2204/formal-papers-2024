@@ -63,7 +63,7 @@ counterexample of Example 5.2 is formalized in `Papers.arxiv-2410.09214.SlitDisk
 ## Source correspondence
 
 * Source: `arXiv:2410.09214v1` (`main.tex`).
-* Example 5.1 (`\label{eq:localisation_counterexample}`, Eqs. 5.4–5.19, lines 1832–1939):
+* Example 5.1 (Eqs. 5.4–5.19, lines 1832–1939):
   `whitneyField`, `isLpDivMeasure_whitneyField`, `lpDivMeasure_whitneyField`,
   `integral_poissonKernel_eq_pi`, `tendsto_integral_verticalLine_whitneyField`,
   `hasNormalTraceMeasure_whitneyMeasure_coordHalfSpacePos`,
@@ -77,8 +77,8 @@ counterexample of Example 5.2 is formalized in `Papers.arxiv-2410.09214.SlitDisk
 ## Formalization notes
 
 * **Example 5.1 (`main.tex` Eqs. 5.5–5.7 and 5.18–5.19, lines 1845–1852 and 1927–1934, interior
-  vs. exterior normal sign)**: Definition 2.4 (`\label{normal_trace}`) defines $\langle \mathbf{F}
-  \cdot \nu, \phi \rangle_{\partial E} := -\int_E \nabla\phi \cdot \mathrm{d}\mathbf{F} - \int_E
+  vs. exterior normal sign)**: Definition 2.4 defines $\langle \mathbf{F}
+  \cdot \nu, \phi \rangle_{\partial E}:= -\int_E \nabla\phi \cdot \mathrm{d}\mathbf{F} - \int_E
   \phi\,\mathrm{d}(\mathrm{div}\,\mathbf{F})$ (interior unit normal $\nu$, Remark 2.5). Since
   $0 \notin H$ and $0 \notin Q$, Definition 2.4 yields $(\mathbf{F} \cdot \nu)_{\partial H} =
   +\pi\delta_0$ and $(\mathbf{F} \cdot \nu)_{\partial Q} = +\frac{\pi}{2}\delta_0 + (\mathbf{F}

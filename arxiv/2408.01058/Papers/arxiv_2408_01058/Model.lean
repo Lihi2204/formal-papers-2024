@@ -30,21 +30,23 @@ under standard Lean axioms on canonical real, vector, matrix, and subset carrier
 1. **Space-time domain and partial derivatives on `[0, L] × [0, ∞)`**:
    `spaceTimeDomain`, one-sided/interior partial derivatives `partialX` and `partialT`, Fréchet
    derivative bridge lemmas, continuity on `C¹` fields, and differentiation rules.
-2. **Physical arterial parameters and nonlinear `(A, V)` model (`\label{sec2}`, eqs. (1)–(5))**:
+2. **Physical arterial parameters and nonlinear `(A, V)` model (Section II, eqs. (1)–(5))**:
    `ArteryParams`, `wallStiffness`, `stenosisPercent`, clinical abdominal-aorta parameters
    `abdominalAortaParams` and `healthyAortaParams`, elastic tube-law pressure `arterialPressure`,
    nonlinear PDE predicate `IsNonlinearBloodFlowSol`, and boundary conditions `InletFlowBC`,
-   `stenosisDropResidual`, `physicalStenosisDropResidual`, and `StenosisOutletBC`.
+   `stenosisDropResidual`, `physicalStenosisDropResidual`, `StenosisOutletBC`, and
+   `PhysicalStenosisOutletBC`.
 3. **Subcritical physiological domain `Ω` and eigenvalues**:
    `waveSpeedFactor`, `waveSpeed`, `subcriticalDomain` (nonemptiness, openness, connectedness),
    characteristic wave speeds `charSpeed₁` and `charSpeed₂`, hetero-directional hyperbolicity
    `λ₂ < 0 < λ₁` on `Ω`, and eigenvalue characterization of `bloodFlowFluxMatrix`.
-4. **Riemann invariants and quasilinear PDE equivalence (`\label{quasi}`–`\label{d_1}`)**:
+4. **Riemann invariants and quasilinear PDE equivalence (eqs. (8)–(16))**:
    forward/inverse Riemann maps `(riemannU, riemannV)` and `(invRiemannA, invRiemannV)`,
    `riemannSubcriticalDomain`, `subcriticalRiemannEquiv` / `subcriticalRiemannHomeomorph`,
    `IsQuasilinearRiemannSol`, chain-rule equivalence
    `isNonlinearBloodFlowSol_iff_isQuasilinearRiemannSol`, and transformed boundary relations
-   `inletFlowRiemann` and `stenosisBoundaryG`.
+   `inletFlowRiemann`, `stenosisBoundaryG`, `inletFlowBC_iff_riemann`, and
+   `physicalStenosisOutletBC_iff_stenosisBoundaryG`.
 5. **Conservative `(A, Q)` formulation and finite-volume scheme**:
    `conservativeFlux`, `conservativeSource`, `IsConservativeBloodFlowSol`, equivalence
    `isNonlinearBloodFlowSol_iff_isConservativeBloodFlowSol`, smooth `vanLeerLimiter`, HLL
@@ -58,17 +60,19 @@ under standard Lean axioms on canonical real, vector, matrix, and subset carrier
   `healthyAortaParams`, `arterialPressure`, `arterialPressure_def`, `IsNonlinearBloodFlowSol`,
   `isNonlinearBloodFlowSol_def`, `InletFlowBC`, `stenosisDropResidual`, `stenosisDropResidual_def`,
   `physicalStenosisDropResidual`, `physicalStenosisDropResidual_def`, `StenosisOutletBC`,
-  `waveSpeedFactor`, `waveSpeed`, `subcriticalDomain`, `subcriticalDomain_nonempty`,
-  `isOpen_subcriticalDomain`, `isConnected_subcriticalDomain`, `charSpeed₁`, `charSpeed₂`,
-  `charSpeed₂_lt_zero_and_zero_lt_charSpeed₁`, `bloodFlowFluxMatrix`,
+  `PhysicalStenosisOutletBC`, `waveSpeedFactor`, `waveSpeed`, `subcriticalDomain`,
+  `subcriticalDomain_nonempty`, `isOpen_subcriticalDomain`, `isConnected_subcriticalDomain`,
+  `charSpeed₁`, `charSpeed₂`, `charSpeed₂_lt_zero_and_zero_lt_charSpeed₁`, `bloodFlowFluxMatrix`,
   `hasEigenvalue_bloodFlowFluxMatrix_iff`, `riemannU`, `riemannV`, `invRiemannA`, `invRiemannV`,
   `riemannSubcriticalDomain`, `subcriticalRiemannEquiv`, `subcriticalRiemannHomeomorph`,
   `riemannSpeed₁`, `riemannSpeed₂`, `riemannFluxMatrix`, `riemannKappa`, `riemannFrictionTerm`,
   `riemannSourceVec`, `IsQuasilinearRiemannSol`, `isQuasilinearRiemannSol_def`,
   `isNonlinearBloodFlowSol_iff_isQuasilinearRiemannSol`, `inletFlowRiemann`,
   `inletFlowRiemann_def`, `compiledInletFlowRiemann`, `d₁Coeff`, `d₂Coeff`, `stenosisBoundaryG`,
-  `stenosisBoundaryG_def`, `conservativeFlux`, `conservativeFlux_def`, `conservativeSource`,
-  `conservativeSource_def`, `IsConservativeBloodFlowSol`, `isConservativeBloodFlowSol_def`,
+  `stenosisBoundaryG_def`, `InletFlowRiemannBC`, `StenosisOutletRiemannBC`,
+  `inletFlowBC_iff_riemann`, `physicalStenosisOutletBC_iff_stenosisBoundaryG`,
+  `conservativeFlux`, `conservativeFlux_def`, `conservativeSource`, `conservativeSource_def`,
+  `IsConservativeBloodFlowSol`, `isConservativeBloodFlowSol_def`,
   `isNonlinearBloodFlowSol_iff_isConservativeBloodFlowSol`, `vanLeerLimiter`, `vanLeerLimiter_def`,
   `bloodFlowHLLFlux`, `bloodFlowHLLFlux_def`, `semiImplicitStep`, `semiImplicitStep_def`,
   `semiImplicitMeshStep`, `semiImplicitMeshStep_def`, `sum_semiImplicitMeshStep_area`.
@@ -77,8 +81,8 @@ under standard Lean axioms on canonical real, vector, matrix, and subset carrier
 
 Corresponds to `BloodFlow_Lyapunov_Numerical_Analysis.tex`
 (`arXiv:2408.01058v1`):
-- Section II: `\label{NonlinearBF_A}`, `\label{d_1}`.
-- Section III: `\label{QandA}`,
+- Section II: eqs. (1)–(16).
+- Section III: eq. (17),
   HLL / Van Leer / semi-implicit finite-volume scheme (line 292), and abdominal-aorta parameters
   (line 294).
 
@@ -131,44 +135,38 @@ theorem partialT_def (f : ℝ × ℝ → ℝ) (x t : ℝ) :
 theorem hasDerivWithinAt_partialX_of_contDiffOn {L : ℝ} {f : ℝ × ℝ → ℝ}
     (hf : ContDiffOn ℝ 1 f (spaceTimeDomain L)) {x t : ℝ}
     (hx : x ∈ Set.Icc 0 L) (ht : t ∈ Set.Ici 0) :
-    HasDerivWithinAt (fun y ↦ f (y, t)) (partialX L f x t) (Set.Icc 0 L) x := by
-  have hxt : (x, t) ∈ spaceTimeDomain L := ⟨hx, ht⟩
-  have hf_diff := hf.differentiableOn one_ne_zero (x, t) hxt
-  have hpath : DifferentiableWithinAt ℝ (fun y : ℝ ↦ (y, t)) (Set.Icc 0 L) x :=
+    HasDerivWithinAt (fun y ↦ f (y, t)) (partialX L f x t) (Set.Icc 0 L) x :=
+  ((hf.differentiableOn one_ne_zero (x, t) ⟨hx, ht⟩).comp x
     (differentiableAt_id.prodMk (differentiableAt_const t)).differentiableWithinAt
-  exact (hf_diff.comp x hpath (fun _ hy ↦ (⟨hy, ht⟩ : (_, _) ∈ spaceTimeDomain L))).hasDerivWithinAt
+    fun _ hy ↦ (⟨hy, ht⟩ : (_, _) ∈ spaceTimeDomain L)).hasDerivWithinAt
 
 theorem hasDerivWithinAt_partialT_of_contDiffOn {L : ℝ} {f : ℝ × ℝ → ℝ}
     (hf : ContDiffOn ℝ 1 f (spaceTimeDomain L)) {x t : ℝ}
     (hx : x ∈ Set.Icc 0 L) (ht : t ∈ Set.Ici 0) :
-    HasDerivWithinAt (fun s ↦ f (x, s)) (partialT f x t) (Set.Ici 0) t := by
-  have hxt : (x, t) ∈ spaceTimeDomain L := ⟨hx, ht⟩
-  have hf_diff := hf.differentiableOn one_ne_zero (x, t) hxt
-  have hpath : DifferentiableWithinAt ℝ (fun s : ℝ ↦ (x, s)) (Set.Ici 0) t :=
+    HasDerivWithinAt (fun s ↦ f (x, s)) (partialT f x t) (Set.Ici 0) t :=
+  ((hf.differentiableOn one_ne_zero (x, t) ⟨hx, ht⟩).comp t
     ((differentiableAt_const x).prodMk differentiableAt_id).differentiableWithinAt
-  exact (hf_diff.comp t hpath (fun _ hs ↦ (⟨hx, hs⟩ : (_, _) ∈ spaceTimeDomain L))).hasDerivWithinAt
+    fun _ hs ↦ (⟨hx, hs⟩ : (_, _) ∈ spaceTimeDomain L)).hasDerivWithinAt
 
 theorem partialX_eq_fderivWithin {L : ℝ} (hL : 0 < L) {f : ℝ × ℝ → ℝ}
     (hf : ContDiffOn ℝ 1 f (spaceTimeDomain L)) {x t : ℝ}
     (hx : x ∈ Set.Icc 0 L) (ht : t ∈ Set.Ici 0) :
     partialX L f x t = fderivWithin ℝ f (spaceTimeDomain L) (x, t) (1, 0) := by
-  have hxt : (x, t) ∈ spaceTimeDomain L := ⟨hx, ht⟩
-  have hf_diff := hf.differentiableOn one_ne_zero (x, t) hxt
-  have hpath : HasDerivAt (fun y : ℝ ↦ (y, t)) (1, 0) x :=
+  have hp : HasDerivAt (fun y : ℝ ↦ (y, t)) (1, 0) x :=
     (hasDerivAt_id x).prodMk (hasDerivAt_const x t)
-  exact (hf_diff.hasFDerivWithinAt.comp_hasDerivWithinAt x hpath.hasDerivWithinAt
-    (fun _ hy ↦ (⟨hy, ht⟩ : (_, _) ∈ spaceTimeDomain L))).derivWithin (uniqueDiffOn_Icc hL x hx)
+  exact ((hf.differentiableOn one_ne_zero (x, t) ⟨hx, ht⟩).hasFDerivWithinAt.comp_hasDerivWithinAt
+    x hp.hasDerivWithinAt fun _ hy ↦ (⟨hy, ht⟩ : (_, _) ∈ spaceTimeDomain L)).derivWithin
+    (uniqueDiffOn_Icc hL x hx)
 
 theorem partialT_eq_fderivWithin {L : ℝ} {f : ℝ × ℝ → ℝ}
     (hf : ContDiffOn ℝ 1 f (spaceTimeDomain L)) {x t : ℝ}
     (hx : x ∈ Set.Icc 0 L) (ht : t ∈ Set.Ici 0) :
     partialT f x t = fderivWithin ℝ f (spaceTimeDomain L) (x, t) (0, 1) := by
-  have hxt : (x, t) ∈ spaceTimeDomain L := ⟨hx, ht⟩
-  have hf_diff := hf.differentiableOn one_ne_zero (x, t) hxt
-  have hpath : HasDerivAt (fun s : ℝ ↦ (x, s)) (0, 1) t :=
+  have hp : HasDerivAt (fun s : ℝ ↦ (x, s)) (0, 1) t :=
     (hasDerivAt_const t x).prodMk (hasDerivAt_id t)
-  exact (hf_diff.hasFDerivWithinAt.comp_hasDerivWithinAt t hpath.hasDerivWithinAt
-    (fun _ hs ↦ (⟨hx, hs⟩ : (_, _) ∈ spaceTimeDomain L))).derivWithin (uniqueDiffOn_Ici 0 t ht)
+  exact ((hf.differentiableOn one_ne_zero (x, t) ⟨hx, ht⟩).hasFDerivWithinAt.comp_hasDerivWithinAt
+    t hp.hasDerivWithinAt fun _ hs ↦ (⟨hx, hs⟩ : (_, _) ∈ spaceTimeDomain L)).derivWithin
+    (uniqueDiffOn_Ici 0 t ht)
 
 theorem continuousOn_partialX_of_contDiffOn {L : ℝ} (hL : 0 < L) {f : ℝ × ℝ → ℝ}
     (hf : ContDiffOn ℝ 1 f (spaceTimeDomain L)) :
@@ -368,7 +366,7 @@ theorem arterialPressure_def (P : ArteryParams) (A : ℝ) :
     P.arterialPressure A = (P.β / P.A₀) * (Real.sqrt A - Real.sqrt P.A₀) := by rfl
 @[simp, grind =]
 theorem arterialPressure_rest (P : ArteryParams) : P.arterialPressure P.A₀ = 0 := by
-  simp [arterialPressure]
+  simp [P.arterialPressure_def]
 
 theorem arterialPressure_strictMonoOn (P : ArteryParams) :
     StrictMonoOn P.arterialPressure (Set.Ici 0) := fun _ hA₁ _ _ hlt ↦
@@ -421,16 +419,21 @@ noncomputable def physicalStenosisDropResidual (P : ArteryParams) (A V : ℝ) : 
   P.arterialPressure A - P.RT * A * V - V ^ 2 * (P.Ks * P.ρ / 2) * (A / P.As - 1) ^ 2
 theorem physicalStenosisDropResidual_def (P : ArteryParams) (A V : ℝ) :
     P.physicalStenosisDropResidual A V =
-      P.arterialPressure A - P.RT * A * V - V ^ 2 * (P.Ks * P.ρ / 2) * (A / P.As - 1) ^ 2 := by
-  rfl
+      P.arterialPressure A - P.RT * A * V - V ^ 2 * (P.Ks * P.ρ / 2) * (A / P.As - 1) ^ 2 :=
+  by rfl
 @[simp, grind =]
 theorem stenosisDropResidual_at_stenosisArea_eq (P : ArteryParams) (V : ℝ) :
     P.stenosisDropResidual P.As V = P.physicalStenosisDropResidual P.As V := by
   simp [stenosisDropResidual, physicalStenosisDropResidual, div_self P.hAs.ne']
 
-/-- Right-end stenosis boundary condition at $x = L$. -/
+/-- Right-end stenosis boundary condition at $x = L$ (compiled eq. (5), factor $K_s / \rho$). -/
 def StenosisOutletBC (P : ArteryParams) (A V : ℝ × ℝ → ℝ) : Prop :=
   ∀ t ∈ Set.Ici (0 : ℝ), P.stenosisDropResidual (A (P.L, t)) (V (P.L, t)) = 0
+
+/-- Physical Seeley–Young right-end stenosis boundary condition at $x = L$
+(`physicalStenosisDropResidual`, factor $K_s \rho / 2$). -/
+def PhysicalStenosisOutletBC (P : ArteryParams) (A V : ℝ × ℝ → ℝ) : Prop :=
+  ∀ t ∈ Set.Ici (0 : ℝ), P.physicalStenosisDropResidual (A (P.L, t)) (V (P.L, t)) = 0
 
 /-! ### 3. Subcritical Domain `Ω` and Eigenvalues -/
 
@@ -458,8 +461,9 @@ theorem waveSpeedFactor_sq (P : ArteryParams) :
 noncomputable def waveSpeed (P : ArteryParams) (A : ℝ) : ℝ :=
   P.waveSpeedFactor * A ^ ((1 : ℝ) / 4)
 @[simp, grind =]
-theorem waveSpeed_zero (P : ArteryParams) : P.waveSpeed 0 = 0 := by
-  rw [waveSpeed, Real.zero_rpow (by norm_num), mul_zero]
+theorem waveSpeed_zero (P : ArteryParams) : P.waveSpeed 0 = 0 :=
+  show P.waveSpeedFactor * (0 : ℝ) ^ ((1 : ℝ) / 4) = 0 by
+    rw [Real.zero_rpow (by norm_num), mul_zero]
 
 theorem waveSpeed_pos (P : ArteryParams) {A : ℝ} (hA : 0 < A) : 0 < P.waveSpeed A :=
   mul_pos P.waveSpeedFactor_pos (Real.rpow_pos_of_pos hA _)
@@ -581,12 +585,9 @@ theorem hasEigenvalue_bloodFlowFluxMatrix_iff (P : ArteryParams) {A : ℝ} (hA :
       have hsub0 : A * w 1 = (μ - V) * w 0 := by linarith
       have hsub1 : (P.β / (2 * P.ρ * P.A₀)) * A ^ (-(1 : ℝ) / 2) * w 0 = (μ - V) * w 1 := by
         linarith
-      calc
-        (μ - V) ^ 2 * w 0 = (μ - V) * ((μ - V) * w 0) := by ring
-        _ = (μ - V) * (A * w 1) := by rw [← hsub0]
+      calc (μ - V) ^ 2 * w 0 = (μ - V) * (A * w 1) := by rw [sq, mul_assoc, hsub0]
         _ = A * ((μ - V) * w 1) := by ring
-        _ = A * ((P.β / (2 * P.ρ * P.A₀)) * A ^ (-(1 : ℝ) / 2) * w 0) := by rw [← hsub1]
-        _ = ((P.β / (2 * P.ρ * P.A₀)) * A ^ (-(1 : ℝ) / 2) * A) * w 0 := by ring
+        _ = ((P.β / (2 * P.ρ * P.A₀)) * A ^ (-(1 : ℝ) / 2) * A) * w 0 := by rw [← hsub1]; ring
         _ = P.waveSpeed A ^ 2 * w 0 := by rw [hoff]
     rcases sq_eq_sq_iff_eq_or_eq_neg.mp hquad with hpos | hneg
     · left; rw [charSpeed₁]; linarith
@@ -611,21 +612,21 @@ theorem hasEigenvalue_bloodFlowFluxMatrix_iff (P : ArteryParams) {A : ℝ} (hA :
       · ring
       · linear_combination hoff
 
-/-! ### 4. Riemann Coordinates and Quasilinear PDE Equivalence (`\label{quasi}`–`\label{d_1}`) -/
+/-! ### 4. Riemann Coordinates and Quasilinear PDE Equivalence (eqs. (8)–(16)) -/
 
 /-- Forward Riemann invariant $u(A, V) = V + 4 c(A) = V + 2 \sqrt{2\beta/(\rho A_0)}\,A^{1/4}$. -/
 noncomputable def riemannU (P : ArteryParams) (A V : ℝ) : ℝ := V + 4 * P.waveSpeed A
 
 theorem riemannU_eq_formula (P : ArteryParams) (A V : ℝ) :
-    P.riemannU A V = V + 2 * Real.sqrt (2 * P.β / (P.ρ * P.A₀)) * A ^ ((1 : ℝ) / 4) := by
-  rw [riemannU, waveSpeed, waveSpeedFactor]; ring
+    P.riemannU A V = V + 2 * Real.sqrt (2 * P.β / (P.ρ * P.A₀)) * A ^ ((1 : ℝ) / 4) :=
+  show V + 4 * P.waveSpeed A = _ by rw [waveSpeed, waveSpeedFactor]; ring
 
 /-- Backward Riemann invariant $v(A, V) = V - 4 c(A) = V - 2 \sqrt{2\beta/(\rho A_0)}\,A^{1/4}$. -/
 noncomputable def riemannV (P : ArteryParams) (A V : ℝ) : ℝ := V - 4 * P.waveSpeed A
 
 theorem riemannV_eq_formula (P : ArteryParams) (A V : ℝ) :
-    P.riemannV A V = V - 2 * Real.sqrt (2 * P.β / (P.ρ * P.A₀)) * A ^ ((1 : ℝ) / 4) := by
-  rw [riemannV, waveSpeed, waveSpeedFactor]; ring
+    P.riemannV A V = V - 2 * Real.sqrt (2 * P.β / (P.ρ * P.A₀)) * A ^ ((1 : ℝ) / 4) :=
+  show V - 4 * P.waveSpeed A = _ by rw [waveSpeed, waveSpeedFactor]; ring
 
 /-- Inverse Riemann area recovery $A(u, v) = \frac{\rho^2 A_0^2}{4^5 \beta^2} (u - v)^4$. -/
 noncomputable def invRiemannA (P : ArteryParams) (u v : ℝ) : ℝ :=
@@ -722,7 +723,8 @@ theorem riemannKappa_eq_512 (P : ArteryParams) :
     rw [show (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) by norm_num, ← Real.rpow_natCast (2 : ℝ) 2,
       ← Real.rpow_mul zero_le_two]
     norm_num
-  rw [riemannKappa, h4]
+  rw [show P.riemannKappa = (4 : ℝ) ^ ((9 : ℝ) / 2) * P.Kr * P.β ^ 2 / (P.ρ ^ 2 * P.A₀ ^ 2) from
+    rfl, h4]
 theorem riemannKappa_pos (P : ArteryParams) : 0 < P.riemannKappa := by
   rw [P.riemannKappa_eq_512]
   exact div_pos (mul_pos (mul_pos (by norm_num) P.hKr) (sq_pos_of_pos P.hβ))
@@ -913,52 +915,32 @@ theorem isNonlinearBloodFlowSol_iff_isQuasilinearRiemannSol (P : ArteryParams)
       have ha_ne := ha.ne'; field_simp; ring
   · rintro ⟨hu_cd, hv_cd, _, hpdeU, hpdeV⟩
     rcases hreg_iff.mpr ⟨hu_cd, hv_cd⟩ with ⟨hA_cd, hV_cd⟩
-    refine ⟨hA_cd, hV_cd, hA_pos, fun x hx t ht ↦ ?_, fun x hx t ht ↦ ?_⟩
-    · rcases hchain hA_cd hV_cd x hx t ht with ⟨hut, hvt, hux, hvx, _⟩
-      have ha := hA_pos x hx t ht; have hc := P.waveSpeed_pos ha
+    have hback : ∀ x ∈ Set.Icc 0 P.L, ∀ t ∈ Set.Ici 0,
+        (partialT A x t = -V (x, t) * partialX P.L A x t - A (x, t) * partialX P.L V x t) ∧
+        (partialT V x t = -V (x, t) * partialX P.L V x t -
+          (1 / P.ρ) * partialX P.L (fun q ↦ P.arterialPressure (A q)) x t -
+          P.Kr * (V (x, t) / A (x, t))) := by
+      intro x hx t ht
+      rcases hchain hA_cd hV_cd x hx t ht with ⟨hut, hvt, hux, hvx, hP⟩
+      have ha := hA_pos x hx t ht; have ha_ne := ha.ne'; have hc := P.waveSpeed_pos ha
       have hu0 := hpdeU x hx t ht; have hv0 := hpdeV x hx t ht
       rw [hut, hux, riemannSpeed₁_riemann_eq_charSpeed₁, P.riemannFrictionTerm_riemann ha,
         charSpeed₁] at hu0
       rw [hvt, hvx, riemannSpeed₂_riemann_eq_charSpeed₂, P.riemannFrictionTerm_riemann ha,
         charSpeed₂] at hv0
-      have ha_ne := ha.ne'
-      have hdiff : 2 * ((P.waveSpeed (A (x, t)) / A (x, t)) *
+      have hdiff : 2 * (P.waveSpeed (A (x, t)) / A (x, t)) *
           (partialT A x t + V (x, t) * partialX P.L A x t +
-            A (x, t) * partialX P.L V x t)) = 0 := by
-        have hsub : (partialT V x t + (P.waveSpeed (A (x, t)) / A (x, t)) * partialT A x t +
-            (V (x, t) + P.waveSpeed (A (x, t))) *
-              (partialX P.L V x t + (P.waveSpeed (A (x, t)) / A (x, t)) * partialX P.L A x t) +
-            P.Kr * (V (x, t) / A (x, t))) -
-          (partialT V x t - (P.waveSpeed (A (x, t)) / A (x, t)) * partialT A x t +
-            (V (x, t) - P.waveSpeed (A (x, t))) *
-              (partialX P.L V x t - (P.waveSpeed (A (x, t)) / A (x, t)) * partialX P.L A x t) +
-            P.Kr * (V (x, t) / A (x, t))) = 0 := by rw [hu0, hv0, sub_zero]
-        rw [← hsub]; field_simp; ring
-      have hca_ne : 2 * (P.waveSpeed (A (x, t)) / A (x, t)) ≠ 0 :=
-        mul_ne_zero two_ne_zero (div_pos hc ha).ne'
-      rw [← mul_assoc] at hdiff
-      linarith [mul_eq_zero.mp hdiff |>.resolve_left hca_ne]
-    · rcases hchain hA_cd hV_cd x hx t ht with ⟨hut, hvt, hux, hvx, hP⟩
-      have ha := hA_pos x hx t ht
-      have hu0 := hpdeU x hx t ht; have hv0 := hpdeV x hx t ht
-      rw [hut, hux, riemannSpeed₁_riemann_eq_charSpeed₁, P.riemannFrictionTerm_riemann ha,
-        charSpeed₁] at hu0
-      rw [hvt, hvx, riemannSpeed₂_riemann_eq_charSpeed₂, P.riemannFrictionTerm_riemann ha,
-        charSpeed₂] at hv0
-      have ha_ne := ha.ne'
+            A (x, t) * partialX P.L V x t) = 0 := by
+        linear_combination (norm := (field_simp; ring)) hu0 - hv0
       have hsum : 2 * (partialT V x t + V (x, t) * partialX P.L V x t +
           (P.waveSpeed (A (x, t)) ^ 2 / A (x, t)) * partialX P.L A x t +
           P.Kr * (V (x, t) / A (x, t))) = 0 := by
-        have hadd : (partialT V x t + (P.waveSpeed (A (x, t)) / A (x, t)) * partialT A x t +
-            (V (x, t) + P.waveSpeed (A (x, t))) *
-              (partialX P.L V x t + (P.waveSpeed (A (x, t)) / A (x, t)) * partialX P.L A x t) +
-            P.Kr * (V (x, t) / A (x, t))) +
-          (partialT V x t - (P.waveSpeed (A (x, t)) / A (x, t)) * partialT A x t +
-            (V (x, t) - P.waveSpeed (A (x, t))) *
-              (partialX P.L V x t - (P.waveSpeed (A (x, t)) / A (x, t)) * partialX P.L A x t) +
-            P.Kr * (V (x, t) / A (x, t))) = 0 := by rw [hu0, hv0, add_zero]
-        rw [← hadd]; field_simp; ring
-      rw [hP]; linarith
+        linear_combination (norm := (field_simp; ring)) hu0 + hv0
+      have hca_ne : 2 * (P.waveSpeed (A (x, t)) / A (x, t)) ≠ 0 :=
+        mul_ne_zero two_ne_zero (div_pos hc ha).ne'
+      exact ⟨by linarith [mul_eq_zero.mp hdiff |>.resolve_left hca_ne], by rw [hP]; linarith⟩
+    exact ⟨hA_cd, hV_cd, hA_pos, fun x hx t ht ↦ (hback x hx t ht).1,
+      fun x hx t ht ↦ (hback x hx t ht).2⟩
 
 /-- Dual inverse-coordinate form of the quasilinear-to-nonlinear PDE equivalence. -/
 theorem isQuasilinearRiemannSol_iff_isNonlinearBloodFlowSol_invRiemann (P : ArteryParams)
@@ -985,8 +967,8 @@ noncomputable def inletFlowRiemann (P : ArteryParams) (u v : ℝ) : ℝ :=
   (P.ρ ^ 2 * P.A₀ ^ 2 / ((4 : ℝ) ^ ((11 : ℝ) / 2) * P.β ^ 2)) * (u + v) * (u - v) ^ 4
 theorem inletFlowRiemann_def (P : ArteryParams) (u v : ℝ) :
     P.inletFlowRiemann u v =
-      (P.ρ ^ 2 * P.A₀ ^ 2 / ((4 : ℝ) ^ ((11 : ℝ) / 2) * P.β ^ 2)) * (u + v) * (u - v) ^ 4 := by
-  rfl
+      (P.ρ ^ 2 * P.A₀ ^ 2 / ((4 : ℝ) ^ ((11 : ℝ) / 2) * P.β ^ 2)) * (u + v) * (u - v) ^ 4 :=
+  by rfl
 
 theorem inletFlowRiemann_eq_mul_invRiemann (P : ArteryParams) (u v : ℝ) :
     P.inletFlowRiemann u v = P.invRiemannA u v * invRiemannV u v := by
@@ -994,7 +976,7 @@ theorem inletFlowRiemann_eq_mul_invRiemann (P : ArteryParams) (u v : ℝ) :
     rw [show (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) by norm_num, ← Real.rpow_natCast (2 : ℝ) 2,
       ← Real.rpow_mul zero_le_two]
     norm_num
-  rw [inletFlowRiemann, h4, invRiemannA, invRiemannV]; ring
+  rw [P.inletFlowRiemann_def, h4, invRiemannA, invRiemannV]; ring
 @[simp, grind =]
 theorem inletFlowRiemann_riemann (P : ArteryParams) {A : ℝ} (hA : 0 ≤ A) (V : ℝ) :
     P.inletFlowRiemann (P.riemannU A V) (P.riemannV A V) = A * V := by
@@ -1135,9 +1117,48 @@ theorem stenosisBoundaryG_riemann_ne_32_mul_stenosisDropResidual
 def InletFlowRiemannBC (P : ArteryParams) (Q_in : ℝ → ℝ) (u v : ℝ × ℝ → ℝ) : Prop :=
   ∀ t ∈ Set.Ici (0 : ℝ), P.inletFlowRiemann (u (0, t)) (v (0, t)) = Q_in t
 
-/-- Riemann-coordinate stenotic outlet boundary condition (`\label{BC2_Rei}`, eq. (14)). -/
+/-- Riemann-coordinate stenotic outlet boundary condition (eq. (14)). -/
 def StenosisOutletRiemannBC (P : ArteryParams) (u v : ℝ × ℝ → ℝ) : Prop :=
   ∀ t ∈ Set.Ici (0 : ℝ), P.stenosisBoundaryG (u (P.L, t)) (v (P.L, t)) = 0
+
+/-- Exact equivalence between the physical inlet flow BC (`InletFlowBC`) and its amended Riemann
+formulation (`InletFlowRiemannBC`) for $A(0, t) \ge 0$. -/
+theorem inletFlowBC_iff_riemann (P : ArteryParams) (Q_in : ℝ → ℝ) (A V : ℝ × ℝ → ℝ)
+    (hA : ∀ t ∈ Set.Ici (0 : ℝ), 0 ≤ A (0, t)) :
+    InletFlowBC Q_in A V ↔
+      P.InletFlowRiemannBC Q_in (fun q ↦ P.riemannU (A q) (V q))
+        (fun q ↦ P.riemannV (A q) (V q)) :=
+  forall₂_congr fun t ht ↦ by rw [P.inletFlowRiemann_riemann (hA t ht)]
+
+/-- Dual inverse-Riemann equivalence between `InletFlowRiemannBC` and `InletFlowBC`. -/
+theorem inletFlowRiemannBC_iff_invRiemann (P : ArteryParams) (Q_in : ℝ → ℝ)
+    (u v : ℝ × ℝ → ℝ) :
+    P.InletFlowRiemannBC Q_in u v ↔
+      InletFlowBC Q_in (fun q ↦ P.invRiemannA (u q) (v q))
+        (fun q ↦ invRiemannV (u q) (v q)) :=
+  forall₂_congr fun _ _ ↦ by rw [P.inletFlowRiemann_eq_mul_invRiemann]
+
+/-- Exact equivalence between the physical Seeley–Young outlet stenosis BC
+(`PhysicalStenosisOutletBC`) and the Riemann boundary condition $G(u(L, t), v(L, t)) = 0$
+(`StenosisOutletRiemannBC`) for $A(L, t) \ge 0$. -/
+theorem physicalStenosisOutletBC_iff_stenosisBoundaryG (P : ArteryParams) (A V : ℝ × ℝ → ℝ)
+    (hA : ∀ t ∈ Set.Ici (0 : ℝ), 0 ≤ A (P.L, t)) :
+    P.PhysicalStenosisOutletBC A V ↔
+      P.StenosisOutletRiemannBC (fun q ↦ P.riemannU (A q) (V q))
+        (fun q ↦ P.riemannV (A q) (V q)) :=
+  forall₂_congr fun t ht ↦ by
+    rw [P.stenosisBoundaryG_riemann_eq_32_mul_physicalStenosisDropResidual (hA t ht)]
+    exact ⟨fun h ↦ by rw [h, mul_zero], fun h ↦ (mul_eq_zero.mp h).resolve_left (by norm_num)⟩
+
+/-- Dual inverse-Riemann equivalence between `StenosisOutletRiemannBC` and
+`PhysicalStenosisOutletBC`. -/
+theorem stenosisOutletRiemannBC_iff_invRiemann (P : ArteryParams) (u v : ℝ × ℝ → ℝ) :
+    P.StenosisOutletRiemannBC u v ↔
+      P.PhysicalStenosisOutletBC (fun q ↦ P.invRiemannA (u q) (v q))
+        (fun q ↦ invRiemannV (u q) (v q)) :=
+  forall₂_congr fun _ _ ↦ by
+    rw [P.stenosisBoundaryG_eq_32_mul_physicalStenosisDropResidual_invRiemann]
+    exact ⟨fun h ↦ (mul_eq_zero.mp h).resolve_left (by norm_num), fun h ↦ by rw [h, mul_zero]⟩
 
 /-! ### 5. Conservative `(A, Q)` Formulation and Finite-Volume Discretization -/
 
@@ -1374,8 +1395,7 @@ theorem semiImplicitStep_balance (P : ArteryParams) {dt dx : ℝ} (hdt : 0 < dt)
   simp only [semiImplicitStep_def, Matrix.cons_val_zero, Matrix.cons_val_one,
     show u 0 - dt / dx * (F_right 0 - F_left 0) = A_next from rfl]
   constructor
-  · rw [show A_next = u 0 - (dt / dx) * (F_right 0 - F_left 0) from rfl]
-    field_simp; ring
+  · rw [show A_next = u 0 - (dt / dx) * (F_right 0 - F_left 0) from rfl]; field_simp; ring
   · field_simp; ring
 
 /-- Unconditional semi-implicit viscous friction damping: $|Q^{n+1}| < |Q^*|$. -/
@@ -1386,9 +1406,8 @@ theorem abs_semiImplicitStep_discharge_lt (P : ArteryParams) {dt : ℝ} (hdt : 0
     |(P.semiImplicitStep dt dx F_left F_right u) 1| <
       |u 1 - (dt / dx) * (F_right 1 - F_left 1)| := by
   set A_next : ℝ := u 0 - (dt / dx) * (F_right 0 - F_left 0)
-  have hA_pos : 0 < A_next := hA_next
   have hden : 1 < 1 + dt * P.Kr / A_next :=
-    lt_add_of_pos_right 1 (div_pos (mul_pos hdt P.hKr) hA_pos)
+    lt_add_of_pos_right 1 (div_pos (mul_pos hdt P.hKr) hA_next)
   simp only [semiImplicitStep_def, Matrix.cons_val_one, Matrix.cons_val_zero,
     show u 0 - dt / dx * (F_right 0 - F_left 0) = A_next from rfl]
   rw [abs_div, abs_of_pos (zero_lt_one.trans hden)]
@@ -1410,10 +1429,8 @@ private lemma sum_fin_succ_sub_castSucc {N : ℕ} (g : Fin (N + 1) → ℝ) :
   | succ n ih =>
     rw [Fin.sum_univ_castSucc]
     have hprev := ih (fun j ↦ g j.castSucc)
-    simp only [Fin.castSucc_zero] at hprev
-    have hstep : ∑ i : Fin n, (g i.castSucc.succ - g i.castSucc.castSucc) =
-        g (Fin.last n).castSucc - g 0 := by simpa only [Fin.succ_castSucc] using hprev
-    rw [hstep, Fin.succ_last]; ring
+    simp only [Fin.castSucc_zero] at hprev; simp_rw [← Fin.succ_castSucc] at hprev
+    rw [hprev, Fin.succ_last]; ring
 
 /-- Exact discrete mass conservation across an `N`-cell arterial mesh. -/
 theorem sum_semiImplicitMeshStep_area (P : ArteryParams) {N : ℕ} (dt dx : ℝ)
@@ -1423,8 +1440,8 @@ theorem sum_semiImplicitMeshStep_area (P : ArteryParams) {N : ℕ} (dt dx : ℝ)
   have hcell : ∀ i : Fin N, (P.semiImplicitMeshStep dt dx F_iface u i) 0 =
       (u i) 0 - (dt / dx) * (F_iface i.succ 0 - F_iface i.castSucc 0) :=
     fun _ ↦ by simp [semiImplicitMeshStep_def, semiImplicitStep_def]
-  simp only [hcell]
-  rw [Finset.sum_sub_distrib, ← Finset.mul_sum, sum_fin_succ_sub_castSucc (fun j ↦ F_iface j 0)]
+  simp only [hcell, Finset.sum_sub_distrib, ← Finset.mul_sum,
+    sum_fin_succ_sub_castSucc (fun j ↦ F_iface j 0)]
 
 end ArteryParams
 
@@ -1434,41 +1451,29 @@ noncomputable def vanLeerLimiter (a b : ℝ) : ℝ :=
   if a * b ≤ 0 then 0 else 2 * a * b / (a + b)
 theorem vanLeerLimiter_def (a b : ℝ) :
     vanLeerLimiter a b = if a * b ≤ 0 then 0 else 2 * a * b / (a + b) := by rfl
-
 theorem vanLeerLimiter_comm (a b : ℝ) : vanLeerLimiter a b = vanLeerLimiter b a := by
   unfold vanLeerLimiter; rw [mul_comm a b, add_comm a b, mul_right_comm 2 b a]
-@[simp, grind =]
-theorem vanLeerLimiter_self (a : ℝ) : vanLeerLimiter a a = a := by
+@[simp, grind =] theorem vanLeerLimiter_self (a : ℝ) : vanLeerLimiter a a = a := by
   unfold vanLeerLimiter; split_ifs with h
   · exact (mul_self_eq_zero.mp (le_antisymm h (mul_self_nonneg a))).symm
   · have ha : a ≠ 0 := fun h0 ↦ h (by simp [h0]); field_simp; ring
-
 theorem vanLeerLimiter_eq_zero_of_mul_nonpos {a b : ℝ} (h : a * b ≤ 0) :
     vanLeerLimiter a b = 0 := by simp [vanLeerLimiter, h]
 @[simp, grind =] theorem vanLeerLimiter_zero_left (b : ℝ) : vanLeerLimiter 0 b = 0 := by
   simp [vanLeerLimiter]
 @[simp, grind =] theorem vanLeerLimiter_zero_right (a : ℝ) : vanLeerLimiter a 0 = 0 := by
   simp [vanLeerLimiter]
-
 theorem vanLeerLimiter_neg (a b : ℝ) : vanLeerLimiter (-a) (-b) = -vanLeerLimiter a b := by
   unfold vanLeerLimiter; rw [neg_mul_neg]; split_ifs with h
   · simp
   · rw [show 2 * -a * -b = 2 * a * b by ring, show -a + -b = -(a + b) by ring, div_neg]
-
 theorem vanLeerLimiter_pos_of_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     0 < vanLeerLimiter a b := by
-  unfold vanLeerLimiter; split_ifs with h
-  · linarith [mul_pos ha hb]
-  · positivity
-
+  unfold vanLeerLimiter; split_ifs; · { linarith [mul_pos ha hb] }; · positivity
 theorem vanLeerLimiter_nonneg_of_nonneg {a b : ℝ} (ha : 0 ≤ a) : 0 ≤ vanLeerLimiter a b := by
   unfold vanLeerLimiter; split_ifs with h
   · exact le_rfl
-  · have hab : 0 < a * b := not_le.mp h
-    have ha_pos : 0 < a := lt_of_le_of_ne ha (fun h0 ↦ by simp [← h0] at hab)
-    have hb_pos : 0 < b := pos_of_mul_pos_right hab ha
-    positivity
-
+  · have hb_pos : 0 < b := pos_of_mul_pos_right (not_le.mp h) ha; positivity
 theorem vanLeerLimiter_nonpos_of_nonpos {a b : ℝ} (ha : a ≤ 0) : vanLeerLimiter a b ≤ 0 := by
   have h := vanLeerLimiter_nonneg_of_nonneg (b := -b) (neg_nonneg.mpr ha)
   rw [vanLeerLimiter_neg] at h; linarith
@@ -1483,10 +1488,8 @@ theorem abs_vanLeerLimiter_le_two_mul_min (a b : ℝ) :
       rcases mul_pos_iff.mp hab with ⟨ha, hb⟩ | ⟨ha, hb⟩
       · rw [abs_of_pos (add_pos ha hb), abs_of_pos ha, abs_of_pos hb]
       · rw [abs_of_neg (add_neg ha hb), abs_of_neg ha, abs_of_neg hb]; ring
-    have hsum_pos : 0 < |a| + |b| := by
-      rcases mul_pos_iff.mp hab with ⟨ha, _⟩ | ⟨ha, _⟩
-      · exact add_pos_of_pos_of_nonneg (abs_pos.mpr ha.ne') (abs_nonneg b)
-      · exact add_pos_of_pos_of_nonneg (abs_pos.mpr ha.ne) (abs_nonneg b)
+    have hsum_pos : 0 < |a| + |b| :=
+      add_pos_of_pos_of_nonneg (abs_pos.mpr (left_ne_zero_of_mul hab.ne')) (abs_nonneg b)
     rw [abs_div, abs_mul, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), hsum_abs,
       mul_min_of_nonneg _ _ zero_le_two]
     refine le_min ((div_le_iff₀ hsum_pos).mpr ?_) ((div_le_iff₀ hsum_pos).mpr ?_) <;>

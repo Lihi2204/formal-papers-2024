@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siki Wang, Helen Wong, "Fast Algorithm for
-   Multiplication on the Skein Algebra of One-hole Torus", arXiv:2405.20159v1,
+   Multiplication on the Skein Algebra of One-hole Torus", arXiv:2405.20159v2,
    https://arxiv.org/abs/2405.20159, DOI: https://doi.org/10.1080/10586458.2025.2483946.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ coordinate-level implementations of the symmetries and curve constructors from S
 coordinate support bound `BoundedMTCoords` together with finite support cardinality bounds and
 `coordSpan` bounds for `discrepancy`, and the constructive Euclidean $\mathrm{SL}(2, \mathbb{Z})$
 preprocessing `euclidSL2` / `preprocessSL2` for Section 5 of Siki Wang and Helen Wong,
-*Fast Algorithm for Multiplication on the Skein Algebra of One-hole Torus* (`arXiv:2405.20159v1`).
+*Fast Algorithm for Multiplication on the Skein Algebra of One-hole Torus* (`arXiv:2405.20159v2`).
 
 ## Main declarations
 

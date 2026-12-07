@@ -51,7 +51,7 @@ interval integrals on closed boxes and open planar products.
 
 ## Source correspondence
 
-* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v1`, Section III):
+* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v2`, Section III):
   * Auxiliary regularity and parametric integral continuity for Theorem 4 (L389-395) and the
     inverse parabolic backstepping kernel $l$ (L398-405).
 -/

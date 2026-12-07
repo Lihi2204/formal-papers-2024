@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antoine Aspeel, Necmiye Ozay, "A Simulation
-   Preorder for Koopman-like Lifted Control Systems", arXiv:2401.14909 (v1),
+   Preorder for Koopman-like Lifted Control Systems", arXiv:2401.14909 (v2),
    https://arxiv.org/abs/2401.14909. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ inclusion, closed-loop behavior inclusion, and specification satisfaction transf
 (characterization of simulating an unlifted system via $\psi_{\mathcal{Z}}^{-1}$, together with
 connections to Koopman over-approximations and approximate immersions) of Antoine Aspeel and
 Necmiye Ozay, *A Simulation Preorder for Koopman-like Lifted Control Systems*
-(`arXiv:2401.14909v1`).
+(`arXiv:2401.14909v2`).
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ Necmiye Ozay, *A Simulation Preorder for Koopman-like Lifted Control Systems*
 
 ## Source correspondence
 
-In `arxiv_v2.tex` (`arXiv:2401.14909v1`):
+In `arxiv_v2.tex` (`arXiv:2401.14909v2`):
 - `\label{sec:simulation}`, `\label{eq:order:block}` (lines 152–163):
   `LiftedSystem.RefinesWith`, `LiftedSystem.Refines`.
 - Quantifier form of `\eqref{eq:order:dyn}`, and non-blocking remark

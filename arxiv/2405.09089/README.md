@@ -1,5 +1,7 @@
 # An Example of Homogeneous Cones Whose Basic Relative Invariant Has Maximal Degree
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hideto Nakashima, *"An example of homogeneous cones whose basic relative invariant has maximal degree"*, `arXiv:2405.09089v1` (https://arxiv.org/abs/2405.09089).
 
 Every compiled definition, construction, lemma, proposition, theorem, and remark in `note_deg.tex` (lines 1–1359) is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). One typographical omission of a matrix transpose in the concluding Case-(2) dual invariant display (`note_deg.tex:1338`) is documented with a counterexample and repaired identity in [Formalization Notes](#formalization-notes).

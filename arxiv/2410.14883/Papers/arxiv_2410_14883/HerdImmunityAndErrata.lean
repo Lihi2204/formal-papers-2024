@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: María Jesús Lopez-Herrero, Diana Taipe,
-   "Disease Incidence in a Stochastic SVIRS Model with Waning Immunity", arXiv:2410.14883 (v1),
+   "Disease Incidence in a Stochastic SVIRS Model with Waning Immunity", arXiv:2410.14883 (v3),
    https://arxiv.org/abs/2410.14883. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ coverage thresholds, the booster vaccination rate criterion, and exact Table 2 v
 together with exact `N = 2` benchmark evaluations on `default : SVIRSRates` and compiling
 counterexamples to two literal un-repaired recursive formulas in Section 3 of María Jesús
 Lopez-Herrero and Diana Taipe, *Disease Incidence in a Stochastic SVIRS Model with Waning Immunity*
-(`arXiv:2410.14883v1`), verified under standard Lean axioms.
+(`arXiv:2410.14883v3`), verified under standard Lean axioms.
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ Lopez-Herrero and Diana Taipe, *Disease Incidence in a Stochastic SVIRS Model wi
 
 ## Source correspondence
 
-* `Eurocast24LH_DT.tex` (`arXiv:2410.14883v1`):
+* `Eurocast24LH_DT.tex` (`arXiv:2410.14883v3`):
   - Section 4 (Numerical Results, Table 2): stationary binomial distribution of `V`,
     `E[V] = N (ρ / θ) / (1 + ρ / θ)`, `R_0 = β / (N γ)`, `R_c = R_0 (1 - (1 - h) f)`, critical
     coverage `f > (R_0 - 1) / (R_0 (1 - h))`, booster rate criterion `ρ ≥ (v_c / (N - v_c)) θ`,

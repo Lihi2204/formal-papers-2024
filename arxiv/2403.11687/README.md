@@ -1,14 +1,16 @@
 # Nonsmooth Implicit Differentiation: Deterministic and Stochastic Convergence Rates
 
-Lean 4 formalization of `arXiv:2403.11687v1` by Riccardo Grazzi, Massimiliano Pontil, and Saverio Salzo.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2403.11687v3` by Riccardo Grazzi, Massimiliano Pontil, and Saverio Salzo.
 
 ## Formalization Notes
 
-- **Paper**: Riccardo Grazzi, Massimiliano Pontil, and Saverio Salzo, *Nonsmooth Implicit Differentiation: Deterministic and Stochastic Convergence Rates*, `arXiv:2403.11687v1` (`main.tex`).
+- **Paper**: Riccardo Grazzi, Massimiliano Pontil, and Saverio Salzo, *Nonsmooth Implicit Differentiation: Deterministic and Stochastic Convergence Rates*, `arXiv:2403.11687v3` (`main.tex`).
 
 ### 1. Theorem `th:nsidhgrates` (`main.tex`, line 1574): $L^1$ vs. $L^2$ Inner-Iterate Error Hypothesis
 
-- **Location in `arXiv:2403.11687v1`**: Appendix E.2, Theorem `th:nsidhgrates` (`main.tex`, lines 1573–1588, specifically line 1574).
+- **Location in `arXiv:2403.11687v3`**: Appendix E.2, Theorem `th:nsidhgrates` (`main.tex`, lines 1573–1588, specifically line 1574).
 - **Compiled statement**: Theorem `th:nsidhgrates` assumes the first-moment bound
   $$\mathbb{E}\big[\lVert w_t(\lambda) - w(\lambda) \rVert\big] \le \rho_\lambda(t) \qquad (\forall t \in \mathbb{N}),$$
   and concludes that the output $\hat{\nabla} f(\lambda)^\top$ of Algorithm `alg:nsid-bilevel` satisfies
@@ -26,14 +28,14 @@ Lean 4 formalization of `arXiv:2403.11687v1` by Riccardo Grazzi, Massimiliano Po
 - **Title**: *Nonsmooth Implicit Differentiation: Deterministic and Stochastic Convergence Rates*
 - **Author(s)**: Riccardo Grazzi, Massimiliano Pontil, Saverio Salzo
 - **Copyright**: Copyright © 2024 Riccardo Grazzi, Massimiliano Pontil, Saverio Salzo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.11687 (`arXiv:2403.11687v1`); arXiv stat.ML (2024)
+- **Source**: https://arxiv.org/abs/2403.11687 (`arXiv:2403.11687v3`); arXiv stat.ML (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Mathematical Coverage**: All assumptions, definitions, intermediate lemmas, algorithms, remarks, and convergence rate theorems across Sections 2–6 and Appendices A–E of `arXiv:2403.11687v1` are formalized inside `namespace Papers.arxiv_2403_11687` on canonical `Mathlib`, `TauCeti`, and `PaperLib` o-minimal and probability-theory carriers (`Real.OMinimalStructure`, `Real.semialgebraicOMinimalStructure`, `MeasureTheory.Measure`, `ProbabilityTheory.IndepFun`).
+- **Mathematical Coverage**: All assumptions, definitions, intermediate lemmas, algorithms, remarks, and convergence rate theorems across Sections 2–6 and Appendices A–E of `arXiv:2403.11687v3` are formalized inside `namespace Papers.arxiv_2403_11687` on canonical `Mathlib`, `TauCeti`, and `PaperLib` o-minimal and probability-theory carriers (`Real.OMinimalStructure`, `Real.semialgebraicOMinimalStructure`, `MeasureTheory.Measure`, `ProbabilityTheory.IndepFun`).
 - **Empirical Material**: Section 7 (`Experiments`) and Appendix F (`Experimental Details`) report numerical experiments and plots (`fig:aidvsitd`, `fig:hdstoch`) on synthetic elastic-net and data-poisoning benchmarks rather than theorem statements; all mathematical results referenced there are formalized in the modules below.
 - **Notes on Theorem Statements**:
   - In Theorem `th:aiditdhgrates` (`main.tex`, line 1515), the statement writes the BITD rate display as $O(\kappa t e^{-\kappa/t})$, whereas line 1532 of the proof establishes the sharper convergent bound $O(\kappa t e^{-t/\kappa})$. `BilevelDeterministic.lean` proves both the sharp convergent rate (`baidfp_and_bitd_rates`) and its weaker literal consequence (`bitd_literal_rate`).
@@ -41,7 +43,7 @@ Lean 4 formalization of `arXiv:2403.11687v1` by Riccardo Grazzi, Massimiliano Po
 
 ## Module Map & Paper Correspondence
 
-| Module | Paper Items (`arXiv:2403.11687v1`) | Key Declarations (`namespace Papers.arxiv_2403_11687`) |
+| Module | Paper Items (`arXiv:2403.11687v3`) | Key Declarations (`namespace Papers.arxiv_2403_11687`) |
 |:--- |:--- |:--- |
 | `Excess.lean` | Sec. 2.1 excess def., Lemma `lm:gapprop`, affine compact contractions | `Euc`, `EucSum`, `excess`, `hausdorffDist_eq_max_excess`, `excess_triangle`, `excess_add_le`, `excess_mul_left_le`, `excess_mul_right_le`, `excess_mono_right`, `excess_inv_le`, `excess_block₁_le`, `excess_block₂_le`, `setSupNorm_affineSetMap_le`, `excess_affineSetMap_left_le`, `excess_affineSetMap_right_le`, `existsUnique_fixedPoint_affineCompactMap` |
 | `ConservativeDeriv.lean` | Defs. `eq:CD` & `eq:sCD`, Thms. `thm:20240129a` & `thm:20240130a`, Lemma `lm:glolip`, Remark `rm:sumphi` | `IsConservativeDeriv`, `selectionDeriv`, `isDefinableMap_iff_isDefinable_activeIndices`, `isConservativeDeriv_selectionDeriv`, `exists_radius_excess_selectionDeriv_le`, `localJumpConstant`, `glolip_selectionDeriv`, `IsConservativeDeriv.norm_sub_le`, `isConservativeDeriv_comp_slice`, `isConservativeDeriv_sum` |

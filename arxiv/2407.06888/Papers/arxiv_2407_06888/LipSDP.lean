@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Sahel Vahedi Noori, Bin Hu, Geir Dullerud, Peter Seiler, "A Complete Set of Quadratic Constraints
-for Repeated ReLU and Generalizations", arXiv:2407.06888 (v1), https://arxiv.org/abs/2407.06888.
+for Repeated ReLU and Generalizations", arXiv:2407.06888 (v2), https://arxiv.org/abs/2407.06888.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -14,12 +14,12 @@ public import TauCeti.Geometry.Neuromanifold.MLP.Basic
 import Papers.arxiv_2407_06888.IncrementalQCs
 
 /-!
-# LipSDP Lipschitz Bound for Feedforward ReLU Neural Networks (`arXiv:2407.06888v1`)
+# LipSDP Lipschitz Bound for Feedforward ReLU Neural Networks (`arXiv:2407.06888v2`)
 
 Formalizes semidefinite-programming global Euclidean Lipschitz bounds (LipSDP) for feedforward ReLU
 multilayer perceptrons (`TauCeti.Neuromanifold.MLPSpec`) for Sahel Vahedi Noori, Bin Hu, Geir
 Dullerud, and Peter Seiler, *"A Complete Set of Quadratic Constraints for Repeated ReLU and
-Generalizations"* (`arXiv:2407.06888v1`), in `Papers.arxiv_2407_06888` under standard Lean
+Generalizations"* (`arXiv:2407.06888v2`), in `Papers.arxiv_2407_06888` under standard Lean
 axioms.
 
 ## Main declarations

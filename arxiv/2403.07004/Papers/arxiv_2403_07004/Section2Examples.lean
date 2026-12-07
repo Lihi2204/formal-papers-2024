@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vaclav Voracek, Tomas Werner, "Convergence
-   of Some Convex Message Passing Algorithms to a Fixed Point", arXiv:2403.07004 (v1),
+   of Some Convex Message Passing Algorithms to a Fixed Point", arXiv:2403.07004 (v2),
    https://arxiv.org/abs/2403.07004. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Section 2 Examples and Message-Free Equivalence
 
 Formalizes the concrete examples and message-free equivalence remark from Section 2 of
-Voracek and Werner (`arXiv:2403.07004v1`):
+Voracek and Werner (`arXiv:2403.07004v2`):
 
 - Example at line 221: failure of sign consistency (`eq:N-scons`) for
   $\max\{x_1, -x_1, x_1 + x_2\}$ and restoration after removing $x_1 + x_2$.
@@ -50,7 +50,7 @@ Voracek and Werner (`arXiv:2403.07004v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.07004v1`, Section 2):
+- `main.tex` (`arXiv:2403.07004v2`, Section 2):
   lines 221–223, Example `\ref{ex:nonunique}` (`\ref{eq:nonunique}`, Figure `\ref{fig:max_aff}`),
   Remark `\ref{rem:msgfree}`, Example `\ref{ex:divergence}` (`\ref{eq:example_divergence}`),
   and line 387.

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexandr B. Plachenov, Aleksei. P. Kiselev,
    "Unidirectional pulses: relatively undistorted quasi-spherical waves, Fourier-Bessel
-   integrals, and plane-waves decompositions", arXiv:2403.09694 (v1),
-   https://arxiv.org/abs/2403.09694v1. Original paper copyright (c) 2024 the author(s), licensed
+   integrals, and plane-waves decompositions", arXiv:2403.09694 (v3),
+   https://arxiv.org/abs/2403.09694v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Plane-Wave Decompositions of Quasi-Spherical Waves (Sections 3.1–3.2)
 
-This module formalizes Sections 3.1 and 3.2 of Plachenov and Kiselev (`arXiv:2403.09694v1`):
+This module formalizes Sections 3.1 and 3.2 of Plachenov and Kiselev (`arXiv:2403.09694v3`):
 
 * **Non-stationary plane-wave superposition (`\eqref{uF1}` & `\eqref{plane}`)**:
   `nonstationaryPlaneWaveIntegral` and `bmpPlaneWaveIntegrand`, together with the exact

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Takahilo Tanaka, Yu Nakayama, "Infinitely
    many new renormalization group flows between Virasoro minimal models from non-invertible
-   symmetries", arXiv:2407.21353 (v1), https://arxiv.org/abs/2407.21353. Original paper
+   symmetries", arXiv:2407.21353 (v3), https://arxiv.org/abs/2407.21353. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic
 /-!
 # Examples at $q = 5$ and $q = 2$: Fibonacci Flows and Degenerate $\mathbb{Z}_2$ Limits
 
-Formalizes Sections 4.3 and 4.4 of Tanaka--Nakayama (`arXiv:2407.21353v1`,
+Formalizes Sections 4.3 and 4.4 of Tanaka--Nakayama (`arXiv:2407.21353v3`,
 `minimalmodelRGflow.tex:563-633`, Tables 5--6): `totient_five`, Table 5 quantum dimensions
 (`qdim_firstRow_{two,three,four}_M_p_5`, `tableMp5_values`), Table 6 / Eq. (31)--(33) spin
 contents (`spinContent_vac`, `spinContent_M_p_5_L{21_formula,21,31,41}`,

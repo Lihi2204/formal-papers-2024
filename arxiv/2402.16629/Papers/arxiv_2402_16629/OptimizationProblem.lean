@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Sepideh Javadi, Sajad Faramarzi, Farshad
    Zeinali, Hosein Zarini, Mohammad Robat Mili, Panagiotis D. Diamantoulakis, Eduard Jorswieck,
    George K. Karagiannidis, "SLIPT in Joint Dimming Multi-LED OWC Systems with Rate Splitting
-   Multiple Access", arXiv:2402.16629 (v1), https://arxiv.org/abs/2402.16629v1. Original paper
+   Multiple Access", arXiv:2402.16629 (v2), https://arxiv.org/abs/2402.16629v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the network-wide resource allocation optimization problem `P_1`
 (Section II-F) of Sepideh Javadi, Sajad Faramarzi, Farshad Zeinali, Hosein Zarini, Mohammad Robat
 Mili, Panagiotis D. Diamantoulakis, Eduard Jorswieck, and George K. Karagiannidis, *"SLIPT in
-Joint Dimming Multi-LED OWC Systems with Rate Splitting Multiple Access"* (`arXiv:2402.16629v1`),
+Joint Dimming Multi-LED OWC Systems with Rate Splitting Multiple Access"* (`arXiv:2402.16629v2`),
 together with its feasibility characterizations, parametric monotonicity, uniform capacity upper
 bound, global optimal attainment, non-convexity, and NP-hardness reduction from two-way `Partition`.
 

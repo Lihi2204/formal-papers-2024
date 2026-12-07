@@ -37,7 +37,7 @@ Evaluates the signal fourth-moment expectations `(a) = E[(βᵀ W Xᵀ X β)²]`
   `α⁰` term `n(d + n + 1)` in `tfaB3True` (`app/proof_feature.tex:140`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

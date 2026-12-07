@@ -52,9 +52,9 @@ homotopy braid groups (`Homotopybraidtorsion.tex`):
 ## Source correspondence
 
 - `Homotopybraidtorsion.tex`:
-  - Lemma 2.7 (`\label{lemclassicalcara}`):
+  - Lemma 2.7:
     `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.classical_fixes_orderedGenProd`.
-  - Lemma 2.8 (`\label{lemnofixptswelded}`):
+  - Lemma 2.8:
     `HomotopyWeldedBraidGroup.lambda_artinRep_ne_self_on_orderedGenProd` (repaired with `2 ≤ n`),
     `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.lambda_artinRep_fixes_orderedGenProd_one`,
     `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.not_forall_ne_lambda_artinRep_one`,

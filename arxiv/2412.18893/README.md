@@ -1,5 +1,7 @@
 # On $\ell$-distance-balancedness of cubic Cayley graphs of dihedral groups (`arXiv:2412.18893v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Gang Ma, Jianfeng Wang, Guang Li, and Sandi Klavžar, *On $\ell$-distance-balancedness of cubic Cayley graphs of dihedral groups* (`arXiv:2412.18893v1`). Every compiled theorem, lemma, claim, figure graph, and Section 3 concrete example is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external `megatheorem` axioms.
 
 ## Source & Attribution

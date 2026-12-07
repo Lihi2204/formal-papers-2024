@@ -24,15 +24,14 @@ import Mathlib.Analysis.MeanInequalitiesPow
 
 Validation-stage candidate classes, automatic validation critical-radius estimates, and
 deterministic excess-risk-to-oracle-rate bridges for Best-ERM and Convex-ERM model selection under
-conditional MLE and conditional $\chi^2$-MLE, from Section 6 and Appendix F of Li, Lan,
-Syrgkanis, Wang, and Uehara (`arXiv:2403.04236v1`). Three-sample high-probability end-to-end
-model selection theorems appear in `Papers/arxiv_2403_04236/ModelSelection.lean`.
+conditional MLE and conditional $\chi^2$-MLE, from Section 8, Appendix B.2, and Appendix E of
+Li, Lan, Syrgkanis, Wang, and Uehara (`arXiv:2403.04236v1`). Three-sample high-probability
+end-to-end model selection theorems appear in `Papers/arxiv_2403_04236/ModelSelection.lean`.
 
 ## Main declarations and source correspondence
 
-Corresponds to `Sections/method.tex` (Section 6,
-, ) and `Sections/appdx.tex`
-(Appendix F ):
+Corresponds to `Sections/method.tex` (Section 8, Algorithm 2, Theorem 13) and `Sections/appdx.tex`
+(Appendix B.2 and Appendix E):
 - **Validation-stage function classes & automatic critical radii**:
   - `bestERMClass`, `bestERMClass_def`, `mem_bestERMClass_iff`, `bestERMClass_isCriticalRadius`,
     `bestERMClass_condExpFn_isCriticalRadius`, `bestERMClass_isCriticalRadius_of_le`,
@@ -51,7 +50,7 @@ Corresponds to `Sections/method.tex` (Section 6,
 
 ## Formalization notes
 
-In Appendix F (`Sections/appdx.tex:329-330`), Young's inequality on $r_G x^\gamma$ uses
+In Appendix E (`Sections/appdx.tex:329-330`), Young's inequality on $r_G x^\gamma$ uses
 conjugate exponents $(2 / \gamma, 2 / (2 - \gamma))$, producing exponent $1 / (2 - \gamma)$
 directly rather than the printed intermediate $1 / (1 - 2\gamma)$. See
 `Papers/arxiv_2403_04236/README.md`.

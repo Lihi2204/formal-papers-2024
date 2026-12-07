@@ -25,7 +25,7 @@ consistency (`rem:rho_one`), `ℓ^∞` norms, and EQP LP feasibility (`rem:eqp_p
 standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_14827
 
@@ -149,19 +149,23 @@ private lemma hasGradientAt_adjoint_system {n Nμ : ℕ} (R : E(n) → E(Nμ) �
 /-- Reduced-basis subspace `V_Φ = {Φ y | y ∈ ℝ^n} ⊂ ℝ^{N_u}`. -/
 def romBasisRange {Nu n : ℕ} (Phi : Matrix (Fin Nu) (Fin n) ℝ) : Submodule ℝ E(Nu) :=
   LinearMap.range (matToCLM Phi).toLinearMap
-@[simp, grind =] lemma mem_romBasisRange_iff {Nu n : ℕ} (Phi : Matrix (Fin Nu) (Fin n) ℝ)
+@[grind =] lemma mem_romBasisRange_iff {Nu n : ℕ} (Phi : Matrix (Fin Nu) (Fin n) ℝ)
     (u : E(Nu)) : u ∈ romBasisRange Phi ↔ ∃ y : E(n), matToCLM Phi y = u := Iff.rfl
 /-- Elemental restricted reduced basis `Φ_e = P_eᵀ Φ ∈ ℝ^{N_u^e × n}`. -/
 def romElemBasis (P : ParametricHDM) {n : ℕ} (Phi : Matrix (Fin P.Nu) (Fin n) ℝ)
     (e : Fin P.Ne) : Matrix (Fin (P.Nue e)) (Fin n) ℝ := (P.Pe e)ᵀ * Phi
+lemma romElemBasis_def (P : ParametricHDM) {n : ℕ} (Phi : Matrix (Fin P.Nu) (Fin n) ℝ)
+    (e : Fin P.Ne) : romElemBasis P Phi e = (P.Pe e)ᵀ * Phi := by rfl
 /-- Neighbor-element restricted reduced basis `Φ_e' = (P_e')ᵀ Φ ∈ ℝ^{N_u^{e'} × n}`. -/
 def romNeighborBasis (P : ParametricHDM) {n : ℕ} (Phi : Matrix (Fin P.Nu) (Fin n) ℝ)
     (e : Fin P.Ne) : Matrix (Fin (P.Nue' e)) (Fin n) ℝ := (P.Pe' e)ᵀ * Phi
+lemma romNeighborBasis_def (P : ParametricHDM) {n : ℕ} (Phi : Matrix (Fin P.Nu) (Fin n) ℝ)
+    (e : Fin P.Ne) : romNeighborBasis P Phi e = (P.Pe' e)ᵀ * Phi := by rfl
 /-- `matToCLM (romElemBasis P Phi e) y = elemState P e (matToCLM Phi y)`. -/
 @[simp] lemma matToCLM_romElemBasis (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (e : Fin P.Ne) (y : E(n)) :
     matToCLM (romElemBasis P Phi e) y = elemState P e (matToCLM Phi y) := by
-  rw [romElemBasis, elemState_def, ← matToCLM_comp, ContinuousLinearMap.comp_apply]
+  rw [romElemBasis, elemState_def P, ← matToCLM_comp, ContinuousLinearMap.comp_apply]
 /-- `matToCLM (romNeighborBasis P Phi e) y = elemNeighbor P e (matToCLM Phi y)`. -/
 @[simp] lemma matToCLM_romNeighborBasis (P : ParametricHDM) {n : ℕ}
     (Phi : Matrix (Fin P.Nu) (Fin n) ℝ) (e : Fin P.Ne) (y : E(n)) :
@@ -227,7 +231,7 @@ private lemma hasFDerivAt_weighted_elem_ce_y (y : E(n)) (μ : E(P.Nμ)) (ρ : Fi
 /-- Galerkin ROM residual `r̂_Φ(y, μ) = Φᵀ r(Φ y, μ)`. -/
 def romResidual (y : E(n)) (μ : E(P.Nμ)) : E(n) := matToCLM Phiᵀ (residual P (matToCLM Phi y) μ)
 lemma romResidual_def (y : E(n)) (μ : E(P.Nμ)) :
-    romResidual P Phi y μ = matToCLM Phiᵀ (residual P (matToCLM Phi y) μ) := rfl
+    romResidual P Phi y μ = matToCLM Phiᵀ (residual P (matToCLM Phi y) μ) := by rfl
 /-- Unassembled form of the Galerkin ROM residual (`eqn:rom_res_elem`). -/
 theorem romResidual_eq_unassembled (y : E(n)) (μ : E(P.Nμ)) :
     romResidual P Phi y μ = ∑ e : Fin P.Ne, matToCLM (romElemBasis P Phi e)ᵀ
@@ -238,12 +242,12 @@ theorem romResidual_eq_unassembled (y : E(n)) (μ : E(P.Nμ)) :
 /-- Unique ROM primal solution predicate on `P.Dcal`. -/
 def IsUniqueRomPrimalSol (yStar : E(P.Nμ) → E(n)) : Prop :=
   ∀ μ ∈ P.Dcal, romResidual P Phi (yStar μ) μ = 0 ∧ ∀ y, romResidual P Phi y μ = 0 → y = yStar μ
-@[simp, grind =] lemma isUniqueRomPrimalSol_iff {yStar : E(P.Nμ) → E(n)} :
+@[grind =] lemma isUniqueRomPrimalSol_iff {yStar : E(P.Nμ) → E(n)} :
     IsUniqueRomPrimalSol P Phi yStar ↔ ∀ μ ∈ P.Dcal,
       romResidual P Phi (yStar μ) μ = 0 ∧ ∀ y, romResidual P Phi y μ = 0 → y = yStar μ := Iff.rfl
 /-- ROM quantity of interest `ĵ_Φ(y, μ) = j(Φ y, μ)`. -/
 def romQoi (y : E(n)) (μ : E(P.Nμ)) : ℝ := qoi P (matToCLM Phi y) μ
-lemma romQoi_def (y : E(n)) (μ : E(P.Nμ)) : romQoi P Phi y μ = qoi P (matToCLM Phi y) μ := rfl
+lemma romQoi_def (y : E(n)) (μ : E(P.Nμ)) : romQoi P Phi y μ = qoi P (matToCLM Phi y) μ := by rfl
 /-- Unassembled elemental form of `romQoi`. -/
 theorem romQoi_eq_unassembled (y : E(n)) (μ : E(P.Nμ)) :
     romQoi P Phi y μ = ∑ e : Fin P.Ne, P.je e (matToCLM (romElemBasis P Phi e) y) μ := by
@@ -251,7 +255,7 @@ theorem romQoi_eq_unassembled (y : E(n)) (μ : E(P.Nμ)) :
 /-- ROM side constraint vector `ĉ_Φ(y, μ) = c(Φ y, μ)`. -/
 def romSideConstraint (y : E(n)) (μ : E(P.Nμ)) : E(P.Nc) := sideConstraint P (matToCLM Phi y) μ
 lemma romSideConstraint_def (y : E(n)) (μ : E(P.Nμ)) :
-    romSideConstraint P Phi y μ = sideConstraint P (matToCLM Phi y) μ := rfl
+    romSideConstraint P Phi y μ = sideConstraint P (matToCLM Phi y) μ := by rfl
 /-- Unassembled elemental form of `romSideConstraint`. -/
 theorem romSideConstraint_eq_unassembled (y : E(n)) (μ : E(P.Nμ)) :
     romSideConstraint P Phi y μ =
@@ -261,12 +265,18 @@ theorem romSideConstraint_eq_unassembled (y : E(n)) (μ : E(P.Nμ)) :
 /-- Lagrangian part of the ROM augmented Lagrangian `ℓ̂_Φ^L(y, μ; θ)`. -/
 def romAugLagLagrangian (y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) : ℝ :=
   augLagLagrangian P (matToCLM Phi y) μ θ
+lemma romAugLagLagrangian_def (y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) :
+    romAugLagLagrangian P Phi y μ θ = augLagLagrangian P (matToCLM Phi y) μ θ := by rfl
 /-- ROM augmented Lagrangian `ℓ̂_Φ(y, μ; θ, τ)`. -/
 def romAugLag (y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ) : ℝ :=
   augLag P (matToCLM Phi y) μ θ τ
+lemma romAugLag_def (y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ) :
+    romAugLag P Phi y μ θ τ = augLag P (matToCLM Phi y) μ θ τ := by rfl
 /-- Reduced-space ROM augmented Lagrangian `f̂_Φ(μ; θ, τ)`. -/
 def romReducedAugLag (yStar : E(P.Nμ) → E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ) : ℝ :=
   romAugLag P Phi (yStar μ) μ θ τ
+lemma romReducedAugLag_def (yStar : E(P.Nμ) → E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ) :
+    romReducedAugLag P Phi yStar μ θ τ = romAugLag P Phi (yStar μ) μ θ τ := by rfl
 /-- Elemental contribution to the ROM Lagrangian augmented Lagrangian. -/
 def romAugLagElemLagrangian (e : Fin P.Ne) (y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) : ℝ :=
   P.je e (matToCLM (romElemBasis P Phi e) y) μ -
@@ -283,6 +293,10 @@ theorem romAugLag_eq_unassembled (y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ :
 def romAdjointResidual (z y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ) : E(n) :=
   (fderiv ℝ (fun w ↦ romResidual P Phi w μ) y).adjoint z -
     gradient (fun w ↦ romAugLag P Phi w μ θ τ) y
+lemma romAdjointResidual_def (z y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ) :
+    romAdjointResidual P Phi z y μ θ τ =
+      (fderiv ℝ (fun w ↦ romResidual P Phi w μ) y).adjoint z -
+        gradient (fun w ↦ romAugLag P Phi w μ θ τ) y := by rfl
 /-- Projection identity `r̂_Φ^λ = Φᵀ r^λ` (`eqn:rom_adj_res`). -/
 theorem romAdjointResidual_eq_proj (z y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ)
     (hr : DifferentiableAt ℝ (fun u ↦ residual P u μ) (matToCLM Phi y))
@@ -299,6 +313,11 @@ theorem romAdjointResidual_eq_proj (z y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (
 def romAdjointLagrangian (z y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) : E(n) :=
   (fderiv ℝ (fun w ↦ romResidual P Phi w μ) y).adjoint z - gradient (fun w ↦ romQoi P Phi w μ) y +
     (fderiv ℝ (fun w ↦ romSideConstraint P Phi w μ) y).adjoint θ
+lemma romAdjointLagrangian_def (z y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) :
+    romAdjointLagrangian P Phi z y μ θ =
+      (fderiv ℝ (fun w ↦ romResidual P Phi w μ) y).adjoint z -
+        gradient (fun w ↦ romQoi P Phi w μ) y +
+        (fderiv ℝ (fun w ↦ romSideConstraint P Phi w μ) y).adjoint θ := by rfl
 /-- Projection identity `r̂_Φ^{L,λ}(z, y, μ; θ) = Φᵀ r^{L,λ}(Φ z, Φ y, μ; θ)`. -/
 theorem romAdjointLagrangian_eq_proj (z y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc))
     (hr : DifferentiableAt ℝ (fun u ↦ residual P u μ) (matToCLM Phi y))
@@ -352,6 +371,10 @@ theorem romAdjointResidual_eq_zero_iff_of_isInvertible {y : E(n)} {μ : E(P.Nμ)
 def romGradReconstruct (z y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ) : StrongDual ℝ E(P.Nμ) :=
   fderiv ℝ (fun ν ↦ romAugLag P Phi y ν θ τ) μ -
     (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ romResidual P Phi y ν) μ)
+lemma romGradReconstruct_def (z y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ) :
+    romGradReconstruct P Phi z y μ θ τ =
+      fderiv ℝ (fun ν ↦ romAugLag P Phi y ν θ τ) μ -
+        (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ romResidual P Phi y ν) μ) := by rfl
 /-- Column-vector form `(ĝ_Φ^λ)ᵀ` in `ℝ^{N_μ}`. -/
 def romGradReconstructVec (z y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ) : E(P.Nμ) :=
   gradient (fun ν ↦ romAugLag P Phi y ν θ τ) μ -
@@ -379,6 +402,11 @@ def romGradReconstructLagrangian (z y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) :
   fderiv ℝ (fun ν ↦ romQoi P Phi y ν) μ -
     (innerSL ℝ θ).comp (fderiv ℝ (fun ν ↦ romSideConstraint P Phi y ν) μ) -
     (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ romResidual P Phi y ν) μ)
+lemma romGradReconstructLagrangian_def (z y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) :
+    romGradReconstructLagrangian P Phi z y μ θ =
+      fderiv ℝ (fun ν ↦ romQoi P Phi y ν) μ -
+        (innerSL ℝ θ).comp (fderiv ℝ (fun ν ↦ romSideConstraint P Phi y ν) μ) -
+        (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ romResidual P Phi y ν) μ) := by rfl
 /-- Regrouped form of the ROM gradient reconstruction operator (`eqn:rom_grad_regroup`). -/
 theorem romGradReconstruct_eq_regroup (z y : E(n)) (μ : E(P.Nμ)) (θ : E(P.Nc)) (τ : ℝ)
     (hj : DifferentiableAt ℝ (fun ν ↦ romQoi P Phi y ν) μ)
@@ -427,43 +455,78 @@ theorem gradient_romReducedAugLag {yStar : E(P.Nμ) → E(n)} {μ : E(P.Nμ)} {�
 /-- ROM sensitivity residual `r̂_Φ^∂(w, y, μ) = ∂_y r̂_Φ(y, μ) w + ∂_μ r̂_Φ(y, μ)`. -/
 def romSensResidual (w : E(P.Nμ) →L[ℝ] E(n)) (y : E(n)) (μ : E(P.Nμ)) : E(P.Nμ) →L[ℝ] E(n) :=
   (fderiv ℝ (fun v ↦ romResidual P Phi v μ) y).comp w + fderiv ℝ (fun ν ↦ romResidual P Phi y ν) μ
+lemma romSensResidual_def (w : E(P.Nμ) →L[ℝ] E(n)) (y : E(n)) (μ : E(P.Nμ)) :
+    romSensResidual P Phi w y μ = (fderiv ℝ (fun v ↦ romResidual P Phi v μ) y).comp w +
+      fderiv ℝ (fun ν ↦ romResidual P Phi y ν) μ := by rfl
 
 /-! ### 3. Empirical quadrature procedure (EQP) hyperreduction (Section 3.2.1) -/
 
 /-- Unit EQP weight vector `1 ∈ ℝ^{N_e}` (`\onebold`). -/
 def allOnesWeights (Ne : ℕ) : E(Ne) := WithLp.toLp 2 (fun _ ↦ 1)
-@[simp] lemma allOnesWeights_apply (Ne : ℕ) (e : Fin Ne) : allOnesWeights Ne e = 1 := rfl
+@[simp] lemma allOnesWeights_apply (Ne : ℕ) (e : Fin Ne) : allOnesWeights Ne e = 1 := by rfl
 /-- Hyperreduced EQP residual `r̃_Φ(y, μ; ρ)` (`eqn:eqp_elem_res`). -/
 def eqpResidual (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) : E(n) :=
   ∑ e : Fin P.Ne, ρ e • matToCLM (romElemBasis P Phi e)ᵀ
     (P.re e (matToCLM (romElemBasis P Phi e) y) (matToCLM (romNeighborBasis P Phi e) y) μ)
+lemma eqpResidual_def (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) :
+    eqpResidual P Phi y μ ρ = ∑ e : Fin P.Ne, ρ e • matToCLM (romElemBasis P Phi e)ᵀ
+      (P.re e (matToCLM (romElemBasis P Phi e) y) (matToCLM (romNeighborBasis P Phi e) y) μ) := by
+  rfl
 /-- Unique EQP primal solution predicate on `P.Dcal` for weights `ρ`. -/
 def IsUniqueEqpPrimalSol (ρ : E(P.Ne)) (yStar : E(P.Nμ) → E(n)) : Prop := ∀ μ ∈ P.Dcal,
   eqpResidual P Phi (yStar μ) μ ρ = 0 ∧ ∀ y, eqpResidual P Phi y μ ρ = 0 → y = yStar μ
+lemma isUniqueEqpPrimalSol_iff (ρ : E(P.Ne)) (yStar : E(P.Nμ) → E(n)) :
+    IsUniqueEqpPrimalSol P Phi ρ yStar ↔ ∀ μ ∈ P.Dcal,
+      eqpResidual P Phi (yStar μ) μ ρ = 0 ∧ ∀ y, eqpResidual P Phi y μ ρ = 0 → y = yStar μ :=
+  Iff.rfl
 /-- Hyperreduced EQP quantity of interest `j̃_Φ(y, μ; ρ)`. -/
 def eqpQoi (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) : ℝ :=
   ∑ e : Fin P.Ne, ρ e * P.je e (matToCLM (romElemBasis P Phi e) y) μ
+lemma eqpQoi_def (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) :
+    eqpQoi P Phi y μ ρ = ∑ e : Fin P.Ne, ρ e * P.je e (matToCLM (romElemBasis P Phi e) y) μ := by
+  rfl
 /-- Hyperreduced EQP side constraint vector `c̃_Φ(y, μ; ρ)`. -/
 def eqpSideConstraint (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) : E(P.Nc) :=
   ∑ e : Fin P.Ne, ρ e • P.ce e (matToCLM (romElemBasis P Phi e) y) μ
+lemma eqpSideConstraint_def (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) :
+    eqpSideConstraint P Phi y μ ρ =
+      ∑ e : Fin P.Ne, ρ e • P.ce e (matToCLM (romElemBasis P Phi e) y) μ := by rfl
 /-- Lagrangian part of the EQP augmented Lagrangian `ℓ̃_Φ^L(y, μ; ρ, θ)`. -/
 def eqpAugLagLagrangian (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) : ℝ :=
   eqpQoi P Phi y μ ρ - ⟪θ, eqpSideConstraint P Phi y μ ρ⟫_ℝ
+lemma eqpAugLagLagrangian_def (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) :
+    eqpAugLagLagrangian P Phi y μ ρ θ =
+      eqpQoi P Phi y μ ρ - ⟪θ, eqpSideConstraint P Phi y μ ρ⟫_ℝ := by rfl
 /-- Hyperreduced EQP augmented Lagrangian `ℓ̃_Φ(y, μ; ρ, θ, τ)` (`eqn:eqp_elem_f`). -/
 def eqpAugLag (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) (τ : ℝ) : ℝ :=
   eqpAugLagLagrangian P Phi y μ ρ θ + (τ / 2) * ‖eqpSideConstraint P Phi y μ ρ‖ ^ 2
+lemma eqpAugLag_def (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) (τ : ℝ) :
+    eqpAugLag P Phi y μ ρ θ τ =
+      eqpAugLagLagrangian P Phi y μ ρ θ + (τ / 2) * ‖eqpSideConstraint P Phi y μ ρ‖ ^ 2 := by
+  rfl
 /-- Reduced-space EQP augmented Lagrangian `f̃_Φ(μ; ρ, θ, τ)`. -/
 def eqpReducedAugLag (yStar : E(P.Nμ) → E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc))
     (τ : ℝ) : ℝ := eqpAugLag P Phi (yStar μ) μ ρ θ τ
+lemma eqpReducedAugLag_def (yStar : E(P.Nμ) → E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc))
+    (τ : ℝ) : eqpReducedAugLag P Phi yStar μ ρ θ τ = eqpAugLag P Phi (yStar μ) μ ρ θ τ := by rfl
 /-- EQP adjoint residual `r̃_Φ^λ(z, y, μ; ρ, θ, τ)` (`eqn:eqp:res_adj`). -/
 def eqpAdjointResidual (z y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) (τ : ℝ) : E(n) :=
   (fderiv ℝ (fun w ↦ eqpResidual P Phi w μ ρ) y).adjoint z -
     gradient (fun w ↦ eqpAugLag P Phi w μ ρ θ τ) y
+lemma eqpAdjointResidual_def (z y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) (τ : ℝ) :
+    eqpAdjointResidual P Phi z y μ ρ θ τ =
+      (fderiv ℝ (fun w ↦ eqpResidual P Phi w μ ρ) y).adjoint z -
+        gradient (fun w ↦ eqpAugLag P Phi w μ ρ θ τ) y := by rfl
 /-- Lagrangian part of the EQP adjoint residual `r̃_Φ^{L,λ}(z, y, μ; ρ, θ)`. -/
 def eqpAdjointLagrangian (z y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) : E(n) :=
   (fderiv ℝ (fun w ↦ eqpResidual P Phi w μ ρ) y).adjoint z -
     gradient (fun w ↦ eqpQoi P Phi w μ ρ) y +
     (fderiv ℝ (fun w ↦ eqpSideConstraint P Phi w μ ρ) y).adjoint θ
+lemma eqpAdjointLagrangian_def (z y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) :
+    eqpAdjointLagrangian P Phi z y μ ρ θ =
+      (fderiv ℝ (fun w ↦ eqpResidual P Phi w μ ρ) y).adjoint z -
+        gradient (fun w ↦ eqpQoi P Phi w μ ρ) y +
+        (fderiv ℝ (fun w ↦ eqpSideConstraint P Phi w μ ρ) y).adjoint θ := by rfl
 /-- Regrouped form of the EQP adjoint residual. -/
 theorem eqpAdjointResidual_eq_regroup (z y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc))
     (τ : ℝ) (hj : DifferentiableAt ℝ (fun w ↦ eqpQoi P Phi w μ ρ) y)
@@ -517,6 +580,9 @@ theorem eqpAdjointResidual_eq_zero_iff_of_isInvertible {y : E(n)} {μ : E(P.Nμ)
 def eqpGradReconstruct (z y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) (τ : ℝ) :
     StrongDual ℝ E(P.Nμ) := fderiv ℝ (fun ν ↦ eqpAugLag P Phi y ν ρ θ τ) μ -
   (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ eqpResidual P Phi y ν ρ) μ)
+lemma eqpGradReconstruct_def (z y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) (τ : ℝ) :
+    eqpGradReconstruct P Phi z y μ ρ θ τ = fderiv ℝ (fun ν ↦ eqpAugLag P Phi y ν ρ θ τ) μ -
+      (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ eqpResidual P Phi y ν ρ) μ) := by rfl
 /-- Column-vector form `(g̃_Φ^λ)ᵀ` in `ℝ^{N_μ}`. -/
 def eqpGradReconstructVec (z y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) (τ : ℝ) :
     E(P.Nμ) := gradient (fun ν ↦ eqpAugLag P Phi y ν ρ θ τ) μ -
@@ -533,6 +599,10 @@ def eqpGradReconstructLagrangian (z y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ
     StrongDual ℝ E(P.Nμ) := fderiv ℝ (fun ν ↦ eqpQoi P Phi y ν ρ) μ -
   (innerSL ℝ θ).comp (fderiv ℝ (fun ν ↦ eqpSideConstraint P Phi y ν ρ) μ) -
   (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ eqpResidual P Phi y ν ρ) μ)
+lemma eqpGradReconstructLagrangian_def (z y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc)) :
+    eqpGradReconstructLagrangian P Phi z y μ ρ θ = fderiv ℝ (fun ν ↦ eqpQoi P Phi y ν ρ) μ -
+      (innerSL ℝ θ).comp (fderiv ℝ (fun ν ↦ eqpSideConstraint P Phi y ν ρ) μ) -
+      (innerSL ℝ z).comp (fderiv ℝ (fun ν ↦ eqpResidual P Phi y ν ρ) μ) := by rfl
 /-- Regrouped form of `eqpGradReconstruct`. -/
 theorem eqpGradReconstruct_eq_regroup (z y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) (θ : E(P.Nc))
     (τ : ℝ) (hj : DifferentiableAt ℝ (fun ν ↦ eqpQoi P Phi y ν ρ) μ)
@@ -601,6 +671,9 @@ theorem gradient_eqpReducedAugLag {yStar : E(P.Nμ) → E(n)} {μ : E(P.Nμ)} {�
 def eqpSensResidual (w : E(P.Nμ) →L[ℝ] E(n)) (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) :
     E(P.Nμ) →L[ℝ] E(n) := (fderiv ℝ (fun v ↦ eqpResidual P Phi v μ ρ) y).comp w +
   fderiv ℝ (fun ν ↦ eqpResidual P Phi y ν ρ) μ
+lemma eqpSensResidual_def (w : E(P.Nμ) →L[ℝ] E(n)) (y : E(n)) (μ : E(P.Nμ)) (ρ : E(P.Ne)) :
+    eqpSensResidual P Phi w y μ ρ = (fderiv ℝ (fun v ↦ eqpResidual P Phi v μ ρ) y).comp w +
+      fderiv ℝ (fun ν ↦ eqpResidual P Phi y ν ρ) μ := by rfl
 /-- Unassembled elemental decomposition of `eqpSensResidual` (`eqn:eqp:res_sens_elem`). -/
 theorem eqpSensResidual_eq_unassembled (w : E(P.Nμ) →L[ℝ] E(n)) (y : E(n)) (μ : E(P.Nμ))
     (ρ : E(P.Ne))
@@ -810,9 +883,13 @@ structure EqpTolerances where
 def EqpTolerances.Nonneg (δ : EqpTolerances) : Prop :=
   0 ≤ δ.δdv ∧ 0 ≤ δ.δrp ∧ 0 ≤ δ.δlra ∧ 0 ≤ δ.δlga ∧ 0 ≤ δ.δc ∧
     0 ≤ δ.δdcμ ∧ 0 ≤ δ.δdcy ∧ 0 ≤ δ.δrs ∧ 0 ≤ δ.δlq
+/-- Definitional characterization of `EqpTolerances.Nonneg`. -/
+theorem EqpTolerances.nonneg_iff (δ : EqpTolerances) :
+    δ.Nonneg ↔ 0 ≤ δ.δdv ∧ 0 ≤ δ.δrp ∧ 0 ≤ δ.δlra ∧ 0 ≤ δ.δlga ∧ 0 ≤ δ.δc ∧
+      0 ≤ δ.δdcμ ∧ 0 ≤ δ.δdcy ∧ 0 ≤ δ.δrs ∧ 0 ≤ δ.δlq := Iff.rfl
 /-- Nonnegative EQP weights `C^{nn} = {ρ ∈ ℝ^{N_e} | ∀ e, 0 ≤ ρ e}`. -/
 def eqpNonnegSet (Ne : ℕ) : Set E(Ne) := {ρ | ∀ e, 0 ≤ ρ e}
-@[simp, grind =] lemma mem_eqpNonnegSet_iff {Ne : ℕ} {ρ : E(Ne)} :
+@[grind =] lemma mem_eqpNonnegSet_iff {Ne : ℕ} {ρ : E(Ne)} :
     ρ ∈ eqpNonnegSet Ne ↔ ∀ e, 0 ≤ ρ e := Iff.rfl
 /-- Domain-volume constraint set `C^{dv}_δ` (`eqn:eqp:rescon`). -/
 def eqpDomainVolSet {Ne : ℕ} (domainVol : ℝ) (elemVol : Fin Ne → ℝ) (δ : ℝ) : Set E(Ne) :=
@@ -829,14 +906,14 @@ variable (P : ParametricHDM) {n : ℕ} (Phi : Matrix (Fin P.Nu) (Fin n) ℝ)
 /-- Primal residual accuracy set `C^{rp}_{Φ,Ξ,δ}` (`eqn:eqp:rescon`). -/
 def eqpPrimalResSet (δ : ℝ) : Set E(P.Ne) := {ρ | ∀ μ ∈ Xi,
   linfVecNorm (romResidual P Phi (yStar μ) μ - eqpResidual P Phi (yStar μ) μ ρ) ≤ δ}
-@[simp, grind =] lemma mem_eqpPrimalResSet_iff {δ : ℝ} {ρ : E(P.Ne)} :
+@[grind =] lemma mem_eqpPrimalResSet_iff {δ : ℝ} {ρ : E(P.Ne)} :
     ρ ∈ eqpPrimalResSet P Phi Xi yStar δ ↔ ∀ μ ∈ Xi,
       linfVecNorm (romResidual P Phi (yStar μ) μ - eqpResidual P Phi (yStar μ) μ ρ) ≤ δ := Iff.rfl
 /-- Lagrangian adjoint residual accuracy set `C^{lra}_{Φ,Ξ,δ}` (`eqn:eqp:rescon`). -/
 def eqpLagAdjResSet (lamStar : E(P.Nμ) → E(n)) (θ : E(P.Nc)) (δ : ℝ) : Set E(P.Ne) :=
   {ρ | ∀ μ ∈ Xi, linfVecNorm (romAdjointLagrangian P Phi (lamStar μ) (yStar μ) μ θ -
     eqpAdjointLagrangian P Phi (lamStar μ) (yStar μ) μ ρ θ) ≤ δ}
-@[simp, grind =] lemma mem_eqpLagAdjResSet_iff {lamStar : E(P.Nμ) → E(n)} {θ : E(P.Nc)} {δ : ℝ}
+@[grind =] lemma mem_eqpLagAdjResSet_iff {lamStar : E(P.Nμ) → E(n)} {θ : E(P.Nc)} {δ : ℝ}
     {ρ : E(P.Ne)} : ρ ∈ eqpLagAdjResSet P Phi Xi yStar lamStar θ δ ↔ ∀ μ ∈ Xi,
       linfVecNorm (romAdjointLagrangian P Phi (lamStar μ) (yStar μ) μ θ -
         eqpAdjointLagrangian P Phi (lamStar μ) (yStar μ) μ ρ θ) ≤ δ := Iff.rfl
@@ -845,7 +922,7 @@ def eqpLagGradSet (lamStar : E(P.Nμ) → E(n)) (θ : E(P.Nc)) (δ : ℝ) : Set 
   {ρ | ∀ μ ∈ Xi, linfVecNorm ((InnerProductSpace.toDual ℝ E(P.Nμ)).symm
     (romGradReconstructLagrangian P Phi (lamStar μ) (yStar μ) μ θ -
       eqpGradReconstructLagrangian P Phi (lamStar μ) (yStar μ) μ ρ θ)) ≤ δ}
-@[simp, grind =] lemma mem_eqpLagGradSet_iff {lamStar : E(P.Nμ) → E(n)} {θ : E(P.Nc)} {δ : ℝ}
+@[grind =] lemma mem_eqpLagGradSet_iff {lamStar : E(P.Nμ) → E(n)} {θ : E(P.Nc)} {δ : ℝ}
     {ρ : E(P.Ne)} : ρ ∈ eqpLagGradSet P Phi Xi yStar lamStar θ δ ↔ ∀ μ ∈ Xi,
       linfVecNorm ((InnerProductSpace.toDual ℝ E(P.Nμ)).symm
         (romGradReconstructLagrangian P Phi (lamStar μ) (yStar μ) μ θ -
@@ -854,14 +931,14 @@ def eqpLagGradSet (lamStar : E(P.Nμ) → E(n)) (θ : E(P.Nc)) (δ : ℝ) : Set 
 def eqpConstraintSet (τ δ : ℝ) : Set E(P.Ne) := {ρ | ∀ μ ∈ Xi,
   linfVecNorm (romSideConstraint P Phi (yStar μ) μ - eqpSideConstraint P Phi (yStar μ) μ ρ) ≤
     δ / τ}
-@[simp, grind =] lemma mem_eqpConstraintSet_iff {τ δ : ℝ} {ρ : E(P.Ne)} :
+@[grind =] lemma mem_eqpConstraintSet_iff {τ δ : ℝ} {ρ : E(P.Ne)} :
     ρ ∈ eqpConstraintSet P Phi Xi yStar τ δ ↔ ∀ μ ∈ Xi, linfVecNorm (romSideConstraint P Phi
       (yStar μ) μ - eqpSideConstraint P Phi (yStar μ) μ ρ) ≤ δ / τ := Iff.rfl
 /-- Constraint parameter-derivative accuracy set `C^{dcμ}_{Φ,Ξ,δ}` (`eqn:eqp:rescon`). -/
 def eqpDcdmuSet (τ δ : ℝ) : Set E(P.Ne) :=
   {ρ | ∀ μ ∈ Xi, linfMapNorm (fderiv ℝ (fun ν ↦ romSideConstraint P Phi (yStar μ) ν) μ -
     fderiv ℝ (fun ν ↦ eqpSideConstraint P Phi (yStar μ) ν ρ) μ) ≤ δ / τ}
-@[simp, grind =] lemma mem_eqpDcdmuSet_iff {τ δ : ℝ} {ρ : E(P.Ne)} :
+@[grind =] lemma mem_eqpDcdmuSet_iff {τ δ : ℝ} {ρ : E(P.Ne)} :
     ρ ∈ eqpDcdmuSet P Phi Xi yStar τ δ ↔ ∀ μ ∈ Xi,
       linfMapNorm (fderiv ℝ (fun ν ↦ romSideConstraint P Phi (yStar μ) ν) μ -
         fderiv ℝ (fun ν ↦ eqpSideConstraint P Phi (yStar μ) ν ρ) μ) ≤ δ / τ := Iff.rfl
@@ -869,7 +946,7 @@ def eqpDcdmuSet (τ δ : ℝ) : Set E(P.Ne) :=
 def eqpDcdySet (τ δ : ℝ) : Set E(P.Ne) :=
   {ρ | ∀ μ ∈ Xi, linfMapNorm (fderiv ℝ (fun w ↦ romSideConstraint P Phi w μ) (yStar μ) -
     fderiv ℝ (fun w ↦ eqpSideConstraint P Phi w μ ρ) (yStar μ)) ≤ δ / τ}
-@[simp, grind =] lemma mem_eqpDcdySet_iff {τ δ : ℝ} {ρ : E(P.Ne)} :
+@[grind =] lemma mem_eqpDcdySet_iff {τ δ : ℝ} {ρ : E(P.Ne)} :
     ρ ∈ eqpDcdySet P Phi Xi yStar τ δ ↔ ∀ μ ∈ Xi,
       linfMapNorm (fderiv ℝ (fun w ↦ romSideConstraint P Phi w μ) (yStar μ) -
         fderiv ℝ (fun w ↦ eqpSideConstraint P Phi w μ ρ) (yStar μ)) ≤ δ / τ := Iff.rfl
@@ -877,14 +954,14 @@ def eqpDcdySet (τ δ : ℝ) : Set E(P.Ne) :=
 def eqpSensResSet (dyStar : E(P.Nμ) → (E(P.Nμ) →L[ℝ] E(n))) (δ : ℝ) : Set E(P.Ne) :=
   {ρ | ∀ μ ∈ Xi, linfMapNorm (romSensResidual P Phi (dyStar μ) (yStar μ) μ -
     eqpSensResidual P Phi (dyStar μ) (yStar μ) μ ρ) ≤ δ}
-@[simp, grind =] lemma mem_eqpSensResSet_iff {dyStar : E(P.Nμ) → (E(P.Nμ) →L[ℝ] E(n))} {δ : ℝ}
+@[grind =] lemma mem_eqpSensResSet_iff {dyStar : E(P.Nμ) → (E(P.Nμ) →L[ℝ] E(n))} {δ : ℝ}
     {ρ : E(P.Ne)} : ρ ∈ eqpSensResSet P Phi Xi yStar dyStar δ ↔ ∀ μ ∈ Xi,
       linfMapNorm (romSensResidual P Phi (dyStar μ) (yStar μ) μ -
         eqpSensResidual P Phi (dyStar μ) (yStar μ) μ ρ) ≤ δ := Iff.rfl
 /-- Lagrangian quantity-of-interest accuracy set `C^{lq}_{Φ,Ξ,δ}` (`eqn:eqp:rescon`). -/
 def eqpLagQoiSet (θ : E(P.Nc)) (δ : ℝ) : Set E(P.Ne) := {ρ | ∀ μ ∈ Xi,
   |romAugLagLagrangian P Phi (yStar μ) μ θ - eqpAugLagLagrangian P Phi (yStar μ) μ ρ θ| ≤ δ}
-@[simp, grind =] lemma mem_eqpLagQoiSet_iff {θ : E(P.Nc)} {δ : ℝ} {ρ : E(P.Ne)} :
+@[grind =] lemma mem_eqpLagQoiSet_iff {θ : E(P.Nc)} {δ : ℝ} {ρ : E(P.Ne)} :
     ρ ∈ eqpLagQoiSet P Phi Xi yStar θ δ ↔ ∀ μ ∈ Xi, |romAugLagLagrangian P Phi (yStar μ) μ θ -
       eqpAugLagLagrangian P Phi (yStar μ) μ ρ θ| ≤ δ := Iff.rfl
 
@@ -899,15 +976,33 @@ def eqpConstraintIntersection (τ domainVol : ℝ) (elemVol : Fin P.Ne → ℝ) 
     eqpConstraintSet P Phi Xi yStar τ δ.δc ∩ eqpDcdmuSet P Phi Xi yStar τ δ.δdcμ ∩
     eqpDcdySet P Phi Xi yStar τ δ.δdcy ∩ eqpSensResSet P Phi Xi yStar dyStar δ.δrs ∩
     eqpLagQoiSet P Phi Xi yStar θ δ.δlq
+lemma eqpConstraintIntersection_def (τ domainVol : ℝ) (elemVol : Fin P.Ne → ℝ)
+    (δ : EqpTolerances) :
+    eqpConstraintIntersection P Phi Xi yStar lamStar dyStar θ τ domainVol elemVol δ =
+      eqpDomainVolSet domainVol elemVol δ.δdv ∩ eqpPrimalResSet P Phi Xi yStar δ.δrp ∩
+        eqpLagAdjResSet P Phi Xi yStar lamStar θ δ.δlra ∩
+        eqpLagGradSet P Phi Xi yStar lamStar θ δ.δlga ∩
+        eqpConstraintSet P Phi Xi yStar τ δ.δc ∩ eqpDcdmuSet P Phi Xi yStar τ δ.δdcμ ∩
+        eqpDcdySet P Phi Xi yStar τ δ.δdcy ∩ eqpSensResSet P Phi Xi yStar dyStar δ.δrs ∩
+        eqpLagQoiSet P Phi Xi yStar θ δ.δlq := by rfl
 /-- Feasible set `C^{nn} ∩ C_{Φ,Ξ,δ}` of the EQP training linear program (`eqn:linprog`). -/
 def eqpFeasibleWeights (τ domainVol : ℝ) (elemVol : Fin P.Ne → ℝ) (δ : EqpTolerances) :
     Set E(P.Ne) := eqpNonnegSet P.Ne ∩
   eqpConstraintIntersection P Phi Xi yStar lamStar dyStar θ τ domainVol elemVol δ
+lemma eqpFeasibleWeights_def (τ domainVol : ℝ) (elemVol : Fin P.Ne → ℝ) (δ : EqpTolerances) :
+    eqpFeasibleWeights P Phi Xi yStar lamStar dyStar θ τ domainVol elemVol δ =
+      eqpNonnegSet P.Ne ∩
+        eqpConstraintIntersection P Phi Xi yStar lamStar dyStar θ τ domainVol elemVol δ := by rfl
 /-- LP optimality predicate for EQP weights `ρStar` minimizing `∑ e, ρ e` (`eqn:linprog`). -/
 def IsEqpOptimalWeights (τ domainVol : ℝ) (elemVol : Fin P.Ne → ℝ) (δ : EqpTolerances)
     (ρStar : E(P.Ne)) : Prop :=
   let S := eqpFeasibleWeights P Phi Xi yStar lamStar dyStar θ τ domainVol elemVol δ
   ρStar ∈ S ∧ IsMinOn (fun ρ ↦ ∑ e : Fin P.Ne, ρ e) S ρStar
+lemma isEqpOptimalWeights_iff (τ domainVol : ℝ) (elemVol : Fin P.Ne → ℝ) (δ : EqpTolerances)
+    (ρStar : E(P.Ne)) :
+    IsEqpOptimalWeights P Phi Xi yStar lamStar dyStar θ τ domainVol elemVol δ ρStar ↔
+      let S := eqpFeasibleWeights P Phi Xi yStar lamStar dyStar θ τ domainVol elemVol δ
+      ρStar ∈ S ∧ IsMinOn (fun ρ ↦ ∑ e : Fin P.Ne, ρ e) S ρStar := Iff.rfl
 /-- Unit weights `1` lie in `eqpConstraintIntersection` (`rem:eqp_props`). -/
 theorem allOnesWeights_mem_eqpConstraintIntersection {τ domainVol : ℝ}
     {elemVol : Fin P.Ne → ℝ} {δ : EqpTolerances}

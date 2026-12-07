@@ -22,12 +22,11 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Non-Existence of Periodic Solutions in the Autonomous Stommel Box Model
 
-Formalization of Appendix A (`\section{Lack of Periodic Solutions in the Stommel box model}`,
-equations `\eqref{eq:dfdg}`) of Smith, Shiney-Ajay, Fleurantin, and Pasmans
-(`arXiv:2404.07134v2`, `main_resubmit.tex`), under standard Lean
-axioms:
+Formalization of Appendix A ("Lack of Periodic Solutions in the Stommel box model", Eq. (17)) of
+Smith, Shiney-Ajay, Fleurantin, and Pasmans (`arXiv:2404.07134v2`, `main_resubmit.tex`), under
+standard Lean axioms:
 
-1. **Regime-wise partial derivatives and divergence (`\eqref{eq:dfdg}`)**:
+1. **Regime-wise partial derivatives and divergence (Eq. (17))**:
    partial derivatives of `f(T, S)` and `g(T, S)` in the thermally-driven (`S < T`) and
    salinity-driven (`T < S`) regimes, summing in both regimes to `-1 - \eta_3 - 3|T - S| < 0`
    whenever `\eta_3 > -1` and `T \ne S`.
@@ -49,9 +48,9 @@ axioms:
 ## Main declarations
 
 * `hasDerivAt_stommelFieldF_TH`, `hasDerivAt_stommelFieldG_TH`, `stommel_div_TH`:
-  partial derivatives and divergence `\eqref{eq:dfdg}` in the TH regime `S < T`.
+  partial derivatives and divergence Eq. (17) in the TH regime `S < T`.
 * `hasDerivAt_stommelFieldF_SA`, `hasDerivAt_stommelFieldG_SA`, `stommel_div_SA`:
-  partial derivatives and divergence `\eqref{eq:dfdg}` in the SA regime `T < S`.
+  partial derivatives and divergence Eq. (17) in the SA regime `T < S`.
 * `stommel_regime_div_neg`: strict negativity of `-1 - \eta_3 - 3|T - S|` for `\eta_3 > -1`,
   `T \ne S`.
 * `regAbs`, `regStommelX`, `regStommelY`, `contDiffOn_regStommelX`, `contDiffOn_regStommelY`,
@@ -63,8 +62,7 @@ axioms:
 
 ## Source correspondence
 
-* `main_resubmit.tex`, Appendix A
-  (`\section{Lack of Periodic Solutions in the Stommel box model}`, equation `\eqref{eq:dfdg}`).
+* `main_resubmit.tex`, Appendix A ("Lack of Periodic Solutions in the Stommel box model", Eq. (17)).
 -/
 
 public section
@@ -73,10 +71,10 @@ open Filter Metric Set Topology
 
 namespace Papers.arxiv_2404_07134
 
-/-! ### 1. Regime Partial Derivatives and Divergence Identity (`\eqref{eq:dfdg}`) -/
+/-! ### 1. Regime Partial Derivatives and Divergence Identity (Eq. (17)) -/
 
 /-- Partial derivative `\partial f / \partial T = -1 - 2T + S` in the thermally-driven regime
-`S < T` (`\eqref{eq:dfdg}`). -/
+`S < T` (Eq. (17)). -/
 theorem hasDerivAt_stommelFieldF_TH {η₁ T S : ℝ} (hTS : S < T) :
     HasDerivAt (fun x ↦ stommelFieldF η₁ x S) (-1 - 2 * T + S) T := by
   have hev : (fun x ↦ stommelFieldF η₁ x S) =ᶠ[𝓝 T]
@@ -91,7 +89,7 @@ theorem hasDerivAt_stommelFieldF_TH {η₁ T S : ℝ} (hTS : S < T) :
   ring
 
 /-- Partial derivative `\partial g / \partial S = -\eta_3 - T + 2S` in the thermally-driven
-regime `S < T` (`\eqref{eq:dfdg}`). -/
+regime `S < T` (Eq. (17)). -/
 theorem hasDerivAt_stommelFieldG_TH {η₂ η₃ T S : ℝ} (hTS : S < T) :
     HasDerivAt (fun y ↦ stommelFieldG η₂ η₃ T y) (-η₃ - T + 2 * S) S := by
   have hev : (fun y ↦ stommelFieldG η₂ η₃ T y) =ᶠ[𝓝 S]
@@ -107,14 +105,14 @@ theorem hasDerivAt_stommelFieldG_TH {η₂ η₃ T S : ℝ} (hTS : S < T) :
   ring
 
 /-- Divergence identity `\partial f / \partial T + \partial g / \partial S = -1 - \eta_3 -
-3|T - S|` in the thermally-driven regime `S < T` (`\eqref{eq:dfdg}`). -/
+3|T - S|` in the thermally-driven regime `S < T` (Eq. (17)). -/
 theorem stommel_div_TH {η₃ T S : ℝ} (hTS : S < T) :
     (-1 - 2 * T + S) + (-η₃ - T + 2 * S) = -1 - η₃ - 3 * |T - S| := by
   rw [abs_of_pos (sub_pos.mpr hTS)]
   ring
 
 /-- Partial derivative `\partial f / \partial T = -1 - S + 2T` in the salinity-driven regime
-`T < S` (`\eqref{eq:dfdg}`). -/
+`T < S` (Eq. (17)). -/
 theorem hasDerivAt_stommelFieldF_SA {η₁ T S : ℝ} (hTS : T < S) :
     HasDerivAt (fun x ↦ stommelFieldF η₁ x S) (-1 - S + 2 * T) T := by
   have hev : (fun x ↦ stommelFieldF η₁ x S) =ᶠ[𝓝 T]
@@ -130,7 +128,7 @@ theorem hasDerivAt_stommelFieldF_SA {η₁ T S : ℝ} (hTS : T < S) :
   ring
 
 /-- Partial derivative `\partial g / \partial S = -\eta_3 - 2S + T` in the salinity-driven
-regime `T < S` (`\eqref{eq:dfdg}`). -/
+regime `T < S` (Eq. (17)). -/
 theorem hasDerivAt_stommelFieldG_SA {η₂ η₃ T S : ℝ} (hTS : T < S) :
     HasDerivAt (fun y ↦ stommelFieldG η₂ η₃ T y) (-η₃ - 2 * S + T) S := by
   have hev : (fun y ↦ stommelFieldG η₂ η₃ T y) =ᶠ[𝓝 S]
@@ -145,14 +143,14 @@ theorem hasDerivAt_stommelFieldG_SA {η₂ η₃ T S : ℝ} (hTS : T < S) :
   ring
 
 /-- Divergence identity `\partial f / \partial T + \partial g / \partial S = -1 - \eta_3 -
-3|T - S|` in the salinity-driven regime `T < S` (`\eqref{eq:dfdg}`). -/
+3|T - S|` in the salinity-driven regime `T < S` (Eq. (17)). -/
 theorem stommel_div_SA {η₃ T S : ℝ} (hTS : T < S) :
     (-1 - S + 2 * T) + (-η₃ - 2 * S + T) = -1 - η₃ - 3 * |T - S| := by
   rw [abs_of_neg (sub_neg.mpr hTS)]
   ring
 
 /-- For `\eta_3 > -1` and `T \ne S`, the autonomous Stommel divergence `-1 - \eta_3 - 3|T - S|`
-(`\eqref{eq:dfdg}`) is strictly negative. -/
+(Eq. (17)) is strictly negative. -/
 theorem stommel_regime_div_neg {η₃ T S : ℝ} (hη₃ : -1 < η₃) (hTS : T ≠ S) :
     -1 - η₃ - 3 * |T - S| < 0 := by
   have habs : 0 < |T - S| := abs_pos.mpr (sub_ne_zero.mpr hTS)

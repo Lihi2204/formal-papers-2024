@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdoulaye Ndiaye, "Parallel Execution Fee
-   Mechanisms", arXiv:2410.09555 (v1), https://arxiv.org/abs/2410.09555. Original paper
+   Mechanisms", arXiv:2410.09555 (v2), https://arxiv.org/abs/2410.09555. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Papers.arxiv_2410_09555.WelfareMaximization
 # Source Discrepancy Counterexamples and Non-Vacuity Witnesses
 
 Compiling genuine-carrier counterexamples for the compiled discrepancies in Abdoulaye Ndiaye,
-*Parallel Execution Fee Mechanisms* (`arXiv:2410.09555v1`, `FCW_25.tex`), together with
+*Parallel Execution Fee Mechanisms* (`arXiv:2410.09555v2`, `FCW_25.tex`), together with
 joint-satisfiability witnesses for the multi-queue market model under Proposition 1,
 Proposition 2, and Proposition 3, under standard Lean axioms.
 -/
@@ -35,7 +35,7 @@ namespace Papers.arxiv_2410_09555
 
 open scoped BigOperators
 
-/-! ### 1. Counterexamples for Compiled Discrepancies (`arXiv:2410.09555v1`) -/
+/-! ### 1. Counterexamples for Compiled Discrepancies (`arXiv:2410.09555v2`) -/
 
 /-- Counterexample for Appendix A (`FCW_25.tex`, Section A.1): writing the stationary sojourn
 density of a unit-rate $M/M/1$ queue with arrival rate $\lambda \in (0, 1)$ as

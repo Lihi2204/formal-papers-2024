@@ -1,5 +1,7 @@
 # Formalization of arXiv:2410.12962 — *Graphs of continuous but non-affine functions are never self-similar*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: C. G. Moreira, J. Xi, and Y. Zhang, *Graphs of continuous but non-affine functions are never self-similar* ([arXiv:2410.12962](https://arxiv.org/abs/2410.12962))
 - **Source**: `main.tex`
 - **Root umbrella**: `Papers/arxiv-2410.12962.lean` (`Papers.arxiv_2410_12962`)

@@ -93,7 +93,6 @@ theorem hasDomainWidth_def {N : ℕ} (Omega : Set (EuclideanSpace ℝ (Fin N))) 
   Iff.rfl
 
 /-- Characterisation of `HasDomainWidth`. -/
-@[simp]
 theorem hasDomainWidth_iff {N : ℕ} (Omega : Set (EuclideanSpace ℝ (Fin N))) (d : ℝ) :
     HasDomainWidth Omega d ↔
       0 < d ∧ ∃ (ν : EuclideanSpace ℝ (Fin N)) (a : ℝ),

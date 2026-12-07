@@ -59,37 +59,37 @@ Sherman--Morrison formulations under standard Lean axioms.
 
 ## Source correspondence
 
-Formalizes Subsection III-B.2 ("Inverse matrix modification lemma", Eqs. (13)--(19) and Table I)
+Formalizes Subsection III-B.2 ("Inverse matrix modification lemma", Eqs. (15)--(21) and Table I)
 and the single-outage radial system-separation modification in Subsection III-B.2 (p. 3) and
 Subsection III-C (p. 4) of Matias Vistnes, Vijay Venu Vadlamudi, and Oddbjørn Gjerde,
 `arXiv:2407.14124v1`.
 
 ## Formalization Notes
 
-- **Method IV row solve (`arXiv:2407.14124v1`, Eq. (8))**: $\bm{\Phi}^k[m,:]$ has length $N - 1$
+- **Method IV row solve (`arXiv:2407.14124v1`, Eq. (14))**: $\bm{\Phi}^k[m,:]$ has length $N - 1$
   while $\bm{\Psi}^k$ has size $B \times B$, so $\bm{\Phi}^k[m,:] \cdot \bm{\Psi}^k$ is
   dimensionally incompatible whenever $B \neq N - 1$ (`triangleGrid_method4_dim_mismatch`); using
   $(\bm{\Psi}^k \cdot \bm{\Phi}^k)[m,:]^\mathsf{T}$ in `PowerGrid.method4PTDFRow` matches both
   $\bm{\varphi}^k$ and `PowerGrid.method3PTDFRow`.
-- **Method I intermediate vector (`arXiv:2407.14124v1`, Eqs. (13)--(14))**: Eq. (14) writes
+- **Method I intermediate vector (`arXiv:2407.14124v1`, Eqs. (15)--(16))**: Eq. (16) writes
   $\bm{\delta} = (x_l / H^0[i,j]) (\bm{X}^0[:,i] - \bm{X}^0[:,j])$, where $x_l$ is branch
   reactance. On a single non-ground branch $l$ between buses $i$ and $j$, $H^0[i,j] = -1 / x_l$, so
-  $x_l / H^0[i,j] = -x_l^2$, inverting both sign and reactance scaling in Eq. (13) even at unit
+  $x_l / H^0[i,j] = -x_l^2$, inverting both sign and reactance scaling in Eq. (15) even at unit
   reactance (`literalEq13Eq14_counterexample_triangleGrid`). Replacing $x_l / H^0[i,j]$ with
   $-1 / (x_l H^0[i,j]) = -b_l / H^0[i,j]$ (`PowerGrid.repairedEq14Delta`, which equals $1$ on a
   unique branch) or expressing the update directly through `PowerGrid.immlReactanceDenom`
   (`PowerGrid.method1Angles`, valid also when an endpoint is the reference bus or parallel branches
   are present) recovers exact agreement with Method II (`PowerGrid.method1Angles_eq_method2Angles`).
-- **Method III streamlined row (`arXiv:2407.14124v1`, Eqs. (18)--(19))**: for a monitored branch
-  $m \neq l$, Eq. (18) multiplies by $x_m$ instead of susceptance $b_m = 1 / x_m$, and Eq. (19)
+- **Method III streamlined row (`arXiv:2407.14124v1`, Eqs. (20)--(21))**: for a monitored branch
+  $m \neq l$, Eq. (20) multiplies by $x_m$ instead of susceptance $b_m = 1 / x_m$, and Eq. (21)
   writes $1 / x_l$ instead of reactance $x_l$ as the leading denominator term
   (`literalEq18Eq19_counterexample_triangleGrid`), while for $m = l$ the outaged row of
-  $\bm{\varphi}^k$ is zero since $\Psi^k_{l,l} = 0$. Using $b_m = 1 / x_m$ in Eq. (18), $x_l$ in
-  Eq. (19), and $0$ at $m = l$ (`PowerGrid.method3Alpha`, `PowerGrid.method3PTDFRow`) yields exact
+  $\bm{\varphi}^k$ is zero since $\Psi^k_{l,l} = 0$. Using $b_m = 1 / x_m$ in Eq. (20), $x_l$ in
+  Eq. (21), and $0$ at $m = l$ (`PowerGrid.method3Alpha`, `PowerGrid.method3PTDFRow`) yields exact
   agreement with Method IV (`PowerGrid.method3PTDFRow_eq_method4PTDFRow`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -116,7 +116,7 @@ section Denominator
 variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
 
 /-- Reduced column-difference vector $\bm{X}^0 \bm{v}_l$ on non-reference buses for branch `l`. -/
-noncomputable def immlColDiffReduced (G : PowerGrid V E) (l : E) :
+@[expose] noncomputable def immlColDiffReduced (G : PowerGrid V E) (l : E) :
     {v : V // v ≠ G.refBus} → ℝ := G.invSusceptanceMatrix *ᵥ G.branchIncidenceVec l
 theorem immlColDiffReduced_def (G : PowerGrid V E) (l : E) :
     G.immlColDiffReduced l = G.invSusceptanceMatrix *ᵥ G.branchIncidenceVec l := rfl
@@ -125,7 +125,7 @@ theorem immlColDiffReduced_def (G : PowerGrid V E) (l : E) :
     G.immlColDiffReduced l u = (G.invSusceptanceMatrix *ᵥ G.branchIncidenceVec l) u := rfl
 
 /-- Full-bus zero-padded column difference $\bm{X}[:,i] - \bm{X}[:,j]$ across branch `l`. -/
-noncomputable def immlColDiff (G : PowerGrid V E) (l : E) (v : V) : ℝ :=
+@[expose] noncomputable def immlColDiff (G : PowerGrid V E) (l : E) (v : V) : ℝ :=
   G.liftedInvSusceptanceMatrix v (G.fromNode l) - G.liftedInvSusceptanceMatrix v (G.toNode l)
 theorem immlColDiff_def (G : PowerGrid V E) (l : E) : G.immlColDiff l = fun v ↦
     G.liftedInvSusceptanceMatrix v (G.fromNode l) -
@@ -182,7 +182,7 @@ theorem immlEffectiveResistance_nonneg_of_isRefConnected {G : PowerGrid V E}
 
 /-- Dimensionless Sherman–Morrison capacitance denominator
 $1 - b_l (\bm{v}_l^\mathsf{T} \bm{X}^0 \bm{v}_l)$ for outaging branch `l`. -/
-noncomputable def immlCapDenom (G : PowerGrid V E) (l : E) : ℝ :=
+@[expose] noncomputable def immlCapDenom (G : PowerGrid V E) (l : E) : ℝ :=
   1 - G.susceptance l * (G.branchIncidenceVec l ⬝ᵥ G.immlColDiffReduced l)
 theorem immlCapDenom_def (G : PowerGrid V E) : G.immlCapDenom = fun l ↦
     1 - G.susceptance l * (G.branchIncidenceVec l ⬝ᵥ G.immlColDiffReduced l) := rfl
@@ -192,7 +192,7 @@ theorem immlCapDenom_def (G : PowerGrid V E) : G.immlCapDenom = fun l ↦
 
 /-- Reactance-cleared Sherman–Morrison denominator
 $x_l - (\mathrm{immlColDiff}_l(i) - \mathrm{immlColDiff}_l(j))$ for outaging branch `l`. -/
-noncomputable def immlReactanceDenom (G : PowerGrid V E) (l : E) : ℝ :=
+@[expose] noncomputable def immlReactanceDenom (G : PowerGrid V E) (l : E) : ℝ :=
   G.reactance l - (G.immlColDiff l (G.fromNode l) - G.immlColDiff l (G.toNode l))
 theorem immlReactanceDenom_def (G : PowerGrid V E) : G.immlReactanceDenom = fun l ↦
     G.reactance l - (G.immlColDiff l (G.fromNode l) - G.immlColDiff l (G.toNode l)) := rfl
@@ -207,7 +207,7 @@ theorem immlReactanceDenom_eq_liftedInv_form (G : PowerGrid V E) (l : E) :
         G.liftedInvSusceptanceMatrix (G.fromNode l) (G.fromNode l)) -
       (G.liftedInvSusceptanceMatrix (G.toNode l) (G.toNode l) -
         G.liftedInvSusceptanceMatrix (G.toNode l) (G.fromNode l)) := by
-  rw [immlReactanceDenom_apply, immlColDiff_apply, immlColDiff_apply]; ring
+  rw [G.immlReactanceDenom_apply, immlColDiff_apply, immlColDiff_apply]; ring
 
 /-- The reactance-cleared denominator equals `reactance l * immlCapDenom l`. -/
 theorem immlReactanceDenom_eq_mul_immlCapDenom (G : PowerGrid V E) (l : E) :
@@ -315,7 +315,7 @@ variable {V E : Type*}
 
 /-- Reduced voltage angle difference $(\bm{\Phi} \bm{\theta}_{\mathrm{red}})_l$ across branch `l`.
 -/
-def reducedAngleDiff [Fintype V] [DecidableEq V] (G : PowerGrid V E)
+@[expose] def reducedAngleDiff [Fintype V] [DecidableEq V] (G : PowerGrid V E)
     (θ_red : {v : V // v ≠ G.refBus} → ℝ) (l : E) : ℝ := (G.connectivityMatrix *ᵥ θ_red) l
 theorem reducedAngleDiff_def [Fintype V] [DecidableEq V] (G : PowerGrid V E)
     (θ_red : {v : V // v ≠ G.refBus} → ℝ) :
@@ -443,7 +443,7 @@ theorem slackLiftMatrix_inv_contSusceptanceMatrix_apply {G : PowerGrid V E} {l :
   · push Not at hv; subst hv; rw [G.immlColDiff_refBus l, zero_mul, mul_zero, add_zero]
 
 /-- Method I intermediate reduced voltage angles $\bm{\theta}' = \bm{X}^0 \bm{P}^k$. -/
-noncomputable def method1IntermediateAngles (G : PowerGrid V E)
+@[expose] noncomputable def method1IntermediateAngles (G : PowerGrid V E)
     (P_red : {v : V // v ≠ G.refBus} → ℝ) : {v : V // v ≠ G.refBus} → ℝ :=
   G.invSusceptanceMatrix *ᵥ P_red
 theorem method1IntermediateAngles_def (G : PowerGrid V E)
@@ -470,7 +470,7 @@ theorem reducedAngleDiff_method1IntermediateAngles (G : PowerGrid V E) (P : V �
 
 /-- Method I post-contingency reduced bus voltage angles via the Sherman–Morrison rank-one update.
 -/
-noncomputable def method1Angles (G : PowerGrid V E) (l : E)
+@[expose] noncomputable def method1Angles (G : PowerGrid V E) (l : E)
     (P_red : {v : V // v ≠ G.refBus} → ℝ) : {v : V // v ≠ G.refBus} → ℝ :=
   let θ' := G.method1IntermediateAngles P_red
   θ' + (G.reducedAngleDiff θ' l / G.immlReactanceDenom l) • G.immlColDiffReduced l
@@ -486,7 +486,7 @@ theorem method1Angles_def (G : PowerGrid V E) (l : E) (P_red : {v : V // v ≠ G
 
 /-- Method I post-contingency directed branch flows
 $\bm{F}^k = \bm{\Psi}^k \bm{\Phi}^k \bm{\theta}^k$. -/
-noncomputable def method1Flows (G : PowerGrid V E) (l : E)
+@[expose] noncomputable def method1Flows (G : PowerGrid V E) (l : E)
     (P_red : {v : V // v ≠ G.refBus} → ℝ) : E → ℝ :=
   G.contDiagSusceptanceMatrix l *ᵥ (G.contConnectivityMatrix l *ᵥ G.method1Angles l P_red)
 theorem method1Flows_def (G : PowerGrid V E) (l : E) (P_red : {v : V // v ≠ G.refBus} → ℝ) :
@@ -502,7 +502,7 @@ theorem method1Flows_def (G : PowerGrid V E) (l : E) (P_red : {v : V // v ≠ G.
 /-- Flow on the outaged branch `l` itself vanishes in `method1Flows`. -/
 theorem method1Flows_self (G : PowerGrid V E) (l : E) (P_red : {v : V // v ≠ G.refBus} → ℝ) :
     G.method1Flows l P_red l = 0 := by
-  rw [method1Flows_def, contDiagSusceptanceMatrix_def, Matrix.mulVec_diagonal,
+  rw [G.method1Flows_def, contDiagSusceptanceMatrix_def, Matrix.mulVec_diagonal,
     contSusceptance_apply]; simp
 
 /-- **Exact Equivalence of Method I and Method II Angles**: whenever `G.IsPostRefConnected l`,
@@ -534,7 +534,7 @@ theorem method1Flows_eq_method2Flows {G : PowerGrid V E} {l : E}
 
 /-- Repaired non-ground auxiliary vector $\bm{\delta} = -\frac{b_l}{H^0[i,j]} (\bm{X}^0 \bm{v}_l)$
 for branch `l` joining distinct non-reference buses `i` and `j`. -/
-noncomputable def repairedEq14Delta (G : PowerGrid V E) (l : E)
+@[expose] noncomputable def repairedEq14Delta (G : PowerGrid V E) (l : E)
     (i j : {v : V // v ≠ G.refBus}) : {v : V // v ≠ G.refBus} → ℝ :=
   -(G.susceptance l / G.susceptanceMatrix i j) • G.immlColDiffReduced l
 theorem repairedEq14Delta_def (G : PowerGrid V E) (l : E) (i j : {v : V // v ≠ G.refBus}) :
@@ -556,6 +556,7 @@ theorem repairedEq14Delta_eq_immlColDiffReduced_of_unique (G : PowerGrid V E) {l
     div_neg, div_self (G.susceptance_ne_zero l), neg_neg, one_smul]
 
 /-- Non-ground endpoint specialization of Method I angles using `repairedEq14Delta`. -/
+@[expose]
 noncomputable def repairedEq13Angles (G : PowerGrid V E) (l : E) (i j : {v : V // v ≠ G.refBus})
     (P_red : {v : V // v ≠ G.refBus} → ℝ) : {v : V // v ≠ G.refBus} → ℝ :=
   let θ' := G.method1IntermediateAngles P_red
@@ -617,7 +618,7 @@ variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
 
 /-- Scalar sensitivity factor $\alpha$ in Method III for outaged branch `l` (`i → j`) and monitored
 branch `m` (`n → o`). -/
-noncomputable def method3Alpha (G : PowerGrid V E) (l m : E) : ℝ :=
+@[expose] noncomputable def method3Alpha (G : PowerGrid V E) (l m : E) : ℝ :=
   ((G.liftedInvSusceptanceMatrix (G.fromNode l) (G.toNode m) -
       G.liftedInvSusceptanceMatrix (G.fromNode l) (G.fromNode m)) -
     (G.liftedInvSusceptanceMatrix (G.toNode l) (G.toNode m) -
@@ -654,7 +655,7 @@ theorem method3Alpha_eq_neg_immlColDiff_div (G : PowerGrid V E) (l m : E) :
     hsymm (G.toNode l) (G.toNode m), hsymm (G.toNode l) (G.fromNode m)]; ring
 
 /-- Method III streamlined reduced post-contingency PTDF row for branch `m` under outage of `l`. -/
-noncomputable def method3PTDFRow (G : PowerGrid V E) (l m : E) :
+@[expose] noncomputable def method3PTDFRow (G : PowerGrid V E) (l m : E) :
     {v : V // v ≠ G.refBus} → ℝ :=
   if m = l then 0 else fun u ↦ G.susceptance m *
     ((G.liftedInvSusceptanceMatrix u.1 (G.fromNode m) -
@@ -673,7 +674,7 @@ theorem method3PTDFRow_def (G : PowerGrid V E) (l m : E) : G.method3PTDFRow l m 
   rw [method3PTDFRow_def]; split_ifs <;> rfl
 
 /-- Full-bus zero-padded Method III post-contingency PTDF row on `V` for branch `m`. -/
-noncomputable def method3FullPTDFRow (G : PowerGrid V E) (l m : E) : V → ℝ :=
+@[expose] noncomputable def method3FullPTDFRow (G : PowerGrid V E) (l m : E) : V → ℝ :=
   if m = l then 0 else fun v ↦ G.susceptance m *
     ((G.liftedInvSusceptanceMatrix v (G.fromNode m) -
         G.liftedInvSusceptanceMatrix v (G.toNode m)) -
@@ -708,7 +709,7 @@ theorem method3FullPTDFRow_refBus (G : PowerGrid V E) (l m : E) :
 /-- Restricting `method3FullPTDFRow` to non-reference buses yields `method3PTDFRow`. -/
 theorem method3FullPTDFRow_coe (G : PowerGrid V E) (l m : E) (u : {v : V // v ≠ G.refBus}) :
     G.method3FullPTDFRow l m u.1 = G.method3PTDFRow l m u := by
-  rw [method3FullPTDFRow_apply, method3PTDFRow_apply]
+  rw [G.method3FullPTDFRow_apply, method3PTDFRow_apply]
 
 /-- **Full-Bus Method III Exactness**: whenever `G.IsPostRefConnected l`, `method3FullPTDFRow l m`
 coincides with row `m` of `G.contPTDFMatrix l` across all buses `V`. -/

@@ -32,13 +32,13 @@ import Mathlib.Tactic.Ring
 
 Formalization of Section 2.3 of *PosSLP and Sum of Squares* (`arXiv:2403.00115`):
 
-- `reversePolySLP` and `reversePolySLP_spec` (`lem:reversetheslp`): given a univariate `PolySLP`
+- `reversePolySLP` and `reversePolySLP_spec` (Lemma 2.4): given a univariate `PolySLP`
   `P` of size `s` computing `f`, compute in polynomial time `(Q, m)` with `deg(f) ≤ m ≤ 2^s`,
   `Q.size ≤ 4 * s + 1`, and `Q.eval = x^m f(1/x)`.
-- `degSLP_reduces_ordSLP` (`lem:degspltordslp`): `DegSLP ≤_P OrdSLP`.
-- `ordSLP_reduces_degSLP` (`lem:ordspltdegslp`): `OrdSLP ≤_P DegSLP`.
+- `degSLP_reduces_ordSLP` (Lemma 2.5): `DegSLP ≤_P OrdSLP`.
+- `ordSLP_reduces_degSLP` (Lemma 2.6): `OrdSLP ≤_P DegSLP`.
 - `ordSLP_equiv_degSLP` (Theorem in §2.3): `OrdSLP ≡_P DegSLP`.
-- `ordSLP_reduces_div2SLP` and `degSLP_reduces_div2SLP` (`thm:divslphardasdegslp`):
+- `ordSLP_reduces_div2SLP` and `degSLP_reduces_div2SLP` (Theorems 1.7 & 2.3):
   `OrdSLP ≡_P DegSLP ≤_P Div2SLP`.
 -/
 
@@ -50,7 +50,7 @@ open Cslib.Complexity Turing.MultiTapeTM
 open IntSLP (encIntSLP)
 open PolySLP (encPolySLP)
 
-/-! ### Polynomial Reversal (`polyRev`) and Lemma `lem:reversetheslp` -/
+/-! ### Polynomial Reversal (`polyRev`) and Lemma 2.4 -/
 
 /-- The `m`-reversal `x^m f(1/x)` of a univariate integer polynomial `f`:
 its `j`-th coefficient is `f.coeff (m - j)` for `j ≤ m` and `0` otherwise. -/
@@ -275,7 +275,7 @@ theorem X_pow_dvd_iff_natDegree_polyRev_le {f : Polynomial ℤ} {m ℓ : ℕ}
     simp only [coeff_polyRev, hle_m, ↓reduceIte, show m - (m - j) = j by omega] at hcoeff
     exact hcoeff
 
-/-! #### Polynomial-Time SLP Reversal Construction (`lem:reversetheslp`) -/
+/-! #### Polynomial-Time SLP Reversal Construction (Lemma 2.4) -/
 
 /-- Degree-bound register sequence for a `PolySLP`: `m_0 = 0`, `m_1 = 1`, `m_{2+i} = m_l + m_r`. -/
 def degBoundRegs (gates : List SLPGate) : List ℕ :=
@@ -775,13 +775,13 @@ private theorem reversePolySLPGates_eval_aux (gates : List SLPGate)
           rw [this]; exact hget_end (regsk ++ [v1]) v2
         rw [hbase0, hbase1, polyRev_sub hl_spec.1 hr_spec.1]
 
-/-- **Lemma (`lem:reversetheslp`) construction**: given `P : PolySLP`, construct `(Q, m)` where
+/-- **Lemma 2.4 construction**: given `P : PolySLP`, construct `(Q, m)` where
 `deg(P.eval) ≤ m ≤ 2 ^ P.size`, `Q.size ≤ 4 * P.size + 1`, and `Q.eval = polyRev m P.eval`. -/
 def reversePolySLP (P : PolySLP) : PolySLP × ℕ :=
   (⟨reversePolySLPGates P.gates, reversePolySLPGates_valid P.gates P.valid⟩,
     (degBoundRegs P.gates).getLastD 1)
 
-/-- Specification of `reversePolySLP` (`lem:reversetheslp`). -/
+/-- Specification of `reversePolySLP` (Lemma 2.4). -/
 theorem reversePolySLP_spec (P : PolySLP) :
     let (Q, m) := reversePolySLP P
     P.eval.natDegree ≤ m ∧ m ≤ 2 ^ P.size ∧ Q.size ≤ 4 * P.size + 1 ∧
@@ -1059,7 +1059,7 @@ theorem computableInPolyTime_reversePolySLP :
 
 /-! ### Equivalence of `DegSLP` and `OrdSLP`, and Reduction to `Div2SLP` -/
 
-/-- **Lemma (`lem:degspltordslp`)**: `DegSLP ≤_P OrdSLP`. -/
+/-- **Lemma 2.5**: `DegSLP ≤_P OrdSLP`. -/
 theorem degSLP_reduces_ordSLP :
     PolyTimeReducible (encPair encPolySLP encNat) (encPair encPolySLP encNat) DegSLP OrdSLP := by
   let red : PolySLP × ℕ → PolySLP × ℕ := fun p =>
@@ -1078,7 +1078,7 @@ theorem degSLP_reduces_ordSLP :
   rw [heval]
   exact natDegree_le_iff_X_pow_dvd_polyRev hdeg d
 
-/-- **Lemma (`lem:ordspltdegslp`)**: `OrdSLP ≤_P DegSLP`. -/
+/-- **Lemma 2.6**: `OrdSLP ≤_P DegSLP`. -/
 theorem ordSLP_reduces_degSLP :
     PolyTimeReducible (encPair encPolySLP encNat) (encPair encPolySLP encNat) OrdSLP DegSLP := by
   let red : PolySLP × ℕ → PolySLP × ℕ := fun p =>
@@ -1128,7 +1128,7 @@ theorem ordSLP_equiv_degSLP :
       PolyTimeReducible (encPair encPolySLP encNat) (encPair encPolySLP encNat) DegSLP OrdSLP :=
   ⟨ordSLP_reduces_degSLP, degSLP_reduces_ordSLP⟩
 
-/-- **Theorem (`thm:divslphardasdegslp`, part 1)**: `OrdSLP ≤_P Div2SLP`. -/
+/-- **Theorems 1.7 & 2.3 (part 1)**: `OrdSLP ≤_P Div2SLP`. -/
 theorem ordSLP_reduces_div2SLP :
     PolyTimeReducible (encPair encPolySLP encNat) (encPair encIntSLP encNat) OrdSLP Div2SLP := by
   let red : PolySLP × ℕ → IntSLP × ℕ := fun p =>
@@ -1204,7 +1204,7 @@ theorem ordSLP_reduces_div2SLP :
     have hlt_B : 2 ^ (2 ^ P.size) < 2 ^ (2 ^ k) := Nat.pow_lt_pow_right (by norm_num) hlt_exp
     omega
 
-/-- **Theorem (`thm:divslphardasdegslp`, full statement)**:
+/-- **Theorems 1.7 & 2.3 (full statement)**:
 `OrdSLP ≡_P DegSLP ≤_P Div2SLP`. -/
 theorem degSLP_reduces_div2SLP :
     PolyTimeReducible (encPair encPolySLP encNat) (encPair encIntSLP encNat) DegSLP Div2SLP :=

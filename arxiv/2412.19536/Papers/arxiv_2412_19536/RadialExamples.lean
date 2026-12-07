@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry Bryukhov, "Potential Vector Fields
    in $\mathbb R^3$ and $\alpha$-Meridional Mappings of the Second Kind $(\alpha \in \mathbb R)$",
-   arXiv:2412.19536, https://arxiv.org/abs/2412.19536. Original paper copyright (c) 2024 the
+   arXiv:2412.19536v2, https://arxiv.org/abs/2412.19536. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -39,7 +39,7 @@ $\alpha$-Meridional Mappings of the Second Kind $(\alpha \in \mathbb{R})$"* (`ar
 * `expSuperpositionQuat_eq_superposition_radialExp`: closed-form representation
   $G(x) = A_2 e^{\beta x} + A_1 I e^{\beta x}$ in terms of the complex-to-quaternion embedding of
   $e^{\beta(x_0 + i\rho)}$, applying Proposition 7 (`Bryukhov-arXiv-15Sep26-3D.tex` line 1791) and
-  Corollary 1 (`Bryukhov-arXiv-15Sep26-3D.tex` line 1823) to $e^{\beta x}$.
+  Corollary 8 (`Bryukhov-arXiv-15Sep26-3D.tex` line 1823) to $e^{\beta x}$.
 * `expSuperposition_isRadiallyHolomorphicOn`, `expSuperpositionVel_eq_vec3OfQuat_star_deriv`:
   radial holomorphicity of `expSuperpositionPair`, exact radial derivative
   $\partial_{\mathrm{rad}} G(x) = \beta G(x)$, identification of `expSuperpositionVel` with
@@ -64,7 +64,7 @@ $\alpha$-Meridional Mappings of the Second Kind $(\alpha \in \mathbb{R})$"* (`ar
   $J_{1/2}, Y_{1/2}$ specialization (`EPD 1`), `GASP-1`, level surfaces, `exponential`, radial
   derivatives, reduced $\cot$/$\tan$ streamline ODEs, $1$-meridional lifting, zero-set
   characterization, eigenvalues, and degenerate points (applying the reversed radially holomorphic
-  function of Proposition 7 at line 1791 and linear superposition of Corollary 1 at line 1823).
+  function of Proposition 7 at line 1791 and linear superposition of Corollary 8 at line 1823).
 
 ## Formalization notes
 
@@ -79,7 +79,7 @@ $\alpha$-Meridional Mappings of the Second Kind $(\alpha \in \mathbb{R})$"* (`ar
   disproofs under all standing hypotheses.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Set
@@ -103,7 +103,7 @@ theorem expSuperpositionPair_def (beta A₁ A₂ : ℝ) :
     expSuperpositionPair beta A₁ A₂ =
       (fun q ↦ Real.exp (beta * q 0) * (-A₁ * Real.sin (beta * q 1) + A₂ * Real.cos (beta * q 1)),
        fun q ↦ Real.exp (beta * q 0) * (A₁ * Real.cos (beta * q 1) + A₂ * Real.sin (beta * q 1))) :=
-  rfl
+  by rfl
 
 /-- Reduced-quaternion potential $G(x) = g + I\hat{g} = A_2 e^{\beta x} + A_1 I e^{\beta x}$. -/
 def expSuperpositionQuat (beta A₁ A₂ : ℝ) (x : Vec3) : Quaternion ℝ :=
@@ -114,7 +114,7 @@ def expSuperpositionQuat (beta A₁ A₂ : ℝ) (x : Vec3) : Quaternion ℝ :=
 theorem expSuperpositionQuat_def (beta A₁ A₂ : ℝ) (x : Vec3) :
     expSuperpositionQuat beta A₁ A₂ x =
       radialQuatFunc (expSuperpositionPair beta A₁ A₂).1
-        (expSuperpositionPair beta A₁ A₂).2 x := rfl
+        (expSuperpositionPair beta A₁ A₂).2 x := by rfl
 
 /-- The scalar part of `expSuperpositionQuat` coincides with the GASP `(expSuperpositionPair).1`
 (`Bryukhov-arXiv-15Sep26-3D.tex` lines 1928–1929). -/
@@ -140,7 +140,7 @@ theorem expSuperpositionVel_def (beta A₁ A₂ : ℝ) (x : Vec3) :
         (fun q ↦ beta * Real.exp (beta * q 0) *
           (-A₁ * Real.sin (beta * q 1) + A₂ * Real.cos (beta * q 1)))
         (fun q ↦ -beta * Real.exp (beta * q 0) *
-          (A₁ * Real.cos (beta * q 1) + A₂ * Real.sin (beta * q 1))) x := rfl
+          (A₁ * Real.cos (beta * q 1) + A₂ * Real.sin (beta * q 1))) x := by rfl
 
 /-- Half-integer Bessel identity for $\alpha = 1$ (`Bryukhov-arXiv-15Sep26-3D.tex` lines 1864–1902):
 when $\beta > 0$, $\rho > 0$, $b_1 = b_2 = 1$, and $a_k = -A_k \sqrt{\pi \beta / 2}$, the separated
@@ -202,7 +202,7 @@ theorem expSuperposition_bessel_eq {beta A₁ A₂ x₀ rho : ℝ} (hbeta : 0 < 
 /-- Representation of `expSuperpositionQuat beta A₁ A₂ x` as the linear superposition
 $A_2 e^{\beta x} + A_1 I e^{\beta x}$ of the radially holomorphic exponential function and its
 reversed counterpart (`Bryukhov-arXiv-15Sep26-3D.tex` lines 1911–1929, applying Proposition 7 at
-line 1791 and Corollary 1 at line 1823). -/
+line 1791 and Corollary 8 at line 1823). -/
 theorem expSuperpositionQuat_eq_superposition_radialExp (beta A₁ A₂ : ℝ) {x : Vec3}
     (hx : 0 < cylRho x) :
     expSuperpositionQuat beta A₁ A₂ x =
@@ -674,7 +674,7 @@ theorem expSuperpositionVel_reduced_ratios {beta A₁ A₂ : ℝ} {x : Vec3} (hx
           (cylRho x * (A₁ * Real.tan (beta * cylRho x) - A₂))) := by
   have hV0_orig : expSuperpositionVel beta A₁ A₂ x 0 ≠ 0 := hV0
   have hv0_unfold : expSuperpositionVel beta A₁ A₂ x 0 = beta * Real.exp (beta * x 0) *
-      (-A₁ * Real.sin (beta * cylRho x) + A₂ * Real.cos (beta * cylRho x)) := rfl
+      (-A₁ * Real.sin (beta * cylRho x) + A₂ * Real.cos (beta * cylRho x)) := by rfl
   rw [hv0_unfold] at hV0
   have hbeta : beta ≠ 0 := fun h ↦ hV0 (by rw [h, zero_mul, zero_mul])
   have htrig_ne : -A₁ * Real.sin (beta * cylRho x) + A₂ * Real.cos (beta * cylRho x) ≠ 0 :=
@@ -753,7 +753,7 @@ def expSuperpositionEig0 (beta A₁ A₂ : ℝ) (x : Vec3) : ℝ :=
 theorem expSuperpositionEig0_def (beta A₁ A₂ : ℝ) (x : Vec3) :
     expSuperpositionEig0 beta A₁ A₂ x =
       -beta * Real.exp (beta * x 0) * (cylRho x)⁻¹ *
-        (A₁ * Real.cos (beta * cylRho x) + A₂ * Real.sin (beta * cylRho x)) := rfl
+        (A₁ * Real.cos (beta * cylRho x) + A₂ * Real.sin (beta * cylRho x)) := by rfl
 
 /-- Positive eigenvalue $\lambda_1$ of the Jacobian of `expSuperpositionVel`
 (`Bryukhov-arXiv-15Sep26-3D.tex` lines 1998–2001). -/
@@ -767,7 +767,7 @@ theorem expSuperpositionEig1_def (beta A₁ A₂ : ℝ) (x : Vec3) :
     expSuperpositionEig1 beta A₁ A₂ x =
       beta ^ 2 * Real.exp (beta * x 0) * Real.sqrt
         ((A₁ * Real.cos (beta * cylRho x) + A₂ * Real.sin (beta * cylRho x)) ^ 2 +
-          (A₁ * Real.sin (beta * cylRho x) - A₂ * Real.cos (beta * cylRho x)) ^ 2) := rfl
+          (A₁ * Real.sin (beta * cylRho x) - A₂ * Real.cos (beta * cylRho x)) ^ 2) := by rfl
 
 /-- Negative eigenvalue $\lambda_2$ of the Jacobian of `expSuperpositionVel`
 (`Bryukhov-arXiv-15Sep26-3D.tex` lines 1998–2001). -/
@@ -776,7 +776,7 @@ def expSuperpositionEig2 (beta A₁ A₂ : ℝ) (x : Vec3) : ℝ :=
 
 /-- Unfolding lemma for `expSuperpositionEig2`. -/
 theorem expSuperpositionEig2_def (beta A₁ A₂ : ℝ) (x : Vec3) :
-    expSuperpositionEig2 beta A₁ A₂ x = -expSuperpositionEig1 beta A₁ A₂ x := rfl
+    expSuperpositionEig2 beta A₁ A₂ x = -expSuperpositionEig1 beta A₁ A₂ x := by rfl
 
 /-- Jacobian eigenvalues and degenerate-point characterization for `expSuperpositionVel`
 (`Bryukhov-arXiv-15Sep26-3D.tex` lines 1993–2009): for $\rho(x) > 0$, the characteristic polynomial

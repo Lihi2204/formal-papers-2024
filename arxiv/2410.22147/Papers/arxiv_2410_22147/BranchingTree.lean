@@ -54,10 +54,10 @@ in Halbig, Oertel, and Weninger (`arXiv:2410.22147v1`, `section_decbranching.tex
 Formalizes `section_decbranching.tex`, lines 386–440
 (`arXiv:2410.22147v1`):
 
-- `\label{assumption:DBproof}`, `\label{assumption:DBproof:bounded}`
+- Assumption 4.4 and Assumption 4.4(iii)
   (`section_decbranching.tex:393-400`): `IsBoundedLPRelaxation`,
   `exists_scaled_bounds_of_isBounded_lpRelaxation`.
-- `\label{Theorem:DBterminatesexact}` Steps 1–3 (`section_decbranching.tex:412-440`):
+- Theorem 4.5 Steps 1–3 (`section_decbranching.tex:412-440`):
   `DeltaDBNode`, `nodeLPSet`, `nodeMIPSet`, `DeltaDBNode.branchChildren_preserves_scaledIntPoints`,
   `DeltaDBNode.infeasibleSubproblemChildren_preserves_scaledIntPoints`, `DeltaDBNode.rank`,
   `DeltaDBNode.rank_objChild_lt`, `DeltaDBNode.rank_rowChild_lt`, `prune_by_bound_sound`,
@@ -77,7 +77,7 @@ open Matrix
 
 /-! ### Assumption 4.4: Bounded LP relaxation polytope & scaled bounds -/
 
-/-- **Assumption 4.4(iii) (`\label{assumption:DBproof:bounded}`, `section_decbranching.tex:398`)**:
+/-- **Assumption 4.4(iii) (`section_decbranching.tex:398`)**:
 the feasible set `D.lpRelaxation` of the LP relaxation is bounded (hence a polytope). -/
 def IsBoundedLPRelaxation {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)] (D : DecomposedMIP k n ℓ m mRow) : Prop :=
@@ -85,8 +85,7 @@ def IsBoundedLPRelaxation {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
 
 lemma isBoundedLPRelaxation_def {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)] (D : DecomposedMIP k n ℓ m mRow) :
-    IsBoundedLPRelaxation D = Bornology.IsBounded D.lpRelaxation := by
-  rfl
+    IsBoundedLPRelaxation D = Bornology.IsBounded D.lpRelaxation := by rfl
 
 /-- Under `IsBoundedLPRelaxation D` and `0 < Δ`, every block objective `D.blockObjective q` and
 every linking-row linear form `D.blockRowVal q · · j` admits uniform `1/Δ`-scaled integer lower
@@ -126,7 +125,7 @@ theorem exists_scaled_bounds_of_isBounded_lpRelaxation {k : ℕ} {n ℓ m : Fin 
   let fObj : Fin k → ℝ := fun q ↦
     ((∑ i : n q, |(D.c q i : ℝ)|) + (∑ i : ℓ q, |(D.d q i : ℝ)|)) * M
   let fRow : Fin k → mRow → ℝ := fun q j ↦
-    ((∑ i : n q, |(D.A_row q j i : ℝ)|) + (∑ i : ℓ q, |(D.B_row q j i : ℝ)|)) * M
+    ((∑ i : n q, |(D.ARow q j i : ℝ)|) + (∑ i : ℓ q, |(D.BRow q j i : ℝ)|)) * M
   let B_obj : ℝ := ∑ q : Fin k, fObj q
   let B_row : ℝ := ∑ q : Fin k, ∑ j : mRow, fRow q j
   have hfObj_nonneg : ∀ q : Fin k, 0 ≤ fObj q := fun q ↦
@@ -175,15 +174,15 @@ theorem exists_scaled_bounds_of_isBounded_lpRelaxation {k : ℕ} {n ℓ m : Fin 
       have hterm : |D.blockRowVal q (xy.1 q) (xy.2 q) j| ≤ fRow q j := by
         rw [DecomposedMIP.blockRowVal_apply, mulVec, mulVec, dotProduct, dotProduct]
         calc
-          |(∑ i : n q, (D.A_row q j i : ℝ) * xy.1 q i) +
-              (∑ i : ℓ q, (D.B_row q j i : ℝ) * xy.2 q i)|
-              ≤ |∑ i : n q, (D.A_row q j i : ℝ) * xy.1 q i| +
-                |∑ i : ℓ q, (D.B_row q j i : ℝ) * xy.2 q i| := abs_add_le _ _
-          _ ≤ (∑ i : n q, |(D.A_row q j i : ℝ) * xy.1 q i|) +
-                (∑ i : ℓ q, |(D.B_row q j i : ℝ) * xy.2 q i|) :=
+          |(∑ i : n q, (D.ARow q j i : ℝ) * xy.1 q i) +
+              (∑ i : ℓ q, (D.BRow q j i : ℝ) * xy.2 q i)|
+              ≤ |∑ i : n q, (D.ARow q j i : ℝ) * xy.1 q i| +
+                |∑ i : ℓ q, (D.BRow q j i : ℝ) * xy.2 q i| := abs_add_le _ _
+          _ ≤ (∑ i : n q, |(D.ARow q j i : ℝ) * xy.1 q i|) +
+                (∑ i : ℓ q, |(D.BRow q j i : ℝ) * xy.2 q i|) :=
               add_le_add (Finset.abs_sum_le_sum_abs _ _) (Finset.abs_sum_le_sum_abs _ _)
-          _ ≤ (∑ i : n q, |(D.A_row q j i : ℝ)| * M) +
-                (∑ i : ℓ q, |(D.B_row q j i : ℝ)| * M) := by
+          _ ≤ (∑ i : n q, |(D.ARow q j i : ℝ)| * M) +
+                (∑ i : ℓ q, |(D.BRow q j i : ℝ)| * M) := by
               refine add_le_add (Finset.sum_le_sum fun i _ ↦ ?_) (Finset.sum_le_sum fun i _ ↦ ?_)
               · rw [abs_mul]
                 exact mul_le_mul_of_nonneg_left (hx_bd i) (abs_nonneg _)
@@ -252,10 +251,8 @@ lemma nodeLPSet_def {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
         (∀ (q : Fin k) (v : ℤ), node.objLower q = some v →
           (v : ℝ) / (Δ : ℝ) ≤ D.blockObjective q (xy.1 q, xy.2 q)) ∧
         (∀ (q : Fin k) (j : mRow) (w : ℤ), node.rowUpper q j = some w →
-          D.blockRowVal q (xy.1 q) (xy.2 q) j ≤ (w : ℝ) / (Δ : ℝ))} := by
-  rfl
+          D.blockRowVal q (xy.1 q) (xy.2 q) j ≤ (w : ℝ) / (Δ : ℝ))} := by rfl
 
-@[simp]
 lemma mem_nodeLPSet_iff {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     {D : DecomposedMIP k n ℓ m mRow} {Δ : ℕ} {node : DeltaDBNode k mRow}
@@ -274,7 +271,14 @@ theorem nodeLPSet_root {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     (D : DecomposedMIP k n ℓ m mRow) (Δ : ℕ) :
     nodeLPSet D Δ (DeltaDBNode.root k mRow) = D.lpRelaxation := by
   ext xy
-  simp
+  constructor
+  · exact fun h ↦ (mem_nodeLPSet_iff.mp h).1
+  · intro (h : xy ∈ D.lpRelaxation)
+    refine mem_nodeLPSet_iff.mpr ⟨h, ?_, ?_⟩
+    · intro _ _ hc
+      cases hc
+    · intro _ _ _ hc
+      cases hc
 
 /-- Node mixed-integer feasible set `nodeMIPSet D Δ node = nodeLPSet D Δ node ∩ D.feasibleSet`. -/
 def nodeMIPSet {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
@@ -283,7 +287,6 @@ def nodeMIPSet {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     Set ((∀ q, n q → ℝ) × (∀ q, ℓ q → ℝ)) :=
   {xy ∈ nodeLPSet D Δ node | ∀ q, xy.2 q ∈ intPoints (ℓ q)}
 
-@[simp]
 lemma mem_nodeMIPSet_iff {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     [∀ q, Fintype (n q)] [∀ q, Fintype (ℓ q)]
     {D : DecomposedMIP k n ℓ m mRow} {Δ : ℕ} {node : DeltaDBNode k mRow}
@@ -306,7 +309,7 @@ theorem nodeMIPSet_root {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*}
     (D : DecomposedMIP k n ℓ m mRow) (Δ : ℕ) :
     nodeMIPSet D Δ (DeltaDBNode.root k mRow) = D.feasibleSet := by
   ext xy
-  simp
+  rw [mem_nodeMIPSet_iff, nodeLPSet_root, D.mem_feasibleSet_iff]
 
 /-- Objective-branch child node adding rounded inequality `(eq:branchingrule:DB:obj)`
 `c_qᵀ x_q + d_qᵀ y_q ≥ ⌈Δ z*_q⌉ / Δ` on block `q`. -/
@@ -319,13 +322,12 @@ def DeltaDBNode.withObjCut {k : ℕ} {mRow : Type*} [DecidableEq (Fin k)]
 lemma DeltaDBNode.withObjCut_objLower {k : ℕ} {mRow : Type*} [DecidableEq (Fin k)]
     (node : DeltaDBNode k mRow) (q r : Fin k) (v : ℤ) :
     (node.withObjCut q v).objLower r = if r = q then some v else node.objLower r := by
-  simp [DeltaDBNode.withObjCut, Function.update_apply]
+  simpa [DeltaDBNode.withObjCut] using Function.update_apply (f := node.objLower) q (some v) r
 
 @[simp]
 lemma DeltaDBNode.withObjCut_rowUpper {k : ℕ} {mRow : Type*} [DecidableEq (Fin k)]
     (node : DeltaDBNode k mRow) (q r : Fin k) (j : mRow) (v : ℤ) :
-    (node.withObjCut q v).rowUpper r j = node.rowUpper r j := by
-  rfl
+    (node.withObjCut q v).rowUpper r j = node.rowUpper r j := by rfl
 
 /-- Linking-row child node adding rounded inequality `(eq:branchingrule:DB)`
 `A_q^{row,j} x_q + B_q^{row,j} y_q ≤ (⌈Δ rhs⌉ - 1) / Δ` on block `q`, row `j`. -/
@@ -338,8 +340,7 @@ def DeltaDBNode.withRowCut {k : ℕ} {mRow : Type*} [DecidableEq (Fin k)] [Decid
 lemma DeltaDBNode.withRowCut_objLower {k : ℕ} {mRow : Type*}
     [DecidableEq (Fin k)] [DecidableEq mRow]
     (node : DeltaDBNode k mRow) (q r : Fin k) (j : mRow) (w : ℤ) :
-    (node.withRowCut q j w).objLower r = node.objLower r := by
-  rfl
+    (node.withRowCut q j w).objLower r = node.objLower r := by rfl
 
 @[simp]
 lemma DeltaDBNode.withRowCut_rowUpper {k : ℕ} {mRow : Type*}
@@ -347,8 +348,10 @@ lemma DeltaDBNode.withRowCut_rowUpper {k : ℕ} {mRow : Type*}
     (node : DeltaDBNode k mRow) (q r : Fin k) (j j' : mRow) (w : ℤ) :
     (node.withRowCut q j w).rowUpper r j' =
       if r = q ∧ j' = j then some w else node.rowUpper r j' := by
-  by_cases hrq : r = q <;> by_cases hjj' : j' = j <;>
-    simp [DeltaDBNode.withRowCut, hrq, hjj']
+  by_cases hrq : r = q
+  · subst hrq
+    simpa [DeltaDBNode.withRowCut] using Function.update_apply (f := node.rowUpper r) j (some w) j'
+  · simp [DeltaDBNode.withRowCut, hrq]
 
 /-! ### Step 1: Lattice-Aligned Solution Preservation (`section_decbranching.tex:412-416`) -/
 
@@ -455,8 +458,7 @@ lemma DeltaDBNode.rank_def {k : ℕ} {mRow : Type*} [Fintype mRow]
     (L_obj U_obj L_row U_row : ℤ) (node : DeltaDBNode k mRow) :
     node.rank L_obj U_obj L_row U_row =
       (∑ q : Fin k, objCutSlack L_obj U_obj (node.objLower q)) +
-        ∑ q : Fin k, ∑ j : mRow, rowCutSlack L_row U_row (node.rowUpper q j) := by
-  rfl
+        ∑ q : Fin k, ∑ j : mRow, rowCutSlack L_row U_row (node.rowUpper q j) := by rfl
 
 /-- **Step 2 (`section_decbranching.tex:423-426`, objective child)**:
 whenever `xyLP ∈ nodeLPSet D Δ node` and `zStarq > D.blockObjective q (xyLP.1 q, xyLP.2 q)`,
@@ -617,7 +619,7 @@ theorem prune_by_bound_sound {k : ℕ} {n ℓ m : Fin k → Type*} {mRow : Type*
     {zLP : ℝ} (hlb : ∀ xy ∈ nodeLPSet D Δ node, zLP ≤ D.objective xy.1 xy.2)
     (hbound : D.objective incumbent.1 incumbent.2 ≤ zLP) :
     ∀ xy ∈ nodeMIPSet D Δ node, D.objective incumbent.1 incumbent.2 ≤ D.objective xy.1 xy.2 :=
-  fun xy hxy ↦ hbound.trans (hlb xy hxy.1)
+  fun xy hxy ↦ hbound.trans (hlb xy (hxy.1 : xy ∈ nodeLPSet D Δ node))
 
 /-- **Step 3(ii) (`section_decbranching.tex:433`, pruning by LP infeasibility)**:
 if `nodeLPSet D Δ node = ∅`, then `nodeMIPSet D Δ node = ∅`. -/
@@ -627,7 +629,12 @@ theorem prune_by_lpInfeasible_sound {k : ℕ} {n ℓ m : Fin k → Type*} {mRow 
     (hempty : nodeLPSet D Δ node = ∅) :
     nodeMIPSet D Δ node = ∅ := by
   ext xy
-  simp [hempty]
+  constructor
+  · intro h
+    have hlp : xy ∈ nodeLPSet D Δ node := (mem_nodeMIPSet_iff.mp h).1
+    rw [hempty] at hlp
+    exact False.elim hlp
+  · exact False.elim
 
 /-- **Step 3(iii) (`section_decbranching.tex:436`, pruning by optimality — integer LP solution)**:
 if `xyLP ∈ nodeLPSet D Δ node` is LP-optimal on `nodeLPSet D Δ node` and `xyLP.2` is integral,
@@ -671,7 +678,7 @@ theorem prune_by_subproblems_match_sound {k : ℕ} {n ℓ m : Fin k → Type*} {
       ⟨fun q ↦ (hsub' q).1, fun j ↦ ?_, fun q ↦ (hsub' q).2.2.1,
         fun q ↦ (hsub' q).2.2.2.1⟩, fun q ↦ (hsub' q).2.2.2.2⟩,
     fun xy hxy ↦ hobj_le.trans (hLP_opt xy hxy.1)⟩
-  have hlink : (D.g_row j : ℝ) ≤ ∑ q : Fin k, D.blockRowVal q (xyLP.1 q) (xyLP.2 q) j := by
+  have hlink : (D.gRow j : ℝ) ≤ ∑ q : Fin k, D.blockRowVal q (xyLP.1 q) (xyLP.2 q) j := by
     simpa only [DecomposedMIP.blockRowVal_apply] using hLP'.2.1 j
   have hsum : ∑ q : Fin k, D.blockRowVal q (xyLP.1 q) (xyLP.2 q) j ≤
       ∑ q : Fin k, D.blockRowVal q (xStar q) (yStar q) j :=

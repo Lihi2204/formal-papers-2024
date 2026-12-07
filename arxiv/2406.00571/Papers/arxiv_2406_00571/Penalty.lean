@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elisha Dayag, Kevin Bui, Fredrick Park,
    Jack Xin, "An Image Segmentation Model with Transformed Total Variation", arXiv:2406.00571
-   (v1), https://arxiv.org/abs/2406.00571v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.00571v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ Formalizes the Section 1 continuous image segmentation background (valued in `‚Ñ
 infinite-length contours and non-integrable energies evaluate to `‚ä§`, with guarded `.toReal`
 bridges to Bochner integrals) and the scalar and finite-indexed transformed $\ell_1$ (TL1) penalty
 functions from Elisha Dayag, Kevin Bui, Fredrick Park, and Jack Xin, *An Image Segmentation Model
-with Transformed Total Variation*, `arXiv:2406.00571v1` (`https://arxiv.org/abs/2406.00571v1`).
+with Transformed Total Variation*, `arXiv:2406.00571v2` (`https://arxiv.org/abs/2406.00571v2`).
 
 ## Main declarations
 

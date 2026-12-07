@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Clarissa Astuto, "High order multiscale
    methods for advection-diffusion equation in highly oscillatory regimes: application to
-   surfactant diffusion and generalization to arbitrary domains", arXiv:2401.12226 (v1),
+   surfactant diffusion and generalization to arbitrary domains", arXiv:2401.12226 (v2),
    https://arxiv.org/abs/2401.12226. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ public import Mathlib.LinearAlgebra.Lagrange
 This module formalizes the level-set representation of irregular domains, the Cartesian
 classification into internal, ghost, and inactive grid points, the closest boundary projection,
 and the 16-point upwind tensor-product cubic Lagrange boundary interpolation under standard Lean
-axioms (`arXiv:2401.12226v1`). Coupled active-grid bounded linear operators and arbitrary-domain
+axioms (`arXiv:2401.12226v2`). Coupled active-grid bounded linear operators and arbitrary-domain
 level sets reside in `Papers.arxiv_2401_12226.GhostPointOperators`.
 
 ## Main declarations
@@ -42,21 +42,21 @@ level sets reside in `Papers.arxiv_2401_12226.GhostPointOperators`.
 
 ## Source correspondence
 
-- Section 2.2.1 (`arXiv:2401.12226v1`, lines 408–427): `bubbleRegion`, `bubbleInterface`,
+- Section 2.2.1 (`arXiv:2401.12226v2`, lines 408–427): `bubbleRegion`, `bubbleInterface`,
   `fluidDomain`, `circularBubbleLevelSet`, `internalGridFinset`, `bubbleGridFinset`,
   `ghostGridFinset`, `activeGridFinset`, `inactiveGridFinset`, `card_activeGridFinset_eq`.
-- Section 2.2.1 (`arXiv:2401.12226v1`, lines 481–562):
+- Section 2.2.1 (`arXiv:2401.12226v2`, lines 481–562):
   `closestCirclePoint`, `cubicLagrangeBasis`, `cubicLagrangeDeriv1`, `cubicLagrangeDeriv2`,
   `interp16Val`, `interp16DerivX`, `interp16DerivY`, `interp16DerivXX`, `interp16DerivYY`,
   `interp16DerivXY`, `ghostRobinExpr`.
 
 ## Formalization Notes
 
-- In Section 2.2.1 (`arXiv:2401.12226v1`, line 483), the displayed formula
+- In Section 2.2.1 (`arXiv:2401.12226v2`, line 483), the displayed formula
   `B = O + R_B (O - G) / |O - G|` points toward the antipodal point of `G` across `O`. The closest
   point on `Γ_B` to `G ≠ O` is `O + R_B (G - O) / |G - O|` (`closestCirclePoint`), as confirmed
   for every ghost point `0 < |G - O| < R_B` by `paperAntipodalCirclePoint_errata_counterexample`.
-- In Section 2.2.1 (`arXiv:2401.12226v1`, lines 534–535), the displayed 1D basis vector `l(ϑ_α)`
+- In Section 2.2.1 (`arXiv:2401.12226v2`, lines 534–535), the displayed 1D basis vector `l(ϑ_α)`
   and first-derivative vector `l'(ϑ_α)` introduce rescaled `(3/2) ϑ_α` and `(1/2) ϑ_α` factors:
   all four entries of `l(2 / 3)` vanish simultaneously
   (`paperRescaledCubicBasis_errata_counterexample`), and `l'(1 / 3)` fails linear/quadratic

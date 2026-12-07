@@ -1,5 +1,7 @@
 # Blind Time-of-Flight Imaging: Sparse Deconvolution on the Continuum with Unknown Kernels
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of `arXiv:2411.00893v1` (compiled source: `SBD.tex`) in
 Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero
 `sorry`s and zero external axioms. All mathematical definitions, lemmas, propositions, optimization
@@ -22,7 +24,7 @@ separation quantities are formalized.)
 
 ## Module Map
 
-Root export module: [Papers/arxiv_2411_00893.lean](Papers/arxiv_2411_00893/).
+Modules directory: [Papers/arxiv_2411_00893/](Papers/arxiv_2411_00893/).
 
 1. [`Defs.lean`](Papers/arxiv_2411_00893/Defs.lean): Roots of unity (`xi`), DFT/Vandermonde matrices (`wMat`, `vMat`),
    circular convolution (`circConv`), Gram matrix (`gramMatrix`), `mse`/`psnr`, continuous ToF
@@ -30,15 +32,16 @@ Root export module: [Papers/arxiv_2411_00893.lean](Papers/arxiv_2411_00893/).
    series predicates (`laplaceTransform`, `fourierSeriesCoeff`, `HasBandlimitedFourierSeries`,
    `HasOneSidedFourierSeries`), Strang–Fix conditions (`HasExpPolyReprod`, `HasFiniteExpReprod`,
    `SatisfiesStrangFixLaplace`, `expMoments`), rational spike models (`pronyNodes`, `qPolyOfNodes`,
-   `pPolyOfNodes`, `rationalSpikeModel`, `modulatedRationalSpikeModel`), and P1/P2 optimization blocks
+   `pPolyOfNodes`, `rationalSpikeModel`, `modulatedRationalSpikeModel`), P1/P2 optimization blocks
    (`globalObjective`, `p1InitialEstimate`, `p1Residual`, `invDiagMat`, `p1MatA`, `p1MatB`,
    `p1MatC`, `kktMatrix`, `kktRhs`, `parsevalInner`, `residueAmplitude`, `p2LeastSquaresUpdate`,
-   `initKernelEstimate`, `stoppingCriterion`).
-2. [`PronyRecovery.lean`](Papers/arxiv_2411_00893/PronyRecovery.lean): Known-kernel sparse recovery (`thm:annihilation
-   filter`, `\eqref{eq:kernel reproduction}`, `\eqref{eq:h filter}`, `\eqref{eq:annihilation}`):
+   `initKernelEstimate`, `stoppingCriterion`, `BlindToFState`).
+2. [`PronyRecovery.lean`](Papers/arxiv_2411_00893/PronyRecovery.lean): Known-kernel sparse recovery
+   (Proposition 3.1, kernel reproduction, annihilating filter Eqs. (3.4)–(3.5)):
    `expMoments_eq_pronyMoment`, `pronyFilterCoeffs`, `pronyFilterEval_eq_prod`,
    `annihilation_filter_conv_eq_zero`, `pronyNodes_and_weights_unique_of_moments`,
-   `prop_annihilation_filter_recovery`, `unique_tofParams_of_expMoments_eq`, and the explicit real
+   `prop_annihilation_filter_recovery`, `unique_tofParams_of_expMoments_eq` (via
+   `PaperLib.NumericalAnalysis.Interpolation.Prony.Basic`), and the explicit real
    $C^1$ compact-support 3rd-order exponential B-spline witness `prop_annihilation_filter_nonvacuous`.
 3. [`StrangFix.lean`](Papers/arxiv_2411_00893/StrangFix.lean): Image-formation convolution associativity
    (`srfSignal_irfKernel_eq`), Fourier decay and approximate Strang–Fix bounds
@@ -46,7 +49,7 @@ Root export module: [Papers/arxiv_2411_00893.lean](Papers/arxiv_2411_00893/).
    `laplaceTransform_fourier_eq`, `laplaceTransform_fourier_eq_and_bound`,
    `laplaceTransform_fourier_tendsto_zero`, `laplace_fourier_literal_bound_counterexample`,
    `laplace_fourier_literal_bound_false`, `satisfiesStrangFixLaplace_one_iff_fourier`), disproofs
-   of the literal Lemma 1 statements (`lemma_moment_decomp_compact_support_false`,
+   of the literal Lemma 3.2 statements (`lemma_moment_decomp_compact_support_false`,
    `lemma_moment_decomp_wmat_false`, `lemma_moment_decomp_nonunique_of_lt`), and sharp periodic
    repairs (`moment_matrix_eq_of_periodic_reprod`, `canonicalMomentMatrix_*`,
    `strangFix_lemma1_nonvacuous`).
@@ -72,8 +75,11 @@ Root export module: [Papers/arxiv_2411_00893.lean](Papers/arxiv_2411_00893/).
    `delayFromDepth`, `depthSeparation_eq_abs_sub`), DFT Parseval identity (`sum_norm_sq_dftVec`) and
    random-phase initialization (`initKernelComplex_energy_eq`, `initKernelEstimate_energy_le`,
    `initKernelEstimate_zero_phase`, `initKernelEstimate_hermitian_phase`), Algorithm 1
-   (`BlindToFState`, `runP1Inner`, `p2OuterStep`, `runBlindToFOp`, `runBlindToF`) with termination
+   (`initBlindToFState`, `runP1Inner`, `HasValidPronyRoots`, `extractAndReconstructSpike`,
+   `p1ExtractSpikeStep`, `p2OuterStep`, `runBlindToFOpFrom`, `runBlindToFOp`, `runBlindToF`) with
+   line-10 parameter extraction/spike reconstruction, outer-loop initialization restarts, termination
    soundness and descent (`runP1Inner_terminated_spec`, `p2OuterStep_descent`,
+   `runBlindToFOpFrom_terminated_spec`, `runBlindToFOp_terminated_spec`,
    `runBlindToF_terminates_after_p2`), and exact fixed-point recovery guarantees
    (`blindToF_oneSided_fixed_point_recovery`, `blindToF_bandlimited_fixed_point_recovery`).
 7. [`BlindToFWitness.lean`](Papers/arxiv_2411_00893/BlindToFWitness.lean): KKT saddle-point invertibility criterion
@@ -86,10 +92,11 @@ Root export module: [Papers/arxiv_2411_00893.lean](Papers/arxiv_2411_00893/).
 * `Mathlib`: `AddCircle`, `fourier`, `fourierCoeffOn`, `fourierCoeffOn_of_hasDerivAt`,
   `MeasureTheory.convolution`, `Matrix.circulant`, `Matrix.vandermonde`, `Matrix.fromBlocks`,
   `Complex.log`, `Real.logb`, `EuclideanSpace`.
-* `PaperLib`: `PaperLib.NumericalAnalysis.Prony.Basic` (`pronyMoment`, `pronyPoly`,
-  `hankelMatrix`, `neg_inv_hankelMatrix_mulVec_pronyMoment`, `pronyMoment_eq_of_hankel_mulVec`) and
-  `PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares` (`Matrix.IsLeastSquaresSol`,
-  `Matrix.isLeastSquaresSol_iff_normal_mulVec`).
+* `PaperLib`: `PaperLib.NumericalAnalysis.Interpolation.Prony.Basic` (`pronyMoment`, `pronyPoly`,
+  `pronyCoeffVec`, `hankelMatrix`, `hankelTailVec`, `hankelInitVec`,
+  `isUnit_hankelMatrix_pronyMoment_iff`, `neg_inv_hankelMatrix_mulVec_pronyMoment`,
+  `pronyMoment_eq_of_hankel_mulVec`) and `PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares`
+  (`Matrix.IsLeastSquaresSol`, `Matrix.isLeastSquaresSol_iff_normal_mulVec`).
 
 ## Verification
 
@@ -99,7 +106,7 @@ Verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.so
 lake build
 lake exe runLinter --no-build
 lake exe module-system 'Papers.arxiv_2411_00893'
-lake exe axioms --module 'Papers.arxiv_2411_00893'
+lake exe axioms --root Papers
 ```
 
 ## Formalization Notes
@@ -113,18 +120,17 @@ machine-checked counterexample under standard Lean axioms (`propext`, `Classical
 
 ---
 
-### 1. Compact Support vs. Periodic Reproduction and Matrix Formula in Lemma 1 (`lemma:moment decomposition`)
+### 1. Compact Support vs. Periodic Reproduction and Matrix Formula in Lemma 3.2 (Moment Decomposition)
 
-* **Source location**: `SBD.tex:372-421`, `\eqref{eq:C formula}` (`U = (1/N) diag(φ̂)^{-1} W_M^N`),
-  `\eqref{eq:C property}`, `\eqref{eq:period}`, and `\eqref{eq:moment relation}` (`arXiv:2411.00893v1`).
+* **Source location**: `SBD.tex:372-421`, Eqs. (3.9)–(3.12) (`arXiv:2411.00893v1`).
 * **Discrepancies**:
   1. **Compact-support vs. periodic boundary wrapping**: The statement assumes
-     `φ(t) = 0` outside `[0, τ)`, while the proof (`\eqref{eq:period}`, `SBD.tex:397-398`) shifts
+     `φ(t) = 0` outside `[0, τ)`, while the proof (Eq. (3.11), `SBD.tex:397-398`) shifts
      `φ(t - nT)` over `[0, τ)` using `τ`-periodicity. If `φ` literally vanishes outside `[0, τ)`,
      then for `t ∈ [(N - 1/2)T, τ)` and every `n ∈ {0, …, N - 1}`, `t - nT ≥ -((N - 1/2)T)` so
      `φ̄(t - nT) = φ(nT - t) = 0` whenever `t > nT`, causing the finite sum `∑ μ_{m,n} φ̄(t - nT)`
      to vanish and contradicting `e^{-ν_m t / T} ≠ 0`.
-  2. **Incorrect factor `(W_M^N)` vs. `(W_N^M)ᵀ` in `\eqref{eq:C formula}`**: With `W_N^M[n, m] =
+  2. **Incorrect factor `(W_M^N)` vs. `(W_N^M)ᵀ` in Eq. (3.9)**: With `W_N^M[n, m] =
      ξ_N^{-nm}`, the matrix equation `U V_N^M diag(φ̂) = (1/N) I_M` (`SBD.tex:408`) requires
      `U = (1/N) diag(φ̂)^{-1} (W_N^M)ᵀ`, whose entries are `(1/N) φ̂[m]^{-1} ξ_N^{-mn}`. The
      stated `(1/N) diag(φ̂)^{-1} W_M^N` instead uses `ξ_M^{-mn}` (`M`-th roots of unity rather than
@@ -164,19 +170,19 @@ machine-checked counterexample under standard Lean axioms (`propext`, `Classical
 
 ---
 
-### 3. DFT Scaling and Negative-Frequency Aliasing in Proposition 2 (`thm:signal model`)
+### 3. DFT Scaling and Negative-Frequency Aliasing in Proposition 4.1 (Sparse Signal Model)
 
-* **Source location**: `SBD.tex:446-515`, `thm:signal model`, `\eqref{eq:circ model}`, `\eqref{eq:bh}`,
-  and `\eqref{eq:DFT model}` (`arXiv:2411.00893v1`).
+* **Source location**: `SBD.tex:446-515`, Proposition 4.1, Eqs. (4.1)–(4.3) and (4.5)
+  (`arXiv:2411.00893v1`).
 * **Discrepancies**:
-  1. **DFT vs. Fourier series scaling (`N` vs. `τ`)**: `\eqref{eq:bh}` writes `φ̃[l] = τ φ̂[l]`,
-     whereas substituting `\eqref{eq:LP}` with `N` uniform samples `nT` yields `φ̃[l] = N φ̂[l]` (the
-     factor `τ = N T` cancels `1/T` only up to `N`).
-  2. **Negative-frequency aliasing in unmodulated `\eqref{eq:circ model}`**: For any non-trivial
+  1. **DFT vs. Fourier series scaling (`N` vs. `τ`)**: The DFT kernel identity (`SBD.tex:475`)
+     writes `φ̃[l] = τ φ̂[l]`, whereas substituting Eq. (4.2) with `N` uniform samples `nT` yields
+     `φ̃[l] = N φ̂[l]` (the factor `τ = N T` cancels `1/T` only up to `N`).
+  2. **Negative-frequency aliasing in unmodulated Eq. (4.1)**: For any non-trivial
      real bandlimited kernel (`φ̂[-l] = conj(φ̂[l]) ≠ 0` for some `1 ≤ l ≤ L`), the negative Fourier
      modes `m ∈ [-L, -1]` alias onto DFT indices `N + m` (carrying phases `u_k^m = u_k^{l - N}`
      rather than `u_k^l`). Because the unmodulated rational spike vector `rationalSpikeModel` has
-     DFT coefficients `∑ Γ_k u_k^l` for `l ∈ {0, …, N - 1}`, unmodulated `\eqref{eq:circ model}`
+     DFT coefficients `∑ Γ_k u_k^l` for `l ∈ {0, …, N - 1}`, unmodulated Eq. (4.1)
      fails even for smooth real cosine kernels under Nyquist sampling `2L + 1 ≤ N`.
 * **Formal disproofs & sharp repairs** (`Papers/arxiv_2411_00893/SignalModel.lean` and `Algorithm.lean`):
   * Counterexamples and disproof: `Papers.arxiv_2411_00893.prop_signal_model_counterexample_at_zero`,
@@ -192,9 +198,9 @@ machine-checked counterexample under standard Lean axioms (`propext`, `Classical
 
 ---
 
-### 4. Principal-Branch Logarithm Cut in Delay Estimation (`\eqref{eq:parameter estimates}`)
+### 4. Principal-Branch Logarithm Cut in Delay Estimation (Eq. (4.12))
 
-* **Source location**: `SBD.tex:577-580`, `\eqref{eq:parameter estimates}` (`arXiv:2411.00893v1`).
+* **Source location**: `SBD.tex:577-580`, Eq. (4.12) (`arXiv:2411.00893v1`).
 * **Discrepancy**: Extracting delays via `τ_k = -(τ / 2π) Im(log u_k)` from
   `u_k = exp(-2π i τ_k / τ)` using the principal complex logarithm branch `Im(log z) ∈ (-π, π]`
   returns `τ_k - τ` whenever `τ_k ∈ [τ/2, τ)` instead of `τ_k ∈ [0, τ)`.

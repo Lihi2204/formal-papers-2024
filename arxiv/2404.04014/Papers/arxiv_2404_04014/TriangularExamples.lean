@@ -208,7 +208,7 @@ private theorem yd_of_interlacedBy_oneOne_card_three {μ : YoungDiagram}
       · simp only [rowLen_mkYD, show ¬ r + 3 < 3 by omega, ↓reduceDIte]
         exact μ.rowLen_eq_zero_of_colLen_le (by omega))
 
-/-! ### Part 1: Example 3.2 (`\label{ex:triangular growths}`, `L1763–1899`) -/
+/-! ### Part 1: Example 3.3 (`L1763–1899`) -/
 
 /-- Upper-triangular `3 × 3` array `C = [[0,0,1],[0,1,0],[0,0,0]]` of Example 3.2. -/
 def ex32Array : Fin 3 → Fin 3 → ℕ :=
@@ -1463,5 +1463,36 @@ theorem example_3_7_repaired_diagram :
     (rw [readP_apply, card_filter_fin4]
      simp [Finset.mem_sdiff, YoungDiagram.mem_cells, YoungDiagram.mem_iff_lt_rowLen,
        ex37RepairedDiagram, ex37Base])
+
+/-- **Definition 3.2 (`L1750, L1753, L1760`), edge-swap counterexample**: `ex37RepairedDiagram`
+satisfies `IsSkewTriangularDualGrowth` (with horizontal edges `IsVerticalStrip` and vertical edges
+`InterlacedBy`), whereas the literal `L1760` prose swap (`Λ_{i+1,j}/Λ_{i,j}` vertical strip,
+`Λ_{i,j+1}/Λ_{i,j}` horizontal strip) fails on both `(0, 2) → (0, 3)` and `(2, 4) → (3, 4)`. -/
+theorem def_3_2_triangular_dual_swap_counterexample :
+    IsSkewTriangularDualGrowth ex37Array (fun j ↦ ex37RepairedDiagram 0 j) ex37RepairedDiagram ∧
+      (ex37RepairedDiagram 0 3).IsVerticalStrip (ex37RepairedDiagram 0 2) ∧
+      ¬ (ex37RepairedDiagram 0 3).InterlacedBy (ex37RepairedDiagram 0 2) ∧
+      (ex37RepairedDiagram 3 4).InterlacedBy (ex37RepairedDiagram 2 4) ∧
+      ¬ (ex37RepairedDiagram 3 4).IsVerticalStrip (ex37RepairedDiagram 2 4) := by
+  have he := ex37Base_edges (d24 := mkYD ![6, 5, 3, 2]) (d34 := mkYD ![6, 6, 5, 2, 1])
+    (d44 := mkYD ![6, 6, 5, 3, 2])
+    (interlacedBy_of_rowLen_le6 (by simp [rowLen_mkYD]) (by simp [rowLen_mkYD])
+      (fun r ↦ by fin_cases r <;> simp [rowLen_mkYD]))
+    (interlacedBy_of_rowLen_le6 (by simp [rowLen_mkYD]) (by simp [rowLen_mkYD])
+      (fun r ↦ by fin_cases r <;> simp [rowLen_mkYD]))
+    (interlacedBy_of_rowLen_le6 (by simp [rowLen_mkYD]) (by simp [rowLen_mkYD])
+      (fun r ↦ by fin_cases r <;> simp [rowLen_mkYD]))
+    (isVerticalStrip_of_rowLen_le6 (by simp [rowLen_mkYD]) (by simp [rowLen_mkYD])
+      (fun r ↦ by fin_cases r <;> simp [rowLen_mkYD]))
+    (isVerticalStrip_of_rowLen_le6 (by simp [rowLen_mkYD]) (by simp [rowLen_mkYD])
+      (fun r ↦ by fin_cases r <;> simp [rowLen_mkYD]))
+  refine ⟨ex37_repaired_isDualGrowthDiagram.isSkewTriangularDualGrowth,
+    he.2 0 2 (by decide), fun hib ↦ ?_, he.1 2 4 (by decide), fun hvs ↦ ?_⟩
+  · have h1 := (YoungDiagram.interlacedBy_iff.mp hib 0).1
+    change (ex37RepairedDiagram 0 3).rowLen 1 ≤ (ex37RepairedDiagram 0 2).rowLen 0 at h1
+    simp [ex37RepairedDiagram, ex37Base, rowLen_mkYD] at h1
+  · have h2 := (YoungDiagram.isVerticalStrip_iff.mp hvs 2).2
+    change (ex37RepairedDiagram 3 4).rowLen 2 ≤ (ex37RepairedDiagram 2 4).rowLen 2 + 1 at h2
+    simp [ex37RepairedDiagram, ex37Base, rowLen_mkYD] at h2
 
 end Papers.arxiv_2404_04014

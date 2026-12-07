@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin A. Rybakov, "Spectral
-   Representation and Simulation of Fractional Brownian Motion", arXiv:2412.12207 (v1),
+   Representation and Simulation of Fractional Brownian Motion", arXiv:2412.12207 (v2),
    https://arxiv.org/abs/2412.12207, DOI: https://doi.org/10.3390/computation13010019. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ stochastic Fubini identification of pathwise spectral coordinates with $L^2(P)$ 
 the four-matrix spectral factorization of $K^H$ relative to the Legendre polynomial basis
 (`\label{eqSpFBMFiniteOper}`), and the spectral representation of Liouville fractional Brownian
 motion (`\label{eqDefLFBMFinite}`, `\label{eqSpLFBMFinite}`) from Konstantin A. Rybakov,
-*Spectral Representation and Simulation of Fractional Brownian Motion* (`arXiv:2412.12207v1`,
+*Spectral Representation and Simulation of Fractional Brownian Motion* (`arXiv:2412.12207v2`,
 *Computation* 2025, 13(1), 19). All results are proved under standard Lean axioms.
 
 ## Main declarations
@@ -62,7 +62,7 @@ motion (`\label{eqDefLFBMFinite}`, `\label{eqSpLFBMFinite}`) from Konstantin A. 
 
 ## Source correspondence
 
-`Rybakov_arXiv_v2.tex` (`arXiv:2412.12207v1`, published in
+`Rybakov_arXiv_v2.tex` (`arXiv:2412.12207v2`, published in
 *Computation* 2025, 13(1), 19):
 * Section 2 (`\label{secFBM}`, L124–126): `\label{eqDefFBMFinite}`.
 * Section 3 (`\label{secSpBasic}`, L288–347): Theorem 1 (`\label{thmSpFBMFinite}`,

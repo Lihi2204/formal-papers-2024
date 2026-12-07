@@ -73,19 +73,19 @@ port-controlled systems"* (`arXiv:2406.01303v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 4.2, Definition 4.1 (`\label{eq:metriplectic}`,
-  lines 501--510): `MetriplecticStructure`, `MetriplecticStructure.closedDrift`,
+- Section 4.2, Definition 4.1 (Eq. (4.2), `Behavioural_arxiv.tex:501-510`):
+  `MetriplecticStructure`, `MetriplecticStructure.closedDrift`,
   `MetriplecticStructure.hasDerivAt_energy_zero`,
   `MetriplecticStructure.hasDerivAt_entropy_and_nonneg`.
-- Section 4.2, enclosing and port-controlled metriplectic behaviours (lines 512--560):
-  `PortMetriplecticStructure.closedMetriplecticSheaf`, `EnclosingMetriplecticSection`,
-  `PortMetriplecticStructure.enclosingMetriplecticSheaf`,
+- Section 4.2, enclosing and port-controlled metriplectic behaviours
+  (`Behavioural_arxiv.tex:512-560`): `PortMetriplecticStructure.closedMetriplecticSheaf`,
+  `EnclosingMetriplecticSection`, `PortMetriplecticStructure.enclosingMetriplecticSheaf`,
   `PortMetriplecticStructure.closedToEnclosingMetriplecticEmb`,
   `PortMetriplecticStructure.enclosingMetriplecticMachine`, `PortMetriplecticSection`,
   `PortMetriplecticStructure.portMetriplecticSheaf`,
   `PortMetriplecticStructure.portMetriplecticMachine`,
   `PortMetriplecticStructure.isPortControlledSystem`.
-- Section 4.2, Definition 4.2 (`\label{eq:port-GENERIC}`, lines 562--585):
+- Section 4.2, Definition 4.2 (Eq. (4.4), `Behavioural_arxiv.tex:562-585`):
   `PortMetriplecticStructure`, `PortMetriplecticStructure.portDrift`,
   `PortMetriplecticStructure.portOutput`, `PortMetriplecticStructure.IsAdmissiblePortControl`,
   `PortMetriplecticStructure.ext_noninteraction_iff_admissible`,
@@ -114,7 +114,7 @@ port-controlled systems"* (`arXiv:2406.01303v1`), under standard Lean axioms.
   (`ext_noninteraction_iff_admissible`), matching lines 579 and 583.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_01303
 
@@ -160,7 +160,8 @@ theorem transpose_G {n : ℕ} (M : MetriplecticStructure n) (x : Fin n → ℝ) 
   simpa [Matrix.IsHermitian] using (M.posSemidef_G x).1
 
 /-- Closed metriplectic drift vector field $J(x)\nabla H(x) + G(x)\nabla S(x)$ on $\mathbb{R}^n$. -/
-noncomputable def closedDrift {n : ℕ} (M : MetriplecticStructure n) (x : Fin n → ℝ) : Fin n → ℝ :=
+@[expose] noncomputable def closedDrift {n : ℕ} (M : MetriplecticStructure n) (x : Fin n → ℝ) :
+    Fin n → ℝ :=
   M.J x *ᵥ Dynamics.grad M.H x + M.G x *ᵥ Dynamics.grad M.S x
 
 /-- Definitional unfolding of `MetriplecticStructure.closedDrift`. -/
@@ -240,21 +241,21 @@ structure PortMetriplecticStructure (n m : ℕ) extends MetriplecticStructure n 
   /-- Irreversible port input matrix field $A : \mathbb{R}^n \to \mathbb{R}^{n\times m}$. -/
   A : (Fin n → ℝ) → Matrix (Fin n) (Fin m) ℝ
   /-- Reversible feedthrough field $\widetilde{J} : \mathbb{R}^n \to \mathbb{R}^{m\times m}$. -/
-  J_port : (Fin n → ℝ) → Matrix (Fin m) (Fin m) ℝ
+  portJ : (Fin n → ℝ) → Matrix (Fin m) (Fin m) ℝ
   /-- Irreversible feedthrough field $\widetilde{G} : \mathbb{R}^n \to \mathbb{R}^{m\times m}$. -/
-  G_port : (Fin n → ℝ) → Matrix (Fin m) (Fin m) ℝ
+  portG : (Fin n → ℝ) → Matrix (Fin m) (Fin m) ℝ
   /-- Continuity of $B$. -/
   continuous_B : Continuous B
   /-- Continuity of $A$. -/
   continuous_A : Continuous A
   /-- Continuity of $\widetilde{J}$. -/
-  continuous_J_port : Continuous J_port
+  continuous_J_port : Continuous portJ
   /-- Continuity of $\widetilde{G}$. -/
-  continuous_G_port : Continuous G_port
+  continuous_G_port : Continuous portG
   /-- Pointwise skew-symmetry $\widetilde{J}(x)^\top = -\widetilde{J}(x)$. -/
-  skew_J_port : ∀ x, (J_port x)ᵀ = -J_port x
+  skew_J_port : ∀ x, (portJ x)ᵀ = -portJ x
   /-- Pointwise positive semidefiniteness of the extended dissipative block matrix. -/
-  posSemidef_extG : ∀ x, (blockMatrix (G x) (A x) (A x)ᵀ (G_port x)).PosSemidef
+  posSemidef_extG : ∀ x, (blockMatrix (G x) (A x) (A x)ᵀ (portG x)).PosSemidef
   /-- Strong noninteraction $B(x)^\top \nabla S(x) = 0$. -/
   strong_noninteraction_B_S : ∀ x, (B x)ᵀ *ᵥ Dynamics.grad S x = 0
   /-- Strong noninteraction $A(x)^\top \nabla H(x) = 0$. -/
@@ -263,45 +264,47 @@ structure PortMetriplecticStructure (n m : ℕ) extends MetriplecticStructure n 
 namespace PortMetriplecticStructure
 
 /-- Extended $(n + m) \times (n + m)$ Poisson block matrix $\mathcal{J}(x, \zeta)$. -/
-def extJ {n m : ℕ} (M : PortMetriplecticStructure n m) (ξ : Fin (n + m) → ℝ) :
+@[expose] def extJ {n m : ℕ} (M : PortMetriplecticStructure n m) (ξ : Fin (n + m) → ℝ) :
     Matrix (Fin (n + m)) (Fin (n + m)) ℝ :=
-  blockMatrix (M.J (fstVec ξ)) (M.B (fstVec ξ)) (-(M.B (fstVec ξ))ᵀ) (M.J_port (fstVec ξ))
+  blockMatrix (M.J (fstVec ξ)) (M.B (fstVec ξ)) (-(M.B (fstVec ξ))ᵀ) (M.portJ (fstVec ξ))
 
 /-- Definitional unfolding of `PortMetriplecticStructure.extJ`. -/
 theorem extJ_def {n m : ℕ} (M : PortMetriplecticStructure n m) (ξ : Fin (n + m) → ℝ) :
     M.extJ ξ = blockMatrix (M.J (fstVec ξ)) (M.B (fstVec ξ))
-      (-(M.B (fstVec ξ))ᵀ) (M.J_port (fstVec ξ)) := rfl
+      (-(M.B (fstVec ξ))ᵀ) (M.portJ (fstVec ξ)) := rfl
 
 /-- Extended $(n + m) \times (n + m)$ dissipative block matrix $\mathcal{G}(x, \zeta)$. -/
-def extG {n m : ℕ} (M : PortMetriplecticStructure n m) (ξ : Fin (n + m) → ℝ) :
+@[expose] def extG {n m : ℕ} (M : PortMetriplecticStructure n m) (ξ : Fin (n + m) → ℝ) :
     Matrix (Fin (n + m)) (Fin (n + m)) ℝ :=
-  blockMatrix (M.G (fstVec ξ)) (M.A (fstVec ξ)) (M.A (fstVec ξ))ᵀ (M.G_port (fstVec ξ))
+  blockMatrix (M.G (fstVec ξ)) (M.A (fstVec ξ)) (M.A (fstVec ξ))ᵀ (M.portG (fstVec ξ))
 
 /-- Definitional unfolding of `PortMetriplecticStructure.extG`. -/
 theorem extG_def {n m : ℕ} (M : PortMetriplecticStructure n m) (ξ : Fin (n + m) → ℝ) :
     M.extG ξ = blockMatrix (M.G (fstVec ξ)) (M.A (fstVec ξ))
-      (M.A (fstVec ξ))ᵀ (M.G_port (fstVec ξ)) := rfl
+      (M.A (fstVec ξ))ᵀ (M.portG (fstVec ξ)) := rfl
 
 /-- `M.extJ` depends only on the state block `fstVec ξ`. -/
 theorem extJ_joinVec {n m : ℕ} (M : PortMetriplecticStructure n m) (x : Fin n → ℝ) (z : Fin m → ℝ) :
-    M.extJ (joinVec x z) = blockMatrix (M.J x) (M.B x) (-(M.B x)ᵀ) (M.J_port x) := by simp [extJ]
+    M.extJ (joinVec x z) = blockMatrix (M.J x) (M.B x) (-(M.B x)ᵀ) (M.portJ x) := by
+  simp [M.extJ_def]
 
 /-- `M.extG` depends only on the state block `fstVec ξ`. -/
 theorem extG_joinVec {n m : ℕ} (M : PortMetriplecticStructure n m) (x : Fin n → ℝ) (z : Fin m → ℝ) :
-    M.extG (joinVec x z) = blockMatrix (M.G x) (M.A x) (M.A x)ᵀ (M.G_port x) := by simp [extG]
+    M.extG (joinVec x z) = blockMatrix (M.G x) (M.A x) (M.A x)ᵀ (M.portG x) := by
+  simp [M.extG_def]
 
 /-- Pointwise skew-symmetry of the extended Poisson block matrix `M.extJ`. -/
 theorem skew_extJ {n m : ℕ} (M : PortMetriplecticStructure n m) (ξ : Fin (n + m) → ℝ) :
     (M.extJ ξ)ᵀ = -M.extJ ξ :=
   blockMatrix_skewSymmetric (M.skew_J (fstVec ξ)) (M.skew_J_port (fstVec ξ))
 
-/-- Pointwise positive semidefiniteness of the port feedthrough matrix `M.G_port x`. -/
+/-- Pointwise positive semidefiniteness of the port feedthrough matrix `M.portG x`. -/
 theorem posSemidef_G_port {n m : ℕ} (M : PortMetriplecticStructure n m) (x : Fin n → ℝ) :
-    (M.G_port x).PosSemidef := PosSemidef.snd_of_blockMatrix (M.posSemidef_extG x)
+    (M.portG x).PosSemidef := PosSemidef.snd_of_blockMatrix (M.posSemidef_extG x)
 
-/-- Pointwise symmetry `(M.G_port x)ᵀ = M.G_port x` of the port feedthrough matrix. -/
+/-- Pointwise symmetry `(M.portG x)ᵀ = M.portG x` of the port feedthrough matrix. -/
 theorem transpose_G_port {n m : ℕ} (M : PortMetriplecticStructure n m) (x : Fin n → ℝ) :
-    (M.G_port x)ᵀ = M.G_port x := PosSemidef.snd_transpose_of_blockMatrix (M.posSemidef_extG x)
+    (M.portG x)ᵀ = M.portG x := PosSemidef.snd_transpose_of_blockMatrix (M.posSemidef_extG x)
 
 /-- Continuity of `M.extJ` on $\mathbb{R}^{n+m}$. -/
 theorem continuous_extJ {n m : ℕ} (M : PortMetriplecticStructure n m) : Continuous M.extJ :=
@@ -318,7 +321,7 @@ theorem continuous_extG {n m : ℕ} (M : PortMetriplecticStructure n m) : Contin
     (M.continuous_G_port.comp continuous_fstVec)
 
 /-- Controlled state drift $J(x)\nabla H(x) + G(x)\nabla S(x) + B(x)u + A(x)\tau_p$. -/
-noncomputable def portDrift {n m : ℕ} (M : PortMetriplecticStructure n m)
+@[expose] noncomputable def portDrift {n m : ℕ} (M : PortMetriplecticStructure n m)
     (x : Fin n → ℝ) (u τ_p : Fin m → ℝ) : Fin n → ℝ :=
   M.closedDrift x + M.B x *ᵥ u + M.A x *ᵥ τ_p
 
@@ -329,20 +332,20 @@ theorem portDrift_def {n m : ℕ} (M : PortMetriplecticStructure n m)
 
 /-- At zero port controls $u = 0, \tau_p = 0$, `portDrift` reduces to `closedDrift`. -/
 @[simp] theorem portDrift_zero_zero {n m : ℕ} (M : PortMetriplecticStructure n m) (x : Fin n → ℝ) :
-    M.portDrift x 0 0 = M.closedDrift x := by simp [portDrift]
+    M.portDrift x 0 0 = M.closedDrift x := by simp [M.portDrift_def]
 
 /-- Collocated output $y = B(x)^\top\nabla H(x) - A(x)^\top\nabla S(x) - \widetilde{J}(x)u -
 \widetilde{G}(x)\tau_p$. -/
-noncomputable def portOutput {n m : ℕ} (M : PortMetriplecticStructure n m)
+@[expose] noncomputable def portOutput {n m : ℕ} (M : PortMetriplecticStructure n m)
     (x : Fin n → ℝ) (u τ_p : Fin m → ℝ) : Fin m → ℝ :=
   (M.B x)ᵀ *ᵥ Dynamics.grad M.H x - (M.A x)ᵀ *ᵥ Dynamics.grad M.S x -
-    M.J_port x *ᵥ u - M.G_port x *ᵥ τ_p
+    M.portJ x *ᵥ u - M.portG x *ᵥ τ_p
 
 /-- Definitional unfolding of `PortMetriplecticStructure.portOutput`. -/
 theorem portOutput_def {n m : ℕ} (M : PortMetriplecticStructure n m)
     (x : Fin n → ℝ) (u τ_p : Fin m → ℝ) :
     M.portOutput x u τ_p = (M.B x)ᵀ *ᵥ Dynamics.grad M.H x - (M.A x)ᵀ *ᵥ Dynamics.grad M.S x -
-      M.J_port x *ᵥ u - M.G_port x *ᵥ τ_p := rfl
+      M.portJ x *ᵥ u - M.portG x *ᵥ τ_p := rfl
 
 /-- Continuity of `t ↦ M.portDrift (x t) (u t) (τ_p t)` for continuous curves `x, u, τ_p`. -/
 theorem continuous_portDrift_comp {X : Type*} [TopologicalSpace X] {n m : ℕ}
@@ -373,7 +376,7 @@ theorem extDrift_eq_joinVec {n m : ℕ} (M : PortMetriplecticStructure n m)
     M.extJ ξ *ᵥ joinVec (Dynamics.grad M.H (fstVec ξ)) u +
       M.extG ξ *ᵥ joinVec (Dynamics.grad M.S (fstVec ξ)) τ_p =
       joinVec (M.portDrift (fstVec ξ) u τ_p) (-M.portOutput (fstVec ξ) u τ_p) := by
-  rw [extJ_def, extG_def, blockMatrix_mulVec, blockMatrix_mulVec, joinVec_add]; congr 1
+  rw [M.extJ_def, M.extG_def, blockMatrix_mulVec, blockMatrix_mulVec, joinVec_add]; congr 1
   · ext i; simp only [portDrift_def, MetriplecticStructure.closedDrift_def, Pi.add_apply]; ring
   · ext j
     simp only [Matrix.neg_mulVec, Pi.add_apply, Pi.neg_apply, portOutput_def, Pi.sub_apply]; ring
@@ -381,13 +384,13 @@ theorem extDrift_eq_joinVec {n m : ℕ} (M : PortMetriplecticStructure n m)
 /-- Noninteraction admissibility of mechanical input `u` and thermal input `τ_p` at state `x`. -/
 def IsAdmissiblePortControl {n m : ℕ} (M : PortMetriplecticStructure n m)
     (x : Fin n → ℝ) (u τ_p : Fin m → ℝ) : Prop :=
-  M.B x *ᵥ τ_p = 0 ∧ M.A x *ᵥ u = 0 ∧ M.J_port x *ᵥ τ_p = 0 ∧ M.G_port x *ᵥ u = 0
+  M.B x *ᵥ τ_p = 0 ∧ M.A x *ᵥ u = 0 ∧ M.portJ x *ᵥ τ_p = 0 ∧ M.portG x *ᵥ u = 0
 
 /-- Definitional unfolding of `PortMetriplecticStructure.IsAdmissiblePortControl`. -/
 theorem IsAdmissiblePortControl_def {n m : ℕ} (M : PortMetriplecticStructure n m)
     (x : Fin n → ℝ) (u τ_p : Fin m → ℝ) :
     M.IsAdmissiblePortControl x u τ_p ↔
-      M.B x *ᵥ τ_p = 0 ∧ M.A x *ᵥ u = 0 ∧ M.J_port x *ᵥ τ_p = 0 ∧ M.G_port x *ᵥ u = 0 := Iff.rfl
+      M.B x *ᵥ τ_p = 0 ∧ M.A x *ᵥ u = 0 ∧ M.portJ x *ᵥ τ_p = 0 ∧ M.portG x *ᵥ u = 0 := by rfl
 
 /-- Zero port inputs `(0, 0)` are admissible at every state `x`. -/
 @[simp] theorem isAdmissiblePortControl_zero {n m : ℕ} (M : PortMetriplecticStructure n m)
@@ -425,10 +428,10 @@ theorem hasDerivAt_energy_balance {n m : ℕ} (M : PortMetriplecticStructure n m
       ((M.B (xExt t))ᵀ *ᵥ Dynamics.grad M.H (xExt t)) ⬝ᵥ u := by
     have hAS : ((M.A (xExt t))ᵀ *ᵥ Dynamics.grad M.S (xExt t)) ⬝ᵥ u = 0 := by
       rw [dotProduct_comm, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, hAu, zero_dotProduct]
-    have hJu : (M.J_port (xExt t) *ᵥ u) ⬝ᵥ u = 0 := by
+    have hJu : (M.portJ (xExt t) *ᵥ u) ⬝ᵥ u = 0 := by
       rw [dotProduct_comm]
       exact Dynamics.dotProduct_mulVec_self_of_transpose_eq_neg (M.skew_J_port (xExt t)) u
-    have hGτ : (M.G_port (xExt t) *ᵥ τ_p) ⬝ᵥ u = 0 := by
+    have hGτ : (M.portG (xExt t) *ᵥ τ_p) ⬝ᵥ u = 0 := by
       rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
         M.transpose_G_port (xExt t), hGu, zero_dotProduct]
     rw [portOutput_def, sub_dotProduct, sub_dotProduct, sub_dotProduct, hAS, hJu, hGτ,
@@ -463,20 +466,20 @@ theorem clausius_duhem_entropy_inequality {n m : ℕ} (M : PortMetriplecticStruc
         Matrix.dotProduct_mulVec (Dynamics.grad M.S x) (M.B x), ← Matrix.mulVec_transpose,
         M.strong_noninteraction_B_S x, zero_dotProduct, add_zero, hAτ]
     have hout : M.portOutput x u τ_p ⬝ᵥ τ_p =
-        -(τ_p ⬝ᵥ ((M.A x)ᵀ *ᵥ Dynamics.grad M.S x)) - τ_p ⬝ᵥ (M.G_port x *ᵥ τ_p) := by
+        -(τ_p ⬝ᵥ ((M.A x)ᵀ *ᵥ Dynamics.grad M.S x)) - τ_p ⬝ᵥ (M.portG x *ᵥ τ_p) := by
       have hBH : ((M.B x)ᵀ *ᵥ Dynamics.grad M.H x) ⬝ᵥ τ_p = 0 := by
         rw [dotProduct_comm, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, hBτ,
           zero_dotProduct]
-      have hJu : (M.J_port x *ᵥ u) ⬝ᵥ τ_p = 0 := by
+      have hJu : (M.portJ x *ᵥ u) ⬝ᵥ τ_p = 0 := by
         rw [dotProduct_comm]
         exact Dynamics.dotProduct_mulVec_eq_zero_of_mulVec_eq_zero (M.skew_J_port x) hJτ u
       rw [portOutput_def, sub_dotProduct, sub_dotProduct, sub_dotProduct, hBH, hJu, zero_sub,
         sub_zero, dotProduct_comm ((M.A x)ᵀ *ᵥ Dynamics.grad M.S x),
-        dotProduct_comm (M.G_port x *ᵥ τ_p)]
+        dotProduct_comm (M.portG x *ᵥ τ_p)]
     have hquad : joinVec (Dynamics.grad M.S x) τ_p ⬝ᵥ
         (M.extG (joinVec x 0) *ᵥ joinVec (Dynamics.grad M.S x) τ_p) =
         Dynamics.grad M.S x ⬝ᵥ (M.G x *ᵥ Dynamics.grad M.S x) +
-          2 * (τ_p ⬝ᵥ ((M.A x)ᵀ *ᵥ Dynamics.grad M.S x)) + τ_p ⬝ᵥ (M.G_port x *ᵥ τ_p) := by
+          2 * (τ_p ⬝ᵥ ((M.A x)ᵀ *ᵥ Dynamics.grad M.S x)) + τ_p ⬝ᵥ (M.portG x *ᵥ τ_p) := by
       rw [extG_joinVec, blockMatrix_mulVec, dotProduct_joinVec, dotProduct_add, dotProduct_add, hAτ]
       ring
     rw [hdrift, hout, hquad]; ring
@@ -491,7 +494,7 @@ theorem clausius_duhem_entropy_inequality {n m : ℕ} (M : PortMetriplecticStruc
 
 /-- Closed metriplectic behaviour sheaf $\mathfrak{B}_0$ of `M`, realizing the autonomous ODE
 $\dot{x}(t) = J(x(t))\nabla H(x(t)) + G(x(t))\nabla S(x(t))$. -/
-noncomputable def closedMetriplecticSheaf {n m : ℕ} (M : PortMetriplecticStructure n m) :
+@[expose] noncomputable def closedMetriplecticSheaf {n m : ℕ} (M : PortMetriplecticStructure n m) :
     ContIntervalSheaf :=
   odeBehaviourSheaf n (fun p ↦ M.closedDrift p.2) (M.continuous_closedDrift.comp continuous_snd)
 
@@ -558,8 +561,9 @@ def gaugeOffset {n m : ℕ} {M : PortMetriplecticStructure n m} {τ₁ τ₀ : C
   sndVec (p.traj ⟨s.offset, s.offset_nonneg, by linarith [s.offset_le, τ₀.nonneg]⟩)
 
 /-- Gauge-normalized restriction of `EnclosingMetriplecticSection` along $s : \tau_0 \to \tau_1$. -/
-noncomputable def shift {n m : ℕ} {M : PortMetriplecticStructure n m} {τ₁ τ₀ : ContInterval}
-    (s : τ₀ ⟶ τ₁) (p : EnclosingMetriplecticSection M τ₁) : EnclosingMetriplecticSection M τ₀ where
+@[expose] noncomputable def shift {n m : ℕ} {M : PortMetriplecticStructure n m}
+    {τ₁ τ₀ : ContInterval} (s : τ₀ ⟶ τ₁) (p : EnclosingMetriplecticSection M τ₁) :
+    EnclosingMetriplecticSection M τ₀ where
   traj t := p.traj ⟨t.1 + s.offset, s.add_offset_mem_Icc t.2⟩ - joinVec 0 (p.gaugeOffset s)
   shiftTime := p.shiftTime - s.offset
   auxH := p.auxH.shiftGauge s (p.gaugeOffset s)
@@ -649,7 +653,8 @@ end EnclosingMetriplecticSection
 namespace PortMetriplecticStructure
 
 /-- Enclosing time-varying metriplectic behaviour sheaf $\mathfrak{B}$ of `M`. -/
-noncomputable def enclosingMetriplecticSheaf {n m : ℕ} (M : PortMetriplecticStructure n m) :
+@[expose] noncomputable def enclosingMetriplecticSheaf {n m : ℕ}
+    (M : PortMetriplecticStructure n m) :
     ContIntervalSheaf where
   presheaf :=
     { obj := fun A ↦ EnclosingMetriplecticSection M A.unop
@@ -829,7 +834,7 @@ theorem continuous_traj_of_enclosing {n m : ℕ} {M : PortMetriplecticStructure 
   obtain ⟨ε, hε, xExt, hC1, heq, _⟩ := p.isSol; exact IsC1CurveOn.continuous ⟨ε, hε, xExt, hC1, heq⟩
 
 /-- Continuous port-output curve of an `EnclosingMetriplecticSection`. -/
-noncomputable def enclosingOutputCurve {n m : ℕ} (M : PortMetriplecticStructure n m)
+@[expose] noncomputable def enclosingOutputCurve {n m : ℕ} (M : PortMetriplecticStructure n m)
     {τ : ContInterval} (p : EnclosingMetriplecticSection M τ) : ContCurve m τ where
   toFun t := M.portOutput (fstVec (p.traj t))
     (p.auxH.spatialGrad t (sndVec (p.traj t))) (p.auxS.spatialGrad t (sndVec (p.traj t)))
@@ -847,7 +852,8 @@ noncomputable def enclosingOutputCurve {n m : ℕ} (M : PortMetriplecticStructur
 
 /-- Enclosing metriplectic interface continuous machine $\mathcal{M}_{\mathrm{int}} =
 (\mathfrak{B}, \mathfrak{E}, \mathfrak{A}, \varphi)$. -/
-noncomputable def enclosingMetriplecticMachine {n m : ℕ} (M : PortMetriplecticStructure n m) :
+@[expose] noncomputable def enclosingMetriplecticMachine {n m : ℕ}
+    (M : PortMetriplecticStructure n m) :
     ContMachine :=
   ContMachine.ofProjections M.enclosingMetriplecticSheaf
     (contCurveSheaf m) ((contCurveSheaf m).prod (contCurveSheaf m))
@@ -912,7 +918,7 @@ noncomputable def closedPortIntegrandCurve {n m : ℕ} (M : PortMetriplecticStru
 
 /-- Sectionwise closed-to-enclosing metriplectic embedding sending $(x, \vartheta)$ to
 $((x, \int_0^\cdot (-B(x)^\top\nabla H(x) + A(x)^\top\nabla S(x))), \vartheta, 0, 0)$. -/
-noncomputable def closedToEnclosingSection {n m : ℕ} (M : PortMetriplecticStructure n m)
+@[expose] noncomputable def closedToEnclosingSection {n m : ℕ} (M : PortMetriplecticStructure n m)
     {τ : ContInterval} (p : ODEBehaviourSection n (fun q ↦ M.closedDrift q.2) τ) :
     EnclosingMetriplecticSection M τ where
   traj t := joinVec (p.curve t) (antiderivCurve (M.closedPortIntegrandCurve p) t)
@@ -936,7 +942,8 @@ noncomputable def closedToEnclosingSection {n m : ℕ} (M : PortMetriplecticStru
 
 /-- Closed-behaviour monomorphism $A : \mathfrak{B}_0 \hookrightarrow \mathfrak{B}$ with
 $H_\alpha = 0$, $S_\alpha = 0$. -/
-noncomputable def closedToEnclosingMetriplecticEmb {n m : ℕ} (M : PortMetriplecticStructure n m) :
+@[expose] noncomputable def closedToEnclosingMetriplecticEmb {n m : ℕ}
+    (M : PortMetriplecticStructure n m) :
     M.closedMetriplecticSheaf ⟶ M.enclosingMetriplecticMachine.B where
   natTrans :=
     { app := fun X ↦ TypeCat.ofHom (M.closedToEnclosingSection (τ := X.unop))
@@ -998,7 +1005,7 @@ theorem continuous_state {n m : ℕ} {M : PortMetriplecticStructure n m} {τ : C
   obtain ⟨ε, hε, xExt, hC1, heq, _⟩ := p.isSol; exact IsC1CurveOn.continuous ⟨ε, hε, xExt, hC1, heq⟩
 
 /-- Restriction of a `PortMetriplecticSection` along $s : \tau_0 \to \tau_1$ in $\mathbf{Int}$. -/
-def shift {n m : ℕ} {M : PortMetriplecticStructure n m} {τ₁ τ₀ : ContInterval}
+@[expose] def shift {n m : ℕ} {M : PortMetriplecticStructure n m} {τ₁ τ₀ : ContInterval}
     (s : τ₀ ⟶ τ₁) (p : PortMetriplecticSection M τ₁) : PortMetriplecticSection M τ₀ where
   state t := p.state ⟨t.1 + s.offset, s.add_offset_mem_Icc t.2⟩
   controlH := p.controlH.shift s
@@ -1026,7 +1033,7 @@ end PortMetriplecticSection
 namespace PortMetriplecticStructure
 
 /-- Port-metriplectic behaviour sheaf $\widetilde{\mathfrak{B}}$ of `M`. -/
-noncomputable def portMetriplecticSheaf {n m : ℕ} (M : PortMetriplecticStructure n m) :
+@[expose] noncomputable def portMetriplecticSheaf {n m : ℕ} (M : PortMetriplecticStructure n m) :
     ContIntervalSheaf where
   presheaf :=
     { obj := fun A ↦ PortMetriplecticSection M A.unop
@@ -1136,7 +1143,7 @@ noncomputable def portMetriplecticSheaf {n m : ℕ} (M : PortMetriplecticStructu
           PortMetriplecticSection.ext_apply hxR huR hvR hϑ.symm⟩ }
 
 /-- Continuous collocated output curve of a `PortMetriplecticSection`. -/
-noncomputable def portSectionOutputCurve {n m : ℕ} (M : PortMetriplecticStructure n m)
+@[expose] noncomputable def portSectionOutputCurve {n m : ℕ} (M : PortMetriplecticStructure n m)
     {τ : ContInterval} (p : PortMetriplecticSection M τ) : ContCurve m τ where
   toFun t := M.portOutput (p.state t) (p.controlH t) (p.controlS t)
   continuous_toFun :=
@@ -1145,7 +1152,8 @@ noncomputable def portSectionOutputCurve {n m : ℕ} (M : PortMetriplecticStruct
 
 /-- Port-metriplectic continuous machine $\widetilde{\mathcal{M}} =
 (\widetilde{\mathfrak{B}}, \mathfrak{E}, \mathfrak{A}, \widetilde{\varphi})$. -/
-noncomputable def portMetriplecticMachine {n m : ℕ} (M : PortMetriplecticStructure n m) :
+@[expose] noncomputable def portMetriplecticMachine {n m : ℕ}
+    (M : PortMetriplecticStructure n m) :
     ContMachine :=
   ContMachine.ofProjections M.portMetriplecticSheaf
     (contCurveSheaf m) ((contCurveSheaf m).prod (contCurveSheaf m))
@@ -1157,7 +1165,7 @@ noncomputable def portMetriplecticMachine {n m : ℕ} (M : PortMetriplecticStruc
 /-- Sectionwise embedding $\Xi_0 : \widetilde{\mathfrak{B}}(\tau) \to \mathfrak{B}(\tau)$ with
 linear port potentials $H_\alpha = u^\top \zeta$, $S_\alpha = \tau_p^\top \zeta$ and port
 coordinate $\zeta = -\int_0^\cdot y(w)\,\mathrm{d}w$. -/
-noncomputable def portToEnclosingSection {n m : ℕ} (M : PortMetriplecticStructure n m)
+@[expose] noncomputable def portToEnclosingSection {n m : ℕ} (M : PortMetriplecticStructure n m)
     {τ : ContInterval} (p : PortMetriplecticSection M τ) : EnclosingMetriplecticSection M τ where
   traj t := joinVec (p.state t) (-antiderivCurve (M.portSectionOutputCurve p) t)
   shiftTime := p.shiftTime
@@ -1179,7 +1187,8 @@ noncomputable def portToEnclosingSection {n m : ℕ} (M : PortMetriplecticStruct
     exact p.admissible t
 
 /-- Sheaf monomorphism $\Xi_0 : \widetilde{\mathfrak{B}} \hookrightarrow \mathfrak{B}$. -/
-noncomputable def portToEnclosingSheafHom {n m : ℕ} (M : PortMetriplecticStructure n m) :
+@[expose] noncomputable def portToEnclosingSheafHom {n m : ℕ}
+    (M : PortMetriplecticStructure n m) :
     M.portMetriplecticSheaf ⟶ M.enclosingMetriplecticSheaf where
   natTrans :=
     { app := fun X ↦ TypeCat.ofHom (M.portToEnclosingSection (τ := X.unop))
@@ -1211,7 +1220,7 @@ instance mono_portToEnclosingSheafHom {n m : ℕ} (M : PortMetriplecticStructure
 
 /-- Direct continuous-machine monomorphism $\Xi : \widetilde{\mathcal{M}} \hookrightarrow
 \mathcal{M}_{\mathrm{int}}$. -/
-noncomputable def portToEnclosingHom {n m : ℕ} (M : PortMetriplecticStructure n m) :
+@[expose] noncomputable def portToEnclosingHom {n m : ℕ} (M : PortMetriplecticStructure n m) :
     M.portMetriplecticMachine ⟶ M.enclosingMetriplecticMachine :=
   ContMachineHom.direct M.portToEnclosingSheafHom
     (𝟙 M.portMetriplecticMachine.E) (𝟙 M.portMetriplecticMachine.A)
@@ -1225,7 +1234,7 @@ noncomputable def portToEnclosingHom {n m : ℕ} (M : PortMetriplecticStructure 
 
 /-- Embedding a closed metriplectic section $(x, \vartheta)$ into $\widetilde{\mathfrak{B}}(\tau)$
 with zero port controls $(0, 0)$. -/
-def closedToPortSection {n m : ℕ} (M : PortMetriplecticStructure n m) {τ : ContInterval}
+@[expose] def closedToPortSection {n m : ℕ} (M : PortMetriplecticStructure n m) {τ : ContInterval}
     (p : ODEBehaviourSection n (fun q ↦ M.closedDrift q.2) τ) : PortMetriplecticSection M τ where
   state := p.curve
   controlH := 0
@@ -1238,7 +1247,7 @@ def closedToPortSection {n m : ℕ} (M : PortMetriplecticStructure n m) {τ : Co
   admissible t := M.isAdmissiblePortControl_zero (p.curve t)
 
 /-- Sheaf monomorphism embedding `M.closedMetriplecticSheaf` into `M.portMetriplecticSheaf`. -/
-def closedToPortSheafHom {n m : ℕ} (M : PortMetriplecticStructure n m) :
+@[expose] def closedToPortSheafHom {n m : ℕ} (M : PortMetriplecticStructure n m) :
     M.closedMetriplecticSheaf ⟶ M.portMetriplecticSheaf where
   natTrans := { app := fun X ↦ TypeCat.ofHom (M.closedToPortSection (τ := X.unop))
                 naturality := fun {_ _} _ ↦ by
@@ -1399,8 +1408,8 @@ noncomputable def thermoMechanicalOscillator : PortMetriplecticStructure 3 2 whe
   S y := -((1 / 2 : ℝ) * (y 2 * y 2))
   B _ := !![0, 0; 1, 0; 0, 0]
   A _ := !![0, 0; 0, 0; 0, 1]
-  J_port _ := 0
-  G_port _ := !![0, 0; 0, 2]
+  portJ _ := 0
+  portG _ := !![0, 0; 0, 2]
   continuous_J := continuous_const
   continuous_G := continuous_const
   contDiff_H := by exact (contDiff_half_sq_coord 0).add (contDiff_half_sq_coord 1)
@@ -1444,7 +1453,7 @@ theorem thermoMechanicalOscillator_admissible (x : Fin 3 → ℝ) (u₀ τ₁ : 
 
 /-- Explicit driven `PortMetriplecticSection` of `thermoMechanicalOscillator` on $[0, 1]$ with
 simultaneously nonzero mechanical input `![1, 0]` and nonzero thermal input `![0, 1]`. -/
-noncomputable def thermoMechanicalOscillator_drivenSection :
+noncomputable def thermoMechanicalOscillatorDrivenSection :
     PortMetriplecticSection thermoMechanicalOscillator ⟨1, zero_le_one⟩ where
   state t := ![1 - Real.cos t.1, Real.sin t.1, 1]
   controlH := ⟨fun _ ↦ ![1, 0], continuous_const⟩
@@ -1475,8 +1484,8 @@ theorem thermoMechanicalOscillator_isPortControlledSystem :
     IsPortControlledSystem thermoMechanicalOscillator.closedMetriplecticSheaf
       thermoMechanicalOscillator.closedToEnclosingMetriplecticEmb
       thermoMechanicalOscillator.portMetriplecticMachine ∧
-      thermoMechanicalOscillator_drivenSection.controlH ≠ 0 ∧
-      thermoMechanicalOscillator_drivenSection.controlS ≠ 0 := by
+      thermoMechanicalOscillatorDrivenSection.controlH ≠ 0 ∧
+      thermoMechanicalOscillatorDrivenSection.controlS ≠ 0 := by
   refine ⟨thermoMechanicalOscillator.isPortControlledSystem, fun h ↦ ?_, fun h ↦ ?_⟩
   · have hv0 := congr_fun (congr_fun (congr_arg ContCurve.toFun h) ⟨0, le_refl 0, zero_le_one⟩) 0
     change (1 : ℝ) = 0 at hv0; norm_num at hv0

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michail Fasoulakis, Konstantinos Varsos,
    Apostolos Traganitis, "Revisit the Arimoto-Blahut algorithm: New Analysis with
-   Approximation", arXiv:2407.06013 (v1), https://arxiv.org/abs/2407.06013v1. Original paper
+   Approximation", arXiv:2407.06013 (v6), https://arxiv.org/abs/2407.06013v6. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Preliminaries, Error Function, Simplex Balls, and Convergence-Rate Definitions
 
-Foundational paper-local definitions and helpers for `arXiv:2407.06013v1` (*Revisit the
+Foundational paper-local definitions and helpers for `arXiv:2407.06013v6` (*Revisit the
 Arimoto-Blahut algorithm: New Analysis with Approximation*):
 
 - Natural-base mutual information `channelMutualInfoNat` and capacity `infoCapacityNat`, matching

@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gary Shiu, Flavio Tonioni, Hung V. Tran,
-   "Analytic bounds on late-time axion-scalar cosmologies", arXiv:2406.17030 (v1),
+   "Analytic bounds on late-time axion-scalar cosmologies", arXiv:2406.17030 (v2),
    https://arxiv.org/abs/2406.17030. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 Defines the physical FLRW cosmological equations, kinetic and potential energies, slow-roll
 parameter `ε`, autonomous phase-space coordinates `(x, w, y, f)` and rescaled coordinates
 `(x, w, y)`, convex-hull minimal-norm coupling vector `c_∞`, coordinate extrema, and left-inverse
-quantities from Shiu–Tonioni–Tran (`arXiv:2406.17030v1`).
+quantities from Shiu–Tonioni–Tran (`arXiv:2406.17030v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ quantities from Shiu–Tonioni–Tran (`arXiv:2406.17030v1`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.17030v1`):
+* `main.tex` (`arXiv:2406.17030v2`):
   - Section 2 (`sec.: bounds cosmic acceleration`, eqs. 206, 211, 230, 232, 234, 247).
   - Appendix A (`app: late-time scalar-axion cosmologies`, eqs. 719–746, 809–813, 950, 992, 1072).
 
@@ -60,7 +60,7 @@ namespace Papers.arxiv_2406_17030
 section PhysicalFLRW
 
 /-- The dimension-dependent critical coupling norm `Γ(d) = 2 * √((d - 1) / (d - 2))`
-(Section 2 of `arXiv:2406.17030v1`). -/
+(Section 2 of `arXiv:2406.17030v2`). -/
 noncomputable def gammaBound (d : ℝ) : ℝ :=
   2 * Real.sqrt ((d - 1) / (d - 2))
 

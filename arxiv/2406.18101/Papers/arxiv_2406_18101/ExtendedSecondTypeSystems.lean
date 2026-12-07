@@ -27,14 +27,14 @@ import Mathlib.Tactic.Ring
 Formalization of the second-type extended semi-discrete KP-type systems with squared-eigenfunction
 sources in Section 2.3 of `arXiv:2406.18101v1`:
 
-1. **Second-type extended D\Delta^2 pKP and potential D\Delta^2 KP systems (`\eqref{2pKP+SCS2}`,
-   `\eqref{2pKP=2}`)**: Specializing `C(m) = \mathrm{diag}(c_1(m), \dots, c_N(m))`, coupled
+1. **Second-type extended D\Delta^2 pKP and potential D\Delta^2 KP systems (Eq. (2.27),
+   Eq. (2.28))**: Specializing `C(m) = \mathrm{diag}(c_1(m), \dots, c_N(m))`, coupled
    equations for `u = U_{0,0}` (and `u_{\mathrm{pot}} = u - p n - q m`) with source vectors
    `\psi_a = [u_0]_a` and `\phi_a = (c_a(m + 1) - c_a(m)) [w_0]_a`.
-2. **Second-type extended D\Delta^2 pmKP system (`\eqref{scs-2mkp-2}`)**: Coupled modified
+2. **Second-type extended D\Delta^2 pmKP system (Eq. (2.29))**: Coupled modified
    semi-discrete KP system for `v = 1 - U_{-1,0}`, `\psi_a = [u_{-1}]_a`, and
    `\phi_a = (c_a(m + 1) - c_a(m)) [w_0]_a` (with repaired RHS shift and sign).
-3. **Second-type extended D\Delta^2 SKP system (`\eqref{2SKP-2+scs=1}`)**: Coupled Schwarzian
+3. **Second-type extended D\Delta^2 SKP system (Eq. (2.30))**: Coupled Schwarzian
    semi-discrete KP system for `z = U_{-1,-1} - n / p - m / q - h_0 / r_0`,
    `\psi_a = [u_{-1}]_a`, and `\phi_a = (c_a(m + 1) - c_a(m)) [w_{-1}]_a` (with repaired source
    signs and shifted `\phi`-derivative).
@@ -48,10 +48,10 @@ sources in Section 2.3 of `arXiv:2406.18101v1`:
 
 ## Source correspondence
 
-Corresponds to Section 2.3 (`\eqref{2pKP+SCS2}`–`\eqref{2SKP-2+scs=1}`) of `arXiv:2406.18101v1`.
+Corresponds to Section 2.3 (Eq. (2.27)–Eq. (2.30)) of `arXiv:2406.18101v1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_18101
 
@@ -150,7 +150,7 @@ end SquaredEigenfunctionHelpers
 
 section ExtendedSecondPKP
 
-/-- **Second-type extended D\Delta^2 pKP system (`\eqref{2pKP+SCS2}`)** (`HasDerivAt` form):
+/-- **Second-type extended D\Delta^2 pKP system (Eq. (2.27))** (`HasDerivAt` form):
 for `C(m) = \mathrm{diag}(c_1(m), \dots, c_N(m))`, `u = U_{0,0}`, `\psi_a = [u_0]_a`, and
 `\phi_a = (c_a(m + 1) - c_a(m)) [w_0]_a`:
 1) `\partial_x(\widehat{u} - \widetilde{u}) = (p - q + \widehat{u} - \widetilde{u})
@@ -249,7 +249,7 @@ theorem extSecond_pKP_hasDerivAt {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     rw [hshift_phi]
     ring
 
-/-- **Second-type extended D\Delta^2 pKP system (`\eqref{2pKP+SCS2}`)** (`deriv` form). -/
+/-- **Second-type extended D\Delta^2 pKP system (Eq. (2.27))** (`deriv` form). -/
 theorem extSecond_pKP_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     {M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ} {r s : ℤ → ℤ → ℝ → Fin N → ℂ}
     {c : Fin N → ℤ → ℂ} {p q : ℂ} (hKL : IsCoprime K.charpoly (-L).charpoly)
@@ -286,7 +286,7 @@ theorem extSecond_pKP_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
   exact ⟨h1.deriv, fun a ↦ by have h2a := (h2 a).deriv; linear_combination -h2a,
     fun a ↦ by have h3a := (h3 a).deriv; linear_combination h3a⟩
 
-/-- **Second-type extended potential D\Delta^2 KP system (`\eqref{2pKP=2}`)**
+/-- **Second-type extended potential D\Delta^2 KP system (Eq. (2.28))**
 (`HasDerivAt` form): under `u_{\mathrm{pot}}(n, m, x) = u(n, m, x) - p n - q m`:
 1) `\partial_x(\widehat{u}_{\mathrm{pot}} - \widetilde{u}_{\mathrm{pot}}) =
 (\widehat{u}_{\mathrm{pot}} - \widetilde{u}_{\mathrm{pot}})
@@ -348,7 +348,7 @@ theorem extSecond_potentialKP_hasDerivAt {N : ℕ} {K L : Matrix (Fin N) (Fin N)
   · rw [hpot_eq]
     exact h3 a
 
-/-- **Second-type extended potential D\Delta^2 KP system (`\eqref{2pKP=2}`)** (`deriv` form). -/
+/-- **Second-type extended potential D\Delta^2 KP system (Eq. (2.28))** (`deriv` form). -/
 theorem extSecond_potentialKP_eq {N : ℕ} {K L : Matrix (Fin N) (Fin N) ℂ}
     {M : ℤ → ℤ → ℝ → Matrix (Fin N) (Fin N) ℂ} {r s : ℤ → ℤ → ℝ → Fin N → ℂ}
     {c : Fin N → ℤ → ℂ} {p q : ℂ} (hKL : IsCoprime K.charpoly (-L).charpoly)
@@ -414,7 +414,7 @@ private theorem dressedPMKP_v_hasDerivAt {N : ℕ} {K L : Matrix (Fin N) (Fin N)
   dsimp only [dressedM, u, v]
   ring
 
-/-- **Second-type extended D\Delta^2 pmKP system (`\eqref{scs-2mkp-2}`, repaired)**:
+/-- **Second-type extended D\Delta^2 pmKP system (Eq. (2.29), repaired)**:
 for `C(m) = \mathrm{diag}(c_1(m), \dots, c_N(m))`, `v = 1 - U_{-1,0}`, `\psi_a = [u_{-1}]_a`,
 and `\phi_a = (c_a(m + 1) - c_a(m)) [w_0]_a`:
 1) `p (\frac{\widehat{v}}{\widehat{\widetilde{v}}} - \frac{v}{\widetilde{v}}) +
@@ -577,7 +577,7 @@ end ExtendedSecondPMKP
 
 section ExtendedSecondSKP
 
-/-- **Second-type extended D\Delta^2 SKP system (`\eqref{2SKP-2+scs=1}`, repaired)**:
+/-- **Second-type extended D\Delta^2 SKP system (Eq. (2.30), repaired)**:
 for `C(m) = \mathrm{diag}(c_1(m), \dots, c_N(m))`,
 `z(n, m, x) = U_{-1,-1}(n, m, x) - n / p - m / q - h_0 / r_0`, `\psi_a = [u_{-1}]_a`, and
 `\phi_a = (c_a(m + 1) - c_a(m)) [w_{-1}]_a`:

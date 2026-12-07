@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2406.01810"
-  description: "Lean 4 formalization of \"The Modular Isomorphism Problem – the alternative perspective on counterexamples\" (arXiv:2406.01810v1), covering the 2-group counterexamples G and H of order 2^(n+m+k-1) (n > m >= k >= 3), their presentations and recognition, generalized quaternion and semidihedral variants, modular group algebra isomorphisms over characteristic-2 fields, the Bagiński–Caranti subalgebra invariant, and the odd-prime derived-Frattini centralizer obstruction."
+  description: "Lean 4 formalization of \"The Modular Isomorphism Problem – the alternative perspective on counterexamples\" (arXiv:2406.01810v2), covering the 2-group counterexamples G and H of order 2^(n+m+k-1) (n > m >= k >= 3), their presentations and recognition, generalized quaternion and semidihedral variants, modular group algebra isomorphisms over characteristic-2 fields, the Bagiński–Caranti subalgebra invariant, and the odd-prime derived-Frattini centralizer obstruction."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2406.01810"
     source_category: "arxiv"
     arxiv: "2406.01810"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2024-06-03"
     updated_date: "2024-08-12"
     doi: "10.1016/j.jpaa.2024.107826"

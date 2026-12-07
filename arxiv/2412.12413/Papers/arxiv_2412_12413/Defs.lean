@@ -1,8 +1,6 @@
 module
 
-public import PaperLib.Analysis.InnerProductSpace.FiniteFrame
 public import PaperLib.LinearAlgebra.QuantumInformation.SubspaceSuboptimality
-public import Mathlib.Order.Filter.Extr
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -11,6 +9,8 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Order.Filter.Extr
+import PaperLib.Analysis.InnerProductSpace.FiniteFrame
 import TauCeti.Analysis.InnerProductSpace.Trace.Free
 
 /- Source paper attribution (adapted work):
@@ -106,27 +106,28 @@ random weight operators (Sections 4.1 and 4.3).
 
 - Source LaTeX (`arXiv:2412.12413v1`),
   `Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex`:
-  - Section 2 (`\label{sec:preliminaries}`, Eq. `\eqref{eqn:def_PMs}`): rank-one projective
-    measurements `QuantumInformation.IsRankOnePMFamily` and channel
-    `QuantumInformation.pmChannel`.
-  - Section 2.1 (`\label{sec:procrustes_problems}`, Eq. `\eqref{eqn:intro_procrustes}`,
-    `\eqref{eqn:selective_procrustes}`): `procrustesExpectedDistSq`,
+  - Section 2 (`Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex:709`,
+    Eq. (11) at line 725): rank-one projective measurements `QuantumInformation.IsRankOnePMFamily`
+    and channel `QuantumInformation.pmChannel`.
+  - Section 2.1 (`Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex:743`,
+    Eq. (1) at line 427, Eq. (14) at line 748): `procrustesExpectedDistSq`,
     `procrustesExpectedDistSq_eq_sub_two_mul_overlap`, `procrustesMinOpt`,
     `procrustesSubspaceMinOpt`, `procrustesMinOpt_eq_sub_two_mul_ambientPMOpt`,
     `procrustesSubspaceMinOpt_eq_sub_two_mul_subspacePMOpt`.
-  - Section 2.1 (Eq. `\eqref{eqn:maximization_unitary}`, `\eqref{eqn:critical_point_condition}`):
+  - Section 2.1 (Eq. (15) at line 760, Eq. (16) at line 765):
     `unitaryPMOpt`, `unitaryPMOpt_eq_ambientPMOpt`,
     `IsFirstOrderStationaryPM`, `isFirstOrderStationaryPM_symm`,
     `isFirstOrderStationaryPM_of_isMaxOn_unitary` (using `QuantumInformation.conjUnitary`).
-  - Section 2.2 (`\label{sec:reduction}`, Eq. `\eqref{eqn:def_restricted_PMs}`,
-    `\eqref{eqn:restriction_PM}`): `subspaceExtendPMWith`,
+  - Section 2.2 (`Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex:775`,
+    Eq. (17) at line 797, Eq. (18) at line 805): `subspaceExtendPMWith`,
     `isRankOnePMFamily_subspaceExtendPMWith`, `re_trace_mul_pmChannel_subspaceExtendPMWith`.
-  - Section 3 (`\label{sec:suboptimality}`, Eq. `\eqref{eqn:maximization}`):
+  - Section 3 (`Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex:877`,
+    Eq. (20) at line 882):
     `le_subspaceSuboptimalityRatio_of_forall_le`,
     `le_subspaceSuboptimalityRatio_of_forall_pmChannel_le`, `subspaceSuboptimalityRatio_le_iff`
     (on canonical `QuantumInformation.subspaceSuboptimalityRatio`).
-  - Section 4.1 (`Definition~\ref{def:contracted_PM}`, Eq. `\eqref{eqn:definition_contracted_PM}`)
-    and Section 4.3 (Eq. `\eqref{eqn:definition_L_hat}`): `weightedPM`,
+  - Section 4.1 (Definition 2 at line 996, Eq. (31) at line 1004)
+    and Section 4.3 (Eq. (50) at line 1194): `weightedPM`,
     `weightedPM_eq_comp_pmChannel`, `re_trace_mul_weightedPM`, `weightedPM_smul_left`,
     `weightedPM_real_smul_left`, `isPositive_weightedPM`, `re_trace_mul_weightedPM_nonneg`,
     `gaussianWeightOp`, `gaussianWeightOp_add`, `gaussianWeightOp_sub`, `gaussianWeightOp_smul`.
@@ -136,7 +137,7 @@ random weight operators (Sections 4.1 and 4.3).
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Module QuantumInformation
@@ -154,7 +155,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [FiniteDim
 $\mathbb{E}_{X \sim \mu(\rho, \mathcal{P})}[\|\tau - X\|_F^2] =
 \sum_i \mathrm{Re}\,\mathrm{Tr}(P_i \rho)\,\|\tau - P_i\|_F^2$
 between a target state $\tau$ and the post-measurement state of $\rho$ under $\mathcal{P}$. -/
-def procrustesExpectedDistSq {ι : Type*} [Fintype ι] (P : ι → (H →ₗ[ℂ] H))
+@[expose] def procrustesExpectedDistSq {ι : Type*} [Fintype ι] (P : ι → (H →ₗ[ℂ] H))
     (ρ τ : H →ₗ[ℂ] H) : ℝ :=
   ∑ i, (LinearMap.trace ℂ H (P i * ρ)).re * frobeniusNormSq (τ - P i)
 
@@ -198,7 +199,7 @@ variable (H) in
 $\inf_{\mathcal{P} \in P(\mathcal{H})}
 \mathbb{E}_{X \sim \mu(\rho, \mathcal{P})}[\|\tau - X\|_F^2]$
 over all rank-one projective measurements on $H$. -/
-def procrustesMinOpt (ρ τ : H →ₗ[ℂ] H) : ℝ :=
+@[expose] def procrustesMinOpt (ρ τ : H →ₗ[ℂ] H) : ℝ :=
   sInf { r : ℝ | ∃ P : Fin (Module.finrank ℂ H) → (H →ₗ[ℂ] H),
     IsRankOnePMFamily P ∧ r = procrustesExpectedDistSq P ρ τ }
 
@@ -212,7 +213,7 @@ variable (H) in
 $\inf_{\mathcal{Q} \in P(\mathcal{S})}
 \mathbb{E}_{X \sim \mu(\rho, \mathcal{Q})}[\|\tau - X\|_F^2]$
 over rank-one projective measurements on a subspace $\mathcal{S} \le H$. -/
-def procrustesSubspaceMinOpt (S : Submodule ℂ H) (ρ τ : H →ₗ[ℂ] H) : ℝ :=
+@[expose] def procrustesSubspaceMinOpt (S : Submodule ℂ H) (ρ τ : H →ₗ[ℂ] H) : ℝ :=
   sInf { r : ℝ | ∃ Q : Fin (Module.finrank ℂ S) → (S →ₗ[ℂ] S),
     IsRankOnePMFamily Q ∧
       r = procrustesExpectedDistSq Q (restrictSubmodule S ρ) (restrictSubmodule S τ) }
@@ -351,7 +352,7 @@ section UnitaryAndStationary
 /-- Maximum expected overlap
 $\sup_{U \in U(H)} \mathrm{Re}\,\mathrm{Tr}(\tau\,\mathcal{P}(U)[\rho])$
 over all unitary conjugations of a fixed rank-one projective measurement family $\mathcal{P}_0$. -/
-def unitaryPMOpt (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+@[expose] def unitaryPMOpt (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (P₀ : Fin (Module.finrank ℂ H) → (H →ₗ[ℂ] H)) (ρ τ : H →ₗ[ℂ] H) : ℝ :=
   sSup { r : ℝ | ∃ U : H ≃ₗᵢ[ℂ] H,
     r = (LinearMap.trace ℂ H (τ * pmChannel (conjUnitary U P₀) ρ)).re }
@@ -461,7 +462,7 @@ theorem unitaryPMOpt_eq_ambientPMOpt {H : Type*} [NormedAddCommGroup H]
 
 /-- First-order stationary condition $[\rho, \mathcal{P}[\tau]] = [\mathcal{P}[\rho], \tau]$ for
 critical points of the unitary Procrustes optimization problem. -/
-def IsFirstOrderStationaryPM {H ι : Type*} [AddCommGroup H] [Module ℂ H] [Fintype ι]
+@[expose] def IsFirstOrderStationaryPM {H ι : Type*} [AddCommGroup H] [Module ℂ H] [Fintype ι]
     (ρ τ : H →ₗ[ℂ] H) (P : ι → (H →ₗ[ℂ] H)) : Prop :=
   ρ * pmChannel P τ - pmChannel P τ * ρ = pmChannel P ρ * τ - τ * pmChannel P ρ
 
@@ -809,7 +810,7 @@ section SubspaceAndRatio
 
 /-- Aligned extension of a rank-one projective measurement family on $\mathcal{S}$ by an arbitrary
 rank-one projective measurement family $\mathcal{Q}^\perp$ on $\mathcal{S}^\perp$ to $H$. -/
-def subspaceExtendPMWith {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+@[expose] def subspaceExtendPMWith {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [FiniteDimensional ℂ H] (S : Submodule ℂ H)
     (Q : Fin (Module.finrank ℂ S) → (S →ₗ[ℂ] S))
     (Qperp : Fin (Module.finrank ℂ Sᗮ) → (Sᗮ →ₗ[ℂ] Sᗮ)) :
@@ -1094,7 +1095,7 @@ variable [NormedAddCommGroup S] [InnerProductSpace ℂ S] [FiniteDimensional ℂ
 /-- Weighted projective measurement channel
 $\mathcal{Q}_L[A] = \sum_i L Q_i L^\dagger A L Q_i L^\dagger$
 associated to a projective measurement family $\mathcal{Q}$ and weight operator $L$. -/
-def weightedPM {ι : Type*} [Fintype ι] (Q : ι → (S →ₗ[ℂ] S))
+@[expose] def weightedPM {ι : Type*} [Fintype ι] (Q : ι → (S →ₗ[ℂ] S))
     (L : S →ₗ[ℂ] S) (A : S →ₗ[ℂ] S) : S →ₗ[ℂ] S :=
   ∑ i, L * Q i * LinearMap.adjoint L * A * L * Q i * LinearMap.adjoint L
 
@@ -1241,7 +1242,7 @@ variable [AddCommMonoid S] [Module ℂ S]
 
 /-- Gaussian random weight operator $\hat{L} = \sum_{t=1}^T g_t L_t$ formed from weight operators
 $L_1, \dots, L_T$ and real coefficients $g_1, \dots, g_T$. -/
-def gaussianWeightOp {T : ℕ} (L : Fin T → (S →ₗ[ℂ] S)) (g : Fin T → ℝ) : S →ₗ[ℂ] S :=
+@[expose] def gaussianWeightOp {T : ℕ} (L : Fin T → (S →ₗ[ℂ] S)) (g : Fin T → ℝ) : S →ₗ[ℂ] S :=
   ∑ t, (g t : ℂ) • L t
 
 theorem gaussianWeightOp_def {T : ℕ} (L : Fin T → (S →ₗ[ℂ] S)) (g : Fin T → ℝ) :

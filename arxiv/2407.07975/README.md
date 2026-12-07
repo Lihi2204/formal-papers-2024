@@ -1,15 +1,17 @@
-# Formalization of `arXiv:2407.07975v1`
+# Formalization of `arXiv:2407.07975v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Robert Nicolaides and Peter Rowley, *The Bruhat Order of a Finite Coxeter
-Group and Elnitsky Tilings* (`arXiv:2407.07975v1`), proved under standard Lean axioms (`propext`,
+Group and Elnitsky Tilings* (`arXiv:2407.07975v2`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 Source: Robert Nicolaides and Peter Rowley, *The Bruhat Order of a Finite Coxeter Group and
-Elnitsky Tilings*, `arXiv:2407.07975v1` (`main.tex`).
+Elnitsky Tilings*, `arXiv:2407.07975v2` (`main.tex`).
 
-Below we record three statement discrepancies in `arXiv:2407.07975v1` concerning coset and action
+Below we record three statement discrepancies in `arXiv:2407.07975v2` concerning coset and action
 conventions and an omitted core-freeness hypothesis, together with machine-checked counterexamples
 on finite Coxeter groups and the corresponding amended formulations in
 `Papers/arxiv_2407_07975/ParabolicEmbedding.lean`.
@@ -18,7 +20,7 @@ on finite Coxeter groups and the corresponding amended formulations in
 
 ### 1. Left vs. Right Minimal Coset Representatives in $\varphi_\ll^J$
 
-- **Compiled source location (`arXiv:2407.07975v1`)**: Section 2, lines 224–235 (Lemma 2.4) and line 246; cf. Section 4.1 Figure 4
+- **Compiled source location (`arXiv:2407.07975v2`)**: Section 2, lines 224–235 (Lemma 2.4) and line 246; cf. Section 4.1 Figure 4
   (lines 508–520) and Section 4.2 Figure 5 (lines 603–621).
 - **Note**: Line 224 and Lemma 2.4 define $W^J$ as the set of minimal *left* coset
   representatives ($w = w^J w_J$ with $w^J \in W^J$, $w_J \in W_J$), and line 246 defines
@@ -41,7 +43,7 @@ on finite Coxeter groups and the corresponding amended formulations in
 
 ### 2. Left-to-Right Permutation Composition vs. Inverse Multiplication in $\varphi_\ll$
 
-- **Compiled source location (`arXiv:2407.07975v1`)**: Section 1, line 127 and line 153; Section 2,
+- **Compiled source location (`arXiv:2407.07975v2`)**: Section 1, line 127 and line 153; Section 2,
   line 246.
 - **Note**: Line 127 specifies that permutations act on the right and are multiplied from
   left to right: $(x)(\sigma \tau) = ((x)\sigma)\tau$. Under left-to-right composition, defining
@@ -64,7 +66,7 @@ on finite Coxeter groups and the corresponding amended formulations in
 
 ### 3. Omitted Core-Free Hypothesis on $W_J$ in Theorem 1.6 and Lemma 3.3
 
-- **Compiled source location (`arXiv:2407.07975v1`)**: Section 1, Theorem 1.6
+- **Compiled source location (`arXiv:2407.07975v2`)**: Section 1, Theorem 1.6
   (`\label{Theorem Bruhat Equivelence}`, lines 170–176) and Section 3, Lemma 3.3
   (`\label{Lemma Strong E-embedding Restriction}`, lines 310–316); cf. Theorem 1.1 (line 111) and
   Section 2 (line 248).
@@ -95,7 +97,7 @@ on finite Coxeter groups and the corresponding amended formulations in
 - **Title**: *The Bruhat Order of a Finite Coxeter Group and Elnitsky Tilings*
 - **Author(s)**: Robert Nicolaides, Peter Rowley
 - **Copyright**: Copyright © 2024 Robert Nicolaides, Peter Rowley (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.07975 (`arXiv:2407.07975v1`, submitted 2024-07-10); arXiv math.GR (2024)
+- **Source**: https://arxiv.org/abs/2407.07975 (`arXiv:2407.07975v2`, submitted 2024-07-10); arXiv math.GR (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2407_07975.lean` and `Papers/arxiv_2407_07975/*.lean`) and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -103,7 +105,7 @@ on finite Coxeter groups and the corresponding amended formulations in
 ## Mathematical Scope
 
 Every theorem, proposition, lemma, definition, and worked Coxeter-group family from Sections 1–4 of
-`arXiv:2407.07975v1` is formalized inside `namespace Papers.arxiv_2407_07975` under standard Lean
+`arXiv:2407.07975v2` is formalized inside `namespace Papers.arxiv_2407_07975` under standard Lean
 axioms, with zero custom axioms and zero external megatheorems:
 
 1. **Strong E-embeddings and Bruhat reformulation (Sections 1–3)**:
@@ -149,7 +151,7 @@ Statement discrepancies noted during formalization are documented in `## Formali
 
 ## Section-to-Module Mapping
 
-| Source Section (`arXiv:2407.07975v1`) | Lean Module | Main Declarations |
+| Source Section (`arXiv:2407.07975v2`) | Lean Module | Main Declarations |
 |:--- |:--- |:--- |
 | Sec. 1 (Defs. 1.2–1.3, Prop. 1.4), Sec. 2 (Lemmas 2.1–2.5), Sec. 3 (Lemma 3.1, Prop. 3.2) | `Papers/arxiv_2407_07975/StrongEmbedding.lean` | `IsStrongEHom`, `IsStrongEEmbedding`, `bruhatLE_mul_reflection_mul`, `bruhatLE_mul_prod_of_disjoint_swaps`, `IsStrongEEmbedding.isEEmbedding`, `isStrongEEmbedding_iff_bruhat` |
 | Sec. 1 (Thms. 1.1, 1.5, 1.6), Sec. 2 ($\varphi_\ll^J$), Sec. 3 (Lemma 3.3), Sec. 4 (Proof of Thm. 1.1) | `Papers/arxiv_2407_07975/ParabolicEmbedding.lean` | `MinimalRightCosets`, `rankPos`, `parabolicPermHom`, `cayleyPermHom`, `parabolicPermHom_injective_iff_normalCore_eq_bot`, `isStrongEEmbedding_parabolicPermHom_iff`, `isStrongEEmbedding_cayleyPermHom_iff`, `exists_elnitsky_tiling_of_core_free` |

@@ -29,16 +29,16 @@ leaf exponent and the non-equivariant potential obtained by gluing the isolated 
 
 ## Main declarations and source correspondence
 
-- Section 6.1 (Theorem `\label{equiv}`): `crepant_orbifold_equivalence`,
+- Section 6.1 (Theorem 25): `crepant_orbifold_equivalence`,
   `a1_crepant_orbifold_equivalence`.
-- Section 6.2 & Section 7 setup and chart pullbacks (Equation `\label{exform}`, lines 840–906):
+- Section 6.2 & Section 7 setup and chart pullbacks (Eq. (7.1), lines 840–906):
   `halveCoord`, `isolatedQuadGraph`, `preGluedExponents`, `preGluedPoly`, `gluedPoly`,
   `leafQuadSignAction`, `leafQuadFan`, `chartPullback_zero_preGluedPoly`,
   `chartPullback_one_preGluedPoly`.
-- Section 7 weights and graph correspondence (Proposition L907, Corollary L918):
+- Section 7 weights and graph correspondence (Proposition 28, Corollary 29):
   `rationalWeight_leaf_lt_half`, `preGlued_reducedWeights`, `glued_reducedWeights`,
   `isWeightedHomogeneous_gluedPoly`, `gluedPoly_graph_correspondence`.
-- Section 7 critical-locus analysis and Theorem `\label{main}` (Proposition L924, lines 856–965):
+- Section 7 critical-locus analysis and Theorem 26 (Proposition 30, lines 856–965):
   `chartPullback_one_no_critical_points`, `isNonDegenerateAtOrigin_chartPullback_zero`,
   `isNonDegenerateAtOrigin_gluedPoly`, `orbifold_equivalence_gluedPoly`.
 
@@ -63,11 +63,11 @@ namespace Papers.arxiv_2405_17091
 
 open MvPolynomial RingTheory.MatrixFactorization CategoryTheory CategoryTheory.Idempotents
 
-/-! ### 1. Section 6.1: Background and Crepant Orbifold Equivalence (Theorem `\label{equiv}`) -/
+/-! ### 1. Section 6.1: Background and Crepant Orbifold Equivalence (Theorem 25) -/
 
 section BackgroundEquivalence
 
-/-- **Theorem `\label{equiv}`** (Baranovsky--Pecharich, Ionov): if a faithful diagonal
+/-- **Theorem 25** (Baranovsky--Pecharich, Ionov): if a faithful diagonal
 $\mathrm{SL}_n(\mathbb{C})$ action $\chi : G \to (\mathbb{C}^\times)^n$ of a finite abelian group
 admits a projective crepant toric fan $F$, and a $G$-invariant polynomial
 $f \in \mathbb{C}[X_1, \dots, X_n]$ with $f(0) = 0$ is non-degenerate at the origin, such that
@@ -94,7 +94,7 @@ theorem crepant_orbifold_equivalence
   exact baranovskyPecharich_ionov_crepant_orbifold_equivalence χ hχ_inj hχ_sl F f hf_inv hf_zero
     (isNonDegenerateAtOrigin_iff.mp hf_nd) α₀ (isNonDegenerateAtOrigin_iff.mp hα₀_nd) hother_smooth
 
-/-- Specialization of Theorem `\label{equiv}` to the two-chart $A_1$ crepant toric fan resolving
+/-- Specialization of Theorem 25 to the two-chart $A_1$ crepant toric fan resolving
 $\mathbb{C}^n / (\mathbb{Z}/2\mathbb{Z})$ with sign flips on distinct coordinates `i₀ ≠ i₁`. -/
 theorem a1_crepant_orbifold_equivalence
     {n : ℕ} {i₀ i₁ : Fin n} (hne : i₀ ≠ i₁) (f : MvPolynomial (Fin n) ℂ)
@@ -352,7 +352,7 @@ theorem preGluedPoly_eq_rename_add_sq {n : ℕ} (κ₀ : Fin n → Fin n) (a₀ 
     unitChoicePoly_addIsolatedQuadratic, map_add]; ring
 
 /-- Glued potential $\bar{f} = f_{\bar{\kappa}} + \bar{f}_{\mathrm{add}}$ on `Fin (n + 1)`
-(Theorem `\label{main}` (2)). -/
+(Theorem 26 (2)). -/
 noncomputable def gluedPoly {n : ℕ} (κ₀ : Fin n → Fin n) (a₀ : Fin n → ℕ) (t : Fin n)
     (fAdd₀ : MvPolynomial (Fin n) ℂ) : MvPolynomial (Fin (n + 1)) ℂ :=
   unitChoicePoly ℂ (gluePoint κ₀ t) (Fin.lastCases 2 a₀) +
@@ -365,7 +365,7 @@ theorem gluedPoly_def {n : ℕ} (κ₀ : Fin n → Fin n) (a₀ : Fin n → ℕ)
         rename Fin.castSucc (halveCoord t fAdd₀) := by rfl
 
 /-- Decomposition $\bar{f} = \mathrm{rename}(f_{\kappa_0} + \bar{f}_{\mathrm{add}}) + X_n^2 X_t$
-of `gluedPoly` (Equation `\label{exform}`). -/
+of `gluedPoly` (Eq. (7.1)). -/
 theorem gluedPoly_eq_rename_add_mul {n : ℕ} (κ₀ : Fin n → Fin n) (a₀ : Fin n → ℕ) (t : Fin n)
     (fAdd₀ : MvPolynomial (Fin n) ℂ) :
     gluedPoly κ₀ a₀ t fAdd₀ =
@@ -546,7 +546,7 @@ theorem chartPullback_one_rename_add_sq {n : ℕ} (t : Fin n) {f₀ : MvPolynomi
         (fun h ↦ hjt (Fin.castSucc_inj.mp h)) (Fin.castSucc_ne_last j)) heven]
   congr 1; exact a1CrepantToricFan_chartPullback_one_X_sq_right hne
 
-/-- **Equation `\label{exform}`** (chart `0` pullback): pulling `preGluedPoly κ₀ a₀ t fAdd₀` back to
+/-- **Eq. (7.1)** (chart `0` pullback): pulling `preGluedPoly κ₀ a₀ t fAdd₀` back to
 chart `0` of `leafQuadFan t` yields `gluedPoly κ₀ a₀ t fAdd₀` ($\hat{f}_1 = \bar{f}$). -/
 theorem chartPullback_zero_preGluedPoly {n : ℕ} {κ₀ : Fin n → Fin n} {t : Fin n}
     (ht : t ∈ leaves κ₀) (a₀ : Fin n → ℕ) {fAdd₀ : MvPolynomial (Fin n) ℂ}
@@ -711,7 +711,7 @@ theorem gluedPoly_graph_correspondence {n : ℕ} {κ₀ : Fin n → Fin n} {t : 
 
 end WeightsAndGraph
 
-/-! ### 5. Section 7: Critical-Point Analysis (Proposition L924) and Theorem `\label{main}` -/
+/-! ### 5. Section 7: Critical-Point Analysis (Proposition 30) and Theorem 26 -/
 
 section CriticalLocusAndMainTheorem
 
@@ -1028,7 +1028,7 @@ theorem isNonDegenerateAtOrigin_gluedPoly {n : ℕ} {κ₀ : Fin n → Fin n} {t
   · rw [preGluedPoly_eq_rename_add_sq]
     exact chartPullback_one_no_critical_points t heven hno_sq hnd x
 
-/-- **Theorem `\label{main}`**: for a loop-with-branches choice map $\kappa_0$, a leaf
+/-- **Theorem 26**: for a loop-with-branches choice map $\kappa_0$, a leaf
 $t \in T_{\kappa_0}$ with even exponent $2 a_t$, and a remainder $f_{\mathrm{add}}$ with even
 $t$-exponents and pre-glued weighted sum $1$, if $f = f_\kappa + f_{\mathrm{add}}$ is
 non-degenerate at the origin, then

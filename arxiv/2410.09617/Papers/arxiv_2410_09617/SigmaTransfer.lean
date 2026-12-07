@@ -71,7 +71,7 @@ Corresponds to `main.tex` (in `Papers.«arxiv-2410.09617»`):
   `abstractChromaticNumber_rainbowPartition`, `sigma_rainbowPartition`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_09617
 
@@ -83,6 +83,7 @@ section PartitionSigma
 
 /-- For a graph class `ℱ` and integer `k`, `familySigma ℱ k` (`σ(ℱ)`) is the smallest minimum
 color-class size `minColorClassCard F` among finite `k`-chromatic graphs `F` in `ℱ`. -/
+@[expose]
 noncomputable def familySigma (ℱ : GraphClass) (k : ℕ) : ℕ :=
   sInf {m : ℕ | ∃ (W : Type) (_ : Fintype W) (F : SimpleGraph W),
     ℱ F ∧ F.chromaticNumber = (k : ℕ∞) ∧ m = minColorClassCard F}
@@ -96,6 +97,7 @@ lemma familySigma_def (ℱ : GraphClass) (k : ℕ) :
 /-- For a `GraphPartition` `P` and integer `k`, `P.sigma k` (`σ(𝒜, ℱ)`) is the smallest minimum
 color-class size `minColorClassCard T` among finite complete `k`-partite graphs `T` of chromatic
 number `k` such that every finite graph in `P.allowed` is `T`-free. -/
+@[expose]
 noncomputable def GraphPartition.sigma (P : GraphPartition) (k : ℕ) : ℕ :=
   sInf {m : ℕ | ∃ (W : Type) (_ : Fintype W) (T : SimpleGraph W),
     IsCompleteMultipartiteWithParts k T ∧ T.chromaticNumber = (k : ℕ∞) ∧
@@ -248,7 +250,7 @@ theorem GraphPartition.IsMonotone.sigma_eq_familySigma {P : GraphPartition} {k :
 
 end PartitionSigma
 
-/-! ### 2. Weakly and Strongly `k`-ESS-Sigma Transfer and Erratum 3 -/
+/-! ### 2. Weakly and Strongly `k`-ESS-Sigma Transfer and Theorem 2.2 Discrepancies -/
 
 section SigmaTransfer
 
@@ -256,6 +258,7 @@ section SigmaTransfer
 there is a sequence of graphs `T n` on `Fin n` such that eventually `T n` is obtained from a
 complete `(k - 1)`-partite graph by adding `minColorClassCard F - 1` universal vertices and
 `turanTypeFun h n F = h (T n)`. -/
+@[expose]
 def GraphParameter.IsWeaklyESSSigma (h : GraphParameter) (k : ℕ) : Prop :=
   ∀ ⦃W : Type⦄ [Fintype W] (F : SimpleGraph W), F.chromaticNumber = (k : ℕ∞) →
     ∃ T : ∀ n, SimpleGraph (Fin n),
@@ -274,6 +277,7 @@ lemma GraphParameter.isWeaklyESSSigma_def (h : GraphParameter) (k : ℕ) :
 
 /-- A graph parameter `h` is **strongly `k`-ESS-sigma** if for every finite `k`-chromatic graph
 `F`, eventually `turanTypeFun h n F = h (apexTuranGraph n (k - 1) (minColorClassCard F - 1))`. -/
+@[expose]
 def GraphParameter.IsStronglyESSSigma (h : GraphParameter) (k : ℕ) : Prop :=
   ∀ ⦃W : Type⦄ [Fintype W] (F : SimpleGraph W), F.chromaticNumber = (k : ℕ∞) →
     ∀ᶠ n in atTop,
@@ -290,6 +294,7 @@ lemma GraphParameter.isStronglyESSSigma_def (h : GraphParameter) (k : ℕ) :
 of graphs `T n` on `Fin n` such that eventually `T n` satisfies
 `IsApexMultipartiteWithParts (k - 1) (P.sigma k - 1) (T n)` and
 `partitionTuranFun h n P = h (T n)`. -/
+@[expose]
 def GraphParameter.IsWeaklyESSSigmaWrt (h : GraphParameter) (k : ℕ)
     (P : GraphPartition) : Prop :=
   ∃ T : ∀ n, SimpleGraph (Fin n),
@@ -301,11 +306,11 @@ lemma GraphParameter.isWeaklyESSSigmaWrt_def (h : GraphParameter) (k : ℕ)
     h.IsWeaklyESSSigmaWrt k P ↔
       ∃ T : ∀ n, SimpleGraph (Fin n),
         (∀ᶠ n in atTop, IsApexMultipartiteWithParts (k - 1) (P.sigma k - 1) (T n)) ∧
-        (∀ᶠ n in atTop, partitionTuranFun h n P = h (T n)) :=
-  Iff.rfl
+        (∀ᶠ n in atTop, partitionTuranFun h n P = h (T n)) := by rfl
 
 /-- A graph parameter `h` is **strongly `k`-ESS-sigma with respect to `P`** if eventually
 `partitionTuranFun h n P = h (apexTuranGraph n (k - 1) (P.sigma k - 1))`. -/
+@[expose]
 def GraphParameter.IsStronglyESSSigmaWrt (h : GraphParameter) (k : ℕ)
     (P : GraphPartition) : Prop :=
   ∀ᶠ n in atTop,
@@ -315,8 +320,7 @@ lemma GraphParameter.isStronglyESSSigmaWrt_def (h : GraphParameter) (k : ℕ)
     (P : GraphPartition) :
     h.IsStronglyESSSigmaWrt k P ↔
       ∀ᶠ n in atTop,
-        partitionTuranFun h n P = h (apexTuranGraph n (k - 1) (P.sigma k - 1)) :=
-  Iff.rfl
+        partitionTuranFun h n P = h (apexTuranGraph n (k - 1) (P.sigma k - 1)) := by rfl
 
 /-- Every weakly `k`-ESS-sigma property forces `2 ≤ k`. -/
 theorem GraphParameter.IsWeaklyESSSigma.two_le {h : GraphParameter} {k : ℕ}
@@ -519,7 +523,7 @@ theorem GraphParameter.IsStronglyESSSigma.wrt_of_isMonotone_of_sigma_le_two {h :
   exact allowed_of_isApexMultipartite_of_isMonotone_sigma_le_two hk hMon hSk hSigma
     (isApexMultipartiteWithParts_apexTuranGraph hn (Or.inl (by omega)))
 
-/-! #### Erratum 3 Counterexamples -/
+/-! #### Theorem 2.2 Counterexamples -/
 
 private def splitTuranGraph (n t : ℕ) : SimpleGraph (Fin n) where
   Adj u v := (u.1 < t ∧ t ≤ v.1) ∨ (v.1 < t ∧ t ≤ u.1) ∨
@@ -1050,7 +1054,7 @@ private lemma sigma_sigmaCounterexamplePartition :
       exact hu none (by simp)
   exact hT_free G ⟨hG_free, hG_nu⟩ (hTU.trans hUG)
 
-/-- **Erratum 3 counterexample (Theorem 2.2)**: there exist a `GraphParameter` `h` and a suitable
+/-- **Theorem 2.2 counterexample**: there exist a `GraphParameter` `h` and a suitable
 `GraphPartition` `P` of abstract chromatic number `3` such that `h` is strongly `3`-ESS-sigma (and
 hence weakly `3`-ESS-sigma), yet `h` is neither weakly nor strongly `3`-ESS-sigma with respect to
 `P`. -/

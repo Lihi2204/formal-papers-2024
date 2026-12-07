@@ -27,7 +27,7 @@ a finite collection of functions"* (`arXiv:2412.04625v1`), proved under standard
 - **Phase (a) local search**: `PhaseAOut`, `PhaseAInnerRun`, `mkPhaseAOut`, `IsPhaseARun`,
   `phaseAInnerPMF`, `phaseAPMF`, `support_phaseAPMF_eq`,
   `IsPhaseARun.mem_and_activeSet_subset_and_oracleCalls`, `IsPhaseARun.isLocalMin_xBar_of_lt`,
-  `IsPhaseARun.master_invariants`.
+  `IsPhaseARun.master_invariants`, `exists_phaseA_lt_fHat_pieceOpt_ne_minPiece`.
 - **Phase (b) lower-model suggestion**: `SubproblemOracle.checkNu`,
   `SubproblemOracle.checkNu_le_pieceOpt`, `SubproblemOracle.inf'_checkNu_le_optReal`, `PhaseBOut`,
   `IsPhaseBRun`, `canonicalCheckNuArgmin`, `phaseBPMF`, `support_phaseBPMF_subset`,
@@ -44,14 +44,27 @@ a finite collection of functions"* (`arXiv:2412.04625v1`), proved under standard
 
 ## Formalization Notes
 
-- **Algorithm 1 Phase-(b) visited-set argument (`\label{alg:ulo}`, line 534)**: line 534 writes
+- **Algorithm 1 Phase-(b) visited-set argument (`interacttfssample.tex:534`)**: line 534 writes
   `phase-(b)(i^*_k, S_k, \check{F}_k, H_k)` with stale $H_k$ instead of $H_+ = H_{k+1}$ (specified
-  in Algorithm 3 `\label{alg:phase_b}`, lines 600–604, and line 609). Passing $H_k$ can fail to
+  in Algorithm 3, `interacttfssample.tex:598–604`, and line 609). Passing $H_k$ can fail to
   certify global optimality and return an already-visited piece $\hat{i}_{k+1} \in H_{k+1}$
   (`exists_alg1_stale_H_repeats_visited_piece`).
+- **Algorithm 3 empty-set sampling guard (`interacttfssample.tex:602`)**: Algorithm 3 line 1 writes
+  $\bar{j} \sim \mathrm{Uni}([m] \setminus S)$, which is undefined whenever $S = [m]$ (reached at
+  $k = 0$ on unconstrained $m = 0$ instances and on the $(m+1)$-th outer iteration of constrained
+  $m \ge 1$ instances attaining $K = m + 1$). Both `IsPhaseBRun` and `phaseBPMF` guard this state
+  via an explicit `S = Finset.univ` no-op branch (`out.SPlus = Finset.univ`).
+- **Phase (a) exit claim $\nu^{(i^*)} = F(\bar{x})$ (`interacttfssample.tex:585`)**: the first
+  bullet analyzing Phase (a) claims $\nu^{(i^*)} = F(\bar{x})$ whenever $F(\bar{x}) < \hat{F}$,
+  citing Remark 2. However, Phase (a) only rejects pieces with $\nu^{(i)} \ge F(\bar{x})$ (rather
+  than $\nu^{(i)} \ge \nu^{(i^*)}$), so on $f^{(0)} \equiv 1, f^{(1)} \equiv 0$ starting from
+  $\hat{i} = 0$, Phase (a) exits with $i^* = 0$ and $F(\bar{x}) = 0 < \hat{F} = \infty$ while
+  $\nu^{(i^*)} = 1 \neq 0 = F(\bar{x})$ (`exists_phaseA_lt_fHat_pieceOpt_ne_minPiece`).
+  `IsPhaseARun.isLocalMin_xBar_of_lt` avoids this slip by proving local optimality directly from
+  $\nu^{(i)} \ge F(\bar{x})$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology NNReal ENNReal
@@ -122,6 +135,7 @@ inductive PhaseAInnerRun (O : SubproblemOracle P) (ρ : ℝ) :
       PhaseAInnerRun O ρ calls iStar xBar R HPlus V iStarOut xBarOut HPlusOut callsOut
 
 /-- Final upper-bound update `(fHatNext, xNext)` at the end of Phase (a). -/
+@[expose]
 noncomputable def mkPhaseAOut (P : MSProblem d n m) (fHat : EReal)
     (xPrev : EuclideanSpace ℝ (Fin d)) (iStar : Fin n) (xBar : EuclideanSpace ℝ (Fin d))
     (HPlus : Finset (Fin n)) (calls : ℕ) : PhaseAOut d n :=
@@ -145,6 +159,7 @@ theorem mkPhaseAOut_fHatNext_top (xPrev : EuclideanSpace ℝ (Fin d)) (iStar : F
   dsimp [mkPhaseAOut]; rw [ite_eq_left (EReal.coe_lt_top _)]
 
 /-- Universal sample-path semantics for Phase (a) starting from `iHat` and visited set `H`. -/
+@[expose]
 def IsPhaseARun (O : SubproblemOracle P) (ρ : ℝ) (iHat : Fin n) (H : Finset (Fin n))
     (fHat : EReal) (xPrev : EuclideanSpace ℝ (Fin d)) (out : PhaseAOut d n) : Prop :=
   let xBar₀ := O.pieceMin iHat; let H₁ := insert iHat H
@@ -448,12 +463,14 @@ variable {d n m : ℕ} {P : MSProblem d n m} (O : SubproblemOracle P)
 
 /-- Phase (b) piece lower-bound vector $\check{\nu}^{(i)}$: equals $\nu^{(i)}$ on $i \in H_+$ and
 $\nu(\{i\}, S_+)$ on $i \notin H_+$. -/
+@[expose]
 def checkNu (HPlus : Finset (Fin n)) (SPlus : Finset (Fin m)) (i : Fin n) : ℝ :=
   if i ∈ HPlus then O.pieceOpt i else O.singleSubOpt i SPlus
 
 /-- Definitional unfolding of `SubproblemOracle.checkNu`. -/
 theorem checkNu_def (HPlus : Finset (Fin n)) (SPlus : Finset (Fin m)) (i : Fin n) :
-    O.checkNu HPlus SPlus i = if i ∈ HPlus then O.pieceOpt i else O.singleSubOpt i SPlus := rfl
+    O.checkNu HPlus SPlus i = if i ∈ HPlus then O.pieceOpt i else O.singleSubOpt i SPlus := by
+  rfl
 
 /-- Evaluation of `O.checkNu` on a visited piece `i ∈ HPlus`. -/
 @[simp]
@@ -505,6 +522,7 @@ section PhaseB
 variable {d n m : ℕ} [NeZero n] {P : MSProblem d n m}
 
 /-- Universal sample-path semantics for Phase (b). -/
+@[expose]
 def IsPhaseBRun (O : SubproblemOracle P) (iStar : Fin n) (S : Finset (Fin m)) (fCheck : EReal)
     (HPlus : Finset (Fin n)) (out : PhaseBOut n m) : Prop :=
   ((S = Finset.univ ∧ out.SPlus = Finset.univ) ∨
@@ -670,10 +688,24 @@ private lemma inf'_univ_fin_one (f : Fin 1 → ℝ) :
 
 /-- Three-constraint `MSProblem 1 1 3` variant on $\mathcal{X} = [-3, 3]$, witnessing why Phase (b)
 must receive $H_{k+1}$ rather than $H_k$. -/
+@[expose]
 noncomputable def phaseBStaleHProblem : MSProblem 1 1 3 where
   baseSet := Metric.closedBall 0 3
   piece _ x := x 0
   constraint j x := if j = 0 then 1 - (x 0) ^ 2 else if j = 1 then -(x 0) else x 0 - 2
+
+/-- Base set of `phaseBStaleHProblem`. -/
+theorem phaseBStaleHProblem_baseSet :
+    phaseBStaleHProblem.baseSet = Metric.closedBall 0 3 := by rfl
+
+/-- Piece evaluation of `phaseBStaleHProblem`. -/
+theorem phaseBStaleHProblem_piece (i : Fin 1) (x : EuclideanSpace ℝ (Fin 1)) :
+    phaseBStaleHProblem.piece i x = x 0 := by rfl
+
+/-- Constraint evaluation of `phaseBStaleHProblem`. -/
+theorem phaseBStaleHProblem_constraint (j : Fin 3) (x : EuclideanSpace ℝ (Fin 1)) :
+    phaseBStaleHProblem.constraint j x =
+      if j = 0 then 1 - (x 0) ^ 2 else if j = 1 then -(x 0) else x 0 - 2 := by rfl
 
 /-- Explicit deterministic `FullSubproblemOracle` for `phaseBStaleHProblem`. -/
 noncomputable def phaseBStaleHFullOracle : FullSubproblemOracle phaseBStaleHProblem where
@@ -766,5 +798,55 @@ theorem exists_alg1_stale_H_repeats_visited_piece :
     rw [O.checkNu_of_notMem S₁ (Finset.notMem_empty 0), hsingle_S₁, max_eq_right bot_le]
   · rw [houtA_fHat, uloContinue_coe_iff, uloTol_def]; norm_num
   · rw [houtA_HP]; simp
+
+/-- Witness for the Phase (a) exit slip (`interacttfssample.tex:585`): on the two-piece constant
+convex problem $f^{(0)} \equiv 1$, $f^{(1)} \equiv 0$ on $[-1, 1]$ ($m = 0$) starting from
+$\hat{i} = 0$, Phase (a) exits with $i^* = 0$ and $F(\bar{x}) = 0 < \hat{F} = \infty$, yet
+$\nu^{(i^*)} = 1 \neq 0 = F(\bar{x})$ and $i^* \notin \mathcal{A}_0(\bar{x})$. -/
+theorem exists_phaseA_lt_fHat_pieceOpt_ne_minPiece :
+    ∃ (P : MSProblem 1 2 0) (O : FullSubproblemOracle P) (outA : PhaseAOut 1 2),
+      HasConvexContinuousPieces P ∧ IsCompact P.baseSet ∧
+      IsPhaseARun O.toSubproblemOracle 0 0 ∅ ⊤ 0 outA ∧
+      (P.minPiece outA.xBar : EReal) < ⊤ ∧ outA.HPlus = {0, 1} ∧
+      O.toSubproblemOracle.pieceOpt outA.iStar ≠ P.minPiece outA.xBar ∧
+      outA.iStar ∉ P.exactActiveSet outA.xBar := by
+  let P : MSProblem 1 2 0 :=
+    ⟨Metric.closedBall 0 1, fun i _ ↦ if i = 0 then (1 : ℝ) else 0, Fin.elim0⟩
+  let O : FullSubproblemOracle P :=
+    ⟨fun _ _ ↦ 0,
+     by intro _ _ _; exact ⟨Metric.mem_closedBall_self zero_le_one, fun j _ ↦ Fin.elim0 j⟩,
+     by intro _ _ _ _ _; exact le_rfl⟩
+  let Os := O.toSubproblemOracle
+  have hP_cvx : HasConvexContinuousPieces P :=
+    hasConvexContinuousPieces_iff.mpr fun _ ↦
+      ⟨Set.univ, Set.subset_univ _, convex_univ, continuousOn_const, convexOn_const _ convex_univ⟩
+  have hmin0 : P.minPiece 0 = 0 := by
+    refine le_antisymm (P.minPiece_le_piece 1 0) (P.le_minPiece_iff.mpr fun i ↦ ?_)
+    fin_cases i <;> simp [P]
+  have hact0 : P.activeSet 0 0 = {1} := by
+    ext i; rw [P.mem_activeSet_iff, hmin0, add_zero]
+    fin_cases i <;> norm_num [P]
+  have hx0 : Os.pieceMin 0 = 0 := by rw [SubproblemOracle.pieceMin_def]; rfl
+  have hopt0 : Os.pieceOpt 0 = 1 := by
+    rw [Os.pieceOpt_def, hx0]; simp [P]
+  have hopt1 : Os.pieceOpt 1 = 0 := by
+    rw [Os.pieceOpt_def]; change P.piece 1 (O.minimizer {1} Finset.univ) = 0; simp [P]
+  let outA : PhaseAOut 1 2 := mkPhaseAOut P ⊤ 0 0 0 {0, 1} 2
+  have hinner : PhaseAInnerRun Os 0 1 0 0 0 {0} {1} 0 0 {0, 1} 2 := by
+    have hge : (0 : ℝ) ≤ Os.pieceOpt 1 := hopt1.ge
+    have hH : insert (1 : Fin 2) ({0} : Finset (Fin 2)) = {0, 1} := by decide
+    have hV : ({1} : Finset (Fin 2)).erase 1 = ∅ := by decide
+    refine PhaseAInnerRun.reject (iBar := 1) (by simp) hge ?_
+    rw [hH, hV]
+    exact PhaseAInnerRun.done 2 0 0 0 {0, 1}
+  have houtA_run : IsPhaseARun Os 0 0 ∅ ⊤ 0 outA := by
+    refine ⟨0, 0, {0, 1}, 2, ?_, rfl⟩
+    rw [hx0, hmin0, hact0]
+    simpa [show ({1} : Finset (Fin 2)) \ {0} = {1} by decide] using hinner
+  have hproj := mkPhaseAOut_proj (P := P) ⊤ 0 0 0 {0, 1} 2
+  refine ⟨P, O, outA, hP_cvx, isCompact_closedBall 0 1, houtA_run, ?_, hproj.2.2, ?_, ?_⟩
+  · rw [hproj.2.1, hmin0]; exact EReal.coe_lt_top 0
+  · rw [hproj.1, hproj.2.1, hopt0, hmin0]; norm_num
+  · rw [hproj.1, hproj.2.1, P.exactActiveSet_def, hact0]; decide
 
 end Papers.arxiv_2412_04625

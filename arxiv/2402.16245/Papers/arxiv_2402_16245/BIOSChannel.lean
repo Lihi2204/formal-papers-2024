@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qianfan Wang, Yiwen Wang, Yixin Wang, Jifan
    Liang, Xiao Ma, "Random Staircase Generator Matrix Codes: Performance Analysis and
-   Construction", arXiv:2402.16245 (v1), https://arxiv.org/abs/2402.16245. Original paper
+   Construction", arXiv:2402.16245 (v2), https://arxiv.org/abs/2402.16245. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -61,7 +61,7 @@ channels used in the coding theorem for random staircase generator matrix codes 
 ## Source correspondence
 
 Corresponds to `Random_Staircase_Generator_Matrix_Code_Ensembles.tex`
-(`arXiv:2402.16245v1`):
+(`arXiv:2402.16245v2`):
 - Section II, Subsection A: BIOS channel definition (`IsBIOSChannel`) and channel
   capacity $C_{\mathrm{BIOS}}$.
 - Section II, Subsection C: Eqs. (3)–(5) (`partialMutualInfoZero`,

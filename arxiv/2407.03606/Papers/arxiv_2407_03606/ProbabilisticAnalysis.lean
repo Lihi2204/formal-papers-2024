@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Samin Riasat, Hessam Mahdavifar, "Decoding
-   Analog Subspace Codes: Algorithms for Character-Polynomial Codes", arXiv:2407.03606 (v1),
-   https://arxiv.org/abs/2407.03606v1. Original paper copyright (c) 2024 the author(s), licensed
+   Analog Subspace Codes: Algorithms for Character-Polynomial Codes", arXiv:2407.03606 (v3),
+   https://arxiv.org/abs/2407.03606v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2407_03606.CPCode
 # Probabilistic Analysis of List Decoding for Character-Polynomial Codes
 
 This module formalizes Section 4 of Samin Riasat and Hessam Mahdavifar,
-*Decoding Analog Subspace Codes: Algorithms for Character-Polynomial Codes* (`arXiv:2407.03606v1`,
+*Decoding Analog Subspace Codes: Algorithms for Character-Polynomial Codes* (`arXiv:2407.03606v3`,
 lines 822–1273).
 
 ## Main declarations
@@ -59,20 +59,20 @@ lines 822–1273).
 
 ## Source correspondence
 
-- Specification: `update.tex` (`arXiv:2407.03606v1`), Section 4
+- Specification: `update.tex` (`arXiv:2407.03606v3`), Section 4
   (lines 822–1273): `\label{thm:CPlist}`, `\eqref{eq:bound1}`, `\eqref{eq:mceliece1}`,
   `\eqref{eq:chernoff}`, `\eqref{eq:jensen}`, and lines 1053–1095.
 
 ## Formalization Notes
 
-1. Line 914 (`arXiv:2407.03606v1`): the text states that $t_1, t_2, \dots$ is a bounded
+1. Line 914 (`arXiv:2407.03606v3`): the text states that $t_1, t_2, \dots$ is a bounded
    non-decreasing sequence of positive integers. For $1 \le k \le n$,
    $t_s = n - 1 - \lfloor \sqrt{(k - 1) n (1 + 1 / s)} \rfloor$ can be negative for small $s$
    ($t_1 = -1$ at $n = 4, k = 3, s = 1$, `gsDecodingRadius_four_three_one_neg`) and can stabilize at
    $0$ ($t_1 = -1$ and $t_s \le t_\infty = 0$ for all $s \ge 1$ at $n = 2, k = 2$,
    `gsDecodingRadius_two_two_one_neg`, `gsAsymptoticRadius_two_two`). Truncating via `.toNat`
    preserves monotonicity and stabilization to `(TauCeti.gsAsymptoticRadius n k).toNat`.
-2. `\eqref{eq:bound2}` (`arXiv:2407.03606v1`, lines 962–971): the random-coding heuristic
+2. `\eqref{eq:bound2}` (`arXiv:2407.03606v3`, lines 962–971): the random-coding heuristic
    $\bar{\ell}_{\mathcal{C}}(w, t_s)
      = q^{-1 - \lfloor k / p \rfloor} \bar{\ell}_{\mathcal{C}'}(w, t_s)$
    is used to write $P_{\mathcal{C}}(w, t) \le q^{-1 - \lfloor k / p \rfloor}

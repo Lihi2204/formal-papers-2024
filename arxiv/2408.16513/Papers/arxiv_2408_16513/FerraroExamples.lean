@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blixt, Alejandro Jiménez Cano, Aneta
    Wojnar, "Foliation-generating observers under Lorentz transformations", arXiv:2408.16513
-   (v1), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
+   (v2), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 # Ferraro–Guzmán Local Boost-Rotation in Minkowski Spacetime (Section 4.4.1)
 
 This module formalizes Example 1 (Section 4.4.1) of Blixt, Jiménez Cano, and Wojnar,
-*Foliation-generating observers under Lorentz transformations* (`arXiv:2408.16513v1`), covering the
+*Foliation-generating observers under Lorentz transformations* (`arXiv:2408.16513v2`), covering the
 Ferraro–Guzmán local Lorentz transformation `Λ(χ, α)` on an open chart of 4D Minkowski spacetime,
 its commuting boost-rotation factorization, independence of the observer and foliation condition
 from the local rotation angle `α`, explicit vorticity matrix, and exact foliation criterion
@@ -49,7 +49,7 @@ from the local rotation angle `α`, explicit vorticity matrix, and exact foliati
 
 ## Source correspondence
 
-* `mainv2.tex` (`arXiv:2408.16513v1`), Section 4.4.1 (Example 1,
+* `mainv2.tex` (`arXiv:2408.16513v2`), Section 4.4.1 (Example 1,
   lines 584–613, Eqs. (588), (598), (604), foliation condition `∂_x χ = 0 = ∂_y χ`):
   `ferraroLorentzMatrix`, `ferraroRotMatrix`, `ferraroBoostMatrix`,
   `ferraroLorentzMatrix_eq_boost_mul_rot`, `ferraroBoostMatrix_commute_rotMatrix`,

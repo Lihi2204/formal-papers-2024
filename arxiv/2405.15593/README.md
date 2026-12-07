@@ -1,16 +1,18 @@
-# MicroAdam: Accurate Adaptive Optimization with Low Space Overhead and Provable Convergence (`arXiv:2405.15593v1`)
+# MicroAdam: Accurate Adaptive Optimization with Low Space Overhead and Provable Convergence (`arXiv:2405.15593v2`)
 
-Lean 4 formalization of the mathematical definitions, algorithms, assumptions, intermediate lemmas, convergence theorems, and subspace error-feedback analysis of `arXiv:2405.15593v1`, verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or external megatheorems.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, algorithms, assumptions, intermediate lemmas, convergence theorems, and subspace error-feedback analysis of `arXiv:2405.15593v2`, verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms or external megatheorems.
 
 ## Formalization Notes
 
-All main-body results of `arXiv:2405.15593v1` (`MicroAdam_CameraReady.tex`) — Algorithms 1–3, the optimizer-state memory analysis (§3.2 and Appendix D), Lemma 1, Theorem 1 (`\label{TheoremNonconvexShort}` and `\label{TheoremNonconvex}`), Theorem 2 (`\label{TheoremPLShort}` and `\label{TheoremPL}`), all intermediate Lemmas 2–7 in Appendix E.1, and the GaLore error-feedback subspace analysis in Appendix F — hold as stated and are formalized directly under standard Lean axioms.
+All main-body results of `arXiv:2405.15593v2` (`MicroAdam_CameraReady.tex`) — Algorithms 1–3, the optimizer-state memory analysis (§3.2 and Appendix D), Lemma 1, Theorem 1 (`\label{TheoremNonconvexShort}` and `\label{TheoremNonconvex}`), Theorem 2 (`\label{TheoremPLShort}` and `\label{TheoremPL}`), all intermediate Lemmas 2–7 in Appendix E.1, and the GaLore error-feedback subspace analysis in Appendix F — hold as stated and are formalized directly under standard Lean axioms.
 
-In the supplementary decoupled weight-decay analysis for MicroAdamW in **Appendix E.4** (`\subsection{Non-convex Analysis with Weight Decay}`, `MicroAdam_CameraReady.tex`, lines 1412–1647 of `arXiv:2405.15593v1`), which adapts lemmas from P. Zhou, X. Xie, Z. Lin, and S. Yan, *"Towards understanding convergence and generalization of AdamW"*, IEEE TPAMI, 2024 (`doi:10.1109/TPAMI.2024.3382294`, cited as `\citet{10480574}`), four auxiliary/main inequalities exhibit statement discrepancies due to a flipped momentum-parameter convention and omitted weight-decay drift terms. Each discrepancy is paired below with a compiling counterexample on `EuclideanSpace ℝ (Fin 2)` in [`WeightDecayCounterexamples.lean`](Papers/arxiv_2405_15593/WeightDecayCounterexamples.lean) (satisfying all standing smoothness, compression, oracle, and positive decoupled weight-decay assumptions $0 < \lambda$, $0 < \eta \lambda < 1$) and a sharp amended theorem in [`WeightDecayConvergence.lean`](Papers/arxiv_2405_15593/WeightDecayConvergence.lean).
+In the supplementary decoupled weight-decay analysis for MicroAdamW in **Appendix E.4** (`\subsection{Non-convex Analysis with Weight Decay}`, `MicroAdam_CameraReady.tex`, lines 1412–1647 of `arXiv:2405.15593v2`), which adapts lemmas from P. Zhou, X. Xie, Z. Lin, and S. Yan, *"Towards understanding convergence and generalization of AdamW"*, IEEE TPAMI, 2024 (`doi:10.1109/TPAMI.2024.3382294`, cited as `\citet{10480574}`), four auxiliary/main inequalities exhibit statement discrepancies due to a flipped momentum-parameter convention and omitted weight-decay drift terms. Each discrepancy is paired below with a compiling counterexample on `EuclideanSpace ℝ (Fin 2)` in [`WeightDecayCounterexamples.lean`](Papers/arxiv_2405_15593/WeightDecayCounterexamples.lean) (satisfying all standing smoothness, compression, oracle, and positive decoupled weight-decay assumptions $0 < \lambda$, $0 < \eta \lambda < 1$) and a sharp amended theorem in [`WeightDecayConvergence.lean`](Papers/arxiv_2405_15593/WeightDecayConvergence.lean).
 
 ---
 
-### 1. Momentum-Tracking Lemma (`arXiv:2405.15593v1`, Appendix E.4, lines 1432–1470)
+### 1. Momentum-Tracking Lemma (`arXiv:2405.15593v2`, Appendix E.4, lines 1432–1470)
 
 - **Printed statement (`MicroAdam_CameraReady.tex`, lines 1432–1438)**: For Algorithm 4, which updates the first moment via $m_t = \beta_1 m_{t-1} + (1 - \beta_1)\tilde{g}_t$ (line 1422), the first unnumbered lemma in Appendix E.4 states
   $$\mathbb{E}\bigl[\|m_t - \nabla f(\theta_t)\|^2\bigr] \le \left(1 - \frac{\beta_1}{2}\right)\mathbb{E}\bigl[\|m_{t-1} - \nabla f(\theta_{t-1})\|^2\bigr] + \frac{2}{\beta_1} L^2 \mathbb{E}\bigl[\|\theta_t - \theta_{t-1}\|^2\bigr] + \beta_1 \mathbb{E}\bigl[\|\nabla f(\theta_t) - \tilde{g}_t\|^2\bigr].$$
@@ -20,7 +22,7 @@ In the supplementary decoupled weight-decay analysis for MicroAdamW in **Appendi
 
 ---
 
-### 2. Regularized-Objective Descent Lemma (`arXiv:2405.15593v1`, Appendix E.4, lines 1557–1577)
+### 2. Regularized-Objective Descent Lemma (`arXiv:2405.15593v2`, Appendix E.4, lines 1557–1577)
 
 - **Printed statement (`MicroAdam_CameraReady.tex`, lines 1557–1577, citing `\citet{10480574}`)**: Defines $\widetilde{f}(\theta_t) = f(\theta_t) + \lambda_t \|\theta_t\|_{\widehat{v}_t}^2$ with $\lambda_0 = 0$ and $\lambda_t = \frac{\lambda}{2}\sum_{i=1}^t \bigl(\frac{1 - q}{2}\bigr)^i$ for $t > 0$, assumes $c_1 \le \|\widehat{v}_t\|_\infty < c_2$ without an upper step-size bound on $\eta_t$, and claims
   $$\widetilde{f}(\theta_t) \le \widetilde{f}(\theta_{t-1}) + \frac{\eta_t}{2 c_1}\|\nabla f(\theta_{t-1}) - m_{t-1}\|^2 - \frac{\eta_t}{2 c_2}\|\nabla \widetilde{f}(\theta_{t-1})\|^2 - \frac{\eta_t}{4 c_2}\|u_{t-1}\|^2.$$
@@ -32,7 +34,7 @@ In the supplementary decoupled weight-decay analysis for MicroAdamW in **Appendi
 
 ---
 
-### 3. Preconditioner $\ell^\infty$ Ratio Lemma (`arXiv:2405.15593v1`, Appendix E.4, lines 1579–1585)
+### 3. Preconditioner $\ell^\infty$ Ratio Lemma (`arXiv:2405.15593v2`, Appendix E.4, lines 1579–1585)
 
 - **Printed statement (`MicroAdam_CameraReady.tex`, lines 1579–1585, citing `\citet{10480574}`)**: Assumes $c_{s,\infty} \le \|\tilde{g}_t\|_\infty \le c_\infty$ and claims that for all $p \in (0, 1)$,
   $$\left\|\frac{(v_t + \epsilon)^p}{(v_{t+1} + \epsilon)^p}\right\|_\infty \in [1 - \mu, 1 + \mu], \qquad \mu = \frac{\beta_2 c_\infty^2}{c_{s,\infty}^2 + \epsilon}$$
@@ -43,7 +45,7 @@ In the supplementary decoupled weight-decay analysis for MicroAdamW in **Appendi
 
 ---
 
-### 4. MicroAdamW Non-Convex Convergence Theorem (`arXiv:2405.15593v1`, Appendix E.4, lines 1591–1638)
+### 4. MicroAdamW Non-Convex Convergence Theorem (`arXiv:2405.15593v2`, Appendix E.4, lines 1591–1638)
 
 - **Printed statement (`MicroAdam_CameraReady.tex`, lines 1591–1599)**: Under Assumptions 1–5 with $\Psi_t = \widetilde{f}(\theta_t) + \frac{\eta_t}{2 c_1 \beta_1}\mathbb{E}[\|m_t - \nabla f(\theta_t)\|^2]$ and $\eta_t = \eta \le \frac{\beta_1 c_1}{2 L}\sqrt{\frac{c_1}{2 c_2}}$, claims
   $$\frac{1}{T}\sum_{t=1}^T \|\nabla \widetilde{f}(\theta_{t-1})\|^2 \le \frac{2 c_2}{\eta T}\Psi^0 + \frac{c_2}{c_1}\left(9\left(1 + \frac{(1+\omega)^2 q^2}{(1 - (1+\omega)q)^2}\right)G^2 + 6 G^2 + 3\sigma^2\right).$$
@@ -67,7 +69,7 @@ In the supplementary decoupled weight-decay analysis for MicroAdamW in **Appendi
 - **Title**: *MicroAdam: Accurate Adaptive Optimization with Low Space Overhead and Provable Convergence*
 - **Author(s)**: Ionut-Vlad Modoranu, Mher Safaryan, Grigory Malinovsky, Eldar Kurtic, Thomas Robert, Peter Richtarik, Dan Alistarh
 - **Copyright**: Copyright © 2024 Ionut-Vlad Modoranu, Mher Safaryan, Grigory Malinovsky, Eldar Kurtic, Thomas Robert, Peter Richtarik, Dan Alistarh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.15593 (`arXiv:2405.15593v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2405.15593 (`arXiv:2405.15593v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

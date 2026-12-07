@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Feijie Wu, Xingchen Wang, Yaqing Wang,
    Tianci Liu, Lu Su, Jing Gao, "FIARSE: Model-Heterogeneous Federated Learning via
-   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v1),
+   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v3),
    https://arxiv.org/abs/2407.19389. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Formal disproofs of the un-repaired explicit non-asymptotic convergence bound Th
 (`main/convergence.tex` Section 5, `\label{theo:algo}` Eq. (4) `\label{eq:theorem_main}`,
 upon which Corollary 5.5 `\label{theorem}` Eq. (5) `\label{eq:corollary}` relies;
 `appendix/proof.tex` Appendix C.3 Eqs. (93)–(112)) of `arXiv:2407.19389`
-(`arXiv:2407.19389v1`, documented in `README.md#formalization-notes` Erratum 4) using
+(`arXiv:2407.19389v3`, documented in `README.md#formalization-notes` Erratum 4) using
 global `thresholdMask` submodel operators, together with a concrete non-convex intended-domain
 witness satisfying all hypotheses of the repaired convergence theorem simultaneously.
 

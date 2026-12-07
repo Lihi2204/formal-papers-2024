@@ -1,5 +1,7 @@
 # Global-in-Time Energy Stability Analysis for the ETDRK2 Scheme for the Phase Field Crystal Equation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Global-in-time energy stability analysis for the exponential time differencing Runge-Kutta scheme for the phase field crystal equation*

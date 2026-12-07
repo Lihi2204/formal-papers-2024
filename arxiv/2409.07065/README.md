@@ -1,5 +1,7 @@
 # Fast Simulation of Cellular Automata by Self-Composition (`arXiv:2409.07065`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Joseph Natal and Oleksiy Al-saadi, *Fast Simulation of Cellular Automata by Self-Composition* (`arXiv:2409.07065`), proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, zero `admit`, and zero custom axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of Joseph Natal and Oleksiy Al-saadi, *Fast Sim
 - **Title**: *Fast Simulation of Cellular Automata by Self-Composition*
 - **Author(s)**: Joseph Natal, Oleksiy Al-saadi
 - **Copyright**: Copyright © 2025 Joseph Natal, Oleksiy Al-saadi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.07065 (`arXiv:2409.07065`, version `v3`, updated `2025-11-04`); DOI: https://doi.org/10.25088/ComplexSystems.34.3.259; Published (cs.CC, DOI 10.25088/ComplexSystems.34.3.259)
+- **Source**: https://arxiv.org/abs/2409.07065 (`arXiv:2409.07065v2`, version `v3`, updated `2025-11-04`); DOI: https://doi.org/10.25088/ComplexSystems.34.3.259; Published (cs.CC, DOI 10.25088/ComplexSystems.34.3.259)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization License**: Apache License 2.0 (`Apache-2.0`)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).

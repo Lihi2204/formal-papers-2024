@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Frank Redig and Berend van Tol,
-"Non-equilibrium steady states with a spatial Markov structure", arXiv:2411.11425 (v1),
+"Non-equilibrium steady states with a spatial Markov structure", arXiv:2411.11425 (v2),
 https://arxiv.org/abs/2411.11425. Original paper copyright (c) 2025 Frank Redig and
 Berend van Tol, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -18,7 +18,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Scale-Shift Functional Equations and Separable Homogeneous Kernels
 
 Functional-equation machinery for characterizing ordered Dirichlet densities via joint scale and
-shift invariance (`arXiv:2411.11425v1`, Section 5) under standard Lean axioms:
+shift invariance (`arXiv:2411.11425v2`, Section 5) under standard Lean axioms:
 
 1. **Positive-half-line Cauchy functional equations**: continuous strictly positive solutions on
    $(0, \infty)$ to $\widehat{\lambda}(\alpha + \beta) = \widehat{\lambda}(\alpha)
@@ -72,7 +72,7 @@ shift invariance (`arXiv:2411.11425v1`, Section 5) under standard Lean axioms:
 
 ## Source notes
 
-* In Lemma 5.2 (`\label{lemma:invariance_restriction}`, `arXiv:2411.11425v1`, lines 1170 and 1186),
+* In Lemma 5.2 (`\label{lemma:invariance_restriction}`, `arXiv:2411.11425v2`, lines 1170 and 1186),
   the domain of $\phi$ is written $\mathbb{R}^2 \times \mathbb{R}^2 \to \mathbb{R}$ for a function
   of two real arguments $(x, y) \in \mathbb{R} \times \mathbb{R}$, and the secondary conclusion
   $\widetilde{\lambda}(\gamma) = \gamma^\sigma$ and $\widehat{\lambda} = 1$ requires $\phi$ not to

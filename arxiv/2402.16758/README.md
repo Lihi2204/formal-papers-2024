@@ -1,13 +1,15 @@
 # Globalization of Partial Actions of Ordered Groupoids on Rings (`arXiv:2402.16758`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Wesley G. Lautenschlaeger and Thaísa Tamusiunas, *Globalization of Partial
-Actions of Ordered Groupoids on Rings* (`arXiv:2402.16758v1`, `math.RA`, 2024), proved under
+Actions of Ordered Groupoids on Rings* (`arXiv:2402.16758v2`, `math.RA`, 2024), proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no additional axioms or
 custom megatheorem assumptions (`lake exe axioms --module Papers.arxiv_2402_16758` depends on
 `propext`, `Classical.choice`, and `Quot.sound`).
 
 **Scope and mathematical summary**: All definitions, examples, remarks, lemmas, propositions, and
-theorems in Sections 2–5 of the source paper (`arXiv:2402.16758v1`, `main.tex`) are
+theorems in Sections 2–5 of the source paper (`arXiv:2402.16758v2`, `main.tex`) are
 analyzed and formalized in `namespace Papers.arxiv_2402_16758`:
 - **Verified results**:
   - Preliminaries on partial groupoid actions, partial ordered actions, local units, idempotent
@@ -32,8 +34,7 @@ analyzed and formalized in `namespace Papers.arxiv_2402_16758`:
     uniqueness up to equivalence for inverse semigroup globalizations (the sound parts of Theorem
     5.10), and the associative partial skew inverse semigroup ring $A \ltimes_\alpha S$
     (Subsection 5.2).
-- **Statement repairs and refuted claims** (see [Refuted Key Results](#refuted-key-results) and
-  `## Formalization Notes` for full details):
+- **Statement repairs and refuted claims** (see `## Formalization Notes` for full details):
   - Three local statement discrepancies are repaired with sharp hypotheses and accompanied by
     counterexamples to the unamended statements: Example 3.8 (`[IsDomain R]`), Lemma 4.2 / Lemma
     4.4(ii) (`PreservesIdemInf`), and Definition 5.3 / Remark 5.4(3) / Theorem 5.6(ii)
@@ -49,7 +50,7 @@ analyzed and formalized in `namespace Papers.arxiv_2402_16758`:
 
 This section records statement discrepancies and formalization notes encountered while translating
 Wesley G. Lautenschlaeger and Thaísa Tamusiunas, *Globalization of Partial Actions of Ordered
-Groupoids on Rings* (`arXiv:2402.16758v1`, `main.tex`), into Lean 4
+Groupoids on Rings* (`arXiv:2402.16758v2`, `main.tex`), into Lean 4
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Items 1, 2, and 5 below are local statement discrepancies (repaired with sharp hypotheses and
@@ -311,55 +312,10 @@ are shown not to hold as stated via finite counterexamples paired with non-vacui
 - **Title**: *Globalization of Partial Actions of Ordered Groupoids on Rings*
 - **Author(s)**: Wesley G. Lautenschlaeger, Thaísa Tamusiunas
 - **Copyright**: Copyright © 2024 Wesley G. Lautenschlaeger, Thaísa Tamusiunas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.16758 (`arXiv:2402.16758v1`); arXiv math.RA (2024)
+- **Source**: https://arxiv.org/abs/2402.16758 (`arXiv:2402.16758v2`); arXiv math.RA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Refuted result**: Theorem 4.7 (existence direction, `main.tex:508`, `arXiv:2402.16758v1`) —
-  disproved by
-  `Papers.arxiv_2402_16758.not_forall_exists_isMinimalGlobalization_iff_isUnital` (non-vacuity
-  witness: `Papers.arxiv_2402_16758.nonvacuous_minimalGlobalization_hypotheses`; necessity and
-  uniqueness up to equivalence proved in
-  `Papers.arxiv_2402_16758.isUnital_of_isMinimalGlobalization` and
-  `Papers.arxiv_2402_16758.poActionEquiv_of_isMinimalGlobalization`; see `## Formalization Notes` §3).
-  Downstream results depending on refuted Theorem 4.7: the universal existence direction of Theorem
-  5.10 (`main.tex:812`), which is also directly disproved on inverse semigroups by
-  `Papers.arxiv_2402_16758.not_forall_exists_isISGlobalization_iff_isUnital`.
-- **Refuted result**: Proposition 5.1(iii) (`main.tex:691`, `arXiv:2402.16758v1`) — disproved by
-  `Papers.arxiv_2402_16758.not_forall_embSkewOrdered_injective` (non-vacuity witness:
-  `Papers.arxiv_2402_16758.nonvacuous_skewMorita_hypotheses`; parts (i), (ii), (iv) and corner
-  surjectivity onto the homomorphic image proved in
-  `Papers.arxiv_2402_16758.skewMorita_left_ideal`,
-  `Papers.arxiv_2402_16758.skewMorita_right_ideal`,
-  `Papers.arxiv_2402_16758.skewMorita_full_ideal`, and
-  `Papers.arxiv_2402_16758.embSkewOrdered_range_eq_corner`; see `## Formalization Notes` §4). Downstream
-  results depending on refuted Proposition 5.1(iii): Theorem 5.2 (`main.tex:716`, directly disproved
-  by `Papers.arxiv_2402_16758.not_forall_moritaEquiv_partialSkewOrderedGroupoidRing`) and Theorem
-  5.11 (`main.tex:834`, directly disproved by
-  `Papers.arxiv_2402_16758.not_forall_moritaEquiv_partialSkewInverseSemigroupRing`).
-- **Refuted result**: Theorem 5.2 (`main.tex:716`, `arXiv:2402.16758v1`) — disproved by
-  `Papers.arxiv_2402_16758.not_forall_moritaEquiv_partialSkewOrderedGroupoidRing` (non-vacuity
-  witness: `Papers.arxiv_2402_16758.nonvacuous_skewMorita_hypotheses`; general García–Simón
-  equivalence proved in `Papers.arxiv_2402_16758.IdempotentMoritaContext.categoryEquiv`; see
-  `## Formalization Notes` §4). Downstream results depending on refuted Theorem 5.2: Theorem 5.11
-  (`main.tex:834`), which is also directly disproved on inverse semigroups by
-  `Papers.arxiv_2402_16758.not_forall_moritaEquiv_partialSkewInverseSemigroupRing`.
-- **Refuted result**: Theorem 5.10 (existence direction, `main.tex:812`, `arXiv:2402.16758v1`) —
-  disproved by `Papers.arxiv_2402_16758.not_forall_exists_isISGlobalization_iff_isUnital`
-  (non-vacuity witness: `Papers.arxiv_2402_16758.nonvacuous_isISGlobalization_hypotheses`;
-  necessity and uniqueness up to equivalence proved in
-  `Papers.arxiv_2402_16758.isUnital_of_isISGlobalization` and
-  `Papers.arxiv_2402_16758.isActionEquiv_of_isISGlobalization`; see `## Formalization Notes` §6). Downstream
-  results depending on refuted Theorem 5.10: none (Theorem 5.11 assumes $\beta$ is given as an
-  explicit hypothesis and is directly disproved below).
-- **Refuted result**: Theorem 5.11 (`main.tex:834`, `arXiv:2402.16758v1`) — disproved by
-  `Papers.arxiv_2402_16758.not_forall_moritaEquiv_partialSkewInverseSemigroupRing` (non-vacuity
-  witness: `Papers.arxiv_2402_16758.nonvacuous_skewInverseSemigroupMorita_hypotheses`; see
-  `## Formalization Notes` §7). Downstream results depending on refuted Theorem 5.11: none (concluding theorem of
-  `main.tex`).
 
 ## Module Layout
 

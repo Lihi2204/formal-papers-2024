@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes under standard Lean axioms Section 4.1 (*Discretization and
 Implementation*, lines 474–506) of Wolf, Kindermann, Resmerita, and Vese, *Applications of
-multiscale hierarchical decomposition to blind deconvolution* (`arXiv:2409.08734v1`).
+multiscale hierarchical decomposition to blind deconvolution* (`arXiv:2409.08734v5`).
 
 ## Main declarations
 

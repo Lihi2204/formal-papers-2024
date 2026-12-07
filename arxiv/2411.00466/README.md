@@ -1,11 +1,13 @@
 # Semirigidity and the Enumeration of Nilpotent Semigroups of Index Three
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Semirigidity and the enumeration of nilpotent semigroups of index three*
 - **Author(s)**: Igor Dolinka, D. G. FitzGerald, James D. Mitchell
 - **Copyright**: Copyright © 2025 Igor Dolinka, D. G. FitzGerald, James D. Mitchell (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.00466 (`arXiv:2411.00466v1`); DOI: https://doi.org/10.1007/s00233-025-10608-0; Semigroup Forum Vol. 112 (2026), 24-47
+- **Source**: https://arxiv.org/abs/2411.00466 (`arXiv:2411.00466v2`); DOI: https://doi.org/10.1007/s00233-025-10608-0; Semigroup Forum Vol. 112 (2026), 24-47
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -15,7 +17,7 @@
 This directory contains a complete Lean 4 formalization of the mathematical definitions, lemmas,
 propositions, theorems, corollaries, examples, and theoretical enumeration tables from Igor
 Dolinka, D. G. FitzGerald, and James D. Mitchell, *Semirigidity and the enumeration of nilpotent
-semigroups of index three* (`arXiv:2411.00466v1`, `Semirigid_rev1.tex`).
+semigroups of index three* (`arXiv:2411.00466v2`, `Semirigid_rev1.tex`).
 
 All declarations live strictly inside `namespace Papers.arxiv_2411_00466` and are verified
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional
@@ -88,13 +90,13 @@ Corollary 1.2).
 
 This note documents mathematical discrepancies found in the compiled text of Igor Dolinka,
 D. G. FitzGerald, and James D. Mitchell, *Semirigidity and the enumeration of nilpotent semigroups
-of index three* (`arXiv:2411.00466v1`, `Semirigid_rev1.tex`),
+of index three* (`arXiv:2411.00466v2`, `Semirigid_rev1.tex`),
 together with explicit Lean 4 counterexamples and repaired statements proved under standard Lean
 axioms.
 
 ### 1. Exchanged and Incorrect Values in Example 1 and 3 (even more) (Section 7, line 799)
 
-- **Source statement (`arXiv:2411.00466v1`, `Semirigid_rev1.tex`, line 799)**:
+- **Source statement (`arXiv:2411.00466v2`, `Semirigid_rev1.tex`, line 799)**:
   For $n = 5$ and the list of cycle-type partitions $(1^2, 2^1, 1^3, 1^1 2^1, 3^1)$, line 799
   prints $\delta = 3, 2, 6, 4, 2$ and $\gamma = 3, 2, 3, 3, 1$.
 - **Discrepancy and correction**:
@@ -108,7 +110,7 @@ axioms.
 
 ### 2. Missing Self-Duality Hypothesis on `Q` in Theorem 8.3 (Section 8, lines 848–854)
 
-- **Source statement (`arXiv:2411.00466v1`, `Semirigid_rev1.tex`, lines 848–854)**:
+- **Source statement (`arXiv:2411.00466v2`, `Semirigid_rev1.tex`, lines 848–854)**:
   Theorem 8.3 states that $\pi\tau$-fixed, $\pi^2$-block-fixed partial partitions
   correspond bijectively to triples $(S_Q, Q, R)$ where $Q$ is a total partition of the covered
   regular $\pi^2$-cycles $\mathscr{C}_Q$ such that no associate pair $\{\Gamma, \Gamma\pi\tau\}$
@@ -126,7 +128,7 @@ axioms.
 
 ### 3. Exactness Claim in Proposition 8.7 (Section 8, lines 920–928) and Example 7 (line 1033)
 
-- **Source statement (`arXiv:2411.00466v1`, `Semirigid_rev1.tex`, lines 920–928 and line 1033)**:
+- **Source statement (`arXiv:2411.00466v2`, `Semirigid_rev1.tex`, lines 920–928 and line 1033)**:
   Proposition 8.7 claims that $F(\pi\tau)$ equals the number of *semirigid* fixed
   points of $\pi\tau$ on $\mathscr{P}_k(X \times X)$. Correspondingly, Example 7 (line
   1033) states that $n = 5$ has $50$ equivalence classes of self-dual *semirigid* 3-nilpotent
@@ -148,7 +150,7 @@ axioms.
 
 ### 4. Discrepancies in Table 5 (Section 8, lines 1013–1017)
 
-- **Source statement (`arXiv:2411.00466v1`, `Semirigid_rev1.tex`, lines 1013–1017)**:
+- **Source statement (`arXiv:2411.00466v2`, `Semirigid_rev1.tex`, lines 1013–1017)**:
   Table 5 tabulates integer approximations $b_n$ to the Theorem 8.9 bound, printing
   $2649$ at $n = 6$, $609\,487$ at $n = 7$, and $12\,417\,282\,092\,156\,404\,233$ at $n = 10$.
 - **Discrepancy and verification**:

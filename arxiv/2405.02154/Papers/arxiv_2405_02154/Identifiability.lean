@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roussel Desmond Nzoyem, David A. W. Barton,
    Tom Deakin, "Neural Context Flows for Meta-Learning of Dynamical Systems", arXiv:2405.02154
-   (v1), https://arxiv.org/abs/2405.02154v1. Original paper copyright (c) 2025 the author(s),
+   (v6), https://arxiv.org/abs/2405.02154v6. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,12 +20,12 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
-# Identifiability of Affine Systems (`arXiv:2405.02154v1`)
+# Identifiability of Affine Systems (`arXiv:2405.02154v6`)
 
 This module formalizes the system-identification theory and post-training ordinary least squares
 regression for Neural Context Flows trained with first-order context Taylor expansion in Roussel
 Desmond Nzoyem, David A. W. Barton, and Tom Deakin, *"Neural Context Flows for Meta-Learning of
-Dynamical Systems"* (`arXiv:2405.02154v1`), together with non-vacuity witnesses and counterexamples
+Dynamical Systems"* (`arXiv:2405.02154v6`), together with non-vacuity witnesses and counterexamples
 documenting the full-column-rank and open-neighborhood hypotheses, under standard Lean axioms.
 
 ## Main declarations

@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2401_00367.Defs
-public import Papers.arxiv_2401_00367.SquareTheory
+import Papers.arxiv_2401_00367.SquareTheory
 public import Papers.arxiv_2401_00367.NonSquareTheory
 public import Papers.arxiv_2401_00367.DUS
 
@@ -41,6 +41,8 @@ preprint *Special Stable Matrices and Their Non-square Counterpart* (`arXiv:2401
    - Concrete card-betting payoff example (`witnessCardBettingKappa`,
      `witnessCardBetting_example`).
 2. **Source discrepancy counterexamples**:
+   - Unbounded nonnegative scaling counterexample showing no uniform `ε₀ > 0` exists in
+     Theorem 1 over all unbounded `E ≥ 0` (`errata_thm1_unbounded_uniform_counterexample`).
    - Weak inequality (`≥` vs `>`) and upper-triangular index (`j > i`) counterexamples to the
      column diagonal dominance formula (`errata_def3_weak_ineq`, `errata_def3_index_gt`).
    - Proof-formula counterexamples for zero first channels and omitted scaling factors in the
@@ -70,7 +72,8 @@ preprint *Special Stable Matrices and Their Non-square Counterpart* (`arXiv:2401
   `Papers.«arxiv-2401.00367».witnessIndivOnly_separating_witness`.
 * `Papers.«arxiv-2401.00367».witnessCardBettingKappa`,
   `Papers.«arxiv-2401.00367».witnessCardBetting_example`.
-* `Papers.«arxiv-2401.00367».errata_def3_weak_ineq`,
+* `Papers.«arxiv-2401.00367».errata_thm1_unbounded_uniform_counterexample`,
+  `Papers.«arxiv-2401.00367».errata_def3_weak_ineq`,
   `Papers.«arxiv-2401.00367».errata_def3_index_gt`,
   `Papers.«arxiv-2401.00367».errata_lem3_proof_zero_first_channel`,
   `Papers.«arxiv-2401.00367».errata_lem3_proof_missing_factor`,
@@ -80,15 +83,14 @@ preprint *Special Stable Matrices and Their Non-square Counterpart* (`arXiv:2401
 ## Source correspondence
 
 * `VO2.tex`:
-  - Non-vacuity witnesses for Theorem `1` (`\label{theorem1}`), Lemma `2`
-    (`\label{pailiezuhe_Lemma}`), Lemma `3` (`\label{simul_lemma22a}`), Lemma `4`
-    (`\label{lem2}`), Theorem `2` (`\label{mainreslt}`), and the single-redundant-channel note
-    (lines 470–472).
-  - Counterexamples corresponding to `VO2.tex:239`, `VO2.tex:392–394`, `VO2.tex:436`, and
-    `VO2.tex:447`.
+  - Non-vacuity witnesses for Theorem `1` (`VO2.tex:149–158`), Lemma `2` (`VO2.tex:280–318`),
+    Lemma `3` (`VO2.tex:323–404`), Lemma `4` (`VO2.tex:435–437`), Theorem `2`
+    (`VO2.tex:446–457`), and the single-redundant-channel note (`VO2.tex:470–472`).
+  - Counterexamples corresponding to `VO2.tex:151`, `VO2.tex:239`, `VO2.tex:392–394`,
+    `VO2.tex:436`, and `VO2.tex:447`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix BigOperators
 
@@ -99,7 +101,7 @@ namespace Papers.arxiv_2401_00367
 section NonVacuityWitnesses
 
 /-- Concrete partition `p = ![2, 1]` with `m = 2` output groups and `n = 3` total inputs. -/
-def witnessP : Fin 2 → ℕ := ![2, 1]
+@[expose] def witnessP : Fin 2 → ℕ := ![2, 1]
 
 /-- Positivity of every block size in `witnessP`. -/
 theorem witnessP_pos : ∀ i, 0 < witnessP i := by
@@ -176,21 +178,21 @@ private lemma posDef_diagonal_fin2 {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 
 /-- Non-diagonal `2 × 3` real matrix whose two `2 × 2` squared matrices are distinct symmetric
 positive-stable Metzler matrices. -/
-def witnessNormalMatrix : Matrix (Fin 2) (Fin 3) ℝ :=
+@[expose] def witnessNormalMatrix : Matrix (Fin 2) (Fin 3) ℝ :=
   Matrix.of ![![(4 : ℝ), 5, 1], ![1, 1, 4]]
 
 /-- Coupled upper-triangular Hurwitz state matrix `F` on `Fin 2`. -/
-def witnessPlantF : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def witnessPlantF : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![(-2 : ℝ), 1], ![0, -2]]
 
 /-- Plant output matrix `C` for the coupled `Fin 2` witness plant. -/
-def witnessPlantC : Matrix (Fin 2) (Fin 2) ℝ := 1
+@[expose] def witnessPlantC : Matrix (Fin 2) (Fin 2) ℝ := 1
 
 /-- Plant feedthrough matrix `D` for the coupled `Fin 2` witness plant. -/
-def witnessPlantD : Matrix (Fin 2) (Fin 3) ℝ := 0
+@[expose] def witnessPlantD : Matrix (Fin 2) (Fin 3) ℝ := 0
 
 /-- Plant input matrix `G` chosen so that the steady-state gain equals `witnessNormalMatrix`. -/
-def witnessPlantG : Matrix (Fin 2) (Fin 3) ℝ :=
+@[expose] def witnessPlantG : Matrix (Fin 2) (Fin 3) ℝ :=
   -(witnessPlantF * witnessNormalMatrix)
 
 /-- The coupled upper-triangular matrix `witnessPlantF` is Hurwitz stable (double eigenvalue at
@@ -339,7 +341,7 @@ theorem witnessNormalMatrix_joint_witness :
   exact ⟨hnorm, hmetz, hd, hbal, hsim, hnsd, hdus⟩
 
 /-- Non-symmetric `2 × 2` normal real matrix with negative off-diagonal entry `(1, 0) = -1`. -/
-def witnessNonSymmNormal : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def witnessNonSymmNormal : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![(2 : ℝ), 1], ![-1, 2]]
 
 /-- `witnessNonSymmNormal` is normal, non-Metzler, positive stable, D-stable, and
@@ -374,7 +376,7 @@ theorem witnessNonSymmNormal_witness :
 
 /-- Non-square `2 × 3` matrix with a single redundant input group (`p = ![2, 1]`) separating
 individual from simultaneous Volterra–Lyapunov stability. -/
-def witnessIndivOnlyMatrix : Matrix (Fin 2) (Fin 3) ℝ :=
+@[expose] def witnessIndivOnlyMatrix : Matrix (Fin 2) (Fin 3) ℝ :=
   Matrix.of ![![(1 : ℝ), 1, 1], ![-20, -1, 1]]
 
 private lemma witnessIndivOnly_squared_zero
@@ -495,7 +497,7 @@ theorem witnessIndivOnly_separating_witness :
 
 /-- Concrete ratio function `κ` on partition `witnessP` with `κ 0 0 = 1`, `κ 0 1 = 3`,
 and `κ 1 0 = 1`. -/
-def witnessCardBettingKappa : ∀ i : Fin 2, Fin (witnessP i) → ℝ :=
+@[expose] def witnessCardBettingKappa : ∀ i : Fin 2, Fin (witnessP i) → ℝ :=
   fun i r ↦ if i = 0 ∧ r.1 = 1 then 3 else 1
 
 /-- Concrete card-betting payoff verification on `witnessP` and `witnessCardBettingKappa`. -/
@@ -907,6 +909,172 @@ theorem errata_thm2_existential_any_counterexample :
     have hlt := hpos 0 hchar0
     simp at hlt
   exact ⟨⟨hnorm, hmetz, hd⟩, hnotReal, hnotComplex⟩
+
+/-- A `1 × 1` Hurwitz plant `(F, G, C, D)` with steady-state gain `1` and block-diagonal gain
+`K = 1` satisfies `IsNonSquareDStable` and `IsNonSquareDStableComplex`, yet admits no uniform
+low-gain threshold `ε₀ > 0` across all unbounded nonnegative scalings `E ≥ 0`: for any `ε₀ > 0`,
+choosing `E = 2 / ε₀` and `ε = ε₀ / 2` yields purely imaginary closed-loop eigenvalues `±i`. -/
+theorem errata_thm1_unbounded_uniform_counterexample :
+    let p : Fin 1 → ℕ := ![1]
+    let hsum : ∑ i, p i = 1 := by decide
+    let F : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of ![![(-1 : ℝ)]]
+    let G : Matrix (Fin 1) (Fin 1) ℝ := 1
+    let C : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of ![![(2 : ℝ)]]
+    let D : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of ![![(-1 : ℝ)]]
+    let K : Matrix (Fin 1) (Fin 1) ℝ := 1
+    F.IsHurwitzStable ∧
+      steadyStateGain F G C D = 1 ∧
+      IsNonSquareDStable p hsum (steadyStateGain F G C D) K ∧
+      IsNonSquareDStableComplex p hsum (steadyStateGain F G C D) (K.map (algebraMap ℝ ℂ)) ∧
+      ¬ (∃ ε₀ : ℝ, 0 < ε₀ ∧
+          ∀ (E : Fin 1 → ℝ), (∀ r, 0 ≤ E r) →
+            ∀ (J : Finset (Fin 1)), IsActiveChannels p hsum E J →
+              ∀ ε ∈ Set.Ioo (0 : ℝ) ε₀,
+                (closedLoopPlant F G C D E K J ε).IsHurwitzStable) ∧
+      ¬ (∃ ε₀ : ℝ, 0 < ε₀ ∧
+          ∀ (E : Fin 1 → ℝ), (∀ r, 0 ≤ E r) →
+            ∀ (J : Finset (Fin 1)), IsActiveChannels p hsum E J →
+              ∀ ε ∈ Set.Ioo (0 : ℝ) ε₀,
+                IsHurwitzStableC
+                  (closedLoopPlantComplex F G C D E (K.map (algebraMap ℝ ℂ)) J ε)) := by
+  intro p hsum F G C D K
+  have hF : F.IsHurwitzStable := by
+    rw [Matrix.isHurwitzStable_def]
+    intro z hz
+    have haeval :
+        Polynomial.aeval z F.charpoly = (F.map (algebraMap ℝ ℂ)).charpoly.eval z := by
+      rw [Matrix.charpoly_map, Polynomial.eval_map_algebraMap]
+    rw [haeval, Matrix.eval_charpoly, Matrix.det_unique] at hz
+    simp only [Matrix.sub_apply, Matrix.scalar_apply, Matrix.map_apply, F] at hz
+    have hz' : z + 1 = 0 := by
+      simpa [sub_neg_eq_add] using hz
+    have hz1 : z = -1 := eq_neg_of_add_eq_zero_left hz'
+    rw [hz1]
+    norm_num
+  have hA : steadyStateGain F G C D = 1 := by
+    have hF_neg : F = -1 := by
+      ext i j
+      fin_cases i
+      fin_cases j
+      simp [F]
+    have hF_inv : (-1 : Matrix (Fin 1) (Fin 1) ℝ)⁻¹ = -1 :=
+      Matrix.inv_eq_right_inv (by simp)
+    rw [steadyStateGain_def, hF_neg, hF_inv]
+    ext i j
+    fin_cases i
+    fin_cases j
+    simp [D, C, G]
+    norm_num
+  have hNSD : IsNonSquareDStable p hsum (steadyStateGain F G C D) K := by
+    refine ⟨?_, ?_, ?_⟩
+    · intro i c r hic
+      exact absurd (Subsingleton.elim i c) hic
+    · intro i j
+      fin_cases i
+      fin_cases j
+      norm_num [K]
+    · intro E hE J hJ
+      obtain ⟨j₀, hj₀⟩ := hJ.1
+      have h0 : (0 : Fin 1) ∈ J := by
+        rwa [Fin.eq_zero j₀] at hj₀
+      obtain ⟨r₀, hr₀⟩ := hJ.2 0 h0
+      have hE0 : 0 < E 0 := by
+        simpa [Fin.eq_zero (blockEquiv p hsum ⟨0, r₀⟩)] using hr₀
+      let _ : Unique J := ⟨⟨⟨0, h0⟩⟩, fun x ↦ Subtype.ext (Fin.eq_zero x.1)⟩
+      rw [isPosStable_iff]
+      intro z hz
+      have haeval :
+          Polynomial.aeval z (principalSubmatrix (steadyStateGain F G C D *
+              Matrix.diagonal E * K) J).charpoly =
+            ((principalSubmatrix (steadyStateGain F G C D *
+              Matrix.diagonal E * K) J).map (algebraMap ℝ ℂ)).charpoly.eval z := by
+        rw [Matrix.charpoly_map, Polynomial.eval_map_algebraMap]
+      rw [haeval, Matrix.eval_charpoly, Matrix.det_unique] at hz
+      have hsub :
+          principalSubmatrix (steadyStateGain F G C D * Matrix.diagonal E * K) J
+              default default = E 0 := by
+        rw [hA, Matrix.one_mul, show K = 1 from rfl, Matrix.mul_one, principalSubmatrix_apply]
+        have hdef : (default : J).1 = 0 := Fin.eq_zero _
+        simp [hdef]
+      simp only [Matrix.sub_apply, Matrix.scalar_apply, Matrix.map_apply, hsub,
+        Complex.coe_algebraMap] at hz
+      have hzE : z = (E 0 : ℂ) := sub_eq_zero.1 hz
+      rw [hzE, Complex.ofReal_re]
+      exact hE0
+  have hNSDC :
+      IsNonSquareDStableComplex p hsum (steadyStateGain F G C D) (K.map (algebraMap ℝ ℂ)) :=
+    isNonSquareDStableComplex_map hNSD
+  have hnotC :
+      ¬ (∃ ε₀ : ℝ, 0 < ε₀ ∧
+          ∀ (E : Fin 1 → ℝ), (∀ r, 0 ≤ E r) →
+            ∀ (J : Finset (Fin 1)), IsActiveChannels p hsum E J →
+              ∀ ε ∈ Set.Ioo (0 : ℝ) ε₀,
+                IsHurwitzStableC
+                  (closedLoopPlantComplex F G C D E (K.map (algebraMap ℝ ℂ)) J ε)) := by
+    rintro ⟨ε₀, hε₀, hstab⟩
+    let E : Fin 1 → ℝ := fun _ ↦ 2 / ε₀
+    have hE : ∀ r, 0 ≤ E r := fun _ ↦ by positivity
+    have hAct : IsActiveChannels p hsum E Finset.univ := by
+      refine ⟨Finset.univ_nonempty, fun i _ ↦ ?_⟩
+      fin_cases i
+      refine ⟨⟨0, by decide⟩, ?_⟩
+      change 0 < 2 / ε₀
+      positivity
+    have hε : ε₀ / 2 ∈ Set.Ioo (0 : ℝ) ε₀ := ⟨by linarith, by linarith⟩
+    have hH := hstab E hE Finset.univ hAct (ε₀ / 2) hε
+    let v : (Fin 1 ⊕ (Finset.univ : Finset (Fin 1))) → ℂ := fun x ↦
+      match x with
+      | Sum.inl _ => -((2 : ℂ) / (ε₀ : ℂ))
+      | Sum.inr _ => 1 + Complex.I
+    have hv_ne : v ≠ 0 := by
+      intro hv0
+      have h1 : v (Sum.inr ⟨0, Finset.mem_univ 0⟩) = 0 :=
+        congrFun hv0 (Sum.inr ⟨0, Finset.mem_univ 0⟩)
+      have hre : (1 + Complex.I).re = 0 := by
+        simpa [v] using congrArg Complex.re h1
+      norm_num at hre
+    let _ : Unique (Finset.univ : Finset (Fin 1)) :=
+      ⟨⟨⟨0, Finset.mem_univ 0⟩⟩, fun x ↦ Subtype.ext (Fin.eq_zero x.1)⟩
+    have hmv :
+        closedLoopPlantComplex F G C D E (K.map (algebraMap ℝ ℂ)) Finset.univ (ε₀ / 2) *ᵥ v =
+          Complex.I • v := by
+      rw [closedLoopPlantComplex_def]
+      have h1_eq : ∀ i j : Fin 1, (1 : Matrix (Fin 1) (Fin 1) ℝ) i j = 1 :=
+        fun i j ↦ by rw [Fin.eq_zero i, Fin.eq_zero j, Matrix.one_apply_eq]
+      ext (a | b)
+      · fin_cases a
+        simp only [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Fintype.sum_unique,
+          Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.neg_apply, Matrix.mul_apply,
+          Matrix.submatrix_apply, Matrix.map_apply, id_eq, Matrix.diagonal_apply,
+          Complex.coe_algebraMap, Pi.smul_apply, smul_eq_mul, F, G, K, E, v, h1_eq]
+        norm_num
+        ring
+      · obtain ⟨b0, hb0⟩ := b
+        fin_cases b0
+        simp only [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Fintype.sum_unique,
+          Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂, Matrix.smul_apply,
+          Matrix.neg_apply, Matrix.mul_apply, Matrix.submatrix_apply, Matrix.map_apply, id_eq,
+          Matrix.diagonal_apply, Complex.coe_algebraMap, Pi.smul_apply, smul_eq_mul,
+          C, D, K, E, v, h1_eq]
+        norm_num
+        have hε₀_ne : (ε₀ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hε₀.ne'
+        field_simp
+        ring_nf
+        rw [Complex.I_sq]
+        ring
+    have hlt := (isHurwitzStableC_iff_forall_eigenvector _).1 hH Complex.I v hv_ne hmv
+    simp at hlt
+  have hnotR :
+      ¬ (∃ ε₀ : ℝ, 0 < ε₀ ∧
+          ∀ (E : Fin 1 → ℝ), (∀ r, 0 ≤ E r) →
+            ∀ (J : Finset (Fin 1)), IsActiveChannels p hsum E J →
+              ∀ ε ∈ Set.Ioo (0 : ℝ) ε₀,
+                (closedLoopPlant F G C D E K J ε).IsHurwitzStable) := by
+    rintro ⟨ε₀, hε₀, hstab⟩
+    refine hnotC ⟨ε₀, hε₀, fun E hE J hJ ε hε ↦ ?_⟩
+    rw [← closedLoopPlantComplex_map_eq, isHurwitzStableC_map_iff]
+    exact hstab E hE J hJ ε hε
+  exact ⟨hF, hA, hNSD, hNSDC, hnotR, hnotC⟩
 
 end SourceDiscrepancyCounterexamples
 

@@ -11,8 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2402_10319.PsiLaplace
+public import PaperLib.Analysis.FractionalCalculus.PrabhakarKernel
+public import PaperLib.Analysis.FractionalCalculus.PsiCaputo
+public import PaperLib.Analysis.SpecialFunctions.MittagLeffler
 
+import Papers.arxiv_2402_10319.PsiLaplace
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
@@ -32,7 +35,7 @@ Remark 12, and Section 3.2 of Wanassi and Torres (`arXiv:2402.10319v1`):
 - Exact $\psi$-Caputo differentiation of the forced double-series kernel
   $u \mapsto u^\beta E_{\alpha, \beta, \beta + 1}(-k_1 u^\alpha, -k_2 u^\beta)$ for **all**
   $\alpha, \beta > 0$.
-- Exact equivalence between the double series of Euler Beta integrals in `\eqref{Eq2}`,
+- Exact equivalence between the double series of Euler Beta integrals in Eq. (11),
   the closed-form bivariate Mittag-Leffler double series, and the $\psi$-convolution with
   the two-parameter Mittag-Leffler kernel $E_{\beta, \beta}$.
 
@@ -710,6 +713,23 @@ theorem continuousOn_forcedMittagLefflerKernel {α β : ℝ} (hα : 0 < α) (hβ
         (forcedMittagLefflerKernel_eq_tsum_prabhakarKernel hα hβ k₁ k₂ hu0)
     exact (hcont.continuousAt (isOpen_Ioi.mem_nhds hu0)).continuousWithinAt
 
+/-- Smoothness and exact $r$-th derivative of `forcedMittagLefflerKernel` on $(0, \infty)$:
+$$G_{\alpha, \beta}^{(r)}(k_1, k_2; u) =
+  \sum_{m=0}^\infty (-k_1)^m u^{\alpha m + \beta - r}
+    E_{\beta, \alpha m + \beta + 1 - r}(-k_2 u^\beta).$$ -/
+theorem contDiffOn_and_iteratedDeriv_forcedMittagLefflerKernel {α β : ℝ}
+    (hα : 0 < α) (hβ : 0 < β) (k₁ k₂ : ℝ) (r : ℕ) :
+    ContDiffOn ℝ r (forcedMittagLefflerKernel α β k₁ k₂) (Ioi 0) ∧
+      ∀ u > (0 : ℝ), iteratedDeriv r (forcedMittagLefflerKernel α β k₁ k₂) u =
+        ∑' m : ℕ, (-k₁) ^ m *
+          Real.prabhakarKernel β (α * (m : ℝ) + (β + 1 - (r : ℝ))) (-k₂) 1 u := by
+  have hseries_eq : EqOn (forcedMittagLefflerKernel α β k₁ k₂)
+      (fun w ↦ ∑' m : ℕ, (-k₁) ^ m * Real.prabhakarKernel β (α * (m : ℝ) + (β + 1)) (-k₂) 1 w)
+      (Ioi 0) := fun w hw ↦ forcedMittagLefflerKernel_eq_tsum_prabhakarKernel hα hβ k₁ k₂ hw
+  have htsum := contDiffOn_and_iteratedDeriv_tsum_prabhakarKernel hα hβ k₁ k₂ r (β + 1)
+  refine ⟨htsum.1.congr hseries_eq, fun u hu ↦ ?_⟩
+  rw [(hseries_eq.eventuallyEq_of_mem (isOpen_Ioi.mem_nhds hu)).iteratedDeriv_eq, htsum.2 u hu]
+
 /-- Classical Caputo derivative of `forcedMittagLefflerKernel α β k₁ k₂` on $(0, \infty)$ for
 **all** $\alpha, \beta > 0$:
 $${}^C D_{0^+}^\beta G_{\alpha, \beta}(k_1, k_2; u) =
@@ -1166,7 +1186,7 @@ end ForcedMittagLeffler
 
 section IntegralAndConvolutionEquivalences
 
-/-- **Euler Beta evaluation of each double-series integral term in `\eqref{Eq2}`**: for
+/-- **Euler Beta evaluation of each double-series integral term in Eq. (11)**: for
 $\alpha, \beta > 0$, `IsIncreasingC1On a b ψ`, $t \in [a, b]$, and $n, m \in \mathbb{N}$,
 $$\frac{1}{\Gamma((n+1)\beta) \Gamma(\alpha m + 1)}
   \int_a^t (\psi(t) - \psi(\tau))^{\beta + n\beta - 1} (\psi(\tau) - \psi(a))^{\alpha m}
@@ -1197,7 +1217,7 @@ theorem psiBetaIntegral_term_eq {α β a b t : ℝ} {ψ : ℝ → ℝ}
   rw [mul_inv, mul_comm (Real.Gamma (((n : ℝ) + 1) * β))⁻¹, mul_assoc, hrew]
   field_simp [hG1]
 
-/-- **Equivalence of the double series of integrals in `\eqref{Eq2}` and the forced bivariate
+/-- **Equivalence of the double series of integrals in Eq. (11) and the forced bivariate
 Mittag-Leffler kernel**: for $\alpha, \beta > 0$, `IsIncreasingC1On a b ψ`, and $t \in [a, b]$,
 $$\sum_{n=0}^\infty \sum_{m=0}^\infty
   \frac{(-k_2)^n (-k_1)^m}{\Gamma((n+1)\beta) \Gamma(\alpha m + 1)}
@@ -1239,7 +1259,7 @@ theorem doubleSeries_integral_eq_forcedMittagLefflerKernel {α β a b t : ℝ} {
       show β + α * (m : ℝ) + β * (n : ℝ) + 1 = α * (m : ℝ) + β * (n : ℝ) + (β + 1) by ring]
     ring
 
-/-- **Convolution representation (Remark `\ref{rm:ref01}` / repaired `\eqref{eq:B:alternat}`)**:
+/-- **Convolution representation (Remark 12 / repaired Eq. (12))**:
 for $\alpha, \beta > 0$, `IsIncreasingC1On a b ψ`, and $t \in [a, b]$,
 $$\int_a^t (\psi(t) - \psi(\tau))^{\beta - 1} E_{\beta, \beta}(-k_2 (\psi(t) - \psi(\tau))^\beta)
     E_\alpha(-k_1 (\psi(\tau) - \psi(a))^\alpha) \psi'(\tau)\,d\tau

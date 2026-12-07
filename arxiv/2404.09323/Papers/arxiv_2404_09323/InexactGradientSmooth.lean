@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xuejian Li, John R. Singler, Xiaoming He,
    "Incremental data compression for PDE-constrained optimization with a data assimilation
-   application", arXiv:2404.09323, https://arxiv.org/abs/2404.09323. Original paper copyright
+   application", arXiv:2404.09323v3, https://arxiv.org/abs/2404.09323v3. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,10 +19,10 @@ public import Mathlib.Analysis.Convex.Strong
 /-!
 # Inexact Gradient Iteration, Smoothness, PL Bridges, and Convex Convergence
 
-Formalization of the optimization preliminaries and convex convergence rate (`\label{ie4}`,
-`\label{cov}`, `\label{Lcondition}`, `\label{covv}`, `\label{thm4}`, `\label{PL}`, `\label{SC}`)
+Formalization of the optimization preliminaries and convex convergence rate (eq. (51),
+Lemma 9, Definition 4, Lemma 10, Theorem 11, Definition 5, Definition 6)
 from Section 4.3 of Xuejian Li, John R. Singler, and Xiaoming He, "Incremental data compression
-for PDE-constrained optimization with a data assimilation application" (`arXiv:2404.09323`).
+for PDE-constrained optimization with a data assimilation application" (`arXiv:2404.09323v3`).
 
 ## Main declarations
 
@@ -38,22 +38,21 @@ for PDE-constrained optimization with a data assimilation application" (`arXiv:2
   `inexactGrad_convex_rate`: strict descent and sublinear `O(1 / k)` convex rate.
 * `Papers.arxiv_2404_09323.InexactGradient.counterexample_lemma_cov_reversed`,
   `counterexample_literal_PL_forces_const`:
-  sharpness counterexamples for `\label{cov}` and `\label{PL}`.
+  sharpness counterexamples for Lemma 9 and Definition 5.
 
 ## Source correspondence
 
-From `sn-article.tex`: `\label{ie4}`, `\label{cov}`
-(`\label{covex}`), `\label{Lcondition}`, `\label{covv}` (`\label{gradientbound}`), `\label{thm4}`
-(`\label{K0}`), `\label{PL}`, and `\label{SC}`.
+From `sn-article.tex`: eq. (51), Lemma 9 (eq. (52)), Definition 4 (eq. (53)), Lemma 10 (eq. (54)),
+Theorem 11 (eq. (55)), Definition 5 (eq. (70)), and Definition 6 (eq. (71)).
 
 ## Formalization notes
 
-* `\label{cov}` (`\label{covex}`): reversed inequality `≤` (repaired in `convex_first_order_ge`).
-* `\label{PL}`: `J(y)` instead of `J(x)` on the LHS (counterexample
+* Lemma 9 (eq. (52)): reversed inequality `≤` (repaired in `convex_first_order_ge`).
+* Definition 5 (eq. (70)): `J(y)` instead of `J(x)` on the LHS (counterexample
   `counterexample_literal_PL_forces_const`; bridged to `TauCeti.IsPolyakLojasiewicz`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -97,7 +96,7 @@ section Iteration
 variable {X : Type*} [AddCommGroup X] [Module ℝ X]
 
 /-- Inexact gradient iteration `x_{i + 1} = x_i - κ • (g x_i + ξ i)` starting from `x₀`. -/
-def inexactGradIter (g : X → X) (κ : ℝ) (ξ : ℕ → X) (x₀ : X) : ℕ → X :=
+@[expose] def inexactGradIter (g : X → X) (κ : ℝ) (ξ : ℕ → X) (x₀ : X) : ℕ → X :=
   Nat.rec x₀ fun i x ↦ x - κ • (g x + ξ i)
 
 /-- Defining formula for `inexactGradIter`. -/
@@ -120,7 +119,8 @@ end Iteration
 section PolyakLojasiewiczBridges
 
 /-- Equivalence between `TauCeti.IsPolyakLojasiewicz μ (sInf (range J)) J g` and the paper's
-`\label{PL}` inequality `J x - sInf (range J) ≤ (1 / (2 * μ)) * ‖g x‖ ^ 2` when bounded below. -/
+Definition 5 (eq. (70)) inequality `J x - sInf (range J) ≤ (1 / (2 * μ)) * ‖g x‖ ^ 2` when bounded
+below. -/
 theorem tauCeti_isPolyakLojasiewicz_sInf_iff {X : Type*} [NormedAddCommGroup X]
     {μ : ℝ} {J : X → ℝ} {g : X → X} (hbdd : BddBelow (range J)) :
     TauCeti.IsPolyakLojasiewicz μ (sInf (range J)) J g ↔
@@ -150,7 +150,7 @@ section SmoothAndStrongDef
 variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]
 
 /-- The `L`-descent quadratic upper bound condition for `J` with gradient field `g`. -/
-def IsLDescent (L : ℝ) (J : X → ℝ) (g : X → X) : Prop :=
+@[expose] def IsLDescent (L : ℝ) (J : X → ℝ) (g : X → X) : Prop :=
   ∀ x y : X, J y ≤ J x + ⟪g x, y - x⟫_ℝ + (L / 2) * ‖y - x‖ ^ 2
 
 /-- Defining condition for `IsLDescent`. -/
@@ -167,7 +167,7 @@ theorem isLDescent_of_hasLipschitzGrad {L : ℝ} {J : X → ℝ} {g : X → X}
   fun x y ↦ h.apply_le_add_inner_add_div_norm_sq x y
 
 /-- First-order `μ`-strong convexity condition for `J` with gradient field `g`. -/
-def IsStronglyConvex (μ : ℝ) (J : X → ℝ) (g : X → X) : Prop :=
+@[expose] def IsStronglyConvex (μ : ℝ) (J : X → ℝ) (g : X → X) : Prop :=
   0 < μ ∧ ∀ x y : X, J x + ⟪g x, y - x⟫_ℝ + (μ / 2) * ‖y - x‖ ^ 2 ≤ J y
 
 /-- Defining condition for `IsStronglyConvex`. -/

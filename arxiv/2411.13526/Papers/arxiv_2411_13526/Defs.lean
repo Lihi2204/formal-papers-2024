@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrian Barquero-Sanchez, Jimmy Calvo-Monge,
-   "The density and distribution of CM elliptic curves over Q", arXiv:2411.13526,
-   https://arxiv.org/abs/2411.13526, DOI: https://doi.org/10.1016/j.jmaa.2024.129192. Original
-   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   "The density and distribution of CM elliptic curves over Q", arXiv:2411.13526v1,
+   https://arxiv.org/abs/2411.13526v1, DOI: https://doi.org/10.1016/j.jmaa.2024.129192. Original
+   paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.IntervalCases
 Foundational definitions, canonical $\mathbb{Q}$-isomorphism representatives, naive-height box
 characterizations, natural and relative density predicates, and fixed-$j$ and geometric-CM
 subfamilies for Adrian Barquero-Sanchez and Jimmy Calvo-Monge, *The density and distribution of CM
-elliptic curves over $\mathbb{Q}$* (`arXiv:2411.13526`,
+elliptic curves over $\mathbb{Q}$* (`arXiv:2411.13526v1`,
 `Densities.tex`, Section 1).
 
 ## Main declarations
@@ -81,14 +81,14 @@ elliptic curves over $\mathbb{Q}$* (`arXiv:2411.13526`,
 
 ## Source correspondence
 
-Coverage of `Densities.tex` (`arXiv:2411.13526`), Section 1:
+Coverage of `Densities.tex` (`arXiv:2411.13526v1`), Section 1:
 - Minimal-pair short Weierstrass family $\mathcal{E}$ and unique $\mathbb{Q}$-isomorphism
   representatives (`line 269`): `Papers.arxiv_2411_13526.minimalShortCurves`,
   `Papers.arxiv_2411_13526.shortCurve_mem_minimalShortCurves_iff`,
   `Papers.arxiv_2411_13526.existsUnique_minimalShortCurves_variableChange`,
   `Papers.arxiv_2411_13526.naiveHeight_baseChange_eq_shortEquationHeight`.
-- Naive height, rectangular box bounds (`lines 273–275, 582`, `\label{eq:AB-bounds}`), bounded
-  family $\mathcal{E}(X)$, and first row of `\label{table:natural-density-cm-elliptic-curves}`
+- Naive height, rectangular box bounds (`lines 273–275, 582`, Eq. `(2.20)`), bounded
+  family $\mathcal{E}(X)$, and first row of Table 1
   (`line 298`): `Papers.arxiv_2411_13526.shortEquationHeight_shortCurve_le_iff`,
   `Papers.arxiv_2411_13526.minimalShortCurvesLe`,
   `Papers.arxiv_2411_13526.finite_minimalShortCurvesLe`,
@@ -100,7 +100,7 @@ Coverage of `Densities.tex` (`arXiv:2411.13526`), Section 1:
 - Natural and relative density (`lines 277–280`): `Papers.arxiv_2411_13526.HasNaturalDensityIn`,
   `Papers.arxiv_2411_13526.HasCurveNaturalDensity`.
 - CM curve family $\mathcal{E}^{\mathrm{cm}}$ (`lines 286–288`) and fixed-$j$ subfamilies
-  $\mathcal{E}_j$, $\mathcal{E}_j(X)$ (`\label{def:E_j}`, `lines 416–436`):
+  $\mathcal{E}_j$, $\mathcal{E}_j(X)$ (Eq. `(1.5)`, `lines 416–436`):
   `Papers.arxiv_2411_13526.cmMinimalShortCurves`,
   `Papers.arxiv_2411_13526.cmMinimalShortCurvesLe`,
   `Papers.arxiv_2411_13526.minimalShortCurvesOfJ`,

@@ -66,7 +66,7 @@ $\sup_{t \in [0, T]} \mathbb{E}[|x^* - X_{\alpha,\beta}(\rho_t^X)| +
 `hB_X` and `hB_Y` on $B_r(x^*)$ used pointwise in the appendix proof.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Filter Set TauCeti TauCeti.Probability
 open scoped BigOperators ENNReal NNReal Topology

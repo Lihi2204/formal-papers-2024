@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antoine Aspeel, Necmiye Ozay, "A Simulation
-   Preorder for Koopman-like Lifted Control Systems", arXiv:2401.14909 (v1),
+   Preorder for Koopman-like Lifted Control Systems", arXiv:2401.14909 (v2),
    https://arxiv.org/abs/2401.14909. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2401_14909.AffineComparison
 
 Formalizes Appendix A (`\label{appendix:vertexEnumeration}`, lines 443–466) of Antoine Aspeel and
 Necmiye Ozay, *A Simulation Preorder for Koopman-like Lifted Control Systems*
-(`arXiv:2401.14909v1`):
+(`arXiv:2401.14909v2`):
 
 1. **Vertex enumeration characterization of condition (10c)**
    (lines 444–461): when $\mathcal{X} = \mathrm{conv}(V_{\mathcal{X}})$,
@@ -62,7 +62,7 @@ Necmiye Ozay, *A Simulation Preorder for Koopman-like Lifted Control Systems*
 
 ## Source correspondence
 
-In `arxiv_v2.tex` (`arXiv:2401.14909v1`):
+In `arxiv_v2.tex` (`arXiv:2401.14909v2`):
 - Appendix A, bilinear vertex constraints for
   `\eqref{eq:order:affine:dyn:x}` (lines 443–461):
   `linear_minkowski_convexHull_subset_iff`, `VertexEnumerationCond`,

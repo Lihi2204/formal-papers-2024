@@ -28,34 +28,35 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the Divide and Allocate (`D&A`) and resource-constrained (`D&A_Real`)
 multi-core query allocation models, Algorithm 1–2 feasibility links to Problem 1 (imported from
-`Papers.«arxiv-2407.00068».ProblemAndSampleSize`), the deterministic core lower bound of Lemma 1,
+`Papers.arxiv_2407_00068.ProblemAndSampleSize`), the deterministic core lower bound of Lemma 1,
 and scaling-factor monotonicity from `arXiv:2407.00068v1` (*D&A: Resource Optimisation in
 Personalised PageRank Computations Using Multi-Core Machines* by Kai Siong Yow and Chunbo Li).
 
 ## Main declarations
 
-* `Papers.«arxiv-2407.00068».sampleMaxTime`, `Papers.«arxiv-2407.00068».daSlotCount`,
-  `Papers.«arxiv-2407.00068».daSlotCores`, `Papers.«arxiv-2407.00068».daTotalCores`,
-  `Papers.«arxiv-2407.00068».daCoreMaxTime`, `Papers.«arxiv-2407.00068».daAlgorithm`,
-  `Papers.«arxiv-2407.00068».daAlgorithm_terminates_of_slot_times_le_sampleMaxTime`, and
-  `Papers.«arxiv-2407.00068».exists_isFeasibleCoreAllocation_of_daAlgorithm`: The `D&A` parallel
+* `Papers.arxiv_2407_00068.sampleMaxTime`, `Papers.arxiv_2407_00068.daSlotCount`,
+  `Papers.arxiv_2407_00068.daSlotCores`, `Papers.arxiv_2407_00068.daTotalCores`,
+  `Papers.arxiv_2407_00068.daCoreMaxTime`, `Papers.arxiv_2407_00068.daAlgorithm`,
+  `Papers.arxiv_2407_00068.daAlgorithm_terminates_of_slot_times_le_sampleMaxTime`, and
+  `Papers.arxiv_2407_00068.exists_isFeasibleCoreAllocation_of_daAlgorithm`: The `D&A` parallel
   preprocessing and slot-allocation quantities from Algorithm 1 and Figure 1, linked directly to
   Problem 1 feasibility.
-* `Papers.«arxiv-2407.00068».daSlotCores_ge_remaining_mul_ratio`: Equation (3) in the proof of
+* `Papers.arxiv_2407_00068.daSlotCores_ge_remaining_mul_ratio`: Equation (3) in the proof of
   Lemma 1, $k \ge (\mathcal{X} - s) \frac{t_{\max}}{\mathcal{T} - t_{\max}}$.
-* `Papers.«arxiv-2407.00068».lemma_bound_c_of_sample_le_slotCores`,
-  `Papers.«arxiv-2407.00068».lemma_bound_c_totalCores`,
-  `Papers.«arxiv-2407.00068».lemma_bound_c_worstCase_schedule`, and
-  `Papers.«arxiv-2407.00068».lemma_bound_c_worstCase_minCoreCount`: Lemma 1 and Equation (4)
+* `Papers.arxiv_2407_00068.lemma_bound_c_of_sample_le_slotCores`,
+  `Papers.arxiv_2407_00068.lemma_bound_c_totalCores`,
+  `Papers.arxiv_2407_00068.lemma_bound_c_worstCase_schedule`, and
+  `Papers.arxiv_2407_00068.lemma_bound_c_worstCase_minCoreCount`: Lemma 1 and Equation (4)
   establishing the core lower bound $\frac{\mathcal{X} \cdot t_{\max}}{\mathcal{T}}$ under the
   standing regime $s \le k$ of Algorithm 1, for total Algorithm 1 cores $\max(s, k)$, and for
   general parallel schedules and minimum feasible core counts when each query takes at least
   $t_{\max}$.
-* `Papers.«arxiv-2407.00068».daRealSlotCount`, `Papers.«arxiv-2407.00068».daRealSlotCores`,
-  `Papers.«arxiv-2407.00068».daRealAlgorithm`,
-  `Papers.«arxiv-2407.00068».daRealAlgorithm_eq_none_of_lt_ceil_lowerBound`,
-  `Papers.«arxiv-2407.00068».daRealAlgorithm_terminates_of_slot_times_le_sampleAvgTime`,
-  `Papers.«arxiv-2407.00068».exists_isFeasibleCoreAllocation_of_daRealAlgorithm`, and
+* `Papers.arxiv_2407_00068.daRealSlotCount`, `Papers.arxiv_2407_00068.daRealSlotCores`,
+  `Papers.arxiv_2407_00068.daRealAlgorithm`,
+  `Papers.arxiv_2407_00068.daRealAlgorithm_eq_none_of_lt_ceil_lowerBound`,
+  `Papers.arxiv_2407_00068.daRealAlgorithm_terminates_of_slot_times_le_sampleAvgTime`,
+  `Papers.arxiv_2407_00068.exists_isFeasibleCoreAllocation_of_daRealAlgorithm`,
+  `Papers.arxiv_2407_00068.exists_isFeasibleCoreAllocation_of_daRealAlgorithm_one`, and
   scaling-factor monotonicity theorems for Algorithm 2 (`D&A_Real`).
 
 ## Source correspondence
@@ -79,8 +80,9 @@ Personalised PageRank Computations Using Multi-Core Machines* by Kai Siong Yow a
   `daRealSlotCount`, `daRealSlotCores`, `daRealAlgorithm`, `daRealSlotCount_duration_le`,
   `daRealSlotCount_pos`, `daRealSlotCores_pos`, `daRealAlgorithm_eq_none_of_lt_ceil_lowerBound`,
   `daRealAlgorithm_terminates_of_slot_times_le_sampleAvgTime`,
-  `exists_isFeasibleCoreAllocation_of_daRealAlgorithm`, `daRealSlotCount_mono_scaling`,
-  `daRealSlotCores_anti_scaling`.
+  `exists_isFeasibleCoreAllocation_of_daRealAlgorithm`,
+  `exists_isFeasibleCoreAllocation_of_daRealAlgorithm_one`,
+  `daRealSlotCount_mono_scaling`, `daRealSlotCores_anti_scaling`.
 
 ## Formalization notes
 
@@ -96,7 +98,7 @@ the slot width $k$ alone can be strictly smaller than $\frac{\mathcal{X} \cdot t
 schedule outside Algorithm 1 where non-sample queries take strictly less than $t_{\max}$, the
 minimum feasible core count `IsMinFeasibleCoreCount` can be strictly smaller than
 $\frac{\mathcal{X} \cdot t_{\max}}{\mathcal{T}}$ even when all Algorithm 1 standing assumptions
-hold (`lemma_bound_c_general_schedule_lt_counterexample`). See `Papers/arxiv-2407.00068/README.md`.
+hold (`lemma_bound_c_general_schedule_lt_counterexample`). See `README.md`.
 -/
 
 public section
@@ -796,12 +798,88 @@ theorem daRealAlgorithm_terminates_of_slot_times_le_sampleAvgTime {X s CMax : �
   rw [daRealAlgorithm, ite_eq_right_iff.mpr fun h ↦ (not_lt.mpr hcap h).elim,
     ite_eq_left_iff.mpr fun h ↦ (h ⟨hell, hpre_dT.trans hdT⟩).elim, daRealSlotCores]
 
-/-- Problem 1 feasibility link for Algorithm 2 (`alg:minimum_cores_practical`) in the $c = 1$
-serial-preprocessing setting (Section III.A, line 232; Section IV.A, line 305): if `D&A_Real`
-returns `some k` for an assignment `remAssign` of the $\mathcal{X} - s$ remaining queries to $k$
-cores, then scheduling all $s$ sample queries serially on core $0$ and the remaining queries via
-`remAssign` yields a feasible $k$-core schedule completing within deadline $\mathcal{T}$. -/
-theorem exists_isFeasibleCoreAllocation_of_daRealAlgorithm {X s CMax : ℕ} (hs : 0 < s)
+/-- Problem 1 feasibility link for Algorithm 2 (`alg:minimum_cores_practical`) with $c > 0$
+preprocessing cores (Lines 1–12): if `D&A_Real` returns `some k` for an assignment
+`remAssign : Fin (X - s) → Fin k` of the $\mathcal{X} - s$ remaining queries to $k$ cores (using
+$t_{\mathrm{pre}} = \sum_{i=1}^s t_i$ and $t_{\mathrm{avg}} = \frac{c \cdot t_{\mathrm{pre}}}{s}$
+from Line 2), then scheduling the $s$ sample queries across the $c$ preprocessing cores and the
+remaining queries via `remAssign` yields a feasible `max c k`-core schedule within deadline
+$\mathcal{T}$ (and hence a feasible $k$-core schedule whenever $c \le k$). -/
+theorem exists_isFeasibleCoreAllocation_of_daRealAlgorithm {X s c CMax : ℕ} (hs : 0 < s)
+    (hsX : s < X) (hc : 0 < c) (queryTime : Fin X → ℝ)
+    (hq_nonneg : ∀ i : Fin X, 0 ≤ queryTime i) (T d : ℝ) :
+    let sampleTime : Fin s → ℝ := fun i ↦ queryTime ⟨i.val, lt_trans i.isLt hsX⟩
+    let tMax := sampleMaxTime hs sampleTime
+    let tPre := samplePreprocessTime sampleTime
+    let tAvg := sampleAvgTime c sampleTime
+    let ell := daRealSlotCount T d tPre tAvg
+    let k := daRealSlotCores X s T d tPre tAvg
+    ∀ (hell : 0 < ell) (remAssign : Fin (X - s) → Fin k),
+      daRealAlgorithm X s CMax T d tMax tPre tAvg
+        (daCoreMaxTime (daRealSlotCores_pos hsX hell) fun j ↦
+          ∑ r ∈ Finset.univ.filter (fun r : Fin (X - s) ↦ remAssign r = j),
+            queryTime ⟨s + r.val, by omega⟩) = some k →
+      (∃ assign : Fin X → Fin (max c k), IsFeasibleCoreAllocation assign queryTime T) ∧
+      (c ≤ k → ∃ assign : Fin X → Fin k, IsFeasibleCoreAllocation assign queryTime T) := by
+  intro sampleTime tMax tPre tAvg ell k hell remAssign hda
+  set hk : 0 < k := daRealSlotCores_pos hsX hell
+  set coreTime : Fin k → ℝ := fun j ↦
+    ∑ r ∈ Finset.univ.filter (fun r : Fin (X - s) ↦ remAssign r = j),
+      queryTime ⟨s + r.val, by omega⟩
+  have htot : tPre + daCoreMaxTime hk coreTime ≤ T := by
+    rw [daRealAlgorithm] at hda
+    by_cases h1 : CMax < ⌈daRealLowerBound X T tMax⌉₊
+    · rw [ite_eq_left_iff.mpr fun h ↦ (h h1).elim] at hda; cases hda
+    · rw [ite_eq_right_iff.mpr fun h ↦ (h1 h).elim] at hda
+      by_contra hnot
+      rw [ite_eq_right_iff.mpr fun h ↦ (hnot h.2).elim] at hda; cases hda
+  let assign : Fin X → Fin (max c k) := fun i ↦
+    if _hi : i.val < s then
+      ⟨i.val % c, lt_of_lt_of_le (Nat.mod_lt _ hc) (le_max_left _ _)⟩
+    else
+      ⟨(remAssign ⟨i.val - s, by omega⟩).val,
+        lt_of_lt_of_le (remAssign _).isLt (le_max_right _ _)⟩
+  have hfeas : IsFeasibleCoreAllocation assign queryTime T := by
+    refine (isFeasibleCoreAllocation_def _ _ _).mpr
+      ⟨lt_of_lt_of_le hc (le_max_left _ _), fun j ↦ ?_⟩
+    rw [sum_filter_split_lt hsX.le queryTime (fun i ↦ assign i = j)]
+    have hsample_le :
+        (∑ i ∈ Finset.univ.filter
+            (fun i : Fin s ↦ assign ⟨i.val, lt_of_lt_of_le i.isLt hsX.le⟩ = j),
+          queryTime ⟨i.val, lt_of_lt_of_le i.isLt hsX.le⟩) ≤ tPre :=
+      Finset.sum_le_univ_sum_of_nonneg fun i ↦ hq_nonneg ⟨i.val, lt_of_lt_of_le i.isLt hsX.le⟩
+    have hrem_le :
+        (∑ r ∈ Finset.univ.filter (fun r : Fin (X - s) ↦ assign ⟨s + r.val, by omega⟩ = j),
+          queryTime ⟨s + r.val, by omega⟩) ≤ daCoreMaxTime hk coreTime := by
+      by_cases hjk : j.val < k
+      · have hfilt :
+            Finset.univ.filter (fun r : Fin (X - s) ↦ assign ⟨s + r.val, by omega⟩ = j) =
+              Finset.univ.filter (fun r : Fin (X - s) ↦ remAssign r = ⟨j.val, hjk⟩) := by
+          ext r; simp [assign, Fin.ext_iff]
+        rw [hfilt]; exact le_daCoreMaxTime hk coreTime ⟨j.val, hjk⟩
+      · have hfilt :
+            Finset.univ.filter (fun r : Fin (X - s) ↦ assign ⟨s + r.val, by omega⟩ = j) = ∅ := by
+          ext r; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty,
+            iff_false]
+          intro h; have hv := congrArg Fin.val h
+          simp only [assign, not_lt.mpr (Nat.le_add_right s r.val), ↓reduceDIte] at hv
+          exact hjk (hv ▸ (remAssign _).isLt)
+        rw [hfilt, Finset.sum_empty]
+        exact (Finset.sum_nonneg fun r _ ↦ hq_nonneg _).trans (le_daCoreMaxTime hk coreTime ⟨0, hk⟩)
+    linarith
+  refine ⟨⟨assign, hfeas⟩, fun hck ↦ ?_⟩
+  have hmax_eq : max c k = k := max_eq_right hck
+  obtain ⟨_, hload⟩ := (isFeasibleCoreAllocation_def _ _ _).mp hfeas
+  refine ⟨fun i ↦ ⟨(assign i).val, lt_of_lt_of_eq (assign i).isLt hmax_eq⟩,
+    (isFeasibleCoreAllocation_def _ _ _).mpr ⟨hk, fun j ↦ ?_⟩⟩
+  convert hload ⟨j.val, lt_of_lt_of_eq j.isLt hmax_eq.symm⟩ using 2
+  ext i; simp [Fin.ext_iff]
+
+/-- Specialization of `exists_isFeasibleCoreAllocation_of_daRealAlgorithm` to the $c = 1$
+serial-preprocessing setting used in Section III.A (line 232) and Section IV.A (line 305): since
+$1 \le k$, Algorithm 2 returning `some k` yields a feasible $k$-core schedule completing within
+deadline $\mathcal{T}$. -/
+theorem exists_isFeasibleCoreAllocation_of_daRealAlgorithm_one {X s CMax : ℕ} (hs : 0 < s)
     (hsX : s < X) (queryTime : Fin X → ℝ) (hq_nonneg : ∀ i : Fin X, 0 ≤ queryTime i)
     (T d : ℝ) :
     let sampleTime : Fin s → ℝ := fun i ↦ queryTime ⟨i.val, lt_trans i.isLt hsX⟩
@@ -817,31 +895,9 @@ theorem exists_isFeasibleCoreAllocation_of_daRealAlgorithm {X s CMax : ℕ} (hs 
             queryTime ⟨s + r.val, by omega⟩) = some k →
       ∃ assign : Fin X → Fin k, IsFeasibleCoreAllocation assign queryTime T := by
   intro sampleTime tMax tPre tAvg ell k hell remAssign hda
-  set hk : 0 < k := daRealSlotCores_pos hsX hell
-  set coreTime : Fin k → ℝ := fun j ↦
-    ∑ r ∈ Finset.univ.filter (fun r : Fin (X - s) ↦ remAssign r = j),
-      queryTime ⟨s + r.val, by omega⟩
-  have htot : tPre + daCoreMaxTime hk coreTime ≤ T := by
-    rw [daRealAlgorithm] at hda
-    by_cases h1 : CMax < ⌈daRealLowerBound X T tMax⌉₊
-    · rw [ite_eq_left_iff.mpr fun h ↦ (h h1).elim] at hda; cases hda
-    · rw [ite_eq_right_iff.mpr fun h ↦ (h1 h).elim] at hda
-      by_contra hnot
-      rw [ite_eq_right_iff.mpr fun h ↦ (hnot h.2).elim] at hda; cases hda
-  let assign : Fin X → Fin k := fun i ↦
-    if i.val < s then ⟨0, hk⟩ else remAssign ⟨i.val - s, by omega⟩
-  refine ⟨assign, (isFeasibleCoreAllocation_def _ _ _).mpr ⟨hk, fun j ↦ ?_⟩⟩
-  rw [sum_filter_split_lt hsX.le queryTime (fun i ↦ assign i = j)]
-  have hsample_le :
-      (∑ i ∈ Finset.univ.filter (fun i : Fin s ↦ assign ⟨i.val, lt_of_lt_of_le i.isLt hsX.le⟩ = j),
-        queryTime ⟨i.val, lt_of_lt_of_le i.isLt hsX.le⟩) ≤ tPre :=
-    Finset.sum_le_univ_sum_of_nonneg fun i ↦ hq_nonneg ⟨i.val, lt_of_lt_of_le i.isLt hsX.le⟩
-  have hrem_eq :
-      Finset.univ.filter (fun r : Fin (X - s) ↦ assign ⟨s + r.val, by omega⟩ = j) =
-        Finset.univ.filter (fun r : Fin (X - s) ↦ remAssign r = j) := by
-    ext r; simp [assign]
-  rw [hrem_eq]
-  linarith [le_daCoreMaxTime hk coreTime j]
+  exact (exists_isFeasibleCoreAllocation_of_daRealAlgorithm hs hsX (by decide : 0 < 1)
+    queryTime hq_nonneg T d hell remAssign hda).2
+    (Nat.succ_le_of_lt (daRealSlotCores_pos hsX hell))
 
 /-- Section IV.B (line 353): a smaller scaling factor $d_1 \le d_2$ yields a smaller or equal
 number of slots $\ell(d_1) \le \ell(d_2)$ in `D&A_Real`. -/

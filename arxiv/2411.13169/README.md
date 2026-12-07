@@ -1,5 +1,7 @@
 # A Unified Analysis for Finite Weight Averaging
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Peng Wang, Li Shen, Zerui Tao, Yan Sun, Guodong Zheng, and Dacheng Tao, *A Unified Analysis for Finite Weight Averaging* (`arXiv:2411.13169v1`), constructed under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using shared mathematical abstractions from `Mathlib`, `TauCeti`, and `PaperLib`.
 
 ## Formalization Notes

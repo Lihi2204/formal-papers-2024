@@ -1,5 +1,7 @@
 # A note on semi-transitivity of Mycielski graphs (`arXiv:2408.05066`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Sergey Kitaev and Artem Pyatkin, *"A note on semi-transitivity of Mycielski graphs"* (`arXiv:2408.05066`), verifying every compiled definition, theorem, conjecture resolution, remark, and Figure 1 example on arbitrary (possibly empty or infinite) vertex types **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no external axioms beyond the standard Lean axioms.
 
 ## Formalization Notes
@@ -13,7 +15,7 @@ All compiled mathematical claims in Sergey Kitaev and Artem Pyatkin, *"A note on
 - **Title**: *A note on semi-transitivity of Mycielski graphs*
 - **Author(s)**: Sergey Kitaev, Artem Pyatkin
 - **Copyright**: Copyright © 2024 Sergey Kitaev, Artem Pyatkin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.05066 (`arXiv:2408.05066`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2408.05066 (`arXiv:2408.05066v1`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

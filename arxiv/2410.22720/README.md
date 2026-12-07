@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2410.22720v1`
+# Formalization of `arXiv:2410.22720v3`
 
-Lean 4 formalization of **Amplitude Expansion Phase Field Crystal (APFC) Modeling based Efficient Dislocation Simulations using Fourier Pseudospectral Method** (`arXiv:2410.22720v1`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Amplitude Expansion Phase Field Crystal (APFC) Modeling based Efficient Dislocation Simulations using Fourier Pseudospectral Method** (`arXiv:2410.22720v3`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms.
 
 ## Source & Attribution
 
 - **Title**: *Amplitude Expansion Phase Field Crystal (APFC) Modeling based Efficient Dislocation Simulations using Fourier Pseudospectral Method*
 - **Author(s)**: Xinyi Wei, Yangshuai Wang, Kai Jiang, Lei Zhang
 - **Copyright**: Copyright © 2025 Xinyi Wei, Yangshuai Wang, Kai Jiang, Lei Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.22720 (`arXiv:2410.22720v1`); DOI: https://doi.org/10.1007/s10915-026-03376-8; *Journal of Scientific Computing*
+- **Source**: https://arxiv.org/abs/2410.22720 (`arXiv:2410.22720v3`); DOI: https://doi.org/10.1007/s10915-026-03376-8; *Journal of Scientific Computing*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -65,7 +67,7 @@ Lean 4 formalization of **Amplitude Expansion Phase Field Crystal (APFC) Modelin
 
 ## Formalization Notes
 
-This section records mathematical statement discrepancies and typographical inaccuracies identified in `arXiv:2410.22720v1` (*Amplitude Expansion Phase Field Crystal (APFC) Modeling based Efficient Dislocation Simulations using Fourier Pseudospectral Method*, Xinyi Wei, Yangshuai Wang, Kai Jiang, Lei Zhang, DOI `https://doi.org/10.1007/s10915-026-03376-8`) during formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This section records mathematical statement discrepancies and typographical inaccuracies identified in `arXiv:2410.22720v3` (*Amplitude Expansion Phase Field Crystal (APFC) Modeling based Efficient Dislocation Simulations using Fourier Pseudospectral Method*, Xinyi Wei, Yangshuai Wang, Kai Jiang, Lei Zhang, DOI `https://doi.org/10.1007/s10915-026-03376-8`) during formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 Each item below is strictly witnessed by a compiling, `sorry`-free Lean 4 counterexample theorem in `namespace Papers.arxiv_2410_22720` and a repaired formalization matching the mathematical intent of the paper. No item reflects Lean totalization conventions or omitted implicit regularity assumptions.
 

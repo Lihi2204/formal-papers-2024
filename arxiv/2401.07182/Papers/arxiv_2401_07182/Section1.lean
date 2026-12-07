@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ualbai Umirbaev, "Erroneous proofs of the
-   wildness of some automorphisms of free metabelian Lie algebras", arXiv:2401.07182 (v1),
+   wildness of some automorphisms of free metabelian Lie algebras", arXiv:2401.07182 (v2),
    https://arxiv.org/abs/2401.07182. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import PaperLib.Algebra.Lie.FreeMetabelian.Tame
 # Section 1: Introduction, Rank-2 Inner Wildness, and the Tameness Problem
 
 This module formalizes Section 1 ("Introduction") of Ualbai Umirbaev, *"Erroneous proofs of the
-wildness of some automorphisms of free metabelian Lie algebras"* (`arXiv:2401.07182v1`), covering
+wildness of some automorphisms of free metabelian Lie algebras"* (`arXiv:2401.07182v2`), covering
 elementary, tame, and wild automorphisms of `LieAlgebra.FreeMetabelianLie K (Fin n)`, index-2
 nilpotency of `ad z` and inner exponential automorphisms `exp(ad z) = id + ad z`, the rank-2
 identification `TAut(M₂) ≃* GL₂(K)` and wildness of nontrivial inner automorphisms, the
@@ -48,7 +48,7 @@ Bryant–Drensky density property, and the open tameness problem (`Problem 1`).
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2401.07182v1`, Section 1, lines 108–194):
+In `main.tex` (`arXiv:2401.07182v2`, Section 1, lines 108–194):
 * Lines 112–123, 163–166: `metabelianGen`, `metabelianGen_eq_mk_of`, `metabelian_lie_lie_eq_zero`,
   `IsWildAutomorphism`, `isWildAutomorphism_iff`, `elemLieEquiv_mem_TAut`,
   `linearLieEquiv_mem_TAut`.

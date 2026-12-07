@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Gonzalez Avella, Jakub Czartowski,
    Dardo Goyeneche, Karol Życzkowski, "Cyclic measurements and simplified quantum state
-   tomography", arXiv:2404.18847 (v1), https://arxiv.org/abs/2404.18847, DOI:
+   tomography", arXiv:2404.18847 (v4), https://arxiv.org/abs/2404.18847, DOI:
    https://doi.org/10.22331/q-2025-06-04-1763. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Dimension-3 Simplex 2-Designs, 3-Design Obstruction, and Cyclic MUB Nonexistence
 
 Formalization of Appendices B, B.1, and C of Gonzalez Avella, Czartowski, Goyeneche, and
-Życzkowski, *"Cyclic measurements and simplified quantum state tomography"* (`arXiv:2404.18847v1`),
+Życzkowski, *"Cyclic measurements and simplified quantum state tomography"* (`arXiv:2404.18847v4`),
 under standard Lean axioms:
 
 1. **Parametric 3-point simplex $2$-design family and full classification** (Appendix B,
@@ -112,7 +112,7 @@ section SimplexTwoDesignFamily
 $\bigl(\frac{1 - \cos\phi}{3},\, \frac{\sin\phi}{2\sqrt{3}} + \frac{\cos\phi}{6} + \frac{1}{3},\,
 -\frac{\sin\phi}{2\sqrt{3}} + \frac{\cos\phi}{6} + \frac{1}{3}\bigr)$
 parametrizing 3-point simplex $2$-designs in $\Delta_3$ (Eqs. (29)–(30) of
-`arXiv:2404.18847v1`). -/
+`arXiv:2404.18847v4`). -/
 noncomputable def dim3SimplexPoint (φ : ℝ) : Fin 3 → ℝ :=
   ![(1 - Real.cos φ) / 3,
     Real.sin φ / (2 * Real.sqrt 3) + Real.cos φ / 6 + 1 / 3,
@@ -200,7 +200,7 @@ private lemma dim3SimplexPoint_sum_pairwise (φ : ℝ) :
 
 /-- The cyclic 3-point simplex $2$-design family in $\Delta_3$ generated from
 `dim3SimplexPoint φ`, matching the squared moduli of the columns of $V^\dagger$ in Eq. (30) of
-`arXiv:2404.18847v1`. -/
+`arXiv:2404.18847v4`. -/
 noncomputable def dim3SimplexTwoDesignFamily (φ : ℝ) (β : Fin 3) : Fin 3 → ℝ :=
   ![dim3SimplexPoint φ,
     ![dim3SimplexPoint φ 2, dim3SimplexPoint φ 0, dim3SimplexPoint φ 1],
@@ -486,7 +486,7 @@ private lemma isSimplexDesign_perm {d t : ℕ} {ι : Type*} (s : Finset ι) [Fin
   exact hp.2.2 f hf
 
 /-- **Full classification of 3-point simplex $2$-designs in $\Delta_3$** (Appendix B of
-`arXiv:2404.18847v1`): every 3-point simplex $2$-design in $\Delta_3$ coincides with
+`arXiv:2404.18847v4`): every 3-point simplex $2$-design in $\Delta_3$ coincides with
 `dim3SimplexTwoDesignFamily φ` for some $\phi \in \mathbb{R}$, up to a permutation of the three
 points. -/
 theorem exists_dim3SimplexTwoDesignFamily_eq_of_isSimplexDesign (p : Fin 3 → Fin 3 → ℝ)
@@ -535,7 +535,7 @@ end SimplexTwoDesignClassification
 section AlignedAndGoldenBases
 
 /-- The aligned complex unitary eigenbasis ($\phi = \pi$) from Appendix B (Eq. (32) of
-`arXiv:2404.18847v1`), with $q_1 = -\frac{7}{8} + i\frac{\sqrt{15}}{8}$ and
+`arXiv:2404.18847v4`), with $q_1 = -\frac{7}{8} + i\frac{\sqrt{15}}{8}$ and
 $q_2 = -\frac{1}{4} - i\frac{\sqrt{15}}{4}$. -/
 noncomputable def dim3AlignedEigenbasis : Matrix (Fin 3) (Fin 3) ℂ :=
   let q₁ : ℂ := -7 / 8 + ((Real.sqrt 15 / 8 : ℝ) : ℂ) * Complex.I
@@ -614,7 +614,7 @@ theorem dim3AlignedEigenbasis_decohere_isSimplexDesign_two :
 /-- The real golden orthogonal eigenbasis
 $V^\dagger = \frac{1}{2}\begin{pmatrix} \varphi & \varphi^{-1} & 1 \\
 -1 & \varphi & \varphi^{-1} \\ -\varphi^{-1} & -1 & \varphi \end{pmatrix}$
-($\varphi = \frac{1 + \sqrt{5}}{2}$) from Appendix B (Eq. (33) of `arXiv:2404.18847v1`). -/
+($\varphi = \frac{1 + \sqrt{5}}{2}$) from Appendix B (Eq. (33) of `arXiv:2404.18847v4`). -/
 noncomputable def dim3GoldenEigenbasis : Matrix (Fin 3) (Fin 3) ℂ :=
   let φg : ℝ := (1 + Real.sqrt 5) / 2
   ((1 / 2 : ℝ) : ℂ) • Matrix.of
@@ -724,7 +724,7 @@ end AlignedAndGoldenBases
 section BaladramObstruction
 
 /-- The cubic-moment squared-error objective $F$ on 3-point ensembles in $\Delta_3$ from
-Appendix B.1 (Eq. (34) of `arXiv:2404.18847v1`). -/
+Appendix B.1 (Eq. (34) of `arXiv:2404.18847v4`). -/
 noncomputable def baladramCost (p : Fin 3 → Fin 3 → ℝ) : ℝ :=
   ∑ α : Fin 3, ((1 / 3 : ℝ) * ∑ k : Fin 3, p k α ^ 3 - 1 / 10) ^ 2 +
     ∑ α : Fin 3, ∑ β : Fin 3,
@@ -920,7 +920,7 @@ private lemma baladramCost_eq_zero_of_isSimplexDesign_three {p : Fin 3 → Fin 3
   rw [hs1, hs2, hs3, add_zero, add_zero]
 
 /-- **Appendix B.1 nonexistence theorem** (`\label{app:baladram_invalidation}` of
-`arXiv:2404.18847v1`): there exists no 3-point simplex $3$-design in $\Delta_3$ (invalidating
+`arXiv:2404.18847v4`): there exists no 3-point simplex $3$-design in $\Delta_3$ (invalidating
 Theorem 3.2 of Baladram 2018 unconditionally across all 3-point configurations). -/
 theorem not_exists_three_point_simplexDesign_three_dim_three {ι : Type*} (s : Finset ι)
     (hs : s.card = 3) (p : ι → Fin 3 → ℝ) : ¬ IsSimplexDesign 3 3 s p := by
@@ -948,7 +948,7 @@ theorem not_exists_three_point_simplexDesign_three_dim_three {ι : Type*} (s : F
   have hge := baladramCost_dim3Family_ge φ
   linarith
 
-/-- The printed right-hand side of Eq. (35) in Appendix B.1 of `arXiv:2404.18847v1`. -/
+/-- The printed right-hand side of Eq. (35) in Appendix B.1 of `arXiv:2404.18847v4`. -/
 noncomputable def printedBaladramEq35Rhs (φ : ℝ) : ℝ :=
   Real.sin φ ^ 2 / 46656 + Real.sqrt 6 * Real.sin φ / 19440 + 59641 / 1555200
 
@@ -971,7 +971,7 @@ end BaladramObstruction
 section NoCyclicMUBDimThree
 
 /-- Diagonal unbiasedness cost $F[H] = \sum_{\alpha=1}^3 (|H_{\alpha\alpha}|^2 - 1/3)^2$ from
-Appendix C (Eq. (37) of `arXiv:2404.18847v1`). -/
+Appendix C (Eq. (37) of `arXiv:2404.18847v4`). -/
 noncomputable def fhDiagCost (H : Matrix (Fin 3) (Fin 3) ℂ) : ℝ :=
   ∑ α : Fin 3, (‖H α α‖ ^ 2 - 1 / 3) ^ 2
 
@@ -979,7 +979,7 @@ lemma fhDiagCost_def (H : Matrix (Fin 3) (Fin 3) ℂ) :
     fhDiagCost H = ∑ α : Fin 3, (‖H α α‖ ^ 2 - 1 / 3) ^ 2 := by rfl
 
 /-- Cosine-polynomial representation of $F[H]$ in $c_3 = \cos(3\phi)$, $x = \cos w$, and
-$y = \cos z$ from Appendix C of `arXiv:2404.18847v1`. -/
+$y = \cos z$ from Appendix C of `arXiv:2404.18847v4`. -/
 noncomputable def fhPoly (c3 x y : ℝ) : ℝ :=
   8 * c3 * x ^ 4 / 27 - 8 * c3 * x ^ 3 * y / 27 + 8 * c3 * x ^ 2 * y ^ 2 / 27 -
     14 * c3 * x ^ 2 / 27 + 4 * c3 * x * y / 27 - 2 * c3 * y ^ 2 / 9 + 8 * c3 / 27 +
@@ -1153,7 +1153,7 @@ theorem fhPoly_ge {c3 x y : ℝ} (hc1 : -1 ≤ c3) (hc2 : c3 ≤ 1) (_hx1 : -1 �
   nlinarith
 
 /-- Attainability witness for the minimum $68 / 3993$ of `fhPoly` on $[-1, 1]^3$ (corresponding
-to $(w, z, \phi) = (\arctan(2\sqrt{30}), \pi, \pi)$ in Appendix C of `arXiv:2404.18847v1`). -/
+to $(w, z, \phi) = (\arctan(2\sqrt{30}), \pi, \pi)$ in Appendix C of `arXiv:2404.18847v4`). -/
 theorem fhPoly_attained_eq : fhPoly (-1) (1 / 11) (-1) = 68 / 3993 := by
   rw [fhPoly_def]
   norm_num
@@ -1250,7 +1250,7 @@ private lemma fhDiagCost_dim3Family_eq (φ w z : ℝ) :
   have hsz : Real.sin z ^ 2 = 1 - Real.cos z ^ 2 := by linarith [Real.sin_sq_add_cos_sq z]
   rw [ha0, ha1, ha2, fhPoly_def]; ring_nf; rw [hsw, hsz]; ring
 
-/-- **Appendix C diagonal lower bound** (`\label{App:noMUBd3}` of `arXiv:2404.18847v1`): for any
+/-- **Appendix C diagonal lower bound** (`\label{App:noMUBd3}` of `arXiv:2404.18847v4`): for any
 unitary/normal $3 \times 3$ matrix $H = V \mathrm{diag}(\lambda) V^\dagger$ whose eigenbasis
 decoheres to a simplex $2$-design in $\Delta_3$, `fhDiagCost H ≥ 68 / 3993 > 0`. -/
 theorem fhDiagCost_pos_of_decohere_isSimplexDesign_two
@@ -1399,7 +1399,7 @@ theorem not_isCyclicDesign_three_three_two (U : Matrix (Fin 3) (Fin 3) ℂ) :
     simpa only [Fin.val_zero, Fin.val_one, h0, h1] using hpair
   exact not_isCyclicDesign_two_of_unbiased_one 3 U ⟨hcyc, hunb01⟩
 
-/-- **Appendix C main theorem** (`\label{App:noMUBd3}` of `arXiv:2404.18847v1`): there exists no
+/-- **Appendix C main theorem** (`\label{App:noMUBd3}` of `arXiv:2404.18847v4`): there exists no
 cyclic MUB in dimension $d = 3$. -/
 theorem not_isCyclicMUB_three (U : Matrix (Fin 3) (Fin 3) ℂ) : ¬ IsCyclicMUB 3 U := by
   intro hmub

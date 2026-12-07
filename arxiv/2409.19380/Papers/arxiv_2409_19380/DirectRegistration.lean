@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2409_19380.AdaptiveDP
+public import Papers.arxiv_2409_19380.AdaptiveDPGeneral
 public import Papers.arxiv_2409_19380.FFTAlignment
 
 /-!
@@ -27,16 +28,16 @@ shape distances between curves in `d`-dimensional Euclidean space `EuclideanSpac
    diagonal self-alignment (`solveDPDiffeom_self`, `discrDiffeoEnergy_solveDPDiffeom_self`), and
    the deterministic minimum-score selector `selectMinBy`.
 2. **Procedure 1 (`procedure1AtShift`, `procedure1`)**: one-starting-point-at-a-time alternating
-   Kabsch–Umeyama and dynamic-programming registration minimizing `discrMismatchEnergy₁` over
-   candidate shifts `t₀ ∈ K`, post-warping rotation optimality over `SO(d)` and descent relative to
-   the initial rotation, singleton open-curve specialization `K = {t₀}`, shift optimality across
-   `K`, `d = 1` identity-rotation specialization, and exact zero-energy recovery under rigid and
-   shift alignment.
+   Kabsch–Umeyama and multiresolution `adapt-DP` (`adaptDPGen`, default `lstrp = 30`) registration
+   minimizing `discrMismatchEnergy₁` over candidate shifts `t₀ ∈ K`, post-warping rotation
+   optimality over `SO(d)` and descent relative to the initial rotation, singleton open-curve
+   specialization `K = {t₀}`, shift optimality across `K`, `d = 1` identity-rotation
+   specialization, and exact zero-energy recovery under rigid and shift alignment.
 3. **Procedure 1' (`procedure1Prime`, `procedure1PrimeAdaptDP`)**: one-dimensional open-curve
    registration across distinct partitions `P₁ : UnitPartition N` and `P₂ : UnitPartition M`
-   (allowing `N ≠ M`), together with its multiresolution `adaptDP` specialization on dyadic grids,
-   agreement with `discrMismatchEnergy₂` at `(0, 1)` on common partitions, and exact zero-energy
-   self-registration.
+   (allowing `N ≠ M`) using `adaptDPGen` (default `lstrp = 30`), together with its dyadic
+   `adaptDP` specialization `procedure1PrimeAdaptDP`, agreement with `discrMismatchEnergy₂` at
+   `(0, 1)` on common partitions, and exact zero-energy self-registration.
 
 ## Main declarations
 
@@ -69,7 +70,7 @@ shape distances between curves in `d`-dimensional Euclidean space `EuclideanSpac
 ## Source correspondence
 
 * `paperesdistd.tex` (arXiv:2409.19380v1):
-  - Section 4, `\eqref{E:discr-energy}` and Procedure 1 (lines 937–1093): `Procedure1Output`,
+  - Section 4, Equation (10) and Procedure 1 (lines 937–1093): `Procedure1Output`,
     `procedure1AtShift`, `procedure1`, `discrMismatchEnergy₁_eq_discrRotEnergy`,
     `procedure1AtShift_rot_minimizes_energy`, `procedure1AtShift_energy_le_initRot`,
     `procedure1_singleton`, `procedure1_energy_le_atShift`, `procedure1_energy_eq_zero_of_exact`.
@@ -320,19 +321,21 @@ structure Procedure1Output (d N : ℕ) where
   q₁Reg : Fin N → EuclideanSpace ℝ (Fin d)
 
 /-- Single-shift execution of the alternating rotation-warping-rotation steps at shift `t₀`:
-computes initial Kabsch–Umeyama rotation `RInit`, solves dynamic programming for `γ` between `q₂`
-and `cubicSplineInterp P (RInit q₁(t₀ + ·))`, updates the post-warping Kabsch–Umeyama rotation
-`RFinal`, and evaluates `discrMismatchEnergy₁`. -/
+computes initial Kabsch–Umeyama rotation `RInit`, runs general-grid multiresolution `adapt-DP`
+(`adaptDPGen`) for `γ` between `q₂` and `cubicSplineInterp P (RInit q₁(t₀ + ·))` with strip
+half-width `lstrp` (default `30`), updates the post-warping Kabsch–Umeyama rotation `RFinal`, and
+evaluates `discrMismatchEnergy₁`. -/
 @[expose] noncomputable def procedure1AtShift {d N : ℕ}
     (P : UnitPartition N) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) : Procedure1Output d N :=
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) (lstrp : ℕ := 30) :
+    Procedure1Output d N :=
   let q₁Init : Fin N → EuclideanSpace ℝ (Fin d) := fun l ↦ q₁Eval (t₀ + P.pts l)
   let RInit : Matrix (Fin d) (Fin d) ℝ :=
     if d ≠ 1 then (kabschUmeyama P.trapWeight q₂ q₁Init).1 else 1
   let q₁Bar : Fin N → EuclideanSpace ℝ (Fin d) :=
     fun l ↦ Matrix.toEuclideanLin RInit (q₁Init l)
-  let γ : Fin N → ℝ := solveDPDiffeom P P ω q₂ (cubicSplineInterp P q₁Bar)
+  let γ : Fin N → ℝ := adaptDPGen P P q₂ (cubicSplineInterp P q₁Bar) ω lstrp
   let q₁Warp : Fin N → EuclideanSpace ℝ (Fin d) :=
     fun l ↦ Real.sqrt (P.discreteDeriv γ l) • q₁Eval (t₀ + γ l)
   let RFinal : Matrix (Fin d) (Fin d) ℝ :=
@@ -350,12 +353,12 @@ and `cubicSplineInterp P (RInit q₁(t₀ + ·))`, updates the post-warping Kabs
 theorem procedure1AtShift_def {d N : ℕ}
     (P : UnitPartition N) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) :
-    procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ =
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) (lstrp : ℕ := 30) :
+    procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp =
       let q₁Init := fun l ↦ q₁Eval (t₀ + P.pts l)
       let RInit := if d ≠ 1 then (kabschUmeyama P.trapWeight q₂ q₁Init).1 else 1
       let q₁Bar := fun l ↦ Matrix.toEuclideanLin RInit (q₁Init l)
-      let γ := solveDPDiffeom P P ω q₂ (cubicSplineInterp P q₁Bar)
+      let γ := adaptDPGen P P q₂ (cubicSplineInterp P q₁Bar) ω lstrp
       let q₁Warp := fun l ↦ Real.sqrt (P.discreteDeriv γ l) • q₁Eval (t₀ + γ l)
       let RFinal := if d ≠ 1 then (kabschUmeyama P.trapWeight q₂ q₁Warp).1 else 1
       { t₀ := t₀
@@ -367,34 +370,34 @@ theorem procedure1AtShift_def {d N : ℕ}
 
 /-- Full one-starting-point-at-a-time alternating elastic registration over a nonempty finite set
 of candidate starting points `K : Finset ℝ`, selecting the shift `t₀ ∈ K` minimizing
-`(procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀).energy`. -/
+`(procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp).energy`. -/
 @[expose] noncomputable def procedure1 {d N : ℕ}
     (P : UnitPartition N) (K : Finset ℝ) (hK : K.Nonempty) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) : Procedure1Output d N :=
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) : Procedure1Output d N :=
   match hsort : K.sort (· ≤ ·) with
   | [] =>
     False.elim ((List.ne_nil_of_length_pos
       (by rw [Finset.length_sort]; exact Finset.card_pos.mpr hK)) hsort)
   | t₀ :: ts =>
     selectMinBy Procedure1Output.energy
-      (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀)
-      (ts.map (procedure1AtShift P ω β₁Eval q₁Eval q₂))
+      (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp)
+      (ts.map fun s ↦ procedure1AtShift P ω β₁Eval q₁Eval q₂ s lstrp)
 
 /-- Definitional unfolding of `procedure1`. -/
 theorem procedure1_def {d N : ℕ}
     (P : UnitPartition N) (K : Finset ℝ) (hK : K.Nonempty) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) :
-    procedure1 P K hK ω β₁Eval q₁Eval q₂ =
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp =
       match hsort : K.sort (· ≤ ·) with
       | [] =>
         False.elim ((List.ne_nil_of_length_pos
           (by rw [Finset.length_sort]; exact Finset.card_pos.mpr hK)) hsort)
       | t₀ :: ts =>
         selectMinBy Procedure1Output.energy
-          (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀)
-          (ts.map (procedure1AtShift P ω β₁Eval q₁Eval q₂)) := rfl
+          (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp)
+          (ts.map fun s ↦ procedure1AtShift P ω β₁Eval q₁Eval q₂ s lstrp) := rfl
 
 /-- Nonnegativity of the first discrete mismatch energy `discrMismatchEnergy₁`. -/
 theorem discrMismatchEnergy₁_nonneg {d N : ℕ} (P : UnitPartition N)
@@ -412,7 +415,7 @@ theorem discrMismatchEnergy₁_eq_discrRotEnergy {d N : ℕ} (P : UnitPartition 
     discrMismatchEnergy₁ P q₁Eval q₂ t₀ R γ =
       discrRotEnergy P.trapWeight q₂
         (fun l ↦ Real.sqrt (P.discreteDeriv γ l) • q₁Eval (t₀ + γ l)) R := by
-  rw [discrMismatchEnergy₁_def, discrRotEnergy_def]
+  rw [discrMismatchEnergy₁_def P, discrRotEnergy_def P.trapWeight]
   refine Finset.sum_congr rfl fun l _ ↦ ?_
   rw [map_smul, norm_sub_rev]
 
@@ -420,14 +423,14 @@ theorem discrMismatchEnergy₁_eq_discrRotEnergy {d N : ℕ} (P : UnitPartition 
 @[simp, grind =]
 theorem procedure1AtShift_t₀ {d N : ℕ} (P : UnitPartition N) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) :
-    (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀).t₀ = t₀ := rfl
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) (lstrp : ℕ := 30) :
+    (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp).t₀ = t₀ := rfl
 
 /-- Rotation output of `procedure1AtShift` belongs to `SO(d)`. -/
 theorem procedure1AtShift_rot_mem_so {d N : ℕ} (P : UnitPartition N) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) :
-    (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀).rot ∈
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) (lstrp : ℕ := 30) :
+    (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp).rot ∈
       Matrix.specialOrthogonalGroup (Fin d) ℝ := by
   dsimp [procedure1AtShift]
   rw [kuRot_if_ne_one_eq]
@@ -437,53 +440,53 @@ theorem procedure1AtShift_rot_mem_so {d N : ℕ} (P : UnitPartition N) (ω : ℕ
 @[simp, grind =]
 theorem procedure1AtShift_rot_fin_one {N : ℕ} (P : UnitPartition N) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin 1))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin 1)) (t₀ : ℝ) :
-    (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀).rot = 1 :=
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin 1)) (t₀ : ℝ) (lstrp : ℕ := 30) :
+    (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp).rot = 1 :=
   (specialOrthogonalGroup_fin_one_eq_singleton_one _).mp
-    (procedure1AtShift_rot_mem_so P ω β₁Eval q₁Eval q₂ t₀)
+    (procedure1AtShift_rot_mem_so P ω β₁Eval q₁Eval q₂ t₀ lstrp)
 
 /-- Initial boundary value `(procedure1AtShift ...).γ ⟨0, _⟩ = 0`. -/
 @[simp, grind =]
 theorem procedure1AtShift_γ_zero {d N : ℕ} (P : UnitPartition N) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) :
-    (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀).γ ⟨0, by have := P.hN; omega⟩ = 0 :=
-  solveDPDiffeom_zero P P ω q₂ _
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) (lstrp : ℕ := 30) :
+    (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp).γ ⟨0, by have := P.hN; omega⟩ = 0 :=
+  adaptDPGen_zero P P q₂ _ ω lstrp
 
 /-- Terminal boundary value `(procedure1AtShift ...).γ ⟨N - 1, _⟩ = 1`. -/
 @[simp, grind =]
 theorem procedure1AtShift_γ_last {d N : ℕ} (P : UnitPartition N) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) :
-    (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀).γ ⟨N - 1, by have := P.hN; omega⟩ = 1 :=
-  solveDPDiffeom_last P P ω q₂ _
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) (lstrp : ℕ := 30) :
+    (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp).γ ⟨N - 1, by have := P.hN; omega⟩ = 1 :=
+  adaptDPGen_last P P q₂ _ ω lstrp
 
 /-- Strict monotonicity of `(procedure1AtShift ...).γ`. -/
 theorem procedure1AtShift_γ_strictMono {d N : ℕ} (P : UnitPartition N) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) :
-    StrictMono (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀).γ :=
-  solveDPDiffeom_strictMono P P ω q₂ _
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) (lstrp : ℕ := 30) :
+    StrictMono (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp).γ :=
+  adaptDPGen_strictMono P P q₂ _ ω lstrp
 
 /-- Range containment `(procedure1AtShift ...).γ m ∈ [0, 1]`. -/
 theorem procedure1AtShift_γ_mem_Icc {d N : ℕ} (P : UnitPartition N) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) (m : Fin N) :
-    (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀).γ m ∈ Icc (0 : ℝ) 1 :=
-  solveDPDiffeom_mem_Icc P P ω q₂ _ m
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) (m : Fin N) (lstrp : ℕ := 30) :
+    (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp).γ m ∈ Icc (0 : ℝ) 1 :=
+  adaptDPGen_mem_Icc P P q₂ _ ω lstrp m
 
 /-- Registered first curve samples at shift `t₀` equal `R β₁Eval(t₀ + γ_l)`. -/
 theorem procedure1AtShift_β₁Reg {d N : ℕ} (P : UnitPartition N) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) (l : Fin N) :
-    let out := procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) (l : Fin N) (lstrp : ℕ := 30) :
+    let out := procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp
     out.β₁Reg l = Matrix.toEuclideanLin out.rot (β₁Eval (t₀ + out.γ l)) := rfl
 
 /-- Registered first SRVF samples at shift `t₀` equal `√(γ̇_l) • R q₁Eval(t₀ + γ_l)`. -/
 theorem procedure1AtShift_q₁Reg {d N : ℕ} (P : UnitPartition N) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) (l : Fin N) :
-    let out := procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) (l : Fin N) (lstrp : ℕ := 30) :
+    let out := procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp
     out.q₁Reg l =
       Real.sqrt (P.discreteDeriv out.γ l) •
         Matrix.toEuclideanLin out.rot (q₁Eval (t₀ + out.γ l)) :=
@@ -492,8 +495,8 @@ theorem procedure1AtShift_q₁Reg {d N : ℕ} (P : UnitPartition N) (ω : ℕ)
 /-- Energy consistency of `procedure1AtShift` with `discrMismatchEnergy₁` and `q₁Reg`. -/
 theorem procedure1AtShift_energy_eq {d N : ℕ} (P : UnitPartition N) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) :
-    let out := procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) (lstrp : ℕ := 30) :
+    let out := procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp
     out.energy = discrMismatchEnergy₁ P q₁Eval q₂ out.t₀ out.rot out.γ ∧
       out.energy = ∑ l : Fin N, P.trapWeight l * ‖out.q₁Reg l - q₂ l‖ ^ 2 := by
   intro out
@@ -504,22 +507,22 @@ theorem procedure1AtShift_energy_eq {d N : ℕ} (P : UnitPartition N) (ω : ℕ)
   have hreg : out.q₁Reg l =
       Real.sqrt (P.discreteDeriv out.γ l) •
         Matrix.toEuclideanLin out.rot (q₁Eval (t₀ + out.γ l)) :=
-    procedure1AtShift_q₁Reg P ω β₁Eval q₁Eval q₂ t₀ l
+    procedure1AtShift_q₁Reg P ω β₁Eval q₁Eval q₂ t₀ l lstrp
   rw [hreg]
 
 /-- Nonnegativity of `(procedure1AtShift ...).energy`. -/
 theorem procedure1AtShift_energy_nonneg {d N : ℕ} (P : UnitPartition N) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) :
-    0 ≤ (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀).energy :=
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) (lstrp : ℕ := 30) :
+    0 ≤ (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp).energy :=
   discrMismatchEnergy₁_nonneg P q₁Eval q₂ t₀ _ _
 
 /-- Post-warping Kabsch–Umeyama optimality: `(procedure1AtShift ... t₀).rot` globally minimizes
 `R ↦ discrMismatchEnergy₁ P q₁Eval q₂ t₀ R (procedure1AtShift ... t₀).γ` over all `R ∈ SO(d)`. -/
 theorem procedure1AtShift_rot_minimizes_energy {d N : ℕ} (P : UnitPartition N) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) :
-    let out := procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) (lstrp : ℕ := 30) :
+    let out := procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp
     ∀ R ∈ Matrix.specialOrthogonalGroup (Fin d) ℝ,
       out.energy ≤ discrMismatchEnergy₁ P q₁Eval q₂ t₀ R out.γ := by
   intro out R hR
@@ -537,8 +540,8 @@ theorem procedure1AtShift_rot_minimizes_energy {d N : ℕ} (P : UnitPartition N)
 increases `discrMismatchEnergy₁` at the computed diffeomorphism `γ`. -/
 theorem procedure1AtShift_energy_le_initRot {d N : ℕ} (P : UnitPartition N) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) :
-    let out := procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (t₀ : ℝ) (lstrp : ℕ := 30) :
+    let out := procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp
     let RInit :=
       if d ≠ 1 then (kabschUmeyama P.trapWeight q₂ (fun l ↦ q₁Eval (t₀ + P.pts l))).1 else 1
     out.energy ≤ discrMismatchEnergy₁ P q₁Eval q₂ t₀ RInit out.γ := by
@@ -548,24 +551,24 @@ theorem procedure1AtShift_energy_le_initRot {d N : ℕ} (P : UnitPartition N) (�
     dsimp [RInit]
     rw [kuRot_if_ne_one_eq]
     exact kabschUmeyama_fst_mem_specialOrthogonalGroup _ _ _
-  exact procedure1AtShift_rot_minimizes_energy P ω β₁Eval q₁Eval q₂ t₀ RInit hRInit
+  exact procedure1AtShift_rot_minimizes_energy P ω β₁Eval q₁Eval q₂ t₀ lstrp RInit hRInit
 
 private lemma procedure1_exists_atShift {d N : ℕ}
     (P : UnitPartition N) (K : Finset ℝ) (hK : K.Nonempty) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) :
-    ∃ t₀ ∈ K, procedure1 P K hK ω β₁Eval q₁Eval q₂ =
-      procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ := by
-  rw [procedure1_def]
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ) :
+    ∃ t₀ ∈ K, procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp =
+      procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp := by
+  rw [procedure1_def P K hK ω β₁Eval q₁Eval q₂ lstrp]
   split
   · next hsort =>
     exact False.elim ((List.ne_nil_of_length_pos
       (by rw [Finset.length_sort]; exact Finset.card_pos.mpr hK)) hsort)
   · next t₀ ts hsort =>
     have hmem := selectMinBy_mem Procedure1Output.energy
-      (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀)
-      (ts.map (procedure1AtShift P ω β₁Eval q₁Eval q₂))
-    rw [← List.map_cons] at hmem
+      (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp)
+      (ts.map fun s ↦ procedure1AtShift P ω β₁Eval q₁Eval q₂ s lstrp)
+    rw [← List.map_cons (f := fun s ↦ procedure1AtShift P ω β₁Eval q₁Eval q₂ s lstrp)] at hmem
     rcases List.mem_map.mp hmem with ⟨s, hs, heq⟩
     have hsK : s ∈ K := (Finset.mem_sort (· ≤ ·)).mp (hsort ▸ hs)
     exact ⟨s, hsK, heq.symm⟩
@@ -574,21 +577,21 @@ private lemma procedure1_exists_atShift {d N : ℕ}
 theorem procedure1_t₀_mem {d N : ℕ}
     (P : UnitPartition N) (K : Finset ℝ) (hK : K.Nonempty) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) :
-    (procedure1 P K hK ω β₁Eval q₁Eval q₂).t₀ ∈ K := by
-  rcases procedure1_exists_atShift P K hK ω β₁Eval q₁Eval q₂ with ⟨t₀, ht₀, heq⟩
-  rwa [heq, procedure1AtShift_t₀]
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    (procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp).t₀ ∈ K := by
+  rcases procedure1_exists_atShift P K hK ω β₁Eval q₁Eval q₂ lstrp with ⟨t₀, ht₀, heq⟩
+  rwa [heq, procedure1AtShift_t₀ P ω β₁Eval q₁Eval q₂ t₀ lstrp]
 
 /-- `procedure1` coincides with `procedure1AtShift` evaluated at `(procedure1 ...).t₀`. -/
 theorem procedure1_eq_atShift {d N : ℕ}
     (P : UnitPartition N) (K : Finset ℝ) (hK : K.Nonempty) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) :
-    procedure1 P K hK ω β₁Eval q₁Eval q₂ =
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp =
       procedure1AtShift P ω β₁Eval q₁Eval q₂
-        (procedure1 P K hK ω β₁Eval q₁Eval q₂).t₀ := by
-  rcases procedure1_exists_atShift P K hK ω β₁Eval q₁Eval q₂ with ⟨t₀, _, heq⟩
-  rw [heq, procedure1AtShift_t₀]
+        (procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp).t₀ lstrp := by
+  rcases procedure1_exists_atShift P K hK ω β₁Eval q₁Eval q₂ lstrp with ⟨t₀, _, heq⟩
+  rw [heq, procedure1AtShift_t₀ P ω β₁Eval q₁Eval q₂ t₀ lstrp]
 
 /-- Open-curve singleton specialization: on `K = {t₀}` (in particular `K = {0}` when neither curve
 is closed), `procedure1` reduces directly to `procedure1AtShift` at `t₀`. -/
@@ -596,153 +599,154 @@ is closed), `procedure1` reduces directly to `procedure1AtShift` at `t₀`. -/
 theorem procedure1_singleton {d N : ℕ}
     (P : UnitPartition N) (t₀ : ℝ) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) :
-    procedure1 P {t₀} (Finset.singleton_nonempty t₀) ω β₁Eval q₁Eval q₂ =
-      procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ := by
-  have hmem := procedure1_t₀_mem P {t₀} (Finset.singleton_nonempty t₀) ω β₁Eval q₁Eval q₂
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    procedure1 P {t₀} (Finset.singleton_nonempty t₀) ω β₁Eval q₁Eval q₂ lstrp =
+      procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp := by
+  have hmem := procedure1_t₀_mem P {t₀} (Finset.singleton_nonempty t₀) ω β₁Eval q₁Eval q₂ lstrp
   rw [Finset.mem_singleton] at hmem
-  rw [procedure1_eq_atShift, hmem]
+  rw [procedure1_eq_atShift P {t₀} (Finset.singleton_nonempty t₀) ω β₁Eval q₁Eval q₂ lstrp, hmem]
 
 /-- Selected rotation matrix `(procedure1 ...).rot` belongs to `SO(d)`. -/
 theorem procedure1_rot_mem_so {d N : ℕ}
     (P : UnitPartition N) (K : Finset ℝ) (hK : K.Nonempty) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) :
-    (procedure1 P K hK ω β₁Eval q₁Eval q₂).rot ∈ Matrix.specialOrthogonalGroup (Fin d) ℝ := by
-  rw [procedure1_eq_atShift]
-  exact procedure1AtShift_rot_mem_so _ _ _ _ _ _
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    (procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp).rot ∈
+      Matrix.specialOrthogonalGroup (Fin d) ℝ := by
+  rw [procedure1_eq_atShift P K hK ω β₁Eval q₁Eval q₂ lstrp]
+  exact procedure1AtShift_rot_mem_so _ _ _ _ _ _ lstrp
 
 /-- In dimension `d = 1`, `(procedure1 ...).rot = 1`. -/
 @[simp, grind =]
 theorem procedure1_rot_fin_one {N : ℕ}
     (P : UnitPartition N) (K : Finset ℝ) (hK : K.Nonempty) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin 1))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin 1)) :
-    (procedure1 P K hK ω β₁Eval q₁Eval q₂).rot = 1 :=
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin 1)) (lstrp : ℕ := 30) :
+    (procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp).rot = 1 :=
   (specialOrthogonalGroup_fin_one_eq_singleton_one _).mp
-    (procedure1_rot_mem_so P K hK ω β₁Eval q₁Eval q₂)
+    (procedure1_rot_mem_so P K hK ω β₁Eval q₁Eval q₂ lstrp)
 
 /-- Initial boundary value `(procedure1 ...).γ ⟨0, _⟩ = 0`. -/
 @[simp, grind =]
 theorem procedure1_γ_zero {d N : ℕ}
     (P : UnitPartition N) (K : Finset ℝ) (hK : K.Nonempty) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) :
-    (procedure1 P K hK ω β₁Eval q₁Eval q₂).γ ⟨0, by have := P.hN; omega⟩ = 0 := by
-  rw [procedure1_eq_atShift]
-  exact procedure1AtShift_γ_zero _ _ _ _ _ _
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    (procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp).γ ⟨0, by have := P.hN; omega⟩ = 0 := by
+  rw [procedure1_eq_atShift P K hK ω β₁Eval q₁Eval q₂ lstrp]
+  exact procedure1AtShift_γ_zero _ _ _ _ _ _ lstrp
 
 /-- Terminal boundary value `(procedure1 ...).γ ⟨N - 1, _⟩ = 1`. -/
 @[simp, grind =]
 theorem procedure1_γ_last {d N : ℕ}
     (P : UnitPartition N) (K : Finset ℝ) (hK : K.Nonempty) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) :
-    (procedure1 P K hK ω β₁Eval q₁Eval q₂).γ ⟨N - 1, by have := P.hN; omega⟩ = 1 := by
-  rw [procedure1_eq_atShift]
-  exact procedure1AtShift_γ_last _ _ _ _ _ _
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    (procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp).γ ⟨N - 1, by have := P.hN; omega⟩ = 1 := by
+  rw [procedure1_eq_atShift P K hK ω β₁Eval q₁Eval q₂ lstrp]
+  exact procedure1AtShift_γ_last _ _ _ _ _ _ lstrp
 
 /-- Strict monotonicity of `(procedure1 ...).γ`. -/
 theorem procedure1_γ_strictMono {d N : ℕ}
     (P : UnitPartition N) (K : Finset ℝ) (hK : K.Nonempty) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) :
-    StrictMono (procedure1 P K hK ω β₁Eval q₁Eval q₂).γ := by
-  rw [procedure1_eq_atShift]
-  exact procedure1AtShift_γ_strictMono _ _ _ _ _ _
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    StrictMono (procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp).γ := by
+  rw [procedure1_eq_atShift P K hK ω β₁Eval q₁Eval q₂ lstrp]
+  exact procedure1AtShift_γ_strictMono _ _ _ _ _ _ lstrp
 
 /-- Range containment `(procedure1 ...).γ m ∈ [0, 1]`. -/
 theorem procedure1_γ_mem_Icc {d N : ℕ}
     (P : UnitPartition N) (K : Finset ℝ) (hK : K.Nonempty) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (m : Fin N) :
-    (procedure1 P K hK ω β₁Eval q₁Eval q₂).γ m ∈ Icc (0 : ℝ) 1 := by
-  rw [procedure1_eq_atShift]
-  exact procedure1AtShift_γ_mem_Icc _ _ _ _ _ _ m
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (m : Fin N) (lstrp : ℕ := 30) :
+    (procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp).γ m ∈ Icc (0 : ℝ) 1 := by
+  rw [procedure1_eq_atShift P K hK ω β₁Eval q₁Eval q₂ lstrp]
+  exact procedure1AtShift_γ_mem_Icc _ _ _ _ _ _ m lstrp
 
 /-- Exact energy formula `(procedure1 ...).energy = discrMismatchEnergy₁ ...` and nodal residual
 form. -/
 theorem procedure1_energy_eq {d N : ℕ}
     (P : UnitPartition N) (K : Finset ℝ) (hK : K.Nonempty) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) :
-    let out := procedure1 P K hK ω β₁Eval q₁Eval q₂
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    let out := procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp
     out.energy = discrMismatchEnergy₁ P q₁Eval q₂ out.t₀ out.rot out.γ ∧
       out.energy = ∑ l : Fin N, P.trapWeight l * ‖out.q₁Reg l - q₂ l‖ ^ 2 := by
-  rcases procedure1_exists_atShift P K hK ω β₁Eval q₁Eval q₂ with ⟨t₀, _, heq⟩
+  rcases procedure1_exists_atShift P K hK ω β₁Eval q₁Eval q₂ lstrp with ⟨t₀, _, heq⟩
   dsimp only
   rw [heq]
-  exact procedure1AtShift_energy_eq P ω β₁Eval q₁Eval q₂ t₀
+  exact procedure1AtShift_energy_eq P ω β₁Eval q₁Eval q₂ t₀ lstrp
 
 /-- Nonnegativity of `(procedure1 ...).energy`. -/
 theorem procedure1_energy_nonneg {d N : ℕ}
     (P : UnitPartition N) (K : Finset ℝ) (hK : K.Nonempty) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) :
-    0 ≤ (procedure1 P K hK ω β₁Eval q₁Eval q₂).energy := by
-  rw [(procedure1_energy_eq P K hK ω β₁Eval q₁Eval q₂).1]
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    0 ≤ (procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp).energy := by
+  rw [(procedure1_energy_eq P K hK ω β₁Eval q₁Eval q₂ lstrp).1]
   exact discrMismatchEnergy₁_nonneg _ _ _ _ _ _
 
 /-- Registered curve reconstruction formula `(procedure1 ...).β₁Reg l = R β₁(t₀ + γ_l)`. -/
 theorem procedure1_β₁Reg {d N : ℕ}
     (P : UnitPartition N) (K : Finset ℝ) (hK : K.Nonempty) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (l : Fin N) :
-    let out := procedure1 P K hK ω β₁Eval q₁Eval q₂
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (l : Fin N) (lstrp : ℕ := 30) :
+    let out := procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp
     out.β₁Reg l = Matrix.toEuclideanLin out.rot (β₁Eval (out.t₀ + out.γ l)) := by
-  rcases procedure1_exists_atShift P K hK ω β₁Eval q₁Eval q₂ with ⟨t₀, _, heq⟩
+  rcases procedure1_exists_atShift P K hK ω β₁Eval q₁Eval q₂ lstrp with ⟨t₀, _, heq⟩
   dsimp only
-  rw [heq, procedure1AtShift_t₀]
+  rw [heq, procedure1AtShift_t₀ P ω β₁Eval q₁Eval q₂ t₀ lstrp]
   rfl
 
 /-- Registered SRVF formula `(procedure1 ...).q₁Reg l = √(γ̇_l) • R q₁(t₀ + γ_l)`. -/
 theorem procedure1_q₁Reg {d N : ℕ}
     (P : UnitPartition N) (K : Finset ℝ) (hK : K.Nonempty) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (l : Fin N) :
-    let out := procedure1 P K hK ω β₁Eval q₁Eval q₂
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (l : Fin N) (lstrp : ℕ := 30) :
+    let out := procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp
     out.q₁Reg l =
       Real.sqrt (P.discreteDeriv out.γ l) •
         Matrix.toEuclideanLin out.rot (q₁Eval (out.t₀ + out.γ l)) := by
-  rcases procedure1_exists_atShift P K hK ω β₁Eval q₁Eval q₂ with ⟨t₀, _, heq⟩
+  rcases procedure1_exists_atShift P K hK ω β₁Eval q₁Eval q₂ lstrp with ⟨t₀, _, heq⟩
   dsimp only
-  rw [heq, procedure1AtShift_t₀]
-  exact procedure1AtShift_q₁Reg P ω β₁Eval q₁Eval q₂ t₀ l
+  rw [heq, procedure1AtShift_t₀ P ω β₁Eval q₁Eval q₂ t₀ lstrp]
+  exact procedure1AtShift_q₁Reg P ω β₁Eval q₁Eval q₂ t₀ l lstrp
 
 /-- At the selected shift `out.t₀` and warping `out.γ`, `out.rot` globally minimizes
 `discrMismatchEnergy₁ P q₁Eval q₂ out.t₀ · out.γ` over `SO(d)`. -/
 theorem procedure1_rot_minimizes_energy {d N : ℕ}
     (P : UnitPartition N) (K : Finset ℝ) (hK : K.Nonempty) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) :
-    let out := procedure1 P K hK ω β₁Eval q₁Eval q₂
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) (lstrp : ℕ := 30) :
+    let out := procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp
     ∀ R ∈ Matrix.specialOrthogonalGroup (Fin d) ℝ,
       out.energy ≤ discrMismatchEnergy₁ P q₁Eval q₂ out.t₀ R out.γ := by
   intro out R hR
-  rcases procedure1_exists_atShift P K hK ω β₁Eval q₁Eval q₂ with ⟨t₀, _, heq⟩
+  rcases procedure1_exists_atShift P K hK ω β₁Eval q₁Eval q₂ lstrp with ⟨t₀, _, heq⟩
   dsimp only [out]
-  rw [heq, procedure1AtShift_t₀]
-  exact procedure1AtShift_rot_minimizes_energy P ω β₁Eval q₁Eval q₂ t₀ R hR
+  rw [heq, procedure1AtShift_t₀ P ω β₁Eval q₁Eval q₂ t₀ lstrp]
+  exact procedure1AtShift_rot_minimizes_energy P ω β₁Eval q₁Eval q₂ t₀ lstrp R hR
 
 /-- Shift optimality across `K`: `procedure1` achieves energy no larger than `procedure1AtShift` at
 every candidate starting point `t₀ ∈ K`. -/
 theorem procedure1_energy_le_atShift {d N : ℕ}
     (P : UnitPartition N) (K : Finset ℝ) (hK : K.Nonempty) (ω : ℕ)
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
-    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) {t₀ : ℝ} (ht₀ : t₀ ∈ K) :
-    (procedure1 P K hK ω β₁Eval q₁Eval q₂).energy ≤
-      (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀).energy := by
-  rw [procedure1_def]
+    (q₂ : Fin N → EuclideanSpace ℝ (Fin d)) {t₀ : ℝ} (ht₀ : t₀ ∈ K) (lstrp : ℕ := 30) :
+    (procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp).energy ≤
+      (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp).energy := by
+  rw [procedure1_def P K hK ω β₁Eval q₁Eval q₂ lstrp]
   split
   · next hsort =>
     exact False.elim ((List.ne_nil_of_length_pos
       (by rw [Finset.length_sort]; exact Finset.card_pos.mpr hK)) hsort)
   · next s₀ ss hsort =>
     have hs_mem : t₀ ∈ s₀ :: ss := hsort ▸ (Finset.mem_sort (· ≤ ·)).mpr ht₀
-    have hmap_mem : procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ ∈
-        procedure1AtShift P ω β₁Eval q₁Eval q₂ s₀ ::
-          ss.map (procedure1AtShift P ω β₁Eval q₁Eval q₂) := by
-      rw [← List.map_cons]
+    have hmap_mem : procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp ∈
+        procedure1AtShift P ω β₁Eval q₁Eval q₂ s₀ lstrp ::
+          ss.map (fun s ↦ procedure1AtShift P ω β₁Eval q₁Eval q₂ s lstrp) := by
+      rw [← List.map_cons (f := fun s ↦ procedure1AtShift P ω β₁Eval q₁Eval q₂ s lstrp)]
       exact List.mem_map_of_mem hs_mem
     exact selectMinBy_le Procedure1Output.energy _ _ _ hmap_mem
 
@@ -754,11 +758,12 @@ theorem procedure1_energy_eq_zero_of_exact {d N : ℕ}
     (β₁Eval q₁Eval : ℝ → EuclideanSpace ℝ (Fin d))
     (q₂ : Fin N → EuclideanSpace ℝ (Fin d))
     (hexact : ∃ t₀ ∈ K, ∃ R₀ ∈ Matrix.specialOrthogonalGroup (Fin d) ℝ,
-      ∀ l : Fin N, Matrix.toEuclideanLin R₀ (q₁Eval (t₀ + P.pts l)) = q₂ l) :
-    (procedure1 P K hK ω β₁Eval q₁Eval q₂).energy = 0 := by
+      ∀ l : Fin N, Matrix.toEuclideanLin R₀ (q₁Eval (t₀ + P.pts l)) = q₂ l)
+    (lstrp : ℕ := 30) :
+    (procedure1 P K hK ω β₁Eval q₁Eval q₂ lstrp).energy = 0 := by
   rcases hexact with ⟨t₀, ht₀, R₀, hR₀, hall⟩
-  refine le_antisymm ?_ (procedure1_energy_nonneg P K hK ω β₁Eval q₁Eval q₂)
-  refine (procedure1_energy_le_atShift P K hK ω β₁Eval q₁Eval q₂ ht₀).trans ?_
+  refine le_antisymm ?_ (procedure1_energy_nonneg P K hK ω β₁Eval q₁Eval q₂ lstrp)
+  refine (procedure1_energy_le_atShift P K hK ω β₁Eval q₁Eval q₂ ht₀ lstrp).trans ?_
   let q₁Init : Fin N → EuclideanSpace ℝ (Fin d) := fun l ↦ q₁Eval (t₀ + P.pts l)
   let RInit : Matrix (Fin d) (Fin d) ℝ :=
     if d ≠ 1 then (kabschUmeyama P.trapWeight q₂ q₁Init).1 else 1
@@ -777,9 +782,9 @@ theorem procedure1_energy_eq_zero_of_exact {d N : ℕ}
     eq_of_discrRotEnergy_eq_zero P.trapWeight_pos hrotInit0
   have hself : ∀ m : Fin N, q₂ m = cubicSplineInterp P q₁Bar (P.pts m) := fun m ↦ by
     rw [cubicSplineInterp_pts, hq₁Bar_eq m]
-  have hγ_eq : (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀).γ = P.pts :=
-    solveDPDiffeom_self P hω hself
-  have hmin := procedure1AtShift_rot_minimizes_energy P ω β₁Eval q₁Eval q₂ t₀ R₀ hR₀
+  have hγ_eq : (procedure1AtShift P ω β₁Eval q₁Eval q₂ t₀ lstrp).γ = P.pts :=
+    adaptDPGen_self P hω hself lstrp
+  have hmin := procedure1AtShift_rot_minimizes_energy P ω β₁Eval q₁Eval q₂ t₀ lstrp R₀ hR₀
   refine hmin.trans ?_
   rw [hγ_eq, discrMismatchEnergy₁_def]
   refine le_of_eq (Finset.sum_eq_zero fun l _ ↦ ?_)
@@ -806,13 +811,15 @@ structure Procedure1PrimeOutput (N : ℕ) where
   q₂Reg : Fin N → EuclideanSpace ℝ (Fin 1)
 
 /-- One-dimensional open-curve elastic registration across arbitrary partitions
-`P₁ : UnitPartition N` and `P₂ : UnitPartition M` (allowing `N ≠ M`). -/
+`P₁ : UnitPartition N` and `P₂ : UnitPartition M` (allowing `N ≠ M`) using multiresolution
+general-grid `adapt-DP` (`adaptDPGen`) with neighborhood width `ω` and strip half-width `lstrp`
+(default `30`). -/
 @[expose] noncomputable def procedure1Prime {N M : ℕ}
     (P₁ : UnitPartition N) (P₂ : UnitPartition M) (ω : ℕ)
     (q₁ : Fin N → EuclideanSpace ℝ (Fin 1))
-    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) : Procedure1PrimeOutput N :=
+    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) (lstrp : ℕ := 30) : Procedure1PrimeOutput N :=
   let q₂Interp := cubicSplineInterp P₂ q₂
-  let γ := solveDPDiffeom P₁ P₂ ω q₁ q₂Interp
+  let γ := adaptDPGen P₁ P₂ q₁ q₂Interp ω lstrp
   { t₀ := 0
     rot := 1
     γ := γ
@@ -824,10 +831,10 @@ structure Procedure1PrimeOutput (N : ℕ) where
 theorem procedure1Prime_def {N M : ℕ}
     (P₁ : UnitPartition N) (P₂ : UnitPartition M) (ω : ℕ)
     (q₁ : Fin N → EuclideanSpace ℝ (Fin 1))
-    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) :
-    procedure1Prime P₁ P₂ ω q₁ β₂ q₂ =
+    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) (lstrp : ℕ := 30) :
+    procedure1Prime P₁ P₂ ω q₁ β₂ q₂ lstrp =
       let q₂Interp := cubicSplineInterp P₂ q₂
-      let γ := solveDPDiffeom P₁ P₂ ω q₁ q₂Interp
+      let γ := adaptDPGen P₁ P₂ q₁ q₂Interp ω lstrp
       { t₀ := 0
         rot := 1
         γ := γ
@@ -840,58 +847,58 @@ theorem procedure1Prime_def {N M : ℕ}
 theorem procedure1Prime_t₀ {N M : ℕ}
     (P₁ : UnitPartition N) (P₂ : UnitPartition M) (ω : ℕ)
     (q₁ : Fin N → EuclideanSpace ℝ (Fin 1))
-    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) :
-    (procedure1Prime P₁ P₂ ω q₁ β₂ q₂).t₀ = 0 := rfl
+    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) (lstrp : ℕ := 30) :
+    (procedure1Prime P₁ P₂ ω q₁ β₂ q₂ lstrp).t₀ = 0 := rfl
 
 /-- Identity rotation output `(procedure1Prime ...).rot = 1`. -/
 @[simp, grind =]
 theorem procedure1Prime_rot {N M : ℕ}
     (P₁ : UnitPartition N) (P₂ : UnitPartition M) (ω : ℕ)
     (q₁ : Fin N → EuclideanSpace ℝ (Fin 1))
-    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) :
-    (procedure1Prime P₁ P₂ ω q₁ β₂ q₂).rot = 1 := rfl
+    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) (lstrp : ℕ := 30) :
+    (procedure1Prime P₁ P₂ ω q₁ β₂ q₂ lstrp).rot = 1 := rfl
 
 /-- Initial boundary value `(procedure1Prime ...).γ ⟨0, _⟩ = 0`. -/
 @[simp, grind =]
 theorem procedure1Prime_γ_zero {N M : ℕ}
     (P₁ : UnitPartition N) (P₂ : UnitPartition M) (ω : ℕ)
     (q₁ : Fin N → EuclideanSpace ℝ (Fin 1))
-    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) :
-    (procedure1Prime P₁ P₂ ω q₁ β₂ q₂).γ ⟨0, by have := P₁.hN; omega⟩ = 0 :=
-  solveDPDiffeom_zero P₁ P₂ ω q₁ _
+    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) (lstrp : ℕ := 30) :
+    (procedure1Prime P₁ P₂ ω q₁ β₂ q₂ lstrp).γ ⟨0, by have := P₁.hN; omega⟩ = 0 :=
+  adaptDPGen_zero P₁ P₂ q₁ _ ω lstrp
 
 /-- Terminal boundary value `(procedure1Prime ...).γ ⟨N - 1, _⟩ = 1`. -/
 @[simp, grind =]
 theorem procedure1Prime_γ_last {N M : ℕ}
     (P₁ : UnitPartition N) (P₂ : UnitPartition M) (ω : ℕ)
     (q₁ : Fin N → EuclideanSpace ℝ (Fin 1))
-    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) :
-    (procedure1Prime P₁ P₂ ω q₁ β₂ q₂).γ ⟨N - 1, by have := P₁.hN; omega⟩ = 1 :=
-  solveDPDiffeom_last P₁ P₂ ω q₁ _
+    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) (lstrp : ℕ := 30) :
+    (procedure1Prime P₁ P₂ ω q₁ β₂ q₂ lstrp).γ ⟨N - 1, by have := P₁.hN; omega⟩ = 1 :=
+  adaptDPGen_last P₁ P₂ q₁ _ ω lstrp
 
 /-- Strict monotonicity of `(procedure1Prime ...).γ`. -/
 theorem procedure1Prime_γ_strictMono {N M : ℕ}
     (P₁ : UnitPartition N) (P₂ : UnitPartition M) (ω : ℕ)
     (q₁ : Fin N → EuclideanSpace ℝ (Fin 1))
-    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) :
-    StrictMono (procedure1Prime P₁ P₂ ω q₁ β₂ q₂).γ :=
-  solveDPDiffeom_strictMono P₁ P₂ ω q₁ _
+    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) (lstrp : ℕ := 30) :
+    StrictMono (procedure1Prime P₁ P₂ ω q₁ β₂ q₂ lstrp).γ :=
+  adaptDPGen_strictMono P₁ P₂ q₁ _ ω lstrp
 
 /-- Range containment `(procedure1Prime ...).γ m ∈ [0, 1]`. -/
 theorem procedure1Prime_γ_mem_Icc {N M : ℕ}
     (P₁ : UnitPartition N) (P₂ : UnitPartition M) (ω : ℕ)
     (q₁ : Fin N → EuclideanSpace ℝ (Fin 1))
-    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) (m : Fin N) :
-    (procedure1Prime P₁ P₂ ω q₁ β₂ q₂).γ m ∈ Icc (0 : ℝ) 1 :=
-  solveDPDiffeom_mem_Icc P₁ P₂ ω q₁ _ m
+    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) (m : Fin N) (lstrp : ℕ := 30) :
+    (procedure1Prime P₁ P₂ ω q₁ β₂ q₂ lstrp).γ m ∈ Icc (0 : ℝ) 1 :=
+  adaptDPGen_mem_Icc P₁ P₂ q₁ _ ω lstrp m
 
 /-- Registered second curve formula
 `(procedure1Prime ...).β₂Reg l = cubicSplineInterp P₂ β₂ (γ_l)`. -/
 theorem procedure1Prime_β₂Reg {N M : ℕ}
     (P₁ : UnitPartition N) (P₂ : UnitPartition M) (ω : ℕ)
     (q₁ : Fin N → EuclideanSpace ℝ (Fin 1))
-    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) (l : Fin N) :
-    let out := procedure1Prime P₁ P₂ ω q₁ β₂ q₂
+    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) (l : Fin N) (lstrp : ℕ := 30) :
+    let out := procedure1Prime P₁ P₂ ω q₁ β₂ q₂ lstrp
     out.β₂Reg l = cubicSplineInterp P₂ β₂ (out.γ l) := rfl
 
 /-- Registered second SRVF formula
@@ -899,8 +906,8 @@ theorem procedure1Prime_β₂Reg {N M : ℕ}
 theorem procedure1Prime_q₂Reg {N M : ℕ}
     (P₁ : UnitPartition N) (P₂ : UnitPartition M) (ω : ℕ)
     (q₁ : Fin N → EuclideanSpace ℝ (Fin 1))
-    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) (l : Fin N) :
-    let out := procedure1Prime P₁ P₂ ω q₁ β₂ q₂
+    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) (l : Fin N) (lstrp : ℕ := 30) :
+    let out := procedure1Prime P₁ P₂ ω q₁ β₂ q₂ lstrp
     out.q₂Reg l = Real.sqrt (P₁.discreteDeriv out.γ l) • cubicSplineInterp P₂ q₂ (out.γ l) := rfl
 
 /-- Exact energy identity relating `(procedure1Prime ...).energy` to `discrDiffeoEnergy` and the
@@ -908,8 +915,8 @@ warped SRVF sequence `q₂Reg`. -/
 theorem procedure1Prime_energy_eq_discrDiffeoEnergy {N M : ℕ}
     (P₁ : UnitPartition N) (P₂ : UnitPartition M) (ω : ℕ)
     (q₁ : Fin N → EuclideanSpace ℝ (Fin 1))
-    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) :
-    let out := procedure1Prime P₁ P₂ ω q₁ β₂ q₂
+    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) (lstrp : ℕ := 30) :
+    let out := procedure1Prime P₁ P₂ ω q₁ β₂ q₂ lstrp
     out.energy = discrDiffeoEnergy P₁ q₁ (cubicSplineInterp P₂ q₂) out.γ ∧
       out.energy = ∑ l : Fin N, P₁.trapWeight l * ‖q₁ l - out.q₂Reg l‖ ^ 2 :=
   ⟨rfl, rfl⟩
@@ -918,8 +925,8 @@ theorem procedure1Prime_energy_eq_discrDiffeoEnergy {N M : ℕ}
 theorem procedure1Prime_energy_nonneg {N M : ℕ}
     (P₁ : UnitPartition N) (P₂ : UnitPartition M) (ω : ℕ)
     (q₁ : Fin N → EuclideanSpace ℝ (Fin 1))
-    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) :
-    0 ≤ (procedure1Prime P₁ P₂ ω q₁ β₂ q₂).energy :=
+    (β₂ q₂ : Fin M → EuclideanSpace ℝ (Fin 1)) (lstrp : ℕ := 30) :
+    0 ≤ (procedure1Prime P₁ P₂ ω q₁ β₂ q₂ lstrp).energy :=
   discrDiffeoEnergy_nonneg P₁ q₁ _ _
 
 /-- Agreement of `(procedure1Prime P P ...).energy` with `discrMismatchEnergy₂` at `(0, 1)` when
@@ -929,8 +936,8 @@ theorem procedure1Prime_energy_eq_discrMismatchEnergy₂ {N : ℕ}
     {q₁Eval : ℝ → EuclideanSpace ℝ (Fin 1)}
     {q₁ : Fin N → EuclideanSpace ℝ (Fin 1)}
     (hq₁ : ∀ l : Fin N, q₁Eval (P.pts l) = q₁ l)
-    (β₂ q₂ : Fin N → EuclideanSpace ℝ (Fin 1)) :
-    let out := procedure1Prime P P ω q₁ β₂ q₂
+    (β₂ q₂ : Fin N → EuclideanSpace ℝ (Fin 1)) (lstrp : ℕ := 30) :
+    let out := procedure1Prime P P ω q₁ β₂ q₂ lstrp
     out.energy = discrMismatchEnergy₂ P q₁Eval (cubicSplineInterp P q₂) 0 1 out.γ := by
   dsimp only
   rw [discrMismatchEnergy₂_zero_one_eq_discrDiffeoEnergy]
@@ -942,16 +949,16 @@ theorem procedure1Prime_energy_eq_discrMismatchEnergy₂ {N : ℕ}
 `q₁ = q₂`, `procedure1Prime` returns `γ = P.pts`, `energy = 0`, `β₂Reg = β₂`, and `q₂Reg = q₂`. -/
 theorem procedure1Prime_energy_eq_zero_of_eq {N : ℕ}
     (P : UnitPartition N) {ω : ℕ} (hω : 1 ≤ ω)
-    {q₁ β₂ q₂ : Fin N → EuclideanSpace ℝ (Fin 1)} (hq : q₁ = q₂) :
-    let out := procedure1Prime P P ω q₁ β₂ q₂
+    {q₁ β₂ q₂ : Fin N → EuclideanSpace ℝ (Fin 1)} (hq : q₁ = q₂) (lstrp : ℕ := 30) :
+    let out := procedure1Prime P P ω q₁ β₂ q₂ lstrp
     out.γ = P.pts ∧ out.energy = 0 ∧ out.β₂Reg = β₂ ∧ out.q₂Reg = q₂ := by
   dsimp only
   subst hq
-  let out := procedure1Prime P P ω q₁ β₂ q₁
+  let out := procedure1Prime P P ω q₁ β₂ q₁ lstrp
   have hself : ∀ m : Fin N, q₁ m = cubicSplineInterp P q₁ (P.pts m) :=
     fun m ↦ (cubicSplineInterp_pts P q₁ m).symm
-  have hγ : out.γ = P.pts := solveDPDiffeom_self P hω hself
-  have hE : out.energy = 0 := discrDiffeoEnergy_solveDPDiffeom_self P hω hself
+  have hγ : out.γ = P.pts := adaptDPGen_self P hω hself lstrp
+  have hE : out.energy = 0 := discrDiffeoEnergy_adaptDPGen_self P hω hself lstrp
   have hβ : out.β₂Reg = β₂ := funext fun l ↦ by
     change cubicSplineInterp P β₂ (out.γ l) = β₂ l
     rw [hγ, cubicSplineInterp_pts]

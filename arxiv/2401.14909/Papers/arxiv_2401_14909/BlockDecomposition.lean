@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antoine Aspeel, Necmiye Ozay, "A Simulation
-   Preorder for Koopman-like Lifted Control Systems", arXiv:2401.14909 (v1),
+   Preorder for Koopman-like Lifted Control Systems", arXiv:2401.14909 (v2),
    https://arxiv.org/abs/2401.14909. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ $\rho(z) = R z \oplus W_\rho$, reduced affine refinement maps
 $\rho(z) = \{z_{1:n_{\mathcal{X}}}\} \times (R^{\bar{x}:} z \oplus W_\rho^{\bar{x}})$, and the
 four finite-dimensional conditions (10a)–(10d) from Section 4.2 of
 Antoine Aspeel and Necmiye Ozay, *A Simulation Preorder for Koopman-like Lifted Control Systems*
-(`arXiv:2401.14909v1`).
+(`arXiv:2401.14909v2`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ Antoine Aspeel and Necmiye Ozay, *A Simulation Preorder for Koopman-like Lifted 
 
 ## Source correspondence
 
-In `arxiv_v2.tex` (`arXiv:2401.14909v1`):
+In `arxiv_v2.tex` (`arXiv:2401.14909v2`):
 - `\label{sec:computation:affine}`, `\label{assumption:computation:affine}` (lines 346–363):
   `fstBlock`, `sndBlock`, `joinBlock`, `projMatrix`, `AffineSystemAssumption`,
   `AffineComparisonAssumption`, `Icc_eq_pi_Icc`, `isConvexPolyhedron_Icc`, `isPolytope_Icc`,

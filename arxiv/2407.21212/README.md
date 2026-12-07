@@ -1,12 +1,14 @@
-# Non-normable spaces of analytic functions (`arXiv:2407.21212v1`)
+# Non-normable spaces of analytic functions (`arXiv:2407.21212v2`)
 
-Lean 4 formalization of Iván Jiménez and Dragan Vukotić, *Non-normable spaces of analytic functions* (`arXiv:2407.21212v1`, dated 01 August, 2024).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Iván Jiménez and Dragan Vukotić, *Non-normable spaces of analytic functions* (`arXiv:2407.21212v2`, dated 01 August, 2024).
 
 ## Source & Attribution
 
 - **Title**: Non-normable spaces of analytic functions
 - **Authors**: Iván Jiménez and Dragan Vukotić (Departamento de Matemáticas, Universidad Autónoma de Madrid)
-- **Source**: `arXiv:2407.21212v1` ([https://arxiv.org/abs/2407.21212](https://arxiv.org/abs/2407.21212)), `arXiv math.CV (2024)`, submitted 2024-07-30
+- **Source**: `arXiv:2407.21212v2` ([https://arxiv.org/abs/2407.21212](https://arxiv.org/abs/2407.21212)), `arXiv math.CV (2024)`, submitted 2024-07-30
 - **Copyright**: Copyright © 2024 Iván Jiménez and Dragan Vukotić (retained by the authors under the license)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original work and this adaptation are provided as-is and without warranties of any kind (see Section 5 of CC BY 4.0).

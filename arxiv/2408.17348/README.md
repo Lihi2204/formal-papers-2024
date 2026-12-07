@@ -1,22 +1,24 @@
 # Robust Model Predictive Control Exploiting Monotonicity Properties
 
-Lean 4 formalization of **Moritz Heinlein, Sankaranarayanan Subramanian, and Sergio Lucia**, *"Robust Model Predictive Control Exploiting Monotonicity Properties"* (`arXiv:2408.17348v1`, DOI: `10.1109/TAC.2025.3558137`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Moritz Heinlein, Sankaranarayanan Subramanian, and Sergio Lucia**, *"Robust Model Predictive Control Exploiting Monotonicity Properties"* (`arXiv:2408.17348v3`, DOI: `10.1109/TAC.2025.3558137`).
 
 All declarations and proofs are verified in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record localized mathematical discrepancies identified in the source preprint *Robust Model Predictive Control Exploiting Monotonicity Properties* (`arXiv:2408.17348v1`, `main.tex`) during formalization.
+The notes below record localized mathematical discrepancies identified in the source preprint *Robust Model Predictive Control Exploiting Monotonicity Properties* (`arXiv:2408.17348v3`, `main.tex`) during formalization.
 
 ### 1. Subregion Indexing Typo in Control Law Definitions (Sections III, IV-A, IV-B)
 
-- **Location in `arXiv:2408.17348v1`**: `main.tex`, Section III (line 1020), Section IV-A (line 1145), and Section IV-B (Corollary 1, line 1239).
+- **Location in `arXiv:2408.17348v3`**: `main.tex`, Section III (line 1020), Section IV-A (line 1145), and Section IV-B (Corollary 1, line 1239).
 - **Statement in source**: Section III (line 871) defines the subregion index set as $s \in \mathcal{S} = \{1, \dots, \mu_s\}$. However, lines 1020 and 1145 write the closed-loop MPC control laws as $\pi_N^{\text{CL}}(x) = u_0^{0*}$ and $\pi_N^{\text{CL}_d}(x) = u_0^{0*}$, and line 1239 writes $u_k = \kappa(x_k, v_0^{0*})$, using a superscript $0 \notin \mathcal{S}$.
 - **Resolution**: In 1-based indexing on $\mathcal{S} = \{1, \dots, \mu_s\}$, the first subregion index is $s = 1$ (formalized as `sFirst μ_s`, i.e., `0 : Fin μ_s` in 0-based `Fin` indexing). By the initial input equality constraint $u_0^1 = u_0^s$ for all $s \in \mathcal{S}$ (eqs. (5g) and (8g)), every subregion $s \in \mathcal{S}$ shares the same initial control input $u_0^{1*}$.
 
 ### 2. Omitted Coupled Terminal Constraint in Corollary 1 (Section IV-B)
 
-- **Location in `arXiv:2408.17348v1`**: `main.tex`, Section IV-B, Corollary 1 (lines 1237–1242), together with Assumption 4 (lines 1110–1120) and Assumption 5 (lines 1233–1235).
+- **Location in `arXiv:2408.17348v3`**: `main.tex`, Section IV-B, Corollary 1 (lines 1237–1242), together with Assumption 4 (lines 1110–1120) and Assumption 5 (lines 1233–1235).
 - **Statement in source**: Corollary 1 assumes Assumptions 4 and 5 for the closed-loop system under feedback $u = \kappa(x, v)$ with coupled constraints $g(x, u) \le 0$ enforced along the prediction horizon via $d_g(x_k^{\mu_s+}, v_k^s, x_k^{1-}) \le 0$, and asserts recursive feasibility and closed-loop constraint satisfaction $g(x_k, u_k) \le 0$ for all $k \ge 0$. However, Assumption 4 only requires the terminal hyperrectangle $\mathbb{X}_f = [x_{\text{RCIS}}^{1-}, x_{\text{RCIS}}^{\mu_s+}]$ to be invariant under $d_{f_\kappa}$ for some terminal parameters $v_{\text{RCIS}}^s$, without requiring $d_g(x_{\text{RCIS}}^{\mu_s+}, v_{\text{RCIS}}^s, x_{\text{RCIS}}^{1-}) \le 0$ (or even $g(x, \kappa(x, v_{\text{RCIS}}^s)) \le 0$ on $\mathbb{X}_f$).
 - **Why the literal statement fails**: In the standard recursive-feasibility shifting argument at step $k + 1$, the shifted candidate trajectory appends the terminal subregion boxes $[x_{\text{RCIS}}^{s-}, x_{\text{RCIS}}^{s+}]$ and terminal parameters $v_{N-1}^{s,\text{cand}} = v_{\text{RCIS}}^s$ at the end of the horizon, which requires $d_g(x_{\text{RCIS}}^{\mu_s+}, v_{\text{RCIS}}^s, x_{\text{RCIS}}^{1-}) \le 0$ for every $s \in \mathcal{S}$. Without this condition, a feasible trajectory at $k = 0$ can drive the state into $\mathbb{X}_f$ at $k = 1$ where no $v$ satisfies $d_g(x_1, v, x_1) \le 0$.
 - **Counterexample (`exists_uncoupledTerminal_coupledFeedbackMPC_infeasible_witness` in `Papers/arxiv_2408_17348/CoupledFeedbackAndCaseStudy.lean`)**:
@@ -34,7 +36,7 @@ The notes below record localized mathematical discrepancies identified in the so
 - **Title**: *Robust Model Predictive Control Exploiting Monotonicity Properties*
 - **Author(s)**: Moritz Heinlein, Sankaranarayanan Subramanian, Sergio Lucia
 - **Copyright**: Copyright © 2025 Moritz Heinlein, Sankaranarayanan Subramanian, Sergio Lucia (author preprint licensed under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2408.17348 (`arXiv:2408.17348v1`); DOI: https://doi.org/10.1109/TAC.2025.3558137; arXiv eess.SY (2025)
+- **Source**: https://arxiv.org/abs/2408.17348 (`arXiv:2408.17348v3`); DOI: https://doi.org/10.1109/TAC.2025.3558137; arXiv eess.SY (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -69,6 +71,6 @@ The notes below record localized mathematical discrepancies identified in the so
 
 ## Scope & Foundations
 
-Every mathematical definition, assumption, proposition, theorem, corollary, remark, and analytical model in `arXiv:2408.17348v1` (Sections II–V) is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Floating-point simulation trajectories and solver runtimes reported in Section V (Figure 4 and Table I) are empirical numerical illustrations of the formalized controllers and are outside the theorem scope.
+Every mathematical definition, assumption, proposition, theorem, corollary, remark, and analytical model in `arXiv:2408.17348v3` (Sections II–V) is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Floating-point simulation trajectories and solver runtimes reported in Section V (Figure 4 and Table I) are empirical numerical illustrations of the formalized controllers and are outside the theorem scope.
 
 Reusable paper-independent foundations for monotone and mixed-monotone discrete-time systems, linear matrix splitting, termwise decomposition calculus, vertex/polyhedral box containment, and tight minimax decomposition functions are provided in `PaperLib/Optimization/Control/MixedMonotone.lean` and `PaperLib/Optimization/Control/TightDecomposition.lean`.

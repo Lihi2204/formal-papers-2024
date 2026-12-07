@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei Vasin, "Characterization of weakly
-   porous sets via dyadic coverings", arXiv:2407.03675v1, https://arxiv.org/abs/2407.03675.
+   porous sets via dyadic coverings", arXiv:2407.03675v2, https://arxiv.org/abs/2407.03675.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Measure.Haar.Unique
 
 Formalizes the dyadic summation identity, distribution-function logarithmic integral identity,
 boundary-distance logarithmic integral, and finite-entropy and essential-infimum comparison bounds
-under standard Lean axioms (`main.tex`, `arXiv:2407.03675v1`,
+under standard Lean axioms (`main.tex`, `arXiv:2407.03675v2`,
 Sections 1.2 and 2.1–2.2: Proposition 1, Remarks 1–2, Proposition 2, and Lemma 9). The
 Meyer–Coifman Carleson lemma and logarithmic Carleson inequality live in
 `Papers/arxiv-2407.03675/CarlesonLog.lean`.
@@ -46,7 +46,7 @@ Meyer–Coifman Carleson lemma and logarithmic Carleson inequality live in
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.03675v1`, Sections 1.2 and 2.1–2.2:
+- `main.tex` (`arXiv:2407.03675v2`, Sections 1.2 and 2.1–2.2:
   Proposition 1 / `p_id`, Remarks 1–2, Proposition 2 / `p_en` with Equations (5)–(6), and
   Lemma 9 / `l_ele`).
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Linjian Ma, Matthew Fishman, Miles Stoudenmire, Edgar Solomonik,
    "Approximate Contraction of Arbitrary Tensor Networks with a Flexible and Efficient Density
-   Matrix Algorithm", arXiv:2406.09769 (v1), https://arxiv.org/abs/2406.09769, DOI
+   Matrix Algorithm", arXiv:2406.09769 (v3), https://arxiv.org/abs/2406.09769, DOI
    10.22331/q-2024-12-27-1580, Quantum 8, 1580 (2024). Original paper copyright (c) 2024 the
    authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 # Ferromagnetic Ising Tensor Network Contraction
 
 Formalization of the ferromagnetic Ising tensor network construction and partition function
-identity from `arXiv:2406.09769v1` (`exp.tex:31-47`, `subsec:imple`):
+identity from `arXiv:2406.09769v3` (`exp.tex:31-47`, `subsec:imple`):
 
 1. **Edge factorization matrix (`isingEdgeFactor`)**: the symmetric `2 × 2` real matrix `W` with
    diagonal entries `(√(cosh β) + √(sinh β)) / √2` and off-diagonal entries

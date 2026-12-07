@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alex Kalbach, Ted Chinburg,
-"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v1),
-https://arxiv.org/abs/2410.22196v1. Original paper copyright (c) 2024 the author(s),
+"LLL Algorithm for Lattice Basis Reduction", arXiv:2410.22196 (v2),
+https://arxiv.org/abs/2410.22196v2. Original paper copyright (c) 2024 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
@@ -17,7 +17,7 @@ Cubic `O(k³)` bit-size invariants on intermediate Gram–Schmidt vectors, Gram�
 reduced basis entries, and Lovász ordering terms along `Papers.arxiv_2410_22196.lllRatTrace`,
 together with `O(k³)` per-iteration arithmetic operation counts and `O(k⁹)` per-iteration
 schoolbook bit-operation complexity bounds from Section 4 of Alex Kalbach and Ted Chinburg,
-*LLL Algorithm for Lattice Basis Reduction* (`arXiv:2410.22196v1`).
+*LLL Algorithm for Lattice Basis Reduction* (`arXiv:2410.22196v2`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ schoolbook bit-operation complexity bounds from Section 4 of Alex Kalbach and Te
 ## Source correspondence
 
 Corresponds to Section 4 (`main.tex:604-606, 628-638`) of `main.tex`
-(`arXiv:2410.22196v1`): `Papers.arxiv_2410_22196.ratBitSize_lllRatGso_lllRatTrace_le`,
+(`arXiv:2410.22196v2`): `Papers.arxiv_2410_22196.ratBitSize_lllRatGso_lllRatTrace_le`,
 `Papers.arxiv_2410_22196.ratBitSize_lllRatReduceFrom_le`,
 `Papers.arxiv_2410_22196.lllRatStepArithOps_le_cube`,
 `Papers.arxiv_2410_22196.lllRatStepBitCost_le`,

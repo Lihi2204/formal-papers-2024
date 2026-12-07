@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arman Adibi, Sanjeev Kulkarni, H. Vincent
    Poor, Taposh Banerjee, Vahid Tarokh, "Asymptotically Optimal Change Detection for
-   Unnormalized Pre- and Post-Change Distributions", arXiv:2410.14615 (v1),
+   Unnormalized Pre- and Post-Change Distributions", arXiv:2410.14615 (v2),
    https://arxiv.org/abs/2410.14615. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Probability.Moments.Variance
 # Core Definitions for LPA-CUSUM and Thermodynamic Integration
 
 This module defines the mathematical objects of Adibi et al., *Asymptotically Optimal Change
-Detection for Unnormalized Pre- and Post-Change Distributions* (`arXiv:2410.14615v1`), on top of
+Detection for Unnormalized Pre- and Post-Change Distributions* (`arXiv:2410.14615v2`), on top of
 canonical `Mathlib` and `PaperLib` carriers:
 
 - Unnormalized densities, partition functions, normalized probability measures, and KL-divergence

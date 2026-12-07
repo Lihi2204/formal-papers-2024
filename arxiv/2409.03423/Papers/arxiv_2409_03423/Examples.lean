@@ -20,7 +20,7 @@ public import Papers.arxiv_2409_03423.ZakTransform
 
 Formalization of the concluding example from Section 4 of Najib Khachiaa,
 *"Discrete Zak Transform and Multi-window Gabor Systems on Discrete Periodic Sets"*
-(`arXiv:2409.03423v1`), together with an orthonormal-basis non-vacuity witness:
+(`arXiv:2409.03423v3`), together with an orthonormal-basis non-vacuity witness:
 
 - `examplePeriodicSet`: `𝕊 = {0, 1, 2, 4} + 5ℤ` with `M = 3, N = 5` (`p = 5, q = 3, M / q = 1`),
   showing `𝒦_0 = {0, 2, 3, 4}` (`card(𝒦_0) = 4 > 3`), non-existence of any single-window (`L = 1`)

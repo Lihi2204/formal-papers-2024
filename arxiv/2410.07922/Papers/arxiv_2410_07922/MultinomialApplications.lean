@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. R. Mane, "Solutions for $k$-generalized
-   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v1),
-   https://arxiv.org/abs/2410.07922v1. Original paper copyright (c) 2025 the author(s), licensed
+   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v4),
+   https://arxiv.org/abs/2410.07922v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.RingTheory.PowerSeries.Inverse
 # Basis Binet Formulas, Generating Functions, Multinomial Sums, and Dickson Polynomials
 
 This module formalizes Proposition 7.1 and Sections 9.1--9.3 of S. R. Mane, *Solutions for
-$k$-generalized Fibonacci numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v1`):
+$k$-generalized Fibonacci numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v4`):
 
 * **Section 7 (Proposition 7.1)**: Explicit Binet-style root sums for every Fibonacci basis
   sequence $B_{k, k-m}(n)$ (`1 ≤ m ≤ k`) on both $\mathbb{Z}$ (`basisFibSeqInt_eq_sum_zpow`) and
@@ -137,7 +137,7 @@ where
     rw [mul_comm]
     exact geom_sum_mul_neg r N
 
-/-- **Proposition 7.1** on `ℤ` (`\label{eq:Fnk_basis_sum_roots}` of `arXiv:2410.07922v1`):
+/-- **Proposition 7.1** on `ℤ` (`\label{eq:Fnk_basis_sum_roots}` of `arXiv:2410.07922v4`):
 for $k \ge 2$, $1 \le m \le k$, and every integer $n \in \mathbb{Z}$,
 $B_{k,k-m}(n) = \sum_{j=0}^{k-1} \frac{\zeta_j^m - 2\zeta_j^{m-1} + 1}{(k+1)\zeta_j - 2k}
 \zeta_j^{n - k + 1}$. -/
@@ -169,7 +169,7 @@ theorem basisFibSeqInt_eq_sum_zpow {k m : ℕ} (hk : 2 ≤ k) (hm1 : 1 ≤ m) (h
   rw [hsum, prop71_geom_factor hk hm1 hmk j]
   ring
 
-/-- **Proposition 7.1** on `ℕ` (`\label{eq:Fnk_basis_sum_roots}` of `arXiv:2410.07922v1`):
+/-- **Proposition 7.1** on `ℕ` (`\label{eq:Fnk_basis_sum_roots}` of `arXiv:2410.07922v4`):
 valid for all `n : ℕ`, $1 \le m \le k$, and $k \ge 2$. -/
 theorem basisFibSeq_eq_sum_zpow {k m : ℕ} (hk : 2 ≤ k) (hm1 : 1 ≤ m) (hmk : m ≤ k) (n : ℕ) :
     basisFibSeq k ℂ ⟨k - m, by omega⟩ n =
@@ -192,7 +192,7 @@ theorem prop71_summand_one_eq {k : ℕ} (j : Fin k) (n : ℤ) :
   ring_nf
 
 /-- Verification on `ℤ` that the $m = 1$ case of Proposition 7.1 (`basisFibSeqInt_eq_sum_zpow`)
-recovers eq. (4.6) (`fibSeqInt_eq_sum_zpow`, Remark after Prop. 7.1 in `arXiv:2410.07922v1`),
+recovers eq. (4.6) (`fibSeqInt_eq_sum_zpow`, Remark after Prop. 7.1 in `arXiv:2410.07922v4`),
 valid for all integers including $n < 0$. -/
 theorem basisFibSeqInt_eq_sum_zpow_one {k : ℕ} (hk : 2 ≤ k) (n : ℤ) :
     (∑ j : Fin k,
@@ -209,7 +209,7 @@ theorem basisFibSeqInt_eq_sum_zpow_one {k : ℕ} (hk : 2 ≤ k) (n : ℤ) :
   exact basisFibSeqInt_last_eq_fibSeqInt k ℂ (Nat.lt_of_lt_of_le Nat.zero_lt_two hk) n
 
 /-- Verification on `ℕ` that the $m = 1$ case of Proposition 7.1 (`basisFibSeq_eq_sum_zpow`)
-recovers eq. (4.6) (`fibSeq_eq_sum_zpow`, Remark after Prop. 7.1 in `arXiv:2410.07922v1`). -/
+recovers eq. (4.6) (`fibSeq_eq_sum_zpow`, Remark after Prop. 7.1 in `arXiv:2410.07922v4`). -/
 theorem basisFibSeq_eq_sum_zpow_one {k : ℕ} (hk : 2 ≤ k) (n : ℕ) :
     (∑ j : Fin k,
       ((fibRoot k j ^ 1 - 2 * fibRoot k j ^ (1 - 1) + 1) /
@@ -331,7 +331,7 @@ theorem numeratorPoly_basisGenSeq_last {k : ℕ} (hk : 0 < k) {R : Type*} [CommR
       ite_eq_right (by omega)]
 
 /-- Explicit rational generating-function identity for the last basis sequence $W_{k-1}$
-(`\label{sec:more_gen}`, eq. (9.3) of `arXiv:2410.07922v1`):
+(`\label{sec:more_gen}`, eq. (9.3) of `arXiv:2410.07922v4`):
 $(1 - \sum_{r=1}^k \beta_r z^r) \sum_{n=0}^\infty W_{k-1}(n) z^n = z^{k-1}$. -/
 theorem denomPoly_mul_mk_basisGenSeq_last {k : ℕ} (hk : 0 < k) {R : Type*} [CommRing R]
     (β : Fin k → R) :
@@ -401,7 +401,7 @@ theorem mk_basisGenSeq_last_shift_eq_inv {k : ℕ} (hk : 0 < k) {R : Type*} [Com
     _ = ↑((genRecurrence β).isUnit_coe_denomPoly.unit⁻¹) := mul_one _
 
 /-- Generating function for `fibSeq k R` (`\label{sec:mult_sum}`, eq. (9.2) of
-`arXiv:2410.07922v1`): $(1 - z - \dots - z^k) \sum_{n=0}^\infty F_k(n) z^n = z^{k-1}$. -/
+`arXiv:2410.07922v4`): $(1 - z - \dots - z^k) \sum_{n=0}^\infty F_k(n) z^n = z^{k-1}$. -/
 theorem denomPoly_mul_mk_fibSeq {k : ℕ} (hk : 0 < k) (R : Type*) [CommRing R] :
     ((fibRecurrence k R).denomPoly : R⟦X⟧) * PowerSeries.mk (fibSeq k R) =
       PowerSeries.X ^ (k - 1) := by
@@ -421,7 +421,7 @@ theorem mk_fibSeq_eq_X_pow_mul_inv {k : ℕ} (hk : 0 < k) (R : Type*) [CommRing 
   exact h
 
 /-- Explicit Levesque-type numerator coefficients for arbitrary initial conditions `γ`
-(Remark 9.1 of `arXiv:2410.07922v1`): for `m < k`, the `m`-th coefficient of
+(Remark 9.1 of `arXiv:2410.07922v4`): for `m < k`, the `m`-th coefficient of
 `(genRecurrence β).numeratorPoly (genSeq β γ)` is
 $\gamma_m - \sum_{j + 1 \le m} \beta_{j + 1} \gamma_{m - j - 1}$. -/
 theorem coeff_numeratorPoly_genRecurrence {k : ℕ} {R : Type*} [CommRing R]
@@ -440,7 +440,7 @@ theorem coeff_numeratorPoly_genRecurrence {k : ℕ} {R : Type*} [CommRing R]
   have hjle : j.1 + 1 ≤ m := (Finset.mem_filter.mp hj).2
   rw [hinit ⟨m - (j.1 + 1), by omega⟩]
 
-/-- Rational generating-function formula for `genSeq β γ` (Remark 9.1 of `arXiv:2410.07922v1`). -/
+/-- Rational generating-function formula for `genSeq β γ` (Remark 9.1 of `arXiv:2410.07922v4`). -/
 theorem mk_genSeq_eq_numeratorPoly_mul_inv {k : ℕ} {R : Type*} [CommRing R]
     (β γ : Fin k → R) :
     PowerSeries.mk (genSeq β γ) =
@@ -478,7 +478,7 @@ theorem coeff_sum_C_mul_X_pow {k : ℕ} {R : Type*} [CommSemiring R]
     exact ⟨ha.2, ha.1.symm⟩
 
 /-- Multinomial expansion for the last basis sequence $W_{k-1}$ (`\label{eq:gen_multsum}`,
-eq. (9.4) of `arXiv:2410.07922v1`): for $k > 0$ and all $n \in \mathbb{N}$,
+eq. (9.4) of `arXiv:2410.07922v4`): for $k > 0$ and all $n \in \mathbb{N}$,
 $W_{k-1}(n + k - 1) = \sum_{i_1 + 2 i_2 + \dots + k i_k = n}
 \binom{i_1 + \dots + i_k}{i_1, \dots, i_k} \beta_1^{i_1} \dots \beta_k^{i_k}$. -/
 theorem basisGenSeq_last_eq_multinomial {k : ℕ} (hk : 0 < k) {R : Type*} [CommSemiring R]
@@ -501,7 +501,7 @@ theorem coeff_inv_denomPoly_eq_multinomial {k : ℕ} (hk : 0 < k) {R : Type*} [C
   exact basisGenSeq_last_eq_multinomial hk β n
 
 /-- Multinomial sum formula for the $k$-generalized Fibonacci numbers (`\label{eq:Fnk_multsum}`,
-eq. (9.1) of `arXiv:2410.07922v1`): for $k > 0$ and all $n \in \mathbb{N}$,
+eq. (9.1) of `arXiv:2410.07922v4`): for $k > 0$ and all $n \in \mathbb{N}$,
 $F_k(n + k - 1) = \sum_{i_1 + 2 i_2 + \dots + k i_k = n}
 \binom{i_1 + \dots + i_k}{i_1, \dots, i_k}$. -/
 theorem fibSeq_eq_multinomial {k : ℕ} (hk : 0 < k) (R : Type*) [CommSemiring R] (n : ℕ) :
@@ -511,7 +511,7 @@ theorem fibSeq_eq_multinomial {k : ℕ} (hk : 0 < k) (R : Type*) [CommSemiring R
 
 /-- Every Fuss-Catalan root `fibRoot k j` is a root of the characteristic polynomial of the
 Fibonacci companion matrix `maneCompanion (fun _ : Fin k ↦ (1 : ℂ))` for $k \ge 2$
-(Section 8, lines 756--759 of `arXiv:2410.07922v1`). -/
+(Section 8, lines 756--759 of `arXiv:2410.07922v4`). -/
 theorem isRoot_charpoly_maneCompanion_fibRecurrence {k : ℕ} (hk : 2 ≤ k) (j : Fin k) :
     (maneCompanion (fun _ : Fin k ↦ (1 : ℂ))).charpoly.IsRoot (fibRoot k j) := by
   rw [charpoly_maneCompanion, genRecurrence_one_eq_fibRecurrence]
@@ -524,7 +524,7 @@ end GeneratingFunctionsAndMultinomial
 section MultivariableDickson
 
 /-- The degree-`n` multivariable Dickson polynomial of the second kind in `k` variables
-(`arXiv:2410.07922v1`, Section 9.3 and Chen--Louck eq. (5.2)):
+(`arXiv:2410.07922v4`, Section 9.3 and Chen--Louck eq. (5.2)):
 $\sum_{i_1 + 2 i_2 + \dots + k i_k = n}
 \binom{i_1 + \dots + i_k}{i_1, \dots, i_k} x_1^{i_1} \dots x_k^{i_k}$,
 bridged to `MvPolynomial.dicksonTwo`. -/
@@ -555,7 +555,7 @@ theorem eval_multiDicksonTwo_eq_basisGenSeq_last {k : ℕ} (hk : 0 < k) {R : Typ
   rw [eval_multiDicksonTwo, basisGenSeq_last_eq_multinomial hk β n]
 
 /-- Evaluation of `multiDicksonTwo k n R` at `β` equals the `(0, 0)` entry $c_{1,1}^{(n)}$ of
-`maneCompanion β ^ n` (Section 9.3, line 864 of `arXiv:2410.07922v1`). -/
+`maneCompanion β ^ n` (Section 9.3, line 864 of `arXiv:2410.07922v4`). -/
 theorem eval_multiDicksonTwo_eq_maneCompanion_pow {k : ℕ} (hk : 0 < k) {R : Type*} [CommSemiring R]
     (β : Fin k → R) (n : ℕ) :
     MvPolynomial.eval β (multiDicksonTwo k n R) =
@@ -564,14 +564,14 @@ theorem eval_multiDicksonTwo_eq_maneCompanion_pow {k : ℕ} (hk : 0 < k) {R : Ty
 
 /-- At $k = 2$, `multiDicksonTwo 2 n R` evaluated at `![t, -a]` agrees with Mathlib's univariate
 Dickson polynomial of the second kind `(Polynomial.dickson 2 a n).eval t`
-(Section 9.3, line 862 of `arXiv:2410.07922v1`). -/
+(Section 9.3, line 862 of `arXiv:2410.07922v4`). -/
 theorem eval_pair_multiDicksonTwo_eq_dickson_two {R : Type*} [CommRing R] (t a : R) (n : ℕ) :
     MvPolynomial.eval ![t, -a] (multiDicksonTwo 2 n R) = (Polynomial.dickson 2 a n).eval t :=
   MvPolynomial.eval_pair_dicksonTwo_eq_dickson_two t a n
 
 /-- At $k = 2$ and `a = 1`, `multiDicksonTwo 2 n R` evaluated at `![t, -1]` equals the Chebyshev
 polynomial of the second kind `(Polynomial.Chebyshev.S R n).eval t`
-(Section 9.3, line 862 of `arXiv:2410.07922v1`). -/
+(Section 9.3, line 862 of `arXiv:2410.07922v4`). -/
 theorem eval_pair_one_neg_one_multiDicksonTwo_eq_chebyshev_S {R : Type*} [CommRing R]
     (t : R) (n : ℕ) :
     MvPolynomial.eval ![t, (-1 : R)] (multiDicksonTwo 2 n R) =
@@ -580,7 +580,7 @@ theorem eval_pair_one_neg_one_multiDicksonTwo_eq_chebyshev_S {R : Type*} [CommRi
 
 /-- Companion-matrix entries above the shifted diagonal (`i.1 < n + j.1`, `1 ≤ n`) are linear
 combinations of multivariable Dickson polynomials `multiDicksonTwo`
-(Section 9.3, line 866 of `arXiv:2410.07922v1`). -/
+(Section 9.3, line 866 of `arXiv:2410.07922v4`). -/
 theorem maneCompanion_pow_entry_eq_sum_multiDicksonTwo {k : ℕ} {R : Type*} [CommSemiring R]
     (β : Fin k → R) {n : ℕ} (hn : 1 ≤ n) {i j : Fin k} (hij : i.1 < n + j.1) :
     (maneCompanion β ^ n) i j =
@@ -598,7 +598,7 @@ theorem maneCompanion_pow_entry_eq_sum_multiDicksonTwo {k : ℕ} {R : Type*} [Co
 
 /-- Full-matrix Dickson polynomial expansion for all entries `(i, j)` of `maneCompanion β ^ n`
 when `1 ≤ n`, including the lower-diagonal entries `n + j.1 ≤ i.1`
-(Section 9.3, line 866 of `arXiv:2410.07922v1`). -/
+(Section 9.3, line 866 of `arXiv:2410.07922v4`). -/
 theorem maneCompanion_pow_entry_eq_dicksonTwo_all {k : ℕ} {R : Type*} [CommSemiring R]
     (β : Fin k → R) {n : ℕ} (hn : 1 ≤ n) (i j : Fin k) :
     (maneCompanion β ^ n) i j =

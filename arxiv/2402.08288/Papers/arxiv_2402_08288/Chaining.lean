@@ -12,7 +12,6 @@ module
 -/
 
 public import Papers.arxiv_2402_08288.CorrelationTerm
-public import Papers.arxiv_2402_08288.ChainingCounterexamples
 public import Papers.arxiv_2402_08288.Defs
 public import Papers.arxiv_2402_08288.UniformMoM
 public import PaperLib.Probability.GenericChaining.Defs
@@ -42,7 +41,7 @@ Formalization of Section 3.3 (`main.tex`, L1054–1295):
 1. **Admissible sequence bridge** (`main.tex:1069-1075`): `IsAdmissibleSubsetSeq`,
    `isAdmissiblePartitionSeq_implies_exists_subsetSeq`, and
    `isAdmissibleSubsetSeq_implies_exists_partitionSeq`.
-2. **Literal-statement counterexamples**: on centered 2D Gaussians (`diagCov2`),
+2. **Literal-statement counterexamples** (in `ChainingCounterexamples.lean`):
    `counterexample_literal_talagrand_mm_appendix` (`main.tex:1077-1090`) and
    `counterexample_literal_application_talagrand_mm` (`main.tex:1138-1144`).
 3. **Repaired truncated volumetric chaining on the `L₂`-unit sphere**:
@@ -54,7 +53,7 @@ Formalization of Section 3.3 (`main.tex`, L1054–1295):
    `estimation_correlation_term`, and `estimation_correlation_term_tailEigenSum`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_08288
 
@@ -67,6 +66,7 @@ section AdmissibleBridge
 
 /-- An admissible subset sequence `(T_s)_{s ≥ 0}` of `T` (`main.tex:1069-1075`):
 each `T_s` is a finite subset of `T` with `|T_0| ≤ 1` and `|T_s| ≤ 2^(2^s)` (`admissibleCard s`). -/
+@[expose]
 def IsAdmissibleSubsetSeq {X : Type*} (T : Set X) (S : ℕ → Finset X) : Prop :=
   (∀ s, (S s : Set X) ⊆ T) ∧ ∀ s, (S s).card ≤ admissibleCard s
 
@@ -123,6 +123,7 @@ end AdmissibleBridge
 section RepairedChaining
 
 /-- Scale radius `δ_s = 7 / 2 ^ (2^s / r)` for volumetric nets on `D̂_E = {u ∈ E | σ̂ u ≤ 1}`. -/
+@[expose]
 noncomputable def chainRadius (r s : ℕ) : ℝ :=
   if r = 0 then 1 else 7 / (2 : ℝ) ^ ((2 ^ s : ℝ) / (r : ℝ))
 
@@ -133,6 +134,7 @@ lemma chainRadius_pos (r s : ℕ) : 0 < chainRadius r s := by
   rw [chainRadius_def]; split_ifs <;> positivity
 
 /-- The data-dependent proxy ball `D̂_E = {u ∈ E | σ̂ u ≤ 1}`. -/
+@[expose]
 def proxyUnitBall {d : ℕ} (E : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (σHat : EuclideanSpace ℝ (Fin d) → ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {u | u ∈ E ∧ σHat u ≤ 1}
@@ -147,6 +149,7 @@ lemma mem_proxyUnitBall_iff {d : ℕ} {E : Submodule ℝ (EuclideanSpace ℝ (Fi
     u ∈ proxyUnitBall E σHat ↔ u ∈ E ∧ σHat u ≤ 1 := Iff.rfl
 
 /-- Existence of a `k`-element `δ`-separated subset of `proxyUnitBall E σHat` under `σHat`. -/
+@[expose]
 def HasProxySepNet {d : ℕ} (E : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (σHat : EuclideanSpace ℝ (Fin d) → ℝ) (δ : ℝ) (k : ℕ) : Prop :=
   ∃ 𝒩 : Finset (EuclideanSpace ℝ (Fin d)),
@@ -561,6 +564,7 @@ end RepairedChaining
 section CorrelationEstimator
 
 /-- Starting chaining level `s₀ = Nat.clog 2 (3 * r)` (`3 * r ≤ 2^s₀ < 6 * r` for `r ≥ 1`). -/
+@[expose]
 def chainStartLevel (r : ℕ) : ℕ := Nat.clog 2 (3 * r)
 lemma chainStartLevel_def (r : ℕ) : chainStartLevel r = Nat.clog 2 (3 * r) := rfl
 
@@ -576,16 +580,19 @@ lemma chainStartLevel_bounds {r : ℕ} (hr : 1 ≤ r) :
   omega
 
 /-- Stopping chaining level `s₁`: the largest `s ≤ N` with `300 * (n + 2^s) ≤ N`. -/
+@[expose]
 def chainStopLevel (N n : ℕ) : ℕ := Nat.findGreatest (fun s ↦ 300 * (n + 2 ^ s) ≤ N) N
 lemma chainStopLevel_def (N n : ℕ) :
     chainStopLevel N n = Nat.findGreatest (fun s ↦ 300 * (n + 2 ^ s) ≤ N) N := rfl
 
 /-- Block count used at chaining level `s` (clamped to `[1, N]`). -/
+@[expose]
 def chainBlocks (N n s : ℕ) : ℕ := min N (max 1 (300 * (n + 2 ^ s)))
 lemma chainBlocks_def (N n s : ℕ) :
     chainBlocks N n s = min N (max 1 (300 * (n + 2 ^ s))) := rfl
 
 /-- Base-level block count `n_II = min N (max 1 (300 * n))`. -/
+@[expose]
 def baseBlocks (N n : ℕ) : ℕ := min N (max 1 (300 * n))
 lemma baseBlocks_def (N n : ℕ) : baseBlocks N n = min N (max 1 (300 * n)) := rfl
 
@@ -599,6 +606,7 @@ lemma chainBlocks_neZero {N n s : ℕ} (hN : 1 ≤ N) : NeZero (chainBlocks N n 
 returns `0` if `r = 0`, `N = 0`, or `σHat u ≤ 0`; otherwise normalizes `w = (σHat u)⁻¹ • u` and
 sums the base-level MoM estimate at `π_{s₀} w` plus the telescopic link MoM estimates at
 `π_s w - π_{s-1} w` for `s ∈ [s₀ + 1, s₁]`, rescaled by `σHat u`. -/
+@[expose]
 noncomputable def correlationPairEst {d N : ℕ} (E : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (σHat : EuclideanSpace ℝ (Fin d) → ℝ) (n : ℕ) (x : Fin N → EuclideanSpace ℝ (Fin d))
     (u v : EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -638,6 +646,7 @@ lemma correlationPairEst_def {d N : ℕ} (E : Submodule ℝ (EuclideanSpace ℝ 
 
 /-- Correlation estimator evaluated on a single vector `u ∈ ℝ^d` via orthogonal decomposition
 `(P_E u, P_{E^⊥} u)`: estimates `⟪P_E u, Σ (P_{E^⊥} u)⟫` (`main.tex:1060`). -/
+@[expose]
 noncomputable def correlationEst {d N : ℕ} (E : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (σHat : EuclideanSpace ℝ (Fin d) → ℝ) (n : ℕ) (x : Fin N → EuclideanSpace ℝ (Fin d))
     (u : EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -1248,6 +1257,7 @@ theorem estimation_correlation_term_tailEigenSum {d N n : ℕ} (hn : 1 ≤ n)
 /-- Subspace correlation error constant
 `39500 * κ^2 * (1 + √κ₄) * (√(2 * κ₄ / κE) + √(2 * κ₄ + 1))`
 for Proposition `prop:Estimation_correlation_term` (`main.tex:1058-1062`). -/
+@[expose]
 noncomputable def correlationSubspaceConst (κ κ₄ κE : ℝ) : ℝ :=
   39500 * κ ^ 2 * (1 + Real.sqrt κ₄) *
     (Real.sqrt (2 * κ₄ / κE) + Real.sqrt (2 * κ₄ + 1))

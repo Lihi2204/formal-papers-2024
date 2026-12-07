@@ -1,16 +1,18 @@
 # Asymptotic Stability and Strict Passivity of Port-Hamiltonian Descriptor Systems via State Feedback
 
-Lean 4 formalization of the mathematical definitions, lemmas, and main theorems in **Delin Chu and Volker Mehrmann**, *Asymptotic Stability and Strict Passivity of Port-Hamiltonian Descriptor Systems via State Feedback* (`arXiv:2406.08994v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, lemmas, and main theorems in **Delin Chu and Volker Mehrmann**, *Asymptotic Stability and Strict Passivity of Port-Hamiltonian Descriptor Systems via State Feedback* (`arXiv:2406.08994v3`).
 
 ## Source & Attribution
 
 - **Title**: *Asymptotic Stability and Strict Passivity of Port-Hamiltonian Descriptor Systems via State Feedback*
 - **Author(s)**: Delin Chu (Department of Mathematics, National University of Singapore), Volker Mehrmann (Institute of Mathematics, TU Berlin)
 - **Copyright**: Copyright © 2024 Delin Chu, Volker Mehrmann (retained under CC BY 4.0).
-- **Source**: [https://arxiv.org/abs/2406.08994](https://arxiv.org/abs/2406.08994) (`arXiv:2406.08994v1`, submitted 2024-06-13; arXiv `math.OC`)
+- **Source**: [https://arxiv.org/abs/2406.08994](https://arxiv.org/abs/2406.08994) (`arXiv:2406.08994v3`, submitted 2024-06-13; arXiv `math.OC`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work is provided on an "as-is" basis without warranties or conditions of any kind, as set forth in Section 5 (Disclaimer of Warranties and Limitation of Liability) of CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2406_08994.lean` and `Papers/arxiv_2406_08994/*.lean`), together with this `README.md`, are an AI-generated mathematical formalization adapted from `arXiv:2406.08994v1`.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2406_08994.lean` and `Papers/arxiv_2406_08994/*.lean`), together with this `README.md`, are an AI-generated mathematical formalization adapted from `arXiv:2406.08994v3`.
 - **Non-Endorsement Notice**: No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
@@ -23,7 +25,7 @@ All formalized definitions and theorems are proved under **standard Lean axioms*
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2406.08994v1`) | Lean Module | Key Declarations |
+| Paper Section (`arXiv:2406.08994v3`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Umbrella export | `Papers/arxiv_2406_08994.lean` | Re-exports all five modules below |
 | §1 (: pencil index) & §2 (: $\mathbb{C}_-$, $\mathbb{C}_+$, $\mathbb{C}_0$, $\mathcal{S}_\infty(M)$, $\mathcal{R}(M)$) | `Papers/arxiv_2406_08994/Preliminaries.lean` | `openLHP`, `openRHP`, `imagAxis`, `toComplexMatrix`, `pencilPoly`, `pencilEval`, `IsRegularPencil`, `IsFiniteEigenvalue`, `HasFiniteEigenvaluesInOpenLHP`, `HasPencilIndexAtMost`, `IsIndexAtMostOne`, `isRegularPencil_iff_exists_weierstrass`, `isIndexAtMostOne_iff_natDegree_det`, `isIndexAtMostOne_iff_sup_range_map_ker`, `rightNullBasis`, `rangeBasis`, `isIndexAtMostOne_iff_rank_fromCols_rightNullBasis` |

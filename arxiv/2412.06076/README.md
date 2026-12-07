@@ -1,5 +1,7 @@
 # Formalization of General Theta Relations, Addition Formulas, and Theta Constants Identities (`arXiv:2412.06076v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Kiyoshi Sogo's paper *Theory of general theta relations, addition formulas, and theta constants identities* (`arXiv:2412.06076v1`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional megatheorem axioms or conditional conjectures.
 
 ## Formalization Notes

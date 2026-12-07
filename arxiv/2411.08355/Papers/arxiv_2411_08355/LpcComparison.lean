@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neelkamal Bhuyan, Debankur Mukherjee, Adam
-   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v1),
+   Wierman, "Optimal Decentralized Smoothed Online Convex Optimization", arXiv:2411.08355 (v2),
    https://arxiv.org/abs/2411.08355. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ full-component MPC(`k`) collapse for `N ≤ r`, the `(k*, r*)`-localized online 
 general and `L_f`-smooth), and the MPC window minimizer characterization for Section 4 of:
 
 * Neelkamal Bhuyan, Debankur Mukherjee, and Adam Wierman, *Optimal Decentralized Smoothed Online
-  Convex Optimization*, arXiv:2411.08355v1.
+  Convex Optimization*, arXiv:2411.08355v2.
 
 ## Main declarations
 
@@ -41,13 +41,12 @@ general and `L_f`-smooth), and the MPC window minimizer characterization for Sec
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2411.08355v1`):
+From `main.tex` (`arXiv:2411.08355v2`):
 
-* Section `\ref{sec:lpc_comparison}` (`main.tex:296-313`, `\eqref{eqn: lpc formulation}`,
-  Corollary `\ref{corr:lpc_sub_opt}`): `lpcWindowObj`, `IsLpcSeq`, `IsMpcSeq`,
-  `isLpcSeq_iff_isMpcSeq_of_le`, `IsKRLocalizedAlg`, `exists_kr_localized_cr_lb`,
-  `exists_kr_localized_smooth_cr_lb` (combined with the uniform-in-`T` MPC upper bound and
-  `corr_lpc_sub_opt` in `Papers.arxiv_2411_08355.LpcSuboptimality`).
+* Section 4 (`main.tex:296-313`, Eq. (4.1), Corollary 4.1):
+  `lpcWindowObj`, `IsLpcSeq`, `IsMpcSeq`, `isLpcSeq_iff_isMpcSeq_of_le`, `IsKRLocalizedAlg`,
+  `exists_kr_localized_cr_lb`, `exists_kr_localized_smooth_cr_lb` (combined with the uniform-in-`T`
+  MPC upper bound and `corr_lpc_sub_opt` in `Papers.arxiv_2411_08355.LpcSuboptimality`).
 
 ## Formalization Notes
 

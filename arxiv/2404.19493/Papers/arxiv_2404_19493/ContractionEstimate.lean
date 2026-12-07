@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chuxiao Liu, Xiao Zhang, "Spherically
    symmetric Einstein-scalar-field equations for slowly particle-like decaying null infinity",
-   arXiv:2404.19493 (v1), https://arxiv.org/abs/2404.19493. Public domain dedication under CC0
+   arXiv:2404.19493 (v2), https://arxiv.org/abs/2404.19493. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -33,7 +33,7 @@ Establishes the linearized difference transport equation `\eqref{3-1}`, source e
 Formalizes Lemma `\ref{l2}` and `\eqref{3-1}`, `\eqref{3-8}`–`\eqref{3-12}` in Section 3 (lines
 547–567 and 609–658) of Chuxiao Liu and Xiao Zhang, *Spherically symmetric Einstein-scalar-field
 equations for slowly particle-like decaying null infinity*,
-`sesf-lz241221-final.tex` (`arXiv:2404.19493v1`, `CC0 1.0`), under
+`sesf-lz241221-final.tex` (`arXiv:2404.19493v2`, `CC0 1.0`), under
 standard Lean axioms.
 
 -/

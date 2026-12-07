@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youssouf Emine, Alexandre Forel, Idriss
    Malek, Thibaut Vidal, "Free Lunch in the Forest: Functionally-Identical Pruning of Boosted
-   Tree Ensembles", arXiv:2408.16167 (v1), https://arxiv.org/abs/2408.16167. Original paper
+   Tree Ensembles", arXiv:2408.16167 (v2), https://arxiv.org/abs/2408.16167. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 # FIPE Iterative Algorithm and Finite Termination Theorem
 
 Formalizes Algorithm 1 and Theorem 1 (`\label{thm:fipe-terminates}`, proof in
-`proofs/fipe-terminates.tex`) of Emine, Forel, Malek, and Vidal (`arXiv:2408.16167v1`):
+`proofs/fipe-terminates.tex`) of Emine, Forel, Malek, and Vidal (`arXiv:2408.16167v2`):
 
 - State evolution of the FIPE loop `(D_k, w_k)` alternating between a faithful finite-set pruner
   (`IsFaithfulPruner`) and a separation oracle (`IsSeparationOracle`) via
@@ -59,7 +59,7 @@ Formalizes Algorithm 1 and Theorem 1 (`\label{thm:fipe-terminates}`, proof in
 
 Corresponds to `sections/3-prune.tex`,
 `algorithms/fipe.tex`, and
-`proofs/fipe-terminates.tex` (`arXiv:2408.16167v1`):
+`proofs/fipe-terminates.tex` (`arXiv:2408.16167v2`):
 
 - `\label{alg:fipe}`: `fipePoints`, `fipeWeights`.
 - `\label{thm:fipe-terminates}`: `jointLeafSignature`, `allJointLeafCells`,

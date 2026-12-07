@@ -1,5 +1,7 @@
 # SAT and Lattice Reduction for Integer Factorization (`arXiv:2406.20071`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical results in *SAT and Lattice Reduction for Integer
 Factorization* by Yameen Ajani and Curtis Bright (`arXiv:2406.20071`, ISSAC '24).
 
@@ -8,7 +10,7 @@ Factorization* by Yameen Ajani and Curtis Bright (`arXiv:2406.20071`, ISSAC '24)
 - **Title**: *SAT and Lattice Reduction for Integer Factorization*
 - **Author(s)**: Yameen Ajani, Curtis Bright
 - **Copyright**: Copyright © 2024 Yameen Ajani and Curtis Bright (`\copyrightyear{2024}`)
-- **Source**: https://arxiv.org/abs/2406.20071 (`arXiv:2406.20071`); DOI: https://doi.org/10.1145/3666000.3669712
+- **Source**: https://arxiv.org/abs/2406.20071 (`arXiv:2406.20071v1`); DOI: https://doi.org/10.1145/3666000.3669712
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

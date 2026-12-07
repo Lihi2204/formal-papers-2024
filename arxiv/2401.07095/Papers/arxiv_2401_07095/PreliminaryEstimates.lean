@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Kon'kov, A. E. Shishkov, "On global
-   solutions of quasilinear second-order elliptic inequalities", arXiv:2401.07095 (v1),
+   solutions of quasilinear second-order elliptic inequalities", arXiv:2401.07095 (v4),
    https://arxiv.org/abs/2401.07095. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import PaperLib.Analysis.NonlinearPotentialPDE.MoserCaccioppoli
 # Preliminary Estimates for Global Carathéodory Elliptic Supersolutions
 
 Under standard Lean axioms, this module formalizes all preliminary estimates of Section 3 of
-Kon'kov–Shishkov (`arXiv:2401.07095v1`):
+Kon'kov–Shishkov (`arXiv:2401.07095v4`):
 
 1. **Euclidean annuli** `annulus N r = Metric.ball 0 (2 * r) \ Metric.ball 0 r` and their
    volume formula `volume_annulus_eq`.
@@ -54,7 +54,7 @@ Kon'kov–Shishkov (`arXiv:2401.07095v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2401.07095v1`) Section 3 (`\label{L3.1}`,
+* `main.tex` (`arXiv:2401.07095v4`) Section 3 (`\label{L3.1}`,
   `\label{C3.1}`, `\label{L3.2}`, `\label{L3.3}`, `\label{L3.4}`, `\label{C3.2}`).
 -/
 

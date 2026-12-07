@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Cordiano, Bart De Schutter,
    "Scenario Reduction with Guarantees for Stochastic Optimal Control of Linear Systems",
-   arXiv:2404.07746, https://arxiv.org/abs/2404.07746. Original paper copyright (c) 2024 the
+   arXiv:2404.07746v1, https://arxiv.org/abs/2404.07746. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -11,6 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2404_07746.ProblemSetup
+public import PaperLib.Optimization.StochasticProgramming.Basic
+public import PaperLib.Optimization.StochasticProgramming.ScenarioGrouping
 public import PaperLib.Statistics.Clustering.KMeans
 
 import Mathlib.Data.Fintype.Pi
@@ -19,12 +21,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Clustering-Based Scenario Reduction (`arXiv:2404.07746`, Section III)
+# Clustering-Based Scenario Reduction (`arXiv:2404.07746v1`, Section III)
 
 Formalizes the clustering-based scenario reduction objective, partition cost decomposition,
 reduced probability weights, weighted $\ell_2$ mean and coordinate-wise weighted $\ell_1$ median
 updates, and finite monotone convergence of the Lloyd-style reduction algorithm from Section III
-of Cordiano and De Schutter (`arXiv:2404.07746`).
+of Cordiano and De Schutter (`arXiv:2404.07746v1`, `root.tex:238-303`).
 
 ## Main declarations
 
@@ -32,7 +34,7 @@ of Cordiano and De Schutter (`arXiv:2404.07746`).
   $\|x - y\|_l^l = \sum_i |x_i - y_i|^l$.
 - `Papers.arxiv_2404_07746.clusteringLoss` and
   `Papers.arxiv_2404_07746.partitionClusteringLoss`: expected nearest-center clustering loss
-  $\mathscr{L}(\tilde{\mathcal{S}})$ and partition loss (`\eqref{eq:clus:cost}`), with
+  $\mathscr{L}(\tilde{\mathcal{S}})$ and partition loss (Eq. (18), `root.tex:252`), with
   `clusteringLoss_le_partitionClusteringLoss` and
   `clusteringLoss_eq_partitionClusteringLoss_of_nearest`.
 - `Papers.arxiv_2404_07746.reducedWeights`: reduced scenario probabilities
@@ -50,29 +52,30 @@ of Cordiano and De Schutter (`arXiv:2404.07746`).
 - `Papers.arxiv_2404_07746.nearestCenterAssign`,
   `Papers.arxiv_2404_07746.updateClusterCenters`, and
   `Papers.arxiv_2404_07746.scenarioReductionStep`: one iteration of the clustering-based
-  scenario reduction algorithm, with monotone loss descent
-  (`clusteringLoss_scenarioReductionStep_le`) and finite termination within at most
-  $\tilde{M}^M$ steps (`exists_stationary_iterate_le_card`).
+  scenario reduction algorithm (Algorithm 1, `root.tex:263-286`), with monotone loss descent
+  (`clusteringLoss_scenarioReductionStep_le`), uniform-weight center updates
+  (`updateClusterCenters_uniform_l2`, `updateClusterCenters_uniform_l1`), and finite termination
+  within at most $\tilde{M}^M$ steps (`exists_stationary_iterate_le_card`).
 
 ## Source correspondence
 
-- Section III (`\section{Scenario reduction}\label{sec:red}`): clustering loss
-  $\mathscr{L}(\tilde{\mathcal{S}})$ and `\eqref{eq:clus:cost}`, optimization problem
-  `\eqref{clus}`, iterative clustering algorithm, finite convergence and
-  uniform-weight $k$-means / $k$-medians specialization, and weighted
-  average / element-wise weighted median remark (Remark 2).
+- Section III (`Scenario reduction`, `root.tex:238-303`): clustering loss
+  $\mathscr{L}(\tilde{\mathcal{S}})$ and Eq. (18) (`root.tex:252`), optimization problem Eq. (19)
+  (`root.tex:256`), Algorithm 1 (`root.tex:263-286`), finite convergence and uniform-weight
+  $k$-means / $k$-medians specialization (Lemma 1, `root.tex:289-295`), and weighted average /
+  element-wise weighted median remark (Remark 2, `root.tex:299-301`).
 
 ## Formalization Notes
 
-- In the uniform-weight specialization (`p^{(h)} = 1/M`), the source paper writes the $l = 2$
-  center update as $\sum_{h \in \mathcal{C}^{(j)}} p^{(h)} \eta^{(h)} / |\mathcal{C}^{(j)}|$
+- In the uniform-weight specialization (`p^{(h)} = 1/M`), Lemma 1(a) (`root.tex:292`) writes the
+  $l = 2$ center update as $\sum_{h \in \mathcal{C}^{(j)}} p^{(h)} \eta^{(h)} / |\mathcal{C}^{(j)}|$
   (and refers to "step 3)" instead of step 2), which includes an extraneous factor of
   $p^{(h)} = 1/M$; the true $k$-means centroid is
   $\frac{\sum_{h \in \mathcal{C}^{(j)}} p^{(h)} \eta^{(h)}}{\sum_{h \in \mathcal{C}^{(j)}} p^{(h)}}
   = \frac{1}{|\mathcal{C}^{(j)}|} \sum_{h \in \mathcal{C}^{(j)}} \eta^{(h)}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_07746
 
@@ -81,13 +84,13 @@ namespace Papers.arxiv_2404_07746
 section ClusteringObjective
 
 /-- Powered coordinate-wise $\ell_l$ distance $\|x - y\|_l^l = \sum_{i \in \iota} |x_i - y_i|^l$
-between vectors `x y : ι → ℝ` (`\eqref{eq:clus:cost}`). -/
+between vectors `x y : ι → ℝ` (Eq. (18), `root.tex:252`). -/
 def lpPowDist {ι : Type*} [Fintype ι] (l : ℕ) (x y : ι → ℝ) : ℝ :=
   ∑ i : ι, |x i - y i| ^ l
 
 /-- Definitional unfolding for `lpPowDist`. -/
 theorem lpPowDist_def {ι : Type*} [Fintype ι] (l : ℕ) (x y : ι → ℝ) :
-    lpPowDist l x y = ∑ i : ι, |x i - y i| ^ l := rfl
+    lpPowDist l x y = ∑ i : ι, |x i - y i| ^ l := by rfl
 
 lemma lpPowDist_nonneg {ι : Type*} [Fintype ι] (l : ℕ) (x y : ι → ℝ) :
     0 ≤ lpPowDist l x y :=
@@ -119,9 +122,9 @@ theorem clusteringLoss_def {ι : Type*} [Fintype ι] {M M_tilde : ℕ} [NeZero M
     clusteringLoss p η centers l =
       ∑ h : Fin M, p h *
         Finset.univ.inf' Finset.univ_nonempty
-          (fun j : Fin M_tilde ↦ lpPowDist l (η h) (centers j)) := rfl
+          (fun j : Fin M_tilde ↦ lpPowDist l (η h) (centers j)) := by rfl
 
-/-- Partition-based clustering objective `\eqref{eq:clus:cost}`:
+/-- Partition-based clustering objective (Eq. (18), `root.tex:252`):
 $\sum_{j=1}^{\tilde{M}} \sum_{h \in \mathcal{C}^{(j)}} p^{(h)} \|\eta^{(h)} -
 \tilde{\eta}^{(j)}\|_l^l$. -/
 def partitionClusteringLoss {ι : Type*} [Fintype ι] {M M_tilde : ℕ}
@@ -134,7 +137,7 @@ theorem partitionClusteringLoss_def {ι : Type*} [Fintype ι] {M M_tilde : ℕ}
     (p : Fin M → ℝ) (η : Fin M → (ι → ℝ)) (C : Fin M_tilde → Finset (Fin M))
     (centers : Fin M_tilde → (ι → ℝ)) (l : ℕ) :
     partitionClusteringLoss p η C centers l =
-      ∑ j : Fin M_tilde, ∑ h ∈ C j, p h * lpPowDist l (η h) (centers j) := rfl
+      ∑ j : Fin M_tilde, ∑ h ∈ C j, p h * lpPowDist l (η h) (centers j) := by rfl
 
 lemma partitionClusteringLoss_voronoiCluster_eq {ι : Type*} [Fintype ι] {M M_tilde : ℕ}
     (p : Fin M → ℝ) (η : Fin M → (ι → ℝ)) (assign : Fin M → Fin M_tilde)
@@ -164,7 +167,7 @@ theorem clusteringLoss_le_partitionClusteringLoss {ι : Type*} [Fintype ι] {M M
     (Finset.mem_univ (assign h))
 
 /-- When `assign` maps every scenario $h$ to a nearest center in `centers`, the nearest-center
-clustering loss equals the partition clustering loss `\eqref{eq:clus:cost}`. -/
+clustering loss equals the partition clustering loss (Eq. (18), `root.tex:252`). -/
 theorem clusteringLoss_eq_partitionClusteringLoss_of_nearest {ι : Type*} [Fintype ι]
     {M M_tilde : ℕ} [NeZero M_tilde] (p : Fin M → ℝ) (η : Fin M → (ι → ℝ))
     {assign : Fin M → Fin M_tilde} (centers : Fin M_tilde → (ι → ℝ)) (l : ℕ)
@@ -195,12 +198,12 @@ def reducedWeights {M M_tilde : ℕ} (p : Fin M → ℝ) (C : Fin M_tilde → Fi
 /-- Definitional unfolding for `reducedWeights`. -/
 theorem reducedWeights_def {M M_tilde : ℕ} (p : Fin M → ℝ)
     (C : Fin M_tilde → Finset (Fin M)) :
-    reducedWeights p C = fun j ↦ Optimization.groupWeight p (C j) := rfl
+    reducedWeights p C = fun j ↦ Optimization.groupWeight p (C j) := by rfl
 
 @[simp]
 lemma reducedWeights_apply {M M_tilde : ℕ} (p : Fin M → ℝ)
     (C : Fin M_tilde → Finset (Fin M)) (j : Fin M_tilde) :
-    reducedWeights p C j = Optimization.groupWeight p (C j) := rfl
+    reducedWeights p C j = Optimization.groupWeight p (C j) := by rfl
 
 /-- Reduced weights induced by a scenario partition of probability weights form probability
 weights on `Fin M_tilde`. -/
@@ -236,12 +239,12 @@ noncomputable def weightedClusterMean {ι : Type*} {M : ℕ}
 /-- Definitional unfolding for `weightedClusterMean`. -/
 theorem weightedClusterMean_def {ι : Type*} {M : ℕ}
     (p : Fin M → ℝ) (η : Fin M → (ι → ℝ)) (S : Finset (Fin M)) :
-    weightedClusterMean p η S = fun i ↦ (∑ h ∈ S, p h * η h i) / (∑ h ∈ S, p h) := rfl
+    weightedClusterMean p η S = fun i ↦ (∑ h ∈ S, p h * η h i) / (∑ h ∈ S, p h) := by rfl
 
 @[simp]
 lemma weightedClusterMean_apply {ι : Type*} {M : ℕ}
     (p : Fin M → ℝ) (η : Fin M → (ι → ℝ)) (S : Finset (Fin M)) (i : ι) :
-    weightedClusterMean p η S i = (∑ h ∈ S, p h * η h i) / (∑ h ∈ S, p h) := rfl
+    weightedClusterMean p η S i = (∑ h ∈ S, p h * η h i) / (∑ h ∈ S, p h) := by rfl
 
 /-- Parallel-axis (variance) decomposition for the weighted $\ell_2$ cluster dispersion around
 `weightedClusterMean p η S` whenever the total cluster weight is nonzero. -/
@@ -328,7 +331,7 @@ def IsWeightedMedian1D {M : ℕ} (w x : Fin M → ℝ) (S : Finset (Fin M)) (m :
 theorem isWeightedMedian1D_def {M : ℕ} (w x : Fin M → ℝ) (S : Finset (Fin M)) (m : ℝ) :
     IsWeightedMedian1D w x S m =
       (2 * (∑ h ∈ S.filter (fun h ↦ x h < m), w h) ≤ ∑ h ∈ S, w h ∧
-        2 * (∑ h ∈ S.filter (fun h ↦ m < x h), w h) ≤ ∑ h ∈ S, w h) := rfl
+        2 * (∑ h ∈ S.filter (fun h ↦ m < x h), w h) ≤ ∑ h ∈ S, w h) := by rfl
 
 @[simp]
 lemma isWeightedMedian1D_iff {M : ℕ} {w x : Fin M → ℝ} {S : Finset (Fin M)} {m : ℝ} :
@@ -488,7 +491,8 @@ noncomputable def weightedMedian1D {M : ℕ} (w x : Fin M → ℝ) (S : Finset (
 /-- Definitional unfolding for `weightedMedian1D`. -/
 theorem weightedMedian1D_def {M : ℕ} (w x : Fin M → ℝ) (S : Finset (Fin M)) :
     weightedMedian1D w x S =
-      if hw : ∀ h ∈ S, 0 ≤ w h then Classical.choose (exists_isWeightedMedian1D hw x) else 0 := rfl
+      if hw : ∀ h ∈ S, 0 ≤ w h then Classical.choose (exists_isWeightedMedian1D hw x) else 0 := by
+  rfl
 
 lemma isWeightedMedian1D_weightedMedian1D {M : ℕ} {w : Fin M → ℝ} {S : Finset (Fin M)}
     (hw : ∀ h ∈ S, 0 ≤ w h) (x : Fin M → ℝ) :
@@ -506,12 +510,12 @@ noncomputable def weightedClusterMedian {ι : Type*} {M : ℕ}
 /-- Definitional unfolding for `weightedClusterMedian`. -/
 theorem weightedClusterMedian_def {ι : Type*} {M : ℕ}
     (p : Fin M → ℝ) (η : Fin M → (ι → ℝ)) (S : Finset (Fin M)) :
-    weightedClusterMedian p η S = fun i ↦ weightedMedian1D p (fun h ↦ η h i) S := rfl
+    weightedClusterMedian p η S = fun i ↦ weightedMedian1D p (fun h ↦ η h i) S := by rfl
 
 @[simp]
 lemma weightedClusterMedian_apply {ι : Type*} {M : ℕ}
     (p : Fin M → ℝ) (η : Fin M → (ι → ℝ)) (S : Finset (Fin M)) (i : ι) :
-    weightedClusterMedian p η S i = weightedMedian1D p (fun h ↦ η h i) S := rfl
+    weightedClusterMedian p η S i = weightedMedian1D p (fun h ↦ η h i) S := by rfl
 
 /-- For any cluster `S` with nonnegative weights `∀ h ∈ S, 0 ≤ p h`, `weightedClusterMedian p η S`
 minimizes the weighted $\ell_1$ dispersion $\mu \mapsto \sum_{h \in S} p^{(h)} \|\eta^{(h)} -
@@ -574,7 +578,7 @@ theorem nearestCenterAssign_def {ι : Type*} [Fintype ι] {M M_tilde : ℕ} [NeZ
     nearestCenterAssign η centers l =
       fun h ↦ Classical.choose
         (Finset.exists_mem_eq_inf' Finset.univ_nonempty
-          (fun j : Fin M_tilde ↦ lpPowDist l (η h) (centers j))) := rfl
+          (fun j : Fin M_tilde ↦ lpPowDist l (η h) (centers j))) := by rfl
 
 lemma lpPowDist_nearestCenterAssign_le {ι : Type*} [Fintype ι] {M M_tilde : ℕ} [NeZero M_tilde]
     (η : Fin M → (ι → ℝ)) (centers : Fin M_tilde → (ι → ℝ)) (l : ℕ)
@@ -610,7 +614,7 @@ theorem updateClusterCenters_def {ι : Type*} {M M_tilde : ℕ}
           if l = 2 then weightedClusterMean p η (C j)
           else if l = 1 then weightedClusterMedian p η (C j)
           else centers j
-        else centers j := rfl
+        else centers j := by rfl
 
 @[simp]
 lemma updateClusterCenters_apply {ι : Type*} {M M_tilde : ℕ}
@@ -621,7 +625,7 @@ lemma updateClusterCenters_apply {ι : Type*} {M M_tilde : ℕ}
         if l = 2 then weightedClusterMean p η (C j)
         else if l = 1 then weightedClusterMedian p η (C j)
         else centers j
-      else centers j := rfl
+      else centers j := by rfl
 
 lemma partitionClusteringLoss_updateClusterCenters_le {ι : Type*} [Fintype ι] {M M_tilde : ℕ}
     {p : Fin M → ℝ} (hp : ∀ h, 0 ≤ p h) (η : Fin M → (ι → ℝ))
@@ -656,7 +660,35 @@ theorem scenarioReductionStep_def {ι : Type*} [Fintype ι] {M M_tilde : ℕ} [N
     scenarioReductionStep p η centers l =
       updateClusterCenters p η
         (ProbabilityTheory.voronoiCluster Finset.univ (nearestCenterAssign η centers l))
-        centers l := rfl
+        centers l := by rfl
+
+/-- Under uniform scenario weights $p^{(h)} = 1/M$ and $l = 2$, the cluster center update
+on any nonempty cluster $\mathcal{C}^{(j)}$ reduces to the unweighted arithmetic centroid
+$\frac{1}{|\mathcal{C}^{(j)}|} \sum_{h \in \mathcal{C}^{(j)}} \eta^{(h)}$ (Lemma 1(a),
+`root.tex:292`). -/
+theorem updateClusterCenters_uniform_l2 {ι : Type*} {M M_tilde : ℕ}
+    (η : Fin M → (ι → ℝ)) (C : Fin M_tilde → Finset (Fin M))
+    (centers : Fin M_tilde → (ι → ℝ)) {j : Fin M_tilde} (hj : (C j).Nonempty) (i : ι) :
+    updateClusterCenters (Optimization.uniformWeights (Fin M)) η C centers 2 j i =
+      (∑ h ∈ C j, η h i) / ((C j).card : ℝ) := by
+  simp only [updateClusterCenters_apply, hj, ↓reduceIte]
+  exact weightedClusterMean_uniform η hj i
+
+/-- Under uniform scenario weights $p^{(h)} = 1/M$ and $l = 1$, each coordinate $i$ of the
+updated center on any nonempty cluster $\mathcal{C}^{(j)}$ is an unweighted median of
+$\{\eta^{(h)}_i : h \in \mathcal{C}^{(j)}\}$ (Lemma 1(b), `root.tex:293`). -/
+theorem updateClusterCenters_uniform_l1 {ι : Type*} {M M_tilde : ℕ}
+    (η : Fin M → (ι → ℝ)) (C : Fin M_tilde → Finset (Fin M))
+    (centers : Fin M_tilde → (ι → ℝ)) {j : Fin M_tilde} (hj : (C j).Nonempty) (i : ι) :
+    let m := updateClusterCenters (Optimization.uniformWeights (Fin M)) η C centers 1 j i
+    2 * ((C j).filter (fun h ↦ η h i < m)).card ≤ (C j).card ∧
+      2 * ((C j).filter (fun h ↦ m < η h i)).card ≤ (C j).card := by
+  dsimp only
+  simp only [updateClusterCenters_apply, hj, ↓reduceIte, OfNat.one_ne_ofNat,
+    weightedClusterMedian_apply]
+  rw [← isWeightedMedian1D_uniform_iff]
+  exact isWeightedMedian1D_weightedMedian1D
+    (fun h _ ↦ by simp [Optimization.uniformWeights_apply]) (fun h ↦ η h i)
 
 /-- Monotone descent of the clustering objective under one iteration of `scenarioReductionStep`
 for $l \in \{1, 2\}$ and nonnegative scenario weights. -/

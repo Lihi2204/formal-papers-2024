@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2404.14375v1`: Two Classes of Hadamard Matrices of Goethals–Seidel Type
+# Formalization of `arXiv:2404.14375v3`: Two Classes of Hadamard Matrices of Goethals–Seidel Type
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record statement and table discrepancies observed while formalizing Dragomir Ž. Đoković, *"Two classes of Hadamard matrices of Goethals-Seidel type"* (`arXiv:2404.14375v1`), in Lean 4. Every item below corresponds to compiled text in `main.tex` under the paper's standing assumptions, and each is accompanied by a machine-checked counterexample on canonical `ZMod v` / `Matrix` carriers in `Papers/arxiv_2404_14375/Errata.lean` together with its repaired counterpart in `Defs.lean`, `SmallSpinFamilies.lean`, `LargeSpinFamilies.lean`, or `SlideFamilies.lean`.
+The notes below record statement and table discrepancies observed while formalizing Dragomir Ž. Đoković, *"Two classes of Hadamard matrices of Goethals-Seidel type"* (`arXiv:2404.14375v3`), in Lean 4. Every item below corresponds to compiled text in `main.tex` under the paper's standing assumptions, and each is accompanied by a machine-checked counterexample on canonical `ZMod v` / `Matrix` carriers in `Papers/arxiv_2404_14375/Errata.lean` together with its repaired counterpart in `Defs.lean`, `SmallSpinFamilies.lean`, `LargeSpinFamilies.lean`, or `SlideFamilies.lean`.
 
 ### 1. Non-Degenerate `3`-Cycle Condition for Order-`3` Multipliers (§1, lines 151–152)
 
@@ -44,14 +46,14 @@ All $15$ large spin-type difference families in §3 ($v = 127, 129, 271, 331, 39
 - **Title**: *Two classes of Hadamard matrices of Goethals-Seidel type*
 - **Author(s)**: Dragomir Ž. Đoković
 - **Copyright**: Copyright © 2024 Dragomir Ž. Đoković (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.14375 (`arXiv:2404.14375v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2404.14375 (`arXiv:2404.14375v3`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory formalizes the mathematical definitions, structural propositions, concrete difference-family constructions, Hadamard and skew-Hadamard matrix existence theorems, and prime-chain appendix results of Dragomir Ž. Đoković, *"Two classes of Hadamard matrices of Goethals-Seidel type"* (`arXiv:2404.14375v1`), in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom or literature axioms.
+This directory formalizes the mathematical definitions, structural propositions, concrete difference-family constructions, Hadamard and skew-Hadamard matrix existence theorems, and prime-chain appendix results of Dragomir Ž. Đoković, *"Two classes of Hadamard matrices of Goethals-Seidel type"* (`arXiv:2404.14375v3`), in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom or literature axioms.
 
 - **Shared `PaperLib` foundations**:
   - `PaperLib/Combinatorics/HadamardMatrix/GoethalsSeidel.lean`: supplementary difference families over arbitrary finite additive groups, Goethals–Seidel parameter sets and Lagrange four-square parameter existence for every $v > 0$, skew subsets, the $4 \times 4$ block Goethals–Seidel array producing Hadamard and skew-Hadamard matrices of order $4v$, and the folklore abelian and cyclic Goethals–Seidel conjectures (`Finset.GoethalsSeidelConjecture`, `Finset.CyclicGoethalsSeidelConjecture`) together with their unconditional implication of `Matrix.HadamardConjecture`.
@@ -68,4 +70,4 @@ This directory formalizes the mathematical definitions, structural propositions,
 - [`Papers/arxiv_2404_14375/LargeSpinFamilies.lean`](Papers/arxiv_2404_14375/LargeSpinFamilies.lean): §3 verification of all $15$ spin-type Goethals–Seidel difference families for $v \in \{127, 129, 271, 331, 397, 547, 631\}$, including the new skew-Hadamard matrices of order $4 \cdot 397 = 1588$ and the order-$2524$ ($4 \cdot 631$) skew-Hadamard matrices, plus the $\mu = -2$ slide-structure companions for $v = 631$.
 - [`Papers/arxiv_2404_14375/SlideFamilies.lean`](Papers/arxiv_2404_14375/SlideFamilies.lean): §4 repeated-block replacement theorem ($X_3 = -X_1 \implies (X_0, X_1, X_2, X_1)$ is a Goethals–Seidel difference family) and verification of all slide-structure difference families and induced Hadamard matrices of order $4v$.
 - [`Papers/arxiv_2404_14375/PrimeChains.lean`](Papers/arxiv_2404_14375/PrimeChains.lean): §5 (Appendix) safe-prime observations for $v \in \{23, 107, 167, 179, 223\}$, prime chains $\Sigma_p$, infinitude of $\Pi'$, partition and finiteness of prime chains, equivalence of `Nat.SophieGermainConjecture` with infinitely many nontrivial $\Sigma_p$, exact table evaluations at $N = 11, 101$, and unconditional proof of $\lim_{N \to \infty} \pi''_N / \pi'_N = 1$.
-- [`Papers/arxiv_2404_14375/Errata.lean`](Papers/arxiv_2404_14375/Errata.lean) & `## Formalization Notes`: machine-checked counterexamples and formalization notes for statement and table discrepancies in `arXiv:2404.14375v1`.
+- [`Papers/arxiv_2404_14375/Errata.lean`](Papers/arxiv_2404_14375/Errata.lean) & `## Formalization Notes`: machine-checked counterexamples and formalization notes for statement and table discrepancies in `arXiv:2404.14375v3`.

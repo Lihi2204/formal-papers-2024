@@ -1,9 +1,11 @@
-# Finding Squares in a Product involving Squares (`arXiv:2411.00012v1`)
+# Finding Squares in a Product involving Squares (`arXiv:2411.00012v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 All line numbers and equation labels below refer to the compiled LaTeX source
-`main.tex` (`arXiv:2411.00012v1`).
+`main.tex` (`arXiv:2411.00012v2`).
 
 1. **Principal-branch domain guard in Eq. (4) (`lines 120–121`) and intermediate inequality in Theorem 1 (`line 140`)**
    - **Note**: Eq. (4) writes the formal identity $\arctan u + \arctan v = \arctan((u + v) / (1 - u v))$
@@ -84,7 +86,7 @@ All line numbers and equation labels below refer to the compiled LaTeX source
 - **Title**: *Finding Squares in a Product involving Squares* (arXiv metadata title: *Finding Squares in a Product of Squares*)
 - **Author(s)**: Thang Pang Ern
 - **Copyright**: Copyright © 2024 Thang Pang Ern (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.00012 (`arXiv:2411.00012v1`); arXiv `math.NT` (2024)
+- **Source**: https://arxiv.org/abs/2411.00012 (`arXiv:2411.00012v2`); arXiv `math.NT` (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -93,7 +95,7 @@ All line numbers and equation labels below refer to the compiled LaTeX source
 
 Complete formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) of Thang Pang Ern, *Finding Squares in a Product involving Squares*
-(`arXiv:2411.00012v1`, `main.tex`), following Cilleruelo's proof
+(`arXiv:2411.00012v2`, `main.tex`), following Cilleruelo's proof
 that $P_n = \prod_{k=1}^n (k^2 + 1)$ is never a perfect square for $n > 3$ and that
 $(b, n) = (10, 3)$ is the unique positive integer solution to $\prod_{k=1}^n (k^2 + 1) = b^2$.
 

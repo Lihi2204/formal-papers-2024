@@ -35,11 +35,11 @@ model (`gaussianMHBatch`), query gradient (`gaussianGradWQ`), and `W^Q`-objectiv
 
 ## Source correspondence
 
-- Appendix 1.4 (`\label{lemma:gaussiangap}`): model and query-gradient Lipschitz bounds on
+- Appendix 1.4 (Lemma 8): model and query-gradient Lipschitz bounds on
   bounded operator-norm balls.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

@@ -1,5 +1,7 @@
 # Formalization of Briec–Mussard–Ravelojaona (`arXiv:2408.08130`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below refer to the compiled source of Walter Briec, Stéphane Mussard, and Paola Ravelojaona, *Kolm-Pollack Form, Translation Homotheticity and Tropical Limit of Production Technologies*, `arXiv:2408.08130`. Each item records a mathematical discrepancy in the preprint together with a compiling Lean 4 counterexample on genuine objects and the corresponding amended statement.
@@ -43,7 +45,7 @@ All references below refer to the compiled source of Walter Briec, Stéphane Mus
 - **Title**: *Kolm-Pollack Form, Translation Homotheticity and Tropical Limit of Production Technologies*
 - **Author(s)**: Walter Briec, Stéphane Mussard, Paola Ravelojaona
 - **Copyright**: Copyright © 2024 Walter Briec, Stéphane Mussard, Paola Ravelojaona (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.08130 (`arXiv:2408.08130`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2408.08130 (`arXiv:2408.08130v1`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -28,8 +28,7 @@ import TauCeti.Probability.BrownianMotion.Martingale
 
 This module formalizes Section 3.1 of Michał Barski and Rafał Łochowski,
 *Affine term structure models driven by independent Lévy processes* (`arXiv:2402.07503v1`),
-under standard Lean axioms plus the two allowlisted affine-process pillars imported via
-`PrelimSDE`:
+under standard Lean axioms:
 
 1. **Independent-coordinate Lévy triplet decomposition (`independent_coords_triplet_decomp`)**
    and coordinate-sum Laplace exponent (`multivariateLevyLaplace_of_independent_coords`).
@@ -40,7 +39,7 @@ under standard Lean axioms plus the two allowlisted affine-process pillars impor
    `canonicalLevyMeasure`, `canonicalF`, `canonicalG`, `prop3_3_canonical_representation`, and
    `prop3_3_canonical_map_eq`.
 
-## Source correspondence & errata
+## Source correspondence
 
 Corresponds to `CIR_independent_new12022024.tex`
 (`arXiv:2402.07503v1`, lines `528–886`). See `README.md#formalization-notes` regarding
@@ -320,7 +319,7 @@ theorem diag_quad_eq {d : ℕ} {Q : Matrix (Fin d) (Fin d) ℝ}
   · intro j _ hji; rw [hQ_diag i j (Ne.symm hji), zero_mul]
   · intro hi; exact absurd (Finset.mem_univ i) hi
 
-/-- **Coordinate-sum Laplace exponent identity (`\eqref{Laplace Zi}`):**
+/-- **Coordinate-sum Laplace exponent identity (Eq. (3.2)):**
 when `Q` is diagonal and `ν = ∑ i, (νCoord i).map (EuclideanSpace.single i)` with each
 `νCoord i` a positive martingale jump measure, for every `b ≥ 0` and `g ≥ 0`,
 `multivariateLevyLaplace Q ν (b • g) = ∑ i, levyMartingaleLaplaceExponent (Q i i) (νCoord i)
@@ -440,7 +439,7 @@ private lemma integrable_norm_of_scaled_proj_nonneg_int {νi : Measure ℝ}
     exact IntegrableOn.union
       (by rw [IntegrableOn, Measure.restrict_eq_zero.mpr hνi_Iic]; simp) hIoi
 
-/-- **Proposition 3.5 (`\label{rem o G(0)=0}`):**
+/-- **Proposition 3.5:**
 if `(G, (Q, ν))` is a generating pair (`IsGeneratingPair Q ν G`), `Z` has independent coordinates,
 and every coordinate `i : Fin d` has infinite variation (`0 < Q i i` or
 `¬ IntegrableOn (fun v ↦ ‖v‖) (Ioo (-1) 1) (νCoord i)`), then `G 0 = 0`. -/
@@ -620,7 +619,7 @@ theorem isGeneratingPair_of_laplace_agParams {d : ℕ}
         rw [hlap hx hb, h0, Measure.restrict_zero, jumpLaplaceExponent_zero_measure, add_zero,
           ← P.jumpLaplace_eq hb]; ring⟩
 
-/-- **Theorem 3.1 (`\label{TwNiez}`):**
+/-- **Theorem 3.1:**
 for a `d`-dimensional Lévy martingale `Z` with independent, spectrally positive, regularly varying
 coordinates satisfying either infinite variation or `G 0 = 0`, together with continuous `F, G` on
 `[0, ∞)`, `G ≥ 0`, and nontriviality `∃ i, ∃ x > 0, 0 < G x i`, the SDE generates an affine
@@ -738,7 +737,7 @@ theorem thm3_1_zero_profile_counterexample (a b : ℝ) (hb : 0 ≤ b) :
     exact generating_laplace_eq_zero_profile.2.2 ⟨g, β, η, hg, hη, fun b' hb' ↦ by
       have h1 := hlap zero_le_one hb'; simpa [G, F, multivariateLevyLaplace_def] using h1⟩
 
-/-- **Corollary 3.2 (`\label{cor o postaci mu}`):**
+/-- **Corollary 3.2:**
 under the independent-coordinate hypotheses of Theorem 3.1, if the SDE generates an affine
 short-rate model, then `HasCBILevySDECoefficients Q ν F G` holds with `G 0 = 0`,
 `hcoeff.toCBIParams.immMeasure = 0`, and `(hcoeff.toCBIParams.diffCoeff,
@@ -926,7 +925,7 @@ private lemma prop3_3_match (P : AgParams)
   exact ⟨hc, fun hc' ↦ hc'.toCBIParams_eq_of_cbiGenerator_eq P.toCBIParams hgen,
     fun f hf x hx ↦ (hgen hf hx).symm⟩
 
-/-- **Proposition 3.3 (`\label{prop canonical representation}`):**
+/-- **Proposition 3.3:**
 for any `P : AgParams`, the canonical SDE `(canonicalCov P, canonicalLevyMeasure P, canonicalF P,
 canonicalG P)` satisfies `HasCBILevySDECoefficients`, generates an affine short-rate model with
 canonical CBI parameters `P.toCBIParams` and Laplace exponent `x * ∑ k, P.η k * b ^ (P.α k)`, and

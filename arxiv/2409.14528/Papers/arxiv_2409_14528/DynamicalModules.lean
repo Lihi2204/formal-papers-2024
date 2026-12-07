@@ -29,7 +29,7 @@ This module formalizes Section 3.3 of the paper:
   (in particular, the dynamical modules of `G`);
 - Corollary `thm:modulesmatroid`: `M_G = ⨁ i, M_{R_i}` for an MP-digraph `G`.
 
-All declarations live strictly inside `namespace Papers.«arxiv-2409.14528»`.
+All declarations live strictly inside `namespace Papers.arxiv_2409_14528`.
 -/
 
 public section
@@ -557,7 +557,7 @@ theorem IsDynamicalRegion.sdiff_component {G R S K : MPDigraph V E}
     exact cycle_subset_connectedComponent hKcomp hCsubD hCcyc he₀K he₀C
 
 /-- Every edge `e ∈ E(G)` lies in a unique dynamical module (up to edge-set equality) of `G`
-(Section 3.3, L486, cf. [terzo, Lemma 4.10]). -/
+(Section 3.3, L486, cf. [CCDTS24, Lemma 4.10]). -/
 theorem exists_unique_dynamicalModule (G : MPDigraph V E) {e : E} (he : e ∈ G.edgeSet) :
     (∃ M : MPDigraph V E, G.IsDynamicalModule M ∧ e ∈ M.edgeSet) ∧
       ∀ M₁ M₂ : MPDigraph V E, G.IsDynamicalModule M₁ → G.IsDynamicalModule M₂ →
@@ -716,7 +716,7 @@ theorem isMultipathSet_iff_of_dynamical_partition {ι : Type*} {G : MPDigraph V 
 /-- Theorem `thm:modules`: if `R₁, ..., R_k` are dynamical regions (in particular, the dynamical
 modules) partitioning `E(G)`, then the path poset `P(G)` is order-isomorphic to the product
 `∏ i, P(R_i)`. -/
-def thm_modules {ι : Type*} {G : MPDigraph V E}
+def thmModules {ι : Type*} {G : MPDigraph V E}
     (R : ι → MPDigraph V E) (hreg : ∀ i, G.IsDynamicalRegion (R i))
     (hdisj : Pairwise (Disjoint on fun i ↦ (R i).edgeSet))
     (hunion : G.edgeSet = ⋃ i, (R i).edgeSet) :

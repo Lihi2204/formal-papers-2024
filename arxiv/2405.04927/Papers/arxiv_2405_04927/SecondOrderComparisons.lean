@@ -25,38 +25,38 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Second-Order Hyperbolic Comparisons and Section 4.1 Examples
 
-Formalizes Section 4.1 (`\label{OC}`, `\label{OurC}`, `\label{ex-order-2}`, the `cos^2(t)` /
-`1 + sin^2(t)` example, and `\label{ex_R_2}`) of Garetto and Sabitbek (`arXiv:2405.04927v1`),
-including the separation showing `\eqref{OurC}` does not imply Oleinik's condition `\eqref{OC}` and
-repaired formulations of Example 4.1 and the `cos^2(t)` / `1 + sin^2(t)` example.
+Formalizes Section 4.1 (eq. (16), eq. (17), Example 4.1, the `cos^2(t)` / `1 + sin^2(t)`
+Example 4.2, and Example 4.3) of Garetto and Sabitbek (`arXiv:2405.04927v1`), including the
+separation showing eq. (17) does not imply Oleinik's condition eq. (16) and repaired formulations
+of Example 4.1 and the `cos^2(t)` / `1 + sin^2(t)` Example 4.2.
 
 ## Main declarations
 
-- `Papers.arxiv_2405_04927.OleinikSecondOrderCond`: Oleinik's condition `\eqref{OC}` for the
-  second-order equation in one space dimension.
+- `Papers.arxiv_2405_04927.OleinikSecondOrderCond`: Oleinik's condition eq. (16) (line 1245) for
+  the second-order equation in one space dimension.
 - `Papers.arxiv_2405_04927.oleinik_comparison_hyperbolic_and_levi`,
   `Papers.arxiv_2405_04927.oleinik_comparison_wellPosed`: hyperbolicity, Levi condition under
-  `\eqref{OurC}`, and `C^∞` well-posedness for equation `(1236)`.
+  eq. (17) (line 1291), and `C^∞` well-posedness for the Section 4.1 second-order equation
+  (line 1236).
 - `Papers.arxiv_2405_04927.ourCondition_not_implies_oleinikCondition`: the linear degeneracy
-  `a(t) = t` with `a_{1,0} = 0, a_{0,1} = 1` satisfies `\eqref{OurC}` and is `C^∞` well-posed on
+  `a(t) = t` with `a_{1,0} = 0, a_{0,1} = 1` satisfies eq. (17) and is `C^∞` well-posed on
   every `[0, T]` (`T > 0`), yet violates `OleinikSecondOrderCond`.
 - `Papers.arxiv_2405_04927.ex_order_two_wellPosed`,
   `Papers.arxiv_2405_04927.ex_order_two_bullet_two_wellPosed`,
   `Papers.arxiv_2405_04927.ex_order_two_shifted_bullets_wellPosed`: repaired Example 4.1
-  (`\label{ex-order-2}`, `t^{2\alpha}` and `t^{2\beta}`) and its three coefficient regimes.
+  (`t^{2\alpha}` and `t^{2\beta}`) and its three coefficient regimes.
 - `Papers.arxiv_2405_04927.ex_cos_sq_wellPosed`,
   `Papers.arxiv_2405_04927.ex_cos_sq_zero_a10_wellPosed`: repaired Section 4.1 `cos^2(t)` /
-  `1 + sin^2(t)` example (`D_t(cos^2 t) = 2 i sin t cos t`).
-- `Papers.arxiv_2405_04927.ex_r2_wellPosed`: Section 4.1 two-dimensional Example 4.3
-  (`\label{ex_R_2}`).
+  `1 + sin^2(t)` Example 4.2 (`D_t(cos^2 t) = 2 i sin t cos t`).
+- `Papers.arxiv_2405_04927.ex_r2_wellPosed`: Section 4.1 two-dimensional Example 4.3.
 
 ## Source correspondence
 
 - `higher-order-pseudos-final.tex` (`arXiv:2405.04927v1`):
-  - Section 4.1 (`\label{OC}`, `\label{OurC}`, lines 1223–1308).
-  - Example 4.1 (`\label{ex-order-2}`, lines 1310–1348, repaired).
-  - Second-order `cos^2(t)` / `1 + sin^2(t)` example (lines 1349–1371, repaired).
-  - Example 4.3 in `\mathbb{R}^2` (`\label{ex_R_2}`, lines 1373–1399).
+  - Section 4.1, eqs. (16) and (17) (lines 1223–1308).
+  - Example 4.1 (lines 1310–1348, repaired).
+  - Example 4.2 (`cos^2(t)` / `1 + sin^2(t)`, lines 1349–1371, repaired).
+  - Example 4.3 in `ℝ^2` (lines 1373–1399).
 -/
 
 public section
@@ -333,18 +333,18 @@ private theorem secondOrder1D_meetsLevi {T : ℝ} {r0 dr0 r1 dr1 : ℝ → ℝ}
 
 end SecondOrderHelpers
 
-/-! ### Section 4.1: Comparison with Oleinik's Condition (`\label{OC}`, `\label{OurC}`) -/
+/-! ### Section 4.1: Comparison with Oleinik's Condition (eqs. (16) and (17)) -/
 
 section OleinikComparison
 
-/-- Oleinik's Levi condition `\eqref{OC}` (Section 4.1, line 1245) for the second-order operator
+/-- Oleinik's Levi condition eq. (16) (Section 4.1, line 1245) for the second-order operator
 `D_t^2 u - a^2(t) D_x^2 u + i a_{0,1}(t, x) D_x u + i a_{1,0}(t, x) D_t u + a_{0,0}(t, x) u = f`
 on `[0, T] × ℝ`. -/
 def OleinikSecondOrderCond (T : ℝ) (a da : ℝ → ℝ) (a01 : ℝ → CoordinateSpace 1 → ℝ) : Prop :=
   ∃ A > 0, ∃ C > 0, ∀ t ∈ Icc 0 T, ∀ x : CoordinateSpace 1,
     t * (a01 t x) ^ 2 ≤ C * (A * (a t) ^ 2 - 2 * a t * da t)
 
-/-- Principal-part symbols `A_{(2 - j)}` of equation `(1236)`:
+/-- Principal-part symbols `A_{(2 - j)}` of the Section 4.1 equation (line 1236):
 `A_{(2)}(t, ξ) = a(t)^2 ξ^2` (`j = 0`) and `A_{(1)}(t, ξ) = 0` (`j = 1`). -/
 def oleinikComparisonAprin (a : ℝ → ℝ) (j : Fin 2) (t : ℝ) :
     Symbol 1 ℂ ℂ ((2 - j.1 : ℕ) : ℝ) :=
@@ -352,7 +352,7 @@ def oleinikComparisonAprin (a : ℝ → ℝ) (j : Fin 2) (t : ℝ) :
     Symbol.inclusion (by rw [h]; norm_num) (((a t ^ 2 : ℝ) : ℂ) • coordXiProdSym 1 0 0)
   else 0
 
-/-- Full operator symbols `A_{2 - j}` of equation `(1236)`:
+/-- Full operator symbols `A_{2 - j}` of the Section 4.1 equation (line 1236):
 `A_2(t, x, ξ) = a(t)^2 ξ^2 - i a_{0,1}(t, x) ξ - a_{0,0}(t, x)` (`j = 0`) and
 `A_1(t, x, ξ) = -i a_{1,0}(t, x)` (`j = 1`). -/
 def oleinikComparisonA (a : ℝ → ℝ) (a01 a10 a00 : ℝ → Symbol 1 ℂ ℂ 0)
@@ -364,8 +364,9 @@ def oleinikComparisonA (a : ℝ → ℝ) (a01 a10 a00 : ℝ → Symbol 1 ℂ ℂ
   else
     (-I : ℂ) • Symbol.inclusion (by rw [show j.1 = 1 by omega]; norm_num) (a10 t)
 
-/-- Lower-order symbol difference `Bdiff j = b_j - b_{(j)}` for equation `(1236)`:
-`Bdiff 0 = (-i a_{0,1}(t, x) ξ - a_{0,0}(t, x)) ⟨ξ⟩⁻¹` and `Bdiff 1 = -i a_{1,0}(t, x)`. -/
+/-- Lower-order symbol difference `Bdiff j = b_j - b_{(j)}` for the Section 4.1 equation
+(line 1236): `Bdiff 0 = (-i a_{0,1}(t, x) ξ - a_{0,0}(t, x)) ⟨ξ⟩⁻¹` and
+`Bdiff 1 = -i a_{1,0}(t, x)`. -/
 def oleinikComparisonBdiff (a01 a10 a00 : ℝ → Symbol 1 ℂ ℂ 0) (j : Fin 2) (t : ℝ) :
     Symbol 1 ℂ ℂ 0 :=
   if j.1 = 0 then
@@ -376,21 +377,21 @@ def oleinikComparisonBdiff (a01 a10 a00 : ℝ → Symbol 1 ℂ ℂ 0) (j : Fin 2
   else
     (-I : ℂ) • a10 t
 
-/-- Characteristic roots `λ_0(t, ξ) = a(t) ξ`, `λ_1(t, ξ) = -a(t) ξ` of `(1236)`. -/
+/-- Characteristic roots `λ_0(t, ξ) = a(t) ξ`, `λ_1(t, ξ) = -a(t) ξ` of line 1236. -/
 def oleinikComparisonLam (a : ℝ → ℝ) : ℕ → ℝ → Symbol 1 ℂ ℂ 1
   | 0, t => (a t : ℂ) • coordXiSym 1 0
   | 1, t => (-a t : ℂ) • coordXiSym 1 0
   | _ + 2, _ => 0
 
-/-- Time derivatives `∂_t λ_0(t, ξ) = a'(t) ξ`, `∂_t λ_1(t, ξ) = -a'(t) ξ` of `(1236)`. -/
+/-- Time derivatives `∂_t λ_0(t, ξ) = a'(t) ξ`, `∂_t λ_1(t, ξ) = -a'(t) ξ` of line 1236. -/
 def oleinikComparisonDlam (da : ℝ → ℝ) : ℕ → ℝ → Symbol 1 ℂ ℂ 1
   | 0, t => (da t : ℂ) • coordXiSym 1 0
   | 1, t => (-da t : ℂ) • coordXiSym 1 0
   | _ + 2, _ => 0
 
-/-- **Section 4.1 hyperbolicity & Levi condition (`\eqref{OurC}`, lines 1236–1292)**:
+/-- **Section 4.1 hyperbolicity & Levi condition (eq. (17), lines 1236–1292)**:
 when `a ∈ C^1([0, T], ℝ)` with derivative `da`, `a01, a10, a00 ∈ C([0, T], S^0)` satisfy
-`a_{0,1} + a(t) a_{1,0} - a'(t) = 0` on `[0, T]`, equation `(1236)` satisfies
+`a_{0,1} + a(t) a_{1,0} - a'(t) = 0` on `[0, T]`, the Section 4.1 equation (line 1236) satisfies
 `IsHigherOrderHyperbolicOp` and `MeetsHyperbolicLevi` on `[0, T]`. -/
 theorem oleinik_comparison_hyperbolic_and_levi {T : ℝ} (hT : 0 < T)
     {a da : ℝ → ℝ} (hda : ContinuousOn da (Icc 0 T))
@@ -457,8 +458,8 @@ theorem oleinik_comparison_hyperbolic_and_levi {T : ℝ} (hT : 0 < T)
     ContinuousLinearMap.id_apply, mul_one]
   linear_combination (-I : ℂ) * hc
 
-/-- **Section 4.1 `C^∞` well-posedness under `\eqref{OurC}`**:
-any `(a, da, a01, a10, a00)` satisfying `\eqref{OurC}` on `[0, T]` has a unique smooth `H^∞`
+/-- **Section 4.1 `C^∞` well-posedness under eq. (17)**:
+any `(a, da, a01, a10, a00)` satisfying eq. (17) on `[0, T]` has a unique smooth `H^∞`
 solution (represented a.e. by a spatial `C^∞(ℝ, ℂ)` function) for all smooth initial data and
 forcing. -/
 theorem oleinik_comparison_wellPosed {T : ℝ} (hT : 0 < T)
@@ -485,37 +486,31 @@ theorem oleinik_comparison_wellPosed {T : ℝ} (hT : 0 < T)
   have ⟨hHyp, hLevi⟩ := oleinik_comparison_hyperbolic_and_levi hT hda ha ha01 ha10 ha00 hOurC
   main_theo hHyp hLevi g hg f hf hf_cont
 
-/-- **Section 4.1 (`\eqref{OurC}` does not imply `\eqref{OC}`, lines 1293–1308)**:
+/-- **Section 4.1 (eq. (17) does not imply eq. (16), lines 1293–1308)**:
 for every `T > 0`, taking `a(t) = t` (`da(t) = 1`), `a_{1,0} = 0`, `a_{0,1} = 1`, `a_{0,0} = 0`:
 1. `IsHigherOrderHyperbolicOp` and `MeetsHyperbolicLevi` hold on `[0, T]`, and the Cauchy problem
    is `C^∞` well-posed on `[0, T]`;
 2. Oleinik's condition `OleinikSecondOrderCond T (fun t ↦ t) (fun _ ↦ 1) (fun _ _ ↦ 1)` fails. -/
 theorem ourCondition_not_implies_oleinikCondition {T : ℝ} (hT : 0 < T) :
-    let a : ℝ → ℝ := fun t ↦ t
-    let da : ℝ → ℝ := fun _ ↦ 1
-    let a01 : ℝ → Symbol 1 ℂ ℂ 0 := fun _ ↦ oneSym0 1
-    let a10 : ℝ → Symbol 1 ℂ ℂ 0 := fun _ ↦ 0
-    let a00 : ℝ → Symbol 1 ℂ ℂ 0 := fun _ ↦ 0
-    IsHigherOrderHyperbolicOp T (oleinikComparisonA a a01 a10 a00)
-      (oleinikComparisonAprin a) (oleinikComparisonBdiff a01 a10 a00)
-      (oleinikComparisonLam a) (oleinikComparisonDlam da) ∧
-    MeetsHyperbolicLevi T (oleinikComparisonBdiff a01 a10 a00)
-      (oleinikComparisonLam a) (oleinikComparisonDlam da) ∧
+    IsHigherOrderHyperbolicOp T
+      (oleinikComparisonA (fun t ↦ t) (fun _ ↦ oneSym0 1) (fun _ ↦ 0) (fun _ ↦ 0))
+      (oleinikComparisonAprin (fun t ↦ t))
+      (oleinikComparisonBdiff (fun _ ↦ oneSym0 1) (fun _ ↦ 0) (fun _ ↦ 0))
+      (oleinikComparisonLam (fun t ↦ t)) (oleinikComparisonDlam (fun _ ↦ 1)) ∧
+    MeetsHyperbolicLevi T (oleinikComparisonBdiff (fun _ ↦ oneSym0 1) (fun _ ↦ 0) (fun _ ↦ 0))
+      (oleinikComparisonLam (fun t ↦ t)) (oleinikComparisonDlam (fun _ ↦ 1)) ∧
     (∀ (g : Fin 2 → 𝓢'(CoordinateSpace 1, ℂ)) (hg : ∀ k, MemSmoothSobolev (g k))
       (f : ℝ → 𝓢'(CoordinateSpace 1, ℂ)) (hf : ∀ t, MemSmoothSobolev (f t)),
       (∀ r : ℝ, ContinuousOn (fun t ↦ (hf t).toBessel r) (Icc 0 T)) →
-      (∃ u : ℝ → 𝓢'(CoordinateSpace 1, ℂ),
-        IsHigherOrderSmoothSol T (oleinikComparisonA a a01 a10 a00) g hg f hf u) ∧
-      (∀ u₁ u₂ : ℝ → 𝓢'(CoordinateSpace 1, ℂ),
-        IsHigherOrderSmoothSol T (oleinikComparisonA a a01 a10 a00) g hg f hf u₁ →
-        IsHigherOrderSmoothSol T (oleinikComparisonA a a01 a10 a00) g hg f hf u₂ →
-        ∀ t ∈ Icc 0 T, u₁ t = u₂ t) ∧
-      ∀ (u : ℝ → 𝓢'(CoordinateSpace 1, ℂ)) (hu : ∀ t, MemSmoothSobolev (u t)),
-        IsHigherOrderSmoothSol T (oleinikComparisonA a a01 a10 a00) g hg f hf u →
-        ∀ t ∈ Icc 0 T, ∃ u_smooth : CoordinateSpace 1 → ℂ,
-          ContDiff ℝ ∞ u_smooth ∧ ((hu t).toBessel 0).toLp =ᵐ[volume] u_smooth) ∧
+      IsHigherOrderSmoothWellPosed T
+        (oleinikComparisonA (fun t ↦ t) (fun _ ↦ oneSym0 1) (fun _ ↦ 0) (fun _ ↦ 0))
+        g hg f hf) ∧
     ¬ OleinikSecondOrderCond T (fun t ↦ t) (fun _ ↦ 1) (fun _ _ ↦ 1) := by
-  intro a da a01 a10 a00
+  let a : ℝ → ℝ := fun t ↦ t
+  let da : ℝ → ℝ := fun _ ↦ 1
+  let a01 : ℝ → Symbol 1 ℂ ℂ 0 := fun _ ↦ oneSym0 1
+  let a10 : ℝ → Symbol 1 ℂ ℂ 0 := fun _ ↦ 0
+  let a00 : ℝ → Symbol 1 ℂ ℂ 0 := fun _ ↦ 0
   have hPair := oleinik_comparison_hyperbolic_and_levi hT continuousOn_const
     (fun t _ ↦ (hasDerivAt_id t).hasDerivWithinAt)
     (continuousOnUniform_const (Icc 0 T) isUniform_oneSym0)
@@ -538,12 +533,15 @@ theorem ourCondition_not_implies_oleinikCondition {T : ℝ} (hT : 0 < T) :
 
 end OleinikComparison
 
-/-! ### Section 4.1: Example 4.1 (`\label{ex-order-2}`, lines 1310–1348, repaired) -/
+/-! ### Section 4.1: Example 4.1 (lines 1310–1348, repaired) -/
 
 section ExampleOrderTwo
 
-/-- Principal-part symbols `A_{(2 - j)}` of Example 4.1 (`\label{ex-order-2}`, repaired from
-`t^\alpha` to `(t + t₀)^{2\alpha + 2\beta}`):
+/-- Principal-part symbols `A_{(2 - j)}` of Example 4.1 (repaired from `t^\alpha` to
+`(t + t₀)^{2\alpha + 2\beta}`, and repairing the printed line 1318 mixed-term sign
+`+ (t^{2\alpha} - t^{2\beta}) D_x D_t` to `-(t^{2\alpha} - t^{2\beta}) D_x D_t` so the
+characteristic polynomial matches the roots `λ_1 = (t + t₀)^{2\alpha} ξ`,
+`λ_2 = -(t + t₀)^{2\beta} ξ` of line 1314):
 `A_{(2)}(t, ξ) = (t + t₀)^{2\alpha + 2\beta} ξ^2` (`j = 0`) and
 `A_{(1)}(t, ξ) = ((t + t₀)^{2\alpha} - (t + t₀)^{2\beta}) ξ` (`j = 1`). -/
 def exOrderTwoAprin (α β : ℕ) (t₀ : ℝ) (j : Fin 2) (t : ℝ) :
@@ -627,7 +625,7 @@ theorem coefficient_exOrderTwoDlam_one_one (α β : ℕ) (t₀ t : ℝ) (x ξ : 
       ((-((2 * β : ℝ) * (t + t₀) ^ (2 * β - 1)) : ℝ) : ℂ) * (ξ 0 : ℂ) := by
   simp [exOrderTwoDlam]
 
-/-- **Example 4.1 (`\label{ex-order-2}`, lines 1310–1332, repaired)**:
+/-- **Example 4.1 (lines 1310–1332, repaired)**:
 For any `α, β : ℕ` (in particular `α, β ≥ 1`), `t₀ : ℝ`, `T > 0`, and continuous `a01, a10, a00`
 on `[0, T]` satisfying the repaired Levi condition
 `a_{0,1}(t) + (t + t₀)^{2\alpha} a_{1,0}(t) = D_t((t + t₀)^{2\alpha})`,
@@ -707,7 +705,7 @@ theorem ex_order_two_hyperbolic_and_levi {T : ℝ} (hT : 0 < T) (α β : ℕ) (t
     Complex.ofReal_ofNat]
   exact hLevi t ht
 
-/-- **Example 4.1 `C^∞` well-posedness (`\label{ex-order-2}`, repaired)**:
+/-- **Example 4.1 `C^∞` well-posedness (repaired)**:
 under the repaired Levi condition, Example 4.1 has a unique smooth `H^∞` (`C^∞`) solution on
 `[0, T]` for all smooth initial data and forcing. -/
 theorem ex_order_two_wellPosed {T : ℝ} (hT : 0 < T) (α β : ℕ) (t₀ : ℝ)
@@ -731,6 +729,11 @@ theorem ex_order_two_wellPosed {T : ℝ} (hT : 0 < T) (α β : ℕ) (t₀ : ℝ)
   let ⟨hHyp, hLevi'⟩ := ex_order_two_hyperbolic_and_levi hT α β t₀ ha01 ha10 ha00 hLevi
   main_theo hHyp hLevi' g hg f hf hf_cont
 
+/-- Repaired Bullet 2 lower-order coefficient `a_{0,1}(t) = -i (2α) t^{2α - 1}` for Example 4.1.
+-/
+abbrev exOrderTwoBulletTwoA01 (α : ℕ) : ℝ → ℂ :=
+  fun t ↦ (-I : ℂ) * ((2 * α : ℂ) * ((t ^ (2 * α - 1) : ℝ) : ℂ))
+
 /-- **Example 4.1 bullet 2 (unshifted `[0, T]`, repaired)**:
 with `t₀ = 0`, `a_{1,0} = 0`, and `a_{0,1}(t) = -i (2α) t^{2α - 1}` (valid for all `α, β : ℕ`,
 in particular `α ≥ 1`), the Cauchy problem is `C^∞` well-posed on `[0, T]` for every continuous
@@ -740,24 +743,33 @@ theorem ex_order_two_bullet_two_wellPosed {T : ℝ} (hT : 0 < T) (α β : ℕ)
     (g : Fin 2 → 𝓢'(CoordinateSpace 1, ℂ)) (hg : ∀ k, MemSmoothSobolev (g k))
     (f : ℝ → 𝓢'(CoordinateSpace 1, ℂ)) (hf : ∀ t, MemSmoothSobolev (f t))
     (hf_cont : ∀ r : ℝ, ContinuousOn (fun t ↦ (hf t).toBessel r) (Icc 0 T)) :
-    let a01 : ℝ → ℂ := fun t ↦ (-I : ℂ) * ((2 * α : ℂ) * ((t ^ (2 * α - 1) : ℝ) : ℂ))
-    (∃ u : ℝ → 𝓢'(CoordinateSpace 1, ℂ),
-      IsHigherOrderSmoothSol T (exOrderTwoA α β 0 a01 0 a00) g hg f hf u) ∧
-    (∀ u₁ u₂ : ℝ → 𝓢'(CoordinateSpace 1, ℂ),
-      IsHigherOrderSmoothSol T (exOrderTwoA α β 0 a01 0 a00) g hg f hf u₁ →
-      IsHigherOrderSmoothSol T (exOrderTwoA α β 0 a01 0 a00) g hg f hf u₂ →
-      ∀ t ∈ Icc 0 T, u₁ t = u₂ t) ∧
-    ∀ (u : ℝ → 𝓢'(CoordinateSpace 1, ℂ)) (hu : ∀ t, MemSmoothSobolev (u t)),
-      IsHigherOrderSmoothSol T (exOrderTwoA α β 0 a01 0 a00) g hg f hf u →
-      ∀ t ∈ Icc 0 T, ∃ u_smooth : CoordinateSpace 1 → ℂ,
-        ContDiff ℝ ∞ u_smooth ∧ ((hu t).toBessel 0).toLp =ᵐ[volume] u_smooth := by
-  intro a01
+    IsHigherOrderSmoothWellPosed T
+      (exOrderTwoA α β 0 (exOrderTwoBulletTwoA01 α) 0 a00) g hg f hf := by
+  let a01 := exOrderTwoBulletTwoA01 α
   refine ex_order_two_wellPosed hT α β 0 (by fun_prop) continuousOn_const ha00 (fun t _ ↦ ?_)
     g hg f hf hf_cont
-  dsimp only [a01]; rw [add_zero, show ({ re := 0, im := 0 } : ℂ) = 0 from rfl, mul_zero, add_zero]
+  dsimp only [a01, exOrderTwoBulletTwoA01]
+  rw [add_zero, show ({ re := 0, im := 0 } : ℂ) = 0 from rfl, mul_zero, add_zero]
+
+/-- Shifted Bullet 1 lower-order coefficient `a_{1,0}(t) = -i (2α) (t + t₀)⁻¹` for Example 4.1.
+-/
+abbrev exOrderTwoB1A10 (α : ℕ) (t₀ : ℝ) : ℝ → ℂ :=
+  fun t ↦ (-I : ℂ) * ((2 * α : ℂ) * (((t + t₀)⁻¹ : ℝ) : ℂ))
+
+/-- Shifted Bullet 3 lower-order coefficient `a_{0,1}(t) = -i α (t + t₀)^{2α - 1}` for
+Example 4.1. -/
+abbrev exOrderTwoB3A01 (α : ℕ) (t₀ : ℝ) : ℝ → ℂ :=
+  fun t ↦ (-I : ℂ) * ((α : ℂ) * (((t + t₀) ^ (2 * α - 1) : ℝ) : ℂ))
+
+/-- Shifted Bullet 3 lower-order coefficient `a_{1,0}(t) = -i α (t + t₀)⁻¹` for Example 4.1. -/
+abbrev exOrderTwoB3A10 (α : ℕ) (t₀ : ℝ) : ℝ → ℂ :=
+  fun t ↦ (-I : ℂ) * ((α : ℂ) * (((t + t₀)⁻¹ : ℝ) : ℂ))
 
 /-- **Example 4.1 bullets 1 & 3 (time-shifted `[t₀, t₀ + T]`, `0 < t₀`, repaired)**:
-for `α ≥ 1`, `0 < t₀`, and continuous `a_{0,0}(t)`:
+because `t⁻¹` is singular at `t = 0` even after restoring the exponent `2α` and factor `2`, shifting
+time by `0 < t₀` (posing the problem on `[t₀, t₀ + T]`, where `(t + t₀)^{2α} > 0 > -(t + t₀)^{2β}`
+removes the `t = 0` root coalescence and makes Bullets 1 & 3 strictly hyperbolic on `[0, T]`) yields
+for `α ≥ 1` and continuous `a_{0,0}(t)`:
 - Bullet 1 (`a_{0,1} = 0`, `a_{1,0}(t) = -i (2α) (t + t₀)⁻¹`) is `C^∞` well-posed on `[0, T]`;
 - Bullet 3 (`a_{0,1}(t) = -i α (t + t₀)^{2α - 1}`, `a_{1,0}(t) = -i α (t + t₀)⁻¹`) is `C^∞`
   well-posed on `[0, T]`. -/
@@ -766,30 +778,13 @@ theorem ex_order_two_shifted_bullets_wellPosed {T t₀ : ℝ} (hT : 0 < T) (ht�
     (g : Fin 2 → 𝓢'(CoordinateSpace 1, ℂ)) (hg : ∀ k, MemSmoothSobolev (g k))
     (f : ℝ → 𝓢'(CoordinateSpace 1, ℂ)) (hf : ∀ t, MemSmoothSobolev (f t))
     (hf_cont : ∀ r : ℝ, ContinuousOn (fun t ↦ (hf t).toBessel r) (Icc 0 T)) :
-    let a10_b1 : ℝ → ℂ := fun t ↦ (-I : ℂ) * ((2 * α : ℂ) * (((t + t₀)⁻¹ : ℝ) : ℂ))
-    let a01_b3 : ℝ → ℂ := fun t ↦ (-I : ℂ) * ((α : ℂ) * (((t + t₀) ^ (2 * α - 1) : ℝ) : ℂ))
-    let a10_b3 : ℝ → ℂ := fun t ↦ (-I : ℂ) * ((α : ℂ) * (((t + t₀)⁻¹ : ℝ) : ℂ))
-    ((∃ u : ℝ → 𝓢'(CoordinateSpace 1, ℂ),
-        IsHigherOrderSmoothSol T (exOrderTwoA α β t₀ 0 a10_b1 a00) g hg f hf u) ∧
-      (∀ u₁ u₂ : ℝ → 𝓢'(CoordinateSpace 1, ℂ),
-        IsHigherOrderSmoothSol T (exOrderTwoA α β t₀ 0 a10_b1 a00) g hg f hf u₁ →
-        IsHigherOrderSmoothSol T (exOrderTwoA α β t₀ 0 a10_b1 a00) g hg f hf u₂ →
-        ∀ t ∈ Icc 0 T, u₁ t = u₂ t) ∧
-      ∀ (u : ℝ → 𝓢'(CoordinateSpace 1, ℂ)) (hu : ∀ t, MemSmoothSobolev (u t)),
-        IsHigherOrderSmoothSol T (exOrderTwoA α β t₀ 0 a10_b1 a00) g hg f hf u →
-        ∀ t ∈ Icc 0 T, ∃ u_smooth : CoordinateSpace 1 → ℂ,
-          ContDiff ℝ ∞ u_smooth ∧ ((hu t).toBessel 0).toLp =ᵐ[volume] u_smooth) ∧
-    ((∃ u : ℝ → 𝓢'(CoordinateSpace 1, ℂ),
-        IsHigherOrderSmoothSol T (exOrderTwoA α β t₀ a01_b3 a10_b3 a00) g hg f hf u) ∧
-      (∀ u₁ u₂ : ℝ → 𝓢'(CoordinateSpace 1, ℂ),
-        IsHigherOrderSmoothSol T (exOrderTwoA α β t₀ a01_b3 a10_b3 a00) g hg f hf u₁ →
-        IsHigherOrderSmoothSol T (exOrderTwoA α β t₀ a01_b3 a10_b3 a00) g hg f hf u₂ →
-        ∀ t ∈ Icc 0 T, u₁ t = u₂ t) ∧
-      ∀ (u : ℝ → 𝓢'(CoordinateSpace 1, ℂ)) (hu : ∀ t, MemSmoothSobolev (u t)),
-        IsHigherOrderSmoothSol T (exOrderTwoA α β t₀ a01_b3 a10_b3 a00) g hg f hf u →
-        ∀ t ∈ Icc 0 T, ∃ u_smooth : CoordinateSpace 1 → ℂ,
-          ContDiff ℝ ∞ u_smooth ∧ ((hu t).toBessel 0).toLp =ᵐ[volume] u_smooth) := by
-  intro a10_b1 a01_b3 a10_b3
+    IsHigherOrderSmoothWellPosed T
+        (exOrderTwoA α β t₀ 0 (exOrderTwoB1A10 α t₀) a00) g hg f hf ∧
+    IsHigherOrderSmoothWellPosed T
+        (exOrderTwoA α β t₀ (exOrderTwoB3A01 α t₀) (exOrderTwoB3A10 α t₀) a00) g hg f hf := by
+  let a10_b1 := exOrderTwoB1A10 α t₀
+  let a01_b3 := exOrderTwoB3A01 α t₀
+  let a10_b3 := exOrderTwoB3A10 α t₀
   have hne : ∀ t ∈ Icc 0 T, t + t₀ ≠ 0 := fun t ht ↦ by linarith [ht.1]
   have hpow : ∀ t ∈ Icc 0 T, (((t + t₀) ^ (2 * α) : ℝ) : ℂ) * (((t + t₀)⁻¹ : ℝ) : ℂ) =
       (((t + t₀) ^ (2 * α - 1) : ℝ) : ℂ) := fun t ht ↦ by
@@ -805,8 +800,8 @@ theorem ex_order_two_shifted_bullets_wellPosed {T t₀ : ℝ} (hT : 0 < T) (ht�
       (continuousOn_const.mul (continuousOn_const.mul hinv_c)) ha00 (fun t ht ↦ ?_)
       g hg f hf hf_cont⟩
   · change (0 : ℂ) + (((t + t₀) ^ (2 * α) : ℝ) : ℂ) * a10_b1 t = _
-    dsimp only [a10_b1]; linear_combination 2 * (α : ℂ) * (-I : ℂ) * hpow t ht
-  · dsimp only [a01_b3, a10_b3]; simp only [Pi.mul_apply]
+    dsimp only [a10_b1, exOrderTwoB1A10]; linear_combination 2 * (α : ℂ) * (-I : ℂ) * hpow t ht
+  · dsimp only [a01_b3, a10_b3, exOrderTwoB3A01, exOrderTwoB3A10]; simp only [Pi.mul_apply]
     linear_combination (-I : ℂ) * (α : ℂ) * hpow t ht
 
 end ExampleOrderTwo
@@ -978,6 +973,11 @@ theorem ex_cos_sq_wellPosed {T : ℝ} (hT : 0 < T) {a01 a10 a00 : ℝ → Symbol
   let ⟨hHyp, hLevi'⟩ := ex_cos_sq_hyperbolic_and_levi hT ha01 ha10 ha00 hLevi
   main_theo hHyp hLevi' g hg f hf hf_cont
 
+/-- Repaired `a_{0,1}(t) = 2 i sin(t) cos(t)` symbol when `a_{1,0} = 0` in the `cos²(t)` /
+`1 + sin²(t)` example. -/
+abbrev exCosSqZeroA10A01 : ℝ → Symbol 1 ℂ ℂ 0 :=
+  fun t ↦ ((2 : ℂ) * I * (Real.sin t : ℂ) * (Real.cos t : ℂ)) • oneSym0 1
+
 /-- **Specialization `a_{1,0} = 0`, `a_{0,1}(t) = 2 i sin(t) cos(t)`** of the `cos²(t)` /
 `1 + sin²(t)` example (repairing `i sin(t)` in line 1370). -/
 theorem ex_cos_sq_zero_a10_wellPosed {T : ℝ} (hT : 0 < T) {a00 : ℝ → Symbol 1 ℂ ℂ 0}
@@ -985,30 +985,18 @@ theorem ex_cos_sq_zero_a10_wellPosed {T : ℝ} (hT : 0 < T) {a00 : ℝ → Symbo
     (g : Fin 2 → 𝓢'(CoordinateSpace 1, ℂ)) (hg : ∀ k, MemSmoothSobolev (g k))
     (f : ℝ → 𝓢'(CoordinateSpace 1, ℂ)) (hf : ∀ t, MemSmoothSobolev (f t))
     (hf_cont : ∀ r : ℝ, ContinuousOn (fun t ↦ (hf t).toBessel r) (Icc 0 T)) :
-    let a01 : ℝ → Symbol 1 ℂ ℂ 0 := fun t ↦
-      ((2 : ℂ) * I * (Real.sin t : ℂ) * (Real.cos t : ℂ)) • oneSym0 1
-    (∃ u : ℝ → 𝓢'(CoordinateSpace 1, ℂ),
-      IsHigherOrderSmoothSol T (exCosSqA a01 0 a00) g hg f hf u) ∧
-    (∀ u₁ u₂ : ℝ → 𝓢'(CoordinateSpace 1, ℂ),
-      IsHigherOrderSmoothSol T (exCosSqA a01 0 a00) g hg f hf u₁ →
-      IsHigherOrderSmoothSol T (exCosSqA a01 0 a00) g hg f hf u₂ →
-      ∀ t ∈ Icc 0 T, u₁ t = u₂ t) ∧
-    ∀ (u : ℝ → 𝓢'(CoordinateSpace 1, ℂ)) (hu : ∀ t, MemSmoothSobolev (u t)),
-      IsHigherOrderSmoothSol T (exCosSqA a01 0 a00) g hg f hf u →
-      ∀ t ∈ Icc 0 T, ∃ u_smooth : CoordinateSpace 1 → ℂ,
-        ContDiff ℝ ∞ u_smooth ∧ ((hu t).toBessel 0).toLp =ᵐ[volume] u_smooth := by
-  intro a01
-  exact ex_cos_sq_wellPosed hT
+    IsHigherOrderSmoothWellPosed T (exCosSqA exCosSqZeroA10A01 0 a00) g hg f hf :=
+  ex_cos_sq_wellPosed hT
     ((continuousOnUniform_const (Icc 0 T) isUniform_oneSym0).smul (by fun_prop))
     (continuousOnUniform_zero (Icc 0 T)) ha00 (fun t _ ↦ by simp) g hg f hf hf_cont
 
 end ExampleCosSq
 
-/-! ### Section 4.1: Two-Dimensional Example 4.3 (`\label{ex_R_2}`, lines 1373–1399) -/
+/-! ### Section 4.1: Two-Dimensional Example 4.3 (lines 1373–1399) -/
 
 section ExampleRTwo
 
-/-- Principal-part symbols `A_{(2 - j)}` of Example 4.3 in `ℝ²` (`\label{ex_R_2}`, line 1377):
+/-- Principal-part symbols `A_{(2 - j)}` of Example 4.3 in `ℝ²` (line 1377):
 `A_{(2)}(t, ξ) = -a₁(t) a₂(t) ξ₀ ξ₁` (`j = 0`) and
 `A_{(1)}(t, ξ) = a₁(t) ξ₀ + a₂(t) ξ₁` (`j = 1`). -/
 def exR2Aprin (a1 a2 : ℝ → ℝ) (j : Fin 2) (t : ℝ) : Symbol 2 ℂ ℂ ((2 - j.1 : ℕ) : ℝ) :=
@@ -1053,7 +1041,7 @@ def exR2Dlam (da1 da2 : ℝ → ℝ) : ℕ → ℝ → Symbol 2 ℂ ℂ 1
   | 1, t => (da2 t : ℂ) • coordXiSym 2 1
   | _ + 2, _ => 0
 
-/-- **Example 4.3 (`\label{ex_R_2}`, lines 1373–1399)**:
+/-- **Example 4.3 (lines 1373–1399)**:
 in `n = 2` space dimensions, for `a₁, a₂ ∈ C¹([0, T], ℝ)` and `a^{(1)}_{0,1}, a^{(2)}_{0,1},
 a_{1,0} ∈ C([0, T], ℂ)`, `a_{0,0} ∈ C([0, T], S⁰)` satisfying `a^{(2)}_{0,1} = 0` and
 `a^{(1)}_{0,1}(t) + a_{1,0}(t) a₁(t) = D_t a₁(t)`, both `IsHigherOrderHyperbolicOp` and
@@ -1156,7 +1144,7 @@ theorem ex_r2_hyperbolic_and_levi {T : ℝ} (hT : 0 < T) {a1 da1 a2 da2 : ℝ �
       linear_combination hLevi t ht
     rw [hL]; ring
 
-/-- **Example 4.3 `C^∞` well-posedness in `ℝ²` (`\label{ex_R_2}`)**:
+/-- **Example 4.3 `C^∞` well-posedness in `ℝ²`**:
 under `a^{(2)}_{0,1} = 0` and `a^{(1)}_{0,1}(t) + a_{1,0}(t) a₁(t) = D_t a₁(t)`, the Cauchy
 problem is `C^∞` well-posed on `[0, T]` for all smooth data and forcing. -/
 theorem ex_r2_wellPosed {T : ℝ} (hT : 0 < T) {a1 da1 a2 da2 : ℝ → ℝ}

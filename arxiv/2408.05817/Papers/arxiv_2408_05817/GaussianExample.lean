@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Han Huang, Venugopal V. Veeravalli,
    "High Probability Latency Sequential Change Detection over an Unknown Finite Horizon",
-   arXiv:2408.05817 (v1), https://arxiv.org/abs/2408.05817v1. Original paper copyright (c) 2024
+   arXiv:2408.05817 (v2), https://arxiv.org/abs/2408.05817v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.NumberTheory.ZetaValues
 
 This module formalizes Section V (`\label{sec:sim}`, `5_Simulation.tex`) of Yu-Han Huang and
 Venugopal V. Veeravalli, *High Probability Latency Quickest Change Detection over a Finite
-Horizon* (`arXiv:2408.05817v1`), under standard Lean axioms, instantiating the finite-horizon
+Horizon* (`arXiv:2408.05817v2`), under standard Lean axioms, instantiating the finite-horizon
 quickest change detection (QCD) framework and main theorems on the continuous Gaussian mean-shift
 model $\mathcal{N}(0, 1)$ versus $\mathcal{N}(1, 1)$ with respect to Lebesgue measure on
 $\mathbb{R}$:
@@ -99,21 +99,21 @@ $\mathbb{R}$:
 
 ## Source correspondence
 
-- `\label{sec:sim}` (`arXiv:2408.05817v1`, Section V, `5_Simulation.tex`): continuous Gaussian
+- `\label{sec:sim}` (`arXiv:2408.05817v2`, Section V, `5_Simulation.tex`): continuous Gaussian
   mean-shift benchmark with pre-change distribution $\mathcal{N}(0, 1)$, post-change distribution
   $\mathcal{N}(1, 1)$, TVT-CuSum parameter $r = 2$, and symmetric error tolerances
   $\delta_{\mathrm{F}} = \delta_{\mathrm{D}} = \delta$.
-- `\label{prop:FA}` (`arXiv:2408.05817v1`, Section III, Theorem 1) on $\mathcal{N}(0, 1)$ vs
+- `\label{prop:FA}` (`arXiv:2408.05817v2`, Section III, Theorem 1) on $\mathcal{N}(0, 1)$ vs
   $\mathcal{N}(1, 1)$: formalized via `gaussian_tvtCusum_false_alarm_le`.
-- `\label{prop:HPDD_CuSum}` (`arXiv:2408.05817v1`, Section III, Theorem 2) on $\mathcal{N}(0, 1)$
+- `\label{prop:HPDD_CuSum}` (`arXiv:2408.05817v2`, Section III, Theorem 2) on $\mathcal{N}(0, 1)$
   vs $\mathcal{N}(1, 1)$ at $r = 2$, $\theta = 1/2$, and $\delta_{\mathrm{F}} = \delta_{\mathrm{D}}
   = \delta$: formalized via `gaussian_tvtCusumBoundReal_half`,
   `gaussian_tvtCusumLatency_le_ceil_r2`, and `gaussian_tvtCusumLatency_le_ceil_r2_symm`.
-- `\label{thm:low_bound_HPDD}` and Corollary 1 (`arXiv:2408.05817v1`, Section IV) on
+- `\label{thm:low_bound_HPDD}` and Corollary 1 (`arXiv:2408.05817v2`, Section IV) on
   $\mathcal{N}(0, 1)$ vs $\mathcal{N}(1, 1)$ with $C = 1$: formalized via
   `gaussian_optLatency_asymptotic_lower_bound`,
   `gaussian_optLatency_log_asymptotic_lower_bound`, and `gaussian_tvtCusumLatency_order_optimal`.
-- `\label{fig:HPDD-T}` and `\label{fig:HPDD-delta}` (`arXiv:2408.05817v1`, Section V): benchmark
+- `\label{fig:HPDD-T}` and `\label{fig:HPDD-delta}` (`arXiv:2408.05817v2`, Section V): benchmark
   parameter regime $T = 10000$, $r = 2$, $\delta_{\mathrm{F}} = \delta_{\mathrm{D}} = 0.01$,
   formalized via `gaussian_benchmark_nonvacuous`.
 

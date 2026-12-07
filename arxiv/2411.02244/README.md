@@ -1,5 +1,7 @@
 # Tolerant Quantum Junta Testing (`arXiv:2411.02244`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of *Tolerant Quantum Junta Testing* by Zhaoyang Chen,
 Lvzhou Li, and Jingquan Luo (`arXiv:2411.02244v1`), in `FormalPapers` under namespace
 `Papers.arxiv_2411_02244`.

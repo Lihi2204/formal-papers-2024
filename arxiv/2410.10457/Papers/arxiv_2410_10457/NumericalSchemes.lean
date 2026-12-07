@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Minh-Thang Do, Hoang-Long Ngo, Dai Taguchi,
    "Strong solution and approximation of time-dependent radial Dunkl processes with
-   multiplicative noise", arXiv:2410.10457, https://arxiv.org/abs/2410.10457. Original paper
+   multiplicative noise", arXiv:2410.10457 (v1), https://arxiv.org/abs/2410.10457. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,19 +28,19 @@ with multiplicative noise* (`arXiv:2410.10457`).
 - `truncatedImplicitStep`: the fixed-point map
   $F_{k,\varepsilon}(t, y) = x + h f_{k,\varepsilon}(t, y)$.
 - `truncatedImplicitIterate`: the Picard iteration $y_0 = x$,
-  $y_{m+1} = x + h f_{k,\varepsilon}(t, y_m)$ solving \eqref{eqn_xi_1}.
+  $y_{m+1} = x + h f_{k,\varepsilon}(t, y_m)$ solving Eq. (42).
 
 ## Main Results
 
 - `existsUnique_truncatedImplicit_eq` and `norm_truncatedImplicit_sub_iterate_le`: Banach
-  fixed-point existence, uniqueness, and geometric convergence rate for \eqref{eqn_xi_1}.
+  fixed-point existence, uniqueness, and geometric convergence rate for Eq. (42).
 - `assump2_radialDunkl`, `integral_norm_rg_fK_sq_le_of_bounds`, and `theorem_main_1_of_bounds`:
   instantiation of `Assump2` on $\mathbb{W} = \mathrm{openWeylChamber}(R_+)$, the $O(\Delta t^3)$
-  local truncation error estimate for `fK`, and Theorem `main_1`.
+  local truncation error estimate for `fK`, and Theorem 4.1 (`main_1`).
 - `lemma_Lem_app_X_of_bounds`: $L^p(P)$ running-supremum error bound
-  $\|X - X_\varepsilon\|_{L^p} \le C_p \varepsilon$ (`Lemma \ref{Lem_app_X}`).
+  $\|X - X_\varepsilon\|_{L^p} \le C_p \varepsilon$ (Lemma 4.3).
 - `lemma_Lem_theta_0_of_bounds`: chamber-boundary hitting probability bound
-  $\mathbb{P}(\tau_\varepsilon \le t_\ell) \le C_p \varepsilon^p$ (`Lemma \ref{Lem_theta_0}`).
+  $\mathbb{P}(\tau_\varepsilon \le t_\ell) \le C_p \varepsilon^p$ (Lemma 4.4).
 -/
 
 open scoped ENNReal NNReal InnerProductSpace RealInnerProductSpace Topology
@@ -53,10 +53,10 @@ public section
 
 variable {d r : ℕ}
 
-/-! ### Section 1: Banach Fixed-Point Iteration for the Truncated Implicit Step \eqref{eqn_xi_1} -/
+/-! ### Section 1: Banach Fixed-Point Iteration for the Truncated Implicit Step Eq. (42) -/
 
 /-- The contraction map $F_{k,\varepsilon}(t, u) = x + h f_{k,\varepsilon}(t, u)$ for the
-truncated implicit equation \eqref{eqn_xi_1}. -/
+truncated implicit equation Eq. (42). -/
 noncomputable def truncatedImplicitStep
     (Rpos : Finset (EuclideanSpace ℝ (Fin d)))
     (k : ℝ≥0 → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -73,7 +73,7 @@ lemma truncatedImplicitStep_def
     truncatedImplicitStep Rpos k ε t h x u = x + h • fKEps Rpos k ε t u := by rfl
 
 /-- The Picard iteration $y_0 = x$, $y_{m+1} = x + h f_{k,\varepsilon}(t, y_m)$ approximating the
-unique solution of \eqref{eqn_xi_1}. -/
+unique solution of Eq. (42). -/
 noncomputable def truncatedImplicitIterate
     (Rpos : Finset (EuclideanSpace ℝ (Fin d)))
     (k : ℝ≥0 → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -135,7 +135,7 @@ private lemma contractingWith_truncatedImplicitStep
         mul_le_mul_of_nonneg_left (norm_fKEps_sub_le hA hε ht u v) hh0.le
     _ = (LK Rpos T k * ε ^ (-2 : ℤ) * h) * ‖u - v‖ := by ring
 
-/-- Banach fixed-point existence and uniqueness for the truncated implicit equation \eqref{eqn_xi_1}
+/-- Banach fixed-point existence and uniqueness for the truncated implicit equation Eq. (42)
 ($y = x + h f_{k,\varepsilon}(t, y)$) for $h \in (0, \varepsilon^2 / L_k)$. -/
 theorem existsUnique_truncatedImplicit_eq
     {Rpos : Finset (EuclideanSpace ℝ (Fin d))} {T : ℝ≥0}
@@ -150,7 +150,7 @@ theorem existsUnique_truncatedImplicit_eq
   refine ⟨hcw.fixedPoint _, (hcw.fixedPoint_isFixedPt).symm, fun y hy ↦ ?_⟩
   exact hcw.fixedPoint_unique hy.symm
 
-/-- Geometric convergence bound for the Picard iterates $y_m$ of \eqref{eqn_xi_1} (lines 2138–2140
+/-- Geometric convergence bound for the Picard iterates $y_m$ of Eq. (42) (lines 2138–2140
 of `main.tex`):
 $|y - y_m| \le \frac{\sum_{\alpha \in R_+} k(t, \alpha) |\alpha|}{L_k (1 - L_k \varepsilon^{-2} h)}
   \varepsilon (L_k \varepsilon^{-2} h)^m$. -/
@@ -220,7 +220,7 @@ theorem norm_truncatedImplicit_sub_iterate_le
         field_simp [hLK_pos.ne', h1mq.ne']
 
 /-- Combined Banach fixed-point existence, uniqueness, and geometric convergence theorem for
-\eqref{eqn_xi_1}. -/
+Eq. (42). -/
 theorem existsUnique_and_geometric_truncatedImplicit_eq
     {Rpos : Finset (EuclideanSpace ℝ (Fin d))} {T : ℝ≥0}
     {b : ℝ≥0 → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
@@ -240,8 +240,9 @@ theorem existsUnique_and_geometric_truncatedImplicit_eq
 
 /-! ### Section 2: `Assump2` Instantiation and Local Truncation Error for `fK` -/
 
-/-- Instantiation of `Assump2` for the radial Dunkl SDE \eqref{SDE_1} on
-$D = \mathrm{openWeylChamber}(R_+)$ with $g = f_k$ and $h_0 = T + 1$. -/
+/-- Instantiation of `Assump2` for the radial Dunkl SDE Eq. (1) on
+$D = \mathrm{openWeylChamber}(R_+)$ with $g = f_k$ and $h_0 = T + 1$, under global $1/2$-Hölder
+time-regularity of `(b, σ)`. -/
 theorem assump2_radialDunkl
     {Ω : Type*} [MeasurableSpace Ω] {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›}
     {P : Measure Ω} {B : Fin r → ℝ≥0 → Ω → ℝ}
@@ -251,14 +252,18 @@ theorem assump2_radialDunkl
     {σ : ℝ≥0 → EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin r) ℝ}
     {k : ℝ≥0 → EuclideanSpace ℝ (Fin d) → ℝ}
     {ξ : EuclideanSpace ℝ (Fin d)} {X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)}
-    (hne : Rpos.Nonempty) (hA : Assump1 Rpos T b σ k) (hH : HolderHalf Rpos T b σ k)
+    (hne : Rpos.Nonempty) (hA : Assump1 Rpos T b σ k)
+    (hb_all : ∃ Cb ≥ 0, ∀ s ≤ T, ∀ t ≤ T, ∀ x,
+      ‖b t x - b s x‖ ≤ Cb * Real.sqrt |(t : ℝ) - (s : ℝ)|)
+    (hσ_all : ∃ Cσ ≥ 0, ∀ s ≤ T, ∀ t ≤ T, ∀ x,
+      frobNorm (σ t x - σ s x) ≤ Cσ * Real.sqrt |(t : ℝ) - (s : ℝ)|)
     (hξ : ξ ∈ openWeylChamber Rpos) (hX : IsRadialDunklSolution hB Rpos T b σ k ξ X) :
     ∃ Lbs > 0, Assump2 hB T (openWeylChamber Rpos) b σ (fK Rpos k) ξ X Lbs ((T : ℝ) + 1) := by
   rcases hA.b_lip with ⟨Lb, _, hLb⟩
   rcases hA.sigma_lip with ⟨Lσ, _, hLσ⟩
   rcases hA.frobNorm_sigma_bdd hne with ⟨Mσ, _, hMσ⟩
-  rcases hH.b_holder with ⟨Cb, _, hCb⟩
-  rcases hH.sigma_holder with ⟨Cσ, hCσ_nn, hCσ⟩
+  rcases hb_all with ⟨Cb, _, hCb⟩
+  rcases hσ_all with ⟨Cσ, hCσ_nn, hCσ⟩
   let Lbs : ℝ := max (max (max Lb Lσ) (max Mσ Cb)) Cσ + 1
   have hLbs_pos : 0 < Lbs := by
     have : 0 ≤ Cσ := hCσ_nn
@@ -1128,9 +1133,9 @@ theorem integral_norm_rg_fK_sq_le_of_bounds
         _ ≤ C * Δt ^ 3 := mul_le_mul_of_nonneg_right hC_ge (pow_nonneg hΔt_pos.le 3)
     exact hmono1.trans (h4_le.trans hpow3)
 
-/-! ### Section 3: Lemma `Lem_app_X` (\eqref{SDE_app} $L^p$ Approximation Error) -/
+/-! ### Section 3: Lemma 4.3 (`Lem_app_X`, Eq. (16) $L^p$ Approximation Error) -/
 
-/-- Lemma `Lem_app_X` (`\ref{Lem_app_X}`, lines 2195–2212 of `main.tex`), parameterized by the
+/-- Lemma 4.3 (`Lem_app_X`, lines 2195–2212 of `main.tex`), parameterized by the
 $L^{2p}$ negative-moment bound of Theorem `Thm_negative`: for any $p \in [2, p_*/2)$, there exists
 $C_p > 0$ such that for all $\varepsilon > 0$,
 $\mathbb{E}[\sup_{0 \le t \le T} |X(t) - X_\varepsilon(t)|^p]^{1/p} \le C_p \varepsilon$. -/
@@ -1395,7 +1400,7 @@ theorem lemma_Lem_app_X_of_bounds
 
 /-! ### Section 4: Lemma `Lem_theta_0` (Chamber-Boundary Hitting Probability Estimate) -/
 
-/-- Lemma `Lem_theta_0` (`\ref{Lem_theta_0}`, lines 2308–2324 of `main.tex`), parameterized by
+/-- Lemma 4.4 (`Lem_theta_0`, lines 2308–2324 of `main.tex`), parameterized by
 the running-supremum negative-moment bound of Theorem `Thm_negative`: for any $p \in (0, p_* - 2)$,
 there exists $C_p > 0$ such that for all $\varepsilon > 0$, $n \ge 1$, and $\ell \in \{1, \ldots,
 n\}$,

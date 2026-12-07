@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: C. Quesne, "Quasi-exactly solvable
-   potentials in Wigner-Dunkl quantum mechanics", arXiv:2401.04586 (v1),
+   potentials in Wigner-Dunkl quantum mechanics", arXiv:2401.04586 (v2),
    https://arxiv.org/abs/2401.04586. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Exactly and Quasi-Exactly Solvable Dunkl Oscillators in the Plane
 
-Formalizes Section 3 of Quesne (2024), `arXiv:2401.04586v1`
+Formalizes Section 3 of Quesne (2024), `arXiv:2401.04586v2`
 (`main.tex` lines 172–228, Eqs. (14)–(19)), under standard Lean
 axioms: radial reduction and similarity to `l = 2ν + μ₁ + μ₂ - 1/2`, the exactly solvable (ES)
 planar Dunkl oscillator, the quasi-exactly solvable (QES) sextic planar Dunkl oscillator

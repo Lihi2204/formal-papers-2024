@@ -1,25 +1,29 @@
-# Primitive Normal Pairs with Prescribed Traces over Finite Fields (`arXiv:2405.19068v1`)
+# Primitive Normal Pairs with Prescribed Traces over Finite Fields (`arXiv:2405.19068v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the definitions, verified algebraic and analytic lemmas, sieve and divisor
 bounds, and statement-discrepancy counterexamples from *Primitive normal pairs with prescribed
-traces over finite fields* (`arXiv:2405.19068v1`). **Important:** Theorem 1.2 and the
+traces over finite fields* (`arXiv:2405.19068v4`). **Important:** Theorem 1.2 and the
 associated universal $(a, b) \in \mathbb{F}_q^2$ existence criteria (Inequality (3.3),
 Lemma 4.2, Theorem 4.3, Lemma 5.2) are refuted at $a = 0$ or $b = 0$ because
 every normal element has nonzero trace (`IsNormalElement.trace_ne_zero`), alongside independent
 refutations of Equation (2.2), Lemma 2.2, Section 3 Case II, strict $W(t) < D t^{1/\nu}$,
-and Lemma 5.3 (see `## Refuted Key Results` and `## Formalization Notes`).
+and Lemma 5.3 (see `## Formalization Notes`).
 
 ## Formalization Notes
 
 This file documents statement discrepancies encountered while formalizing Shikhamoni Nath, Arpan
 Chandra Mazumder, and Dhiren Kumar Basnet, *Primitive normal pairs with prescribed traces over
-finite fields* (`arXiv:2405.19068v1`, `main.tex`). Every item below
+finite fields* (`arXiv:2405.19068v4`, `main.tex`). Every item below
 refers to compiled LaTeX in `main.tex` and is accompanied by a machine-checked counterexample
-theorem in `namespace Papers.arxiv_2405_19068` proved strictly under standard Lean axioms.
+theorem in `namespace Papers.arxiv_2405_19068` proved strictly under standard Lean axioms under all
+standing and local hypotheses of the source statements, paired with joint non-vacuity witnesses
+where applicable.
 
 ### 1. Typographical Summand Argument in the $g$-Free Indicator Formula (Equation (2.2), `main.tex:159`)
 
-- **Source statement (`main.tex:159`, `arXiv:2405.19068v1`)**: For a monic divisor $g \mid x^m - 1$
+- **Source statement (`main.tex:159`, `arXiv:2405.19068v4`)**: For a monic divisor $g \mid x^m - 1$
   over $\mathbb{F}_q$, Equation (2.2) prints
   $$\eta_g(\epsilon) = \frac{\Phi(g)}{q^{\deg(g)}} \sum_{h \mid g} \frac{\mu'(g)}{\Phi(g)} \sum_{\mathrm{Ord}(\psi) = h} \psi(\epsilon),$$
   using $g$ rather than the summation variable $h$ inside $\mu'(\cdot) / \Phi(\cdot)$.
@@ -32,7 +36,7 @@ theorem in `namespace Papers.arxiv_2405_19068` proved strictly under standard Le
 
 ### 2. Pole-Count Definition of $l_2$ in the Mixed Rational Character Sum Bound (Lemma 2.2, `main.tex:183-188`)
 
-- **Source statement (`main.tex:183-188`, `arXiv:2405.19068v1`)**: Lemma 2.2 (citing
+- **Source statement (`main.tex:183-188`, `arXiv:2405.19068v4`)**: Lemma 2.2 (citing
   Castro and Moreno, *Proc. Amer. Math. Soc.* **128** (2000), 2529–2537, Theorem 2) defines $l_2$
   as the number of finite poles of $f$ that are *poles or zeroes* of $g$, and bounds the mixed sum
   by $(\deg(g)_\infty + l_0 + l_1 - l_2 - 2)\sqrt{q^m}$.
@@ -75,7 +79,7 @@ theorem in `namespace Papers.arxiv_2405_19068` proved strictly under standard Le
 
 ### 4. Relative-Trace Zero Obstruction in the Sufficient Condition (Inequality (3.3), `main.tex:288`)
 
-- **Source statement (`main.tex:287-289`, `arXiv:2405.19068v1`)**: For $m \ge 5$, $f \in
+- **Source statement (`main.tex:287-289`, `arXiv:2405.19068v4`)**: For $m \ge 5$, $f \in
   \mathcal{R}_{q^m}^n$, and *any* $a, b \in \mathbb{F}_q$, Inequality (3.3) claims that
   $q^{m/2 - 2} > (2n + 1) W(q^m - 1)^2 W(x^m - 1)^2$ implies the existence of a primitive normal
   pair $(\epsilon, f(\epsilon))$ with $\mathrm{Tr}_{E/F}(\epsilon) = a$ and
@@ -95,7 +99,7 @@ theorem in `namespace Papers.arxiv_2405_19068` proved strictly under standard Le
 
 ### 5. Sieve Error-Term Bound (Lemma 4.2, `main.tex:302-311`)
 
-- **Source statement (`main.tex:302-311`, `arXiv:2405.19068v1`)**: Lemma 4.2 asserts
+- **Source statement (`main.tex:302-311`, `arXiv:2405.19068v4`)**: Lemma 4.2 asserts
   $|N_{f,a,b}(p d, d, g, g) - \theta(p) N_{f,a,b}(d, d, g, g)| \le (2n+1)\theta(d)^2\Theta(g)^2
   \theta(p) q^{m/2 + 2}$ and the analogous bound for irreducible $h \mid x^m - 1$ with $h \nmid g$.
 - **Discrepancy**: In addition to inheriting the Case II character-sum omission when $x - 1 \mid g$
@@ -108,7 +112,7 @@ theorem in `namespace Papers.arxiv_2405_19068` proved strictly under standard Le
 
 ### 6. Prime-Sieve Sufficient Condition (Theorem 4.3, Inequality (4.1), `main.tex:314-324`)
 
-- **Source statement (`main.tex:314-324`, `arXiv:2405.19068v1`)**: Theorem 4.3 claims
+- **Source statement (`main.tex:314-324`, `arXiv:2405.19068v4`)**: Theorem 4.3 claims
   that if $l > 0$ and $q^{m/2 - 2} > (2n+1) W(d)^2 W(g)^2 \Lambda$, then
   $N_{f,a,b}(q^m - 1, q^m - 1, x^m - 1, x^m - 1) > 0$ for all $a, b \in \mathbb{F}_q$ (with line 317
   additionally omitting the factor $2$ before $\sum_{i=1}^s q^{-\deg h_i}$ in the printed formula for
@@ -120,9 +124,9 @@ theorem in `namespace Papers.arxiv_2405_19068` proved strictly under standard Le
   `Papers.arxiv_2405_19068.not_psieve_theorem_intended_l` (`PrimeSieve.lean`), paired with
   `Papers.arxiv_2405_19068.psieve_hypotheses_nonvacuous`.
 
-### 7. Boundary Case $t = 1$ in the Square-Free Divisor Bound (`main.tex:356-358`)
+### 7. Boundary Case $t = 1$ in the Square-Free Divisor Bound (Theorem 5.1, `main.tex:356-358`)
 
-- **Source statement (`main.tex:356-358`, `arXiv:2405.19068v1`)**: Theorem 5.1 states the strict
+- **Source statement (`main.tex:356-358`, `arXiv:2405.19068v4`)**: Theorem 5.1 states the strict
   inequality $W(t) < D \cdot t^{1/\nu}$ for every positive integer $t$ and $\nu > 0$, where $D$ is
   the product of $2 / p^{1/\nu}$ over primes $p < 2^\nu$.
 - **Discrepancy**: When $\nu \le 1$ (so no prime satisfies $p < 2^\nu$, giving the empty product
@@ -137,7 +141,7 @@ theorem in `namespace Papers.arxiv_2405_19068` proved strictly under standard Le
 
 ### 8. Polynomial Irreducible-Factor Ratio Bound (Lemma 5.3, `main.tex:475-484`)
 
-- **Source statement (`main.tex:475-484`, `arXiv:2405.19068v1`)**: For $q = 5^k$, $m' > 4$
+- **Source statement (`main.tex:475-484`, `arXiv:2405.19068v4`)**: For $q = 5^k$, $m' > 4$
   (implicitly $\gcd(m', 5) = 1$), $\bar{m} = \gcd(q - 1, m')$, $M'$ the number of distinct monic
   irreducible factors of $x^{m'} - 1$ over $\mathbb{F}_q$, and $e = \mathrm{ord}_{m'}(q)$, Lemma
   5.3 (citing Cohen, Oliveira e Silva, and Trudgian, *J. Number Theory* **157**
@@ -165,7 +169,7 @@ theorem in `namespace Papers.arxiv_2405_19068` proved strictly under standard Le
 
 ### 9. Main Theorem (Theorem 1.2, `main.tex:108-110`) and $k \ge 3$ Lemma (Lemma 5.2, `main.tex:408-410`)
 
-- **Source statements (`main.tex:108-110, 408-410`, `arXiv:2405.19068v1`)**: Lemma 5.2
+- **Source statements (`main.tex:108-110, 408-410`, `arXiv:2405.19068v4`)**: Lemma 5.2
   asserts $(5^k, m) \in \mathcal{A}_5^4$ for all $k \ge 3$ and $m \ge 9$, and Theorem 1.2
   asserts that for $q = 5^k$, $m \ge 9$, any $f \in \mathcal{R}_{q^m}^n$, and *any* $a, b \in
   \mathbb{F}_q$ (outside 12 listed pairs with $k \in \{1, 2\}$), there exists a primitive normal
@@ -182,10 +186,12 @@ theorem in `namespace Papers.arxiv_2405_19068` proved strictly under standard Le
   `Papers.arxiv_2405_19068.not_lemma_kg3`, `Papers.arxiv_2405_19068.not_mainTheorem_degSum_four`,
   and `Papers.arxiv_2405_19068.not_mainTheorem` (`NumericalSieve.lean`), paired with the joint
   non-vacuity witnesses `Papers.arxiv_2405_19068.lemma_kg3_hypotheses_nonvacuous` and
-  `Papers.arxiv_2405_19068.standingHypotheses_nonvacuous`. The intermediate Section 5 numerical
-  elimination paragraphs (`main.tex:406, 411-417, 419-471, 491-524`) strictly depend on the refuted
-  sufficient criteria Inequality (3.3), Theorem 4.3, and Lemma 5.3 to assert universal
-  $(a, b) \in \mathbb{F}_q^2$ pair existence and are omitted accordingly.
+  `Papers.arxiv_2405_19068.standingHypotheses_nonvacuous`.
+- **Downstream results not formalized**: The intermediate Section 5 numerical elimination steps and
+  Table 2 pair-membership conclusions for $k \ge 48$, $3 \le k \le 47$, and $k \in \{1, 2\}$ Cases
+  I–II (`main.tex:406, 411-417, 419-471, 491-524`), which depend on Inequality (3.3), Theorem 4.3,
+  Lemma 5.3, and Lemma 5.2 to assert $(5^k, m) \in \mathcal{A}_5^4$ and universal
+  $(a, b) \in \mathbb{F}_q^2$ pair existence for Theorem 1.2, are omitted accordingly.
 
 ## Source & Attribution
 
@@ -193,7 +199,7 @@ theorem in `namespace Papers.arxiv_2405_19068` proved strictly under standard Le
 - **Authors**: Shikhamoni Nath, Arpan Chandra Mazumder, and Dhiren Kumar Basnet
 - **Copyright**: Copyright © 2024 Shikhamoni Nath, Arpan Chandra Mazumder, Dhiren Kumar Basnet
   (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2405.19068 (`arXiv:2405.19068v1`, `math.NT`, submitted 29 May
+- **Source**: https://arxiv.org/abs/2405.19068 (`arXiv:2405.19068v4`, `math.NT`, submitted 29 May
   2024; source files in `main.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
   https://creativecommons.org/licenses/by/4.0/ (full legal code:
@@ -203,13 +209,13 @@ theorem in `namespace Papers.arxiv_2405_19068` proved strictly under standard Le
   and "as-available", without representations or warranties of any kind.
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2405_19068.lean` and
   `Papers/arxiv_2405_19068/*.lean`) and accompanying documentation (`README.md` and `## Formalization Notes`)
-  are an AI-generated formalization adapted from the preprint `arXiv:2405.19068v1`, translating
+  are an AI-generated formalization adapted from the preprint `arXiv:2405.19068v4`, translating
   its mathematical definitions, statements, proofs, and statement-discrepancy analyses into Lean 4.
   No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers Sections 1–5 of `arXiv:2405.19068v1` strictly under standard Lean axioms
+This formalization covers Sections 1–5 of `arXiv:2405.19068v4` strictly under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`), including the Section 1 background theorem
 `Papers.arxiv_2405_19068.primitiveNormalBasis` (`main.tex:85-86`, calling the unconditional
 theorem `FiniteField.exists_isPrimitiveRoot_and_isNormalElement` proved in
@@ -271,59 +277,6 @@ explicit counterexamples (and sharp repairs where valid); see `## Formalization 
   `Papers.arxiv_2405_19068.sharmaRaniTiwari_lemma53` /
   `Papers.arxiv_2405_19068.sharmaRaniTiwari_lemma53_literal_l` ($\Lambda \le 2m'$,
   `main.tex:487-490`).
-
-## Refuted Key Results
-
-All disproof theorems below are proved strictly under standard Lean axioms under all standing and
-local hypotheses of the source statements, paired with public joint non-vacuity witnesses; full
-mathematical explanations appear in `## Formalization Notes`.
-
-1. **Theorem 1.2 (`main.tex:108-110`, `arXiv:2405.19068v1`)**:
-   Refuted by `Papers.arxiv_2405_19068.not_mainTheorem` and
-   `Papers.arxiv_2405_19068.not_mainTheorem_degSum_four` (joint hypothesis non-vacuity:
-   `Papers.arxiv_2405_19068.standingHypotheses_nonvacuous`); see `## Formalization Notes` §9.
-2. **Lemma 5.2 (`main.tex:408-410`, `arXiv:2405.19068v1`)**:
-   Refuted by `Papers.arxiv_2405_19068.not_lemma_kg3` (joint hypothesis non-vacuity:
-   `Papers.arxiv_2405_19068.lemma_kg3_hypotheses_nonvacuous`); see `## Formalization Notes` §9.
-3. **Lemma 5.3 (`main.tex:475-484`, `arXiv:2405.19068v1`)**:
-   Refuted by `Papers.arxiv_2405_19068.not_lemma_delbound` and
-   `Papers.arxiv_2405_19068.not_lemma_delbound_ord_gt_two` (joint hypothesis non-vacuity:
-   `Papers.arxiv_2405_19068.lemma_delbound_hypotheses_nonvacuous`); see `## Formalization Notes` §8.
-4. **Theorem 4.3 (Inequality (4.1), `main.tex:314-324`, `arXiv:2405.19068v1`)**:
-   Refuted for both the literal and intended definitions of $l$ by
-   `Papers.arxiv_2405_19068.not_psieve_theorem` and
-   `Papers.arxiv_2405_19068.not_psieve_theorem_intended_l` (joint hypothesis non-vacuity:
-   `Papers.arxiv_2405_19068.psieve_hypotheses_nonvacuous`); see `## Formalization Notes` §6.
-5. **Lemma 4.2 (`main.tex:302-311`, `arXiv:2405.19068v1`)**:
-   Refuted by `Papers.arxiv_2405_19068.not_sieve2_bound` (joint hypothesis non-vacuity:
-   `Papers.arxiv_2405_19068.sieve2_hypotheses_nonvacuous`); see `## Formalization Notes` §5.
-6. **Section 3 Case II, summary character-sum bound, and sufficient condition (Inequality (3.3),
-   `main.tex:241, 268, 270, 279, 288`, `arXiv:2405.19068v1`)**:
-   Refuted by `Papers.arxiv_2405_19068.not_fqOrder_canonExtAddChar_eq_X_pow_sub_one`,
-   `Papers.arxiv_2405_19068.not_caseII_artinSchreier_implies_trivial_orders`,
-   `Papers.arxiv_2405_19068.not_charSum_bound_main` (non-vacuity:
-   `Papers.arxiv_2405_19068.charSum_bound_hypotheses_nonvacuous`), and
-   `Papers.arxiv_2405_19068.not_suff_condition` (non-vacuity:
-   `Papers.arxiv_2405_19068.suff_condition_hypotheses_nonvacuous`); see `## Formalization Notes` §3–§4.
-7. **Lemma 2.2 (`main.tex:183-188`, `arXiv:2405.19068v1`)**:
-   Refuted for both affine and projective $l_0$ conventions by
-   `Papers.arxiv_2405_19068.not_lemma2_castroMoreno` and
-   `Papers.arxiv_2405_19068.not_lemma2_castroMoreno_projective` (joint hypothesis non-vacuity:
-   `Papers.arxiv_2405_19068.lemma2_hypotheses_nonvacuous`); see `## Formalization Notes` §2.
-8. **Equation (2.2) (`main.tex:159`, `arXiv:2405.19068v1`)**:
-   Literal printed formula refuted by `Papers.arxiv_2405_19068.not_literal_cfg` and repaired by
-   `Papers.arxiv_2405_19068.gFreeChar_eq_indicator`; see `## Formalization Notes` §1.
-9. **Theorem 5.1 (`main.tex:356-358`, `arXiv:2405.19068v1`)**:
-   Strict inequality $W(t) < D t^{1/\nu}$ refuted at $t = 1$ by
-   `Papers.arxiv_2405_19068.not_sqfreeDivCount_strict_lt` and repaired by
-   `Papers.arxiv_2405_19068.sqfreeDivCount_le_D_mul_rpow` and
-   `Papers.arxiv_2405_19068.sqfreeDivCount_sub_one_lt_D_mul_rpow`; see `## Formalization Notes` §7.
-
-**Downstream results not formalized (depend on refuted Inequality (3.3), Theorem 4.3,
-Lemma 5.3, and Lemma 5.2)**: the Section 5 numerical elimination steps and Table 2
-pair-membership conclusions for $k \ge 48$, $3 \le k \le 47$, and $k \in \{1, 2\}$ Cases I–II
-(`main.tex:406, 411-417, 419-471, 491-524`), which invoke Inequality (3.3), Theorem 4.3, and
-Lemma 5.3 to assert $(5^k, m) \in \mathcal{A}_5^4$ and deduce Theorem 1.2.
 
 ## Module Structure
 

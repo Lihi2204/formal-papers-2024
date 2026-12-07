@@ -32,8 +32,9 @@ multilinear extensions, and minimal sensitive blocks on top of the canonical `Cs
 
 ## Main definitions
 
-* `Papers.arxiv_2407_08385.genComp`, `Papers.arxiv_2407_08385.boolComp`,
-  `Papers.arxiv_2407_08385.recBool`: generalized, block, and recursive Boolean composition.
+* `Papers.arxiv_2407_08385.hetGenComp`, `Papers.arxiv_2407_08385.genComp`,
+  `Papers.arxiv_2407_08385.boolComp`, `Papers.arxiv_2407_08385.recBool`:
+  variable-arity generalized, uniform generalized, block, and recursive Boolean composition.
 * `Papers.arxiv_2407_08385.and2`, `Papers.arxiv_2407_08385.or2`,
   `Papers.arxiv_2407_08385.maj3`, `Papers.arxiv_2407_08385.andOr2`: base gadgets.
 * `Papers.arxiv_2407_08385.IsProjection`, `Papers.arxiv_2407_08385.IsRestriction`:
@@ -42,8 +43,8 @@ multilinear extensions, and minimal sensitive blocks on top of the canonical `Cs
   sign-representing and one-sided approximate degree.
 * `Papers.arxiv_2407_08385.IsRobustApprox`, `Papers.arxiv_2407_08385.IsRobustApproxOnUnitCube`,
   `Papers.arxiv_2407_08385.multilinearExt`: robust approximation and multilinear extension.
-* `Papers.arxiv_2407_08385.DependsOnAll`, `Papers.arxiv_2407_08385.IsMinimalSensitiveBlock`:
-  variable dependence and minimal sensitive blocks.
+* `Papers.arxiv_2407_08385.DependsOnAll`: coordinate-wise variable dependence (reusing
+  `Cslib.QueryComplexity.IsMinimalSensitiveBlock` for minimal sensitive blocks).
 
 ## Main results
 
@@ -104,6 +105,28 @@ theorem bitStringMulEquiv_apply (n m : ℕ) (x : BitString (n * m)) :
 
 theorem bitStringMulEquiv_symm_apply (n m : ℕ) (xs : Fin n → BitString m) :
     (bitStringMulEquiv n m).symm xs = joinBlock xs := rfl
+
+/-- Canonical equivalence `(Σ i : Fin n, Fin (m i)) ≃ Fin (∑ i : Fin n, m i)`. -/
+@[expose] noncomputable def sigmaFinEquiv {n : ℕ} (m : Fin n → ℕ) :
+    (Σ i : Fin n, Fin (m i)) ≃ Fin (∑ i : Fin n, m i) :=
+  Fintype.equivFinOfCardEq (by simp)
+
+/-- Extract the `i`-th block of length `m i` from a bit string of length `∑ i, m i`. -/
+@[expose] noncomputable def splitHetBlock {n : ℕ} {m : Fin n → ℕ}
+    (x : BitString (∑ i, m i)) (i : Fin n) : BitString (m i) :=
+  fun j => x (sigmaFinEquiv m ⟨i, j⟩)
+
+/-- Variable-arity generalized composition `f ∘ (g_1, ..., g_n)` (Definition 2.1):
+for `f : {0,1}^n → {0,1}` and inner functions `g_i : {0,1}^{m_i} → {0,1}` of possibly different
+arities `m_i`, evaluates `f(g_1(x_1), ..., g_n(x_n))` on disjoint blocks of total length
+`∑ i, m i`. -/
+@[expose] noncomputable def hetGenComp {n : ℕ} {m : Fin n → ℕ} (f : BooleanFunction n)
+    (g : (i : Fin n) → BooleanFunction (m i)) : BooleanFunction (∑ i, m i) :=
+  fun x => f (fun i => g i (splitHetBlock x i))
+
+theorem hetGenComp_apply {n : ℕ} {m : Fin n → ℕ} (f : BooleanFunction n)
+    (g : (i : Fin n) → BooleanFunction (m i)) (x : BitString (∑ i, m i)) :
+    hetGenComp f g x = f (fun i => g i (splitHetBlock x i)) := rfl
 
 /-- Generalized composition of `f : {0,1}^n → {0,1}` with `n` inner functions
 `g_1, ..., g_n : {0,1}^m → {0,1}` on disjoint blocks of `m` variables. -/
@@ -317,6 +340,67 @@ theorem IsProjection.genComp_right {n m₁ m₂ : ℕ} (f : BooleanFunction n)
         l)))
   rw [finProdFinEquiv.symm_apply_apply]
   cases σ i j <;> rfl
+
+/-- Projection is preserved in variable-arity generalized composition when every inner component
+projects. -/
+theorem IsProjection.hetGenComp_right {n : ℕ} {m₁ m₂ : Fin n → ℕ} (f : BooleanFunction n)
+    {g₁ : (i : Fin n) → BooleanFunction (m₁ i)}
+    {g₂ : (i : Fin n) → BooleanFunction (m₂ i)}
+    (h : ∀ i, IsProjection (g₁ i) (g₂ i)) :
+    IsProjection (hetGenComp f g₁) (hetGenComp f g₂) := by
+  choose σ hσ using h
+  refine ⟨fun k => match (sigmaFinEquiv m₂).symm k with
+    | ⟨i, j⟩ => match σ i j with
+      | Sum.inl b => Sum.inl b
+      | Sum.inr l => Sum.inr (sigmaFinEquiv m₁ ⟨i, l⟩), fun x => ?_⟩
+  simp only [hetGenComp]
+  congr 1
+  funext i
+  rw [hσ i]
+  congr 1
+  funext j
+  change Sum.elim id (splitHetBlock x i) (σ i j) =
+    Sum.elim id x (match (sigmaFinEquiv m₂).symm (sigmaFinEquiv m₂ ⟨i, j⟩) with
+      | ⟨i', j'⟩ => match σ i' j' with
+        | Sum.inl b => Sum.inl b
+        | Sum.inr l => Sum.inr (sigmaFinEquiv m₁ ⟨i', l⟩))
+  rw [Equiv.symm_apply_apply]
+  cases hσij : σ i j <;> simp [hσij, splitHetBlock]
+
+/-- Uniform-arity `genComp` is a projection of variable-arity `hetGenComp`. -/
+theorem IsProjection.genComp_to_hetGenComp {n m : ℕ} (f : BooleanFunction n)
+    (g : Fin n → BooleanFunction m) :
+    IsProjection (genComp f g) (hetGenComp f (m := fun _ => m) g) := by
+  refine ⟨fun k => match (sigmaFinEquiv (fun _ => m)).symm k with
+    | ⟨i, j⟩ => Sum.inr (finProdFinEquiv (i, j)), fun x => ?_⟩
+  simp only [genComp, hetGenComp]
+  congr 1
+  funext i
+  congr 1
+  funext j
+  change x (finProdFinEquiv (i, j)) =
+    Sum.elim id x (match (sigmaFinEquiv (fun _ => m)).symm
+        (sigmaFinEquiv (fun _ => m) ⟨i, j⟩) with
+      | ⟨i', j'⟩ => Sum.inr (finProdFinEquiv (i', j')))
+  rw [Equiv.symm_apply_apply]
+  rfl
+
+/-- Variable-arity `hetGenComp` with uniform arities is a projection of `genComp`. -/
+theorem IsProjection.hetGenComp_to_genComp {n m : ℕ} (f : BooleanFunction n)
+    (g : Fin n → BooleanFunction m) :
+    IsProjection (hetGenComp f (m := fun _ => m) g) (genComp f g) := by
+  refine ⟨fun k => let p := finProdFinEquiv.symm k
+    Sum.inr (sigmaFinEquiv (fun _ => m) ⟨p.1, p.2⟩), fun x => ?_⟩
+  simp only [genComp, hetGenComp]
+  congr 1
+  funext i
+  congr 1
+  funext j
+  change x (sigmaFinEquiv (fun _ => m) ⟨i, j⟩) =
+    Sum.elim id x (let p := finProdFinEquiv.symm (finProdFinEquiv (i, j))
+      Sum.inr (sigmaFinEquiv (fun _ => m) ⟨p.1, p.2⟩))
+  rw [finProdFinEquiv.symm_apply_apply]
+  rfl
 
 /-- Negating inputs or output preserves projections up to matching negation. -/
 theorem IsProjection.not_iff {n m : ℕ} {f : BooleanFunction n} {g : BooleanFunction m} :
@@ -657,17 +741,11 @@ theorem eval_multilinearExt_bitVal {n : ℕ} (f : BitString n → ℝ) (z : BitS
     rw [prod_eq_zero (mem_univ i) (by cases hx : x i <;> cases hz : z i <;> simp_all), mul_zero]
   · simp
 
-/-! ### Variable dependence and minimal sensitive blocks -/
+/-! ### Variable dependence -/
 
 /-- A Boolean function depends on all `n` of its coordinates when every coordinate is sensitive at
 some input. -/
 @[expose] def DependsOnAll {n : ℕ} (f : BooleanFunction n) : Prop :=
   ∀ i : Fin n, ∃ x : BitString n, IsSensitiveCoord f x i
-
-/-- A block `S ⊆ [n]` is minimal sensitive for `f` at `x` when flipping `S` changes `f(x)` and
-flipping no proper subset of `S` does. -/
-@[expose] def IsMinimalSensitiveBlock {n : ℕ} (f : BooleanFunction n) (x : BitString n)
-    (S : Finset (Fin n)) : Prop :=
-  f (flipBlock S x) ≠ f x ∧ ∀ T ⊂ S, f (flipBlock T x) = f x
 
 end Papers.arxiv_2407_08385

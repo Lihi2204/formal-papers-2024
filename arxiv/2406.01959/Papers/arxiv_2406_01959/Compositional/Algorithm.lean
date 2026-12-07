@@ -26,7 +26,7 @@ Formalization of Section 4 (`alg:storm_cp`, `ass4`, `asm:stochastic2+`, `asm:sto
 derived deterministic smoothness `TauCeti.HasLipschitzGrad (L * C ^ 2 + C * L)`, and the
 repaired independent-`ζ` Compositional STORM iterates (`CP-u`, `CP-v`) from Wei Jiang, Sifan
 Yang, Yibo Wang, and Lijun Zhang, *Adaptive Variance Reduction for Stochastic Optimization under
-Weaker Assumptions* (`arXiv:2406.01959v1`), under standard Lean axioms.
+Weaker Assumptions* (`arXiv:2406.01959v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Weaker Assumptions* (`arXiv:2406.01959v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-From `neurips_2024.tex` (`arXiv:2406.01959v1`):
+From `neurips_2024.tex` (`arXiv:2406.01959v2`):
 * Section 4:
   `CompositionalStormProblem`, `CompositionalStormProblem.hasLipschitzGrad`.
 * Section 4:

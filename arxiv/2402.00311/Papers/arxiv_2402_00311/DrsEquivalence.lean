@@ -49,7 +49,7 @@ Unless prefixed by a root namespace, declarations live in namespace `Papers.arxi
 
 ## Source correspondence
 
-- `Appendix.tex` (`\label{prob:sdp_mip}`, `\label{update_X12}`–`\label{update_Z}`).
+- `Appendix.tex`: Eq. (3) (lines 22–36), Eq. (11)–(21) (lines 41–78), and lines 80–168.
 
 ## Formalization Notes
 
@@ -57,7 +57,7 @@ See `README.md#formalization-notes` and `Papers/arxiv_2402_00311/Errata.lean` fo
 missing `m ≤ n^2` and `0 < R ≤ 1 / λ_max(A^T A)` conditions in Lemma A.1.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped InnerProductSpace Matrix
@@ -66,7 +66,7 @@ namespace Papers.arxiv_2402_00311
 
 section TheoremDRS
 
-/-- **Theorem A.1 (`\label{theorem_drs}`, Appendix)**: weak convergence of non-stationary
+/-- **Theorem A.1 (`Appendix.tex`, lines 201–213)**: weak convergence of non-stationary
 Douglas–Rachford splitting (`MonotoneOperator.nonstatDrsSeq`) for maximally monotone operators
 `A, B : H → Set H` with `(zeroSet (opAdd A B)).Nonempty` under bounded step sizes
 `α k ∈ [αMin, αMax]` (`0 < αMin`) and summable step variation `∑ |α (k + 1) - α k| < ∞`. -/
@@ -150,7 +150,7 @@ private lemma posSemidef_inv_one_sub_sdpGramMatrix
   have hnorm := norm_sdpAdjointOp_sq_le A (WithLp.toLp 2 y)
   nlinarith [sq_nonneg ‖WithLp.toLp 2 y‖]
 
-/-- **Lemma A.1 (`\label{lemma1}`, Appendix) — dimension-free Hilbert-space form**: for any
+/-- **Lemma A.1 (`Appendix.tex`, lines 171–174) — dimension-free Hilbert-space form**: for any
 `n m : ℕ`, `A : Fin m → Matrix.SymmFrobenius (Fin n)`, and `0 < R` with
 `R * sdpOpNormSq A ≤ 1`, there exists `T : EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin m)`
 such that `T ∘ T† = R⁻¹ • id - A ∘ A†`. -/
@@ -190,7 +190,7 @@ theorem lemma1_euclidean (A : Fin m → Matrix.SymmFrobenius (Fin n)) {R : ℝ} 
     Matrix.smul_mulVec, Matrix.one_mulVec, Pi.sub_apply, Pi.smul_apply,
     PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, WithLp.ofLp_toLp]
 
-/-- **Lemma A.1 (`\label{lemma1}`, Appendix) — matrix-domain form under `m ≤ n * n`**: when
+/-- **Lemma A.1 (`Appendix.tex`, lines 171–174) — matrix-domain form under `m ≤ n * n`**: when
 `m ≤ n * n`, `0 < R`, and `R * sdpOpNormSq A ≤ 1`, there exists a continuous linear operator
 `T : Matrix (Fin n) (Fin n) ℝ →L[ℝ] EuclideanSpace ℝ (Fin m)` (with Frobenius inner product on
 `WithLp 2 (Matrix (Fin n) (Fin n) ℝ)` / `EuclideanSpace ℝ (Fin n × Fin n)`) satisfying
@@ -361,7 +361,7 @@ def sdpDrsAffineSet {H' : Type*} [NormedAddCommGroup H'] [InnerProductSpace ℝ 
 theorem mem_sdpDrsAffineSet_iff {H' : Type*} [NormedAddCommGroup H'] [InnerProductSpace ℝ H']
     {A : Fin m → Matrix.SymmFrobenius (Fin n)} {T : H' →L[ℝ] EuclideanSpace ℝ (Fin m)}
     {b : EuclideanSpace ℝ (Fin m)} {z : SdpDrsSpace n H'} :
-    z ∈ sdpDrsAffineSet A T b ↔ sdpForwardOp A z.fst + T z.snd = b := Iff.rfl
+    z ∈ sdpDrsAffineSet A T b ↔ sdpForwardOp A z.fst + T z.snd = b := by rfl
 
 /-- `sdpDrsAffineSet A T b` is convex and closed. -/
 theorem convex_sdpDrsAffineSet {H' : Type*} [NormedAddCommGroup H'] [InnerProductSpace ℝ H']
@@ -549,7 +549,9 @@ theorem mem_zeroSet_opAdd_sdpDrs_iff {H' : Type*} [NormedAddCommGroup H'] [Inner
     have hv_norm := hvB.2
     rw [hv1] at hv_norm
     rw [VariationalAnalysis.mem_convexNormalCone_iff] at hv_norm
-    refine ⟨hvB.1, y, hv_norm.1, huA.1, ?_, ?_⟩
+    refine ⟨hvB.1, y, ?_⟩
+    rw [isSdpKktPair_iff]
+    refine ⟨hv_norm.1, huA.1, ?_, ?_⟩
     · rw [ProperCone.mem_psdCone_iff_forall_inner_nonneg]
       intro Z hZ
       have hin := hv_norm.2 (z.fst + Z) ((ProperCone.psdCone (Fin n)).add_mem hv_norm.1 hZ)
@@ -566,10 +568,11 @@ theorem mem_zeroSet_opAdd_sdpDrs_iff {H' : Type*} [NormedAddCommGroup H'] [Inner
         inner_neg_left, neg_nonpos] at h2
       linarith
   · rintro ⟨hz2, y, hkkt⟩
+    have hkkt' := isSdpKktPair_iff.mp hkkt
     refine ⟨WithLp.toLp 2 (sdpAdjointOp A y, T.adjoint y), ?_,
       WithLp.toLp 2 (-sdpAdjointOp A y, -T.adjoint y), ?_, ?_⟩
     · rw [sdpDrsA, VariationalAnalysis.mem_convexNormalCone_iff]
-      refine ⟨by rw [mem_sdpDrsAffineSet_iff, hz2, map_zero, add_zero, hkkt.2.1], fun w hw ↦ ?_⟩
+      refine ⟨by rw [mem_sdpDrsAffineSet_iff, hz2, map_zero, add_zero, hkkt'.2.1], fun w hw ↦ ?_⟩
       rw [mem_sdpDrsAffineSet_iff] at hw
       rw [WithLp.prod_inner_apply]
       simp only [WithLp.ofLp_fst, WithLp.ofLp_snd, WithLp.sub_fst, WithLp.sub_snd]
@@ -578,15 +581,15 @@ theorem mem_zeroSet_opAdd_sdpDrs_iff {H' : Type*} [NormedAddCommGroup H'] [Inner
         map_sub, map_sub, hz2, map_zero, sub_zero,
         show (sdpForwardOp A w.fst - sdpForwardOp A z.fst) + T w.snd =
           (sdpForwardOp A w.fst + T w.snd) - sdpForwardOp A z.fst by abel,
-        hw, hkkt.2.1, sub_self, inner_zero_right]
+        hw, hkkt'.2.1, sub_self, inner_zero_right]
     · rw [mem_sdpDrsB_iff]
       refine ⟨hz2, ?_⟩
       rw [VariationalAnalysis.mem_convexNormalCone_iff]
-      refine ⟨hkkt.1, fun W hW ↦ ?_⟩
+      refine ⟨hkkt'.1, fun W hW ↦ ?_⟩
       simp only [WithLp.toLp_fst]
       rw [show -sdpAdjointOp A y - C = -(C + sdpAdjointOp A y) by abel,
-        inner_neg_left, inner_sub_right, hkkt.2.2.2, sub_zero, neg_nonpos]
-      exact ProperCone.inner_nonneg_of_mem_psdCone hkkt.2.2.1 hW
+        inner_neg_left, inner_sub_right, hkkt'.2.2.2, sub_zero, neg_nonpos]
+      exact ProperCone.inner_nonneg_of_mem_psdCone hkkt'.2.2.1 hW
     · apply (WithLp.equiv 2 _).injective
       ext1 <;> simp
 
@@ -611,7 +614,7 @@ theorem pdhgDrsOrderStep_def (A : Fin m → Matrix.SymmFrobenius (Fin n))
     pdhgDrsOrderStep A b C R αPrev αCurr XPrev yCurr =
       let XCurr := (ProperCone.psdCone (Fin n)).proj (XPrev - αPrev • (sdpAdjointOp A yCurr + C))
       (XCurr, yCurr + (R / αCurr) •
-        (sdpForwardOp A (XCurr + (αCurr / αPrev) • (XCurr - XPrev)) - b)) := rfl
+        (sdpForwardOp A (XCurr + (αCurr / αPrev) • (XCurr - XPrev)) - b)) := by rfl
 
 /-- Exact algebraic equivalence between one step of non-stationary DRS
 (`MonotoneOperator.nonstatDrsStep`) on `(sdpDrsA A T b, sdpDrsB C)` and `pdhgDrsOrderStep`
@@ -708,7 +711,7 @@ noncomputable def pdhgDrsOrderSeq (A : Fin m → Matrix.SymmFrobenius (Fin n))
 theorem pdhgDrsOrderSeq_zero (A : Fin m → Matrix.SymmFrobenius (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) (C : Matrix.SymmFrobenius (Fin n))
     (R : ℝ) (α : ℕ → ℝ) (X₀ : Matrix.SymmFrobenius (Fin n)) (y₁ : EuclideanSpace ℝ (Fin m)) :
-    pdhgDrsOrderSeq A b C R α X₀ y₁ 0 = (X₀, y₁) := rfl
+    pdhgDrsOrderSeq A b C R α X₀ y₁ 0 = (X₀, y₁) := by rfl
 
 /-- Recursive step of `pdhgDrsOrderSeq`. -/
 @[simp, grind =]
@@ -719,7 +722,7 @@ theorem pdhgDrsOrderSeq_succ (A : Fin m → Matrix.SymmFrobenius (Fin n))
     pdhgDrsOrderSeq A b C R α X₀ y₁ (k + 1) =
       pdhgDrsOrderStep A b C R (α k) (α (k + 1))
         (pdhgDrsOrderSeq A b C R α X₀ y₁ k).1
-        (pdhgDrsOrderSeq A b C R α X₀ y₁ k).2 := rfl
+        (pdhgDrsOrderSeq A b C R α X₀ y₁ k).2 := by rfl
 
 /-- Convergence of the DRS-ordered PDHG sequence `pdhgDrsOrderSeq` deduced directly from
 `theorem_drs_finDim` and `nonstatDrsStep_sdpDrs_eq` (`0 < R`, `R * sdpOpNormSq A ≤ 1`). -/
@@ -742,8 +745,9 @@ theorem pdhgDrsOrderSeq_tendsto_isSdpKktPair
     rw [hT]
     abel
   obtain ⟨X₀', y₀', hkkt₀⟩ := hkkt_ex
+  have hkkt₀' := isSdpKktPair_iff.mp hkkt₀
   have hne : (sdpDrsAffineSet A T b).Nonempty :=
-    ⟨WithLp.toLp 2 (X₀', 0), by simp [mem_sdpDrsAffineSet_iff, hkkt₀.2.1]⟩
+    ⟨WithLp.toLp 2 (X₀', 0), by simp [mem_sdpDrsAffineSet_iff, hkkt₀'.2.1]⟩
   have hzer : (MonotoneOperator.zeroSet
       (MonotoneOperator.opAdd (sdpDrsA A T b) (sdpDrsB C))).Nonempty :=
     ⟨WithLp.toLp 2 (X₀', 0), (mem_zeroSet_opAdd_sdpDrs_iff hR hT').mpr ⟨rfl, y₀', hkkt₀⟩⟩
@@ -852,6 +856,7 @@ theorem pdhgDrsOrderSeq_tendsto_isSdpKktPair
     have h2 : (-w).snd = T.adjoint yLim := by rw [hu_adj]; rfl
     rw [← h2, h1, neg_neg]
   have hkktLim : IsSdpKktPair A b C xStar.fst yLim := by
+    rw [isSdpKktPair_iff]
     have hw_norm := hwB.2
     rw [hw1, VariationalAnalysis.mem_convexNormalCone_iff] at hw_norm
     refine ⟨hw_norm.1, huA.1, ?_, ?_⟩

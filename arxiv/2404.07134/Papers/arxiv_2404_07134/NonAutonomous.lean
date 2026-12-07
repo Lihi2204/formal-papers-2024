@@ -20,14 +20,13 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 /-!
 # Non-Autonomous Stommel Box Model and Autonomous Flow Uniqueness
 
-Formalization of Section 2.2 (`The Non-Autonomous Stommel Model`, equations `\eqref{eq:eta1_B}`–
-`\eqref{eq:nonaut}`) of Smith, Shiney-Ajay, Fleurantin, and Pasmans (`arXiv:2404.07134v2`,
-`main_resubmit.tex`), together with the local Lipschitz and Grönwall
-uniqueness properties of the autonomous Stommel vector field:
+Formalization of Section 2.2 (`The Non-Autonomous Stommel Model`, Eqs. (10)–(12)) of Smith,
+Shiney-Ajay, Fleurantin, and Pasmans (`arXiv:2404.07134v2`, `main_resubmit.tex`), together with the
+local Lipschitz and Grönwall uniqueness properties of the autonomous Stommel vector field:
 
-1. **Seasonal oscillatory forcing and `(Ψ, T)` reformulation** (`\eqref{eq:eta1_B}`–
-   `\eqref{eq:nonaut}`): exact equivalence between the non-autonomous `(T, S)` system with
-   sinusoidal surface forcing `\eta_1(t) = \eta_{1,\mathrm{auto}} + B\sin(\Omega t)`,
+1. **Seasonal oscillatory forcing and `(Ψ, T)` reformulation** (Eqs. (10)–(12)): exact equivalence
+   between the non-autonomous `(T, S)` system with sinusoidal surface forcing
+   `\eta_1(t) = \eta_{1,\mathrm{auto}} + B\sin(\Omega t)`,
    `\eta_2(t) = \eta_{2,\mathrm{auto}} + \hat{B}\sin(\Omega t)` and the `(Ψ, T)` system with
    differential forcing amplitude `A = B - \hat{B}`.
 2. **Bounded-set Lipschitz continuity and uniqueness of autonomous solutions**: explicit Lipschitz
@@ -38,50 +37,49 @@ uniqueness properties of the autonomous Stommel vector field:
 ## Main declarations
 
 * `forcingEta1`, `forcingEta2`, `forcingDiffAmp`: seasonal forcing functions and difference
-  amplitude `A = B - \hat{B}` (`\eqref{eq:eta1_B}`, `\eqref{eq:eta2_Bhat}`).
+  amplitude `A = B - \hat{B}` (Eqs. (10), (11)).
 * `nonautPsiRHS`, `nonautTempRHS`, `nonaut_TS_equiv_PsiT`: non-autonomous `(Ψ, T)` system
-  (`\eqref{eq:nonaut}`) and equivalence with the forced `(T, S)` system.
+  (Eq. (12)) and equivalence with the forced `(T, S)` system.
 * `stommelVectorField_lipschitzOnWith_closedBall`: explicit Lipschitz constant on closed balls.
 * `stommel_solution_unique_Icc`, `stommel_solution_unique_real`: uniqueness of trajectories of the
   autonomous Stommel ODE system.
 
 ## Source correspondence
 
-* `main_resubmit.tex`, Section 2.2, equations `\eqref{eq:eta1_B}`–
-  `\eqref{eq:nonaut}`.
+* `main_resubmit.tex`, Section 2.2, Eqs. (10)–(12).
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 open scoped NNReal
 
 namespace Papers.arxiv_2404_07134
 
-/-! ### 1. Seasonal Forcing & Equivalence with the `(Ψ, T)` System (`\eqref{eq:nonaut}`) -/
+/-! ### 1. Seasonal Forcing & Equivalence with the `(Ψ, T)` System (Eq. (12)) -/
 
 /-- Time-periodic thermal forcing parameter `\eta_1(t) = \eta_{1,\mathrm{auto}} + B\sin(\Omega t)`
-(`\eqref{eq:eta1_B}`). -/
-noncomputable def forcingEta1 (η₁_auto B Ω t : ℝ) : ℝ :=
+(Eq. (10)). -/
+@[expose] noncomputable def forcingEta1 (η₁_auto B Ω t : ℝ) : ℝ :=
   η₁_auto + B * Real.sin (Ω * t)
 
 /-- Time-periodic haline forcing parameter
-`\eta_2(t) = \eta_{2,\mathrm{auto}} + \hat{B}\sin(\Omega t)` (`\eqref{eq:eta2_Bhat}`). -/
-noncomputable def forcingEta2 (η₂_auto B_hat Ω t : ℝ) : ℝ :=
+`\eta_2(t) = \eta_{2,\mathrm{auto}} + \hat{B}\sin(\Omega t)` (Eq. (11)). -/
+@[expose] noncomputable def forcingEta2 (η₂_auto B_hat Ω t : ℝ) : ℝ :=
   η₂_auto + B_hat * Real.sin (Ω * t)
 
 /-- Differential seasonal forcing amplitude `A = B - \hat{B}`. -/
-def forcingDiffAmp (B B_hat : ℝ) : ℝ :=
+@[expose] def forcingDiffAmp (B B_hat : ℝ) : ℝ :=
   B - B_hat
 
 /-- Right-hand side of the transport equation in the non-autonomous `(Ψ, T)` system
-(`\eqref{eq:nonaut}`). -/
-noncomputable def nonautPsiRHS (η₁_auto η₂_auto η₃ A Ω t Ψ T : ℝ) : ℝ :=
+(Eq. (12)). -/
+@[expose] noncomputable def nonautPsiRHS (η₁_auto η₂_auto η₃ A Ω t Ψ T : ℝ) : ℝ :=
   η₁_auto - η₂_auto + (T - Ψ) * η₃ - T - Ψ * |Ψ| + A * Real.sin (Ω * t)
 
 /-- Right-hand side of the temperature equation in the non-autonomous `(Ψ, T)` system
-(`\eqref{eq:nonaut}`). -/
-noncomputable def nonautTempRHS (η₁_auto B Ω t Ψ T : ℝ) : ℝ :=
+(Eq. (12)). -/
+@[expose] noncomputable def nonautTempRHS (η₁_auto B Ω t Ψ T : ℝ) : ℝ :=
   η₁_auto + B * Real.sin (Ω * t) - T * (1 + |Ψ|)
 
 private lemma stommelFieldF_sub_stommelFieldG_eq_nonautPsiRHS
@@ -98,10 +96,10 @@ private lemma stommelFieldF_eq_nonautTempRHS (η₁_auto B Ω t T S : ℝ) :
       nonautTempRHS η₁_auto B Ω t (T - S) T := by
   simp only [stommelFieldF_def, forcingEta1, nonautTempRHS]
 
-/-- **Equivalence of forced `(T, S)` and `(Ψ, T)` systems (`\eqref{eq:nonaut}`)**:
+/-- **Equivalence of forced `(T, S)` and `(Ψ, T)` systems (Eq. (12))**:
 with `\Psi(t) = T(t) - S(t)` and `A = B - \hat{B}`, the non-autonomous `(T, S)` ODE system with
 oscillatory `\eta_1(t), \eta_2(t)` holds at `t` if and only if the `(Ψ, T)` ODE system
-`\eqref{eq:nonaut}` holds at `t`. -/
+(Eq. (12)) holds at `t`. -/
 theorem nonaut_TS_equiv_PsiT {η₁_auto η₂_auto η₃ B B_hat Ω t : ℝ} {T S : ℝ → ℝ} :
     (HasDerivAt T (stommelFieldF (forcingEta1 η₁_auto B Ω t) (T t) (S t)) t ∧
       HasDerivAt S (stommelFieldG (forcingEta2 η₂_auto B_hat Ω t) η₃ (T t) (S t)) t) ↔
@@ -227,7 +225,7 @@ theorem stommelVectorField_lipschitzOnWith_closedBall {η₁ η₂ η₃ R : ℝ
     exact hg_bound
 
 /-- Forward uniqueness on compact intervals `[a, b]` for solutions of the autonomous Stommel
-ODE system (`\eqref{eq:dimensionless}`) with `\eta_3 \ge 0`. -/
+ODE system (Eq. (4)) with `\eta_3 \ge 0`. -/
 theorem stommel_solution_unique_Icc {η₁ η₂ η₃ a b : ℝ} (hη₃ : 0 ≤ η₃)
     {γ₁ γ₂ : ℝ → ℝ × ℝ}
     (hγ₁ : ∀ t ∈ Set.Icc a b, HasDerivAt γ₁ (stommelVectorField η₁ η₂ η₃ (γ₁ t)) t)
@@ -270,7 +268,7 @@ theorem stommel_solution_unique_Icc {η₁ η₂ η₃ a b : ℝ} (hη₃ : 0 �
     linarith [ht.1, ht.2]
 
 /-- Global uniqueness on `ℝ` for solutions of the autonomous Stommel ODE system
-(`\eqref{eq:dimensionless}`) with `\eta_3 \ge 0`. -/
+(Eq. (4)) with `\eta_3 \ge 0`. -/
 theorem stommel_solution_unique_real {η₁ η₂ η₃ t₀ : ℝ} (hη₃ : 0 ≤ η₃)
     {γ₁ γ₂ : ℝ → ℝ × ℝ}
     (hγ₁ : ∀ t, HasDerivAt γ₁ (stommelVectorField η₁ η₂ η₃ (γ₁ t)) t)

@@ -1,17 +1,19 @@
-# Formalization of `arXiv:2405.18926v1`: *Newton Method Revisited: Global Convergence Rates up to $\mathcal{O}(k^{-3})$ for Stepsize Schedules and Linesearch Procedures*
+# Formalization of `arXiv:2405.18926v2`: *Newton Method Revisited: Global Convergence Rates up to $\mathcal{O}(k^{-3})$ for Stepsize Schedules and Linesearch Procedures*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a complete Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, corollaries, algorithm analyses, and benchmark objective characterizations from:
 
 - **Title**: *Newton Method Revisited: Global Convergence Rates up to $\mathcal{O}\left(k^{-3}\right)$ for Stepsize Schedules and Linesearch Procedures*
 - **Authors**: Slavomír Hanzely, Farshed Abdukhakimov, Martin Takáč
-- **Source**: `arXiv:2405.18926v1` (`https://arxiv.org/abs/2405.18926`, `UN.tex`)
+- **Source**: `arXiv:2405.18926v2` (`https://arxiv.org/abs/2405.18926`, `UN.tex`)
 
 ## Source & Attribution
 
 - **Title**: *Newton Method Revisited: Global Convergence Rates up to $\mathcal {O}\left(k^{-3} \right)$ for Stepsize Schedules and Linesearch Procedures*
 - **Author(s)**: Slavomír Hanzely, Farshed Abdukhakimov, Martin Takáč
 - **Copyright**: Copyright © 2024 Slavomír Hanzely, Farshed Abdukhakimov, Martin Takáč (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.18926 (`arXiv:2405.18926v1`)
+- **Source**: https://arxiv.org/abs/2405.18926 (`arXiv:2405.18926v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,12 +21,12 @@ This directory contains a complete Lean 4 formalization of the mathematical defi
 ## Scope & Foundations
 
 - **Namespace & Carriers**: Every declaration resides in `namespace Papers.arxiv_2405_18926` over finite-dimensional Euclidean spaces `EuclideanSpace ℝ (Fin d)`, built on canonical `Mathlib` calculus/convexity/inner-product APIs and `PaperLib.Optimization.TrustRegion.QuadraticModel`.
-- **Theoretical Scope**: Covers 100% of the mathematical definitions, assumptions, lemmas, propositions, theorems, corollaries, and algorithm analyses in Sections 1–6 and Appendices B–G of `UN.tex` (`arXiv:2405.18926v1`), together with mathematical characterizations of all three Section 7 experiment objectives (`logisticRegressionObj`, `polytopeFeasibilityObj`, `rosenbrockObj`) and joint non-vacuity instantiation of Theorems 3–8 (including Theorem 6 / Appendix G Theorem 8 and Theorem 7), Theorem 10, Corollaries 1–2, and Definitions 2–3 on a concrete non-quadratic 2D regularized binary logistic regression objective (`sampleLogisticObj`). Empirical runtime benchmarks and numerical plot curves (Figures 1–4 in Section 7 and Appendix A) are experimental measurements rather than mathematical theorems.
-- **Statement Repairs**: Several source inequalities and side conditions in `arXiv:2405.18926v1` require repaired constants, directions, or standing hypotheses; each discrepancy is documented with a compiling genuine-carrier counterexample and sharp repaired theorem under `## Formalization Notes` below.
+- **Theoretical Scope**: Covers 100% of the mathematical definitions, assumptions, lemmas, propositions, theorems, corollaries, and algorithm analyses in Sections 1–6 and Appendices B–G of `UN.tex` (`arXiv:2405.18926v2`), together with mathematical characterizations of all three Section 7 experiment objectives (`logisticRegressionObj`, `polytopeFeasibilityObj`, `rosenbrockObj`) and joint non-vacuity instantiation of Theorems 3–8 (including Theorem 6 / Appendix G Theorem 8 and Theorem 7), Theorem 10, Corollaries 1–2, and Definitions 2–3 on a concrete non-quadratic 2D regularized binary logistic regression objective (`sampleLogisticObj`). Empirical runtime benchmarks and numerical plot curves (Figures 1–4 in Section 7 and Appendix A) are experimental measurements rather than mathematical theorems.
+- **Statement Repairs**: Several source inequalities and side conditions in `arXiv:2405.18926v2` require repaired constants, directions, or standing hypotheses; each discrepancy is documented with a compiling genuine-carrier counterexample and sharp repaired theorem under `## Formalization Notes` below.
 
 ## Module Map
 
-| Module | `UN.tex` (`arXiv:2405.18926v1`) Coverage |
+| Module | `UN.tex` (`arXiv:2405.18926v2`) Coverage |
 | :--- | :--- |
 | `Papers/arxiv_2405_18926.lean` | Umbrella export of all 20 top-level formalization modules (re-exporting all 31 submodule files) |
 | `LocalNorms.lean` | Section 1.2, Section 1.4 (Lemma 2), Section 3.3 (Lemma 5), Section 4 (Assumption 1): SPD operators, `HasPosDefHessian`, `localNorm`, `localDualNorm`, `newtonDir`, `secondOrderTaylor`, `levelSetDiam`, `HasBoundedLevelSet`, `HasBoundedHessianChange`, Lemma 2, Lemma 5 |
@@ -49,9 +51,9 @@ This directory contains a complete Lean 4 formalization of the mathematical defi
 
 ## Formalization Notes
 
-During formalization of `UN.tex` (`arXiv:2405.18926v1`), we identified and repaired the following statement discrepancies. Every declaration referenced below resides in `namespace Papers.arxiv_2405_18926`; for each statement discrepancy, the Lean formalization commits a compiling standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) counterexample on genuine `HasPosDefHessian` / `EuclideanSpace ℝ (Fin d)` carriers satisfying all standing paper assumptions alongside the sharp repaired theorem and all downstream proofs.
+During formalization of `UN.tex` (`arXiv:2405.18926v2`), we identified and repaired the following statement discrepancies. Every declaration referenced below resides in `namespace Papers.arxiv_2405_18926`; for each statement discrepancy, the Lean formalization commits a compiling standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) counterexample on genuine `HasPosDefHessian` / `EuclideanSpace ℝ (Fin d)` carriers satisfying all standing paper assumptions alongside the sharp repaired theorem and all downstream proofs.
 
-**Legacy declaration naming note**: Some counterexample and witness declaration names (and the filename `TheoremEightCounterexamples.lean`) retain pre-compilation statement numbers from reading the `.tex` source before LaTeX counter resolution. Their correspondence to the compiled `arXiv:2405.18926v1` numbering is:
+**Legacy declaration naming note**: Some counterexample and witness declaration names (and the filename `TheoremEightCounterexamples.lean`) retain pre-compilation statement numbers from reading the `.tex` source before LaTeX counter resolution. Their correspondence to the compiled `arXiv:2405.18926v2` numbering is:
 
 - `_lemma_ten_` (`exists_counterexample_lemma_ten_theta_lower_bound`) → compiled **Lemma 8** (Appendix D)
 - `_lemma_nine_` (`exists_counterexample_lemma_nine_next_norm`) → compiled **Lemma 10** (Appendix G)
@@ -61,7 +63,7 @@ During formalization of `UN.tex` (`arXiv:2405.18926v1`), we identified and repai
 
 ### 1. Cubic Regularization Normalization Factor `2` (Eq. (4), Table 1)
 
-- **Source location**: `UN.tex`, Section 1.3 (lines 117–129, Eq. (4)) and Section 3 Table 1 note (2) (lines 332 and 350), `arXiv:2405.18926v1`.
+- **Source location**: `UN.tex`, Section 1.3 (lines 117–129, Eq. (4)) and Section 3 Table 1 note (2) (lines 332 and 350), `arXiv:2405.18926v2`.
 - **Observation**:
   1. Lines 117–120 minimize the cubic model $\Phi_x(y) + \frac{\sigma}{3}\|y - x\|_x^3$ (`regTaylorModel f σ 1 x`), whose first-order optimality polynomial is $1 - \alpha - \alpha^2 \sigma \|\nabla f(x)\|_x^* = 0$ with unique positive root $\frac{2}{1 + \sqrt{1 + 4\sigma \|\nabla f(x)\|_x^*}}$ (`rootStepsize_one_eq_aicnStepsize_two_mul`). Line 128 (Eq. (4)) instead quotes $\frac{2}{1 + \sqrt{1 + 2\sigma \|\nabla f(x^k)\|_{x^k}^*}}$ (`aicnStepsize f σ x`), which corresponds to the $\frac{\sigma}{6}\|y - x\|_x^3$ scaling of Hanzely et al. (2022) (`regTaylorModel f (σ / 2) 1 x`).
   2. Table 1 note (2) (line 350) writes the rationalized AICN stepsize as $\frac{-1 + \sqrt{1 + L_{2,1} g_x}}{L_{2,1} g_x}$, omitting the factor `2` inside the square root that appears in Footnote 2 (line 123).
@@ -71,7 +73,7 @@ During formalization of `UN.tex` (`arXiv:2405.18926v1`), we identified and repai
 
 ### 2. Omitted Factor `1 / 2` in Corollary 3 Proof
 
-- **Source location**: `UN.tex`, Appendix (Corollary 3, line 1652, and proof of Theorem 2, line 1682), `arXiv:2405.18926v1`.
+- **Source location**: `UN.tex`, Appendix (Corollary 3, line 1652, and proof of Theorem 2, line 1682), `arXiv:2405.18926v2`.
 - **Observation**: Substituting `c₁ = 1` from Lemma 3 into Eq. (17) (`1 / (2 c₁ θ_k)`) yields $\frac{1}{2\theta_k}$ rather than $\frac{1}{\theta_k}$ on line 1652, and likewise halves the leading constant in line 1682 (while line 1688 and Theorem 2 line 455 include the `1 / 2` / `1 / 12` factor).
 - **Lean witness & repair** (`RootNewton.lean`):
   - Counterexample: `exists_counterexample_corollary_three_missing_half` (`f(t) = (3/4) t^2 + 6\pi t - (1/2) \cos t` on `EuclideanSpace ℝ (Fin 1)`);
@@ -79,7 +81,7 @@ During formalization of `UN.tex` (`arXiv:2405.18926v1`), we identified and repai
 
 ### 3. Direction of the Regularization Bound in Lemma 8
 
-- **Source location**: `UN.tex`, Appendix D (Lemma 8, line 1114), `arXiv:2405.18926v1`.
+- **Source location**: `UN.tex`, Appendix D (Lemma 8, line 1114), `arXiv:2405.18926v2`.
 - **Observation**: Line 1114 asserts that for $\nu > 0$, a lower bound $\theta_k \ge \|\nabla f(x^k)\|_{x^k}^{*\varepsilon}$ ($\varepsilon > 0$) with bounded Hessian change guarantees superlinear local gradient convergence from line 1102. Because $(\theta_k + C \alpha_k^\nu g_k^\nu)\alpha_k \ge \frac{\theta_k}{1 + \theta_k}$, a constant schedule $\theta_k = 1$ satisfies $\theta_k \ge g_k^\varepsilon$ whenever $g_k \le 1$ yet gives only linear convergence $g_{k+1} = \frac{1}{2} g_k$ on $\frac{1}{2}\|x\|_2^2$. Replacing the lower bound by an upper bound $\theta_k \le C \|\nabla f(x^k)\|_{x^k}^{*\varepsilon}$ ($\varepsilon > 0$) yields superlinear contraction.
 - **Lean witness & repair** (`RootNewton.lean`):
   - Counterexample: `exists_counterexample_lemma_ten_theta_lower_bound`;
@@ -87,7 +89,7 @@ During formalization of `UN.tex` (`arXiv:2405.18926v1`), we identified and repai
 
 ### 4. Placement of the Hessian-Change Constant `γ` (Lemma 6, Theorems 4–6 and 8–10, Corollaries 1–2)
 
-- **Source location**: `UN.tex`, lines 525, 533, 559, 588, 649, 677, 1318–1325, 1337, 1355–1362, 1774, and 1792, `arXiv:2405.18926v1`.
+- **Source location**: `UN.tex`, lines 525, 533, 559, 588, 649, 677, 1318–1325, 1337, 1355–1362, 1774, and 1792, `arXiv:2405.18926v2`.
 - **Observation**: Assumption 1 (line 489) defines $0 < \gamma \le \frac{\|\nabla f(x^{k+1})\|_{x^k}^{*2}}{\|\nabla f(x^{k+1})\|_{x^{k+1}}^{*2}}$ (e.g., $\gamma = \mu / L \le 1$ on $\mu$-strongly convex, $L$-smooth objectives, line 494). In the telescoping arithmetic-geometric mean step (Appendix proof of Lemma 6, line 1774, and likewise lines 1337, 1385), bounding $\prod_{t=0}^{n-1} \frac{\|\nabla f(x^{t+1})\|_{x^t}^{*2}}{\|\nabla f(x^t)\|_{x^t}^{*2}}$ from below introduces $\gamma$ in the numerator of the telescoping lower bound, which becomes $\gamma^{-1}$ in the denominator of the telescoping inequality and therefore $\gamma^{-1}$ (not $\gamma$) in the upper rate bounds of Lemma 6, Theorem 4, Corollaries 1–2, Theorem 5, Theorem 6 / Appendix G Theorem 8, Theorem 9, and Theorem 10. (In addition, Lemma 6 lines 525, 1780, and 1792 print $\exp(-k/4)$ in place of $\exp(-n/4)$.)
 - **Lean witnesses & repairs**:
   - Counterexamples: `exists_counterexample_lemma_six_gamma_numerator` (`RateLemma.lean`), `exists_counterexample_theorem_four_gamma_numerator` (`ConvergenceRN.lean`), `exists_counterexample_theorem_seven_gamma_numerator` and `exists_counterexample_theorem_seven_gt_gamma_numerator` (`RelativeSizeCounterexamples.lean`), and `exists_counterexample_theorem_eight_gamma_numerator` (`RelativeSizeCounterexamples.lean`).
@@ -95,7 +97,7 @@ During formalization of `UN.tex` (`arXiv:2405.18926v1`), we identified and repai
 
 ### 5. Universal Backtracking Parameter Conflation & Initial Condition (Algorithm 2, Lemma 7, Theorem 5)
 
-- **Source location**: `UN.tex`, Section 5 Algorithm 2 (line 597) and Section 6 (Lemma 7, Theorem 5, lines 629–652, 1829–1862), `arXiv:2405.18926v1`.
+- **Source location**: `UN.tex`, Section 5 Algorithm 2 (line 597) and Section 6 (Lemma 7, Theorem 5, lines 629–652, 1829–1862), `arXiv:2405.18926v2`.
 - **Observation**:
   1. The macro `\cbound` ($\gamma$) denotes both the Hessian-change lower bound in Assumption 1 and the backtracking multiplier $c > 1$ in Algorithm 2 (also written $c$ in $\log_c$ on lines 640 and 1842–1844). In the $j_k = 0$ branch of Lemma 7 (`UN.tex`, lines 1828–1835), preserving $\sigma_{k+1} = \sigma_k / c \le \mathcal{H}(x^k)$ from $\sigma_k \le \mathcal{H}(x^{k-1})$ and $g_k / g_{k-1} \le 2 / \sqrt{\gamma}$ (proof of Lemma 7) requires $(\max(1, 2/\sqrt{\gamma}))^\beta \le c$, rather than arbitrary $c > 1$. Separating $c$ and $\gamma$ and propagating $\gamma^{-1}$ replaces $4\gamma^2(q-1)$ on line 649 by $4 c \gamma^{-1} (q - 1)$. (On line 1844, `\univ{\normMd{x^{k-1}}{x^{k-1}}}` is a typographical nesting for `\univ{x^{k-1}}`.)
   2. Theorem 5 (`UN.tex`, lines 644–652) omits the initial condition $0 < \sigma_0 \le \mathcal{H}(x^0)$ assumed in Lemma 7; without $\sigma_0 \le \mathcal{H}(x^0)$, an oversized $\sigma_0$ causes Theorem 5's rate bound to fail.
@@ -105,7 +107,7 @@ During formalization of `UN.tex` (`arXiv:2405.18926v1`), we identified and repai
 
 ### 6. Greedy Newton Corollary 2 & Appendix B
 
-- **Source location**: `UN.tex`, Section 5 (Corollary 2, lines 585–590) and Appendix B (lines 937–1018), `arXiv:2405.18926v1`.
+- **Source location**: `UN.tex`, Section 5 (Corollary 2, lines 585–590) and Appendix B (lines 937–1018), `arXiv:2405.18926v2`.
 - **Observations**:
   1. **Sign reversal on negative differences** (`UN.tex`, lines 939–940): Since $f(y) - f(x^k) \le 0$, replacing $\|\nabla f(y)\|_{x^k}^{*2}$ by the larger $\bar{c}^2 \|\nabla f(x^k)\|_{x^k}^{*2}$ requires multiplying the LHS by $\bar{c}^2$ (reversing the printed inequality): $\bar{c}^2 \frac{f(y) - f(x^k)}{\|\nabla f(y)\|_{x^k}^{*2}} \le \frac{f(y) - f(x^k)}{\|\nabla f(x^k)\|_{x^k}^{*2}}$. Witnessed by `exists_counterexample_appendix_b_sign_reversal`; repaired in `greedy_decrease_ratio_ge` (`GreedyAppendix.lean`).
   2. **Reversed monotonicity in Eq. (32)** (`UN.tex`, line 980): When $\|\nabla f(x^k)\|_{x^k}^* \le \|\nabla f(x^0)\|_{x^0}^*$, taking reciprocals yields $(1 + \theta(x^0))^{-1} \le (1 + \theta(x^k))^{-1}$ rather than the opposite direction printed on line 980. Witnessed by `exists_counterexample_appendix_b_aup_limit`; repaired in `aup_limit_inv_le_of_dualNorm_le` (`GreedyAppendix.lean`).
@@ -117,7 +119,7 @@ During formalization of `UN.tex` (`arXiv:2405.18926v1`), we identified and repai
 
 ### 7. Global Superlinear Rate Under Uniform Star-Convexity (Theorem 7, Appendix F)
 
-- **Source location**: `UN.tex`, Section 6 (Theorem 7, lines 699–711) and Appendix F (lines 1136–1171), `arXiv:2405.18926v1`.
+- **Source location**: `UN.tex`, Section 6 (Theorem 7, lines 699–711) and Appendix F (lines 1136–1171), `arXiv:2405.18926v2`.
 - **Observations** (all witnessed in `StarConvexityWitnesses.lean` and repaired in `StarConvexity.lean`):
   1. **Algorithm mismatch at `p = 2`**: Appendix F (`UN.tex`, lines 1139–1143) assumes the model-minimization decrease satisfied by `regTaylorStep` (Eq. (10)) and Greedy Newton (`IsGreedyNewtonSeq`), whereas Algorithm 1 (`rnSeq`, RN) need not satisfy that inequality (`exists_counterexample_optami_rnSeq`).
   2. **Taylor remainder factorial constant**: Line 1145 writes $\frac{M_q}{(p+1)!}$ for general $q = p + \nu$, whereas for $p = 2, \nu \in [0, 1]$ Proposition 1 yields $\frac{M_q}{(1 + \nu)(2 + \nu)}$ (`exists_counterexample_optami_factorial_const`; e.g., $M_q / 2$ at $\nu = 0$ rather than $M_q / 6$).
@@ -126,7 +128,7 @@ During formalization of `UN.tex` (`arXiv:2405.18926v1`), we identified and repai
 
 ### 8. Relative-Size Linear Convergence (Lemma 10, Theorem 10)
 
-- **Source location**: `UN.tex`, Appendix G (Lemma 10, line 1285, and Theorem 10, lines 1351–1365, 1424), `arXiv:2405.18926v1`.
+- **Source location**: `UN.tex`, Appendix G (Lemma 10, line 1285, and Theorem 10, lines 1351–1365, 1424), `arXiv:2405.18926v2`.
 - **Observations** (witnessed in `RelativeSizeCounterexamples.lean` and `TheoremEightCounterexamples.lean`, and repaired in `RelativeSizeStep.lean` and `RelativeSizeLinear.lean`):
   1. **Next-point vs current-point local dual norm in Lemma 10** (`UN.tex`, line 1285): The lemma statement writes $\|\nabla f(x_{k+1})\|_{x_{k+1}}^{*2}$ in the numerator, whereas lines 1302 and 1310 of its proof prove the bound with $\|\nabla f(x_{k+1})\|_{x_k}^{*2}$ (which then introduces $\gamma^{-1}$ upon transitioning to $x_{k+1}$). Witnessed by `exists_counterexample_lemma_nine_next_norm`; repaired in `strictly_one_step_of_gt`, `strictly_one_step_of_lt`, and `strictly_one_step_of_eq`.
   2. **Omitted switching threshold $\varepsilon \le f_m^*$ in Theorem 10** (`UN.tex`, lines 1351–1358): The two-stage bound with optimal switch $f_m^* = (\frac{s}{s-1})^{s-1} \frac{V_f D^s}{D_s^s}$ (`linrateThreshold s V D D_s`) holds for $\varepsilon \le f_m^*$; when $\varepsilon > f_m^*$, the printed formula can become negative (`exists_counterexample_theorem_eight_eps_gt_fm_star` in `TheoremEightCounterexamples.lean`).
@@ -135,5 +137,5 @@ During formalization of `UN.tex` (`arXiv:2405.18926v1`), we identified and repai
 
 ### 9. Appendix D Algebraic Display Note
 
-- **Source location**: `UN.tex`, Appendix D (line 1070 and lines 1088–1095), `arXiv:2405.18926v1`.
+- **Source location**: `UN.tex`, Appendix D (line 1070 and lines 1088–1095), `arXiv:2405.18926v2`.
 - **Note**: On line 1070, substituting $\tau = (L_{2,\gamma} / L_{3,\nu})^{1/(1+\nu-\gamma)}$ into line 1068 cancels $\tau$ and produces exponents $\frac{\nu}{1 + \nu - \gamma}$ on $L_{2,\gamma}$ and $\frac{1 - \gamma}{1 + \nu - \gamma}$ on $L_{3,\nu}$ (as verified in `localDualNorm_thirdDerivVec_le_interp` in `HolderBounds.lean`, matching line 1072 at $\gamma = 0, \nu = 1$), whereas line 1070 leaves an uncancelled $\tau^{1-\gamma}$ and prints $1 / (1 + \nu - \gamma)$ on $L_{3,\nu}$. In lines 1088–1095, the local operator norms at distinct basepoints $x$ and $y$ depend on their local Hessians unless related by Hessian stability; the pointwise operator bounds at $x$ hold unconditionally (`localDualNorm_thirdDerivVec_le_three_halves_sqrt`).

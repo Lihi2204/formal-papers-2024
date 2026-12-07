@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krzysztof Urbanowski, "On some states
-   minimizing uncertainty relations: A new look at these relations", arXiv:2411.08131 (v1),
-   https://arxiv.org/abs/2411.08131v1, DOI: https://doi.org/10.1142/S0217732326501063. Original
+   minimizing uncertainty relations: A new look at these relations", arXiv:2411.08131 (v6),
+   https://arxiv.org/abs/2411.08131v6, DOI: https://doi.org/10.1142/S0217732326501063. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 # Sections 4–5: Sum Uncertainty Relations, State Sets, and Two Faces of Uncertainty
 
 This module formalizes Sections 4 and 5 of Krzysztof Urbanowski's *"On some states minimizing
-uncertainty relations: A new look at these relations"* (`arXiv:2411.08131v1`):
+uncertainty relations: A new look at these relations"* (`arXiv:2411.08131v6`):
 
 1. Section 4 ("Discussion"):
    - Two-observable sum uncertainty relations for standard deviations (\ref{n-t2}, \ref{n-t3})
@@ -68,7 +68,7 @@ uncertainty relations: A new look at these relations"* (`arXiv:2411.08131v1`):
 
 ## Source correspondence
 
-- `ku-09-2024-arx-6b-mpla-a-1a-rev1.tex` (`arXiv:2411.08131v1`,
+- `ku-09-2024-arx-6b-mpla-a-1a-rev1.tex` (`arXiv:2411.08131v6`,
   Sections 4 and 5):
   - `\label{n-t}`–`\label{n-t4}`: `sum_uncertainty_stdDev`, `norm_sq_add_le_two_mul_add`,
     `sum_uncertainty_variance`

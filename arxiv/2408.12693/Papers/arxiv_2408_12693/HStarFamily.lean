@@ -304,7 +304,7 @@ private lemma gluedPortMap_eq_some_iff_step {n : ℕ} (cfg : HStarGluing n)
 `(b, i)`. -/
 theorem gluedPortMap_symm {n : ℕ} (cfg : HStarGluing n) {b b' : Fin (n + 1)} {i i' : Fin 4} :
     gluedPortMap cfg b i = some (b', i') ↔ gluedPortMap cfg b' i' = some (b, i) := by
-  simp only [gluedPortMap_eq_some_iff_step, stepPartner?_symm]
+  simp only [gluedPortMap_eq_some_iff_step cfg, stepPartner?_symm cfg]
 
 /-- Any glued partner port lies in a strictly distinct copy `b' ≠ b`. -/
 theorem gluedPortMap_ne_self {n : ℕ} (cfg : HStarGluing n) {b b' : Fin (n + 1)} {i i' : Fin 4}
@@ -351,7 +351,8 @@ def HStarGluing.freePorts {n : ℕ} (cfg : HStarGluing n) : Finset (Fin (n + 1) 
 theorem HStarGluing.mem_freePorts_iff {n : ℕ} (cfg : HStarGluing n)
     {b : Fin (n + 1)} {i : Fin 4} :
     (b, i) ∈ cfg.freePorts ↔ gluedPortMap cfg b i = none := by
-  simp [HStarGluing.freePorts]
+  change (b, i) ∈ Finset.univ.filter (fun p ↦ gluedPortMap cfg p.1 p.2 = none) ↔ _
+  simp
 
 /-- Any gluing scheme on `n + 1` copies of `HStar` leaves exactly `2 * n + 4` free ports. -/
 theorem HStarGluing.card_freePorts {n : ℕ} (cfg : HStarGluing n) :
@@ -879,7 +880,7 @@ theorem inInfiniteFamilyH_def {V : Type*} (G : SimpleGraph V) :
 /-- Logical characterization of `InInfiniteFamilyH`. -/
 @[simp, grind =]
 theorem inInfiniteFamilyH_iff {V : Type*} (G : SimpleGraph V) :
-    InInfiniteFamilyH G ↔ ∃ (n : ℕ) (cfg : HStarGluing n), Nonempty (G ≃g GluedH cfg) := Iff.rfl
+    InInfiniteFamilyH G ↔ ∃ (n : ℕ) (cfg : HStarGluing n), Nonempty (G ≃g GluedH cfg) := by rfl
 
 /-- `HStar` itself belongs to `InInfiniteFamilyH` (the `n = 0` one-block member). -/
 theorem hstar_inInfiniteFamilyH : InInfiniteFamilyH HStar := by

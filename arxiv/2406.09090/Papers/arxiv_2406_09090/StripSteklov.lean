@@ -24,7 +24,7 @@ Normal-cone computation on the closed diagonal strip $\overline{D}_\sigma$
 $\mathcal{K}$, Szulkin critical-point and Palais–Smale bridge lemmas connecting `energyFunctional`
 to `TauCeti.szulkinAction`, Remark 4.3 on conical hulls and linear boundary conditions, and
 Proposition 4.7 on strip–Steklov boundary conditions for Petru Jebelean, *Potential systems with
-singular $\phi$-Laplacian*, `arXiv:2406.09090v1` (`main.tex`,
+singular $\phi$-Laplacian*, `arXiv:2406.09090v2` (`main.tex`,
 Sections 4 and Appendix). All declarations are proved under standard Lean axioms.
 
 ## Main declarations

@@ -21,7 +21,7 @@ public import Mathlib.LinearAlgebra.Matrix.Vec
 This module formalizes the Kronecker vectorization lift $\hat{M}$, single-entry-per-row selector
 matrices $S_x, S_u$, and the three networked system-level constraint families from Lauren Conger,
 Yiheng Lin, Adam Wierman, and Eric Mazumdar, *Characterizing Controllability and Observability for
-Systems with Locality, Communication, and Actuation Constraints* (`arXiv:2403.18956v1`):
+Systems with Locality, Communication, and Actuation Constraints* (`arXiv:2403.18956v2`):
 
 1. **Vectorization lift and row selectors**: `hatMul` ($\hat{M} = I_n \otimes M$) with
    `hatMul_mulVec_vec` ($\hat{M} \vec{X} = \overrightarrow{M X}$), the single-nonzero-column
@@ -61,7 +61,7 @@ Systems with Locality, Communication, and Actuation Constraints* (`arXiv:2403.18
 
 ## Source correspondence
 
-Formalizes `output.tex` (`arXiv:2403.18956v1`):
+Formalizes `output.tex` (`arXiv:2403.18956v2`):
 - Section 1 (Notation) and Section 2.2: `hatMul`, `hatMul_mulVec_vec`,
   `IsRowSelector`, `selectorMatrix`, `selectorMatrix_mulVec_eq_zero_iff`, `supportIndicator`,
   `absTranspose`.

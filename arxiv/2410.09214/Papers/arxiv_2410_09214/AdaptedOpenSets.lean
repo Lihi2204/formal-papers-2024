@@ -45,30 +45,30 @@ This module formalizes Section 6.2 (Definition 6.2, Remark 6.3, and Remark 6.5) 
 
 ## Source correspondence
 
-- Lines 2299–2345, Definition 6.2 (`\label{defn:adapted_sop}`) and Remark 6.3 (`\label{6.15a}`):
+- Lines 2299–2345, Definition 6.2 and Remark 6.3:
   `collarLimInf`, `collarLimSup`, `adaptedOpenClass`, `globalAdaptedOpenClass`, and three-way
   collar `liminf`/`limsup` equivalences.
-- Lines 2368–2412, Eq. (`\label{eq:eps_n-1_limit}`) and Remark 6.5 (`\label{rem:eta_bound}`):
+- Lines 2368–2412, Eq. (6.30) and Remark 6.5:
   `TendstoWeakStarOn`, `collarScaledMeasure`, `IsCollarWeakStarLimit`,
   `exists_isCollarWeakStarLimit`, `exists_isCollarWeakStarLimit_avoiding_countable`, and frontier
   concentration.
-- Lines 2515–2522, Eq. (`\label{eq:tilde_oeta}`): `strongAdaptedOpenClass` and
+- Lines 2515–2522, Eq. (7.2): `strongAdaptedOpenClass` and
   `globalStrongAdaptedOpenClass`.
-- Lines 2554–2597, Lemma 7.2 (`\label{lem:sop_algebra}`): algebraic closure of adapted and strong
+- Lines 2554–2597, Lemma 7.2: algebraic closure of adapted and strong
   adapted classes under binary intersections and unions, proved unconditionally via the open collar
-  $\{x \in U : \mathrm{dist}(x, \partial U) < \varepsilon\}$.
+  $\{x \in U: \mathrm{dist}(x, \partial U) < \varepsilon\}$.
 
 ## Formalization notes
 
-- In the proof of Lemma 7.2 (`arXiv:2410.09214v1`, Section 7.1, line 2563,
-  `\label{eq:intersection_inclusion}`), the pointwise collar inclusion
+- In the proof of Lemma 7.2 (`arXiv:2410.09214v1`, Section 7.1, line 2563
+  ), the pointwise collar inclusion
   $(U_1 \cap U_2) \setminus \overline{(U_1 \cap U_2)^\varepsilon} \subseteq
   (U_1 \setminus \overline{U_1^\varepsilon}) \cup (U_2 \setminus \overline{U_2^\varepsilon})$
   can fail at interior local maxima of $\mathrm{dist}(\cdot, \partial(U_1 \cap U_2))$ lying in
   $\partial(U_1^\varepsilon) \cap \partial(U_2^\varepsilon)$. The statement of Lemma 7.2 itself
   holds unconditionally (`collarLimInf_inter_le`, `collarLimInf_union_le`,
   `inter_mem_adaptedOpenClass`, `union_mem_adaptedOpenClass`) via the open collar
-  $\{x \in U : \mathrm{dist}(x, \partial U) < \varepsilon\}$ and the three-way collar equivalences
+  $\{x \in U: \mathrm{dist}(x, \partial U) < \varepsilon\}$ and the three-way collar equivalences
   (`collarLimInf_eq_liminf_sdiff_closure_parallelSet`,
   `collarLimSup_eq_limsup_sdiff_closure_parallelSet`).
 -/

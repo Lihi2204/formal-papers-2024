@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: O. V. Kaptsov, "Representation of Linear
-   Waves in Inhomogeneous Media", arXiv:2410.13197 (v1), https://arxiv.org/abs/2410.13197v1.
+   Waves in Inhomogeneous Media", arXiv:2410.13197 (v2), https://arxiv.org/abs/2410.13197v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Second-Rank Wave Solutions and Euler's $x^{8/5}$ Equation
 
 Formalization of the second-rank cascade ansatz in Section 3 of O. V. Kaptsov,
-*Representation of Linear Waves in Inhomogeneous Media* (`arXiv:2410.13197v1`, lines 285–297),
+*Representation of Linear Waves in Inhomogeneous Media* (`arXiv:2410.13197v2`, lines 285–297),
 using standard Lean axioms: exact spacetime wave residual, bidirectional characterization on
 $I \times U$ via the repaired four-equation ODE system, refutation of the five printed ODEs on
 lines 292–293, partial integration (`a' = r / A_2^2`), and Euler's $u_{tt} = x^{8/5} u_{xx}$
@@ -51,7 +51,7 @@ general rank-2 solution.
 ## Source correspondence
 
 * `main.tex`, Section 3, lines 285–297: `\label{ua}`,
-  `\label{2rang}` (`arXiv:2410.13197v1`).
+  `\label{2rang}` (`arXiv:2410.13197v2`).
 
 ## Formalization Notes
 

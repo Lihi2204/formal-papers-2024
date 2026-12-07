@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhrubajyoti Ghosh, Tucker McElroy,
    Soumendra Lahiri, "Polyspectral Mean Estimation of General Nonlinear Processes",
-   arXiv:2410.15187 (v1, arXiv:2410.15187v1), https://arxiv.org/abs/2410.15187. Original paper
+   arXiv:2410.15187 (v1, arXiv:2410.15187v2), https://arxiv.org/abs/2410.15187. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,10 +16,10 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import TauCeti.MeasureTheory.Function.LpSeminorm.Lintegral
 
 /-!
-# Innovation Truncation Setup, Moments, and Asymptotic Covariance (`arXiv:2410.15187v1`)
+# Innovation Truncation Setup, Moments, and Asymptotic Covariance (`arXiv:2410.15187v2`)
 
 Implements the innovation-truncation primitives used in Section 4 (`\label{thm:lin-test}`) of
-`arXiv:2410.15187v1` under standard Lean axioms:
+`arXiv:2410.15187v2` under standard Lean axioms:
 * Symmetric cutoff `truncCut`, centered bounded innovations `truncInnov N`, remainder `truncRem N`,
   and linear processes `truncProc N` and `remProc N`;
 * Uniform `L^p` bounds (`eLpNorm_truncInnov_le`, `eLpNorm_truncRem_le`) and `L^p` remainder decay

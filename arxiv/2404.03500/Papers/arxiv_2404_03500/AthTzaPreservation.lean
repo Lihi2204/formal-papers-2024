@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lili Mu, Volkmar Welker, "Total positivity
-   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v1),
+   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v2),
    https://arxiv.org/abs/2404.03500. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Realization
 Formalization under standard Lean axioms of Proposition 2.2 (`\label{pro:preserve}`, `main.tex`
 lines 276–341) and Example 2.8 (`\label{ex:notp}`, `main.tex` lines 395–421) from Section 2 of
 Lili Mu and Volkmar Welker, *Total positivity and two inequalities by Athanasiadis and Tzanaki*
-(`arXiv:2404.03500v1`).
+(`arXiv:2404.03500v2`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Lili Mu and Volkmar Welker, *Total positivity and two inequalities by Athanasiad
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2404.03500v1`):
+* `main.tex` (`arXiv:2404.03500v2`):
   - Proposition 2.2 (`\label{pro:preserve}`, lines 276–341) ->
     `SatisfiesAthTzaOne.mulVec_hMatrix`, `SatisfiesAthTzaTwo.mulVec_hMatrix`,
     `complexSatisfiesAthTzaOne_of_subdivision`, `complexSatisfiesAthTzaTwo_of_subdivision`

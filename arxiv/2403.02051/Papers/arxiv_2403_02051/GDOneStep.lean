@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Umut Şimşekli, Mert Gürbüzbalaban, Sinan
    Yıldırım, Lingjiong Zhu, "Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees
-   without Gradient Clipping", arXiv:2403.02051 (v1), https://arxiv.org/abs/2403.02051. Original
+   without Gradient Clipping", arXiv:2403.02051 (v2), https://arxiv.org/abs/2403.02051. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.Integral.Bind
 Proves concave subadditivity (`rpow_add_le_add_rpow_of_le_one`), minibatch drift and Bernoulli
 contraction, the subordinated one-step $V$-norm bound (Lemma 15), and $O(1 / n)$ sensitivity
 bounds $\gamma \le C_\gamma / n$ for noisy GD (Lemma 7), fixed size-$b$ minibatches, and
-minibatch SGD (Lemma 20) in `arXiv:2403.02051v1`.
+minibatch SGD (Lemma 20) in `arXiv:2403.02051v2`.
 
 ## Formalization notes
 
@@ -299,7 +299,7 @@ theorem stepKernel_weightedTVDist_le_subordinator {d : ℕ}
   rwa [add_comm (∫ y, V y ^ 2 ∂(mvnStep σ (T₂ θ) φ)), ← Real.sqrt_mul zero_le_two _,
     ← Real.sqrt_mul (mul_nonneg zero_le_two hsum_nn) _] at hvkl
 
-/-- **Lemma 15** of `arXiv:2403.02051v1`: subordinated conditional
+/-- **Lemma 15** of `arXiv:2403.02051v2`: subordinated conditional
 KL-to-$V$-norm bound between noisy GD transition kernels $P$ and $\hat{P}$ ($\alpha \in (1, 2)$). -/
 theorem lem_v_norm_cond {X : Type*} {n d : ℕ} (f : EuclideanSpace ℝ (Fin d) → X → ℝ)
     (hf : ∀ x : X, Differentiable ℝ (fun θ ↦ f θ x)) (X_n Xhat_n : Fin n → X)
@@ -690,7 +690,7 @@ theorem minibatch_stepKernel_weightedTVDist_div_le {X : Type*} [PseudoMetricSpac
   split_ifs; exacts [le_rfl,
     mul_nonneg (div_nonneg hC_nn (Nat.cast_nonneg b)) (lyapunovV_nonneg θstar (1 + p) θ)]
 
-/-- **Lemma 7** of `arXiv:2403.02051v1`: one-step $V_p$-norm
+/-- **Lemma 7** of `arXiv:2403.02051v2`: one-step $V_p$-norm
 sensitivity bound $\|P(\theta, \cdot) - \hat{P}(\theta, \cdot)\|_{V_p} / V_{1 + p}(\theta) \le
 C_\gamma / n$ for noisy GD between adjacent datasets. -/
 theorem lem_gamma_gd_new {X : Type*} [PseudoMetricSpace X] {n d : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n)

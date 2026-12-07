@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yingrui Zhuang, Lin Cheng, Ning Qi, Mads R.
    Almassalkhi, Feng Liu, "Problem-Driven Scenario Reduction Framework for Power System
-   Stochastic Operation", arXiv:2404.07810 (v1), https://arxiv.org/abs/2404.07810v1, DOI:
+   Stochastic Operation", arXiv:2404.07810 (v3), https://arxiv.org/abs/2404.07810v3, DOI:
    https://doi.org/10.1109/TPWRS.2024.3523220. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import PaperLib.Optimization.StochasticProgramming.ScenarioGrouping
 
 Formalizes Sections 2.1 and 2.2 of Zhuang, Cheng, Qi, Almassalkhi, and Liu,
 *Problem-Driven Scenario Reduction Framework for Power System Stochastic Operation*
-(`arXiv:2404.07810v1`), on canonical two-stage stochastic programming and scenario-partition
+(`arXiv:2404.07810v3`), on canonical two-stage stochastic programming and scenario-partition
 carriers from `PaperLib.Optimization.StochasticProgramming`:
 
 1. **Original and reduced two-stage stochastic optimization**: scenario-specific objectives
@@ -41,22 +41,23 @@ carriers from `PaperLib.Optimization.StochasticProgramming`:
 
 ## Source correspondence
 
-Corresponds to `PDSR.tex` (`arXiv:2404.07810v1`, Section II-A–B):
-- `\label{SAA SO}`: `scenarioObj`, `twoStageObjective_eq_sum_scenarioObj`.
-- `\label{reduced SO}`: `reducedTwoStageObj`, `reducedTwoStageObj_eq_sum_scenarioObj`.
-- `\label{optimality gap}`: `srOptimalityGap`, `srOptimalityGap_nonneg`.
-- `\label{OG 1}`: `srOptimalityGap_le_two_sided_diff`.
-- `\label{OG 2}`: `twoStageObjective_sub_reducedTwoStageObj_eq_sum`.
-- `\label{OG 3}`: `srOptimalityGap_le_sum_abs`.
-- `\label{lemma}`, `\label{OG 4}`: `srOptimalityGap_le_sum_dist`.
-- `\label{OG 5}`: `srOptimalityGap_le_two_mul_bound`.
+Corresponds to `PDSR.tex` (`arXiv:2404.07810v3`, Section II-A–B):
+- Eqs. (1a)–(1b): `scenarioObj`, `twoStageObjective_eq_sum_scenarioObj`.
+- Eqs. (2a)–(2b): `reducedTwoStageObj`, `reducedTwoStageObj_eq_sum_scenarioObj`.
+- Eq. (3): `srOptimalityGap`, `srOptimalityGap_nonneg`.
+- Eq. (4): `srOptimalityGap_le_two_sided_diff`.
+- Eq. (5): `twoStageObjective_sub_reducedTwoStageObj_eq_sum`.
+- Eq. (6): `srOptimalityGap_le_sum_abs`.
+- Eqs. (7)–(8): `srOptimalityGap_le_sum_dist`.
+- Eq. (8) and Section II-B (`‖z‖ ≤ M`, abstract `d` form of Eq. (11)):
+  `srOptimalityGap_le_two_mul_bound`.
 
 ## Formalization Notes
 
 None for the results in this module.
 -/
 
-@[expose] public section
+public section
 
 open Optimization
 
@@ -70,7 +71,7 @@ variable {ι κ E : Type*}
 
 /-- Scenario-specific two-stage objective `F(z, ξᵢ) = f(z) + G(ξᵢ | z)` combining the
 first-stage objective `f` with the second-stage recourse value `G i`. -/
-def scenarioObj (f : E → ℝ) (G : ι → E → ℝ) (i : ι) (z : E) : ℝ :=
+@[expose] def scenarioObj (f : E → ℝ) (G : ι → E → ℝ) (i : ι) (z : E) : ℝ :=
   f z + G i z
 
 /-- Definitional equation for `scenarioObj`. -/
@@ -93,7 +94,7 @@ theorem twoStageObjective_eq_sum_scenarioObj [Fintype ι] (f : E → ℝ) {γ : 
 /-- Two-stage stochastic objective formulated on a reduced representative scenario set indexed by
 `κ`, where cluster `C k` is represented by scenario `rep k` with aggregated weight
 `groupWeight γ (C k) = ∑ i ∈ C k, γ i`. -/
-def reducedTwoStageObj [Fintype κ] (f : E → ℝ) (G : ι → E → ℝ) (γ : ι → ℝ)
+@[expose] def reducedTwoStageObj [Fintype κ] (f : E → ℝ) (G : ι → E → ℝ) (γ : ι → ℝ)
     (C : κ → Finset ι) (rep : κ → ι) (z : E) : ℝ :=
   twoStageObjective f (fun k ↦ groupWeight γ (C k)) (fun k ↦ G (rep k)) z
 
@@ -134,7 +135,7 @@ variable {ι κ E : Type*}
 /-- Scenario reduction optimality gap `OG = F(z*_ζ, ξ) - F(z*_ξ, ξ)` measuring the suboptimality
 of a reduced-problem solution `zStarZeta` evaluated on the original two-stage objective relative
 to an original-problem optimal solution `zStarXi`. -/
-def srOptimalityGap [Fintype ι] (f : E → ℝ) (G : ι → E → ℝ) (γ : ι → ℝ)
+@[expose] def srOptimalityGap [Fintype ι] (f : E → ℝ) (G : ι → E → ℝ) (γ : ι → ℝ)
     (zStarZeta zStarXi : E) : ℝ :=
   twoStageObjective f γ G zStarZeta - twoStageObjective f γ G zStarXi
 

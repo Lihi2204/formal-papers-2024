@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongxuan Yang, Xiaojun Huang, "A note on
-   weak mean equicontinuity and strong mean sensitivity", arXiv:2401.09741v1,
+   weak mean equicontinuity and strong mean sensitivity", arXiv:2401.09741v2,
    https://arxiv.org/abs/2401.09741. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.GDelta.Basic
 # Weak Density-Equicontinuity, Density $\overline{F}$-Sensitivity, and §§6–7 Errata Counterexamples
 
 Formalization of Section 7 (`main.tex:1231–1394`) of Yang and Huang,
-*"A note on weak mean equicontinuity and strong mean sensitivity"*, `arXiv:2401.09741v1`, plus the
+*"A note on weak mean equicontinuity and strong mean sensitivity"*, `arXiv:2401.09741v2`, plus the
 `Option (ℕ → Bool)` and $\mathbb{Z}/3\mathbb{Z} \times \{0,1\}^\mathbb{N}$ errata counterexamples:
 Propositions 7.1, 7.2, 7.5, 7.6 backward, Theorem 7.7 (`densityFSensitiveTuples`), and the seven
 counterexamples (`prop7_2_part2_counterexample`, `thm6_3_forward_counterexample`,

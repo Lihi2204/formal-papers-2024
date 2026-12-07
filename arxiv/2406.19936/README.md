@@ -1,19 +1,21 @@
 # Deep Learning of Multivariate Extremes via a Geometric Representation
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical results, estimator constructions, diagnostic identities,
-and benchmark copula gauge functions of `arXiv:2406.19936v1`.
+and benchmark copula gauge functions of `arXiv:2406.19936v2`.
 
 ## Formalization Notes
 
 The notes below record one mathematical statement discrepancy encountered while formalizing
 Callum J. R. Murphy-Barltrop, Reetam Majumder, and Jordan Richards, *Deep Learning of Multivariate
-Extremes via a Geometric Representation* (`arXiv:2406.19936v1`, `main_JASA.tex`).
+Extremes via a Geometric Representation* (`arXiv:2406.19936v2`, `main_JASA.tex`).
 
 ### 1. Proposition 2.6 (`prop:wads_tawn_exp_laplace`)
 
 - **Source location**: `main_JASA.tex`, Proposition 2.6
   (lines 264–269) and Appendix B.5 (`proof:prop:wads_tawn_exp_laplace`, lines 719–734) in
-  `arXiv:2406.19936v1`.
+  `arXiv:2406.19936v2`.
 - **Statement in source**: Given $w \in \mathcal{S}_+^{d-1}$ with $w_i > 0$ for all $i$ (or in the
   positive orthant), assuming the Wadsworth–Tawn representation
   $\Pr(\min_i X_{E,i}/w_i > u) \sim L(e^u; w) e^{-\lambda(w) u}$ holds on standard exponential
@@ -73,14 +75,14 @@ Extremes via a Geometric Representation* (`arXiv:2406.19936v1`, `main_JASA.tex`)
 - **Title**: *Deep Learning of Multivariate Extremes via a Geometric Representation*
 - **Author(s)**: Callum J. R. Murphy-Barltrop, Reetam Majumder, Jordan Richards
 - **Copyright**: Copyright © 2024 Callum J. R. Murphy-Barltrop, Reetam Majumder, Jordan Richards (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.19936 (`arXiv:2406.19936v1`); arXiv stat.ME (2024)
+- **Source**: https://arxiv.org/abs/2406.19936 (`arXiv:2406.19936v2`); arXiv stat.ME (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification
 
-- **Source version**: `arXiv:2406.19936v1` (`main_JASA.tex`).
+- **Source version**: `arXiv:2406.19936v2` (`main_JASA.tex`).
 - **Axioms**: Verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorem axioms or unproved conjecture hypotheses.
 - **Formalized content**: Covers all mathematical definitions, propositions, lemmas, corollaries, remarks, neural architecture / loss definitions, goodness-of-fit probability integral transforms, return-level set calibrations, and parametric copula gauge functions across Section 2 (2.1–2.4), Section 3 (3.1–3.5), Section 4.2, Appendix A (A.1–A.2), and Appendix B (B.1–B.9), together with reusable geometric extreme-value background in `PaperLib/Probability/ExtremeValue/AngularDependence.lean`.
 - **Empirical / numerical scope**: Numerical Monte Carlo simulation tables and meteorological case-study data analyses in Sections 4.1, 4.3, and 5 are empirical experiments outside formal theorem scope.

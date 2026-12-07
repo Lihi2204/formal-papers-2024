@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pablo Diaz, Esmeralda Mainar, "Cauchy-type
-   identities through collocation matrices", arXiv:2412.19889, https://arxiv.org/abs/2412.19889.
+   identities through collocation matrices", arXiv:2412.19889v1, https://arxiv.org/abs/2412.19889.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,26 +24,26 @@ import Mathlib.FieldTheory.RatFunc.AsPolynomial
 /-!
 # Algebraic Examples of Collocation Cauchy-Type Identities (Examples 1–5)
 
-This module formalizes Examples 1–5 of Diaz–Mainar (`arXiv:2412.19889`), Section 2:
-* Example 1 (`n = 1` Maclaurin series recovery from `\eqref{Cor}`).
-* Example 2 (`g(x) = (1 - x)⁻¹`, classical Cauchy identity `\eqref{Cid}`, and the repaired
+This module formalizes Examples 1–5 of Diaz–Mainar (`arXiv:2412.19889v1`), Section 2:
+* Example 1 (`n = 1` Maclaurin series recovery from Equation (1)).
+* Example 2 (`g(x) = (1 - x)⁻¹`, classical Cauchy identity Equation (2), and the repaired
   Cauchy determinant identity).
 * Example 3 (polynomial `g(x) = ∑ k ≤ m, b k * x ^ k`, sharp `m + 1 < n` vanishing, sharp
-  `b_0 = 1` truncated Cauchy identity, and the `n`-monomial identity `\eqref{onepart}` via both
+  `b_0 = 1` truncated Cauchy identity, and the `n`-monomial identity Equation (4) via both
   Theorem 1 and direct determinant factorization).
-* Example 4 (`g(x) = (1 - x^2)⁻¹`, `\eqref{Van2}`, and the even Cauchy identity `\eqref{minusx2}`).
-* Example 5 (`g(x) = (1 + x^2)⁻¹`, repaired `G_λ` sign, and `\eqref{plusx2}` derived both from
-  Theorem 1 and from `\eqref{minusx2}` via `a ↦ I • a`).
+* Example 4 (`g(x) = (1 - x^2)⁻¹`, Equation (6), and the even Cauchy identity Equation (5)).
+* Example 5 (`g(x) = (1 + x^2)⁻¹`, repaired `G_λ` sign, and Equation (7) derived both from
+  Theorem 1 and from Equation (5) via `a ↦ I • a`).
 
 ## Source correspondence
 
 * Example 1: `main.tex`, lines 179–185.
-* Example 2 (`\label{Cid}`): `main.tex`, lines 186–200 (with
+* Example 2 (Equation (2)): `main.tex`, lines 186–200 (with
   sign repair at line 198).
-* Example 3 (`\label{onepart}`): `main.tex`, lines 203–240 (with
+* Example 3 (Equation (4)): `main.tex`, lines 203–240 (with
   sharp `m + 1 < n` repair at line 223 and `b 0 = 1` repair at line 225).
-* Example 4 (`\label{minusx2}`, `\label{Van2}`): lines 247–267.
-* Example 5 (`\label{plusx2}`): lines 270–286 (with `G_λ` sign repair at line 279).
+* Example 4 (Equations (5) and (6)): `main.tex`, lines 247–267.
+* Example 5 (Equation (7)): `main.tex`, lines 270–286 (with `G_λ` sign repair at line 279).
 -/
 
 public section
@@ -237,7 +237,7 @@ theorem collocationCoeff_inv_one_sub {𝕜 : Type*} [NontriviallyNormedField �
     hasFPowerSeriesOnBall_inv_one_sub' (μ.betaNumber n l)
   simpa using h
 
-/-- First equality of `\eqref{Cid}` (Example 2, line 194) directly from Theorem 1. -/
+/-- First equality of Equation (2) (Example 2, line 194) directly from Theorem 1. -/
 theorem example2_cauchyIdentity_det {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
     [CharZero 𝕜] {n : ℕ} {a x : Fin n → 𝕜} (ha : Function.Injective a)
     (hx : Function.Injective x) (hax : ∀ i j : Fin n, ‖a j * x i‖ < 1) :
@@ -448,7 +448,7 @@ theorem det_collocationMatrix_inv_one_sub {𝕜 : Type*} [Field 𝕜] {n : ℕ}
     (Finset.prod_ne_zero_iff.mpr fun i _ ↦ Finset.prod_ne_zero_iff.mpr fun j _ ↦ hax i j)
     (det_collocationMatrix_inv_one_sub_mul_prod a x hax)
 
-/-- Divided Cauchy determinant identity from `\eqref{Cid}` (Example 2, line 194). -/
+/-- Divided Cauchy determinant identity from Equation (2) (Example 2, line 194). -/
 theorem det_collocationMatrix_inv_one_sub_div {𝕜 : Type*} [Field 𝕜] {n : ℕ}
     {a x : Fin n → 𝕜} (ha : Function.Injective a) (hx : Function.Injective x)
     (hax : ∀ i j : Fin n, 1 - a j * x i ≠ 0) :
@@ -461,7 +461,7 @@ theorem det_collocationMatrix_inv_one_sub_div {𝕜 : Type*} [Field 𝕜] {n : �
     ← div_div, div_self hvax, one_div]
   simp [Finset.prod_inv_distrib]
 
-/-- Example 2 (`\eqref{Cid}`, lines 186–200): the classical Cauchy identity
+/-- Example 2 (Equation (2), lines 186–200): the classical Cauchy identity
 `∑_λ s_λ(a) s_λ(x) = ∏_{i,j} (1 - a_j x_i)⁻¹`. -/
 theorem example2_cauchyIdentity {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
     [CharZero 𝕜] {n : ℕ} {a x : Fin n → 𝕜} (ha : Function.Injective a)
@@ -559,7 +559,6 @@ theorem finite_boundedDiagrams (n m : ℕ) :
 noncomputable def boundedDiagrams (n m : ℕ) : Finset YoungDiagram :=
   (finite_boundedDiagrams n m).toFinset
 
-@[simp]
 theorem mem_boundedDiagrams_iff {n m : ℕ} {μ : YoungDiagram} :
     μ ∈ boundedDiagrams n m ↔ μ.colLen 0 ≤ n ∧ μ.rowLen 0 + n - 1 ≤ m := by
   rw [boundedDiagrams, Set.Finite.mem_toFinset]
@@ -646,7 +645,7 @@ theorem example3_deg_add_one_lt_vanish {𝕜 : Type*} [NontriviallyNormedField �
     example3_collocationMatrix_det_eq_zero_of_deg_add_one_lt hm b a x⟩
 
 /-- Example 3 (sharp repair of line 225, requiring `b k = 1` for all `k ≤ m` including `b 0 = 1`):
-finite truncation of the Cauchy identity `\eqref{Cid}`. -/
+finite truncation of the Cauchy identity Equation (2). -/
 theorem example3_truncated_cauchy {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
     [CharZero 𝕜] {n m : ℕ} {b : ℕ → 𝕜} (hb : ∀ k ≤ m, b k = 1) {a x : Fin n → 𝕜}
     (ha : Function.Injective a) (hx : Function.Injective x) :
@@ -787,7 +786,7 @@ theorem example3_onepart_collocationCoeff {𝕜 : Type*} [NontriviallyNormedFiel
     refine Finset.prod_eq_zero (Finset.mem_univ l) ?_
     rw [hderiv, ite_eq_right_iff.mpr fun h ↦ absurd h hl]
 
-/-- Example 3 (`\eqref{onepart}`, line 237) deduced from Theorem 1. -/
+/-- Example 3 (Equation (4), line 237) deduced from Theorem 1. -/
 theorem example3_onepart_of_mainTheorem {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
     [CharZero 𝕜] {n : ℕ} {η : Fin n → ℕ} (hη : StrictAnti η) {a x : Fin n → 𝕜}
     (ha : Function.Injective a) (hx : Function.Injective x) :
@@ -822,7 +821,7 @@ theorem example3_onepart_of_mainTheorem {𝕜 : Type*} [NontriviallyNormedField 
   rw [← hite] at hsum_ite
   exact hsum_ite.unique hthm
 
-/-- Example 3 (`\eqref{onepart}`, lines 237–239) proved directly via Jacobi's bialternant
+/-- Example 3 (Equation (4), lines 237–239) proved directly via Jacobi's bialternant
 formula, `Matrix.det_mul`, and `Matrix.det_transpose`. -/
 theorem example3_onepart_direct {𝕜 : Type*} [Field 𝕜] {n : ℕ} {η : Fin n → ℕ}
     (hη : StrictAnti η) {a x : Fin n → 𝕜} (ha : Function.Injective a)
@@ -903,7 +902,7 @@ theorem collocationCoeff_inv_one_sub_sq {𝕜 : Type*} [NontriviallyNormedField 
     simpa [hμ l] using h
   · exact collocationCoeff_eq_zero_of_even even_inv_one_sub_sq hμ
 
-/-- Example 4 (`\eqref{Van2}`, line 265): `|V_{x^2}| = |V_x| * ∏_{i < j} (x_i + x_j)`. -/
+/-- Example 4 (Equation (6), line 265): `|V_{x^2}| = |V_x| * ∏_{i < j} (x_i + x_j)`. -/
 theorem vandermondeDet_sq {R : Type*} [CommRing R] {n : ℕ} (x : Fin n → R) :
     vandermondeDet (fun i ↦ x i ^ 2) =
       vandermondeDet x * ∏ i : Fin n, ∏ j ∈ Finset.Ioi i, (x i + x j) := by
@@ -936,7 +935,7 @@ private theorem cauchy_sq_rhs_cancel {𝕜 : Type*} [Field 𝕜] {n : ℕ} {a x 
     _ = (∏ i : Fin n, ∏ j ∈ Finset.Ioi i, (a i + a j) * (x i + x j)) * D⁻¹ := by
         rw [hs, one_mul, mul_div_mul_left _ _ hvax, div_eq_mul_inv]
 
-/-- Example 4 (`\eqref{minusx2}`, lines 247–267): even-partition Cauchy identity for
+/-- Example 4 (Equation (5), lines 247–267): even-partition Cauchy identity for
 `g(x) = (1 - x ^ 2)⁻¹`. -/
 theorem example4_even_cauchyIdentity {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
     [CharZero 𝕜] {n : ℕ} {a x : Fin n → 𝕜} (ha : Function.Injective a)
@@ -1066,7 +1065,7 @@ theorem card_eq_half_sub_add_of_mem_evenPartitions {n : ℕ} {μ : YoungDiagram}
   have h2n : 2 ∣ n * (n - 1) := even_iff_two_dvd.mp (Nat.even_mul_pred_self n)
   omega
 
-/-- Example 5 (`\eqref{plusx2}`, lines 270–284) proved from Theorem 1 and the Cauchy determinant
+/-- Example 5 (Equation (7), lines 270–284) proved from Theorem 1 and the Cauchy determinant
 identity. -/
 theorem example5_cauchyIdentity {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
     [CharZero 𝕜] {n : ℕ} {a x : Fin n → 𝕜} (ha : Function.Injective a)
@@ -1132,8 +1131,8 @@ theorem example5_cauchyIdentity {𝕜 : Type*} [NontriviallyNormedField 𝕜] [C
       _ = _ := by ring
   · simp [diagramSchurPoly_eq_zero_of_colLen_gt (Nat.lt_of_not_le hcol)]
 
-/-- Example 5 (`\eqref{plusx2}`, line 285): direct derivation over `ℂ` from Example 4
-(`\eqref{minusx2}`) via the substitution `a ↦ Complex.I • a` and Schur homogeneity. -/
+/-- Example 5 (Equation (7), line 285): direct derivation over `ℂ` from Example 4
+(Equation (5)) via the substitution `a ↦ Complex.I • a` and Schur homogeneity. -/
 theorem example5_cauchyIdentity_complex_of_example4 {n : ℕ} {a x : Fin n → ℂ}
     (ha : Function.Injective a) (hx : Function.Injective x)
     (hax : ∀ i j : Fin n, ‖a j * x i‖ < 1) :

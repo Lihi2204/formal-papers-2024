@@ -1,5 +1,7 @@
 # L-Shadowing Lemma for the Cauchy Equation (`arXiv:2406.03951v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of **K. Lee and C. A. Morales**, *"L-shadowing lemma for the Cauchy equation"*, `arXiv:2406.03951v1` (6 June 2024).
 
 All declarations are placed in `namespace Papers.arxiv_2406_03951` and are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Repairable typographical slips in Example 1 (`main.tex:173`) and Definition 5 / Proposition 3 (`main.tex:940, 959, 1001-1017`) are documented in [Formalization Notes](#formalization-notes) together with formal counterexamples/disproofs of the literal misprints and full proofs of the amended statements.

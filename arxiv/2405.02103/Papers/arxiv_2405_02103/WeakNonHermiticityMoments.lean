@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark J. Crumpton, Tim R. Würfel, "Spectral
    density of complex eigenvalues and associated mean eigenvector self-overlaps at the edge of
-   elliptic Ginibre ensembles", arXiv:2405.02103 (v1), https://arxiv.org/abs/2405.02103.
+   elliptic Ginibre ensembles", arXiv:2405.02103 (v2), https://arxiv.org/abs/2405.02103.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Papers.arxiv_2405_02103.ComplexMehler
 
 This module proves the uniform Chernoff right-tail bound and Riemann-sum moment convergence
 for the weak non-Hermiticity (WNH) edge scaling sums of Crumpton & Würfel
-(`arXiv:2405.02103v1`, Section 4), used in `WeakNonHermiticity.lean` to derive Eq. (2.22),
+(`arXiv:2405.02103v2`, Section 4), used in `WeakNonHermiticity.lean` to derive Eq. (2.22),
 Proposition 2.6, Remark 2.7, Theorem 2.8, Theorem 2.9, and Remark 2.10.
 -/
 

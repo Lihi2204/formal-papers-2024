@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Measure.TotalVariation.Basic
 
 This module formalizes the planted-triangle total-variation coupling method (adapted from Heckel
 and Riordan) connecting `maxTriangleMatchingSize` in `G(Fin n, q)` and `G(Fin (n + α(n)), q)` at
-equal edge probability (`arXiv:2405.13914v1`, Section 7.1) under standard Lean axioms.
+equal edge probability (`arXiv:2405.13914v2`, Section 7.1) under standard Lean axioms.
 
 ## Main declarations
 

@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 
 Canonical measure-theoretic and Hilbert-space formulation of the nonparametric instrumental
 variable (NPIV) regression problem $\mathcal{T} h = r_0$, $r_0 = \mathbb{E}[Y \mid Z]$, from
-Sections 2–7 and Appendices B–H of Li, Lan, Syrgkanis, Wang, and Uehara (`arXiv:2403.04236v1`).
+Sections 3–9 and Appendices B–H of Li, Lan, Syrgkanis, Wang, and Uehara (`arXiv:2403.04236v1`).
 
 ## Main declarations
 
@@ -41,22 +41,22 @@ Sections 2–7 and Appendices B–H of Li, Lan, Syrgkanis, Wang, and Uehara (`ar
   `IsEmpTikhonovMinimizer`, `IsEmpIterTikhonovSeq`, `empNegLogLik`, `IsConditionalMLE`,
   `empChi2MLERisk`, `IsChi2MLE`, `IsSimplexWeights`, `convexComboFn`, `IsBestERM`,
   `IsConvexERM`, `IsGammaSmooth`, `IsStronglyConvexLossAt`.
-- **Auxiliary algebraic root bound (Lemma H.4)**:
+- **Auxiliary algebraic root bound (Lemma 32)**:
   `le_three_mul_max_of_sq_le_add_rpow`.
 
 ## Source correspondence
 
 Corresponds to `Sections/{pre,method,appdx}.tex`:
-- Section 2: `condExpOp`, `IsSimplexWeights`, `convexComboFn`, and
+- Section 3: `condExpOp`, `IsSimplexWeights`, `convexComboFn`, and
   `PaperLib` `InformationTheory.sqHellingerIntegral`, `ProbabilityTheory.starHull`,
   `ProbabilityTheory.symmStarHull`, `ProbabilityTheory.IsCriticalRadius`.
-- Section 3:
-  `condExpY`, `HasNPIVSolution`, `leastNormNPIV`.
-- Section 4: `popTikhonovRisk`, `empNegLogLik`,
-  `IsConditionalMLE`, `empTikhonovRisk`, `IsEmpTikhonovMinimizer`, `empChi2MLERisk`, `IsChi2MLE`.
-- Section 6: `IsBestERM`, `IsConvexERM`.
-- Section 7: `IsEmpIterTikhonovSeq`.
-- Appendix B & G–H: `IsGammaSmooth`, `IsStronglyConvexLossAt`,
+- Section 4 (Assumption 1): `condExpY`, `HasNPIVSolution`, `leastNormNPIV`.
+- Section 5 (Algorithm 1, Equations 3–5) & Section 6 (Remark 11, Equation 8): `popTikhonovRisk`,
+  `empNegLogLik`, `IsConditionalMLE`, `empTikhonovRisk`, `IsEmpTikhonovMinimizer`,
+  `empChi2MLERisk`, `IsChi2MLE`.
+- Section 8 (Algorithm 2): `IsBestERM`, `IsConvexERM`.
+- Section 9 (Algorithm 3): `IsEmpIterTikhonovSeq`.
+- Appendices B, G, and H: `IsGammaSmooth`, `IsStronglyConvexLossAt`,
   `le_three_mul_max_of_sq_le_add_rpow`.
 
 ## Formalization notes
@@ -789,7 +789,7 @@ theorem integral_sq_sub_condExp_eq (PZ : Measure 𝒵)
     integral_const_mul, hu.2, ← inner_condExpY PZ PXYZ hPZ_map hCY hY_bdd u, norm_sub_sq_real]
   ring
 
-/-- Existence of NPIV solutions (Assumption 3.1): `r₀ ∈ Range(T)`. -/
+/-- Existence of NPIV solutions (Assumption 1): `r₀ ∈ Range(T)`. -/
 @[expose] def HasNPIVSolution (μX : Measure 𝒳) (PZ : Measure 𝒵)
     [IsFiniteMeasure μX] [IsProbabilityMeasure PZ] (g₀ : 𝒳 → 𝒵 → ℝ)
     (hg₀ : IsCondDensity μX g₀) (PXYZ : Measure (𝒳 × ℝ × 𝒵)) [IsProbabilityMeasure PXYZ]
@@ -878,7 +878,7 @@ section RisksAndEstimators
 variable {𝒳 𝒵 : Type*}
 
 /-- Population Tikhonov-regularized objective `E[(Y - (T_g h)(Z))² + α (h(X) - hPrev(X))²]`
-(Equations 3 and 10). -/
+(Equations 3 and 11). -/
 def popTikhonovRisk [MeasurableSpace 𝒳] [MeasurableSpace 𝒵] (μX : Measure 𝒳)
     (PXYZ : Measure (𝒳 × ℝ × 𝒵)) (α : ℝ) (g : 𝒳 → 𝒵 → ℝ) (hPrev h : 𝒳 → ℝ) : ℝ :=
   ∫ ω, ((ω.2.1 - condExpFn μX g h ω.2.2) ^ 2 + α * (h ω.1 - hPrev ω.1) ^ 2) ∂PXYZ
@@ -1024,7 +1024,7 @@ theorem popTikhonovRisk_sub_eq_tikhonovResidualObj_sub
   ring
 
 /-- Empirical Tikhonov-regularized risk on sample `ω : Fin n → 𝒳 × ℝ × 𝒵`
-(Equations 5, 8, 9, and 11). -/
+(Equations 5, 9, 10, and 12). -/
 def empTikhonovRisk [MeasurableSpace 𝒳] (μX : Measure 𝒳) {n : ℕ} (ω : Fin n → 𝒳 × ℝ × 𝒵)
     (α : ℝ) (g : 𝒳 → 𝒵 → ℝ) (hPrev h : 𝒳 → ℝ) : ℝ :=
   ProbabilityTheory.empiricalExpectation ω
@@ -1231,7 +1231,7 @@ theorem IsConditionalMLE.empiricalExpectation_neg_log_le {n : ℕ} {ω : Fin n �
   exact hle
 
 /-- Empirical `χ²`-MLE objective `(1/2) E_n[∫ g(x | Z)² dμX] - E_n[g(X | Z)]`
-(Equations 7 and 12). -/
+(Equations 8 and 13). -/
 def empChi2MLERisk [MeasurableSpace 𝒳] (μX : Measure 𝒳) {n : ℕ}
     (ω : Fin n → 𝒳 × 𝒵) (g : 𝒳 → 𝒵 → ℝ) : ℝ :=
   (1 / 2) * ProbabilityTheory.empiricalExpectation ω (fun p ↦ ∫ x, (g x p.2) ^ 2 ∂μX) -
@@ -1245,7 +1245,7 @@ theorem empChi2MLERisk_def [MeasurableSpace 𝒳] (μX : Measure 𝒳) {n : ℕ}
         ProbabilityTheory.empiricalExpectation ω (fun p ↦ g p.1 p.2) := by
   rfl
 
-/-- `gHat` is a conditional `χ²`-MLE estimator over `𝒢` on sample `ω` (Equations 7 and 12). -/
+/-- `gHat` is a conditional `χ²`-MLE estimator over `𝒢` on sample `ω` (Equations 8 and 13). -/
 @[expose] def IsChi2MLE [MeasurableSpace 𝒳] (μX : Measure 𝒳) {n : ℕ}
     (ω : Fin n → 𝒳 × 𝒵) (𝒢 : Set (𝒳 → 𝒵 → ℝ)) (gHat : 𝒳 → 𝒵 → ℝ) : Prop :=
   gHat ∈ 𝒢 ∧ ∀ g ∈ 𝒢, empChi2MLERisk μX ω gHat ≤ empChi2MLERisk μX ω g
@@ -1265,7 +1265,7 @@ theorem isChi2MLE_iff [MeasurableSpace 𝒳] (μX : Measure 𝒳) {n : ℕ}
       gHat ∈ 𝒢 ∧ ∀ g ∈ 𝒢, empChi2MLERisk μX ω gHat ≤ empChi2MLERisk μX ω g :=
   Iff.rfl
 
-/-- Probability simplex `Θ = {θ : Fin M → ℝ | ∀ j, 0 ≤ θ j ∧ ∑ j, θ j = 1}` (Section 2). -/
+/-- Probability simplex `Θ = {θ : Fin M → ℝ | ∀ j, 0 ≤ θ j ∧ ∑ j, θ j = 1}` (Section 3). -/
 @[expose] def IsSimplexWeights {M : ℕ} (θ : Fin M → ℝ) : Prop :=
   (∀ j : Fin M, 0 ≤ θ j) ∧ ∑ j : Fin M, θ j = 1
 
@@ -1280,7 +1280,7 @@ theorem isSimplexWeights_iff {M : ℕ} {θ : Fin M → ℝ} :
     IsSimplexWeights θ ↔ (∀ j : Fin M, 0 ≤ θ j) ∧ ∑ j : Fin M, θ j = 1 :=
   Iff.rfl
 
-/-- Linear/convex combination `h_θ(x) = ∑ j, θ j * h j x` of `M` candidate functions (Section 2). -/
+/-- Linear/convex combination `h_θ(x) = ∑ j, θ j * h j x` of `M` candidate functions (Section 3). -/
 @[expose] def convexComboFn {M : ℕ} (h : Fin M → 𝒳 → ℝ) (θ : Fin M → ℝ) (x : 𝒳) : ℝ :=
   ∑ j : Fin M, θ j * h j x
 
@@ -1296,7 +1296,7 @@ theorem convexComboFn_apply {M : ℕ} (h : Fin M → 𝒳 → ℝ) (θ : Fin M �
   rfl
 
 /-- Best-ERM model selection over `M` candidate models `{h₁, ..., h_M}` on validation sample `ω`
-(Algorithm 2, Equation 8). -/
+(Algorithm 2, Equation 9). -/
 @[expose] def IsBestERM [MeasurableSpace 𝒳] (μX : Measure 𝒳) {n M : ℕ} (ω : Fin n → 𝒳 × ℝ × 𝒵)
     (α : ℝ) (gHat : 𝒳 → 𝒵 → ℝ) (h : Fin M → 𝒳 → ℝ) (jHat : Fin M) : Prop :=
   ∀ j : Fin M, empTikhonovRisk μX ω α gHat 0 (h jHat) ≤ empTikhonovRisk μX ω α gHat 0 (h j)
@@ -1318,7 +1318,7 @@ theorem isBestERM_iff [MeasurableSpace 𝒳] (μX : Measure 𝒳) {n M : ℕ}
   Iff.rfl
 
 /-- Convex-ERM model selection over simplex weights `Θ` on validation sample `ω`
-(Algorithm 2, Equation 9). -/
+(Algorithm 2, Equation 10). -/
 @[expose] def IsConvexERM [MeasurableSpace 𝒳] (μX : Measure 𝒳) {n M : ℕ} (ω : Fin n → 𝒳 × ℝ × 𝒵)
     (α : ℝ) (gHat : 𝒳 → 𝒵 → ℝ) (h : Fin M → 𝒳 → ℝ) (θHat : Fin M → ℝ) : Prop :=
   IsSimplexWeights θHat ∧
@@ -1349,7 +1349,7 @@ theorem isConvexERM_iff [MeasurableSpace 𝒳] (μX : Measure 𝒳) {n M : ℕ}
             empTikhonovRisk μX ω α gHat 0 (convexComboFn h θ) :=
   Iff.rfl
 
-/-- `γ`-smoothness condition on `ℋ` (Assumption B.1): `‖h - h'‖_∞ ≤ ‖h - h'‖_2^γ` for all
+/-- `γ`-smoothness condition on `ℋ` (Assumption 15): `‖h - h'‖_∞ ≤ ‖h - h'‖_2^γ` for all
 `h, h' ∈ ℋ`. -/
 @[expose] def IsGammaSmooth [MeasurableSpace 𝒳] [MeasurableSpace 𝒵]
     (μX : Measure 𝒳) (PZ : Measure 𝒵)
@@ -1379,7 +1379,7 @@ theorem isGammaSmooth_iff [MeasurableSpace 𝒳] [MeasurableSpace 𝒵]
   Iff.rfl
 
 /-- `γ`-strong convexity of a loss functional `ℒ` at `fStar` with derivative `dℒ`
-(Definition G.2). -/
+(Definition 25). -/
 @[expose] def IsStronglyConvexLossAt {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (ℒ dℒ : (Ω → ℝ) → Ω → ℝ) (ℱ : Set (Ω → ℝ)) (fStar : Ω → ℝ) (γ : ℝ) : Prop :=
   ∀ f ∈ ℱ, (γ / 2) * (ProbabilityTheory.l2Norm P (fun ω ↦ f ω - fStar ω)) ^ 2 ≤
@@ -1404,7 +1404,7 @@ theorem isStronglyConvexLossAt_iff {Ω : Type*} [MeasurableSpace Ω] {P : Measur
 
 end RisksAndEstimators
 
-/-! ### 4. Auxiliary Algebraic Root Bound (Lemma H.4) -/
+/-! ### 4. Auxiliary Algebraic Root Bound (Lemma 32) -/
 
 section AuxiliaryAlgebra
 

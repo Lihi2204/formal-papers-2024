@@ -11,8 +11,9 @@ module
 -/
 
 public import Mathlib.Data.FunLike.Fintype
-public import PaperLib.Combinatorics.Matroid.ComponentwiseOrder
 public import PaperLib.Combinatorics.Matroid.Shifted
+
+import PaperLib.Combinatorics.Matroid.ComponentwiseOrder
 
 /-!
 # Bases, Weakly Increasing Words, and Shifted Matroid Characterizations
@@ -43,14 +44,14 @@ exchange.
 ## Source correspondence
 
 - `submission.tex` (`arXiv:2408.07810v2`, Section 2.1, L162–288):
-  - `\label{defn:matroid}` (L167–169): `finite_matroid_isBase_properties`,
+  - Definition 2.1 (L167–169): `finite_matroid_isBase_properties`,
     `existsUnique_matroid_of_isBase_exchange`, `isBase_family_iff_exchange`.
-  - `\label{defn:cmpt}`, `\label{lem:weaker_prec}` (L174–220):
+  - Definition 2.2, Lemma 2.3 (L174–220):
     `WeaklyIncWord`, `weaklyIncWord23_univ`, `card_weaklyIncWord23`, `weaklyIncWord23_covBy_iff`,
     `weaklyIncWord23_covBy`, `weaklyIncWord_swap_adj_le`, `weaklyIncWord_le_iff_exists_perm`,
     `wordOfFinset`, `galeLe_iff_wordOfFinset_le`.
-  - `\label{def:shifted}`,
-    `\label{lem:shifted_char}` (L221–288): `lowerSchubertMatroid_fig2_bases`,
+  - Definition 2.4,
+    Lemma 2.8 (L221–288): `lowerSchubertMatroid_fig2_bases`,
     `isLowerSet_bases_iff_principal`, `isShifted_iff_exists_isLowerSet_iso`,
     `isVicinalTotal_iff_isShifted`, `existsUnique_definingBasis_of_vicinalMono`,
     `isShifted_iff_forall_isBase_swap`.
@@ -64,11 +65,13 @@ namespace Papers.arxiv_2408_07810
 
 /-- Every finite matroid `M` has a nonempty collection of `M.rank`-element bases in `M.E`
 satisfying basis exchange. -/
-theorem finite_matroid_isBase_properties {α : Type*} (M : Matroid α) :
+theorem finite_matroid_isBase_properties {α : Type*} (M : Matroid α) [hfin : M.Finite] :
     (∃ B, M.IsBase B) ∧ (∀ B, M.IsBase B → B ⊆ M.E ∧ B.ncard = M.rank) ∧
       ∀ B₁ B₂, M.IsBase B₁ → M.IsBase B₂ →
         ∀ b₁ ∈ B₁ \ B₂, ∃ b₂ ∈ B₂ \ B₁, M.IsBase (insert b₂ (B₁ \ {b₁})) :=
-  ⟨M.exists_isBase, fun _ hB ↦ ⟨hB.subset_ground, hB.ncard_eq_rank⟩,
+  ⟨M.exists_isBase, fun B hB ↦ ⟨hB.subset_ground, ENat.natCast_inj.mp <| by
+    rw [(hfin.ground_finite.subset hB.subset_ground).cast_ncard_eq, hB.encard_eq_eRank,
+      M.cast_rank_eq]⟩,
     fun _ _ hB₁ hB₂ _ hb₁ ↦ hB₁.exchange hB₂ hb₁⟩
 
 /-- Any nonempty collection `ℬ` of `k`-element subsets of a finite set `E` satisfying basis

@@ -1,5 +1,7 @@
 # Formalization of Desvillettes (`arXiv:2401.02877`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of:
 
 > Laurent Desvillettes, *Some remarks about the Link between the Fisher information and Landau
@@ -35,7 +37,7 @@ Compiled source: `main.tex` (`arXiv:2401.02877`, v1).
 - **Title**: *Some remarks about the Link between the Fisher information and Landau or
   Landau-Fermi-Dirac entropy dissipation*
 - **Author**: Laurent Desvillettes
-- **Source**: <https://arxiv.org/abs/2401.02877> (`arXiv:2401.02877`, v1, 5 January 2024;
+- **Source**: <https://arxiv.org/abs/2401.02877> (`arXiv:2401.02877v1`, v1, 5 January 2024;
   `arXiv math.AP`)
 - **Public Domain Dedication**: CC0 1.0 Universal (<https://creativecommons.org/publicdomain/zero/1.0/>;
   legal code at <https://creativecommons.org/publicdomain/zero/1.0/legalcode>)

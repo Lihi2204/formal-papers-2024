@@ -20,45 +20,47 @@ import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 
 /-!
-# Multiplication Laws and Harmonic Stieltjes Identities (`prop-raabe`, `hgRaabe`, `ghm`)
+# Multiplication Laws and Harmonic Stieltjes Identities (Prop. 1.1, Corollaries 3.1–3.2, 4.1)
 
 Formalizes the Raabe-type multiplication theorem for $\zeta_H(s, a/k)$ in terms of
 $\zeta_{A(k)}(s)$, the $k = 1$ identification $\zeta_H(s, 1) = \zeta_{A(1)}(s)$ and
 $\gamma_H(m, 1) = \gamma_{A(1)}(m)$, the modular Stieltjes sum $\sum_{a=1}^k \gamma(0, a/k)$,
 the multiplication law for $\gamma_H(n, a/k)$, and the closed-form evaluations of $\gamma_H(m, 1)$
-and $\gamma_H(m, 1/2)$ from `C_H_Zeta.tex` (§2, §3, §5).
+and $\gamma_H(m, 1/2)$ from `C_H_Zeta.tex` (§1–§4).
 
 ## Main declarations
 
 - `proposition_raabe`, `proposition_raabe_neg_two_mul`: multiplication theorem
-  $\sum_{a=1}^k \zeta_H(s, a/k) = k^{s+1} \zeta_{A(k)}(s)$ away from poles and at $-2m$.
+  $\sum_{a=1}^k \zeta_H(s, a/k) = k^{s+1} \zeta_{A(k)}(s)$ away from poles and at $-2m$
+  (Proposition 1.1 / Eq. (6)).
 - `zetaH_one_eq_zetaA_one`, `gammaH_one_eq_gammaA_one`: $k = 1$ specializations relating
   $\zeta_H(\cdot, 1)$ to $\zeta_{A(1)}$ and $\gamma_H(m, 1)$ to $\gamma_{A(1)}(m)$.
 - `sum_stieltjesConst_zero_div`: $\sum_{a=1}^k \gamma(0, a/k) = k(\log k + \gamma)$ via the
   simple-pole residue of `proposition_raabe` at $s = 1$.
-- `corollary_hgRaabe`: multiplication identity (`hgRaabe`) for $\sum_{a=1}^k \gamma_H(n, a/k)$.
-- `corollary_ghm`: repaired evaluation formula (`ghm`) for $\gamma_H(m, 1)$.
-- `corollary_ghm1b2_1`: repaired evaluation formula (`ghm1b2-1`, Eq. `ev2a`) for
+- `corollary_hgRaabe`: multiplication identity (Corollary 3.1 / Eq. (18)) for
+  $\sum_{a=1}^k \gamma_H(n, a/k)$.
+- `corollary_ghm`: repaired evaluation formula (Corollary 3.2) for $\gamma_H(m, 1)$.
+- `corollary_ghm1b2_1`: repaired evaluation formula (Corollary 4.1 / Eq. (29)) for
   $\gamma_H(m, 1/2)$.
 
 ## Source correspondence (`C_H_Zeta.tex`)
 
-- Proposition `prop-raabe` (Eq. `Raabe`, L340–345 & L635–663): `proposition_raabe`,
+- Proposition 1.1 (Eq. (6), L340–345 & L635–663): `proposition_raabe`,
   `proposition_raabe_neg_two_mul`, `zetaH_one_eq_zetaA_one`.
 - Laurent matching at $s = 1$ (L819–832): `gammaH_one_eq_gammaA_one`,
   `sum_stieltjesConst_zero_div`.
-- Corollary `hgRaabe` (Eq. `hgRaabe`, L836–847): `corollary_hgRaabe`.
-- Corollary `ghm` (L937–949): `corollary_ghm`.
-- Corollary `ghm1b2-1` (Eq. `ev2a`, L1404–1415): `corollary_ghm1b2_1`.
+- Corollary 3.1 (Eq. (18), L836–847): `corollary_hgRaabe`.
+- Corollary 3.2 (L937–949): `corollary_ghm`.
+- Corollary 4.1 (Eq. (29), L1404–1415): `corollary_ghm1b2_1`.
 
 ## Formalization notes
 
-- Corollary `ghm` (`C_H_Zeta.tex`:942, 945): L942 prints a product
+- Corollary 3.2 (`C_H_Zeta.tex`:942, 945): L942 prints a product
   $+\gamma(m+1)\frac{(-1)^m \psi^{(m+1)}(1)}{m+1}$ instead of the difference
   $+\gamma(m+1) - \frac{(-1)^m \psi^{(m+1)}(1)}{m+1}$, and L945 prints
   $-(-1)^{m-v}\psi^{(m-v)}(1)\gamma(v)$ inside $(-1)^m \sum_{v=0}^m \binom{m}{v}(\cdots)$
   instead of $-(-1)^v\psi^{(m-v)}(1)\gamma(v)$; `corollary_ghm` formalizes the repaired formula.
-- Corollary `ghm1b2-1` / Eq. `(ev2a)` (`C_H_Zeta.tex`:1408): prints $\frac{\ln 2}{n+2}$ with a
+- Corollary 4.1 / Eq. (29) (`C_H_Zeta.tex`:1408): prints $\frac{\ln 2}{n+2}$ with a
   stray $n$ in place of $m$; `corollary_ghm1b2_1` formalizes the repaired formula with $m + 2$.
 -/
 
@@ -243,10 +245,10 @@ private lemma proposition_raabe_of_re_gt_one {k : ℕ} (hk : 1 ≤ k) {s : ℂ} 
     Finset.Ico_add_one_right_eq_Icc] at heq_fin
   exact heq_fin
 
-/-! ### 2. Raabe Multiplication Theorem (`prop-raabe`) and $k = 1$ Specializations -/
+/-! ### 2. Raabe Multiplication Theorem (Proposition 1.1) and $k = 1$ Specializations -/
 
 /-- Raabe multiplication property for $\zeta_H(s, a/k)$ (`C_H_Zeta.tex`, Proposition
-`prop-raabe`, Eq. `Raabe`, L340–345 & L635–663): for $k \ge 1$ and
+1.1, Eq. (6), L340–345 & L635–663): for $k \ge 1$ and
 $s \notin \{1, 0\} \cup \{1 - 2j : j \ge 1\}$,
 $$\sum_{a=1}^k \zeta_H\left(s, \frac{a}{k}\right) = k^{s+1} \zeta_{A(k)}(s).$$ -/
 theorem proposition_raabe {k : ℕ} (hk : 1 ≤ k) {s : ℂ}
@@ -445,10 +447,10 @@ theorem sum_stieltjesConst_zero_div {k : ℕ} (hk : 1 ≤ k) :
     field_simp [hzw]; ring
   exact tendsto_nhds_unique htL htR
 
-/-! ### 4. Harmonic Stieltjes Identities (`hgRaabe`, `ghm`, `ghm1b2-1`) -/
+/-! ### 4. Harmonic Stieltjes Identities (Corollaries 3.1, 3.2, 4.1) -/
 
 /-- Multiplication identity for harmonic Hurwitz Stieltjes constants (`C_H_Zeta.tex`, Corollary
-`hgRaabe`, Eq. `hgRaabe`, L836–847): for $k \ge 1$ and $n \in \mathbb{N}$,
+3.1, Eq. (18), L836–847): for $k \ge 1$ and $n \in \mathbb{N}$,
 $$\sum_{a=1}^k \gamma_H\left(n, \frac{a}{k}\right) = (-1)^n \left(\frac{\ln k}{n + 2} +
   \gamma\right) \frac{k \ln^{n+1} k}{n + 1} + k^2 \sum_{j=0}^n \binom{n}{j} (-1)^{n-j}
   \gamma_{A(k)}(j) \ln^{n-j} k.$$ -/
@@ -534,7 +536,7 @@ theorem corollary_hgRaabe {k : ℕ} (hk : 1 ≤ k) (n : ℕ) :
         field_simp [hn1, hn2]
 
 /-- Repaired evaluation formula for $\gamma_H(m) = \gamma_H(m, 1)$ (`C_H_Zeta.tex`, Corollary
-`ghm`, L937–949; cf. `[KDCC, Proposition 13]`): for $m \in \mathbb{N}$,
+3.2, L937–949; cf. `[KDCC, Proposition 13]`): for $m \in \mathbb{N}$,
 $$\gamma_H(m, 1) = (-1)^m \zeta^{(m)}(2) + \gamma(m + 1) -
   \frac{(-1)^m \psi^{(m+1)}(1)}{m + 1} +
   (-1)^m \sum_{v=0}^m \binom{m}{v}\bigl(g_{m-v} i_{v,1} -
@@ -548,8 +550,8 @@ theorem corollary_ghm (m : ℕ) :
             (-1 : ℂ) ^ v * Complex.polygamma (m - v) 1 * stieltjesConst v 1) := by
   rw [gammaH_one_eq_gammaA_one, gammaA_one]
 
-/-- Repaired closed-form formula for $\gamma_H(m, 1/2)$ (`C_H_Zeta.tex`, Corollary `ghm1b2-1`,
-Eq. `ev2a`, L1404–1415, fixing $n + 2 \mapsto m + 2$): for $m \in \mathbb{N}$,
+/-- Repaired closed-form formula for $\gamma_H(m, 1/2)$ (`C_H_Zeta.tex`, Corollary 4.1,
+Eq. (29), L1404–1415, fixing $n + 2 \mapsto m + 2$): for $m \in \mathbb{N}$,
 $$\gamma_H\left(m, \frac{1}{2}\right) = -\gamma_H(m, 1) +
   (-1)^m \left(\frac{\ln 2}{m + 2} + \gamma\right) \frac{2 \ln^{m+1} 2}{m + 1} +
   4 \sum_{j=0}^m \binom{m}{j} (-1)^{m-j} \gamma_{A(2)}(j) \ln^{m-j} 2.$$ -/

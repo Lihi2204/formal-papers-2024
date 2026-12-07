@@ -49,8 +49,8 @@ ego street $L_0 = (0, 0)$, expected target count $n_{\mathrm{P}}(R) = \lambda_v 
 
 ## Source correspondence & errata (`main.tex`, `arXiv:2412.00441v1`)
 
-- Section 2.1 (`\subsubsection{\ac{PLCP}}`, `main.tex:254-259`), Section 3.1 (`\label{def:def_3}`,
-  `eq:n_R`, `\label{th:theo1}`, `\label{rem:remark_1}`, `main.tex:376-468`).
+- Section 2.1 (PLCP, `main.tex:254-259`), Section 3.1 (Definition 3,
+  `eq:n_R`, Theorem 1, Remark 1, `main.tex:376-468`).
 - **Theorem 1 errata (`main.tex:457-461`)**: Term 1 omits the symmetric
   $[\pi - \alpha_{\rm n}, \pi]$ branch; Terms 4–5 place $\theta$-dependent limits on the outer
   ${\rm d}r$ integral; the limits and integrands use the $y$-intercept $u = r / \sin\theta$ from

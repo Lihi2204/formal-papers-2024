@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gastón De Boni Rovella, Meryem Benammar,
-   "Improved Syndrome-based Neural Decoder for Linear Block Codes", arXiv:2402.13948 (v1),
+   "Improved Syndrome-based Neural Decoder for Linear Block Codes", arXiv:2402.13948 (v3),
    https://arxiv.org/abs/2402.13948, DOI: https://doi.org/10.1109/GLOBECOM54140.2023.10436980.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes Section II.B (`Noise model`, `Globecom_v2.tex:80-108`) of De Boni Rovella and
 Benammar (2024), *Improved Syndrome-based Neural Decoder for Linear Block Codes*
-(`arXiv:2402.13948v1`), including the bit-error probability identities for binary-input AWGN
+(`arXiv:2402.13948v3`), including the bit-error probability identities for binary-input AWGN
 channels and the equivalent multiplicative noise formulation $\bsm{Y} = \bsm{X} \odot \bsm{Z}$
 with $Z_i \sim \mathcal{N}(1, \sigma^2)$ (Richardson and Urbanke 2001, Lemma 1).
 

@@ -65,10 +65,10 @@ realization on the finite/cofinite counterexample from Section 3.
 ## Source correspondence
 
 - `subfit.tex`:
-  - Section 4 (`\label{secEnvelope}`, lines 753–764 and Footnote 3): `Order.IsAdmissibleInf`,
+  - Section 4 (`subfit.tex:753–764`, Footnote 3): `Order.IsAdmissibleInf`,
     `Order.IsWeaklyDistribSup`, `Order.IsDistribSup.toIsWeaklyDistribSup`, `Order.IsAdmissibleSup`,
     `Order.IsWeaklyDistribInf`, `Order.IsDistribInf.toIsWeaklyDistribInf`.
-  - Section 4 (`\label{SubfitExt}`, lines 770–845,
+  - Section 4 (Proposition 4.1, `subfit.tex:770–845`,
     and Footnote 4 on line 778): `BoundedSubsemilatticeSup`,
     `BoundedSubsemilatticeSup.isJoinSubfit_iff_of_finset_isGLB`,
     `BoundedSubsemilatticeSup.exists_finset_forall_isGLB_sup_iff_of_isWeaklyDistribSup`,
@@ -77,7 +77,7 @@ realization on the finite/cofinite counterexample from Section 3.
     `BoundedSubsemilatticeInf.isMeetSubfit_iff_of_finset_isLUB`,
     `BoundedSubsemilatticeInf.exists_finset_forall_isLUB_inf_iff_of_isWeaklyDistribInf`,
     `BoundedSubsemilatticeInf.isMeetSubfit_iff_of_isWeaklyDistribInf`.
-  - Section 4 (`\label{SubfitMirroredInDenvelope}`, lines 849–869, Footnote 5, and line 880):
+  - Section 4 (Theorem 4.2, `subfit.tex:849–869`, Footnote 5, and line 880):
     `Order.isJoinSubfit_iff_closure_range_eta`, `Order.DistribEnvelope.etaBoundedSubsemilatticeSup`,
     `Order.DistribEnvelope.orderIsoOfFinsetInf`, `SemilatSupCat.orderIsoSupInjectiveHull`,
     `SemilatSupCat.distribLatticeOfIsEssentialMono`, `SemilatSupCat.map_top_of_isEssentialMono`,
@@ -98,7 +98,7 @@ realization on the finite/cofinite counterexample from Section 3.
 None.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -163,7 +163,7 @@ instance IsDistribSup.toIsWeaklyDistribSup {A : Type*} [SemilatticeSup A] [IsDis
 /-- A subset `S : Set A` of a meet-semilattice `A` has *admissible supremum* `a : A` if `a` is the
 least upper bound of `S` in `A` and `a ⊓ b` is the least upper bound of `(· ⊓ b) '' S` in `A` for
 every `b : A`. -/
-def IsAdmissibleSup {A : Type*} [SemilatticeInf A] (S : Set A) (a : A) : Prop :=
+@[expose] def IsAdmissibleSup {A : Type*} [SemilatticeInf A] (S : Set A) (a : A) : Prop :=
   IsLUB S a ∧ ∀ b : A, IsLUB ((· ⊓ b) '' S) (a ⊓ b)
 
 /-- Unfolding equation for `Order.IsAdmissibleSup`. -/
@@ -332,7 +332,7 @@ instance instInhabitedCoe (A : BoundedSubsemilatticeSup B) : Inhabited ↥A := �
 @[norm_cast] theorem coe_top (A : BoundedSubsemilatticeSup B) : ((⊤ : ↥A) : B) = ⊤ := rfl
 
 /-- Canonical `(⊔, ⊥, ⊤)`-preserving order-embedding `↥A ↪o B` of a bounded join-subsemilattice. -/
-def subtypeOrderEmbedding (A : BoundedSubsemilatticeSup B) : ↥A ↪o B :=
+@[expose] def subtypeOrderEmbedding (A : BoundedSubsemilatticeSup B) : ↥A ↪o B :=
   OrderEmbedding.subtype (· ∈ A)
 /-- Unfolding equation for `BoundedSubsemilatticeSup.subtypeOrderEmbedding`. -/
 theorem subtypeOrderEmbedding_def (A : BoundedSubsemilatticeSup B) :
@@ -341,7 +341,7 @@ theorem subtypeOrderEmbedding_def (A : BoundedSubsemilatticeSup B) :
     A.subtypeOrderEmbedding x = (x : B) := rfl
 
 /-- Canonical `SupBotHom` inclusion `↥A → B` of a bounded join-subsemilattice. -/
-def subtypeSupBotHom (A : BoundedSubsemilatticeSup B) : SupBotHom ↥A B :=
+@[expose] def subtypeSupBotHom (A : BoundedSubsemilatticeSup B) : SupBotHom ↥A B :=
   ⟨⟨Subtype.val, fun _ _ ↦ rfl⟩, rfl⟩
 /-- Unfolding equation for `BoundedSubsemilatticeSup.subtypeSupBotHom`. -/
 theorem subtypeSupBotHom_def (A : BoundedSubsemilatticeSup B) :
@@ -457,7 +457,7 @@ instance instInhabitedCoe (A : BoundedSubsemilatticeInf B) : Inhabited ↥A := �
 @[norm_cast] theorem coe_top (A : BoundedSubsemilatticeInf B) : ((⊤ : ↥A) : B) = ⊤ := rfl
 
 /-- Canonical `(⊓, ⊥, ⊤)`-preserving order-embedding `↥A ↪o B` of a bounded meet-subsemilattice. -/
-def subtypeOrderEmbedding (A : BoundedSubsemilatticeInf B) : ↥A ↪o B :=
+@[expose] def subtypeOrderEmbedding (A : BoundedSubsemilatticeInf B) : ↥A ↪o B :=
   OrderEmbedding.subtype (· ∈ A)
 /-- Unfolding equation for `BoundedSubsemilatticeInf.subtypeOrderEmbedding`. -/
 theorem subtypeOrderEmbedding_def (A : BoundedSubsemilatticeInf B) :
@@ -536,7 +536,7 @@ open _root_.Order.DistribEnvelope
 variable (A) in
 /-- The image of `Order.DistribEnvelope.eta A` bundled as a `BoundedSubsemilatticeSup` of
 `Order.DistribEnvelope A`. -/
-def etaBoundedSubsemilatticeSup : BoundedSubsemilatticeSup (DistribEnvelope A) where
+@[expose] def etaBoundedSubsemilatticeSup : BoundedSubsemilatticeSup (DistribEnvelope A) where
   carrier := Set.range (eta A)
   supClosed' := by rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩; exact ⟨x ⊔ y, eta_sup x y⟩
   bot_mem' := ⟨⊥, eta_bot⟩
@@ -848,7 +848,7 @@ variable {A : Type*} [SemilatticeInf A]
 
 variable (A) in
 /-- Canonical `(⊓, ⊥, ⊤)`-preserving order-embedding `A ↪o Order.InfInjectiveHull A`. -/
-def eta : A ↪o InfInjectiveHull A where
+@[expose] def eta : A ↪o InfInjectiveHull A where
   toFun x := OrderDual.toDual (SupInjectiveHull.eta Aᵒᵈ (OrderDual.toDual x))
   inj' _ _ h := OrderDual.toDual.injective
     (SupInjectiveHull.eta_injective (OrderDual.toDual.injective h))
@@ -901,7 +901,7 @@ namespace MeetDistribEnvelope
 
 variable (A) in
 /-- Canonical `(⊓, ⊥, ⊤)`-preserving order-embedding `A ↪o Order.MeetDistribEnvelope A`. -/
-def eta : A ↪o MeetDistribEnvelope A where
+@[expose] def eta : A ↪o MeetDistribEnvelope A where
   toFun x := OrderDual.toDual (DistribEnvelope.eta Aᵒᵈ (OrderDual.toDual x))
   inj' _ _ h := OrderDual.toDual.injective
     (DistribEnvelope.eta_injective (OrderDual.toDual.injective h))
@@ -1035,7 +1035,7 @@ namespace Order.SubfitCounterexample
 
 /-- `MeetSemilatticeA` embedded as a bundled `BoundedSubsemilatticeInf` inside
 `↥envelopeSublatticeB`. -/
-def subsemilatticeInfA : BoundedSubsemilatticeInf ↥envelopeSublatticeB where
+@[expose] def subsemilatticeInfA : BoundedSubsemilatticeInf ↥envelopeSublatticeB where
   carrier := {x : ↥envelopeSublatticeB | (x : Set ℕ) ∈ carrierA}
   infClosed' _ hx _ hy := inter_mem_carrierA hx hy
   bot_mem' := empty_mem_carrierA
@@ -1049,7 +1049,7 @@ theorem subsemilatticeInfA_def :
     x ∈ subsemilatticeInfA ↔ (x : Set ℕ) ∈ carrierA := Iff.rfl
 
 /-- Canonical `(⊓, ⊥, ⊤)`-preserving order-embedding `MeetSemilatticeA ↪o ↥envelopeSublatticeB`. -/
-def toEnvelopeSublatticeB : MeetSemilatticeA ↪o ↥envelopeSublatticeB where
+@[expose] def toEnvelopeSublatticeB : MeetSemilatticeA ↪o ↥envelopeSublatticeB where
   toFun x := ⟨(x : Set ℕ), mem_envelopeSublatticeB_iff.mpr (Or.inl x.coe_mem_carrierA)⟩
   inj' _ _ h := MeetSemilatticeA.ext (congr_arg Subtype.val h)
   map_rel_iff' := Iff.rfl
@@ -1068,7 +1068,7 @@ theorem toEnvelopeSublatticeB_def (x : MeetSemilatticeA) :
     toEnvelopeSublatticeB ⊤ = (⊤ : ↥envelopeSublatticeB) := rfl
 
 /-- Order isomorphism `MeetSemilatticeA ≃o ↥subsemilatticeInfA`. -/
-def meetSemilatticeAOrderIsoSub : MeetSemilatticeA ≃o ↥subsemilatticeInfA where
+@[expose] def meetSemilatticeAOrderIsoSub : MeetSemilatticeA ≃o ↥subsemilatticeInfA where
   toFun x := ⟨toEnvelopeSublatticeB x, x.coe_mem_carrierA⟩
   invFun y := ⟨(y.1 : Set ℕ), y.2⟩
   left_inv _ := rfl

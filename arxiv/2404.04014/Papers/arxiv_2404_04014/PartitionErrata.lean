@@ -246,8 +246,8 @@ theorem erratum2_negOneAsym_counterexample :
       omega
   exact ⟨hup, by rw [hd5, hd3]; simp⟩
 
-/-- Counterexample showing strip sizes in `𝒰_{ℙ_asym^{-1}}(lam, k)` need not be even (`L1625`,
-`L1720`, Example 3.5 `lam = (3, 2)`). -/
+/-- Counterexample showing strip sizes in `𝒰_{ℙ_asym^{-1}}(lam, k)` need not be even (`L1720`,
+`lam = (3, 2)`). -/
 theorem erratum2_oddStrip_counterexample :
     let lam := YoungDiagram.ofRowLensFin ![3, 2] (Fin.antitone_iff_succ_le.mpr (by decide))
     (projUpSet (kAsymPartitions (-1)) lam 1).Nonempty ∧

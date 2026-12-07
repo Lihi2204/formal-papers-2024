@@ -1,5 +1,7 @@
 # Scalable Syndrome-based Neural Decoders for Bit-Interleaved Coded Modulations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical channel models, constellation symmetries, syndrome-based
 maximum a posteriori (MAP) decoding and sufficient-statistic theorems, and neural network parameter
 complexity analysis from `arXiv:2403.02850v1`.

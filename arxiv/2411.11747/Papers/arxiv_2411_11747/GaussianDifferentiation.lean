@@ -39,16 +39,16 @@ Integrability and Fréchet differentiability of anisotropic Gaussian smoothed fu
   `Papers.arxiv_2411_11747.hasFDerivAt_gaussianSmooth_zeroOrder_of_lipschitzWith`,
   `Papers.arxiv_2411_11747.gradient_gaussianSmooth_of_lipschitzWith`,
   `Papers.arxiv_2411_11747.gradient_gaussianSmooth_eq_zeroOrder_of_hasLipschitzGrad`: zero-order
-  differentiation under the integral sign `\eqref{eqn:gradient_equation}` for symmetric invertible
-  `S` and equivalence with the first-order formula.
+  differentiation under the integral sign (Eq. (7), `main.tex:153`) for symmetric invertible `S`
+  and equivalence with the first-order formula.
 
 ## Source correspondence
 
 From `main.tex` (`arXiv:2411.11747v1`):
 
-* `\eqref{eqn:gradient_equation}`: `hasFDerivAt_gaussianSmooth_zeroOrder_of_bound`,
+* Eq. (7) (`main.tex:153`): `hasFDerivAt_gaussianSmooth_zeroOrder_of_bound`,
   `gradient_gaussianSmooth_eq_zeroOrder`, `hasFDerivAt_gaussianSmooth_zeroOrder_of_lipschitzWith`.
-* Appendix A (`app:background_results`): detailed derivation of `\eqref{eqn:gradient_equation}` via
+* Appendix A (`main.tex:879`): detailed derivation of Eq. (7) (`main.tex:920-945`) via
   differentiation under the integral sign.
 
 ## Formalization Notes
@@ -56,7 +56,7 @@ From `main.tex` (`arXiv:2411.11747v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -313,6 +313,9 @@ theorem hasFDerivAt_gaussianSmooth_of_hasLipschitzGrad {L : ℝ}
   obtain ⟨hF'_int, hderiv⟩ := hasFDerivAt_integral_of_dominated_loc_of_lip'
     (ball_mem_nhds x₀ zero_lt_one) hF_meas
     (integrable_gaussianSmooth_of_hasLipschitzGrad hf S x₀) hF'_meas h_lip hb_int h_diff
+  rw [show gaussianSmooth S f =
+      ((Real.pi : ℝ) ^ (-(d : ℝ) / 2) • fun x ↦ ∫ u : EuclideanSpace ℝ (Fin d), F x u) from
+    funext fun x ↦ gaussianSmooth_def S f x]
   refine (hderiv.const_smul ((Real.pi : ℝ) ^ (-(d : ℝ) / 2))).congr_fderiv ?_
   ext v
   simp only [smul_apply, smul_eq_mul, innerSL_apply_apply]
@@ -790,6 +793,9 @@ theorem hasFDerivAt_gaussianSmooth_of_bounded_grad {M : ℝ} {f : EuclideanSpace
   obtain ⟨hF'_int, hderiv⟩ := hasFDerivAt_integral_of_dominated_loc_of_lip'
     (ball_mem_nhds x₀ zero_lt_one) hF_meas
     (integrable_gaussianSmooth_of_bounded_grad hf hM S x₀) hF'_meas h_lip hb_int h_diff
+  rw [show gaussianSmooth S f =
+      ((Real.pi : ℝ) ^ (-(d : ℝ) / 2) • fun x ↦ ∫ u : EuclideanSpace ℝ (Fin d), F x u) from
+    funext fun x ↦ gaussianSmooth_def S f x]
   refine (hderiv.const_smul ((Real.pi : ℝ) ^ (-(d : ℝ) / 2))).congr_fderiv ?_
   ext v
   simp only [smul_apply, smul_eq_mul, innerSL_apply_apply]

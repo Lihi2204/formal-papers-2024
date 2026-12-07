@@ -55,7 +55,7 @@ alphabetic variance (`IsAlphaVariant`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_01414
 
@@ -64,7 +64,7 @@ universe u
 /-! ### Helper Operations on `Fin n` Families -/
 
 /-- Union of a `Fin n`-indexed family of `Finset ℕ`. -/
-def finUnion : {n : ℕ} → (Fin n → Finset ℕ) → Finset ℕ
+@[expose] def finUnion : {n : ℕ} → (Fin n → Finset ℕ) → Finset ℕ
   | 0, _ => ∅
   | _ + 1, f => f 0 ∪ finUnion fun i ↦ f i.succ
 
@@ -76,7 +76,7 @@ theorem mem_finUnion_iff {n : ℕ} {f : Fin n → Finset ℕ} {a : ℕ} :
     simp only [finUnion, Finset.mem_union, ih, Fin.exists_fin_succ]
 
 /-- Maximum of a `Fin n`-indexed family of natural numbers (`0` when `n = 0`). -/
-def finMax : {n : ℕ} → (Fin n → ℕ) → ℕ
+@[expose] def finMax : {n : ℕ} → (Fin n → ℕ) → ℕ
   | 0, _ => 0
   | _ + 1, f => max (f 0) (finMax fun i ↦ f i.succ)
 
@@ -139,13 +139,13 @@ instance instInhabitedTFOFormula : Inhabited (TFOFormula P ar) := ⟨.eq (.bvar 
 
 mutual
   /-- Finset of unquantified bound variables (`bvar`) occurring in a term. -/
-  def freeBVarsTerm : TFOTerm P ar → Finset ℕ
+  @[expose] def freeBVarsTerm : TFOTerm P ar → Finset ℕ
     | .bvar x => {x}
     | .param _ => ∅
     | .tfo x φ => (freeBVarsFormula φ).erase x
 
   /-- Finset of unquantified bound variables (`bvar`) occurring in a formula. -/
-  def freeBVarsFormula : TFOFormula P ar → Finset ℕ
+  @[expose] def freeBVarsFormula : TFOFormula P ar → Finset ℕ
     | .pred _ args => finUnion fun i ↦ freeBVarsTerm (args i)
     | .eq t₁ t₂ => freeBVarsTerm t₁ ∪ freeBVarsTerm t₂
     | .neg φ => freeBVarsFormula φ
@@ -158,7 +158,7 @@ mutual
 end
 
 /-- A term is locally closed if it contains no free occurrences of bound variables (`bvar`). -/
-def LocallyClosedTerm (t : TFOTerm P ar) : Prop :=
+@[expose] def LocallyClosedTerm (t : TFOTerm P ar) : Prop :=
   freeBVarsTerm t = ∅
 
 /-- Definitional expansion of `LocallyClosedTerm`. -/
@@ -166,7 +166,7 @@ theorem locallyClosedTerm_def (t : TFOTerm P ar) :
     LocallyClosedTerm t = (freeBVarsTerm t = ∅) := rfl
 
 /-- A formula is locally closed if it contains no free occurrences of bound variables (`bvar`). -/
-def LocallyClosedFormula (φ : TFOFormula P ar) : Prop :=
+@[expose] def LocallyClosedFormula (φ : TFOFormula P ar) : Prop :=
   freeBVarsFormula φ = ∅
 
 /-- Definitional expansion of `LocallyClosedFormula`. -/
@@ -186,13 +186,13 @@ theorem not_locallyClosedTerm_bvar (x : ℕ) :
 
 mutual
   /-- Finset of parameters (`param`) occurring in a term. -/
-  def paramsTerm : TFOTerm P ar → Finset ℕ
+  @[expose] def paramsTerm : TFOTerm P ar → Finset ℕ
     | .bvar _ => ∅
     | .param a => {a}
     | .tfo _ φ => paramsFormula φ
 
   /-- Finset of parameters (`param`) occurring in a formula. -/
-  def paramsFormula : TFOFormula P ar → Finset ℕ
+  @[expose] def paramsFormula : TFOFormula P ar → Finset ℕ
     | .pred _ args => finUnion fun i ↦ paramsTerm (args i)
     | .eq t₁ t₂ => paramsTerm t₁ ∪ paramsTerm t₂
     | .neg φ => paramsFormula φ
@@ -205,7 +205,7 @@ mutual
 end
 
 /-- Finset of parameters occurring in any formula of a multiset `Γ`. -/
-def paramsMultiset (Γ : Multiset (TFOFormula P ar)) : Finset ℕ :=
+@[expose] def paramsMultiset (Γ : Multiset (TFOFormula P ar)) : Finset ℕ :=
   Quotient.liftOn Γ (fun l ↦ l.foldr (fun φ acc ↦ paramsFormula φ ∪ acc) ∅) fun l₁ l₂ h ↦ by
     induction h with
     | nil => rfl
@@ -214,7 +214,7 @@ def paramsMultiset (Γ : Multiset (TFOFormula P ar)) : Finset ℕ :=
     | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
 
 /-- Finset of parameters occurring in a sequent `Γ ⇒ Δ`. -/
-def paramsSequent (s : Sequent P ar) : Finset ℕ :=
+@[expose] def paramsSequent (s : Sequent P ar) : Finset ℕ :=
   paramsMultiset s.ant ∪ paramsMultiset s.suc
 
 @[simp]
@@ -242,7 +242,7 @@ theorem mem_paramsMultiset_iff {a : ℕ} {Γ : Multiset (TFOFormula P ar)} :
     simp only [paramsMultiset_cons, Finset.mem_union, ih, Multiset.mem_cons, exists_eq_or_imp]
 
 /-- Deterministic fresh parameter outside a finite parameter set `S`. -/
-def freshParam (S : Finset ℕ) : ℕ :=
+@[expose] def freshParam (S : Finset ℕ) : ℕ :=
   if h : S.Nonempty then S.max' h + 1 else 0
 
 /-- `freshParam S` is never an element of `S`. -/
@@ -259,13 +259,13 @@ theorem freshParam_not_mem (S : Finset ℕ) : freshParam S ∉ S := by
 
 mutual
   /-- Instantiate free occurrences of bound variable `x` with term `t` in a term (`s[x/t]`). -/
-  def instBVarTerm (x : ℕ) (t : TFOTerm P ar) : TFOTerm P ar → TFOTerm P ar
+  @[expose] def instBVarTerm (x : ℕ) (t : TFOTerm P ar) : TFOTerm P ar → TFOTerm P ar
     | .bvar y => if y = x then t else .bvar y
     | .param a => .param a
     | .tfo y φ => if y = x then .tfo y φ else .tfo y (instBVarFormula x t φ)
 
   /-- Instantiate free occurrences of bound variable `x` with term `t` in a formula (`φ[x/t]`). -/
-  def instBVarFormula (x : ℕ) (t : TFOTerm P ar) : TFOFormula P ar → TFOFormula P ar
+  @[expose] def instBVarFormula (x : ℕ) (t : TFOTerm P ar) : TFOFormula P ar → TFOFormula P ar
     | .pred p args => .pred p fun i ↦ instBVarTerm x t (args i)
     | .eq s₁ s₂ => .eq (instBVarTerm x t s₁) (instBVarTerm x t s₂)
     | .neg φ => .neg (instBVarFormula x t φ)
@@ -279,13 +279,13 @@ end
 
 mutual
   /-- Substitute parameter `b₂` for parameter `b₁` in a term (`s[b₁/b₂]`). -/
-  def substParamTerm (b₁ b₂ : ℕ) : TFOTerm P ar → TFOTerm P ar
+  @[expose] def substParamTerm (b₁ b₂ : ℕ) : TFOTerm P ar → TFOTerm P ar
     | .bvar x => .bvar x
     | .param a => if a = b₁ then .param b₂ else .param a
     | .tfo x φ => .tfo x (substParamFormula b₁ b₂ φ)
 
   /-- Substitute parameter `b₂` for parameter `b₁` in a formula (`φ[b₁/b₂]`). -/
-  def substParamFormula (b₁ b₂ : ℕ) : TFOFormula P ar → TFOFormula P ar
+  @[expose] def substParamFormula (b₁ b₂ : ℕ) : TFOFormula P ar → TFOFormula P ar
     | .pred p args => .pred p fun i ↦ substParamTerm b₁ b₂ (args i)
     | .eq s₁ s₂ => .eq (substParamTerm b₁ b₂ s₁) (substParamTerm b₁ b₂ s₂)
     | .neg φ => .neg (substParamFormula b₁ b₂ φ)
@@ -298,24 +298,24 @@ mutual
 end
 
 /-- Uniform parameter substitution across a multiset of formulas (`Γ[b₁/b₂]`). -/
-def substParamMultiset (b₁ b₂ : ℕ) (Γ : Multiset (TFOFormula P ar)) :
+@[expose] def substParamMultiset (b₁ b₂ : ℕ) (Γ : Multiset (TFOFormula P ar)) :
     Multiset (TFOFormula P ar) :=
   Γ.map (substParamFormula b₁ b₂)
 
 /-- Uniform parameter substitution across a sequent (`(Γ ⇒ Δ)[b₁/b₂]`). -/
-def substParamSequent (b₁ b₂ : ℕ) (s : Sequent P ar) : Sequent P ar where
+@[expose] def substParamSequent (b₁ b₂ : ℕ) (s : Sequent P ar) : Sequent P ar where
   ant := substParamMultiset b₁ b₂ s.ant
   suc := substParamMultiset b₁ b₂ s.suc
 
 mutual
   /-- Substitute term `t` for parameter `a` in a term (`s[a/t]`). -/
-  def substTermInTerm (a : ℕ) (t : TFOTerm P ar) : TFOTerm P ar → TFOTerm P ar
+  @[expose] def substTermInTerm (a : ℕ) (t : TFOTerm P ar) : TFOTerm P ar → TFOTerm P ar
     | .bvar x => .bvar x
     | .param c => if c = a then t else .param c
     | .tfo x φ => .tfo x (substTermInFormula a t φ)
 
   /-- Substitute term `t` for parameter `a` in a formula (`φ[a/t]`). -/
-  def substTermInFormula (a : ℕ) (t : TFOTerm P ar) : TFOFormula P ar → TFOFormula P ar
+  @[expose] def substTermInFormula (a : ℕ) (t : TFOTerm P ar) : TFOFormula P ar → TFOFormula P ar
     | .pred p args => .pred p fun i ↦ substTermInTerm a t (args i)
     | .eq s₁ s₂ => .eq (substTermInTerm a t s₁) (substTermInTerm a t s₂)
     | .neg φ => .neg (substTermInFormula a t φ)
@@ -594,7 +594,7 @@ end
 /-! ### Logical Complexity, TFO Nesting Rank, Existence, and Alphabetic Variance -/
 
 /-- Logical connective/quantifier complexity of a formula (atoms have degree `0`). -/
-def degreeFormula : TFOFormula P ar → ℕ
+@[expose] def degreeFormula : TFOFormula P ar → ℕ
   | .pred _ _ => 0
   | .eq _ _ => 0
   | .neg φ => degreeFormula φ + 1
@@ -675,13 +675,13 @@ theorem degreeFormula_substParam (b₁ b₂ : ℕ) (φ : TFOFormula P ar) :
 
 mutual
   /-- Nesting depth of `tfo` operators in a term (`0` for variables and parameters). -/
-  def rankTerm : TFOTerm P ar → ℕ
+  @[expose] def rankTerm : TFOTerm P ar → ℕ
     | .bvar _ => 0
     | .param _ => 0
     | .tfo _ φ => rankFormula φ + 1
 
   /-- Maximum `tfo` nesting depth occurring in a formula. -/
-  def rankFormula : TFOFormula P ar → ℕ
+  @[expose] def rankFormula : TFOFormula P ar → ℕ
     | .pred _ args => finMax fun i ↦ rankTerm (args i)
     | .eq t₁ t₂ => max (rankTerm t₁) (rankTerm t₂)
     | .neg φ => rankFormula φ
@@ -695,7 +695,7 @@ end
 
 /-- Existence predicate $Et \coloneqq \exists x (x = t)$ of free logic, choosing a bound
 variable `x` not free in `t`. -/
-def existsTerm (t : TFOTerm P ar) : TFOFormula P ar :=
+@[expose] def existsTerm (t : TFOTerm P ar) : TFOFormula P ar :=
   let x := freshParam (freeBVarsTerm t)
   .ex x (.eq (.bvar x) t)
 
@@ -707,13 +707,13 @@ theorem existsTerm_def (t : TFOTerm P ar) :
 
 mutual
   /-- Finset of all bound variable indices (both free `bvar`s and binder variables) in a term. -/
-  def allBVarsTerm : TFOTerm P ar → Finset ℕ
+  @[expose] def allBVarsTerm : TFOTerm P ar → Finset ℕ
     | .bvar x => {x}
     | .param _ => ∅
     | .tfo x φ => insert x (allBVarsFormula φ)
 
   /-- Finset of all bound variable indices (both free `bvar`s and binder variables) in a formula. -/
-  def allBVarsFormula : TFOFormula P ar → Finset ℕ
+  @[expose] def allBVarsFormula : TFOFormula P ar → Finset ℕ
     | .pred _ args => finUnion fun i ↦ allBVarsTerm (args i)
     | .eq t₁ t₂ => allBVarsTerm t₁ ∪ allBVarsTerm t₂
     | .neg φ => allBVarsFormula φ
@@ -723,14 +723,14 @@ end
 
 /-- Unique existence quantifier $\exists_1 x \varphi(x) \coloneqq \exists x (\varphi(x) \wedge
 \forall y (\varphi(y) \rightarrow y = x))$ for a bound variable `y` fresh for `φ` and `x`. -/
-def existsUnique (x : ℕ) (φ : TFOFormula P ar) : TFOFormula P ar :=
+@[expose] def existsUnique (x : ℕ) (φ : TFOFormula P ar) : TFOFormula P ar :=
   let y := freshParam (allBVarsFormula φ ∪ {x})
   .ex x (.and φ (.all y (.imp (instBVarFormula x (.bvar y) φ) (.eq (.bvar y) (.bvar x)))))
 
 /-- Alphabetic variance relation for bound-variable abstraction `τ x φ₁` and `τ y φ₂`:
 instantiating `x` in `φ₁` and `y` in `φ₂` with any fresh parameter `a` yields identical
 formulas (`φ₁[x/a] = φ₂[y/a]`). -/
-def IsAlphaVariant (x : ℕ) (φ₁ : TFOFormula P ar) (y : ℕ) (φ₂ : TFOFormula P ar) : Prop :=
+@[expose] def IsAlphaVariant (x : ℕ) (φ₁ : TFOFormula P ar) (y : ℕ) (φ₂ : TFOFormula P ar) : Prop :=
   ∀ a : ℕ, a ∉ paramsFormula φ₁ → a ∉ paramsFormula φ₂ →
     instBVarFormula x (.param a) φ₁ = instBVarFormula y (.param a) φ₂
 

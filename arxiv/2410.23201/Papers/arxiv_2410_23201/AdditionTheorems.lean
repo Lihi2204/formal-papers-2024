@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Monteverdi, Elizabeth
    Winstanley, "Some addition theorems for spin-weighted spherical harmonics", arXiv:2410.23201
-   (v1), https://arxiv.org/abs/2410.23201v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2410.23201v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ public import Papers.arxiv_2410_23201.WignerAddition
 
 Formalizes the generalized addition theorems for spin-weighted spherical harmonics (`swsh`,
 ${}_s Y_\ell^m(\theta, \phi)$) involving $\partial_\theta$ derivatives and azimuthal $m$-weights
-(Proposition 9, eqs. `(4.1a)`–`(4.1e)` of `arXiv:2410.23201v1`), under standard Lean axioms.
+(Proposition 9, eqs. `(4.1a)`–`(4.1e)` of `arXiv:2410.23201v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -31,7 +31,7 @@ ${}_s Y_\ell^m(\theta, \phi)$) involving $\partial_\theta$ derivatives and azimu
 
 ## Source correspondence
 
-* `swsh.tex` (`arXiv:2410.23201v1`, Sections IV–V):
+* `swsh.tex` (`arXiv:2410.23201v2`, Sections IV–V):
   - `\label{results}` (Proposition 9, `\label{eq:addition1}`–`\label{eq:addition5}`,
     eqs. `(4.1a)`–`(4.1e)`): proved directly via the global ladder identities
     `deriv_theta_swsh_eq_ladder` and `mul_swsh_eq_ladder` and the addition theorem

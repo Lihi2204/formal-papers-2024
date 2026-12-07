@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ahmad Y. Al-Dweik, Abdallah Sayyed-Ahmad,
    "Efficient tensor-based approach to solving linear systems involving Kronecker sum of
-   matrices", arXiv:2410.04026 (v1), https://arxiv.org/abs/2410.04026. Original paper copyright
+   matrices", arXiv:2410.04026 (v2), https://arxiv.org/abs/2410.04026. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ public import Mathlib.LinearAlgebra.Matrix.Vec
 This module formalizes third-order tensor operations, column-major vectorization, matrix and
 tensor Sylvester-equation equivalences, and diagonal Kronecker-sum inversion from
 Ahmad Y. Al-Dweik and Abdallah Sayyed-Ahmad, *"Efficient tensor-based approach to solving
-linear systems involving Kronecker sum of matrices"* (`arXiv:2410.04026v1`), built directly on the
+linear systems involving Kronecker sum of matrices"* (`arXiv:2410.04026v2`), built directly on the
 canonical matrix, vectorization, Kronecker-sum, outer-product, and mode-product carriers of
 `Mathlib` and `PaperLib`.
 
@@ -56,13 +56,13 @@ canonical matrix, vectorization, Kronecker-sum, outer-product, and mode-product 
 
 ## Source correspondence
 
-* Section 2, Definitions 2.1–2.6 and Remarks 2.7–2.9 (`arXiv:2410.04026v1`, lines 61–121).
-* Section 3, Lemma `\label{lemma1}` and Subsections 3.1–3.2 (`arXiv:2410.04026v1`, lines 123–170).
-* Section 4.1, Lemma `\label{lemma2}` (`arXiv:2410.04026v1`, lines 175–193).
+* Section 2, Definitions 2.1–2.6 and Remarks 2.7–2.9 (`arXiv:2410.04026v2`, lines 61–121).
+* Section 3, Lemma 3.1 and Subsections 3.1–3.2 (`arXiv:2410.04026v2`, lines 123–170).
+* Section 4.1, Lemma 4.1 (`arXiv:2410.04026v2`, lines 175–193).
 
 ## Formalization Notes
 
-* In Section 3.2 (`arXiv:2410.04026v1`, line 163), the matrix sizes for
+* In Section 3.2 (`arXiv:2410.04026v2`, line 163), the matrix sizes for
   `(A ⊕ B ⊕ C) x = y ⇔ X ×₃ A + X ×₂ B + X ×₁ C = Y` with `X, Y ∈ ℂ^{n₁ × n₂ × n₃}` are stated
   in reversed order `ℂ^{n₁ × n₁}, ℂ^{n₂ × n₂}, ℂ^{n₃ × n₃}` instead of
   `ℂ^{n₃ × n₃}, ℂ^{n₂ × n₂}, ℂ^{n₁ × n₁}` (which matches Section 4). The repaired dimension

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jelena Diakonikolas, "A Block Coordinate
    and Variance-Reduced Method for Generalized Variational Inequalities of Minty Type",
-   arXiv:2411.00979v1, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
+   arXiv:2411.00979v2, https://arxiv.org/abs/2411.00979. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,11 +21,11 @@ import TauCeti.Analysis.Convex.Strong
 
 Formalizes the `O(m + d)`-memory lazy coordinate-block implementation of the Randomized
 Extrapolated Method from Section 2 and Appendix A (`Algorithm 2`) of
-`arXiv:2411.00979v1`. We establish exact iterate-for-iterate equivalence (`x`, `z` after lazy
+`arXiv:2411.00979v2`. We establish exact iterate-for-iterate equivalence (`x`, `z` after lazy
 catch-up, `\widetilde{F}`, internal sparse block evaluations `F^{(j_1)}` and `F^{(j_2)}`, and the
 sampled subset ergodic average `\bar{x}_{\mathcal{S}_K}`) with `Algorithm 1` (`remXDet`,
 `remZDet`, `remFtildeEntryDet`, `remFtildeDet`), together with concrete Euclidean counterexamples
-to the literal pseudocode typos in `arXiv:2411.00979v1` under standard Lean axioms.
+to the literal pseudocode typos in `arXiv:2411.00979v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,12 +41,12 @@ to the literal pseudocode typos in `arXiv:2411.00979v1` under standard Lean axio
   steps `k`, subset ergodic average identity, and sparse off-diagonal game inhabitation witness.
 - `exists_lazy_stepSize_init_zero_bug`, `exists_lazy_alast_index_overwrite_bug`,
   `exists_lazy_ftilde_minus_stale_bug`: concrete Euclidean counterexamples to literal pseudocode
-  discrepancies in `arXiv:2411.00979v1`.
+  discrepancies in `arXiv:2411.00979v2`.
 
 ## Source correspondence
 
 Read against `main.tex` (`sec:algo` lines 211–225 and
-`appx:lazy-algo` lines 940–971, `arXiv:2411.00979v1`):
+`appx:lazy-algo` lines 940–971, `arXiv:2411.00979v2`):
 
 - `\eqref{xk-equiv-block-def}` and `alg:lazy` lines 11, 15, 16: `DependsOnBlocks`,
   `remBlockProxObj`, `remBlockProx`, `remBlockProx_eq_blockProj_remProx`.
@@ -56,7 +56,7 @@ Read against `main.tex` (`sec:algo` lines 211–225 and
 
 ## Formalization notes
 
-In `arXiv:2411.00979v1`, Appendix A (`\label{alg:lazy}`, `main.tex:948–964`) and `main.tex:220`
+In `arXiv:2411.00979v2`, Appendix A (`\label{alg:lazy}`, `main.tex:948–964`) and `main.tex:220`
 contain implementation-level discrepancies when read literally (each demonstrated by a concrete
 counterexample in this file and documented in `README.md`):
 

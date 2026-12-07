@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jurgis Kemeklis, "Fertility Numbers of
-   Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps", arXiv:2408.05378 (v1),
-   https://arxiv.org/abs/2408.05378v1. Original paper copyright (c) 2024 the author(s), licensed
+   Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps", arXiv:2408.05378 (v2),
+   https://arxiv.org/abs/2408.05378v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -12,13 +12,13 @@ module
 public import Papers.arxiv_2408_05378.TraceSymmetry
 
 /-!
-# Fertility Numbers of $\mathrm{SC}_{312}$ and $\mathrm{SC}_{132}$ (`arXiv:2408.05378v1`, Section 3)
+# Fertility Numbers of $\mathrm{SC}_{312}$ and $\mathrm{SC}_{132}$ (`arXiv:2408.05378v2`, Section 3)
 
 Formalizes the target permutations, explicit `CRO`-indexed preimage families, execution trace
 evaluations, uniqueness claims (`\label{eq1}` and `\label{eq2}`), and fertility theorems for the
 consecutive hook patterns $\sigma = 312$ and $\sigma = 132$ in Section 3 (`proofs.tex`) of Jurgis
 Kemeklis, *Fertility Numbers of Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps*
-(`arXiv:2408.05378v1`).
+(`arXiv:2408.05378v2`).
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ Kemeklis, *Fertility Numbers of Consecutive $S_3$ Pattern-Avoiding Stack-Sorting
 
 ## Source correspondence
 
-Corresponds to `proofs.tex` in `arXiv:2408.05378v1`:
+Corresponds to `proofs.tex` in `arXiv:2408.05378v2`:
 - `proofs.tex:12-15` (summary chart rows 3–4): `targetPerm312`, `targetPerm132`,
   `theorem4_fertility_perm312`, `fertility_targetPerm132`.
 - `proofs.tex:72, 101`: `fertility_targetPerm132`, `isFertilityNumber_perm312`,

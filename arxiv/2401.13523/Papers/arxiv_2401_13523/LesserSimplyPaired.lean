@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Kristen Mazur, Angelica M. Osorno,
    Constanze Roitzheim, Rekha Santhanam, Danika Van Niel, Valentina Zapata Castro, "Uniquely
    compatible transfer systems for cyclic groups of order $p^rq^s$", arXiv:2401.13523,
-   https://arxiv.org/abs/2401.13523v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2401.13523v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Data.Fintype.Prod
 # Classification of Lesser Simply Paired $C_{p^r q^s}$-Transfer Systems
 
 Complete classification of lesser simply paired transfer systems on cyclic groups of order
-$p^r q^s$ ($p \neq q$ primes) and on $(r + 1) \times (s + 1)$ grids for `arXiv:2401.13523v1`,
+$p^r q^s$ ($p \neq q$ primes) and on $(r + 1) \times (s + 1)$ grids for `arXiv:2401.13523v2`,
 together with the second main theorem of the Introduction, diagrammatic grid examples, and
 concrete witnesses on `Multiplicative (ZMod 36)`, proved under standard Lean axioms.
 
@@ -79,7 +79,7 @@ concrete witnesses on `Multiplicative (ZMod 36)`, proved under standard Lean axi
 ## Formalization Notes
 
 - Section 4, Example 4.13  and Figure 11
-  (`main.tex`, lines 1824–1923, `arXiv:2401.13523v1`): line 1824
+  (`main.tex`, lines 1824–1923, `arXiv:2401.13523v2`): line 1824
   writes "$C_{p^3 q^3}$-transfer system" for the $3 \times 3$ vertex grid $\{0, 1, 2\}^2$ drawn in
   Figure 11 ($C_{p^2 q^2}$), and the ten non-reflexive black arrows drawn for $T$ in lines
   1875–1886 include $(0, 2) \to (2, 2)$ while omitting its restriction $(0, 1) \to (2, 1)$ along

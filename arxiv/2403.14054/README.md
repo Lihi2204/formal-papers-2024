@@ -1,12 +1,14 @@
-# Adaptive Finite Element Interpolated Neural Networks (`arXiv:2403.14054v1`)
+# Adaptive Finite Element Interpolated Neural Networks (`arXiv:2403.14054v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory in:
 
-> Santiago Badia, Wei Li, and Alberto F. Martín, *"Adaptive Finite Element Interpolated Neural Networks"*, `arXiv:2403.14054v1` (`math.NA`, `cs.NA`, 2024), https://arxiv.org/abs/2403.14054.
+> Santiago Badia, Wei Li, and Alberto F. Martín, *"Adaptive Finite Element Interpolated Neural Networks"*, `arXiv:2403.14054v2` (`math.NA`, `cs.NA`, 2024), https://arxiv.org/abs/2403.14054.
 
 ## Scope
 
-All mathematical definitions, algorithms, propositions, theorems, corollaries, examples, and remarks in Sections 2–4 of `arXiv:2403.14054v1` are formalized inside `namespace Papers.arxiv_2403_14054` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero unproved conjecture or preprint hypotheses:
+All mathematical definitions, algorithms, propositions, theorems, corollaries, examples, and remarks in Sections 2–4 of `arXiv:2403.14054v2` are formalized inside `namespace Papers.arxiv_2403_14054` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero unproved conjecture or preprint hypotheses:
 
 - **Sections 2.1–2.4 (`method.tex`)**: continuous lifted weak PDE formulation, Nečas–Babuška well-posedness, equal-dimension Petrov–Galerkin discretisation, discrete finite element residual $\mathcal{R}_h$ and discrete Riesz projector $r_h = \mathcal{B}_h^{-1}\mathcal{R}_h$, basis coordinate isomorphism, spectrally equivalent Riesz preconditioning, feed-forward `NeuralNetwork.ANN` hidden-layer / last-layer decomposition $\mathcal{N} = \bigcup_{\theta_{hl}} S(\theta_{hl})$, interpolated manifold $\mathcal{N}_h$, closure loss infimum, global minimisers, $\epsilon$-quasiminimisers, and Remark 2.1 loss/iterate convergence.
 - **Sections 2.5–2.7 & 4.1 (`method.tex`, `implmt.tex`)**: `h`-adaptive FEINN loop (Algorithm 1, `alg:afeinn`) wired through local error estimation, top/bottom quantile and Dörfler marking, and forest-of-octrees $1 : 2^d$ cell split/collapse cardinality balance, gradient-conforming Poisson `gradient` bilinear form, DOF equality between order-$k_U$ Lagrangian elements and linear elements on the $1 : k_U^d$ uniform subgrid, and local Kelly normal-derivative jump, Euclidean `laplacian` network, and reference real $L^2$ error indicators.
@@ -19,7 +21,7 @@ All mathematical definitions, algorithms, propositions, theorems, corollaries, e
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv_2403_14054.lean` | Top-level umbrella re-exporting all modules for `arXiv:2403.14054v1`. |
+| `Papers/arxiv_2403_14054.lean` | Top-level umbrella re-exporting all modules for `arXiv:2403.14054v2`. |
 | `Papers/arxiv_2403_14054/Defs.lean` | Sections 2.1–2.2 & Remark 2.3: continuous lifted PDE weak form, Petrov–Galerkin well-posedness, discrete residual `feResidual`, Riesz projection `rieszResidual`, basis equivalence, and Riesz preconditioning bounds. |
 | `Papers/arxiv_2403_14054/NeuralSpaces.lean` | Sections 2.3–2.4: `HiddenChain` / `HiddenParams` decomposition of `NeuralNetwork.ANN`, `nnManifold`, `lastLayerSpace`, `interpLastLayerSpace`, `interpManifold`, `feinnLoss`, `feinnInfLoss`, and $\epsilon$-quasiminimisers. |
 | `Papers/arxiv_2403_14054/AdaptiveIndicators.lean` | Sections 2.5–2.7, 4.1 & 5: composed `alg:afeinn` loop, top/bottom and Dörfler marking, $1 : 2^d$ octree cardinality balance, Poisson `gradient` form, $1 : k_U^d$ subgrid DOF identity, Kelly / network (`laplacian`) / real error indicators, and global $L^2(\Omega)$ / $H^1(\Omega)$ error partition identities. |
@@ -29,9 +31,9 @@ All mathematical definitions, algorithms, propositions, theorems, corollaries, e
 
 ## Formalization Notes
 
-- **Paper**: Santiago Badia, Wei Li, and Alberto F. Martín, *"Adaptive Finite Element Interpolated Neural Networks"*, `arXiv:2403.14054v1` (submitted 20 March 2024; revised metadata 28 January 2025).
+- **Paper**: Santiago Badia, Wei Li, and Alberto F. Martín, *"Adaptive Finite Element Interpolated Neural Networks"*, `arXiv:2403.14054v2` (submitted 20 March 2024; revised metadata 28 January 2025).
 
-The discrepancies listed below occur in compiled statements of `arXiv:2403.14054v1` under the paper's standing assumptions (note that `\newtheorem{remark}[theorem]{Remark}` in `badia_li_martin_2024.tex` shares the `[theorem]` counter across Remarks 3.2, 3.6, and 3.9). Each item is accompanied by a compiling Lean 4 counterexample to the literal compiled formula on canonical Hilbert, finite element, and neural network carriers, together with the amended theorem proved under standard Lean axioms.
+The discrepancies listed below occur in compiled statements of `arXiv:2403.14054v2` under the paper's standing assumptions (note that `\newtheorem{remark}[theorem]{Remark}` in `badia_li_martin_2024.tex` shares the `[theorem]` counter across Remarks 3.2, 3.6, and 3.9). Each item is accompanied by a compiling Lean 4 counterexample to the literal compiled formula on canonical Hilbert, finite element, and neural network carriers, together with the amended theorem proved under standard Lean axioms.
 
 ---
 
@@ -81,7 +83,7 @@ The discrepancies listed below occur in compiled statements of `arXiv:2403.14054
 - **Title**: *Adaptive Finite Element Interpolated Neural Networks*
 - **Author(s)**: Santiago Badia, Wei Li, Alberto F. Martín
 - **Copyright**: Copyright © 2024 Santiago Badia, Wei Li, Alberto F. Martín (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.14054 (`arXiv:2403.14054v1`); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2403.14054 (`arXiv:2403.14054v2`); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

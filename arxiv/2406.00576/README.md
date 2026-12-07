@@ -1,5 +1,7 @@
 # A Universal Transfer Theorem for Convex Optimization Algorithms Using Inexact First-order Oracles (`arXiv:2406.00576v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Phillip Kerger, Marco Molinaro, Hongyi Jiang, and Amitabh Basu,
 *A Universal Transfer Theorem for Convex Optimization Algorithms Using Inexact First-order Oracles*
 (`arXiv:2406.00576v1`, 2024-06-01), inside `namespace Papers.arxiv_2406_00576`.

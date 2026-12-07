@@ -1,14 +1,16 @@
-# Efficient Optimization Algorithms for Linear Adversarial Training (`arXiv:2410.12677v1`)
+# Efficient Optimization Algorithms for Linear Adversarial Training (`arXiv:2410.12677v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory, optimization reformulations, projection formulas,
 and convergence guarantees of *"Efficient Optimization Algorithms for Linear Adversarial Training"*
-(`arXiv:2410.12677v1`).
+(`arXiv:2410.12677v2`).
 
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified while formalizing
 Antônio H. Ribeiro, Thomas B. Schön, Dave Zachariah, and Francis Bach, *"Efficient Optimization
-Algorithms for Linear Adversarial Training"*, `arXiv:2410.12677v1` (`main.tex`).
+Algorithms for Linear Adversarial Training"*, `arXiv:2410.12677v2` (`main.tex`).
 Each entry below cites the compiled source location, states a concrete counterexample formalized
 under standard Lean axioms in `Papers.arxiv_2410_12677` (`Counterexamples.lean`), and identifies
 the corresponding amended theorem.
@@ -129,7 +131,7 @@ the corresponding amended theorem.
 - **Title**: *Efficient Optimization Algorithms for Linear Adversarial Training*
 - **Author(s)**: Antônio H. Ribeiro, Thomas B. Schön, Dave Zachariah, Francis Bach
 - **Copyright**: Copyright © 2025 Antônio H. Ribeiro, Thomas B. Schön, Dave Zachariah, Francis Bach (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.12677 (`arXiv:2410.12677v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2410.12677 (`arXiv:2410.12677v2`); arXiv stat.ML (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -138,7 +140,7 @@ the corresponding amended theorem.
 
 - **Formalized mathematical content**: Covers all mathematical definitions, propositions, theorems,
   closed-form derivations, and algorithmic guarantees in Sections 1, 3, and 4 and Appendices A, B,
-  and C of `arXiv:2410.12677v1`. Seven mathematical discrepancies in the source text are paired with
+  and C of `arXiv:2410.12677v2`. Seven mathematical discrepancies in the source text are paired with
   compiling counterexamples on canonical carriers in `Counterexamples.lean` and sharp repaired
   theorems; see `## Formalization Notes`.
 - **Empirical sections not formalized**: Numerical benchmark tables, dataset descriptions, runtime

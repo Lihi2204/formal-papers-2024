@@ -210,48 +210,216 @@ theorem fk_one_not_solved_by_cutNorm :
     norm_nonneg (A - d • rectIndicator S T)]
 
 /-- Section 2.1, Item 2: non-orthogonality of indicator matrices `1_{S × T}` forces scalar
-updates when extending an `FK₁(A)` solution to `FK₂(A)`. On `A = [[1, 1], [1, 0]]`, the
-rectangles `S₁ × T₁ = {0, 1} × {0}` and `S₂ × T₂ = {0} × {0, 1}` have strictly positive inner
-product `1`, and fixing `d₁` at its `FK₁` optimum `1` yields strictly worse error than
-re-optimizing `(d₁, d₂)` jointly. -/
+updates when extending an `FK₁(A)` solution to `FK₂(A)`. On `A = [[1, 1], [1, 0]]`, the unique
+global `FK₁(A)` minimizer is `S₁ × T₁ = {0, 1} × {0, 1}` with `d₁Opt = 3 / 4` (squared error
+`3 / 4`), while `S₂ × T₂ = {1} × {1}` has `⟨1_{S₁ × T₁}, 1_{S₂ × T₂}⟩_F = 1 > 0`. Updating
+`(d₁, d₂)` to `(1, -1)` solves `FK₂(A)` with zero error, whereas keeping `d₁ = d₁Opt` fixed
+incurs error `≥ √3 / 4 > 0` for every choice of `(S₂', T₂', d₂')`. -/
 theorem fk_two_requires_scalar_update :
     let A : Matrix (Fin 2) (Fin 2) ℝ :=
       Matrix.of fun i j ↦ if i = 1 ∧ j = 1 then 0 else 1
     let S₁ : Finset (Fin 2) := Finset.univ
-    let T₁ : Finset (Fin 2) := {0}
-    let S₂ : Finset (Fin 2) := {0}
-    let T₂ : Finset (Fin 2) := Finset.univ
+    let T₁ : Finset (Fin 2) := Finset.univ
+    let S₂ : Finset (Fin 2) := {1}
+    let T₂ : Finset (Fin 2) := {1}
+    let d₁Opt := frobeniusInner (rectIndicator S₁ T₁) A / ((S₁.card : ℝ) * (T₁.card : ℝ))
     0 < frobeniusInner (rectIndicator S₁ T₁) (rectIndicator S₂ T₂) ∧
-      let d₁Opt := frobeniusInner (rectIndicator S₁ T₁) A / ((S₁.card : ℝ) * (T₁.card : ℝ))
-      ∃ d₁ d₂ : ℝ, ∀ d₂' : ℝ,
-        ‖A - (d₁ • rectIndicator S₁ T₁ + d₂ • rectIndicator S₂ T₂)‖ <
-          ‖A - (d₁Opt • rectIndicator S₁ T₁ + d₂' • rectIndicator S₂ T₂)‖ := by
-  intro A S₁ T₁ S₂ T₂
+      (∀ (S : Finset (Fin 2)) (T : Finset (Fin 2)) (d : ℝ),
+        ‖A - d₁Opt • rectIndicator S₁ T₁‖ ≤ ‖A - d • rectIndicator S T‖) ∧
+      ∃ d₁ d₂ : ℝ,
+        ‖A - (d₁ • rectIndicator S₁ T₁ + d₂ • rectIndicator S₂ T₂)‖ = 0 ∧
+        ∀ (S₂' : Finset (Fin 2)) (T₂' : Finset (Fin 2)) (d₂' : ℝ),
+          ‖A - (d₁ • rectIndicator S₁ T₁ + d₂ • rectIndicator S₂ T₂)‖ <
+            ‖A - (d₁Opt • rectIndicator S₁ T₁ + d₂' • rectIndicator S₂' T₂')‖ := by
+  intro A S₁ T₁ S₂ T₂ d₁Opt
   have hinner : frobeniusInner (rectIndicator S₁ T₁) (rectIndicator S₂ T₂) = 1 := by
     rw [frobeniusInner_rectIndicator_rectIndicator]
     simp [S₁, T₁, S₂, T₂]
-  refine ⟨by linarith, ?_⟩
-  intro d₁Opt
-  have hd₁ : d₁Opt = 1 := by
+  have hd₁ : d₁Opt = 3 / 4 := by
     dsimp only [d₁Opt]
     rw [frobeniusInner_rectIndicator]
-    simp [A, S₁, T₁]
-  refine ⟨2 / 3, 2 / 3, fun d₂' ↦ ?_⟩
-  have hjoint : ‖A - ((2 / 3 : ℝ) • rectIndicator S₁ T₁ + (2 / 3 : ℝ) • rectIndicator S₂ T₂)‖ ^ 2 =
-      1 / 3 := by
+    simp [A, S₁, T₁, Fin.sum_univ_two]
+    norm_num
+  have hAnorm : ‖A‖ ^ 2 = 3 := by
     rw [frobeniusNorm_sq_eq_frobeniusInner, frobeniusInner_eq_sum]
-    simp [A, S₁, T₁, S₂, T₂, rectIndicator_apply, Fin.sum_univ_two]
+    simp [A, Fin.sum_univ_two]
     norm_num
-  have hfixed : 1 / 2 ≤
-      ‖A - (d₁Opt • rectIndicator S₁ T₁ + d₂' • rectIndicator S₂ T₂)‖ ^ 2 := by
+  have hfk1_val : ‖A - d₁Opt • rectIndicator S₁ T₁‖ ^ 2 = 3 / 4 := by
     rw [hd₁, frobeniusNorm_sq_eq_frobeniusInner, frobeniusInner_eq_sum]
-    simp only [Fin.sum_univ_two, Matrix.sub_apply, Matrix.add_apply,
-      Matrix.smul_apply, smul_eq_mul, rectIndicator_apply, A, S₁, T₁, S₂, T₂]
+    simp [A, S₁, T₁, rectIndicator_apply, Fin.sum_univ_two]
     norm_num
-    nlinarith [sq_nonneg (d₂' - 1 / 2)]
-  nlinarith [
-    norm_nonneg (A - ((2 / 3 : ℝ) • rectIndicator S₁ T₁ + (2 / 3 : ℝ) • rectIndicator S₂ T₂)),
-    norm_nonneg (A - (d₁Opt • rectIndicator S₁ T₁ + d₂' • rectIndicator S₂ T₂))]
+  have hfk1_opt : ∀ (S : Finset (Fin 2)) (T : Finset (Fin 2)) (d : ℝ),
+      ‖A - d₁Opt • rectIndicator S₁ T₁‖ ≤ ‖A - d • rectIndicator S T‖ := by
+    intro S T d
+    have hge_sq : (3 / 4 : ℝ) ≤ ‖A - d • rectIndicator S T‖ ^ 2 := by
+      by_cases hS : S.Nonempty
+      · by_cases hT : T.Nonempty
+        · have hopt := (fk_one_optimal_scalar A hS hT).1 d
+          have hopt_sq : ‖A - (frobeniusInner (rectIndicator S T) A /
+              ((S.card : ℝ) * (T.card : ℝ))) • rectIndicator S T‖ ^ 2 ≤
+              ‖A - d • rectIndicator S T‖ ^ 2 := by
+            simpa only [sq] using mul_self_le_mul_self (norm_nonneg _) hopt
+          rw [(fk_one_optimal_scalar A hS hT).2, hAnorm] at hopt_sq
+          have hsum_nonneg : 0 ≤ frobeniusInner (rectIndicator S T) A := by
+            rw [frobeniusInner_rectIndicator]
+            refine Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ ?_
+            by_cases hij : i = 1 ∧ j = 1 <;> simp [A, hij]
+          have hsum_le_card :
+              frobeniusInner (rectIndicator S T) A ≤ (S.card : ℝ) * (T.card : ℝ) := by
+            rw [frobeniusInner_rectIndicator]
+            calc
+              ∑ i ∈ S, ∑ j ∈ T, A i j
+                ≤ ∑ _i ∈ S, ∑ _j ∈ T, (1 : ℝ) := by
+                  refine Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ ?_
+                  by_cases hij : i = 1 ∧ j = 1 <;> simp [A, hij]
+              _ = (S.card : ℝ) * (T.card : ℝ) := by simp
+          have hcard_pos : (0 : ℝ) < (S.card : ℝ) * (T.card : ℝ) := by
+            have hSc : (0 : ℝ) < (S.card : ℝ) := Nat.cast_pos.mpr hS.card_pos
+            have hTc : (0 : ℝ) < (T.card : ℝ) := Nat.cast_pos.mpr hT.card_pos
+            positivity
+          by_cases hle2 : S.card * T.card ≤ 2
+          · have hcard_le2 : (S.card : ℝ) * (T.card : ℝ) ≤ 2 := by exact_mod_cast hle2
+            have hsq_le :
+                (frobeniusInner (rectIndicator S T) A) ^ 2 ≤
+                  ((S.card : ℝ) * (T.card : ℝ)) ^ 2 :=
+              sq_le_sq' (by linarith) hsum_le_card
+            have hdiv_le :
+                (frobeniusInner (rectIndicator S T) A) ^ 2 /
+                    ((S.card : ℝ) * (T.card : ℝ)) ≤
+                  (S.card : ℝ) * (T.card : ℝ) := by
+              rw [div_le_iff₀ hcard_pos]
+              nlinarith
+            linarith
+          · have hSc_le : S.card ≤ 2 := by simpa using Finset.card_le_univ S
+            have hTc_le : T.card ≤ 2 := by simpa using Finset.card_le_univ T
+            have hSc_eq : S.card = 2 := by nlinarith
+            have hTc_eq : T.card = 2 := by nlinarith
+            have hSuniv : S = Finset.univ :=
+              Finset.eq_univ_of_card S (by simpa using hSc_eq)
+            have hTuniv : T = Finset.univ :=
+              Finset.eq_univ_of_card T (by simpa using hTc_eq)
+            have hinner3 : frobeniusInner (rectIndicator S T) A = 3 := by
+              rw [hSuniv, hTuniv, frobeniusInner_rectIndicator]
+              simp [A, Fin.sum_univ_two]
+              norm_num
+            rw [hinner3, hSc_eq, hTc_eq] at hopt_sq
+            linarith
+        · rw [Finset.not_nonempty_iff_eq_empty] at hT
+          have hrect : rectIndicator S T = 0 := by
+            ext i j
+            simp [rectIndicator_apply, hT]
+          rw [hrect, smul_zero, sub_zero, hAnorm]
+          norm_num
+      · rw [Finset.not_nonempty_iff_eq_empty] at hS
+        have hrect : rectIndicator S T = 0 := by
+          ext i j
+          simp [rectIndicator_apply, hS]
+        rw [hrect, smul_zero, sub_zero, hAnorm]
+        norm_num
+    nlinarith [norm_nonneg (A - d₁Opt • rectIndicator S₁ T₁),
+      norm_nonneg (A - d • rectIndicator S T)]
+  refine ⟨by linarith, hfk1_opt, 1, -1, ?_, ?_⟩
+  · have hzero_sq :
+        ‖A - ((1 : ℝ) • rectIndicator S₁ T₁ + (-1 : ℝ) • rectIndicator S₂ T₂)‖ ^ 2 = 0 := by
+      rw [frobeniusNorm_sq_eq_frobeniusInner, frobeniusInner_eq_sum]
+      simp [A, S₁, T₁, S₂, T₂, rectIndicator_apply, Fin.sum_univ_two]
+    nlinarith [norm_nonneg (A - ((1 : ℝ) • rectIndicator S₁ T₁ + (-1 : ℝ) • rectIndicator S₂ T₂))]
+  · intro S₂' T₂' d₂'
+    have hzero : ‖A - ((1 : ℝ) • rectIndicator S₁ T₁ + (-1 : ℝ) • rectIndicator S₂ T₂)‖ = 0 := by
+      have hzero_sq :
+          ‖A - ((1 : ℝ) • rectIndicator S₁ T₁ + (-1 : ℝ) • rectIndicator S₂ T₂)‖ ^ 2 = 0 := by
+        rw [frobeniusNorm_sq_eq_frobeniusInner, frobeniusInner_eq_sum]
+        simp [A, S₁, T₁, S₂, T₂, rectIndicator_apply, Fin.sum_univ_two]
+      nlinarith [norm_nonneg (A - ((1 : ℝ) • rectIndicator S₁ T₁ + (-1 : ℝ) • rectIndicator S₂ T₂))]
+    rw [hzero]
+    have hR1 :
+        A - (d₁Opt • rectIndicator S₁ T₁ + d₂' • rectIndicator S₂' T₂') =
+          (A - d₁Opt • rectIndicator S₁ T₁) - d₂' • rectIndicator S₂' T₂' := by
+      abel
+    let R₁ := A - d₁Opt • rectIndicator S₁ T₁
+    have hR1_sq : (3 / 16 : ℝ) ≤ ‖R₁ - d₂' • rectIndicator S₂' T₂'‖ ^ 2 := by
+      by_cases hS : S₂'.Nonempty
+      · by_cases hT : T₂'.Nonempty
+        · have hopt := (fk_one_optimal_scalar R₁ hS hT).1 d₂'
+          have hopt_sq :
+              ‖R₁ - (frobeniusInner (rectIndicator S₂' T₂') R₁ /
+                  ((S₂'.card : ℝ) * (T₂'.card : ℝ))) • rectIndicator S₂' T₂'‖ ^ 2 ≤
+                ‖R₁ - d₂' • rectIndicator S₂' T₂'‖ ^ 2 := by
+            simpa only [sq] using mul_self_le_mul_self (norm_nonneg _) hopt
+          rw [(fk_one_optimal_scalar R₁ hS hT).2, hfk1_val] at hopt_sq
+          have hinner_abs : |frobeniusInner (rectIndicator S₂' T₂') R₁| ≤ 3 / 4 := by
+            rw [frobeniusInner_rectIndicator, abs_le]
+            have hR1_apply : ∀ i j : Fin 2,
+                R₁ i j = if i = 1 ∧ j = 1 then (-3 / 4 : ℝ) else 1 / 4 := by
+              intro i j
+              by_cases hij : i = 1 ∧ j = 1
+              · simp [R₁, A, S₁, T₁, rectIndicator_apply, hd₁, hij]
+                norm_num
+              · simp [R₁, A, S₁, T₁, rectIndicator_apply, hd₁, hij]
+                norm_num
+            have hup : ∑ i ∈ S₂', ∑ j ∈ T₂', R₁ i j ≤ 3 / 4 := by
+              calc
+                ∑ i ∈ S₂', ∑ j ∈ T₂', R₁ i j
+                  ≤ ∑ i ∈ S₂', ∑ j ∈ T₂', max (R₁ i j) 0 :=
+                    Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ le_max_left _ _
+                _ ≤ ∑ i ∈ S₂', ∑ j : Fin 2, max (R₁ i j) 0 :=
+                    Finset.sum_le_sum fun i _ ↦
+                      Finset.sum_le_univ_sum_of_nonneg fun j ↦ le_max_right _ _
+                _ ≤ ∑ i : Fin 2, ∑ j : Fin 2, max (R₁ i j) 0 :=
+                    Finset.sum_le_univ_sum_of_nonneg fun i ↦
+                      Finset.sum_nonneg fun j _ ↦ le_max_right _ _
+                _ = 3 / 4 := by
+                    simp [Fin.sum_univ_two, hR1_apply]
+                    norm_num
+            have hlo : -(3 / 4 : ℝ) ≤ ∑ i ∈ S₂', ∑ j ∈ T₂', R₁ i j := by
+              have hneg : ∑ i ∈ S₂', ∑ j ∈ T₂', (-R₁ i j) ≤ 3 / 4 := by
+                calc
+                  ∑ i ∈ S₂', ∑ j ∈ T₂', (-R₁ i j)
+                    ≤ ∑ i ∈ S₂', ∑ j ∈ T₂', max (-R₁ i j) 0 :=
+                      Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ le_max_left _ _
+                  _ ≤ ∑ i ∈ S₂', ∑ j : Fin 2, max (-R₁ i j) 0 :=
+                      Finset.sum_le_sum fun i _ ↦
+                        Finset.sum_le_univ_sum_of_nonneg fun j ↦ le_max_right _ _
+                  _ ≤ ∑ i : Fin 2, ∑ j : Fin 2, max (-R₁ i j) 0 :=
+                      Finset.sum_le_univ_sum_of_nonneg fun i ↦
+                        Finset.sum_nonneg fun j _ ↦ le_max_right _ _
+                  _ = 3 / 4 := by
+                      simp [Fin.sum_univ_two, hR1_apply]
+                      norm_num
+              simp only [Finset.sum_neg_distrib] at hneg
+              linarith
+            exact ⟨hlo, hup⟩
+          have hsq_le : (frobeniusInner (rectIndicator S₂' T₂') R₁) ^ 2 ≤ (3 / 4 : ℝ) ^ 2 := by
+            have := mul_self_le_mul_self (abs_nonneg _) hinner_abs
+            simpa [sq, sq_abs] using this
+          have hcard_ge : (1 : ℝ) ≤ (S₂'.card : ℝ) * (T₂'.card : ℝ) := by
+            have hSc : (1 : ℝ) ≤ (S₂'.card : ℝ) := by exact_mod_cast hS.card_pos
+            have hTc : (1 : ℝ) ≤ (T₂'.card : ℝ) := by exact_mod_cast hT.card_pos
+            nlinarith
+          have hdiv_le :
+              (frobeniusInner (rectIndicator S₂' T₂') R₁) ^ 2 /
+                  ((S₂'.card : ℝ) * (T₂'.card : ℝ)) ≤ 9 / 16 := by
+            calc
+              (frobeniusInner (rectIndicator S₂' T₂') R₁) ^ 2 /
+                  ((S₂'.card : ℝ) * (T₂'.card : ℝ))
+                ≤ (frobeniusInner (rectIndicator S₂' T₂') R₁) ^ 2 / 1 :=
+                  div_le_div_of_nonneg_left (sq_nonneg _) (by positivity) hcard_ge
+              _ ≤ 9 / 16 := by linarith
+          linarith
+        · rw [Finset.not_nonempty_iff_eq_empty] at hT
+          have hrect : rectIndicator S₂' T₂' = 0 := by
+            ext i j
+            simp [rectIndicator_apply, hT]
+          rw [hrect, smul_zero, sub_zero, hfk1_val]
+          norm_num
+      · rw [Finset.not_nonempty_iff_eq_empty] at hS
+        have hrect : rectIndicator S₂' T₂' = 0 := by
+          ext i j
+          simp [rectIndicator_apply, hS]
+        rw [hrect, smul_zero, sub_zero, hfk1_val]
+        norm_num
+    rw [hR1]
+    nlinarith [norm_nonneg (R₁ - d₂' • rectIndicator S₂' T₂')]
 
 /-! ### Sections 2.2 & 3.1: Signed Cut Norm Equivalences -/
 
@@ -285,20 +453,26 @@ theorem signedCutNorm_eq_rightSgnCut {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ
     signedCutNorm A =
       Finset.univ.sup' Finset.univ_nonempty fun t : SignBitset n ↦
         l1Norm (A *ᵥ signVecToReal t) := by
+  rw [show signedCutNorm A = A.linfToL1Norm from rfl, Matrix.linfToL1Norm_eq_sup_sum_abs]
+  have hval : ∀ t : SignBitset n,
+      (∑ i : Fin m, |∑ j : Fin n, A i j * (signBitsetEquivUnits n t j : ℝ)|) =
+        l1Norm (A *ᵥ signVecToReal t) := by
+    intro t
+    rw [l1Norm_eq_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    simp only [Matrix.mulVec, dotProduct, signBitsetEquivUnits_apply_coe]
   apply le_antisymm
-  · obtain ⟨s, t, hst⟩ := exists_eq_signedCutNorm A
-    rw [← hst]
-    calc
-      signVecToReal s ⬝ᵥ (A *ᵥ signVecToReal t)
-        ≤ l1Norm (A *ᵥ signVecToReal t) := dotProduct_signVecToReal_le_l1Norm s _
-      _ ≤ _ := Finset.le_sup' (f := fun t' : SignBitset n ↦ l1Norm (A *ᵥ signVecToReal t'))
-          (Finset.mem_univ t)
+  · refine Finset.sup'_le Finset.univ_nonempty _ fun x _ ↦ ?_
+    have hle := Finset.le_sup' (f := fun t : SignBitset n ↦ l1Norm (A *ᵥ signVecToReal t))
+      (Finset.mem_univ ((signBitsetEquivUnits n).symm x))
+    have hrew := hval ((signBitsetEquivUnits n).symm x)
+    rw [(signBitsetEquivUnits n).apply_symm_apply] at hrew
+    linarith
   · refine Finset.sup'_le Finset.univ_nonempty _ fun t _ ↦ ?_
-    let s := signBitsetOfVec (A *ᵥ signVecToReal t)
-    calc
-      l1Norm (A *ᵥ signVecToReal t)
-        = signVecToReal s ⬝ᵥ (A *ᵥ signVecToReal t) := (dotProduct_signBitsetOfVec _).symm
-      _ ≤ signedCutNorm A := dotProduct_mulVec_le_signedCutNorm A s t
+    have hle := Finset.le_sup'
+      (f := fun x : Fin n → ℤˣ ↦ ∑ i : Fin m, |∑ j : Fin n, A i j * (x j : ℝ)|)
+      (Finset.mem_univ (signBitsetEquivUnits n t))
+    linarith [hval t]
 
 /-- For all `x ∈ [-1, 1]^m` and `y ∈ [-1, 1]^n`, `⟨x, A y⟩ ≤ ‖A‖_■` (Section 2.2). -/
 theorem dotProduct_mulVec_le_signedCutNorm_of_mem_Icc {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
@@ -484,10 +658,9 @@ theorem signedCutNorm_add_le {m n : ℕ} (A B : Matrix (Fin m) (Fin n) ℝ) :
   exact norm_add_le _ _
 
 /-- Transpose invariance `‖Aᵀ‖_■ = ‖A‖_■`. -/
-@[simp]
 theorem signedCutNorm_transpose {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
-    signedCutNorm Aᵀ = signedCutNorm A := by
-  rw [signedCutNorm_eq_leftSgnCut, signedCutNorm_eq_rightSgnCut, Matrix.transpose_transpose]
+    signedCutNorm Aᵀ = signedCutNorm A :=
+  Matrix.linfToL1Norm_transpose A
 
 /-- Orthogonality of sign coordinates summed over `SignBitset n`:
 `∑ s : SignBitset n, s i * s i' = if i = i' then 2^n else 0`. -/
@@ -640,60 +813,12 @@ theorem signedCutNorm_le_sqrt_mul_frobeniusNorm {m n : ℕ} (A : Matrix (Fin m) 
 
 /-- The unsigned cut norm is bounded above by the signed cut norm: `‖A‖_□ ≤ ‖A‖_■`. -/
 theorem unsignedCutNorm_le_signedCutNorm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
-    unsignedCutNorm A ≤ signedCutNorm A := by
-  obtain ⟨S, T, hST⟩ := exists_eq_unsignedCutNorm A
-  rw [← hST]
-  classical
-  let x : Fin m → ℝ := fun i ↦ if i ∈ S then 1 else 0
-  let y : Fin n → ℝ := fun j ↦ if j ∈ T then 1 else 0
-  have hx : ∀ i, x i ∈ Set.Icc (-1 : ℝ) 1 := by
-    intro i; by_cases hi : i ∈ S <;> simp [x, hi]
-  have hnx : ∀ i, (-x) i ∈ Set.Icc (-1 : ℝ) 1 := by
-    intro i; by_cases hi : i ∈ S <;> simp [x, hi]
-  have hy : ∀ j, y j ∈ Set.Icc (-1 : ℝ) 1 := by
-    intro j; by_cases hj : j ∈ T <;> simp [y, hj]
-  have hdot : x ⬝ᵥ (A *ᵥ y) = ∑ i ∈ S, ∑ j ∈ T, A i j := by
-    rw [← frobeniusInner_rectIndicator, ← frobeniusInner_vecMulVec_left]
-    congr 1
-    ext i j
-    simp only [Matrix.vecMulVec_apply, rectIndicator_apply, x, y]
-    by_cases hi : i ∈ S <;> by_cases hj : j ∈ T <;> simp [hi, hj]
-  rw [abs_le]
-  constructor
-  · have h := dotProduct_mulVec_le_signedCutNorm_of_mem_Icc A hnx hy
-    rw [neg_dotProduct, hdot] at h
-    linarith
-  · rw [← hdot]
-    exact dotProduct_mulVec_le_signedCutNorm_of_mem_Icc A hx hy
+    unsignedCutNorm A ≤ signedCutNorm A :=
+  Matrix.cutNorm_le_linfToL1Norm A
 
 /-- The signed cut norm is at most `4` times the unsigned cut norm: `‖A‖_■ ≤ 4 ‖A‖_□`. -/
 theorem signedCutNorm_le_four_mul_unsignedCutNorm {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
-    signedCutNorm A ≤ 4 * unsignedCutNorm A := by
-  obtain ⟨s, t, hst⟩ := exists_eq_signedCutNorm A
-  rw [← hst]
-  classical
-  let Sp : Finset (Fin m) := Finset.univ.filter fun i ↦ s i = false
-  let Sm : Finset (Fin m) := Finset.univ.filter fun i ↦ s i = true
-  let Tp : Finset (Fin n) := Finset.univ.filter fun j ↦ t j = false
-  let Tm : Finset (Fin n) := Finset.univ.filter fun j ↦ t j = true
-  have hdecomp :
-      signVecToReal s ⬝ᵥ (A *ᵥ signVecToReal t) =
-        (∑ i ∈ Sp, ∑ j ∈ Tp, A i j) - (∑ i ∈ Sp, ∑ j ∈ Tm, A i j) -
-        (∑ i ∈ Sm, ∑ j ∈ Tp, A i j) + (∑ i ∈ Sm, ∑ j ∈ Tm, A i j) := by
-    rw [← frobeniusInner_vecMulVec_left, ← frobeniusInner_rectIndicator,
-      ← frobeniusInner_rectIndicator, ← frobeniusInner_rectIndicator,
-      ← frobeniusInner_rectIndicator, ← frobeniusInner_sub_left, ← frobeniusInner_sub_left,
-      ← frobeniusInner_add_left]
-    congr 1
-    ext i j
-    simp only [Matrix.vecMulVec_apply, Matrix.add_apply, Matrix.sub_apply, rectIndicator_apply,
-      signVecToReal_apply, Sp, Sm, Tp, Tm, Finset.mem_filter, Finset.mem_univ, true_and]
-    cases hsi : s i <;> cases htj : t j <;> simp [signBitToReal_false, signBitToReal_true]
-  rw [hdecomp]
-  have h1 := (abs_le.mp (abs_sum_le_unsignedCutNorm A Sp Tp)).2
-  have h2 := (abs_le.mp (abs_sum_le_unsignedCutNorm A Sp Tm)).1
-  have h3 := (abs_le.mp (abs_sum_le_unsignedCutNorm A Sm Tp)).1
-  have h4 := (abs_le.mp (abs_sum_le_unsignedCutNorm A Sm Tm)).2
-  linarith
+    signedCutNorm A ≤ 4 * unsignedCutNorm A :=
+  Matrix.linfToL1Norm_le_four_mul_cutNorm A
 
 end Papers.arxiv_2410_01799

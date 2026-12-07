@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yong-Min Shin, Siqing Li, Xin Cao, Won-Yong
    Shin, "Faithful and Accurate Self-Attention Attribution for Message Passing Neural Networks
-   via the Computation Tree Viewpoint", arXiv:2406.04612 (v1), https://arxiv.org/abs/2406.04612.
+   via the Computation Tree Viewpoint", arXiv:2406.04612 (v2), https://arxiv.org/abs/2406.04612.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ This module formalizes the concrete `10`-vertex Infection-dataset subgraph and `
 computation tree from Figure 2, Observations `(O1)` and `(O2)`,
 Example 1, and Example 2 (`main.tex:362-367`) of Yong-Min Shin,
 Siqing Li, Xin Cao, and Won-Yong Shin, *"Faithful and Accurate Self-Attention Attribution for
-Message Passing Neural Networks via the Computation Tree Viewpoint"* (`arXiv:2406.04612v1`), and
+Message Passing Neural Networks via the Computation Tree Viewpoint"* (`arXiv:2406.04612v2`), and
 verifies joint non-vacuity of Proposition 3.5, the Section 3.5 sparsity bounds, and the Table 3
 method separation on a genuine row-stochastic `2`-layer GAT:
 
@@ -64,7 +64,7 @@ method separation on a genuine row-stochastic `2`-layer GAT:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.04612v1`) and Figure 2
+- `main.tex` (`arXiv:2406.04612v2`) and Figure 2
   (`Example_Graph_infection_dataset_3.pdf`, `Example_ComputationGraph_infection_dataset_5.pdf`):
   - Figure 2 (`\label{fig:infectiondataset}`, `main.tex:252-263`): `InfectionNode`,
     `infectionDigraph`, `arcCount_infectionDigraph`, `card_compTreeNodes`,

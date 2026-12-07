@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yanzhe Li, Jun Li, Shuang Liang, Manli Lou,
-   "Assouad type dimensions of homogeneous Moran sets and Cantor-like sets", arXiv:2407.14837 (v1),
-   https://arxiv.org/abs/2407.14837v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Assouad type dimensions of homogeneous Moran sets and Cantor-like sets", arXiv:2407.14837 (v2),
+   https://arxiv.org/abs/2407.14837v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Measure.Haar.InnerProductSpace
 
 This module formalizes the geometric measure theory of Cantor-like sets in $\mathbb{R}^d$ from
 Section 5 of *Assouad type dimensions of homogeneous Moran sets and Cantor-like sets*
-(`arXiv:2407.14837v1`), under standard Lean axioms.
+(`arXiv:2407.14837v2`), under standard Lean axioms.
 
 Given any Cantor-like structure $\mathcal{G}$ on $\mathbb{R}^d$ with compact base set $J$
 ($\mathrm{int}(J) \neq \emptyset$), contraction sequence $\{c_k\}_{k \ge 1}$ satisfying
@@ -79,7 +79,7 @@ perturbation sequence $\{a_k\}_{k \ge 1}$ ($\sum_{k=1}^\infty a_k < \infty$), we
 
 ## Source correspondence
 
-- `main.tex` (Section 5, `arXiv:2407.14837v1`):
+- `main.tex` (Section 5, `arXiv:2407.14837v2`):
   `\label{CL}` (`main.tex:283-299`), `\label{homogeneity}`–`\label{sc2}` (`main.tex:524-538`),
   `\label{pro3}` (`main.tex:562-569`), and structural parameter bounds $c^* = \sup_k c_k < 1$ and
   $\sup_{k \ge 1} n_k < +\infty$ (`main.tex:600-601`).

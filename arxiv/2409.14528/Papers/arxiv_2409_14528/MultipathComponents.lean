@@ -21,7 +21,7 @@ is equivalent to the literal Definition `def:multipaths` (`MPDigraph.IsMultipath
 stating that every connected component is either an isolated vertex or a simple coherently
 oriented path.
 
-All declarations live strictly inside `namespace Papers.«arxiv-2409.14528»`.
+All declarations live strictly inside `namespace Papers.arxiv_2409_14528`.
 -/
 
 public section

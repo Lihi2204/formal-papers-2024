@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Shakouri, Henk J. van Waarde, M. Kanat
    Camlibel, "Chebyshev centers and radii for sets induced by quadratic matrix inequalities",
-   arXiv:2403.05315v2, https://arxiv.org/abs/2403.05315v2, DOI:
+   arXiv:2403.05315v4, https://arxiv.org/abs/2403.05315v4, DOI:
    https://doi.org/10.1007/s00498-025-00424-w. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -56,12 +56,12 @@ Formalizes the inner-ball approximation results in Section 3 (lines 600–758) o
 H. J. van Waarde, and M. K. Camlibel, *Chebyshev centers and radii for sets induced by quadratic
 matrix inequalities* (`arXiv:2403.05315`, `sn-article.tex`):
 
-- `\label{lem:ball_in}` (`\label{eq:lem:ball_in}`): `Matrix.aff_twoSidedContraction_eq_range`,
+- Lemma 12 (Equation (33)): `Matrix.aff_twoSidedContraction_eq_range`,
   `Matrix.lem_ball_in`, `Matrix.isGreatest_inradius_twoSidedContraction`,
   `Matrix.seminormInradius_twoSidedContraction`.
-- `\label{th:2}`: `Matrix.minNonzeroSingularValue_inv_cfc_sqrt_eq_singularValues_sub_one`,
+- Theorem 11: `Matrix.minNonzeroSingularValue_inv_cfc_sqrt_eq_singularValues_sub_one`,
   `Matrix.th_2_isGreatest`, `Matrix.th_2`, `Matrix.th_2_of_isNormalized`.
-- `\label{prop:3.7}` eq. (16) (`\label{eq:prop:3.7-4}`): `Matrix.prop_3_7_rad_in_isGreatest`,
+- Proposition 13, Equation (42): `Matrix.prop_3_7_rad_in_isGreatest`,
   `Matrix.prop_3_7_rad_in`, `Matrix.prop_3_7_rad_in_of_isNormalized`.
 - Figure 3 ellipsoid and lower-dimensional ellipse examples (line 624):
   `Matrix.seminormInradius_ellipsoidPi_opSeminorm`,
@@ -69,7 +69,7 @@ matrix inequalities* (`arXiv:2403.05315`, `sn-article.tex`):
   `Matrix.seminormInradius_ellipseInR3_opSeminorm`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -855,6 +855,7 @@ theorem seminormInradius_ellipsoidPi_opSeminorm :
 /-- Block QMI matrix in `PiSetStrict 3 2` with rank-deficient nonzero Schur complement
 `diagonal ![9, 4, 0]`, yielding a compact QMI-induced set in `Matrix (Fin 2) (Fin 3) ℝ` with empty
 interior yet strictly positive affine-hull inradius. -/
+@[expose]
 def singularSchurInradiusPi : Matrix (Fin 3 ⊕ Fin 2) (Fin 3 ⊕ Fin 2) ℝ :=
   fromBlocks (diagonal fun j : Fin 3 ↦ if j.1 = 0 then 9 else if j.1 = 1 then 4 else 0) 0 0
     (-diagonal fun i : Fin 2 ↦ if i.1 = 0 then 1 / 4 else 1)

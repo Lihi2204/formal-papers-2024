@@ -1,5 +1,7 @@
 # A Model Problem for First Order Mean Field Games with Discrete Initial Data
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **P. Jameson Graber and Brady Zimmerman**, *A Model Problem for First Order Mean Field Games with Discrete Initial Data*, `arXiv:2405.01424v2` (`GraberZimmerman7-24-2024.tex`, 2024-07-24; published in *Involve* 19 (2026), 121–143).
 
 ## Formalization Notes

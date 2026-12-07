@@ -19,7 +19,7 @@ public import Papers.arxiv_2406_15772.Basic
 This module formalizes the finite separated-union formulas of Section 5, their length-space
 simplification in Section 6, and the connected-component center and radius decompositions in
 length spaces and Euclidean spaces from Badra and Singh, *Center and radius of a subset of metric
-space* (`arXiv:2406.15772v1`), proved under standard Lean axioms.
+space* (`arXiv:2406.15772v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,10 +51,10 @@ space* (`arXiv:2406.15772v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2406.15772v1`, Section 5:
+- `arXiv:2406.15772v2`, Section 5:
   - Theorem 5.9: `biUnionCenterTrim`, `subsetSemiRadius_biUnion_le`,
     `subsetCenter_biUnion_eq`, `subsetRadius_biUnion_eq`.
-- `arXiv:2406.15772v1`, Section 6:
+- `arXiv:2406.15772v2`, Section 6:
   - Corollary 6.21: `biUnionCenterTrim_eq_empty_of_isLengthSpace`,
     `subsetCenter_biUnion_eq_of_isLengthSpace`, `subsetRadius_biUnion_eq_of_isLengthSpace`.
   - Remark on connected components in Euclidean space (line 1015):
@@ -69,7 +69,7 @@ space* (`arXiv:2406.15772v1`), proved under standard Lean axioms.
 
 ## Formalization Notes
 
-In `arXiv:2406.15772v1`, Section 6 (Remark at lines 1015–1017), the statement that for any
+In `arXiv:2406.15772v2`, Section 6 (Remark at lines 1015–1017), the statement that for any
 disconnected proper subset `A` of Euclidean space `ℝ^d`, `subsetCenter A` is the union of centers
 of the connected components of `A` with maximum radius and `subsetRadius A` equals that maximum
 component radius fails for unbounded sets whose component radii do not attain their supremum (for

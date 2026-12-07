@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. K. Kozlov, "A note on Jordan-Kronecker
-   invariants of semi-direct sums of sl(n) with a commutative ideal", arXiv:2409.04454,
-   https://arxiv.org/abs/2409.04454. Original paper copyright (c) 2024 the author(s), licensed
+   invariants of semi-direct sums of sl(n) with a commutative ideal", arXiv:2409.04454v1,
+   https://arxiv.org/abs/2409.04454v1. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,11 +20,11 @@ import Mathlib.Tactic.Zify
 import Papers.arxiv_2409_04454.Independence
 
 /-!
-# Kozlov's Theorem 1 and Conjecture 1 for $\mathfrak{sl}(n) \ltimes (\mathbb{C}^n)^k$
+# Kozlov's Theorem 1.1 and Conjecture 1.2 for $\mathfrak{sl}(n) \ltimes (\mathbb{C}^n)^k$
 
-This module assembles the formal proof of Theorem 1 and the formalization of Conjecture 1 from
+This module assembles the formal proof of Theorem 1.1 and the formalization of Conjecture 1.2 from
 I. K. Kozlov, *"A note on Jordan–Kronecker invariants of semi-direct sums of $\mathrm{sl}(n)$
-with a commutative ideal"* (`arXiv:2409.04454`):
+with a commutative ideal"* (`arXiv:2409.04454v1`):
 
 1. **Exact index and degree-sum identities (proved under standard Lean axioms)**:
    combining the Schur block-step upper bound `index_le_of_rem_one_or_pred` with the algebraic
@@ -42,9 +42,9 @@ with a commutative ideal"* (`arXiv:2409.04454`):
    and zero Jordan blocks.
 3. **Unconditional low-rank verification and non-vacuity witnesses (proved under standard Lean
    axioms)**: verifies the $(n, k) = (2, 1)$ case unconditionally without external axioms and
-   checks joint satisfiability of all Theorem 1 and Conjecture 1 hypotheses on concrete
+   checks joint satisfiability of all Theorem 1.1 and Conjecture 1.2 hypotheses on concrete
    non-abelian instances.
-4. **Conjecture 1 bridge**: characterizes Kozlov's Conjecture 1 over $\mathbb{C}$ via
+4. **Conjecture 1.2 bridge**: characterizes Kozlov's Conjecture 1.2 over $\mathbb{C}$ via
    `LieAlgebra.SpecialLinearSemidirectKroneckerConjecture ℂ`, together with block-count,
    dimension-sum, and conditional Kronecker-type consequences.
 
@@ -55,7 +55,7 @@ with a commutative ideal"* (`arXiv:2409.04454`):
 * `Papers.arxiv_2409_04454.two_mul_k_mul_vorontsovDegree_eq`,
   `Papers.arxiv_2409_04454.sum_vorontsovDegree_eq`: degree-sum identity.
 * `Papers.arxiv_2409_04454.main_theorem_general`,
-  `Papers.arxiv_2409_04454.main_theorem`: Theorem 1 (proved under standard Lean axioms using
+  `Papers.arxiv_2409_04454.main_theorem`: Theorem 1.1 (proved under standard Lean axioms using
   `isKroneckerType_specialLinearSemidirect_of_rem_one_or_pred` when `0 < k`, and direct
   verification when `k = 0`).
 * `Papers.arxiv_2409_04454.main_theorem_fin_two_one_unconditional`,
@@ -65,13 +65,13 @@ with a commutative ideal"* (`arXiv:2409.04454`):
   `Papers.arxiv_2409_04454.conjecture_one_implies_isKroneckerType`,
   `Papers.arxiv_2409_04454.conjecture_one_block_count`,
   `Papers.arxiv_2409_04454.conjecture_one_block_sum`,
-  `Papers.arxiv_2409_04454.conjecture_one_nonempty_witness`: Conjecture 1 over $\mathbb{C}$.
+  `Papers.arxiv_2409_04454.conjecture_one_nonempty_witness`: Conjecture 1.2 over $\mathbb{C}$.
 
 ## Source correspondence
 
-* Theorem 1 & proof (`main.tex`, lines 76–80):
+* Theorem 1.1 & proof (`main.tex`, lines 76–80):
   `index_semidirectSl_eq`, `sum_vorontsovDegree_eq`, `main_theorem`, `main_theorem_general`.
-* Conjecture 1 (`main.tex`, lines 84–93):
+* Conjecture 1.2 (`main.tex`, lines 84–93):
   `conjecture_one_iff`, `conjecture_one_implies_isKroneckerType`,
   `conjecture_one_block_count`, `conjecture_one_block_sum`.
 
@@ -141,7 +141,7 @@ theorem two_mul_k_mul_vorontsovDegree_eq (K : Type*) [Field K] [CharZero K]
       rw [hn] at hnsq ⊢
       zify [hnsq, hle]; ring
 
-/-- Complex specialization of the degree-sum identity from Kozlov's proof of Theorem 1:
+/-- Complex specialization of the degree-sum identity from Kozlov's proof of Theorem 1.1:
 $\sum_{i=1}^k \deg f_i = \frac{1}{2}(\dim \mathfrak{g} + \mathrm{ind}\,\mathfrak{g})$.
 Proved under standard Lean axioms. -/
 theorem sum_vorontsovDegree_eq {n k d r : ℕ}
@@ -151,9 +151,9 @@ theorem sum_vorontsovDegree_eq {n k d r : ℕ}
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul,
     ← two_mul_k_mul_vorontsovDegree_eq ℂ hkn hn hr, Nat.mul_div_cancel_left _ (by omega)]
 
-/-! ### 7. Main Theorem (Kozlov Theorem 1) -/
+/-! ### 7. Main Theorem (Kozlov Theorem 1.1) -/
 
-/-- **Kozlov's Theorem 1 (over an arbitrary algebraically closed field of characteristic zero)**:
+/-- **Kozlov's Theorem 1.1 (over an arbitrary algebraically closed field of characteristic zero)**:
 for $\mathfrak{g} = \mathfrak{sl}_n(K) \ltimes (K^n)^k$ with $k < n$, $n = kd + r$, and
 $r = 1$ or $r = k - 1$, we have $\mathrm{ind}\,\mathfrak{g} = k$ and the generic
 Jordan–Kronecker invariants consist of $k$ equal Kronecker blocks of size $(d + 1)(n + r) - 1$
@@ -192,7 +192,7 @@ theorem main_theorem_general (K : Type*) [Field K] [IsAlgClosed K] [CharZero K]
       (kozlovInvariants_mem_homogeneousSubmodule K hk hn hr) hsum.le
     rwa [two_mul_vorontsovDegree_eq hn] at hbz
 
-/-- **Kozlov's Theorem 1**: for $\mathfrak{g} = \mathfrak{sl}_n(\mathbb{C}) \ltimes
+/-- **Kozlov's Theorem 1.1**: for $\mathfrak{g} = \mathfrak{sl}_n(\mathbb{C}) \ltimes
 (\mathbb{C}^n)^k$ assuming $k < n$, $n = kd + r$, and $r = 1$ or $r = k - 1$, the index is
 $\mathrm{ind}\,\mathfrak{g} = k$ and the generic Jordan–Kronecker invariants consist of $k$
 equal Kronecker blocks of size $(d + 1)(n + r) - 1$ (no Jordan blocks). -/
@@ -205,7 +205,7 @@ theorem main_theorem {n k d r : ℕ}
 
 /-! ### 8. Unconditional Verification and Joint Non-Vacuity Witnesses (Standard Lean Axioms) -/
 
-/-- Unconditional verification of Theorem 1 for the 5-dimensional special affine Lie algebra
+/-- Unconditional verification of Theorem 1.1 for the 5-dimensional special affine Lie algebra
 `SemidirectSl 2 1` (`n = 2, k = 1, d = 1, r = 1`): proved strictly under standard Lean axioms
 via `hasJordanKroneckerInvariants_specialLinearSemidirect_fin_two_one`, confirming exact
 agreement with `main_theorem`. -/
@@ -219,7 +219,7 @@ theorem main_theorem_fin_two_one_unconditional :
 
 /-- Joint non-vacuity check on non-abelian intended-domain instances from both remainder branches
 (`r = 1` at `(n, k, d, r) = (3, 2, 1, 1)` and `r = k - 1 ≠ 1` at `(n, k, d, r) = (5, 3, 1, 2)`):
-confirms Theorem 1 hypotheses are jointly satisfiable with non-degenerate block profiles. -/
+confirms Theorem 1.1 hypotheses are jointly satisfiable with non-degenerate block profiles. -/
 theorem main_theorem_nonvacuity_example :
     (Module.finrank ℂ (SemidirectSl 3 2) = 14 ∧
       LieAlgebra.index ℂ (SemidirectSl 3 2) = 2 ∧
@@ -237,10 +237,10 @@ theorem main_theorem_nonvacuity_example :
   · simpa [Multiset.replicate_succ, Multiset.replicate_zero] using h1.2
   · simpa [Multiset.replicate_succ, Multiset.replicate_zero] using h2.2
 
-/-! ### 9. Conjecture 1 Over $\mathbb{C}$ (Standard Lean Axioms) -/
+/-! ### 9. Conjecture 1.2 Over $\mathbb{C}$ (Standard Lean Axioms) -/
 
 /-- Exact complex specialization of `LieAlgebra.SpecialLinearSemidirectKroneckerConjecture ℂ`,
-matching Kozlov's Conjecture 1 statement for $\mathfrak{sl}_n(\mathbb{C}) \ltimes
+matching Kozlov's Conjecture 1.2 statement for $\mathfrak{sl}_n(\mathbb{C}) \ltimes
 (\mathbb{C}^n)^k$ in the intermediate-remainder regime $k < n$, $n = kd + r$, $1 < r < k - 1$. -/
 theorem conjecture_one_iff :
     LieAlgebra.SpecialLinearSemidirectKroneckerConjecture ℂ ↔
@@ -254,7 +254,7 @@ theorem conjecture_one_iff :
               Multiset.replicate (ind - half % ind) (2 * (half / ind) - 1), 0⟩ :=
   LieAlgebra.specialLinearSemidirectKroneckerConjecture_iff ℂ
 
-/-- Assuming Conjecture 1 over $\mathbb{C}$, `SemidirectSl n k` is of Kronecker type in the
+/-- Assuming Conjecture 1.2 over $\mathbb{C}$, `SemidirectSl n k` is of Kronecker type in the
 intermediate-remainder regime `k < n`, `n = k * d + r`, `1 < r < k - 1`.
 Proved under standard Lean axioms. -/
 theorem conjecture_one_implies_isKroneckerType
@@ -263,8 +263,8 @@ theorem conjecture_one_implies_isKroneckerType
     LieAlgebra.IsKroneckerType ℂ (SemidirectSl n k) :=
   LieAlgebra.isKroneckerType_specialLinearSemidirect_of_conjecture ℂ hconj hkn hn hr1 hrk
 
-/-- Block-count consistency for Conjecture 1 over $\mathbb{C}$: the total number of Kronecker
-blocks in Conjecture 1 equals `k * r - r ^ 2 + 1`. Proved under standard Lean axioms. -/
+/-- Block-count consistency for Conjecture 1.2 over $\mathbb{C}$: the total number of Kronecker
+blocks in Conjecture 1.2 equals `k * r - r ^ 2 + 1`. Proved under standard Lean axioms. -/
 theorem conjecture_one_block_count {n k r : ℕ} (hr1 : 1 < r) (hrk : r < k - 1) :
     let ind := k * r - r ^ 2 + 1
     let half := (Module.finrank ℂ (SemidirectSl n k) + ind) / 2
@@ -272,7 +272,7 @@ theorem conjecture_one_block_count {n k r : ℕ} (hr1 : 1 < r) (hrk : r < k - 1)
       Multiset.replicate (ind - half % ind) (2 * (half / ind) - 1)).card = ind :=
   LieAlgebra.card_conjectureBlocks_specialLinearSemidirect ℂ hr1 hrk
 
-/-- Dimension-sum consistency for Conjecture 1 over $\mathbb{C}$: the sizes of the conjectured
+/-- Dimension-sum consistency for Conjecture 1.2 over $\mathbb{C}$: the sizes of the conjectured
 Kronecker blocks sum to `Module.finrank ℂ (SemidirectSl n k)`.
 Proved under standard Lean axioms. -/
 theorem conjecture_one_block_sum {n k d r : ℕ}
@@ -285,8 +285,8 @@ theorem conjecture_one_block_sum {n k d r : ℕ}
       Module.finrank ℂ g :=
   LieAlgebra.sum_conjectureBlocks_specialLinearSemidirect ℂ hkn hn hr1 hrk
 
-/-- Non-vacuity witness for Conjecture 1 at `(n, k, d, r) = (6, 4, 1, 2)`: the hypotheses of
-Conjecture 1 are jointly inhabited, yielding dimension `59`, index `5`, two blocks of size `13`,
+/-- Non-vacuity witness for Conjecture 1.2 at `(n, k, d, r) = (6, 4, 1, 2)`: the hypotheses of
+Conjecture 1.2 are jointly inhabited, yielding dimension `59`, index `5`, two blocks of size `13`,
 and three blocks of size `11` (`2 * 13 + 3 * 11 = 59`). Proved under standard Lean axioms. -/
 theorem conjecture_one_nonempty_witness
     (hconj : LieAlgebra.SpecialLinearSemidirectKroneckerConjecture ℂ) :

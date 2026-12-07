@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gleb Smirnov,
-   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v1),
+   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v2),
    https://arxiv.org/abs/2408.06166. Original paper copyright (c) 2024 Gleb Smirnov,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import TauCeti.Probability.Distributions.Gaussian.Periodization
 
 This module formalizes the one-dimensional discrete-step Markov chain on `ℝ` preserving the
 standard normal distribution $N(0, 1)$ in Section 5 (`\label{generator}`) of Gleb Smirnov,
-*Detecting adversarial attacks on random samples* (`arXiv:2408.06166v1`).
+*Detecting adversarial attacks on random samples* (`arXiv:2408.06166v2`).
 
 Given step size $a > 0$, we construct the stay probability $\gamma_a(x)$ (`stayProb a x`), the
 upward-step probability $\varphi_a(x)$ (`stepUpProb a x`), and the downward-step probability
@@ -53,7 +53,7 @@ preserving `gaussianReal 0 1`.
 
 Corresponds to Section 5 (`\label{generator}`, lines 576–605 and 666–734), including Equations
 (`\label{stationary}`, `\label{int_gamma}`, `\label{positive}`, `\label{nozero}`), of
-`main.tex` (`arXiv:2408.06166v1`).
+`main.tex` (`arXiv:2408.06166v2`).
 -/
 
 public section

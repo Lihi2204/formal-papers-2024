@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Miklós Bóna and Boris Pittel,
 "Counting pairs of cycles whose product is a permutation with restricted cycle lengths",
-arXiv:2407.10024 (v1), https://arxiv.org/abs/2407.10024. Original paper copyright (c) 2024
+arXiv:2407.10024 (v3), https://arxiv.org/abs/2407.10024. Original paper copyright (c) 2024
 Miklós Bóna, Boris Pittel, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import PaperLib.Combinatorics.PlanePermutation.Basic
 # Christie's Block-Interchange Distance Theorem and Separation from Block Transpositions
 
 This module formalizes Section 4 of Miklós Bóna and Boris Pittel, *Counting pairs of cycles whose
-product is a permutation with restricted cycle lengths* (`arXiv:2407.10024v1`):
+product is a permutation with restricted cycle lengths* (`arXiv:2407.10024v3`):
 
 1. **Lower bound on block-interchange sorting distance**: each block interchange changes
    $\nu(C(u))$ by at most $2$, yielding $N + 1 \le \nu(C(u)) + 2 \, \mathrm{bid}(u)$.

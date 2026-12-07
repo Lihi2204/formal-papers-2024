@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Slavomír Hanzely, Farshed Abdukhakimov,
    Martin Takáč, "Newton Method Revisited: Global Convergence Rates up to $\mathcal
    {O}\left(k^{-3} \right)$ for Stepsize Schedules and Linesearch Procedures", arXiv:2405.18926
-   (v1), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 Universal stepsize backtracking procedure (`UN`), inner-loop termination under local-norm Hölder
 smoothness, adaptive regularization upper bounds against the universal smoothness functional,
 total oracle-call complexity, and global convergence rate guarantees on `EuclideanSpace ℝ (Fin d)`
-(`UN.tex`, `arXiv:2405.18926v1`).
+(`UN.tex`, `arXiv:2405.18926v2`).
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ total oracle-call complexity, and global convergence rate guarantees on `Euclide
 
 ## Source correspondence
 
-- `UN.tex` (`arXiv:2405.18926v1`):
+- `UN.tex` (`arXiv:2405.18926v2`):
   - Algorithm 2 (`\label{alg:un}`, lines 594–616): `unTheta`, `unStepsize`, `unCandidate`,
     `unAccepts`, `unInnerSteps`, `unStepPair`, `unRun`, `unSeq`, `unSigmaSeq`, `unStepCount`,
     `unTotalCalls`, `IsLocalHolderSmoothQ.exists_unInnerSteps`.
@@ -79,7 +79,7 @@ total oracle-call complexity, and global convergence rate guarantees on `Euclide
 
 - **Conflation of the backtracking factor `c > 1` with the Hessian-change parameter `γ > 0` in
   `\label{alg:un}`, and `\label{th:global_universal}` (`UN.tex`, lines 597,
-  640, 649, and 1830–1844, `arXiv:2405.18926v1`)**:
+  640, 649, and 1830–1844, `arXiv:2405.18926v2`)**:
   The macro `\cbound` (`= γ`) denotes both the Hessian-stability lower bound `γ > 0` in
   `\label{def:cbound}` (typically `γ ∈ (0, 1]`, e.g. `γ = μ / L`) and the multiplicative
   backtracking factor `> 1` in `\label{alg:un}` (written `c` in `\log_c` at lines 640 and
@@ -91,7 +91,7 @@ total oracle-call complexity, and global convergence rate guarantees on `Euclide
   Separating `c` and `γ` and propagating `γ⁻¹` from `\label{le:one_step_to_rate}` replaces
   `4 γ^2 (q - 1)` in `\label{th:global_universal}` (line 649) by `4 c γ⁻¹ (q - 1)`.
 - **Omitted initialization bound `0 < σ₀ ≤ H(x^0)` in the statement of `\label{th:global_universal}`
-  (`UN.tex`, lines 644–652, `arXiv:2405.18926v1`)**:
+  (`UN.tex`, lines 644–652, `arXiv:2405.18926v2`)**:
   `\label{alg:un}` allows arbitrary `σ₀`, whereas the proof of `\label{th:global_universal}`
   (lines 1858–1862) relies on `θ_{k, j_k} ≤ c * (9 M_q)^{1/(q-1)} g_k^{(q-2)/(q-1)}`, which at
   `j_k = 0` requires the upper bound `σ_k ≤ H(x^{k-1})` from `\label{le:universal}` and hence

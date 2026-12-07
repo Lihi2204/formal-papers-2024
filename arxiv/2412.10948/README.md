@@ -1,9 +1,11 @@
-# Formalization of *Generative Modeling with Diffusion* (`arXiv:2412.10948v1`)
+# Formalization of *Generative Modeling with Diffusion* (`arXiv:2412.10948v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies identified in the compiled LaTeX source
-`main.tex` (`arXiv:2412.10948v1`), together with compiling
+`main.tex` (`arXiv:2412.10948v2`), together with compiling
 counterexamples and amended statements in `Papers/arxiv-2412.10948/TimeDiscretization.lean`.
 
 ### 1. Appendix B, Algorithm 3 (Time Discretization, lines 467–478): Step-Size Inversion Formula
@@ -63,7 +65,7 @@ counterexamples and amended statements in `Papers/arxiv-2412.10948/TimeDiscretiz
 - **Title**: *Generative Modeling with Diffusion*
 - **Author(s)**: Justin Le
 - **Copyright**: Copyright © 2025 Justin Le (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.10948 (`arXiv:2412.10948v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2412.10948 (`arXiv:2412.10948v2`); arXiv stat.ML (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -71,7 +73,7 @@ counterexamples and amended statements in `Papers/arxiv-2412.10948/TimeDiscretiz
 ## Overview & Scope
 
 This directory formalizes the mathematical results, constructions, and algorithms of Justin Le,
-*"Generative Modeling with Diffusion"* (`arXiv:2412.10948v1`), entirely under standard Lean axioms
+*"Generative Modeling with Diffusion"* (`arXiv:2412.10948v2`), entirely under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero extra axioms.
 
 - **Formalized mathematical content**:

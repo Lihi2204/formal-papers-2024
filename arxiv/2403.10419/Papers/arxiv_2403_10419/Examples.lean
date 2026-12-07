@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J.M. Aldaz, H. Render, "Fischer
-   decompositions for entire functions of sufficiently low order", arXiv:2403.10419v1,
+   decompositions for entire functions of sufficiently low order", arXiv:2403.10419v3,
    https://arxiv.org/abs/2403.10419, DOI: https://doi.org/10.1016/j.jmaa.2024.129201. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ This module provides:
 1. A formal counterexample (`prop_cond2_literal_counterexample`) to the literal all-`m ≥ 1`
    universal-constant statement of `Proposition` `\label{cond2}` in Section 4 of J. M. Aldaz and
    H. Render, *"Fischer decompositions for entire functions of sufficiently low order"*
-   (`arXiv:2403.10419v1`, `AlRe6UniquenessJMAA.tex`, lines 558--564),
+   (`arXiv:2403.10419v3`, `AlRe6UniquenessJMAA.tex`, lines 558--564),
    complementing `Complex.fischerNorm_homogTaylorMvPoly_eventually_le_stirling`
    and `Complex.exists_pos_fischerNorm_homogTaylorMvPoly_le_stirling`.
 2. Concrete two-variable (`d = 2`) intended-domain witnesses establishing joint satisfiability and
@@ -51,7 +51,7 @@ This module provides:
 
 ## Source correspondence
 
-In `AlRe6UniquenessJMAA.tex` (`arXiv:2403.10419v1`):
+In `AlRe6UniquenessJMAA.tex` (`arXiv:2403.10419v3`):
 
 * `Proposition` `\label{cond2}` (lines 558--564): `prop_cond2_literal_counterexample`.
 * `Theorem` `\label{main}` (lines 432--450) and `Theorem` `\label{mainSp}` (lines 144--150):

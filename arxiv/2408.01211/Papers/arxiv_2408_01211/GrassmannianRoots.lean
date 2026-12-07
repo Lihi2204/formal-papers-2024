@@ -22,7 +22,7 @@ import TauCeti.GroupTheory.Perm.SumCongr
 
 This file formalizes Theorem 1.4 (`\label{thr:Grassmanianqthpower}`, lines 99–106 and 531–538) of
 Stijn Cambie and Jun Yan, *"Descents and inversions in powers of permutations"*
-(`arXiv:2408.01211v1`).
+(`arXiv:2408.01211v2`).
 
 For every $k \ge 2$ and $n \ge 0$, the number of Grassmannian permutations $\pi \in \mathfrak{S}_n$
 with $\pi(1) \neq 1$, $\pi(n) \neq n$, and $\pi^k = \mathrm{id}$ equals the number of non-negative
@@ -47,7 +47,7 @@ $p \mid n$, and $0$ otherwise.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.01211v1`):
+- `main.tex` (`arXiv:2408.01211v2`):
   - Theorem 1.4 (`\label{thr:Grassmanianqthpower}`, lines 99–106 and 531–538):
     `rootToSol_injective`, `grassmannianRootEquivSol`, `card_grassmannianRoot_eq_card_solutions`,
     `card_grassmannianRoot_prime`.

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Shin Huang, Peter Just, Hanyun Yin,
    Krishna Narayanan, Ruihong Huang, Chao Tian, "OD-Stega: LLM-Based Relatively Secure
-   Steganography via Optimized Distributions", arXiv:2410.04328 (v1),
-   https://arxiv.org/abs/2410.04328v1. Original paper copyright (c) 2026 the author(s), licensed
+   Steganography via Optimized Distributions", arXiv:2410.04328 (v2),
+   https://arxiv.org/abs/2410.04328v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ Formalization of the Kullback–Leibler constrained maximum-entropy optimization
 closed-form temperature-scaling solution, monotonicity and intermediate-value solvability, KKT
 stationarity certificate, adaptive KL budget selection, and closed-endpoint boundary counterexample
 from *OD-Stega: LLM-Based Relatively Secure Steganography via Optimized Distributions*
-(`arXiv:2410.04328v1`).
+(`arXiv:2410.04328v2`).
 
 ## Main declarations
 
@@ -70,7 +70,7 @@ from *OD-Stega: LLM-Based Relatively Secure Steganography via Optimized Distribu
 
 ## Source correspondence
 
-In `ARR2025May_July.tex` (`arXiv:2410.04328v1`):
+In `ARR2025May_July.tex` (`arXiv:2410.04328v2`):
 - Section 3.1 (Eq. (1)–(5)): feasible set of the KL-constrained maximum-entropy program
   (`IsKLFeasible`).
 - Section 3.2: optimal temperature-scaled distribution (`klOptimalTemp`,
@@ -92,7 +92,7 @@ In `ARR2025May_July.tex` (`arXiv:2410.04328v1`):
 ## Formalization Notes
 
 1. **Closed upper endpoint $\delta = \delta_{\max}$ in temperature-scaling parameterization**
-   (`ARR2025May_July.tex`, `arXiv:2410.04328v1`, Theorem 1 `\label{thm:Pxvalue_KL}`, line 201,
+   (`ARR2025May_July.tex`, `arXiv:2410.04328v2`, Theorem 1 `\label{thm:Pxvalue_KL}`, line 201,
    and Lemma 1 `\label{lemma:ulargerthan0}`, line 230): the theorem and lemma state that for every
    $\delta \in [0, \delta_{\max}]$, there exists $T \ge 1$ such that the temperature-scaled
    distribution $Q^i(T)$ achieves $D_{\mathrm{KL}}(Q^i(T) \Vert P^i) = \delta$. When $P^i$ is
@@ -102,7 +102,7 @@ In `ARR2025May_July.tex` (`arXiv:2410.04328v1`):
    branch). Witnessed by `erratum_kl_closed_endpoint_counterexample` and resolved by restricting
    finite $T \ge 1$ to $[0, \delta_{\max})$ (`exists_tempScale_klDiv_eq`).
 2. **Closed lower endpoint $\delta = 0$ and normalization multiplier $\omega$ in Appendix C–D**
-   (`ARR2025May_July.tex`, `arXiv:2410.04328v1`, Appendix C KKT `Dual variables` display, line 575,
+   (`ARR2025May_July.tex`, `arXiv:2410.04328v2`, Appendix C KKT `Dual variables` display, line 575,
    and Appendix D, line 599): symmetrically, under $1 / T = u / (1 + u)$, the lower endpoint
    $\delta = 0$ corresponds to $T = 1$ ($u \to \infty$), so for non-uniform $P^i$ no finite
    $u \ge 0$ attains $D_{\mathrm{KL}} = 0$ (`not_exists_klTiltedOfU_klDiv_eq_zero`,

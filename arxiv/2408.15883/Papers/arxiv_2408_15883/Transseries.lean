@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Exponential Transseries Linearization and Resurgent Parameter Correspondence
 
 Formalizes the transseries analysis of the $m$-th order nonlinear Dyson-Schwinger anomalous
-dimension ODE from Section 4.2 of `arXiv:2408.15883v1` under standard Lean axioms:
+dimension ODE from Section 4.2 of `arXiv:2408.15883v3` under standard Lean axioms:
 
 1. **First-order $\sigma$-linearization over dual numbers**: models $\gamma(x) =
    \gamma_{\mathrm{formal}}(x) + \sigma \gamma_{\mathrm{trans}}(x) \pmod{\sigma^2}$ via
@@ -64,7 +64,7 @@ dimension ODE from Section 4.2 of `arXiv:2408.15883v1` under standard Lean axiom
 
 ## Source correspondence
 
-- `resurgent_tubings.tex` (`arXiv:2408.15883v1`):
+- `resurgent_tubings.tex` (`arXiv:2408.15883v3`):
   - `\label{sec trans}` & `\label{eq:trans}` (Section 4.2, lines 821–857):
     `nonlinearODEChain_dualPowerSeries_eq_X_iff`, `realPointingOp_expTransAnsatz`,
     `constantCoeff_conjODEChain`, `eq_transseriesAlpha_and_beta_of_conjODEChain_eq_zero`,

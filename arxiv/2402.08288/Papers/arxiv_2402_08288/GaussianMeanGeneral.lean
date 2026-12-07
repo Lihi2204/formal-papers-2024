@@ -13,7 +13,6 @@ module
 
 public import Papers.arxiv_2402_08288.Defs
 public import Papers.arxiv_2402_08288.GaussianMeanAux
-public import Papers.arxiv_2402_08288.LowerBoundMinimax
 
 import PaperLib.InformationTheory.KullbackLeibler.BinaryJeffreys
 import PaperLib.InformationTheory.KullbackLeibler.MultivariateGaussian
@@ -45,7 +44,7 @@ Mendelson (`arXiv:2402.08288`):
   Euclidean ball `3 √(Tr(Σ)/N) B_2^d`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory InformationTheory Matrix Set
 open scoped RealInnerProductSpace BigOperators ENNReal NNReal MatrixOrder Pointwise
@@ -645,14 +644,14 @@ private lemma lower_bound_gaussian_mean_dir_term {d N : ℕ} (hN : 1 ≤ N)
     (hT_ne : T.Nonempty) (hT_bdd : Bornology.IsBounded T) (hT_sym : ∀ t ∈ T, -t ∈ T)
     (φ : (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ → EuclideanSpace ℝ (Fin d))
     {δ rstar : ℝ} (hδ0 : 0 < δ) (hδ4 : δ < 1 / 4)
-    (hφ : ∀ δ', 0 < δ' → δ' < 1 / 4 → Measurable fun x ↦ φ x δ')
-    (h_est : ∀ (μ : EuclideanSpace ℝ (Fin d)) (δ' : ℝ), 0 < δ' → δ' < 1 / 4 →
+    (hφ : Measurable fun x ↦ φ x δ)
+    (h_est : ∀ μ : EuclideanSpace ℝ (Fin d),
       (Measure.pi fun _ : Fin N ↦ multivariateGaussian μ S).real
-        {x | rstar ≤ supportNorm T (φ x δ' - μ)} ≤ δ')
+        {x | rstar ≤ supportNorm T (φ x δ - μ)} ≤ δ)
     {t : EuclideanSpace ℝ (Fin d)} (ht : t ∈ T) :
-    (1 / 2) * Real.sqrt (quadForm S t) * Real.sqrt (Real.log (1 / δ) / (N : ℝ)) ≤ rstar := by
+    (1 / 4) * Real.sqrt (quadForm S t) * Real.sqrt (Real.log (1 / δ) / (N : ℝ)) ≤ rstar := by
   have hr_nn : 0 ≤ rstar :=
-    rstar_nonneg_of_risk_lt_one hT_ne hT_bdd hT_sym φ (by linarith) (h_est 0 δ hδ0 hδ4)
+    rstar_nonneg_of_risk_lt_one hT_ne hT_bdd hT_sym φ (by linarith) (h_est 0)
   by_cases hq0 : quadForm S t ≤ 0
   · have hsq : Real.sqrt (quadForm S t) = 0 := Real.sqrt_eq_zero'.mpr hq0
     rw [hsq, mul_zero, zero_mul]
@@ -682,17 +681,13 @@ private lemma lower_bound_gaussian_mean_dir_term {d N : ℕ} (hN : 1 ≤ N)
     have hv_norm : ‖v‖ = 1 := by
       rw [norm_smul, Real.norm_of_nonneg (by positivity), one_div,
         inv_mul_cancel₀ hAt_pos.ne']
-    set δ' : ℝ := min δ (1 / 32)
-    have hδ'_pos : 0 < δ' := lt_min hδ0 (by norm_num)
-    have hδ'_le_δ : δ' ≤ δ := min_le_left _ _
-    have hδ'_lt4 : δ' < 1 / 4 := lt_of_le_of_lt (min_le_right _ _) (by norm_num)
-    have hδ'_le32 : δ' ≤ 1 / 32 := min_le_right _ _
-    have hlog'_pos : 0 < Real.log (1 / δ') := by
+    have hlog_pos : 0 < Real.log (1 / δ) := by
       refine Real.log_pos ?_
-      rw [lt_div_iff₀ hδ'_pos]
+      rw [lt_div_iff₀ hδ0]
       linarith
-    set α : ℝ := Real.sqrt (Real.log (1 / δ') / ((N : ℝ) * quadForm S t))
-    have hα_pos : 0 < α := Real.sqrt_pos.mpr (div_pos hlog'_pos (mul_pos hN_pos hq0))
+    set α : ℝ := Real.sqrt ((1 / 4) * Real.log (1 / δ) / ((N : ℝ) * quadForm S t))
+    have hα_pos : 0 < α := Real.sqrt_pos.mpr (div_pos (mul_pos (by norm_num) hlog_pos)
+      (mul_pos hN_pos hq0))
     set μ₁ : EuclideanSpace ℝ (Fin d) := (α * ‖A.toEuclideanLin t‖) • (A.toEuclideanLin v)
     have hμ₁_eq : μ₁ = α • (S.toEuclideanLin t) := by
       have hAv : A.toEuclideanLin v = (1 / ‖A.toEuclideanLin t‖) • (S.toEuclideanLin t) := by
@@ -711,30 +706,24 @@ private lemma lower_bound_gaussian_mean_dir_term {d N : ℕ} (hN : 1 ≤ N)
       rw [inner_smul_right, ← quadForm_def] at h1
       exact h1
     have hrate_eq : α * quadForm S t =
-        Real.sqrt (quadForm S t) * Real.sqrt (Real.log (1 / δ') / (N : ℝ)) := by
+        (1 / 2) * Real.sqrt (quadForm S t) * Real.sqrt (Real.log (1 / δ) / (N : ℝ)) := by
       simp only [α]
-      rw [show Real.log (1 / δ') / ((N : ℝ) * quadForm S t) =
-        (Real.log (1 / δ') / (N : ℝ)) / quadForm S t by ring,
-        Real.sqrt_div (by positivity)]
+      rw [show (1 / 4) * Real.log (1 / δ) / ((N : ℝ) * quadForm S t) =
+          (1 / 4) * (Real.log (1 / δ) / (N : ℝ)) / quadForm S t by ring,
+        Real.sqrt_div (by positivity), Real.sqrt_mul (by norm_num),
+        show (1 / 4 : ℝ) = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
       have hsq : Real.sqrt (quadForm S t) * Real.sqrt (quadForm S t) = quadForm S t :=
         Real.mul_self_sqrt hq0.le
       have hpos : Real.sqrt (quadForm S t) ≠ 0 := (Real.sqrt_pos.mpr hq0).ne'
-      calc Real.sqrt (Real.log (1 / δ') / (N : ℝ)) / Real.sqrt (quadForm S t) * quadForm S t
-          = Real.sqrt (Real.log (1 / δ') / (N : ℝ)) / Real.sqrt (quadForm S t) *
+      calc (1 / 2) * Real.sqrt (Real.log (1 / δ) / (N : ℝ)) / Real.sqrt (quadForm S t) *
+            quadForm S t
+          = (1 / 2) * Real.sqrt (Real.log (1 / δ) / (N : ℝ)) / Real.sqrt (quadForm S t) *
               (Real.sqrt (quadForm S t) * Real.sqrt (quadForm S t)) := by rw [hsq]
-        _ = Real.sqrt (Real.log (1 / δ') / (N : ℝ)) * Real.sqrt (quadForm S t) := by
-            rw [← mul_assoc, div_mul_cancel₀ _ hpos]
-        _ = Real.sqrt (quadForm S t) * Real.sqrt (Real.log (1 / δ') / (N : ℝ)) := mul_comm _ _
-    have hlog_mono : Real.log (1 / δ) ≤ Real.log (1 / δ') := by
-      refine Real.log_le_log (one_div_pos.mpr hδ0) ?_
-      exact one_div_le_one_div_of_le hδ'_pos hδ'_le_δ
-    have hbound_le : Real.sqrt (quadForm S t) * Real.sqrt (Real.log (1 / δ) / (N : ℝ)) ≤
-        supportNorm T (μ₁ - 0) := by
-      calc Real.sqrt (quadForm S t) * Real.sqrt (Real.log (1 / δ) / (N : ℝ))
-          ≤ Real.sqrt (quadForm S t) * Real.sqrt (Real.log (1 / δ') / (N : ℝ)) := by
-            gcongr
-        _ = α * quadForm S t := hrate_eq.symm
-        _ ≤ supportNorm T (μ₁ - 0) := hsep_ge
+        _ = (1 / 2) * Real.sqrt (quadForm S t) * Real.sqrt (Real.log (1 / δ) / (N : ℝ)) := by
+            field_simp [hpos]
+    have hbound_le : (1 / 2) * Real.sqrt (quadForm S t) * Real.sqrt (Real.log (1 / δ) / (N : ℝ)) ≤
+        supportNorm T (μ₁ - 0) :=
+      hrate_eq.symm.le.trans hsep_ge
     by_contra hlt_r
     push Not at hlt_r
     have h2r_lt_sep : 2 * rstar < supportNorm T (μ₁ - 0) := by linarith
@@ -773,22 +762,21 @@ private lemma lower_bound_gaussian_mean_dir_term {d N : ℕ} (hN : 1 ≤ N)
     have hmeas_sup : Measurable (supportNorm T) :=
       (lipschitzWith_supportNorm_of_subset_closedBall (le_max_left 0 R) hsub).continuous.measurable
     let E₀ : Set (Fin N → EuclideanSpace ℝ (Fin d)) :=
-      {x | supportNorm T (φ x δ' - 0) < rstar}
+      {x | supportNorm T (φ x δ - 0) < rstar}
     have hE₀_meas : MeasurableSet E₀ :=
-      measurableSet_lt (hmeas_sup.comp ((hφ δ' hδ'_pos hδ'_lt4).sub measurable_const))
-        measurable_const
-    have hE₀_compl : E₀ᶜ = {x | rstar ≤ supportNorm T (φ x δ' - 0)} := by
+      measurableSet_lt (hmeas_sup.comp (hφ.sub measurable_const)) measurable_const
+    have hE₀_compl : E₀ᶜ = {x | rstar ≤ supportNorm T (φ x δ - 0)} := by
       ext x; simp [E₀, not_lt]
-    have hE₀_sub : E₀ ⊆ {x | rstar ≤ supportNorm T (φ x δ' - μ₁)} := by
+    have hE₀_sub : E₀ ⊆ {x | rstar ≤ supportNorm T (φ x δ - μ₁)} := by
       intro x hx
       simp only [E₀, Set.mem_ofPred_eq] at hx ⊢
       have htri : supportNorm T (μ₁ - 0) ≤
-          supportNorm T (μ₁ - φ x δ') + supportNorm T (φ x δ' - 0) := by
-        have heq : μ₁ - 0 = (μ₁ - φ x δ') + (φ x δ' - 0) := by abel
+          supportNorm T (μ₁ - φ x δ) + supportNorm T (φ x δ - 0) := by
+        have heq : μ₁ - 0 = (μ₁ - φ x δ) + (φ x δ - 0) := by abel
         rw [heq]
         exact supportNorm_add_le hT_ne hT_bdd _ _
-      have hsym : supportNorm T (μ₁ - φ x δ') = supportNorm T (φ x δ' - μ₁) := by
-        rw [← supportNorm_neg_of_symm hT_sym (φ x δ' - μ₁)]
+      have hsym : supportNorm T (μ₁ - φ x δ) = supportNorm T (φ x δ - μ₁) := by
+        rw [← supportNorm_neg_of_symm hT_sym (φ x δ - μ₁)]
         congr 1; abel
       rw [hsym] at htri
       linarith
@@ -798,7 +786,7 @@ private lemma lower_bound_gaussian_mean_dir_term {d N : ℕ} (hN : 1 ≤ N)
     have hkl_pi_fin : klDiv Q₁ Q₀ ≠ ∞ := by
       rw [klDiv_pi_const]
       exact ENNReal.mul_ne_top (ENNReal.natCast_ne_top _) hkl_same
-    have hkl_val : (klDiv Q₁ Q₀).toReal = (1 / 2) * Real.log (1 / δ') := by
+    have hkl_val : (klDiv Q₁ Q₀).toReal = (1 / 8) * Real.log (1 / δ) := by
       rw [klDiv_pi_const, ENNReal.toReal_mul, ENNReal.toReal_natCast, Fintype.card_fin,
         toReal_klDiv_multivariateGaussian_same_cov shift 0 Matrix.PosDef.one]
       have hone_inv : (1 : Matrix (Fin d) (Fin d) ℝ)⁻¹ = 1 := by simp
@@ -808,62 +796,73 @@ private lemma lower_bound_gaussian_mean_dir_term {d N : ℕ} (hN : 1 ≤ N)
         simp only [shift, norm_smul, Real.norm_of_nonneg (mul_nonneg hα_pos.le (norm_nonneg _)),
           hv_norm, mul_one, mul_pow, hAt_sq]
       rw [hshift_sq]
-      have hα_sq : α ^ 2 = Real.log (1 / δ') / ((N : ℝ) * quadForm S t) :=
+      have hα_sq : α ^ 2 = (1 / 4) * Real.log (1 / δ) / ((N : ℝ) * quadForm S t) :=
         Real.sq_sqrt (by positivity)
       rw [hα_sq]
       field_simp [hN_pos.ne', hq0.ne']
+      norm_num
     have hbh := one_sub_sqrt_one_sub_exp_le_measureReal_compl_add
       (μ := Q₁) (ν := Q₀) hkl_pi_fin (hΦ_meas hE₀_meas.compl)
-    have hQ₀_compl : Q₀.real (Φ ⁻¹' E₀)ᶜ = P₀.real {x | rstar ≤ supportNorm T (φ x δ' - 0)} := by
+    have hQ₀_compl : Q₀.real (Φ ⁻¹' E₀)ᶜ = P₀.real {x | rstar ≤ supportNorm T (φ x δ - 0)} := by
       have hpre_c : (Φ ⁻¹' E₀)ᶜ = Φ ⁻¹' E₀ᶜ := rfl
       rw [hpre_c, measureReal_def, ← Measure.map_apply hΦ_meas (hE₀_meas.compl), hQ₀_map,
         hE₀_compl, ← measureReal_def]
-    have hQ₁_ev : Q₁.real (Φ ⁻¹' E₀) ≤ P₁.real {x | rstar ≤ supportNorm T (φ x δ' - μ₁)} := by
+    have hQ₁_ev : Q₁.real (Φ ⁻¹' E₀) ≤ P₁.real {x | rstar ≤ supportNorm T (φ x δ - μ₁)} := by
       calc Q₁.real (Φ ⁻¹' E₀) = P₁.real E₀ := by
             rw [measureReal_def, ← Measure.map_apply hΦ_meas hE₀_meas, hQ₁_map, ← measureReal_def]
-        _ ≤ P₁.real {x | rstar ≤ supportNorm T (φ x δ' - μ₁)} := measureReal_mono hE₀_sub
-    have hsum_le : Q₁.real (Φ ⁻¹' E₀) + Q₀.real (Φ ⁻¹' E₀)ᶜ ≤ 2 * δ' := by
-      have h0 := h_est 0 δ' hδ'_pos hδ'_lt4
-      have h1 := hQ₁_ev.trans (h_est μ₁ δ' hδ'_pos hδ'_lt4)
+        _ ≤ P₁.real {x | rstar ≤ supportNorm T (φ x δ - μ₁)} := measureReal_mono hE₀_sub
+    have hsum_le : Q₁.real (Φ ⁻¹' E₀) + Q₀.real (Φ ⁻¹' E₀)ᶜ ≤ 2 * δ := by
+      have h0 := h_est 0
+      have h1 := hQ₁_ev.trans (h_est μ₁)
       linarith
-    have hlog4_lt : Real.log 4 < (1 / 2) * Real.log (1 / δ') := by
-      have h16 : (16 : ℝ) < 1 / δ' := by
-        rw [lt_div_iff₀ hδ'_pos]
-        linarith
-      have hlog16 : Real.log 16 < Real.log (1 / δ') := Real.log_lt_log (by norm_num) h16
-      have h16_eq : Real.log 16 = 2 * Real.log 4 := by
-        rw [show (16 : ℝ) = 4 ^ 2 by norm_num, Real.log_pow]
-        push_cast; ring
-      linarith
-    have hexp_gt : 4 * δ' < Real.exp (-(klDiv Q₁ Q₀).toReal) := by
-      rw [hkl_val]
-      have hle_log : (1 / 2) * Real.log (1 / δ') < Real.log (1 / (4 * δ')) := by
-        have h4δ : (4 * δ' : ℝ) ≠ 0 := by positivity
-        have h1 : Real.log (1 / (4 * δ')) = Real.log (1 / δ') - Real.log 4 := by
-          rw [Real.log_div one_ne_zero h4δ, Real.log_one, zero_sub,
-            Real.log_mul (by norm_num) hδ'_pos.ne', Real.log_div one_ne_zero hδ'_pos.ne',
-            Real.log_one, zero_sub]
-          ring
-        linarith
-      calc 4 * δ' = Real.exp (Real.log (4 * δ')) := (Real.exp_log (by positivity)).symm
-        _ = Real.exp (-Real.log (1 / (4 * δ'))) := by
-            have h4δ : (4 * δ' : ℝ) ≠ 0 := by positivity
-            rw [Real.log_div one_ne_zero h4δ, Real.log_one, zero_sub, neg_neg]
-        _ < Real.exp (-((1 / 2) * Real.log (1 / δ'))) :=
-            Real.exp_lt_exp.mpr (by linarith)
-    have hbh_gt : 2 * δ' < 1 - Real.sqrt (1 - Real.exp (-(klDiv Q₁ Q₀).toReal)) := by
+    have hbh_gt : 2 * δ < 1 - Real.sqrt (1 - Real.exp (-(klDiv Q₁ Q₀).toReal)) := by
       set y := Real.exp (-(klDiv Q₁ Q₀).toReal)
-      have hy_nn : 0 ≤ y := Real.exp_nonneg _
-      have hy_le1 : y ≤ 1 := by
-        rw [Real.exp_le_one_iff]
-        linarith [ENNReal.toReal_nonneg (a := klDiv Q₁ Q₀)]
-      have hsqrt_le : Real.sqrt (1 - y) ≤ 1 - y / 2 := by
-        have hsq : 1 - y ≤ (1 - y / 2) ^ 2 := by nlinarith
-        nlinarith [Real.sqrt_nonneg (1 - y), Real.sq_sqrt (by linarith : 0 ≤ 1 - y)]
+      have hy_pos : 0 < y := Real.exp_pos _
+      have hy_pow : y ^ 8 = δ := by
+        simp only [y, hkl_val]
+        rw [← Real.exp_nat_mul]
+        push_cast
+        have heq : (8 : ℝ) * -((1 / 8) * Real.log (1 / δ)) = Real.log δ := by
+          rw [Real.log_div one_ne_zero hδ0.ne', Real.log_one, zero_sub]
+          ring
+        rw [heq, Real.exp_log hδ0]
+      have hpow_lt : (4 * δ * (1 - δ)) ^ 8 < δ := by
+        have hnn_4d : 0 ≤ 4 * δ * (1 - δ) := mul_nonneg (by linarith) (by linarith)
+        by_cases hδ8 : δ ≤ 1 / 8
+        · have hle : 4 * δ * (1 - δ) ≤ 4 * δ := by
+            have hsq_nn : 0 ≤ 4 * δ ^ 2 := mul_nonneg (by norm_num) (sq_nonneg δ)
+            linarith [show 4 * δ * (1 - δ) = 4 * δ - 4 * δ ^ 2 by ring]
+          have hpow1 : (4 * δ * (1 - δ)) ^ 8 ≤ (4 * δ) ^ 8 :=
+            pow_le_pow_left₀ hnn_4d hle 8
+          have hpow2 : (4 * δ) ^ 8 = (65536 * δ ^ 7) * δ := by ring
+          have h7 : 65536 * δ ^ 7 ≤ 1 / 32 := by
+            have hle7 : δ ^ 7 ≤ (1 / 8 : ℝ) ^ 7 := pow_le_pow_left₀ hδ0.le hδ8 7
+            linarith
+          have hpow3 : (65536 * δ ^ 7) * δ ≤ (1 / 32) * δ :=
+            mul_le_mul_of_nonneg_right h7 hδ0.le
+          linarith
+        · push Not at hδ8
+          have h12 : (1 / 4 : ℝ) < (1 - 2 * δ) ^ 2 := by
+            calc (1 / 4 : ℝ) = (1 / 2) ^ 2 := by norm_num
+              _ < (1 - 2 * δ) ^ 2 := pow_lt_pow_left₀ (by linarith) (by norm_num) (by norm_num)
+          have hlt34 : 4 * δ * (1 - δ) < 3 / 4 := by
+            linarith [show 4 * δ * (1 - δ) = 1 - (1 - 2 * δ) ^ 2 by ring]
+          have hpow1 : (4 * δ * (1 - δ)) ^ 8 < (3 / 4 : ℝ) ^ 8 :=
+            pow_lt_pow_left₀ hlt34 hnn_4d (by norm_num)
+          have hpow2 : (3 / 4 : ℝ) ^ 8 < 1 / 8 := by norm_num
+          linarith
+      have h4_lt_y : 4 * δ * (1 - δ) < y := by
+        refine lt_of_pow_lt_pow_left₀ 8 hy_pos.le ?_
+        rwa [hy_pow]
+      have hsqrt_lt : Real.sqrt (1 - y) < 1 - 2 * δ := by
+        rw [Real.sqrt_lt' (by linarith)]
+        have hsq : (1 - 2 * δ) ^ 2 = 1 - 4 * δ * (1 - δ) := by ring
+        linarith
       linarith
     have hpre_eq1 : Q₁.real (Φ ⁻¹' E₀ᶜ)ᶜ = Q₁.real (Φ ⁻¹' E₀) := by
       rw [Set.preimage_compl, compl_compl]
-    have hpre_eq2 : Q₀.real (Φ ⁻¹' E₀ᶜ) = Q₀.real (Φ ⁻¹' E₀)ᶜ := rfl
+    have hpre_eq2 : Q₀.real (Φ ⁻¹' E₀ᶜ) = Q₀.real (Φ ⁻¹' E₀)ᶜ :=
+      congrArg Q₀.real Set.preimage_compl
     rw [hpre_eq1, hpre_eq2] at hbh
     linarith
 
@@ -875,19 +874,18 @@ theorem lower_bound_gaussian_mean_general_norm_pointwise {d N : ℕ} (hN : 1 ≤
     {T : Set (EuclideanSpace ℝ (Fin d))}
     (hT_ne : T.Nonempty) (hT_bdd : Bornology.IsBounded T) (hT_sym : ∀ t ∈ T, -t ∈ T)
     (φ : (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ → EuclideanSpace ℝ (Fin d))
-    {rstar : ℝ}
-    (hφ : ∀ δ, 0 < δ → δ < 1 / 4 → Measurable fun x ↦ φ x δ)
-    (h_est : ∀ (μ : EuclideanSpace ℝ (Fin d)) (δ : ℝ), 0 < δ → δ < 1 / 4 →
+    {rstar δ : ℝ} (hδ0 : 0 < δ) (hδ4 : δ < 1 / 4)
+    (hφ : Measurable fun x ↦ φ x δ)
+    (h_est : ∀ μ : EuclideanSpace ℝ (Fin d),
       (Measure.pi fun _ : Fin N ↦ multivariateGaussian μ S).real
         {x | rstar ≤ supportNorm T (φ x δ - μ)} ≤ δ)
-    {δ : ℝ} (hδ0 : 0 < δ) (hδ4 : δ < 1 / 4)
     {t : EuclideanSpace ℝ (Fin d)} (ht : t ∈ T) :
     gaussianMeanLowerConst *
       (Real.sqrt (quadForm S t) * Real.sqrt (Real.log (1 / δ) / (N : ℝ)) +
         (1 / Real.sqrt (N : ℝ)) * gaussianMeanWidth ((CFC.sqrt S).toEuclideanLin '' T)) ≤
       rstar := by
   have hr_nn : 0 ≤ rstar :=
-    rstar_nonneg_of_risk_lt_one hT_ne hT_bdd hT_sym φ (by linarith) (h_est 0 δ hδ0 hδ4)
+    rstar_nonneg_of_risk_lt_one hT_ne hT_bdd hT_sym φ (by linarith) (h_est 0)
   have h1 := lower_bound_gaussian_mean_dir_term hN hS hT_ne hT_bdd hT_sym φ hδ0 hδ4 hφ h_est ht
   set W := gaussianMeanWidth ((CFC.sqrt S).toEuclideanLin '' T)
   have h2 : (1 / (10 * Real.sqrt 2)) * ((1 / Real.sqrt (N : ℝ)) * W) ≤ rstar := by
@@ -905,9 +903,9 @@ theorem lower_bound_gaussian_mean_general_norm_pointwise {d N : ℕ} (hN : 1 ≤
               ∂(multivariateGaussian 0 ((1 / (N : ℝ)) • S))
             ≤ ∫ _μ, δ ∂(multivariateGaussian 0 ((1 / (N : ℝ)) • S)) := by
               refine integral_mono_of_nonneg (.of_forall fun _ ↦ measureReal_nonneg)
-                (integrable_const δ) (.of_forall fun μ ↦ h_est μ δ hδ0 hδ4)
+                (integrable_const δ) (.of_forall fun μ ↦ h_est μ)
           _ = δ := by simp
-      have hand := prior_anderson_supportNorm_le hN hS hT_bdd hT_sym φ hδ4 (hφ δ hδ0 hδ4) hint_le
+      have hand := prior_anderson_supportNorm_le hN hS hT_bdd hT_sym φ hδ4 hφ hint_le
       have hN_pos : (0 : ℝ) < N := by exact_mod_cast hN
       have htail := tail_supportNorm_multivariateGaussian_gt hS hT_ne hT_bdd hT_sym
         (hW0 : 0 < gaussianMeanWidth ((CFC.sqrt S).toEuclideanLin '' T))
@@ -946,12 +944,12 @@ theorem lower_bound_gaussian_mean_general_norm_pointwise {d N : ℕ} (hN : 1 ≤
     have hsqrt2_ge1 : 1 ≤ Real.sqrt 2 := by
       rw [← Real.sqrt_one]
       exact Real.sqrt_le_sqrt (by norm_num)
-    have hconst : (1 / (20 * Real.sqrt 2) : ℝ) ≤ 1 / 4 := by
+    have hconst : (1 / (20 * Real.sqrt 2) : ℝ) ≤ 1 / 8 := by
       rw [div_le_div_iff₀ (by positivity) (by norm_num)]
       linarith
     have hstep : (1 / (20 * Real.sqrt 2)) *
         (Real.sqrt (quadForm S t) * Real.sqrt (Real.log (1 / δ) / (N : ℝ))) ≤
-        (1 / 4) * (Real.sqrt (quadForm S t) * Real.sqrt (Real.log (1 / δ) / (N : ℝ))) :=
+        (1 / 8) * (Real.sqrt (quadForm S t) * Real.sqrt (Real.log (1 / δ) / (N : ℝ))) :=
       mul_le_mul_of_nonneg_right hconst hnn
     linarith
   have h2' : (1 / (20 * Real.sqrt 2)) * ((1 / Real.sqrt (N : ℝ)) * W) ≤ (1 / 2) * rstar := by
@@ -969,12 +967,11 @@ theorem lower_bound_gaussian_mean_general_norm {d N : ℕ} (hN : 1 ≤ N)
     {T : Set (EuclideanSpace ℝ (Fin d))}
     (hT_ne : T.Nonempty) (hT_bdd : Bornology.IsBounded T) (hT_sym : ∀ t ∈ T, -t ∈ T)
     (φ : (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ → EuclideanSpace ℝ (Fin d))
-    {rstar : ℝ}
-    (hφ : ∀ δ, 0 < δ → δ < 1 / 4 → Measurable fun x ↦ φ x δ)
-    (h_est : ∀ (μ : EuclideanSpace ℝ (Fin d)) (δ : ℝ), 0 < δ → δ < 1 / 4 →
+    {rstar δ : ℝ} (hδ0 : 0 < δ) (hδ4 : δ < 1 / 4)
+    (hφ : Measurable fun x ↦ φ x δ)
+    (h_est : ∀ μ : EuclideanSpace ℝ (Fin d),
       (Measure.pi fun _ : Fin N ↦ multivariateGaussian μ S).real
-        {x | rstar ≤ supportNorm T (φ x δ - μ)} ≤ δ)
-    {δ : ℝ} (hδ0 : 0 < δ) (hδ4 : δ < 1 / 4) :
+        {x | rstar ≤ supportNorm T (φ x δ - μ)} ≤ δ) :
     gaussianMeanLowerConst *
       (sSup ((fun t ↦ Real.sqrt (quadForm S t)) '' T) * Real.sqrt (Real.log (1 / δ) / (N : ℝ)) +
         (1 / Real.sqrt (N : ℝ)) * gaussianMeanWidth ((CFC.sqrt S).toEuclideanLin '' T)) ≤
@@ -994,7 +991,7 @@ theorem lower_bound_gaussian_mean_general_norm {d N : ℕ} (hN : 1 ≤ N)
     rintro _ ⟨t, ht, rfl⟩
     rw [le_div_iff₀ hsqrt_pos, le_sub_iff_add_le, le_div_iff₀' gaussianMeanLowerConst_pos]
     exact lower_bound_gaussian_mean_general_norm_pointwise hN hS hT_ne hT_bdd hT_sym
-      φ hφ h_est hδ0 hδ4 ht
+      φ hδ0 hδ4 hφ h_est ht
   rw [le_div_iff₀ hsqrt_pos, le_sub_iff_add_le,
     le_div_iff₀' gaussianMeanLowerConst_pos] at hsup_le
   exact hsup_le

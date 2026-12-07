@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gobinda Rakshit, Shashank K. Shukla, Akshay
    S. Rane, "A note on improvement by iteration for the approximate solutions of second kind
-   Fredholm integral equations with Green's kernels", arXiv:2406.12343v1,
+   Fredholm integral equations with Green's kernels", arXiv:2406.12343v2,
    https://arxiv.org/abs/2406.12343, DOI: https://doi.org/10.1007/s41478-025-00882-0. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 # Zero-Degree Iterated Superconvergence on `[0, 1]`
 
 This module completes the `r = 0` (piecewise-constant midpoint collocation) case of Proposition 3
-(`\label{p3}`, lines 695--758) of Rakshit, Shukla, and Rane (`arXiv:2406.12343v1`): for any
+(`\label{p3}`, lines 695--758) of Rakshit, Shukla, and Rane (`arXiv:2406.12343v2`): for any
 $C^\alpha$ Green's function type kernel `(κ₁, κ₂)` with `3 ≤ α` and any $x \in C^2([0, 1])$,
 $$\lVert K (I - P_{n, 0}) K (I - P_{n, 0}) x \rVert_\infty \le
   22 C_{1,3}^2 \lVert x \rVert_{2, \infty} h^4 = O(h^4).$$
@@ -47,7 +47,7 @@ All declarations below belong to `namespace Papers.arxiv_2406_12343`:
 
 ## Source correspondence
 
-* `GR-AR-SS_F.tex` (`arXiv:2406.12343v1`), Section 3:
+* `GR-AR-SS_F.tex` (`arXiv:2406.12343v2`), Section 3:
   - `\label{p3}` (lines 695--758): iterated smoothing bound $K (I - P_n) K (I - P_n) x = O(h^4)$
     for $r = 0$ and $x \in C^2([0, 1])$, and unified statement across $r \ge 0$.
 

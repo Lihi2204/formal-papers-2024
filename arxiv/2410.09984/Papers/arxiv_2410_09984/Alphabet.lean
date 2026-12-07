@@ -2,7 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Itzhaki, "Asymptotically Optimal
-   Representation of Palindromic Structure", arXiv:2410.09984, https://arxiv.org/abs/2410.09984.
+   Representation of Palindromic Structure", arXiv:2410.09984v3,
+   https://arxiv.org/abs/2410.09984v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +26,7 @@ import Mathlib.Tactic.Linarith
 Formalization of Section 4 (`Properties of Palindromic Arrays`, `main.tex:357-446`) together with
 Lemma 3.2 (`l:logalpha`, `main.tex:272-274`) and Corollary 3.3 (`main.tex:278-280`) of
 Michael Itzhaki, *Asymptotically Optimal Representation of Palindromic Structure*
-(`arXiv:2410.09984`).
+(`arXiv:2410.09984v3`).
 
 ## Main definitions
 
@@ -668,6 +669,12 @@ def IsMinPalBefore {α : Type*} (T : List α) (a : α) (p : List α) : Prop :=
   p.Palindrome ∧ ([a] ++ p <:+ T) ∧
     ∀ q : List α, q.Palindrome → ([a] ++ q <:+ T) → p.length ≤ q.length
 
+theorem isMinPalBefore_iff {α : Type*} (T : List α) (a : α) (p : List α) :
+    IsMinPalBefore T a p ↔
+      p.Palindrome ∧ ([a] ++ p <:+ T) ∧
+        ∀ q : List α, q.Palindrome → ([a] ++ q <:+ T) → p.length ≤ q.length :=
+  Iff.rfl
+
 /-- **Lemma 4.5** (`l:expo`, `main.tex:406-408`): if `p₁` is a shortest palindrome preceded by `a₁`
 as a suffix of `T`, and `p₂` is any strictly longer palindromic suffix of `T`, then
 `2 * p₁.length < p₂.length`. -/
@@ -1068,6 +1075,9 @@ theorem pal_struc {α : Type*} [DecidableEq α] (w : List α) :
 characters to reconstruct (Corollary 4.2, `main.tex:378-389`). -/
 def ipf (k : ℕ) : ℕ :=
   if k = 1 then 1 else 2 ^ (k - 2) + 1
+
+theorem ipf_eq (k : ℕ) : ipf k = if k = 1 then 1 else 2 ^ (k - 2) + 1 := by
+  rw [ipf]
 
 /-- **Corollary 4.2 (Lower bound)**: every string whose Manacher array requires at least `k ≥ 1`
 distinct characters has length at least `ipf k`. -/

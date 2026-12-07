@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongze Cai, Hansheng Jiang, Xiaocheng Li,
-   "Out-of-distribution Robust Optimization", arXiv:2410.14899v1,
+   "Out-of-distribution Robust Optimization", arXiv:2410.14899v3,
    https://arxiv.org/abs/2410.14899. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,7 +53,7 @@ derivations for label shift.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2410.14899v1`):
+From `main.tex` (`arXiv:2410.14899v3`):
 - Section 3.3 Covariate Shift (`main.tex:411-420`): `oracleClassProb`,
   `oracleClassProb_odds_eq_ratio`, `equalPriorPool_posterior_eq`, `classifierOddsEst`,
   `classifierOddsEst_oracle_eq_densityRatio`.

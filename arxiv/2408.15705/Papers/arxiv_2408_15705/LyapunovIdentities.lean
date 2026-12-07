@@ -30,7 +30,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 This module establishes the time-derivative identities for `lyapunovV1`, `lyapunovV2`, and
 `exp (lam * t) * lyapunovFunctional` along classical inhomogeneous solutions of the delayed
-Hirota–Satsuma system (`arXiv:2408.15705v1`, Section 3.1, `main.tex:550–582`), and extends both the
+Hirota–Satsuma system (`arXiv:2408.15705v2`, Section 3.1, `main.tex:550–582`), and extends both the
 `V₁` Morawetz identity and the exponentially weighted Lyapunov inequality to all mild data
 `(U₀, f) ∈ H × L¹(0, T; X₀)` by dense-range continuity:
 
@@ -47,7 +47,7 @@ Hirota–Satsuma system (`arXiv:2408.15705v1`, Section 3.1, `main.tex:550–582`
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.15705v1`):
+* `main.tex` (`arXiv:2408.15705v2`):
   * Section 3.1, Lyapunov derivative calculations (`main.tex:550–582`).
 
 ## Formalization notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taichiro Takagi, "A polynomial bosonic form
    of statistical configuration sums and the odd/even minimal excludant in integer partitions",
-   arXiv:2412.19503 (v2), https://arxiv.org/abs/2412.19503, DOI:
+   arXiv:2412.19503 (v4), https://arxiv.org/abs/2412.19503, DOI:
    https://doi.org/10.1007/s00026-025-00792-9. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import Papers.arxiv_2412_19503.WarnaarBranching
 Formalization of the complex analytic (`‖q‖ < 1`) spinon and character specializations of
 Appendix B (`\label{secB}`, `\eqref{eq:2025jun20_1}`, `\eqref{eq:2025jun20_2}`, lines
 1745–1816) of Taichiro Takagi, *A polynomial bosonic form of statistical configuration sums and
-the odd/even minimal excludant in integer partitions* (`arXiv:2412.19503v2`,
+the odd/even minimal excludant in integer partitions* (`arXiv:2412.19503v4`,
 `takagi2024_2_revised_eps.tex`), under standard Lean axioms.
 
 ## Main declarations
@@ -50,7 +50,7 @@ the odd/even minimal excludant in integer partitions* (`arXiv:2412.19503v2`,
 
 ## Source correspondence
 
-- `takagi2024_2_revised_eps.tex` (`arXiv:2412.19503v2`,
+- `takagi2024_2_revised_eps.tex` (`arXiv:2412.19503v4`,
   Appendix B `\label{secB}`):
   - Complex spinon character identities (`\eqref{eq:2025jun20_1}`, `\eqref{eq:2025jun20_2}`,
     lines 1745–1757 and 1808–1816): `branchingLambda0Complex_eq_tsum_spinon_pos`,

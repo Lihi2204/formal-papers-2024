@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Edith J. Zhang, James Scott, Qiang Du, Mason A. Porter,
-"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v8),
+"Ginzburg--Landau Functionals in the Large-Graph Limit", arXiv:2408.00422 (v2),
 https://arxiv.org/abs/2408.00422. Original paper copyright (c) 2025 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ import Papers.arxiv_2408_00422.ValadierBinary
 # Limit (2): Large-Graph Total Variation Limit `TV^{W_n} →_Γ TV^W`
 
 This module formalizes Section 5.2 ("Limit (2): TV^{W_n} Γ→ TV^W") of Zhang--Scott--Du--Porter
-(*Ginzburg--Landau Functionals in the Large-Graph Limit*, `arXiv:2408.00422v8`), establishing:
+(*Ginzburg--Landau Functionals in the Large-Graph Limit*, `arXiv:2408.00422v2`), establishing:
 
 1. **Cut-norm convergence of `graphonFunctional`**:
    - Uniform `L¹` boundedness of nonnegative kernels converging in cut norm
@@ -75,7 +75,7 @@ This module formalizes Section 5.2 ("Limit (2): TV^{W_n} Γ→ TV^W") of Zhang--
 ## Source correspondence
 
 Corresponds to `GL-reformatted-v8-clean-arXiv.tex`
-(`arXiv:2408.00422v8`), Section 5.2 (`\label{sec: limit (2)}`, lines 698–734):
+(`arXiv:2408.00422v2`), Section 5.2 (`\label{sec: limit (2)}`, lines 698–734):
 - Lines 700–715 (`I_n \gamra I`): `graphonFunctional_tendsto_of_bounded_Linf`,
   `tendstoGamma_graphonFunctional`, `tendstoGammaFilter_graphonFunctional`,
   `tendstoGamma_graphonFunctional_bounded`.

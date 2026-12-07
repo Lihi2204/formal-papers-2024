@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shlomi Vituri, Meir Feder, "Universal Batch
-   Learning Under The Misspecification Setting", arXiv:2405.07252 (v1),
+   Learning Under The Misspecification Setting", arXiv:2405.07252 (v2),
    https://arxiv.org/abs/2405.07252. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # I.i.d. Shell Comparison and Stationary-Prior Equivalence for Combined Learning
 
-Formalization of Section V-A-2 (`main.tex:714,745-764`, eq. 48) of `arXiv:2405.07252v1`:
+Formalization of Section V-A-2 (`main.tex:714,745-764`, eq. 48) of `arXiv:2405.07252v2`:
 * Exact comparison between the sequence $\epsilon$-shell `epsShell` and the single-letter i.i.d.
   $\epsilon$-shell `iidEpsShell` under full support (`epsShell_iidModelClass_eq_of_fullSupport`)
   or small $\epsilon$, horizon-1, or trivial-alphabet regimes

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Heinz H. Bauschke, Walaa M. Moursi, and Shambhavi Singh,
 "Eckstein-Ferris-Pennanen-Robinson duality revisited: paramonotonicity, total Fenchel-Rockafellar
-duality, and the Chambolle-Pock operator", arXiv:2412.11880v2 (arxivFinal.tex, Oct 28, 2025;
+duality, and the Chambolle-Pock operator", arXiv:2412.11880v3 (arxivFinal.tex, Oct 28, 2025;
 Optimization, 1-23 (2025), DOI 10.1080/02331934.2025.2577413), https://arxiv.org/abs/2412.11880.
 Original paper copyright (c) 2025 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 and
@@ -16,7 +16,7 @@ public import Papers.arxiv_2412_11880.NormalCone
 /-!
 # Multi-Operator Inclusions via the Product Hilbert Space
 
-Formalization of Section 10 of `arXiv:2412.11880v2` (`arxivFinal.tex`, October 28, 2025): lifting
+Formalization of Section 10 of `arXiv:2412.11880v3` (`arxivFinal.tex`, October 28, 2025): lifting
 multi-operator monotone inclusions $0 \in A x + \sum_{j \in \iota} L_j^* B_j L_j x$ over a finite
 family of real Hilbert spaces $(Y_j)_{j \in \iota}$ into the two-operator
 Eckstein–Ferris–Pennanen–Robinson (EFPR) duality framework on the $L^2$ product Hilbert space
@@ -56,7 +56,7 @@ All declarations live in `Papers.arxiv_2412_11880`:
 
 ## Source correspondence
 
-Formalizes Section 10 (`\label{s:prod}`, lines 2277–2405) of `arXiv:2412.11880v2`
+Formalizes Section 10 (`\label{s:prod}`, lines 2277–2405) of `arXiv:2412.11880v3`
 (`arxivFinal.tex`, October 28, 2025), indexing factors over an arbitrary finite index type `ι`
 (normalizing routine index slips in the text such as $m$ vs. $n$ and $L_j^{-1}(V_j)$) and stating
 algebraic/conic identities in `\label{c:feasprod}` at their natural generality:

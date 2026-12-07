@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew Eichhorn, Samir Khan, Johan
    Ugander, Christina Lee Yu, "Low-order outcomes and clustered designs: combining design and
-   analysis for causal inference under network interference", arXiv:2405.07979 (v1),
+   analysis for causal inference under network interference", arXiv:2405.07979 (v5),
    https://arxiv.org/abs/2405.07979. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,9 +41,9 @@ neighborhood-exposure Horvitz–Thompson estimator `TTE_hat_HT`.
 
 ## Source correspondence
 
-* `3_estimator.tex` (`arXiv:2405.07979v1`): `sec:pinv`,
+* `3_estimator.tex` (`arXiv:2405.07979v5`): `sec:pinv`,
   `subsec:derive`, `eq:normal`, `eq:c_hat`, `eq:tte_hat_bstar`, `eq:tte_hat`, `eq:tte_ht`.
-* `5_variance.tex` (`arXiv:2405.07979v1`): `thm:tte_var_bound`
+* `5_variance.tex` (`arXiv:2405.07979v5`): `thm:tte_var_bound`
   (`gammaParam` definition).
 
 ## Formalization Notes

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Claude-Alain Faure, "Elementary real
-   analysis without compactness argument", arXiv:2410.19376 (v1),
-   https://arxiv.org/abs/2410.19376v1. Original paper copyright (c) 2024 the author(s), licensed
+   analysis without compactness argument", arXiv:2410.19376 (v2),
+   https://arxiv.org/abs/2410.19376v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,11 +17,11 @@ public import Mathlib.Order.Interval.Set.Basic
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
-# Interval Induction Key Lemmas (`arXiv:2410.19376v1`)
+# Interval Induction Key Lemmas (`arXiv:2410.19376v2`)
 
 This module formalizes the two interval-induction key lemmas ("First key-lemma" and
 "Second key-lemma") from Claude-Alain Faure, *Elementary real analysis without compactness
-argument* (`arXiv:2410.19376v1`). These two principles replace compactness, Heine–Borel, and
+argument* (`arXiv:2410.19376v2`). These two principles replace compactness, Heine–Borel, and
 nested-interval bisection arguments throughout elementary real analysis on closed intervals
 `[a, b]`.
 
@@ -48,7 +48,7 @@ public section
 
 namespace Papers.arxiv_2410_19376
 
-/-- **First key-lemma** (`arXiv:2410.19376v1`, lines 62–73). Let `ℐ` be a collection of subsets of
+/-- **First key-lemma** (`arXiv:2410.19376v2`, lines 62–73). Let `ℐ` be a collection of subsets of
 `ℝ` (viewed as subintervals of `[a, b]` with `a < b`) satisfying:
 * `(A)` additivity: `[a, s] ∈ ℐ` and `[s, t] ∈ ℐ` implies `[a, t] ∈ ℐ` for `a < s < t ≤ b`;
 * `(L)` left-sided local cover: for every `s ∈ (a, b]`, there exists `r ∈ [a, s)` such that
@@ -110,7 +110,7 @@ theorem first_key_lemma {a b : ℝ} (hab : a < b) (ℐ : Set (Set ℝ))
   · exact (hab.ne ((Set.mem_singleton_iff.mp hsa).symm.trans hsb)).elim
   · simpa [hsb] using hI
 
-/-- **Second key-lemma** (`arXiv:2410.19376v1`, lines 105–114). Let `ℐ` be a collection of subsets
+/-- **Second key-lemma** (`arXiv:2410.19376v2`, lines 105–114). Let `ℐ` be a collection of subsets
 of `ℝ` (viewed as subintervals of `[a, b]` with `a ≤ b`) satisfying:
 * `(O)` overlapping additivity: `[a, s] ∈ ℐ`, `[r, t] ∈ ℐ`, and `a ≤ r < s ≤ t ≤ b` implies
   `[a, t] ∈ ℐ`;

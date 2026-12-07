@@ -1,12 +1,14 @@
 # The Deletion Order and Coxeter Groups
 
-Formalization in Lean 4 of **Robert Nicolaides and Peter Rowley**, *"The deletion order and Coxeter groups"* (`arXiv:2407.07881v1`, published in *Journal of Algebra*, 2025, DOI: https://doi.org/10.1016/j.jalgebra.2025.03.041).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
-All definitions, lemmas, propositions, theorems, corollaries, algorithms, and worked examples of `arXiv:2407.07881v1` (`main.tex`) are formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) on canonical `CoxeterMatrix` and `CoxeterSystem` carriers.
+Formalization in Lean 4 of **Robert Nicolaides and Peter Rowley**, *"The deletion order and Coxeter groups"* (`arXiv:2407.07881v3`, published in *Journal of Algebra*, 2025, DOI: https://doi.org/10.1016/j.jalgebra.2025.03.041).
+
+All definitions, lemmas, propositions, theorems, corollaries, algorithms, and worked examples of `arXiv:2407.07881v3` (`main.tex`) are formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) on canonical `CoxeterMatrix` and `CoxeterSystem` carriers.
 
 ## Formalization Notes
 
-Source: Robert Nicolaides and Peter Rowley, *"The deletion order and Coxeter groups"*, `arXiv:2407.07881v1` (`main.tex`), *Journal of Algebra* (2025), DOI: https://doi.org/10.1016/j.jalgebra.2025.03.041.
+Source: Robert Nicolaides and Peter Rowley, *"The deletion order and Coxeter groups"*, `arXiv:2407.07881v3` (`main.tex`), *Journal of Algebra* (2025), DOI: https://doi.org/10.1016/j.jalgebra.2025.03.041.
 
 All mathematical results of the paper hold after resolving three minor typographical discrepancies in displayed formulas; each item below is accompanied by a public standard-Lean-axioms counterexample/disproof theorem on genuine Coxeter systems together with its sharp amended statement.
 
@@ -27,7 +29,7 @@ All mathematical results of the paper hold after resolving three minor typograph
 - **Title**: *The deletion order and Coxeter groups*
 - **Author(s)**: Robert Nicolaides, Peter Rowley
 - **Copyright**: Copyright © 2025 Robert Nicolaides, Peter Rowley (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.07881 (`arXiv:2407.07881`, `arXiv:2407.07881v1`); DOI: https://doi.org/10.1016/j.jalgebra.2025.03.041; Journal of Algebra
+- **Source**: https://arxiv.org/abs/2407.07881 (`arXiv:2407.07881`, `arXiv:2407.07881v3`); DOI: https://doi.org/10.1016/j.jalgebra.2025.03.041; Journal of Algebra
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -58,4 +60,4 @@ All mathematical results of the paper hold after resolving three minor typograph
 - `Papers/arxiv_2407_07881/DualityDihedralTypeD.lean` (Section 7, `main.tex:839-892`, plus Sections 1 & 4 complements):
   Proves that $<_\Delta^W$ is not ranked by Coxeter length on $\mathrm{Sym}(4)$ (`not_ranked_by_length_permCoxeterSystem_four`), establishes $\mathrm{NF}_{\mathrm{RLex}}(w) = \mathrm{NF}_{\mathrm{RLex}}(w_n)\cdots\mathrm{NF}_{\mathrm{RLex}}(w_1)$ (`flatten_map_invShortLexNormalForm_coxDeltaPart`), gives the explicit label formula `algoLabel_dihedral_eq` and duality theorem `hasDualityProperty_dihedral` for all finite dihedral Coxeter systems $\mathrm{I}_2(m)$, and formalizes the $\mathrm{D}_5$ example (`d5_duality_counterexample`, `not_hasDualityProperty_typeD5`, `exists_coxeterSystem_typeD5_not_hasDualityProperty`) showing $L(s_1 s_2 s_4 s_5) + L(\omega_0 s_1 s_2 s_4 s_5) = 9|X| + 1 \neq 10|X| + 1 = |W| + 1$.
 
-See `## Formalization Notes` for minor typographical statement notes in `arXiv:2407.07881v1`.
+See `## Formalization Notes` for minor typographical statement notes in `arXiv:2407.07881v3`.

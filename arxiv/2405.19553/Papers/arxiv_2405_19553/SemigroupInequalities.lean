@@ -26,7 +26,7 @@ import TauCeti.Analysis.Convex.Midpoint
 # Semigroup Variance Convexity, Stroock–Varopoulos, and Log-Moment Differentiation
 
 Formalizes the core-based functional inequalities for `ReversibleMarkovSemigroup` used in
-Sections 6 and 8 of Lee & Santana-Gijzen (`arXiv:2405.19553v1`):
+Sections 6 and 8 of Lee & Santana-Gijzen (`arXiv:2405.19553v2`):
 
 1. **Generator symmetry, Dirichlet nonnegativity, and variance differentiation**:
    `ReversibleMarkovSemigroup.integral_mul_L_symm`, `ReversibleMarkovSemigroup.integral_L_eq_zero`,

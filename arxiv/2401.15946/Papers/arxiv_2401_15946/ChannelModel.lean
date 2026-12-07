@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Li Wan, Wenyi Zhang, "Approaching Maximum
-   Likelihood Decoding Performance via Reshuffling ORBGRAND", arXiv:2401.15946 (v1),
-   https://arxiv.org/abs/2401.15946v1. Original paper copyright (c) 2024 the author(s), licensed
+   Likelihood Decoding Performance via Reshuffling ORBGRAND", arXiv:2401.15946 (v3),
+   https://arxiv.org/abs/2401.15946v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,7 +30,7 @@ import TauCeti.MeasureTheory.Measure.PiWithDensity
 This module formalizes the binary block coding setup, BPSK modulation over an additive white
 Gaussian noise (AWGN) channel, log-likelihood ratios (LLRs), hard decisions, and Bayes-rule
 posterior bit and codeword probabilities from Section II.A of
-`arXiv:2401.15946v1`.
+`arXiv:2401.15946v3`.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ posterior bit and codeword probabilities from Section II.A of
 
 * Section II.A, equation `\label{eq:LLR}`, and equation `\label{eq:p_error}` of
   Li Wan and Wenyi Zhang, *Approaching Maximum Likelihood Decoding Performance via Reshuffling
-  ORBGRAND*, `arXiv:2401.15946v1`.
+  ORBGRAND*, `arXiv:2401.15946v3`.
 
 ## Formalization Notes
 

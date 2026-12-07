@@ -22,45 +22,55 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 # Augmented System Iterative Refinement, QR Forward Bounds, and Scaling
 
 Formalization of Section 4 and the split-preconditioned augmented system
-of Section 7.2 (`\eqref{eq:split_precond}`) of Carson and Daužickaitė, *A Comparison of Mixed
-Precision Iterative Refinement Approaches for Least-Squares Problems* (`arXiv:2405.18363v2`):
+of Section 7.2 of Carson and Daužickaitė, *A Comparison of Mixed Precision Iterative Refinement
+Approaches for Least-Squares Problems* (`arXiv:2405.18363v2`):
 
-1. **Augmented system & Algorithm 4.1 (`augmentedMatrix_mulVec_sumElim_ofLp_eq_iff_eq_trueSol`,
+1. **Augmented system & Algorithm 4.1 (`augmentedMatrix_mulVec_sumElim_ofLp_eq_iff`,
+   `augmentedMatrix_mulVec_sumElim_ofLp_eq_iff_eq_trueSol`,
    `augmentedResidual`, `augmentedExactCorrection`, `augmentedExactStep`)**: equivalence of
    $\widetilde{A} [r;\, x] = [b;\, 0]$ with $(r, x) = (r^*, x^*)$ under full column rank, exact
    correction $(\delta r_i, \delta x_i) = (r^* - r_i, x^* - x_i)$ for arbitrary $(r_i, x_i)$, and
    one-step exact convergence.
-2. **QR factorization & Lemma 4.2 (`augmentedSystem_qr_ldlt`, `augmentedQRSolve`,
+2. **QR factorization & Lemma 4.1 (`augmentedSystem_qr_ldlt`, `augmentedQRSolve`,
    `augmentedSystem_qr_forward_error`, `augmentedSystem_qr_forward_error_of_frobenius_le`)**:
-   block $L D L^T$ decomposition of $\widetilde{A}$, closed-form update
-   `\eqref{eq:augmented_exact_update}`, Björck's four-step QR solver, and forward error bounds for
-   $\delta\hat{x}$ and $\delta\hat{r}$ under Householder-QR perturbations.
+   block $L D L^T$ decomposition of $\widetilde{A}$, closed-form update Eq. (39),
+   Björck's four-step QR solver, and forward error bounds for $\delta\hat{x}$ and $\delta\hat{r}$
+   under Householder-QR perturbations.
 3. **Correction at the true solution & Björck's recognition (`augmentedQRSolve_trueSol`,
    `BjorckRecognitionCond`, `one_le_rectCondNumber_le_chi`,
    `augmentedSystem_recognition_of_bjorckCond`)**: vanishing update $\delta x_i = 0$ at
    $x_i = x^*$, $1 \le \kappa_2(A) \le \chi$, and $\mathcal{O}(u)$ relative update bound under
-   `\eqref{eq:condition_bjorck}`.
+   Eq. (49).
 4. **Convergence conditions & Björck's dichotomy (`AugmentedXConvCond`,
    `AugmentedXConvCondSimplified`, `AugmentedRConvCond`, `bjorck_dichotomy_always_holds`,
-   `bjorck_dichotomy_simplified_always_holds`, `bjorck_dichotomy_counterexamples_fin_three_two`)**:
-   sufficiency conditions for $\hat{x}_i \to x^*$ and $\hat{r}_i \to r^*$, comparison with
-   `GolubWilkinsonCond`, universal guarantee when $\chi^2 c_1 \le c_2$, and $3 \times 2$
-   counterexamples violating either condition individually.
+   `bjorck_dichotomy_simplified_always_holds`, `bjorck_dichotomy_counterexamples`)**:
+   sufficiency conditions for $\hat{x}_i \to x^*$ and $\hat{r}_i \to r^*$ (see
+   `AugmentedConvergence.lean` for the coupled geometric convergence proofs), comparison with
+   `GolubWilkinsonCond`, universal guarantee when $\chi^2 c_1 \le c_2$, and arbitrary-$m \times n$
+   ($0 < n < m$) violation witnesses.
 5. **Scaling & split preconditioning (`augmentedSystem_diagonal_scaling`,
    `l2CondNumber_scaledAugmentedMatrix_of_lt`, `optimal_scaling_l2CondNumber_scaledAugmentedMatrix`,
    `unscaled_l2CondNumber_augmentedMatrix`, `splitPrecond_augmented_eq_iff`)**: diagonal scaling
-   to $\widetilde{A}_\alpha$, exact condition number $\kappa_2(\widetilde{A}_\alpha)$, global
-   optimality of $\alpha = 2^{-1/2}\sigma_{\min}(A)$ with
-   $\kappa_2(A) \le \kappa_2(\widetilde{A}_\alpha) \le 2\kappa_2(A)$, unscaled $\alpha = 1$
-   formula, and Section 7.2 QR split preconditioning.
+   to $\widetilde{A}_\alpha$, exact condition number $\kappa_2(\widetilde{A}_\alpha)$ and global
+   optimality of $\alpha = 2^{-1/2}\sigma_{\min}(A)$ (for $n < m$), two-sided bound
+   $\kappa_2(A) \le \kappa_2(\widetilde{A}_{\alpha_{\mathrm{opt}}}) \le 2\kappa_2(A)$
+   (for all $m \ge n$), unscaled $\alpha = 1$ formula, and Section 7.2 QR split preconditioning.
 
-## Source correspondence & errata
+## Source correspondence
 
-- `main_final.tex`: Section 4 (`lines 462–742`,
-  `\eqref{eq:augmented_system}`–`\eqref{eq:condition_r_convergence}`, Algorithm 4.1, Lemma 4.2,
-  `NB`) and Section 7.2 (`lines 1064–1086`,
-  `\eqref{eq:split_precond}`).
-- Source discrepancies: None.
+- `main_final.tex`: Section 4 (`lines 462–742`, Eqs. (28)–(52), Algorithm 4.1, Lemma 4.1, `NB`)
+  and Section 7.2 (`lines 1064–1086`).
+
+## Formalization Notes
+
+- In Section 4.4 (`main_final.tex:733, 735, 737`), both the exact formulas for `‖Ã_α⁻¹‖₂` and
+  `κ₂(Ã_α)` and the global optimality of `α_opt = 2^{-1/2} σ_min(A)` over all `0 < α`
+  require strict overdetermination `n < m` (when `m = n`, `null(Aᵀ) = {0}` so the `2α` branch is
+  absent and `κ₂(Ã_α) → κ₂(A)` as `α → 0⁺`; see `scaledAugmentedMatrix_square_counterexamples` for
+  explicit `2 × 2` counterexamples at `A₁ = I₂`, `α = 1/4` and `A₂ = 2 I₂`, `α = 1`). For all
+  `m ≥ n` (`[Nonempty n]`), the upper bound `l2CondNumber_scaledAugmentedMatrix_le`, the exact
+  evaluation `κ₂(Ã_{α_opt}) = (1 + √(1 + 8 κ₂(A)^2)) / 2`, and
+  `κ₂(A) ≤ κ₂(Ã_{α_opt}) ≤ 2 κ₂(A)` hold.
 -/
 
 public section
@@ -70,7 +80,7 @@ open scoped Matrix Matrix.Norms.L2Operator
 
 namespace Papers.arxiv_2405_18363
 
-/-! ### 1. Augmented system `\eqref{eq:augmented_system}` and Algorithm 4.1 -/
+/-! ### 1. Augmented system (Eq. (28)) and Algorithm 4.1 -/
 
 section AugmentedSystemIR
 
@@ -251,7 +261,7 @@ theorem augmentedExactStep_eq {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
 
 end AugmentedSystemIR
 
-/-! ### 2. Solving via QR decomposition (Section 4.1) and Lemma 4.2 -/
+/-! ### 2. Solving via QR decomposition (Section 4.1) and Lemma 4.1 -/
 
 section AugmentedQRSolverAndForwardError
 
@@ -678,32 +688,36 @@ theorem bjorck_dichotomy_simplified_always_holds {m n : ℕ} [NeZero n]
     AugmentedXConvCondSimplified A b u ∨ AugmentedRConvCond A b c₂ :=
   bjorck_dichotomy_always_holds hA hx hr hu hc₂ hκ
 
-/-- **Björck's dichotomy — individual violation witnesses**: for every
-full-column-rank `3 × 2` matrix `A` and positive parameters `χ, c₁, c₂`, there exist `b₁` violating
-`AugmentedXConvCond` and `b₂` violating `AugmentedRConvCond`. -/
-theorem bjorck_dichotomy_counterexamples_fin_three_two {A : Matrix (Fin 3) (Fin 2) ℝ}
-    (hA : Function.Injective A.mulVec) {χ c₁ c₂ : ℝ}
+/-- **Björck's dichotomy — individual violation witnesses**: for every full-column-rank matrix
+`A : Matrix (Fin m) (Fin n) ℝ` with `0 < n < m` and positive parameters `χ, c₁, c₂`, there exist
+`b₁` violating `AugmentedXConvCond` and `b₂` violating `AugmentedRConvCond`. -/
+theorem bjorck_dichotomy_counterexamples {m n : ℕ} [NeZero n] (hnm : n < m)
+    {A : Matrix (Fin m) (Fin n) ℝ} (hA : Function.Injective A.mulVec) {χ c₁ c₂ : ℝ}
     (hχ : 0 < χ) (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) :
-    (∃ b₁ : EuclideanSpace ℝ (Fin 3),
+    (∃ b₁ : EuclideanSpace ℝ (Fin m),
       trueSol A b₁ ≠ 0 ∧ trueResidual A b₁ ≠ 0 ∧ ¬ AugmentedXConvCond A b₁ χ c₁) ∧
-    (∃ b₂ : EuclideanSpace ℝ (Fin 3),
+    (∃ b₂ : EuclideanSpace ℝ (Fin m),
       trueSol A b₂ ≠ 0 ∧ trueResidual A b₂ ≠ 0 ∧ ¬ AugmentedRConvCond A b₂ c₂) := by
   have hAne : A ≠ 0 := fun h0 ↦ by
     simpa using congrFun (hA (by rw [h0, Matrix.zero_mulVec, Matrix.zero_mulVec] :
-      A *ᵥ (Pi.single 0 1 : Fin 2 → ℝ) = A *ᵥ 0)) 0
+      A *ᵥ (Pi.single 0 1 : Fin n → ℝ) = A *ᵥ 0)) 0
   have hA_pos : 0 < ‖A‖ := norm_pos_iff.mpr hAne
   have hker_pos : 0 < Module.finrank ℝ (LinearMap.ker Aᵀ.toEuclideanLin) := by
     have hrk := LinearMap.finrank_range_add_finrank_ker Aᵀ.toEuclideanLin
     rw [finrank_euclideanSpace, Fintype.card_fin] at hrk
-    have hrng : Module.finrank ℝ (LinearMap.range Aᵀ.toEuclideanLin) ≤ 2 :=
+    have hrng : Module.finrank ℝ (LinearMap.range Aᵀ.toEuclideanLin) ≤ n :=
       (Submodule.finrank_le _).trans (by simp [finrank_euclideanSpace])
     omega
   obtain ⟨⟨r₀, hr₀_ker⟩, hr₀_ne_sub⟩ := Module.finrank_pos_iff_exists_ne_zero.mp hker_pos
   have hr₀_ne : r₀ ≠ 0 := fun h ↦ hr₀_ne_sub (Subtype.ext h)
   have hr₀_pos : 0 < ‖r₀‖ := norm_pos_iff.mpr hr₀_ne
   have hATr₀ : Aᵀ *ᵥ r₀.ofLp = 0 := congrArg WithLp.ofLp (LinearMap.mem_ker.mp hr₀_ker)
-  let x₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
-  have hx₀_norm : ‖x₀‖ = 1 := by rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]; simp [x₀]
+  let x₀ : EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 (Pi.single (0 : Fin n) (1 : ℝ))
+  have hx₀_norm : ‖x₀‖ = 1 := by
+    rw [EuclideanSpace.norm_eq, Finset.sum_eq_single 0]
+    · simp [x₀]
+    · intro j _ hj; simp [x₀, Pi.single_eq_of_ne hj]
+    · intro h; exact absurd (Finset.mem_univ 0) h
   have hx₀_ne : x₀ ≠ 0 := fun h ↦ by norm_num [h] at hx₀_norm
   have hfamily (t : ℝ) (ht : 0 < t) :
       let b := A.toEuclideanLin x₀ + t • r₀
@@ -733,6 +747,16 @@ theorem bjorck_dichotomy_counterexamples_fin_three_two {A : Matrix (Fin 3) (Fin 
     rw [augmentedRConvCond_iff, hnr₂, hden₂, not_le]
     have h3 : c₂ ≠ 0 := hc₂.ne'
     rw [show ‖A‖ / (t₂ * ‖r₀‖) = 2 * c₂ by dsimp [t₂]; field_simp]; linarith
+
+/-- Specialization of `bjorck_dichotomy_counterexamples` to `3 × 2` matrices. -/
+theorem bjorck_dichotomy_counterexamples_fin_three_two {A : Matrix (Fin 3) (Fin 2) ℝ}
+    (hA : Function.Injective A.mulVec) {χ c₁ c₂ : ℝ}
+    (hχ : 0 < χ) (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) :
+    (∃ b₁ : EuclideanSpace ℝ (Fin 3),
+      trueSol A b₁ ≠ 0 ∧ trueResidual A b₁ ≠ 0 ∧ ¬ AugmentedXConvCond A b₁ χ c₁) ∧
+    (∃ b₂ : EuclideanSpace ℝ (Fin 3),
+      trueSol A b₂ ≠ 0 ∧ trueResidual A b₂ ≠ 0 ∧ ¬ AugmentedRConvCond A b₂ c₂) :=
+  bjorck_dichotomy_counterexamples (by omega) hA hχ hc₁ hc₂
 
 end BjorckDichotomy
 
@@ -893,31 +917,20 @@ theorem l2_opNorm_scaledAugmentedMatrix {m n : Type*} [Fintype m] [Fintype n]
     rw [hMw, norm_smul, Real.norm_eq_abs, abs_of_pos hlam_pos] at hle
     exact le_of_mul_le_mul_right hle (norm_pos_iff.mpr hw_ne)
 
-/-- **Upper bound on `‖(Ã_α)⁻¹‖`** (`0 < α`, full column rank):
-`‖(scaledAugmentedMatrix A α)⁻¹‖ ≤ 2 / min (2 * α) (√(α^2 + 4 * A.minSingularValue^2) - α)`. -/
-theorem l2_opNorm_inv_scaledAugmentedMatrix_le {m n : Type*} [Fintype m] [Fintype n]
+private lemma l2_opNorm_inv_scaledAugmentedMatrix_bound {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n] [Nonempty n] {A : Matrix m n ℝ}
-    (hA : Function.Injective A.mulVec) {α : ℝ} (hα : 0 < α) :
-    ‖(scaledAugmentedMatrix A α)⁻¹‖ ≤
-      2 / min (2 * α) (Real.sqrt (α ^ 2 + 4 * A.minSingularValue ^ 2) - α) := by
+    (hA : Function.Injective A.mulVec) {α μ : ℝ} (hα : 0 < α)
+    (hμ₂ : 2 / (Real.sqrt (α ^ 2 + 4 * A.minSingularValue ^ 2) - α) ≤ μ)
+    (hμ₁ : A.complRangeProjector = 0 ∨ α⁻¹ ≤ μ) :
+    ‖(scaledAugmentedMatrix A α)⁻¹‖ ≤ μ := by
   let σ : ℝ := A.minSingularValue
   have hσ_pos : 0 < σ := A.minSingularValue_pos_of_mulVec_injective hA
-  have hσ_ne : σ ≠ 0 := hσ_pos.ne'
   let μ₁ : ℝ := α⁻¹
   let μ₂ : ℝ := 2 / (Real.sqrt (α ^ 2 + 4 * σ ^ 2) - α)
-  obtain ⟨hdiff_pos, hμ₂_pos, hμ₂_eq⟩ := inv_branch2_props hα hσ_pos
-  let μ : ℝ := max μ₁ μ₂
-  have hμ_eq : μ = 2 / min (2 * α) (Real.sqrt (α ^ 2 + 4 * σ ^ 2) - α) := by
-    dsimp [μ, μ₁, μ₂]
-    by_cases hle : 2 * α ≤ Real.sqrt (α ^ 2 + 4 * σ ^ 2) - α
-    · rw [min_eq_left hle, max_eq_left]
-      · have hα_ne : α ≠ 0 := hα.ne'; field_simp
-      · rw [div_le_iff₀ hdiff_pos, inv_mul_eq_div, le_div_iff₀ hα]; linarith
-    · push Not at hle; rw [min_eq_right hle.le, max_eq_right]
-      rw [le_div_iff₀ hdiff_pos, inv_mul_eq_div, div_le_iff₀ hα]; linarith
-  rw [← hμ_eq, Matrix.l2_opNorm_def]
-  refine ContinuousLinearMap.opNorm_le_bound _ (le_max_of_le_left (inv_nonneg.mpr hα.le))
-    fun w ↦ ?_
+  obtain ⟨_, hμ₂_pos, hμ₂_eq⟩ := inv_branch2_props hα hσ_pos
+  have hμ_nn : 0 ≤ μ := hμ₂_pos.le.trans hμ₂
+  rw [Matrix.l2_opNorm_def]
+  refine ContinuousLinearMap.opNorm_le_bound _ hμ_nn fun w ↦ ?_
   change ‖(scaledAugmentedMatrix A α)⁻¹.toEuclideanLin w‖ ≤ μ * ‖w‖
   let f : EuclideanSpace ℝ m := WithLp.toLp 2 (fun i ↦ w.ofLp (Sum.inl i))
   let g : EuclideanSpace ℝ n := WithLp.toLp 2 (fun j ↦ w.ofLp (Sum.inr j))
@@ -989,11 +1002,39 @@ theorem l2_opNorm_inv_scaledAugmentedMatrix_le {m n : Type*} [Fintype m] [Fintyp
       hα hσ_pos hμ₂_pos hμ₂_eq
     have hg_sq : σ ^ 2 * ‖A.toEuclideanLin z‖ ^ 2 ≤ ‖g‖ ^ 2 := by
       rw [← mul_pow]; exact pow_le_pow_left₀ (by positivity) hAz_le_g 2
-    have hμ₁_le : μ₁ ^ 2 ≤ μ ^ 2 := pow_le_pow_left₀ (inv_nonneg.mpr hα.le) (le_max_left _ _) 2
-    have hμ₂_le : μ₂ ^ 2 ≤ μ ^ 2 := pow_le_pow_left₀ hμ₂_pos.le (le_max_right _ _) 2
-    nlinarith [sq_nonneg ‖f_perp‖, sq_nonneg ‖A.toEuclideanLin y‖, sq_nonneg ‖g‖, sq_nonneg μ₂]
-  exact (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (le_max_of_le_left (inv_nonneg.mpr hα.le))
-    (norm_nonneg w))).mp hsq_tot
+    have hfperp_sq : μ₁ ^ 2 * ‖f_perp‖ ^ 2 ≤ μ ^ 2 * ‖f_perp‖ ^ 2 := by
+      rcases hμ₁ with hc0 | hle
+      · have : f_perp = 0 := by simp [f_perp, hc0]
+        simp [this]
+      · exact mul_le_mul_of_nonneg_right
+          (pow_le_pow_left₀ (inv_nonneg.mpr hα.le) hle 2) (sq_nonneg _)
+    have hμ₂_le : μ₂ ^ 2 ≤ μ ^ 2 := pow_le_pow_left₀ hμ₂_pos.le hμ₂ 2
+    nlinarith [sq_nonneg ‖A.toEuclideanLin y‖, sq_nonneg ‖g‖, sq_nonneg μ₂]
+  exact (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hμ_nn (norm_nonneg w))).mp hsq_tot
+
+/-- **Upper bound on `‖(Ã_α)⁻¹‖`** (`0 < α`, full column rank):
+`‖(scaledAugmentedMatrix A α)⁻¹‖ ≤ 2 / min (2 * α) (√(α^2 + 4 * A.minSingularValue^2) - α)`. -/
+theorem l2_opNorm_inv_scaledAugmentedMatrix_le {m n : Type*} [Fintype m] [Fintype n]
+    [DecidableEq m] [DecidableEq n] [Nonempty n] {A : Matrix m n ℝ}
+    (hA : Function.Injective A.mulVec) {α : ℝ} (hα : 0 < α) :
+    ‖(scaledAugmentedMatrix A α)⁻¹‖ ≤
+      2 / min (2 * α) (Real.sqrt (α ^ 2 + 4 * A.minSingularValue ^ 2) - α) := by
+  let σ : ℝ := A.minSingularValue
+  have hσ_pos : 0 < σ := A.minSingularValue_pos_of_mulVec_injective hA
+  obtain ⟨hdiff_pos, _, _⟩ := inv_branch2_props hα hσ_pos
+  let μ₁ : ℝ := α⁻¹
+  let μ₂ : ℝ := 2 / (Real.sqrt (α ^ 2 + 4 * σ ^ 2) - α)
+  have hμ_eq : max μ₁ μ₂ = 2 / min (2 * α) (Real.sqrt (α ^ 2 + 4 * σ ^ 2) - α) := by
+    dsimp [μ₁, μ₂]
+    by_cases hle : 2 * α ≤ Real.sqrt (α ^ 2 + 4 * σ ^ 2) - α
+    · rw [min_eq_left hle, max_eq_left]
+      · have hα_ne : α ≠ 0 := hα.ne'; field_simp
+      · rw [div_le_iff₀ hdiff_pos, inv_mul_eq_div, le_div_iff₀ hα]; linarith
+    · push Not at hle; rw [min_eq_right hle.le, max_eq_right]
+      rw [le_div_iff₀ hdiff_pos, inv_mul_eq_div, div_le_iff₀ hα]; linarith
+  rw [← hμ_eq]
+  exact l2_opNorm_inv_scaledAugmentedMatrix_bound hA hα (le_max_right _ _)
+    (Or.inr (le_max_left _ _))
 
 private lemma inv_scaledAugmentedMatrix_ge_branch2 {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n] [Nonempty n] {A : Matrix m n ℝ}
@@ -1178,9 +1219,10 @@ private lemma scaledCondFormula_min_at_optimal {σ_min σ_max α : ℝ}
             (α + Real.sqrt (α ^ 2 + 4 * σ_max ^ 2)) * (2 * α_opt) * hrhs_id
 
 /-- **Optimal scaling of the augmented system**: setting
-`α = 2 ^ (-1 / 2) * A.minSingularValue` yields
-`κ₂(Ã_α) = (1 + √(1 + 8 κ₂(A)^2)) / 2`, satisfies `κ₂(A) ≤ κ₂(Ã_α) ≤ 2 κ₂(A)`, and minimizes
-the scaled condition number formula over all `0 < α`. -/
+`α_opt = 2 ^ (-1 / 2) * A.minSingularValue` yields
+`κ₂(Ã_{α_opt}) = (1 + √(1 + 8 κ₂(A)^2)) / 2` and satisfies `κ₂(A) ≤ κ₂(Ã_{α_opt}) ≤ 2 κ₂(A)`
+for all `m ≥ n` (`[Nonempty n]`), and minimizes `κ₂(Ã_α)` over all `0 < α` under strict
+overdetermination `n < m`. -/
 theorem optimal_scaling_l2CondNumber_scaledAugmentedMatrix {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n] [Nonempty n] {A : Matrix m n ℝ}
     (hA : Function.Injective A.mulVec) :
@@ -1270,6 +1312,115 @@ theorem unscaled_l2CondNumber_augmentedMatrix {m n : Type*} [Fintype m] [Fintype
   have hsq := Real.sq_sqrt (by positivity : 0 ≤ 1 + 4 * A.minSingularValue ^ 2)
   rw [div_eq_div_iff hdiff_ne (by positivity)]
   linear_combination -(1 + Real.sqrt (1 + 4 * ‖A‖ ^ 2)) * hsq
+
+private lemma l2_opNorm_inv_scaledAugmentedMatrix_square {n : Type*} [Fintype n] [DecidableEq n]
+    [Nonempty n] {A : Matrix n n ℝ} (hAu : IsUnit A) {α : ℝ} (hα : 0 < α) :
+    ‖(scaledAugmentedMatrix A α)⁻¹‖ ≤
+      2 / (Real.sqrt (α ^ 2 + 4 * A.minSingularValue ^ 2) - α) := by
+  have hdet : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hAu
+  have hA : Function.Injective A.mulVec := fun x y hxy ↦ by
+    have h := congrArg (A⁻¹ *ᵥ ·) hxy
+    simpa only [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul A hdet, Matrix.one_mulVec] using h
+  have hcompl : A.complRangeProjector = 0 := by
+    rw [Matrix.complRangeProjector_def, Matrix.IsUnit.pinv_eq_inv hAu,
+      Matrix.mul_nonsing_inv A hdet, sub_self]
+  exact l2_opNorm_inv_scaledAugmentedMatrix_bound hA hα le_rfl (Or.inl hcompl)
+
+/-- **Counterexample to Section 4.4 formulas and optimality when `n = m`**:
+on the square invertible `2 × 2` matrices `A₁ = I₂` and `A₂ = 2 I₂` (`m = n = 2`):
+1. at `A₁ = I₂`, `κ₂(Ã_{α_opt}) = 2` whereas `κ₂(Ã_{1/4}) ≤ 25 / 16 < 2` (disproving global
+   optimality over `0 < α`) and strictly below the literal `min(2α, ...)` formula;
+2. at `A₂ = 2 I₂`, `κ₂(Ã) ≤ 7 / 4`, strictly below the literal unscaled `α = 1` formula. -/
+theorem scaledAugmentedMatrix_square_counterexamples :
+    let A₁ : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let A₂ : Matrix (Fin 2) (Fin 2) ℝ := (2 : ℝ) • 1
+    let α_opt := 2 ^ (-(1 : ℝ) / 2) * A₁.minSingularValue
+    Function.Injective A₁.mulVec ∧ Function.Injective A₂.mulVec ∧
+      (scaledAugmentedMatrix A₁ α_opt).l2CondNumber = 2 ∧
+      (scaledAugmentedMatrix A₁ (1 / 4)).l2CondNumber ≤ 25 / 16 ∧
+      (scaledAugmentedMatrix A₁ (1 / 4)).l2CondNumber <
+        (scaledAugmentedMatrix A₁ α_opt).l2CondNumber ∧
+      (scaledAugmentedMatrix A₁ (1 / 4)).l2CondNumber <
+        ((1 / 4 : ℝ) + Real.sqrt ((1 / 4 : ℝ) ^ 2 + 4 * ‖A₁‖ ^ 2)) /
+          min (2 * (1 / 4 : ℝ))
+            (Real.sqrt ((1 / 4 : ℝ) ^ 2 + 4 * A₁.minSingularValue ^ 2) - 1 / 4) ∧
+      (augmentedMatrix A₂).l2CondNumber ≤ 7 / 4 ∧
+      (augmentedMatrix A₂).l2CondNumber <
+        (1 + Real.sqrt (1 + 4 * ‖A₂‖ ^ 2)) /
+          min 2 (Real.sqrt (1 + 4 * A₂.minSingularValue ^ 2) - 1) := by
+  intro A₁ A₂ α_opt
+  have h1u : IsUnit A₁ := isUnit_one
+  have h2u : IsUnit A₂ := (Matrix.isUnit_iff_isUnit_det A₂).mpr (by simp [A₂])
+  have h1inj : Function.Injective A₁.mulVec := fun x y hxy ↦ by
+    simpa only [A₁, Matrix.one_mulVec] using hxy
+  have h2inj : Function.Injective A₂.mulVec := fun x y hxy ↦ by
+    simpa only [A₂, Matrix.smul_mulVec, Matrix.one_mulVec, smul_smul,
+      inv_mul_cancel₀ (two_ne_zero : (2 : ℝ) ≠ 0), one_smul] using congrArg ((2⁻¹ : ℝ) • ·) hxy
+  have hA₁_norm : ‖A₁‖ = 1 := by simp [A₁]
+  have hA₁_sig : A₁.minSingularValue = 1 := by
+    have h := Matrix.l2_opNorm_pinv_eq_inv_minSingularValue_of_mulVec_injective h1inj
+    rw [Matrix.IsUnit.pinv_eq_inv h1u, inv_one, hA₁_norm] at h
+    exact inv_eq_one.mp h.symm
+  have hA₂_norm : ‖A₂‖ = 2 := by
+    simp only [A₂, norm_smul, Real.norm_eq_abs, abs_of_pos (zero_lt_two : (0 : ℝ) < 2),
+      show ‖(1 : Matrix (Fin 2) (Fin 2) ℝ)‖ = 1 from hA₁_norm, mul_one]
+  have hA₂_sig : A₂.minSingularValue = 2 := by
+    have hrc : rectCondNumber A₂ = 1 := by
+      simpa only [A₂] using (rectCondNumber_smul_of_ne_zero A₁ two_ne_zero).trans
+        (rectCondNumber_one (n := Fin 2) (𝕜 := ℝ))
+    have h := rectCondNumber_eq_div_minSingularValue_of_mulVec_injective h2inj
+    rw [hrc, hA₂_norm] at h
+    exact ((div_eq_one_iff_eq (A₂.minSingularValue_pos_of_mulVec_injective h2inj).ne').mp
+      h.symm).symm
+  have hopt_eq : (scaledAugmentedMatrix A₁ α_opt).l2CondNumber = 2 := by
+    have h := (optimal_scaling_l2CondNumber_scaledAugmentedMatrix h1inj).1
+    rw [rectCondNumber_one] at h
+    have hval : (1 + Real.sqrt (1 + 8 * (1 : ℝ) ^ 2)) / 2 = 2 := by
+      rw [show (1 : ℝ) + 8 * 1 ^ 2 = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]; norm_num
+    exact h.trans hval
+  have hcond1_le : (scaledAugmentedMatrix A₁ (1 / 4)).l2CondNumber ≤ 25 / 16 := by
+    rw [Matrix.l2CondNumber_def, l2_opNorm_scaledAugmentedMatrix h1inj (by norm_num), hA₁_norm]
+    have hinv := l2_opNorm_inv_scaledAugmentedMatrix_square h1u (by norm_num : (0 : ℝ) < 1 / 4)
+    rw [hA₁_sig] at hinv
+    set s := Real.sqrt ((1 / 4 : ℝ) ^ 2 + 4 * 1 ^ 2)
+    have hdiff_pos : 0 < s - 1 / 4 := sub_pos.mpr (Real.lt_sqrt_of_sq_lt (by norm_num))
+    have hs_sq : s ^ 2 = 65 / 16 := by dsimp [s]; rw [Real.sq_sqrt (by norm_num)]; norm_num
+    have hs_lt : s < 9 / 4 := Real.sqrt_lt' (by norm_num) |>.mpr (by norm_num)
+    have h4s_ne : 4 * s - 1 ≠ 0 := by linarith
+    have hid : ((1 / 4 : ℝ) + s) / 2 * (2 / (s - 1 / 4)) = ((1 / 4 + s) / 2) ^ 2 := by
+      field_simp [hdiff_pos.ne', h4s_ne]; nlinarith [hs_sq]
+    exact ((mul_le_mul_of_nonneg_left hinv (by positivity)).trans_eq hid).trans (by nlinarith)
+  have hlit1 : (2 : ℝ) <
+      ((1 / 4 : ℝ) + Real.sqrt ((1 / 4 : ℝ) ^ 2 + 4 * ‖A₁‖ ^ 2)) /
+        min (2 * (1 / 4 : ℝ))
+          (Real.sqrt ((1 / 4 : ℝ) ^ 2 + 4 * A₁.minSingularValue ^ 2) - 1 / 4) := by
+    rw [hA₁_norm, hA₁_sig]
+    set s := Real.sqrt ((1 / 4 : ℝ) ^ 2 + 4 * 1 ^ 2)
+    have hs_ge2 : 2 ≤ s := Real.le_sqrt_of_sq_le (by norm_num)
+    calc (2 : ℝ) < (1 / 4 + 2) / (1 / 2) := by norm_num
+      _ ≤ _ := div_le_div₀ (by positivity) (by linarith)
+          (lt_min (by norm_num) (by linarith)) ((min_le_left _ _).trans_eq (by norm_num))
+  have hcond2_le : (augmentedMatrix A₂).l2CondNumber ≤ 7 / 4 := by
+    rw [Matrix.augmentedMatrix_def, Matrix.l2CondNumber_def,
+      l2_opNorm_scaledAugmentedMatrix h2inj zero_lt_one, hA₂_norm]
+    have hinv := l2_opNorm_inv_scaledAugmentedMatrix_square h2u zero_lt_one
+    rw [hA₂_sig] at hinv
+    set s := Real.sqrt ((1 : ℝ) ^ 2 + 4 * 2 ^ 2)
+    have hs_gt4 : 4 < s := Real.lt_sqrt_of_sq_lt (by norm_num)
+    have hs_lt5 : s < 5 := Real.sqrt_lt' (by norm_num) |>.mpr (by norm_num)
+    have hdiff_pos : 0 < s - 1 := by linarith
+    have hid : (1 + s) / 2 * (2 / (s - 1)) = (1 + s) / (s - 1) := by field_simp [hdiff_pos.ne']
+    exact ((mul_le_mul_of_nonneg_left hinv (by positivity)).trans_eq hid).trans
+      (by rw [div_le_iff₀ hdiff_pos]; linarith)
+  have hlit2 : (7 / 4 : ℝ) < (1 + Real.sqrt (1 + 4 * ‖A₂‖ ^ 2)) /
+      min 2 (Real.sqrt (1 + 4 * A₂.minSingularValue ^ 2) - 1) := by
+    rw [hA₂_norm, hA₂_sig]
+    set r := Real.sqrt (1 + 4 * 2 ^ 2)
+    have hr : 4 < r := Real.lt_sqrt_of_sq_lt (by norm_num)
+    rw [min_eq_left (by linarith)]; linarith
+  exact ⟨h1inj, h2inj, hopt_eq, hcond1_le, by linarith,
+    lt_of_le_of_lt (hcond1_le.trans (by norm_num : (25 / 16 : ℝ) ≤ 2)) hlit1,
+    hcond2_le, hcond2_le.trans_lt hlit2⟩
 
 /-- **QR split-preconditioning congruence**:
 for any nonsingular right preconditioner `R : Matrix (Fin n) (Fin n) ℝ`,

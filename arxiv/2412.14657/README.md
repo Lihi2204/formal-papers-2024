@@ -1,16 +1,18 @@
 # Directivity-Aware Degrees of Freedom Analysis for Extremely Large-Scale MIMO
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, definitions, and theorems from:
 
 - **Authors**: Shaohua Yue, Liang Liu, Boya Di
 - **Title**: *Directivity-Aware Degrees of Freedom Analysis for Extremely Large-Scale MIMO*
-- **Preprint**: `arXiv:2412.14657v1` (https://arxiv.org/abs/2412.14657)
+- **Preprint**: `arXiv:2412.14657v2` (https://arxiv.org/abs/2412.14657)
 
 ## Formalization Notes
 
 ### 1. Continuum Area Approximation $\eta_u$ vs. Exact Discrete Lattice Cardinality (Eq. 11)
 
-- **Source location**: `main_final_v0.tex` (`arXiv:2412.14657v1`),
+- **Source location**: `main_final_v0.tex` (`arXiv:2412.14657v2`),
   lines 192–197 (Eq. 11), line 290 (Section III-B), and line 341
   (Section IV).
 - **Source statement**: After defining the discrete wavenumber index sets
@@ -61,14 +63,14 @@ Lean 4 formalization of the mathematical theory, definitions, and theorems from:
 - **Title**: *Directivity-Aware Degrees of Freedom Analysis for Extremely Large-Scale MIMO*
 - **Author(s)**: Shaohua Yue, Liang Liu, Boya Di
 - **Copyright**: Copyright © 2024 Shaohua Yue, Liang Liu, Boya Di (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.14657 (`arXiv:2412.14657v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2412.14657 (`arXiv:2412.14657v2`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, equations, and theorems in `arXiv:2412.14657v1` are formalized and
+All mathematical definitions, equations, and theorems in `arXiv:2412.14657v2` are formalized and
 verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no
 external `megatheorem` axioms and no open-conjecture hypotheses:
 
@@ -180,4 +182,4 @@ external `megatheorem` axioms and no open-conjecture hypotheses:
 | Section III-A (Remark 1, Fig. 2) & Section IV (Fig. 3) | `Papers/arxiv_2412_14657/DirectivityRegimes.lean` | `wavenumberCouplingIntegrand_const_iff_eq_one`, `wavenumberCouplingIntegral_reflect_fst`, `wavenumberCouplingIntegral_reflect_snd`, `wavenumberCouplingIntegral_one_eq_of_subset`, `wavenumberCouplingIntegral_le_origin_of_one_lt`, `wavenumberCouplingIntegral_lt_origin_of_one_lt`, `wavenumberCouplingIntegral_zero_mono_nonneg`, `wavenumberCouplingIntegral_zero_origin_le`, `wavenumberCouplingIntegral_zero_origin_lt`, `wavenumberCouplingIntegral_origin_antitone` |
 | Sections III-B & V (Eqs. 19–20) | `Papers/arxiv_2412_14657/EDoFAndEstimation.lean` | `totalCouplingPower`, `partialCouplingPower`, `meetsEDoFThreshold`, `sideEDoF`, `effectiveDoF`, `uniformCoupling`, `sideEDoF_uniformCoupling_eq_ceil`, `sideEDoF_le_of_cumulative_dominance`, `chebyshev_partialCouplingPower_le`, `sideEDoF_le_uniformCoupling`, `effectiveDoF_le_uniformCoupling`, `truncatedWavenumberCapacity`, `truncatedWavenumberCapacity_full_eq_instantaneousWavenumberCapacity`, `exists_nondegenerate_xlmimo_system` |
 | Sections III-C & IV (Eqs. 21–23, Fig. 5) | `Papers/arxiv_2412_14657/EMCCAndBenchmark.lean` | `multipathSpatialChannel`, `wavenumberFourierSeries`, `wavenumberBasisMatrix`, `wavenumberBasisMatrix_eq_sqrt_mul_star_fourierTransformMatrix`, `lsWavenumberEstimator`, `isLeastSquaresSol_lsWavenumberEstimator`, `isLeastSquaresSol_iff_eq_lsWavenumberEstimator`, `sum_norm_sq_sub_lsWavenumberEstimator_le`, `empiricalCouplingVariance`, `tenWavelengthWavenumberLattice`, `wavenumberIndexFinset_ten_wavelength_eq`, `card_wavenumberIndexFinset_ten_wavelength`, `edofUpperBound_ten_wavelength_lt_card_wavenumberIndexFinset` |
-| Umbrella Export | `Papers/arxiv_2412_14657.lean` | Re-exports all six modules for `arXiv:2412.14657v1` |
+| Umbrella Export | `Papers/arxiv_2412_14657.lean` | Re-exports all six modules for `arXiv:2412.14657v2` |

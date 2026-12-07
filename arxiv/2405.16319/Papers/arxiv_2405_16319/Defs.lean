@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,13 +32,13 @@ carriers (`Matrix.PosSemidef`, `RKHS.IsCompletePickPair`, `RKHS.IsCompletePickKe
    `IsShimorinCertificate`, and `HasShimorinCertificate`.
 2. **Multi-index helpers, finite order boxes, and co-invariant sets**:
    `multiLen`, `multiBox`, `multiBoxPos`, `multiBoxProper`, and `IsCoinvariant`.
-3. **Sub-unit diagonal domains and diagonal holomorphic kernels** (`\eqref{serexp}`):
+3. **Sub-unit diagonal domains and diagonal holomorphic kernels** (Eq. (1.4) (serexp)):
 `diagUnitDomain`, `IsDiagHolomorphicKernelOn`,
    and `IsNormalizedDiagHolomorphicKernelOn`.
 4. **Complete Carathéodory interpolation**:
    `caratheodoryBlockMatrix`, `IsCompleteCaratheodoryPair`, and `HasMatrixCompleteCaratheodory`.
-5. **Formal Shimorin certificates and the master certificate** (`\eqref{lfact}`,
-`\eqref{kfact}`, `\eqref{def:mtb}`): `IsFormalShimorinCertificate`,
+5. **Formal Shimorin certificates and the master certificate** (Eq. (5.4) (lfact),
+Eq. (5.5) (kfact), Eq. (5.9) (def:mtb)): `IsFormalShimorinCertificate`,
    `HasFormalShimorinCertificate`, `masterCertCoeff`, and `masterCertKernel`.
 6. **Bergman kernel and regular holomorphic kernels**:
    `bergmanKernel` and `IsRegularHolomorphicKernelOn`.
@@ -69,23 +69,25 @@ carriers (`Matrix.PosSemidef`, `RKHS.IsCompletePickPair`, `RKHS.IsCompletePickKe
 
 Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
-* `\label{strcertdef}`, `\label{updatestrcertdef}`: `IsStrongShimorinCertificate`,
+* Definition 1.2 (strcertdef), Definition 6.1 (updatestrcertdef): `IsStrongShimorinCertificate`,
   `HasStrongShimorinCertificate`.
-* `\label{mostgeneral}`: `IsShimorinCertificate`, `HasShimorinCertificate`.
-* `\eqref{serexp}`: `IsDiagHolomorphicKernelOn`, `IsNormalizedDiagHolomorphicKernelOn`.
-* `\label{mastercert}`, `\eqref{def:mtb}`: `masterCertCoeff`,
+* Definition 3.1 (mostgeneral): `IsShimorinCertificate`, `HasShimorinCertificate`.
+* Eq. (1.4) (serexp): `IsDiagHolomorphicKernelOn`, `IsNormalizedDiagHolomorphicKernelOn`.
+* Definition 1.5 (mastercert), Eq. (5.9) (def:mtb): `masterCertCoeff`,
   `masterCertKernel`, `diagUnitDomain`.
-* `\label{coinvdef}`: `IsCoinvariant`.
-* `\label{CCdef}`, `\eqref{data1}`: `caratheodoryBlockMatrix`, `IsCompleteCaratheodoryPair`.
-* `\label{d:ccp}`: `HasMatrixCompleteCaratheodory`.
-* `\eqref{lfact}`, `\eqref{kfact}`: `IsFormalShimorinCertificate`,
+* Definition 2.13 (coinvdef): `IsCoinvariant`.
+* Definition 2.14 (CCdef), Eq. (2.4) (data1): `caratheodoryBlockMatrix`,
+  `IsCompleteCaratheodoryPair`.
+* Proposition 2.15 (d:ccp): `HasMatrixCompleteCaratheodory`.
+* Eq. (5.4) (lfact), Eq. (5.5) (kfact): `IsFormalShimorinCertificate`,
   `HasFormalShimorinCertificate`.
-* `\label{regdef}`: `IsRegularHolomorphicKernelOn`.
+* Definition 8.6 (regdef): `IsRegularHolomorphicKernelOn`.
 
 ## Formalization Notes
 
-* In `\label{CCdef}` (line 723), the text literally writes "positivity of the block upper-triangular
-  matrix $C$"; as stated in the Introduction (line 328) and Proposition `\label{d:ccp}` (line 744),
+* In Definition 2.14 (CCdef) (line 723), the text literally writes "positivity of the block
+  upper-triangular matrix $C$"; as stated in the Introduction (line 328) and Proposition 2.15
+  (d:ccp) (line 744),
   the intended condition is contractivity `‖C‖ ≤ 1`, formalized in `IsCompleteCaratheodoryPair`.
 -/
 

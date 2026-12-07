@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2408.04599"
     source_category: "arxiv"
     arxiv: "2408.04599"
+    arxiv_version: "v2"
     doi: "10.1093/imrn/rnaf167"
     venue: "International Mathematics Research Notices"
 

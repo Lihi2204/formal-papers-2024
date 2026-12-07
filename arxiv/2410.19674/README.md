@@ -1,5 +1,7 @@
 # Some Results on Local Distance Antimagic Chromatic Number of Graphs (`arXiv:2410.19674`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Maurice Genevieva Almeida and Tarkeshwar Singh, *"Some
 Results on Local Distance Antimagic Chromatic Number of Graphs"* (`arXiv:2410.19674`, submitted
 2024-10-25, compiled source `work1.tex`).
@@ -22,30 +24,6 @@ Results on Local Distance Antimagic Chromatic Number of Graphs"* (`arXiv:2410.19
   sharp amended theorems and explicit counterexamples are proved. The open problems in
   Section 4 (`\section{Conclusion}`, `work1.tex:828-841`) are prose-only conclusion remarks.
 
-## Refuted Key Results
-
-- **Theorem 3.2 (work1.tex:149)**: `\label{jointhm1}` (`arXiv:2410.19674`), refuted by
-  `Papers.arxiv_2410_19674.jointhm1_refuted` under all standing and local hypotheses
-  (including both the stated `2nm` bound and the algebraically corrected `1nm` bound; joint
-  non-vacuity verified by `Papers.arxiv_2410_19674.join_refuted_hypotheses_nonvacuous`,
-  witnessed by `G = H = joinCEGraph = K_{1,2} ⊔ K_{2,2}`). See `## Formalization Notes` (§1); the regular
-  counterpart `Papers.arxiv_2410_19674.jointhm1_of_isRegular` is proved in `Join.lean`.
-- **Corollary 3.3 (work1.tex:181)**: `\label{joincor}` (`arXiv:2410.19674`), refuted by
-  `Papers.arxiv_2410_19674.joincor_refuted` under all standing and local hypotheses
-  (including `Δ_H ≤ n` and `2 Δ_H < n`). See `## Formalization Notes` (§1); the regular counterpart
-  `Papers.arxiv_2410_19674.joincor_of_isRegular` is proved in `Join.lean`.
-
-Downstream results not formalized (depend on refuted Theorem 3.2 `\label{jointhm1}`):
-Corollary 3.5 (work1.tex:188, unrestricted non-regular statement; see
-`## Formalization Notes` §1; regular and reversed-labeling bounds are proved in
-`Papers.arxiv_2410_19674.joinwithempty2_of_isRegular` and
-`Papers.arxiv_2410_19674.joinwithempty2_of_reversed_ineq`) and Theorem 3.29
-(work1.tex:782, unrestricted non-regular statement; see `## Formalization Notes` §6;
-regular, reversed-labeling, and order-`2` bounds are proved in
-`Papers.arxiv_2410_19674.lexijointhm_of_isRegular`,
-`Papers.arxiv_2410_19674.lexijointhm_of_reversed_ineq`, and
-`Papers.arxiv_2410_19674.lexijointhm_of_card_eq_two`).
-
 ## Formalization Notes
 
 All items below refer to the compiled LaTeX source
@@ -57,7 +35,7 @@ counterexample and discrepancy witness is formally proved in
 
 ---
 
-### 1. Join Upper Bound (`\label{jointhm1}`; `work1.tex:149-192`)
+### 1. Join Upper Bound (Theorem 3.2 `\label{jointhm1}`; `work1.tex:149-192`)
 
 - **Algebraic coefficient in Eq. `(0)` (`work1.tex:152, 174-175, 189`)**: Subtracting
   `\label{equation1}` from `\label{equation2}` gives
@@ -70,17 +48,20 @@ counterexample and discrepancy witness is formally proved in
   vertices in $H$ with equal $w_H$-weight and different degrees split into distinct weights in
   $G + H$, so $h$ can induce strictly more than $\chi_{ld}(G) + \chi_{ld}(H)$ weights even when
   the corrected $1nm$ inequality holds.
-- **Literal refutations of `\label{jointhm1}` (`work1.tex:149-154`) and `\label{joincor}`
-  (`work1.tex:181-183`)**: The unrestricted non-regular statements of `\label{jointhm1}` and
-  `\label{joincor}` are false under all standing hypotheses (finite, simple, no isolated
-  vertices, local distance antimagic) and all local hypotheses (`n \le m`, exact `\delta_G`,
-  exact `\Delta_H`, `\Delta_H \le n`, `2\Delta_H < n`, and both the `2nm` and `1nm` forms of
-  Eq. `(0)`). Taking $G = H = \mathrm{joinCEGraph} = K_{1,2} \sqcup K_{2,2}$ on $n = m = 7$
+- **Literal refutations of Theorem 3.2 `\label{jointhm1}` (`work1.tex:149-154`) and Corollary 3.3 `\label{joincor}`
+  (`work1.tex:181-183`)**: The unrestricted non-regular statements of Theorem 3.2 (`\label{jointhm1}`,
+  negated in `Papers.arxiv_2410_19674.jointhm1_refuted`) and Corollary 3.3 (`\label{joincor}`,
+  negated in `Papers.arxiv_2410_19674.joincor_refuted`) are false under all standing hypotheses
+  (finite, simple, no isolated vertices, local distance antimagic) and all local hypotheses
+  (`n \le m`, exact `\delta_G`, exact `\Delta_H`, `\Delta_H \le n`, `2\Delta_H < n`, and both
+  the `2nm` and `1nm` forms of Eq. `(0)`). Joint non-vacuity of the standing and local hypotheses
+  is verified by `Papers.arxiv_2410_19674.join_refuted_hypotheses_nonvacuous`, witnessed by
+  $G = H = \mathrm{joinCEGraph} = K_{1,2} \sqcup K_{2,2}$ on $n = m = 7$
   vertices ($\delta_G = 1$, $\Delta_H = 2$, no isolated vertices, $\chi_{ld}(G) = \chi_{ld}(H) = 2$
-  via $(6,1,7,3,5,2,4)$), both $G + H$ is local distance antimagic and every 4-coloring of
+  via $(6,1,7,3,5,2,4)$): both $G + H$ is local distance antimagic and every 4-coloring of
   $G + H$ forces the vertex-label sums of both copies to be even (`2(a_0 + a_1 + a_2)`),
   contradicting $\sum_{k=1}^{14} k = 105$; thus $\chi_{ld}(G + H) = 5 > 4 = \chi_{ld}(G) + \chi_{ld}(H)$.
-- **Hypothesis $\Delta_H \le n$ in `\label{joincor}` (`work1.tex:181-183`)**: Even when $H$ is
+- **Hypothesis $\Delta_H \le n$ in Corollary 3.3 `\label{joincor}` (`work1.tex:181-183`)**: Even when $H$ is
   $r$-regular, $r \le n$ does not imply the corrected $1nm$ Eq. `(0)` bound (for instance
   $n = m = 4, r = 3$ and $n = m = 5, r = 3, \delta_G = 1$ fail Eq. `(0)`). For $G = C_4$
   ($n = 4, \delta_G = 2$) and $H = K_4$ ($m = 4, \Delta_H = 3 \le 4$), the $2nm$ Eq. `(0)` holds
@@ -88,16 +69,16 @@ counterexample and discrepancy witness is formally proved in
   built from $f = (1,3,2,4)$ and $g = (1,2,3,4)$ assigns equal weight $29$ to the adjacent
   vertices `inl 1` and `inr 2`. By contrast, $2r < n \vee r = 0$ always suffices to imply the
   corrected $1nm$ Eq. `(0)` inequality for all $n \le m$ and $\delta_G \ge 0$.
-- **Dependence of `\label{joinwithempty2}` (`work1.tex:188-190`) on refuted `\label{jointhm1}`**:
-  In `work1.tex:188-190`, `\label{joinwithempty2}` is stated without an independent proof as a
-  corollary of `\label{jointhm1}` (taking $\overline{K_m}$ of order $m < n$ with $\delta = 0$
+- **Downstream dependence of Corollary 3.5 `\label{joinwithempty2}` (`work1.tex:188-190`) on Theorem 3.2 `\label{jointhm1}`**:
+  In `work1.tex:188-190`, Corollary 3.5 (`\label{joinwithempty2}`) is stated without an independent proof as a
+  corollary of Theorem 3.2 (`\label{jointhm1}`, taking $\overline{K_m}$ of order $m < n$ with $\delta = 0$
   joined with $G$ of order $n$). Because `\label{jointhm1}` is refuted (`jointhm1_refuted`),
   the forward proof labeling `Sum.elim f (g + m)` splits non-regular vertices of unequal degree,
   and the reversed labeling `Sum.elim f (n + ·)` can collide with $S_G - S_K$, the unrestricted
-  non-regular statement of `\label{joinwithempty2}` is omitted. Instead, `Join.lean` proves both
-  the regular counterpart (`joinwithempty2_of_isRegular`) and a non-regular reversed-labeling
-  bound (`joinwithempty2_of_reversed_ineq`).
-- **Same proof collision in `\label{joinwithempty2}` (`work1.tex:188-190`)**: For $G = K_4$
+  non-regular statement of Corollary 3.5 (`\label{joinwithempty2}`) is not formalized. Instead, `Join.lean` proves both
+  the regular counterpart (`Papers.arxiv_2410_19674.joinwithempty2_of_isRegular`) and a non-regular reversed-labeling
+  bound (`Papers.arxiv_2410_19674.joinwithempty2_of_reversed_ineq`).
+- **Same proof collision in Corollary 3.5 `\label{joinwithempty2}` (`work1.tex:188-190`)**: For $G = K_4$
   ($n = 4, \Delta = 3$) and $m = 3 < 4$, the stated $2nm$ inequality holds ($18 < 28$) while
   the corrected $1nm$ bound fails ($18 \not< 16$), and the join labeling
   $\mathrm{Sum.elim}\ (1,2,3)\ (g + 3)$ collides at weight $22$ across the edge `inl 0 ~ inr 2`.
@@ -208,15 +189,15 @@ counterexample and discrepancy witness is formally proved in
 
 ---
 
-### 6. Lexicographic Join with $K_1$ (`\label{lexijointhm}`; `work1.tex:782-791`)
+### 6. Lexicographic Join with $K_1$ (Theorem 3.29 `\label{lexijointhm}`; `work1.tex:782-791`)
 
-- **Discrepancy and dependence on refuted `\label{jointhm1}`**: `\label{lexijoineq}`
+- **Discrepancy and downstream dependence on Theorem 3.2 `\label{jointhm1}`**: `\label{lexijoineq}`
   (`work1.tex:785`) inherits the $2nm$ coefficient error ($2mn^2$ instead of $mn^2$) from
   `\label{equation0}`, and the proof at `work1.tex:789` relies solely on applying the refuted
-  `\label{jointhm1}` (`jointhm1_refuted`) to $G[\overline{K_n}] + \overline{K_n}$, where
+  Theorem 3.2 (`\label{jointhm1}`, `jointhm1_refuted`) to $G[\overline{K_n}] + \overline{K_n}$, where
   $G[\overline{K_n}]$ need not be regular. Because that proof fails for non-regular $G$ (and the
   reversed labeling can collide with $S_G - S_K$ on general graphs), the unrestricted non-regular
-  statement of `\label{lexijointhm}` is omitted from the formalization.
+  statement of Theorem 3.29 (`\label{lexijointhm}`, `work1.tex:782`) is not formalized.
 - **Formalized counterparts (`CompleteAndJoinLex.lean`)**:
   - `Papers.arxiv_2410_19674.lexijointhm_of_isRegular` establishes the bound for $r$-regular
     nonempty graphs $G$ and $n \ge 1$ under the corrected $1mn^2$ inequality.
@@ -236,7 +217,7 @@ counterexample and discrepancy witness is formally proved in
 - **Title**: *Some Results on Local Distance Antimagic Chromatic Number of Graphs*
 - **Author(s)**: Maurice Genevieva Almeida, Tarkeshwar Singh
 - **Copyright**: Copyright © 2024 Maurice Genevieva Almeida, Tarkeshwar Singh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.19674 (`arXiv:2410.19674`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2410.19674 (`arXiv:2410.19674v2`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

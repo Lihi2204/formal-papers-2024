@@ -49,7 +49,7 @@ and positive-kernel closed probability simplices, and the lower-semicontinuous e
 ## Source correspondence
 
 Corresponds to `multicomponent_smoluchowski_through_pde.tex`
-(`arXiv:2401.12844v1`), Section 2 (`\label{cor:localization}`) and Section 3.4
+(`arXiv:2401.12844v1`), Section 2 (Corollary 2.6) and Section 3.4
 (eqs. (3.42)–(3.44), lines 550–560).
 -/
 
@@ -76,7 +76,6 @@ theorem localizationComponentRate_def {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ)
     localizationComponentRate A p t ρ l =
       ⨆ x : ℝ, (x * ρ l - t * (((A * Matrix.diagonal p)ᵀ *ᵥ ρ) l) * (Real.exp x - 1)) := (rfl)
 
-@[simp]
 theorem localizationComponentRate_apply {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : Fin m → ℝ)
     (t : ℝ) (ρ : Fin m → ℝ) (l : Fin m) :
     localizationComponentRate A p t ρ l =
@@ -236,7 +235,7 @@ private lemma localizationComponentRate_convex_ineq {m : ℕ} (A : Matrix (Fin m
     (p : Fin m → ℝ) {t : ℝ} (ht : 0 < t) (l : Fin m) {ρ₁ ρ₂ : Fin m → ℝ}
     (hρ₁ : 0 ≤ ρ₁ l) (hσ₁ : 0 < ((A * Matrix.diagonal p)ᵀ *ᵥ ρ₁) l)
     (hρ₂ : 0 ≤ ρ₂ l) (hσ₂ : 0 < ((A * Matrix.diagonal p)ᵀ *ᵥ ρ₂) l)
-    {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (_hab : a + b = 1) :
+    {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     localizationComponentRate A p t (a • ρ₁ + b • ρ₂) l ≤
       a * localizationComponentRate A p t ρ₁ l + b * localizationComponentRate A p t ρ₂ l := by
   have hbdd₁ := bddAbove_componentFun_of_pos A p ht hρ₁ hσ₁
@@ -266,11 +265,11 @@ theorem convexOn_posProbSimplex_localizationComponentRate {m : ℕ}
     {A : Matrix (Fin m) (Fin m) ℝ} {p : Fin m → ℝ} {t : ℝ}
     (hA : A.IsIrreducible) (hp : ∀ i : Fin m, 0 < p i) (ht : 0 < t) (l : Fin m) :
     ConvexOn ℝ (posProbSimplex m) (fun ρ ↦ localizationComponentRate A p t ρ l) := by
-  refine ⟨convex_posProbSimplex m, fun ρ₁ hρ₁ ρ₂ hρ₂ a b ha hb hab ↦ ?_⟩
+  refine ⟨convex_posProbSimplex m, fun ρ₁ hρ₁ ρ₂ hρ₂ a b ha hb _hab ↦ ?_⟩
   rw [mem_posProbSimplex_iff] at hρ₁ hρ₂
   simpa only [smul_eq_mul] using localizationComponentRate_convex_ineq A p ht l
     (hρ₁.1 l).le (colRate_pos_of_pos hA hp hρ₁.1 l)
-    (hρ₂.1 l).le (colRate_pos_of_pos hA hp hρ₂.1 l) ha hb hab
+    (hρ₂.1 l).le (colRate_pos_of_pos hA hp hρ₂.1 l) ha hb
 
 /-- Convexity of `localizationRate A p t` on the open probability simplex `posProbSimplex m` for
 irreducible $A$, $p > 0$, and $t > 0$. -/
@@ -326,8 +325,8 @@ theorem convexOn_probSimplex_localizationRate_of_pos {m : ℕ}
       · exact localizationComponentRate_eq_of_pos A p ht
           (lt_of_le_of_ne (hρ.1 l) (Ne.symm h0)) (hσ_pos ρ hmem l)
     rw [hcomp, Finset.sum_sub_distrib, hρ.2]
-  refine ⟨convex_probSimplex m, fun ρ₁ hρ₁ ρ₂ hρ₂ a b ha hb hab ↦ ?_⟩
-  have hmix : a • ρ₁ + b • ρ₂ ∈ probSimplex m := convex_probSimplex m hρ₁ hρ₂ ha hb hab
+  refine ⟨convex_probSimplex m, fun ρ₁ hρ₁ ρ₂ hρ₂ a b ha hb _hab ↦ ?_⟩
+  have hmix : a • ρ₁ + b • ρ₂ ∈ probSimplex m := convex_probSimplex m hρ₁ hρ₂ ha hb _hab
   rw [heq_sum _ hmix, heq_sum _ hρ₁, heq_sum _ hρ₂]
   simp only [smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun l _ ↦ ?_
@@ -335,7 +334,7 @@ theorem convexOn_probSimplex_localizationRate_of_pos {m : ℕ}
   have hmem₂ := hρ₂
   rw [mem_probSimplex_iff] at hρ₁ hρ₂
   exact localizationComponentRate_convex_ineq A p ht l
-    (hρ₁.1 l) (hσ_pos ρ₁ hmem₁ l) (hρ₂.1 l) (hσ_pos ρ₂ hmem₂ l) ha hb hab
+    (hρ₁.1 l) (hσ_pos ρ₁ hmem₁ l) (hρ₂.1 l) (hσ_pos ρ₂ hmem₂ l) ha hb
 
 /-- Extended-nonnegative Legendre–Fenchel localization rate
 $\Gamma^{\mathrm{ext}}(\boldsymbol{\rho}) \in [0, \infty]$ defined globally on $\mathbb{R}^m$. -/
@@ -350,7 +349,6 @@ theorem localizationExtRate_def {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : 
       ENNReal.ofReal (x * ρ l - t * (((A * Matrix.diagonal p)ᵀ *ᵥ ρ) l) * (Real.exp x - 1)) :=
   (rfl)
 
-@[simp]
 theorem localizationExtRate_apply {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) (p : Fin m → ℝ)
     (t : ℝ) (ρ : Fin m → ℝ) :
     localizationExtRate A p t ρ = ∑ l : Fin m, ⨆ x : ℝ,
@@ -373,10 +371,10 @@ theorem lowerSemicontinuous_localizationExtRate {m : ℕ} (A : Matrix (Fin m) (F
     ((continuous_const.mul (continuous_apply l)).sub
       ((continuous_const.mul hσ_cont).mul continuous_const))
 
-/-- Convexity inequality for `localizationExtRate A p t` on `Fin m → ℝ`. -/
+/-- Convexity inequality (sublinearity) for `localizationExtRate A p t` on `Fin m → ℝ`. -/
 theorem localizationExtRate_convex_ineq {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ)
     (p : Fin m → ℝ) (t : ℝ) (ρ₁ ρ₂ : Fin m → ℝ) {a b : ℝ}
-    (ha : 0 ≤ a) (hb : 0 ≤ b) (_hab : a + b = 1) :
+    (ha : 0 ≤ a) (hb : 0 ≤ b) :
     localizationExtRate A p t (a • ρ₁ + b • ρ₂) ≤
       ENNReal.ofReal a * localizationExtRate A p t ρ₁ +
         ENNReal.ofReal b * localizationExtRate A p t ρ₂ := by

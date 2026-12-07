@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anina Gruica, Maria Montanucci, Ferdinando
-   Zullo, "The Geometry of Codes for Random Access in DNA Storage", arXiv:2411.08924 (v1),
-   https://arxiv.org/abs/2411.08924v1. Original paper copyright (c) 2025 the author(s), licensed
+   Zullo, "The Geometry of Codes for Random Access in DNA Storage", arXiv:2411.08924 (v2),
+   https://arxiv.org/abs/2411.08924v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ Directed-graph characterization of recovery of $E_1$ over $\mathbb{F}_2$ (Figure
 `main.tex:975-1020`), red-path avoidance counting, and the recursion for
 $\beta_F(\mathcal{G}_k, s)$ (Proposition 5.6, `main.tex:959-1035`) from
 Section 5 of *The Geometry of Codes for Random Access in DNA Storage*
-(`arXiv:2411.08924v1`), under standard Lean axioms.
+(`arXiv:2411.08924v2`), under standard Lean axioms.
 -/
 
 public section

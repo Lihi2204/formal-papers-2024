@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akshay Kumar, Jarvis Haupt, "Early
    Directional Convergence in Deep Homogeneous Neural Networks for Small Initializations",
-   arXiv:2403.08121 (v1), https://arxiv.org/abs/2403.08121. Original paper copyright (c) 2025
+   arXiv:2403.08121 (v3), https://arxiv.org/abs/2403.08121. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ Unconditional sufficiency direction of Theorem 3(i) for deep
 Leaky ReLU networks (`L = m + 2 ≥ 2`) at arbitrary slopes `α ∈ ℝ`, supporting
 `Papers/arxiv_2403_08121/LeakyReLUKKT.lean` for Akshay Kumar and Jarvis Haupt, *"Early
 Directional Convergence in Deep Homogeneous Neural Networks for Small Initializations"*,
-`arXiv:2403.08121v1` (2025), verified under standard Lean axioms.
+`arXiv:2403.08121v3` (2025), verified under standard Lean axioms.
 
 ## Main declarations
 

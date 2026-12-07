@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roman Sokolovskii, Parv Agarwal, Luis
    Alberto Croquevielle, Zijian Zhou, Thomas Heinis, "Coding Over Coupon Collector Channels for
-   Combinatorial Motif-Based DNA Storage", arXiv:2406.04141 (v1),
-   https://arxiv.org/abs/2406.04141v1, DOI: https://doi.org/10.1109/TCOMM.2024.3506938. Original
+   Combinatorial Motif-Based DNA Storage", arXiv:2406.04141 (v3),
+   https://arxiv.org/abs/2406.04141v3, DOI: https://doi.org/10.1109/TCOMM.2024.3506938. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Symmetric Discrete Memoryless Channels and Uniform Capacity Attainment
 
-Formalizes Gallager's symmetry criterion (`\label{lemma:capacity-symmetric-channels}`, citing
+Formalizes Gallager's symmetry criterion (Lemma 3, citing
 Gallager, *Information Theory and Reliable Communication*, Theorem 4.5.2) on
 `InformationTheory.DiscreteChannel`: if the output alphabet of a finite discrete memoryless channel
 admits a partition into blocks on which every row of the transition matrix is a permutation of every
@@ -43,7 +43,7 @@ distribution `PMF.uniformFintype` achieves the single-letter information capacit
   `PMF.uniformFintype X ∈ optimalInputSet W`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal NNReal
 open Finset InformationTheory
@@ -55,7 +55,7 @@ section SymmetricDMC
 /-- A subset `B : Finset Y` of channel outputs is a **symmetric block** for
 `W : DiscreteChannel X Y` if, on `X × B`, every row of the transition matrix is a permutation of
 every other row and every column is a permutation of every other column (Gallager, Section 4.5). -/
-def IsSymmetricBlock {X Y : Type*} (W : DiscreteChannel X Y) (B : Finset Y) : Prop :=
+@[expose] def IsSymmetricBlock {X Y : Type*} (W : DiscreteChannel X Y) (B : Finset Y) : Prop :=
   (∀ x₁ x₂ : X, ∃ σ : Equiv.Perm B, ∀ y : B, W x₁ y.1 = W x₂ (σ y).1) ∧
     (∀ y₁ y₂ : B, ∃ τ : Equiv.Perm X, ∀ x : X, W x y₁.1 = W (τ x) y₂.1)
 
@@ -63,7 +63,7 @@ def IsSymmetricBlock {X Y : Type*} (W : DiscreteChannel X Y) (B : Finset Y) : Pr
 lemma isSymmetricBlock_def {X Y : Type*} (W : DiscreteChannel X Y) (B : Finset Y) :
     IsSymmetricBlock W B =
       ((∀ x₁ x₂ : X, ∃ σ : Equiv.Perm B, ∀ y : B, W x₁ y.1 = W x₂ (σ y).1) ∧
-        (∀ y₁ y₂ : B, ∃ τ : Equiv.Perm X, ∀ x : X, W x y₁.1 = W (τ x) y₂.1)) :=
+        (∀ y₁ y₂ : B, ∃ τ : Equiv.Perm X, ∀ x : X, W x y₁.1 = W (τ x) y₂.1)) := by
   rfl
 
 /-- Sufficient condition for `IsSymmetricBlock W B`: if on `X × B` every transition entry equals
@@ -166,7 +166,7 @@ theorem isSymmetricBlock_of_twoValued {X Y : Type*} [Fintype X]
 /-- A discrete memoryless channel `W : DiscreteChannel X Y` is **symmetric** if there exists a
 finite family `P : Finset (Finset Y)` of pairwise disjoint nonempty output subsets covering `Y`
 such that every block `B ∈ P` is a symmetric block (`IsSymmetricBlock W B`). -/
-def IsSymmetricChannel {X Y : Type*} (W : DiscreteChannel X Y) : Prop :=
+@[expose] def IsSymmetricChannel {X Y : Type*} (W : DiscreteChannel X Y) : Prop :=
   ∃ P : Finset (Finset Y),
     (∀ B ∈ P, B.Nonempty) ∧
     (P : Set (Finset Y)).PairwiseDisjoint id ∧
@@ -180,7 +180,7 @@ lemma isSymmetricChannel_def {X Y : Type*} (W : DiscreteChannel X Y) :
         (∀ B ∈ P, B.Nonempty) ∧
         (P : Set (Finset Y)).PairwiseDisjoint id ∧
         (∀ y : Y, ∃ B ∈ P, y ∈ B) ∧
-        (∀ B ∈ P, IsSymmetricBlock W B) :=
+        (∀ B ∈ P, IsSymmetricBlock W B) := by
   rfl
 
 private lemma sum_block_eq_of_isSymmetricBlock {X Y : Type*} {W : DiscreteChannel X Y}
@@ -327,7 +327,7 @@ private lemma sum_negMulLog_le_uniform_on_block {Y : Type*} {B : Finset Y} (q u 
       field_simp [hB_pos.ne']
     linarith
 
-/-- **Gallager's Symmetric Channel Theorem (Lemma 2)**: on a symmetric discrete memoryless channel
+/-- **Gallager's Symmetric Channel Theorem (Lemma 3)**: on a symmetric discrete memoryless channel
 `W : DiscreteChannel X Y`, every input distribution `p : PMF X` satisfies
 `channelMutualInfo p W ≤ channelMutualInfo (PMF.uniformFintype X) W`. -/
 theorem IsSymmetricChannel.channelMutualInfo_le_uniformFintype {X Y : Type*}
@@ -365,7 +365,7 @@ theorem IsSymmetricChannel.channelMutualInfo_le_uniformFintype {X Y : Type*}
   rw [channelMutualInfo_def, channelMutualInfo_def, hcond_eq]
   exact div_le_div_of_nonneg_right (sub_le_sub_right hout_le _) (Real.log_pos (by norm_num)).le
 
-/-- **Gallager Theorem 4.5.2 (Lemma 2)**: the information capacity of a symmetric discrete
+/-- **Gallager Theorem 4.5.2 (Lemma 3)**: the information capacity of a symmetric discrete
 memoryless channel `W : DiscreteChannel X Y` equals the mutual information achieved by the
 uniform input distribution `PMF.uniformFintype X`. -/
 theorem IsSymmetricChannel.infoCapacity_eq_channelMutualInfo_uniformFintype {X Y : Type*}

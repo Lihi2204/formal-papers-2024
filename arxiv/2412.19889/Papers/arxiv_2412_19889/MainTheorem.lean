@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pablo Diaz, Esmeralda Mainar, "Cauchy-type
-   identities through collocation matrices", arXiv:2412.19889, https://arxiv.org/abs/2412.19889.
+   identities through collocation matrices", arXiv:2412.19889v1, https://arxiv.org/abs/2412.19889.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.RingTheory.MvPolynomial.Symmetric.Schur.Basic
 /-!
 # Main Collocation Cauchy-Type Identity, Remarks, and Parity Reductions
 
-This module proves Theorem 1 (`\label{Theorem}`, `\eqref{Cor}`) of Diaz–Mainar (`arXiv:2412.19889`)
+This module proves Theorem 1 (Equation (1)) of Diaz–Mainar (`arXiv:2412.19889v1`)
 under the repaired analyticity hypothesis (that `g` equals its Maclaurin series on the open ball
 of radius `R`), establishes the analyticity and `(-R / a_max, R / a_max)` variants, proves the
 permutation and `a ↔ x` swap symmetries from the Remarks, and derives the general even/odd
@@ -29,7 +29,7 @@ partition parity reductions.
 ## Main declarations
 
 * `cauchyTypeIdentity_det_of_hasFPowerSeriesOnBall`: determinant identity for `colLen 0 ≤ n`.
-* `cauchyTypeIdentity_of_hasFPowerSeriesOnBall`: full `\eqref{Cor}` sum over all `YoungDiagram`s.
+* `cauchyTypeIdentity_of_hasFPowerSeriesOnBall`: full Equation (1) sum over all `YoungDiagram`s.
 * `cauchyTypeIdentity_of_analyticOn`: analytic-on-ball formulation using `ConvergenceOnBall`.
 * `cauchyTypeIdentity_of_real_interval`: real `x_k ∈ (-R / a_max, R / a_max)` formulation.
 * `collocation_rhs_perm_left`, `collocation_rhs_perm_right`, `collocation_rhs_swap`: symmetries.
@@ -37,7 +37,7 @@ partition parity reductions.
 
 ## Source correspondence
 
-* Theorem 1 (`\label{Theorem}`, `\label{Cor}`): `main.tex`,
+* Theorem 1 (Equation (1)): `main.tex`,
   lines 102–165 (with analyticity repair at line 102; see `Errata.lean` for L102).
 * Remarks (permutation and exchange symmetries): lines 167–176.
 * Even/odd partition parity remarks (`P_{n,even}`, `P_{n,odd}`): lines 241–246.
@@ -296,7 +296,7 @@ end StepHelpers
 
 section MainTheorem
 
-/-- Determinant form of Theorem 1 (`\label{Theorem}`) of Diaz–Mainar (`arXiv:2412.19889`), summed
+/-- Determinant form of Theorem 1 of Diaz–Mainar (`arXiv:2412.19889v1`), summed
 over Young diagrams with at most `n` rows, under the analyticity hypothesis that `g` is given by
 its Maclaurin power series on `Metric.eball 0 R`. -/
 theorem cauchyTypeIdentity_det_of_hasFPowerSeriesOnBall {𝕜 : Type*} [NontriviallyNormedField 𝕜]
@@ -369,7 +369,7 @@ theorem cauchyTypeIdentity_det_all_of_hasFPowerSeriesOnBall {𝕜 : Type*}
   have h0 : TauCeti.diagramSchurPoly n 𝕜 μ = 0 := diagramSchurPoly_eq_zero_of_colLen_gt hgt
   exact hμ (by simp [F, h0])
 
-/-- Theorem 1 (`\label{Theorem}`, `\eqref{Cor}`) of Diaz–Mainar (`arXiv:2412.19889`), restricted
+/-- Theorem 1 (Equation (1)) of Diaz–Mainar (`arXiv:2412.19889v1`), restricted
 to Young diagrams with `μ.colLen 0 ≤ n`. -/
 theorem cauchyTypeIdentity_restricted_of_hasFPowerSeriesOnBall {𝕜 : Type*}
     [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [CharZero 𝕜] {n : ℕ} {g : 𝕜 → 𝕜}
@@ -393,7 +393,7 @@ theorem cauchyTypeIdentity_restricted_of_hasFPowerSeriesOnBall {𝕜 : Type*}
     mul_comm (vandermondeDet a) (vandermondeDet x)]
   exact (mul_div_cancel_right₀ _ hvax).symm
 
-/-- Theorem 1 (`\label{Theorem}`, `\eqref{Cor}`) of Diaz–Mainar (`arXiv:2412.19889`): full
+/-- Theorem 1 (Equation (1)) of Diaz–Mainar (`arXiv:2412.19889v1`): full
 Cauchy-type identity summed over all `YoungDiagram`s under the Maclaurin power-series hypothesis. -/
 theorem cauchyTypeIdentity_of_hasFPowerSeriesOnBall {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     [CompleteSpace 𝕜] [CharZero 𝕜] {n : ℕ} {g : 𝕜 → 𝕜} {c : ℕ → 𝕜} {R : ENNReal}
@@ -476,7 +476,7 @@ end MainTheorem
 
 section RemarksAndParity
 
-/-- Remark (line 169): permuting `a` leaves every summand on the LHS of `\eqref{Cor}` invariant. -/
+/-- Remark (line 169): permuting `a` leaves every summand on the LHS of Equation (1) invariant. -/
 theorem collocation_lhs_term_perm_left {𝕜 : Type*} [CommRing 𝕜] {n : ℕ}
     (coeff : YoungDiagram → 𝕜) (a x : Fin n → 𝕜) (σ : Equiv.Perm (Fin n)) (μ : YoungDiagram) :
     coeff μ * MvPolynomial.eval (a ∘ σ) (TauCeti.diagramSchurPoly n 𝕜 μ) *
@@ -485,7 +485,7 @@ theorem collocation_lhs_term_perm_left {𝕜 : Type*} [CommRing 𝕜] {n : ℕ}
         MvPolynomial.eval x (TauCeti.diagramSchurPoly n 𝕜 μ) := by
   rw [diagramSchurPoly_eval_comp_perm]
 
-/-- Remark (line 169): permuting `x` leaves every summand on the LHS of `\eqref{Cor}` invariant. -/
+/-- Remark (line 169): permuting `x` leaves every summand on the LHS of Equation (1) invariant. -/
 theorem collocation_lhs_term_perm_right {𝕜 : Type*} [CommRing 𝕜] {n : ℕ}
     (coeff : YoungDiagram → 𝕜) (a x : Fin n → 𝕜) (σ : Equiv.Perm (Fin n)) (μ : YoungDiagram) :
     coeff μ * MvPolynomial.eval a (TauCeti.diagramSchurPoly n 𝕜 μ) *
@@ -494,7 +494,7 @@ theorem collocation_lhs_term_perm_right {𝕜 : Type*} [CommRing 𝕜] {n : ℕ}
         MvPolynomial.eval x (TauCeti.diagramSchurPoly n 𝕜 μ) := by
   rw [diagramSchurPoly_eval_comp_perm]
 
-/-- Remark (line 169): permuting `a` leaves the RHS quotient of `\eqref{Cor}` invariant. -/
+/-- Remark (line 169): permuting `a` leaves the RHS quotient of Equation (1) invariant. -/
 theorem collocation_rhs_perm_left {𝕜 : Type*} [Field 𝕜] {n : ℕ} (g : 𝕜 → 𝕜)
     (a x : Fin n → 𝕜) (σ : Equiv.Perm (Fin n)) :
     (collocationMatrix g (a ∘ σ) x).det / (vandermondeDet x * vandermondeDet (a ∘ σ)) =
@@ -511,7 +511,7 @@ theorem collocation_rhs_perm_left {𝕜 : Type*} [Field 𝕜] {n : ℕ} (g : �
     _ = (collocationMatrix g a x).det / (vandermondeDet x * vandermondeDet a) :=
         mul_div_mul_left _ _ hs
 
-/-- Remark (line 169): permuting `x` leaves the RHS quotient of `\eqref{Cor}` invariant. -/
+/-- Remark (line 169): permuting `x` leaves the RHS quotient of Equation (1) invariant. -/
 theorem collocation_rhs_perm_right {𝕜 : Type*} [Field 𝕜] {n : ℕ} (g : 𝕜 → 𝕜)
     (a x : Fin n → 𝕜) (σ : Equiv.Perm (Fin n)) :
     (collocationMatrix g a (x ∘ σ)).det / (vandermondeDet (x ∘ σ) * vandermondeDet a) =
@@ -565,7 +565,7 @@ theorem collocationCoeff_eq_zero_of_odd {𝕜 : Type*} [NontriviallyNormedField 
   exact Finset.prod_eq_zero (Finset.mem_univ l)
     (iteratedDeriv_zero_eq_zero_of_odd hg (Nat.not_odd_iff_even.mp hl))
 
-/-- Lines 241–246: when `g` is even, `\eqref{Cor}` restricts to `evenPartitions n`. -/
+/-- Lines 241–246: when `g` is even, Equation (1) restricts to `evenPartitions n`. -/
 theorem cauchyTypeIdentity_of_even {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
     [CharZero 𝕜] {n : ℕ} {g : 𝕜 → 𝕜} {c : ℕ → 𝕜} {R : ENNReal}
     (hg_ps : HasFPowerSeriesOnBall g (FormalMultilinearSeries.ofScalars 𝕜 c) 0 R)
@@ -590,7 +590,7 @@ theorem cauchyTypeIdentity_of_even {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   by_contra hnot
   exact hμ (by simp [F, collocationCoeff_eq_zero_of_even hg_even hnot])
 
-/-- Lines 241–246: when `g` is odd, `\eqref{Cor}` restricts to `oddPartitions n`. -/
+/-- Lines 241–246: when `g` is odd, Equation (1) restricts to `oddPartitions n`. -/
 theorem cauchyTypeIdentity_of_odd {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
     [CharZero 𝕜] {n : ℕ} {g : 𝕜 → 𝕜} {c : ℕ → 𝕜} {R : ENNReal}
     (hg_ps : HasFPowerSeriesOnBall g (FormalMultilinearSeries.ofScalars 𝕜 c) 0 R)

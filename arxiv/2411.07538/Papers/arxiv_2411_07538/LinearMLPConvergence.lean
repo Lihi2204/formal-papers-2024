@@ -24,27 +24,31 @@ import Papers.arxiv_2411_07538.SoftmaxGradients
 import Papers.arxiv_2411_07538.SoftmaxLipschitz
 import Papers.arxiv_2411_07538.SoftmaxPerturbation
 import Papers.arxiv_2411_07538.SoftmaxQKVConvergence
+import TauCeti.Analysis.InnerProductSpace.SingularValues
 
 /-!
 # Global Linear Convergence of Softmax Transformers with a Downstream Linear MLP
 
-This module formalizes Corollary 1 (`\label{eq:MLP}`) of Song et al. (`arXiv:2411.07538v1`,
-Section 3.1) under standard Lean axioms, showing that attaching an `L`-layer downstream linear
+This module formalizes Corollary 1 (Eq. (12)) of Song et al. (`arXiv:2411.07538v1`,
+Section 4.1) under standard Lean axioms, showing that attaching an `L`-layer downstream linear
 MLP satisfying `dims 0 = 1`, `dims (Fin.last L) = 1`, and nonincreasing layer widths
 `n_1 ≥ n_2 ≥ ... ≥ n_L` preserves global linear convergence under joint gradient descent,
-together with the `H = 1` specialization and a concrete `L = 3`, `H = 2` non-vacuity witness
-exhibiting `n_1 = 3 > n_0 = 1` and `n_1 ≥ n_2 ≥ n_3`.
+together with the `H = 1` specialization, a concrete `L = 3`, `H = 2` non-vacuity witness
+exhibiting `n_1 = 3 > n_0 = 1` and `n_1 ≥ n_2 ≥ n_3`, and an `H = 2` counterexample showing
+that `0 < minHeadOutputNorm W_O` cannot be weakened to `0 < opNorm W_O`.
 
 ## Main declarations
 
-- Joint Softmax + `L`-layer linear MLP convergence (`\label{eq:MLP}`):
+- Joint Softmax + `L`-layer linear MLP convergence (Eq. (12)):
   `exists_gdMLPTraj_linear_convergence`, `exists_gdMLPTraj_linear_convergence_of_one`.
 - Non-vacuity witness (`L = 3`, `dims = ![1, 3, 2, 1]`, `H = 2`):
   `exists_gdMLPTraj_linear_convergence_nonvacuous`.
+- Multi-head (`H = 2`) counterexample for `0 < opNorm W_O` without `0 < minHeadOutputNorm W_O`:
+  `thm_mlp_multihead_counterexample`.
 
 ## Source correspondence
 
-- Section 3.1 (`\label{eq:MLP}`, Corollary 1): `exists_gdMLPTraj_linear_convergence`,
+- Section 4.1 (Eq. (12), Corollary 1): `exists_gdMLPTraj_linear_convergence`,
   `exists_gdMLPTraj_linear_convergence_of_one`.
 
 ## Formalization notes
@@ -126,10 +130,10 @@ private lemma mlp_step_loss_le {N n H D d L : ℕ}
     {G_lip η μ R_ball : ℝ} (hG : 0 < G_lip) (hη : 0 < η) (hηG : η ≤ 1 / (2 * G_lip))
     (hlip : ∀ z₁ ∈ Metric.closedBall (0 : EuclideanSpace ℝ (IdxMLP dims H D d)) R_ball,
       ∀ z₂ ∈ Metric.closedBall (0 : EuclideanSpace ℝ (IdxMLP dims H D d)) R_ball,
-      ‖gradient (fun z ↦ mlpLoss dims h0 hL X y (unpackQ (unpackQKV_MLP z))
-        (unpackK (unpackQKV_MLP z)) (unpackV (unpackQKV_MLP z)) W_O (unpackLayers_MLP z)) z₂ -
-        gradient (fun z ↦ mlpLoss dims h0 hL X y (unpackQ (unpackQKV_MLP z))
-          (unpackK (unpackQKV_MLP z)) (unpackV (unpackQKV_MLP z)) W_O (unpackLayers_MLP z)) z₁‖ ≤
+      ‖gradient (fun z ↦ mlpLoss dims h0 hL X y (unpackQ (unpackMLPQKV z))
+        (unpackK (unpackMLPQKV z)) (unpackV (unpackMLPQKV z)) W_O (unpackMLPLayers z)) z₂ -
+        gradient (fun z ↦ mlpLoss dims h0 hL X y (unpackQ (unpackMLPQKV z))
+          (unpackK (unpackMLPQKV z)) (unpackV (unpackMLPQKV z)) W_O (unpackMLPLayers z)) z₁‖ ≤
         G_lip * ‖z₂ - z₁‖)
     {Q_r K_r V_r Q_n K_n V_n : Fin H → Matrix (Fin D) (Fin d) ℝ}
     {W_r W_n : ∀ l : Fin L, Matrix (Fin (dims l.castSucc)) (Fin (dims l.succ)) ℝ}
@@ -152,8 +156,8 @@ private lemma mlp_step_loss_le {N n H D d L : ℕ}
     mlpLoss dims h0 hL X y Q_n K_n V_n W_O W_n ≤
       (1 - η * μ) * mlpLoss dims h0 hL X y Q_r K_r V_r W_O W_r := by
   let E := EuclideanSpace ℝ (IdxMLP dims H D d)
-  let F : E → ℝ := fun z ↦ mlpLoss dims h0 hL X y (unpackQ (unpackQKV_MLP z))
-    (unpackK (unpackQKV_MLP z)) (unpackV (unpackQKV_MLP z)) W_O (unpackLayers_MLP z)
+  let F : E → ℝ := fun z ↦ mlpLoss dims h0 hL X y (unpackQ (unpackMLPQKV z))
+    (unpackK (unpackMLPQKV z)) (unpackV (unpackMLPQKV z)) W_O (unpackMLPLayers z)
   let z_r := packMLP Q_r K_r V_r W_r; let z_n := packMLP Q_n K_n V_n W_n
   have hcd_F : ContDiff ℝ 2 F := contDiff_mlpLoss dims h0 hL X y W_O
   have hgrad_r : gradient F z_r = packMLP
@@ -239,10 +243,10 @@ private lemma mlp_traj_ind_step {N n H D d L : ℕ} (hd : 1 ≤ d)
     (hCV_nn : 0 ≤ C_V) (hCQ_nn : 0 ≤ C_Q) (hCK_nn : 0 ≤ C_K) (hCmlp_nn : 0 ≤ C_mlp)
     (hlip_ball : ∀ z₁ ∈ Metric.closedBall (0 : EuclideanSpace ℝ (IdxMLP dims H D d)) R_ball,
       ∀ z₂ ∈ Metric.closedBall (0 : EuclideanSpace ℝ (IdxMLP dims H D d)) R_ball,
-      ‖gradient (fun z ↦ mlpLoss dims h0 hL X y (unpackQ (unpackQKV_MLP z))
-        (unpackK (unpackQKV_MLP z)) (unpackV (unpackQKV_MLP z)) W_O (unpackLayers_MLP z)) z₂ -
-        gradient (fun z ↦ mlpLoss dims h0 hL X y (unpackQ (unpackQKV_MLP z))
-          (unpackK (unpackQKV_MLP z)) (unpackV (unpackQKV_MLP z)) W_O (unpackLayers_MLP z)) z₁‖ ≤
+      ‖gradient (fun z ↦ mlpLoss dims h0 hL X y (unpackQ (unpackMLPQKV z))
+        (unpackK (unpackMLPQKV z)) (unpackV (unpackMLPQKV z)) W_O (unpackMLPLayers z)) z₂ -
+        gradient (fun z ↦ mlpLoss dims h0 hL X y (unpackQ (unpackMLPQKV z))
+          (unpackK (unpackMLPQKV z)) (unpackV (unpackMLPQKV z)) W_O (unpackMLPLayers z)) z₁‖ ≤
         G_lip * ‖z₂ - z₁‖)
     (hR_eq : R_ball = Real.sqrt ((H : ℝ) * d * (B_Q ^ 2 + B_K ^ 2 + B_V ^ 2) + 4 * (L : ℝ)))
     (hd_V : (2 * C_V / μ) * frobNorm (softmaxMHBatch X W_Q0 W_K0 W_V0
@@ -439,8 +443,8 @@ theorem exists_gdMLPTraj_linear_convergence {N n H D d L : ℕ}
   let δ_mlp : ℝ := 1 / (2 * ((L : ℝ) + 1) * (2 : ℝ) ^ L)
   have hδ_pos : 0 < δ_mlp := by dsimp only [δ_mlp]; positivity
   let E := EuclideanSpace ℝ (IdxMLP dims H D d)
-  let F : E → ℝ := fun z ↦ mlpLoss dims h0 hL X y (unpackQ (unpackQKV_MLP z))
-    (unpackK (unpackQKV_MLP z)) (unpackV (unpackQKV_MLP z)) W_O (unpackLayers_MLP z)
+  let F : E → ℝ := fun z ↦ mlpLoss dims h0 hL X y (unpackQ (unpackMLPQKV z))
+    (unpackK (unpackMLPQKV z)) (unpackV (unpackMLPQKV z)) W_O (unpackMLPLayers z)
   let R_ball := Real.sqrt ((H : ℝ) * d * (B_Q ^ 2 + B_K ^ 2 + B_V ^ 2) + 4 * (L : ℝ))
   have hcd_F : ContDiff ℝ 2 F := contDiff_mlpLoss dims h0 hL X y W_O
   have hcd_grad : ContDiff ℝ 1 (gradient F) :=
@@ -629,6 +633,156 @@ theorem exists_gdMLPTraj_linear_convergence_nonvacuous :
     exists_gdMLPTraj_linear_convergence dims h0 hL hdims X y W_Q0 W_K0 W_O hlamB hWO
   exact ⟨h0, hL, X, y, W_Q0, W_K0, W_V0, W_O, W_mlp0, η, c, hlamB, hWO, hy, hη, hc0, hc1,
     hpos hy, hconv⟩
+
+private lemma mlp_ce_minRowSingularValue_pos
+    {p q : Type*} [Fintype p] [Fintype q] [DecidableEq q] [Nonempty p]
+    (A : Matrix p q ℝ) (hinj : ∀ u : p → ℝ, Aᵀ *ᵥ u = 0 → u = 0) :
+    0 < minRowSingularValue A := by
+  classical
+  let T : EuclideanSpace ℝ p →ₗ[ℝ] EuclideanSpace ℝ q := Matrix.toEuclideanLin Aᵀ
+  have hadj : T.singularValues (Fintype.card p - 1) = minRowSingularValue A := by
+    have hT : T = LinearMap.adjoint (Matrix.toEuclideanLin A) := by
+      rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint]; simp [T]
+    rw [hT, LinearMap.singularValues_adjoint, minRowSingularValue_def]
+  have hidx : Fintype.card p - 1 < Module.finrank ℝ (EuclideanSpace ℝ p) := by
+    rw [finrank_euclideanSpace]; have := Fintype.card_pos (α := p); omega
+  let idx : Fin (Module.finrank ℝ (EuclideanSpace ℝ p)) := ⟨Fintype.card p - 1, hidx⟩
+  let v := T.rightSingularBasis idx
+  have hv : ‖v‖ = 1 := T.rightSingularBasis.norm_eq_one idx
+  rw [← hadj, ← T.norm_apply_rightSingularBasis idx, norm_pos_iff]
+  intro hTv
+  have hmul : Aᵀ *ᵥ v.ofLp = 0 := by
+    ext j; exact congrArg (fun w : EuclideanSpace ℝ q ↦ w.ofLp j) hTv
+  have hv0 : v = 0 := by ext i; exact congrFun (hinj v.ofLp hmul) i
+  rw [hv0, norm_zero] at hv; norm_num at hv
+
+/-- Multi-head (`H = 2`) counterexample showing that the positivity hypothesis
+`0 < minHeadOutputNorm W_O` cannot be weakened to `0 < opNorm W_O` in Corollary 1
+(`exists_gdMLPTraj_linear_convergence`): when `W_O = (1, 0)ᵀ`, we have `0 < minRowSingularValue B_0`
+and `0 < opNorm W_O` (with `headOutput W_O 1 = 0`), yet for every MLP depth `L` and width profile
+`dims` with `dims 0 = 1` and `dims (Fin.last L) = 1`, and for every initialization
+`(W_V0, W_mlp0)`, stepsize `η`, and contraction factor `c < 1`, `mlpLoss` stays bounded below by
+`1 / 2` along `gdMLPTraj` and fails to converge linearly to `0`. -/
+theorem thm_mlp_multihead_counterexample :
+    ∃ (X : Fin 1 → Matrix (Fin 2) (Fin 2) ℝ) (y : Fin 1 → Matrix (Fin 2) (Fin 1) ℝ)
+      (W_Q0 W_K0 : Fin 2 → Matrix (Fin 2) (Fin 1) ℝ)
+      (W_O : Matrix (Fin 2 × Fin 1) (Fin 1) ℝ),
+      0 < minRowSingularValue (featureMatrix (softmaxAttentionKernels X W_Q0 W_K0) X) ∧
+      0 < opNorm W_O ∧
+      headOutput W_O 1 = 0 ∧
+      (∀ (L : ℕ) (dims : Fin (L + 1) → ℕ) (h0 : dims 0 = 1) (hL : dims (Fin.last L) = 1)
+        (W_V0 : Fin 2 → Matrix (Fin 2) (Fin 1) ℝ)
+        (W_mlp0 : ∀ l : Fin L, Matrix (Fin (dims l.castSucc)) (Fin (dims l.succ)) ℝ)
+        (η : ℝ) (t : ℕ),
+        let M_t := gdMLPTraj dims h0 hL X y W_O η (W_Q0, W_K0, W_V0, W_mlp0) t
+        1 / 2 ≤ mlpLoss dims h0 hL X y M_t.1 M_t.2.1 M_t.2.2.1 W_O M_t.2.2.2) ∧
+      ¬ ∃ (L : ℕ) (dims : Fin (L + 1) → ℕ) (h0 : dims 0 = 1) (hL : dims (Fin.last L) = 1)
+        (W_V0 : Fin 2 → Matrix (Fin 2) (Fin 1) ℝ)
+        (W_mlp0 : ∀ l : Fin L, Matrix (Fin (dims l.castSucc)) (Fin (dims l.succ)) ℝ)
+        (η c : ℝ),
+        0 < η ∧ 0 ≤ c ∧ c < 1 ∧
+        ∀ t : ℕ,
+          let M_t := gdMLPTraj dims h0 hL X y W_O η (W_Q0, W_K0, W_V0, W_mlp0) t
+          mlpLoss dims h0 hL X y M_t.1 M_t.2.1 M_t.2.2.1 W_O M_t.2.2.2 ≤
+            c ^ t * mlpLoss dims h0 hL X y W_Q0 W_K0 W_V0 W_O W_mlp0 := by
+  let X : Fin 1 → Matrix (Fin 2) (Fin 2) ℝ :=
+    fun _ ↦ Matrix.of fun k r ↦ if k = 0 ∧ r = 0 then 1 else 0
+  let y : Fin 1 → Matrix (Fin 2) (Fin 1) ℝ :=
+    fun _ ↦ Matrix.of fun k _ ↦ if k = 0 then 1 else -1
+  let W_Q0 : Fin 2 → Matrix (Fin 2) (Fin 1) ℝ := fun h ↦
+    Matrix.of fun r _ ↦ if h = 0 then (if r = 1 then 1 else 0) else (if r = 0 then 1 else 0)
+  let W_O : Matrix (Fin 2 × Fin 1) (Fin 1) ℝ :=
+    Matrix.of fun (h, _) _ ↦ if h = 0 then 1 else 0
+  have hXQ0 : X 0 * W_Q0 0 = 0 := by
+    ext k s; fin_cases k <;> fin_cases s <;> simp [X, W_Q0, Matrix.mul_apply]
+  have hS0 : ∀ k j : Fin 2, softmaxKernel (X 0) (W_Q0 0) (W_Q0 0) k j = 1 / 2 := fun k j ↦ by
+    rw [softmaxKernel_apply, softmaxMatrix_apply]
+    have hsc : ∀ q : Fin 2, softmaxScore (X 0) (W_Q0 0) (W_Q0 0) k q = 0 := fun q ↦ by
+      rw [softmaxScore_apply, hXQ0, Matrix.zero_mul, Matrix.zero_apply, mul_zero]
+    simp only [hsc, Real.exp_zero, Fin.sum_univ_two]; norm_num
+  have hS1_00 : softmaxKernel (X 0) (W_Q0 1) (W_Q0 1) 0 0 = Real.exp 1 / (Real.exp 1 + 1) := by
+    rw [softmaxKernel_apply, softmaxMatrix_apply, Fin.sum_univ_two]
+    have h00 : softmaxScore (X 0) (W_Q0 1) (W_Q0 1) 0 0 = 1 := by
+      simp [softmaxScore_apply, X, W_Q0, Matrix.mul_apply]
+    have h01 : softmaxScore (X 0) (W_Q0 1) (W_Q0 1) 0 1 = 0 := by
+      simp [softmaxScore_apply, X, W_Q0, Matrix.mul_apply]
+    rw [h00, h01, Real.exp_zero]
+  have hS1_10 : softmaxKernel (X 0) (W_Q0 1) (W_Q0 1) 1 0 = 1 / 2 := by
+    rw [softmaxKernel_apply, softmaxMatrix_apply]
+    have h1q : ∀ q : Fin 2, softmaxScore (X 0) (W_Q0 1) (W_Q0 1) 1 q = 0 := fun q ↦ by
+      fin_cases q <;> simp [softmaxScore_apply, X, W_Q0, Matrix.mul_apply]
+    simp only [h1q, Real.exp_zero, Fin.sum_univ_two]; norm_num
+  have hlamB : 0 < minRowSingularValue (featureMatrix (softmaxAttentionKernels X W_Q0 W_Q0) X) := by
+    refine mlp_ce_minRowSingularValue_pos _ fun u hu ↦ ?_
+    have eq0 := congrFun hu (0, 0); have eq1 := congrFun hu (1, 0)
+    simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Pi.zero_apply,
+      Fintype.sum_prod_type, Fin.sum_univ_one, Fin.sum_univ_two, featureMatrix_apply,
+      softmaxAttentionKernels_apply, Matrix.mul_apply, Fin.isValue, hS0, hS1_00, hS1_10]
+      at eq0 eq1
+    simp only [X, Matrix.of_apply, Fin.isValue, true_and, ↓reduceIte, one_ne_zero, false_and,
+      mul_one, mul_zero, add_zero] at eq0 eq1
+    have hp : 1 / 2 < Real.exp 1 / (Real.exp 1 + 1) := by
+      rw [div_lt_div_iff₀ (by norm_num) (by linarith [Real.one_lt_exp_iff.mpr zero_lt_one])]
+      linarith [Real.one_lt_exp_iff.mpr zero_lt_one]
+    have hu0 : u (0, 0) = 0 := by nlinarith
+    have hu1 : u (0, 1) = 0 := by nlinarith
+    ext ⟨i, k⟩; fin_cases i; fin_cases k <;> assumption
+  have hWO_op : 0 < opNorm W_O := by
+    have h1 := abs_apply_le_opNorm W_O (0, 0) 0
+    simp only [W_O, Matrix.of_apply, ↓reduceIte, abs_one] at h1
+    linarith
+  have hWO_1 : headOutput W_O 1 = 0 := by
+    ext s c; fin_cases s; fin_cases c; simp [headOutput_apply, W_O]
+  have hloss_ge : ∀ (L : ℕ) (dims : Fin (L + 1) → ℕ) (h0 : dims 0 = 1) (hL : dims (Fin.last L) = 1)
+      (Q K V : Fin 2 → Matrix (Fin 2) (Fin 1) ℝ)
+      (W_mlp : ∀ l : Fin L, Matrix (Fin (dims l.castSucc)) (Fin (dims l.succ)) ℝ),
+      1 / 2 ≤ mlpLoss dims h0 hL X y Q K V W_O W_mlp := by
+    intro L dims h0 hL Q K V W_mlp
+    rw [mlpLoss_def, softmaxLoss_def, Fin.sum_univ_one, frobNorm_sq, Fin.sum_univ_two]
+    simp only [Fin.sum_univ_one, Matrix.sub_apply]
+    let P := (mlpProdRange dims W_mlp 0 L (Nat.zero_le L) le_rfl).submatrix
+      (finCongr h0.symm) (finCongr hL.symm)
+    have hWP1 : headOutput (W_O * P) 1 = 0 := by
+      ext s c; fin_cases s; fin_cases c
+      simp [headOutput_apply, Matrix.mul_apply, W_O]
+    let s0 := softmaxKernel (X 0) (Q 0) (K 0) 0 0
+    let s1 := softmaxKernel (X 0) (Q 0) (K 0) 1 0
+    let cval := V 0 0 0 * (W_O * P) (0, 0) 0
+    have hm0 : softmaxMH (X 0) Q K V (W_O * P) 0 0 = s0 * cval := by
+      rw [softmaxMH_def, mhSample_eq_sum_heads, Matrix.sum_apply, Fin.sum_univ_two, hWP1,
+        Matrix.mul_zero, Matrix.zero_apply, add_zero]
+      simp [Matrix.mul_apply, X, headOutput_apply, s0, cval]; ring
+    have hm1 : softmaxMH (X 0) Q K V (W_O * P) 1 0 = s1 * cval := by
+      rw [softmaxMH_def, mhSample_eq_sum_heads, Matrix.sum_apply, Fin.sum_univ_two, hWP1,
+        Matrix.mul_zero, Matrix.zero_apply, add_zero]
+      simp [Matrix.mul_apply, X, headOutput_apply, s1, cval]; ring
+    have hs0 : 0 < s0 := softmaxKernel_pos (by decide) (X 0) (Q 0) (K 0) 0 0
+    have hs1 : 0 < s1 := softmaxKernel_pos (by decide) (X 0) (Q 0) (K 0) 1 0
+    have hy0 : y 0 0 0 = 1 := by simp [y]
+    have hy1 : y 0 1 0 = -1 := by simp [y]
+    change 1 / 2 ≤ 1 / 2 *
+      ((softmaxMH (X 0) Q K V (W_O * P) 0 0 - y 0 0 0) ^ 2 +
+       (softmaxMH (X 0) Q K V (W_O * P) 1 0 - y 0 1 0) ^ 2)
+    rw [hm0, hm1, hy0, hy1]
+    rcases le_or_gt 0 cval with hc | hc
+    · have h1 : 1 ≤ (s1 * cval - (-1)) ^ 2 := by nlinarith [mul_nonneg hs1.le hc]
+      nlinarith [sq_nonneg (s0 * cval - 1)]
+    · have h0' : 1 ≤ (s0 * cval - 1) ^ 2 := by nlinarith [mul_neg_of_pos_of_neg hs0 hc]
+      nlinarith [sq_nonneg (s1 * cval - (-1))]
+  refine ⟨X, y, W_Q0, W_Q0, W_O, hlamB, hWO_op, hWO_1, ?_, ?_⟩
+  · intro L dims h0 hL W_V0 W_mlp0 η t
+    exact hloss_ge L dims h0 hL _ _ _ _
+  · rintro ⟨L, dims, h0, hL, W_V0, W_mlp0, η, c, _, hc0, hc1, hconv⟩
+    let L0 := mlpLoss dims h0 hL X y W_Q0 W_Q0 W_V0 W_O W_mlp0
+    have hL0 : 1 / 2 ≤ L0 := hloss_ge L dims h0 hL W_Q0 W_Q0 W_V0 W_mlp0
+    obtain ⟨t, ht⟩ := exists_pow_lt_of_lt_one (show (0 : ℝ) < (1 / 2) / L0 by positivity) hc1
+    have hct : c ^ t * L0 < 1 / 2 := (lt_div_iff₀ (by linarith)).mp ht
+    have hlow := hloss_ge L dims h0 hL
+      (gdMLPTraj dims h0 hL X y W_O η (W_Q0, W_Q0, W_V0, W_mlp0) t).1
+      (gdMLPTraj dims h0 hL X y W_O η (W_Q0, W_Q0, W_V0, W_mlp0) t).2.1
+      (gdMLPTraj dims h0 hL X y W_O η (W_Q0, W_Q0, W_V0, W_mlp0) t).2.2.1
+      (gdMLPTraj dims h0 hL X y W_O η (W_Q0, W_Q0, W_V0, W_mlp0) t).2.2.2
+    linarith [hconv t]
 
 end LinearMLPConvergence
 

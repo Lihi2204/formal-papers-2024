@@ -1,20 +1,22 @@
-# Large Sum-Free Sets in Finite Vector Spaces I (`arXiv:2408.11232v1`)
+# Large Sum-Free Sets in Finite Vector Spaces I (`arXiv:2408.11232v2`)
 
-Lean 4 formalization of Christian Reiher and Sofia Zotova, *Large sum-free sets in finite vector spaces I* (`arXiv:2408.11232v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external axiomatized pillars.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Christian Reiher and Sofia Zotova, *Large sum-free sets in finite vector spaces I* (`arXiv:2408.11232v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external axiomatized pillars.
 
 ## Source & Attribution
 
 - **Title**: *Large sum-free sets in finite vector spaces I*
 - **Author(s)**: Christian Reiher, Sofia Zotova
 - **Copyright**: Copyright © 2024 Christian Reiher, Sofia Zotova (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.11232 (`arXiv:2408.11232v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2408.11232 (`arXiv:2408.11232v2`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every compiled definition, lemma, proposition, claim, and theorem proved in `main.tex` (`arXiv:2408.11232v1`) is formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+Every compiled definition, lemma, proposition, claim, and theorem proved in `main.tex` (`arXiv:2408.11232v2`) is formalized in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Main results (`MainTheorems.lean`)**:
   - **Theorem 1.4**: For any prime $p \ge 11$ with $p \equiv 2 \pmod{3}$ and $n \ge 1$, $\mathrm{sf}_1(\mathbb{F}_p^n) = \frac{p-2}{3}p^{n-1}$ (`ZMod.sumFreeHierarchyCard_one_fin_zmod`) and $\widetilde{\mathrm{SF}}_1(\mathbb{F}_p^n)$ consists precisely of all structured subsets of $\mathbb{F}_p^n$ (`Set.mem_extremalSumFreeHierarchy_one_fin_zmod_iff`).
@@ -39,4 +41,4 @@ Every compiled definition, lemma, proposition, claim, and theorem proved in `mai
 
 ## Formalization Notes
 
-Source: Christian Reiher and Sofia Zotova, *Large sum-free sets in finite vector spaces I*, `main.tex` (`arXiv:2408.11232v1`).
+Source: Christian Reiher and Sofia Zotova, *Large sum-free sets in finite vector spaces I*, `main.tex` (`arXiv:2408.11232v2`).

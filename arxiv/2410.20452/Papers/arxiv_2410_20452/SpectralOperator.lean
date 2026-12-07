@@ -65,13 +65,13 @@ its crest-deviation fixed-point formulation.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2410.20452v1`):
-  - `\label{pressure}`: `bernoulliSurfaceEq`,
+  - Eq. (1): `bernoulliSurfaceEq`,
     `bernoulliSurfaceEq_iff_eq_half_sq_sub`,
     `le_half_sq_of_bernoulliSurfaceEq`,
     `eq_half_sq_iff_stagnation_of_bernoulliSurfaceEq`.
-  - `\label{max-height}`: `isGreatest_range_of_bernoulliSurfaceEq`,
+  - Eq. (2): `isGreatest_range_of_bernoulliSurfaceEq`,
     `sSup_range_eq_half_sq_of_bernoulliSurfaceEq`.
-  - `\label{operator-K}` and deep-water limit $K_\infty = \lim_{h \to \infty} K_h$:
+  - Eq. (5) and deep-water limit $K_\infty = \lim_{h \to \infty} K_h$:
     `babenkoSymbol_le_one_div_add_abs`,
     `babenkoFiniteDepthCLM`, `babenkoDeepWaterCLM`,
     `inner_toL2_babenkoFiniteDepthCLM_symm`,
@@ -80,19 +80,22 @@ its crest-deviation fixed-point formulation.
     `inner_toL2_babenkoDeepWaterCLM_pos_of_zeroMean`,
     `inner_toL2_babenkoDeepWaterCLM_le_finiteDepth`,
     `tendsto_babenkoFiniteDepthCLM_atTop`.
-  - `\label{mean-zero}`: `holomorphicZeroMeanConstraint`,
+  - Eq. (6): `holomorphicZeroMeanConstraint`,
     `periodicMean_nonpos_of_holomorphicZeroMeanConstraint`.
-  - `\label{Babenko}`, `\label{fixed-point}`:
+  - Eq. (4) and Eq. (13):
     `babenkoDeviation`, `babenkoDeviation_involutive`,
     `babenkoResidual_eq_deviationFixedPoint_sub`,
     `babenkoEq_iff_deviationFixedPoint`.
 
 ## Formalization Notes
 
-None.
+- The Sobolev Fourier-multiplier operator `babenkoDeepWaterCLM` (for which deep-water
+  convergence $K_h \to K_\infty$ is proved here in `tendsto_babenkoFiniteDepthCLM_atTop`) is
+  formally bridged to the pointwise principal-value operator `periodicDtN` (used in Theorems 1–2)
+  in `Papers.arxiv_2410_20452.DeepWaterBridge`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set UnitAddTorus
 open scoped InnerProductSpace Topology
@@ -107,7 +110,7 @@ section Bernoulli
 `-c * φx + (1 / 2) * φx ^ 2 + (1 / 2) * φy ^ 2 + ηVal = 0` for a steady traveling gravity water wave
 of wave speed `c` with normalized gravitational acceleration `g = 1` and zero atmospheric surface
 pressure. -/
-def bernoulliSurfaceEq (c φx φy ηVal : ℝ) : Prop :=
+@[expose] def bernoulliSurfaceEq (c φx φy ηVal : ℝ) : Prop :=
   -c * φx + (1 / 2) * φx ^ 2 + (1 / 2) * φy ^ 2 + ηVal = 0
 
 /-- Definitional unfolding of `Papers.arxiv_2410_20452.bernoulliSurfaceEq`. -/
@@ -346,7 +349,6 @@ private theorem torusSinCoeff_mkOrderOneTorusCLM (m : ℕ) (σ : ℤ → ℝ) (h
 /-- The finite-depth Babenko operator
 `K_h : H^{m+1}_per([0, 2π]) →L[ℝ] H^m_per([0, 2π])` for depth `0 < h`, acting on each Fourier
 wavevector `k : Fin 1 → ℤ` by the multiplier `babenkoSymbol h (k 0)`. -/
-@[no_expose]
 noncomputable def babenkoFiniteDepthCLM (h : ℝ) (hh : 0 < h) (m : ℕ) :
     PeriodicSobolev 1 (2 * Real.pi) (m + 1) →L[ℝ] PeriodicSobolev 1 (2 * Real.pi) m :=
   let C : ℝ := Real.sqrt (2 * ((1 / h) ^ 2 + 1))
@@ -361,7 +363,6 @@ noncomputable def babenkoFiniteDepthCLM (h : ℝ) (hh : 0 < h) (m : ℕ) :
 /-- The deep-water Babenko spectral operator
 `K_∞ = -ℋ ∂_u : H^{m+1}_per([0, 2π]) →L[ℝ] H^m_per([0, 2π])`, acting on each Fourier wavevector
 `k : Fin 1 → ℤ` by multiplication by `|(k 0 : ℝ)|`. -/
-@[no_expose]
 noncomputable def babenkoDeepWaterCLM (m : ℕ) :
     PeriodicSobolev 1 (2 * Real.pi) (m + 1) →L[ℝ] PeriodicSobolev 1 (2 * Real.pi) m :=
   mkOrderOneTorusCLM m (fun n : ℤ ↦ |(n : ℝ)|) (fun n ↦ by simp) zero_le_one fun k ↦ by
@@ -664,7 +665,7 @@ theorem tendsto_babenkoFiniteDepthCLM_atTop (m : ℕ)
 /-- The physical zero-mean constraint $\oint \eta (1 + K_h \eta)\,\mathrm{d}u = 0$ in holomorphic
 coordinates for a $2\pi$-periodic profile `η ∈ H^1_per([0, 2π])` at depth `0 < h`:
 `(2 * π) * periodicMean η.toL2 + ⟪η.toL2, (babenkoFiniteDepthCLM h hh 0 η).toL2⟫_ℝ = 0`. -/
-def holomorphicZeroMeanConstraint (h : ℝ) (hh : 0 < h)
+@[expose] def holomorphicZeroMeanConstraint (h : ℝ) (hh : 0 < h)
     (η : PeriodicSobolev 1 (2 * Real.pi) 1) : Prop :=
   (2 * Real.pi) * periodicMean η.toL2 +
     ⟪η.toL2, (babenkoFiniteDepthCLM h hh 0 η).toL2⟫_ℝ = 0
@@ -709,7 +710,7 @@ section DeviationFixedPoint
 
 /-- Deviation of a surface elevation `η : ℝ → ℝ` below the stagnation crest height `c ^ 2 / 2`:
 `babenkoDeviation c η u = c ^ 2 / 2 - η u`. -/
-noncomputable def babenkoDeviation (c : ℝ) (η : ℝ → ℝ) (u : ℝ) : ℝ :=
+@[expose] noncomputable def babenkoDeviation (c : ℝ) (η : ℝ → ℝ) (u : ℝ) : ℝ :=
   c ^ 2 / 2 - η u
 
 /-- Definitional unfolding of `Papers.arxiv_2410_20452.babenkoDeviation`. -/

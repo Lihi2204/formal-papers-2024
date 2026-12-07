@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro Mata Ali, Adriano Mauricio Lusso,
    Edgar Mencia, "Full private delegated quantum computing tailored from user to industry",
-   arXiv:2405.11608v1, https://arxiv.org/abs/2405.11608v1. Original paper copyright (c) 2024 the
+   arXiv:2405.11608v2, https://arxiv.org/abs/2405.11608v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,11 +17,11 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Quantum One-Time Pad, Clifford Key-Update Rules, and Measurement Privacy (`arXiv:2405.11608v1`)
+# Quantum One-Time Pad, Clifford Key-Update Rules, and Measurement Privacy (`arXiv:2405.11608v2`)
 
 This module builds on `Cslib.Crypto.Protocols.Quantum.OneTimePad` and `Cslib.Quantum.pauliString`
 to establish the exact encryption/decryption algebra used across CBQC and Protocols 2–4 of
-`arXiv:2405.11608v1`:
+`arXiv:2405.11608v2`:
 
 * **Pauli-OTP algebra**: exact composition of Pauli strings (`pauliString_mul`), key-composition on
   density matrices (`encrypt_encrypt`), and commutation of disjoint-wire client gates with server

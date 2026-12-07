@@ -1,5 +1,7 @@
 # Decomposition of Matrices from $\mathrm{SL}_2(\mathbb{K}[x, y])$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Y. Chapovskyi, O. Kozachok, and A. Petravchuk, *Decomposition of matrices from $SL_ 2(K[x, y])$* (`arXiv:2412.03688v1`).
 
 ## Formalization Notes

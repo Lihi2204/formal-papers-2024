@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2404.01597v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Title:** *On the permutations that strongly avoid the pattern 312 or 231*
 **Authors:** Junyao Pan, Pengfei Guo
 **Source:** `arXiv:2404.01597v1` (*Graphs and Combinatorics*, DOI `10.1007/s00373-024-02881-7`), compiled scope `main.tex`

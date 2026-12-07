@@ -62,19 +62,21 @@ subgraph restriction in `ExtraStructureFamily`, this forces every finite graph i
 edgeless (`LiteralInducedOrdinaryExtraStructure.eq_bot_of_inFamily`). -/
 structure LiteralInducedOrdinaryExtraStructure {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type}
     (Q : ExtraStructureFamily X) where
-  /-- Equivalence relation `(G, x) ≡ (G', x')` on graphs with extra structure. -/
-  equiv : ∀ ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W}, X G → X G' → Prop
+  /-- Equivalence relation set `(G, x) ≡ (G', x')` on graphs with extra structure. -/
+  equivSet : Set (ExtraGraphObj X × ExtraGraphObj X)
   /-- Reflexivity of `equiv`. -/
-  equiv_refl : ∀ ⦃V : Type⦄ {G : SimpleGraph V} (x : X G), equiv x x
+  equiv_refl' : ∀ ⦃V : Type⦄ {G : SimpleGraph V} (x : X G), (⟨V, G, x⟩, ⟨V, G, x⟩) ∈ equivSet
   /-- Symmetry of `equiv`. -/
-  equiv_symm : ∀ ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W} {x : X G} {y : X G'},
-    equiv x y → equiv y x
+  equiv_symm' : ∀ ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W} {x : X G} {y : X G'},
+    (⟨V, G, x⟩, ⟨W, G', y⟩) ∈ equivSet → (⟨W, G', y⟩, ⟨V, G, x⟩) ∈ equivSet
   /-- Transitivity of `equiv`. -/
-  equiv_trans : ∀ ⦃U V W : Type⦄ {F : SimpleGraph U} {G : SimpleGraph V} {H : SimpleGraph W}
-    {x : X F} {y : X G} {z : X H}, equiv x y → equiv y z → equiv x z
+  equiv_trans' : ∀ ⦃U V W : Type⦄ {F : SimpleGraph U} {G : SimpleGraph V} {H : SimpleGraph W}
+    {x : X F} {y : X G} {z : X H},
+    (⟨U, F, x⟩, ⟨V, G, y⟩) ∈ equivSet → (⟨V, G, y⟩, ⟨W, H, z⟩) ∈ equivSet →
+      (⟨U, F, x⟩, ⟨W, H, z⟩) ∈ equivSet
   /-- Equivalent pairs have isomorphic underlying graphs. -/
-  iso_of_equiv : ∀ ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W} {x : X G} {x' : X G'},
-    equiv x x' → Nonempty (G ≃g G')
+  iso_of_equiv' : ∀ ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W} {x : X G} {x' : X G'},
+    (⟨V, G, x⟩, ⟨W, G', x'⟩) ∈ equivSet → Nonempty (G ≃g G')
   /-- Restriction of an extra structure `x` on `G` to the induced subgraph `G|_U`. -/
   restrictSet : ∀ ⦃V : Type⦄ {G : SimpleGraph V},
     X G → ∀ U : Finset V, X (G.induce (U : Set V))
@@ -83,9 +85,30 @@ structure LiteralInducedOrdinaryExtraStructure {X : ∀ ⦃V : Type⦄, SimpleGr
     Q.inFamily G x → ∀ U : Finset V, Q.inFamily (G.induce (U : Set V)) (restrictSet x U)
   /-- Containment `(F, y) < (G, x)` holds iff `(F, y)` is equivalent to `(G|_U, restrictSet x U)`
   for some `U : Finset V`. -/
-  lt_iff_exists_restrictSet : ∀ ⦃W V : Type⦄ [Fintype W] [Fintype V]
+  lt_iff_exists_restrictSet' : ∀ {W V : Type} [Finite W] [Finite V]
     {F : SimpleGraph W} {G : SimpleGraph V} {y : X F} {x : X G},
-    Q.lt y x ↔ ∃ U : Finset V, equiv y (restrictSet x U)
+    Q.lt y x ↔ ∃ U : Finset V, (⟨W, F, y⟩, ⟨U, G.induce (U : Set V), restrictSet x U⟩) ∈ equivSet
+
+/-- Equivalence relation `(G, x) ≡ (G', x')` for `LiteralInducedOrdinaryExtraStructure`. -/
+def LiteralInducedOrdinaryExtraStructure.equiv
+    {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type} {Q : ExtraStructureFamily X}
+    (L : LiteralInducedOrdinaryExtraStructure Q)
+    ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W} (x : X G) (y : X G') : Prop :=
+  (⟨V, G, x⟩, ⟨W, G', y⟩) ∈ L.equivSet
+
+lemma LiteralInducedOrdinaryExtraStructure.iso_of_equiv
+    {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type} {Q : ExtraStructureFamily X}
+    (L : LiteralInducedOrdinaryExtraStructure Q)
+    ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W} {x : X G} {x' : X G'}
+    (h : L.equiv x x') : Nonempty (G ≃g G') :=
+  L.iso_of_equiv' h
+
+lemma LiteralInducedOrdinaryExtraStructure.lt_iff_exists_restrictSet
+    {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type} {Q : ExtraStructureFamily X}
+    (L : LiteralInducedOrdinaryExtraStructure Q) {W V : Type} [Finite W] [Finite V]
+    {F : SimpleGraph W} {G : SimpleGraph V} {y : X F} {x : X G} :
+    Q.lt y x ↔ ∃ U : Finset V, L.equiv y (L.restrictSet x U) :=
+  L.lt_iff_exists_restrictSet'
 
 /-- **Induced-restriction collapse**: if `Q` admits a `LiteralInducedOrdinaryExtraStructure`, then
 every finite graph `(G, x)` in `Q` is edgeless (`G = ⊥`), because the spanning edgeless subgraph
@@ -131,19 +154,21 @@ such that containment `(F, y) < (G, x)` holds if and only if `(F, y)` is equival
 `(H, restrictSubgraph x U H hH)` for some subgraph `(U, H)` of `G`. -/
 structure OrdinaryExtraStructure {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type}
     (Q : ExtraStructureFamily X) where
-  /-- Equivalence relation `(G, x) ≡ (G', x')` on graphs with extra structure. -/
-  equiv : ∀ ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W}, X G → X G' → Prop
+  /-- Equivalence relation set `(G, x) ≡ (G', x')` on graphs with extra structure. -/
+  equivSet : Set (ExtraGraphObj X × ExtraGraphObj X)
   /-- Reflexivity of `equiv`. -/
-  equiv_refl : ∀ ⦃V : Type⦄ {G : SimpleGraph V} (x : X G), equiv x x
+  equiv_refl' : ∀ ⦃V : Type⦄ {G : SimpleGraph V} (x : X G), (⟨V, G, x⟩, ⟨V, G, x⟩) ∈ equivSet
   /-- Symmetry of `equiv`. -/
-  equiv_symm : ∀ ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W} {x : X G} {y : X G'},
-    equiv x y → equiv y x
+  equiv_symm' : ∀ ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W} {x : X G} {y : X G'},
+    (⟨V, G, x⟩, ⟨W, G', y⟩) ∈ equivSet → (⟨W, G', y⟩, ⟨V, G, x⟩) ∈ equivSet
   /-- Transitivity of `equiv`. -/
-  equiv_trans : ∀ ⦃U V W : Type⦄ {F : SimpleGraph U} {G : SimpleGraph V} {H : SimpleGraph W}
-    {x : X F} {y : X G} {z : X H}, equiv x y → equiv y z → equiv x z
+  equiv_trans' : ∀ ⦃U V W : Type⦄ {F : SimpleGraph U} {G : SimpleGraph V} {H : SimpleGraph W}
+    {x : X F} {y : X G} {z : X H},
+    (⟨U, F, x⟩, ⟨V, G, y⟩) ∈ equivSet → (⟨V, G, y⟩, ⟨W, H, z⟩) ∈ equivSet →
+      (⟨U, F, x⟩, ⟨W, H, z⟩) ∈ equivSet
   /-- Equivalent pairs have isomorphic underlying graphs. -/
-  iso_of_equiv : ∀ ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W} {x : X G} {x' : X G'},
-    equiv x x' → Nonempty (G ≃g G')
+  iso_of_equiv' : ∀ ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W} {x : X G} {x' : X G'},
+    (⟨V, G, x⟩, ⟨W, G', x'⟩) ∈ equivSet → Nonempty (G ≃g G')
   /-- Restriction of `x` on `G` to a subgraph `H ≤ G.induce (U : Set V)` on vertex set `U`. -/
   restrictSubgraph : ∀ ⦃V : Type⦄ {G : SimpleGraph V},
     X G → ∀ (U : Finset V) (H : SimpleGraph U), H ≤ G.induce (U : Set V) → X H
@@ -152,18 +177,69 @@ structure OrdinaryExtraStructure {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type
     Q.inFamily G x → ∀ (U : Finset V) (H : SimpleGraph U) (hH : H ≤ G.induce (U : Set V)),
       Q.inFamily H (restrictSubgraph x U H hH)
   /-- Iterated subgraph restriction agrees up to `equiv` with direct subgraph restriction. -/
-  restrictSubgraph_trans : ∀ ⦃V : Type⦄ {G : SimpleGraph V} (x : X G)
+  restrictSubgraph_trans' : ∀ ⦃V : Type⦄ {G : SimpleGraph V} (x : X G)
     (S : Finset V) (H : SimpleGraph S) (hH : H ≤ G.induce (S : Set V))
     (U₀ : Finset S) (H₀ : SimpleGraph U₀) (hH₀ : H₀ ≤ H.induce (U₀ : Set S)),
-    equiv (restrictSubgraph (restrictSubgraph x S H hH) U₀ H₀ hH₀)
-      (restrictSubgraph x (U₀.map ⟨Subtype.val, Subtype.val_injective⟩)
-        (H₀.comap (subFinsetMapEquiv S U₀).symm) fun _ _ hab ↦ hH (hH₀ hab))
+    (⟨U₀, H₀, restrictSubgraph (restrictSubgraph x S H hH) U₀ H₀ hH₀⟩,
+     ⟨U₀.map ⟨Subtype.val, Subtype.val_injective⟩,
+      H₀.comap (subFinsetMapEquiv S U₀).symm,
+      restrictSubgraph x (U₀.map ⟨Subtype.val, Subtype.val_injective⟩)
+        (H₀.comap (subFinsetMapEquiv S U₀).symm) fun _ _ hab ↦ hH (hH₀ hab)⟩) ∈ equivSet
   /-- Containment `(F, y) < (G, x)` holds iff `(F, y)` is equivalent to `(H, restrictSubgraph ...)`
   for some subgraph `(U, H)` of `G`. -/
-  lt_iff_exists_restrictSubgraph : ∀ ⦃W V : Type⦄ [Fintype W] [Fintype V]
+  lt_iff_exists_restrictSubgraph' : ∀ {W V : Type} [Finite W] [Finite V]
     {F : SimpleGraph W} {G : SimpleGraph V} {y : X F} {x : X G},
     Q.lt y x ↔ ∃ (U : Finset V) (H : SimpleGraph U) (hH : H ≤ G.induce (U : Set V)),
-      equiv y (restrictSubgraph x U H hH)
+      (⟨W, F, y⟩, ⟨U, H, restrictSubgraph x U H hH⟩) ∈ equivSet
+
+/-- Equivalence relation `(G, x) ≡ (G', x')` for `OrdinaryExtraStructure`. -/
+def OrdinaryExtraStructure.equiv
+    {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type} {Q : ExtraStructureFamily X}
+    (O : OrdinaryExtraStructure Q)
+    ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W} (x : X G) (y : X G') : Prop :=
+  (⟨V, G, x⟩, ⟨W, G', y⟩) ∈ O.equivSet
+
+lemma OrdinaryExtraStructure.equiv_refl
+    {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type} {Q : ExtraStructureFamily X}
+    (O : OrdinaryExtraStructure Q) ⦃V : Type⦄ {G : SimpleGraph V} (x : X G) : O.equiv x x :=
+  O.equiv_refl' x
+
+lemma OrdinaryExtraStructure.equiv_symm
+    {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type} {Q : ExtraStructureFamily X}
+    (O : OrdinaryExtraStructure Q) ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W}
+    {x : X G} {y : X G'} (h : O.equiv x y) : O.equiv y x :=
+  O.equiv_symm' h
+
+lemma OrdinaryExtraStructure.equiv_trans
+    {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type} {Q : ExtraStructureFamily X}
+    (O : OrdinaryExtraStructure Q) ⦃U V W : Type⦄ {F : SimpleGraph U} {G : SimpleGraph V}
+    {H : SimpleGraph W} {x : X F} {y : X G} {z : X H}
+    (h₁ : O.equiv x y) (h₂ : O.equiv y z) : O.equiv x z :=
+  O.equiv_trans' h₁ h₂
+
+lemma OrdinaryExtraStructure.iso_of_equiv
+    {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type} {Q : ExtraStructureFamily X}
+    (O : OrdinaryExtraStructure Q) ⦃V W : Type⦄ {G : SimpleGraph V} {G' : SimpleGraph W}
+    {x : X G} {x' : X G'} (h : O.equiv x x') : Nonempty (G ≃g G') :=
+  O.iso_of_equiv' h
+
+lemma OrdinaryExtraStructure.restrictSubgraph_trans
+    {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type} {Q : ExtraStructureFamily X}
+    (O : OrdinaryExtraStructure Q) ⦃V : Type⦄ {G : SimpleGraph V} (x : X G)
+    (S : Finset V) (H : SimpleGraph S) (hH : H ≤ G.induce (S : Set V))
+    (U₀ : Finset S) (H₀ : SimpleGraph U₀) (hH₀ : H₀ ≤ H.induce (U₀ : Set S)) :
+    O.equiv (O.restrictSubgraph (O.restrictSubgraph x S H hH) U₀ H₀ hH₀)
+      (O.restrictSubgraph x (U₀.map ⟨Subtype.val, Subtype.val_injective⟩)
+        (H₀.comap (subFinsetMapEquiv S U₀).symm) fun _ _ hab ↦ hH (hH₀ hab)) :=
+  O.restrictSubgraph_trans' x S H hH U₀ H₀ hH₀
+
+lemma OrdinaryExtraStructure.lt_iff_exists_restrictSubgraph
+    {X : ∀ ⦃V : Type⦄, SimpleGraph V → Type} {Q : ExtraStructureFamily X}
+    (O : OrdinaryExtraStructure Q) {W V : Type} [Finite W] [Finite V]
+    {F : SimpleGraph W} {G : SimpleGraph V} {y : X F} {x : X G} :
+    Q.lt y x ↔ ∃ (U : Finset V) (H : SimpleGraph U) (hH : H ≤ G.induce (U : Set V)),
+      O.equiv y (O.restrictSubgraph x U H hH) :=
+  O.lt_iff_exists_restrictSubgraph'
 
 /-- The number of copies of `(F, y)` in `(G, x)`: the cardinality of the set of subgraphs
 `⟨U, ⟨H, hH⟩⟩` of `G` (`U : Finset V`, `H ≤ G.induce (U : Set V)`) whose restricted extra
@@ -322,12 +398,12 @@ abbrev VertexOrder : ∀ ⦃V : Type⦄, SimpleGraph V → Type := fun ⦃V⦄ _
 `(F, r₁) < (G, r₂)` iff there is a labeled subgraph copy `f : F.Copy G` preserving strict vertex
 order `r₁.lt u v ↔ r₂.lt (f u) (f v)`. -/
 def vertexOrderedFamily : ExtraStructureFamily VertexOrder where
-  inFamily := fun ⦃_⦄ _ _ ↦ True
-  lt := fun ⦃_ _⦄ {G G'} r₁ r₂ ↦ ∃ f : G.Copy G', ∀ u v, r₁.lt u v ↔ r₂.lt (f u) (f v)
-  lt_trans := fun ⦃_ _ _⦄ {_ _ _} {_ _ _} ⟨f₁, hf₁⟩ ⟨f₂, hf₂⟩ ↦
+  inFamilySet := Set.univ
+  ltSet := {p | ∃ f : p.1.2.1.Copy p.2.2.1, ∀ u v, p.1.2.2.lt u v ↔ p.2.2.2.lt (f u) (f v)}
+  lt_trans' := fun ⦃_ _ _⦄ {_ _ _} {_ _ _} ⟨f₁, hf₁⟩ ⟨f₂, hf₂⟩ ↦
     ⟨f₂.comp f₁, fun u v ↦ (hf₁ u v).trans (hf₂ (f₁ u) (f₁ v))⟩
-  isContained_of_lt := fun ⦃_ _⦄ {_ _} {_ _} ⟨f, _⟩ ↦ ⟨f⟩
-  exists_lt_of_isContained := fun ⦃_ _⦄ {_ _} r _ ⟨f⟩ ↦
+  isContained_of_lt' := fun ⦃_ _⦄ {_ _} {_ _} ⟨f, _⟩ ↦ ⟨f⟩
+  exists_lt_of_isContained' := fun ⦃_ _⦄ {_ _} r _ ⟨f⟩ ↦
     ⟨@LinearOrder.lift' _ _ r f f.injective, trivial, ⟨f, fun _ _ ↦ Iff.rfl⟩⟩
 
 @[simp] theorem vertexOrderedFamily_inFamily {V : Type} (G : SimpleGraph V) (r : VertexOrder G) :
@@ -350,19 +426,20 @@ theorem isEmpty_literalInducedOrdinaryExtraStructure_vertexOrdered :
 /-- `vertexOrderedFamily` is an `OrdinaryExtraStructure` via subgraph vertex-order restriction
 `Subtype.instLinearOrder`. -/
 def vertexOrderedExtraStructure : OrdinaryExtraStructure vertexOrderedFamily where
-  equiv := fun ⦃_ _⦄ {G G'} r₁ r₂ ↦ ∃ e : G ≃g G', ∀ u v, r₁.lt u v ↔ r₂.lt (e u) (e v)
-  equiv_refl := fun ⦃_⦄ {_} _ ↦ ⟨SimpleGraph.Iso.refl, fun _ _ ↦ Iff.rfl⟩
-  equiv_symm := fun ⦃_ _⦄ {_ _} {_ _} ⟨e, he⟩ ↦
+  equivSet := {p | ∃ e : p.1.2.1 ≃g p.2.2.1, ∀ u v, p.1.2.2.lt u v ↔ p.2.2.2.lt (e u) (e v)}
+  equiv_refl' := fun ⦃_⦄ {_} _ ↦ ⟨SimpleGraph.Iso.refl, fun _ _ ↦ Iff.rfl⟩
+  equiv_symm' := fun ⦃_ _⦄ {_ _} {_ _} ⟨e, he⟩ ↦
     ⟨e.symm, fun u v ↦ by simpa using (he (e.symm u) (e.symm v)).symm⟩
-  equiv_trans := fun ⦃_ _ _⦄ {_ _ _} {_ _ _} ⟨e₁, he₁⟩ ⟨e₂, he₂⟩ ↦
+  equiv_trans' := fun ⦃_ _ _⦄ {_ _ _} {_ _ _} ⟨e₁, he₁⟩ ⟨e₂, he₂⟩ ↦
     ⟨e₁.trans e₂, fun u v ↦ (he₁ u v).trans (he₂ (e₁ u) (e₁ v))⟩
-  iso_of_equiv := fun ⦃_ _⦄ {_ _} {_ _} ⟨e, _⟩ ↦ ⟨e⟩
+  iso_of_equiv' := fun ⦃_ _⦄ {_ _} {_ _} ⟨e, _⟩ ↦ ⟨e⟩
   restrictSubgraph := fun ⦃V⦄ {_} r U _ _ ↦ let _ : LinearOrder V := r; inferInstance
   restrictSubgraph_inFamily := fun ⦃_⦄ {_} {_} _ _ _ _ ↦ by simp
-  restrictSubgraph_trans := fun ⦃_⦄ {_} _ S _ _ U₀ _ _ ↦
+  restrictSubgraph_trans' := fun ⦃_⦄ {_} _ S _ _ U₀ _ _ ↦
     ⟨{ subFinsetMapEquiv S U₀ with map_rel_iff' := Iff.rfl }, fun _ _ ↦ Iff.rfl⟩
-  lt_iff_exists_restrictSubgraph := fun ⦃W V⦄ _ _ {F G} r₁ r₂ ↦ by
+  lt_iff_exists_restrictSubgraph' := fun {W V} _ _ {F G} r₁ r₂ ↦ by
     classical
+    have := Fintype.ofFinite W
     simp only [vertexOrderedFamily_lt_iff]
     refine ⟨fun ⟨f, hf⟩ ↦ ?_, fun ⟨U, H, hH, e, he⟩ ↦ ?_⟩
     · let U : Finset V := Finset.univ.image f

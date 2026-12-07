@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikola B. Kovachki, Samuel Lanthaler,
-   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v1),
+   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v2),
    https://arxiv.org/abs/2405.15992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,7 +12,7 @@ module
 public import Papers.arxiv_2405_15992.PlateauBump
 
 /-!
-# Anisotropic Sub-Box Partition of $[0, 1]^d$ for `arXiv:2405.15992v1`
+# Anisotropic Sub-Box Partition of $[0, 1]^d$ for `arXiv:2405.15992v2`
 
 This module formalizes the anisotropic sub-box partition of $[0, 1]^d$ in Appendix C.1.1
 (`subsec:partition_cube`, `paper.tex` lines 992–1012):
@@ -39,7 +39,7 @@ This module formalizes the anisotropic sub-box partition of $[0, 1]^d$ in Append
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2405.15992v1`), Appendix C.1.1, lines
+* `paper.tex` (`arXiv:2405.15992v2`), Appendix C.1.1, lines
   992–1012: eqs. `eq:bound_phi_j_der` (C.2) and `eq:lp-bump` (C.3).
 -/
 

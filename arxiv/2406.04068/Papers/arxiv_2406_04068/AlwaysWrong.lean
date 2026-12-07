@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muthu Chidambaram, Rong Ge, "Reassessing
    How to Compare and Improve the Calibration of Machine Learning Models", arXiv:2406.04068
-   (v1), https://arxiv.org/abs/2406.04068v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2406.04068v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,9 +18,9 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondexpL1
 /-!
 # Confidence-Loss vs. Full-Loss Pitfall (`counterex`, Section 4.1)
 
-This module formalizes Proposition `counterex` (`\eqref{msegap}`) from Section 4.1
+This module formalizes Proposition `counterex` (Eq. (4.5)) from Section 4.1
 (`sec:confcal`) and Appendix B (`sec:confcalproofs`) of Chidambaram and Ge (2024)
-(`arXiv:2406.04068v1`):
+(`arXiv:2406.04068v2`):
 
 1. `alwaysWrongPredictor`: the predictor assigning `1 / k + ε` to an always-wrong class
    `ytilde x ≠ ystar x` and `1 / k - ε / (k - 1)` to all remaining classes.
@@ -248,7 +248,7 @@ lemma condProbVec_eq_oneHotSimplex_of_ae_eq {Ω α : Type*} [MeasurableSpace Ω]
   have hself := condExp_of_stronglyMeasurable hX.comap_le hsm hint
   exact hcd.trans (hce_congr.trans hself.eventuallyEq)
 
-/-- Exact evaluations for **Proposition `counterex`** (`\eqref{msegap}`): for an always-wrong
+/-- Exact evaluations for **Proposition `counterex`** (Eq. (4.5)): for an always-wrong
 perturbation `alwaysWrongPredictor ytilde ε` with `0 < ε ≤ (k - 1)/k`, the 1D confidence-calibration
 MSE equals `(1 / k + ε)^2`, while the full multi-class squared error equals the exact sum below and
 is bounded below by `1 / 4`. -/
@@ -354,7 +354,7 @@ theorem counterex_exact {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α
     linarith
   exact ⟨hmem, h1d, hfull, hlb⟩
 
-/-- **Proposition `counterex` (`\eqref{msegap}`)**: along any sequence `k ≥ 2` with
+/-- **Proposition `counterex` (Eq. (4.5))**: along any sequence `k ≥ 2` with
 `ε k ∈ (0, C / k]` and `ε k ≤ (k - 1)/k`, the 1D confidence loss is `O(1 / k^2)` (hence
 `O(1 / k)` and vanishes as `k → ∞`), whereas the full multi-class MSE remains `≥ 1 / 4 = Ω(1)`. -/
 theorem counterex {Ω α : ℕ → Type*}

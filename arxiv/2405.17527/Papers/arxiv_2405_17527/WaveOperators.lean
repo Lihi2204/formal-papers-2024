@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hang Zhou, Yuezhou Ma, Haixu Wu, Haowen
    Wang, Mingsheng Long, "Unisolver: PDE-Conditional Transformers Towards Universal Neural PDE
-   Solvers", arXiv:2405.17527 (v1), https://arxiv.org/abs/2405.17527. Original paper copyright
+   Solvers", arXiv:2405.17527 (v5), https://arxiv.org/abs/2405.17527. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,16 +24,17 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # 1D Wave Solution Operators, Characteristic Splitting, and Duhamel Principle
 
-This module formalizes Appendix B (lines 812-912) of Zhou et al. (2025): the homogeneous
-velocity/position wave operators `waveVelSolOp` and `wavePosSol`, the inhomogeneous Duhamel
-forcing operator `waveForceSol`, and the full Cauchy solution `waveCauchySol`, together with:
+This module formalizes the analytical wave-operator foundations supporting Appendix F of Zhou et
+al. (2025, following Evans 2022): the homogeneous velocity/position wave operators `waveVelSolOp`
+and `wavePosSol`, the inhomogeneous Duhamel forcing operator `waveForceSol`, and the full Cauchy
+solution `waveCauchySol`, together with:
 
 * Oddness and $P$-periodicity preservation under spatial odd/periodic extensions.
-* Lemma 1 (`lemma_integral_characteristic`, `contDiff_waveVelSolOp`, `isWave1DSolOn_waveVelSolOp`,
-  `waveVelSolOp_pde`, `deriv_waveVelSolOp_time_zero`): characteristic-splitting derivation of
+* Characteristic-splitting representation (`lemma_integral_characteristic`, `contDiff_waveVelSolOp`,
+  `isWave1DSolOn_waveVelSolOp`, `waveVelSolOp_pde`, `deriv_waveVelSolOp_time_zero`) for
   $S_\Psi(x,t) = \frac{1}{2a} \int_{x-at}^{x+at} \Psi(\xi)\,\mathrm{d}\xi$ and verification of
   the homogeneous wave Cauchy problem.
-* Lemma 2 (`wavePosSol_eq_deriv_waveVelSolOp`) and $C^2$ Duhamel verification for
+* Time-derivative identity (`wavePosSol_eq_deriv_waveVelSolOp`) and $C^2$ Duhamel verification for
   `waveForceSol` and `waveCauchySol` on $[0, T] \times \mathbb{R}$.
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -276,10 +277,10 @@ theorem waveCauchySol_periodic_of_periodic {a P : ℝ} {Φ Ψ : ℝ → ℝ} {F 
     Function.Periodic (fun x ↦ waveCauchySol a Φ Ψ F x t) P :=
   waveCauchySol_periodic_of_periodicOn hΦ hΨ fun τ _ ↦ hF τ
 
-/-! ### 2. Lemma 1: Characteristic Splitting and `waveVelSolOp` Verification -/
+/-! ### 2. Characteristic Splitting and `waveVelSolOp` Verification -/
 
-/-- **Lemma 1 (characteristic-splitting derivation)**: any global $C^2$ solution $U$ of
-$\partial_{tt} U = a^2 \partial_{xx} U$ ($a \neq 0$) with $U(x, 0) = 0$ and
+/-- **Characteristic-splitting derivation** (Appendix F / Evans 2022): any global $C^2$ solution
+$U$ of $\partial_{tt} U = a^2 \partial_{xx} U$ ($a \neq 0$) with $U(x, 0) = 0$ and
 $\partial_t U(x, 0) = \Psi(x)$ equals $S_\Psi(x, t)$. Derived via operator splitting
 $V = (\partial_t + a \partial_x) U$ and integration along characteristics. -/
 theorem lemma_integral_characteristic {a : ℝ} (ha : a ≠ 0) {U : ℝ → ℝ → ℝ} {Ψ : ℝ → ℝ}
@@ -507,9 +508,10 @@ theorem timeDerivWithin_waveVelSolOp_time_zero {a : ℝ} (ha : a ≠ 0) {I : Set
   rw [Wave1D.timeDerivWithin_def, hd]
   simpa using wavePosSol_time_zero a Ψ x
 
-/-! ### 3. Lemma 2 (`U₁ = ∂_t S_Φ`) and `wavePosSol` Verification -/
+/-! ### 3. Time-Derivative Identity (`U₁ = ∂_t S_Φ`) and `wavePosSol` Verification -/
 
-/-- **Lemma 2 (first identity)**: $U_1(x, t) = \partial_t S_\Phi(x, t)$ for $a \neq 0$. -/
+/-- **Time-derivative identity** (Appendix F / Evans 2022):
+$U_1(x, t) = \partial_t S_\Phi(x, t)$ for $a \neq 0$. -/
 theorem wavePosSol_eq_deriv_waveVelSolOp {a : ℝ} (ha : a ≠ 0) {Φ : ℝ → ℝ}
     (hΦ : Continuous Φ) (x t : ℝ) :
     wavePosSol a Φ x t = deriv (fun s ↦ waveVelSolOp a Φ x s) t :=

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yingru Li, "Simple, unified analysis of
-   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v1),
+   Johnson-Lindenstrauss with applications", arXiv:2402.10232 (v4),
    https://arxiv.org/abs/2402.10232. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,10 +20,10 @@ public import TauCeti.Probability.Distributions.Uniform.Sphere.Basic
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
-# Core Definitions and JL Constructions for `arXiv:2402.10232v1`
+# Core Definitions and JL Constructions for `arXiv:2402.10232v4`
 
 Foundational definitions for Yingru Li, *"Simple, unified analysis of Johnson-Lindenstrauss with
-applications"* (`arXiv:2402.10232v1`):
+applications"* (`arXiv:2402.10232v4`):
 
 1. **Geometry preservation and JL lemma criterion** (`eq:geometry-preserve`, `lem:djl`):
    `IsGeometryPreserving`.

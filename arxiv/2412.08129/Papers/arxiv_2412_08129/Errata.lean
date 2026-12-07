@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. Arvind Rameshwar, V. Lalitha, "An
-   Analysis of RPA Decoding of Reed-Muller Codes Over the BSC", arXiv:2412.08129 (v1),
-   https://arxiv.org/abs/2412.08129v1. Original paper copyright (c) 2025 the author(s), licensed
+   Analysis of RPA Decoding of Reed-Muller Codes Over the BSC", arXiv:2412.08129 (v2),
+   https://arxiv.org/abs/2412.08129v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,13 +29,13 @@ This module formalizes exact singleton lower bounds on the Recursive Projection-
 block-error probability over the binary symmetric channel, concrete real-carrier counterexamples
 documenting statement discrepancies in the $k = r - 1$ specialization, and the sharp repaired
 finite-length and asymptotic vanishing-error bounds for V. Arvind Rameshwar and V. Lalitha,
-*An Analysis of RPA Decoding of Reed-Muller Codes Over the BSC* (`arXiv:2412.08129v1`), proved
+*An Analysis of RPA Decoding of Reed-Muller Codes Over the BSC* (`arXiv:2412.08129v2`), proved
 under standard Lean axioms.
 
 ## Mathematical summary
 
 In `higher-subspaces.tex` lines 175–206
-of `arXiv:2412.08129v1`, specializing the higher-dimensional error bound (`thm_rpa_error_high`,
+of `arXiv:2412.08129v2`, specializing the higher-dimensional error bound (`thm_rpa_error_high`,
 `main-result.tex` lines 68–75) to subspace dimension $k = r - 1$ has an omitted exponential
 prefactor $2^{-r - 1 - k} = 2^{-2r}$ inside the exponential, and the accompanying proof step
 (`higher-subspaces.tex` lines 189–192) asserts that

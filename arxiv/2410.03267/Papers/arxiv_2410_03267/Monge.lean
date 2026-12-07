@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michele Caprio, "Optimal Transport for
-   $ε$-Contaminated Credal Sets: To the Memory of Sayan Mukherjee", arXiv:2410.03267 (v1),
+   $ε$-Contaminated Credal Sets: To the Memory of Sayan Mukherjee", arXiv:2410.03267 (v3),
    https://arxiv.org/abs/2410.03267. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Existence.Basic
 
 Formalizes Section 3.1 (`\label{monge-subsec}`, lines 281–378) of Michele Caprio,
 *Optimal Transport for $\epsilon$-Contaminated Credal Sets: To the Memory of Sayan Mukherjee*
-(`arXiv:2410.03267v1`):
+(`arXiv:2410.03267v3`):
 
 1. **Lower Probability Monge's (LPM) problem** (Definition 8, `\eqref{mon-eq}`):
    `IsLowerProbTransportMap`, real Choquet objective `lpmMapObjective`, extended-nonnegative
@@ -67,7 +67,7 @@ Formalizes Section 3.1 (`\label{monge-subsec}`, lines 281–378) of Michele Capr
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2410.03267v1`, Section 3.1):
+- `main.tex` (`arXiv:2410.03267v3`, Section 3.1):
   - Definition 8 (`\label{monge}`, `\eqref{mon-eq}`, lines 286–293): `IsLowerProbTransportMap`,
     `lpmMapObjective`, `lpmMapECost`, `lpmECost`, `IsLPMOptimalMap`.
   - Lower expectation vs. Choquet integral remark (line 306):

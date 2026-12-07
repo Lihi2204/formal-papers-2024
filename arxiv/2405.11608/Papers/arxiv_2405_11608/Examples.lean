@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro Mata Ali, Adriano Mauricio Lusso,
    Edgar Mencia, "Full private delegated quantum computing tailored from user to industry",
-   arXiv:2405.11608v1, https://arxiv.org/abs/2405.11608v1. Original paper copyright (c) 2024 the
+   arXiv:2405.11608v2, https://arxiv.org/abs/2405.11608v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,11 +15,11 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Worked Quantum Algorithm Examples and Non-Vacuity Witnesses (`arXiv:2405.11608v1`, Section 6)
+# Worked Quantum Algorithm Examples and Non-Vacuity Witnesses (`arXiv:2405.11608v2`, Section 6)
 
 This module formalizes all three worked quantum algorithm delegations of Section 6 of Alejandro
 Mata Ali, Adriano Mauricio Lusso, and Edgar Mencia, *Full private delegated quantum computing
-tailored from user to industry* (`arXiv:2405.11608v1`, `main.tex:361-512`), together with
+tailored from user to industry* (`arXiv:2405.11608v2`, `main.tex:361-512`), together with
 unconditional non-degenerate joint-hypothesis witnesses for Protocols 2, 3, and 4:
 
 * **Section 6.1 — Grover's algorithm (Figs. 3–4, `main.tex:364-425`)**: `groverOracleCircuit`,

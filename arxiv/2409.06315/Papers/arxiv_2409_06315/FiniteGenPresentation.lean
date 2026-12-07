@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Montserrat Casals‐Ruiz, Ilya Kazachkov,
    Mallika Roy, "Presentation of kernels of rational characters of right‐angled Artin groups",
-   arXiv:2409.06315, https://arxiv.org/abs/2409.06315, DOI: https://doi.org/10.1112/blms.70090.
+   arXiv:2409.06315v1, https://arxiv.org/abs/2409.06315, DOI: https://doi.org/10.1112/blms.70090.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,13 +21,13 @@ import Mathlib.Tactic.Group
 import Mathlib.Tactic.Linarith
 
 /-!
-# Finite-Generator Presentation, Bestvina--Brady Specialization, and Erratum 2
+# Finite-Generator Presentation, Bestvina--Brady Specialization, and Discrepancy 2
 
 Building on `Papers.arxiv_2409_06315.FiniteGeneration`, this module formalizes explicit Tietze
 rewriting words and the finite-generator presentation of `φ.ker` at the exact paper bounds
 `B = ℓ * r * N ^ 2` and `T = ℓ ^ 2 * r ^ 2 * N ^ 3`, the Dicks--Leary single-layer presentation and
 finite-generation specialization to `bestvinaBradySubgroup Γ`, and the explicit `(K₂, (1, 2))`
-proof-step counterexample for Erratum 2 under standard Lean axioms. All declarations live inside
+proof-step counterexample for Discrepancy 2 under standard Lean axioms. All declarations live inside
 `namespace Papers.arxiv_2409_06315`.
 
 ## Main declarations
@@ -35,7 +35,7 @@ proof-step counterexample for Erratum 2 under standard Lean axioms. All declarat
 * `finGenIncl`, `finGenIncl_def`, `finGenIncl_of`, `genWord`, `genWord_of_lt`,
   `lift_genWord_eq_rsGen`, `genSubst`, `genSubst_comp_finGenIncl`, `finiteGenRelators`,
   `mem_finiteGenRelators_iff`, `reidemeisterRewriteFG_normalClosure_commutators`,
-  `finiteGenPresentationEquiv`, `finiteGenPresentationEquiv_paperBounds`:
+  `finiteGenPresentationEquiv`, `finiteGenPresentationPaperBoundsEquiv`:
   explicit Tietze rewriting words and canonical presentation
   `PresentedGroup (finiteGenRelators a r n hn ha hbez hconn hdom hB T) ≃* φ.ker` for every
   `B ≥ genBound ℓ (rMax r) (lcmWeight n)` (`= ℓ * rMax r * (lcmWeight n) ^ 2`) and `T ≥ B`,
@@ -56,23 +56,22 @@ proof-step counterexample for Erratum 2 under standard Lean axioms. All declarat
 
 Anchors refer to `main.tex` (lines 645--794):
 
-* `\label{thm:finite_generation}`: `finiteGenRelators`, `finiteGenPresentationEquiv`,
-  `finiteGenPresentationEquiv_paperBounds`.
-* `\label{rem:relations_in_generators}`: `genWord`, `genWord_of_lt`, `lift_genWord_eq_rsGen`,
-  `genSubst`.
-* `\label{cor:fg_BB}`: `bestvinaBradyRSRelators`, `bestvinaBradyRSInfiniteEquiv`,
+* Theorem 3.11 (lines 645--650): `finiteGenRelators`, `finiteGenPresentationEquiv`,
+  `finiteGenPresentationPaperBoundsEquiv`.
+* Remark 3.12 (lines 653--655): `genWord`, `genWord_of_lt`, `lift_genWord_eq_rsGen`, `genSubst`.
+* Corollary 3.13 (lines 788--794): `bestvinaBradyRSRelators`, `bestvinaBradyRSInfiniteEquiv`,
   `fg_bestvinaBradySubgroup_of_connected_via_char`.
 
 ## Formalization Notes
 
-* **Erratum 2 (proof-step gap, lines 717--726 & 748--751)**: The proof step at line 723 invokes
+* **Discrepancy 2 (proof-step gap, lines 717--726 & 748--751)**: The proof step at line 723 invokes
   `N ^ 2 < r * N ^ 2` (false whenever `r = 1`), and lines 748--751 expand the Type-(2) term
   `w_x e_{j₁, j₂}^N w_x⁻¹` upward from `x`. On `K₂` with weights `(1, 2)` and transversal
   `w = a₀` (`ℓ = 1`, `r = 1`, `N = 2`, paper bound `4`), at `m = 3`, `i = 1`, the proof-step index
   `x = d' + n₁ = 3` produces generator `x_{4, 0}` at index `4 ≥ 4`
   (`erratum2_type2_index_ge_paper_bound`). The theorem statement itself holds unconditionally at
   the exact bounds `|m| < ℓ * r * N ^ 2` and `|t| < ℓ ^ 2 * r ^ 2 * N ^ 3`
-  (`finiteGenPresentationEquiv_paperBounds`, `k2OneTwoChar_ker_eq_closure_paperBound`).
+  (`finiteGenPresentationPaperBoundsEquiv`, `k2OneTwoChar_ker_eq_closure_paperBound`).
 -/
 
 public section
@@ -496,7 +495,7 @@ noncomputable def finiteGenPresentationEquiv [Fintype V] {Γ : SimpleGraph V}
 /-- Exact paper-bound specialization of `finiteGenPresentationEquiv` at
 `B = genBound ℓ (rMax r) (lcmWeight n)` (`= ℓ * rMax r * lcmWeight n ^ 2`) and
 `T = relBound ℓ (rMax r) (lcmWeight n)` (`= ℓ ^ 2 * rMax r ^ 2 * lcmWeight n ^ 3`). -/
-noncomputable def finiteGenPresentationEquiv_paperBounds [Fintype V] {Γ : SimpleGraph V}
+noncomputable def finiteGenPresentationPaperBoundsEquiv [Fintype V] {Γ : SimpleGraph V}
     {φ : Γ.RightAngledArtinGroup →* Multiplicative ℤ} {ℓ : ℕ}
     (a : Fin ℓ → V) (r : Fin ℓ → ℤ) (n : V → ℕ)
     (hn : ∀ w, (n w : ℤ) = vertexWeight Γ φ w) (ha : ∀ i, a i ∈ livingVerts Γ φ)
@@ -795,6 +794,15 @@ noncomputable def bestvinaBradyRSInfiniteEquiv (Γ : SimpleGraph V) (hconn : Γ.
         exact h1.trans (hgen_eq p))
   exact (hequiv.trans eRS).trans (MulEquiv.subgroupCongr (bestvinaBradySubgroup_def Γ).symm)
 
+/-- Generator map of `bestvinaBradyRSInfiniteEquiv`: `x_{0, i} ↦ a_i a_{v₀}⁻¹`. -/
+@[simp] theorem bestvinaBradyRSInfiniteEquiv_of (Γ : SimpleGraph V) (hconn : Γ.Connected)
+    (v₀ i : V) :
+    bestvinaBradyRSInfiniteEquiv Γ hconn v₀ (PresentedGroup.of i) =
+      ⟨edgeElem Γ i v₀, edgeElem_mem_bestvinaBradySubgroup Γ i v₀⟩ := by
+  apply Subtype.ext
+  simp [bestvinaBradyRSInfiniteEquiv, PresentedGroup.toGroup.of, rsGen_def,
+    transversalElem_eq_prod, edgeElem_def]
+
 /-- For any finite connected graph `Γ`, the Bestvina--Brady subgroup `bestvinaBradySubgroup Γ` is
 finitely generated. -/
 theorem fg_bestvinaBradySubgroup_of_connected_via_char [Finite V] {Γ : SimpleGraph V}
@@ -819,9 +827,9 @@ theorem fg_bestvinaBradySubgroup_of_connected_via_char [Finite V] {Γ : SimpleGr
 
 end BestvinaBradyCor
 
-/-! ### 3. Proof-Step Counterexample on `(K₂, (1, 2))` for Erratum 2 -/
+/-! ### 3. Proof-Step Counterexample on `(K₂, (1, 2))` for Discrepancy 2 -/
 
-section Erratum2
+section Discrepancy2
 
 /-- Character on `(⊤ : SimpleGraph (Fin 2)).RightAngledArtinGroup` sending `0 ↦ 1` and `1 ↦ 2`. -/
 noncomputable def k2OneTwoChar :
@@ -844,7 +852,7 @@ word in `FreeGroup (ℤ × Fin 2)` at `x`, `N = 2`, `n = ![1, 2]` uses generator
 def paperTypeTwoEdgeWord (x : ℤ) : FreeGroup (ℤ × Fin 2) :=
   FreeGroup.of (x, 1) * (FreeGroup.of (x + 1, 0))⁻¹ * (FreeGroup.of (x, 0))⁻¹
 
-/-- Proof-step counterexample for Erratum 2: on `K₂ = ⊤ : SimpleGraph (Fin 2)` with weights
+/-- Proof-step counterexample for Discrepancy 2: on `K₂ = ⊤ : SimpleGraph (Fin 2)` with weights
 `n = ![1, 2]`, Bézout witness `a = ![0]`, `r = ![1]` (`ℓ = 1`, `rMax r = 1`, `lcmWeight n = 2`),
 the strict inequality `N ^ 2 < r * N ^ 2` fails (`4 < 4` is false), the paper bound
 `ℓ * rMax r * (lcmWeight n) ^ 2` equals `4`, and at `m = 3`, `i = 1` (`d' = 1`, `x = d' + n₁ = 3`),
@@ -944,6 +952,6 @@ theorem k2OneTwoChar_ker_eq_closure_paperBound :
     rw [genBound_def, hr, hlcm]; norm_num
   exact ker_eq_closure_rsGenBounded a r n hn ha (by decide) hconn hdom hB
 
-end Erratum2
+end Discrepancy2
 
 end Papers.arxiv_2409_06315

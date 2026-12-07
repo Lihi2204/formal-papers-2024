@@ -1,5 +1,7 @@
 # Geometric Stabilization of Virtual Linear Nonholonomic Constraints (`arXiv:2411.01692`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the geometric framework, feedback stabilization law, and worked mechanical control examples in *Geometric stabilization of virtual linear nonholonomic constraints* (`arXiv:2411.01692`).
 
 ## Formalization Notes
@@ -13,7 +15,7 @@ None.
 - **Title**: *Geometric stabilization of virtual linear nonholonomic constraints*
 - **Author(s)**: Alexandre Anahory Simoes, Anthony Bloch, Leonardo Colombo, Efstratios Stratoglou
 - **Copyright**: Copyright © 2024 Alexandre Anahory Simoes, Anthony Bloch, Leonardo Colombo, Efstratios Stratoglou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.01692 (`arXiv:2411.01692`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2411.01692 (`arXiv:2411.01692v1`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

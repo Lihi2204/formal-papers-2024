@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fumio Hiroshima, Noriaki Teranishi,
-   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v1),
+   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v3),
    https://arxiv.org/abs/2404.12286. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ Formalization of the operators `q⁻¹ p`, `p q⁻¹`, their actions on the Gaus
 `U (x^m e^{-α x² / 2})`, and the unified formal-power-series Cayley–logarithm bridge
 `opArctan_eq_neg_I_div_two_opLog_of_cayley` underpinning **Lemma 4.5 (`\label{uag}`)** and
 **Theorem 4.9 (`\label{ang}`)** in Sections 4.1–4.2 of Fumio Hiroshima and Noriaki Teranishi,
-*Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v1`).
+*Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v3`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Formalization of the operators `q⁻¹ p`, `p q⁻¹`, their actions on the Gaus
 
 ## Source correspondence
 
-Corresponds to `CAOT2.tex` (`arXiv:2404.12286v1`):
+Corresponds to `CAOT2.tex` (`arXiv:2404.12286v3`):
 Section 4.1 (lines 737–863) and Section 4.2 (lines 966–1011).
 -/
 

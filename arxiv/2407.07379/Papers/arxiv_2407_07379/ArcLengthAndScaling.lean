@@ -20,15 +20,32 @@ public import Papers.arxiv_2407_07379.SecondReachability
 import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
+import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
 
 /-!
 # Arc-Length Reparametrization, PMP Scaling, Causality Bridges, and Non-Vacuity Witnesses
 
 Complementary results for Sections 1–3 of Galyaev–Sachkov, `arXiv:2407.07379`, under standard Lean
-axioms: PMP scaling (`ν < 0` to `ν = -1`), Lorentzian arc-length reparametrization, causality
-bridges, and non-vacuity witnesses.
+axioms: PMP scaling (`ν < 0` to `ν = -1`), Lorentzian arc-length reparametrization (both for smooth
+everywhere-timelike curves and for general Lipschitz curves with a.e. future-timelike velocity),
+causality bridges, and non-vacuity witnesses.
+
+## Formalization Notes
+
+* Section 1, line 87 (`arXiv:2407.07379`): defines a timelike curve as a Lipschitz curve with
+  timelike velocity almost everywhere and asserts that any future-directed timelike curve can be
+  parametrized by Lorentzian arc length (`g(γ', γ') = -1`), analogously to Riemannian geometry.
+  Any Lipschitz curve on `[a, b]` (`a < b`) with future-directed timelike velocity almost
+  everywhere admits a strictly monotone, continuous arc-length reparametrization `γ₀ = γ ∘ φ`
+  satisfying `g(γ₀', γ₀') = -1` a.e. and `lorentzianLength g γ₀ L = L`
+  (`exists_lorentzianArcLength_reparam_ae`), and `γ₀` remains Lipschitz under a uniform positive
+  Lorentzian speed lower bound (`exists_lorentzianArcLength_reparam_of_speed_ge`, specialized to
+  smooth curves in `exists_lorentzianArcLength_reparam`), whereas without a uniform positive speed
+  bound `γ₀` need not remain Lipschitz (`not_lipschitz_lorentzianArcLength_reparam_witness`).
 -/
 public section
 noncomputable section
@@ -65,7 +82,9 @@ theorem isGreatest_pontryagin1_neg_iff {ν : ℝ} (hν : ν < 0) (h u₀ : ℝ �
 
 /-- Linearity of `leftInvHam1 q` under scalar multiplication `c • p`. -/
 theorem leftInvHam1_smul (c : ℝ) (q p : ℝ × ℝ × ℝ) :
-    leftInvHam1 q (c • p) = c • leftInvHam1 q p := (leftInvHam1Equiv q).map_smul c p
+    leftInvHam1 q (c • p) = c • leftInvHam1 q p := by
+  rw [← leftInvHam1Equiv_apply, ← leftInvHam1Equiv_apply]
+  exact (leftInvHam1Equiv q).map_smul c p
 
 /-- Scaling identity reducing `pontryagin2 ν h u` for `ν < 0` to `(-ν) * pontryagin2Norm ...`. -/
 theorem pontryagin2_neg_eq_mul_norm {ν : ℝ} (hν : ν < 0) (h u : ℝ × ℝ × ℝ) :
@@ -272,7 +291,8 @@ private lemma isAdmissible_of_reparam {F : (ℝ × ℝ × ℝ) → (ℝ × ℝ �
       lorentzianLength g γ₀ L = L := by
   obtain ⟨L, γ₀, φ, hL, hmono, h0, hLφ, heq, hγ0, hγL, _, hLip, hIoo, _, hlen⟩ :=
     exists_lorentzianArcLength_reparam τ hab hγ
-  refine ⟨L, γ₀, φ, hL, hmono, h0, hLφ, heq, ⟨hL.le, hLip, hγ0, hγL, ?_⟩, hIoo, hlen⟩
+  refine ⟨L, γ₀, φ, hL, hmono, h0, hLφ, heq,
+    (isAdmissibleTraj_def _ _ _ _ _ _).mpr ⟨hL.le, hLip, hγ0, hγL, ?_⟩, hIoo, hlen⟩
   rw [← restrict_Ioo_eq_restrict_Icc, ae_restrict_iff' measurableSet_Ioo]
   exact Eventually.of_forall fun s hs ↦ hU _ _ (hIoo s hs).2.1
 
@@ -305,6 +325,540 @@ theorem exists_lorentzianArcLength_reparam3 {γ : ℝ → ℝ × ℝ × ℝ} {a 
         lorentzMetric3 (γ₀ s) (deriv γ₀ s) (deriv γ₀ s) = -1) ∧ lorentzianLength3 γ₀ L = L :=
   isAdmissible_of_reparam timeOrientation3
     (fun _ _ hv ↦ isFutureCausalVector_timeOrientation3_mem hv.isFutureCausalVector) hab hγ
+
+private lemma intervalIntegrable_sqrt_abs_metric_Icc
+    (g : ContMDiffNondegenerateMetric (I := 𝓘(ℝ, ℝ × ℝ × ℝ)) (M := ℝ × ℝ × ℝ))
+    {γ : ℝ → ℝ × ℝ × ℝ} {a b : ℝ} {K : NNReal} (hab : a ≤ b)
+    (hLip : LipschitzOnWith K γ (Icc a b)) :
+    IntervalIntegrable (fun r ↦ √|g (γ r) (deriv γ r) (deriv γ r)|) volume a b := by
+  have hLip_shift : LipschitzOnWith K (fun t ↦ γ (t + a)) (Icc 0 (b - a)) := by
+    intro x hx y hy
+    have h1 : x + a ∈ Icc a b := ⟨by linarith [hx.1], by linarith [hx.2]⟩
+    have h2 : y + a ∈ Icc a b := ⟨by linarith [hy.1], by linarith [hy.2]⟩
+    simpa [edist_add_right] using hLip h1 h2
+  have h0 := intervalIntegrable_sqrt_abs_metric g (sub_nonneg.mpr hab) hLip_shift
+  have heq : (fun t ↦ √|g (γ (t + a)) (deriv (fun s ↦ γ (s + a)) t)
+      (deriv (fun s ↦ γ (s + a)) t)|) =
+      fun t ↦ √|g (γ (t + a)) (deriv γ (t + a)) (deriv γ (t + a))| := by
+    funext t
+    have hd : deriv (fun s ↦ γ (s + a)) t = deriv γ (t + a) := by
+      simp [deriv_comp_add_const]
+    have hgm : g (γ (t + a)) (deriv (fun s ↦ γ (s + a)) t)
+        (deriv (fun s ↦ γ (s + a)) t) =
+        g (γ (t + a)) (deriv γ (t + a)) (deriv γ (t + a)) :=
+      congrArg (fun u : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (γ (t + a)) ↦ g (γ (t + a)) u u)
+        (hd : (deriv (fun s ↦ γ (s + a)) t : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (γ (t + a))) = _)
+    rw [hgm]
+  rw [heq] at h0
+  have hsub := h0.comp_sub_right a
+  have heq2 : (fun x ↦ √|g (γ (x - a + a)) (deriv γ (x - a + a)) (deriv γ (x - a + a))|) =
+      fun r ↦ √|g (γ r) (deriv γ r) (deriv γ r)| := by
+    funext x; rw [sub_add_cancel]
+  rwa [heq2, zero_add, sub_add_cancel] at hsub
+
+private lemma lorentzianArcLength_reparam_core
+    {g : ContMDiffNondegenerateMetric (I := 𝓘(ℝ, ℝ × ℝ × ℝ)) (M := ℝ × ℝ × ℝ)}
+    (τ : TimeOrientation g) {γ : ℝ → ℝ × ℝ × ℝ} {a b : ℝ} {K : NNReal} (hab : a < b)
+    (hLip : LipschitzOnWith K γ (Icc a b))
+    (hft : ∀ᵐ t ∂(volume.restrict (Icc a b)), IsFutureTimelikeVector τ (γ t) (deriv γ t)) :
+    ∃ L γ₀ φ, 0 < L ∧ StrictMonoOn φ (Icc 0 L) ∧ ContinuousOn φ (Icc 0 L) ∧
+      φ 0 = a ∧ φ L = b ∧ EqOn γ₀ (γ ∘ φ) (Icc 0 L) ∧ ContinuousOn γ₀ (Icc 0 L) ∧
+      γ₀ 0 = γ a ∧ γ₀ L = γ b ∧ L = lorentzianLength g (fun t ↦ γ (t + a)) (b - a) ∧
+      (∀ᵐ s ∂(volume.restrict (Icc 0 L)), HasDerivAt γ₀ (deriv γ₀ s) s ∧
+        IsFutureTimelikeVector τ (γ₀ s) (deriv γ₀ s) ∧ g (γ₀ s) (deriv γ₀ s) (deriv γ₀ s) = -1) ∧
+      lorentzianLength g γ₀ L = L ∧
+      (∀ s₁ ∈ Icc 0 L, ∀ s₂ ∈ Icc 0 L, s₁ ≤ s₂ →
+        s₂ - s₁ = ∫ r in φ s₁..φ s₂, √|g (γ r) (deriv γ r) (deriv γ r)|) := by
+  let v : ℝ → ℝ := fun r ↦ √|g (γ r) (deriv γ r) (deriv γ r)|
+  have hv_nonneg : ∀ r, 0 ≤ v r := fun _ ↦ Real.sqrt_nonneg _
+  have hint_ab : IntervalIntegrable v volume a b :=
+    intervalIntegrable_sqrt_abs_metric_Icc g hab.le hLip
+  have hac : AbsolutelyContinuousOnInterval γ a b := by
+    rw [← uIcc_of_le hab.le] at hLip; exact hLip.absolutelyContinuousOnInterval
+  have hdiff_ae : ∀ᵐ t ∂(volume.restrict (Icc a b)), DifferentiableAt ℝ γ t := by
+    rw [ae_restrict_iff' measurableSet_Icc]
+    filter_upwards [hac.boundedVariationOn.ae_differentiableAt_of_mem_uIcc] with t ht htmem
+    exact ht (uIcc_of_le hab.le ▸ htmem)
+  have hv_pos : ∀ᵐ r ∂(volume.restrict (Icc a b)), 0 < v r := by
+    filter_upwards [hft] with r hr
+    have hneg : g (γ r) (deriv γ r) (deriv γ r) < 0 :=
+      (isTimelikeVector_iff g (γ r) (deriv γ r)).mp hr.isTimelikeVector
+    exact Real.sqrt_pos.mpr (abs_pos.mpr hneg.ne)
+  let ℓ : ℝ → ℝ := fun t ↦ ∫ r in a..t, v r
+  let L : ℝ := ℓ b
+  have hint_sub : ∀ {x y : ℝ}, x ∈ Icc a b → y ∈ Icc a b → IntervalIntegrable v volume x y :=
+    fun hx hy ↦ hint_ab.mono_set
+      (uIcc_subset_uIcc (uIcc_of_le hab.le ▸ hx) (uIcc_of_le hab.le ▸ hy))
+  have hℓ_sub : ∀ {x y : ℝ}, x ∈ Icc a b → y ∈ Icc a b → ℓ y - ℓ x = ∫ r in x..y, v r := by
+    intro x y hx hy
+    have hx' : IntervalIntegrable v volume a x := hint_sub (left_mem_Icc.mpr hab.le) hx
+    have hxy' : IntervalIntegrable v volume x y := hint_sub hx hy
+    have hadd := intervalIntegral.integral_add_adjacent_intervals hx' hxy'
+    dsimp only [ℓ]; linarith
+  have hℓ_strictMono : StrictMonoOn ℓ (Icc a b) := by
+    intro x hx y hy hxy
+    rw [← sub_pos, hℓ_sub hx hy, intervalIntegral.integral_of_le hxy.le,
+      setIntegral_pos_iff_support_of_nonneg_ae (Eventually.of_forall hv_nonneg) (hint_sub hx hy).1]
+    have hsub_occ : Ioc x y ⊆ Icc a b := Ioc_subset_Icc_self.trans (Icc_subset_Icc hx.1 hy.2)
+    have hae_pos : ∀ᵐ r ∂(volume.restrict (Ioc x y)), r ∈ Function.support v := by
+      filter_upwards [ae_mono (Measure.restrict_mono hsub_occ le_rfl) hv_pos] with r hr
+      exact hr.ne'
+    have hdiff_null : volume (Ioc x y \ Function.support v) = 0 := by
+      rw [ae_restrict_iff' measurableSet_Ioc] at hae_pos
+      exact measure_mono_null (fun r hr ↦ fun hnot ↦ hr.2 (hnot hr.1)) (ae_iff.mp hae_pos)
+    rw [pos_iff_ne_zero]
+    intro hsupp0
+    have hle1 : volume (Ioc x y) ≤
+        volume (Function.support v ∩ Ioc x y) + volume (Ioc x y \ Function.support v) :=
+      (measure_mono (fun r hr ↦ by
+        by_cases h : r ∈ Function.support v <;> simp [hr, h])).trans (measure_union_le _ _)
+    rw [hsupp0, hdiff_null, add_zero, Real.volume_Ioc] at hle1
+    exact absurd hle1 (not_le.mpr (ENNReal.ofReal_pos.mpr (sub_pos.mpr hxy)))
+  have hℓ_mono : MonotoneOn ℓ (Icc a b) := hℓ_strictMono.monotoneOn
+  let gB : (ℝ × ℝ × ℝ) → (ℝ × ℝ × ℝ) →L[ℝ] (ℝ × ℝ × ℝ) →L[ℝ] ℝ := fun p ↦ g.inCoordinates p p
+  have hgB_eq (p v₁ v₂ : ℝ × ℝ × ℝ) : gB p v₁ v₂ = g p v₁ v₂ :=
+    inCoordinates_self_apply' g p v₁ v₂
+  obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    ((continuous_inCoordinates_self' g).comp_continuousOn hLip.continuousOn)
+  let M₀ : ℝ := max M 0
+  let Kℓ : NNReal := ⟨√(M₀ * (K : ℝ) ^ 2), Real.sqrt_nonneg _⟩
+  have hℓ_lip : LipschitzOnWith Kℓ ℓ (Icc a b) := by
+    intro x hx y hy
+    wlog hxy : x ≤ y generalizing x y
+    · rw [edist_comm (ℓ x) (ℓ y), edist_comm x y]; exact this hy hx (le_of_not_ge hxy)
+    rw [edist_dist, edist_dist, Real.dist_eq, Real.dist_eq,
+      show |x - y| = y - x by rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hxy)],
+      show |ℓ x - ℓ y| = ℓ y - ℓ x by
+        rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr (hℓ_mono hx hy hxy))],
+      hℓ_sub hx hy, intervalIntegral.integral_of_le hxy, ← ENNReal.ofReal_coe_nnreal,
+      ← ENNReal.ofReal_mul Kℓ.coe_nonneg]
+    refine ENNReal.ofReal_le_ofReal ?_
+    have hae_le : ∀ᵐ r ∂(volume.restrict (Ioc x y)), v r ≤ (Kℓ : ℝ) := by
+      rw [Measure.restrict_congr_set Ioo_ae_eq_Ioc.symm, ae_restrict_iff' measurableSet_Ioo]
+      refine Eventually.of_forall fun r hr ↦ ?_
+      have hr_ab : r ∈ Icc a b := ⟨hx.1.trans hr.1.le, hr.2.le.trans hy.2⟩
+      have hdn : ‖deriv γ r‖ ≤ K :=
+        norm_deriv_le_of_lipschitzOn (Icc_mem_nhds (hx.1.trans_lt hr.1) (hr.2.trans_le hy.2)) hLip
+      have hg_norm : ‖gB (γ r)‖ ≤ M₀ := (hM r hr_ab).trans (le_max_left M 0)
+      have hbilin : |g (γ r) (deriv γ r) (deriv γ r)| ≤ M₀ * (K : ℝ) ^ 2 := by
+        have hgm : g (γ r) (deriv γ r) (deriv γ r) = gB (γ r) (deriv γ r) (deriv γ r) :=
+          (hgB_eq _ _ _).symm
+        rw [hgm, ← Real.norm_eq_abs]
+        calc ‖gB (γ r) (deriv γ r) (deriv γ r)‖
+            ≤ ‖gB (γ r)‖ * ‖deriv γ r‖ * ‖deriv γ r‖ :=
+              (gB (γ r)).le_opNorm₂ (deriv γ r) (deriv γ r)
+          _ ≤ M₀ * (K : ℝ) * (K : ℝ) := by gcongr
+          _ = M₀ * (K : ℝ) ^ 2 := by ring
+      exact Real.sqrt_le_sqrt hbilin
+    calc ∫ r in Ioc x y, v r
+        ≤ ∫ r in Ioc x y, (Kℓ : ℝ) :=
+          setIntegral_mono_ae_restrict (hint_sub hx hy).1 (integrableOn_const (by simp)) hae_le
+      _ = (Kℓ : ℝ) * (y - x) := by simp [max_eq_left (sub_nonneg.mpr hxy), mul_comm]
+  have hℓa : ℓ a = 0 := intervalIntegral.integral_same
+  have hL_pos : 0 < L :=
+    hℓa ▸ hℓ_strictMono (left_mem_Icc.mpr hab.le) (right_mem_Icc.mpr hab.le) hab
+  have hL_len : L = lorentzianLength g (fun t ↦ γ (t + a)) (b - a) := by
+    rw [lorentzianLength_def, show L = ∫ t in (0 : ℝ)..(b - a), v (t + a) by
+      simp [L, ℓ, intervalIntegral.integral_comp_add_right]]
+    refine intervalIntegral.integral_congr fun t _ ↦ ?_
+    have hd : deriv (fun s ↦ γ (s + a)) t = deriv γ (t + a) := by simp [deriv_comp_add_const]
+    have hgm : g (γ (t + a)) (deriv γ (t + a)) (deriv γ (t + a)) =
+        g (γ (t + a)) (deriv (fun s ↦ γ (s + a)) t) (deriv (fun s ↦ γ (s + a)) t) :=
+      congrArg (fun u : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (γ (t + a)) ↦ g (γ (t + a)) u u)
+        (hd.symm : (deriv γ (t + a) : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (γ (t + a))) = _)
+    dsimp only [v]; rw [← hgm]
+  have hℓ_cont : ContinuousOn ℓ (Icc a b) := hℓ_lip.continuousOn
+  have hℓ_image : ℓ '' Icc a b = Icc 0 L := by
+    refine Subset.antisymm ?_ ?_
+    · rintro _ ⟨t, ht, rfl⟩
+      exact ⟨hℓa ▸ hℓ_mono (left_mem_Icc.mpr hab.le) ht ht.1,
+        hℓ_mono ht (right_mem_Icc.mpr hab.le) ht.2⟩
+    · intro s hs
+      have hs' : s ∈ Icc (ℓ a) (ℓ b) := by rwa [hℓa]
+      exact intermediate_value_Icc hab.le hℓ_cont hs'
+  let φ : ℝ → ℝ := fun s ↦ if hs : s ∈ Icc 0 L then
+    Classical.choose (hℓ_image.symm.subset hs) else if s < 0 then a else b
+  have hφ_mem : ∀ {s : ℝ}, s ∈ Icc 0 L → φ s ∈ Icc a b := fun {s} hs ↦ by
+    dsimp only [φ]; split_ifs; exact (Classical.choose_spec (hℓ_image.symm.subset hs)).1
+  have hℓφ : ∀ {s : ℝ}, s ∈ Icc 0 L → ℓ (φ s) = s := fun {s} hs ↦ by
+    dsimp only [φ]; split_ifs; exact (Classical.choose_spec (hℓ_image.symm.subset hs)).2
+  have hφℓ : ∀ {t : ℝ}, t ∈ Icc a b → φ (ℓ t) = t := fun {t} ht ↦ by
+    have hlt_mem : ℓ t ∈ Icc 0 L := hℓ_image ▸ mem_image_of_mem ℓ ht
+    exact hℓ_strictMono.injOn (hφ_mem hlt_mem) ht (hℓφ hlt_mem)
+  have hφ_strict : StrictMonoOn φ (Icc 0 L) := by
+    intro s₁ hs₁ s₂ hs₂ h12
+    by_contra! hle
+    have hle' := hℓ_mono (hφ_mem hs₂) (hφ_mem hs₁) hle
+    rw [hℓφ hs₁, hℓφ hs₂] at hle'; linarith
+  have hφ0 : φ 0 = a := by rw [← hℓa]; exact hφℓ (left_mem_Icc.mpr hab.le)
+  have hφL : φ L = b := hφℓ (right_mem_Icc.mpr hab.le)
+  have hφ_cont : ContinuousOn φ (Icc 0 L) := by
+    intro s hs
+    refine Metric.continuousWithinAt_iff.mpr fun ε hε ↦ ?_
+    set t := φ s
+    have ht : t ∈ Icc a b := hφ_mem hs
+    have hbelow : ∃ δ₁ > 0, ∀ s' ∈ Icc 0 L, s - δ₁ < s' → t - ε < φ s' := by
+      rcases lt_or_ge a (t - ε) with hta | hta
+      · have hmem_l : t - ε ∈ Icc a b := ⟨hta.le, (sub_lt_self t hε).le.trans ht.2⟩
+        refine ⟨s - ℓ (t - ε), sub_pos.mpr ?_, fun s' hs' hs'gt ↦ ?_⟩
+        · rw [← hℓφ hs]; exact hℓ_strictMono hmem_l ht (sub_lt_self t hε)
+        · by_contra! hle
+          have := hℓ_mono (hφ_mem hs') hmem_l hle
+          rw [hℓφ hs'] at this; linarith
+      · rcases eq_or_lt_of_le hs.1 with hs0 | hspos
+        · refine ⟨1, one_pos, fun s' hs' _ ↦ ?_⟩
+          have hφ_s : t = a := by dsimp only [t]; rw [← hs0, hφ0]
+          exact (by linarith : t - ε < a).trans_le (hφ_mem hs').1
+        · refine ⟨s, hspos, fun s' hs' hs'gt ↦ ?_⟩
+          have hφ_gt : a < φ s' := hφ0 ▸ hφ_strict (left_mem_Icc.mpr hL_pos.le) hs' (by linarith)
+          linarith
+    have habove : ∃ δ₂ > 0, ∀ s' ∈ Icc 0 L, s' < s + δ₂ → φ s' < t + ε := by
+      rcases lt_or_ge (t + ε) b with htb | htb
+      · have hmem_r : t + ε ∈ Icc a b := ⟨ht.1.trans (lt_add_of_pos_right t hε).le, htb.le⟩
+        refine ⟨ℓ (t + ε) - s, sub_pos.mpr ?_, fun s' hs' hs'lt ↦ ?_⟩
+        · rw [← hℓφ hs]; exact hℓ_strictMono ht hmem_r (lt_add_of_pos_right t hε)
+        · by_contra! hle
+          have := hℓ_mono hmem_r (hφ_mem hs') hle
+          rw [hℓφ hs'] at this; linarith
+      · rcases eq_or_lt_of_le hs.2 with hsL | hslt
+        · refine ⟨1, one_pos, fun s' hs' _ ↦ ?_⟩
+          have hφ_s : t = b := by dsimp only [t]; rw [hsL, hφL]
+          exact (hφ_mem hs').2.trans_lt (by linarith : b < t + ε)
+        · refine ⟨L - s, sub_pos.mpr hslt, fun s' hs' hs'lt ↦ ?_⟩
+          have hφ_lt : φ s' < b := hφL ▸ hφ_strict hs' (right_mem_Icc.mpr hL_pos.le) (by linarith)
+          linarith
+    obtain ⟨δ₁, hδ₁, h1⟩ := hbelow
+    obtain ⟨δ₂, hδ₂, h2⟩ := habove
+    refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun s' hs' hdist ↦ ?_⟩
+    rw [Real.dist_eq, abs_lt] at hdist ⊢
+    exact ⟨by linarith [h1 s' hs' (by linarith [min_le_left δ₁ δ₂])],
+      by linarith [h2 s' hs' (by linarith [min_le_right δ₁ δ₂])]⟩
+  let γ₀ : ℝ → ℝ × ℝ × ℝ := γ ∘ φ
+  have hγ₀_cont : ContinuousOn γ₀ (Icc 0 L) :=
+    hLip.continuousOn.comp hφ_cont (fun _ hs ↦ hφ_mem hs)
+  have hae_deriv_ℓ : ∀ᵐ t ∂(volume.restrict (Icc a b)), HasDerivAt ℓ (v t) t := by
+    have hftc := hint_ab.ae_hasDerivAt_integral
+    rw [ae_restrict_iff' measurableSet_Icc]
+    filter_upwards [hftc] with t ht htmem
+    exact ht ((uIcc_of_le hab.le).symm ▸ htmem) a
+      ((uIcc_of_le hab.le).symm ▸ left_mem_Icc.mpr hab.le)
+  let Z₀ : Set ℝ := {t ∈ Icc a b | ¬ (DifferentiableAt ℝ γ t ∧ HasDerivAt ℓ (v t) t ∧
+      0 < v t ∧ IsFutureTimelikeVector τ (γ t) (deriv γ t))}
+  have hZ₀_null : volume Z₀ = 0 := by
+    have hae_good : ∀ᵐ t ∂(volume.restrict (Icc a b)), DifferentiableAt ℝ γ t ∧
+        HasDerivAt ℓ (v t) t ∧ 0 < v t ∧ IsFutureTimelikeVector τ (γ t) (deriv γ t) := by
+      filter_upwards [hdiff_ae, hae_deriv_ℓ, hv_pos, hft] with t h1 h2 h3 h4
+      exact ⟨h1, h2, h3, h4⟩
+    rw [ae_restrict_iff' measurableSet_Icc] at hae_good
+    exact measure_mono_null (fun t ht ↦ by simp only [not_imp]; exact ⟨ht.1, ht.2⟩)
+      (ae_iff.mp hae_good)
+  have hℓ_Z₀_null : volume (ℓ '' Z₀) = 0 :=
+    (hℓ_lip.mono (Set.sep_subset (Icc a b) _)).addHaar_image_eq_zero volume volume le_rfl hZ₀_null
+  have hae_s : ∀ᵐ s ∂(volume.restrict (Icc 0 L)), HasDerivAt γ₀ (deriv γ₀ s) s ∧
+      IsFutureTimelikeVector τ (γ₀ s) (deriv γ₀ s) ∧ g (γ₀ s) (deriv γ₀ s) (deriv γ₀ s) = -1 := by
+    rw [Measure.restrict_congr_set Ioo_ae_eq_Icc.symm]
+    have hae_notZ : ∀ᵐ s ∂(volume.restrict (Ioo 0 L)), s ∉ ℓ '' Z₀ :=
+      ae_mono Measure.restrict_le_self (compl_mem_ae_iff.mpr hℓ_Z₀_null)
+    filter_upwards [ae_restrict_mem measurableSet_Ioo, hae_notZ] with s hs_oo hs_notZ
+    have hs_cc : s ∈ Icc 0 L := Ioo_subset_Icc_self hs_oo
+    have hnotZ : φ s ∉ Z₀ := fun hmem ↦ hs_notZ ⟨φ s, hmem, hℓφ hs_cc⟩
+    have hgood : DifferentiableAt ℝ γ (φ s) ∧ HasDerivAt ℓ (v (φ s)) (φ s) ∧ 0 < v (φ s) ∧
+        IsFutureTimelikeVector τ (γ (φ s)) (deriv γ (φ s)) := by
+      by_contra hbad; exact hnotZ ⟨hφ_mem hs_cc, hbad⟩
+    obtain ⟨hγ_diff, hℓ_deriv, hv_s_pos, hft_s⟩ := hgood
+    have hφ_deriv : HasDerivAt φ (v (φ s))⁻¹ s := hℓ_deriv.of_local_left_inverse
+      (hφ_cont.continuousAt (Icc_mem_nhds hs_oo.1 hs_oo.2)) hv_s_pos.ne'
+      (Filter.eventually_of_mem (Ioo_mem_nhds hs_oo.1 hs_oo.2) fun y hy ↦
+        hℓφ (Ioo_subset_Icc_self hy))
+    have hγ₀_sm : HasDerivAt γ₀ ((v (φ s))⁻¹ • deriv γ (φ s)) s :=
+      hγ_diff.hasDerivAt.scomp s hφ_deriv
+    have hder_t : (deriv γ₀ s : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (γ (φ s))) =
+        (v (φ s))⁻¹ • (deriv γ (φ s) : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (γ (φ s))) := hγ₀_sm.deriv
+    have htl : g (γ (φ s)) (deriv γ (φ s)) (deriv γ (φ s)) < 0 ∧
+        g (γ (φ s)) (τ (γ (φ s))) (deriv γ (φ s)) < 0 := by
+      have h := hft_s; rwa [isFutureTimelikeVector_iff] at h
+    have hg_eq : g (γ₀ s) (deriv γ₀ s) (deriv γ₀ s) = -1 := by
+      change g (γ (φ s)) (deriv γ₀ s : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (γ (φ s)))
+        (deriv γ₀ s : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (γ (φ s))) = -1
+      have hsq : v (φ s) ^ 2 = -(g (γ (φ s)) (deriv γ (φ s)) (deriv γ (φ s))) := by
+        dsimp only [v]; rw [Real.sq_sqrt (abs_nonneg _), abs_of_neg htl.1]
+      simp only [hder_t, map_smul, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
+      field_simp [hv_s_pos.ne']; linarith
+    have htime_neg : g (γ₀ s) (τ (γ₀ s)) (deriv γ₀ s) < 0 := by
+      change g (γ (φ s)) (τ (γ (φ s))) (deriv γ₀ s : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (γ (φ s))) < 0
+      rw [hder_t, map_smul, smul_eq_mul]
+      exact mul_neg_of_pos_of_neg (inv_pos.mpr hv_s_pos) htl.2
+    exact ⟨hγ₀_sm.deriv ▸ hγ₀_sm, (isFutureTimelikeVector_iff τ _ _).mpr ⟨by linarith, htime_neg⟩,
+      hg_eq⟩
+  have hae_arc : ∀ᵐ s ∂(volume.restrict (Icc 0 L)), g (γ₀ s) (deriv γ₀ s) (deriv γ₀ s) = -1 :=
+    hae_s.mono fun _ h ↦ h.2.2
+  refine ⟨L, γ₀, φ, hL_pos, hφ_strict, hφ_cont, hφ0, hφL, fun _ _ ↦ rfl, hγ₀_cont,
+    by simp [γ₀, hφ0], by simp [γ₀, hφL], hL_len, hae_s,
+    lorentzianLength_eq_of_arcLength g hL_pos.le hae_arc, fun s₁ hs₁ s₂ hs₂ _ ↦ ?_⟩
+  conv_lhs => rw [← hℓφ hs₁, ← hℓφ hs₂]
+  exact hℓ_sub (hφ_mem hs₁) (hφ_mem hs₂)
+
+/-- Every Lipschitz curve `γ` on `[a, b]` (`a < b`) whose velocity is almost everywhere
+future-directed timelike admits a strictly monotone, continuous Lorentzian arc-length
+reparametrization `γ₀ = γ ∘ φ` on `[0, L]` satisfying `g(γ₀', γ₀') = -1` almost everywhere and
+`lorentzianLength g γ₀ L = L` (Section 1, line 87). -/
+theorem exists_lorentzianArcLength_reparam_ae
+    {g : ContMDiffNondegenerateMetric (I := 𝓘(ℝ, ℝ × ℝ × ℝ)) (M := ℝ × ℝ × ℝ)}
+    (τ : TimeOrientation g) {γ : ℝ → ℝ × ℝ × ℝ} {a b : ℝ} {K : NNReal} (hab : a < b)
+    (hLip : LipschitzOnWith K γ (Icc a b))
+    (hft : ∀ᵐ t ∂(volume.restrict (Icc a b)), IsFutureTimelikeVector τ (γ t) (deriv γ t)) :
+    ∃ L γ₀ φ, 0 < L ∧ StrictMonoOn φ (Icc 0 L) ∧ ContinuousOn φ (Icc 0 L) ∧
+      φ 0 = a ∧ φ L = b ∧ EqOn γ₀ (γ ∘ φ) (Icc 0 L) ∧ ContinuousOn γ₀ (Icc 0 L) ∧
+      γ₀ 0 = γ a ∧ γ₀ L = γ b ∧ L = lorentzianLength g (fun t ↦ γ (t + a)) (b - a) ∧
+      (∀ᵐ s ∂(volume.restrict (Icc 0 L)), HasDerivAt γ₀ (deriv γ₀ s) s ∧
+        IsFutureTimelikeVector τ (γ₀ s) (deriv γ₀ s) ∧ g (γ₀ s) (deriv γ₀ s) (deriv γ₀ s) = -1) ∧
+      lorentzianLength g γ₀ L = L := by
+  obtain ⟨L, γ₀, φ, hL, hst, hcφ, h0, hLφ, heq, hcγ, hγ0, hγL, hlen, hae, hlen₀, _⟩ :=
+    lorentzianArcLength_reparam_core τ hab hLip hft
+  exact ⟨L, γ₀, φ, hL, hst, hcφ, h0, hLφ, heq, hcγ, hγ0, hγL, hlen, hae, hlen₀⟩
+
+/-- Under a uniform positive lower bound `0 < c ≤ √|g(γ', γ')|` a.e. on `[a, b]`, the Lorentzian
+arc-length reparametrization `γ₀ = γ ∘ φ` of a Lipschitz future-timelike curve remains Lipschitz on
+`[0, L]` (Section 1, line 87). -/
+theorem exists_lorentzianArcLength_reparam_of_speed_ge
+    {g : ContMDiffNondegenerateMetric (I := 𝓘(ℝ, ℝ × ℝ × ℝ)) (M := ℝ × ℝ × ℝ)}
+    (τ : TimeOrientation g) {γ : ℝ → ℝ × ℝ × ℝ} {a b : ℝ} {K : NNReal} {c : ℝ} (hab : a < b)
+    (hLip : LipschitzOnWith K γ (Icc a b))
+    (hft : ∀ᵐ t ∂(volume.restrict (Icc a b)), IsFutureTimelikeVector τ (γ t) (deriv γ t))
+    (hc : 0 < c)
+    (hspeed : ∀ᵐ t ∂(volume.restrict (Icc a b)), c ≤ √|g (γ t) (deriv γ t) (deriv γ t)|) :
+    ∃ L γ₀ φ, 0 < L ∧ StrictMonoOn φ (Icc 0 L) ∧ (∃ Kφ : NNReal, LipschitzOnWith Kφ φ (Icc 0 L)) ∧
+      φ 0 = a ∧ φ L = b ∧ EqOn γ₀ (γ ∘ φ) (Icc 0 L) ∧
+      (∃ K₀ : NNReal, LipschitzOnWith K₀ γ₀ (Icc 0 L)) ∧
+      γ₀ 0 = γ a ∧ γ₀ L = γ b ∧ L = lorentzianLength g (fun t ↦ γ (t + a)) (b - a) ∧
+      (∀ᵐ s ∂(volume.restrict (Icc 0 L)), HasDerivAt γ₀ (deriv γ₀ s) s ∧
+        IsFutureTimelikeVector τ (γ₀ s) (deriv γ₀ s) ∧ g (γ₀ s) (deriv γ₀ s) (deriv γ₀ s) = -1) ∧
+      lorentzianLength g γ₀ L = L := by
+  obtain ⟨L, γ₀, φ, hL, hst, _, h0, hLφ, heq, _, hγ0, hγL, hlen, hae, hlen₀, hsub⟩ :=
+    lorentzianArcLength_reparam_core τ hab hLip hft
+  have hφ_mem : ∀ s ∈ Icc 0 L, φ s ∈ Icc a b := fun s hs ↦
+    ⟨h0 ▸ hst.monotoneOn (left_mem_Icc.mpr hL.le) hs hs.1,
+     hLφ ▸ hst.monotoneOn hs (right_mem_Icc.mpr hL.le) hs.2⟩
+  let Kφ : NNReal := ⟨c⁻¹, (inv_pos.mpr hc).le⟩
+  have hφ_lip : LipschitzOnWith Kφ φ (Icc 0 L) := by
+    rw [lipschitzOnWith_iff_dist_le_mul]; intro s₁ hs₁ s₂ hs₂
+    wlog hle : s₁ ≤ s₂ generalizing s₁ s₂
+    · rw [dist_comm, dist_comm s₁ s₂]; exact this s₂ hs₂ s₁ hs₁ (le_of_not_ge hle)
+    have hφle : φ s₁ ≤ φ s₂ := hst.monotoneOn hs₁ hs₂ hle
+    have hsub' := hsub s₁ hs₁ s₂ hs₂ hle
+    rw [intervalIntegral.integral_of_le hφle] at hsub'
+    have hint_sub :
+        IntegrableOn (fun r ↦ √|g (γ r) (deriv γ r) (deriv γ r)|) (Ioc (φ s₁) (φ s₂)) := by
+      have hi_ab := intervalIntegrable_sqrt_abs_metric_Icc g hab.le hLip
+      exact (hi_ab.mono_set (uIcc_subset_uIcc (uIcc_of_le hab.le ▸ hφ_mem s₁ hs₁)
+        (uIcc_of_le hab.le ▸ hφ_mem s₂ hs₂))).1
+    have hlow : c * (φ s₂ - φ s₁) ≤ s₂ - s₁ := by
+      have hocc : Ioc (φ s₁) (φ s₂) ⊆ Icc a b :=
+        Ioc_subset_Icc_self.trans (Icc_subset_Icc (hφ_mem s₁ hs₁).1 (hφ_mem s₂ hs₂).2)
+      have hae_c := ae_mono (Measure.restrict_mono hocc le_rfl) hspeed
+      calc c * (φ s₂ - φ s₁)
+          = ∫ _ in Ioc (φ s₁) (φ s₂), c := by
+            simp [max_eq_left (sub_nonneg.mpr hφle), mul_comm]
+        _ ≤ ∫ r in Ioc (φ s₁) (φ s₂), √|g (γ r) (deriv γ r) (deriv γ r)| :=
+            setIntegral_mono_ae_restrict (integrableOn_const (by simp)) hint_sub hae_c
+        _ = s₂ - s₁ := hsub'.symm
+    rw [Real.dist_eq, Real.dist_eq, abs_sub_comm (φ s₁), abs_sub_comm s₁,
+      abs_of_nonneg (sub_nonneg.mpr hφle), abs_of_nonneg (sub_nonneg.mpr hle)]
+    exact (le_inv_mul_iff₀ hc).mpr (by linarith)
+  have hγ₀_lip : LipschitzOnWith (K * Kφ) γ₀ (Icc 0 L) := by
+    intro s₁ hs₁ s₂ hs₂
+    rw [heq hs₁, heq hs₂]
+    exact (hLip.comp hφ_lip hφ_mem) hs₁ hs₂
+  exact ⟨L, γ₀, φ, hL, hst, ⟨Kφ, hφ_lip⟩, h0, hLφ, heq, ⟨K * Kφ, hγ₀_lip⟩, hγ0, hγL, hlen,
+    hae, hlen₀⟩
+
+/-- Counterexample for `main.tex:87`: the smooth Lipschitz curve `γ(t) = (t - t³ / 3, 0, t)` on
+`[0, 1]` has future-directed timelike velocity for `lorentzMetric1` almost everywhere on `[0, 1]`
+(in fact on all of `(0, 1]`), yet no monotone Lorentzian arc-length reparametrization `γ ∘ φ` on
+`[0, L]` (`φ 0 = 0`, `φ L = 1`) can be Lipschitz. -/
+theorem not_lipschitz_lorentzianArcLength_reparam_witness :
+    let γ : ℝ → ℝ × ℝ × ℝ := fun t ↦ (t - t ^ 3 / 3, 0, t)
+    ContDiff ℝ ∞ γ ∧ (∃ K : NNReal, LipschitzOnWith K γ (Icc 0 1)) ∧
+      (∀ᵐ t ∂(volume.restrict (Icc 0 1)),
+        IsFutureTimelikeVector timeOrientation1 (γ t) (deriv γ t)) ∧
+      ∀ (L : ℝ) (φ : ℝ → ℝ), 0 < L → MonotoneOn φ (Icc 0 L) → φ 0 = 0 → φ L = 1 →
+        (∀ᵐ s ∂(volume.restrict (Icc 0 L)),
+          lorentzMetric1 (γ (φ s)) (deriv (γ ∘ φ) s) (deriv (γ ∘ φ) s) = -1) →
+        ¬ ∃ K₀ : NNReal, LipschitzOnWith K₀ (γ ∘ φ) (Icc 0 L) := by
+  intro γ
+  have hγ_cd : ContDiff ℝ ∞ γ := by dsimp [γ]; fun_prop
+  have hγ_deriv : ∀ t : ℝ, HasDerivAt γ (1 - t ^ 2, 0, 1) t := by
+    intro t
+    have h1 : HasDerivAt (fun s : ℝ ↦ s - s ^ 3 / 3) (1 - t ^ 2) t := by
+      have hp : HasDerivAt (fun s : ℝ ↦ s ^ 3 / 3) (t ^ 2) t :=
+        ((hasDerivAt_pow 3 t).div_const 3).congr_deriv (by norm_num)
+      exact (HasDerivAt.sub (hasDerivAt_id t) hp).congr_deriv (by ring)
+    exact h1.prodMk ((hasDerivAt_const t (0 : ℝ)).prodMk (hasDerivAt_id t))
+  have hγ_lip : ∃ K : NNReal, LipschitzOnWith K γ (Icc 0 1) := by
+    refine ⟨1, (convex_Icc (0 : ℝ) 1).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
+      (fun t _ ↦ (hγ_deriv t).hasDerivWithinAt) fun t ht ↦ ?_⟩
+    have h1 : ‖(1 - t ^ 2, (0 : ℝ), (1 : ℝ))‖ ≤ (1 : ℝ) := by
+      rw [Prod.norm_def, Prod.norm_def, Real.norm_of_nonneg (by nlinarith [ht.1, ht.2]),
+        norm_zero, norm_one, max_eq_right zero_le_one]
+      exact max_le (by nlinarith [ht.1, ht.2]) le_rfl
+    rw [← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_one]
+    exact h1
+  have hγ_ae : ∀ᵐ t ∂(volume.restrict (Icc 0 1)),
+      IsFutureTimelikeVector timeOrientation1 (γ t) (deriv γ t) := by
+    rw [Measure.restrict_congr_set Ioo_ae_eq_Icc.symm, ae_restrict_iff' measurableSet_Ioo]
+    refine Eventually.of_forall fun t ht ↦ ?_
+    have hcf : (frameEquiv12 (γ t)).symm (1 - t ^ 2, 0, 1) = (1 - t ^ 2, 0, 1) := by
+      ext <;> simp [γ]
+    have hft1 : lorentzMetric1 (γ t) (deriv γ t) (deriv γ t) < 0 := by
+      calc lorentzMetric1 (γ t) (deriv γ t) (deriv γ t)
+          = lorentzQuad1 ((frameEquiv12 (γ t)).symm (deriv γ t)) :=
+            (lorentzMetric1_apply _ _ _).trans (lorentzBilin1_self _)
+        _ = lorentzQuad1 ((frameEquiv12 (γ t)).symm (1 - t ^ 2, 0, 1)) :=
+            congrArg (fun u : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (γ t) ↦
+              lorentzQuad1 ((frameEquiv12 (γ t)).symm u))
+              ((hγ_deriv t).deriv : (deriv γ t : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (γ t)) = _)
+        _ = lorentzQuad1 (1 - t ^ 2, 0, 1) := congrArg lorentzQuad1 hcf
+        _ < 0 := by
+            simp only [lorentzQuad1_def]
+            have ht2 : 0 < t ^ 2 := sq_pos_of_pos ht.1
+            have ht2' : t ^ 2 < 1 := by nlinarith [ht.1, ht.2]
+            nlinarith
+    have hft2 : lorentzMetric1 (γ t) (timeOrientation1 (γ t)) (deriv γ t) < 0 := by
+      have htv : (frameEquiv12 (γ t)).symm (timeOrientation1 (γ t)) = (0, 0, 1) := by
+        have hte : (timeOrientation1 (γ t) : ℝ × ℝ × ℝ) = vecT (γ t) :=
+          timeOrientation1_apply (γ t)
+        rw [hte]; ext <;> simp [vecT_def]
+      calc lorentzMetric1 (γ t) (timeOrientation1 (γ t)) (deriv γ t)
+          = lorentzBilin1 ((frameEquiv12 (γ t)).symm (timeOrientation1 (γ t)))
+              ((frameEquiv12 (γ t)).symm (deriv γ t)) := lorentzMetric1_apply _ _ _
+        _ = lorentzBilin1 (0, 0, 1) ((frameEquiv12 (γ t)).symm (1 - t ^ 2, 0, 1)) := by
+            rw [htv]
+            exact congrArg (fun u : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (γ t) ↦
+              lorentzBilin1 (0, 0, 1) ((frameEquiv12 (γ t)).symm u))
+              ((hγ_deriv t).deriv : (deriv γ t : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (γ t)) = _)
+        _ = lorentzBilin1 (0, 0, 1) (1 - t ^ 2, 0, 1) := by rw [hcf]
+        _ < 0 := by simp only [lorentzBilin1_def]; norm_num
+    exact (isFutureTimelikeVector_iff timeOrientation1 (γ t) (deriv γ t)).mpr ⟨hft1, hft2⟩
+  refine ⟨hγ_cd, hγ_lip, hγ_ae, fun L φ hL hmono h0 h1 hunit ⟨K₀, hLip₀⟩ ↦ ?_⟩
+  have hLip_φ : LipschitzOnWith K₀ φ (Icc 0 L) := by
+    intro s₁ hs₁ s₂ hs₂
+    have h12 := hLip₀ hs₁ hs₂
+    have hproj : edist (φ s₁) (φ s₂) ≤ edist ((γ ∘ φ) s₁) ((γ ∘ φ) s₂) := by
+      rw [edist_dist, edist_dist, Real.dist_eq]
+      refine ENNReal.ofReal_le_ofReal ?_
+      change ‖((γ ∘ φ) s₁ - (γ ∘ φ) s₂).2.2‖ ≤ ‖(γ ∘ φ) s₁ - (γ ∘ φ) s₂‖
+      exact (norm_snd_le _).trans (norm_snd_le _)
+    exact hproj.trans h12
+  have hK₀_pos : 0 < (K₀ : ℝ) := by
+    by_contra! hle
+    have hK₀_0 : (K₀ : ℝ) = 0 := le_antisymm hle K₀.coe_nonneg
+    have hd := hLip_φ.dist_le_mul 0 (left_mem_Icc.mpr hL.le) L (right_mem_Icc.mpr hL.le)
+    rw [h0, h1, hK₀_0, zero_mul, Real.dist_eq, zero_sub, abs_neg, abs_one] at hd
+    linarith
+  let s₀ : ℝ := min L (1 / (2 * (√2 * (K₀ : ℝ) ^ 2 + 1)))
+  have hs₀_pos : 0 < s₀ := lt_min hL (by positivity)
+  have hs₀_le : s₀ ≤ L := min_le_left _ _
+  have hLip_φ₀ : LipschitzOnWith K₀ φ (Icc 0 s₀) := hLip_φ.mono (Icc_subset_Icc_right hs₀_le)
+  have hac_φ : AbsolutelyContinuousOnInterval φ 0 s₀ := by
+    rw [← uIcc_of_le hs₀_pos.le] at hLip_φ₀; exact hLip_φ₀.absolutelyContinuousOnInterval
+  have hdiff_φ : ∀ᵐ s ∂(volume.restrict (Icc 0 s₀)), HasDerivAt φ (deriv φ s) s := by
+    rw [ae_restrict_iff' measurableSet_Icc]
+    filter_upwards [hac_φ.boundedVariationOn.ae_differentiableAt_of_mem_uIcc] with s hs hs_mem
+    exact (hs (uIcc_of_le hs₀_pos.le ▸ hs_mem)).hasDerivAt
+  have hunit_s₀ : ∀ᵐ s ∂(volume.restrict (Icc 0 s₀)),
+      lorentzMetric1 (γ (φ s)) (deriv (γ ∘ φ) s) (deriv (γ ∘ φ) s) = -1 :=
+    ae_mono (Measure.restrict_mono (Icc_subset_Icc_right hs₀_le) le_rfl) hunit
+  have hint_φ' : IntervalIntegrable (deriv φ) volume 0 s₀ :=
+    hac_φ.intervalIntegrable_deriv
+  have hftc_φ : ∫ s in (0 : ℝ)..s₀, deriv φ s = φ s₀ := by
+    have hsub := hac_φ.integral_deriv_eq_sub
+    rwa [h0, sub_zero] at hsub
+  have hφ_s₀_le : φ s₀ ≤ (K₀ : ℝ) * s₀ := by
+    have hd := hLip_φ.dist_le_mul 0 (left_mem_Icc.mpr hL.le) s₀ ⟨hs₀_pos.le, hs₀_le⟩
+    have hnn : 0 ≤ φ s₀ := h0 ▸ hmono (left_mem_Icc.mpr hL.le) ⟨hs₀_pos.le, hs₀_le⟩ hs₀_pos.le
+    rw [h0, Real.dist_eq, Real.dist_eq, zero_sub, zero_sub, abs_neg, abs_neg,
+      abs_of_nonneg hnn, abs_of_nonneg hs₀_pos.le] at hd
+    exact hd
+  have hae_ineq : ∀ᵐ s ∂(volume.restrict (Ioc 0 s₀)),
+      (1 : ℝ) ≤ (√2 * (K₀ : ℝ) * s₀) * deriv φ s := by
+    rw [Measure.restrict_congr_set Ioo_ae_eq_Ioc.symm]
+    have h1' := ae_mono (Measure.restrict_mono Ioo_subset_Icc_self le_rfl) hdiff_φ
+    have h2' := ae_mono (Measure.restrict_mono Ioo_subset_Icc_self le_rfl) hunit_s₀
+    filter_upwards [ae_restrict_mem measurableSet_Ioo, h1', h2'] with s hs_oo hd_φ hu_s
+    have hs_L : s ∈ Icc 0 L := ⟨hs_oo.1.le, hs_oo.2.le.trans hs₀_le⟩
+    have hφ_bounds : 0 ≤ φ s ∧ φ s ≤ 1 :=
+      ⟨h0 ▸ hmono (left_mem_Icc.mpr hL.le) hs_L hs_oo.1.le,
+       h1 ▸ hmono hs_L (right_mem_Icc.mpr hL.le) (hs_oo.2.le.trans hs₀_le)⟩
+    have hφ_s_le : φ s ≤ (K₀ : ℝ) * s₀ :=
+      (hmono hs_L ⟨hs₀_pos.le, hs₀_le⟩ hs_oo.2.le).trans hφ_s₀_le
+    have hderiv_nonneg : 0 ≤ deriv φ s := by
+      have htend : Tendsto (slope φ s) (𝓝[>] s) (𝓝 (deriv φ s)) :=
+        (hasDerivWithinAt_iff_tendsto_slope.mp hd_φ.hasDerivWithinAt).mono_left
+          (nhdsWithin_mono s fun _ (hx : _ ∈ Ioi s) ↦ ⟨mem_univ _, ne_of_gt hx⟩)
+      refine ge_of_tendsto htend ?_
+      filter_upwards [Ioo_mem_nhdsGT hs_oo.2] with t ht
+      have ht_L : t ∈ Icc 0 L := ⟨hs_oo.1.le.trans ht.1.le, ht.2.le.trans hs₀_le⟩
+      rw [slope_def_field]
+      exact div_nonneg (sub_nonneg.mpr (hmono hs_L ht_L ht.1.le)) (sub_pos.mpr ht.1).le
+    have hcomp : HasDerivAt (γ ∘ φ) (deriv φ s • (1 - (φ s) ^ 2, 0, 1)) s :=
+      (hγ_deriv (φ s)).scomp s hd_φ
+    have hu_s' : lorentzQuad1 (deriv φ s • (1 - (φ s) ^ 2, 0, 1)) = -1 := by
+      have hcf1 : (frameEquiv12 (γ (φ s))).symm (deriv φ s • (1 - (φ s) ^ 2, 0, 1)) =
+          deriv φ s • (1 - (φ s) ^ 2, 0, 1) := by
+        rw [map_smul]; congr 1; ext <;> simp [γ]
+      calc lorentzQuad1 (deriv φ s • (1 - (φ s) ^ 2, 0, 1))
+          = lorentzQuad1 ((frameEquiv12 (γ (φ s))).symm
+              (deriv φ s • (1 - (φ s) ^ 2, 0, 1))) := (congrArg lorentzQuad1 hcf1).symm
+        _ = lorentzQuad1 ((frameEquiv12 (γ (φ s))).symm (deriv (γ ∘ φ) s)) :=
+            congrArg (fun u : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (γ (φ s)) ↦
+              lorentzQuad1 ((frameEquiv12 (γ (φ s))).symm u))
+              (hcomp.deriv.symm : (_ : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (γ (φ s))) = _)
+        _ = lorentzMetric1 (γ (φ s)) (deriv (γ ∘ φ) s) (deriv (γ ∘ φ) s) :=
+            ((lorentzMetric1_apply _ _ _).trans (lorentzBilin1_self _)).symm
+        _ = -1 := hu_s
+    rw [lorentzQuad1_def] at hu_s'
+    simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul] at hu_s'
+    have hsq_ge : 1 ≤ 2 * (deriv φ s * φ s) ^ 2 := by
+      have h2ge : 2 - (φ s) ^ 2 ≤ 2 := by linarith [sq_nonneg (φ s)]
+      have heq1 : (deriv φ s * φ s) ^ 2 * (2 - (φ s) ^ 2) = 1 := by
+        have : (deriv φ s * (1 - (φ s) ^ 2)) ^ 2 + (deriv φ s * 0) ^ 2 - (deriv φ s * 1) ^ 2 =
+            -(deriv φ s * φ s) ^ 2 * (2 - (φ s) ^ 2) := by ring
+        linarith
+      nlinarith [sq_nonneg (deriv φ s * φ s)]
+    have hprod_le : deriv φ s * φ s ≤ (K₀ : ℝ) * s₀ * deriv φ s := by
+      rw [mul_comm (deriv φ s)]; exact mul_le_mul_of_nonneg_right hφ_s_le hderiv_nonneg
+    have hsq_le : 1 ≤ (√2 * (K₀ : ℝ) * s₀ * deriv φ s) ^ 2 := by
+      calc (1 : ℝ) ≤ 2 * (deriv φ s * φ s) ^ 2 := hsq_ge
+        _ ≤ 2 * ((K₀ : ℝ) * s₀ * deriv φ s) ^ 2 := by
+            gcongr; exact mul_nonneg hderiv_nonneg hφ_bounds.1
+        _ = (√2 * (K₀ : ℝ) * s₀ * deriv φ s) ^ 2 := by
+            simp only [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]; ring
+    have hnonneg : 0 ≤ √2 * (K₀ : ℝ) * s₀ * deriv φ s := by positivity
+    nlinarith [Real.sqrt_one, Real.sqrt_le_sqrt hsq_le, Real.sqrt_sq hnonneg]
+  have hint_const : IntervalIntegrable (fun _ : ℝ ↦ (1 : ℝ)) volume 0 s₀ := intervalIntegrable_const
+  have hint_rhs : IntervalIntegrable (fun s ↦ (√2 * (K₀ : ℝ) * s₀) * deriv φ s) volume 0 s₀ :=
+    hint_φ'.const_mul _
+  have hmono_int : ∫ _ in (0 : ℝ)..s₀, (1 : ℝ) ≤
+      ∫ s in (0 : ℝ)..s₀, (√2 * (K₀ : ℝ) * s₀) * deriv φ s := by
+    rw [intervalIntegral.integral_of_le hs₀_pos.le, intervalIntegral.integral_of_le hs₀_pos.le]
+    exact setIntegral_mono_ae_restrict hint_const.1 hint_rhs.1 hae_ineq
+  rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one,
+    intervalIntegral.integral_const_mul, hftc_φ] at hmono_int
+  have hs₀_upper : s₀ ≤ (√2 * (K₀ : ℝ) ^ 2 * s₀) * s₀ := by
+    calc s₀ ≤ √2 * (K₀ : ℝ) * s₀ * φ s₀ := hmono_int
+      _ ≤ √2 * (K₀ : ℝ) * s₀ * ((K₀ : ℝ) * s₀) := by gcongr
+      _ = (√2 * (K₀ : ℝ) ^ 2 * s₀) * s₀ := by ring
+  have h1_le : 1 ≤ √2 * (K₀ : ℝ) ^ 2 * s₀ := (le_mul_iff_one_le_left hs₀_pos).mp hs₀_upper
+  have hs₀_lt : s₀ < 1 / (√2 * (K₀ : ℝ) ^ 2 + 1) := by
+    refine (min_le_right _ _).trans_lt ?_
+    have hA : 0 < √2 * (K₀ : ℝ) ^ 2 + 1 := by positivity
+    exact div_lt_div_of_pos_left one_pos hA (by linarith)
+  have hlt1 : √2 * (K₀ : ℝ) ^ 2 * s₀ < 1 := by
+    have h1 := mul_lt_mul_of_pos_left hs₀_lt (by positivity : 0 < √2 * (K₀ : ℝ) ^ 2)
+    have h2 : √2 * (K₀ : ℝ) ^ 2 * (1 / (√2 * (K₀ : ℝ) ^ 2 + 1)) < 1 := by
+      rw [mul_one_div, div_lt_one (by positivity)]; linarith
+    exact h1.trans h2
+  linarith
 
 /-! ### 3. Bridges to `LorentzianSpacetime.lorentzianELength` and `timeSeparation` -/
 
@@ -364,8 +918,9 @@ private lemma isAdmissible2_of_isFutureCausalCurveOn {γ : ℝ → ℝ × ℝ ×
     rw [curveVelocityWithin_eq_derivWithin, derivWithin_of_mem_nhds (Icc_mem_nhds ht.1 ht.2)] at hvc
     exact isFutureCausalVector_timeOrientation2_mem hvc
   rcases hpiece with ⟨⟨K, hLip⟩, hae⟩
-  refine ⟨sub_nonneg.mpr hγ.lt.le, ⟨K * 1, hLip.comp (LipschitzWith.of_dist_le_mul fun x y ↦
-    by simp [Real.dist_eq]).lipschitzOnWith fun t ht ↦ ⟨by linarith [ht.1], by linarith [ht.2]⟩⟩,
+  refine (isAdmissibleTraj_def _ _ _ _ _ _).mpr ⟨sub_nonneg.mpr hγ.lt.le,
+    ⟨K * 1, hLip.comp (LipschitzWith.of_dist_le_mul fun x y ↦
+      by simp [Real.dist_eq]).lipschitzOnWith fun t ht ↦ ⟨by linarith [ht.1], by linarith [ht.2]⟩⟩,
     by simp, by simp, ?_⟩
   rw [ae_restrict_iff' measurableSet_Icc] at hae ⊢
   filter_upwards [(measurePreserving_add_right volume a).quasiMeasurePreserving.ae
@@ -379,7 +934,7 @@ theorem timeSeparation_le_lorentzianDist2 (q₀ q₁ : ℝ × ℝ × ℝ) :
     LorentzianSpacetime.timeSeparation timeOrientation2 q₀ q₁ ≤ lorentzianDist2 q₀ q₁ := by
   rw [LorentzianSpacetime.timeSeparation_def]; refine iSup_le fun ⟨⟨γ, a, b⟩, hγ, ha, hb⟩ ↦ ?_
   have hadm := isAdmissible2_of_isFutureCausalCurveOn hγ; rw [ha, hb] at hadm
-  rcases hadm with ⟨ht₁, ⟨K, hLip⟩, h0, h1, hae⟩
+  rcases (isAdmissibleTraj_def _ _ _ _ _ _).mp hadm with ⟨ht₁, ⟨K, hLip⟩, h0, h1, hae⟩
   have hnc : ∀ᵐ t ∂(volume.restrict (Icc 0 (b - a))), lorentzMetric2 (γ (t + a))
       (deriv (fun s ↦ γ (s + a)) t) (deriv (fun s ↦ γ (s + a)) t) ≤ 0 := by
     filter_upwards [hae] with t ht
@@ -388,7 +943,8 @@ theorem timeSeparation_le_lorentzianDist2 (q₀ q₁ : ℝ × ℝ × ℝ) :
   have hs := LorentzianSpacetime.lorentzianELength_comp_add_const lorentzMetric2 γ a b a
   rw [sub_self] at hs
   rw [← hs, lorentzianELength_eq_ofReal_lorentzianLength lorentzMetric2 ht₁ hLip hnc]
-  exact le_lorentzianDist_of_isAdmissibleTraj (g := lorentzMetric2) ⟨ht₁, ⟨K, hLip⟩, h0, h1, hae⟩
+  exact le_lorentzianDist_of_isAdmissibleTraj (g := lorentzMetric2)
+    ((isAdmissibleTraj_def _ _ _ _ _ _).mpr ⟨ht₁, ⟨K, hLip⟩, h0, h1, hae⟩)
 
 /-- The manifold time separation for `timeOrientation2` is finite for all `q₀, q₁`. -/
 theorem timeSeparation_timeOrientation2_lt_top (q₀ q₁ : ℝ × ℝ × ℝ) :

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renat Sergazinov, Armeen Taeb, Irina
    Gaynanova, "A spectral method for multi-view subspace learning using the product of
-   projections", arXiv:2410.19125 (v1), https://arxiv.org/abs/2410.19125. Original paper
+   projections", arXiv:2410.19125 (v2), https://arxiv.org/abs/2410.19125. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ sub-Gaussian MGF API (`HasSubgaussianMGF`), and `TauCeti.Probability.scaledGauss
 together with the operator-norm concentration bound (`lemma:gaussian_concentration`),
 orthonormal-projection invariance (`lemma:linear_algebra`), the exact column-subspace
 characterization of `Matrix.truncatedSVD`, and the deterministic and probabilistic truncated-SVD
-subspace perturbation bounds (`lemma:probab`) for `arXiv:2410.19125v1`.
+subspace perturbation bounds (`lemma:probab`) for `arXiv:2410.19125v2`.
 
 ## Main declarations
 

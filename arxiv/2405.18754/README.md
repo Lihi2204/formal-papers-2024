@@ -1,13 +1,15 @@
-# GIST: Greedy Independent Set Thresholding for Max-Min Diversification with Submodular Utility (`arXiv:2405.18754v2`)
+# GIST: Greedy Independent Set Thresholding for Max-Min Diversification with Submodular Utility (`arXiv:2405.18754v3`)
 
-This package is a complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of all mathematical definitions, algorithms, lemmas, theorems, remarks, and appendices in *"GIST: Greedy Independent Set Thresholding for Max-Min Diversification with Submodular Utility"* (`arXiv:2405.18754v2`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This package is a complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of all mathematical definitions, algorithms, lemmas, theorems, remarks, and appendices in *"GIST: Greedy Independent Set Thresholding for Max-Min Diversification with Submodular Utility"* (`arXiv:2405.18754v3`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *GIST: Greedy Independent Set Thresholding for Max-Min Diversification with Submodular Utility*
 - **Author(s)**: Matthew Fahrbach, Srikumar Ramalingam, Morteza Zadimoghaddam, Sara Ahmadian, Gui Citovsky, Giulia DeSalvo
 - **Copyright**: Copyright © 2024–2025 Matthew Fahrbach, Srikumar Ramalingam, Morteza Zadimoghaddam, Sara Ahmadian, Gui Citovsky, Giulia DeSalvo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.18754v2 (`arXiv:2405.18754v2`, NeurIPS 2025 final version)
+- **Source**: https://arxiv.org/abs/2405.18754v3 (`arXiv:2405.18754v3`, NeurIPS 2025 final version)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

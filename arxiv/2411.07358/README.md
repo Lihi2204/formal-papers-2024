@@ -1,5 +1,7 @@
 # When Does an Infinite Ring Have a Finite Compressed Commuting Graph?
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Ivan-Vanja Boroja, Damjana Kokol Bukovšek, and Nik Stopar, *When does an infinite ring have a finite compressed commuting graph?*, proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

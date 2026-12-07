@@ -12,7 +12,6 @@ module
 public import PaperLib.FieldTheory.Transcendence.DerivationExtension.Polynomial
 public import Mathlib.RingTheory.HahnSeries.HEval
 public import Mathlib.RingTheory.PowerSeries.Log
-public import Papers.arxiv_2410_03745.Residues
 public import TauCeti.RingTheory.Derivation.Localization
 public import TauCeti.RingTheory.LaurentSeries.Puiseux.AlgClosure
 public import TauCeti.RingTheory.LaurentSeries.Puiseux.Basic
@@ -20,6 +19,7 @@ public import TauCeti.RingTheory.LaurentSeries.Puiseux.Residue
 public import TauCeti.RingTheory.LaurentSeries.Puiseux.Valuation
 import PaperLib.FieldTheory.Transcendence.RationalFunctionField
 import PaperLib.RingTheory.HahnSeries.ExpLog
+import Papers.arxiv_2410_03745.Residues
 import Mathlib.Algebra.MvPolynomial.Degrees
 import Mathlib.Algebra.MvPolynomial.Derivation
 import Mathlib.RingTheory.Derivation.Lie

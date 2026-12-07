@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Shanpu Shen, Yumeng Zhang, Bruno
    Clerckx, "Channel Estimation and Beamforming for Beyond Diagonal Reconfigurable Intelligent
-   Surfaces", arXiv:2403.18087 (v1), https://arxiv.org/abs/2403.18087v1. Original paper copyright
+   Surfaces", arXiv:2403.18087 (v2), https://arxiv.org/abs/2403.18087v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2403_18087.OrthogonalTrainingDesign
 
 Formalizes Section IV-B (system model, FP surrogate, `V10.tex:665` scaling counterexample, and
 Step-S5 BD-RIS quadratic/Stiefel reformulation) of Li, Shen, Zhang, and Clerckx
-(`arXiv:2403.18087v1`): the multi-sector MU-MISO signal/SINR model (`multiSectorReceivedSignal`,
+(`arXiv:2403.18087v2`): the multi-sector MU-MISO signal/SINR model (`multiSectorReceivedSignal`,
 `userSinr`), sum spectral efficiency (`multiSectorSpectralEfficiency`), the fractional-programming /
 WMMSE surrogate (`fpSurrogate` and literal `rawPaperFpSurrogate`), closed-form optimality
 (`fpSurrogate_le_optimal_tau`, `fpSurrogate_le_optimal_iota_tau`,

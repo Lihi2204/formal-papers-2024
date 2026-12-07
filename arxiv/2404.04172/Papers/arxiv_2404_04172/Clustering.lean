@@ -27,17 +27,17 @@ standard Lean axioms.
 ## Main declarations
 
 - `Papers.«arxiv-2404.04172».clustering_highTemp_one_add`, `clustering_highTemp`,
-  `re_corFun_clustering_highTemp`: Theorem 2 (`theor2`, `main_thm_1`) at the uniform threshold
-  $\beta \le 1 / (8 u g k)$.
-- `Papers.«arxiv-2404.04172».clustering_highTemp_sharp`, `clustering_highTemp_exact`,
-  `clustering_highTemp_lambertW_exact`: Theorem 2 with exact exponent `(|X| + |Y|) / k` in the
-  sharp threshold regimes `β < 1 / (2 (1 + u e) g k)` and `β < min (1 / (2 (1 + e) g k))
-  (1 / (2 u e g))`, and across the full Lambert-$W$ interval `β < W(1 / (u e)) / (2 g k)`
-  whenever `(1 + e) * exp (-1 - (1 + e)⁻¹) < u` (`≈ 1.0453 < u`).
+  `re_corFun_clustering_highTemp`, `clustering_highTemp_SM`: Theorem 2 (`theor2`) at
+  $\beta \le 1 / (8 u g k)$ and SM `main_thm_1` at $\beta < W_0(1/(2 e^2)) / (2 g (2^\alpha u) k)$.
+- `Papers.«arxiv-2404.04172».clusteringConstOfParams`, `clustering_highTemp_sharp`,
+  `clustering_highTemp_exact`, `clustering_highTemp_lambertW_exact`: Theorem 2 with explicit
+  prefactor and exact exponent `(|X| + |Y|) / k` in the sharp threshold regimes
+  `β < 1 / (2 (1 + u e) g k)`, `β < min (1 / (2 (1 + e) g k)) (1 / (2 u e g))`, and
+  `β < W(1 / (u e)) / (2 g k)` whenever `(1 + e) * exp (-1 - (1 + e)⁻¹) < u` (`≈ 1.0453 < u`).
 - `Papers.«arxiv-2404.04172».clustering_highTemp_lambertW`: unconditional full-interval
-  Lambert-$W$ clustering across all `u ≥ 1` with exponent `(1 + 2 β g k) (|X| + |Y|) / k`
-  (covering the narrow corner `1 ≤ u ≤ (1 + e) * exp (-1 - (1 + e)⁻¹)`,
-  `1 / (2 (1 + e) g k) ≤ β < W(1 / (u e)) / (2 g k)`).
+  extended Lambert-$W$ clustering across all `u ≥ 1` with explicit prefactor and exponent
+  `(1 + 2 β g k) (|X| + |Y|) / k` (covering the narrow corner
+  `1 ≤ u ≤ (1 + e) * exp (-1 - (1 + e)⁻¹)`, `1 / (2 (1 + e) g k) ≤ β < W(1 / (u e)) / (2 g k)`).
 - `Papers.«arxiv-2404.04172».unconditionalThermalAreaLaw`: unconditional thermal area law for
   $\alpha > D$ and $0 < \beta \le 1 / (8 u_\infty g k)$.
 
@@ -46,8 +46,8 @@ standard Lean axioms.
 `Thermal_area_main.tex` (`v3`):
 - Theorem 2 (`theor2` in main text; `main_thm_1` in SM Section `sec3`):
   `clustering_highTemp_one_add`, `clustering_highTemp`, `re_corFun_clustering_highTemp`,
-  `clustering_highTemp_sharp`, `clustering_highTemp_exact`, `clustering_highTemp_lambertW_exact`,
-  `clustering_highTemp_lambertW`.
+  `clustering_highTemp_SM`, `clustering_highTemp_sharp`, `clustering_highTemp_exact`,
+  `clustering_highTemp_lambertW_exact`, `clustering_highTemp_lambertW`.
 - Unconditional thermal area law corollary (main text & SM Section II `supp_main_thm`):
   `unconditionalThermalAreaLaw`.
 
@@ -244,21 +244,111 @@ theorem re_corFun_clustering_highTemp {D : ℕ} {S : Type*} [Fintype S] [Decidab
   ((le_abs_self _).trans (Complex.abs_re_le_norm _)).trans
     (clustering_highTemp hX hY hXY hk hg hα hβ₀ hβ_le hDecay OX OY)
 
+/-- Explicit $\mathcal{O}(1)$ clustering prefactor for parameters `(α, β, g, k, u, η)` matching
+`clustering_master_of_params`. For `u = maxSiteDecaySum Λ α ≤ latticeOneAddInvPowSum D α`,
+this is monotonically bounded by the `Λ`-independent constant at `u = latticeOneAddInvPowSum D α`.
+-/
+def clusteringConstOfParams (α β g : ℝ) (k : ℕ) (u η : ℝ) : ℝ :=
+  2 * (1 - 2 * β * g * (k : ℝ) * Real.exp (2 * β * g * (k : ℝ) + η) / η)⁻¹ *
+    seriesUpperBound α (2 * β * g * u * Real.exp (2 * β * g * (k : ℝ) + η))
+
+theorem clusteringConstOfParams_def (α β g : ℝ) (k : ℕ) (u η : ℝ) :
+    clusteringConstOfParams α β g k u η =
+      2 * (1 - 2 * β * g * (k : ℝ) * Real.exp (2 * β * g * (k : ℝ) + η) / η)⁻¹ *
+        seriesUpperBound α (2 * β * g * u * Real.exp (2 * β * g * (k : ℝ) + η)) := by rfl
+
+theorem clusteringConstOfParams_nonneg {α β g : ℝ} {k : ℕ} {u η : ℝ}
+    (hβ₀ : 0 ≤ β) (hg : 0 ≤ g) (hu : 0 ≤ u)
+    (hq : 2 * β * g * (k : ℝ) * Real.exp (2 * β * g * (k : ℝ) + η) / η < 1)
+    (hr : 2 * β * g * u * Real.exp (2 * β * g * (k : ℝ) + η) < 1) :
+    0 ≤ clusteringConstOfParams α β g k u η := by
+  rw [clusteringConstOfParams_def]
+  have h1q : 0 ≤ (1 - 2 * β * g * (k : ℝ) * Real.exp (2 * β * g * (k : ℝ) + η) / η)⁻¹ :=
+    inv_nonneg.mpr (sub_pos.mpr hq).le
+  have hser := seriesUpperBound_nonneg (α := α) (by positivity) hr
+  positivity
+
+theorem clusteringConstOfParams_mono_u {α β g : ℝ} {k : ℕ} {u₁ u₂ η : ℝ}
+    (hβ₀ : 0 ≤ β) (hg : 0 ≤ g) (hu₁ : 0 ≤ u₁) (hu₁₂ : u₁ ≤ u₂)
+    (hq : 2 * β * g * (k : ℝ) * Real.exp (2 * β * g * (k : ℝ) + η) / η < 1)
+    (hr₂ : 2 * β * g * u₂ * Real.exp (2 * β * g * (k : ℝ) + η) < 1) :
+    clusteringConstOfParams α β g k u₁ η ≤ clusteringConstOfParams α β g k u₂ η := by
+  rw [clusteringConstOfParams_def, clusteringConstOfParams_def]
+  have h1q : 0 ≤ (1 - 2 * β * g * (k : ℝ) * Real.exp (2 * β * g * (k : ℝ) + η) / η)⁻¹ :=
+    inv_nonneg.mpr (sub_pos.mpr hq).le
+  have hser := seriesUpperBound_mono_right (α := α) (by positivity)
+    (by gcongr : 2 * β * g * u₁ * Real.exp (2 * β * g * (k : ℝ) + η) ≤
+      2 * β * g * u₂ * Real.exp (2 * β * g * (k : ℝ) + η)) hr₂
+  gcongr
+
+/-- **Supplementary Material Theorem `main_thm_1`** (`Thermal_area_main.tex:797–808`):
+power-law clustering with explicit `Λ`-independent constant `clusteringConst α` and exact
+exponent `(|X| + |Y|) / k` for `0 ≤ β < W₀(1 / (2 e²)) / (2 g (2^α u) k)` (strictly covered by
+`clustering_highTemp` since `W₀(1 / (2 e²)) < 1 / 4`). -/
+theorem clustering_highTemp_SM {D : ℕ} {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
+    {Λ X Y : Finset (Site D)} (hX : X ⊆ Λ) (hY : Y ⊆ Λ) (hXY : Disjoint X Y)
+    {Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S} {k : ℕ} (hk : IsKLocal Φ k)
+    {g α β : ℝ} (hg : 0 ≤ g) (hα : (D : ℝ) < α) (hβ₀ : 0 ≤ β)
+    (hβ_lt : β < Real.lambertW (1 / (2 * Real.exp 1 ^ 2)) /
+      (2 * g * ((2 : ℝ) ^ α * maxSiteDecaySum Λ α) * (k : ℝ)))
+    (hDecay : HasPowerLawDecay Φ Λ g α)
+    (OX : Matrix (X → S) (X → S) ℂ) (OY : Matrix (Y → S) (Y → S) ℂ) :
+    ‖corFun Λ (Matrix.gibbsDensity (Φ.localHamiltonian Λ) β⁻¹)
+        (inclusion hX OX) (inclusion hY OY)‖ ≤
+      clusteringConst α * ‖OX‖ * ‖OY‖ *
+        ((X.card : ℝ) * (Y.card : ℝ) * Real.exp ((X.card + Y.card : ℝ) / (k : ℝ)) /
+          (setDist X Y : ℝ) ^ α) := by
+  have hk0 : k ≠ 0 := by rintro rfl; simp at hβ_lt; linarith
+  have hg0 : g ≠ 0 := by rintro rfl; simp at hβ_lt; linarith
+  have hΛ : Λ.Nonempty := by
+    by_contra hne
+    rw [Finset.not_nonempty_iff_eq_empty] at hne
+    simp [hne, maxSiteDecaySum_def] at hβ_lt
+    linarith
+  have hk_pos : (0 : ℝ) < k := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hk0
+  have hg_pos : 0 < g := lt_of_le_of_ne hg (Ne.symm hg0)
+  have hu_pos : 0 < maxSiteDecaySum Λ α := zero_lt_one.trans_le (one_le_maxSiteDecaySum α hΛ)
+  have hα_nn : 0 ≤ α := (Nat.cast_nonneg D).trans hα.le
+  have h2α : (1 : ℝ) ≤ (2 : ℝ) ^ α := Real.one_le_rpow (by norm_num) hα_nn
+  have hw_lt : Real.lambertW (1 / (2 * Real.exp 1 ^ 2)) < 1 / 4 := by
+    have harg_ge : -Real.exp (-1) ≤ 1 / (2 * Real.exp 1 ^ 2) :=
+      (neg_nonpos.mpr (Real.exp_pos _).le).trans (by positivity)
+    have he2 : (2 : ℝ) < Real.exp 1 := lt_trans (by norm_num) Real.exp_one_gt_d9
+    have hmul_lt : 1 / (2 * Real.exp 1 ^ 2) < (1 / 4 : ℝ) * Real.exp (1 / 4) := by
+      have h8 : (8 : ℝ) < 2 * Real.exp 1 ^ 2 := by nlinarith
+      have h18 : 1 / (2 * Real.exp 1 ^ 2) < 1 / 8 :=
+        one_div_lt_one_div_of_lt (by positivity) h8
+      have hexp : (1 : ℝ) ≤ Real.exp (1 / 4) := Real.one_le_exp (by positivity)
+      linarith
+    rw [← Real.lambertW_mul_exp harg_ge] at hmul_lt
+    by_contra hle
+    push Not at hle
+    exact hmul_lt.not_ge (mul_le_mul hle (Real.exp_le_exp.mpr hle) (by positivity) (by positivity))
+  have hβ_le : β ≤ 1 / (8 * maxSiteDecaySum Λ α * g * (k : ℝ)) := by
+    refine hβ_lt.le.trans ?_
+    have h1 : Real.lambertW (1 / (2 * Real.exp 1 ^ 2)) /
+        (2 * g * ((2 : ℝ) ^ α * maxSiteDecaySum Λ α) * (k : ℝ)) ≤
+        (1 / 4) / (2 * g * (1 * maxSiteDecaySum Λ α) * (k : ℝ)) := by
+      gcongr
+    refine h1.trans_eq ?_
+    ring
+  exact clustering_highTemp hX hY hXY hk hg hα hβ₀ hβ_le hDecay OX OY
+
 private lemma clustering_exact_of_lt {D : ℕ} {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
-    {Λ : Finset (Site D)} {Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S} {k : ℕ}
+    {Λ X Y : Finset (Site D)} (hX : X ⊆ Λ) (hY : Y ⊆ Λ) (hXY : Disjoint X Y)
+    {Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S} {k : ℕ}
     (hk : IsKLocal Φ k) (hk_pos : 1 ≤ k) {g α β : ℝ} (hg : 0 ≤ g) (hα : (D : ℝ) < α)
     (hβ₀ : 0 ≤ β)
     (hx_lt_e : 2 * β * g * (k : ℝ) < 1 / (1 + Real.exp 1))
     (hr_lt_e : 2 * β * g * maxSiteDecaySum Λ α * Real.exp 1 < 1)
-    (hDecay : HasPowerLawDecay Φ Λ g α) :
-    ∃ C : ℝ, 0 ≤ C ∧
-      ∀ {X Y : Finset (Site D)} (hX : X ⊆ Λ) (hY : Y ⊆ Λ), Disjoint X Y →
-        ∀ (OX : Matrix (X → S) (X → S) ℂ) (OY : Matrix (Y → S) (Y → S) ℂ),
-          ‖corFun Λ (Matrix.gibbsDensity (Φ.localHamiltonian Λ) β⁻¹)
-              (inclusion hX OX) (inclusion hY OY)‖ ≤
-            C * ‖OX‖ * ‖OY‖ *
-              ((X.card : ℝ) * (Y.card : ℝ) * Real.exp ((X.card + Y.card : ℝ) / (k : ℝ)) /
-                (setDist X Y : ℝ) ^ α) := by
+    (hDecay : HasPowerLawDecay Φ Λ g α)
+    (OX : Matrix (X → S) (X → S) ℂ) (OY : Matrix (Y → S) (Y → S) ℂ) :
+    ‖corFun Λ (Matrix.gibbsDensity (Φ.localHamiltonian Λ) β⁻¹)
+        (inclusion hX OX) (inclusion hY OY)‖ ≤
+      clusteringConstOfParams α β g k (maxSiteDecaySum Λ α) (1 - 2 * β * g * (k : ℝ)) *
+        ‖OX‖ * ‖OY‖ *
+        ((X.card : ℝ) * (Y.card : ℝ) * Real.exp ((X.card + Y.card : ℝ) / (k : ℝ)) /
+          (setDist X Y : ℝ) ^ α) := by
   let x : ℝ := 2 * β * g * (k : ℝ)
   have hx_lt_one : x < 1 :=
     hx_lt_e.trans ((div_lt_one (by positivity)).mpr (by linarith [Real.exp_pos 1]))
@@ -276,10 +366,8 @@ private lemma clustering_exact_of_lt {D : ℕ} {S : Type*} [Fintype S] [Decidabl
     (fun h ↦ by simp [h, maxSiteDecaySum_def])
     (fun h ↦ zero_le_one.trans (one_le_maxSiteDecaySum α h))
   have hr_lt : r < 1 := by dsimp [r]; rwa [hsum_eq]
-  let C := 2 * (1 - q)⁻¹ * seriesUpperBound α r
-  have hser_nn := seriesUpperBound_nonneg (α := α) (r := r) (by positivity) hr_lt
-  have h1q_nn : 0 ≤ (1 - q)⁻¹ := inv_nonneg.mpr (sub_pos.mpr hq_lt).le
-  refine ⟨C, by positivity, fun {X Y} hX hY hXY OX OY ↦ ?_⟩
+  have hC_nn : 0 ≤ clusteringConstOfParams α β g k (maxSiteDecaySum Λ α) η :=
+    clusteringConstOfParams_nonneg hβ₀ hg hu_nn hq_lt hr_lt
   by_cases hEmpty : X = ∅ ∨ Y = ∅
   · rw [corFun_eq_zero_of_empty hX hY hXY hk hEmpty β OX OY, norm_zero]
     positivity
@@ -293,25 +381,27 @@ private lemma clustering_exact_of_lt {D : ℕ} {S : Type*} [Fintype S] [Decidabl
     hq_lt hr_lt OX OY
   have hCeq : 2 * (1 - 2 * β * g * (k : ℝ) * Real.exp (2 * β * g * (k : ℝ) + η) / η)⁻¹ *
       seriesUpperBound α
-        (2 * β * g * maxSiteDecaySum Λ α * Real.exp (2 * β * g * (k : ℝ) + η)) = C := rfl
+        (2 * β * g * maxSiteDecaySum Λ α * Real.exp (2 * β * g * (k : ℝ) + η)) =
+      clusteringConstOfParams α β g k (maxSiteDecaySum Λ α) η := rfl
   rw [hCeq, hsum_eq, Nat.cast_add, one_mul] at hmast
   exact hmast.trans (by gcongr)
 
 /-- Sharp high-temperature power-law clustering in the extended threshold regime
-`0 ≤ β < 1 / (2 * (1 + u * e) * g * k)` with exact exponent `exp ((|X| + |Y|) / k)`. -/
+`0 ≤ β < 1 / (2 * (1 + u * e) * g * k)` with explicit prefactor `clusteringConstOfParams`
+and exact exponent `exp ((|X| + |Y|) / k)`. -/
 theorem clustering_highTemp_sharp {D : ℕ} {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
-    {Λ : Finset (Site D)} {Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S} {k : ℕ}
-    (hk : IsKLocal Φ k) {g α β : ℝ} (hg : 0 ≤ g) (hα : (D : ℝ) < α) (hβ₀ : 0 ≤ β)
+    {Λ X Y : Finset (Site D)} (hX : X ⊆ Λ) (hY : Y ⊆ Λ) (hXY : Disjoint X Y)
+    {Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S} {k : ℕ} (hk : IsKLocal Φ k)
+    {g α β : ℝ} (hg : 0 ≤ g) (hα : (D : ℝ) < α) (hβ₀ : 0 ≤ β)
     (hβ_lt : β < 1 / (2 * (1 + maxSiteDecaySum Λ α * Real.exp 1) * g * (k : ℝ)))
-    (hDecay : HasPowerLawDecay Φ Λ g α) :
-    ∃ C : ℝ, 0 ≤ C ∧
-      ∀ {X Y : Finset (Site D)} (hX : X ⊆ Λ) (hY : Y ⊆ Λ), Disjoint X Y →
-        ∀ (OX : Matrix (X → S) (X → S) ℂ) (OY : Matrix (Y → S) (Y → S) ℂ),
-          ‖corFun Λ (Matrix.gibbsDensity (Φ.localHamiltonian Λ) β⁻¹)
-              (inclusion hX OX) (inclusion hY OY)‖ ≤
-            C * ‖OX‖ * ‖OY‖ *
-              ((X.card : ℝ) * (Y.card : ℝ) * Real.exp ((X.card + Y.card : ℝ) / (k : ℝ)) /
-                (setDist X Y : ℝ) ^ α) := by
+    (hDecay : HasPowerLawDecay Φ Λ g α)
+    (OX : Matrix (X → S) (X → S) ℂ) (OY : Matrix (Y → S) (Y → S) ℂ) :
+    ‖corFun Λ (Matrix.gibbsDensity (Φ.localHamiltonian Λ) β⁻¹)
+        (inclusion hX OX) (inclusion hY OY)‖ ≤
+      clusteringConstOfParams α β g k (maxSiteDecaySum Λ α) (1 - 2 * β * g * (k : ℝ)) *
+        ‖OX‖ * ‖OY‖ *
+        ((X.card : ℝ) * (Y.card : ℝ) * Real.exp ((X.card + Y.card : ℝ) / (k : ℝ)) /
+          (setDist X Y : ℝ) ^ α) := by
   have hk0 : k ≠ 0 := by rintro rfl; simp at hβ_lt; linarith
   have hg0 : g ≠ 0 := by rintro rfl; simp at hβ_lt; linarith
   have hk_pos : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr hk0
@@ -343,31 +433,30 @@ theorem clustering_highTemp_sharp {D : ℕ} {S : Type*} [Fintype S] [DecidableEq
             mul_lt_mul_of_pos_left hx_lt_ue (mul_pos (by linarith) (Real.exp_pos _))
         _ = (u * Real.exp 1) / (1 + u * Real.exp 1) := by ring
         _ < 1 := (div_lt_one (by positivity)).mpr (by linarith)
-    exact clustering_exact_of_lt hk hk_pos hg hα hβ₀ hx_lt_e hr_lt_e hDecay
+    exact clustering_exact_of_lt hX hY hXY hk hk_pos hg hα hβ₀ hx_lt_e hr_lt_e hDecay OX OY
   · rw [Finset.not_nonempty_iff_eq_empty] at hΛ
     subst hΛ
-    refine ⟨0, le_rfl, fun {X Y} hX _ hXY OX OY ↦ ?_⟩
     have hXe : X = ∅ := Finset.subset_empty.mp hX
-    rw [corFun_eq_zero_of_empty hX _ hXY hk (Or.inl hXe) β OX OY, norm_zero]
-    simp
+    rw [corFun_eq_zero_of_empty hX hY hXY hk (Or.inl hXe) β OX OY, norm_zero]
+    simp [clusteringConstOfParams_def, seriesUpperBound_def, maxSiteDecaySum_def]
 
-/-- Sharp high-temperature power-law clustering across all finite `Λ` with exact exponent
-`exp ((|X| + |Y|) / k)` on the tight exact-exponent threshold
-`0 ≤ β < min (1 / (2 * (1 + e) * g * k)) (1 / (2 * u * e * g))`. -/
+/-- Sharp high-temperature power-law clustering across all finite `Λ` with explicit prefactor
+`clusteringConstOfParams` and exact exponent `exp ((|X| + |Y|) / k)` on the tight
+exact-exponent threshold `0 ≤ β < min (1 / (2 * (1 + e) * g * k)) (1 / (2 * u * e * g))`. -/
 theorem clustering_highTemp_exact {D : ℕ} {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
-    {Λ : Finset (Site D)} {Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S} {k : ℕ}
-    (hk : IsKLocal Φ k) {g α β : ℝ} (hg : 0 ≤ g) (hα : (D : ℝ) < α) (hβ₀ : 0 ≤ β)
+    {Λ X Y : Finset (Site D)} (hX : X ⊆ Λ) (hY : Y ⊆ Λ) (hXY : Disjoint X Y)
+    {Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S} {k : ℕ} (hk : IsKLocal Φ k)
+    {g α β : ℝ} (hg : 0 ≤ g) (hα : (D : ℝ) < α) (hβ₀ : 0 ≤ β)
     (hβ_lt : β < min (1 / (2 * (1 + Real.exp 1) * g * (k : ℝ)))
       (1 / (2 * maxSiteDecaySum Λ α * Real.exp 1 * g)))
-    (hDecay : HasPowerLawDecay Φ Λ g α) :
-    ∃ C : ℝ, 0 ≤ C ∧
-      ∀ {X Y : Finset (Site D)} (hX : X ⊆ Λ) (hY : Y ⊆ Λ), Disjoint X Y →
-        ∀ (OX : Matrix (X → S) (X → S) ℂ) (OY : Matrix (Y → S) (Y → S) ℂ),
-          ‖corFun Λ (Matrix.gibbsDensity (Φ.localHamiltonian Λ) β⁻¹)
-              (inclusion hX OX) (inclusion hY OY)‖ ≤
-            C * ‖OX‖ * ‖OY‖ *
-              ((X.card : ℝ) * (Y.card : ℝ) * Real.exp ((X.card + Y.card : ℝ) / (k : ℝ)) /
-                (setDist X Y : ℝ) ^ α) := by
+    (hDecay : HasPowerLawDecay Φ Λ g α)
+    (OX : Matrix (X → S) (X → S) ℂ) (OY : Matrix (Y → S) (Y → S) ℂ) :
+    ‖corFun Λ (Matrix.gibbsDensity (Φ.localHamiltonian Λ) β⁻¹)
+        (inclusion hX OX) (inclusion hY OY)‖ ≤
+      clusteringConstOfParams α β g k (maxSiteDecaySum Λ α) (1 - 2 * β * g * (k : ℝ)) *
+        ‖OX‖ * ‖OY‖ *
+        ((X.card : ℝ) * (Y.card : ℝ) * Real.exp ((X.card + Y.card : ℝ) / (k : ℝ)) /
+          (setDist X Y : ℝ) ^ α) := by
   rw [lt_min_iff] at hβ_lt
   obtain ⟨hβ_q, hβ_r⟩ := hβ_lt
   have hk0 : k ≠ 0 := by rintro rfl; simp at hβ_q; linarith
@@ -393,27 +482,27 @@ theorem clustering_highTemp_exact {D : ℕ} {S : Type*} [Fintype S] [DecidableEq
       (by positivity : 0 < 2 * maxSiteDecaySum Λ α * Real.exp 1 * g)
     rw [one_div_mul_cancel (by positivity)] at h1
     exact (le_of_eq (by ring)).trans_lt h1
-  exact clustering_exact_of_lt hk hk_pos hg hα hβ₀ hx_lt_e hr_lt_e hDecay
+  exact clustering_exact_of_lt hX hY hXY hk hk_pos hg hα hβ₀ hx_lt_e hr_lt_e hDecay OX OY
 
-/-- Exact-exponent Supplementary-Material Lambert-$W$ form of Theorem 2 (`main_thm_1`,
-SM Section `sec3` of `Thermal_area_main.tex`): for `(1 + e) * exp (-1 - (1 + e)⁻¹) < u`
-(`≈ 1.0453 < u`) and the full Lambert-$W$ interval
-`0 ≤ β < Real.lambertW (1 / (u * exp 1)) / (2 * g * k)`, correlations satisfy clustering with the
-exact `exp ((|X| + |Y|) / k)` exponent via `η = 1 - 2 * β * g * k`. -/
+/-- Exact-exponent extended Lambert-$W$ clustering bound (`W₀(1 / (u e)) / (2 g k)`):
+for `(1 + e) * exp (-1 - (1 + e)⁻¹) < u` (`≈ 1.0453 < u`) and
+`0 ≤ β < Real.lambertW (1 / (u * exp 1)) / (2 * g * k)`, correlations satisfy clustering with
+explicit prefactor `clusteringConstOfParams` and exact `exp ((|X| + |Y|) / k)` exponent via
+`η = 1 - 2 * β * g * k`. -/
 theorem clustering_highTemp_lambertW_exact {D : ℕ} {S : Type*} [Fintype S] [DecidableEq S]
-    [Nonempty S] {Λ : Finset (Site D)} {Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S}
-    {k : ℕ} (hk : IsKLocal Φ k) {g α β : ℝ} (hg : 0 ≤ g) (hα : (D : ℝ) < α) (hβ₀ : 0 ≤ β)
+    [Nonempty S] {Λ X Y : Finset (Site D)} (hX : X ⊆ Λ) (hY : Y ⊆ Λ) (hXY : Disjoint X Y)
+    {Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S} {k : ℕ} (hk : IsKLocal Φ k)
+    {g α β : ℝ} (hg : 0 ≤ g) (hα : (D : ℝ) < α) (hβ₀ : 0 ≤ β)
     (hu : (1 + Real.exp 1) * Real.exp (-1 - (1 + Real.exp 1)⁻¹) < maxSiteDecaySum Λ α)
     (hβ_lt : β < Real.lambertW (1 / (maxSiteDecaySum Λ α * Real.exp 1)) / (2 * g * (k : ℝ)))
-    (hDecay : HasPowerLawDecay Φ Λ g α) :
-    ∃ C : ℝ, 0 ≤ C ∧
-      ∀ {X Y : Finset (Site D)} (hX : X ⊆ Λ) (hY : Y ⊆ Λ), Disjoint X Y →
-        ∀ (OX : Matrix (X → S) (X → S) ℂ) (OY : Matrix (Y → S) (Y → S) ℂ),
-          ‖corFun Λ (Matrix.gibbsDensity (Φ.localHamiltonian Λ) β⁻¹)
-              (inclusion hX OX) (inclusion hY OY)‖ ≤
-            C * ‖OX‖ * ‖OY‖ *
-              ((X.card : ℝ) * (Y.card : ℝ) * Real.exp ((X.card + Y.card : ℝ) / (k : ℝ)) /
-                (setDist X Y : ℝ) ^ α) := by
+    (hDecay : HasPowerLawDecay Φ Λ g α)
+    (OX : Matrix (X → S) (X → S) ℂ) (OY : Matrix (Y → S) (Y → S) ℂ) :
+    ‖corFun Λ (Matrix.gibbsDensity (Φ.localHamiltonian Λ) β⁻¹)
+        (inclusion hX OX) (inclusion hY OY)‖ ≤
+      clusteringConstOfParams α β g k (maxSiteDecaySum Λ α) (1 - 2 * β * g * (k : ℝ)) *
+        ‖OX‖ * ‖OY‖ *
+        ((X.card : ℝ) * (Y.card : ℝ) * Real.exp ((X.card + Y.card : ℝ) / (k : ℝ)) /
+          (setDist X Y : ℝ) ^ α) := by
   have hk0 : k ≠ 0 := by rintro rfl; simp at hβ_lt; linarith
   have hg0 : g ≠ 0 := by rintro rfl; simp at hβ_lt; linarith
   have hk_pos : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr hk0
@@ -467,31 +556,30 @@ theorem clustering_highTemp_lambertW_exact {D : ℕ} {S : Type*} [Fintype S] [De
           div_le_div_of_nonneg_left (by positivity) (by positivity) (by gcongr)
       _ = 1 / (2 * u * Real.exp 1 * g) := by
           field_simp [hu_pos.ne', (Real.exp_pos 1).ne', hg_pos.ne']
-  exact clustering_highTemp_exact hk hg hα hβ₀ (lt_min hβ_q hβ_r) hDecay
+  exact clustering_highTemp_exact hX hY hXY hk hg hα hβ₀ (lt_min hβ_q hβ_r) hDecay OX OY
 
-/-- Unconditional full-interval Supplementary-Material Lambert-$W$ form of Theorem 2
-(`main_thm_1`, SM Section `sec3` of `Thermal_area_main.tex`): for all `u ≥ 1` and
-`0 ≤ β < Real.lambertW (1 / (u * exp 1)) / (2 * g * k)`, correlations obey power-law clustering
-with exponent `(1 + 2 * β * g * k) * (|X| + |Y|) / k`. (Because `decomp_cl_and_cl-co` in SM
-Section `sec3` requires excluding `X ∪ V_{w_cl}` from the complement Hamiltonian while omitting
+/-- Unconditional full-interval extended Lambert-$W$ clustering (`W₀(1 / (u e)) / (2 g k)`):
+for all `u ≥ 1` and `0 ≤ β < Real.lambertW (1 / (u * exp 1)) / (2 * g * k)`, correlations obey
+power-law clustering with explicit prefactor `clusteringConstOfParams` and exponent
+`(1 + 2 * β * g * k) * (|X| + |Y|) / k`. (Because `decomp_cl_and_cl-co` in SM Section `sec3`
+excludes `X ∪ V_{w_cl}` from the complement Hamiltonian while the Golden–Thompson bound omits
 `|X|` from `|X ∪ V_{w_cl}| ≤ |X| + k s`, the exact `(|X| + |Y|) / k` exponent requires
 `η = 1 - 2βgk` and holds in `clustering_highTemp_lambertW_exact` whenever
-`(1 + e) exp(-1 - (1+e)⁻¹) < u`, leaving `(1 + 2 * β * g * k)` needed only in the narrow corner
-`1 ≤ u ≤ 1.0453`, `1 / (2(1+e)gk) ≤ β < W(1/(ue)) / (2gk)`.) -/
+`(1 + e) exp(-1 - (1+e)⁻¹) < u` and in `clustering_highTemp_SM` on the paper's full SM
+threshold `β < W₀(1 / (2 e²)) / (2 g (2^α u) k)`.) -/
 theorem clustering_highTemp_lambertW {D : ℕ} {S : Type*} [Fintype S] [DecidableEq S]
-    [Nonempty S] {Λ : Finset (Site D)} {Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S}
-    {k : ℕ} (hk : IsKLocal Φ k) {g α β : ℝ} (hg : 0 ≤ g) (hα : (D : ℝ) < α) (hβ₀ : 0 ≤ β)
+    [Nonempty S] {Λ X Y : Finset (Site D)} (hX : X ⊆ Λ) (hY : Y ⊆ Λ) (hXY : Disjoint X Y)
+    {Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S} {k : ℕ} (hk : IsKLocal Φ k)
+    {g α β : ℝ} (hg : 0 ≤ g) (hα : (D : ℝ) < α) (hβ₀ : 0 ≤ β)
     (hβ_lt : β < Real.lambertW (1 / (maxSiteDecaySum Λ α * Real.exp 1)) / (2 * g * (k : ℝ)))
-    (hDecay : HasPowerLawDecay Φ Λ g α) :
-    ∃ C : ℝ, 0 ≤ C ∧
-      ∀ {X Y : Finset (Site D)} (hX : X ⊆ Λ) (hY : Y ⊆ Λ), Disjoint X Y →
-        ∀ (OX : Matrix (X → S) (X → S) ℂ) (OY : Matrix (Y → S) (Y → S) ℂ),
-          ‖corFun Λ (Matrix.gibbsDensity (Φ.localHamiltonian Λ) β⁻¹)
-              (inclusion hX OX) (inclusion hY OY)‖ ≤
-            C * ‖OX‖ * ‖OY‖ *
-              ((X.card : ℝ) * (Y.card : ℝ) *
-                Real.exp ((1 + 2 * β * g * (k : ℝ)) * (X.card + Y.card : ℝ) / (k : ℝ)) /
-                (setDist X Y : ℝ) ^ α) := by
+    (hDecay : HasPowerLawDecay Φ Λ g α)
+    (OX : Matrix (X → S) (X → S) ℂ) (OY : Matrix (Y → S) (Y → S) ℂ) :
+    ‖corFun Λ (Matrix.gibbsDensity (Φ.localHamiltonian Λ) β⁻¹)
+        (inclusion hX OX) (inclusion hY OY)‖ ≤
+      clusteringConstOfParams α β g k (maxSiteDecaySum Λ α) 1 * ‖OX‖ * ‖OY‖ *
+        ((X.card : ℝ) * (Y.card : ℝ) *
+          Real.exp ((1 + 2 * β * g * (k : ℝ)) * (X.card + Y.card : ℝ) / (k : ℝ)) /
+          (setDist X Y : ℝ) ^ α) := by
   have hk0 : k ≠ 0 := by rintro rfl; simp at hβ_lt; linarith
   have hg0 : g ≠ 0 := by rintro rfl; simp at hβ_lt; linarith
   have hk_pos : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr hk0
@@ -541,12 +629,8 @@ theorem clustering_highTemp_lambertW {D : ℕ} {S : Type*} [Fintype S] [Decidabl
           exact (mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le).trans_eq (by ring)
       _ < u * (1 / u) := mul_lt_mul_of_pos_left hxexp_lt (by linarith)
       _ = 1 := mul_one_div_cancel (by linarith)
-  let q : ℝ := 2 * β * g * (k : ℝ) * Real.exp (2 * β * g * (k : ℝ) + 1) / 1
-  let r : ℝ := 2 * β * g * u * Real.exp (2 * β * g * (k : ℝ) + 1)
-  let C := 2 * (1 - q)⁻¹ * seriesUpperBound α r
-  have hser_nn := seriesUpperBound_nonneg (α := α) (r := r) (by positivity) hr_lt
-  have h1q_nn : 0 ≤ (1 - q)⁻¹ := inv_nonneg.mpr (sub_pos.mpr hq_lt).le
-  refine ⟨C, by positivity, fun {X Y} hX hY hXY OX OY ↦ ?_⟩
+  have hC_nn : 0 ≤ clusteringConstOfParams α β g k u 1 :=
+    clusteringConstOfParams_nonneg hβ₀ hg (by linarith) hq_lt hr_lt
   by_cases hEmpty : X = ∅ ∨ Y = ∅
   · rw [corFun_eq_zero_of_empty hX hY hXY hk hEmpty β OX OY, norm_zero]
     positivity
@@ -558,15 +642,15 @@ theorem clustering_highTemp_lambertW {D : ℕ} {S : Type*} [Fintype S] [Decidabl
     Real.rpow_le_rpow hd_pos.le (by linarith) ((Nat.cast_nonneg D).trans hα.le)
   have hmast := clustering_master_of_params hX hY hXY hk hk_pos hg hα hβ₀ zero_lt_one hDecay
     hq_lt hr_lt OX OY
-  refine hmast.trans ?_
   have hexp_eq :
       Real.exp ((2 * β * g * (k : ℝ) + 1) * ((X.card + Y.card : ℕ) : ℝ) / (k : ℝ)) =
         Real.exp ((1 + 2 * β * g * (k : ℝ)) * (X.card + Y.card : ℝ) / (k : ℝ)) := by
     congr 2; push_cast; ring
-  change C * ‖OX‖ * ‖OY‖ *
+  change _ ≤ clusteringConstOfParams α β g k u 1 * ‖OX‖ * ‖OY‖ *
       ((X.card : ℝ) * (Y.card : ℝ) *
         Real.exp ((2 * β * g * (k : ℝ) + 1) * ((X.card + Y.card : ℕ) : ℝ) / (k : ℝ)) /
-        (1 + (setDist X Y : ℝ)) ^ α) ≤ _
+        (1 + (setDist X Y : ℝ)) ^ α) at hmast
+  refine hmast.trans ?_
   rw [hexp_eq]
   gcongr
 

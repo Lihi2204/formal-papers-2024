@@ -42,7 +42,7 @@ Pedro Abdalla and Shahar Mendelson, *Covariance estimation with direction depend
   homogeneity, continuity, measurability, and indicator-count bounds.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Matrix Set
 open scoped RealInnerProductSpace BigOperators
@@ -53,6 +53,7 @@ namespace Papers.arxiv_2402_08288
 
 /-- Piecewise-linear `1 / A`-Lipschitz ramp `ψ_A(s) = max 0 (min 1 ((s - A) / A))` satisfying
 `1(s ≥ 2A) ≤ ψ_A(s) ≤ 1(s ≥ A)`. -/
+@[expose]
 noncomputable def smallBallRamp (A s : ℝ) : ℝ :=
   max 0 (min 1 ((s - A) / A))
 
@@ -919,6 +920,7 @@ theorem paley_zygmund_l4_l2 {d : ℕ} {μ : Measure (EuclideanSpace ℝ (Fin d))
 
 /-- Number of smallest order statistics retained by the `θ`-trimmed distance oracle on `N`
 samples: `N - ⌊θ N⌋`. -/
+@[expose]
 noncomputable def trimKeepCount (θ : ℝ) (N : ℕ) : ℕ :=
   N - Nat.floor (θ * (N : ℝ))
 
@@ -939,6 +941,7 @@ lemma trimKeepCount_pos {θ : ℝ} (hθ1 : θ < 1) {N : ℕ} (hN : 0 < N) :
 
 /-- Trimmed-mean distance oracle `ψ̂(u)` (`main.tex:649-653`): averages the `N - ⌊θ N⌋` smallest
 values among `(⟪x i, u⟫ ^ 2)_{i : Fin N}`. -/
+@[expose]
 noncomputable def trimmedOracle {d N : ℕ} (θ : ℝ)
     (x : Fin N → EuclideanSpace ℝ (Fin d)) (u : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (trimKeepCount θ N : ℝ)⁻¹ *

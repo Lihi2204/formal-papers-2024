@@ -31,7 +31,7 @@ import TauCeti.Probability.StrongLaw
 Formalizes the centralized Bayesian belief update rule, log-likelihood ratio decomposition,
 finite-sample Hoeffding concentration bounds, sample-complexity thresholds, and almost-sure
 asymptotic belief limits of Bhargav, Ghasemi, and Sundaram, *"Submodular Information Selection
-for Hypothesis Testing with Misclassification Penalties"* (`arXiv:2405.10930v1`), proved under
+for Hypothesis Testing with Misclassification Penalties"* (`arXiv:2405.10930v3`), proved under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

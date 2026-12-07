@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Mahesh Krishna, "Noncommutative
    Donoho-Stark-Elad-Bruckstein-Ricaud-Torr\'{e}sani Uncertainty Principle", arXiv:2406.08504,
-   https://arxiv.org/abs/2406.08504v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2406.08504v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Normed.Module.HahnBanach
 Formalization of Terence Tao's prime-order uncertainty principle and an unconditional proof of
 the noncommutative prime-order Fourier uncertainty conjecture posed at the end of K. Mahesh
 Krishna, *Noncommutative Donoho-Stark-Elad-Bruckstein-Ricaud-Torrésani Uncertainty Principle*
-(`arXiv:2406.08504v1`), verified under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2406.08504v2`), verified under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 Applying continuous complex linear functionals furnished by the Hahn–Banach separation theorem
@@ -31,7 +31,7 @@ Applying continuous complex linear functionals furnished by the Hahn–Banach se
 support cardinality. Combining this reduction with Chebotarev's theorem on roots of unity and
 Tao's prime-order uncertainty principle (`ZMod.tao_uncertainty_prime`) establishes
 `p + 1 ≤ ‖x‖₀ + ‖x̂‖₀` for every prime `p`, every unital C*-algebra `A` (both with
-`[InvariantBasisNumber A]` as stated in `arXiv:2406.08504v1` and unconditionally without
+`[InvariantBasisNumber A]` as stated in `arXiv:2406.08504v2` and unconditionally without
 `[InvariantBasisNumber A]`), and every nonzero vector `x : Fin p → A`.
 
 ## Source correspondence (`UNCERTAINTY.tex`, lines 217–235)

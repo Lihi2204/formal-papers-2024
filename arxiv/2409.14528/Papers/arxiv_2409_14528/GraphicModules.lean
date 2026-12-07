@@ -29,7 +29,7 @@ This module formalizes the second half of Section 4.2 of the paper:
   uniform summand `U_{0,1}`, `U_{1,n}`, and `U_{n-1,n}` occurring in `thm:uniformprduct` is
   indeed graphic and regular, as constructed explicitly in L1185.
 
-All declarations live strictly inside `namespace Papers.«arxiv-2409.14528»`.
+All declarations live strictly inside `namespace Papers.arxiv_2409_14528`.
 -/
 
 public section

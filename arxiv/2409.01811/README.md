@@ -1,5 +1,7 @@
 # A Constitutive Condition for Idealized Isotropic Cauchy Elasticity Involving the Logarithmic Strain
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Marco Valerio d'Agostino, Sebastian Holthausen, Davide Bernardini, Adam Sky, Ionel-Dumitrel Ghiba, Robert J. Martin, and Patrizio Neff, *A constitutive condition for idealized isotropic Cauchy elasticity involving the logarithmic strain* (`arXiv:2409.01811`, `Leblond.tex`). All results in `Papers/arxiv_2409_01811/` are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) strictly inside `namespace Papers.arxiv_2409_01811`.
 
 ## Formalization Notes
@@ -77,7 +79,7 @@ Every item below records: (1) the exact compiled location in `Leblond.tex` (`arX
 - **Title**: *A constitutive condition for idealized isotropic Cauchy elasticity involving the logarithmic strain*
 - **Author(s)**: Marco Valerio d'Agostino, Sebastian Holthausen, Davide Bernardini, Adam Sky, Ionel-Dumitrel Ghiba, Robert J. Martin, Patrizio Neff
 - **Copyright**: Copyright © 2024 Marco Valerio d'Agostino, Sebastian Holthausen, Davide Bernardini, Adam Sky, Ionel-Dumitrel Ghiba, Robert J. Martin, Patrizio Neff (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.01811 (`arXiv:2409.01811`); arXiv math.AP (2024)
+- **Source**: https://arxiv.org/abs/2409.01811 (`arXiv:2409.01811v1`); arXiv math.AP (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

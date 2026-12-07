@@ -13,16 +13,18 @@ module
 public import Papers.arxiv_2408_09586.ControlClosure
 public import Papers.arxiv_2408_09586.ErrataWitnesses
 
+import Papers.arxiv_2408_09586.FractionalCoercivity
+import Papers.arxiv_2408_09586.FractionalHsLp
 import PaperLib.Analysis.Sobolev.Duality.Basic
 import PaperLib.Analysis.Variational.WeakStarCompactness
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import TauCeti.Analysis.Sobolev.Poincare.W1p0
 
 /-!
-# Existence of Optimal Controls and Discussion (Section 4, `arXiv:2408.09586v1`)
+# Existence of Optimal Controls and Discussion (Section 4, `arXiv:2408.09586v2`)
 
 Formalization of Section 4 of Joshua M. Siktar, *Existence of Solutions for Fractional Optimal
-Control Problems with Superlinear-subcritical Controls* (`arXiv:2408.09586v1`), under standard
+Control Problems with Superlinear-subcritical Controls* (`arXiv:2408.09586v2`), under standard
 Lean axioms:
 
 - **Subsection 4.1 (`Main Existence Results`)**:
@@ -34,7 +36,8 @@ Lean axioms:
     functional `localCost u_des lam S`.
 - **Subsection 4.2 (`Discussion`)**:
   - `exists_minimizer_fractionalKernel` (Corollary 4.3):
-    specialization of Theorem 4.1 to the fractional Laplacian kernel `K_s(x) = ‖x‖^{-(n + 2s)}`.
+    specialization to the fractional Laplacian kernel `K_s(x) = ‖x‖^{-(n + 2s)}` minimizing the
+    `H^s(Ω)` cost functional `hsCost s u_des lam S` over `NonlocalAdmissiblePairs`.
   - `nonlocalCost_eq_compliance_of_zero_des`, `localCost_eq_compliance_of_zero_des`,
     `compliance_zero_penalty_min_zero`, `local_compliance_zero_penalty_min_zero`,
     `zero_not_isAdmissibleControl`, and `zero_not_isLocalAdmissibleControl`
@@ -521,7 +524,11 @@ private lemma nonlocal_subseq_limit
       (∀ w : Lp ℝ 2 ((volume.prod volume).restrict
           (nonlocalCylinder (Ω : Set (EuclideanSpace ℝ (Fin n))))),
         Tendsto (fun j ↦ inner ℝ (xZeroToCylinderLpCLM (p_seq (φ j)).1) w)
-          atTop (𝓝 (inner ℝ (xZeroToCylinderLpCLM u_bar) w))) := by
+          atTop (𝓝 (inner ℝ (xZeroToCylinderLpCLM u_bar) w))) ∧
+      Tendsto
+        (fun j ↦ toWeakSpace ℝ (XZeroSpace (Ω : Set (EuclideanSpace ℝ (Fin n))) K)
+          (p_seq (φ j)).1)
+        atTop (𝓝 (toWeakSpace ℝ (XZeroSpace (Ω : Set (EuclideanSpace ℝ (Fin n))) K) u_bar)) := by
   obtain ⟨u_bar, _, φ₁, hφ₁_mono, hu_weak₁⟩ :=
     TauCeti.exists_subseq_tendsto_toWeakSpace_of_bounded hu_bdd
   obtain ⟨g_bar, φ₂, hφ₂_mono, hunif_pair⟩ :=
@@ -535,7 +542,8 @@ private lemma nonlocal_subseq_limit
       NonlocalAdmissiblePairs Ω K s a₁ a₂ μ r q ω₀ c₀ δ C := fun j ↦ hp_mem (φ₁ (φ₂ j))
   have hpair_bar := nonlocalAdmissiblePairs_closed_of_tendstoUniformlyOn_of_weak hn hs0 hs1 hΩ hK
     hp_sub hunif_pair hu_weak
-  refine ⟨u_bar, g_bar, φ₁ ∘ φ₂, hφ₁_mono.comp hφ₂_mono, hpair_bar, hunif_pair, fun w ↦ ?_⟩
+  refine ⟨u_bar, g_bar, φ₁ ∘ φ₂, hφ₁_mono.comp hφ₂_mono, hpair_bar, hunif_pair, fun w ↦ ?_,
+    hu_weak⟩
   let ℓ : StrongDual ℝ (XZeroSpace (Ω : Set (EuclideanSpace ℝ (Fin n))) K) :=
     (InnerProductSpace.toDual ℝ
       (Lp ℝ 2 ((volume.prod volume).restrict
@@ -546,6 +554,18 @@ private lemma nonlocal_subseq_limit
   change Tendsto (fun j ↦ inner ℝ w (xZeroToCylinderLpCLM (p_seq ((φ₁ ∘ φ₂) j)).1)) atTop
     (𝓝 (inner ℝ w (xZeroToCylinderLpCLM u_bar))) at h1
   simpa only [real_inner_comm w] using h1
+
+private lemma tendsto_of_csInf_le_lt_add_inv {α : Type*} (costSet : Set ℝ)
+    (hcost_bdd : BddBelow costSet) (f : ℕ → α) (J : α → ℝ)
+    (hf_mem : ∀ k, J (f k) ∈ costSet)
+    (hf_lt : ∀ k, J (f k) < sInf costSet + 1 / ((k : ℝ) + 1)) :
+    Tendsto (fun k ↦ J (f k)) atTop (𝓝 (sInf costSet)) := by
+  have hadd : Tendsto (fun k : ℕ ↦ sInf costSet + 1 / ((k : ℝ) + 1)) atTop
+      (𝓝 (sInf costSet + 0)) :=
+    (tendsto_const_nhds (x := sInf costSet)).add tendsto_one_div_add_atTop_nhds_zero_nat
+  rw [add_zero] at hadd
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hadd
+    (fun k ↦ csInf_le hcost_bdd (hf_mem k)) (fun k ↦ (hf_lt k).le)
 
 /-- **Theorem 4.1**: on a bounded Lipschitz domain
 `Ω ⊂ ℝ^n` (`n > 2`) with an admissible nonlocal kernel `K` (`0 < s < 1`), when the nonlocal
@@ -584,21 +604,16 @@ theorem exists_minimizer_nonlocalControl
   have hcost_ne : costSet.Nonempty := hA_ne.image _
   have hcost_bdd : BddBelow costSet := ⟨0, by rintro _ ⟨p, _, rfl⟩; exact hcost_nonneg p.1 p.2⟩
   let m : ℝ := sInf costSet
-  have hm_nonneg : 0 ≤ m := le_csInf hcost_ne (by rintro _ ⟨p, _, rfl⟩; exact hcost_nonneg p.1 p.2)
   have hex_seq : ∀ k : ℕ, ∃ p ∈ A, nonlocalCost u_des lam S p.1 p.2 < m + 1 / ((k : ℝ) + 1) := by
     intro k
-    obtain ⟨y, ⟨p, hpA, rfl⟩, hy⟩ := (csInf_lt_iff hcost_bdd hcost_ne).mp
+    obtain ⟨_, ⟨p, hpA, rfl⟩, hy⟩ := (csInf_lt_iff hcost_bdd hcost_ne).mp
       (lt_add_of_pos_right m (by positivity : (0 : ℝ) < 1 / ((k : ℝ) + 1)))
     exact ⟨p, hpA, hy⟩
   choose p_seq hp_mem hp_lt using hex_seq
   have hp_tendsto : Tendsto (fun k ↦ nonlocalCost u_des lam S (p_seq k).1 (p_seq k).2)
-      atTop (𝓝 m) := by
-    have hadd : Tendsto (fun k : ℕ ↦ m + 1 / ((k : ℝ) + 1)) atTop (𝓝 (m + 0)) :=
-      (tendsto_const_nhds (x := m)).add tendsto_one_div_add_atTop_nhds_zero_nat
-    rw [add_zero] at hadd
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hadd
-      (fun k ↦ csInf_le hcost_bdd ⟨p_seq k, hp_mem k, rfl⟩)
-      (fun k ↦ (hp_lt k).le)
+      atTop (𝓝 m) :=
+    tendsto_of_csInf_le_lt_add_inv costSet hcost_bdd p_seq
+      (fun p ↦ nonlocalCost u_des lam S p.1 p.2) (fun k ↦ ⟨p_seq k, hp_mem k, rfl⟩) hp_lt
   have hxsem_nonneg : ∀ f : EuclideanSpace ℝ (Fin n) → ℝ,
       0 ≤ xSeminorm K (Ω : Set _) f := fun f ↦ by
     rw [xSeminorm_def]; exact Real.rpow_nonneg ENNReal.toReal_nonneg _
@@ -635,7 +650,7 @@ theorem exists_minimizer_nonlocalControl
       rw [← hnorm_u, ← hsq1, ← hnorm_d, add_comm]
       exact norm_le_insert' (xZeroToCylinderLpCLM (p_seq k).1) (xCylinderLp hn0 hK hΩm hu_des)
     exact htri.trans (add_le_add_left h2 _)
-  obtain ⟨u_bar, g_bar, φ, hφ_mono, hpair_bar, hunif, hc_sub_weak⟩ :=
+  obtain ⟨u_bar, g_bar, φ, hφ_mono, hpair_bar, hunif, hc_sub_weak, _⟩ :=
     nonlocal_subseq_limit hn hs0 hs1 hΩ hK hp_mem hu_bdd
   have hpen_tendsto : Tendsto (fun j ↦ lam * ∫ x in (Ω : Set _), |(p_seq (φ j)).2 x (S x)|)
       atTop (𝓝 (lam * ∫ x in (Ω : Set _), |g_bar x (S x)|)) :=
@@ -643,8 +658,8 @@ theorem exists_minimizer_nonlocalControl
   have hcost_le_m : nonlocalCost u_des lam S u_bar g_bar ≤ m := by
     rw [nonlocalCost_def]
     refine sum_le_of_tendsto_add_of_eventually_ge
-      (by simpa only [nonlocalCost_def, Function.comp_def] using
-        hp_tendsto.comp hφ_mono.tendsto_atTop)
+      ((hp_tendsto.comp hφ_mono.tendsto_atTop).congr fun j ↦
+        nonlocalCost_def u_des lam S (p_seq (φ j)).1 (p_seq (φ j)).2)
       hpen_tendsto fun ε hε ↦ ?_
     have hev := eventually_norm_sub_sq_ge_of_weak
       (xCylinderLp h.out.1 h.out.2.2.2.choose_spec.2 hΩm hu_des) (hc_sub_weak _) hε
@@ -875,18 +890,14 @@ theorem exists_minimizer_localControl
   let m : ℝ := sInf costSet
   have hex_seq : ∀ k : ℕ, ∃ p ∈ A, localCost u_des lam S p.1 p.2 < m + 1 / ((k : ℝ) + 1) := by
     intro k
-    obtain ⟨y, ⟨p, hpA, rfl⟩, hy⟩ := (csInf_lt_iff hcost_bdd hcost_ne).mp
+    obtain ⟨_, ⟨p, hpA, rfl⟩, hy⟩ := (csInf_lt_iff hcost_bdd hcost_ne).mp
       (lt_add_of_pos_right m (by positivity : (0 : ℝ) < 1 / ((k : ℝ) + 1)))
     exact ⟨p, hpA, hy⟩
   choose p_seq hp_mem hp_lt using hex_seq
   have hp_tendsto : Tendsto (fun k ↦ localCost u_des lam S (p_seq k).1 (p_seq k).2)
-      atTop (𝓝 m) := by
-    have hadd : Tendsto (fun k : ℕ ↦ m + 1 / ((k : ℝ) + 1)) atTop (𝓝 (m + 0)) :=
-      (tendsto_const_nhds (x := m)).add tendsto_one_div_add_atTop_nhds_zero_nat
-    rw [add_zero] at hadd
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hadd
-      (fun k ↦ csInf_le hcost_bdd ⟨p_seq k, hp_mem k, rfl⟩)
-      (fun k ↦ (hp_lt k).le)
+      atTop (𝓝 m) :=
+    tendsto_of_csInf_le_lt_add_inv costSet hcost_bdd p_seq
+      (fun p ↦ localCost u_des lam S p.1 p.2) (fun k ↦ ⟨p_seq k, hp_mem k, rfl⟩) hp_lt
   obtain ⟨R_u, hu_bdd⟩ := local_minimizing_seq_bounded hn0 hΩ u_des hlam hp_lt
   have hp_mem' : ∀ k, p_seq k ∈ LocalAdmissiblePairs Ω a₁ a₂ μ r q ω₀ c₀ δ C := hp_mem
   obtain ⟨u_bar, g_bar, φ, hφ_mono, hpair_bar, hunif, hgrad_sub_weak⟩ :=
@@ -897,8 +908,8 @@ theorem exists_minimizer_localControl
   have hcost_le_m : localCost u_des lam S u_bar g_bar ≤ m := by
     rw [localCost_def]
     refine sum_le_of_tendsto_add_of_eventually_ge
-      (by simpa only [localCost_def, Function.comp_def] using
-        hp_tendsto.comp hφ_mono.tendsto_atTop)
+      ((hp_tendsto.comp hφ_mono.tendsto_atTop).congr fun j ↦
+        localCost_def u_des lam S (p_seq (φ j)).1 (p_seq (φ j)).2)
       hpen_tendsto fun ε hε ↦ ?_
     have hw1 := w1p_gradient_sub (u_bar : H1Space Ω) u_des
     have hdir : Tendsto
@@ -915,9 +926,9 @@ theorem exists_minimizer_localControl
 
 /-- **Corollary 4.3**: for the fractional Laplacian kernel
 `K_s(x) = ‖x‖^{-(n + 2s)}` (`0 < s < 1`, `n > 2`), there exists an optimal state–control pair
-`(\overline{u_s}, \overline{g_s})` minimizing the fractional cost functional over all admissible
-weak solutions in `\widetilde{X}(\mathbb{R}^n) \times Z_{ad}`, with `\overline{u_s}` lying in
-`H^s(\Omega)`. -/
+`(\overline{u_s}, \overline{g_s})` minimizing the fractional `H^s(Ω)` cost functional
+`hsCost s u_des lam S` over all admissible weak solutions in `\widetilde{X}(\mathbb{R}^n) × Z_{ad}`,
+with `\overline{u_s}` lying in `H^s(Ω)`. -/
 theorem exists_minimizer_fractionalKernel
     (hn : 2 < n) {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1)
     {Ω : Opens (EuclideanSpace ℝ (Fin n))}
@@ -928,7 +939,7 @@ theorem exists_minimizer_fractionalKernel
     {a₁ a₂ μ r q ω₀ c₀ : ℝ} {δ C : ℝ → ℝ}
     (hA_ne : (NonlocalAdmissiblePairs Ω (fractionalKernel n s) s a₁ a₂ μ r q ω₀ c₀ δ C).Nonempty)
     {u_des : EuclideanSpace ℝ (Fin n) → ℝ}
-    (hu_des : MemXSpace (fractionalKernel n s) (Ω : Set (EuclideanSpace ℝ (Fin n))) u_des)
+    (hu_des : u_des ∈ HsSpace (Ω : Set (EuclideanSpace ℝ (Fin n))) s)
     {lam : ℝ} (hlam : 0 ≤ lam)
     {S : EuclideanSpace ℝ (Fin n) → ℝ}
     (hS : MemLp S (ENNReal.ofReal (q - 1)) (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin n))))) :
@@ -938,13 +949,95 @@ theorem exists_minimizer_fractionalKernel
           NonlocalAdmissiblePairs Ω (fractionalKernel n s) s a₁ a₂ μ r q ω₀ c₀ δ C ∧
         (u_bar.val : EuclideanSpace ℝ (Fin n) → ℝ) ∈ HsSpace (Ω : Set _) s ∧
         ∀ p ∈ NonlocalAdmissiblePairs Ω (fractionalKernel n s) s a₁ a₂ μ r q ω₀ c₀ δ C,
-          nonlocalCost u_des lam S u_bar g_bar ≤ nonlocalCost u_des lam S p.1 p.2 := by
-  have hK := isAdmissibleKernel_fractionalKernel (by omega : 0 < n) hs0 hs1
-  obtain ⟨u_bar, g_bar, hmem, hmin⟩ :=
-    exists_minimizer_nonlocalControl hn hs0 hs1 hΩ hK hA_ne hu_des hlam hS
+          hsCost s u_des lam S u_bar g_bar ≤ hsCost s u_des lam S p.1 p.2 := by
+  have hn0 : 0 < n := by omega
+  have hK := isAdmissibleKernel_fractionalKernel hn0 hs0 hs1
+  let A := NonlocalAdmissiblePairs Ω (fractionalKernel n s) s a₁ a₂ μ r q ω₀ c₀ δ C
+  let costSet : Set ℝ :=
+    (fun p : XZeroSpace (Ω : Set _) (fractionalKernel n s) × _ ↦
+      hsCost s u_des lam S p.1 p.2) '' A
+  have hcost_nonneg : ∀ (u : XZeroSpace (Ω : Set _) (fractionalKernel n s))
+      (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ), 0 ≤ hsCost s u_des lam S u g := fun u g ↦ by
+    rw [hsCost_def]
+    exact add_nonneg (sq_nonneg _) (mul_nonneg hlam (integral_nonneg fun _ ↦ abs_nonneg _))
+  have hcost_ne : costSet.Nonempty := hA_ne.image _
+  have hcost_bdd : BddBelow costSet := ⟨0, by rintro _ ⟨p, _, rfl⟩; exact hcost_nonneg p.1 p.2⟩
+  let m : ℝ := sInf costSet
+  have hex_seq : ∀ k : ℕ, ∃ p ∈ A, hsCost s u_des lam S p.1 p.2 < m + 1 / ((k : ℝ) + 1) := by
+    intro k
+    obtain ⟨_, ⟨p, hpA, rfl⟩, hy⟩ := (csInf_lt_iff hcost_bdd hcost_ne).mp
+      (lt_add_of_pos_right m (by positivity : (0 : ℝ) < 1 / ((k : ℝ) + 1)))
+    exact ⟨p, hpA, hy⟩
+  choose p_seq hp_mem hp_lt using hex_seq
+  have hp_tendsto : Tendsto (fun k ↦ hsCost s u_des lam S (p_seq k).1 (p_seq k).2)
+      atTop (𝓝 m) :=
+    tendsto_of_csInf_le_lt_add_inv costSet hcost_bdd p_seq
+      (fun p ↦ hsCost s u_des lam S p.1 p.2) (fun k ↦ ⟨p_seq k, hp_mem k, rfl⟩) hp_lt
+  have hM₀ : ∀ k : ℕ, hsSeminorm (Ω : Set _) s ((p_seq k).1.val : _ → ℝ) ≤
+      Real.sqrt (m + 1) + hsSeminorm (Ω : Set _) s u_des := fun k ↦ by
+    have h1 : hsSeminorm (Ω : Set _) s (fun x ↦ (p_seq k).1.val x - u_des x) ^ 2 ≤ m + 1 := by
+      have hcost_k := (hp_lt k).le; rw [hsCost_def] at hcost_k
+      have hpen : 0 ≤ lam * ∫ x in (Ω : Set _), |(p_seq k).2 x (S x)| :=
+        mul_nonneg hlam (integral_nonneg fun _ ↦ abs_nonneg _)
+      have hfrac : 1 / ((k : ℝ) + 1) ≤ 1 :=
+        div_le_one_of_le₀ (by linarith [Nat.cast_nonneg (α := ℝ) k]) (by positivity)
+      linarith
+    have h2 : hsSeminorm (Ω : Set _) s (((p_seq k).1.val : _ → ℝ) - u_des) ≤
+        Real.sqrt (m + 1) :=
+      Real.le_sqrt_of_sq_le h1
+    have hu_hs : ((p_seq k).1.val : _ → ℝ) ∈ HsSpace (Ω : Set _) s :=
+      ((xSpace_continuousEmbedding_hsSpace hn0 hK (Ω : Set _)).choose_spec.2
+        (p_seq k).1.val (XZeroSpace.memXSpace_val hn0 hK (p_seq k).1)).1
+    have hdiff_hs : ((p_seq k).1.val : _ → ℝ) - u_des ∈ HsSpace (Ω : Set _) s :=
+      sub_mem hu_hs hu_des
+    have hneg_des : -u_des ∈ HsSpace (Ω : Set _) s :=
+      neg_mem hu_des
+    have htri := hsSeminorm_sub_le hn0 s hdiff_hs hneg_des
+    have hfun : (fun x ↦ (((p_seq k).1.val : _ → ℝ) - u_des) x - (-u_des) x) =
+        ((p_seq k).1.val : _ → ℝ) := by ext x; simp
+    have hneg_semi : hsSeminorm (Ω : Set _) s (-u_des) = hsSeminorm (Ω : Set _) s u_des := by
+      simpa only [neg_one_smul, abs_neg, abs_one, one_mul] using
+        hsSeminorm_smul_eq hn0 s (-1) hu_des
+    rw [hfun, hneg_semi] at htri
+    exact htri.trans (add_le_add h2 le_rfl)
+  obtain ⟨R_u, hu_bdd⟩ := hs_bounded_of_hsSeminorm_bounded hn hs0 hs1 hΩ hK hp_mem hM₀
+  obtain ⟨u_bar, g_bar, φ, hφ_mono, hpair_bar, hunif, _, hu_weak⟩ :=
+    nonlocal_subseq_limit hn hs0 hs1 hΩ hK hp_mem hu_bdd
+  have hpen_tendsto : Tendsto (fun j ↦ lam * ∫ x in (Ω : Set _), |(p_seq (φ j)).2 x (S x)|)
+      atTop (𝓝 (lam * ∫ x in (Ω : Set _), |g_bar x (S x)|)) :=
+    (tendsto_integral_abs_control_eval hΩ (fun j ↦ (hp_mem (φ j)).1.2.2.2.1) hunif hS).const_mul lam
+  have hcost_le_m : hsCost s u_des lam S u_bar g_bar ≤ m := by
+    rw [hsCost_def]
+    refine sum_le_of_tendsto_add_of_eventually_ge
+      ((hp_tendsto.comp hφ_mono.tendsto_atTop).congr fun j ↦
+        hsCost_def s u_des lam S (p_seq (φ j)).1 (p_seq (φ j)).2)
+      hpen_tendsto fun ε hε ↦ ?_
+    let L := Lp ℝ 2 ((volume.prod volume).restrict
+      ((Ω : Set (EuclideanSpace ℝ (Fin n))) ×ˢ (Ω : Set (EuclideanSpace ℝ (Fin n)))))
+    let w : L := xZeroToHsDomainLpCLM hs0 hs1 u_bar - hsDomainLp hn0 s hu_des
+    let ℓ : XZeroSpace (Ω : Set (EuclideanSpace ℝ (Fin n))) (fractionalKernel n s) →L[ℝ] ℝ :=
+      (innerSL ℝ w).comp (xZeroToHsDomainLpCLM hs0 hs1)
+    have hdir0 : Tendsto (fun j ↦ inner ℝ (xZeroToHsDomainLpCLM hs0 hs1 (p_seq (φ j)).1) w)
+        atTop (𝓝 (inner ℝ (xZeroToHsDomainLpCLM hs0 hs1 u_bar) w)) := by
+      have h0 := ((WeakBilin.eval_continuous
+        (topDualPairing ℝ (XZeroSpace (Ω : Set _) (fractionalKernel n s))).flip ℓ).tendsto
+        (toWeakSpace ℝ _ u_bar)).comp hu_weak
+      change Tendsto (fun j ↦ ℓ (p_seq (φ j)).1) atTop (𝓝 (ℓ u_bar)) at h0
+      simp only [ℓ, ContinuousLinearMap.comp_apply, innerSL_apply_apply] at h0
+      have hfn : (fun j ↦ inner ℝ w (xZeroToHsDomainLpCLM hs0 hs1 (p_seq (φ j)).1)) =
+          fun j ↦ inner ℝ (xZeroToHsDomainLpCLM hs0 hs1 (p_seq (φ j)).1) w :=
+        funext fun j ↦ real_inner_comm _ _
+      have hlim : inner ℝ w (xZeroToHsDomainLpCLM hs0 hs1 u_bar) =
+          inner ℝ (xZeroToHsDomainLpCLM hs0 hs1 u_bar) w := real_inner_comm _ _
+      rwa [hfn, hlim] at h0
+    have hev := eventually_norm_sub_sq_ge_of_weak (hsDomainLp hn0 s hu_des) hdir0 hε
+    refine hev.mono fun j hj ↦ ?_
+    rwa [norm_sub_hsDomainLp_eq_hsSeminorm hs0 hs1 hu_des u_bar,
+      norm_sub_hsDomainLp_eq_hsSeminorm hs0 hs1 hu_des (p_seq (φ j)).1] at hj
   obtain ⟨_, _, hu_hs⟩ := xSpace_continuousEmbedding_hsSpace (by omega : 0 < n) hK (Ω : Set _)
-  exact ⟨u_bar, g_bar, hmem,
-    (hu_hs u_bar.val (XZeroSpace.memXSpace_val (by omega : 0 < n) hK u_bar)).1, hmin⟩
+  exact ⟨u_bar, g_bar, hpair_bar,
+    (hu_hs u_bar.val (XZeroSpace.memXSpace_val (by omega : 0 < n) hK u_bar)).1,
+    fun p hp ↦ hcost_le_m.trans (csInf_le hcost_bdd ⟨p, hp, rfl⟩)⟩
 
 end MainExistence
 
@@ -954,7 +1047,7 @@ section DiscussionRemarks
 
 variable {n : ℕ}
 
-/-- **Remark 4.4 (`\label{Rmk: compliance}`, nonlocal compliance reformulation)**: when
+/-- **Remark 4.4 (nonlocal compliance reformulation)**: when
 `u_des = 0`, for any admissible state–control pair `(u, g) ∈ \mathcal{A}`, the weak state
 equation `(J^K_g)'(u)(u) = 0` yields `[u]^2_{X(\Omega)} = \int_\Omega g(x, u(x)) u(x)\,dx`, so
 `I_s(u, g) = \int_\Omega g(x, u(x)) u(x)\,dx + \lambda \int_\Omega |g(x, S(x))|\,dx`. -/
@@ -977,7 +1070,7 @@ theorem nonlocalCost_eq_compliance_of_zero_des
   rw [nonlocalCost_def]
   simp only [sub_zero, heq0]
 
-/-- **Remark 4.4 (`\label{Rmk: compliance}`, local compliance reformulation)**: when
+/-- **Remark 4.4 (local compliance reformulation)**: when
 `u_des = 0`, for any admissible local state–control pair `(u, g) ∈ \mathcal{A}^{loc}`, the weak
 state equation `(J^{loc}_g)'(u)(u) = 0` yields
 `I_{loc}(u, g) = \int_\Omega g(x, u(x)) u(x)\,dx + \lambda \int_\Omega |g(x, S(x))|\,dx`. -/
@@ -996,7 +1089,7 @@ theorem localCost_eq_compliance_of_zero_des
   rw [localCost_def]
   simp only [sub_zero, heq0]
 
-/-- **Remark 4.4 (`\label{Rmk: compliance}`, zero-penalty degeneracy)**: when `u_des = 0` and
+/-- **Remark 4.4 (zero-penalty degeneracy)**: when `u_des = 0` and
 `lam = 0`, any trivial state–control pair `(0, g) ∈ \mathcal{A}` attains the global minimum cost
 `0`, explaining why `lam > 0` is required for nontrivial compliance minimization. -/
 theorem compliance_zero_penalty_min_zero
@@ -1028,7 +1121,7 @@ theorem compliance_zero_penalty_min_zero
         ((0 : XZeroSpace (Ω : Set _) K).val : _ → ℝ) := by ext x; simp
     rw [hfun, hnorm0]; norm_num; exact sq_nonneg _
 
-/-- **Remark 4.4 (`\label{Rmk: compliance}`, local zero-penalty degeneracy)**: when `u_des = 0`
+/-- **Remark 4.4 (local zero-penalty degeneracy)**: when `u_des = 0`
 and `lam = 0`, any trivial state–control pair `(0, g) ∈ \mathcal{A}^{loc}` attains the global
 minimum cost `0`, explaining why `lam > 0` is required for nontrivial local compliance. -/
 theorem local_compliance_zero_penalty_min_zero
@@ -1077,21 +1170,39 @@ theorem zero_not_isLocalAdmissibleControl {Ω : Opens (EuclideanSpace ℝ (Fin n
 
 /-- Lower-order perturbed nonlocal energy
 `J^{K, η}_g(u) := J^K_g(u) - (η / 2) ∫_Ω u(x)^2 dx`. -/
-def perturbedNonlocalEnergy {Ω : Set (EuclideanSpace ℝ (Fin n))}
+@[expose] def perturbedNonlocalEnergy {Ω : Set (EuclideanSpace ℝ (Fin n))}
     {K : EuclideanSpace ℝ (Fin n) → ℝ}
     [Fact (0 < n ∧ MeasurableSet Ω ∧ IsBounded Ω ∧
       ∃ s : ℝ, 0 < s ∧ IsAdmissibleKernel n s K)]
     (eta : ℝ) (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) (u : XZeroSpace Ω K) : ℝ :=
   nonlocalEnergy g u - (eta / 2) * ∫ x in Ω, u.val x ^ 2
 
+/-- Unfolding lemma for `perturbedNonlocalEnergy`. -/
+theorem perturbedNonlocalEnergy_def {Ω : Set (EuclideanSpace ℝ (Fin n))}
+    {K : EuclideanSpace ℝ (Fin n) → ℝ}
+    [Fact (0 < n ∧ MeasurableSet Ω ∧ IsBounded Ω ∧
+      ∃ s : ℝ, 0 < s ∧ IsAdmissibleKernel n s K)]
+    (eta : ℝ) (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) (u : XZeroSpace Ω K) :
+    perturbedNonlocalEnergy eta g u =
+      nonlocalEnergy g u - (eta / 2) * ∫ x in Ω, u.val x ^ 2 := rfl
+
 /-- Fréchet derivative of the lower-order perturbed nonlocal energy
 `(J^{K, η}_g)'(u)(v) := (J^K_g)'(u)(v) - η ∫_Ω u(x) v(x) dx`. -/
-def perturbedNonlocalEnergyFrechet {Ω : Set (EuclideanSpace ℝ (Fin n))}
+@[expose] def perturbedNonlocalEnergyFrechet {Ω : Set (EuclideanSpace ℝ (Fin n))}
     {K : EuclideanSpace ℝ (Fin n) → ℝ}
     [Fact (0 < n ∧ MeasurableSet Ω ∧ IsBounded Ω ∧
       ∃ s : ℝ, 0 < s ∧ IsAdmissibleKernel n s K)]
     (eta : ℝ) (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) (u v : XZeroSpace Ω K) : ℝ :=
   nonlocalEnergyFrechet g u v - eta * ∫ x in Ω, u.val x * v.val x
+
+/-- Unfolding lemma for `perturbedNonlocalEnergyFrechet`. -/
+theorem perturbedNonlocalEnergyFrechet_def {Ω : Set (EuclideanSpace ℝ (Fin n))}
+    {K : EuclideanSpace ℝ (Fin n) → ℝ}
+    [Fact (0 < n ∧ MeasurableSet Ω ∧ IsBounded Ω ∧
+      ∃ s : ℝ, 0 < s ∧ IsAdmissibleKernel n s K)]
+    (eta : ℝ) (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) (u v : XZeroSpace Ω K) :
+    perturbedNonlocalEnergyFrechet eta g u v =
+      nonlocalEnergyFrechet g u v - eta * ∫ x in Ω, u.val x * v.val x := rfl
 
 /-- **Remark 4.5**: decomposition of the lower-order perturbed
 energy and its Fréchet derivative into the unperturbed nonlocal functional plus the `L^2(Ω)`
@@ -1113,17 +1224,25 @@ theorem perturbedNonlocalEnergy_and_frechet_eq {Ω : Set (EuclideanSpace ℝ (Fi
 
 /-- `L^2`-only tracking cost functional
 `I_{L^2}(u, g) := (1 / 2) ‖u - u_des‖_{L^2(Ω)}^2 + ∫_Ω |g(x, S(x))| dx`. -/
-def nonlocalL2TrackingCost {Ω : Set (EuclideanSpace ℝ (Fin n))}
+@[expose] def nonlocalL2TrackingCost {Ω : Set (EuclideanSpace ℝ (Fin n))}
     {K : EuclideanSpace ℝ (Fin n) → ℝ}
     (u_des : EuclideanSpace ℝ (Fin n) → ℝ) (S : EuclideanSpace ℝ (Fin n) → ℝ)
     (u : XZeroSpace Ω K) (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (eLpNorm (fun x ↦ u.val x - u_des x) 2 (volume.restrict Ω)).toReal ^ 2 +
     ∫ x in Ω, |g x (S x)|
 
-/-- **Remark 4.6**: for any weak solution `(u, g) ∈ \mathcal{A}`,
-testing the state equation with `v = u` and applying growth condition `A2` and the fractional
-Sobolev embedding yields `[u]^2_{X(\Omega)} \le C_1 [u]_{X(\Omega)} + C_2 [u]^q_{X(\Omega)}` with
-`q > 2`, which fails to bound `[u]_{X(\Omega)}` a priori from an `L^2`-only tracking cost. -/
+/-- Unfolding lemma for `nonlocalL2TrackingCost`. -/
+theorem nonlocalL2TrackingCost_def {Ω : Set (EuclideanSpace ℝ (Fin n))}
+    {K : EuclideanSpace ℝ (Fin n) → ℝ}
+    (u_des : EuclideanSpace ℝ (Fin n) → ℝ) (S : EuclideanSpace ℝ (Fin n) → ℝ)
+    (u : XZeroSpace Ω K) (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) :
+    nonlocalL2TrackingCost u_des S u g =
+      (1 / 2 : ℝ) * (eLpNorm (fun x ↦ u.val x - u_des x) 2 (volume.restrict Ω)).toReal ^ 2 +
+        ∫ x in Ω, |g x (S x)| := rfl
+
+/-- **Remark 4.6**: uniform superquadratic scaling `[u]^2_{X(\Omega)} ≤ C_1 [u]_{X(\Omega)} +
+C_2 [u]^q_{X(\Omega)}` (`q > 2`) across all weak solutions `(u, g) ∈ \mathcal{A}`, showing why an
+`L^2`-only tracking cost fails to bound `[u]_{X(\Omega)}` a priori. -/
 theorem nonlocal_state_superquadratic_scaling
     (hn : 2 < n) {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1)
     {Ω : Opens (EuclideanSpace ℝ (Fin n))}
@@ -1133,20 +1252,14 @@ theorem nonlocal_state_superquadratic_scaling
       IsBounded (Ω : Set (EuclideanSpace ℝ (Fin n))) ∧
       ∃ s : ℝ, 0 < s ∧ IsAdmissibleKernel n s K)]
     {a₁ a₂ μ r q ω₀ c₀ : ℝ} {δ C : ℝ → ℝ}
-    {u : XZeroSpace (Ω : Set (EuclideanSpace ℝ (Fin n))) K}
-    {g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
-    (hp : (u, g) ∈ NonlocalAdmissiblePairs Ω K s a₁ a₂ μ r q ω₀ c₀ δ C) :
+    (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hq : 2 < q) (hqs : q < sobolevCritFrac n s) :
     ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧
-      xSeminorm K (Ω : Set (EuclideanSpace ℝ (Fin n))) (u.val : _ → ℝ) ^ 2 ≤
-        C₁ * xSeminorm K (Ω : Set (EuclideanSpace ℝ (Fin n))) (u.val : _ → ℝ) +
-          C₂ * xSeminorm K (Ω : Set (EuclideanSpace ℝ (Fin n))) (u.val : _ → ℝ) ^ q := by
-  have hqs : q < sobolevCritFrac n s := hp.1.1
-  have hcore : IsControlCore Ω a₁ a₂ μ r q C g := hp.1.2.2.2.1
-  have ha₁ : 0 < a₁ := hcore.1
-  have ha₂ : 0 < a₂ := hcore.2.1
-  have hq : 2 < q := hcore.2.2.2.2.1
-  have hgrowth : ∀ x ∈ (Ω : Set (EuclideanSpace ℝ (Fin n))), ∀ t : ℝ,
-      |g x t| ≤ a₁ + a₂ * |t| ^ (q - 1) := hcore.2.2.2.2.2.2.2.2.1
+      ∀ (u : XZeroSpace (Ω : Set (EuclideanSpace ℝ (Fin n))) K)
+        (g : EuclideanSpace ℝ (Fin n) → ℝ → ℝ),
+        (u, g) ∈ NonlocalAdmissiblePairs Ω K s a₁ a₂ μ r q ω₀ c₀ δ C →
+        xSeminorm K (Ω : Set (EuclideanSpace ℝ (Fin n))) (u.val : _ → ℝ) ^ 2 ≤
+          C₁ * xSeminorm K (Ω : Set (EuclideanSpace ℝ (Fin n))) (u.val : _ → ℝ) +
+            C₂ * xSeminorm K (Ω : Set (EuclideanSpace ℝ (Fin n))) (u.val : _ → ℝ) ^ q := by
   have hq0 : 0 < q := by linarith
   have hq1_pos : 0 < q - 1 := by linarith
   have : Fact (1 ≤ ENNReal.ofReal q) := ⟨ENNReal.one_le_ofReal.mpr (by linarith)⟩
@@ -1156,6 +1269,13 @@ theorem nonlocal_state_superquadratic_scaling
     (isBoundedLipschitzDomain_iff.mp hΩ).1
   have hfin : IsFiniteMeasure μ_Ω :=
     ⟨by rw [Measure.restrict_apply_univ]; exact hbdd.measure_lt_top⟩
+  let C₁ : ℝ :=
+    a₁ * (volume.real (Ω : Set (EuclideanSpace ℝ (Fin n)))) ^ (1 - 1 / q) * (‖ι‖ + 1) + 1
+  let C₂ : ℝ := a₂ * (‖ι‖ + 1) ^ q + 1
+  refine ⟨C₁, C₂, by positivity, by positivity, fun u g hp ↦ ?_⟩
+  have hcore : IsControlCore Ω a₁ a₂ μ r q C g := hp.1.2.2.2.1
+  have hgrowth : ∀ x ∈ (Ω : Set (EuclideanSpace ℝ (Fin n))), ∀ t : ℝ,
+      |g x t| ≤ a₁ + a₂ * |t| ^ (q - 1) := hcore.2.2.2.2.2.2.2.2.1
   have h_eq : ‖u‖ ^ 2 = ∫ x in (Ω : Set _), g x (u.val x) * u.val x := by
     have h0 := hp.2 u
     rw [nonlocalEnergyFrechet_def, sub_eq_zero, real_inner_self_eq_norm_sq] at h0
@@ -1222,10 +1342,6 @@ theorem nonlocal_state_superquadratic_scaling
       _ = (volume.real (Ω : Set (EuclideanSpace ℝ (Fin n)))) ^ (1 - 1 / q) * ‖ι u‖ := mul_comm _ _
       _ ≤ (volume.real (Ω : Set (EuclideanSpace ℝ (Fin n)))) ^ (1 - 1 / q) * (‖ι‖ * ‖u‖) :=
           mul_le_mul_of_nonneg_left (ι.le_opNorm u) (Real.rpow_nonneg ENNReal.toReal_nonneg _)
-  let C₁ : ℝ :=
-    a₁ * (volume.real (Ω : Set (EuclideanSpace ℝ (Fin n)))) ^ (1 - 1 / q) * (‖ι‖ + 1) + 1
-  let C₂ : ℝ := a₂ * (‖ι‖ + 1) ^ q + 1
-  refine ⟨C₁, C₂, by positivity, by positivity, ?_⟩
   rw [← norm_xZeroSpace_eq_xSeminorm, h_eq]
   have hint_g : Integrable (fun x ↦ g x (u.val x) * u.val x) μ_Ω := by
     classical

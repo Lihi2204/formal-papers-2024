@@ -1,16 +1,16 @@
 module
 
 public import PaperLib.LinearAlgebra.QuantumInformation.SubspaceSuboptimality
-public import PaperLib.Probability.RandomMatrix.RealGaussianSeries
-public import Papers.arxiv_2412_12413.Concentration
 public import Papers.arxiv_2412_12413.Defs
-public import Papers.arxiv_2412_12413.Interpolation
-public import Papers.arxiv_2412_12413.Randomization
-public import Papers.arxiv_2412_12413.Reduction
-public import Papers.arxiv_2412_12413.VarianceBound
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.FinCases
+import PaperLib.Probability.RandomMatrix.RealGaussianSeries
+import Papers.arxiv_2412_12413.Concentration
+import Papers.arxiv_2412_12413.Interpolation
+import Papers.arxiv_2412_12413.Randomization
+import Papers.arxiv_2412_12413.Reduction
+import Papers.arxiv_2412_12413.VarianceBound
 import TauCeti.Analysis.InnerProductSpace.Trace.Free
 
 /- Source paper attribution (adapted work):
@@ -47,16 +47,16 @@ subspaces"*, `arXiv:2412.12413v1` in Lean with standard axioms.
   `Papers.arxiv_2412_12413.subspaceSuboptimalityRatio_le_const_mul_log_pow_four`,
   `Papers.arxiv_2412_12413.subspaceSuboptimalityRatio_le_log_pow_four`:
   main polylogarithmic suboptimality theorems $K_{n, r} \le c\,(\log r)^4$ for all $n \ge r \ge 2$
-  (Section 1, Eq. `\eqref{thm:intro_main}` and Section 3, Theorem `\ref{thm:main}`).
+  (Section 1, Eq. (4) at line 465 and Section 3, Theorem 1 at line 894).
 - `Papers.arxiv_2412_12413.cor_approximation_inequality_explicit`,
   `Papers.arxiv_2412_12413.cor_approximation_inequality`,
   `Papers.arxiv_2412_12413.cor_approximation_inequality_opt`:
   repaired Procrustes approximation inequality for $r \ge 2$
-  (Section 3, Corollary `\ref{cor:approximation_inequality}`).
+  (Section 3, Corollary 1 at line 913).
 - `Papers.arxiv_2412_12413.ambientPMOpt_le_of_suboptimalityConjecture`,
   `Papers.arxiv_2412_12413.procrustes_approximation_of_suboptimalityConjecture`:
   conditional consequences of `QuantumInformation.SubspacePMSuboptimalityConjecture`
-  (Section 5, Conjecture `\ref{conj:C_is_one}`).
+  (Section 5, Conjecture 5 at line 1716).
 - `Papers.arxiv_2412_12413.exists_suboptimality_main_witness`: explicit concrete non-vacuity
   witness on $\mathbb{C}^4$ with $2$-dimensional subspace ($r = 2$, $\rho \ne \tau$).
 
@@ -64,29 +64,27 @@ subspaces"*, `arXiv:2412.12413v1` in Lean with standard axioms.
 
 - Source LaTeX (`arXiv:2412.12413v1`),
   `Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex`:
-  - Section 1 and Section 3 (`Theorem~\ref{thm:main}`):
+  - Section 1 and Section 3 (Eq. (4) at line 465, Theorem 1 at line 894):
     `subspaceSuboptimalityRatio_le_log_pow_four`, `main_suboptimality_bound`,
     `ambientPMOpt_le_log_pow_four_mul_subspacePMOpt`.
-  - Section 3 (`Corollary~\ref{cor:approximation_inequality}`,
-    Eq. `\eqref{eqn:approximation_inequality}`): `cor_approximation_inequality`,
+  - Section 3 (Corollary 1 at line 913, Eq. (22) at line 915): `cor_approximation_inequality`,
     `cor_approximation_inequality_opt`.
-  - Section 4.6 (`\label{sec:final_steps}`, Eqs. `\eqref{eqn:proof_upper_bound_1}`--
-    `\eqref{eqn:proof_upper_bound_7}`):
+  - Section 4.6 (lines 1612–1645, Eqs. (95)–(98) at lines 1616–1640):
     `re_trace_mul_pmChannel_le_subspacePMOpt_mul_log_pow_four_of_large`,
     `re_trace_mul_pmChannel_le_subspacePMOpt_mul_log_pow_four`.
-  - Section 5 (`Conjecture~\ref{conj:C_is_one}`): `ambientPMOpt_le_of_suboptimalityConjecture`,
+  - Section 5 (Conjecture 5 at line 1716): `ambientPMOpt_le_of_suboptimalityConjecture`,
     `procrustes_approximation_of_suboptimalityConjecture`.
 
 ## Formalization Notes
 
-- In Corollary `\ref{cor:approximation_inequality}` (Section 3, Eq.
-  `\eqref{eqn:approximation_inequality}`) of `arXiv:2412.12413v1`, the condition $r \ge 2$ from
-  Theorem `\ref{thm:main}` is omitted; `Errata.lean` (`erratum_cor_approximation_inequality_r_one`)
-  exhibits a counterexample at $r = 1$. Both `cor_approximation_inequality` and
-  `cor_approximation_inequality_opt` include the sharp hypothesis $2 \le \dim \mathcal{S}$.
+- In Corollary 1 (Section 3, line 913, Eq. (22) at line 915) of `arXiv:2412.12413v1`, the
+  condition $r \ge 2$ from Theorem 1 is omitted; `Errata.lean`
+  (`erratum_cor_approximation_inequality_r_one`) exhibits a counterexample at $r = 1$. Both
+  `cor_approximation_inequality` and `cor_approximation_inequality_opt` include the sharp
+  hypothesis $2 \le \dim \mathcal{S}$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -100,7 +98,7 @@ namespace Papers.arxiv_2412_12413
 section LargeNCombining
 
 /-- Explicit universal polylogarithmic constant $c = 3 (16 + 32 / (\log 2)^2) \cdot 64^2 > 0$. -/
-def suboptimalityLogConst : ℝ :=
+@[expose] def suboptimalityLogConst : ℝ :=
   3 * ((16 + 32 / (Real.log 2) ^ 2) * (64 : ℝ) ^ 2)
 
 theorem suboptimalityLogConst_def :
@@ -170,8 +168,8 @@ private lemma continuous_re_trace_weightedPM_gaussianWeightOp {S : Type*} [Norme
     continuous_finsetSum Finset.univ fun t₃ _ ↦ ?_
   fun_prop
 
-/-- Large-$n$ synthesis (Section 4.6, Eqs. `\eqref{eqn:proof_upper_bound_1}`--
-`\eqref{eqn:proof_upper_bound_5}`): when $r = \dim \mathcal{S} \ge 2$ and
+/-- Large-$n$ synthesis (Section 4.6, Eqs. (95)–(97) at lines 1616–1632): when
+$r = \dim \mathcal{S} \ge 2$ and
 $T = \lceil n / r \rceil \ge T_0(r)$, every rank-one projective measurement $\mathcal{P}$ on $H$
 satisfies $\mathrm{Re}\,\mathrm{Tr}(\tau\,\mathcal{P}[\rho]) \le
 \mathrm{suboptimalityLogConst} \cdot (\log r)^4 \,
@@ -539,7 +537,7 @@ private lemma re_trace_mul_pmChannel_le_subspacePMOpt_mul_log_pow_four_fin
     rwa [htr_eq, hsub_eq, hS'_dim] at hbound_K
 
 /-- Suboptimality overlap bound for ambient projective measurements on an arbitrary
-finite-dimensional Hilbert space $H$ (Theorem `\ref{thm:main}`, explicit constant): for any
+finite-dimensional Hilbert space $H$ (Theorem 1 at line 894, explicit constant): for any
 subspace $\mathcal{S} \le H$ with $r = \dim \mathcal{S} \ge 2$ and any density operators
 $\rho, \tau \in D(\mathcal{S})$,
 $$\mathrm{ambientPMOpt}(H, \rho, \tau) \le
@@ -578,7 +576,7 @@ theorem re_trace_mul_pmChannel_le_subspacePMOpt_mul_log_pow_four
   (re_trace_mul_pmChannel_le_ambientPMOpt hP ρ τ).trans
     (ambientPMOpt_le_log_pow_four_mul_subspacePMOpt S hr hρ hρ_supp hτ hτ_supp)
 
-/-- Main suboptimality bound (Section 3, Theorem `\ref{thm:main}`): there exists a universal
+/-- Main suboptimality bound (Section 3, Theorem 1 at line 894): there exists a universal
 constant $c > 0$ such that for every finite-dimensional complex Hilbert space $H$, every subspace
 $\mathcal{S} \le H$ of dimension $r = \dim \mathcal{S} \ge 2$, and every
 $\rho, \tau \in D(\mathcal{S})$,
@@ -606,8 +604,8 @@ theorem subspaceSuboptimalityRatio_le_const_mul_log_pow_four {n r : ℕ} (hr : 2
   simpa only [hS_dim] using
     ambientPMOpt_le_log_pow_four_mul_subspacePMOpt S hrS hρ hρ_supp hτ hτ_supp
 
-/-- Main bound on the suboptimality ratio (Section 1, Eq. `\eqref{thm:intro_main}` and Section 3,
-Theorem `\ref{thm:main}`): there exists a universal constant $c > 0$ such that for all
+/-- Main bound on the suboptimality ratio (Section 1, Eq. (4) at line 465 and Section 3,
+Theorem 1 at line 894): there exists a universal constant $c > 0$ such that for all
 $n \ge r \ge 2$, $K_{n, r} \le c (\log r)^4$. -/
 theorem subspaceSuboptimalityRatio_le_log_pow_four :
     ∃ c : ℝ, 0 < c ∧
@@ -644,10 +642,9 @@ private lemma frobeniusNormSq_restrictSubmodule_eq {H : Type*} [NormedAddCommGro
   conv_rhs => rw [← liftSubmodule_restrictSubmodule S hτ hτ_supp]
   exact (frobeniusNormSq_liftSubmodule S (restrictSubmodule S τ)).symm
 
-/-- Explicit-constant Procrustes approximation inequality (Section 3, Corollary
-`\ref{cor:approximation_inequality}`, Eq. `\eqref{eqn:approximation_inequality}`, repaired with
-$r \ge 2$): for any subspace $\mathcal{S} \le H$ of dimension $r \ge 2$ and density operators
-$\rho, \tau \in D(\mathcal{S})$,
+/-- Explicit-constant Procrustes approximation inequality (Section 3, Corollary 1 at line 913,
+Eq. (22) at line 915, repaired with $r \ge 2$): for any subspace $\mathcal{S} \le H$ of
+dimension $r \ge 2$ and density operators $\rho, \tau \in D(\mathcal{S})$,
 $$\inf_{\mathcal{Q} \in P(\mathcal{S})} \Bigl(
 \mathbb{E}_{X \sim \mu(\rho, \mathcal{Q})}[\|\tau - X\|_F^2] -
 2 (\mathrm{suboptimalityLogConst} \cdot (\log r)^4 - 1)\,
@@ -722,11 +719,10 @@ theorem cor_approximation_inequality_explicit {H : Type*} [NormedAddCommGroup H]
     linarith
   exact (csInf_le hbdd hmem).trans hval_le
 
-/-- Procrustes approximation inequality (Section 3, Corollary `\ref{cor:approximation_inequality}`,
-Eq. `\eqref{eqn:approximation_inequality}`, repaired with $r \ge 2$): there exists a universal
-constant $c > 0$ such that for any finite-dimensional complex Hilbert space $H$, any subspace
-$\mathcal{S} \le H$ with $\dim \mathcal{S} \ge 2$, and any density operators
-$\rho, \tau \in D(\mathcal{S})$,
+/-- Procrustes approximation inequality (Section 3, Corollary 1 at line 913, Eq. (22) at
+line 915, repaired with $r \ge 2$): there exists a universal constant $c > 0$ such that for
+any finite-dimensional complex Hilbert space $H$, any subspace $\mathcal{S} \le H$ with
+$\dim \mathcal{S} \ge 2$, and any density operators $\rho, \tau \in D(\mathcal{S})$,
 $$\inf_{\mathcal{Q} \in P(\mathcal{S})} \Bigl(
 \mathbb{E}_{X \sim \mu(\rho, \mathcal{Q})}[\|\tau - X\|_F^2] -
 2 (c (\log \dim \mathcal{S})^4 - 1)\,
@@ -747,7 +743,7 @@ theorem cor_approximation_inequality :
   ⟨suboptimalityLogConst, suboptimalityLogConst_pos, fun S hr _ _ hρ hρ_supp hτ hτ_supp ↦
     cor_approximation_inequality_explicit S hr hρ hρ_supp hτ hτ_supp⟩
 
-/-- Optimum-level formulation of Corollary `\ref{cor:approximation_inequality}` (repaired with
+/-- Optimum-level formulation of Corollary 1 (line 913, Eq. (22) at line 915, repaired with
 $r \ge 2$): there exists $c > 0$ such that
 $\mathrm{procrustesSubspaceMinOpt}(H, \mathcal{S}, \rho, \tau) -
 2 (c (\log \dim \mathcal{S})^4 - 1)\,\mathrm{subspacePMOpt}(H, \mathcal{S}, \rho, \tau) \le
@@ -781,7 +777,7 @@ end SmallNAndMainTheorems
 section ConjectureAndWitness
 
 /-- Conditional consequence of `QuantumInformation.SubspacePMSuboptimalityConjecture` (Section 5,
-Conjecture `\ref{conj:C_is_one}`): if Conjecture 5 holds, then there exists a
+Conjecture 5 at line 1716): if Conjecture 5 holds, then there exists a
 dimension-independent universal constant $C \ge 1$ bounding
 $\mathrm{ambientPMOpt}(H, \rho, \tau) \le C\,\mathrm{subspacePMOpt}(H, \mathcal{S}, \rho, \tau)$
 for all subspaces $\mathcal{S} \le H$ and supported density operators $\rho, \tau$. -/
@@ -802,7 +798,7 @@ theorem ambientPMOpt_le_of_suboptimalityConjecture
 
 /-- Conditional Procrustes approximation under
 `QuantumInformation.SubspacePMSuboptimalityConjecture`
-(Section 5, Conjecture `\ref{conj:C_is_one}`): if Conjecture 5 holds, then there exists a
+(Section 5, Conjecture 5 at line 1716): if Conjecture 5 holds, then there exists a
 dimension-independent constant $C \ge 1$ such that
 $\mathrm{procrustesSubspaceMinOpt}(H, \mathcal{S}, \rho, \tau) -
 2 (C - 1)\,\mathrm{subspacePMOpt}(H, \mathcal{S}, \rho, \tau) \le
@@ -829,9 +825,8 @@ theorem procrustes_approximation_of_suboptimalityConjecture
 /-- Concrete intended-domain non-vacuity witness on $\mathcal{H} = \mathbb{C}^4$ with
 $2$-dimensional subspace $\mathcal{S} = \mathrm{span}\{e_0, e_1\}$ ($r = 2 \ge 2$) and distinct
 density operators $\rho = |e_0\rangle\langle e_0| \ne \tau = |+\rangle\langle +|$ supported on
-$\mathcal{S}$, verifying that all hypotheses and conclusions of Theorem `\ref{thm:main}`,
-Eq. `\eqref{thm:intro_main}`, and Corollary `\ref{cor:approximation_inequality}` are jointly
-inhabited on non-degenerate objects. -/
+$\mathcal{S}$, verifying that all hypotheses and conclusions of Theorem 1 (line 894),
+Eq. (4) (line 465), and Corollary 1 (line 913) are jointly inhabited on non-degenerate objects. -/
 theorem exists_suboptimality_main_witness :
     let H := EuclideanSpace ℂ (Fin 4)
     ∃ (S : Submodule ℂ H) (ρ τ : H →ₗ[ℂ] H),

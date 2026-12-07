@@ -78,13 +78,13 @@ Formalization of Section 3 of Barbet, MacLaurin, and Silverstein (`arXiv:2406.12
 
 - `Large-Deviations-Calcium-Channels-Final--3.tex`
   (`arXiv:2406.12493v1`):
-  - Section 3.1 (`\label{eq: ODE 1 restated}`–`\label{eq: ODE 4}`): `CalciumParams`,
+  - Section 3.1 (Eqs. (84)–(86)): `CalciumParams`,
     `sercaFlux`, `leakFlux`, `calciumDrift₁`, `calciumDrift₂`, `calciumRate₁`, `calciumRate₂`,
     `calciumPdmpSystem`, `calcium_conservation_law`.
   - Section 3.1.1: `IsCalciumSteadyState`,
     `exists_calcium_steadyState`, `unique_calcium_steadyState`,
     `existsUnique_calcium_steadyState`, `exists_calciumParams_unique_steadyState`.
-  - Section 3.1.2 (`\label{eq: tilde L first}`–`\label{eq: dot z1 x}` and second derivatives):
+  - Section 3.1.2 (Eqs. (93)–(101) and second derivatives):
     `calciumOptimalFluxOne`, `calciumContractedLagrangian`,
     `calciumContractedLagrangian_eq_inf`, `contractedLagrangian_calciumPdmpSystem`,
     `hasDerivAt_calciumOptimalFluxOne`, `hasDerivAt_calciumContractedLagrangian_vel`,
@@ -92,7 +92,7 @@ Formalization of Section 3 of Barbet, MacLaurin, and Silverstein (`arXiv:2406.12
     `hasDerivAt_deriv_calciumContractedLagrangian_vel`,
     `calciumContractedLagrangian_mixed_partial_eq`,
     `hasDerivAt_deriv_calciumContractedLagrangian_param`.
-  - Section 3.1.3 (`\label{eq: x T constraint}`–`\label{eq: eta constraint 2}`):
+  - Section 3.1.3 (Eqs. (108)–(111)):
     `CalciumOptimalAdmissible`, `CalciumShootingBVP`,
     `calciumShootingBVP_of_reducedEulerLagrangeSystem`,
     `exists_nonvacuous_calciumShootingBVP`.
@@ -106,7 +106,7 @@ Formalization of Section 3 of Barbet, MacLaurin, and Silverstein (`arXiv:2406.12
   (see `Papers/arxiv_2406_12493/README.md`, `## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -121,19 +121,19 @@ namespace Papers.arxiv_2406_12493
 channel model of Section 3.1. -/
 structure CalciumParams where
   /-- Channel calcium conductance rate $k_f > 0$. -/
-  k_f : ℝ
+  kf : ℝ
   /-- ER-to-cytosol volume ratio $\gamma > 0$. -/
   gamma : ℝ
   /-- Maximal SERCA pump velocity $V_s > 0$. -/
-  V_s : ℝ
+  vs : ℝ
   /-- SERCA half-saturation constant $K_s > 0$. -/
-  K_s : ℝ
+  ks : ℝ
   /-- Passive ER leak rate $k_{\mathrm{leak}} > 0$. -/
-  k_leak : ℝ
+  kLeak : ℝ
   /-- Calcium-dependent channel opening rate constant $\alpha_1 > 0$. -/
-  alpha_pos : ℝ
+  alphaPos : ℝ
   /-- Spontaneous channel closing rate constant $\alpha_{-1} > 0$. -/
-  alpha_neg : ℝ
+  alphaNeg : ℝ
   /-- Total conserved calcium $C_0 = \gamma u_1(0) + u_2(0) > 0$. -/
   totalCalcium : ℝ
   /-- Initial open-channel fraction $x_0 \in [0, 1]$. -/
@@ -142,13 +142,13 @@ structure CalciumParams where
   initCyto : ℝ
   /-- Initial ER calcium concentration $u_{2,0} \ge 0$. -/
   initER : ℝ
-  k_f_pos : 0 < k_f
+  kf_pos : 0 < kf
   gamma_pos : 0 < gamma
-  V_s_pos : 0 < V_s
-  K_s_pos : 0 < K_s
-  k_leak_pos : 0 < k_leak
-  alpha_pos_pos : 0 < alpha_pos
-  alpha_neg_pos : 0 < alpha_neg
+  vs_pos : 0 < vs
+  ks_pos : 0 < ks
+  kLeak_pos : 0 < kLeak
+  alphaPos_pos : 0 < alphaPos
+  alphaNeg_pos : 0 < alphaNeg
   totalCalcium_pos : 0 < totalCalcium
   initOpen_nonneg : 0 ≤ initOpen
   initOpen_le_one : initOpen ≤ 1
@@ -157,103 +157,104 @@ structure CalciumParams where
   init_conservation : gamma * initCyto + initER = totalCalcium
 
 /-- Non-vacuity biophysical witness for `CalciumParams` using standard Dupont–Keizer parameters. -/
-def standardCalciumParams : CalciumParams :=
-  { k_f := 111 / 100, gamma := 11 / 2, V_s := 9 / 10, K_s := 1 / 10, k_leak := 1 / 50,
-    alpha_pos := 80, alpha_neg := 52, totalCalcium := 2, initOpen := 1 / 2, initCyto := 1 / 10,
-    initER := 29 / 20, k_f_pos := by norm_num, gamma_pos := by norm_num, V_s_pos := by norm_num,
-    K_s_pos := by norm_num, k_leak_pos := by norm_num, alpha_pos_pos := by norm_num,
-    alpha_neg_pos := by norm_num, totalCalcium_pos := by norm_num, initOpen_nonneg := by norm_num,
+@[expose] def standardCalciumParams : CalciumParams :=
+  { kf := 111 / 100, gamma := 11 / 2, vs := 9 / 10, ks := 1 / 10, kLeak := 1 / 50,
+    alphaPos := 80, alphaNeg := 52, totalCalcium := 2, initOpen := 1 / 2, initCyto := 1 / 10,
+    initER := 29 / 20, kf_pos := by norm_num, gamma_pos := by norm_num, vs_pos := by norm_num,
+    ks_pos := by norm_num, kLeak_pos := by norm_num, alphaPos_pos := by norm_num,
+    alphaNeg_pos := by norm_num, totalCalcium_pos := by norm_num, initOpen_nonneg := by norm_num,
     initOpen_le_one := by norm_num, initCyto_nonneg := by norm_num, initER_nonneg := by norm_num,
     init_conservation := by norm_num }
 
 /-- SERCA pump flux $J_{\mathrm{serca}}(u_1) = \frac{V_s u_1^2}{K_s^2 + u_1^2}$. -/
-def sercaFlux (p : CalciumParams) (u₁ : ℝ) : ℝ :=
-  p.V_s * u₁ ^ 2 / (p.K_s ^ 2 + u₁ ^ 2)
+@[expose] def sercaFlux (p : CalciumParams) (u₁ : ℝ) : ℝ :=
+  p.vs * u₁ ^ 2 / (p.ks ^ 2 + u₁ ^ 2)
 
 /-- Nonnegativity of `sercaFlux`. -/
 theorem sercaFlux_nonneg (p : CalciumParams) (u₁ : ℝ) : 0 ≤ sercaFlux p u₁ := by
-  rw [sercaFlux]; positivity [p.V_s_pos, p.K_s_pos]
+  rw [sercaFlux]; positivity [p.vs_pos, p.ks_pos]
 
-/-- Upper bound `sercaFlux p u₁ ≤ p.V_s`. -/
-theorem sercaFlux_le_V_s (p : CalciumParams) (u₁ : ℝ) : sercaFlux p u₁ ≤ p.V_s := by
-  rw [sercaFlux, div_le_iff₀ (by positivity [p.K_s_pos])]; nlinarith [p.V_s_pos, sq_nonneg p.K_s]
+/-- Upper bound `sercaFlux p u₁ ≤ p.vs`. -/
+theorem sercaFlux_le_V_s (p : CalciumParams) (u₁ : ℝ) : sercaFlux p u₁ ≤ p.vs := by
+  rw [sercaFlux, div_le_iff₀ (by positivity [p.ks_pos])]; nlinarith [p.vs_pos, sq_nonneg p.ks]
 
 /-- Monotonicity of `sercaFlux` on $[0, \infty)$. -/
 theorem sercaFlux_mono {p : CalciumParams} {u₁ v₁ : ℝ} (hu : 0 ≤ u₁) (huv : u₁ ≤ v₁) :
     sercaFlux p u₁ ≤ sercaFlux p v₁ := by
   rw [sercaFlux, sercaFlux]
-  have hden1 : 0 < p.K_s ^ 2 + u₁ ^ 2 := by positivity [p.K_s_pos]
-  have hden2 : 0 < p.K_s ^ 2 + v₁ ^ 2 := by positivity [p.K_s_pos]
+  have hden1 : 0 < p.ks ^ 2 + u₁ ^ 2 := by positivity [p.ks_pos]
+  have hden2 : 0 < p.ks ^ 2 + v₁ ^ 2 := by positivity [p.ks_pos]
   rw [div_le_div_iff₀ hden1 hden2]
-  have hpos : 0 ≤ p.V_s * p.K_s ^ 2 * (v₁ ^ 2 - u₁ ^ 2) :=
-    mul_nonneg (mul_nonneg p.V_s_pos.le (sq_nonneg p.K_s)) (by nlinarith)
-  linarith [show p.V_s * v₁ ^ 2 * (p.K_s ^ 2 + u₁ ^ 2) - p.V_s * u₁ ^ 2 * (p.K_s ^ 2 + v₁ ^ 2) =
-    p.V_s * p.K_s ^ 2 * (v₁ ^ 2 - u₁ ^ 2) by ring]
+  have hpos : 0 ≤ p.vs * p.ks ^ 2 * (v₁ ^ 2 - u₁ ^ 2) :=
+    mul_nonneg (mul_nonneg p.vs_pos.le (sq_nonneg p.ks)) (by nlinarith)
+  linarith [show p.vs * v₁ ^ 2 * (p.ks ^ 2 + u₁ ^ 2) - p.vs * u₁ ^ 2 * (p.ks ^ 2 + v₁ ^ 2) =
+    p.vs * p.ks ^ 2 * (v₁ ^ 2 - u₁ ^ 2) by ring]
 
 /-- Lipschitz bound for `sercaFlux` on $[0, B]$. -/
 theorem sercaFlux_lip_on {p : CalciumParams} {B u₁ v₁ : ℝ}
     (hu0 : 0 ≤ u₁) (huB : u₁ ≤ B) (hv0 : 0 ≤ v₁) (hvB : v₁ ≤ B) :
-    |sercaFlux p u₁ - sercaFlux p v₁| ≤ (2 * p.V_s * B / p.K_s ^ 2) * |u₁ - v₁| := by
+    |sercaFlux p u₁ - sercaFlux p v₁| ≤ (2 * p.vs * B / p.ks ^ 2) * |u₁ - v₁| := by
   rw [sercaFlux, sercaFlux]
-  have hden1 : 0 < p.K_s ^ 2 + u₁ ^ 2 := by positivity [p.K_s_pos]
-  have hden2 : 0 < p.K_s ^ 2 + v₁ ^ 2 := by positivity [p.K_s_pos]
-  rw [show p.V_s * u₁ ^ 2 / (p.K_s ^ 2 + u₁ ^ 2) - p.V_s * v₁ ^ 2 / (p.K_s ^ 2 + v₁ ^ 2) =
-      (p.V_s * p.K_s ^ 2 * (u₁ + v₁) * (u₁ - v₁)) /
-        ((p.K_s ^ 2 + u₁ ^ 2) * (p.K_s ^ 2 + v₁ ^ 2)) by field_simp [hden1.ne', hden2.ne']; ring,
-    abs_div, abs_mul, abs_mul, abs_mul, abs_of_pos p.V_s_pos,
-    abs_of_pos (sq_pos_of_pos p.K_s_pos), abs_of_nonneg (by linarith),
+  have hden1 : 0 < p.ks ^ 2 + u₁ ^ 2 := by positivity [p.ks_pos]
+  have hden2 : 0 < p.ks ^ 2 + v₁ ^ 2 := by positivity [p.ks_pos]
+  rw [show p.vs * u₁ ^ 2 / (p.ks ^ 2 + u₁ ^ 2) - p.vs * v₁ ^ 2 / (p.ks ^ 2 + v₁ ^ 2) =
+      (p.vs * p.ks ^ 2 * (u₁ + v₁) * (u₁ - v₁)) /
+        ((p.ks ^ 2 + u₁ ^ 2) * (p.ks ^ 2 + v₁ ^ 2)) by field_simp [hden1.ne', hden2.ne']; ring,
+    abs_div, abs_mul, abs_mul, abs_mul, abs_of_pos p.vs_pos,
+    abs_of_pos (sq_pos_of_pos p.ks_pos), abs_of_nonneg (by linarith),
     abs_of_pos (mul_pos hden1 hden2)]
-  have hden_ge : p.K_s ^ 4 ≤ (p.K_s ^ 2 + u₁ ^ 2) * (p.K_s ^ 2 + v₁ ^ 2) := by
-    have hnn : 0 ≤ p.K_s ^ 2 * (u₁ ^ 2 + v₁ ^ 2) + u₁ ^ 2 * v₁ ^ 2 := by positivity
-    linarith [show (p.K_s ^ 2 + u₁ ^ 2) * (p.K_s ^ 2 + v₁ ^ 2) - p.K_s ^ 4 =
-      p.K_s ^ 2 * (u₁ ^ 2 + v₁ ^ 2) + u₁ ^ 2 * v₁ ^ 2 by ring]
-  have hnum_le : p.V_s * p.K_s ^ 2 * (u₁ + v₁) * |u₁ - v₁| ≤
-      2 * p.V_s * p.K_s ^ 2 * B * |u₁ - v₁| := by
-    have h1 : p.V_s * p.K_s ^ 2 * (u₁ + v₁) ≤ 2 * p.V_s * p.K_s ^ 2 * B := by
+  have hden_ge : p.ks ^ 4 ≤ (p.ks ^ 2 + u₁ ^ 2) * (p.ks ^ 2 + v₁ ^ 2) := by
+    have hnn : 0 ≤ p.ks ^ 2 * (u₁ ^ 2 + v₁ ^ 2) + u₁ ^ 2 * v₁ ^ 2 := by positivity
+    linarith [show (p.ks ^ 2 + u₁ ^ 2) * (p.ks ^ 2 + v₁ ^ 2) - p.ks ^ 4 =
+      p.ks ^ 2 * (u₁ ^ 2 + v₁ ^ 2) + u₁ ^ 2 * v₁ ^ 2 by ring]
+  have hnum_le : p.vs * p.ks ^ 2 * (u₁ + v₁) * |u₁ - v₁| ≤
+      2 * p.vs * p.ks ^ 2 * B * |u₁ - v₁| := by
+    have h1 : p.vs * p.ks ^ 2 * (u₁ + v₁) ≤ 2 * p.vs * p.ks ^ 2 * B := by
       have := mul_le_mul_of_nonneg_left (show u₁ + v₁ ≤ 2 * B by linarith)
-        (mul_nonneg p.V_s_pos.le (sq_nonneg p.K_s))
+        (mul_nonneg p.vs_pos.le (sq_nonneg p.ks))
       linarith
     exact mul_le_mul_of_nonneg_right h1 (abs_nonneg _)
   have hB_nn : 0 ≤ B := hu0.trans huB
-  calc _ ≤ (2 * p.V_s * p.K_s ^ 2 * B * |u₁ - v₁|) / p.K_s ^ 4 :=
-        div_le_div₀ (by positivity [p.V_s_pos, p.K_s_pos, hB_nn]) hnum_le
-          (pow_pos p.K_s_pos 4) hden_ge
-    _ = (2 * p.V_s * B / p.K_s ^ 2) * |u₁ - v₁| := by field_simp [p.K_s_pos.ne']
+  calc _ ≤ (2 * p.vs * p.ks ^ 2 * B * |u₁ - v₁|) / p.ks ^ 4 :=
+        div_le_div₀ (by positivity [p.vs_pos, p.ks_pos, hB_nn]) hnum_le
+          (pow_pos p.ks_pos 4) hden_ge
+    _ = (2 * p.vs * B / p.ks ^ 2) * |u₁ - v₁| := by field_simp [p.ks_pos.ne']
 
 /-- Passive ER leak flux $J_{\mathrm{leak}}(u_1, u_2) = k_{\mathrm{leak}}(u_2 - u_1)$. -/
-def leakFlux (p : CalciumParams) (u₁ u₂ : ℝ) : ℝ :=
-  p.k_leak * (u₂ - u₁)
+@[expose] def leakFlux (p : CalciumParams) (u₁ u₂ : ℝ) : ℝ :=
+  p.kLeak * (u₂ - u₁)
 
 /-- Cytosolic calcium ODE drift $A^1(u, x) = k_f x (u_2 - u_1) - J_{\mathrm{serca}}(u_1) +
 J_{\mathrm{leak}}(u_1, u_2)$. -/
-def calciumDrift₁ (p : CalciumParams) (u₁ u₂ x : ℝ) : ℝ :=
-  p.k_f * x * (u₂ - u₁) - sercaFlux p u₁ + leakFlux p u₁ u₂
+@[expose] def calciumDrift₁ (p : CalciumParams) (u₁ u₂ x : ℝ) : ℝ :=
+  p.kf * x * (u₂ - u₁) - sercaFlux p u₁ + leakFlux p u₁ u₂
 
 /-- Endoplasmic reticulum calcium ODE drift
 $A^2(u, x) = \gamma J_{\mathrm{serca}}(u_1) - \gamma k_f x (u_2 - u_1) -
 \gamma J_{\mathrm{leak}}(u_1, u_2)$. -/
-def calciumDrift₂ (p : CalciumParams) (u₁ u₂ x : ℝ) : ℝ :=
-  p.gamma * sercaFlux p u₁ - p.gamma * p.k_f * x * (u₂ - u₁) - p.gamma * leakFlux p u₁ u₂
+@[expose] def calciumDrift₂ (p : CalciumParams) (u₁ u₂ x : ℝ) : ℝ :=
+  p.gamma * sercaFlux p u₁ - p.gamma * p.kf * x * (u₂ - u₁) - p.gamma * leakFlux p u₁ u₂
 
 /-- Exact algebraic conservation identity $\gamma A^1(u, x) + A^2(u, x) = 0$. -/
 theorem calcium_drift_conservation (p : CalciumParams) (u₁ u₂ x : ℝ) :
     p.gamma * calciumDrift₁ p u₁ u₂ x + calciumDrift₂ p u₁ u₂ x = 0 := by
+  let _ := p.gamma
   dsimp only [calciumDrift₁, calciumDrift₂]
   ring
 
 /-- Channel closing transition rate $\lambda_1(x) = \alpha_{-1} x$
 (stoichiometry $\zeta_1 = -1$). -/
-def calciumRate₁ (p : CalciumParams) (x : ℝ) : ℝ :=
-  p.alpha_neg * x
+@[expose] def calciumRate₁ (p : CalciumParams) (x : ℝ) : ℝ :=
+  p.alphaNeg * x
 
 /-- Channel opening transition rate $\lambda_2(u_1, x) = \alpha_1 u_1 (1 - x)$
 (stoichiometry $\zeta_2 = 1$). -/
-def calciumRate₂ (p : CalciumParams) (u₁ x : ℝ) : ℝ :=
-  p.alpha_pos * u₁ * (1 - x)
+@[expose] def calciumRate₂ (p : CalciumParams) (u₁ x : ℝ) : ℝ :=
+  p.alphaPos * u₁ * (1 - x)
 
 /-- Box projection onto $[a, b]$ used to extend the physical calcium rates and drifts smoothly
 outside the invariant state box. -/
-def calciumBoxClamp (a b y : ℝ) : ℝ := max a (min b y)
+@[expose] def calciumBoxClamp (a b y : ℝ) : ℝ := max a (min b y)
 
 private lemma calciumBoxClamp_mem {a b : ℝ} (hab : a ≤ b) (y : ℝ) :
     a ≤ calciumBoxClamp a b y ∧ calciumBoxClamp a b y ≤ b :=
@@ -280,37 +281,37 @@ private lemma abs_calciumBoxClamp_sub_le (a b y₁ y₂ : ℝ) :
 
 /-- Physical state-space box radius $B_u = C_0 + C_0 / \gamma + 1$ containing all nonnegative
 calcium states satisfying $\gamma u_1 + u_2 = C_0$. -/
-def calciumStateBoxBound (p : CalciumParams) : ℝ :=
+@[expose] def calciumStateBoxBound (p : CalciumParams) : ℝ :=
   p.totalCalcium + p.totalCalcium / p.gamma + 1
 
 theorem calciumStateBoxBound_pos (p : CalciumParams) : 0 < calciumStateBoxBound p := by
   dsimp only [calciumStateBoxBound]; positivity [p.totalCalcium_pos, p.gamma_pos]
 
 /-- Global linear-growth constant for `calciumPdmpSystem p`. -/
-def calciumGrowthBound (p : CalciumParams) : ℝ :=
+@[expose] def calciumGrowthBound (p : CalciumParams) : ℝ :=
   let B := calciumStateBoxBound p
-  (1 + p.gamma) * (p.k_f * B + p.V_s + p.k_leak * B) + 1
+  (1 + p.gamma) * (p.kf * B + p.vs + p.kLeak * B) + 1
 
 theorem calciumGrowthBound_pos (p : CalciumParams) : 0 < calciumGrowthBound p := by
   dsimp only [calciumGrowthBound]
-  positivity [p.gamma_pos, p.k_f_pos, p.V_s_pos, p.k_leak_pos, calciumStateBoxBound_pos p]
+  positivity [p.gamma_pos, p.kf_pos, p.vs_pos, p.kLeak_pos, calciumStateBoxBound_pos p]
 
 /-- Global Lipschitz constant for `calciumPdmpSystem p`. -/
-def calciumLipschitzConst (p : CalciumParams) : ℝ :=
+@[expose] def calciumLipschitzConst (p : CalciumParams) : ℝ :=
   let B := calciumStateBoxBound p
   (1 + p.gamma) *
-    (p.alpha_neg + p.alpha_pos * (B + 1) + p.k_f * (B + 1) +
-      2 * p.V_s * B / p.K_s ^ 2 + 2 * p.k_leak) + 1
+    (p.alphaNeg + p.alphaPos * (B + 1) + p.kf * (B + 1) +
+      2 * p.vs * B / p.ks ^ 2 + 2 * p.kLeak) + 1
 
 theorem calciumLipschitzConst_pos (p : CalciumParams) : 0 < calciumLipschitzConst p := by
   dsimp only [calciumLipschitzConst]
-  positivity [p.gamma_pos, p.alpha_neg_pos, p.alpha_pos_pos, p.k_f_pos, p.V_s_pos, p.K_s_pos,
-    p.k_leak_pos, calciumStateBoxBound_pos p]
+  positivity [p.gamma_pos, p.alphaNeg_pos, p.alphaPos_pos, p.kf_pos, p.vs_pos, p.ks_pos,
+    p.kLeak_pos, calciumStateBoxBound_pos p]
 
 /-- Instantiation of the two-compartment stochastic calcium channel model of Section 3.1 as a
 `PdmpSystem 2 1 2` ($M = 2$ reactions with stoichiometries $\zeta_1 = -1$ and $\zeta_2 = +1$,
 $d = 1$ open-channel fraction $x$, and $m = 2$ slow calcium concentrations $(u_1, u_2)$). -/
-def calciumPdmpSystem (p : CalciumParams) : PdmpSystem 2 1 2 where
+@[expose] def calciumPdmpSystem (p : CalciumParams) : PdmpSystem 2 1 2 where
   stoich α _ := if α = 0 then -1 else 1
   rate α x u :=
     let xc := calciumBoxClamp 0 1 (x 0)
@@ -322,31 +323,31 @@ def calciumPdmpSystem (p : CalciumParams) : PdmpSystem 2 1 2 where
     if j = 0 then calciumDrift₁ p u₁c u₂c xc else calciumDrift₂ p u₁c u₂c xc
   initConc _ := p.initOpen
   initSlow j := if j = 0 then p.initCyto else p.initER
-  rateBound := p.alpha_neg + p.alpha_pos * calciumStateBoxBound p + 1
+  rateBound := p.alphaNeg + p.alphaPos * calciumStateBoxBound p + 1
   growthBound := calciumGrowthBound p
   lipschitzConst := calciumLipschitzConst p
-  rateBound_pos := by positivity [p.alpha_neg_pos, p.alpha_pos_pos, calciumStateBoxBound_pos p]
+  rateBound_pos := by positivity [p.alphaNeg_pos, p.alphaPos_pos, calciumStateBoxBound_pos p]
   growthBound_pos := calciumGrowthBound_pos p
   lipschitzConst_nonneg := (calciumLipschitzConst_pos p).le
   rate_nonneg α x u := by
     dsimp only; have hx := calciumBoxClamp_mem zero_le_one (x 0)
     have hu := calciumBoxClamp_mem (calciumStateBoxBound_pos p).le (u 0)
     split_ifs
-    · exact mul_nonneg p.alpha_neg_pos.le hx.1
-    · exact mul_nonneg (mul_nonneg p.alpha_pos_pos.le hu.1) (sub_nonneg.mpr hx.2)
+    · exact mul_nonneg p.alphaNeg_pos.le hx.1
+    · exact mul_nonneg (mul_nonneg p.alphaPos_pos.le hu.1) (sub_nonneg.mpr hx.2)
   rate_le α x u := by
     dsimp only
     have hx := calciumBoxClamp_mem zero_le_one (x 0)
     have hu := calciumBoxClamp_mem (calciumStateBoxBound_pos p).le (u 0)
-    have h1 : calciumRate₁ p (calciumBoxClamp 0 1 (x 0)) ≤ p.alpha_neg := by
-      rw [calciumRate₁]; nlinarith [p.alpha_neg_pos]
+    have h1 : calciumRate₁ p (calciumBoxClamp 0 1 (x 0)) ≤ p.alphaNeg := by
+      rw [calciumRate₁]; nlinarith [p.alphaNeg_pos]
     have h2 : calciumRate₂ p (calciumBoxClamp 0 (calciumStateBoxBound p) (u 0))
-        (calciumBoxClamp 0 1 (x 0)) ≤ p.alpha_pos * calciumStateBoxBound p := by
+        (calciumBoxClamp 0 1 (x 0)) ≤ p.alphaPos * calciumStateBoxBound p := by
       rw [calciumRate₂]
-      have := mul_le_mul_of_nonneg_left hu.2 p.alpha_pos_pos.le
-      nlinarith [mul_nonneg p.alpha_pos_pos.le hu.1, sub_nonneg.mpr hx.2]
-    split_ifs <;> linarith [mul_nonneg p.alpha_pos_pos.le (calciumStateBoxBound_pos p).le,
-      p.alpha_neg_pos]
+      have := mul_le_mul_of_nonneg_left hu.2 p.alphaPos_pos.le
+      nlinarith [mul_nonneg p.alphaPos_pos.le hu.1, sub_nonneg.mpr hx.2]
+    split_ifs <;> linarith [mul_nonneg p.alphaPos_pos.le (calciumStateBoxBound_pos p).le,
+      p.alphaNeg_pos]
   drift_growth u x := by
     rw [pi_norm_le_iff_of_nonneg (mul_nonneg (calciumGrowthBound_pos p).le (by positivity))]
     intro j
@@ -358,29 +359,29 @@ def calciumPdmpSystem (p : CalciumParams) : PdmpSystem 2 1 2 where
     have hu₁ := calciumBoxClamp_mem (calciumStateBoxBound_pos p).le (u 0)
     have hu₂ := calciumBoxClamp_mem (calciumStateBoxBound_pos p).le (u 1)
     have hdiff_abs : |u₂c - u₁c| ≤ B := abs_le.mpr ⟨by linarith, by linarith⟩
-    have hd1_abs : |calciumDrift₁ p u₁c u₂c xc| ≤ p.k_f * B + p.V_s + p.k_leak * B := by
+    have hd1_abs : |calciumDrift₁ p u₁c u₂c xc| ≤ p.kf * B + p.vs + p.kLeak * B := by
       dsimp only [calciumDrift₁, leakFlux]
-      have hterm1 : |p.k_f * xc * (u₂c - u₁c)| ≤ p.k_f * B := by
-        rw [abs_mul, abs_mul, abs_of_pos p.k_f_pos, abs_of_nonneg hx.1, mul_assoc]
-        exact mul_le_mul_of_nonneg_left (by nlinarith [hx.2, abs_nonneg (u₂c - u₁c)]) p.k_f_pos.le
-      have hterm2 : |sercaFlux p u₁c| ≤ p.V_s := by
+      have hterm1 : |p.kf * xc * (u₂c - u₁c)| ≤ p.kf * B := by
+        rw [abs_mul, abs_mul, abs_of_pos p.kf_pos, abs_of_nonneg hx.1, mul_assoc]
+        exact mul_le_mul_of_nonneg_left (by nlinarith [hx.2, abs_nonneg (u₂c - u₁c)]) p.kf_pos.le
+      have hterm2 : |sercaFlux p u₁c| ≤ p.vs := by
         rw [abs_of_nonneg (sercaFlux_nonneg p u₁c)]; exact sercaFlux_le_V_s p u₁c
-      have hterm3 : |p.k_leak * (u₂c - u₁c)| ≤ p.k_leak * B := by
-        rw [abs_mul, abs_of_pos p.k_leak_pos]
-        exact mul_le_mul_of_nonneg_left hdiff_abs p.k_leak_pos.le
-      linarith [abs_add_le (p.k_f * xc * (u₂c - u₁c) - sercaFlux p u₁c) (p.k_leak * (u₂c - u₁c)),
-        abs_sub (p.k_f * xc * (u₂c - u₁c)) (sercaFlux p u₁c)]
+      have hterm3 : |p.kLeak * (u₂c - u₁c)| ≤ p.kLeak * B := by
+        rw [abs_mul, abs_of_pos p.kLeak_pos]
+        exact mul_le_mul_of_nonneg_left hdiff_abs p.kLeak_pos.le
+      linarith [abs_add_le (p.kf * xc * (u₂c - u₁c) - sercaFlux p u₁c) (p.kLeak * (u₂c - u₁c)),
+        abs_sub (p.kf * xc * (u₂c - u₁c)) (sercaFlux p u₁c)]
     have hd2_abs : |calciumDrift₂ p u₁c u₂c xc| ≤
-        p.gamma * (p.k_f * B + p.V_s + p.k_leak * B) := by
+        p.gamma * (p.kf * B + p.vs + p.kLeak * B) := by
       have heq : calciumDrift₂ p u₁c u₂c xc = -p.gamma * calciumDrift₁ p u₁c u₂c xc := by
         linarith [calcium_drift_conservation p u₁c u₂c xc]
       rw [heq, abs_mul, abs_neg, abs_of_pos p.gamma_pos]
       exact mul_le_mul_of_nonneg_left hd1_abs p.gamma_pos.le
-    have hin : 0 ≤ p.k_f * B + p.V_s + p.k_leak * B := by
-      positivity [p.k_f_pos, p.V_s_pos, p.k_leak_pos, calciumStateBoxBound_pos p]
-    have hgb_ge1 : p.k_f * B + p.V_s + p.k_leak * B ≤ calciumGrowthBound p := by
+    have hin : 0 ≤ p.kf * B + p.vs + p.kLeak * B := by
+      positivity [p.kf_pos, p.vs_pos, p.kLeak_pos, calciumStateBoxBound_pos p]
+    have hgb_ge1 : p.kf * B + p.vs + p.kLeak * B ≤ calciumGrowthBound p := by
       dsimp only [calciumGrowthBound, B] at hin ⊢; nlinarith [p.gamma_pos]
-    have hgb_ge2 : p.gamma * (p.k_f * B + p.V_s + p.k_leak * B) ≤ calciumGrowthBound p := by
+    have hgb_ge2 : p.gamma * (p.kf * B + p.vs + p.kLeak * B) ≤ calciumGrowthBound p := by
       dsimp only [calciumGrowthBound, B] at hin ⊢; nlinarith [p.gamma_pos]
     have hmul_ge : calciumGrowthBound p ≤ calciumGrowthBound p * (1 + ‖u‖ + ‖x‖) := by
       nlinarith [calciumGrowthBound_pos p, norm_nonneg u, norm_nonneg x]
@@ -409,21 +410,21 @@ def calciumPdmpSystem (p : CalciumParams) : PdmpSystem 2 1 2 where
     have hu2_lip : |u₂a - u₂b| ≤ ‖u₁ - u₂‖ :=
       (abs_calciumBoxClamp_sub_le _ _ _ _).trans (hpi (u₁ - u₂) 1)
     have hserca_lip : |sercaFlux p u₁a - sercaFlux p u₁b| ≤
-        (2 * p.V_s * B / p.K_s ^ 2) * (‖u₁ - u₂‖ + ‖x₁ - x₂‖) :=
+        (2 * p.vs * B / p.ks ^ 2) * (‖u₁ - u₂‖ + ‖x₁ - x₂‖) :=
       (sercaFlux_lip_on hu₁a.1 hu₁a.2 hu₁b.1 hu₁b.2).trans (mul_le_mul_of_nonneg_left
         (hu1_lip.trans (le_add_of_nonneg_right (norm_nonneg _)))
-        (by positivity [p.V_s_pos, p.K_s_pos, calciumStateBoxBound_pos p]))
+        (by positivity [p.vs_pos, p.ks_pos, calciumStateBoxBound_pos p]))
     have hdiff_a : |u₂a - u₁a| ≤ B := abs_le.mpr ⟨by linarith, by linarith⟩
     have hsub_u : |(u₂a - u₂b) - (u₁a - u₁b)| ≤ 2 * ‖u₁ - u₂‖ := by
       linarith [abs_sub (u₂a - u₂b) (u₁a - u₁b)]
     have hB2 : 2 ≤ B + 1 := by
       have : 0 ≤ p.totalCalcium / p.gamma := div_nonneg p.totalCalcium_pos.le p.gamma_pos.le
       dsimp only [B, calciumStateBoxBound]; linarith [p.totalCalcium_pos]
-    have hquad_lip : |p.k_f * xa * (u₂a - u₁a) - p.k_f * xb * (u₂b - u₁b)| ≤
-        p.k_f * (B + 1) * (‖u₁ - u₂‖ + ‖x₁ - x₂‖) := by
-      rw [show p.k_f * xa * (u₂a - u₁a) - p.k_f * xb * (u₂b - u₁b) =
-          p.k_f * ((xa - xb) * (u₂a - u₁a) + xb * ((u₂a - u₂b) - (u₁a - u₁b))) by ring,
-        abs_mul, abs_of_pos p.k_f_pos, mul_assoc]
+    have hquad_lip : |p.kf * xa * (u₂a - u₁a) - p.kf * xb * (u₂b - u₁b)| ≤
+        p.kf * (B + 1) * (‖u₁ - u₂‖ + ‖x₁ - x₂‖) := by
+      rw [show p.kf * xa * (u₂a - u₁a) - p.kf * xb * (u₂b - u₁b) =
+          p.kf * ((xa - xb) * (u₂a - u₁a) + xb * ((u₂a - u₂b) - (u₁a - u₁b))) by ring,
+        abs_mul, abs_of_pos p.kf_pos, mul_assoc]
       have h1 : |(xa - xb) * (u₂a - u₁a)| ≤ B * ‖x₁ - x₂‖ := by
         rw [abs_mul, mul_comm]
         exact mul_le_mul hdiff_a hx_lip (abs_nonneg _) (calciumStateBoxBound_pos p).le
@@ -431,33 +432,33 @@ def calciumPdmpSystem (p : CalciumParams) : PdmpSystem 2 1 2 where
         rw [abs_mul, abs_of_nonneg hxb.1]; nlinarith [abs_nonneg ((u₂a - u₂b) - (u₁a - u₁b))]
       have htri := (abs_add_le _ _).trans (add_le_add h1 h2)
       exact mul_le_mul_of_nonneg_left
-        (by nlinarith [norm_nonneg (u₁ - u₂), norm_nonneg (x₁ - x₂)]) p.k_f_pos.le
+        (by nlinarith [norm_nonneg (u₁ - u₂), norm_nonneg (x₁ - x₂)]) p.kf_pos.le
     have hleak_lip : |leakFlux p u₁a u₂a - leakFlux p u₁b u₂b| ≤
-        2 * p.k_leak * (‖u₁ - u₂‖ + ‖x₁ - x₂‖) := by
+        2 * p.kLeak * (‖u₁ - u₂‖ + ‖x₁ - x₂‖) := by
       dsimp only [leakFlux]
-      rw [show p.k_leak * (u₂a - u₁a) - p.k_leak * (u₂b - u₁b) =
-          p.k_leak * ((u₂a - u₂b) - (u₁a - u₁b)) by ring, abs_mul, abs_of_pos p.k_leak_pos]
-      nlinarith [p.k_leak_pos, norm_nonneg (x₁ - x₂)]
+      rw [show p.kLeak * (u₂a - u₁a) - p.kLeak * (u₂b - u₁b) =
+          p.kLeak * ((u₂a - u₂b) - (u₁a - u₁b)) by ring, abs_mul, abs_of_pos p.kLeak_pos]
+      nlinarith [p.kLeak_pos, norm_nonneg (x₁ - x₂)]
     have hd1_lip : |calciumDrift₁ p u₁a u₂a xa - calciumDrift₁ p u₁b u₂b xb| ≤
-        (p.k_f * (B + 1) + 2 * p.V_s * B / p.K_s ^ 2 + 2 * p.k_leak) *
+        (p.kf * (B + 1) + 2 * p.vs * B / p.ks ^ 2 + 2 * p.kLeak) *
           (‖u₁ - u₂‖ + ‖x₁ - x₂‖) := by
       dsimp only [calciumDrift₁]
-      rw [show (p.k_f * xa * (u₂a - u₁a) - sercaFlux p u₁a + leakFlux p u₁a u₂a) -
-          (p.k_f * xb * (u₂b - u₁b) - sercaFlux p u₁b + leakFlux p u₁b u₂b) =
-          (p.k_f * xa * (u₂a - u₁a) - p.k_f * xb * (u₂b - u₁b)) -
+      rw [show (p.kf * xa * (u₂a - u₁a) - sercaFlux p u₁a + leakFlux p u₁a u₂a) -
+          (p.kf * xb * (u₂b - u₁b) - sercaFlux p u₁b + leakFlux p u₁b u₂b) =
+          (p.kf * xa * (u₂a - u₁a) - p.kf * xb * (u₂b - u₁b)) -
             (sercaFlux p u₁a - sercaFlux p u₁b) + (leakFlux p u₁a u₂a - leakFlux p u₁b u₂b) by ring]
       have htri := abs_add_le
-        ((p.k_f * xa * (u₂a - u₁a) - p.k_f * xb * (u₂b - u₁b)) - (sercaFlux p u₁a -
+        ((p.kf * xa * (u₂a - u₁a) - p.kf * xb * (u₂b - u₁b)) - (sercaFlux p u₁a -
           sercaFlux p u₁b))
         (leakFlux p u₁a u₂a - leakFlux p u₁b u₂b)
-      have htri2 := abs_sub (p.k_f * xa * (u₂a - u₁a) - p.k_f * xb * (u₂b - u₁b))
+      have htri2 := abs_sub (p.kf * xa * (u₂a - u₁a) - p.kf * xb * (u₂b - u₁b))
         (sercaFlux p u₁a - sercaFlux p u₁b)
-      linarith [show (p.k_f * (B + 1) + 2 * p.V_s * B / p.K_s ^ 2 + 2 * p.k_leak) *
-          (‖u₁ - u₂‖ + ‖x₁ - x₂‖) = p.k_f * (B + 1) * (‖u₁ - u₂‖ + ‖x₁ - x₂‖) +
-          (2 * p.V_s * B / p.K_s ^ 2) * (‖u₁ - u₂‖ + ‖x₁ - x₂‖) +
-          2 * p.k_leak * (‖u₁ - u₂‖ + ‖x₁ - x₂‖) by ring]
+      linarith [show (p.kf * (B + 1) + 2 * p.vs * B / p.ks ^ 2 + 2 * p.kLeak) *
+          (‖u₁ - u₂‖ + ‖x₁ - x₂‖) = p.kf * (B + 1) * (‖u₁ - u₂‖ + ‖x₁ - x₂‖) +
+          (2 * p.vs * B / p.ks ^ 2) * (‖u₁ - u₂‖ + ‖x₁ - x₂‖) +
+          2 * p.kLeak * (‖u₁ - u₂‖ + ‖x₁ - x₂‖) by ring]
     have hd2_lip : |calciumDrift₂ p u₁a u₂a xa - calciumDrift₂ p u₁b u₂b xb| ≤
-        p.gamma * (p.k_f * (B + 1) + 2 * p.V_s * B / p.K_s ^ 2 + 2 * p.k_leak) *
+        p.gamma * (p.kf * (B + 1) + 2 * p.vs * B / p.ks ^ 2 + 2 * p.kLeak) *
           (‖u₁ - u₂‖ + ‖x₁ - x₂‖) := by
       rw [show calciumDrift₂ p u₁a u₂a xa - calciumDrift₂ p u₁b u₂b xb =
             -p.gamma * (calciumDrift₁ p u₁a u₂a xa - calciumDrift₁ p u₁b u₂b xb) by
@@ -465,14 +466,14 @@ def calciumPdmpSystem (p : CalciumParams) : PdmpSystem 2 1 2 where
             calcium_drift_conservation p u₁b u₂b xb],
         abs_mul, abs_neg, abs_of_pos p.gamma_pos, mul_assoc]
       exact mul_le_mul_of_nonneg_left hd1_lip p.gamma_pos.le
-    have h1_nn : 0 ≤ p.alpha_neg + p.alpha_pos * (B + 1) := by
-      positivity [p.alpha_neg_pos, p.alpha_pos_pos, calciumStateBoxBound_pos p]
-    have h2_nn : 0 ≤ p.k_f * (B + 1) + 2 * p.V_s * B / p.K_s ^ 2 + 2 * p.k_leak := by
-      positivity [p.k_f_pos, p.V_s_pos, p.K_s_pos, p.k_leak_pos, calciumStateBoxBound_pos p]
-    have hC1 : p.k_f * (B + 1) + 2 * p.V_s * B / p.K_s ^ 2 + 2 * p.k_leak ≤
+    have h1_nn : 0 ≤ p.alphaNeg + p.alphaPos * (B + 1) := by
+      positivity [p.alphaNeg_pos, p.alphaPos_pos, calciumStateBoxBound_pos p]
+    have h2_nn : 0 ≤ p.kf * (B + 1) + 2 * p.vs * B / p.ks ^ 2 + 2 * p.kLeak := by
+      positivity [p.kf_pos, p.vs_pos, p.ks_pos, p.kLeak_pos, calciumStateBoxBound_pos p]
+    have hC1 : p.kf * (B + 1) + 2 * p.vs * B / p.ks ^ 2 + 2 * p.kLeak ≤
         calciumLipschitzConst p := by
       dsimp only [calciumLipschitzConst, B] at h1_nn h2_nn ⊢; nlinarith [p.gamma_pos]
-    have hC2 : p.gamma * (p.k_f * (B + 1) + 2 * p.V_s * B / p.K_s ^ 2 + 2 * p.k_leak) ≤
+    have hC2 : p.gamma * (p.kf * (B + 1) + 2 * p.vs * B / p.ks ^ 2 + 2 * p.kLeak) ≤
         calciumLipschitzConst p := by
       dsimp only [calciumLipschitzConst, B] at h1_nn h2_nn ⊢; nlinarith [p.gamma_pos]
     change |(if j = 0 then calciumDrift₁ p u₁a u₂a xa else calciumDrift₂ p u₁a u₂a xa) -
@@ -492,40 +493,40 @@ def calciumPdmpSystem (p : CalciumParams) : PdmpSystem 2 1 2 where
     have hu1_lip : |u₁a - u₁b| ≤ ‖u₁ - u₂‖ := (abs_calciumBoxClamp_sub_le _ _ _ _).trans
       (by simpa [Real.norm_eq_abs] using norm_le_pi_norm (u₁ - u₂) 0)
     have hnorm_sum : 0 ≤ ‖u₁ - u₂‖ + ‖x₁ - x₂‖ := add_nonneg (norm_nonneg _) (norm_nonneg _)
-    have h1_nn : 0 ≤ p.alpha_neg + p.alpha_pos * (B + 1) := by
-      positivity [p.alpha_neg_pos, p.alpha_pos_pos, calciumStateBoxBound_pos p]
-    have h2_nn : 0 ≤ p.k_f * (B + 1) + 2 * p.V_s * B / p.K_s ^ 2 + 2 * p.k_leak := by
-      positivity [p.k_f_pos, p.V_s_pos, p.K_s_pos, p.k_leak_pos, calciumStateBoxBound_pos p]
-    have hC_ge : max p.alpha_neg (p.alpha_pos * (B + 1)) ≤ calciumLipschitzConst p := by
+    have h1_nn : 0 ≤ p.alphaNeg + p.alphaPos * (B + 1) := by
+      positivity [p.alphaNeg_pos, p.alphaPos_pos, calciumStateBoxBound_pos p]
+    have h2_nn : 0 ≤ p.kf * (B + 1) + 2 * p.vs * B / p.ks ^ 2 + 2 * p.kLeak := by
+      positivity [p.kf_pos, p.vs_pos, p.ks_pos, p.kLeak_pos, calciumStateBoxBound_pos p]
+    have hC_ge : max p.alphaNeg (p.alphaPos * (B + 1)) ≤ calciumLipschitzConst p := by
       dsimp only [calciumLipschitzConst, B] at h1_nn h2_nn ⊢
-      apply max_le <;> nlinarith [p.gamma_pos, p.alpha_neg_pos, p.alpha_pos_pos,
+      apply max_le <;> nlinarith [p.gamma_pos, p.alphaNeg_pos, p.alphaPos_pos,
         calciumStateBoxBound_pos p]
     change |(if α = 0 then calciumRate₁ p xa else calciumRate₂ p u₁a xa) -
         (if α = 0 then calciumRate₁ p xb else calciumRate₂ p u₁b xb)| ≤
       calciumLipschitzConst p * (‖u₁ - u₂‖ + ‖x₁ - x₂‖)
     split_ifs
     · dsimp only [calciumRate₁]
-      rw [show p.alpha_neg * xa - p.alpha_neg * xb = p.alpha_neg * (xa - xb) by ring,
-        abs_mul, abs_of_pos p.alpha_neg_pos]
+      rw [show p.alphaNeg * xa - p.alphaNeg * xb = p.alphaNeg * (xa - xb) by ring,
+        abs_mul, abs_of_pos p.alphaNeg_pos]
       exact (mul_le_mul (le_max_left _ _) (hx_lip.trans (le_add_of_nonneg_left (norm_nonneg _)))
-        (abs_nonneg _) (le_max_of_le_left p.alpha_neg_pos.le)).trans
+        (abs_nonneg _) (le_max_of_le_left p.alphaNeg_pos.le)).trans
         (mul_le_mul_of_nonneg_right hC_ge hnorm_sum)
     · dsimp only [calciumRate₂]
-      rw [show p.alpha_pos * u₁a * (1 - xa) - p.alpha_pos * u₁b * (1 - xb) =
-          p.alpha_pos * ((u₁a - u₁b) * (1 - xa) - u₁b * (xa - xb)) by ring,
-        abs_mul, abs_of_pos p.alpha_pos_pos]
+      rw [show p.alphaPos * u₁a * (1 - xa) - p.alphaPos * u₁b * (1 - xb) =
+          p.alphaPos * ((u₁a - u₁b) * (1 - xa) - u₁b * (xa - xb)) by ring,
+        abs_mul, abs_of_pos p.alphaPos_pos]
       have h1 : |(u₁a - u₁b) * (1 - xa)| ≤ 1 * ‖u₁ - u₂‖ := by
         rw [abs_mul, abs_of_nonneg (sub_nonneg.mpr hxa.2)]; nlinarith [abs_nonneg (u₁a - u₁b)]
       have h2 : |u₁b * (xa - xb)| ≤ B * ‖x₁ - x₂‖ := by
         rw [abs_mul, abs_of_nonneg hu₁b.1]
         exact mul_le_mul hu₁b.2 hx_lip (abs_nonneg _) (calciumStateBoxBound_pos p).le
       have htri := (abs_sub _ _).trans (add_le_add h1 h2)
-      have h12 : p.alpha_pos * |(u₁a - u₁b) * (1 - xa) - u₁b * (xa - xb)| ≤
-          p.alpha_pos * (B + 1) * (‖u₁ - u₂‖ + ‖x₁ - x₂‖) := by
+      have h12 : p.alphaPos * |(u₁a - u₁b) * (1 - xa) - u₁b * (xa - xb)| ≤
+          p.alphaPos * (B + 1) * (‖u₁ - u₂‖ + ‖x₁ - x₂‖) := by
         rw [mul_assoc]
         exact mul_le_mul_of_nonneg_left
           (by nlinarith [calciumStateBoxBound_pos p, norm_nonneg (u₁ - u₂), norm_nonneg (x₁ - x₂)])
-          p.alpha_pos_pos.le
+          p.alphaPos_pos.le
       exact h12.trans (mul_le_mul_of_nonneg_right ((le_max_right _ _).trans hC_ge) hnorm_sum)
   initConc_nonneg _ := p.initOpen_nonneg
 
@@ -534,6 +535,7 @@ def calciumPdmpSystem (p : CalciumParams) : PdmpSystem 2 1 2 where
 theorem calciumPdmpSystem_rate_zero (p : CalciumParams) {x : Fin 1 → ℝ} {u : Fin 2 → ℝ}
     (hx0 : 0 ≤ x 0) (hx1 : x 0 ≤ 1) :
     (calciumPdmpSystem p).rate 0 x u = calciumRate₁ p (x 0) := by
+  let _ := p.alphaNeg
   dsimp only [calciumPdmpSystem]; simp only [ite_true, calciumBoxClamp_eq_self hx0 hx1]
 
 /-- On the physical state space $x_0 \in [0, 1], u_0 \in [0, B_u]$, `calciumPdmpSystem.rate 1`
@@ -541,6 +543,7 @@ equals `calciumRate₂ p (u 0) (x 0)`. -/
 theorem calciumPdmpSystem_rate_one (p : CalciumParams) {x : Fin 1 → ℝ} {u : Fin 2 → ℝ}
     (hx0 : 0 ≤ x 0) (hx1 : x 0 ≤ 1) (hu0 : 0 ≤ u 0) (huB : u 0 ≤ calciumStateBoxBound p) :
     (calciumPdmpSystem p).rate 1 x u = calciumRate₂ p (u 0) (x 0) := by
+  let _ := p.alphaPos
   dsimp only [calciumPdmpSystem]
   simp only [Fin.one_eq_zero_iff, Nat.succ_ne_self, ite_false,
     calciumBoxClamp_eq_self hx0 hx1, calciumBoxClamp_eq_self hu0 huB]
@@ -551,6 +554,7 @@ theorem calciumPdmpSystem_drift_zero (p : CalciumParams) {x : Fin 1 → ℝ} {u 
     (hx0 : 0 ≤ x 0) (hx1 : x 0 ≤ 1) (hu₁0 : 0 ≤ u 0) (hu₁B : u 0 ≤ calciumStateBoxBound p)
     (hu₂0 : 0 ≤ u 1) (hu₂B : u 1 ≤ calciumStateBoxBound p) :
     (calciumPdmpSystem p).drift u x 0 = calciumDrift₁ p (u 0) (u 1) (x 0) := by
+  let _ := p.kf
   dsimp only [calciumPdmpSystem]
   simp only [ite_true, calciumBoxClamp_eq_self hx0 hx1,
     calciumBoxClamp_eq_self hu₁0 hu₁B, calciumBoxClamp_eq_self hu₂0 hu₂B]
@@ -561,12 +565,14 @@ theorem calciumPdmpSystem_drift_one (p : CalciumParams) {x : Fin 1 → ℝ} {u :
     (hx0 : 0 ≤ x 0) (hx1 : x 0 ≤ 1) (hu₁0 : 0 ≤ u 0) (hu₁B : u 0 ≤ calciumStateBoxBound p)
     (hu₂0 : 0 ≤ u 1) (hu₂B : u 1 ≤ calciumStateBoxBound p) :
     (calciumPdmpSystem p).drift u x 1 = calciumDrift₂ p (u 0) (u 1) (x 0) := by
+  let _ := p.gamma
   dsimp only [calciumPdmpSystem]
   simp only [Fin.one_eq_zero_iff, Nat.succ_ne_self, ite_false,
     calciumBoxClamp_eq_self hx0 hx1, calciumBoxClamp_eq_self hu₁0 hu₁B,
     calciumBoxClamp_eq_self hu₂0 hu₂B]
 
-/-- **Differential conservation law (Equation (46) of Section 3.1)**: along any solution
+/-- **Differential conservation law (Section 3.1,
+`Large-Deviations-Calcium-Channels-Final--3.tex:617-619`)**: along any solution
 $(u_1(t), u_2(t))$ of $\dot{u}_1 = A^1(u, x)$, $\dot{u}_2 = A^2(u, x)$,
 $\frac{d}{dt}(\gamma u_1(t) + u_2(t)) = 0$ and $\gamma u_1(t) + u_2(t) = \gamma u_1(0) + u_2(0)$. -/
 theorem calcium_conservation_law (p : CalciumParams) {u₁ u₂ x : ℝ → ℝ} {T : ℝ}
@@ -600,8 +606,8 @@ structure IsCalciumSteadyState (p : CalciumParams) (xStar u₁Star u₂Star : �
 
 /-- Equilibrium open-channel fraction $x^*(u_1) = \frac{\alpha_1 u_1}{\alpha_{-1} + \alpha_1 u_1}$
 solving $\lambda_2(u_1, x) = \lambda_1(x)$. -/
-def calciumEquilibriumOpen (p : CalciumParams) (u₁ : ℝ) : ℝ :=
-  p.alpha_pos * u₁ / (p.alpha_neg + p.alpha_pos * u₁)
+@[expose] def calciumEquilibriumOpen (p : CalciumParams) (u₁ : ℝ) : ℝ :=
+  p.alphaPos * u₁ / (p.alphaNeg + p.alphaPos * u₁)
 
 /-- **Existence of a mean-field steady state $(x^*, u_1^*, u_2^*)$** (Section 3.1.1): for every
 `CalciumParams`, there exists an equilibrium triple $(x^*, u_1^*, u_2^*)$ in the physical
@@ -613,16 +619,16 @@ theorem exists_calcium_steadyState (p : CalciumParams) :
   let g : ℝ → ℝ := fun u₁ ↦
     calciumDrift₁ p u₁ (p.totalCalcium - p.gamma * u₁) (calciumEquilibriumOpen p u₁)
   have hg_cont : ContinuousOn g (Set.Icc 0 uMax) := by
-    have hden_ne : ∀ u₁ ∈ Set.Icc (0 : ℝ) uMax, p.alpha_neg + p.alpha_pos * u₁ ≠ 0 :=
-      fun u₁ hu₁ ↦ by linarith [p.alpha_neg_pos, mul_nonneg p.alpha_pos_pos.le hu₁.1]
-    have hserca_ne : ∀ u₁ ∈ Set.Icc (0 : ℝ) uMax, p.K_s ^ 2 + u₁ ^ 2 ≠ 0 :=
-      fun _ _ ↦ by positivity [p.K_s_pos]
+    have hden_ne : ∀ u₁ ∈ Set.Icc (0 : ℝ) uMax, p.alphaNeg + p.alphaPos * u₁ ≠ 0 :=
+      fun u₁ hu₁ ↦ by linarith [p.alphaNeg_pos, mul_nonneg p.alphaPos_pos.le hu₁.1]
+    have hserca_ne : ∀ u₁ ∈ Set.Icc (0 : ℝ) uMax, p.ks ^ 2 + u₁ ^ 2 ≠ 0 :=
+      fun _ _ ↦ by positivity [p.ks_pos]
     dsimp only [g, calciumDrift₁, sercaFlux, leakFlux, calciumEquilibriumOpen]
     fun_prop (disch := assumption)
   have hg0 : 0 ≤ g 0 := by
     dsimp only [g, calciumDrift₁, sercaFlux, leakFlux, calciumEquilibriumOpen]
     simp only [mul_zero, zero_div, sub_zero, zero_pow (by norm_num : 2 ≠ 0)]
-    linarith [mul_nonneg p.k_leak_pos.le p.totalCalcium_pos.le]
+    linarith [mul_nonneg p.kLeak_pos.le p.totalCalcium_pos.le]
   have hguMax : g uMax ≤ 0 := by
     have hbal : p.totalCalcium - p.gamma * uMax - uMax = 0 := by
       dsimp only [uMax]; field_simp [(show p.gamma + 1 ≠ 0 by linarith [p.gamma_pos])]; ring
@@ -632,8 +638,8 @@ theorem exists_calcium_steadyState (p : CalciumParams) :
   obtain ⟨u₁Star, hu₁_mem, hu₁_root⟩ := intermediate_value_Icc' huMax_pos.le hg_cont ⟨hguMax, hg0⟩
   let xStar : ℝ := calciumEquilibriumOpen p u₁Star
   let u₂Star : ℝ := p.totalCalcium - p.gamma * u₁Star
-  have hden_pos : 0 < p.alpha_neg + p.alpha_pos * u₁Star := by
-    linarith [p.alpha_neg_pos, mul_nonneg p.alpha_pos_pos.le hu₁_mem.1]
+  have hden_pos : 0 < p.alphaNeg + p.alphaPos * u₁Star := by
+    linarith [p.alphaNeg_pos, mul_nonneg p.alphaPos_pos.le hu₁_mem.1]
   have hu₂_nonneg : 0 ≤ u₂Star := by
     have := (le_div_iff₀ (by linarith [p.gamma_pos])).mp hu₁_mem.2
     dsimp only [u₂Star]; linarith [hu₁_mem.1]
@@ -645,9 +651,9 @@ theorem exists_calcium_steadyState (p : CalciumParams) :
     have hc := calcium_drift_conservation p u₁Star u₂Star xStar
     rw [hdrift₁, mul_zero, zero_add] at hc; exact hc
   exact ⟨xStar, u₁Star, u₂Star,
-    ⟨div_nonneg (mul_nonneg p.alpha_pos_pos.le hu₁_mem.1) hden_pos.le,
+    ⟨div_nonneg (mul_nonneg p.alphaPos_pos.le hu₁_mem.1) hden_pos.le,
      by dsimp only [xStar,
-       calciumEquilibriumOpen]; rw [div_le_one hden_pos]; linarith [p.alpha_neg_pos],
+       calciumEquilibriumOpen]; rw [div_le_one hden_pos]; linarith [p.alphaNeg_pos],
      hu₁_mem.1, hu₂_nonneg, by dsimp [u₂Star]; ring, hrate, hu₁_root, hdrift₂⟩⟩
 
 private lemma steadyState_reduced_coords {p : CalciumParams} {xStar u₁Star u₂Star : ℝ}
@@ -657,8 +663,8 @@ private lemma steadyState_reduced_coords {p : CalciumParams} {xStar u₁Star u�
     u₁Star ≤ p.totalCalcium / (p.gamma + 1) ∧
     calciumDrift₁ p u₁Star (p.totalCalcium - p.gamma * u₁Star)
       (calciumEquilibriumOpen p u₁Star) = 0 := by
-  have hden_pos : 0 < p.alpha_neg + p.alpha_pos * u₁Star := by
-    linarith [p.alpha_neg_pos, mul_nonneg p.alpha_pos_pos.le h.u₁_nonneg]
+  have hden_pos : 0 < p.alphaNeg + p.alphaPos * u₁Star := by
+    linarith [p.alphaNeg_pos, mul_nonneg p.alphaPos_pos.le h.u₁_nonneg]
   have hx_eq : xStar = calciumEquilibriumOpen p u₁Star := by
     have hb := h.rate_balance; dsimp only [calciumRate₂, calciumRate₁] at hb
     dsimp only [calciumEquilibriumOpen]; rw [eq_div_iff hden_pos.ne']; linarith
@@ -667,13 +673,13 @@ private lemma steadyState_reduced_coords {p : CalciumParams} {xStar u₁Star u�
     rw [le_div_iff₀ (by linarith [p.gamma_pos])]
     have hd1_raw := h.drift₁_zero; dsimp only [calciumDrift₁, leakFlux] at hd1_raw
     have hserca := sercaFlux_nonneg p u₁Star
-    have hcond_pos : 0 < p.k_f * xStar + p.k_leak := by
-      linarith [p.k_leak_pos, mul_nonneg p.k_f_pos.le h.x_nonneg]
+    have hcond_pos : 0 < p.kf * xStar + p.kLeak := by
+      linarith [p.kLeak_pos, mul_nonneg p.kf_pos.le h.x_nonneg]
     nlinarith [h.conserved]
   exact ⟨hx_eq, hu₂_eq, hu₁_le, by rw [← hx_eq, ← hu₂_eq]; exact h.drift₁_zero⟩
 
 private lemma calciumSteadyReduced_antiMono {p : CalciumParams}
-    (huniq : p.k_f * p.alpha_pos * p.totalCalcium < p.alpha_neg * p.k_leak * (p.gamma + 1))
+    (huniq : p.kf * p.alphaPos * p.totalCalcium < p.alphaNeg * p.kLeak * (p.gamma + 1))
     {u₁ v₁ : ℝ} (hu0 : 0 ≤ u₁) (huv : u₁ < v₁) (hvMax : v₁ ≤ p.totalCalcium / (p.gamma + 1)) :
     calciumDrift₁ p v₁ (p.totalCalcium - p.gamma * v₁) (calciumEquilibriumOpen p v₁) <
       calciumDrift₁ p u₁ (p.totalCalcium - p.gamma * u₁) (calciumEquilibriumOpen p u₁) := by
@@ -682,60 +688,60 @@ private lemma calciumSteadyReduced_antiMono {p : CalciumParams}
     have := (le_div_iff₀ (by linarith [p.gamma_pos])).mp hvMax; linarith
   have hu_le : (p.gamma + 1) * u₁ ≤ p.totalCalcium := by nlinarith [p.gamma_pos]
   have hserca_le : sercaFlux p u₁ ≤ sercaFlux p v₁ := sercaFlux_mono hu0 huv.le
-  have hden_u : 0 < p.alpha_neg + p.alpha_pos * u₁ := by
-    linarith [p.alpha_neg_pos, mul_nonneg p.alpha_pos_pos.le hu0]
-  have hden_v : 0 < p.alpha_neg + p.alpha_pos * v₁ := by
-    linarith [p.alpha_neg_pos, mul_nonneg p.alpha_pos_pos.le (hu0.trans huv.le)]
+  have hden_u : 0 < p.alphaNeg + p.alphaPos * u₁ := by
+    linarith [p.alphaNeg_pos, mul_nonneg p.alphaPos_pos.le hu0]
+  have hden_v : 0 < p.alphaNeg + p.alphaPos * v₁ := by
+    linarith [p.alphaNeg_pos, mul_nonneg p.alphaPos_pos.le (hu0.trans huv.le)]
   let xu := calciumEquilibriumOpen p u₁; let xv := calciumEquilibriumOpen p v₁
-  have hxv_nn : 0 ≤ xv := div_nonneg (mul_nonneg p.alpha_pos_pos.le (hu0.trans huv.le)) hden_v.le
-  have hxdiff : xv - xu ≤ (p.alpha_pos / p.alpha_neg) * (v₁ - u₁) := by
+  have hxv_nn : 0 ≤ xv := div_nonneg (mul_nonneg p.alphaPos_pos.le (hu0.trans huv.le)) hden_v.le
+  have hxdiff : xv - xu ≤ (p.alphaPos / p.alphaNeg) * (v₁ - u₁) := by
     dsimp only [xv, xu, calciumEquilibriumOpen]
-    rw [show p.alpha_pos * v₁ / (p.alpha_neg + p.alpha_pos * v₁) -
-        p.alpha_pos * u₁ / (p.alpha_neg + p.alpha_pos * u₁) =
-        (p.alpha_pos * p.alpha_neg * (v₁ - u₁)) /
-          ((p.alpha_neg + p.alpha_pos * v₁) * (p.alpha_neg + p.alpha_pos * u₁)) by
+    rw [show p.alphaPos * v₁ / (p.alphaNeg + p.alphaPos * v₁) -
+        p.alphaPos * u₁ / (p.alphaNeg + p.alphaPos * u₁) =
+        (p.alphaPos * p.alphaNeg * (v₁ - u₁)) /
+          ((p.alphaNeg + p.alphaPos * v₁) * (p.alphaNeg + p.alphaPos * u₁)) by
       field_simp [hden_v.ne', hden_u.ne']; ring]
-    have hden_ge : p.alpha_neg ^ 2 ≤
-        (p.alpha_neg + p.alpha_pos * v₁) * (p.alpha_neg + p.alpha_pos * u₁) := by
+    have hden_ge : p.alphaNeg ^ 2 ≤
+        (p.alphaNeg + p.alphaPos * v₁) * (p.alphaNeg + p.alphaPos * u₁) := by
       have hv0 : 0 ≤ v₁ := hu0.trans huv.le
-      have hnn : 0 ≤ p.alpha_neg * p.alpha_pos * (v₁ + u₁) + p.alpha_pos ^ 2 * v₁ * u₁ := by
-        positivity [p.alpha_neg_pos, p.alpha_pos_pos, hu0, hv0]
-      linarith [show (p.alpha_neg + p.alpha_pos * v₁) * (p.alpha_neg + p.alpha_pos * u₁) -
-        p.alpha_neg ^ 2 = p.alpha_neg * p.alpha_pos * (v₁ + u₁) + p.alpha_pos ^ 2 * v₁ * u₁ by ring]
-    calc _ ≤ (p.alpha_pos * p.alpha_neg * (v₁ - u₁)) / p.alpha_neg ^ 2 :=
-          div_le_div₀ (by positivity [p.alpha_pos_pos, p.alpha_neg_pos]) le_rfl
-            (sq_pos_of_pos p.alpha_neg_pos) hden_ge
-      _ = (p.alpha_pos / p.alpha_neg) * (v₁ - u₁) := by field_simp [p.alpha_neg_pos.ne']
-  have hterm_kf : p.k_f * xv * ((p.totalCalcium - p.gamma * v₁) - v₁) ≤
-      p.k_f * xu * ((p.totalCalcium - p.gamma * u₁) - u₁) +
-        (p.k_f * p.alpha_pos * p.totalCalcium / p.alpha_neg) * (v₁ - u₁) := by
+      have hnn : 0 ≤ p.alphaNeg * p.alphaPos * (v₁ + u₁) + p.alphaPos ^ 2 * v₁ * u₁ := by
+        positivity [p.alphaNeg_pos, p.alphaPos_pos, hu0, hv0]
+      linarith [show (p.alphaNeg + p.alphaPos * v₁) * (p.alphaNeg + p.alphaPos * u₁) -
+        p.alphaNeg ^ 2 = p.alphaNeg * p.alphaPos * (v₁ + u₁) + p.alphaPos ^ 2 * v₁ * u₁ by ring]
+    calc _ ≤ (p.alphaPos * p.alphaNeg * (v₁ - u₁)) / p.alphaNeg ^ 2 :=
+          div_le_div₀ (by positivity [p.alphaPos_pos, p.alphaNeg_pos]) le_rfl
+            (sq_pos_of_pos p.alphaNeg_pos) hden_ge
+      _ = (p.alphaPos / p.alphaNeg) * (v₁ - u₁) := by field_simp [p.alphaNeg_pos.ne']
+  have hterm_kf : p.kf * xv * ((p.totalCalcium - p.gamma * v₁) - v₁) ≤
+      p.kf * xu * ((p.totalCalcium - p.gamma * u₁) - u₁) +
+        (p.kf * p.alphaPos * p.totalCalcium / p.alphaNeg) * (v₁ - u₁) := by
     have hΔu_nn : 0 ≤ p.totalCalcium - (p.gamma + 1) * u₁ := by linarith
     have hΔu_le : p.totalCalcium - (p.gamma + 1) * u₁ ≤ p.totalCalcium := by nlinarith [p.gamma_pos]
-    have h1 : 0 ≤ p.k_f * xv * (p.gamma + 1) * (v₁ - u₁) := by
-      positivity [p.k_f_pos, hxv_nn, p.gamma_pos, hdiff_pos]
-    have h2 : p.k_f * (xv - xu) * (p.totalCalcium - (p.gamma + 1) * u₁) ≤
-        (p.k_f * p.alpha_pos * p.totalCalcium / p.alpha_neg) * (v₁ - u₁) := by
-      have hk : 0 ≤ p.k_f := p.k_f_pos.le
-      have hα : 0 ≤ p.alpha_pos / p.alpha_neg * (v₁ - u₁) := by
-        positivity [p.alpha_pos_pos, p.alpha_neg_pos, hdiff_pos]
-      calc _ ≤ p.k_f * ((p.alpha_pos / p.alpha_neg) * (v₁ - u₁)) * p.totalCalcium := by gcongr
-        _ = (p.k_f * p.alpha_pos * p.totalCalcium / p.alpha_neg) * (v₁ - u₁) := by ring
-    linarith [show p.k_f * xu * ((p.totalCalcium - p.gamma * u₁) - u₁) -
-      p.k_f * xv * ((p.totalCalcium - p.gamma * v₁) - v₁) =
-      p.k_f * xv * (p.gamma + 1) * (v₁ - u₁) -
-        p.k_f * (xv - xu) * (p.totalCalcium - (p.gamma + 1) * u₁) by ring]
+    have h1 : 0 ≤ p.kf * xv * (p.gamma + 1) * (v₁ - u₁) := by
+      positivity [p.kf_pos, hxv_nn, p.gamma_pos, hdiff_pos]
+    have h2 : p.kf * (xv - xu) * (p.totalCalcium - (p.gamma + 1) * u₁) ≤
+        (p.kf * p.alphaPos * p.totalCalcium / p.alphaNeg) * (v₁ - u₁) := by
+      have hk : 0 ≤ p.kf := p.kf_pos.le
+      have hα : 0 ≤ p.alphaPos / p.alphaNeg * (v₁ - u₁) := by
+        positivity [p.alphaPos_pos, p.alphaNeg_pos, hdiff_pos]
+      calc _ ≤ p.kf * ((p.alphaPos / p.alphaNeg) * (v₁ - u₁)) * p.totalCalcium := by gcongr
+        _ = (p.kf * p.alphaPos * p.totalCalcium / p.alphaNeg) * (v₁ - u₁) := by ring
+    linarith [show p.kf * xu * ((p.totalCalcium - p.gamma * u₁) - u₁) -
+      p.kf * xv * ((p.totalCalcium - p.gamma * v₁) - v₁) =
+      p.kf * xv * (p.gamma + 1) * (v₁ - u₁) -
+        p.kf * (xv - xu) * (p.totalCalcium - (p.gamma + 1) * u₁) by ring]
   have hleak_diff : leakFlux p u₁ (p.totalCalcium - p.gamma * u₁) -
-      leakFlux p v₁ (p.totalCalcium - p.gamma * v₁) = p.k_leak * (p.gamma + 1) * (v₁ - u₁) := by
+      leakFlux p v₁ (p.totalCalcium - p.gamma * v₁) = p.kLeak * (p.gamma + 1) * (v₁ - u₁) := by
     dsimp only [leakFlux]; ring
-  have hrate_gap : p.k_f * p.alpha_pos * p.totalCalcium / p.alpha_neg <
-      p.k_leak * (p.gamma + 1) := (div_lt_iff₀ p.alpha_neg_pos).mpr (by linarith)
+  have hrate_gap : p.kf * p.alphaPos * p.totalCalcium / p.alphaNeg <
+      p.kLeak * (p.gamma + 1) := (div_lt_iff₀ p.alphaNeg_pos).mpr (by linarith)
   dsimp only [calciumDrift₁]; nlinarith
 
 /-- **Uniqueness of the mean-field steady state $(x^*, u_1^*, u_2^*)$** (Section 3.1.1):
 whenever $\frac{k_f \alpha_1 C_0}{\alpha_{-1}} < k_{\mathrm{leak}}(\gamma + 1)$, any two
 physical steady states coincide. -/
 theorem unique_calcium_steadyState (p : CalciumParams)
-    (huniq : p.k_f * p.alpha_pos * p.totalCalcium < p.alpha_neg * p.k_leak * (p.gamma + 1))
+    (huniq : p.kf * p.alphaPos * p.totalCalcium < p.alphaNeg * p.kLeak * (p.gamma + 1))
     {x₁ u₁ a₂ x₂ v₁ b₂ : ℝ}
     (h₁ : IsCalciumSteadyState p x₁ u₁ a₂) (h₂ : IsCalciumSteadyState p x₂ v₁ b₂) :
     x₁ = x₂ ∧ u₁ = v₁ ∧ a₂ = b₂ := by
@@ -751,7 +757,7 @@ theorem unique_calcium_steadyState (p : CalciumParams)
 /-- **Existence and uniqueness of the mean-field steady state $(x^*, u_1^*, u_2^*)$**
 (Section 3.1.1). -/
 theorem existsUnique_calcium_steadyState (p : CalciumParams)
-    (huniq : p.k_f * p.alpha_pos * p.totalCalcium < p.alpha_neg * p.k_leak * (p.gamma + 1)) :
+    (huniq : p.kf * p.alphaPos * p.totalCalcium < p.alphaNeg * p.kLeak * (p.gamma + 1)) :
     ∃! s : ℝ × ℝ × ℝ, IsCalciumSteadyState p s.1 s.2.1 s.2.2 := by
   obtain ⟨xStar, u₁Star, u₂Star, hs⟩ := exists_calcium_steadyState p
   refine ⟨(xStar, u₁Star, u₂Star), hs, fun ⟨_, _, _⟩ hs' ↦ ?_⟩
@@ -762,17 +768,17 @@ theorem existsUnique_calcium_steadyState (p : CalciumParams)
 `existsUnique_calcium_steadyState` (complementing the bistable `standardCalciumParams`). -/
 theorem exists_calciumParams_unique_steadyState :
     ∃ p : CalciumParams,
-      p.k_f * p.alpha_pos * p.totalCalcium < p.alpha_neg * p.k_leak * (p.gamma + 1) ∧
+      p.kf * p.alphaPos * p.totalCalcium < p.alphaNeg * p.kLeak * (p.gamma + 1) ∧
       ∃! s : ℝ × ℝ × ℝ, IsCalciumSteadyState p s.1 s.2.1 s.2.2 := by
   let p : CalciumParams :=
-    { k_f := 1, gamma := 1, V_s := 1, K_s := 1, k_leak := 1, alpha_pos := 1, alpha_neg := 2,
+    { kf := 1, gamma := 1, vs := 1, ks := 1, kLeak := 1, alphaPos := 1, alphaNeg := 2,
       totalCalcium := 2, initOpen := 1 / 2, initCyto := 1 / 2, initER := 3 / 2,
-      k_f_pos := by norm_num, gamma_pos := by norm_num, V_s_pos := by norm_num,
-      K_s_pos := by norm_num, k_leak_pos := by norm_num, alpha_pos_pos := by norm_num,
-      alpha_neg_pos := by norm_num, totalCalcium_pos := by norm_num, initOpen_nonneg := by norm_num,
+      kf_pos := by norm_num, gamma_pos := by norm_num, vs_pos := by norm_num,
+      ks_pos := by norm_num, kLeak_pos := by norm_num, alphaPos_pos := by norm_num,
+      alphaNeg_pos := by norm_num, totalCalcium_pos := by norm_num, initOpen_nonneg := by norm_num,
       initOpen_le_one := by norm_num, initCyto_nonneg := by norm_num, initER_nonneg := by norm_num,
       init_conservation := by norm_num }
-  have huniq : p.k_f * p.alpha_pos * p.totalCalcium < p.alpha_neg * p.k_leak * (p.gamma + 1) := by
+  have huniq : p.kf * p.alphaPos * p.totalCalcium < p.alphaNeg * p.kLeak * (p.gamma + 1) := by
     dsimp only [p]; norm_num
   exact ⟨p, huniq, existsUnique_calcium_steadyState p huniq⟩
 
@@ -780,7 +786,7 @@ theorem exists_calciumParams_unique_steadyState :
 
 /-- Optimal reverse reaction flux $\dot{z}_1 = \frac{-\dot{x} + \sqrt{\dot{x}^2 + 4\lambda_1
 \lambda_2}}{2}$ solving $\dot{z}_1(\dot{x} + \dot{z}_1) = \lambda_1 \lambda_2$. -/
-def calciumOptimalFluxOne (xdot lam₁ lam₂ : ℝ) : ℝ :=
+@[expose] def calciumOptimalFluxOne (xdot lam₁ lam₂ : ℝ) : ℝ :=
   (-xdot + Real.sqrt (xdot ^ 2 + 4 * lam₁ * lam₂)) / 2
 
 /-- Definitional unfolding of `calciumOptimalFluxOne`. -/
@@ -813,7 +819,7 @@ theorem two_mul_calciumOptimalFluxOne_add_eq_sqrt (xdot lam₁ lam₂ : ℝ) :
   rw [calciumOptimalFluxOne]; ring
 
 /-- Quadratic optimality identity $\dot{z}_1(\dot{x} + \dot{z}_1) = \lambda_1 \lambda_2$
-(Equation (52) of Section 3.1.2). -/
+(Eq. (94) of Section 3.1.2). -/
 theorem calciumOptimalFluxOne_quadratic {xdot lam₁ lam₂ : ℝ} (h₁ : 0 ≤ lam₁) (h₂ : 0 ≤ lam₂) :
     calciumOptimalFluxOne xdot lam₁ lam₂ * (xdot + calciumOptimalFluxOne xdot lam₁ lam₂) =
       lam₁ * lam₂ := by
@@ -825,8 +831,8 @@ theorem calciumOptimalFluxOne_quadratic {xdot lam₁ lam₂ : ℝ} (h₁ : 0 ≤
 
 /-- Closed-form contracted Lagrangian $\hat{L}(\dot{x}, \lambda_1, \lambda_2) =
 \ell(\dot{z}_1 / \lambda_1)\lambda_1 + \ell((\dot{x} + \dot{z}_1) / \lambda_2)\lambda_2$
-(Equation (51) of Section 3.1.2). -/
-def calciumContractedLagrangian (xdot lam₁ lam₂ : ℝ) : ℝ :=
+(Eq. (93) of Section 3.1.2). -/
+@[expose] def calciumContractedLagrangian (xdot lam₁ lam₂ : ℝ) : ℝ :=
   let z₁dot := calciumOptimalFluxOne xdot lam₁ lam₂
   reactionCost lam₁ z₁dot + reactionCost lam₂ (xdot + z₁dot)
 
@@ -842,8 +848,8 @@ private lemma reactionCost_sub_tangent {lam z q : ℝ} (hlam : 0 < lam) (hz : 0 
       Real.log_div hq_pos.ne' hz.ne']
     field_simp [hlam.ne', hz.ne']; ring
 
-/-- **Optimality of $\dot{z}_1$ on the stoichiometric fiber $q_2 - q_1 = \dot{x}$** (Section 3.1.2
-Lemma 1): for $\lambda_1, \lambda_2 > 0$, `calciumContractedLagrangian xdot lam₁ lam₂` is the
+/-- **Optimality of $\dot{z}_1$ on the stoichiometric fiber $q_2 - q_1 = \dot{x}$** (Section 3.1.2,
+Lemma 3.1): for $\lambda_1, \lambda_2 > 0$, `calciumContractedLagrangian xdot lam₁ lam₂` is the
 exact minimum of $\ell(q_1/\lambda_1)\lambda_1 + \ell(q_2/\lambda_2)\lambda_2$ over all
 $q_1, q_2 \ge 0$ with $q_2 - q_1 = \dot{x}$. -/
 theorem calciumContractedLagrangian_eq_inf {xdot lam₁ lam₂ : ℝ}
@@ -881,9 +887,9 @@ theorem contractedLagrangian_calciumPdmpSystem (p : CalciumParams) (xdot : ℝ)
     (hx0 : 0 < x 0) (hx1 : x 0 < 1) (hu0 : 0 < u 0) (huB : u 0 ≤ calciumStateBoxBound p) :
     contractedLagrangian (calciumPdmpSystem p) (fun _ ↦ xdot) x u =
       calciumContractedLagrangian xdot (calciumRate₁ p (x 0)) (calciumRate₂ p (u 0) (x 0)) := by
-  have h₁ : 0 < calciumRate₁ p (x 0) := mul_pos p.alpha_neg_pos hx0
+  have h₁ : 0 < calciumRate₁ p (x 0) := mul_pos p.alphaNeg_pos hx0
   have h₂ : 0 < calciumRate₂ p (u 0) (x 0) :=
-    mul_pos (mul_pos p.alpha_pos_pos hu0) (sub_pos.mpr hx1)
+    mul_pos (mul_pos p.alphaPos_pos hu0) (sub_pos.mpr hx1)
   have hr0 := calciumPdmpSystem_rate_zero p (u := u) hx0.le hx1.le
   have hr1 := calciumPdmpSystem_rate_one p hx0.le hx1.le hu0.le huB
   have hs0 : (calciumPdmpSystem p).stoich 0 0 = -1 := rfl
@@ -909,7 +915,7 @@ theorem contractedLagrangian_calciumPdmpSystem (p : CalciumParams) (xdot : ℝ)
   exact (calciumContractedLagrangian_eq_inf h₁ h₂).csInf_eq
 
 /-- First derivative $\frac{\partial \dot{z}_1}{\partial \dot{x}} =
--\frac{\dot{z}_1}{2\dot{z}_1 + \dot{x}}$ (Equation (57) of Section 3.1.2). -/
+-\frac{\dot{z}_1}{2\dot{z}_1 + \dot{x}}$ (Eq. (101) of Section 3.1.2). -/
 theorem hasDerivAt_calciumOptimalFluxOne (xdot : ℝ) {lam₁ lam₂ : ℝ}
     (h₁ : 0 < lam₁) (h₂ : 0 < lam₂) :
     HasDerivAt (fun v : ℝ ↦ calciumOptimalFluxOne v lam₁ lam₂)
@@ -929,7 +935,7 @@ theorem hasDerivAt_calciumOptimalFluxOne (xdot : ℝ) {lam₁ lam₂ : ℝ}
   rw [hval] at hfull; exact hfull
 
 /-- First derivative $\frac{\partial \hat{L}}{\partial \dot{x}} =
-\log\big(\frac{\dot{x} + \dot{z}_1}{\lambda_2}\big)$ (Equation (56) of Section 3.1.2). -/
+\log\big(\frac{\dot{x} + \dot{z}_1}{\lambda_2}\big)$ (Eq. (100) of Section 3.1.2). -/
 theorem hasDerivAt_calciumContractedLagrangian_vel (xdot : ℝ) {lam₁ lam₂ : ℝ}
     (h₁ : 0 < lam₁) (h₂ : 0 < lam₂) :
     HasDerivAt (fun v : ℝ ↦ calciumContractedLagrangian v lam₁ lam₂)
@@ -956,7 +962,7 @@ theorem hasDerivAt_calciumContractedLagrangian_vel (xdot : ℝ) {lam₁ lam₂ :
 
 /-- Second derivative $\frac{\partial^2 \dot{z}_1}{\partial \dot{x}^2} =
 \frac{\dot{z}_1}{(2\dot{z}_1 + \dot{x})^2}\big(1 + \frac{\dot{x}}{2\dot{z}_1 + \dot{x}}\big)$
-(Equation (59) of Section 3.1.2). -/
+(Eq. (103) of Section 3.1.2). -/
 theorem hasDerivAt_deriv_calciumOptimalFluxOne (xdot : ℝ) {lam₁ lam₂ : ℝ}
     (h₁ : 0 < lam₁) (h₂ : 0 < lam₂) :
     HasDerivAt (fun v : ℝ ↦ deriv (fun w ↦ calciumOptimalFluxOne w lam₁ lam₂) v)
@@ -984,7 +990,7 @@ theorem hasDerivAt_deriv_calciumOptimalFluxOne (xdot : ℝ) {lam₁ lam₂ : ℝ
 
 /-- **Repaired second derivative $\frac{\partial^2 \hat{L}}{\partial \dot{x}^2} =
 \frac{1}{\dot{x} + \dot{z}_1}\big(1 + \frac{\partial \dot{z}_1}{\partial \dot{x}}\big) =
-\frac{1}{2\dot{z}_1 + \dot{x}}$** (Section 3.1.2 third Lemma, repairing the spurious $\lambda_1$
+\frac{1}{2\dot{z}_1 + \dot{x}}$** (Section 3.1.2, Lemma 3.3, repairing the spurious $\lambda_1$
 numerator factor in the printed formula). -/
 theorem hasDerivAt_deriv_calciumContractedLagrangian_vel (xdot : ℝ) {lam₁ lam₂ : ℝ}
     (h₁ : 0 < lam₁) (h₂ : 0 < lam₂) :
@@ -1007,7 +1013,7 @@ theorem hasDerivAt_deriv_calciumContractedLagrangian_vel (xdot : ℝ) {lam₁ la
 
 /-- Mixed partial derivative identity for
 $\frac{\partial}{\partial \theta}\frac{\partial \hat{L}}{\partial \dot{x}}$ with respect to any
-parameter $\theta \in \{x, u_1, u_2\}$ (Equations (61)–(62) of Section 3.1.2):
+parameter $\theta \in \{x, u_1, u_2\}$ (Eqs. (105)–(106) of Section 3.1.2):
 $\frac{\partial^2 \hat{L}}{\partial \dot{x} \partial \theta} =
 -\frac{\partial \lambda_1}{\partial \theta}\frac{1}{\lambda_1}
 \frac{\partial \dot{z}_1}{\partial \dot{x}} -
@@ -1099,7 +1105,7 @@ private lemma hasDerivAt_calciumContractedLagrangian_param (xdot : ℝ)
       (2 * calciumOptimalFluxOne xdot (lam₁ θ) (lam₂ θ) + xdot)) * hlog
 
 /-- **Mixed partial derivative $\frac{\partial}{\partial \theta}
-\frac{\partial \hat{L}}{\partial \dot{x}}$** (Equations (61)–(62) of Section 3.1.2):
+\frac{\partial \hat{L}}{\partial \dot{x}}$** (Eqs. (105)–(106) of Section 3.1.2):
 for smoothly varying positive rates $\lambda_1(\theta), \lambda_2(\theta) > 0$,
 $\frac{d}{d\theta}\frac{\partial \hat{L}}{\partial \dot{x}}(\dot{x}, \lambda_1(\theta),
 \lambda_2(\theta)) = -\frac{\lambda_1'}{\lambda_1}\frac{\partial \dot{z}_1}{\partial \dot{x}} -
@@ -1131,7 +1137,7 @@ theorem hasDerivAt_deriv_calciumContractedLagrangian_param (xdot : ℝ)
 /-! ### 4. Optimal First-Hitting-Time Trajectory Boundary Value Problem (Section 3.1.3) -/
 
 /-- Admissible smooth trajectory family $\mathcal{A}$ on $[0, T]$ for the calcium wave
-first-hitting-time problem (Equations (63)–(67) of Section 3.1.3):
+first-hitting-time problem (Eq. (108), Section 3.1.3):
 $x(0) = x^*$, $x(T) = \hat{x}$, $u(0) = u^*$, and $\dot{u}(t) = A(u(t), x(t))$. -/
 structure CalciumOptimalAdmissible (p : CalciumParams) (T xStar xHat u₁Star u₂Star : ℝ)
     (x u₁ u₂ : ℝ → ℝ) : Prop where
@@ -1145,7 +1151,7 @@ structure CalciumOptimalAdmissible (p : CalciumParams) (T xStar xHat u₁Star u�
 /-- Shooting boundary value problem on $[0, T]$ comprising the admissible path constraints,
 the reduced Euler-Lagrange ODEs for $x(t)$ and the Lagrange multipliers $(\eta^1(t), \eta^2(t))$,
 and the terminal transversality conditions $\eta^1(T) = 0$ and $\eta^2(T) = 0$
-(Equations (54)–(55) and (63)–(69) of Section 3.1.2–3.1.3). -/
+(Eqs. (96)–(99) and (108)–(111) of Section 3.1.2–3.1.3). -/
 structure CalciumShootingBVP (p : CalciumParams) (T xStar xHat u₁Star u₂Star : ℝ)
     (x u₁ u₂ η₁ η₂ etadot₁ etadot₂
       dLhat_dx dLhat_du₁ dLhat_du₂ d_dt_dLhat_dxdot
@@ -1188,14 +1194,18 @@ theorem calciumShootingBVP_of_reducedEulerLagrangeSystem (p : CalciumParams)
       (fun t ↦ u t 1) (fun t ↦ η t 0) (fun t ↦ η t 1) (fun t ↦ etadot t 0) (fun t ↦ etadot t 1)
       (fun t ↦ dLhat_dx t 0) (fun t ↦ dLhat_du t 0) (fun t ↦ dLhat_du t 1)
       (fun t ↦ d_dt_dLhat_dxdot t 0) (fun t ↦ dA_dx t 0 0) (fun t ↦ dA_dx t 1 0)
-      (fun t ↦ dA_du t 0 0) (fun t ↦ dA_du t 1 0) (fun t ↦ dA_du t 0 1) (fun t ↦ dA_du t 1 1) where
-  toCalciumOptimalAdmissible := hadm
-  x_el_ode t ht := by
-    have h := hrel.conc_euler_lagrange t ht 0; rw [Fin.sum_univ_two] at h; linarith
-  eta₁_ode t ht := by have h := hrel.adjoint_ode t ht 0; rw [Fin.sum_univ_two] at h; linarith
-  eta₂_ode t ht := by have h := hrel.adjoint_ode t ht 1; rw [Fin.sum_univ_two] at h; linarith
-  eta₁_terminal := hrel.adjoint_terminal 0
-  eta₂_terminal := hrel.adjoint_terminal 1
+      (fun t ↦ dA_du t 0 0) (fun t ↦ dA_du t 1 0) (fun t ↦ dA_du t 0 1) (fun t ↦ dA_du t 1 1) := by
+  let _ := p.kf
+  exact
+    { toCalciumOptimalAdmissible := hadm
+      x_el_ode := fun t ht ↦ by
+        have h := hrel.conc_euler_lagrange t ht 0; rw [Fin.sum_univ_two] at h; linarith
+      eta₁_ode := fun t ht ↦ by
+        have h := hrel.adjoint_ode t ht 0; rw [Fin.sum_univ_two] at h; linarith
+      eta₂_ode := fun t ht ↦ by
+        have h := hrel.adjoint_ode t ht 1; rw [Fin.sum_univ_two] at h; linarith
+      eta₁_terminal := hrel.adjoint_terminal 0
+      eta₂_terminal := hrel.adjoint_terminal 1 }
 
 private lemma hasDerivAt_calciumDrift_pair (p : CalciumParams) {u₁ u₂ x : ℝ → ℝ} {a d₁ : ℝ}
     (hd1 : HasDerivAt (fun r ↦ calciumDrift₁ p (u₁ r) (u₂ r) (x r)) d₁ a)
@@ -1255,14 +1265,14 @@ theorem exists_nonvacuous_calciumShootingBVP :
       have hd1 := hss.drift₁_zero
       rw [calciumDrift₁, sercaFlux, leakFlux, hx0, ← h0, hu2] at hd1
       simp only [mul_zero, zero_mul, sub_zero, zero_pow (by norm_num : 2 ≠ 0), zero_div] at hd1
-      linarith [mul_pos p.k_leak_pos p.totalCalcium_pos]
+      linarith [mul_pos p.kLeak_pos p.totalCalcium_pos]
     · exact hpos
-  have hden_pos : 0 < p.alpha_neg + p.alpha_pos * u₁Star := by
-    linarith [p.alpha_neg_pos, mul_pos p.alpha_pos_pos hu₁_pos]
+  have hden_pos : 0 < p.alphaNeg + p.alphaPos * u₁Star := by
+    linarith [p.alphaNeg_pos, mul_pos p.alphaPos_pos hu₁_pos]
   have hx_pos : 0 < xStar := by
-    rw [hx_eq, calciumEquilibriumOpen]; exact div_pos (mul_pos p.alpha_pos_pos hu₁_pos) hden_pos
+    rw [hx_eq, calciumEquilibriumOpen]; exact div_pos (mul_pos p.alphaPos_pos hu₁_pos) hden_pos
   have hx_lt : xStar < 1 := by
-    rw [hx_eq, calciumEquilibriumOpen, div_lt_one hden_pos]; linarith [p.alpha_neg_pos]
+    rw [hx_eq, calciumEquilibriumOpen, div_lt_one hden_pos]; linarith [p.alphaNeg_pos]
   have hu₂_pos : 0 < u₂Star := by
     have := (le_div_iff₀ (by linarith [p.gamma_pos])).mp hu₁_le; linarith [hu₂_eq]
   have hu₁_lt_B : u₁Star < calciumStateBoxBound p := by
@@ -1275,7 +1285,7 @@ theorem exists_nonvacuous_calciumShootingBVP :
     dsimp only [calciumStateBoxBound]; linarith [div_nonneg p.totalCalcium_pos.le p.gamma_pos.le]
   have hlam_eq : calciumRate₁ p xStar = calciumRate₂ p u₁Star xStar := by
     linarith [hss.rate_balance]
-  have hlam₁_pos : 0 < calciumRate₁ p xStar := mul_pos p.alpha_neg_pos hx_pos
+  have hlam₁_pos : 0 < calciumRate₁ p xStar := mul_pos p.alphaNeg_pos hx_pos
   have hlam₂_pos : 0 < calciumRate₂ p u₁Star xStar := hlam_eq ▸ hlam₁_pos
   have hz₁_eq : calciumOptimalFluxOne 0 (calciumRate₁ p xStar) (calciumRate₂ p u₁Star xStar) =
       calciumRate₁ p xStar := by
@@ -1285,17 +1295,17 @@ theorem exists_nonvacuous_calciumShootingBVP :
   let lam := calciumRate₁ p xStar; let dz₁ := -lam / (2 * lam + 0)
   let x : ℝ → Fin 1 → ℝ := fun _ _ ↦ xStar
   let u : ℝ → Fin 2 → ℝ := fun _ j ↦ if j = 0 then u₁Star else u₂Star
-  let dA₁_dx_v := p.k_f * (u₂Star - u₁Star); let dA₁_du₂_v := p.k_f * xStar + p.k_leak
-  let dA₁_du₁_v := -p.k_f * xStar -
-    2 * p.V_s * p.K_s ^ 2 * u₁Star / (p.K_s ^ 2 + u₁Star ^ 2) ^ 2 - p.k_leak
+  let dA₁_dx_v := p.kf * (u₂Star - u₁Star); let dA₁_du₂_v := p.kf * xStar + p.kLeak
+  let dA₁_du₁_v := -p.kf * xStar -
+    2 * p.vs * p.ks ^ 2 * u₁Star / (p.ks ^ 2 + u₁Star ^ 2) ^ 2 - p.kLeak
   let dA_dx : ℝ → Fin 2 → Fin 1 → ℝ := fun _ k _ ↦ if k = 0 then dA₁_dx_v else -p.gamma * dA₁_dx_v
   let dA_du : ℝ → Fin 2 → Fin 2 → ℝ := fun _ k j ↦
     let v := if j = 0 then dA₁_du₁_v else dA₁_du₂_v; if k = 0 then v else -p.gamma * v
   let d2L_vv : ℝ → Fin 1 → Fin 1 → ℝ := fun _ _ _ ↦ (0 + lam)⁻¹ * (1 + dz₁)
   let d2L_vx : ℝ → Fin 1 → Fin 1 → ℝ := fun _ _ _ ↦
-    -p.alpha_neg * (1 / lam) * dz₁ - (-p.alpha_pos * u₁Star) * (1 / lam) * (1 + dz₁)
+    -p.alphaNeg * (1 / lam) * dz₁ - (-p.alphaPos * u₁Star) * (1 / lam) * (1 + dz₁)
   let d2L_vu : ℝ → Fin 1 → Fin 2 → ℝ := fun _ _ j ↦
-    if j = 0 then -0 * (1 / lam) * dz₁ - (p.alpha_pos * (1 - xStar)) * (1 / lam) * (1 + dz₁) else 0
+    if j = 0 then -0 * (1 / lam) * dz₁ - (p.alphaPos * (1 - xStar)) * (1 / lam) * (1 + dz₁) else 0
   have hupd0 : ∀ (f : Fin 1 → ℝ) (r : ℝ), Function.update f 0 r = fun _ ↦ r := fun f r ↦
     funext fun k ↦ by rw [Subsingleton.elim k 0, Function.update_self]
   have hadm : CalciumOptimalAdmissible p 1 xStar xStar u₁Star u₂Star
@@ -1303,15 +1313,15 @@ theorem exists_nonvacuous_calciumShootingBVP :
     { x_init := rfl, x_target := rfl, u₁_init := rfl, u₂_init := rfl
       u₁_ode := fun t _ ↦ by simpa [x, u, hss.drift₁_zero] using hasDerivAt_const t u₁Star
       u₂_ode := fun t _ ↦ by simpa [x, u, hss.drift₂_zero] using hasDerivAt_const t u₂Star }
-  have hrate1_x : HasDerivAt (fun r ↦ calciumRate₁ p r) p.alpha_neg xStar := by
-    simpa [calciumRate₁] using (hasDerivAt_id xStar).const_mul p.alpha_neg
-  have hrate2_x : HasDerivAt (fun r ↦ calciumRate₂ p u₁Star r) (-p.alpha_pos * u₁Star) xStar := by
+  have hrate1_x : HasDerivAt (fun r ↦ calciumRate₁ p r) p.alphaNeg xStar := by
+    simpa [calciumRate₁] using (hasDerivAt_id xStar).const_mul p.alphaNeg
+  have hrate2_x : HasDerivAt (fun r ↦ calciumRate₂ p u₁Star r) (-p.alphaPos * u₁Star) xStar := by
     have h := ((hasDerivAt_const xStar (1 : ℝ)).sub (hasDerivAt_id xStar)).const_mul
-      (p.alpha_pos * u₁Star)
+      (p.alphaPos * u₁Star)
     simpa [calciumRate₂, mul_sub] using h
-  have hrate2_u : HasDerivAt (fun r ↦ calciumRate₂ p r xStar) (p.alpha_pos * (1 - xStar))
+  have hrate2_u : HasDerivAt (fun r ↦ calciumRate₂ p r xStar) (p.alphaPos * (1 - xStar))
       u₁Star := by
-    simpa [calciumRate₂] using ((hasDerivAt_id u₁Star).const_mul p.alpha_pos).mul_const (1 - xStar)
+    simpa [calciumRate₂] using ((hasDerivAt_id u₁Star).const_mul p.alphaPos).mul_const (1 - xStar)
   have hrel : ReducedEulerLagrangeSystem (calciumPdmpSystem p) 1 x (fun _ _ ↦ 0) (fun _ _ ↦ 0)
       u (fun _ _ ↦ 0) (fun _ _ ↦ 0) (fun _ _ ↦ 0) (fun _ _ ↦ 0) (fun _ _ ↦ 0) (fun _ _ ↦ 0)
       (fun _ _ ↦ 0) dA_dx dA_du d2L_vv d2L_vx d2L_vu :=
@@ -1380,12 +1390,12 @@ theorem exists_nonvacuous_calciumShootingBVP :
       dA_dx_deriv := fun _ _ k i ↦ by
         rw [Subsingleton.elim i 0]
         have hd1 : HasDerivAt (fun r ↦ calciumDrift₁ p u₁Star u₂Star r) dA₁_dx_v xStar := by
-          have h := (((hasDerivAt_id xStar).const_mul p.k_f).mul_const (u₂Star - u₁Star)).add_const
+          have h := (((hasDerivAt_id xStar).const_mul p.kf).mul_const (u₂Star - u₁Star)).add_const
             (-sercaFlux p u₁Star + leakFlux p u₁Star u₂Star)
-          rw [show (fun r ↦ calciumDrift₁ p u₁Star u₂Star r) = fun r ↦ p.k_f * r * (u₂Star - u₁Star)
+          rw [show (fun r ↦ calciumDrift₁ p u₁Star u₂Star r) = fun r ↦ p.kf * r * (u₂Star - u₁Star)
               + (-sercaFlux p u₁Star + leakFlux p u₁Star u₂Star) from
               funext fun r ↦ by dsimp only [calciumDrift₁]; ring,
-            show dA₁_dx_v = p.k_f * 1 * (u₂Star - u₁Star) by dsimp only [dA₁_dx_v]; ring]; exact h
+            show dA₁_dx_v = p.kf * 1 * (u₂Star - u₁Star) by dsimp only [dA₁_dx_v]; ring]; exact h
         refine hasDerivAt_calciumDrift_pair p hd1 ?_ k
         filter_upwards [Ioo_mem_nhds hx_pos hx_lt] with r ⟨hr0, hr1⟩
         exact ⟨by simpa using hr0.le, by simpa using hr1.le, by simpa [u] using hu₁_pos.le,
@@ -1393,24 +1403,24 @@ theorem exists_nonvacuous_calciumShootingBVP :
           by simpa [u] using hu₂_lt_B.le, by simp, by simp [u], by simp [u]⟩
       dA_du_deriv := fun _ _ k j ↦ by
         fin_cases j
-        · have hden_ne : p.K_s ^ 2 + u₁Star ^ 2 ≠ 0 := by positivity [p.K_s_pos]
+        · have hden_ne : p.ks ^ 2 + u₁Star ^ 2 ≠ 0 := by positivity [p.ks_pos]
           have hserca : HasDerivAt (sercaFlux p)
-              (2 * p.V_s * p.K_s ^ 2 * u₁Star / (p.K_s ^ 2 + u₁Star ^ 2) ^ 2) u₁Star := by
-            have hq := ((hasDerivAt_pow 2 u₁Star).const_mul p.V_s).div
-              ((hasDerivAt_pow 2 u₁Star).const_add (p.K_s ^ 2)) hden_ne
-            rw [show sercaFlux p = fun r ↦ p.V_s * r ^ 2 / (p.K_s ^ 2 + r ^ 2) from rfl,
-              show 2 * p.V_s * p.K_s ^ 2 * u₁Star / (p.K_s ^ 2 + u₁Star ^ 2) ^ 2 =
-                (p.V_s * (↑2 * u₁Star ^ (2 - 1)) * (p.K_s ^ 2 + u₁Star ^ 2) -
-                  p.V_s * u₁Star ^ 2 * (↑2 * u₁Star ^ (2 - 1))) / (p.K_s ^ 2 + u₁Star ^ 2) ^ 2 by
+              (2 * p.vs * p.ks ^ 2 * u₁Star / (p.ks ^ 2 + u₁Star ^ 2) ^ 2) u₁Star := by
+            have hq := ((hasDerivAt_pow 2 u₁Star).const_mul p.vs).div
+              ((hasDerivAt_pow 2 u₁Star).const_add (p.ks ^ 2)) hden_ne
+            rw [show sercaFlux p = fun r ↦ p.vs * r ^ 2 / (p.ks ^ 2 + r ^ 2) from rfl,
+              show 2 * p.vs * p.ks ^ 2 * u₁Star / (p.ks ^ 2 + u₁Star ^ 2) ^ 2 =
+                (p.vs * (↑2 * u₁Star ^ (2 - 1)) * (p.ks ^ 2 + u₁Star ^ 2) -
+                  p.vs * u₁Star ^ 2 * (↑2 * u₁Star ^ (2 - 1))) / (p.ks ^ 2 + u₁Star ^ 2) ^ 2 by
                 norm_num; field_simp [hden_ne]; ring]; exact hq
           have hd1 : HasDerivAt (fun r ↦ calciumDrift₁ p r u₂Star xStar) dA₁_du₁_v u₁Star := by
             have h := ((((hasDerivAt_const u₁Star u₂Star).sub (hasDerivAt_id u₁Star)).const_mul
-              (p.k_f * xStar)).sub hserca).add
-              (((hasDerivAt_const u₁Star u₂Star).sub (hasDerivAt_id u₁Star)).const_mul p.k_leak)
-            rw [show (fun r ↦ calciumDrift₁ p r u₂Star xStar) = fun r ↦ p.k_f * xStar * (u₂Star - r)
-                - sercaFlux p r + p.k_leak * (u₂Star - r) from rfl,
-              show dA₁_du₁_v = p.k_f * xStar * (0 - 1) - 2 * p.V_s * p.K_s ^ 2 * u₁Star /
-                (p.K_s ^ 2 + u₁Star ^ 2) ^ 2 + p.k_leak * (0 - 1) by dsimp only [dA₁_du₁_v]; ring]
+              (p.kf * xStar)).sub hserca).add
+              (((hasDerivAt_const u₁Star u₂Star).sub (hasDerivAt_id u₁Star)).const_mul p.kLeak)
+            rw [show (fun r ↦ calciumDrift₁ p r u₂Star xStar) = fun r ↦ p.kf * xStar * (u₂Star - r)
+                - sercaFlux p r + p.kLeak * (u₂Star - r) from rfl,
+              show dA₁_du₁_v = p.kf * xStar * (0 - 1) - 2 * p.vs * p.ks ^ 2 * u₁Star /
+                (p.ks ^ 2 + u₁Star ^ 2) ^ 2 + p.kLeak * (0 - 1) by dsimp only [dA₁_du₁_v]; ring]
             exact h
           refine hasDerivAt_calciumDrift_pair p hd1 ?_ k
           filter_upwards [Ioo_mem_nhds hu₁_pos hu₁_lt_B] with r ⟨hr0, hrB⟩
@@ -1418,12 +1428,12 @@ theorem exists_nonvacuous_calciumShootingBVP :
             by simpa using hrB.le, by simpa [u] using hu₂_pos.le, by simpa [u] using hu₂_lt_B.le,
             by simp [x], by simp, by simp [u]⟩
         · have hd1 : HasDerivAt (fun r ↦ calciumDrift₁ p u₁Star r xStar) dA₁_du₂_v u₂Star := by
-            have h1 := ((hasDerivAt_id u₂Star).sub_const u₁Star).const_mul (p.k_f * xStar)
-            have h3 := ((hasDerivAt_id u₂Star).sub_const u₁Star).const_mul p.k_leak
+            have h1 := ((hasDerivAt_id u₂Star).sub_const u₁Star).const_mul (p.kf * xStar)
+            have h3 := ((hasDerivAt_id u₂Star).sub_const u₁Star).const_mul p.kLeak
             rw [show (fun r ↦ calciumDrift₁ p u₁Star r xStar) = fun r ↦
-                  p.k_f * xStar * (r - u₁Star) - sercaFlux p u₁Star +
-                    p.k_leak * (r - u₁Star) from rfl,
-              show dA₁_du₂_v = p.k_f * xStar * 1 + p.k_leak * 1 by dsimp only [dA₁_du₂_v]; ring]
+                  p.kf * xStar * (r - u₁Star) - sercaFlux p u₁Star +
+                    p.kLeak * (r - u₁Star) from rfl,
+              show dA₁_du₂_v = p.kf * xStar * 1 + p.kLeak * 1 by dsimp only [dA₁_du₂_v]; ring]
             exact (h1.sub_const (sercaFlux p u₁Star)).add h3
           refine hasDerivAt_calciumDrift_pair p hd1 ?_ k
           filter_upwards [Ioo_mem_nhds hu₂_pos hu₂_lt_B] with r ⟨hr0, hrB⟩

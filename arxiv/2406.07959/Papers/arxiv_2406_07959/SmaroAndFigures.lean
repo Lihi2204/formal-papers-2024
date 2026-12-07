@@ -18,7 +18,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Three-Stage Set-Optimization Efficiency (SMARO) and Separation Figures (Section 3)
 
-Formalization of the three-stage set-optimization formulation `(SMARO)` (`\eqref{SMARO}`), the
+Formalization of the three-stage set-optimization formulation `(SMARO)` (Eq. (SMARO)), the
 continuous wait-and-see illustration of Figure 1, the separation
 counterexamples of Figure 2, and the source-discrepancy
 witnesses for Remark 9 and Lemma 10 in Section 3 of *Multicriteria Adjustable Robustness*
@@ -38,17 +38,17 @@ witnesses for Remark 9 and Lemma 10 in Section 3 of *Multicriteria Adjustable Ro
 ## Source correspondence
 
 Anchored to `paper.tex` (`arXiv:2406.07959v1`, Section 3):
-- Figure 1 (`\label{visualization}`, `lines 372–395`): `fig1S`, `fig1U`, `fig1Y`, `fig1F`,
+- Figure 1 (`lines 372–395`): `fig1S`, `fig1U`, `fig1Y`, `fig1F`,
   `maroInnerFront_fig1_ssubset_image`, `isStrictlyHighlyMaroEfficient_fig1S`.
 - Remark 9 (`lines 434–444`) & Lemma 10 (`lines 446–462`): `remark9_arg_order_counterexample`,
   `remark9_upper_image_counterexample`, `lemma10_scalarMin_forward_counterexample`.
-- `\eqref{SMARO}` (`lines 467–471`): `smaroStage1`, `smaroStage2`, `smaroFront`,
+- Eq. (SMARO) (`lines 467–471`): `smaroStage1`, `smaroStage2`, `smaroFront`,
   `IsSmaroEfficient`.
-- Figure 2 (`\label{Paretofrontandcounterexample}`, `lines 475–507`):
+- Figure 2 (`lines 475–507`):
   `fig2Left_multiScenario_not_smaro`, `fig2Right_smaro_not_multiScenario`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_07959
 
@@ -61,6 +61,7 @@ section Smaro
 variable {X Ω W ι : Type*}
 
 /-- Stage 1 of `(SMARO)`: minimizing nondominated set `paretoSet (f x u '' Y x u) id`. -/
+@[expose]
 def smaroStage1 (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (x : X) (u : Ω) : Set (ι → ℝ) :=
   paretoSet (f x u '' Y x u) id
 
@@ -78,6 +79,7 @@ theorem smaroStage1_eq_maroInnerFront (Y : X → Ω → Set W) (f : X → Ω →
 
 /-- Stage 2 of `(SMARO)`: maximizing nondominated set
 `maxNondominatedSet (⋃ u ∈ U, smaroStage1 Y f x u) id`. -/
+@[expose]
 def smaroStage2 (U : Set Ω) (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) (x : X) :
     Set (ι → ℝ) := maxNondominatedSet (⋃ u ∈ U, smaroStage1 Y f x u) id
 
@@ -93,6 +95,7 @@ theorem mem_smaroStage2_iff {U : Set Ω} {Y : X → Ω → Set W} {f : X → Ω 
 
 /-- Stage 3 of `(SMARO)`: minimizing nondominated front
 `paretoSet (⋃ x ∈ S, smaroStage2 U Y f x) id`. -/
+@[expose]
 def smaroFront (S : Set X) (U : Set Ω) (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ) :
     Set (ι → ℝ) := paretoSet (⋃ x ∈ S, smaroStage2 U Y f x) id
 
@@ -108,6 +111,7 @@ theorem mem_smaroFront_iff {S : Set X} {U : Set Ω} {Y : X → Ω → Set W}
 
 /-- `x` is efficient for `(SMARO)` if `x ∈ S` and `smaroStage2 U Y f x` meets
 `smaroFront S U Y f`. -/
+@[expose]
 def IsSmaroEfficient (S : Set X) (U : Set Ω) (Y : X → Ω → Set W) (f : X → Ω → W → ι → ℝ)
     (x : X) : Prop := x ∈ S ∧ (smaroStage2 U Y f x ∩ smaroFront S U Y f).Nonempty
 
@@ -142,16 +146,19 @@ end Smaro
 section Figure1
 
 /-- Two-decision feasible set `{0, 1} ⊆ ℝ` for Figure 1. -/
+@[expose]
 def fig1S : Set ℝ := {0, 1}
 
 theorem fig1S_def : fig1S = {0, 1} := rfl
 
 /-- Two-scenario uncertainty set `{0, 1} ⊆ ℝ` for Figure 1. -/
+@[expose]
 def fig1U : Set ℝ := {0, 1}
 
 theorem fig1U_def : fig1U = {0, 1} := rfl
 
 /-- Continuous square wait-and-see feasible set `[0, 1] ×ˢ [0, 1]` for Figure 1. -/
+@[expose]
 def fig1Y (_ _ : ℝ) : Set (ℝ × ℝ) := Set.Icc 0 1 ×ˢ Set.Icc 0 1
 
 theorem fig1Y_def (x u : ℝ) : fig1Y x u = Set.Icc 0 1 ×ˢ Set.Icc 0 1 := rfl
@@ -159,6 +166,7 @@ theorem fig1Y_def (x u : ℝ) : fig1Y x u = Set.Icc 0 1 ×ˢ Set.Icc 0 1 := rfl
 /-- Globally continuous bi-objective map matching Figure 1: lower-left
 hyperbolic Pareto arcs `20 / (t + 1.5) - 1 + u` on `[0.5, 6.5]` (`x = 0`) and
 `10 / (s + 1.5) + 1.5 + u` on `[0.5, 8.5]` (`x = 1`), spanning the shaded regions for `y.2 > 0`. -/
+@[expose]
 noncomputable def fig1F (x u : ℝ) (y : ℝ × ℝ) : Fin 2 → ℝ :=
   let t : ℝ := 1 / 2 + 6 * y.1
   let s : ℝ := 1 / 2 + 8 * y.1

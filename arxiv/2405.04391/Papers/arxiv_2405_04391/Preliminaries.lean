@@ -48,27 +48,26 @@ All declarations in this module live in `Papers.arxiv_2405_04391`.
 
 ## Source correspondence
 
-* Section 1.1, Proposition `\ref{equidistribution for k-tuples of mod-p forms}`:
+* Section 1.1, Proposition 1.2 (`line 103`):
   `prop_equidistribution_cube`, `prop_equidistribution_cube_bool`.
-* Section 1.2, equation `\eqref{inequality on L}` and equality remark (`lines 128–135`):
+* Section 1.2, equation (1) and equality remark (`lines 128–135`):
   `sumsetThreshold_ineq`, `transSumsetThreshold_ineq`, `sumsetThreshold_eq_of_image_range`,
   `sumsetThreshold_image_range`.
-* Section 1.2, optimality remark for Theorem `\ref{Main result}` (`line 155`):
+* Section 1.2, optimality remark for Theorem 1.4 (`line 155`):
   `exists_disjoint_support_sub_of_sumsetThreshold`, `exists_separated_sub_of_transSumsetThreshold`.
-* Section 1.2, Proposition `\ref{Lower bound on non-zero probabilities}` (`line 161`):
+* Section 1.2, Proposition 1.6 (`line 161`):
   `prop_nonzero_prob_lower_bound`, `prop_nonzero_prob_lower_bound_of_card_eq_one`,
   `prop_nonzero_prob_lower_bound_of_nonempty`.
-* Section 1.2, Example `\ref{Conclusion not too far from optimal bounds in main theorem}`
-  (`lines 165–169`): `powerLowerBound_boolCube_of_disjoint`, `exists_powerLowerBound_boolCube`.
+* Section 1.2, Example 1.7 (`lines 165–169`):
+  `powerLowerBound_boolCube_of_disjoint`, `exists_powerLowerBound_boolCube`.
 * Section 1.2, support distance and balls (`line 179`): `supportDist`, `supportBall`.
 
 ## Formalization Notes
 
-* In Proposition `\ref{equidistribution for k-tuples of mod-p forms}` (`line 105` of
-  `arXiv:2405.04391v1`), the display writes $x \in \{0, 1\}^n$ after introducing $S \subseteq
-  \mathbb{F}_p$ with $|S| \ge 2$, while the proof (`line 111`) establishes the bound on $S^n$;
-  both `prop_equidistribution_cube` ($S^n$) and `prop_equidistribution_cube_bool` ($\{0, 1\}^n$)
-  are formalized here.
+* In Proposition 1.2 (`line 105` of `arXiv:2405.04391v1`), the display writes
+  $x \in \{0, 1\}^n$ after introducing $S \subseteq \mathbb{F}_p$ with $|S| \ge 2$, while the
+  proof (`line 111`) establishes the bound on $S^n$; both `prop_equidistribution_cube` ($S^n$) and
+  `prop_equidistribution_cube_bool` ($\{0, 1\}^n$) are formalized here.
 * In the optimality remark (`line 155` of `arXiv:2405.04391v1`), forming $L(S, E) - 1$ summands
   requires $1 \le L(S, E)$ (`exists_disjoint_support_sub_of_sumsetThreshold`), whereas $L(S, E) = 0$
   when $0 \in S$ and $0 \notin E$; for arbitrary nonempty $E \subsetneq \mathbb{F}_p$, adding a

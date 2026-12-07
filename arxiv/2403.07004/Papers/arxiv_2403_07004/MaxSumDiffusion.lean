@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vaclav Voracek, Tomas Werner, "Convergence
-   of Some Convex Message Passing Algorithms to a Fixed Point", arXiv:2403.07004 (v1),
+   of Some Convex Message Passing Algorithms to a Fixed Point", arXiv:2403.07004 (v2),
    https://arxiv.org/abs/2403.07004. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2403_07004.AffineConvergence
 /-!
 # Max-Sum Diffusion for Pairwise MAP Inference
 
-Formalization of Section 3 and Section 3.1 of Voracek and Werner (`arXiv:2403.07004v1`):
+Formalization of Section 3 and Section 3.1 of Voracek and Werner (`arXiv:2403.07004v2`):
 pairwise MAP inference on an undirected graph $G = (V, E)$ with finite label set $L$, message
 reparameterizations $\theta^\delta$, the upper bounds $U_1(\theta)$ and $U_2(\theta)$, the
 max-sum diffusion update and cyclic sweep (Algorithm 2), the reduction of minimizing
@@ -54,7 +54,7 @@ $\mathcal{O}(1/\varepsilon)$ termination and iterate convergence to a fixed poin
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.07004v1`, Section 3 and Section 3.1):
+- `main.tex` (`arXiv:2403.07004v2`, Section 3 and Section 3.1):
   Equations `\ref{eq:maxsum}`, `\ref{eq:I}`, `\ref{eq:P}`, `\ref{eq:reparam}`, `\ref{eq:F<U<U}`,
   `\ref{eq:msd-fp}`, `\ref{eq:msd-update}`, `\ref{eq:msd-maxf}`, Algorithm `\ref{alg:msd}`,
   Lemma `\ref{lem:msd_bound}`, and the Section 3.1 convergence theorem.

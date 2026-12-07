@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2403.05270"
-  description: "Lean 4 formalization of \"A note on lenses in arrangements of pairwise intersecting circles in the plane\" (arXiv:2403.05270)."
+  description: "Lean 4 formalization of \"A note on lenses in arrangements of pairwise intersecting circles in the plane\" (arXiv:2403.05270v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2403.05270"
     source_category: "arxiv"
     arxiv: "2403.05270"
+    arxiv_version: "v1"
     submitted_date: "2024-03-08"
 
 classification:

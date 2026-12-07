@@ -25,7 +25,7 @@ Formalization of the complex characteristic polynomial factorization, distinct e
 open-unit-disk spectral gap, geometric multiplicities, unit eigenspace, and pre-collisional
 velocity cones $\mathcal{C}_1, \mathcal{C}_2$ of the restricted limiting velocity matrix
 $\overline{\mathfrak{A}}_\infty$ from Section 3.5 of Théophile Dolmaire and Juan J. L. Velázquez,
-*Collapse of inelastic hard spheres in dimension $d \geq 2$* (`arXiv:2402.13803v1`), proved under
+*Collapse of inelastic hard spheres in dimension $d \geq 2$* (`arXiv:2402.13803v2`), proved under
 standard Lean axioms.
 
 ## Main declarations

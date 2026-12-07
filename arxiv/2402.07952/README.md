@@ -1,7 +1,9 @@
-# On the Inverse Möbius Transformation and Unrestricted Partitions (`arXiv:2402.07952v1`)
+# On the Inverse Möbius Transformation and Unrestricted Partitions (`arXiv:2402.07952v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the weighted unrestricted partition generating series and inverse Möbius
-transformation identities of Romulo L. Cruz-Simbron (`arXiv:2402.07952v1`).
+transformation identities of Romulo L. Cruz-Simbron (`arXiv:2402.07952v2`).
 
 ## Source & Attribution
 
@@ -9,22 +11,21 @@ transformation identities of Romulo L. Cruz-Simbron (`arXiv:2402.07952v1`).
 - **Author(s)**: Romulo L. Cruz-Simbron (Romulo Leoncio Cruz Simbron)
 - **Copyright**: Copyright © 2024 Romulo L. Cruz-Simbron (Romulo Leoncio Cruz Simbron), retained
   under CC BY 4.0.
-- **Source**: https://arxiv.org/abs/2402.07952v1 (`arXiv:2402.07952v1`, submitted 2024-02-10)
+- **Source**: https://arxiv.org/abs/2402.07952v2 (`arXiv:2402.07952v2`, submitted 2024-02-10)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   https://creativecommons.org/licenses/by/4.0/ (full legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is provided on an "as-is" and "as-available"
   basis without warranties of any kind, as set forth in Section 5 (Disclaimer of Warranties and
   Limitation of Liability) of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2402_07952.lean` and
-  `Papers/arxiv_2402_07952/*.lean`) and companion documentation (`README.md`) are an
-  AI-generated formalization adapted from `arXiv:2402.07952v1`, translating its definitions,
-  statements, examples, and proofs into machine-checked Lean 4. No endorsement by or affiliation
-  with the original author is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2402_07952/*.lean`) and
+  companion documentation (`README.md`) are an AI-generated formalization adapted from
+  `arXiv:2402.07952v2`, translating its definitions, statements, examples, and proofs into
+  machine-checked Lean 4. No endorsement by or affiliation with the original author is implied.
 
 ## Mathematical Scope
 
-Every formalizable definition, theorem, corollary, example, and proof in `arXiv:2402.07952v1` is
+Every formalizable definition, theorem, corollary, example, and proof in `arXiv:2402.07952v2` is
 formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with zero `sorry`s, zero external axioms, and zero unproved hypotheses:
 
@@ -50,7 +51,6 @@ formalized unconditionally under standard Lean axioms (`propext`, `Classical.cho
 
 ## Module Structure
 
-- `Papers/arxiv_2402_07952.lean`: Top-level umbrella module re-exporting all modules below.
 - `Papers/arxiv_2402_07952/GeneratingSeries.lean`: Section 1 multiplicity formulas and benchmark
   partition of `9`, `ℂ⟦X⟧` convergence and unit-invertibility guards, Section 3 Fine generating
   series decompositions, and Section 2 Theorems 1–3 with degree-$n$ coefficient corollaries.
@@ -81,4 +81,28 @@ formalized unconditionally under standard Lean axioms (`propext`, `Classical.cho
 
 ## Formalization Notes
 
-None.
+- **Alignment with `arXiv:2402.07952v2` (`p_mobius_paper.tex`)**: In the staged `arXiv:2402.07952v2`
+  source (`p_mobius_paper.tex:138–206`), Theorem 4 and Corollaries 1–2 are stated for arbitrary
+  `t ∈ ℂ \ {0, 1}` with `(t - 1) / t` (matching
+  `Papers.arxiv_2402_07952.sum_partition_largestPart_sub_smallestPart_eq_sum_divisors`,
+  `Papers.arxiv_2402_07952.sum_partition_pow_mul_eq_sum_divisors`, and
+  `Papers.arxiv_2402_07952.sum_partition_diff_eq_sum_divisors` directly), and Examples 1–3
+  specialize `t = -1` to `a_n = n`, `a_n = n^2`, and `a_{2k} = 0, a_{2k+1} = 1` in order.
+- **Formal power series setting and domain guards**: The prose phrase "real or imaginary" is
+  modeled over `ℂ`. Theorems 1–3 (`GeneratingSeries.lean`) and the Heine transformation in
+  Section 3 (`QSeriesLambert.lean`) are established unconditionally in `ℂ⟦X⟧` equipped with
+  `PowerSeries.WithPiTopology` (without analytic radius-of-convergence assumptions), with
+  explicit `Multipliable`, `constantCoeff ≠ 0`, and `Summable` lemmas. The stray clause
+  "$n$ a positive integer number" in Theorems 1–3 (where `n` is a bound summation index) is
+  separated into the generating-series identities and the degree-`n` coefficient extractions
+  (`0 < n`). Corollary 2 (`Papers.arxiv_2402_07952.sum_partition_diff_eq_sum_divisors`) includes
+  the positivity hypothesis `0 < n` left implicit in `p_mobius_paper.tex:159`, ensuring
+  `1 ≤ π.numDistinctParts ≤ π.parts.card` and `π.smallestPart ≤ π.largestPart` without natural
+  number subtraction underflow.
+- **Minor manuscript typography**: `p_mobius_paper.tex:173` (Example 1) leaves out parentheses
+  around `l(π) - s(π) + j` inside `\sum_{j=1}^{s(π)} l(π)-s(π)+j`;
+  `Papers.arxiv_2402_07952.sum_partition_linear_eq_sigma_add_oddDivisors` includes the intended
+  grouping `(π.largestPart - π.smallestPart + j)`. `p_mobius_paper.tex:206` (Example 3) writes
+  `t_{odd}` for `\tau_{odd}`. Minor display slips also appear in the Section 3 ellipses
+  (`p_mobius_paper.tex:276, 338, 341, 371`), whereas the formal proofs verify the exact
+  algebraic identities.

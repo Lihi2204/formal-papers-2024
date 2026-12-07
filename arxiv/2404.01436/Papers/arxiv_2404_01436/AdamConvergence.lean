@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Qi Zhang, Yi Zhou, Shaofeng Zou,
 "Convergence Guarantees for RMSProp and Adam in Generalized-smooth Non-convex Optimization
-with Affine Noise Variance", arXiv:2404.01436 (v1), https://arxiv.org/abs/2404.01436v1.
+with Affine Noise Variance", arXiv:2404.01436 (v3), https://arxiv.org/abs/2404.01436v3.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ This module formalizes the Adam convergence constants, schedule bounds, and cond
 second-order and additional generalized-smoothness bounds from Appendices G
 and H of Qi Zhang, Yi Zhou, and Shaofeng Zou, *"Convergence Guarantees
 for RMSProp and Adam in Generalized-smooth Non-convex Optimization with Affine Noise Variance"*,
-arXiv:2404.01436 (v1):
+arXiv:2404.01436 (v3):
 
 * the constants `\Delta'`, `C_3`, `C_4`, `C_5` (both the paper's formula `adamC5Paper` and the
   sharply repaired formula `adamC5Repaired`), `C_6`, `\Lambda_4`, `\Lambda_5`, and `\Lambda_6`
@@ -57,7 +57,7 @@ arXiv:2404.01436 (v1):
 
 ## Formalization Notes
 
-In Appendix H (`\label{proof:theorem2}`, `arXiv:2404.01436v1`), the second branch of `C_5` writes
+In Appendix H (`\label{proof:theorem2}`, `arXiv:2404.01436v3`), the second branch of `C_5` writes
 `(1 - β₁ / β₂^{1/4}) / (168 D₁ C₁ C₄ (1 - β₁) d)` without a square root on the denominator.
 Because `C_5` enters quadratically into the `e²` coefficient in Appendix H, the intermediate bound
 `≤ 1/2` requires `C_5 ≤ (1 - β₁ / β₂^{1/4}) / √(336 D₁ C₁ C₄ (1 - β₁) d)` (`adamC5Repaired`).

@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes Section 3 (Example 3.1, Eq. (4)--(5)) and Section 3.2 (negative-root signed
 admissible words, finite sums of Mellin transforms, and general combinatorial classes) of
-`arXiv:2408.15883v1` (`resurgent_tubings.tex`) under standard Lean axioms:
+`arXiv:2408.15883v3` (`resurgent_tubings.tex`) under standard Lean axioms:
 
 1. **Mellin weights & Example 3.1**: `mellinMonomial`, `anomalousDimMellinWeight`,
    `tubeContribPhiL`, `coeff_one_tubeContribPhiL`, `yukawa_anomalousDimMellinWeight`, and
@@ -46,7 +46,7 @@ admissible words, finite sums of Mellin transforms, and general combinatorial cl
 
 ## Source correspondence
 
-- `resurgent_tubings.tex` (`arXiv:2408.15883v1`):
+- `resurgent_tubings.tex` (`arXiv:2408.15883v3`):
   - Section 2, `c(\tau)` and `\phi_L(\tau)`: `mellinMonomial`, `anomalousDimMellinWeight`,
     `tubeContribPhiL`, `coeff_one_tubeContribPhiL`.
   - Example 3.1 `\label{eg yukawa}`: `yukawa_anomalousDimMellinWeight`,

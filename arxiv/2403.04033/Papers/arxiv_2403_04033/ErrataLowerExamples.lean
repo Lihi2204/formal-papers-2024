@@ -40,8 +40,8 @@ Karthik Sridharan and Seung Won Wilson Yoo, *"Online Learning with Unknown Const
 
 ## Source correspondence
 
-- `sec_main_results.tex`; `sec_appendix.tex`
-  (`\label{lem:ap:glmscaling}` ll.432–437); `sec_examples.tex`; `sec_extensions.tex` (ll. 20–22).
+- `sec_main_results.tex`; `sec_appendix.tex` (Lemma C.2, ll. 432–437); `sec_examples.tex`;
+  `sec_extensions.tex` (ll. 20–22).
 -/
 
 public section
@@ -102,52 +102,19 @@ private lemma norm_smul_unit {d : ℕ} {e : EuclideanSpace ℝ (Fin d)} (he : �
 private lemma inner_smul_unit_self {d : ℕ} {e : EuclideanSpace ℝ (Fin d)} (he : ‖e‖ = 1) (c : ℝ) :
     @inner ℝ _ _ e (c • e) = c := by rw [inner_smul_right, real_inner_self_eq_norm_sq, he]; simp
 
-private lemma optimalKappa_le_of_bound {A X Y : Type*} [MeasurableSpace A]
-    {A_set : Set A} {ℓ : A → X → Y → ℝ} {T : ℕ} {F_seq : ℕ → Set (A × X → ℝ)}
-    {M : ℕ → Measure A → Set A → Set (A × X → ℝ) → X → Measure A} {C : ℝ} (hC : 0 ≤ C)
-    (h : ∀ t < T, ∀ x : X, ∀ q : Measure A,
-      IsSupportedProbMeasure q (optimisticSet A_set (F_seq t) x) → ∀ y : Y,
-        (∫ a, ℓ a x y ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x) - (∫ a, ℓ a x y ∂q) ≤
-          C * ∫ a, classWidth (F_seq t) (a, x)
-            ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x) :
-    optimalKappa A_set ℓ T F_seq M ≤ C ∧
-      BddAbove {r : ℝ | r = 0 ∨ ∃ t < T, ∃ x : X, ∃ q : Measure A,
-        IsSupportedProbMeasure q (optimisticSet A_set (F_seq t) x) ∧ ∃ y : Y, r =
-          ((∫ a, ℓ a x y ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x) -
-            (∫ a, ℓ a x y ∂q)) /
-            ∫ a, classWidth (F_seq t) (a, x)
-              ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x} := by
-  have hmem : ∀ r ∈ {r : ℝ | r = 0 ∨ ∃ t < T, ∃ x : X, ∃ q : Measure A,
-      IsSupportedProbMeasure q (optimisticSet A_set (F_seq t) x) ∧ ∃ y : Y, r =
-        ((∫ a, ℓ a x y ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x) -
-          (∫ a, ℓ a x y ∂q)) /
-          ∫ a, classWidth (F_seq t) (a, x)
-            ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x}, r ≤ C := by
-    rintro r (rfl | ⟨t, ht, x, q, hq, y, rfl⟩); · exact hC
-    rcases eq_or_lt_of_le (integral_nonneg fun _ ↦ classWidth_nonneg _ _ : 0 ≤
-        ∫ a, classWidth (F_seq t) (a, x)
-          ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x) with h0 | hpos
-    · rw [← h0, div_zero]; exact hC
-    · exact (div_le_iff₀ hpos).mpr (h t ht x q hq y)
-  exact ⟨by rw [optimalKappa_def, optimalKappaOn_def]; exact Real.sSup_le hmem hC, ⟨C, hmem⟩⟩
-
 private lemma le_optimalKappa_of_witness {A X Y : Type*} [MeasurableSpace A]
     {A_set : Set A} {ℓ : A → X → Y → ℝ} {T : ℕ} {F_seq : ℕ → Set (A × X → ℝ)}
     {M : ℕ → Measure A → Set A → Set (A × X → ℝ) → X → Measure A} {t : ℕ} (ht : t < T) (x : X)
     {q : Measure A} (hq : IsSupportedProbMeasure q (optimisticSet A_set (F_seq t) x)) (y : Y)
-    {r : ℝ} (hb : BddAbove {v : ℝ | v = 0 ∨ ∃ s < T, ∃ x' : X, ∃ q' : Measure A,
-      IsSupportedProbMeasure q' (optimisticSet A_set (F_seq s) x') ∧ ∃ y' : Y, v =
-        ((∫ a, ℓ a x' y' ∂M s q' (pessimisticSet A_set (F_seq s) x') (F_seq s) x') -
-          (∫ a, ℓ a x' y' ∂q')) /
-          ∫ a, classWidth (F_seq s) (a, x')
-            ∂M s q' (pessimisticSet A_set (F_seq s) x') (F_seq s) x'})
-    (hr : r ≤ ((∫ a, ℓ a x y ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x) -
-        (∫ a, ℓ a x y ∂q)) /
-        ∫ a, classWidth (F_seq t) (a, x)
-          ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x) :
-    r ≤ optimalKappa A_set ℓ T F_seq M := by
+    {r : ℝ}
+    (hr : ENNReal.ofReal r ≤ ENNReal.ofReal
+        ((∫ a, ℓ a x y ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x) -
+          (∫ a, ℓ a x y ∂q)) /
+        ENNReal.ofReal (∫ a, classWidth (F_seq t) (a, x)
+          ∂M t q (pessimisticSet A_set (F_seq t) x) (F_seq t) x)) :
+    ENNReal.ofReal r ≤ optimalKappa A_set ℓ T F_seq M := by
   rw [optimalKappa_def, optimalKappaOn_def]
-  exact hr.trans (le_csSup hb (Or.inr ⟨t, ht, x, q, hq, y, rfl⟩))
+  exact hr.trans (le_sSup ⟨t, ht, x, q, hq, y, rfl⟩)
 
 
 /-! ### E5: Infinite Compact Class (`lem:lb2`) and Fixed-`δ` Randomized Learner (`prop:lb1`) -/
@@ -509,7 +476,8 @@ theorem counterexample_glm_derivative_bound_on_unit_interval :
       scalingFactor (pessimisticSet X_act F_t ()) aTilde = 1 / 5 ∧
       scalingFactor (pessimisticSet X_act F_t ()) aTilde <
         b / (b + (1 / c_low) * ProbabilityTheory.classWidth F_t (aTilde, ())) ∧
-      (c_high / c_low) * D_ℓ * D_a / (b * c_low) < optimalKappa X_act ℓ 1 F_seq M_map := by
+      ENNReal.ofReal ((c_high / c_low) * D_ℓ * D_a / (b * c_low)) <
+        optimalKappa X_act ℓ 1 F_seq M_map := by
   intro σ b D_a D_ℓ c_low c_high X_act A₀ e₀ f₀ f₁ F_t ℓ aTilde F_seq M_map
   have he₀ : ‖e₀‖ = 1 := by simp [e₀]
   have hpi_ne : Real.pi ≠ 0 := Real.pi_pos.ne'
@@ -608,80 +576,12 @@ theorem counterexample_glm_derivative_bound_on_unit_interval :
     have h14 : (1 / 4 : ℝ) < c_low := one_div_lt_one_div_of_lt Real.pi_pos Real.pi_lt_four
     exact (by linarith : (1 / 4 : ℝ) < f₁ (v, ()) - f₀ (v, ())).trans_le (le_abs_self _)
   have hopt_gt :
-      (c_high / c_low) * D_ℓ * D_a / (b * c_low) < optimalKappa X_act ℓ 1 F_seq M_map := by
+      ENNReal.ofReal ((c_high / c_low) * D_ℓ * D_a / (b * c_low)) <
+        optimalKappa X_act ℓ 1 F_seq M_map := by
     have hLHS_lt : (c_high / c_low) * D_ℓ * D_a / (b * c_low) < 1 / 5 := by
       rw [show (c_high / c_low) * D_ℓ * D_a / (b * c_low) = Real.pi / 20 by
         dsimp [c_high, c_low, D_ℓ, D_a, b]; field_simp [hpi_ne]; ring]; linarith [Real.pi_lt_four]
-    have hInt_ℓ : ∀ μ : Measure (EuclideanSpace ℝ (Fin 1)),
-        IsSupportedProbMeasure μ X_act → Integrable (fun a ↦ ℓ a () ()) μ := fun μ hμ ↦
-      have := (isSupportedProbMeasure_iff.mp hμ).1
-      Integrable.of_bound ((continuous_const.sub
-        (continuous_const.inner continuous_id)).div_const _ |>.measurable.aestronglyMeasurable) 1
-        ((ae_mem_of_isSupportedProbMeasure hμ).mono fun a ha ↦ by
-          rw [Real.norm_eq_abs, abs_le]; exact ⟨by linarith [(hℓ_bdd a ha () ()).1],
-            by linarith [(hℓ_bdd a ha () ()).2]⟩)
-    have hInt_W : ∀ μ : Measure (EuclideanSpace ℝ (Fin 1)), IsSupportedProbMeasure μ X_act →
-        Integrable (fun a ↦ classWidth F_t (a, ())) μ := fun μ hμ ↦ by
-      have := (isSupportedProbMeasure_iff.mp hμ).1
-      rw [show (fun a ↦ classWidth F_t (a, ())) = fun a ↦ |f₁ (a, ()) - f₀ (a, ())| from
-        funext hW_eq]
-      exact Integrable.of_bound
-        ((hσ_diff.continuous.comp ((continuous_const.inner continuous_id).sub continuous_const)).sub
-          (hσ_diff.continuous.comp ((continuous_const.inner continuous_id).sub
-            continuous_const))).abs.measurable.aestronglyMeasurable 2
-        (Filter.Eventually.of_forall fun a ↦ by
-          rw [Real.norm_eq_abs, abs_abs, abs_le]
-          have h1 := hσ_range (@inner ℝ _ _ e₀ a - b)
-          have h0 := hσ_range (@inner ℝ _ _ (0 : EuclideanSpace ℝ (Fin 1)) a - b)
-          constructor <;> dsimp [f₀, f₁] <;> linarith [h1.1, h1.2, h0.1, h0.2])
-    have hbdd := (optimalKappa_le_of_bound (A_set := X_act) (ℓ := ℓ) (T := 1) (F_seq := F_seq)
-      (M := M_map) (by norm_num : (0 : ℝ) ≤ 8 / 5) fun t ht x' q hq y' ↦ by
-        obtain rfl : t = 0 := Nat.lt_one_iff.mp ht; obtain rfl : x' = () := rfl
-        obtain rfl : y' = () := rfl; dsimp [F_seq, M_map]
-        let P_t := pessimisticSet X_act F_t ()
-        let φ : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
-          fun v ↦ scalingFactor P_t v • v
-        have hφ_meas : Measurable φ := measurable_scalingFactor_smul hP_closed
-        have hq_X := hq.mono (optimisticSet_subset _ _ _)
-        have hp_X := (isSupportedProbMeasure_linearScalingMapping hq h0_P hP_closed).mono
-          (pessimisticSet_subset _ _ _)
-        have hInt_ℓ_p := by simpa [linearScalingMapping_def] using hInt_ℓ _ hp_X
-        have hInt_W_p := by simpa [linearScalingMapping_def] using hInt_W _ hp_X
-        have hInt_ℓ_c : Integrable (fun x ↦ ℓ (φ x) () ()) q :=
-          (integrable_map_measure hInt_ℓ_p.aestronglyMeasurable hφ_meas.aemeasurable).mp hInt_ℓ_p
-        have hInt_W_c : Integrable (fun x ↦ classWidth F_t (φ x, ())) q :=
-          (integrable_map_measure hInt_W_p.aestronglyMeasurable hφ_meas.aemeasurable).mp hInt_W_p
-        rw [linearScalingMapping_def,
-          integral_map hφ_meas.aemeasurable hInt_ℓ_p.aestronglyMeasurable,
-          integral_map hφ_meas.aemeasurable hInt_W_p.aestronglyMeasurable,
-          ← integral_sub hInt_ℓ_c (hInt_ℓ _ hq_X), ← integral_const_mul]
-        refine integral_mono_ae (hInt_ℓ_c.sub (hInt_ℓ _ hq_X)) (hInt_W_c.const_mul _) ?_
-        filter_upwards [ae_mem_of_isSupportedProbMeasure hq_X] with v hv
-        by_cases hvP : v ∈ P_t
-        · rw [show φ v = v by dsimp [φ]; rw [scalingFactor_eq_one_of_mem hvP, one_smul], sub_self]
-          exact mul_nonneg (by norm_num) (classWidth_nonneg _ _)
-        · have hv_gt : b < @inner ℝ _ _ e₀ v := by
-            by_contra hle; push Not at hle; exact hvP ((show P_t = _ from hP_eq) ▸ ⟨hv, hle⟩)
-          have hv_pos : 0 < @inner ℝ _ _ e₀ v := by dsimp [b] at hv_gt; linarith
-          let α : ℝ := b / @inner ℝ _ _ e₀ v
-          have hα_Icc : α ∈ Set.Icc (0 : ℝ) 1 :=
-            ⟨div_nonneg (by norm_num [b]) hv_pos.le, (div_le_one hv_pos).mpr hv_gt.le⟩
-          have hα_le : α ≤ scalingFactor P_t v := le_scalingFactor_of_mem hα_Icc (by
-            dsimp only [P_t]; rw [hP_eq]; refine ⟨mem_closedBall_zero_iff.mpr ?_, ?_⟩
-            · rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hα_Icc.1]
-              exact (mul_le_mul_of_nonneg_right hα_Icc.2 (norm_nonneg v)).trans
-                (by simpa using hX_bdd v hv)
-            · rw [inner_smul_right]; dsimp [α]; rw [div_mul_cancel₀ _ hv_pos.ne'])
-          have hb_le : b ≤ @inner ℝ _ _ e₀ (φ v) := by
-            dsimp [φ]; rw [inner_smul_right]
-            have hm := mul_le_mul_of_nonneg_right hα_le hv_pos.le
-            dsimp [α] at hm; rwa [div_mul_cancel₀ _ hv_pos.ne'] at hm
-          have hv_le100 : @inner ℝ _ _ e₀ v ≤ D_a := by
-            simpa using (abs_le.mp (abs_inner_le_mul he₀.le (hX_bdd v hv))).2
-          have hℓ_sub : ℓ (φ v) () () - ℓ v () () ≤ 2 / 5 := by
-            dsimp [ℓ, b, D_a] at hb_le hv_le100 ⊢; linarith
-          linarith [hw_ge_20 (φ v) hb_le]).2
-    have hge_25 : (2 / 5 : ℝ) ≤ optimalKappa X_act ℓ 1 F_seq M_map := by
+    have hge_25 : ENNReal.ofReal (2 / 5) ≤ optimalKappa X_act ℓ 1 F_seq M_map := by
       have hw_pos : 0 < classWidth F_t ((20 : ℝ) • e₀, ()) :=
         (by norm_num : (0 : ℝ) < 1 / 4).trans
           (hw_ge_20 ((20 : ℝ) • e₀) (by dsimp [b]; rw [inner_smul_unit_self he₀]))
@@ -694,19 +594,23 @@ theorem counterexample_glm_derivative_bound_on_unit_interval :
         exact neg_le.mp (hσ_range _).1
       have hdiff : ℓ ((20 : ℝ) • e₀) () () - ℓ aTilde () () = 2 / 5 := by
         dsimp [ℓ, aTilde, D_a]; rw [inner_smul_unit_self he₀, inner_smul_unit_self he₀]; norm_num
-      have hratio : (2 / 5 : ℝ) ≤
-          (ℓ ((20 : ℝ) • e₀) () () - ℓ aTilde () ()) / classWidth F_t ((20 : ℝ) • e₀, ()) := by
-        rw [hdiff]; exact (le_div_iff₀ hw_pos).mpr (by nlinarith)
-      refine hratio.trans ?_
+      have hratio : ENNReal.ofReal (2 / 5) ≤
+          ENNReal.ofReal (ℓ ((20 : ℝ) • e₀) () () - ℓ aTilde () ()) /
+            ENNReal.ofReal (classWidth F_t ((20 : ℝ) • e₀, ())) := by
+        rw [hdiff]
+        exact (ENNReal.le_div_iff_mul_le (Or.inl (ENNReal.ofReal_pos.mpr hw_pos).ne')
+          (Or.inl ENNReal.ofReal_ne_top)).mpr
+          (by simpa [ENNReal.ofReal_one] using
+            mul_le_mul_of_nonneg_left (ENNReal.ofReal_le_ofReal hw_le1) zero_le)
       refine le_optimalKappa_of_witness zero_lt_one ()
         (isSupportedProbMeasure_dirac haT_opt :
-          IsSupportedProbMeasure _ (optimisticSet _ (F_seq 0) _))
-        () hbdd ?_
+          IsSupportedProbMeasure _ (optimisticSet _ (F_seq 0) _)) () ?_
       dsimp [F_seq, M_map]
       rw [linearScalingMapping_def, Measure.map_dirac, hscale_aT, integral_dirac, integral_dirac,
         integral_dirac, show (1 / 5 : ℝ) • aTilde = (20 : ℝ) • e₀ by
           dsimp [aTilde, D_a]; rw [smul_smul]; norm_num]
-    linarith
+      exact hratio
+    exact ((ENNReal.ofReal_lt_ofReal_iff (by norm_num)).mpr (by linarith)).trans_le hge_25
   exact ⟨hσ_range, hσ0, hσ_mono, hσ_diff, hσ_deriv, Metric.isClosed_closedBall,
     convex_closedBall 0 D_a, Metric.mem_closedBall_self (by norm_num [D_a]), hX_bdd,
     ⟨0, Metric.mem_closedBall_self (by norm_num [b])⟩, fun _ ha ↦ mem_closedBall_zero_iff.mpr

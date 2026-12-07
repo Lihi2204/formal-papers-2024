@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module formalizes the infinite-spectrum characterizations and spectral symmetry / extremal
 eigenvalue theorems from Section 2 (`\label{S:eigenvalues}`) of Ransford and Tsedenbayar's paper
-on the real and imaginary parts of powers of the Volterra operator (`arXiv:2402.09287v4`).
+on the real and imaginary parts of powers of the Volterra operator (`arXiv:2402.09287v1`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ on the real and imaginary parts of powers of the Volterra operator (`arXiv:2402.
 
 ## Source correspondence
 
-- `paper_v4.tex` (`arXiv:2402.09287v4`), Section 2
+- `paper_v4.tex` (`arXiv:2402.09287v1`), Section 2
   (`\label{S:eigenvalues}`):
   - `\ref{T:ev1}` (lines 227–229): `hasEigenvalue_imaginaryPart_volterra_iff`,
     `eigenvalues_imaginaryPart_volterra`
@@ -262,7 +262,7 @@ private lemma imaginaryPartVolterraCLM_ne_zero_eigenvalue {μ : ℂ}
     linear_combination (hsum + hdiff) / 2
   exact hf_ne (injective_volterraL2CLM ℂ (hVf0.trans (map_zero _).symm))
 
-/-- **Theorem `\ref{T:ev1}`** (`arXiv:2402.09287v4`, Section 2): a complex scalar $\mu$ is an
+/-- **Theorem `\ref{T:ev1}`** (`arXiv:2402.09287v1`, Section 2): a complex scalar $\mu$ is an
 eigenvalue of $\mathrm{Im}(V)$ on $L^2([0, 1]; \mathbb{C})$ if and only if
 $\mu = ((2n + 1)\pi)^{-1}$ for some $n \in \mathbb{Z}$. -/
 theorem hasEigenvalue_imaginaryPart_volterra_iff (μ : ℂ) :
@@ -368,7 +368,7 @@ theorem hasEigenvalue_imaginaryPart_volterra_iff (μ : ℂ) :
     rw [show g 0 = 1 by simp [g], hg1]; dsimp only [c, ω]
     push_cast; field_simp [Complex.I_ne_zero, hω_ne]; rw [Complex.I_sq]; ring
 
-/-- **Theorem `\ref{T:ev1}` (set form)** (`arXiv:2402.09287v4`, Section 2): the set of eigenvalues
+/-- **Theorem `\ref{T:ev1}` (set form)** (`arXiv:2402.09287v1`, Section 2): the set of eigenvalues
 of $\mathrm{Im}(V)$ on $L^2([0, 1]; \mathbb{C})$ is
 $\{ ((2n + 1)\pi)^{-1} : n \in \mathbb{Z} \}$. -/
 theorem eigenvalues_imaginaryPart_volterra :
@@ -708,7 +708,7 @@ private lemma realPartVolterraSqCLM_eigen_parameters {μ : ℂ}
     filter_upwards [ae_mem_unitIcc'] with x hx; rw [hh_form x hx]; simp [expBasis])).trans
     (Lp.coeFn_zero ℂ 2 unitIccMeasure).symm))
 
-/-- **Theorem `\ref{T:ev2}`** (`arXiv:2402.09287v4`, Section 2): a complex scalar $\mu$ is an
+/-- **Theorem `\ref{T:ev2}`** (`arXiv:2402.09287v1`, Section 2): a complex scalar $\mu$ is an
 eigenvalue of $\mathrm{Re}(V^2)$ on $L^2([0, 1]; \mathbb{C})$ if and only if
 $\mu = 1 / (4 t^2)$ with $t > 0$ and $\coth t / t = 1$,
 $\mu = -1 / (4 t^2)$ with $t > 0$ and $\cot t / t = -1$, or
@@ -896,7 +896,7 @@ theorem hasEigenvalue_realPart_volterraSq_iff (μ : ℂ) :
         (by rw [hexpω]; ring) (by simp) ⟨le_rfl, zero_le_one⟩ ?_
       dsimp only [expBasis]; simp [hexpω]
 
-/-- **Theorem `\ref{T:ev2}` (set form)** (`arXiv:2402.09287v4`, Section 2): the set of eigenvalues
+/-- **Theorem `\ref{T:ev2}` (set form)** (`arXiv:2402.09287v1`, Section 2): the set of eigenvalues
 of $\mathrm{Re}(V^2)$ on $L^2([0, 1]; \mathbb{C})$ is the union of
 $\{ 1 / (4 t^2) : t > 0,\, \coth t / t = 1 \}$,
 $\{ -1 / (4 t^2) : t > 0,\, \cot t / t = -1 \}$, and
@@ -961,7 +961,7 @@ private lemma unitIccRevCLM_conj_imaginaryPart_volterraPow (n : ℕ) :
     sub_apply, neg_apply] at h1 h2 ⊢
   rw [map_smul, map_sub, h1, h2, ← neg_sub, smul_neg]
 
-/-- **Theorem `\ref{T:sym}`** (`arXiv:2402.09287v4`, Section 2): for every $n \ge 1$, the
+/-- **Theorem `\ref{T:sym}`** (`arXiv:2402.09287v1`, Section 2): for every $n \ge 1$, the
 eigenvalues of $\mathrm{Im}(V^n)$ on $L^2([0, 1]; \mathbb{C})$ are symmetric about $0$. -/
 theorem hasEigenvalue_imaginaryPart_volterraPow_neg_iff {n : ℕ} (_hn : 1 ≤ n) (μ : ℂ) :
     Module.End.HasEigenvalue
@@ -1134,13 +1134,13 @@ private lemma realPart_volterraPow_absLp_eigenvector {n : ℕ} (hn : 1 ≤ n)
     nlinarith
   exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm hdiff_sq (sq_nonneg _))))
 
-/-- **Theorem `\ref{T:Perron}` (positivity)** (`arXiv:2402.09287v4`, Section 2): for every
+/-- **Theorem `\ref{T:Perron}` (positivity)** (`arXiv:2402.09287v1`, Section 2): for every
 $n \ge 1$, the operator norm $\|\mathrm{Re}(V^n)\|$ is strictly positive. -/
 theorem pos_opNorm_realPart_volterraPow {n : ℕ} (hn : 1 ≤ n) :
     0 < ‖(ℜ (volterraL2CLM ℂ ^ n) : Lp ℂ 2 unitIccMeasure →L[ℂ] Lp ℂ 2 unitIccMeasure)‖ :=
   norm_pos_iff.mpr (realPart_volterraL2CLM_pow_ne_zero hn)
 
-/-- **Theorem `\ref{T:Perron}` (attainment)** (`arXiv:2402.09287v4`, Section 2): for every
+/-- **Theorem `\ref{T:Perron}` (attainment)** (`arXiv:2402.09287v1`, Section 2): for every
 $n \ge 1$, the positive real number $\|\mathrm{Re}(V^n)\|$ is an eigenvalue of
 $\mathrm{Re}(V^n)$ on $L^2([0, 1]; \mathbb{C})$. -/
 theorem hasEigenvalue_opNorm_realPart_volterraPow {n : ℕ} (hn : 1 ≤ n) :
@@ -1165,7 +1165,7 @@ theorem hasEigenvalue_opNorm_realPart_volterraPow {n : ℕ} (hn : 1 ≤ n) :
     rw [Module.End.mem_eigenspace_iff]
     exact realPart_volterraPow_absLp_eigenvector hn (Module.End.mem_eigenspace_iff.mp hf_mem)
 
-/-- **Theorem `\ref{T:Perron}` (uniqueness of dominant eigenvalue)** (`arXiv:2402.09287v4`,
+/-- **Theorem `\ref{T:Perron}` (uniqueness of dominant eigenvalue)** (`arXiv:2402.09287v1`,
 Section 2): for every $n \ge 1$, any eigenvalue $\mu$ of $\mathrm{Re}(V^n)$ with modulus
 $\|\mu\| = \|\mathrm{Re}(V^n)\|$ must equal the positive real number $\|\mathrm{Re}(V^n)\|$. -/
 theorem eq_opNorm_of_hasEigenvalue_norm_eq_opNorm_realPart_volterraPow {n : ℕ} (hn : 1 ≤ n)

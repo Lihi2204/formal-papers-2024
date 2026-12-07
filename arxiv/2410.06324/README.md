@@ -1,8 +1,10 @@
-# Differentiation Through Black-Box Quadratic Programming Solvers (`arXiv:2410.06324v1`)
+# Differentiation Through Black-Box Quadratic Programming Solvers (`arXiv:2410.06324v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Two minor statement discrepancies in the source archive (`arXiv:2410.06324v1`) require additional precision relative to the literal compiled text. All counterexamples and adjusted formulations below are formally verified in `Papers/arxiv_2410_06324/ExamplesAndErrata.lean` and `Papers/arxiv_2410_06324/KKT.lean` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Two minor statement discrepancies in the source archive (`arXiv:2410.06324v4`) require additional precision relative to the literal compiled text. All counterexamples and adjusted formulations below are formally verified in `Papers/arxiv_2410_06324/ExamplesAndErrata.lean` and `Papers/arxiv_2410_06324/KKT.lean` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Dual Multiplier Uniqueness Requires LICQ (`sections/preliminaries.tex:41`)
 
@@ -25,14 +27,14 @@ Two minor statement discrepancies in the source archive (`arXiv:2410.06324v1`) r
 - **Title**: *Differentiation Through Black-Box Quadratic Programming Solvers*
 - **Author(s)**: Connor W. Magoon, Fengyu Yang, Noam Aigerman, Shahar Z. Kovalsky
 - **Copyright**: Copyright © 2025 Connor W. Magoon, Fengyu Yang, Noam Aigerman, Shahar Z. Kovalsky (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.06324 (`arXiv:2410.06324v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2410.06324 (`arXiv:2410.06324v4`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview and Formalized Scope
 
-This formalization establishes the theoretical results, explicit differentiation formulas, solver-agnostic recovery algorithm, adjoint backpropagation identities, and mathematical QP problem formulations from `arXiv:2410.06324v1`, proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) without external axioms:
+This formalization establishes the theoretical results, explicit differentiation formulas, solver-agnostic recovery algorithm, adjoint backpropagation identities, and mathematical QP problem formulations from `arXiv:2410.06324v4`, proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) without external axioms:
 
 - **Mixed QP and KKT foundations** (`sections/preliminaries.tex`): existence and uniqueness of the primal minimizer under `P.PosDef`, KKT necessity and sufficiency (`eqn:KKT`), dual-multiplier uniqueness under active LICQ, symmetry and invertibility of the reduced KKT matrix `K_J`, exact characterization of full KKT Jacobian degeneracy at weakly active constraints, equivalence of the full and reduced derivative linear systems (`eqn:full_derivative` vs `eqn:active_derivative`), and residual/duality-gap optimality characterizations (`sections/appendix.tex:272-278`).
 - **Parametric sensitivity and Theorem 1 (`thm:explicit_diff`)** (`sections/method.tex:20-79`, `sections/appendix.tex:61-154`): matrix-inverse vector differentiation (`eqn:explicit_diff_derivation`), Banach-space implicit function theorem on the mixed KKT map, local persistence of positive definiteness, active LICQ, strict complementarity, and the active set `J₀`, local equivalence between `eqn:QP` and `eqn:rQP`, explicit closed-form recovery `eqn:explicit_soln`, and strict Fréchet, Fréchet, $C^1$, and coordinate-partial differentiability (`eqn:explicit_diff`).

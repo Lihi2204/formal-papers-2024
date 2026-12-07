@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Faezeh Khodabandehlou, Christian Maes,
-   Karel Netočný, "Affine relationships between steady currents", arXiv:2412.05019 (v1),
+   Karel Netočný, "Affine relationships between steady currents", arXiv:2412.05019 (v2),
    https://arxiv.org/abs/2412.05019, DOI: https://doi.org/10.1088/1751-8121/adc8ea. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2412_05019.MutualLinearity
 /-!
 # Spanning-Tree Representation of Steady Currents and Susceptibility
 
-Formalizes Appendix A (`\label{apkir}`, lines 788–889) of `arXiv:2412.05019v1` under standard
+Formalizes Appendix A (`\label{apkir}`, lines 788–889) of `arXiv:2412.05019v2` under standard
 Lean axioms: Kirchhoff's Markov chain tree representation of stationary distributions and steady
 currents, decomposition of rooted spanning in-arborescences with respect to an
 undirected edge $\{a, b\}$, the spanning-tree susceptibility formula,
@@ -26,7 +26,7 @@ and the double-loop bowtie network calculation (Example `\label{ex}`).
 
 ## Source correspondence
 
-`current_main.tex` (`arXiv:2412.05019v1`):
+`current_main.tex` (`arXiv:2412.05019v2`):
 - Appendix A: `kirchhoff_stationaryDist_eq`,
   `kirchhoff_totalCurrent_eq`, `treeEdgeSusceptibility`,
   `kirchhoff_affine_current_relation`, and `doubleLoops_*`.

@@ -1,21 +1,23 @@
 # Assume-guarantee contract algebras are dp-algebras
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Jose Luis Castiglioni, Rodolfo Ertola-Biraben
-- **arXiv**: `arXiv:2402.12514v1` (https://arxiv.org/abs/2402.12514)
+- **arXiv**: `arXiv:2402.12514v3` (https://arxiv.org/abs/2402.12514)
 
 ## Source & Attribution
 
 - **Title**: *Assume-guarantee contract algebras are dp-algebras*
 - **Author(s)**: Jose Luis Castiglioni, Rodolfo Ertola-Biraben
 - **Copyright**: Copyright © 2025 Jose Luis Castiglioni, Rodolfo Ertola-Biraben (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.12514 (`arXiv:2402.12514v1`); arXiv cs.LO (2025)
+- **Source**: https://arxiv.org/abs/2402.12514 (`arXiv:2402.12514v3`); arXiv cs.LO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory provides a Lean 4 formalization of `arXiv:2402.12514v1` proved under standard Lean axioms. All sections (Sections 1 through 6 of `AGCs_are_dps.tex`) are formalized inside `namespace Papers.arxiv_2402_12514` on canonical `Mathlib` and `PaperLib` carriers (`BooleanAlgebra`, `DistribLattice`, `BoundedOrder`, `HeytingAlgebra`, `BoolAlg`, `CategoryTheory.Equivalence`, `CategoryTheory.Adjunction`, `DoubleStoneAlgebra`, `RegularDoubleStoneAlgebra`, `Order.ThreeValuedLukasiewiczAlgebra`, `Order.CenteredThreeValuedLukasiewiczAlgebra`, `Order.LukasiewiczThreeHom`, `MVAlgebra`, `BoundedInvolutionLattice`, `KleeneLattice`).
+This directory provides a Lean 4 formalization of `arXiv:2402.12514v3` proved under standard Lean axioms. All sections (Sections 1 through 6 of `AGCs_are_dps.tex`) are formalized inside `namespace Papers.arxiv_2402_12514` on canonical `Mathlib` and `PaperLib` carriers (`BooleanAlgebra`, `DistribLattice`, `BoundedOrder`, `HeytingAlgebra`, `BoolAlg`, `CategoryTheory.Equivalence`, `CategoryTheory.Adjunction`, `DoubleStoneAlgebra`, `RegularDoubleStoneAlgebra`, `Order.ThreeValuedLukasiewiczAlgebra`, `Order.CenteredThreeValuedLukasiewiczAlgebra`, `Order.LukasiewiczThreeHom`, `MVAlgebra`, `BoundedInvolutionLattice`, `KleeneLattice`).
 
 ## Section-to-Module Mapping
 
@@ -31,4 +33,4 @@ This directory provides a Lean 4 formalization of `arXiv:2402.12514v1` proved un
 
 ## Formalization Notes
 
-- **Complement formula for the lower-ideal Boolean algebra $\mathbf{A^-}$ (`AGCs_are_dps.tex:332`, `arXiv:2402.12514v1`)**: When introducing the functor $(\ )^- : \mathsf{C3DP} \to \mathsf{BA}$ on $A^- := \{x \in A : x \le \gamma\}$, line 332 prints the unary complement as $x' := x \wedge \gamma$ (omitting $\neg$). Since $x \le \gamma$ for all $x \in A^-$, the literal expression $x \wedge \gamma$ evaluates to $x$ itself and fails the Boolean complement law $x \vee x' = \gamma$ at $x = 0$ whenever $\gamma \neq 0$; this is formalized under standard Lean axioms on the nontrivial c3dp-algebra `ContractAlgebra Bool` (`Papers.arxiv_2402_12514.nontrivial_contractAlgebra_bool`) in `Papers.arxiv_2402_12514.lowerIdeal_literal_meet_not_compl`. The intended formula $x' := \neg x \wedge \gamma$ — used throughout the proof of Proposition 4.1 (`AGCs_are_dps.tex:367, 372`) and in Section 6 (`AGCs_are_dps.tex:663`) — is formalized in `Papers.arxiv_2402_12514.LowerIdeal.instCompl` and `Papers.arxiv_2402_12514.LowerIdeal.instBooleanAlgebra`, and all downstream results in Sections 4–6 hold verbatim with this repair.
+- **Complement formula for the lower-ideal Boolean algebra $\mathbf{A^-}$ (`AGCs_are_dps.tex:332`, `arXiv:2402.12514v3`)**: When introducing the functor $(\ )^- : \mathsf{C3DP} \to \mathsf{BA}$ on $A^- := \{x \in A : x \le \gamma\}$, line 332 prints the unary complement as $x' := x \wedge \gamma$ (omitting $\neg$). Since $x \le \gamma$ for all $x \in A^-$, the literal expression $x \wedge \gamma$ evaluates to $x$ itself and fails the Boolean complement law $x \vee x' = \gamma$ at $x = 0$ whenever $\gamma \neq 0$; this is formalized under standard Lean axioms on the nontrivial c3dp-algebra `ContractAlgebra Bool` (`Papers.arxiv_2402_12514.nontrivial_contractAlgebra_bool`) in `Papers.arxiv_2402_12514.lowerIdeal_literal_meet_not_compl`. The intended formula $x' := \neg x \wedge \gamma$ — used throughout the proof of Proposition 4.1 (`AGCs_are_dps.tex:367, 372`) and in Section 6 (`AGCs_are_dps.tex:663`) — is formalized in `Papers.arxiv_2402_12514.LowerIdeal.instCompl` and `Papers.arxiv_2402_12514.LowerIdeal.instBooleanAlgebra`, and all downstream results in Sections 4–6 hold verbatim with this repair.

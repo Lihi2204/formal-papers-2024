@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Hongnan Chen, Fenglin Huang, Sihui Zhang, "On the length of an
-   arithmetic progression of the form 3^x+2^y", arXiv:2401.14125 (2024-01-25),
-   https://arxiv.org/abs/2401.14125. Copyright (c) 2024 the authors, licensed
+   arithmetic progression of the form 3^x+2^y", arXiv:2401.14125v1 (2024-01-25),
+   https://arxiv.org/abs/2401.14125v1. Copyright (c) 2024 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode:
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without
    warranties (Section 5). Modifications: AI-generated Lean 4 formalization
@@ -60,7 +60,7 @@ of the form `3 ^ x + 2 ^ y` (`x, y : ℕ`).
 ## Source correspondence
 
 * `On-the-length-of-an-arithmetic-progression.tex`
-  (`arXiv:2401.14125`):
+  (`arXiv:2401.14125v1`):
   * Section 1, Theorem 1.2: `Papers.arxiv_2401_14125.IsThreePowAddTwoPow`,
     `Papers.arxiv_2401_14125.ExistsThreePowAddTwoPowAP`,
     `Papers.arxiv_2401_14125.existsThreePowAddTwoPowAP_of_int_ap`.
@@ -90,18 +90,18 @@ namespace Papers.arxiv_2401_14125
 def IsThreePowAddTwoPow (k : ℕ) : Prop :=
   ∃ x y : ℕ, k = 3 ^ x + 2 ^ y
 
-/-- Definitional characterization of `Nat.IsThreePowAddTwoPow`. -/
+/-- Definitional characterization of `IsThreePowAddTwoPow`. -/
 theorem isThreePowAddTwoPow_def (k : ℕ) :
     IsThreePowAddTwoPow k ↔ ∃ x y : ℕ, k = 3 ^ x + 2 ^ y :=
   Iff.rfl
 
-/-- Simp characterization of `Nat.IsThreePowAddTwoPow`. -/
+/-- Simp characterization of `IsThreePowAddTwoPow`. -/
 @[simp, grind =]
 theorem isThreePowAddTwoPow_iff {k : ℕ} :
     IsThreePowAddTwoPow k ↔ ∃ x y : ℕ, k = 3 ^ x + 2 ^ y :=
   Iff.rfl
 
-/-- Any sum `3 ^ x + 2 ^ y` satisfies `Nat.IsThreePowAddTwoPow`. -/
+/-- Any sum `3 ^ x + 2 ^ y` satisfies `IsThreePowAddTwoPow`. -/
 theorem isThreePowAddTwoPow_three_pow_add_two_pow (x y : ℕ) :
     IsThreePowAddTwoPow (3 ^ x + 2 ^ y) :=
   ⟨x, y, rfl⟩
@@ -342,11 +342,11 @@ theorem le_log_two_of_three_pow_add_two_pow_le {x y N : ℕ} (h : 3 ^ x + 2 ^ y 
 def IsThreeDominated (m k : ℕ) : Prop :=
   ∃ y : ℕ, k = 3 ^ m + 2 ^ y
 
-/-- Definitional characterization of `Nat.IsThreeDominated`. -/
+/-- Definitional characterization of `IsThreeDominated`. -/
 theorem isThreeDominated_def (m k : ℕ) : IsThreeDominated m k ↔ ∃ y : ℕ, k = 3 ^ m + 2 ^ y :=
   Iff.rfl
 
-/-- Simp characterization of `Nat.IsThreeDominated`. -/
+/-- Simp characterization of `IsThreeDominated`. -/
 @[simp, grind =]
 theorem isThreeDominated_iff {m k : ℕ} : IsThreeDominated m k ↔ ∃ y : ℕ, k = 3 ^ m + 2 ^ y :=
   Iff.rfl
@@ -361,11 +361,11 @@ theorem IsThreeDominated.isThreePowAddTwoPow {m k : ℕ} (h : IsThreeDominated m
 def IsTwoDominated (n k : ℕ) : Prop :=
   ∃ x : ℕ, k = 3 ^ x + 2 ^ n
 
-/-- Definitional characterization of `Nat.IsTwoDominated`. -/
+/-- Definitional characterization of `IsTwoDominated`. -/
 theorem isTwoDominated_def (n k : ℕ) : IsTwoDominated n k ↔ ∃ x : ℕ, k = 3 ^ x + 2 ^ n :=
   Iff.rfl
 
-/-- Simp characterization of `Nat.IsTwoDominated`. -/
+/-- Simp characterization of `IsTwoDominated`. -/
 @[simp, grind =]
 theorem isTwoDominated_iff {n k : ℕ} : IsTwoDominated n k ↔ ∃ x : ℕ, k = 3 ^ x + 2 ^ n :=
   Iff.rfl
@@ -380,12 +380,12 @@ theorem IsTwoDominated.isThreePowAddTwoPow {n k : ℕ} (h : IsTwoDominated n k) 
 def IsThreeWeakDominated (m k : ℕ) : Prop :=
   ∃ y : ℕ, k = 3 ^ (m - 1) + 2 ^ y
 
-/-- Definitional characterization of `Nat.IsThreeWeakDominated`. -/
+/-- Definitional characterization of `IsThreeWeakDominated`. -/
 theorem isThreeWeakDominated_def (m k : ℕ) :
     IsThreeWeakDominated m k ↔ ∃ y : ℕ, k = 3 ^ (m - 1) + 2 ^ y :=
   Iff.rfl
 
-/-- Simp characterization of `Nat.IsThreeWeakDominated`. -/
+/-- Simp characterization of `IsThreeWeakDominated`. -/
 @[simp, grind =]
 theorem isThreeWeakDominated_iff {m k : ℕ} :
     IsThreeWeakDominated m k ↔ ∃ y : ℕ, k = 3 ^ (m - 1) + 2 ^ y :=
@@ -401,12 +401,12 @@ theorem IsThreeWeakDominated.isThreePowAddTwoPow {m k : ℕ} (h : IsThreeWeakDom
 def IsTwoWeakDominated (n k : ℕ) : Prop :=
   ∃ x : ℕ, k = 3 ^ x + 2 ^ (n - 1)
 
-/-- Definitional characterization of `Nat.IsTwoWeakDominated`. -/
+/-- Definitional characterization of `IsTwoWeakDominated`. -/
 theorem isTwoWeakDominated_def (n k : ℕ) :
     IsTwoWeakDominated n k ↔ ∃ x : ℕ, k = 3 ^ x + 2 ^ (n - 1) :=
   Iff.rfl
 
-/-- Simp characterization of `Nat.IsTwoWeakDominated`. -/
+/-- Simp characterization of `IsTwoWeakDominated`. -/
 @[simp, grind =]
 theorem isTwoWeakDominated_iff {n k : ℕ} :
     IsTwoWeakDominated n k ↔ ∃ x : ℕ, k = 3 ^ x + 2 ^ (n - 1) :=

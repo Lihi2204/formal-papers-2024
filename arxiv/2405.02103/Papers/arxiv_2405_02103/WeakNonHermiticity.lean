@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark J. Crumpton, Tim R. Würfel, "Spectral
    density of complex eigenvalues and associated mean eigenvector self-overlaps at the edge of
-   elliptic Ginibre ensembles", arXiv:2405.02103 (v1), https://arxiv.org/abs/2405.02103.
+   elliptic Ginibre ensembles", arXiv:2405.02103 (v2), https://arxiv.org/abs/2405.02103.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 # Weak Non-Hermiticity (WNH) Edge Scaling Limits for `eGinUE` and `eGinOE`
 
 This module proves the weak non-Hermiticity edge scaling limits of Crumpton & Würfel
-(`arXiv:2405.02103v1`, Section 2.2.2 and Section 4), all under standard Lean axioms:
+(`arXiv:2405.02103v2`, Section 2.2.2 and Section 4), all under standard Lean axioms:
 
 - Eq. (2.22) (`tendsto_rho_eGinUE_WNH_edge`): WNH edge complex eigenvalue density for `eGinUE`;
 - Proposition 2.6 / Eq. (2.24) (`prop_rho_eGinOE_WNH_edge`): WNH edge complex eigenvalue density

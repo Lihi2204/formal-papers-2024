@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuandong Tian, "Composing Global Solutions
-   to Reasoning Tasks via Algebraic Objects in Neural Nets", arXiv:2410.01779 (v1),
-   https://arxiv.org/abs/2410.01779v1. Original paper copyright (c) 2025 the author(s), licensed
+   to Reasoning Tasks via Algebraic Objects in Neural Nets", arXiv:2410.01779 (v4),
+   https://arxiv.org/abs/2410.01779v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Mathlib.Logic.Equiv.Fin.Basic
 # Algebraic Semiring Structure of the Weight Space and Sum Potentials
 
 This module formalizes the weight space $\mathcal{Z} = \bigcup_{q \ge 0} \mathcal{Z}_q$ of a
-two-layer quadratic network in the Fourier domain (`arXiv:2410.01779v1`), its commutative semiring
+two-layer quadratic network in the Fourier domain (`arXiv:2410.01779v4`), its commutative semiring
 structure under hidden-node concatenation and Khatri-Rao (columnwise Kronecker) multiplication
 modulo hidden-node permutation, the ring homomorphism property of sum potentials, the algebra of
 $0/1$-sets, and the sufficient conditions for global minimizers of the decoupled spectral $L_2$
@@ -73,7 +73,7 @@ loss under standard Lean axioms.
 
 ## Formalization Notes
 
-* Section 4, Corollary 1 (`co:algebraoptimizer`, `neurips2025.tex:341-344` in `arXiv:2410.01779v1`):
+* Section 4, Corollary 1 (`co:algebraoptimizer`, `neurips2025.tex:341-344` in `arXiv:2410.01779v4`):
   states that multiplying any global solution $\mathbf{z}$ (`spectralLossReal z = 0`) by a unit
   $\mathbf{y}$ gives a global solution. While true under `SatisfiesSufficientGlobalCond z`
   (`satisfiesSufficientGlobalCond_mul_unit`), it is false for non-sufficient zero-loss solutions

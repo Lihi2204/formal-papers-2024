@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Otis Chodosh, Ian Ruohoniemi, "On
-   minimizers in the liquid drop model", arXiv:2401.04822, https://arxiv.org/abs/2401.04822.
-   Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   minimizers in the liquid drop model", arXiv:2401.04822v2, https://arxiv.org/abs/2401.04822.
+   Original paper copyright (c) 2024 Otis Chodosh, Ian Ruohoniemi, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,10 +20,9 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 
 Standard Lean axioms variational calculus for the three-dimensional repulsive Coulomb self-energy
 `PaperLib.LiquidDrop.coulombEnergyReal` along smooth ambient deformations `x ↦ x + t • X x` of
-compact
-smooth-boundary domains `Ω ⊆ ℝ³`, supplying the nonlocal first-variation input used in Section 5
-(Lemma `\ref{lemm:first-var}`, lines 560–586) of O. Chodosh and I. Ruohoniemi,
-*On minimizers in the liquid drop model* (`arXiv:2401.04822`):
+compact smooth-boundary domains `Ω ⊆ ℝ³`, supplying the nonlocal first-variation input used in
+Section 5 (Lemma 13, lines 560–586) of O. Chodosh and I. Ruohoniemi,
+*On minimizers in the liquid drop model* (`arXiv:2401.04822v2`):
 
 1. **Boundary surface integrability**: for any compact smooth-boundary domain `Ω ⊆ ℝ³` and vector
    field `X : ℝ³ → ℝ³` continuous along `frontier Ω`, the weighted boundary potential
@@ -55,7 +54,7 @@ smooth-boundary domains `Ω ⊆ ℝ³`, supplying the nonlocal first-variation i
 ## Source correspondence
 
 * `Chodosh_Ruohoniemi_-_Liquid_Drop.tex`:
-  - Section `\ref{sec:first-var}`, Lemma `\ref{lemm:first-var}` (lines 560–586):
+  - Section 5, Lemma 13 (lines 560–586):
     first variation of the Coulomb self-energy under smooth ambient, unit outward normal, and
     rescaled deformations (`integrable_newtonianPotential_mul_inner_surfaceMeasure`,
     `hasDerivAt_coulombEnergyReal_deformation`, `deriv_coulombEnergyReal_deformation`,

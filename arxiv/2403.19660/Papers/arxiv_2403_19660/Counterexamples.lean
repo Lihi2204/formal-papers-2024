@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu Zhang, Bing-Zhao Li, "Discrete Linear
-   Canonical Transform on Graphs: Uncertainty Principle and Sampling", arXiv:2403.19660 (v1),
+   Canonical Transform on Graphs: Uncertainty Principle and Sampling", arXiv:2403.19660 (v3),
    https://arxiv.org/abs/2403.19660. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 # Source Discrepancy Counterexamples and Joint Non-Vacuity Witness
 
 Explicit finite-dimensional counterexamples on canonical carriers for statement discrepancies in
-`arXiv:2403.19660v1`, together with a joint non-degenerate three-vertex witness verifying that
+`arXiv:2403.19660v3`, together with a joint non-degenerate three-vertex witness verifying that
 all standing and local hypotheses of the uncertainty principle, sampling recovery, and optimal
 sampling theorems are simultaneously satisfiable under standard Lean axioms.
 
@@ -33,19 +33,21 @@ sampling theorems are simultaneously satisfiable under standard Lean axioms.
   `exists_sl2_arccos_ne_arcsin_with_glctAngle`.
 - **Spectral dissipation sufficiency**:
   `exists_glct_dissipation_printed_cond_with_zero_vertexSpread`.
-- **Optimal-sampling objective discrepancies**: `exists_glct_sampling_objective_discrepancy` and
-  `exists_optimalSampling_objective_reversal`.
+- **Optimal-sampling objective discrepancies**: `exists_glct_sampling_objective_discrepancy`,
+  `exists_optimalSampling_objective_reversal`, `exists_maxSpec_prefix_ne_maxSpecEnergy`, and
+  `exists_maxVertex_maxSpec_vs_a_d_optimal_reversal`.
 - **Joint intended-domain non-vacuity**: `exists_glct_joint_nonvacuity_fin_three`.
 
 ## Source correspondence
 
-Corresponds to `elsarticle-template.tex` (`arXiv:2403.19660v1`):
+Corresponds to `elsarticle-template.tex` (`arXiv:2403.19660v3`):
 - Section 2, Subsection 2.1, Definition 1, Eqs. (4)–(5), and Remark 2.
 - Section 3, Subsection 3.2, Lemma 2, Theorem 1, Eqs. (17)–(20), and Subsection 3.3.
 - Section 4, Subsections 4.1–4.3 (Theorems 2–4, Eqs. (22)–(25)) and Subsection 4.4 (Eqs. (26)–(32),
-  Strategy 1 Eq. (26), Strategy 5 Eq. (30), and Table 1 Rows 1, 5, 6, and 7).
+  Strategy 1 Eq. (26), Strategy 2 Eq. (27), Strategy 3 Eq. (28), Strategy 5 Eq. (30), Remark 5,
+  and Table 1 Rows 1–7).
 
-See `README.md` (`## Formalization Notes`) for detailed discussion of the three source-formula
+See `README.md` (`## Formalization Notes`) for detailed discussion of the source-formula
 discrepancies and their repairs.
 -/
 
@@ -423,6 +425,244 @@ theorem exists_optimalSampling_objective_reversal :
     rwa [← tOptimalTrace_eq_maxSigSumSq hs₂, ← tOptimalTrace_eq_maxSigSumSq hs₁]
   exact ⟨Q, Q_β, Λ_α, Λ_ξ, hα, hξ, F, s₁, s₂, hFpos, hFlt, hs₁, hs₂, hq₁, hq₂,
     hMinFro, hA, hE', hT', hMaxSig⟩
+
+/-- On a two-vertex graph with a unitary GLCT operator constructed via `glctUnitary`, equal-size
+subsets `F₀, S ⊂ Fin 2` (`F₀.card = S.card = 1`), and a unit bandlimited signal `x`, the spectral
+prefix energy `maxSpecPrefixEnergy O F₀ x` (`∑_{i ∈ F₀} |(O^M x)_i|^2`) differs strictly from
+`maxSpecEnergy O (vertexProj S) x` (`‖O^M D_S x‖^2`), while `maxSpecEnergy O (vertexProj S) x`
+agrees identically with `maxVertexEnergy (vertexProj S) x`. -/
+theorem exists_maxSpec_prefix_ne_maxSpecEnergy :
+    ∃ (Q Q_β : unitaryGroup (Fin 2) ℂ) (Λ_α Λ_ξ : Fin 2 → ℂ)
+      (hα : ∀ i, ‖Λ_α i‖ = 1) (hξ : ∀ i, ‖Λ_ξ i‖ = 1)
+      (F₀ S : Finset (Fin 2)) (x : EuclideanSpace ℂ (Fin 2)),
+      let O := glctUnitary Q Q_β Λ_α Λ_ξ hα hξ
+      F₀.card = 1 ∧ S.card = 1 ∧ ‖x‖ = 1 ∧
+      maxSpecPrefixEnergy O F₀ x = 1 ∧
+      maxSpecEnergy O (vertexProj S) x = 9 / 25 ∧
+      maxSpecEnergy O (vertexProj S) x = maxVertexEnergy (vertexProj S) x ∧
+      maxSpecPrefixEnergy O F₀ x ≠ maxSpecEnergy O (vertexProj S) x := by
+  have h1 : ∀ _ : Fin 2, ‖(1 : ℂ)‖ = 1 := fun _ ↦ norm_one
+  let O := glctUnitary 1 pythRotFin2 (fun _ ↦ 1) (fun _ ↦ 1) h1 h1
+  let F₀ : Finset (Fin 2) := {0}
+  let S : Finset (Fin 2) := {1}
+  let f₀ : F₀ := ⟨0, Finset.mem_singleton_self 0⟩
+  let x : EuclideanSpace ℂ (Fin 2) :=
+    (iglctSubmatrix O F₀).toEuclideanLin (EuclideanSpace.single f₀ 1)
+  have hO : (O : Matrix (Fin 2) (Fin 2) ℂ) = (pythRotFin2 : Matrix (Fin 2) (Fin 2) ℂ) := by
+    simp [O, glctMatrix_def, Matrix.diagonal_one]
+  have hx_norm : ‖x‖ = 1 := by simp [x]
+  have hx_coord : x.ofLp 0 = (4 / 5 : ℂ) ∧ x.ofLp 1 = (3 / 5 : ℂ) := by
+    have hdef : (default : F₀) = f₀ := Subsingleton.elim _ _
+    constructor <;>
+    · change (iglctSubmatrix O F₀ *ᵥ (EuclideanSpace.single f₀ 1).ofLp) _ = _
+      simp [Matrix.mulVec, dotProduct, F₀, f₀, hO, pythRotFin2, hdef, map_ofNat]
+  have hOx0 : glctTransform O x 0 = 1 := by
+    rw [glctTransform_def]
+    change ((O : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ x.ofLp) 0 = 1
+    rw [Matrix.mulVec, dotProduct, Fin.sum_univ_two, hx_coord.1, hx_coord.2, hO]
+    simp [pythRotFin2]; norm_num
+  have hpref : maxSpecPrefixEnergy O F₀ x = 1 := by
+    rw [maxSpecPrefixEnergy_def, Finset.sum_singleton, hOx0, norm_one, one_pow]
+  have hspec : maxSpecEnergy O (vertexProj S) x = 9 / 25 := by
+    rw [maxSpecEnergy_eq_maxVertexEnergy, maxVertexEnergy_vertexProj_eq_sum,
+      Finset.sum_singleton, hx_coord.2]
+    norm_num
+  refine ⟨1, pythRotFin2, fun _ ↦ 1, fun _ ↦ 1, h1, h1, F₀, S, x,
+    by decide, by decide, hx_norm, hpref, hspec,
+    maxSpecEnergy_eq_maxVertexEnergy O (vertexProj S) x, ?_⟩
+  rw [hpref, hspec]; norm_num
+
+private def blockRotFin5 : unitaryGroup (Fin 5) ℂ :=
+  ⟨Matrix.of ![
+    ![(2 / 3 : ℂ), 2 / 3, 1 / 3, 0, 0],
+    ![0, 0, 0, 8 / 17, 15 / 17],
+    ![(2 / 3 : ℂ), -1 / 3, -2 / 3, 0, 0],
+    ![(1 / 3 : ℂ), -2 / 3, 2 / 3, 0, 0],
+    ![0, 0, 0, -15 / 17, 8 / 17]], by
+    rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose]
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_five, map_ofNat] <;> norm_num⟩
+
+private lemma diag_inv_eq {α : Type*} [Fintype α] [DecidableEq α] (g : α → ℂ)
+    (hg : ∀ p, g p ≠ 0) :
+    (Matrix.diagonal g)⁻¹ = Matrix.diagonal (fun p ↦ (g p)⁻¹) := by
+  let G := Matrix.diagonal g
+  let H := Matrix.diagonal (fun p ↦ (g p)⁻¹)
+  have hGH : G * H = 1 := by
+    rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+    congr 1; funext p; exact mul_inv_cancel₀ (hg p)
+  have hHG : H * G = 1 := by
+    rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+    congr 1; funext p; exact inv_mul_cancel₀ (hg p)
+  have hunit : IsUnit G := ⟨⟨G, H, hGH, hHG⟩, rfl⟩
+  exact ((Matrix.isInnerInverse_iff_eq_inv hunit).mp
+    (Matrix.isInnerInverse_iff.mpr (by rw [hGH, Matrix.one_mul]))).symm
+
+/-- On a five-vertex graph with a unitary GLCT operator constructed via `glctUnitary`, two-mode
+spectral bandwidth `F = {0, 1}`, two qualified two-vertex sampling maps `s₁, s₂ : F → Fin 5`,
+and a unit bandlimited signal `x = B^M y`, A-optimal (`aOptimalTraceInv`), D-optimal
+(`dOptimalDetInv`), and E-optimal (`eOptimalOpNorm`) designs strictly prefer `s₁`, whereas
+T-optimal (`tOptimalTrace`), MaxSig (`maxSigSumSq`), MaxVertex (`maxVertexEnergy`), and MaxSpec
+(`maxSpecEnergy`) strictly prefer `s₂`. -/
+theorem exists_maxVertex_maxSpec_vs_a_d_optimal_reversal :
+    ∃ (Q Q_β : unitaryGroup (Fin 5) ℂ) (Λ_α Λ_ξ : Fin 5 → ℂ)
+      (hα : ∀ i, ‖Λ_α i‖ = 1) (hξ : ∀ i, ‖Λ_ξ i‖ = 1)
+      (F : Finset (Fin 5)) (s₁ s₂ : F → Fin 5) (y : EuclideanSpace ℂ (Fin 5)),
+      let O := glctUnitary Q Q_β Λ_α Λ_ξ hα hξ
+      let D₁ := samplingMatrix s₁; let D₂ := samplingMatrix s₂
+      let S₁ := Finset.univ.image s₁; let S₂ := Finset.univ.image s₂
+      let x := (spectralProj O F).toEuclideanLin y
+      0 < F.card ∧ F.card < 5 ∧ Function.Injective s₁ ∧ Function.Injective s₂ ∧
+      IsQualifiedSampling D₁ O F ∧ IsQualifiedSampling D₂ O F ∧
+      ‖x‖ = 1 ∧
+      aOptimalTraceInv D₁ O F < aOptimalTraceInv D₂ O F ∧
+      dOptimalDetInv D₁ O F < dOptimalDetInv D₂ O F ∧
+      eOptimalOpNorm D₁ O F < eOptimalOpNorm D₂ O F ∧
+      tOptimalTrace O S₁ F < tOptimalTrace O S₂ F ∧
+      maxSigSumSq D₁ O F < maxSigSumSq D₂ O F ∧
+      maxVertexEnergy D₁ x < maxVertexEnergy D₂ x ∧
+      maxVertexEnergy (vertexProj S₁) x < maxVertexEnergy (vertexProj S₂) x ∧
+      maxSpecEnergy O (vertexProj S₁) x < maxSpecEnergy O (vertexProj S₂) x := by
+  have h1 : ∀ _ : Fin 5, ‖(1 : ℂ)‖ = 1 := fun _ ↦ norm_one
+  let O := glctUnitary 1 blockRotFin5 (fun _ ↦ 1) (fun _ ↦ 1) h1 h1
+  let F : Finset (Fin 5) := {0, 1}
+  let f₀ : F := ⟨0, by simp [F]⟩
+  let f₁ : F := ⟨1, by simp [F]⟩
+  let s₁ : F → Fin 5 := fun p ↦ if p.1 = 0 then 0 else 3
+  let s₂ : F → Fin 5 := fun p ↦ if p.1 = 0 then 2 else 4
+  let D₁ := samplingMatrix s₁
+  let D₂ := samplingMatrix s₂
+  let x : EuclideanSpace ℂ (Fin 5) :=
+    (iglctSubmatrix O F).toEuclideanLin (EuclideanSpace.single f₁ 1)
+  have hO : (O : Matrix (Fin 5) (Fin 5) ℂ) = (blockRotFin5 : Matrix (Fin 5) (Fin 5) ℂ) := by
+    simp [O, glctMatrix_def, Matrix.diagonal_one]
+  have hp_cases (p : F) : p.1 = 0 ∨ p.1 = 1 := by
+    have hp := p.2; simp only [F, Finset.mem_insert, Finset.mem_singleton] at hp; exact hp
+  have hunivF : (Finset.univ : Finset F) = {f₀, f₁} := by
+    ext p; simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+    exact (hp_cases p).imp Subtype.ext Subtype.ext
+  have hf₀₁ : f₀ ≠ f₁ := by decide
+  have hs₁_inj : Function.Injective s₁ := fun p q hpq ↦ by
+    rcases hp_cases p with hp | hp <;> rcases hp_cases q with hq | hq <;>
+      first | exact Subtype.ext (hp.trans hq.symm) | simp [s₁, hp, hq] at hpq
+  have hs₂_inj : Function.Injective s₂ := fun p q hpq ↦ by
+    rcases hp_cases p with hp | hp <;> rcases hp_cases q with hq | hq <;>
+      first | exact Subtype.ext (hp.trans hq.symm) | simp [s₂, hp, hq] at hpq
+  let d₁ : F → ℂ := fun p ↦ if p.1 = 0 then (2 / 3 : ℂ) else 8 / 17
+  let d₂ : F → ℂ := fun p ↦ if p.1 = 0 then (1 / 3 : ℂ) else 15 / 17
+  have hd₁_ne (p : F) : d₁ p ≠ 0 := by rcases hp_cases p with hp | hp <;> simp [d₁, hp]
+  have hd₂_ne (p : F) : d₂ p ≠ 0 := by rcases hp_cases p with hp | hp <;> simp [d₂, hp]
+  have hC₁ : D₁ * iglctSubmatrix O F = Matrix.diagonal d₁ := by
+    ext p q
+    have hCp : (D₁ * iglctSubmatrix O F) p q = iglctSubmatrix O F (s₁ p) q := by
+      simp [D₁, Matrix.mul_apply]
+    rw [hCp, iglctSubmatrix_apply, hO, Matrix.diagonal_apply]
+    by_cases hpq : p = q
+    · subst hpq; rcases hp_cases p with hp | hp <;> simp [d₁, s₁, blockRotFin5, hp]
+    · have hne : p.1 ≠ q.1 := fun h ↦ hpq (Subtype.ext h)
+      rcases hp_cases p with hp | hp <;> rcases hp_cases q with hq | hq <;>
+        simp [hpq, s₁, blockRotFin5, hp, hq] at hne ⊢
+  have hC₂ : D₂ * iglctSubmatrix O F = Matrix.diagonal d₂ := by
+    ext p q
+    have hCp : (D₂ * iglctSubmatrix O F) p q = iglctSubmatrix O F (s₂ p) q := by
+      simp [D₂, Matrix.mul_apply]
+    rw [hCp, iglctSubmatrix_apply, hO, Matrix.diagonal_apply]
+    by_cases hpq : p = q
+    · subst hpq; rcases hp_cases p with hp | hp <;> simp [d₂, s₂, blockRotFin5, hp]
+    · have hne : p.1 ≠ q.1 := fun h ↦ hpq (Subtype.ext h)
+      rcases hp_cases p with hp | hp <;> rcases hp_cases q with hq | hq <;>
+        simp [hpq, s₂, blockRotFin5, hp, hq] at hne ⊢
+  have hq₁ : IsQualifiedSampling D₁ O F := by
+    rw [isQualifiedSampling_iff, hC₁]
+    refine rank_eq_card_of_left_inv (G := Matrix.diagonal fun p ↦ (d₁ p)⁻¹) ?_
+    rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+    congr 1; funext p; exact inv_mul_cancel₀ (hd₁_ne p)
+  have hq₂ : IsQualifiedSampling D₂ O F := by
+    rw [isQualifiedSampling_iff, hC₂]
+    refine rank_eq_card_of_left_inv (G := Matrix.diagonal fun p ↦ (d₂ p)⁻¹) ?_
+    rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+    congr 1; funext p; exact inv_mul_cancel₀ (hd₂_ne p)
+  let g₁ : F → ℂ := fun p ↦ if p.1 = 0 then (4 / 9 : ℂ) else 64 / 289
+  let g₂ : F → ℂ := fun p ↦ if p.1 = 0 then (1 / 9 : ℂ) else 225 / 289
+  have hg₁_ne (p : F) : g₁ p ≠ 0 := by rcases hp_cases p with hp | hp <;> simp [g₁, hp]
+  have hg₂_ne (p : F) : g₂ p ≠ 0 := by rcases hp_cases p with hp | hp <;> simp [g₂, hp]
+  have hG₁ : sampledGramMatrix D₁ O F = Matrix.diagonal g₁ := by
+    rw [sampledGramMatrix_def, hC₁, Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal]
+    congr 1; funext p; rcases hp_cases p with hp | hp <;> simp [d₁, g₁, hp] <;> norm_num
+  have hG₂ : sampledGramMatrix D₂ O F = Matrix.diagonal g₂ := by
+    rw [sampledGramMatrix_def, hC₂, Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal]
+    congr 1; funext p; rcases hp_cases p with hp | hp <;> simp [d₂, g₂, hp] <;> norm_num
+  have hA : aOptimalTraceInv D₁ O F < aOptimalTraceInv D₂ O F := by
+    rw [aOptimalTraceInv_def, aOptimalTraceInv_def, hG₁, hG₂, diag_inv_eq g₁ hg₁_ne,
+      diag_inv_eq g₂ hg₂_ne, Matrix.trace_diagonal, Matrix.trace_diagonal, hunivF,
+      Finset.sum_pair hf₀₁, Finset.sum_pair hf₀₁]
+    simp [g₁, g₂, f₀, f₁]; norm_num
+  have hD : dOptimalDetInv D₁ O F < dOptimalDetInv D₂ O F := by
+    rw [dOptimalDetInv_def, dOptimalDetInv_def, hG₁, hG₂, diag_inv_eq g₁ hg₁_ne,
+      diag_inv_eq g₂ hg₂_ne, Matrix.det_diagonal, Matrix.det_diagonal, hunivF,
+      Finset.prod_pair hf₀₁, Finset.prod_pair hf₀₁]
+    simp [g₁, g₂, f₀, f₁]; norm_num
+  have hE : eOptimalOpNorm D₁ O F < eOptimalOpNorm D₂ O F := by
+    rw [eOptimalOpNorm_eq_norm_recoveryPinv, eOptimalOpNorm_eq_norm_recoveryPinv,
+      recoveryPinv_eq_inv_of_isQualifiedSampling hq₁,
+      recoveryPinv_eq_inv_of_isQualifiedSampling hq₂, hC₁, hC₂, diag_inv_eq d₁ hd₁_ne,
+      diag_inv_eq d₂ hd₂_ne, Matrix.l2_opNorm_diagonal, Matrix.l2_opNorm_diagonal]
+    have hn₁ : ‖fun p : F ↦ (d₁ p)⁻¹‖ = 17 / 8 := by
+      refine le_antisymm ?_ ?_
+      · rw [pi_norm_le_iff_of_nonneg (by norm_num)]
+        intro p; rcases hp_cases p with hp | hp <;> simp [d₁, hp]; norm_num
+      · exact le_trans (by simp [d₁, f₁]) (norm_le_pi_norm (fun p : F ↦ (d₁ p)⁻¹) f₁)
+    have hn₂ : ‖fun p : F ↦ (d₂ p)⁻¹‖ = 3 := by
+      refine le_antisymm ?_ ?_
+      · rw [pi_norm_le_iff_of_nonneg (by norm_num)]
+        intro p; rcases hp_cases p with hp | hp <;> simp [d₂, hp]; norm_num
+      · exact le_trans (by simp [d₂, f₀]) (norm_le_pi_norm (fun p : F ↦ (d₂ p)⁻¹) f₀)
+    rw [hn₁, hn₂]; norm_num
+  have hMaxSig : maxSigSumSq D₁ O F < maxSigSumSq D₂ O F := by
+    rw [maxSigSumSq_eq_re_trace_sampledGramMatrix, maxSigSumSq_eq_re_trace_sampledGramMatrix,
+      hG₁, hG₂, Matrix.trace_diagonal, Matrix.trace_diagonal, hunivF,
+      Finset.sum_pair hf₀₁, Finset.sum_pair hf₀₁]
+    simp [g₁, g₂, f₀, f₁]; norm_num
+  have hT : tOptimalTrace O (Finset.univ.image s₁) F <
+      tOptimalTrace O (Finset.univ.image s₂) F := by
+    rwa [tOptimalTrace_eq_maxSigSumSq hs₁_inj, tOptimalTrace_eq_maxSigSumSq hs₂_inj]
+  have hx_mem : x ∈ bandlimitedSubspace O F :=
+    bandlimitedSubspace_eq_range_iglctSubmatrix O F ▸ ⟨EuclideanSpace.single f₁ 1, rfl⟩
+  have hBx : (spectralProj O F).toEuclideanLin x = x := mem_bandlimitedSubspace_iff.mp hx_mem
+  have hx_norm : ‖x‖ = 1 := by simp [x]
+  have hx_coord (j : Fin 5) :
+      x.ofLp j = if j = 3 then (8 / 17 : ℂ) else if j = 4 then (15 / 17 : ℂ) else 0 := by
+    change (iglctSubmatrix O F *ᵥ (EuclideanSpace.single f₁ 1).ofLp) j = _
+    rw [Matrix.mulVec, dotProduct, hunivF, Finset.sum_pair hf₀₁]
+    fin_cases j <;> simp [f₀, f₁, hO, blockRotFin5]
+  have hMV₁ : maxVertexEnergy D₁ x = 64 / 289 := by
+    rw [maxVertexEnergy_samplingMatrix_eq_sum, hunivF, Finset.sum_pair hf₀₁]
+    have hx0 : x (s₁ f₀) = 0 := by
+      rw [show s₁ f₀ = 0 by simp [s₁, f₀], hx_coord 0]; simp
+    have hx3 : x (s₁ f₁) = (8 / 17 : ℂ) := by
+      rw [show s₁ f₁ = 3 by simp [s₁, f₁], hx_coord 3]; simp
+    rw [hx0, hx3]; norm_num
+  have hMV₂ : maxVertexEnergy D₂ x = 225 / 289 := by
+    rw [maxVertexEnergy_samplingMatrix_eq_sum, hunivF, Finset.sum_pair hf₀₁]
+    have hx2 : x (s₂ f₀) = 0 := by
+      rw [show s₂ f₀ = 2 by simp [s₂, f₀], hx_coord 2]; simp
+    have hx4 : x (s₂ f₁) = (15 / 17 : ℂ) := by
+      rw [show s₂ f₁ = 4 by simp [s₂, f₁], hx_coord 4]; simp
+    rw [hx2, hx4]; norm_num
+  have hMV_lt : maxVertexEnergy D₁ x < maxVertexEnergy D₂ x := by
+    rw [hMV₁, hMV₂]; norm_num
+  have hMV_proj : maxVertexEnergy (vertexProj (Finset.univ.image s₁)) x <
+      maxVertexEnergy (vertexProj (Finset.univ.image s₂)) x := by
+    rwa [← maxVertexEnergy_samplingMatrix_eq_vertexProj hs₁_inj,
+      ← maxVertexEnergy_samplingMatrix_eq_vertexProj hs₂_inj]
+  have hMS_proj : maxSpecEnergy O (vertexProj (Finset.univ.image s₁)) x <
+      maxSpecEnergy O (vertexProj (Finset.univ.image s₂)) x := by
+    rwa [maxSpecEnergy_eq_maxVertexEnergy, maxSpecEnergy_eq_maxVertexEnergy]
+  refine ⟨1, blockRotFin5, fun _ ↦ 1, fun _ ↦ 1, h1, h1, F, s₁, s₂, x, ?_⟩
+  dsimp only
+  rw [hBx]
+  exact ⟨by decide, by decide, hs₁_inj, hs₂_inj, hq₁, hq₂, hx_norm,
+    hA, hD, hE, hT, hMaxSig, hMV_lt, hMV_proj, hMS_proj⟩
 
 end OptimalSamplingCounterexample
 

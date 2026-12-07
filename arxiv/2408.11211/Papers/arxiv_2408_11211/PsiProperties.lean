@@ -63,11 +63,11 @@ $\min_{y \in \mathbb{R}^m} \frac{1}{2}\|y - x\|_2^2 + \alpha \|y\|_\infty$.
 
 Formalizes Section 3 and Appendix A of `main.tex`
 (`arXiv:2408.11211v1`):
-- `\label{lemma:psi_cont}` (Lemma A.1): `continuous_psi`, `continuousOn_psi`.
-- `\label{thm:psi}` (Theorem 3.1): `hasDerivAt_psi`, `contDiffOn_psi`, `strictMonoOn_deriv_psi`,
+- Lemma A.1 (`main.tex:574–577`): `continuous_psi`, `continuousOn_psi`.
+- Theorem 3.1 (`main.tex:118–125`): `hasDerivAt_psi`, `contDiffOn_psi`, `strictMonoOn_deriv_psi`,
   `strictConvexOn_psi`, `optTau_nonneg`, `isMinOn_psi_optTau`, `optTau_le_linftyNorm`,
   `optTau_eq_zero_iff`, `unique_isMinOn_psi_of_pos`, `hasDerivAt_psi_optTau_eq_zero`.
-- `\label{eqn:proxop}`, `\label{eqn:tau}` (Equations (1)–(3)):
+- Equations (1)–(3) (`main.tex:73–76, 101–115`):
   `norm_vecSigmaClamp_sub_sq_le`, `proxObj_vecSigmaClamp_eq_psi`, `proxLinfty_isProxLinfty`,
   `proxLinfty_unique`, `linftyNorm_proxLinfty`.
 

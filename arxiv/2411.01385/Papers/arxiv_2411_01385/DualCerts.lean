@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Sheng Tan, "Optimal Cosine Polynomials
-   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v1, https://arxiv.org/abs/2411.01385v1.
+   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v2, https://arxiv.org/abs/2411.01385v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ on `(∑_{k = 1}^n c_k) / (√a - 1)^2`.
 
 ## Source correspondence
 
-* `arXiv:2411.01385v1`, Sections 4--8 (lines 1053--2128): certified exact Chebyshev dual lower
+* `arXiv:2411.01385v2`, Sections 4--8 (lines 1053--2128): certified exact Chebyshev dual lower
   bounds for $\chi_n(a) / (\sqrt{a} - 1)^2$ across $a$-intervals for $4 \le n \le 8$.
 
 ## Formalization Notes

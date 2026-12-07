@@ -16,7 +16,7 @@ public import Papers.arxiv_2406_15772.Basic
 # Center and Radius of Separated Binary Unions
 
 This module formalizes the binary separated-union results of Section 5 of Badra and Singh,
-*Center and radius of a subset of metric space* (`arXiv:2406.15772v1`), proved under standard Lean
+*Center and radius of a subset of metric space* (`arXiv:2406.15772v2`), proved under standard Lean
 axioms. Finite separated unions, length-space specializations, and connected-component formulas live
 in `Papers/arxiv_2406_15772/FiniteUnion.lean`.
 
@@ -52,7 +52,7 @@ in `Papers/arxiv_2406_15772/FiniteUnion.lean`.
 
 ## Source correspondence
 
-- `arXiv:2406.15772v1`, Section 5:
+- `arXiv:2406.15772v2`, Section 5:
   - Theorem 5.1 (`\label{3.31}`(i)–(ii)): `subsetCenter_union_of_subsetRadius_gt`,
     `subsetRadius_union_of_subsetRadius_gt`, `subsetCenter_union_of_subsetRadius_eq`,
     `subsetRadius_union_of_subsetRadius_eq`.
@@ -72,7 +72,7 @@ in `Papers/arxiv_2406_15772/FiniteUnion.lean`.
 
 ## Formalization Notes
 
-In `arXiv:2406.15772v1`, Theorem 5.3 (`\label{4.2}`(i)–(ii)) and Theorem 5.6(ii)
+In `arXiv:2406.15772v2`, Theorem 5.3 (`\label{4.2}`(i)–(ii)) and Theorem 5.6(ii)
 (`\label{4.3}`(ii)) assert the strict inequality `subsetSemiRadius (A ∪ B) < subsetRadius A`
 (respectively `< subsetRadius B`) without ensuring that the supremum defining
 `subsetSemiRadius (A ∪ B)` is attained. While every point `x ∈ A ∪ B` satisfies the strict

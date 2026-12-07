@@ -10,9 +10,14 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2402_08247.ArithmeticalHierarchy
+public import Papers.arxiv_2402_08247.Defs
+public import TauCeti.Computability.Jump.Basic
+public import TauCeti.Computability.RecursiveIn
 
+import PaperLib.Computability.KolmogorovComplexity.PrefixMachine
+import Papers.arxiv_2402_08247.ArithmeticalHierarchy
 import TauCeti.Computability.Hierarchy.Closure
+import TauCeti.Computability.Hierarchy.One
 import TauCeti.Computability.Primrec.Bitwise
 
 /-!
@@ -46,7 +51,7 @@ Corresponds to `main.tex` (`arXiv:2402.08247v1`), Section 3
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_08247
 
@@ -635,7 +640,7 @@ end RandomnessHierarchy
 section EffectivePredicates
 
 /-- Rational partial sum $\sum_{i < s} b(s, i) 2^{-(i + 1)}$ of a stage bit approximation `b`. -/
-def dyadicRatApprox (b : ℕ → ℕ → Bool) (s : ℕ) : ℚ :=
+@[expose] def dyadicRatApprox (b : ℕ → ℕ → Bool) (s : ℕ) : ℚ :=
   ∑ i ∈ Finset.range s, if b s i then (1 / 2 : ℚ) ^ (i + 1) else 0
 
 /-- Definitional unfolding of `dyadicRatApprox`. -/
@@ -643,7 +648,7 @@ theorem dyadicRatApprox_def (b : ℕ → ℕ → Bool) (s : ℕ) :
     dyadicRatApprox b s = ∑ i ∈ Finset.range s, if b s i then (1 / 2 : ℚ) ^ (i + 1) else 0 := rfl
 
 /-- Real number $\sum_{i = 0}^{\infty} X(i) 2^{-(i + 1)} \in [0, 1]$ represented by `X`. -/
-noncomputable def cantorRealVal (X : ℕ → Bool) : ℝ :=
+@[expose] noncomputable def cantorRealVal (X : ℕ → Bool) : ℝ :=
   ∑' i : ℕ, if X i then (1 / 2 : ℝ) ^ (i + 1) else 0
 
 /-- Definitional unfolding of `cantorRealVal`. -/
@@ -654,7 +659,7 @@ theorem cantorRealVal_def (X : ℕ → Bool) :
 eventually all `true` and there exists an `O`-computable bit array `b : ℕ → ℕ → Bool` whose
 dyadic rational approximations `dyadicRatApprox b s` are monotone in `s`, bounded above by
 `cantorRealVal X`, and converge to `cantorRealVal X`. -/
-def IsLeftCEIn (O : ℕ →. ℕ) (X : ℕ → Bool) : Prop :=
+@[expose] def IsLeftCEIn (O : ℕ →. ℕ) (X : ℕ → Bool) : Prop :=
   (∀ k : ℕ, ∃ m ≥ k, X m = false) ∧ ∃ b : ℕ → ℕ → Bool, ComputableIn₂ {O} b ∧
     Monotone (dyadicRatApprox b) ∧ (∀ s : ℕ, (dyadicRatApprox b s : ℝ) ≤ cantorRealVal X) ∧
     Filter.Tendsto (fun s : ℕ ↦ (dyadicRatApprox b s : ℝ)) Filter.atTop (nhds (cantorRealVal X))
@@ -674,7 +679,7 @@ theorem isLeftCEIn_def (O : ℕ →. ℕ) (X : ℕ → Bool) :
         (nhds (cantorRealVal X)) := Iff.rfl
 
 /-- A sequence `X : ℕ → Bool` is *left-c.e.* (`IsLeftCEIn (∅ : Set ℕ).oracle`). -/
-def IsLeftCESeq (X : ℕ → Bool) : Prop := IsLeftCEIn (∅ : Set ℕ).oracle X
+@[expose] def IsLeftCESeq (X : ℕ → Bool) : Prop := IsLeftCEIn (∅ : Set ℕ).oracle X
 
 /-- Definitional unfolding of `IsLeftCESeq`. -/
 theorem isLeftCESeq_def (X : ℕ → Bool) : IsLeftCESeq X = IsLeftCEIn (∅ : Set ℕ).oracle X := rfl
@@ -685,7 +690,7 @@ theorem isLeftCESeq_def (X : ℕ → Bool) : IsLeftCESeq X = IsLeftCEIn (∅ : S
 
 /-- A sequence `X : ℕ → Bool` is *left-$\emptyset'$-c.e.* (`IsLeftCEIn (∅ : Set ℕ).jump.oracle`).
 -/
-def IsLeftCEJumpSeq (X : ℕ → Bool) : Prop := IsLeftCEIn (∅ : Set ℕ).jump.oracle X
+@[expose] def IsLeftCEJumpSeq (X : ℕ → Bool) : Prop := IsLeftCEIn (∅ : Set ℕ).jump.oracle X
 
 /-- Definitional unfolding of `IsLeftCEJumpSeq`. -/
 theorem isLeftCEJumpSeq_def (X : ℕ → Bool) :
@@ -696,7 +701,7 @@ theorem isLeftCEJumpSeq_def (X : ℕ → Bool) :
     IsLeftCEJumpSeq X ↔ IsLeftCEIn (∅ : Set ℕ).jump.oracle X := Iff.rfl
 
 /-- A sequence `X : ℕ → Bool` is *$\Delta^0_2$* (limit-computable). -/
-def IsDeltaTwoSeq (X : ℕ → Bool) : Prop :=
+@[expose] def IsDeltaTwoSeq (X : ℕ → Bool) : Prop :=
   ∃ f : ℕ → ℕ → Bool, Computable₂ f ∧ ∀ n : ℕ, ∃ s₀ : ℕ, ∀ s ≥ s₀, f s n = X n
 
 /-- Definitional unfolding of `IsDeltaTwoSeq`. -/
@@ -710,7 +715,7 @@ theorem isDeltaTwoSeq_def (X : ℕ → Bool) :
       ∃ f : ℕ → ℕ → Bool, Computable₂ f ∧ ∀ n : ℕ, ∃ s₀ : ℕ, ∀ s ≥ s₀, f s n = X n := Iff.rfl
 
 /-- A sequence `X : ℕ → Bool` is *$\Delta^0_3$* ($\emptyset'$-limit-computable). -/
-def IsDeltaThreeSeq (X : ℕ → Bool) : Prop :=
+@[expose] def IsDeltaThreeSeq (X : ℕ → Bool) : Prop :=
   ∃ f : ℕ → ℕ → Bool, ComputableIn₂ {(∅ : Set ℕ).jump.oracle} f ∧
     ∀ n : ℕ, ∃ s₀ : ℕ, ∀ s ≥ s₀, f s n = X n
 

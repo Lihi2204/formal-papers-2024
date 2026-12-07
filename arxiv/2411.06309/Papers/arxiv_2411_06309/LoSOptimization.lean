@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Gabriele Gradoni, Bruno
    Clerckx, "Physics-Compliant Modeling and Scaling Laws of Multi-RIS Aided MIMO Systems",
-   arXiv:2411.06309 (v1), https://arxiv.org/abs/2411.06309v1. Original paper copyright (c) 2025
+   arXiv:2411.06309 (v2), https://arxiv.org/abs/2411.06309v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ This module formalizes the deterministic Line-of-Sight (LoS) multi-RIS channel f
 global D-RIS and unitary BD-RIS phase-shift optimization for both the physics-compliant and
 widely used channel models, the suboptimal physics-compliant channel gain induced by the widely
 used phase solution, and the sharp repair (with a concrete non-degenerate counterexample) of the
-phase-shift formula in Nerini–Gradoni–Clerckx (`arXiv:2411.06309v1`), all under standard Lean
+phase-shift formula in Nerini–Gradoni–Clerckx (`arXiv:2411.06309v2`), all under standard Lean
 axioms.
 
 ## Main declarations
@@ -60,7 +60,7 @@ axioms.
 
 ## Formalization Notes
 
-In `\label{eq:TL}`–`\label{eq:Tell}` of `arXiv:2411.06309v1`, the phase shifts maximizing
+In `\label{eq:TL}`–`\label{eq:Tell}` of `arXiv:2411.06309v2`, the phase shifts maximizing
 `|bᵀ (Θ - I) a|^2` are written with leading term `-arg(bᵀ a)`:
 `θ_n = -arg(bᵀ a) - arg(b_n) - arg(a_n)`. Because `bᵀ (Θ - I) a = (∑_n b_n a_n e^{j θ_n}) - bᵀ a`,
 constructive alignment with `-bᵀ a` requires `b_n a_n e^{j θ_n}` to share the phase of `-(bᵀ a)`

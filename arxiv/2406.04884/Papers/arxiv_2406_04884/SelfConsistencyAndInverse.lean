@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benedetta Bertoli, Benjamin D. Goddard,
    Grigorios A. Pavliotis, "Stability of stationary states for mean field models with
-   multichromatic interaction potentials", arXiv:2406.04884 (v1),
-   https://arxiv.org/abs/2406.04884v1. Original paper copyright (c) 2025 the author(s), licensed
+   multichromatic interaction potentials", arXiv:2406.04884 (v3),
+   https://arxiv.org/abs/2406.04884v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -57,17 +57,17 @@ potential realizing a prescribed target density.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.04884v1`):
+- `main.tex` (`arXiv:2406.04884v3`):
   Section 2.1 (`e:stationary_state`, lines 220–261) and Section 2.2 (`stationaryrho`,
   lines 291–306).
 
 ## Formalization Notes
 
-- In Eq. `(e:stationary_state)` (`arXiv:2406.04884v1`, lines 234–238) and Eq. `(stationaryrho)`
+- In Eq. `(e:stationary_state)` (`arXiv:2406.04884v3`, lines 234–238) and Eq. `(stationaryrho)`
   (lines 291–303), omitting sine moments requires `Function.Even ρ`
   (`non_even_stationary_counterexample`), and the normalization constant `Z` on line 238 omits the
   minus sign before `β` in the exponent (`erratum_selfConsistencyZ_sign_counterexample`).
-- In the inverse confining potential lemma (`arXiv:2406.04884v1`, lines 249–259), non-negativity
+- In the inverse confining potential lemma (`arXiv:2406.04884v3`, lines 249–259), non-negativity
   of `ρ̂` is insufficient (`lemma_inverse_potential_counterexample`), and line 258 writes `+`
   instead of `-` before `W ⋆ ρ̂` (`lemma_inverse_potential_line258_sign_counterexample`). Requiring
   strict positivity `∀ x, 0 < ρ̂ x` and taking `V = -β⁻¹ log ρ̂ - κ (W ⋆ ρ̂) + c` yields
@@ -1120,7 +1120,7 @@ private lemma posCosDensity_props :
   exact ⟨hρ_pos, hρ_int, hconv⟩
 
 /-- Counterexample to the sign `+ (W ⋆ ρ̂)` written in the inverse confining potential proof
-(`arXiv:2406.04884v1`, line 258): for `β = 1`, `κ = 1`, `W(x) = -cos x`, and the smooth strictly
+(`arXiv:2406.04884v3`, line 258): for `β = 1`, `κ = 1`, `W(x) = -cos x`, and the smooth strictly
 positive `2π`-periodic probability density `ρ(x) = (2 + cos x) / (4π)`, taking
 `V(x) = -log(ρ x) + (W ⋆ ρ)(x) - c` fails to satisfy `IsKirkwoodMonroe 1 1 V W ρ` for every
 constant `c : ℝ`. -/
@@ -1170,7 +1170,7 @@ theorem lemma_inverse_potential_line258_sign_counterexample :
     Real.exp_injective (hZ0.symm.trans hZπ)
   linarith
 
-/-- Counterexample to the literal Fourier-mode count remark (`arXiv:2406.04884v1`, line 261):
+/-- Counterexample to the literal Fourier-mode count remark (`arXiv:2406.04884v3`, line 261):
 the smooth strictly positive `2π`-periodic probability density `ρ(x) = (2 + cos x) / (4π)` has
 `M = 1` non-zero Fourier mode and `W(x) = -cos x` has `n = 1` non-zero Fourier mode, yet no
 1-mode trigonometric confining potential `V(x) = c + d₁ cos x + e₁ sin x` (in particular no
@@ -1256,7 +1256,7 @@ general cosine–sine self-consistency, and non-even stationary counterexample -
 
 /-- For any `β ≠ 0`, continuous `2π`-periodic interaction kernel `W`, and continuous non-constant
 confining potential `V`, the uniform distribution is no longer a Kirkwood–Monroe stationary
-state (`arXiv:2406.04884v1`, Section 2.1, line 233). -/
+state (`arXiv:2406.04884v3`, Section 2.1, line 233). -/
 theorem not_isKirkwoodMonroe_uniformDensity_of_nonconst_confining {β κ : ℝ} (hβ : β ≠ 0)
     {V W : ℝ → ℝ} (hV : Continuous V) (hW : Continuous W) (hW_per : Function.Periodic W (2 * π))
     (hV_nc : ∃ x y : ℝ, V x ≠ V y) :
@@ -1298,7 +1298,7 @@ theorem not_isKirkwoodMonroe_uniformDensity_of_nonconst_confining {β κ : ℝ} 
 
 /-- For any `β ≠ 0` and `C²` `2π`-periodic potentials `V, W` with `V` non-constant, the uniform
 distribution is not a stationary solution of the McKean–Vlasov PDE
-(`arXiv:2406.04884v1`, Section 2.1, line 233). -/
+(`arXiv:2406.04884v3`, Section 2.1, line 233). -/
 theorem not_isStationaryPDE_uniformDensity_of_nonconst_confining {β κ : ℝ} (hβ : β ≠ 0)
     {V W : ℝ → ℝ} (hV : ContDiff ℝ 2 V) (hV_per : Function.Periodic V (2 * π))
     (hW : ContDiff ℝ 2 W) (hW_per : Function.Periodic W (2 * π))
@@ -1339,7 +1339,7 @@ theorem isKirkwoodMonroe_cosPoly_general {β : ℝ} {v a : ℕ → ℝ} {n' n : 
   exact hx
 
 /-- Counterexample showing that the pure-cosine stationary representations in Eqs.
-`(e:stationary_state)` and `(stationaryrho)` (`arXiv:2406.04884v1`, lines 234–236 and 293) do not
+`(e:stationary_state)` and `(stationaryrho)` (`arXiv:2406.04884v3`, lines 234–236 and 293) do not
 hold for all stationary states without assuming `Function.Even ρ`: for `β = 3`, `V = 0`, and
 `W(x) = -cos x = cosPoly (bichromaticCoeff (-1) 0) 2`, there exists a smooth `2π`-periodic
 stationary density `ρ` solving both `IsKirkwoodMonroe` and `IsStationaryPDE` that is not even and

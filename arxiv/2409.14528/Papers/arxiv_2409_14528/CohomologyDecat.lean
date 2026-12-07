@@ -45,10 +45,10 @@ polynomial* (`arXiv:2409.14528v1`, *Discrete Mathematics*, 2026):
   finite rank over an integral domain `R`;
 - Remark `rem:multChar` (`rem_multChar`): multiplicativity of `\chi_\mu` under disjoint union of
   digraphs;
-- Main Theorem of Section 6 (`thm_decategorification`): for every MP-forest `G`,
+- Theorem 6.3 / Theorem `thm:intro-chi` (`thm_decategorification`): for every MP-forest `G`,
   `\chi_\mu(G, \alpha) = (-1)^{r(G)} \alpha^{|E(G)| - r(G)} \alpha^{p_0(G)} T_{M_G}(1 - \alpha, 1)`.
 
-All declarations live strictly inside `namespace Papers.«arxiv-2409.14528»`.
+All declarations live strictly inside `namespace Papers.arxiv_2409_14528`.
 -/
 
 public section
@@ -417,7 +417,7 @@ noncomputable def qdimCochain {V E : Type*} (G : MPDigraph V E) (R : Type u) {A 
 theorem qdimCochain_def {V E : Type*} (G : MPDigraph V E) (R : Type u) {A : Type v}
     [CommRing R] [Ring A] [Algebra R A] (𝒜 : ℤ → Submodule R A) (i : ℕ) :
     qdimCochain G R 𝒜 i = qdimGraded R (cochainPiece G R 𝒜 i) := by
-  dsimp only [qdimCochain]
+  cases G; dsimp only [qdimCochain]
 
 /-- Graded Euler characteristic `\chi_\mu(G, q) = \sum_i (-1)^i \qdim(C_\mu^i(G; A))`. -/
 noncomputable def chiMu {V E : Type*} (G : MPDigraph V E) (R : Type u) {A : Type v}
@@ -431,7 +431,7 @@ theorem chiMu_def {V E : Type*} (G : MPDigraph V E) (R : Type u) {A : Type v}
     chiMu G R 𝒜 =
       ∑ i ∈ Finset.range (G.edgeSet.ncard + 1),
         (-1 : LaurentPolynomial ℤ) ^ i * qdimCochain G R 𝒜 i := by
-  dsimp only [chiMu]
+  cases G; dsimp only [chiMu]
 
 private lemma finite_pathPoset {V E : Type*} (G : MPDigraph V E) : Finite G.PathPoset := by
   have hsub : {I : Set E | G.IsMultipathSet I} ⊆ 𝒫 G.edgeSet := fun _ hI ↦ hI.1
@@ -1342,7 +1342,7 @@ theorem rem_multChar {V₁ E₁ V₂ E₂ : Type*} (G₁ : MPDigraph V₁ E₁) 
   rw [hcard, hp0, pow_add, pow_add]
   ring
 
-/-! ### 4. Main Theorem of Section 6: Decategorification for MP-Forests -/
+/-! ### 4. Theorem 6.3 (`thm:intro-chi`): Decategorification for MP-Forests -/
 
 /-- For a directed forest `G` and any edge subset `I \subseteq E(G)`, restricting to `I` satisfies
 `p_0(G|_I) + |I| = p_0(G) + |E(G)|`. -/
@@ -1375,7 +1375,7 @@ theorem p0_restrictEdges_of_isTree {V E : Type*} (G : MPDigraph V E) (hT : G.IsT
   have hle : I.ncard ≤ G.edgeSet.ncard := Set.ncard_le_ncard hI G.edgeSet_finite
   omega
 
-/-- Main Theorem of Section 6 (`thm:intro-chi`): for any MP-forest `G`, the graded Euler
+/-- Theorem 6.3 / Theorem `thm:intro-chi`: for any MP-forest `G`, the graded Euler
 characteristic of multipath cohomology is obtained from the Tutte polynomial of the multipath
 matroid `M_G` by evaluating at `(1 - \alpha, 1)`, where `\alpha = \qdim(A)`. -/
 theorem thm_decategorification {V E : Type*} (G : MPDigraph V E)

@@ -1,15 +1,17 @@
 # Formalization of `arxiv-2404.06632`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Title**: *Relative entropy bounds for sampling with and without replacement*
 **Authors**: Oliver Johnson, Lampros Gavalakis, Ioannis Kontoyiannis
-**Source**: `main.tex` (`arXiv:2404.06632v2`)
+**Source**: `main.tex` (`arXiv:2404.06632v1`)
 **Umbrella module**: `Papers.arxiv_2404_06632` (`Papers/arxiv_2404_06632.lean`)
 
 All paper declarations reside inside `namespace Papers.arxiv_2404_06632`.
 
 ## Formalization Notes
 
-Source: `main.tex` (*Relative entropy bounds for sampling with and without replacement*, Oliver Johnson, Lampros Gavalakis, Ioannis Kontoyiannis, `arXiv:2404.06632v2`).
+Source: `main.tex` (*Relative entropy bounds for sampling with and without replacement*, Oliver Johnson, Lampros Gavalakis, Ioannis Kontoyiannis, `arXiv:2404.06632v1`).
 
 Every item below documents either a boundary or domain adjustment to a stated lemma or remark (including exact source location, counterexample explanation, compiling Lean counterexample, and sharp amended theorem) or a minor denominator guard or proof-step note handled without weakening valid general cases.
 
@@ -46,7 +48,7 @@ These are minor boundary-denominator omissions or proof-text typos in `main.tex`
 - **Title**: *Relative entropy bounds for sampling with and without replacement*
 - **Author(s)**: Oliver Johnson, Lampros Gavalakis, Ioannis Kontoyiannis
 - **Copyright**: Copyright © 2024 Oliver Johnson, Lampros Gavalakis, Ioannis Kontoyiannis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.06632v2 (`arXiv:2404.06632v2`); DOI: https://doi.org/10.1017/jpr.2025.27; J. Appl. Probab. 62 (2025) 1578-1593
+- **Source**: https://arxiv.org/abs/2404.06632v1 (`arXiv:2404.06632v1`); DOI: https://doi.org/10.1017/jpr.2025.27; J. Appl. Probab. 62 (2025) 1578-1593
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

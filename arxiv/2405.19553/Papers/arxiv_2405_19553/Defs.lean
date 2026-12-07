@@ -21,7 +21,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 Defines the core-based `ReversibleMarkovSemigroup` structure, generator Dirichlet form pairing
 `dirichletFormGen`, and the `SoftMixtureSMCAssumptions` bundle (`Assumption \ref{a}`,
-`main.tex:313–327`) for Lee & Santana-Gijzen (`arXiv:2405.19553v1`).
+`main.tex:313–327`) for Lee & Santana-Gijzen (`arXiv:2405.19553v2`).
 
 ## Main declarations
 

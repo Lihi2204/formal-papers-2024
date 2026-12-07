@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Obermüller, Jannis Clausius, Marvin
    Geiselhart, Stephan ten Brink, "Bounds for Joint Detection and Decoding on the Binary-Input
-   AWGN Channel", arXiv:2409.01119 (v1), https://arxiv.org/abs/2409.01119v1. Original paper
+   AWGN Channel", arXiv:2409.01119 (v2), https://arxiv.org/abs/2409.01119v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Neyman–Pearson likelihood-ratio optimality theorem of Section II.A (Equation (
 Weinberger–Merhav optimal JDD rule of Section II.B (Equation (4)), the blocklength converse bound
 of Section III.A (Theorem 1, Equations (8)–(9)), and the SNR converse corollary of Section IV.A
 from Simon Obermüller, Jannis Clausius, Marvin Geiselhart (Rübenacke), and Stephan ten Brink,
-*Bounds for Joint Detection and Decoding on the Binary-Input AWGN Channel* (`arXiv:2409.01119v1`):
+*Bounds for Joint Detection and Decoding on the Binary-Input AWGN Channel* (`arXiv:2409.01119v2`):
 
 1. **Gaussian distribution of BPSK correlation over the BI-AWGN channel**:
    finite sums of independent real Gaussian random variables, mutual independence and Gaussian

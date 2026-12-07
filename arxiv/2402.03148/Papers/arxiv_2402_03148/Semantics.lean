@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. Lyon, Kees van Berkel, "Proof Theory
-   and Decision Procedures for Deontic STIT Logics", arXiv:2402.03148 (v1),
+   and Decision Procedures for Deontic STIT Logics", arXiv:2402.03148 (v2),
    https://arxiv.org/abs/2402.03148. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Logic.Relation
 # Deontic STIT Syntax and Semantics (`DS_n^k`)
 
 Formalizes Section 2 (Logical Preliminaries) of Lyon and van Berkel,
-"Proof Theory and Decision Procedures for Deontic STIT Logics" (`arXiv:2402.03148v1`).
+"Proof Theory and Decision Procedures for Deontic STIT Logics" (`arXiv:2402.03148v2`).
 
 ## Main declarations
 - `Papers.arxiv_2402_03148.Formula`: Negation-normal-form multi-agent deontic STIT language.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yingrui Zhuang, Lin Cheng, Ning Qi, Mads R.
    Almassalkhi, Feng Liu, "Problem-Driven Scenario Reduction Framework for Power System
-   Stochastic Operation", arXiv:2404.07810 (v1), https://arxiv.org/abs/2404.07810v1, DOI:
+   Stochastic Operation", arXiv:2404.07810 (v3), https://arxiv.org/abs/2404.07810v3, DOI:
    https://doi.org/10.1109/TPWRS.2024.3523220. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,9 +20,9 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 /-!
 # MILP Clustering Reformulation and Problem-Driven Evaluation Indices
 
-Formalizes Sections 2.5, 2.6, 3.2, and 3.3 of Zhuang, Cheng, Qi, Almassalkhi, and Liu,
+Formalizes Sections 2.5, 2.6, 4.2, and 4.3 of Zhuang, Cheng, Qi, Almassalkhi, and Liu,
 *Problem-Driven Scenario Reduction Framework for Power System Stochastic Operation*
-(`arXiv:2404.07810v1`):
+(`arXiv:2404.07810v3`):
 
 1. **Ex-ante and ex-post problem-driven evaluation indices**:
    - Sum of problem-driven distance within clusters (`spdd`), nonnegativity, and vanishing on
@@ -64,18 +64,18 @@ Formalizes Sections 2.5, 2.6, 3.2, and 3.3 of Zhuang, Cheng, Qi, Almassalkhi, an
 
 ## Source correspondence
 
-Corresponds to `PDSR.tex` (`arXiv:2404.07810v1`, Sections II-E–F
-and III-B–C):
-- `\label{MILP}`, `\label{MILP u}`:
+Corresponds to `PDSR.tex` (`arXiv:2404.07810v3`, Sections II-E–F
+and IV-B–C):
+- Eqs. (12a)–(12f):
   `IsMILPClusterFeasible`, `milpClusterObj`, `milpClusterWeight`,
   `isScenarioPartition_milpCluster`, `spdd_milpCluster_eq_sum_epigraph`,
   `exists_isMILPClusterFeasible_of_partition`.
-- `\label{Total PDD}`: `spdd`, `spdd_nonneg`, `spdd_singleton_eq_zero`.
-- `\label{PDDBI}`: `clusterDispersion`, `pddbiClusterRatio`, `pddbi`, `pddbi_nonneg`.
-- `\label{OG in eval index}`: `pctOptimalityGap`, `pctOptimalityGap_nonneg`,
+- Eq. (13): `spdd`, `spdd_nonneg`, `spdd_singleton_eq_zero`.
+- Eqs. (14a)–(14b): `clusterDispersion`, `pddbiClusterRatio`, `pddbi`, `pddbi_nonneg`.
+- Eq. (15): `pctOptimalityGap`, `pctOptimalityGap_nonneg`,
   `pctOptimalityGap_le_spdd_bound`.
-- `\label{effective scenario}`: `scenarioEffectiveness`, `scenarioEffectiveness_eq_sub_div`.
-- Section III-B (`\varrho`) and Section III-C (`\tau`): `scenarioAdaptabilitySum`,
+- Eq. (16): `scenarioEffectiveness`, `scenarioEffectiveness_eq_sub_div`.
+- Section IV-B (`\varrho`) and Section IV-C (`\tau`): `scenarioAdaptabilitySum`,
   `secondOrderDiff`, `pdsrParallelTime`, `pdsrParallelTime_full_parallel`.
 
 ## Formalization Notes
@@ -83,7 +83,7 @@ and III-B–C):
 None for the results in this module.
 -/
 
-@[expose] public section
+public section
 
 open Optimization
 
@@ -97,7 +97,7 @@ variable {ι κ E : Type*}
 
 /-- Sum of problem-driven distance within clusters:
 `SPDD = ∑ k, ∑ i ∈ C k, γ i * d(ξᵢ, ζₖ)`. -/
-def spdd [Fintype κ] (f : E → ℝ) (G : ι → E → ℝ) (γ : ι → ℝ) (zStar : ι → E)
+@[expose] def spdd [Fintype κ] (f : E → ℝ) (G : ι → E → ℝ) (γ : ι → ℝ) (zStar : ι → E)
     (C : κ → Finset ι) (rep : κ → ι) : ℝ :=
   ∑ k : κ, ∑ i ∈ C k, γ i * problemDrivenDist f G zStar i (rep k)
 
@@ -134,8 +134,8 @@ theorem spdd_singleton_eq_zero [Fintype ι] (f : E → ℝ) (G : ι → E → �
 
 /-- Within-cluster average problem-driven distance
 `D_m = ∑ i ∈ C_m, (γ i / ω_m) * d(ζ_m, ξ_i)` for cluster `C_m` with representative `rep_m`. -/
-noncomputable def clusterDispersion (f : E → ℝ) (G : ι → E → ℝ) (γ : ι → ℝ) (zStar : ι → E)
-    (C : Finset ι) (rep : ι) : ℝ :=
+@[expose] noncomputable def clusterDispersion (f : E → ℝ) (G : ι → E → ℝ) (γ : ι → ℝ)
+    (zStar : ι → E) (C : Finset ι) (rep : ι) : ℝ :=
   ∑ i ∈ C, (γ i / groupWeight γ C) * problemDrivenDist f G zStar rep i
 
 /-- Definitional equation for `clusterDispersion`. -/
@@ -164,7 +164,7 @@ theorem clusterDispersion_nonneg {Z : Set E} {f : E → ℝ} {G : ι → E → �
 
 /-- Worst-case pairwise Davies–Bouldin ratio
 `max_{n ≠ m} (D_m + D_n) / d(ζ_m, ζ_n)` for cluster `m`. -/
-noncomputable def pddbiClusterRatio (f : E → ℝ) (G : ι → E → ℝ) (γ : ι → ℝ)
+@[expose] noncomputable def pddbiClusterRatio (f : E → ℝ) (G : ι → E → ℝ) (γ : ι → ℝ)
     (zStar : ι → E) (C : κ → Finset ι) (rep : κ → ι) (m : κ) : ℝ :=
   sSup ((fun n ↦ (clusterDispersion f G γ zStar (C m) (rep m) +
     clusterDispersion f G γ zStar (C n) (rep n)) /
@@ -211,7 +211,7 @@ theorem pddbiClusterRatio_nonneg [Finite κ] {Z : Set E} {f : E → ℝ} {G : ι
 
 /-- Problem-driven Davies–Bouldin Index (PDDBI):
 `PDDBI = (1 / K) * ∑ m, max_{n ≠ m} (D_m + D_n) / d(ζ_m, ζ_n)`. -/
-noncomputable def pddbi [Fintype κ] (f : E → ℝ) (G : ι → E → ℝ) (γ : ι → ℝ)
+@[expose] noncomputable def pddbi [Fintype κ] (f : E → ℝ) (G : ι → E → ℝ) (γ : ι → ℝ)
     (zStar : ι → E) (C : κ → Finset ι) (rep : κ → ι) : ℝ :=
   (Fintype.card κ : ℝ)⁻¹ * ∑ m : κ, pddbiClusterRatio f G γ zStar C rep m
 
@@ -244,7 +244,7 @@ theorem pddbi_nonneg [Fintype κ] {Z : Set E} {f : E → ℝ} {G : ι → E → 
 
 /-- Relative (percentage) optimality gap
 `OG_ζ(%) = (F(z*_ζ, ξ) - F(z*_ξ, ξ)) / F(z*_ξ, ξ)`. -/
-noncomputable def pctOptimalityGap [Fintype ι] (f : E → ℝ) (G : ι → E → ℝ) (γ : ι → ℝ)
+@[expose] noncomputable def pctOptimalityGap [Fintype ι] (f : E → ℝ) (G : ι → E → ℝ) (γ : ι → ℝ)
     (zStarZeta zStarXi : E) : ℝ :=
   srOptimalityGap f G γ zStarZeta zStarXi / twoStageObjective f γ G zStarXi
 
@@ -290,8 +290,8 @@ theorem pctOptimalityGap_le_spdd_bound [Fintype ι] [Fintype κ] [SeminormedAddC
 
 /-- Representative scenario effectiveness `SE_{ζ_k}(%) = OG_{ζ_{-k}}(%) - OG_ζ(%)` measuring
 the change in percentage optimality gap upon removing representative scenario `ζ_k`. -/
-noncomputable def scenarioEffectiveness [Fintype ι] (f : E → ℝ) (G : ι → E → ℝ) (γ : ι → ℝ)
-    (zStarMinusK zStarZeta zStarXi : E) : ℝ :=
+@[expose] noncomputable def scenarioEffectiveness [Fintype ι] (f : E → ℝ) (G : ι → E → ℝ)
+    (γ : ι → ℝ) (zStarMinusK zStarZeta zStarXi : E) : ℝ :=
   pctOptimalityGap f G γ zStarMinusK zStarXi - pctOptimalityGap f G γ zStarZeta zStarXi
 
 /-- Definitional equation for `scenarioEffectiveness`. -/
@@ -344,7 +344,7 @@ variable {ι E : Type*}
 `u j ∈ {0, 1}` selects representative scenarios, `v i j ∈ {0, 1}` assigns scenario `i` to
 representative `j` (`v i j ≤ u j`, `v j j = u j`, `∑ j, v i j = 1`), `∑ j, u j = K`, and
 `l j` upper-bounds the cluster-`j` weighted PDD sum. -/
-def IsMILPClusterFeasible [Fintype ι] (γ : ι → ℝ) (F : ι → ι → ℝ)
+@[expose] def IsMILPClusterFeasible [Fintype ι] (γ : ι → ℝ) (F : ι → ι → ℝ)
     (u : ι → ℝ) (v : ι → ι → ℝ) (l : ι → ℝ) (K : ℕ) : Prop :=
   (∀ j : ι, ∑ i : ι, γ i * v i j * (F j i - F i i + F i j - F j j) ≤ l j) ∧
     (∀ i j : ι, v i j ≤ u j) ∧
@@ -381,7 +381,7 @@ lemma isMILPClusterFeasible_iff [Fintype ι] (γ : ι → ℝ) (F : ι → ι �
 
 /-- MILP clustering objective `∑ j, l j + β * K / N` balancing within-cluster PDD dispersion
 against the scenario reduction ratio `K / N`. -/
-noncomputable def milpClusterObj [Fintype ι] (β : ℝ) (l : ι → ℝ) (K : ℕ) : ℝ :=
+@[expose] noncomputable def milpClusterObj [Fintype ι] (β : ℝ) (l : ι → ℝ) (K : ℕ) : ℝ :=
   ∑ j : ι, l j + β * (K : ℝ) / (Fintype.card ι : ℝ)
 
 /-- Definitional equation for `milpClusterObj`. -/
@@ -394,7 +394,7 @@ lemma milpClusterObj_apply [Fintype ι] (β : ℝ) (l : ι → ℝ) (K : ℕ) :
     milpClusterObj (ι := ι) β l K = ∑ j : ι, l j + β * (K : ℝ) / (Fintype.card ι : ℝ) := rfl
 
 /-- Cluster weight `ω_k = ∑ i, v i k * γ i` associated with MILP assignment variables `v`. -/
-def milpClusterWeight [Fintype ι] (γ : ι → ℝ) (v : ι → ι → ℝ) (k : ι) : ℝ :=
+@[expose] def milpClusterWeight [Fintype ι] (γ : ι → ℝ) (v : ι → ι → ℝ) (k : ι) : ℝ :=
   ∑ i : ι, v i k * γ i
 
 /-- Definitional equation for `milpClusterWeight`. -/
@@ -701,7 +701,7 @@ section OutlierAndRuntime
 variable {ι : Type*}
 
 /-- Total scenario adaptability cost `∑ j, F_{ji}` evaluating all scenario-optimal decisions
-`z*_{ξⱼ}` under scenario `ξᵢ` (Section 3.2). -/
+`z*_{ξⱼ}` under scenario `ξᵢ` (Section 4.2). -/
 def scenarioAdaptabilitySum [Fintype ι] (F : ι → ι → ℝ) (i : ι) : ℝ :=
   ∑ j : ι, F j i
 
@@ -712,7 +712,7 @@ def secondOrderDiff (a : ℕ → ℝ) (k : ℕ) : ℝ :=
 
 /-- Theoretical parallel execution time
 `τ = (⌈N / W⌉ + ⌈N(N - 1) / W⌉) * τ_s + τ_c + τ_o(K)` of the PDSR framework on `W` parallel
-processors (Section 3.3). -/
+processors (Section 4.3). -/
 noncomputable def pdsrParallelTime (N W : ℕ) (tauS tauC tauO : ℝ) : ℝ :=
   ((Nat.ceil ((N : ℝ) / (W : ℝ)) : ℝ) +
     (Nat.ceil (((N * (N - 1) : ℕ) : ℝ) / (W : ℝ)) : ℝ)) * tauS + tauC + tauO

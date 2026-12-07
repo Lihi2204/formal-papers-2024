@@ -37,24 +37,24 @@ implication hierarchy, and the set-preorder and singleton weight properties of R
 
 Anchored to `paper.tex` (`arXiv:2406.07959v1`, Section 2):
 
-- Section 2.1 (`\eqref{MUO}`, Definition 1 `\label{pref}`, Definition 2): uses
+- Section 2.1 (Eq. (MUO), Definition 1, Definition 2): uses
   `Multiobjective.StronglyDominates`, `Multiobjective.IsStrictlyEfficient`,
   `Multiobjective.IsEfficient`, `Multiobjective.IsWeaklyEfficient`, `Multiobjective.paretoSet`,
   `Multiobjective.paretoFront`, `Multiobjective.maxNondominatedSet`, `Multiobjective.nonnegCone`,
   `Multiobjective.semiPosCone`, `Multiobjective.posCone`, `Multiobjective.FnWeaklyDominatesOn`, and
   `Multiobjective.FnDominatesOn`.
-- Section 2.2 (`\eqref{MRO}`, Definition 3 `\label{rmcodef}`): `mroFeasibleSet`,
+- Section 2.2 (Eq. (MRO), Definition 3): `mroFeasibleSet`,
   `mroPointBasedObj`, `IsStrictlyPointBasedMroEfficient`, `IsPointBasedMroEfficient`,
   `IsWeaklyPointBasedMroEfficient`, `IsStrictlyFlimsyRobustEfficient`, `IsFlimsyRobustEfficient`,
   `IsWeaklyFlimsyRobustEfficient`, `IsStrictlyHighlyRobustEfficient`, `IsHighlyRobustEfficient`,
   `IsWeaklyHighlyRobustEfficient`, `IsStrictlyMultiScenarioEfficient`,
   `IsMultiScenarioEfficient`, and their implication lemmas.
-- Section 2.3 (Definition 4 `\label{preords}`, Remark 5, Remark 6 `\label{cardone}`):
+- Section 2.3 (Definition 4, Remark 5, Remark 6):
   `Multiobjective.SetOrderSpec`, `setOrderSpec_isPreorder_fin`,
   `setScalarMinLe_singleton_of_mem_semiPosCone`, `setScalarMinLt_singleton_of_mem_semiPosCone`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_07959
 
@@ -70,6 +70,7 @@ private lemma forall_ne_iff_of_not_self {X : Type*} {S : Set X} {P : X → Prop}
 section MroFeasible
 
 /-- The robust feasible set `⋂ u ∈ U, X_u u` of decisions feasible for every `u ∈ U`. -/
+@[expose]
 def mroFeasibleSet {X Ω : Type*} (U : Set Ω) (X_u : Ω → Set X) : Set X := ⋂ u ∈ U, X_u u
 
 theorem mroFeasibleSet_def {X Ω : Type*} (U : Set Ω) (X_u : Ω → Set X) :
@@ -97,6 +98,7 @@ section MroPointBased
 
 /-- Point-based MRO worst-case objective map `x i ↦ sSup ((fun u ↦ g x u i) '' U)`. Guarded
 bounds and attainment lemmas require `BddAbove` / compactness with `U.Nonempty`. -/
+@[expose]
 noncomputable def mroPointBasedObj {X Ω ι : Type*} (U : Set Ω) (g : X → Ω → ι → ℝ)
     (x : X) (i : ι) : ℝ :=
   sSup ((fun u ↦ g x u i) '' U)
@@ -145,6 +147,7 @@ section MroDefs
 variable {X Ω ι : Type*}
 
 /-- `x` is strictly point-based robust min-max efficient on `(S, U)` for `g`. -/
+@[expose]
 def IsStrictlyPointBasedMroEfficient (S : Set X) (U : Set Ω) (g : X → Ω → ι → ℝ)
     (x : X) : Prop :=
   IsStrictlyEfficient S (mroPointBasedObj U g) x
@@ -160,6 +163,7 @@ theorem isStrictlyPointBasedMroEfficient_iff {S : Set X} {U : Set Ω} {g : X →
       x ∈ S ∧ ∀ x' ∈ S, x' ≠ x → ¬ mroPointBasedObj U g x' ≤ mroPointBasedObj U g x := Iff.rfl
 
 /-- `x` is point-based robust min-max efficient on `(S, U)` for `g`. -/
+@[expose]
 def IsPointBasedMroEfficient (S : Set X) (U : Set Ω) (g : X → Ω → ι → ℝ) (x : X) : Prop :=
   IsEfficient S (mroPointBasedObj U g) x
 
@@ -178,6 +182,7 @@ theorem isPointBasedMroEfficient_iff_ne {S : Set X} {U : Set Ω} {g : X → Ω �
   and_congr_right fun _ ↦ forall_ne_iff_of_not_self (lt_irrefl _)
 
 /-- `x` is weakly point-based robust min-max efficient on `(S, U)` for `g`. -/
+@[expose]
 def IsWeaklyPointBasedMroEfficient (S : Set X) (U : Set Ω) (g : X → Ω → ι → ℝ) (x : X) :
     Prop :=
   IsWeaklyEfficient S (mroPointBasedObj U g) x
@@ -202,6 +207,7 @@ theorem isWeaklyPointBasedMroEfficient_iff_ne [Nonempty ι] {S : Set X} {U : Set
   and_congr_right fun _ ↦ forall_ne_iff_of_not_self (StronglyDominates.irrefl _)
 
 /-- `x` is strictly flimsy robust efficient on `(S, U)` for `g`. -/
+@[expose]
 def IsStrictlyFlimsyRobustEfficient (S : Set X) (U : Set Ω) (g : X → Ω → ι → ℝ) (x : X) :
     Prop :=
   x ∈ S ∧ ∃ u ∈ U, IsStrictlyEfficient S (fun x' ↦ g x' u) x
@@ -220,6 +226,7 @@ theorem isStrictlyFlimsyRobustEfficient_iff {S : Set X} {U : Set Ω} {g : X → 
     ⟨fun h ↦ h.2, fun h ↦ ⟨hx, h⟩⟩
 
 /-- `x` is flimsy robust efficient on `(S, U)` for `g`. -/
+@[expose]
 def IsFlimsyRobustEfficient (S : Set X) (U : Set Ω) (g : X → Ω → ι → ℝ) (x : X) : Prop :=
   x ∈ S ∧ ∃ u ∈ U, IsEfficient S (fun x' ↦ g x' u) x
 
@@ -238,6 +245,7 @@ theorem isFlimsyRobustEfficient_iff {S : Set X} {U : Set Ω} {g : X → Ω → �
         (lt_irrefl _)).mpr h⟩⟩
 
 /-- `x` is weakly flimsy robust efficient on `(S, U)` for `g`. -/
+@[expose]
 def IsWeaklyFlimsyRobustEfficient (S : Set X) (U : Set Ω) (g : X → Ω → ι → ℝ) (x : X) : Prop :=
   x ∈ S ∧ ∃ u ∈ U, IsWeaklyEfficient S (fun x' ↦ g x' u) x
 
@@ -264,6 +272,7 @@ theorem isWeaklyFlimsyRobustEfficient_iff_ne [Nonempty ι] {S : Set X} {U : Set 
       forall_ne_iff_of_not_self (StronglyDominates.irrefl _))
 
 /-- `x` is strictly highly robust efficient on `(S, U)` for `g`. -/
+@[expose]
 def IsStrictlyHighlyRobustEfficient (S : Set X) (U : Set Ω) (g : X → Ω → ι → ℝ) (x : X) :
     Prop :=
   x ∈ S ∧ ∀ u ∈ U, IsStrictlyEfficient S (fun x' ↦ g x' u) x
@@ -281,6 +290,7 @@ theorem isStrictlyHighlyRobustEfficient_iff {S : Set X} {U : Set Ω} {g : X → 
   and_congr_right fun hx ↦ forall₂_congr fun _ _ ↦ ⟨fun h ↦ h.2, fun h ↦ ⟨hx, h⟩⟩
 
 /-- `x` is highly robust efficient on `(S, U)` for `g`. -/
+@[expose]
 def IsHighlyRobustEfficient (S : Set X) (U : Set Ω) (g : X → Ω → ι → ℝ) (x : X) : Prop :=
   x ∈ S ∧ ∀ u ∈ U, IsEfficient S (fun x' ↦ g x' u) x
 
@@ -299,6 +309,7 @@ theorem isHighlyRobustEfficient_iff {S : Set X} {U : Set Ω} {g : X → Ω → �
         (lt_irrefl _)).mpr h⟩⟩
 
 /-- `x` is weakly highly robust efficient on `(S, U)` for `g`. -/
+@[expose]
 def IsWeaklyHighlyRobustEfficient (S : Set X) (U : Set Ω) (g : X → Ω → ι → ℝ) (x : X) : Prop :=
   x ∈ S ∧ ∀ u ∈ U, IsWeaklyEfficient S (fun x' ↦ g x' u) x
 
@@ -324,6 +335,7 @@ theorem isWeaklyHighlyRobustEfficient_iff_ne [Nonempty ι] {S : Set X} {U : Set 
       forall_ne_iff_of_not_self (StronglyDominates.irrefl _))
 
 /-- `x` is strictly multi-scenario efficient on `(S, U)` for `g`. -/
+@[expose]
 def IsStrictlyMultiScenarioEfficient (S : Set X) (U : Set Ω) (g : X → Ω → ι → ℝ) (x : X) :
     Prop :=
   x ∈ S ∧ ∀ x' ∈ S, x' ≠ x → ¬ FnWeaklyDominatesOn U (g x') (g x)
@@ -340,6 +352,7 @@ theorem isStrictlyMultiScenarioEfficient_iff {S : Set X} {U : Set Ω} {g : X →
       x ∈ S ∧ ∀ x' ∈ S, x' ≠ x → ¬ FnWeaklyDominatesOn U (g x') (g x) := Iff.rfl
 
 /-- `x` is multi-scenario efficient on `(S, U)` for `g`. -/
+@[expose]
 def IsMultiScenarioEfficient (S : Set X) (U : Set Ω) (g : X → Ω → ι → ℝ) (x : X) : Prop :=
   x ∈ S ∧ ∀ x' ∈ S, x' ≠ x → ¬ FnDominatesOn U (g x') (g x)
 

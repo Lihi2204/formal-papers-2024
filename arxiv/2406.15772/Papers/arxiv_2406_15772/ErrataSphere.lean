@@ -17,7 +17,7 @@ public import Papers.arxiv_2406_15772.Union
 # Sphere and Great-Circle Separated-Union Analysis
 
 This module analyzes the Euclidean 2-sphere and great-circle example from Section 5 of Badra and
-Singh, *Center and radius of a subset of metric space* (`arXiv:2406.15772v1`), proved under
+Singh, *Center and radius of a subset of metric space* (`arXiv:2406.15772v2`), proved under
 standard Lean axioms.
 
 In the unit 2-sphere `S2 = Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1`, the subsets
@@ -41,11 +41,11 @@ to the intrinsic 1-dimensional great circle `C_y = {p ∈ ℝ³ | ‖p‖ = 1 �
 
 ## Source correspondence
 
-- `arXiv:2406.15772v1`, Section 5, unnumbered example at lines 729–731.
+- `arXiv:2406.15772v2`, Section 5, unnumbered example at lines 729–731.
 
 ## Formalization Notes
 
-In `arXiv:2406.15772v1`, Section 5 (lines 729–731), the subsets `A` and `B` of `S²` have empty
+In `arXiv:2406.15772v2`, Section 5 (lines 729–731), the subsets `A` and `B` of `S²` have empty
 interior in the 2-sphere topology, collapsing their ambient radii to `0`; inside the 1-dimensional
 great circle `C_y`, the Euclidean chord distance from `(-1, 0, 0)` to the endpoints is
 `Real.sqrt 3.99 ≈ 1.9975` rather than `1.97`. See `README.md#formalization-notes`.

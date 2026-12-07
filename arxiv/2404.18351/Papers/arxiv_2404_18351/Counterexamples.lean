@@ -58,7 +58,7 @@ modules and documented under `## Formalization Notes` in `README.md`):
      `X` (illustrated concretely on `R = ℤ, X = Unit`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_18351
 
@@ -76,10 +76,17 @@ theorem counterexample_chain_not_upwardCompatible_empty :
   exact PEmpty.elim x
 
 /-- Unrepaired literal statement of Weak Zorn's Lemma (`main.tex:102`) omitting `[Nonempty X]`. -/
-def UnrepairedWeakZornPrinciple : Prop :=
+@[expose] def UnrepairedWeakZornPrinciple : Prop :=
   ∀ (X : Type u) [PartialOrder X],
     (∀ Y : Set X, IsUpwardCompatible Y → ∃ x : X, IsPosetUpperBound Y x) →
       ∃ m : X, IsMaximalElem m
+
+theorem unrepairedWeakZornPrinciple_def :
+    UnrepairedWeakZornPrinciple.{u} ↔
+      ∀ (X : Type u) [PartialOrder X],
+        (∀ Y : Set X, IsUpwardCompatible Y → ∃ x : X, IsPosetUpperBound Y x) →
+          ∃ m : X, IsMaximalElem m :=
+  Iff.rfl
 
 /-- **Counterexample to Literal `WZL` (`main.tex:102`) without `[Nonempty X]`**
 (`0` `Classical.choice`): Instantiating `X = PEmpty` refutes `UnrepairedWeakZornPrinciple` because
@@ -158,8 +165,8 @@ theorem localization_bot_isMaximal_rat_pempty
     exact ⟨1, by simp⟩
   exact hprod ▸ J.mul_mem_left zinv hpJ
 
-/-- **Counterexample to Lemma 14 (, `main.tex:155`) and Proposition 7
-(, `main.tex:124`) when `X = PEmpty`**:
+/-- **Counterexample to Lemma 14 (`main.tex:155`) and Proposition 7
+(`main.tex:124`) when `X = PEmpty`**:
 For the integral domain `R = ℚ` and empty variable set `X = PEmpty`:
 1. Every multiplicative subset `S : Submonoid (MvPolynomial PEmpty ℚ)` with `0 ∉ S` admits a
    maximal ideal in `Localization S` (`localization_bot_isMaximal_rat_pempty`);
@@ -187,8 +194,7 @@ theorem counterexample_lem_max_small_and_prop_central_empty :
 
 /-! ### 2. Multiplicative Subsets Containing `0` (`0 ∉ S` Guard in Prop. 7, `main.tex:124`) -/
 
-/-- **Counterexample to Unrestricted `S` in Proposition 7 (,
-`main.tex:124`)**:
+/-- **Counterexample to Unrestricted `S` in Proposition 7 (`main.tex:124`)**:
 While Theorem 1 (`main.tex:86`) and Lemma 14 (`main.tex:155`) explicitly require `0 ∉ S` in
 `arXiv:2404.18351v3`, Proposition 7 (`main.tex:124`) quantifies over arbitrary multiplicative
 subsets `S` of `R[X]`. For *every* commutative ring `R` and *every* variable set `X`, the full

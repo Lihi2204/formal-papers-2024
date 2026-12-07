@@ -31,18 +31,18 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 This module formalizes Section 3.2 and the branching factorization of Section 3 of
 Di Crescenzo and Paraggio (`arXiv:2405.06123v1`) under standard Lean axioms:
 
-1. **Convolution & Branching Identity (`\label{relazione1}`)**:
+1. **Convolution & Branching Identity (Eq. (6))**:
    Discrete Cauchy convolution law `kolmogorovKernel_add` across initial spreader counts
    `j₁ + j₂`, multiplicativity `bivariatePGF_add`, and the exact factorization
    `G_j(z₁, z₂, t) = G_1(z₁, z₂, t)^j` on `[-1, 1] × [-1, 1]`.
-2. **Extinction / Absorption Identity (`\label{Aj}`, `\label{Pa}`)**:
+2. **Extinction / Absorption Identity (Eq. (8), Eq. (9))**:
    Equality `p_{A_j}(t) = G_j(0, 1, t) = ∑_{k ≥ j} p_{0, k}(t)` and joint continuity at `(0, 1)`.
 
 ## Source correspondence
 
-* `Paper-MMAS-arXiv.tex`, Section 3 (`\label{Section3}`):
-  - Eq. `\label{relazione1}`: `kolmogorovKernel_add`, `bivariatePGF_add`, `bivariatePGF_eq_pow_one`.
-  - Eqs. `\label{Aj}`–`\label{Pa}`: `absorptionProb_eq_bivariatePGF_zero_one`,
+* `Paper-MMAS-arXiv.tex`, Section 3:
+  - Eq. (6): `kolmogorovKernel_add`, `bivariatePGF_add`, `bivariatePGF_eq_pow_one`.
+  - Eqs. (8)–(9): `absorptionProb_eq_bivariatePGF_zero_one`,
     `continuousOn_bivariatePGF`, `tendsto_bivariatePGF_absorptionProb`, `absorptionProb_eq_tsum`.
 -/
 
@@ -540,7 +540,7 @@ theorem bivariatePGF_add {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁] [Measurab
     _ = kolmogorovKernel lam mu j₁ t a b * kolmogorovKernel lam mu j₂ t (n - a) (k - b) *
           z₁ ^ n * z₂ ^ k := by rw [hpow1, hpow2]
 
-/-- **Branching identity (`\label{relazione1}`)**: for any initial spreader count `j : ℕ`,
+/-- **Branching identity (Eq. (6))**: for any initial spreader count `j : ℕ`,
 `G_j(z₁, z₂, t) = G_1(z₁, z₂, t)^j` on `[-1, 1] × [-1, 1]` and `[0, ∞)`. -/
 theorem bivariatePGF_eq_pow_one {Ω₁ : Type*} [MeasurableSpace Ω₁]
     (P : Measure Ω) [IsProbabilityMeasure P] (X Y : ℝ → Ω → ℕ)
@@ -616,7 +616,7 @@ theorem bivariatePGF_eq_pow_one {Ω₁ : Type*} [MeasurableSpace Ω₁]
     exact bivariatePGF_add Q A B (canonicalMeasure lam mu hlam hmu hlam_nn hmu_nn m)
       canonicalSpreaders canonicalInactives P₁ X₁ Y₁ hlam hmu hlam_nn hmu_nn m 1 ht hz₁ hz₂
 
-/-- Absorption probability equals `G_j(0, 1, t)` (`\label{Pa}`). -/
+/-- Absorption probability equals `G_j(0, 1, t)` (Eq. (9)). -/
 theorem absorptionProb_eq_bivariatePGF_zero_one (P : Measure Ω) [IsProbabilityMeasure P]
     (X Y : ℝ → Ω → ℕ) {lam mu : ℝ → ℝ} (j : ℕ) [IsTwoDimBirthDeathProcess P X Y lam mu j]
     {t : ℝ} (ht : 0 ≤ t) :
@@ -661,7 +661,7 @@ theorem continuousOn_bivariatePGF (P : Measure Ω) [IsProbabilityMeasure P] (X Y
   exact bivariatePGF_eq_tsum (lam := lam) (mu := mu) P X Y j ht
     (abs_le.mpr hq.1) (abs_le.mpr hq.2)
 
-/-- Joint limit `lim_{(z₁, z₂) → (0, 1)} G_j(z₁, z₂, t) = p_{A_j}(t)` (`\label{Pa}`). -/
+/-- Joint limit `lim_{(z₁, z₂) → (0, 1)} G_j(z₁, z₂, t) = p_{A_j}(t)` (Eq. (9)). -/
 theorem tendsto_bivariatePGF_absorptionProb (P : Measure Ω) [IsProbabilityMeasure P]
     (X Y : ℝ → Ω → ℕ) {lam mu : ℝ → ℝ}
     (hlam : ContinuousOn lam (Set.Ici 0)) (hmu : ContinuousOn mu (Set.Ici 0))

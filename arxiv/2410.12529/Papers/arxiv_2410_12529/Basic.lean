@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Ferko, Eashan Iyer, Kasra
-   Mossayebi, Gregor Sanfey, "Hodge Theory for Entanglement Cohomology", arXiv:2410.12529 (v1),
-   https://arxiv.org/abs/2410.12529v1. Original paper copyright (c) 2025 the author(s), licensed
+   Mossayebi, Gregor Sanfey, "Hodge Theory for Entanglement Cohomology", arXiv:2410.12529 (v4),
+   https://arxiv.org/abs/2410.12529v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 # Multipartite Quantum Systems, Support Projections, Partial Traces, and Entanglement $k$-Forms
 
 This module formalizes the foundational definitions and theorems of Section 2.1 and Appendix A of
-*Hodge Theory for Entanglement Cohomology* (`arXiv:2410.12529v1`) under standard Lean axioms:
+*Hodge Theory for Entanglement Cohomology* (`arXiv:2410.12529v4`) under standard Lean axioms:
 
 1. **Multipartite Hilbert spaces, product vs. entangled pure states, and density matrices**:
    finite-dimensional $n$-partite basis index types `FullIdx α` and subsystem index types
@@ -324,7 +324,7 @@ theorem trace_mul_self_eq_one_iff_of_isDensityMatrix {m : Type*} [Fintype m] {ρ
   rw [← sq, ← map_pow, diagonal_pow]
   congr 2; ext j; simp [Function.comp_apply, ← Complex.ofReal_pow, heig_sq j]
 /-- A density matrix $\rho$ has $\mathrm{Re}\,\mathrm{Tr}(\rho^2) < 1$ if and only if it is not a
-pure state $\ket{\psi}\bra{\psi}$ (Section 2.1, Eq. (11) of `arXiv:2410.12529v1`). -/
+pure state $\ket{\psi}\bra{\psi}$ (Section 2.1, Eq. (11) of `arXiv:2410.12529v4`). -/
 theorem re_trace_mul_self_lt_one_iff_not_pure {m : Type*} [Fintype m] {ρ : Matrix m m ℂ}
     (hρ : ρ.IsDensityMatrix) :
     RCLike.re (ρ * ρ).trace < 1 ↔
@@ -831,7 +831,7 @@ def partialTraceSingle (k : Fin n) (O : FullOp α) : SubsysOp α ({k}ᶜ) := par
 theorem partialTraceSingle_def (k : Fin n) (O : FullOp α) : partialTraceSingle k O = partialTraceTo
     ({k}ᶜ) O := by rfl
 /-- Expansion-coefficient formula for the single-subsystem partial trace
-$\mathrm{tr}_{\underline{k}}(\mathcal{O})$ (Section 2.1, Eq. (19) of `arXiv:2410.12529v1`): summing
+$\mathrm{tr}_{\underline{k}}(\mathcal{O})$ (Section 2.1, Eq. (19) of `arXiv:2410.12529v4`): summing
 diagonal entries over subsystem $k$. -/
 @[simp, grind =] theorem partialTraceSingle_apply (k : Fin n)
     (O : FullOp α) (x y : SubsysIdx α ({k}ᶜ)) :

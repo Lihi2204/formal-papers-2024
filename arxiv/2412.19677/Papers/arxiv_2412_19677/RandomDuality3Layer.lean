@@ -14,23 +14,23 @@ public import Papers.arxiv_2412_19677.GaussianCoordinates
 public import Papers.arxiv_2412_19677.SubspaceInjectivity
 
 /-!
-# 3-Layer Random Duality Comparison, Concentration, and Typical Injectivity (Theorem 3)
+# 3-Layer Random Duality Comparison, Concentration, and Typical Injectivity (Theorem 2)
 
 Formalizes the compact domain setup, 3-fold continuum Gordon expectation and lower-tail bounds,
 `O(1 / √n)` Gaussian Lipschitz concentration, proportional-regime operator-norm ball coercion,
-and the random dual injectivity transfer chain (Theorem 3, `(eq:3layta17)`) for 3-layer ReLU
+and the random dual injectivity transfer chain (Theorem 2, `(eq:3layta17)`) for 3-layer ReLU
 networks from Mihailo Stojnic, *"Deep ReLU networks -- injectivity capacity upper bounds"*,
 `arXiv:2412.19677v1` (Section 3.1.1).
 
 ## Source Correspondence
 
 - Continuum Gordon expectation & lower-tail comparison (`integral_fRd3Ball_le_integral_fRp3Ball`,
-  `measureReal_fRp3Ball_le_sub_le`): Theorem 3 (`thm:3laythm1`, `(eq:3layta16)`–`(eq:3layta17)`).
+  `measureReal_fRp3Ball_le_sub_le`): Theorem 2 (`thm:3laythm1`, `(eq:3layta16)`–`(eq:3layta17)`).
 - `O(1 / √n)` Lipschitz concentration (`lipschitzWith_fRd3Ball`,
   `measureReal_abs_fRd3Ball_sub_integral_ge_le`): Section 3.1.1 and `(eq:3layta16)`.
-- Asymptotic probability transfer & Theorem 3 (`tendsto_measureReal_fRd3Ball_pos`,
+- Asymptotic probability transfer & Theorem 2 (`tendsto_measureReal_fRd3Ball_pos`,
   `tendsto_measureReal_fRp3Ball_gt_pos`, `tendsto_measureReal_fRp3_pos_of_ball`,
-  `isTypicallyInjectiveByMode_three_of_phi0_3Ball_pos`): Theorem 3 (`thm:3laythm1`,
+  `isTypicallyInjectiveByMode_three_of_phi0_3Ball_pos`): Theorem 2 (`thm:3laythm1`,
   `(eq:3layta17)`).
 -/
 
@@ -303,7 +303,7 @@ private lemma fRd3Ball_dual3MeasEquiv_eq (mode : InjectivityMode) (R₁ R₂ R�
 
 public section
 
-/-! ### Part 2: 3-Layer Gordon Comparison, Concentration, and Theorem 3 -/
+/-! ### Part 2: 3-Layer Gordon Comparison, Concentration, and Theorem 2 -/
 
 /-- `O(1 / √n)` Euclidean Lipschitz property of `G ↦ fRd3Ball mode R₁ R₂ R₃ G` on flat
 `EuclideanSpace ℝ (Dual3Idx n m₁ m₂ m₃)` (`(eq:3layta16)`). -/
@@ -453,7 +453,7 @@ private lemma eventually_dims4_pos {α₁ α₂ α₃ : ℝ} {m : ℕ → Fin 4 
     hpos 3 hα₃ (by simpa using hlim 3)] with n hn h1 h2 h3
   exact ⟨by rw [hm0 n]; exact hn, h1, h2, h3⟩
 
-/-- **Theorem 3, first implication** (`(eq:3layta17)`): `phi0_3Ball > 0` implies
+/-- **Theorem 2, first implication** (`(eq:3layta17)`): `phi0ThreeBall > 0` implies
 `ℙ(fRd3Ball > 0) → 1` along `m`. -/
 theorem tendsto_measureReal_fRd3Ball_pos (mode : InjectivityMode) {α₁ α₂ α₃ R₁ R₂ R₃ : ℝ}
     (hR₁ : 0 ≤ R₁) (hR₂ : 0 ≤ R₂) (hR₃ : 0 ≤ R₃) {m : ℕ → Fin 4 → ℕ}
@@ -461,7 +461,7 @@ theorem tendsto_measureReal_fRd3Ball_pos (mode : InjectivityMode) {α₁ α₂ �
     (hα₃ : 0 < α₃)
     (hconv : ∃ L : ℝ, Tendsto (fun n ↦ ∫ G, fRd3Ball mode R₁ R₂ R₃ G
       ∂gaussianDual3Measure (m n 0) (m n 1) (m n 2) (m n 3)) atTop (nhds L))
-    (hphi : 0 < phi0_3Ball mode R₁ R₂ R₃ m) :
+    (hphi : 0 < phi0ThreeBall mode R₁ R₂ R₃ m) :
     Tendsto (fun n ↦ (gaussianDual3Measure (m n 0) (m n 1) (m n 2) (m n 3)).real
       {G | 0 < fRd3Ball mode R₁ R₂ R₃ G}) atTop (nhds 1) := by
   classical
@@ -486,13 +486,13 @@ theorem tendsto_measureReal_fRd3Ball_pos (mode : InjectivityMode) {α₁ α₂ �
     filter_upwards [hdims] with n hn
     have hfn : f n = fRd3Ball mode R₁ R₂ R₃ := funext fun G ↦ ite_eq_left hn
     rw [hfn]
-  have hphi_eq : phi0_3Ball mode R₁ R₂ R₃ m =
+  have hphi_eq : phi0ThreeBall mode R₁ R₂ R₃ m =
       limUnder atTop fun n ↦ ∫ G, f n G
         ∂gaussianDual3Measure (m n 0) (m n 1) (m n 2) (m n 3) := by
     rw [phi0_3Ball_def, hL.limUnder_eq, hL_f.limUnder_eq]
   have hprob_f := tendsto_measureReal_pos_of_concentration
     (fun n ↦ gaussianDual3Measure (m n 0) (m n 1) (m n 2) (m n 3)) f hf_m
-    (2 + 2 * R₁ ^ 2 + 2 * R₂ ^ 2) (phi0_3Ball mode R₁ R₂ R₃ m) (by positivity) hphi
+    (2 + 2 * R₁ ^ 2 + 2 * R₂ ^ 2) (phi0ThreeBall mode R₁ R₂ R₃ m) (by positivity) hphi
     ⟨L, hL_f⟩ hphi_eq (by
       filter_upwards [hdims] with n hn
       have : NeZero (m n 0) := ⟨hn.1.ne'⟩
@@ -501,7 +501,7 @@ theorem tendsto_measureReal_fRd3Ball_pos (mode : InjectivityMode) {α₁ α₂ �
       have : NeZero (m n 3) := ⟨hn.2.2.2.ne'⟩
       have hf_eq : f n = fRd3Ball mode R₁ R₂ R₃ := funext fun G ↦ ite_eq_left hn
       have h1 := measureReal_abs_fRd3Ball_sub_integral_ge_le mode hR₁ hR₂ hR₃
-        (m n 0) (m n 1) (m n 2) (m n 3) (ε := phi0_3Ball mode R₁ R₂ R₃ m / 2) (by positivity)
+        (m n 0) (m n 1) (m n 2) (m n 3) (ε := phi0ThreeBall mode R₁ R₂ R₃ m / 2) (by positivity)
       have hcast : ((m n 0 : ℝ)) = (n : ℝ) := by rw [hm0 n]
       rw [← hf_eq] at h1
       rwa [hcast] at h1)
@@ -510,20 +510,20 @@ theorem tendsto_measureReal_fRd3Ball_pos (mode : InjectivityMode) {α₁ α₂ �
   have hfn : f n = fRd3Ball mode R₁ R₂ R₃ := funext fun G ↦ ite_eq_left hn
   rw [hfn]
 
-/-- **Theorem 3, second implication (ball-regularized)** (`(eq:3layta17)`): `phi0_3Ball > 0`
-implies `ℙ(phi0_3Ball / 4 < fRp3Ball) → 1` along `m`. -/
+/-- **Theorem 2, second implication (ball-regularized)** (`(eq:3layta17)`): `phi0ThreeBall > 0`
+implies `ℙ(phi0ThreeBall / 4 < fRp3Ball) → 1` along `m`. -/
 theorem tendsto_measureReal_fRp3Ball_gt_pos (mode : InjectivityMode) {α₁ α₂ α₃ R₁ R₂ R₃ : ℝ}
     (hR₁ : 0 ≤ R₁) (hR₂ : 0 ≤ R₂) (hR₃ : 0 ≤ R₃) {m : ℕ → Fin 4 → ℕ}
     (hprop : IsProportionalRegime m ![1, α₁, α₂, α₃]) (hα₁ : 0 < α₁) (hα₂ : 0 < α₂)
     (hα₃ : 0 < α₃)
     (hconv : ∃ L : ℝ, Tendsto (fun n ↦ ∫ G, fRd3Ball mode R₁ R₂ R₃ G
       ∂gaussianDual3Measure (m n 0) (m n 1) (m n 2) (m n 3)) atTop (nhds L))
-    (hphi : 0 < phi0_3Ball mode R₁ R₂ R₃ m) :
+    (hphi : 0 < phi0ThreeBall mode R₁ R₂ R₃ m) :
     Tendsto (fun n ↦ ((stdGaussianMatrix (m n 1) (m n 0)).prod
         ((stdGaussianMatrix (m n 2) (m n 1)).prod (stdGaussianMatrix (m n 3) (m n 2)))).real
-      {A | phi0_3Ball mode R₁ R₂ R₃ m / 4 < fRp3Ball mode R₁ R₂ R₃ A.1 A.2.1 A.2.2})
+      {A | phi0ThreeBall mode R₁ R₂ R₃ m / 4 < fRp3Ball mode R₁ R₂ R₃ A.1 A.2.1 A.2.2})
       atTop (nhds 1) := by
-  let φ := phi0_3Ball mode R₁ R₂ R₃ m
+  let φ := phi0ThreeBall mode R₁ R₂ R₃ m
   let V := 2 + 2 * R₁ ^ 2 + 2 * R₂ ^ 2
   have hV : 0 < V := by positivity
   obtain ⟨hm0, _, _⟩ := (isProportionalRegime_iff m ![1, α₁, α₂, α₃]).mp hprop
@@ -868,9 +868,9 @@ theorem measurableSet_fRp3_pos (mode : InjectivityMode) (n m₁ m₂ m₃ : ℕ)
     measurableSet_le measurable_const (measurable_fRp3Ball mode (Nat.cast_nonneg k)
       (Nat.cast_nonneg k) (Nat.cast_nonneg k) n m₁ m₂ m₃)
 
-/-- **Theorem 3 (`thm:3laythm1`, `(eq:3layta17)`)**: Under a proportional regime `m` with positive
+/-- **Theorem 2 (`thm:3laythm1`, `(eq:3layta17)`)**: Under a proportional regime `m` with positive
 expansion ratios `α₁, α₂, α₃ > 0`, typically injective 2-layer prefix subnetwork, convergent
-ball-regularized random dual expectation `𝔼[fRd3Ball]`, and positive limit `0 < phi0_3Ball`
+ball-regularized random dual expectation `𝔼[fRd3Ball]`, and positive limit `0 < phi0ThreeBall`
 for radii `R₁ > 2(√α₁ + 1)`, `R₂ > 2 R₁ (√α₂ + √α₁)`, and `R₃ > 2 R₂ (√α₃ + √α₂)`, the
 3-layer Gaussian ReLU network is typically injective in `mode`. -/
 theorem isTypicallyInjectiveByMode_three_of_phi0_3Ball_pos (mode : InjectivityMode)
@@ -881,7 +881,7 @@ theorem isTypicallyInjectiveByMode_three_of_phi0_3Ball_pos (mode : InjectivityMo
     (hPrev : IsTypicallyInjectiveByMode mode (fun n j ↦ m n j.castSucc))
     (hconv : ∃ L : ℝ, Tendsto (fun n ↦ ∫ G, fRd3Ball mode R₁ R₂ R₃ G
       ∂gaussianDual3Measure (m n 0) (m n 1) (m n 2) (m n 3)) atTop (nhds L))
-    (hphi : 0 < phi0_3Ball mode R₁ R₂ R₃ m) :
+    (hphi : 0 < phi0ThreeBall mode R₁ R₂ R₃ m) :
     IsTypicallyInjectiveByMode mode m := by
   have hR₁_nn : 0 ≤ R₁ := by nlinarith [Real.sqrt_nonneg α₁]
   have hR₂_nn : 0 ≤ R₂ := by nlinarith [Real.sqrt_nonneg α₂, Real.sqrt_nonneg α₁]
@@ -890,7 +890,7 @@ theorem isTypicallyInjectiveByMode_three_of_phi0_3Ball_pos (mode : InjectivityMo
   have hball := tendsto_measureReal_fRp3Ball_gt_pos mode hR₁_nn hR₂_nn hR₃_nn hprop
     hα₁ hα₂ hα₃ hconv hphi
   have hprod := tendsto_measureReal_fRp3_pos_of_ball mode
-    (by positivity : 0 < phi0_3Ball mode R₁ R₂ R₃ m / 4)
+    (by positivity : 0 < phi0ThreeBall mode R₁ R₂ R₃ m / 4)
     hα₁ hα₂ hα₃ hR₁ hR₂ hR₃ hprop hball
   refine isTypicallyInjectiveByMode_three_of_fRp3_pos mode hm0 hPrev (hprod.congr' ?_)
   filter_upwards [eventually_dims4_pos hprop hα₁ hα₂ hα₃] with n hd

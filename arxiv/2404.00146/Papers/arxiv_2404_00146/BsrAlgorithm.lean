@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huiyuan Yu, Jia He, Maggie Cheng, "Fast
-   Orthogonal Matching Pursuit through Successive Regression", arXiv:2404.00146 (v1),
+   Orthogonal Matching Pursuit through Successive Regression", arXiv:2404.00146 (v3),
    https://arxiv.org/abs/2404.00146. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2404_00146.Algorithms
 
 Formalization of Blocked Successive Regression (`BSR`), its equivalences to `gOMP` and `OMP-SR`,
 noisy sparse-approximation guarantees, and the literal intercept-initialized (`z_0 = 1`)
-pseudocode of `alg:omp-sr` and `alg:bsr` in `arXiv:2404.00146v1` under standard Lean axioms:
+pseudocode of `alg:omp-sr` and `alg:bsr` in `arXiv:2404.00146v3` under standard Lean axioms:
 
 - Repaired Blocked Successive Regression (`BSR`, omitting $\boldsymbol{z}_0 = \mathbf{1}$),
   proving unconditional pairwise block-orthogonality $Z_l^\top Z_m = 0$, the block telescoping
@@ -409,7 +409,8 @@ private noncomputable def bsrStepBlocks {N d : ℕ} (Φ : Matrix (Fin N) (Fin d)
     let Γ := (Finset.range t).biUnion prev
     let r := bsrAlgResidual Φ prev y t
     Function.update prev t
-      (if ‖r‖ ≤ δ then ∅ else if h : Γ.card + c ≤ d then chooseBsrBlock Φ c Γ r h else ∅)
+      (if 0 < t ∧ ‖r‖ ≤ δ then ∅
+      else if h : Γ.card + c ≤ d then chooseBsrBlock Φ c Γ r h else ∅)
 
 private lemma bsrStepBlocks_eq_of_lt {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (c : ℕ) (δ : ℝ)
     (y : EuclideanSpace ℝ (Fin N)) :
@@ -428,13 +429,14 @@ noncomputable def bsrBlocksWithTol {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
   bsrStepBlocks Φ c δ y (m + 1) m
 
 /-- Closed-loop step equation for `bsrBlocksWithTol` using `bsrAlgResidual` and threshold
-$\|\boldsymbol{r}^t\|_2 \le \delta$. -/
+$\|\boldsymbol{r}^t\|_2 \le \delta$ checked after each completed iteration ($t > 0$). -/
 theorem bsrBlocksWithTol_eq {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (c : ℕ) (δ : ℝ)
     (y : EuclideanSpace ℝ (Fin N)) (t : ℕ) :
     bsrBlocksWithTol Φ c δ y t =
       let Γ := (Finset.range t).biUnion (bsrBlocksWithTol Φ c δ y)
       let r := bsrAlgResidual Φ (bsrBlocksWithTol Φ c δ y) y t
-      if ‖r‖ ≤ δ then ∅ else if h : Γ.card + c ≤ d then chooseBsrBlock Φ c Γ r h else ∅ := by
+      if 0 < t ∧ ‖r‖ ≤ δ then ∅
+      else if h : Γ.card + c ≤ d then chooseBsrBlock Φ c Γ r h else ∅ := by
   have hbi : (Finset.range t).biUnion (bsrStepBlocks Φ c δ y t) =
       (Finset.range t).biUnion (bsrBlocksWithTol Φ c δ y) :=
     Finset.biUnion_congr rfl fun m hm ↦ bsrStepBlocks_eq_of_lt Φ c δ y (Finset.mem_range.mp hm)
@@ -687,25 +689,27 @@ theorem norm_sub_toEuclideanLin_ompSrRun_eq_ompRun {N d : ℕ} (Φ : Matrix (Fin
   · obtain ⟨_, hres⟩ := ompSrAtomSeq_support_and_residual_eq Φ y hd κ
     rw [← ompSrResidual_eq_sub_toEuclideanLin, hres]
     have hrel : ∀ t : ℕ, (ompSupport Φ y t = ompFixedSupport Φ y t) ∨
-        (ompSupport Φ y t ⊆ ompFixedSupport Φ y t ∧ bsrResidual Φ (ompSupport Φ y t) y = 0) := by
+        (0 < t ∧ ompSupport Φ y t ⊆ ompFixedSupport Φ y t ∧
+          bsrResidual Φ (ompSupport Φ y t) y = 0) := by
       intro t; induction t with
       | zero => exact Or.inl (by simp [ompSupport_def, gompSupport_def])
       | succ m ih =>
         have hstep : ompSupport Φ y (m + 1) =
             let S := ompSupport Φ y m
             let r := bsrResidual Φ S y
-            if ‖r‖ ≤ 0 then S
+            if 0 < m ∧ ‖r‖ ≤ 0 then S
             else if h : S.card + 1 ≤ d then S ∪ chooseBsrBlock Φ 1 S r h else S := by
           rw [ompSupport_def, gompSupport_def, gompSupportWithTol_succ, ← gompSupport_def,
             ← ompSupport_def]
-        rcases ih with heq | ⟨hsub, hzero⟩
-        · by_cases hr0 : bsrResidual Φ (ompFixedSupport Φ y m) y = 0
-          · refine Or.inr ⟨?_, by rw [hstep]; simp [heq, hr0]⟩
-            rw [hstep, ompFixedSupport_succ]; simp only [heq, hr0, norm_zero, le_rfl, ↓reduceIte]
+        rcases ih with heq | ⟨hm_pos, hsub, hzero⟩
+        · by_cases hhalt : 0 < m ∧ bsrResidual Φ (ompFixedSupport Φ y m) y = 0
+          · refine Or.inr ⟨Nat.succ_pos m, ?_, by rw [hstep]; simp [heq, hhalt]⟩
+            rw [hstep, ompFixedSupport_succ]; simp only [heq, hhalt, norm_zero, le_rfl, and_self,
+              ↓reduceIte]
             split_ifs <;> simp [Finset.subset_insert]
           · refine Or.inl ?_
-            have hnr : ¬ ‖bsrResidual Φ (ompFixedSupport Φ y m) y‖ ≤ 0 := by
-              rw [norm_le_zero_iff]; exact hr0
+            have hnr : ¬ (0 < m ∧ ‖bsrResidual Φ (ompFixedSupport Φ y m) y‖ ≤ 0) := by
+              rintro ⟨hm, hle⟩; exact hhalt ⟨hm, norm_le_zero_iff.mp hle⟩
             rw [hstep, ompFixedSupport_succ]; simp only [heq, hnr, ↓reduceIte]
             by_cases hlt : (ompFixedSupport Φ y m).card < d
             · have hle : (ompFixedSupport Φ y m).card + 1 ≤ d := hlt
@@ -713,10 +717,11 @@ theorem norm_sub_toEuclideanLin_ompSrRun_eq_ompRun {N d : ℕ} (Φ : Matrix (Fin
                 Finset.union_comm, Finset.singleton_union]
             · have hnotle : ¬ (ompFixedSupport Φ y m).card + 1 ≤ d := hlt
               rw [dite_eq_right hnotle, dite_eq_right hlt]
-        · have hstay : ompSupport Φ y (m + 1) = ompSupport Φ y m := by rw [hstep]; simp [hzero]
-          refine Or.inr ⟨hstay ▸ hsub.trans ?_, hstay ▸ hzero⟩
+        · have hstay : ompSupport Φ y (m + 1) = ompSupport Φ y m := by
+            rw [hstep]; simp [hm_pos, hzero]
+          refine Or.inr ⟨Nat.succ_pos m, hstay ▸ hsub.trans ?_, hstay ▸ hzero⟩
           rw [ompFixedSupport_succ]; dsimp only; split_ifs <;> simp [Finset.subset_insert]
-    rcases hrel κ with heq | ⟨hsub, hzero⟩
+    rcases hrel κ with heq | ⟨_, hsub, hzero⟩
     · rw [heq]
     · have hnorm := norm_bsrResidual_antitone Φ hsub y
       rw [hzero, norm_zero] at hnorm
@@ -1400,7 +1405,8 @@ private noncomputable def literalBsrStepBlocks {N d : ℕ} (Φ : Matrix (Fin N) 
     let Γ := (Finset.range t).biUnion prev
     let r := literalBsrResidual Φ prev y t
     Function.update prev t
-      (if ‖r‖ ≤ δ then ∅ else if h : Γ.card + c ≤ d then chooseBsrBlock Φ c Γ r h else ∅)
+      (if 0 < t ∧ ‖r‖ ≤ δ then ∅
+      else if h : Γ.card + c ≤ d then chooseBsrBlock Φ c Γ r h else ∅)
 
 private lemma literalBsrStepBlocks_eq_of_lt {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ) (c : ℕ)
     (δ : ℝ) (y : EuclideanSpace ℝ (Fin N)) :
@@ -1425,7 +1431,8 @@ theorem literalBsrBlocksWithTol_eq {N d : ℕ} (Φ : Matrix (Fin N) (Fin d) ℝ)
     literalBsrBlocksWithTol Φ c δ y t =
       let Γ := (Finset.range t).biUnion (literalBsrBlocksWithTol Φ c δ y)
       let r := literalBsrResidual Φ (literalBsrBlocksWithTol Φ c δ y) y t
-      if ‖r‖ ≤ δ then ∅ else if h : Γ.card + c ≤ d then chooseBsrBlock Φ c Γ r h else ∅ := by
+      if 0 < t ∧ ‖r‖ ≤ δ then ∅
+      else if h : Γ.card + c ≤ d then chooseBsrBlock Φ c Γ r h else ∅ := by
   have hlt : ∀ m < t,
       literalBsrStepBlocks Φ c δ y t m = literalBsrBlocksWithTol Φ c δ y m :=
     fun _ hm ↦ literalBsrStepBlocks_eq_of_lt Φ c δ y hm

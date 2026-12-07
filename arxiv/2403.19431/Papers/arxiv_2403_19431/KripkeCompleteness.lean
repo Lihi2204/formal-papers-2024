@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Timo Eckhardt and David Pym,
-   "Base-extension Semantics for S5 Modal Logic", arXiv:2403.19431 (v1),
-   https://arxiv.org/abs/2403.19431v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Base-extension Semantics for S5 Modal Logic", arXiv:2403.19431 (v3),
+   https://arxiv.org/abs/2403.19431v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ public import Papers.arxiv_2403_19431.Kripke
 
 This module formalizes Definition 2.5 and Theorem 2.6 of Timo Eckhardt and David Pym,
 *Base-extension Semantics for S5 Modal
-Logic* (`arXiv:2403.19431v1`), proving the Deduction Theorem, Lindenbaum extension, soundness,
+Logic* (`arXiv:2403.19431v3`), proving the Deduction Theorem, Lindenbaum extension, soundness,
 canonical-model completeness, and the filtration-based finite model property for multi-agent $S5$
 over arbitrary agent types `A` and atomic proposition types `P`, together with a concrete $2$-world,
 $2$-agent witness.

@@ -10,12 +10,12 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2403_04600.Defs
 public import PaperLib.InformationTheory.Coding.HermitianDual
 public import PaperLib.InformationTheory.QuantumCode.PauliStabilizer
 public import TauCeti.FieldTheory.Finite.Four
 public import TauCeti.InformationTheory.Coding.MinimumDistance.Operations
 
+import Papers.arxiv_2403_04600.Defs
 import Mathlib.Algebra.Module.ZMod
 import Mathlib.LinearAlgebra.Dimension.Free
 import Mathlib.LinearAlgebra.Dimension.RankNullity
@@ -24,16 +24,16 @@ import Mathlib.LinearAlgebra.Dimension.RankNullity
 # $\mathbb{F}_4$ Hermitian Dual-Containing Codes and Binary Quantum Stabilizer Bridges
 
 Formalization of the quantum stabilizer and Hermitian self-dual extension bridges cited and
-applied in Section 4 of Dastbasteh, Padashnick, Crespo, Grassl, and Sharafi
+applied in Section 5 of Dastbasteh, Padashnick, Crespo, Grassl, and Sharafi
 (`arXiv:2403.04600v1`):
 
 1. **Symplectic $\mathbb{F}_4 \leftrightarrow \mathbb{F}_2^2$ map**: `gf4SymplecticEquiv`, weight
    equality (`pauliSymplecticWeight_gf4SymplecticEquiv`), and symplectic inner-product trace
    identity (`symplecticPairing_gf4SymplecticEquiv`).
-2. **Calderbank–Rains–Shor–Sloane stabilizer construction** (`\cite[Theorem 2]{Calderbank}`):
+2. **Calderbank–Rains–Shor–Sloane stabilizer construction** (Calderbank et al., Theorem 2):
    `calderbank_quantum_code_of_hermitianDual_le` (`[[n, 2k - n, \ge d]]_2`) and the Hermitian
    self-dual specialization `calderbank_quantum_code_of_isHermitianSelfDual` (`[[n, 0, \ge d]]_2`).
-3. **Dastbasteh–Lisoněk Hermitian self-dual extension** (`\cite[Corollary 3]{DastbastehLisonek}`):
+3. **Dastbasteh–Lisoněk Hermitian self-dual extension** (Dastbasteh–Lisoněk, Corollary 3):
    `dastbasteh_lisonek_selfDual_extension`, extending `[n, k, d]_4` (`C^{\perp_H} \le C`) to a
    Hermitian self-dual `[n + (2k - n), k, \ge d]_4` (and `\ge d + 1` when `d` is odd) code.
 
@@ -41,7 +41,7 @@ applied in Section 4 of Dastbasteh, Padashnick, Crespo, Grassl, and Sharafi
 
 * `arXiv:2403.04600`
   `Equivalence_of_constacyclic_codes_with_shift_constants_of_different_orders.tex`:
-  Section 4 (lines 799–805, 956–1023).
+  Section 5 (lines 799–805, 956–1023).
 
 ## Formalization Notes
 
@@ -443,7 +443,7 @@ private lemma hammingMinDist_le_pauliWeight_of_mem_C {n : ℕ}
     pauliSymplecticWeight_gf4SymplecticEquiv]
   exact Set.hammingMinDist_le_hammingNorm C.zero_mem hmem hne
 
-/-- **Calderbank–Rains–Shor–Sloane Theorem (`\cite[Theorem 2]{Calderbank}`)**:
+/-- **Calderbank–Rains–Shor–Sloane Theorem** (Calderbank et al., Theorem 2):
 If `C : LinearCode (GaloisField 2 2) (Fin n)` strictly contains its Hermitian dual
 `Submodule.hermitianDual 2 hq4 C < C`, then there exists a binary stabilizer subgroup
 `S ≤ unitaryGroup (Fin n → ZMod 2) ℂ` encoding `2 * Module.finrank _ C - n` logical qubits
@@ -599,7 +599,7 @@ private lemma exists_hermitianOrthonormal_of_nondegenerate {n : ℕ}
         (fun j' ↦ by simpa [Fin.succ_inj] using he'_ortho i' j') j) i j
 
 /-- **Dastbasteh–Lisoněk Hermitian self-dual extension**
-(`\cite[Corollary 3]{DastbastehLisonek}`):
+(Dastbasteh–Lisoněk, Corollary 3):
 Given a Hermitian dual-containing code `C : LinearCode (GaloisField 2 2) (Fin n)` with
 `m = Module.finrank _ C - Module.finrank _ (Submodule.hermitianDual 2 hq4 C)` (`= 2 * k - n`),
 there exists a Hermitian self-dual code `E : LinearCode (GaloisField 2 2) (Fin (n + m))` of

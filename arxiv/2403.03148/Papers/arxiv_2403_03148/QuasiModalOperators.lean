@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea De Domenico, Ali Farjami, Krishna
    Manoorkar, Alessandra Palmigiano, Mattia Panettiere, Xiaolong Wang, "Obligations and
-   permissions, algebraically", arXiv:2403.03148 (v1), https://arxiv.org/abs/2403.03148. Original
+   permissions, algebraically", arXiv:2403.03148 (v2), https://arxiv.org/abs/2403.03148. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2403_03148.PolyCorrespondence
 # Positive Bi-Subordination Algebras and Quasi-Modal Operators (Section 6.4)
 
 This module formalizes Section 6.4 (`ssec:dunn-saxioms`) of *Obligations and permissions,
-algebraically* (`arXiv:2403.03148v1`):
+algebraically* (`arXiv:2403.03148v2`):
 
 - Celani's quasi-modal operators `Δ_{≺₁}` (preimage ideal) and `∇_{≺₂}` (image filter);
 - Filter-ideal operations `F ⊙ I` and `I ⊕ F` on a distributive lattice `A`;
@@ -41,7 +41,7 @@ algebraically* (`arXiv:2403.03148v1`):
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2403.03148v1`), Section 6.4
+- `manuscript.tex` (`arXiv:2403.03148v2`), Section 6.4
   (`ssec:dunn-saxioms`): quasi-modal operators `Δ_{≺₁}`, `∇_{≺₂}`, `⊙`, `⊕`, interior/closure
   identifications, and the four-way characterizations of `(P1)` and `(P2)`.
 

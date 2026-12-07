@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea De Domenico, Ali Farjami, Krishna
    Manoorkar, Alessandra Palmigiano, Mattia Panettiere, Xiaolong Wang, "Obligations and
-   permissions, algebraically", arXiv:2403.03148 (v1), https://arxiv.org/abs/2403.03148. Original
+   permissions, algebraically", arXiv:2403.03148 (v2), https://arxiv.org/abs/2403.03148. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2403_03148.SubordCorrespondence
 # Dual Spaces and Quasi-Modal Operators (Section 6.3)
 
 This module formalizes Section 6.3 of *Obligations and permissions, algebraically*
-(`arXiv:2403.03148v1`):
+(`arXiv:2403.03148v2`):
 
 - Complete join/meet preservation of lifted tense operators `◇^σ, ■^π, ▷^π, ◁^σ` on
   `CanonicalExtension A`;
@@ -59,7 +59,7 @@ counterexamples to the literal statements of (ii)–(iii) in `ErrataCounterexamp
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2403.03148v1`), Section 6.3
+- `manuscript.tex` (`arXiv:2403.03148v2`), Section 6.3
   (`ssec: dual charact`): Definitions 6.7–6.8 (`def: subordination space in adelta`,
   `def: precontact space in adelta`), unlabelled Lemma 6.8 (`manuscript.tex` lines 2921–2928),
   Proposition 6.9 (`prop: celani`), Proposition 6.10 (`prop:more dual charact subordination`), and

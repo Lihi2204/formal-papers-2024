@@ -1,5 +1,7 @@
 # Formalization of *On Projective Delineability* (`arXiv:2411.13300v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of *On Projective Delineability* by Lucas Michel, Jasper Nalbach,
 Pierre Mathonet, Naïm Zénaïdi, Christopher W. Brown, Erika Ábrahám, James H. Davenport, and
 Matthew England (`arXiv:2411.13300v1`), proving every compiled definition, lemma, proposition,

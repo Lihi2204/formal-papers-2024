@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Najib Khachiaa, "$K-$frames for Super
-   Hilbert Spaces", arXiv:2407.00857, https://arxiv.org/abs/2407.00857v1. Original paper copyright
+   Hilbert Spaces", arXiv:2407.00857, https://arxiv.org/abs/2407.00857v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -45,7 +45,7 @@ $\ell^2(\mathbb{N}, \mathbb{C})$, proved under standard Lean axioms.
 
 ## Source correspondence
 
-From Sections 2.2 and 2.3 of `main.tex` (`arXiv:2407.00857v1`):
+From Sections 2.2 and 2.3 of `main.tex` (`arXiv:2407.00857v2`):
 
 * Proposition 2.16 (, lines 428–450): `IsKDualFrame.of_directSumSeq_left`,
   `IsKDualFrame.of_directSumSeq_right`, `IsKDualFrame.of_directSumSeq`.

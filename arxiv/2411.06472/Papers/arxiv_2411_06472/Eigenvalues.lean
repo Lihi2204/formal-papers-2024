@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saori Morimoto, Makoto Katori, Tomoyuki
    Shirai, "Generalized Eigenspaces and Pseudospectra of Nonnormal and Defective Matrix-Valued
-   Dynamical Systems", arXiv:2411.06472 (v1), https://arxiv.org/abs/2411.06472. Original paper
+   Dynamical Systems", arXiv:2411.06472 (v3), https://arxiv.org/abs/2411.06472. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -61,7 +61,7 @@ equations, and special regimes for $S^{(b)}(t, \delta J) = S^{t+1} + b S^{t+2} +
 
 ## Source correspondence
 
-- `arXiv:2411.06472v1` (`MKS_KIAS_2024_e3a_submit.tex`), Section 2:
+- `arXiv:2411.06472v3` (`MKS_KIAS_2024_e3a_submit.tex`), Section 2:
   - Theorem 2.1 (`thm:ev1`, `eq:eigenvaluesG1`, `eq:eigenvalues`, `eq:a02`): `charpoly_dynMat`,
     `rootMultiplicity_zero_charpoly_dynMat`, `card_nonzero_roots_charpoly_dynMat`,
     `mem_spectrum_dynMat_iff_of_ne_zero`, `vecSum_ne_zero_of_mulVec_eq_smul`,

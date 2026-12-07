@@ -47,7 +47,7 @@ formalizes the corresponding $O(n^3)$ image algorithm for $\phi_{aba}$.
 
 Source file: `proofs1.tex`:
 
-- `\label{cons_aba_image}` (`proofs1.tex:7-29`): `isInImageConsAba_iff_exists_preimage`,
+- Theorem 3.1 (`proofs1.tex:7-29`): `isInImageConsAba_iff_exists_preimage`,
   `isInImageConsAba_iff_mem_imageFinset`, `isInImageConsAbaTimed`, `isInImageConsAbaTimed_fst`,
   `isInImageConsAbaSteps`, `isInImageConsAbaSteps_le`.
 
@@ -55,7 +55,7 @@ Source file: `proofs1.tex`:
 
 See `README.md#formalization-notes` for explicit counterexamples (formalized in
 `Papers.arxiv_2408_05377.ImageAlgAba`) showing that the greedy heuristic sketched inside the
-proof of `\label{cons_aba_image}` (`proofs1.tex:12-22`) produces both false negatives (at length
+proof of Theorem 3.1 (`proofs1.tex:12-22`) produces both false negatives (at length
 $4$) and false positives (at length $8$), whereas the theorem statement itself holds via the
 verified $O(n^3)$ dynamic-programming algorithm formalized here.
 -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akinori Nishino, Naomichi Hatano, "Exact
    time-evolving scattering states in open quantum-dot systems with an interaction: Discovery of
-   time-evolving resonant states", arXiv:2403.10251 (v1), https://arxiv.org/abs/2403.10251, DOI:
+   time-evolving resonant states", arXiv:2403.10251 (v3), https://arxiv.org/abs/2403.10251, DOI:
    https://doi.org/10.1088/1751-8121/ad4d31. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Time-Evolving Two-Body Resonant States
 
-This module formalizes Section 4.2 of Nishino and Hatano (`arXiv:2403.10251v1`), constructing the
+This module formalizes Section 4.2 of Nishino and Hatano (`arXiv:2403.10251v3`), constructing the
 time-evolving two-body resonant state for an initially doubly occupied open double quantum-dot
 system, verifying that it solves the two-electron time-dependent Schrödinger equations with the
 localized initial condition, establishing its causal decomposition into the two-body stationary
@@ -66,7 +66,7 @@ conservation are proved in `Papers.arxiv_2403_10251.TwoBodyResonantConservation`
 
 ## Source correspondence
 
-- `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v1`):
+- `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v3`):
   - Localized double-occupancy initial condition: lines 2070–2078.
   - Time-evolving two-body resonant state for $\eta \neq 0$: lines 2080–2118.
   - Causal compact support: lines 2319–2323.

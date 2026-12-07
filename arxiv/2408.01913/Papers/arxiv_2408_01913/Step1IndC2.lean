@@ -9,7 +9,7 @@ import Mathlib.Analysis.Analytic.Constructions
 
 Proves the inductive Step-1 spectral root selection, Rouché perturbation, and
 `ScalePropD`/`ScalePropF` verification (`step1_ind_caseC2`) in the proximity regime
-`(C2)_s` (`s → s + 1`, `s ≥ 1`) in `arXiv:2408.01913v1` (`ShiWen-manuscript.tex`, Section 4.3
+`(C2)_s` (`s → s + 1`, `s ≥ 1`) in `arXiv:2408.01913v2` (`ShiWen-manuscript.tex`, Section 4.3
 Step 1, lines 1905–2292).
 
 ## Main declarations

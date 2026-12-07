@@ -1,9 +1,11 @@
 # Formalization of arXiv:2410.17184: Toward Applying Quantum Computing to Network Verification
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical models, quantum unstructured search
 reductions, Brassard–Høyer amplitude amplification analysis, and quantum circuit qubit-count
 complexity bounds in *Technical Report: Toward Applying Quantum Computing to Network Verification*
-(`arXiv:2410.17184v1`), proved unconditionally under standard Lean axioms (`propext`,
+(`arXiv:2410.17184v2`), proved unconditionally under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2410_17184`.
 
 ## Source & Attribution
@@ -11,7 +13,7 @@ complexity bounds in *Technical Report: Toward Applying Quantum Computing to Net
 - **Title**: *Technical Report: Toward Applying Quantum Computing to Network Verification*
 - **Author(s)**: Kahlil Dozier, Justin Beltran, Kylie Berg, Hugo Matousek, Loqman Salamatian, Ethan Katz-Bassett, Dan Rubenstein
 - **Copyright**: Copyright © 2024 Kahlil Dozier, Justin Beltran, Kylie Berg, Hugo Matousek, Loqman Salamatian, Ethan Katz-Bassett, Dan Rubenstein (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.17184v1 (`arXiv:2410.17184v1`, preprint DOI: https://doi.org/10.48550/arXiv.2410.17184); extended technical report based on the HOTNETS '24 workshop paper (DOI: https://doi.org/10.1145/3696348.3696891).
+- **Source**: https://arxiv.org/abs/2410.17184v2 (`arXiv:2410.17184v2`, preprint DOI: https://doi.org/10.48550/arXiv.2410.17184); extended technical report based on the HOTNETS '24 workshop paper (DOI: https://doi.org/10.1145/3696348.3696891).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization License**: Apache License 2.0 (`Apache-2.0`) for the Lean 4 formalization code (adapted from the CC BY 4.0 source preprint).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +23,7 @@ complexity bounds in *Technical Report: Toward Applying Quantum Computing to Net
 
 This formalization covers all mathematical definitions, reductions, algorithmic speedups,
 complexity formulas, and asymptotic scaling claims in the compiled source `main.tex`
-(`arXiv:2410.17184v1`, Sections 2–6):
+(`arXiv:2410.17184v2`, Sections 2–6):
 
 - **Formalized**:
   - The 4-component Network Verification (NWV) formalism and reduction to `n`-bit unstructured
@@ -64,7 +66,7 @@ complexity formulas, and asymptotic scaling claims in the compiled source `main.
 
 ## Formalization Notes
 
-1. **Section 6.1 router-count scaling (`main.tex:404`, `arXiv:2410.17184v1`)**: Under the
+1. **Section 6.1 router-count scaling (`main.tex:404`, `arXiv:2410.17184v2`)**: Under the
    parameterization `ℓ = P = R · r`, `k = R`, `G = 5` (with `r ≥ 1`), the text states that the
    required number of qubits scales linearly in `R`. Because `P = R · r` multiplies `⌈log₂ P⌉`,
    both the non-reset formula `dataPlaneQubits n (R * r) (R * r) R 5` and the reset formula
@@ -75,7 +77,7 @@ complexity formulas, and asymptotic scaling claims in the compiled source `main.
    growth is `Θ(R log R)` (`Papers.arxiv_2410_17184.dataPlaneQubits_isTheta_mul_log_routers`,
    `Papers.arxiv_2410_17184.dataPlaneQubitsReset_isTheta_mul_log_routers`).
 2. **Section 5.1 Grover rotation angle and `N = 4, k = 2` probability (`main.tex:315, 334`,
-   `arXiv:2410.17184v1`)**:
+   `arXiv:2410.17184v2`)**:
    - Footnote 1 (`main.tex:334`) describes the Grover rotation angle as "inversely proportional to
      the ratio of solution inputs to the space of all inputs." In standard Grover geometry, the
      rotation angle `2 · arcsin √(k / N)` is strictly *increasing* in `k / N`
@@ -90,14 +92,14 @@ complexity formulas, and asymptotic scaling claims in the compiled source `main.
      for the Qiskit simulation on `main.tex:334`. By contrast, for `N = 4, k = 1`, one Grover
      iterate succeeds with probability `1`
      (`Papers.arxiv_2410_17184.grover_four_one_successProb_one`).
-3. **Section 3 numerical runtime comparison for `n = 48` (`main.tex:206`, `arXiv:2410.17184v1`)**:
+3. **Section 3 numerical runtime comparison for `n = 48` (`main.tex:206`, `arXiv:2410.17184v2`)**:
    With `10 ms` per classical evaluation, checking half of `2^48` inputs takes `2^47 / 100`
    seconds, which lies between `44,627` and `44,628` 365-day years
    (`Papers.arxiv_2410_17184.speedup_example_n48`) — roughly a factor of 10 smaller than the
    "just under 450,000 years" printed on `main.tex:206` (which corresponds to `100 ms` per check).
    All remaining figures for `n = 32` (`< 250` days classical, `> 18` hours quantum) and `n = 48`
    (`≈ 194` days quantum) match our proved bounds (`speedup_example_n32`, `speedup_example_n48`).
-4. **Section 6.2 control plane mid-circuit reset condition (`main.tex:407`, `arXiv:2410.17184v1`)**:
+4. **Section 6.2 control plane mid-circuit reset condition (`main.tex:407`, `arXiv:2410.17184v2`)**:
    Using integer qubit counts (`Nat.clog 2 r` for `⌈log₂ r⌉`), the reset formula `⌈log₂ r⌉ + e + r`
    is at most `⌈log₂ r⌉ + e((r - 1)d) + g` iff `e + r ≤ e((r - 1)d) + g`
    (`Papers.arxiv_2410_17184.controlPlaneQubitsReset_le_iff`). Under the paper's Section 6.2
@@ -106,7 +108,7 @@ complexity formulas, and asymptotic scaling claims in the compiled source `main.
    bounds the reset expression can exceed the non-reset expression
    (`Papers.arxiv_2410_17184.controlPlaneQubitsReset_gt_counterexample` at
    `r = 2, e = 1, d = 1, g = 1`: `3 < 4`).
-5. **Section 4.1 hop-bound boundary convention (`main.tex:242, 250`, `arXiv:2410.17184v1`)**:
+5. **Section 4.1 hop-bound boundary convention (`main.tex:242, 250`, `arXiv:2410.17184v2`)**:
    `DataPlaneNetwork.exceedsHops net maxHops` checks `∀ t ≤ maxHops, (rawTrace h t).1 ≠ dst`,
    directly matching "traverse more than `maxHops` hops" (`main.tex:242`); the strict `< 100`
    wording ("prior to the 100th hop", `main.tex:250`) corresponds to instantiating `maxHops = 99`.

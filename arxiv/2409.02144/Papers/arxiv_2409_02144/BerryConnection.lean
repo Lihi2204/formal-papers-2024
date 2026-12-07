@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Li-Chen Zhao, "Note on Dirac monopole
-   theory and Berry geometric phase", arXiv:2409.02144 (v1), https://arxiv.org/abs/2409.02144.
+   theory and Berry geometric phase", arXiv:2409.02144 (v2), https://arxiv.org/abs/2409.02144.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.Analysis.InnerProductSpace.NormPow
 /-!
 # Adiabatic Projection and Complex Berry Connection
 
-Formalization of the first half of Section 3 (Eqs. (6)–(9)) of `arXiv:2409.02144v1`, under
+Formalization of the first half of Section 3 (Eqs. (6)–(9)) of `arXiv:2409.02144v2`, under
 standard Lean axioms.
 
 ## Main results
@@ -71,7 +71,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v1`):
+Corresponds to `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v2`):
 * Sec. 3, Eqs. (6)–(8) (`\label{timedep}`, `\label{timedep4}`, L94–109): zero-order dynamical
   phase, adiabatic projection, dynamical phase $\phi(t) = -\int_0^t E_\pm(\mathbf{R}(s))\,ds$,
   and Eq. (7) path-integral solution.

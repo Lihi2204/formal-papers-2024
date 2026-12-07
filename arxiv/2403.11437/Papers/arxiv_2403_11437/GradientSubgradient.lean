@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Chenyi Li, Ziyu Wang, Wanyi He, Yuxuan Wu, Shengyang Xu, and Zaiwen Wen, "Formalization of
 Complexity Analysis of the First-order Algorithms for Convex Optimization", arXiv:2403.11437,
-https://arxiv.org/abs/2403.11437v1. Original paper copyright (c) 2024 the authors, licensed under
+https://arxiv.org/abs/2403.11437v3. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -20,7 +20,7 @@ import Mathlib.Analysis.PSeries
 
 This module formalizes unconstrained smooth gradient descent and nonsmooth subgradient descent on
 arbitrary real Hilbert spaces, adapting Sections 2.2, 8.1, and 8.2 of Li, Wang, He, Wu, Xu, and
-Wen (`arXiv:2403.11437v1`):
+Wen (`arXiv:2403.11437v3`):
 
 1. **Gradient descent classes and canonical trajectory rollouts**: variable-stepsize
    `GradientDescent` and constant-stepsize `GDFixedStepsize` (together with the typeclass coercion
@@ -84,7 +84,7 @@ Wen (`arXiv:2403.11437v1`):
 
 ## Source correspondence
 
-From `sn-article.tex` (`arXiv:2403.11437v1`):
+From `sn-article.tex` (`arXiv:2403.11437v3`):
 
 * Section 2.2 and Section 8.1
   (`\label{sec: Convergence of First Algorithms in Lean}`, Theorem 7):
@@ -112,10 +112,10 @@ From `sn-article.tex` (`arXiv:2403.11437v1`):
 ## Formalization Notes
 
 * **Duplicate `initial` field in `GD_fixed_stepsize` (`sn-article.tex`, Section 8.1, lines 637 and
-  641, `arXiv:2403.11437v1`):** the printed class declaration repeats `(initial : x 0 = x0)` twice;
+  641, `arXiv:2403.11437v3`):** the printed class declaration repeats `(initial : x 0 = x0)` twice;
   `Papers.arxiv_2403_11437.GDFixedStepsize` retains a single `initial : x 0 = x₀` field.
 * **Iterate convergence vs. best-value convergence in Section 8.2
-  (`\label{thm: subgradient method}`, lines 716–722 and 753–757, `arXiv:2403.11437v1`):** the prose
+  (`\label{thm: subgradient method}`, lines 716–722 and 753–757, `arXiv:2403.11437v3`):** the prose
   statement of Theorem 8 asserts that under Assumption 1 and
   diminishing non-summable stepsizes (`a k > 0`, `a k → 0`, `∑ a k = +∞`), the iterate sequence
   `x^k` converges to the optimal solution `x*`, whereas the accompanying Lean statement

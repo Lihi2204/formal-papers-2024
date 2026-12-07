@@ -89,7 +89,7 @@ line 170; Section V Part ii, lines 295–326) of `arXiv:2406.08193v1`:
   `orcDistortionTerm` whenever $\mathfrak{I}(W) > 0$; see `Papers/arxiv_2406_08193/README.md`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -179,6 +179,10 @@ variable [NormedAddCommGroup W]
 def jointQuantizationRMS (P : Kernel W W) (ν_W : Measure W) : ℝ :=
   Real.sqrt (∫ w, quantizationRMS P w ^ 2 ∂ν_W)
 
+/-- Definitional unfolding of `jointQuantizationRMS`. -/
+theorem jointQuantizationRMS_def (P : Kernel W W) (ν_W : Measure W) :
+    jointQuantizationRMS P ν_W = Real.sqrt (∫ w, quantizationRMS P w ^ 2 ∂ν_W) := by rfl
+
 /-- `jointQuantizationRMS` is nonnegative. -/
 theorem jointQuantizationRMS_nonneg (P : Kernel W W) (ν_W : Measure W) :
     0 ≤ jointQuantizationRMS P ν_W :=
@@ -199,6 +203,11 @@ def orcDistortionTerm (P : Kernel W W) (Q : Measure W) (L t : ℝ) (ν_W : Measu
   2 * (∫ w, orcErrorParam P Q t w ∂ν_W) +
     8 * Real.sqrt (L * jointQuantizationRMS P ν_W * ∫ w, orcErrorParam P Q t w ∂ν_W)
 
+/-- Definitional unfolding of `orcDistortionTerm`. -/
+theorem orcDistortionTerm_def (P : Kernel W W) (Q : Measure W) (L t : ℝ) (ν_W : Measure W) :
+    orcDistortionTerm P Q L t ν_W = 2 * (∫ w, orcErrorParam P Q t w ∂ν_W) +
+      8 * Real.sqrt (L * jointQuantizationRMS P ν_W * ∫ w, orcErrorParam P Q t w ∂ν_W) := by rfl
+
 /-- `orcDistortionTerm` is nonnegative. -/
 theorem orcDistortionTerm_nonneg (P : Kernel W W) (Q : Measure W) (L t : ℝ) (ν_W : Measure W) :
     0 ≤ orcDistortionTerm P Q L t ν_W := by
@@ -210,6 +219,11 @@ theorem orcDistortionTerm_nonneg (P : Kernel W W) (Q : Measure W) (L t : ℝ) (�
 /-- Worst-case ORC distortion envelope $\varepsilon_\delta$ (`main.tex`, lines 151–152). -/
 def orcDistortionEnvelope (P : Kernel W W) (Q P_W : Measure W) (L t δ : ℝ) : ℝ :=
   sSup (orcDistortionTerm P Q L t '' klBall P_W δ)
+
+/-- Definitional unfolding of `orcDistortionEnvelope`. -/
+theorem orcDistortionEnvelope_def (P : Kernel W W) (Q P_W : Measure W) (L t δ : ℝ) :
+    orcDistortionEnvelope P Q P_W L t δ = sSup (orcDistortionTerm P Q L t '' klBall P_W δ) := by
+  rfl
 
 /-- For $\nu_W \in \mathcal{G}_\delta(W)$, `orcDistortionTerm ≤ orcDistortionEnvelope`. -/
 theorem orcDistortionTerm_le_orcDistortionEnvelope (P : Kernel W W) (Q P_W : Measure W)
@@ -231,6 +245,10 @@ implementing $n \le N_W$ in Eq. (10) (`main.tex`, lines 238, 242, 254). -/
 def orcPrefixSize (P : Kernel W W) (Q : Measure W) (t : ℝ) (N : ℕ) (w : W) : ℕ :=
   min N (max 1 ⌊orcCodebookScale P Q t w⌋₊)
 
+/-- Definitional unfolding of `orcPrefixSize`. -/
+theorem orcPrefixSize_def (P : Kernel W W) (Q : Measure W) (t : ℝ) (N : ℕ) (w : W) :
+    orcPrefixSize P Q t N w = min N (max 1 ⌊orcCodebookScale P Q t w⌋₊) := by rfl
+
 /-- For $N \ge 1$, `1 ≤ orcPrefixSize P Q t N w`. -/
 theorem one_le_orcPrefixSize (P : Kernel W W) (Q : Measure W) (t : ℝ) {N : ℕ} (hN : 1 ≤ N)
     (w : W) : 1 ≤ orcPrefixSize P Q t N w :=
@@ -249,8 +267,7 @@ theorem log_orcPrefixSize_le (P : Kernel W W) (Q : Measure W) {t : ℝ} (ht : 0 
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · simp [orcPrefixSize, hsum_nn]
   · have hone_le_exp : ((1 : ℕ) : ℝ) ≤ orcCodebookScale P Q t w := by
-      rw [Nat.cast_one]
-      change 1 ≤ Real.exp (pointwiseKL P Q w + t)
+      rw [Nat.cast_one, orcCodebookScale_def]
       exact Real.one_le_exp hsum_nn
     have hone_le_fl : 1 ≤ ⌊orcCodebookScale P Q t w⌋₊ := Nat.le_floor hone_le_exp
     have hpos : 0 < (orcPrefixSize P Q t N w : ℝ) :=
@@ -261,7 +278,7 @@ theorem log_orcPrefixSize_le (P : Kernel W W) (Q : Measure W) {t : ℝ} (ht : 0 
             Nat.cast_le.mpr (min_le_right _ _)
         _ = (⌊orcCodebookScale P Q t w⌋₊ : ℝ) := by rw [max_eq_right hone_le_fl]
         _ ≤ orcCodebookScale P Q t w := Nat.floor_le (orcCodebookScale_pos P Q t w).le
-    exact (Real.log_le_log hpos hle_scale).trans_eq (Real.log_exp _)
+    exact (Real.log_le_log hpos hle_scale).trans_eq (by rw [orcCodebookScale_def, Real.log_exp])
 
 /-- Prefix restriction of an $N$-element codebook $c : \mathrm{Fin}\, N \to W$ to its first
 $M \le N$ entries. -/
@@ -272,7 +289,7 @@ omit [MeasurableSpace W] in
 /-- Coordinate evaluation of `prefixCodebook`. -/
 @[simp, grind =]
 theorem prefixCodebook_apply {M N : ℕ} (hMN : M ≤ N) (c : Fin N → W) (i : Fin M) :
-    prefixCodebook hMN c i = c (Fin.castLE hMN i) := rfl
+    prefixCodebook hMN c i = c (Fin.castLE hMN i) := by rfl
 
 /-- Prefix restriction `prefixCodebook hMN` preserves the i.i.d. codebook measure. -/
 theorem measurePreserving_prefixCodebook {M N : ℕ} (hMN : M ≤ N) (Q : Measure W)
@@ -330,11 +347,16 @@ $n \le N_W$ (`main.tex`, lines 238, 242, 254). -/
 def orcCeilPrefixSize (P : Kernel W W) (Q : Measure W) (t : ℝ) (N : ℕ) (w : W) : ℕ :=
   min N ⌈orcCodebookScale P Q t w⌉₊
 
+/-- Definitional unfolding of `orcCeilPrefixSize`. -/
+theorem orcCeilPrefixSize_def (P : Kernel W W) (Q : Measure W) (t : ℝ) (N : ℕ) (w : W) :
+    orcCeilPrefixSize P Q t N w = min N ⌈orcCodebookScale P Q t w⌉₊ := by rfl
+
 /-- For $t \ge 0$ and $N \ge 1$, `1 ≤ orcCeilPrefixSize P Q t N w`. -/
 theorem one_le_orcCeilPrefixSize (P : Kernel W W) (Q : Measure W) {t : ℝ} (ht : 0 ≤ t) {N : ℕ}
     (hN : 1 ≤ N) (w : W) : 1 ≤ orcCeilPrefixSize P Q t N w := by
-  have hpos : 0 < orcCodebookScale P Q t w :=
-    lt_of_lt_of_le zero_lt_one (Real.one_le_exp (add_nonneg (pointwiseKL_nonneg P Q w) ht))
+  have hpos : 0 < orcCodebookScale P Q t w := by
+    rw [orcCodebookScale_def]
+    exact lt_of_lt_of_le zero_lt_one (Real.one_le_exp (add_nonneg (pointwiseKL_nonneg P Q w) ht))
   exact le_min hN (Nat.ceil_pos.mpr hpos)
 
 /-- `orcCeilPrefixSize P Q t N w ≤ N`. -/
@@ -354,6 +376,10 @@ theorem orcCodebookScale_le_orcCeilPrefixSize (P : Kernel W W) (Q : Measure W) (
 def orcStreamSize (P : Kernel W W) (Q : Measure W) (t : ℝ) (w : W) : ℕ :=
   ⌈orcCodebookScale P Q t w⌉₊
 
+/-- Definitional unfolding of `orcStreamSize`. -/
+theorem orcStreamSize_def (P : Kernel W W) (Q : Measure W) (t : ℝ) (w : W) :
+    orcStreamSize P Q t w = ⌈orcCodebookScale P Q t w⌉₊ := by rfl
+
 /-- For all $t \in \mathbb{R}$, `1 ≤ orcStreamSize P Q t w`. -/
 theorem one_le_orcStreamSize (P : Kernel W W) (Q : Measure W) (t : ℝ) (w : W) :
     1 ≤ orcStreamSize P Q t w :=
@@ -368,7 +394,8 @@ theorem orcCodebookScale_le_orcStreamSize (P : Kernel W W) (Q : Measure W) (t : 
 theorem log_orcStreamSize_le (P : Kernel W W) (Q : Measure W) {t : ℝ} (ht : 0 ≤ t) (w : W) :
     Real.log (orcStreamSize P Q t w : ℝ) ≤ pointwiseKL P Q w + t + Real.log 2 := by
   have hsum_nn : 0 ≤ pointwiseKL P Q w + t := add_nonneg (pointwiseKL_nonneg P Q w) ht
-  have hone_le : 1 ≤ orcCodebookScale P Q t w := Real.one_le_exp hsum_nn
+  have hone_le : 1 ≤ orcCodebookScale P Q t w := by
+    rw [orcCodebookScale_def]; exact Real.one_le_exp hsum_nn
   have hpos : 0 < (orcStreamSize P Q t w : ℝ) :=
     Nat.cast_pos.mpr (one_le_orcStreamSize P Q t w)
   have hceil_le : (orcStreamSize P Q t w : ℝ) ≤ 2 * orcCodebookScale P Q t w := by
@@ -380,8 +407,7 @@ theorem log_orcStreamSize_le (P : Kernel W W) (Q : Measure W) {t : ℝ} (ht : 0 
     _ = Real.log 2 + Real.log (orcCodebookScale P Q t w) :=
         Real.log_mul two_ne_zero (orcCodebookScale_pos P Q t w).ne'
     _ = pointwiseKL P Q w + t + Real.log 2 := by
-        change Real.log 2 + Real.log (Real.exp (pointwiseKL P Q w + t)) = _
-        rw [Real.log_exp]; ring
+        rw [orcCodebookScale_def, Real.log_exp]; ring
 
 /-- Logarithmic rate bound $\log(\min(N, \lceil e^{L_w + t} \rceil)) \le L_w + t + \log 2$ for
 $t \ge 0$. -/
@@ -404,7 +430,7 @@ def streamCodebookMeasure (Q : Measure W) : Measure (ℕ → W) :=
 
 /-- Definitional unfolding of `streamCodebookMeasure`. -/
 theorem streamCodebookMeasure_def (Q : Measure W) :
-    streamCodebookMeasure Q = Measure.infinitePi (fun _ : ℕ ↦ Q) := rfl
+    streamCodebookMeasure Q = Measure.infinitePi (fun _ : ℕ ↦ Q) := by rfl
 
 /-- `streamCodebookMeasure Q` is a probability measure whenever `Q` is. -/
 scoped instance isProbabilityMeasure_streamCodebookMeasure (Q : Measure W)
@@ -421,7 +447,7 @@ omit [MeasurableSpace W] in
 /-- Coordinate evaluation of `streamPrefix`. -/
 @[simp, grind =]
 theorem streamPrefix_apply (m : ℕ) (c : ℕ → W) (i : Fin m) :
-    streamPrefix m c i = c i := rfl
+    streamPrefix m c i = c i := by rfl
 
 /-- Prefix projection `streamPrefix m` pushes `streamCodebookMeasure Q` forward to
 `codebookMeasure Q m`. -/
@@ -477,17 +503,31 @@ def expectedGenSqGap {n N : ℕ} (μ : Measure Z) (ℓ : Z → W → ℝ) (P : K
   mrcExpectation P Q w c
     (fun k ↦ genError μ ℓ s (decodeModel c k (W_e w c k)) ^ 2 - genError μ ℓ s (c k) ^ 2)
 
+/-- Definitional unfolding of `expectedGenSqGap`. -/
+theorem expectedGenSqGap_def {n N : ℕ} (μ : Measure Z) (ℓ : Z → W → ℝ) (P : Kernel W W)
+    (Q : Measure W) (W_e : W → (Fin N → W) → Fin N → W) (s : Fin n → Z) (w : W)
+    (c : Fin N → W) :
+    expectedGenSqGap μ ℓ P Q W_e s w c = mrcExpectation P Q w c
+      (fun k ↦ genError μ ℓ s (decodeModel c k (W_e w c k)) ^ 2 - genError μ ℓ s (c k) ^ 2) := by
+  rfl
+
 /-- Encoder-averaged precision norm $\mathbb{E}_K[\|W_\epsilon\|]$ (`main.tex`, lines 146, 306). -/
 def mrcExpectedPrecisionNorm {N : ℕ} (P : Kernel W W) (Q : Measure W)
     (W_e : W → (Fin N → W) → Fin N → W) (w : W) (c : Fin N → W) : ℝ :=
   mrcExpectation P Q w c (fun k ↦ ‖W_e w c k‖)
 
+/-- Definitional unfolding of `mrcExpectedPrecisionNorm`. -/
+theorem mrcExpectedPrecisionNorm_def {N : ℕ} (P : Kernel W W) (Q : Measure W)
+    (W_e : W → (Fin N → W) → Fin N → W) (w : W) (c : Fin N → W) :
+    mrcExpectedPrecisionNorm P Q W_e w c = mrcExpectation P Q w c (fun k ↦ ‖W_e w c k‖) := by rfl
+
 /-- `mrcExpectedPrecisionNorm` is nonnegative everywhere. -/
 theorem mrcExpectedPrecisionNorm_nonneg {N : ℕ} (P : Kernel W W) (Q : Measure W)
     (W_e : W → (Fin N → W) → Fin N → W) (w : W) (c : Fin N → W) :
-    0 ≤ mrcExpectedPrecisionNorm P Q W_e w c :=
-  div_nonneg (Finset.sum_nonneg fun i _ ↦ mul_nonneg (norm_nonneg _) (rnDensity_nonneg P Q w (c i)))
-    (Finset.sum_nonneg fun i _ ↦ rnDensity_nonneg P Q w (c i))
+    0 ≤ mrcExpectedPrecisionNorm P Q W_e w c := by
+  rw [mrcExpectedPrecisionNorm, mrcExpectation_def]
+  exact div_nonneg (Finset.sum_nonneg fun i _ ↦ mul_nonneg (norm_nonneg _)
+    (rnDensity_nonneg P Q w (c i))) (Finset.sum_nonneg fun i _ ↦ rnDensity_nonneg P Q w (c i))
 
 /-- **Remark 3 for `expectedGenSqGap`** (`main.tex`, line 170): vanishes for `noPrecision`. -/
 @[simp, grind =]
@@ -509,8 +549,7 @@ theorem expectedGenSqGap_le_one (μ : Measure Z) [IsProbabilityMeasure μ] {n N 
     (W_e : W → (Fin N → W) → Fin N → W) (s : Fin n → Z) (w : W) (c : Fin N → W) :
     expectedGenSqGap μ ℓ P Q W_e s w c ≤ 1 := by
   by_cases hsum : ∑ i : Fin N, rnDensity P Q w (c i) = 0
-  · change (∑ i : Fin N, _ * rnDensity P Q w (c i)) / ∑ i : Fin N, rnDensity P Q w (c i) ≤ 1
-    simp [hsum]
+  · rw [expectedGenSqGap, mrcExpectation_def]; simp [hsum]
   · exact (mrcExpectation_mono P Q w c fun k ↦
       sq_genError_decodeModel_sub_sq_le_one hℓ s c k (W_e w c k)).trans_eq
       (mrcExpectation_const P Q w c 1 hsum)
@@ -587,8 +626,9 @@ theorem integral_integral_expectedGenSqGap_le (μ : Measure Z) [IsProbabilityMea
 \mathbb{E}_K[\|W - \tilde{W}_{\mathbf{U}}[K]\|]$ (`main.tex`, line 315). -/
 theorem mrcExpectedPrecisionNorm_le_mrcExpectedDist {N : ℕ} (P : Kernel W W) (Q : Measure W)
     {W_e : W → (Fin N → W) → Fin N → W} (hW_eps : IsValidPrecision W_e) (w : W) (c : Fin N → W) :
-    mrcExpectedPrecisionNorm P Q W_e w c ≤ mrcExpectedDist P Q w c :=
-  mrcExpectation_mono P Q w c fun k ↦ (hW_eps w c k).1
+    mrcExpectedPrecisionNorm P Q W_e w c ≤ mrcExpectedDist P Q w c := by
+  rw [mrcExpectedPrecisionNorm, mrcExpectedDist_def]
+  exact mrcExpectation_mono P Q w c fun k ↦ (isValidPrecision_iff.mp hW_eps w c k).1
 
 /-- Tail probability comparison under `IsValidPrecision` (`main.tex`, lines 315–318). -/
 theorem prob_mrcExpectedPrecisionNorm_gt_le_prob_mrcExpectedDist_gt {N : ℕ} (P : Kernel W W)
@@ -603,6 +643,11 @@ theorem prob_mrcExpectedPrecisionNorm_gt_le_prob_mrcExpectedDist_gt {N : ℕ} (P
 def orcBalancingEps (P : Kernel W W) (Q : Measure W) (L t : ℝ) (w : W) : ℝ :=
   Real.sqrt (orcErrorParam P Q t w) /
     (Real.sqrt (orcErrorParam P Q t w) + Real.sqrt (4 * L * quantizationRMS P w))
+
+/-- Definitional unfolding of `orcBalancingEps`. -/
+theorem orcBalancingEps_def (P : Kernel W W) (Q : Measure W) (L t : ℝ) (w : W) :
+    orcBalancingEps P Q L t w = Real.sqrt (orcErrorParam P Q t w) /
+      (Real.sqrt (orcErrorParam P Q t w) + Real.sqrt (4 * L * quantizationRMS P w)) := by rfl
 
 /-- `orcBalancingEps` is strictly positive for all $w \in \mathcal{W}$. -/
 theorem orcBalancingEps_pos (P : Kernel W W) (Q : Measure W) (L t : ℝ) (w : W) :
@@ -682,8 +727,9 @@ private theorem prob_mrcExpectedDist_pos_eq_zero {N : ℕ} (hN : 1 ≤ N) (P : K
   have hg := (integrable_mul_rnDensity_iff P Q w hac).mpr
     (memLp_one_iff_integrable.mp (h2.mono_exponent one_le_two))
   have havg : Integrable (fun c : Fin N → W ↦ empiricalWeightedDist P Q w c)
-      (codebookMeasure Q N) :=
-    Integrable.const_mul (integrable_finsetSum Finset.univ fun i _ ↦ by
+      (codebookMeasure Q N) := by
+    simp_rw [empiricalWeightedDist_def]
+    exact Integrable.const_mul (integrable_finsetSum Finset.univ fun i _ ↦ by
       rw [codebookMeasure_def]
       exact (MeasureTheory.measurePreserving_eval (fun _ : Fin N ↦ Q)
         i).integrable_comp_of_integrable hg) _
@@ -738,6 +784,13 @@ theorem prob_mrcExpectedDist_gt_le {N : ℕ} (hN : 1 ≤ N) (P : Kernel W W) (Q 
 def orcBalancingThreshold (P : Kernel W W) (Q : Measure W) (L t : ℝ) (w : W) : ℝ :=
   quantizationMeanDist P w +
     2 * quantizationRMS P w * orcBalancingEps P Q L t w / (1 - orcBalancingEps P Q L t w)
+
+omit [OpensMeasurableSpace W] in
+/-- Definitional unfolding of `orcBalancingThreshold`. -/
+theorem orcBalancingThreshold_def (P : Kernel W W) (Q : Measure W) (L t : ℝ) (w : W) :
+    orcBalancingThreshold P Q L t w = quantizationMeanDist P w +
+      2 * quantizationRMS P w * orcBalancingEps P Q L t w /
+        (1 - orcBalancingEps P Q L t w) := by rfl
 
 omit [OpensMeasurableSpace W] in
 /-- `orcBalancingThreshold` is nonnegative everywhere. -/

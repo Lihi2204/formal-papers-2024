@@ -1,18 +1,20 @@
-# Lean 4 Formalization of `arXiv:2403.02785v1`
+# Lean 4 Formalization of `arXiv:2403.02785v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *A Fully-discrete Semi-Lagrangian scheme for a price formation MFG model*
 - **Author(s)**: Yuri Ashrafyan, Diogo Gomes
 - **Copyright**: Copyright © 2024 Yuri Ashrafyan, Diogo Gomes (retained under CC BY 4.0).
-- **Source**: <https://arxiv.org/abs/2403.02785> (`arXiv:2403.02785v1`); arXiv `math.NA` (2024)
+- **Source**: <https://arxiv.org/abs/2403.02785> (`arXiv:2403.02785v2`); arXiv `math.NA` (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (<https://creativecommons.org/licenses/by/4.0/>, legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all mathematical definitions, assumptions, constructions, lemmas, propositions, theorems, remarks, and analytical benchmark derivations in `arXiv:2403.02785v1` (Yuri Ashrafyan and Diogo Gomes, *"A Fully-discrete Semi-Lagrangian scheme for a price formation MFG model"*), strictly inside `namespace Papers.arxiv_2403_02785` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero unproved conjecture hypotheses.
+This formalization covers all mathematical definitions, assumptions, constructions, lemmas, propositions, theorems, remarks, and analytical benchmark derivations in `arXiv:2403.02785v2` (Yuri Ashrafyan and Diogo Gomes, *"A Fully-discrete Semi-Lagrangian scheme for a price formation MFG model"*), strictly inside `namespace Papers.arxiv_2403_02785` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero unproved conjecture hypotheses.
 
 - **Scope boundary**: All mathematical claims and analytical benchmark formulas across Sections 1–8 of the compiled source (`ashrafyan_Gomes_sl_price_mfg.tex`) are formalized. In Section 8 (*Numerical results*), the seasonal Ornstein–Uhlenbeck supply ODE, exact Riccati ODE / closed-form price formulas, classical MFG solution verifications, and explicit/implicit discrete price-update equations are proved in Lean (`AnalyticalBenchmarks.lean`), whereas empirical Mathematica simulation outputs, numerical error tables (`Table 1`, `Table 2`), timing comparisons, and figures (`Figures 1–12`) are computational experiments rather than mathematical theorems. The inactive `\begin{comment}` block (lines 1685–1700) is outside the compiled paper and not formalized.
 - **Errata**: Mathematical discrepancies identified during formalization—along with compiling genuine-carrier counterexamples and repaired theorems—are documented in [Formalization Notes](#formalization-notes).
@@ -52,9 +54,9 @@ All declarations are verified under standard Lean axioms (`propext`, `Classical.
 
 ## Formalization Notes
 
-### Mathematical Errata for `arXiv:2403.02785v1`
+### Mathematical Errata for `arXiv:2403.02785v2`
 
-This note documents mathematical discrepancies identified in the compiled source of Yuri Ashrafyan and Diogo Gomes, *"A Fully-discrete Semi-Lagrangian scheme for a price formation MFG model"* (`arXiv:2403.02785v1`, `ashrafyan_Gomes_sl_price_mfg.tex`), together with Lean 4 counterexamples and repaired formulations verified in `Papers/arxiv_2403_02785/`.
+This note documents mathematical discrepancies identified in the compiled source of Yuri Ashrafyan and Diogo Gomes, *"A Fully-discrete Semi-Lagrangian scheme for a price formation MFG model"* (`arXiv:2403.02785v2`, `ashrafyan_Gomes_sl_price_mfg.tex`), together with Lean 4 counterexamples and repaired formulations verified in `Papers/arxiv_2403_02785/`.
 
 ### 1. Global $C^2$ Bounds vs. Convexity (Assumption 3, Assumption 4, and Lemma 5.2(ii))
 

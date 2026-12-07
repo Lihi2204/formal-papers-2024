@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Blaschke, T. Romańczukiewicz, K.
    Sławińska, A. Wereszczyński, "Oscillons from $Q$-balls through renormalization",
-   arXiv:2410.24109 (v1), https://arxiv.org/abs/2410.24109v1. Original paper copyright (c) 2024
+   arXiv:2410.24109 (v2), https://arxiv.org/abs/2410.24109v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 Exact spacetime derivatives, Hirota bilinear identity, general $C^2$ quotient reduction for the
 complex sine-Gordon ($\mathbb{C}\mathrm{sG}$) PDE, global cleared and quotient PDE solutions for
-`twoQBall`, rectangular action stationarity, and Figs. 2–3 benchmarks (`arXiv:2410.24109v1`),
+`twoQBall`, rectangular action stationarity, and Figs. 2–3 benchmarks (`arXiv:2410.24109v2`),
 under standard Lean axioms.
 
 ## Main declarations

@@ -31,7 +31,7 @@ $(\alpha x, \beta x)$ and $(\alpha \sqrt{m}, \beta \sqrt{m})$ for $0 < \alpha < 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2407.02344v1`):
+* `main.tex` (`arXiv:2407.02344v2`):
   * Section 2, Lemma 2.2 (lines 199–205):
     `Papers.arxiv_2407_02344.primeCounting_floor_isEquivalent_div_log_paper`,
     `Papers.arxiv_2407_02344.tendsto_primeCounting_div_div_log_paper`.

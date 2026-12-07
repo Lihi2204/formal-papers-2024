@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Vlad Modoranu, Mher Safaryan, Grigory
    Malinovsky, Eldar Kurtic, Thomas Robert, Peter Richtarik, Dan Alistarh, "MicroAdam: Accurate
    Adaptive Optimization with Low Space Overhead and Provable Convergence", arXiv:2405.15593
-   (v1), https://arxiv.org/abs/2405.15593v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.15593v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Regularized objective primitives, single-step descent, entrywise $\ell^\infty$ moment and ratio
 bounds, momentum-tracking contraction, non-convex convergence theorems, and a 4D non-vacuity
-witness for MicroAdamW (`arXiv:2405.15593v1`, Appendix E.4) under standard Lean axioms.
+witness for MicroAdamW (`arXiv:2405.15593v2`, Appendix E.4) under standard Lean axioms.
 
 ## Main declarations
 - `vSqrt`, `uVec`, `weightedNormSq`, `lambdaSeq`, `gradient_regObjective`,
@@ -33,7 +33,7 @@ witness for MicroAdamW (`arXiv:2405.15593v1`, Appendix E.4) under standard Lean 
   `exists_microAdamW_positive_weight_decay_instance`.
 
 ## Source correspondence
-- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v1`, Appendix E.4,
+- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v2`, Appendix E.4,
   `\label{ass:quant}`–`\label{ass:var}`, lines 1432–1647): momentum
   tracking (`microAdamW_expected_momentum_diff_sq_le`, lines 1432–1470), regularized descent &
   $\ell^\infty$ ratio (`microAdamW_regObjective_descent`, `microAdamW_linfty_and_ratio_bounds`,

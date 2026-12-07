@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Projesh Kumar Roy, "Application of
-   Haldane's statistical correlation theory in classical systems", arXiv:2406.14327 (v1),
-   https://arxiv.org/abs/2406.14327v1. Original paper copyright (c) 2025 the author(s), licensed
+   Haldane's statistical correlation theory in classical systems", arXiv:2406.14327 (v3),
+   https://arxiv.org/abs/2406.14327v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2406_14327.Defs
 Formalization of the Section 1 background identities and Section 2 zero-moment reduction of
 state-resolved non-linear Haldane statistical correlation theory from Projesh Kumar Roy,
 *Application of Haldane's statistical correlation theory in classical systems*
-(`arXiv:2406.14327v1`, `CFES_part2.tex`, lines 40–116).
+(`arXiv:2406.14327v3`, `CFES_part2.tex`, lines 40–116).
 
 ## Main declarations
 

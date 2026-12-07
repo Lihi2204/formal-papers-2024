@@ -30,7 +30,7 @@ Formalization of Theorem 3, genuine-carrier counterexamples for the
 Section 4 / Appendix C oracle-batching and sample-sharing errata, and a nontrivial 2D Euclidean
 non-convex compositional optimization witness from Wei Jiang, Sifan Yang, Yibo Wang, and Lijun
 Zhang, *Adaptive Variance Reduction for Stochastic Optimization under Weaker Assumptions*
-(`arXiv:2406.01959v1`), under standard Lean axioms.
+(`arXiv:2406.01959v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ Zhang, *Adaptive Variance Reduction for Stochastic Optimization under Weaker Ass
 
 ## Source correspondence
 
-From `neurips_2024.tex` (`arXiv:2406.01959v1`):
+From `neurips_2024.tex` (`arXiv:2406.01959v2`):
 * Section 4 and Appendix C, Theorem `\label{thm:main_0+}` (`eq. 939-941`):
   `compositionalStorm_rate_explicit`, `compositionalStorm_rate_nonneg`,
   `compositionalStorm_rate`.

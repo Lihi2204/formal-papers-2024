@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Khoa D. Nguyen, Anwesh Ray, "Counting
    rational maps on $\mathbb{P}^1$ with prescribed local conditions", arXiv:2408.15648 (v5,
-   arXiv:2408.15648v5), https://arxiv.org/abs/2408.15648,
+   arXiv:2408.15648v3), https://arxiv.org/abs/2408.15648,
    DOI: https://doi.org/10.1007/s40993-026-00703-8. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import Papers.arxiv_2408_15648.ResultantTailSieve
 Formalizes the local condition families for `𝒲_Σ` and `𝒱_Σ`, proves Propositions 4.14 and 4.15
 establishing affine height-density and weak-box-density admissibility together with their Euler
 product formulas, proves Theorems 4.17 and 4.18 giving explicit strictly positive lower bounds for
-`𝔡(𝒲_Σ)` and `μ_n(𝒱_Σ)`, and deduces Headline Theorems A and B of `arXiv:2408.15648v5` under
+`𝔡(𝒲_Σ)` and `μ_n(𝒱_Σ)`, and deduces Headline Theorems A and B of `arXiv:2408.15648v3` under
 standard Lean axioms.
 
 ## Main declarations
@@ -45,8 +45,8 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2408.15648v5`, Section 1 (`v5_Submitted.tex:262-279`).
-* `arXiv:2408.15648v5`, Section 4.3 (`v5_Submitted.tex:901-1035`).
+* `arXiv:2408.15648v3`, Section 1 (`v5_Submitted.tex:262-279`).
+* `arXiv:2408.15648v3`, Section 4.3 (`v5_Submitted.tex:901-1035`).
 
 ## Formalization Notes
 

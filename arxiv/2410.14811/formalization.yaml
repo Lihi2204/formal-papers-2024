@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2410.14811"
     source_category: "arxiv"
     arxiv: "2410.14811"
+    arxiv_version: "v3"
     doi: "10.1007/s10107-026-02373-x"
     venue: "Mathematical Programming"
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quentin Badolle, Ankit Gupta, Mustafa
    Khammash, "Unbiased Estimation of Second-Order Parameter Sensitivities for Stochastic
-   Reaction Networks", arXiv:2410.11471, https://arxiv.org/abs/2410.11471, DOI:
+   Reaction Networks", arXiv:2410.11471v1, https://arxiv.org/abs/2410.11471, DOI:
    https://doi.org/10.1137/24m1710097. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,8 +25,8 @@ import Mathlib.Topology.Instances.NNReal.Lemmas
 Truncated second-order coordinate derivatives (`stoppedSecondDeriv`), truncated integrands
 (`stoppedSecondIntegrand`), coordinate differentiability of `stoppedFirstDeriv`, trajectory
 integral representation, parameter continuity, and uniform $O(B^{-1/2})$ sublevel truncation
-convergence for stochastic reaction networks (`arXiv:2410.11471`,
-`main.tex`, Section 3 & Appendix) under standard Lean axioms.
+convergence for stochastic reaction networks (`arXiv:2410.11471v1`,
+`main.tex`, Section 2 & Appendix) under standard Lean axioms.
 -/
 
 public section
@@ -179,7 +179,7 @@ theorem stoppedSecondDeriv_of_notMem (net : ReactionNetwork N M d) {B : ℝ} (i 
     (η : Fin d → ℝ) {x₀ : Fin N → ℕ} (hx₀ : x₀ ∉ net.stoppedDomainPlus B)
     (f : (Fin N → ℕ) → ℝ) (t : ℝ≥0) : net.stoppedSecondDeriv B i j η x₀ f t = 0 := by
   classical
-  rw [stoppedSecondDeriv_def, dite_eq_right hx₀]
+  rw [stoppedSecondDeriv_def net, dite_eq_right hx₀]
 
 /-- Parametric derivative of `stoppedFirstDeriv` on `stoppedDomainPlus B`. -/
 theorem hasDerivAt_stoppedFirstDeriv_coord (net : ReactionNetwork N M d) {U : Set (Fin d → ℝ)}
@@ -271,13 +271,13 @@ theorem stoppedSecondIntegrand_of_mem (net : ReactionNetwork N M d) {B : ℝ} (i
         partialDeriv j (net.propensity k y) η *
           stateDiff (net.stoich k) (fun z ↦ net.stoppedFirstDeriv B i η z f r) y) := by
   classical
-  rw [stoppedSecondIntegrand_def, ite_eq_left_iff.mpr (fun h ↦ absurd hy h)]
+  rw [stoppedSecondIntegrand_def net, ite_eq_left_iff.mpr (fun h ↦ absurd hy h)]
 
 theorem stoppedSecondIntegrand_of_notMem (net : ReactionNetwork N M d) {B : ℝ} (i j : Fin d)
     (η : Fin d → ℝ) (f : (Fin N → ℕ) → ℝ) (r : ℝ≥0) {y : Fin N → ℕ}
     (hy : y ∉ stoppedDomain B) : stoppedSecondIntegrand net B i j η f r y = 0 := by
   classical
-  rw [stoppedSecondIntegrand_def, ite_eq_right_iff.mpr (fun h ↦ absurd h hy)]
+  rw [stoppedSecondIntegrand_def net, ite_eq_right_iff.mpr (fun h ↦ absurd h hy)]
 
 /-- Trajectory integral representation of `stoppedSecondDeriv` under the stopped chain law. -/
 theorem stoppedSecondDeriv_eq_integral (net : ReactionNetwork N M d) {U : Set (Fin d → ℝ)}

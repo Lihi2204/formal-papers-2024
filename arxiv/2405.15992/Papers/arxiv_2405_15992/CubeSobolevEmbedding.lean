@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikola B. Kovachki, Samuel Lanthaler,
-   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v1),
+   Hrushikesh Mhaskar, "Data Complexity Estimates for Operator Learning", arXiv:2405.15992 (v2),
    https://arxiv.org/abs/2405.15992. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,11 +26,11 @@ public import TauCeti.MeasureTheory.Function.Lp.Norm
 public import TauCeti.MeasureTheory.Measure.OpenPos
 
 /-!
-# Cube Sobolev Continuous Representatives and Point Evaluation (`arXiv:2405.15992v1`)
+# Cube Sobolev Continuous Representatives and Point Evaluation (`arXiv:2405.15992v2`)
 
 This module supplies the canonical cube function-space embeddings and continuous-representative
 theory on $[0, 1]^d$ used in Section 2.2.1 (`thm:sampling_width`, `thm:continous_width`,
-Remarks 2.3–2.4) of `arXiv:2405.15992v1`:
+Remarks 2.3–2.4) of `arXiv:2405.15992v2`:
 
 * Density of $(0, 1)^d$ in $[0, 1]^d$ (`closure_unitOpenCube_eq_unitCube`) and uniqueness of
   continuous functions agreeing Lebesgue-almost everywhere on $(0, 1)^d$
@@ -56,7 +56,7 @@ Remarks 2.3–2.4) of `arXiv:2405.15992v1`:
 
 ## Source correspondence
 
-* `paper.tex` (`arXiv:2405.15992v1`), Section 2.1 (line 171)
+* `paper.tex` (`arXiv:2405.15992v2`), Section 2.1 (line 171)
   and Appendix C.1 (lines 1018–1156).
 -/
 

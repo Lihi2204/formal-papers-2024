@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youssouf Emine, Alexandre Forel, Idriss
    Malek, Thibaut Vidal, "Free Lunch in the Forest: Functionally-Identical Pruning of Boosted
-   Tree Ensembles", arXiv:2408.16167 (v1), https://arxiv.org/abs/2408.16167. Original paper
+   Tree Ensembles", arXiv:2408.16167 (v2), https://arxiv.org/abs/2408.16167. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Linarith
 Formalizes the multi-class weighted classification ensemble model, majority-voting prediction
 rule with deterministic tie-breaking, functionally-identical pruning relation, minimum-size
 $\ell_0$ pruning optimization problem, and piecewise-constant decision-tree ensemble interface
-from Section 2 of Emine, Forel, Malek, and Vidal (`arXiv:2408.16167v1`).
+from Section 2 of Emine, Forel, Malek, and Vidal (`arXiv:2408.16167v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ from Section 2 of Emine, Forel, Malek, and Vidal (`arXiv:2408.16167v1`).
 
 ## Source correspondence
 
-Corresponds to `sections/2-problem.tex` (`arXiv:2408.16167v1`):
+Corresponds to `sections/2-problem.tex` (`arXiv:2408.16167v2`):
 
 - `\label{sec:prob}`: multi-class classification ensemble setup over feature space $\mathcal{X}$
   with $C$ classes and $M$ weighted classifiers.

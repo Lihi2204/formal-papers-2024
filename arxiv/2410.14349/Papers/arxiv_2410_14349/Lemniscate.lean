@@ -56,13 +56,13 @@ and Fagnano's addition and subtraction laws.
   `Papers.arxiv_2410_14349.complexLemniscateSinDeriv`,
   `Papers.arxiv_2410_14349.complexLemniscateSin_conj`,
   `Papers.arxiv_2410_14349.complexLemniscateSin_add_lattice`,
-  `Papers.arxiv_2410_14349.complexLemniscateSin_add`:
+  `Papers.arxiv_2410_14349.complexLemniscateSinDeriv_sq`:
   complex lemniscate sine $\varphi_{\mathbb{C}}(z)$ with period lattice
   $\Lambda = \mathbb{Z}(1 + i)\omega + \mathbb{Z}(1 - i)\omega$.
 
 ## Source correspondence
 
-* Section `\label{intro}` (lines 127--176 of
+* Section 1 (lines 127--176 of
   `Arxiv_main_lemniscate.tex`):
   - Affine and polar lemniscate equations (`(x^2+y^2)^2 = x^2-y^2`, `r^2 = \cos(2\theta)`):
     `lemniscateSet`, `polarLemniscatePoint`, `polarLemniscatePoint_mem_lemniscateSet_iff`.
@@ -79,7 +79,7 @@ and Fagnano's addition and subtraction laws.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_14349
 
@@ -88,7 +88,7 @@ open EuclideanGeometry MeasureTheory Real Set TauCeti.Real
 /-! ### Affine and polar equations of the Bernoulli lemniscate -/
 
 /-- The Bernoulli lemniscate $\{(x, y) \in \mathbb{R}^2 \mid (x^2 + y^2)^2 = x^2 - y^2\}$. -/
-def lemniscateSet : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def lemniscateSet : Set (EuclideanSpace ℝ (Fin 2)) :=
   {p | (p 0 ^ 2 + p 1 ^ 2) ^ 2 = p 0 ^ 2 - p 1 ^ 2}
 
 /-- Definitional unfolding of `lemniscateSet`. -/
@@ -115,7 +115,7 @@ lemma neg_one_zero_mem_lemniscateSet : planarPoint (-1) 0 ∈ lemniscateSet := b
   simp
 
 /-- A point written in polar coordinates $r_\theta = (r \cos\theta, r \sin\theta)$. -/
-noncomputable def polarLemniscatePoint (r θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def polarLemniscatePoint (r θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   planarPoint (r * cos θ) (r * sin θ)
 
 /-- Definitional unfolding of `polarLemniscatePoint`. -/
@@ -155,7 +155,7 @@ theorem polarLemniscatePoint_mem_lemniscateSet_of_sq_eq {r θ : ℝ} (h : r ^ 2 
 /-! ### Petal length and arc-length elliptic integral -/
 
 /-- The length $\omega = 2 \int_0^1 (1 - x^4)^{-1/2}\,dx$ of one petal of the lemniscate. -/
-noncomputable def lemniscatePetalLength : ℝ :=
+@[expose] noncomputable def lemniscatePetalLength : ℝ :=
   lemniscateConstant
 
 /-- Definitional unfolding of `lemniscatePetalLength`. -/
@@ -172,7 +172,7 @@ theorem lemniscatePetalLength_eq_sqrt_two_mul_legendreK :
   lemniscateConstant_eq_sqrt_two_mul_legendreK
 
 /-- The lemniscate arc-length function $s(r) = \int_0^r (1 - x^4)^{-1/2}\,dx$. -/
-noncomputable def lemniscateArcLength (r : ℝ) : ℝ :=
+@[expose] noncomputable def lemniscateArcLength (r : ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..r, (1 - x ^ 4) ^ (-1 / 2 : ℝ)
 
 /-- Definitional unfolding of `lemniscateArcLength`. -/
@@ -259,7 +259,7 @@ private lemma lemniscateModulus_sq_lt_one : (1 / √2 : ℝ) ^ 2 < 1 := by
 /-- Gauss's real lemniscate sine $\varphi(s) = \mathrm{sl}(s)$, defined via Jacobi elliptic
 functions at modulus $k = 1/\sqrt{2}$ by
 $\varphi(s) = \mathrm{sn}(\sqrt{2}\,s, k) / (\sqrt{2}\,\mathrm{dn}(\sqrt{2}\,s, k))$. -/
-noncomputable def lemniscateSin (s : ℝ) : ℝ :=
+@[expose] noncomputable def lemniscateSin (s : ℝ) : ℝ :=
   jacobiSn (1 / √2) (√2 * s) / (√2 * jacobiDn (1 / √2) (√2 * s))
 
 /-- Definitional unfolding of `lemniscateSin`. -/
@@ -270,7 +270,7 @@ lemma lemniscateSin_def (s : ℝ) :
 
 /-- The derivative $\varphi'(s) = \mathrm{cn}(\sqrt{2}\,s, 1/\sqrt{2}) /
 \mathrm{dn}(\sqrt{2}\,s, 1/\sqrt{2})^2$ of the real lemniscate sine. -/
-noncomputable def lemniscateSinDeriv (s : ℝ) : ℝ :=
+@[expose] noncomputable def lemniscateSinDeriv (s : ℝ) : ℝ :=
   jacobiCn (1 / √2) (√2 * s) / jacobiDn (1 / √2) (√2 * s) ^ 2
 
 /-- Definitional unfolding of `lemniscateSinDeriv`. -/
@@ -920,7 +920,7 @@ theorem fagnano_arcLength_sub {r u v : ℝ} (hu0 : 0 ≤ u) (hur : u ≤ r) (hr1
 
 /-- Complex lemniscate sine $\varphi_{\mathbb{C}}(x + i y) =
 \frac{\varphi(x)\varphi'(y) + i\,\varphi(y)\varphi'(x)}{1 - \varphi(x)^2\varphi(y)^2}$. -/
-noncomputable def complexLemniscateSin (z : ℂ) : ℂ :=
+@[expose] noncomputable def complexLemniscateSin (z : ℂ) : ℂ :=
   (((lemniscateSin z.re * lemniscateSinDeriv z.im : ℝ) : ℂ) +
     Complex.I * ((lemniscateSin z.im * lemniscateSinDeriv z.re : ℝ) : ℂ)) /
     (1 - ((lemniscateSin z.re : ℝ) : ℂ) ^ 2 * ((lemniscateSin z.im : ℝ) : ℂ) ^ 2)
@@ -934,7 +934,7 @@ lemma complexLemniscateSin_def (z : ℂ) :
   rfl
 
 /-- Complex derivative $\varphi_{\mathbb{C}}'(x + i y)$ of the complex lemniscate sine. -/
-noncomputable def complexLemniscateSinDeriv (z : ℂ) : ℂ :=
+@[expose] noncomputable def complexLemniscateSinDeriv (z : ℂ) : ℂ :=
   let sx : ℂ := ((lemniscateSin z.re : ℝ) : ℂ)
   let spx : ℂ := ((lemniscateSinDeriv z.re : ℝ) : ℂ)
   let sy : ℂ := ((lemniscateSin z.im : ℝ) : ℂ)

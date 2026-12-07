@@ -416,7 +416,7 @@ theorem isDownwardClosed_and_directed_nonempty_iff_exists_atomProduct [Finite α
     exact ⟨AtomProduct.isDownwardClosed_eval I, AtomProduct.isDirected_eval I,
       ⟨[], AtomProduct.nil_mem_eval I⟩⟩
 
-/-- Case-1 counterexample to `main.tex:696` (defining empty sum as `ε`):
+/-- Counterexample to `main.tex:696` (defining empty sum as `ε`):
 if the empty sum denoted `1 = {ε}`, then every SRE would contain `[]`, so downward-closed `0`
 could not be represented. -/
 theorem sre_empty_sum_one_counterexample (α : Type*) :
@@ -427,7 +427,7 @@ theorem sre_empty_sum_one_counterexample (α : Type*) :
   | nil => exact rfl
   | cons I E ih => exact Or.inr ih
 
-/-- Case-1 counterexample to bare directedness in `main.tex:715`:
+/-- Counterexample to bare directedness in `main.tex:715`:
 both `∅` (empty) and `{[0]}` (not downward closed) are directed yet not definable by any
 product of atoms. -/
 theorem directed_not_product_counterexample :
@@ -642,7 +642,7 @@ theorem quotientSet_letterProduct_eq (w : List α) :
     conv_rhs => rw [hw]
     exact (List.Sublist.refl _).append h
 
-/-- Case-1 counterexample to the converse inclusion in Lemma `quotients of products`
+/-- Counterexample to the converse inclusion in Lemma `quotients of products`
 (`main.tex:730-734`): for the reduced product `I = {0}^* (1 + ε)` on `Fin 2`, the suffix product
 `I' = 1 + ε` is NOT a left quotient of `I`. -/
 theorem quotients_of_products_counterexample :

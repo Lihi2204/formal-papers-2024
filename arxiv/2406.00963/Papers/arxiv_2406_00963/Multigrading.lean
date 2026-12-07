@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark Skandera, Daniel Soskin, "Permanental
    Inequalities for Totally Positive Matrices", arXiv:2406.00963,
-   https://arxiv.org/abs/2406.00963v2, DOI: https://doi.org/10.37236/13098. Original paper
+   https://arxiv.org/abs/2406.00963v1, DOI: https://doi.org/10.37236/13098. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Multigraded `ℤ`-submodules `𝒜_{M, O}` of `ℤ[x_{1,1}, …, x_{n,n}]` index
 `r`-element multisets of `Fin n`, explicit reconstruction of a permutation `w(C) ∈ S_r` from any
 exponent matrix `C` with marginals `(M, O)`, the monomial `ℤ`-basis and `ℤ`-rank of each
 `𝒜_{M, O}`, the internal direct-sum decomposition `ℤ[x] = ⨁_{r, M, O} 𝒜_{M, O}`, and worked
-`n = 3, r = 4` examples for `arXiv:2406.00963` (`arXiv:2406.00963v2`).
+`n = 3, r = 4` examples for `arXiv:2406.00963` (`arXiv:2406.00963v1`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ exponent matrix `C` with marginals `(M, O)`, the monomial `ℤ`-basis and `ℤ`-
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.00963v2`):
+* `main.tex` (`arXiv:2406.00963v1`):
   - `\label{eq:multisetex}`, `\label{eq:gensubmatrixex}` -> `exampleRow1123`, `exampleCol1222`,
     `examplePerm4312`, `permMonomial_exampleRow1123_exampleCol1222_4312`
   - `\label{eq:multigrading}`, `\label{eq:permmon}` -> `multigradedComponent`, `MultigradedIndex`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rabin Poudel, Yasemin Sengul, L. Angela
    Mihai, "Deformation localisation in stretched liquid crystal elastomers", arXiv:2406.05476
-   (v1), https://arxiv.org/abs/2406.05476v1, DOI: https://doi.org/10.1007/s42558-024-00063-2.
+   (v2), https://arxiv.org/abs/2406.05476v2, DOI: https://doi.org/10.1007/s42558-024-00063-2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import Mathlib.Tactic.Ring
 # Uniaxial Necking Kinematics and Constant-Order Non-Necking
 
 Formalization of Section 2 (`\label{sec:necking}`, equations `(1)`–`(8)`) and Appendix A of
-Poudel, Şengül, and Mihai (`arXiv:2406.05476v1`) under standard
+Poudel, Şengül, and Mihai (`arXiv:2406.05476v2`) under standard
 Lean axioms:
 
 - Uniaxial tensile kinematics aligned with the nematic director `e₁ = (1, 0, 0)`, diagonal
@@ -77,7 +77,7 @@ Lean axioms:
 
 ## Source correspondence
 
-- `LCE-localisation-2024.tex` (`arXiv:2406.05476v1`):
+- `LCE-localisation-2024.tex` (`arXiv:2406.05476v2`):
   - Section 2: equations `(1)`–`(8)` and line 158 constant-order claim.
   - Appendix A: constant-order non-necking theorem and neo-Hookean /
     Mooney–Rivlin corollaries.

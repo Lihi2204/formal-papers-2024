@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Faezeh Khodabandehlou, Christian Maes,
-   Karel Netočný, "Affine relationships between steady currents", arXiv:2412.05019 (v1),
+   Karel Netočný, "Affine relationships between steady currents", arXiv:2412.05019 (v2),
    https://arxiv.org/abs/2412.05019, DOI: https://doi.org/10.1088/1751-8121/adc8ea. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,7 +16,7 @@ public import Papers.arxiv_2412_05019.AffineCurrents
 /-!
 # Mutual Linearity of Steady Currents and Quasipotential Representation
 
-Formalizes Section 5 (`\label{mut}`, lines 651–709) of `arXiv:2412.05019v1` under standard Lean
+Formalizes Section 5 (`\label{mut}`, lines 651–709) of `arXiv:2412.05019v2` under standard Lean
 axioms: the single-edge current-current susceptibility $\lambda^0(ab, (x,y))$, the stationary
 distribution shift and mutual linearity of steady currents upon adding a single undirected edge,
 the Poisson-equation quasipotential representation $V^0_{xy}(b) - V^0_{xy}(a) = \lambda^0(ab,
@@ -35,7 +35,7 @@ the Poisson-equation quasipotential representation $V^0_{xy}(b) - V^0_{xy}(a) = 
 
 ## Source correspondence
 
-`current_main.tex` (`arXiv:2412.05019v1`):
+`current_main.tex` (`arXiv:2412.05019v2`):
 - Section 5: `stationaryDist_single_edge_eq`,
   `mutual_linearity_single_edge`, `edgeSusceptibility`,
   `instantaneousCurrent` (Eq. (5.6)), `IsQuasipotential` (Eq. (5.5)),
@@ -566,7 +566,7 @@ theorem mutual_linearity_quasipotential [Fintype V] [DecidableEq V]
   rw [mutual_linearity_single_edge hab hk₀_ab hk₀_ba hk hρ₀ hρ hτ₀ hxy_ab hxy_ba,
     quasipotential_diff_eq_edgeSusceptibility hk₀ hIrr hρ₀ hτ₀ hV₀ a b]
 
-/-- Counterexample lemma for the intermediate sign inversion in Eq. (5.7) of `arXiv:2412.05019v1`:
+/-- Counterexample lemma for the intermediate sign inversion in Eq. (5.7) of `arXiv:2412.05019v2`:
 whenever the susceptibility $\lambda^0(ab, (x, y))$ is nonzero, $V^0_{xy}(a) - V^0_{xy}(b) =
 -\lambda^0(ab, (x, y)) \ne \lambda^0(ab, (x, y))$. -/
 theorem quasipotential_diff_swap_ne [Fintype V] [DecidableEq V]

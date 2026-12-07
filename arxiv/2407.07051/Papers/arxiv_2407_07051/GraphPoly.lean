@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Radu Curticapean, Daniel Neuen, "Counting
-   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051,
+   Small Induced Subgraphs: Hardness via Fourier Analysis", arXiv:2407.07051v3,
    https://arxiv.org/abs/2407.07051. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,12 +23,12 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 3.1 (graph polynomial representations and subgraph expansions) and
 Appendix A.2 (weighted inclusion–exclusion and isolating colorful subgraphs) of Curticapean and
-Neuen (`arXiv:2407.07051`):
+Neuen (`arXiv:2407.07051v3`):
 
 * Graph-to-bitstring encoding `EdgeIdx`, `graphOfEdgeSet`, `graphOfBits`, `bitsOfGraph`,
   `graphBoolFun`, `graphPoly`, `subPoly`, and `indSubPoly`.
-* Lemma 3.2 (`lem:polynomial-alternating-enumerator`), Corollary 3.3 (`cor:alt-enum-vs-degree`),
-  Corollary 3.4 (`cor:polynomial-via-sub-poly`), and Corollary 3.5 (`cor:phi=sub`).
+* Lemma 3.3 (`lem:polynomial-alternating-enumerator`), Corollary 3.4 (`cor:alt-enum-vs-degree`),
+  Corollary 3.5 (`cor:polynomial-via-sub-poly`), and Corollary 3.6 (`cor:phi=sub`).
 * Lemma A.2 (`lem:incl-excl`, `weighted_incl_excl`) and Lemma A.3 (`lem:sub-monotonicity`,
   `sub_monotonicity`).
 -/
@@ -204,7 +204,7 @@ noncomputable def graphPoly [CommRing R] (Φ : GraphInvariant R) (k : ℕ) :
     MvPolynomial (EdgeIdx k) R :=
   multilinearExtension (graphBoolFun Φ k)
 
-/-- **Lemma 3.2 (`lem:polynomial-alternating-enumerator`, coefficient form)**:
+/-- **Lemma 3.3 (`lem:polynomial-alternating-enumerator`, coefficient form)**:
 For every `S ⊆ E(K_k)`, `(f_Φ)↓(S) = Φ↓(K_k[S])`. -/
 theorem mobiusCoeff_graphBoolFun_eq_altEnum [CommRing R] (Φ : GraphInvariant R) {k : ℕ}
     (S : Finset (EdgeIdx k)) :
@@ -246,7 +246,7 @@ theorem mobiusCoeff_graphBoolFun_eq_altEnum [CommRing R] (Φ : GraphInvariant R)
     congr 1
     simp [graphBoolFun, graphOfBits_boolIndicator, graphOfEdgeSet, emb]
 
-/-- **Lemma 3.2 (`lem:polynomial-alternating-enumerator`, polynomial form)**:
+/-- **Lemma 3.3 (`lem:polynomial-alternating-enumerator`, polynomial form)**:
 `q_Φ(x) = ∑_{S ⊆ E(K_k)} Φ↓(K_k[S]) · x^S`. -/
 theorem graphPoly_eq_sum_altEnum [CommRing R] (Φ : GraphInvariant R) (k : ℕ) :
     graphPoly Φ k =
@@ -257,7 +257,7 @@ theorem graphPoly_eq_sum_altEnum [CommRing R] (Φ : GraphInvariant R) (k : ℕ) 
   refine Finset.sum_congr rfl fun S _ => ?_
   rw [mobiusCoeff_graphBoolFun_eq_altEnum]
 
-/-- **Corollary 3.3 (`cor:alt-enum-vs-degree`)**: For `ℓ ≥ 1`, `deg(q_Φ) ≥ ℓ` if and only if there
+/-- **Corollary 3.4 (`cor:alt-enum-vs-degree`)**: For `ℓ ≥ 1`, `deg(q_Φ) ≥ ℓ` if and only if there
 is a `k`-vertex graph `H` with `|E(H)| ≥ ℓ` and `Φ↓(H) ≠ 0`. -/
 theorem totalDegree_graphBoolFun_ge_iff [CommRing R] (Φ : GraphInvariant R) {k ℓ : ℕ}
     (hℓ : 1 ≤ ℓ) :
@@ -300,7 +300,7 @@ theorem totalDegree_graphBoolFun_ge_iff [CommRing R] (Φ : GraphInvariant R) {k 
     have hle := card_le_totalDegree_of_mobiusCoeff_ne_zero hmob
     omega
 
-/-- Unconditional version of Corollary 3.3 for any `ℓ : ℕ` when `Φ` is nonzero on `k`-vertex
+/-- Unconditional version of Corollary 3.4 for any `ℓ : ℕ` when `Φ` is nonzero on `k`-vertex
 graphs. -/
 theorem totalDegree_graphBoolFun_ge_iff_of_ne_zero [CommRing R] (Φ : GraphInvariant R) {k ℓ : ℕ}
     (hne : ∃ G : SimpleGraph (Fin k), Φ.toFun k G ≠ 0) :
@@ -518,7 +518,7 @@ theorem graphPoly_eq_sum_indSubPoly [CommRing R] (Φ : GraphInvariant R) (k : �
     · have hiso : Nonempty (graphOfEdgeSet S ≃g H₀) := (Finset.mem_filter.mp hS).2
       rw [Φ.map_iso hiso]
 
-/-- **Corollary 3.4 (`cor:polynomial-via-sub-poly`)**:
+/-- **Corollary 3.5 (`cor:polynomial-via-sub-poly`)**:
 `q_Φ(x) = ∑_{H unlabeled on k vertices} Φ↓(H) · p_H(x)`. -/
 theorem graphPoly_eq_sum_subPoly [CommRing R] (Φ : GraphInvariant R) (k : ℕ) :
     graphPoly Φ k =
@@ -810,7 +810,7 @@ theorem copyCount_eq_sum_powersetCard {V : Type*} [Fintype V] (G : SimpleGraph V
       change (∃ hu : u.1 ∈ X, ∃ hv : v.1 ∈ X, F'.Adj ⟨u.1, hu⟩ ⟨v.1, hv⟩) ↔ F'.Adj u v
       exact ⟨fun ⟨_, _, h⟩ => h, fun h => ⟨u.2, v.2, h⟩⟩
 
-/-- **Corollary 3.5 (`cor:phi=sub`)**: For every `k`-vertex graph invariant `Φ` and every finite
+/-- **Corollary 3.6 (`cor:phi=sub`)**: For every `k`-vertex graph invariant `Φ` and every finite
 simple graph `G`,
 `#IndSub(Φ → G) = ∑_{H unlabeled on k vertices} Φ↓(H) · #Sub(H → G)`. -/
 theorem indSubCount_eq_sum_altEnum_mul_copyCount [CommRing R] {V : Type*} [Fintype V]

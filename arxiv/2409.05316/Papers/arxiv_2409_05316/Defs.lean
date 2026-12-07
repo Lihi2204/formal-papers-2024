@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahiro Yukawa, "Continuous Relaxation of
-   Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion", arXiv:2409.05316 (v1),
+   Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion", arXiv:2409.05316 (v4),
    https://arxiv.org/abs/2409.05316, DOI: https://doi.org/10.1109/OJSP.2025.3579646. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,8 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 
 This module formalizes the mathematical preliminaries and foundational results of
 Masahiro Yukawa, *"Continuous Relaxation of Discontinuous Shrinkage Operator: Proximal Inclusion
-and Conversion"*, arXiv:2409.05316v1, under standard Lean axioms:
+and Conversion"*, `arXiv:2409.05316v4` (`paper_ojsp_accept.tex`, *IEEE Open Journal of Signal
+Processing*, 2025), under standard Lean axioms:
 
 - **Selections of set-valued operators** (`IsSelection`) and monotonicity preservation under graph
   inclusion.
@@ -44,8 +45,9 @@ and Conversion"*, arXiv:2409.05316v1, under standard Lean axioms:
   $\mathrm{s\text{-}Prox}_f$ whenever
   $f + \frac{\varrho}{2}\|\cdot\|^2 \in \Gamma_0(\mathcal{H})$ with $\varrho < 1$.
 - **Smooth convex gradient duality** characterizing $\mathrm{s\text{-}Prox}_\varphi$ of
-  $(1 - \beta)$-weakly-convex potentials as $\beta^{-1}$-Lipschitz gradients of convex potentials,
-  together with dual conjugate formulas and uniqueness up to an additive constant.
+  $(1 - \beta)$-weakly-convex potentials ($\beta > 0$, covering $\eta \in [0, 1)$ at
+  $\eta = 1 - \beta$) as $\beta^{-1}$-Lipschitz gradients of convex potentials, together with dual
+  conjugate formulas and uniqueness up to an additive constant.
 
 ## Main declarations
 
@@ -62,18 +64,18 @@ and Conversion"*, arXiv:2409.05316v1, under standard Lean axioms:
   `lipschitzWith_one_sProx_of_inGamma0`
 - `exists_sProx_iff_exists_hasLipschitzGrad`, `exists_sProx_iff_exists_hasLipschitzGrad'`,
   `exists_sProx_iff_exists_inGamma0_hasGradientAt`,
+  `exists_sProx_iff_exists_hasLipschitzGrad_eta`,
   `exists_const_eq_fenchelConjugate_sub_halfNormSq_of_sProx_of_hasLipschitzGrad`,
   `exists_sProx_hasLipschitzGrad_ne_fenchelConjugate_sub_halfNormSq`
 
 ## Source correspondence
 
-Read against `weaklyconvex.tex` (arXiv:2409.05316v1, lines
-305–626): `\label{eq:def_lipschitz}`, and
-`\label{fact:weaklyconvex_necsuffcondition}`.
+Read against `paper_ojsp_accept.tex` (`arXiv:2409.05316v4`, Section II, lines 326–732):
+Facts 1–4, Definitions 1–2, Lemma 1, and Fact 5 (MoL-Grad Denoiser).
 
 ## Formalization Notes
 
-- Fact 2 (`\label{fact:weaklyconvex_necsuffcondition}`, lines 621–623, arXiv:2409.05316v1):
+- Fact 5 (`paper_ojsp_accept.tex`, lines 728–730, `arXiv:2409.05316v4`):
   canonical conjugate witnesses satisfy $\varphi = \psi^\star - \frac{1}{2}\|\cdot\|^2$, while
   arbitrary simultaneous witnesses $(\varphi, \psi)$ representing the same operator $T$ satisfy
   $\varphi = \psi^\star - \frac{1}{2}\|\cdot\|^2 + c$ for some $c \in \mathbb{R}$
@@ -913,47 +915,48 @@ theorem exists_inGamma0_sProx_of_hasLipschitzGrad [CompleteSpace H] {T : H → H
   exact ⟨hg_gamma0, hsingle, hT_eq, hbiconj⟩
 
 /-- **Necessary and sufficient condition for weakly convex $\mathrm{s\text{-}Prox}$ operators**:
-for any $T : H \to H$ and $\beta \in (0, 1)$, $T = \mathrm{s\text{-}Prox}_\varphi$ for some
-$\varphi$ with $\varphi + \frac{1 - \beta}{2}\|\cdot\|^2 \in \Gamma_0(H)$ and single-valued
+for any $T : H \to H$ and $\beta > 0$ (in particular $\beta \in (0, 1]$, corresponding to
+$\eta = 1 - \beta \in [0, 1)$), $T = \mathrm{s\text{-}Prox}_\varphi$ for some $\varphi$ with
+$\varphi + \frac{1 - \beta}{2}\|\cdot\|^2 \in \Gamma_0(H)$ and single-valued
 $\mathbf{Prox}_\varphi$ if and only if $T$ is the $\beta^{-1}$-Lipschitz gradient of a convex
 function $\psi : H \to \mathbb{R}$. -/
 theorem exists_sProx_iff_exists_hasLipschitzGrad [CompleteSpace H] (T : H → H) {β : ℝ}
-    (hβ : β ∈ Set.Ioo (0 : ℝ) 1) :
+    (hβ : 0 < β) :
     (∃ φ : H → EReal,
         VariationalAnalysis.InGamma0
           (fun y ↦ φ y + ((1 - β : ℝ) : EReal) * VariationalAnalysis.halfNormSq y) ∧
           IsSingleValuedProx φ ∧ T = sProx φ) ↔
       ∃ ψ : H → ℝ, ConvexOn ℝ Set.univ ψ ∧ TauCeti.HasLipschitzGrad β⁻¹ ψ T := by
   refine ⟨fun ⟨φ, hφ, _, hT⟩ ↦ ?_, fun ⟨ψ, hψ_conv, hLip⟩ ↦ ?_⟩
-  · obtain ⟨ψ, hψ_conv, hLip, _, _⟩ := exists_convexOn_hasLipschitzGrad_of_sProx hβ.1 hφ hT
+  · obtain ⟨ψ, hψ_conv, hLip, _, _⟩ := exists_convexOn_hasLipschitzGrad_of_sProx hβ hφ hT
     exact ⟨ψ, hψ_conv, hLip⟩
-  · obtain ⟨hg, hsingle, hT, _⟩ := exists_inGamma0_sProx_of_hasLipschitzGrad hβ.1 hψ_conv hLip
+  · obtain ⟨hg, hsingle, hT, _⟩ := exists_inGamma0_sProx_of_hasLipschitzGrad hβ hψ_conv hLip
     exact ⟨_, hg, hsingle, hT⟩
 
 /-- Equivalent formulation of `exists_sProx_iff_exists_hasLipschitzGrad` omitting the redundant
 `IsSingleValuedProx φ` conjunct (which holds automatically from
 $\varphi + \frac{1 - \beta}{2}\|\cdot\|^2 \in \Gamma_0(H)$ for $\beta > 0$). -/
 theorem exists_sProx_iff_exists_hasLipschitzGrad' [CompleteSpace H] (T : H → H) {β : ℝ}
-    (hβ : β ∈ Set.Ioo (0 : ℝ) 1) :
+    (hβ : 0 < β) :
     (∃ φ : H → EReal,
         VariationalAnalysis.InGamma0
           (fun y ↦ φ y + ((1 - β : ℝ) : EReal) * VariationalAnalysis.halfNormSq y) ∧
           T = sProx φ) ↔
       ∃ ψ : H → ℝ, ConvexOn ℝ Set.univ ψ ∧ TauCeti.HasLipschitzGrad β⁻¹ ψ T := by
   rw [← exists_sProx_iff_exists_hasLipschitzGrad T hβ]
-  exact ⟨fun ⟨φ, hφ, hT⟩ ↦ ⟨φ, hφ, isSingleValuedProx_of_inGamma0_add (sub_lt_self 1 hβ.1) hφ,
+  exact ⟨fun ⟨φ, hφ, hT⟩ ↦ ⟨φ, hφ, isSingleValuedProx_of_inGamma0_add (sub_lt_self 1 hβ) hφ,
     hT⟩, fun ⟨φ, hφ, _, hT⟩ ↦ ⟨φ, hφ, hT⟩⟩
 
 /-- Extended-real $\Gamma_0(H)$ gradient formulation of `exists_sProx_iff_exists_hasLipschitzGrad`
 expressing $\psi$ via `VariationalAnalysis.InGamma0`, `HasGradientAt`, and `LipschitzWith`. -/
 theorem exists_sProx_iff_exists_inGamma0_hasGradientAt [CompleteSpace H] (T : H → H) {β : ℝ}
-    (hβ : β ∈ Set.Ioo (0 : ℝ) 1) :
+    (hβ : 0 < β) :
     (∃ φ : H → EReal,
         VariationalAnalysis.InGamma0
           (fun y ↦ φ y + ((1 - β : ℝ) : EReal) * VariationalAnalysis.halfNormSq y) ∧
           IsSingleValuedProx φ ∧ T = sProx φ) ↔
       ∃ ψ : H → ℝ, VariationalAnalysis.InGamma0 (fun x ↦ (ψ x : EReal)) ∧
-        (∀ x, HasGradientAt ψ (T x) x) ∧ LipschitzWith ⟨β⁻¹, (inv_pos.mpr hβ.1).le⟩ T := by
+        (∀ x, HasGradientAt ψ (T x) x) ∧ LipschitzWith ⟨β⁻¹, (inv_pos.mpr hβ).le⟩ T := by
   rw [exists_sProx_iff_exists_hasLipschitzGrad T hβ]
   refine ⟨fun ⟨ψ, hψ_conv, hLip⟩ ↦ ⟨ψ, inGamma0_coe_of_hasLipschitzGrad hψ_conv hLip,
     fun x ↦ PaperLib.Optimization.FirstOrder.hasGradientAt_iff_hasFDerivAt_innerSL.mpr
@@ -963,11 +966,30 @@ theorem exists_sProx_iff_exists_inGamma0_hasGradientAt [CompleteSpace H] (T : H 
     fun ⟨ψ, hψ_g0, hgrad, hlip⟩ ↦ ?_⟩
   have hconv : ConvexOn ℝ Set.univ ψ := by
     simpa using TauCeti.convexOn_toReal hψ_g0.convex_epigraph hψ_g0.ne_bot
-  exact ⟨ψ, hconv, TauCeti.hasLipschitzGrad_iff.mpr ⟨(inv_pos.mpr hβ.1).le,
+  exact ⟨ψ, hconv, TauCeti.hasLipschitzGrad_iff.mpr ⟨(inv_pos.mpr hβ).le,
     fun x ↦ PaperLib.Optimization.FirstOrder.hasGradientAt_iff_hasFDerivAt_innerSL.mp (hgrad x),
     fun x y ↦ by
       have hd := (lipschitzWith_iff_dist_le_mul.mp hlip) x y
       rwa [dist_eq_norm, dist_eq_norm] at hd⟩⟩
+
+/-- **Fact 5 (MoL-Grad Denoiser, $\eta \in [0, 1)$ parameterization)**: for every
+$\eta \in [0, 1)$, $T = \mathrm{s\text{-}Prox}_\varphi$ with
+$\varphi + \frac{\eta}{2}\|\cdot\|^2 \in \Gamma_0(H)$ holds if and only if $T$ is the
+$(1 - \eta)^{-1}$-Lipschitz gradient of a Fréchet-differentiable convex function $\psi$ with
+$(\psi(\cdot) : \overline{\mathbb{R}}) \in \Gamma_0(H)$. -/
+theorem exists_sProx_iff_exists_hasLipschitzGrad_eta [CompleteSpace H] (T : H → H) {η : ℝ}
+    (hη : η ∈ Set.Ico (0 : ℝ) 1) :
+    (∃ φ : H → EReal,
+        VariationalAnalysis.InGamma0
+          (fun y ↦ φ y + (η : EReal) * VariationalAnalysis.halfNormSq y) ∧ T = sProx φ) ↔
+      ∃ ψ : H → ℝ, VariationalAnalysis.InGamma0 (fun x ↦ (ψ x : EReal)) ∧
+        ConvexOn ℝ Set.univ ψ ∧ TauCeti.HasLipschitzGrad (1 - η)⁻¹ ψ T := by
+  have hβ : 0 < 1 - η := sub_pos.mpr hη.2
+  have hsub : 1 - (1 - η) = η := by ring
+  simpa only [hsub] using
+    (exists_sProx_iff_exists_hasLipschitzGrad' T hβ).trans
+      ⟨fun ⟨ψ, hψ_conv, hLip⟩ ↦ ⟨ψ, inGamma0_coe_of_hasLipschitzGrad hψ_conv hLip, hψ_conv, hLip⟩,
+        fun ⟨ψ, _, hψ_conv, hLip⟩ ↦ ⟨ψ, hψ_conv, hLip⟩⟩
 
 /-- **Uniqueness up to an additive constant** for any simultaneous primal-dual pair
 $(\varphi, \psi)$ representing the same operator $T$: there exists $c \in \mathbb{R}$ such that

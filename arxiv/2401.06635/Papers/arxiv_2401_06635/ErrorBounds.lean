@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arieh Iserles, Karolina Kropielnicka, "An
-   elementary approach to splittings of unbounded operators", arXiv:2401.06635,
-   https://arxiv.org/abs/2401.06635. Original paper copyright (c) 2024 the author(s), licensed
+   elementary approach to splittings of unbounded operators", arXiv:2401.06635v1,
+   https://arxiv.org/abs/2401.06635v1. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -50,13 +50,13 @@ Lozinskii--Dahlquist logarithmic norm `ContinuousLinearMap.logNorm`.
 
 ## Source correspondence
 
-* `Paper1.tex` (`arXiv:2401.06635`, Section 3, Eqs. `(3.1)`--`(3.3)`,
+* `Paper1.tex` (`arXiv:2401.06635v1`, Section 3, Eqs. `(3.1)`--`(3.3)`,
   Section 3.1, Section 3.2, and Section 3.3).
 
 ## Formalization Notes
 
 * In Section 3.2 (`Paper1.tex` lines 416--425), the printed bound for `E_PLT` omits the second
-  double-commutator integral from Eq. `(2.5)` and writes `e^{-ω ξ}` instead of `e^{ω ξ}`, yielding
+  double-commutator integral from Eq. `(2.6)` and writes `e^{-ω ξ}` instead of `e^{ω ξ}`, yielding
   `t^3 / 12` as `ω → 0`. Direct norm estimation of the complete expanded integral identity
   `palindromicLieTrotterError_eq_expanded_integral` gives `Semigroups.pltKernelLinear ω t`
   and `Semigroups.pltKernelQuad ω t`, whose `ω → 0` limit is
@@ -75,6 +75,43 @@ namespace Papers.arxiv_2401_06635
 section Helpers
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+
+private lemma isCommutatorOn_of_commutator_with {S : StronglyContinuousSemigroup X}
+    {Q Q₁ : X →L[ℝ] X} {D : Submodule ℝ X}
+    (h : ∀ x ∈ D, ∃ (hx : x ∈ S.domain) (hQx : Q x ∈ S.domain),
+      S.generator ⟨Q x, by rw [S.generator_domain]; exact hQx⟩ -
+        Q (S.generator ⟨x, by rw [S.generator_domain]; exact hx⟩) = Q₁ x) :
+    IsCommutatorOn S.generator (Q.toLinearMap.toPMap ⊤) (Q₁.toLinearMap.toPMap ⊤) D := by
+  rw [isCommutatorOn_iff]
+  intro x hx
+  obtain ⟨hxS, hQx, hcomm⟩ := h x hx
+  refine ⟨by rw [S.generator_domain]; exact hxS, trivial,
+    by rw [S.generator_domain]; exact hQx, trivial, trivial, hcomm⟩
+
+private lemma isCommutatorOn_of_bounded {A B : X →ₗ.[ℝ] X} {Q : X →L[ℝ] X} {D : Submodule ℝ X}
+    (hQ : IsBoundedCommutatorOn A B Q D) :
+    IsCommutatorOn A B (Q.toLinearMap.toPMap ⊤) D := by
+  rw [isCommutatorOn_iff]
+  rw [isBoundedCommutatorOn_iff] at hQ
+  intro x hx
+  obtain ⟨hxA, hxB, hBA, hAB, hcomm⟩ := hQ x hx
+  exact ⟨hxA, hxB, hBA, hAB, trivial, hcomm⟩
+
+private lemma continuousAlongOn_generator_toPMap_top [CompleteSpace X]
+    (S : StronglyContinuousSemigroup X) (Q : X →L[ℝ] X)
+    {w : X} (hw : w ∈ S.domain) (τ : ℝ) :
+    ∃ g : ℝ → X, ContinuousOn g (Set.Icc 0 τ) ∧
+      ∀ ξ ∈ Set.Icc 0 τ, ∃ (hξ : S.realOperator ξ w ∈ S.domain)
+        (hAs : S.generator ⟨S.realOperator ξ w, by rw [S.generator_domain]; exact hξ⟩ ∈
+          (Q.toLinearMap.toPMap ⊤).domain),
+        (Q.toLinearMap.toPMap ⊤) ⟨S.generator ⟨S.realOperator ξ w,
+          by rw [S.generator_domain]; exact hξ⟩, hAs⟩ = g ξ := by
+  refine ⟨fun ξ ↦ Q (S.realOperator ξ (S.generator ⟨w, S.generator_domain.symm ▸ hw⟩)),
+    (Q.continuous.comp (S.continuous_realOperator_apply
+      (S.generator ⟨w, S.generator_domain.symm ▸ hw⟩))).continuousOn, fun ξ _ ↦ ?_⟩
+  refine ⟨S.realOperator_mem_domain hw, trivial, ?_⟩
+  change Q (S.generator ⟨S.realOperator ξ w, _⟩) = _
+  exact congrArg Q (S.realOperator_generator_map ⟨w, hw⟩)
 
 private lemma norm_realOperator_apply_le {S : StronglyContinuousSemigroup X} {μ : ℝ}
     (hb : S.HasGrowthBound μ 1) {s : ℝ} (hs : 0 ≤ s) (x : X) :
@@ -218,7 +255,7 @@ theorem norm_lieTrotterError_apply_le (S_A S_B S_C : StronglyContinuousSemigroup
     {μ_A μ_B μ_C : ℝ} (hbA : S_A.HasGrowthBound μ_A 1) (hbB : S_B.HasGrowthBound μ_B 1)
     (hbC : S_C.HasGrowthBound μ_C 1) {Q_AB : X →L[ℝ] X} {D : Submodule ℝ X}
     (hsum : IsGeneratorSumOn S_A.generator S_B.generator S_C.generator D)
-    (hQ : IsCommutatorOn S_A.generator S_B.generator Q_AB D)
+    (hQ : IsBoundedCommutatorOn S_A.generator S_B.generator Q_AB D)
     {u₀ : X} {t : ℝ} (ht : 0 ≤ t)
     (hu : ∀ τ ∈ Set.Icc 0 t, S_B.realOperator τ u₀ ∈ D ∧
       ∀ ξ ∈ Set.Icc 0 τ, S_A.realOperator ξ (S_B.realOperator τ u₀) ∈ D)
@@ -227,14 +264,22 @@ theorem norm_lieTrotterError_apply_le (S_A S_B S_C : StronglyContinuousSemigroup
       ∀ τ ∈ Set.Icc 0 t, ∀ ξ ∈ Set.Icc 0 τ,
         ∃ (hξ : S_A.realOperator ξ (S_B.realOperator τ u₀) ∈ S_A.domain)
           (hAξ : S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ u₀),
-            by rw [S_A.generator_domain]; exact hξ⟩ ∈ S_B.domain),
+            S_A.generator_domain.symm ▸ hξ⟩ ∈ S_B.domain),
           S_B.generator ⟨S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ u₀),
-            by rw [S_A.generator_domain]; exact hξ⟩,
-            by rw [S_B.generator_domain]; exact hAξ⟩ = g τ ξ) :
+            S_A.generator_domain.symm ▸ hξ⟩,
+            S_B.generator_domain.symm ▸ hAξ⟩ = g τ ξ) :
     ‖lieTrotterError S_A S_B S_C t u₀‖ ≤
       Real.exp (t * μ_C) * Semigroups.lieTrotterKernel (μ_A + μ_B - μ_C) t *
         (‖Q_AB‖ * ‖u₀‖) := by
-  rw [lieTrotterError_eq_double_integral S_A S_B S_C hsum hQ ht hu hBA_cont]
+  have hQ_cont : ContinuousAlongOn (Q_AB.toLinearMap.toPMap ⊤)
+      (fun p : ℝ × ℝ ↦ S_A.realOperator p.2 (S_B.realOperator p.1 u₀))
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 t ∧ p.2 ∈ Set.Icc 0 p.1} :=
+    continuousAlongOn_toPMap_top Q_AB
+      (S_A.continuousOn_realOperator_apply continuousOn_snd
+        ((S_B.continuous_realOperator_apply u₀).comp continuous_fst).continuousOn)
+  rw [lieTrotterError_eq_double_integral S_A S_B S_C hsum (isCommutatorOn_of_bounded hQ)
+    ht hu hBA_cont hQ_cont]
+  simp only [pmapApply_toPMap_top]
   have h := norm_integral_semigroup_bound (μ_A := μ_A) (μ_B := μ_B) (C := ‖Q_AB‖ * ‖u₀‖)
     (g := fun τ ↦ τ) hbC ht continuous_id fun τ hτ ↦
     norm_integral_le_mul_of_norm_le hτ.1 fun ξ hξ ↦ by
@@ -248,7 +293,7 @@ theorem norm_lieTrotterError_apply_le_zero (S_A S_B S_C : StronglyContinuousSemi
     (hbA : S_A.HasGrowthBound 0 1) (hbB : S_B.HasGrowthBound 0 1) (hbC : S_C.HasGrowthBound 0 1)
     {Q_AB : X →L[ℝ] X} {D : Submodule ℝ X}
     (hsum : IsGeneratorSumOn S_A.generator S_B.generator S_C.generator D)
-    (hQ : IsCommutatorOn S_A.generator S_B.generator Q_AB D)
+    (hQ : IsBoundedCommutatorOn S_A.generator S_B.generator Q_AB D)
     {u₀ : X} {t : ℝ} (ht : 0 ≤ t)
     (hu : ∀ τ ∈ Set.Icc 0 t, S_B.realOperator τ u₀ ∈ D ∧
       ∀ ξ ∈ Set.Icc 0 τ, S_A.realOperator ξ (S_B.realOperator τ u₀) ∈ D)
@@ -257,10 +302,10 @@ theorem norm_lieTrotterError_apply_le_zero (S_A S_B S_C : StronglyContinuousSemi
       ∀ τ ∈ Set.Icc 0 t, ∀ ξ ∈ Set.Icc 0 τ,
         ∃ (hξ : S_A.realOperator ξ (S_B.realOperator τ u₀) ∈ S_A.domain)
           (hAξ : S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ u₀),
-            by rw [S_A.generator_domain]; exact hξ⟩ ∈ S_B.domain),
+            S_A.generator_domain.symm ▸ hξ⟩ ∈ S_B.domain),
           S_B.generator ⟨S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ u₀),
-            by rw [S_A.generator_domain]; exact hξ⟩,
-            by rw [S_B.generator_domain]; exact hAξ⟩ = g τ ξ) :
+            S_A.generator_domain.symm ▸ hξ⟩,
+            S_B.generator_domain.symm ▸ hAξ⟩ = g τ ξ) :
     ‖lieTrotterError S_A S_B S_C t u₀‖ ≤ (t ^ 2 / 2) * (‖Q_AB‖ * ‖u₀‖) := by
   have h := norm_lieTrotterError_apply_le S_A S_B S_C hbA hbB hbC hsum hQ ht hu hBA_cont
   simpa only [add_zero, sub_zero, mul_zero, Real.exp_zero, one_mul,
@@ -288,13 +333,13 @@ theorem norm_palindromicLieTrotterError_apply_le (S_A S_B S_C : StronglyContinuo
     {μ_A μ_B μ_C : ℝ} (hbA : S_A.HasGrowthBound μ_A 1) (hbB : S_B.HasGrowthBound μ_B 1)
     (hbC : S_C.HasGrowthBound μ_C 1) {Q_AB Q_AAB Q_BAB : X →L[ℝ] X} {D : Submodule ℝ X}
     (hsum : IsGeneratorSumOn S_A.generator S_B.generator S_C.generator D)
-    (hQ : IsCommutatorOn S_A.generator S_B.generator Q_AB D)
+    (hQ : IsBoundedCommutatorOn S_A.generator S_B.generator Q_AB D)
     (hQA : ∀ x ∈ D, ∃ (hx : x ∈ S_A.domain) (hQx : Q_AB x ∈ S_A.domain),
-      S_A.generator ⟨Q_AB x, by rw [S_A.generator_domain]; exact hQx⟩ -
-        Q_AB (S_A.generator ⟨x, by rw [S_A.generator_domain]; exact hx⟩) = Q_AAB x)
+      S_A.generator ⟨Q_AB x, S_A.generator_domain.symm ▸ hQx⟩ -
+        Q_AB (S_A.generator ⟨x, S_A.generator_domain.symm ▸ hx⟩) = Q_AAB x)
     (hQB : ∀ x ∈ D, ∃ (hx : x ∈ S_B.domain) (hQx : Q_AB x ∈ S_B.domain),
-      S_B.generator ⟨Q_AB x, by rw [S_B.generator_domain]; exact hQx⟩ -
-        Q_AB (S_B.generator ⟨x, by rw [S_B.generator_domain]; exact hx⟩) = Q_BAB x)
+      S_B.generator ⟨Q_AB x, S_B.generator_domain.symm ▸ hQx⟩ -
+        Q_AB (S_B.generator ⟨x, S_B.generator_domain.symm ▸ hx⟩) = Q_BAB x)
     {u₀ : X} {t : ℝ} (ht : 0 ≤ t)
     (hu_AB : ∀ τ ∈ Set.Icc 0 t, S_B.realOperator τ u₀ ∈ D ∧
       ∀ ξ ∈ Set.Icc 0 τ, S_A.realOperator ξ (S_B.realOperator τ u₀) ∈ D)
@@ -308,45 +353,111 @@ theorem norm_palindromicLieTrotterError_apply_le (S_A S_B S_C : StronglyContinuo
       ∀ τ ∈ Set.Icc 0 t, ∀ ξ ∈ Set.Icc 0 τ,
         ∃ (hξ : S_A.realOperator ξ (S_B.realOperator τ u₀) ∈ S_A.domain)
           (hAξ : S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ u₀),
-            by rw [S_A.generator_domain]; exact hξ⟩ ∈ S_B.domain),
+            S_A.generator_domain.symm ▸ hξ⟩ ∈ S_B.domain),
           S_B.generator ⟨S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ u₀),
-            by rw [S_A.generator_domain]; exact hξ⟩,
-            by rw [S_B.generator_domain]; exact hAξ⟩ = g₁ τ ξ)
+            S_A.generator_domain.symm ▸ hξ⟩,
+            S_B.generator_domain.symm ▸ hAξ⟩ = g₁ τ ξ)
     (hAB_cont : ∃ g₂ : ℝ → ℝ → X,
       (∀ τ ∈ Set.Icc 0 t, ContinuousOn (g₂ τ) (Set.Icc 0 τ)) ∧
       ∀ τ ∈ Set.Icc 0 t, ∀ ξ ∈ Set.Icc 0 τ,
         ∃ (hξ : S_B.realOperator ξ (S_A.realOperator τ u₀) ∈ S_B.domain)
           (hBξ : S_B.generator ⟨S_B.realOperator ξ (S_A.realOperator τ u₀),
-            by rw [S_B.generator_domain]; exact hξ⟩ ∈ S_A.domain),
+            S_B.generator_domain.symm ▸ hξ⟩ ∈ S_A.domain),
           S_A.generator ⟨S_B.generator ⟨S_B.realOperator ξ (S_A.realOperator τ u₀),
-            by rw [S_B.generator_domain]; exact hξ⟩,
-            by rw [S_A.generator_domain]; exact hBξ⟩ = g₂ τ ξ)
+            S_B.generator_domain.symm ▸ hξ⟩,
+            S_A.generator_domain.symm ▸ hBξ⟩ = g₂ τ ξ)
     (hBA_Q_cont : ∃ g₃ : ℝ → ℝ → X,
       (∀ s ∈ Set.Icc 0 t, ContinuousOn (g₃ s) (Set.Icc 0 s)) ∧
       ∀ s ∈ Set.Icc 0 t, ∀ η ∈ Set.Icc 0 s,
         ∃ (hη : S_A.realOperator η (Q_AB (S_B.realOperator s u₀)) ∈ S_A.domain)
           (hAη : S_A.generator ⟨S_A.realOperator η (Q_AB (S_B.realOperator s u₀)),
-            by rw [S_A.generator_domain]; exact hη⟩ ∈ S_B.domain),
+            S_A.generator_domain.symm ▸ hη⟩ ∈ S_B.domain),
           S_B.generator ⟨S_A.generator ⟨S_A.realOperator η (Q_AB (S_B.realOperator s u₀)),
-            by rw [S_A.generator_domain]; exact hη⟩,
-            by rw [S_B.generator_domain]; exact hAη⟩ = g₃ s η)
+            S_A.generator_domain.symm ▸ hη⟩,
+            S_B.generator_domain.symm ▸ hAη⟩ = g₃ s η)
     (hAB_Q_cont : ∃ g₄ : ℝ → ℝ → X,
       (∀ s ∈ Set.Icc 0 t, ContinuousOn (g₄ s) (Set.Icc 0 s)) ∧
       ∀ s ∈ Set.Icc 0 t, ∀ η ∈ Set.Icc 0 s,
         ∃ (hη : S_B.realOperator η (Q_AB (S_A.realOperator s u₀)) ∈ S_B.domain)
           (hBη : S_B.generator ⟨S_B.realOperator η (Q_AB (S_A.realOperator s u₀)),
-            by rw [S_B.generator_domain]; exact hη⟩ ∈ S_A.domain),
+            S_B.generator_domain.symm ▸ hη⟩ ∈ S_A.domain),
           S_A.generator ⟨S_B.generator ⟨S_B.realOperator η (Q_AB (S_A.realOperator s u₀)),
-            by rw [S_B.generator_domain]; exact hη⟩,
-            by rw [S_A.generator_domain]; exact hBη⟩ = g₄ s η) :
+            S_B.generator_domain.symm ▸ hη⟩,
+            S_A.generator_domain.symm ▸ hBη⟩ = g₄ s η) :
     ‖palindromicLieTrotterError S_A S_B S_C t u₀‖ ≤
       Real.exp (t * μ_C) *
         (Semigroups.pltKernelLinear (μ_A + μ_B - μ_C) t *
             ((‖Q_AAB‖ + ‖Q_BAB‖) * ‖u₀‖) +
           Semigroups.pltKernelQuad (μ_A + μ_B - μ_C) t * (‖Q_AB‖ ^ 2 * ‖u₀‖)) := by
   let ω : ℝ := μ_A + μ_B - μ_C
-  rw [palindromicLieTrotterError_eq_expanded_integral S_A S_B S_C hsum hQ hQA hQB ht
-    hu_AB hu_BA hQ_traj hBA_cont hAB_cont hBA_Q_cont hAB_Q_cont]
+  have hu₀_D : u₀ ∈ D := by
+    simpa only [S_B.realOperator_zero_apply] using (hu_AB 0 ⟨le_rfl, ht⟩).1
+  have hQ_AB_cont : ContinuousAlongOn (Q_AB.toLinearMap.toPMap ⊤)
+      (fun p : ℝ × ℝ ↦ S_A.realOperator p.2 (S_B.realOperator p.1 u₀))
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 t ∧ p.2 ∈ Set.Icc 0 p.1} :=
+    continuousAlongOn_toPMap_top Q_AB
+      (S_A.continuousOn_realOperator_apply continuousOn_snd
+        ((S_B.continuous_realOperator_apply u₀).comp continuous_fst).continuousOn)
+  have hQ_BA_cont : ContinuousAlongOn (Q_AB.toLinearMap.toPMap ⊤)
+      (fun p : ℝ × ℝ ↦ S_B.realOperator p.2 (S_A.realOperator p.1 u₀))
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 t ∧ p.2 ∈ Set.Icc 0 p.1} :=
+    continuousAlongOn_toPMap_top Q_AB
+      (S_B.continuousOn_realOperator_apply continuousOn_snd
+        ((S_A.continuous_realOperator_apply u₀).comp continuous_fst).continuousOn)
+  have hQAAB_cont : ContinuousAlongOn (Q_AAB.toLinearMap.toPMap ⊤)
+      (fun p : ℝ × ℝ ↦ S_A.realOperator p.2 (S_B.realOperator p.1 u₀))
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 t ∧ p.2 ∈ Set.Icc 0 p.1} :=
+    continuousAlongOn_toPMap_top Q_AAB
+      (S_A.continuousOn_realOperator_apply continuousOn_snd
+        ((S_B.continuous_realOperator_apply u₀).comp continuous_fst).continuousOn)
+  have hQBAB_cont : ContinuousAlongOn (Q_BAB.toLinearMap.toPMap ⊤)
+      (fun p : ℝ × ℝ ↦ S_B.realOperator p.2 (S_A.realOperator p.1 u₀))
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 t ∧ p.2 ∈ Set.Icc 0 p.1} :=
+    continuousAlongOn_toPMap_top Q_BAB
+      (S_B.continuousOn_realOperator_apply continuousOn_snd
+        ((S_A.continuous_realOperator_apply u₀).comp continuous_fst).continuousOn)
+  have hQ_AB_Q_cont : ContinuousAlongOn (Q_AB.toLinearMap.toPMap ⊤)
+      (fun p : ℝ × ℝ ↦
+        S_A.realOperator p.2 (pmapApply (Q_AB.toLinearMap.toPMap ⊤) (S_B.realOperator p.1 u₀)))
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 t ∧ p.2 ∈ Set.Icc 0 p.1} := by
+    simp only [pmapApply_toPMap_top]
+    exact continuousAlongOn_toPMap_top Q_AB
+      (S_A.continuousOn_realOperator_apply continuousOn_snd
+        (Q_AB.continuous.comp
+          ((S_B.continuous_realOperator_apply u₀).comp continuous_fst)).continuousOn)
+  have hQ_BA_Q_cont : ContinuousAlongOn (Q_AB.toLinearMap.toPMap ⊤)
+      (fun p : ℝ × ℝ ↦
+        S_B.realOperator p.2 (pmapApply (Q_AB.toLinearMap.toPMap ⊤) (S_A.realOperator p.1 u₀)))
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 t ∧ p.2 ∈ Set.Icc 0 p.1} := by
+    simp only [pmapApply_toPMap_top]
+    exact continuousAlongOn_toPMap_top Q_AB
+      (S_B.continuousOn_realOperator_apply continuousOn_snd
+        (Q_AB.continuous.comp
+          ((S_A.continuous_realOperator_apply u₀).comp continuous_fst)).continuousOn)
+  rw [palindromicLieTrotterError_eq_expanded_integral S_A S_B S_C hsum
+    (isCommutatorOn_of_bounded hQ) (isClosed_toPMap_top Q_AB)
+    (isCommutatorOn_of_commutator_with hQA) (isCommutatorOn_of_commutator_with hQB) ht hu_AB hu_BA
+    (by simpa only [pmapApply_toPMap_top] using hQ_traj) hBA_cont hAB_cont
+    (by simpa only [pmapApply_toPMap_top] using hBA_Q_cont)
+    (by simpa only [pmapApply_toPMap_top] using hAB_Q_cont)
+    hQ_AB_cont hQ_BA_cont
+    (fun τ hτ ↦ continuousAlongOn_generator_toPMap_top S_A Q_AB
+      (by have h := (isGeneratorSumOn_iff.mp hsum _ (hu_AB τ hτ).1).1
+          rwa [← S_A.generator_domain]) τ)
+    (fun τ hτ ↦ continuousAlongOn_generator_toPMap_top S_B Q_AB
+      (by have h := (isGeneratorSumOn_iff.mp hsum _ (hu_BA τ hτ).1).2.1
+          rwa [← S_B.generator_domain]) τ)
+    (continuousAlongOn_generator_toPMap_top S_B Q_AB
+      (by have h := (isGeneratorSumOn_iff.mp hsum u₀ hu₀_D).2.1
+          rwa [← S_B.generator_domain]) t)
+    (continuousAlongOn_generator_toPMap_top S_A Q_AB
+      (by have h := (isGeneratorSumOn_iff.mp hsum u₀ hu₀_D).1
+          rwa [← S_A.generator_domain]) t)
+    hQAAB_cont hQBAB_cont
+    (continuousAlongOn_toPMap_top Q_AAB (S_A.continuous_realOperator_apply u₀).continuousOn)
+    (continuousAlongOn_toPMap_top Q_BAB (S_B.continuous_realOperator_apply u₀).continuousOn)
+    hQ_AB_Q_cont hQ_BA_Q_cont]
+  simp only [pmapApply_toPMap_top]
   set C_lin : ℝ := (‖Q_AAB‖ + ‖Q_BAB‖) * ‖u₀‖
   set C_quad : ℝ := ‖Q_AB‖ ^ 2 * ‖u₀‖
   have hT1 :
@@ -477,13 +588,13 @@ theorem norm_palindromicLieTrotterError_apply_le_zero (S_A S_B S_C : StronglyCon
     (hbA : S_A.HasGrowthBound 0 1) (hbB : S_B.HasGrowthBound 0 1) (hbC : S_C.HasGrowthBound 0 1)
     {Q_AB Q_AAB Q_BAB : X →L[ℝ] X} {D : Submodule ℝ X}
     (hsum : IsGeneratorSumOn S_A.generator S_B.generator S_C.generator D)
-    (hQ : IsCommutatorOn S_A.generator S_B.generator Q_AB D)
+    (hQ : IsBoundedCommutatorOn S_A.generator S_B.generator Q_AB D)
     (hQA : ∀ x ∈ D, ∃ (hx : x ∈ S_A.domain) (hQx : Q_AB x ∈ S_A.domain),
-      S_A.generator ⟨Q_AB x, by rw [S_A.generator_domain]; exact hQx⟩ -
-        Q_AB (S_A.generator ⟨x, by rw [S_A.generator_domain]; exact hx⟩) = Q_AAB x)
+      S_A.generator ⟨Q_AB x, S_A.generator_domain.symm ▸ hQx⟩ -
+        Q_AB (S_A.generator ⟨x, S_A.generator_domain.symm ▸ hx⟩) = Q_AAB x)
     (hQB : ∀ x ∈ D, ∃ (hx : x ∈ S_B.domain) (hQx : Q_AB x ∈ S_B.domain),
-      S_B.generator ⟨Q_AB x, by rw [S_B.generator_domain]; exact hQx⟩ -
-        Q_AB (S_B.generator ⟨x, by rw [S_B.generator_domain]; exact hx⟩) = Q_BAB x)
+      S_B.generator ⟨Q_AB x, S_B.generator_domain.symm ▸ hQx⟩ -
+        Q_AB (S_B.generator ⟨x, S_B.generator_domain.symm ▸ hx⟩) = Q_BAB x)
     {u₀ : X} {t : ℝ} (ht : 0 ≤ t)
     (hu_AB : ∀ τ ∈ Set.Icc 0 t, S_B.realOperator τ u₀ ∈ D ∧
       ∀ ξ ∈ Set.Icc 0 τ, S_A.realOperator ξ (S_B.realOperator τ u₀) ∈ D)
@@ -497,37 +608,37 @@ theorem norm_palindromicLieTrotterError_apply_le_zero (S_A S_B S_C : StronglyCon
       ∀ τ ∈ Set.Icc 0 t, ∀ ξ ∈ Set.Icc 0 τ,
         ∃ (hξ : S_A.realOperator ξ (S_B.realOperator τ u₀) ∈ S_A.domain)
           (hAξ : S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ u₀),
-            by rw [S_A.generator_domain]; exact hξ⟩ ∈ S_B.domain),
+            S_A.generator_domain.symm ▸ hξ⟩ ∈ S_B.domain),
           S_B.generator ⟨S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ u₀),
-            by rw [S_A.generator_domain]; exact hξ⟩,
-            by rw [S_B.generator_domain]; exact hAξ⟩ = g₁ τ ξ)
+            S_A.generator_domain.symm ▸ hξ⟩,
+            S_B.generator_domain.symm ▸ hAξ⟩ = g₁ τ ξ)
     (hAB_cont : ∃ g₂ : ℝ → ℝ → X,
       (∀ τ ∈ Set.Icc 0 t, ContinuousOn (g₂ τ) (Set.Icc 0 τ)) ∧
       ∀ τ ∈ Set.Icc 0 t, ∀ ξ ∈ Set.Icc 0 τ,
         ∃ (hξ : S_B.realOperator ξ (S_A.realOperator τ u₀) ∈ S_B.domain)
           (hBξ : S_B.generator ⟨S_B.realOperator ξ (S_A.realOperator τ u₀),
-            by rw [S_B.generator_domain]; exact hξ⟩ ∈ S_A.domain),
+            S_B.generator_domain.symm ▸ hξ⟩ ∈ S_A.domain),
           S_A.generator ⟨S_B.generator ⟨S_B.realOperator ξ (S_A.realOperator τ u₀),
-            by rw [S_B.generator_domain]; exact hξ⟩,
-            by rw [S_A.generator_domain]; exact hBξ⟩ = g₂ τ ξ)
+            S_B.generator_domain.symm ▸ hξ⟩,
+            S_A.generator_domain.symm ▸ hBξ⟩ = g₂ τ ξ)
     (hBA_Q_cont : ∃ g₃ : ℝ → ℝ → X,
       (∀ s ∈ Set.Icc 0 t, ContinuousOn (g₃ s) (Set.Icc 0 s)) ∧
       ∀ s ∈ Set.Icc 0 t, ∀ η ∈ Set.Icc 0 s,
         ∃ (hη : S_A.realOperator η (Q_AB (S_B.realOperator s u₀)) ∈ S_A.domain)
           (hAη : S_A.generator ⟨S_A.realOperator η (Q_AB (S_B.realOperator s u₀)),
-            by rw [S_A.generator_domain]; exact hη⟩ ∈ S_B.domain),
+            S_A.generator_domain.symm ▸ hη⟩ ∈ S_B.domain),
           S_B.generator ⟨S_A.generator ⟨S_A.realOperator η (Q_AB (S_B.realOperator s u₀)),
-            by rw [S_A.generator_domain]; exact hη⟩,
-            by rw [S_B.generator_domain]; exact hAη⟩ = g₃ s η)
+            S_A.generator_domain.symm ▸ hη⟩,
+            S_B.generator_domain.symm ▸ hAη⟩ = g₃ s η)
     (hAB_Q_cont : ∃ g₄ : ℝ → ℝ → X,
       (∀ s ∈ Set.Icc 0 t, ContinuousOn (g₄ s) (Set.Icc 0 s)) ∧
       ∀ s ∈ Set.Icc 0 t, ∀ η ∈ Set.Icc 0 s,
         ∃ (hη : S_B.realOperator η (Q_AB (S_A.realOperator s u₀)) ∈ S_B.domain)
           (hBη : S_B.generator ⟨S_B.realOperator η (Q_AB (S_A.realOperator s u₀)),
-            by rw [S_B.generator_domain]; exact hη⟩ ∈ S_A.domain),
+            S_B.generator_domain.symm ▸ hη⟩ ∈ S_A.domain),
           S_A.generator ⟨S_B.generator ⟨S_B.realOperator η (Q_AB (S_A.realOperator s u₀)),
-            by rw [S_B.generator_domain]; exact hη⟩,
-            by rw [S_A.generator_domain]; exact hBη⟩ = g₄ s η) :
+            S_B.generator_domain.symm ▸ hη⟩,
+            S_A.generator_domain.symm ▸ hBη⟩ = g₄ s η) :
     ‖palindromicLieTrotterError S_A S_B S_C t u₀‖ ≤
       (t ^ 3 / 4) * ((‖Q_AAB‖ + ‖Q_BAB‖) * ‖u₀‖) + (t ^ 4 / 8) * (‖Q_AB‖ ^ 2 * ‖u₀‖) := by
   have h := norm_palindromicLieTrotterError_apply_le S_A S_B S_C hbA hbB hbC hsum hQ hQA hQB ht
@@ -561,13 +672,13 @@ theorem norm_strangError_apply_le (S_A S_B S_C : StronglyContinuousSemigroup X)
     {μ_A μ_B μ_C : ℝ} (hbA : S_A.HasGrowthBound μ_A 1) (hbB : S_B.HasGrowthBound μ_B 1)
     (hbC : S_C.HasGrowthBound μ_C 1) {Q_AB Q_AAB Q_BAB : X →L[ℝ] X} {D : Submodule ℝ X}
     (hsum : IsGeneratorSumOn S_A.generator S_B.generator S_C.generator D)
-    (hQ : IsCommutatorOn S_A.generator S_B.generator Q_AB D)
+    (hQ : IsBoundedCommutatorOn S_A.generator S_B.generator Q_AB D)
     (hQA : ∀ x ∈ D, ∃ (hx : x ∈ S_A.domain) (hQx : Q_AB x ∈ S_A.domain),
-      S_A.generator ⟨Q_AB x, by rw [S_A.generator_domain]; exact hQx⟩ -
-        Q_AB (S_A.generator ⟨x, by rw [S_A.generator_domain]; exact hx⟩) = Q_AAB x)
+      S_A.generator ⟨Q_AB x, S_A.generator_domain.symm ▸ hQx⟩ -
+        Q_AB (S_A.generator ⟨x, S_A.generator_domain.symm ▸ hx⟩) = Q_AAB x)
     (hQB : ∀ x ∈ D, ∃ (hx : x ∈ S_B.domain) (hQx : Q_AB x ∈ S_B.domain),
-      S_B.generator ⟨Q_AB x, by rw [S_B.generator_domain]; exact hQx⟩ -
-        Q_AB (S_B.generator ⟨x, by rw [S_B.generator_domain]; exact hx⟩) = Q_BAB x)
+      S_B.generator ⟨Q_AB x, S_B.generator_domain.symm ▸ hQx⟩ -
+        Q_AB (S_B.generator ⟨x, S_B.generator_domain.symm ▸ hx⟩) = Q_BAB x)
     {u₀ : X} {t : ℝ} (ht : 0 ≤ t)
     (hu : ∀ τ ∈ Set.Icc 0 t,
       S_A.realOperator (τ / 2) u₀ ∈ D ∧
@@ -580,26 +691,55 @@ theorem norm_strangError_apply_le (S_A S_B S_C : StronglyContinuousSemigroup X)
         ∃ (hξ : S_A.realOperator ξ (S_B.realOperator τ (S_A.realOperator (τ / 2) u₀)) ∈
             S_A.domain)
           (hAξ : S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ
-            (S_A.realOperator (τ / 2) u₀)), by rw [S_A.generator_domain]; exact hξ⟩ ∈
+            (S_A.realOperator (τ / 2) u₀)), S_A.generator_domain.symm ▸ hξ⟩ ∈
             S_B.domain),
           S_B.generator ⟨S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ
-            (S_A.realOperator (τ / 2) u₀)), by rw [S_A.generator_domain]; exact hξ⟩,
-            by rw [S_B.generator_domain]; exact hAξ⟩ = g₁ τ ξ)
+            (S_A.realOperator (τ / 2) u₀)), S_A.generator_domain.symm ▸ hξ⟩,
+            S_B.generator_domain.symm ▸ hAξ⟩ = g₁ τ ξ)
     (hAB_cont : ∃ g₂ : ℝ → ℝ → X,
       (∀ τ ∈ Set.Icc 0 t, ContinuousOn (g₂ τ) (Set.Icc 0 τ)) ∧
       ∀ τ ∈ Set.Icc 0 t, ∀ ξ ∈ Set.Icc 0 τ,
         ∃ (hξ : S_B.realOperator ξ (S_A.realOperator (τ / 2) u₀) ∈ S_B.domain)
           (hBξ : S_B.generator ⟨S_B.realOperator ξ (S_A.realOperator (τ / 2) u₀),
-            by rw [S_B.generator_domain]; exact hξ⟩ ∈ S_A.domain),
+            S_B.generator_domain.symm ▸ hξ⟩ ∈ S_A.domain),
           S_A.generator ⟨S_B.generator ⟨S_B.realOperator ξ (S_A.realOperator (τ / 2) u₀),
-            by rw [S_B.generator_domain]; exact hξ⟩,
-            by rw [S_A.generator_domain]; exact hBξ⟩ = g₂ τ ξ) :
+            S_B.generator_domain.symm ▸ hξ⟩,
+            S_A.generator_domain.symm ▸ hBξ⟩ = g₂ τ ξ) :
     ‖strangError S_A S_B S_C t u₀‖ ≤
       Real.exp (t * μ_C) * Semigroups.strangKernel (μ_A + μ_B - μ_C) t *
         ((‖Q_AAB‖ + 2 * ‖Q_BAB‖) * ‖u₀‖) := by
   let ω : ℝ := μ_A + μ_B - μ_C
-  rw [strangError_eq_double_integral S_A S_B S_C hsum hQ hQA hQB ht hu hBA_cont hAB_cont,
+  have hw_cont : ContinuousOn (fun p : ℝ × ℝ ↦ S_A.realOperator (p.1 / 2) u₀) univ :=
+    ((S_A.continuous_realOperator_apply u₀).comp (continuous_fst.div_const 2)).continuousOn
+  have hv_cont : ContinuousOn
+      (fun p : ℝ × ℝ ↦ S_B.realOperator p.1 (S_A.realOperator (p.1 / 2) u₀)) univ :=
+    S_B.continuousOn_realOperator_apply continuousOn_fst hw_cont
+  have hcur₁_cont : ContinuousOn
+      (fun p : ℝ × ℝ ↦
+        S_A.realOperator (p.2 / 2) (S_B.realOperator p.1 (S_A.realOperator (p.1 / 2) u₀)))
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 t ∧ p.2 ∈ Set.Icc 0 p.1} :=
+    (S_A.continuousOn_realOperator_apply (continuous_snd.div_const 2).continuousOn
+      hv_cont).mono fun _ _ ↦ trivial
+  have hcur₂_cont : ContinuousOn
+      (fun p : ℝ × ℝ ↦ S_B.realOperator (p.1 - p.2) (S_A.realOperator (p.1 / 2) u₀))
+      {p : ℝ × ℝ | p.1 ∈ Set.Icc 0 t ∧ p.2 ∈ Set.Icc 0 p.1} :=
+    (S_B.continuousOn_realOperator_apply (continuous_fst.sub continuous_snd).continuousOn
+      hw_cont).mono fun _ _ ↦ trivial
+  rw [strangError_eq_double_integral S_A S_B S_C hsum (isCommutatorOn_of_bounded hQ)
+      (isClosed_toPMap_top Q_AB) (isCommutatorOn_of_commutator_with hQA)
+      (isCommutatorOn_of_commutator_with hQB) ht hu hBA_cont hAB_cont
+      (continuousAlongOn_toPMap_top Q_AB hcur₁_cont)
+      (continuousAlongOn_toPMap_top Q_AB hcur₂_cont)
+      (fun τ hτ ↦ continuousAlongOn_generator_toPMap_top S_A Q_AB
+        (by have h := (isGeneratorSumOn_iff.mp hsum _ ((hu τ hτ).2.1 τ ⟨hτ.1, le_rfl⟩)).1
+            rwa [← S_A.generator_domain]) (τ / 2))
+      (fun τ hτ ↦ continuousAlongOn_generator_toPMap_top S_B Q_AB
+        (by have h := (isGeneratorSumOn_iff.mp hsum _ (hu τ hτ).1).2.1
+            rwa [← S_B.generator_domain]) τ)
+      (continuousAlongOn_toPMap_top Q_AAB hcur₁_cont)
+      (continuousAlongOn_toPMap_top Q_BAB hcur₂_cont),
     norm_smul, norm_neg, Real.norm_of_nonneg (by positivity)]
+  simp only [pmapApply_toPMap_top]
   set C : ℝ := (‖Q_AAB‖ + 2 * ‖Q_BAB‖) * ‖u₀‖
   have h := norm_integral_semigroup_bound (μ_A := μ_A) (μ_B := μ_B) (C := C)
     (g := fun τ ↦ τ ^ 2 / 2) hbC ht (by fun_prop) fun τ hτ ↦
@@ -675,13 +815,13 @@ theorem norm_strangError_apply_le_zero (S_A S_B S_C : StronglyContinuousSemigrou
     (hbA : S_A.HasGrowthBound 0 1) (hbB : S_B.HasGrowthBound 0 1) (hbC : S_C.HasGrowthBound 0 1)
     {Q_AB Q_AAB Q_BAB : X →L[ℝ] X} {D : Submodule ℝ X}
     (hsum : IsGeneratorSumOn S_A.generator S_B.generator S_C.generator D)
-    (hQ : IsCommutatorOn S_A.generator S_B.generator Q_AB D)
+    (hQ : IsBoundedCommutatorOn S_A.generator S_B.generator Q_AB D)
     (hQA : ∀ x ∈ D, ∃ (hx : x ∈ S_A.domain) (hQx : Q_AB x ∈ S_A.domain),
-      S_A.generator ⟨Q_AB x, by rw [S_A.generator_domain]; exact hQx⟩ -
-        Q_AB (S_A.generator ⟨x, by rw [S_A.generator_domain]; exact hx⟩) = Q_AAB x)
+      S_A.generator ⟨Q_AB x, S_A.generator_domain.symm ▸ hQx⟩ -
+        Q_AB (S_A.generator ⟨x, S_A.generator_domain.symm ▸ hx⟩) = Q_AAB x)
     (hQB : ∀ x ∈ D, ∃ (hx : x ∈ S_B.domain) (hQx : Q_AB x ∈ S_B.domain),
-      S_B.generator ⟨Q_AB x, by rw [S_B.generator_domain]; exact hQx⟩ -
-        Q_AB (S_B.generator ⟨x, by rw [S_B.generator_domain]; exact hx⟩) = Q_BAB x)
+      S_B.generator ⟨Q_AB x, S_B.generator_domain.symm ▸ hQx⟩ -
+        Q_AB (S_B.generator ⟨x, S_B.generator_domain.symm ▸ hx⟩) = Q_BAB x)
     {u₀ : X} {t : ℝ} (ht : 0 ≤ t)
     (hu : ∀ τ ∈ Set.Icc 0 t,
       S_A.realOperator (τ / 2) u₀ ∈ D ∧
@@ -694,20 +834,20 @@ theorem norm_strangError_apply_le_zero (S_A S_B S_C : StronglyContinuousSemigrou
         ∃ (hξ : S_A.realOperator ξ (S_B.realOperator τ (S_A.realOperator (τ / 2) u₀)) ∈
             S_A.domain)
           (hAξ : S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ
-            (S_A.realOperator (τ / 2) u₀)), by rw [S_A.generator_domain]; exact hξ⟩ ∈
+            (S_A.realOperator (τ / 2) u₀)), S_A.generator_domain.symm ▸ hξ⟩ ∈
             S_B.domain),
           S_B.generator ⟨S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ
-            (S_A.realOperator (τ / 2) u₀)), by rw [S_A.generator_domain]; exact hξ⟩,
-            by rw [S_B.generator_domain]; exact hAξ⟩ = g₁ τ ξ)
+            (S_A.realOperator (τ / 2) u₀)), S_A.generator_domain.symm ▸ hξ⟩,
+            S_B.generator_domain.symm ▸ hAξ⟩ = g₁ τ ξ)
     (hAB_cont : ∃ g₂ : ℝ → ℝ → X,
       (∀ τ ∈ Set.Icc 0 t, ContinuousOn (g₂ τ) (Set.Icc 0 τ)) ∧
       ∀ τ ∈ Set.Icc 0 t, ∀ ξ ∈ Set.Icc 0 τ,
         ∃ (hξ : S_B.realOperator ξ (S_A.realOperator (τ / 2) u₀) ∈ S_B.domain)
           (hBξ : S_B.generator ⟨S_B.realOperator ξ (S_A.realOperator (τ / 2) u₀),
-            by rw [S_B.generator_domain]; exact hξ⟩ ∈ S_A.domain),
+            S_B.generator_domain.symm ▸ hξ⟩ ∈ S_A.domain),
           S_A.generator ⟨S_B.generator ⟨S_B.realOperator ξ (S_A.realOperator (τ / 2) u₀),
-            by rw [S_B.generator_domain]; exact hξ⟩,
-            by rw [S_A.generator_domain]; exact hBξ⟩ = g₂ τ ξ) :
+            S_B.generator_domain.symm ▸ hξ⟩,
+            S_A.generator_domain.symm ▸ hBξ⟩ = g₂ τ ξ) :
     ‖strangError S_A S_B S_C t u₀‖ ≤ (t ^ 3 / 24) * ((‖Q_AAB‖ + 2 * ‖Q_BAB‖) * ‖u₀‖) := by
   have h :=
     norm_strangError_apply_le S_A S_B S_C hbA hbB hbC hsum hQ hQA hQB ht hu hBA_cont hAB_cont
@@ -737,7 +877,7 @@ theorem norm_lieTrotterError_apply_le_of_inner_le (S_A S_B S_C : StronglyContinu
     (hinnerC : ∀ x : S_C.generator.domain, ⟪(x : H), S_C.generator x⟫_ℝ ≤ μ_C * ‖(x : H)‖ ^ 2)
     {Q_AB : H →L[ℝ] H} {D : Submodule ℝ H}
     (hsum : IsGeneratorSumOn S_A.generator S_B.generator S_C.generator D)
-    (hQ : IsCommutatorOn S_A.generator S_B.generator Q_AB D)
+    (hQ : IsBoundedCommutatorOn S_A.generator S_B.generator Q_AB D)
     {u₀ : H} {t : ℝ} (ht : 0 ≤ t)
     (hu : ∀ τ ∈ Set.Icc 0 t, S_B.realOperator τ u₀ ∈ D ∧
       ∀ ξ ∈ Set.Icc 0 τ, S_A.realOperator ξ (S_B.realOperator τ u₀) ∈ D)
@@ -746,10 +886,10 @@ theorem norm_lieTrotterError_apply_le_of_inner_le (S_A S_B S_C : StronglyContinu
       ∀ τ ∈ Set.Icc 0 t, ∀ ξ ∈ Set.Icc 0 τ,
         ∃ (hξ : S_A.realOperator ξ (S_B.realOperator τ u₀) ∈ S_A.domain)
           (hAξ : S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ u₀),
-            by rw [S_A.generator_domain]; exact hξ⟩ ∈ S_B.domain),
+            S_A.generator_domain.symm ▸ hξ⟩ ∈ S_B.domain),
           S_B.generator ⟨S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ u₀),
-            by rw [S_A.generator_domain]; exact hξ⟩,
-            by rw [S_B.generator_domain]; exact hAξ⟩ = g τ ξ) :
+            S_A.generator_domain.symm ▸ hξ⟩,
+            S_B.generator_domain.symm ▸ hAξ⟩ = g τ ξ) :
     ‖lieTrotterError S_A S_B S_C t u₀‖ ≤
       Real.exp (t * μ_C) * Semigroups.lieTrotterKernel (μ_A + μ_B - μ_C) t *
         (‖Q_AB‖ * ‖u₀‖) :=
@@ -768,13 +908,13 @@ theorem norm_strangError_apply_le_of_inner_le (S_A S_B S_C : StronglyContinuousS
     (hinnerC : ∀ x : S_C.generator.domain, ⟪(x : H), S_C.generator x⟫_ℝ ≤ μ_C * ‖(x : H)‖ ^ 2)
     {Q_AB Q_AAB Q_BAB : H →L[ℝ] H} {D : Submodule ℝ H}
     (hsum : IsGeneratorSumOn S_A.generator S_B.generator S_C.generator D)
-    (hQ : IsCommutatorOn S_A.generator S_B.generator Q_AB D)
+    (hQ : IsBoundedCommutatorOn S_A.generator S_B.generator Q_AB D)
     (hQA : ∀ x ∈ D, ∃ (hx : x ∈ S_A.domain) (hQx : Q_AB x ∈ S_A.domain),
-      S_A.generator ⟨Q_AB x, by rw [S_A.generator_domain]; exact hQx⟩ -
-        Q_AB (S_A.generator ⟨x, by rw [S_A.generator_domain]; exact hx⟩) = Q_AAB x)
+      S_A.generator ⟨Q_AB x, S_A.generator_domain.symm ▸ hQx⟩ -
+        Q_AB (S_A.generator ⟨x, S_A.generator_domain.symm ▸ hx⟩) = Q_AAB x)
     (hQB : ∀ x ∈ D, ∃ (hx : x ∈ S_B.domain) (hQx : Q_AB x ∈ S_B.domain),
-      S_B.generator ⟨Q_AB x, by rw [S_B.generator_domain]; exact hQx⟩ -
-        Q_AB (S_B.generator ⟨x, by rw [S_B.generator_domain]; exact hx⟩) = Q_BAB x)
+      S_B.generator ⟨Q_AB x, S_B.generator_domain.symm ▸ hQx⟩ -
+        Q_AB (S_B.generator ⟨x, S_B.generator_domain.symm ▸ hx⟩) = Q_BAB x)
     {u₀ : H} {t : ℝ} (ht : 0 ≤ t)
     (hu : ∀ τ ∈ Set.Icc 0 t,
       S_A.realOperator (τ / 2) u₀ ∈ D ∧
@@ -787,20 +927,20 @@ theorem norm_strangError_apply_le_of_inner_le (S_A S_B S_C : StronglyContinuousS
         ∃ (hξ : S_A.realOperator ξ (S_B.realOperator τ (S_A.realOperator (τ / 2) u₀)) ∈
             S_A.domain)
           (hAξ : S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ
-            (S_A.realOperator (τ / 2) u₀)), by rw [S_A.generator_domain]; exact hξ⟩ ∈
+            (S_A.realOperator (τ / 2) u₀)), S_A.generator_domain.symm ▸ hξ⟩ ∈
             S_B.domain),
           S_B.generator ⟨S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ
-            (S_A.realOperator (τ / 2) u₀)), by rw [S_A.generator_domain]; exact hξ⟩,
-            by rw [S_B.generator_domain]; exact hAξ⟩ = g₁ τ ξ)
+            (S_A.realOperator (τ / 2) u₀)), S_A.generator_domain.symm ▸ hξ⟩,
+            S_B.generator_domain.symm ▸ hAξ⟩ = g₁ τ ξ)
     (hAB_cont : ∃ g₂ : ℝ → ℝ → H,
       (∀ τ ∈ Set.Icc 0 t, ContinuousOn (g₂ τ) (Set.Icc 0 τ)) ∧
       ∀ τ ∈ Set.Icc 0 t, ∀ ξ ∈ Set.Icc 0 τ,
         ∃ (hξ : S_B.realOperator ξ (S_A.realOperator (τ / 2) u₀) ∈ S_B.domain)
           (hBξ : S_B.generator ⟨S_B.realOperator ξ (S_A.realOperator (τ / 2) u₀),
-            by rw [S_B.generator_domain]; exact hξ⟩ ∈ S_A.domain),
+            S_B.generator_domain.symm ▸ hξ⟩ ∈ S_A.domain),
           S_A.generator ⟨S_B.generator ⟨S_B.realOperator ξ (S_A.realOperator (τ / 2) u₀),
-            by rw [S_B.generator_domain]; exact hξ⟩,
-            by rw [S_A.generator_domain]; exact hBξ⟩ = g₂ τ ξ) :
+            S_B.generator_domain.symm ▸ hξ⟩,
+            S_A.generator_domain.symm ▸ hBξ⟩ = g₂ τ ξ) :
     ‖strangError S_A S_B S_C t u₀‖ ≤
       Real.exp (t * μ_C) * Semigroups.strangKernel (μ_A + μ_B - μ_C) t *
         ((‖Q_AAB‖ + 2 * ‖Q_BAB‖) * ‖u₀‖) :=
@@ -831,7 +971,7 @@ theorem norm_lieTrotterError_apply_le_of_re_inner_complex_le
       (⟪(x : H), S_C.complexGenerator hSC x⟫_ℂ).re ≤ μ_C * ‖(x : H)‖ ^ 2)
     {Q_AB : H →L[ℝ] H} {D : Submodule ℝ H}
     (hsum : IsGeneratorSumOn S_A.generator S_B.generator S_C.generator D)
-    (hQ : IsCommutatorOn S_A.generator S_B.generator Q_AB D)
+    (hQ : IsBoundedCommutatorOn S_A.generator S_B.generator Q_AB D)
     {u₀ : H} {t : ℝ} (ht : 0 ≤ t)
     (hu : ∀ τ ∈ Set.Icc 0 t, S_B.realOperator τ u₀ ∈ D ∧
       ∀ ξ ∈ Set.Icc 0 τ, S_A.realOperator ξ (S_B.realOperator τ u₀) ∈ D)
@@ -840,10 +980,10 @@ theorem norm_lieTrotterError_apply_le_of_re_inner_complex_le
       ∀ τ ∈ Set.Icc 0 t, ∀ ξ ∈ Set.Icc 0 τ,
         ∃ (hξ : S_A.realOperator ξ (S_B.realOperator τ u₀) ∈ S_A.domain)
           (hAξ : S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ u₀),
-            by rw [S_A.generator_domain]; exact hξ⟩ ∈ S_B.domain),
+            S_A.generator_domain.symm ▸ hξ⟩ ∈ S_B.domain),
           S_B.generator ⟨S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ u₀),
-            by rw [S_A.generator_domain]; exact hξ⟩,
-            by rw [S_B.generator_domain]; exact hAξ⟩ = g τ ξ) :
+            S_A.generator_domain.symm ▸ hξ⟩,
+            S_B.generator_domain.symm ▸ hAξ⟩ = g τ ξ) :
     ‖lieTrotterError S_A S_B S_C t u₀‖ ≤
       Real.exp (t * μ_C) * Semigroups.lieTrotterKernel (μ_A + μ_B - μ_C) t *
         (‖Q_AB‖ * ‖u₀‖) :=
@@ -868,13 +1008,13 @@ theorem norm_strangError_apply_le_of_re_inner_complex_le
       (⟪(x : H), S_C.complexGenerator hSC x⟫_ℂ).re ≤ μ_C * ‖(x : H)‖ ^ 2)
     {Q_AB Q_AAB Q_BAB : H →L[ℝ] H} {D : Submodule ℝ H}
     (hsum : IsGeneratorSumOn S_A.generator S_B.generator S_C.generator D)
-    (hQ : IsCommutatorOn S_A.generator S_B.generator Q_AB D)
+    (hQ : IsBoundedCommutatorOn S_A.generator S_B.generator Q_AB D)
     (hQA : ∀ x ∈ D, ∃ (hx : x ∈ S_A.domain) (hQx : Q_AB x ∈ S_A.domain),
-      S_A.generator ⟨Q_AB x, by rw [S_A.generator_domain]; exact hQx⟩ -
-        Q_AB (S_A.generator ⟨x, by rw [S_A.generator_domain]; exact hx⟩) = Q_AAB x)
+      S_A.generator ⟨Q_AB x, S_A.generator_domain.symm ▸ hQx⟩ -
+        Q_AB (S_A.generator ⟨x, S_A.generator_domain.symm ▸ hx⟩) = Q_AAB x)
     (hQB : ∀ x ∈ D, ∃ (hx : x ∈ S_B.domain) (hQx : Q_AB x ∈ S_B.domain),
-      S_B.generator ⟨Q_AB x, by rw [S_B.generator_domain]; exact hQx⟩ -
-        Q_AB (S_B.generator ⟨x, by rw [S_B.generator_domain]; exact hx⟩) = Q_BAB x)
+      S_B.generator ⟨Q_AB x, S_B.generator_domain.symm ▸ hQx⟩ -
+        Q_AB (S_B.generator ⟨x, S_B.generator_domain.symm ▸ hx⟩) = Q_BAB x)
     {u₀ : H} {t : ℝ} (ht : 0 ≤ t)
     (hu : ∀ τ ∈ Set.Icc 0 t,
       S_A.realOperator (τ / 2) u₀ ∈ D ∧
@@ -887,20 +1027,20 @@ theorem norm_strangError_apply_le_of_re_inner_complex_le
         ∃ (hξ : S_A.realOperator ξ (S_B.realOperator τ (S_A.realOperator (τ / 2) u₀)) ∈
             S_A.domain)
           (hAξ : S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ
-            (S_A.realOperator (τ / 2) u₀)), by rw [S_A.generator_domain]; exact hξ⟩ ∈
+            (S_A.realOperator (τ / 2) u₀)), S_A.generator_domain.symm ▸ hξ⟩ ∈
             S_B.domain),
           S_B.generator ⟨S_A.generator ⟨S_A.realOperator ξ (S_B.realOperator τ
-            (S_A.realOperator (τ / 2) u₀)), by rw [S_A.generator_domain]; exact hξ⟩,
-            by rw [S_B.generator_domain]; exact hAξ⟩ = g₁ τ ξ)
+            (S_A.realOperator (τ / 2) u₀)), S_A.generator_domain.symm ▸ hξ⟩,
+            S_B.generator_domain.symm ▸ hAξ⟩ = g₁ τ ξ)
     (hAB_cont : ∃ g₂ : ℝ → ℝ → H,
       (∀ τ ∈ Set.Icc 0 t, ContinuousOn (g₂ τ) (Set.Icc 0 τ)) ∧
       ∀ τ ∈ Set.Icc 0 t, ∀ ξ ∈ Set.Icc 0 τ,
         ∃ (hξ : S_B.realOperator ξ (S_A.realOperator (τ / 2) u₀) ∈ S_B.domain)
           (hBξ : S_B.generator ⟨S_B.realOperator ξ (S_A.realOperator (τ / 2) u₀),
-            by rw [S_B.generator_domain]; exact hξ⟩ ∈ S_A.domain),
+            S_B.generator_domain.symm ▸ hξ⟩ ∈ S_A.domain),
           S_A.generator ⟨S_B.generator ⟨S_B.realOperator ξ (S_A.realOperator (τ / 2) u₀),
-            by rw [S_B.generator_domain]; exact hξ⟩,
-            by rw [S_A.generator_domain]; exact hBξ⟩ = g₂ τ ξ) :
+            S_B.generator_domain.symm ▸ hξ⟩,
+            S_A.generator_domain.symm ▸ hBξ⟩ = g₂ τ ξ) :
     ‖strangError S_A S_B S_C t u₀‖ ≤
       Real.exp (t * μ_C) * Semigroups.strangKernel (μ_A + μ_B - μ_C) t *
         ((‖Q_AAB‖ + 2 * ‖Q_BAB‖) * ‖u₀‖) :=
@@ -943,9 +1083,9 @@ private lemma ofBounded_isGeneratorSumOn (A B : E →L[ℝ] E) :
     ofBounded_generator_apply (A + B) x, add_apply]
 
 private lemma ofBounded_isCommutatorOn (A B : E →L[ℝ] E) :
-    IsCommutatorOn (StronglyContinuousSemigroup.ofBounded A).generator
+    IsBoundedCommutatorOn (StronglyContinuousSemigroup.ofBounded A).generator
       (StronglyContinuousSemigroup.ofBounded B).generator (commutatorOp A B) ⊤ := by
-  rw [isCommutatorOn_iff]
+  rw [isBoundedCommutatorOn_iff]
   intro x _
   refine ⟨ofBounded_mem_gen_dom A x, ofBounded_mem_gen_dom B x,
     ofBounded_mem_gen_dom A _, ofBounded_mem_gen_dom B _, ?_⟩

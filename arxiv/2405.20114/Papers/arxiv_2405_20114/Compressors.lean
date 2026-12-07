@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rustem Islamov, Yuan Gao, Sebastian U.
    Stich, "Towards Faster Decentralized Stochastic Optimization with Communication Compression",
-   arXiv:2405.20114 (v1), https://arxiv.org/abs/2405.20114. Original paper copyright (c) 2024
+   arXiv:2405.20114 (v2), https://arxiv.org/abs/2405.20114. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Probability.Independence.Integration
 # Contractive Communication Compressors, Top-1, and Rand-1
 
 Formalization in Lean with standard Lean axioms of contractive compression operators from
-`arXiv:2405.20114v1`: column-wise matrix compression, single-step and trajectory-adapted `L^2(μ)`
+`arXiv:2405.20114v2`: column-wise matrix compression, single-step and trajectory-adapted `L^2(μ)`
 contractive compressors, deterministic Top-1 sparsification, and randomized Rand-1 sparsification.
 
 ## Main declarations

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felipe Taha Sant'Ana, Hui Liu, "Two-spinon
-   effects on the thermal Tonks-Girardeau gas", arXiv:2410.20929 (v1),
+   effects on the thermal Tonks-Girardeau gas", arXiv:2410.20929 (v4),
    https://arxiv.org/abs/2410.20929, DOI: https://doi.org/10.1088/1402-4896/ae24c1. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,15 +28,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Fredholm Determinant Representation of the Tonks–Girardeau Field Correlator
 
-Formalization of Section 4 (Eqs. 422–445) of Sant'Ana and Liu (`arXiv:2410.20929v1`):
+Formalization of Appendix A (`main.tex:771–797`) of Sant'Ana and Liu (`arXiv:2410.20929v4`):
 
 - Rank-1 determinant affine identity $\det(M - \xi u v^T) = (1 - \xi)\det(M) + \xi\det(M - u v^T)$
   for finite matrices over any commutative ring and for trace-class integral kernels on
   $\sigma$-finite measure spaces via `ProbabilityTheory.measureFredholmDetC`.
-- Application to the thermal Tonks–Girardeau Fredholm kernels $K, W, V$ (Eqs. 422–445) on
+- Application to the thermal Tonks–Girardeau Fredholm kernels $K, W, V$ (`main.tex:771–797`) on
   $(\mathbb{R}, \mathrm{vol})$, establishing the equivalence between the $\xi$-derivative
-  determinant representation (Eq. 422) and the difference-of-determinants representation
-  (Eq. 436) for all $\beta > 0$, $t \ne 0$, and $\eta, x \in \mathbb{R}$.
+  determinant representation (`main.tex:772–778`) and the difference-of-determinants
+  representation (`main.tex:786–794`) for all $\beta > 0$, $t \ne 0$, and $\eta, x \in \mathbb{R}$.
 
 All declarations are proved using standard Lean axioms.
 -/
@@ -361,7 +361,7 @@ theorem measureFredholmDetC_sub_smul_rankOne {α : Type*} [MeasurableSpace α]
     Summable.tsum_mul_left (1 - ξ) hs0, Summable.tsum_mul_left ξ hs1]
 
 /-- Derivative and affine Fredholm determinant equivalence at $\xi = 0$ for rank-1 perturbations
-$K - \xi u v^T$ (abstract form of Eqs. 422 $\leftrightarrow$ 436). -/
+$K - \xi u v^T$ (abstract form of `main.tex:772` $\leftrightarrow$ `main.tex:787`). -/
 theorem fredholmDetC_rankOne_derivative_eq {α : Type*} [MeasurableSpace α]
     {μ : Measure α} [SigmaFinite μ] {K : α → α → ℂ} {u v : α → ℂ} {w₁ w₂ : α → ℝ}
     (hKm : Measurable (Function.uncurry K)) (hum : Measurable u) (hvm : Measurable v)
@@ -408,9 +408,10 @@ theorem fredholmDetC_rankOne_derivative_eq {α : Type*} [MeasurableSpace α]
   ring
 
 
-/-! ### Tonks–Girardeau Fredholm Kernels $K, W, V$ and Correlator Equivalence (Eqs. 422–445) -/
+/-! ### Tonks–Girardeau Fredholm Kernels $K, W, V$ and Equivalence (`main.tex:771–797`) -/
 
-/-- Momentum-space phase factor $\exp(i x q / 2 - i t q^2 / 2)$ in Eqs. (426), (441), and (444). -/
+/-- Momentum-space phase factor $\exp(i x q / 2 - i t q^2 / 2)$ in
+`main.tex:777, 792, 794`. -/
 def tgFredholmPhase (x t q : ℝ) : ℂ :=
   Complex.exp (Complex.I * (x : ℂ) * (q : ℂ) / 2 - Complex.I * (t : ℂ) * (q : ℂ) ^ 2 / 2)
 
@@ -435,8 +436,8 @@ theorem norm_tgFredholmPhase (x t q : ℝ) :
       ((x * q / 2 - t * q ^ 2 / 2 : ℝ) : ℂ) * Complex.I by push_cast; ring,
     Complex.norm_exp_ofReal_mul_I]
 
-/-- Tonks–Girardeau Fredholm kernel $K(q_1, q_2)$ (Eq. 441), regularized along the diagonal
-$q_1 = q_2$ via `tgXiDividedDiff`. -/
+/-- Tonks–Girardeau Fredholm kernel $K(q_1, q_2)$ (`main.tex:792–793`), regularized along the
+diagonal $q_1 = q_2$ via `tgXiDividedDiff`. -/
 def tgFredholmK (beta eta x t : ℝ) (q₁ q₂ : ℝ) : ℂ :=
   tgFredholmPhase x t q₁ *
     ((Real.sqrt (tonksGirardeauParticleDensity beta eta q₁) : ℝ) : ℂ) *
@@ -466,7 +467,7 @@ theorem tgFredholmK_apply (beta eta x t q₁ q₂ : ℝ) :
   simp [tgFredholmK]
 
 /-- Rank-1 factor $U(q) = e^{i x q / 2 - i t q^2 / 2} \sqrt{\rho(q)}\,\Xi(x, t, q)$ for the
-perturbation kernel $W$ in Eq. (444). -/
+perturbation kernel $W$ in `main.tex:794–795`. -/
 def tgFredholmU (beta eta x t q : ℝ) : ℂ :=
   tgFredholmPhase x t q *
     ((Real.sqrt (tonksGirardeauParticleDensity beta eta q) : ℝ) : ℂ) *
@@ -489,7 +490,7 @@ theorem tgFredholmU_apply (beta eta x t q : ℝ) :
         tgXi x t q := by
   simp [tgFredholmU]
 
-/-- Rank-1 Tonks–Girardeau Fredholm kernel $W(q_1, q_2)$ (Eq. 444):
+/-- Rank-1 Tonks–Girardeau Fredholm kernel $W(q_1, q_2)$ (`main.tex:794–795`):
 $$
   W(q_1, q_2) = e^{i x (q_1 + q_2)/2} e^{-i t (q_1^2 + q_2^2)/2}
     \sqrt{\rho(q_1)} \left[\frac{1}{2\pi^3} \Xi(x, t, q_1)\Xi(x, t, q_2)\right] \sqrt{\rho(q_2)}.
@@ -513,7 +514,7 @@ theorem tgFredholmW_apply (beta eta x t q₁ q₂ : ℝ) :
         tgFredholmU beta eta x t q₂ := by
   simp [tgFredholmW]
 
-/-- $\xi$-deformed Tonks–Girardeau Fredholm kernel $V = K - \xi W$ (Eq. 427). -/
+/-- $\xi$-deformed Tonks–Girardeau Fredholm kernel $V = K - \xi W$ (`main.tex:777–778`). -/
 def tgFredholmV (beta eta x t : ℝ) (ξ : ℂ) (q₁ q₂ : ℝ) : ℂ :=
   tgFredholmK beta eta x t q₁ q₂ - ξ * tgFredholmW beta eta x t q₁ q₂
 
@@ -531,7 +532,7 @@ theorem tgFredholmV_apply (beta eta x t : ℝ) (ξ : ℂ) (q₁ q₂ : ℝ) :
   simp [tgFredholmV]
 
 /-- Space-time field correlator $\mathcal{G}(x, t)$ in the $\xi$-derivative Fredholm determinant
-form (Eq. 422):
+form (`main.tex:772–778`):
 $e^{i\eta t}\left(\frac{1}{2\pi}\Upsilon(x, t) + \partial_\xi\right)
 \det(1 + \hat{V})\big|_{\xi=0}$. -/
 def tgFredholmCorrelatorV (beta eta x t : ℝ) : ℂ :=
@@ -569,7 +570,7 @@ theorem tgFredholmCorrelatorV_apply (beta eta x t : ℝ) :
   simp [tgFredholmCorrelatorV]
 
 /-- Space-time field correlator $\langle \Psi^\dagger(x, t)\Psi(0, 0) \rangle$ in the
-difference-of-Fredholm-determinants form (Eq. 436). -/
+difference-of-Fredholm-determinants form (`main.tex:786–788`). -/
 def tgFredholmCorrelatorKW (beta eta x t : ℝ) : ℂ :=
   Complex.exp (Complex.I * (eta : ℂ) * (t : ℂ)) *
     (ProbabilityTheory.measureFredholmDetC MeasureTheory.volume
@@ -799,8 +800,8 @@ theorem tgFredholmKernel_bound_integrable {beta : ℝ} (hbeta : 0 < beta) (eta x
   exact ⟨w, hK_meas, hU_meas.const_mul _, hU_meas, hw_nn, hK_le, hpi_u_le, hU_le, hint_w⟩
 
 /-- Exact equivalence between the $\xi$-derivative Fredholm determinant representation
-(Eq. 422) and the difference-of-Fredholm-determinants representation (Eq. 436) of the thermal
-Tonks–Girardeau space-time field correlator for all $\beta > 0$, $t \ne 0$, and
+(`main.tex:772–778`) and the difference-of-Fredholm-determinants representation (`main.tex:786–788`)
+of the thermal Tonks–Girardeau space-time field correlator for all $\beta > 0$, $t \ne 0$, and
 $\eta, x \in \mathbb{R}$. -/
 theorem tgFredholmCorrelatorV_eq_tgFredholmCorrelatorKW {beta : ℝ} (hbeta : 0 < beta)
     (eta x : ℝ) {t : ℝ} (ht : t ≠ 0) :

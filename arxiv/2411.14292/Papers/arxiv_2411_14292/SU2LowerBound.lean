@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Ao Chen, Chenghong Zhu, Keming He,
    Yingjian Liu, Xin Wang, "Hypothesis testing of symmetry in quantum dynamics",
-   arXiv:2411.14292 (v1), https://arxiv.org/abs/2411.14292. Original paper copyright (c) 2025
+   arXiv:2411.14292 (v2), https://arxiv.org/abs/2411.14292. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import TauCeti.RepresentationTheory.Compact.SchurOrthogonality
 Proves the unconditional representation-theoretic trace-moment inequalities on `U(2)` for all
 `m : ℕ` underlying the dual SDP lower bounds $\Omega_{\mu_U}^{(m)} - t \Omega_{\mu_D}^{(m)}
 \succeq 0$ (Z-symmetry) and $\Omega_{\mu_U}^{(m)} - t \Omega_{\mu_O}^{(m)} \succeq 0$
-(T-symmetry) from `arXiv:2411.14292v1` (`PRA_v2.tex`,
+(T-symmetry) from `arXiv:2411.14292v2` (`PRA_v2.tex`,
 Sections III–IV and Appendix), building on the symmetric-power representations and explicit
 Clebsch–Gordan decomposition in `Papers.arxiv_2411_14292.SU2ClebschGordan`.
 

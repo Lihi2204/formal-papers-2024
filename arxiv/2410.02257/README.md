@@ -1,10 +1,12 @@
 # Conformal and Holomorphic Barycenters in Hyperbolic Balls (`arXiv:2410.02257`)
 
-Lean 4 formalization under standard Lean axioms of the definitions, intermediate lemmas, propositions, theorems, corollaries, remarks, and concrete examples in Vladimir Jaćimović and David Kalaj, *"Conformal and holomorphic barycenters in hyperbolic balls"* (`arXiv:2410.02257v2`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization under standard Lean axioms of the definitions, intermediate lemmas, propositions, theorems, corollaries, remarks, and concrete examples in Vladimir Jaćimović and David Kalaj, *"Conformal and holomorphic barycenters in hyperbolic balls"* (`arXiv:2410.02257v3`).
 
 ## Formalization Notes
 
-The notes below record minor statement discrepancies identified while formalizing Vladimir Jaćimović and David Kalaj, *"Conformal and holomorphic barycenters in hyperbolic balls"* (`arXiv:2410.02257v2`), together with compiling counterexamples and amended statements.
+The notes below record minor statement discrepancies identified while formalizing Vladimir Jaćimović and David Kalaj, *"Conformal and holomorphic barycenters in hyperbolic balls"* (`arXiv:2410.02257v3`), together with compiling counterexamples and amended statements.
 
 1. **Missing dimension exponent in the Poincaré Möbius Jacobian formula (Section 2.1.1, Eq. (2.7))**:
    - *Source statement*: Equation (2.7) states that the Jacobian determinant of `y = h_a(x)` on `\mathbb{B}^n` is
@@ -30,7 +32,7 @@ The notes below record minor statement discrepancies identified while formalizin
 - **Title**: *Conformal and holomorphic barycenters in hyperbolic balls*
 - **Author(s)**: Vladimir Jaćimović, David Kalaj
 - **Copyright**: Copyright © 2024 Vladimir Jaćimović, David Kalaj (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.02257 (`arXiv:2410.02257v2`); arXiv math.DG (2024)
+- **Source**: https://arxiv.org/abs/2410.02257 (`arXiv:2410.02257v3`); arXiv math.DG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -54,7 +56,7 @@ All results are formalized in Lean 4 under standard Lean axioms (`propext`, `Cla
 
 ## Module Map
 
-| Source Section (`arXiv:2410.02257v2`) | Lean Module | Key Declarations |
+| Source Section (`arXiv:2410.02257v3`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 1 & Section 6 bridges | [Papers/arxiv_2410_02257/DiscBarycenter.lean](Papers/arxiv_2410_02257/DiscBarycenter.lean) | `theorem_1_1_disc_conformalBarycenter`, `theorem_1_3_disc_potential_min`, `theorem_1_3_disc_renormalized_potential_min`, `theorem_1_4_disc_finite_conformalBarycenter`, `theorem_1_6_disc_finite_potential_min`, `theorem_1_7_disc_conformal_invariance`, `conformalBarycenter_eggDomain`, `poincareMeasureBarycenter_volume_not_conformal_invariant`, `isMinOn_twoPointDiscPotential_twoPointCritIn`, `finiteConformalBarycenter_threePointExample` |
 | Section 2.1, 2.1.1 | [Papers/arxiv_2410_02257/PoincarePreliminaries.lean](Papers/arxiv_2410_02257/PoincarePreliminaries.lean) | `poincareDist`, `poincareReflection`, `poincareMoebius`, `poincareMeasure`, `poincareMoebius_conj_poincareReflection`, `abs_det_fderiv_poincareReflection`, `poincareReflection_jaco_missing_exponent_counterexample`, `poincareMeasure_image_poincareMoebius_nullMeasurable` |
@@ -68,4 +70,4 @@ All results are formalized in Lean 4 under standard Lean axioms (`propext`, `Cla
 | Section 6 | [Papers/arxiv_2410_02257/DiscExamples.lean](Papers/arxiv_2410_02257/DiscExamples.lean) | `discMoebius`, `ellipseDomain`, `eggDomain`, `eggDomain_integral_re_pos`, `eggDomain_integral_ne_paper_formula`, `twoPointDiscPotential`, `twoPointCritIn`, `tendsto_twoPointQuotient_zero`, `fderiv_twoPointDiscPotential_eq_zero_iff`, `threePointDiscPotential`, `threePointExampleBarycenter` |
 | Umbrella Export | [Papers/arxiv_2410_02257.lean](Papers/arxiv_2410_02257/) | Re-exports all ten formalization modules |
 
-See `## Formalization Notes` for minor typographical and hypothesis discrepancies identified in `arXiv:2410.02257v2` and their verified repairs.
+See `## Formalization Notes` for minor typographical and hypothesis discrepancies identified in `arXiv:2410.02257v3` and their verified repairs.

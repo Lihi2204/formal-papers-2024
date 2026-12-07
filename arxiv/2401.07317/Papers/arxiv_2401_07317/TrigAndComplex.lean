@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Walter Briec, "Remarks on some Limit
    Geometric Properties related to an Idempotent and Non-Associative Algebraic Structure",
-   arXiv:2401.07317, https://arxiv.org/abs/2401.07317v1. Original paper copyright (c) 2025 the
+   arXiv:2401.07317, https://arxiv.org/abs/2401.07317v2. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Data.Fin.VecNotation
 # Orthogonality, Limit Trigonometry, and Complex Formalism
 
 Formalizes Sections 3.1–3.3 (lines 1242–1774) of `main.tex`
-(`arXiv:2401.07317v1`) strictly inside `namespace Papers.arxiv_2401_07317` under standard Lean
+(`arXiv:2401.07317v2`) strictly inside `namespace Papers.arxiv_2401_07317` under standard Lean
 axioms.
 
 ## Main declarations

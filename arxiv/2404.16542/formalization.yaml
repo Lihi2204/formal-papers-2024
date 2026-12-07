@@ -22,7 +22,8 @@ sources:
     year: 2024
     url: "https://arxiv.org/abs/2404.16542v1"
     source_category: "arxiv"
-    arxiv: "2404.16542v1"
+    arxiv: "2404.16542"
+    arxiv_version: "v1"
     doi: "10.1017/s0305004125000301"
     venue: "Mathematical Proceedings of the Cambridge Philosophical Society"
 

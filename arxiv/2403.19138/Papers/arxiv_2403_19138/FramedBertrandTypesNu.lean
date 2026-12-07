@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nozomi Nakatsuyama, Masatomo Takahashi, "Bertrand types of regular curves and Bertrand framed
-curves in the Euclidean 3-space", arXiv:2403.19138 (v1), https://arxiv.org/abs/2403.19138v1.
+curves in the Euclidean 3-space", arXiv:2403.19138 (v2), https://arxiv.org/abs/2403.19138v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ identifications, and adapted-frame corollaries for $(\nu_1, \overline{\mu})$-,
 $(\nu_2, \overline{\nu}_1)$-, $(\nu_2, \overline{\nu}_2)$-, and
 $(\nu_2, \overline{\mu})$-Bertrand framed curves in Section 4 of Nakatsuyama and Takahashi,
 *Bertrand types of regular curves and Bertrand framed curves in the Euclidean 3-space*
-(`arXiv:2403.19138v1`), stated on canonical Euclidean 3-space and interval framed-curve carriers
+(`arXiv:2403.19138v2`), stated on canonical Euclidean 3-space and interval framed-curve carriers
 under standard Lean axioms.
 
 ## Main declarations
@@ -42,7 +42,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to the normal-axis cases in Section 4 (`main.tex`) of `arXiv:2403.19138v1`:
+Corresponds to the normal-axis cases in Section 4 (`main.tex`) of `arXiv:2403.19138v2`:
 - `\label{nu1-mu}`: `isFramedBertrandTypeOn_nu1_mu_iff`,
   `nu1_mu_mate_eq_circular_evolute_of_framedM_ne_zero`
 - `\label{nu1-mu_curvature}`: `framedBertrandTypeMate_nu1_mu_curvatures`

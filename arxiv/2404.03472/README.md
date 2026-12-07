@@ -1,5 +1,7 @@
 # Lower Bounds for Graph Reconstruction with Maximal Independent Set Queries (`arXiv:2404.03472v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Lower bounds for graph reconstruction with maximal independent set queries* by Lukas Michel and Alex Scott (`arXiv:2404.03472v1`, `arXiv:2404.03472v1`, dated 4 April 2024; Theoretical Computer Science, 2025, DOI `10.1016/j.tcs.2025.115121`).
 
 ## Formalization Notes

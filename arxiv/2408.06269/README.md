@@ -1,5 +1,7 @@
 # `arxiv-2408.06269`: Testing the Isotropic Cauchy Hypothesis
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jihad Fahs, Ibrahim Abou-Faycal, and Ibrahim Issa, *"Testing the Isotropic
 Cauchy Hypothesis"* (`arXiv:2408.06269v1`, *Entropy* 2024, 26(12), DOI `10.3390/e26121084`).
 

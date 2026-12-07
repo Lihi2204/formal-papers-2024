@@ -11,12 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.BigM.IntervalIndicator
 public import PaperLib.Optimization.BigM.Sos1McCormick
 public import PaperLib.Statistics.Causal.PotentialOutcome
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Probability.Independence.Conditional
 
+import PaperLib.Optimization.BigM.IntervalIndicator
 import Mathlib.MeasureTheory.Integral.Average
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Measure.Prod
@@ -32,7 +32,7 @@ import TauCeti.Probability.Independence.Conditional
 
 This module formalizes the causal inference assumptions, counterfactual policy estimators (IPW, DM,
 and DR), identification identities, continuity of the doubly robust score, and mixed-integer
-linear objective equivalence (Proposition 2) from Section 3.2 and
+linear objective equivalence (Proposition 2) from Section 3.2 (Eqs. (20)–(21)) and
 Appendix B.3 of Vrishabh Patil, Kara Hoppe, and Yonatan Mintz, *"Applications of 0-1 Neural
 Networks in Prescription and Prediction"* (`arXiv:2402.18851v1`), under standard Lean axioms.
 
@@ -63,18 +63,15 @@ Networks in Prescription and Prediction"* (`arXiv:2402.18851v1`), under standard
 
 ## Source correspondence
 
-- Section 3.2 (`lines 317–385`): Assumption 1 (`\label{ass:conditional exchangeability}`,
-  `IsCondExchangeable`), Assumption 2 (`\label{ass:positivity}`, `HasPositivity`), IPW/DM/DR
-  estimators (`lines 331, 337, 343–345`), `\eqref{pi}` (`policyValue`), `\eqref{compare pi}`
-  (`policyContrast`), `\eqref{strictly one treatment}` (`Optimization.IsSos1`), and Proposition 2
-  (`\label{prop:pi obj}`, `\eqref{cate obj general}`, `\eqref{cate compare obj}`,
-  `prop_pi_obj_no_baseline`, `prop_pi_obj_with_baseline`).
-- Appendix B.3 (`lines 771–789`, `\eqref{proof-tau}`–`\eqref{proof-pi}`):
-  `policyContrast_bool_eq`.
+- Section 3.2 (`lines 317–385`): Assumption 1 (`IsCondExchangeable`), Assumption 2
+  (`HasPositivity`), IPW/DM/DR estimators (`lines 331, 337, 343–345`), Eq. (20) (`policyValue`),
+  Eq. (21) (`policyContrast`), Eq. (24) (`Optimization.IsSos1`), and Proposition 2
+  (Eqs. (22)–(23), `prop_pi_obj_no_baseline`, `prop_pi_obj_with_baseline`).
+- Appendix B.3 (`lines 771–789`, Eqs. (44)–(46)): `policyContrast_bool_eq`.
 
 ## Formalization Notes
 
-- Section 3.2 (`line 343`, Eq. `(3)`): in the doubly robust arm score $\hat{\psi}_t(z_i)$, the
+- Section 3.2 (`line 343`, Eq. (16)): in the doubly robust arm score $\hat{\psi}_t(z_i)$, the
   leading regression term is printed as $\hat{\mu}_{s(X_i)}(X_i)$ instead of $\hat{\mu}_t(X_i)$
   and the residual indicator is printed as $\mathbb{1}(s_0(X_i) = t_i)$ instead of
   $\mathbb{1}(t = t_i)$ (with propensity/regression evaluated at $t_i$ rather than $t$). On the
@@ -84,7 +81,7 @@ Networks in Prescription and Prediction"* (`arXiv:2402.18851v1`), under standard
   (`Papers.arxiv_2402_18851.exists_literalEq3Score_integral_ne`), whereas
   `Papers.arxiv_2402_18851.drScore` matches the standard arm-indexed score
   $\hat{\mu}_t(x) + \frac{\mathbb{1}(t_i = t)}{\hat{e}_t(x)}(y_i - \hat{\mu}_t(x))$ required by
-  `\eqref{pi}` and `\eqref{proof-pi}` and identifies $\mathbb{E}[Y(t)]$.
+  Eq. (20) and Eq. (46) and identifies $\mathbb{E}[Y(t)]$.
 - Section 3.2 (`lines 323–345`, Assumption 2): while pointwise positivity `HasPositivity`
   ($\mathbb{P}(T = t \mid X) > 0$ a.s.) suffices for IPW (`integral_ipwArm_eq`) and the
   correctly-specified propensity arm of DR (`integral_drScore_eq_of_propensity`), a misspecified

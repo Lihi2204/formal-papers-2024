@@ -1,5 +1,7 @@
 # Mixed-Precision Runge--Kutta Methods for Partial Differential Equations (`arXiv:2412.16638v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, perturbation and stability analyses,
 three-dimensional fast-diagonalization preconditioner identities, tensor-product kernel sweeps,
 and analytical PDE test cases from Ivo Dravins, Marcel Koch, Victoria Griehl, and Katharina

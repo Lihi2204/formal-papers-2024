@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emir Baysazan, Tolga Birkandan, Ismail
-   Eyuphan Unver, "Analysis of scalar fields with series convolution", arXiv:2405.16986 (v1),
+   Eyuphan Unver, "Analysis of scalar fields with series convolution", arXiv:2405.16986 (v2),
    https://arxiv.org/abs/2405.16986, DOI: https://doi.org/10.1140/epjc/s10052-024-13312-5.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 Formalization of the radial coordinate transformations in Section 2 and Section 4 (`yardimci`,
 `inceleradial`, `defheund`, `A₁..A₆`, and the `c₂ = 0` reduction) of Baysazan, Birkandan, and
-Ünver (`arXiv:2405.16986v1`) under standard Lean axioms:
+Ünver (`arXiv:2405.16986v2`) under standard Lean axioms:
 
 1. **First radial transformation `r = a * sinh x` (`yardimci`)**: `ngkTransformedH`, true and
    printed potentials `ngkTrueCalF` and `ngkPrintedCalF`, ODE equivalence

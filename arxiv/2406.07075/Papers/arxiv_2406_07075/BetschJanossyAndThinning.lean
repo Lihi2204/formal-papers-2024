@@ -15,14 +15,15 @@ public import PaperLib.Probability.StochasticGeometry.MarkedThinning
 
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Probability.ConditionalProbability
+import Papers.arxiv_2406_07075.PolishPointConfig
 import TauCeti.Probability.PointProcess.Poisson.Laplace
 import TauCeti.Probability.PointProcess.Poisson.LaplaceCharacterization
 
 /-!
 # Betsch Local Janossy Representation and Generating Functional Thinnings
 
-Formalization of the opening of Section 3 (`\label{eq:Janossy}`, Betsch's conditional-intensity
-representation of local Janossy densities) and Theorem 1 (`\label{thm:GF}`, generating-functional
+Formalization of the opening of Section 3 (Eq. (3.1), Betsch's conditional-intensity
+representation of local Janossy densities) and Theorem 1 (generating-functional
 thinning representation, its Poisson characterization converse, and a hard-core Gibbs
 counterexample) from Ottmar Cronie, *New density/likelihood representations for Gibbs models based
 on generating functionals of point processes*, arXiv:2406.07075v1, under standard Lean axioms.
@@ -44,13 +45,15 @@ on generating functionals of point processes*, arXiv:2406.07075v1, under standar
   `Papers.arxiv_2406_07075.partitionFun_betschJanossy_univ`.
 - Generating-functional thinning representation, Poisson characterization, and
   hard-core Gibbs counterexample:
+  `Papers.arxiv_2406_07075.generatingFunctional_independentThinning_poisson_of_isBounded_lt_top`,
   `Papers.arxiv_2406_07075.generatingFunctional_independentThinning_poisson`,
+  `Papers.arxiv_2406_07075.voidProbConfig_independentThinning_poisson_of_isBounded_lt_top`,
   `Papers.arxiv_2406_07075.voidProbConfig_independentThinning_poisson`,
   `Papers.arxiv_2406_07075.betschJanossy_univ_of_voidExp`,
   `Papers.arxiv_2406_07075.partitionFun_betschJanossy_univ_of_voidExp`,
   `Papers.arxiv_2406_07075.isPoissonRandomMeasure_of_generatingFunctional`,
   `Papers.arxiv_2406_07075.hardCorePairPotential`,
-  `Papers.arxiv_2406_07075.hardCoreGibbsMeasure_Icc`,
+  `Papers.arxiv_2406_07075.hardCoreGibbsMeasureIcc`,
   `Papers.arxiv_2406_07075.hardCoreGibbsMeasure_Icc_generatingFunctional`,
   `Papers.arxiv_2406_07075.hardCoreGibbsMeasure_Icc_counterexample_thmGF`.
 
@@ -60,7 +63,7 @@ on generating functionals of point processes*, arXiv:2406.07075v1, under standar
   - Lines 507–643: `hasLocalJanossyDensity_betsch`,
     `betschJanossy_cond_void`, `betschJanossy_univ_eq`, `logLikelihood_betschJanossy_univ`,
     `betschJanossy_univ_energy_form`, `partitionFun_betschJanossy_univ`.
-  - Theorem 1 (`\label{thm:GF}`, lines 1038–1221): positive independent-thinning case
+  - Theorem 1 (lines 1038–1221): positive independent-thinning case
     (`generatingFunctional_independentThinning_poisson`,
     `voidProbConfig_independentThinning_poisson`), Poisson-converse characterization
     (`isPoissonRandomMeasure_of_generatingFunctional`), and hard-core dependent-thinning
@@ -150,8 +153,8 @@ private lemma measurable_tsum_pts_prod (X : Type*) [MeasurableSpace X] {S : Type
     convert (measurable_const : Measurable fun _ : X × PointConfig S ↦ (0 : ℝ≥0∞)) using 1
     ext ⟨_, _⟩; exact tsum_empty
 
-private lemma measurable_tsum_distinctTuples_config {S : Type*} [MetricSpace S] [ProperSpace S]
-    [MeasurableSpace S] [BorelSpace S] (m : ℕ) :
+private lemma measurable_tsum_distinctTuples_config {S : Type*} [MetricSpace S]
+    [SecondCountableTopology S] [MeasurableSpace S] [BorelSpace S] (m : ℕ) :
     ∀ {k : ℕ} {F : (Fin k → S) × PointConfig S × (Fin m → S) × PointConfig S → ℝ≥0∞},
       Measurable F → Measurable fun p : (Fin k → S) × PointConfig S × PointConfig S ↦
         ∑' x : distinctTuples m p.2.2.pts, F (p.1, p.2.1, x.1, p.2.2.eraseSet (range x.1)) := by
@@ -179,7 +182,7 @@ private lemma measurable_tsum_distinctTuples_config {S : Type*} [MetricSpace S] 
       (measurable_snoc_pair (u := fun q : ((Fin k → S) × PointConfig S × PointConfig S) × S ↦ q.1.1)
         (v := Prod.snd) (measurable_fst.comp measurable_fst) measurable_snd).prodMk
         ((measurable_fst.comp (measurable_snd.comp measurable_fst)).prodMk
-          (measurable_erasePt_pair.comp
+          (measurable_erasePt_pair_of_secondCountable.comp
             (measurable_snd.prodMk (measurable_snd.comp (measurable_snd.comp measurable_fst)))))
     have hG_eq : (fun q : ((Fin k → S) × PointConfig S × PointConfig S) × S ↦
         ∑' x : distinctTuples m (q.1.2.2.erasePt q.2).pts,
@@ -258,21 +261,6 @@ private lemma range_fin_prefix_castSucc {S : Type*} {n : ℕ} (x : Fin (n + 1) �
   ext y; simp only [mem_range, Fin.val_castSucc, Fin.init]
   exact ⟨fun ⟨j, hj⟩ ↦ ⟨⟨j.1, j.2⟩, hj⟩, fun ⟨j, hj⟩ ↦ ⟨⟨j.1, j.2⟩, hj⟩⟩
 
-private lemma isLocallyFiniteMeasure_withDensity_le_smul {S : Type*} [TopologicalSpace S]
-    [MeasurableSpace S] [OpensMeasurableSpace S] (ν : Measure S) [IsLocallyFiniteMeasure ν]
-    (α : ℝ≥0) {q : S → ℝ≥0∞} (hq : ∀ u, q u ≤ 1) :
-    IsLocallyFiniteMeasure ((α • ν).withDensity q) := by
-  refine ⟨fun x ↦ ?_⟩
-  obtain ⟨s, hs, hfin⟩ := ν.finiteAt_nhds x
-  obtain ⟨u, hu_sub, hu_open, hxu⟩ := mem_nhds_iff.mp hs
-  refine ⟨u, hu_open.mem_nhds hxu, ?_⟩
-  calc ((α • ν).withDensity q) u
-      = ∫⁻ y in u, q y ∂(α • ν) := withDensity_apply _ hu_open.measurableSet
-    _ ≤ ∫⁻ _ in u, (1 : ℝ≥0∞) ∂(α • ν) := lintegral_mono fun y ↦ hq y
-    _ = (α : ℝ≥0∞) * ν u := by
-        rw [setLIntegral_const, one_mul, smul_apply, ENNReal.smul_def, smul_eq_mul]
-    _ < ⊤ := ENNReal.mul_lt_top ENNReal.coe_lt_top ((measure_mono hu_sub).trans_lt hfin)
-
 private lemma nullSingletonClass_withDensity_local {S : Type*} [MeasurableSpace S]
     [MeasurableSingletonClass S] (ν : Measure S) [NullSingletonClass ν] (ρ : S → ℝ≥0∞) :
     NullSingletonClass (ν.withDensity ρ) :=
@@ -311,7 +299,7 @@ section BetschJanossy
 /-- Multivariate general GNZ equation iterating univariate `SatisfiesGeneralGNZ` over
 `distinctTuples m ω.pts`. -/
 theorem SatisfiesGeneralGNZ.lintegral_tsum_distinctTuples_eq {S : Type*} [MetricSpace S]
-    [ProperSpace S] [MeasurableSpace S] [BorelSpace S] {ν : Measure S} [SigmaFinite ν]
+    [SecondCountableTopology S] [MeasurableSpace S] [BorelSpace S] {ν : Measure S} [SigmaFinite ν]
     {lam : S → PointConfig S → ℝ≥0∞} (hlam : Measurable (Function.uncurry lam))
     {P : Measure (PointConfig S)} (hP : SatisfiesGeneralGNZ ν lam P) (m : ℕ) :
     ∀ {F : (Fin m → S) × PointConfig S → ℝ≥0∞}, Measurable F →
@@ -444,8 +432,9 @@ theorem betschJanossy_def {S : Type*} [Bornology S] [MeasurableSpace S]
 
 /-- Measurability of `betschJanossy lam P B` for jointly measurable `lam` and bounded Borel `B`.
 -/
-theorem measurable_betschJanossy {S : Type*} [MetricSpace S] [ProperSpace S] [MeasurableSpace S]
-    [BorelSpace S] {lam : S → PointConfig S → ℝ≥0∞} (hlam : Measurable (Function.uncurry lam))
+theorem measurable_betschJanossy {S : Type*} [MetricSpace S] [SecondCountableTopology S]
+    [MeasurableSpace S] [BorelSpace S] {lam : S → PointConfig S → ℝ≥0∞}
+    (hlam : Measurable (Function.uncurry lam))
     (P : Measure (PointConfig S)) [SFinite P] {B : Set S} (hBb : IsBounded B)
     (hBm : MeasurableSet B) : Measurable (betschJanossy lam P B) := by
   classical
@@ -505,7 +494,7 @@ theorem measurable_betschJanossy {S : Type*} [MetricSpace S] [ProperSpace S] [Me
 /-- **Betsch (2023) local Janossy characterization**: any probability measure `P` satisfying the
 general GNZ equation with jointly measurable conditional intensity `lam` admits `betschJanossy lam
 P B` as a local Janossy density on every bounded Borel set `B`. -/
-theorem hasLocalJanossyDensity_betsch {S : Type*} [MetricSpace S] [ProperSpace S]
+theorem hasLocalJanossyDensity_betsch {S : Type*} [MetricSpace S] [SecondCountableTopology S]
     [MeasurableSpace S] [BorelSpace S] {ν : Measure S} [SigmaFinite ν]
     {lam : S → PointConfig S → ℝ≥0∞} (hlam : Measurable (Function.uncurry lam))
     {P : Measure (PointConfig S)} (hP : SatisfiesGeneralGNZ ν lam P) {B : Set S}
@@ -849,13 +838,14 @@ hard-core Gibbs counterexample -/
 
 section ThinningAndTheoremGF
 
-/-- Independent `p`-thinning of a homogeneous Poisson random measure of rate `α` produces a
-Poisson configuration law whose generating functional and void probabilities satisfy
-`G(f) = exp(-∫ (1 - f(u)) α p(u) dν(u))` and `V(B) = exp(-∫_B α p(u) dν(u))`. -/
-theorem generatingFunctional_independentThinning_poisson {Ω S : Type*} [MeasurableSpace Ω]
-    [MetricSpace S] [ProperSpace S] [MeasurableSpace S] [BorelSpace S] {P : Measure Ω}
-    {ν : Measure S} [IsLocallyFiniteMeasure ν] [NullSingletonClass ν]
-    (α : ℝ≥0) {M : Ω → Measure (S × ℝ)}
+/-- Independent `p`-thinning of a homogeneous Poisson random measure of rate `α` on a Polish
+metric Borel space with boundedly finite `ν` produces a Poisson configuration law whose generating
+functional and void probabilities satisfy `G(f) = exp(-∫ (1 - f(u)) α p(u) dν(u))` and
+`V(B) = exp(-∫_B α p(u) dν(u))`. -/
+theorem generatingFunctional_independentThinning_poisson_of_isBounded_lt_top {Ω S : Type*}
+    [MeasurableSpace Ω] [MetricSpace S] [PolishSpace S] [MeasurableSpace S] [BorelSpace S]
+    {P : Measure Ω} {ν : Measure S} (hν_bdd : ∀ B, IsBounded B → ν B < ⊤)
+    [NullSingletonClass ν] (α : ℝ≥0) {M : Ω → Measure (S × ℝ)}
     (hM : IsPoissonRandomMeasure P M ((α • ν).prod ((volume : Measure ℝ).restrict (Icc 0 1))))
     {p : S → ℝ} (hp : Measurable p) (hp0 : ∀ u, 0 ≤ p u) (hp1 : ∀ u, p u ≤ 1) :
     let Nacc : Ω → Measure S := fun ω ↦ ((M ω).restrict {q : S × ℝ | q.2 ≤ p q.1}).map Prod.fst
@@ -882,31 +872,77 @@ theorem generatingFunctional_independentThinning_poisson {Ω S : Type*} [Measura
         (α : ℝ≥0∞) (ENNReal.measurable_ofReal.comp hp)]
   have hNacc_prm : IsPoissonRandomMeasure P Nacc Λ_p := hΛeq ▸ hNacc_prm0
   have hNacc_meas : Measurable Nacc := hNacc_prm.measurable
-  have hΛ_lf : IsLocallyFiniteMeasure Λ_p := hΛeq ▸
-    isLocallyFiniteMeasure_withDensity_le_smul ν α (fun u ↦ ENNReal.ofReal_le_one.mpr (hp1 u))
+  have hΛ_bdd : ∀ B, IsBounded B → Λ_p B < ⊤ := fun B hBb ↦ by
+    have hle : Λ_p B ≤ (α • ν) B := by
+      rw [← hΛeq]
+      exact (withDensity_mono (ae_of_all _ fun u ↦ ENNReal.ofReal_le_one.mpr (hp1 u)) B).trans_eq
+        (by rw [show (fun _ : S ↦ (1 : ℝ≥0∞)) = 1 from rfl, withDensity_one])
+    exact hle.trans_lt (by
+      rw [smul_apply, ENNReal.smul_def, smul_eq_mul]
+      exact ENNReal.mul_lt_top ENNReal.coe_lt_top (hν_bdd B hBb))
+  have hΛ_sf : SigmaFinite Λ_p := sigmaFinite_of_isBounded_lt_top hΛ_bdd
   have hΛ_null : NullSingletonClass Λ_p := nullSingletonClass_withDensity_local ν _
+  have hmeas_of : Measurable (PointConfig.ofMeasure : Measure S → PointConfig S) :=
+    measurable_ofMeasure_of_polish
   have hae_map : ∀ᵐ μ ∂(P.map Nacc), PointConfig.toMeasure (PointConfig.ofMeasure μ) = μ := by
     rw [hNacc_prm.map_eq_poissonLaw]
-    filter_upwards [ae_isSimpleLocallyFiniteIntegerValued_poissonLaw Λ_p] with μ ⟨hlf, hint, hs⟩
-    have : IsLocallyFiniteMeasure μ := hlf
-    exact PointConfig.toMeasure_ofMeasure hint hs
+    filter_upwards [ae_isSimpleBoundedFiniteIntegerValued_poissonLaw Λ_p hΛ_bdd] with μ
+      ⟨hbdd, hint, hs⟩
+    exact toMeasure_ofMeasure_of_isBounded_lt_top hbdd hint hs
   have hae_ω : ∀ᵐ ω ∂P, PointConfig.toMeasure (PointConfig.ofMeasure (Nacc ω)) = Nacc ω :=
     ae_of_ae_map hNacc_meas.aemeasurable hae_map
   have hP_X : IsPoissonRandomMeasure P_X PointConfig.toMeasure Λ_p :=
     (hNacc_prm.congr (PointConfig.measurable_toMeasure.comp
-      (PointConfig.measurable_ofMeasure.comp hNacc_meas))
+      (hmeas_of.comp hNacc_meas))
       (hae_ω.mono fun _ h ↦ h.symm)).of_identDistrib
       PointConfig.measurable_toMeasure
-      ⟨(PointConfig.measurable_toMeasure.comp
-        (PointConfig.measurable_ofMeasure.comp hNacc_meas)).aemeasurable,
+      ⟨(PointConfig.measurable_toMeasure.comp (hmeas_of.comp hNacc_meas)).aemeasurable,
         PointConfig.measurable_toMeasure.aemeasurable, by
           dsimp only [P_X]
           rw [Measure.map_map PointConfig.measurable_toMeasure
-            (PointConfig.measurable_ofMeasure.comp hNacc_meas)]⟩
+            (hmeas_of.comp hNacc_meas)]⟩
   have hdens_meas : Measurable fun u ↦ (α : ℝ≥0∞) * ENNReal.ofReal (p u) :=
     measurable_const.mul (ENNReal.measurable_ofReal.comp hp)
   exact ⟨hP_X, fun f hf hf01 ↦ generatingFunctional_poisson_withDensity hdens_meas hP_X hf hf01,
     fun B hB ↦ voidProbConfig_poisson_withDensity hP_X hB⟩
+
+/-- Independent `p`-thinning of a homogeneous Poisson random measure of rate `α` produces a
+Poisson configuration law whose generating functional and void probabilities satisfy
+`G(f) = exp(-∫ (1 - f(u)) α p(u) dν(u))` and `V(B) = exp(-∫_B α p(u) dν(u))`. -/
+theorem generatingFunctional_independentThinning_poisson {Ω S : Type*} [MeasurableSpace Ω]
+    [MetricSpace S] [ProperSpace S] [MeasurableSpace S] [BorelSpace S] {P : Measure Ω}
+    {ν : Measure S} [IsLocallyFiniteMeasure ν] [NullSingletonClass ν]
+    (α : ℝ≥0) {M : Ω → Measure (S × ℝ)}
+    (hM : IsPoissonRandomMeasure P M ((α • ν).prod ((volume : Measure ℝ).restrict (Icc 0 1))))
+    {p : S → ℝ} (hp : Measurable p) (hp0 : ∀ u, 0 ≤ p u) (hp1 : ∀ u, p u ≤ 1) :
+    let Nacc : Ω → Measure S := fun ω ↦ ((M ω).restrict {q : S × ℝ | q.2 ≤ p q.1}).map Prod.fst
+    let P_X : Measure (PointConfig S) := P.map (PointConfig.ofMeasure ∘ Nacc)
+    let Λ_p : Measure S := ν.withDensity (fun u ↦ (α : ℝ≥0∞) * ENNReal.ofReal (p u))
+    IsPoissonRandomMeasure P_X PointConfig.toMeasure Λ_p ∧
+      (∀ f : S → ℝ, Measurable f → (∀ x, 0 ≤ f x ∧ f x ≤ 1) →
+        generatingFunctional P_X f =
+          expNegENNReal (∫⁻ u, ENNReal.ofReal (1 - f u) * ((α : ℝ≥0∞) * ENNReal.ofReal (p u))
+            ∂ν)) ∧
+      (∀ B : Set S, MeasurableSet B →
+        voidProbConfig P_X B =
+          expNegENNReal (∫⁻ u in B, (α : ℝ≥0∞) * ENNReal.ofReal (p u) ∂ν)) :=
+  generatingFunctional_independentThinning_poisson_of_isBounded_lt_top
+    (isBounded_lt_top_of_isLocallyFinite ν) α hM hp hp0 hp1
+
+/-- Void probability evaluation for independent `p`-thinning of a homogeneous Poisson random
+measure of rate `α` on a Polish metric Borel space with boundedly finite `ν`. -/
+theorem voidProbConfig_independentThinning_poisson_of_isBounded_lt_top {Ω S : Type*}
+    [MeasurableSpace Ω] [MetricSpace S] [PolishSpace S] [MeasurableSpace S] [BorelSpace S]
+    {P : Measure Ω} {ν : Measure S} (hν_bdd : ∀ B, IsBounded B → ν B < ⊤)
+    [NullSingletonClass ν] (α : ℝ≥0) {M : Ω → Measure (S × ℝ)}
+    (hM : IsPoissonRandomMeasure P M ((α • ν).prod ((volume : Measure ℝ).restrict (Icc 0 1))))
+    {p : S → ℝ} (hp : Measurable p) (hp0 : ∀ u, 0 ≤ p u) (hp1 : ∀ u, p u ≤ 1)
+    {B : Set S} (hB : MeasurableSet B) :
+    voidProbConfig (P.map (PointConfig.ofMeasure ∘ fun ω ↦
+        ((M ω).restrict {q : S × ℝ | q.2 ≤ p q.1}).map Prod.fst)) B =
+      expNegENNReal (∫⁻ u in B, (α : ℝ≥0∞) * ENNReal.ofReal (p u) ∂ν) :=
+  (generatingFunctional_independentThinning_poisson_of_isBounded_lt_top hν_bdd α hM hp hp0
+    hp1).2.2 B hB
 
 /-- Void probability evaluation for independent `p`-thinning of a homogeneous Poisson random
 measure of rate `α`. -/
@@ -1053,31 +1089,36 @@ theorem measurable_hardCorePairPotential {S : Type*} [PseudoMetricSpace S]
 
 /-- Finite-volume hard-core Gibbs measure on `[0, 1] ⊆ ℝ` with activity `1`, inverse
 temperature `1`, hard-core radius `R = 2`, and empty boundary condition. -/
-def hardCoreGibbsMeasure_Icc : Measure (PointConfig ℝ) :=
+def hardCoreGibbsMeasureIcc : Measure (PointConfig ℝ) :=
   gibbsSpecMeasure (volume : Measure ℝ) (hardCorePairPotential (S := ℝ) 2) 1 1 (Icc 0 1)
     PointConfig.empty
 
-/-- Defining equation for `hardCoreGibbsMeasure_Icc`. -/
-theorem hardCoreGibbsMeasure_Icc_def : hardCoreGibbsMeasure_Icc =
+/-- Defining equation for `hardCoreGibbsMeasureIcc`. -/
+theorem hardCoreGibbsMeasureIcc_def : hardCoreGibbsMeasureIcc =
     gibbsSpecMeasure (volume : Measure ℝ) (hardCorePairPotential (S := ℝ) 2) 1 1 (Icc 0 1)
       PointConfig.empty := (rfl)
 
-/-- `hardCoreGibbsMeasure_Icc` is a probability measure. -/
-instance instIsProbabilityMeasureHardCoreGibbsMeasure_Icc :
-    IsProbabilityMeasure hardCoreGibbsMeasure_Icc := by
+/-- Alias for `hardCoreGibbsMeasureIcc_def`. -/
+theorem hardCoreGibbsMeasure_Icc_def : hardCoreGibbsMeasureIcc =
+    gibbsSpecMeasure (volume : Measure ℝ) (hardCorePairPotential (S := ℝ) 2) 1 1 (Icc 0 1)
+      PointConfig.empty := (rfl)
+
+/-- `hardCoreGibbsMeasureIcc` is a probability measure. -/
+scoped instance instIsProbabilityMeasureHardCoreGibbsMeasureIcc :
+    IsProbabilityMeasure hardCoreGibbsMeasureIcc := by
   rw [hardCoreGibbsMeasure_Icc_def]
   exact isProbabilityMeasure_gibbsSpecMeasure (volume : Measure ℝ)
     (measurable_hardCorePairPotential (S := ℝ) 2) 1 1 measurableSet_Icc
     (by simp [Real.volume_Icc]) PointConfig.empty
 
-/-- `hardCoreGibbsMeasure_Icc` satisfies `SatisfiesGeneralGNZ` with locally stable (`α = 1`)
+/-- `hardCoreGibbsMeasureIcc` satisfies `SatisfiesGeneralGNZ` with locally stable (`α = 1`)
 and repulsive hard-core conditional intensity. -/
 theorem satisfiesGeneralGNZ_hardCoreGibbsMeasure_Icc :
     let B : Set ℝ := Icc 0 1
     let lam_hc : ℝ → PointConfig ℝ → ℝ≥0∞ := fun u ω ↦
       B.indicator (fun _ ↦ (1 : ℝ≥0∞)) u *
         insertionBoltzmannFactor (hardCorePairPotential 2) 1 u ω
-    SatisfiesGeneralGNZ (volume : Measure ℝ) lam_hc hardCoreGibbsMeasure_Icc ∧
+    SatisfiesGeneralGNZ (volume : Measure ℝ) lam_hc hardCoreGibbsMeasureIcc ∧
       IsLocallyStable lam_hc 1 ∧ IsRepulsive lam_hc := by
   intro B lam_hc
   have hgnz0 := satisfiesGNZ_gibbsSpecMeasure (volume : Measure ℝ)
@@ -1086,7 +1127,7 @@ theorem satisfiesGeneralGNZ_hardCoreGibbsMeasure_Icc :
     1 1 (Λ := B) measurableSet_Icc (by simp [B, Real.volume_Icc]) PointConfig.empty
   simp only [PointConfig.empty_window, insertionBoltzmannFactor_empty] at hgnz0
   have hgnz1 := satisfiesGNZ_iff_satisfiesGeneralGNZ.mp hgnz0
-  have hgnz : SatisfiesGeneralGNZ (volume : Measure ℝ) lam_hc hardCoreGibbsMeasure_Icc := by
+  have hgnz : SatisfiesGeneralGNZ (volume : Measure ℝ) lam_hc hardCoreGibbsMeasureIcc := by
     refine satisfiesGeneralGNZ_iff.mpr ⟨inferInstance, fun h hh ↦ ?_⟩
     rw [hardCoreGibbsMeasure_Icc_def, hgnz1.lintegral_tsum_eq hh,
       show ((volume.restrict B).withDensity fun _ : ℝ ↦ (1 : ℝ≥0∞)) = volume.restrict B from
@@ -1159,11 +1200,11 @@ private lemma windowBoltzmannWeight_hardCore_Icc_tuple {m : ℕ} {t : Fin m → 
       exact (show (⊤ : ℝ≥0∞) = (2 : ℝ≥0∞)⁻¹ * ⊤ by simp) ▸
         mul_le_mul_right hle (2 : ℝ≥0∞)⁻¹
 
-/-- Exact generating-functional evaluation for `hardCoreGibbsMeasure_Icc` on indicator tests
+/-- Exact generating-functional evaluation for `hardCoreGibbsMeasureIcc` on indicator tests
 `f(x) = 1 - c · 1_{[0,1]}(x)` (`0 ≤ c ≤ 1`): `G(f) = 1 - c / 2` (so `V([0, 1]) = 1/2` and
 `G(1 - (1/2) 1_{[0,1]}) = 3/4`). -/
 theorem hardCoreGibbsMeasure_Icc_generatingFunctional {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) :
-    generatingFunctional hardCoreGibbsMeasure_Icc
+    generatingFunctional hardCoreGibbsMeasureIcc
         (fun x : ℝ ↦ 1 - (Icc (0 : ℝ) 1).indicator (fun _ ↦ c) x) =
       ENNReal.ofReal (1 - c / 2) := by
   let B : Set ℝ := Icc 0 1
@@ -1186,9 +1227,9 @@ theorem hardCoreGibbsMeasure_Icc_generatingFunctional {c : ℝ} (hc0 : 0 ≤ c) 
         hf_supp).symm
     rw [heq]; exact Measure.measurable_expNeg_lintegral PointConfig.measurable_toMeasure
       (measurable_genFunLogNeg hf_meas)
-  have hlhs_eq : generatingFunctional hardCoreGibbsMeasure_Icc f =
-      ∫⁻ ω, G ω ∂hardCoreGibbsMeasure_Icc :=
-    generatingFunctional_eq_lintegral_prod hardCoreGibbsMeasure_Icc hf_test
+  have hlhs_eq : generatingFunctional hardCoreGibbsMeasureIcc f =
+      ∫⁻ ω, G ω ∂hardCoreGibbsMeasureIcc :=
+    generatingFunctional_eq_lintegral_prod hardCoreGibbsMeasureIcc hf_test
   have h1 : (volume : Measure ℝ).withDensity (fun _ ↦ (1 : ℝ≥0∞)) = volume := withDensity_one
   have : IsLocallyFiniteMeasure ((volume : Measure ℝ).withDensity (fun _ ↦ (1 : ℝ≥0∞))) := by
     rw [h1]; infer_instance
@@ -1381,18 +1422,18 @@ theorem hardCoreGibbsMeasure_Icc_generatingFunctional {c : ℝ} (hc0 : 0 ≤ c) 
               one_div], ← ENNReal.ofReal_mul (by norm_num)]
           congr 1; ring
 
-/-- Void probability `V([0, 1]) = 1 / 2` for `hardCoreGibbsMeasure_Icc`. -/
+/-- Void probability `V([0, 1]) = 1 / 2` for `hardCoreGibbsMeasureIcc`. -/
 theorem hardCoreGibbsMeasure_Icc_voidProb :
-    voidProbConfig hardCoreGibbsMeasure_Icc (Icc 0 1) = (1 / 2 : ℝ≥0∞) := by
-  rw [voidProbConfig_eq_generatingFunctional hardCoreGibbsMeasure_Icc measurableSet_Icc]
+    voidProbConfig hardCoreGibbsMeasureIcc (Icc 0 1) = (1 / 2 : ℝ≥0∞) := by
+  rw [voidProbConfig_eq_generatingFunctional hardCoreGibbsMeasureIcc measurableSet_Icc]
   have h1 := hardCoreGibbsMeasure_Icc_generatingFunctional (c := 1) zero_le_one le_rfl
   rw [show (fun x : ℝ ↦ 1 - (Icc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ)) x) =
-    (fun x : ℝ ↦ 1 - (Icc (0 : ℝ) 1).indicator (1 : ℝ → ℝ) x) from rfl] at h1
+      (fun x : ℝ ↦ 1 - (Icc (0 : ℝ) 1).indicator (1 : ℝ → ℝ) x) from rfl] at h1
   rw [h1, show (1 - (1 : ℝ) / 2) = 1 / 2 by norm_num, ENNReal.ofReal_div_of_pos zero_lt_two,
     ENNReal.ofReal_one, ENNReal.ofReal_ofNat]
 
 /-- **Counterexample for locally stable non-Poisson Gibbs generating functionals**:
-`hardCoreGibbsMeasure_Icc` satisfies `SatisfiesGeneralGNZ` with locally stable (`α = 1`) and
+`hardCoreGibbsMeasureIcc` satisfies `SatisfiesGeneralGNZ` with locally stable (`α = 1`) and
 repulsive conditional intensity, yet there is no function `q : ℝ → ℝ≥0∞` satisfying
 `G(f) = exp(-∫ (1 - f(u)) q(u) du)` for all `f ∈ V(ℝ)` (at `f = 1 - 1_{[0,1]}` vs
 `f = 1 - (1/2) 1_{[0,1]}`, `(3/4)^2 ≠ 1/2`). -/
@@ -1401,10 +1442,10 @@ theorem hardCoreGibbsMeasure_Icc_counterexample_thmGF :
     let lam_hc : ℝ → PointConfig ℝ → ℝ≥0∞ := fun u ω ↦
       B.indicator (fun _ ↦ (1 : ℝ≥0∞)) u *
         insertionBoltzmannFactor (hardCorePairPotential 2) 1 u ω
-    SatisfiesGeneralGNZ (volume : Measure ℝ) lam_hc hardCoreGibbsMeasure_Icc ∧
+    SatisfiesGeneralGNZ (volume : Measure ℝ) lam_hc hardCoreGibbsMeasureIcc ∧
       IsLocallyStable lam_hc 1 ∧ IsRepulsive lam_hc ∧
       ¬ ∃ q : ℝ → ℝ≥0∞, ∀ f : ℝ → ℝ, IsGenFunTest f →
-        generatingFunctional hardCoreGibbsMeasure_Icc f =
+        generatingFunctional hardCoreGibbsMeasureIcc f =
           expNegENNReal (∫⁻ u, ENNReal.ofReal (1 - f u) * q u ∂volume) := by
   intro B lam_hc
   refine ⟨satisfiesGeneralGNZ_hardCoreGibbsMeasure_Icc.1,
@@ -1418,13 +1459,12 @@ theorem hardCoreGibbsMeasure_Icc_counterexample_thmGF :
     refine isGenFunTest_iff.mpr ⟨measurable_const.sub (measurable_const.indicator hBm), fun x ↦ ?_,
       hBb.subset fun x hx ↦ ?_⟩
     · by_cases hx : x ∈ B <;> simp [hx]; norm_num
-    · by_contra hnx
-      simp only [Function.mem_support, ne_eq, sub_sub_cancel] at hx
+    · by_contra hnx; simp only [Function.mem_support, ne_eq, sub_sub_cancel] at hx
       exact hx (indicator_of_notMem hnx _)
   have hhalf := hq (fun x ↦ 1 - B.indicator (fun _ ↦ (1 / 2 : ℝ)) x) hhalf_test
-  rw [← voidProbConfig_eq_generatingFunctional hardCoreGibbsMeasure_Icc hBm,
+  rw [← voidProbConfig_eq_generatingFunctional hardCoreGibbsMeasureIcc hBm,
     hardCoreGibbsMeasure_Icc_voidProb] at h1
-  have hval_half : generatingFunctional hardCoreGibbsMeasure_Icc
+  have hval_half : generatingFunctional hardCoreGibbsMeasureIcc
       (fun x ↦ 1 - B.indicator (fun _ ↦ (1 / 2 : ℝ)) x) = (3 / 4 : ℝ≥0∞) := by
     rw [hardCoreGibbsMeasure_Icc_generatingFunctional (c := 1 / 2) (by norm_num) (by norm_num),
       show (1 - (1 / 2 : ℝ) / 2) = 3 / 4 by norm_num,
@@ -1433,27 +1473,21 @@ theorem hardCoreGibbsMeasure_Icc_counterexample_thmGF :
   rw [hval_half] at hhalf
   set I : ℝ≥0∞ := ∫⁻ u, B.indicator (fun _ ↦ (1 : ℝ≥0∞)) u * q u ∂volume
   have hI1 : expNegENNReal I = (1 / 2 : ℝ≥0∞) := by
-    rw [h1]
-    congr 1; refine lintegral_congr fun u ↦ ?_; by_cases hu : u ∈ B <;> simp [hu]
+    rw [h1]; congr 1; refine lintegral_congr fun u ↦ ?_; by_cases hu : u ∈ B <;> simp [hu]
   have hI2 : expNegENNReal ((1 / 2 : ℝ≥0∞) * I) = (3 / 4 : ℝ≥0∞) := by
     have hmul : (∫⁻ u, ENNReal.ofReal (1 - (1 - B.indicator (fun _ ↦ (1 / 2 : ℝ)) u)) *
         q u ∂volume) = (1 / 2 : ℝ≥0∞) * I := by
       rw [← lintegral_const_mul' (1 / 2 : ℝ≥0∞) _ (by norm_num)]
-      refine lintegral_congr fun u ↦ ?_; by_cases hu : u ∈ B
-      · simp [hu, one_div]
-      · simp [hu]
+      refine lintegral_congr fun u ↦ ?_; by_cases hu : u ∈ B <;> simp [hu, one_div]
     exact hmul ▸ hhalf.symm
   have hsq : (3 / 4 : ℝ≥0∞) ^ 2 = (1 / 2 : ℝ≥0∞) := by
     calc (3 / 4 : ℝ≥0∞) ^ 2
         = expNegENNReal ((1 / 2 : ℝ≥0∞) * I) * expNegENNReal ((1 / 2 : ℝ≥0∞) * I) := by
             rw [hI2, sq]
-      _ = expNegENNReal ((1 / 2 : ℝ≥0∞) * I + (1 / 2 : ℝ≥0∞) * I) :=
-            (expNegENNReal_add _ _).symm
+      _ = expNegENNReal ((1 / 2 : ℝ≥0∞) * I + (1 / 2 : ℝ≥0∞) * I) := (expNegENNReal_add _ _).symm
       _ = expNegENNReal I := by rw [← add_mul, ENNReal.add_halves 1, one_mul]
       _ = (1 / 2 : ℝ≥0∞) := hI1
-  have hsq_real := congrArg ENNReal.toReal hsq
-  norm_num at hsq_real
+  have hsq_real := congrArg ENNReal.toReal hsq; norm_num at hsq_real
 
 end ThinningAndTheoremGF
-
 end Papers.arxiv_2406_07075

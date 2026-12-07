@@ -12,6 +12,7 @@ module
 -/
 
 public import CslibFrontier.Computability.Circuit.Boolean.TC0
+public import «Papers».lipics_mfcs_2024_10.DlogtimeTM
 public import «Papers».lipics_mfcs_2024_10.ThresholdConverse
 
 import Mathlib.Algebra.BigOperators.Fin
@@ -22,7 +23,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Bounded Arithmetic `FO(≤, +, ×, BIT)`, Normal-Form `AC⁰`/`TC⁰` Circuits, and `bcount` Separation
+# Bounded Arithmetic `FO(≤, +, ×, BIT)`, Dlogtime-Uniform `FAC⁰`/`FTC⁰`, and `bcount` Separation
 
 This module formalizes:
 1. Bounded first-order arithmetic terms and formulas `ArithTerm` / `ArithFormula` over
@@ -30,13 +31,14 @@ This module formalizes:
    polynomially bounded inputs or length-bounded inputs belongs to Clote's algebra `A₀`
    (`arithFormula_inA0_alpha`, `arithFormula_inA0_polyBounded`), establishing the `FO`-uniformity
    bridge for Remark 27.
-2. Normal-form constant-depth polynomial-size circuit families `NormalCircuitFam` (Sections 2.2,
-   3.4.1, 3.4.2), both non-uniform (`InNonUniformFAC0`, `InNonUniformFTC0`) and
-   `FO(≤, +, ×, BIT)`-uniform (`InFAC0`, `InFTC0`), together with an explicit slice compiler to
-   `Cslib.Circuits.Circuit` (`NormalCircuitFam.toCslibCircuit`).
+2. Constant-depth polynomial-size layered Boolean circuit families `LayeredCircuitFam`
+   (Sections 2.2, 3.4.1, 3.4.2), both non-uniform (`InNonUniformFAC0`, `InNonUniformFTC0`),
+   Dlogtime-uniform (`IsDlogtimeUniform`, `InFAC0`, `InFTC0` per Definition 6), and
+   `FO(≤, +, ×, BIT)`-uniform (`IsFOUniform`, `InFOUniformFAC0`, `InFOUniformFTC0`), together with
+   an explicit slice compiler to `Cslib.Circuits.Circuit` (`LayeredCircuit.toCslibACCircuit`).
 3. Using `Cslib.Circuits.Boolean.parity_notMem_AC0`, proves unconditionally that `bcount` is not
-   in non-uniform `FAC⁰` (`bcount_not_inNonUniformFAC0`), not in `FAC⁰` (`bcount_not_inFAC0`), and
-   not in `ACDL` (`bcount_not_inACDL`), and hence `× ∉ ACDL` (`mul_not_inACDL`).
+   in non-uniform `FAC⁰` (`bcount_not_inNonUniformFAC0`) and hence not in `FAC⁰`
+   (`bcount_not_inFAC0`).
 -/
 
 public section
@@ -1110,6 +1112,200 @@ structure IsFOUniform {p : ℕ} (F : LayeredCircuitFam p) : Prop where
 
 end LayeredCircuitFam
 
+/-- Query tags for the direct connection language (DCL) of a `LayeredCircuitFam`
+(Definition 6, Section 2.2). -/
+inductive DCLTag : Type
+  | outLt
+  | gate0In
+  | gate0Not
+  | gate0ConstTrue
+  | gateLayerAnd
+  | gateLayerOr
+  | edge
+  deriving DecidableEq, Repr
+
+namespace DCLTag
+
+/-- 3-bit integer encoding `0..6` of a `DCLTag`. -/
+@[expose] def code : DCLTag → ℕ
+  | .outLt => 0
+  | .gate0In => 1
+  | .gate0Not => 2
+  | .gate0ConstTrue => 3
+  | .gateLayerAnd => 4
+  | .gateLayerOr => 5
+  | .edge => 6
+
+theorem code_lt (t : DCLTag) : t.code < 7 := by cases t <;> decide
+
+theorem code_inj {t₁ t₂ : DCLTag} (h : t₁.code = t₂.code) : t₁ = t₂ := by
+  cases t₁ <;> cases t₂ <;> simp_all [code]
+
+end DCLTag
+
+namespace LayeredCircuitFam
+
+/-- Fixed bit-width allocated to the layer index `e` in the DCL input encoding. -/
+@[expose] def dclDepthWidth {p : ℕ} (F : LayeredCircuitFam p) : ℕ :=
+  binLen F.depth + 1
+
+/-- Bit-width allocated to each node/input index `a, b` in the DCL input encoding at `n`. -/
+@[expose] def dclArgWidth {p : ℕ} (F : LayeredCircuitFam p) (n : ℕ) : ℕ :=
+  (F.deg + 1) * (binLen n + 2) + binLen p + 2
+
+/-- Length of the binary `(tag, e, a, b)` suffix after `1^n #` in `dclInput`. -/
+@[expose] def dclInfoLen {p : ℕ} (F : LayeredCircuitFam p) (n : ℕ) : ℕ :=
+  3 + F.dclDepthWidth + 2 * F.dclArgWidth n
+
+theorem lt_two_pow_dclDepthWidth {p : ℕ} (F : LayeredCircuitFam p) {e : ℕ} (he : e ≤ F.depth) :
+    e < 2 ^ F.dclDepthWidth := by
+  calc e ≤ F.depth := he
+    _ < 2 ^ binLen F.depth := lt_two_pow_binLen F.depth
+    _ ≤ 2 ^ (binLen F.depth + 1) := Nat.pow_le_pow_right (by omega) (by omega)
+
+theorem lt_two_pow_dclArgWidth {p : ℕ} (F : LayeredCircuitFam p) {n a : ℕ}
+    (ha : a < (n + 2) ^ F.deg + p * n + 1) :
+    a < 2 ^ F.dclArgWidth n := by
+  have hpow1 : (n + 2) ^ F.deg ≤ 2 ^ (F.deg * (binLen n + 2)) := by
+    have hn2 : n + 2 ≤ 2 ^ (binLen n + 2) := by
+      have hlt := lt_two_pow_binLen n
+      have h2p : 1 ≤ 2 ^ binLen n := Nat.one_le_two_pow
+      rw [pow_add, show (2 ^ 2 : ℕ) = 4 by norm_num]
+      omega
+    have hpow := Nat.pow_le_pow_left hn2 F.deg
+    rw [← pow_mul, mul_comm (binLen n + 2) F.deg] at hpow
+    exact hpow
+  have hpow2 : p * n < 2 ^ (binLen p + binLen n + 1) := by
+    by_cases hp0 : p = 0
+    · rw [hp0]; simp
+    · have hp : p < 2 ^ binLen p := lt_two_pow_binLen p
+      have hn : n < 2 ^ binLen n := lt_two_pow_binLen n
+      have hmul : p * n < 2 ^ binLen p * 2 ^ binLen n :=
+        Nat.mul_lt_mul_of_lt_of_lt hp hn
+      rw [← pow_add] at hmul
+      calc p * n < 2 ^ (binLen p + binLen n) := hmul
+        _ ≤ 2 ^ (binLen p + binLen n + 1) := Nat.pow_le_pow_right (by omega) (by omega)
+  have hsum : a < 2 ^ (F.deg * (binLen n + 2)) + 2 ^ (binLen p + binLen n + 1) := by omega
+  have hexp1 : F.deg * (binLen n + 2) < F.dclArgWidth n := by
+    dsimp [dclArgWidth]; nlinarith
+  have hexp2 : binLen p + binLen n + 1 < F.dclArgWidth n := by
+    dsimp [dclArgWidth]
+    have h1 : binLen n + 2 ≤ (F.deg + 1) * (binLen n + 2) :=
+      Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
+    omega
+  have hp1 : 2 ^ (F.deg * (binLen n + 2)) ≤ 2 ^ (F.dclArgWidth n - 1) :=
+    Nat.pow_le_pow_right (by omega) (by omega)
+  have hp2 : 2 ^ (binLen p + binLen n + 1) ≤ 2 ^ (F.dclArgWidth n - 1) :=
+    Nat.pow_le_pow_right (by omega) (by omega)
+  have hpos : 1 ≤ F.dclArgWidth n := by dsimp [dclArgWidth]; omega
+  calc a < 2 ^ (F.deg * (binLen n + 2)) + 2 ^ (binLen p + binLen n + 1) := hsum
+    _ ≤ 2 ^ (F.dclArgWidth n - 1) + 2 ^ (F.dclArgWidth n - 1) := Nat.add_le_add hp1 hp2
+    _ = 2 ^ F.dclArgWidth n := by
+      have : F.dclArgWidth n = (F.dclArgWidth n - 1) + 1 := by omega
+      conv_rhs => rw [this, pow_succ]
+      omega
+
+/-- Direct connection predicate `DCL(F)` evaluated on `(n, tag, e, a, b)` (Definition 6). -/
+@[expose] def dclPred {p : ℕ} (F : LayeredCircuitFam p) (n : ℕ) (tag : DCLTag)
+    (e a b : ℕ) : Bool :=
+  match tag with
+  | .outLt => decide (a < (F.circ n).width ∧ a < (F.circ n).outWidth)
+  | .gate0In =>
+      if h : a < (F.circ n).width then
+        decide (b < p * n ∧ (F.circ n).gate0 ⟨a, h⟩ = .input b)
+      else false
+  | .gate0Not =>
+      if h : a < (F.circ n).width then
+        decide (b < p * n ∧ (F.circ n).gate0 ⟨a, h⟩ = .not b)
+      else false
+  | .gate0ConstTrue =>
+      if h : a < (F.circ n).width then
+        decide ((F.circ n).gate0 ⟨a, h⟩ = .const true)
+      else false
+  | .gateLayerAnd =>
+      if he : e < F.depth then
+        if ha : a < (F.circ n).width then
+          decide ((F.circ n).gateLayer ⟨e, (F.hdepth n).symm ▸ he⟩ ⟨a, ha⟩ = .and)
+        else false
+      else false
+  | .gateLayerOr =>
+      if he : e < F.depth then
+        if ha : a < (F.circ n).width then
+          decide ((F.circ n).gateLayer ⟨e, (F.hdepth n).symm ▸ he⟩ ⟨a, ha⟩ = .or)
+        else false
+      else false
+  | .edge =>
+      if he : e < F.depth then
+        if ha : a < (F.circ n).width then
+          if hb : b < (F.circ n).width then
+            (F.circ n).edge ⟨e, (F.hdepth n).symm ▸ he⟩ ⟨a, ha⟩ ⟨b, hb⟩
+          else false
+        else false
+      else false
+
+/-- Input tape encoding `(1^n, tag, e, a, b)` for a random-access TM deciding the direct
+connection language of `F`: `1^n` on `0..n-1`, `.sep` (`#`) at `n`, followed by LSB-first
+binary blocks for `tag` (`3` bits), `e` (`dclDepthWidth` bits), `a` (`dclArgWidth n` bits),
+and `b` (`dclArgWidth n` bits), with `.blank` everywhere else. -/
+@[expose] def dclInput {p : ℕ} (F : LayeredCircuitFam p) (n : ℕ) (tag : DCLTag)
+    (e a b : ℕ) (addr : ℕ) : RATMSym :=
+  if addr < n then .one
+  else if addr = n then .sep
+  else
+    let off := addr - (n + 1)
+    let wE := F.dclDepthWidth
+    let wA := F.dclArgWidth n
+    if off < 3 then
+      if bitOf tag.code off = 1 then .one else .zero
+    else if off < 3 + wE then
+      if bitOf e (off - 3) = 1 then .one else .zero
+    else if off < 3 + wE + wA then
+      if bitOf a (off - (3 + wE)) = 1 then .one else .zero
+    else if off < 3 + wE + 2 * wA then
+      if bitOf b (off - (3 + wE + wA)) = 1 then .one else .zero
+    else .blank
+
+theorem dclInput_ne_blank_iff {p : ℕ} (F : LayeredCircuitFam p) (n : ℕ) (tag : DCLTag)
+    (e a b addr : ℕ) :
+    F.dclInput n tag e a b addr ≠ .blank ↔ addr < n + 1 + F.dclInfoLen n := by
+  rcases F with ⟨depth, deg, circ, hdepth, hwidth⟩
+  dsimp only [dclInput, dclInfoLen]
+  split_ifs <;> simp <;> omega
+
+theorem dclInput_eq_sep_iff {p : ℕ} (F : LayeredCircuitFam p) (n : ℕ) (tag : DCLTag)
+    (e a b addr : ℕ) :
+    F.dclInput n tag e a b addr = .sep ↔ addr = n := by
+  rcases F with ⟨depth, deg, circ, hdepth, hwidth⟩
+  dsimp only [dclInput]
+  split_ifs <;> simp <;> omega
+
+/-- Valid query indices `(e, a, b)` for `dclPred F n tag e a b`: `a` is a gate index
+`< (F.circ n).width`, `e < F.depth` for internal-layer queries, `b < p * n` for layer-0 input
+queries, `b < (F.circ n).width` for edge queries, and `b = 0` for unary queries. Matches the
+finite domain of `IsFOUniform`. -/
+@[expose] def dclValid {p : ℕ} (F : LayeredCircuitFam p) (n : ℕ) (tag : DCLTag)
+    (e a b : ℕ) : Prop :=
+  match tag with
+  | .outLt => a < (F.circ n).width ∧ b = 0
+  | .gate0In => a < (F.circ n).width ∧ b < p * n
+  | .gate0Not => a < (F.circ n).width ∧ b < p * n
+  | .gate0ConstTrue => a < (F.circ n).width ∧ b = 0
+  | .gateLayerAnd => e < F.depth ∧ a < (F.circ n).width ∧ b = 0
+  | .gateLayerOr => e < F.depth ∧ a < (F.circ n).width ∧ b = 0
+  | .edge => e < F.depth ∧ a < (F.circ n).width ∧ b < (F.circ n).width
+
+/-- Dlogtime-uniformity (Section 2.2, Definition 6): there exists a deterministic random-access
+Turing machine deciding the direct connection language `dclPred F` on `dclInput F n tag e a b`
+in time `c * (binLen n + 1)` uniformly over all `n`, `tag`, and valid query indices
+`F.dclValid n tag e a b`. -/
+@[expose] def IsDlogtimeUniform {p : ℕ} (F : LayeredCircuitFam p) : Prop :=
+  ∃ (k : ℕ) (M : RandomAccessTM k) (c : ℕ),
+    ∀ (n : ℕ) (tag : DCLTag) (e a b : ℕ),
+      F.dclValid n tag e a b →
+      M.DecidesIn (F.dclInput n tag e a b) (c * (binLen n + 1)) (F.dclPred n tag e a b)
+
+end LayeredCircuitFam
+
 /-- Non-uniform `FAC⁰`: functions computed by polynomial-size, constant-depth `AC⁰` circuit
 families (Section 3.4.1). -/
 @[expose] def InNonUniformFAC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) : Prop :=
@@ -1120,12 +1316,22 @@ families with `MAJ` gates (Section 3.4.2). -/
 @[expose] def InNonUniformFTC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) : Prop :=
   ∃ F : LayeredCircuitFam p, F.Computes f
 
-/-- `FO(≤, +, ×, BIT)`-uniform (= Dlogtime-uniform) `FAC⁰` (Section 2.2). -/
+/-- Dlogtime-uniform `FAC⁰` (Section 2.2, Definition 6). -/
 @[expose] def InFAC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) : Prop :=
+  ∃ F : LayeredCircuitFam p, F.IsPureAC ∧ F.IsDlogtimeUniform ∧ F.Computes f
+
+/-- Dlogtime-uniform `FTC⁰` (Section 2.2, Definition 6). -/
+@[expose] def InFTC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) : Prop :=
+  ∃ F : LayeredCircuitFam p, F.IsDlogtimeUniform ∧ F.Computes f
+
+/-- `FO(≤, +, ×, BIT)`-uniform `FAC⁰` (shown equivalent to `InFAC0` by
+Barrington–Immerman–Straubing 1990). -/
+@[expose] def InFOUniformFAC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) : Prop :=
   ∃ F : LayeredCircuitFam p, F.IsPureAC ∧ F.IsFOUniform ∧ F.Computes f
 
-/-- `FO(≤, +, ×, BIT)`-uniform (= Dlogtime-uniform) `FTC⁰` (Section 2.2). -/
-@[expose] def InFTC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) : Prop :=
+/-- `FO(≤, +, ×, BIT)`-uniform `FTC⁰` (shown equivalent to `InFTC0` by
+Barrington–Immerman–Straubing 1990). -/
+@[expose] def InFOUniformFTC0 {p : ℕ} (f : (Fin p → ℕ) → ℕ) : Prop :=
   ∃ F : LayeredCircuitFam p, F.IsFOUniform ∧ F.Computes f
 
 theorem inNonUniformFAC0_of_inFAC0 {p : ℕ} {f : (Fin p → ℕ) → ℕ} (hf : InFAC0 f) :
@@ -1137,6 +1343,18 @@ theorem inNonUniformFTC0_of_inFTC0 {p : ℕ} {f : (Fin p → ℕ) → ℕ} (hf :
   let ⟨F, _, hC⟩ := hf; ⟨F, hC⟩
 
 theorem inFTC0_of_inFAC0 {p : ℕ} {f : (Fin p → ℕ) → ℕ} (hf : InFAC0 f) : InFTC0 f :=
+  let ⟨F, _, hU, hC⟩ := hf; ⟨F, hU, hC⟩
+
+theorem inNonUniformFAC0_of_inFOUniformFAC0 {p : ℕ} {f : (Fin p → ℕ) → ℕ}
+    (hf : InFOUniformFAC0 f) : InNonUniformFAC0 f :=
+  let ⟨F, hAC, _, hC⟩ := hf; ⟨F, hAC, hC⟩
+
+theorem inNonUniformFTC0_of_inFOUniformFTC0 {p : ℕ} {f : (Fin p → ℕ) → ℕ}
+    (hf : InFOUniformFTC0 f) : InNonUniformFTC0 f :=
+  let ⟨F, _, hC⟩ := hf; ⟨F, hC⟩
+
+theorem inFOUniformFTC0_of_inFOUniformFAC0 {p : ℕ} {f : (Fin p → ℕ) → ℕ}
+    (hf : InFOUniformFAC0 f) : InFOUniformFTC0 f :=
   let ⟨F, _, hU, hC⟩ := hf; ⟨F, hU, hC⟩
 
 theorem inNonUniformFTC0_of_inNonUniformFAC0 {p : ℕ} {f : (Fin p → ℕ) → ℕ}

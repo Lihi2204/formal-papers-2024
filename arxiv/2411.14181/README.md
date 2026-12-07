@@ -1,5 +1,7 @@
 # Average Sizes of Mixed Character Sums (`arXiv:2411.14181`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Victor Y. Wang and Max Wenqiang Xu, *Average sizes of mixed character
 sums* (`arXiv:2411.14181`, DOI `10.1017/prm.2026.10123`,
 `main.tex`).
@@ -9,7 +11,7 @@ sums* (`arXiv:2411.14181`, DOI `10.1017/prm.2026.10123`,
 - **Title**: *Average sizes of mixed character sums*
 - **Author(s)**: Victor Y. Wang, Max Wenqiang Xu
 - **Copyright**: Copyright © 2026 Victor Y. Wang, Max Wenqiang Xu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.14181 (`arXiv:2411.14181`); DOI: https://doi.org/10.1017/prm.2026.10123; Cambridge University Press Mathematics
+- **Source**: https://arxiv.org/abs/2411.14181 (`arXiv:2411.14181v3`); DOI: https://doi.org/10.1017/prm.2026.10123; Cambridge University Press Mathematics
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

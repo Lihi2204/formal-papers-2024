@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhengyang Tang, Shuqiang Zhu, "On the
    Nonexistence of Centered Co-Circular Central Configurations With Three Unequal masses",
-   arXiv:2407.04702 (v1), https://arxiv.org/abs/2407.04702v1. Original paper copyright (c) 2024
+   arXiv:2407.04702 (v2), https://arxiv.org/abs/2407.04702v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 Dihedral group $D_n$ action $(P, S)$ on mass vectors and $(\mathcal{P}, \mathcal{S})$ on
 $\mathcal{K}_0$, invariance of `powerLawPotential` and `IsCenteredCocircularCC`, and the
 symmetric inverse-distance matrix $H_\theta$ with its quadratic-form identity for
-`arXiv:2407.04702v1`.
+`arXiv:2407.04702v2`.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ symmetric inverse-distance matrix $H_\theta$ with its quadratic-form identity fo
 
 ## Source correspondence
 
-From `n+3_20241009.tex` (`arXiv:2407.04702v1`):
+From `n+3_20241009.tex` (`arXiv:2407.04702v2`):
 - Section `\label{sec:basic}` (L161–220): matrix group $D_n$ action $(P, S, \mathcal{P},
   \mathcal{S})$ and quadratic form $H_{\mathbf{m}}(x)$.
 

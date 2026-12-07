@@ -10,9 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Computability.RE
+public import Papers.arxiv_2409_12867.GeneralRCFSentenceDefs
 public import Papers.arxiv_2409_12867.RCFSentence
 
 import Mathlib.Computability.Primrec.List
+import Papers.arxiv_2409_12867.GeneralRCFEncode
+import Papers.arxiv_2409_12867.GeneralRCFSentence
 
 /-!
 # Decidability of Zariski Density on the Unit Torus (`arXiv:2409.12867v1`, Proposition 3.3)
@@ -21,7 +25,10 @@ This module proves primitive recursiveness of the Gödel encodings of `zariskiDe
 `zariskiDenseRCFSentenceCoordFree`, and `zariskiDenseRCFSentenceComponents`, and applies Tarski's
 decidability theorem (`FirstOrder.OrderedRing.computablePred_realize_real_of_computable_encode`) to
 obtain `ComputablePred` and total computable Boolean decision procedures (`Computable dec`) for
-Zariski density of `V ∩ 𝕊₁^n` in `V` over `ℚ(i)`-presentations under standard Lean axioms.
+Zariski density of `V ∩ 𝕊₁^n` in `V` over `ℚ(i)`-presentations under standard Lean axioms,
+culminating in the unrestricted general decision procedure
+`exists_computable_decider_zariskiDenseIn` (`rePred_negWitness`, `rePred_posWitness`, and
+`computablePred_zariskiDenseIn`).
 -/
 
 public section
@@ -174,15 +181,15 @@ private lemma encode_rZeroTerm {k : ℕ} : encodeTerm (rZeroTerm (k := k)) = zer
 private lemma encode_rOneTerm {k : ℕ} : encodeTerm (rOneTerm (k := k)) = oneC := by
   rw [rOneTerm_def, encodeTerm_func, List.ofFn_zero, oneC]
 
-private lemma encode_rNegTerm {k : ℕ} (t : L_oring.Term (Empty ⊕ Fin k)) :
+private lemma encode_rNegTerm {k : ℕ} (t : lOring.Term (Empty ⊕ Fin k)) :
     encodeTerm (rNegTerm t) = negC (encodeTerm t) := by
   rw [rNegTerm_def, encodeTerm_func, negC]; simp
 
-private lemma encode_rAddTerm {k : ℕ} (t₁ t₂ : L_oring.Term (Empty ⊕ Fin k)) :
+private lemma encode_rAddTerm {k : ℕ} (t₁ t₂ : lOring.Term (Empty ⊕ Fin k)) :
     encodeTerm (rAddTerm t₁ t₂) = addC (encodeTerm t₁) (encodeTerm t₂) := by
   rw [rAddTerm_def, encodeTerm_func, addC]; simp
 
-private lemma encode_rMulTerm {k : ℕ} (t₁ t₂ : L_oring.Term (Empty ⊕ Fin k)) :
+private lemma encode_rMulTerm {k : ℕ} (t₁ t₂ : lOring.Term (Empty ⊕ Fin k)) :
     encodeTerm (rMulTerm t₁ t₂) = mulC (encodeTerm t₁) (encodeTerm t₂) := by
   rw [rMulTerm_def, encodeTerm_func, mulC]; simp
 
@@ -204,20 +211,20 @@ private lemma encode_rIntTerm {k : ℕ} (z : ℤ) :
   | ofNat n => rw [rIntTerm_ofNat, intC, encode_rNatTerm]
   | negSucc n => rw [rIntTerm_negSucc, intC, encode_rNegTerm, encode_rNatTerm]
 
-private lemma encode_rLtFormula {k : ℕ} (t₁ t₂ : L_oring.Term (Empty ⊕ Fin k)) :
+private lemma encode_rLtFormula {k : ℕ} (t₁ t₂ : lOring.Term (Empty ⊕ Fin k)) :
     encodeBoundedFormula (rLtFormula t₁ t₂) = ltC (encodeTerm t₁) (encodeTerm t₂) := by
   rw [rLtFormula_def, encodeBoundedFormula_inf, encodeBoundedFormula_not,
     encodeBoundedFormula_bdEqual, rLeFormula_def, encodeBoundedFormula_rel, ltC, leC]
   simp
 
 private lemma encode_cpxMul {k : ℕ}
-    (p q : L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k)) :
+    (p q : lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k)) :
     (encodeTerm (cpxMulTerm p q).1, encodeTerm (cpxMulTerm p q).2) =
       cpxMulC (encodeTerm p.1, encodeTerm p.2) (encodeTerm q.1, encodeTerm q.2) := by
   simp [cpxMulTerm_def, cpxMulC, encode_rAddTerm, encode_rMulTerm, encode_rNegTerm]
 
 private lemma encode_cpxPow {k : ℕ}
-    (p : L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k)) (e : ℕ) :
+    (p : lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k)) (e : ℕ) :
     (encodeTerm (cpxPowTerm p e).1, encodeTerm (cpxPowTerm p e).2) =
       cpxPowC (encodeTerm p.1, encodeTerm p.2) e := by
   induction e with
@@ -229,9 +236,9 @@ private lemma encode_monomialCpx {k : ℕ} (n offset : ℕ) (hoff : offset + 2 *
     (encodeTerm (monomialCpxTerm n offset hoff exps).1,
      encodeTerm (monomialCpxTerm n offset hoff exps).2) = monomialCpxC n offset exps := by
   have haux : ∀ (l : List ℕ) (j : ℕ)
-      (q : L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k)),
+      (q : lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k)),
       let r := l.foldl
-        (fun (st : ℕ × (L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k))) e ↦
+        (fun (st : ℕ × (lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k))) e ↦
           (st.1 + 1,
            cpxMulTerm st.2
              (if hj : st.1 < n then
@@ -268,8 +275,8 @@ private lemma encode_polyCleared {k : ℕ} (n offset : ℕ) (hoff : offset + 2 *
     let cl := polyClearedTerm n offset hoff p
     ((encodeTerm cl.1.1, encodeTerm cl.1.2), encodeTerm cl.2) = polyClearedC n offset p := by
   have haux : ∀ (l : QIPoly)
-      (acc : (L_oring.Term (Empty ⊕ Fin k) × L_oring.Term (Empty ⊕ Fin k)) ×
-        L_oring.Term (Empty ⊕ Fin k)),
+      (acc : (lOring.Term (Empty ⊕ Fin k) × lOring.Term (Empty ⊕ Fin k)) ×
+        lOring.Term (Empty ⊕ Fin k)),
       let res := l.foldl
         (fun acc m ↦
           let dab := rMulTerm (rPosNatTerm m.2.1.2) (rPosNatTerm m.2.2.2)
@@ -330,7 +337,7 @@ private lemma encode_polyCleared {k : ℕ} (n offset : ℕ) (hoff : offset + 2 *
 private lemma encode_varietyFormula {k : ℕ} (n offset : ℕ) (hoff : offset + 2 * n ≤ k)
     (P : List QIPoly) :
     encodeBoundedFormula (varietyFormula n offset hoff P) = varietyFormulaC n offset P := by
-  have haux : ∀ (L : List QIPoly) (φ₀ : L_oring.BoundedFormula Empty k),
+  have haux : ∀ (L : List QIPoly) (φ₀ : lOring.BoundedFormula Empty k),
       encodeBoundedFormula
         (L.foldl
           (fun φ p ↦
@@ -368,10 +375,10 @@ private lemma encode_unitTorusFormula {k : ℕ} (offset m : ℕ) (hm : offset + 
 private lemma encode_sumSqCoordsTerm {k : ℕ} (n d : ℕ) (hk : 2 * n + 1 + 2 * d ≤ k)
     (coords : List ℕ) :
     encodeTerm (sumSqCoordsTerm n d hk coords) = sumSqCoordsC n d coords := by
-  have haux : ∀ (cs : List ℕ) (idx : ℕ) (acc : L_oring.Term (Empty ⊕ Fin k)),
+  have haux : ∀ (cs : List ℕ) (idx : ℕ) (acc : lOring.Term (Empty ⊕ Fin k)),
       encodeTerm
         (cs.foldl
-          (fun (st : ℕ × L_oring.Term (Empty ⊕ Fin k)) c ↦
+          (fun (st : ℕ × lOring.Term (Empty ⊕ Fin k)) c ↦
             if h : st.1 < d ∧ c < n then
               let dx := rAddTerm (rVarTerm ⟨2 * n + 1 + 2 * st.1, by omega⟩)
                 (rNegTerm (rVarTerm ⟨2 * c, by omega⟩))
@@ -403,10 +410,10 @@ private lemma encode_sumSqCoordsTerm {k : ℕ} (n d : ℕ) (hk : 2 * n + 1 + 2 *
 private lemma encode_projEqFormula {k : ℕ} (n d : ℕ) (hk : 2 * n + 1 + 2 * d + 2 * n ≤ k)
     (coords : List ℕ) :
     encodeBoundedFormula (projEqFormula n d hk coords) = projEqFormulaC n d coords := by
-  have haux : ∀ (cs : List ℕ) (idx : ℕ) (φ₀ : L_oring.BoundedFormula Empty k),
+  have haux : ∀ (cs : List ℕ) (idx : ℕ) (φ₀ : lOring.BoundedFormula Empty k),
       encodeBoundedFormula
         (cs.foldl
-          (fun (st : ℕ × L_oring.BoundedFormula Empty k) c ↦
+          (fun (st : ℕ × lOring.BoundedFormula Empty k) c ↦
             if h : st.1 < d ∧ c < n then
               let eqRe := rVarTerm ⟨2 * n + 1 + 2 * d + 2 * c, by omega⟩ ='
                 rVarTerm ⟨2 * n + 1 + 2 * st.1, by omega⟩
@@ -437,19 +444,19 @@ private lemma encode_projEqFormula {k : ℕ} (n d : ℕ) (hk : 2 * n + 1 + 2 * d
   simpa [projEqFormula_def, projEqFormulaC, encodeBoundedFormula_top] using haux coords 0 ⊤
 
 private lemma encode_iterEx {k : ℕ} :
-    ∀ {m : ℕ} (φ : L_oring.BoundedFormula Empty (k + m)),
+    ∀ {m : ℕ} (φ : lOring.BoundedFormula Empty (k + m)),
       encodeBoundedFormula (iterEx (k := k) (m := m) φ) = iterExC m (encodeBoundedFormula φ)
   | 0, φ => by rw [iterEx_zero, iterExC]
   | m + 1, φ => by rw [iterEx_succ, encode_iterEx φ.ex, encodeBoundedFormula_ex, iterExC]
 
 private lemma encode_iterAll {k : ℕ} :
-    ∀ {m : ℕ} (φ : L_oring.BoundedFormula Empty (k + m)),
+    ∀ {m : ℕ} (φ : lOring.BoundedFormula Empty (k + m)),
       encodeBoundedFormula (iterAll (k := k) (m := m) φ) = iterAllC m (encodeBoundedFormula φ)
   | 0, φ => by rw [iterAll_zero, iterAllC]
   | m + 1, φ => by rw [iterAll_succ, encode_iterAll φ.all, encodeBoundedFormula_all, iterAllC]
 
 private lemma encode_iterEx0 :
-    ∀ {m : ℕ} (φ : L_oring.BoundedFormula Empty m),
+    ∀ {m : ℕ} (φ : lOring.BoundedFormula Empty m),
       encodeSentence (iterEx0 φ) = iterExC m (encodeBoundedFormula φ)
   | 0, φ => by rw [iterEx0_zero, iterExC, encodeSentence_def, encodeFormula_def]
   | m + 1, φ => by rw [iterEx0_succ, encode_iterEx0 φ.ex, encodeBoundedFormula_ex, iterExC]
@@ -841,7 +848,7 @@ theorem primrec_encode_zariskiDenseRCFSentenceCoordFree :
             (Primrec.snd.comp (Primrec.snd.comp Primrec.fst)))))).to₂
   have hfn := Primrec.list_foldl hsublists (Primrec.const falsumCode) hstepC
   refine hfn.of_eq fun x ↦ ?_
-  have haux : ∀ (L : List (List ℕ)) (σ₀ : L_oring.Sentence),
+  have haux : ∀ (L : List (List ℕ)) (σ₀ : lOring.Sentence),
       encodeSentence (L.foldl (fun σ coords ↦ σ ⊔ zariskiDenseRCFSentenceCoords x.1 coords x.2.2)
         σ₀) =
       L.foldl (fun σC coords ↦ orCode σC (sentenceCoordsC x.1 coords x.2.2))
@@ -876,7 +883,7 @@ theorem primrec_encode_zariskiDenseRCFSentenceComponents :
             (Primrec.fst.comp (Primrec.snd.comp Primrec.snd)))))).to₂
   have hfn := Primrec.list_foldl Primrec.snd (Primrec.const topCode) hstepC
   refine hfn.of_eq fun x ↦ ?_
-  have haux : ∀ (L : List (List QIPoly × ℕ)) (σ₀ : L_oring.Sentence),
+  have haux : ∀ (L : List (List QIPoly × ℕ)) (σ₀ : lOring.Sentence),
       encodeSentence (L.foldl (fun σ c ↦ σ ⊓ zariskiDenseRCFSentenceCoordFree x.1 c.2 c.1) σ₀) =
       L.foldl (fun σC c ↦
         andCode σC (encodeSentence (zariskiDenseRCFSentenceCoordFree x.1 c.2 c.1)))
@@ -970,6 +977,81 @@ theorem exists_computable_decider_zariskiDenseIn_components :
   have h1 : (ℝ ⊨ zariskiDenseRCFSentenceComponents n comps) ↔ (dec (n, comps) = true) :=
     Eq.to_iff (congrFun heq (n, comps))
   exact h1.symm.trans (real_realize_zariskiDenseRCFSentenceComponents_iff hirr hdim hanti hV)
+
+private lemma rePred_exists_of_computablePred {α β : Type*} [Primcodable α] [Primcodable β]
+    {P : α → β → Prop} (hP : ComputablePred fun p : α × β ↦ P p.1 p.2) :
+    REPred fun a ↦ ∃ b : β, P a b := by
+  obtain ⟨f, hf, hfeq⟩ := ComputablePred.computable_iff.1 hP
+  let g : α → ℕ → Bool := fun a k ↦
+    Option.casesOn (Encodable.decode (α := β) k) false fun b ↦ f (a, b)
+  have hg_raw : Computable₂ (fun p : α × ℕ ↦ fun b : β ↦ f (p.1, b)) :=
+    hf.comp ((Computable.fst.comp Computable.fst).pair Computable.snd)
+  have hg : Computable₂ g :=
+    (Computable.option_casesOn (Computable.decode.comp Computable.snd)
+      (Computable.const false) hg_raw).to₂
+  refine (Partrec.dom_re (Partrec.rfind hg.partrec₂)).of_eq fun a ↦ ?_
+  rw [Nat.rfind_dom]
+  constructor
+  · rintro ⟨k, hk, _⟩
+    have hgk : g a k = true := by simpa using hk
+    rcases hdec : Encodable.decode (α := β) k with _ | b
+    · simp [g, hdec] at hgk
+    · have hfb : f (a, b) = true := by simpa [g, hdec] using hgk
+      exact ⟨b, (Eq.to_iff (congrFun hfeq (a, b))).2 (by simpa using hfb)⟩
+  · rintro ⟨b, hab⟩
+    refine ⟨Encodable.encode b, ?_, fun _ ↦ trivial⟩
+    have hfb : f (a, b) = true := by simpa using (Eq.to_iff (congrFun hfeq (a, b))).1 hab
+    simpa [g, Encodable.encodek] using hfb
+
+/-- Recursively enumerable non-density witness search for arbitrary `ℚ(i)`-polynomial systems
+`P ⊆ ℚ(i)[z_0, ..., z_{n-1}]`. -/
+theorem rePred_negWitness :
+    let _ := compatibleRingOfRing ℝ
+    let _ := Language.orderStructure ℝ
+    REPred fun x : ℕ × List QIPoly ↦
+      ∃ D : ℕ, ℝ ⊨ negWitnessSentence x.1 x.2 (expsBox x.1 D) := by
+  intro _ _
+  exact rePred_exists_of_computablePred
+    (computablePred_realize_real_of_computable_encode primrec_encode_negWitnessSentence.to_comp)
+
+/-- Recursively enumerable density witness search (via birational hypersurface components) for
+arbitrary `ℚ(i)`-polynomial systems `P ⊆ ℚ(i)[z_0, ..., z_{n-1}]`. -/
+theorem rePred_posWitness :
+    let _ := compatibleRingOfRing ℝ
+    let _ := Language.orderStructure ℝ
+    REPred fun x : ℕ × List QIPoly ↦
+      ∃ specs : List (List ℕ × ℕ × ℕ), ℝ ⊨ posWitnessSentence x.1 x.2 specs := by
+  intro _ _
+  exact rePred_exists_of_computablePred
+    (computablePred_realize_real_of_computable_encode primrec_encode_posWitnessSentence.to_comp)
+
+/-- **Unrestricted Decidability (`ComputablePred`) for Proposition 3.3 (`tori.tex:545-547`)**:
+Zariski density of `V ∩ 𝕊₁^n` in `V = varietyOfQISystem n P` is a computable predicate of
+`(n, P) : ℕ × List QIPoly`, without any pre-supplied dimension, irreducibility, or component
+decomposition hypotheses. -/
+theorem computablePred_zariskiDenseIn :
+    ComputablePred fun x : ℕ × List QIPoly ↦
+      ZariskiDenseIn (varietyOfQISystem x.1 x.2 ∩ unitTorus x.1)
+        (varietyOfQISystem x.1 x.2) := by
+  let _ := compatibleRingOfRing ℝ
+  let _ := Language.orderStructure ℝ
+  refine ComputablePred.computable_iff_re_compl_re'.2 ⟨?_, ?_⟩
+  · exact rePred_posWitness.of_eq fun x ↦ (exists_posWitnessSentence_iff x.1 x.2).symm
+  · exact rePred_negWitness.of_eq fun x ↦ (exists_negWitnessSentence_iff x.1 x.2).symm
+
+/-- **Proposition 3.3 Unrestricted Algorithmic Decision Procedure (`tori.tex:545-547`)**:
+there exists a total computable Boolean algorithm `dec : ℕ × List QIPoly → Bool` taking only the
+ambient dimension `n` and finite `ℚ(i)`-polynomial system `P` (without pre-supplied dimension,
+irreducibility, or component decomposition witnesses) and deciding whether `V ∩ 𝕊₁^n` is
+Zariski dense in `V = varietyOfQISystem n P ⊆ ℂ^n`. -/
+theorem exists_computable_decider_zariskiDenseIn :
+    ∃ dec : ℕ × List QIPoly → Bool,
+      Computable dec ∧
+      ∀ (n : ℕ) (P : List QIPoly),
+        (dec (n, P) = true ↔
+          ZariskiDenseIn (varietyOfQISystem n P ∩ unitTorus n) (varietyOfQISystem n P)) := by
+  obtain ⟨dec, hcomp, heq⟩ := ComputablePred.computable_iff.1 computablePred_zariskiDenseIn
+  exact ⟨dec, hcomp, fun n P ↦ (Eq.to_iff (congrFun heq (n, P))).symm⟩
 
 end EffectiveRCFDecision
 

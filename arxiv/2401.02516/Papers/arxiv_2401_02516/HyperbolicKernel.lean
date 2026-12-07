@@ -42,7 +42,7 @@ Existence, uniqueness, $C^1(\mathcal{T})$ regularity, and sharp exponential boun
 hyperbolic backstepping Goursat kernel $k(x, y)$ and its Volterra resolvent inverse kernel
 $l(x, y)$, together with $C^1([0, 1])$ regularity of the observer gain $p_1(x)$, MHE filter
 kernel $\theta(x)$, and backstepping Volterra operators on $C([0, 1])$ and $C^1([0, 1])$,
-for `arXiv:2401.02516v1` Section 2.
+for `arXiv:2401.02516v2` Section 2.
 
 ## Main declarations
 
@@ -80,7 +80,7 @@ for `arXiv:2401.02516v1` Section 2.
 
 ## Source correspondence
 
-* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v1`):
+* `IEEE-mov-hor-obs.tex` (`arXiv:2401.02516v2`):
   * Theorem 1 (`\label{thm:kernelBound}`, L183-188): `existsUnique_hyperbolicKernel`,
     `hyperbolicKernel_abs_le`, `hyperbolicKernel_abs_le_exp`.
   * Inverse kernel & properties (`\label{eq:hyperbolicKernelProp}` L203,

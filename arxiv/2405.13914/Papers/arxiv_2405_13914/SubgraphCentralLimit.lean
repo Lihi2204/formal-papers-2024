@@ -26,7 +26,7 @@ import PaperLib.Probability.Combinatorics.SetBernoulli.SecondMoment
 
 This module establishes subgraph copy-count factorizations, expectations, variances, and triangle
 variance asymptotics in `G(Fin n, q)` used in Ruciński's 1988 subgraph central limit theorem
-(Section 5 of `arXiv:2405.13914v1`) under standard Lean axioms.
+(Section 5 of `arXiv:2405.13914v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ variance asymptotics in `G(Fin n, q)` used in Ruciński's 1988 subgraph central 
 
 ## Source correspondence
 
-Corresponds to Section 5 of `arXiv:2405.13914v1`:
+Corresponds to Section 5 of `arXiv:2405.13914v2`:
 - `\label{lem:Rucinski}`, `\label{cor:xnormal}`.
 
 ## Formalization notes

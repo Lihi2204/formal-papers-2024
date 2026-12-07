@@ -52,7 +52,7 @@ resolvents.
 
 ## Source correspondence
 
-Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v2`):
+Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v3`):
 
 - Proposition `\label{capelli}` (specialized to `X ^ 6` and `dodecicTrinomial a b`):
   `irreducible_X_pow_six_sub_C_iff`, `irreducible_dodecicTrinomial_iff`.
@@ -64,7 +64,7 @@ Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v2`):
 
 ## Formalization Notes
 
-In `dodecics-v2.tex` (`arXiv:2410.00870v2`), the printed statement
+In `dodecics-v2.tex` (`arXiv:2410.00870v3`), the printed statement
 of Lemma `\label{squarelem}` (line 170) omits the standing hypothesis that
 `f(x) = x⁴ + a x² + b ∈ ℚ[x]` is irreducible over `ℚ` (used immediately in its proof via transitive
 Galois action on the roots). `quarticBiquad_reducible_counterexample` demonstrates on

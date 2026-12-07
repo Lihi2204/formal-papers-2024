@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ibrahim Bouzalmat, Benoîte de Saporta,
 and Solym M. Manou-Abi, "Estimating parameters of continuous-time multi-chain hidden Markov
-models for infectious diseases", arXiv:2403.18875 (v1), https://arxiv.org/abs/2403.18875.
+models for infectious diseases", arXiv:2403.18875 (v2), https://arxiv.org/abs/2403.18875.
 Original paper copyright (c) 2024 the author(s), licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -28,7 +28,7 @@ import Mathlib.Topology.Algebra.Order.Field
 
 This module formalizes Section 3.2 (Theorem 1, `\label{th3}`, Eq. (3.2)), Appendix A.2
 (`\label{eqC.2}`), Section 4.1 trajectory error bounds, and Section 4.4 of Bouzalmat,
-de Saporta, and Manou-Abi (`arXiv:2403.18875v1`) under standard Lean axioms, building on
+de Saporta, and Manou-Abi (`arXiv:2403.18875v2`) under standard Lean axioms, building on
 `SatisfiesEIMomentODE` from `Papers.«arxiv-2403.18875».MomentODE`. Global exponential Lyapunov
 convergence, CTMC semigroup convergence (`Theorem 1`), Section 4.1 CTMC truncation bounds, and
 numerical benchmarks are formalized in the companion module

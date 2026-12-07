@@ -20,7 +20,7 @@ public import Mathlib.Topology.Order.IntermediateValue
 
 Formalization of Section 3.1 of `arXiv:2412.15142v1` under standard Lean axioms,
 re-exporting Section 2 from `ExplicitSSPRK`. Optimal 3-stage 5th-order schemes
-(`\eqref{3s5p}`) and the non-SSP TV-increasing method (`\eqref{bad2s3p}`) continue in
+(Eq. (15)) and the non-SSP TV-increasing method (Eq. (16)) continue in
 `ExplicitMDRKSchemes`.
 
 ## Main declarations
@@ -32,31 +32,31 @@ re-exporting Section 2 from `ExplicitSSPRK`. Optimal 3-stage 5th-order schemes
   `upwindFirstDeriv_satisfiesForwardEuler`, `centeredSecondDeriv_satisfiesSecondDerivative`.
 - Section 3.1 Optimal SD-SSP Methods:
   - `method1s2p`, `method1s2p_toTwoDerivativeButcherTableau_eq`, `method1s2p_isOrderTwo`,
-    `method1s2p_ssp_optimal`, `method1s2p_max_bound_fails` (`\eqref{TSmethod}`).
+    `method1s2p_ssp_optimal`, `method1s2p_max_bound_fails` (Eq. (13)).
   - `method2s3pPrinted`, `method2s3pRepaired`, `repaired2s3pPoly`, `method2s3pPrinted_erratum`,
     `method2s3pRepaired_isOrderThree`, `method2s3pRepaired_ssp_exists`,
-    `method2s3pRepaired_cubic_optimal` (`\eqref{2s3p}`).
+    `method2s3pRepaired_cubic_optimal` (Eq. (14)).
   - `method2s4p`, `method2s4p_isOrderFour`, `method2s4p_direct_ssp`,
-    `method2s4p_ssp_poly_witness` (`\eqref{2s4p}`).
+    `method2s4p_ssp_poly_witness` (Eq. (11)).
 
 ## Source correspondence
 
 - `SSP_MDRKreview.tex` (`arXiv:2412.15142v1`):
-  - `\label{thmSD}`, Motivating Example: Theorem 1 matrix characterization (both for arbitrary
+  - Theorem 1, Motivating Example: Theorem 1 matrix characterization (both for arbitrary
     stage solutions with invertible `I + L` and for explicit methods) and periodic TVD
     upwind/centered finite differences ($K = 1 / \sqrt{2}$).
-  - `\label{sec:FE-SDmethods}` (`\eqref{TSmethod}`, `\eqref{2s3p}`, `\eqref{2s4p}`): optimal
+  - Section 3.1.1 (Eq. (13), Eq. (14), Eq. (11)): optimal
     explicit second-derivative SSP methods of orders $p = 2, 3, 4$.
 
 ## Formalization Notes
 
-- In Section 3.1 (`\eqref{TSmethod}`, `SSP_MDRKreview.tex:526`), the time-step restriction for the
+- In Section 3.1 (Eq. (13), `SSP_MDRKreview.tex:526`), the time-step restriction for the
   1-stage 2nd-order convex decomposition prints `\max\{ (1 - \alpha)\Delta t_{\mathrm{FE}},
   \sqrt{2\alpha} K \Delta t_{\mathrm{FE}} \}` in place of `\min\{\dots\}`. At $K = 1/\sqrt{2}$
   and $\alpha = 1/4$, the printed `\max` bound yields $r = 3/4$, which fails `isSDSSPMethod`,
   whereas the `\min` bound yields $r = 1/2$, which satisfies `isSDSSPMethod`
   (`method1s2p_max_bound_fails`).
-- In Section 3.1 (`\eqref{2s3p}`), the printed formula for $b_2$ places $-r^2/(3K^2)$ outside the
+- In Section 3.1 (Eq. (14)), the printed formula for $b_2$ places $-r^2/(3K^2)$ outside the
   fraction $(K a_0 + 2 K^2)^{-1}$ instead of $-r^2/(3 K a_0)$ inside, and the printed cubic
   (`printed2s3pPoly`) evaluates negatively at the optimal SSP threshold; at $K = 1/\sqrt{2}$ and
   $r = 1.04$, the printed $b_2$ is negative (`method2s3pPrinted_erratum`) while the repaired
@@ -803,7 +803,7 @@ theorem method1s2p_ssp_optimal {K : ℝ} (hK : 0 < K) :
     have hs5_hi : Real.sqrt 5 < (2.2362 : ℝ) := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
     constructor <;> linarith
 
-/-- Erratum witness for `\eqref{TSmethod}` (`SSP_MDRKreview.tex:526`): at `K = 1 / √2` and
+/-- Erratum witness for Eq. (13) (`SSP_MDRKreview.tex:526`): at `K = 1 / √2` and
 `α = 1 / 4`, the printed `\max` bound yields `r = 3 / 4`, which fails `isSDSSPMethod`, whereas
 the sharp `\min` bound yields `r = 1 / 2`, which satisfies `isSDSSPMethod`. -/
 theorem method1s2p_max_bound_fails :
@@ -831,19 +831,19 @@ end Method1s2p
 section Method2s3p
 
 /-- Parameter `a₀(K) = √(K^2 + 2) - K` for the 2-stage 3rd-order explicit SD-MDRK family. -/
-noncomputable def a0_2s3p (K : ℝ) : ℝ := Real.sqrt (K ^ 2 + 2) - K
+noncomputable def a0TwoS3p (K : ℝ) : ℝ := Real.sqrt (K ^ 2 + 2) - K
 
 /-- Stage coefficient `a = K a₀ / r` for the 2-stage 3rd-order explicit SD-MDRK family. -/
-noncomputable def a_2s3p (K r : ℝ) : ℝ := K * a0_2s3p K / r
+noncomputable def aTwoS3p (K r : ℝ) : ℝ := K * a0TwoS3p K / r
 
 /-- Variant weight `b₂` placing `- r^2 / (3 K^2)` outside the denominator `K a₀ + 2 K^2`. -/
-noncomputable def b2Printed_2s3p (K r : ℝ) : ℝ :=
-  (2 * K ^ 2 * (1 - 1 / r) + r) / (K * a0_2s3p K + 2 * K ^ 2) - r ^ 2 / (3 * K ^ 2)
+noncomputable def b2Printed2s3p (K r : ℝ) : ℝ :=
+  (2 * K ^ 2 * (1 - 1 / r) + r) / (K * a0TwoS3p K + 2 * K ^ 2) - r ^ 2 / (3 * K ^ 2)
 
 /-- Repaired weight `b₂` placing `- r^2 / (3 K a₀)` inside the numerator so
 `(I + L)⁻¹ e = (1, 0, 0)^T`. -/
-noncomputable def b2Repaired_2s3p (K r : ℝ) : ℝ :=
-  (2 * K ^ 2 * (1 - 1 / r) + r - r ^ 2 / (3 * K * a0_2s3p K)) / (K * a0_2s3p K + 2 * K ^ 2)
+noncomputable def b2Repaired2s3p (K r : ℝ) : ℝ :=
+  (2 * K ^ 2 * (1 - 1 / r) + r - r ^ 2 / (3 * K * a0TwoS3p K)) / (K * a0TwoS3p K + 2 * K ^ 2)
 
 /-- 2-stage 3rd-order explicit SD-MDRK family parameterized by `(a, b₂)`. -/
 noncomputable def method2s3pWith (a b2 : ℝ) : MDRKMethod 2 where
@@ -852,25 +852,25 @@ noncomputable def method2s3pWith (a b2 : ℝ) : MDRKMethod 2 where
   b := ![1 - b2, b2]
   bdot := ![1 / 2 - a * b2 / 2 - 1 / (6 * a), 1 / (6 * a) - a * b2 / 2]
 
-/-- Variant 2-stage 3rd-order method instantiated with `b2Printed_2s3p`. -/
+/-- Variant 2-stage 3rd-order method instantiated with `b2Printed2s3p`. -/
 noncomputable def method2s3pPrinted (K r : ℝ) : MDRKMethod 2 :=
-  method2s3pWith (a_2s3p K r) (b2Printed_2s3p K r)
+  method2s3pWith (aTwoS3p K r) (b2Printed2s3p K r)
 
-/-- Repaired 2-stage 3rd-order method instantiated with `b2Repaired_2s3p`. -/
+/-- Repaired 2-stage 3rd-order method instantiated with `b2Repaired2s3p`. -/
 noncomputable def method2s3pRepaired (K r : ℝ) : MDRKMethod 2 :=
-  method2s3pWith (a_2s3p K r) (b2Repaired_2s3p K r)
+  method2s3pWith (aTwoS3p K r) (b2Repaired2s3p K r)
 
 /-- Cubic polynomial in `r` with coefficients parameterized by `K` and `a₀(K)` printed in
-`\eqref{2s3p}`. -/
+Eq. (14). -/
 noncomputable def printed2s3pPoly (K r : ℝ) : ℝ :=
-  let a0 := a0_2s3p K
+  let a0 := a0TwoS3p K
   2 * K * (a0 - 2 * K) + 4 * K ^ 3 * a0 - a0 * r +
     (1 - a0) / (2 * K ^ 2) * r ^ 2 - (a0 / (2 * K) + K) / (6 * K ^ 3) * r ^ 3
 
 /-- Exact cubic polynomial governing `Q_{20} = (r^2 / K^2) * (bdot_0 - L_{21} * Adot_{10})` for
 `method2s3pRepaired`. -/
 noncomputable def repaired2s3pPoly (K r : ℝ) : ℝ :=
-  let a0 := a0_2s3p K
+  let a0 := a0TwoS3p K
   2 * K * (2 * K ^ 2 * a0 - 2 * K + a0) * (1 - r) +
     (1 - 2 * K * a0 + 4 * K ^ 2 * (1 - K * a0)) / (2 * K ^ 2) * r ^ 2 -
     (2 * K ^ 2 * a0 - K + a0) / (6 * K ^ 3) * r ^ 3
@@ -898,14 +898,14 @@ theorem method2s3pWith_isOrderThree {a b2 : ℝ} (ha : a ≠ 0) :
 /-- For all `K > 0` and `r > 0`, `method2s3pRepaired K r` has order 3. -/
 theorem method2s3pRepaired_isOrderThree {K r : ℝ} (hK : 0 < K) (hr : 0 < r) :
     (method2s3pRepaired K r).IsOrderThree ∧ (method2s3pRepaired K r).HasBSeriesOrder 3 := by
-  have ha0 : 0 < a0_2s3p K := by
+  have ha0 : 0 < a0TwoS3p K := by
     have hlt : K < Real.sqrt (K ^ 2 + 2) :=
       (Real.sqrt_sq hK.le).symm.trans_lt (Real.sqrt_lt_sqrt (sq_nonneg K) (by linarith))
-    dsimp [a0_2s3p]; linarith
+    dsimp [a0TwoS3p]; linarith
   exact method2s3pWith_isOrderThree (div_pos (mul_pos hK ha0) hr).ne'
 
 private lemma golden_u_ident :
-    let u := (1 / Real.sqrt 2) * a0_2s3p (1 / Real.sqrt 2)
+    let u := (1 / Real.sqrt 2) * a0TwoS3p (1 / Real.sqrt 2)
     u = (Real.sqrt 5 - 1) / 2 ∧ u ^ 2 + u = 1 ∧ 1 / u = u + 1 ∧ 1 / (u + 1) = u := by
   intro u
   have h1 : (1 / Real.sqrt 2) ^ 2 = (1 / 2 : ℝ) := by
@@ -915,7 +915,7 @@ private lemma golden_u_ident :
       show (5 / 2 : ℝ) / 2 = 5 / 4 by norm_num, Real.sqrt_div (by norm_num) 4,
       show Real.sqrt 4 = 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
   have hu : u = (Real.sqrt 5 - 1) / 2 := by
-    dsimp [u, a0_2s3p]
+    dsimp [u, a0TwoS3p]
     rw [h1, show (1 / 2 + 2 : ℝ) = 5 / 2 by norm_num, mul_sub, hs,
       show 1 / Real.sqrt 2 * (1 / Real.sqrt 2) = (1 / Real.sqrt 2) ^ 2 by ring, h1]; ring
   have hsq : u ^ 2 + u = 1 := by
@@ -937,15 +937,15 @@ theorem method2s3pPrinted_erratum :
   intro K r
   have hr_eq : r = 26 / 25 := rfl
   obtain ⟨hu, _, _, hinv_u1⟩ := golden_u_ident
-  let u := K * a0_2s3p K
+  let u := K * a0TwoS3p K
   have hu_eq : u = (Real.sqrt 5 - 1) / 2 := hu
   have hs5_lo : (2.23 : ℝ) < Real.sqrt 5 := Real.lt_sqrt_of_sq_lt (by norm_num)
   have hs5_hi : Real.sqrt 5 < (2.24 : ℝ) := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
   have hu_hi : u < (0.62 : ℝ) := by rw [hu_eq]; linarith
   have hK2 : K ^ 2 = 1 / 2 := by dsimp [K]; rw [div_pow, one_pow, Real.sq_sqrt (by norm_num)]
   have hb2 : (method2s3pPrinted K r).b 1 = (701 / 650 : ℝ) * u - 1352 / 1875 := by
-    change b2Printed_2s3p K r = _; dsimp [b2Printed_2s3p]
-    rw [hK2, show K * a0_2s3p K + 2 * (1 / 2 : ℝ) = u + 1 by dsimp [u]; ring,
+    change b2Printed2s3p K r = _; dsimp [b2Printed2s3p]
+    rw [hK2, show K * a0TwoS3p K + 2 * (1 / 2 : ℝ) = u + 1 by dsimp [u]; ring,
       div_eq_mul_inv, ← one_div, show 1 / (u + 1) = u from hinv_u1, hr_eq]; ring
   have hb2_neg : (method2s3pPrinted K r).b 1 < 0 := by rw [hb2]; linarith
   have hExp : (method2s3pPrinted K r).IsExplicit :=
@@ -955,13 +955,13 @@ theorem method2s3pPrinted_erratum :
   · have hP21 := ((isSDSSPMethod_two_iff _ hExp r K).mp hssp).2.2.2.2.2.2.1
     nlinarith [show (0 : ℝ) < r by rw [hr_eq]; norm_num]
   · dsimp [printed2s3pPoly]
-    have ha0 : a0_2s3p K = Real.sqrt 2 * u := by
+    have ha0 : a0TwoS3p K = Real.sqrt 2 * u := by
       dsimp [u, K]; have hne : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'; field_simp
-    have ha0_lo : (0.87 : ℝ) < a0_2s3p K := by
+    have ha0_lo : (0.87 : ℝ) < a0TwoS3p K := by
       rw [ha0, hu_eq]; have hs2 : (1.414 : ℝ) < Real.sqrt 2 := Real.lt_sqrt_of_sq_lt (by norm_num)
       have hu_lo : (0.615 : ℝ) < u := by rw [hu_eq]; linarith
       nlinarith [show u = (Real.sqrt 5 - 1) / 2 from hu_eq]
-    have ha0_hi : a0_2s3p K < (0.88 : ℝ) := by
+    have ha0_hi : a0TwoS3p K < (0.88 : ℝ) := by
       rw [ha0, hu_eq]
       have hs2 : Real.sqrt 2 < (1.415 : ℝ) := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
       nlinarith
@@ -976,9 +976,9 @@ theorem method2s3pPrinted_erratum :
     rw [hK2, show K ^ 3 = K * (1 / 2) by rw [pow_succ', hK2],
       show 6 * (K * (1 / 2)) = 3 * K by ring, hr_eq]
     have hK_pos : 0 < K := by linarith
-    have hbound : (0.49 : ℝ) < (a0_2s3p K / (2 * K) + K) / (3 * K) * (26 / 25) ^ 3 := by
-      have hfrac : (0.49 : ℝ) * (3 * K) < (a0_2s3p K / (2 * K) + K) * (26 / 25) ^ 3 := by
-        have h1 : 0.87 / (2 * 0.708) < a0_2s3p K / (2 * K) := by
+    have hbound : (0.49 : ℝ) < (a0TwoS3p K / (2 * K) + K) / (3 * K) * (26 / 25) ^ 3 := by
+      have hfrac : (0.49 : ℝ) * (3 * K) < (a0TwoS3p K / (2 * K) + K) * (26 / 25) ^ 3 := by
+        have h1 : 0.87 / (2 * 0.708) < a0TwoS3p K / (2 * K) := by
           rw [div_lt_div_iff₀ (by norm_num) (by positivity)]; nlinarith
         nlinarith
       rw [div_mul_eq_mul_div]; exact (lt_div_iff₀ (by positivity)).mpr hfrac
@@ -1000,31 +1000,31 @@ theorem method2s3pRepaired_ssp_exists :
       fin_cases i <;> fin_cases j <;> simp at hij <;> exact ⟨rfl, rfl⟩
   refine ⟨hExp, (method2s3pRepaired_isOrderThree hK_pos hr_pos).1, ?_⟩
   obtain ⟨hu, hsq, hinv_u, hinv_u1⟩ := golden_u_ident
-  let u := K * a0_2s3p K
+  let u := K * a0TwoS3p K
   have hu_eq : u = (Real.sqrt 5 - 1) / 2 := hu
   have hu2 : u ^ 2 = 1 - u := by
-    change (K * a0_2s3p K) ^ 2 = 1 - K * a0_2s3p K; linarith [hsq]
+    change (K * a0TwoS3p K) ^ 2 = 1 - K * a0TwoS3p K; linarith [hsq]
   have hK2 : K ^ 2 = 1 / 2 := by dsimp [K]; rw [div_pow, one_pow, Real.sq_sqrt (by norm_num)]
-  have ha_eq : a_2s3p K r = (25 / 26 : ℝ) * u := by dsimp [a_2s3p, u]; rw [hr_eq]; ring
-  have hb2_eq : b2Repaired_2s3p K r = -(676 / 1875 : ℝ) + (701 / 650 : ℝ) * u := by
-    dsimp [b2Repaired_2s3p]
-    rw [hK2, show K * a0_2s3p K = u from rfl,
-      show 3 * K * a0_2s3p K = 3 * u by dsimp [u]; ring]
+  have ha_eq : aTwoS3p K r = (25 / 26 : ℝ) * u := by dsimp [aTwoS3p, u]; rw [hr_eq]; ring
+  have hb2_eq : b2Repaired2s3p K r = -(676 / 1875 : ℝ) + (701 / 650 : ℝ) * u := by
+    dsimp [b2Repaired2s3p]
+    rw [hK2, show K * a0TwoS3p K = u from rfl,
+      show 3 * K * a0TwoS3p K = 3 * u by dsimp [u]; ring]
     have hnum : 2 * (1 / 2 : ℝ) * (1 - 1 / r) + r - r ^ 2 / (3 * u) =
         (701 / 650 : ℝ) - (676 / 1875 : ℝ) * (1 / u) := by rw [hr_eq]; ring
     rw [hnum, show 1 / u = u + 1 from hinv_u, show u + 2 * (1 / 2 : ℝ) = u + 1 by ring,
       div_eq_mul_inv, ← one_div, show 1 / (u + 1) = u from hinv_u1]
     nlinarith [hu2]
-  have hinv_a : 1 / (6 * a_2s3p K r) = (13 / 75 : ℝ) * (u + 1) := by
+  have hinv_a : 1 / (6 * aTwoS3p K r) = (13 / 75 : ℝ) * (u + 1) := by
     rw [ha_eq, show (1 : ℝ) / (6 * ((25 / 26 : ℝ) * u)) = (13 / 75 : ℝ) * (1 / u) by ring,
       show 1 / u = u + 1 from hinv_u]
   have hbhat2_eq : (method2s3pRepaired K r).bdot 1 =
       -(34999 / 101400 : ℝ) + (87727 / 101400 : ℝ) * u := by
-    change 1 / (6 * a_2s3p K r) - a_2s3p K r * b2Repaired_2s3p K r / 2 = _
+    change 1 / (6 * aTwoS3p K r) - aTwoS3p K r * b2Repaired2s3p K r / 2 = _
     rw [hinv_a, ha_eq, hb2_eq]; nlinarith [hu2]
   have hbhat1_eq : (method2s3pRepaired K r).bdot 0 =
       -(19451 / 101400 : ℝ) + (701 / 1352 : ℝ) * u := by
-    change 1 / 2 - a_2s3p K r * b2Repaired_2s3p K r / 2 - 1 / (6 * a_2s3p K r) = _
+    change 1 / 2 - aTwoS3p K r * b2Repaired2s3p K r / 2 - 1 / (6 * aTwoS3p K r) = _
     rw [hinv_a, ha_eq, hb2_eq]; nlinarith [hu2]
   have hs5_lo : (2.23606 : ℝ) < Real.sqrt 5 := Real.lt_sqrt_of_sq_lt (by norm_num)
   have hs5_hi : Real.sqrt 5 < (2.23607 : ℝ) := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
@@ -1032,17 +1032,17 @@ theorem method2s3pRepaired_ssp_exists :
   have hu_hi : u < (0.618035 : ℝ) := by rw [hu_eq]; linarith
   rw [isSDSSPMethod_two_iff (method2s3pRepaired K r) hExp r K]
   dsimp [method2s3pRepaired, method2s3pWith]
-  have hAd10 : (a_2s3p K r) ^ 2 / 2 = (625 / 1352 : ℝ) * (1 - u) := by
+  have hAd10 : (aTwoS3p K r) ^ 2 / 2 = (625 / 1352 : ℝ) * (1 - u) := by
     rw [ha_eq, mul_pow, hu2]; ring
-  rw [hAd10, show 1 / 2 - a_2s3p K r * b2Repaired_2s3p K r / 2 - 1 / (6 * a_2s3p K r) =
+  rw [hAd10, show 1 / 2 - aTwoS3p K r * b2Repaired2s3p K r / 2 - 1 / (6 * aTwoS3p K r) =
       -(19451 / 101400 : ℝ) + (701 / 1352 : ℝ) * u from hbhat1_eq,
-    show 1 / (6 * a_2s3p K r) - a_2s3p K r * b2Repaired_2s3p K r / 2 =
+    show 1 / (6 * aTwoS3p K r) - aTwoS3p K r * b2Repaired2s3p K r / 2 =
       -(34999 / 101400 : ℝ) + (87727 / 101400 : ℝ) * u from hbhat2_eq, ha_eq, hb2_eq, hK2, hr_eq]
   exact ⟨hr_pos, hK_pos, by linarith, by nlinarith [hu2], by linarith, by nlinarith [hu2],
     by linarith, by linarith, by nlinarith [hu2], by linarith⟩
 
 private lemma repaired2s3p_golden_values {r : ℝ} (hr : 0 < r) :
-    let K := 1 / Real.sqrt 2; let u := K * a0_2s3p K
+    let K := 1 / Real.sqrt 2; let u := K * a0TwoS3p K
     let M := method2s3pRepaired K r; let L21 := r * M.b 1 + (r ^ 2 / K ^ 2) * M.bdot 1
     r * (M.b 0 - L21 * M.A 1 0) =
       (2 * r ^ 3 / 3 + 2 * r ^ 2 + 2 * r - 2) * u + (-r ^ 3 / 3 - 2 * r ^ 2 - r + 2) ∧
@@ -1059,26 +1059,26 @@ private lemma repaired2s3p_golden_values {r : ℝ} (hr : 0 < r) :
   have hr_ne : r ≠ 0 := hr.ne'; have hu_ne : u ≠ 0 := hu_pos.ne'
   have hK2 : K ^ 2 = 1 / 2 := by dsimp [K]; rw [div_pow, one_pow, Real.sq_sqrt (by norm_num)]
   have hK4 : K ^ 4 = 1 / 4 := by rw [show K ^ 4 = (K ^ 2) ^ 2 by ring, hK2]; norm_num
-  have ha_eq : a_2s3p K r = u / r := rfl
-  have hb2_eq : b2Repaired_2s3p K r = (1 - 1 / r + r - r ^ 2 / 3 * (u + 1)) * u := by
-    dsimp [b2Repaired_2s3p]
-    rw [hK2, show K * a0_2s3p K = u from rfl, show 3 * K * a0_2s3p K = 3 * u by ring,
+  have ha_eq : aTwoS3p K r = u / r := rfl
+  have hb2_eq : b2Repaired2s3p K r = (1 - 1 / r + r - r ^ 2 / 3 * (u + 1)) * u := by
+    dsimp [b2Repaired2s3p]
+    rw [hK2, show K * a0TwoS3p K = u from rfl, show 3 * K * a0TwoS3p K = 3 * u by ring,
       show u + 2 * (1 / 2 : ℝ) = u + 1 by ring, div_eq_mul_inv,
       show (u + 1)⁻¹ = 1 / (u + 1) from (one_div _).symm, hinv_u1,
       show r ^ 2 / (3 * u) = r ^ 2 / 3 * (1 / u) by ring, hinv_u]
     dsimp only [u]; ring
   have hP21 : r * M.b 1 = (r ^ 2 + r - 1) * u - r ^ 3 / 3 := by
-    change r * b2Repaired_2s3p K r = _; rw [hb2_eq]
+    change r * b2Repaired2s3p K r = _; rw [hb2_eq]
     calc r * ((1 - 1 / r + r - r ^ 2 / 3 * (u + 1)) * u)
         = (r ^ 2 + r - 1) * u - r ^ 3 / 3 * (u ^ 2 + u) := by field_simp; ring
       _ = (r ^ 2 + r - 1) * u - r ^ 3 / 3 := by rw [hsq, mul_one]
   have hQ21 : (r ^ 2 / K ^ 2) * M.bdot 1 =
       (2 * r ^ 3 / 3 + r ^ 2 + r - 1) * u + (r ^ 3 / 3 - r ^ 2 - r + 1) := by
-    change (r ^ 2 / K ^ 2) * (1 / (6 * a_2s3p K r) - a_2s3p K r * b2Repaired_2s3p K r / 2) = _
+    change (r ^ 2 / K ^ 2) * (1 / (6 * aTwoS3p K r) - aTwoS3p K r * b2Repaired2s3p K r / 2) = _
     rw [hK2, ha_eq]
-    have hsub : r ^ 2 / (1 / 2 : ℝ) * (1 / (6 * (u / r)) - u / r * b2Repaired_2s3p K r / 2) =
+    have hsub : r ^ 2 / (1 / 2 : ℝ) * (1 / (6 * (u / r)) - u / r * b2Repaired2s3p K r / 2) =
         r ^ 3 / 3 * (1 / u) - (r * M.b 1) * u := by
-      change _ = r ^ 3 / 3 * (1 / u) - (r * b2Repaired_2s3p K r) * u; field_simp; ring
+      change _ = r ^ 3 / 3 * (1 / u) - (r * b2Repaired2s3p K r) * u; field_simp; ring
     rw [hsub, hinv_u, hP21]
     calc r ^ 3 / 3 * (u + 1) - ((r ^ 2 + r - 1) * u - r ^ 3 / 3) * u
         = (2 * r ^ 3 / 3 + r ^ 2 + r - 1) * u + (r ^ 3 / 3 - r ^ 2 - r + 1) -
@@ -1102,14 +1102,14 @@ private lemma repaired2s3p_golden_values {r : ℝ} (hr : 0 < r) :
       (-4 * r ^ 3 / 3 - 4 * r ^ 2 - 4 * r + 4) * u + (r ^ 3 / 3 + 3 * r ^ 2 + 2 * r - 2) := by
     have hK_ne : K ≠ 0 := (div_pos zero_lt_one (Real.sqrt_pos.mpr (by norm_num))).ne'
     dsimp only [repaired2s3pPoly]
-    have h1 : 2 * K * (2 * K ^ 2 * a0_2s3p K - 2 * K + a0_2s3p K) = 4 * u - 2 := by
-      calc 2 * K * (2 * K ^ 2 * a0_2s3p K - 2 * K + a0_2s3p K)
+    have h1 : 2 * K * (2 * K ^ 2 * a0TwoS3p K - 2 * K + a0TwoS3p K) = 4 * u - 2 := by
+      calc 2 * K * (2 * K ^ 2 * a0TwoS3p K - 2 * K + a0TwoS3p K)
           = 4 * K ^ 2 * u - 4 * K ^ 2 + 2 * u := by dsimp [u]; ring
         _ = 4 * u - 2 := by rw [hK2]; ring
-    have h2 : (1 - 2 * K * a0_2s3p K + 4 * K ^ 2 * (1 - K * a0_2s3p K)) / (2 * K ^ 2) =
-        3 - 4 * u := by rw [hK2, show K * a0_2s3p K = u from rfl]; ring
-    have h3 : (2 * K ^ 2 * a0_2s3p K - K + a0_2s3p K) / (6 * K ^ 3) = (4 * u - 1) / 3 := by
-      calc (2 * K ^ 2 * a0_2s3p K - K + a0_2s3p K) / (6 * K ^ 3)
+    have h2 : (1 - 2 * K * a0TwoS3p K + 4 * K ^ 2 * (1 - K * a0TwoS3p K)) / (2 * K ^ 2) =
+        3 - 4 * u := by rw [hK2, show K * a0TwoS3p K = u from rfl]; ring
+    have h3 : (2 * K ^ 2 * a0TwoS3p K - K + a0TwoS3p K) / (6 * K ^ 3) = (4 * u - 1) / 3 := by
+      calc (2 * K ^ 2 * a0TwoS3p K - K + a0TwoS3p K) / (6 * K ^ 3)
           = (2 * K ^ 2 * u - K ^ 2 + u) / (6 * K ^ 4) := by dsimp [u]; field_simp
         _ = (4 * u - 1) / 3 := by rw [hK2, hK4]; ring
     rw [h1, h2, h3]; ring
@@ -1142,32 +1142,32 @@ theorem method2s3pRepaired_cubic_optimal :
         0 ≤ r * (M.b 0 - L21 * M.A 1 0) ∧ 0 ≤ r * M.b 1 ∧
           0 ≤ repaired2s3pPoly K r ∧ 0 ≤ (r ^ 2 / K ^ 2) * M.bdot 1) := by
     intro K r hK hr
-    have ha0_pos : 0 < a0_2s3p K := by
+    have ha0_pos : 0 < a0TwoS3p K := by
       have hlt : K < Real.sqrt (K ^ 2 + 2) :=
         (Real.sqrt_sq hK.le).symm.trans_lt (Real.sqrt_lt_sqrt (sq_nonneg K) (by linarith))
-      dsimp [a0_2s3p]; linarith
-    have ha0_sq : a0_2s3p K ^ 2 = 2 - 2 * K * a0_2s3p K := by
-      have hsq : (a0_2s3p K + K) ^ 2 = K ^ 2 + 2 := by
-        rw [show a0_2s3p K + K = Real.sqrt (K ^ 2 + 2) by dsimp [a0_2s3p]; ring,
+      dsimp [a0TwoS3p]; linarith
+    have ha0_sq : a0TwoS3p K ^ 2 = 2 - 2 * K * a0TwoS3p K := by
+      have hsq : (a0TwoS3p K + K) ^ 2 = K ^ 2 + 2 := by
+        rw [show a0TwoS3p K + K = Real.sqrt (K ^ 2 + 2) by dsimp [a0TwoS3p]; ring,
           Real.sq_sqrt (by positivity)]
       linarith
-    have hinv_den : (K * a0_2s3p K + 2 * K ^ 2)⁻¹ = a0_2s3p K / (2 * K) :=
+    have hinv_den : (K * a0TwoS3p K + 2 * K ^ 2)⁻¹ = a0TwoS3p K / (2 * K) :=
       inv_eq_of_mul_eq_one_right (by
-        calc (K * a0_2s3p K + 2 * K ^ 2) * (a0_2s3p K / (2 * K))
-            = (a0_2s3p K ^ 2 + 2 * K * a0_2s3p K) / 2 := by field_simp [hK.ne']
+        calc (K * a0TwoS3p K + 2 * K ^ 2) * (a0TwoS3p K / (2 * K))
+            = (a0TwoS3p K ^ 2 + 2 * K * a0TwoS3p K) / 2 := by field_simp [hK.ne']
           _ = 1 := by rw [ha0_sq]; ring)
     have hK_ne : K ≠ 0 := hK.ne'; have hr_ne : r ≠ 0 := hr.ne'
-    have ha0_ne : a0_2s3p K ≠ 0 := ha0_pos.ne'
+    have ha0_ne : a0TwoS3p K ≠ 0 := ha0_pos.ne'
     have hExp : (method2s3pRepaired K r).IsExplicit :=
       MDRKMethod.isExplicit_iff.mpr fun i j hij ↦ by
         fin_cases i <;> fin_cases j <;> simp at hij <;> exact ⟨rfl, rfl⟩
     let M := method2s3pRepaired K r
     let L21 := r * M.b 1 + (r ^ 2 / K ^ 2) * M.bdot 1
     have hQ20 : (r ^ 2 / K ^ 2) * (M.bdot 0 - L21 * M.Adot 1 0) = repaired2s3pPoly K r := by
-      let a0 := a0_2s3p K; let a := a_2s3p K r; let b2 := b2Repaired_2s3p K r
+      let a0 := a0TwoS3p K; let a := aTwoS3p K r; let b2 := b2Repaired2s3p K r
       have hb2_expr :
           b2 = (2 * K ^ 2 * (1 - 1 / r) + r - r ^ 2 / (3 * K * a0)) * (a0 / (2 * K)) := by
-        dsimp only [b2, b2Repaired_2s3p, a0]; rw [div_eq_mul_inv, hinv_den]
+        dsimp only [b2, b2Repaired2s3p, a0]; rw [div_eq_mul_inv, hinv_den]
       have hdiff : (r ^ 2 / K ^ 2) * (M.bdot 0 - L21 * M.Adot 1 0) - repaired2s3pPoly K r =
           (a0 ^ 2 + 2 * K * a0 - 2) *
             (-48 * K ^ 5 * a0 + 24 * K ^ 4 * a0 ^ 2 - 6 * K ^ 3 * a0 ^ 3 +
@@ -1177,22 +1177,22 @@ theorem method2s3pRepaired_cubic_optimal :
         change (r ^ 2 / K ^ 2) * (1 / 2 - a * b2 / 2 - 1 / (6 * a) -
             (r * b2 + (r ^ 2 / K ^ 2) * (1 / (6 * a) - a * b2 / 2)) * (a ^ 2 / 2)) -
           repaired2s3pPoly K r = _
-        rw [hb2_expr]; dsimp only [a, a_2s3p, a0, repaired2s3pPoly]; field_simp; ring
+        rw [hb2_expr]; dsimp only [a, aTwoS3p, a0, repaired2s3pPoly]; field_simp; ring
       have hrel : a0 ^ 2 + 2 * K * a0 - 2 = 0 := by dsimp only [a0]; linarith [ha0_sq]
       rw [hrel, zero_mul, zero_div] at hdiff; exact sub_eq_zero.mp hdiff
     have hL10 : r * M.A 1 0 + (r ^ 2 / K ^ 2) * M.Adot 1 0 = 1 := by
-      dsimp only [M, method2s3pRepaired, method2s3pWith, a_2s3p, Matrix.of_apply, Matrix.cons_val',
+      dsimp only [M, method2s3pRepaired, method2s3pWith, aTwoS3p, Matrix.of_apply, Matrix.cons_val',
         Matrix.cons_val_zero, Matrix.cons_val_one]
-      rw [show r * (K * a0_2s3p K / r) + r ^ 2 / K ^ 2 * ((K * a0_2s3p K / r) ^ 2 / 2) =
-        (a0_2s3p K ^ 2 + 2 * K * a0_2s3p K) / 2 by field_simp; ring, ha0_sq]; ring
+      rw [show r * (K * a0TwoS3p K / r) + r ^ 2 / K ^ 2 * ((K * a0TwoS3p K / r) ^ 2 / 2) =
+        (a0TwoS3p K ^ 2 + 2 * K * a0TwoS3p K) / 2 by field_simp; ring, ha0_sq]; ring
     have hL20 : r * M.b 0 + (r ^ 2 / K ^ 2) * M.bdot 0 = 1 := by
-      dsimp only [M, method2s3pRepaired, method2s3pWith, a_2s3p, b2Repaired_2s3p,
+      dsimp only [M, method2s3pRepaired, method2s3pWith, aTwoS3p, b2Repaired2s3p,
         Matrix.cons_val_zero, Matrix.cons_val_one]; field_simp; ring
     have hP10 : 0 ≤ r * M.A 1 0 := by
-      dsimp only [M, method2s3pRepaired, method2s3pWith, a_2s3p, Matrix.of_apply, Matrix.cons_val',
+      dsimp only [M, method2s3pRepaired, method2s3pWith, aTwoS3p, Matrix.of_apply, Matrix.cons_val',
         Matrix.cons_val_zero, Matrix.cons_val_one]; rw [mul_div_cancel₀ _ hr_ne]; positivity
     have hQ10 : 0 ≤ (r ^ 2 / K ^ 2) * M.Adot 1 0 := by
-      dsimp only [M, method2s3pRepaired, method2s3pWith, a_2s3p, Matrix.of_apply, Matrix.cons_val',
+      dsimp only [M, method2s3pRepaired, method2s3pWith, aTwoS3p, Matrix.of_apply, Matrix.cons_val',
         Matrix.cons_val_zero, Matrix.cons_val_one]; positivity
     refine ⟨hQ20, ?_⟩
     rw [isSDSSPMethod_two_iff M hExp r K]
@@ -1205,7 +1205,7 @@ theorem method2s3pRepaired_cubic_optimal :
     rw [hL10, sub_self, hL20, hQ20, show 1 + (-1 + L21 * 1) - L21 = (0 : ℝ) by ring]
     exact ⟨fun h ↦ ⟨h.2.2.2.2.2.1, h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2⟩,
       fun ⟨hP20, hP21, hpoly, hQ21⟩ ↦ ⟨hr, hK, le_rfl, le_rfl, hP10, hP20, hP21, hQ10, hpoly, hQ21⟩⟩
-  let K := 1 / Real.sqrt 2; let u := K * a0_2s3p K
+  let K := 1 / Real.sqrt 2; let u := K * a0TwoS3p K
   obtain ⟨hu_eq, _, _, _⟩ := golden_u_ident
   have hK_pos : 0 < K := div_pos zero_lt_one (Real.sqrt_pos.mpr (by norm_num))
   have hs5_lo : (2.23606 : ℝ) < Real.sqrt 5 := Real.lt_sqrt_of_sq_lt (by norm_num)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: C. L. Dinkova, R. P. Encheva, A. A. Ali,
-   "Focal Curves of Closed Toroidal Curves", arXiv:2410.13476 (v1),
+   "Focal Curves of Closed Toroidal Curves", arXiv:2410.13476 (v2),
    https://arxiv.org/abs/2410.13476. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Geometry.Euclidean.Angle.Unoriented.CrossProduct
 /-!
 # Focal Curvatures and Generalized Focal Curves via the Base Curve
 
-This module formalizes Theorems 4.2 and 4.3 of Dinkova, Encheva, and Ali (`arXiv:2410.13476v1`),
+This module formalizes Theorems 4.2 and 4.3 of Dinkova, Encheva, and Ali (`arXiv:2410.13476v2`),
 expressing the focal curvatures $c_1(t), c_2(t)$ of a cylindrical curve
 $\gamma(t) = \alpha(t) + f(t)\vec{e}_3$, its focal curve $C_\gamma(t) = \beta(t) +
 \tilde{f}(t)\vec{e}_3$, and the generalized focal curve $\beta(t)$ of the base plane curve

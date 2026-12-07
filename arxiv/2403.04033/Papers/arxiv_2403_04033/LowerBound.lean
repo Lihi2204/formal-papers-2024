@@ -56,15 +56,15 @@ Karthik Sridharan and Seung Won Wilson Yoo, *"Online Learning with Unknown Const
 
 ## Source correspondence
 
-- `sec_main_results.tex` (`\label{sec:main_results}`, Section 4.2, Lemma `\label{lem:lb2}`,
-  Proposition `\label{prop:lb1}`, and the concluding theorem) and `sec_appendix.tex` (Appendix B.6).
+- `sec_main_results.tex` (Section 4.2, Lemma 4.5, Proposition 4.6, and Theorem 4.7) and
+  `sec_appendix.tex` (Appendix B.6).
 
 ## Formalization Notes
 
-- In `\label{lem:lb2}`, finite eluder dimension alone does not force `⋃_t P_t` to be non-expandable
+- In Lemma 4.5, finite eluder dimension alone does not force `⋃_t P_t` to be non-expandable
   for infinite `F`; assuming `F.Finite` yields finite-time stabilization of the nested confidence
   sets and finite eluder dimension at all scales.
-- In `\label{prop:lb1}`, for fixed `δ > 0`, a learner may spread violation mass across `m` actions
+- In Proposition 4.6, for fixed `δ > 0`, a learner may spread violation mass across `m` actions
   outside `PStar`, giving probability at least `1 - m * δ` (and `1` at `δ = 0`), which precludes
   `o(T)` regret across arbitrary `δ ∈ (0, 1)`.
 -/
@@ -1333,7 +1333,7 @@ theorem exists_fin_two_lowerBound_witness :
       (∀ a : ℕ → Fin 2, (∀ t, a t ∈ A_set) → ∀ T,
         ∑ s ∈ Finset.range T,
           (zHat (List.ofFn fun i : Fin (s + 1) ↦ a i.1) - fStar (a s)) ^ 2 ≤ φ T) ∧
-      (∀ (M : Measure (Fin 2) → Set (Fin 2) → Set (Fin 2 × Unit → ℝ) → Measure (Fin 2)),
+      (∀ (M : Measure (Fin 2) → Set (Fin 2) → _ → Measure (Fin 2)),
         (∀ pTilde P G, P.Nonempty → IsSupportedProbMeasure (M pTilde P G) P) →
         ∀ (a : ℕ → Fin 2) (pTilde : ℕ → Measure (Fin 2)) (regOL : ℕ → ℝ),
           (∀ t, IsSupportedProbMeasure (pTilde t)
@@ -1376,7 +1376,7 @@ theorem exists_fin_two_lowerBound_witness :
       ext f; simp only [F₀, A₀, Set.mem_ofPred_eq, Set.mem_singleton_iff, forall_eq]
       exact ⟨fun h ↦ h.1, fun hf ↦ ⟨hf, (hf_at_0 f hf).le⟩⟩
     let F_seq : ℕ → Set (Fin 2 → ℝ) := fun t ↦ anytimeVersionSpace F₀ a zHatSeq φ t
-    let G_seq : ℕ → Set (Fin 2 × Unit → ℝ) := fun t ↦ anytimeCandidateClass F A₀ zHat φ a t
+    let G_seq := fun t ↦ anytimeCandidateClass F A₀ zHat φ a t
     let P_seq : ℕ → Set (Fin 2) := fun t ↦ pessimisticSet A_set (G_seq t) ()
     let O_seq : ℕ → Set (Fin 2) := fun t ↦ optimisticSet A_set (G_seq t) ()
     have hG_def : ∀ t, G_seq t = contextFreeConstraint '' F_seq t := fun _ ↦ rfl

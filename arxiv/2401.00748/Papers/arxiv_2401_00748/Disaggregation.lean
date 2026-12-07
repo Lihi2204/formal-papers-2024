@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir I. Danilov, "Sequential choice
-   functions and stability problems", arXiv:2401.00748 (v1), https://arxiv.org/abs/2401.00748v1.
+   functions and stability problems", arXiv:2401.00748 (v2), https://arxiv.org/abs/2401.00748v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -52,13 +52,13 @@ every remaining agent.
 
 ## Source correspondence
 
-* Section 4 of `arXiv:2401.00748v1` (`sequent-3.tex`,
+* Section 4 of `arXiv:2401.00748v2` (`sequent-3.tex`,
   lines 211–283, 307–312):
   - Single-worker two-stage disaggregation (`DisaggAgent`, `DisaggContract`, `disaggFrame`,
     `disaggProblem`), Theorem 1 (`bijOn_proj_and_isStable_of_disaggProblem`), Theorem 2
     (`disaggPiStar`, `isStable_disaggLift`, `bijective_disaggPiStar`, `disaggStableEquiv`), and
     Proposition 3 (`agentLe_of_disaggProblem_inl`).
-* Section 6 of `arXiv:2401.00748v1` (`sequent-3.tex`, lines 405–492):
+* Section 6 of `arXiv:2401.00748v2` (`sequent-3.tex`, lines 405–492):
   - Lemma 2 (`isAcceptableFor_disaggProblem_inl_iff`,
     `isAcceptableFor_disaggProblem_inl_iff_bijOn_proj`), Lemma 3
     (`isAcceptableFor_disaggProblem_inr_iff`), Lemma 4

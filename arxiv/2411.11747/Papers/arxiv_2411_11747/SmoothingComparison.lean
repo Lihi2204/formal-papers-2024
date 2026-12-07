@@ -39,32 +39,31 @@ diagonalization (commuting matrices), and general symmetric smoothing matrices.
   positive semidefinite.
 * `Papers.arxiv_2411_11747.gaussianSmooth_gaussianSmooth_eq_of_bound`,
   `Papers.arxiv_2411_11747.gaussianSmooth_gaussianSmooth_eq`: iterated smoothing semigroup
-  identity (`\label{lem:different_smoothing_values}` part (a)).
+  identity (Lemma 2.5(a), `main.tex:384`).
 * `Papers.arxiv_2411_11747.abs_gaussianSmooth_sub_le_of_posSemidef`: Loewner-order comparison
-  bound (`\label{lem:different_smoothing_values}` part (c)).
+  bound (Lemma 2.5(c), `main.tex:402`).
 * `Papers.arxiv_2411_11747.exists_unitary_diagonal_sq_of_commute`,
   `Papers.arxiv_2411_11747.abs_gaussianSmooth_sub_le_of_diagonal_sq`,
   `Papers.arxiv_2411_11747.exists_eigenvalues_abs_gaussianSmooth_sub_le_of_commute`,
   `Papers.arxiv_2411_11747.abs_gaussianSmooth_sub_le_of_commute`,
   `Papers.arxiv_2411_11747.abs_gaussianSmooth_sub_le_general`: commuting and general symmetric
-  matrix-comparison bounds (`\label{lem:different_smoothing_values}` part (b)).
+  matrix-comparison bounds (Lemma 2.5(b), `main.tex:385-401`).
 * `Papers.arxiv_2411_11747.different_smoothing_commute_sq_counterexample`: explicit `d = 1`
-  counterexample refuting the outer-squared commuting bound in
-  `\label{lem:different_smoothing_values}` part (b).
+  counterexample refuting the outer-squared commuting bound in Lemma 2.5(b) (`main.tex:385-392`).
 
 ## Source correspondence
 
 From `main.tex` (`arXiv:2411.11747v1`), Section 2 and Appendix A:
 
-* `\label{lem:different_smoothing_values}`: `gaussianSmooth_gaussianSmooth_eq`,
+* Lemma 2.5 (`main.tex:380-404`): `gaussianSmooth_gaussianSmooth_eq`,
   `abs_gaussianSmooth_sub_le_of_commute`, `exists_eigenvalues_abs_gaussianSmooth_sub_le_of_commute`,
   `abs_gaussianSmooth_sub_le_general`, `abs_gaussianSmooth_sub_le_of_posSemidef`,
   `different_smoothing_commute_sq_counterexample`.
 
 ## Formalization Notes
 
-In `lem:different_smoothing_values` part (b), the outer-squared commuting bound is refuted on
-`d = 1` (`different_smoothing_commute_sq_counterexample`) and formalized without the outer squares
+In Lemma 2.5(b) (`main.tex:385-392`), the outer-squared commuting bound is refuted on `d = 1`
+(`different_smoothing_commute_sq_counterexample`) and formalized without the outer squares
 (`exists_eigenvalues_abs_gaussianSmooth_sub_le_of_commute`, `abs_gaussianSmooth_sub_le_of_commute`).
 -/
 

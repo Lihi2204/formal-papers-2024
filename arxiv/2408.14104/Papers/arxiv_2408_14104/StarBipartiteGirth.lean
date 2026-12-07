@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shafiq ur Rehman, Raheela Tahir, Farhat
-   Noor, "Some Properties of Order-Divisor Graphs of Finite Groups", arXiv:2408.14104v1,
+   Noor, "Some Properties of Order-Divisor Graphs of Finite Groups", arXiv:2408.14104v2,
    https://arxiv.org/abs/2408.14104. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ public import Papers.arxiv_2408_14104.Defs
 # Star, Bipartite, Acyclic, Chromatic, and Girth Properties of Order-Divisor Graphs
 
 This module formalizes Section 2 ("Properties of Order-divisor graph $OD(G)$") and Section 3
-("The girth of the order-divisor graph $OD(G)$") of arXiv:2408.14104v1 under standard Lean axioms.
+("The girth of the order-divisor graph $OD(G)$") of arXiv:2408.14104v2 under standard Lean axioms.
 
 ## Main declarations
 

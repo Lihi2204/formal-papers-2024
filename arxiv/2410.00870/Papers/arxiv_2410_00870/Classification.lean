@@ -39,7 +39,7 @@ iff-characterizations for `12T2` through `12T81`.
 
 ## Source correspondence
 
-Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v2`),
+Corresponds to `dodecics-v2.tex` (`arXiv:2410.00870v3`),
 Subsection `\label{G12d}`, lines 466–526.
 
 ## Formalization Notes

@@ -24,9 +24,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Comparison Lower Bound for Computing All Closed Repeats
 
-This module formalizes Section 4 (`sec:computation`, Theorem 3 `\label{thm:lower-bound-alphabet}`,
-`main.tex:220-252`) of Dmitry Kosolobov, "Closed Repeats" (`arXiv:2410.00209`), using the
-`Cslib.FreeM` / `Cslib.Query.LEQuery` comparison query complexity framework.
+This module formalizes Section 4 (`sec:computation`, Theorem 3, `main.tex:220-252`) of Dmitry
+Kosolobov, "Closed Repeats" (`arXiv:2410.00209`), using the `Cslib.FreeM` / `Cslib.Query.LEQuery`
+comparison query complexity framework.
 
 To keep the entire formalization unconditional under standard Lean axioms, we also prove Ellert's
 comparison lower bound `Ω(n̄ log σ)` for the *Alphabet Set Testing* problem (`main.tex:236`) from
@@ -50,10 +50,9 @@ then apply Kosolobov's reduction to strings of length `n` with `O(n)` closed rep
 * `Papers.arxiv_2410_00209.card_closedRepeats_hardString_lt`: the gadget string has fewer than
   `2 * d * n` closed repeats (`main.tex:236`).
 * `Papers.arxiv_2410_00209.closedRepeats_lowerBound_exact`,
-  `Papers.arxiv_2410_00209.thm_lower_bound_alphabet`: Theorem 3
-  (`\label{thm:lower-bound-alphabet}`, `main.tex:231-249`), proving an `Ω(n log n)` comparison
-  lower bound attained on a string of length `n` over an ordered alphabet of size `Θ(σ)`
-  containing `O(n)` closed repeats whenever `σ ≥ n^{1/(d-1)}`.
+  `Papers.arxiv_2410_00209.thm_lower_bound_alphabet`: Theorem 3 (`main.tex:231-249`), proving an
+  `Ω(n log n)` comparison lower bound attained on a string of length `n` over an ordered alphabet
+  of size `Θ(σ)` containing `O(n)` closed repeats whenever `σ ≥ n^{1/(d-1)}`.
 -/
 
 public section
@@ -829,12 +828,11 @@ theorem closedRepeats_lowerBound_exact {d σ n : ℕ} (hd : 2 ≤ d) (hσ : 2 �
     card_closedRepeats_hardString_lt hd hσ hn hσn hcap h1_bounds,
     hcnt⟩
 
-/-- Theorem 3 (`\label{thm:lower-bound-alphabet}`, `main.tex:231-249`): for any constant `d ≥ 2`,
-every `n ≥ max 20 (4 * max d 3)`, and every `σ ≥ 2` with `σ ^ (d - 1) ≥ n`, any comparison
-algorithm computing all closed repeats over an ordered alphabet of size `3 * σ + 1 = Θ(σ)` spends
-`Ω(n log₂ n)` comparisons (explicitly `n * Nat.log 2 n ≤ 4 * d' * (d' - 1) * queries` with
-`d' = max d 3`) on a string of length `n` containing strictly fewer than `2 * d' * n = O(n)` closed
-repeats. -/
+/-- Theorem 3 (`main.tex:231-249`): for any constant `d ≥ 2`, every `n ≥ max 20 (4 * max d 3)`,
+and every `σ ≥ 2` with `σ ^ (d - 1) ≥ n`, any comparison algorithm computing all closed repeats
+over an ordered alphabet of size `3 * σ + 1 = Θ(σ)` spends `Ω(n log₂ n)` comparisons (explicitly
+`n * Nat.log 2 n ≤ 4 * d' * (d' - 1) * queries` with `d' = max d 3`) on a string of length `n`
+containing strictly fewer than `2 * d' * n = O(n)` closed repeats. -/
 theorem thm_lower_bound_alphabet {d : ℕ} (hd : 2 ≤ d) :
     let d' := max d 3
     ∀ {n σ : ℕ}, max 20 (4 * d') ≤ n → 2 ≤ σ → n ≤ σ ^ (d - 1) →

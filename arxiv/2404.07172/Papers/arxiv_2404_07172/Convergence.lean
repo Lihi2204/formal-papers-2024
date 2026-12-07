@@ -72,7 +72,7 @@ for Min-Max Optimization in Generative Adversarial Networks").
 
 Anchored to `main.tex` (`arXiv:2404.07172v1`):
 
-* Section 3 (`\eqref{eqn:jacob}`, line 355): `contDiffOn_fixedPointMap`,
+* Section 3 (Eq. (8), line 355): `contDiffOn_fixedPointMap`,
   `hasFDerivAt_fixedPointMap`.
 * Section 3 (unnumbered Lemma, lines 368–381):
   `precondMatrix_mul_minimaxJacobianMatrix_of_stationary`,
@@ -90,7 +90,7 @@ Anchored to `main.tex` (`arXiv:2404.07172v1`):
   `algOneIter_locally_convergent_of_maxMinPosDef`,
   `algOneIter_descentAscent_locally_convergent_of_minMaxPosDef`,
   `not_tendsto_algOneIter_large_step`.
-* Section 4.3 (lines 820–821): `algOneFlopCount_isBigO`.
+* Section 4.4 (lines 820–821): `algOneFlopCount_isBigO`.
 
 ## Formalization Notes
 
@@ -114,7 +114,7 @@ Anchored to `main.tex` (`arXiv:2404.07172v1`):
   (`not_tendsto_algOneIter_large_step`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Metric Set Topology
 open scoped Asymptotics BigOperators ContDiff InnerProductSpace
@@ -380,7 +380,7 @@ theorem isSpectralNegDef_neg_precondMatrix_mul_minimaxJacobianMatrix
 /-- Purely bilinear zero-sum game `f(x, y) = x₀ y₀` on `ℝ¹ × ℝ¹`: `(0, 0)` is a stationary point
 and global Nash equilibrium whose minimax Jacobian `[[0, 1], [-1, 0]]` has purely imaginary
 eigenvalues `±i`. -/
-def skewBilinearGame : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → ℝ :=
+@[expose] def skewBilinearGame : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → ℝ :=
   fun x y ↦ x.ofLp 0 * y.ofLp 0
 
 theorem skewBilinearGame_def :
@@ -887,7 +887,7 @@ theorem algOneIter_descentAscent_locally_convergent_of_minMaxPosDef
 
 /-- Decoupled quadratic game `f(x, y) = -x₀^2 + y₀^2` on `ℝ¹ × ℝ¹`: `(0, 0)` is a stationary point
 with `v'(0, 0) = -2 I₂` (spectrally negative definite with double eigenvalue `-2 < 0`). -/
-def decoupledStableGame : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → ℝ :=
+@[expose] def decoupledStableGame : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → ℝ :=
   fun x y ↦ -(x.ofLp 0) ^ 2 + (y.ofLp 0) ^ 2
 
 theorem decoupledStableGame_def :
@@ -1131,13 +1131,14 @@ theorem coupledQuadraticGame_algOneIter_convergence_witness :
     (isSpectralNegDef_minimaxJacobianMatrix_coupledQuadraticGame (0, 0))
     (by norm_num) (by norm_num) (by norm_num) hhurwitz
 
-/-- Per-step arithmetic operation complexity of Algorithm 1 is $\mathcal{O}(m + n)$. -/
+/-- Per-step arithmetic operation complexity of Algorithm 1 is $\mathcal{O}(m + n)$ jointly in
+`(m, n)`. -/
 theorem algOneFlopCount_isBigO :
-    (fun k : ℕ ↦ (algOneFlopCount k k : ℝ)) =O[Filter.atTop]
-      (fun k : ℕ ↦ ((k + k : ℕ) : ℝ)) := by
-  refine Asymptotics.isBigO_iff.mpr ⟨5, eventually_atTop.mpr ⟨0, fun k _ ↦ ?_⟩⟩
-  have hcnt : algOneFlopCount k k = 5 * (k + k) := by
-    linarith [algOneFlopCount_eq k k]
+    (fun p : ℕ × ℕ ↦ (algOneFlopCount p.1 p.2 : ℝ)) =O[Filter.atTop]
+      (fun p : ℕ × ℕ ↦ ((p.1 + p.2 : ℕ) : ℝ)) := by
+  refine Asymptotics.isBigO_iff.mpr ⟨5, eventually_atTop.mpr ⟨(0, 0), fun p _ ↦ ?_⟩⟩
+  have hcnt : algOneFlopCount p.1 p.2 = 5 * (p.1 + p.2) := by
+    linarith [algOneFlopCount_eq p.1 p.2]
   rw [hcnt]
   push_cast
   rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]

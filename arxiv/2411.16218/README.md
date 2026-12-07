@@ -1,5 +1,7 @@
 # Canonical Ramsey Numbers for Partite Hypergraphs (`arXiv:2411.16218`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of *Canonical Ramsey numbers for partite hypergraphs* by Matías Azócar Carvajal, Giovanne Santos, and Mathias Schacht (`arXiv:2411.16218`, dated 2026-07-02).
 
 All definitions, propositions, the asymptotic lower bound (1.1), Section 3 parameter hierarchies, Theorem 1.2, and the sharp $k = 2$ bound with exponent $(3 + \varepsilon) t$ are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatized theorems.
@@ -9,7 +11,7 @@ All definitions, propositions, the asymptotic lower bound (1.1), Section 3 param
 - **Title**: *Canonical Ramsey numbers for partite hypergraphs*
 - **Author(s)**: Matías Azócar Carvajal, Giovanne Santos, Mathias Schacht
 - **Copyright**: Copyright © 2026 Matías Azócar Carvajal, Giovanne Santos, Mathias Schacht (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.16218 (`arXiv:2411.16218`); arXiv math.CO (2026-07-02)
+- **Source**: https://arxiv.org/abs/2411.16218 (`arXiv:2411.16218v2`); arXiv math.CO (2026-07-02)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` and `formalization.yaml` files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

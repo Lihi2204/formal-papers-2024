@@ -1,5 +1,7 @@
 # Shadowing and Stability of Non-Invertible $p$-adic Dynamics (`arXiv:2408.04779`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement discrepancies identified in the compiled LaTeX source `Shadowing_and_Stability_of_Non-Invertible_p-adic_Dynamics__tex_modified_.tex` (`arXiv:2408.04779`, 2026-04-29), together with Lean counterexamples and amended formulations.
@@ -39,7 +41,7 @@ The notes below record statement discrepancies identified in the compiled LaTeX 
 - **Title**: *Shadowing and Stability of Non-Invertible $p$-adic Dynamics*
 - **Authors**: D. A. Caprio, F. Lenarduzzi, A. Messaoudi, and I. Tsokanos
 - **Copyright**: Copyright © 2026 D. A. Caprio, F. Lenarduzzi, A. Messaoudi, and I. Tsokanos (retained under CC BY 4.0)
-- **Source**: <https://arxiv.org/abs/2408.04779> (`arXiv:2408.04779`, 2026-04-29)
+- **Source**: <https://arxiv.org/abs/2408.04779> (`arXiv:2408.04779v3`, 2026-04-29)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), <https://creativecommons.org/licenses/by/4.0/> (legalcode: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: The original work is provided as-is without warranties of any kind under Section 5 of CC BY 4.0 (see <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2408_04779.lean`, `Papers/arxiv_2408_04779/*.lean`, and `README.md`) is an AI-generated adaptation translating and formalizing the mathematical definitions, theorems, and proofs of the source preprint into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.

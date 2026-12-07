@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Safal Raman Aryal, "Intuitionistic logic,
-   dual intuitionistic logic, and modality", arXiv:2411.07363 (v1),
+   dual intuitionistic logic, and modality", arXiv:2411.07363 (v4),
    https://arxiv.org/abs/2411.07363. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2411_07363.HeytingOpenSets
 This module formalizes Section 2 (*Abstract duality and functors*, `coheyting.tex`, lines 374–562)
 together with the categorical functor-dualization and closed-set Stone representation bridges in
 Section 3 (`coheyting.tex`, lines 677–720) of Safal Raman Aryal, *Intuitionistic logic, dual
-intuitionistic logic, and modality* (`arXiv:2411.07363v1`), under standard Lean axioms.
+intuitionistic logic, and modality* (`arXiv:2411.07363v4`), under standard Lean axioms.
 
 Starting from open-set characterizations of continuous maps and open maps, we construct the
 contravariant prime-filter pullback `primeFilterPullback` along bounded lattice and Heyting

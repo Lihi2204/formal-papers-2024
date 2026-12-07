@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2406_00831.TreeDisintegration
 
 This module derives the one-step child-event measurability, `RootWeightInvariant` inheritance, and
 probability generating function recurrences for universal and existential child conditions under
-`gwEdgeWeightedMeasure`, corresponding to Section 6.2 of `arXiv:2406.00831v1`.
+`gwEdgeWeightedMeasure`, corresponding to Section 6.2 of `arXiv:2406.00831v2`.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ probability generating function recurrences for universal and existential child 
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1`, Section 6.2: `gwEdgeWeightedMeasure_real_forall_child_monotone`,
+- `arXiv:2406.00831v2`, Section 6.2: `gwEdgeWeightedMeasure_real_forall_child_monotone`,
   `gwEdgeWeightedMeasure_real_exists_child_monotone`.
 
 ## Formalization Notes
@@ -48,7 +48,7 @@ probability generating function recurrences for universal and existential child 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -169,7 +169,7 @@ theorem gwEdgeWeightedMeasure_real_forall_childPair (χ : Measure ℕ) [IsProbab
     rintro ⟨m, g⟩ ⟨hm₁, _⟩ ⟨hm₂, _⟩
     exact hne (Eq.trans (Set.mem_singleton_iff.mp hm₁).symm (Set.mem_singleton_iff.mp hm₂))
   have hpre : {t | ∀ k < t.1 [], (t.2 [k], eraseRootWeight (shiftSubtree [k] t)) ∈ E} =
-      rootChildPairMap ⁻¹' A := rfl
+      rootChildPairMap ⁻¹' A := by rfl
   have hp_abs : |μp.real E| ≤ 1 := by
     rw [abs_of_nonneg measureReal_nonneg]
     exact (measureReal_mono (Set.subset_univ E) (measure_ne_top μp _)).trans_eq probReal_univ
@@ -401,7 +401,7 @@ theorem gwEdgeWeightedMeasure_real_forall_child_monotone (χ : Measure ℕ) [IsP
       shiftSubtree [k] t ∈ S₁ ∨
       (shiftSubtree [k] t ∈ S₂ ∧ t.2 [k] ∈ ({-1, 0} : Set ℤ)) ∨
       (shiftSubtree [k] t ∈ S₃ ∧ t.2 [k] = -1)} =
-      {t | ∀ k < t.1 [], (t.2 [k], shiftSubtree [k] t) ∈ E} := rfl
+      {t | ∀ k < t.1 [], (t.2 [k], shiftSubtree [k] t) ∈ E} := by rfl
   rw [hset, gwEdgeWeightedMeasure_real_forall_child χ hpm1 hp0 hp1 hsum hEm hE_inv,
     hf_neg, hf_zero, hf_pos]
   congr 1; ring
@@ -467,7 +467,7 @@ theorem gwEdgeWeightedMeasure_real_exists_child_monotone (χ : Measure ℕ) [IsP
       shiftSubtree [k] t ∈ T₁ ∨
       (shiftSubtree [k] t ∈ T₂ ∧ t.2 [k] ∈ ({0, 1} : Set ℤ)) ∨
       (shiftSubtree [k] t ∈ T₃ ∧ t.2 [k] = 1)} =
-      {t | ∃ k < t.1 [], (t.2 [k], shiftSubtree [k] t) ∈ E} := rfl
+      {t | ∃ k < t.1 [], (t.2 [k], shiftSubtree [k] t) ∈ E} := by rfl
   rw [hset, gwEdgeWeightedMeasure_real_exists_child χ hpm1 hp0 hp1 hsum hEm hE_inv,
     hf_neg, hf_zero, hf_pos]
   congr 2; ring
@@ -562,14 +562,14 @@ theorem gwEdgeWeightedMeasure_dirac_two_exists_monotone_witness :
     (by norm_num)
   have hm₂ : MeasurableSet T₂ :=
     (measurableSet_singleton 0).preimage ((measurable_pi_apply []).comp measurable_fst)
-  have hr₂ : RootWeightInvariant T₂ := fun _ ↦ Iff.rfl
+  have hr₂ : RootWeightInvariant T₂ := fun _ ↦ by simp [T₂, eraseRootWeight_def]
   have hP₂ : (gwEdgeWeightedMeasure (Measure.dirac 2) (1 / 4) (1 / 2) (1 / 4)).real T₂ = 0 := by
     have hev := isProbabilityMeasure_edgeWeightMeasure (pm1 := 1 / 4) (p0 := 1 / 2) (p1 := 1 / 4)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     have hmap : (gwEdgeWeightedMeasure (Measure.dirac 2) (1 / 4) (1 / 2) (1 / 4)).map
         (fun t : (List ℕ → ℕ) × (List ℕ → ℤ) ↦ t.1 []) = Measure.dirac 2 := by
       have hcomp : (fun t : (List ℕ → ℕ) × (List ℕ → ℤ) ↦ t.1 []) =
-          Prod.fst ∘ rootChildPairMap := rfl
+          Prod.fst ∘ rootChildPairMap := by rfl
       rw [hcomp, ← Measure.map_map measurable_fst measurable_rootChildPairMap,
         show rootChildPairMap = (fun t : (List ℕ → ℕ) × (List ℕ → ℤ) ↦
           (t.1 [], fun k : ℕ ↦ (t.2 [k], eraseRootWeight (shiftSubtree [k] t)))) from rfl,

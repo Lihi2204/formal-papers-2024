@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. L. Salcedo, "Reduction of unitary
-   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v1),
-   https://arxiv.org/abs/2407.19536v1, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
+   operators, quantum graphs and quantum channels", arXiv:2407.19536 (v2),
+   https://arxiv.org/abs/2407.19536v2, DOI: https://doi.org/10.1088/1751-8121/ada2c8. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ block decomposition, and the maximal loop-invariant subspace.
 * `paper.v2.tex` Section 2 (`sec:1`), Lemma 1 (`lm:3`, lines 477-490), Theorem 1 (`th:1`, lines
   492-603), Definition 1 (`df:1`, lines 605-612), Particular Case 1 (`pc:1`, lines 624-628),
   equations `(2.2)`-`(2.9)` (`eq:1.1`, `eq:1.3`, `eq:1.3b`, `eq:2.5`, `eq:1.6`, `eq:1.20`, `eq:1.8`,
-  `eq:1.9`), `(2.44)`, and setup of Lemma 2 (`lm:1`, lines 638-643), `arXiv:2407.19536v1`.
+  `eq:1.9`), `(2.44)`, and setup of Lemma 2 (`lm:1`, lines 638-643), `arXiv:2407.19536v2`.
 
 ## Formalization Notes
 

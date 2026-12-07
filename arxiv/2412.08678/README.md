@@ -1,5 +1,7 @@
 # A Picard Little Theorem for Entire Functions of Matrices (`arXiv:2412.08678`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Oleg Mushkarov and Nikolai Nikolov, *"A Picard little theorem for
 entire functions of matrices"*, *Elemente der Mathematik* **81** (2026), 34–39
 (`arXiv:2412.08678`, DOI `10.4171/EM/562`).
@@ -84,7 +86,7 @@ Nikolai Nikolov, *"A Picard little theorem for entire functions of matrices"*).
 - **Title**: *A Picard little theorem for entire functions of matrices*
 - **Author(s)**: Oleg Mushkarov, Nikolai Nikolov
 - **Copyright**: Copyright © 2025 Oleg Mushkarov, Nikolai Nikolov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.08678 (`arXiv:2412.08678`); DOI:
+- **Source**: https://arxiv.org/abs/2412.08678 (`arXiv:2412.08678v2`); DOI:
   https://doi.org/10.4171/EM/562; *Elemente der Mathematik* **81** (2026), 34–39.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:

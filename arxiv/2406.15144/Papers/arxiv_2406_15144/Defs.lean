@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Belavin, Sergej Parkhomenko,
-   "Conformal bootstrap and Heterotic string Gepner models", arXiv:2406.15144 (v1),
+   "Conformal bootstrap and Heterotic string Gepner models", arXiv:2406.15144 (v2),
    https://arxiv.org/abs/2406.15144. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,11 +22,11 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Shared Carriers for Gepner Heterotic String Models (`arXiv:2406.15144v1`)
+# Shared Carriers for Gepner Heterotic String Models (`arXiv:2406.15144v2`)
 
 Defines the shared rational-lattice, minimal-model, central-charge, and left/right vertex-label
 carriers for Alexander Belavin and Sergej Parkhomenko,
-*"Conformal bootstrap and Heterotic string Gepner models"* (`arXiv:2406.15144v1`), built directly on
+*"Conformal bootstrap and Heterotic string Gepner models"* (`arXiv:2406.15144v2`), built directly on
 `Superconformal.N2MinimalModelLabel`, `LieSuperalgebra.N2Superconformal`, and
 `TauCeti.IntegralLattice` (`checkerboardLattice 2`, `checkerboardLattice 5`,
 `checkerboardPlusLattice 8`, `typeE₆GluedLattice`).

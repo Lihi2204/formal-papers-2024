@@ -26,7 +26,7 @@ bounds"*, `arXiv:2412.19677v1`.
 ## Source Correspondence
 
 - Layerwise Gordon covariance & increment algebra (`layer1_*`, `layerRelu_*`): Theorem 1
-  (`thm:thm1`, L1259–1262), Theorem 3 (`thm:3laythm1`, L1702–1704), Theorem 2 (`thm:thm2`,
+  (`thm:thm1`, L1259–1262), Theorem 2 (`thm:3laythm1`, L1702–1704), Theorem 3 (`thm:thm2`,
   L2171–2175).
 - Measure-preserving flat Gaussian coordinates (`primal2OfFlat`, `dual2OfFlat`, `primal3OfFlat`,
   `dual3OfFlat`): Equations `(eq:ta11)`, `(eq:ta16)`, `(eq:3layta11)`, `(eq:3layta16)`.

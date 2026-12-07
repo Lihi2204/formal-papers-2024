@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siki Wang, Helen Wong, "Fast Algorithm for
-   Multiplication on the Skein Algebra of One-hole Torus", arXiv:2405.20159v1,
+   Multiplication on the Skein Algebra of One-hole Torus", arXiv:2405.20159v2,
    https://arxiv.org/abs/2405.20159, DOI: https://doi.org/10.1080/10586458.2025.2483946.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the quantum integer API, Proposition 4.1, Equations (2)--(4), the closed
 formula for $D\binom{p\ 0}{0\ 2}$, and Proposition 4.2 of Siki Wang and Helen Wong,
-*Fast Algorithm for Multiplication on the Skein Algebra of One-hole Torus* (`arXiv:2405.20159v1`),
+*Fast Algorithm for Multiplication on the Skein Algebra of One-hole Torus* (`arXiv:2405.20159v2`),
 inside `namespace Papers.arxiv_2405_20159`. Proposition 4.3, Example 2.6, and Remark 4.4
 ($S$-Chebyshev counterexample) live in `ClosedFormulasExtra`.
 
@@ -126,7 +126,7 @@ theorem qInt_add_shift (A : Rˣ) (k : ℕ) :
   rfl
 
 /-- Two-step shift $[k + 2]_{A^4} = [k]_{A^4} + A^{2k + 2} + A^{-(2k + 2)}$ (used in Proposition
-`\label{p=2q}`). -/
+4.3). -/
 theorem qInt_add_two_eq (A : Rˣ) (k : ℕ) :
     qInt A (k + 2) =
       qInt A k + (A ^ (2 * ((k : ℤ) + 1)) : Rˣ).val +
@@ -410,7 +410,7 @@ private lemma qOne_mid_term (A : Rˣ) {p₁ p₃ p₀ : ℕ} {k : ℕ}
   · rw [he1]
   · rw [he2]
 
-/-- Proposition `\label{q=1}` (L478): for all $p \in \mathbb{N}$ (stated in the source for
+/-- Proposition 4.1 (L478): for all $p \in \mathbb{N}$ (stated in the source for
 $p \ge 1$, and holding at $p = 0$ where both sides vanish),
 $D\binom{p\ 0}{1\ 1} = \sum_{k=0}^{\lfloor p/2 \rfloor} A^{-(p - 2k)} [k]_{A^4}
 \binom{p - 2k}{0}_{T'}$. -/
@@ -551,7 +551,7 @@ theorem discrepancy_p_1_0_1 (A : Rˣ) (p : ℕ) :
             rw [← add_smul, ← two_mul]]
         abel
 
-/-- Equation `\label{q=p+1}` (L528): for all $p \in \mathbb{N}$ ($p \ge 1$ in the source, and
+/-- Equation (2) (L528): for all $p \in \mathbb{N}$ ($p \ge 1$ in the source, and
 $0 = 0$ at $p = 0$),
 $D\binom{p\ 0}{p+1\ 1} = \sum_{k=0}^{\lfloor p/2 \rfloor} A^{-(p-2k)} [k]_{A^4}
 \binom{p-2k}{p-2k}_{T'}$. -/
@@ -565,7 +565,7 @@ theorem discrepancy_p_p_add_1_0_1 (A : Rˣ) (p : ℕ) :
   rw [map_smul, tw_def, tauMinus_def, sl2Act_torusCurvePrime]
   simp [TauCeti.ModularGroup.coe_tPrime]
 
-/-- Equation `\label{q=p-1}` (L533): for all $p \in \mathbb{N}$ ($p \ge 1$ in the source, and
+/-- Equation (3) (L533): for all $p \in \mathbb{N}$ ($p \ge 1$ in the source, and
 $0 = 0$ at $p = 0$),
 $D\binom{p\ 0}{p-1\ 1} = \sum_{k=0}^{\lfloor p/2 \rfloor} A^{p-2k} [k]_{A^4}
 \binom{p-2k}{p-2k}_{T'}$.
@@ -599,7 +599,7 @@ theorem discrepancy_p_p_sub_1_0_1 (A : Rˣ) (p : ℕ) :
   rw [mapSkein_smul, map_mul, mapSkein_zpow φ U A hφ, map_qInt_unit φ U A hφ,
     mapSkein_torusCurvePrime]
 
-/-- Equation `\label{q=-1}` (L539): for all $p \in \mathbb{N}$ ($p \ge 1$ in the source, and
+/-- Equation (4) (L539): for all $p \in \mathbb{N}$ ($p \ge 1$ in the source, and
 $0 = 0$ at $p = 0$),
 $D\binom{p\ 0}{-1\ 1} = \sum_{k=0}^{\lfloor p/2 \rfloor} A^{p-2k} [k]_{A^4}
 \binom{p-2k}{0}_{T'}$. -/
@@ -642,16 +642,16 @@ theorem discrepancy_p_0_0_2 (A : Rˣ) (p : ℕ) :
   have e2 : -(p : ℤ) + ((p : ℤ) - 2 * (k : ℤ)) = -(2 * (k : ℤ)) := by ring
   rw [e1, e2]
 
-/-! ### Section 4.2: Helper Formulas and Proposition `\label{q=2}` -/
+/-! ### Section 4.2: Helper Formulas and Proposition 4.2 -/
 
-/-- Proposition `\label{q=2}` (L626, first base case): $D\binom{2\ 0}{2\ 1} = 0$. -/
+/-- Proposition 4.2 (L626, first base case): $D\binom{2\ 0}{2\ 1} = 0$. -/
 theorem discrepancy_2_2_0_1 (A : Rˣ) :
     discrepancy (R := R) A 2 2 0 1 = 0 := by
   have htw := tw_discrepancy (R := R) A 2 0
   rw [add_zero, discrepancy_2_0_0_1, map_zero] at htw
   exact htw.symm
 
-/-- Proposition `\label{q=2}` (L627, second base case): $D\binom{3\ 0}{2\ 1} = A \binom{1}{1}_T$. -/
+/-- Proposition 4.2 (L627, second base case): $D\binom{3\ 0}{2\ 1} = A \binom{1}{1}_T$. -/
 theorem discrepancy_3_2_0_1 (A : Rˣ) :
     discrepancy (R := R) A 3 2 0 1 = A.val • torusCurve A 1 1 := by
   have h := discrepancy_p_p_sub_1_0_1 (R := R) A 3
@@ -1025,7 +1025,7 @@ private lemma x_mul_torusCurve_m_1 (A : Rˣ) (m : ℤ) :
   rw [hneg] at h
   exact h
 
-/-- Proposition `\label{q=2}` (L626, general case $p \ge 4$):
+/-- Proposition 4.2 (L626, general case $p \ge 4$):
 $D\binom{p\ 0}{2\ 1} = \sum_{k=1}^{\lfloor p/3 \rfloor} A^{-(p-4k)} [k]_{A^4} \binom{p-2k}{1}_T
 + \sum_{\dots} \dots$ according to the parity of $p$. -/
 theorem discrepancy_p_2_0_1 (A : Rˣ) {p : ℕ} (hp : 4 ≤ p) :

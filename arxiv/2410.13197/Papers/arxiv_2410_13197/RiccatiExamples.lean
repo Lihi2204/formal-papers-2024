@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: O. V. Kaptsov, "Representation of Linear
-   Waves in Inhomogeneous Media", arXiv:2410.13197 (v1), https://arxiv.org/abs/2410.13197v1.
+   Waves in Inhomogeneous Media", arXiv:2410.13197 (v2), https://arxiv.org/abs/2410.13197v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -25,7 +25,7 @@ import TauCeti.Analysis.SpecialFunctions.Hyperbolic
 
 Inverse-function reduction of $a'(x) = r / (m x + m_1 - (c_1 x + c_2) a)^2$ to the
 Riccati equation and analysis of the four parameter families in Section 3 of
-O. V. Kaptsov, *Representation of Linear Waves in Inhomogeneous Media* (`arXiv:2410.13197v1`).
+O. V. Kaptsov, *Representation of Linear Waves in Inhomogeneous Media* (`arXiv:2410.13197v2`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ O. V. Kaptsov, *Representation of Linear Waves in Inhomogeneous Media* (`arXiv:2
 ## Source correspondence
 
 * `main.tex`, lines 248–284,
-  `\label{x=y}` (`arXiv:2410.13197v1`).
+  `\label{x=y}` (`arXiv:2410.13197v2`).
 
 ## Formalization Notes
 

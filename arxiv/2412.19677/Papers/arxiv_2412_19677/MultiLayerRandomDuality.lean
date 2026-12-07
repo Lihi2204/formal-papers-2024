@@ -453,14 +453,14 @@ private lemma radius_pos_of_bounds {d : ℕ} {α : Fin (d + 3) → ℝ} {R : Fin
 
 public section
 
-/-- First implication of multi-layer RDT: `0 < phi0_MultiBall` implies `ℙ(0 < fRdMultiBall) → 1`.
+/-- First implication of multi-layer RDT: `0 < phi0MultiBall` implies `ℙ(0 < fRdMultiBall) → 1`.
 -/
 theorem tendsto_measureReal_fRdMultiBall_pos (mode : InjectivityMode) {d : ℕ}
     {α : Fin (d + 3) → ℝ} {R : Fin (d + 2) → ℝ} (hR : ∀ j, 0 ≤ R j)
     {m : ℕ → Fin (d + 3) → ℕ} (hprop : IsProportionalRegime m α) (hα : ∀ j, 0 < α j)
     (hconv : ∃ L : ℝ, Tendsto (fun n ↦ ∫ G, fRdMultiBall mode R (m n) G
       ∂gaussianDualMultiMeasure (m n)) atTop (nhds L))
-    (hphi : 0 < phi0_MultiBall mode R m) :
+    (hphi : 0 < phi0MultiBall mode R m) :
     Tendsto (fun n ↦ (gaussianDualMultiMeasure (m n)).real
       {G | 0 < fRdMultiBall mode R (m n) G}) atTop (nhds 1) := by
   classical
@@ -480,25 +480,25 @@ theorem tendsto_measureReal_fRdMultiBall_pos (mode : InjectivityMode) {d : ℕ}
   have hL_f : Tendsto (fun n ↦ ∫ G, f n G ∂gaussianDualMultiMeasure (m n)) atTop (nhds L) :=
     hL.congr' (hdims.mono fun n hn ↦ by rw [← hf_eq hn])
   refine (tendsto_measureReal_pos_of_concentration (fun n ↦ gaussianDualMultiMeasure (m n)) f
-    hf_m _ (phi0_MultiBall mode R m) (sum_sq_var_pos R) hphi ⟨L, hL_f⟩
+    hf_m _ (phi0MultiBall mode R m) (sum_sq_var_pos R) hphi ⟨L, hL_f⟩
     (by rw [phi0_MultiBall_def, hL.limUnder_eq, hL_f.limUnder_eq])
     (hdims.mono fun n hn ↦ by
       have : ∀ j, NeZero (m n j) := fun j ↦ ⟨(hn j).ne'⟩
       have h1 := measureReal_abs_fRdMultiBall_sub_integral_ge_le mode hR (m n)
-        (ε := phi0_MultiBall mode R m / 2) (by positivity)
+        (ε := phi0MultiBall mode R m / 2) (by positivity)
       rwa [← hf_eq hn, hm0 n] at h1)).congr' (hdims.mono fun n hn ↦ by rw [hf_eq hn])
 
-/-- Second implication of multi-layer RDT (ball-regularized): `0 < phi0_MultiBall` implies
-`ℙ(phi0_MultiBall / 4 < fRpMultiBall) → 1`. -/
+/-- Second implication of multi-layer RDT (ball-regularized): `0 < phi0MultiBall` implies
+`ℙ(phi0MultiBall / 4 < fRpMultiBall) → 1`. -/
 theorem tendsto_measureReal_fRpMultiBall_gt_pos (mode : InjectivityMode) {d : ℕ}
     {α : Fin (d + 3) → ℝ} {R : Fin (d + 2) → ℝ} (hR : ∀ j, 0 ≤ R j)
     {m : ℕ → Fin (d + 3) → ℕ} (hprop : IsProportionalRegime m α) (hα : ∀ j, 0 < α j)
     (hconv : ∃ L : ℝ, Tendsto (fun n ↦ ∫ G, fRdMultiBall mode R (m n) G
       ∂gaussianDualMultiMeasure (m n)) atTop (nhds L))
-    (hphi : 0 < phi0_MultiBall mode R m) :
+    (hphi : 0 < phi0MultiBall mode R m) :
     Tendsto (fun n ↦ (matrixChainMeasure (m n) (fun _ ↦ 1)).real
-      {W | phi0_MultiBall mode R m / 4 < fRpMultiBall mode R (m n) W}) atTop (nhds 1) := by
-  let φ := phi0_MultiBall mode R m
+      {W | phi0MultiBall mode R m / 4 < fRpMultiBall mode R (m n) W}) atTop (nhds 1) := by
+  let φ := phi0MultiBall mode R m
   let V : ℝ := 2 * (1 + ∑ i : Fin (d + 1), R i.castSucc ^ 2)
   have hV : 0 < V := sum_sq_var_pos R
   obtain ⟨hm0, _, _⟩ := (isProportionalRegime_iff m α).mp hprop
@@ -714,7 +714,7 @@ theorem measurableSet_fRpMulti_pos (mode : InjectivityMode) {d : ℕ} (dims : Fi
 
 /-- **Multi-Layer Random Duality Theorem (Section 3.2)**: Under a proportional regime `m` with
 positive expansion profile `α`, typically injective `(d + 1)`-layer prefix subnetwork, convergent
-ball-regularized random dual expectation `𝔼[fRdMultiBall]`, and positive limit `0 < phi0_MultiBall`
+ball-regularized random dual expectation `𝔼[fRdMultiBall]`, and positive limit `0 < phi0MultiBall`
 for admissible ball radii `R`, the `(d + 2)`-layer Gaussian ReLU network is typically injective in
 `mode`. -/
 theorem isTypicallyInjectiveByMode_multi_of_phi0_MultiBall_pos (mode : InjectivityMode) {d : ℕ}
@@ -726,11 +726,11 @@ theorem isTypicallyInjectiveByMode_multi_of_phi0_MultiBall_pos (mode : Injectivi
     (hPrev : IsTypicallyInjectiveByMode mode (fun n j ↦ m n j.castSucc))
     (hconv : ∃ L : ℝ, Tendsto (fun n ↦ ∫ G, fRdMultiBall mode R (m n) G
       ∂gaussianDualMultiMeasure (m n)) atTop (nhds L))
-    (hphi : 0 < phi0_MultiBall mode R m) :
+    (hphi : 0 < phi0MultiBall mode R m) :
     IsTypicallyInjectiveByMode mode m :=
   isTypicallyInjectiveByMode_succ_of_fRpMulti_pos mode
     ((isProportionalRegime_iff m α).mp hprop).1 hPrev
-    (tendsto_measureReal_fRpMulti_pos_of_ball mode (by positivity : 0 < phi0_MultiBall mode R m / 4)
+    (tendsto_measureReal_fRpMulti_pos_of_ball mode (by positivity : 0 < phi0MultiBall mode R m / 4)
       hα hR0 hRsucc hprop (tendsto_measureReal_fRpMultiBall_gt_pos mode
         (fun j ↦ (radius_pos_of_bounds hR0 hRsucc j).le) hprop hα hconv hphi))
 

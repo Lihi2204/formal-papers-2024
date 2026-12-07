@@ -25,7 +25,7 @@ and in particular that non-adjacent bad siblings of a bad `2`-vertex coincide
 are adjacent (`weakBadThree_badSiblings_adj`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_07424
 
@@ -1069,11 +1069,10 @@ theorem badTwo_at_most_one_nonadj_badSibling [Fintype V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (hG : IsSaturatedSubcubic G 1) (hmin : ∀ v : V, 2 ≤ G.degree v)
     {S : Finset V} (hS : IsOptimalIndepSet G S) {u v w : V}
     (hu : IsBadTwo G S u) (hv : IsBadSibling G S u v) (hw : IsBadSibling G S u w)
-    (hvP : IsP12Vertex G S v) (hwP : IsP12Vertex G S w)
     (hnadj : ¬ G.Adj v w) :
     v = w := by
   by_contra hvw
-  exact hnadj (badSibling_adj_of_ne hG hmin hS (Or.inl hu) hv hw hvP hwP hvw)
+  exact hnadj (badTwo_badSibling_adj_of_ne hG hmin hS hu hv hw hvw)
 
 /-- **Claim 1.2, Corollary (weak bad `3`-vertices)**: any two distinct bad
 siblings of a weak bad `3`-vertex not on a $\mathcal{P}_3$ path are adjacent. -/

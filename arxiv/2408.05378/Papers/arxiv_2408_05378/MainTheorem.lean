@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jurgis Kemeklis, "Fertility Numbers of
-   Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps", arXiv:2408.05378 (v1),
-   https://arxiv.org/abs/2408.05378v1. Original paper copyright (c) 2024 the author(s), licensed
+   Consecutive $S_3$ Pattern-Avoiding Stack-Sorting maps", arXiv:2408.05378 (v2),
+   https://arxiv.org/abs/2408.05378v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,10 +14,10 @@ public import Papers.arxiv_2408_05378.MonotonePatterns
 public import Papers.arxiv_2408_05378.ValleyPeakPatterns
 
 /-!
-# Main Theorem (Theorem 1.1), Summary Chart, and Conjecture 4.1 (`arXiv:2408.05378v1`, Sections 1–4)
+# Main Theorem (Theorem 1.1), Summary Chart, and Conjecture 4.1 (`arXiv:2408.05378v2`, Sections 1–4)
 
 Assembles the main theorem of Jurgis Kemeklis, *Fertility Numbers of Consecutive $S_3$
-Pattern-Avoiding Stack-Sorting maps* (`arXiv:2408.05378v1`), the complete six-row Section 3
+Pattern-Avoiding Stack-Sorting maps* (`arXiv:2408.05378v2`), the complete six-row Section 3
 summary chart, and the Section 4 future-directions analysis of Conjecture 4.1:
 - **Theorem 1.1 (`\label{first+}`, `introduction.tex:13-15` & `proofs.tex:219`)**:
   every positive integer $f \ge 1$ is a fertility number for every consecutive-pattern-avoiding
@@ -48,7 +48,7 @@ summary chart, and the Section 4 future-directions analysis of Conjecture 4.1:
 
 Corresponds to `introduction.tex`,
 `proofs.tex` (lines 3–22 and 219), and
-`future_directions.tex` (lines 3–5) in `arXiv:2408.05378v1`.
+`future_directions.tex` (lines 3–5) in `arXiv:2408.05378v2`.
 
 ## Formalization Notes
 

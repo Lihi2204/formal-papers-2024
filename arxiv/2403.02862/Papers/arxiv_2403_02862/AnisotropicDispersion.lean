@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ha Pham, Florian Faucher, Hélène Barucq,
    "Numerical investigation of stabilization in the Hybridizable Discontinuous Galerkin method
-   for linear anisotropic elastic equation", arXiv:2403.02862 (v1),
-   https://arxiv.org/abs/2403.02862v1. Original paper copyright (c) 2024 the author(s), licensed
+   for linear anisotropic elastic equation", arXiv:2403.02862 (v2),
+   https://arxiv.org/abs/2403.02862v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 Subsections 6.1–6.2 (benchmark error metrics, scaling invariance, 3D VTI phase speeds and
 polarizations, and Thomsen VTI stiffness parametrization) of Ha Pham, Florian Faucher, and
-Hélène Barucq (`arXiv:2403.02862v1`), formalized under standard Lean axioms.
+Hélène Barucq (`arXiv:2403.02862v2`), formalized under standard Lean axioms.
 
 ## Main declarations
 - Discrete relative error metrics (3D and 2D) and scaling: `discreteL2Norm`, `relFieldError`,

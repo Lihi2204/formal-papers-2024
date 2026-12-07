@@ -289,14 +289,13 @@ theorem isKLocal_heisenbergInteraction {D : ℕ} (Λ : Finset (Site D))
   dsimp only [heisenbergInteraction]
   rw [TauCeti.QuantumSpin.Interaction.coe_mk, ite_eq_right fun h ↦ by omega]
 
-private lemma norm_heisenbergInteraction_pair_le {D : ℕ} {Λ : Finset (Site D)}
+private lemma norm_heisenbergInteraction_pair_offDiag_le {D : ℕ} {Λ : Finset (Site D)}
     {a : Site D → Site D → ℝ} {c α : ℝ} (hc : ∀ i ∈ Λ, ∀ j ∈ Λ, |a i j| ≤ c)
-    (hα : 0 ≤ α) {i j : Site D} (hi : i ∈ Λ) (hj : j ∈ Λ) (hij : i ≠ j) :
+    {i j : Site D} (hi : i ∈ Λ) (hj : j ∈ Λ) (hij : i ≠ j) :
     ‖heisenbergInteraction Λ a α {i, j}‖ ≤
-      (3 / 4 : ℝ) * max c 0 * 2 ^ α / (1 + (manhattanDist i j : ℝ)) ^ α := by
-  have h1d : (1 : ℝ) ≤ manhattanDist i j := by
+      (3 / 4 : ℝ) * max c 0 / (manhattanDist i j : ℝ) ^ α := by
+  have hd_pos : (0 : ℝ) < manhattanDist i j := by
     exact_mod_cast (manhattanDist_pos_iff i j).mpr hij
-  have hd_pos : (0 : ℝ) < manhattanDist i j := by linarith
   have hsum_spin : ∀ {u v : Site D} (hu' : u ∈ ({u, v} : Finset (Site D)))
       (hv' : v ∈ ({u, v} : Finset (Site D))),
       ‖∑ r : Fin 3, spinHalfSite hu' r * spinHalfSite hv' r‖ ≤ (3 / 4 : ℝ) := by
@@ -311,25 +310,17 @@ private lemma norm_heisenbergInteraction_pair_le {D : ℕ} {Λ : Finset (Site D)
       _ = 3 / 4 := by simp; norm_num
   have hpair_bound : ∀ u v : Site D, u ∈ Λ → v ∈ Λ → manhattanDist u v = manhattanDist i j →
       ‖((a u v / (manhattanDist u v : ℝ) ^ α : ℝ) : ℂ)‖ * (3 / 4 : ℝ) ≤
-        (3 / 4 : ℝ) * max c 0 * 2 ^ α / (1 + (manhattanDist i j : ℝ)) ^ α := by
+        (3 / 4 : ℝ) * max c 0 / (manhattanDist i j : ℝ) ^ α := by
     intro u v hu hv huv
     rw [Complex.norm_real, Real.norm_eq_abs, abs_div,
       abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _), huv]
     have hauv : |a u v| ≤ max c 0 := (hc u hu v hv).trans (le_max_left c 0)
-    have h2d : 1 + (manhattanDist i j : ℝ) ≤ 2 * (manhattanDist i j : ℝ) := by linarith
-    have hrpow : (1 + (manhattanDist i j : ℝ)) ^ α ≤ (2 * (manhattanDist i j : ℝ)) ^ α :=
-      Real.rpow_le_rpow (by positivity) h2d hα
-    rw [Real.mul_rpow (by norm_num) hd_pos.le] at hrpow
     have hdiv : |a u v| / (manhattanDist i j : ℝ) ^ α ≤
-        max c 0 * 2 ^ α / (1 + (manhattanDist i j : ℝ)) ^ α := by
-      rw [div_le_div_iff₀ (Real.rpow_pos_of_pos hd_pos α) (by positivity)]
-      calc |a u v| * (1 + (manhattanDist i j : ℝ)) ^ α
-          ≤ max c 0 * (2 ^ α * (manhattanDist i j : ℝ) ^ α) :=
-            mul_le_mul hauv hrpow (by positivity) (le_max_right c 0)
-        _ = max c 0 * 2 ^ α * (manhattanDist i j : ℝ) ^ α := by ring
+        max c 0 / (manhattanDist i j : ℝ) ^ α :=
+      div_le_div_of_nonneg_right hauv (Real.rpow_nonneg hd_pos.le α)
     calc (|a u v| / (manhattanDist i j : ℝ) ^ α) * (3 / 4 : ℝ)
-        ≤ (max c 0 * 2 ^ α / (1 + (manhattanDist i j : ℝ)) ^ α) * (3 / 4 : ℝ) := by gcongr
-      _ = (3 / 4 : ℝ) * max c 0 * 2 ^ α / (1 + (manhattanDist i j : ℝ)) ^ α := by ring
+        ≤ (max c 0 / (manhattanDist i j : ℝ) ^ α) * (3 / 4 : ℝ) := by gcongr
+      _ = (3 / 4 : ℝ) * max c 0 / (manhattanDist i j : ℝ) ^ α := by ring
   rcases siteLT_total_of_ne hij with hlt | hlt
   · rw [heisenbergInteraction_apply_pair a α hi hj hlt, norm_smul]
     calc ‖((a i j / (manhattanDist i j : ℝ) ^ α : ℝ) : ℂ)‖ *
@@ -347,6 +338,24 @@ private lemma norm_heisenbergInteraction_pair_le {D : ℕ} {Λ : Finset (Site D)
           exact hsum_spin (Finset.mem_insert_self j {i})
             (Finset.mem_insert_of_mem (Finset.mem_singleton_self i))
       _ ≤ _ := hpair_bound j i hj hi (manhattanDist_comm j i)
+
+private lemma norm_heisenbergInteraction_pair_le {D : ℕ} {Λ : Finset (Site D)}
+    {a : Site D → Site D → ℝ} {c α : ℝ} (hc : ∀ i ∈ Λ, ∀ j ∈ Λ, |a i j| ≤ c)
+    (hα : 0 ≤ α) {i j : Site D} (hi : i ∈ Λ) (hj : j ∈ Λ) (hij : i ≠ j) :
+    ‖heisenbergInteraction Λ a α {i, j}‖ ≤
+      (3 / 4 : ℝ) * max c 0 * 2 ^ α / (1 + (manhattanDist i j : ℝ)) ^ α := by
+  have h1d : (1 : ℝ) ≤ manhattanDist i j := by
+    exact_mod_cast (manhattanDist_pos_iff i j).mpr hij
+  have hd_pos : (0 : ℝ) < manhattanDist i j := by linarith
+  have h2d : 1 + (manhattanDist i j : ℝ) ≤ 2 * (manhattanDist i j : ℝ) := by linarith
+  have hrpow : (1 + (manhattanDist i j : ℝ)) ^ α ≤ (2 * (manhattanDist i j : ℝ)) ^ α :=
+    Real.rpow_le_rpow (by positivity) h2d hα
+  rw [Real.mul_rpow (by norm_num) hd_pos.le] at hrpow
+  refine (norm_heisenbergInteraction_pair_offDiag_le hc hi hj hij).trans ?_
+  rw [div_le_div_iff₀ (Real.rpow_pos_of_pos hd_pos α) (by positivity)]
+  calc (3 / 4 : ℝ) * max c 0 * (1 + (manhattanDist i j : ℝ)) ^ α
+      ≤ (3 / 4 : ℝ) * max c 0 * (2 ^ α * (manhattanDist i j : ℝ) ^ α) := by gcongr
+    _ = (3 / 4 : ℝ) * max c 0 * 2 ^ α * (manhattanDist i j : ℝ) ^ α := by ring
 
 /-- Long-range Heisenberg interactions satisfy `HasPowerLawDecay` whenever `|a i j| ≤ c` on `Λ`
 and `α > D`. -/
@@ -446,6 +455,40 @@ theorem hasPowerLawDecay_heisenbergInteraction {D : ℕ} (Λ : Finset (Site D))
         rw [TauCeti.QuantumSpin.Interaction.coe_mk, ite_eq_right fun h ↦ hZcard h.2]
       rw [h0, norm_zero]
     · intro h; exact absurd hpair_mem h
+
+/-- Off-diagonal power-law decay for long-range Heisenberg interactions with `Λ`-independent
+constant `(3 / 4) * max c 0` for any `α : ℝ` (including the nonextensive regime
+`(D + 1) / 2 < α ≤ D` of Theorem 1). -/
+theorem hasOffDiagPowerLawDecay_heisenbergInteraction {D : ℕ} (Λ : Finset (Site D))
+    {a : Site D → Site D → ℝ} {c : ℝ} (hc : ∀ i ∈ Λ, ∀ j ∈ Λ, |a i j| ≤ c) (α : ℝ) :
+    HasOffDiagPowerLawDecay (heisenbergInteraction Λ a α) Λ ((3 / 4 : ℝ) * max c 0) α := by
+  rw [hasOffDiagPowerLawDecay_def]
+  intro i hi j hj hij
+  rw [pairCoupling_def]
+  have hpair_mem : ({i, j} : Finset (Site D)) ∈ Λ.powerset.filter fun Z ↦ i ∈ Z ∧ j ∈ Z :=
+    Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr (Finset.insert_subset_iff.mpr
+      ⟨hi, by simpa using hj⟩), Finset.mem_insert_self i {j},
+      Finset.mem_insert_of_mem (Finset.mem_singleton_self j)⟩
+  rw [Finset.sum_eq_single ({i, j} : Finset (Site D))]
+  · exact norm_heisenbergInteraction_pair_offDiag_le hc hi hj hij
+  · intro Z hZ hZne
+    have hZcard : Z.card ≠ 2 := by
+      intro hc2
+      obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp hc2
+      have hZmem := (Finset.mem_filter.mp hZ).2
+      have hiZ : i = x ∨ i = y := by simpa using hZmem.1
+      have hjZ : j = x ∨ j = y := by simpa using hZmem.2
+      rcases hiZ with rfl | rfl <;> rcases hjZ with rfl | rfl
+      · exact hij rfl
+      · exact hZne rfl
+      · exact hZne (Finset.pair_comm j i)
+      · exact hij rfl
+    have h0 : heisenbergInteraction Λ a α Z = 0 := by
+      classical
+      dsimp only [heisenbergInteraction]
+      rw [TauCeti.QuantumSpin.Interaction.coe_mk, ite_eq_right fun h ↦ hZcard h.2]
+    rw [h0, norm_zero]
+  · intro h; exact absurd hpair_mem h
 
 private lemma spinHalf_dot_entry (xu xv yu yv : Fin 2) :
     (∑ r : Fin 3, spinHalfOp r xu yu * spinHalfOp r xv yv) =

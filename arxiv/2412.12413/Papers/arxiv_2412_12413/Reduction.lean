@@ -78,17 +78,16 @@ restricted to low-rank subspaces"*, `arXiv:2412.12413v1` (Sections 4.1 and 4.2).
 
 ## Source correspondence
 
-- `arXiv:2412.12413` +
+- `arXiv:2412.12413v1`,
   `Suboptimality-projective-measurements-restricted-low-rank-subspaces.tex`:
-  - Section 4.1 (`\label{sec:reduction_weighted}`, Lemma `\ref{lem:reduction_sum_PMs}`,
-    Eqs. `\eqref{eqn:reduction_parition_of_unity}`, `\eqref{eqn:proof_lemma_reduction_1}`,
-    `\eqref{eqn:proof_variance_example_normalization}`): `FiniteFrame.IsParseval`,
+  - Section 4.1 (lines 992–1066, Lemma 1 at line 1012, Eq. (33) at line 1020,
+    Eq. (35) at line 1039, Eq. (39) at line 1063): `FiniteFrame.IsParseval`,
     `norm_le_one_of_finiteFrame_isParseval`, `sum_normSq_eq_finrank_of_finiteFrame_isParseval`,
     `projectedPMFrame`, `finiteFrame_isParseval_projectedPMFrame`, `paddedParsevalFrame`,
     `finiteFrame_isParseval_paddedParsevalFrame`, `reduction_to_weightedPM_frame`,
     `reduction_to_weightedPM`.
-  - Section 4.2 (`\label{sec:partitions_frames}`, Eqs. `\eqref{eqn:def_L}`,
-    `\eqref{eqn:definition_L}`, `\eqref{eqn:def_L_pi_theta}`): `blockIndexEquiv`,
+  - Section 4.2 (lines 1068–1097, Eq. (40) at line 1074, Eq. (41) at line 1088,
+    Eq. (42) at line 1094): `blockIndexEquiv`,
     `phaseFrameVec`, `equipartitionWeightOp`, `equipartitionWeightOp_sandwich_basisProj`,
     `sum_equipartitionWeightOp_mul_adjoint`, `equipartitionGramBlock`,
     `equipartitionVarianceOp`, `equipartitionGramBlock_inner_basis`,
@@ -99,7 +98,7 @@ restricted to low-rank subspaces"*, `arXiv:2412.12413v1` (Sections 4.1 and 4.2).
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -213,7 +212,7 @@ section ProjectedAndPaddedFrames
 
 /-- Frame in a subspace $S \le H$ obtained by orthogonally projecting unit eigenvectors of a
 rank-one projective measurement family on $H$ onto $S$. -/
-def projectedPMFrame {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+@[expose] def projectedPMFrame {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [FiniteDimensional ℂ H] [Fintype ι] (S : Submodule ℂ H)
     {P : ι → (H →ₗ[ℂ] H)} (hP : IsRankOnePMFamily P) (i : ι) : S :=
   S.orthogonalProjectionOnto
@@ -366,7 +365,7 @@ theorem ceilDiv_eq_natCeil_div (n r : ℕ) (hr : 1 ≤ r) :
 
 /-- Zero-padding of a finite family $v : \mathrm{Fin}\,n \to S$ to $\mathrm{Fin}\,(T \cdot r) \to S$
 whenever $n \le T \cdot r$. -/
-def paddedParsevalFrame {S : Type*} [Zero S] {T r n : ℕ}
+@[expose] def paddedParsevalFrame {S : Type*} [Zero S] {T r n : ℕ}
     (v : Fin n → S) (_hle : n ≤ T * r) (k : Fin (T * r)) : S :=
   if hk : k.1 < n then v ⟨k.1, hk⟩ else 0
 
@@ -462,7 +461,7 @@ section EquipartitionOperators
 
 /-- Row-major equivalence $\mathrm{Fin}\,T \times \mathrm{Fin}\,r \simeq \mathrm{Fin}\,(T \cdot r)$
 indexing $T$ blocks of size $r$. -/
-def blockIndexEquiv (T r : ℕ) : Fin T × Fin r ≃ Fin (T * r) where
+@[expose] def blockIndexEquiv (T r : ℕ) : Fin T × Fin r ≃ Fin (T * r) where
   toFun p := ⟨p.1.1 * r + p.2.1, by
     have h1 : p.1.1 + 1 ≤ T := p.1.isLt
     have h2 : p.2.1 < r := p.2.isLt
@@ -495,7 +494,7 @@ theorem blockIndexEquiv_symm_apply (T r : ℕ) (k : Fin (T * r)) :
   rfl
 
 /-- Phase-modulated frame vector $e^{\mathrm{i} \theta_i} v_i$. -/
-def phaseFrameVec {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S] {m : ℕ}
+@[expose] def phaseFrameVec {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S] {m : ℕ}
     (v : Fin m → S) (Θ : Fin m → ℝ) (i : Fin m) : S :=
   Complex.exp (Complex.I * Θ i) • v i
 
@@ -511,7 +510,7 @@ theorem phaseFrameVec_apply {S : Type*} [NormedAddCommGroup S] [InnerProductSpac
 /-- Equipartition weight operator
 $L_t^\pi(\Theta) = \sum_{l=1}^r e^{\mathrm{i}\theta_{\pi(t, l)}} |v_{\pi(t, l)}\rangle\langle e_l|$
 for block $t \in \mathrm{Fin}\,T$, permutation $\pi$, and phase vector $\Theta$. -/
-def equipartitionWeightOp {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
+@[expose] def equipartitionWeightOp {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
     {T r : ℕ} (e : OrthonormalBasis (Fin r) ℂ S) (v : Fin (T * r) → S)
     (π : Equiv.Perm (Fin (T * r))) (Θ : Fin (T * r) → ℝ) (t : Fin T) : S →ₗ[ℂ] S :=
   ∑ l : Fin r, (InnerProductSpace.rankOne ℂ
@@ -662,7 +661,7 @@ theorem sum_equipartitionWeightOp_mul_adjoint {S : Type*} [NormedAddCommGroup S]
   exact (finiteFrame_isParseval_iff_sum_rankOne_eq_one v).mp hv
 
 /-- Block Gram operator $L_t^\pi(\Theta)^\dagger L_t^\pi(\Theta)$ associated with block $t$. -/
-def equipartitionGramBlock {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
+@[expose] def equipartitionGramBlock {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
     [FiniteDimensional ℂ S] {T r : ℕ} (e : OrthonormalBasis (Fin r) ℂ S)
     (v : Fin (T * r) → S) (π : Equiv.Perm (Fin (T * r))) (Θ : Fin (T * r) → ℝ)
     (t : Fin T) : S →ₗ[ℂ] S :=
@@ -687,7 +686,7 @@ theorem equipartitionGramBlock_apply {S : Type*} [NormedAddCommGroup S] [InnerPr
 
 /-- Frame equipartition variance operator
 $\mathcal{L}^\pi(\Theta) = \sum_{t=1}^T L_t^\pi(\Theta)^\dagger L_t^\pi(\Theta)$. -/
-def equipartitionVarianceOp {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
+@[expose] def equipartitionVarianceOp {S : Type*} [NormedAddCommGroup S] [InnerProductSpace ℂ S]
     [FiniteDimensional ℂ S] {T r : ℕ} (e : OrthonormalBasis (Fin r) ℂ S)
     (v : Fin (T * r) → S) (π : Equiv.Perm (Fin (T * r))) (Θ : Fin (T * r) → ℝ) :
     S →ₗ[ℂ] S :=

@@ -1,10 +1,12 @@
 # A Simple Model of Inference Scaling Laws
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 ### 1. Hutter Model Zipf Decay Exponent in Section 3
 
-- **Source location**: `main.tex` (`arXiv:2410.16377v1`), Section 3 (*Memorizing Ansatz*), Equation (1) (lines 208–220).
+- **Source location**: `main.tex` (`arXiv:2410.16377v2`), Section 3 (*Memorizing Ansatz*), Equation (1) (lines 208–220).
 - **Note**: In reviewing the memorizing feature model of Hutter (2021) under Zipf feature encounter probabilities $\theta_i \propto i^{-1-\alpha}$ ($\alpha > 0$), the expected single-feature error after $n$ training samples is written as
   $$\mathcal{E}_n = \mathbb{E}[E_i] = \sum_{i=1}^\infty \theta_i (1 - \theta_i)^n \approx n^{-\beta}, \qquad \beta = \frac{1}{1+\alpha}.$$
   Under $\theta_i = c \, i^{-1-\alpha}$ ($c > 0, \alpha > 0$), the asymptotic decay rate of $\mathcal{E}_n$ as $n \to \infty$ is $\Theta(n^{-\beta})$ with $\beta = \frac{\alpha}{1+\alpha}$ (matching Hutter, 2021) rather than $\beta = \frac{1}{1+\alpha}$. The two exponents coincide only at $\alpha = 1$ (where both equal $1/2$). This background review equation in Section 3 is independent of the inference scaling models developed in Sections 3.1–4.
@@ -19,14 +21,14 @@
 - **Title**: *A Simple Model of Inference Scaling Laws*
 - **Author(s)**: Noam Levi
 - **Copyright**: Copyright © 2024 Noam Levi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.16377 (`arXiv:2410.16377v1`); arXiv stat.ML (2024)
+- **Source**: https://arxiv.org/abs/2410.16377 (`arXiv:2410.16377v2`); arXiv stat.ML (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization establishes in Lean 4 (under standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`, with zero `sorry`s and zero external axioms) all mathematical definitions, probabilistic derivations, integral identities, asymptotic scaling laws, Laplace transform representations, compute-scaling conversions, and generative reconstruction spectral properties in Sections 1–5 and Appendix A of Noam Levi, *A Simple Model of Inference Scaling Laws* (`arXiv:2410.16377v1`).
+This formalization establishes in Lean 4 (under standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`, with zero `sorry`s and zero external axioms) all mathematical definitions, probabilistic derivations, integral identities, asymptotic scaling laws, Laplace transform representations, compute-scaling conversions, and generative reconstruction spectral properties in Sections 1–5 and Appendix A of Noam Levi, *A Simple Model of Inference Scaling Laws* (`arXiv:2410.16377v2`).
 
 Empirical LLM evaluation curves and GPU VAE training runs (Figures 1–7) are computational experiments rather than deductive theorem claims and lie outside the formal deductive scope, while their fitted parameter sets, FLOPS budgets, and network dimensions are instantiated as concrete witnesses verifying joint satisfiability of all model assumptions.
 

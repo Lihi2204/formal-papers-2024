@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zifeng Zhang, Peng Ding, Wen Zhou, Haonan
    Wang, "With random regressors, least squares inference is robust to correlated errors with
-   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v1. Original
+   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ moment bounds for self-normalized errors used by both `Coverage.lean` (Theorem 2
 
 ## Source correspondence
 
-From `ArxivVersionFinal.tex` (`arXiv:2410.05567v1`):
+From `ArxivVersionFinal.tex` (`arXiv:2410.05567v2`):
 - Lines 2198--2360 (`\label{lemma: BEB decomposition}`, Lemma S.18 & conditional Berry--Esseen).
 -/
 
@@ -126,7 +126,7 @@ theorem sSup_abs_measureReal_le_sub_cdf_le {Ω : Type*} [MeasurableSpace Ω] {P 
   exact abs_le.2 ⟨hlo, hup⟩
 
 /-- **Berry--Esseen decomposition for $T_j$ (Lemma S.18)** (`\label{lemma: BEB decomposition}`,
-`arXiv:2410.05567v1` lines 2198--2215):
+`arXiv:2410.05567v2` lines 2198--2215):
 `sup_{t ∈ ℝ} |P(T_j ≤ t) - Φ(t)| ≤ P(|T_j - u_jᵀ Zᵀ v| ≥ η) + Δ + η / √(2π)`. -/
 theorem berryEsseenDecomp {n d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {V : Matrix (Fin n) (Fin n) ℝ}

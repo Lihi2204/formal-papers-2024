@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Siki Wang, Helen Wong, "Fast Algorithm for
-   Multiplication on the Skein Algebra of One-hole Torus", arXiv:2405.20159v1,
+   Multiplication on the Skein Algebra of One-hole Torus", arXiv:2405.20159v2,
    https://arxiv.org/abs/2405.20159, DOI: https://doi.org/10.1080/10586458.2025.2483946.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,20 +23,21 @@ import Mathlib.Tactic.Ring
 This module formalizes the polynomial-time multicurve multiplication algorithm `multicurveMulM` on
 the Kauffman bracket skein algebra $K_A(\Sigma_{1,1})$ of the one-hole torus and proves Theorem 1.1
 of Siki Wang and Helen Wong, *Fast Algorithm for Multiplication on the Skein Algebra of One-hole
-Torus* (`arXiv:2405.20159v1`).
+Torus* (`arXiv:2405.20159v2`).
 
 For two multicurves $m = \partial^{k_1} \binom{p}{q}$ and $m' = \partial^{k_2} \binom{r}{s}$:
 * When $i(m, m') = |p s - r q| = 0$, the slopes are parallel on $\Sigma_{1,1}$ and the product is
   the single multicurve $\partial^{k_1 + k_2} \binom{p + r}{q + s}$, computed in $1$ operation.
-* When $I = i(m, m') \ge 1$, writing $(p, q) = g_1 (p_0, q_0)$ and $(r, s) = g_2 (r_0, s_0)$ with
-  $I = g_1 g_2 D_0$ ($D_0 = |p_0 s_0 - r_0 q_0| \ge 1$), `fastPreprocessSL2 p₀ q₀ r₀ s₀` maps the
-  primitive slopes to $(D_0, q_1)$ ($0 \le q_1 < D_0$) and $(0, \pm 1)$ in
-  $\le 2 \lfloor \log_2(\min(|r|, |s|) + 1) \rfloor + 4$ Euclidean steps; a single shared
-  Algorithm 2 DP table up to $P_{\max} = g_1 D_0 \le I$ and one shared Algorithm 3 pass per
-  Chebyshev summand compute the reduced product in $\mathcal{M}_T$-coordinates, `mtToMCoords`
-  converts to $\mathcal{M}$-coordinates in $O(I^5)$ operations, and `coordSL2M γ⁻¹` followed by
-  `coordShiftPeripheral (k₁ + k₂)` produces the unique $\mathcal{M}$-basis coordinates of $m \cdot
-  m'$ in at most $C \cdot I^6$ total operations.
+* When $I = i(m, m') \ge 1$, `fastPreprocessSL2 p q r s` maps $(p, q)$ and $(r, s)$ to
+  $(p_1, q_{1,\mathrm{full}}) = g_1 (D_0, q_1)$ and $(0, \pm g_2)$ in
+  $\le 2 \lfloor \log_2(\min(|r|, |s|) + 1) \rfloor + 4$ Euclidean steps (with
+  $I = g_1 g_2 D_0$, $0 \le q_1 < D_0$), `posEuclidGCDWithSteps` factors out $g_1$ with its steps
+  explicitly charged, a single shared Algorithm 2 DP table up to $P_{\max} = g_1 D_0 \le I$ and
+  one shared Algorithm 3 pass per Chebyshev summand compute the reduced product in
+  $\mathcal{M}_T$-coordinates, `mtToMCoords` converts to $\mathcal{M}$-coordinates in $O(I^5)$
+  operations, and `coordSL2M γ⁻¹` followed by `coordShiftPeripheral (k₁ + k₂)` produces the
+  unique $\mathcal{M}$-basis coordinates of $m \cdot m'$ in at most $C \cdot I^6$ total
+  operations.
 
 ## Main declarations
 
@@ -417,7 +418,7 @@ theorem reducedTorusLinkMulOps_le {A : Rˣ} {σ : R →+* R} (hσA : σ A.val = 
   dsimp only
   linarith only [htab, hj₁_sum, hexpand]
 
-/-! ### 2. Fast Multicurve Multiplication and Theorem 1.1 (`\label{algthm}`, L133--135) -/
+/-! ### 2. Fast Multicurve Multiplication and Theorem 1.1 (L133--135) -/
 
 /-- Fast algorithm for multiplying two multicurves $m, m' \in \mathcal{M}$ on the one-hole torus
 $\Sigma_{1,1}$, returning the unique coordinate vector of $m \cdot m'$ in the multicurve basis
@@ -432,40 +433,39 @@ noncomputable def multicurveMulM (A : Rˣ) (σ : R →+* R) (m m' : Multicurve) 
     let q := m.slope.q
     let r := m'.slope.p
     let s := m'.slope.q
-    let g₁ : ℕ := Int.gcd p q
-    let g₂ : ℕ := Int.gcd r s
-    let p₀ : ℤ := p / (g₁ : ℤ)
-    let q₀ : ℤ := q / (g₁ : ℤ)
-    let r₀ : ℤ := r / (g₂ : ℤ)
-    let s₀ : ℤ := s / (g₂ : ℤ)
-    let γ := fastPreprocessSL2 p₀ q₀ r₀ s₀
-    let D₀ : ℕ :=
-      ((γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * p₀ + (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * q₀).natAbs
-    let q₁ : ℕ :=
-      ((γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * p₀ + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * q₀).natAbs
+    let γ := fastPreprocessSL2 p q r s
+    let p₁ : ℕ :=
+      ((γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * p + (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * q).natAbs
+    let q₁Full : ℕ :=
+      ((γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * p + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * q).natAbs
+    let g₂ : ℕ :=
+      ((γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * r + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * s).natAbs
+    let g₁ : ℕ := (posEuclidGCDWithSteps p₁ q₁Full).1
+    let D₀ : ℕ := p₁ / g₁
+    let q₁ : ℕ := q₁Full / g₁
     let cRed := reducedTorusLinkMulMT A σ D₀ q₁ g₁ g₂
     let mRed := mtToMCoords A cRed
     coordShiftPeripheral (m.peripheralCount + m'.peripheralCount) (coordSL2M γ⁻¹ mRed)
 
-private lemma multicurveMul_pos_invariants (A : Rˣ) {m m' : Multicurve}
+theorem multicurveMul_pos_invariants (A : Rˣ) {m m' : Multicurve}
     (hI0 : m.intersectionNumber m' ≠ 0) :
     let p := m.slope.p
     let q := m.slope.q
     let r := m'.slope.p
     let s := m'.slope.q
-    let g₁ : ℕ := Int.gcd p q
-    let g₂ : ℕ := Int.gcd r s
-    let p₀ : ℤ := p / (g₁ : ℤ)
-    let q₀ : ℤ := q / (g₁ : ℤ)
-    let r₀ : ℤ := r / (g₂ : ℤ)
-    let s₀ : ℤ := s / (g₂ : ℤ)
-    let γ := fastPreprocessSL2 p₀ q₀ r₀ s₀
-    let p₁Z := (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * p₀ + (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * q₀
-    let q₁Z := (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * p₀ + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * q₀
-    let D₀ : ℕ := p₁Z.natAbs
-    let q₁ : ℕ := q₁Z.natAbs
+    let γ := fastPreprocessSL2 p q r s
+    let p₁Z := (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * p + (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * q
+    let q₁Z := (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * p + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * q
+    let s₁Z := (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * r + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * s
+    let p₁ : ℕ := p₁Z.natAbs
+    let q₁Full : ℕ := q₁Z.natAbs
+    let g₂ : ℕ := s₁Z.natAbs
+    let g₁ : ℕ := (posEuclidGCDWithSteps p₁ q₁Full).1
+    let D₀ : ℕ := p₁ / g₁
+    let q₁ : ℕ := q₁Full / g₁
     1 ≤ g₁ ∧ 1 ≤ g₂ ∧ 1 ≤ D₀ ∧ q₁ < D₀ ∧
       g₁ * g₂ * D₀ = m.intersectionNumber m' ∧
+      p₁ ≤ m.intersectionNumber m' ∧
       Int.gcd (D₀ : ℤ) (q₁ : ℤ) = 1 ∧
       sl2Act (R := R) A γ (torusLink A p q) =
         torusLink A ((g₁ * D₀ : ℕ) : ℤ) ((g₁ * q₁ : ℕ) : ℤ) ∧
@@ -475,82 +475,72 @@ private lemma multicurveMul_pos_invariants (A : Rˣ) {m m' : Multicurve}
   set q := m.slope.q
   set r := m'.slope.p
   set s := m'.slope.q
-  have hpq_ne : ¬(p = 0 ∧ q = 0) := by
-    rintro ⟨hp0, hq0⟩; apply hI0
-    rw [Multicurve.intersectionNumber_def]; dsimp [p, q] at hp0 hq0; simp [hp0, hq0]
-  have hrs_ne : ¬(r = 0 ∧ s = 0) := by
-    rintro ⟨hr0, hs0⟩; apply hI0
-    rw [Multicurve.intersectionNumber_def]; dsimp [r, s] at hr0 hs0; simp [hr0, hs0]
-  set g₁ : ℕ := Int.gcd p q
-  set g₂ : ℕ := Int.gcd r s
-  have hg₁_pos : 1 ≤ g₁ := Nat.pos_of_ne_zero (mt Int.gcd_eq_zero_iff.mp hpq_ne)
-  have hg₂_pos : 1 ≤ g₂ := Nat.pos_of_ne_zero (mt Int.gcd_eq_zero_iff.mp hrs_ne)
-  set p₀ : ℤ := p / (g₁ : ℤ)
-  set q₀ : ℤ := q / (g₁ : ℤ)
-  set r₀ : ℤ := r / (g₂ : ℤ)
-  set s₀ : ℤ := s / (g₂ : ℤ)
-  have hcop₁ : Int.gcd p₀ q₀ = 1 := coprime_div_gcd hpq_ne
-  have hcop₂ : Int.gcd r₀ s₀ = 1 := coprime_div_gcd hrs_ne
-  have hp : (g₁ : ℤ) * p₀ = p := Int.mul_ediv_cancel' (Int.gcd_dvd_left p q)
-  have hq : (g₁ : ℤ) * q₀ = q := Int.mul_ediv_cancel' (Int.gcd_dvd_right p q)
-  have hr : (g₂ : ℤ) * r₀ = r := Int.mul_ediv_cancel' (Int.gcd_dvd_left r s)
-  have hs : (g₂ : ℤ) * s₀ = s := Int.mul_ediv_cancel' (Int.gcd_dvd_right r s)
-  have hI_prod : g₁ * g₂ * (p₀ * s₀ - r₀ * q₀).natAbs = m.intersectionNumber m' := by
-    have hdet_mul : ((g₁ : ℤ) * (g₂ : ℤ)) * (p₀ * s₀ - r₀ * q₀) = p * s - r * q := by
-      calc ((g₁ : ℤ) * (g₂ : ℤ)) * (p₀ * s₀ - r₀ * q₀)
-          = ((g₁ : ℤ) * p₀) * ((g₂ : ℤ) * s₀) - ((g₂ : ℤ) * r₀) * ((g₁ : ℤ) * q₀) := by ring
-        _ = p * s - r * q := by rw [hp, hq, hr, hs]
-    rw [Multicurve.intersectionNumber_def, ← hdet_mul, Int.natAbs_mul, Int.natAbs_mul,
-      Int.natAbs_natCast, Int.natAbs_natCast]
-  have hspec := fastPreprocessSL2_spec (R := R) A p₀ q₀ r₀ s₀
+  have hspec := fastPreprocessSL2_spec (R := R) A p q r s
   dsimp only at hspec
-  rcases hspec with ⟨hr₁, hp₁_nn, hq₁_range, hs₁_abs, hdet_abs, _⟩
-  set γ := fastPreprocessSL2 p₀ q₀ r₀ s₀
-  set p₁Z := (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * p₀ + (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * q₀
-  set q₁Z := (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * p₀ + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * q₀
-  set s₁Z := (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * r₀ + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * s₀
-  set D₀ : ℕ := p₁Z.natAbs
-  set q₁ : ℕ := q₁Z.natAbs
-  rw [hcop₂] at hs₁_abs
-  have hD₀_eq : D₀ = (p₀ * s₀ - r₀ * q₀).natAbs := by
-    dsimp [D₀] at *; rw [hs₁_abs, mul_one] at hdet_abs; exact hdet_abs
-  have hI_eq : g₁ * g₂ * D₀ = m.intersectionNumber m' := by rw [hD₀_eq]; exact hI_prod
-  have hD₀_pos : 1 ≤ D₀ := by
-    by_contra h0; have hd0 : D₀ = 0 := by omega
-    rw [hd0, mul_zero] at hI_eq; exact hI0 hI_eq.symm
+  rcases hspec with ⟨hr₁, hp₁_nn, hq₁_range, _, hdet_prod, _⟩
+  set γ := fastPreprocessSL2 p q r s
+  set p₁Z := (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * p + (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * q
+  set q₁Z := (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * p + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * q
+  set s₁Z := (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * r + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * s
+  set p₁ : ℕ := p₁Z.natAbs
+  set q₁Full : ℕ := q₁Z.natAbs
+  set g₂ : ℕ := s₁Z.natAbs
+  have hI_eq_prod : p₁ * g₂ = m.intersectionNumber m' := by
+    rw [Multicurve.intersectionNumber_def]; exact hdet_prod
+  have hp₁_pos : 1 ≤ p₁ := by
+    by_contra h0; have hp0 : p₁ = 0 := by omega
+    rw [hp0, zero_mul] at hI_eq_prod; exact hI0 hI_eq_prod.symm
+  have hg₂_pos : 1 ≤ g₂ := by
+    by_contra h0; have hg0 : g₂ = 0 := by omega
+    rw [hg0, mul_zero] at hI_eq_prod; exact hI0 hI_eq_prod.symm
   have hp₁Z_pos : 0 < p₁Z := by omega
   obtain ⟨hq₁Z_nn, hq₁Z_lt⟩ := hq₁_range hp₁Z_pos
-  have hp₁_cast : (D₀ : ℤ) = p₁Z := Int.natAbs_of_nonneg hp₁_nn
-  have hq₁_cast : (q₁ : ℤ) = q₁Z := Int.natAbs_of_nonneg hq₁Z_nn
-  have hq₁_lt : q₁ < D₀ := by omega
+  have hp₁_cast : (p₁ : ℤ) = p₁Z := Int.natAbs_of_nonneg hp₁_nn
+  have hq₁_cast : (q₁Full : ℤ) = q₁Z := Int.natAbs_of_nonneg hq₁Z_nn
+  have hq₁Full_lt : q₁Full < p₁ := by omega
+  set g₁ : ℕ := (posEuclidGCDWithSteps p₁ q₁Full).1
+  have hg₁_eq : g₁ = Nat.gcd p₁ q₁Full := posEuclidGCDWithSteps_fst p₁ q₁Full
+  have hg₁_dvd_p₁ : g₁ ∣ p₁ := hg₁_eq ▸ Nat.gcd_dvd_left p₁ q₁Full
+  have hg₁_dvd_q₁ : g₁ ∣ q₁Full := hg₁_eq ▸ Nat.gcd_dvd_right p₁ q₁Full
+  have hg₁_pos : 1 ≤ g₁ := Nat.pos_of_ne_zero fun h0 ↦ by
+    rw [h0, zero_dvd_iff] at hg₁_dvd_p₁; omega
+  set D₀ : ℕ := p₁ / g₁
+  set q₁ : ℕ := q₁Full / g₁
+  have hp₁_mul : g₁ * D₀ = p₁ := Nat.mul_div_cancel' hg₁_dvd_p₁
+  have hq₁_mul : g₁ * q₁ = q₁Full := Nat.mul_div_cancel' hg₁_dvd_q₁
+  have hD₀_pos : 1 ≤ D₀ :=
+    Nat.div_pos (Nat.le_of_dvd hp₁_pos hg₁_dvd_p₁) hg₁_pos
+  have hq₁_lt : q₁ < D₀ := by
+    nlinarith [hp₁_mul, hq₁_mul, hq₁Full_lt]
+  have hI_eq : g₁ * g₂ * D₀ = m.intersectionNumber m' := by
+    rw [mul_right_comm, hp₁_mul]; exact hI_eq_prod
+  have hp₁_le : p₁ ≤ m.intersectionNumber m' := by
+    rw [← hI_eq_prod]; exact Nat.le_mul_of_pos_right p₁ hg₂_pos
   have htcop : Int.gcd (D₀ : ℤ) (q₁ : ℤ) = 1 := by
-    rw [hp₁_cast, hq₁_cast]; exact gcd_sl2_eq_one γ hcop₁
+    rw [Int.gcd_natCast_natCast]
+    have hdiv : Nat.gcd (g₁ * D₀) (g₁ * q₁) = g₁ * Nat.gcd D₀ q₁ := Nat.gcd_mul_left g₁ D₀ q₁
+    rw [hp₁_mul, hq₁_mul, ← hg₁_eq] at hdiv
+    have hmul1 : g₁ * 1 = g₁ * Nat.gcd D₀ q₁ := by simpa using hdiv
+    exact (Nat.mul_left_cancel hg₁_pos hmul1).symm
   have hsl2_pq : sl2Act (R := R) A γ (torusLink A p q) =
       torusLink A ((g₁ * D₀ : ℕ) : ℤ) ((g₁ * q₁ : ℕ) : ℤ) := by
     rw [sl2Act_torusLink]
     have h1 : (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * p + (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * q =
-        ((g₁ * D₀ : ℕ) : ℤ) := by
-      rw [Nat.cast_mul, hp₁_cast, ← hp, ← hq]; dsimp [p₁Z]; ring
+        ((g₁ * D₀ : ℕ) : ℤ) := by rw [hp₁_mul, hp₁_cast]
     have h2 : (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * p + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * q =
-        ((g₁ * q₁ : ℕ) : ℤ) := by
-      rw [Nat.cast_mul, hq₁_cast, ← hp, ← hq]; dsimp [q₁Z]; ring
+        ((g₁ * q₁ : ℕ) : ℤ) := by rw [hq₁_mul, hq₁_cast]
     rw [h1, h2]
   have hsl2_rs : sl2Act (R := R) A γ (torusLink A r s) = torusLink A 0 (g₂ : ℤ) := by
     rw [sl2Act_torusLink]
-    have h1 : (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * r + (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * s =
-        0 := by
-      calc (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * r + (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * s
-          = (g₂ : ℤ) * ((γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * r₀ +
-              (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * s₀) := by rw [← hr, ← hs]; ring
-        _ = 0 := by rw [hr₁, mul_zero]
-    have h2 : (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * r + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * s =
-        (g₂ : ℤ) * s₁Z := by rw [← hr, ← hs]; dsimp [s₁Z]; ring
-    rw [h1, h2]
+    change torusLink A ((γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * r +
+        (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * s) s₁Z = torusLink A 0 (g₂ : ℤ)
+    rw [hr₁]
     rcases Int.natAbs_eq s₁Z with hs1 | hs1
-    · rw [hs₁_abs, Nat.cast_one] at hs1; rw [hs1, mul_one]
-    · rw [hs₁_abs, Nat.cast_one] at hs1
-      simpa [hs1] using (torusLink_neg (R := R) A 0 (g₂ : ℤ))
-  exact ⟨hg₁_pos, hg₂_pos, hD₀_pos, hq₁_lt, hI_eq, htcop, hsl2_pq, hsl2_rs⟩
+    · rw [← hs1]
+    · rw [hs1]
+      change torusLink (R := R) A 0 (-(g₂ : ℤ)) = torusLink A 0 (g₂ : ℤ)
+      exact torusLink_neg (R := R) A 0 (g₂ : ℤ)
+  exact ⟨hg₁_pos, hg₂_pos, hD₀_pos, hq₁_lt, hI_eq, hp₁_le, htcop, hsl2_pq, hsl2_rs⟩
 
 /-- Exact correctness of `multicurveMulM`: evaluates to `m.toSkein A * m'.toSkein A` and computes
 the unique `(mBasis A).repr` coordinates of `m * m'` in $\mathcal{M}$. -/
@@ -585,13 +575,22 @@ theorem multicurveMulM_correct {A : Rˣ} {σ : R →+* R} (hσA : σ A.val = (�
     dsimp only
     rw [evalM_coordShiftPeripheral]
     congr 1
-    obtain ⟨_, _, hD₀_pos, hq₁_lt, _, htcop, hsl2_pq, hsl2_rs⟩ :=
+    obtain ⟨_, _, hD₀_pos, hq₁_lt, _, _, htcop, hsl2_pq, hsl2_rs⟩ :=
       multicurveMul_pos_invariants A hI0
     rw [evalM_coordSL2M, evalM_mtToMCoords,
       evalMT_reducedTorusLinkMulMT hσA hD₀_pos hq₁_lt htcop, ← hsl2_pq, ← hsl2_rs,
       ← map_mul, ← AlgEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one, AlgEquiv.one_apply]
 
-/-- Total coordinate / basis-conversion operation count of `multicurveMulM A σ m m'`, accounting for
+theorem multicurveMulM_eq_of_intersectionNumber_zero (A : Rˣ) (σ : R →+* R) {m m' : Multicurve}
+    (h : m.intersectionNumber m' = 0) :
+    multicurveMulM A σ m m' =
+      Finsupp.single
+        (m.peripheralCount + m'.peripheralCount,
+         HalfPlane.toHalfPlane (m.slope.p + m'.slope.p) (m.slope.q + m'.slope.q)) 1 := by
+  rw [multicurveMulM, ite_eq_left h]
+
+/-- Total coordinate / basis-conversion operation count of `multicurveMulM A σ m m'`,
+accounting for the post-preprocessing `posEuclidGCDWithSteps` call for `g₁`,
 `reducedTorusLinkMulOps`, `mtToMCoordsOps`, `coordSL2M γ⁻¹ mRed`, and
 `coordShiftPeripheral (k₁ + k₂) (coordSL2M γ⁻¹ mRed)`. -/
 noncomputable def multicurveMulOps (A : Rˣ) (σ : R →+* R) (m m' : Multicurve) : ℕ :=
@@ -602,32 +601,32 @@ noncomputable def multicurveMulOps (A : Rˣ) (σ : R →+* R) (m m' : Multicurve
     let q := m.slope.q
     let r := m'.slope.p
     let s := m'.slope.q
-    let g₁ : ℕ := Int.gcd p q
-    let g₂ : ℕ := Int.gcd r s
-    let p₀ : ℤ := p / (g₁ : ℤ)
-    let q₀ : ℤ := q / (g₁ : ℤ)
-    let r₀ : ℤ := r / (g₂ : ℤ)
-    let s₀ : ℤ := s / (g₂ : ℤ)
-    let γ := fastPreprocessSL2 p₀ q₀ r₀ s₀
-    let D₀ : ℕ :=
-      ((γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * p₀ + (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * q₀).natAbs
-    let q₁ : ℕ :=
-      ((γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * p₀ + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * q₀).natAbs
+    let γ := fastPreprocessSL2 p q r s
+    let p₁ : ℕ :=
+      ((γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * p + (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * q).natAbs
+    let q₁Full : ℕ :=
+      ((γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * p + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * q).natAbs
+    let g₂ : ℕ :=
+      ((γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * r + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * s).natAbs
+    let gcdRes := posEuclidGCDWithSteps p₁ q₁Full
+    let g₁ : ℕ := gcdRes.1
+    let D₀ : ℕ := p₁ / g₁
+    let q₁ : ℕ := q₁Full / g₁
     let cRed := reducedTorusLinkMulMT A σ D₀ q₁ g₁ g₂
     let mRed := mtToMCoords A cRed
     let mRot := coordSL2M γ⁻¹ mRed
-    reducedTorusLinkMulOps A σ D₀ q₁ g₁ g₂ +
+    gcdRes.2 +
+      reducedTorusLinkMulOps A σ D₀ q₁ g₁ g₂ +
       mtToMCoordsOps (3 * I) cRed +
       (mRed.support.card + 1) +
       (mRot.support.card + 1)
 
 /-- Number of Euclidean division steps in the $\mathrm{SL}(2, \mathbb{Z})$ preprocessing of
-`multicurveMulM`. -/
+`multicurveMulM` (via `fastEuclidSL2` on `(m'.slope.p, m'.slope.q)`, which simultaneously yields
+`g₂ = Int.gcd r s`). -/
 def multicurveMulEuclidSteps (m m' : Multicurve) : ℕ :=
   if m.intersectionNumber m' = 0 then 0
-  else
-    let g₂ : ℕ := Int.gcd m'.slope.p m'.slope.q
-    fastEuclidSL2Steps (m'.slope.p / (g₂ : ℤ)) (m'.slope.q / (g₂ : ℤ))
+  else fastEuclidSL2Steps m'.slope.p m'.slope.q
 
 /-- When $i(m, m') = 0$, `multicurveMulM` runs in $1$ operation. -/
 theorem multicurveMulOps_eq_one_of_intersectionNumber_zero (A : Rˣ) (σ : R →+* R)
@@ -640,7 +639,7 @@ theorem multicurveMulOps_le_of_pos {A : Rˣ} {σ : R →+* R} (hσA : σ A.val =
     (m m' : Multicurve) (hI : 1 ≤ m.intersectionNumber m') :
     multicurveMulOps A σ m m' ≤ 13200 * m.intersectionNumber m' ^ 6 := by
   have hI_ne : m.intersectionNumber m' ≠ 0 := by omega
-  obtain ⟨hg₁_pos, hg₂_pos, hD₀_pos, hq₁_lt, hI_eq, htcop, _, _⟩ :=
+  obtain ⟨hg₁_pos, hg₂_pos, hD₀_pos, hq₁_lt, hI_eq, hp₁_le, htcop, _, _⟩ :=
     multicurveMul_pos_invariants A hI_ne
   rw [multicurveMulOps, ite_eq_right hI_ne]
   dsimp only
@@ -649,17 +648,26 @@ theorem multicurveMulOps_le_of_pos {A : Rˣ} {σ : R →+* R} (hσA : σ A.val =
   set q := m.slope.q
   set r := m'.slope.p
   set s := m'.slope.q
-  set g₁ : ℕ := Int.gcd p q
-  set g₂ : ℕ := Int.gcd r s
-  set p₀ : ℤ := p / (g₁ : ℤ)
-  set q₀ : ℤ := q / (g₁ : ℤ)
-  set r₀ : ℤ := r / (g₂ : ℤ)
-  set s₀ : ℤ := s / (g₂ : ℤ)
-  set γ := fastPreprocessSL2 p₀ q₀ r₀ s₀
-  set D₀ : ℕ :=
-    ((γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * p₀ + (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * q₀).natAbs
-  set q₁ : ℕ :=
-    ((γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * p₀ + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * q₀).natAbs
+  set γ := fastPreprocessSL2 p q r s
+  set p₁ : ℕ :=
+    ((γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * p + (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * q).natAbs
+  set q₁Full : ℕ :=
+    ((γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * p + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * q).natAbs
+  set g₂ : ℕ :=
+    ((γ : Matrix (Fin 2) (Fin 2) ℤ) 1 0 * r + (γ : Matrix (Fin 2) (Fin 2) ℤ) 1 1 * s).natAbs
+  set g₁ : ℕ := (posEuclidGCDWithSteps p₁ q₁Full).1
+  set D₀ : ℕ := p₁ / g₁
+  set q₁ : ℕ := q₁Full / g₁
+  have hgcd_steps : (posEuclidGCDWithSteps p₁ q₁Full).2 ≤ 6 * I ^ 6 := by
+    have hlog_le : Nat.log 2 (min p₁ q₁Full + 1) ≤ min p₁ q₁Full + 1 := by
+      rcases eq_or_ne (min p₁ q₁Full + 1) 0 with h0 | hne
+      · omega
+      · exact (Nat.log_lt_self 2 hne).le
+    have hmin_le : min p₁ q₁Full ≤ I := le_trans (Nat.min_le_left _ _) hp₁_le
+    have hstep := posEuclidGCDWithSteps_snd_le p₁ q₁Full
+    have hI_le_I6 : I ≤ I ^ 6 := Nat.le_self_pow (by omega) I
+    have h1_le_I6 : 1 ≤ I ^ 6 := Nat.one_le_pow 6 I hI
+    omega
   have hred_ops :=
     reducedTorusLinkMulOps_le (A := A) hσA hD₀_pos hq₁_lt htcop hg₁_pos hg₂_pos hI_eq
   set cRed := reducedTorusLinkMulMT A σ D₀ q₁ g₁ g₂
@@ -695,29 +703,7 @@ theorem multicurveMulEuclidSteps_le (m m' : Multicurve) :
   by_cases h0 : m.intersectionNumber m' = 0
   · rw [ite_eq_left h0]; omega
   · rw [ite_eq_right h0]
-    dsimp only
-    set g₂ : ℕ := Int.gcd m'.slope.p m'.slope.q
-    set r₀ : ℤ := m'.slope.p / (g₂ : ℤ)
-    set s₀ : ℤ := m'.slope.q / (g₂ : ℤ)
-    have hrs_ne : ¬(m'.slope.p = 0 ∧ m'.slope.q = 0) := by
-      rintro ⟨hr0, hs0⟩; apply h0
-      rw [Multicurve.intersectionNumber_def, hr0, hs0]; simp
-    have hg₂_pos : 1 ≤ g₂ := Nat.pos_of_ne_zero (mt Int.gcd_eq_zero_iff.mp hrs_ne)
-    have hr_le : r₀.natAbs ≤ m'.slope.p.natAbs := by
-      have hr := Int.mul_ediv_cancel' (Int.gcd_dvd_left m'.slope.p m'.slope.q)
-      have hmul : g₂ * r₀.natAbs = m'.slope.p.natAbs := by
-        rw [← hr, Int.natAbs_mul, Int.natAbs_natCast]
-      rw [← hmul]; exact Nat.le_mul_of_pos_left _ hg₂_pos
-    have hs_le : s₀.natAbs ≤ m'.slope.q.natAbs := by
-      have hs := Int.mul_ediv_cancel' (Int.gcd_dvd_right m'.slope.p m'.slope.q)
-      have hmul : g₂ * s₀.natAbs = m'.slope.q.natAbs := by
-        rw [← hs, Int.natAbs_mul, Int.natAbs_natCast]
-      rw [← hmul]; exact Nat.le_mul_of_pos_left _ hg₂_pos
-    have hlog : Nat.log 2 (min r₀.natAbs s₀.natAbs + 1) ≤
-        Nat.log 2 (min m'.slope.p.natAbs m'.slope.q.natAbs + 1) :=
-      Nat.log_mono_right (by omega)
-    have hstep := fastEuclidSL2Steps_le r₀ s₀
-    omega
+    exact fastEuclidSL2Steps_le m'.slope.p m'.slope.q
 
 /-- There exists an explicit universal constant $C > 0$ (independent of $R$, $A$, $\sigma$, and
 $m, m'$) such that `multicurveMulM` computes the product of any two multicurves

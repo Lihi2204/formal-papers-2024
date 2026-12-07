@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mengwei Xu, Yu-Hong Dai, Xin-Wei Liu, Bo
    Wang, "Enhanced Barrier-Smoothing Technique for Bilevel Optimization with Nonsmooth
-   Mappings", arXiv:2408.09661v1, https://arxiv.org/abs/2408.09661v1. Original paper copyright (c)
+   Mappings", arXiv:2408.09661v2, https://arxiv.org/abs/2408.09661v2. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,12 +30,12 @@ Armijo backtracking existence and uniform step-size lower bounds.
 
 ## Source correspondence
 
-- `arXiv:2408.09661v1`, Section 4.1 (`\label{sbound}`, lines 2165-2298,
+- `arXiv:2408.09661v2`, Section 4.1 (`\label{sbound}`, lines 2165-2298,
   2486-2513).
 
 ## Formalization Notes
 
-- In `arXiv:2408.09661v1`, Theorem 4.1 (`\label{sbound}`, lines 2165-2247) assumes only a
+- In `arXiv:2408.09661v2`, Theorem 4.1 (`\label{sbound}`, lines 2165-2247) assumes only a
   subsequential limit of $\{(x_k, y_{k+1})\}$, whereas lines 2214-2226 take full-sequence limits;
   oscillating iterates can keep $K_1 = \emptyset$ (`exists_counterexample_thm_4_1_subsequence`).
   Part (i) holds if $\{(x_k, y_{k+1})\}$ converges upon eventual failure of (\ref{al4}), and

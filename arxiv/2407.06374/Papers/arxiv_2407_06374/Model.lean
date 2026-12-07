@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michał Balcerek, Adrian Pacheco-Pozo,
    Agnieszka Wyłomanska, Krzysztof Burnecki, Diego Krapf, "Two-dimensional Brownian motion with
-   dependent components: turning angle analysis", arXiv:2407.06374 (v1),
+   dependent components: turning angle analysis", arXiv:2407.06374 (v4),
    https://arxiv.org/abs/2407.06374, DOI: https://doi.org/10.1063/5.0227369. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import TauCeti.Probability.Moments.Covariance
 # Two-Dimensional Correlated Brownian Motion Model and Second-Order Properties
 
 Formalizes Sections 2 and 3 (equations (1)–(8)) and the coordinate standardization property of
-Balcerek, Pacheco-Pozo, Wyłomanska, Burnecki, and Krapf (`arXiv:2407.06374v1`):
+Balcerek, Pacheco-Pozo, Wyłomanska, Burnecki, and Krapf (`arXiv:2407.06374v4`):
 1. The Cholesky matrix `A` (`eq:bm_construction`), covariance matrix `Σ = A Aᵀ` (`eq:cov_matrix`),
    time-scaled covariance matrix `Σ(δ) = δ • Σ` (`eq:sigam_time`), and explicit inverse `Σ⁻¹`.
 2. The correlated two-dimensional Brownian motion `R(t) = (B₁(t), B₂(t))ᵀ = A (W₁(t), W₂(t))ᵀ`

@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Dror Chawin, Ishay Haviv,
-"Nearly Orthogonal Sets over Finite Fields", arXiv:2402.08274 (v1),
+"Nearly Orthogonal Sets over Finite Fields", arXiv:2402.08274 (v2),
 https://arxiv.org/abs/2402.08274. Original paper copyright (c) 2024 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Mathlib.NumberTheory.SumTwoSquares
 
 This module formalizes Section 4.2 Part 1–2 (*A Key Lemma*, Eq. (9) and
 Lemma 4.5) and Remark 4.6 (`nearly.tex:540-544`) of Dror Chawin and Ishay Haviv,
-*Nearly Orthogonal Sets over Finite Fields* (`arXiv:2402.08274v1`), under standard Lean axioms:
+*Nearly Orthogonal Sets over Finite Fields* (`arXiv:2402.08274v2`), under standard Lean axioms:
 
 1. **The tensor-lifting function $g : \mathbb{F}_p^t \to \mathbb{F}_p^{t^{p-1}+p-1}$**:
    `Papers.arxiv_2402_08274.tensorLiftMap`, the dot-product identity
@@ -81,7 +81,7 @@ Lemma 4.5) and Remark 4.6 (`nearly.tex:540-544`) of Dror Chawin and Ishay Haviv,
 
 ## Source correspondence
 
-Corresponds to `nearly.tex` (`arXiv:2402.08274v1`), Section 4.2:
+Corresponds to `nearly.tex` (`arXiv:2402.08274v2`), Section 4.2:
 
 - Eq. (9): `Papers.arxiv_2402_08274.tensorLiftMap`,
   `Papers.arxiv_2402_08274.dotProduct_tensorLiftMap`,

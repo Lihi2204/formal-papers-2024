@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdoulaye Ndiaye, "Parallel Execution Fee
-   Mechanisms", arXiv:2410.09555 (v1), https://arxiv.org/abs/2410.09555. Original paper
+   Mechanisms", arXiv:2410.09555 (v2), https://arxiv.org/abs/2410.09555. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.NormNum
 # Section 2 Two-Queue Execution Example
 
 This module formalizes Section 2 (*The Problem of Execution in Standard TFMs: An Example*) and
-Figures 1–4 of Abdoulaye Ndiaye, *Parallel Execution Fee Mechanisms* (`arXiv:2410.09555v1`),
+Figures 1–4 of Abdoulaye Ndiaye, *Parallel Execution Fee Mechanisms* (`arXiv:2410.09555v2`),
 comparing raw-value global ordering under a uniform inclusion price against market
 value-weighted ordering (`a_i / E[v_a]`, `b_i / E[v_b]`) over exact rational arithmetic (`ℚ`).
 Verified under standard Lean axioms.

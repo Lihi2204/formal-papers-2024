@@ -58,7 +58,7 @@ Erasures*, `extended_v1.tex` (`arXiv:2405.06621v1`, lines
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_06621
 
@@ -81,12 +81,12 @@ theorem tailRestrictLinearMap_def (F : Type*) [Semiring F] {n b : ℕ} (hbn : b 
     tailRestrictLinearMap F hbn =
       { toFun := fun x j ↦ x ⟨b + j.1, by omega⟩
         map_add' := fun _ _ ↦ rfl
-        map_smul' := fun _ _ ↦ rfl } := rfl
+        map_smul' := fun _ _ ↦ rfl } := by rfl
 
 @[simp, grind =]
 theorem tailRestrictLinearMap_apply (F : Type*) [Semiring F] {n b : ℕ} (hbn : b ≤ n)
     (x : Fin n → F) (j : Fin (n - b)) :
-    tailRestrictLinearMap F hbn x j = x ⟨b + j.1, by omega⟩ := rfl
+    tailRestrictLinearMap F hbn x j = x ⟨b + j.1, by omega⟩ := by rfl
 
 /-- The punctured linear code `C.map (tailRestrictLinearMap F hbn) ≤ Fin (n - b) → F` on the last
 `n - b` coordinates `[b : n - 1]` (Theorem 2 proof, lines 346–347). -/
@@ -97,7 +97,7 @@ def tailPuncturedCode {F : Type*} [Field F] {n b : ℕ} (hbn : b ≤ n)
 /-- Explicit unfolding equation for `tailPuncturedCode`. -/
 theorem tailPuncturedCode_def {F : Type*} [Field F] {n b : ℕ} (hbn : b ≤ n)
     (C : TauCeti.LinearCode F (Fin n)) :
-    tailPuncturedCode hbn C = C.map (tailRestrictLinearMap F hbn) := rfl
+    tailPuncturedCode hbn C = C.map (tailRestrictLinearMap F hbn) := by rfl
 
 @[simp, grind =]
 theorem mem_tailPuncturedCode_iff {F : Type*} [Field F] {n b : ℕ} (hbn : b ≤ n)
@@ -120,7 +120,9 @@ theorem finrank_tailPuncturedCode_of_isBurstPlusRandomRecoverable {F : Type*} [F
   have hinj : Function.Injective f := by
     rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
     intro c hc; rw [LinearMap.mem_ker] at hc; apply Subtype.ext
-    refine (hrec (burstSet n 0 b) ⟨0, by simp⟩).eq_zero c.2 fun i hi ↦ ?_
+    rw [isBurstPlusRandomRecoverable_def] at hrec
+    refine (hrec (burstSet n 0 b) ((isBurstPlusRandomPattern_def _ _ _ _).mpr ⟨0, by simp⟩)).eq_zero
+      c.2 fun i hi ↦ ?_
     simp only [mem_burstSet_iff, zero_le, zero_add, true_and, not_lt] at hi
     have hidx : (⟨b + (i.1 - b), by have := i.2; omega⟩ : Fin n) = i :=
       Fin.ext (by dsimp only; omega)
@@ -140,6 +142,7 @@ theorem add_one_le_hammingNorm_of_mem_tailPuncturedCode {F : Type*} [Field F] [D
   let φ : Fin (n - b) → Fin n := fun j ↦ ⟨b + j.1, by omega⟩
   let E : Set (Fin n) := burstSet n 0 b ∪ φ '' Function.support y
   have hpat : IsBurstPlusRandomPattern n b e E := by
+    rw [isBurstPlusRandomPattern_def]
     refine ⟨0, ?_⟩
     have hsub : E \ burstSet n 0 b ⊆ φ '' Function.support y := fun i ⟨hi1, hi2⟩ ↦
       hi1.resolve_left hi2
@@ -149,6 +152,7 @@ theorem add_one_le_hammingNorm_of_mem_tailPuncturedCode {F : Type*} [Field F] [D
       _ = hammingNorm y := (TauCeti.hammingNorm_eq_ncard_support y).symm
       _ ≤ e := by omega
   have hx0 : x = 0 := by
+    rw [isBurstPlusRandomRecoverable_def] at hrec
     refine (hrec E hpat).eq_zero hxC fun i hiE ↦ ?_
     simp only [E, Set.mem_union, mem_burstSet_iff, zero_le, zero_add, true_and,
       Set.mem_image, Function.mem_support, not_or, not_lt, not_exists, not_and] at hiE
@@ -375,7 +379,7 @@ theorem constructionOneStreamingEncoder_def {F : Type*} [Field F]
     constructionOneStreamingEncoder hb hbw hα0 hαinj =
       diagonalEmbed (systematicScalarEncoder (Nat.sub_le w (b + 1))
         (finrank_constructionOneCode le_rfl hb (one_dvd b) hbw hα0 hαinj).ge
-        (isSubsetRecoverableFromCompl_constructionOneCode_last hb hα0 hαinj)) := rfl
+        (isSubsetRecoverableFromCompl_constructionOneCode_last hb hα0 hαinj)) := by rfl
 
 /-- Causality of `constructionOneStreamingEncoder`. -/
 theorem isCausalPacketEncoder_constructionOneStreamingEncoder {F : Type*} [Field F]
@@ -444,7 +448,7 @@ theorem exists_constructionOne_streamingCode_of_a_le_two
     isCausalPacketEncoder_constructionOneStreamingEncoder hb hbw.le hα0 hαinj,
     isSystematicPacketEncoder_constructionOneStreamingEncoder hb hbw.le hα0 hαinj,
     isBurstPlusRandomStreamingCode_constructionOneStreamingEncoder_of_le_two ha hb hbw hα0 hαinj,
-    rfl⟩
+    (burstPlusRandomOptRate_def w b 1).symm⟩
 
 /-- **Binary/sub-linear field-size existence of rate-optimal `(a, (b, 1), w, w - 1)` DE streaming
 codes for `a ≤ 3` and `b + 1 < w ≤ 2 * b` (Section IV, lines 405–406)**. -/
@@ -465,7 +469,7 @@ theorem exists_constructionOne_streamingCode_of_a_le_three
     isSystematicPacketEncoder_constructionOneStreamingEncoder hb hbw.le hα0 hαinj,
     isBurstPlusRandomStreamingCode_constructionOneStreamingEncoder_of_le_three ha hb hbw hw2b
       hα0 hαinj,
-    rfl⟩
+    (burstPlusRandomOptRate_def w b 1).symm⟩
 
 /-- **Smallest-prime-power realization of Construction I DE streaming codes for `a ≤ 2`
 (Section IV, lines 362, 405–406)**: for `a ≤ 2`, `1 ≤ b`, and `b + 1 < w`, letting
@@ -495,7 +499,7 @@ theorem exists_constructionOne_streamingCode_smallestPrimePow_of_a_le_two
     isCausalPacketEncoder_constructionOneStreamingEncoder hb hbw.le hα0 hαinj,
     isSystematicPacketEncoder_constructionOneStreamingEncoder hb hbw.le hα0 hαinj,
     isBurstPlusRandomStreamingCode_constructionOneStreamingEncoder_of_le_two ha hb hbw hα0 hαinj,
-    rfl⟩
+    (burstPlusRandomOptRate_def w b 1).symm⟩
 
 end ConstructionOneStreaming
 

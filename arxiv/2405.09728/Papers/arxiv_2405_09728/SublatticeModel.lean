@@ -6,8 +6,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Monkman, J. Sirker, "Hidden zero modes
-   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v4),
-   https://arxiv.org/abs/2405.09728v4, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
+   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v3),
+   https://arxiv.org/abs/2405.09728v3, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,10 +24,10 @@ import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 
 /-!
-# Sublattice-Symmetric Multiband Model (`arXiv:2405.09728v4`, Section 6)
+# Sublattice-Symmetric Multiband Model (`arXiv:2405.09728v3`, Section 6)
 
 This module formalizes the core constructions and open-boundary spectral analysis of Section 6
-(Eqs. (179) and (190)) of Monkman and Sirker (`arXiv:2405.09728v4`), covering:
+(Eqs. (179) and (190)) of Monkman and Sirker (`arXiv:2405.09728v3`), covering:
 
 1. The `4 × 4` sublattice-symmetric Bloch symbol `sublatticeModelSymbol`, its off-diagonal
    block factorization `sublatticeOffDiagSymbol`, point-gap threshold `x ≠ (9 / 10) * y`, and
@@ -46,7 +46,7 @@ in `Papers.arxiv_2405_09728.SublatticeDeformation`.
 
 ## Source correspondence
 
-Monkman and Sirker (`arXiv:2405.09728v4`, `hidden_arxiv_v4.tex`):
+Monkman and Sirker (`arXiv:2405.09728v3`, `hidden_arxiv_v4.tex`):
 Section 6, lines 176–195, Eqs. (179) and (190).
 -/
 

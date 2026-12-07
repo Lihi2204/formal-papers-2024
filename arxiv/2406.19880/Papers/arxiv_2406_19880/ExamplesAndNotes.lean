@@ -28,11 +28,13 @@ This module formalizes:
 1. The Simple Voting threshold automaton (Figure 1, Examples 1–4, `main.tex` lines 478–645),
    serving simultaneously as a faithful formalization of the paper's worked examples and as an
    unconditional, non-degenerate joint non-vacuity witness satisfying all standing hypotheses of
-   our main theorems (`CoversTA`, `UnitSeparated`, `UnitUpdates`, `IsMonotone`,
+   our main theorems (`CoversTA`, `UnitSeparated`, `IntervalsNonempty`, `UnitUpdates`, `IsMonotone`,
    `ControlFlowAcyclic`, `NonSelfDisabling`).
 2. Explicit, standard-Lean-axioms counterexample theorems documenting every sharp repair in
    `## Formalization Notes` (`README.md`):
-   - `counterexample_unseparated_rational_thresholds` (Lemmas 1–2 without `UnitSeparated`)
+   - `counterexample_unseparated_rational_thresholds` (Lemmas 1–2 without `IntervalsNonempty`)
+   - `intervalsNonempty_strictly_weaker_than_unitSeparated` (`IntervalsNonempty` vs `UnitSeparated`)
+   - `counterexample_nonunit_update` (Lemmas 1–2 without `UnitUpdates` under `def:abstractCS`)
    - `counterexample_literal_concretize_reset_sub` (Section 4 pre-last guard with resets)
    - `counterexample_literal_basisTrans_mem_absTrans` (Section 5.2 `BasisTrans ⊆ T̄` slip)
    - `counterexample_lem_zcsacs_i0_guard` (Lemma 6 `⇒` without `NonSelfDisabling`)
@@ -48,12 +50,13 @@ This module formalizes:
 ## Main results
 
 * `simpleVoting_example2_path`, `simpleVoting_example4_path`: Worked concrete and abstract paths.
-* `simpleVoting_joint_witness`: Joint non-vacuity witness + both reachability and mutual-exclusion
-  safety properties on Simple Voting.
-* `counterexample_unseparated_rational_thresholds`, `counterexample_literal_concretize_reset_sub`,
-  `counterexample_literal_basisTrans_mem_absTrans`, `counterexample_lem_zcsacs_i0_guard`,
-  `counterexample_paramCC_monotone_cycle`, `counterexample_paramMC_monotone_cycle`,
-  `counterexample_monotone_cycle_unfolding_needed`.
+* `simpleVoting_joint_witness`, `simpleVoting_intervalsNonempty`: Joint non-vacuity witness + both
+  reachability and mutual-exclusion safety properties on Simple Voting.
+* `counterexample_unseparated_rational_thresholds`,
+  `intervalsNonempty_strictly_weaker_than_unitSeparated`, `counterexample_nonunit_update`,
+  `counterexample_literal_concretize_reset_sub`, `counterexample_literal_basisTrans_mem_absTrans`,
+  `counterexample_lem_zcsacs_i0_guard`, `counterexample_paramCC_monotone_cycle`,
+  `counterexample_paramMC_monotone_cycle`, `counterexample_monotone_cycle_unfolding_needed`.
 -/
 
 public section
@@ -123,7 +126,7 @@ def svR3 : Rule SimpleVotingLoc SimpleVotingVar SimpleVotingParam where
 
 /-- Resilience condition `n > 3t ∧ t ≥ f` of Example 2 (`main.tex` line 551). -/
 @[expose]
-def simpleVotingRC_ex2 : LIAFormula SimpleVotingParam :=
+def simpleVotingRCEx2 : LIAFormula SimpleVotingParam :=
   .and
     (.lt ⟨0, fun i => if i = 1 then 3 else 0⟩ ⟨0, fun i => if i = 0 then 1 else 0⟩)
     (.le ⟨0, fun i => if i = 2 then 1 else 0⟩ ⟨0, fun i => if i = 1 then 1 else 0⟩)
@@ -131,15 +134,15 @@ def simpleVotingRC_ex2 : LIAFormula SimpleVotingParam :=
 /-- Resilience condition `n > 3t ∧ t ≥ f ∧ f > 1` of Example 3 (`main.tex` line 584). -/
 @[expose]
 def simpleVotingRC : LIAFormula SimpleVotingParam :=
-  .and simpleVotingRC_ex2
+  .and simpleVotingRCEx2
     (.lt ⟨1, fun _ => 0⟩ ⟨0, fun i => if i = 2 then 1 else 0⟩)
 
 /-- Simple Voting TA with Example 2 resilience condition (`main.tex` line 551). -/
 @[expose]
-def simpleVotingTA_ex2 : ThresholdAutomaton SimpleVotingLoc SimpleVotingVar SimpleVotingParam where
+def simpleVotingTAEx2 : ThresholdAutomaton SimpleVotingLoc SimpleVotingVar SimpleVotingParam where
   initLocs := {0, 1}
   rules := {svR0, svR1, svR2, svR3}
-  resilience := simpleVotingRC_ex2
+  resilience := simpleVotingRCEx2
 
 /-- Simple Voting TA with Example 3 resilience condition (`main.tex` line 584). -/
 @[expose]
@@ -160,8 +163,8 @@ def simpleVotingDomain : ThresholdDomain SimpleVotingParam 2 where
   thresh_one := rfl
 
 private lemma sv_rc_ex2_iff (p : SimpleVotingParam → ℕ) :
-    simpleVotingRC_ex2.eval p ↔ 3 * p 1 < p 0 ∧ p 2 ≤ p 1 := by
-  simp [simpleVotingRC_ex2, LIAFormula.eval_and]
+    simpleVotingRCEx2.eval p ↔ 3 * p 1 < p 0 ∧ p 2 ≤ p 1 := by
+  simp [simpleVotingRCEx2, LIAFormula.eval_and]
   omega
 
 private lemma sv_rc_iff (p : SimpleVotingParam → ℕ) :
@@ -180,7 +183,7 @@ private lemma sv_eval_n_minus_t (p : SimpleVotingParam → ℕ) :
 
 /-- **Example 2 (`main.tex` lines 550–554)**: the 5-step concrete path
 `[(4,0,0,0,0),(0,0)] →_{r₀} ... →_{r₀} [(0,0,4,0,0),(4,0)] →_{r₂} [(0,0,3,1,0),(4,0)]`
-is a valid execution of `CS(simpleVotingTA_ex2)` at `(n, t, f) = (4, 0, 0)`. -/
+is a valid execution of `CS(simpleVotingTAEx2)` at `(n, t, f) = (4, 0, 0)`. -/
 theorem simpleVoting_example2_path :
     let p : SimpleVotingParam → ℕ := ![4, 0, 0]
     let σ₀ : Config SimpleVotingLoc SimpleVotingVar SimpleVotingParam :=
@@ -195,39 +198,39 @@ theorem simpleVoting_example2_path :
       ⟨![0, 0, 4, 0, 0], ![4, 0], p⟩
     let σ₅ : Config SimpleVotingLoc SimpleVotingVar SimpleVotingParam :=
       ⟨![0, 0, 3, 1, 0], ![4, 0], p⟩
-    CSPath simpleVotingTA_ex2 simpleVotingN σ₀ [svR0, svR0, svR0, svR0, svR2] σ₅
+    CSPath simpleVotingTAEx2 simpleVotingN σ₀ [svR0, svR0, svR0, svR0, svR2] σ₅
       [σ₀, σ₁, σ₂, σ₃, σ₄, σ₅] := by
   intro p σ₀ σ₁ σ₂ σ₃ σ₄ σ₅
-  have hadm : simpleVotingTA_ex2.Admissible p := by
-    change simpleVotingRC_ex2.eval p
+  have hadm : simpleVotingTAEx2.Admissible p := by
+    change simpleVotingRCEx2.eval p
     rw [sv_rc_ex2_iff]; decide
-  have hinit : IsInitialConfig simpleVotingTA_ex2 simpleVotingN σ₀ := by
+  have hinit : IsInitialConfig simpleVotingTAEx2 simpleVotingN σ₀ := by
     refine isInitialConfig_iff.mpr ⟨hadm, ?_, ?_, ?_⟩
     · intro x; fin_cases x <;> rfl
-    · simp [σ₀, simpleVotingTA_ex2, simpleVotingN, p]
-    · intro l hl; fin_cases l <;> simp_all [σ₀, simpleVotingTA_ex2]
-  have htr01 : (counterSystem simpleVotingTA_ex2).Tr σ₀ svR0 σ₁ := by
-    refine counterSystem_tr_iff.mpr ⟨hadm, by simp [simpleVotingTA_ex2], rfl, ?_, ?_, ?_⟩
+    · simp [σ₀, simpleVotingTAEx2, simpleVotingN, p]
+    · intro l hl; fin_cases l <;> simp_all [σ₀, simpleVotingTAEx2]
+  have htr01 : (counterSystem simpleVotingTAEx2).Tr σ₀ svR0 σ₁ := by
+    refine counterSystem_tr_iff.mpr ⟨hadm, by simp [simpleVotingTAEx2], rfl, ?_, ?_, ?_⟩
     · refine counterStep_iff.mpr ⟨by decide, fun l => by fin_cases l <;> decide⟩
     · intro a ha; simp [svR0] at ha
     · intro x; fin_cases x <;> simp [σ₀, σ₁, svR0]
-  have htr12 : (counterSystem simpleVotingTA_ex2).Tr σ₁ svR0 σ₂ := by
-    refine counterSystem_tr_iff.mpr ⟨hadm, by simp [simpleVotingTA_ex2], rfl, ?_, ?_, ?_⟩
+  have htr12 : (counterSystem simpleVotingTAEx2).Tr σ₁ svR0 σ₂ := by
+    refine counterSystem_tr_iff.mpr ⟨hadm, by simp [simpleVotingTAEx2], rfl, ?_, ?_, ?_⟩
     · refine counterStep_iff.mpr ⟨by decide, fun l => by fin_cases l <;> decide⟩
     · intro a ha; simp [svR0] at ha
     · intro x; fin_cases x <;> simp [σ₁, σ₂, svR0]
-  have htr23 : (counterSystem simpleVotingTA_ex2).Tr σ₂ svR0 σ₃ := by
-    refine counterSystem_tr_iff.mpr ⟨hadm, by simp [simpleVotingTA_ex2], rfl, ?_, ?_, ?_⟩
+  have htr23 : (counterSystem simpleVotingTAEx2).Tr σ₂ svR0 σ₃ := by
+    refine counterSystem_tr_iff.mpr ⟨hadm, by simp [simpleVotingTAEx2], rfl, ?_, ?_, ?_⟩
     · refine counterStep_iff.mpr ⟨by decide, fun l => by fin_cases l <;> decide⟩
     · intro a ha; simp [svR0] at ha
     · intro x; fin_cases x <;> simp [σ₂, σ₃, svR0]
-  have htr34 : (counterSystem simpleVotingTA_ex2).Tr σ₃ svR0 σ₄ := by
-    refine counterSystem_tr_iff.mpr ⟨hadm, by simp [simpleVotingTA_ex2], rfl, ?_, ?_, ?_⟩
+  have htr34 : (counterSystem simpleVotingTAEx2).Tr σ₃ svR0 σ₄ := by
+    refine counterSystem_tr_iff.mpr ⟨hadm, by simp [simpleVotingTAEx2], rfl, ?_, ?_, ?_⟩
     · refine counterStep_iff.mpr ⟨by decide, fun l => by fin_cases l <;> decide⟩
     · intro a ha; simp [svR0] at ha
     · intro x; fin_cases x <;> simp [σ₃, σ₄, svR0]
-  have htr45 : (counterSystem simpleVotingTA_ex2).Tr σ₄ svR2 σ₅ := by
-    refine counterSystem_tr_iff.mpr ⟨hadm, by simp [simpleVotingTA_ex2], rfl, ?_, ?_, ?_⟩
+  have htr45 : (counterSystem simpleVotingTAEx2).Tr σ₄ svR2 σ₅ := by
+    refine counterSystem_tr_iff.mpr ⟨hadm, by simp [simpleVotingTAEx2], rfl, ?_, ?_, ?_⟩
     · refine counterStep_iff.mpr ⟨by decide, fun l => by fin_cases l <;> decide⟩
     · intro a ha
       simp only [svR2, List.mem_singleton] at ha
@@ -528,10 +531,16 @@ theorem simpleVoting_joint_witness :
     omega
   exact ⟨hcov, hsep, hunit, hmono, hacyc, hnsd, hreach_d0, hsafe⟩
 
-/-! ### Part 2: Counterexamples for `## Formalization Notes` (All 6 Case-1 Repairs) -/
+/-- Simple Voting automatically satisfies the sharp interval integer-nonemptiness condition
+`IntervalsNonempty`. -/
+theorem simpleVoting_intervalsNonempty :
+    simpleVotingDomain.IntervalsNonempty simpleVotingTA.resilience :=
+  simpleVoting_joint_witness.2.1.intervalsNonempty
+
+/-! ### Part 2: Counterexamples for `## Formalization Notes` (All 6 Sharp Repairs) -/
 
 /-- **Formalization Note 1 (`lem:gen-cov-pathequiv` / `lem:reach-cov-pathequiv` without
-`UnitSeparated`)**: with strictly ordered rational thresholds `0 < 1 < n/3 < n/2` at `n = 4`
+`IntervalsNonempty`)**: with strictly ordered rational thresholds `0 < 1 < n/3 < n/2` at `n = 4`
 (where interval `I₂ = [4/3, 2)` contains no natural number), `CS(A)` reaches `g = 2 ∈ I₃`, yet
 every `ACS(Ā)` path reaching `I₃` must pass through `I₂` and is therefore spurious. -/
 theorem counterexample_unseparated_rational_thresholds :
@@ -663,6 +672,96 @@ theorem counterexample_unseparated_rational_thresholds :
       exact_mod_cast this
     omega
   exact ⟨hcov, hord, hunit, hreach, hspurious⟩
+
+/-- **Sharpness of `IntervalsNonempty` vs `UnitSeparated`**: the rational threshold domain
+`0 < 1 < 3/2 < 5/2` satisfies `IntervalsNonempty` (`0 ∈ [0,1)`, `1 ∈ [1,3/2)`, `2 ∈ [3/2,5/2)`)
+while failing `UnitSeparated` (`1 + 1 > 3/2`). -/
+theorem intervalsNonempty_strictly_weaker_than_unitSeparated :
+    let D : ThresholdDomain Unit 2 :=
+      { thresh
+          | 0 => Threshold.zero
+          | 1 => Threshold.one
+          | 2 => ⟨(3 : ℚ) / 2, fun _ => 0⟩
+          | 3 => ⟨(5 : ℚ) / 2, fun _ => 0⟩
+        thresh_zero := rfl
+        thresh_one := rfl }
+    D.IntervalsNonempty .tt ∧ ¬ D.UnitSeparated .tt := by
+  intro D
+  refine ⟨?_, ?_⟩
+  · rw [ThresholdDomain.intervalsNonempty_iff]
+    intro p _ i
+    fin_cases i
+    · exact ⟨0, ThresholdDomain.inInterval_iff.mpr ⟨by simp [D], fun _ => by simp [D]⟩⟩
+    · exact ⟨1, ThresholdDomain.inInterval_iff.mpr ⟨by simp [D], fun _ => by simp [D]; norm_num⟩⟩
+    · exact ⟨2, ThresholdDomain.inInterval_iff.mpr
+        ⟨by simp [D]; norm_num, fun _ => by simp [D]; norm_num⟩⟩
+  · intro hsep
+    rw [ThresholdDomain.unitSeparated_iff] at hsep
+    have h1 := hsep (fun _ => 0) trivial ⟨1, by omega⟩
+    simp [D] at h1
+    norm_num at h1
+
+/-- **Formalization Note 1b (`UnitUpdates` necessity under `def:abstractCS`)**:
+a 2-location, 1-variable TA with `r : 0 → 1`, `uv = 2` (`∉ {-1, 0, 1}`), and `resets = ∅`
+satisfies `CoversTA` and `UnitSeparated` (hence `IntervalsNonempty`), reaches location `1` in
+`CS(A)`, yet admits no `ACS(Ā)` path reaching location `1` because `def:abstractCS` defines
+interval updates `∔` only for `uv ∈ {-1, 0, 1}` (plus resets). -/
+theorem counterexample_nonunit_update :
+    let r : Rule (Fin 2) Unit Unit := ⟨0, 1, [], fun _ => 2, ∅⟩
+    let A : ThresholdAutomaton (Fin 2) Unit Unit :=
+      { initLocs := {0}, rules := {r}, resilience := .tt }
+    let N : (Unit → ℕ) → ℕ := fun _ => 1
+    let D : ThresholdDomain Unit 0 :=
+      { thresh | 0 => Threshold.zero | 1 => Threshold.one
+        thresh_zero := rfl, thresh_one := rfl }
+    D.CoversTA A ∧
+    D.UnitSeparated A.resilience ∧
+    D.IntervalsNonempty A.resilience ∧
+    CSSatisfiesCover A N {1} ∧
+    (¬ ∃ σ₀ rs σₘ ss, ACSPath (A.toAbsTA D) σ₀ rs σₘ ss ∧ SatisfiesCover {1} σₘ.k) := by
+  intro r A N D
+  have hcov : D.CoversTA A := by
+    rw [ThresholdDomain.coversTA_iff]
+    intro r' hr' a ha
+    simp only [A, Finset.mem_singleton] at hr'; subst hr'; simp [r] at ha
+  have hsep : D.UnitSeparated A.resilience := by
+    rw [ThresholdDomain.unitSeparated_iff]
+    intro p _ i
+    fin_cases i
+    simp [D]
+  have hnonempty : D.IntervalsNonempty A.resilience := hsep.intervalsNonempty
+  have hcs : CSSatisfiesCover A N {1} := by
+    let p : Unit → ℕ := fun _ => 0
+    let σ₀ : Config (Fin 2) Unit Unit := ⟨![1, 0], fun _ => 0, p⟩
+    let σ₁ : Config (Fin 2) Unit Unit := ⟨![0, 1], fun _ => 2, p⟩
+    have hinit : IsInitialConfig A N σ₀ :=
+      isInitialConfig_iff.mpr ⟨trivial, fun _ => rfl, by simp [σ₀, A, N],
+        fun l hl => by fin_cases l <;> simp_all [σ₀, A]⟩
+    have htr : (counterSystem A).Tr σ₀ r σ₁ :=
+      counterSystem_tr_iff.mpr ⟨trivial, Finset.mem_singleton_self _, rfl,
+        counterStep_iff.mpr ⟨by decide, fun l => by fin_cases l <;> decide⟩,
+        fun _ ha => by simp [r] at ha,
+        fun _ => ⟨fun hx => absurd hx (Finset.notMem_empty _), fun _ => by simp [σ₀, σ₁, r]⟩⟩
+    exact csSatisfiesCover_iff.mpr ⟨σ₁, reachableCS_iff.mpr ⟨σ₀, [r], hinit, .stepL htr .refl⟩,
+      satisfiesCover_iff.mpr fun l hl => by
+        simp only [Finset.mem_singleton] at hl; subst hl; decide⟩
+  have hno_acs : ¬ ∃ σ₀ rs σₘ ss, ACSPath (A.toAbsTA D) σ₀ rs σₘ ss ∧ SatisfiesCover {1} σₘ.k := by
+    rintro ⟨σ₀, rs, σₘ, ss, hacs, hsat⟩
+    obtain ⟨hinit, hex⟩ := acsPath_iff.mp hacs
+    cases hex with
+    | refl _ =>
+      have hk1 := hinit.2 1 (by simp [A])
+      have hpos := (satisfiesCover_iff.mp hsat) 1 (Finset.mem_singleton_self _)
+      omega
+    | stepL htr _ =>
+      obtain ⟨hrmem, _, _, hsh⟩ := absCounterSystem_tr_iff.mp htr
+      obtain ⟨cr, hcr, rfl⟩ := Finset.mem_image.mp hrmem
+      simp only [A, Finset.mem_singleton] at hcr; subst hcr
+      have hstep := hsh ()
+      simp only [ThresholdDomain.absRule_update, ThresholdDomain.absRule_resets, r,
+        Finset.notMem_empty, decide_false] at hstep
+      exact absIntervalUpdate_of_ne (by decide) (by decide) (by decide) _ _ hstep
+  exact ⟨hcov, hsep, hnonempty, hcs, hno_acs⟩
 
 /-- **Formalization Note 2 (`Concretize` pre-final-step guard with resets, Section 4 line 694)**:
 for a rule `r` with guard `x ≥ 1`, update `x--` (`-1`), and reset `x ∈ r.resets`, the literal

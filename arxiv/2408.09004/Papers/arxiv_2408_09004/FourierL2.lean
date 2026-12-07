@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Unique Subedi, Ambuj Tewari, "Controlling
    Statistical, Discretization, and Truncation Errors in Learning Fourier Linear Operators",
-   arXiv:2408.09004 (v1), https://arxiv.org/abs/2408.09004v1. Original paper copyright (c) 2024
+   arXiv:2408.09004 (v2), https://arxiv.org/abs/2408.09004v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 /-!
 # Mode $\ell^\infty$ Norms, Periodic $L^2(\mathbb{T}^d)$ Spaces, and Fourier Transform
 
-This module formalizes Sections 2.1 and 2.2 of `arXiv:2408.09004v1`: the $\ell^\infty$ norm
+This module formalizes Sections 2.1 and 2.2 of `arXiv:2408.09004v2`: the $\ell^\infty$ norm
 $|m|_\infty$ on lattice modes $\mathbb{Z}^d$, the low- and high-frequency mode sets
 $\mathbb{Z}^d_{\le K}$ and $\mathbb{Z}^d_{> K}$, real and complex $L^2(\mathbb{T}^d)$ spaces on
 `UnitAddTorus (Fin d)`, the isometric Fourier transform $\mathcal{F}$, Parseval's identity, and
@@ -38,7 +38,7 @@ real conjugate-symmetric Fourier synthesis.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.09004v1`), Sections 2.1–2.2
+* `main.tex` (`arXiv:2408.09004v2`), Sections 2.1–2.2
   (`main.tex:209-229`).
 
 ## Formalization Notes

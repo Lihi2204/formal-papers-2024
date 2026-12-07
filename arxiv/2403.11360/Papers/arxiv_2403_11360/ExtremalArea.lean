@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ádám Sagmeister, "On the area of ordinary
-   hyperbolic reduced polygons", arXiv:2403.11360 (v1), https://arxiv.org/abs/2403.11360v1.
+   hyperbolic reduced polygons", arXiv:2403.11360 (v2), https://arxiv.org/abs/2403.11360v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 
 Formalizes Section 4, Theorem 4.2 (`\label{thm:extremum}`, `main.tex`, lines 286–353) and the
 Introduction Theorem (`main.tex`, lines 126–128) of Ádám Sagmeister, *On the area of ordinary
-hyperbolic reduced polygons* (`arXiv:2403.11360v1`):
+hyperbolic reduced polygons* (`arXiv:2403.11360v2`):
 1. Analyticity, first derivative `F_w'(x) = -√((1 - t²)(1 - u²)) / (1 + u² - 2 t u) < 0`
    (where `t = tanh w` and `u = g_w(x)`), and second derivative `F_w''(x) > 0` on `(0, π / 2)`
    (`strictConvexOn_areaAngleFn` / `strictConcaveOn_neg_areaAngleFn`).

@@ -16,7 +16,7 @@ import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.FinCases
 
 /-!
-# Algorithm 1, Theorem `\label{fullstrong}`, and Repaired Corollary `\label{fullcor}`
+# Algorithm 1, Theorem 3, and Repaired Corollary 4
 
 Formalization of Algorithm 1, its finite termination, both terminal cases, and the resulting
 `K₃ ∨ E₆` subgraph theorems from Section 1 and Section 3 of Rachel Galindo and Jessica McDonald,
@@ -36,40 +36,46 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - `theorem_fullstrong`: every finite `9`-vertex-critical graph with `G.maxDegree = 9` forbidding
   `F, R₁, R₄, R₅, R₇, R₈, R₉` contains `SimpleGraph.k3JoinE6` as a subgraph.
 - `theorem_fullcor_repaired`: repaired corollary forbidding `F, R₁, S` together with explicit
-  `¬ ContainsR4 G`, `¬ ContainsR5 G`, and `¬ ContainsR7 G`.
+  `¬ ContainsR4 G`, `¬ ContainsR5 G`, and `¬ ContainsR7 G` under the three-triangle reading
+  `ContainsS`.
+- `theorem_fullcor`: verbatim Corollary 4 forbidding `F, R₁, S` under the induced-odd-cycle
+  reading `ContainsSOdd`.
 
 ## Source correspondence
 
 Corresponds to `main.tex`:
 - Algorithm 1 & termination (lines 295–329): `IsAlgo1Trace`, `Algo1Stops`,
   `exists_algo1_termination`.
-- Case 1 (lines 332–385, Claims `\label{m does not move after a}`):
+- Case 1 (lines 332–385, Claims 2–5):
   `algo1_case1_m_not_moved_after`, `algo1_case1_adj_special_prev`, `theorem_fullstrong_case1`.
-- Case 2 (lines 389–466, Claims `\label{thm 1 case 2 adjacencies 1}`):
+- Case 2 (lines 389–466, Claims 6–9):
   `algo1_case2_clique_ab`, `algo1_case2_dirs`, `algo1_case2_m_never_moves`,
   `theorem_fullstrong_case2`.
-- Theorem `\label{fullstrong}` (lines 160–162, 274–276): `theorem_fullstrong`.
-- Corollary `\label{fullcor}` (lines 168–170): `theorem_fullcor_repaired`.
+- Theorem 3 (lines 160–162, 274–276): `theorem_fullstrong`.
+- Corollary 4 (lines 168–170): `theorem_fullcor_repaired` (three-triangle `ContainsS`) and
+  `theorem_fullcor` (three-induced-odd-cycles `ContainsSOdd`).
 
 ## Formalization notes
 
-1. In `main.tex` (Case 1, Claim `\label{claim for conclusion adjacencies}`, lines 382 and 384),
+1. In `main.tex` (Case 1, Claim 5, lines 382 and 384),
    the proof applies Mozhan's shared-neighborhoods lemma assuming the fourth vertex `m` of `Y_a^*`
    is low, although `m` may initially be a high vertex in `Y` that never moves. The formalization
    in `theorem_fullstrong_case1` avoids this assumption by extracting `K₃ = {v_i, b, b'}` (or
    `{v_i, b, a'}` when `b` moves before `a`) and proving all required `K₃ ∨ E₆` edges using only
    the low vertices `a`, `b`, and `b'` (or `a'`).
-2. In `main.tex` (lines 166–170), Corollary `\label{fullcor}` omits `R₄, R₅, R₇` assuming they
-   each contain `S`. As witnessed by `not_forall_containsS_of_containsR4`,
-   `not_forall_containsS_of_containsR5`, and `not_forall_containsS_of_containsR7` in
-   `ForbiddenSubstructures.lean`, `R₄, R₅, R₇` do not imply `S`; accordingly
-   `theorem_fullcor_repaired` retains `¬ ContainsR4 G`, `¬ ContainsR5 G`, and `¬ ContainsR7 G`
-   explicitly while discharging `R₈` and `R₉` from `¬ ContainsS G`.
+2. In `main.tex` (lines 166–170), Corollary 4 omits `R₄, R₅, R₇` assuming they
+   each contain `S`. Under the literal three-triangle reading `ContainsS`, as witnessed by
+   `not_forall_containsS_of_containsR4`, `not_forall_containsS_of_containsR5`, and
+   `not_forall_containsS_of_containsR7` in `ForbiddenSubstructures.lean`, `R₄, R₅, R₇` do not
+   imply `S`; accordingly `theorem_fullcor_repaired` retains `¬ ContainsR4 G`, `¬ ContainsR5 G`, and
+   `¬ ContainsR7 G` explicitly while discharging `R₈` and `R₉` from `¬ ContainsS G`. Under the
+   induced-odd-cycle reading `ContainsSOdd`, `R₄, R₅, R₇, R₈, R₉` all imply `ContainsSOdd`, and
+   `theorem_fullcor` establishes Corollary 4 verbatim without extra hypotheses.
 -/
 
 namespace Papers.arxiv_2408_12693
 
-@[expose] public section
+public section
 
 open scoped Finset SimpleGraph SimpleGraph.Copy
 
@@ -170,7 +176,7 @@ private lemma mem_part_at_len_of_not_moved_after (T : SwapTrace hG) {k : ℕ} (h
 after step `0`, steps alternate between swapping into part `1` (`Y`) and swapping into part `0`
 (`X`) when no low neighbor in `X` has moved, or part `2` (`Z`) when some low neighbor in `X`
 has moved and no low neighbor in `Z` has moved. -/
-def IsAlgo1Trace (T : SwapTrace hG) : Prop :=
+@[expose] def IsAlgo1Trace (T : SwapTrace hG) : Prop :=
   ∀ s : ℕ, 0 < s → s < T.len →
     (T.dirAt (s - 1) ≠ 1 → T.dirAt s = 1) ∧
     (T.dirAt (s - 1) = 1 →
@@ -212,14 +218,14 @@ theorem isAlgo1Trace_iff (T : SwapTrace hG) :
             (∃ x ∈ (T.partAt s).part 0, G.Adj (T.partAt s).special x ∧ G.IsLowVertex x ∧
               T.MovedAt s x) ∧
             ∀ w ∈ (T.partAt s).part 2, G.Adj (T.partAt s).special w → G.IsLowVertex w →
-              ¬ T.MovedAt s w)) := Iff.rfl
+              ¬ T.MovedAt s w)) := by rfl
 
 /-- Stopping condition for Algorithm 1 on a nonempty trace `T`:
 - if `T.dirAt (T.len - 1) ≠ 1`, every low neighbor of `(T.partAt T.len).special` in part `1`
   has already moved;
 - if `T.dirAt (T.len - 1) = 1`, `(T.partAt T.len).special` has at least one moved low neighbor
   in part `0` and at least one moved low neighbor in part `2`. -/
-def Algo1Stops (T : SwapTrace hG) : Prop :=
+@[expose] def Algo1Stops (T : SwapTrace hG) : Prop :=
   0 < T.len ∧
     (T.dirAt (T.len - 1) ≠ 1 →
       ∀ w ∈ (T.partAt T.len).part 1, G.Adj (T.partAt T.len).special w → G.IsLowVertex w →
@@ -255,7 +261,7 @@ theorem algo1Stops_iff (T : SwapTrace hG) :
           (∃ a ∈ (T.partAt T.len).part 0, G.Adj (T.partAt T.len).special a ∧ G.IsLowVertex a ∧
             T.MovedAt T.len a) ∧
           (∃ b ∈ (T.partAt T.len).part 2, G.Adj (T.partAt T.len).special b ∧ G.IsLowVertex b ∧
-            T.MovedAt T.len b)) := Iff.rfl
+            T.MovedAt T.len b)) := by rfl
 
 private lemma algo1_dirAt_succ_of_ne_one {T : SwapTrace hG} (hA : IsAlgo1Trace T)
     {s : ℕ} (hs : s + 1 < T.len) (hne : T.dirAt s ≠ 1) : T.dirAt (s + 1) = 1 :=
@@ -639,7 +645,7 @@ private lemma copy_k3JoinE6_of_parts {V : Type*} [Finite V] {G : SimpleGraph V}
 
 end SharedHelpers
 
-/-! ### 3. Case 1 of Theorem `\label{fullstrong}` (`dirAt (T.len - 1) = 1`) -/
+/-! ### 3. Case 1 of Theorem 3 (`dirAt (T.len - 1) = 1`) -/
 
 section Case1
 
@@ -952,7 +958,7 @@ theorem theorem_fullstrong_case1 {T : SwapTrace hG} (hA : IsAlgo1Trace T) (hstop
 
 end Case1
 
-/-! ### 4. Case 2 of Theorem `\label{fullstrong}` (`dirAt (T.len - 1) ≠ 1`) -/
+/-! ### 4. Case 2 of Theorem 3 (`dirAt (T.len - 1) ≠ 1`) -/
 
 section Case2
 
@@ -1347,7 +1353,7 @@ theorem theorem_fullstrong_case2 {V : Type*} [Fintype V] {G : SimpleGraph V}
 
 end Case2
 
-/-! ### 5. Main Theorems: Theorem `\label{fullstrong}` and Repaired Corollary `\label{fullcor}` -/
+/-! ### 5. Main Theorems: Theorem 3 and Repaired Corollary 4 -/
 
 section MainTheorems
 
@@ -1379,6 +1385,20 @@ theorem theorem_fullcor_repaired {V : Type*} [Fintype V] {G : SimpleGraph V}
   theorem_fullstrong hG hΔ hnotF hnotR1 hnotR4 hnotR5 hnotR7
     (fun h ↦ hnotS (containsS_of_containsR8 h))
     (fun h ↦ hnotS (containsS_of_containsR9 h))
+
+/-- Every finite `9`-vertex-critical simple graph `G` with `G.maxDegree = 9` containing none of
+`F, R₁, S` (under the three-induced-odd-cycles reading `ContainsSOdd`) contains
+`SimpleGraph.k3JoinE6` (`K₃ ∨ E₆`) as a subgraph. -/
+theorem theorem_fullcor {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
+    (hG : G.IsVertexCritical 9) (hΔ : G.maxDegree = 9)
+    (hnotF : ¬ ContainsF G) (hnotR1 : ¬ ContainsR1 G) (hnotS : ¬ ContainsSOdd G) :
+    SimpleGraph.k3JoinE6 ⊑ G :=
+  theorem_fullstrong hG hΔ hnotF hnotR1
+    (fun h ↦ hnotS (containsSOdd_of_containsR4 h))
+    (fun h ↦ hnotS (containsSOdd_of_containsR5 h))
+    (fun h ↦ hnotS (containsSOdd_of_containsR7 h))
+    (fun h ↦ hnotS (containsSOdd_of_containsR8 h))
+    (fun h ↦ hnotS (containsSOdd_of_containsR9 h))
 
 end MainTheorems
 

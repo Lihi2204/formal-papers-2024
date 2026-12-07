@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 This module constructs pure Lorentz boost sections on `SO⁺(M)` and smooth local orthochronous
 Lorentzian frames parallel at a prescribed spacetime point (`(∇ E_I)(x₀) = 0`), providing the
 differential-geometric infrastructure for mass-shell frame lifts and Ehlers' transport-divergence
-identity in `arXiv:2403.12270v1`:
+identity in `arXiv:2403.12270v2`:
 
 1. **Pure Lorentz boosts on `SO⁺(1, n)` and `SO⁺(M)`**:
    `pureBoostMatrix`, `pureBoostRestricted`, and `boostToMassShellFrame` mapping any base frame
@@ -46,7 +46,7 @@ identity in `arXiv:2403.12270v1`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2403.12270v1`, Sections 2.1, 3.2, 3.3).
+* `main.tex` (`arXiv:2403.12270v2`, Sections 2.1, 3.2, 3.3).
 
 -/
 

@@ -24,7 +24,7 @@ Formalization of the angular-direction and tangential-velocity difference bounds
 repaired tangential-velocity exclusion, the bundled Proposition 3.3(I) statement, and the
 second-order normal-velocity remainder bounds from Section 3.3 (`\label{PROPOSS3.3AsympCompa__I__}`
 and following remark) of Théophile Dolmaire and Juan J. L. Velázquez, *Collapse of inelastic hard
-spheres in dimension $d \geq 2$* (`arXiv:2402.13803v1`), proved under standard Lean axioms.
+spheres in dimension $d \geq 2$* (`arXiv:2402.13803v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

@@ -59,15 +59,15 @@ Distributions* (`arXiv:2409.08385v1`), connecting directly to
 ## Source correspondence
 
 - `main.tex` (`arXiv:2409.08385v1`):
-  - Section 3 (`\label{sec:problem}`, `(1)` `\eqref{mod:dad-exp-recourse-fn}`, `(2)`
-    `\eqref{mod:recourse}`, `\eqref{constr:fixed-constrs}`, `\eqref{constr:var-ub}`): `RecourseLP`,
-    `lpPrimalFeasible`, `lpRecourse`, `TriLevelGame`, `expectedRecourse`, `dadMinimaxValue`.
-  - Section 4: `IsConcaveEquivalent`, `partitionLowerBound`,
+  - Section 3 (`main.tex:235–254`, `(1)` at `main.tex:237–239`, `(2)` and `(2b)`–`(2c)` at
+    `main.tex:246–250`): `RecourseLP`, `lpPrimalFeasible`, `lpRecourse`, `TriLevelGame`,
+    `expectedRecourse`, `dadMinimaxValue`.
+  - Section 4 (`main.tex:256–378`): `IsConcaveEquivalent`, `partitionLowerBound`,
     `partitionUpperBound`, `attackerOptimalValue`, `attackerPartitionBound`, `dadRestrictedValue`,
     `dadPartitionLowerBound`.
-  - Section 5.1 (`\label{sec:compute-ub}`, `(17)` `\eqref{mod:recourse-penalty}`):
+  - Section 5.1 (`main.tex:417–436`, `(17)` at `main.tex:424–429`):
     `lpPenaltyRecourse`, `lpBinaryPenaltyRecourse`.
-  - Section 6 & 6.1: `IsProductDist`, `binaryLevelAllocation`,
+  - Section 6 & 6.1 (`main.tex:460–562`): `IsProductDist`, `binaryLevelAllocation`,
     `IsBinarySelectionFeasible`, `binaryLevelProb`.
 
 ## Formalization Notes
@@ -75,7 +75,7 @@ Distributions* (`arXiv:2409.08385v1`), connecting directly to
 See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_08385
 
@@ -106,7 +106,7 @@ structure RecourseLP (ι₁ ι₂ ι₃ : Type*) [Fintype ι₁] [Fintype ι₂]
 
 /-- Primal feasibility of a second-stage vector `y` for `RecourseLP` at realization `ξ`:
 `y ∈ D.domain`, `D.mat *ᵥ y = D.rhs`, and `y j ≤ D.rhsUB ξ j` for all `j`. -/
-def lpPrimalFeasible {ι₁ ι₂ ι₃ : Type*} [Fintype ι₁] [Fintype ι₂]
+@[expose] def lpPrimalFeasible {ι₁ ι₂ ι₃ : Type*} [Fintype ι₁] [Fintype ι₂]
     (D : RecourseLP ι₁ ι₂ ι₃) (ξ : ι₃ → ℝ) (y : ι₂ → ℝ) : Prop :=
   y ∈ D.domain ∧ D.mat *ᵥ y = D.rhs ∧ ∀ j, y j ≤ D.rhsUB ξ j
 
@@ -119,7 +119,7 @@ lemma lpPrimalFeasible_def {ι₁ ι₂ ι₃ : Type*} [Fintype ι₁] [Fintype 
     lpPrimalFeasible D ξ y ↔ y ∈ D.domain ∧ D.mat *ᵥ y = D.rhs ∧ ∀ j, y j ≤ D.rhsUB ξ j := .rfl
 
 /-- Optimal recourse value `inf { D.cost ⬝ᵥ y | lpPrimalFeasible D ξ y }` at realization `ξ`. -/
-noncomputable def lpRecourse {ι₁ ι₂ ι₃ : Type*} [Fintype ι₁] [Fintype ι₂]
+@[expose] noncomputable def lpRecourse {ι₁ ι₂ ι₃ : Type*} [Fintype ι₁] [Fintype ι₂]
     (D : RecourseLP ι₁ ι₂ ι₃) (ξ : ι₃ → ℝ) : ℝ :=
   sInf ((D.cost ⬝ᵥ ·) '' {y : ι₂ → ℝ | lpPrimalFeasible D ξ y})
 
@@ -134,7 +134,7 @@ lemma lpRecourse_def {ι₁ ι₂ ι₃ : Type*} [Fintype ι₁] [Fintype ι₂]
 /-- Lagrangian relaxation of `lpRecourse` dualizing the upper-bound constraints `y ≤ D.rhsUB ξ`
 with nonnegative multiplier weights `M : ι₂ → ℝ` over the fixed-constraint set
 `{y ∈ D.domain | D.mat *ᵥ y = D.rhs}`. -/
-noncomputable def lpPenaltyRecourse {ι₁ ι₂ ι₃ : Type*} [Fintype ι₁] [Fintype ι₂]
+@[expose] noncomputable def lpPenaltyRecourse {ι₁ ι₂ ι₃ : Type*} [Fintype ι₁] [Fintype ι₂]
     (D : RecourseLP ι₁ ι₂ ι₃) (M : ι₂ → ℝ) (ξ : ι₃ → ℝ) : ℝ :=
   sInf ((fun y ↦ D.cost ⬝ᵥ y + M ⬝ᵥ (y - D.rhsUB ξ)) ''
     {y : ι₂ → ℝ | y ∈ D.domain ∧ D.mat *ᵥ y = D.rhs})
@@ -154,7 +154,7 @@ lemma lpPenaltyRecourse_def {ι₁ ι₂ ι₃ : Type*} [Fintype ι₁] [Fintype
 vector `ξ : ι₂ → ℝ`, adding the linearized failure penalty `∑ j, M j * (1 - ξ j) * y j`. When `M`
 upper-bounds optimal dual multipliers of `y j ≤ cap j * ξ j` on `D.domain ⊆ [0, cap]`, this
 function is concave on `ℝ^ι₂` and equals `lpRecourse D ξ` at every binary `ξ ∈ {0, 1}^ι₂`. -/
-noncomputable def lpBinaryPenaltyRecourse {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
+@[expose] noncomputable def lpBinaryPenaltyRecourse {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     (D : RecourseLP ι₁ ι₂ ι₂) (M : ι₂ → ℝ) (ξ : ι₂ → ℝ) : ℝ :=
   sInf ((fun y ↦ D.cost ⬝ᵥ y + ∑ j : ι₂, M j * (1 - ξ j) * y j) ''
     {y : ι₂ → ℝ | y ∈ D.domain ∧ D.mat *ᵥ y = D.rhs})
@@ -205,7 +205,7 @@ structure TriLevelGame (Def Att E : Type*) [AddCommGroup E] [Module ℝ E] where
 
 /-- A function `Qtilde : E → ℝ` is a concave equivalent recourse function for `G` if `Qtilde` is
 concave on `G.convexDomain` and agrees with `G.recourse` at every point of `G.support`. -/
-def IsConcaveEquivalent {Def Att E : Type*} [AddCommGroup E] [Module ℝ E]
+@[expose] def IsConcaveEquivalent {Def Att E : Type*} [AddCommGroup E] [Module ℝ E]
     (G : TriLevelGame Def Att E) (Qtilde : E → ℝ) : Prop :=
   ConcaveOn ℝ G.convexDomain Qtilde ∧ ∀ ξ ∈ G.support, Qtilde ξ = G.recourse ξ
 
@@ -224,7 +224,7 @@ section Evaluation
 variable {Def Att E : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- Expected recourse `∑ ξ ∈ G.support, G.prob x v ξ * G.recourse ξ` at decisions `(x, v)`. -/
-def expectedRecourse (G : TriLevelGame Def Att E) (x : Def) (v : Att) : ℝ :=
+@[expose] def expectedRecourse (G : TriLevelGame Def Att E) (x : Def) (v : Att) : ℝ :=
   finiteExpect G.support (G.prob x v) G.recourse
 
 lemma expectedRecourse_def (G : TriLevelGame Def Att E) (x : Def) (v : Att) :
@@ -235,7 +235,7 @@ lemma expectedRecourse_def (G : TriLevelGame Def Att E) (x : Def) (v : Att) :
 
 /-- Partition-aggregated expected recourse lower bound evaluated at conditional cell means across
 `Φ : Finpartition G.support`. -/
-noncomputable def partitionLowerBound [DecidableEq E] (G : TriLevelGame Def Att E)
+@[expose] noncomputable def partitionLowerBound [DecidableEq E] (G : TriLevelGame Def Att E)
     (Φ : Finpartition G.support) (x : Def) (v : Att) : ℝ :=
   partitionBound (G.prob x v) G.recourse Φ
 
@@ -249,7 +249,7 @@ lemma partitionLowerBound_def [DecidableEq E] (G : TriLevelGame Def Att E)
 
 /-- Partition-aggregated expected recourse upper bound using a concave equivalent recourse function
 `Qtilde` across `Φ : Finpartition G.support`. -/
-noncomputable def partitionUpperBound [DecidableEq E] (G : TriLevelGame Def Att E)
+@[expose] noncomputable def partitionUpperBound [DecidableEq E] (G : TriLevelGame Def Att E)
     (Qtilde : E → ℝ) (Φ : Finpartition G.support) (x : Def) (v : Att) : ℝ :=
   partitionBound (G.prob x v) Qtilde Φ
 
@@ -263,7 +263,7 @@ lemma partitionUpperBound_def [DecidableEq E] (G : TriLevelGame Def Att E)
 
 /-- Attacker's optimal expected recourse value `sSup ((expectedRecourse G x) '' G.attackerSet)` for
 a fixed defender decision `x`. -/
-noncomputable def attackerOptimalValue (G : TriLevelGame Def Att E) (x : Def) : ℝ :=
+@[expose] noncomputable def attackerOptimalValue (G : TriLevelGame Def Att E) (x : Def) : ℝ :=
   sSup ((expectedRecourse G x) '' G.attackerSet)
 
 lemma attackerOptimalValue_def (G : TriLevelGame Def Att E) (x : Def) :
@@ -274,7 +274,7 @@ lemma attackerOptimalValue_def (G : TriLevelGame Def Att E) (x : Def) :
 
 /-- Attacker's partition-approximated objective
 `sSup ((partitionUpperBound G Qtilde Φ x) '' G.attackerSet)` using a concave equivalent `Qtilde`. -/
-noncomputable def attackerPartitionBound [DecidableEq E] (G : TriLevelGame Def Att E)
+@[expose] noncomputable def attackerPartitionBound [DecidableEq E] (G : TriLevelGame Def Att E)
     (Qtilde : E → ℝ) (Φ : Finpartition G.support) (x : Def) : ℝ :=
   sSup ((partitionUpperBound G Qtilde Φ x) '' G.attackerSet)
 
@@ -291,7 +291,7 @@ lemma attackerPartitionBound_def [DecidableEq E] (G : TriLevelGame Def Att E)
 /-- Restricted defender-attacker minimax value
 `sInf ((fun x ↦ sSup ((expectedRecourse G x) '' Vbar)) '' G.defenderSet)` over an attacker plan
 subset `Vbar`. -/
-noncomputable def dadRestrictedValue (G : TriLevelGame Def Att E) (Vbar : Set Att) : ℝ :=
+@[expose] noncomputable def dadRestrictedValue (G : TriLevelGame Def Att E) (Vbar : Set Att) : ℝ :=
   sInf ((fun x ↦ sSup ((expectedRecourse G x) '' Vbar)) '' G.defenderSet)
 
 lemma dadRestrictedValue_def (G : TriLevelGame Def Att E) (Vbar : Set Att) :
@@ -303,7 +303,7 @@ lemma dadRestrictedValue_def (G : TriLevelGame Def Att E) (Vbar : Set Att) :
       sInf ((fun x ↦ sSup ((expectedRecourse G x) '' Vbar)) '' G.defenderSet) := rfl
 
 /-- Full tri-level defender-attacker minimax optimal value `dadRestrictedValue G G.attackerSet`. -/
-noncomputable def dadMinimaxValue (G : TriLevelGame Def Att E) : ℝ :=
+@[expose] noncomputable def dadMinimaxValue (G : TriLevelGame Def Att E) : ℝ :=
   dadRestrictedValue G G.attackerSet
 
 lemma dadMinimaxValue_def (G : TriLevelGame Def Att E) :
@@ -314,7 +314,7 @@ lemma dadMinimaxValue_def (G : TriLevelGame Def Att E) :
 
 /-- Restricted defender-attacker partition lower bound
 `sInf ((fun x ↦ sSup ((partitionLowerBound G Φ x) '' Vbar)) '' G.defenderSet)`. -/
-noncomputable def dadPartitionLowerBound [DecidableEq E] (G : TriLevelGame Def Att E)
+@[expose] noncomputable def dadPartitionLowerBound [DecidableEq E] (G : TriLevelGame Def Att E)
     (Vbar : Set Att) (Φ : Finpartition G.support) : ℝ :=
   sInf ((fun x ↦ sSup ((partitionLowerBound G Φ x) '' Vbar)) '' G.defenderSet)
 
@@ -338,7 +338,7 @@ section ComponentParameterizationDefs
 
 /-- Mutual statistical independence of discrete component distributions:
 `p x v ξ = ∏ k : K, f k x v (ξ k)` for every decision pair `(x, v)` and outcome vector `ξ`. -/
-def IsProductDist {K Def Att : Type*} [Fintype K] {σ : K → Type*}
+@[expose] def IsProductDist {K Def Att : Type*} [Fintype K] {σ : K → Type*}
     (f : (k : K) → Def → Att → σ k → ℝ) (p : Def → Att → ((k : K) → σ k) → ℝ) : Prop :=
   ∀ x v ξ, p x v ξ = ∏ k : K, f k x v (ξ k)
 
@@ -352,7 +352,7 @@ lemma isProductDist_def {K Def Att : Type*} [Fintype K] {σ : K → Type*}
 
 /-- Resource level allocated to component `k` encoded by binary selection variables
 `x : K → Fin (L + 1) → ℝ`: `∑ ℓ : Fin (L + 1), (ℓ : ℝ) * x k ℓ`. -/
-def binaryLevelAllocation {K : Type*} (L : ℕ) (x : K → Fin (L + 1) → ℝ) (k : K) : ℝ :=
+@[expose] def binaryLevelAllocation {K : Type*} (L : ℕ) (x : K → Fin (L + 1) → ℝ) (k : K) : ℝ :=
   ∑ ℓ : Fin (L + 1), (ℓ : ℝ) * x k ℓ
 
 lemma binaryLevelAllocation_def {K : Type*} (L : ℕ) (x : K → Fin (L + 1) → ℝ) (k : K) :
@@ -363,7 +363,7 @@ lemma binaryLevelAllocation_def {K : Type*} (L : ℕ) (x : K → Fin (L + 1) →
 
 /-- One-hot binary selection feasibility with total resource budget `B`: each `x k ℓ ∈ {0, 1}`,
 `∑ ℓ, x k ℓ = 1` for every component `k`, and `∑ k, binaryLevelAllocation L x k ≤ B`. -/
-def IsBinarySelectionFeasible {K : Type*} [Fintype K] (L : ℕ) (B : ℝ)
+@[expose] def IsBinarySelectionFeasible {K : Type*} [Fintype K] (L : ℕ) (B : ℝ)
     (x : K → Fin (L + 1) → ℝ) : Prop :=
   (∀ k ℓ, x k ℓ = 0 ∨ x k ℓ = 1) ∧
   (∀ k, ∑ ℓ : Fin (L + 1), x k ℓ = 1) ∧
@@ -385,7 +385,7 @@ lemma isBinarySelectionFeasible_def {K : Type*} [Fintype K] (L : ℕ) (B : ℝ)
 
 /-- Bilinear state-probability formula for component `k` at outcome `ω` under binary defender and
 attacker level-selection variables: `∑ ℓ, ∑ ℓ', f k ω ℓ ℓ' * x k ℓ * v k ℓ'`. -/
-def binaryLevelProb {K σ : Type*} (L L' : ℕ)
+@[expose] def binaryLevelProb {K σ : Type*} (L L' : ℕ)
     (f : K → σ → Fin (L + 1) → Fin (L' + 1) → ℝ)
     (x : K → Fin (L + 1) → ℝ) (v : K → Fin (L' + 1) → ℝ) (k : K) (ω : σ) : ℝ :=
   ∑ ℓ : Fin (L + 1), ∑ ℓ' : Fin (L' + 1), f k ω ℓ ℓ' * x k ℓ * v k ℓ'

@@ -22,28 +22,28 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 /-!
 # Linearized Riemann Error PDE, Boundary Reflection Coefficients, and Stenosis Percentages
 
-This module formalizes Section IV (`\label{sec5}`, eqs. (18)–(24)) and the clinical
+This module formalizes Section IV (eqs. (18)–(24)) and the clinical
 abdominal-aorta stenosis percentages from Section III Fig. 2 of Singh and Bekiaris-Liberis
 (`arXiv:2408.01058v1`) under standard Lean axioms.
 
 ## Main declarations
 
-- **Linearized flux matrix $\Lambda(x, t)$ (`\label{A}`, eq. (19))**: `linearizedCharSpeed₁`,
+- **Linearized flux matrix $\Lambda(x, t)$ (eq. (19))**: `linearizedCharSpeed₁`,
   `linearizedCharSpeed₁_def`, `linearizedCharSpeed₂`, `linearizedCharSpeed₂_def`,
   `linearizedFluxMatrix`, `linearizedFluxMatrix_def`,
   `linearizedCharSpeed₂_lt_zero_and_zero_lt_linearizedCharSpeed₁`,
   `abs_linearizedCharSpeed₂_lt_linearizedCharSpeed₁`, `contDiffOn_linearizedCharSpeed₁`,
   `contDiffOn_linearizedCharSpeed₂`.
-- **Linearized reaction matrix $\Gamma(x, t)$ (`\label{B}`, eq. (20))**:
+- **Linearized reaction matrix $\Gamma(x, t)$ (eq. (20))**:
   `ArteryParams.linearizedReactionMatrix`, `ArteryParams.linearizedReactionMatrix_def`,
   `ArteryParams.continuousOn_linearizedReactionMatrix_apply`,
   `ArteryParams.hasDerivAt_riemannFrictionTerm_fst`,
   `ArteryParams.hasDerivAt_riemannFrictionTerm_snd`, `ArteryParams.hasDerivAt_riemannResidual_fst`,
   `ArteryParams.hasDerivAt_riemannResidual_snd`.
-- **Linearized error PDE (`\label{Linearized_e}`, eq. (18))**:
+- **Linearized error PDE (eq. (18))**:
   `ArteryParams.IsLinearizedErrorSol`, `ArteryParams.isLinearizedErrorSol_def`,
   `ArteryParams.isLinearizedErrorSol_iff_components`.
-- **Boundary linearization (`\label{BC1_linear}`–`\label{b_t}`, eqs. (21)–(24))**:
+- **Boundary linearization (eqs. (21)–(24))**:
   `ArteryParams.inletFlowRiemannDerivU`, `ArteryParams.inletFlowRiemannDerivV`,
   `ArteryParams.hasDerivAt_inletFlowRiemann_fst`, `ArteryParams.hasDerivAt_inletFlowRiemann_snd`,
   `ArteryParams.inletFlowRiemannDerivU_pos_of_mem_riemannSubcriticalDomain`,
@@ -60,8 +60,8 @@ abdominal-aorta stenosis percentages from Section III Fig. 2 of Singh and Bekiar
 ## Source correspondence
 
 Corresponds to `BloodFlow_Lyapunov_Numerical_Analysis.tex`
-(`arXiv:2408.01058v1`), Section IV (`\label{sec5}`, eqs. (18)–(24), line 432) and Section III
-Fig. 2 (`\label{Flow_SecondOrder_VariableStenosis}`, line 300).
+(`arXiv:2408.01058v1`), Section IV (eqs. (18)–(24), line 432) and Section III
+Fig. 2 (line 300).
 
 ## Formalization Notes
 
@@ -106,7 +106,7 @@ theorem linearizedCharSpeed₂_def (uRef vRef : ℝ × ℝ → ℝ) (x t : ℝ) 
     linearizedCharSpeed₂ uRef vRef x t = (3 * uRef (x, t) + 5 * vRef (x, t)) / 8 := by rfl
 
 /-- Diagonal linearized transport matrix
-$\Lambda(x, t) = \mathrm{diag}(\Lambda_1(x, t), \Lambda_2(x, t))$ (`\label{A}`, eq. (19)). -/
+$\Lambda(x, t) = \mathrm{diag}(\Lambda_1(x, t), \Lambda_2(x, t))$ (eq. (19)). -/
 noncomputable def linearizedFluxMatrix (uRef vRef : ℝ × ℝ → ℝ) (x t : ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.diagonal ![linearizedCharSpeed₁ uRef vRef x t, linearizedCharSpeed₂ uRef vRef x t]
@@ -168,7 +168,7 @@ theorem contDiffOn_linearizedCharSpeed₂ {n : WithTop ℕ∞} {s : Set (ℝ × 
 
 namespace ArteryParams
 
-/-- Linearized reaction/coupling matrix $\Gamma(x, t)$ (`\label{B}`, eq. (20)). -/
+/-- Linearized reaction/coupling matrix $\Gamma(x, t)$ (eq. (20)). -/
 noncomputable def linearizedReactionMatrix (P : ArteryParams) (uRef vRef : ℝ × ℝ → ℝ)
     (x t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![(5 / 8) * partialX P.L uRef x t -
@@ -195,26 +195,26 @@ theorem linearizedReactionMatrix_def (P : ArteryParams) (uRef vRef : ℝ × ℝ 
 theorem linearizedReactionMatrix_zero_zero (P : ArteryParams) (uRef vRef : ℝ × ℝ → ℝ) (x t : ℝ) :
     P.linearizedReactionMatrix uRef vRef x t 0 0 =
       (5 / 8) * partialX P.L uRef x t -
-        P.riemannKappa * (3 * uRef (x, t) + 5 * vRef (x, t)) / (uRef (x, t) - vRef (x, t)) ^ 5 := by
-  rfl
+        P.riemannKappa * (3 * uRef (x, t) + 5 * vRef (x, t)) / (uRef (x, t) - vRef (x, t)) ^ 5 :=
+  by rfl
 @[simp, grind =]
 theorem linearizedReactionMatrix_zero_one (P : ArteryParams) (uRef vRef : ℝ × ℝ → ℝ) (x t : ℝ) :
     P.linearizedReactionMatrix uRef vRef x t 0 1 =
       (3 / 8) * partialX P.L uRef x t +
-        P.riemannKappa * (5 * uRef (x, t) + 3 * vRef (x, t)) / (uRef (x, t) - vRef (x, t)) ^ 5 := by
-  rfl
+        P.riemannKappa * (5 * uRef (x, t) + 3 * vRef (x, t)) / (uRef (x, t) - vRef (x, t)) ^ 5 :=
+  by rfl
 @[simp, grind =]
 theorem linearizedReactionMatrix_one_zero (P : ArteryParams) (uRef vRef : ℝ × ℝ → ℝ) (x t : ℝ) :
     P.linearizedReactionMatrix uRef vRef x t 1 0 =
       (3 / 8) * partialX P.L vRef x t -
-        P.riemannKappa * (3 * uRef (x, t) + 5 * vRef (x, t)) / (uRef (x, t) - vRef (x, t)) ^ 5 := by
-  rfl
+        P.riemannKappa * (3 * uRef (x, t) + 5 * vRef (x, t)) / (uRef (x, t) - vRef (x, t)) ^ 5 :=
+  by rfl
 @[simp, grind =]
 theorem linearizedReactionMatrix_one_one (P : ArteryParams) (uRef vRef : ℝ × ℝ → ℝ) (x t : ℝ) :
     P.linearizedReactionMatrix uRef vRef x t 1 1 =
       (5 / 8) * partialX P.L vRef x t +
-        P.riemannKappa * (5 * uRef (x, t) + 3 * vRef (x, t)) / (uRef (x, t) - vRef (x, t)) ^ 5 := by
-  rfl
+        P.riemannKappa * (5 * uRef (x, t) + 3 * vRef (x, t)) / (uRef (x, t) - vRef (x, t)) ^ 5 :=
+  by rfl
 
 /-- Entrywise continuity of $\Gamma(x, t)$ on `[0, L] × [0, ∞)` for $C^1$ reference fields with
 $u^*(x, t) \ne v^*(x, t)$. -/
@@ -354,11 +354,11 @@ theorem hasDerivAt_riemannResidual_snd (P : ArteryParams) (uRef vRef : ℝ × �
     exact (hc.add hf).congr_deriv (by simp only [linearizedReactionMatrix_one_one])
   exact hasDerivAt_vec2 h0 h1
 
-/-! ### 3. Linearized Error Hyperbolic PDE System (`\label{Linearized_e}`, eq. (18)) -/
+/-! ### 3. Linearized Error Hyperbolic PDE System (eq. (18)) -/
 
 /-- Classical $C^1$ solution predicate for the linearized error hyperbolic PDE system
-$\partial_t e + \Lambda(x, t) \partial_x e + \Gamma(x, t) e = 0$ (`\label{Linearized_e}`,
-eq. (18)) about a reference trajectory $(u^*, v^*)$. -/
+$\partial_t e + \Lambda(x, t) \partial_x e + \Gamma(x, t) e = 0$ (eq. (18))
+about a reference trajectory $(u^*, v^*)$. -/
 def IsLinearizedErrorSol (P : ArteryParams) (uRef vRef eU eV : ℝ × ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 1 eU (spaceTimeDomain P.L) ∧
     ContDiffOn ℝ 1 eV (spaceTimeDomain P.L) ∧
@@ -376,7 +376,7 @@ theorem isLinearizedErrorSol_def (P : ArteryParams) (uRef vRef eU eV : ℝ × �
             Matrix.mulVec (linearizedFluxMatrix uRef vRef x t)
               ![partialX P.L eU x t, partialX P.L eV x t] +
             Matrix.mulVec (P.linearizedReactionMatrix uRef vRef x t) ![eU (x, t), eV (x, t)] = 0) :=
-  Iff.rfl
+  by rfl
 
 /-- Component-wise characterization of `IsLinearizedErrorSol`. -/
 theorem isLinearizedErrorSol_iff_components (P : ArteryParams) (uRef vRef eU eV : ℝ × ℝ → ℝ) :
@@ -414,7 +414,7 @@ theorem isLinearizedErrorSol_iff_components (P : ArteryParams) (uRef vRef eU eV 
         dotProduct, Fin.sum_univ_two, Fin.isValue, linearizedFluxMatrix_one_zero,
         linearizedFluxMatrix_one_one, zero_mul, zero_add, Matrix.cons_val_zero]; linarith
 
-/-! ### 4. Inlet Boundary Linearization (`\label{BC1_linear}`, eqs. (21)–(22)) -/
+/-! ### 4. Inlet Boundary Linearization (eqs. (21)–(22)) -/
 
 /-- Partial derivative $\partial_u g(u, v) =
 \frac{\rho^2 A_0^2}{4^{11/2} \beta^2} (u - v)^3 (5 u + 3 v)$ of the inlet flow map. -/
@@ -482,7 +482,7 @@ theorem inletFlowRiemannDerivU_pos_of_mem_riemannSubcriticalDomain (P : ArteryPa
 end ArteryParams
 
 /-- Left-boundary reflection coefficient $a(t) = -(3 u^*(0, t) + 5 v^*(0, t)) /
-(5 u^*(0, t) + 3 v^*(0, t))$ (`\label{a_t}`, eq. (22)). -/
+(5 u^*(0, t) + 3 v^*(0, t))$ (eq. (22)). -/
 noncomputable def inletReflectionCoeff (uRef vRef : ℝ × ℝ → ℝ) (t : ℝ) : ℝ :=
   -(3 * uRef (0, t) + 5 * vRef (0, t)) / (5 * uRef (0, t) + 3 * vRef (0, t))
 theorem inletReflectionCoeff_def (uRef vRef : ℝ × ℝ → ℝ) (t : ℝ) :
@@ -521,8 +521,7 @@ theorem inletReflectionCoeff_pos_and_lt_one {uRef vRef : ℝ × ℝ → ℝ} {t 
   refine ⟨div_pos (by linarith [h.2]) h53, ?_⟩
   rw [div_lt_one h53]; linarith [h.1]
 
-/-- Linearized inlet boundary condition $e_u(0, t) = -a(t) e_v(0, t)$ (`\label{BC1_linear}`,
-eq. (21)). -/
+/-- Linearized inlet boundary condition $e_u(0, t) = -a(t) e_v(0, t)$ (eq. (21)). -/
 def LinearizedInletBC (uRef vRef eU eV : ℝ × ℝ → ℝ) : Prop :=
   ∀ t ∈ Set.Ici (0 : ℝ), eU (0, t) = -inletReflectionCoeff uRef vRef t * eV (0, t)
 theorem linearizedInletBC_def (uRef vRef eU eV : ℝ × ℝ → ℝ) :
@@ -550,8 +549,7 @@ theorem linearizedInletBC_pointwise_iff (P : ArteryParams) {uRef vRef eU eV : �
             P.inletFlowRiemannDerivU (uRef (0, t)) (vRef (0, t))) * eV (0, t)) := by field_simp
   · intro heq; rw [heq]; field_simp; ring
 
-/-! ### 5. Stenosis Outlet Boundary Linearization (`\label{BC2_linear}`,
-eqs. (23)–(24)) -/
+/-! ### 5. Stenosis Outlet Boundary Linearization (eqs. (23)–(24)) -/
 
 namespace ArteryParams
 
@@ -635,7 +633,7 @@ theorem stenosisBoundaryDerivU_at_stenosisArea (P : ArteryParams) {u v : ℝ}
     (h : P.d₂Coeff * (u - v) ^ 4 = 1) :
     P.stenosisBoundaryDerivU u v =
       2 * P.ρ * (u - v) - P.d₁Coeff * (u - v) ^ 3 * (5 * u + 3 * v) := by
-  rw [stenosisBoundaryDerivU_def, h]; ring
+  rw [P.stenosisBoundaryDerivU_def, h]; ring
 
 /-- When $d_2 (u - v)^4 = 1$ (equivalently $A(u, v) = A_{\mathrm{s}}$), the stenosis loss
 coefficient $K_s$ drops out of $\partial_v G(u, v)$. -/
@@ -643,11 +641,10 @@ theorem stenosisBoundaryDerivV_at_stenosisArea (P : ArteryParams) {u v : ℝ}
     (h : P.d₂Coeff * (u - v) ^ 4 = 1) :
     P.stenosisBoundaryDerivV u v =
       -2 * P.ρ * (u - v) + P.d₁Coeff * (u - v) ^ 3 * (3 * u + 5 * v) := by
-  rw [stenosisBoundaryDerivV_def, h]; ring
+  rw [P.stenosisBoundaryDerivV_def, h]; ring
 
 /-- Right-boundary stenosis reflection coefficient
-$b(t) = \partial_u G(u^*(L, t), v^*(L, t)) / \partial_v G(u^*(L, t), v^*(L, t))$ (`\label{b_t}`,
-eq. (24)). -/
+$b(t) = \partial_u G(u^*(L, t), v^*(L, t)) / \partial_v G(u^*(L, t), v^*(L, t))$ (eq. (24)). -/
 noncomputable def outletReflectionCoeff (P : ArteryParams) (uRef vRef : ℝ × ℝ → ℝ) (t : ℝ) : ℝ :=
   P.stenosisBoundaryDerivU (uRef (P.L, t)) (vRef (P.L, t)) /
     P.stenosisBoundaryDerivV (uRef (P.L, t)) (vRef (P.L, t))
@@ -656,14 +653,13 @@ theorem outletReflectionCoeff_def (P : ArteryParams) (uRef vRef : ℝ × ℝ →
       P.stenosisBoundaryDerivU (uRef (P.L, t)) (vRef (P.L, t)) /
         P.stenosisBoundaryDerivV (uRef (P.L, t)) (vRef (P.L, t)) := by rfl
 
-/-- Linearized outlet stenosis boundary condition $e_v(L, t) = -b(t) e_u(L, t)$
-(`\label{BC2_linear}`, eq. (23)). -/
+/-- Linearized outlet stenosis boundary condition $e_v(L, t) = -b(t) e_u(L, t)$ (eq. (23)). -/
 def LinearizedOutletBC (P : ArteryParams) (uRef vRef eU eV : ℝ × ℝ → ℝ) : Prop :=
   ∀ t ∈ Set.Ici (0 : ℝ), eV (P.L, t) = -P.outletReflectionCoeff uRef vRef t * eU (P.L, t)
 theorem linearizedOutletBC_def (P : ArteryParams) (uRef vRef eU eV : ℝ × ℝ → ℝ) :
     P.LinearizedOutletBC uRef vRef eU eV ↔
       ∀ t ∈ Set.Ici (0 : ℝ), eV (P.L, t) = -P.outletReflectionCoeff uRef vRef t * eU (P.L, t) :=
-  Iff.rfl
+  by rfl
 
 /-- Pointwise equivalence between vanishing linearized outlet residual
 $\partial_u G(u^*, v^*) e_u + \partial_v G(u^*, v^*) e_v = 0$ and $e_v = -b(t) e_u$ whenever

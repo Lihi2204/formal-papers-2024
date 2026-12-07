@@ -58,7 +58,7 @@ Lean axioms, formalizing Sections 2 and 3.1 of `arXiv:2405.17091` (updated 2025-
   `mem_maximalDiagSymmetryGroup_iff_forall_eval`,
   `nonDegenerate_fixedLocus_of_mem_maximalDiagSymmetryGroup`,
   `nonDegenerate_fixedLocus_of_le_maximalDiagSymmetryGroup`.
-- Combinatorial non-degeneracy criteria (Section 3.1, `\label{t2.1}` and `\label{NDcy}`):
+- Combinatorial non-degeneracy criteria (Section 3.1, Lemma 7 and Theorem 8):
   `support_subset_weightedLattice_of_isWeightedHomogeneous`, `hk_lemma_tfae`,
   `hk_thm_NDcy_necessity`, `hk_thm_NDcy_equivalence`, `hk_thm_NDcy_fullSupport`,
   `hk_thm_NDcy_exists_support_subset_iff`.
@@ -377,7 +377,7 @@ with nonzero coefficients $c_i \in K^\times$ and a nonsingular exponent matrix
 $E \in M_\sigma(\mathbb{N})$. -/
 def IsInvertibleSingularity [Field K] (f : MvPolynomial σ K) : Prop :=
   f.IsNonDegenerateAtOrigin ∧
-    (∃ (v : σ → ℕ) (d : ℕ), f.IsWeightedHomogeneous v d) ∧
+    (∃ (v : σ → ℕ) (d : ℕ), 0 < d ∧ (∀ i, 0 < v i) ∧ f.IsWeightedHomogeneous v d) ∧
     ∃ (c : σ → K) (E : Matrix σ σ ℕ),
       (∀ i, c i ≠ 0) ∧ Matrix.IsNonsingularExponent E ∧
         f = ∑ i : σ, C (c i) * ∏ j : σ, X j ^ E i j
@@ -385,7 +385,7 @@ def IsInvertibleSingularity [Field K] (f : MvPolynomial σ K) : Prop :=
 theorem isInvertibleSingularity_def [Field K] (f : MvPolynomial σ K) :
     IsInvertibleSingularity f =
       (f.IsNonDegenerateAtOrigin ∧
-        (∃ (v : σ → ℕ) (d : ℕ), f.IsWeightedHomogeneous v d) ∧
+        (∃ (v : σ → ℕ) (d : ℕ), 0 < d ∧ (∀ i, 0 < v i) ∧ f.IsWeightedHomogeneous v d) ∧
         ∃ (c : σ → K) (E : Matrix σ σ ℕ),
           (∀ i, c i ≠ 0) ∧ Matrix.IsNonsingularExponent E ∧
             f = ∑ i : σ, C (c i) * ∏ j : σ, X j ^ E i j) := by rfl
@@ -393,7 +393,7 @@ theorem isInvertibleSingularity_def [Field K] (f : MvPolynomial σ K) :
 @[grind =] theorem isInvertibleSingularity_iff [Field K] {f : MvPolynomial σ K} :
     IsInvertibleSingularity f ↔
       f.IsNonDegenerateAtOrigin ∧
-        (∃ (v : σ → ℕ) (d : ℕ), f.IsWeightedHomogeneous v d) ∧
+        (∃ (v : σ → ℕ) (d : ℕ), 0 < d ∧ (∀ i, 0 < v i) ∧ f.IsWeightedHomogeneous v d) ∧
         ∃ (c : σ → K) (E : Matrix σ σ ℕ),
           (∀ i, c i ≠ 0) ∧ Matrix.IsNonsingularExponent E ∧
             f = ∑ i : σ, C (c i) * ∏ j : σ, X j ^ E i j := by rfl
@@ -404,7 +404,8 @@ theorem isInvertibleSingularity_invertiblePoly_of_hasPositiveRationalWeights [Fi
     {A : Matrix σ σ ℕ} (hA : A.HasPositiveRationalWeights)
     (hnd : (invertiblePoly K A).IsNonDegenerateAtOrigin) :
     IsInvertibleSingularity (invertiblePoly K A) := by
-  refine ⟨hnd, ⟨A.clearedWeight, A.clearedWeightDegree, hA.isWeightedHomogeneous_invertiblePoly K⟩,
+  refine ⟨hnd, ⟨A.clearedWeight, A.clearedWeightDegree, Matrix.clearedWeightDegree_pos A,
+    hA.clearedWeight_pos, hA.isWeightedHomogeneous_invertiblePoly K⟩,
     fun _ ↦ 1, A, fun _ ↦ one_ne_zero, hA.isNonsingularExponent, ?_⟩
   rw [invertiblePoly_def]; simp
 
@@ -669,7 +670,8 @@ private lemma noMixedQuadraticTerm_cuspPoly (K : Type*) [CommSemiring K] :
 private lemma isInvertibleSingularity_cuspPoly (K : Type*) [Field K] [CharZero K] :
     IsInvertibleSingularity (cuspPoly K) := by
   refine ⟨isNonDegenerateAtOrigin_cuspWitnessPoly K,
-    ⟨![2, 3], 6, isWeightedHomogeneous_cuspWitnessPoly K⟩,
+    ⟨![2, 3], 6, by decide, fun i ↦ by fin_cases i <;> decide,
+      isWeightedHomogeneous_cuspWitnessPoly K⟩,
     fun _ ↦ 1, Matrix.diagonal ![3, 2], fun _ ↦ one_ne_zero, ?_, ?_⟩
   · rw [Matrix.isNonsingularExponent_diagonal_iff]; intro i; fin_cases i <;> decide
   · rw [cuspPoly_def, Fin.sum_univ_two]; simp [Fin.prod_univ_two]

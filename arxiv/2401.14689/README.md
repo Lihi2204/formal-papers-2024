@@ -1,5 +1,7 @@
 # First Isola of Modulational Instability of Stokes Waves in Deep Water (`arXiv:2401.14689`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Massimiliano Berti, Alberto Maspero, and Paolo Ventura, *"First isola of
 modulational instability of Stokes waves in deep water"* (`arXiv:2401.14689`, `PD7.tex`).
 
@@ -8,7 +10,7 @@ modulational instability of Stokes waves in deep water"* (`arXiv:2401.14689`, `P
 - **Title**: *First isola of modulational instability of Stokes waves in deep water*
 - **Author(s)**: Massimiliano Berti, Alberto Maspero, Paolo Ventura
 - **Copyright**: Copyright © 2024 Massimiliano Berti, Alberto Maspero, Paolo Ventura (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.14689 (`arXiv:2401.14689`); arXiv math.AP
+- **Source**: https://arxiv.org/abs/2401.14689 (`arXiv:2401.14689v1`); arXiv math.AP
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

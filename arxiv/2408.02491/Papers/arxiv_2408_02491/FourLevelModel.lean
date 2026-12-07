@@ -11,6 +11,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2408_02491.DysonMetrics
 public import Papers.arxiv_2408_02491.TwoLevelModel
 public import PaperLib.Algebra.Polynomial.QuarticDiscriminant
 public import PaperLib.Analysis.Matrix.JordanBlock
@@ -39,7 +40,9 @@ Hilbert space*, `arXiv:2408.02491v1`.
   `isQuasiHermitianWith_fourLevelH_fourLevelMetric0_iff`.
 * Section `5.2` (`Figure sizacali`): `fourLevelMetric`,
   `isQuasiHermitianWith_fourLevelH_fourLevelMetric`, `fourLevelMetric_zero_eq_smul`,
-  `fourLevelMetric_det`, `fourLevelRealCharpoly₁`..`₃`, `fourLevelMetric_{one,two,three}_charpoly`,
+  `fourLevelMetric_det`, `fourLevelRealCharpoly₁`..`₃`,
+  `fourLevelRealCharpoly₁_def`, `fourLevelRealCharpoly₂_def`, `fourLevelRealCharpoly₃_def`,
+  `fourLevelMetric_{one,two,three}_charpoly`,
   `not_isHermitian_fourLevelMetric_{one,two,three}_of_one_lt_abs`,
   `quartic_four_distinct_pos_roots_of_sign_alt`, `not_splits_of_quarticPolyDisc_neg`,
   `fourLevelRealCharpoly₁`..`₃_four_pos_roots_of_mem_Icc`, `exists_fourLevelCriticalThresholds`.

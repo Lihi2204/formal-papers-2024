@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mia Kyler, Eugene B. Kolomeisky,
-   "Sarma-Bogomol'nyi equations in superconductivity", arXiv:2410.05179 (v1),
-   https://arxiv.org/abs/2410.05179v1, DOI: https://doi.org/10.1007/s10948-025-07071-x. Original
+   "Sarma-Bogomol'nyi equations in superconductivity", arXiv:2410.05179 (v2),
+   https://arxiv.org/abs/2410.05179v2, DOI: https://doi.org/10.1007/s10948-025-07071-x. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2410_05179.Bogomolnyi
 # Sarma's Operator Method
 
 Formalizes Section V ("Sarma's operator method", `sarma4.tex:225–296`) of Kyler and Kolomeisky,
-*Sarma-Bogomol'nyi equations in superconductivity* (`arXiv:2410.05179v1`):
+*Sarma-Bogomol'nyi equations in superconductivity* (`arXiv:2410.05179v2`):
 
 * 2D differential operators (`partialX2D`, `partialY2D`, `cPartialX2D`, `cPartialY2D`,
   `magneticField2D`) and $z$-independent 3D lifts (`lift2DWave`, `lift2DVectorPotential`).

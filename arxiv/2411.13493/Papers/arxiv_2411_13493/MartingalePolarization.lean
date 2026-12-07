@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emmanuel Abbe, Colin Sandon, Vladyslav
    Shashkov, Maryna Viazovska, "Polynomial Freiman-Ruzsa, Reed-Muller codes and Shannon
-   capacity", arXiv:2411.13493 (v1), https://arxiv.org/abs/2411.13493. Original paper copyright
+   capacity", arXiv:2411.13493 (v2), https://arxiv.org/abs/2411.13493. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Bernoulli.Basic
 
 Second part of Section 6.2 (`main-2.tex`, lines 1070–1215) of
 Emmanuel Abbe, Colin Sandon, Vladyslav Shashkov, and Maryna Viazovska, *Polynomial Freiman-Ruzsa,
-Reed-Muller codes and Shannon capacity*, `arXiv:2411.13493v1`.
+Reed-Muller codes and Shannon capacity*, `arXiv:2411.13493v2`.
 
 Building on `Papers.arxiv_2411_13493.BinomialAsymptotics`, we formalize the ceiling-biased
 Markov walk `walkPMF` (`\label{stoc_pr}`, line 1083), the submartingale process `kappaProcess`

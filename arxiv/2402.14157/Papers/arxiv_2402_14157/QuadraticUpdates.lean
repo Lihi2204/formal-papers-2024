@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tara Esmaeilbeig, Kumar Vijay Mishra,
    Mojtaba Soltanalian, "Beyond Diagonal RIS: Key to Next-Generation Integrated Sensing and
-   Communications?", arXiv:2402.14157 (v1), https://arxiv.org/abs/2402.14157. Original paper
+   Communications?", arXiv:2402.14157 (v2), https://arxiv.org/abs/2402.14157. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,66 +17,70 @@ public import Papers.arxiv_2402_14157.QuadraticQuarticSNR
 /-!
 # Penalized Lagrangian and Unimodular Quadratic Updates
 
-This module formalizes the first part of Section IV of `arXiv:2402.14157v1`:
+This module formalizes the first part of Section IV of `arXiv:2402.14157v2`:
 the penalty-based Lagrangian `\mathcal{L}(\boldsymbol{\phi}, \boldsymbol{\phi}_0,
-\boldsymbol{\phi}_1, \mathbf{U})` (Eq. (17)), the reduction of the `\boldsymbol{\phi}`-update
-to a unimodular quadratic program (Eq. (18)) and its homogenized form (Eq. (19)),
-the monotonic descent property of the diagonally loaded power-like iteration (Eq. (20)),
+\boldsymbol{\phi}_1, \mathbf{U})` (Eq. (18)), the reduction of the `\boldsymbol{\phi}`-update
+to a unimodular quadratic program (Eq. (19)) and its homogenized form (Eq. (20)),
+the monotonic descent property of the diagonally loaded power-like iteration (Eq. (21)),
 the role-reversal quadratic identity
 `\boldsymbol{\phi}^{\mathrm{H}}\bar{\mathbf{Q}}(\mathbf{\Phi}_0)\boldsymbol{\phi} =
 \boldsymbol{\phi}_0^{\mathrm{H}}\bar{\bar{\mathbf{Q}}}(\mathbf{\Phi})\boldsymbol{\phi}_0`
-(Eq. (21)), and the corresponding `\boldsymbol{\phi}_0`-update (Eqs. (22)–(23)).
+(Eq. (22)), and the corresponding `\boldsymbol{\phi}_0`-update (Eqs. (23)–(24)).
 
 ## Main declarations
 
 * `Papers.arxiv_2402_14157.vecDistSq`: squared Euclidean distance `‖u - v‖₂²` on
   finite-dimensional complex vectors.
 * `Papers.arxiv_2402_14157.lagrangianP2`, `Papers.arxiv_2402_14157.lagrangianP2FullVec`:
-  the penalized Lagrangian `\mathcal{L}` of Problem `\mathcal{P}_2` (Eq. (17)) with
+  the penalized Lagrangian `\mathcal{L}` of Problem `\mathcal{P}_2` (Eq. (18)) with
   half-vectorized and full-matrix unitary penalty terms.
 * `Papers.arxiv_2402_14157.phiUpdateR`, `Papers.arxiv_2402_14157.phiUpdateC`,
-  `Papers.arxiv_2402_14157.lagrangianP2_eq_phiUpdateObj_add_const`: reduction of minimizing
-  `\mathcal{L}` over unimodular `\boldsymbol{\phi}` to Eq. (18).
+  `Papers.arxiv_2402_14157.lagrangianP2_eq_phiUpdateObj_add_const`,
+  `Papers.arxiv_2402_14157.lagrangianP2FullVec_eq_phiUpdateObj_add_const`: reduction of minimizing
+  `\mathcal{L}` over unimodular `\boldsymbol{\phi}` to Eq. (19).
 * `Papers.arxiv_2402_14157.homogenizedMatrix`, `Papers.arxiv_2402_14157.augmentedVec`,
   `Papers.arxiv_2402_14157.homogenized_quadratic_eq`: equivalence between the inhomogeneous
-  quadratic objective (Eq. (18)) and the homogenized quadratic form (Eq. (19)).
+  quadratic objective (Eq. (19)) and the homogenized quadratic form (Eq. (20)).
 * `Papers.arxiv_2402_14157.diagLoadedMatrix`, `Papers.arxiv_2402_14157.unimodularPhaseProj`,
   `Papers.arxiv_2402_14157.powerMethodStep`,
   `Papers.arxiv_2402_14157.powerMethodStep_quadratic_le`: monotonic non-increasing objective
-  guarantee for the diagonally loaded unimodular power-method iterations (Eqs. (20) and (23)).
+  guarantee for the diagonally loaded unimodular power-method iterations (Eqs. (21) and (24)).
 * `Papers.arxiv_2402_14157.doubleBarQ`,
   `Papers.arxiv_2402_14157.star_dotProduct_barQ_eq_doubleBarQ`:
-  the role-reversed matrix `\bar{\bar{\mathbf{Q}}}(\mathbf{\Phi})` (repaired Eq. (21)) and the
+  the role-reversed matrix `\bar{\bar{\mathbf{Q}}}(\mathbf{\Phi})` (repaired Eq. (22)) and the
   identity `\boldsymbol{\phi}^{\mathrm{H}}\bar{\mathbf{Q}}(\mathbf{\Phi}_0)\boldsymbol{\phi} =
   \boldsymbol{\phi}_0^{\mathrm{H}}\bar{\bar{\mathbf{Q}}}(\mathbf{\Phi})\boldsymbol{\phi}_0`.
 * `Papers.arxiv_2402_14157.doubleBarQLiteral`,
-  `Papers.arxiv_2402_14157.doubleBarQLiteral_counterexample`: the literal Eq. (21) with
+  `Papers.arxiv_2402_14157.doubleBarQLiteral_counterexample`: the literal Eq. (22) with
   duplicated `|\alpha_T|^2 / \sigma_r^2` factor and a counterexample when
   `|\alpha_T|^2 / \sigma_r^2 \neq 1`.
 * `Papers.arxiv_2402_14157.phi0UpdateR`, `Papers.arxiv_2402_14157.phi0UpdateC`,
-  `Papers.arxiv_2402_14157.lagrangianP2_eq_phi0UpdateObj_add_const`: reduction of minimizing
-  `\mathcal{L}` over unimodular `\boldsymbol{\phi}_0` to Eq. (22).
+  `Papers.arxiv_2402_14157.lagrangianP2_eq_phi0UpdateObj_add_const`,
+  `Papers.arxiv_2402_14157.lagrangianP2FullVec_eq_phi0UpdateObj_add_const`: reduction of minimizing
+  `\mathcal{L}` over unimodular `\boldsymbol{\phi}_0` to Eq. (23).
 
 ## Source correspondence
 
-* Section IV, Eq. (17): `lagrangianP2`, `lagrangianP2FullVec`.
-* Section IV, Eqs. (18)–(19): `phiUpdateR`, `phiUpdateC`,
-  `phiUpdateObj`, `lagrangianP2_eq_phiUpdateObj_add_const`, `homogenizedMatrix`, `augmentedVec`,
+* Section IV, Eq. (18): `lagrangianP2`, `lagrangianP2FullVec`.
+* Section IV, Eqs. (19)–(20): `phiUpdateR`, `phiUpdateC`, `phiUpdateCFullVec`,
+  `phiUpdateObj`, `lagrangianP2_eq_phiUpdateObj_add_const`,
+  `lagrangianP2FullVec_eq_phiUpdateObj_add_const`, `homogenizedMatrix`, `augmentedVec`,
   `homogenized_quadratic_eq`.
-* Section IV, Eq. (20): `diagLoadedMatrix`, `unimodularPhaseProj`,
+* Section IV, Eq. (21): `diagLoadedMatrix`, `unimodularPhaseProj`,
   `powerMethodStep`, `isUnimodularVec_powerMethodStep`, `powerMethodStep_quadratic_le`.
-* Section IV, Eqs. (21)–(23):
+* Section IV, Eqs. (22)–(24):
   `doubleBarQ`, `star_dotProduct_barQ_eq_doubleBarQ`, `phi0UpdateR`, `phi0UpdateC`,
-  `phiUpdateObj`, `lagrangianP2_eq_phi0UpdateObj_add_const`.
+  `phiUpdateObj`, `lagrangianP2_eq_phi0UpdateObj_add_const`,
+  `lagrangianP2FullVec_eq_phi0UpdateObj_add_const`.
 
 ## Formalization Notes
 
-* In Eq. (17) (`main.tex`, line 214) and line 224, `\mathrm{vec}(\mathbf{U}) - \boldsymbol{\phi}`
+* In Eq. (18) (`main.tex`, line 214) and line 224, `\mathrm{vec}(\mathbf{U}) - \boldsymbol{\phi}`
   is written where `\mathrm{vec}(\mathbf{U}) \in \mathbb{C}^{L^2}` and
   `\boldsymbol{\phi} \in \mathbb{C}^{L(L+1)/2}`; we formalize both the half-vectorized penalty
-  `vecDistSq (vech U) ϕ` matching Eq. (14) (`\boldsymbol{\phi} = \mathrm{vech}(\mathbf{U})`) and
-  the full-vectorized penalty `vecDistSq U.vec (D_L *ᵥ ϕ)` matching Eq. (27).
-* In Eq. (21) (`\label{eq:26}`, `main.tex`, line 246),
+  `vecDistSq (vech U) ϕ` matching Eq. (15) (`\boldsymbol{\phi} = \mathrm{vech}(\mathbf{U})`) and
+  the full-vectorized penalty `vecDistSq U.vec (D_L *ᵥ ϕ)` matching Eq. (28).
+* In Eq. (22) (`main.tex`, line 246),
   `\bar{\bar{\mathbf{Q}}}(\boldsymbol{\phi}^{(r)})` multiplies `\bar{\mathbf{P}}` by
   `|\alpha_T|^2 / \sigma_r^2` a second time (although `\bar{\mathbf{P}}` in Eq. (12) already
   includes `|\alpha_T|^2 / \sigma_r^2`) and omits the outer duplication matrices
@@ -85,7 +89,7 @@ the role-reversal quadratic identity
   factor in `doubleBarQLiteral_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Kronecker
 
@@ -122,7 +126,7 @@ noncomputable def vecDistSq {ι : Type*} [Fintype ι] (u v : ι → ℂ) : ℝ :
   (star (u - v) ⬝ᵥ (u - v)).re
 
 theorem vecDistSq_def {ι : Type*} [Fintype ι] (u v : ι → ℂ) :
-    vecDistSq u v = (star (u - v) ⬝ᵥ (u - v)).re :=
+    vecDistSq u v = (star (u - v) ⬝ᵥ (u - v)).re := by
   rfl
 
 /-- The squared Euclidean distance `vecDistSq u v` is nonnegative. -/
@@ -185,7 +189,7 @@ theorem lagrangianP2_def (β σcSq σrSq ρ₀ ρ₁ ρ₂ : ℝ) (αT : ℂ)
       -surrogateObj β σcSq σrSq αT F H G a P ϕ ϕ₀ +
         (ρ₀ / 2) * vecDistSq ϕ₀ ϕ +
         (ρ₁ / 2) * vecDistSq ϕ₁ ϕ +
-        (ρ₂ / 2) * vecDistSq (vech U) ϕ :=
+        (ρ₂ / 2) * vecDistSq (vech U) ϕ := by
   rfl
 
 /-- Penalized Lagrangian `\mathcal{L}_{\mathrm{full}}(\boldsymbol{\phi}, \boldsymbol{\phi}_0,
@@ -209,7 +213,7 @@ theorem lagrangianP2FullVec_def (β σcSq σrSq ρ₀ ρ₁ ρ₂ : ℝ) (αT : 
       -surrogateObj β σcSq σrSq αT F H G a P ϕ ϕ₀ +
         (ρ₀ / 2) * vecDistSq ϕ₀ ϕ +
         (ρ₁ / 2) * vecDistSq ϕ₁ ϕ +
-        (ρ₂ / 2) * vecDistSq U.vec (duplicationMatrix L ℂ *ᵥ ϕ) :=
+        (ρ₂ / 2) * vecDistSq U.vec (duplicationMatrix L ℂ *ᵥ ϕ) := by
   rfl
 
 /-- Quadratic matrix `\mathbf{R}^{(r)} = -\beta \bar{\mathbf{Q}}(\mathbf{\Phi}_0^{(r)}) +
@@ -220,6 +224,14 @@ noncomputable def phiUpdateR (β σcSq σrSq : ℝ) (αT : ℂ)
     Matrix (LowerTriIdx L) (LowerTriIdx L) ℂ :=
   let Φ₀ : Matrix (Fin L) (Fin L) ℂ := vecInv (duplicationMatrix L ℂ *ᵥ ϕ₀)
   ((-β : ℝ) : ℂ) • barQ σrSq αT G Φ₀ a P + ((β - 1 : ℝ) : ℂ) • tildeQ σcSq H G P
+
+theorem phiUpdateR_def (β σcSq σrSq : ℝ) (αT : ℂ)
+    (H : Matrix (Fin K) (Fin L) ℂ) (G : Matrix (Fin L) (Fin N) ℂ)
+    (a : Fin L → ℂ) (P : Matrix (Fin N) (Fin K) ℂ) (ϕ₀ : LowerTriIdx L → ℂ) :
+    phiUpdateR β σcSq σrSq αT H G a P ϕ₀ =
+      ((-β : ℝ) : ℂ) • barQ σrSq αT G (vecInv (duplicationMatrix L ℂ *ᵥ ϕ₀)) a P +
+        ((β - 1 : ℝ) : ℂ) • tildeQ σcSq H G P := by
+  rfl
 
 /-- The matrix `\mathbf{R}^{(r)}` is Hermitian. -/
 theorem isHermitian_phiUpdateR (β σcSq σrSq : ℝ) (αT : ℂ)
@@ -239,6 +251,15 @@ noncomputable def phiUpdateC (β σcSq ρ₀ ρ₁ ρ₂ : ℝ)
   ((2 * (β - 1) : ℝ) : ℂ) • qVec σcSq F H G P -
     (ρ₀ : ℂ) • ϕ₀ - (ρ₁ : ℂ) • ϕ₁ - (ρ₂ : ℂ) • vech U
 
+theorem phiUpdateC_def (β σcSq ρ₀ ρ₁ ρ₂ : ℝ)
+    (F : Matrix (Fin K) (Fin N) ℂ) (H : Matrix (Fin K) (Fin L) ℂ)
+    (G : Matrix (Fin L) (Fin N) ℂ) (P : Matrix (Fin N) (Fin K) ℂ)
+    (ϕ₀ ϕ₁ : LowerTriIdx L → ℂ) (U : Matrix (Fin L) (Fin L) ℂ) :
+    phiUpdateC β σcSq ρ₀ ρ₁ ρ₂ F H G P ϕ₀ ϕ₁ U =
+      ((2 * (β - 1) : ℝ) : ℂ) • qVec σcSq F H G P -
+        (ρ₀ : ℂ) • ϕ₀ - (ρ₁ : ℂ) • ϕ₁ - (ρ₂ : ℂ) • vech U := by
+  rfl
+
 /-- Linear coefficient vector `\mathbf{c}_{\mathrm{full}}^{(r)} = 2(\beta - 1)\mathbf{q} -
 \rho_0 \boldsymbol{\phi}_0 - \rho_1 \boldsymbol{\phi}_1 -
 \rho_2 \mathbf{D}_L^{\top}\mathrm{vec}(\mathbf{U})` for `lagrangianP2FullVec`. -/
@@ -249,12 +270,26 @@ noncomputable def phiUpdateCFullVec (β σcSq ρ₀ ρ₁ ρ₂ : ℝ)
   ((2 * (β - 1) : ℝ) : ℂ) • qVec σcSq F H G P -
     (ρ₀ : ℂ) • ϕ₀ - (ρ₁ : ℂ) • ϕ₁ - (ρ₂ : ℂ) • ((duplicationMatrix L ℂ)ᵀ *ᵥ U.vec)
 
+theorem phiUpdateCFullVec_def (β σcSq ρ₀ ρ₁ ρ₂ : ℝ)
+    (F : Matrix (Fin K) (Fin N) ℂ) (H : Matrix (Fin K) (Fin L) ℂ)
+    (G : Matrix (Fin L) (Fin N) ℂ) (P : Matrix (Fin N) (Fin K) ℂ)
+    (ϕ₀ ϕ₁ : LowerTriIdx L → ℂ) (U : Matrix (Fin L) (Fin L) ℂ) :
+    phiUpdateCFullVec β σcSq ρ₀ ρ₁ ρ₂ F H G P ϕ₀ ϕ₁ U =
+      ((2 * (β - 1) : ℝ) : ℂ) • qVec σcSq F H G P -
+        (ρ₀ : ℂ) • ϕ₀ - (ρ₁ : ℂ) • ϕ₁ - (ρ₂ : ℂ) • ((duplicationMatrix L ℂ)ᵀ *ᵥ U.vec) := by
+  rfl
+
 /-- Objective function `\mathrm{Re}(\boldsymbol{\phi}^{\mathrm{H}}\mathbf{R}^{(r)}\boldsymbol{\phi})
 + \mathrm{Re}(\mathbf{c}^{(r)\mathrm{H}}\boldsymbol{\phi})` of the `\boldsymbol{\phi}`-update
 subproblem. -/
 noncomputable def phiUpdateObj (R : Matrix (LowerTriIdx L) (LowerTriIdx L) ℂ)
     (c ϕ : LowerTriIdx L → ℂ) : ℝ :=
   (star ϕ ⬝ᵥ (R *ᵥ ϕ)).re + (star c ⬝ᵥ ϕ).re
+
+theorem phiUpdateObj_def (R : Matrix (LowerTriIdx L) (LowerTriIdx L) ℂ)
+    (c ϕ : LowerTriIdx L → ℂ) :
+    phiUpdateObj R c ϕ = (star ϕ ⬝ᵥ (R *ᵥ ϕ)).re + (star c ⬝ᵥ ϕ).re := by
+  rfl
 
 /-- On the unimodular feasible set `\boldsymbol{\phi} \in \mathbf{\Omega}^{L(L+1)/2}`, the
 Lagrangian `lagrangianP2` equals the quadratic objective `phiUpdateObj` plus a
@@ -307,29 +342,39 @@ theorem lagrangianP2FullVec_eq_phiUpdateObj_add_const (β σcSq σrSq ρ₀ ρ�
     Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im]
   ring
 
-/-! ### Homogenization (Eq. (18) ↔ Eq. (19)) and diagonal loading power iteration (Eq. (20)) -/
+/-! ### Homogenization (Eq. (19) ↔ Eq. (20)) and diagonal loading power iteration (Eq. (21)) -/
 
 /-- Homogenized `(n+1) × (n+1)` block matrix
 `\mathbf{A} = \begin{bmatrix} \mathbf{R} & \mathbf{c}/2 \\ \mathbf{c}^{\mathrm{H}}/2 & 0
-\end{bmatrix}` indexed by `ι ⊕ Unit` (Eq. (19)). -/
+\end{bmatrix}` indexed by `ι ⊕ Unit` (Eq. (20)). -/
 noncomputable def homogenizedMatrix {ι : Type*} (R : Matrix ι ι ℂ) (c : ι → ℂ) :
     Matrix (ι ⊕ Unit) (ι ⊕ Unit) ℂ :=
   Matrix.fromBlocks R (Matrix.of fun i _ ↦ (1 / 2 : ℂ) * c i)
     (Matrix.of fun _ j ↦ (1 / 2 : ℂ) * star (c j)) 0
+
+theorem homogenizedMatrix_def {ι : Type*} (R : Matrix ι ι ℂ) (c : ι → ℂ) :
+    homogenizedMatrix R c =
+      Matrix.fromBlocks R (Matrix.of fun i _ ↦ (1 / 2 : ℂ) * c i)
+        (Matrix.of fun _ j ↦ (1 / 2 : ℂ) * star (c j)) 0 := by
+  rfl
 
 /-- Augmented vector `\bar{\boldsymbol{\phi}} = [\boldsymbol{\phi}^{\top} \; 1]^{\top}` indexed by
 `ι ⊕ Unit`. -/
 def augmentedVec {ι : Type*} (ϕ : ι → ℂ) : ι ⊕ Unit → ℂ :=
   Sum.elim ϕ (fun _ ↦ 1)
 
+theorem augmentedVec_def {ι : Type*} (ϕ : ι → ℂ) :
+    augmentedVec ϕ = Sum.elim ϕ (fun _ ↦ 1) := by
+  rfl
+
 @[simp]
 theorem augmentedVec_inl {ι : Type*} (ϕ : ι → ℂ) (i : ι) :
-    augmentedVec ϕ (Sum.inl i) = ϕ i :=
+    augmentedVec ϕ (Sum.inl i) = ϕ i := by
   rfl
 
 @[simp]
 theorem augmentedVec_inr {ι : Type*} (ϕ : ι → ℂ) (u : Unit) :
-    augmentedVec ϕ (Sum.inr u) = 1 :=
+    augmentedVec ϕ (Sum.inr u) = 1 := by
   rfl
 
 /-- The augmented vector `\bar{\boldsymbol{\phi}} = [\boldsymbol{\phi}^{\top} \; 1]^{\top}` is
@@ -349,9 +394,13 @@ Algorithm 1. -/
 def extractVec {ι : Type*} (barϕ : ι ⊕ Unit → ℂ) : ι → ℂ :=
   fun i ↦ barϕ (Sum.inl i)
 
+theorem extractVec_def {ι : Type*} (barϕ : ι ⊕ Unit → ℂ) :
+    extractVec barϕ = fun i ↦ barϕ (Sum.inl i) := by
+  rfl
+
 @[simp]
 theorem extractVec_augmentedVec {ι : Type*} (ϕ : ι → ℂ) :
-    extractVec (augmentedVec ϕ) = ϕ :=
+    extractVec (augmentedVec ϕ) = ϕ := by
   rfl
 
 /-- If `\mathbf{R}` is Hermitian, then the homogenized block matrix
@@ -367,7 +416,7 @@ theorem isHermitian_homogenizedMatrix {ι : Type*} {R : Matrix ι ι ℂ}
   · simp [homogenizedMatrix]
   · simp [homogenizedMatrix]
 
-/-- Homogenization identity (Eq. (18) ↔ Eq. (19)): for any matrix `\mathbf{R} \in
+/-- Homogenization identity (Eq. (19) ↔ Eq. (20)): for any matrix `\mathbf{R} \in
 \mathbb{C}^{n \times n}` and vectors `\mathbf{c}, \boldsymbol{\phi} \in \mathbb{C}^n`,
 `\mathrm{Re}(\bar{\boldsymbol{\phi}}^{\mathrm{H}}\mathbf{A}\bar{\boldsymbol{\phi}}) =
 \mathrm{Re}(\boldsymbol{\phi}^{\mathrm{H}}\mathbf{R}\boldsymbol{\phi}) +
@@ -408,6 +457,10 @@ noncomputable def diagLoadedMatrix {ι : Type*} [DecidableEq ι] (lam : ℝ) (A 
     Matrix ι ι ℂ :=
   ((lam : ℝ) : ℂ) • (1 : Matrix ι ι ℂ) - A
 
+theorem diagLoadedMatrix_def {ι : Type*} [DecidableEq ι] (lam : ℝ) (A : Matrix ι ι ℂ) :
+    diagLoadedMatrix lam A = ((lam : ℝ) : ℂ) • (1 : Matrix ι ι ℂ) - A := by
+  rfl
+
 /-- If `\mathbf{A}` is Hermitian, then `\bar{\mathbf{A}} = \lambda_m \mathbf{I} - \mathbf{A}` is
 Hermitian. -/
 theorem isHermitian_diagLoadedMatrix {ι : Type*} [DecidableEq ι] (lam : ℝ)
@@ -428,20 +481,28 @@ theorem diagLoadedMatrix_quadratic_of_isUnimodularVec {ι : Type*} [Fintype ι] 
     smul_eq_mul, ← Complex.ofReal_natCast, ← Complex.ofReal_mul, Complex.ofReal_re]
 
 /-- Entrywise unimodular phase projection `v_i \mapsto e^{\mathrm{j}\arg(v_i)}` used in the
-power-method updates Eqs. (20) and (23). -/
+power-method updates Eqs. (21) and (24). -/
 noncomputable def unimodularPhaseProj {ι : Type*} (v : ι → ℂ) : ι → ℂ :=
   fun i ↦ Complex.exp (Complex.I * (Complex.arg (v i) : ℂ))
+
+theorem unimodularPhaseProj_def {ι : Type*} (v : ι → ℂ) :
+    unimodularPhaseProj v = fun i ↦ Complex.exp (Complex.I * (Complex.arg (v i) : ℂ)) := by
+  rfl
 
 /-- Every vector produced by `unimodularPhaseProj` lies in `\mathbf{\Omega}^{|ι|}`. -/
 theorem isUnimodularVec_unimodularPhaseProj {ι : Type*} (v : ι → ℂ) :
     IsUnimodularVec (unimodularPhaseProj v) :=
   fun i ↦ exp_I_mul_ofReal_mem_unitCirclePhaseSet (Complex.arg (v i))
 
-/-- One iteration of the diagonally loaded unimodular power method (Eqs. (20) and (23)):
+/-- One iteration of the diagonally loaded unimodular power method (Eqs. (21) and (24)):
 `x^{(s+1)} = e^{\mathrm{j}\arg(\bar{\mathbf{A}} x^{(s)})}`. -/
 noncomputable def powerMethodStep {ι : Type*} [Fintype ι] (barA : Matrix ι ι ℂ)
     (x : ι → ℂ) : ι → ℂ :=
   unimodularPhaseProj (barA *ᵥ x)
+
+theorem powerMethodStep_def {ι : Type*} [Fintype ι] (barA : Matrix ι ι ℂ) (x : ι → ℂ) :
+    powerMethodStep barA x = unimodularPhaseProj (barA *ᵥ x) := by
+  rfl
 
 /-- Every iterate of `powerMethodStep` is unimodular. -/
 theorem isUnimodularVec_powerMethodStep {ι : Type*} [Fintype ι] (barA : Matrix ι ι ℂ)
@@ -505,7 +566,7 @@ theorem powerMethodStep_barA_quadratic_ge {ι : Type*} [Fintype ι]
   linarith
 
 /-- Monotonic non-increasing objective guarantee for the diagonally loaded unimodular power method
-(Eqs. (20) and (23), Section IV, lines 232–237 and 254–259): if `\mathbf{A}` is Hermitian and the
+(Eqs. (21) and (24), Section IV, lines 232–237 and 254–259): if `\mathbf{A}` is Hermitian and the
 loading parameter `\lambda_m` satisfies
 `\bar{\mathbf{A}} = \lambda_m \mathbf{I} - \mathbf{A} \succeq 0`
 (i.e. `\lambda_m \ge \lambda_{\max}(\mathbf{A})`), then for every unimodular iterate `x`,
@@ -533,7 +594,7 @@ theorem powerMethodStep_quadratic_le {ι : Type*} [Fintype ι] [DecidableEq ι]
 (\mathbf{G}^{\top}\mathbf{\Phi}^{\top}\mathbf{a}\mathbf{a}^{\top} \otimes
 \mathbf{G}^{\top})^{\mathrm{H}} \bar{\mathbf{P}}
 (\mathbf{G}^{\top}\mathbf{\Phi}^{\top}\mathbf{a}\mathbf{a}^{\top} \otimes \mathbf{G}^{\top})
-\mathbf{D}_L` for the `\boldsymbol{\phi}_0` subproblem (repaired Eq. (21)). -/
+\mathbf{D}_L` for the `\boldsymbol{\phi}_0` subproblem (repaired Eq. (22)). -/
 noncomputable def doubleBarQ (σrSq : ℝ) (αT : ℂ) (G : Matrix (Fin L) (Fin N) ℂ)
     (Φ : Matrix (Fin L) (Fin L) ℂ) (a : Fin L → ℂ) (P : Matrix (Fin N) (Fin K) ℂ) :
     Matrix (LowerTriIdx L) (LowerTriIdx L) ℂ :=
@@ -546,7 +607,7 @@ theorem doubleBarQ_def (σrSq : ℝ) (αT : ℂ) (G : Matrix (Fin L) (Fin N) ℂ
     doubleBarQ σrSq αT G Φ a P =
       (duplicationMatrix L ℂ)ᵀ *
         ((Gᵀ * Φᵀ * steeringOuter a) ⊗ₖ Gᵀ)ᴴ * barP σrSq αT P *
-        ((Gᵀ * Φᵀ * steeringOuter a) ⊗ₖ Gᵀ) * duplicationMatrix L ℂ :=
+        ((Gᵀ * Φᵀ * steeringOuter a) ⊗ₖ Gᵀ) * duplicationMatrix L ℂ := by
   rfl
 
 /-- The matrix `\bar{\bar{\mathbf{Q}}}(\mathbf{\Phi})` is Hermitian. -/
@@ -576,7 +637,7 @@ theorem kronecker_duplicationMatrix_vech_comm (G : Matrix (Fin L) (Fin N) ℂ)
     Matrix.transpose_transpose, (isSymm_steeringOuter a).eq]
   simp only [Matrix.mul_assoc]
 
-/-- Quadratic role-reversal identity (Section IV, line 242 and repaired Eq. (21)): for any
+/-- Quadratic role-reversal identity (Section IV, line 242 and repaired Eq. (22)): for any
 symmetric matrices `\mathbf{\Phi}` and `\mathbf{\Phi}_0` with `\boldsymbol{\phi} =
 \mathrm{vech}(\mathbf{\Phi})` and `\boldsymbol{\phi}_0 = \mathrm{vech}(\mathbf{\Phi}_0)`,
 `\boldsymbol{\phi}^{\mathrm{H}}\bar{\mathbf{Q}}(\mathbf{\Phi}_0)\boldsymbol{\phi} =
@@ -625,6 +686,12 @@ noncomputable def doubleBarQLiteral (σrSq : ℝ) (αT : ℂ) (G : Matrix (Fin L
     Matrix (LowerTriIdx L) (LowerTriIdx L) ℂ :=
   ((‖αT‖ ^ 2 / σrSq : ℝ) : ℂ) • doubleBarQ σrSq αT G Φ a P
 
+theorem doubleBarQLiteral_def (σrSq : ℝ) (αT : ℂ) (G : Matrix (Fin L) (Fin N) ℂ)
+    (Φ : Matrix (Fin L) (Fin L) ℂ) (a : Fin L → ℂ) (P : Matrix (Fin N) (Fin K) ℂ) :
+    doubleBarQLiteral σrSq αT G Φ a P =
+      ((‖αT‖ ^ 2 / σrSq : ℝ) : ℂ) • doubleBarQ σrSq αT G Φ a P := by
+  rfl
+
 /-- Counterexample showing that the duplicated `|\alpha_T|^2 / \sigma_r^2` factor in
 `doubleBarQLiteral` breaks the identity
 `\boldsymbol{\phi}^{\mathrm{H}}\bar{\mathbf{Q}}(\mathbf{\Phi}_0)\boldsymbol{\phi} =
@@ -666,6 +733,12 @@ noncomputable def phi0UpdateR (β σrSq : ℝ) (αT : ℂ) (G : Matrix (Fin L) (
   let Φ : Matrix (Fin L) (Fin L) ℂ := vecInv (duplicationMatrix L ℂ *ᵥ ϕ)
   ((-β : ℝ) : ℂ) • doubleBarQ σrSq αT G Φ a P
 
+theorem phi0UpdateR_def (β σrSq : ℝ) (αT : ℂ) (G : Matrix (Fin L) (Fin N) ℂ)
+    (a : Fin L → ℂ) (P : Matrix (Fin N) (Fin K) ℂ) (ϕ : LowerTriIdx L → ℂ) :
+    phi0UpdateR β σrSq αT G a P ϕ =
+      ((-β : ℝ) : ℂ) • doubleBarQ σrSq αT G (vecInv (duplicationMatrix L ℂ *ᵥ ϕ)) a P := by
+  rfl
+
 /-- The matrix `\bar{\mathbf{R}}^{(r)}` is Hermitian. -/
 theorem isHermitian_phi0UpdateR (β σrSq : ℝ) (αT : ℂ) (G : Matrix (Fin L) (Fin N) ℂ)
     (a : Fin L → ℂ) (P : Matrix (Fin N) (Fin K) ℂ) (ϕ : LowerTriIdx L → ℂ) :
@@ -677,6 +750,10 @@ theorem isHermitian_phi0UpdateR (β σrSq : ℝ) (αT : ℂ) (G : Matrix (Fin L)
 `\boldsymbol{\phi}_0` subproblem. -/
 noncomputable def phi0UpdateC (ρ₀ : ℝ) (ϕ : LowerTriIdx L → ℂ) : LowerTriIdx L → ℂ :=
   ((-ρ₀ : ℝ) : ℂ) • ϕ
+
+theorem phi0UpdateC_def (ρ₀ : ℝ) (ϕ : LowerTriIdx L → ℂ) :
+    phi0UpdateC ρ₀ ϕ = ((-ρ₀ : ℝ) : ℂ) • ϕ := by
+  rfl
 
 /-- On the unimodular feasible set `\boldsymbol{\phi}_0 \in \mathbf{\Omega}^{L(L+1)/2}`, the
 Lagrangian `lagrangianP2` equals the quadratic objective `phiUpdateObj`
@@ -696,6 +773,30 @@ theorem lagrangianP2_eq_phi0UpdateObj_add_const (β σcSq σrSq ρ₀ ρ₁ ρ�
         (ρ₁ / 2) * vecDistSq ϕ₁ ϕ +
         (ρ₂ / 2) * vecDistSq (vech U) ϕ) := by
   rw [lagrangianP2, vecDistSq_comm ϕ₀ ϕ, vecDistSq_of_isUnimodularVec ϕ hϕ₀,
+    surrogateObj_def, star_dotProduct_barQ_vecInv_eq_doubleBarQ,
+    phiUpdateObj, phi0UpdateR, phi0UpdateC]
+  simp only [Matrix.smul_mulVec, dotProduct_smul, star_smul, smul_dotProduct, smul_eq_mul,
+    RCLike.star_def, Complex.conj_ofReal, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im]
+  ring
+
+/-- On the unimodular feasible set `\boldsymbol{\phi}_0 \in \mathbf{\Omega}^{L(L+1)/2}`, the
+full-matrix penalty Lagrangian `lagrangianP2FullVec` also equals `phiUpdateObj`
+(`\mathrm{Re}(\boldsymbol{\phi}_0^{\mathrm{H}}\bar{\mathbf{R}}^{(r)}\boldsymbol{\phi}_0) +
+\mathrm{Re}(\bar{\mathbf{c}}^{(r)\mathrm{H}}\boldsymbol{\phi}_0)`) plus a constant independent of
+`\boldsymbol{\phi}_0`. -/
+theorem lagrangianP2FullVec_eq_phi0UpdateObj_add_const (β σcSq σrSq ρ₀ ρ₁ ρ₂ : ℝ) (αT : ℂ)
+    (F : Matrix (Fin K) (Fin N) ℂ) (H : Matrix (Fin K) (Fin L) ℂ)
+    (G : Matrix (Fin L) (Fin N) ℂ) (a : Fin L → ℂ) (P : Matrix (Fin N) (Fin K) ℂ)
+    (ϕ : LowerTriIdx L → ℂ) {ϕ₀ : LowerTriIdx L → ℂ} (hϕ₀ : IsUnimodularVec ϕ₀)
+    (ϕ₁ : LowerTriIdx L → ℂ) (U : Matrix (Fin L) (Fin L) ℂ) :
+    lagrangianP2FullVec β σcSq σrSq ρ₀ ρ₁ ρ₂ αT F H G a P ϕ ϕ₀ ϕ₁ U =
+      phiUpdateObj (phi0UpdateR β σrSq αT G a P ϕ) (phi0UpdateC ρ₀ ϕ) ϕ₀ +
+      (-(1 - β) * (star ϕ ⬝ᵥ (tildeQ σcSq H G P *ᵥ ϕ)).re -
+        2 * (1 - β) * (star (qVec σcSq F H G P) ⬝ᵥ ϕ).re +
+        (ρ₀ / 2) * ((star ϕ ⬝ᵥ ϕ).re + (Fintype.card (LowerTriIdx L) : ℝ)) +
+        (ρ₁ / 2) * vecDistSq ϕ₁ ϕ +
+        (ρ₂ / 2) * vecDistSq U.vec (duplicationMatrix L ℂ *ᵥ ϕ)) := by
+  rw [lagrangianP2FullVec, vecDistSq_comm ϕ₀ ϕ, vecDistSq_of_isUnimodularVec ϕ hϕ₀,
     surrogateObj_def, star_dotProduct_barQ_vecInv_eq_doubleBarQ,
     phiUpdateObj, phi0UpdateR, phi0UpdateC]
   simp only [Matrix.smul_mulVec, dotProduct_smul, star_smul, smul_dotProduct, smul_eq_mul,

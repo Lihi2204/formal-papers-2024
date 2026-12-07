@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott McCullough, Georgios Tsikalas, "The
    complete Pick property for pairs of kernels and Shimorin's factorization", arXiv:2405.16319,
-   https://arxiv.org/abs/2405.16319v2, DOI: https://doi.org/10.1112/jlms.70325. Original paper
+   https://arxiv.org/abs/2405.16319v3, DOI: https://doi.org/10.1112/jlms.70325. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,8 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2405_16319.DirectPassage.GradedLex
-public import Papers.arxiv_2405_16319.HolomorphicDomains
-public import Papers.arxiv_2405_16319.NecessaryConditions
+
+import Papers.arxiv_2405_16319.HolomorphicDomains
+import Papers.arxiv_2405_16319.NecessaryConditions
 
 import Mathlib.Data.Nat.Choose.Multinomial
 import Mathlib.LinearAlgebra.Dimension.Finrank
@@ -26,7 +27,7 @@ import TauCeti.Analysis.Matrix.PosSemidef.Basic
 Finite-dimensional feature subspaces in `ℓ²(ℕ^g)`, curve-limit convergence of orthogonal
 projections, and tail-kernel quotient positivity for Section 5.4 of
 McCullough and Tsikalas, *"The complete Pick property for pairs of kernels and Shimorin's
-factorization"* (`arXiv:2405.16319v2`), proved under standard Lean axioms.
+factorization"* (`arXiv:2405.16319v3`), proved under standard Lean axioms.
 
 ## Main declarations
 * `featureSpanSubspace`, `spanSubspace`, `spanSubspaceZero`,
@@ -42,9 +43,9 @@ Cites `The_complete_Pick_property_for_pairs_of_kernels_and_`
 `Shimorins_factorization.tex`:
 * Section 5.4 (lines 1865–1869): `featureSpanSubspace`, `spanSubspace`, `spanSubspaceZero`,
   `stdBasisVec_notMem_spanSubspace`, `stdBasisVec_notMem_spanSubspaceZero`.
-* `\label{l:Pconverge:2}`: `exists_curve_tendsto_spanProjection_forall`,
+* Lemma 5.15 (l:Pconverge:2): `exists_curve_tendsto_spanProjection_forall`,
   `exists_curve_tendsto_spanProjection`.
-* `\label{l:Lnkpos}`: `zeroKernel_eq_inner_one_sub_starProjection`,
+* Lemma 5.16 (l:Lnkpos): `zeroKernel_eq_inner_one_sub_starProjection`,
   `posSemidef_tailDiagKernel_div_of_isCompletePickPair`.
 
 ## Formalization Notes

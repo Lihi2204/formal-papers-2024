@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sixin Zhang, "Local convergence of
    simultaneous min-max algorithms to differential equilibrium on Riemannian manifold",
-   arXiv:2405.13392 (v1), https://arxiv.org/abs/2405.13392v1. Original paper copyright (c) 2025
+   arXiv:2405.13392 (v3), https://arxiv.org/abs/2405.13392v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Sphere.Basic
 # Local Convergence Theorems for `τ`-GDA and Asymptotic `τ`-SGA on Riemannian Manifolds
 
 Formalizes the main convergence theorems of Sections 3.2–3.3 and Appendices H, J, and K of
-`arXiv:2405.13392v1`:
+`arXiv:2405.13392v3`:
 
 * Intrinsic Rayleigh-quotient spectral extrema (`intrinsicLambdaMin`, `intrinsicLambdaMax`),
   intrinsic `gammaDot` (`intrinsicGammaDot`), intrinsic Schur operator (`intrinsicSchurOp`), and

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Bilal Ahmad Rather,
 "A note on the eigenvalues of zero divisor graphs associated with commutative rings",
-arXiv:2401.02554 (v1), https://arxiv.org/abs/2401.02554.
+arXiv:2401.02554 (v2), https://arxiv.org/abs/2401.02554.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ This module formalizes under standard Lean axioms the vertex-degree-based (VDB) 
 indices and Zagreb ratio inequalities on the Anderson–Livingston zero-divisor graph
 `SimpleGraph.zeroDivisorGraph (ModXPowFour p)` of `ModXPowFour p := (ZMod p)[X] ⧸ Ideal.span {X⁴}`
 for prime `p`, following Section 3 of Bilal Ahmad Rather, *"A note on the eigenvalues of zero
-divisor graphs associated with commutative rings"*, arXiv:2401.02554v1:
+divisor graphs associated with commutative rings"*, arXiv:2401.02554v2:
 
 1. **Master VDB and exponential degree-sum formulas**: exact four-block formulas for
    `SimpleGraph.edgeDegreeSum`, `SimpleGraph.degreeTopologicalIndex`, and Rada's exponential index
@@ -81,7 +81,7 @@ All declarations in this module live in `namespace Papers.arxiv_2401_02554`:
 ## Source correspondence
 
 `Note_on_Adjacency_spectra_of_zero_divisor_graphs_April_2023.tex`
-(arXiv:2401.02554v1):
+(arXiv:2401.02554v2):
 * `\label{section 3}` & `\label{vdb topological indices}` (lines 471–494):
   `edgeDegreeSum_zeroDivisorGraph_modXPowFour`,
   `degreeTopologicalIndex_zeroDivisorGraph_modXPowFour`,
@@ -120,7 +120,7 @@ All declarations in this module live in `namespace Papers.arxiv_2401_02554`:
 
 ## Formalization Notes
 
-* Fourth summand in Corollary 3.6 (arXiv:2401.02554v1, lines 566–569):
+* Fourth summand in Corollary 3.6 (arXiv:2401.02554v2, lines 566–569):
   for the $p^2 (p - 1)^2 = (p^3 - p^2)(p - 1)$ edges between `A` (common degree $d_u = p^3 - 2$)
   and `C` (common degree $d_w = p - 1$), items (i)–(iv) print $d_v = p^2 - 2$ in place of
   $d_u = p^3 - 2$ (and $d_2$ in place of $d_w$ in the denominator of (iii)), and the accompanying

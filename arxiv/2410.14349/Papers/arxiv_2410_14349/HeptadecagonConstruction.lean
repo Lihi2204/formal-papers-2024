@@ -84,7 +84,7 @@ that the regular $17$-gon on the Bernoulli lemniscate is constructible with rule
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_14349
 

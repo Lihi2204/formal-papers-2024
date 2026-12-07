@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pedro Valdeira, João Xavier, Cláudia
    Soares, Yuejie Chi, "Communication-efficient Vertical Federated Learning via Compressed Error
-   Feedback", arXiv:2406.14420 (v1), https://arxiv.org/abs/2406.14420. Original paper copyright
+   Feedback", arXiv:2406.14420 (v3), https://arxiv.org/abs/2406.14420. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ Core problem formulation, third-order Jacobian Frobenius norms, error-feedback o
 public-label and private-label surrogate gradients, mini-batch objectives and surrogates,
 additive-aggregation broadcast equivalence, compression distortion functionals, and recursive
 stochastic trajectories for Vertical Federated Learning with Compressed Error Feedback
-(`arXiv:2406.14420v1`), proved under standard Lean axioms.
+(`arXiv:2406.14420v3`), proved under standard Lean axioms.
 
 ## Main declarations
 

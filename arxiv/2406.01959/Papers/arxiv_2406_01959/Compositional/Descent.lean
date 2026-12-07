@@ -20,7 +20,7 @@ import PaperLib.Probability.StochasticApproximation.Storm
 
 Combined weighted and unweighted `∇F(x_t) - v_t` error bounds (`eq. 907, 935`) and combined smooth
 descent inequality (`eq. 923-925`) prior to adaptive clipped step-size absorption
-(`arXiv:2406.01959v1`, Appendix C).
+(`arXiv:2406.01959v2`, Appendix C).
 
 ## Main declarations
 

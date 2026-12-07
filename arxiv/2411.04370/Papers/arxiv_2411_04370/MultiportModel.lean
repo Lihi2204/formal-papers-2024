@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongyu Li, Bruno Clerckx, "Non-Reciprocal
    Beyond Diagonal RIS: Multiport Network Models and Performance Benefits in Full-Duplex
-   Systems", arXiv:2411.04370 (v1), https://arxiv.org/abs/2411.04370v1. Original paper copyright
+   Systems", arXiv:2411.04370 (v2), https://arxiv.org/abs/2411.04370v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,11 +22,11 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
-# Multiport Network Model and General RIS-Aided Full-Duplex Channel (`arXiv:2411.04370v1`)
+# Multiport Network Model and General RIS-Aided Full-Duplex Channel (`arXiv:2411.04370v2`)
 
 This module formalizes Sections I–III.A of Hongyu Li and Bruno Clerckx,
 *Non-Reciprocal Beyond Diagonal RIS: Multiport Network Models and Performance Benefits in
-Full-Duplex Systems* (`arXiv:2411.04370v1`):
+Full-Duplex Systems* (`arXiv:2411.04370v2`):
 
 1. **Impedance–scattering relation (`scatteringOfImpedance`)**:
    $\mathbf{S} = (\mathbf{Z} + Z_0 \mathbf{I}_N)^{-1}(\mathbf{Z} - Z_0 \mathbf{I}_N)$,

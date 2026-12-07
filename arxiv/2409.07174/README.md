@@ -1,5 +1,7 @@
 # Dynamical Analysis Of Fractional Order Generalized Logistic Map (`arXiv:2409.07174v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical theory, stability regions, delayed-feedback chaos control,
 master–slave synchronization, multistability, concrete parameter examples, and boundary
 counterexamples of S. Bhalekar, J. Chevala, and P. M. Gade, *Dynamical Analysis Of Fractional

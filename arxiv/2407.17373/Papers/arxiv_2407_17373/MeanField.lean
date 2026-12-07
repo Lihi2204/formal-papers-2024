@@ -55,7 +55,7 @@ as well as the mean-field variance functions and their continuity.
   `varianceX`, `varianceY`, `variance`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Filter Set TauCeti TauCeti.Probability
 open scoped BigOperators ENNReal NNReal Topology
@@ -444,7 +444,7 @@ end PrivateHelpers
 section MeanFieldSystem
 
 /-- Time-`t` mean-field outer consensus point `X_{α, β}(Law(X_t), Law(Y_t))`. -/
-noncomputable def mfOuterConsensus {d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
+@[expose] noncomputable def mfOuterConsensus {d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (P : Measure Ω) (E : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (α β : ℝ) (X Y : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) (t : ℝ≥0) :
     EuclideanSpace ℝ (Fin d) :=
@@ -464,7 +464,7 @@ lemma mfOuterConsensus_apply {d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
       outerConsensus E α β (P.map (X t)) (P.map (Y t)) := rfl
 
 /-- Time-`t` mean-field inner consensus point `Y_β(Law(Y_t), x)` evaluated at `x`. -/
-noncomputable def mfInnerConsensus {d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
+@[expose] noncomputable def mfInnerConsensus {d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (P : Measure Ω) (E : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (β : ℝ) (Y : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) (t : ℝ≥0)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
@@ -1036,7 +1036,7 @@ section Variance
 variable {d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-- Outer mean-field variance `V^X(t) = E[‖X_t - x*‖²]`. -/
-noncomputable def varianceX (P : Measure Ω) (xStar : EuclideanSpace ℝ (Fin d))
+@[expose] noncomputable def varianceX (P : Measure Ω) (xStar : EuclideanSpace ℝ (Fin d))
     (X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) (t : ℝ≥0) : ℝ := ∫ ω, ‖X t ω - xStar‖ ^ 2 ∂P
 
 lemma varianceX_def (P : Measure Ω) (xStar : EuclideanSpace ℝ (Fin d))
@@ -1054,7 +1054,7 @@ theorem varianceX_nonneg (P : Measure Ω) (xStar : EuclideanSpace ℝ (Fin d))
   integral_nonneg fun _ ↦ sq_nonneg _
 
 /-- Inner mean-field variance `V^Y(t) = E[‖Y_t - y*‖²]`. -/
-noncomputable def varianceY (P : Measure Ω) (yStar : EuclideanSpace ℝ (Fin d))
+@[expose] noncomputable def varianceY (P : Measure Ω) (yStar : EuclideanSpace ℝ (Fin d))
     (Y : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) (t : ℝ≥0) : ℝ := ∫ ω, ‖Y t ω - yStar‖ ^ 2 ∂P
 
 lemma varianceY_def (P : Measure Ω) (yStar : EuclideanSpace ℝ (Fin d))
@@ -1072,7 +1072,7 @@ theorem varianceY_nonneg (P : Measure Ω) (yStar : EuclideanSpace ℝ (Fin d))
   integral_nonneg fun _ ↦ sq_nonneg _
 
 /-- Cumulative mean-field variance `V(t) = V^X(t) + V^Y(t)`. -/
-noncomputable def variance (P : Measure Ω) (xStar yStar : EuclideanSpace ℝ (Fin d))
+@[expose] noncomputable def variance (P : Measure Ω) (xStar yStar : EuclideanSpace ℝ (Fin d))
     (X Y : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) (t : ℝ≥0) : ℝ :=
   varianceX P xStar X t + varianceY P yStar Y t
 

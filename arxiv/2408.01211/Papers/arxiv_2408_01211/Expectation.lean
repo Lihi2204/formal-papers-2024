@@ -55,7 +55,7 @@ Cambie and Jun Yan, *Descents and inversions in powers of permutations* (`arXiv:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.01211v1`):
+- `main.tex` (`arXiv:2408.01211v2`):
   - Theorem 1.1 (`\label{descent}`, lines 70--73, proof lines 268--282):
     `sum_ascentCount_sub_descentCount_pow_int`, `two_mul_sum_descentCount_pow_int`,
     `expected_descentCount_pow`.

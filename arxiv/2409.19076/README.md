@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2409.19076`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 of Xabier García-Martínez, Andrea Montoli, Diana Rodelo, and Tim Van der Linden, *"A comparison
 between weakly protomodular and protomodular objects in unital categories"* (`arXiv:2409.19076`).
@@ -17,7 +19,7 @@ stated under standard Lean axioms without statement discrepancies.
 - **Title**: *A comparison between weakly protomodular and protomodular objects in unital categories*
 - **Author(s)**: Xabier García-Martínez, Andrea Montoli, Diana Rodelo, Tim Van der Linden
 - **Copyright**: Copyright © 2025 Xabier García-Martínez, Andrea Montoli, Diana Rodelo, Tim Van der Linden (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.19076 (`arXiv:2409.19076`); arXiv math.CT (2025), compiled from `Weakly_protomodular.tex` (publication date 2025-11-10)
+- **Source**: https://arxiv.org/abs/2409.19076 (`arXiv:2409.19076v2`); arXiv math.CT (2025), compiled from `Weakly_protomodular.tex` (publication date 2025-11-10)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

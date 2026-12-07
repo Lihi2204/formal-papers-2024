@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marco Calderini, Roberto Civino, Riccardo
    Invernizzi, "Optimal s-boxes against alternative operations and linear propagation",
-   arXiv:2403.20059 (v1), https://arxiv.org/abs/2403.20059, DOI:
+   arXiv:2403.20059 (v3), https://arxiv.org/abs/2403.20059, DOI:
    https://doi.org/10.1016/j.disc.2025.114870. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the codimension-three conjugacy classification (`sec5_n3.tex` L104–107 and
 L183–217) from Calderini, Civino, and Invernizzi (*Optimal s-boxes against alternative operations
-and linear propagation*, `arXiv:2403.20059v1`, Section 5 / Appendix `sec:n3`):
+and linear propagation*, `arXiv:2403.20059v3`, Section 5 / Appendix `sec:n3`):
 
 1. **General 6-bit full error-space example (`ex:n6_d3_u3`)**: `ex_n6_d3_u3` shows that every
    operation on $\mathbb{F}_2^6$ with $\dim(W_\circ) = \dim(U_\circ) = 3$ has

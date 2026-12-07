@@ -277,6 +277,32 @@ theorem HasPowerLawDecay.sum_norm_mem_le {D : ℕ} {S : Type*} [Fintype S] [Deci
     Real.one_rpow, div_one] at h
   exact h
 
+/-- Off-diagonal power-law decay condition $J_{i,i'} \le g / d_{i,i'}^\alpha$ for all distinct
+sites $i \neq i'$ in $\Lambda$. -/
+def HasOffDiagPowerLawDecay {D : ℕ} {S : Type*} [Fintype S] [DecidableEq S]
+    (Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S) (Λ : Finset (Site D))
+    (g α : ℝ) : Prop :=
+  ∀ i ∈ Λ, ∀ j ∈ Λ, i ≠ j → pairCoupling Φ Λ i j ≤ g / (manhattanDist i j : ℝ) ^ α
+
+theorem hasOffDiagPowerLawDecay_def {D : ℕ} {S : Type*} [Fintype S] [DecidableEq S]
+    (Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S) (Λ : Finset (Site D))
+    (g α : ℝ) :
+    HasOffDiagPowerLawDecay Φ Λ g α =
+      ∀ i ∈ Λ, ∀ j ∈ Λ, i ≠ j → pairCoupling Φ Λ i j ≤ g / (manhattanDist i j : ℝ) ^ α := by
+  rfl
+
+theorem HasPowerLawDecay.offDiag {D : ℕ} {S : Type*} [Fintype S] [DecidableEq S]
+    {Φ : TauCeti.QuantumSpin.Interaction ℂ (Site D) S} {Λ : Finset (Site D)} {g α : ℝ}
+    (hg : 0 ≤ g) (hα : 0 ≤ α) (hDecay : HasPowerLawDecay Φ Λ g α) :
+    HasOffDiagPowerLawDecay Φ Λ g α := by
+  intro i hi j hj hij
+  have hdpos : (0 : ℝ) < manhattanDist i j := by
+    exact_mod_cast (manhattanDist_pos_iff i j).mpr hij
+  have hpow_le : (manhattanDist i j : ℝ) ^ α ≤ (1 + (manhattanDist i j : ℝ)) ^ α :=
+    Real.rpow_le_rpow hdpos.le (by linarith) hα
+  exact (hDecay i hi j hj).trans
+    (div_le_div_of_nonneg_left hg (Real.rpow_pos_of_pos hdpos α) hpow_le)
+
 /-- Site decay sum $u_i(\Lambda, \alpha) := \sum_{j \in \Lambda} (1 + d_{i,j})^{-\alpha}$. -/
 def siteInteractionSum {D : ℕ} (Λ : Finset (Site D)) (α : ℝ) (i : Site D) : ℝ :=
   ∑ j ∈ Λ, (1 + (manhattanDist i j : ℝ)) ^ (-α)

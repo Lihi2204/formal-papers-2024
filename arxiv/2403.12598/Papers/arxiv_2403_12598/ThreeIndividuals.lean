@@ -18,7 +18,7 @@ import TauCeti.Probability.MarkovChain.FiniteEntrance
 # Spatial Moran Processes with Three Individuals and the Galanis Weight Matrix
 
 This module formalizes Sections 4.2 and 4.3 of Peter Keller and Mert Ugurlu,
-*Fixation probability in Moran-like Processes on graphs* (`arXiv:2403.12598v1`), in Lean with
+*Fixation probability in Moran-like Processes on graphs* (`arXiv:2403.12598v2`), in Lean with
 standard axioms:
 
 1. **Three-individual configurations, canonical slices, and general $3 \times 3$ transition table**:

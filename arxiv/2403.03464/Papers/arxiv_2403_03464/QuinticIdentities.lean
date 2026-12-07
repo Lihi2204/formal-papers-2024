@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peter Bouwknegt, Shane Chern, Bolin Han,
-   "q-Identities for parafermion theories", arXiv:2403.03464 (v1),
+   "q-Identities for parafermion theories", arXiv:2403.03464 (v2),
    https://arxiv.org/abs/2403.03464. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Connected.Clopen
 
 This module formalizes Lemma 6 (`\eqref{eq:GH+}`, `\eqref{eq:GH-}`) from Appendix A and the
 degree-$5$ modular equation (`\eqref{eq:modular-deg-5}`) from Section 3.3 of Bouwknegt, Chern, and
-Han, *"q-Identities for parafermion theories"* (`arXiv:2403.03464v1`), over $\mathbb{C}$ on the
+Han, *"q-Identities for parafermion theories"* (`arXiv:2403.03464v2`), over $\mathbb{C}$ on the
 open unit disk $\lVert q \rVert < 1$, using only standard Lean axioms.
 
 ## Main declarations

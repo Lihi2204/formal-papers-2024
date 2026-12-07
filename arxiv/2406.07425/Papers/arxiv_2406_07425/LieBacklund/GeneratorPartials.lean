@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marianna Euler, Norbert Euler, "On
    2nd-order fully-nonlinear equations with links to 3rd-order fully-nonlinear equations",
-   arXiv:2406.07425 (v1), https://arxiv.org/abs/2406.07425v1, DOI:
+   arXiv:2406.07425 (v2), https://arxiv.org/abs/2406.07425v2, DOI:
    https://doi.org/10.46298/ocnmp.13765. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 
 This module provides the analytic partial-derivative computations and PDE cancellations used to
 derive and verify the general third-order Lie-Bäcklund symmetry generator (`\label{LB-Gen3}`,
-Proposition 1 item 2) of `arXiv:2406.07425v1` under standard Lean axioms:
+Proposition 1 item 2) of `arXiv:2406.07425v2` under standard Lean axioms:
 
 - exact first-, second-, and third-order directional derivatives of
   `rationalSecondOrderRHS A B C` (`rationalSecondOrderRHS_partials`);
@@ -46,7 +46,7 @@ Proposition 1 item 2) of `arXiv:2406.07425v1` under standard Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.07425v1`), Section 2, Proposition 1,
+- `main.tex` (`arXiv:2406.07425v2`), Section 2, Proposition 1,
   item 2 (`\label{LB-Gen3}`, lines 470–498).
 
 ## Formalization Notes

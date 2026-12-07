@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mengwei Xu, Yu-Hong Dai, Xin-Wei Liu, Bo
    Wang, "Enhanced Barrier-Smoothing Technique for Bilevel Optimization with Nonsmooth
-   Mappings", arXiv:2408.09661v1, https://arxiv.org/abs/2408.09661v1. Original paper copyright (c)
+   Mappings", arXiv:2408.09661v2, https://arxiv.org/abs/2408.09661v2. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -36,11 +36,11 @@ counterexample refuting the $o(\cdot)$ Taylor-remainder step as $r \to 0^+$.
 
 ## Source correspondence
 
-- `arXiv:2408.09661v1`, Section 3.2 (`\label{err}`, lines 1896-1921).
+- `arXiv:2408.09661v2`, Section 3.2 (`\label{err}`, lines 1896-1921).
 
 ## Formalization Notes
 
-- In `arXiv:2408.09661v1`, Theorem 3.3 (`\label{err}`, lines 1896-1921), the factor
+- In `arXiv:2408.09661v2`, Theorem 3.3 (`\label{err}`, lines 1896-1921), the factor
   $(1 + m C / \rho)$ inherits the missing $\sqrt{m}$ from Lemma 3.2, the claim is stated on the
   unshrunk Theorem 3.1 radius $\delta$, and the proof invokes a Taylor expansion of $C^{r,\rho}$
   at $(y_r^\rho(x), s_r^\rho(x))$ whose remainder fails to be $o(\|(y, u) - (y_r^\rho, s_r^\rho)\|)$

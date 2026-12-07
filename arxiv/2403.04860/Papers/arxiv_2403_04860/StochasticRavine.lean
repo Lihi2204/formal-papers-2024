@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hedy Attouch, Jalal Fadili, and Vyacheslav
    Kungurtsev, "The stochastic Ravine accelerated gradient method with general extrapolation
-   coefficients", arXiv:2403.04860 (v1), https://arxiv.org/abs/2403.04860. Original paper
+   coefficients", arXiv:2403.04860 (v2), https://arxiv.org/abs/2403.04860. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -28,7 +28,7 @@ transfer bounds, almost-sure iterate boundedness, thresholded (`K₀ ≥ 1`) con
 almost-sure suboptimality rates and weak convergence of the stochastic Ravine accelerated gradient
 method `(SRAG)_{\alpha_{k+1}}` (`sragIterY`) under standard Lean axioms from Section 4.1 of Hedy
 Attouch, Jalal Fadili, and Vyacheslav Kungurtsev, *"The stochastic Ravine accelerated gradient
-method with general extrapolation coefficients"* (`arXiv:2403.04860v1`).
+method with general extrapolation coefficients"* (`arXiv:2403.04860v2`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ method with general extrapolation coefficients"* (`arXiv:2403.04860v1`).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2403.04860v1`):
+From `main.tex` (`arXiv:2403.04860v2`):
 - Reverse weight inequalities (`t_k ≤ 2 t_{k+1}` and `t_k^2 - 3 t_k ≤ t_{k+1}(t_{k+1} - 1)`,
   lines 1195, 1344–1348): `Papers.«arxiv-2403.04860».extrapWeight_le_two_mul_succ`,
   `Papers.«arxiv-2403.04860».extrapWeight_sq_sub_three_mul_le`.

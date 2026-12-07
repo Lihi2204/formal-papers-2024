@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kimia Kazemian, Yahya Sattar, Sarah Dean,
-   "Random Features Approximation for Control-Affine Systems", arXiv:2406.06514 (v1),
-   https://arxiv.org/abs/2406.06514v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Random Features Approximation for Control-Affine Systems", arXiv:2406.06514 (v2),
+   https://arxiv.org/abs/2406.06514v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of Sections 3.3, 4 (simulation setup), and Appendix E (E.1–E.4:
 , , ,
-) of `arXiv:2406.06514v1` (*Random Features Approximation for
+) of `arXiv:2406.06514v2` (*Random Features Approximation for
 Control-Affine Systems*, Kazemian–Sattar–Dean, L4DC 2024) under standard Lean axioms:
 
 1. **Manipulator inertia matrix symmetry, determinant, and positive definiteness**:
@@ -84,7 +84,7 @@ Control-Affine Systems*, Kazemian–Sattar–Dean, L4DC 2024) under standard Lea
 
 ## Source correspondence
 
-* `root.tex` (`arXiv:2406.06514v1`), Section 3.3, Section 4, and
+* `root.tex` (`arXiv:2406.06514v2`), Section 3.3, Section 4, and
   Appendix E (E.1–E.4: `sec:dipderivation`, `sec:ccf_modeling`, `sec:data_collection`,
   `sec:closed_loop`; Eqs. (15)–(18), the unnumbered Lagrange equations following Eq. (18), and
   Eqs. (19)–(24), including Eq. (23)).

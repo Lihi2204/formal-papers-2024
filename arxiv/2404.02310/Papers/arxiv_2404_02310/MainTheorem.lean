@@ -17,10 +17,10 @@ public import Papers.arxiv_2404_02310.EdgeCases
 /-!
 # Main Theorem and Closing Remarks on $t = 2$ and $\mathcal{T}$ (Section 7)
 
-This module formalizes Theorem 1 (`\label{main}`) and Remark 1 (`paper.tex:L460-L470`) of
+This module formalizes Theorem 1 and Remark 1 (`paper.tex:L460-L470`) of
 `arXiv:2404.02310v1`:
 
-1. **Theorem 1 (`\label{main}`, `paper.tex:L428-L430`)**: for every 2-generated numerical semigroup
+1. **Theorem 1 (`paper.tex:L428-L430`)**: for every 2-generated numerical semigroup
    $S = \langle a_1, a_2 \rangle$, $\mathcal{P} \subseteq r_0^{-1}(\mathbb{Q})$, $\mathcal{P}$ is
    countable, and $\mathcal{P}$ is dense in some ray $(T, \infty)$, together with the intrinsic
    coordinate-free theorem for any numerical semigroup $S$ with `S.embeddingDimension = 2`.
@@ -31,20 +31,20 @@ This module formalizes Theorem 1 (`\label{main}`) and Remark 1 (`paper.tex:L460-
 
 ## Source correspondence
 
-- Theorem 1 (`\label{main}`, `paper.tex:L428-L430`): `theorem_1_main`,
+- Theorem 1 (`paper.tex:L428-L430`): `theorem_1_main`,
   `theorem_1_main_embeddingDimension_two`.
 - Remark 1 (`paper.tex:L460-L470`): `remark_1_r0Real_two`, `remark_1_abs_slopeParam_two`,
   `remark_1_two_notMem_edgeCaseSet`, `remark_1_edgeCaseSet_eq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_02310
 
 open scoped ENNReal NNReal
 open Filter Set Topology
 
-/-! ### 1. Theorem 1 (`\label{main}`, `paper.tex:L428-L430`) -/
+/-! ### 1. Theorem 1 (`paper.tex:L428-L430`) -/
 
 /-- Every parameter $t \in (1, \infty)$ with $r_0(t)$ irrational is dull (`paper.tex:L433`). -/
 theorem isDull_of_irrational_r0Real {a₁ a₂ : ℕ} (ha₁ : 1 < a₁) (ha : a₁ < a₂)
@@ -56,7 +56,7 @@ theorem isDull_of_irrational_r0Real {a₁ a₂ : ℕ} (ha₁ : 1 < a₁) (ha : a
   · push Not at hle
     exact proposition_2_densehigh ha₁ ha hcop ht ⟨hle.le, hd.2⟩
 
-/-- **Theorem 1** (`\label{main}`, `paper.tex:L428-L430`): for every numerical semigroup
+/-- **Theorem 1** (`paper.tex:L428-L430`): for every numerical semigroup
 $S = \langle a_1, a_2 \rangle$ ($1 < a_1 < a_2$, $\gcd(a_1, a_2) = 1$),
 $\mathcal{P} \subseteq r_0^{-1}(\mathbb{Q})$, $\mathcal{P}$ is countable, and $\mathcal{P}$ is
 dense in some ray $(T, \infty)$. -/
@@ -79,7 +79,7 @@ theorem theorem_1_main {a₁ a₂ : ℕ} (ha₁ : 1 < a₁) (ha : a₁ < a₂) (
     Set.inter_subset_inter_left _ (edgeCaseSet_subset_perspicaciousSet ha₁ ha hcop)
   exact ⟨hsub, hcount, T, hT_gt1, hdense_T.trans (closure_mono hsub_edge)⟩
 
-/-- Coordinate-free intrinsic version of **Theorem 1** (`\label{main}`, `paper.tex:L428-L430`) on
+/-- Coordinate-free intrinsic version of **Theorem 1** (`paper.tex:L428-L430`) on
 any numerical semigroup $S \le \mathbb{N}$ of embedding dimension $2$: the set of parameters
 $t \in (1, \infty)$ for which `tDeltaSet (ENNReal.ofReal t) S` fails to be dense in
 $[0, \max(\mathrm{minimalGenerators}(S))]$ is countable and dense in some ray $(T, \infty)$. -/

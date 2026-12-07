@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. Lyon, Kees van Berkel, "Proof Theory
-   and Decision Procedures for Deontic STIT Logics", arXiv:2402.03148 (v1),
+   and Decision Procedures for Deontic STIT Logics", arXiv:2402.03148 (v2),
    https://arxiv.org/abs/2402.03148. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Data.Fintype.OfMap
 Formalizes the terminating, sound, and complete proof-search decision procedure `proveRepaired`
 for the multi-agent deontic STIT logics `DS_n^k` and their labeled sequent calculi `G3DS_n^k`
 from Sections 3 and 4 (`calculi.tex`, `proofsearch_new.tex`) of Lyon and van Berkel
-(`arXiv:2402.03148v1`), under standard Lean axioms.
+(`arXiv:2402.03148v2`), under standard Lean axioms.
 
 Because the literal `alg:ProveDSk-logical` and literal stability model have two repairable gaps
 (refuted in `LiteralErrata.lean`), `proveRepaired` enforces the repaired stability conditions

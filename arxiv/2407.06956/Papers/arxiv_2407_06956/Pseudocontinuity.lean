@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tom de Jong, Martín Hötzel Escardó,
-   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956,
+   "Continuous and algebraic domains in univalent foundations", arXiv:2407.06956v5,
    https://arxiv.org/abs/2407.06956, DOI: https://doi.org/10.1016/j.jpaa.2025.108072. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,9 +19,9 @@ public import Papers.arxiv_2407_06956.Continuity
 Formalization of poset reflections of preorders, the quotient supremum map
 `⊔_≈ : Ind_V(D)/≈ → D`, pseudocontinuity, its choice-dependent relationship to continuity,
 and the unique-left-adjoint characterization on the poset reflection from Section 6.2
-(`\label{sec:pseudocontinuity}`, lines 2465–2668) of Tom de Jong and Martín Hötzel Escardó,
+(lines 2465–2668) of Tom de Jong and Martín Hötzel Escardó,
 *Continuous and algebraic domains in univalent foundations*
-(`submission.tex`, `arXiv:2407.06956`).
+(`submission.tex`, `arXiv:2407.06956v5`).
 
 ## Main declarations
 
@@ -35,20 +35,20 @@ and the unique-left-adjoint characterization on the poset reflection from Sectio
 - **Ind-completion poset reflection and `⊔_≈`** (Sec. 6.2, ll. 2505–2516):
   `indQuotPoset`, `indQuotMk`, `indQuotMk_surjective`, `indQuot_ind`, `indQuotPoset_le_mk`,
   `indQuotMk_eq_iff`, `indQuotPoset_isSet`, `indSupQuotMap` (`⊔_≈`), `indSupQuotMap_mk`
-  (`\eqref{supremum-map-quotient-comm}`), `indSupQuotMap_monotone`, `indSupQuotMap_unique`.
+  (Eq. (4)), `indSupQuotMap_monotone`, `indSupQuotMap_unique`.
 - **Pseudocontinuity and comparison with continuity** (Sec. 6.2, ll. 2480–2504, 2644–2667):
   `IsPseudocontinuous`, `isPseudocontinuous_iff`, `isPseudocontinuous_isProp`,
   `IsPseudocontinuousTrunc`, `isPseudocontinuousTrunc_isProp`, `isPseudocontinuous_iff_trunc`,
   `ContinuityData.isPseudocontinuous`, `IsContinuous.isPseudocontinuous`,
   `ContinuityData.isPseudocontinuousTrunc`, `IsContinuousTrunc.isPseudocontinuousTrunc`,
-  `TypeTheoreticChoice`, `isContinuousTrunc_of_pseudocontinuousTrunc_of_choice`,
+  `TypeTheoreticChoice`, `isContinuousTruncOfPseudocontinuousTruncOfChoice`,
   `isPseudocontinuous_iff_isContinuous_of_choice`,
   `isPseudocontinuous_iff_isContinuous_classical`.
 - **Unique left adjoint on the poset reflection** (Sec. 6.2, ll. 2518–2610):
   `IsLeftAdjointToSupQuot`, `isLeftAdjointToSupQuot_iff`, `isLeftAdjointToSupQuot_iff_adj`,
   `isLeftAdjointToSupQuot_unique`, `isLeftAdjointToSupQuot_isProp`, `ApproxSpace`,
   `approxSpace_to_indQuotMk_const`, `leftAdjointQuotAtTrunc`,
-  `leftAdjointQuot_of_pseudocontinuousTrunc`,
+  `leftAdjointQuotOfPseudocontinuousTrunc`,
   `isPseudocontinuousTrunc_iff_hasLeftAdjoint_quotient`,
   `isPseudocontinuous_iff_hasLeftAdjoint_quotient` (Prop. ll. 2518–2610).
 - **Concrete benchmarks**: `omegaDCPO_isPseudocontinuous`, `omegaDCPO_leftAdjointQuot_unique`,
@@ -56,38 +56,39 @@ and the unique-left-adjoint characterization on the poset reflection from Sectio
 
 ## Source correspondence
 
-- Section 6.2 (`\label{sec:pseudocontinuity}`, ll. 2465–2668):
+- Section 6.2 (ll. 2465–2668):
   - Poset reflection `Ind_V(D)/≈` (ll. 2475–2478, 2505–2516) -> `PosetReflection`,
     `PosetReflection.toPoset`, `indQuotPoset`, `indQuotMk`.
   - Pseudocontinuity definition (ll. 2486–2496) -> `IsPseudocontinuous`,
     `IsPseudocontinuousTrunc`.
   - Hierarchy `ContinuityData → IsContinuous → IsPseudocontinuous` and choice reversal
-    (ll. 2498–2503, `\label{pseudocontinuous-choice-issues}` ll. 2644–2667) ->
+    (ll. 2498–2503, Remark 6.16 ll. 2644–2667) ->
     `ContinuityData.isPseudocontinuous`, `IsContinuous.isPseudocontinuous`,
     `TypeTheoreticChoice`, `isPseudocontinuous_iff_isContinuous_of_choice`,
     `isPseudocontinuous_iff_isContinuous_classical`.
-  - Quotient supremum map `\eqref{supremum-map-quotient-comm}` (ll. 2505–2516) ->
+  - Quotient supremum map Eq. (4) (ll. 2505–2516) ->
     `indSupQuotMap`, `indSupQuotMap_mk`, `indSupQuotMap_monotone`, `indSupQuotMap_unique`.
   - Left adjoint proposition (ll. 2518–2610) -> `IsLeftAdjointToSupQuot`,
-    `isLeftAdjointToSupQuot_isProp`, `leftAdjointQuot_of_pseudocontinuousTrunc`,
+    `isLeftAdjointToSupQuot_isProp`, `leftAdjointQuotOfPseudocontinuousTrunc`,
     `isPseudocontinuous_iff_hasLeftAdjoint_quotient`.
 -/
 
 namespace Papers.arxiv_2407_06956
 
-@[expose] public section
+public section
 
 universe v u t u' t'
 
 /-! ### Poset reflection of a preorder (Sec. 6.2, ll. 2475–2478, 2505–2516) -/
 
 /-- Bilateral order equivalence `x ≈ y` (`P.Le x y ∧ P.Le y x`) on a preorder `P`. -/
+@[expose]
 def Preorder.EquivRel (P : Preorder.{u, t}) (x y : P.carrier) : Prop :=
   P.Le x y ∧ P.Le y x
 
 theorem Preorder.equivRel_iff (P : Preorder.{u, t}) (x y : P.carrier) :
     P.EquivRel x y ↔ P.Le x y ∧ P.Le y x :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
 theorem Preorder.equivRel_refl (P : Preorder.{u, t}) (x : P.carrier) :
     P.EquivRel x x :=
@@ -102,10 +103,12 @@ theorem Preorder.equivRel_trans {P : Preorder.{u, t}} {x y z : P.carrier}
   ⟨P.le_trans hxy.1 hyz.1, P.le_trans hyz.2 hxy.2⟩
 
 /-- The poset reflection `P / ≈` of a preorder `P`, quotiented by `P.EquivRel`. -/
+@[expose]
 def PosetReflection (P : Preorder.{u, t}) : Type u :=
   Quot (Preorder.EquivRel P)
 
 /-- Quotient projection `[-] : P → P / ≈`. -/
+@[expose]
 def PosetReflection.mk {P : Preorder.{u, t}} (x : P.carrier) : PosetReflection P :=
   Quot.mk _ x
 
@@ -115,6 +118,7 @@ theorem PosetReflection.mk_surjective (P : Preorder.{u, t}) :
   fun q ↦ Quot.inductionOn q fun x ↦ ⟨x, rfl⟩
 
 /-- Order relation on `PosetReflection P` taking values in `Omega.{t}`. -/
+@[expose]
 def PosetReflection.le (P : Preorder.{u, t}) :
     PosetReflection P → PosetReflection P → Omega.{t} :=
   Quot.lift
@@ -125,6 +129,7 @@ def PosetReflection.le (P : Preorder.{u, t}) :
       ⟨fun h ↦ P.le_trans hx.2 h, fun h ↦ P.le_trans hx.1 h⟩)
 
 /-- The poset `(P / ≈, ≤)` on `PosetReflection P`. -/
+@[expose]
 def PosetReflection.toPoset (P : Preorder.{u, t}) : Poset.{u, t} where
   toPreorder :=
     { carrier := PosetReflection P
@@ -146,7 +151,7 @@ def PosetReflection.toPoset (P : Preorder.{u, t}) : Poset.{u, t} where
 
 @[simp] theorem PosetReflection.le_mk (P : Preorder.{u, t}) (x y : P.carrier) :
     (PosetReflection.toPoset P).Le (PosetReflection.mk x) (PosetReflection.mk y) ↔ P.Le x y :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
 theorem PosetReflection.mk_eq_iff (P : Preorder.{u, t}) (x y : P.carrier) :
     PosetReflection.mk x = PosetReflection.mk y ↔ P.Le x y ∧ P.Le y x := by
@@ -168,6 +173,7 @@ theorem PosetReflection.isSet (P : Preorder.{u, t}) : IsSet (PosetReflection P) 
 
 /-- Universal property of `PosetReflection`: every monotone map from `P` into a poset `Q`
 factors through `PosetReflection.mk`. -/
+@[expose]
 def PosetReflection.liftToPoset {P : Preorder.{u, t}} {Q : Poset.{u', t'}}
     (f : P.carrier → Q.carrier) (hf : IsMonotonePreorder P Q.toPreorder f) :
     (PosetReflection.toPoset P).carrier → Q.carrier :=
@@ -197,10 +203,12 @@ theorem PosetReflection.liftToPoset_unique {P : Preorder.{u, t}} {Q : Poset.{u',
 /-! ### Poset reflection of the ind-completion and `⊔_≈` (Sec. 6.2, ll. 2505–2516) -/
 
 /-- Poset reflection `Ind_V(D) / ≈` of the `v`-ind-completion of a `v`-dcpo `D`. -/
+@[expose]
 def indQuotPoset (D : DCPO.{v, u, t}) : Poset.{max (v + 1) u, max v t} :=
   PosetReflection.toPoset (indPreorder.{v} D.toPoset.toPreorder)
 
 /-- Quotient projection `[-] : Ind_V(D) → Ind_V(D) / ≈`. -/
+@[expose]
 def indQuotMk {D : DCPO.{v, u, t}} (α : IndFam.{v} D.toPoset.toPreorder) :
     (indQuotPoset D).carrier :=
   PosetReflection.mk α
@@ -230,7 +238,8 @@ theorem indQuotPoset_isSet (D : DCPO.{v, u, t}) : IsSet (indQuotPoset D).carrier
   posets_are_sets (indQuotPoset D)
 
 /-- The induced directed-supremum map `⊔_≈ : Ind_V(D)/≈ → D`
-(`\eqref{supremum-map-quotient-comm}`, Sec. 6.2, ll. 2505–2516). -/
+(Eq. (4), Sec. 6.2, ll. 2505–2516). -/
+@[expose]
 def indSupQuotMap (D : DCPO.{v, u, t}) : (indQuotPoset D).carrier → D.carrier :=
   PosetReflection.liftToPoset (indSupMap D) (indSupMap_monotone D)
 
@@ -246,7 +255,7 @@ theorem indSupQuotMap_monotone (D : DCPO.{v, u, t}) :
     (P := indPreorder.{v} D.toPoset.toPreorder) (Q := D.toPoset)
     (indSupMap D) (indSupMap_monotone D)
 
-/-- `indSupQuotMap D` is the unique map making `\eqref{supremum-map-quotient-comm}` commute. -/
+/-- `indSupQuotMap D` is the unique map making Eq. (4) commute. -/
 theorem indSupQuotMap_unique (D : DCPO.{v, u, t})
     (g : (indQuotPoset D).carrier → D.carrier)
     (hg : ∀ α : IndFam.{v} D.toPoset.toPreorder, g (indQuotMk α) = indSupMap D α) :
@@ -259,29 +268,32 @@ theorem indSupQuotMap_unique (D : DCPO.{v, u, t})
 
 /-- Definition (Sec. 6.2, ll. 2493–2496): a `v`-dcpo `D` is *pseudocontinuous* if for every
 `x : D.carrier` there exists an approximating `Type v`-indexed directed family for `x`. -/
+@[expose]
 def IsPseudocontinuous (D : DCPO.{v, u, t}) : Prop :=
   ∀ x : D.carrier, ∃ α : IndFam.{v} D.toPoset.toPreorder, Approximates D x α
 
 theorem isPseudocontinuous_iff (D : DCPO.{v, u, t}) :
     IsPseudocontinuous D ↔
       ∀ x : D.carrier, ∃ α : IndFam.{v} D.toPoset.toPreorder, Approximates D x α :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
 theorem isPseudocontinuous_isProp (D : DCPO.{v, u, t}) : IsProp (IsPseudocontinuous D) :=
-  isProp_of_prop _
+  isProp_of_prop (IsPseudocontinuous D)
 
 /-- Type `A_x` of directed families approximating `x` (Sec. 6.2, ll. 2557–2560). -/
+@[expose]
 def ApproxSpace (D : DCPO.{v, u, t}) (x : D.carrier) : Type (max (v + 1) u) :=
   Σ α : IndFam.{v} D.toPoset.toPreorder, PLift (Approximates D x α)
 
 /-- Truncated type-theoretic formulation `Π_{x : D} ‖Σ α : Ind_V(D), Approximates D x α‖`
 (Sec. 6.2, l. 2488 and Table 1). -/
+@[expose]
 def IsPseudocontinuousTrunc (D : DCPO.{v, u, t}) : Type (max (v + 1) u) :=
   (x : D.carrier) → PropTrunc (ApproxSpace D x)
 
 theorem isPseudocontinuousTrunc_isProp (D : DCPO.{v, u, t}) :
     IsProp (IsPseudocontinuousTrunc D) :=
-  isProp_pi fun _ ↦ PropTrunc.isProp _
+  isProp_pi fun x ↦ PropTrunc.isProp (ApproxSpace D x)
 
 theorem isPseudocontinuous_iff_trunc (D : DCPO.{v, u, t}) :
     IsPseudocontinuous D ↔ Nonempty (IsPseudocontinuousTrunc D) := by
@@ -306,23 +318,27 @@ theorem IsContinuous.isPseudocontinuous {D : DCPO.{v, u, t}} (hD : IsContinuous 
   exact PropTrunc.rec (fun C ↦ C.isPseudocontinuous) t
 
 /-- Continuity data yields `IsPseudocontinuousTrunc D` constructively. -/
+@[expose]
 def ContinuityData.isPseudocontinuousTrunc {D : DCPO.{v, u, t}} (C : ContinuityData D) :
     IsPseudocontinuousTrunc D :=
   fun x ↦ PropTrunc.mk ⟨C.approxFam x, PLift.up (C.approximates x)⟩
 
 /-- `IsContinuousTrunc D` yields `IsPseudocontinuousTrunc D` constructively. -/
+@[expose]
 def IsContinuousTrunc.isPseudocontinuousTrunc {D : DCPO.{v, u, t}}
     (t : IsContinuousTrunc D) : IsPseudocontinuousTrunc D :=
   fun x ↦ PropTrunc.elim (PropTrunc.isProp _)
     (fun C ↦ PropTrunc.mk ⟨C.approxFam x, PLift.up (C.approximates x)⟩) t
 
 /-- Type-theoretic axiom of choice on `X` for family `Y` (`Π_x ‖Y x‖ → ‖Π_x Y x‖`). -/
+@[expose]
 def TypeTheoreticChoice (X : Type u) (Y : X → Type u') : Type (max u u') :=
   ((x : X) → PropTrunc (Y x)) → PropTrunc ((x : X) → Y x)
 
 /-- Under type-theoretic choice on `D.carrier`, `IsPseudocontinuousTrunc D` implies
 `IsContinuousTrunc D` constructively (Sec. 6.2, ll. 2500–2502). -/
-def isContinuousTrunc_of_pseudocontinuousTrunc_of_choice {D : DCPO.{v, u, t}}
+@[expose]
+def isContinuousTruncOfPseudocontinuousTruncOfChoice {D : DCPO.{v, u, t}}
     (hc : TypeTheoreticChoice D.carrier (ApproxSpace D))
     (hp : IsPseudocontinuousTrunc D) : IsContinuousTrunc D :=
   hc hp
@@ -353,6 +369,7 @@ theorem isPseudocontinuous_iff_isContinuous_classical (D : DCPO.{v, u, t}) :
 
 /-- Predicate expressing that `L : D.carrier → (indQuotPoset D).carrier` is a left adjoint to
 `indSupQuotMap D : Ind_V(D)/≈ → D`. -/
+@[expose]
 def IsLeftAdjointToSupQuot (D : DCPO.{v, u, t})
     (L : D.carrier → (indQuotPoset D).carrier) : Prop :=
   IsLeftAdjointPreorder D.toPoset.toPreorder (indQuotPoset D).toPreorder L (indSupQuotMap D)
@@ -361,7 +378,7 @@ theorem isLeftAdjointToSupQuot_iff (D : DCPO.{v, u, t})
     (L : D.carrier → (indQuotPoset D).carrier) :
     IsLeftAdjointToSupQuot D L ↔
       IsLeftAdjointPreorder D.toPoset.toPreorder (indQuotPoset D).toPreorder L (indSupQuotMap D) :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
 theorem isLeftAdjointToSupQuot_iff_adj (D : DCPO.{v, u, t})
     (L : D.carrier → (indQuotPoset D).carrier) :
@@ -398,10 +415,11 @@ theorem approxSpace_to_indQuotMk_const (D : DCPO.{v, u, t}) (x : D.carrier) :
   (indQuotMk_eq_iff D p₁.1 p₂.1).mpr (approximates_mutually_exceeds p₁.2.down p₂.2.down)
 
 /-- Factored map `ψ_x : ‖A_x‖ → Ind_V(D)/≈` constructed via
-`\label{constant-map-to-set-factors-through-truncation}` and `posets_are_sets` (ll. 2571–2582). -/
+Lemma 2.1 and `posets_are_sets` (ll. 2571–2582). -/
+@[expose]
 def leftAdjointQuotAtTrunc (D : DCPO.{v, u, t}) (x : D.carrier) :
     PropTrunc (ApproxSpace D x) → (indQuotPoset D).carrier :=
-  (constant_map_to_set_factors_through_truncation
+  (constantMapToSetFactorsThroughTruncation
     (fun p : ApproxSpace D x ↦ indQuotMk p.1) (approxSpace_to_indQuotMk_const D x)).1
 
 @[simp] theorem leftAdjointQuotAtTrunc_mk (D : DCPO.{v, u, t}) (x : D.carrier)
@@ -411,7 +429,8 @@ def leftAdjointQuotAtTrunc (D : DCPO.{v, u, t}) (x : D.carrier) :
 
 /-- Constructive left adjoint `L : D → Ind_V(D)/≈` from `IsPseudocontinuousTrunc D`
 (ll. 2584–2609), using zero `Classical.choice`. -/
-def leftAdjointQuot_of_pseudocontinuousTrunc {D : DCPO.{v, u, t}}
+@[expose]
+def leftAdjointQuotOfPseudocontinuousTrunc {D : DCPO.{v, u, t}}
     (ht : IsPseudocontinuousTrunc D) :
     Σ L : D.carrier → (indQuotPoset D).carrier, PLift (IsLeftAdjointToSupQuot D L) :=
   let L : D.carrier → (indQuotPoset D).carrier := fun x ↦ leftAdjointQuotAtTrunc D x (ht x)
@@ -438,7 +457,7 @@ theorem isPseudocontinuousTrunc_iff_hasLeftAdjoint_quotient (D : DCPO.{v, u, t})
         (Σ L : D.carrier → (indQuotPoset D).carrier, PLift (IsLeftAdjointToSupQuot D L)) := by
   constructor
   · rintro ⟨ht⟩
-    exact ⟨leftAdjointQuot_of_pseudocontinuousTrunc ht⟩
+    exact ⟨leftAdjointQuotOfPseudocontinuousTrunc ht⟩
   · rintro ⟨⟨L, ⟨hL⟩⟩⟩
     refine ⟨fun x ↦ ?_⟩
     have hadj := (isLeftAdjointToSupQuot_iff_adj D L).mp hL
@@ -459,7 +478,7 @@ theorem isPseudocontinuous_iff_hasLeftAdjoint_quotient (D : DCPO.{v, u, t}) :
   constructor
   · intro hp
     rcases (isPseudocontinuous_iff_trunc D).mp hp with ⟨ht⟩
-    rcases leftAdjointQuot_of_pseudocontinuousTrunc ht with ⟨L, ⟨hL⟩⟩
+    rcases leftAdjointQuotOfPseudocontinuousTrunc ht with ⟨L, ⟨hL⟩⟩
     exact ⟨L, hL, fun _ hL' ↦ isLeftAdjointToSupQuot_unique hL' hL⟩
   · rintro ⟨L, hL, _⟩ x
     have hadj := (isLeftAdjointToSupQuot_iff_adj D L).mp hL
@@ -474,20 +493,20 @@ theorem omegaDCPO_isPseudocontinuous : IsPseudocontinuous omegaDCPO.{v}.toDCPO :
   omegaDCPO_isContinuous.isPseudocontinuous
 
 /-- The unique left adjoint to `indSupQuotMap` on `omegaDCPO.{v}` maps each `P` to
-`indQuotMk (omegaDCPO_leftAdjoint P)`. -/
+`indQuotMk (omegaDCPOLeftAdjoint P)`. -/
 theorem omegaDCPO_leftAdjointQuot_unique :
     ∃! L : omegaDCPO.{v}.toDCPO.carrier → (indQuotPoset omegaDCPO.{v}.toDCPO).carrier,
       IsLeftAdjointToSupQuot omegaDCPO.{v}.toDCPO L ∧
-        ∀ P : Omega.{v}, L P = indQuotMk (omegaDCPO_leftAdjoint.{v} P) := by
+        ∀ P : Omega.{v}, L P = indQuotMk (omegaDCPOLeftAdjoint.{v} P) := by
   let L₀ : omegaDCPO.{v}.toDCPO.carrier → (indQuotPoset omegaDCPO.{v}.toDCPO).carrier :=
-    fun P ↦ indQuotMk (omegaDCPO_leftAdjoint.{v} P)
+    fun P ↦ indQuotMk (omegaDCPOLeftAdjoint.{v} P)
   have hL₀ : IsLeftAdjointToSupQuot omegaDCPO.{v}.toDCPO L₀ := by
     refine (isLeftAdjointToSupQuot_iff_adj _ _).mpr fun P q ↦ ?_
     induction q using indQuot_ind with
     | _ β =>
-      have happrox : Approximates omegaDCPO.{v}.toDCPO P (omegaDCPO_leftAdjoint.{v} P) :=
+      have happrox : Approximates omegaDCPO.{v}.toDCPO P (omegaDCPOLeftAdjoint.{v} P) :=
         (isLeftAdjointToSup_iff_approximates _ _).mp omegaDCPO_leftAdjoint_isLeftAdjointToSup P
-      change (indQuotPoset omegaDCPO.{v}.toDCPO).Le (indQuotMk (omegaDCPO_leftAdjoint.{v} P))
+      change (indQuotPoset omegaDCPO.{v}.toDCPO).Le (indQuotMk (omegaDCPOLeftAdjoint.{v} P))
         (indQuotMk β) ↔
         omegaDCPO.{v}.toDCPO.Le P (indSupQuotMap omegaDCPO.{v}.toDCPO (indQuotMk β))
       rw [indQuotPoset_le_mk, indSupQuotMap_mk]
@@ -495,11 +514,11 @@ theorem omegaDCPO_leftAdjointQuot_unique :
   refine ⟨L₀, ⟨hL₀, fun _ ↦ rfl⟩, fun L' ⟨hL', _⟩ ↦ isLeftAdjointToSupQuot_unique hL' hL₀⟩
 
 /-- Positive contrast to `indPreorder_not_antisymmetric`: in `indQuotPoset omegaDCPO.{0}.toDCPO`,
-the mutually exceeding families `IndFam.singleton _ Omega.one` and `omegaDCPO_leftAdjoint Omega.one`
+the mutually exceeding families `IndFam.singleton _ Omega.one` and `omegaDCPOLeftAdjoint Omega.one`
 become equal (`indQuotMk α = indQuotMk β`). -/
 theorem indQuotPoset_identifies_mutually_exceeding :
     indQuotMk (D := omegaDCPO.{0}.toDCPO) (IndFam.singleton.{0} _ Omega.one.{0}) =
-      indQuotMk (D := omegaDCPO.{0}.toDCPO) (omegaDCPO_leftAdjoint.{0} Omega.one.{0}) := by
+      indQuotMk (D := omegaDCPO.{0}.toDCPO) (omegaDCPOLeftAdjoint.{0} Omega.one.{0}) := by
   refine (indQuotMk_eq_iff _ _ _).mpr ⟨fun _ ↦ ?_, fun i ↦ ?_⟩
   · exact ⟨Sum.inl (Omega.witnessOfHolds Omega.holds_one_intro),
       omegaDCPO.{0}.toDCPO.le_refl _⟩

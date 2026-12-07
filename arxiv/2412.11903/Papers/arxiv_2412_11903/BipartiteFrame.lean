@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valentin Vankov Iliev, "On the Protection
-   Against Noise for Measurement-Based Quantum Computation", arXiv:2412.11903 (v1),
+   Against Noise for Measurement-Based Quantum Computation", arXiv:2412.11903 (v2),
    https://arxiv.org/abs/2412.11903. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the two-qubit product eigenframes and commuting observables in Section 2
 (`\label{5}`) of Valentin Vankov Iliev, *On the Protection Against Noise for Measurement-Based
-Quantum Computation* (`arXiv:2412.11903v1`):
+Quantum Computation* (`arXiv:2412.11903v2`):
 
 1. The product eigenframe $u_{\mu,\eta} u_{\nu,\zeta} = \{|u_{\mu,\eta}^{(k)}
    u_{\nu,\zeta}^{(\ell)}\rangle\}_{k,\ell \in \mathbb{Z}_2}$ (`prodEigenket`), its mutual
@@ -56,7 +56,7 @@ Quantum Computation* (`arXiv:2412.11903v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2412.11903v1`, `\label{5}`):
+- `main.tex` (`arXiv:2412.11903v2`, `\label{5}`):
   - Product orthonormal frame $u_{\mu,\eta} u_{\nu,\zeta}$: `prodEigenket`,
     `inner_prodEigenket`, `repr_prodEigenket`, `sum_norm_inner_prodEigenket_sq`
   - Commuting operators $\mathcal{A}_{\mu,\eta}, \mathcal{B}_{\nu,\zeta}$ and eigenspaces

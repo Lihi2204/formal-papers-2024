@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Catalin Dima, Mariem Hammami, Youssouf
    Oualhadj, Régine Laleau, "Deciding the synthesis problem for hybrid games through
-   bisimulation", arXiv:2409.05498v1, https://arxiv.org/abs/2409.05498v1. Original paper
+   bisimulation", arXiv:2409.05498v3, https://arxiv.org/abs/2409.05498v3. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Linarith
 
 Formalizes the core definitions of Section 2 (and the subclass predicates of Sections 3–5) of
 Catalin Dima, Mariem Hammami, Youssouf Oualhadj, and Régine Laleau,
-"Deciding the synthesis problem for hybrid games through bisimulation" (`arXiv:2409.05498v1`):
+"Deciding the synthesis problem for hybrid games through bisimulation" (`arXiv:2409.05498v3`):
 
 - Simple compact rational interval constraints (`RatInterval`, `main.tex:190-195`).
 - Initialized singular games (`InitializedSingularGame`, `main.tex:205-240`) and their subclasses:

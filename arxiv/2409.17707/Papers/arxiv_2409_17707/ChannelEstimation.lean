@@ -75,35 +75,35 @@ Channels* (`arXiv:2409.17707v1`).
 
 ## Source correspondence
 
-* Section II.B (`\label{sec2b}`, denoted II.C in Sec. V), OFDM Frame and Channel Model (lines
+* Section II.B (denoted II.C in Sec. V), OFDM Frame and Channel Model (lines
   490--520): `ofdmFrameLength`, `receivedSignal`,
   `pilotCyclicMatrix`, `pilotCyclicMatrix_eq_circulant_submatrix`, `gramMatrix`, `lsEstimator`,
   `lsEstimatorOrthogonal`.
-* Section II.B (`\label{sec2b}`, denoted II.C in Sec. V), Lemma 1 (lines 524--538):
+* Section II.B (denoted II.C in Sec. V), Lemma 1 (lines 524--538):
   `avgChannelResponse`, `linearChannelTrajectory`, `linearChannelSample`,
   `avgChannelResponse_linearChannelSample`, `vecNormSq_avg_sub_linearChannelTrajectory`,
   `lemma1_midpoint_minimizes_avg_dist`, `lemma1_midpoint_minimizes_ls_dist`.
-* Section III, Equations (5)--(8): `jakesCoeffC`, `jakesAngleAlpha`,
+* Section III, Equations (12)--(14): `jakesCoeffC`, `jakesAngleAlpha`,
   `jakesSymmPhi`, `jakesContinuous`, `jakesGain`, `jakesDopplerShift`, `jakesChannel`,
   `jakesContinuous_sampled_eq`, `jakesDopplerShift_mem_Icc`.
-* Section III.A, Equations (9)--(14): `Matrix.hadamard`, `dopplerVandermonde`,
+* Section III.A, Equations (15)--(20): `Matrix.hadamard`, `dopplerVandermonde`,
   `receivedSignal_jakesChannel_eq`, `receivedSignal_jakesChannel_eq_matrix`,
   `lsEstimator_jakesChannel_eq`, `gammaVec`, `avgChannelResponse_jakesChannel_eq`,
   `lsEstimationError_jakesChannel_eq`, `lsEstimationError_eq_noise_of_unbiased_cond`.
-* Section III.A, Equations (15)--(17): `criterionCR1`, `criterionCR2`, `criterionCR3`,
+* Section III.A, Equations (21)--(23): `criterionCR1`, `criterionCR2`, `criterionCR3`,
   `criterionCR3_eq_islOAF`.
-* Appendix I, Equations (36)--(46): `pilotCyclicMatrix_gram_apply`,
+* Appendix I, Equations (42)--(52): `pilotCyclicMatrix_gram_apply`,
   `IsUnimodular.criterionCR1_eq_sum_opaaf`, `IsUnimodular.criterionCR1_eq_zero_iff_isZCZ`,
   `criterionCR2_eq_eta1_of_criterionCR1_eq_zero`, `eta1`, `eta1_matrix_apply`, `eta2`, `eta3`,
   `IsUnimodular.eta3_diag_eq_zero`, `IsUnimodular.eta3_eq_offDiag_sum`,
   `integral_sum_opaaf_eq_islOAF`.
-* Appendix II, Equations (47)--(48): `dpssChannelModel`,
+* Appendix II, Equations (53)--(54): `dpssChannelModel`,
   `dpssPilotMatrix`, `dpssChannelModel_at_pilots`, `dpss_coeff_recovery_transpose`,
   `erratum_appendix2_dpss_transpose_counterexample`.
 
 ## Formalization notes
 
-* In Appendix II, Equation (48) (`\label{equation_DPSS}`, lines 1363--1389), the paper writes the
+* In Appendix II, Equation (54) (lines 1363--1389), the paper writes the
   $B \times B$ sampled DPSS matrix $\mathbf{B}$ with $(k, j)$-entry $b_k[p_j]$ (row index $k$
   ranging over the basis functions $b_0, \ldots, b_{B-1}$ and column index $j$ ranging over the
   pilot midpoints $p_0, \ldots, p_{B-1}$) and states that the coefficient vector
@@ -111,7 +111,7 @@ Channels* (`arXiv:2409.17707v1`).
   observation vector
   $\mathbf{h}_P = [h_{\mathrm{frame}}^{(l)}[p_0], \ldots,
   h_{\mathrm{frame}}^{(l)}[p_{B-1}]]^\mathrm{T}$
-  by $\mathbf{g}^{(l)} = \mathbf{B}^{-1} \mathbf{h}_P$. However, evaluating Equation (47) at $p_j$
+  by $\mathbf{g}^{(l)} = \mathbf{B}^{-1} \mathbf{h}_P$. However, evaluating Equation (53) at $p_j$
   with zero reconstruction error yields
   $h_{\mathrm{frame}}^{(l)}[p_j] = \sum_{k=0}^{B-1} g_k^{(l)} b_k[p_j] =
   (\mathbf{B}^\mathrm{T}\mathbf{g}^{(l)})_j$ (`dpssChannelModel_at_pilots`), so the linear system is

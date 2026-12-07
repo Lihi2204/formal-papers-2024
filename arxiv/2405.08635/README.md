@@ -1,5 +1,7 @@
 # Approaches to Iterative Algorithms for Solving Nonlinear Equations with an Application in Tomographic Absorption Spectroscopy
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2405.08635v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -30,6 +32,14 @@ The mathematical developments in `arXiv:2405.08635v1` (`COT_tem-_Rev_AFP_110524.
   - `Papers.arxiv_2405_08635.boltzmannRatio_deriv_ne_double_prefactor` (`Papers/arxiv_2405_08635/Spectroscopy.lean`)
 - **Amended formalization**: `Papers.arxiv_2405_08635.deriv_boltzmannRatio_scalar`, `Papers.arxiv_2405_08635.gradient_tasTempObj`, and `Papers.arxiv_2405_08635.inner_gradient_tasTempObj` establish the exact derivative $(E_k - E_t)(f_k(\bar{x}))_j / \bar{x}_j^2$ and weighted-sum inner product, and `Papers.arxiv_2405_08635.isDescentDirection_tasTempObj` and `Papers.arxiv_2405_08635.isRatioDescentFamilyOn_boltzmannBeta` assume the strict ordering `E t < E k` for $k \neq t$.
 
+### 3. Grid boundary convention and step-length notation in Section 4.4
+
+- **Source location**: `COT_tem-_Rev_AFP_110524.tex` (`arXiv:2405.08635v1`), Eq. (4.22) (line 984) and Algorithm 4 (lines 1009–1026, 1086, 1094).
+- **Note**:
+  1. The Total Variation sum $\psi_{TV}(Z)$ in Eq. (4.22) writes forward differences $Z(i, j) - Z(i+1, j)$ and $Z(i, j) - Z(i, j+1)$ over the $n \times n$ pixel grid without specifying the boundary rule at $i = n$ or $j = n$.
+  2. Algorithm 4 initializes $\eta_x, \eta_y$ and contracts $\eta_x = \gamma\eta_x$, $\eta_y = \gamma\eta_y$ inside the backtracking loops, whereas the loop guards on lines 1015 and 1020 and experimental initializations on lines 1086 and 1094 print $\beta_x, \beta_y$.
+- **Formalization convention**: `Papers.arxiv_2405_08635.gridTV` and `Papers.arxiv_2405_08635.smoothedGridTV` (`Papers/arxiv_2405_08635/Superiorization.lean`) clamp forward indices via `Papers.arxiv_2405_08635.finClampSucc` ($\min(i + 1, n - 1)$, homogeneous Neumann boundary differences), and `Papers.arxiv_2405_08635.supPerturb`, `Papers.arxiv_2405_08635.supDpaStep`, and `Papers.arxiv_2405_08635.supDpaIter` consistently use the step-length variables $\eta_x, \eta_y$ described in Section 4.4.
+
 ## Source & Attribution
 
 - **Title**: Approaches to iterative algorithms for solving nonlinear equations with an application in tomographic absorption spectroscopy
@@ -38,7 +48,7 @@ The mathematical developments in `arXiv:2405.08635v1` (`COT_tem-_Rev_AFP_110524.
 - **Source**: https://arxiv.org/abs/2405.08635v1 (formalized version: `arXiv:2405.08635v1`, submitted May 14, 2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is provided on an "as-is" and "as-available" basis without warranties of any kind, as set forth in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv-2405.08635/` and `Papers/arxiv-2405.08635.lean`, together with this `README.md`, constitute an AI-generated formal mathematical adaptation translating the definitions, algorithms, statements, and proofs of `arXiv:2405.08635v1` into Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2405_08635/`, together with this `README.md`, constitute an AI-generated formal mathematical adaptation translating the definitions, algorithms, statements, and proofs of `arXiv:2405.08635v1` into Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -55,7 +65,6 @@ Minor statement and proof-algebra refinements needed for strict descent at non-s
 
 | Paper Section | Lean Module | Key Contents |
 |:--- |:--- |:--- |
-| Umbrella | `Papers/arxiv-2405.08635.lean` | Re-exports all paper modules and summarizes source correspondence |
 | Section 2 | `Papers/arxiv_2405_08635/FixedPoint.lean` | Problem 1, `fixedPointShiftOp`, `doubledFixedPointOp`, CFPP equivalence, CSA (Algorithm 1), alternating CFPP iteration, `IsCutter`, `diagSubspaceProj` |
 | Section 3 | `Papers/arxiv_2405_08635/DescentPairs.lean` | `nonzeroVec`, `diagLin`, `diagInvLin`, `IsDiagLinearSecond`, `IsDescentDirection`, `IsDescentPairOn`, Lemma 3.2 (`exists_sol_iff_forall_ratioOp_eq`), DPA (Algorithm 2) |
 | Sections 4.1–4.3 | `Papers/arxiv_2405_08635/Spectroscopy.lean` | Beer–Lambert law, `tasForwardOp`, nonlinear/linear TAS, NF (Algorithm 3), `boltzmannBeta`, `boltzmannRatio`, Lemmas 4.1 & 4.2, identifiability & benchmark |

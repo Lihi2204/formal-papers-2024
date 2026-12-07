@@ -1,5 +1,7 @@
 # Deconstructing the Goldilocks Zone of Neural Network Initialization (`arXiv:2402.03579v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, identities, spectral bounds, and asymptotic
 limits in Artem Vysogorets, Anna Dawid, and Julia Kempe, *Deconstructing the Goldilocks Zone of
 Neural Network Initialization* (`arXiv:2402.03579v2`, ICML 2024 / PMLR 235:49717–49732),

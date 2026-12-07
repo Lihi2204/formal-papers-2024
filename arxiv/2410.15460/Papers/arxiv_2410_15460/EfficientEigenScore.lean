@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shahrad Mohammadzadeh, Juan David Guerra,
    Marco Bonizzato, Reihaneh Rabbany, Golnoosh Farnadi, "Hallucination Detox: Sensitivity
-   Dropout (SenD) for Large Language Model Training", arXiv:2410.15460 (v1),
+   Dropout (SenD) for Large Language Model Training", arXiv:2410.15460 (v5),
    https://arxiv.org/abs/2410.15460, DOI: https://doi.org/10.18653/v1/2025.acl-long.276.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 
 Combines the Chebyshev KPM spectral approximation (`ChebyshevKPM`) and the Gaussian Hutchinson
 stochastic DOS moment estimator (`StochasticAndSenD`) to formalize Algorithm 1 (`alg:ees`) of
-Mohammadzadeh et al. (`arXiv:2410.15460v1`) end to end under standard Lean axioms:
+Mohammadzadeh et al. (`arXiv:2410.15460v5`) end to end under standard Lean axioms:
 
 1. **Deterministic & Stochastic EES estimators**: `kpmApprox` (`∑_{m=0}^M c_m d_m`),
    `eesEstimator` (`∑_{m=0}^M d̂_m c_m`), `eesLogEstimator`
@@ -65,7 +65,7 @@ Mohammadzadeh et al. (`arXiv:2410.15460v1`) end to end under standard Lean axiom
 
 Formalizes the assembled Algorithm 1 (`alg:ees`, `main.tex:272-307`), Section 3.2
 (`main.tex:339`), and Appendix B.4 (`equation:final_ees`, `main.tex:788-790`) of
-`main.tex` (`arXiv:2410.15460v1`).
+`main.tex` (`arXiv:2410.15460v5`).
 -/
 
 public section

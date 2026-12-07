@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Reiher and Sofia Zotova,
-   "Large sum-free sets in finite vector spaces I", arXiv:2408.11232 (v1),
+   "Large sum-free sets in finite vector spaces I", arXiv:2408.11232 (v2),
    https://arxiv.org/abs/2408.11232. Original paper copyright (c) 2024 Christian Reiher and
    Sofia Zotova, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ import Papers.arxiv_2408_11232.TrigEleven
 # Strict Cosine Slice Bound for Large Sum-Free Subsets of $\mathbb{F}_{11}^n$
 
 This module formalizes the $p = 11$ combinatorial-analytic cosine bound in Section 4 of Christian
-Reiher and Sofia Zotova, *Large sum-free sets in finite vector spaces I* (`arXiv:2408.11232v1`).
+Reiher and Sofia Zotova, *Large sum-free sets in finite vector spaces I* (`arXiv:2408.11232v2`).
 
 Given $n \ge 2$ and a sum-free subset
 $A = \bigsqcup_{k \in \mathbb{F}_{11}} \{k\} \times A_k \subseteq \mathbb{F}_{11}^n$ of size
@@ -59,7 +59,7 @@ $A_0, \dots, A_{10} \subseteq \mathbb{F}_{11}^{n-1}$ are empty, we establish:
 ## Source correspondence
 
 Formalizes the $p = 11$ cosine slice bound at the end of Section 4 (lines 1203--1375) of Christian
-Reiher and Sofia Zotova, *Large sum-free sets in finite vector spaces I*, `arXiv:2408.11232v1`:
+Reiher and Sofia Zotova, *Large sum-free sets in finite vector spaces I*, `arXiv:2408.11232v2`:
 
 * `\label{nvmifempty}` (Claim 4.7, lines 1223--1237):
   `ZMod.ncard_fiber_add_ncard_fiber_le_of_empty_le_two`,

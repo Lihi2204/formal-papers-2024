@@ -28,10 +28,10 @@ import TauCeti.Probability.PointProcess.Poisson.LaplaceCharacterization
 /-!
 # Empty-Configuration Generating Functional Conjecture, Likelihoods, and Intensity Bounds
 
-Formalization of Section 3.1 (`\label{conj}`, conjectural log-likelihood, partition function, score
+Formalization of Section 3.1 (Conjecture 1, conjectural log-likelihood, partition function, score
 function, hard-core MLE, likelihood ratio, Bayesian posterior, intensity decompositions, and void
 probability bounds) from Ottmar Cronie, *New density/likelihood representations for Gibbs models
-based on generating functionals of point processes*, arXiv:2406.07075v1, in Lean with standard
+based on generating functionals of point processes*, arXiv:2406.07075v1, under standard Lean
 axioms.
 
 ## Main declarations
@@ -52,6 +52,7 @@ axioms.
   `Papers.arxiv_2406_07075.hasFDerivAt_logLikelihood_of_voidExp`,
   `Papers.arxiv_2406_07075.hasDerivAt_logLikelihood_of_voidExp`,
   `Papers.arxiv_2406_07075.deriv_logLikelihood_of_voidExp`,
+  `Papers.arxiv_2406_07075.hasFDerivAt_logLikelihood_energy_of_voidExp`,
   `Papers.arxiv_2406_07075.hasDerivAt_logLikelihood_energy_of_voidExp`,
   `Papers.arxiv_2406_07075.score_mul_janossy_counterexample`,
   `Papers.arxiv_2406_07075.hardCorePapangelou`,
@@ -81,12 +82,13 @@ axioms.
 ## Source correspondence
 
 - `main.tex` §3.1 (lines 1225–1488):
-  - Conjecture 1 (`\label{conj}`, lines 1241–1255): `IsEmptyIntensityGenFun`,
+  - Conjecture 1 (lines 1241–1255): `IsEmptyIntensityGenFun`,
     `isEmptyIntensityGenFun_iff_isPoissonRandomMeasure`, `hardCore_not_isEmptyIntensityGenFun_real`.
   - Conjectural log-likelihood, partition function, score function (lines 1264–1358):
     `logLikelihood_betschJanossy_univ_of_voidExp`,
     `partitionFun_betschJanossy_univ_of_isEmptyIntensityGenFun`,
     `hasFDerivAt_logLikelihood_of_voidExp`, `hasDerivAt_logLikelihood_of_voidExp`,
+    `hasFDerivAt_logLikelihood_energy_of_voidExp`,
     `hasDerivAt_logLikelihood_energy_of_voidExp`, `score_mul_janossy_counterexample`.
   - Hard-core model and MLE (lines 1361–1388): `hardCorePapangelou`,
     `higherPapangelou_hardCore_empty`, `betschJanossy_univ_hardCore_of_voidExp`,
@@ -235,10 +237,10 @@ theorem hardCore_not_isEmptyIntensityGenFun_real :
     let lam_hc : ℝ → PointConfig ℝ → ℝ≥0∞ := fun u ω ↦
       B.indicator (fun _ ↦ (1 : ℝ≥0∞)) u *
         insertionBoltzmannFactor (hardCorePairPotential 2) 1 u ω
-    SatisfiesGeneralGNZ (volume : Measure ℝ) lam_hc hardCoreGibbsMeasure_Icc ∧
+    SatisfiesGeneralGNZ (volume : Measure ℝ) lam_hc hardCoreGibbsMeasureIcc ∧
       IsLocallyStable lam_hc 1 ∧ IsRepulsive lam_hc ∧
-      ¬ IsEmptyIntensityGenFun (volume : Measure ℝ) lam_hc hardCoreGibbsMeasure_Icc ∧
-      voidProbConfig hardCoreGibbsMeasure_Icc B ≠
+      ¬ IsEmptyIntensityGenFun (volume : Measure ℝ) lam_hc hardCoreGibbsMeasureIcc ∧
+      voidProbConfig hardCoreGibbsMeasureIcc B ≠
         expNegENNReal (∫⁻ u in B, lam_hc u PointConfig.empty ∂volume) := by
   intro B lam_hc
   have hce := hardCoreGibbsMeasure_Icc_counterexample_thmGF
@@ -532,6 +534,77 @@ theorem deriv_logLikelihood_of_voidExp {S : Type*} [PseudoMetricSpace S] [Measur
         ∫ u, q' θ₀ u ∂ν :=
   (hasDerivAt_logLikelihood_of_voidExp ν lam hcoc P q hs hV ht hpos htop hlam_diff hq_meas
     hq_aeTop hq_int hq'_meas h_bound bound_int hq_diff).deriv
+
+/-- Multivariate Fréchet-gradient energy-form score identity for real-valued energy families
+`E : Θ → PointConfig S → ℝ` on an arbitrary real normed space `Θ`: the score
+`∇_θ log j_θ(x)` equals `-∇_θ E_θ(x) + ∇_θ E_θ(∅) - ∫ ∇_θ q_θ(u) dν(u)`, whereas the
+Fréchet derivative `∇_θ j_θ(x)` carries the extra factor `j_θ(x)`. -/
+theorem hasFDerivAt_logLikelihood_energy_of_voidExp {S Θ : Type*} [PseudoMetricSpace S]
+    [MeasurableSpace S] [OpensMeasurableSpace S] [NormedAddCommGroup Θ] [NormedSpace ℝ Θ]
+    (ν : Measure S) (lam : Θ → S → PointConfig S → ℝ≥0∞)
+    (hcoc : ∀ θ u v γ, u ≠ v → u ∉ γ.pts → v ∉ γ.pts →
+      lam θ u γ * lam θ v (γ.insertPt u) = lam θ v γ * lam θ u (γ.insertPt v))
+    (P : Θ → Measure (PointConfig S)) (E : Θ → PointConfig S → ℝ) (q : Θ → S → ℝ≥0∞)
+    {θ₀ : Θ} {s : Set Θ} (hs : s ∈ 𝓝 θ₀)
+    (hV : ∀ θ ∈ s, voidProbConfig (P θ) Set.univ = expNegENNReal (∫⁻ u, q θ u ∂ν))
+    {m : ℕ} {t : Fin m → S} (ht : Function.Injective t)
+    (hE_ratio : ∀ θ ∈ s, higherPapangelou (lam θ) m t PointConfig.empty =
+      ENNReal.ofReal (Real.exp (-E θ (configOfTuple t))) /
+        ENNReal.ofReal (Real.exp (-E θ PointConfig.empty)))
+    {ex' e0' : Θ →L[ℝ] ℝ}
+    (hEx_diff : HasFDerivAt (fun θ ↦ E θ (configOfTuple t)) ex' θ₀)
+    (hE0_diff : HasFDerivAt (fun θ ↦ E θ PointConfig.empty) e0' θ₀)
+    (hq_meas : ∀ θ ∈ s, Measurable (q θ))
+    (hq_aeTop : ∀ θ ∈ s, ∀ᵐ u ∂ν, q θ u ≠ ⊤)
+    (hq_int : Integrable (fun u ↦ (q θ₀ u).toReal) ν)
+    {q' : Θ → S → Θ →L[ℝ] ℝ} (hq'_meas : AEStronglyMeasurable (q' θ₀) ν)
+    {bound : S → ℝ} (h_bound : ∀ᵐ u ∂ν, ∀ θ ∈ s, ‖q' θ u‖ ≤ bound u)
+    (bound_int : Integrable bound ν)
+    (hq_diff : ∀ᵐ u ∂ν, ∀ θ ∈ s, HasFDerivAt (fun θ' ↦ (q θ' u).toReal) (q' θ u) θ) :
+    HasFDerivAt
+      (fun θ ↦ logLikelihood (fun θ' η ↦ betschJanossy (lam θ') (P θ') Set.univ η) θ
+        (configOfTuple t))
+      (-ex' + e0' - ∫ u, q' θ₀ u ∂ν) θ₀ ∧
+    HasFDerivAt
+      (fun θ ↦ (betschJanossy (lam θ) (P θ) Set.univ (configOfTuple t)).toReal)
+      ((betschJanossy (lam θ₀) (P θ₀) Set.univ (configOfTuple t)).toReal •
+        (-ex' + e0' - ∫ u, q' θ₀ u ∂ν)) θ₀ := by
+  rcases Metric.mem_nhds_iff.mp hs with ⟨ε, hεpos, hε⟩
+  have hF_meas : ∀ᶠ θ in 𝓝 θ₀, AEStronglyMeasurable (fun u ↦ (q θ u).toReal) ν :=
+    Eventually.mono hs fun θ hθ ↦ (hq_meas θ hθ).ennreal_toReal.aestronglyMeasurable
+  have hint_diff : HasFDerivAt (fun θ ↦ ∫ u, (q θ u).toReal ∂ν) (∫ u, q' θ₀ u ∂ν) θ₀ :=
+    hasFDerivAt_integral_of_dominated_of_fderiv_le hs hF_meas hq_int hq'_meas h_bound bound_int
+      hq_diff
+  have hev : ∀ᶠ θ in 𝓝 θ₀,
+      (betschJanossy (lam θ) (P θ) Set.univ (configOfTuple t)).toReal =
+        Real.exp (-E θ (configOfTuple t) + E θ PointConfig.empty -
+          ∫ u, (q θ u).toReal ∂ν) := by
+    filter_upwards [Metric.ball_mem_nhds θ₀ hεpos] with θ hθb
+    have hθs : θ ∈ s := hε hθb
+    obtain ⟨hq_neTop, hq_eq⟩ := lintegral_toReal_eq_of_ball hεpos hε hθb (hq_meas θ hθs)
+      (hq_aeTop θ hθs) hq_int h_bound bound_int hq_diff
+    rw [betschJanossy_univ_energy_form (lam θ) (hcoc θ) (P θ) (E θ) ht (hE_ratio θ hθs),
+      hV θ hθs, ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.exp_pos _).le,
+      toReal_expNegENNReal hq_neTop, ← Real.exp_add, hq_eq]; ring_nf
+  have hexp_diff : HasFDerivAt
+      (fun θ ↦ Real.exp (-E θ (configOfTuple t) + E θ PointConfig.empty -
+        ∫ u, (q θ u).toReal ∂ν))
+      (Real.exp (-E θ₀ (configOfTuple t) + E θ₀ PointConfig.empty -
+        ∫ u, (q θ₀ u).toReal ∂ν) • (-ex' + e0' - ∫ u, q' θ₀ u ∂ν)) θ₀ :=
+    ((hEx_diff.fun_neg.fun_add hE0_diff).fun_sub hint_diff).exp
+  have hj_diff : HasFDerivAt
+      (fun θ ↦ (betschJanossy (lam θ) (P θ) Set.univ (configOfTuple t)).toReal)
+      ((betschJanossy (lam θ₀) (P θ₀) Set.univ (configOfTuple t)).toReal •
+        (-ex' + e0' - ∫ u, q' θ₀ u ∂ν)) θ₀ := by
+    rw [← hev.self_of_nhds] at hexp_diff
+    exact hexp_diff.congr_of_eventuallyEq hev
+  have hlog_ev : ∀ᶠ θ in 𝓝 θ₀,
+      logLikelihood (fun θ' η ↦ betschJanossy (lam θ') (P θ') Set.univ η) θ (configOfTuple t) =
+        -E θ (configOfTuple t) + E θ PointConfig.empty - ∫ u, (q θ u).toReal ∂ν := by
+    filter_upwards [hev] with θ hθ
+    rw [logLikelihood_def, hθ, Real.log_exp]
+  refine ⟨((hEx_diff.fun_neg.fun_add hE0_diff).fun_sub hint_diff).congr_of_eventuallyEq hlog_ev,
+    hj_diff⟩
 
 /-- Energy-form score identity for real-valued energy families `E : ℝ → PointConfig S → ℝ`:
 the score `∇_θ log j_θ(x)` equals `-∇_θ E_θ(x) + ∇_θ E_θ(∅) - ∫ ∇_θ q_θ(u) dν(u)`, whereas

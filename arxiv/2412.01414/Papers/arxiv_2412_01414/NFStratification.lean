@@ -45,7 +45,7 @@ disjoint/fresh parameter-substitution invariance of Quine stratification.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_01414
 
@@ -58,6 +58,7 @@ variable {P : Type u} {ar : P → ℕ}
 /-! ### Membership Atoms and Bound-Variable Support -/
 
 /-- Atomic membership formula $t_1 \in t_2$ over a binary membership predicate `memPred`. -/
+@[expose]
 def memAtom (memPred : P) (_hmem : ar memPred = 2) (t₁ t₂ : TFOTerm P ar) : TFOFormula P ar :=
   .pred memPred fun i ↦ if i.val = 0 then t₁ else t₂
 
@@ -113,12 +114,14 @@ theorem freeBVarsFormula_memAtom (memPred : P) (hmem : ar memPred = 2) (s₁ s�
 
 mutual
   /-- Finset of all bound variable indices (free or bound) occurring in a term. -/
+  @[expose]
   def nfAllBVarsTerm : TFOTerm P ar → Finset ℕ
     | .bvar x => {x}
     | .param _ => ∅
     | .tfo x φ => insert x (nfAllBVarsFormula φ)
 
   /-- Finset of all bound variable indices (free or bound) occurring in a formula. -/
+  @[expose]
   def nfAllBVarsFormula : TFOFormula P ar → Finset ℕ
     | .pred _ args => finUnion fun i ↦ nfAllBVarsTerm (args i)
     | .eq t₁ t₂ => nfAllBVarsTerm t₁ ∪ nfAllBVarsTerm t₂
@@ -225,6 +228,7 @@ end
 
 /-- Extensionality axiom `ExtAx`: $\forall x y (\forall z (z \in x \leftrightarrow z \in y)
 \rightarrow x = y)$ (`main.tex`, line 858). -/
+@[expose]
 def extAxFormula (memPred : P) (hmem : ar memPred = 2) : TFOFormula P ar :=
   .all 0 (.all 1 (.imp (.all 2 (.iff (memAtom memPred hmem (.bvar 2) (.bvar 0))
     (memAtom memPred hmem (.bvar 2) (.bvar 1)))) (.eq (.bvar 0) (.bvar 1))))
@@ -237,6 +241,7 @@ theorem extAxFormula_def (memPred : P) (hmem : ar memPred = 2) :
 
 /-- Term-instantiated extensionality implication $\forall z (z \in t_1 \leftrightarrow
 z \in t_2) \rightarrow t_1 = t_2$. -/
+@[expose]
 def extAxInstanceFormula (memPred : P) (hmem : ar memPred = 2)
     (t₁ t₂ : TFOTerm P ar) : TFOFormula P ar :=
   let z := freshParam (freeBVarsTerm t₁ ∪ freeBVarsTerm t₂)
@@ -253,6 +258,7 @@ theorem extAxInstanceFormula_def (memPred : P) (hmem : ar memPred = 2)
 
 /-- Leibnizian defined identity $=^L$: $t =^L t' \coloneqq \forall z (t \in z \leftrightarrow
 t' \in z)$ (`main.tex`, line 870). -/
+@[expose]
 def leibnizEqFormula (memPred : P) (hmem : ar memPred = 2)
     (t t' : TFOTerm P ar) : TFOFormula P ar :=
   let z := freshParam (freeBVarsTerm t ∪ freeBVarsTerm t')
@@ -260,6 +266,7 @@ def leibnizEqFormula (memPred : P) (hmem : ar memPred = 2)
 
 /-- Quinean defined identity $=^Q$: $t =^Q t' \coloneqq \forall z (z \in t \leftrightarrow
 z \in t')$ (`main.tex`, line 879). -/
+@[expose]
 def quineEqFormula (memPred : P) (hmem : ar memPred = 2)
     (t t' : TFOTerm P ar) : TFOFormula P ar :=
   let z := freshParam (freeBVarsTerm t ∪ freeBVarsTerm t')
@@ -275,12 +282,14 @@ theorem quineEqFormula_def (memPred : P) (hmem : ar memPred = 2)
 
 /-- Object-language Quinean identity biconditional $t = t' \leftrightarrow \forall z
 (z \in t \leftrightarrow z \in t')$. -/
+@[expose]
 def quineEqBicondFormula (memPred : P) (hmem : ar memPred = 2)
     (t t' : TFOTerm P ar) : TFOFormula P ar :=
   .iff (.eq t t') (quineEqFormula memPred hmem t t')
 
 /-- Quinean extensionality axiom `ExtAx'`: $\forall x y z (x = y \rightarrow (x \in z \rightarrow
 y \in z))$ (`main.tex`, line 887). -/
+@[expose]
 def extAxPrimeFormula (memPred : P) (hmem : ar memPred = 2) : TFOFormula P ar :=
   .all 0 (.all 1 (.all 2 (.imp (.eq (.bvar 0) (.bvar 1))
     (.imp (memAtom memPred hmem (.bvar 0) (.bvar 2))
@@ -295,12 +304,14 @@ theorem extAxPrimeFormula_def (memPred : P) (hmem : ar memPred = 2) :
 
 /-- Left-argument substitutivity instance of `ExtAx'`: $t = t' \rightarrow (t'' \in t \rightarrow
 t'' \in t')$. -/
+@[expose]
 def extAxPrimeLeftInstance (memPred : P) (hmem : ar memPred = 2)
     (t t' t'' : TFOTerm P ar) : TFOFormula P ar :=
   .imp (.eq t t') (.imp (memAtom memPred hmem t'' t) (memAtom memPred hmem t'' t'))
 
 /-- Right-argument substitutivity instance of `ExtAx'`: $t = t' \rightarrow (t \in t'' \rightarrow
 t' \in t'')$. -/
+@[expose]
 def extAxPrimeRightInstance (memPred : P) (hmem : ar memPred = 2)
     (t t' t'' : TFOTerm P ar) : TFOFormula P ar :=
   .imp (.eq t t') (.imp (memAtom memPred hmem t t'') (memAtom memPred hmem t' t''))
@@ -308,6 +319,7 @@ def extAxPrimeRightInstance (memPred : P) (hmem : ar memPred = 2)
 /-- Set-abstraction comprehension axiom `ABS`: $\forall x (x \in \{y : \varphi(y)\}
 \leftrightarrow \varphi[y/x])$ (`main.tex`, line 895), choosing `x` fresh for
 `nfAllBVarsFormula φ`. -/
+@[expose]
 def absFormula (memPred : P) (hmem : ar memPred = 2) (y : ℕ)
     (φ : TFOFormula P ar) : TFOFormula P ar :=
   let x := freshParam (nfAllBVarsFormula φ ∪ {y})
@@ -315,6 +327,7 @@ def absFormula (memPred : P) (hmem : ar memPred = 2) (y : ℕ)
 
 /-- Term-instantiated set-abstraction biconditional $t \in \{y : \varphi(y)\} \leftrightarrow
 \varphi[y/t]$. -/
+@[expose]
 def absInstanceFormula (memPred : P) (hmem : ar memPred = 2)
     (y : ℕ) (t : TFOTerm P ar) (φ : TFOFormula P ar) : TFOFormula P ar :=
   .iff (memAtom memPred hmem t (.tfo y φ)) (instBVarFormula y t φ)
@@ -365,12 +378,14 @@ theorem absFormula_param_fresh (memPred : P) (hmem : ar memPred = 2)
 
 mutual
   /-- Applies a parameter permutation `σ : Equiv.Perm ℕ` to a term. -/
+  @[expose]
   def permParamTerm (σ : Equiv.Perm ℕ) : TFOTerm P ar → TFOTerm P ar
     | .bvar x => .bvar x
     | .param a => .param (σ a)
     | .tfo x φ => .tfo x (permParamFormula σ φ)
 
   /-- Applies a parameter permutation `σ : Equiv.Perm ℕ` to a formula. -/
+  @[expose]
   def permParamFormula (σ : Equiv.Perm ℕ) : TFOFormula P ar → TFOFormula P ar
     | .pred p args => .pred p fun i ↦ permParamTerm σ (args i)
     | .eq t₁ t₂ => .eq (permParamTerm σ t₁) (permParamTerm σ t₂)
@@ -384,11 +399,13 @@ mutual
 end
 
 /-- Applies a parameter permutation `σ` to every formula in a multiset. -/
+@[expose]
 def permParamMultiset (σ : Equiv.Perm ℕ) (Γ : Multiset (TFOFormula P ar)) :
     Multiset (TFOFormula P ar) :=
   Γ.map (permParamFormula σ)
 
 /-- Applies a parameter permutation `σ` to both sides of a sequent. -/
+@[expose]
 def permParamSequent (σ : Equiv.Perm ℕ) (s : Sequent P ar) : Sequent P ar where
   ant := permParamMultiset σ s.ant
   suc := permParamMultiset σ s.suc
@@ -606,6 +623,65 @@ theorem atLeastTwoComplex_permParam (σ : Equiv.Perm ℕ) {t t' t'' : TFOTerm P 
     AtLeastTwoComplex (permParamTerm σ t) (permParamTerm σ t') (permParamTerm σ t'') := by
   simpa only [atLeastTwoComplex_def, isParamTerm_permParam] using h
 
+mutual
+  @[simp]
+  theorem permParamTerm_symm_apply (σ : Equiv.Perm ℕ) (t : TFOTerm P ar) :
+      permParamTerm σ.symm (permParamTerm σ t) = t := by
+    cases t with
+    | bvar _ => rfl
+    | param a => simp [permParamTerm]
+    | tfo x ψ => simp [permParamTerm, permParamFormula_symm_apply]
+
+  @[simp]
+  theorem permParamFormula_symm_apply (σ : Equiv.Perm ℕ) (φ : TFOFormula P ar) :
+      permParamFormula σ.symm (permParamFormula σ φ) = φ := by
+    cases φ with
+    | pred p args =>
+      simp only [permParamFormula, TFOFormula.pred.injEq, heq_eq_eq, true_and]
+      funext i; exact permParamTerm_symm_apply σ (args i)
+    | eq t₁ t₂ => simp [permParamFormula, permParamTerm_symm_apply]
+    | neg ψ => simp [permParamFormula, permParamFormula_symm_apply]
+    | and ψ₁ ψ₂ | or ψ₁ ψ₂ | imp ψ₁ ψ₂ | iff ψ₁ ψ₂ =>
+      simp [permParamFormula, permParamFormula_symm_apply]
+    | all x ψ | ex x ψ => simp [permParamFormula, permParamFormula_symm_apply]
+end
+
+theorem isOneLLAllowed_permParam_iff (σ : Equiv.Perm ℕ) (x : ℕ) (t₁ t₂ : TFOTerm P ar)
+    (φ : TFOFormula P ar) :
+    IsOneLLAllowed x (permParamTerm σ t₁) (permParamTerm σ t₂) (permParamFormula σ φ) ↔
+      IsOneLLAllowed x t₁ t₂ φ := by
+  constructor <;> rintro ⟨hatom, hparam, heq⟩ <;> refine ⟨?_, ?_, ?_⟩
+  · exact (isAtomic_permParam σ φ).mp hatom
+  · exact hparam.elim (fun h ↦ Or.inl ((isParamTerm_permParam σ t₁).mp h))
+      (fun h ↦ Or.inr ((isParamTerm_permParam σ t₂).mp h))
+  · intro s₁ s₂ hinst
+    have hsub := congrArg (permParamFormula σ) hinst
+    rw [permParamFormula_instBVarFormula] at hsub
+    exact (heq _ _ hsub).elim (fun h ↦ Or.inl ((isParamTerm_permParam σ s₁).mp h))
+      (fun h ↦ Or.inr ((isParamTerm_permParam σ s₂).mp h))
+  · exact (isAtomic_permParam σ φ).mpr hatom
+  · exact hparam.elim (fun h ↦ Or.inl ((isParamTerm_permParam σ t₁).mpr h))
+      (fun h ↦ Or.inr ((isParamTerm_permParam σ t₂).mpr h))
+  · intro s₁ s₂ hinst
+    have hinv := congrArg (permParamFormula σ.symm) hinst
+    rw [permParamFormula_instBVarFormula, permParamFormula_symm_apply,
+      permParamTerm_symm_apply] at hinv
+    rcases heq _ _ hinv with h | h
+    · left; exact (isParamTerm_permParam σ.symm s₁).mp h
+    · right; exact (isParamTerm_permParam σ.symm s₂).mp h
+
+theorem isTwoLLRestricted_permParam (σ : Equiv.Perm ℕ) (x : ℕ) (t₁ t₂ : TFOTerm P ar)
+    (φ : TFOFormula P ar) :
+    IsTwoLLRestricted x (permParamTerm σ t₁) (permParamTerm σ t₂) (permParamFormula σ φ) ↔
+      IsTwoLLRestricted x t₁ t₂ φ := by
+  constructor
+  · rintro ⟨ha, hnot⟩
+    exact ⟨(isAtomic_permParam σ φ).mp ha,
+      fun h ↦ hnot ((isOneLLAllowed_permParam_iff σ x t₁ t₂ φ).mpr h)⟩
+  · rintro ⟨ha, hnot⟩
+    exact ⟨(isAtomic_permParam σ φ).mpr ha,
+      fun h ↦ hnot ((isOneLLAllowed_permParam_iff σ x t₁ t₂ φ).mp h)⟩
+
 @[simp]
 theorem isThreeLLPair_permParam {memPred : P} {hmem : ar memPred = 2}
     (σ : Equiv.Perm ℕ) {t t' : TFOTerm P ar} {φ₁ φ₂ : TFOFormula P ar}
@@ -629,6 +705,7 @@ theorem isThreeLLPair_permParam {memPred : P} {hmem : ar memPred = 2}
 mutual
   /-- Term well-stratification at integer level `lvl` under `(bvarLvl, paramLvl)`, checking that
   every set-abstract `{x : ψ}` is stratified under `Function.update bvarLvl x (lvl - 1)`. -/
+  @[expose]
   def IsStratifiedTermAt (memPred : P) (hmem : ar memPred = 2)
       (bvarLvl paramLvl : ℕ → ℤ) : TFOTerm P ar → ℤ → Prop
     | .bvar x, lvl => bvarLvl x = lvl
@@ -638,6 +715,7 @@ mutual
 
   /-- Formula stratification under `(bvarLvl, paramLvl)` (`main.tex`, line 899), introducing a
   shadowed local level for each bound variable at `.tfo x`, `.all x`, and `.ex x`. -/
+  @[expose]
   def IsStratifiedAt (memPred : P) (hmem : ar memPred = 2)
       (bvarLvl paramLvl : ℕ → ℤ) : TFOFormula P ar → Prop
     | .pred p args => ∃ (hp : p = memPred) (l : ℤ),
@@ -690,6 +768,7 @@ theorem isStratifiedAt_neg (memPred : P) (hmem : ar memPred = 2)
 /-- Quine stratification predicate `IsStratified memPred hmem φ` (`main.tex`, line 899):
 there exist integer stratifications `bvarLvl` for bound variables and `paramLvl` for free
 parameters under which `φ` is stratified. -/
+@[expose]
 def IsStratified (memPred : P) (hmem : ar memPred = 2) (φ : TFOFormula P ar) : Prop :=
   ∃ bvarLvl paramLvl : ℕ → ℤ, IsStratifiedAt memPred hmem bvarLvl paramLvl φ
 

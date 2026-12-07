@@ -58,18 +58,18 @@ trajectory convergence whenever `c` has strictly positive coordinates.
 
 ## Source correspondence
 
-* Section 2, off-diagonal row-sum condition `\label{c}` (lines 425–429):
+* Section 2, off-diagonal row-sum condition Eq. (2.1) (lines 425–429):
   `HasPosOffDiagRowSum`, `hasPosOffDiagRowSum_of_offDiag_pos`, `not_hasPosOffDiagRowSum_fin_one`.
-* Section 2, fiber partition `\label{ss}` and unique fiber assignment (lines 438–442, 522):
+* Section 2, fiber partition Eq. (2.2) and unique fiber assignment (lines 438–442, 522):
   `disjoint_fiberSimplex`, `pairwise_disjoint_fiberSimplex`, `fiberSimplex_nonempty`,
   `fiberSimplex_nonempty_iff`, `existsUnique_mem_fiberSimplex`,
   `not_countable_stdSimplex_of_two_le`.
-* Section 2, left-stochasticity `\label{si}`, spectral modulus bound, and Markov decomposition
-  corollary (lines 488–501):
+* Section 2, left-stochasticity Lemma 4, spectral modulus bound, and Markov decomposition
+  Corollary 1 (lines 488–501):
   `fiberMatrix_mem_colStochastic`, `transpose_fiberMatrix_mem_rowStochastic`,
   `norm_le_one_of_mem_spectrum_colStochastic`, `norm_le_one_of_mem_spectrum_fiberMatrix_of_isSymm`,
   `manyLociOp_markov_decomposition`.
-* Section 2, three-loci example `\label{m3}` (lines 506–520):
+* Section 2, three-loci Example 1, Eq. (2.7) (lines 506–520):
   `exampleThreeMatrix`, `fiberMatrix_exampleThreeMatrix`,
   `fiberMatrix_exampleThreeMatrix_mem_colStochastic`, `charpoly_fiberMatrix_exampleThreeMatrix`,
   `exampleThree_eigenvalues_mem_Ico`, `exampleThree_eigenvalues_mem_Ioo`,
@@ -78,7 +78,7 @@ trajectory convergence whenever `c` has strictly positive coordinates.
 
 ## Formalization Notes
 
-* In Section 2, equation `\label{m3}` example (lines 506, 518–519), the text states that for any
+* In Section 2, Example 1, Eq. (2.7) (lines 506, 518–519), the text states that for any
   `a, b ∈ (0, 1]` and `\gamma ∈ [0, 1]` the subdominant eigenvalues `\lambda_2 = 1 - b` and
   `\lambda_3 = 1 - a + (a - b)\gamma` satisfy `0 < \lambda_2 < 1` and `0 < \lambda_3 < 1`. At the
   right endpoint `b = 1` (or `a = 1, \gamma = 0`), `\lambda_2 = 0` (respectively `\lambda_3 = 0`),
@@ -91,7 +91,7 @@ trajectory convergence whenever `c` has strictly positive coordinates.
   matching the interior reduction made explicit in lines 528–532).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_19687
 
@@ -108,11 +108,11 @@ def HasPosOffDiagRowSum {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) : Prop :=
   ∀ i : Fin m, 0 < ∑ j ∈ univ.erase i, A i j
 
 theorem hasPosOffDiagRowSum_def {m : ℕ} (A : Matrix (Fin m) (Fin m) ℝ) :
-    HasPosOffDiagRowSum A = (∀ i : Fin m, 0 < ∑ j ∈ univ.erase i, A i j) := rfl
+    HasPosOffDiagRowSum A = (∀ i : Fin m, 0 < ∑ j ∈ univ.erase i, A i j) := by rfl
 
 @[simp, grind =]
 theorem hasPosOffDiagRowSum_iff {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ} :
-    HasPosOffDiagRowSum A ↔ ∀ i : Fin m, 0 < ∑ j ∈ univ.erase i, A i j := Iff.rfl
+    HasPosOffDiagRowSum A ↔ ∀ i : Fin m, 0 < ∑ j ∈ univ.erase i, A i j := by rfl
 
 /-- For `2 ≤ m`, if every off-diagonal entry of `A` is strictly positive, then `A` satisfies
 `HasPosOffDiagRowSum A`. -/
@@ -328,7 +328,7 @@ def exampleThreeMatrix (a b : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![0, a, b], ![a, 0, b], ![b, b, 0]]
 
 theorem exampleThreeMatrix_def (a b : ℝ) :
-    exampleThreeMatrix a b = Matrix.of ![![0, a, b], ![a, 0, b], ![b, b, 0]] := rfl
+    exampleThreeMatrix a b = Matrix.of ![![0, a, b], ![a, 0, b], ![b, b, 0]] := by rfl
 
 /-- `exampleThreeMatrix a b` is symmetric for all `a, b : ℝ`. -/
 theorem isSymm_exampleThreeMatrix (a b : ℝ) : (exampleThreeMatrix a b).IsSymm := by

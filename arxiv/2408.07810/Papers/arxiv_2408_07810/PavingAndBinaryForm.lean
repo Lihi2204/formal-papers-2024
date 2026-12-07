@@ -13,9 +13,10 @@ module
 public import PaperLib.Combinatorics.Matroid.Paving
 public import PaperLib.Combinatorics.Matroid.Representable
 public import PaperLib.Combinatorics.Matroid.ShiftedDuality
-public import Papers.arxiv_2408_07810.GapAndColoopShifts
+public import Papers.arxiv_2408_07810.BlockDecomposition
 
 import PaperLib.Combinatorics.Matroid.BinaryCircuit
+import Papers.arxiv_2408_07810.GapAndColoopShifts
 import Papers.arxiv_2408_07810.ShiftedCircuits
 import Mathlib.Tactic.FinCases
 
@@ -24,33 +25,33 @@ import Mathlib.Tactic.FinCases
 
 Formalizes Section 6.2 of Ethan Partida, *Shifted and threshold matroids* (`arXiv:2408.07810v2`,
 `submission.tex`, lines 803–869), including the sharp repairs of
-`\label{lem:paving}` and `\label{lem:binary}` together with the block-count bounds feeding into
-`\label{thrm:DO}`:
+Lemma 6.4 and Lemma 6.6 together with the block-count bounds feeding into
+Theorem 6.2:
 
-1. **Rank-three shifted matroids (`\label{thrm:DO}` item 1, L817–822)**:
+1. **Rank-three shifted matroids (Theorem 6.2 item 1, L817–822)**:
    `blocks_reducedColoopShift_of_card_le_three`.
-2. **Shifted paving classification (sharp repair of `\label{lem:paving}`, L826–844)**:
+2. **Shifted paving classification (sharp repair of Lemma 6.4, L826–844)**:
    `lowerSchubertMatroid_isPaving_iff`, `lowerSchubertMatroid_isPaving_iff_of_two_le_card`, and
    `paving_implies_reducedColoopShift_le_two`.
-3. **Shifted binary classification (sharp repair of `\label{lem:binary}`, L848–869)**:
+3. **Shifted binary classification (sharp repair of Lemma 6.6, L848–869)**:
    `lowerSchubertMatroid_isBinary_iff` and `binary_implies_reducedColoopShift_le_two`.
 
 ## Source correspondence
 
-- `\label{thrm:DO}` (rank-three proposition, L817–822):
+- Theorem 6.2 (rank-three proposition, L817–822):
   `blocks_reducedColoopShift_of_card_le_three`.
-- `\label{lem:paving}` (L826–834): `lowerSchubertMatroid_isPaving_iff`,
+- Lemma 6.4 (L826–834): `lowerSchubertMatroid_isPaving_iff`,
   `lowerSchubertMatroid_isPaving_iff_of_two_le_card`.
-- `\label{prop:easy}` (L838–844): `paving_implies_reducedColoopShift_le_two`.
-- `\label{lem:binary}` (L848–863): `lowerSchubertMatroid_isBinary_iff`.
-- `\label{thrm:DO}` (binary proposition, L864–869): `binary_implies_reducedColoopShift_le_two`.
+- Proposition 6.5 (L838–844): `paving_implies_reducedColoopShift_le_two`.
+- Lemma 6.6 (L848–863): `lowerSchubertMatroid_isBinary_iff`.
+- Theorem 6.2 (binary proposition, L864–869): `binary_implies_reducedColoopShift_le_two`.
 -/
 
 public section
 
 namespace Papers.arxiv_2408_07810
 
-/-! ### Section 1: Rank-Three Shifted Block Bound (`\label{thrm:DO}`, L817–822) -/
+/-! ### Section 1: Rank-Three Shifted Block Bound (Theorem 6.2, L817–822) -/
 
 /-- If `T.card ≤ 3`, then `FlaggedWeyl.reducedColoopShift T` has at most `3` blocks, and if it has
 exactly `3` blocks then its middle block has size `1`. -/
@@ -83,7 +84,7 @@ theorem blocks_reducedColoopShift_of_card_le_three {n : ℕ} {T : Finset (Fin n)
   have hres : ((blocks T')[1]'(by omega)).card = 1 := by omega
   exact hres
 
-/-! ### Section 2: Paving Shifted Matroids (Sharp Repair of `\label{lem:paving}`) -/
+/-! ### Section 2: Paving Shifted Matroids (Sharp Repair of Lemma 6.4) -/
 
 private lemma blocks_insert_Ici {n : ℕ} [NeZero n] {ℓ m : Fin n} (hlm : ℓ < m) :
     (ℓ.val + 1 = m.val → blocks (insert ℓ (Finset.Ici m)) = [Finset.Ici ℓ]) ∧
@@ -118,7 +119,7 @@ private lemma blocks_insert_Ici {n : ℕ} [NeZero n] {ℓ m : Fin n} (hlm : ℓ 
       subst hx; have := Fin.le_def.mp hy; omega
     · ext x; simp
 
-/-- **Sharp repair of `\label{lem:paving}`**: on `Fin n` (`0 < n`), a nonempty defining basis `T`
+/-- **Sharp repair of Lemma 6.4**: on `Fin n` (`0 < n`), a nonempty defining basis `T`
 yields a paving shifted matroid `Matroid.lowerSchubertMatroid T` if and only if `T` has rank `1`
 (`T.card = 1`) or `T = insert ℓ (Finset.Ici m)` for some `ℓ < m`. -/
 theorem lowerSchubertMatroid_isPaving_iff {n : ℕ} [NeZero n] {T : Finset (Fin n)}
@@ -293,7 +294,7 @@ theorem lowerSchubertMatroid_isPaving_iff_of_two_le_card {n : ℕ} [NeZero n] {T
   rw [lowerSchubertMatroid_isPaving_iff (Finset.card_pos.mp (by omega))]
   exact ⟨fun h ↦ h.resolve_left (by omega), Or.inr⟩
 
-/-- Every paving shifted matroid (`\label{prop:easy}`, L838–844) has at most `2` blocks after
+/-- Every paving shifted matroid (Proposition 6.5, L838–844) has at most `2` blocks after
 contracting its coloops. -/
 theorem paving_implies_reducedColoopShift_le_two {n : ℕ} [NeZero n] {T : Finset (Fin n)}
     (hT : T.Nonempty) (hP : (Matroid.lowerSchubertMatroid T).IsPaving) :
@@ -313,7 +314,7 @@ theorem paving_implies_reducedColoopShift_le_two {n : ℕ} [NeZero n] {T : Finse
     · rw [length_blocks_reducedColoopShift_of_zero_mem h0]; omega
     · rw [length_blocks_reducedColoopShift_of_zero_notMem h0]; exact hblk_le
 
-/-! ### Section 3: Binary Shifted Matroids (Sharp Repair of `\label{lem:binary}`) -/
+/-! ### Section 3: Binary Shifted Matroids (Sharp Repair of Lemma 6.6) -/
 
 private lemma card_initialPrefix_eq {n : ℕ} (T : Finset (Fin n)) :
     (Finset.univ.filter fun i : Fin n ↦ i.val < T.card).card = T.card := by
@@ -969,7 +970,7 @@ private lemma not_isBinary_of_two_le_gap_filter {n : ℕ} {T : Finset (Fin n)}
       fun x ↦ (hDB_flt x).trans (Finset.card_le_card (Finset.filter_subset_filter _ hB_sub))⟩
   exact hdep.not_indep (hsd_eq ▸ hindD)
 
-/-- **Sharp repair of `\label{lem:binary}`**: on `Fin n`, a defining basis `T` yields a binary
+/-- **Sharp repair of Lemma 6.6**: on `Fin n`, a defining basis `T` yields a binary
 shifted matroid `Matroid.lowerSchubertMatroid T` if and only if `T` is an initial prefix
 `Finset.univ.filter (·.val < T.card)` or a punctured initial prefix plus tail
 `((Finset.univ.filter (·.val < T.card)).erase ℓ) ∪ {m}` with `ℓ.val < T.card ≤ m.val`. -/
@@ -987,7 +988,7 @@ theorem lowerSchubertMatroid_isBinary_iff {n : ℕ} {T : Finset (Fin n)} :
     · exact isBinary_of_initialPrefix T hinit
     · exact isBinary_of_puncturedPrefix hℓ hm hpunc
 
-/-- Every binary shifted matroid (`\label{thrm:DO}` item 3, L864–869) has at most `2` blocks after
+/-- Every binary shifted matroid (Theorem 6.2 item 3, L864–869) has at most `2` blocks after
 contracting its coloops. -/
 theorem binary_implies_reducedColoopShift_le_two {n : ℕ} [NeZero n] {T : Finset (Fin n)}
     (hT : T.Nonempty) (hB : (Matroid.lowerSchubertMatroid T).IsBinary) :

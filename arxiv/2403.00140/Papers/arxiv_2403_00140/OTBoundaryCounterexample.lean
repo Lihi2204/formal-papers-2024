@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Polina Arsenteva, Mohamed Amine Benadjaoud,
    Hervé Cardot, "Bootstrap inference for linear regression between variables that are never
-   jointly observed: application in in vivo experiments", arXiv:2403.00140 (v1),
+   jointly observed: application in in vivo experiments", arXiv:2403.00140 (v4),
    https://arxiv.org/abs/2403.00140. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module constructs a genuine-carrier counterexample demonstrating that param
 `θ₀ ∈ interior Θ` is necessary for the root-`n` asymptotic normality of optimal-transport
 estimators in `\label{prop:ot_asympt_norm}` of Polina Arsenteva, Mohamed Amine Benadjaoud, and
 Hervé Cardot, *"Bootstrap inference for linear regression between variables that are never jointly
-observed: application in in vivo experiments"*, `arXiv:2403.00140v1`, under standard Lean axioms.
+observed: application in in vivo experiments"*, `arXiv:2403.00140v4`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ observed: application in in vivo experiments"*, `arXiv:2403.00140v1`, under stan
 
 ## Source correspondence
 
-Source: `Vivo_LR_11-24.tex` (`arXiv:2403.00140v1`).
+Source: `Vivo_LR_11-24.tex` (`arXiv:2403.00140v4`).
 
 - `\label{prop:ot_asympt_norm}` (`Vivo_LR_11-24.tex:272-281, 662`):
   `exists_ot_asympt_norm_boundary_counterexample`.

@@ -1,5 +1,7 @@
 # Multi-Period Stochastic Logistic Hub Capacity Planning for Relay Transportation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the two-stage multi-period stochastic hub capacity planning and relay routing model (MSHCRP), structural schedule and multicommodity flow properties, stochastic demand/disruption laws, Kantorovich fast forward selection scenario reduction, and unconditional NP-hardness from **Xiaoyue Liu, Jingze Li, Mathieu Dahan, and Benoit Montreuil**, *Multi-Period Stochastic Logistic Hub Capacity Planning for Relay Transportation* (`arXiv:2406.16010v1`).
 
 ## Formalization Notes

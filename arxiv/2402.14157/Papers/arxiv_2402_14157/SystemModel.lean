@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tara Esmaeilbeig, Kumar Vijay Mishra,
    Mojtaba Soltanalian, "Beyond Diagonal RIS: Key to Next-Generation Integrated Sensing and
-   Communications?", arXiv:2402.14157 (v1), https://arxiv.org/abs/2402.14157. Original paper
+   Communications?", arXiv:2402.14157 (v2), https://arxiv.org/abs/2402.14157. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Algebra.Order.Floor.Ring
 # BD-RIS-Enabled ISAC System Model, Half-Vectorization, and Duplication Matrix
 
 This module formalizes the matrix vectorization, half-vectorization (`vech`), and duplication
-matrix (`D_n`) infrastructure from Section I of `arXiv:2402.14157v1`, together with the
+matrix (`D_n`) infrastructure from Section I of `arXiv:2402.14157v2`, together with the
 Beyond Diagonal Reconfigurable Intelligent Surface (BD-RIS) Integrated Sensing and
 Communications (ISAC) system model from Section II.
 
@@ -69,9 +69,9 @@ Communications (ISAC) system model from Section II.
 
 ## Formalization Notes
 
-* In Eq. (2) (`main.tex`, line 80) and Eq. (25) (`main.tex`, line 271), the discrete phase-angle
+* In Eq. (2) (`main.tex`, line 80) and Eq. (26) (`main.tex`, line 271), the discrete phase-angle
   set is written `\Pi_M = \{1, 2\pi/M, \ldots, 2\pi(M-1)/M\}`, writing the complex root of unity
-  `1 = e^{\mathrm{j}\cdot 0}` in place of the phase angle `0 = 2\pi \cdot 0 / M` used in Eq. (26)
+  `1 = e^{\mathrm{j}\cdot 0}` in place of the phase angle `0 = 2\pi \cdot 0 / M` used in Eq. (27)
   (`main.tex`, lines 278–282). We formalize both the consistent `0`-indexed set
   `discretePhaseAngles` / `discretePhaseSet` and the literal set `discretePhaseAnglesLiteral` /
   `discretePhaseSetLiteral`, proving in `zero_not_mem_discretePhaseAnglesLiteral` and
@@ -79,7 +79,7 @@ Communications (ISAC) system model from Section II.
   is excluded by the literal formula.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Kronecker
 
@@ -96,11 +96,11 @@ variable {m n R : Type*}
 def vecInv (v : n × m → R) : Matrix m n R :=
   Matrix.of fun i j ↦ v (j, i)
 
-theorem vecInv_def (v : n × m → R) : vecInv v = Matrix.of fun i j ↦ v (j, i) :=
+theorem vecInv_def (v : n × m → R) : vecInv v = Matrix.of fun i j ↦ v (j, i) := by
   rfl
 
 @[simp]
-theorem vecInv_apply (v : n × m → R) (i : m) (j : n) : vecInv v i j = v (j, i) :=
+theorem vecInv_apply (v : n × m → R) (i : m) (j : n) : vecInv v i j = v (j, i) := by
   rfl
 
 @[simp]
@@ -121,11 +121,11 @@ def vecEquiv (m n R : Type*) : Matrix m n R ≃ (n × m → R) where
   right_inv := vec_vecInv
 
 @[simp]
-theorem vecEquiv_apply (A : Matrix m n R) : vecEquiv m n R A = A.vec :=
+theorem vecEquiv_apply (A : Matrix m n R) : vecEquiv m n R A = A.vec := by
   rfl
 
 @[simp]
-theorem vecEquiv_symm_apply (v : n × m → R) : (vecEquiv m n R).symm v = vecInv v :=
+theorem vecEquiv_symm_apply (v : n × m → R) : (vecEquiv m n R).symm v = vecInv v := by
   rfl
 
 end Vectorization
@@ -192,7 +192,7 @@ def symmPair {n : ℕ} (p : Fin n × Fin n) : LowerTriIdx n :=
   if h : p.1 ≤ p.2 then ⟨p, h⟩ else ⟨(p.2, p.1), le_of_not_ge h⟩
 
 theorem symmPair_def {n : ℕ} (p : Fin n × Fin n) :
-    symmPair p = if h : p.1 ≤ p.2 then ⟨p, h⟩ else ⟨(p.2, p.1), le_of_not_ge h⟩ :=
+    symmPair p = if h : p.1 ≤ p.2 then ⟨p, h⟩ else ⟨(p.2, p.1), le_of_not_ge h⟩ := by
   rfl
 
 @[simp]
@@ -225,12 +225,12 @@ def vech {n : ℕ} {R : Type*} (A : Matrix (Fin n) (Fin n) R) : LowerTriIdx n �
   fun q ↦ A q.1.2 q.1.1
 
 theorem vech_def {n : ℕ} {R : Type*} (A : Matrix (Fin n) (Fin n) R) :
-    vech A = fun q ↦ A q.1.2 q.1.1 :=
+    vech A = fun q ↦ A q.1.2 q.1.1 := by
   rfl
 
 @[simp]
 theorem vech_apply {n : ℕ} {R : Type*} (A : Matrix (Fin n) (Fin n) R) (q : LowerTriIdx n) :
-    vech A q = A q.1.2 q.1.1 :=
+    vech A q = A q.1.2 q.1.1 := by
   rfl
 
 /-- Evaluating `vech A` at `symmPair p` for a symmetric matrix `A` yields `A.vec p`. -/
@@ -250,13 +250,13 @@ def duplicationMatrix (n : ℕ) (R : Type*) [Zero R] [One R] :
   Matrix.of fun p q ↦ if symmPair p = q then 1 else 0
 
 theorem duplicationMatrix_def (n : ℕ) (R : Type*) [Zero R] [One R] :
-    duplicationMatrix n R = Matrix.of fun p q ↦ if symmPair p = q then 1 else 0 :=
+    duplicationMatrix n R = Matrix.of fun p q ↦ if symmPair p = q then 1 else 0 := by
   rfl
 
 @[simp]
 theorem duplicationMatrix_apply (n : ℕ) (R : Type*) [Zero R] [One R]
     (p : Fin n × Fin n) (q : LowerTriIdx n) :
-    duplicationMatrix n R p q = if symmPair p = q then 1 else 0 :=
+    duplicationMatrix n R p q = if symmPair p = q then 1 else 0 := by
   rfl
 
 @[simp]
@@ -335,8 +335,9 @@ noncomputable def upaSteeringVecX (Lx : ℕ) (d waveLen θh θv : ℝ) : Fin Lx 
     (Complex.I * ((2 * Real.pi * d * (k : ℝ) / waveLen * Real.cos θh * Real.sin θv : ℝ) : ℂ))
 
 theorem upaSteeringVecX_def (Lx : ℕ) (d waveLen θh θv : ℝ) (k : Fin Lx) :
-    upaSteeringVecX Lx d waveLen θh θv k = Complex.exp
-      (Complex.I * ((2 * Real.pi * d * (k : ℝ) / waveLen * Real.cos θh * Real.sin θv : ℝ) : ℂ)) :=
+    upaSteeringVecX Lx d waveLen θh θv k =
+      Complex.exp (Complex.I *
+        ((2 * Real.pi * d * (k : ℝ) / waveLen * Real.cos θh * Real.sin θv : ℝ) : ℂ)) := by
   rfl
 
 /-- Vertical uniform planar array (UPA) steering vector `\mathbf{a}_y(\theta_h, \theta_v)` of
@@ -346,8 +347,9 @@ noncomputable def upaSteeringVecY (Ly : ℕ) (d waveLen θh θv : ℝ) : Fin Ly 
     (Complex.I * ((2 * Real.pi * d * (l : ℝ) / waveLen * Real.cos θh * Real.sin θv : ℝ) : ℂ))
 
 theorem upaSteeringVecY_def (Ly : ℕ) (d waveLen θh θv : ℝ) (l : Fin Ly) :
-    upaSteeringVecY Ly d waveLen θh θv l = Complex.exp
-      (Complex.I * ((2 * Real.pi * d * (l : ℝ) / waveLen * Real.cos θh * Real.sin θv : ℝ) : ℂ)) :=
+    upaSteeringVecY Ly d waveLen θh θv l =
+      Complex.exp (Complex.I *
+        ((2 * Real.pi * d * (l : ℝ) / waveLen * Real.cos θh * Real.sin θv : ℝ) : ℂ)) := by
   rfl
 
 /-- Two-dimensional UPA RIS steering vector `\mathbf{a}(\theta_h, \theta_v) = \mathbf{a}_x \otimes
@@ -357,7 +359,7 @@ noncomputable def upaSteeringVec (Lx Ly : ℕ) (d waveLen θh θv : ℝ) : Fin L
 
 theorem upaSteeringVec_def (Lx Ly : ℕ) (d waveLen θh θv : ℝ) (kl : Fin Lx × Fin Ly) :
     upaSteeringVec Lx Ly d waveLen θh θv kl =
-      upaSteeringVecX Lx d waveLen θh θv kl.1 * upaSteeringVecY Ly d waveLen θh θv kl.2 :=
+      upaSteeringVecX Lx d waveLen θh θv kl.1 * upaSteeringVecY Ly d waveLen θh θv kl.2 := by
   rfl
 
 /-- Every entry of the UPA RIS steering vector has unit complex modulus. -/
@@ -369,12 +371,12 @@ theorem norm_upaSteeringVec (Lx Ly : ℕ) (d waveLen θh θv : ℝ) (kl : Fin Lx
 
 /-- The continuous unimodular phase set `\mathbf{\Omega} = \{ e^{\mathrm{j}\omega} :
 \omega \in [0, 2\pi) \}`. -/
-def unitCirclePhaseSet : Set ℂ :=
+@[expose] def unitCirclePhaseSet : Set ℂ :=
   { s : ℂ | ∃ ω ∈ Set.Ico (0 : ℝ) (2 * Real.pi), s = Complex.exp (Complex.I * (ω : ℂ)) }
 
 theorem unitCirclePhaseSet_def :
     unitCirclePhaseSet =
-      { s : ℂ | ∃ ω ∈ Set.Ico (0 : ℝ) (2 * Real.pi), s = Complex.exp (Complex.I * (ω : ℂ)) } :=
+      { s : ℂ | ∃ ω ∈ Set.Ico (0 : ℝ) (2 * Real.pi), s = Complex.exp (Complex.I * (ω : ℂ)) } := by
   rfl
 
 /-- Every element of `unitCirclePhaseSet` has complex norm `1`. -/
@@ -406,21 +408,21 @@ theorem exp_I_mul_ofReal_mem_unitCirclePhaseSet (ω : ℝ) :
     rw [hEq, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
 
 /-- The `M`-ary discrete phase-angle set `\Pi_M = \{ 2\pi m / M : m \in \{0, \ldots, M-1\} \}`. -/
-def discretePhaseAngles (M : ℕ) : Set ℝ :=
+@[expose] def discretePhaseAngles (M : ℕ) : Set ℝ :=
   { ω : ℝ | ∃ m < M, ω = 2 * Real.pi * (m : ℝ) / (M : ℝ) }
 
 theorem discretePhaseAngles_def (M : ℕ) :
-    discretePhaseAngles M = { ω : ℝ | ∃ m < M, ω = 2 * Real.pi * (m : ℝ) / (M : ℝ) } :=
+    discretePhaseAngles M = { ω : ℝ | ∃ m < M, ω = 2 * Real.pi * (m : ℝ) / (M : ℝ) } := by
   rfl
 
 /-- The `M`-ary discrete complex phase alphabet `\mathbf{\Omega}_M = \{ e^{\mathrm{j}\omega} :
 \omega \in \Pi_M \}`. -/
-def discretePhaseSet (M : ℕ) : Set ℂ :=
+@[expose] def discretePhaseSet (M : ℕ) : Set ℂ :=
   { s : ℂ | ∃ ω ∈ discretePhaseAngles M, s = Complex.exp (Complex.I * (ω : ℂ)) }
 
 theorem discretePhaseSet_def (M : ℕ) :
     discretePhaseSet M =
-      { s : ℂ | ∃ ω ∈ discretePhaseAngles M, s = Complex.exp (Complex.I * (ω : ℂ)) } :=
+      { s : ℂ | ∃ ω ∈ discretePhaseAngles M, s = Complex.exp (Complex.I * (ω : ℂ)) } := by
   rfl
 
 /-- Every discrete phase in `\mathbf{\Omega}_M` lies in the continuous unimodular phase set
@@ -436,15 +438,25 @@ theorem one_mem_discretePhaseSet {M : ℕ} (hM : 0 < M) :
   refine ⟨0, ⟨0, hM, by simp⟩, by simp⟩
 
 /-- The literal angle set `{1, 2π/M, ..., 2π(M-1)/M}` written in Eq. (2) (`main.tex`, line 80) and
-Eq. (25) (`main.tex`, line 271), where `1` appears in place of the `m = 0` angle `0`. -/
+Eq. (26) (`main.tex`, line 271), where `1` appears in place of the `m = 0` angle `0`. -/
 def discretePhaseAnglesLiteral (M : ℕ) : Set ℝ :=
   { ω : ℝ | ω = 1 ∨ ∃ m : ℕ, 1 ≤ m ∧ m < M ∧ ω = 2 * Real.pi * (m : ℝ) / (M : ℝ) }
+
+theorem discretePhaseAnglesLiteral_def (M : ℕ) :
+    discretePhaseAnglesLiteral M =
+      { ω : ℝ | ω = 1 ∨ ∃ m : ℕ, 1 ≤ m ∧ m < M ∧ ω = 2 * Real.pi * (m : ℝ) / (M : ℝ) } := by
+  rfl
 
 /-- The literal discrete phase set generated by `discretePhaseAnglesLiteral M`. -/
 def discretePhaseSetLiteral (M : ℕ) : Set ℂ :=
   { s : ℂ | ∃ ω ∈ discretePhaseAnglesLiteral M, s = Complex.exp (Complex.I * (ω : ℂ)) }
 
-/-- The `m = 0` phase angle `0` used in Eq. (26) (`main.tex`, lines 278–282) does not belong to
+theorem discretePhaseSetLiteral_def (M : ℕ) :
+    discretePhaseSetLiteral M =
+      { s : ℂ | ∃ ω ∈ discretePhaseAnglesLiteral M, s = Complex.exp (Complex.I * (ω : ℂ)) } := by
+  rfl
+
+/-- The `m = 0` phase angle `0` used in Eq. (27) (`main.tex`, lines 278–282) does not belong to
 the literal angle set `discretePhaseAnglesLiteral M` of Eq. (2). -/
 theorem zero_not_mem_discretePhaseAnglesLiteral (M : ℕ) :
     (0 : ℝ) ∉ discretePhaseAnglesLiteral M := by
@@ -459,7 +471,7 @@ theorem zero_not_mem_discretePhaseAnglesLiteral (M : ℕ) :
       positivity
     linarith
 
-/-- For `M = 2`, the `m = 0` discrete phase `e^{\mathrm{j}\cdot 0} = 1` produced by Eq. (26)
+/-- For `M = 2`, the `m = 0` discrete phase `e^{\mathrm{j}\cdot 0} = 1` produced by Eq. (27)
 (`main.tex`, line 282) does not belong to `discretePhaseSetLiteral 2`. -/
 theorem one_not_mem_discretePhaseSetLiteral_two :
     (1 : ℂ) ∉ discretePhaseSetLiteral 2 := by
@@ -481,7 +493,7 @@ theorem one_not_mem_discretePhaseSetLiteral_two :
 
 /-- Predicate stating that all entries of a vector lie in the continuous unimodular phase set
 `\mathbf{\Omega}`. -/
-def IsUnimodularVec {ι : Type*} (v : ι → ℂ) : Prop :=
+@[expose] def IsUnimodularVec {ι : Type*} (v : ι → ℂ) : Prop :=
   ∀ i, v i ∈ unitCirclePhaseSet
 
 @[simp]
@@ -491,7 +503,7 @@ theorem isUnimodularVec_iff {ι : Type*} (v : ι → ℂ) :
 
 /-- Predicate stating that all entries of a vector lie in the `M`-ary quantized phase set
 `\mathbf{\Omega}_M`. -/
-def IsQuantizedVec (M : ℕ) {ι : Type*} (v : ι → ℂ) : Prop :=
+@[expose] def IsQuantizedVec (M : ℕ) {ι : Type*} (v : ι → ℂ) : Prop :=
   ∀ i, v i ∈ discretePhaseSet M
 
 @[simp]
@@ -535,7 +547,7 @@ variable {K L N : ℕ}
 /-- Hardware constraint (Eq. (1)) for a fully-connected Beyond Diagonal RIS (BD-RIS) scattering
 matrix `\mathbf{\Phi} \in \mathbb{C}^{L \times L}`: complex symmetric (`\mathbf{\Phi}^{\top} =
 \mathbf{\Phi}`) and unitary (`\mathbf{\Phi}^{\mathrm{H}}\mathbf{\Phi} = \mathbf{I}`). -/
-def IsBDRISScattering (Φ : Matrix (Fin L) (Fin L) ℂ) : Prop :=
+@[expose] def IsBDRISScattering (Φ : Matrix (Fin L) (Fin L) ℂ) : Prop :=
   Φ.IsSymm ∧ Φᴴ * Φ = 1
 
 @[simp]
@@ -545,7 +557,7 @@ theorem isBDRISScattering_iff (Φ : Matrix (Fin L) (Fin L) ℂ) :
 
 /-- Hardware constraint for a conventional Diagonal RIS (D-RIS) scattering matrix: diagonal and
 unitary (`\mathbf{\Phi}^{\mathrm{H}}\mathbf{\Phi} = \mathbf{I}`). -/
-def IsDRISScattering (Φ : Matrix (Fin L) (Fin L) ℂ) : Prop :=
+@[expose] def IsDRISScattering (Φ : Matrix (Fin L) (Fin L) ℂ) : Prop :=
   Φ.IsDiag ∧ Φᴴ * Φ = 1
 
 @[simp]
@@ -569,7 +581,7 @@ def commChannel (F : Matrix (Fin K) (Fin N) ℂ) (H : Matrix (Fin K) (Fin L) ℂ
 
 theorem commChannel_def (F : Matrix (Fin K) (Fin N) ℂ) (H : Matrix (Fin K) (Fin L) ℂ)
     (Φ : Matrix (Fin L) (Fin L) ℂ) (G : Matrix (Fin L) (Fin N) ℂ) :
-    commChannel F H Φ G = F + H * Φ * G :=
+    commChannel F H Φ G = F + H * Φ * G := by
   rfl
 
 /-- Concatenated received communications signal vector (Eq. (3)):
@@ -583,7 +595,7 @@ def commRxSignal (F : Matrix (Fin K) (Fin N) ℂ) (H : Matrix (Fin K) (Fin L) �
 theorem commRxSignal_def (F : Matrix (Fin K) (Fin N) ℂ) (H : Matrix (Fin K) (Fin L) ℂ)
     (Φ : Matrix (Fin L) (Fin L) ℂ) (G : Matrix (Fin L) (Fin N) ℂ)
     (P : Matrix (Fin N) (Fin K) ℂ) (s nc : Fin K → ℂ) :
-    commRxSignal F H Φ G P s nc = (commChannel F H Φ G * P) *ᵥ s + nc :=
+    commRxSignal F H Φ G P s nc = (commChannel F H Φ G * P) *ᵥ s + nc := by
   rfl
 
 /-- Symmetric rank-one steering outer product `\mathbf{a}\mathbf{a}^{\top} \in
@@ -591,12 +603,12 @@ theorem commRxSignal_def (F : Matrix (Fin K) (Fin N) ℂ) (H : Matrix (Fin K) (F
 def steeringOuter (a : Fin L → ℂ) : Matrix (Fin L) (Fin L) ℂ :=
   Matrix.vecMulVec a a
 
-theorem steeringOuter_def (a : Fin L → ℂ) : steeringOuter a = Matrix.vecMulVec a a :=
+theorem steeringOuter_def (a : Fin L → ℂ) : steeringOuter a = Matrix.vecMulVec a a := by
   rfl
 
 @[simp]
 theorem steeringOuter_apply (a : Fin L → ℂ) (i j : Fin L) :
-    steeringOuter a i j = a i * a j :=
+    steeringOuter a i j = a i * a j := by
   rfl
 
 /-- The steering outer product `\mathbf{a}\mathbf{a}^{\top}` is symmetric. -/
@@ -612,7 +624,7 @@ def radarRespMatrix (αT : ℂ) (G : Matrix (Fin L) (Fin N) ℂ)
 
 theorem radarRespMatrix_def (αT : ℂ) (G : Matrix (Fin L) (Fin N) ℂ)
     (Φ : Matrix (Fin L) (Fin L) ℂ) (a : Fin L → ℂ) :
-    radarRespMatrix αT G Φ a = αT • (Gᵀ * Φ * steeringOuter a * Φ * G) :=
+    radarRespMatrix αT G Φ a = αT • (Gᵀ * Φ * steeringOuter a * Φ * G) := by
   rfl
 
 /-- Stacked received radar sensing signal vector at the DFBS (Eq. (4)):
@@ -625,7 +637,7 @@ def radarRxSignal (αT : ℂ) (G : Matrix (Fin L) (Fin N) ℂ)
 theorem radarRxSignal_def (αT : ℂ) (G : Matrix (Fin L) (Fin N) ℂ)
     (Φ : Matrix (Fin L) (Fin L) ℂ) (a : Fin L → ℂ)
     (P : Matrix (Fin N) (Fin K) ℂ) (s : Fin K → ℂ) (nr : Fin N → ℂ) :
-    radarRxSignal αT G Φ a P s nr = (radarRespMatrix αT G Φ a * P) *ᵥ s + nr :=
+    radarRxSignal αT G Φ a P s nr = (radarRespMatrix αT G Φ a * P) *ᵥ s + nr := by
   rfl
 
 /-- Output SNR at the communications receivers (Eq. (5)):
@@ -640,7 +652,7 @@ theorem snrComm_def (σcSq : ℝ) (F : Matrix (Fin K) (Fin N) ℂ)
     (H : Matrix (Fin K) (Fin L) ℂ) (Φ : Matrix (Fin L) (Fin L) ℂ)
     (G : Matrix (Fin L) (Fin N) ℂ) (P : Matrix (Fin N) (Fin K) ℂ) :
     snrComm σcSq F H Φ G P =
-      (1 / σcSq) * (commChannel F H Φ G * P * Pᴴ * (commChannel F H Φ G)ᴴ).trace.re :=
+      (1 / σcSq) * (commChannel F H Φ G * P * Pᴴ * (commChannel F H Φ G)ᴴ).trace.re := by
   rfl
 
 /-- Output SNR at the DFBS radar receiver (Eq. (6)):
@@ -653,7 +665,7 @@ noncomputable def snrRadar (σrSq : ℝ) (αT : ℂ) (G : Matrix (Fin L) (Fin N)
 theorem snrRadar_def (σrSq : ℝ) (αT : ℂ) (G : Matrix (Fin L) (Fin N) ℂ)
     (Φ : Matrix (Fin L) (Fin L) ℂ) (a : Fin L → ℂ) (P : Matrix (Fin N) (Fin K) ℂ) :
     snrRadar σrSq αT G Φ a P =
-      (1 / σrSq) * (radarRespMatrix αT G Φ a * P * Pᴴ * (radarRespMatrix αT G Φ a)ᴴ).trace.re :=
+      (1 / σrSq) * (radarRespMatrix αT G Φ a * P * Pᴴ * (radarRespMatrix αT G Φ a)ᴴ).trace.re := by
   rfl
 
 /-- Weighted sum ISAC design objective `\mathrm{SNR}_T = \beta \mathrm{SNR}_r +
@@ -669,7 +681,7 @@ theorem snrTotal_def (β σcSq σrSq : ℝ) (αT : ℂ)
     (Φ : Matrix (Fin L) (Fin L) ℂ) (G : Matrix (Fin L) (Fin N) ℂ)
     (a : Fin L → ℂ) (P : Matrix (Fin N) (Fin K) ℂ) :
     snrTotal β σcSq σrSq αT F H Φ G a P =
-      β * snrRadar σrSq αT G Φ a P + (1 - β) * snrComm σcSq F H Φ G P :=
+      β * snrRadar σrSq αT G Φ a P + (1 - β) * snrComm σcSq F H Φ G P := by
   rfl
 
 /-- For any complex matrices `X` and `P`, `\mathrm{Tr}(X P P^{\mathrm{H}} X^{\mathrm{H}}) =

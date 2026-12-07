@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quentin Badolle, Ankit Gupta, Mustafa
    Khammash, "Unbiased Estimation of Second-Order Parameter Sensitivities for Stochastic
-   Reaction Networks", arXiv:2410.11471, https://arxiv.org/abs/2410.11471, DOI:
+   Reaction Networks", arXiv:2410.11471v1, https://arxiv.org/abs/2410.11471, DOI:
    https://doi.org/10.1137/24m1710097. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,8 +22,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Appendix Four-Way Split Coupling and Jump-Time Sensitivity Equivalence
 
 Formalization of the Appendix four-way split coupling construction and Step 2 of the proof of
-Theorem 3.1 from Badolle–Gupta–Khammash (`arXiv:2410.11471`,
-`main.tex`, Appendix lines 1068–1313) under standard Lean axioms:
+Theorem 2.1 from Badolle–Gupta–Khammash (`arXiv:2410.11471v1`,
+`main.tex`, Appendix A, lines 1068–1313) under standard Lean axioms:
 
 1. **Four-way split coupling (`main.tex:1068-1105`)**: `fourWayBit`,
    `ReactionNetwork.fourWayCouplingJumpMap`, `ReactionNetwork.fourWayCouplingRate`,
@@ -34,7 +34,7 @@ Theorem 3.1 from Badolle–Gupta–Khammash (`arXiv:2410.11471`,
    `ReactionNetwork.fourWayCouplingSingletonRate`,
    `ReactionNetwork.fourWayCouplingDiagTotalRate`,
    `ReactionNetwork.fourWayCouplingSingletonRate_eq_abs`, the four exclusive sign regimes of
-   `\label{eq:state_at_splitting_time}`, `ReactionNetwork.tendsto_stencil_secondDiff`,
+   Eq. (54) (`main.tex:1181-1190`), `ReactionNetwork.tendsto_stencil_secondDiff`,
    `ReactionNetwork.tendsto_fourWayCouplingSingletonRate_div_sq`,
    and `ReactionNetwork.tendsto_fourWayCouplingDiagTotalRate`.
 3. **Four-way coupled chain law and non-explosion**: `sumPopLyapunov`,
@@ -242,9 +242,9 @@ theorem fourWayCouplingDiagTotalRate_eq_sum (net : ReactionNetwork N M d) (θ : 
          net.fourWayCouplingRate θ i j ε (k, (true, false, true, false)) (fun _ ↦ x) +
          net.fourWayCouplingRate θ i j ε (k, (false, true, false, true)) (fun _ ↦ x) +
          net.fourWayCouplingSingletonRate θ i j ε k x) := by
-  rw [fourWayCouplingDiagTotalRate_def, totalJumpRate_apply, Fintype.sum_prod_type]
+  rw [fourWayCouplingDiagTotalRate_def net, totalJumpRate_apply, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [sum_bool4, fourWayCouplingSingletonRate_def]
+  rw [sum_bool4, fourWayCouplingSingletonRate_def net]
   simp only [fourWayCouplingRate, splitRateFormula]
   ring
 
@@ -281,11 +281,11 @@ theorem fourWayCouplingSingletonRate_eq_abs (net : ReactionNetwork N M d) (θ : 
           net.propensity k x (fdParamStencil θ i j ε 1)) -
         (net.propensity k x (fdParamStencil θ i j ε 2) -
           net.propensity k x (fdParamStencil θ i j ε 3))| := by
-  rw [fourWayCouplingSingletonRate_def]
+  rw [fourWayCouplingSingletonRate_def net]
   simp only [fourWayCouplingRate, splitRateFormula]
   exact singleton_sum_eq_abs _ _ _ _
 
-/-- Diagonal splitting Regime 1 (`eq:state_at_splitting_time`, case 1): when
+/-- Diagonal splitting Regime 1 (Eq. (54), case 1): when
 $\lambda_{k,1} > \lambda_{k,2}$, $\lambda_{k,3} > \lambda_{k,4}$, and
 $(\lambda_{k,1} - \lambda_{k,2}) > (\lambda_{k,3} - \lambda_{k,4})$, channel `(1,0,0,0)` is
 strictly positive, all other singleton channels vanish, and
@@ -314,7 +314,7 @@ theorem fourWayCoupling_splitting_regime_one (net : ReactionNetwork N M d) (θ :
     min_eq_right hdiff.le]
   refine ⟨by linarith, by ring, by ring, by ring, by ring⟩
 
-/-- Diagonal splitting Regime 2 (`eq:state_at_splitting_time`, case 2): when
+/-- Diagonal splitting Regime 2 (Eq. (54), case 2): when
 $\lambda_{k,1} > \lambda_{k,2}$, $\lambda_{k,3} > \lambda_{k,4}$, and
 $(\lambda_{k,1} - \lambda_{k,2}) < (\lambda_{k,3} - \lambda_{k,4})$, channel `(0,0,1,0)` is
 strictly positive, all other singleton channels vanish, and
@@ -343,7 +343,7 @@ theorem fourWayCoupling_splitting_regime_two (net : ReactionNetwork N M d) (θ :
     min_eq_left hdiff.le]
   refine ⟨by linarith, by ring, by ring, by ring, by ring⟩
 
-/-- Diagonal splitting Regime 3 (`eq:state_at_splitting_time`, case 3): when
+/-- Diagonal splitting Regime 3 (Eq. (54), case 3): when
 $\lambda_{k,1} < \lambda_{k,2}$, $\lambda_{k,3} < \lambda_{k,4}$, and
 $(\lambda_{k,1} - \lambda_{k,2}) < (\lambda_{k,3} - \lambda_{k,4})$, channel `(0,1,0,0)` is
 strictly positive, all other singleton channels vanish, and
@@ -375,7 +375,7 @@ theorem fourWayCoupling_splitting_regime_three (net : ReactionNetwork N M d) (θ
   rw [min_eq_left h12.le, min_eq_left h34.le, sub_self, sub_self, min_self, min_eq_right hneg]
   refine ⟨by linarith, by ring, by ring, by ring, by ring⟩
 
-/-- Diagonal splitting Regime 4 (`eq:state_at_splitting_time`, case 4): when
+/-- Diagonal splitting Regime 4 (Eq. (54), case 4): when
 $\lambda_{k,1} < \lambda_{k,2}$, $\lambda_{k,3} < \lambda_{k,4}$, and
 $(\lambda_{k,1} - \lambda_{k,2}) > (\lambda_{k,3} - \lambda_{k,4})$, channel `(0,0,0,1)` is
 strictly positive, all other singleton channels vanish, and
@@ -492,7 +492,7 @@ theorem tendsto_stencil_firstDiff_base (net : ReactionNetwork N M d)
       (net.propensity k x (fdParamStencil θ i j ε 2) -
         net.propensity k x (fdParamStencil θ i j ε 3)) / ε) (𝓝[≠] 0)
       (𝓝 (partialDeriv j (net.propensity k x) θ)) := by
-  rw [partialDeriv_eq_fderiv_of_contDiffOn hU hreg hθ j]
+  rw [partialDeriv_eq_fderiv_of_contDiffOn (g := net.propensity k x) hU hreg hθ j]
   have hd := hasDerivAt_iff_tendsto_slope.mp (hasDerivAt_partialDeriv_coord hU hreg hθ j)
   refine hd.congr fun ε ↦ ?_
   simp [slope_def_field, fdParamStencil_two, fdParamStencil_three]
@@ -597,7 +597,7 @@ theorem tendsto_stencil_secondDiff (net : ReactionNetwork N M d)
       (by rw [abs_mul, abs_of_nonneg hs.1.le]; nlinarith [hs.2.le, abs_nonneg ε])
       (by rw [abs_mul, abs_of_nonneg ht.1.le]; nlinarith [ht.2.le, abs_nonneg ε]))
 
-/-- Asymptotic scaling of the diagonal singleton splitting rate (`eq:numerator_expansion`,
+/-- Asymptotic scaling of the diagonal singleton splitting rate (Eq. (55),
 `main.tex:1218-1231`):
 $n_k(x, \hat{\theta}^\varepsilon) / \varepsilon^2 \to |\partial_{i,j}^2 \lambda_k(x, \theta)|$
 as $\varepsilon \to 0$. -/

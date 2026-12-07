@@ -1,5 +1,7 @@
 # Adaptive Variance Reduction for Stochastic Optimization under Weaker Assumptions (`arXiv:2406.01959v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the algorithms, variance-reduction recursions, adaptive step-size absorption bounds, convergence theorems, and concrete non-convex witnesses from Wei Jiang, Sifan Yang, Yibo Wang, and Lijun Zhang, *"Adaptive Variance Reduction for Stochastic Optimization under Weaker Assumptions"* (`arXiv:2406.01959v2`).
 
 ## Formalization Notes

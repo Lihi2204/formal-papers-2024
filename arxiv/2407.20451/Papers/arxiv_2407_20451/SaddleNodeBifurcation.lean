@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarah K. Wyse, Eric Foxall, "Opinion
    response functions are key to understanding tipping of social conventions", arXiv:2407.20451
-   (v1), https://arxiv.org/abs/2407.20451v1, DOI: https://doi.org/10.1088/1742-5468/ad86b6.
+   (v3), https://arxiv.org/abs/2407.20451v3, DOI: https://doi.org/10.1088/1742-5468/ad86b6.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ Proof of the general saddle-node bifurcation theorem for sigmoid opinion respons
 definition and classification of the critical tipping threshold `C_M^*(M)`, odd-even threshold
 doubling `C_M^*(2k) = C_M^*(2k - 1)`, large-memory convergence `lim_{M → ∞} C_M^*(M) = 1 / 2`,
 exact `M = 3` threshold `C_M^*(3) = 1 / 9`, and counterexamples for endpoint statements in
-Appendix C of Wyse and Foxall (`arXiv:2407.20451v1`).
+Appendix C of Wyse and Foxall (`arXiv:2407.20451v3`).
 
 ## Main declarations
 

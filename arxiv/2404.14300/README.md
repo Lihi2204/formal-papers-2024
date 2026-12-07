@@ -1,5 +1,7 @@
 # Linear Search for an Escaping Target with Unknown Speed (`arXiv:2404.14300`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (under standard Lean axioms: `propext`, `Classical.choice`, `Quot.sound`) of all definitions, algorithms, lemmas, and theorems in J. Coleman, D. Ivanov, E. Kranakis, D. Krizanc, and O. Morales-Ponce, *Linear Search for an Escaping Target with Unknown Speed* (`arXiv:2404.14300`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization (under standard Lean axioms: `propext`, `Classical.choice`,
 - **Title**: *Linear Search for an Escaping Target with Unknown Speed*
 - **Author(s)**: Jared Coleman, Dmitry Ivanov, Evangelos Kranakis, Danny Krizanc, Oscar Morales-Ponce
 - **Copyright**: Copyright © 2024 Jared Coleman, Dmitry Ivanov, Evangelos Kranakis, Danny Krizanc, Oscar Morales-Ponce (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.14300 (`arXiv:2404.14300`)
+- **Source**: https://arxiv.org/abs/2404.14300 (`arXiv:2404.14300v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -55,7 +55,7 @@ and the uniform ball-control stopping condition for Proposition 3.3 (`PositiveMa
 additional external hypotheses for Theorem 3.4 itself.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set TauCeti
 open scoped BigOperators NNReal Topology
@@ -68,7 +68,7 @@ section Constants
 
 /-- Dimensionless damping constant `c_3`:
 `min ((2λ - σ²) / (16 (λ + σ²))) (√((2λ - σ²) / (16 σ²)))`. -/
-noncomputable def c3Const (lam sig : ℝ) : ℝ :=
+@[expose] noncomputable def c3Const (lam sig : ℝ) : ℝ :=
   min ((2 * lam - sig ^ 2) / (16 * (lam + sig ^ 2)))
     (Real.sqrt ((2 * lam - sig ^ 2) / (16 * sig ^ 2)))
 
@@ -88,7 +88,7 @@ theorem c3Const_pos {lam sig : ℝ} (hlam : 0 < lam) (hsig : 0 < sig)
   exact lt_min h1 h2
 
 /-- Target convergence time horizon `T_ε = 2 / (2λ - σ²) * log (V(0) / ε)`. -/
-noncomputable def convergenceHorizon (lam sig V0 ε : ℝ) : ℝ :=
+@[expose] noncomputable def convergenceHorizon (lam sig V0 ε : ℝ) : ℝ :=
   2 / (2 * lam - sig ^ 2) * Real.log (V0 / ε)
 
 lemma convergenceHorizon_def (lam sig V0 ε : ℝ) :
@@ -113,7 +113,7 @@ theorem mul_exp_convergenceHorizon {lam sig V0 ε : ℝ} (hgap : sig ^ 2 < 2 * l
   rw [hexp, Real.exp_log (div_pos hε hV0), mul_div_cancel₀ ε hV0.ne']
 
 /-- Inner Laplace accuracy parameter `q_1` depending on `α` through `C1` (independent of `β`). -/
-noncomputable def innerTargetQ (eta nu c3 ε C1 EInf : ℝ) : ℝ :=
+@[expose] noncomputable def innerTargetQ (eta nu c3 ε C1 EInf : ℝ) : ℝ :=
   (1 / 2) * min ((eta * c3 * Real.sqrt ε / 2) ^ (1 / nu))
     (min ((eta * c3 * Real.sqrt ε / (4 * C1)) ^ (1 / nu)) EInf)
 
@@ -184,7 +184,7 @@ private lemma innerTargetQ_rpow_mul_le_quarter {eta nu c3 ε C1 EInf : ℝ}
     _ = c3 * Real.sqrt ε / 4 := by field_simp [heta.ne', hC1.ne']
 
 /-- Outer Laplace accuracy parameter `q_1^*` (independent of both `α` and `β`). -/
-noncomputable def outerTargetQ (etaStar nu c3 ε EInfStar : ℝ) : ℝ :=
+@[expose] noncomputable def outerTargetQ (etaStar nu c3 ε EInfStar : ℝ) : ℝ :=
   (1 / 2) * min ((etaStar * c3 * Real.sqrt ε / 4) ^ (1 / nu)) EInfStar
 
 lemma outerTargetQ_def (etaStar nu c3 ε EInfStar : ℝ) :

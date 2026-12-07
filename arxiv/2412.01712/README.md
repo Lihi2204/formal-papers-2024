@@ -1,5 +1,7 @@
 # Bisequent Calculi for Neutral Free Logic with Definite Descriptions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Andrzej Indrzejczak and Yaroslav Petrukhin, *"Bisequent Calculi for Neutral Free Logic with Definite Descriptions"* (`arXiv:2412.01712`), verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
 ## Scope & Findings
@@ -15,7 +17,7 @@ This formalization covers all definitions, syntactic derivations, lemmas (Lemmas
 - **Title**: *Bisequent Calculi for Neutral Free Logic with Definite Descriptions*
 - **Author(s)**: Andrzej Indrzejczak, Yaroslav Petrukhin
 - **Copyright**: Copyright © 2024 Andrzej Indrzejczak, Yaroslav Petrukhin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.01712 (`arXiv:2412.01712`)
+- **Source**: https://arxiv.org/abs/2412.01712 (`arXiv:2412.01712v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -62,24 +64,21 @@ This formalization covers all definitions, syntactic derivations, lemmas (Lemmas
 | Lemma 8 (`main.tex:749-760`) | `transferLeft_hp`, `transferRight_hp`, `transferLeft`, `transferRight` | Exact match: `⊢_n Γ ⇒ Δ \| φ, Π ⇒ Σ` and `⊢_n Γ ⇒ Δ, φ \| Π ⇒ Σ` | Exact match: height-preserving `(LTr)` and `(RTr)` in both `K₃` and `K₃^w` | `DerivableH`, `Derivable` | Mutual height induction across all 31 rules | `FAITHFUL` |
 | Theorem 2 (`main.tex:842-844`) | `cut_admissibility`, `eCut_admissible`, `lCut_admissible`, `lCut_admissible_shared`, `oCut_admissible`, `iCut_admissible`, `rCut_admissible`, `threeCut_admissible` | Exact match: premises of each of the six Figure 7 cut rules in both `K₃` and `K₃^w` | Exact match: admissibility of `(E-Cut)`, `(L-Cut)`, `(O-Cut)`, `(I-Cut)`, `(R-Cut)`, and `(3-Cut)` | `Derivable`, `OCut`, `ICut`, `RCut`, `ThreeCut`, `CutAt` | Genuine double induction on cut-formula complexity and derivation height | `FAITHFUL` |
 
-## Refuted Key Results
-
-- **Lemma 1 (`main.tex:258-260`, `arXiv:2412.01712`)** — Validity of Lambert's principles `(L→)` ($L^\rightarrow$) and `(L←)` ($L^\leftarrow$) in `K₃` and `K₃^w`: disproved under standard Lean axioms by `Papers.arxiv_2412_01712.not_valid_lambertImp`, `Papers.arxiv_2412_01712.not_valid_lambertConv_weak`, and `Papers.arxiv_2412_01712.not_valid_lambertConv_strong` (with non-vacuity witness `Papers.arxiv_2412_01712.nonvacuous_neutralStructure` and sharp positive counterpart `Papers.arxiv_2412_01712.valid_lambertConv_strong_of_param_free`). Downstream results not formalized (depend on refuted Lemma 1): None (all subsequent proof-theoretic lemmas and Theorem 2 are purely syntactic and formalized in full).
-- **Theorem 1 (`main.tex:570-572`, `arXiv:2412.01712`)** — Soundness of the full 31-rule bisequent calculus (`∀ B, Derivable v B → Valid v B`) in `K₃` and `K₃^w`: disproved under standard Lean axioms by `Papers.arxiv_2412_01712.not_soundness`, backed by 1-step counterexamples `Papers.arxiv_2412_01712.not_sound_idSubst`, `Papers.arxiv_2412_01712.not_sound_ddPi1`, and `Papers.arxiv_2412_01712.not_sound_ddPi2` (with non-vacuity witnesses `Papers.arxiv_2412_01712.nonvacuous_neutralStructure`, `Papers.arxiv_2412_01712.nonvacuous_derivableSound`, and sharp 28-rule soundness `Papers.arxiv_2412_01712.soundness_soundFragment`). Downstream results not formalized (depend on refuted Theorem 1): None (Lemmas 2–8 and Theorem 2 are purely syntactic and formalized in full).
-
 ## Formalization Notes
 
 1. **Lemma 1 (`main.tex:258-260`, `arXiv:2412.01712`)**: Under the paper's neutral free semantics (`main.tex:195-253`; non-vacuity witness `Papers.arxiv_2412_01712.nonvacuous_neutralStructure`), a definite description `ιx φ` with no unique denotation makes `t = ιx φ` evaluate to `½` (`unknown`). In `emptyPredStructure` (where `I(E) = {0}` and `I(P₀) = ∅`), `0 = ιx P₀(x)` has value `½` while `P₀(0)` has value `0`. Consequently:
-   - `(L→)` evaluates to `½ → 0 = ½ ≠ 1` in both `K₃` and `K₃^w` (`Papers.arxiv_2412_01712.not_valid_lambertImp`).
-   - `(L←)` evaluates to `0 → ½ = ½ ≠ 1` in `K₃^w` (`Papers.arxiv_2412_01712.not_valid_lambertConv_weak`).
+   - `(L→)` ($L^\rightarrow$) evaluates to `½ → 0 = ½ ≠ 1` in both `K₃` and `K₃^w` (`Papers.arxiv_2412_01712.not_valid_lambertImp`).
+   - `(L←)` ($L^\leftarrow$) evaluates to `0 → ½ = ½ ≠ 1` in `K₃^w` (`Papers.arxiv_2412_01712.not_valid_lambertConv_weak`).
    - When `φ` contains a non-denoting free parameter (e.g. `paramBody = R₀(x, 1)` with `1 ∉ I(E)`), `(L←)` evaluates to `½ → ½ = ½ ≠ 1` even in `K₃` (`Papers.arxiv_2412_01712.not_valid_lambertConv_strong`).
    - In the remaining case — `(L←)` in `K₃` with parameter-free `φ` (or all free parameters denoting in `I(E)`) — validity holds and is proved in `Papers.arxiv_2412_01712.evalStrong_lambertConv_of_params_mem` and `Papers.arxiv_2412_01712.valid_lambertConv_strong_of_param_free`.
+   - No downstream results in the paper depend on Lemma 1; all subsequent proof-theoretic lemmas and Theorem 2 are purely syntactic and formalized in full.
 
-2. **Theorem 1 (`main.tex:570-572`, `arXiv:2412.01712`)**: Three primitive rules of Figures 4–5 do not preserve bisequent validity (`main.tex:333-342`), refuting literal soundness (`Papers.arxiv_2412_01712.not_soundness`), because bisequents allow `½` formulas simultaneously in `Δ` and `Π`:
+2. **Theorem 1 (`main.tex:570-572`, `arXiv:2412.01712`)**: Three primitive rules of Figures 4–5 do not preserve bisequent validity (`main.tex:333-342`), refuting literal soundness (`∀ B, Derivable v B → Valid v B`) in `K₃` and `K₃^w` (`Papers.arxiv_2412_01712.not_soundness`), because bisequents allow `½` formulas simultaneously in `Δ` and `Π`:
    - `(| ⇒ =)` (`main.tex:468-471`) derives `⇒ P₀(1) | 0 = 1, P₀(0) ⇒` in 1 step from axioms, falsified on `emptyDomStructure` where all three atoms take value `½` (`Papers.arxiv_2412_01712.not_sound_idSubst`).
    - `(| ι ⇒ 1)` (`main.tex:512-514`) derives `E 0 ⇒ P₀(0) | 0 = ιx P₀(x) ⇒` in 1 step from Axiom 4, falsified on `emptyPredStructure` where `E 0 = 1`, `P₀(0) = 0`, and `0 = ιx P₀(x) = ½` (`Papers.arxiv_2412_01712.not_sound_ddPi1`).
    - `(| ι ⇒ 2)` (`main.tex:525-528`) derives `E 0, E 1 ⇒ 0 = 1 | P₀(0), 1 = ιx P₀(x) ⇒` in 1 step from Axiom 4, falsified on `twoElemTruePredStructure` where `0 = 1 = 0`, `P₀(0) = 1`, and `1 = ιx P₀(x) = ½` (`Papers.arxiv_2412_01712.not_sound_ddPi2`).
    - Omitting these three rules yields the 28-rule fragment `DerivableSound` (non-vacuity witness `Papers.arxiv_2412_01712.nonvacuous_derivableSound`), which is proved sound in both `K₃` and `K₃^w` (`Papers.arxiv_2412_01712.soundness_soundFragment`).
+   - No downstream results in the paper depend on Theorem 1; Lemmas 2–8 and Theorem 2 are purely syntactic and formalized in full.
 
 3. **Lemma 6 (`main.tex:731-733`, `arXiv:2412.01712`)**: While all four weakening rules are height-preserving admissible (`weaken_hp`) and all four contraction rules are admissible (`structural_rules_admissible`), right contraction `(⇒ C |)` is not height-preserving in `K₃`: the witness `contrB₂` is derivable at height 4 (`derivableH_contrB₂`), whereas its contraction `contrB` has no derivation of height `≤ 4` (`Papers.arxiv_2412_01712.not_hp_contrDelta`). The height loss stems from the non-height-preserving invertibility of `(⇒ ι |)` (Note 4).
 

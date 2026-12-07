@@ -28,7 +28,7 @@ sources:
     url: "https://arxiv.org/abs/2411.00905"
     source_category: "arxiv"
     arxiv: "2411.00905"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     submitted_date: "2025-05-26"
     updated_date: "2025-05-27"
     doi: "10.1016/j.physd.2025.134725"

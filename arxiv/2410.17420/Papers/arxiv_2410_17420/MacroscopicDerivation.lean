@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martina Conte, Romina Travaglini, "A
    kinetic derivation of spatial distributed models for tumor-immune system interactions",
-   arXiv:2410.17420 (v1), https://arxiv.org/abs/2410.17420, DOI:
+   arXiv:2410.17420 (v3), https://arxiv.org/abs/2410.17420, DOI:
    https://doi.org/10.1016/j.chaos.2025.116969. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 /-!
 # Macroscopic Reaction--Diffusion Derivation (Section 3 of Conte--Travaglini)
 
-Section 3 (`Manuscript.tex:303-581`, `arXiv:2410.17420v1`) of Conte--Travaglini (2024).
+Section 3 (`Manuscript.tex:303-581`, `arXiv:2410.17420v3`) of Conte--Travaglini (2024).
 
 - **Main declarations:** `matrixDiv`, `doubleDiv`, `diffusionTensor`, `firstMoment_closure_general`,
   `firstMoment_closure`, `erratum_fv_firstorder_counterexample`, `IsMacroLin1Sol`, `IsMacroLin2Sol`,

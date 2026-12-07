@@ -1,6 +1,8 @@
 # A Geometric Decomposition of Finite Games: Convergence vs. Recurrence under Exponential Weights
 
-Lean 4 formalization of Davide Legacci, Panayotis Mertikopoulos, and Bary Pradelski, *A geometric decomposition of finite games: Convergence vs. recurrence under exponential weights* (`arXiv:2405.07224v1`, May 2024).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Davide Legacci, Panayotis Mertikopoulos, and Bary Pradelski, *A geometric decomposition of finite games: Convergence vs. recurrence under exponential weights* (`arXiv:2405.07224v2`, May 2024).
 
 All definitions, lemmas, propositions, theorems, and corollaries in this formalization are proved in `namespace Papers.arxiv_2405_07224` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axioms.
 
@@ -8,7 +10,7 @@ All definitions, lemmas, propositions, theorems, and corollaries in this formali
 
 ### 1. Missing volume-density factor in the coordinate Riemannian Liouville formula (`eq:liouville-riemannian`)
 
-- **Source location**: `Appendix/App-Geometry.tex`, Theorem `th:liouville-riemannian`, equation `eq:liouville-riemannian` (lines 246–258 in `arXiv:2405.07224v1`).
+- **Source location**: `Appendix/App-Geometry.tex`, Theorem `th:liouville-riemannian`, equation `eq:liouville-riemannian` (lines 246–258 in `arXiv:2405.07224v2`).
 - **Source statement**: For a vector field $X$ on a Riemannian manifold $(M, g)$ with flow $\Phi_t$ and open set $U \subseteq M$ whose image $U_t = \Phi_t(U)$ lies in the domain of a chart $\chi$, the theorem writes
   $$\frac{d}{dt}\operatorname{vol}_g(U_t) = \int_{\chi(U_t)} \operatorname{div}_g X \, dx,$$
   where earlier (equation `eq:riemannian-volume`, line 241) the Riemannian volume is defined as $\operatorname{vol}_g(U) = \int_{\chi(U)} \sqrt{\det \tilde{g}(\tilde{x})}\, d\tilde{x}$.
@@ -25,7 +27,7 @@ All definitions, lemmas, propositions, theorems, and corollaries in this formali
 - **Title**: *A geometric decomposition of finite games: Convergence vs. recurrence under exponential weights*
 - **Author(s)**: Davide Legacci, Panayotis Mertikopoulos, Bary Pradelski
 - **Copyright**: Copyright © 2024 Davide Legacci, Panayotis Mertikopoulos, Bary Pradelski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.07224 (`arXiv:2405.07224v1`); arXiv cs.GT (2024)
+- **Source**: https://arxiv.org/abs/2405.07224 (`arXiv:2405.07224v2`); arXiv cs.GT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -33,12 +35,12 @@ All definitions, lemmas, propositions, theorems, and corollaries in this formali
 ## Scope & Notes
 
 - **Canonical carriers**: Games, payoffs, and exact potentials are built on `GameTheory.multilinearPayoff`, `GameTheory.mixedPayoff`, `GameTheory.IsMixedNashEquilibrium`, and `GameTheory.IsExactPotential` (`PaperLib.Optimization.GameTheory.{Basic,NashEquilibrium,PotentialGame}`); mixed simplices use `Convexity.StdSimplex` (`TauCeti.Analysis.Convex.StdSimplex`); KL divergence uses `TauCeti.klDiv_eq_ofReal_sum_log_singleton` (`TauCeti.InformationTheory.KullbackLeibler.Finite`); global ODE solutions and flows use `ODE.globalSolution`, `TauCeti.IsCompleteVectorField`, and `TauCeti.globalFlow` (`TauCeti.Analysis.ODE.*`, `TauCeti.Geometry.Manifold.*`); Riemannian metrics, gradients, divergence, and volume use `Bundle.ContMDiffRiemannianMetric`, `TauCeti.inducedRiemannianMetric`, `TauCeti.WithMetric`, `TauCeti.Manifold.divergence`, and `TauCeti.riemannianVolume`.
-- **Riemannian Liouville formalization note**: Literal equation `eq:liouville-riemannian` (`Appendix/App-Geometry.tex:254-256` in `arXiv:2405.07224v1`) omits the metric volume-density factor $\sqrt{\det G}$ inside the coordinate integral on the right-hand side. See `## Formalization Notes`, [`LiouvilleErratum.lean`](Papers/arxiv_2405_07224/LiouvilleErratum.lean) for the explicit 1D counterexample, and [`RiemannianLiouville.lean`](Papers/arxiv_2405_07224/RiemannianLiouville.lean) (`riemannianLiouville_withMetric`) for the amended theorem. The zero-divergence volume-preservation corollary (`eq:zero-riemannian-divergence-volume-conservation`) is unaffected.
+- **Riemannian Liouville formalization note**: Literal equation `eq:liouville-riemannian` (`Appendix/App-Geometry.tex:254-256` in `arXiv:2405.07224v2`) omits the metric volume-density factor $\sqrt{\det G}$ inside the coordinate integral on the right-hand side. See `## Formalization Notes`, [`LiouvilleErratum.lean`](Papers/arxiv_2405_07224/LiouvilleErratum.lean) for the explicit 1D counterexample, and [`RiemannianLiouville.lean`](Papers/arxiv_2405_07224/RiemannianLiouville.lean) (`riemannianLiouville_withMetric`) for the amended theorem. The zero-divergence volume-preservation corollary (`eq:zero-riemannian-divergence-volume-conservation`) is unaffected.
 - **Qualitative remarks & plots**: Every mathematical theorem, proposition, lemma, definition, and concrete algebraic example across the body and appendices is formalized. Unproved qualitative prose remarks (homeomorphism of compact convex sublevel boundaries of `energyFun` to topological spheres, Poincaré–Bendixson periodicity in effective dimension 2 or 3, and the open FTRL conjecture in Section 6), numerical trajectory plots in Figures 1–4, and the informal discussion of differentiable game mechanics (Appendix E.1) are outside scope; the $2 \times 2 \times 2$ mixture payoffs from Appendix E.2 (`pot222Payoff`, `harm222Payoff`, `mix222Payoff`) are formalized and verified.
 
 ## Section-to-Module Mapping
 
-| Paper Location (`arXiv:2405.07224v1`) | Mathematical Content | Module(s) & Key Declarations |
+| Paper Location (`arXiv:2405.07224v2`) | Mathematical Content | Module(s) & Key Declarations |
 |---|---|---|
 | Section 2 (`Body/Prelims.tex`), `eq:payv-mixed`, `eq:pay-lin`, `eq:Nash`, `eq:strat-equiv` | Mixed strategy space $\mathcal{X}$, multilinear payoffs, payoff field, Nash equilibrium, strategic equivalence | [`Defs.lean`](Papers/arxiv_2405_07224/Defs.lean), [`Payoffs.lean`](Papers/arxiv_2405_07224/Payoffs.lean) (`isMixedNashEquilibrium_iff_payoffField`, `IsStrategicallyEquivalent`) |
 | Section 2.2 (`Body/Prelims.tex`), `eq:pot`, `eq:pot-diff`, `eq:harm`, `eq:Candogan` | Exact potential games, differential characterization, harmonic games, Candogan et al. strategic decomposition & uniqueness | [`Payoffs.lean`](Papers/arxiv_2405_07224/Payoffs.lean) (`isExactPotential_iff_differential`, `IsHarmonicGame`), [`Decomposition.lean`](Papers/arxiv_2405_07224/Decomposition.lean) (`candoganDecomposition`, `candogan_unique_up_to_strategicEquivalence`) |

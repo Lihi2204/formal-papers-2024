@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saori Morimoto, Makoto Katori, Tomoyuki
    Shirai, "Generalized Eigenspaces and Pseudospectra of Nonnormal and Defective Matrix-Valued
-   Dynamical Systems", arXiv:2411.06472 (v1), https://arxiv.org/abs/2411.06472. Original paper
+   Dynamical Systems", arXiv:2411.06472 (v3), https://arxiv.org/abs/2411.06472. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Remark 3.4 (`thm:remark3_2`, `eq:v0_ell2`), Appendix A (`sec:general`,
 `thm:wsol`, `eq:solw`, `thm:v_corr`, `eq:Appendix_w`, `eq:example`), and Appendix B (`sec:b0`,
-`eq:w0_eigenvector2`, `eq:tkappa0_b0`) of `arXiv:2411.06472v1` (`MKS_KIAS_2024_e3a_submit.tex`),
+`eq:w0_eigenvector2`, `eq:tkappa0_b0`) of `arXiv:2411.06472v3` (`MKS_KIAS_2024_e3a_submit.tex`),
 including counterexamples to literal source discrepancies. All proofs use standard Lean axioms.
 -/
 

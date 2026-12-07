@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Chenyi Li, Ziyu Wang, Wanyi He, Yuxuan Wu, Shengyang Xu, and Zaiwen Wen, "Formalization of
 Complexity Analysis of the First-order Algorithms for Convex Optimization", arXiv:2403.11437,
-https://arxiv.org/abs/2403.11437v1. Original paper copyright (c) 2024 the authors, licensed under
+https://arxiv.org/abs/2403.11437v3. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ import Mathlib.Analysis.LocallyConvex.Separation
 # Subgradients and Proximal Operators on Hilbert Spaces
 
 This module formalizes the foundational smooth and nonsmooth convex-analytic primitives for
-first-order optimization on real normed and Hilbert spaces from `arXiv:2403.11437v1`:
+first-order optimization on real normed and Hilbert spaces from `arXiv:2403.11437v3`:
 
 1. **Fréchet derivative and Hilbert gradient limit-quotient characterizations**: equivalence of
    `HasFDerivAt`, `HasFDerivWithinAt` on open sets, `HasGradientAt`, and `HasGradientWithinAt` on

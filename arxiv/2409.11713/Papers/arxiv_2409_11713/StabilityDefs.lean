@@ -13,6 +13,7 @@ module
 public import PaperLib.Analysis.ODE.ConverseQuadraticLyapunov
 public import PaperLib.Analysis.ODE.PredefinedTimeStability.Basic
 public import PaperLib.Optimization.Control.FixedTimeControl.Comparison
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -23,11 +24,11 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Formalization of Section 2 of Ozaslan and Jovanović (`arXiv:2409.11713`):
 
 1. **Global exponential stability and quadratic Lyapunov characterization** (`IsGloballyExpStable`,
-   `IsQuadraticLyapunov`, `lemma_exp` corresponding to equations `(1)`–`(3)` and Lemma 1).
+   `IsQuadraticLyapunov`, `lemma_exp` corresponding to equations `(2)`–`(4)` and Lemma 1).
 2. **Global finite-time stability and Lyapunov upper bound** (`IsGloballyFiniteTimeStable`,
-   `lemma_fin` corresponding to equations `(4)`–`(5)` and Lemma 2).
+   `lemma_fin` corresponding to equations `(5)`–`(6)` and Lemma 2).
 3. **Global fixed-time stability and strict uniform settling-time upper bound**
-   (`IsGloballyFixedTimeStable`, `lemma_fxd` corresponding to equations `(6)`–`(7)` and Lemma 3).
+   (`IsGloballyFixedTimeStable`, `lemma_fxd` corresponding to equations `(7)`–`(8)` and Lemma 3).
 -/
 
 public section
@@ -35,15 +36,11 @@ public section
 open Filter MeasureTheory Metric Set Topology
 open scoped NNReal
 
-namespace ODE
+namespace Papers.arxiv_2409_11713
 
 /-- Real-valued settling time wrapper around `PaperLib.ODE.settlingTime`. -/
 @[expose] noncomputable def settlingTime {E : Type*} [Zero E] (x : ℝ → E) (t₀ : ℝ) : ℝ :=
   (PaperLib.ODE.settlingTime x t₀).toReal
-
-end ODE
-
-namespace Papers.arxiv_2409_11713
 
 /-! ### 1. Exponential Stability (Section 2.1, Lemma 1) -/
 
@@ -51,30 +48,38 @@ section ExponentialStability
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- **Global exponential stability** of the origin for $\dot{x} = F(x)$ (equation `(2)`): there
+/-- **Global exponential stability** of the origin for $\dot{x} = F(x)$ (equation `(3)`): there
 exist $M > 0$ and $\rho > 0$ independent of $x(0)$ such that every global
 forward trajectory $x$ satisfies $\|x(t)\| \le M \mathrm{e}^{-\rho t}\|x(0)\|$ for all $t \ge 0$. -/
-def IsGloballyExpStable (F : H → H) : Prop :=
+@[expose] def IsGloballyExpStable (F : H → H) : Prop :=
   ∃ (M ρ : ℝ), 0 < M ∧ 0 < ρ ∧
     ∀ x : ℝ → H, ODE.IsGlobalForwardODESol F Set.univ (x 0) x →
       ∀ t ≥ (0 : ℝ), ‖x t‖ ≤ M * Real.exp (-ρ * t) * ‖x 0‖
 
+omit [CompleteSpace H] in
+theorem isGloballyExpStable_iff (F : H → H) :
+    IsGloballyExpStable F ↔
+      ∃ (M ρ : ℝ), 0 < M ∧ 0 < ρ ∧
+        ∀ x : ℝ → H, ODE.IsGlobalForwardODESol F Set.univ (x 0) x →
+          ∀ t ≥ (0 : ℝ), ‖x t‖ ≤ M * Real.exp (-ρ * t) * ‖x 0‖ :=
+  Iff.rfl
+
 /-- **Quadratic Lyapunov certificate** $(k_1, k_2, k_3)$ for global exponential stability of
-$\dot{x} = F(x)$ (equation `(3)`). -/
+$\dot{x} = F(x)$ (equation `(4)`). -/
 @[expose] def IsQuadraticLyapunov (F : H → H) (V : H → ℝ) (k₁ k₂ k₃ : ℝ) : Prop :=
   ContDiff ℝ 1 V ∧ 0 < k₁ ∧ 0 < k₂ ∧ 0 < k₃ ∧ V 0 = 0 ∧
     (∀ x : H, k₁ * ‖x‖ ^ 2 ≤ V x ∧ V x ≤ k₂ * ‖x‖ ^ 2) ∧
     (∀ x : H, fderiv ℝ V x (F x) ≤ -k₃ * ‖x‖ ^ 2)
 
 omit [CompleteSpace H] in
-@[simp] theorem isQuadraticLyapunov_iff (F : H → H) (V : H → ℝ) (k₁ k₂ k₃ : ℝ) :
+theorem isQuadraticLyapunov_iff (F : H → H) (V : H → ℝ) (k₁ k₂ k₃ : ℝ) :
     IsQuadraticLyapunov F V k₁ k₂ k₃ ↔
       ContDiff ℝ 1 V ∧ 0 < k₁ ∧ 0 < k₂ ∧ 0 < k₃ ∧ V 0 = 0 ∧
         (∀ x : H, k₁ * ‖x‖ ^ 2 ≤ V x ∧ V x ≤ k₂ * ‖x‖ ^ 2) ∧
         (∀ x : H, fderiv ℝ V x (F x) ≤ -k₃ * ‖x‖ ^ 2) :=
   Iff.rfl
 
-/-- **Lemma 1** (`\label{lemma.exp}`, Thm. 3.11 of Haddad–Chellaboina 2008): for a globally
+/-- **Lemma 1** (Section 2.1, Thm. 3.11 of Haddad–Chellaboina 2008): for a globally
 Lipschitz $C^1$ vector field $F$ with $F(0) = 0$, the origin is globally exponentially stable if and
 only if there exist a $C^1$ Lyapunov function $V$ and constants $k_1, k_2, k_3 > 0$ satisfying
 `IsQuadraticLyapunov F V k₁ k₂ k₃`. -/
@@ -90,6 +95,49 @@ theorem lemma_exp {F : H → H} {K : ℝ≥0} (hLip : LipschitzWith K F) (hF1 : 
     obtain ⟨M, hM, ρ, hρ, hbound⟩ := h.mpr ⟨V, k₁, k₂, k₃, hlyap⟩
     exact ⟨M, ρ, hM, hρ, hbound⟩
 
+omit [CompleteSpace H] in
+/-- **Sufficient quadratic Lyapunov condition for global exponential stability**: any vector field
+$F$ (without requiring $C^1$ regularity or Lipschitz continuity) admitting a quadratic Lyapunov
+certificate `IsQuadraticLyapunov F V k₁ k₂ k₃` is globally exponentially stable. -/
+theorem isGloballyExpStable_of_quadraticLyapunov {F : H → H} {V : H → ℝ} {k₁ k₂ k₃ : ℝ}
+    (hlyap : IsQuadraticLyapunov F V k₁ k₂ k₃) :
+    IsGloballyExpStable F := by
+  rw [isQuadraticLyapunov_iff] at hlyap
+  obtain ⟨hV_cd, hk₁, hk₂, hk₃, _, hquad, hdec⟩ := hlyap
+  refine ⟨Real.sqrt (k₂ / k₁), k₃ / (2 * k₂), by positivity, by positivity, fun x hx t ht ↦ ?_⟩
+  have hV_exp : V (x t) ≤ V (x 0) * Real.exp (-(k₃ / k₂) * (t - 0)) := by
+    refine ODE.le_mul_exp_of_hasDerivWithinAt_le_neg_mul
+      (hV_cd.continuous.comp_continuousOn hx.continuousOn)
+      (fun s hs ↦ ((hV_cd.differentiable one_ne_zero (x s)).hasFDerivAt.comp_hasDerivWithinAt s
+        (hx.hasDerivWithinAt hs)).mono (Ici_subset_Ici.mpr hs))
+      (fun s hs ↦ ?_) ht
+    have h1 := hdec (x s)
+    have h2 : V (x s) ≤ k₂ * ‖x s‖ ^ 2 := (hquad (x s)).2
+    have h3 : -k₃ * ‖x s‖ ^ 2 ≤ -(k₃ / k₂) * V (x s) := by
+      have hk : k₃ * V (x s) ≤ k₃ * (k₂ * ‖x s‖ ^ 2) := mul_le_mul_of_nonneg_left h2 hk₃.le
+      rw [neg_mul, neg_mul, neg_le_neg_iff, div_mul_eq_mul_div, div_le_iff₀ hk₂]
+      linarith
+    exact h1.trans h3
+  rw [sub_zero] at hV_exp
+  have hsq : ‖x t‖ ^ 2 ≤ (k₂ / k₁) * Real.exp (-(k₃ / k₂) * t) * ‖x 0‖ ^ 2 := by
+    have hlo : k₁ * ‖x t‖ ^ 2 ≤ V (x t) := (hquad (x t)).1
+    have hhi : V (x 0) ≤ k₂ * ‖x 0‖ ^ 2 := (hquad (x 0)).2
+    have hchain : k₁ * ‖x t‖ ^ 2 ≤ k₂ * Real.exp (-(k₃ / k₂) * t) * ‖x 0‖ ^ 2 := by
+      have he := mul_le_mul_of_nonneg_right hhi (Real.exp_pos (-(k₃ / k₂) * t)).le
+      nlinarith
+    calc ‖x t‖ ^ 2 = (k₁ * ‖x t‖ ^ 2) / k₁ := by field_simp [hk₁.ne']
+      _ ≤ (k₂ * Real.exp (-(k₃ / k₂) * t) * ‖x 0‖ ^ 2) / k₁ :=
+          div_le_div_of_nonneg_right hchain hk₁.le
+      _ = (k₂ / k₁) * Real.exp (-(k₃ / k₂) * t) * ‖x 0‖ ^ 2 := by ring
+  have hsqrt := Real.sqrt_le_sqrt hsq
+  rw [Real.sqrt_sq (norm_nonneg _), Real.sqrt_mul (by positivity),
+    Real.sqrt_mul (div_nonneg hk₂.le hk₁.le), Real.sqrt_sq (norm_nonneg _)] at hsqrt
+  have hexp_half : Real.sqrt (Real.exp (-(k₃ / k₂) * t)) = Real.exp (-(k₃ / (2 * k₂)) * t) := by
+    rw [Real.sqrt_eq_iff_eq_sq (Real.exp_pos _).le (Real.exp_pos _).le, ← Real.exp_nat_mul]
+    congr 1
+    ring
+  rwa [hexp_half] at hsqrt
+
 end ExponentialStability
 
 /-! ### 2. Finite-Time Stability (Section 2.2, Lemma 2) -/
@@ -100,23 +148,30 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
 
 /-- **Global finite-time stability** of the origin for $\dot{x} = F(x)$ (Section 2.2): the origin
 is Lyapunov stable and every global forward trajectory $x$ reaches $0$ in finite time. -/
-def IsGloballyFiniteTimeStable (F : E → E) : Prop :=
+@[expose] def IsGloballyFiniteTimeStable (F : E → E) : Prop :=
   ODE.IsLyapunovStableOn F Set.univ 0 ∧
     ∀ x : ℝ → E, ODE.IsGlobalForwardODESol F Set.univ (x 0) x → ∃ T ≥ (0 : ℝ), x T = 0
 
-private lemma settlingTime_le_of_forall_ge_eq_zero {F_E : Type*} [TopologicalSpace F_E] [Zero F_E]
+omit [ProperSpace E] in
+theorem isGloballyFiniteTimeStable_iff (F : E → E) :
+    IsGloballyFiniteTimeStable F ↔
+      ODE.IsLyapunovStableOn F Set.univ 0 ∧
+        ∀ x : ℝ → E, ODE.IsGlobalForwardODESol F Set.univ (x 0) x → ∃ T ≥ (0 : ℝ), x T = 0 :=
+  Iff.rfl
+
+private lemma settlingTime_le_of_forall_ge_eq_zero {F_E : Type*} [Zero F_E]
     {x : ℝ → F_E} {T₀ : ℝ} (hT₀ : 0 ≤ T₀) (hzero : ∀ t ≥ T₀, x t = 0) :
-    ODE.settlingTime x 0 ≤ T₀ := by
+    settlingTime x 0 ≤ T₀ := by
   have hle : PaperLib.ODE.settlingTime x 0 ≤ ENNReal.ofReal T₀ := by
     simpa only [sub_zero] using
       PaperLib.ODE.settlingTime_le_of_forall_ge_eq_zero (x := x) (t₀ := 0) (ξ := T₀) hT₀ hzero
   exact ENNReal.toReal_le_of_le_ofReal hT₀ hle
 
-/-- **Lemma 2** (`\label{lemma.fin}`, Thm. 4.2 of Bhat–Bernstein 2000): if $V$ is continuous,
+/-- **Lemma 2** (Section 2.2, Thm. 4.2 of Bhat–Bernstein 2000): if $V$ is continuous,
 globally positive definite, radially unbounded, and satisfies $\dot{V}(t) \le -c V(x(t))^\alpha$
 along trajectories of $\dot{x} = F(x)$ for some $c > 0$ and $\alpha \in (0, 1)$, then the origin is
 globally finite-time stable and the settling time satisfies
-$T(x(0)) \le \frac{V(x(0))^{1 - \alpha}}{c(1 - \alpha)}$ (equation `(5)`). -/
+$T(x(0)) \le \frac{V(x(0))^{1 - \alpha}}{c(1 - \alpha)}$ (equation `(6)`). -/
 theorem lemma_fin {F : E → E} {V : E → ℝ} {c α : ℝ}
     (hc : 0 < c) (hα₀ : 0 < α) (hα₁ : α < 1)
     (hV_cont : Continuous V)
@@ -127,7 +182,7 @@ theorem lemma_fin {F : E → E} {V : E → ℝ} {c α : ℝ}
     IsGloballyFiniteTimeStable F ∧
       ∀ x : ℝ → E, ODE.IsGlobalForwardODESol F Set.univ (x 0) x →
         (∀ t ≥ V (x 0) ^ (1 - α) / (c * (1 - α)), x t = 0) ∧
-        ODE.settlingTime x 0 ≤ V (x 0) ^ (1 - α) / (c * (1 - α)) := by
+        settlingTime x 0 ≤ V (x 0) ^ (1 - α) / (c * (1 - α)) := by
   obtain ⟨hstab, hvan⟩ :=
     PaperLib.ODE.finiteTime_lyapunov hc hα₀ hα₁ hV_cont hV_pos hV_rad hV_deriv
   have hV_nn : ∀ z : E, 0 ≤ V z := fun z ↦
@@ -153,10 +208,18 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
 /-- **Global fixed-time stability** of the origin for $\dot{x} = F(x)$ (Section 2.3): the origin
 is globally finite-time stable and there exists a uniform upper bound $\bar{T} \ge 0$ on the
 settling time for all initial conditions. -/
-def IsGloballyFixedTimeStable (F : E → E) : Prop :=
+@[expose] def IsGloballyFixedTimeStable (F : E → E) : Prop :=
   IsGloballyFiniteTimeStable F ∧
     ∃ Tbar ≥ (0 : ℝ), ∀ x : ℝ → E, ODE.IsGlobalForwardODESol F Set.univ (x 0) x →
       ∀ t ≥ Tbar, x t = 0
+
+omit [ProperSpace E] in
+theorem isGloballyFixedTimeStable_iff (F : E → E) :
+    IsGloballyFixedTimeStable F ↔
+      IsGloballyFiniteTimeStable F ∧
+        ∃ Tbar ≥ (0 : ℝ), ∀ x : ℝ → E, ODE.IsGlobalForwardODESol F Set.univ (x 0) x →
+          ∀ t ≥ Tbar, x t = 0 :=
+  Iff.rfl
 
 omit [ProperSpace E] in
 private lemma antitoneOn_comp_of_lyapunov {F : E → E} {V : E → ℝ} {c₁ c₂ α₁ α₂ : ℝ}
@@ -251,12 +314,12 @@ private lemma add_mul_le_of_le_right_deriv {f : ℝ → ℝ} {a b m : ℝ}
   simp only [zero_mul, neg_zero, Real.exp_zero, mul_one] at hbound
   linarith
 
-/-- **Lemma 3** (`\label{lemma.fxd}`, Lemma 1 of Polyakov 2012): if $V$ is continuous, globally
+/-- **Lemma 3** (Section 2.3, Lemma 1 of Polyakov 2012): if $V$ is continuous, globally
 positive definite, radially unbounded, and satisfies
 $\dot{V}(t) \le -c_1 V(x(t))^{\alpha_1} - c_2 V(x(t))^{\alpha_2}$ along trajectories of
 $\dot{x} = F(x)$ with $c_1, c_2 > 0$, $\alpha_1 \in (0, 1)$, and $\alpha_2 > 1$, then the origin is
 globally fixed-time stable and the uniform settling time $\bar{T} := \sup_{x \in E} T(x)$
-satisfies the strict upper bound (equation `(7)`)
+satisfies the strict upper bound (equation `(8)`)
 $$\bar{T} < \frac{1}{c_1(1 - \alpha_1)} + \frac{1}{c_2(\alpha_2 - 1)}.$$ -/
 theorem lemma_fxd {F : E → E} {V : E → ℝ} {c₁ c₂ α₁ α₂ : ℝ}
     (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hα₁₀ : 0 < α₁) (hα₁₁ : α₁ < 1) (hα₂ : 1 < α₂)
@@ -269,10 +332,10 @@ theorem lemma_fxd {F : E → E} {V : E → ℝ} {c₁ c₂ α₁ α₂ : ℝ}
       ∃ Tbar ≥ (0 : ℝ),
         Tbar < 1 / (c₁ * (1 - α₁)) + 1 / (c₂ * (α₂ - 1)) ∧
         (∀ x : ℝ → E, ODE.IsGlobalForwardODESol F Set.univ (x 0) x →
-          (∀ t ≥ Tbar, x t = 0) ∧ ODE.settlingTime x 0 ≤ Tbar) ∧
+          (∀ t ≥ Tbar, x t = 0) ∧ settlingTime x 0 ≤ Tbar) ∧
         (∀ sol : E → ℝ → E,
           (∀ x₀ : E, ODE.IsGlobalForwardODESol F Set.univ x₀ (sol x₀)) →
-          sSup (Set.range fun x₀ : E ↦ ODE.settlingTime (sol x₀) 0) <
+          sSup (Set.range fun x₀ : E ↦ settlingTime (sol x₀) 0) <
             1 / (c₁ * (1 - α₁)) + 1 / (c₂ * (α₂ - 1))) := by
   have hV_nn : ∀ z : E, 0 ≤ V z := fun z ↦
     (eq_or_ne z 0).elim (fun h ↦ by rw [h]; exact hV_pos.1.ge) fun hz ↦ (hV_pos.2 z hz).le
@@ -446,17 +509,17 @@ theorem lemma_fxd {F : E → E} {V : E → ℝ} {c₁ c₂ α₁ α₂ : ℝ}
     fun x hx ↦ ⟨htraj x hx, settlingTime_le_of_forall_ge_eq_zero hTbar_pos.le (htraj x hx)⟩,
     fun sol hsol ↦ ?_⟩
   rcases isEmpty_or_nonempty E with hEmp | hNE
-  · have hemp_set : (Set.range fun x₀ : E ↦ ODE.settlingTime (sol x₀) 0) = ∅ :=
+  · have hemp_set : (Set.range fun x₀ : E ↦ settlingTime (sol x₀) 0) = ∅ :=
       Set.range_eq_empty _
     rw [hemp_set, Real.sSup_empty]
     exact hTbar_pos.trans hTbar_lt
-  · have hbdd : BddAbove (Set.range fun x₀ : E ↦ ODE.settlingTime (sol x₀) 0) :=
+  · have hbdd : BddAbove (Set.range fun x₀ : E ↦ settlingTime (sol x₀) 0) :=
       ⟨Tbar, by
         rintro _ ⟨x₀, rfl⟩
         have hx₀ : ODE.IsGlobalForwardODESol F Set.univ ((sol x₀) 0) (sol x₀) := by
           simpa [(hsol x₀).apply_zero] using hsol x₀
         exact settlingTime_le_of_forall_ge_eq_zero hTbar_pos.le (htraj (sol x₀) hx₀)⟩
-    have hsup_le : sSup (Set.range fun x₀ : E ↦ ODE.settlingTime (sol x₀) 0) ≤ Tbar :=
+    have hsup_le : sSup (Set.range fun x₀ : E ↦ settlingTime (sol x₀) 0) ≤ Tbar :=
       csSup_le (Set.range_nonempty _) (by
         rintro _ ⟨x₀, rfl⟩
         have hx₀ : ODE.IsGlobalForwardODESol F Set.univ ((sol x₀) 0) (sol x₀) := by
@@ -465,5 +528,47 @@ theorem lemma_fxd {F : E → E} {V : E → ℝ} {c₁ c₂ α₁ α₂ : ℝ}
     exact hsup_le.trans_lt hTbar_lt
 
 end FixedTimeStability
+
+/-! ### 4. Non-Vacuity and Nonzero Evaluation Witnesses -/
+
+section Witnesses
+
+/-- Nonzero evaluation witness showing `settlingTime` does not collapse via `ENNReal.toReal`. -/
+theorem settlingTime_pos_witness :
+    0 < settlingTime (fun t : ℝ ↦ if t < 1 then (1 : ℝ) else 0) 0 ∧
+      settlingTime (fun t : ℝ ↦ if t < 1 then (1 : ℝ) else 0) 0 = 1 := by
+  have hst : PaperLib.ODE.settlingTime (fun t : ℝ ↦ if t < 1 then (1 : ℝ) else 0) 0 =
+      ENNReal.ofReal (1 - 0) :=
+    PaperLib.ODE.settlingTime_eq_of_first_zero zero_le_one
+      (fun t ht ↦ by simp [ht.2]) (fun t ht ↦ by simp [not_lt.mpr ht])
+  simp [settlingTime, hst]
+
+/-- Non-degenerate (`EuclideanSpace ℝ (Fin 2)`) unconditional joint-hypothesis witness for
+`IsQuadraticLyapunov`, `IsGloballyExpStable`, `isGloballyExpStable_of_quadraticLyapunov`, and
+`lemma_exp`. -/
+theorem stabilityDefs_fin2_witness :
+    let E2 := EuclideanSpace ℝ (Fin 2)
+    IsQuadraticLyapunov (fun x : E2 ↦ -x) (fun x : E2 ↦ ‖x‖ ^ 2) 1 1 2 ∧
+      IsGloballyExpStable (fun x : E2 ↦ -x) ∧
+      (∃ (V : E2 → ℝ) (k₁ k₂ k₃ : ℝ), IsQuadraticLyapunov (fun x : E2 ↦ -x) V k₁ k₂ k₃) := by
+  dsimp only
+  have hlyap : IsQuadraticLyapunov (fun x : EuclideanSpace ℝ (Fin 2) ↦ -x)
+      (fun x : EuclideanSpace ℝ (Fin 2) ↦ ‖x‖ ^ 2) 1 1 2 := by
+    rw [isQuadraticLyapunov_iff]
+    refine ⟨contDiff_id.norm_sq ℝ, zero_lt_one, zero_lt_one, by norm_num, by simp,
+      fun x ↦ ⟨by simp, by simp⟩, fun x ↦ ?_⟩
+    have hfd : fderiv ℝ (fun y : EuclideanSpace ℝ (Fin 2) ↦ ‖y‖ ^ 2) x =
+        (2 : ℕ) • innerSL ℝ x ∘SL ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 2)) :=
+      ((hasFDerivAt_id x).norm_sq).fderiv
+    rw [hfd]
+    simp [inner_neg_right]
+  have hexp : IsGloballyExpStable (fun x : EuclideanSpace ℝ (Fin 2) ↦ -x) :=
+    isGloballyExpStable_of_quadraticLyapunov hlyap
+  have hLip : LipschitzWith 1 (fun x : EuclideanSpace ℝ (Fin 2) ↦ -x) :=
+    LipschitzWith.of_dist_le_mul fun x y ↦ by
+      rw [NNReal.coe_one, one_mul, dist_eq_norm, dist_eq_norm, neg_sub_neg, norm_sub_rev]
+  exact ⟨hlyap, hexp, (lemma_exp hLip contDiff_neg neg_zero).mp hexp⟩
+
+end Witnesses
 
 end Papers.arxiv_2409_11713

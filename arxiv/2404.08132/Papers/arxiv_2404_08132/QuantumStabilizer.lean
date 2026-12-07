@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Behrooz Mosallaei, Farzaneh Ghanbari,
    Sepideh Farivar, Vahid Nourozi, "Goppa Codes: Key to High Efficiency and Reliability in
-   Communications", arXiv:2404.08132 (v1), https://arxiv.org/abs/2404.08132. Public domain
+   Communications", arXiv:2404.08132 (v3), https://arxiv.org/abs/2404.08132. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Ashikhmin–Knill Quantum Stabilizer Construction from Hermitian Self-Orthogonal Codes
 
-Formalization of the Ashikhmin–Knill stabilizer construction (`arXiv:2404.08132v1`): any $q$-ary
+Formalization of the Ashikhmin–Knill stabilizer construction (`arXiv:2404.08132v3`): any $q$-ary
 Hermitian self-orthogonal $[n, k]$ linear code $D \le E^J$ ($|E| = q^2$) with Hermitian dual
 distance $d^\perp$ yields a $[[n, n - 2k, d^\perp]]_q$ quantum stabilizer code.
 

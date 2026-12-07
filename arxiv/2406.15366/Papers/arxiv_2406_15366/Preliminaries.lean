@@ -56,41 +56,42 @@ mappings"*, `arXiv:2406.15366v1`, under standard Lean axioms:
   `fixedPointsOn_krasnoselskiiAvg_of_mem_Ioo`, `isDemiclosedAtOn_sub_id_iff_id_sub`,
   `isDemiclosedAtOn_krasnoselskiiAvg_sub_id_iff`, `opial_weak_convergence`,
   `quasiNonexpansive_krasnoselskiiAvg_properties`, `convexCombKrasnoselskiiAvg`,
-  `convexCombKrasnoselskiiAvg_properties`, `isDemiclosedAtOn_convexComb_sub_id`
+  `iInter_fixedPointsOn_eq_iInter_krasnoselskiiAvg`, `convexCombKrasnoselskiiAvg_properties`,
+  `isDemiclosedAtOn_convexComb_sub_id`
 - `counterexample_lemma2_1_nonpos_nu`, `counterexample_lemma2_5_disjoint_fixedPoints`,
   `counterexample_lemma2_6_part1_missing_sq`, `counterexample_lemma2_6_part2_missing_sq`
 
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2406.15366v1`, lines 68--177):
-- `\label{ne}`, `\label{qne}`, `\label{dc}` (Section 1 hierarchy, lines 69--89): re-uses
+- Eqs. (1.1)--(1.3) (Section 1 hierarchy, lines 69--89): re-uses
   `IsNonexpansiveOn`, `IsQuasiNonexpansiveOn`, and `IsDemicontractiveOn` together with
   `IsDemicontractive`, `isDemicontractive_iff_exists_lt_one`,
   `IsDemicontractive.of_isQuasiNonexpansiveOn`, and `IsDemicontractive.of_isNonexpansiveOn`.
-- `\label{ex1}`, `\label{Ex1}` (Example 1.1, lines 91--100): `example1Map`, `mapsTo_example1Map`,
+- Example 1.1 and Eq. (1.4) (lines 91--100): `example1Map`, `mapsTo_example1Map`,
   `fixedPointsOn_example1Map`, `isDemicontractiveOn_example1Map`, `isDemicontractive_example1Map`,
   `not_isQuasiNonexpansiveOn_example1Map`, `not_isNonexpansiveOn_example1Map`.
-- `\label{sfp}` (Split common fixed-point problem, lines 102--110, and family locus $\Omega$ in
-  `\label{MT3}`, line 401): `splitCommonFixedPointsOn`, `splitCommonFixedPoints`,
+- Eq. (1.5) (Split common fixed-point problem, lines 102--110, and family locus $\Omega$ in
+  Theorem 3.3, line 401): `splitCommonFixedPointsOn`, `splitCommonFixedPoints`,
   `splitCommonFixedPointsOn_univ`, `familySplitCommonFixedPointsOn`.
-- `\label{L1}` (Lemma 2.1, lines 134--136): `isDemicontractiveOn_krasnoselskiiAvg`,
+- Lemma 2.1 (lines 134--136): `isDemicontractiveOn_krasnoselskiiAvg`,
   `mapsTo_and_isDemicontractiveOn_krasnoselskiiAvg`, `counterexample_lemma2_1_nonpos_nu`.
-- `\label{L2}` (Lemma 2.2, lines 139--141): `isQuasiNonexpansiveOn_krasnoselskiiAvg_of_lt`,
+- Lemma 2.2 (lines 139--141): `isQuasiNonexpansiveOn_krasnoselskiiAvg_of_lt`,
   `isQuasiNonexpansiveOn_krasnoselskiiAvg_of_mem_Ioc`,
   `mapsTo_and_isQuasiNonexpansiveOn_krasnoselskiiAvg`.
-- `\label{L2a}` (Lemma 2.3, lines 143--145): `fixedPointsOn_krasnoselskiiAvg_of_mem_Ioo`.
-- `\label{Opial}` (Lemma 2.4, lines 148--155): `opial_weak_convergence`,
+- Lemma 2.3 (lines 143--145): `fixedPointsOn_krasnoselskiiAvg_of_mem_Ioo`.
+- Lemma 2.4 (lines 148--155): `opial_weak_convergence`,
   `opial_weak_convergence_unique`.
-- `\label{LF}` (Lemma 2.5, lines 157--160): `convexCombKrasnoselskiiAvg`,
+- Lemma 2.5 (lines 157--160): `convexCombKrasnoselskiiAvg`,
   `convexCombKrasnoselskiiAvg_properties`, `convexCombKrasnoselskiiAvg_univ_fin_properties`,
   `isDemiclosedAtOn_convexComb_sub_id`, `counterexample_lemma2_5_disjoint_fixedPoints`.
-- `\label{L3}` (Lemma 2.6, lines 168--176): `quasiNonexpansive_krasnoselskiiAvg_properties`,
+- Lemma 2.6 (lines 168--176): `quasiNonexpansive_krasnoselskiiAvg_properties`,
   `quasiNonexpansive_univ_krasnoselskiiAvg_properties`,
   `IsDemicontractiveOn.inner_sub_apply_sub_fixedPt_ge`,
   `counterexample_lemma2_6_part1_missing_sq`, `counterexample_lemma2_6_part2_missing_sq`.
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter Set
 open scoped BigOperators InnerProductSpace Topology
@@ -105,7 +106,7 @@ variable {E : Type*} [NormedAddCommGroup E]
 
 /-- A mapping $G : E \to E$ is demicontractive on $D \subseteq E$ if there exists a constant
 $\beta \in (0, 1)$ such that $G$ is $\beta$-demicontractive on $D$. -/
-def IsDemicontractive (D : Set E) (G : E → E) : Prop :=
+@[expose] def IsDemicontractive (D : Set E) (G : E → E) : Prop :=
   ∃ β ∈ Set.Ioo (0 : ℝ) 1, IsDemicontractiveOn D β G
 
 /-- Definitional equality for `IsDemicontractive`. -/
@@ -148,7 +149,7 @@ section Example1
 /-- Real interval self-map taking the value $\frac{1}{4}$ at $u = 1$ and $\frac{7}{8}$ for all
 $u \ne 1$, separating demicontractive mappings from quasi-nonexpansive and nonexpansive mappings
 on $[0, 1] \subseteq \mathbb{R}$. -/
-noncomputable def example1Map (u : ℝ) : ℝ :=
+@[expose] noncomputable def example1Map (u : ℝ) : ℝ :=
   if u = 1 then 1 / 4 else 7 / 8
 
 /-- Definitional equality for `example1Map`. -/
@@ -221,7 +222,7 @@ variable {H₁ H₂ : Type*} [SeminormedAddCommGroup H₁] [NormedSpace ℝ H₁
 A u \in E \cap \mathrm{Fix}(G)\}$ associated with domains $D \subseteq H_1$, $E \subseteq H_2$, a
 continuous linear map $A : H_1 \toL[\mathbb{R}] H_2$, and operators $F : H_1 \to H_1$,
 $G : H_2 \to H_2$. -/
-def splitCommonFixedPointsOn (D : Set H₁) (E : Set H₂) (A : H₁ →L[ℝ] H₂)
+@[expose] def splitCommonFixedPointsOn (D : Set H₁) (E : Set H₂) (A : H₁ →L[ℝ] H₂)
     (F : H₁ → H₁) (G : H₂ → H₂) : Set H₁ :=
   {u ∈ fixedPointsOn D F | A u ∈ fixedPointsOn E G}
 
@@ -238,7 +239,7 @@ theorem mem_splitCommonFixedPointsOn_iff {D : Set H₁} {E : Set H₂} {A : H₁
 
 /-- The ambient split common fixed-point locus $\Gamma = \{u \in \mathrm{Fix}(F) \mid
 A u \in \mathrm{Fix}(G)\}$. -/
-def splitCommonFixedPoints (A : H₁ →L[ℝ] H₂) (F : H₁ → H₁) (G : H₂ → H₂) : Set H₁ :=
+@[expose] def splitCommonFixedPoints (A : H₁ →L[ℝ] H₂) (F : H₁ → H₁) (G : H₂ → H₂) : Set H₁ :=
   {u ∈ Function.fixedPoints F | A u ∈ Function.fixedPoints G}
 
 /-- Definitional equality for `splitCommonFixedPoints`. -/
@@ -276,6 +277,7 @@ theorem splitCommonFixedPoints_krasnoselskiiAvg (A : H₁ →L[ℝ] H₂) (F : H
 /-- The multi-operator split common fixed-point locus
 $\Omega = \{u \in \bigcap_i (D \cap \mathrm{Fix}(F_i)) \mid
 A u \in \bigcap_j (E \cap \mathrm{Fix}(G_j))\}$. -/
+@[expose]
 def familySplitCommonFixedPointsOn {ι κ : Type*} (D : Set H₁) (E : Set H₂) (A : H₁ →L[ℝ] H₂)
     (F : ι → H₁ → H₁) (G : κ → H₂ → H₂) : Set H₁ :=
   {u ∈ ⋂ i, fixedPointsOn D (F i) | A u ∈ ⋂ j, fixedPointsOn E (G j)}
@@ -569,6 +571,7 @@ section ConvexCombKrasnoselskii
 
 /-- Convex combination $T u = \sum_i b_i F_{a_i} u$ of Krasnoselskii averaged operators
 $F_{a_i} = (1 - a_i) I + a_i F_i$ indexed by a finite type $\iota$. -/
+@[expose]
 def convexCombKrasnoselskiiAvg {H : Type*} [AddCommGroup H] [Module ℝ H] {ι : Type*} [Fintype ι]
     (b a : ι → ℝ) (F : ι → H → H) (u : H) : H :=
   ∑ i, b i • krasnoselskiiAvg (a i) (F i) u

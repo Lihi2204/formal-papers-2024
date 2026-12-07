@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Naudts, "Duality of quantum
-   geometries", arXiv:2401.17908 (v1), https://arxiv.org/abs/2401.17908. Original paper
+   geometries", arXiv:2401.17908 (v3), https://arxiv.org/abs/2401.17908. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ invariance, and a two-parameter unitary magnetic-phase connection with nonzero h
 `H_{01} ≠ 0` and nonzero curvature on `σ_x ⊗ I`. It provides both a joint satisfiability witness
 for the paper's main theorems and a compiling counterexample demonstrating that omitting the
 factor `-(i / ℏ)` in the second-order open-rectangle and closed-loop holonomy expansions fails
-for Jan Naudts, *Duality of quantum geometries* (`arXiv:2401.17908v1`). All results are proved
+for Jan Naudts, *Duality of quantum geometries* (`arXiv:2401.17908v3`). All results are proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -57,7 +57,7 @@ under standard Lean axioms.
 - Joint non-vacuity witness for `sect:tanop`, `sect:qc:dualdef`, `sect:dualcon`,
   `prop:existalpha`, `sect:vecpot`, `sect:forcefield`, `sect:infhol`, `field:curv:prop`,
   `dualop:prop:rel`, and `inf:prop:duallyflat` in
-  `alpha_arxiv_v3.tex` (`arXiv:2401.17908v1`).
+  `alpha_arxiv_v3.tex` (`arXiv:2401.17908v3`).
 - Counterexample to the missing `-(i / ℏ)` factor in `infhol:prop:exp` (`qg:H:exp`) and
   `infholclosloop`: `erratum_prop10_1_missing_factor`.
 

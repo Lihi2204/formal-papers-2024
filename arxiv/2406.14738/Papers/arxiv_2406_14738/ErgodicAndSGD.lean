@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Albrecht, Sebastian Reich, "Parameter
-   estimation for partially observed second-order diffusion processes", arXiv:2406.14738 (v1),
+   estimation for partially observed second-order diffusion processes", arXiv:2406.14738 (v2),
    https://arxiv.org/abs/2406.14738. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2406_14738.Defs
 This module formalizes the mathematical properties of the second-order SDE, ergodic least-squares
 objective, Fisher information matrix, standard discretized SGD, and shifted unbiased SGD updates
 from Sections 1, 2, and 3 of Jan Albrecht and Sebastian Reich, *Parameter estimation for partially
-observed second-order diffusion processes* (`arXiv:2406.14738v1`). All results in this module are
+observed second-order diffusion processes* (`arXiv:2406.14738v2`). All results in this module are
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -56,14 +56,13 @@ proved under standard Lean axioms.
 ## Source correspondence
 
 * Section 1 (`draft_v1.tex`, lines 34–104): first-order reduction remark (line 56), ergodic least
-  squares and Fisher information matrix (`\label{eq:least squares}`, Eq. (3)–(4), lines 59–66),
-  and specialization of standard SGD (`\label{eq:standard SGD}`, Eq. (6), lines 81–87) to the 1D
-  Ornstein–Uhlenbeck update (`\label{eq:SGD OU}`, Eq. (18a), lines 172–178).
-* Section 2 (`\label{sec:Example}`, `draft_v1.tex`, lines 205–208) and Section 3 (`\label{sec:SGD}`,
-  lines 286–306): specialization of the shifted unbiased SGD update (`\label{eq:new SGD}`, Eq. (34),
-  lines 292–294) to the sign-corrected 1D shifted OU update `shiftedSGDStepOU` (`\label{eq:SGD}`,
-  Eq. (23), lines 205–208), and $O(\tau)$ drift-evaluation comparison with the alternative shifted
-  SGD update (Eq. (35), lines 298–304).
+  squares and Fisher information matrix (Eqs. (3)–(4), lines 59–66),
+  and specialization of standard SGD (Eq. (6), lines 81–87) to the 1D
+  Ornstein–Uhlenbeck update (Eq. (18a), lines 172–178).
+* Section 2 (`draft_v1.tex`, lines 205–208) and Section 3 (lines 286–306): specialization of the
+  shifted unbiased SGD update (Eq. (34), lines 292–294) to the sign-corrected 1D shifted OU update
+  `shiftedSGDStepOU` (Eq. (23), lines 205–208), and $O(\tau)$ drift-evaluation comparison with the
+  alternative shifted SGD update (Eq. (35), lines 298–304).
 -/
 
 public section

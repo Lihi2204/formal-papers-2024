@@ -1,5 +1,7 @@
 # Kaczmarz Projection Algorithms in Moving Window: Performance Improvement via Extended Orthogonality & Forgetting
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Alexander Stotsky
 - **Source**: `arXiv:2405.16903v1` (2024)
 - **Umbrella Module**: `Papers.arxiv_2405_16903` (`Papers/arxiv_2405_16903.lean`)

@@ -35,7 +35,7 @@ sphere in every composite degree $d \ge 2$).
 
 ## Source correspondence
 
-Corresponds to `arXiv:2401.06956v1` (`main.tex`, lines 265–321).
+Corresponds to `arXiv:2401.06956v9` (`main.tex`, lines 265–321).
 -/
 
 @[expose] public section

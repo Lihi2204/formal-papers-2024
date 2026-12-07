@@ -1,5 +1,7 @@
 # On Generators of $k$-PSD Closures of the Positive Semidefinite Cone (`arXiv:2405.01208`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record three minor boundary-hypothesis omissions in the compiled LaTeX source (`main.tex`, `arXiv:2405.01208v1`) together with compiling Lean counterexamples on canonical carriers and the sharp amended statements formalized in Lean.

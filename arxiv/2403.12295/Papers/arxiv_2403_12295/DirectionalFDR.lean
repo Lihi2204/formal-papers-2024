@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulysse Gazin, Ruth Heller, Ariane Marandon,
    Etienne Roquain, "Selecting informative conformal prediction sets with false coverage rate
-   control", arXiv:2403.12295 (v2), https://arxiv.org/abs/2403.12295, DOI:
+   control", arXiv:2403.12295 (v3), https://arxiv.org/abs/2403.12295, DOI:
    https://doi.org/10.1093/jrsssb/qkae120. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ public import Papers.arxiv_2403_12295.InfoSPResults
 Formalizes Appendix B (`\label{sec:directionalFDR}`, Corollary `\label{cor-dFDR}`, and the
 two-class remark at lines 1052--1054) of Gazin, Heller, Marandon, and Roquain,
 *Selecting informative conformal prediction sets with false coverage rate control*
-(`arXiv:2403.12295v2`, `GHRM24_Rev.tex`), together with
+(`arXiv:2403.12295v3`, `GHRM24_Rev.tex`), together with
 compiling erratum disproofs of the score-based directional decision rule in line 1042 and
 the sharp repaired class-conditional and full-calibrated theorems.
 

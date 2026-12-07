@@ -63,7 +63,7 @@ complex homogeneity:
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2408.02453v1`):
+In `main.tex` (`arXiv:2408.02453v3`):
 
 * Section 4, `\label{svod1}` (lines 289–355): `rieszPolarSmall_le_zero`.
 * Section 3, Lemma 3.1, `\label{lemma31}` (lines 220–230) and Section 4 homogeneity reduction

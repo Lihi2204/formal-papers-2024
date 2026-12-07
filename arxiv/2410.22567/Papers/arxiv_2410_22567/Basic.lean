@@ -12,8 +12,6 @@ See README.md. -/
 public import PaperLib.MeasureTheory.Covering.AsymptoticallyDoubling
 public import Mathlib.MeasureTheory.Measure.Doubling
 public import TauCeti.MeasureTheory.OptimalTransport.Cost.Basic
-public import TauCeti.MeasureTheory.OptimalTransport.Cost.CyclicalMonotonicity
-public import TauCeti.MeasureTheory.OptimalTransport.Duality.CyclicalMonotonicity
 public import TauCeti.MeasureTheory.OptimalTransport.GraphPlan.Basic
 public import TauCeti.MeasureTheory.OptimalTransport.Monge
 
@@ -62,15 +60,15 @@ Shucheng Li, Mattia Magnabosco, and Timo Schultz,
 - `main.tex` (`arXiv:2410.22567`):
   - Section 1 (Introduction, locally doubling definition, lines 205–209):
     `IsLocallyDoublingMeasure`.
-  - Section 1 (`\label{prop:cmonotonicity}`, lines 232–235):
+  - Section 1 (Proposition 1.3, `prop:cmonotonicity`, lines 232–235):
     `TauCeti.IsOptimalCoupling.exists_isCyclicallyMonotone_of_lowerSemicontinuous`.
-  - Section 2 (`\label{lem:NotConcDiag}`, lines 432–444): `diagProdMeasure`,
+  - Section 2 (Lemma 2.8, `lem:NotConcDiag`, lines 432–444): `diagProdMeasure`,
     `isProbabilityMeasure_diagProdMeasure`,
     `diagProdMeasure_diagonal_lt_one_of_not_induced`.
-  - Section 2 (`\label{lem:RestrictOptimal}`, lines 449–475):
+  - Section 2 (Lemma 2.9, `lem:RestrictOptimal`, lines 449–475):
     `isOptimalCoupling_restrict_closedBall`,
     `exists_restrict_closedBall_not_isInducedByMap`.
-  - Section 2 (uniqueness argument at start of Proof of `\label{thm: LMTC -> !OTM}`,
+  - Section 2 (uniqueness argument at start of Proof of Theorem 2.10, `thm: LMTC -> !OTM`,
     lines 486–490): `unique_optimalCoupling_and_mongeMap_of_all_induced`.
 
 ## Formalization Notes
@@ -78,7 +76,7 @@ Shucheng Li, Mattia Magnabosco, and Timo Schultz,
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -96,6 +94,7 @@ variable {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
 /-- A Borel measure `m` on a metric space `X` is *locally doubling* if around every point
 `x₀ ∈ X` there exist `R > 0` and `C > 0` such that `m (B(x, 2r)) ≤ C · m (B(x, r))` whenever
 `B(x, 2r) ⊆ B(x₀, R)` and `r > 0`. -/
+@[expose]
 def IsLocallyDoublingMeasure (m : Measure X) : Prop :=
   ∀ x₀ : X, ∃ R > (0 : ℝ), ∃ C > (0 : ℝ),
     ∀ (x : X) (r : ℝ), 0 < r → ball x (2 * r) ⊆ ball x₀ R →
@@ -455,6 +454,7 @@ variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 /-- `HasOptimalTransportPlan c μ ν` states that the Kantorovich problem has a finite optimal
 transport cost and attains it at some optimal coupling (corresponding to `OptPlans(μ, ν) ≠ ∅`
 in `arXiv:2410.22567`). -/
+@[expose]
 def HasOptimalTransportPlan (c : X × Y → ℝ≥0∞) (μ : Measure X) (ν : Measure Y) : Prop :=
   transportCost c μ ν ≠ ∞ ∧ ∃ π : Measure (X × Y), IsOptimalCoupling c π μ ν
 
@@ -464,13 +464,13 @@ theorem hasOptimalTransportPlan_def (c : X × Y → ℝ≥0∞) (μ : Measure X)
       (transportCost c μ ν ≠ ∞ ∧ ∃ π : Measure (X × Y), IsOptimalCoupling c π μ ν) := rfl
 
 /-- Characterization of `HasOptimalTransportPlan`. -/
-@[simp]
 theorem hasOptimalTransportPlan_iff {c : X × Y → ℝ≥0∞} {μ : Measure X} {ν : Measure Y} :
     HasOptimalTransportPlan c μ ν ↔
       transportCost c μ ν ≠ ∞ ∧ ∃ π : Measure (X × Y), IsOptimalCoupling c π μ ν := Iff.rfl
 
 /-- A transport plan `π` on `X × Y` is *induced by a map* (with respect to source `μ`) if there
 exists a `μ`-a.e. measurable map `T : X → Y` such that `π = graphPlan T μ = (id, T)_# μ`. -/
+@[expose]
 def IsInducedByMap (π : Measure (X × Y)) (μ : Measure X) : Prop :=
   ∃ T : X → Y, AEMeasurable T μ ∧ π = graphPlan T μ
 
@@ -563,6 +563,7 @@ variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X] [BorelSpace X]
 
 /-- The squared disintegration measure `η = ∫ (π_x × π_x) dμ(x)` on `X × X`, where `π_x` is the
 regular conditional kernel `π.condKernel` of `π` along the first projection. -/
+@[expose]
 def diagProdMeasure (π : Measure (X × X)) [IsFiniteMeasure π] (μ : Measure X) :
     Measure (X × X) :=
   (ProbabilityTheory.Kernel.prod π.condKernel π.condKernel) ∘ₘ μ

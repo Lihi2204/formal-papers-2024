@@ -1,5 +1,7 @@
 # Formalization of arXiv:2406.04126 — *A characterization of $(\mu, \nu)$-dichotomies via admissibility*
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Lucas Backes and Davor Dragičević, *A characterization of $(\mu, \nu)$-dichotomies via admissibility* ([arXiv:2406.04126](https://arxiv.org/abs/2406.04126))
 - **Source**: `mainFinal.tex`
 - **Root umbrella**: `Papers/arxiv-2406.04126.lean` (`Papers.arxiv_2406_04126`)
@@ -75,7 +77,7 @@ For completeness, the following purely typographical slips in `mainFinal.tex` we
 - **Title**: *A characterization of $(μ,ν)$-dichotomies via admissibility*
 - **Author(s)**: Lucas Backes, Davor Dragicevic
 - **Copyright**: Copyright © 2025 Lucas Backes, Davor Dragicevic (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.04126 (`arXiv:2406.04126`); DOI: https://doi.org/10.1002/mana.70005
+- **Source**: https://arxiv.org/abs/2406.04126 (`arXiv:2406.04126v2`); DOI: https://doi.org/10.1002/mana.70005
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

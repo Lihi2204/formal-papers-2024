@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javier Pavez-Cornejo, "On the
    abelianization of certain groups of formal power series", arXiv:2407.14019,
-   https://arxiv.org/abs/2407.14019v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2407.14019v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -34,12 +34,12 @@ standard Lean axioms, together with a concrete counterexample to the `d_k - 1` b
 
 ## Source correspondence
 
-* Section 4 (`arXiv:2407.14019v1`, lines 1508–1537): Inverse formulas `(a)`–`(h)` in `\Gamma_k`
+* Section 4 (`arXiv:2407.14019v2`, lines 1508–1537): Inverse formulas `(a)`–`(h)` in `\Gamma_k`
   for `k ≥ 5`, with the lower bound of item `(c)` repaired from `d_k - 1` to `d_k`.
 
 ## Formalization Notes
 
-* Section 4, inverse item `(c)` (`arXiv:2407.14019v1`, line 1514): states `d_k - 1 ≤ l ≤ 3k - 3`,
+* Section 4, inverse item `(c)` (`arXiv:2407.14019v2`, line 1514): states `d_k - 1 ≤ l ≤ 3k - 3`,
   overlapping with item `(b)` (`2k - 1 ≤ l ≤ d_k - 1`) and asserting `\beta_{d_k-1} = 0` when
   `d_k - 1` is even (which happens iff `k % 4 = 3`). At `k = 7` over `ℤ`, `d_7 - 1 = 14` is even,
   and `(x + x^{14} + O(x^{22}))^{-1}` has exact degree-`14` coefficient `-1 ≠ 0`

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jerzy Dydak, "Splitting of homotopy
-   idempotents revisited", arXiv:2408.02785 (v1), https://arxiv.org/abs/2408.02785v1. Original paper
+   idempotents revisited", arXiv:2408.02785 (v2), https://arxiv.org/abs/2408.02785v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import all PaperLib.AlgebraicTopology.Homotopy.MappingTelescope
 
 This module formalizes Section 1 (`main.tex` lines 117–120) and Definition 2.1 / Definition 2.3
 (`main.tex` lines 143–179) of Jerzy Dydak, *Splitting of homotopy idempotents revisited*,
-`arXiv:2408.02785v1`. It introduces unpointed and pointed homotopy idempotents, their splittings
+`arXiv:2408.02785v2`. It introduces unpointed and pointed homotopy idempotents, their splittings
 over Hausdorff CW complexes, the bi-infinite mapping telescope `Telescope f`, the coherent base
 ray `telescopeRay f x₀ hx₀`, and the telescope structural maps `telescopeDown`, `telescopeUp`, and
 `telescopeIdempotent`. All declarations are proved under standard Lean axioms (`propext`,

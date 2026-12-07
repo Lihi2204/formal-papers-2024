@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Isaac Grosof, Yige Hong, Mor
    Harchol-Balter, "Analysis of Markovian Arrivals and Service with Applications to Intermittent
-   Overload", arXiv:2405.04102 (v1), https://arxiv.org/abs/2405.04102. Original paper copyright
+   Overload", arXiv:2405.04102 (v4), https://arxiv.org/abs/2405.04102. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Steady-state existence, uniqueness, polynomial integrability (`lem:polynomial-fi
 service (`lem:unused`, `app:unused`), expected drift terms (`lem:arrival-expectation`,
 `lem:completion-expect`), exact mean queue length (`thm:e-q-exact-mams`), bounds
 (`cor:e-q-bounds-mams`), heavy-traffic limit (`cor:heavy-traffic-e-q-mams`), and the $3 \times 3$
-cyclic benchmark (`fig:bounds-rho-mams`) for `MamsQueue` (`arXiv:2405.04102v1`).
+cyclic benchmark (`fig:bounds-rho-mams`) for `MamsQueue` (`arXiv:2405.04102v4`).
 All declarations hold under standard Lean axioms.
 -/
 

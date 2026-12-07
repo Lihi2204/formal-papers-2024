@@ -23,7 +23,7 @@ demicontractive mappings"*, `arXiv:2406.15366v1`, under standard Lean axioms:
 
 - **Statement-discrepancy counterexamples**: constructs concrete real witnesses demonstrating the
   necessity of $\lambda < 1 / \|A^\dagger\|^2$ rather than $1 / \|A^\dagger\|$ when
-  $\|A^\dagger\| > 1$, the lower bound $\alpha_p > \beta$ (respectively $\alpha_p > \alpha_F$),
+  $\|A^\dagger\| > 1$, the lower bound $\alpha_p \ge \beta$ (respectively $\alpha_p \ge \alpha_F$),
   the upper bound $a_i, b_j \in (0, 1 - \beta)$ in the finite-family iteration, and the scaling
   factor $a$ before $G$ in the common fixed-point specialization.
 - **Infinite-dimensional intended-domain witness**: instantiates `avgSplitStrongSeq` and its
@@ -43,15 +43,15 @@ demicontractive mappings"*, `arXiv:2406.15366v1`, under standard Lean axioms:
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2406.15366v1`, lines 297--444):
-- `\label{MT2}` (Theorem 3.2, line 309) and `\label{MT4}` (Theorem 3.4, line 440):
+- Theorem 3.2 (line 309) and Theorem 3.4 (line 440):
   `counterexample_thm3_2_lambda_inv_norm`, `counterexample_thm3_2_alpha_le_beta`, and
   `lp_two_avgSplitStrongSeq_witness`.
-- `\label{MT3}` (Theorem 3.3, lines 384 and 389--401):
+- Theorem 3.3 (lines 384 and 389--401):
   `counterexample_thm3_3_unconstrained_a_b`, `counterexample_thm3_3_empty_omega`.
 - Corollary 3.1 (line 419): `counterexample_cor3_1_missing_a_on_G`.
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter Metric Set
 open scoped BigOperators ENNReal InnerProductSpace NNReal Topology lp
@@ -117,8 +117,10 @@ private lemma hybridStrongPair_isClosed_convex {H : Type*} [NormedAddCommGroup H
       Convex ℝ (hybridStrongPair Set.univ zStep F α u₀ m).2 := by
   intro m
   induction m with
-  | zero => exact ⟨isClosed_univ, convex_univ⟩
-  | succ j ih => exact avgSplitStrongNextSet_isClosed_and_convex ih.1 ih.2 _ _ _
+  | zero => rw [hybridStrongPair_zero]; exact ⟨isClosed_univ, convex_univ⟩
+  | succ j ih =>
+      rw [hybridStrongPair_succ]
+      exact avgSplitStrongNextSet_isClosed_and_convex ih.1 ih.2 _ _ _
 
 private lemma hybridStrongPair_seq_le_of_set_one_subset_Iic (zStep F : ℝ → ℝ) (α : ℕ → ℝ)
     (u₀ bnd : ℝ) (hbnd0 : 0 ≤ bnd)
@@ -130,12 +132,17 @@ private lemma hybridStrongPair_seq_le_of_set_one_subset_Iic (zStep F : ℝ → �
     intro m
     induction m with
     | zero => exact h1
-    | succ j ih => exact Subset.trans (fun _ h ↦ h.1) ih
+    | succ j ih =>
+        rw [hybridStrongPair_succ]
+        exact Subset.trans (fun _ h ↦ h.1) ih
   set Dk1 := (hybridStrongPair Set.univ zStep F α u₀ (k + 1)).2
   by_cases hne : Dk1.Nonempty
   · have hcc := hybridStrongPair_isClosed_convex zStep F α u₀ (k + 1)
-    exact hsub k (convexProjection_mem hne hcc.1 hcc.2 u₀)
+    have hmem := convexProjection_mem hne hcc.1 hcc.2 u₀
+    rw [hybridStrongPair_succ]
+    exact hsub k hmem
   · rw [Set.not_nonempty_iff_eq_empty] at hne
+    rw [hybridStrongPair_succ]
     change convexProjection Dk1 u₀ ≤ bnd
     rw [hne, convexProjection_empty_eq_zero]
     exact hbnd0
@@ -224,7 +231,7 @@ theorem counterexample_thm3_2_lambda_inv_norm :
     fun _ ↦ by norm_num [α, β, η], Set.mem_univ u₀, hD1, hnot_conv⟩
 
 /-- Concrete counterexample on $H_1 = H_2 = \mathbb{R}$ showing that $\alpha_p \in (0, \eta)$
-without the lower bound $\alpha_p > \beta$ can fail even when $\lambda \in (0, 1 /
+without the lower bound $\alpha_p \ge \beta$ can fail even when $\lambda \in (0, 1 /
 \|A^\dagger\|^2)$: for $A = \mathrm{id}_{\mathbb{R}}$, $F(u) = 3 - 2 u$, $G(w) = w$,
 $\beta = \frac{1}{3}$, $b = \frac{1}{2}$, $\lambda = \frac{1}{2}$, $\eta = \frac{1}{2}$,
 $\alpha_p = \frac{1}{6} \in (0, \eta)$, and $u_0 = 2$, the unique split common fixed point is $1$,
@@ -698,7 +705,7 @@ theorem lp_two_avgSplitStrongSeq_witness :
     Set.mapsTo_univ A D, hu₀_mem, hu₀_ne, hF, hnot_qneF, hG, hnot_qneG, hF_demi, hG_demi,
     hΓ, hb, hlam, hη, hα, avgSplitStrongSeq_strong_convergence_of_ne_zero
       Metric.isClosed_closedBall (convex_closedBall 0 1) hA_ne (Set.mapsTo_univ A D) hF hG
-      hF_demi hG_demi hΓ hlam hb hη hα hu₀_mem⟩
+      hF_demi hG_demi hΓ hlam hb hη (fun p ↦ Set.Ioo_subset_Ico_self (hα p)) hu₀_mem⟩
 
 end InfiniteDimensionalWitness
 

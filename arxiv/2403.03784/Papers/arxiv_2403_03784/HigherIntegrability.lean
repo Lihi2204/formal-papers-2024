@@ -18,10 +18,10 @@ module
 public import PaperLib.Analysis.PDE.NormalizedPLaplace.Defs
 public import PaperLib.Analysis.PDE.NormalizedPLaplace.WeakJacobian
 public import Papers.arxiv_2403_03784.Caccioppoli
-public import Papers.arxiv_2403_03784.Defs
 
-import PaperLib.Analysis.PDE.NormalizedPLaplace.SobolevPoincare
 import Mathlib.Analysis.MeanInequalitiesPow
+import PaperLib.Analysis.PDE.NormalizedPLaplace.SobolevPoincare
+import Papers.arxiv_2403_03784.Defs
 import TauCeti.Analysis.Sobolev.Poincare.Wirtinger.Sobolev
 import TauCeti.Analysis.Sobolev.WeakDeriv.Local
 import TauCeti.MeasureTheory.Integral.Average
@@ -46,7 +46,7 @@ API (`higherIntegrabilityDelta`, `higherIntegrabilityConst`, and
 
 ## Source correspondence
 
-* Section 4, proof of Lemma 4.1 (`\label{lem4-2}`, `\eqref{xxx1}`, `main.tex` L1701–1766) of
+* Section 4, proof of Lemma 4.1 (eq. (4.10), `main.tex` L1701–1766) of
   `arXiv:2403.03784v1`.
 
 ## Formalization notes

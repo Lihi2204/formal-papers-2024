@@ -29,7 +29,7 @@ import TauCeti.NumberTheory.LSeries.RiemannZeta.LogDerivNearOne
 This module formalizes the conditional dyadic shifted-convolution estimate for the Dirichlet
 coefficients $D_y(n)$ from W. D. Banks, *Shifting the ordinates of zeros of the Riemann zeta
 function* (`arXiv:2405.11084v2`, Section 2, Lemma 2.3), together with unconditional
-counterexamples refuting the unamended `O(|y|⁻¹ + ... + 1)` formulations of `\eqref{eq:GGLps}`
+counterexamples refuting the unamended `O(|y|⁻¹ + ... + 1)` formulations of eq. (2.4)
 and Lemma 2.3.
 
 ## Main declarations
@@ -38,23 +38,23 @@ and Lemma 2.3.
   `∑ n ∈ Finset.Ioc ⌊t'⌋₊ ⌊t⌋₊, shiftDirichletCoeff y n * (n : ℂ) ^ ((y : ℂ) * Complex.I)`
   under `RiemannHypothesis`, including the amended `(Real.log (|y| + 2)) ^ 2` term.
 * `Papers.arxiv_2405_11084.exists_twisted_vonMangoldt_div_sum_unamended_counterexample`:
-  refutation of the unamended `\eqref{eq:GGLps}` inequality without `(Real.log (|y| + 2)) ^ 2`.
+  refutation of the unamended eq. (2.4) inequality without `(Real.log (|y| + 2)) ^ 2`.
 * `Papers.arxiv_2405_11084.dyadic_shifted_convolution_sum_unamended_counterexample`:
   refutation of the unamended Lemma 2.3 inequality without `(Real.log (|y| + 2)) ^ 2`.
 
 ## Source correspondence
 
 * `shiftzeta_v2.tex` (`arXiv:2405.11084v2`, Section 2):
-  - `\label{lem:summation bound}` (amended): `dyadic_shifted_convolution_sum_bound`.
-  - `\eqref{eq:GGLps}` (literal):
+  - Lemma 2.3 (amended): `dyadic_shifted_convolution_sum_bound`.
+  - Eq. (2.4) (literal):
     `exists_twisted_vonMangoldt_div_sum_unamended_counterexample`.
-  - `\label{lem:summation bound}` (literal):
+  - Lemma 2.3 (literal):
     `dyadic_shifted_convolution_sum_unamended_counterexample`.
 
 ## Formalization Notes
 
-* `\label{lem:summation bound}` (`arXiv:2405.11084v2`, Section 2): The source proof invokes the
-  unamended bound `\eqref{eq:GGLps}`, which omits `(Real.log (|y| + 2)) ^ 2` and consequently
+* Lemma 2.3 (`arXiv:2405.11084v2`, Section 2): The source proof invokes the
+  unamended bound (2.4), which omits `(Real.log (|y| + 2)) ^ 2` and consequently
   states Lemma 2.3 without `(Real.log (|y| + 2)) ^ 2` in the coefficient of `t - t'`. Taking
   `κ = Real.exp 1` and summing over dyadic intervals `(N/2, N]`, Abel summation for
   `∑ n, D_{-t}(n) n^{-1 - η - i t} = (ζ'/ζ)(1 + η + i t) ζ(1 + η)` would otherwise force
@@ -1064,7 +1064,7 @@ private lemma not_uniform_norm_logDeriv_riemannZeta_near_one (M : ℝ) (hM : 0 <
   rw [hGs₀] at hmax
   linarith
 
-/-- Counterexample refuting the unamended `\eqref{eq:GGLps}` inequality without
+/-- Counterexample refuting the unamended eq. (2.4) inequality without
 `(Real.log (|y| + 2)) ^ 2`. -/
 theorem exists_twisted_vonMangoldt_div_sum_unamended_counterexample :
     ¬ ∃ C > 0, ∀ (y u : ℝ), y ≠ 0 → 2 ≤ u →

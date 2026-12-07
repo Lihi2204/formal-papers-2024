@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Kalaj, "Minimization of Dirichlet
    energy of j−degree mappings between annuli", arXiv:2405.08902,
-   https://arxiv.org/abs/2405.08902v1, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
+   https://arxiv.org/abs/2405.08902v2, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.MeasureTheory.Function.Lp.ApproximateIdentity
 This helper module proves that any $W^{1,2}$ mapping
 $h \in \mathcal{H}_j(\mathbb{A}(r_1, r_2), \mathbb{A}(1, R))$ satisfying the weak radial and
 angular optimality equations almost everywhere on $\mathbb{A}(r_1, r_2)$ in David Kalaj,
-*Minimization of Dirichlet energy of $j$-degree mappings between annuli* (`arXiv:2405.08902v1`,
+*Minimization of Dirichlet energy of $j$-degree mappings between annuli* (`arXiv:2405.08902v2`,
 Theorem 1.1 and Section 4.3) agrees almost everywhere with a classical representative continuous
 on $\overline{\mathbb{A}(r_1, r_2)}$ and $C^1$ on $\mathbb{A}(r_1, r_2)$:
 
@@ -55,7 +55,7 @@ on $\overline{\mathbb{A}(r_1, r_2)}$ and $C^1$ on $\mathbb{A}(r_1, r_2)$:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2405.08902v1` (`DegreeJEnergy.tex`), Section 1.4 (`\label{theoj}`,
+Corresponds to `arXiv:2405.08902v2` (`DegreeJEnergy.tex`), Section 1.4 (`\label{theoj}`,
 Theorem 1.1) and Section 4.3 (lines 455–460).
 
 ## Formalization Notes

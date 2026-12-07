@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 # Classical Inhomogeneous Kato Smoothing Estimate (`\eqref{eq:KatoSou}`)
 
 This module establishes the asymmetric Morawetz Kato smoothing bound along classical
-inhomogeneous solutions of the delayed Hirota–Satsuma system (`arXiv:2408.15705v1`, Section 2,
+inhomogeneous solutions of the delayed Hirota–Satsuma system (`arXiv:2408.15705v2`, Section 2,
 `main.tex:460–467`) and constructs the classical Kato-space trajectory `classicalInhomKato`:
 
 1. **Kato-space trajectory**: `classicalInhomKato` packages `(u(t), v(t))` as an element of
@@ -46,7 +46,7 @@ inhomogeneous solutions of the delayed Hirota–Satsuma system (`arXiv:2408.1570
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.15705v1`):
+* `main.tex` (`arXiv:2408.15705v2`):
   * Section 2, proof of Theorem `th:KatoSou` (`main.tex:460–467`): asymmetric Morawetz estimate
     with source `(f₁, f₂)` and Kato-space continuity bound.
 

@@ -6,8 +6,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Monkman, J. Sirker, "Hidden zero modes
-   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v4),
-   https://arxiv.org/abs/2405.09728v4, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
+   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v3),
+   https://arxiv.org/abs/2405.09728v3, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 # Example 2 and Opposite-Hopping Perturbation Hiding of Zero Modes
 
 Formalizes Example 2 and its opposite-hopping perturbations in Section 4 of Monkman and Sirker
-(`arXiv:2405.09728v4`, `hidden_arxiv_v4.tex`, lines 100--128):
+(`arXiv:2405.09728v3`, `hidden_arxiv_v4.tex`, lines 100--128):
 Eqs. (104)--(119) (`example2Symbol`, `h_0`, `h_{-1}`, `h_1`, `T_{Ã} ≠ T_{Ã^T}`), line 120 and
 Fig. 1(a)--(d) (exact semi-infinite kernels, `ind`, `splittingNullity = 2`), unperturbed finite
 chain `ker(H_m) = span{|m,0⟩, |m,2⟩}`, and line 127 Models A & B (`0 < ε < 1`, winding `1`,

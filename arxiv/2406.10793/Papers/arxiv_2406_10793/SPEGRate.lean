@@ -103,7 +103,7 @@ section GeneralStepSPEG
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Representation `z_{k+1} = \tilde{z}_{k+1} - s (F(z_{k+1/2}) + \tilde{C}_{k+1})` for the
-general `s`-step SPEG+ scheme (`\eqref{eq:usefulthm2_d}`). -/
+general `s`-step SPEG+ scheme (Eq. (21) `eq:usefulthm2_d`). -/
 theorem spegStepZ_eq_zTilde_sub (F : H → H) (C : Set H) {s : ℝ} (hs : s ≠ 0) (r D : ℝ)
     (z₀ : H) (k : ℕ) :
     spegStepZ F C s r D z₀ (k + 1) =
@@ -123,7 +123,7 @@ theorem spegStepZ_eq_zTilde_sub (F : H → H) (C : Set H) {s : ℝ} (hs : s ≠ 
       rw [smul_add]; abel
 
 /-- Representation `z_{k+1/2} = \tilde{z}_{k+1} - \frac{ks}{k+r} F(z_k) - s \tilde{C}_{k+1/2}`
-for the general `s`-step SPEG+ scheme (`\eqref{eq:usefulthm2_e}`). -/
+for the general `s`-step SPEG+ scheme (Eq. (22) `eq:usefulthm2_e`). -/
 theorem spegStepZHalf_eq_zTilde_sub (F : H → H) (C : Set H) {s : ℝ} (hs : s ≠ 0) (r D : ℝ)
     (z₀ : H) (k : ℕ) :
     spegStepZHalf F C s r D z₀ k =
@@ -202,7 +202,7 @@ private lemma spegStep_rel_b (F : H → H) (C : Set H) {s : ℝ} (hs : s ≠ 0) 
             (F (spegStepZHalf F C s r D z₀ k) + spegStepCTilde F C s r D z₀ (k + 1)) := by
       rw [add_smul]; abel
 
-/-- Midpoint Lipschitz and normal-cone squared error bound (`\eqref{eq:usefulthm3_c}`,
+/-- Midpoint Lipschitz and normal-cone squared error bound (Eq. (25) `eq:usefulthm3_c`,
 generalized to arbitrary step size `s > 0`). -/
 theorem spegStep_norm_f_sub_fHalf_sq_le [CompleteSpace H] {F : H → H} {C : Set H}
     (hC_ne : C.Nonempty) (hC_closed : IsClosed C) (hC_conv : Convex ℝ C) {s : ℝ} (hs : 0 < s)

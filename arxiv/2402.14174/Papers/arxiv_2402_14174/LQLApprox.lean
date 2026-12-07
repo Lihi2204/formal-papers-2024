@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Justin Lidard, Haimin Hu, Asher Hancock,
    Zixu Zhang, Albert Gimó Contreras, Vikash Modi, Jonathan DeCastro, Deepak Gopinath, Guy
    Rosman, Naomi Ehrich Leonard, María Santos, Jaime Fernández Fisac, "Blending Data-Driven
-   Priors in Dynamic Games", arXiv:2402.14174 (v1), https://arxiv.org/abs/2402.14174. Original
+   Priors in Dynamic Games", arXiv:2402.14174 (v3), https://arxiv.org/abs/2402.14174. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,6 +14,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Papers.arxiv_2402_14174.GlobalNash
+public import Papers.arxiv_2402_14174.InhomLQL
 public import Papers.arxiv_2402_14174.LaplaceLQL
 
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -32,10 +33,11 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # Cost Quadraticization, LQL Local Game Assembly, Social Cost, and Line-Search Descent
 
 Formalization of the Linear–Quadratic–Laplace (*LQL*) cost quadraticization, local open-loop and
-closed-loop KL-LQG game assembly, exactness on quadratic/Gaussian models, social total and
-trajectory costs, first-order rollout sensitivity, backtracking line-search strict descent, and a
-non-degenerate nonlinear witness for Section III-C-1 (`subsec:solving_general_KLGame`, `par: LQL`)
-in Lidard et al., *Blending Data-Driven Priors in Dynamic Games* (`arXiv:2402.14174v1`).
+closed-loop inhomogeneous KL-LQG game assembly, exactness on inhomogeneous quadratic/Gaussian
+models, social total and trajectory costs, first-order rollout sensitivity, backtracking line-search
+strict descent, and a non-degenerate nonlinear witness for Section III-C-1
+(`subsec:solving_general_KLGame`, `par: LQL`) in Lidard et al., *Blending Data-Driven Priors in
+Dynamic Games* (`arXiv:2402.14174v3`).
 
 ## Main declarations
 
@@ -44,13 +46,16 @@ in Lidard et al., *Blending Data-Driven Priors in Dynamic Games* (`arXiv:2402.14
   `Papers.arxiv_2402_14174.quadraticizedCostQ`,
   `Papers.arxiv_2402_14174.quadraticizedCostR`,
   `Papers.arxiv_2402_14174.lqlSecondOrderCostApprox`: block gradients, Hessians, second-order
-  Taylor cost model, and exact recovery on symmetric quadratic stage costs.
+  Taylor cost model, and exact recovery on symmetric quadratic and inhomogeneous quadratic costs.
 * `Papers.arxiv_2402_14174.lqlOpenLoopGame`, `Papers.arxiv_2402_14174.lqlClosedLoopGame`,
   `Papers.arxiv_2402_14174.lqlOpenLoopGame_wellPosed`,
   `Papers.arxiv_2402_14174.lqlClosedLoopGame_wellPosed`,
+  `Papers.arxiv_2402_14174.lqlOpenLoopGame_stageCost`,
+  `Papers.arxiv_2402_14174.lqlClosedLoopGame_stageCost`,
   `Papers.arxiv_2402_14174.lqlOpenLoopGame_exact_kllqgGame`,
   `Papers.arxiv_2402_14174.lqlClosedLoopGame_exact_closedLoopKLLQGGame`: local open-loop and
-  closed-loop KL-LQG game assembly around `η`, well-posedness, exact recovery, and FBNE bridges.
+  closed-loop inhomogeneous KL-LQG game assembly in deviation coordinates around `η`,
+  well-posedness, exact recovery (including first-order gradients), and global FBNE bridges.
 * `Papers.arxiv_2402_14174.socialTotalCost`, `Papers.arxiv_2402_14174.socialTrajectoryCost`,
   `Papers.arxiv_2402_14174.tendsto_socialTrajectoryCost_forwardPassRollout_zero`,
   `Papers.arxiv_2402_14174.rolloutSensitivity`,
@@ -59,16 +64,22 @@ in Lidard et al., *Blending Data-Driven Priors in Dynamic Games* (`arXiv:2402.14
   first-order trajectory sensitivity, and simultaneous proximity and strict descent under halving.
 * `Papers.arxiv_2402_14174.lqlWitnessGame`,
   `Papers.arxiv_2402_14174.lqlWitnessGame_wellPosed`,
+  `Papers.arxiv_2402_14174.lqlWitnessGame_nonzero_grads`,
   `Papers.arxiv_2402_14174.lqlWitnessRollout_strict_descent`: two-player nonlinear witness.
 
 ## Source correspondence
 
 * `subtex/formulation.tex` lines 624–675
-  (`\label{par: LQL}`, Backward Pass, Forward Pass, and Line Search).
+  (Section III-C-1: Backward Pass, Forward Pass, and Line Search).
 
 ## Formalization Notes
 
-None.
+* `lqlOpenLoopGame` and `lqlClosedLoopGame` assemble full inhomogeneous KL-LQG approximations
+  (`InhomogeneousOpenLoopKLLQGGame` and `InhomogeneousKLLQGGame`) in deviation coordinates
+  `δx = x - η.state t.castSucc`, `δu = u - (fun j ↦ η.ctrl j t)` around `η`, retaining
+  first-order cost gradients `(q, r)` (`quadraticizedCostGradX`, `quadraticizedCostGradU`),
+  constant stage offsets `c0`, affine dynamics drifts `dynDrift`, and shifted initial/reference
+  means (`lqlOpenLoopGame_stageCost`, `lqlClosedLoopGame_stageCost`).
 -/
 
 public section
@@ -381,6 +392,112 @@ theorem lqlSecondOrderCostApprox_quadratic [DecidableEq ι] {Q : Matrix nx nx �
     Finset.sum_congr rfl fun j _ ↦ half_quad_taylor_identity (hR j) (uBar j) (u j)
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hu ⊢; linarith
 
+private lemma inhom_quadratic_slice_x (Q : Matrix nx nx ℝ) (R : ∀ k, Matrix (m k) (m k) ℝ)
+    (q : 𝔼 nx) (r : ∀ k, 𝔼 (m k)) (c0 : ℝ) (uBar : ∀ k, 𝔼 (m k)) :
+    (fun x : 𝔼 nx ↦ 2⁻¹ * (⟪x, Qᴸ x⟫ + ∑ k, ⟪uBar k, (R k)ᴸ (uBar k)⟫) +
+        ⟪q, x⟫ + ∑ k, ⟪r k, uBar k⟫ + c0) =
+      fun x ↦ 2⁻¹ * ⟪x, Qᴸ x⟫ + ⟪q, x⟫ +
+        (2⁻¹ * ∑ k, ⟪uBar k, (R k)ᴸ (uBar k)⟫ + ∑ k, ⟪r k, uBar k⟫ + c0) := by
+  funext x; ring
+
+private lemma inhom_quadratic_slice_u [DecidableEq ι] (Q : Matrix nx nx ℝ)
+    (R : ∀ k, Matrix (m k) (m k) ℝ) (q : 𝔼 nx) (r : ∀ k, 𝔼 (m k)) (c0 : ℝ) (j : ι)
+    (xBar : 𝔼 nx) (uBar : ∀ k, 𝔼 (m k)) :
+    (fun uj : 𝔼 (m j) ↦ 2⁻¹ * (⟪xBar, Qᴸ xBar⟫ +
+        ∑ k, ⟪Function.update uBar j uj k, (R k)ᴸ (Function.update uBar j uj k)⟫) +
+        ⟪q, xBar⟫ + ∑ k, ⟪r k, Function.update uBar j uj k⟫ + c0) =
+      fun uj ↦ 2⁻¹ * ⟪uj, (R j)ᴸ uj⟫ + ⟪r j, uj⟫ +
+        (2⁻¹ * (⟪xBar, Qᴸ xBar⟫ + ∑ k ∈ Finset.univ.erase j, ⟪uBar k, (R k)ᴸ (uBar k)⟫) +
+          ⟪q, xBar⟫ + ∑ k ∈ Finset.univ.erase j, ⟪r k, uBar k⟫ + c0) := by
+  funext uj
+  rw [← Finset.add_sum_erase Finset.univ
+      (fun k ↦ ⟪Function.update uBar j uj k, (R k)ᴸ (Function.update uBar j uj k)⟫)
+      (Finset.mem_univ j), Function.update_self,
+    ← Finset.add_sum_erase Finset.univ
+      (fun k ↦ ⟪r k, Function.update uBar j uj k⟫) (Finset.mem_univ j), Function.update_self]
+  have h1 :
+      ∑ k ∈ Finset.univ.erase j,
+          ⟪Function.update uBar j uj k, (R k)ᴸ (Function.update uBar j uj k)⟫ =
+        ∑ k ∈ Finset.univ.erase j, ⟪uBar k, (R k)ᴸ (uBar k)⟫ :=
+    Finset.sum_congr rfl fun k hk ↦ by rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]
+  have h2 : ∑ k ∈ Finset.univ.erase j, ⟪r k, Function.update uBar j uj k⟫ =
+      ∑ k ∈ Finset.univ.erase j, ⟪r k, uBar k⟫ :=
+    Finset.sum_congr rfl fun k hk ↦ by rw [Function.update_of_ne (Finset.ne_of_mem_erase hk)]
+  rw [h1, h2]; ring
+
+/-- On any inhomogeneous block-diagonal quadratic stage cost with Hermitian matrices `Q` and `R k`,
+`quadraticizedCostQ` recovers `Q`. -/
+theorem quadraticizedCostQ_inhomQuadratic {Q : Matrix nx nx ℝ} (hQ : Q.IsHermitian)
+    (R : ∀ k, Matrix (m k) (m k) ℝ) (q : 𝔼 nx) (r : ∀ k, 𝔼 (m k)) (c0 : ℝ)
+    (xBar : 𝔼 nx) (uBar : ∀ k, 𝔼 (m k)) :
+    quadraticizedCostQ (fun x u ↦ 2⁻¹ * (⟪x, Qᴸ x⟫ + ∑ k, ⟪u k, (R k)ᴸ (u k)⟫) +
+      ⟪q, x⟫ + ∑ k, ⟪r k, u k⟫ + c0) xBar uBar = Q := by
+  ext a b; rw [quadraticizedCostQ_apply]; simp_rw [inhom_quadratic_slice_x Q R q r c0 uBar]
+  exact second_fderiv_half_quad_add_linear_const hQ q _ xBar a b
+
+/-- On any inhomogeneous block-diagonal quadratic stage cost with Hermitian `Q`,
+`quadraticizedCostGradX` recovers `Qᴸ xBar + q`. -/
+theorem quadraticizedCostGradX_inhomQuadratic {Q : Matrix nx nx ℝ} (hQ : Q.IsHermitian)
+    (R : ∀ k, Matrix (m k) (m k) ℝ) (q : 𝔼 nx) (r : ∀ k, 𝔼 (m k)) (c0 : ℝ)
+    (xBar : 𝔼 nx) (uBar : ∀ k, 𝔼 (m k)) :
+    quadraticizedCostGradX (fun x u ↦ 2⁻¹ * (⟪x, Qᴸ x⟫ + ∑ k, ⟪u k, (R k)ᴸ (u k)⟫) +
+      ⟪q, x⟫ + ∑ k, ⟪r k, u k⟫ + c0) xBar uBar = Qᴸ xBar + q := by
+  ext a; rw [quadraticizedCostGradX_apply]; simp_rw [inhom_quadratic_slice_x Q R q r c0 uBar]
+  rw [fderiv_half_quad_add_linear_const hQ q _ xBar (EuclideanSpace.single a 1),
+    inner_symm_toEuclideanLin_cost hQ, inner_single_one_left, real_inner_comm _ q,
+    inner_single_one_left]; rfl
+
+/-- On any inhomogeneous block-diagonal quadratic stage cost with Hermitian `R j`,
+`quadraticizedCostR` for player `j` recovers `R j`. -/
+theorem quadraticizedCostR_inhomQuadratic [DecidableEq ι] (Q : Matrix nx nx ℝ)
+    {R : ∀ k, Matrix (m k) (m k) ℝ} {j : ι} (hRj : (R j).IsHermitian)
+    (q : 𝔼 nx) (r : ∀ k, 𝔼 (m k)) (c0 : ℝ) (xBar : 𝔼 nx) (uBar : ∀ k, 𝔼 (m k)) :
+    quadraticizedCostR (fun x u ↦ 2⁻¹ * (⟪x, Qᴸ x⟫ + ∑ k, ⟪u k, (R k)ᴸ (u k)⟫) +
+      ⟪q, x⟫ + ∑ k, ⟪r k, u k⟫ + c0) j xBar uBar = R j := by
+  ext a b; rw [quadraticizedCostR_apply]
+  simp_rw [inhom_quadratic_slice_u Q R q r c0 j xBar uBar]
+  exact second_fderiv_half_quad_add_linear_const hRj (r j) _ (uBar j) a b
+
+/-- On any inhomogeneous block-diagonal quadratic stage cost with Hermitian `R j`,
+`quadraticizedCostGradU` for player `j` recovers `(R j)ᴸ (uBar j) + r j`. -/
+theorem quadraticizedCostGradU_inhomQuadratic [DecidableEq ι] (Q : Matrix nx nx ℝ)
+    {R : ∀ k, Matrix (m k) (m k) ℝ} {j : ι} (hRj : (R j).IsHermitian)
+    (q : 𝔼 nx) (r : ∀ k, 𝔼 (m k)) (c0 : ℝ) (xBar : 𝔼 nx) (uBar : ∀ k, 𝔼 (m k)) :
+    quadraticizedCostGradU (fun x u ↦ 2⁻¹ * (⟪x, Qᴸ x⟫ + ∑ k, ⟪u k, (R k)ᴸ (u k)⟫) +
+      ⟪q, x⟫ + ∑ k, ⟪r k, u k⟫ + c0) j xBar uBar = (R j)ᴸ (uBar j) + r j := by
+  ext a; rw [quadraticizedCostGradU_apply]
+  simp_rw [inhom_quadratic_slice_u Q R q r c0 j xBar uBar]
+  rw [fderiv_half_quad_add_linear_const hRj (r j) _ (uBar j) (EuclideanSpace.single a 1),
+    inner_symm_toEuclideanLin_cost hRj, inner_single_one_left, real_inner_comm _ (r j),
+    inner_single_one_left]; rfl
+
+/-- On any inhomogeneous block-diagonal quadratic stage cost with Hermitian matrices `Q` and `R k`,
+`lqlSecondOrderCostApprox` around any `(xBar, uBar)` reproduces the stage cost identically across
+all `(x, u)`. -/
+theorem lqlSecondOrderCostApprox_inhomQuadratic [DecidableEq ι] {Q : Matrix nx nx ℝ}
+    (hQ : Q.IsHermitian) {R : ∀ k, Matrix (m k) (m k) ℝ} (hR : ∀ k, (R k).IsHermitian)
+    (q : 𝔼 nx) (r : ∀ k, 𝔼 (m k)) (c0 : ℝ)
+    (xBar : 𝔼 nx) (uBar : ∀ k, 𝔼 (m k)) (x : 𝔼 nx) (u : ∀ k, 𝔼 (m k)) :
+    lqlSecondOrderCostApprox
+        (fun x' u' ↦ 2⁻¹ * (⟪x', Qᴸ x'⟫ + ∑ k, ⟪u' k, (R k)ᴸ (u' k)⟫) +
+          ⟪q, x'⟫ + ∑ k, ⟪r k, u' k⟫ + c0)
+        xBar uBar x u =
+      2⁻¹ * (⟪x, Qᴸ x⟫ + ∑ k, ⟪u k, (R k)ᴸ (u k)⟫) + ⟪q, x⟫ + ∑ k, ⟪r k, u k⟫ + c0 := by
+  rw [lqlSecondOrderCostApprox_def, quadraticizedCostGradX_inhomQuadratic hQ R q r c0,
+    quadraticizedCostQ_inhomQuadratic hQ R q r c0]
+  simp_rw [fun k ↦ quadraticizedCostGradU_inhomQuadratic Q (hR k) q r c0 xBar uBar,
+    fun k ↦ quadraticizedCostR_inhomQuadratic Q (hR k) q r c0 xBar uBar,
+    inner_add_left, inner_sub_right, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  have hx := half_quad_taylor_identity hQ xBar x
+  have hu :
+      ∑ j, (2⁻¹ * ⟪uBar j, (R j)ᴸ (uBar j)⟫ + ⟪(R j)ᴸ (uBar j), u j - uBar j⟫ +
+          2⁻¹ * ⟪u j - uBar j, (R j)ᴸ (u j - uBar j)⟫) =
+        ∑ j, 2⁻¹ * ⟪u j, (R j)ᴸ (u j)⟫ :=
+    Finset.sum_congr rfl fun j _ ↦ half_quad_taylor_identity (hR j) (uBar j) (u j)
+  simp only [mul_add, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+    inner_sub_right] at hx hu ⊢
+  linarith
+
 end ExactQuadratic
 
 end CostQuadraticization
@@ -392,39 +509,58 @@ section LQLGameAssembly
 variable {ι : Type*} [DecidableEq ι] {T : ℕ} {nx : Type*} [Fintype nx] [DecidableEq nx]
   {m : ι → Type*} [∀ i, Fintype (m i)] [∀ i, DecidableEq (m i)]
 
-/-- Assemble the local open-loop KL-LQG approximation `KLLQGGame ι T nx m` around nominal
-trajectory `η`, using first-order dynamics linearizations (`linearizedA`, `linearizedB`),
-second-order stage cost Hessians (`quadraticizedCostQ`, `quadraticizedCostR`), and Laplace
-Gaussian reference covariance `laplaceCov (refDensity i t) (μMode i t)` at `μMode i t`. -/
+/-- Assemble the local open-loop inhomogeneous KL-LQG approximation
+`InhomogeneousOpenLoopKLLQGGame ι T nx m` in deviation coordinates around nominal trajectory `η`,
+incorporating first-order dynamics linearizations (`linearizedA`, `linearizedB`), dynamics defect
+drift `dynDrift`, first-order cost gradients (`quadraticizedCostGradX`, `quadraticizedCostGradU`),
+second-order cost Hessians (`quadraticizedCostQ`, `quadraticizedCostR`), constant cost `c0`, shifted
+initial/reference means, and Laplace reference covariances `laplaceCov`. -/
 noncomputable def lqlOpenLoopGame (initMean : 𝔼 nx) (initCov distCov : Matrix nx nx ℝ)
     (dyn : Fin (T + 1) → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx)
     (stageCost : ι → Fin (T + 1) → 𝔼 nx → (∀ j, 𝔼 (m j)) → ℝ) (regWeight : ι → ℝ)
     (refDensity : ∀ i, Fin (T + 1) → 𝔼 (m i) → ℝ) (μMode : ∀ i, Fin (T + 1) → 𝔼 (m i))
-    (η : NominalTrajectory ι T nx m) : KLLQGGame ι T nx m where
-  initMean := initMean; initCov := initCov; distCov := distCov
+    (η : NominalTrajectory ι T nx m) : InhomogeneousOpenLoopKLLQGGame ι T nx m where
+  initMean := initMean - η.state 0
+  initCov := initCov
+  distCov := distCov
   A t := linearizedA (dyn t) (η.state t.castSucc) (fun j ↦ η.ctrl j t)
   B j t := linearizedB (dyn t) j (η.state t.castSucc) (fun k ↦ η.ctrl k t)
   Q i t := quadraticizedCostQ (stageCost i t) (η.state t.castSucc) (fun k ↦ η.ctrl k t)
   R i j t := quadraticizedCostR (stageCost i t) j (η.state t.castSucc) (fun k ↦ η.ctrl k t)
-  regWeight := regWeight; refMean := μMode; refCov i t := laplaceCov (refDensity i t) (μMode i t)
+  regWeight := regWeight
+  refMean i t := μMode i t - η.ctrl i t
+  refCov i t := laplaceCov (refDensity i t) (μMode i t)
+  dynDrift t := dyn t (η.state t.castSucc) (fun j ↦ η.ctrl j t) - η.state t.succ
+  q i t := quadraticizedCostGradX (stageCost i t) (η.state t.castSucc) (fun k ↦ η.ctrl k t)
+  r i j t := quadraticizedCostGradU (stageCost i t) j (η.state t.castSucc) (fun k ↦ η.ctrl k t)
+  c0 i t := stageCost i t (η.state t.castSucc) (fun k ↦ η.ctrl k t)
 
-/-- Assemble the local closed-loop KL-LQG approximation `ClosedLoopKLLQGGame ι T nx m` around
-nominal trajectory `η`, pairing linearized dynamics and quadraticized stage costs with Laplace
-covariances and closed-loop reference policy parameters `(refGain, refOffset)`. -/
+/-- Assemble the local closed-loop inhomogeneous KL-LQG approximation
+`InhomogeneousKLLQGGame ι T nx m` in deviation coordinates around nominal trajectory `η`, pairing
+linearized dynamics and full second-order Taylor stage costs with Laplace covariances and
+deviation-shifted closed-loop reference policy parameters `(refGain, refOffset)`. -/
 noncomputable def lqlClosedLoopGame (initMean : 𝔼 nx) (initCov distCov : Matrix nx nx ℝ)
     (dyn : Fin (T + 1) → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx)
     (stageCost : ι → Fin (T + 1) → 𝔼 nx → (∀ j, 𝔼 (m j)) → ℝ) (regWeight : ι → ℝ)
     (refDensity : ∀ i, Fin (T + 1) → 𝔼 (m i) → ℝ) (μMode : ∀ i, Fin (T + 1) → 𝔼 (m i))
     (refGain : ∀ i, Fin (T + 1) → Matrix (m i) nx ℝ)
     (refOffset : ∀ i, Fin (T + 1) → 𝔼 (m i))
-    (η : NominalTrajectory ι T nx m) : ClosedLoopKLLQGGame ι T nx m where
-  initMean := initMean; initCov := initCov; distCov := distCov
+    (η : NominalTrajectory ι T nx m) : InhomogeneousKLLQGGame ι T nx m where
+  initMean := initMean - η.state 0
+  initCov := initCov
+  distCov := distCov
   A t := linearizedA (dyn t) (η.state t.castSucc) (fun j ↦ η.ctrl j t)
   B j t := linearizedB (dyn t) j (η.state t.castSucc) (fun k ↦ η.ctrl k t)
   Q i t := quadraticizedCostQ (stageCost i t) (η.state t.castSucc) (fun k ↦ η.ctrl k t)
   R i j t := quadraticizedCostR (stageCost i t) j (η.state t.castSucc) (fun k ↦ η.ctrl k t)
-  regWeight := regWeight; refGain := refGain; refOffset := refOffset
+  regWeight := regWeight
+  refGain := refGain
+  refOffset i t := refOffset i t + (refGain i t)ᴸ (η.state t.castSucc) + η.ctrl i t
   refCov i t := laplaceCov (refDensity i t) (μMode i t)
+  dynDrift t := dyn t (η.state t.castSucc) (fun j ↦ η.ctrl j t) - η.state t.succ
+  q i t := quadraticizedCostGradX (stageCost i t) (η.state t.castSucc) (fun k ↦ η.ctrl k t)
+  r i j t := quadraticizedCostGradU (stageCost i t) j (η.state t.castSucc) (fun k ↦ η.ctrl k t)
+  c0 i t := stageCost i t (η.state t.castSucc) (fun k ↦ η.ctrl k t)
 
 section LQLSimp
 
@@ -436,7 +572,7 @@ variable (initMean : 𝔼 nx) (initCov distCov : Matrix nx nx ℝ)
   (η : NominalTrajectory ι T nx m)
 
 @[simp] lemma lqlOpenLoopGame_initMean : (lqlOpenLoopGame initMean initCov distCov dyn stageCost
-    regWeight refDensity μMode η).initMean = initMean := by rfl
+    regWeight refDensity μMode η).initMean = initMean - η.state 0 := by rfl
 @[simp] lemma lqlOpenLoopGame_initCov : (lqlOpenLoopGame initMean initCov distCov dyn stageCost
     regWeight refDensity μMode η).initCov = initCov := by rfl
 @[simp] lemma lqlOpenLoopGame_distCov : (lqlOpenLoopGame initMean initCov distCov dyn stageCost
@@ -455,14 +591,28 @@ variable (initMean : 𝔼 nx) (initCov distCov : Matrix nx nx ℝ)
     quadraticizedCostR (stageCost i t) j (η.state t.castSucc) (fun k ↦ η.ctrl k t) := by rfl
 @[simp] lemma lqlOpenLoopGame_regWeight : (lqlOpenLoopGame initMean initCov distCov dyn stageCost
     regWeight refDensity μMode η).regWeight = regWeight := by rfl
-@[simp] lemma lqlOpenLoopGame_refMean : (lqlOpenLoopGame initMean initCov distCov dyn stageCost
-    regWeight refDensity μMode η).refMean = μMode := by rfl
+@[simp] lemma lqlOpenLoopGame_refMean (i : ι) (t : Fin (T + 1)) :
+    (lqlOpenLoopGame initMean initCov distCov dyn stageCost regWeight refDensity μMode η).refMean
+      i t = μMode i t - η.ctrl i t := by rfl
 @[simp] lemma lqlOpenLoopGame_refCov (i : ι) (t : Fin (T + 1)) : (lqlOpenLoopGame initMean initCov
     distCov dyn stageCost regWeight refDensity μMode η).refCov i t =
     laplaceCov (refDensity i t) (μMode i t) := by rfl
+@[simp] lemma lqlOpenLoopGame_dynDrift (t : Fin (T + 1)) : (lqlOpenLoopGame initMean initCov
+    distCov dyn stageCost regWeight refDensity μMode η).dynDrift t =
+    dyn t (η.state t.castSucc) (fun j ↦ η.ctrl j t) - η.state t.succ := by rfl
+@[simp] lemma lqlOpenLoopGame_q (i : ι) (t : Fin (T + 1)) : (lqlOpenLoopGame initMean initCov
+    distCov dyn stageCost regWeight refDensity μMode η).q i t =
+    quadraticizedCostGradX (stageCost i t) (η.state t.castSucc) (fun k ↦ η.ctrl k t) := by rfl
+@[simp] lemma lqlOpenLoopGame_r (i j : ι) (t : Fin (T + 1)) : (lqlOpenLoopGame initMean initCov
+    distCov dyn stageCost regWeight refDensity μMode η).r i j t =
+    quadraticizedCostGradU (stageCost i t) j (η.state t.castSucc) (fun k ↦ η.ctrl k t) := by rfl
+@[simp] lemma lqlOpenLoopGame_c0 (i : ι) (t : Fin (T + 1)) : (lqlOpenLoopGame initMean initCov
+    distCov dyn stageCost regWeight refDensity μMode η).c0 i t =
+    stageCost i t (η.state t.castSucc) (fun k ↦ η.ctrl k t) := by rfl
 
 @[simp] lemma lqlClosedLoopGame_initMean : (lqlClosedLoopGame initMean initCov distCov dyn
-    stageCost regWeight refDensity μMode refGain refOffset η).initMean = initMean := by rfl
+    stageCost regWeight refDensity μMode refGain refOffset η).initMean =
+    initMean - η.state 0 := by rfl
 @[simp] lemma lqlClosedLoopGame_initCov : (lqlClosedLoopGame initMean initCov distCov dyn
     stageCost regWeight refDensity μMode refGain refOffset η).initCov = initCov := by rfl
 @[simp] lemma lqlClosedLoopGame_distCov : (lqlClosedLoopGame initMean initCov distCov dyn
@@ -483,15 +633,29 @@ variable (initMean : 𝔼 nx) (initCov distCov : Matrix nx nx ℝ)
     stageCost regWeight refDensity μMode refGain refOffset η).regWeight = regWeight := by rfl
 @[simp] lemma lqlClosedLoopGame_refGain : (lqlClosedLoopGame initMean initCov distCov dyn
     stageCost regWeight refDensity μMode refGain refOffset η).refGain = refGain := by rfl
-@[simp] lemma lqlClosedLoopGame_refOffset : (lqlClosedLoopGame initMean initCov distCov dyn
-    stageCost regWeight refDensity μMode refGain refOffset η).refOffset = refOffset := by rfl
+@[simp] lemma lqlClosedLoopGame_refOffset (i : ι) (t : Fin (T + 1)) :
+    (lqlClosedLoopGame initMean initCov distCov dyn stageCost regWeight refDensity μMode refGain
+      refOffset η).refOffset i t =
+    refOffset i t + (refGain i t)ᴸ (η.state t.castSucc) + η.ctrl i t := by rfl
 @[simp] lemma lqlClosedLoopGame_refCov (i : ι) (t : Fin (T + 1)) : (lqlClosedLoopGame initMean
     initCov distCov dyn stageCost regWeight refDensity μMode refGain refOffset η).refCov i t =
     laplaceCov (refDensity i t) (μMode i t) := by rfl
+@[simp] lemma lqlClosedLoopGame_dynDrift (t : Fin (T + 1)) : (lqlClosedLoopGame initMean initCov
+    distCov dyn stageCost regWeight refDensity μMode refGain refOffset η).dynDrift t =
+    dyn t (η.state t.castSucc) (fun j ↦ η.ctrl j t) - η.state t.succ := by rfl
+@[simp] lemma lqlClosedLoopGame_q (i : ι) (t : Fin (T + 1)) : (lqlClosedLoopGame initMean initCov
+    distCov dyn stageCost regWeight refDensity μMode refGain refOffset η).q i t =
+    quadraticizedCostGradX (stageCost i t) (η.state t.castSucc) (fun k ↦ η.ctrl k t) := by rfl
+@[simp] lemma lqlClosedLoopGame_r (i j : ι) (t : Fin (T + 1)) : (lqlClosedLoopGame initMean
+    initCov distCov dyn stageCost regWeight refDensity μMode refGain refOffset η).r i j t =
+    quadraticizedCostGradU (stageCost i t) j (η.state t.castSucc) (fun k ↦ η.ctrl k t) := by rfl
+@[simp] lemma lqlClosedLoopGame_c0 (i : ι) (t : Fin (T + 1)) : (lqlClosedLoopGame initMean
+    initCov distCov dyn stageCost regWeight refDensity μMode refGain refOffset η).c0 i t =
+    stageCost i t (η.state t.castSucc) (fun k ↦ η.ctrl k t) := by rfl
 
 end LQLSimp
 
-/-- Embedding `lqlOpenLoopGame` into `ClosedLoopKLLQGGame` via `.toClosedLoop` agrees with
+/-- Embedding `lqlOpenLoopGame` into `InhomogeneousKLLQGGame` via `.toInhomClosedLoop` agrees with
 `lqlClosedLoopGame` at zero reference gain `0` and offset `-μMode`. -/
 theorem lqlOpenLoopGame_toClosedLoop (initMean : 𝔼 nx) (initCov distCov : Matrix nx nx ℝ)
     (dyn : Fin (T + 1) → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx)
@@ -499,16 +663,23 @@ theorem lqlOpenLoopGame_toClosedLoop (initMean : 𝔼 nx) (initCov distCov : Mat
     (refDensity : ∀ i, Fin (T + 1) → 𝔼 (m i) → ℝ) (μMode : ∀ i, Fin (T + 1) → 𝔼 (m i))
     (η : NominalTrajectory ι T nx m) :
     (lqlOpenLoopGame initMean initCov distCov dyn stageCost regWeight refDensity
-        μMode η).toClosedLoop =
+        μMode η).toInhomClosedLoop =
       lqlClosedLoopGame initMean initCov distCov dyn stageCost regWeight refDensity μMode
         (fun _ _ ↦ 0) (fun i t ↦ -μMode i t) η := by
+  refine InhomogeneousKLLQGGame.ext_of_toClosedLoop ?_
+    (InhomogeneousOpenLoopKLLQGGame.toInhomClosedLoop_dynDrift _)
+    (InhomogeneousOpenLoopKLLQGGame.toInhomClosedLoop_q _)
+    (InhomogeneousOpenLoopKLLQGGame.toInhomClosedLoop_r _)
+    (InhomogeneousOpenLoopKLLQGGame.toInhomClosedLoop_c0 _)
+  rw [InhomogeneousOpenLoopKLLQGGame.toInhomClosedLoop_toClosedLoop]
   refine ClosedLoopKLLQGGame.ext (KLLQGGame.toClosedLoop_initMean _)
     (KLLQGGame.toClosedLoop_initCov _) (KLLQGGame.toClosedLoop_distCov _)
     (KLLQGGame.toClosedLoop_A _) (KLLQGGame.toClosedLoop_B _) (KLLQGGame.toClosedLoop_Q _)
-    (KLLQGGame.toClosedLoop_R _) (KLLQGGame.toClosedLoop_regWeight _) ?_ ?_
+    (KLLQGGame.toClosedLoop_R _) (KLLQGGame.toClosedLoop_regWeight _)
+    (funext₂ fun i t ↦ KLLQGGame.toClosedLoop_refGain _ i t) (funext₂ fun i t ↦ ?_)
     (KLLQGGame.toClosedLoop_refCov _)
-  · funext i t; exact KLLQGGame.toClosedLoop_refGain _ i t
-  · funext i t; exact KLLQGGame.toClosedLoop_refOffset _ i t
+  rw [KLLQGGame.toClosedLoop_refOffset, lqlOpenLoopGame_refMean, lqlClosedLoopGame_refOffset,
+    map_zero, LinearMap.zero_apply, add_zero]; abel
 
 section LQLAssemblyTheorems
 
@@ -516,6 +687,32 @@ variable [Fintype ι] {initMean : 𝔼 nx} {initCov distCov : Matrix nx nx ℝ}
   {dyn : Fin (T + 1) → 𝔼 nx → (∀ j, 𝔼 (m j)) → 𝔼 nx}
   {stageCost : ι → Fin (T + 1) → 𝔼 nx → (∀ j, 𝔼 (m j)) → ℝ} {regWeight : ι → ℝ}
   {refDensity : ∀ i, Fin (T + 1) → 𝔼 (m i) → ℝ} {μMode : ∀ i, Fin (T + 1) → 𝔼 (m i)}
+
+/-- The `KLGame` stage cost of `lqlClosedLoopGame` at deviation `(δx, δu)` coincides identically
+with the full second-order Taylor approximation `lqlSecondOrderCostApprox` evaluated at
+`(η.state + δx, η.ctrl + δu)`. -/
+theorem lqlClosedLoopGame_stageCost (refGain : ∀ i, Fin (T + 1) → Matrix (m i) nx ℝ)
+    (refOffset : ∀ i, Fin (T + 1) → 𝔼 (m i)) (η : NominalTrajectory ι T nx m)
+    (i : ι) (t : Fin (T + 1)) (δx : 𝔼 nx) (δu : ∀ j, 𝔼 (m j)) :
+    (lqlClosedLoopGame initMean initCov distCov dyn stageCost regWeight refDensity μMode
+        refGain refOffset η).toKLGame.stageCost i t δx δu =
+      lqlSecondOrderCostApprox (stageCost i t) (η.state t.castSucc) (fun k ↦ η.ctrl k t)
+        (η.state t.castSucc + δx) (fun k ↦ η.ctrl k t + δu k) := by
+  simp only [InhomogeneousKLLQGGame.toKLGame_stageCost, lqlSecondOrderCostApprox_def,
+    lqlClosedLoopGame_Q, lqlClosedLoopGame_R, lqlClosedLoopGame_q, lqlClosedLoopGame_r,
+    lqlClosedLoopGame_c0, add_sub_cancel_left]
+  ring
+
+/-- The `KLGame` stage cost of `lqlOpenLoopGame` at deviation `(δx, δu)` coincides identically with
+`lqlSecondOrderCostApprox` evaluated at `(η.state + δx, η.ctrl + δu)`. -/
+theorem lqlOpenLoopGame_stageCost (η : NominalTrajectory ι T nx m)
+    (i : ι) (t : Fin (T + 1)) (δx : 𝔼 nx) (δu : ∀ j, 𝔼 (m j)) :
+    (lqlOpenLoopGame initMean initCov distCov dyn stageCost regWeight refDensity
+        μMode η).toKLGame.stageCost i t δx δu =
+      lqlSecondOrderCostApprox (stageCost i t) (η.state t.castSucc) (fun k ↦ η.ctrl k t)
+        (η.state t.castSucc + δx) (fun k ↦ η.ctrl k t + δu k) := by
+  rw [← InhomogeneousOpenLoopKLLQGGame.toInhomClosedLoop_toKLGame, lqlOpenLoopGame_toClosedLoop]
+  exact lqlClosedLoopGame_stageCost (fun _ _ ↦ 0) (fun i t ↦ -μMode i t) η i t δx δu
 
 /-- Well-posedness of `lqlClosedLoopGame` from PSD/PD cost Hessians, positive regularization
 weights, and positive-definite Laplace reference precisions. -/
@@ -531,9 +728,10 @@ theorem lqlClosedLoopGame_wellPosed (refGain : ∀ i, Fin (T + 1) → Matrix (m 
     (hreg : ∀ i, 0 < regWeight i)
     (hprec : ∀ i t, (laplacePrecision (refDensity i t) (μMode i t)).PosDef) :
     (lqlClosedLoopGame initMean initCov distCov dyn stageCost regWeight refDensity μMode
-      refGain refOffset η).WellPosed where
-  initCov_psd := hinit; distCov_psd := hdist; Q_psd := hQ; R_offDiag_psd := hR_off
-  R_diag_pd := hR_diag; reg_pos := hreg; refCov_pd i t := posDef_laplaceCov (hprec i t)
+      refGain refOffset η).WellPosed :=
+  InhomogeneousKLLQGGame.wellPosed_iff.mpr
+    { initCov_psd := hinit, distCov_psd := hdist, Q_psd := hQ, R_offDiag_psd := hR_off,
+      R_diag_pd := hR_diag, reg_pos := hreg, refCov_pd := fun i t ↦ posDef_laplaceCov (hprec i t) }
 
 /-- Well-posedness of `lqlOpenLoopGame` from PSD/PD stage cost Hessians, positive regularization
 weights, and positive-definite Laplace reference precisions. -/
@@ -548,64 +746,101 @@ theorem lqlOpenLoopGame_wellPosed (η : NominalTrajectory ι T nx m)
     (hreg : ∀ i, 0 < regWeight i)
     (hprec : ∀ i t, (laplacePrecision (refDensity i t) (μMode i t)).PosDef) :
     (lqlOpenLoopGame initMean initCov distCov dyn stageCost regWeight refDensity
-      μMode η).WellPosed where
-  initCov_psd := hinit; distCov_psd := hdist; Q_psd := hQ; R_offDiag_psd := hR_off
-  R_diag_pd := hR_diag; reg_pos := hreg; refCov_pd i t := posDef_laplaceCov (hprec i t)
+      μMode η).WellPosed :=
+  InhomogeneousOpenLoopKLLQGGame.wellPosed_iff.mpr
+    { initCov_psd := hinit, distCov_psd := hdist, Q_psd := hQ, R_offDiag_psd := hR_off,
+      R_diag_pd := hR_diag, reg_pos := hreg, refCov_pd := fun i t ↦ posDef_laplaceCov (hprec i t) }
 
-/-- Exactness of `lqlOpenLoopGame` on a well-posed `KLLQGGame`: recovers `G₀` identically along
-any nominal trajectory `η`. -/
-theorem lqlOpenLoopGame_exact_kllqgGame {G₀ : KLLQGGame ι T nx m} (hG₀ : G₀.WellPosed)
-    (η : NominalTrajectory ι T nx m) :
+/-- Exactness of `lqlOpenLoopGame` on a well-posed `KLLQGGame` around the zero nominal
+trajectory `⟨0, 0⟩`: recovers `G₀.toInhomogeneous` (and hence `G₀` and `G₀.toKLGame`). -/
+theorem lqlOpenLoopGame_exact_kllqgGame {G₀ : KLLQGGame ι T nx m} (hG₀ : G₀.WellPosed) :
     lqlOpenLoopGame G₀.initMean G₀.initCov G₀.distCov
         (fun t x u ↦ (G₀.A t)ᴸ x + ∑ k, (G₀.B k t)ᴸ (u k)) G₀.toKLGame.stageCost G₀.regWeight
         (fun i t ↦ multivariateGaussianPDFReal (G₀.refMean i t) (G₀.refCov i t))
-        G₀.refMean η = G₀ := by
+        G₀.refMean ⟨0, 0⟩ = G₀.toInhomogeneous := by
   have hsc (i : ι) (t : Fin (T + 1)) : G₀.toKLGame.stageCost i t =
       fun x u ↦ 2⁻¹ * (⟪x, (G₀.Q i t)ᴸ x⟫ + ∑ j, ⟪u j, (G₀.R i j t)ᴸ (u j)⟫) := by
     funext x u; simp
-  refine KLLQGGame.ext rfl rfl rfl (funext fun t ↦ ?_) (funext₂ fun j t ↦ ?_)
-    (funext₂ fun i t ↦ ?_) (funext₃ fun i j t ↦ ?_) rfl rfl (funext₂ fun i t ↦ ?_)
-  · rw [lqlOpenLoopGame_A]
-    simpa only [add_zero] using linearizedA_affine (G₀.A t) (fun k ↦ G₀.B k t) 0
-      (η.state t.castSucc) (fun k ↦ η.ctrl k t)
-  · rw [lqlOpenLoopGame_B]
-    simpa only [add_zero] using linearizedB_affine (G₀.A t) (fun k ↦ G₀.B k t) 0 j
-      (η.state t.castSucc) (fun k ↦ η.ctrl k t)
-  · rw [lqlOpenLoopGame_Q, hsc]
-    exact quadraticizedCostQ_quadratic (hG₀.Q_psd i t).isHermitian _ _ _
-  · rw [lqlOpenLoopGame_R, hsc]
-    exact quadraticizedCostR_quadratic (G₀.Q i t) (R := fun k ↦ G₀.R i k t) (j := j)
-      (hG₀.R_psd i j t).isHermitian _ _
-  · rw [lqlOpenLoopGame_refCov,
-      laplaceCov_multivariateGaussianPDFReal (G₀.refMean i t) (hG₀.refCov_pd i t)]
+  have hlin (t : Fin (T + 1)) : (fun (x : 𝔼 nx) (u : ∀ k, 𝔼 (m k)) ↦ (G₀.A t)ᴸ x +
+      ∑ k, (G₀.B k t)ᴸ (u k)) = fun x u ↦ (G₀.A t)ᴸ x + ∑ k, (G₀.B k t)ᴸ (u k) + 0 := by simp
+  refine InhomogeneousOpenLoopKLLQGGame.ext_of_toKLLQGGame ?_ (funext fun t ↦ ?_)
+    (funext₂ fun i t ↦ ?_) (funext₃ fun i j t ↦ ?_) (funext₂ fun i t ↦ ?_)
+  · rw [KLLQGGame.toInhomogeneous_toKLLQGGame]
+    refine KLLQGGame.ext (by simp) rfl rfl (funext fun t ↦ ?_) (funext₂ fun j t ↦ ?_)
+      (funext₂ fun i t ↦ ?_) (funext₃ fun i j t ↦ ?_) rfl (by ext i t; simp) (funext₂ fun i t ↦ ?_)
+    · rw [lqlOpenLoopGame_A, hlin]; exact linearizedA_affine (G₀.A t) _ 0 0 0
+    · rw [lqlOpenLoopGame_B, hlin]; exact linearizedB_affine (G₀.A t) _ 0 j 0 0
+    · rw [lqlOpenLoopGame_Q, hsc]
+      exact quadraticizedCostQ_quadratic (hG₀.Q_psd i t).isHermitian _ _ _
+    · rw [lqlOpenLoopGame_R, hsc]
+      exact quadraticizedCostR_quadratic (G₀.Q i t) (R := fun k ↦ G₀.R i k t) (j := j)
+        (hG₀.R_psd i j t).isHermitian _ _
+    · rw [lqlOpenLoopGame_refCov,
+        laplaceCov_multivariateGaussianPDFReal (G₀.refMean i t) (hG₀.refCov_pd i t)]
+  · simp
+  · rw [lqlOpenLoopGame_q, hsc, quadraticizedCostGradX_quadratic (hG₀.Q_psd i t).isHermitian]
+    simp
+  · rw [lqlOpenLoopGame_r, hsc, quadraticizedCostGradU_quadratic (G₀.Q i t)
+      (R := fun k ↦ G₀.R i k t) (j := j) (hG₀.R_psd i j t).isHermitian]
+    simp
+  · simp
 
-/-- Exactness of `lqlClosedLoopGame` on a well-posed `ClosedLoopKLLQGGame`: recovers `G`
-identically along any nominal trajectory `η`. -/
+/-- Exactness of `lqlClosedLoopGame` on a well-posed `ClosedLoopKLLQGGame` around the zero
+nominal trajectory `⟨0, 0⟩`: recovers `G.toInhomogeneous` (and hence `G` and `G.toKLGame`). -/
 theorem lqlClosedLoopGame_exact_closedLoopKLLQGGame {G : ClosedLoopKLLQGGame ι T nx m}
-    (hG : G.WellPosed) (η : NominalTrajectory ι T nx m) :
+    (hG : G.WellPosed) :
     lqlClosedLoopGame G.initMean G.initCov G.distCov
         (fun t x u ↦ (G.A t)ᴸ x + ∑ k, (G.B k t)ᴸ (u k)) G.toKLGame.stageCost G.regWeight
-        (fun i t ↦ multivariateGaussianPDFReal
-          (-(G.refGain i t)ᴸ (η.state t.castSucc) - G.refOffset i t) (G.refCov i t))
-        (fun i t ↦ -(G.refGain i t)ᴸ (η.state t.castSucc) - G.refOffset i t)
-        G.refGain G.refOffset η = G := by
+        (fun i t ↦ multivariateGaussianPDFReal (-G.refOffset i t) (G.refCov i t))
+        (fun i t ↦ -G.refOffset i t) G.refGain G.refOffset ⟨0, 0⟩ = G.toInhomogeneous := by
   have hsc (i : ι) (t : Fin (T + 1)) : G.toKLGame.stageCost i t =
       fun x u ↦ 2⁻¹ * (⟪x, (G.Q i t)ᴸ x⟫ + ∑ j, ⟪u j, (G.R i j t)ᴸ (u j)⟫) := by
     funext x u; simp
-  refine ClosedLoopKLLQGGame.ext rfl rfl rfl (funext fun t ↦ ?_) (funext₂ fun j t ↦ ?_)
-    (funext₂ fun i t ↦ ?_) (funext₃ fun i j t ↦ ?_) rfl rfl rfl (funext₂ fun i t ↦ ?_)
-  · rw [lqlClosedLoopGame_A]
-    simpa only [add_zero] using linearizedA_affine (G.A t) (fun k ↦ G.B k t) 0
-      (η.state t.castSucc) (fun k ↦ η.ctrl k t)
-  · rw [lqlClosedLoopGame_B]
-    simpa only [add_zero] using linearizedB_affine (G.A t) (fun k ↦ G.B k t) 0 j
-      (η.state t.castSucc) (fun k ↦ η.ctrl k t)
-  · rw [lqlClosedLoopGame_Q, hsc]
-    exact quadraticizedCostQ_quadratic (hG.Q_psd i t).isHermitian _ _ _
-  · rw [lqlClosedLoopGame_R, hsc]
-    exact quadraticizedCostR_quadratic (G.Q i t) (R := fun k ↦ G.R i k t) (j := j)
-      (hG.R_psd i j t).isHermitian _ _
-  · rw [lqlClosedLoopGame_refCov, laplaceCov_multivariateGaussianPDFReal _ (hG.refCov_pd i t)]
+  have hlin (t : Fin (T + 1)) : (fun (x : 𝔼 nx) (u : ∀ k, 𝔼 (m k)) ↦ (G.A t)ᴸ x +
+      ∑ k, (G.B k t)ᴸ (u k)) = fun x u ↦ (G.A t)ᴸ x + ∑ k, (G.B k t)ᴸ (u k) + 0 := by simp
+  refine InhomogeneousKLLQGGame.ext_of_toClosedLoop ?_ (funext fun t ↦ ?_)
+    (funext₂ fun i t ↦ ?_) (funext₃ fun i j t ↦ ?_) (funext₂ fun i t ↦ ?_)
+  · rw [ClosedLoopKLLQGGame.toInhomogeneous_toClosedLoop]
+    refine ClosedLoopKLLQGGame.ext (by simp) rfl rfl (funext fun t ↦ ?_) (funext₂ fun j t ↦ ?_)
+      (funext₂ fun i t ↦ ?_) (funext₃ fun i j t ↦ ?_) rfl rfl (by ext i t; simp)
+      (funext₂ fun i t ↦ ?_)
+    · rw [lqlClosedLoopGame_A, hlin]; exact linearizedA_affine (G.A t) _ 0 0 0
+    · rw [lqlClosedLoopGame_B, hlin]; exact linearizedB_affine (G.A t) _ 0 j 0 0
+    · rw [lqlClosedLoopGame_Q, hsc]
+      exact quadraticizedCostQ_quadratic (hG.Q_psd i t).isHermitian _ _ _
+    · rw [lqlClosedLoopGame_R, hsc]
+      exact quadraticizedCostR_quadratic (G.Q i t) (R := fun k ↦ G.R i k t) (j := j)
+        (hG.R_psd i j t).isHermitian _ _
+    · rw [lqlClosedLoopGame_refCov, laplaceCov_multivariateGaussianPDFReal _ (hG.refCov_pd i t)]
+  · simp
+  · rw [lqlClosedLoopGame_q, hsc, quadraticizedCostGradX_quadratic (hG.Q_psd i t).isHermitian]
+    simp
+  · rw [lqlClosedLoopGame_r, hsc, quadraticizedCostGradU_quadratic (G.Q i t)
+      (R := fun k ↦ G.R i k t) (j := j) (hG.R_psd i j t).isHermitian]
+    simp
+  · simp
+
+/-- Exact shifted-coordinate stage cost recovery along ANY nominal trajectory `η` for arbitrary
+inhomogeneous symmetric quadratic stage costs (including purely linear costs `Q = 0, R = 0`). -/
+theorem lqlClosedLoopGame_exact_stageCost_of_inhomQuadratic
+    (G : InhomogeneousKLLQGGame ι T nx m) (hG : G.WellPosed)
+    (refGain : ∀ i, Fin (T + 1) → Matrix (m i) nx ℝ) (refOffset : ∀ i, Fin (T + 1) → 𝔼 (m i))
+    (η : NominalTrajectory ι T nx m) (i : ι) (t : Fin (T + 1)) (δx : 𝔼 nx)
+    (δu : ∀ j, 𝔼 (m j)) :
+    (lqlClosedLoopGame G.initMean G.initCov G.distCov
+        (fun s x u ↦ (G.A s)ᴸ x + ∑ k, (G.B k s)ᴸ (u k) + G.dynDrift s)
+        G.toKLGame.stageCost G.regWeight refDensity μMode refGain refOffset η).toKLGame.stageCost
+        i t δx δu =
+      G.toKLGame.stageCost i t (η.state t.castSucc + δx) (fun k ↦ η.ctrl k t + δu k) := by
+  rw [lqlClosedLoopGame_stageCost]
+  have hsc : G.toKLGame.stageCost i t = fun x u ↦
+      2⁻¹ * (⟪x, (G.Q i t)ᴸ x⟫ + ∑ k, ⟪u k, (G.R i k t)ᴸ (u k)⟫) +
+        ⟪G.q i t, x⟫ + ∑ k, ⟪G.r i k t, u k⟫ + G.c0 i t := by
+    funext x u; simp
+  rw [hsc]
+  have hGp : G.toClosedLoopKLLQGGame.WellPosed := InhomogeneousKLLQGGame.wellPosed_iff.mp hG
+  exact lqlSecondOrderCostApprox_inhomQuadratic (hGp.Q_psd i t).isHermitian
+    (fun k ↦ (hGp.R_psd i k t).isHermitian) (G.q i t) (fun k ↦ G.r i k t) (G.c0 i t) _ _ _ _
 
 /-- Global Feedback Nash Equilibrium existence and uniqueness for a well-posed `lqlOpenLoopGame`
 with unique stagewise Riccati solutions. -/
@@ -618,7 +853,7 @@ theorem lqlOpenLoopGame_existsUnique_fbne {η : NominalTrajectory ι T nx m}
       IsFeedbackNashEquilibrium
         (lqlOpenLoopGame initMean initCov distCov dyn stageCost regWeight refDensity
           μMode η).toKLGame (fun i ↦ admissibleLQGPolicies T nx (m i)) polStar :=
-  openLoop_existsUnique_feedbackNashEquilibrium hwp hsol
+  inhomOpenLoop_existsUnique_feedbackNashEquilibrium hwp hsol
 
 /-- Global Feedback Nash Equilibrium existence and uniqueness for a well-posed `lqlClosedLoopGame`
 with unique stagewise Riccati solutions. -/
@@ -632,7 +867,7 @@ theorem lqlClosedLoopGame_existsUnique_fbne {refGain : ∀ i, Fin (T + 1) → Ma
       IsFeedbackNashEquilibrium
         (lqlClosedLoopGame initMean initCov distCov dyn stageCost regWeight refDensity
           μMode refGain refOffset η).toKLGame (fun i ↦ admissibleLQGPolicies T nx (m i)) polStar :=
-  closedLoop_existsUnique_feedbackNashEquilibrium hwp hsol
+  inhomClosedLoop_existsUnique_feedbackNashEquilibrium hwp hsol
 
 end LQLAssemblyTheorems
 
@@ -1076,14 +1311,17 @@ theorem lqlWitnessNominal_isFeasible : lqlWitnessNominal.IsFeasible lqlWitnessDy
   intro t; ext a
   fin_cases a <;> simp [lqlWitnessNominal, lqlWitnessDyn, e2w, e1w, EuclideanSpace.single]
 
-/-- Non-degenerate two-player, two-state, two-stage open-loop LQL game assembled from nonlinear
-dynamics `lqlWitnessDyn`, coupled cost `lqlWitnessStageCost`, and Gaussian reference densities. -/
-noncomputable def lqlWitnessGame : KLLQGGame (Fin 2) 1 (Fin 2) (fun _ ↦ Fin 1) :=
+/-- Non-degenerate two-player, two-state, two-stage open-loop inhomogeneous LQL game assembled from
+nonlinear dynamics `lqlWitnessDyn`, coupled cost `lqlWitnessStageCost`, and Gaussian reference
+densities around `lqlWitnessNominal`. -/
+noncomputable def lqlWitnessGame :
+    InhomogeneousOpenLoopKLLQGGame (Fin 2) 1 (Fin 2) (fun _ ↦ Fin 1) :=
   lqlOpenLoopGame (e2w ![1, 1]) 1 1 lqlWitnessDyn lqlWitnessStageCost (fun _ ↦ 1)
     (fun i _ ↦ multivariateGaussianPDFReal (if i = 0 then e1w 1 else e1w (-1)) 1)
     (fun i _ ↦ if i = 0 then e1w 1 else e1w (-1)) lqlWitnessNominal
 
-/-- `lqlWitnessGame` satisfies `lqlOpenLoopGame_wellPosed` (and hence `KLLQGGame.WellPosed`). -/
+/-- `lqlWitnessGame` satisfies `lqlOpenLoopGame_wellPosed` (and hence
+`InhomogeneousOpenLoopKLLQGGame.WellPosed`). -/
 theorem lqlWitnessGame_wellPosed : lqlWitnessGame.WellPosed := by
   have hsc (i t : Fin 2) : lqlWitnessStageCost i t = fun x u ↦
       2⁻¹ * (⟪x, lqlWitnessQᴸ x⟫ + ∑ j, ⟪u j, (1 : Matrix (Fin 1) (Fin 1) ℝ)ᴸ (u j)⟫) := rfl
@@ -1092,14 +1330,29 @@ theorem lqlWitnessGame_wellPosed : lqlWitnessGame.WellPosed := by
     (fun i t ↦ ?_) (fun i j _ t ↦ ?_) (fun i t ↦ ?_) (fun _ ↦ zero_lt_one) (fun i _ ↦ ?_)
   · rw [hsc, quadraticizedCostQ_quadratic lqlWitnessQ_posDef.isHermitian]
     exact lqlWitnessQ_posDef.posSemidef
-  · rw [hsc, quadraticizedCostR_quadratic lqlWitnessQ
-      (R := fun _ ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ)) (j := j) h1pd.isHermitian]
-    exact Matrix.PosSemidef.one
-  · rw [hsc, quadraticizedCostR_quadratic lqlWitnessQ
-      (R := fun _ ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ)) (j := i) h1pd.isHermitian]
-    exact h1pd
-  · rw [laplacePrecision_multivariateGaussianPDFReal _ h1pd]
-    exact h1pd.inv
+  · rw [hsc, quadraticizedCostR_quadratic lqlWitnessQ (R := fun _ ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ))
+      h1pd.isHermitian]; exact Matrix.PosSemidef.one
+  · rw [hsc, quadraticizedCostR_quadratic lqlWitnessQ (R := fun _ ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ))
+      h1pd.isHermitian]; exact h1pd
+  · rw [laplacePrecision_multivariateGaussianPDFReal _ h1pd]; exact h1pd.inv
+
+/-- `lqlWitnessGame` retains nonzero first-order state and control cost gradients around the
+nonzero operating trajectory `lqlWitnessNominal`. -/
+theorem lqlWitnessGame_nonzero_grads :
+    lqlWitnessGame.q 0 0 ≠ 0 ∧ lqlWitnessGame.r 0 0 0 ≠ 0 := by
+  have hsc (i t : Fin 2) : lqlWitnessStageCost i t = fun x u ↦
+      2⁻¹ * (⟪x, lqlWitnessQᴸ x⟫ + ∑ j, ⟪u j, (1 : Matrix (Fin 1) (Fin 1) ℝ)ᴸ (u j)⟫) := rfl
+  have hq : lqlWitnessGame.q 0 0 = lqlWitnessQᴸ (e2w ![1, 1]) := by
+    rw [lqlWitnessGame, lqlOpenLoopGame_q, hsc,
+      quadraticizedCostGradX_quadratic lqlWitnessQ_posDef.isHermitian]; rfl
+  have hr : lqlWitnessGame.r 0 0 0 = e1w (-1) := by
+    rw [lqlWitnessGame, lqlOpenLoopGame_r, hsc, quadraticizedCostGradU_quadratic lqlWitnessQ
+      (R := fun _ ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ)) (j := 0) Matrix.PosDef.one.isHermitian]
+    simp [lqlWitnessNominal, e1w, Matrix.toEuclideanLin, Matrix.toLpLin_one]
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · have := congrArg (fun v : 𝔼 (Fin 2) ↦ v 0) h
+    rw [hq] at this; simp [lqlWitnessQ, e2w, Matrix.toEuclideanLin] at this; norm_num at this
+  · have := congrArg (fun v : 𝔼 (Fin 1) ↦ v 0) h; rw [hr] at this; simp [e1w] at this
 
 private lemma continuous_and_diff_lqlWitnessDyn (t : Fin 2) :
     Continuous (fun p : 𝔼 (Fin 2) × (∀ _ : Fin 2, 𝔼 (Fin 1)) ↦ lqlWitnessDyn t p.1 p.2) ∧
@@ -1205,9 +1458,8 @@ theorem lqlWitnessRollout_strict_descent {δ : ℝ} (hδ : 0 < δ) :
   have hsens1 : rolloutSensitivity lqlWitnessDyn lqlWitnessNominal κ (0 : Fin 2).succ =
       e2w ![-1, -1] := by
     rw [rolloutSensitivity_succ, Fin.sum_univ_two, lqlWitnessDyn_linearizedB,
-      lqlWitnessDyn_linearizedB]
-    rw [show (0 : Fin 2).castSucc = (0 : Fin 3) from rfl, rolloutSensitivity_zero, map_zero,
-      zero_sub]
+      lqlWitnessDyn_linearizedB, show (0 : Fin 2).castSucc = (0 : Fin 3) from rfl,
+      rolloutSensitivity_zero, map_zero, zero_sub]
     ext a; fin_cases a <;>
       simp [κ, e2w, Matrix.toEuclideanLin, Matrix.ofLp_toLpLin, Matrix.mulVec, dotProduct,
         EuclideanSpace.single, Pi.single_apply]
@@ -1220,9 +1472,8 @@ theorem lqlWitnessRollout_strict_descent {δ : ℝ} (hδ : 0 < δ) :
   have hgradU (i t j : Fin 2) : quadraticizedCostGradU (lqlWitnessStageCost i t) j
       (lqlWitnessNominal.state t.castSucc) (fun k ↦ lqlWitnessNominal.ctrl k t) =
       if j = 0 then e1w (-1) else e1w 0 := by
-    have h1pd : (1 : Matrix (Fin 1) (Fin 1) ℝ).PosDef := Matrix.PosDef.one
     rw [hsc, quadraticizedCostGradU_quadratic lqlWitnessQ
-      (R := fun _ ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ)) (j := j) h1pd.isHermitian]
+      (R := fun _ ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ)) (j := j) Matrix.PosDef.one.isHermitian]
     fin_cases j <;> simp [lqlWitnessNominal, e1w, Matrix.toEuclideanLin, Matrix.toLpLin_one]
   have hval : (∑ i : Fin 2, ∑ t : Fin 2,
       (⟪quadraticizedCostGradX (lqlWitnessStageCost i t) (lqlWitnessNominal.state t.castSucc)
@@ -1231,12 +1482,10 @@ theorem lqlWitnessRollout_strict_descent {δ : ℝ} (hδ : 0 < δ) :
         ∑ j, ⟪quadraticizedCostGradU (lqlWitnessStageCost i t) j
           (lqlWitnessNominal.state t.castSucc) (fun k ↦ lqlWitnessNominal.ctrl k t), κ j t⟫)) =
       (-8 : ℝ) := by
-    simp_rw [hgradX, hgradU, Fin.sum_univ_two,
-      show (0 : Fin 2).castSucc = (0 : Fin 3) from rfl,
-      show (1 : Fin 2).castSucc = (0 : Fin 2).succ from rfl,
-      rolloutSensitivity_zero, hsens1, inner_zero_right]
-    simp [κ, e2w, e1w, lqlWitnessQ, PiLp.inner_apply, EuclideanSpace.single,
-      Matrix.toEuclideanLin]
+    simp_rw [hgradX, hgradU, Fin.sum_univ_two, show (0 : Fin 2).castSucc = (0 : Fin 3) from rfl,
+      show (1 : Fin 2).castSucc = (0 : Fin 2).succ from rfl, rolloutSensitivity_zero, hsens1,
+      inner_zero_right]
+    simp [κ, e2w, e1w, lqlWitnessQ, PiLp.inner_apply, EuclideanSpace.single, Matrix.toEuclideanLin]
     norm_num
   rw [hval] at hderiv
   exact exists_halving_step_strict_descent_of_hasDerivAt lqlWitnessStageCost

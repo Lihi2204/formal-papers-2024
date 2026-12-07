@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rajarshi Saha, Naomi Sagan, Varun
    Srivastava, Andrea J. Goldsmith, Mert Pilanci, "Compressing Large Language Models using Low
-   Rank and Low Precision Decomposition", arXiv:2405.18886 (v1),
+   Rank and Low Precision Decomposition", arXiv:2405.18886 (v2),
    https://arxiv.org/abs/2405.18886. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.SingularValues
 Formalizes the calibration-aware compression objectives, Eckart–Young–Mirsky two-factor SVD
 approximation on `Matrix.FullSVD`, closed-form rank-constrained regression, alternating
 least-squares factor updates, and positive-definite Hessian square-root reduction from
-`arXiv:2405.18886v1` (`main.tex`).
+`arXiv:2405.18886v2` (`main.tex`).
 
 ## Main declarations
 
@@ -52,29 +52,29 @@ least-squares factor updates, and positive-definite Hessian square-root reductio
 
 ## Source correspondence
 
-- `arXiv:2405.18886v1`, `\label{eq:caldera_minimization_problem}` (`main.tex:366-373`),
+- `arXiv:2405.18886v2`, `\label{eq:caldera_minimization_problem}` (`main.tex:366-373`),
   `\label{eq:data-aware-lplr-LeastSquaresObjective}` (`main.tex:410, 418-421`), and
   `\label{app:notations}` (`main.tex:1064, 1132`): `calderaObjective`, `lplrObjective`,
   `scaledHessian`, `firstCols`, `lastCols`.
-- `arXiv:2405.18886v1`, `\label{lem:eckart-young-mirsky}` (`main.tex:2147-2152`): `svdTruncate`,
+- `arXiv:2405.18886v2`, `\label{lem:eckart-young-mirsky}` (`main.tex:2147-2152`): `svdTruncate`,
   `svdTruncate_eq_asymmetric`, `eckart_young_mirsky_svd` (on `Matrix.FullSVD`).
-- `arXiv:2405.18886v1`, `\label{lem:rank-constrained-regression-problem-main}` (`main.tex:648-668`)
+- `arXiv:2405.18886v2`, `\label{lem:rank-constrained-regression-problem-main}` (`main.tex:648-668`)
   and `\label{lem:rank-constrained-regression}` (`main.tex:1147-1263`):
   `rank_constrained_regression_le`, `rank_constrained_regression_right_le`,
   `rank_constrained_regression_gt`, `exists_counterexample_lemma_b1_literal_transpose`,
   `rank_constrained_regression_arbitrary_rank`.
-- `arXiv:2405.18886v1`, `\label{subapp:update-equations-low-rank-factors}` (`main.tex:1274-1353`),
+- `arXiv:2405.18886v2`, `\label{subapp:update-equations-low-rank-factors}` (`main.tex:1274-1353`),
   `\label{eq:left-factor-update-svd}`: `leftFactorUpdate`, `leftFactorUpdate_isLeast`,
   `leftFactorUpdate_eq_hessian_inv`, `lplrObjective_leftFactorUpdate_eq_irreducible`,
   `rightFactorUpdate`, `rightFactorUpdate_isLeast`.
-- `arXiv:2405.18886v1`, `\label{subapp:positive_definite_hessian_simplification}`
+- `arXiv:2405.18886v2`, `\label{subapp:positive_definite_hessian_simplification}`
   (`main.tex:1815-1853`): `frobeniusNorm_sub_mul_transpose_sq_eq_cfcSqrt`,
   `cfcSqrt_eq_eigenvectorUnitary_mul_diagonal`, `rank_constrained_regression_posDef_cfcSqrt`,
   `rank_constrained_regression_posDef_spectral`.
 
 ## Formalization Notes
 
-- In `arXiv:2405.18886v1`, `\label{lem:rank-constrained-regression}` (`main.tex:1162, 1256, 1257`),
+- In `arXiv:2405.18886v2`, `\label{lem:rank-constrained-regression}` (`main.tex:1162, 1256, 1257`),
   the `m > d` branch writes `Vᵀ` instead of `V̀ᵀ` on the right of `Σ̀`; replacing `Vᵀ` with `V̀ᵀ`
   restores global optimality (`rank_constrained_regression_gt`), whereas the literal `Vᵀ` formula
   is strictly suboptimal on a full-rank `3 × 2` example

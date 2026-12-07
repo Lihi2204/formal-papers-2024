@@ -10,8 +10,9 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2412_16448.Basic
+public import Mathlib.Data.ZMod.Basic
 
+import Papers.arxiv_2412_16448.Basic
 import Mathlib.Combinatorics.Pigeonhole
 import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Data.Finset.Sort
@@ -20,7 +21,7 @@ import Mathlib.Data.Finset.Sort
 # Walks on a Discrete Cycle and the Zig-Zag Dichotomy
 
 This module formalizes Section 4 of Cosmas Kravaris, *"Lower bounds for the universal TSP on the
-plane"* (`main.tex`, lines 286–354):
+plane"* (`main.tex`, lines 379–451):
 
 1. **Cycle metric on `ZMod M`**: `cycleDist`, together with symmetry, triangle inequality,
    diameter bound `cycleDist_le_half`, unit-step property `cycleDist_step_one`, and geodesic
@@ -41,14 +42,14 @@ plane"* (`main.tex`, lines 286–354):
 
 ## Source correspondence
 
-- `main.tex`, Section 4 (lines 286–354).
+- `main.tex`, Section 4 (lines 379–451).
 
 ## Formalization Notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_16448
 
@@ -261,13 +262,13 @@ private theorem discrete_ivt {f : ℕ → ℕ} {lo hi r : ℕ} (hlohi : lo ≤ h
 /-! ### Oscillation classification along a walk -/
 
 /-- Time `i` is a **time of no oscillation** if the walk never visits `a i` again after `i`. -/
-def IsNoOscillation (M K : ℕ) (a : Fin K → ZMod M) (i : Fin K) : Prop :=
+@[expose] def IsNoOscillation (M K : ℕ) (a : Fin K → ZMod M) (i : Fin K) : Prop :=
   ∀ j : Fin K, i < j → a j ≠ a i
 
 /-- Time `i` is a **time of large oscillation** (with window `Δ = s^2`) if `a i` is visited again
 at a first subsequent time `j₂ > i`, and at some intermediate time `i < j < j₂` the walk has
 `cycleDist (a j) (a i) > s^2`. -/
-def IsLargeOscillation (M K s : ℕ) (a : Fin K → ZMod M) (i : Fin K) : Prop :=
+@[expose] def IsLargeOscillation (M K s : ℕ) (a : Fin K → ZMod M) (i : Fin K) : Prop :=
   ∃ j₂ : Fin K, i < j₂ ∧ a j₂ = a i ∧
     (∀ j' : Fin K, i < j' → j' < j₂ → a j' ≠ a i) ∧
     ∃ j : Fin K, i < j ∧ j < j₂ ∧ s ^ 2 < cycleDist (a j) (a i)
@@ -406,7 +407,7 @@ Either:
    `a (idx₁ μ) = center` and `a (idx₂ μ) ∈ {center + (s^2 + 1), center - (s^2 + 1)}`, or
 2. There exist a subinterval `[start, start + s^3)` of `Fin K` and `m` indices (`s ≤ 9 * m`) inside
    that subinterval where `a` takes the same value `val`. -/
-def CycleWalkDichotomy (M K s : ℕ) (a : Fin K → ZMod M) : Prop :=
+@[expose] def CycleWalkDichotomy (M K s : ℕ) (a : Fin K → ZMod M) : Prop :=
   (∃ (m : ℕ) (center : ZMod M) (idx₁ idx₂ : Fin m → Fin K),
       K < M * s * m ∧
       (∀ μ : Fin m, idx₁ μ < idx₂ μ) ∧
@@ -789,7 +790,7 @@ private theorem cycle_walk_case_two {M K s : ℕ} (hM : 180 ^ 2 < M) (hs : 1 ≤
       exact (Finset.mem_filter.mp (Finset.orderEmbOfFin_mem Fib rfl μ)).2
 
 /-- **Zig-zag dichotomy for long walks on a cycle** (Section 4, Lemma *"a long walk on a cycle
-must have a zig zag"*, `main.tex` lines 292–300).
+must have a zig zag"*, `main.tex` lines 386–394).
 
 Given `M > 180^2`, `s ≥ 1`, `K ≥ max (M * s) (2 * s^3)`, and a walk `a : Fin K → ZMod M` with
 steps `a (j + 1) - a j ∈ {1, -1}`, `CycleWalkDichotomy M K s a` holds. -/

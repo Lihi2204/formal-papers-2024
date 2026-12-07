@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anastasios Tsiamis, Aren Karapetyan,
    Yueshan Li, Efe C. Balta, John Lygeros, "Predictive Linear Online Tracking for Unknown
-   Targets", arXiv:2402.10036 (v1), https://arxiv.org/abs/2402.10036. Original paper copyright
+   Targets", arXiv:2402.10036 (v3), https://arxiv.org/abs/2402.10036. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import TauCeti.Analysis.Matrix.Frobenius
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
 /-!
-# Problem Formulation & LQT Foundations (`arXiv:2402.10036v1`, Sections 1–2 & Appendices B–C)
+# Problem Formulation & LQT Foundations (`arXiv:2402.10036v3`, Sections 1–2 & Appendices B–C)
 
 Foundational mathematical objects, standing assumptions, and optimal control laws for online linear
 quadratic tracking (LQT) of unknown time-varying autoregressive (AR) targets, stated on canonical
@@ -60,7 +60,7 @@ quadratic tracking (LQT) of unknown time-varying autoregressive (AR) targets, st
 
 ## Source correspondence
 
-- `arXiv:2402.10036v1`, Sections 1–2 and Appendices B–C (`sections/introduction.tex`,
+- `arXiv:2402.10036v3`, Sections 1–2 and Appendices B–C (`sections/introduction.tex`,
   `sections/formulation.tex`, `sections/appendices/extra_information.tex`,
   `sections/appendices/proofs.tex`): `\eqref{eq:system}`, `\eqref{eq:LQT}`,
   `\eqref{eq:exosystem}`, `\eqref{eq:exosystem_multi_step}`,

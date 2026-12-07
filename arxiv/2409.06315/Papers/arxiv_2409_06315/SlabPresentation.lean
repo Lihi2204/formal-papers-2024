@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Montserrat Casals‐Ruiz, Ilya Kazachkov,
    Mallika Roy, "Presentation of kernels of rational characters of right‐angled Artin groups",
-   arXiv:2409.06315, https://arxiv.org/abs/2409.06315, DOI: https://doi.org/10.1112/blms.70090.
+   arXiv:2409.06315v1, https://arxiv.org/abs/2409.06315, DOI: https://doi.org/10.1112/blms.70090.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,14 +39,14 @@ kernel presentation theorems (`slabCyclePresentationEquiv`, `slabFinitePresentat
 
 Anchors refer to `main.tex`:
 
-* `\label{thm:presentation}` (lines 797--908): `stepRetractDownFG_mem_normalClosure`,
+* Theorem 3.14 (lines 797--908): `stepRetractDownFG_mem_normalClosure`,
   `slabCyclePresentationEquiv`.
-* `\label{thm:finite_presentation}` (lines 910--950):
+* Theorem 3.16 (lines 910--950):
   `mk_pushUpFG_eq_one_of_isRelSimplyConnected`, `mk_pushDownFG_eq_one_of_isRelSimplyConnected`,
   `slabFinitePresentationEquiv`, `isFinitelyPresented_ker_of_nonneg`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_06315
 
@@ -959,9 +959,9 @@ lemma mk_infRelators_slabRetractUpFromFG {Γ : SimpleGraph V}
       (slabToInfFG (slabRetractUpFromFG D a ha k z)) =
     PresentedGroup.mk (infRelators Γ D.tree D.u₀.1) (slabToInfFG z) := by
   induction k with
-  | zero => rw [slabRetractUpFromFG_zero, slabToInfFG_slabInclFG]
+  | zero => rw [slabRetractUpFromFG_zero D, slabToInfFG_slabInclFG]
   | succ k ih =>
-    rw [slabRetractUpFromFG_succ, ih, mk_infRelators_stepRetractUpFG, slabToInfFG_slabInclFG]
+    rw [slabRetractUpFromFG_succ D, ih, mk_infRelators_stepRetractUpFG D, slabToInfFG_slabInclFG]
 
 /-- `slabToInfFG` preserves `PresentedGroup.mk (infRelators ...)` under `slabRetractDownFG`. -/
 lemma mk_infRelators_slabRetractDownFG {Γ : SimpleGraph V}
@@ -971,9 +971,9 @@ lemma mk_infRelators_slabRetractDownFG {Γ : SimpleGraph V}
       (slabToInfFG (slabRetractDownFG D k z)) =
     PresentedGroup.mk (infRelators Γ D.tree D.u₀.1) (slabToInfFG z) := by
   induction k with
-  | zero => rw [slabRetractDownFG_zero, slabToInfFG_slabInclFG]
+  | zero => rw [slabRetractDownFG_zero D, slabToInfFG_slabInclFG]
   | succ k ih =>
-    rw [slabRetractDownFG_succ, ih, mk_infRelators_stepRetractDownFG, slabToInfFG_slabInclFG]
+    rw [slabRetractDownFG_succ D, ih, mk_infRelators_stepRetractDownFG D, slabToInfFG_slabInclFG]
 
 /-- `slabToInfFG` preserves `PresentedGroup.mk (infRelators ...)` under `slabRetractFG`. -/
 lemma mk_infRelators_slabRetractFG {Γ : SimpleGraph V}
@@ -982,7 +982,8 @@ lemma mk_infRelators_slabRetractFG {Γ : SimpleGraph V}
     PresentedGroup.mk (infRelators Γ D.tree D.u₀.1)
       (slabToInfFG (slabRetractFG D k₁ k₂ w)) =
     PresentedGroup.mk (infRelators Γ D.tree D.u₀.1) (slabToInfFG w) := by
-  rw [slabRetractFG_apply, mk_infRelators_slabRetractDownFG, mk_infRelators_slabRetractUpFromFG]
+  rw [slabRetractFG_apply D, mk_infRelators_slabRetractDownFG D,
+    mk_infRelators_slabRetractUpFromFG D]
 
 /-- Normal subgroup pullback along a group homomorphism equals its own normal closure. -/
 lemma normalClosure_comap {G H : Type*} [Group G] [Group H]

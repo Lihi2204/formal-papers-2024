@@ -1,5 +1,7 @@
 # On a Conjecture by Hayashi on Finite Connected Quandles (`arXiv:2405.11660`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of **António Lages and Pedro Lopes**, *"On a Conjecture by Hayashi on Finite Connected Quandles"*, `arXiv:2405.11660` (published in *Ars Mathematica Contemporanea*, DOI `10.26493/1855-3974.3529.4e5`), proving that Hayashi's Conjecture holds for every finite connected quandle whose cycle-length profile has length `c ∈ {3, 4, 5}` (and unconditionally for all `c ≤ 5`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization of **António Lages and Pedro Lopes**, *"On a Conjecture by Hayash
 - **Title**: *On a Conjecture by Hayashi on Finite Connected Quandles*
 - **Author(s)**: António Lages, Pedro Lopes
 - **Copyright**: Copyright © 2024 António Lages, Pedro Lopes (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.11660 (`arXiv:2405.11660`); DOI: https://doi.org/10.26493/1855-3974.3529.4e5; *Ars Mathematica Contemporanea*
+- **Source**: https://arxiv.org/abs/2405.11660 (`arXiv:2405.11660v2`); DOI: https://doi.org/10.26493/1855-3974.3529.4e5; *Ars Mathematica Contemporanea*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

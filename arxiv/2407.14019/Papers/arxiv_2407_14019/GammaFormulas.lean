@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javier Pavez-Cornejo, "On the
    abelianization of certain groups of formal power series", arXiv:2407.14019,
-   https://arxiv.org/abs/2407.14019v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2407.14019v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -49,7 +49,7 @@ counterexample over `Polynomial ℤ` at `k = 6` for the omitted `C(k + 1, 2)` te
 
 ## Source correspondence
 
-* Section 4, `\label{cor:conmu}` (`arXiv:2407.14019v1`, lines 1539–1564): Commutator formulas
+* Section 4, `\label{cor:conmu}` (`arXiv:2407.14019v2`, lines 1539–1564): Commutator formulas
   `1`–`9` in `\Gamma_k` for `k ≥ 5` (`gammaComm_exactCoeff_of_le_two_mul_sub_one`,
   `gammaComm_exactCoeff_of_lt_reductionBound`, `gammaComm_modTwoCoeff_of_le_three_mul_sub_three`,
   `gammaComm_modTwoCoeff_three_mul_sub_two`, `gammaComm_modTwoCoeff_three_mul_sub_one`,
@@ -60,7 +60,7 @@ counterexample over `Polynomial ℤ` at `k = 6` for the omitted `C(k + 1, 2)` te
 
 ## Formalization Notes
 
-* Section 4, commutator item `7` (`arXiv:2407.14019v1`, line 1558): under the standing Section 4
+* Section 4, commutator item `7` (`arXiv:2407.14019v2`, line 1558): under the standing Section 4
   assumption that `R` is a torsion-free domain (line 1252), omits the term
   `C(k + 1, 2) (α_{k+1} β_{k+1}^2 + β_{k+1} α_{k+1}^2)` when `k % 2 = 0`. Over `R = ℤ` (or
   whenever `a b^2 + b a^2 ∈ 2R` for all `a, b ∈ R`), or when `k % 4 = 0`, this term vanishes

@@ -20,19 +20,18 @@ public import Papers.arxiv_2402_07503.PrelimSDE
 
 This module formalizes Sections 3.3 and 3.4 of Michał Barski and Rafał Łochowski,
 *Affine term structure models driven by independent Lévy processes* (`arXiv:2402.07503v1`),
-building on `Classification` and `LowDimensions` under standard Lean axioms plus the two
-allowlisted affine-process pillars imported via `PrelimSDE`:
+building on `Classification` and `LowDimensions` under standard Lean axioms:
 
 1. **1D power-law martingale identification
    (`isGaussian_or_alphaStable_of_levyMartingaleLaplaceExponent_eq_pow`)**.
-2. **Theorem 3.11 (`\label{tw d=2 independent coord.}`)**:
+2. **Theorem 3.11**:
    `thm3_11_planar_single_power_iff`, `thm3_11_planar_single_power_sde_iff`,
    `thm3_11_planar_two_powers_iff`, `thm3_11_planar_two_powers_sde_iff`, and sharpness witness
    `thm3_11_eq_index_counterexample`.
-3. **Example 3.12 (`\label{krokodyl}`)**:
+3. **Example 3.12**:
    `ex3_12_Q`, `ex3_12_nu`, `ex3_12_G`, `ex3_12_three_dim_family_sde`, and `ex3_12_map_eq`.
 
-## Source correspondence & errata
+## Source correspondence
 
 Corresponds to `CIR_independent_new12022024.tex`
 (`arXiv:2402.07503v1`, lines `1193–1318`, `1840–1975`). See `README.md#formalization-notes`
@@ -143,7 +142,7 @@ private lemma planar_diag_v_laplace {Q : Matrix (Fin 2) (Fin 2) ℝ}
       Fin.sum_univ_two]; simp [v, mul_comm]
   exact h1.symm.trans h2
 
-/-- **Theorem 3.11, Part I (`\label{tw d=2 independent coord.}`), generating-pair form:**
+/-- **Theorem 3.11, Part I, generating-pair form:**
 for a 2D Lévy martingale `Z` with independent infinite-variation regularly varying coordinates
 of indices `2 ≥ α 0 ≥ α 1 > 1` and continuous `G` positive on `(0, ∞)` with
 `G₂ / G₁ ∈ C¹(0, ∞)`, `(G, (Q, ν))` is a generating pair with `multivariateLevyLaplace Q ν
@@ -339,7 +338,7 @@ theorem thm3_11_planar_single_power_sde_iff.{u} {Ω : Type*} {mΩ : MeasurableSp
     (thm3_11_planar_single_power_iff hZ hIndep hno_coord hinfVar hrv hα₂ hα₁₂ hα₁
       hG_cont hG_pos h_ratio_c1 hη₁)
 
-/-- **Theorem 3.11, Part II (`\label{tw d=2 independent coord.}`), generating-pair form:**
+/-- **Theorem 3.11, Part II, generating-pair form:**
 under strict index ordering `2 ≥ α 0 > α 1 > 1` and `η₁, η₂ > 0`, `(G, (Q, ν))` is a generating
 pair with `multivariateLevyLaplace Q ν (b • G x) = x * (η₁ * b ^ (α 0) + η₂ * b ^ (α 1))` if and
 only if `Z₁` is `α₁`-stable with scale `c₁ > 0`, `Z₂` is `α₂`-stable with scale `d₂ > 0`,
@@ -517,7 +516,7 @@ theorem thm3_11_eq_index_counterexample :
         (by simp) (fun _ ↦ isPosMartingaleJumpMeasure_zero) hb (hG_nn x hx),
       Fin.sum_univ_two] at h0; exact h0
 
-/-- 3D Gaussian covariance matrix for Example 3.12 (`\eqref{krokodyl}`): diagonal entries
+/-- 3D Gaussian covariance matrix for Example 3.12 (Eq. (3.61)): diagonal entries
 `(2 * γ₁, 0, 2 * γ₃)` when `α₁ = 2` and `0` when `α₁ < 2`. -/
 def ex3_12_Q (α₁ γ₁ γ₃ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   if α₁ = 2 then Matrix.diagonal ![2 * γ₁, 0, 2 * γ₃] else 0
@@ -531,7 +530,7 @@ private def ex3_12_nuCoord (α₁ α₂ γ₁ γ₂ γ₃ γ₃Tilde : ℝ) : Fi
     (if α₁ = 2 then 0 else alphaStableLevyMeasure α₁ (γ₃ / canonicalStableConst α₁)) +
       alphaStableLevyMeasure α₂ (γ₃Tilde / canonicalStableConst α₂)]
 
-/-- 3D independent-coordinate Lévy measure for Example 3.12 (`\eqref{krokodyl}`): coordinate `0`
+/-- 3D independent-coordinate Lévy measure for Example 3.12 (Eq. (3.61)): coordinate `0`
 is `α₁`-stable (`J₁(b) = γ₁ b^{α₁}`), coordinate `1` is `α₂`-stable (`J₂(b) = γ₂ b^{α₂}`), and
 coordinate `2` is the sum of `α₁`- and `α₂`-stable processes (`J₃(b) = γ₃ b^{α₁} + γ̃₃ b^{α₂}`). -/
 def ex3_12_nu (α₁ α₂ γ₁ γ₂ γ₃ γ₃Tilde : ℝ) : Measure (EuclideanSpace ℝ (Fin 3)) :=
@@ -546,7 +545,7 @@ theorem ex3_12_nu_def (α₁ α₂ γ₁ γ₂ γ₃ γ₃Tilde : ℝ) :
         (EuclideanSpace.single i) := by rfl
 
 /-- Concrete 3D diffusion-profile family `θ ↦ ex3_12_G α₁ α₂ η₁ η₂ γ₁ γ₂ γ₃ γ₃Tilde θ` in
-Example 3.12 (`\eqref{G1}`, `\eqref{G2}`, `\eqref{war nieuj}`), taking
+Example 3.12 (Eqs. (3.62)–(3.64)), taking
 `G₃(x) = θ * min((η₁ / γ₃ * x)^{1/α₁}, (η₂ / γ̃₃ * x)^{1/α₂})`. -/
 def ex3_12_G (α₁ α₂ η₁ η₂ γ₁ γ₂ γ₃ γ₃Tilde θ x : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   let G₃ : ℝ → ℝ := fun y ↦ θ * min ((η₁ / γ₃ * y) ^ α₁⁻¹) ((η₂ / γ₃Tilde * y) ^ α₂⁻¹)
@@ -736,7 +735,7 @@ private lemma ex3_12_summary.{u} (a : ℝ) {b α₁ α₂ η₁ η₂ γ₁ γ�
   · dsimp [G] at h_eq; rw [ex3_12_G_apply, ex3_12_G_apply] at h_eq
     exact hne (mul_right_cancel₀ (hM_cap_pos 1 one_pos).ne' h_eq)
 
-/-- **Example 3.12 (`\label{krokodyl}`):**
+/-- **Example 3.12 (Eq. (3.61)):**
 for any `2 ≥ α₁ > α₂ > 1`, `η₁, η₂ > 0`, `γ₁, γ₂, γ₃, γ̃₃ > 0`, `a ∈ ℝ`, and `b ≥ 0`, the
 continuous family `θ ∈ [0, 1] ↦ G θ` (`ex3_12_G`) with the 3D triplet `(ex3_12_Q, ex3_12_nu)`
 satisfies `IsGeneratingPair`, `HasCBILevySDECoefficients`, `GeneratesAffineShortRateSDE.{u}`,

@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Kristen Mazur, Angelica M. Osorno,
    Constanze Roitzheim, Rekha Santhanam, Danika Van Niel, Valentina Zapata Castro, "Uniquely
    compatible transfer systems for cyclic groups of order $p^rq^s$", arXiv:2401.13523,
-   https://arxiv.org/abs/2401.13523v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2401.13523v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ Four-step construction of the smallest compatible $G$-transfer system generated 
 trivial source, its meet-semilattice bottom-edge specialization and non-lesser-simply-paired
 criterion, incomparable compatibility reduction on grids, the prime-power cyclic compatibility
 converse, and the concrete $C_{pq}$ and $C_{p^2 q}$ transfer system examples for
-`arXiv:2401.13523v1`, proved under standard Lean axioms.
+`arXiv:2401.13523v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ converse, and the concrete $C_{pq}$ and $C_{p^2 q}$ transfer system examples for
 ## Formalization Notes
 
 - Section 3, Example 3.2  (`main.tex`,
-  line 884, `arXiv:2401.13523v1`): the prose states that compatibility and $(0, 0) \to (2, 0)$
+  line 884, `arXiv:2401.13523v2`): the prose states that compatibility and $(0, 0) \to (2, 0)$
   force the right-hand $C_{p^2 q}$-transfer system to contain $(1, 0) \to (2, 1)$, whereas the
   TikZ diagram (line 933) draws $(0, 1) \to (2, 1)$ and omits $(1, 0) \to (2, 1)$ (see
   `not_compatTSRight_rel_one_zero_two_one`, `not_compatTSRightZMod12_rel`, and repaired statement

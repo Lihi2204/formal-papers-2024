@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chung-Ru Lee, "Determination of the
    Hamiltonian from the Equations of Motion with Illustration from Examples", arXiv:2406.10925
-   (v1), https://arxiv.org/abs/2406.10925. Public domain dedication under CC0 1.0
+   (v2), https://arxiv.org/abs/2406.10925. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.Normed
 # Standard Companion Form, `P`-Conjugacy Quotient, and Canonical Surgery
 
 Formalization of Theorem 2.2 (`thm:form`), Lemma 3.1 (`lem:surgery`), Remark 3.1
-(`rmk:quotient`), and Theorem 2.3 (`thm:surgery`) of Chung-Ru Lee (`arXiv:2406.10925v1`) under
+(`rmk:quotient`), and Theorem 2.3 (`thm:surgery`) of Chung-Ru Lee (`arXiv:2406.10925v2`) under
 standard Lean axioms:
 
 - Theorem 2.2 (`thm:form`): `isPConj_stdEvolutionMatrix`, `isAdmissible_stdEvolutionMatrix_iff`,

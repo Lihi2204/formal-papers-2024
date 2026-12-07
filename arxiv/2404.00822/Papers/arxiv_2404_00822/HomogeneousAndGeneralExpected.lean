@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francisco J. Perez-Reche, "Impact of
    heterogeneity on infection probability: Insights from single-hit dose-response models",
-   arXiv:2404.00822 (v1), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
+   arXiv:2404.00822 (v2), https://arxiv.org/abs/2404.00822. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ import TauCeti.Probability.Distributions.Beta.Basic
 This module formalizes Section 3 (Model A: homogeneous dose and infectivity) and the general
 expected infection probability and small-infectivity cumulant monotonicity theorem of Section 4.1
 of Francisco J. Perez-Reche, *Impact of heterogeneity on infection probability: Insights from
-single-hit dose-response models* (`arXiv:2404.00822v1`), proved entirely under standard Lean
+single-hit dose-response models* (`arXiv:2404.00822v2`), proved entirely under standard Lean
 axioms. (The median infectious dose and dose-response slope corollary of Section 4.1 are developed
 in `Papers.«arxiv-2404.00822».CumulantMedianSlope`.)
 
@@ -63,20 +63,20 @@ in `Papers.«arxiv-2404.00822».CumulantMedianSlope`.)
 
 ## Source correspondence
 
-* Section 3 (`\label{sec:modelA}`, Eq. `eq:P_ModelA`) and Section 4.1
-  (`\label{subsec:GeneralExpectedPinf}`, Eqs. `eq:Phat` and `eq:hatPApprox` and Theorem
-  `th:GeneralExpectedPinf`) of `arXiv:2404.00822v1`.
+* Section 3 (`sec:modelA`, Eq. `eq:P_ModelA`) and Section 4.1
+  (`subsec:GeneralExpectedPinf`, Eqs. `eq:Phat` and `eq:hatPApprox` and Theorem
+  `th:GeneralExpectedPinf`) of `arXiv:2404.00822v2`.
 
 ## Formalization notes
 
-* In `arXiv:2404.00822v1` (Section 3, `sec:modelA`, line 379), the infection count distribution for
+* In `arXiv:2404.00822v2` (Section 3, `sec:modelA`, line 379), the infection count distribution for
   a population of `H` hosts each ingesting `n` microbes of identical infectivity `x` is printed as
   `I ~ Bin(n, P^{(A)})` rather than `I ~ Bin(H, P^{(A)})`
   (`populationInfectionMeasure_const_eq_binomialMeasure`, with explicit witness
   `populationInfectionMeasure_const_ne_binomial_dose` at `H = 1, n = 2, x = 1 / 2`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -95,7 +95,7 @@ def homogeneousInfectionProb (x : ℝ) (n : ℕ) : ℝ :=
 
 /-- Unfolding lemma for `homogeneousInfectionProb`. -/
 theorem homogeneousInfectionProb_def (x : ℝ) (n : ℕ) :
-    homogeneousInfectionProb x n = 1 - (1 - x) ^ n :=
+    homogeneousInfectionProb x n = 1 - (1 - x) ^ n := by
   rfl
 
 /-- Real-exponent homogeneous infection probability `1 - (1 - x) ^ μ` for microbial infectivity
@@ -105,7 +105,7 @@ def homogeneousInfectionProbReal (x μ : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `homogeneousInfectionProbReal`. -/
 theorem homogeneousInfectionProbReal_def (x μ : ℝ) :
-    homogeneousInfectionProbReal x μ = 1 - (1 - x) ^ μ :=
+    homogeneousInfectionProbReal x μ = 1 - (1 - x) ^ μ := by
   rfl
 
 /-- A zero-microbe homogeneous dose gives infection probability `0`. -/
@@ -283,7 +283,7 @@ def expectedInfectionProb (μX : Measure ℝ) (μN : Measure ℕ) : ℝ :=
 
 /-- Unfolding lemma for `expectedInfectionProb`. -/
 theorem expectedInfectionProb_def (μX : Measure ℝ) (μN : Measure ℕ) :
-    expectedInfectionProb μX μN = 1 - ∫ x, ∫ n : ℕ, (1 - x) ^ n ∂μN ∂μX :=
+    expectedInfectionProb μX μN = 1 - ∫ x, ∫ n : ℕ, (1 - x) ^ n ∂μN ∂μX := by
   rfl
 
 private theorem stronglyMeasurable_inner_survival (μN : Measure ℕ) [SFinite μN] :
@@ -456,7 +456,7 @@ def smallInfectivityApprox (μx vx μn vn : ℝ) : ℝ :=
 /-- Unfolding lemma for `smallInfectivityApprox`. -/
 theorem smallInfectivityApprox_def (μx vx μn vn : ℝ) :
     smallInfectivityApprox μx vx μn vn =
-      1 - Real.exp (-μx * μn + μx ^ 2 / 2 * (vn - μn) + vx / 2 * (μn ^ 2 - μn + vn)) :=
+      1 - Real.exp (-μx * μn + μx ^ 2 / 2 * (vn - μn) + vx / 2 * (μn ^ 2 - μn + vn)) := by
   rfl
 
 /-! ### Theorem 2 (`th:GeneralExpectedPinf`): Monotonicity and small-infectivity expansion -/

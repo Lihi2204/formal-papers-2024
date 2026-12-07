@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ananth Balashankar, Ziteng Sun, Jonathan
    Berant, Jacob Eisenstein, Michael Collins, Adrian Hutter, Jong Lee, Chirag Nagpal, Flavien
    Prost, Aradhana Sinha, Ananda Theertha Suresh, Ahmad Beirami, "InfAlign: Inference-aware
-   language model alignment", arXiv:2412.19792 (v1), https://arxiv.org/abs/2412.19792. Original
+   language model alignment", arXiv:2412.19792 (v5), https://arxiv.org/abs/2412.19792. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Order.Filter.Extr
 public import Mathlib.Topology.Order.LocalExtr
-public import Papers.arxiv_2412_19792.Defs
+public import Mathlib.InformationTheory.KullbackLeibler.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -27,10 +27,10 @@ import TauCeti.InformationTheory.KullbackLeibler.Basic
 import TauCeti.MeasureTheory.Measure.AbsolutelyContinuous
 
 /-!
-# Role of KL Divergence in Model Alignment (Appendix C, `arXiv:2412.19792v1`)
+# Role of KL Divergence in Model Alignment (Appendix C, `arXiv:2412.19792v5`)
 
 Formalizes Appendix C (`app:role-KL`, `main.tex:731-793`) of Balashankar et al.,
-*InfAlign: Inference-aware language model alignment* (`arXiv:2412.19792v1`), on finite prompt
+*InfAlign: Inference-aware language model alignment* (`arXiv:2412.19792v5`), on finite prompt
 and response alphabets with a log-linear exponential family parameterized over
 `EuclideanSpace ℝ (Fin d)`:
 

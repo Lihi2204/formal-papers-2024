@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Linfeng Ye, Shayan Mohajer Hamidi, Renhao
    Tan, En-Hui Yang, "Bayes Conditional Distribution Estimation for Knowledge Distillation Based
-   on Conditional Mutual Information", arXiv:2401.08732 (v1), https://arxiv.org/abs/2401.08732v1.
+   on Conditional Mutual Information", arXiv:2401.08732 (v2), https://arxiv.org/abs/2401.08732v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 Canonical probability-simplex, statistical-risk, Bayes conditional probability distribution (BCPD),
 knowledge-distillation (KD), conditional mutual information (CMI), temperature-softmax, and maximum
-conditional mutual information (MCMI) definitions for `arXiv:2401.08732v1`.
+conditional mutual information (MCMI) definitions for `arXiv:2401.08732v2`.
 
 All class probability vectors live on the canonical Mathlib standard simplex
 `Convexity.StdSimplex ℝ L` (with one-hot vectors `Convexity.StdSimplex.single y`), discrete
@@ -71,7 +71,7 @@ arbitrary measurable input spaces (including $\mathbb{R}^d$) are disintegrated v
 
 ## Source correspondence
 
-In `main.tex` (`arXiv:2401.08732v1`):
+In `main.tex` (`arXiv:2401.08732v2`):
 * Section 3.1 (`main.tex:140-147`): `simplexEntropy`, `simplexCrossEntropy`, `simplexKLDiv`.
 * Section 3.2, `\label{eq:risk}` (`main.tex:161-170`) and `\label{eq:cross}` (`main.tex:171-174`):
   `bcpd`, `expectedRisk`, `crossEntropyLoss`, `crossEntropyRisk`, `IsArgmaxPredictor`,

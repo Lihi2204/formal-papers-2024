@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Umut Şimşekli, Mert Gürbüzbalaban, Sinan
    Yıldırım, Lingjiong Zhu, "Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees
-   without Gradient Clipping", arXiv:2403.02051 (v1), https://arxiv.org/abs/2403.02051. Original
+   without Gradient Clipping", arXiv:2403.02051 (v2), https://arxiv.org/abs/2403.02051. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 # Differential Privacy Guarantees for Heavy-Tailed Noisy Gradient Descent
 
 Formalizes `(0, δ)`-differential privacy for Gaussian and heavy-tailed noisy gradient descent in
-`arXiv:2403.02051v1`, under `HasUniversalStablePoint` (`thm_dp_gd`) and without it
+`arXiv:2403.02051v2`, under `HasUniversalStablePoint` (`thm_dp_gd`) and without it
 (`lem_gamma_gd_withoutasmp`, `exists_ermGrad_eq_zero`, `thm_dp_gd_withoutasmp`), with $d = 2$
 non-vacuity witnesses.
 

@@ -36,12 +36,12 @@ attaining strictly higher and strictly lower expected payoff than `b 0 * cePrice
 
 ## Source correspondence
 
-Verifies the coupling coercivity hypothesis for the Section 3 counterexample (`\label{sec:optimal}`,
-lines 775–789) of `main.tex` (`arXiv:2404.02343v1`).
+Verifies the coupling coercivity hypothesis for the Section 3 counterexample (lines 775–789) of
+`main.tex` (`arXiv:2404.02343v1`).
 
 ## Formalization Notes
 
-See `Papers.arxiv-2404.02343.StaircaseCounterexample` and `README.md#formalization-notes`.
+See `Papers.arxiv_2404_02343.StaircaseCounterexample` and `README.md#formalization-notes`.
 -/
 
 public section

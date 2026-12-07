@@ -1,7 +1,9 @@
-# Discrete Quantum Unique Ergodicity for Circulant Graphs (`arXiv:2411.09028v1`)
+# Discrete Quantum Unique Ergodicity for Circulant Graphs (`arXiv:2411.09028v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Jon Harrison and Clare Pruss, *"Circulant graphs as an example of
-discrete quantum unique ergodicity"* (`arXiv:2411.09028v1`), under standard Lean axioms (`propext`,
+discrete quantum unique ergodicity"* (`arXiv:2411.09028v2`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ discrete quantum unique ergodicity"* (`arXiv:2411.09028v1`), under standard Lean
 - **Title**: *Circulant graphs as an example of discrete quantum unique ergodicity*
 - **Author(s)**: Jon Harrison, Clare Pruss
 - **Copyright**: Copyright © 2024 Jon Harrison, Clare Pruss (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.09028 (`arXiv:2411.09028v1`); arXiv math-ph (2024)
+- **Source**: https://arxiv.org/abs/2411.09028 (`arXiv:2411.09028v2`); arXiv math-ph (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -63,11 +65,11 @@ Formalizes all compiled definitions, propositions, examples, and Theorem 2 from
 
 ## Formalization Notes
 
-Two minor literal omissions in `LMPdraft1.tex` (`arXiv:2411.09028v1`)
+Two minor literal omissions in `LMPdraft1.tex` (`arXiv:2411.09028v2`)
 are resolved with explicit standard-Lean-axioms counterexamples and sharp repaired statements,
 preserving all downstream results:
 
-1. **Missing distinct-index hypothesis in Proposition 3 (Section 3, `arXiv:2411.09028v1`)**:
+1. **Missing distinct-index hypothesis in Proposition 3 (Section 3, `arXiv:2411.09028v2`)**:
    The literal statement reads *"If $n \mid a_1^2 + a_2^2$ then $\lambda_j = \lambda_k$ iff
    $n \mid j + k$ or $n \mid j^2 + k^2$,"* omitting the distinct-index hypothesis $j \neq k$
    assumed at the start of its proof. Without $j \neq k$, taking $j = k = 1$ on the paper's own
@@ -78,7 +80,7 @@ preserving all downstream results:
    `Papers.arxiv_2411_09028.prop_spec_multiplicity_dvd`, and the full unrestricted trichotomy
    `n ∣ j - k ∨ n ∣ j + k ∨ (n ∣ a₁^2 + a₂^2 ∧ n ∣ j^2 + k^2)` over `ℕ` is proved in
    `Papers.arxiv_2411_09028.fourRegEigenvalue_eq_iff_of_prime`.
-2. **Missing signs and basis ordering in Proposition 5 (Section 4, `arXiv:2411.09028v1`)**:
+2. **Missing signs and basis ordering in Proposition 5 (Section 4, `arXiv:2411.09028v2`)**:
    The literal statement asserts that whenever $A(C_n(a_1, a_2))$ has maximum eigenvalue
    multiplicity two, every real orthonormal eigenbasis has the exact form
    $\mathcal{B}_n(\bm{\theta}_n)$ for some $\bm{\theta}_n \in [0, \pi/2]^{(n-1)/2}$. Because

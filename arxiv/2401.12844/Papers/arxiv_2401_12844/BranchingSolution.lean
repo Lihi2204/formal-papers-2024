@@ -56,8 +56,8 @@ proved under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `multicomponent_smoluchowski_through_pde.tex`
-(`arXiv:2401.12844v1`), Section 2 (`\label{thm:multitype_branching_process}`) and Section 3.3
-(`\label{sec:proof_thm_multitype_branching_process}`).
+(`arXiv:2401.12844v1`), Section 2 (Theorem 2.3) and Section 3.3
+(proof of Theorem 2.3).
 -/
 
 public section

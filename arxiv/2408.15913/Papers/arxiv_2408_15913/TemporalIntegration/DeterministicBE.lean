@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ondrej Maxian, Aleksandar Donev, "A
    simulation platform for slender, semiflexible, and inextensible fibers with Brownian
    hydrodynamics and steric repulsion", arXiv:2408.15913 (v2; initial submission v1),
-   https://arxiv.org/abs/2408.15913v2.
+   https://arxiv.org/abs/2408.15913v3.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2408_15913.SpectralSaddlePoint
 /-!
 # Deterministic Backward Euler, Preconditioner, and Time-Lagging
 
-This module formalizes Sections 5.1--5.1.1 of Maxian and Donev (`arXiv:2408.15913v2`) under
+This module formalizes Sections 5.1--5.1.1 of Maxian and Donev (`arXiv:2408.15913v3`) under
 standard Lean axioms: the deterministic linearized backward Euler saddle-point integrator, its
 unconditional solvability and bending-energy dissipation stability, the block-diagonal fiber
 mobility preconditioner, the time-lagged nonlocal backward Euler system, and the exact GMRES
@@ -24,7 +24,7 @@ residual perturbation equivalence.
 
 ## Source correspondence
 
-Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v2`),
+Corresponds to `NonLocalHydroTemporal.tex` (`arXiv:2408.15913v3`),
 Section 5.1 (`\label{sec:TInt}`, lines 584--660).
 
 ## Formalization notes

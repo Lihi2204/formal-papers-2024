@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo Ferrari-Trecate,
    "Optimal distributed control with stability guarantees by training a network of neural
-   closed-loop maps", arXiv:2404.02820v1, https://arxiv.org/abs/2404.02820v1.
+   closed-loop maps", arXiv:2404.02820v2, https://arxiv.org/abs/2404.02820v2.
    Copyright (c) 2024 Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo
    Ferrari-Trecate, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5
@@ -22,7 +22,7 @@ This module unifies the unconstrained networked Recurrent Equilibrium Network (R
 (`Papers.arxiv_2404_02820.NetworkedREN`) with the neighbor-to-neighbor Internal-Model Control (IMC)
 implementation (`Papers.arxiv_2404_02820.NetworkedController`) from Danilo Saccani, Leonardo
 Massai, Luca Furieri, and Giancarlo Ferrari-Trecate, *Optimal distributed control with stability
-guarantees by training a network of neural closed-loop maps* (`arXiv:2404.02820v1`), proved under
+guarantees by training a network of neural closed-loop maps* (`arXiv:2404.02820v2`), proved under
 standard Lean axioms, and instantiates the complete theory on a non-complete 3-agent sparse
 path-graph nonlinear ReLU-REN benchmark.
 
@@ -84,7 +84,7 @@ Specifically, we establish two main components:
 
 ## Source correspondence
 
-- `Main_v1.tex` (`arXiv:2404.02820v1`):
+- `Main_v1.tex` (`arXiv:2404.02820v2`):
   - Section II.B (`\label{eq:distributed_constraint}`, `\label{eq:NLPproblem}`,
     `\label{seq:costODC}`, `\label{seq:distrConstr}`, `\label{seq:globalStab}`):
     `Papers.arxiv_2404_02820.exists_causal_not_isDistributedPolicy_pathGraph3`,

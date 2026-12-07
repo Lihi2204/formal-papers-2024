@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hristina Topalova and Nadia Zlateva, "Generic continuity of the perturbed minima of certain
-parametric optimization problems", arXiv:2410.09526 (v1), https://arxiv.org/abs/2410.09526v1.
+parametric optimization problems", arXiv:2410.09526 (v2), https://arxiv.org/abs/2410.09526v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -81,23 +81,23 @@ slices on $M$ have arbitrarily small diameter.
 
 ## Source correspondence
 
-* `arXiv:2410.09526v1`, Section 1 (`intro-a.tex`, lines 141–154) and Section 5 (`stech-a.tex`,
+* `arXiv:2410.09526v2`, Section 1 (`intro-a.tex`, lines 141–154) and Section 5 (`stech-a.tex`,
   lines 1–96):
-  - `\label{rho}` (cone $\mathcal{N}$ of bounded seminorms and uniform unit-ball metric $\rho$):
+  - Metric (1.6) (cone $\mathcal{N}$ of bounded seminorms and uniform unit-ball metric $\rho$):
     `BoundedSeminorm`, `normBoundedSeminorm`, `BoundedSeminorm.instMetricSpace`,
     `BoundedSeminorm.instCompleteSpace`, `BoundedSeminorm.dist_def`,
     `BoundedSeminorm.abs_sub_le_dist_mul_norm`, `BoundedSeminorm.apply_le_dist_zero_mul_norm`,
     `BoundedSeminorm.dist_add_right`, `BoundedSeminorm.lipschitzWith`.
-  - `\label{eq:a-nu}` (cone $\mathcal{N}_0$ of equivalent norms, $a_\nu := \inf \nu(S_E)$, density,
-    and cone absorption): `equivNorms`, `sphereInf`, `mem_equivNorms_iff_sphereInf_pos`,
+  - Characterization (5.1) (cone $\mathcal{N}_0$ of equivalent norms, $a_\nu := \inf \nu(S_E)$,
+    density, and cone absorption): `equivNorms`, `sphereInf`, `mem_equivNorms_iff_sphereInf_pos`,
     `sphereInf_mul_norm_le`, `add_mem_equivNorms_left`, `add_mem_equivNorms_right`,
     `add_smul_normBoundedSeminorm_mem_equivNorms`, `dense_equivNorms`, `closure_equivNorms`,
     `interior_equivNorms`, `eq_zero_of_mem_equivNorms`.
-  - `\label{lem:N0-open}` ($B^\circ_{a_\nu}(\nu) \subseteq \mathcal{N}_0$ and openness of
-    $\mathcal{N}_0$): `ball_sphereInf_subset_equivNorms`, `isOpen_equivNorms`.
-  - `\label{lem:stech-key}`, `\label{eq:stech-key}` (small-diameter slices under bounded-seminorm
-    perturbation): `lineDistSeminorm`, `exists_min_lineDist`,
-    `exists_boundedSeminorm_ediam_lt_of_pos_inf`, `lem_stech_key`.
+  - Lemma 5.1 ($B^\circ_{a_\nu}(\nu) \subseteq \mathcal{N}_0$ and openness of $\mathcal{N}_0$):
+    `ball_sphereInf_subset_equivNorms`, `isOpen_equivNorms`.
+  - Lemma 5.2 and bound (5.2) (small-diameter slices under bounded-seminorm perturbation):
+    `lineDistSeminorm`, `exists_min_lineDist`, `exists_boundedSeminorm_ediam_lt_of_pos_inf`,
+    `lem_stech_key`.
 
 ## Formalization Notes
 
@@ -109,7 +109,7 @@ slices on $M$ have arbitrarily small diameter.
   `interior_equivNorms : interior (equivNorms E) = equivNorms E`.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter
 open scoped NNReal Topology
@@ -223,7 +223,7 @@ def ofLeMulNorm (p : Seminorm ℝ E) (k : ℝ) (hk : ∀ x : E, p x ≤ k * ‖x
 
 @[simp, grind =]
 lemma ofLeMulNorm_apply (p : Seminorm ℝ E) (k : ℝ) (hk : ∀ x : E, p x ≤ k * ‖x‖) (x : E) :
-    ofLeMulNorm p k hk x = p x :=
+    ofLeMulNorm p k hk x = p x := by
   rfl
 
 /-- Every bounded seminorm is globally dominated by a real multiple of the norm. -/
@@ -512,7 +512,7 @@ noncomputable def normBoundedSeminorm : BoundedSeminorm E :=
 
 /-- Explicit unfolding of `normBoundedSeminorm E` on vectors. -/
 @[simp, grind =]
-theorem normBoundedSeminorm_apply (x : E) : normBoundedSeminorm E x = ‖x‖ :=
+theorem normBoundedSeminorm_apply (x : E) : normBoundedSeminorm E x = ‖x‖ := by
   rfl
 
 /-- The distance from `normBoundedSeminorm E` to `0` is at most `1`. -/
@@ -545,13 +545,13 @@ def equivNorms : Set (BoundedSeminorm E) :=
 variable (E) in
 /-- Explicit set-builder unfolding of `equivNorms E`. -/
 theorem equivNorms_def :
-    equivNorms E = {ν | ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ x : E, a * ‖x‖ ≤ ν x ∧ ν x ≤ b * ‖x‖} :=
+    equivNorms E = {ν | ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ x : E, a * ‖x‖ ≤ ν x ∧ ν x ≤ b * ‖x‖} := by
   rfl
 
 @[simp, grind =]
 lemma mem_equivNorms_iff {ν : BoundedSeminorm E} :
-    ν ∈ equivNorms E ↔ ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ x : E, a * ‖x‖ ≤ ν x ∧ ν x ≤ b * ‖x‖ :=
-  Iff.rfl
+    ν ∈ equivNorms E ↔ ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ x : E, a * ‖x‖ ≤ ν x ∧ ν x ≤ b * ‖x‖ := by
+  rfl
 
 /-- Since every `BoundedSeminorm E` already admits an upper norm bound, `ν ∈ equivNorms E` holds
 if and only if `ν` admits a strictly positive lower norm bound `a * ‖x‖ ≤ ν x`. -/
@@ -579,7 +579,7 @@ noncomputable def sphereInf (ν : BoundedSeminorm E) : ℝ :=
 
 /-- Explicit definition of `sphereInf`. -/
 theorem sphereInf_def (ν : BoundedSeminorm E) :
-    sphereInf ν = sInf (ν '' Metric.sphere (0 : E) 1) :=
+    sphereInf ν = sInf (ν '' Metric.sphere (0 : E) 1) := by
   rfl
 
 /-- `sphereInf ν` is always nonnegative. -/
@@ -816,7 +816,7 @@ noncomputable def lineDistSeminorm (v : E) : BoundedSeminorm E :=
 
 /-- Explicit formula for `lineDistSeminorm v x`. -/
 theorem lineDistSeminorm_def (v x : E) :
-    lineDistSeminorm v x = sInf (Set.range fun t : ℝ ↦ ‖x - t • v‖) :=
+    lineDistSeminorm v x = sInf (Set.range fun t : ℝ ↦ ‖x - t • v‖) := by
   rfl
 
 /-- Upper bound `lineDistSeminorm v x ≤ ‖x - t • v‖` for every scalar `t : ℝ`. -/

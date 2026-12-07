@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Havel, Zbyněk Křivka, Alexander
    Meduna, "How to Demonstrate Metalinearness and Regularity by Tree-Restricted General
-   Grammars", arXiv:2409.06972, https://arxiv.org/abs/2409.06972, DOI:
+   Grammars", arXiv:2409.06972v1, https://arxiv.org/abs/2409.06972, DOI:
    https://doi.org/10.4204/EPTCS.407.7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Papers.arxiv_2409_06972.NormalForms
 /-!
 # Context-Sensitive Equivalence (Lemma 2) and Linear `ε`-Elimination
 
-This module proves Lemma 2 of `arXiv:2409.06972` by converting any
+This module proves Lemma 2 of `arXiv:2409.06972v1` by converting any
 propagating linear core general grammar to an equivalent Chomsky context-sensitive grammar via a
 five-rule locked-step simulation of each `AB → CD` production, together with `ε`-rule elimination
 for linear grammars used in the propagating `k`-linear characterization (Theorem 2).

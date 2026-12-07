@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fumio Hiroshima, Noriaki Teranishi,
-   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v1),
+   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v3),
    https://arxiv.org/abs/2404.12286. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Ladder
 
 Formalization of Proposition 1.4, Sections 2.2–2.3, Lemma 2.2 (`\label{el}`), and Lemma 3.2
 (`\label{ng}`) of Fumio Hiroshima and Noriaki Teranishi,
-*Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v1`).
+*Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v3`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Formalization of Proposition 1.4, Sections 2.2–2.3, Lemma 2.2 (`\label{el}`), 
 
 ## Source correspondence
 
-Corresponds to `CAOT2.tex` (`arXiv:2404.12286v1`):
+Corresponds to `CAOT2.tex` (`arXiv:2404.12286v3`):
 Proposition 1.4 (lines 236–249), Sections 2.2–2.3 (lines 409–558), Lemma 2.2 (`\label{el}`,
 lines 518–535), and Lemma 3.2 (`\label{ng}`, lines 590–613).
 -/

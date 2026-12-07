@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rémi Abgrall, Miaosen Jiao, Yongle Liu,
    Kailiang Wu, "Bound-preserving Point-Average-Moment PolynomiAl-interpreted (PAMPA) scheme:
-   One-dimensional case", arXiv:2410.14292 (v2), https://arxiv.org/abs/2410.14292. Original paper
+   One-dimensional case", arXiv:2410.14292 (v4), https://arxiv.org/abs/2410.14292. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the exact $\gamma = 3$ isentropic method-of-characteristics solution of the
 one-dimensional compressible Euler system together with the analytical near-vacuum, shock-sine,
-and point-blast initial-value benchmark configurations from `arXiv:2410.14292v2` in Lean with
+and point-blast initial-value benchmark configurations from `arXiv:2410.14292v4` in Lean with
 standard axioms:
 
 1. **Exact $\gamma = 3$ isentropic method-of-characteristics solution**:
@@ -76,15 +76,15 @@ standard axioms:
 
 ## Source correspondence
 
-- Subsection 4.2, Example 4 (`lines 727–743` of `PAMPA_blending.tex`, `arXiv:2410.14292v2`):
+- Subsection 4.2, Example 4 (`lines 727–743` of `PAMPA_blending.tex`, `arXiv:2410.14292v4`):
   `isentropicCharDensity`, `isentropicCharVelocity`, `isentropicCharState`,
   `isentropicCharState_eq_riemann`, `eulerFlux_isentropicCharState`,
   `isentropicCharState_hasDerivAt_pde_of_eventually`, `isentropicCharState_pde`,
   `isentropicCharState_affine_witness`, `isentropicBenchDensity`, `isentropicBenchInit`,
   `isentropicBenchDensity_neg_half`, `eulerPressure_isentropicBenchInit_neg_half`.
-- Subsection 4.2, Example 6 (`lines 797–806` of `PAMPA_blending.tex`, `arXiv:2410.14292v2`):
+- Subsection 4.2, Example 6 (`lines 797–806` of `PAMPA_blending.tex`, `arXiv:2410.14292v4`):
   `shuOsherInitState`, `shuOsherInitState_mem_eulerInvariantDomain`.
-- Subsection 4.2, Example 9 (`lines 871–880` of `PAMPA_blending.tex`, `arXiv:2410.14292v2`):
+- Subsection 4.2, Example 9 (`lines 871–880` of `PAMPA_blending.tex`, `arXiv:2410.14292v4`):
   `sedovInitPt`, `sedovInitAvg`, `sedovInit_mem_eulerInvariantDomain`.
 
 ## Formalization Notes

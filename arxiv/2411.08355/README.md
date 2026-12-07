@@ -1,7 +1,9 @@
-# Optimal Decentralized Smoothed Online Convex Optimization (`arXiv:2411.08355v1`)
+# Optimal Decentralized Smoothed Online Convex Optimization (`arXiv:2411.08355v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Optimal Decentralized Smoothed Online Convex Optimization* by Neelkamal
-Bhuyan, Debankur Mukherjee, and Adam Wierman (`arXiv:2411.08355v1`,
+Bhuyan, Debankur Mukherjee, and Adam Wierman (`arXiv:2411.08355v2`,
 `main.tex`).
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ Bhuyan, Debankur Mukherjee, and Adam Wierman (`arXiv:2411.08355v1`,
 - **Title**: *Optimal Decentralized Smoothed Online Convex Optimization*
 - **Author(s)**: Neelkamal Bhuyan, Debankur Mukherjee, Adam Wierman
 - **Copyright**: Copyright © 2024 Neelkamal Bhuyan, Debankur Mukherjee, Adam Wierman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.08355 (`arXiv:2411.08355v1`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2411.08355 (`arXiv:2411.08355v2`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -17,22 +19,22 @@ Bhuyan, Debankur Mukherjee, and Adam Wierman (`arXiv:2411.08355v1`,
 ## Scope
 
 All mathematical definitions, algorithms, lemmas, propositions, theorems, corollaries, and
-analytical remarks in `arXiv:2411.08355v1` are formalized inside `namespace Papers.arxiv_2411_08355`
+analytical remarks in `arXiv:2411.08355v2` are formalized inside `namespace Papers.arxiv_2411_08355`
 strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no
 custom axioms. Section 5 and the numerical experiments appendix describe empirical simulation
 setups and plots (Figures 1–5), which are outside formal proof scope, whereas the analytical claim
 in Remark 5.1 and all theoretical guarantees are formalized.
 
-Seven statement and intermediate-bound discrepancies in `arXiv:2411.08355v1` are resolved with
-repaired statements and formal counterexamples proved under standard Lean axioms; none invalidate
-the paper's headline results under their intended scopes. See
+Seven statement and intermediate-bound discrepancies in `arXiv:2411.08355v2` are resolved with
+repaired statements and formal counterexamples proved under standard Lean axioms, and two
+additional scope notes clarify fixed-graph vs. `N`-independent spatial decay and asymptotic
+origin bounds; none invalidate the paper's headline results under their intended scopes. See
 [Formalization Notes](#formalization-notes) for details.
 
 ## Module Map
 
 | File | Contents |
 | :--- | :--- |
-| [`../arxiv_2411_08355.lean`](Papers/arxiv_2411_08355/) | Public umbrella module re-exporting all 13 paper modules |
 | [`Defs.lean`](Papers/arxiv_2411_08355/Defs.lean) | Multi-agent SOCO setup, `robdLambda`, `crStar`, `IsDissimilarityMatrix`, `totalCost`, `optTotalCost`, `HasAsymptoticCR` |
 | [`Algorithm.lean`](Papers/arxiv_2411_08355/Algorithm.lean) | `coupledF`, `decoupledF`, `localAgentObj`, `IsAcordSeq`, `acordSigma`, `acordMaxDegSigma`, `acordKtSteps`, `networkCrawlVec` |
 | [`DecoupledRobd.lean`](Papers/arxiv_2411_08355/DecoupledRobd.lean) | Multi-agent ROBD potential analysis, edge-midpoint elimination, `no_bias_competitive_ratio_of_decoupledF`, `general_lam_unscaled_cr_counterexample` |
@@ -44,7 +46,9 @@ the paper's headline results under their intended scopes. See
 | [`LpcNeighborhoods.lean`](Papers/arxiv_2411_08355/LpcNeighborhoods.lean) | `rHopBall`, cycle-graph cardinality, LPC vs. ACORD resource comparison, regular-graph diameter bounds and counterexample |
 | [`LpcComparison.lean`](Papers/arxiv_2411_08355/LpcComparison.lean) | Windowed LPC subproblem (`IsLpcSeq`), MPC collapse (`IsMpcSeq`), `(k*, r*)`-localized general and smooth lower bounds |
 | [`MpcDescent.lean`](Papers/arxiv_2411_08355/MpcDescent.lean) | MPC window collapse, `totalCost` strong convexity, Euler–Lagrange optimality conditions, quadratic smoothness descent |
-| [`LpcSuboptimality.lean`](Papers/arxiv_2411_08355/LpcSuboptimality.lean) | Discrete maximum principle, uniform-in-horizon `MPC(k)` upper bound (`mpc_uniform_cr_le`), and Corollary 4.1 (`corr_lpc_sub_opt`) |
+| [`LpcSuboptimality.lean`](Papers/arxiv_2411_08355/LpcSuboptimality.lean) | Discrete maximum principle, uniform-in-horizon `MPC(k)` upper bound (`mpc_uniform_cr_le`), and fixed-graph Corollary 4.1 (`corr_lpc_sub_opt`) |
+| [`LpcSpatialDecay.lean`](Papers/arxiv_2411_08355/LpcSpatialDecay.lean) | `N`-independent exponential spatial perturbation decay (`lpc_spatial_decay_per_agent`, `lpc_spatial_decay_sum`) for `r < diam(G)` |
+| [`LpcSubdiameterCr.lean`](Papers/arxiv_2411_08355/LpcSubdiameterCr.lean) | Uniform-in-`N`, uniform-in-`T` `LPC(k, r)` CR bounds (`lpc_uniform_cr_le_of_ball_card`, `lpc_cycleGraph_uniform_cr_le`), `IsLpcSeq` existence (`exists_isLpcSeq_of_strongConvexOn`), non-vacuity (`lpc_cycleGraph_strict_subdiam_witness`, `lpc_cycleGraph_uniform_cr_nonvacuous`) |
 | [`PracticalDissimilarity.lean`](Papers/arxiv_2411_08355/PracticalDissimilarity.lean) | UAV swarm decoupling identities and dynamic multi-product pricing reformulation + counterexample |
 
 Supporting paper-independent library modules built for this formalization:
@@ -89,22 +93,27 @@ Supporting paper-independent library modules built for this formalization:
   `exists_kr_localized_smooth_cr_lb` (`LpcComparison.lean`);
   `mpcWindowObj`, `isMinOn_mpcWindowObj_of_isLpcSeq`, `totalCost_sub_opt_le` (`MpcDescent.lean`);
   `mpc_uniform_cr_le`, `corr_lpc_sub_opt` (`LpcSuboptimality.lean`);
+  `lpcSpatialDecayFactor`, `lpc_spatial_decay_per_agent`, `lpc_spatial_decay_sum` (`LpcSpatialDecay.lean`);
+  `lpc_uniform_cr_le_of_ball_card`, `lpc_cycleGraph_uniform_cr_le`,
+  `exists_isLpcSeq_of_strongConvexOn`, `lpc_cycleGraph_strict_subdiam_witness`,
+  `lpc_cycleGraph_uniform_cr_nonvacuous` (`LpcSubdiameterCr.lean`);
   `uav_quad_dissim_decoupling`, `uav_norm_dissim_decoupling`, `dynamic_pricing_soc_reformulation`,
   `dynamic_pricing_reformulation_counterexample` (`PracticalDissimilarity.lean`).
 
 ## Formalization Notes
 
-This document records statement and intermediate-bound discrepancies identified while formalizing
-Neelkamal Bhuyan, Debankur Mukherjee, and Adam Wierman, *Optimal Decentralized Smoothed Online
-Convex Optimization*, `arXiv:2411.08355v1` (`main.tex`). None of
-the paper's headline theorems fail under their intended scopes; each item below is accompanied by a
-constructive Lean 4 counterexample and repaired statement proved strictly under standard Lean
-axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2411_08355`.
+This document records statement, intermediate-bound, and scope clarifications identified while
+formalizing Neelkamal Bhuyan, Debankur Mukherjee, and Adam Wierman, *Optimal Decentralized Smoothed
+Online Convex Optimization*, `arXiv:2411.08355v2` (`main.tex`). None of the paper's headline
+theorems fail under their intended scopes; items 1–7 below are accompanied by constructive Lean 4
+counterexamples and repaired statements, and items 8–9 document scope and spatial-decay details,
+all proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`)
+inside `namespace Papers.arxiv_2411_08355`.
 
 1. **Missing `max_i (μ_i + λ_1^i)` factor and `32` vs. `128` constant in unbounded `K_t`**
-   (`main.tex:272, 288`, Eq. (3.4) and
-   Sub-routine 1, `arXiv:2411.08355v1`)
-   - *Source statement*: Eq. (3.4) (`main.tex:272`) writes
+   (`main.tex:272, 288`, Eq. (3.5) and
+   Sub-routine 1, `arXiv:2411.08355v2`)
+   - *Source statement*: Eq. (3.5) (`main.tex:272`) writes
      `128 β l F_t((x_t)_0, z_0)` in the numerator of the inner-loop count `K_t` without the
      factor `max_i (μ_i + λ_1^i)`, whereas Sub-routine 1 (`main.tex:288`)
      includes `max_i (μ_i + λ_1^i)` but replaces `128` by `32` (compare Eq. (3.1) at
@@ -120,7 +129,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.ar
      and `hasAsymptoticCR_acord_unbounded` (`AcordCr.lean`).
 
 2. **Missing `1 / min_i λ_1^i` scaling in general-`λ` intermediate competitive ratio**
-   (`main.tex:912, 916, 920, 924`, proof of Theorem C.2, `arXiv:2411.08355v1`)
+   (`main.tex:912, 916, 920, 924`, proof of Theorem C.2, `arXiv:2411.08355v2`)
    - *Source statement*: After dividing `main.tex:908` through by `min_i λ_1^i`, the displayed
      intermediate competitive ratios at `main.tex:912, 916, 920, 924` write
      `max { 1 / min_i λ_1^i, max_i { λ_1^i (1 + λ_1^i / μ_i) } }`, omitting division of the
@@ -137,7 +146,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.ar
 
 3. **`min`/`max` typo and unstabilized `(ε₁, ε₂)` condition for `robdLambda μ < λ_1 ≤ 1`**
    (`main.tex:1473, 1486-1493, 1624`, proof of Theorem B.4 and Appendix E,
-   `arXiv:2411.08355v1`)
+   `arXiv:2411.08355v2`)
    - *Source statement*: At `main.tex:1490`, `CR_{ROBD}` is written with `min` instead of `max`
      (`min { 1 / λ_1, 1 + λ_1 / μ }`; compare `main.tex:916`). In addition, `main.tex:1473` and
      `main.tex:1624` assert the pointwise bound
@@ -158,7 +167,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.ar
 
 4. **Adaptive vs. fixed connected graphs in the heterogeneous lower bound**
    (`main.tex:231-241, 1930-1966`, Theorem 3.3, Remark 3.4, and Appendix G,
-   `arXiv:2411.08355v1`)
+   `arXiv:2411.08355v2`)
    - *Source statement*: Theorem 3.3 states a minimax competitive ratio
      lower bound of `CR_* = 1/2 + (1/2) √(1 + 4 / min_i μ_i)` with `β > 0` and heterogeneous
      curvatures `μ_i`. While this lower bound holds whenever `β = 0`
@@ -178,7 +187,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.ar
      `decoupledRobdOnlineAlg` only achieve `crStar (minMu μ)`.
 
 5. **Omitted `1 / log(N D^2 T^4)` factor in Corollary 4.2**
-   (`main.tex:316-318, 325, 1970-1974`, Corollary 4.2 and ring-graph remark, `arXiv:2411.08355v1`)
+   (`main.tex:316-318, 325, 1970-1974`, Corollary 4.2 and ring-graph remark, `arXiv:2411.08355v2`)
    - *Source statement*: Corollary 4.2 (`main.tex:316-318`) states
      that LPC is `Ω(|𝓝^r(D)|^3 k^3 / D)` times more computationally expensive than ACORD (and
      gives `(2 r + 1)^3 k^3` in the ring-graph remark at `main.tex:325`). Because ACORD uses
@@ -194,7 +203,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.ar
      (`LpcNeighborhoods.lean`).
 
 6. **Non-monotonicity of graph diameter `d_max` with regular degree `D` at fixed `N`**
-   (`main.tex:384-386`, Remark 5.1, `arXiv:2411.08355v1`)
+   (`main.tex:384-386`, Remark 5.1, `arXiv:2411.08355v2`)
    - *Source statement*: Remark 5.1 states: "Fixing `N`, in a `D`-regular graph,
      `d_max ↓` as `D ↑`, with maximum being `⌊N/2⌋` for `D = 2` and minimum being `1` for
      `D = N - 1`." While the extremal `D = 2` cycle (`cycleGraph_diam_eq_div`) and `D = N - 1`
@@ -206,7 +215,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.ar
      alongside the `4`-regular connected circulant graph `C_10(1, 2)` (`dist 0 5 = 3`).
 
 7. **Factor of `2` and additive constant terms in dynamic multi-product pricing reformulation**
-   (`main.tex:641, 643`, Appendix A.2, `arXiv:2411.08355v1`)
+   (`main.tex:641, 643`, Appendix A.2, `arXiv:2411.08355v2`)
    - *Source statement*: Completing the square in `- ∑_{t,i} x_t^i d_t^i` yields
      `ξ_t^i (x_t^i - a_t^i / (2 ξ_t^i))^2` rather than `ξ_t^i (x_t^i - a_t^i / ξ_t^i)^2`
      (`main.tex:641`), together with the `x`-independent offset
@@ -219,3 +228,31 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.ar
      `K_2` (`T = 1, N = 2`) instance with strictly positive parameters witnessing that
      `ξ_t^i (x_t^i - a_t^i / ξ_t^i)^2` differs from negated cumulative revenue even up to any
      `x`-independent additive constant.
+
+8. **Fixed-graph Corollary 4.1 (`corr_lpc_sub_opt`) vs. `N`-independent spatial decay for `r < diam(G)`**
+   (`main.tex:300, 308-310`, Section 4 and Corollary 4.1, `arXiv:2411.08355v2`)
+   - *Context*: Corollary 4.1 (`corr_lpc_sub_opt` in `LpcSuboptimality.lean`) formalizes the quoted
+     stationary-graph comparison from Lin et al. (2022) with `G : SimpleGraph (Fin N)` fixed
+     before choosing `K_0, R_0`, where picking `R_0` large enough that `r ≥ N` reduces `LPC(k, r)` to
+     full-graph `MPC(k)` (`isLpcSeq_iff_isMpcSeq_of_le`).
+   - *`N`-independent sub-diameter spatial decay*: To capture genuine spatial localization for
+     `r < diam(G)` independently of `N`, `LpcSpatialDecay.lean` and `LpcSubdiameterCr.lean` prove
+     exponential spatial perturbation decay (`lpc_spatial_decay_per_agent`, `lpc_spatial_decay_sum`),
+     a general neighborhood-bounded competitive-ratio upper bound (`lpc_uniform_cr_le_of_ball_card`),
+     and an explicit uniform-in-`N`, uniform-in-`T` bound on cycle graphs `cycleGraph N`
+     (`lpc_cycleGraph_uniform_cr_le`) with `N`-independent threshold `R₁ ≥ 2`, unconditional
+     trajectory existence (`exists_isLpcSeq_of_strongConvexOn`), and non-vacuous sub-diameter
+     inhabitation witnesses (`lpc_cycleGraph_strict_subdiam_witness`,
+     `lpc_cycleGraph_uniform_cr_nonvacuous`).
+
+9. **Uniform origin bounds `(M_f, M_s)` in `hasAsymptoticCR_acord_unbounded`**
+   (`main.tex:170-176, 209-215, 268-294`, Definition 2.4 and Theorem 3.1, `arXiv:2411.08355v2`)
+   - *Context*: The non-asymptotic finite-horizon bounds for ACORD without bounded domain
+     assumptions (`totalCost_acord_unbounded_le_optTotalCost`,
+     `totalCost_acord_unbounded_maxDeg_le_optTotalCost`, and `totalCost_acord_networkCrawl_le_optTotalCost`
+     in `AcordCr.lean`) require no origin bounds on `f_t^i(0)` or `‖x_0^i‖`.
+   - *Asymptotic wrapper*: Because Definition 2.4 (`HasAsymptoticCR` in `Defs.lean`) requires an
+     instance-independent `o(1)` additive error term as `T → ∞`, the asymptotic wrapper
+     `hasAsymptoticCR_acord_unbounded` includes uniform origin bounds `f_t^i(0) ≤ M_f` and
+     `‖x_0^i‖ ≤ M_s`.
+

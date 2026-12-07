@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 # Perturbed Lyapunov Functional and Equivalence Bounds
 
 This module defines the perturbed Lyapunov functional $V = E + \mu_1 V_1 + \mu_2 V_2$ used in
-Section 3.1 of `arXiv:2408.15705v1` (`\eqref{eq:V}`, `\eqref{eq:V1}`), establishes its
+Section 3.1 of `arXiv:2408.15705v2` (`\eqref{eq:V}`, `\eqref{eq:V1}`), establishes its
 continuity, nonnegativity, and norm equivalence with `totalEnergy`, and supplies the weighted $L^2$
 and bilinear forcing continuity estimates used for dense-domain approximation of inhomogeneous
 Lyapunov identities.
@@ -37,7 +37,7 @@ Lyapunov identities.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.15705v1`):
+* `main.tex` (`arXiv:2408.15705v2`):
   * Equations `\eqref{eq:V}` and `\eqref{eq:V1}` (`main.tex:540–552`).
 -/
 

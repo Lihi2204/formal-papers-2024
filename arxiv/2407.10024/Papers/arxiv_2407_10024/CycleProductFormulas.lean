@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Miklós Bóna and Boris Pittel,
 "Counting pairs of cycles whose product is a permutation with restricted cycle lengths",
-arXiv:2407.10024 (v1), https://arxiv.org/abs/2407.10024. Original paper copyright (c) 2024
+arXiv:2407.10024 (v3), https://arxiv.org/abs/2407.10024. Original paper copyright (c) 2024
 Miklós Bóna, Boris Pittel, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -79,7 +79,7 @@ cycle lengths.
 
 ## Formalization Notes
 
-* In `arXiv:2407.10024v1` (`main.tex`, line 174), the summary of `\eqref{4*}` prints
+* In `arXiv:2407.10024v3` (`main.tex`, line 174), the summary of `\eqref{4*}` prints
   `$p_1(A^c) := 0$` in place of the proof's boundary convention `$p_{-1}(A^c) := 0$` (`main.tex`,
   line 393). With `$p_{-1}(A^c) = 0$` via `permProbShift`, `cycleProdProb_eq_antidiagonal_sum` holds
   for all $N \ge 1$ and $A \subseteq \mathbb{N}$, whereas overriding `$p_1(A^c) = 0$` disagrees at
@@ -856,7 +856,7 @@ theorem cycleProdProb_eq_antidiagonal_sum {N : ℕ} (hN : 1 ≤ N) (A : Set ℕ)
         (permProb p.2 (posCompl A) - permProbShift p.2 (posCompl A)) := by
   rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, cycleProdProb_eq_alternating_sum hN A]
 
-/-- Counterexample to the literal boundary value $p_1(A^c) := 0$ printed in `arXiv:2407.10024v1`
+/-- Counterexample to the literal boundary value $p_1(A^c) := 0$ printed in `arXiv:2407.10024v3`
 (`main.tex`, line 174): for $A = \mathcal{E} = \{2, 4, \dots\}$, replacing $p_1(A^c)$ by $0$ (while
 retaining $p_{-1}(A^c) = 0$) in the alternating sum yields $1 / 2 \ne 0 = q_1(\mathcal{E})$ at
 $N = 1$ and $2 / 3 \ne 0 = q_2(\mathcal{E})$ at $N = 2$. -/

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Coghi, "Current fluctuations of a
-   self-interacting diffusion on a ring", arXiv:2406.15561 (v1),
-   https://arxiv.org/abs/2406.15561v1, DOI: https://doi.org/10.1088/1751-8121/ad9788. Original
+   self-interacting diffusion on a ring", arXiv:2406.15561 (v4),
+   https://arxiv.org/abs/2406.15561v4, DOI: https://doi.org/10.1088/1751-8121/ad9788. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 # Core Definitions for Self-Interacting Diffusion Current Fluctuations
 
 Core definitions, canonical carrier bridges, and `@[simp]` / `_def` APIs for the
-self-interacting diffusion (SID) on the ring `[0, 2π)` studied in `arXiv:2406.15561v1`.
+self-interacting diffusion (SID) on the ring `[0, 2π)` studied in `arXiv:2406.15561v4`.
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ self-interacting diffusion (SID) on the ring `[0, 2π)` studied in `arXiv:2406.1
 
 ## Source correspondence
 
-* `SIDRing_JPAResub.tex` (`arXiv:2406.15561v1`): Eqs. (1)–(125).
+* `SIDRing_JPAResub.tex` (`arXiv:2406.15561v4`): Eqs. (1)–(125).
 
 ## Formalization Notes
 

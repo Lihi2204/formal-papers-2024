@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zifeng Zhang, Peng Ding, Wen Zhou, Haonan
    Wang, "With random regressors, least squares inference is robust to correlated errors with
-   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v1. Original
+   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 # Gaussian Mills Ratio, Good-$w$ Event, and Power Approximation Framework
 
 Foundational tools for the local power analysis in Section 3 and Supplementary Materials Section C
-of `arXiv:2410.05567v1`:
+of `arXiv:2410.05567v2`:
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ of `arXiv:2410.05567v1`:
 
 ## Source correspondence
 
-From `ArxivVersionFinal.tex` (`arXiv:2410.05567v1`):
+From `ArxivVersionFinal.tex` (`arXiv:2410.05567v2`):
 - Lines 1833--1846 (`\label{lemma: gaussian tail}`, Lemma S.11).
 - Lines 2549--2739 (`\mathcal{E}_{\mathrm{prop}}` and Lemma S.19).
 
@@ -126,7 +126,7 @@ private lemma pos_on_Ioi_of_deriv_neg_tendsto_zero {f f' : ℝ → ℝ} (hf : Co
   linarith
 
 /-- **Lemma S.11 (Gaussian Mills ratio bounds)** (`\label{lemma: gaussian tail}`,
-`arXiv:2410.05567v1` lines 1833--1846): for every $x > 0$,
+`arXiv:2410.05567v2` lines 1833--1846): for every $x > 0$,
 $$
 \left(\frac{1}{x} - \frac{1}{x^3}\right) \phi(x)
 < \frac{x}{1 + x^2} \phi(x)
@@ -264,7 +264,7 @@ lemma propWGamma_def (n : ℕ) (K_w K_z : ℝ) :
     propWGamma n K_w K_z = Real.sqrt (propWC5 K_w K_z * Real.log n) := rfl
 
 /-- Proper error event $\mathcal{E}_{\mathrm{prop}} = \mathcal{E}_1 \cap \mathcal{E}_2 \cap
-\mathcal{E}_3$ (`arXiv:2410.05567v1` lines 2550--2563) in `w₀ : Fin n → ℝ`. -/
+\mathcal{E}_3$ (`arXiv:2410.05567v2` lines 2550--2563) in `w₀ : Fin n → ℝ`. -/
 def propWEvent {n : ℕ} (V : Matrix (Fin n) (Fin n) ℝ) (σ K_w K_z V_lo V_up lamMinV : ℝ) :
     Set (Fin n → ℝ) :=
   {w₀ | (n : ℝ) / 2 < w₀ ⬝ᵥ w₀ ∧
@@ -377,7 +377,7 @@ end PropWEvent
 
 section PowerFramework
 
-/-- Conditional event $\mathcal{E}_{\eta_1}^w$ (`arXiv:2410.05567v1` line 2570):
+/-- Conditional event $\mathcal{E}_{\eta_1}^w$ (`arXiv:2410.05567v2` line 2570):
 $|\beta_j / L_j(Z, w) - h / \sqrt{\delta(w)}| \ge \eta_1 h / \sqrt{\delta(w)}$. -/
 def powerTestShiftEvent {n d : ℕ} (SigmaX : Matrix (Fin d) (Fin d) ℝ)
     (V : Matrix (Fin n) (Fin n) ℝ) (σ : ℝ) (β : Fin d → ℝ) (j : Fin d)
@@ -387,7 +387,7 @@ def powerTestShiftEvent {n d : ℕ} (SigmaX : Matrix (Fin d) (Fin d) ℝ)
       ((Z₀ * CFC.sqrt SigmaX) *ᵥ β + σ • (CFC.sqrt V *ᵥ w₀)) j -
       h / Real.sqrt (errorQuadStat V w₀)|}
 
-/-- Conditional event $\mathcal{E}_{\eta_2}^w$ (`arXiv:2410.05567v1` line 2573):
+/-- Conditional event $\mathcal{E}_{\eta_2}^w$ (`arXiv:2410.05567v2` line 2573):
 $|T_j(Z, w) - u_j^\top Z^\top v(w)| \ge \eta_2$. -/
 def powerApproxTEvent {n d : ℕ} (SigmaX : Matrix (Fin d) (Fin d) ℝ)
     (V : Matrix (Fin n) (Fin n) ℝ) (σ : ℝ) (β : Fin d → ℝ) (j : Fin d)
@@ -398,7 +398,7 @@ def powerApproxTEvent {n d : ℕ} (SigmaX : Matrix (Fin d) (Fin d) ℝ)
       unitCovariateDir SigmaX j ⬝ᵥ (Z₀ᵀ *ᵥ selfNormErrorVec (σ • (CFC.sqrt V *ᵥ w₀)))|}
 
 /-- Conditional Berry--Esseen supremum $\Delta_w = \sup_{t \in \mathbb{R}} |\mathbb{P}_Z(u_j^\top
-Z^\top v(w) \le t) - \Phi(t)|$ (`arXiv:2410.05567v1` line 2593). -/
+Z^\top v(w) \le t) - \Phi(t)|$ (`arXiv:2410.05567v2` line 2593). -/
 noncomputable def condBerryEsseenSup {n d : ℕ} {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (SigmaX : Matrix (Fin d) (Fin d) ℝ) (V : Matrix (Fin n) (Fin n) ℝ) (σ : ℝ)
     (Z : Ω → Matrix (Fin n) (Fin d) ℝ) (j : Fin d) (w₀ : Fin n → ℝ) : ℝ :=
@@ -408,7 +408,7 @@ noncomputable def condBerryEsseenSup {n d : ℕ} {Ω : Type*} [MeasurableSpace �
 
 /-- Tail difference $\Gamma_{w, \eta_1, \eta_2}(h) = \overline{\Phi}(z_\alpha - (1 + \eta_1) h /
 \sqrt{\delta} - \eta_2) - \overline{\Phi}(z_\alpha - (1 - \eta_1) h / \sqrt{\delta} + \eta_2)$
-(`arXiv:2410.05567v1` line 2595). -/
+(`arXiv:2410.05567v2` line 2595). -/
 noncomputable def gammaPowerTerm {n : ℕ} (V : Matrix (Fin n) (Fin n) ℝ)
     (zα h η₁ η₂ : ℝ) (w₀ : Fin n → ℝ) : ℝ :=
   let s := h / Real.sqrt (errorQuadStat V w₀)
@@ -620,7 +620,7 @@ private lemma pointwise_power_approx_le {Ω : Type*} [MeasurableSpace Ω] (P : M
     linarith
   exact abs_le.2 ⟨by linarith, by linarith⟩
 
-/-- **Lemma S.19** (`\label{lemma: framework of pf of power}`, `arXiv:2410.05567v1` lines
+/-- **Lemma S.19** (`\label{lemma: framework of pf of power}`, `arXiv:2410.05567v2` lines
 2581--2739): decoupling power approximation via conditional good-$w$ events. -/
 theorem power_framework_bound {n : ℕ} {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {V : Matrix (Fin n) (Fin n) ℝ} {SigmaX : Matrix (Fin d) (Fin d) ℝ}

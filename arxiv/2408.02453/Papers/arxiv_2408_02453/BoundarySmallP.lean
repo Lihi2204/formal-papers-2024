@@ -60,7 +60,7 @@ estimate:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2408.02453v1`):
+* `main.tex` (`arXiv:2408.02453v3`):
   * Section 5, `\label{prvisl}` (lines 430–432, proved on lines 449–489):
     `one_add_cot_rpow_le_two_rpow_mul_sin_rpow`.
   * Section 5, `\label{drugisl}` (lines 444–446, proved on lines 491–525):

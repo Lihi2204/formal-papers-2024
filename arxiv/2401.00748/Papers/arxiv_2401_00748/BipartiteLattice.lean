@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir I. Danilov, "Sequential choice
-   functions and stability problems", arXiv:2401.00748 (v1), https://arxiv.org/abs/2401.00748v1.
+   functions and stability problems", arXiv:2401.00748 (v2), https://arxiv.org/abs/2401.00748v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -55,10 +55,10 @@ Lean axioms.
 
 ## Source correspondence
 
-* Section 4 of `arXiv:2401.00748v1` (`sequent-3.tex`, lines 323–326):
+* Section 4 of `arXiv:2401.00748v2` (`sequent-3.tex`, lines 323–326):
   Fleiner fixed-point characterization, explicit Alkan–Fleiner join `(S ∨ T)(m) = C_m(S(m) ∪ T(m))`,
   and lattice structure on `(St(I), ≼_M)` when workers are linear and firms are cardinally monotone.
-* Section 5 of `arXiv:2401.00748v1` (`sequent-3.tex`, line 334):
+* Section 5 of `arXiv:2401.00748v2` (`sequent-3.tex`, line 334):
   Rural Hospitals invariance of workers left without contracts across all stable systems when firms
   are cardinally monotone.
 

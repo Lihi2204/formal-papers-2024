@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zifeng Zhang, Peng Ding, Wen Zhou, Haonan
    Wang, "With random regressors, least squares inference is robust to correlated errors with
-   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v1. Original
+   unknown correlation structure", arXiv:2410.05567, https://arxiv.org/abs/2410.05567v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gaussian.ChiSquared
 
 Formalizes the block-diagonal Gaussian residual matrix concentration, expectation discrepancy
 bounds, and weighted $\chi_1^2$ tail estimates from
-`ArxivVersionFinal.tex` (`arXiv:2410.05567v1`):
+`ArxivVersionFinal.tex` (`arXiv:2410.05567v2`):
 
 ## Main declarations
 
@@ -382,7 +382,7 @@ end BlockAlgebra
 section LemmaS15
 
 /-- **Lemma S.15** (`\label{lemma: power pihat_G(h, vecrho, vecr) Concentration}`,
-`arXiv:2410.05567v1` lines 1917--1974): for Gaussian $w \sim \mathcal{N}(0, I_n)$ and block
+`arXiv:2410.05567v2` lines 1917--1974): for Gaussian $w \sim \mathcal{N}(0, I_n)$ and block
 residual matrix $\Lambda' = \mathrm{diag}\{(1 - \rho_k) I_{n_k}\}$ with $|n_k / n - r_k| \le
 1 / \sqrt{n}$ and $n \ge (4 / \min_k r_k)^2$,
 $$
@@ -581,7 +581,7 @@ private lemma l2_abs_sub_le_sqrt_variance {Ω : Type*} [MeasurableSpace Ω] {P :
   refine le_trans (le_of_eq (integral_congr_ae (ae_of_all _ fun ω ↦ (one_mul _).symm))) hcs
 
 /-- **Lemma S.16** (`\label{lemma: pwr pihat_G(h, vecrho, vecr) bd dist conc}`,
-`arXiv:2410.05567v1` lines 1977--2086): normalized expectation bounds for the block-size
+`arXiv:2410.05567v2` lines 1977--2086): normalized expectation bounds for the block-size
 perturbation and residual concentration terms. -/
 theorem expectation_blockExchangeable_approx_terms {K n : ℕ} [NeZero K] (blk : Fin K → ℕ)
     (hblk_sum : ∑ k : Fin K, blk k = n) (ρ r : Fin K → ℝ)
@@ -1060,7 +1060,7 @@ theorem prob_sum_weighted_sq_sub_gt_le {K n : ℕ} (a : Fin K → ℝ) (ha_nn : 
   exact ((measureReal_mono hsub (measure_ne_top P _)).trans htail).trans hexp_le
 
 /-- **Lemma S.17** (`\label{lemma: power pihat_G(h, vecrho, vecr) I2 I3}`,
-`arXiv:2410.05567v1` lines 2089--2122): exponential upper tail bounds for both `r k * ρ k` and
+`arXiv:2410.05567v2` lines 2089--2122): exponential upper tail bounds for both `r k * ρ k` and
 `(blk k / n) * ρ k` weighted sums of independent $\chi_1^2$ variables. -/
 theorem prob_blockWeight_chiSq_sub_gt_le {K n : ℕ} (blk : Fin K → ℕ)
     (hblk_sum : ∑ k : Fin K, blk k = n) (hn_exp : Real.exp 2 ≤ (n : ℝ))

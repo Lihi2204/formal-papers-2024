@@ -26,7 +26,7 @@ public section
 /-!
 # Analytic Gaussian Mechanism (Balle–Wang 2018)
 
-Formalizes Section 2, Definition 5 and Equation `\eqref{sigma}` (`(1)`, `main.tex:195–202`) of
+Formalizes Section 2, Definition 5 and Equation `(1)` (`main.tex:195–202`) of
 Bhattacharjee and Tandon (2024), *CURATE: Scaling-up Differentially Private Causal Graph Discovery*
 (`arXiv:2409.19060v1`), including the exact 1D necessity-and-sufficiency equivalence, scalar
 `(ε, δ)`-DP equivalence, and full inhabitance across all `Δ₂ > 0`, `ε ≥ 0`, and `δ > 0`.
@@ -58,8 +58,7 @@ theorem stdGaussianCDF_eq_gaussianQ_neg (x : ℝ) :
     stdGaussianCDF x = gaussianQ (-x) := by
   rw [stdGaussianCDF_eq_one_sub_gaussianQ, gaussianQ_neg]
 
-/-- Left-hand side of the Analytic Gaussian Mechanism criterion (Equation `(1)` / `\label{sigma}`,
-main.tex:199):
+/-- Left-hand side of the Analytic Gaussian Mechanism criterion (Equation `(1)`, `main.tex:199`):
 `Φ(Δ₂ / (2σ) - εσ / Δ₂) - exp(ε) * Φ(-Δ₂ / (2σ) - εσ / Δ₂)`. -/
 noncomputable def analyticGaussianLHS (Δ₂ ε σ : ℝ) : ℝ :=
   stdGaussianCDF (Δ₂ / (2 * σ) - ε * σ / Δ₂) -
@@ -70,8 +69,8 @@ lemma analyticGaussianLHS_def (Δ₂ ε σ : ℝ) :
       stdGaussianCDF (Δ₂ / (2 * σ) - ε * σ / Δ₂) -
         Real.exp ε * stdGaussianCDF (-Δ₂ / (2 * σ) - ε * σ / Δ₂) := by rfl
 
-/-- **Definition 5 (Analytic Gaussian Mechanism, Balle–Wang 2018, Equation `\eqref{sigma}`,
-main.tex:195–202)**:
+/-- **Definition 5 (Analytic Gaussian Mechanism, Balle–Wang 2018, Equation `(1)`,
+`main.tex:195–202`)**:
 Noise scale `σ > 0` satisfies the `(ε, δ)`-Analytic Gaussian Mechanism condition for
 `ℓ₂`-sensitivity `Δ₂ > 0`. -/
 def SatisfiesAnalyticGaussian (Δ₂ ε δ σ : ℝ) : Prop :=
@@ -96,7 +95,7 @@ theorem analyticGaussianLHS_eq_gaussianQ (Δ₂ ε σ : ℝ) :
   · congr 1; ring
   · congr 2; ring
 
-/-- Balle–Wang Gaussian density ratio identity underlying Equation `\eqref{sigma}`:
+/-- Balle–Wang Gaussian density ratio identity underlying Equation `(1)`:
 `exp(ε) * φ(-Δ₂ / (2σ) - εσ / Δ₂) = φ(Δ₂ / (2σ) - εσ / Δ₂)` for `Δ₂ ≠ 0` and `σ ≠ 0`. -/
 theorem exp_mul_gaussianPDFReal_analytic_eq {Δ₂ ε σ : ℝ} (hΔ : Δ₂ ≠ 0) (hσ : σ ≠ 0) :
     Real.exp ε * gaussianPDFReal 0 1 (-Δ₂ / (2 * σ) - ε * σ / Δ₂) =
@@ -554,7 +553,7 @@ theorem isApproxIndistinguishable_gaussianReal_of_satisfiesAnalyticGaussian
       rw [abs_sub_comm] at hrev
       exact hrev.trans (by linarith [hmono.trans hlhs])
 
-/-- Exact necessity and sufficiency of Balle–Wang's Equation `\eqref{sigma}` in 1D when
+/-- Exact necessity and sufficiency of Balle–Wang's Equation `(1)` in 1D when
 `μ₁ ≠ μ₂`. -/
 theorem isApproxIndistinguishable_gaussianReal_iff
     {μ₁ μ₂ ε δ σ : ℝ} (hσ : 0 < σ) (hne : μ₁ ≠ μ₂) (hε : 0 ≤ ε) :
@@ -612,7 +611,7 @@ theorem isApproxIndistinguishable_gaussianReal_iff
     exact isApproxIndistinguishable_gaussianReal_of_satisfiesAnalyticGaussian
       le_rfl hε ⟨hσ, hpos, hlhs⟩
 
-/-- Unconditional necessity and sufficiency of Balle–Wang's Equation `\eqref{sigma}` in 1D across
+/-- Unconditional necessity and sufficiency of Balle–Wang's Equation `(1)` in 1D across
 both identical (`μ₁ = μ₂`) and distinct (`μ₁ ≠ μ₂`) means. -/
 theorem isApproxIndistinguishable_gaussianReal_iff_full
     {μ₁ μ₂ ε δ σ : ℝ} (hσ : 0 < σ) (hε : 0 ≤ ε) :

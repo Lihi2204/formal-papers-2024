@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 This module formalizes an unconditional, general-position counterexample refuting the Section 3
 Case (ii) farthest-vertex claim of Chhabra and Inkulu (`arXiv:2411.10043`,
 `main.tex`, lines 404–405), directly affecting Lemma 2
-(`\\label{lem:caseiianal}`, `main.tex:428-431`) and Theorem 2 (`main.tex:448-450`). On the
+(`main.tex:428-431`) and Theorem 2 (`main.tex:448-450`). On the
 general-position J-hook pocket polygons `(sec3P, sec3Q)` constructed in `Section3Geometry`, the
 vertex `q_low = (2502, 5599)` of `sec3Q` uniquely maximizes Euclidean distance to the pocket lid
 line `p₁p₂`, yet **every** valid weakly simple polygon `R` whose boundary contains `q_low` has
@@ -863,7 +863,7 @@ private theorem sec3_perim_case2 {m : ℕ} [NeZero m] {q : Polygon ℂ m}
     have hk3 : ef (σO 3) = 0 := by rw [hk]
     linarith
 
-/-- **Refutation 3A (`main.tex:404-405`, Lemma 2 `\label{lem:caseiianal}`, Theorem 2):**
+/-- **Refutation 3A (`main.tex:404-405`, Lemma 2 at `main.tex:428-431`, Theorem 2):**
 On the general-position J-hook polygons `(sec3P, sec3Q)` (`IsAlongside sec3P sec3Q`,
 `IsPocketWithLid sec3P sec3Pocket p₁ p₂`, `sec3Q ⊆ rint(sec3Pocket)`), the vertex
 `q_low = (2502, 5599)` uniquely maximizes distance from the lid line `p₁p₂` over `V(sec3Q)`, yet

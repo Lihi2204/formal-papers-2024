@@ -10,8 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2411_03178.CompleteProducts
+public import PaperLib.Combinatorics.SimpleGraph.LeakyForcing.DirectProduct
+public import PaperLib.Combinatorics.SimpleGraph.CoTreeBridge
 
+import Papers.arxiv_2411_03178.CompleteProducts
 import TauCeti.Combinatorics.SimpleGraph.PathGraph
 
 /-!

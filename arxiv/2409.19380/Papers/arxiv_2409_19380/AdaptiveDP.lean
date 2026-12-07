@@ -17,7 +17,7 @@ public import Papers.arxiv_2409_19380.DynamicProgramming
 
 Dyadic multiresolution grid hierarchy (`I_r(m) = m · 2^(n - r)`), exact Euclidean Voronoi cell
 decomposition on `[0, 1]^2`, adapting strip construction `R(D, lstrp)`, linear-time bin and
-strip cardinality bounds (`≤ 2 * 2^r` intersected bins and `O(N)` total work), and the complete
+strip cardinality bounds (`≤ 4 * 2^r` intersected bins and `O(N)` total work), and the complete
 multiresolution `adapt-DP` algorithm with boundary, monotonicity, and optimality-on-strip
 guarantees under standard Lean axioms.
 
@@ -39,7 +39,7 @@ guarantees under standard Lean axioms.
   - Section 2, lines 417–497: dyadic multiresolution hierarchy `N = M = 2^n + 1`, midpoint cell
     boundaries `r'_m, s'_m`, geometric series bound `∑_{r=1}^n (2^r + 1) = O(N)`, and Algorithm
     `adapt-DP`.
-  - Section 2, lines 499–555 (`\ref{F:DP-wind}`): Voronoi cell characterization of bins
+  - Section 2, lines 499–555 (Figure 2): Voronoi cell characterization of bins
     `B(m', n')` on `[0, 1]^2`, adapting strip region within `lstrp` bins below/left of intersected
     bins, `O(NI + NJ)` intersected-bin and strip bounds, and overall `O(N + M)` linearity.
 
@@ -165,8 +165,8 @@ with `r'_0 = 0` and `r'_{2^r - 1} = 1`, matching lines 8, 12, 14, 15 of Algorith
 /-- Initial boundary value `multiresBoundary hrn P 0 = 0`. -/
 @[simp, grind =]
 theorem multiresBoundary_zero {n r : ℕ} (hrn : r ≤ n) (P : UnitPartition (dyadicSize n)) :
-    multiresBoundary hrn P 0 = 0 := by
-  simp [multiresBoundary]
+    multiresBoundary hrn P 0 = 0 :=
+  (by simp [multiresBoundary] : multiresBoundary hrn P 0 = 0)
 
 /-- Terminal boundary value `multiresBoundary hrn P (2^r - 1) = 1` (`1 ≤ r`). -/
 @[simp, grind =]
@@ -176,7 +176,8 @@ theorem multiresBoundary_last {n r : ℕ} (hrn : r ≤ n) (hr : 1 ≤ r)
   have h3 := three_le_dyadicSize hr
   have hne : dyadicSize r - 2 ≠ 0 := by omega
   have hnot : ¬ (dyadicSize r - 2 + 2 < dyadicSize r) := by omega
-  rw [multiresBoundary, ite_eq_right hne, dite_eq_right hnot]
+  exact (by rw [multiresBoundary, ite_eq_right hne, dite_eq_right hnot] :
+    multiresBoundary hrn P (dyadicSize r - 2) = 1)
 
 /-- Strict ordering `r'_{m-1} < t_{I(m)} < r'_m` around interior coarse nodes `1 ≤ m ≤ 2^r - 1`. -/
 theorem multiresBoundary_lt_node_lt {n r : ℕ} (hrn : r ≤ n)
@@ -422,7 +423,7 @@ noncomputable def intersectedBins {n r : ℕ} (hrn : r ≤ n)
     ∃ t ∈ Icc (0 : ℝ) 1, (t, c.eval P₁ P₂ t) ∈ voronoiBin hrn P₁ P₂ mn.1 mn.2
 
 /-- Membership characterization for `intersectedBins`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_intersectedBins {n r : ℕ} (hrn : r ≤ n)
     (P₁ P₂ : UnitPartition (dyadicSize n)) {R : Finset (Fin (dyadicSize n) × Fin (dyadicSize n))}
     (c : GridChain (two_le_dyadicSize n) (two_le_dyadicSize n) R) (mn : ℕ × ℕ) :
@@ -431,7 +432,11 @@ theorem mem_intersectedBins {n r : ℕ} (hrn : r ≤ n)
       1 ≤ mn.2 ∧ mn.2 ≤ dyadicSize r - 2 ∧
       ∃ t ∈ Icc (0 : ℝ) 1, (t, c.eval P₁ P₂ t) ∈ voronoiBin hrn P₁ P₂ mn.1 mn.2 := by
   classical
-  simp [intersectedBins, and_assoc]
+  exact (by simp [intersectedBins, and_assoc] :
+    mn ∈ intersectedBins hrn P₁ P₂ c ↔
+      1 ≤ mn.1 ∧ mn.1 ≤ dyadicSize r - 2 ∧
+      1 ≤ mn.2 ∧ mn.2 ≤ dyadicSize r - 2 ∧
+      ∃ t ∈ Icc (0 : ℝ) 1, (t, c.eval P₁ P₂ t) ∈ voronoiBin hrn P₁ P₂ mn.1 mn.2)
 
 /-- `intersectedBins` is nonempty whenever `1 ≤ r`. -/
 theorem intersectedBins_nonempty {n r : ℕ} (hrn : r ≤ n) (hr : 1 ≤ r)

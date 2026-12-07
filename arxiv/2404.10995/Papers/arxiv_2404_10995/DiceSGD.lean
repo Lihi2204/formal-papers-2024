@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Qiang Li, Michal Yemini, Hoi-To Wai,
 "Clipped SGD Algorithms for Performative Prediction: Tight Bounds for Clipping Bias and Remedies",
-arXiv:2404.10995 (v1), https://arxiv.org/abs/2404.10995. Original paper copyright (c) 2024 the
+arXiv:2404.10995 (v2), https://arxiv.org/abs/2404.10995. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 # Strongly Convex `DiceSGD` Convergence and Step-Size Analysis (Theorem 7 and Appendix F)
 
 Formalizes Section 4 (`\label{sec:dice}`, `main_arxiv.tex` lines 650–694) and Appendix F
-(`\label{app:dice}`, lines 1444–1588) of `arXiv:2404.10995v1`: error-feedback contraction,
+(`\label{app:dice}`, lines 1444–1588) of `arXiv:2404.10995v2`: error-feedback contraction,
 refutation of the literal Theorem 7 step-size condition, `HasQuadGradSecondMoment`, and repaired
 strongly convex `O(1 / t)` convergence of `DiceSGD` to `θ_PS`.
 -/

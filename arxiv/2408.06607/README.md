@@ -1,14 +1,16 @@
-# Learning Noise-Robust Stable Koopman Operator for Control with Hankel DMD (`arXiv:2408.06607v2`)
+# Learning Noise-Robust Stable Koopman Operator for Control with Hankel DMD (`arXiv:2408.06607v6`)
+
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization under standard Lean axioms of the mathematical framework, spectral stability
 guarantees, Polyflow lifting theory, multi-step rollout loss, Koopman Model Predictive Control
-(KMPC) convexity, and benchmark dynamical systems from Sakib and Pan (`arXiv:2408.06607v2`).
+(KMPC) convexity, and benchmark dynamical systems from Sakib and Pan (`arXiv:2408.06607v6`).
 
 ## Formalization Notes
 
 **Paper:** *Learning Noise-Robust Stable Koopman Operator for Control with Hankel DMD*
 **Authors:** Shahriar Akbar Sakib, Shaowu Pan
-**Source:** `arXiv:2408.06607v2` (https://arxiv.org/abs/2408.06607v2)
+**Source:** `arXiv:2408.06607v6` (https://arxiv.org/abs/2408.06607v6)
 
 None.
 
@@ -18,7 +20,7 @@ None.
 - **Author(s):** Shahriar Akbar Sakib, Shaowu Pan
 - **Copyright:** Copyright © 2025 Shahriar Akbar Sakib, Shaowu Pan (retained under the source
   license)
-- **Source:** https://arxiv.org/abs/2408.06607v2 (`arXiv:2408.06607v2`, August 22, 2025)
+- **Source:** https://arxiv.org/abs/2408.06607v6 (`arXiv:2408.06607v6`, August 22, 2025)
 - **Source Paper License:** Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
   https://creativecommons.org/licenses/by/4.0/ (full legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -27,7 +29,7 @@ None.
   International Public License (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice:** The Lean 4 modules (`Papers/arxiv_2408_06607.lean` and
   `Papers/arxiv_2408_06607/*.lean`) and companion documentation (`README.md`) are an
-  AI-generated formalization adapted from the `arXiv:2408.06607v2` preprint, translating its
+  AI-generated formalization adapted from the `arXiv:2408.06607v6` preprint, translating its
   mathematical definitions, equations, and theoretical guarantees into machine-checked Lean 4
   declarations and proofs. No endorsement by, or affiliation with, the original authors or
   copyright holders is implied.

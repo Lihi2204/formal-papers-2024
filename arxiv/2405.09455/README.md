@@ -1,5 +1,7 @@
 # Efficient Pooling Designs and Screening Performance in Group Testing for Two-Type Defectives (`arXiv:2405.09455v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, two-type Belief Propagation message-passing algorithm, combinatorial separability and disjunctness theorems, and 3-dimensional finite affine geometry $\mathrm{AG}(3, q)$ pooling design construction from Hiroyasu Matsushima, Yusuke Tajima, Xiao-Nan Lu, and Masakazu Jimbo (`arXiv:2405.09455v1`).
 
 ## Formalization Notes

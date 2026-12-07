@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Li-Chen Zhao, "Note on Dirac monopole
-   theory and Berry geometric phase", arXiv:2409.02144 (v1), https://arxiv.org/abs/2409.02144.
+   theory and Berry geometric phase", arXiv:2409.02144 (v2), https://arxiv.org/abs/2409.02144.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.LinearCombination
 
 Formalizes Sections 2–4 (Hamiltonian spectrum, unnormalized eigenstates, Dirac strings,
 non-integrable phase factor invariance, gauge freedom, and modified multi-monopole parameter maps)
-of Li-Chen Zhao, "Note on Dirac monopole theory and Berry geometric phase" (`arXiv:2409.02144v1`),
+of Li-Chen Zhao, "Note on Dirac monopole theory and Berry geometric phase" (`arXiv:2409.02144v2`),
 under standard Lean axioms.
 
 ## Main results
@@ -50,7 +50,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v1`):
+Corresponds to `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v2`):
 * Eq. (1) `\label{Hamiltonian}` (lines 47–56): `diracHam_*`, `eigenEnergy_degeneracy_iff`.
 * Eq. (2) `\label{positiveV}` (lines 57–64, 70): `eigenStatePos_*`, `eigenStateNeg_*`,
   `diracStringPos_endpoint`, `diracStringNeg_endpoint`.

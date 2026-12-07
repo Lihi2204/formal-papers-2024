@@ -1,20 +1,22 @@
-# Formalization of `arXiv:2409.03682v1`: A New First-Order Meta-Learning Algorithm with Convergence Guarantees
+# Formalization of `arXiv:2409.03682v2`: A New First-Order Meta-Learning Algorithm with Convergence Guarantees
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *A New First-Order Meta-Learning Algorithm with Convergence Guarantees*
 - **Author(s)**: El Mahdi Chayti, Martin Jaggi
 - **Copyright**: Copyright © 2026 El Mahdi Chayti, Martin Jaggi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.03682 (`arXiv:2409.03682v1`); Transactions on Machine Learning Research (2026)
+- **Source**: https://arxiv.org/abs/2409.03682 (`arXiv:2409.03682v2`); Transactions on Machine Learning Research (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview and Mathematical Scope
 
-This folder contains a formalization in Lean 4 of the mathematical theory of First-Order Bi-Level Model-Agnostic Meta-Learning (FO-B-MAML) from `arXiv:2409.03682v1`, built over complete real Hilbert spaces `H` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), including direct formal proofs of all cited first-order optimization prerequisites (`ClippedGradientDescent`, biased `SGD`, symmetric generalized smoothness, and without-replacement finite-population variance bounds).
+This folder contains a formalization in Lean 4 of the mathematical theory of First-Order Bi-Level Model-Agnostic Meta-Learning (FO-B-MAML) from `arXiv:2409.03682v2`, built over complete real Hilbert spaces `H` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), including direct formal proofs of all cited first-order optimization prerequisites (`ClippedGradientDescent`, biased `SGD`, symmetric generalized smoothness, and without-replacement finite-population variance bounds).
 
-The formalization covers all mathematical definitions, constructions, assumptions, propositions, theorems, corollaries, and analytical derivations in Sections 3–5, Section 7, Appendix C, and Appendix D.1 of `arXiv:2409.03682v1`:
+The formalization covers all mathematical definitions, constructions, assumptions, propositions, theorems, corollaries, and analytical derivations in Sections 3–5, Section 7, Appendix C, and Appendix D.1 of `arXiv:2409.03682v2`:
 
 - **Formulations and Standing Assumptions** (Sections 3–4, 5.1, 5.3): vanilla MAML, one-step GD, FO-MAML, Reptile, proximal bi-level MAML (`innerObj`, `bmamlTaskObj`, `bmamlObj`), ES-MAML prior-perturbation equivalence, well-posedness and uniqueness of `innerSol` and `perturbedSol`, exact and inexact forward/symmetric meta-gradient estimators, and Assumptions 1–6 (`TrainRegularity`, `TrainHigherRegularity`, `TestRegularity`, `TestHigherRegularity`, `IsInnerStronglyConvex`, `HasTaskSimilarity`, `HasBoundedGradVariance`). Note that in the compiled manuscript, the higher-order training regularity assumption for the symmetric case compiles as Assumption 2, so test regularity, strong convexity, task similarity, and bounded variance compile as Assumptions 3–6, respectively.
 - **Meta-Gradient Sensitivity and Generalizations** (Section 4 Proposition 1, Section 7 Eq. (20), Appendix C.1, Appendix D.1): implicit differentiation of `innerSol`, the perturbation meta-gradient identity `∇F_i(θ) = -λ (d/dν)|_{ν=0} φ★_{i,ν}(θ)` (together with `prop1_requires_nondegenerate_inner_curvature`, a smooth quartic-cubic example showing that non-degenerate inner curvature cannot be omitted), the general bi-level inner-problem identity on parameter spaces `P`, and closed-form verification on positive-semidefinite quadratic objectives (`quadTaskObj`).
@@ -25,7 +27,7 @@ Sections 6, Appendix A, Appendix B, and Appendix D.2–D.5 of the preprint prese
 
 ## Formalization Notes
 
-This section records statement-level constant, parameter-uniformity, and regime discrepancies identified in the compiled source `main.tex` (`arXiv:2409.03682v1`, El Mahdi Chayti and Martin Jaggi, *A New First-Order Meta-Learning Algorithm with Convergence Guarantees*, TMLR 2026). All assumption and equation numbers below follow the compiled PDF numbering (where the higher-order training regularity assumption compiles as Assumption 2, shifting test regularity, strong convexity, task similarity, and bounded variance to Assumptions 3–6). Every numbered item below corresponds to a compiling counterexample on the real Hilbert space `ℝ` under all standing and local assumptions in `Papers/arxiv_2409_03682/Errata.lean`, paired with its sharp repaired theorem in `Papers/arxiv_2409_03682/Bias.lean`, `Papers/arxiv_2409_03682/Smoothness.lean`, `Papers/arxiv_2409_03682/OuterEstimators.lean`, `Papers/arxiv_2409_03682/Convergence.lean`, and `Papers/arxiv_2409_03682/Complexity.lean`.
+This section records statement-level constant, parameter-uniformity, and regime discrepancies identified in the compiled source `main.tex` (`arXiv:2409.03682v2`, El Mahdi Chayti and Martin Jaggi, *A New First-Order Meta-Learning Algorithm with Convergence Guarantees*, TMLR 2026). All assumption and equation numbers below follow the compiled PDF numbering (where the higher-order training regularity assumption compiles as Assumption 2, shifting test regularity, strong convexity, task similarity, and bounded variance to Assumptions 3–6). Every numbered item below corresponds to a compiling counterexample on the real Hilbert space `ℝ` under all standing and local assumptions in `Papers/arxiv_2409_03682/Errata.lean`, paired with its sharp repaired theorem in `Papers/arxiv_2409_03682/Bias.lean`, `Papers/arxiv_2409_03682/Smoothness.lean`, `Papers/arxiv_2409_03682/OuterEstimators.lean`, `Papers/arxiv_2409_03682/Convergence.lean`, and `Papers/arxiv_2409_03682/Complexity.lean`.
 
 ### 1. Generalized Smoothness Factor and Multi-Task Averaging in Proposition 3
 

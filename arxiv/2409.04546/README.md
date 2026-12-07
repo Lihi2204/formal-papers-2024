@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2409.04546`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of R. García-Delgado, *"Inductive description of quadratic Hom-Lie algebras with twist maps in the centroid"* (`arXiv:2409.04546`, `main.tex`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 of R. García-Delgado, *"Inductive description of quadra
 - **Title**: *Inductive description of quadratic Hom-Lie algebras with twist maps in the centroid*
 - **Author(s)**: R. García-Delgado
 - **Copyright**: Copyright © 2024 R. García-Delgado (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.04546 (`arXiv:2409.04546`); arXiv math.RA (2024)
+- **Source**: https://arxiv.org/abs/2409.04546 (`arXiv:2409.04546v2`); arXiv math.RA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -17,13 +19,6 @@ Formalization in Lean 4 of R. García-Delgado, *"Inductive description of quadra
 All declarations in `Papers/arxiv_2409_04546/` are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 Two key compiled propositions in `arXiv:2409.04546` — Proposition 1.2 (`main.tex:264-282`) and Proposition 1.3(ii) (`main.tex:288-297`) — are false as stated and formally disproved under standard Lean axioms (`Papers.arxiv_2409_04546.prop_g_es_perfecta_disproof` and `Papers.arxiv_2409_04546.prop_ideal_maximal_ii_disproof`), while all sound definitions, Fitting and double-extension constructions (Theorem 2.8), Levi splitting (`[Figueroa, Prop. A.1]`), repaired dichotomy forms of Section 1–2 (`T ≠ 0` and simple or 1-dimensional abelian quotient `g / I`), Section 3 `sl₃ ⊕ sl₃*` and `sl₂ ⊕ sl₂*` examples, and standing-hypothesis non-vacuity witnesses are formalized in full.
-
-## Refuted Key Results
-
-- **Proposition 1.2 (`main.tex:264`, `arXiv:2409.04546`)**: Formally disproved under standard Lean axioms by `Papers.arxiv_2409_04546.prop_g_es_perfecta_disproof` (and under additional `Q.twist ≠ 0` and `IsIndecomposable Q` hypotheses by `Papers.arxiv_2409_04546.prop_g_es_perfecta_disproof_strong`) via the 6-dimensional indecomposable non-Lie quadratic Hom-Lie algebra `Papers.arxiv_2409_04546.Q₆` (`Papers.arxiv_2409_04546.q6_derivedSubmodule_ne_top`, `Papers.arxiv_2409_04546.q6_centerSubmodule_ne_bot`, and joint non-vacuity `Papers.arxiv_2409_04546.standing_hypotheses_nonvacuous`). See [Formalization Notes](#formalization-notes).
-- **Proposition 1.3(ii) (`main.tex:288`, `arXiv:2409.04546`)**: Formally disproved under standard Lean axioms (for both universal and existential readings of `I`, and even assuming `Q.twist ≠ 0` and `IsIndecomposable Q`) by `Papers.arxiv_2409_04546.prop_ideal_maximal_ii_disproof` and `Papers.arxiv_2409_04546.prop_ideal_maximal_ii_disproof_strong`, since every proper ideal containing `Ker(Q.twist)` in `Q₆` equals `Ideal.kerTwist` and has a 1-dimensional abelian quotient (`Papers.arxiv_2409_04546.q6_quotientLie_finrank_eq_one_and_not_isSimple`). See [Formalization Notes](#formalization-notes).
-
-Downstream results not formalized (depend on refuted Proposition 1.2 and Proposition 1.3(ii)): the literal simple-quotient statement of Lemma 1.4 (`main.tex:344-346`) for an arbitrary complement `S₀` (counterexample at `Papers.arxiv_2409_04546.lemma_T_y_Lambda_arbitrary_compl_counterexample`), and the proof assertion in Corollary 2.9 (`main.tex:781-786`) that every indecomposable non-Lie quadratic Hom-Lie algebra with nilpotent centroid twist admits a double extension over a *simple* Lie algebra `s` (refuted for `T ≠ 0` by `Papers.arxiv_2409_04546.q6_not_doubleExt_of_isSimple`, and for `T = 0` by `Papers.arxiv_2409_04546.imagOctonionHomLie_not_doubleExt_of_nontrivial`). Repaired constructive counterparts are formalized under standard Lean axioms in `Papers.arxiv_2409_04546.exists_compl_twist_lambda_eq_zero`, `Papers.arxiv_2409_04546.corolario_of_twist_ne_zero` (simple or 1-dimensional abelian `S'` when `T ≠ 0`), and `Papers.arxiv_2409_04546.corolario_doubleExt_literal` (with the `S = 0` fallback when `T = 0`).
 
 ## Module Map
 
@@ -47,7 +42,7 @@ This note documents mathematical statement discrepancies encountered while forma
 
 ---
 
-### 1. Refuted Statements
+### 1. Negated Literal Statements
 
 ### 1.1 Proposition 1.2 (`main.tex:264-282`)
 
@@ -56,7 +51,7 @@ This note documents mathematical statement discrepancies encountered while forma
 - **Counterexample (`Q₆ K`)**: Defined in `Papers.arxiv_2409_04546.Q₆` (`ErrataCounterexamples.lean`) on `K × Diamond K × Dual K K` as the double extension of the 4-dimensional diamond Lie algebra with zero twist by the 1-dimensional abelian Lie algebra `K`, with `ϕ = 0`, `φ(x)(y) = x y`, `ρ(x) = x • diamondSkewMap`, `τ = 0`, and `μ = 0`. Over any characteristic-zero field `K`:
   - `T² = 0` and `T ≠ 0` (`q6_twist_isNilpotent`, `q6_twist_ne_zero`);
   - `Q₆ K` is indecomposable (`q6_isIndecomposable`) and fails the Jacobi identity (`q6_not_isLieJacobi`);
-  - `Q₆ K` has nontrivial center (`q6_centerSubmodule_ne_bot`) and `[Q₆, Q₆] ≠ Q₆` (`q6_derivedSubmodule_ne_top`).
+  - `Q₆ K` has nontrivial center (`Papers.arxiv_2409_04546.q6_centerSubmodule_ne_bot`) and `[Q₆, Q₆] ≠ Q₆` (`Papers.arxiv_2409_04546.q6_derivedSubmodule_ne_top`).
 - **Formalized disproofs & non-vacuity**:
   - `Papers.arxiv_2409_04546.prop_g_es_perfecta_disproof` (exact literal negation);
   - `Papers.arxiv_2409_04546.prop_g_es_perfecta_disproof_strong` (shows the negation persists even under the additional standing hypotheses `Q.twist ≠ 0` and `IsIndecomposable Q`);
@@ -66,12 +61,12 @@ This note documents mathematical statement discrepancies encountered while forma
 
 - **Compiled statement**: For a quadratic Hom-Lie algebra `(g, [·, ·], T, B)` with nilpotent centroid twist `T` failing the classical Jacobi identity, claims that for a maximal proper ideal `I` containing `Ker(T) + Im(T)`, the induced Lie algebra on `g / I` is simple.
 - **Discrepancy**: The proof (`main.tex:306-313`) uses Proposition 1.2 (`g = [g, g]`) to rule out `dim(g / I) = 1`.
-- **Counterexample (`Q₆ K`)**: Every proper ideal `I < ⊤` of `Q₆ K` containing `Ker(T)` equals `Ideal.kerTwist` (`q6_ideal_ge_ker_eq_kerTwist`), so its quotient Lie algebra `Ideal.QuotientLie` is 1-dimensional abelian and therefore not simple (`q6_quotientLie_finrank_eq_one_and_not_isSimple`).
+- **Counterexample (`Q₆ K`)**: Every proper ideal `I < ⊤` of `Q₆ K` containing `Ker(T)` equals `Ideal.kerTwist` (`q6_ideal_ge_ker_eq_kerTwist`), so its quotient Lie algebra `Ideal.QuotientLie` is 1-dimensional abelian and therefore not simple (`Papers.arxiv_2409_04546.q6_quotientLie_finrank_eq_one_and_not_isSimple`).
 - **Formalized disproofs & repair**:
   - `Papers.arxiv_2409_04546.prop_ideal_maximal_ii_disproof` and `Papers.arxiv_2409_04546.prop_ideal_maximal_ii_disproof_strong` refute both the `∀ I` and `∃ I` readings, even assuming `Q.twist ≠ 0` and `IsIndecomposable Q`.
   - `Papers.arxiv_2409_04546.quotient_ideal_dichotomy` and `Papers.arxiv_2409_04546.isSimple_or_finrank_eq_one_of_forall_lieIdeal_eq_bot_or_top` prove the sharp dichotomy: `g / I` is either a simple Lie algebra or 1-dimensional abelian.
 
-### 1.3 Simple-Quotient Claim in Corollary 2.9 (`main.tex:781-786`)
+### 1.3 Simple-Quotient Claim in Corollary 2.9 (`main.tex:781-786`) and Downstream Results
 
 - **Discrepancy**: The proof at `main.tex:785` invokes Proposition 1.3(ii) to take `s` simple in the double-extension representation of `g`.
 - **Counterexamples**:
@@ -80,6 +75,7 @@ This note documents mathematical statement discrepancies encountered while forma
 - **Repaired formalization**:
   - `Papers.arxiv_2409_04546.corolario_of_twist_ne_zero` proves that when `Q.twist ≠ 0`, `Q` is isometrically equivalent to a double extension of a strictly lower-dimensional `Qh` by `S'`, where `S'` is either simple or 1-dimensional abelian.
   - `Papers.arxiv_2409_04546.corolario_doubleExt_literal` gives the unconditional double-extension realization (using `S = 0`, `H = L` when `Q.twist = 0`).
+- **Downstream results not formalized** (depend on Proposition 1.2 and Proposition 1.3(ii)): the literal simple-quotient statement of Lemma 1.4 (`main.tex:344-346`) for an arbitrary complement `S₀` (counterexample at `Papers.arxiv_2409_04546.lemma_T_y_Lambda_arbitrary_compl_counterexample`), and the proof assertion in Corollary 2.9 (`main.tex:781-786`) that every indecomposable non-Lie quadratic Hom-Lie algebra with nilpotent centroid twist admits a double extension over a *simple* Lie algebra `s` (negated for `T ≠ 0` by `Papers.arxiv_2409_04546.q6_not_doubleExt_of_isSimple`, and for `T = 0` by `Papers.arxiv_2409_04546.imagOctonionHomLie_not_doubleExt_of_nontrivial`). Repaired constructive counterparts are formalized under standard Lean axioms in `Papers.arxiv_2409_04546.exists_compl_twist_lambda_eq_zero`, `Papers.arxiv_2409_04546.corolario_of_twist_ne_zero`, and `Papers.arxiv_2409_04546.corolario_doubleExt_literal`.
 
 ---
 

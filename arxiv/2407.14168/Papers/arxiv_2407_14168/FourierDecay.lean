@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhaofeng Lin, Yanqi Qiu, Kai Wang, "Number
-   rigid determinantal point processes induced by generalized Cantor sets", arXiv:2407.14168,
+   rigid determinantal point processes induced by generalized Cantor sets", arXiv:2407.14168v1,
    https://arxiv.org/abs/2407.14168. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,45 +25,44 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Fourier Decay of Generalized Cantor Set Indicators
 
-This module formalizes Section 2 (`\label{proof-lem-Fourier}`) and **Lemma C**
-(`\label{lem-Fourier}`) of Zhaofeng Lin, Yanqi Qiu, and Kai Wang, *Number rigid determinantal
-point processes induced by generalized Cantor sets* (`arXiv:2407.14168`), establishing logarithmic
-Fourier decay bounds for the indicator functions of a generalized Cantor set $C \subset [0, 1]$
-and its open complement $I = [0, 1] \setminus C$ under a super-exponential gap-length summability
-hypothesis.
+This module formalizes Section 2 (`main.tex:369`) and **Lemma A** (`main.tex:315`) of Zhaofeng
+Lin, Yanqi Qiu, and Kai Wang, *Number rigid determinantal point processes induced by generalized
+Cantor sets* (`arXiv:2407.14168v1`), establishing logarithmic Fourier decay bounds for the
+indicator functions of a generalized Cantor set $C \subset [0, 1]$ and its open complement
+$I = [0, 1] \setminus C$ under a super-exponential gap-length summability hypothesis.
 
 ## Main declarations
 
-- `Papers.«arxiv-2407.14168».fourier_indicator_Ioo`,
-  `Papers.«arxiv-2407.14168».norm_fourier_indicator_Ioo`: explicit Fourier transform and modulus
+- `Papers.arxiv_2407_14168.fourier_indicator_Ioo`,
+  `Papers.arxiv_2407_14168.norm_fourier_indicator_Ioo`: explicit Fourier transform and modulus
   formula $|\widehat{\chi_{(a,b)}}(\xi)| = |\sin(\pi(b-a)\xi)| / (\pi|\xi|)$ for $\xi \neq 0$.
-- `Papers.«arxiv-2407.14168».norm_fourier_indicator_cantorRemovedInterval`: modulus of the Fourier
+- `Papers.arxiv_2407_14168.norm_fourier_indicator_cantorRemovedInterval`: modulus of the Fourier
   transform of each removed middle interval indicator $\chi_{I_{n,k}}$.
-- `Papers.«arxiv-2407.14168».norm_fourier_indicator_cantorComplement_le`: countable decomposition
+- `Papers.arxiv_2407_14168.norm_fourier_indicator_cantorComplement_le`: countable decomposition
   of $\widehat{\chi_I}(\xi)$ into removed middle intervals and the sine-series upper bound.
-- `Papers.«arxiv-2407.14168».tsum_two_pow_mul_abs_sin_le`: dyadic cutoff estimate bounding
+- `Papers.arxiv_2407_14168.tsum_two_pow_mul_abs_sin_le`: dyadic cutoff estimate bounding
   $\sum_{n=0}^{\infty} 2^n |\sin(\pi l_n \xi)|$ by $\kappa (1 + \log^{\delta/2}(1 + |\xi|))$.
-- `Papers.«arxiv-2407.14168».fourier_decay_cantorComplement`: quadratic logarithmic Fourier decay
+- `Papers.arxiv_2407_14168.fourier_decay_cantorComplement`: quadratic logarithmic Fourier decay
   bound for $\widehat{\chi_I}(\xi)$.
-- `Papers.«arxiv-2407.14168».norm_fourier_indicator_Icc_zero_one_le`: unit interval bound
+- `Papers.arxiv_2407_14168.norm_fourier_indicator_Icc_zero_one_le`: unit interval bound
   $|\widehat{\chi_{[0,1]}}(\xi)| \le (\pi|\xi|)^{-1}$.
-- `Papers.«arxiv-2407.14168».fourier_decay_generalizedCantorSet`: simultaneous quadratic
+- `Papers.arxiv_2407_14168.fourier_decay_generalizedCantorSet`: simultaneous quadratic
   logarithmic Fourier decay bounds for $\widehat{\chi_C}(\xi)$ and $\widehat{\chi_I}(\xi)$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.14168`):
-  - **Lemma C** (`\label{lem-Fourier}`, lines 315–324) and Section 2.3 (lines 497–499):
+- `main.tex` (`arXiv:2407.14168v1`):
+  - **Lemma A** (`main.tex:315–324`) and Section 2.3 (`main.tex:497–499`):
     `fourier_decay_generalizedCantorSet`.
-  - Section 2.1 (`\label{proof-lem-Fourier}`, lines 373–471):
+  - Section 2.1 (`main.tex:373–471`):
     - Interval Fourier transform (lines 378–385): `fourier_indicator_Ioo`,
       `norm_fourier_indicator_Ioo`, `norm_fourier_indicator_cantorRemovedInterval`.
     - Countable decomposition of $\widehat{\chi_I}$ (lines 386–389):
       `norm_fourier_indicator_cantorComplement_le`.
     - Dyadic cutoff estimate at $a(\xi)$ (lines 390–467): `tsum_two_pow_mul_abs_sin_le`.
-    - Complement decay estimate `\eqref{estimate-widehatchiI}` (lines 468–471):
+    - Complement decay estimate (Eq. (6), `main.tex:469–471`):
       `fourier_decay_cantorComplement`.
-  - Section 2.2 (lines 474–494), `\eqref{estimate-widehatchiC}`:
+  - Section 2.2 (lines 474–494), Eq. (7) (`main.tex:492`):
     `norm_fourier_indicator_Icc_zero_one_le`, `fourier_decay_generalizedCantorSet`.
 -/
 
@@ -754,7 +753,7 @@ theorem norm_fourier_indicator_Icc_zero_one_le {ξ : ℝ} (hξ : ξ ≠ 0) :
   exact div_le_div_of_nonneg_right (Real.abs_sin_le_one _)
     (mul_pos Real.pi_pos (abs_pos.mpr hξ)).le
 
-/-- **Lemma C** (`\label{lem-Fourier}`): simultaneous quadratic logarithmic Fourier decay bounds
+/-- **Lemma A** (`main.tex:315–324`): simultaneous quadratic logarithmic Fourier decay bounds
 for the indicators of the generalized Cantor set `C` and its open complement `I = [0, 1] \ C`. -/
 theorem fourier_decay_generalizedCantorSet {α : ℕ → ℝ} (hα : ∀ n, α n ∈ Set.Ioo 0 1)
     {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1)

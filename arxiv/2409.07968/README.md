@@ -1,20 +1,22 @@
 # Localized Schrödinger Bridge Sampler
 
-Lean 4 formalization of Georg A. Gottwald and Sebastian Reich, *Localized Schrödinger Bridge Sampler* (`arXiv:2409.07968v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Georg A. Gottwald and Sebastian Reich, *Localized Schrödinger Bridge Sampler* (`arXiv:2409.07968v3`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Localized Schr\"odinger Bridge Sampler*
 - **Author(s)**: Georg A. Gottwald, Sebastian Reich
 - **Copyright**: Copyright © 2024 Georg A. Gottwald, Sebastian Reich (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.07968 (`arXiv:2409.07968v1`); arXiv stat.ML (2024)
+- **Source**: https://arxiv.org/abs/2409.07968 (`arXiv:2409.07968v3`); arXiv stat.ML (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers all analytical definitions, algebraic identities, stability bounds, and ergodicity theorems in `arXiv:2409.07968v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all analytical definitions, algebraic identities, stability bounds, and ergodicity theorems in `arXiv:2409.07968v3` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Unlocalized Schrödinger bridge sampler & kernel denoising (Section 2)**: symmetric transition matrices, Sinkhorn diagonal scaling (`Matrix.exists_symmetric_uniform_invariant_scaling`), Sinkhorn transition weights and sample interpolation, convex-hull confinement of the conditional mean estimator, positive semidefiniteness of the data-aware covariance matrix, equivalence with inner-product and log-shifted self-attention softmax kernels (Remark 2), gradient structure of the unnormalized bridge density, Tweedie's formula in arbitrary dimension $\mathbb{R}^d$ (`hasGradientAt_log_gaussianKernelMarginal`) as well as 1D (`tweedie_formula_oneDim`), and empirical Gaussian kernel density denoising.
 - **Motivational Gaussian setting & Schur complement preservation (Section 3.1)**: three-point periodic discrete Laplacian $\Delta_h$, positive definiteness of the precision matrix $I - \Delta_h$ for $d \ge 3$ and $h > 0$, componentwise Euler--Maruyama stencil weights $(w_{-1}, w_0, w_1)$, block-matrix inverse bridge $C_{\mathrm{r}}^{-1} = P_{AA} - P_{AB} P_{BB}^{-1} P_{AB}^\top$ (`marginalPrecision_eq_schurComplement`), and invariance of the central row and column of the marginal precision matrix under Schur complementation (`marginalPrecision_mid_row_eq`, `marginalPrecision_mid_col_eq`).

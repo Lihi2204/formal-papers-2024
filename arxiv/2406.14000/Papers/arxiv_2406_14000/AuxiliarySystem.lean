@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Ruderman, Denis Efimov,
    "Non-overshooting continuous in convergence sliding mode control of second-order systems",
-   arXiv:2406.14000 (v1), https://arxiv.org/abs/2406.14000. Original paper copyright (c) 2025
+   arXiv:2406.14000 (v3), https://arxiv.org/abs/2406.14000. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
 Global Carathéodory well-posedness, forward invariance of $\mathcal{X}$ and $\mathbb{X}$, and
 uniform global asymptotic stability (Appendix Lemma `lem:aux`) of the time-scaled auxiliary system
-\eqref{eq:aux} for `arXiv:2406.14000v1` (Section 3.1 Properties 1–3, L356–368; Appendix
+\eqref{eq:aux} for `arXiv:2406.14000v3` (Section 3.1 Properties 1–3, L356–368; Appendix
 `eq:aux`/`lem:aux`/`eq:cond_gamma`, L829–917).
 
 ## Main declarations
@@ -40,7 +40,7 @@ uniform global asymptotic stability (Appendix Lemma `lem:aux`) of the time-scale
 
 ## Source correspondence
 
-- `LAST_version_for_Arxiv.tex` (`arXiv:2406.14000v1`):
+- `LAST_version_for_Arxiv.tex` (`arXiv:2406.14000v3`):
   Section 3.1 Properties 1–3 (L356–368); Appendix eq. \eqref{eq:aux}, Lemma `lem:aux`, and
   eq. \eqref{eq:cond_gamma} (L829–917).
 -/

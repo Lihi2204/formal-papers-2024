@@ -1,5 +1,7 @@
 # Kupershmidt Operators on $3$-BiHom-Poisson and $3$-BiHom-pre-Poisson Color Algebras (`arXiv:2411.01413v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Othmen Ncib and Sergei Silvestrov, *Kupershmidt operators on $3$-BiHom-Poisson color algebras and $3$-BiHom-pre-Poisson color algebras structures* (`arXiv:2411.01413v1`, submitted `2024-11-02`, `main.tex`).
 
 ## Source & Attribution

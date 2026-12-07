@@ -73,14 +73,14 @@ Source items from `arXiv:2409.16489v1`, Subsection 5.2 (lines 736–895):
 - Noor's monoid $\mathcal{W}$ (lines 737–744): `Papers.arxiv_2409_16489.noorMonoid`,
   `Papers.arxiv_2409_16489.isForwardOperatorMonoid_noorMonoid`,
   `Papers.arxiv_2409_16489.isForwardEnumeration_noorMonoid`.
-- Theorem 5.5 (`\label{SWNoor}`, lines 746–773):
+- Theorem 5.5 (lines 746–773):
   `Papers.arxiv_2409_16489.exists_mem_topologicalClosure_noorSpan_isCyclicFor_iff`,
   `Papers.arxiv_2409_16489.riemannHypothesis_of_exists_mem_topologicalClosure_noorSpan_isCyclicFor`,
   `Papers.arxiv_2409_16489.noor_riemannHypothesis_tfae`,
   `Papers.arxiv_2409_16489.isCyclicFor_noorMonoid_hardyBasis_zero`,
   `Papers.arxiv_2409_16489.not_isInnerFor_noorMonoid_hardyBasis_zero`,
   `Papers.arxiv_2409_16489.not_isAlephFor_noorMonoid_hardyBasis_zero`.
-- Proposition 5.6 (`\label{W-aleph}`, lines 778–825):
+- Proposition 5.6 (lines 778–825):
   `Papers.arxiv_2409_16489.isCyclicFor_noorMonoid_oneSubShiftVec`,
   `Papers.arxiv_2409_16489.isInnerFor_noorMonoid_oneSubShiftVec`,
   `Papers.arxiv_2409_16489.isAlephFor_noorMonoid_oneSubShiftVec`,
@@ -90,7 +90,7 @@ Source items from `arXiv:2409.16489v1`, Subsection 5.2 (lines 736–895):
 - Corollary 5.7 (lines 828–853):
   `Papers.arxiv_2409_16489.infDist_oneSubShiftVec_invariantSubspace_noorMonoid_sq`,
   `Papers.arxiv_2409_16489.not_isCyclicFor_noorMonoid_of_diskFunction_zero_eq_deriv`.
-- Theorem 5.8 (`\label{RH-reform}`, lines 857–894):
+- Theorem 5.8 (lines 857–894):
   `Papers.arxiv_2409_16489.noorGramMatrix`,
   `Papers.arxiv_2409_16489.isHermitian_noorGramMatrix`,
   `Papers.arxiv_2409_16489.isUnit_noorGramMatrix`,

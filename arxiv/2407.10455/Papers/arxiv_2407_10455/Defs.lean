@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Emelyanov, "On collectively L-weakly
-   compact sets of operators", arXiv:2407.10455, https://arxiv.org/abs/2407.10455v1. Original
+   compact sets of operators", arXiv:2407.10455, https://arxiv.org/abs/2407.10455v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Normed.Module.WeakSpace.Bounded
 /-!
 # Definitions and Basic API for Collectively L-Weakly Compact Operator Sets
 
-Core definitions and elementary structural lemmas from `arXiv:2407.10455v1` (Eduard Emelyanov,
+Core definitions and elementary structural lemmas from `arXiv:2407.10455v2` (Eduard Emelyanov,
 *On collectively L-weakly compact sets of operators*, Sections 1 and 2).
 
 All declarations live strictly inside `namespace Papers.arxiv_2407_10455` on canonical

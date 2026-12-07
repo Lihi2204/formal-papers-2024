@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ran Ben-Basat, Yaniv Ben-Itzhak, Michael
    Mitzenmacher, Shay Vargaftik, "Optimal and Near-Optimal Adaptive Vector Quantization",
-   arXiv:2402.03158 (v1), https://arxiv.org/abs/2402.03158v1. Original paper copyright (c) 2025
+   arXiv:2402.03158 (v2), https://arxiv.org/abs/2402.03158v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the linear-space preprocessing arrays (`β_j`, `γ_j`), the constant-time
 formula for interval variance `C[k, j]`, the optimal dynamic program `DP[i, j]`, its equivalence
 to `optMSE X s`, and the baseline DP traceback reconstruction from
-`neurips_2024.tex` (`arXiv:2402.03158v1`), under standard Lean
+`neurips_2024.tex` (`arXiv:2402.03158v2`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -43,7 +43,7 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to `neurips_2024.tex` (`arXiv:2402.03158v1`):
+Corresponds to `neurips_2024.tex` (`arXiv:2402.03158v2`):
 Existing ASQ methods (§2.3, lines 381–406), Optimization Using Pre-processing, and Basic Dynamic
 Programming Algorithm.
 

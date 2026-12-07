@@ -23,22 +23,22 @@ import Mathlib.Tactic.NormNum
 /-!
 # Extension to Continuous Functions and Disconnected Supports
 
-Formalization of Section 4 (`\ref{sec:continuous}`) of Ery Arias-Castro and Elizabeth Coda,
+Formalization of Section 4 of Ery Arias-Castro and Elizabeth Coda,
 *An Axiomatic Definition of Hierarchical Clustering* (`arXiv:2407.03574v1`):
 
-- Definition `\ref{def:finest cluster tree continuous}` (`IsContinuousAxiomClusterTree`): axiom
+- Definition 10 (`IsContinuousAxiomClusterTree`): axiom
   cluster trees for continuous non-negative densities $f$ with connected support obtained as
   merge-distortion limits of finest axiom cluster trees $\mathcal{C}_{f_n}^*$ along uniform
   piecewise constant approximations $f_n \in \mathcal{F}_{\mathrm{int}}$;
-- Theorem `\ref{thm:hartigan_equivalence}`: whenever $f$ admits an axiom cluster tree
+- Theorem 2: whenever $f$ admits an axiom cluster tree
   $\mathcal{C}$, Hartigan's cluster tree $\mathcal{H}_f$ is itself an axiom cluster tree and
   $d_M((\mathcal{C}, h_f), (\mathcal{H}_f, h_f)) = 0$
   (`mergeDistortion_eq_zero_of_isContinuousAxiomClusterTree`,
   `hartiganTree_isContinuousAxiomClusterTree`);
-- Proposition `\ref{prp:uniform_approx_conditions}` (`exists_uniformApprox_piecewiseConstant`,
+- Proposition 2 (`exists_uniformApprox_piecewiseConstant`,
   `exists_tendsto_uniformApprox_piecewiseConstant`): sufficient Heine--Borel and partition
   conditions guaranteeing uniform approximation of $f$ by functions in $\mathcal{F}_{\mathrm{int}}$;
-- Section `\ref{sec:more than two}`: decomposition of finest axiom cluster trees, Hartigan cluster
+- Section 4.2: decomposition of finest axiom cluster trees, Hartigan cluster
   trees, heights, and merge distortion across functions $f = \sum_{j \in \kappa} f_j$ with
   disjoint support interiors (`combinedPiecewiseConstantDecomposition`,
   `finestAxiomClusterTree_sum_eq_iUnion`, `hartiganTree_sum_eq_iUnion`,
@@ -52,7 +52,7 @@ Formalization of Section 4 (`\ref{sec:continuous}`) of Ery Arias-Castro and Eliz
 - `Papers.arxiv_2407_03574.hartiganTree_isContinuousAxiomClusterTree`
 - `Papers.arxiv_2407_03574.exists_uniformApprox_piecewiseConstant`
 - `Papers.arxiv_2407_03574.exists_tendsto_uniformApprox_piecewiseConstant`
-- `Papers.arxiv_2407_03574.combinedPiecewiseConstantRep`
+- `Papers.arxiv_2407_03574.combinedPiecewiseConstantDecomposition`
 - `Papers.arxiv_2407_03574.finestAxiomClusterTree_sum_eq_iUnion`
 - `Papers.arxiv_2407_03574.hartiganTree_sum_eq_iUnion`
 - `Papers.arxiv_2407_03574.hartiganHeight_sum_eq_of_subset`
@@ -60,18 +60,18 @@ Formalization of Section 4 (`\ref{sec:continuous}`) of Ery Arias-Castro and Eliz
 
 ## Source correspondence (`main.tex`, `arXiv:2407.03574v1`)
 
-- `\ref{def:finest cluster tree continuous}`: `continuousDendrogram`,
+- Definition 10: `continuousDendrogram`,
   `IsContinuousAxiomClusterTree`
-- `\ref{thm:hartigan_equivalence}`: `mergeDistortion_eq_zero_of_isContinuousAxiomClusterTree`,
+- Theorem 2: `mergeDistortion_eq_zero_of_isContinuousAxiomClusterTree`,
   `hartiganTree_isContinuousAxiomClusterTree`
-- `\ref{prp:uniform_approx_conditions}`: `exists_uniformApprox_piecewiseConstant`,
+- Proposition 2: `exists_uniformApprox_piecewiseConstant`,
   `exists_tendsto_uniformApprox_piecewiseConstant`
-- `\ref{sec:more than two}`: `PiecewiseConstantDecomposition`,
+- Section 4.2: `PiecewiseConstantDecomposition`,
   `combinedPiecewiseConstantDecomposition`, `finestAxiomClusterTree_sum_eq_iUnion`,
   `hartiganTree_sum_eq_iUnion`, `hartiganHeight_sum_eq_of_subset`, `mergeDistortion_sum_eq_ciSup`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_03574
 
@@ -87,52 +87,59 @@ noncomputable def continuousDendrogram (f : α → ℝ) (hf : ∀ x, 0 ≤ f x)
     {𝒞 : Set (Set α)} (h𝒞 : IsClusterTreeOf f 𝒞) : Dendrogram (tsupport f) where
   clusters := 𝒞
   height := hartiganHeight f
-  isClusterTree := h𝒞
+  isClusterTree := isClusterTreeOf_iff.mp h𝒞
   antitoneOn := fun _ h₁ _ _ hsub => hartiganHeight_anti hf (h𝒞.isConnected h₁).nonempty hsub
 
 @[simp]
 lemma continuousDendrogram_clusters (f : α → ℝ) (hf : ∀ x, 0 ≤ f x)
     {𝒞 : Set (Set α)} (h𝒞 : IsClusterTreeOf f 𝒞) :
-    (continuousDendrogram f hf h𝒞).clusters = 𝒞 := rfl
+    (continuousDendrogram f hf h𝒞).clusters = 𝒞 := by rfl
 
 @[simp]
 lemma continuousDendrogram_height (f : α → ℝ) (hf : ∀ x, 0 ≤ f x)
     {𝒞 : Set (Set α)} (h𝒞 : IsClusterTreeOf f 𝒞) :
-    (continuousDendrogram f hf h𝒞).height = hartiganHeight f := rfl
+    (continuousDendrogram f hf h𝒞).height = hartiganHeight f := by rfl
 
 /-- On Hartigan's cluster tree $\mathcal{H}_f$, `continuousDendrogram` coincides with
 `hartiganDendrogram`. -/
 lemma continuousDendrogram_hartiganTree_eq (f : α → ℝ) (hf : ∀ x, 0 ≤ f x) :
-    continuousDendrogram f hf (isClusterTree_hartiganTree f) = hartiganDendrogram f hf := rfl
+    continuousDendrogram f hf (isClusterTree_hartiganTree f) = hartiganDendrogram f hf := by
+  ext : 1
+  · rw [continuousDendrogram_clusters, hartiganDendrogram_clusters]
+  · rw [continuousDendrogram_height, hartiganDendrogram_height]
 
 /-- Merge heights in `continuousDendrogram` are non-negative when $f \ge 0$. -/
 lemma mergeHeight_continuousDendrogram_nonneg {f : α → ℝ} (hf : ∀ x, 0 ≤ f x)
     {𝒞 : Set (Set α)} (h𝒞 : IsClusterTreeOf f 𝒞) (x y : α) :
     0 ≤ mergeHeight (continuousDendrogram f hf h𝒞) x y := by
+  rw [mergeHeight_def, continuousDendrogram_clusters, continuousDendrogram_height]
   set S := {r : ℝ | ∃ C ∈ 𝒞, x ∈ C ∧ y ∈ C ∧ r = hartiganHeight f C}
   by_cases hS : S.Nonempty
   · rcases hS with ⟨r, C, hC, hx, hy, rfl⟩
     have hbdd : BddAbove S := ⟨f x, by
       rintro _ ⟨C', _, hx', _, rfl⟩
+      rw [hartiganHeight_def]
       exact csInf_le ⟨0, by rintro _ ⟨z, _, rfl⟩; exact hf z⟩ (Set.mem_image_of_mem f hx')⟩
     exact (hartiganHeight_nonneg hf C).trans (le_csSup hbdd ⟨C, hC, hx, hy, rfl⟩)
   · rw [Set.not_nonempty_iff_eq_empty] at hS
-    simp [mergeHeight_def, continuousDendrogram, S, hS]
+    simp [S, hS]
 
 /-- Merge heights in `continuousDendrogram` are bounded above by $\sup f$ when $f$ is bounded
 above. -/
 lemma mergeHeight_continuousDendrogram_le_sSup {f : α → ℝ} (hf : ∀ x, 0 ≤ f x)
     (hbdd : BddAbove (Set.range f)) {𝒞 : Set (Set α)} (h𝒞 : IsClusterTreeOf f 𝒞) (x y : α) :
     mergeHeight (continuousDendrogram f hf h𝒞) x y ≤ sSup (Set.range f) := by
+  rw [mergeHeight_def, continuousDendrogram_clusters, continuousDendrogram_height]
   set S := {r : ℝ | ∃ C ∈ 𝒞, x ∈ C ∧ y ∈ C ∧ r = hartiganHeight f C}
   by_cases hS : S.Nonempty
   · refine csSup_le hS ?_
     rintro _ ⟨C, _, hx, _, rfl⟩
-    have hle_fx : hartiganHeight f C ≤ f x :=
-      csInf_le ⟨0, by rintro _ ⟨z, _, rfl⟩; exact hf z⟩ (Set.mem_image_of_mem f hx)
+    have hle_fx : hartiganHeight f C ≤ f x := by
+      rw [hartiganHeight_def]
+      exact csInf_le ⟨0, by rintro _ ⟨z, _, rfl⟩; exact hf z⟩ (Set.mem_image_of_mem f hx)
     exact hle_fx.trans (le_csSup hbdd ⟨x, rfl⟩)
   · rw [Set.not_nonempty_iff_eq_empty] at hS
-    simp only [mergeHeight_def, continuousDendrogram, S, hS, Real.sSup_empty]
+    simp only [S, hS, Real.sSup_empty]
     by_cases hα : Nonempty α
     · rcases hα with ⟨x₀⟩
       exact (hf x₀).trans (le_csSup hbdd ⟨x₀, rfl⟩)
@@ -148,10 +155,11 @@ lemma finestAxiomDendrogram_eq_hartiganDendrogram {f : α → ℝ} {ι : Type*} 
     (hunion : HasConnectedNeighborUnions P) :
     finestAxiomDendrogram P = hartiganDendrogram f P.nonneg := by
   ext : 1
-  · exact hartiganTree_eq_finestAxiomClusterTree P hint hunion
-  · rfl
+  · rw [finestAxiomDendrogram_clusters, hartiganDendrogram_clusters]
+    exact hartiganTree_eq_finestAxiomClusterTree P hint hunion
+  · rw [finestAxiomDendrogram_height, hartiganDendrogram_height]
 
-/-- Definition `\ref{def:finest cluster tree continuous}`: for a continuous non-negative function
+/-- Definition 10: for a continuous non-negative function
 $f$ with connected support, $\mathcal{C}$ is an axiom cluster tree for $f$ if $\mathcal{C}$ is a
 cluster tree of $\mathrm{supp}(f)$ and there exists $f_n \in \mathcal{F}_{\mathrm{int}}$
 converging uniformly to $f$ such that
@@ -186,9 +194,8 @@ lemma isContinuousAxiomClusterTree_def (f : α → ℝ) (hf : ∀ x, 0 ≤ f x) 
           Filter.Tendsto
             (fun n =>
               mergeDistortion (finestAxiomDendrogram (P n)) (continuousDendrogram f hf h𝒞))
-            Filter.atTop (nhds 0)) := rfl
+            Filter.atTop (nhds 0)) := by rfl
 
-@[simp, grind =]
 lemma isContinuousAxiomClusterTree_iff {f : α → ℝ} {hf : ∀ x, 0 ≤ f x} {𝒞 : Set (Set α)} :
     IsContinuousAxiomClusterTree f hf 𝒞 ↔
       Continuous f ∧ IsConnected (tsupport f) ∧
@@ -231,7 +238,7 @@ private lemma tendsto_mergeDistortion_finestAxiom_hartigan
   rw [finestAxiomDendrogram_eq_hartiganDendrogram (P n) (hint n) (hunion n)]
   exact mergeDistortion_hartigan_le (P n).nonneg hf (hbdd_diff n)
 
-/-- Theorem `\ref{thm:hartigan_equivalence}` (part b): if $f$ admits an axiom cluster tree
+/-- Theorem 2 (part b): if $f$ admits an axiom cluster tree
 $\mathcal{C}$, then Hartigan's cluster tree $\mathcal{H}_f$ is itself an axiom cluster tree
 for $f$. -/
 theorem hartiganTree_isContinuousAxiomClusterTree {f : α → ℝ} (hf : ∀ x, 0 ≤ f x)
@@ -240,10 +247,11 @@ theorem hartiganTree_isContinuousAxiomClusterTree {f : α → ℝ} (hf : ∀ x, 
   rcases h with ⟨hcont, hsupp, _, m, f_seq, P, hint, hunion, hbdd_diff, htend_diff, _, _⟩
   obtain ⟨hbdd_md, htend_md⟩ :=
     tendsto_mergeDistortion_finestAxiom_hartigan hf hint hunion hbdd_diff htend_diff
+  rw [← continuousDendrogram_hartiganTree_eq f hf] at hbdd_md htend_md
   exact ⟨hcont, hsupp, isClusterTree_hartiganTree f, m, f_seq, P, hint, hunion,
     hbdd_diff, htend_diff, hbdd_md, htend_md⟩
 
-/-- Theorem `\ref{thm:hartigan_equivalence}` (part a): if $f$ is non-negative, bounded above,
+/-- Theorem 2 (part a): if $f$ is non-negative, bounded above,
 and admits an axiom cluster tree $\mathcal{C}$, then
 $d_M((\mathcal{C}, h_f), (\mathcal{H}_f, h_f)) = 0$. -/
 theorem mergeDistortion_eq_zero_of_isContinuousAxiomClusterTree
@@ -295,7 +303,7 @@ theorem mergeDistortion_eq_zero_of_isContinuousAxiomClusterTree
 
 end ContinuousEquivalence
 
-/-! ### Uniform Approximation Conditions (`\ref{prp:uniform_approx_conditions}`) -/
+/-! ### Uniform Approximation Conditions (Proposition 2) -/
 
 section UniformApprox
 
@@ -335,7 +343,7 @@ private lemma hasConnectedNeighborUnions_of_partition {Ω : Type*} [TopologicalS
     exact ⟨by rintro ((hxV | hxi) | hxj); exacts [hV_sub hxV, Or.inl hxi, Or.inr hxj],
       by rintro (hxi | hxj); exacts [Or.inl (Or.inr hxi), Or.inr hxj]⟩
   rw [← hunion_eq]
-  exact (hnb.union hVAi (hconn i)).union hVAj (hconn j)
+  exact ((areNeighbors_iff.mp hnb).union hVAi (hconn i)).union hVAj (hconn j)
 
 private lemma isConnected_interior_biUnion_closure_of_connected_subset
     {Ω : Type*} [TopologicalSpace Ω] {ι : Type*} {A : ι → Set Ω}
@@ -450,7 +458,7 @@ private lemma isConnected_interior_biUnion_closure_of_connected_subset
   rcases Set.mem_iUnion₂.mp hz1 with ⟨i, hi₁, hzi⟩
   rcases Set.mem_iUnion₂.mp hz2 with ⟨j, hj₂, hzj⟩
   have hnb : AreNeighbors (A i) (A j) :=
-    hint (A i) ⟨i, rfl⟩ (A j) ⟨j, rfl⟩
+    (hasInternallyConnectedProperty_iff.mp hint) (A i) ⟨i, rfl⟩ (A j) ⟨j, rfl⟩
       ((hconn i).closure.union ⟨z, hzi, hzj⟩ (hconn j).closure)
   have hnb_sub : interior (closure (A i) ∪ closure (A j)) ⊆ O₁ ∪ O₂ :=
     (interior_mono (Set.union_subset (hcl_sub_W hi₁.1) (hcl_sub_W hj₂.1))).trans hcov
@@ -460,13 +468,14 @@ private lemma isConnected_interior_biUnion_closure_of_connected_subset
   have hnb₂ : (interior (closure (A i) ∪ closure (A j)) ∩ O₂).Nonempty := by
     rcases (hiconn j).nonempty with ⟨x, hx⟩
     exact ⟨x, interior_mono (subset_closure.trans Set.subset_union_right) hx, hj₂.2 hx⟩
-  rcases hnb.isPreconnected O₁ O₂ hO₁ hO₂ hnb_sub hnb₁ hnb₂ with ⟨x, hx_nb, hx1, hx2⟩
+  rcases (areNeighbors_iff.mp hnb).isPreconnected O₁ O₂ hO₁ hO₂ hnb_sub hnb₁ hnb₂ with
+    ⟨x, hx_nb, hx1, hx2⟩
   have hmem : x ∈ interior W ∩ (O₁ ∩ O₂) :=
     ⟨interior_mono (Set.union_subset (hcl_sub_W hi₁.1) (hcl_sub_W hj₂.1)) hx_nb, hx1, hx2⟩
   rw [hdisj_int] at hmem
   exact hmem
 
-/-- Proposition `\ref{prp:uniform_approx_conditions}` (single tolerance $\eta > 0$): on a proper
+/-- Proposition 2 (single tolerance $\eta > 0$): on a proper
 metric space with the internally connected partition property, any continuous non-negative
 function $f$ with bounded upper level sets and connected upper $\lambda$-level sets for small
 $\lambda > 0$ can be uniformly approximated within $\eta$ by a piecewise constant function
@@ -492,7 +501,9 @@ theorem exists_uniformApprox_piecewiseConstant {Ω : Type*} [MetricSpace Ω] [Pr
   have hK_conn : IsConnected K := hconn_small η' ⟨hη', hη'_lt⟩
   have hΩ_ne : Nonempty Ω := hK_conn.nonempty.to_type
   have hK_compact : IsCompact K :=
-    Metric.isCompact_of_isClosed_isBounded (isClosed_Ici.preimage hcont) (hbdd η' hη')
+    Metric.isCompact_of_isClosed_isBounded
+      (by dsimp [K]; rw [upperLevelSet_def]; exact isClosed_Ici.preimage hcont)
+      (hbdd η' hη')
   set K₁ := Metric.cthickening 1 K
   have hK₁_compact : IsCompact K₁ := hK_compact.cthickening
   have hK₁_eq : K₁ = ⋃ x ∈ K, Metric.closedBall x 1 :=
@@ -504,7 +515,7 @@ theorem exists_uniformApprox_piecewiseConstant {Ω : Type*} [MetricSpace Ω] [Pr
   have hε : 0 < ε := lt_min (half_pos hδ) (by norm_num)
   have hε_lt_δ : ε < δ := (min_le_left _ _).trans_lt (half_lt_self hδ)
   have hε_le_one : ε ≤ 1 := (min_le_right _ _).trans (by norm_num)
-  rcases hpart.2 ε hε with
+  rcases (hasInternallyConnectedPartitionProperty_iff.mp hpart).2 ε hε with
     ⟨ι, A, hA_disj, hA_univ, hA_lf, hA_int, hA_conn, hA_iconn, hA_reg, hA_bdd⟩
   set I : Set ι := {i | (A i ∩ K).Nonempty}
   have hI_fin : I.Finite := hA_lf.finite_nonempty_inter_compact hK_compact
@@ -586,10 +597,14 @@ theorem exists_uniformApprox_piecewiseConstant {Ω : Type*} [MetricSpace Ω] [Pr
           hA_int hA_conn hA_iconn hA_reg hI_fin hK_conn hKI (fun i hi => hi)
       eq_sum := fun _ => rfl }
   have hP_int : HasInternallyConnectedRep P := by
+    rw [hasInternallyConnectedRep_iff, hasInternallyConnectedProperty_iff]
     rintro _ ⟨k₁, rfl⟩ _ ⟨k₂, rfl⟩ hconn12
-    exact hA_int (A (e k₁).1) ⟨(e k₁).1, rfl⟩ (A (e k₂).1) ⟨(e k₂).1, rfl⟩ hconn12
-  have hP_union : HasConnectedNeighborUnions P := fun k₁ k₂ hnb =>
-    hasConnectedNeighborUnions_of_partition hA_disj hA_univ hA_conn hA_iconn hA_reg hnb
+    exact (hasInternallyConnectedProperty_iff.mp hA_int)
+      (A (e k₁).1) ⟨(e k₁).1, rfl⟩ (A (e k₂).1) ⟨(e k₂).1, rfl⟩ hconn12
+  have hP_union : HasConnectedNeighborUnions P := by
+    rw [hasConnectedNeighborUnions_iff]
+    intro k₁ k₂ hnb
+    exact hasConnectedNeighborUnions_of_partition hA_disj hA_univ hA_conn hA_iconn hA_reg hnb
   have hpt_le : ∀ x : Ω, |g x - f x| ≤ η' := by
     intro x
     by_cases hxU : x ∈ ⋃ k : Fin m, reg k
@@ -603,11 +618,12 @@ theorem exists_uniformApprox_piecewiseConstant {Ω : Type*} [MetricSpace Ω] [Pr
       exact hx_not_K.le
   have hbdd_diff : BddAbove (Set.range fun x => |g x - f x|) :=
     ⟨η', by rintro _ ⟨x, rfl⟩; exact hpt_le x⟩
-  have hsup_le : supNormDiff g f ≤ η :=
-    (csSup_le (Set.range_nonempty _) (by rintro _ ⟨x, rfl⟩; exact hpt_le x)).trans hη'_le
+  have hsup_le : supNormDiff g f ≤ η := by
+    rw [supNormDiff_def]
+    exact (csSup_le (Set.range_nonempty _) (by rintro _ ⟨x, rfl⟩; exact hpt_le x)).trans hη'_le
   exact ⟨m, g, P, hP_int, hP_union, hbdd_diff, hsup_le⟩
 
-/-- Proposition `\ref{prp:uniform_approx_conditions}` (sequential form): under the hypotheses of
+/-- Proposition 2 (sequential form): under the hypotheses of
 `exists_uniformApprox_piecewiseConstant`, there exists a sequence $(f_n) \subseteq
 \mathcal{F}_{\mathrm{int}}$ with connected neighbor unions converging uniformly to $f$. -/
 theorem exists_tendsto_uniformApprox_piecewiseConstant
@@ -639,9 +655,29 @@ theorem exists_tendsto_uniformApprox_piecewiseConstant
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds htend_bound
       (fun n => supNormDiff_nonneg (hbdd_diff n)) hsup_le⟩
 
+/-- Proposition 2 + Theorem 2:
+under the uniform-approximation hypotheses on a proper metric space with the internally connected
+partition property and connected support $\mathrm{supp}(f)$, Hartigan's cluster tree
+$\mathcal{H}_f$ is a continuous axiom cluster tree (`IsContinuousAxiomClusterTree`). -/
+theorem isContinuousAxiomClusterTree_hartiganTree_of_uniformApprox
+    {Ω : Type*} [MetricSpace Ω] [ProperSpace Ω]
+    (hpart : HasInternallyConnectedPartitionProperty Ω)
+    {f : Ω → ℝ} (hcont : Continuous f) (hf : ∀ x, 0 ≤ f x)
+    (hbdd : ∀ lam > 0, Bornology.IsBounded (upperLevelSet f lam))
+    (hconn : ∃ lam₀ > 0, ∀ lam ∈ Set.Ioo 0 lam₀, IsConnected (upperLevelSet f lam))
+    (hsupp : IsConnected (tsupport f)) :
+    IsContinuousAxiomClusterTree f hf (hartiganTree f) := by
+  obtain ⟨m, f_seq, P, hint, hunion, hbdd_diff, htend_diff⟩ :=
+    exists_tendsto_uniformApprox_piecewiseConstant hpart hcont hf hbdd hconn
+  obtain ⟨hbdd_md, htend_md⟩ :=
+    tendsto_mergeDistortion_finestAxiom_hartigan hf hint hunion hbdd_diff htend_diff
+  rw [← continuousDendrogram_hartiganTree_eq f hf] at hbdd_md htend_md
+  exact ⟨hcont, hsupp, isClusterTree_hartiganTree f, m, f_seq, P, hint, hunion,
+    hbdd_diff, htend_diff, hbdd_md, htend_md⟩
+
 end UniformApprox
 
-/-! ### Functions with Disconnected Support (`\ref{sec:more than two}`) -/
+/-! ### Functions with Disconnected Support (Section 4.2) -/
 
 section DisconnectedSupport
 
@@ -679,7 +715,7 @@ variable [Fintype κ]
 /-- A finite piecewise-constant decomposition $f = \sum_{i \in \iota} \lambda_i \mathbf{1}_{A_i}$
 into pairwise disjoint bounded connected regions $A_i$ with connected interiors, without
 requiring $\mathrm{int}(\mathrm{supp}(f))$ to be connected (used for finite sums of disjointly
-supported piecewise-constant densities in Section `\ref{sec:more than two}`). -/
+supported piecewise-constant densities in Section 4.2). -/
 structure PiecewiseConstantDecomposition {ι : Type*} [Fintype ι] (f : α → ℝ) where
   /-- The constant-density regions $A_i$. -/
   regions : ι → Set α
@@ -737,11 +773,11 @@ lemma mem_decompClusterNeighborhood {f : α → ℝ} {ι : Type*} [Fintype ι]
   simp only [decompClusterNeighborhood, Set.mem_sUnion, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨_, ⟨i, hiC, rfl⟩, hyN⟩
-    rcases Set.mem_sUnion.mp hyN with ⟨B, ⟨⟨j, rfl⟩, hnb⟩, hyB⟩
+    rcases mem_regionNeighborhood.mp hyN with ⟨B, ⟨j, rfl⟩, hnb, hyB⟩
     exact ⟨i, j, hiC, hnb, hyB⟩
   · rintro ⟨i, j, hiC, hnb, hyj⟩
     exact ⟨regionNeighborhood (Set.range P.regions) (P.regions i), ⟨i, hiC, rfl⟩,
-      Set.mem_sUnion.mpr ⟨P.regions j, ⟨⟨j, rfl⟩, hnb⟩, hyj⟩⟩
+      mem_regionNeighborhood.mpr ⟨P.regions j, ⟨j, rfl⟩, hnb, hyj⟩⟩
 
 /-- Axiom (A3) for a piecewise-constant decomposition `P`. -/
 def SatisfiesDecompAxiom3 {f : α → ℝ} {ι : Type*} [Fintype ι]
@@ -810,7 +846,7 @@ def combinedPiecewiseConstantDecomposition {f_j : κ → α → ℝ}
     exact (Fintype.sum_sigma (fun p : Σ j, ι j =>
       if x ∈ (P_j p.1).regions p.2 then (P_j p.1).values p.2 else 0)).symm
 
-/-- Section `\ref{sec:more than two}` (piecewise constant decomposition): when $f = \sum_j f_j$
+/-- Section 4.2 (piecewise constant decomposition): when $f = \sum_j f_j$
 has pairwise disjoint component supports, the finest axiom cluster tree of $f$ is the union of
 the finest axiom cluster trees of the components $f_j$:
 $$\mathcal{C}^*_f = \bigcup_{j} \mathcal{C}^*_{f_j}.$$ -/
@@ -835,7 +871,9 @@ theorem finestAxiomClusterTree_sum_eq_iUnion {f_j : κ → α → ℝ}
         Set.subset_iUnion (fun i => closure ((P_j k).regions i)) i₂))
   let P_tot := combinedPiecewiseConstantDecomposition P_j hdisj_reg
   ext C
-  simp only [mem_finestDecompAxiomClusterTree, mem_finestAxiomClusterTree, Set.mem_iUnion]
+  simp only [mem_finestDecompAxiomClusterTree, mem_finestAxiomClusterTree,
+    isAxiomCluster_def, satisfiesAxiom1_def, satisfiesAxiom2_def, satisfiesAxiom3_def,
+    Set.mem_iUnion]
   constructor
   · rintro ⟨hconn, ha1, ⟨S, ⟨p₀, hp₀S⟩, hC_eq⟩, ha3⟩
     rcases p₀ with ⟨j, i₀⟩
@@ -1026,7 +1064,7 @@ lemma apply_sum_eq_of_mem_tsupport {f_j : κ → α → ℝ}
     (fun _ _ hkj => eq_zero_of_mem_tsupport_of_ne hf_cont hf_nonneg hdisj_int hkj.symm hx)
     (fun hj => absurd (Finset.mem_univ j) hj)
 
-/-- Section `\ref{sec:more than two}`: for $C \subseteq \mathrm{supp}(f_j)$, the Hartigan
+/-- Section 4.2: for $C \subseteq \mathrm{supp}(f_j)$, the Hartigan
 height $h_f(C)$ equals $h_{f_j}(C)$. -/
 theorem hartiganHeight_sum_eq_of_subset {f_j : κ → α → ℝ}
     (hf_cont : ∀ j, Continuous (f_j j)) (hf_nonneg : ∀ j x, 0 ≤ f_j j x)
@@ -1082,7 +1120,7 @@ private lemma connectedComponentIn_upperLevelSet_sum_eq {f_j : κ → α → ℝ
       have hyU := connectedComponentIn_subset (upperLevelSet (fun z => ∑ k, f_j k z) lam) x hyM
       rw [upperLevelSet_sum_eq_iUnion hf_cont hf_nonneg hdisj_int hlam] at hyU
       rcases Set.mem_iUnion.mp hyU with ⟨k, hyk⟩
-      have hyOk : y ∈ O k := hlam.trans_le hyk
+      have hyOk : y ∈ O k := hlam.trans_le (mem_upperLevelSet.mp hyk)
       by_cases hkj : k = j
       · exact Or.inl (hkj ▸ hyOk)
       · exact Or.inr (Set.mem_biUnion hkj hyOk)
@@ -1100,7 +1138,7 @@ private lemma connectedComponentIn_upperLevelSet_sum_eq {f_j : κ → α → ℝ
       · exfalso
         rcases hM_conn.isPreconnected (O j) (⋃ k ∈ {k | k ≠ j}, O k)
             (hO_open j) (isOpen_biUnion fun k _ => hO_open k) hM_sub
-            ⟨x, mem_connectedComponentIn hx_sum, hlam.trans_le hx⟩
+            ⟨x, mem_connectedComponentIn hx_sum, hlam.trans_le (mem_upperLevelSet.mp hx)⟩
             ⟨y, hyM, hy_rest⟩ with ⟨z, _, hzj, hz_rest⟩
         exact Set.disjoint_left.mp hdisj_O hzj hz_rest
     have hM_sub_Uj : M ⊆ upperLevelSet (f_j j) lam := by
@@ -1115,7 +1153,7 @@ private lemma connectedComponentIn_upperLevelSet_sum_eq {f_j : κ → α → ℝ
     rw [upperLevelSet_sum_eq_iUnion hf_cont hf_nonneg hdisj_int hlam]
     exact Set.mem_iUnion.mpr ⟨j, hy⟩
 
-/-- Section `\ref{sec:more than two}` (continuous decomposition): for $f = \sum_{j \in \kappa} f_j$
+/-- Section 4.2 (continuous decomposition): for $f = \sum_{j \in \kappa} f_j$
 with continuous non-negative $f_j$ having pairwise disjoint support interiors,
 $$\mathcal{H}_f = \bigcup_{j \in \kappa} \mathcal{H}_{f_j}.$$ -/
 theorem hartiganTree_sum_eq_iUnion {f_j : κ → α → ℝ}
@@ -1144,6 +1182,7 @@ lemma isClusterTreeOf_sum_iUnion {f_j : κ → α → ℝ} (hf_nonneg : ∀ j x,
     {𝒞_j : κ → Set (Set α)} (h𝒞_j : ∀ j, IsClusterTreeOf (f_j j) (𝒞_j j))
     (hdisj_supp : ∀ j k, j ≠ k → Disjoint (tsupport (f_j j)) (tsupport (f_j k))) :
     IsClusterTreeOf (fun x => ∑ j, f_j j x) (⋃ j, 𝒞_j j) := by
+  rw [isClusterTreeOf_iff, isClusterTree_iff]
   refine ⟨?_, ?_⟩
   · intro C hC
     rcases Set.mem_iUnion.mp hC with ⟨j, hCj⟩
@@ -1158,7 +1197,7 @@ lemma isClusterTreeOf_sum_iUnion {f_j : κ → α → ℝ} (hf_nonneg : ∀ j x,
     rcases Set.mem_iUnion.mp h₂ with ⟨k, h₂k⟩
     by_cases hjk : j = k
     · subst hjk
-      exact (h𝒞_j j).2 C₁ h₁j C₂ h₂k
+      exact (isClusterTree_iff.mp (isClusterTreeOf_iff.mp (h𝒞_j j))).2 C₁ h₁j C₂ h₂k
     · exact Or.inl ((hdisj_supp j k hjk).mono ((h𝒞_j j).subset h₁j) ((h𝒞_j k).subset h₂k))
 
 private lemma mergeHeight_sum_eq_component {f_j : κ → α → ℝ}
@@ -1173,7 +1212,7 @@ private lemma mergeHeight_sum_eq_component {f_j : κ → α → ℝ}
   have hdisj_int : ∀ a b, a ≠ b →
       Disjoint (interior (tsupport (f_j a))) (interior (tsupport (f_j b))) :=
     fun a b hab => (hdisj_supp a b hab).mono interior_subset interior_subset
-  simp only [mergeHeight_def, continuousDendrogram]
+  simp only [mergeHeight_def, continuousDendrogram_clusters, continuousDendrogram_height]
   congr 1 with r
   simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
   constructor
@@ -1194,7 +1233,7 @@ private lemma mergeHeight_sum_eq_zero_of_forall_not_mem {f_j : κ → α → ℝ
     (h𝒞_sum : IsClusterTreeOf (fun x => ∑ k, f_j k x) (⋃ k, 𝒞_j k))
     {x y : α} (hnot : ∀ j, ¬(x ∈ tsupport (f_j j) ∧ y ∈ tsupport (f_j j))) :
     mergeHeight (continuousDendrogram (fun z => ∑ k, f_j k z) hf_sum h𝒞_sum) x y = 0 := by
-  simp only [mergeHeight_def, continuousDendrogram]
+  simp only [mergeHeight_def, continuousDendrogram_clusters, continuousDendrogram_height]
   have hempty : {r : ℝ | ∃ C ∈ ⋃ j, 𝒞_j j, x ∈ C ∧ y ∈ C ∧
       r = hartiganHeight (fun z => ∑ k, f_j k z) C} = ∅ := by
     ext r
@@ -1203,7 +1242,7 @@ private lemma mergeHeight_sum_eq_zero_of_forall_not_mem {f_j : κ → α → ℝ
     exact hnot j ⟨(h𝒞_j j).subset hCj hxC, (h𝒞_j j).subset hCj hyC⟩
   rw [hempty, Real.sSup_empty]
 
-/-- Section `\ref{sec:more than two}` (merge distortion decomposition): for
+/-- Section 4.2 (merge distortion decomposition): for
 $f = \sum_{j \in \kappa} f_j$ with continuous non-negative $f_j$ having pairwise disjoint supports
 and cluster trees $\mathcal{C} = \bigcup_j \mathcal{C}_j$,
 $\mathcal{C}' = \bigcup_j \mathcal{C}'_j$,
@@ -1250,7 +1289,11 @@ theorem mergeDistortion_sum_eq_ciSup [Nonempty κ] {f_j : κ → α → ℝ}
     · rcases hex with ⟨j, hp1, _⟩
       rw [mergeHeight_sum_eq_component hf_cont hf_nonneg hdisj_supp h𝒞_j hf_sum _ hp1,
         mergeHeight_sum_eq_component hf_cont hf_nonneg hdisj_supp h𝒞'_j hf_sum _ hp1]
-      exact (le_csSup (hbdd_j j) ⟨p, rfl⟩).trans (le_ciSup hbdd_sup j)
+      have hle_j : |mergeHeight (D_j j) p.1 p.2 - mergeHeight (D'_j j) p.1 p.2| ≤
+          mergeDistortion (D_j j) (D'_j j) := by
+        rw [mergeDistortion_def]
+        exact le_csSup (hbdd_j j) ⟨p, rfl⟩
+      exact hle_j.trans (le_ciSup hbdd_sup j)
     · have hnot : ∀ j, ¬(p.1 ∈ tsupport (f_j j) ∧ p.2 ∈ tsupport (f_j j)) :=
         fun j hj => hex ⟨j, hj⟩
       rw [mergeHeight_sum_eq_zero_of_forall_not_mem h𝒞_j hf_sum _ hnot,
@@ -1262,10 +1305,12 @@ theorem mergeDistortion_sum_eq_ciSup [Nonempty κ] {f_j : κ → α → ℝ}
   by_cases hα : Nonempty α
   · rcases hα with ⟨x₀⟩
     apply le_antisymm
-    · refine csSup_le ⟨|mergeHeight D x₀ x₀ - mergeHeight D' x₀ x₀|, ⟨(x₀, x₀), rfl⟩⟩ ?_
+    · rw [mergeDistortion_def]
+      refine csSup_le ⟨|mergeHeight D x₀ x₀ - mergeHeight D' x₀ x₀|, ⟨(x₀, x₀), rfl⟩⟩ ?_
       rintro _ ⟨p, rfl⟩
       exact hpt_le_sup p
     · refine ciSup_le fun j => ?_
+      rw [mergeDistortion_def]
       refine csSup_le ⟨|mergeHeight (D_j j) x₀ x₀ - mergeHeight (D'_j j) x₀ x₀|, ⟨(x₀, x₀), rfl⟩⟩ ?_
       rintro _ ⟨p, rfl⟩
       have hle_pt : |mergeHeight (D_j j) p.1 p.2 - mergeHeight (D'_j j) p.1 p.2| ≤
@@ -1276,7 +1321,10 @@ theorem mergeDistortion_sum_eq_ciSup [Nonempty κ] {f_j : κ → α → ℝ}
         · rw [mergeHeight_component_eq_zero_of_not_mem hf_nonneg h𝒞_j hpj,
             mergeHeight_component_eq_zero_of_not_mem hf_nonneg h𝒞'_j hpj, sub_self, abs_zero]
           exact abs_nonneg _
-      exact hle_pt.trans (le_csSup hbdd_total ⟨p, rfl⟩)
+      have hle_D : |mergeHeight D p.1 p.2 - mergeHeight D' p.1 p.2| ≤ mergeDistortion D D' := by
+        rw [mergeDistortion_def]
+        exact le_csSup hbdd_total ⟨p, rfl⟩
+      exact hle_pt.trans hle_D
   · rw [not_nonempty_iff] at hα
     have hD0 : mergeDistortion D D' = 0 := by
       simp [D, D', mergeDistortion_def, Set.range_eq_empty]

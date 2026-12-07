@@ -1,5 +1,7 @@
 # Admissibility and Generalized Nonuniform Dichotomies for Nonautonomous Random Dynamical Systems
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2410.13697v1` (preprint submitted October 17, 2024; subsequently
 published in *Journal of Mathematical Analysis and Applications*, 2025), constructed on shared
 `Mathlib` and `PaperLib` carriers inside `namespace Papers.arxiv_2410_13697` and proved entirely

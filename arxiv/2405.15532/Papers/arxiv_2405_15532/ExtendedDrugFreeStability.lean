@@ -14,8 +14,6 @@ public import Papers.arxiv_2405_15532.ExtendedDrugFreeAttractivity
 public import Papers.arxiv_2405_15532.InstabilityCounterexamples
 public import Papers.arxiv_2405_15532.ParabolicDissipation
 
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Analysis.Sobolev.Wkp.Basic
 import TauCeti.MeasureTheory.Function.L2Space
 import TauCeti.MeasureTheory.Function.Lp.Norm
@@ -33,8 +31,8 @@ instability dichotomy across `extBasicReproductionNumber r < 1` and
 ## Main declarations
 
 - `Papers.arxiv_2405_15532.isLyapunovStableL2_extDrugFree_of_lt_one`: nonlinear `(L²(𝒰))^6`
-  Lyapunov stability of `extDrugFreeEquilibrium r` with respect to non-negative `(H²(𝒰))^6`
-  perturbations when `extBasicReproductionNumber r < 1`.
+  Lyapunov stability of `extDrugFreeEquilibrium r` with respect to `(L²(𝒰))^6` perturbations of
+  non-negative `(H²(𝒰))^6` initial data when `extBasicReproductionNumber r < 1`.
 - `Papers.arxiv_2405_15532.isLocallyAsymptoticallyStableL2_extDrugFree_of_lt_one`: local
   asymptotic stability in `(L²(𝒰))^6` when `extBasicReproductionNumber r < 1`.
 - `Papers.arxiv_2405_15532.isGloballyAsymptoticallyStableL2_extDrugFree_of_lt_one`: global
@@ -48,7 +46,7 @@ instability dichotomy across `extBasicReproductionNumber r < 1` and
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2405.15532v1`):
-  Section 7.2.1 (`\label{S7}`, `\label{E7.4}`).
+  Section 7.2.1 (Section 7, Eq. (17)).
 -/
 
 public section
@@ -58,262 +56,649 @@ namespace Papers.arxiv_2405_15532
 open Filter MeasureTheory Metric Set TopologicalSpace Topology TauCeti TauCeti.PDE
 open scoped ENNReal InnerProductSpace Interval NNReal Topology
 
-private lemma isFiniteMeasure_restrict_Ioo_exts (a b : ℝ) :
-    IsFiniteMeasure (volume.restrict (Ioo a b)) :=
-  ⟨by rw [Measure.restrict_apply_univ, Real.volume_Ioo]; exact ENNReal.ofReal_lt_top⟩
+private lemma extdf_w1p_val_sub_const_ae {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
+    [IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))]
+    (w : W1p volume 𝒰 2) (c : ℝ) :
+    (W1p.value (w - W1p.const c) : EuclideanSpace ℝ (Fin 2) → ℝ)
+      =ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+      fun x ↦ W1p.value w x - c := by
+  filter_upwards [W1p.value_sub_ae w (W1p.const c),
+    Lp.coeFn_const 2 (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) c] with x hx hc
+  rw [hx, Pi.sub_apply, W1p.value_const, hc, Function.const_apply]
 
-private lemma damped_parabolic_l2_exp_bd
+private noncomputable def extDFDeltaC (r : ExtEpidemicRates) : ℝ :=
+  let A₁ := r.η₂ + r.σ + r.γ₁ + r.μ₁
+  let A₂ := r.μ₂ + r.η₅ + r.γ₃
+  (A₁ * A₂ - r.μ₁ * r.μ₂) / A₂ * (1 - extBasicReproductionNumber r)
+
+private noncomputable def extDFTheta2 (r : ExtEpidemicRates) : ℝ :=
+  let A₂ := r.μ₂ + r.η₅ + r.γ₃
+  (r.μ₁ * r.μ₂ / A₂) / (r.μ₁ * r.μ₂ / A₂ + extDFDeltaC r / 2)
+
+private noncomputable def extDFSWeight (r : ExtEpidemicRates) : ℝ :=
+  r.η₁ * (extDFDeltaC r / 4) / (r.β * (r.Λ / r.η₁)) ^ 2
+
+private noncomputable def extDFHWeight (r : ExtEpidemicRates) : ℝ :=
+  (extDFDeltaC r / 4) / (r.σ ^ 2 / (r.η₃ + r.γ₂) + 1)
+
+private noncomputable def extDFWeights (r : ExtEpidemicRates) : Fin 5 → ℝ
+  | 0 => extDFSWeight r
+  | 1 => 1
+  | 2 => r.μ₂ / r.μ₁
+  | 3 => extDFHWeight r
+  | 4 => extDFHWeight r * (r.κ₂ / r.κ₁)
+
+private noncomputable def extDFCMin (r : ExtEpidemicRates) : ℝ :=
+  min (extDFWeights r 0) (min 1 (min (extDFWeights r 2)
+    (min (extDFWeights r 3) (extDFWeights r 4))))
+
+private noncomputable def extDFCMax (r : ExtEpidemicRates) : ℝ :=
+  max (extDFWeights r 0) (max 1 (max (extDFWeights r 2)
+    (max (extDFWeights r 3) (extDFWeights r 4))))
+
+private noncomputable def extDFAlphaDiss (r : ExtEpidemicRates) : ℝ :=
+  let A₂ := r.μ₂ + r.η₅ + r.γ₃
+  min (extDFSWeight r * r.η₁) (min (extDFDeltaC r / 2)
+    (min (2 * (1 - extDFTheta2 r) * (r.μ₂ / r.μ₁) * A₂)
+      (min (extDFHWeight r * (r.η₃ + r.γ₂))
+        (2 * extDFHWeight r * (r.κ₂ * (r.η₆ + r.γ₄) / r.κ₁)))))
+
+private noncomputable def extDFGammaDiss (r : ExtEpidemicRates) : ℝ :=
+  min (extDFAlphaDiss r) (2 * r.d * extDFCMin r)
+
+private noncomputable def extDFTrapB (r : ExtEpidemicRates) (C_tri : ℝ) : ℝ :=
+  extDFCMin r * (extDFGammaDiss r / (2 * (2 * r.β * C_tri + 1))) ^ 2
+
+private noncomputable def extDFKDiss (r : ExtEpidemicRates) : ℝ :=
+  extDFGammaDiss r / (2 * extDFCMax r)
+
+private noncomputable def extDFV {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
+    [IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))]
+    (r : ExtEpidemicRates) (u : Fin 6 → ℝ → W1p volume 𝒰 2) (t : ℝ) : ℝ :=
+  ∑ i : Fin 5, extDFWeights r i *
+    ‖W1p.value (u i.castSucc t - W1p.const (extDrugFreeEquilibrium r i.castSucc))‖ ^ 2
+
+private lemma extdf_constants_pos (r : ExtEpidemicRates) (hR0 : extBasicReproductionNumber r < 1) :
+    0 < extDFDeltaC r ∧ 0 < extDFTheta2 r ∧ extDFTheta2 r < 1 ∧ 0 < extDFSWeight r ∧
+      0 < extDFHWeight r ∧ (∀ i : Fin 5, 0 < extDFWeights r i) ∧
+      0 < extDFCMin r ∧ 0 < extDFCMax r ∧ 0 < extDFAlphaDiss r ∧ 0 < extDFGammaDiss r := by
+  have hη₁ := r.η₁_pos; have hη₂ := r.η₂_pos; have hη₃ := r.η₃_pos
+  have hη₅ := r.η₅_pos; have hη₆ := r.η₆_pos
+  have hγ₁ := r.γ₁_pos; have hγ₂ := r.γ₂_pos; have hγ₃ := r.γ₃_pos; have hγ₄ := r.γ₄_pos
+  have hβ := r.β_pos; have hΛ := r.Λ_pos; have hσ := r.σ_pos
+  have hμ₁ := r.μ₁_pos; have hμ₂ := r.μ₂_pos; have hκ₁ := r.κ₁_pos; have hκ₂ := r.κ₂_pos
+  have hd := r.d_pos
+  have hdet := extCocaineDet_pos r
+  have h1R0 : 0 < 1 - extBasicReproductionNumber r := sub_pos.mpr hR0
+  have hΔ : 0 < extDFDeltaC r := by rw [extDFDeltaC]; positivity
+  have hθ0 : 0 < extDFTheta2 r := by rw [extDFTheta2]; positivity
+  have hθ1 : extDFTheta2 r < 1 := by
+    rw [extDFTheta2, div_lt_one (by positivity)]; linarith
+  have hwS : 0 < extDFSWeight r := by rw [extDFSWeight]; positivity
+  have hwH : 0 < extDFHWeight r := by rw [extDFHWeight]; positivity
+  have hw : ∀ i : Fin 5, 0 < extDFWeights r i := fun i ↦ by
+    fin_cases i
+    · exact hwS
+    · exact zero_lt_one
+    · exact div_pos hμ₂ hμ₁
+    · exact hwH
+    · exact mul_pos hwH (div_pos hκ₂ hκ₁)
+  have hcmin : 0 < extDFCMin r := by
+    rw [extDFCMin]
+    exact lt_min (hw 0) (lt_min zero_lt_one (lt_min (hw 2) (lt_min (hw 3) (hw 4))))
+  have hcmax : 0 < extDFCMax r := by
+    rw [extDFCMax]
+    exact lt_of_lt_of_le (hw 0) (le_max_left _ _)
+  have h1θ : 0 < 1 - extDFTheta2 r := sub_pos.mpr hθ1
+  have hαd : 0 < extDFAlphaDiss r := by rw [extDFAlphaDiss]; positivity
+  have hγ : 0 < extDFGammaDiss r := by rw [extDFGammaDiss]; positivity
+  exact ⟨hΔ, hθ0, hθ1, hwS, hwH, hw, hcmin, hcmax, hαd, hγ⟩
+
+private lemma extdf_cmin_cmax_ineq (r : ExtEpidemicRates) (Z : Fin 5 → ℝ) :
+    extDFCMin r * (∑ i : Fin 5, Z i ^ 2) ≤ (∑ i : Fin 5, extDFWeights r i * Z i ^ 2) ∧
+      (∑ i : Fin 5, extDFWeights r i * Z i ^ 2) ≤ extDFCMax r * (∑ i : Fin 5, Z i ^ 2) := by
+  have h01 : extDFWeights r 1 = 1 := rfl
+  have hmin : ∀ i : Fin 5, extDFCMin r ≤ extDFWeights r i := fun i ↦ by
+    rw [extDFCMin]; fin_cases i <;> simp [h01, min_le_iff]
+  have hmax : ∀ i : Fin 5, extDFWeights r i ≤ extDFCMax r := fun i ↦ by
+    rw [extDFCMax]; fin_cases i <;> simp [h01, le_max_iff]
+  refine ⟨?_, ?_⟩
+  · rw [Finset.mul_sum]
+    exact Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_right (hmin i) (sq_nonneg _)
+  · rw [Finset.mul_sum]
+    exact Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_right (hmax i) (sq_nonneg _)
+
+private lemma extdf_pointwise_reaction_ineq (r : ExtEpidemicRates)
+    (hR0 : extBasicReproductionNumber r < 1) (y : Fin 6 → ℝ) (hy1 : 0 ≤ y 1) :
+    let z : Fin 5 → ℝ := fun i ↦ y i.castSucc - extDrugFreeEquilibrium r i.castSucc
+    ∑ i : Fin 5, 2 * extDFWeights r i * z i * extSchrReaction r y i.castSucc ≤
+      -extDFAlphaDiss r * (∑ i : Fin 5, z i ^ 2) + 2 * r.β * z 0 * z 1 * z 1 := by
+  intro z
+  obtain ⟨hΔ, hθ0, hθ1, hwS, hwH, _, _, _, hαd, _⟩ := extdf_constants_pos r hR0
+  have hη₁ := r.η₁_pos; have hη₃ := r.η₃_pos; have hη₅ := r.η₅_pos; have hη₆ := r.η₆_pos
+  have hγ₂ := r.γ₂_pos; have hγ₃ := r.γ₃_pos; have hγ₄ := r.γ₄_pos
+  have hβ := r.β_pos; have hΛ := r.Λ_pos; have hσ := r.σ_pos
+  have hμ₁ := r.μ₁_pos; have hμ₂ := r.μ₂_pos; have hκ₁ := r.κ₁_pos; have hκ₂ := r.κ₂_pos
+  set s := z 0; set c := z 1; set uc := z 2; set h := z 3; set uh := z 4
+  have hs_eq : y 0 = r.Λ / r.η₁ + s := by
+    dsimp only [s, z]; rw [Fin.castSucc_zero, extDrugFreeEquilibrium_zero]; ring
+  have hc_eq : y 1 = c := by
+    dsimp only [c, z]; rw [Fin.castSucc_one, extDrugFreeEquilibrium_one, sub_zero]
+  have huc_eq : y 2 = uc := by
+    dsimp only [uc, z]
+    rw [show (2 : Fin 5).castSucc = 2 from rfl, extDrugFreeEquilibrium_two, sub_zero]
+  have hh_eq : y 3 = h := by
+    dsimp only [h, z]
+    rw [show (3 : Fin 5).castSucc = 3 from rfl, extDrugFreeEquilibrium_three, sub_zero]
+  have huh_eq : y 4 = uh := by
+    dsimp only [uh, z]
+    rw [show (4 : Fin 5).castSucc = 4 from rfl, extDrugFreeEquilibrium_four, sub_zero]
+  let A₁ := r.η₂ + r.σ + r.γ₁ + r.μ₁
+  let A₂ := r.μ₂ + r.η₅ + r.γ₃
+  let bS := r.β * (r.Λ / r.η₁)
+  let θ₂ := extDFTheta2 r
+  have hA₂ : 0 < A₂ := by dsimp only [A₂]; positivity
+  have hΔ_eq : A₁ - r.μ₁ * r.μ₂ / A₂ - bS = extDFDeltaC r := by
+    rw [extDFDeltaC, extBasicReproductionNumber_def]
+    dsimp only [A₁, A₂, bS]
+    have hdet := extCocaineDet_pos r
+    field_simp [hη₁.ne', hA₂.ne', hdet.ne']
+  have hθ₂_inv : r.μ₁ * r.μ₂ / (θ₂ * A₂) = r.μ₁ * r.μ₂ / A₂ + extDFDeltaC r / 2 := by
+    dsimp only [θ₂]; rw [extDFTheta2]
+    have hpos : 0 < r.μ₁ * r.μ₂ / A₂ + extDFDeltaC r / 2 := by positivity
+    field_simp [hμ₁.ne', hμ₂.ne', hA₂.ne', hpos.ne']; dsimp only [A₂]; ring
+  have hwS_sq : extDFSWeight r * bS ^ 2 / r.η₁ = extDFDeltaC r / 4 := by
+    rw [extDFSWeight]; dsimp only [bS]
+    have hbS_ne : (r.β * (r.Λ / r.η₁)) ^ 2 ≠ 0 := pow_ne_zero 2 (by positivity)
+    field_simp [hη₁.ne', hbS_ne]
+  have hwH_bd : extDFHWeight r * (r.σ ^ 2 / (r.η₃ + r.γ₂)) ≤ extDFDeltaC r / 4 := by
+    have heq : extDFHWeight r * (r.σ ^ 2 / (r.η₃ + r.γ₂) + 1) = extDFDeltaC r / 4 := by
+      rw [extDFHWeight]; exact div_mul_cancel₀ _ (by positivity)
+    linarith [mul_le_mul_of_nonneg_left
+      (by linarith : r.σ ^ 2 / (r.η₃ + r.γ₂) ≤ r.σ ^ 2 / (r.η₃ + r.γ₂) + 1) hwH.le]
+  have hid_C : 2 * extDFWeights r 0 * s * extSchrReaction r y 0 +
+      2 * extDFWeights r 1 * c * extSchrReaction r y 1 +
+      2 * extDFWeights r 2 * uc * extSchrReaction r y 2 =
+      -(extDFSWeight r * r.η₁) * s ^ 2 - (3 / 4 * extDFDeltaC r) * c ^ 2 -
+        2 * (1 - θ₂) * (r.μ₂ / r.μ₁) * A₂ * uc ^ 2 -
+        extDFSWeight r * r.η₁ * (s + (bS / r.η₁) * c) ^ 2 -
+        (2 * r.μ₂ / (r.μ₁ * θ₂ * A₂)) * (r.μ₁ * c - θ₂ * A₂ * uc) ^ 2 -
+        2 * extDFSWeight r * r.β * s ^ 2 * c + 2 * r.β * s * c * c := by
+    rw [extSchrReaction_zero, extSchrReaction_one, extSchrReaction_two, hs_eq, hc_eq, huc_eq]
+    have h0' : extDFWeights r 0 = extDFSWeight r := rfl
+    have h1' : extDFWeights r 1 = 1 := rfl
+    have h2' : extDFWeights r 2 = r.μ₂ / r.μ₁ := rfl
+    rw [h0', h1', h2']
+    have hA₁_eq : A₁ = extDFDeltaC r + r.μ₁ * r.μ₂ / A₂ + bS := by linarith [hΔ_eq]
+    have hS0 : r.Λ - r.β * (r.Λ / r.η₁ + s) * c - r.η₁ * (r.Λ / r.η₁ + s) =
+        -r.η₁ * s - bS * c - r.β * s * c := by
+      dsimp only [bS]; field_simp [hη₁.ne']; ring
+    have hC1 : r.β * (r.Λ / r.η₁ + s) * c + r.μ₂ * uc - (r.η₂ + r.σ + r.γ₁ + r.μ₁) * c =
+        bS * c + r.μ₂ * uc - A₁ * c + r.β * s * c := by
+      dsimp only [bS, A₁]; ring
+    have hU2 : 2 * (r.μ₂ / r.μ₁) * uc * (r.μ₁ * c - (r.η₅ + r.γ₃ + r.μ₂) * uc) =
+        2 * r.μ₂ * c * uc - 2 * (r.μ₂ / r.μ₁) * A₂ * uc ^ 2 := by
+      dsimp only [A₂]; field_simp [hμ₁.ne']; ring
+    rw [hS0, hC1, hA₁_eq, hU2]
+    have hq_s : -(extDFSWeight r * r.η₁) * s ^ 2 -
+        extDFSWeight r * r.η₁ * (s + (bS / r.η₁) * c) ^ 2 =
+        -2 * extDFSWeight r * r.η₁ * s ^ 2 - 2 * extDFSWeight r * bS * s * c -
+          (extDFDeltaC r / 4) * c ^ 2 := by
+      have hh : extDFSWeight r * r.η₁ * (s + (bS / r.η₁) * c) ^ 2 =
+          extDFSWeight r * r.η₁ * s ^ 2 + 2 * extDFSWeight r * bS * s * c +
+            (extDFSWeight r * bS ^ 2 / r.η₁) * c ^ 2 := by
+        field_simp [hη₁.ne']; ring
+      rw [hh, hwS_sq]; ring
+    have hq_u : -2 * (1 - θ₂) * (r.μ₂ / r.μ₁) * A₂ * uc ^ 2 -
+        (2 * r.μ₂ / (r.μ₁ * θ₂ * A₂)) * (r.μ₁ * c - θ₂ * A₂ * uc) ^ 2 =
+        -2 * (r.μ₁ * r.μ₂ / A₂ + extDFDeltaC r / 2) * c ^ 2 + 4 * r.μ₂ * c * uc -
+          2 * (r.μ₂ / r.μ₁) * A₂ * uc ^ 2 := by
+      have hh : (2 * r.μ₂ / (r.μ₁ * θ₂ * A₂)) * (r.μ₁ * c - θ₂ * A₂ * uc) ^ 2 =
+          2 * (r.μ₁ * r.μ₂ / (θ₂ * A₂)) * c ^ 2 - 4 * r.μ₂ * c * uc +
+            2 * θ₂ * (r.μ₂ / r.μ₁) * A₂ * uc ^ 2 := by
+        have hθ0' : θ₂ ≠ 0 := hθ0.ne'
+        field_simp [hμ₁.ne', hθ0', hA₂.ne']; ring
+      rw [hh, hθ₂_inv]; ring
+    linear_combination -hq_s - hq_u
+  have hid_H : 2 * extDFWeights r 3 * h * extSchrReaction r y 3 +
+      2 * extDFWeights r 4 * uh * extSchrReaction r y 4 =
+      -(extDFHWeight r * (r.η₃ + r.γ₂)) * h ^ 2 -
+        (2 * extDFHWeight r * (r.κ₂ * (r.η₆ + r.γ₄) / r.κ₁)) * uh ^ 2 -
+        2 * extDFHWeight r * r.κ₁ * (h - (r.κ₂ / r.κ₁) * uh) ^ 2 -
+        extDFHWeight r * ((r.η₃ + r.γ₂) * h - r.σ * c) ^ 2 / (r.η₃ + r.γ₂) +
+        extDFHWeight r * (r.σ ^ 2 / (r.η₃ + r.γ₂)) * c ^ 2 := by
+    rw [extSchrReaction_three, extSchrReaction_four, hc_eq, hh_eq, huh_eq]
+    have h3' : extDFWeights r 3 = extDFHWeight r := rfl
+    have h4' : extDFWeights r 4 = extDFHWeight r * (r.κ₂ / r.κ₁) := rfl
+    rw [h3', h4']
+    field_simp [hκ₁.ne', (by positivity : r.η₃ + r.γ₂ ≠ 0)]; ring
+  have hC_le : 2 * extDFWeights r 0 * s * extSchrReaction r y 0 +
+      2 * extDFWeights r 1 * c * extSchrReaction r y 1 +
+      2 * extDFWeights r 2 * uc * extSchrReaction r y 2 ≤
+      -(extDFSWeight r * r.η₁) * s ^ 2 - (3 / 4 * extDFDeltaC r) * c ^ 2 -
+        2 * (1 - θ₂) * (r.μ₂ / r.μ₁) * A₂ * uc ^ 2 + 2 * r.β * s * c * c := by
+    have hq1 : 0 ≤ extDFSWeight r * r.η₁ * (s + (bS / r.η₁) * c) ^ 2 := by positivity
+    have hq2 : 0 ≤ (2 * r.μ₂ / (r.μ₁ * θ₂ * A₂)) * (r.μ₁ * c - θ₂ * A₂ * uc) ^ 2 := by positivity
+    have hq3 : 0 ≤ 2 * extDFSWeight r * r.β * s ^ 2 * c := by
+      have : 0 ≤ c := by rwa [← hc_eq]
+      positivity
+    linarith [hid_C]
+  have hH_le : 2 * extDFWeights r 3 * h * extSchrReaction r y 3 +
+      2 * extDFWeights r 4 * uh * extSchrReaction r y 4 ≤
+      -(extDFHWeight r * (r.η₃ + r.γ₂)) * h ^ 2 -
+        (2 * extDFHWeight r * (r.κ₂ * (r.η₆ + r.γ₄) / r.κ₁)) * uh ^ 2 +
+        (extDFDeltaC r / 4) * c ^ 2 := by
+    have hq4 : 0 ≤ 2 * extDFHWeight r * r.κ₁ * (h - (r.κ₂ / r.κ₁) * uh) ^ 2 := by positivity
+    have hq5 : 0 ≤ extDFHWeight r * ((r.η₃ + r.γ₂) * h - r.σ * c) ^ 2 / (r.η₃ + r.γ₂) := by
+      positivity
+    have hq6 := mul_le_mul_of_nonneg_right hwH_bd (sq_nonneg c)
+    linarith [hid_H]
+  have hα : extDFAlphaDiss r ≤ extDFSWeight r * r.η₁ ∧
+      extDFAlphaDiss r ≤ extDFDeltaC r / 2 ∧
+      extDFAlphaDiss r ≤ 2 * (1 - θ₂) * (r.μ₂ / r.μ₁) * A₂ ∧
+      extDFAlphaDiss r ≤ extDFHWeight r * (r.η₃ + r.γ₂) ∧
+      extDFAlphaDiss r ≤ 2 * extDFHWeight r * (r.κ₂ * (r.η₆ + r.γ₄) / r.κ₁) := by
+    rw [extDFAlphaDiss]
+    refine ⟨min_le_left _ _, (min_le_right _ _).trans (min_le_left _ _),
+      (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)),
+      (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans
+        (min_le_left _ _))),
+      (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans
+        (min_le_right _ _)))⟩
+  have h0_d := mul_le_mul_of_nonneg_right hα.1 (sq_nonneg s)
+  have h1_d := mul_le_mul_of_nonneg_right hα.2.1 (sq_nonneg c)
+  have h2_d := mul_le_mul_of_nonneg_right hα.2.2.1 (sq_nonneg uc)
+  have h3_d := mul_le_mul_of_nonneg_right hα.2.2.2.1 (sq_nonneg h)
+  have h4_d := mul_le_mul_of_nonneg_right hα.2.2.2.2 (sq_nonneg uh)
+  rw [Fin.sum_univ_five, Fin.sum_univ_five]
+  simp only [Fin.castSucc_zero, Fin.castSucc_one,
+    show (2 : Fin 5).castSucc = 2 from rfl, show (3 : Fin 5).castSucc = 3 from rfl,
+    show (4 : Fin 5).castSucc = 4 from rfl]
+  change 2 * extDFWeights r 0 * s * extSchrReaction r y 0 +
+      2 * extDFWeights r 1 * c * extSchrReaction r y 1 +
+      2 * extDFWeights r 2 * uc * extSchrReaction r y 2 +
+      2 * extDFWeights r 3 * h * extSchrReaction r y 3 +
+      2 * extDFWeights r 4 * uh * extSchrReaction r y 4 ≤
+    -extDFAlphaDiss r * (s ^ 2 + c ^ 2 + uc ^ 2 + h ^ 2 + uh ^ 2) + 2 * r.β * s * c * c
+  linarith [hC_le, hH_le, h0_d, h1_d, h2_d, h3_d, h4_d]
+
+private lemma extdf_reactForm_pointwise_le
     {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
-    {d α M δ : ℝ} (hd : 0 < d) (hα : 0 < α) (hM : 0 ≤ M) (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1)
-    {w₀ : W1p volume 𝒰 2} {g : ℝ → SpatialL2 𝒰} {w : ℝ → W1p volume 𝒰 2}
-    (hw0 : ‖W1p.value w₀‖ ≤ δ)
-    (hsol : ∀ T : ℝ, 0 < T → ∃ w' : ℝ → SpatialL2 𝒰,
-      IsLinearNeumannParabolicSolution 𝒰 T d⁻¹ w₀
-        (fun s ↦ d⁻¹ • (-(α • W1p.value (w s)) + g s)) w w')
-    (hg_mem : ∀ T : ℝ, 0 < T → MemLp g 2 (volume.restrict (Ioo 0 T)))
-    (hg_bd : ∀ s : ℝ, 0 ≤ s → ‖g s‖ ^ 2 ≤ M * δ)
-    {t : ℝ} (ht : 0 ≤ t) :
-    ‖W1p.value (w t)‖ ^ 2 ≤ (1 + α⁻¹ ^ 2 * M) * δ := by
-  let T : ℝ := t + 1
-  have hT : 0 < T := by linarith
-  have := isFiniteMeasure_restrict_Ioo_exts 0 T
-  have ht_Icc : t ∈ Icc 0 T := ⟨ht, by linarith⟩
-  obtain ⟨w', hw'⟩ := hsol T hT
-  have hbd := norm_sq_le_of_damped_linear_parabolic hT.le hd hα hw' (hg_mem T hT) ht_Icc
-  have h0_le : Real.exp (-α * t) * ‖W1p.value w₀‖ ^ 2 ≤ δ ^ 2 := by
-    have hexp : Real.exp (-α * t) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [hα])
-    have hnsq : ‖W1p.value w₀‖ ^ 2 ≤ δ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hw0 2
-    exact (mul_le_mul hexp hnsq (sq_nonneg _) zero_le_one).trans_eq (one_mul _)
-  have hexp_cont : Continuous fun s ↦ Real.exp (-α * (t - s)) :=
-    Real.continuous_exp.comp (continuous_const.mul (continuous_const.sub continuous_id))
-  have hg_sq_int : IntervalIntegrable
-      (fun s ↦ Real.exp (-α * (t - s)) * ‖g s‖ ^ 2) volume 0 t := by
-    have h1 : MemLp (fun s ↦ ‖g s‖ ^ 2) 1 (volume.restrict (Ioo 0 T)) :=
-      memLp_one_iff_integrable.mpr
-        ((hg_mem T hT).integrable_norm_pow (by decide : (2 : ℕ) ≠ 0))
-    have h2 : MemLp (fun s ↦ Real.exp (-α * (t - s))) ∞ (volume.restrict (Ioo 0 T)) :=
-      hexp_cont.continuousOn.memLp_restrict_of_subset_isCompact isCompact_Icc measurableSet_Ioo
-        Ioo_subset_Icc_self ∞
-    exact (intervalIntegrable_iff_integrableOn_Ioo_of_le ht).mpr
-      (IntegrableOn.mono_set ((h2.smul h1).integrable le_rfl) (Ioo_subset_Ioo_right ht_Icc.2))
-  have hint_le : ∫ s in (0 : ℝ)..t, Real.exp (-α * (t - s)) * ‖g s‖ ^ 2 ≤ α⁻¹ * (M * δ) := by
-    have hmono : ∫ s in (0 : ℝ)..t, Real.exp (-α * (t - s)) * ‖g s‖ ^ 2 ≤
-        ∫ s in (0 : ℝ)..t, Real.exp (-α * (t - s)) * (M * δ) :=
-      intervalIntegral.integral_mono_on ht hg_sq_int
-        ((hexp_cont.mul continuous_const).intervalIntegrable 0 t) fun s hs ↦
-        mul_le_mul_of_nonneg_left (hg_bd s hs.1) (Real.exp_pos _).le
-    rw [intervalIntegral.integral_mul_const] at hmono
-    exact hmono.trans
-      (mul_le_mul_of_nonneg_right (integral_exp_damped_le hα ht) (mul_nonneg hM hδ0))
-  have hδ_sq : δ ^ 2 ≤ δ := by nlinarith
-  have hmul_int : α⁻¹ * ∫ s in (0 : ℝ)..t, Real.exp (-α * (t - s)) * ‖g s‖ ^ 2 ≤
-      α⁻¹ ^ 2 * M * δ := by
-    calc α⁻¹ * ∫ s in (0 : ℝ)..t, Real.exp (-α * (t - s)) * ‖g s‖ ^ 2
-        ≤ α⁻¹ * (α⁻¹ * (M * δ)) := mul_le_mul_of_nonneg_left hint_le (inv_pos.mpr hα).le
-      _ = α⁻¹ ^ 2 * M * δ := by ring
-  linarith
-
-private lemma extDampedRForcing_sq_le
-    {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))} (r : ExtEpidemicRates)
-    (u : Fin 6 → ℝ → W1p volume 𝒰 2) {s M : ℝ} (hM : 0 ≤ M)
-    (h4 : ‖W1p.value (u 1 s)‖ ^ 2 ≤ M ∧ ‖W1p.value (u 2 s)‖ ^ 2 ≤ M ∧
-      ‖W1p.value (u 3 s)‖ ^ 2 ≤ M ∧ ‖W1p.value (u 4 s)‖ ^ 2 ≤ M) :
-    ‖extDampedRForcing r u s‖ ^ 2 ≤ (r.γ₁ + r.γ₂ + r.γ₃ + r.γ₄) ^ 2 * M := by
-  have hns : ∀ {w : W1p volume 𝒰 2}, ‖W1p.value w‖ ^ 2 ≤ M →
-      ‖W1p.value w‖ ≤ Real.sqrt M := fun hw ↦ by
-    have h := Real.sqrt_le_sqrt hw
-    rwa [Real.sqrt_sq (norm_nonneg _)] at h
-  have hn1 := hns h4.1
-  have hn2 := hns h4.2.1
-  have hn3 := hns h4.2.2.1
-  have hn4 := hns h4.2.2.2
-  have hnr : ‖extDampedRForcing r u s‖ ≤ (r.γ₁ + r.γ₂ + r.γ₃ + r.γ₄) * Real.sqrt M := by
-    calc ‖extDampedRForcing r u s‖
-        ≤ r.γ₁ * ‖W1p.value (u 1 s)‖ + r.γ₂ * ‖W1p.value (u 3 s)‖ +
-            r.γ₃ * ‖W1p.value (u 2 s)‖ + r.γ₄ * ‖W1p.value (u 4 s)‖ :=
-          norm_extDampedRForcing_le r u s
-      _ ≤ r.γ₁ * Real.sqrt M + r.γ₂ * Real.sqrt M +
-            r.γ₃ * Real.sqrt M + r.γ₄ * Real.sqrt M := by
-          have h1 := mul_le_mul_of_nonneg_left hn1 r.γ₁_pos.le
-          have h2 := mul_le_mul_of_nonneg_left hn3 r.γ₂_pos.le
-          have h3 := mul_le_mul_of_nonneg_left hn2 r.γ₃_pos.le
-          have h4' := mul_le_mul_of_nonneg_left hn4 r.γ₄_pos.le
-          linarith
-      _ = (r.γ₁ + r.γ₂ + r.γ₃ + r.γ₄) * Real.sqrt M := by ring
-  have hsq := pow_le_pow_left₀ (norm_nonneg _) hnr 2
-  rwa [mul_pow, Real.sq_sqrt hM] at hsq
-
-private lemma ext_sum_init_le_carrying
-    {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
-    (r : ExtEpidemicRates) {C_H2 δ : ℝ} (hCH2 : 0 ≤ C_H2) (hδ1 : δ ≤ 1)
-    {ϑ₀ : Fin 6 → Wkp volume 𝒰 2 2}
-    (hpt : ∀ i : Fin 6, ∀ᵐ x ∂volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2))),
-      |(Wkp.value 2 (ϑ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ) x - extDrugFreeEquilibrium r i| ≤
-        C_H2 * δ) :
-    (fun x ↦ ∑ i : Fin 6, (Wkp.value 2 (ϑ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ) x)
-      ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
-      fun _ ↦ r.Λ / extSchrMinDeathRate r + 6 * C_H2 := by
-  filter_upwards [ae_all_iff.mpr hpt] with x hx
-  have hi_le : ∀ i : Fin 6, (Wkp.value 2 (ϑ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ) x ≤
-      extDrugFreeEquilibrium r i + C_H2 * δ := fun i ↦ by
-    linarith [(abs_le.mp (hx i)).2]
-  have hsum_eq : ∑ i : Fin 6, extDrugFreeEquilibrium r i = r.Λ / r.η₁ := by
-    simp [Fin.sum_univ_six]
-  have hsum_bound : ∑ i : Fin 6, (Wkp.value 2 (ϑ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ) x ≤
-      r.Λ / r.η₁ + 6 * (C_H2 * δ) := by
-    calc ∑ i : Fin 6, (Wkp.value 2 (ϑ₀ i) : EuclideanSpace ℝ (Fin 2) → ℝ) x
-        ≤ ∑ i : Fin 6, (extDrugFreeEquilibrium r i + C_H2 * δ) :=
-          Finset.sum_le_sum fun i _ ↦ hi_le i
-      _ = (∑ i : Fin 6, extDrugFreeEquilibrium r i) + 6 * (C_H2 * δ) := by
-          rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_fin, nsmul_eq_mul]; norm_num
-      _ = r.Λ / r.η₁ + 6 * (C_H2 * δ) := by rw [hsum_eq]
-  have hη_le : r.Λ / r.η₁ ≤ r.Λ / extSchrMinDeathRate r :=
-    div_le_div_of_nonneg_left r.Λ_pos.le (extSchrMinDeathRate_pos r) (extSchrMinDeathRate_le_eta1 r)
-  have hδ_le : 6 * (C_H2 * δ) ≤ 6 * C_H2 := by
-    have : C_H2 * δ ≤ C_H2 := (mul_le_mul_of_nonneg_left hδ1 hCH2).trans_eq (mul_one _)
+    [IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))]
+    (r : ExtEpidemicRates) (hR0 : extBasicReproductionNumber r < 1)
+    {C_tri : ℝ} (hC_tri : 0 < C_tri)
+    (hTri : ∀ (u : SpatialL2 𝒰) (v w : W1p volume 𝒰 2),
+      Integrable (fun x ↦ |u x * W1p.value v x * W1p.value w x|)
+        (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) ∧
+      (∫ x in (𝒰 : Set (EuclideanSpace ℝ (Fin 2))),
+        |u x * W1p.value v x * W1p.value w x|) ≤ C_tri * ‖u‖ * ‖v‖ * ‖w‖)
+    (u_val : Fin 6 → W1p volume 𝒰 2) (hf : Fin 5 → SpatialL2 𝒰)
+    (hnn1 : 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+      (W1p.value (u_val 1) : EuclideanSpace ℝ (Fin 2) → ℝ))
+    (hF : ∀ i : Fin 5, (hf i : EuclideanSpace ℝ (Fin 2) → ℝ)
+      =ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+      fun x ↦ extSchrReaction r (fun j ↦ W1p.value (u_val j) x) i.castSucc)
+    (hV_le : extDFCMin r * (∑ i : Fin 5,
+      ‖W1p.value (u_val i.castSucc - W1p.const (extDrugFreeEquilibrium r i.castSucc))‖ ^ 2) ≤
+      extDFTrapB r C_tri) :
+    let w : Fin 5 → W1p volume 𝒰 2 :=
+      fun i ↦ u_val i.castSucc - W1p.const (extDrugFreeEquilibrium r i.castSucc)
+    ∑ i : Fin 5, 2 * extDFWeights r i * ⟪hf i, W1p.value (w i)⟫_ℝ ≤
+      -extDFAlphaDiss r * (∑ i : Fin 5, ‖W1p.value (w i)‖ ^ 2) +
+        (extDFGammaDiss r / 2) *
+          ((∑ i : Fin 5, ‖W1p.value (w i)‖ ^ 2) + ∑ i : Fin 5, ‖W1p.gradient (w i)‖ ^ 2) := by
+  intro w
+  let μ := volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))
+  obtain ⟨_, _, _, _, _, _, hcmin, _, _, hγ⟩ := extdf_constants_pos r hR0
+  have hinner : ∀ (f v : SpatialL2 𝒰), ⟪f, v⟫_ℝ = ∫ x in ↑𝒰, f x * v x := fun f v ↦
+    (L2.inner_def f v).trans (integral_congr_ae (.of_forall fun x ↦ by
+      simp [RCLike.inner_apply, mul_comm]))
+  have hint : ∀ (f v : SpatialL2 𝒰), Integrable (fun x ↦ f x * v x) μ :=
+    fun f v ↦ (Lp.memLp f).integrable_mul (Lp.memLp v)
+  have hi_prod (i : Fin 5) :
+      Integrable (fun x ↦ 2 * extDFWeights r i * (hf i x * W1p.value (w i) x)) μ :=
+    (hint (hf i) (W1p.value (w i))).const_mul _
+  have hsum_eq : ∑ i : Fin 5, 2 * extDFWeights r i * ⟪hf i, W1p.value (w i)⟫_ℝ =
+      ∫ x in ↑𝒰, ∑ i : Fin 5, 2 * extDFWeights r i * W1p.value (w i) x *
+        extSchrReaction r (fun j ↦ W1p.value (u_val j) x) i.castSucc := by
+    have hsplit : ∫ x in ↑𝒰, ∑ i : Fin 5,
+        2 * extDFWeights r i * (hf i x * W1p.value (w i) x) =
+        ∑ i : Fin 5, 2 * extDFWeights r i * ⟪hf i, W1p.value (w i)⟫_ℝ := by
+      rw [integral_finsetSum Finset.univ fun i _ ↦ hi_prod i]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [integral_const_mul]; dsimp only [μ]; rw [hinner]
+    rw [← hsplit]
+    exact integral_congr_ae ((hF 0).and ((hF 1).and ((hF 2).and ((hF 3).and (hF 4)))) |>.mono
+      fun x ⟨h0, h1, h2, h3, h4⟩ ↦ by
+        simp only [Fin.sum_univ_five, Fin.castSucc_zero, Fin.castSucc_one,
+          show (2 : Fin 5).castSucc = 2 from rfl, show (3 : Fin 5).castSucc = 3 from rfl,
+          show (4 : Fin 5).castSucc = 4 from rfl] at h0 h1 h2 h3 h4 ⊢
+        rw [h0, h1, h2, h3, h4]; ring)
+  have hnl_ae :
+      (fun x ↦ ∑ i : Fin 5, 2 * extDFWeights r i * W1p.value (w i) x *
+          extSchrReaction r (fun j ↦ W1p.value (u_val j) x) i.castSucc) ≤ᵐ[μ]
+      fun x ↦ -extDFAlphaDiss r * (∑ i : Fin 5, W1p.value (w i) x ^ 2) +
+        2 * r.β * (W1p.value (w 0) x * W1p.value (w 1) x * W1p.value (w 1) x) := by
+    have hw_ae (i : Fin 5) :=
+      extdf_w1p_val_sub_const_ae (u_val i.castSucc) (extDrugFreeEquilibrium r i.castSucc)
+    filter_upwards [hw_ae 0, hw_ae 1, hw_ae 2, hw_ae 3, hw_ae 4, hnn1] with
+      x hw0 hw1 hw2 hw3 hw4 hx1
+    have hpt := extdf_pointwise_reaction_ineq r hR0 (fun j ↦ W1p.value (u_val j) x) hx1
+    have hwx (i : Fin 5) : W1p.value (w i) x =
+        W1p.value (u_val i.castSucc) x - extDrugFreeEquilibrium r i.castSucc :=
+      match i with | 0 => hw0 | 1 => hw1 | 2 => hw2 | 3 => hw3 | 4 => hw4
+    dsimp only at hpt
+    simp_rw [← hwx] at hpt
+    exact hpt.trans_eq (by ring)
+  obtain ⟨habs_int, htri_bd⟩ := hTri (W1p.value (w 0)) (w 1) (w 1)
+  have hβ := r.β_pos
+  have hprod_int : Integrable
+      (fun x ↦ W1p.value (w 0) x * W1p.value (w 1) x * W1p.value (w 1) x) μ :=
+    (habs_int.mono' (((Lp.memLp (W1p.value (w 0))).aestronglyMeasurable.mul
+      (Lp.memLp (W1p.value (w 1))).aestronglyMeasurable).mul
+      (Lp.memLp (W1p.value (w 1))).aestronglyMeasurable)
+      (.of_forall fun x ↦ by
+        simp only [Pi.mul_apply, Real.norm_eq_abs, le_refl])).congr
+      (.of_forall fun x ↦ by simp only [Pi.mul_apply])
+  have hcub_int : Integrable
+      (fun x ↦ 2 * r.β * (W1p.value (w 0) x * W1p.value (w 1) x * W1p.value (w 1) x)) μ :=
+    hprod_int.const_mul (2 * r.β)
+  have hquad_int : Integrable
+      (fun x ↦ -extDFAlphaDiss r * ∑ i : Fin 5, W1p.value (w i) x ^ 2) μ :=
+    (integrable_finsetSum Finset.univ fun i _ ↦ (Lp.memLp _).integrable_sq).const_mul _
+  have hreact_int : Integrable
+      (fun x ↦ ∑ i : Fin 5, 2 * extDFWeights r i * W1p.value (w i) x *
+        extSchrReaction r (fun j ↦ W1p.value (u_val j) x) i.castSucc) μ := by
+    have hsi := integrable_finsetSum Finset.univ fun i _ ↦ hi_prod i
+    exact hsi.congr ((hF 0).and ((hF 1).and ((hF 2).and ((hF 3).and (hF 4)))) |>.mono
+      fun x ⟨h0, h1, h2, h3, h4⟩ ↦ by
+        simp only [Fin.sum_univ_five, Fin.castSucc_zero, Fin.castSucc_one,
+          show (2 : Fin 5).castSucc = 2 from rfl, show (3 : Fin 5).castSucc = 3 from rfl,
+          show (4 : Fin 5).castSucc = 4 from rfl] at h0 h1 h2 h3 h4 ⊢
+        rw [h0, h1, h2, h3, h4]; ring)
+  have hint_le : ∑ i : Fin 5, 2 * extDFWeights r i * ⟪hf i, W1p.value (w i)⟫_ℝ ≤
+      -extDFAlphaDiss r * (∑ i : Fin 5, ‖W1p.value (w i)‖ ^ 2) +
+        2 * r.β * C_tri * ‖W1p.value (w 0)‖ * ‖w 1‖ ^ 2 := by
+    rw [hsum_eq]
+    refine (integral_mono_ae hreact_int (hquad_int.add hcub_int) hnl_ae).trans ?_
+    simp_rw [Pi.add_apply]
+    rw [integral_add hquad_int hcub_int, integral_const_mul,
+      integral_finsetSum Finset.univ fun i _ ↦ (Lp.memLp _).integrable_sq]
+    have hsq_eq : ∑ i : Fin 5, ∫ x in ↑𝒰, W1p.value (w i) x ^ 2 =
+        ∑ i : Fin 5, ‖W1p.value (w i)‖ ^ 2 :=
+      Finset.sum_congr rfl fun i _ ↦ W1p.integral_value_sq_eq_norm_value_sq (w i)
+    rw [hsq_eq]
+    have hcub_step : ∫ x in ↑𝒰, 2 * r.β *
+        (W1p.value (w 0) x * W1p.value (w 1) x * W1p.value (w 1) x) ≤
+        2 * r.β * C_tri * ‖W1p.value (w 0)‖ * ‖w 1‖ ^ 2 := by
+      rw [integral_const_mul]
+      calc 2 * r.β * ∫ x in ↑𝒰, W1p.value (w 0) x * W1p.value (w 1) x * W1p.value (w 1) x
+          ≤ 2 * r.β * ∫ x in ↑𝒰, |W1p.value (w 0) x * W1p.value (w 1) x * W1p.value (w 1) x| :=
+            mul_le_mul_of_nonneg_left
+              (integral_mono hprod_int habs_int fun _ ↦ le_abs_self _)
+              (by positivity)
+        _ ≤ 2 * r.β * (C_tri * ‖W1p.value (w 0)‖ * ‖w 1‖ * ‖w 1‖) :=
+            mul_le_mul_of_nonneg_left htri_bd (by positivity)
+        _ = 2 * r.β * C_tri * ‖W1p.value (w 0)‖ * ‖w 1‖ ^ 2 := by ring
     linarith
+  have hnorm0_sq : ‖W1p.value (w 0)‖ ^ 2 ≤ extDFTrapB r C_tri / extDFCMin r := by
+    have hdiv := (le_div_iff₀' hcmin).mpr hV_le
+    exact (Finset.single_le_sum (f := fun i : Fin 5 ↦ ‖W1p.value (w i)‖ ^ 2)
+      (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ 0)).trans hdiv
+  have hnorm0_le : ‖W1p.value (w 0)‖ ≤ extDFGammaDiss r / (2 * (2 * r.β * C_tri + 1)) := by
+    have hsq_eq : extDFTrapB r C_tri / extDFCMin r =
+        (extDFGammaDiss r / (2 * (2 * r.β * C_tri + 1))) ^ 2 := by
+      rw [extDFTrapB]; field_simp [hcmin.ne']
+    rw [hsq_eq] at hnorm0_sq
+    rw [← Real.sqrt_sq (norm_nonneg _)]
+    exact (Real.sqrt_le_sqrt hnorm0_sq).trans_eq (Real.sqrt_sq (by positivity))
+  have hsmall : 2 * r.β * C_tri * ‖W1p.value (w 0)‖ ≤ extDFGammaDiss r / 2 := by
+    have hmul := mul_le_mul_of_nonneg_left hnorm0_le (by positivity : 0 ≤ 2 * r.β * C_tri)
+    have hle1 : (2 * r.β * C_tri) / (2 * r.β * C_tri + 1) ≤ 1 :=
+      (div_le_one (by positivity)).mpr (by linarith)
+    calc 2 * r.β * C_tri * ‖W1p.value (w 0)‖
+        ≤ 2 * r.β * C_tri * (extDFGammaDiss r / (2 * (2 * r.β * C_tri + 1))) := hmul
+      _ = ((2 * r.β * C_tri) / (2 * r.β * C_tri + 1)) * (extDFGammaDiss r / 2) := by
+        field_simp [(by positivity : 2 * r.β * C_tri + 1 ≠ 0)]
+      _ ≤ 1 * (extDFGammaDiss r / 2) :=
+        mul_le_mul_of_nonneg_right hle1 (div_nonneg hγ.le zero_le_two)
+      _ = extDFGammaDiss r / 2 := one_mul _
+  have hcub_le : 2 * r.β * C_tri * ‖W1p.value (w 0)‖ * ‖w 1‖ ^ 2 ≤
+      (extDFGammaDiss r / 2) * ((∑ i : Fin 5, ‖W1p.value (w i)‖ ^ 2) +
+        ∑ i : Fin 5, ‖W1p.gradient (w i)‖ ^ 2) := by
+    have h1 : ‖w 1‖ ^ 2 ≤ ∑ i : Fin 5, ‖w i‖ ^ 2 :=
+      Finset.single_le_sum (f := fun i : Fin 5 ↦ ‖w i‖ ^ 2) (fun _ _ ↦ sq_nonneg _)
+        (Finset.mem_univ 1)
+    have hH1 : ∑ i : Fin 5, ‖w i‖ ^ 2 = (∑ i : Fin 5, ‖W1p.value (w i)‖ ^ 2) +
+        ∑ i : Fin 5, ‖W1p.gradient (w i)‖ ^ 2 := by
+      simp_rw [W1p.norm_sq_eq_norm_value_sq_add_norm_gradient_sq, Finset.sum_add_distrib]
+    rw [← hH1]
+    exact (mul_le_mul_of_nonneg_left h1 (by positivity)).trans
+      (mul_le_mul_of_nonneg_right hsmall (by positivity))
   linarith
 
-private lemma ext_S_upper_bound_stay
+private lemma extdf_energy_dissipation
     {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
     (h𝒰 : IsSmoothBoundedDomain (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
-    (r : ExtEpidemicRates) {δ_S C_H2 δ : ℝ} (hδ_S : 0 ≤ δ_S) (hCH2_δ : C_H2 * δ ≤ δ_S)
+    [IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))]
+    (r : ExtEpidemicRates) (hR0 : extBasicReproductionNumber r < 1)
+    {C_tri : ℝ} (hC_tri : 0 < C_tri)
+    (hTri : ∀ (u : SpatialL2 𝒰) (v w : W1p volume 𝒰 2),
+      Integrable (fun x ↦ |u x * W1p.value v x * W1p.value w x|)
+        (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) ∧
+      (∫ x in (𝒰 : Set (EuclideanSpace ℝ (Fin 2))),
+        |u x * W1p.value v x * W1p.value w x|) ≤ C_tri * ‖u‖ * ‖v‖ * ‖w‖)
     {ϑ₀ : Fin 6 → Wkp volume 𝒰 2 2} {u : Fin 6 → ℝ → W1p volume 𝒰 2}
     (hu : IsGlobalStrongReactionDiffusionSolution 𝒰 6 r.d (extSchrReaction r)
       (fun i ↦ Wkp.firstOrder 1 (ϑ₀ i)) u)
-    (hpt0 : ∀ᵐ x ∂volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2))),
-      |(Wkp.value 2 (ϑ₀ 0) : EuclideanSpace ℝ (Fin 2) → ℝ) x - extDrugFreeEquilibrium r 0| ≤
-        C_H2 * δ)
-    (hnn : ∀ s : ℝ, 0 ≤ s →
-      ∀ i : Fin 6, 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
-        (W1p.value (u i s) : EuclideanSpace ℝ (Fin 2) → ℝ)) :
-    ∀ s : ℝ, 0 ≤ s → (W1p.value (u 0 s) : EuclideanSpace ℝ (Fin 2) → ℝ)
-      ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))] fun _ ↦ r.Λ / r.η₁ + δ_S := by
-  let _ : IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) :=
-    isFiniteMeasure_restrict_of_isBounded h𝒰.isBounded
-  let μ := volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))
-  intro s hs
-  let b : ℝ := s + 1
-  have hb : 0 < b := by linarith
-  obtain ⟨_, _, _, _, hstrong⟩ := isGlobalStrongReactionDiffusionSolution_iff.mp hu b hb
-  obtain ⟨h, _, _, hsol, hF, _⟩ :=
-    exists_linear_of_isStrongReactionDiffusionSolution h𝒰 hb r.d_pos hstrong
-  have hu0_le : (W1p.value (Wkp.firstOrder 1 (ϑ₀ 0)) : EuclideanSpace ℝ (Fin 2) → ℝ)
-      ≤ᵐ[μ] fun _ ↦ r.Λ / r.η₁ + δ_S := by
-    rw [Wkp.value_firstOrder 1 (ϑ₀ 0)]
-    filter_upwards [hpt0] with x hx
-    rw [extDrugFreeEquilibrium_zero] at hx
-    linarith [(abs_le.mp hx).2, hCH2_δ]
-  have hh0_le : ∀ᵐ τ ∂volume.restrict (Ioo 0 b),
-      (h 0 τ : EuclideanSpace ℝ (Fin 2) → ℝ) ≤ᵐ[μ] fun x ↦ r.Λ - r.η₁ * W1p.value (u 0 τ) x := by
-    filter_upwards [hF 0, ae_restrict_mem measurableSet_Ioo] with τ hτ hτ_oo
-    filter_upwards [hτ, hnn τ hτ_oo.1.le 0, hnn τ hτ_oo.1.le 1] with x hx_F hx0 hx1
-    simp only [Pi.zero_apply] at hx0 hx1
-    rw [hx_F, extSchrReaction_zero]
-    have hmul : 0 ≤ r.β * W1p.value (u 0 τ) x * W1p.value (u 1 τ) x :=
-      mul_nonneg (mul_nonneg r.β_pos.le hx0) hx1
-    linarith
-  have hcmp := ae_le_const_add_exp_of_linear_reaction h𝒰.isBounded hb.le r.d_pos r.η₁_pos
-    (hsol 0) hu0_le hh0_le ⟨hs, by linarith⟩
-  filter_upwards [hcmp] with x hx
-  have hexp : δ_S * Real.exp (-r.η₁ * s) ≤ δ_S :=
-    (mul_le_mul_of_nonneg_left (Real.exp_le_one_iff.mpr (by nlinarith [r.η₁_pos]))
-      hδ_S).trans_eq (mul_one _)
-  linarith
-
-private lemma ext_G0_lyapunov_le
-    {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
-    [IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))]
-    (r : ExtEpidemicRates) (α₁ α₂ α₃ : ℝ) {δ : ℝ}
-    {ϑ₀ : Fin 6 → Wkp volume 𝒰 2 2} {u : Fin 6 → ℝ → W1p volume 𝒰 2}
-    (hu0 : ∀ i : Fin 6, u i 0 = Wkp.firstOrder 1 (ϑ₀ i))
-    (hinit : ∀ i : Fin 6,
-      ‖W1p.value (Wkp.firstOrder 1 (ϑ₀ i)) -
-        Lp.const 2 (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
-          (extDrugFreeEquilibrium r i)‖ ≤ δ)
-    (hnn0 : ∀ i : Fin 6, 0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
-      (W1p.value (u i 0) : EuclideanSpace ℝ (Fin 2) → ℝ)) :
-    ∫ x in (𝒰 : Set (EuclideanSpace ℝ (Fin 2))),
-      W1p.value (u 1 0 + α₁ • u 2 0 + α₂ • u 3 0 + α₃ • u 4 0) x ≤
-      4 * max 1 (max α₁ (max α₂ α₃)) *
-        ‖Lp.const 2 (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) (1 : ℝ)‖ * δ := by
-  let μ := volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))
-  let α_max : ℝ := max 1 (max α₁ (max α₂ α₃))
-  let M_area : ℝ := ‖Lp.const 2 μ (1 : ℝ)‖
-  have hα_max : 0 < α_max := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
-  have hM_area : 0 ≤ M_area := norm_nonneg _
-  have hV_val : W1p.value (u 1 0 + α₁ • u 2 0 + α₂ • u 3 0 + α₃ • u 4 0) =
-      W1p.value (u 1 0) + α₁ • W1p.value (u 2 0) +
-        α₂ • W1p.value (u 3 0) + α₃ • W1p.value (u 4 0) := by
-    simp only [← W1p.valueL_apply, map_add, map_smul]
-  have hV_ae : (W1p.value (u 1 0 + α₁ • u 2 0 + α₂ • u 3 0 + α₃ • u 4 0) : _ → ℝ) =ᵐ[μ]
-      fun x ↦ W1p.value (u 1 0) x + α₁ * W1p.value (u 2 0) x +
-        α₂ * W1p.value (u 3 0) x + α₃ * W1p.value (u 4 0) x := by
-    rw [hV_val]
-    filter_upwards [Lp.coeFn_add (W1p.value (u 1 0) + α₁ • W1p.value (u 2 0) +
-        α₂ • W1p.value (u 3 0)) (α₃ • W1p.value (u 4 0)),
-      Lp.coeFn_add (W1p.value (u 1 0) + α₁ • W1p.value (u 2 0)) (α₂ • W1p.value (u 3 0)),
-      Lp.coeFn_add (W1p.value (u 1 0)) (α₁ • W1p.value (u 2 0)),
-      Lp.coeFn_smul α₁ (W1p.value (u 2 0)), Lp.coeFn_smul α₂ (W1p.value (u 3 0)),
-      Lp.coeFn_smul α₃ (W1p.value (u 4 0))] with x ha1 ha2 ha3 hs1 hs2 hs3
-    rw [ha1, Pi.add_apply, ha2, Pi.add_apply, ha3, Pi.add_apply, hs1, hs2, hs3,
-      Pi.smul_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, smul_eq_mul]
-  have h1 : 1 ≤ α_max := le_max_left _ _
-  have h2 : α₁ ≤ α_max := (le_max_left _ _).trans (le_max_right _ _)
-  have h3 : α₂ ≤ α_max := ((le_max_left _ _).trans (le_max_right _ _)).trans (le_max_right _ _)
-  have h4 : α₃ ≤ α_max := ((le_max_right _ _).trans (le_max_right _ _)).trans (le_max_right _ _)
-  have hint_le : ∫ x in ↑𝒰, W1p.value (u 1 0 + α₁ • u 2 0 + α₂ • u 3 0 + α₃ • u 4 0) x ≤
-      ∫ x in ↑𝒰, α_max * (W1p.value (u 1 0) x + W1p.value (u 2 0) x +
-        W1p.value (u 3 0) x + W1p.value (u 4 0) x) := by
-    refine integral_mono_ae ((Lp.memLp _).integrable one_le_two) ?_ ?_
-    · exact (((((Lp.memLp (W1p.value (u 1 0))).integrable one_le_two).add
-        ((Lp.memLp (W1p.value (u 2 0))).integrable one_le_two)).add
-        ((Lp.memLp (W1p.value (u 3 0))).integrable one_le_two)).add
-        ((Lp.memLp (W1p.value (u 4 0))).integrable one_le_two)).const_mul α_max
-    · filter_upwards [hV_ae, hnn0 1, hnn0 2, hnn0 3, hnn0 4] with x hx hx1 hx2 hx3 hx4
-      simp only [Pi.zero_apply] at hx1 hx2 hx3 hx4
-      rw [hx]
-      have hm1 := mul_le_mul_of_nonneg_right h1 hx1
-      have hm2 := mul_le_mul_of_nonneg_right h2 hx2
-      have hm3 := mul_le_mul_of_nonneg_right h3 hx3
-      have hm4 := mul_le_mul_of_nonneg_right h4 hx4
-      linarith
-  have hi_bd : ∀ i : Fin 6, extDrugFreeEquilibrium r i = 0 →
-      ∫ x in ↑𝒰, W1p.value (u i 0) x ≤ M_area * δ := fun i hzero ↦ by
-    have hnorm : ‖W1p.value (u i 0)‖ ≤ δ := by
-      have h' := hinit i
-      rw [← hu0 i, hzero, lp_const_zero_eq, sub_zero] at h'
-      exact h'
-    exact (integral_spatialL2_le_const_mul_norm _).trans
-      (mul_le_mul_of_nonneg_left hnorm hM_area)
-  have hi1 := hi_bd 1 (extDrugFreeEquilibrium_one r)
-  have hi2 := hi_bd 2 (extDrugFreeEquilibrium_two r)
-  have hi3 := hi_bd 3 (extDrugFreeEquilibrium_three r)
-  have hi4 := hi_bd 4 (extDrugFreeEquilibrium_four r)
-  have hsplit : ∫ x in ↑𝒰, α_max * (W1p.value (u 1 0) x + W1p.value (u 2 0) x +
-      W1p.value (u 3 0) x + W1p.value (u 4 0) x) =
-      α_max * ((∫ x in ↑𝒰, W1p.value (u 1 0) x) + (∫ x in ↑𝒰, W1p.value (u 2 0) x) +
-        (∫ x in ↑𝒰, W1p.value (u 3 0) x) + (∫ x in ↑𝒰, W1p.value (u 4 0) x)) := by
-    rw [integral_const_mul]
-    have ha : Integrable (fun x ↦ W1p.value (u 1 0) x) μ := (Lp.memLp _).integrable one_le_two
-    have hb' : Integrable (fun x ↦ W1p.value (u 2 0) x) μ := (Lp.memLp _).integrable one_le_two
-    have hc : Integrable (fun x ↦ W1p.value (u 3 0) x) μ := (Lp.memLp _).integrable one_le_two
-    have hd : Integrable (fun x ↦ W1p.value (u 4 0) x) μ := (Lp.memLp _).integrable one_le_two
-    have hab : Integrable (fun x ↦ W1p.value (u 1 0) x + W1p.value (u 2 0) x) μ := ha.add hb'
-    have habc : Integrable (fun x ↦
-        W1p.value (u 1 0) x + W1p.value (u 2 0) x + W1p.value (u 3 0) x) μ := hab.add hc
-    rw [integral_add habc hd, integral_add hab hc, integral_add ha hb']
-  calc ∫ x in ↑𝒰, W1p.value (u 1 0 + α₁ • u 2 0 + α₂ • u 3 0 + α₃ • u 4 0) x
-      ≤ α_max * ((∫ x in ↑𝒰, W1p.value (u 1 0) x) + (∫ x in ↑𝒰, W1p.value (u 2 0) x) +
-          (∫ x in ↑𝒰, W1p.value (u 3 0) x) + (∫ x in ↑𝒰, W1p.value (u 4 0) x)) :=
-        hint_le.trans_eq hsplit
-    _ ≤ α_max * (4 * (M_area * δ)) :=
-        mul_le_mul_of_nonneg_left (by linarith) hα_max.le
-    _ = 4 * α_max * M_area * δ := by ring
+    (hnn : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin 6,
+      0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+        (W1p.value (u i t) : EuclideanSpace ℝ (Fin 2) → ℝ)) :
+    (∀ t : ℝ, 0 ≤ t →
+      extDFCMin r * (∑ i : Fin 5,
+        ‖W1p.value (u i.castSucc t - W1p.const (extDrugFreeEquilibrium r i.castSucc))‖ ^ 2) ≤
+        extDFV r u t ∧
+      extDFV r u t ≤ extDFCMax r * (∑ i : Fin 5,
+        ‖W1p.value (u i.castSucc t - W1p.const (extDrugFreeEquilibrium r i.castSucc))‖ ^ 2)) ∧
+    ContinuousOn (extDFV r u) (Ici 0) ∧
+    (∀ T : ℝ, 0 < T → (∀ τ ∈ Icc 0 T, extDFV r u τ ≤ extDFTrapB r C_tri) →
+      ∀ s t, 0 ≤ s → s ≤ t → t ≤ T →
+        extDFV r u t - extDFV r u s ≤ -(extDFKDiss r) * ∫ τ in s..t, extDFV r u τ) := by
+  obtain ⟨_, _, _, _, _, _, hcmin, hcmax, _, hγ⟩ := extdf_constants_pos r hR0
+  have hk_diss : 0 < extDFKDiss r := div_pos hγ (by positivity)
+  let w : Fin 6 → ℝ → W1p volume 𝒰 2 := fun i t ↦ u i t - W1p.const (extDrugFreeEquilibrium r i)
+  have hV_bounds : ∀ t : ℝ, 0 ≤ t →
+      extDFCMin r * (∑ i : Fin 5, ‖W1p.value (w i.castSucc t)‖ ^ 2) ≤ extDFV r u t ∧
+      extDFV r u t ≤ extDFCMax r * (∑ i : Fin 5, ‖W1p.value (w i.castSucc t)‖ ^ 2) :=
+    fun t _ ↦ extdf_cmin_cmax_ineq r (fun i ↦ ‖W1p.value (w i.castSucc t)‖)
+  have hV_cont : ContinuousOn (extDFV r u) (Ici 0) := by
+    refine continuousOn_iff_continuous_domRestrict.mpr
+      (continuous_iff_continuousAt.mpr fun ⟨t₀, ht₀⟩ ↦ ?_)
+    let b : ℝ := t₀ + 1
+    have hb : 0 < b := by linarith [mem_Ici.mp ht₀]
+    obtain ⟨_, _, _, _, hs⟩ := isGlobalStrongReactionDiffusionSolution_iff.mp hu b hb
+    obtain ⟨_, _, _, hsol, _, _⟩ :=
+      exists_linear_of_isStrongReactionDiffusionSolution h𝒰 hb r.d_pos hs
+    have hc_val : ∀ i : Fin 6, ContinuousOn (fun t ↦ W1p.value (w i t)) (Icc 0 b) := fun i ↦
+      ((W1p.valueL (mu := volume) (Omega := 𝒰) (p := 2)).continuous.comp_continuousOn
+        ((isLinearNeumannParabolicSolution_iff.mp (hsol i)).1.sub continuousOn_const)).congr
+          fun s _ ↦ (W1p.valueL_apply (w i s)).symm
+    have hc_V : ContinuousOn (extDFV r u) (Icc 0 b) :=
+      continuousOn_finsetSum Finset.univ fun i _ ↦
+        continuousOn_const.mul ((hc_val i.castSucc).norm.pow 2)
+    have hnhds : Icc (0 : ℝ) b ∈ 𝓝[Ici 0] t₀ := by
+      filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds (lt_add_one t₀)),
+        self_mem_nhdsWithin] with y hy1 hy2
+      exact ⟨mem_Ici.mp hy2, hy1.le⟩
+    exact (continuousWithinAt_iff_continuousAt_domRestrict _ ht₀).mp
+      ((hc_V.continuousWithinAt ⟨mem_Ici.mp ht₀, by linarith⟩).mono_of_mem_nhdsWithin hnhds)
+  refine ⟨hV_bounds, hV_cont, ?_⟩
+  intro T _ hV_le s t hs hst _
+  rcases eq_or_lt_of_le hst with rfl | hst_lt
+  · simp
+  let T_rem : ℝ := t - s
+  have hT_rem : 0 < T_rem := sub_pos.mpr hst_lt
+  obtain ⟨h_f, _, hh_mem, hsol_shift, hF_ae⟩ :=
+    exists_linear_shift_sub_const_of_isGlobalStrong h𝒰 r.d_pos (extSchrReaction r) hu hs hT_rem
+      (extDrugFreeEquilibrium r)
+  have hs_add : s + T_rem = t := by dsimp only [T_rem]; ring
+  have hw_cont : ∀ i : Fin 6, ContinuousOn (fun τ ↦ w i (s + τ)) (Icc 0 T_rem) := fun i ↦
+    (isLinearNeumannParabolicSolution_iff.mp (hsol_shift i)).1
+  have hw_val_cont : ∀ i : Fin 6,
+      ContinuousOn (fun τ ↦ W1p.value (w i (s + τ))) (Icc 0 T_rem) := fun i ↦
+    ((W1p.valueL (mu := volume) (Omega := 𝒰) (p := 2)).continuous.comp_continuousOn
+      (hw_cont i)).congr fun τ _ ↦ (W1p.valueL_apply (w i (s + τ))).symm
+  have hw_grad_cont : ∀ i : Fin 6,
+      ContinuousOn (fun τ ↦ W1p.gradient (w i (s + τ))) (Icc 0 T_rem) := fun i ↦
+    ((W1p.gradientL (mu := volume) (Omega := 𝒰) (p := 2)).continuous.comp_continuousOn
+      (hw_cont i)).congr fun τ _ ↦ (W1p.gradientL_apply (w i (s + τ))).symm
+  have hgi : ∀ i : Fin 6, IntervalIntegrable
+      (fun τ ↦ ‖W1p.gradient (w i (s + τ))‖ ^ 2) volume 0 T_rem := fun i ↦
+    ((hw_grad_cont i).norm.pow 2).intervalIntegrable_of_Icc hT_rem.le
+  have hfi : ∀ i : Fin 6, IntervalIntegrable
+      (fun τ ↦ ⟪h_f i τ, W1p.value (w i (s + τ))⟫_ℝ) volume 0 T_rem := fun i ↦
+    (intervalIntegrable_iff_integrableOn_Ioo_of_le hT_rem.le).mpr
+      ((hh_mem i).integrable_inner ((hw_val_cont i).memLp_restrict_of_subset_isCompact
+        isCompact_Icc measurableSet_Ioo Ioo_subset_Icc_self 2))
+  let gradForm : ℝ → ℝ := fun τ ↦
+    ∑ i : Fin 5, extDFWeights r i * ‖W1p.gradient (w i.castSucc (s + τ))‖ ^ 2
+  let reactForm : ℝ → ℝ := fun τ ↦
+    ∑ i : Fin 5, 2 * extDFWeights r i * ⟪h_f i.castSucc τ, W1p.value (w i.castSucc (s + τ))⟫_ℝ
+  have hgradForm_int : IntervalIntegrable gradForm volume 0 T_rem := by
+    dsimp only [gradForm]
+    simp_rw [Fin.sum_univ_five, Fin.castSucc_zero, Fin.castSucc_one,
+      show (2 : Fin 5).castSucc = 2 from rfl, show (3 : Fin 5).castSucc = 3 from rfl,
+      show (4 : Fin 5).castSucc = 4 from rfl]
+    exact (((((hgi 0).const_mul _).add ((hgi 1).const_mul _)).add
+      ((hgi 2).const_mul _)).add ((hgi 3).const_mul _)).add ((hgi 4).const_mul _)
+  have hreactForm_int : IntervalIntegrable reactForm volume 0 T_rem := by
+    dsimp only [reactForm]
+    simp_rw [Fin.sum_univ_five, Fin.castSucc_zero, Fin.castSucc_one,
+      show (2 : Fin 5).castSucc = 2 from rfl, show (3 : Fin 5).castSucc = 3 from rfl,
+      show (4 : Fin 5).castSucc = 4 from rfl]
+    exact (((((hfi 0).const_mul _).add ((hfi 1).const_mul _)).add
+      ((hfi 2).const_mul _)).add ((hfi 3).const_mul _)).add ((hfi 4).const_mul _)
+  have hV_eq_diff : extDFV r u t - extDFV r u s =
+      -2 * r.d * (∫ τ in (0 : ℝ)..T_rem, gradForm τ) + ∫ τ in (0 : ℝ)..T_rem, reactForm τ := by
+    have hdiag : ∀ i : Fin 5, extDFWeights r i * ‖W1p.value (w i.castSucc t)‖ ^ 2 -
+          extDFWeights r i * ‖W1p.value (w i.castSucc s)‖ ^ 2 =
+        -2 * r.d * (extDFWeights r i * ∫ τ in (0 : ℝ)..T_rem,
+          ‖W1p.gradient (w i.castSucc (s + τ))‖ ^ 2) +
+          2 * extDFWeights r i * ∫ τ in (0 : ℝ)..T_rem,
+            ⟪h_f i.castSucc τ, W1p.value (w i.castSucc (s + τ))⟫_ℝ := fun i ↦ by
+      have hi := linearNeumannParabolic_polarized_energy_eq hT_rem.le r.d_pos
+        (hsol_shift i.castSucc) (hsol_shift i.castSucc) ⟨hT_rem.le, le_rfl⟩
+      simp only [hs_add, real_inner_self_eq_norm_sq] at hi
+      have hsum : ∫ τ in (0 : ℝ)..T_rem, (⟪h_f i.castSucc τ, W1p.value (w i.castSucc (s + τ))⟫_ℝ +
+            ⟪h_f i.castSucc τ, W1p.value (w i.castSucc (s + τ))⟫_ℝ) =
+          2 * ∫ τ in (0 : ℝ)..T_rem, ⟪h_f i.castSucc τ, W1p.value (w i.castSucc (s + τ))⟫_ℝ := by
+        rw [← intervalIntegral.integral_const_mul]
+        exact intervalIntegral.integral_congr fun _ _ ↦ by ring
+      rw [hsum] at hi
+      linear_combination extDFWeights r i * hi
+    have hg_split : ∫ τ in (0 : ℝ)..T_rem, gradForm τ =
+        ∑ i : Fin 5, extDFWeights r i *
+          ∫ τ in (0 : ℝ)..T_rem, ‖W1p.gradient (w i.castSucc (s + τ))‖ ^ 2 := by
+      dsimp only [gradForm]
+      rw [intervalIntegral.integral_finsetSum fun i _ ↦ (hgi i.castSucc).const_mul _]
+      exact Finset.sum_congr rfl fun i _ ↦ intervalIntegral.integral_const_mul _ _
+    have hr_split : ∫ τ in (0 : ℝ)..T_rem, reactForm τ =
+        ∑ i : Fin 5, 2 * extDFWeights r i *
+          ∫ τ in (0 : ℝ)..T_rem, ⟪h_f i.castSucc τ, W1p.value (w i.castSucc (s + τ))⟫_ℝ := by
+      dsimp only [reactForm]
+      rw [intervalIntegral.integral_finsetSum fun i _ ↦ (hfi i.castSucc).const_mul _]
+      exact Finset.sum_congr rfl fun i _ ↦ intervalIntegral.integral_const_mul _ _
+    rw [extDFV, extDFV, ← Finset.sum_sub_distrib, hg_split, hr_split, Finset.mul_sum,
+      ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun i _ ↦ (hdiag i).trans (by ring)
+  let H1sq : ℝ → ℝ := fun τ ↦ ∑ i : Fin 5, ‖W1p.gradient (w i.castSucc (s + τ))‖ ^ 2
+  let L2sq : ℝ → ℝ := fun τ ↦ ∑ i : Fin 5, ‖W1p.value (w i.castSucc (s + τ))‖ ^ 2
+  have hH1sq_int : IntervalIntegrable H1sq volume 0 T_rem := by
+    dsimp only [H1sq]
+    simp_rw [Fin.sum_univ_five, Fin.castSucc_zero, Fin.castSucc_one,
+      show (2 : Fin 5).castSucc = 2 from rfl, show (3 : Fin 5).castSucc = 3 from rfl,
+      show (4 : Fin 5).castSucc = 4 from rfl]
+    exact ((((hgi 0).add (hgi 1)).add (hgi 2)).add (hgi 3)).add (hgi 4)
+  have hL2sq_int : IntervalIntegrable L2sq volume 0 T_rem := by
+    have hvi : ∀ i : Fin 6, IntervalIntegrable
+        (fun τ ↦ ‖W1p.value (w i (s + τ))‖ ^ 2) volume 0 T_rem := fun i ↦
+      ((hw_val_cont i).norm.pow 2).intervalIntegrable_of_Icc hT_rem.le
+    dsimp only [L2sq]
+    simp_rw [Fin.sum_univ_five, Fin.castSucc_zero, Fin.castSucc_one,
+      show (2 : Fin 5).castSucc = 2 from rfl, show (3 : Fin 5).castSucc = 3 from rfl,
+      show (4 : Fin 5).castSucc = 4 from rfl]
+    exact ((((hvi 0).add (hvi 1)).add (hvi 2)).add (hvi 3)).add (hvi 4)
+  have hgrad_bd : extDFCMin r * ∫ τ in (0 : ℝ)..T_rem, H1sq τ ≤
+      ∫ τ in (0 : ℝ)..T_rem, gradForm τ := by
+    rw [← intervalIntegral.integral_const_mul]
+    exact intervalIntegral.integral_mono_on hT_rem.le (hH1sq_int.const_mul _) hgradForm_int
+      fun τ _ ↦ (extdf_cmin_cmax_ineq r (fun i ↦ ‖W1p.gradient (w i.castSucc (s + τ))‖)).1
+  have hreact_int_le : ∫ τ in (0 : ℝ)..T_rem, reactForm τ ≤
+      (-extDFAlphaDiss r + extDFGammaDiss r / 2) * (∫ τ in (0 : ℝ)..T_rem, L2sq τ) +
+        (extDFGammaDiss r / 2) * ∫ τ in (0 : ℝ)..T_rem, H1sq τ := by
+    have hreact_ae : ∀ᵐ τ ∂volume.restrict (Ioo 0 T_rem), reactForm τ ≤
+        (-extDFAlphaDiss r + extDFGammaDiss r / 2) * L2sq τ +
+          (extDFGammaDiss r / 2) * H1sq τ := by
+      filter_upwards [hF_ae 0, hF_ae 1, hF_ae 2, hF_ae 3, hF_ae 4,
+        ae_restrict_mem measurableSet_Ioo] with τ h0 h1 h2 h3 h4 hτ_oo
+      have hτ_st : s + τ ∈ Icc 0 T := ⟨by linarith [hτ_oo.1], by linarith [hτ_oo.2]⟩
+      have hV_τ : extDFCMin r * (∑ i : Fin 5,
+          ‖W1p.value (u i.castSucc (s + τ) -
+            W1p.const (extDrugFreeEquilibrium r i.castSucc))‖ ^ 2) ≤ extDFTrapB r C_tri :=
+        (hV_bounds (s + τ) hτ_st.1).1.trans (hV_le (s + τ) hτ_st)
+      exact (extdf_reactForm_pointwise_le r hR0 hC_tri hTri (fun j ↦ u j (s + τ))
+        (fun i ↦ h_f i.castSucc τ) (hnn (s + τ) hτ_st.1 1)
+        (fun i ↦ match i with | 0 => h0 | 1 => h1 | 2 => h2 | 3 => h3 | 4 => h4)
+        hV_τ).trans_eq (by dsimp only [reactForm, L2sq, H1sq, w]; ring)
+    have hle : ∫ τ in (0 : ℝ)..T_rem, reactForm τ ≤ ∫ τ in (0 : ℝ)..T_rem,
+        ((-extDFAlphaDiss r + extDFGammaDiss r / 2) * L2sq τ +
+          (extDFGammaDiss r / 2) * H1sq τ) := by
+      rw [intervalIntegral.integral_of_le hT_rem.le, intervalIntegral.integral_of_le hT_rem.le,
+        integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+      exact integral_mono_ae
+        ((intervalIntegrable_iff_integrableOn_Ioo_of_le hT_rem.le).mp hreactForm_int)
+        ((intervalIntegrable_iff_integrableOn_Ioo_of_le hT_rem.le).mp
+          ((hL2sq_int.const_mul _).add (hH1sq_int.const_mul _))) hreact_ae
+    rwa [intervalIntegral.integral_add (hL2sq_int.const_mul _) (hH1sq_int.const_mul _),
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hle
+  have hcomb_diss : extDFV r u t - extDFV r u s ≤
+      -(extDFGammaDiss r / 2) * ∫ τ in (0 : ℝ)..T_rem, L2sq τ := by
+    have hd := r.d_pos
+    have hg1 : -2 * r.d * (∫ τ in (0 : ℝ)..T_rem, gradForm τ) ≤
+        -2 * r.d * extDFCMin r * ∫ τ in (0 : ℝ)..T_rem, H1sq τ := by
+      have hm := mul_le_mul_of_nonneg_left hgrad_bd (by positivity : 0 ≤ 2 * r.d); linarith
+    have hH1_term : (-2 * r.d * extDFCMin r + extDFGammaDiss r / 2) *
+        ∫ τ in (0 : ℝ)..T_rem, H1sq τ ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg
+        (by linarith [show extDFGammaDiss r ≤ 2 * r.d * extDFCMin r from min_le_right _ _])
+        (intervalIntegral.integral_nonneg hT_rem.le fun τ _ ↦ by dsimp only [H1sq]; positivity)
+    have hL2_term : (-extDFAlphaDiss r + extDFGammaDiss r / 2) * ∫ τ in (0 : ℝ)..T_rem, L2sq τ ≤
+        -(extDFGammaDiss r / 2) * ∫ τ in (0 : ℝ)..T_rem, L2sq τ :=
+      mul_le_mul_of_nonneg_right
+        (by linarith [show extDFGammaDiss r ≤ extDFAlphaDiss r from min_le_left _ _])
+        (intervalIntegral.integral_nonneg hT_rem.le fun τ _ ↦ by dsimp only [L2sq]; positivity)
+    linarith [hV_eq_diff, hg1, hreact_int_le, hH1_term, hL2_term]
+  have hV_int_le : ∫ τ in s..t, extDFV r u τ ≤
+      extDFCMax r * ∫ τ in (0 : ℝ)..T_rem, L2sq τ := by
+    have hshift : ∫ τ in s..t, extDFV r u τ =
+        ∫ τ in (0 : ℝ)..T_rem, extDFV r u (s + τ) := by
+      have := intervalIntegral.integral_comp_add_left (extDFV r u) s (a := 0) (b := T_rem)
+      simpa only [add_zero, hs_add] using this.symm
+    rw [hshift, ← intervalIntegral.integral_const_mul]
+    have hV_shift_int : IntervalIntegrable (fun τ ↦ extDFV r u (s + τ)) volume 0 T_rem :=
+      (hV_cont.comp (continuous_const.add continuous_id).continuousOn fun τ hτ ↦
+        mem_Ici.mpr (by change 0 ≤ s + τ; linarith [hτ.1])).intervalIntegrable_of_Icc hT_rem.le
+    exact intervalIntegral.integral_mono_on hT_rem.le hV_shift_int (hL2sq_int.const_mul _)
+      fun τ hτ ↦ (hV_bounds (s + τ) (by linarith [hτ.1])).2
+  have hm := mul_le_mul_of_nonneg_left hV_int_le hk_diss.le
+  have hkc : extDFKDiss r * extDFCMax r = extDFGammaDiss r / 2 := by
+    rw [extDFKDiss]; field_simp [hcmax.ne']
+  rw [← mul_assoc, hkc] at hm; linarith
 
 /-- **Section 7.2.1 (Lyapunov stability of `extDrugFreeEquilibrium`)**: whenever
 `extBasicReproductionNumber r < 1` on a smooth bounded 2D domain `𝒰`, `extDrugFreeEquilibrium r` is
-Lyapunov stable in `(L²(𝒰))^6` with respect to `(H²(𝒰))^6` non-negative perturbations. -/
+Lyapunov stable in `(L²(𝒰))^6` with respect to `(L²(𝒰))^6` perturbations of non-negative
+`(H²(𝒰))^6` initial data. -/
 theorem isLyapunovStableL2_extDrugFree_of_lt_one
     {𝒰 : Opens (EuclideanSpace ℝ (Fin 2))}
     (h𝒰 : IsSmoothBoundedDomain (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
@@ -321,126 +706,133 @@ theorem isLyapunovStableL2_extDrugFree_of_lt_one
     IsLyapunovStableL2 𝒰 h𝒰.isBounded 6 r.d (extSchrReaction r) (extDrugFreeEquilibrium r) := by
   let _ : IsFiniteMeasure (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))) :=
     isFiniteMeasure_restrict_of_isBounded h𝒰.isBounded
-  let μ := volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))
-  obtain ⟨α₁, α₂, α₃, κ, δ_S, hα₁, hα₂, hα₃, hκ, hδ_S, hlyap⟩ :=
-    exists_pos_extDrugFreeLyapunov_weights_of_lt_one r hR0
-  obtain ⟨C_H2, hC_H2, hSob⟩ := exists_ae_abs_le_of_wkp_two_dim2 h𝒰
-  let α_min : ℝ := min 1 (min α₁ (min α₂ α₃))
-  let α_max : ℝ := max 1 (max α₁ (max α₂ α₃))
-  have hα_min : 0 < α_min := lt_min zero_lt_one (lt_min hα₁ (lt_min hα₂ hα₃))
-  have hα_max : 0 < α_max := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
-  let K_unif : ℝ := r.Λ / extSchrMinDeathRate r + 6 * C_H2
-  have hK_unif : 0 ≤ K_unif := by have := extSchrMinDeathRate_pos r; positivity [r.Λ_pos]
-  let M_area : ℝ := ‖Lp.const 2 μ (1 : ℝ)‖
-  let A_inf : ℝ := (K_unif / α_min) * (4 * α_max * M_area)
-  have hA_inf : 0 ≤ A_inf := by positivity
-  let C_R : ℝ := r.γ₁ + r.γ₂ + r.γ₃ + r.γ₄
-  have hC_R : 0 ≤ C_R := by linarith [r.γ₁_pos, r.γ₂_pos, r.γ₃_pos, r.γ₄_pos]
-  let C_tot : ℝ := 1 + 4 * A_inf + (1 + r.η₁⁻¹ ^ 2 * (r.β * K_unif) ^ 2 * A_inf) +
-    (1 + r.η₄⁻¹ ^ 2 * C_R ^ 2 * A_inf)
-  have hC_tot : 0 < C_tot := by positivity
+  obtain ⟨C_tri, hC_tri, hTri⟩ := exists_trilinear_l2_w1p_dim2 h𝒰
+  obtain ⟨_, _, _, _, _, _, hcmin, hcmax, _, hγ⟩ := extdf_constants_pos r hR0
+  have hk_diss : 0 < extDFKDiss r := div_pos hγ (by positivity)
+  let C₅ : ℝ := Real.sqrt (5 * extDFCMax r / extDFCMin r)
+  have hC₅ : 0 < C₅ := Real.sqrt_pos.mpr (by positivity)
+  let C_g : ℝ := (r.γ₁ + r.γ₂ + r.γ₃ + r.γ₄) * C₅
+  have hC_g : 0 ≤ C_g := by
+    have := r.γ₁_pos; have := r.γ₂_pos; have := r.γ₃_pos; have := r.γ₄_pos; positivity
+  let C_R : ℝ := Real.sqrt (1 + r.η₄⁻¹ ^ 2 * C_g ^ 2)
+  let C_unif : ℝ := Real.sqrt (C₅ ^ 2 + C_R ^ 2)
+  have hC_unif : 0 < C_unif := Real.sqrt_pos.mpr (by positivity)
+  have htrap_pos : 0 < extDFTrapB r C_tri :=
+    mul_pos hcmin (pow_pos (div_pos hγ (by have hβ := r.β_pos; positivity)) 2)
+  let δ₀ : ℝ := Real.sqrt (extDFTrapB r C_tri / (5 * extDFCMax r))
+  have hδ₀ : 0 < δ₀ := Real.sqrt_pos.mpr (div_pos htrap_pos (by positivity))
   rw [isLyapunovStableL2_iff]
   intro ε hε
-  let δ : ℝ := min 1 (min (δ_S / C_H2) ((ε ^ 2 / 2) / C_tot))
-  have hδ : 0 < δ := lt_min zero_lt_one (lt_min (div_pos hδ_S hC_H2) (by positivity))
-  have hδ1 : δ ≤ 1 := min_le_left _ _
-  have hδ_S_le : C_H2 * δ ≤ δ_S :=
-    (le_div_iff₀' hC_H2).mp ((min_le_right _ _).trans (min_le_left _ _))
-  have hδ_eps : C_tot * δ ≤ ε ^ 2 / 2 :=
-    (le_div_iff₀' hC_tot).mp ((min_le_right _ _).trans (min_le_right _ _))
+  let δ : ℝ := min δ₀ (ε / (2 * C_unif))
+  have hδ : 0 < δ := lt_min hδ₀ (div_pos hε (by positivity))
+  have hδ_le : δ ≤ δ₀ := min_le_left _ _
   refine ⟨δ, hδ, fun ϑ₀ u hϑ₀ hdist hu t ht ↦ ?_⟩
-  obtain ⟨_, hl2_init, hpt_diff⟩ :=
-    initial_linfty_and_l2_of_h2EquilibriumDist_lt h𝒰 hC_H2 hSob hdist
-  have hl2_init' : ∀ i : Fin 6, ‖W1p.value (Wkp.firstOrder 1 (ϑ₀ i)) -
-      Lp.const 2 μ (extDrugFreeEquilibrium r i)‖ < δ := fun i ↦ by
-    simpa only [w1p_value_sub_const_eq] using hl2_init i
-  have hsum₀ := ext_sum_init_le_carrying r hC_H2.le hδ1 hpt_diff
-  have hinv := nonneg_and_sum_le_of_isGlobalStrongExtSCHRSolution r h𝒰
-    (by positivity : 0 ≤ 6 * C_H2) hϑ₀ hsum₀ (isGlobalStrongExtSCHRSolution_iff.mpr hu)
-  have hbds_unif : ∀ s : ℝ, 0 ≤ s →
-      (∀ i : Fin 6, 0 ≤ᵐ[μ] (W1p.value (u i s) : EuclideanSpace ℝ (Fin 2) → ℝ)) ∧
-      (∀ i : Fin 6, (W1p.value (u i s) : EuclideanSpace ℝ (Fin 2) → ℝ) ≤ᵐ[μ] fun _ ↦ K_unif) :=
-    fun s hs ↦ by
-      obtain ⟨hnn_s, hsum_s⟩ := hinv s hs
-      refine ⟨hnn_s, fun i ↦ ?_⟩
-      filter_upwards [ae_all_iff.mpr hnn_s, hsum_s] with x hx_nn hx_sum
-      simp only [Pi.zero_apply] at hx_nn
-      have h1 := Finset.single_le_sum (fun j _ ↦ hx_nn j) (Finset.mem_univ i)
-      have h2 : (6 * C_H2) * Real.exp (-extSchrMinDeathRate r * s) ≤ 6 * C_H2 :=
-        (mul_le_mul_of_nonneg_left (Real.exp_le_one_iff.mpr
-          (by nlinarith [extSchrMinDeathRate_pos r])) (by positivity)).trans_eq (mul_one _)
-      dsimp only [K_unif]
-      linarith [hx_sum]
+  have hl2_init := initial_l2_of_l2EquilibriumDist_lt h𝒰 hdist
+  obtain ⟨_, _, hM_inv⟩ := exists_sum_bound_of_isGlobalStrongExtSCHRSolution r h𝒰 hϑ₀
+    (isGlobalStrongExtSCHRSolution_iff.mpr hu)
+  have hnn : ∀ s : ℝ, 0 ≤ s → ∀ i : Fin 6,
+      0 ≤ᵐ[volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2)))]
+        (W1p.value (u i s) : EuclideanSpace ℝ (Fin 2) → ℝ) := fun s hs ↦ (hM_inv s hs).1
+  obtain ⟨hV_bd, hV_cont, hdiss_below⟩ :=
+    extdf_energy_dissipation h𝒰 r hR0 hC_tri hTri hu hnn
+  let w : Fin 6 → ℝ → W1p volume 𝒰 2 := fun i s ↦ u i s - W1p.const (extDrugFreeEquilibrium r i)
+  let w0 : Fin 6 → W1p volume 𝒰 2 :=
+    fun i ↦ Wkp.firstOrder 1 (ϑ₀ i) - W1p.const (extDrugFreeEquilibrium r i)
   have hu0_init : ∀ i : Fin 6, u i 0 = Wkp.firstOrder 1 (ϑ₀ i) := fun i ↦ by
     obtain ⟨_, _, _, _, hs⟩ := isGlobalStrongReactionDiffusionSolution_iff.mp hu 1 zero_lt_one
     exact ((isStrongReactionDiffusionSolution_iff.mp hs).1 i).2
-  have hS_le := ext_S_upper_bound_stay h𝒰 r hδ_S.le hδ_S_le hu (hpt_diff 0)
-    (fun s hs ↦ (hbds_unif s hs).1)
-  obtain ⟨hG_le, _⟩ := extLyapunov_functional_diss h𝒰 r hα₁ hα₂ hα₃ hκ hlyap hu le_rfl
-    (fun s hs ↦ (hbds_unif s hs).1) hS_le
-  have hG0_le := ext_G0_lyapunov_le r α₁ α₂ α₃ hu0_init (fun i ↦ (hl2_init' i).le)
-    (hbds_unif 0 le_rfl).1
-  have hmid_sq : ∀ s : ℝ, 0 ≤ s →
-      ‖W1p.value (u 1 s)‖ ^ 2 ≤ A_inf * δ ∧ ‖W1p.value (u 2 s)‖ ^ 2 ≤ A_inf * δ ∧
-      ‖W1p.value (u 3 s)‖ ^ 2 ≤ A_inf * δ ∧ ‖W1p.value (u 4 s)‖ ^ 2 ≤ A_inf * δ := fun s hs ↦ by
-    have h4 := w1p_value_norm_sq_le_of_lyapunov hα₁ hα₂ hα₃ hK_unif
-      ((hbds_unif s hs).1 1) ((hbds_unif s hs).1 2) ((hbds_unif s hs).1 3) ((hbds_unif s hs).1 4)
-      ((hbds_unif s hs).2 1) ((hbds_unif s hs).2 2) ((hbds_unif s hs).2 3) ((hbds_unif s hs).2 4)
-    have hGs_bd : (K_unif / α_min) *
-        ∫ x in ↑𝒰, W1p.value (u 1 s + α₁ • u 2 s + α₂ • u 3 s + α₃ • u 4 s) x ≤ A_inf * δ := by
-      calc (K_unif / α_min) *
-            ∫ x in ↑𝒰, W1p.value (u 1 s + α₁ • u 2 s + α₂ • u 3 s + α₃ • u 4 s) x
-          ≤ (K_unif / α_min) * (4 * α_max * M_area * δ) :=
-            mul_le_mul_of_nonneg_left ((hG_le s hs).trans hG0_le) (div_nonneg hK_unif hα_min.le)
-        _ = A_inf * δ := by dsimp only [A_inf]; ring
-    exact ⟨h4.1.trans hGs_bd, h4.2.1.trans hGs_bd, h4.2.2.1.trans hGs_bd, h4.2.2.2.trans hGs_bd⟩
-  have hS_t : ‖W1p.value (u 0 t) - Lp.const 2 μ (r.Λ / r.η₁)‖ ^ 2 ≤
-      (1 + r.η₁⁻¹ ^ 2 * (r.β * K_unif) ^ 2 * A_inf) * δ := by
-    let w0₀ : W1p volume 𝒰 2 := Wkp.firstOrder 1 (ϑ₀ 0) - W1p.const (r.Λ / r.η₁)
-    have hw0₀ : ‖W1p.value w0₀‖ ≤ δ := by
-      simpa only [w0₀, extDrugFreeEquilibrium_zero] using (hl2_init 0).le
-    have hbd := damped_parabolic_l2_exp_bd (M := (r.β * K_unif) ^ 2 * A_inf)
-      r.d_pos r.η₁_pos (mul_nonneg (sq_nonneg _) hA_inf) hδ.le hδ1 hw0₀
-      (fun T hT ↦ (dampedS_linear_sol h𝒰 r hK_unif hu
-        (fun s hs ↦ ⟨(hbds_unif s hs).1 0, (hbds_unif s hs).2 0⟩) hT).2)
-      (fun T hT ↦ (dampedS_linear_sol h𝒰 r hK_unif hu
-        (fun s hs ↦ ⟨(hbds_unif s hs).1 0, (hbds_unif s hs).2 0⟩) hT).1)
-      (fun s hs ↦ by
-        have hn := pow_le_pow_left₀ (norm_nonneg _) (norm_extDampedSForcing_le r hK_unif u s) 2
-        rw [mul_pow] at hn
-        exact le_trans hn ((mul_le_mul_of_nonneg_left (hmid_sq s hs).1 (sq_nonneg _)).trans_eq
-          (mul_assoc _ _ _).symm)) ht
-    rw [w1p_value_sub_const_eq, ← mul_assoc (r.η₁⁻¹ ^ 2)] at hbd
-    exact hbd
-  have hR_t : ‖W1p.value (u 5 t)‖ ^ 2 ≤ (1 + r.η₄⁻¹ ^ 2 * C_R ^ 2 * A_inf) * δ := by
-    have hw0₅ : ‖W1p.value (Wkp.firstOrder 1 (ϑ₀ 5))‖ ≤ δ := by
-      simpa only [w1p_value_sub_const_eq, extDrugFreeEquilibrium_five, lp_const_zero_eq,
-        sub_zero] using (hl2_init 5).le
-    have hbd := damped_parabolic_l2_exp_bd (M := C_R ^ 2 * A_inf)
-      r.d_pos r.η₄_pos (mul_nonneg (sq_nonneg _) hA_inf) hδ.le hδ1 hw0₅
-      (fun T hT ↦ (dampedR_linear_sol h𝒰 r hu hT).2)
-      (fun T hT ↦ (dampedR_linear_sol h𝒰 r hu hT).1)
-      (fun s hs ↦ by
-        have h := extDampedRForcing_sq_le r u (mul_nonneg hA_inf hδ.le) (hmid_sq s hs)
-        exact h.trans_eq (by dsimp only [C_R]; ring)) ht
-    rwa [← mul_assoc (r.η₄⁻¹ ^ 2)] at hbd
-  have hmid_t := hmid_sq t ht
-  have hsum_sq : ∑ i : Fin 6, ‖W1p.value (u i t) -
-      Lp.const 2 (volume.restrict (𝒰 : Set (EuclideanSpace ℝ (Fin 2))))
-        (extDrugFreeEquilibrium r i)‖ ^ 2 < ε ^ 2 := by
-    simp_rw [Fin.sum_univ_six, extDrugFreeEquilibrium_zero, extDrugFreeEquilibrium_one,
-      extDrugFreeEquilibrium_two, extDrugFreeEquilibrium_three, extDrugFreeEquilibrium_four,
-      extDrugFreeEquilibrium_five]
-    simp_rw [lp_const_zero_eq, sub_zero]
-    have hsum_bd : ‖W1p.value (u 0 t) - Lp.const 2 μ (r.Λ / r.η₁)‖ ^ 2 +
-        ‖W1p.value (u 1 t)‖ ^ 2 + ‖W1p.value (u 2 t)‖ ^ 2 + ‖W1p.value (u 3 t)‖ ^ 2 +
-        ‖W1p.value (u 4 t)‖ ^ 2 + ‖W1p.value (u 5 t)‖ ^ 2 ≤ C_tot * δ := by
-      dsimp only [C_tot]
-      linarith [hS_t, hR_t, hmid_t.1, hmid_t.2.1, hmid_t.2.2.1, hmid_t.2.2.2, hδ.le]
-    have hhalf : ε ^ 2 / 2 < ε ^ 2 := half_lt_self (sq_pos_of_pos hε)
-    linarith
-  rw [l2EquilibriumDist_def]
-  exact (Real.sqrt_lt' hε).mpr hsum_sq
+  have hV0_lt : extDFV r u 0 < 5 * extDFCMax r * δ ^ 2 := by
+    have hsq (i : Fin 5) : ‖W1p.value (w i.castSucc 0)‖ ^ 2 < δ ^ 2 := by
+      have hw_eq0 : w i.castSucc 0 = w0 i.castSucc := by
+        dsimp only [w, w0]; rw [hu0_init i.castSucc]
+      rw [hw_eq0]
+      exact pow_lt_pow_left₀ (hl2_init i.castSucc) (norm_nonneg _) two_ne_zero
+    have hsum : ∑ i : Fin 5, ‖W1p.value (w i.castSucc 0)‖ ^ 2 < 5 * δ ^ 2 := by
+      rw [Fin.sum_univ_five]; linarith [hsq 0, hsq 1, hsq 2, hsq 3, hsq 4]
+    exact (hV_bd 0 le_rfl).2.trans_lt ((mul_lt_mul_of_pos_left hsum hcmax).trans_eq (by ring))
+  have hV0_lt_B : extDFV r u 0 < extDFTrapB r C_tri := by
+    have h1 := pow_le_pow_left₀ hδ.le hδ_le 2
+    rw [Real.sq_sqrt (div_pos htrap_pos (by positivity)).le] at h1
+    linarith [(le_div_iff₀' (by positivity : 0 < 5 * extDFCMax r)).mp h1]
+  obtain ⟨_, hV_le_V0, _⟩ := forall_lt_of_dissipative_below hk_diss hV0_lt_B
+    (fun s hs ↦ le_trans (mul_nonneg hcmin.le (by positivity)) (hV_bd s hs).1)
+    hV_cont hdiss_below
+  have h5_unif (s : ℝ) (hs : 0 ≤ s) :
+      ∑ i : Fin 5, ‖W1p.value (w i.castSucc s)‖ ^ 2 ≤ C₅ ^ 2 * δ ^ 2 :=
+    ((le_div_iff₀' hcmin).mpr ((hV_bd s hs).1.trans ((hV_le_V0 s hs).trans hV0_lt.le))).trans_eq
+      (by rw [Real.sq_sqrt (by positivity)]; ring)
+  have hi_unif (i : Fin 5) (s : ℝ) (hs : 0 ≤ s) : ‖W1p.value (w i.castSucc s)‖ ≤ C₅ * δ := by
+    rw [← Real.sqrt_sq (norm_nonneg _), ← Real.sqrt_sq (mul_nonneg hC₅.le hδ.le)]
+    exact Real.sqrt_le_sqrt ((Finset.single_le_sum (f := fun j : Fin 5 ↦
+      ‖W1p.value (w j.castSucc s)‖ ^ 2) (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i)).trans
+      ((h5_unif s hs).trans_eq (by ring)))
+  have hwi_eq (i : Fin 5) (hi : extDrugFreeEquilibrium r i.castSucc = 0) (s : ℝ) :
+      w i.castSucc s = u i.castSucc s := by
+    dsimp only [w]; rw [hi, w1p_const_zero_eq, sub_zero]
+  have hgR_bd (s : ℝ) (hs : 0 ≤ s) : ‖extDampedRForcing r u s‖ ≤ C_g * δ := by
+    have h1 := hi_unif 1 s hs; have h2 := hi_unif 2 s hs
+    have h3 := hi_unif 3 s hs; have h4 := hi_unif 4 s hs
+    rw [hwi_eq 1 (extDrugFreeEquilibrium_one r) s] at h1
+    rw [hwi_eq 2 (extDrugFreeEquilibrium_two r) s] at h2
+    rw [hwi_eq 3 (extDrugFreeEquilibrium_three r) s] at h3
+    rw [hwi_eq 4 (extDrugFreeEquilibrium_four r) s] at h4
+    exact (norm_extDampedRForcing_le r u s).trans ((add_le_add (add_le_add (add_le_add
+      (mul_le_mul_of_nonneg_left h1 r.γ₁_pos.le) (mul_le_mul_of_nonneg_left h3 r.γ₂_pos.le))
+      (mul_le_mul_of_nonneg_left h2 r.γ₃_pos.le))
+      (mul_le_mul_of_nonneg_left h4 r.γ₄_pos.le)).trans_eq (by dsimp only [C_g]; ring))
+  have hgR_tend : Tendsto (fun s ↦ ‖extDampedRForcing r u s‖) atTop (𝓝 0) := by
+    have hga := extDrugFree_global_attractivity h𝒰 r hR0 ϑ₀ u hϑ₀ hu
+    have hcomp_tend : ∀ i : Fin 6, extDrugFreeEquilibrium r i = 0 →
+        Tendsto (fun s ↦ ‖W1p.value (u i s)‖) atTop (𝓝 0) := fun i hi ↦ by
+      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hga
+        (.of_forall fun _ ↦ norm_nonneg _) (.of_forall fun s ↦ ?_)
+      rw [← Real.sqrt_sq (norm_nonneg _), l2EquilibriumDist_def]
+      refine Real.sqrt_le_sqrt ?_
+      have hsub : W1p.value (u i s) =
+          W1p.value (u i s) - Lp.const 2 _ (extDrugFreeEquilibrium r i) := by
+        rw [hi, lp_const_zero_eq, sub_zero]
+      rw [hsub]
+      exact Finset.single_le_sum (f := fun j : Fin 6 ↦
+        ‖W1p.value (u j s) - Lp.const 2 _ (extDrugFreeEquilibrium r j)‖ ^ 2)
+        (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i)
+    have hsum : Tendsto (fun s ↦ r.γ₁ * ‖W1p.value (u 1 s)‖ + r.γ₂ * ‖W1p.value (u 3 s)‖ +
+        r.γ₃ * ‖W1p.value (u 2 s)‖ + r.γ₄ * ‖W1p.value (u 4 s)‖) atTop (𝓝 0) := by
+      simpa using ((((hcomp_tend 1 (extDrugFreeEquilibrium_one r)).const_mul r.γ₁).add
+        ((hcomp_tend 3 (extDrugFreeEquilibrium_three r)).const_mul r.γ₂)).add
+        ((hcomp_tend 2 (extDrugFreeEquilibrium_two r)).const_mul r.γ₃)).add
+        ((hcomp_tend 4 (extDrugFreeEquilibrium_four r)).const_mul r.γ₄)
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hsum
+      (.of_forall fun _ ↦ norm_nonneg _) (.of_forall fun s ↦ norm_extDampedRForcing_le r u s)
+  obtain ⟨hw5_bd, _⟩ := damped_parabolic_uniform_bound_and_tendsto r.d_pos r.η₄_pos
+    (mul_nonneg hC_g hδ.le) (fun b hb ↦ (dampedR_linear_sol h𝒰 r hu hb).2)
+    (fun b hb ↦ (dampedR_linear_sol h𝒰 r hu hb).1) hgR_bd hgR_tend
+  have h5sq : ‖W1p.value (w 5 t)‖ ^ 2 ≤ C_R ^ 2 * δ ^ 2 := by
+    have hw05 : ‖W1p.value (Wkp.firstOrder 1 (ϑ₀ 5))‖ < δ := by
+      simpa only [w0, extDrugFreeEquilibrium_five, w1p_const_zero_eq, sub_zero] using hl2_init 5
+    have hCR_sq : C_R ^ 2 = 1 + r.η₄⁻¹ ^ 2 * C_g ^ 2 := Real.sq_sqrt (by positivity)
+    have hw5_eq : w 5 t = u 5 t := by
+      dsimp only [w]; rw [extDrugFreeEquilibrium_five, w1p_const_zero_eq, sub_zero]
+    rw [hw5_eq]
+    exact (hw5_bd t ht).trans (by
+      rw [mul_pow, hCR_sq]; nlinarith [pow_le_pow_left₀ (norm_nonneg _) hw05.le 2])
+  have hdist_le : l2EquilibriumDist 𝒰 h𝒰.isBounded 6 (fun i ↦ W1p.value (u i t))
+      (extDrugFreeEquilibrium r) ≤ C_unif * δ := by
+    rw [l2EquilibriumDist_def, Fin.sum_univ_six]
+    have hsq_sum : ∑ i : Fin 6, ‖W1p.value (u i t) -
+        Lp.const 2 _ (extDrugFreeEquilibrium r i)‖ ^ 2 =
+        (∑ i : Fin 5, ‖W1p.value (w i.castSucc t)‖ ^ 2) + ‖W1p.value (w 5 t)‖ ^ 2 := by
+      rw [Fin.sum_univ_six, Fin.sum_univ_five]
+      simp only [Fin.castSucc_zero, Fin.castSucc_one, show (2 : Fin 5).castSucc = 2 from rfl,
+        show (3 : Fin 5).castSucc = 3 from rfl, show (4 : Fin 5).castSucc = 4 from rfl]
+      simp_rw [w, w1p_value_sub_const_eq]
+    rw [Fin.sum_univ_six] at hsq_sum
+    have hCu_sq : C_unif ^ 2 = C₅ ^ 2 + C_R ^ 2 := Real.sq_sqrt (by positivity)
+    rw [hsq_sum]
+    exact (Real.sqrt_le_sqrt (by rw [mul_pow, hCu_sq]; linarith [h5_unif t ht])).trans_eq
+      (Real.sqrt_sq (mul_nonneg hC_unif.le hδ.le))
+  have hC_eps : C_unif * δ ≤ ε / 2 := (mul_le_mul_of_nonneg_left (min_le_right _ _)
+    hC_unif.le).trans_eq (by field_simp [hC_unif.ne'])
+  linarith
 
 /-- **Section 7.2.1 (Local asymptotic stability of `extDrugFreeEquilibrium`)**: whenever
 `extBasicReproductionNumber r < 1` on a smooth bounded 2D domain `𝒰`, `extDrugFreeEquilibrium r` is

@@ -11,8 +11,9 @@ module
 -/
 
 public import PaperLib.RingTheory.Poisson.Module.Basic
-public import Papers.arxiv_2411_03046.Defs
-public import TauCeti.Algebra.TensorProduct.Module
+
+import Papers.arxiv_2411_03046.Defs
+import TauCeti.Algebra.TensorProduct.Module
 
 /-!
 # Modules over Weighted and Modified Differential Poisson Algebras: Core Definitions
@@ -44,7 +45,7 @@ standard Lean axioms:
 ## Source correspondence
 
 From `main.tex` (`arXiv:2411.03046v1`):
-- Section 2.2 (`main.tex:1159-1197`): `\label{defi:diff-Poimodule}`,
+- Section 2.2 (`main.tex:1159-1197`): Definition 2.12 (left and right `λ`-DP / `λ`-mDP modules),
   submodule, simplicity, and module homomorphism definitions.
 - Section 2.2 (`main.tex:1211-1249`): underlying carrier operations for tensor-product and
   quotient `λ`-DP / `λ`-mDP modules.

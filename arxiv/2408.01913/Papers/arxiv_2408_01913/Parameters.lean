@@ -10,7 +10,7 @@ import Papers.arxiv_2408_01913.SobolevNorm
 # Induction Parameters and Exponent-Comparison Toolkit
 
 This module formalizes the multi-scale induction parameter sequences `δ_s` and `N_s` of
-`arXiv:2408.01913v1`, together with a unified exponent-comparison toolkit establishing all
+`arXiv:2408.01913v2`, together with a unified exponent-comparison toolkit establishing all
 scale and resonance inequalities used across the base step, induction step, localization,
 integrated density of states, and absence of eigenvalues.
 
@@ -44,11 +44,11 @@ Formalizes the induction parameters `\eqref{indpa}` (Section 2 and Section 4.1) 
 inequalities used throughout Sections 4–8 (including lines 898, 916, 1032, 1408, 1707, 1810, 1834,
 1896, 1971, 2014, 2113, 2151, 2156, 2261, 2522, 2569, 2644, 2669, 2719, 2724, 2804, 2845, 3015,
 3047, 3122, 3127) of Yunfeng Shi and Li Wen, *Green's function estimates for quasi-periodic
-operators on $\mathbb{Z}^d$ with power-law long-range hopping* (`arXiv:2408.01913v1`).
+operators on $\mathbb{Z}^d$ with power-law long-range hopping* (`arXiv:2408.01913v2`).
 
 ## Formalization notes
 
-In `ShiWen-manuscript.tex` (`arXiv:2408.01913v1`), lines 2719/2724 (`-α₁ + 2 d`) and lines
+In `ShiWen-manuscript.tex` (`arXiv:2408.01913v2`), lines 2719/2724 (`-α₁ + 2 d`) and lines
 3122/3127 (`-α₁ + d`, Theorem `\ref{aps}`) assert the intermediate decay bound
 `(N_s^{29})^{-α₁ + 2d} ζ_s^{α₁} δ_s^{-14/3} < δ_s^{α₁ / 36}` (resp. `-α₁ + d`, used solely to
 conclude convergence to `0` as `s → ∞`). Because `N_s ≈ (γ / δ_s)^{1 / (900 τ)}` carries a
@@ -1125,7 +1125,7 @@ theorem loc_decay_bound {d : ℕ} {τ γ α₁ C : ℝ} (hτ : (d : ℝ) < τ) (
   rw [show 2 * (d : ℝ) = 58 * (d : ℝ) / 29 by ring]; exact hs
 
 /-- Counterexample showing that the intermediate decay bound `δ_{s+1}^{α₁ / 36}` written in
-`ShiWen-manuscript.tex` (`arXiv:2408.01913v1`) lines 2719/2724 (`-α₁ + 2 d`) and 3122/3127
+`ShiWen-manuscript.tex` (`arXiv:2408.01913v2`) lines 2719/2724 (`-α₁ + 2 d`) and 3122/3127
 (`-α₁ + d`, Theorem `\ref{aps}`) fails strictly as an upper bound for all `s : ℕ` whenever
 `ε₀ > 0` is sufficiently small, for any `1 ≤ d`, `1 ≤ τ`, `2200 * τ < α₁`, `0 < γ`, and `0 < C`
 (because `24 / (900 * τ) ≤ 24 / 900 = 2 / 75 < 1 / 36`). -/

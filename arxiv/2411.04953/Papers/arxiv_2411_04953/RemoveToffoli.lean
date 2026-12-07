@@ -18,7 +18,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Light-Cone Locality and Case-2 Refutation of Branch 1 (`|S_n| ≥ Ω(2^n)`)
+# Light-Cone Locality and Refutation of Branch 1 (`|S_n| ≥ Ω(2^n)`)
 
 This module proves that on the full even-Hamming-weight family `S_m = ℰ_m` (`|ℰ_m| = 2^{m-1}`),
 every `U_{ℰ_m}` phase gate decomposes into a depth-`0` layer of single-qubit gates, and uses
@@ -32,7 +32,7 @@ Corollary `main.tex:440-442` (`main.tex:109, 413, 426`).
 ## Main results
 
 * `exists_qnc_eq_of_evenWeightFamily`: depth-preserving elimination of `U_{ℰ_m}` gates.
-* `disproof_branch1_parity`, `disproof_branch1_nekomata`: Case-2 refutations of Branch 1 for
+* `disproof_branch1_parity`, `disproof_branch1_nekomata`: refutations of Branch 1 for
   approximate `Parity_n` (`2^d < n → 1/2 ≤ ε`) and approximate `n`-nekomata (`4^d < n → 1/2 ≤ ε`).
 * `branch1_and_subs_standing_hypotheses_nonvacuous`: joint non-vacuity witness.
 -/
@@ -952,7 +952,7 @@ private theorem conj_diag_eq_sum {N : ℕ} (C : LayeredCircuit N) (P : (Fin N �
   rw [Finset.sum_congr rfl fun z _ => hterm z, Finset.sum_ite, Finset.sum_const_zero, add_zero,
     Complex.ofReal_sum]
 
-/-- **Case-2 Refutation of Branch 1 for Parity (`main.tex:109, 413, 426, 440-442`)**:
+/-- **Refutation of Branch 1 for Parity (`main.tex:109, 413, 426, 440-442`)**:
 for `S_m = ℰ_m` (the full even-weight set, `|ℰ_m| = 2^{m-1}`), any depth-`d` `QNC_{{ℰ_m}}` circuit
 on `n + a` qubits with `2 ^ d < n` fails to approximate `Parity_n` on any fixed output wire `out`
 with error `< 1 / 2`. -/
@@ -1051,7 +1051,7 @@ theorem disproof_branch1_parity {n a : ℕ} (C : LayeredCircuit (n + a))
   have habs1 := abs_le.mp h1
   linarith
 
-/-- **Case-2 Refutation of Branch 1 for Nekomata (`main.tex:109, 413, 426, 440-442`)**:
+/-- **Refutation of Branch 1 for Nekomata (`main.tex:109, 413, 426, 440-442`)**:
 on the full even-weight family `S_m = ℰ_m` (`|ℰ_m| = 2^{m-1} = Ω(2^m)`), any depth-`d`
 `QNC_{{ℰ_m}}` circuit on `n + a` qubits with `4 ^ d < n` cannot prepare an `ε`-approximate
 `n`-nekomata for any `ε < 1 / 2` (under arbitrary qubit ordering `σ`). -/
@@ -1300,7 +1300,7 @@ theorem disproof_branch1_nekomata {n a : ℕ} (C : LayeredCircuit (n + a))
     linarith
   linarith
 
-/-- **Case-2 Literal Negation of Corollary 23 Branch 1 (`main.tex:109, 413, 426, 440-442`)**:
+/-- **Literal Negation of Corollary 23 Branch 1 (`main.tex:109, 413, 426, 440-442`)**:
 for the parity-restricted family `S_m = evenWeightSet m` (`|S_m| = 2^{m-1} ≥ (1/2) 2^m`), there
 is no constant depth `d` such that every `n ≥ 1` admits a depth-`≤ d` `QNC_{{ℰ_m}}` circuit
 preparing an `ε`-approximate `n`-nekomata with `ε < 1 / 2`. -/
@@ -1315,7 +1315,7 @@ theorem not_branch1_nekomata_const_depth :
     Nat.lt_succ_of_le (Nat.pow_le_pow_right (by norm_num) hd)
   linarith [disproof_branch1_nekomata C hOver hdepth hNek]
 
-/-- **Case-2 Literal Negation of Branch 1 Parity (`main.tex:109, 413, 426`)**:
+/-- **Literal Negation of Branch 1 Parity (`main.tex:109, 413, 426`)**:
 for `S_m = evenWeightSet m`, no constant depth `d` suffices for `QNC_{{ℰ_m}}` circuits to
 approximate `Parity_n` with error `< 1 / 2` for all `n ≥ 1`. -/
 theorem not_branch1_parity_const_depth :

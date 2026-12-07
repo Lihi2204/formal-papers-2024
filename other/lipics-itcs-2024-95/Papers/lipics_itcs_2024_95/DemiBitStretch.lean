@@ -335,16 +335,14 @@ noncomputable def demiStretch (b : PolyCircuitGenerator) (hb : ∀ n, b.outLen n
 @[simp] theorem demiStretch_outLen (b : PolyCircuitGenerator) (hb : ∀ n, b.outLen n = n + 1)
     (c : ℝ) (hc0 : 0 < c) (hc1 : c < 1) (N : ℕ) :
     (demiStretch b hb c hc0 hc1).outLen N = N + stretchBlockCount c N := by
-  unfold demiStretch
-  rfl
+  cases b; unfold demiStretch; rfl
 
 theorem demiStretch_eval (b : PolyCircuitGenerator) (hb : ∀ n, b.outLen n = n + 1)
     (c : ℝ) (hc0 : 0 < c) (hc1 : c < 1) (N : ℕ) (x : BitString N) :
     (demiStretch b hb c hc0 hc1).eval N x =
       demiStretchEval (fun n y => b.eval n y ∘ Fin.cast (hb n).symm) c N x ∘
         Fin.cast (demiStretch_outLen b hb c hc0 hc1 N) := by
-  unfold demiStretch
-  rfl
+  cases b; unfold demiStretch; rfl
 
 /-! ### Core finite-length hybrid reduction -/
 

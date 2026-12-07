@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Charlene Kalle, Fanni Sélley, Jörg
+   Adapted (AI-generated Lean 4 formalization) from: Charlene Kalle, Fanni M. Sélley, Jörg M.
    Thuswaldner, "A finiteness condition for complex continued fraction algorithms",
-   arXiv:2406.18689, https://arxiv.org/abs/2406.18689, DOI: https://doi.org/10.1090/proc/17380.
+   arXiv:2406.18689v2, https://arxiv.org/abs/2406.18689, DOI: https://doi.org/10.1090/proc/17380.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,24 +16,23 @@ public import Papers.arxiv_2406_18689.Basic
 /-!
 # Boundary Orbit, Integer Recurrence, and Radius Formula
 
-Formalization of the first half of Section 5 of C. Kalle, F. M. Sélley, and
+Formalization of the first half of Section 4 of C. Kalle, F. M. Sélley, and
 J. M. Thuswaldner, *A finiteness condition for complex continued fraction algorithms*
-(`arXiv:2406.18689`):
+(`arXiv:2406.18689v2`):
 
-1. **Initial boundary line collection $\mathcal{G}_0$ (`\eqref{q:boundaryU2}`)**:
+1. **Initial boundary line collection $\mathcal{G}_0$ (Section 4)**:
    `initialBoundaryCircles p q r s` consisting of the four lines
-   $M(0, -si, 2(r - s))$, $M(0, -si, 2r)$, $M(0, q, 2(p - q))$, and $M(0, q, 2p)$, covering
-   $\partial U_{\boldsymbol{\alpha}}$ for $\boldsymbol{\alpha} = (p/q, r/s)$.
-2. **Boundary orbit finiteness criterion**:
+   $M(0, si, 2(r - s))$, $M(0, si, 2r)$, $M(0, q, 2(p - q))$, and $M(0, q, 2p)$, covering
+   $\partial U_{\boldsymbol{\alpha}}$ for $\boldsymbol{\alpha} = (p/q, r/s)$ (repairing the sign
+   typo $-si \mapsto si$ in the horizontal lines).
+2. **Boundary orbit finiteness criterion (Lemma 4.1)**:
    `exists_isFinitePartition_of_orbit_subset`.
-3. **Orbit generalized circle chains $\mathcal{U}$ (`\eqref{eq:SU}`)**:
+3. **Orbit generalized circle chains $\mathcal{U}$ (Equation (10))**:
    `orbitSetSeq`, `IsValidOrbitChain`, `IsOrbitGenCircle`, and the orbit inclusion
    `orbitFrontier_subset_iUnion_isOrbitGenCircle`.
-4. **Integer recurrence (`\eqref{q:rec}`) and radius formula
-   (`\eqref{q:B0}`, `\eqref{q:rhon}`)**:
+4. **Integer recurrence (Equation (11)) and radius formula (Equations (12)–(13))**:
    `orbitRecStep`, `orbitCoeffPrevA`, `orbitCoeffA`, `orbitCoeffB`,
-   `orbitSetSeq_subset_genCircleM`, `orbitSetSeq_eq_genCircleM_of_ne_zero`,
-   `orbitCoeff_discriminant`, and `orbitRadius_sq_eq`.
+   `orbitSetSeq_subset_genCircleM`, `orbitCoeff_discriminant`, and `orbitRadius_sq_eq`.
 
 ## Main declarations
 
@@ -51,33 +50,35 @@ J. M. Thuswaldner, *A finiteness condition for complex continued fraction algori
 
 ## Source correspondence
 
-- `alphahurwitz_markov.tex`, Section 5:
-  - `\eqref{q:boundaryU2}`: `initialBoundaryCircles`,
+- `alphahurwitz_markov_arxiv_20241210.tex` (`arXiv:2406.18689v2`), Section 4:
+  - Definition of $\mathcal{G}_0$: `initialBoundaryCircles`,
     `frontier_alphaSquare_subset_initialBoundaryCircles`.
-  - `\label{lem:Tfin}`: `exists_isFinitePartition_of_orbit_subset`.
-  - `\eqref{eq:SU}`: `orbitSetSeq`, `IsValidOrbitChain`, `IsOrbitGenCircle`,
+  - Lemma 4.1: `exists_isFinitePartition_of_orbit_subset`.
+  - Equation (10): `orbitSetSeq`, `IsValidOrbitChain`, `IsOrbitGenCircle`,
     `orbitFrontier_subset_iUnion_isOrbitGenCircle`.
-  - `\eqref{q:rec}`, `\label{l:recursive}`: `orbitRecStep`, `orbitSetSeq_subset_genCircleM`,
-    `orbitSetSeq_eq_genCircleM_of_ne_zero`.
-  - `\eqref{q:B0}`, `\eqref{q:rhon}`, `\label{l:radius}`: `orbitCoeff_discriminant`,
-    `orbitRadius_sq_eq`.
+  - Equation (11), Lemma 4.2: `orbitRecStep`, `orbitSetSeq_subset_genCircleM`.
+  - Equations (12)–(13), Lemma 4.3: `orbitCoeff_discriminant`, `orbitRadius_sq_eq`.
 
 ## Formalization Notes
 
-None in this module (see `README.md#formalization-notes` for `\label{lem:D}`).
+- `initialBoundaryCircles` uses `b = si` (matching $\mathrm{Im}\, z = r/s - 1$ and
+  $\mathrm{Im}\, z = r/s$) rather than the sign typo `-si` in Section 4 of the preprint.
+- `orbitSetSeq_subset_genCircleM` states inclusion `⊆` (with finite complement due to removing `0`
+  before complex inversion). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_18689
 
 open AlphaHurwitzContFract Complex MeasureTheory Set
 
-/-! ### Initial boundary line collection $\mathcal{G}_0$ (`\eqref{q:boundaryU2}`) -/
+/-! ### Initial boundary line collection $\mathcal{G}_0$ (Section 4) -/
 
-/-- The four initial lines $\mathcal{G}_0 = \{M(0, -si, 2(r-s)), M(0, -si, 2r),
-M(0, q, 2(p-q)), M(0, q, 2p)\}$ carrying $\partial U_{(p/q, r/s)}$ (`\eqref{q:boundaryU2}`). -/
-noncomputable def initialBoundaryCircles (p q r s : ℕ) : Finset (Set ℂ) :=
+/-- The four initial lines $\mathcal{G}_0 = \{M(0, si, 2(r-s)), M(0, si, 2r),
+M(0, q, 2(p-q)), M(0, q, 2p)\}$ carrying $\partial U_{(p/q, r/s)}$ (Section 4, with sign
+typo `-si` corrected to `si`). -/
+@[expose] noncomputable def initialBoundaryCircles (p q r s : ℕ) : Finset (Set ℂ) :=
   {genCircleM 0 ((s : ℂ) * Complex.I) (2 * ((r : ℝ) - s)),
    genCircleM 0 ((s : ℂ) * Complex.I) (2 * (r : ℝ)),
    genCircleM 0 (q : ℂ) (2 * ((p : ℝ) - q)),
@@ -113,7 +114,7 @@ theorem isGeneralizedCircle_of_mem_initialBoundaryCircles {p q r s : ℕ} (hq : 
     exact sq_pos_of_pos hq_pos
 
 /-- The boundary $\partial U_{(p/q, r/s)}$ is contained in the union of the four initial lines
-$\mathcal{G}_0$ (`\eqref{q:boundaryU2}`). -/
+$\mathcal{G}_0$ (Section 4). -/
 theorem frontier_alphaSquare_subset_initialBoundaryCircles {p q r s : ℕ} (hq : q ≠ 0) (hs : s ≠ 0) :
     frontier (alphaSquare ((p : ℝ) / q, (r : ℝ) / s)) ⊆
       ⋃ G ∈ initialBoundaryCircles p q r s, G := by
@@ -147,7 +148,7 @@ theorem frontier_alphaSquare_subset_initialBoundaryCircles {p q r s : ℕ} (hq :
 
 /-! ### Generalized-circle boundary finiteness criterion -/
 
-/-- **Lemma**: if the forward orbit
+/-- **Lemma 4.1**: if the forward orbit
 $S = \bigcup_{j=0}^\infty T_{\boldsymbol{\alpha}}^j(\partial U_{\boldsymbol{\alpha}})$ is
 contained in a finite union of generalized circles, then $T_{\boldsymbol{\alpha}}$ admits a finite
 partition. -/
@@ -159,12 +160,12 @@ theorem exists_isFinitePartition_of_orbit_subset {α : ℝ × ℝ} {ℱ : Finset
     AlphaHurwitzContFract.exists_isFinitePartition_of_orbit_frontier_subset hℱ hsub
   exact ⟨Ps, hPs⟩
 
-/-! ### Integer recurrence (`\eqref{q:rec}`) and radius -/
+/-! ### Integer recurrence (Equation (11)) and radius -/
 
-/-- The integer/Gaussian-integer recurrence `\eqref{q:rec}` returning the triple
+/-- The integer/Gaussian-integer recurrence (Equation (11)) returning the triple
 $(A_{n-1}, A_n, B_n) \in \mathbb{Z} \times \mathbb{Z} \times \mathbb{Z}[i]$ from initial data
 $A_{-1} = 0$, $A_0 \in \mathbb{Z}$, $B_0 \in \mathbb{Z}[i]$, and digits $(z_n)_{n \ge 0}$. -/
-def orbitRecStep (A₀ : ℤ) (B₀ : GaussianInt) (zs : ℕ → GaussianInt) :
+@[expose] def orbitRecStep (A₀ : ℤ) (B₀ : GaussianInt) (zs : ℕ → GaussianInt) :
     ℕ → ℤ × ℤ × GaussianInt
   | 0 => (0, A₀, B₀)
   | n + 1 =>
@@ -180,19 +181,20 @@ theorem orbitRecStep_succ (A₀ : ℤ) (B₀ : GaussianInt) (zs : ℕ → Gaussi
       (st.2.1, st.2.1 * (z.norm : ℤ) - (st.2.2 * z).re + st.1,
         star st.2.2 - (2 * st.2.1 : GaussianInt) * z) := rfl
 
-/-- The previous integer coefficient $A_{n-1}$ in the recurrence `\eqref{q:rec}`. -/
-def orbitCoeffPrevA (A₀ : ℤ) (B₀ : GaussianInt) (zs : ℕ → GaussianInt) (n : ℕ) : ℤ :=
+/-- The previous integer coefficient $A_{n-1}$ in the recurrence (Equation (11)). -/
+@[expose] def orbitCoeffPrevA (A₀ : ℤ) (B₀ : GaussianInt) (zs : ℕ → GaussianInt) (n : ℕ) : ℤ :=
   (orbitRecStep A₀ B₀ zs n).1
 
-/-- The current integer coefficient $A_n$ in the recurrence `\eqref{q:rec}`. -/
-def orbitCoeffA (A₀ : ℤ) (B₀ : GaussianInt) (zs : ℕ → GaussianInt) (n : ℕ) : ℤ :=
+/-- The current integer coefficient $A_n$ in the recurrence (Equation (11)). -/
+@[expose] def orbitCoeffA (A₀ : ℤ) (B₀ : GaussianInt) (zs : ℕ → GaussianInt) (n : ℕ) : ℤ :=
   (orbitRecStep A₀ B₀ zs n).2.1
 
 theorem orbitCoeffA_def (A₀ : ℤ) (B₀ : GaussianInt) (zs : ℕ → GaussianInt) (n : ℕ) :
     orbitCoeffA A₀ B₀ zs n = (orbitRecStep A₀ B₀ zs n).2.1 := rfl
 
-/-- The current Gaussian integer coefficient $B_n$ in the recurrence `\eqref{q:rec}`. -/
-def orbitCoeffB (A₀ : ℤ) (B₀ : GaussianInt) (zs : ℕ → GaussianInt) (n : ℕ) : GaussianInt :=
+/-- The current Gaussian integer coefficient $B_n$ in the recurrence (Equation (11)). -/
+@[expose] def orbitCoeffB (A₀ : ℤ) (B₀ : GaussianInt) (zs : ℕ → GaussianInt) (n : ℕ) :
+    GaussianInt :=
   (orbitRecStep A₀ B₀ zs n).2.2
 
 @[simp]
@@ -222,7 +224,7 @@ theorem orbitCoeffB_succ (A₀ : ℤ) (B₀ : GaussianInt) (zs : ℕ → Gaussia
     orbitCoeffB A₀ B₀ zs (n + 1) =
       star (orbitCoeffB A₀ B₀ zs n) - (2 * orbitCoeffA A₀ B₀ zs n : GaussianInt) * zs n := rfl
 
-/-- **Discriminant invariant (`\eqref{q:B0}`, Lemma `\label{l:radius}`)**:
+/-- **Discriminant invariant (Equation (12), Lemma 4.3)**:
 for every $n \in \mathbb{N}$, $B_n \overline{B_n} - 4 A_{n-1} A_n = |B_0|^2$. -/
 theorem orbitCoeff_discriminant (A₀ : ℤ) (B₀ : GaussianInt) (zs : ℕ → GaussianInt) (n : ℕ) :
     (orbitCoeffB A₀ B₀ zs n).norm -
@@ -247,7 +249,7 @@ theorem orbitCoeff_real_discriminant (A₀ : ℤ) (B₀ : GaussianInt) (zs : ℕ
   rw [HurwitzContFract.norm_toComplex_sq_eq_norm, HurwitzContFract.norm_toComplex_sq_eq_norm]
   linarith
 
-/-- **Radius formula (`\eqref{q:rhon}`, Lemma `\label{l:radius}`)**: whenever $A_{n-1} \neq 0$,
+/-- **Radius formula (Equation (13), Lemma 4.3)**: whenever $A_{n-1} \neq 0$,
 the Euclidean circle $M(2A_{n-1}, B_n, 2A_n)$ has squared radius
 $\rho_n^2 = |B_0|^2 / (4 A_{n-1}^2)$ and radius $\rho_n = |B_0| / (2 |A_{n-1}|)$. -/
 theorem orbitRadius_sq_eq {A₀ : ℤ} {B₀ : GaussianInt} {zs : ℕ → GaussianInt} {n : ℕ}
@@ -263,11 +265,11 @@ theorem orbitRadius_sq_eq {A₀ : ℤ} {B₀ : GaussianInt} {zs : ℕ → Gaussi
   · rw [orbitCoeff_real_discriminant]
     exact sq_nonneg _
 
-/-! ### Orbit generalized-circle sequences $\mathcal{U}$ (`\eqref{eq:SU}`) -/
+/-! ### Orbit generalized-circle sequences $\mathcal{U}$ (Equation (10)) -/
 
 /-- Recursive sequence of sets $G_0, G_1, G_2, \dots$ defined by
-$G_{n+1} = (G_n \setminus \{0\})^{-1} - z_n$ (`\eqref{eq:SU}`). -/
-noncomputable def orbitSetSeq (G₀ : Set ℂ) (zs : ℕ → GaussianInt) : ℕ → Set ℂ
+$G_{n+1} = (G_n \setminus \{0\})^{-1} - z_n$ (Equation (10)). -/
+@[expose] noncomputable def orbitSetSeq (G₀ : Set ℂ) (zs : ℕ → GaussianInt) : ℕ → Set ℂ
   | 0 => G₀
   | n + 1 =>
     (fun w : ℂ ↦ w - (zs n : ℂ)) '' ((fun w : ℂ ↦ w⁻¹) '' (orbitSetSeq G₀ zs n \ {0}))
@@ -286,9 +288,10 @@ private lemma re_star_mul_toComplex (b z : GaussianInt) :
   rw [GaussianInt.toComplex_def, GaussianInt.toComplex_def, Complex.star_def]
   simp [Zsqrtd.re_mul]
 
-/-- **Recursive parametrization**: starting from
+/-- **Recursive parametrization (Lemma 4.2)**: starting from
 $G_0 = M(0, B_0, 2 A_0)$, every iterate $G_n$ satisfies
-$G_n \subseteq M(2 A_{n-1}, B_n, 2 A_n)$, with equality whenever $A_n \neq 0$. -/
+$G_n \subseteq M(2 A_{n-1}, B_n, 2 A_n)$, with finite complement due to removing `0` prior to
+complex inversion (see `finite_genCircleM_sdiff_orbitSetSeq`). -/
 theorem orbitSetSeq_subset_genCircleM (A₀ : ℤ) (B₀ : GaussianInt) (zs : ℕ → GaussianInt) (n : ℕ) :
     orbitSetSeq (genCircleM 0 (B₀ : ℂ) (2 * (A₀ : ℝ))) zs n ⊆
       genCircleM (2 * (orbitCoeffPrevA A₀ B₀ zs n : ℝ))
@@ -321,15 +324,15 @@ theorem orbitSetSeq_subset_genCircleM (A₀ : ℤ) (B₀ : GaussianInt) (zs : �
     rw [hB, hC]
 
 /-- Admissibility condition for a chain $(G_0, \dots, G_N)$ with $N \ge 1$, $G_0 \in \mathcal{G}_0$,
-and $G_n \cap U_{\boldsymbol{\alpha}} \neq \emptyset$ for all $1 \le n \le N$ (`\eqref{eq:SU}`). -/
-def IsValidOrbitChain (α : ℝ × ℝ) (p q r s : ℕ) (G₀ : Set ℂ) (zs : ℕ → GaussianInt) (N : ℕ) :
-    Prop :=
+and $G_n \cap U_{\boldsymbol{\alpha}} \neq \emptyset$ for all $1 \le n \le N$ (Equation (10)). -/
+@[expose] def IsValidOrbitChain (α : ℝ × ℝ) (p q r s : ℕ) (G₀ : Set ℂ)
+    (zs : ℕ → GaussianInt) (N : ℕ) : Prop :=
   1 ≤ N ∧ G₀ ∈ initialBoundaryCircles p q r s ∧
     ∀ n ∈ Finset.Icc 1 N, (orbitSetSeq G₀ zs n ∩ alphaSquare α).Nonempty
 
-/-- The collection $\mathcal{U}$ (`\eqref{eq:SU}`) of generalized circles $G = G_{N-1}$ arising
+/-- The collection $\mathcal{U}$ (Equation (10)) of generalized circles $G = G_{N-1}$ arising
 from valid chains $(G_0, \dots, G_N)$. -/
-def IsOrbitGenCircle (α : ℝ × ℝ) (p q r s : ℕ) (G : Set ℂ) : Prop :=
+@[expose] def IsOrbitGenCircle (α : ℝ × ℝ) (p q r s : ℕ) (G : Set ℂ) : Prop :=
   ∃ (G₀ : Set ℂ) (zs : ℕ → GaussianInt) (N : ℕ),
     IsValidOrbitChain α p q r s G₀ zs N ∧ G = orbitSetSeq G₀ zs (N - 1)
 
@@ -397,7 +400,9 @@ private lemma infinite_genCircle {a : ℝ} {b : ℂ} {c : ℝ} (hdisc : a * c < 
     rw [Metric.mem_sphere, dist_eq_norm, add_sub_cancel_left, norm_mul, Complex.norm_real,
       Real.norm_of_nonneg hr.le, Complex.norm_exp_ofReal_mul_I, mul_one]
 
-private lemma finite_genCircleM_sdiff_orbitSetSeq (A₀ : ℤ) (B₀ : GaussianInt)
+/-- The complement of `orbitSetSeq (M(0, B₀, 2A₀)) zs n` inside `M(2A_{n-1}, B_n, 2A_n)`
+is finite (at most the finitely many preimages of `0` removed prior to inversion). -/
+theorem finite_genCircleM_sdiff_orbitSetSeq (A₀ : ℤ) (B₀ : GaussianInt)
     (zs : ℕ → GaussianInt) (n : ℕ) :
     (genCircleM (2 * (orbitCoeffPrevA A₀ B₀ zs n : ℝ))
       ((orbitCoeffB A₀ B₀ zs n : GaussianInt) : ℂ)
@@ -486,8 +491,7 @@ private lemma exists_one_step_extension_orbit {α : ℝ × ℝ} {A₀ : ℤ} {B�
   rw [orbitSetSeq_succ, orbitSetSeq_update_eq_of_le _ zs _ k k le_rfl, Function.update_self]
   exact ⟨u⁻¹ - (round α u⁻¹ : ℂ), ⟨u⁻¹, ⟨u, ⟨huG, hu0⟩, rfl⟩, rfl⟩, sub_round_mem_square α u⁻¹⟩
 
-/-- Forward boundary orbit inclusion $S \subseteq \bigcup_{G \in \mathcal{U}} G$ (`\eqref{eq:SU}`).
--/
+/-- Forward boundary orbit inclusion $S \subseteq \bigcup_{G \in \mathcal{U}} G$ (Equation (10)). -/
 theorem orbitFrontier_subset_iUnion_isOrbitGenCircle {p q r s : ℕ} (hq : q ≠ 0) (hs : s ≠ 0)
     (hα : ((p : ℝ) / q, (r : ℝ) / s) ∈ admissibleDomain) :
     let α : ℝ × ℝ := ((p : ℝ) / q, (r : ℝ) / s)

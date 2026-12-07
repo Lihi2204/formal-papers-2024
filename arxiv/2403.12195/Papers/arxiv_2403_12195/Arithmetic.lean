@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Garrison, Marijn J. H. Heule,
-   Bernardo Subercaseaux, "PackIt! Gamified Rectangle Packing", arXiv:2403.12195 (v1),
-   https://arxiv.org/abs/2403.12195v1. Original paper copyright (c) 2024 the author(s), licensed
+   Bernardo Subercaseaux, "PackIt! Gamified Rectangle Packing", arXiv:2403.12195 (v2),
+   https://arxiv.org/abs/2403.12195v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Arithmetic and Prime-Gap Obstructions for PackIt! (`arXiv:2403.12195v1`)
+# Arithmetic and Prime-Gap Obstructions for PackIt! (`arXiv:2403.12195v2`)
 
 Formalizes the arithmetic and prime-gap section (`results.tex`) under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
@@ -42,13 +42,13 @@ Formalizes the arithmetic and prime-gap section (`results.tex`) under standard L
 
 ## Formalization Notes
 
-1. `results.tex` (lines 120--133, 152, `arXiv:2403.12195v1`): `thm:large-gap` omits checking
+1. `results.tex` (lines 120--133, 152, `arXiv:2403.12195v2`): `thm:large-gap` omits checking
    `K m n + 1 > n` (i.e. `n ≤ K m n`) when `K m n + 1` is prime; `(1, 2)` and `(3, 9)` satisfy
    `m ≤ n` and the large-gap inequality yet admit perfect packings
    (`large_gap_written_counterexample_one_two`, `large_gap_written_counterexample_three_nine`).
    Adding `(K m n + 1).Prime → n ≤ K m n` (automatic for square grids `n × n`) yields the sharp
    repaired theorem `not_admitsPerfectPacking_of_large_gap`.
-2. `results.tex` (lines 253, 270, 283, `arXiv:2403.12195v1`): `claim:infinite-solutions` swaps the
+2. `results.tex` (lines 253, 270, 283, `arXiv:2403.12195v2`): `claim:infinite-solutions` swaps the
    two coordinates of `(n_i, t_i)` (producing `(181, 64)` from `(11, 31)` and `(1, 3)`, where
    `64^2 - 8 * 181^2 ≠ -7`; `written_pell_recurrence_counterexample`), line 270 writes
    `n_i^2 - 8 t_i^2`, and line 283 writes `t_i^2 = 1 + 8 n_i^2` (and needs `1 < n_i`, i.e.,

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Cristina Câmara, Jonathan R. Partington,
-   "Kernels of paired operators and their adjoints", arXiv:2408.14120 (v1),
+   "Kernels of paired operators and their adjoints", arXiv:2408.14120 (v2),
    https://arxiv.org/abs/2408.14120. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -56,7 +56,7 @@ Bézout isomorphism.
 ## Source correspondence
 
 - M. Cristina Câmara and Jonathan R. Partington, *Kernels of paired operators and their adjoints*,
-  `arXiv:2408.14120v1` (`main.tex`):
+  `arXiv:2408.14120v2` (`main.tex`):
   - Section 1 (`\label{1.5}`–`\label{1.9}`, lines 180–186): `abstractPairedOp`,
     `abstractTransposedPairedOp`, `abstractTransposedPairedOp_eq_factorization`,
     `abstractTransposedPairedOp_eq_comm_factorization`, `toeplitz_eq_comp_pairedOp`,

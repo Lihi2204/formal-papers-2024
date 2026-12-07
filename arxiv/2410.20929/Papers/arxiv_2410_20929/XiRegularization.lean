@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felipe Taha Sant'Ana, Hui Liu, "Two-spinon
-   effects on the thermal Tonks-Girardeau gas", arXiv:2410.20929 (v1),
+   effects on the thermal Tonks-Girardeau gas", arXiv:2410.20929 (v4),
    https://arxiv.org/abs/2410.20929, DOI: https://doi.org/10.1088/1402-4896/ae24c1. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -44,11 +44,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Regularization of $\Upsilon$, $I$, and $\Xi$ via Fresnel and Error Functions
 
-Formalization of Section 4 (Eqs. 431–500) of Sant'Ana and Liu (`arXiv:2410.20929v1`): improper
-Fresnel integral evaluation of $\Upsilon(x, t)$, parity reduction and Cauchy principal value
-limits for $I(x, t)$ and $\Xi(x, t, q)$ via Oberhettinger's chirped Fresnel transforms and
-`Complex.erf`, spatial ODE $\partial_x I = -i\,\Upsilon$ and FTC derivation, and regularity,
-global boundedness, and divided-difference bounds for $\Xi(x, t, q)$ under standard Lean axioms.
+Formalization of Appendix A (Regularising $\Xi$, `main.tex:801–851`) of Sant'Ana and Liu
+(`arXiv:2410.20929v4`): improper Fresnel integral evaluation of $\Upsilon(x, t)$, parity reduction
+and Cauchy principal value limits for $I(x, t)$ and $\Xi(x, t, q)$ via Oberhettinger's chirped
+Fresnel transforms and `Complex.erf`, spatial ODE $\partial_x I = -i\,\Upsilon$ and FTC derivation,
+and regularity, global boundedness, and divided-difference bounds for $\Xi(x, t, q)$ under
+standard Lean axioms.
 -/
 public section
 noncomputable section
@@ -182,7 +183,7 @@ theorem norm_tgUpsilon {t : ℝ} (ht : t ≠ 0) (x : ℝ) :
       [rw [Real.sign_of_neg hn]; rw [Real.sign_of_pos hp]] <;> norm_num
   rw [tgUpsilon_apply, cpow_half_pi_div_neg_I_mul ht, norm_mul, hexp, mul_one, norm_mul, hu,
     mul_one, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
-/-- Positive-time branch-cut identity used in Eq. (473): for $t > 0$,
+/-- Positive-time branch-cut identity used in `main.tex:824`: for $t > 0$,
 $-i\sqrt{\pi/(-it)} = \sqrt{-i\pi/t}$. -/
 theorem neg_I_mul_cpow_pi_div_neg_I_mul_of_pos {t : ℝ} (ht : 0 < t) :
     -Complex.I * ((Real.pi : ℂ) / (-Complex.I * (t : ℂ))) ^ (1 / 2 : ℂ) =
@@ -193,7 +194,7 @@ theorem neg_I_mul_cpow_pi_div_neg_I_mul_of_pos {t : ℝ} (ht : 0 < t) :
       push_cast; ring, ofReal_mul_cpow hpos, ofReal_cpow_half hpos.le, neg_I_cpow_half,
     mul_left_comm]
   congr 1; push_cast; ring_nf; rw [Complex.I_sq]; ring
-/-- Negative-time branch-cut sign flip for Eq. (473): for $t < 0$,
+/-- Negative-time branch-cut sign flip for `main.tex:824`: for $t < 0$,
 $-i\sqrt{\pi/(-it)} = -\sqrt{-i\pi/t}$. -/
 theorem neg_I_mul_cpow_pi_div_neg_I_mul_of_neg {t : ℝ} (ht : t < 0) :
     -Complex.I * ((Real.pi : ℂ) / (-Complex.I * (t : ℂ))) ^ (1 / 2 : ℂ) =
@@ -254,7 +255,7 @@ private lemma tendsto_half_line_fresnel {t : ℝ} (ht : t ≠ 0) :
       rw [← Complex.exp_conj]; congr 1; simp [mul_assoc]
   · exact tendsto_half_line_fresnel_pos hpos
 
-/-- Exact improper Fresnel integral evaluation of $\Upsilon(x, t)$ from Eq. (432). -/
+/-- Exact improper Fresnel integral evaluation of $\Upsilon(x, t)$ from `main.tex:782–783`. -/
 theorem tendsto_intervalIntegral_upsilon {t : ℝ} (ht : t ≠ 0) (x : ℝ) :
     Tendsto (fun R : ℝ ↦
         ∫ k in -R..R, Complex.exp (Complex.I * (t : ℂ) * (k : ℂ) ^ 2 - Complex.I * (x : ℂ) * k))
@@ -470,7 +471,7 @@ theorem tendsto_cauchyPV_tgRegI {t : ℝ} (ht : t ≠ 0) (x : ℝ) :
       Complex.I * ((Real.pi * (Real.fresnelC z + Real.fresnelS z) : ℝ) : ℂ) by
     push_cast; ring] at hsub
   exact hsub.congr fun _ ↦ by dsimp only [Function.comp_apply]
-/-- Literal iterated Cauchy principal value limit for $I(x, t)$ (Eqs. 467 & 491). -/
+/-- Literal iterated Cauchy principal value limit for $I(x, t)$ (`main.tex:818, 842`). -/
 theorem cauchyPV_tgRegI_iterated {t : ℝ} (ht : t ≠ 0) (x : ℝ) :
     ∀ δ > 0, ∃ R₀ : ℝ, ∀ R ≥ R₀, ∃ ε₀ > 0, ∀ ε ∈ Set.Ioo 0 ε₀,
       ‖((∫ k in -R..-ε,
@@ -533,7 +534,7 @@ theorem tendsto_cauchyPV_tgXi {t : ℝ} (ht : t ≠ 0) (x q : ℝ) :
       atTop (𝓝 (tgXi x t q)) :=
   (tgXi_eq_exp_mul_tgRegI x t q) ▸
     tendsto_const_nhds.mul (tendsto_cauchyPV_tgRegI ht (x - 2 * q * t))
-/-- Literal iterated Cauchy principal value limit for $\Xi(x, t, q)$ (Eqs. 453 & 498). -/
+/-- Literal iterated Cauchy principal value limit for $\Xi(x, t, q)$ (`main.tex:804, 849`). -/
 theorem cauchyPV_tgXi_iterated {t : ℝ} (ht : t ≠ 0) (x q : ℝ) :
     ∀ δ > 0, ∃ R₀ : ℝ, ∀ R ≥ R₀, ∃ ε₀ > 0, ∀ ε ∈ Set.Ioo 0 ε₀,
       ‖((∫ k in (q - R)..(q - ε),
@@ -551,7 +552,7 @@ theorem cauchyPV_tgXi_iterated {t : ℝ} (ht : t ≠ 0) (x q : ℝ) :
       ((t * q ^ 2 - x * q : ℝ) : ℂ) * Complex.I by push_cast; ring,
     Complex.norm_exp_ofReal_mul_I, one_mul]; exact hε ε hε_mem
 
-/-- Exact spatial ODE for `tgRegI` (Eq. 473): $\partial_x I(x, t) = -i\,\Upsilon(x, t)$. -/
+/-- Exact spatial ODE for `tgRegI` (`main.tex:824`): $\partial_x I(x, t) = -i\,\Upsilon(x, t)$. -/
 theorem hasDerivAt_tgRegI (x : ℝ) {t : ℝ} (ht : t ≠ 0) :
     HasDerivAt (fun u ↦ tgRegI u t) (-Complex.I * tgUpsilon x t) x := by
   set c : ℂ := (Complex.I / (t : ℂ)) ^ (1 / 2 : ℂ) / 2

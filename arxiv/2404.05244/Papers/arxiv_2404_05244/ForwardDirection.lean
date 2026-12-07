@@ -62,7 +62,7 @@ subsemigroups of the monogenic free inverse semigroup $FI_1$
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2404.05244v2`, Jung Won Cho and Nik Ruškuc,
+- `main.tex` (`arXiv:2404.05244v3`, Jung Won Cho and Nik Ruškuc,
   *On Finite Presentability of Subsemigroups of the Monogenic Free Inverse Semigroup*):
   - Theorem 1 (`\label{thm:Schein}`): re-exported from
     `PaperLib.GroupTheory.FinitelyPresentedSemigroup.Schein`

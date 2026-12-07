@@ -28,14 +28,15 @@ This module defines the core mathematical objects of Zhang, Zhong, Tandon, and K
 - `signalEnergy` and `signalToPerturbationRatio`: signal energy and Signal-to-Perturbation Ratio
   (`SPR = E(x) / E(δ)`);
 - `advTrainingLoss`: adversarial training objective from Equation (1);
-- `IsCertifiedRobust`, `IsDetCertifiedRobust`, and `IsStrictDetCertifiedRobust`: `(ε, α)`
-  certified robustness from Definition 1;
+- `IsCertifiedRobust`, `IsCertifiedRobustAt`, `IsDetCertifiedRobust`, and
+  `IsStrictDetCertifiedRobust`: `(ε, α)` certified robustness from Definition 1 and pointwise
+  deterministic specializations;
 - `isotropicGaussian`, `classSmoothingProb`, and `smoothedClassifier`: randomized smoothing base
   classifier from Equation (2);
 - `preFilteredClassifier`, `postFilteredBaseClassifier`, and `postFilteredSmoothedClassifier`:
   the pre-smoothing and post-smoothing filtered randomized smoothing architectures;
-- `stdGaussianCDF` and `stdGaussianCDFInv`: the standard normal CDF `Φ` and its quantile
-  inverse `Φ⁻¹` on `(0, 1)`.
+- `stdGaussianCDF`, `stdGaussianCDFInv`, and `stdGaussianCDFInvEReal`: the standard normal CDF `Φ`
+  and its quantile inverse `Φ⁻¹` on `(0, 1)` and `[0, 1]`.
 -/
 
 namespace Papers.arxiv_2410_06339
@@ -130,23 +131,36 @@ lemma isCertifiedRobust_iff_dist {Ω E 𝒴 : Type*} [MeasurableSpace Ω] (μ : 
     have hdist : dist (x + δ) x ≤ ε := by simpa [dist_eq_norm] using hδ
     exact h x (x + δ) hdist
 
-/-- Deterministic closed-radius certified robustness: `g(x) = g(x + δ)` whenever `‖δ‖ ≤ ε`. -/
+/-- Pointwise `(ε, α)`-certified robustness of a randomized classifier `f` at input `x`
+under probability measure `μ`: for every perturbation `δ` with `‖δ‖ ≤ ε`,
+`ℙ(f(x) = f(x + δ)) ≥ 1 - α`. -/
+@[expose] def IsCertifiedRobustAt {Ω E 𝒴 : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [SeminormedAddCommGroup E] (f : Ω → E → 𝒴) (x : E) (ε α : ℝ) : Prop :=
+  ∀ δ : E, ‖δ‖ ≤ ε → 1 - α ≤ μ.real {ω | f ω x = f ω (x + δ)}
+
+lemma isCertifiedRobust_iff_forall_at {Ω E 𝒴 : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [SeminormedAddCommGroup E] (f : Ω → E → 𝒴) (ε α : ℝ) :
+    IsCertifiedRobust μ f ε α ↔ ∀ x : E, IsCertifiedRobustAt μ f x ε α :=
+  Iff.rfl
+
+/-- Pointwise deterministic closed-radius certified robustness at `x`:
+`g(x) = g(x + δ)` whenever `‖δ‖ ≤ ε`. -/
 @[expose] def IsDetCertifiedRobust {E 𝒴 : Type*} [SeminormedAddCommGroup E]
-    (g : E → 𝒴) (ε : ℝ) : Prop :=
-  ∀ x δ : E, ‖δ‖ ≤ ε → g x = g (x + δ)
+    (g : E → 𝒴) (x : E) (ε : ℝ) : Prop :=
+  ∀ δ : E, ‖δ‖ ≤ ε → g x = g (x + δ)
 
-/-- Deterministic open-radius certified robustness: `g(x) = g(x + δ)` whenever `‖δ‖ < R`
-(as in Theorem 1). -/
+/-- Pointwise deterministic open-radius certified robustness at `x`:
+`g(x) = g(x + δ)` whenever `‖δ‖ < R` (as in Theorem 1). -/
 @[expose] def IsStrictDetCertifiedRobust {E 𝒴 : Type*} [SeminormedAddCommGroup E]
-    (g : E → 𝒴) (R : ℝ) : Prop :=
-  ∀ x δ : E, ‖δ‖ < R → g x = g (x + δ)
+    (g : E → 𝒴) (x : E) (R : ℝ) : Prop :=
+  ∀ δ : E, ‖δ‖ < R → g x = g (x + δ)
 
-lemma IsDetCertifiedRobust.isCertifiedRobust {Ω E 𝒴 : Type*} [MeasurableSpace Ω]
+lemma IsDetCertifiedRobust.isCertifiedRobustAt {Ω E 𝒴 : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] [SeminormedAddCommGroup E]
-    {g : E → 𝒴} {ε α : ℝ} (hg : IsDetCertifiedRobust g ε) (hα : 0 ≤ α) :
-    IsCertifiedRobust μ (fun _ => g) ε α := by
-  intro x δ hδ
-  have heq : {ω : Ω | g x = g (x + δ)} = Set.univ := Set.eq_univ_of_forall fun _ => hg x δ hδ
+    {g : E → 𝒴} {x : E} {ε α : ℝ} (hg : IsDetCertifiedRobust g x ε) (hα : 0 ≤ α) :
+    IsCertifiedRobustAt μ (fun _ => g) x ε α := by
+  intro δ hδ
+  have heq : {ω : Ω | g x = g (x + δ)} = Set.univ := Set.eq_univ_of_forall fun _ => hg δ hδ
   rw [heq]
   simp only [Measure.real, measure_univ, ENNReal.toReal_one]
   linarith
@@ -166,7 +180,7 @@ lemma isotropicGaussian_def (E : Type*) [NormedAddCommGroup E]
     isotropicGaussian E σ = (stdGaussian E).map (fun z => σ • z) :=
   rfl
 
-instance isProbabilityMeasure_isotropicGaussian (E : Type*) [NormedAddCommGroup E]
+scoped instance isProbabilityMeasure_isotropicGaussian (E : Type*) [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
     [BorelSpace E] (σ : ℝ) : IsProbabilityMeasure (isotropicGaussian E σ) where
   measure_univ := by
@@ -374,6 +388,45 @@ lemma stdGaussianCDFInv_one_sub {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
 
 lemma stdGaussianCDFInv_half : stdGaussianCDFInv (1 / 2) = 0 := by
   rw [← stdGaussianCDF_zero, stdGaussianCDFInv_stdGaussianCDF]
+
+/-- Extended-real inverse standard normal cumulative distribution function
+`Φ⁻¹ : [0, 1] → EReal`, sending `0 ↦ -∞`, `1 ↦ +∞`, and `p ∈ (0, 1) ↦ (Φ⁻¹(p) : EReal)`. -/
+@[expose] noncomputable def stdGaussianCDFInvEReal (p : ℝ) : EReal :=
+  if p ≤ 0 then ⊥ else if 1 ≤ p then ⊤ else (stdGaussianCDFInv p : EReal)
+
+@[simp]
+lemma stdGaussianCDFInvEReal_zero : stdGaussianCDFInvEReal 0 = ⊥ := by
+  simp [stdGaussianCDFInvEReal]
+
+@[simp]
+lemma stdGaussianCDFInvEReal_one : stdGaussianCDFInvEReal 1 = ⊤ := by
+  simp [stdGaussianCDFInvEReal]
+
+lemma stdGaussianCDFInvEReal_of_mem_Ioo {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
+    stdGaussianCDFInvEReal p = (stdGaussianCDFInv p : EReal) := by
+  simp [stdGaussianCDFInvEReal, not_le.mpr hp.1, not_le.mpr hp.2]
+
+lemma stdGaussianCDFInvEReal_ne_top {p : ℝ} (hp : p < 1) :
+    stdGaussianCDFInvEReal p ≠ ⊤ := by
+  by_cases hp0 : p ≤ 0
+  · simp [stdGaussianCDFInvEReal, hp0]
+  · simp [stdGaussianCDFInvEReal, hp0, not_le.mpr hp]
+
+lemma stdGaussianCDFInvEReal_ne_bot {p : ℝ} (hp : 0 < p) :
+    stdGaussianCDFInvEReal p ≠ ⊥ := by
+  by_cases hp1 : 1 ≤ p
+  · simp [stdGaussianCDFInvEReal, not_le.mpr hp, hp1]
+  · simp [stdGaussianCDFInvEReal, not_le.mpr hp, hp1]
+
+lemma stdGaussianCDFInvEReal_one_sub {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) :
+    stdGaussianCDFInvEReal (1 - p) = -stdGaussianCDFInvEReal p := by
+  rcases eq_or_lt_of_le hp.1 with rfl | hp0
+  · simp
+  · rcases eq_or_lt_of_le hp.2 with rfl | hp1
+    · simp
+    · have h1p : 1 - p ∈ Set.Ioo (0 : ℝ) 1 := ⟨sub_pos.mpr hp1, sub_lt_self 1 hp0⟩
+      rw [stdGaussianCDFInvEReal_of_mem_Ioo h1p, stdGaussianCDFInvEReal_of_mem_Ioo ⟨hp0, hp1⟩,
+        stdGaussianCDFInv_one_sub ⟨hp0, hp1⟩, EReal.coe_neg]
 
 end
 

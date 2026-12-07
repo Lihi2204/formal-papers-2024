@@ -33,11 +33,11 @@ import TauCeti.LinearAlgebra.LinearPMap.Basic
 import TauCeti.MeasureTheory.Function.Lp.Norm
 
 /-!
-# Domain Counterexamples to Four Source-Paper Formulas in `arXiv:2408.15705v1`
+# Domain Counterexamples to Four Source-Paper Formulas in `arXiv:2408.15705v2`
 
 This module constructs genuine domain counterexamples under all standing assumptions (`0 < L`,
 `0 < β`, `0 < h`, `IsAdmissibleGain α β`) disproving four uncorrected formulas in
-`arXiv:2408.15705v1` (matching `README.md#formalization-notes`):
+`arXiv:2408.15705v2` (matching `README.md#formalization-notes`):
 
 1. `erratum_adjoint_off_diagonal_counterexample`: Section 2.1 (`\label{eq:Aadj}`,
    `main.tex:323–330`) writes off-diagonal entries `α * β` instead of `2 * α * β` in

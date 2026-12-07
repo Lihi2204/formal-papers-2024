@@ -1,6 +1,8 @@
-# Bézier Curves and the Takagi Function (`arXiv:2401.16178`)
+# Bézier Curves and the Takagi Function (`arXiv:2401.16178v2`)
 
-Formalization in Lean 4 of Lenka Ptáčková and Franco Vivaldi, *Bézier curves and the Takagi function*, *Bulletin des Sciences Mathématiques* (2024), `arXiv:2401.16178`, DOI: `10.1016/j.bulsci.2024.103543`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Lenka Ptáčková and Franco Vivaldi, *Bézier curves and the Takagi function*, *Bulletin des Sciences Mathématiques* (2024), `arXiv:2401.16178v2`, DOI: `10.1016/j.bulsci.2024.103543`.
 
 ## Overview & Verification Scope
 
@@ -12,17 +14,16 @@ This formalization covers all definitions, lemmas, propositions, theorems, and c
 
 ## Formalization Notes
 
-- **Unbound row index in the second identity of the unnumbered Corollary following Lemma 3.2**: In `Takagi_bulsci_final.tex` (lines 860–872, Section 3.2, `arXiv:2401.16178`), for $T^{(n)}_{i,j} = (\mathbf{S}^{-1}\mathbf{R}(t)\mathbf{S})_{i,j}$ and $n \ge 0$, $j = 0, \dots, n$, the second displayed identity is printed as
+- **Unbound row index in the second identity of the unnumbered Corollary following Lemma 3.2**: In `Takagi_bulsci_final.tex` (lines 860–872, Section 3.2, `arXiv:2401.16178v2`), for $T^{(n)}_{i,j} = (\mathbf{S}^{-1}\mathbf{R}(t)\mathbf{S})_{i,j}$ and $n \ge 0$, $j = 0, \dots, n$, the second displayed identity is printed as
   $$T^{(n+1)}_{j+1,j+1} = (1 - t)\,T^{(n)}_{i,j} \qquad i = 0, \dots, n.$$
   Because $i$ does not appear on the left-hand side while $T^{(n)}_{i,j} = \hat T^{(n)}_{i,j} = \binom{n - i}{n - j} t^{j - i} (1 - t)^i$ depends on $i$ (vanishing for $i > j$ and equaling $(1 - t)^j$ for $i = j$, so that $(1 - t)\,T^{(n)}_{j,j} = (1 - t)^{j+1}$), the literal identity does not hold when $i \ne j$ (for instance at $n = 1$, $j = 1$, $i = 0$, and $t = 0$, where $T^{(2)}_{2,2} = 1 \ne 0 = (1 - 0)\,T^{(1)}_{0,1}$). This counterexample is formalized in `Papers.arxiv_2401_16178.erratum_cor_identities_counterexample`. Replacing the single-character typo $j+1$ with $i+1$ on the left-hand side yields the intended two-index identity $T^{(n+1)}_{i+1,j+1} = (1 - t)\,T^{(n)}_{i,j}$ for all $0 \le i, j \le n$ (accounting for the printed quantifier $i = 0, \dots, n$), formalized in `Papers.arxiv_2401_16178.bezierConjugateSum_succ_succ_succ` alongside its diagonal specialization $i = j$ in `Papers.arxiv_2401_16178.bezierConjugateSum_diag_succ` (`Papers/arxiv_2401_16178/DeCasteljau.lean`).
 
 ## Module Map
 
-- [`Papers/arxiv_2401_16178.lean`](Papers/arxiv_2401_16178/): Top-level umbrella re-exporting all modules in `namespace Papers.arxiv_2401_16178`.
 - [`Papers/arxiv_2401_16178/DeCasteljau.lean`](Papers/arxiv_2401_16178/DeCasteljau.lean): Bernstein basis polynomials, de Casteljau subdivision matrices, homogeneous block forms I–IV, Schaefer–Goldman conjugacy, Pascal eigenvector diagonalization and upper-triangularization (Lemma 3.2), and double-sum identities (unnumbered Corollary following Lemma 3.2, two-index repair, and counterexample).
-- [`Papers/arxiv_2401_16178/BezierAttractor.lean`](Papers/arxiv_2401_16178/BezierAttractor.lean): Section 2 IFS bridges (Theorem 2.1, Theorem 2.2, Theorem 3.1), simultaneous upper-triangularization joint spectral radius (Lemma 3.1), type-IV matrices, fixed points, and global attractor uniqueness and connectedness (Theorem 3.2) for both type-IV and Schaefer–Goldman representations.
+- [`Papers/arxiv_2401_16178/BezierAttractor.lean`](Papers/arxiv_2401_16178/BezierAttractor.lean): Section 2 IFS bridges (Theorem 2.1, Theorem 2.2, Theorem 3.1), simultaneous upper-triangularization joint spectral radius (Lemma 3.1), type-IV matrices, fixed points, and global attractor uniqueness, invariance, and connectedness (Theorem 3.2) for both type-IV and Schaefer–Goldman representations.
 - [`Papers/arxiv_2401_16178/TakagiFunction.lean`](Papers/arxiv_2401_16178/TakagiFunction.lean): Takagi function and curve, canonical binary coding, prefix reversal, dyadic Takagi increment (Lemma 4.3), two-point complex Bézier IFS, orbit polynomials (Lemma 4.1), coefficient bounds and limiting series (Lemma 4.2), and vector field derivative (Lemma 4.4).
-- [`Papers/arxiv_2401_16178/TakagiLimit.lean`](Papers/arxiv_2401_16178/TakagiLimit.lean): Anisotropic scaling, scaled attractor $\mathcal{A}^*(\beta)$, symbolic attractor decomposition, Hausdorff convergence to the Takagi curve via both proofs (Theorem 4.1), and the higher-degree first-component generalization.
+- [`Papers/arxiv_2401_16178/TakagiLimit.lean`](Papers/arxiv_2401_16178/TakagiLimit.lean): Anisotropic scaling, scaled attractor $\mathcal{A}^*(\beta)$, symbolic attractor decomposition, Hausdorff convergence to the Takagi curve via both proofs (Theorem 4.1), and the higher-degree first-component generalization (bridging `degMFirstAttractor` to both $\{m z : z \in \mathcal{A}(\beta)\}$ and the first-coordinate projection of `bezierTypeIVPiAttractor`).
 
 Supporting reusable library modules in `PaperLib/`:
 
@@ -42,7 +43,7 @@ Supporting reusable library modules in `PaperLib/`:
 | Lemma 3.2 (Pascal upper-triangularization, L629–642) | `pascalMat`, `pascalInvMat`, `pascalInvMat_mul_leftSubdivMat_mul_pascalMat`, `pascalInvMat_mul_rightSubdivMat_mul_pascalMat` |
 | Corollary (unnumbered, after Lemma 3.2, L860–872) | `bezierConjugateSum_succ_succ_eq`, `bezierConjugateSum_succ_succ_succ`, `bezierConjugateSum_diag_succ` (see `## Formalization Notes` & `erratum_cor_identities_counterexample`) |
 | Theorem 3.1 (Binary IFS connectedness dichotomy, L877–888) | `binary_ifs_connectedness_dichotomy` |
-| Theorem 3.2 (Bézier IFS attractor uniqueness & connectedness, L911–970) | `bezierTypeIVHomogMat0`, `bezierTypeIVHomogMat1`, `familyJointSpectralRadius_bezierTypeIVLinMat`, `isConnected_bezierTypeIVAttractor`, `isConnected_schaeferGoldmanPiAttractor` |
+| Theorem 3.2 (Bézier IFS attractor uniqueness & connectedness, L911–970) | `bezierTypeIVHomogMat0`, `bezierTypeIVHomogMat1`, `familyJointSpectralRadius_bezierTypeIVLinMat`, `eq_bezierTypeIVPiAttractor_of_iUnion_image_eq`, `isConnected_bezierTypeIVAttractor`, `isRotaStrangRadius_schaeferGoldmanTransposeLinFamily`, `iUnion_image_schaeferGoldmanPiAttractor`, `eq_schaeferGoldmanPiAttractor_of_iUnion_image_eq`, `isConnected_schaeferGoldmanPiAttractor` |
 | Section 4: Two-point complex Bézier IFS & anisotropic scaling (L1013–1036) | `linearBezierHomogMat`, `linearBezierMap`, `anisotropicScale`, `scaledBezierAttractor` |
 | Section 4: Canonical binary coding & prefix reversal (L1079–1109) | `binVal`, `canonicalBinEquiv`, `revPrefix`, `binPrefixVal`, `binOnesCount`, `tendsto_binPrefixVal`, `tendsto_binVal_revPrefix_zero_iff` |
 | Lemma 4.1 (Orbit polynomials recursion, L1112–1165) | `iteratedBezierHomogMat`, `iteratedBezierMap`, `iteratedBezierMap_eq`, `orbitPolyBeta_eq_tsum`, `orbitPolyBeta_succ` |
@@ -50,14 +51,14 @@ Supporting reusable library modules in `PaperLib/`:
 | Lemma 4.3 (Dyadic Takagi increment, L1263–1271) | `takagi_binPrefixVal_add_two_pow_inv` |
 | Lemma 4.4 (Tangent vector field, L1291–1384) | `orbitCoeff_zero`, `orbitCoeff_one`, `coeffFn`, `bezierVectorField_eq` |
 | Theorem 4.1 (Hausdorff convergence to the Takagi curve, L1417–1525) | `hausdorffDist_scaledBezierAttractor_takagiCurve_le`, `tendsto_hausdorffDist_scaledBezierAttractor_takagiCurve`, `revOrbitPrefixSet_subset_orbitApproxSet`, `orbitApproxSet_subset_twoPointBezierAttractor`, `closure_iUnion_orbitApproxSet_eq`, `norm_anisotropicScale_orbitPolyBeta_sub_le` |
-| Section 4: Higher-degree first-component generalization (L1539–1604) | `degMOrbitVector_one_eq_iteratedDegMMap`, `degMOrbitVector_one_eq_mul_orbitPolyBeta`, `degMBezierVectorField_eq`, `tendsto_hausdorffDist_degMFirstAttractor_takagiCurve` |
+| Section 4: Higher-degree first-component generalization (L1539–1604) | `degMOrbitVector_one_eq_iteratedDegMMap`, `degMOrbitVector_one_eq_mul_orbitPolyBeta`, `degMBezierVectorField_eq`, `isHyperbolicIFS_degMFirstMap`, `degMFirstAttractor`, `degMFirstAttractor_eq_mul_image`, `degMFirstAttractor_eq_fst_proj_bezierTypeIVPiAttractor`, `tendsto_hausdorffDist_degMFirstAttractor_takagiCurve` |
 
 ## Source & Attribution
 
 - **Title**: *Bézier curves and the Takagi function*
 - **Author(s)**: Lenka Ptáčková, Franco Vivaldi
 - **Copyright**: Copyright © 2024 Lenka Ptáčková, Franco Vivaldi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.16178 (`arXiv:2401.16178`); DOI: https://doi.org/10.1016/j.bulsci.2024.103543; *Bulletin des Sciences Mathématiques* (2024)
+- **Source**: https://arxiv.org/abs/2401.16178 (`arXiv:2401.16178v2`); DOI: https://doi.org/10.1016/j.bulsci.2024.103543; *Bulletin des Sciences Mathématiques* (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

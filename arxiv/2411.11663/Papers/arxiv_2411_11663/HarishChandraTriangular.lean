@@ -58,7 +58,7 @@ foundation imported by `Papers/arxiv_2411_11663/HarishChandraGl.lean` and
 
 * Background Harish-Chandra identification $U(\mathfrak{k})^{\mathfrak{k}} \cong
   \mathbb{C}[\mathfrak{t}^*]^{W_{\mathfrak{k}}}$ and infinitesimal character evaluation in
-  Section 1 (Theorem 1.4) and Section 2 (`(2.1)` / `\eqref{evrho}`) of
+  Section 1 (Theorem 1.4) and Section 2 (`(2.1)`) of
   `arXiv:2411.11663v1`.
 -/
 

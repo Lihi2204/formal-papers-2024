@@ -1,5 +1,7 @@
 # Hypergeometric Distribution Revisited: Tail Inequalities, Confidence Bounds and Sample Sizes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Anne-Marie George, *Hypergeometric Distribution Revisited: Tail Inequalities, Confidence Bounds and Sample Sizes* (`arXiv:2405.06722v1`, 2024).
 
 ## Source & Attribution

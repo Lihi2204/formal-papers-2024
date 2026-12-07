@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rohan Bolle, Ibrahim Jarra, Jeffery A.
    Secrest, "An Exposition on the Kaniadakis \kappa-Deformed Decay Differential Equation",
-   arXiv:2409.16372 (v1), https://arxiv.org/abs/2409.16372. Original paper copyright (c) 2024
+   arXiv:2409.16372 (v2), https://arxiv.org/abs/2409.16372. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,10 +27,10 @@ import Mathlib.RingTheory.PowerSeries.Substitution
 import Mathlib.Topology.Algebra.Order.Floor
 
 /-!
-# Picard Iteration and Power Series Method (`arXiv:2409.16372v1`, §§6–7)
+# Picard Iteration and Power Series Method (`arXiv:2409.16372v2`, §§6–7)
 
 Formalizes Sections 6 (Picard's Iterative Method) and 7 (Power Series Method) of Bolle, Jarra,
-and Secrest (`arXiv:2409.16372v1`) for the $\kappa$-deformed decay ODE
+and Secrest (`arXiv:2409.16372v2`) for the $\kappa$-deformed decay ODE
 $\sqrt{1 + \kappa^2 x^2}\,f'(x) + f(x) = 0$ with $f(0) = 1$, under standard Lean axioms.
 
 ## Main declarations
@@ -67,7 +67,7 @@ $\sqrt{1 + \kappa^2 x^2}\,f'(x) + f(x) = 0$ with $f(0) = 1$, under standard Lean
 
 ## Source correspondence
 
-* `IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v1`):
+* `IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v2`):
   - Lines 444–468: `hasDerivAt_iff_eq_picard`, `picard_fixedPoint_iff_solvesKappaDecayODE`.
   - Lines 467–495 (`eqn:picard_approx_1`, `eqn:picard_approx_2`, `eqn:picard_approx_5`):
     `picardApprox`, `picardApprox_eq_sum`, `picardApprox_one` through `picardApprox_five`.
@@ -87,7 +87,7 @@ $\sqrt{1 + \kappa^2 x^2}\,f'(x) + f(x) = 0$ with $f(0) = 1$, under standard Lean
 
 See `Papers/arxiv-2409.16372/README.md` (`## Formalization Notes`) and
 `Papers/arxiv-2409.16372/Counterexamples.lean` for discrepancies in
-`IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v1`) within §§6–7
+`IOPLaTeXGuidelines.tex` (`arXiv:2409.16372v2`) within §§6–7
 (lines 485, 525, and 531).
 -/
 

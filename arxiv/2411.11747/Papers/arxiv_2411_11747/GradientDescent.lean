@@ -48,31 +48,31 @@ counterexamples for Anisotropic Gaussian Smoothing Gradient Descent (AGS-GD) on
 
 From `main.tex` (`arXiv:2411.11747v1`), Section 3 and Appendix B:
 
-* `\label{alg:agsgd}`: `agsgdIter`.
-* `\label{thm:AGSmoothGD_convex}`: `agsgd_convex_convergence`, `agsgd_convex_const_smoothing`,
+* Algorithm 1 (`main.tex:414`): `agsgdIter`.
+* Theorem 3.1 (`main.tex:436`): `agsgd_convex_convergence`, `agsgd_convex_const_smoothing`,
   `agsgd_convex_paper_counterexample`.
-* `\label{thm:AGSmoothGD_nonconvex}`: `agsgd_nonconvex_avg_grad_sq_le`,
+* Theorem 3.2 (`main.tex:461`): `agsgd_nonconvex_avg_grad_sq_le`,
   `agsgd_nonconvex_convergence`, `agsgd_nonconvex_avg_grad_sq_le_cor24`,
   `agsgd_nonconvex_convergence_cor24`, `agsgd_nonconvex_paper_counterexample`.
 
 ## Formalization Notes
 
-* In Theorem 3.1 (`\label{thm:AGSmoothGD_convex}`, `arXiv:2411.11747v1`), the displayed upper
-  bound omits the `lam⁻¹` factor in `(2 * lam * T)⁻¹ * ‖x₀ - xStar‖ ^ 2` (present before dividing
-  by `T` in Appendix B) and leaves the step-size bound `lam * L ≤ 1` implicit;
+* In Theorem 3.1 (`main.tex:436-448`, `arXiv:2411.11747v1`), the displayed upper bound omits the
+  `lam⁻¹` factor in `(2 * lam * T)⁻¹ * ‖x₀ - xStar‖ ^ 2` (present before dividing by `T` in
+  Appendix B, `main.tex:1296`) and leaves the step-size bound `lam * L ≤ 1` implicit;
   `agsgd_convex_paper_counterexample` shows that even with `lam * L ≤ 1` satisfied, the displayed
   bound without `lam⁻¹` fails on `f(x) = x_0^2`, while `agsgd_convex_convergence` establishes the
   repaired bound with `(2 * lam * T)⁻¹` and switching weights `(t + 1) * B (S (t + 1)) (S t)`.
-* In Theorem 3.2 (`\label{thm:AGSmoothGD_nonconvex}`, `arXiv:2411.11747v1`), the step-size bound
-  `lam * L ≤ 1` is omitted (along with explicit boundary padding `S₀ = 0` and restricted switching
-  sum `∑ t ∈ Finset.range T`); `agsgd_nonconvex_paper_counterexample` shows that for `0 < lam`
+* In Theorem 3.2 (`main.tex:461-474`, `arXiv:2411.11747v1`), the step-size bound `lam * L ≤ 1` is
+  omitted (along with explicit boundary padding `S₀ = 0` and restricted switching sum
+  `∑ t ∈ Finset.range T`); `agsgd_nonconvex_paper_counterexample` shows that for `0 < lam`
   violating `lam * L ≤ 1`, the bound fails on `f(x) = x_0^2` under both `0 ≤ t < T` and
   `1 ≤ t ≤ T` iterate indexing, while `agsgd_nonconvex_avg_grad_sq_le` and
   `agsgd_nonconvex_convergence` establish the repaired bound over `1 ≤ t ≤ T` with
   `((6 + d) / 2) ^ 3` (alongside the `(3 + d) ^ 3 / 4` variants from Corollary 2.4).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -108,14 +108,16 @@ theorem agsgdIter_def (S : ℕ → Matrix (Fin d) (Fin d) ℝ) (f : EuclideanSpa
 @[simp]
 theorem agsgdIter_zero (S : ℕ → Matrix (Fin d) (Fin d) ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (lam : ℝ) (x0 : EuclideanSpace ℝ (Fin d)) :
-    agsgdIter S f lam x0 0 = x0 := rfl
+    agsgdIter S f lam x0 0 = x0 := by
+  rfl
 
 @[simp]
 theorem agsgdIter_succ (S : ℕ → Matrix (Fin d) (Fin d) ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (lam : ℝ) (x0 : EuclideanSpace ℝ (Fin d)) (t : ℕ) :
     agsgdIter S f lam x0 (t + 1) =
       agsgdIter S f lam x0 t -
-        lam • gradient (gaussianSmooth (S t) f) (agsgdIter S f lam x0 t) := rfl
+        lam • gradient (gaussianSmooth (S t) f) (agsgdIter S f lam x0 t) := by
+  rfl
 
 /-- One-step smooth descent for `gaussianSmooth (S t) f` along an AGS-GD step when
 `0 ≤ lam` and `lam * L ≤ 1`. -/

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jonathan Ebejer and Josef Lauri, "Using Schur Rings to Produce GRRs for Dihedral Groups.",
-arXiv:2401.02305 (v1), https://arxiv.org/abs/2401.02305. Original paper copyright (c) 2024 the
+arXiv:2401.02305 (v2), https://arxiv.org/abs/2401.02305. Original paper copyright (c) 2024 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -20,7 +20,7 @@ import Mathlib.Data.Nat.Choose.Sum
 # Cubic Graphical Regular Representations of Odd Dihedral Groups via Schur Rings
 
 This module formalizes Section 2 of Jonathan Ebejer and Josef Lauri,
-*"Using Schur Rings to Produce GRRs for Dihedral Groups."* (`arXiv:2401.02305v1`), constructing
+*"Using Schur Rings to Produce GRRs for Dihedral Groups."* (`arXiv:2401.02305v2`), constructing
 infinite parametric families of cubic (trivalent) graphical regular representations (GRRs) of odd
 dihedral groups `DihedralGroup n` from three-reflection connecting sets
 `dihedralTripleSet n r s t = {.sr (r : ZMod n), .sr (s : ZMod n), .sr (t : ZMod n)}`
@@ -54,7 +54,7 @@ All declarations reside in `namespace Papers.arxiv_2401_02305`:
 
 ## Source correspondence
 
-* Source file: `Paper1.tex` (`arXiv:2401.02305v1`, Section 2,
+* Source file: `Paper1.tex` (`arXiv:2401.02305v2`, Section 2,
   lines 309–524).
 * `\label{lem1}` (Lemma 2.1): `pair_pow_mem_basicElements_of_coprime`.
 * `\label{lem2}` (Lemma 2.2): `isTrivial_ofSet_dihedralTripleSet_of_not_mem_basicElements`,
@@ -77,7 +77,7 @@ All declarations reside in `namespace Papers.arxiv_2401_02305`:
 
 ## Formalization Notes
 
-* **Boundary case `n = 7` in `\label{thm:main}` and `\label{cor:tidy}` (`arXiv:2401.02305v1`,
+* **Boundary case `n = 7` in `\label{thm:main}` and `\label{cor:tidy}` (`arXiv:2401.02305v2`,
   lines 321–334, 460)**: the source states `n > 5` (`5 < n.minFac`), but in the proof's analysis of
   `B_6^2` (line 460), the congruence `x(r - s) ≡ y(r - s) (mod n)` with `x ∈ {±1, ±2, ±3}` and
   `y ∈ {±4, ±5, ±6}` admits `(x, y) = (-1, 6), (-2, 5), (-3, 4)` (`y - x = 7`) when `n = 7`. At
@@ -87,7 +87,7 @@ All declarations reside in `namespace Papers.arxiv_2401_02305`:
   in Theorem 2.1 (and adding `n ≠ 7` to Corollary 2.1.1, which still holds for composite multiples
   such as `n = 49`) repairs both results sharply.
 * **Boundary cases `n = 7` and `n = 13` in Theorem 2.2 and `\label{cor:tidy2}`
-  (`arXiv:2401.02305v1`, lines 503–516)**: under `3r + s ≡ 4t (mod n)` (`5 < n`, `5 < n.minFac`),
+  (`arXiv:2401.02305v2`, lines 503–516)**: under `3r + s ≡ 4t (mod n)` (`5 < n`, `5 < n.minFac`),
   `(r, s, t) = (1, 4, 0)` at `n = 7` is stabilized by `sr i ↦ sr (-i + 1)`
   (`not_isGRR_mulCayley_dihedralTripleSet_seven_one_four_zero`), and `(r, s, t) = (0, 4, 1)` at
   `n = 13` is cyclically permuted by `sr i ↦ sr (3i + 1)`

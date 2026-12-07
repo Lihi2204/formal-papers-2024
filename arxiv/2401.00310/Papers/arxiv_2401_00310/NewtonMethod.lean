@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Peter Benner, "Iterative
    approximations of periodic trajectories for nonlinear systems with discontinuous inputs",
-   arXiv:2401.00310 (v1), https://arxiv.org/abs/2401.00310v1, DOI:
+   arXiv:2401.00310 (v4), https://arxiv.org/abs/2401.00310v4, DOI:
    https://doi.org/10.1109/LCSYS.2025.3579409. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ public import Papers.arxiv_2401_00310.SimpleIteration
 # Newton–Kantorovich Theorem for Periodic Trajectories
 
 This module formalizes Section 3 (equations (3.2)–(3.3) and (3.16)–(3.19)), **Theorem 3.4**, and
-the concluding Appendix proof of Zuyev and Benner (`arXiv:2401.00310v1`):
+the concluding Appendix proof of Zuyev and Benner (`arXiv:2401.00310v4`):
 
 - The modified and classical Newton iteration schemes (3.2)–(3.3) (`periodicModifiedNewtonStep`,
   `periodicModifiedNewtonSeq`, `periodicClassicalNewtonSeq`) and their exact recurrence identities.

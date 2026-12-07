@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xinyu Mao, Guangxu Yang, Jiapeng Zhang,
    "Gadgetless Lifting Beats Round Elimination: Improved Lower Bounds for Pointer Chasing",
-   arXiv:2411.10996, https://arxiv.org/abs/2411.10996. Original paper copyright (c) 2024 the
+   arXiv:2411.10996 (v1), https://arxiv.org/abs/2411.10996. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ and Zhang (`arXiv:2411.10996`):
 2. **Claim 3.4 (`claim_hard_part`, `claim_hard_part_even`)**: on any terminal piece `q` of `DS(Π)`
    with `q.bad = false`, the fraction of `(f_A, f_B) ∈ q.X ×ˢ q.Y` where `Π(f_A, f_B) = PC_k` is
    at most `⌊(n + 1) / 2⌋ * n ^ (-gammaParam n)` for all `n ≥ 2`, and `= n ^ (1 - gammaParam n) / 2`
-   when `Even n`, plus **Case-1 counterexample (`not_claim_hard_part_odd`)** for odd `n = 3, k = 2`.
+   when `Even n`, plus **odd-`n` counterexample (`not_claim_hard_part_odd`)** for `n = 3, k = 2`.
 3. **Claim 3.5 (`claim_bad_probability`)**: `Pr[bad = true] ≤ n ^ (-gammaParam n) * (k - 1) *
    avgFixedSize (gammaParam n) Π`.
 4. **Lemma 3.3 (`lem_accuracy`, `lem_accuracy_even`)**: upper bound on uniform
@@ -654,7 +654,7 @@ theorem dsSubtreePieces_exactRounds_terminal {n : ℕ} [NeZero n] (hn : 2 ≤ n)
             simp [hr_even, h0]
         simpa [hpar] using hmem hb0
 
-/-! ### 2. Claim 3.4 (`claim_hard_part`) and Case-1 Odd-`n` Counterexample -/
+/-! ### 2. Claim 3.4 (`claim_hard_part`) and Odd-`n` Counterexample -/
 
 private theorem card_parity_match_le {n : ℕ} [NeZero n] {γ : ℝ}
     {J : Finset (Fin n)} {W : Finset (Func n)} (hW : W.Nonempty)
@@ -800,10 +800,12 @@ theorem claim_hard_part_even {n : ℕ} [NeZero n] (hn : 2 ≤ n) (heven : Even n
   rw [sub_eq_add_neg, Real.rpow_add hn_pos, Real.rpow_one]
   ring
 
-/-- **Case-1 odd-`n` counterexample to literal `n ^ (1 - γ) / 2` in Claim 3.4 & Lemma 3.3
-(`Proof.tex:150, 162, 195`)**: on `n = 3, k = 2`, the `1`-round Alice-first protocol outputting
-`true` (matching the majority parity `{0, 2}` in `Fin 3`) satisfies `avgFixedSize` with every
-terminal piece having `bad = false` and accuracy `2 / 3 > 3 ^ (1 - gammaParam 3) / 2`. -/
+/-- **Odd-`n` counterexample to literal `n ^ (1 - γ) / 2` in Claim 3.4 (`Proof.tex:162, 195`,
+and the `n ^ (1 - γ) / 2` first term in Lemma 3.3 at `Proof.tex:150`)**: on `n = 3, k = 2`, the
+`1`-round Alice-first protocol outputting `true` (matching the majority parity `{0, 2}` in `Fin 3`)
+achieves uniform accuracy `protocolAccuracy 2 prot = 2 / 3 > 3 ^ (1 - gammaParam 3) / 2` and has a
+terminal piece `q` with `q.bad = false` whose piece accuracy is `2 / 3 > 3 ^ (1 - gammaParam 3) / 2`
+(Lemma 3.3's full RHS still exceeds `2 / 3` here because `avgFixedSize > 0`). -/
 theorem not_claim_hard_part_odd :
     let prot : Protocol (Func 3) (Func 3) Bool :=
       .alice (fun _ ↦ false) (.output true) (.output true)

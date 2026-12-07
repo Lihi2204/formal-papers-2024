@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kwangjun Ahn, Ashok Cutkosky, "Adam with
    model exponential moving average is effective for nonconvex optimization", arXiv:2405.18199
-   (v1), https://arxiv.org/abs/2405.18199v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18199v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,10 +20,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Counterexamples for Source Discrepancies in `arXiv:2405.18199v1`
+# Counterexamples for Source Discrepancies in `arXiv:2405.18199v2`
 
 This module formalizes compiling Lean 4 refutations of two errata in Ahn and Cutkosky
-(`arXiv:2405.18199v1`), proved entirely under standard Lean axioms (building on
+(`arXiv:2405.18199v2`), proved entirely under standard Lean axioms (building on
 `CounterexampleObjective` and `CounterexampleTrajectory`):
 
 1. **Missing `1 / 2` regularizer factor**:
@@ -447,7 +447,7 @@ theorem ce_averaged_regStationNorm_gt (T : ℕ) (hT : T = ceT) :
     rw [ceG_eq, ceC_eq, ceSigma_eq]; norm_num
   rw [lt_div_iff₀ hTpos]; nlinarith
 
-/-- **Refutation of the unadjusted bound in `\label{thm:global}`** (`arXiv:2405.18199v1`):
+/-- **Refutation of the unadjusted bound in `\label{thm:global}`** (`arXiv:2405.18199v2`):
 there exists a 1D smooth objective `F`, oracle `stoGrad`, noise law `ν`, and valid parameters
 `(G, σ, C, λ, ε, T)` satisfying `Assump` and the exact `β`, `D`, `T` formulas of Theorem 1 for
 which the averaged expected `(λ, ·)`-stationarity strictly exceeds `(1 + (G + σ) / C) * ε`. -/
@@ -472,7 +472,7 @@ theorem exists_counterexample_thm_global :
     one_pos, one_pos, by rw [ceC_eq]; norm_num,
     ceT_eq_paper_formula, ceT_pos, ce_averaged_regStationNorm_gt ceT rfl⟩
 
-/-- **Refutation of the unadjusted bound in `\label{thm:coordinate}`** (`arXiv:2405.18199v1`)
+/-- **Refutation of the unadjusted bound in `\label{thm:coordinate}`** (`arXiv:2405.18199v2`)
 at `d = 1`: using the same smooth 1D objective `ceF`, `ceAssumpCoordinate`, and `clippedAdamAlg`,
 the averaged expected `(λ, ·)`-`L₁`-stationarity strictly exceeds
 `(1 + l1Norm (Gvec + σvec) / C) * ε`. -/

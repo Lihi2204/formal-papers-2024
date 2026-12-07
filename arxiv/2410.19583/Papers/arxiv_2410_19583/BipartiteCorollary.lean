@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Attila Joó, "Hindrance from a wasteful
-   partial linkage", arXiv:2410.19583v1, https://arxiv.org/abs/2410.19583. Original paper
+   partial linkage", arXiv:2410.19583v2, https://arxiv.org/abs/2410.19583. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2410_19583.MainTheorem
 Formalizes Section 3.4 (the bipartite wasteful-matching hindrance corollary, `cor: main corollary`),
 concrete uncountable ($\aleph_1$) intended-domain non-vacuity witnesses, and compiling
 counterexamples to two intermediate proof steps in Section 3.2 of Attila Joó,
-*Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v1`), under standard Lean axioms.
+*Hindrance from a wasteful partial linkage* (`arXiv:2410.19583v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ counterexamples to two intermediate proof steps in Section 3.2 of Attila Joó,
 
 ## Source correspondence
 
-- Section 1 & Section 3.4 (`arXiv:2410.19583v1`, `cor: main corollary`): `bipartiteToWeb`,
+- Section 1 & Section 3.4 (`arXiv:2410.19583v2`, `cor: main corollary`): `bipartiteToWeb`,
   `isVertexCover_toSimpleGraph_iff_isSeparator`, `bipartiteGraph_wasteful_isHindered`,
   `simpleGraph_wasteful_isHindered`.
 
@@ -50,7 +50,7 @@ counterexamples to two intermediate proof steps in Section 3.2 of Attila Joó,
 None for Section 3.4 (`cor: main corollary`). For Section 3.2,
 `key_lemma_step_terVert_mem_B0_counterexample` and `cor_less_than_k_lose_first_hit_counterexample`
 witness two local case-analysis oversights in `lem: key lemma` (lines 554–564) and
-`cor: less than k lose` (lines 587–590) of `arXiv:2410.19583v1`; see
+`cor: less than k lose` (lines 587–590) of `arXiv:2410.19583v2`; see
 `README.md#formalization-notes`.
 -/
 

@@ -1,5 +1,7 @@
 # A Note on Edge Colorings Distinguishing All Triangles in a Graph
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Monika Pilśniak and Mariusz Woźniak, *A note on edge colorings distinguishing all triangles in a graph* (`arXiv:2407.19050`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Monika Pilśniak and Mariusz Woźniak, *A note on edge c
 - **Title**: *A note on edge colorings distinguishing all triangles in a graph*
 - **Author(s)**: Monika Pilsniak, Mariusz Wozniak
 - **Copyright**: Copyright © 2024 Monika Pilsniak, Mariusz Wozniak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.19050 (`arXiv:2407.19050`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2407.19050 (`arXiv:2407.19050v1`); arXiv math.CO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

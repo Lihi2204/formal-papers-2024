@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Belavin, Sergej Parkhomenko,
-   "Conformal bootstrap and Heterotic string Gepner models", arXiv:2406.15144 (v1),
+   "Conformal bootstrap and Heterotic string Gepner models", arXiv:2406.15144 (v2),
    https://arxiv.org/abs/2406.15144. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Full-Vertex Mutual Locality, Spinor Picture Repair, and Orbifold Compactifications
 
 Formalizes Sections 6 and 7 (`version_14.tex:670–798`) of Alexander Belavin and Sergej
-Parkhomenko, *"Conformal bootstrap and Heterotic string Gepner models"* (`arXiv:2406.15144v1`),
+Parkhomenko, *"Conformal bootstrap and Heterotic string Gepner models"* (`arXiv:2406.15144v2`),
 including the repair of the `[S]` row in `(6.Modinv)`.
 
 ## Main declarations

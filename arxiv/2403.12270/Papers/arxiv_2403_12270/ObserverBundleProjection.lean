@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marc Basquens, Antonio Lasanta, Emanuel
    Mompó, Valle Varo, Eduardo J. S. Villaseñor, "Spacetime symmetries and geometric diffusion",
-   arXiv:2403.12270 (v1), https://arxiv.org/abs/2403.12270, DOI:
+   arXiv:2403.12270 (v2), https://arxiv.org/abs/2403.12270, DOI:
    https://doi.org/10.1088/1751-8121/ad5a57. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,12 +16,12 @@ public import Papers.arxiv_2403_12270.FrameBundleSymmetries
 /-!
 # Double Tangent Bundle, Sasaki Metric, and Unit Future Observer Bundle `UM`
 
-This module formalizes Section 2.4 (`\label{sec_22}`, Lemma 6 `\label{fpsymm_UM}`, Corollary 7
-`\label{corolarioFP}`, and Killing conservation `\label{conservado}`) of Basquens, Lasanta,
-Mompó, Varo, and Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and geometric diffusion*):
+This module formalizes Section 2.4 (`main.tex:381`, Lemma 8, Corollary 9, and Killing
+conservation Eq. (10)) of Basquens, Lasanta, Mompó, Varo, and Villaseñor (`arXiv:2403.12270v2`,
+*Spacetime symmetries and geometric diffusion*):
 
 1. **Double tangent bundle `TTM = VTM ⊕ HTM`, geodesic spray `L`, Liouville field `A`, and Sasaki
-   metric `g_Sasaki` (`\label{sasaki1}`)**:
+   metric `g_Sasaki` (Eq. (8))**:
    `DoubleTangentVec x` splitting `T_v TM` into horizontal (`d p_v(W)`) and vertical connection-map
    (`i_v K_v(W)`) components, horizontal and vertical lifts `horizontalTangentLift`,
    `verticalTangentLift`, connection map `connectionMap`, geodesic spray `geodesicSprayVec`,
@@ -32,13 +32,13 @@ Mompó, Varo, and Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and g
    of `A` to `UM`, spatial orthonormal frame completeness
    `∑_{i=1}^n α(u(e_i)) β(u(e_i)) = g♯(α, β) + α(v) β(v)`, and the vertical Laplacian
    `verticalLaplacianAtFrame` / `verticalLaplacianCoord`.
-3. **Projection `π_0 : SO⁺(M) → UM` and Lemma 6 (`\label{fpsymm_UM}`)**:
+3. **Projection `π_0 : SO⁺(M) → UM` and Lemma 8 (`main.tex:465–474`)**:
    `frameObserverProj u = u(e_0)` and its differential `frameObserverProjPushforward u`, proving:
    - `(1)` `Tπ_0(V_{ij}) = 0` and `V_{ij}(π_0^* f) = 0`,
    - `(2)` `Tπ_0(H_0) = L` and `H_0(π_0^* f) = π_0^*(L f)`,
    - `(3)` `𝒞(π_0^* f) = -∑_{i=1}^n V_i^2(π_0^* f) = -π_0^*(Δ^{ver} f)`.
-4. **Complete lift `ξ^{ct}`, Corollary 7 (`\label{corolarioFP}`), and Killing conservation
-   (`\label{conservado}`)**:
+4. **Complete lift `ξ^{ct}`, Corollary 9 (`main.tex:513–524`), and Killing conservation
+   (Eq. (10))**:
    `tangentCompleteLift`, `frameObserverProjPushforward_killingCompleteLift` (`Tπ_0(ξ^c) = ξ^{ct}`),
    equivalence of the observer Fokker–Planck equation `(L - (σ² / 2) Δ^{ver}) f = 0` with the
    frame-bundle diffusion and Casimir equations on `π_0^* f`, and conservation `𝓛_L C^ξ = 0` along
@@ -52,7 +52,7 @@ Mompó, Varo, and Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and g
 * Unit future observer bundle & vertical Laplacian: `IsUnitFutureObserver`, `UnitObserverBundle`,
   `IsUnitObserverTangent`, `frame_spatial_sum_eq_metric_add_time`, `verticalLaplacianAtFrame`,
   `observerDirectionalDeriv`.
-* Projection `π_0 : SO⁺(M) → UM` & Lemma 6 (`\label{fpsymm_UM}`): `frameObserverProj`,
+* Projection `π_0 : SO⁺(M) → UM` & Lemma 8 (`main.tex:465–474`): `frameObserverProj`,
   `frameObserverProjPushforward`, `observerPullback`, `frameDirectionalDeriv_observerPullback`,
   `frameObserverProjPushforward_rotationVec`, `rotationVec_pullback_eq_zero`,
   `rotationAmbientDeriv_observerPullback_eq_zero`, `rotationSqDeriv_observerPullback_eq_zero`,
@@ -60,7 +60,7 @@ Mompó, Varo, and Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and g
   `basicAmbientDeriv_observerPullback_eq`, `boostSqDeriv_observerPullback`,
   `boostSqDeriv_sum_observerPullback_eq`, `casimir_observerPullback_eq_neg_boostSq_sum`,
   `casimir_observerPullback_eq_neg_verticalLaplacian`.
-* Complete lift, Corollary 7 (`\label{corolarioFP}`), & Killing conservation (`\label{conservado}`):
+* Complete lift, Corollary 9 (`main.tex:513–524`), & Killing conservation (Eq. (10)):
   `tangentCompleteLift`, `frameObserverProjPushforward_killingCompleteLift`,
   `SatisfiesObserverFokkerPlanck`, `observerFP_iff_frameFP_pullback`,
   `observerFP_iff_frameCasimir_pullback`, `killingCompleteLiftAmbientDeriv_observerPullback_eq`,
@@ -69,12 +69,12 @@ Mompó, Varo, and Villaseñor (`arXiv:2403.12270v1`, *Spacetime symmetries and g
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2403.12270v1`, Section 2.4):
-  - Double tangent bundle `TTM = VTM ⊕ HTM`, `L`, `A`, Sasaki metric (`\label{sasaki1}`), `UM`, and
-    `Δ^{ver}`: `DoubleTangentVec`, `geodesicSprayVec`, `liouvilleVec`, `sasakiMetric`,
+* `main.tex` (`arXiv:2403.12270v2`, Section 2.4):
+  - Double tangent bundle `TTM = VTM ⊕ HTM`, `L`, `A`, Sasaki metric (Eq. (8), `main.tex:432`),
+    `UM`, and `Δ^{ver}`: `DoubleTangentVec`, `geodesicSprayVec`, `liouvilleVec`, `sasakiMetric`,
     `UnitObserverBundle`, `verticalLaplacianAtFrame`.
-  - Lemma 6 (`\label{fpsymm_UM}`), Corollary 7 (`\label{corolarioFP}`), & Killing conservation
-    (`\label{conservado}`): `observerPullback`, `frameDirectionalDeriv_observerPullback`,
+  - Lemma 8 (`main.tex:465`), Corollary 9 (`main.tex:513`), & Killing conservation (Eq. (10),
+    `main.tex:527`): `observerPullback`, `frameDirectionalDeriv_observerPullback`,
     `rotationSqDeriv_observerPullback_eq_zero`, `basicAmbientDeriv_observerPullback_eq`,
     `boostSqDeriv_sum_observerPullback_eq`, `casimir_observerPullback_eq_neg_verticalLaplacian`,
     `observerFP_iff_frameFP_pullback`, `observerFP_iff_frameCasimir_pullback`,
@@ -208,7 +208,7 @@ theorem liouvilleVec_def (v : TotalSpace E (TangentSpace I (M := M))) :
     liouvilleVec v = ⟨0, v.2⟩ := rfl
 
 /-- The Sasaki metric `\mathsf{g}(V, W) = g(Tp V, Tp W) + g(i_v K_v V, i_v K_v W)` on `TM`
-(`\label{sasaki1}`). -/
+(Eq. (8), `main.tex:432`). -/
 @[expose] def sasakiMetric (g : ContMDiffNondegenerateMetric (I := I) (M := M)) (x : M)
     (V W : DoubleTangentVec (I := I) x) : ℝ :=
   g x V.baseVec W.baseVec + g x V.connVec W.connVec
@@ -444,7 +444,7 @@ theorem observerDirectionalDeriv_zero
           ((trivializationAt E (TangentSpace I) v.1).continuousLinearMapAt ℝ v.1 v.2))) = 0
   rw [map_zero, map_zero, zero_apply, map_zero, sub_self, map_zero, add_zero]
 
-/-! ### 3. Canonical Projection `π_0 : SO⁺(M) → UM` and Lemma 6 (`\label{fpsymm_UM}`) -/
+/-! ### 3. Canonical Projection `π_0 : SO⁺(M) → UM` and Lemma 8 (`main.tex:465–474`) -/
 
 /-- The canonical projection `π_0 : SO⁺(M) → UM`, `u ↦ u(e_0)`. -/
 @[expose] def frameObserverProj (u : RestrictedFrameBundle hg τ_or o) :
@@ -658,7 +658,7 @@ theorem frameDirectionalDeriv_observerPullback
         W.baseVec (e.continuousLinearMapAt ℝ u.1 (frameBasisVec u 0)))
   rw [map_sub, e.symmL_continuousLinearMapAt hmem]; rfl
 
-/-- **Lemma 6(1) (`\label{fpsymm_UM}`)**: `Tπ_0(V_{ij}) = 0` for all spatial rotations
+/-- **Lemma 8(1) (`main.tex:465–474`)**: `Tπ_0(V_{ij}) = 0` for all spatial rotations
 `V_{ij} = λ(X_{ij})` (`1 ≤ i, j ≤ n`). -/
 theorem frameObserverProjPushforward_rotationVec
     (i j : Fin n) (u : RestrictedFrameBundle hg τ_or o) :
@@ -669,7 +669,7 @@ theorem frameObserverProjPushforward_rotationVec
     rw [rotationVec_def, frameFundamentalVec_def, lorentzGenerator_spatial_mulVec_single_zero,
       map_zero]
 
-/-- **Lemma 6(1) (`\label{fpsymm_UM}`)**: `V_{ij}(π_0^* f) = 0` on `UM` for all spatial
+/-- **Lemma 8(1) (`main.tex:465–474`)**: `V_{ij}(π_0^* f) = 0` on `UM` for all spatial
 rotations (`1 ≤ i, j ≤ n`). -/
 theorem rotationVec_pullback_eq_zero
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
@@ -682,7 +682,7 @@ theorem rotationVec_pullback_eq_zero
   rw [frameObserverProjPushforward_rotationVec]
   exact observerDirectionalDeriv_zero g f (frameObserverProj u).1
 
-/-- **Lemma 6(1) (`\label{fpsymm_UM}`, first-order ambient form)**:
+/-- **Lemma 8(1) (`main.tex:465–474`, first-order ambient form)**:
 `V_{ij}(π_0^* f) = 0` everywhere on the ambient frame bundle for any `f : TM → ℝ`. -/
 theorem rotationAmbientDeriv_observerPullback_eq_zero
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
@@ -705,7 +705,7 @@ theorem rotationAmbientDeriv_observerPullback_eq_zero
       (e.continuousLinearMapAt ℝ p.1 (p.2 (Pi.single 0 1))) = 0
   simp only [lorentzGenerator_spatial_mulVec_single_zero, map_zero, zero_apply, sub_zero]
 
-/-- **Lemma 6(1) (`\label{fpsymm_UM}`, second-order ambient form)**:
+/-- **Lemma 8(1) (`main.tex:465–474`, second-order ambient form)**:
 `V_{ij}^2(π_0^* f) = 0` everywhere on the ambient frame bundle for any `f : TM → ℝ`. -/
 theorem rotationSqDeriv_observerPullback_eq_zero
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
@@ -722,7 +722,7 @@ theorem rotationSqDeriv_observerPullback_eq_zero
     fderiv ℝ (fun _ : (Fin (1 + n) → ℝ) →L[ℝ] E ↦ (0 : ℝ)) 0 _ = 0
   rw [map_zero, zero_add, fderiv_const_apply, zero_apply]
 
-/-- **Lemma 6(2) (`\label{fpsymm_UM}`)**: `Tπ_0(H_0(u)) = L(π_0(u))` where `L` is the geodesic
+/-- **Lemma 8(2) (`main.tex:465–474`)**: `Tπ_0(H_0(u)) = L(π_0(u))` where `L` is the geodesic
 spray on `UM`. -/
 theorem frameObserverProjPushforward_basicZero
     (u : RestrictedFrameBundle hg τ_or o) :
@@ -737,7 +737,7 @@ theorem frameObserverProjPushforward_basicZero
     change u.2.1 ((0 : Matrix (Fin (1 + n)) (Fin (1 + n)) ℝ) *ᵥ Pi.single 0 1) = 0
     rw [Matrix.zero_mulVec, map_zero]
 
-/-- **Lemma 6(2) (`\label{fpsymm_UM}`)**: `Tπ_0(H_0)(f)(π_0(u)) = (L f)(π_0(u))`. -/
+/-- **Lemma 8(2) (`main.tex:465–474`)**: `Tπ_0(H_0)(f)(π_0(u)) = (L f)(π_0(u))`. -/
 theorem basicZero_pullback_eq
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     {hg : IsLorentzianMetric n g} {τ_or : TimeOrientation g}
@@ -750,7 +750,7 @@ theorem basicZero_pullback_eq
         (geodesicSprayVec (frameObserverProj u).1) := by
   rw [frameObserverProjPushforward_basicZero]
 
-/-- **Lemma 6(2) (`\label{fpsymm_UM}`)**: `H_0(π_0^* f)(u) = (L f)(π_0(u))`. -/
+/-- **Lemma 8(2) (`main.tex:465–474`)**: `H_0(π_0^* f)(u) = (L f)(π_0(u))`. -/
 theorem basicAmbientDeriv_observerPullback_eq
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
     {hg : IsLorentzianMetric n g} {τ_or : TimeOrientation g}
@@ -768,7 +768,7 @@ theorem basicAmbientDeriv_observerPullback_eq
   change frameDirectionalDeriv (observerPullback f) u (frameBasicBasisVec 0 u) = _
   rw [frameDirectionalDeriv_observerPullback g f u hf, frameObserverProjPushforward_basicZero]
 
-/-- **Lemma 6(3), boost square identity (`\label{fpsymm_UM}`)**:
+/-- **Lemma 8(3), boost square identity (`main.tex:465–474`)**:
 For any `C²` function `f : TM → ℝ` and spatial index `i : Fin n`,
 `V_i^2(π_0^* f)(u) = d^2_v f(u(e_i), u(e_i)) + d_v f(v)` at `v = u(e_0)`. -/
 theorem boostSqDeriv_observerPullback
@@ -878,7 +878,7 @@ theorem boostSqDeriv_observerPullback
     simpa using hdf_diff.hasFDerivAt.clm_apply (hasFDerivAt_const vᵢ v₀)
   rw [h2nd.fderiv, ContinuousLinearMap.flip_apply]
 
-/-- **Lemma 6(3), boost sum identity (`\label{fpsymm_UM}`)**:
+/-- **Lemma 8(3), boost sum identity (`main.tex:465–474`)**:
 `∑_{i=1}^n V_i^2(π_0^* f)(u) = (Δ^{\mathrm{ver}} f)(π_0(u))` for any `C²` function `f : TM → ℝ`. -/
 theorem boostSqDeriv_sum_observerPullback_eq
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
@@ -893,7 +893,7 @@ theorem boostSqDeriv_sum_observerPullback_eq
     Finset.sum_congr rfl (fun i _ ↦ boostSqDeriv_observerPullback g f u hf i),
     Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
-/-- **Lemma 6(3), first equality (`\label{fpsymm_UM}`)**:
+/-- **Lemma 8(3), first equality (`main.tex:465–474`)**:
 `𝒞(π_0^* f) = -∑_{i=1}^n V_i^2(π_0^* f)` unconditionally on the ambient frame bundle. -/
 theorem casimir_observerPullback_eq_neg_boostSq_sum
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
@@ -905,7 +905,7 @@ theorem casimir_observerPullback_eq_neg_boostSq_sum
     Finset.sum_eq_zero (fun q _ ↦ rotationSqDeriv_observerPullback_eq_zero g f q.1 q.2 p),
     zero_sub]
 
-/-- **Lemma 6(3), second equality (`\label{fpsymm_UM}`)**:
+/-- **Lemma 8(3), second equality (`main.tex:465–474`)**:
 `𝒞(π_0^* f)(u) = -(Δ^{\mathrm{ver}} f)(π_0(u))` for any `C²` function `f : TM → ℝ`. -/
 theorem casimir_observerPullback_eq_neg_verticalLaplacian
     (g : ContMDiffNondegenerateMetric (I := I) (M := M))
@@ -919,8 +919,8 @@ theorem casimir_observerPullback_eq_neg_verticalLaplacian
   rw [casimir_observerPullback_eq_neg_boostSq_sum g f (toAmbientFrame u),
     boostSqDeriv_sum_observerPullback_eq g f u hf]
 
-/-! ### 4. Complete Lift `ξ^{ct}`, Corollary 7 (`\label{corolarioFP}`) & Killing Conservation
-(`\label{conservado}`) -/
+/-! ### 4. Complete Lift `ξ^{ct}`, Corollary 9 (`main.tex:513–524`) & Killing Conservation
+(Eq. (10), `main.tex:527`) -/
 
 /-- The complete lift `ξ^{\mathrm{ct}} ∈ \mathfrak{X}(TM)` of a vector field `ξ ∈ \mathfrak{X}(M)`
 expressed in the Levi-Civita splitting `TTM = HTM ⊕ VTM` as `(ξ(x), ∇_v ξ)` (whose local
@@ -968,7 +968,7 @@ theorem frameObserverProjPushforward_killingCompleteLift
       one_mul, killingFrameEndo_apply]; rfl
 
 /-- The Fokker–Planck equation `(L - (σ² / 2) Δ^{\mathrm{ver}}) f = 0` on the unit future
-observer bundle `UM` (`Corollary 7`, `\label{corolarioFP}`). -/
+observer bundle `UM` (Corollary 9, `main.tex:513–524`). -/
 def SatisfiesObserverFokkerPlanck
     (σ : ℝ) (f : TotalSpace E (TangentSpace I (M := M)) → ℝ) : Prop :=
   ∀ u : RestrictedFrameBundle hg τ_or o,
@@ -976,7 +976,7 @@ def SatisfiesObserverFokkerPlanck
         (geodesicSprayVec (frameObserverProj u).1) -
       (σ ^ 2 / 2) * verticalLaplacianAtFrame f u = 0
 
-/-- **Corollary 7 (`\label{corolarioFP}`, Fokker–Planck equivalence)**:
+/-- **Corollary 9 (`main.tex:513–524`, Fokker–Planck equivalence)**:
 For any `C²` function `f : TM → ℝ`, the observer Fokker–Planck equation
 `(L - (σ² / 2) Δ^{\mathrm{ver}}) f = 0` on `UM` is equivalent to the frame-bundle
 Fokker–Planck equation `(H_0 - (σ² / 2) ∑_{i=1}^n V_i^2) (π_0^* f) = 0` on `SO⁺(M)`. -/
@@ -994,7 +994,7 @@ theorem observerFP_iff_frameFP_pullback
   rw [basicAmbientDeriv_observerPullback_eq g f u ((hf u).differentiableAt (by decide)),
     boostSqDeriv_sum_observerPullback_eq g f u (hf u)]
 
-/-- **Corollary 7 (`\label{corolarioFP}`, Casimir equivalence)**:
+/-- **Corollary 9 (`main.tex:513–524`, Casimir equivalence)**:
 For any `C²` function `f : TM → ℝ`, the observer Fokker–Planck equation
 `(L - (σ² / 2) Δ^{\mathrm{ver}}) f = 0` on `UM` is equivalent to
 `(H_0 + (σ² / 2) 𝒞) (π_0^* f) = 0` on `SO⁺(M)`. -/
@@ -1012,7 +1012,7 @@ theorem observerFP_iff_frameCasimir_pullback
   rw [basicAmbientDeriv_observerPullback_eq g f u ((hf u).differentiableAt (by decide)),
     casimir_observerPullback_eq_neg_verticalLaplacian g f u (hf u), mul_neg, ← sub_eq_add_neg]
 
-/-- **Corollary 7 (`\label{corolarioFP}`, complete-lift pullback)**:
+/-- **Corollary 9 (`main.tex:513–524`, complete-lift pullback)**:
 For any Killing vector field `ξ` and fiberwise-differentiable `f : TM → ℝ`,
 `𝓛_{ξ^c}(π_0^* f)(u) = (𝓛_{ξ^{\mathrm{ct}}} f)(π_0(u))`. -/
 theorem killingCompleteLiftAmbientDeriv_observerPullback_eq
@@ -1032,7 +1032,7 @@ theorem killingCompleteLiftAmbientDeriv_observerPullback_eq
     frameDirectionalDeriv_observerPullback g f u hf,
     frameObserverProjPushforward_killingCompleteLift g hξ_kill u]
 
-/-- **Corollary 7 (`\label{corolarioFP}`, Killing-symmetry equivalence)**:
+/-- **Corollary 9 (`main.tex:513–524`, Killing-symmetry equivalence)**:
 For any Killing vector field `ξ` and fiberwise-differentiable `f : TM → ℝ`,
 `𝓛_{ξ^{\mathrm{ct}}} f = 0` on `UM` is equivalent to `𝓛_{ξ^c}(π_0^* f) = 0` on `SO⁺(M)`. -/
 theorem observerKillingSymmetric_iff_frameKillingSymmetric_pullback
@@ -1060,7 +1060,7 @@ def observerKillingConserved
     (v : TotalSpace E (TangentSpace I (M := M))) : ℝ :=
   g v.1 v.2 (ξ v.1)
 
-/-- **Killing conservation along geodesics (`\label{conservado}`, `𝓛_L C^ξ = 0`)**:
+/-- **Killing conservation along geodesics (Eq. (10), `main.tex:527`, `𝓛_L C^ξ = 0`)**:
 Along any geodesic `γ` of `(M, g)` on an open set `sSet`, the quantity
 `C^ξ(γ(s), γ'(s)) = g(γ'(s), ξ(γ(s)))` has zero derivative (`𝓛_L C^ξ = 0`). -/
 theorem hasDerivWithinAt_observerKillingConserved_zero

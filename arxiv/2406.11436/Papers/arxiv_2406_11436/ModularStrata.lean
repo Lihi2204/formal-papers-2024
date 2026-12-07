@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Robert Christian Subroto, "Wedderburn decomposition of commutative semisimple group algebras using
-the Combinatorial Nullstellensatz", arXiv:2406.11436 (v1), https://arxiv.org/abs/2406.11436.
+the Combinatorial Nullstellensatz", arXiv:2406.11436 (v2), https://arxiv.org/abs/2406.11436.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -21,7 +21,7 @@ This module formalizes the modular arithmetic divisor-tuple stratification and t
 group action on finite products $\prod_{i=1}^n \mathbb{Z}/m_i\mathbb{Z}$, corresponding to
 Subsections 4.1–4.3 (Definition 4.1, Proposition 4.2, Lemma 4.3, Remark 4.4, and Definition 4.5)
 of Robert Christian Subroto, *Wedderburn decomposition of commutative semisimple group algebras
-using the Combinatorial Nullstellensatz* (`arXiv:2406.11436v1`).
+using the Combinatorial Nullstellensatz* (`arXiv:2406.11436v2`).
 
 Given an $n$-tuple $m = (m_1, \dots, m_n)$ of positive integers and a natural number $q$ coprime
 to each $m_i$:
@@ -64,7 +64,7 @@ to each $m_i$:
 
 ## Source correspondence
 
-- `CiA_paper4_v1.tex` (`arXiv:2406.11436v1`, lines 800–900):
+- `CiA_paper4_v1.tex` (`arXiv:2406.11436v2`, lines 800–900):
   - Subsection 4.1 (lines 800–813): `Papers.arxiv_2406_11436.divisorTuples`,
     `Papers.arxiv_2406_11436.divTuple`, `Papers.arxiv_2406_11436.natCard_units_pi`.
   - Definition 4.1 (`\label{DEF:multivar}`, lines 818–824):

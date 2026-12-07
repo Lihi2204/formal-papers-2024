@@ -54,7 +54,7 @@ private abbrev VF (d : ℕ) := Euc d → Euc d
 
 /-! ### 1. Initial-condition covering assumption, regular grid witness, and observation scheme -/
 
-/-- Initial-condition ball-covering assumption `\assuRef{Cover}` on `unitCube d`. -/
+/-- Initial-condition ball-covering assumption `Cover` (Assumption 3.2) on `unitCube d`. -/
 def HasCover {d m : ℕ} (xInit : Fin m → EuclideanSpace ℝ (Fin d)) (Ccvr : ℝ) : Prop :=
   0 < Ccvr ∧ ∀ z ∈ unitCube d, ∀ r > 0,
     ((Finset.univ.filter fun j : Fin m ↦ dist (xInit j) z < r).card : ℝ) / (m : ℝ) ≤
@@ -733,7 +733,7 @@ theorem stubble_probabilistic_details_pointwise {β : ℝ} (hβ : 1 ≤ β) :
     zero_le_two hK₀_pos.le hCcvr.le hCnoise.le hM_pos.le).symm
   dsimp [C₁, c_pt, γ]; ring
 
-/-- **Theorem C.4(ii)** (`\label{thm:stubble:probabilistic:details}`, repaired): detailed supremum
+/-- **Theorem C.4(ii)** (repaired): detailed supremum
 probabilistic minimax lower bound in the stubble model. -/
 theorem stubble_probabilistic_details_sup {d : ℕ} (hd : 0 < d) {β : ℝ} (hβ : 1 ≤ β) :
     ∃ c_rmax > (0 : ℝ), ∃ c₁ > (0 : ℝ), ∃ c₂ > (0 : ℝ), ∃ c₃ > (0 : ℝ), ∃ c₄ > (0 : ℝ),

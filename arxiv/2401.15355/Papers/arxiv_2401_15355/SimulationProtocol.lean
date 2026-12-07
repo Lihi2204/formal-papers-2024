@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mudit Aggarwal and Manuj Mukherjee,
    "Improved bounds on the interactive capacity via error pattern analysis",
-   arXiv:2401.15355 (v1), https://arxiv.org/abs/2401.15355. Original paper copyright (c) 2024
+   arXiv:2401.15355 (v2), https://arxiv.org/abs/2401.15355. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import PaperLib.Computability.CommunicationComplexity.InteractiveProtocol
 
 Formalization of the alternating interactive protocol model, the four-symbol erasure-channel
 simulation algorithm, and the round-by-round progress invariants of Aggarwal and Mukherjee
-(`arXiv:2401.15355v1`).
+(`arXiv:2401.15355v2`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ simulation algorithm, and the round-by-round progress invariants of Aggarwal and
 ## Source correspondence
 
 Corresponds to Sections 2, 3, and 4.1 of Mudit Aggarwal and Manuj Mukherjee, *Improved bounds on
-the interactive capacity via error pattern analysis* (`arXiv:2401.15355v1`):
+the interactive capacity via error pattern analysis* (`arXiv:2401.15355v2`):
 
 - Section `\label{sec:prelim}` (alternating protocol $\pi$): `AlternatingProtocol`,
   `AlternatingProtocol.toInteractiveProtocol`, `AlternatingProtocol.transcript`,

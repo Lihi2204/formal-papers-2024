@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: El Mahdi Chayti, Martin Jaggi, "A New
-   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v1),
+   First-Order Meta-Learning Algorithm with Convergence Guarantees", arXiv:2409.03682 (v2),
    https://arxiv.org/abs/2409.03682. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -70,24 +70,24 @@ space `H` under standard Lean axioms:
 
 ## Source correspondence
 
-* `arXiv:2409.03682v1`, Section 4 (`eq:Bias`, `eq:ApproxSol`, `eq:overallbias`):
+* `arXiv:2409.03682v2`, Section 4 (`eq:Bias`, `eq:ApproxSol`, `eq:overallbias`):
   `forwardApprox_bias_isBigO`, `symmetricApprox_bias_isBigO`,
   `inexactForwardEst_sub_forwardApprox_norm_le`,
   `inexactSymmetricEst_sub_symmetricApprox_norm_le`,
   `integrable_inexactForwardEst_sub_forwardApprox`, `integral_norm_inexactForwardEst_sub_le`,
   `integrable_inexactSymmetricEst_sub_symmetricApprox`,
   `integral_norm_inexactSymmetricEst_sub_le`.
-* `arXiv:2409.03682v1`, Section 5.2 (`prop:refined_bias`, `corr1`):
+* `arXiv:2409.03682v2`, Section 5.2 (`prop:refined_bias`, `corr1`):
   `forwardApprox_bias_le`, `symmetricApprox_bias_explicit_le`, `symmetricApprox_bias_le`,
   `forwardBiasConst`, `symmetricBiasConst`, `inexactForwardEst_total_bias_le`,
   `inexactForwardEst_total_bias_sqrt_delta`, `integral_inexactForwardEst_total_bias_le`,
   `integral_inexactForwardEst_total_bias_sqrt_delta`, `inexactSymmetricEst_total_bias_le`,
   `inexactSymmetricEst_total_bias_rpow_two_thirds`, `integral_inexactSymmetricEst_total_bias_le`,
   `integral_inexactSymmetricEst_total_bias_rpow_two_thirds`.
-* `arXiv:2409.03682v1`, Appendix C.2 (`eq:A2`, `eq:ABias1`, `eq:AppOVB`):
+* `arXiv:2409.03682v2`, Appendix C.2 (`eq:A2`, `eq:ABias1`, `eq:AppOVB`):
   `forwardApprox_eq_grad_add_diff`, `forwardApprox_bias_contraction_le`,
   `forwardApprox_bias_le_of_two_mul_le`, `inexactForwardEst_total_bias_optimal_nu`.
-* `arXiv:2409.03682v1`, Appendix C.3 (`App:symmetricProof`):
+* `arXiv:2409.03682v2`, Appendix C.3 (`App:symmetricProof`):
   `TestHigherRegularity.norm_hessian_sq_le`, `hasDerivAt_deriv_perturbedSol`,
   `norm_deriv2_perturbedSol_le`, `symmetricApprox_bias_le_of_contDiff_three`,
   `norm_perturbedSol_add_sub_two_innerSol_le`,
@@ -96,7 +96,7 @@ space `H` under standard Lean axioms:
 
 ## Formalization Notes
 
-In `arXiv:2409.03682v1`, the refined bias displays (`prop:refined_bias`) omit one factor of the
+In `arXiv:2409.03682v2`, the refined bias displays (`prop:refined_bias`) omit one factor of the
 solution-path velocity bound `L₀ / μ` in the forward bound and `(L₀ / μ) ^ 2` in the symmetric
 bound when read as parameter-uniform inequalities across problem constants (while holding as
 stated as `O(lam * ν)` and `O(lam * ν ^ 2)` for fixed parameters as `ν → 0`), and Equation

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michiel de Bondt, "The Camel-Banana
-   Problem", arXiv:2403.19667 (v1), https://arxiv.org/abs/2403.19667v1. Original paper copyright
+   Problem", arXiv:2403.19667 (v2), https://arxiv.org/abs/2403.19667v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 Formalizes monotonicity of the UWC eating positions `e_N ≤ ... ≤ e_1`, the half-mile span
 invariant `(a)`, explicit evaluations and example configurations (`N = 3, ..., 7`), and the
 N-independent affine representation `c(N) = λ_{n,0} + ∑_{i=1}^n λ_{n,i} e_{n+i}` from Michiel
-de Bondt's *The Camel-Banana Problem* (`arXiv:2403.19667v1`, compiled source `cbt.tex` lines
+de Bondt's *The Camel-Banana Problem* (`arXiv:2403.19667v2`, compiled source `cbt.tex` lines
 88–139 and 150–178).
 
 ## Main declarations

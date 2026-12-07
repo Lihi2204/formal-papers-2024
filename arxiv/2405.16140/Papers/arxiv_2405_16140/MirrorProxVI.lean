@@ -21,7 +21,7 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 
 Formalizes abstract variational inequalities, $(\delta, L, q)$-models for VIs, adaptive
 Generalized Mirror Prox line-search termination, the zero-degree Stonyakin et al. bound, a
-counterexample, and repaired $O(1/N + \delta / N^{q/2})$ rates for `arXiv:2405.16140v1`
+counterexample, and repaired $O(1/N + \delta / N^{q/2})$ rates for `arXiv:2405.16140v3`
 under standard Lean axioms.
 
 ## Main declarations
@@ -40,7 +40,7 @@ under standard Lean axioms.
 Section 7 (`\label{Sect:VI}`, `\eqref{VI_prob_1}`–`\eqref{VI_max}`, `\label{Def_Model_VI}`,
 `\eqref{eq:abstr_monot_delta}`, `\eqref{VIeq20}`, `\label{Alg:UMPModel}`,
 `\eqref{eqUMP23}`–`\eqref{eq_Alg3}`, `\label{thmm1inexact}`, `\eqref{rate_VIs}`) of
-`main_arxiv.tex` (`arXiv:2405.16140v1`).
+`main_arxiv.tex` (`arXiv:2405.16140v3`).
 
 ## Formalization notes
 1. Convexity of $x \mapsto \psi(x, u)$ on $Q$ is required for the ergodic Jensen step (and

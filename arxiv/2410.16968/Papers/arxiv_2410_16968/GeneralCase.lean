@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the probabilistic characterization of gamechangers and the exact
 word-averaged representation of random minimizer expected density $\mathcal{DR}_\sigma(k, w)$
-from Shay Golan and Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v1`,
+from Shay Golan and Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v2`,
 `CC BY 4.0`), under standard Lean axioms.
 
 ## Main declarations
@@ -47,7 +47,7 @@ from Shay Golan and Arseny M. Shur, *Expected Density of Random Minimizers* (`ar
 
 Corresponds to Section 2 (`Computing Expected Density in The General Case`)
 and the distinct-$k$-mer observation opening Section 3 (`The Case $w \le k$`)
-of `arxiv.tex` (`arXiv:2410.16968v1`):
+of `arxiv.tex` (`arXiv:2410.16968v2`):
 - Distinct $k$-mer count $\mathrm{kmers}(u)$: `kmerFinset`, `distinctKMers`,
   `distinctKMers_eq_subwordComplexity`.
 - Gamechanger probability $P_{\sigma, k}(v)$ (Lemma 1): `probGamechanger`,

@@ -1,5 +1,7 @@
 # Characterization of Probability Distributions on Some Locally Compact Abelian Groups Containing an Element of Order 2
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gennadiy Feldman, *Characterization of probability distributions on some locally compact Abelian groups containing an element of order 2* (`arXiv:2405.20087`, accepted for publication in *Journal of Mathematical Analysis and Applications*, DOI `10.1016/j.jmaa.2024.128579`).
 
 ## Formalization Notes

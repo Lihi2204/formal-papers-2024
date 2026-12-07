@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hiroki Waida, Kimihiro Yamazaki, Atsushi
    Tokuhisa, Mutsuyo Wada, Yuichiro Wada, "Investigating Self-Supervised Image Denoising with
-   Denaturation", arXiv:2405.01124 (v1), https://arxiv.org/abs/2405.01124. Original paper
+   Denaturation", arXiv:2405.01124 (v5), https://arxiv.org/abs/2405.01124. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Probability.Independence.InfinitePi
 Formalizes the sharpness counterexample for the missing dimension factor in Appendix A.2 Eq. (10),
 mathematical sanity properties of the synthetic Expt. 1 setup in Section 6.1.1, and joint
 non-degenerate 2D non-vacuity witnesses instantiating Proposition 1 and Theorem 1 from Waida et
-al., *"Investigating Self-Supervised Image Denoising with Denaturation"* (`arXiv:2405.01124v1`,
+al., *"Investigating Self-Supervised Image Denoising with Denaturation"* (`arXiv:2405.01124v5`,
 CC BY 4.0) under standard Lean axioms.
 
 ## Main declarations

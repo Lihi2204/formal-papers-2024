@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Lucas Pesenti, "Fourier
-   Analysis of Iterative Algorithms", arXiv:2404.07881, https://arxiv.org/abs/2404.07881.
+   Analysis of Iterative Algorithms", arXiv:2404.07881v2, https://arxiv.org/abs/2404.07881.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Formalizes the root/floating asymptotic factorization (`lem:scalar-to-vector` ge
 arbitrary vector diagrams) and the full reduction of any order-1 vector diagram to a rooted tree
 times an unlabeled scalar forest (`cor:classify-full` + iterated double-edge reduction from
 `results-statement.tex:191-193`) of Jones and Pesenti, *"Fourier Analysis of Iterative Algorithms"*
-(`arXiv:2404.07881`):
+(`arXiv:2404.07881v2`):
 
 - `VectorDiagram.quotientBy_bot_iso`: $(\alpha_{\smallrootpic} \sqcup_{\mathrm{mixed}}
   \alpha_{\textnormal{float}}) / \bot \cong \alpha$.

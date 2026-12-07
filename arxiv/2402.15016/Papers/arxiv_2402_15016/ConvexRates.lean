@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nitesh Kumar Singh, Ion Necoara, "A
    stochastic moving ball approximation method for smooth convex constrained minimization",
-   arXiv:2402.15016 (v1), https://arxiv.org/abs/2402.15016, DOI:
+   arXiv:2402.15016 (v2), https://arxiv.org/abs/2402.15016, DOI:
    https://doi.org/10.1007/s10589-024-00612-5. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -46,7 +46,7 @@ sublinear convergence rates (`\mathcal{O}(\ln(k + 3) / √(k + 1))` and
 
 ## Source correspondence
 
-Anchored to `Revision3_Sept24.tex` (`arXiv:2402.15016v1`),
+Anchored to `Revision3_Sept24.tex` (`arXiv:2402.15016v2`),
 Section 4.1:
 
 - Stepsize choice (1), `α_k = α₀ / (√(k + 2) ln(k + 2))`: `smbaStepSqrtLog`,

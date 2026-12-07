@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sayar Karmakar, Moumanti Podder, Souvik
    Roy, Soumyarup Sadhukhan, "Percolation games on rooted, edge-weighted random trees",
-   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v1. Original paper copyright (c) 2024 the
+   arXiv:2406.00831, https://arxiv.org/abs/2406.00831v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,26 +14,27 @@ public import Papers.arxiv_2406_00831.KappaThreeSpecial1
 public import TauCeti.Probability.Distributions.Poisson.Basic
 
 /-!
-# Zero-Neutral Special Case for $\kappa = 3$ (`Theorem~\ref{thm:kappa=3_special}`(2))
+# Zero-Neutral Special Case for $\kappa = 3$ (Theorem 4.6(2))
 
-This module formalizes part `(2)` of `Theorem~\ref{thm:kappa=3_special}` ($p_0 = 0$) and
-`Corollary~\ref{cor_1}` of `arXiv:2406.00831v1`:
+This module formalizes part `(2)` of Theorem 4.6 ($p_0 = 0$) and
+Corollary 1 of `arXiv:2406.00831v2`:
 
 1. Defines the one-dimensional maps $a(x) = G(p_{-1} - p_{-1} x)$ (`kappa3a`) and
    $b(x) = G(1 - p_1 x)$ (`kappa3b`), and proves the exact fixed-point equivalences of
-   `Theorem~\ref{thm:kappa=3_special}` part `(2)` (`thm_kappa3_special_part2_iff`):
+   Theorem 4.6 part `(2)` (`thm_kappa3_special_part2_iff`):
    $d_{1,1} = 0 \iff d_{2,2} = 0 \iff b^{[2]} \circ a^{[2]}$ has a unique fixed point in $[0, 1]$,
    and $d_{1,2} = 0 \iff d_{2,1} = 0 \iff b \circ a^{[2]} \circ b$ has a unique fixed point in
    $[0, 1]$.
 2. Proves the sharp repaired 4-step contraction criterion (`thm_kappa3_special_part2_repaired`):
    $p_{-1}^2 (1 - p_{-1})^2 G'(1) G'(p_{-1}) G'[1 - (1 - p_{-1})G(p_{-1})]
-   G'[p_{-1}\{1 - G(p_{-1})\}] < 1 \implies d_{i,j} = 0$ for all $i, j \in \{1, 2\}$.
-3. Deduces `Corollary~\ref{cor_1}` (`cor_1`) verbatim as stated in the paper: when
+   G'[p_{-1}\{1 - G(p_{-1})\}] < 1$ in $[0, \infty]$ (`pgfDerivENNReal`) $\implies d_{i,j} = 0$ for
+   all $i, j \in \{1, 2\}$, without assuming differentiability at $1$.
+3. Deduces Corollary 1 (`cor_1`) verbatim as stated in the paper: when
    $\kappa = 3$, $p_0 = 0$, and $\chi$ is either `Measure.dirac 2` or
    `ProbabilityTheory.poissonMeasure 2`, $d_{i,j} = 0$ for all $(i, j) \in \{1, 2\}^2$.
 
 The genuine-carrier counterexample refuting the printed derivative condition of
-`Theorem~\ref{thm:kappa=3_special}` part `(2)` is proved in
+Theorem 4.6 part `(2)` is proved in
 `Papers.arxiv_2406_00831.KappaThreeSpecialCounterexample`.
 
 ## Main declarations
@@ -42,18 +43,18 @@ The genuine-carrier counterexample refuting the printed derivative condition of
 - `Papers.arxiv_2406_00831.thm_kappa3_special_part2_iff`
 - `Papers.arxiv_2406_00831.thm_kappa3_special_part2_repaired`
 - `Papers.arxiv_2406_00831.thm_kappa3_special`
-- `Papers.arxiv_2406_00831.cor_1` (`Corollary~\ref{cor_1}`)
+- `Papers.arxiv_2406_00831.cor_1` (Corollary 1)
 
 ## Source correspondence
 
-- `arXiv:2406.00831v1` §4 (`Theorem~\ref{thm:kappa=3_special}` part 2, `Corollary~\ref{cor_1}`)
+- `arXiv:2406.00831v2` §4 (Theorem 4.6 part 2, Corollary 1)
   and §6.7.4–§6.8.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` and
 `Papers.arxiv_2406_00831.thm_kappa3_special_part2_counterexample` regarding the derivative bound
-in `Theorem~\ref{thm:kappa=3_special}` part `(2)` (`\eqref{Lipschitz_cond}`).
+in Theorem 4.6 part `(2)` (Eq. (6.89)).
 -/
 
 public section
@@ -69,7 +70,7 @@ namespace Papers.arxiv_2406_00831
 
 section Part2Equivalences
 
-/-- Scalar map $a(x) = G(p_{-1} - p_{-1} x)$ from `Theorem~\ref{thm:kappa=3_special}` part `(2)`. -/
+/-- Scalar map $a(x) = G(p_{-1} - p_{-1} x)$ from Theorem 4.6 part `(2)`. -/
 def kappa3a (χ : Measure ℕ) (pm1 x : ℝ) : ℝ :=
   TauCeti.Probability.pgf id χ (pm1 - pm1 * x)
 
@@ -82,7 +83,7 @@ theorem kappa3a_def (χ : Measure ℕ) (pm1 : ℝ) :
 theorem kappa3a_apply (χ : Measure ℕ) (pm1 x : ℝ) :
     kappa3a χ pm1 x = TauCeti.Probability.pgf id χ (pm1 - pm1 * x) := by rfl
 
-/-- Scalar map $b(x) = G(1 - p_1 x)$ from `Theorem~\ref{thm:kappa=3_special}` part `(2)`. -/
+/-- Scalar map $b(x) = G(1 - p_1 x)$ from Theorem 4.6 part `(2)`. -/
 def kappa3b (χ : Measure ℕ) (p1 x : ℝ) : ℝ :=
   TauCeti.Probability.pgf id χ (1 - p1 * x)
 
@@ -145,12 +146,13 @@ private lemma matH_p0_zero_entries (χ : Measure ℕ) {pm1 p1 : ℝ} (hsum : pm1
       Y 0 0 = kappa3b χ p1 (X 0 1) ∧ Y 0 1 = kappa3b χ p1 (X 1 1) ∧
       Y 1 0 = kappa3a χ pm1 (X 0 0) ∧ Y 1 1 = kappa3a χ pm1 (X 1 0) := hg X
   obtain ⟨hZ00, hZ01, hZ10, hZ11⟩ := hg Y
+  rw [matH_def]
   change (matG χ pm1 0 p1 (κ := 3) Y) 0 0 = _ ∧ (matG χ pm1 0 p1 (κ := 3) Y) 0 1 = _ ∧
     (matG χ pm1 0 p1 (κ := 3) Y) 1 0 = _ ∧ (matG χ pm1 0 p1 (κ := 3) Y) 1 1 = _
   rw [hZ00, hZ01, hZ10, hZ11, hY01, hY11, hY00, hY10]
   exact ⟨rfl, rfl, rfl, rfl⟩
 
-/-- **Exact fixed-point equivalences of `Theorem~\ref{thm:kappa=3_special}` part (2)**: when
+/-- **Exact fixed-point equivalences of Theorem 4.6 part (2)**: when
 $\kappa = 3$ and $p_0 = 0$ ($p_{-1} + p_1 = 1$),
 - $d_{1,1} = 0 \iff d_{2,2} = 0 \iff b^{[2]} \circ a^{[2]}$ has a unique fixed point in $[0, 1]$;
 - $d_{1,2} = 0 \iff d_{2,1} = 0 \iff b \circ a^{[2]} \circ b$ has a unique fixed point in
@@ -276,29 +278,29 @@ theorem thm_kappa3_special_part2_iff (χ : Measure ℕ) [IsProbabilityMeasure χ
 
 end Part2Equivalences
 
-/-! ### 2. Repaired 4-step contraction and `Corollary~\ref{cor_1}` -/
+/-! ### 2. Repaired 4-step contraction and Corollary 1 -/
 
 section RepairedAndCorollary
 
-/-- **Sharp repaired sufficient condition for `Theorem~\ref{thm:kappa=3_special}` part `(2)`**:
-when $\kappa = 3$, $p_0 = 0$ ($p_{-1} + p_1 = 1$), $G$ is differentiable on $[0, 1]$, and
+/-- **Sharp repaired sufficient condition for Theorem 4.6 part `(2)`**:
+when $\kappa = 3$, $p_0 = 0$ ($p_{-1} + p_1 = 1$), and
 $$p_{-1}^2 (1 - p_{-1})^2 G'(1) G'(p_{-1}) G'[1 - (1 - p_{-1})G(p_{-1})]
-  G'[p_{-1}\{1 - G(p_{-1})\}] < 1,$$
-both $b^{[2]} \circ a^{[2]}$ and $b \circ a^{[2]} \circ b$ have unique fixed points in $[0, 1]$,
-and `drawProb χ pm1 0 p1 3 i j = 0` for all $1 \le i < 3$, $1 \le j < 3$. -/
+  G'[p_{-1}\{1 - G(p_{-1})\}] < 1$$
+in $[0, \infty]$ (`pgfDerivENNReal`), both $b^{[2]} \circ a^{[2]}$ and $b \circ a^{[2]} \circ b$
+have unique fixed points in $[0, 1]$, and `drawProb χ pm1 0 p1 3 i j = 0` for all
+$1 \le i < 3$, $1 \le j < 3$. -/
 theorem thm_kappa3_special_part2_repaired (χ : Measure ℕ) [IsProbabilityMeasure χ] {pm1 p1 : ℝ}
     (hpm1 : 0 ≤ pm1) (hp1 : 0 ≤ p1) (hsum : pm1 + p1 = 1)
-    (hG : DifferentiableOn ℝ (TauCeti.Probability.pgf id χ) (Icc (0 : ℝ) 1))
     (hcond :
       let G := TauCeti.Probability.pgf id χ
-      let G' := derivWithin G (Icc (0 : ℝ) 1)
-      pm1 ^ 2 * (1 - pm1) ^ 2 * G' 1 * G' pm1 *
+      let G' := pgfDerivENNReal χ
+      (ENNReal.ofReal pm1) ^ 2 * (ENNReal.ofReal (1 - pm1)) ^ 2 * G' 1 * G' pm1 *
         G' (1 - (1 - pm1) * G pm1) * G' (pm1 * (1 - G pm1)) < 1) :
     (∃! x ∈ Icc (0 : ℝ) 1, ((kappa3b χ p1)^[2] ∘ (kappa3a χ pm1)^[2]) x = x) ∧
     (∃! x ∈ Icc (0 : ℝ) 1, (kappa3b χ p1 ∘ (kappa3a χ pm1)^[2] ∘ kappa3b χ p1) x = x) ∧
     (∀ i j, 1 ≤ i → i < 3 → 1 ≤ j → j < 3 → drawProb χ pm1 0 p1 3 i j = 0) := by
   let G := TauCeti.Probability.pgf id χ
-  let G' := derivWithin G (Icc (0 : ℝ) 1)
+  let G' := pgfDerivENNReal χ
   have hp1_eq : p1 = 1 - pm1 := by linarith
   have hpm1_1 : pm1 ≤ 1 := by linarith
   have hp1_1 : p1 ≤ 1 := by linarith
@@ -309,10 +311,10 @@ theorem thm_kappa3_special_part2_repaired (χ : Measure ℕ) [IsProbabilityMeasu
     monotoneOn_pgf_Icc χ ⟨hpm1, hpm1_1⟩ ⟨by nlinarith [hu.1, hu.2], by nlinarith [hu.1, hu.2]⟩
       (by nlinarith [hu.2])
   have hlip : ∀ x ∈ Icc (G pm1) 1, ∀ y ∈ Icc (G pm1) 1,
-      |((kappa3b χ p1)^[2] ∘ (kappa3a χ pm1)^[2]) x -
+      ENNReal.ofReal |((kappa3b χ p1)^[2] ∘ (kappa3a χ pm1)^[2]) x -
           ((kappa3b χ p1)^[2] ∘ (kappa3a χ pm1)^[2]) y| ≤
-        (pm1 ^ 2 * (1 - pm1) ^ 2 * G' 1 * G' pm1 *
-          G' (1 - (1 - pm1) * G pm1) * G' (pm1 * (1 - G pm1))) * |x - y| := by
+        ((ENNReal.ofReal pm1) ^ 2 * (ENNReal.ofReal (1 - pm1)) ^ 2 * G' 1 * G' pm1 *
+          G' (1 - (1 - pm1) * G pm1) * G' (pm1 * (1 - G pm1))) * ENNReal.ofReal |x - y| := by
     intro x hx y hy
     have hx0 : x ∈ Icc (0 : ℝ) 1 := ⟨hg_mem.1.trans hx.1, hx.2⟩
     have hy0 : y ∈ Icc (0 : ℝ) 1 := ⟨hg_mem.1.trans hy.1, hy.2⟩
@@ -325,57 +327,61 @@ theorem thm_kappa3_special_part2_repaired (χ : Measure ℕ) [IsProbabilityMeasu
     have hy2 : y2 ∈ Icc (0 : ℝ) 1 := ha_m hy1
     have hx3 : x3 ∈ Icc (G pm1) 1 := ⟨hb_lb x2 hx2, (hb_m hx2).2⟩
     have hy3 : y3 ∈ Icc (G pm1) 1 := ⟨hb_lb y2 hy2, (hb_m hy2).2⟩
-    have s1 : |x1 - y1| ≤ G' (pm1 * (1 - G pm1)) * pm1 * |x - y| := by
-      have hsub := abs_pgf_sub_le_of_derivWithin χ hG (a := 0) (b := pm1 * (1 - G pm1))
+    have s1 : ENNReal.ofReal |x1 - y1| ≤
+        G' (pm1 * (1 - G pm1)) * ENNReal.ofReal pm1 * ENNReal.ofReal |x - y| := by
+      have hsub := ennreal_abs_pgf_sub_le χ (a := 0) (b := pm1 * (1 - G pm1))
         (u := pm1 - pm1 * x) (v := pm1 - pm1 * y)
         le_rfl (by nlinarith [hg_mem.1, hg_mem.2])
         ⟨by nlinarith [hx.2], by nlinarith [hx.1]⟩ ⟨by nlinarith [hy.2], by nlinarith [hy.1]⟩
       have heq : |pm1 - pm1 * x - (pm1 - pm1 * y)| = pm1 * |x - y| := by
         rw [show pm1 - pm1 * x - (pm1 - pm1 * y) = -pm1 * (x - y) by ring, abs_mul, abs_neg,
           abs_of_nonneg hpm1]
-      simpa only [x1, y1, kappa3a_apply, heq, mul_assoc] using hsub
-    have s2 : |x2 - y2| ≤ G' pm1 * pm1 * |x1 - y1| := by
-      have hsub := abs_pgf_sub_le_of_derivWithin χ hG (a := 0) (b := pm1)
+      simpa only [x1, y1, kappa3a_apply, heq, ENNReal.ofReal_mul hpm1, mul_assoc] using hsub
+    have s2 : ENNReal.ofReal |x2 - y2| ≤
+        G' pm1 * ENNReal.ofReal pm1 * ENNReal.ofReal |x1 - y1| := by
+      have hsub := ennreal_abs_pgf_sub_le χ (a := 0) (b := pm1)
         (u := pm1 - pm1 * x1) (v := pm1 - pm1 * y1)
         le_rfl hpm1_1 ⟨by nlinarith [hx1.2], by nlinarith [hx1.1]⟩
         ⟨by nlinarith [hy1.2], by nlinarith [hy1.1]⟩
       have heq : |pm1 - pm1 * x1 - (pm1 - pm1 * y1)| = pm1 * |x1 - y1| := by
         rw [show pm1 - pm1 * x1 - (pm1 - pm1 * y1) = -pm1 * (x1 - y1) by ring, abs_mul, abs_neg,
           abs_of_nonneg hpm1]
-      simpa only [x2, y2, kappa3a_apply, heq, mul_assoc] using hsub
-    have s3 : |x3 - y3| ≤ G' 1 * (1 - pm1) * |x2 - y2| := by
-      have hsub := abs_pgf_sub_le_of_derivWithin χ hG (a := 0) (b := 1)
+      simpa only [x2, y2, kappa3a_apply, heq, ENNReal.ofReal_mul hpm1, mul_assoc] using hsub
+    have s3 : ENNReal.ofReal |x3 - y3| ≤
+        G' 1 * ENNReal.ofReal (1 - pm1) * ENNReal.ofReal |x2 - y2| := by
+      have hsub := ennreal_abs_pgf_sub_le χ (a := 0) (b := 1)
         (u := 1 - p1 * x2) (v := 1 - p1 * y2)
         le_rfl le_rfl ⟨by nlinarith [hx2.2], by nlinarith [hx2.1]⟩
         ⟨by nlinarith [hy2.2], by nlinarith [hy2.1]⟩
       have heq : |1 - p1 * x2 - (1 - p1 * y2)| = (1 - pm1) * |x2 - y2| := by
         rw [show 1 - p1 * x2 - (1 - p1 * y2) = -p1 * (x2 - y2) by ring, abs_mul, abs_neg,
           abs_of_nonneg hp1, hp1_eq]
-      simpa only [x3, y3, kappa3b_apply, heq, mul_assoc] using hsub
-    have s4 : |kappa3b χ p1 x3 - kappa3b χ p1 y3| ≤
-        G' (1 - (1 - pm1) * G pm1) * (1 - pm1) * |x3 - y3| := by
+      simpa only [x3, y3, kappa3b_apply, heq, ENNReal.ofReal_mul (by linarith : 0 ≤ 1 - pm1),
+        mul_assoc] using hsub
+    have s4 : ENNReal.ofReal |kappa3b χ p1 x3 - kappa3b χ p1 y3| ≤
+        G' (1 - (1 - pm1) * G pm1) * ENNReal.ofReal (1 - pm1) * ENNReal.ofReal |x3 - y3| := by
       have hpx3 : (1 - pm1) * G pm1 ≤ p1 * x3 :=
         hp1_eq ▸ mul_le_mul_of_nonneg_left hx3.1 hp1
       have hpy3 : (1 - pm1) * G pm1 ≤ p1 * y3 :=
         hp1_eq ▸ mul_le_mul_of_nonneg_left hy3.1 hp1
-      have hsub := abs_pgf_sub_le_of_derivWithin χ hG (a := 0) (b := 1 - (1 - pm1) * G pm1)
+      have hsub := ennreal_abs_pgf_sub_le χ (a := 0) (b := 1 - (1 - pm1) * G pm1)
         (u := 1 - p1 * x3) (v := 1 - p1 * y3)
         le_rfl (by nlinarith [hg_mem.1])
         ⟨by nlinarith [hx3.2], by linarith⟩ ⟨by nlinarith [hy3.2], by linarith⟩
       have heq : |1 - p1 * x3 - (1 - p1 * y3)| = (1 - pm1) * |x3 - y3| := by
         rw [show 1 - p1 * x3 - (1 - p1 * y3) = -p1 * (x3 - y3) by ring, abs_mul, abs_neg,
           abs_of_nonneg hp1, hp1_eq]
-      simpa only [kappa3b_apply, heq, mul_assoc] using hsub
-    have hg1 : 0 ≤ G' 1 := derivWithin_pgf_Icc_nonneg χ hG ⟨zero_le_one, le_rfl⟩
-    have hg_pm1 : 0 ≤ G' pm1 := derivWithin_pgf_Icc_nonneg χ hG ⟨hpm1, hpm1_1⟩
-    have hg_b : 0 ≤ G' (1 - (1 - pm1) * G pm1) :=
-      derivWithin_pgf_Icc_nonneg χ hG ⟨by nlinarith [hg_mem.2], by nlinarith [hg_mem.1]⟩
-    have c12 : |x2 - y2| ≤ (G' pm1 * pm1) * (G' (pm1 * (1 - G pm1)) * pm1 * |x - y|) :=
-      s2.trans (mul_le_mul_of_nonneg_left s1 (mul_nonneg hg_pm1 hpm1))
-    have c123 : |x3 - y3| ≤ (G' 1 * (1 - pm1)) *
-        ((G' pm1 * pm1) * (G' (pm1 * (1 - G pm1)) * pm1 * |x - y|)) :=
-      s3.trans (mul_le_mul_of_nonneg_left c12 (mul_nonneg hg1 (by linarith)))
-    have c1234 := s4.trans (mul_le_mul_of_nonneg_left c123 (mul_nonneg hg_b (by linarith)))
+      simpa only [kappa3b_apply, heq, ENNReal.ofReal_mul (by linarith : 0 ≤ 1 - pm1),
+        mul_assoc] using hsub
+    have c12 : ENNReal.ofReal |x2 - y2| ≤ (G' pm1 * ENNReal.ofReal pm1) *
+        (G' (pm1 * (1 - G pm1)) * ENNReal.ofReal pm1 * ENNReal.ofReal |x - y|) :=
+      s2.trans (mul_le_mul_of_nonneg_left s1 zero_le)
+    have c123 : ENNReal.ofReal |x3 - y3| ≤ (G' 1 * ENNReal.ofReal (1 - pm1)) *
+        ((G' pm1 * ENNReal.ofReal pm1) *
+          (G' (pm1 * (1 - G pm1)) * ENNReal.ofReal pm1 * ENNReal.ofReal |x - y|)) :=
+      s3.trans (mul_le_mul_of_nonneg_left c12 zero_le)
+    have c1234 := s4.trans (mul_le_mul_of_nonneg_left c123
+      (zero_le : 0 ≤ G' (1 - (1 - pm1) * G pm1) * ENNReal.ofReal (1 - pm1)))
     simp only [Function.comp_apply, Function.iterate_succ, Function.iterate_zero, id_eq]
     exact c1234.trans_eq (by ring)
   have hiff := thm_kappa3_special_part2_iff χ hpm1 hp1 hsum
@@ -399,11 +405,15 @@ theorem thm_kappa3_special_part2_repaired (χ : Measure ℕ) [IsProbabilityMeasu
       rw [← hL00_fix]
       exact hb_lb _ (hb_m (ha_m (ha_m (hLS 0 0))))
     by_contra hne
-    have hpos : 0 < |x - L 0 0| := abs_pos.mpr (sub_ne_zero.mpr hne)
+    have hpos : 0 < ENNReal.ofReal |x - L 0 0| :=
+      ENNReal.ofReal_pos.mpr (abs_pos.mpr (sub_ne_zero.mpr hne))
     have hbd := hlip x ⟨hx_lb, hx_mem.2⟩ (L 0 0) ⟨hL_lb, (hLS 0 0).2⟩
     rw [hx_fix, hL00_fix] at hbd
-    have hlt := mul_lt_of_lt_one_left hpos hcond
-    linarith
+    have hlt : ((ENNReal.ofReal pm1) ^ 2 * (ENNReal.ofReal (1 - pm1)) ^ 2 * G' 1 * G' pm1 *
+        G' (1 - (1 - pm1) * G pm1) * G' (pm1 * (1 - G pm1))) *
+          ENNReal.ofReal |x - L 0 0| < ENNReal.ofReal |x - L 0 0| := by
+      simpa using ENNReal.mul_lt_mul_left hpos.ne' ENNReal.ofReal_ne_top hcond
+    exact (hbd.trans_lt hlt).false
   have huniq_M :
       ∃! y ∈ Icc (0 : ℝ) 1, (kappa3b χ p1 ∘ (kappa3a χ pm1)^[2] ∘ kappa3b χ p1) y = y := by
     obtain ⟨x₀, ⟨hx₀_mem, hx₀_fix⟩, hx₀_uniq⟩ := huniq_F
@@ -435,7 +445,7 @@ theorem thm_kappa3_special_part2_repaired (χ : Measure ℕ) [IsProbabilityMeasu
   · exact hd21
   · exact hd22
 
-/-- Combined statement of **`Theorem~\ref{thm:kappa=3_special}`** of `arXiv:2406.00831v1`
+/-- Combined statement of **Theorem 4.6** of `arXiv:2406.00831v2`
 (incorporating the repaired derivative bound in part `(2)`). -/
 theorem thm_kappa3_special :
     (∀ α : ℝ, 0 ≤ α → (α < 242915 / 1000000 ∨ 257162 / 100000 < α) →
@@ -451,16 +461,15 @@ theorem thm_kappa3_special :
        (drawProb χ pm1 0 p1 3 1 2 = 0 ↔
          ∃! x ∈ Icc (0 : ℝ) 1,
            (kappa3b χ p1 ∘ (kappa3a χ pm1)^[2] ∘ kappa3b χ p1) x = x)) ∧
-      (DifferentiableOn ℝ (TauCeti.Probability.pgf id χ) (Icc (0 : ℝ) 1) →
-        (let G := TauCeti.Probability.pgf id χ
-         let G' := derivWithin G (Icc (0 : ℝ) 1)
-         pm1 ^ 2 * (1 - pm1) ^ 2 * G' 1 * G' pm1 *
-           G' (1 - (1 - pm1) * G pm1) * G' (pm1 * (1 - G pm1)) < 1) →
+      ((let G := TauCeti.Probability.pgf id χ
+        let G' := pgfDerivENNReal χ
+        (ENNReal.ofReal pm1) ^ 2 * (ENNReal.ofReal (1 - pm1)) ^ 2 * G' 1 * G' pm1 *
+          G' (1 - (1 - pm1) * G pm1) * G' (pm1 * (1 - G pm1)) < 1) →
         ∀ i j, 1 ≤ i → i < 3 → 1 ≤ j → j < 3 → drawProb χ pm1 0 p1 3 i j = 0)) :=
   ⟨fun _ hα hdom ↦ thm_kappa3_special_part1 hα hdom,
    fun χ _ _ _ hpm1 hp1 hsum ↦
      ⟨thm_kappa3_special_part2_iff χ hpm1 hp1 hsum,
-      fun hG hcond ↦ (thm_kappa3_special_part2_repaired χ hpm1 hp1 hsum hG hcond).2.2⟩⟩
+      fun hcond ↦ (thm_kappa3_special_part2_repaired χ hpm1 hp1 hsum hcond).2.2⟩⟩
 
 private lemma four_deriv_prod_lt_one {pm1 g1 gp ga gb : ℝ}
     (hpm1_0 : 0 ≤ pm1) (hpm1_1 : pm1 ≤ 1)
@@ -493,7 +502,7 @@ private lemma four_deriv_prod_lt_one {pm1 g1 gp ga gb : ℝ}
         _ ≤ (1 / 16) * 16 := mul_le_mul_of_nonneg_right hprod_pm1 (by norm_num)
         _ = 1 := by norm_num
 
-/-- **`Corollary~\ref{cor_1}`** of `arXiv:2406.00831v1`: when $\kappa = 3$, $p_0 = 0$
+/-- **Corollary 1** of `arXiv:2406.00831v2`: when $\kappa = 3$, $p_0 = 0$
 ($p_{-1} + p_1 = 1$), and $\chi$ is either the Dirac measure at $2$ (`Measure.dirac 2`) or
 $\mathrm{Poisson}(2)$ (`ProbabilityTheory.poissonMeasure 2`), `drawProb χ pm1 0 p1 3 i j = 0` for
 all $(i, j) \in \{1, 2\}^2$. -/
@@ -518,12 +527,30 @@ theorem cor_1 {χ : Measure ℕ} {pm1 p1 : ℝ} (hpm1 : 0 ≤ pm1) (hp1 : 0 ≤ 
         Icc (0 : ℝ) 1 := ⟨by nlinarith [hg_mem.2], by nlinarith [hg_mem.1]⟩
     have hb_mem : pm1 * (1 - TauCeti.Probability.pgf id (Measure.dirac 2) pm1) ∈
         Icc (0 : ℝ) 1 := ⟨by nlinarith [hg_mem.2], by nlinarith [hg_mem.1]⟩
-    refine (thm_kappa3_special_part2_repaired (Measure.dirac 2) hpm1 hp1 hsum hG ?_).2.2
+    have hreal :
+        let G := TauCeti.Probability.pgf id (Measure.dirac 2)
+        let G' := derivWithin G (Icc (0 : ℝ) 1)
+        pm1 ^ 2 * (1 - pm1) ^ 2 * G' 1 * G' pm1 *
+          G' (1 - (1 - pm1) * G pm1) * G' (pm1 * (1 - G pm1)) < 1 := by
+      dsimp only
+      rw [hd 1 ⟨zero_le_one, le_rfl⟩, hd pm1 ⟨hpm1, hpm1_1⟩, hd _ ha_mem, hd _ hb_mem]
+      exact four_deriv_prod_lt_one hpm1 hpm1_1 (by linarith) (by linarith [ha_mem.1])
+        (by linarith [hb_mem.1]) (by norm_num) (by linarith [ha_mem.2]) (by linarith [hb_mem.2])
+        (fun hlt ↦ by linarith)
+    refine (thm_kappa3_special_part2_repaired (Measure.dirac 2) hpm1 hp1 hsum ?_).2.2
     dsimp only
-    rw [hd 1 ⟨zero_le_one, le_rfl⟩, hd pm1 ⟨hpm1, hpm1_1⟩, hd _ ha_mem, hd _ hb_mem]
-    exact four_deriv_prod_lt_one hpm1 hpm1_1 (by linarith) (by linarith [ha_mem.1])
-      (by linarith [hb_mem.1]) (by norm_num) (by linarith [ha_mem.2]) (by linarith [hb_mem.2])
-      (fun hlt ↦ by linarith)
+    have hn1 := derivWithin_pgf_Icc_nonneg (Measure.dirac 2) hG ⟨zero_le_one, le_rfl⟩
+    have hnp := derivWithin_pgf_Icc_nonneg (Measure.dirac 2) hG ⟨hpm1, hpm1_1⟩
+    have hna := derivWithin_pgf_Icc_nonneg (Measure.dirac 2) hG ha_mem
+    rw [pgfDerivENNReal_eq_ofReal_derivWithin _ hG ⟨zero_le_one, le_rfl⟩,
+      pgfDerivENNReal_eq_ofReal_derivWithin _ hG ⟨hpm1, hpm1_1⟩,
+      pgfDerivENNReal_eq_ofReal_derivWithin _ hG ha_mem,
+      pgfDerivENNReal_eq_ofReal_derivWithin _ hG hb_mem,
+      ← ENNReal.ofReal_pow hpm1 2, ← ENNReal.ofReal_pow (by linarith) 2,
+      ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_mul (by positivity)]
+    exact ENNReal.ofReal_lt_one.mpr hreal
   · let μ := ProbabilityTheory.poissonMeasure (2 : ℝ≥0)
     have hGp : TauCeti.Probability.pgf id μ = fun x : ℝ ↦ Real.exp (2 * (x - 1)) :=
       funext (TauCeti.Probability.pgf_poissonMeasure (2 : ℝ≥0))
@@ -544,19 +571,37 @@ theorem cor_1 {χ : Measure ℕ} {pm1 p1 : ℝ} (hpm1 : 0 ≤ pm1) (hp1 : 0 ≤ 
       ⟨by nlinarith [hg_mem.2], by nlinarith [hg_mem.1]⟩
     have hb_mem : pm1 * (1 - TauCeti.Probability.pgf id μ pm1) ∈ Icc (0 : ℝ) 1 :=
       ⟨by nlinarith [hg_mem.2], by nlinarith [hg_mem.1]⟩
-    refine (thm_kappa3_special_part2_repaired μ hpm1 hp1 hsum hG ?_).2.2
+    have hreal :
+        let G := TauCeti.Probability.pgf id μ
+        let G' := derivWithin G (Icc (0 : ℝ) 1)
+        pm1 ^ 2 * (1 - pm1) ^ 2 * G' 1 * G' pm1 *
+          G' (1 - (1 - pm1) * G pm1) * G' (pm1 * (1 - G pm1)) < 1 := by
+      dsimp only
+      rw [hd 1 ⟨zero_le_one, le_rfl⟩, hd pm1 ⟨hpm1, hpm1_1⟩, hd _ ha_mem, hd _ hb_mem]
+      refine four_deriv_prod_lt_one hpm1 hpm1_1 (by positivity) (by positivity) (by positivity)
+        (by simp) ?_ ?_ (fun hlt ↦ ?_)
+      · have hexp : Real.exp (2 * (1 - (1 - pm1) * TauCeti.Probability.pgf id μ pm1 - 1)) ≤ 1 :=
+          Real.exp_le_one_iff.mpr (by linarith [ha_mem.2])
+        linarith
+      · have hexp : Real.exp (2 * (pm1 * (1 - TauCeti.Probability.pgf id μ pm1) - 1)) ≤ 1 :=
+          Real.exp_le_one_iff.mpr (by linarith [hb_mem.2])
+        linarith
+      · have hexp : Real.exp (2 * (pm1 - 1)) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+        linarith
+    refine (thm_kappa3_special_part2_repaired μ hpm1 hp1 hsum ?_).2.2
     dsimp only
-    rw [hd 1 ⟨zero_le_one, le_rfl⟩, hd pm1 ⟨hpm1, hpm1_1⟩, hd _ ha_mem, hd _ hb_mem]
-    refine four_deriv_prod_lt_one hpm1 hpm1_1 (by positivity) (by positivity) (by positivity)
-      (by simp) ?_ ?_ (fun hlt ↦ ?_)
-    · have hexp : Real.exp (2 * (1 - (1 - pm1) * TauCeti.Probability.pgf id μ pm1 - 1)) ≤ 1 :=
-        Real.exp_le_one_iff.mpr (by linarith [ha_mem.2])
-      linarith
-    · have hexp : Real.exp (2 * (pm1 * (1 - TauCeti.Probability.pgf id μ pm1) - 1)) ≤ 1 :=
-        Real.exp_le_one_iff.mpr (by linarith [hb_mem.2])
-      linarith
-    · have hexp : Real.exp (2 * (pm1 - 1)) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
-      linarith
+    have hn1 := derivWithin_pgf_Icc_nonneg μ hG ⟨zero_le_one, le_rfl⟩
+    have hnp := derivWithin_pgf_Icc_nonneg μ hG ⟨hpm1, hpm1_1⟩
+    have hna := derivWithin_pgf_Icc_nonneg μ hG ha_mem
+    rw [pgfDerivENNReal_eq_ofReal_derivWithin _ hG ⟨zero_le_one, le_rfl⟩,
+      pgfDerivENNReal_eq_ofReal_derivWithin _ hG ⟨hpm1, hpm1_1⟩,
+      pgfDerivENNReal_eq_ofReal_derivWithin _ hG ha_mem,
+      pgfDerivENNReal_eq_ofReal_derivWithin _ hG hb_mem,
+      ← ENNReal.ofReal_pow hpm1 2, ← ENNReal.ofReal_pow (by linarith) 2,
+      ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_mul (by positivity)]
+    exact ENNReal.ofReal_lt_one.mpr hreal
 
 end RepairedAndCorollary
 

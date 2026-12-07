@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Heinz-Jürgen Schmidt, "Species of structure
-   and physical dimensions", arXiv:2404.19305 (v1), https://arxiv.org/abs/2404.19305v1. Original
+   and physical dimensions", arXiv:2404.19305 (v3), https://arxiv.org/abs/2404.19305v3. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ Defines the principal base set tuple `gravityPrincipal`, the echelon constructio
 `gravityScheme` (`τ_N`), component projections, canonical set decoders, experiment encodings
 `encodeGravExp` and `transportGravExp`, component transport lemmas, and the structure predicate
 `IsGravityStructure` (`α_N`) for the Bourbaki species of structure `ΣN` of Newtonian gravitation
-from Sections 5.1–5.3 (`SSPDRevision.tex`, `arXiv:2404.19305v1`) under standard Lean axioms.
+from Sections 5.1–5.3 (`SSPDRevision.tex`, `arXiv:2404.19305v3`) under standard Lean axioms.
 
 ## Main declarations
 

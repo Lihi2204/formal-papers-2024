@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michiel de Bondt, "The Camel-Banana
-   Problem", arXiv:2403.19667 (v1), https://arxiv.org/abs/2403.19667v1. Original paper copyright
+   Problem", arXiv:2403.19667 (v2), https://arxiv.org/abs/2403.19667v2. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes Lemma A, Lemma B (via Michiel de Bondt's February 10, 2024 `[β, ∞)` forward-walk
 proof), and the descending induction `s'_n ≤ s_n` from *The Camel-Banana Problem*
-(`arXiv:2403.19667v1`, compiled source `cbt.tex` lines 325–411 and 649–688).
+(`arXiv:2403.19667v2`, compiled source `cbt.tex` lines 325–411 and 649–688).
 
 ## Main declarations
 

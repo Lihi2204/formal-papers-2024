@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrei Vasin, "Characterization of weakly
-   porous sets via dyadic coverings", arXiv:2407.03675v1, https://arxiv.org/abs/2407.03675.
+   porous sets via dyadic coverings", arXiv:2407.03675v2, https://arxiv.org/abs/2407.03675.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # BLO Characterization of Weakly Porous Sets
 
 This module formalizes Proposition 5 (`p_blo`) from `main.tex`
-(`arXiv:2407.03675v1`), establishing the equivalence between dyadic weak porosity (`IsWeaklyPorous`)
+(`arXiv:2407.03675v2`), establishing the equivalence between dyadic weak porosity (`IsWeaklyPorous`)
 and membership of $\log_2(1/\mathrm{dist}(\cdot, E))$ in the space $\mathrm{BLO}(\mathbb{R}^d)$
 (`MemBLOLogInvDist`), proved under standard Lean axioms.
 
@@ -45,7 +45,7 @@ and membership of $\log_2(1/\mathrm{dist}(\cdot, E))$ in the space $\mathrm{BLO}
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2407.03675v1`, Section 1.3:
+- `main.tex` (`arXiv:2407.03675v2`, Section 1.3:
   Proposition 5 / `\label{p_blo}`).
 
 ## Formalization notes

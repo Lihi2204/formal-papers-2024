@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shaohua Yue, Liang Liu, Boya Di,
    "Directivity-Aware Degrees of Freedom Analysis for Extremely Large-Scale MIMO",
-   arXiv:2412.14657 (v1), https://arxiv.org/abs/2412.14657. Original paper copyright (c) 2024
+   arXiv:2412.14657 (v2), https://arxiv.org/abs/2412.14657. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -58,7 +58,7 @@ Section II-B of the source paper.
 ## Source correspondence
 
 * Section II-B of `main_final_v0.tex`
-  (`arXiv:2412.14657v1`):
+  (`arXiv:2412.14657v2`):
   - Uniform wavenumber sampling (`\label{equ::wvddefinition}`, Eq. 3) and discrete index sets
     $\bm{\varepsilon}_T, \bm{\varepsilon}_R$ (`\label{equ::wvtx}`, Eqs. 4–5).
   - Spatial-to-wavenumber channel transformation $\mathbf{H} = \sqrt{N_T N_R}\,\mathbf{\Phi}_R

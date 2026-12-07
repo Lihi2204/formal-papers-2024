@@ -17,11 +17,11 @@ public import Papers.arxiv_2407_20128.SpectralNorm
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Counterexamples for Case-1 Source Discrepancies in `arXiv:2407.20128v2`
+# Counterexamples for Case-1 Source Discrepancies in `arXiv:2407.20128v3`
 
 Formalizes explicit, `sorry`-free counterexample witnesses under standard Lean axioms for
 verified Case-1 discrepancies in `PolymatrixArxiv.tex`
-(`arXiv:2407.20128v2`):
+(`arXiv:2407.20128v3`):
 
 1. `erratum_tdStepNeg_sign`: literal minus-sign TD update (`\label{AlgPartial}`, lines 821, 843,
    856, 900) vs. repaired plus-sign update (line 2532).

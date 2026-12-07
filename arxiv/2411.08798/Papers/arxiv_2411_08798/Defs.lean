@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Berfin Şimşek, Amire Bendjeddou, Daniel
    Hsu, "Learning Gaussian Multi-Index Models with Gradient Flow: Time Complexity and
-   Directional Convergence", arXiv:2411.08798 (v1), https://arxiv.org/abs/2411.08798v1. Original
+   Directional Convergence", arXiv:2411.08798 (v2), https://arxiv.org/abs/2411.08798v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Uniform.Sphere.Basic
 
 Shared carrier definitions, dual-activation correlation loss, spherical gradient flow and
 low-dimensional projected ODE predicates, information exponent, and standing assumptions from
-Sections 1.1–1.2 and Appendix A of Şimşek–Bendjeddou–Hsu (`arXiv:2411.08798v1`).
+Sections 1.1–1.2 and Appendix A of Şimşek–Bendjeddou–Hsu (`arXiv:2411.08798v2`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Sections 1.1–1.2 and Appendix A of Şimşek–Bendjeddou–Hsu (`arXiv:2411.08
 
 ## Source correspondence
 
-`aistats.tex` (`arXiv:2411.08798v1`): Section 1.1–1.2
+`aistats.tex` (`arXiv:2411.08798v2`): Section 1.1–1.2
 (`\label{prob:multi-neuron}`,
 `\label{ass:inf-exp}`–`\label{ass:equi-frame}`), Appendix A, and Eq. `\label{eq:ODE}`.
 

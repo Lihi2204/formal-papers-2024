@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted from: Maciej Radziejewski, "Forbidden conductors and sequences of ±1s",
-   arXiv:2408.10385 (v1), https://arxiv.org/abs/2408.10385v1 (DOI: 10.7169/facm/2121;
+   arXiv:2408.10385 (v2), https://arxiv.org/abs/2408.10385v2 (DOI: 10.7169/facm/2121;
    Funct. Approx. Comment. Math. 71(1): 127-136, 2024). Copyright (c) 2024 Maciej
    Radziejewski, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -18,7 +18,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Preliminaries on Conductor Continued Fractions and Continuant Polynomials
 
 This module formalizes the foundational definitions and Section 1 preliminaries of Maciej
-Radziejewski, *Forbidden conductors and sequences of $\pm 1$s* (`arXiv:2408.10385v1`), studying the
+Radziejewski, *Forbidden conductors and sequences of $\pm 1$s* (`arXiv:2408.10385v2`), studying the
 algebraic continued-fraction criterion of Kaczorowski, Perelli, and Radziejewski for conductors of
 degree-$2$ $L$-functions in the extended Selberg class.
 

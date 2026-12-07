@@ -1,15 +1,17 @@
 # Engineering an Efficient Approximate DNF-Counter (`arXiv:2407.19946`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Engineering an Efficient Approximate DNF-Counter* by Mate Soos, Uddalok Sarkar, Divesh Aggarwal, Sourav Chakraborty, Kuldeep S. Meel, and Maciej Obremski (`arXiv:2407.19946`).
 
-All proofs are verified unconditionally under the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero megatheorems. All formalizations of the source claims live under `namespace Papers.arxiv_2407_19946` and are exported via `Papers/arxiv_2407_19946.lean`. Two minor mathematical discrepancies in Theorem 1 and Algorithm 5 of `arXiv:2407.19946` are documented with compiling counterexamples and sharp repairs in [Formalization Notes](#formalization-notes).
+All proofs are verified unconditionally under the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero megatheorems. All formalizations of the source claims live under `namespace Papers.arxiv_2407_19946`. Two minor mathematical discrepancies in Theorem 1 and Algorithm 5 of `arXiv:2407.19946` are documented with compiling counterexamples and sharp repairs in [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
 - **Title**: *Engineering an Efficient Approximate DNF-Counter*
 - **Author(s)**: Mate Soos, Uddalok Sarkar, Divesh Aggarwal, Sourav Chakraborty, Kuldeep S. Meel, Maciej Obremski
 - **Copyright**: Copyright © 2024 Mate Soos, Uddalok Sarkar, Divesh Aggarwal, Sourav Chakraborty, Kuldeep S. Meel, Maciej Obremski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.19946 (`arXiv:2407.19946`)
+- **Source**: https://arxiv.org/abs/2407.19946 (`arXiv:2407.19946v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -24,7 +26,6 @@ All proofs are verified unconditionally under the standard Lean axioms (`propext
 | `Papers/arxiv_2407_19946/PepinAlgorithm.lean` | Algorithm 5 (`pepin`), canonical coupled Poisson-splitting probability space `PepinSpace`, coupled multiset array `X_j^{(i)}`, Observation 1, Next-set move, and threshold-crossing reduction. |
 | `Papers/arxiv_2407_19946/RuntimeBound.lean` | Operation-cost accounting (`pepinLoop1Iters`, `pepinLoop2Iters`, `pepinWork`), geometric Loop 2 thinning decay, expected Loop 2 iteration bound (`≤ 3 * m`), and integrability plus expectation bound for `pepinWork`. |
 | `Papers/arxiv_2407_19946/MainTheorem.lean` | Theorem 1 accuracy (both Repair A and Repair B) and explicit-constant asymptotic expected runtime bounds, compiling counterexamples for the two source notes, and a joint non-vacuity witness on an overlapping 10-variable DNF. |
-| `Papers/arxiv_2407_19946.lean` | Root umbrella module re-exporting all six submodules. |
 
 ## Formalized Results (1:1 Mapping to `main.tex`)
 
@@ -34,7 +35,7 @@ All proofs are verified unconditionally under the standard Lean axioms (`propext
 | Algorithms 1–3 (`algo:rp1`, `algo:rp2`, `algo:rp4`, lines 183–211) | `process1`, `process2`, `process3` |
 | Claim 2 (`cl:poissonrp`, lines 220–242) | `process1_eq_process3`, `process2_eq_process1`, `process_equiv` |
 | Algorithm 5 (`algo:afinal`, `pepin`, lines 332–373) | `pepinThresh`, `pepinMeasure`, `pepinLevel`, `pepinOutput`, `pepinWork` |
-| Algorithm 6 (`alg:generatesamples`, lines 394–414) & lazy evaluation (Section 3.2, lines 387–443) | `LazySample`, `constructLazySample`, `generateSamples`, `realizeLazySample`, `lazyCheckCube`, `lazySurvivesList`, `realizeLazySample_constructLazySample`, `lazyCheckCube_bind_realize`, `lazySurvivesList_constructLazySample` |
+| Algorithm 6 (`alg:generatesamples`, lines 394–404) & lazy evaluation (Section 3.1, `sec:lazy`, lines 407–433) | `LazySample`, `constructLazySample`, `generateSamples`, `realizeLazySample`, `lazyCheckCube`, `lazySurvivesList`, `realizeLazySample_constructLazySample`, `lazyCheckCube_bind_realize`, `lazySurvivesList_constructLazySample` |
 | Lemma 1 (`lem:chernoff`, lines 458–467 & 1002–1009) | `poisson_chernoff_abs`, `poisson_chernoff_upper` |
 | Observation 1 & coupled array `X_j^{(i)}` (lines 483–495, 509) | `gridMult`, `gridMultiset`, `gridCard`, `mem_gridMultiset_subset`, `gridMult_iIndepFun`, `gridMult_hasLaw`, `gridCard_hasLaw`, `gridMultiset_nextSet` |
 | Theorem 1 — Accuracy (`thm:main`, lines 474–527) | `pepin_accuracy_general_third`, `pepin_accuracy_general`, `pepin_accuracy_of_large_sol` (Repair A), `pepin_accuracy_adaptive_init` (Repair B); counterexample: `pepin_literal_accuracy_counterexample`, `pepin_literal_accuracy_counterexample_concrete` |
@@ -68,5 +69,5 @@ During formalization of `arXiv:2407.19946`, we identified two small mathematical
    - **Disproof witnesses (standard Lean axioms)**: `Papers.arxiv_2407_19946.pepin_fresh_coupling_counterexample` and `Papers.arxiv_2407_19946.no_single_grid_coupling_for_fresh_line364`.
    - **Repair**: Formalizing Algorithm 5 on the coupled Poisson-splitting grid (`PepinAlgorithm.lean`), where Line 364 corresponds to thinning `N_i` via `Binomial(N_i, 1/2)` (justified by `Papers.arxiv_2407_19946.poisson_split_eq_thin`), makes Observation 1 (`gridMult_iIndepFun`, `gridMult_hasLaw`, `gridCard_hasLaw`) and the Next-set move (`gridMultiset_nextSet`) hold exactly, completing the proof of Theorem 1.
 
-3. **Asymptotic runtime domain (`main.tex:478, 528-533`)**:
-   The concrete expected operation-count bound `Papers.arxiv_2407_19946.pepin_expected_work_le` holds for all `1 < T` (hence all `ε ∈ (0, 1]`, `δ ∈ (0, 1)`). The explicit-constant asymptotic form `O((1 / ε ^ 2) * m * n * log(1 / δ) * (log(1 / ε) + log(1 / δ) + log m))` (`pepin_expected_work_asymptotic` and `pepin_expected_work_asymptotic_adaptive`) is stated on the standard asymptotic regime `δ ∈ (0, 1/2]` (where `log₂(1 / δ) ≥ 1`, since `log(1 / δ) → 0` as `δ → 1⁻` while `Thresh > 36`).
+3. **Asymptotic runtime domain & operation-count model (`main.tex:174, 348, 478, 528-533`)**:
+   Every cube is assumed consistent (`c.consistent = true`) so that `|Sol(F^i)| = 2 ^ (n - width(F^i))` (`main.tex:348`). The concrete expected operation-count bound `Papers.arxiv_2407_19946.pepin_expected_work_le` holds for all `1 < T` (hence all `ε ∈ (0, 1]`, `δ ∈ (0, 1)`), modeling unit-cost RAM operations along the random trajectory (`pepinWork`, without an absorbed `O(m)` zero-sample outer-loop term or bit-complexity factors). For the explicit-constant asymptotic form `O((1 / ε ^ 2) * m * n * log(1 / δ) * (log(1 / ε) + log(1 / δ) + log m))` (`pepin_expected_work_asymptotic` and `pepin_expected_work_asymptotic_adaptive`), we include the standard non-degenerate domain guards `1 ≤ n`, `F ≠ []` (`m ≥ 1`), and `δ ∈ (0, 1/2]` (ensuring `log₂(1 / δ) ≥ 1`, since `log(1 / δ) → 0` as `δ → 1⁻` while `Thresh > 36`).

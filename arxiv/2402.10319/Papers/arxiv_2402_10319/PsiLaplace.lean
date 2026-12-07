@@ -112,7 +112,7 @@ lemma isPsiScaleOnIci_def (a : ℝ) (ψ : ℝ → ℝ) :
         Tendsto ψ atTop atTop) := by
   rw [IsPsiScaleOnIci]
 
-@[simp, grind =] theorem isPsiScaleOnIci_iff {a : ℝ} {ψ : ℝ → ℝ} :
+@[grind =] theorem isPsiScaleOnIci_iff {a : ℝ} {ψ : ℝ → ℝ} :
     IsPsiScaleOnIci a ψ ↔
       ContDiffOn ℝ 1 ψ (Ici a) ∧
         (∀ t ∈ Ici a, 0 < derivWithin ψ (Ici a) t) ∧
@@ -465,7 +465,7 @@ lemma isPsiExpOrder_def {E : Type*} [NormedAddCommGroup E] (ψ : ℝ → ℝ) (c
     IsPsiExpOrder ψ c f = (∃ M > 0, ∃ T ≥ (0 : ℝ), ∀ t > T, ‖f t‖ ≤ M * Real.exp (c * ψ t)) := by
   rw [IsPsiExpOrder]
 
-@[simp, grind =] theorem isPsiExpOrder_iff {E : Type*} [NormedAddCommGroup E]
+@[grind =] theorem isPsiExpOrder_iff {E : Type*} [NormedAddCommGroup E]
     {ψ : ℝ → ℝ} {c : ℝ} {f : ℝ → E} :
     IsPsiExpOrder ψ c f ↔ ∃ M > 0, ∃ T ≥ (0 : ℝ), ∀ t > T, ‖f t‖ ≤ M * Real.exp (c * ψ t) := by
   rw [isPsiExpOrder_def]
@@ -804,7 +804,7 @@ private lemma iteratedPsiDeriv_comp_eq_iteratedDeriv {E : Type*} [NormedAddCommG
         iteratedPsiDeriv_comp_eq_iteratedDeriv hψ hab m (deriv G) hG_s.2.2 hr,
         Function.comp_apply, Function.comp_apply, iteratedDeriv_succ']
 
-/-- **Conjugation relation for $\psi$-Caputo derivatives (Remark `\ref{rm9}`)**: for any
+/-- **Conjugation relation for $\psi$-Caputo derivatives (Remark 9)**: for any
 $\alpha > 0$, $H : \mathbb{R} \to E$ of class $C^{\lceil\alpha\rceil}$ on $(\psi(a), \psi(b))$,
 and $t \in (a, b)$,
 $({}^C D_{a^+}^{\alpha, \psi} (H \circ \psi))(t) = ({}^C D_{\psi(a)^+}^\alpha H)(\psi(t))$. -/
@@ -1095,7 +1095,7 @@ theorem realPsiLaplaceTransform_psiCaputoDeriv {ψ : ℝ → ℝ} {a α s : ℝ}
     rw [realPsiLaplaceTransform_psiRiemannLiouvilleIntegral hψ hpos hs hint,
       show -((n : ℝ) - α) = α - (n : ℝ) by ring]
 
-/-- **Lemma 8, equation `\eqref{GL-M2}` (real form)**: for $\alpha, \beta, s > 0$ and
+/-- **Lemma 8, Eq. (8) (real form)**: for $\alpha, \beta, s > 0$ and
 $|\lambda| < s^\alpha$,
 $$\mathcal{L}_{\psi, a}\{(\psi(t)-\psi(a))^{\beta-1}
   E_{\alpha,\beta}(\lambda(\psi(t)-\psi(a))^\alpha)\}(s)
@@ -1115,7 +1115,7 @@ theorem realPsiLaplaceTransform_rpow_mul_mittagLeffler {ψ : ℝ → ℝ} {a α 
   rw [LaplaceTransform.realLaplaceTransform_congr hcongr s]
   exact LaplaceTransform.realLaplaceTransform_rpow_mul_mittagLeffler hα hβ hs hlam
 
-/-- Integrability counterpart of Lemma 8 (`\eqref{GL-M2}`). -/
+/-- Integrability counterpart of Lemma 8, Eq. (8). -/
 theorem psiLaplaceIntegrable_rpow_mul_mittagLeffler {ψ : ℝ → ℝ} {a α β lam s : ℝ}
     (hψ : IsPsiScaleOnIci a ψ) (hα : 0 < α) (hβ : 0 < β) (hs : 0 < s) (hlam : |lam| < s ^ α) :
     PsiLaplaceIntegrable ψ a
@@ -1126,7 +1126,7 @@ theorem psiLaplaceIntegrable_rpow_mul_mittagLeffler {ψ : ℝ → ℝ} {a α β 
   dsimp only [Function.comp_apply]
   rw [hψ.apply_psiShiftInv (mem_Ioi.mp hu).le, add_sub_cancel_right]
 
-/-- **Lemma 8, equation `\eqref{GL-M1}` (real form)**: for $\alpha, s > 0$ and
+/-- **Lemma 8, Eq. (7) (real form)**: for $\alpha, s > 0$ and
 $|\lambda| < s^\alpha$,
 $\mathcal{L}_{\psi, a}\{E_\alpha(\lambda (\psi(t)-\psi(a))^\alpha)\}(s)
 = s^{\alpha - 1} / (s^\alpha - \lambda)$. -/
@@ -1138,7 +1138,7 @@ theorem realPsiLaplaceTransform_mittagLefflerOne {ψ : ℝ → ℝ} {a α lam s 
   simpa only [sub_self, Real.rpow_zero, one_mul, Real.mittagLefflerOne_def] using
     realPsiLaplaceTransform_rpow_mul_mittagLeffler (lam := lam) hψ hα zero_lt_one hs hlam
 
-/-- Integrability counterpart of Lemma 8 (`\eqref{GL-M1}`). -/
+/-- Integrability counterpart of Lemma 8, Eq. (7). -/
 theorem psiLaplaceIntegrable_mittagLefflerOne {ψ : ℝ → ℝ} {a α lam s : ℝ}
     (hψ : IsPsiScaleOnIci a ψ) (hα : 0 < α) (hs : 0 < s) (hlam : |lam| < s ^ α) :
     PsiLaplaceIntegrable ψ a
@@ -1146,7 +1146,7 @@ theorem psiLaplaceIntegrable_mittagLefflerOne {ψ : ℝ → ℝ} {a α lam s : �
   simpa only [sub_self, Real.rpow_zero, one_mul, Real.mittagLefflerOne_def] using
     psiLaplaceIntegrable_rpow_mul_mittagLeffler (lam := lam) hψ hα zero_lt_one hs hlam
 
-/-- **Lemma 8, equation `\eqref{GL-M2}` (complex form)**: for $\mathrm{Re}(\alpha) > 0$,
+/-- **Lemma 8, Eq. (8) (complex form)**: for $\mathrm{Re}(\alpha) > 0$,
 $\mathrm{Re}(\beta) > 0$, $\mathrm{Re}(s) > 0$, and the exact complex strip bound
 $\|\lambda\| e^{\pi |\mathrm{Im}(\alpha)| / 2} < (\mathrm{Re}\,s)^{\mathrm{Re}\,\alpha}$,
 $$\mathcal{L}_{\psi, a}\{(\psi(t)-\psi(a))^{\beta-1}
@@ -1208,7 +1208,7 @@ theorem psiLaplaceTransform_rpow_mul_mittagLeffler {ψ : ℝ → ℝ} {a : ℝ} 
   rw [Complex.cpow_neg_one, Complex.cpow_sub _ _ hs_ne, Complex.cpow_neg, Complex.cpow_neg]
   field_simp [hsα_ne, hsub_ne]
 
-/-- **Lemma 8, equation `\eqref{GL-M1}` (complex form)**: for $\mathrm{Re}(\alpha) > 0$,
+/-- **Lemma 8, Eq. (7) (complex form)**: for $\mathrm{Re}(\alpha) > 0$,
 $\mathrm{Re}(s) > 0$, and $\|\lambda\| e^{\pi |\mathrm{Im}(\alpha)| / 2} <
 (\mathrm{Re}\,s)^{\mathrm{Re}\,\alpha}$,
 $\mathcal{L}_{\psi, a}\{E_\alpha(\lambda (\psi(t)-\psi(a))^\alpha)\}(s)

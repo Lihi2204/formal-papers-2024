@@ -11,28 +11,29 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.InnerProductSpace.Dual
-public import Mathlib.Topology.MetricSpace.Contracting
 public import Papers.arxiv_2404_04309.Boundedness
 
+import Mathlib.Analysis.InnerProductSpace.Dual
+import Mathlib.Topology.MetricSpace.Contracting
 import TauCeti.Analysis.Normed.Module.DoubleDual
 import TauCeti.Analysis.Normed.Module.WeakSpace.SeqCompact
 
 /-!
 # Subsequence Limit Lemma and Strong Convergence Theorem (Section 3, Lemma 7 & Theorem 1)
 
-This module proves Lemma 7 (`\label{lem7}`) and Theorem 1 (`\label{th1}`) of `arXiv:2404.04309v1`:
+This module proves Lemma 7 and Theorem 1 of `arXiv:2404.04309v1`:
 
-- **Auxiliary convergence sequences**: `hybridInertialPsi` (`\eqref{psi}`), `hybridInertialLambda`,
+- **Auxiliary convergence sequences**: `hybridInertialPsi` (Eq. (31)), `hybridInertialLambda`,
   `hybridInertialPhi`, and `hybridInertialGamma`.
-- **Subsequence limit lemma (`\label{lem7}`)**: `limsup_hybridInertialLambda_le_zero`, proving
+- **Subsequence limit lemma (Lemma 7)**: `limsup_hybridInertialLambda_le_zero`, proving
   that $\lim_{k\to\infty} \Psi_{n_k} = 0$ implies $\limsup_{k\to\infty} \Lambda_{n_k} \le 0$ via
   weak sequential compactness in Hilbert spaces and demiclosedness of $I - S_\lambda$ at $0$.
-- **Variational inequality & strong convergence (`\label{th1}`)**:
-  `existsUnique_variationalInequality_sfp_fixedPoints` and
-  `tendsto_hybridInertialSeq_of_isDemicontractiveMap`, proving that Algorithm 1 converges strongly
-  to the unique $x^* \in \mathrm{Fix}(S) \cap \mathrm{SFP}(C, Q)$ solving the variational
-  inequality $\langle x - x^*, g(x^*) - x^*\rangle \le 0$ for all
+- **Variational inequality & strong convergence (Theorem 1)**:
+  `existsUnique_variationalInequality_sfp_fixedPoints`,
+  `tendsto_hybridInertialSeq_of_isDemicontractiveMap`, and
+  `existsUnique_tendsto_hybridInertialSeq_of_isDemicontractiveMap`, proving that Algorithm 1
+  converges strongly to the unique $x^* \in \mathrm{Fix}(S) \cap \mathrm{SFP}(C, Q)$ solving the
+  variational inequality $\langle x - x^*, g(x^*) - x^*\rangle \le 0$ for all
   $x \in \mathrm{Fix}(S) \cap \mathrm{SFP}(C, Q)$.
 
 ## Main declarations
@@ -44,19 +45,21 @@ This module proves Lemma 7 (`\label{lem7}`) and Theorem 1 (`\label{th1}`) of `ar
 - `hybridInertialLambda`, `hybridInertialLambda_def`
 - `limsup_hybridInertialLambda_le_zero`
 - `existsUnique_variationalInequality_sfp_fixedPoints`
-- `tendsto_hybridInertialSeq_of_isDemicontractiveMap`
+- `tendsto_hybridInertialSeq_of_isDemicontractiveMap`,
+  `existsUnique_tendsto_hybridInertialSeq_of_isDemicontractiveMap`
 
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2404.04309v1`):
-- `\eqref{psi}`, `\eqref{3.11}`–`\eqref{3.20}`, `\label{lem7}`: `hybridInertialPsi`,
+- Eq. (31), Eq. (32)–Eq. (42), Lemma 7: `hybridInertialPsi`,
   `hybridInertialLambda`, `limsup_hybridInertialLambda_le_zero`
-- `\eqref{eq-18}`–`\eqref{eq-22}`, `\label{th1}`:
+- Eq. (44)–Eq. (48), Theorem 1:
   `existsUnique_variationalInequality_sfp_fixedPoints`,
-  `tendsto_hybridInertialSeq_of_isDemicontractiveMap`
+  `tendsto_hybridInertialSeq_of_isDemicontractiveMap`,
+  `existsUnique_tendsto_hybridInertialSeq_of_isDemicontractiveMap`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_04309
 
@@ -156,7 +159,7 @@ private lemma tendsto_toWeakSpace_of_norm_sub_tendsto_zero {E : Type*} [NormedAd
   rw [heq]
   simpa only [add_zero] using hu.add hw0
 
-/-- The auxiliary descent sequence $\Psi_n$ defined in `\eqref{psi}`. -/
+/-- The auxiliary descent sequence $\Psi_n$ defined in Eq. (31). -/
 noncomputable def hybridInertialPsi {C : Set H₁} (hneC : C.Nonempty) (hclC : IsClosed C)
     (hconvC : Convex ℝ C) {Q : Set H₂} (hneQ : Q.Nonempty) (hclQ : IsClosed Q)
     (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) (S : H₁ → H₁) (lam : ℝ)
@@ -188,7 +191,8 @@ theorem hybridInertialPsi_def {C : Set H₁} (hneC : C.Nonempty) (hclC : IsClose
           ‖(1 - δ n) • (u n - adaptiveStepsize Q hneQ hclQ hconvQ A ρ u n •
               sfpGrad Q hneQ hclQ hconvQ A (u n)) +
             δ n • krasnoselskiiAvg lam S (u n) -
-            hybridInertialStepY C hneC hclC hconvC Q hneQ hclQ hconvQ A S lam ρ δ u n‖ ^ 2 :=
+            hybridInertialStepY C hneC hclC hconvC Q hneQ hclQ hconvQ A S lam ρ δ u n‖ ^ 2 := by
+  unfold hybridInertialPsi
   rfl
 
 /-- Nonnegativity of `hybridInertialPsi`. -/
@@ -212,7 +216,8 @@ def hybridInertialGamma (c : ℝ) (α : ℕ → ℝ) (n : ℕ) : ℝ :=
 
 /-- Definitional equality for `hybridInertialGamma`. -/
 theorem hybridInertialGamma_def (c : ℝ) (α : ℕ → ℝ) (n : ℕ) :
-    hybridInertialGamma c α n = 2 * (1 - c) * α n :=
+    hybridInertialGamma c α n = 2 * (1 - c) * α n := by
+  unfold hybridInertialGamma
   rfl
 
 /-- Positivity of `hybridInertialGamma` when $c < 1$ and $0 < \alpha_n$. -/
@@ -251,7 +256,7 @@ theorem not_summable_hybridInertialGamma {c : ℝ} (hc₁ : c < 1) {α : ℕ →
 
 /-- The auxiliary perturbation sequence
 $\Phi_n = 2\varepsilon_n \|u_n - x^*\| + 2\alpha_n \langle g(x_n) - x^*, x_{n+1} - x^*\rangle$
-in `\eqref{eq-22}`. -/
+in Eq. (48). -/
 noncomputable def hybridInertialPhi (g : H₁ → H₁) (x u : ℕ → H₁) (ε α : ℕ → ℝ) (xStar : H₁)
     (n : ℕ) : ℝ :=
   2 * ε n * ‖u n - xStar‖ + 2 * α n * inner ℝ (g (x n) - xStar) (x (n + 1) - xStar)
@@ -261,10 +266,11 @@ omit [CompleteSpace H₁] in
 theorem hybridInertialPhi_def (g : H₁ → H₁) (x u : ℕ → H₁) (ε α : ℕ → ℝ) (xStar : H₁)
     (n : ℕ) :
     hybridInertialPhi g x u ε α xStar n =
-      2 * ε n * ‖u n - xStar‖ + 2 * α n * inner ℝ (g (x n) - xStar) (x (n + 1) - xStar) :=
+      2 * ε n * ‖u n - xStar‖ + 2 * α n * inner ℝ (g (x n) - xStar) (x (n + 1) - xStar) := by
+  unfold hybridInertialPhi
   rfl
 
-/-- The auxiliary sequence $\Lambda_n$ in `\eqref{eq-20}` and Lemma 7. -/
+/-- The auxiliary sequence $\Lambda_n$ in Eq. (46) and Lemma 7. -/
 noncomputable def hybridInertialLambda (c : ℝ) (g : H₁ → H₁) (x u v : ℕ → H₁)
     (ε α : ℕ → ℝ) (xStar : H₁) (n : ℕ) : ℝ :=
   (1 / (2 * (1 - c))) *
@@ -284,7 +290,8 @@ theorem hybridInertialLambda_def (c : ℝ) (g : H₁ → H₁) (x u v : ℕ → 
           2 * α n * ‖g (x n) - xStar‖ * ‖v n - xStar‖ +
           α n * ‖x n - xStar‖ ^ 2 +
           (2 * ε n / α n) * ‖u n - xStar‖ +
-          2 * inner ℝ (g xStar - xStar) (v n - xStar)) :=
+          2 * inner ℝ (g xStar - xStar) (v n - xStar)) := by
+  unfold hybridInertialLambda
   rfl
 
 omit [CompleteSpace H₁] in
@@ -392,7 +399,7 @@ private lemma tendsto_hybridInertialPhi_zero (g : H₁ → H₁) (x u : ℕ → 
     simpa only [hybridInertialPhi_def] using ht1.add ht2
   simpa only [add_zero] using hsum
 
-/-- **Lemma 7 (`\label{lem7}`, `\eqref{3.11}`–`\eqref{3.20}`)**: For any subsequence $\{n_k\}$
+/-- **Lemma 7 (Eq. (32)–Eq. (42))**: For any subsequence $\{n_k\}$
 along which $\Psi_{n_k} \to 0$, we have $\limsup_{k \to \infty} \Lambda_{n_k} \le 0$. -/
 theorem limsup_hybridInertialLambda_le_zero {C : Set H₁} (hneC : C.Nonempty) (hclC : IsClosed C)
     (hconvC : Convex ℝ C) {Q : Set H₂} (hneQ : Q.Nonempty) (hclQ : IsClosed Q)
@@ -630,7 +637,7 @@ theorem limsup_hybridInertialLambda_le_zero {C : Set H₁} (hneC : C.Nonempty) (
       have heq : (τ (φ j) * ‖gradF (u (φ j))‖) ^ 2 =
           ρ (φ j) ^ 2 * (f (u (φ j)) ^ 2 / ‖gradF (u (φ j))‖ ^ 2) := by
         dsimp only [τ]
-        rw [adaptiveStepsize_def]
+        rw [adaptiveStepsize_eq_div]
         change (ρ (φ j) * f (u (φ j)) / ‖gradF (u (φ j))‖ ^ 2 * ‖gradF (u (φ j))‖) ^ 2 = _
         field_simp
       rw [heq]
@@ -846,7 +853,7 @@ theorem limsup_hybridInertialLambda_le_zero {C : Set H₁} (hneC : C.Nonempty) (
       (A u') (tendsto_toWeakSpace_of_norm_sub_tendsto_zero q (fun j ↦ A (u (σ j))) (A u')
         hAu_weak hq_diff)
   have hvi_u' : inner ℝ (g xStar - xStar) (u' - xStar) ≤ 0 :=
-    hvi u' ⟨hu'_fixS, ⟨hu'_C, hu'_Q⟩⟩
+    hvi u' ⟨hu'_fixS, mem_sfpSet_iff.mpr ⟨hu'_C, hu'_Q⟩⟩
   have hinner_u : Tendsto (fun j ↦ inner ℝ (g xStar - xStar) (u (σ j) - xStar)) atTop
       (𝓝 (inner ℝ (g xStar - xStar) (u' - xStar))) := by
     have hlim := tendsto_inner_of_tendsto_toWeakSpace (g xStar - xStar) (fun j ↦ u (σ j)) u'
@@ -942,7 +949,7 @@ variable [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁] [CompleteSpace H
 variable [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
 
 omit [CompleteSpace H₂] in
-/-- **Existence and uniqueness of the variational inequality solution \eqref{1.7}**:
+/-- **Existence and uniqueness of the variational inequality solution (Eq. (12))**:
 When $C \subseteq H_1$, $Q \subseteq H_2$ are nonempty closed convex sets, $S : H_1 \to H_1$ is
 $k$-demicontractive with $I - S$ demiclosed at $0$, $g : H_1 \to H_1$ is a $c$-contraction
 ($0 \le c < 1$), and $K = \mathrm{Fix}(S) \cap \mathrm{SFP}(C, Q) \ne \emptyset$, the
@@ -988,7 +995,7 @@ theorem existsUnique_variationalInequality_sfp_fixedPoints {C : Set H₁}
   exact (hF_contr.fixedPoint_unique ((hvi_iff yStar).mp hyStar)).trans
     (hF_contr.fixedPoint_unique hfixF).symm
 
-/-- **Theorem 1 (`\label{th1}`, `\eqref{eq-18}`–`\eqref{eq-22}`)**: Under the assumptions of
+/-- **Theorem 1 (Eq. (44)–Eq. (48))**: Under the assumptions of
 Algorithm 1 with $\mathrm{Fix}(S) \cap \mathrm{SFP}(C, Q) \ne \emptyset$, the sequence $\{x_n\}$
 generated by Algorithm 1 converges strongly in $H_1$ to the unique element
 $x^* \in \mathrm{Fix}(S) \cap \mathrm{SFP}(C, Q)$ solving the variational inequality
@@ -1201,6 +1208,46 @@ theorem tendsto_hybridInertialSeq_of_isDemicontractiveMap {C : Set H₁} (hneC :
     simp only [Real.sqrt_zero, Function.comp_def] at hsqrt
     refine hsqrt.congr fun n ↦ Real.sqrt_sq (norm_nonneg _)
   exact tendsto_iff_norm_sub_tendsto_zero.mpr hnorm_lim
+
+/-- **Theorem 1 (unique-solution form)**: Combines
+`tendsto_hybridInertialSeq_of_isDemicontractiveMap` and
+`existsUnique_variationalInequality_sfp_fixedPoints` into a single `∃!` statement matching
+`main.tex:643`: there is a unique $x^* \in \mathrm{Fix}(S) \cap \mathrm{SFP}(C, Q)$ solving
+$\langle x - x^*, g(x^*) - x^*\rangle \le 0$ for all
+$x \in \mathrm{Fix}(S) \cap \mathrm{SFP}(C, Q)$, and the sequence $\{x_n\}$ generated by Algorithm 1
+converges strongly to $x^*$. -/
+theorem existsUnique_tendsto_hybridInertialSeq_of_isDemicontractiveMap {C : Set H₁}
+    (hneC : C.Nonempty) (hclC : IsClosed C) (hconvC : Convex ℝ C) {Q : Set H₂} (hneQ : Q.Nonempty)
+    (hclQ : IsClosed Q) (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) {k : ℝ} {S : H₁ → H₁}
+    (hS : IsDemicontractiveMap Set.univ k S)
+    (hdemi : IsDemiclosedAtZero Set.univ (fun x ↦ x - S x)) {c : ℝ} {g : H₁ → H₁}
+    (hc₀ : 0 ≤ c) (hc₁ : c < 1) (hg : ∀ x y, ‖g x - g y‖ ≤ c * ‖x - y‖) (x₀ x₁ : H₁)
+    {θ lam : ℝ} (hθ : 0 ≤ θ) (hlam : lam ∈ Set.Ioo 0 (1 - k)) {ε ρ α β γ δ : ℕ → ℝ}
+    (hε : ∀ n, 0 ≤ ε n) (hc1 : Filter.limsup β atTop < 1)
+    (hc2 : Tendsto (fun n ↦ ε n / α n) atTop (𝓝 0)) (hc3 : Tendsto α atTop (𝓝 0))
+    (hc3_sum : ¬ Summable α) (hc4_inf : 0 < Filter.liminf δ atTop)
+    (hc4_sup : Filter.limsup δ atTop < 1) (hsum : ∀ n, α n + β n + γ n = 1)
+    (hρ₀ : ∀ n, 0 < ρ n) (hρ₄ : ∀ n, ρ n < 4) (hρ_inf : 0 < Filter.liminf ρ atTop)
+    (hρ_sup : Filter.limsup ρ atTop < 4) (hα₀ : ∀ n, 0 < α n) (hα₁ : ∀ n, α n < 1)
+    (hβ₀ : ∀ n, 0 < β n) (hβ₁ : ∀ n, β n < 1) (hγ₀ : ∀ n, 0 < γ n) (hδ₀ : ∀ n, 0 < δ n)
+    (hδ₁ : ∀ n, δ n < 1)
+    (hneK : (fixedPointsOn Set.univ S ∩ sfpSet C Q A).Nonempty) :
+    ∃! xStar : H₁,
+      (xStar ∈ fixedPointsOn Set.univ S ∩ sfpSet C Q A ∧
+        ∀ x ∈ fixedPointsOn Set.univ S ∩ sfpSet C Q A,
+          inner ℝ (x - xStar) (g xStar - xStar) ≤ 0) ∧
+      Tendsto
+        (hybridInertialSeq C hneC hclC hconvC Q hneQ hclQ hconvQ A S g x₀ x₁
+          θ lam ε ρ α β γ δ)
+        atTop (𝓝 xStar) := by
+  obtain ⟨xStar, hxVi, huniq⟩ := existsUnique_variationalInequality_sfp_fixedPoints
+    hclC hconvC hclQ hconvQ A hS hdemi hc₀ hc₁ hg hneK
+  obtain ⟨yStar, hyVi, hyLim⟩ := tendsto_hybridInertialSeq_of_isDemicontractiveMap
+    hneC hclC hconvC hneQ hclQ hconvQ A hS hdemi hc₀ hc₁ hg x₀ x₁ hθ hlam hε hc1 hc2 hc3
+    hc3_sum hc4_inf hc4_sup hsum hρ₀ hρ₄ hρ_inf hρ_sup hα₀ hα₁ hβ₀ hβ₁ hγ₀ hδ₀ hδ₁ hneK
+  have hxy : yStar = xStar := huniq yStar hyVi
+  rw [hxy] at hyLim
+  exact ⟨xStar, ⟨hxVi, hyLim⟩, fun z ⟨hzVi, _⟩ ↦ huniq z hzVi⟩
 
 end MainConvergenceTheorem
 

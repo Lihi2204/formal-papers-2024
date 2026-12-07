@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kaïs Ammari, Eric Bonnetier, Alessandro
    Duca, "Networks of sign-changing metamaterials: existence and spectral properties",
-   arXiv:2407.06661 (v1), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
+   arXiv:2407.06661 (v2), https://arxiv.org/abs/2407.06661. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (Section 5; see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module constructs the complete orthonormal trigonometric Hilbert bases of `
 (`L²(0, L)`, `0 < L`) corresponding to Dirichlet--Dirichlet integer sine modes,
 Dirichlet--Neumann half-integer sine modes, and Neumann--Dirichlet half-integer cosine modes,
 together with parity-split loop completeness on `(0, L)` around `L / 2` for Sections 5--7 of
-Ammari--Bonnetier--Duca (`arXiv:2407.06661v1`).
+Ammari--Bonnetier--Duca (`arXiv:2407.06661v2`).
 
 ## Main declarations
 

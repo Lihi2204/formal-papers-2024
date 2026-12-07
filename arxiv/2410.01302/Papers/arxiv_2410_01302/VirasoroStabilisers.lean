@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthias Blau, Donald R. Youmans,
    "$\mathrm{SL}(2,\mathbb{R})$ Gauge Theory, Hyperbolic Geometry and Virasoro Coadjoint
-   Orbits", arXiv:2410.01302 (v1), https://arxiv.org/abs/2410.01302. Original paper copyright
+   Orbits", arXiv:2410.01302 (v2), https://arxiv.org/abs/2410.01302. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Virasoro Coadjoint Stabiliser Groups and Covering Groups $\mathrm{PSL}^{(n)}(2,\mathbb{R})$
 
 Formalization of §2.6, §4.2–4.5, and Appendix A.7 (Table 1 col. 4 & Table A.1 col. 5,
-`main.tex` lines 1464–1554 and 5194–5421) of Blau and Youmans (`arXiv:2410.01302v1`) under
+`main.tex` lines 1464–1554 and 5194–5421) of Blau and Youmans (`arXiv:2410.01302v2`) under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

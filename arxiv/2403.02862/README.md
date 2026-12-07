@@ -1,15 +1,17 @@
 # Numerical Investigation of Stabilization in the HDG Method for Linear Anisotropic Elasticity
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical framework, variational formulation, finite element
 discretization, Rankine–Hugoniot Godunov stabilization derivation, and analytical benchmark
-identities from `arXiv:2403.02862v1`, verified under standard Lean axioms (`propext`,
+identities from `arXiv:2403.02862v2`, verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 The notes below record localized discrepancies in the compiled LaTeX source of Ha Pham, Florian
 Faucher, and Hélène Barucq, *Numerical investigation of stabilization in the Hybridizable
-Discontinuous Galerkin method for linear anisotropic elastic equation* (`arXiv:2403.02862v1`,
+Discontinuous Galerkin method for linear anisotropic elastic equation* (`arXiv:2403.02862v2`,
 2024-03-05). Each item is accompanied by a compiling counterexample on positive-definite elastic
 tensors or a conforming 3D mesh and its amended statement in Lean 4 under standard Lean axioms.
 
@@ -132,7 +134,7 @@ tensors or a conforming 3D mesh and its amended statement in Lean 4 under standa
 - **Title**: *Numerical investigation of stabilization in the Hybridizable Discontinuous Galerkin method for linear anisotropic elastic equation*
 - **Author(s)**: Ha Pham, Florian Faucher, Hélène Barucq
 - **Copyright**: Copyright © 2024 Ha Pham, Florian Faucher, Hélène Barucq (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.02862 (`arXiv:2403.02862v1`); arXiv math.AP (2024)
+- **Source**: https://arxiv.org/abs/2403.02862 (`arXiv:2403.02862v2`); arXiv math.AP (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -142,7 +144,7 @@ tensors or a conforming 3D mesh and its amended statement in Lean 4 under standa
 All mathematical definitions, algebraic identities, spectral decompositions, variational
 equivalences, static condensation reductions, analytical plane-wave solutions, dispersion
 relations, absorbing boundary operators, and scaling laws in the compiled source of
-`arXiv:2403.02862v1` are formalized inside `namespace Papers.arxiv_2403_02862` under standard
+`arXiv:2403.02862v2` are formalized inside `namespace Papers.arxiv_2403_02862` under standard
 Lean axioms (with zero extra axioms or external assumptions). The empirical floating-point
 convergence plots and large-scale 2D/3D `hawen` finite element simulations reported in Section 6
 are computational experiments outside the scope of deductive proof; their underlying analytical
@@ -157,7 +159,7 @@ are reused directly from `Mathlib`, `TauCeti`, and `PaperLib`.
 
 ## Module Map
 
-| Module | Sections (`arXiv:2403.02862v1`) | Main Contents |
+| Module | Sections (`arXiv:2403.02862v2`) | Main Contents |
 |:--- |:--- |:--- |
 | [`Papers/arxiv_2403_02862.lean`](Papers/arxiv_2403_02862/) | All | Top-level export of all 10 formalization modules |
 | [`VoigtElasticity.lean`](Papers/arxiv_2403_02862/VoigtElasticity.lean) | §§2.1–2.3 | Symmetric $3 \times 3$ matrices, $\mathcal{S}_4$ elasticity tensors, Voigt identification, double-dagger scaling, stiffness–compliance inversion |

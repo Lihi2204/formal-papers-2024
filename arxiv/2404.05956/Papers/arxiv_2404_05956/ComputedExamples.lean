@@ -13,8 +13,10 @@ module
 
 public import PaperLib.Analysis.InnerProductSpace.GeneralTikhonov
 public import PaperLib.NumericalAnalysis.LinearAlgebra.Tridiagonal
+public import Papers.arxiv_2404_05956.KrylovLanczos
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -33,8 +35,9 @@ import Mathlib.Tactic.Ring
 
 Formalization of Section 6 of D. Calvetti and E. Somersalo,
 "Distributed Tikhonov regularization for ill-posed inverse problems from a Bayesian perspective"
-(`arXiv:2404.05956`), together with the counterexample documenting the factor-of-two typo in the
-printed fixed-point map of Theorem 4.1:
+(`arXiv:2404.05956`), together with counterexamples documenting the factor-of-four discrepancy
+inside the radical of Theorem 4.1 and the Section 5.2 printed Golub–Kahan–Lanczos residual
+formula:
 
 1. **SNR parameter selection and single-block IAS bridge (Section 6.1)**:
    - Squared Frobenius norm `frobeniusNormSq A = ∑ i, ∑ j, (A i j) ^ 2 = (Aᵀ * A).trace`,
@@ -57,12 +60,15 @@ printed fixed-point map of Theorem 4.1:
      ray-integral formula `log(I(L) / I₀) = -∫₀ᴸ ρ(s) ds`.
    - Full column rank (`Function.Injective L_mesh.mulVec`) of the interior edge-incidence matrix
      when every interior vertex is connected to at least one boundary vertex.
-4. **Compiled-source erratum witness (Theorem 4.1)**:
+4. **Compiled-source discrepancy witnesses (Theorem 4.1 and Section 5.2)**:
    - Explicit counterexample at `n = 1, ϑ = 1, η = 1, z = 1` showing that the printed map
      `ϑ (η / 2 + √(η² / 4 + 2 z² / ϑ)) = 2` fails to minimize the component objective
      `g(θ) = z² / (2 θ) + θ / ϑ - η log(θ / ϑ)` on `(0, ∞)`, whereas the Phase II formula
      `ϑ (η / 2 + √(η² / 4 + z² / (2 ϑ))) = (1 + √3) / 2` strictly improves upon both `θ = 1`
      and `θ = 2`.
+   - Explicit counterexample (`gkl_residual_norm_printed_counterexample`) at `A = !![1, 1; 0, 1]`,
+     `b = ![10, 0]`, `ℓ = 1` showing that the exact Galerkin residual norm `‖r_1‖₂ = 10 / 3`
+     disagrees with `σ_1 = 10`, `σ_2 = 1 / √2`, and `γ_1 = σ_2 ρ_1 = 1`.
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -82,12 +88,14 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 - `meshIncidenceMatrix`, `meshIncidenceMatrix_mulVec_injective`,
   `orientedIncidentEdge_mulVec_injective`: full column rank of interior edge-incidence matrices.
 - `iasComponentObj`, `theorem41PrintedMap`, `phase2ExactMap`,
-  `theorem41PrintedMap_not_isMinOn_counterexample`: erratum witness for Theorem 4.1.
+  `theorem41PrintedMap_not_isMinOn_counterexample`,
+  `gkl_residual_norm_printed_counterexample`: discrepancy witnesses for Theorem 4.1 and
+  Section 5.2.
 
 ## Source correspondence
 
-- `Napoli_2024_Article_4.tex`, Section 6.1 (`\eqref{SNR1}`,
-  `\eqref{SNR2}`, `\eqref{vartheta}`) and Section 6.2, plus Section 4 Theorem 4.1.
+- `Napoli_2024_Article_4.tex`, Section 6.1 (`Eqs. (22)–(24)`) and Section 6.2,
+  plus Section 4 Theorem 4.1 and Section 5.2 (lines 630–633).
 
 ## Formalization Notes
 
@@ -95,9 +103,17 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
   the radical instead of `z_j^2 / (2 \vartheta_j)` from Section 3 Phase II (`t_\ell =
   \|z_\ell\| / \sqrt{\vartheta_\ell}`, `\lambda_\ell = (\eta_\ell + \sqrt{\eta_\ell^2 +
   2 t_\ell^2}) / 2`).
+- In Section 6.1 (line 774), `\alpha_{\mathrm{IAS}} = \sigma / \sqrt{\theta}` is defined so
+  that its square `\alpha_{\mathrm{IAS}}^2 = \sigma^2 / \theta` enters the Section 1 Tikhonov
+  objective `\|A x - b\|_2^2 + \alpha \|L x\|_2^2` (compare `\alpha = 1 / \theta` at
+  line 263), as formalized in `singleBlockWhitenedObj_eq_tikhonov`.
+- In Section 5.2 (lines 630–633), the printed text claims `\sigma_\ell = \|r_\ell\|_2` for
+  `r_\ell = b - (A A^T + I_m) V_\ell y^{(\ell)}`; `gkl_residual_norm_printed_counterexample`
+  exhibits `A = !![1, 1; 0, 1]`, `b = ![10, 0]`, `\ell = 1` where `\|r_1\|_2 = 10 / 3` whereas
+  `\sigma_1 = 10`, `\sigma_2 = 1 / \sqrt{2}`, and `\gamma_1 = \sigma_2 \rho_1 = 1`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory PaperLib Real Set
 open scoped Matrix Topology
@@ -111,7 +127,7 @@ section SNRParameterSelection
 variable {ι n : Type*} [Fintype ι] [Fintype n]
 
 /-- Squared Frobenius norm `‖A‖_F² = ∑ i, ∑ j, (A i j)²` of a real matrix. -/
-def frobeniusNormSq (A : Matrix ι n ℝ) : ℝ := ∑ i : ι, ∑ j : n, (A i j) ^ 2
+@[expose] def frobeniusNormSq (A : Matrix ι n ℝ) : ℝ := ∑ i : ι, ∑ j : n, (A i j) ^ 2
 
 /-- Definitional expansion of `frobeniusNormSq`. -/
 theorem frobeniusNormSq_def (A : Matrix ι n ℝ) :
@@ -130,32 +146,32 @@ theorem frobeniusNormSq_eq_trace_transpose_mul (A : Matrix ι n ℝ) :
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [Matrix.transpose_apply, sq]
 
-/-- Classical empirical signal-to-noise ratio `SNR = ‖b‖₂² / (m σ²)` (`\eqref{SNR1}`). -/
-noncomputable def empiricalSNR (b : ι → ℝ) (m σ : ℝ) : ℝ :=
+/-- Classical empirical signal-to-noise ratio `SNR = ‖b‖₂² / (m σ²)` (`Eq. (22)`). -/
+@[expose] noncomputable def empiricalSNR (b : ι → ℝ) (m σ : ℝ) : ℝ :=
   Matrix.vecL2NormSq b / (m * σ ^ 2)
 
 /-- Definitional expansion of `empiricalSNR`. -/
 theorem empiricalSNR_def (b : ι → ℝ) (m σ : ℝ) :
     empiricalSNR b m σ = Matrix.vecL2NormSq b / (m * σ ^ 2) := rfl
 
-/-- Bayesian prior signal-to-noise ratio `SNR = (β ϑ ‖A‖_F² + m σ²) / (m σ²)` (`\eqref{SNR2}`). -/
-noncomputable def bayesianSNR (A : Matrix ι n ℝ) (m β ϑ σ : ℝ) : ℝ :=
+/-- Bayesian prior signal-to-noise ratio `SNR = (β ϑ ‖A‖_F² + m σ²) / (m σ²)` (`Eq. (23)`). -/
+@[expose] noncomputable def bayesianSNR (A : Matrix ι n ℝ) (m β ϑ σ : ℝ) : ℝ :=
   (β * ϑ * frobeniusNormSq A + m * σ ^ 2) / (m * σ ^ 2)
 
 /-- Definitional expansion of `bayesianSNR`. -/
 theorem bayesianSNR_def (A : Matrix ι n ℝ) (m β ϑ σ : ℝ) :
     bayesianSNR A m β ϑ σ = (β * ϑ * frobeniusNormSq A + m * σ ^ 2) / (m * σ ^ 2) := rfl
 
-/-- Hyperprior scaling parameter rule `ϑ = (m σ² / (β ‖A‖_F²)) (SNR - 1)` (`\eqref{vartheta}`). -/
-noncomputable def snrScaleParam (A : Matrix ι n ℝ) (m β σ snr : ℝ) : ℝ :=
+/-- Hyperprior scaling parameter rule `ϑ = (m σ² / (β ‖A‖_F²)) (SNR - 1)` (`Eq. (24)`). -/
+@[expose] noncomputable def snrScaleParam (A : Matrix ι n ℝ) (m β σ snr : ℝ) : ℝ :=
   (m * σ ^ 2) / (β * frobeniusNormSq A) * (snr - 1)
 
 /-- Definitional expansion of `snrScaleParam`. -/
 theorem snrScaleParam_def (A : Matrix ι n ℝ) (m β σ snr : ℝ) :
     snrScaleParam A m β σ snr = (m * σ ^ 2) / (β * frobeniusNormSq A) * (snr - 1) := rfl
 
-/-- Exact equivalence between the Bayesian SNR equation (`\eqref{SNR2}`) and the scaling parameter
-selection rule (`\eqref{vartheta}`) when `m ≠ 0`, `σ ≠ 0`, `β ≠ 0`, and `‖A‖_F² ≠ 0`. -/
+/-- Exact equivalence between the Bayesian SNR equation (`Eq. (23)`) and the scaling parameter
+selection rule (`Eq. (24)`) when `m ≠ 0`, `σ ≠ 0`, `β ≠ 0`, and `‖A‖_F² ≠ 0`. -/
 theorem bayesianSNR_eq_iff_eq_snrScaleParam (A : Matrix ι n ℝ) {m β ϑ σ snr : ℝ}
     (hm : m ≠ 0) (hσ : σ ≠ 0) (hβ : β ≠ 0) (hA : frobeniusNormSq A ≠ 0) :
     bayesianSNR A m β ϑ σ = snr ↔ ϑ = snrScaleParam A m β σ snr := by
@@ -174,8 +190,8 @@ theorem bayesianSNR_eq_iff_eq_snrScaleParam (A : Matrix ι n ℝ) {m β ϑ σ sn
     field_simp [hβ, hA]
     ring
 
-/-- Substituting the empirical SNR (`\eqref{SNR1}`) into the scaling parameter rule
-(`\eqref{vartheta}`) yields `ϑ = (‖b‖₂² - m σ²) / (β ‖A‖_F²)`. -/
+/-- Substituting the empirical SNR (`Eq. (22)`) into the scaling parameter rule
+(`Eq. (24)`) yields `ϑ = (‖b‖₂² - m σ²) / (β ‖A‖_F²)`. -/
 theorem snrScaleParam_empiricalSNR (A : Matrix ι n ℝ) (b : ι → ℝ) {m β σ : ℝ}
     (hm : m ≠ 0) (hσ : σ ≠ 0) (hβ : β ≠ 0) (hA : frobeniusNormSq A ≠ 0) :
     snrScaleParam A m β σ (empiricalSNR b m σ) =
@@ -186,7 +202,7 @@ theorem snrScaleParam_empiricalSNR (A : Matrix ι n ℝ) (b : ι → ℝ) {m β 
   field_simp [hmσ, hβA]
 
 /-- Single-block IAS regularization parameter `α_IAS = σ / √θ` from Section 6.1. -/
-noncomputable def iasSingleBlockRegParam (σ θ : ℝ) : ℝ := σ / Real.sqrt θ
+@[expose] noncomputable def iasSingleBlockRegParam (σ θ : ℝ) : ℝ := σ / Real.sqrt θ
 
 /-- Definitional expansion of `iasSingleBlockRegParam`. -/
 theorem iasSingleBlockRegParam_def (σ θ : ℝ) :
@@ -219,6 +235,7 @@ section NumericalDifferentiation
 
 /-- Lower-triangular Volterra quadrature matrix `A ∈ ℝ^{n × n}` with `(i, j)` entry `1 / n` for
 `j ≤ i` and `0` otherwise. -/
+@[expose]
 noncomputable def volterraQuadMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ if j.1 ≤ i.1 then (1 / (n : ℝ)) else 0
 
@@ -241,6 +258,7 @@ lemma volterraQuadMatrix_apply_of_gt {n : ℕ} {i j : Fin n} (hij : i.1 < j.1) :
 
 /-- Explicit lower-bidiagonal inverse of `volterraQuadMatrix n`, with `n` on the main diagonal
 and `-n` on the subdiagonal `(k + 1, k)`. -/
+@[expose]
 def volterraQuadInv (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ if i = j then (n : ℝ) else if j.1 + 1 = i.1 then -(n : ℝ) else 0
 
@@ -385,6 +403,7 @@ theorem inv_volterraQuadMatrix {n : ℕ} (hn : 1 ≤ n) :
 
 /-- Second-order Dirichlet finite-difference matrix `L ∈ ℝ^{n × n}` with `-2` on the main
 diagonal and `1` on the subdiagonal and superdiagonal. -/
+@[expose]
 def secondDiffMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.tridiag n (fun _ ↦ (-2 : ℝ)) (fun _ ↦ (1 : ℝ)) (fun _ ↦ (1 : ℝ))
 
@@ -505,6 +524,7 @@ theorem isUnit_secondDiffMatrix (n : ℕ) : IsUnit (secondDiffMatrix n) :=
   neg_neg (secondDiffMatrix n) ▸ (neg_secondDiffMatrix_posDef n).isUnit.neg
 
 /-- Gaussian error function `erf(x) = (2 / √π) ∫₀ˣ exp(-t²) dt`. -/
+@[expose]
 noncomputable def erf (x : ℝ) : ℝ :=
   (2 / Real.sqrt Real.pi) * ∫ t in (0 : ℝ)..x, Real.exp (-t ^ 2)
 
@@ -607,6 +627,7 @@ vertex set `V`, interior vertex set `U ⊆ V`, boundary `Uᶜ`, and edge set `E`
 `endpoints : E → V × V`. Rows corresponding to interior-interior edges `(p, q)` take differences
 `x q - x p`, rows corresponding to interior-boundary or boundary-interior edges take the interior
 nodal value `x p` (Dirichlet zero boundary condition), and boundary-boundary rows vanish. -/
+@[expose]
 noncomputable def meshIncidenceMatrix {V E : Type*} (U : Set V)
     (endpoints : E → V × V) : Matrix E U ℝ := by
   classical
@@ -753,6 +774,7 @@ section Theorem41Erratum
 
 /-- Component-wise Phase II variance objective
 `g(θ) = z² / (2 θ) + θ / ϑ - η log(θ / ϑ)` for `r = 1`. -/
+@[expose]
 noncomputable def iasComponentObj (z ϑ η θ : ℝ) : ℝ :=
   z ^ 2 / (2 * θ) + θ / ϑ - η * Real.log (θ / ϑ)
 
@@ -761,6 +783,7 @@ theorem iasComponentObj_def (z ϑ η θ : ℝ) :
     iasComponentObj z ϑ η θ = z ^ 2 / (2 * θ) + θ / ϑ - η * Real.log (θ / ϑ) := rfl
 
 /-- Printed fixed-point map in Section 4 Theorem 4.1 (`2 z² / ϑ` under the radical). -/
+@[expose]
 noncomputable def theorem41PrintedMap (ϑ η z : ℝ) : ℝ :=
   ϑ * (η / 2 + Real.sqrt (η ^ 2 / 4 + 2 * z ^ 2 / ϑ))
 
@@ -769,6 +792,7 @@ theorem theorem41PrintedMap_def (ϑ η z : ℝ) :
     theorem41PrintedMap ϑ η z = ϑ * (η / 2 + Real.sqrt (η ^ 2 / 4 + 2 * z ^ 2 / ϑ)) := rfl
 
 /-- Exact Phase II fixed-point map (`z² / (2 ϑ)` under the radical). -/
+@[expose]
 noncomputable def phase2ExactMap (ϑ η z : ℝ) : ℝ :=
   ϑ * (η / 2 + Real.sqrt (η ^ 2 / 4 + z ^ 2 / (2 * ϑ)))
 
@@ -856,5 +880,99 @@ theorem theorem41PrintedMap_not_isMinOn_counterexample :
   linarith
 
 end Theorem41Erratum
+
+/-! ### 5. Section 5.2 Golub–Kahan–Lanczos Residual Formula Counterexample -/
+
+section Section52ResidualCounterexample
+
+/-- **Counterexample to the printed Section 5.2 Golub–Kahan–Lanczos residual formula
+(`Napoli_2024_Article_4.tex`, lines 630–633)**: at `A = !![1, 1; 0, 1]`, `b = ![10, 0]`, `ℓ = 1`,
+the Galerkin solution `z = ![10 / 3]` satisfies `(C_1 C_1ᵀ + 1) *ᵥ z = ‖b‖₂ e_1` and has exact
+residual norm `‖b - (A Aᵀ + 1) *ᵥ (V_1 *ᵥ z)‖₂ = 10 / 3`, which differs from `σ_1 = 10`,
+`σ_2 = 1 / √2`, and `γ_1 = σ_2 ρ_1 = 1`. -/
+theorem gkl_residual_norm_printed_counterexample :
+    ∀ (A : Matrix (Fin 2) (Fin 2) ℝ) (b : Fin 2 → ℝ) (z : Fin 1 → ℝ),
+      A = !![1, 1; 0, 1] → b = ![10, 0] → z = ![10 / 3] →
+      (gklBidiag A b 1 * (gklBidiag A b 1)ᵀ + 1) *ᵥ z =
+        Real.sqrt (Matrix.vecL2NormSq b) • Pi.single (0 : Fin 1) 1 ∧
+      Real.sqrt (Matrix.vecL2NormSq (b - (A * Aᵀ + 1) *ᵥ (gklBasisV A b 1 *ᵥ z))) =
+        (10 / 3 : ℝ) ∧
+      gklSigma A b 0 = 10 ∧
+      gklSigma A b 1 = 1 / Real.sqrt 2 ∧
+      gklSigma A b 1 * gklRho A b 0 = 1 ∧
+      Real.sqrt (Matrix.vecL2NormSq (b - (A * Aᵀ + 1) *ᵥ (gklBasisV A b 1 *ᵥ z))) ≠
+        gklSigma A b 0 ∧
+      Real.sqrt (Matrix.vecL2NormSq (b - (A * Aᵀ + 1) *ᵥ (gklBasisV A b 1 *ᵥ z))) ≠
+        gklSigma A b 1 ∧
+      Real.sqrt (Matrix.vecL2NormSq (b - (A * Aᵀ + 1) *ᵥ (gklBasisV A b 1 *ᵥ z))) ≠
+        gklSigma A b 1 * gklRho A b 0 := by
+  intro _ _ _ rfl rfl rfl
+  let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 0, 1]
+  let b : Fin 2 → ℝ := ![10, 0]
+  let z : Fin 1 → ℝ := ![10 / 3]
+  change (gklBidiag A b 1 * (gklBidiag A b 1)ᵀ + 1) *ᵥ z =
+      Real.sqrt (Matrix.vecL2NormSq b) • Pi.single (0 : Fin 1) 1 ∧
+    Real.sqrt (Matrix.vecL2NormSq (b - (A * Aᵀ + 1) *ᵥ (gklBasisV A b 1 *ᵥ z))) = (10 / 3 : ℝ) ∧
+    gklSigma A b 0 = 10 ∧ gklSigma A b 1 = 1 / Real.sqrt 2 ∧ gklSigma A b 1 * gklRho A b 0 = 1 ∧
+    Real.sqrt (Matrix.vecL2NormSq (b - (A * Aᵀ + 1) *ᵥ (gklBasisV A b 1 *ᵥ z))) ≠ gklSigma A b 0 ∧
+    Real.sqrt (Matrix.vecL2NormSq (b - (A * Aᵀ + 1) *ᵥ (gklBasisV A b 1 *ᵥ z))) ≠ gklSigma A b 1 ∧
+    Real.sqrt (Matrix.vecL2NormSq (b - (A * Aᵀ + 1) *ᵥ (gklBasisV A b 1 *ᵥ z))) ≠
+      gklSigma A b 1 * gklRho A b 0
+  have hbNormSq : Matrix.vecL2NormSq b = 100 := by
+    simp [b, Matrix.vecL2NormSq_def, Fin.sum_univ_two]; norm_num
+  have hbNorm : Real.sqrt (Matrix.vecL2NormSq b) = 10 := by
+    rw [hbNormSq, show (100 : ℝ) = 10 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hσ0 : gklSigma A b 0 = 10 := by
+    rw [gklSigma_def, gklState_zero]; exact hbNorm
+  have hv0 : gklV A b 0 = ![1, 0] := by
+    rw [gklV_def, gklState_zero]; dsimp only; rw [hbNorm]
+    ext i; fin_cases i <;> norm_num [b]
+  have hAv0 : Aᵀ *ᵥ gklV A b 0 = ![1, 1] := by
+    rw [hv0]; ext i; fin_cases i <;> simp [A, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  have hAuNormSq : Matrix.vecL2NormSq (Aᵀ *ᵥ gklV A b 0) = 2 := by
+    rw [hAv0, Matrix.vecL2NormSq_def, Fin.sum_univ_two]; norm_num
+  have hρ0 : gklRho A b 0 = Real.sqrt 2 := by
+    rw [gklRho_def, gklState_zero]; dsimp only
+    change Real.sqrt (Matrix.vecL2NormSq (Aᵀ *ᵥ gklV A b 0)) = Real.sqrt 2
+    rw [hAuNormSq]
+  have hu0 : gklU A b 0 = (Real.sqrt 2)⁻¹ • ![1, 1] := by
+    rw [gklU_def, gklState_zero]; dsimp only
+    change (if gklRho A b 0 = 0 then 0 else (gklRho A b 0)⁻¹ • (Aᵀ *ᵥ gklV A b 0)) = _
+    rw [hρ0, hAv0, ite_eq_right_iff.mpr fun h ↦ absurd h (Real.sqrt_ne_zero'.mpr (by norm_num))]
+  have hvTilde1 : A *ᵥ gklU A b 0 - gklRho A b 0 • gklV A b 0 = ![0, (Real.sqrt 2)⁻¹] := by
+    rw [hu0, hρ0, hv0]
+    have hsqrt2 : Real.sqrt 2 ≠ 0 := Real.sqrt_ne_zero'.mpr (by norm_num)
+    have hsq2 : (Real.sqrt 2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+    ext i; fin_cases i
+    · simp [A]; field_simp; linarith
+    · simp [A]
+  have hσ1 : gklSigma A b 1 = 1 / Real.sqrt 2 := by
+    rw [gklSigma_def, gklState_succ, gklStep_def]; dsimp only
+    change Real.sqrt (Matrix.vecL2NormSq (A *ᵥ gklU A b 0 - gklRho A b 0 • gklV A b 0)) = _
+    rw [hvTilde1, Matrix.vecL2NormSq_def, Fin.sum_univ_two]
+    simp [Real.sqrt_inv, one_div]
+  have hγ1 : gklSigma A b 1 * gklRho A b 0 = 1 := by
+    rw [hσ1, hρ0, one_div_mul_cancel (Real.sqrt_ne_zero'.mpr (by norm_num))]
+  have hz : (gklBidiag A b 1 * (gklBidiag A b 1)ᵀ + 1) *ᵥ z =
+      Real.sqrt (Matrix.vecL2NormSq b) • Pi.single (0 : Fin 1) 1 := by
+    ext i; fin_cases i
+    simp [gklBidiag_def, hρ0, hbNorm, Matrix.mulVec, dotProduct, Matrix.mul_apply, z]
+    norm_num
+  have hres : Real.sqrt (Matrix.vecL2NormSq (b - (A * Aᵀ + 1) *ᵥ (gklBasisV A b 1 *ᵥ z))) =
+      10 / 3 := by
+    rw [gkl_residual_norm_eq A b Nat.one_pos hz]
+    simp only [Nat.sub_self]
+    rw [hγ1, one_mul]
+    simp [z]; norm_num
+  have hne1 : (10 / 3 : ℝ) ≠ 1 / Real.sqrt 2 := by
+    intro h
+    have hsq := congrArg (· ^ 2) h
+    norm_num [div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)] at hsq
+  refine ⟨hz, hres, hσ0, hσ1, hγ1, ?_, ?_, ?_⟩
+  · rw [hres, hσ0]; norm_num
+  · rw [hres, hσ1]; exact hne1
+  · rw [hres, hγ1]; norm_num
+
+end Section52ResidualCounterexample
 
 end Papers.arxiv_2404_05956

@@ -1,5 +1,7 @@
 # Positive Definiteness of Fourth-Order Three-Dimensional Symmetric Tensors (`arXiv:2406.04010`)
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the definitions, lemmas, theorems, corollaries, and ternary quartic
 homogeneous polynomial inequalities in Yisheng Song, *Positive definiteness of fourth order three
 dimensional symmetric tensors* (`arXiv:2406.04010`).
@@ -95,7 +97,7 @@ axioms.
 - **Title**: *Positive definiteness of fourth order three dimensional symmetric tensors*
 - **Author(s)**: Yisheng Song
 - **Copyright**: Copyright © 2024 Yisheng Song (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.04010 (`arXiv:2406.04010`); arXiv math.CA (2024)
+- **Source**: https://arxiv.org/abs/2406.04010 (`arXiv:2406.04010v5`); arXiv math.CA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -38,9 +38,9 @@ statements of Theorem D.3(ii)–(iii) in `arXiv:2407.14993v1` (`sec_app_snake.te
 
 ## Source correspondence
 
-* Theorem D.3(ii) (`\label{thm:snake:probabilistic:details}`, `sec_app_snake.tex`, lines 162–211)
+* Theorem D.3(ii) (`sec_app_snake.tex`, lines 162–211)
   — refuted by `not_snake_probabilistic_details_sup_of_printed_conds`.
-* Theorem D.3(iii) (`\label{thm:snake:probabilistic:details}`, `sec_app_snake.tex`, lines 213–228)
+* Theorem D.3(iii) (`sec_app_snake.tex`, lines 213–228)
   — refuted by `not_snake_probabilistic_details_lp_without_Lbeta`.
 
 ## Formalization Notes
@@ -144,13 +144,13 @@ theorem not_snake_probabilistic_details_sup_of_printed_conds :
   let δ : ℝ := 1
   have hδ_pos : 0 < δ := zero_lt_one
   have hδ_sq : δ ≤ Real.sqrt 2 := Real.one_le_sqrt.mpr (by norm_num)
-  let Tsum : ℝ := max (snakeC_Tsum hd hβ) (max 1 c_Tsum)
+  let Tsum : ℝ := max (snakeCTsum hd hβ) (max 1 c_Tsum)
   have hTsum_ge1 : 1 ≤ Tsum := (le_max_left _ _).trans (le_max_right _ _)
   have hTsum_pos : 0 < Tsum := zero_lt_one.trans_le hTsum_ge1
   have hTsum_c : c_Tsum * δ ^ (-((2 - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum := by
     simp only [δ, L, one_rpow, inv_one, mul_one]
     exact (le_max_right _ _).trans (le_max_right _ _)
-  have hTsum_cov : snakeC_Tsum hd hβ * δ ^ (-((2 - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum := by
+  have hTsum_cov : snakeCTsum hd hβ * δ ^ (-((2 - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum := by
     simp only [δ, L, one_rpow, inv_one, mul_one]
     exact le_max_left _ _
   let C₀ : ℝ := 2 * Lβ ^ 2 * (L 0)⁻¹ ^ 3
@@ -346,7 +346,7 @@ theorem not_snake_probabilistic_details_lp_without_Lbeta :
   have hβ : (1 : ℝ) ≤ 1 := le_rfl
   let K_rmax : ℝ := max 1 c_rmax
   have hKrmax_pos : 0 < K_rmax := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
-  let K_T : ℝ := max (snakeC_Tsum hd hβ) (max 1 c_Tsum)
+  let K_T : ℝ := max (snakeCTsum hd hβ) (max 1 c_Tsum)
   have hKT_ge1 : 1 ≤ K_T := (le_max_left _ _).trans (le_max_right _ _)
   have hKT_pos : 0 < K_T := zero_lt_one.trans_le hKT_ge1
   let K₀ : ℝ := 2 / K_rmax ^ 2
@@ -379,7 +379,7 @@ theorem not_snake_probabilistic_details_lp_without_Lbeta :
     simp only [δ, L, one_rpow, mul_one, Tsum]
     exact mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (le_max_right _ _))
       (inv_nonneg.mpr hε_pos.le)
-  have hTsum_cov : snakeC_Tsum hd hβ * δ ^ (-((2 - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum := by
+  have hTsum_cov : snakeCTsum hd hβ * δ ^ (-((2 - 1 : ℕ) : ℝ)) * (L 0)⁻¹ ≤ Tsum := by
     simp only [δ, L, one_rpow, mul_one, Tsum]
     exact mul_le_mul_of_nonneg_right (le_max_left _ _) (inv_nonneg.mpr hε_pos.le)
   let C₀ : ℝ := 2 * Lβ ^ 2 * (L 0)⁻¹ ^ 3

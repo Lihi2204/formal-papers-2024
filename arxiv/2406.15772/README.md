@@ -1,8 +1,10 @@
-# Center and Radius of a Subset of Metric Space (`arXiv:2406.15772v1`)
+# Center and Radius of a Subset of Metric Space (`arXiv:2406.15772v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the definitions, lemmas, propositions, theorems, corollaries, worked
 examples, and homological conjecture from Akhilesh Badra and Hemant Kumar Singh, *Center and
-radius of a subset of metric space* (`arXiv:2406.15772v1`, dated `2024-06-22`).
+radius of a subset of metric space* (`arXiv:2406.15772v2`, dated `2024-06-22`).
 
 All formalized definitions, lemmas, propositions, theorems, corollaries, worked examples, and
 counterexamples are proved under **standard Lean axioms** (`propext`, `Classical.choice`,
@@ -13,14 +15,14 @@ Section 7 (Conjecture 7.1) is formalized explicitly as the `Prop` definition
 `Papers.arxiv_2406_15772.SublevelBettiConjecture`, together with its conditional
 finite-dimensional Betti-number consequence
 `Papers.arxiv_2406_15772.SublevelBettiConjecture.bettiNumber_eq` assuming
-`(hconj : SublevelBettiConjecture)`. Six mathematical discrepancies in `arXiv:2406.15772v1` are
+`(hconj : SublevelBettiConjecture)`. Six mathematical discrepancies in `arXiv:2406.15772v2` are
 documented in `## Formalization Notes` alongside compiling counterexamples and repaired
 statements.
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified in Akhilesh Badra and Hemant Kumar
-Singh, *Center and radius of a subset of metric space* (`arXiv:2406.15772v1`, dated `2024-06-22`).
+Singh, *Center and radius of a subset of metric space* (`arXiv:2406.15772v2`, dated `2024-06-22`).
 Each item below cites its exact compiled location in `main.tex` and
 references compiling Lean 4 counterexamples on genuine metric-space carriers (satisfying all
 standing and local assumptions) together with amended Lean results under
@@ -30,7 +32,7 @@ standing and local assumptions) together with amended Lean results under
 
 ### 1. Section 3, Example 3.10 (lines 176–180): Disjoint-Union Distance Fails the Triangle Inequality
 
-- **Source location**: `main.tex`, Section 3, Example 3.10 (lines 176–180, `arXiv:2406.15772v1`).
+- **Source location**: `main.tex`, Section 3, Example 3.10 (lines 176–180, `arXiv:2406.15772v2`).
 - **Note**: On $X = \bigsqcup_{n \in \mathbb{N}} I_n$ with $I_n = [0, 1]$, the preprint defines
   $$d_X(a_i, b_j) = \tfrac{1}{2}(1 - \delta_i^j) + (2 - \delta_i^j)|a - b|$$
   and asserts that $(X, d_X)$ is a metric space. Because distinct-component pairs double $|a - b|$
@@ -50,7 +52,7 @@ standing and local assumptions) together with amended Lean results under
 ### 2. Section 5, Theorem 5.3(i)–(ii) (lines 625–633): Strict Semi-Radius Inequality Without Attainment
 
 - **Source location**: `main.tex`, Section 5, Theorem 5.3, parts `(i)` and `(ii)` (lines 625–633,
-  `arXiv:2406.15772v1`).
+  `arXiv:2406.15772v2`).
 - **Note**: For nonclopen separated subsets $A, B \subseteq X$, Theorem 5.3 asserts:
   1. if $\mathrm{rad}_X(B) < \mathrm{rad}_X(A) < \infty$ and $\mathrm{Cent}_X(A) \setminus \widetilde{A} = \emptyset$, then $\mathrm{Srad}_X(A \cup B) < \mathrm{rad}_X(A)$;
   2. if $\mathrm{rad}_X(A) = \mathrm{rad}_X(B) < \infty$ and $(\mathrm{Cent}_X(A) \setminus \widetilde{A}) \cup (\mathrm{Cent}_X(B) \setminus \widetilde{B}) = \emptyset$, then $\mathrm{Srad}_X(A \cup B) < \mathrm{rad}_X(A)$.
@@ -78,7 +80,7 @@ standing and local assumptions) together with amended Lean results under
 ### 3. Section 5, Theorem 5.6(ii) (lines 669–681): Strict Semi-Radius Inequality Without Attainment
 
 - **Source location**: `main.tex`, Section 5, Theorem 5.6, part `(ii)` (lines 669–681,
-  `arXiv:2406.15772v1`).
+  `arXiv:2406.15772v2`).
 - **Note**: For nonclopen separated subsets $A, B \subseteq X$ with
   $\mathrm{rad}_X(B) < \mathrm{rad}_X(A) = \infty$, $\mathrm{rad}_X(B) \ge \mathrm{Srad}_X(A)$, and
   $\mathrm{Cent}_X(B) \setminus \widetilde{B} = \emptyset$, Theorem 5.6(ii) asserts
@@ -102,7 +104,7 @@ standing and local assumptions) together with amended Lean results under
 
 ### 4. Section 5, Example 5.7 (lines 716–727): Solid vs. Wireframe Interior and Shared Vertex
 
-- **Source location**: `main.tex`, Section 5, Example 5.7 (lines 716–727, `arXiv:2406.15772v1`).
+- **Source location**: `main.tex`, Section 5, Example 5.7 (lines 716–727, `arXiv:2406.15772v2`).
 - **Note**: Defining $X = R_1 \cup R_2$ where $R_1 = [0, 1] \times [0, 2]$ and
   $R_2 = [1, 2] \times [0, 2]$ gives the filled square $[0, 2]^2$, in which every 1D line segment
   $A, B$ in `(i)`–`(iv)` has empty interior and $\mathrm{rad}_X(A) = 0$ rather than $1$. Even if
@@ -123,7 +125,7 @@ standing and local assumptions) together with amended Lean results under
 
 ### 5. Section 5, Example 5.8 (lines 729–731): Empty Interior on $S^2$
 
-- **Source location**: `main.tex`, Section 5, Example 5.8 (lines 729–731, `arXiv:2406.15772v1`).
+- **Source location**: `main.tex`, Section 5, Example 5.8 (lines 729–731, `arXiv:2406.15772v2`).
 - **Note**: On the unit 2-sphere $S^2 \subseteq \mathbb{R}^3$, the 1D circular arcs
   $A = \{p \in S^2 : p_2 = 0,\; d(p, (1, 0, 0)) \ge 0.1\}$ and
   $B = \{p \in S^2 : p_3 = 0,\; d(p, (-1, 0, 0)) \ge 0.1\}$ have empty interior in the 2-manifold
@@ -142,7 +144,7 @@ standing and local assumptions) together with amended Lean results under
 
 ### 6. Section 6, Remark 6.22 (lines 1015–1017): Unbounded Disconnected Proper Subsets Without Maximum Component Radius
 
-- **Source location**: `main.tex`, Section 6, Remark 6.22 (lines 1015–1017, `arXiv:2406.15772v1`).
+- **Source location**: `main.tex`, Section 6, Remark 6.22 (lines 1015–1017, `arXiv:2406.15772v2`).
 - **Note**: For Euclidean space $X = \mathbb{R}^d$, the remark asserts without a compactness
   or attainment hypothesis that the center of any disconnected proper subset $A \subsetneq \mathbb{R}^d$
   equals the union of centers of its connected components with maximum radius, and its radius equals
@@ -172,7 +174,7 @@ standing and local assumptions) together with amended Lean results under
 - **Title**: *Center and radius of a subset of metric space*
 - **Authors**: Akhilesh Badra, Hemant Kumar Singh
 - **Copyright**: Copyright © 2024 Akhilesh Badra, Hemant Kumar Singh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.15772 (`arXiv:2406.15772v1`, dated `2024-06-22`;
+- **Source**: https://arxiv.org/abs/2406.15772 (`arXiv:2406.15772v2`, dated `2024-06-22`;
   arXiv `math.GN`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
@@ -182,7 +184,7 @@ standing and local assumptions) together with amended Lean results under
 - **Modifications / Adaptation Notice**: `Papers/arxiv_2406_15772.lean`,
   `Papers/arxiv_2406_15772/*.lean`, `README.md`, and
   `## Formalization Notes` are an AI-generated Lean 4 mathematical formalization and
-  documentation adapted from `arXiv:2406.15772v1` (translated into Lean 4 and accompanied by
+  documentation adapted from `arXiv:2406.15772v2` (translated into Lean 4 and accompanied by
   counterexamples and repaired statements for compiled-source discrepancies). No endorsement by or
   affiliation with the original authors or copyright holders is implied.
 

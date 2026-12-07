@@ -56,17 +56,17 @@ their source-note counterexamples, and defines the callback-free Algorithm 1 ite
 
 ## Source correspondence
 
-* Section IV.B, Theorem 2 (`\label{theorem ITROX 2}`, lines 950--971): `IsUnitVec`,
+* Section IV.B, Theorem 2 (lines 950--971): `IsUnitVec`,
   `SVDDecomposition`, `SVDDecomposition.leftMatrix`, `SVDDecomposition.rightMatrix`,
   `SVDDecomposition.matrix_eq`, `canonicalSVD`, `theorem_ITROX_2`, `theorem_ITROX_2_le_inLambda`.
-* Section IV.B, Problems, Theorem 3, and Algorithm 1 (`\label{Algorithm ITROX}`, lines 974--1018):
+* Section IV.B, Problems (40)--(41), Theorem 3, and Algorithm 1 (lines 974--1018):
   `oaMatrixSeqObjective`, `oaMatrixSeqObjective_eq_flatten`, `oaSeqObjective`, `oaPhaseArg`,
   `oaItroxSeqUpdate`, `isUnimodular_oaItroxSeqUpdate`, `theorem_ITROX_3`, `theorem_ITROX_3_eq_iff`,
   `oaItroxStep`, `oaItroxIter`, `isUnimodular_oaItroxStep`, `isUnimodular_oaItroxIter`.
 
 ## Formalization notes
 
-* In Section IV.B, Theorem 2 (`\label{theorem ITROX 2}`, lines 956--967), the paper states that
+* In Section IV.B, Theorem 2 (lines 956--967), the paper states that
   $\mathbf{X} = MN\,\mathbf{s}\mathbf{v}^\mathrm{H}$ (using the dominant singular vectors of
   $\mathbf{Y} \in \Gamma_Z$) is the optimal projection of $\mathbf{Y}$ onto $\Lambda$. Although
   $MN\,\mathbf{s}\mathbf{v}^\mathrm{H}$ achieves squared Frobenius distance $\le \|\mathbf{X}' -
@@ -74,17 +74,17 @@ their source-note counterexamples, and defines the callback-free Algorithm 1 ite
   not itself belong to $\Lambda$: for $M = 1, N = 2, Z = 0, f_\delta = 0$ and $\mathbf{Y}_{0,0} =
   \mathrm{diag}(2, 0) \in \Gamma_0$, every dominant rank-$1$ SVD approximation satisfies
   $|(2\,\mathbf{s}\mathbf{v}^\mathrm{H})_{0,0}| \ge 2 \neq 1$ (`erratum_theorem2_not_inLambda`).
-* In Section IV.B (`\label{equation_almost}` and `\label{Opt_3}`, lines 976--985), the paper
+* In Section IV.B, Problems (40) and (41) (lines 976--985), the paper
   claims that minimizing $\|\mathbf{X}_{\mathbf{a}} - MN\,\mathbf{s}\mathbf{v}^\mathrm{H}\|_F^2$
   is equivalent to minimizing $\|\mathbf{x}_{\mathbf{a}} - \sqrt{MN}\mathbf{s}\|_F^2 +
   \|\mathbf{y}_{\mathbf{a}} - \sqrt{MN}\mathbf{v}\|_F^2$. The two problems are not equivalent: for
   $M = 1, N = 2, f_\delta = 0$ and unit vectors $\mathbf{s} = [4i/5, 3/5]^\mathrm{T}$,
   $\mathbf{v} = [3/5, -4i/5]^\mathrm{T}$, the closed-form sequence
-  $\mathbf{a}_{\mathrm{opt}} = [(3+4i)/5, (3-4i)/5]^\mathrm{T}$ uniquely minimizes Problem,
+  $\mathbf{a}_{\mathrm{opt}} = [(3+4i)/5, (3-4i)/5]^\mathrm{T}$ uniquely minimizes Problem (41),
   whereas $\mathbf{a}_{\mathrm{alt}} = [1, -1]^\mathrm{T}$ achieves strictly
-  smaller matrix Frobenius error in Problem, $172/25 < 4804/625$
+  smaller matrix Frobenius error in Problem (40), $172/25 < 4804/625$
   (`erratum_eq_almost_opt3_not_equivalent`).
-* In Section IV.B, Theorem 3 (`\label{theorem ITROX 3}`, line 990), the closed-form sequence
+* In Section IV.B, Theorem 3 (line 990), the closed-form sequence
   update indexes the stacked vectors $\mathbf{s}, \mathbf{v} \in \mathbb{C}^{MN}$ as
   $s[k + m M]$ and $v[k + m M]$ instead of $s[k + m N]$ and $v[k + m N]$. Whenever $M \neq N$,
   using stride $M$ misaligns block entries (`erratum_theorem3_stride_counterexample` at
@@ -1071,7 +1071,7 @@ theorem theorem_ITROX_3_eq_iff {M N : ℕ} [NeZero M] (f_delta : ℝ) (s v : Fin
     exact (re_star_mul_eq_norm_iff ((isUnimodular_iff a').mp ha' k) (hne k)).mp hk.symm
   · rintro rfl; rfl
 
-/-- The matrix-level sequence extraction objective from Problem:
+/-- The matrix-level sequence extraction objective from Problem (40):
 $$\|\mathbf{X}_{\mathbf{a}} - MN\,\mathbf{s}\mathbf{v}^\mathrm{H}\|_F^2,$$
 where $\mathbf{X}_{\mathbf{a}} = \mathbf{x}_{\mathbf{a}}\mathbf{y}_{\mathbf{a}}^\mathrm{H}$ is
 `oaBlockMatrix M a f_delta`. -/
@@ -1106,14 +1106,14 @@ theorem oaMatrixSeqObjective_eq_flatten {M N : ℕ} (a : Fin N → ℂ) (f_delta
       vecOuter_apply, flattenBlockVec_apply, flattenBlockVec_apply]
   rw [hflat]
 
-/-- Counterexample showing that the matrix-level Problem and the
-decoupled vector Problem are not equivalent: for $M = 1$, $N = 2$,
+/-- Counterexample showing that the matrix-level Problem (40) and the
+decoupled vector Problem (41) are not equivalent: for $M = 1$, $N = 2$,
 $f_\delta = 0$, and unit vectors $\mathbf{s} = [4i/5, 3/5]^\mathrm{T}$,
 $\mathbf{v} = [3/5, -4i/5]^\mathrm{T}$, the closed-form sequence
 $\mathbf{a}_{\mathrm{opt}} = \mathrm{oaItroxSeqUpdate}(0, \mathbf{s}, \mathbf{v}) =
-[(3+4i)/5, (3-4i)/5]^\mathrm{T}$ is the unique unimodular minimizer of Problem,
+[(3+4i)/5, (3-4i)/5]^\mathrm{T}$ is the unique unimodular minimizer of Problem (41),
 yet the unimodular sequence $\mathbf{a}_{\mathrm{alt}} = [1, -1]^\mathrm{T}$ achieves a strictly
-smaller matrix Frobenius error in Problem:
+smaller matrix Frobenius error in Problem (40):
 $172/25 < 4804/625$. -/
 theorem erratum_eq_almost_opt3_not_equivalent :
     let s : Fin 1 → Fin 2 → ℂ := fun _ ↦ ![(4 / 5 : ℂ) * Complex.I, (3 / 5 : ℂ)]
@@ -1172,12 +1172,12 @@ theorem erratum_eq_almost_opt3_not_equivalent :
   have harg0 : oaPhaseArg 0 s v 0 = (Real.sqrt 2 : ℂ) * z0 := by
     rw [oaPhaseArg_def, Fin.sum_univ_one, Fin.sum_univ_one]
     simp only [Fin.val_zero, Nat.cast_zero, mul_zero, zetaPow_zero, div_one, mul_one,
-      Nat.cast_one, one_mul, s, v, z0, Matrix.cons_val_zero]
+      Nat.cast_one, Nat.cast_ofNat, one_mul, s, v, z0, Matrix.cons_val_zero]
     ring
   have harg1 : oaPhaseArg 0 s v 1 = (Real.sqrt 2 : ℂ) * z1 := by
     rw [oaPhaseArg_def, Fin.sum_univ_one, Fin.sum_univ_one]
-    simp only [Fin.val_zero, Fin.val_one, Nat.cast_zero, mul_zero, zetaPow_zero,
-      div_one, mul_one, Nat.cast_one, one_mul, s, v, z1, Matrix.cons_val_one,
+    simp only [Fin.val_zero, Fin.val_one, Nat.cast_zero, mul_zero, zetaPow_zero, div_one,
+      mul_one, Nat.cast_one, Nat.cast_ofNat, one_mul, s, v, z1, Matrix.cons_val_one,
       Matrix.cons_val_zero]
     ring
   have hsqrt2_pos : (0 : ℝ) < Real.sqrt 2 := by positivity

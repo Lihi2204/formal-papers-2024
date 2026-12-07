@@ -44,24 +44,23 @@ Nak-seung Patrick Hyun, *"Bifurcations in Latch-Mediated Spring Actuation (LaMSA
 
 ## Source correspondence
 
-* Proposition 3.1 (`\label{prop:FL}`, `initial_submission.tex:211-236`), Equation (3), and
+* Proposition 3.1 (`initial_submission.tex:211-236`), Equation (3), and
   Equation (4):
   `projectile_equilibrium_iff`, `latchForce_nonpos_of_vectorField_eq_zero`,
   `latchForce_nonpos_of_movingLatchedEquilibrium`,
   `latchForce_neg_of_pos_movingLatchedEquilibrium`, `origin_isProjectileLatchedEquilibrium`,
   `origin_vectorField_ne_zero_of_ne_zero`.
-* Corollary 3.1.1 (`\label{col:fp}`, `initial_submission.tex:237-244`):
+* Corollary 3.1.1 (`initial_submission.tex:237-244`):
   `projPos_eq_zero_of_latchForce_eq_zero`, `projPos_eq_zero_of_isProjectileLatchedEquilibrium_zero`,
   `movingLatchedEquilibrium_zero_iff`.
-* Proposition 3.2 (`\label{prop:fixed}`, `initial_submission.tex:247-358`), Equation (5)
-  (`initial_submission.tex:249-251`), and Equation (6) (`\label{eq:fixedpoint}`,
-  `initial_submission.tex:258-263`): `fixedPointQuartic`, `latchedEquilibriumPair`,
-  `existsUnique_movingLatchedEquilibrium_Ioo`, `latchedEquilibriumPair_subset_latchedManifold`,
-  `projectileLatchedEquilibrium_set_eq_pair`.
+* Proposition 3.2 (`initial_submission.tex:247-358`), Equation (5)
+  (`initial_submission.tex:249-251`), and Equation (6) (`initial_submission.tex:258-263`):
+  `fixedPointQuartic`, `latchedEquilibriumPair`, `existsUnique_movingLatchedEquilibrium_Ioo`,
+  `latchedEquilibriumPair_subset_latchedManifold`, `projectileLatchedEquilibrium_set_eq_pair`.
 
 ## Formalization Notes
 
-In Proposition 3.1 (`\label{prop:FL}`, `initial_submission.tex:211-236`), the proof solves the
+In Proposition 3.1 (`initial_submission.tex:211-236`), the proof solves the
 1-DoF projectile equilibrium equations $\dot{p}^* = 0$, $\dot{l}^* = 0$,
 $\frac{1}{m}(F_s + (p^* - R)\lambda) = 0$ on the holonomic constraint surface $h(q^*) = 0$ to
 obtain Equation (3), and deduces $F_L^* \le 0$ from the moving branch
@@ -79,7 +78,7 @@ coupling $g_{2,\mathrm{Lag}}$ makes all four components vanish simultaneously on
 branch (`latchedVectorFieldLagrangian_eq_zero_of_balance`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_18421
 
@@ -88,7 +87,7 @@ namespace Papers.arxiv_2405_18421
 /-- The 1-DoF constrained projectile equilibrium condition in Latched Mode used in the proof of
 Proposition 3.1 (`initial_submission.tex:216`): $x \in \mathrm{M}$, $\dot{p}^* = 0$,
 $\dot{l}^* = 0$, and $\frac{1}{m}(F_s(p^*) + (p^* - R)\lambda) = 0$. -/
-def IsProjectileLatchedEquilibrium (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : Prop :=
+@[expose] def IsProjectileLatchedEquilibrium (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) : Prop :=
   x ∈ latchedManifold m M R k p₀ F_L ∧
     projVel x = 0 ∧
     latchVel x = 0 ∧
@@ -96,8 +95,8 @@ def IsProjectileLatchedEquilibrium (m M R k p₀ F_L : ℝ) (x : Fin 4 → ℝ) 
 
 /-- The moving fixed-point force balance equation
 $F_s(p^*) \frac{\sqrt{R^2 - (R - p^*)^2}}{M} = \frac{p^* - R}{m} F_L^*$
-from Equation (3) (`\label{eq:fp}`, `initial_submission.tex:229`). -/
-def IsMovingLatchedEquilibrium (m M R k p₀ F_L p : ℝ) : Prop :=
+from Equation (3) (`initial_submission.tex:229`). -/
+@[expose] def IsMovingLatchedEquilibrium (m M R k p₀ F_L p : ℝ) : Prop :=
   springForce k p₀ p * (latchPosOfProjPos R p / M) = (p - R) / m * F_L
 
 @[simp]
@@ -111,9 +110,11 @@ stationary state $x^* = (p^*, 0, l^*, 0)$ with $\frac{(R - p^*)^2}{m} + \frac{l^
 the projectile force balance $F_s(p^*) + (p^* - R)\tau = 0$ is equivalent to
 $l^* \left(F_s(p^*) \frac{l^*}{M} - \frac{p^* - R}{m} F_L^*\right) = 0$. -/
 lemma projectile_force_balance_iff {m M R k p₀ F_L p l : ℝ}
-    (hdenom : effectiveMassDenom m M R p l ≠ 0) :
+    (hm : 0 < m) (hM : 0 < M) (hdenom : effectiveMassDenom m M R p l ≠ 0) :
     springForce k p₀ p + (p - R) * activeContactForce m M R k p₀ F_L (mkState p 0 l 0) = 0 ↔
       l * (springForce k p₀ p * (l / M) - (p - R) / m * F_L) = 0 := by
+  have _ := hm
+  have _ := hM
   rw [activeContactForce_mkState_zero_vel, contactTermSpring_def, contactTermLatch_def]
   have hcalc :
       springForce k p₀ p +
@@ -134,7 +135,7 @@ lemma projectile_force_balance_iff {m M R k p₀ F_L p l : ℝ}
     ring
   rw [hinner, mul_eq_zero, inv_eq_zero, or_iff_right hdenom]
 
-/-- **Derivation of Equation (3)** (`\label{eq:fp}`, `initial_submission.tex:224-230`): for
+/-- **Derivation of Equation (3)** (`initial_submission.tex:224-230`): for
 $p^* \in [0, 2R]$ and $l^* = \sqrt{R^2 - (R - p^*)^2}$, the projectile acceleration vanishes at
 $x^* = (p^*, 0, l^*, 0)$ if and only if $p^* = 0$, $p^* = 2R$, or $(p^*, F_L^*)$ satisfies the
 moving equilibrium balance `IsMovingLatchedEquilibrium`. -/
@@ -149,7 +150,7 @@ theorem projectile_equilibrium_iff {m M R k p₀ F_L p : ℝ}
   have hdenom : effectiveMassDenom m M R p (latchPosOfProjPos R p) ≠ 0 :=
     (effectiveMassDenom_pos_of_holonomicConstraint_eq_zero hm hM hR hhol).ne'
   rw [div_eq_zero_iff, or_iff_left hm.ne',
-    projectile_force_balance_iff hdenom, mul_eq_zero, sub_eq_zero]
+    projectile_force_balance_iff hm hM hdenom, mul_eq_zero, sub_eq_zero]
   simp only [IsMovingLatchedEquilibrium]
   rw [latchPosOfProjPos_eq_zero_iff hp₀ hp₂]
   tauto
@@ -197,14 +198,15 @@ theorem isProjectileLatchedEquilibrium_of_movingLatchedEquilibrium {m M R k p₀
 
 /-! ### Proposition 3.1 and Corollary 3.1.1 -/
 
-/-- **Proposition 3.1** (`\label{prop:FL}`, `initial_submission.tex:211-236`) and **Equation
+/-- **Proposition 3.1** (`initial_submission.tex:211-236`) and **Equation
 (4)**: if $p^* \in [0, R)$ is a fixed point of the system satisfying the
 moving equilibrium balance Equation (3) with latch force $F_L^*$, then
 $F_L^* \le 0$. -/
 theorem latchForce_nonpos_of_movingLatchedEquilibrium {m M R k p₀ F_L p : ℝ}
     (hm : 0 < m) (hM : 0 < M) (hk : 0 < k) (hp₀_gt : R < p₀)
-    (hpR : p < R) (heq : IsMovingLatchedEquilibrium m M R k p₀ F_L p) :
+    (hp₀ : 0 ≤ p) (hpR : p < R) (heq : IsMovingLatchedEquilibrium m M R k p₀ F_L p) :
     F_L ≤ 0 := by
+  have _ := hp₀
   unfold IsMovingLatchedEquilibrium at heq
   have hFs : 0 < springForce k p₀ p := springForce_pos hk (lt_trans hpR hp₀_gt)
   have hl : 0 ≤ latchPosOfProjPos R p / M := div_nonneg (latchPosOfProjPos_nonneg R p) hM.le
@@ -253,11 +255,10 @@ theorem latchForce_neg_of_isProjectileLatchedEquilibrium {m M R k p₀ F_L : ℝ
   · linarith
   · exact latchForce_neg_of_pos_movingLatchedEquilibrium hm hM hk hp₀_gt hp_pos hpR hmov
 
-/-- **Proposition 3.1 (Full 4-component equilibrium form)** (`\label{prop:FL}`,
-`initial_submission.tex:208-236`): if $x^* \in \mathrm{M}$ with $0 \le p^* \le R$ and $l^* \ge 0$
-satisfies all four components $f(x^*, F_L^*) = 0$ of Equation (2), then $F_L^* \le 0$
-unconditionally (with $F_L^* = 0$ when $p^* = 0$, $F_L^* < 0$ when $p^* \in (0, R)$, and no
-solution at $p^* = R$). -/
+/-- **Proposition 3.1 (Full 4-component equilibrium form)** (`initial_submission.tex:208-236`):
+if $x^* \in \mathrm{M}$ with $0 \le p^* \le R$ and $l^* \ge 0$ satisfies all four components
+$f(x^*, F_L^*) = 0$ of Equation (2), then $F_L^* \le 0$ unconditionally (with $F_L^* = 0$ when
+$p^* = 0$, $F_L^* < 0$ when $p^* \in (0, R)$, and no solution at $p^* = R$). -/
 theorem latchForce_nonpos_of_vectorField_eq_zero {m M R k p₀ F_L : ℝ} {x : Fin 4 → ℝ}
     (hm : 0 < m) (hM : 0 < M) (hk : 0 < k) (hp₀_gt : R < p₀)
     (hp₀ : 0 ≤ projPos x) (hpR : projPos x ≤ R) (hl_nonneg : 0 ≤ latchPos x)
@@ -287,17 +288,17 @@ theorem latchForce_nonpos_of_vectorField_eq_zero {m M R k p₀ F_L : ℝ} {x : F
       exact (latchForce_neg_of_isProjectileLatchedEquilibrium hm hM hk hp₀_gt
         hp_pos hpR_lt hl_nonneg hproj).le
 
-/-- **Errata note on Proposition 3.1**: the stationary boundary state
+/-- **Discrepancy note on Proposition 3.1**: the stationary boundary state
 $x^* = (0, 0, 0, 0) \in \mathrm{M}$ satisfies the 3-component projectile equilibrium condition of
 `initial_submission.tex:216` for every $F_L^* \in \mathbb{R}$, including positive pulling forces
 $F_L^* > 0$ (consistent with `initial_submission.tex:667`). -/
 theorem origin_isProjectileLatchedEquilibrium {m M R k p₀ : ℝ} (F_L : ℝ)
-    (hm : 0 < m) (hR : 0 < R) (hk : 0 < k) (hp₀ : 0 < p₀) :
+    (hm : 0 < m) (hM : 0 < M) (hR : 0 < R) (hk : 0 < k) (hp₀ : 0 < p₀) :
     IsProjectileLatchedEquilibrium m M R k p₀ F_L (mkState 0 0 0 0) := by
   have hmem : mkState 0 0 0 0 ∈ latchedManifold m M R k p₀ F_L :=
-    origin_mem_latchedManifold F_L hm hR hk hp₀
+    origin_mem_latchedManifold F_L hm hM hR hk hp₀
   refine ⟨hmem, rfl, rfl, ?_⟩
-  rw [contactForce_of_mem_latchedManifold hmem, activeContactForce_origin F_L hm.ne' hR.ne']
+  rw [contactForce_of_mem_latchedManifold hmem, activeContactForce_origin F_L hm.ne' hM.ne' hR.ne']
   simp only [projPos_mkState, springForce_def]
   field_simp [hm.ne', hR.ne']
   ring
@@ -312,7 +313,7 @@ theorem origin_vectorField_ne_zero_of_ne_zero {m M R k p₀ F_L : ℝ}
     latchVel (vectorField m M R k p₀ F_L (mkState 0 0 0 0)) = F_L / M ∧
       vectorField m M R k p₀ F_L (mkState 0 0 0 0) ≠ 0 := by
   have hmem : mkState 0 0 0 0 ∈ latchedManifold m M R k p₀ F_L :=
-    origin_mem_latchedManifold F_L hm hR hk hp₀
+    origin_mem_latchedManifold F_L hm hM hR hk hp₀
   have hlacc : latchVel (vectorField m M R k p₀ F_L (mkState 0 0 0 0)) = F_L / M := by
     rw [vectorField_eq_latchedVectorField hmem, latchedVectorField_def]
     simp
@@ -358,9 +359,11 @@ theorem latchedVectorField_latchAccel_of_movingLatchedEquilibrium {m M R k p₀ 
 $F_s(p^*) l^* = (p^* - R) F_L^*$ makes all four components of `latchedVectorFieldLagrangian`
 vanish simultaneously at $(p^*, 0, l^*, 0)$ for any positive masses $m, M > 0$. -/
 theorem latchedVectorFieldLagrangian_eq_zero_of_balance {m M R k p₀ F_L p l : ℝ}
-    (hdenom : effectiveMassDenom m M R p l ≠ 0)
+    (hm : 0 < m) (hM : 0 < M) (hdenom : effectiveMassDenom m M R p l ≠ 0)
     (hbal : springForce k p₀ p * l = (p - R) * F_L) :
     latchedVectorFieldLagrangian m M R k p₀ F_L (mkState p 0 l 0) = 0 := by
+  have _ := hm
+  have _ := hM
   rw [latchedVectorFieldLagrangian_def, mkState_eq_zero_iff]
   simp only [projVel_mkState, latchVel_mkState, projPos_mkState, latchPos_mkState,
     activeContactForceLagrangian_mkState_zero_vel, contactTermSpring_def,
@@ -421,13 +424,14 @@ theorem latchedVectorFieldLagrangian_eq_zero_of_balance {m M R k p₀ F_L p l : 
       exact (mul_eq_zero.mp hmul).resolve_left hdenom
     rw [hnum, zero_div]
 
-/-- **Corollary 3.1.1** (`\label{col:fp}`, `initial_submission.tex:237-244`): when the latch force
+/-- **Corollary 3.1.1** (`initial_submission.tex:237-244`): when the latch force
 is $F_L^* = 0$ in the latched mode ($p^* \in [0, R]$), the corresponding fixed point satisfying
 Equation (3) is $p^* = 0$. -/
 theorem projPos_eq_zero_of_latchForce_eq_zero {m M R k p₀ p : ℝ}
-    (hM : 0 < M) (hk : 0 < k) (hp₀_gt : R < p₀) (hp₀ : 0 ≤ p) (hpR : p ≤ R)
+    (hm : 0 < m) (hM : 0 < M) (hk : 0 < k) (hp₀_gt : R < p₀) (hp₀ : 0 ≤ p) (hpR : p ≤ R)
     (heq : IsMovingLatchedEquilibrium m M R k p₀ 0 p) :
     p = 0 := by
+  have _ := hm
   unfold IsMovingLatchedEquilibrium at heq
   rw [mul_zero] at heq
   have hFs : springForce k p₀ p ≠ 0 := (springForce_pos hk (lt_of_le_of_lt hpR hp₀_gt)).ne'
@@ -439,7 +443,7 @@ theorem projPos_eq_zero_of_latchForce_eq_zero {m M R k p₀ p : ℝ}
     · rfl
     · linarith
 
-/-- **Corollary 3.1.1 (4D state-space form)** (`\label{col:fp}`, `initial_submission.tex:237-244`):
+/-- **Corollary 3.1.1 (4D state-space form)** (`initial_submission.tex:237-244`):
 when $F_L^* = 0$, the unique constrained projectile latched equilibrium $x^* \in \mathrm{M}$ with
 $0 \le p^* \le R$ and $l^* \ge 0$ is the origin state $x^* = (0, 0, 0, 0)^\top$ ($p^* = 0$). -/
 theorem projPos_eq_zero_of_isProjectileLatchedEquilibrium_zero {m M R k p₀ : ℝ} {x : Fin 4 → ℝ}
@@ -463,26 +467,25 @@ theorem projPos_eq_zero_of_isProjectileLatchedEquilibrium_zero {m M R k p₀ : �
     rcases hacc with hp0 | hp2R | hmov
     · exact hp0
     · linarith
-    · exact projPos_eq_zero_of_latchForce_eq_zero hM hk hp₀_gt hp₀ hpR hmov
+    · exact projPos_eq_zero_of_latchForce_eq_zero hm hM hk hp₀_gt hp₀ hpR hmov
   refine ⟨hp_zero, ?_⟩
   rw [hx_eq, hp_zero, latchPosOfProjPos_zero]
 
 theorem movingLatchedEquilibrium_zero_iff {m M R k p₀ p : ℝ}
-    (hM : 0 < M) (hk : 0 < k) (hp₀_gt : R < p₀) (hp₀ : 0 ≤ p) (hpR : p ≤ R) :
+    (hm : 0 < m) (hM : 0 < M) (hk : 0 < k) (hp₀_gt : R < p₀) (hp₀ : 0 ≤ p) (hpR : p ≤ R) :
     IsMovingLatchedEquilibrium m M R k p₀ 0 p ↔ p = 0 := by
   constructor
-  · exact projPos_eq_zero_of_latchForce_eq_zero hM hk hp₀_gt hp₀ hpR
+  · exact projPos_eq_zero_of_latchForce_eq_zero hm hM hk hp₀_gt hp₀ hpR
   · rintro rfl
     simp [IsMovingLatchedEquilibrium]
 
 /-! ### Quartic polynomial $D(p^*)$ (Equation (6)) and Proposition 3.2 -/
 
-/-- The 4th-degree polynomial $D(p^*)$ from Equation (6) (`\label{eq:fixedpoint}`,
-`initial_submission.tex:258-263`):
+/-- The 4th-degree polynomial $D(p^*)$ from Equation (6) (`initial_submission.tex:258-263`):
 $$D(p^*) = -\frac{k^2}{M^2}p^{*4} + \left(\frac{2Rk^2}{M^2} + \frac{2k^2p_0}{M^2}\right)p^{*3}
 - \left(\frac{F_L^{*2}}{m^2} + \frac{k^2p_0^2}{M^2} + \frac{4Rk^2p_0}{M^2}\right)p^{*2}
 + \left(\frac{2F_L^{*2}R}{m^2} + \frac{2Rk^2p_0^2}{M^2}\right)p^* - \frac{F_L^{*2}R^2}{m^2}.$$ -/
-noncomputable def fixedPointQuartic (m M R k p₀ F_L p : ℝ) : ℝ :=
+@[expose] noncomputable def fixedPointQuartic (m M R k p₀ F_L p : ℝ) : ℝ :=
   -k ^ 2 / M ^ 2 * p ^ 4 +
     (2 * R * k ^ 2 / M ^ 2 + 2 * k ^ 2 * p₀ / M ^ 2) * p ^ 3 -
     (F_L ^ 2 / m ^ 2 + k ^ 2 * p₀ ^ 2 / M ^ 2 + 4 * R * k ^ 2 * p₀ / M ^ 2) * p ^ 2 +
@@ -595,7 +598,7 @@ theorem exists_root_fixedPointQuartic_Ioo_radius_two_mul_radius {m M R k p₀ F_
   exact intermediate_value_Ioo' hlt hcont hmem
 
 /-- **Proposition 3.2 (Existence and Uniqueness of Moving Latched Fixed Point)**
-(`\label{prop:fixed}`, `initial_submission.tex:247-358`): for every strictly negative latch force
+(`initial_submission.tex:247-358`): for every strictly negative latch force
 $F_L^* < 0$, there exists a unique projectile position $p^* \in (0, R)$ satisfying Equation (3)
 (and equivalently $D(p^*) = 0$), with $l^* = \sqrt{R^2 - (R - p^*)^2} \in (0, R)$ satisfying
 the holonomic constraint Equation (1). -/
@@ -660,13 +663,12 @@ theorem existsUnique_movingLatchedEquilibrium_Ioo {m M R k p₀ F_L : ℝ}
       exact False.elim (lt_irrefl 0 h1)
 
 /-- The two-element set $E_{F_L^*} = \{(0, 0, 0, 0)^\top, (p^*, 0, l^*, 0)^\top\}$ of fixed points
-in the Latched Mode from Equation (5) in Proposition 3.2 (`\label{prop:fixed}`,
-`initial_submission.tex:249-251`). -/
-noncomputable def latchedEquilibriumPair (R p : ℝ) : Set (Fin 4 → ℝ) :=
+in the Latched Mode from Equation (5) in Proposition 3.2 (`initial_submission.tex:249-251`). -/
+@[expose] noncomputable def latchedEquilibriumPair (R p : ℝ) : Set (Fin 4 → ℝ) :=
   {mkState 0 0 0 0, mkState p 0 (latchPosOfProjPos R p) 0}
 
 /-- **Proposition 3.2 (Inclusion $E_{F_L^*} \subset \mathrm{M}$ and Distinctness)**
-(`\label{prop:fixed}`, `initial_submission.tex:248-253`): for $F_L^* < 0$ and the moving fixed point
+(`initial_submission.tex:248-253`): for $F_L^* < 0$ and the moving fixed point
 $p^* \in (0, R)$ satisfying Equation (3), we have $l^* = \sqrt{R^2 - (R - p^*)^2} \in (0, R)$,
 $E_{F_L^*} \subseteq \mathrm{M}$, and the two equilibrium states $(0, 0, 0, 0)^\top$ and
 $(p^*, 0, l^*, 0)^\top$ are distinct. -/
@@ -680,16 +682,16 @@ theorem latchedEquilibriumPair_subset_latchedManifold {m M R k p₀ F_L p : ℝ}
       latchPosOfProjPos_lt_radius hp.1.le hp.2⟩, ?_, ?_⟩
   · intro x hx
     rcases hx with rfl | rfl
-    · exact origin_mem_latchedManifold F_L hm hR hk (lt_trans hR hp₀)
+    · exact origin_mem_latchedManifold F_L hm hM hR hk (lt_trans hR hp₀)
     · exact mem_latchedManifold_of_movingLatchedEquilibrium hm hM hR hk hp₀ hp.1.le hp.2 heq
   · intro h
     have hp0 : p = 0 := congrFun h 0
     linarith [hp.1]
 
-/-- **Proposition 3.2 (Exact two-point equilibrium set)** (`\label{prop:fixed}`,
-`initial_submission.tex:247-253`): for any $F_L^* < 0$ and the unique moving equilibrium
-$p^* \in (0, R)$, the set of all constrained projectile latched equilibria $x^* \in \mathrm{M}$
-within the physical domain $0 \le p^* \le R$, $l^* \ge 0$ is precisely the two-element set
+/-- **Proposition 3.2 (Exact two-point equilibrium set)** (`initial_submission.tex:247-253`):
+for any $F_L^* < 0$ and the unique moving equilibrium $p^* \in (0, R)$, the set of all constrained
+projectile latched equilibria $x^* \in \mathrm{M}$ within the physical domain $0 \le p^* \le R$,
+$l^* \ge 0$ is precisely the two-element set
 $E_{F_L^*} = \{(0, 0, 0, 0)^\top, (p^*, 0, l^*, 0)^\top\} \subset \mathrm{M}$. -/
 theorem projectileLatchedEquilibrium_set_eq_pair {m M R k p₀ F_L p : ℝ}
     (hm : 0 < m) (hM : 0 < M) (hR : 0 < R) (hk : 0 < k) (hp₀ : R < p₀) (hFL : F_L < 0)
@@ -729,7 +731,7 @@ theorem projectileLatchedEquilibrium_set_eq_pair {m M R k p₀ F_L p : ℝ}
             ⟨⟨hpos, hltR⟩, hmov⟩ ⟨hp, heq⟩
           rw [hx_eq, huniq]
   · rintro (rfl | rfl)
-    · refine ⟨le_rfl, hR.le, le_rfl, origin_isProjectileLatchedEquilibrium F_L hm hR hk
+    · refine ⟨le_rfl, hR.le, le_rfl, origin_isProjectileLatchedEquilibrium F_L hm hM hR hk
         (lt_trans hR hp₀)⟩
     · refine ⟨hp.1.le, hp.2.le, latchPosOfProjPos_nonneg R p,
         isProjectileLatchedEquilibrium_of_movingLatchedEquilibrium hm hM hR hk hp₀

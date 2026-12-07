@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charita Dellaporta, Patrick O'Hara,
    Theodoros Damoulas, "Decision Making under the Exponential Family: Distributionally Robust
-   Optimisation with Bayesian Ambiguity Sets", arXiv:2411.16829 (v1),
+   Optimisation with Bayesian Ambiguity Sets", arXiv:2411.16829 (v2),
    https://arxiv.org/abs/2411.16829. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ This module formalizes the computational reformulation of two-stage Bayesian Dis
 Robust Optimisation via Sample Average Approximation (SAA), epigraphical Log-Sum-Exp
 ($\mathrm{LSE}$) rewriting using `Finset.logSumExp` from
 `PaperLib.Analysis.GibbsMeasuresAs.LogSumExp`, and perspective zero-temperature limits in
-Appendix C of `arXiv:2411.16829v1` under standard Lean axioms:
+Appendix C of `arXiv:2411.16829v2` under standard Lean axioms:
 
 1. **Log-Sum-Exp Perspective Bounds and Limits**:
    - Max-multiplicity limits `tendsto_sum_exp_sub_sup'_div_nhdsGT_zero` and
@@ -102,7 +102,7 @@ Appendix C of `arXiv:2411.16829v1` under standard Lean axioms:
 ## Formalization Notes
 
 - **Appendix C, Lemma C.1 (`\label{lem:log-sum-exp-limit}`, `dro_bas.tex`, line 1628 in
-  `arXiv:2411.16829v1`)**: Lemma C.1 writes the perspective limit of $\mathrm{LSE}$ as an
+  `arXiv:2411.16829v2`)**: Lemma C.1 writes the perspective limit of $\mathrm{LSE}$ as an
   unrestricted limit $\lim_{\tau \to 0} \tau\,\mathrm{LSE}(y/\tau) = \max(y_1, \dots, y_n)$.
   In the epigraphical reformulation (`lines 1616–1621`), $\tau = \lambda_i > 0$, and the proof
   (`lines 1641–1645`) uses $(y_i - y^\star)/\tau \to -\infty$ for $y_i < y^\star$, requiring

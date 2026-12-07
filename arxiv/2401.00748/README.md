@@ -1,13 +1,15 @@
-# Sequential Choice Functions and Stability Problems (`arXiv:2401.00748v1`)
+# Sequential Choice Functions and Stability Problems (`arXiv:2401.00748v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Vladimir I. Danilov, *"Sequential choice functions and stability problems"*
-(`arXiv:2401.00748v1`), in `namespace Papers.arxiv_2401_00748`.
+(`arXiv:2401.00748v2`), in `namespace Papers.arxiv_2401_00748`.
 
 ## Formalization Notes
 
 - **Title**: *Sequential choice functions and stability problems*
 - **Author**: Vladimir I. Danilov
-- **Source**: `arXiv:2401.00748v1` (`sequent-3.tex`)
+- **Source**: `arXiv:2401.00748v2` (`sequent-3.tex`)
 
 None.
 
@@ -16,7 +18,7 @@ None.
 - **Title**: *Sequential choice functions and stability problems*
 - **Author(s)**: Vladimir I. Danilov
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2401.00748 (`arXiv:2401.00748v1`); arXiv math.CO (2024)
+- **Source**: https://arxiv.org/abs/2401.00748 (`arXiv:2401.00748v2`); arXiv math.CO (2024)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -24,7 +26,7 @@ None.
 ## Mathematical Scope & Verification
 
 Every compiled definition, lemma, proposition, theorem, corollary, proof argument, and illustrative
-diagram or counterexample in `arXiv:2401.00748v1` (`sequent-3.tex`,
+diagram or counterexample in `arXiv:2401.00748v2` (`sequent-3.tex`,
 Sections 2–6) is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with no custom axioms, external megatheorems, or conditional conjecture hypotheses.
 

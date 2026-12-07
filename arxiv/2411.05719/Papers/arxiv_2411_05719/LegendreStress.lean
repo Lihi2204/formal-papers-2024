@@ -82,7 +82,7 @@ Frames. Part 1: Legendre Transforms for Moments"* (`arXiv:2411.05719v1`):
     force and moment projections, finite surface-patch integration.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -102,7 +102,7 @@ def legendreDualAt (f : E → ℝ) (x ξ : E) : ℝ := ⟪ξ, x⟫_ℝ - f x
 
 /-- Definitional unfolding of `legendreDualAt`. -/
 theorem legendreDualAt_def (f : E → ℝ) (x ξ : E) :
-    legendreDualAt f x ξ = ⟪ξ, x⟫_ℝ - f x := rfl
+    legendreDualAt f x ξ = ⟪ξ, x⟫_ℝ - f x := by rfl
 
 /-- Symmetric Legendre identity `f x + legendreDualAt f x ξ = ⟪ξ, x⟫_ℝ`. -/
 @[simp, grind =]
@@ -117,7 +117,7 @@ def stressDualOfInv (f : E → ℝ) (xInv : E → E) (ξ : E) : ℝ :=
 
 /-- Definitional unfolding of `stressDualOfInv`. -/
 theorem stressDualOfInv_def (f : E → ℝ) (xInv : E → E) (ξ : E) :
-    stressDualOfInv f xInv ξ = ⟪ξ, xInv ξ⟫_ℝ - f (xInv ξ) := rfl
+    stressDualOfInv f xInv ξ = ⟪ξ, xInv ξ⟫_ℝ - f (xInv ξ) := by rfl
 
 /-- Symmetric primal-dual energy identity `f (xInv ξ) + stressDualOfInv f xInv ξ = ⟪ξ, xInv ξ⟫_ℝ`.
 -/
@@ -200,13 +200,13 @@ def stdBasis4 : Module.Basis (Fin 4) ℝ Space4 :=
   (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis
 
 @[simp] theorem stdBasis2_apply (m : Fin 2) :
-    stdBasis2 m = EuclideanSpace.basisFun (Fin 2) ℝ m := rfl
+    stdBasis2 m = EuclideanSpace.basisFun (Fin 2) ℝ m := by rfl
 
 @[simp] theorem stdBasis3_apply (m : Fin 3) :
-    stdBasis3 m = EuclideanSpace.basisFun (Fin 3) ℝ m := rfl
+    stdBasis3 m = EuclideanSpace.basisFun (Fin 3) ℝ m := by rfl
 
 @[simp] theorem stdBasis4_apply (m : Fin 4) :
-    stdBasis4 m = EuclideanSpace.basisFun (Fin 4) ℝ m := rfl
+    stdBasis4 m = EuclideanSpace.basisFun (Fin 4) ℝ m := by rfl
 
 /-- Standard orthonormal coordinate `m` of `v : Space3`. -/
 theorem stdBasis3_coord (v : Space3) (m : Fin 3) :
@@ -222,7 +222,7 @@ theorem stdBasis4_coord (v : Space4) (m : Fin 4) :
 
 /-- Standard orthonormal representation `m` of `v : Space4`. -/
 @[simp] theorem stdBasis4_repr (v : Space4) (m : Fin 4) :
-    stdBasis4.repr v m = v.ofLp m := rfl
+    stdBasis4.repr v m = v.ofLp m := by rfl
 
 /-- Coordinate `m` of `stdBasis4 i`. -/
 theorem stdBasis4_ofLp (i m : Fin 4) :
@@ -494,7 +494,7 @@ def wedge4 : Space4 →ₗ[ℝ] Space4 →ₗ[ℝ] Bivector4 :=
 
 /-- Definitional unfolding of `wedge4`. -/
 theorem wedge4_def (u v : Space4) :
-    wedge4 u v = exteriorPower.ιMulti ℝ 2 ![u, v] := rfl
+    wedge4 u v = exteriorPower.ιMulti ℝ 2 ![u, v] := by rfl
 
 /-- `wedge4 u u = 0`. -/
 @[simp, grind =]
@@ -551,7 +551,7 @@ def projSpatial : Space4 →ₗ[ℝ] Space3 where
     (liftSpatial v).ofLp m = ![0, v.ofLp 0, v.ofLp 1, v.ofLp 2] m := by
   fin_cases m <;> rfl
 
-@[grind =] theorem projH_apply (v : Space4) : projH v = v.ofLp 0 := rfl
+@[grind =] theorem projH_apply (v : Space4) : projH v = v.ofLp 0 := by rfl
 
 @[simp, grind =] theorem projSpatial_apply_coord (v : Space4) (m : Fin 3) :
     (projSpatial v).ofLp m = ![v.ofLp 1, v.ofLp 2, v.ofLp 3] m := by
@@ -560,7 +560,7 @@ def projSpatial : Space4 →ₗ[ℝ] Space3 where
 @[simp] theorem projH_liftH (c : ℝ) : projH (liftH c) = c := by
   change (liftH c).ofLp 0 = c
   simp
-@[simp] theorem projH_liftSpatial (v : Space3) : projH (liftSpatial v) = 0 := rfl
+@[simp] theorem projH_liftSpatial (v : Space3) : projH (liftSpatial v) = 0 := by rfl
 @[simp] theorem projSpatial_liftH (c : ℝ) : projSpatial (liftH c) = 0 := by
   ext m; fin_cases m <;> simp
 @[simp] theorem projSpatial_liftSpatial (v : Space3) : projSpatial (liftSpatial v) = v := by
@@ -638,17 +638,17 @@ def bivJH : Bivector4 := stdBasis4.bivector 2 0
 def bivKH : Bivector4 := stdBasis4.bivector 3 0
 
 /-- Identification of `bivJK` with `wedge4 jVec kVec`. -/
-theorem bivJK_eq_wedge4 : bivJK = wedge4 jVec kVec := rfl
+theorem bivJK_eq_wedge4 : bivJK = wedge4 jVec kVec := by rfl
 /-- Identification of `bivKI` with `wedge4 kVec iVec`. -/
-theorem bivKI_eq_wedge4 : bivKI = wedge4 kVec iVec := rfl
+theorem bivKI_eq_wedge4 : bivKI = wedge4 kVec iVec := by rfl
 /-- Identification of `bivIJ` with `wedge4 iVec jVec`. -/
-theorem bivIJ_eq_wedge4 : bivIJ = wedge4 iVec jVec := rfl
+theorem bivIJ_eq_wedge4 : bivIJ = wedge4 iVec jVec := by rfl
 /-- Identification of `bivIH` with `wedge4 iVec hVec`. -/
-theorem bivIH_eq_wedge4 : bivIH = wedge4 iVec hVec := rfl
+theorem bivIH_eq_wedge4 : bivIH = wedge4 iVec hVec := by rfl
 /-- Identification of `bivJH` with `wedge4 jVec hVec`. -/
-theorem bivJH_eq_wedge4 : bivJH = wedge4 jVec hVec := rfl
+theorem bivJH_eq_wedge4 : bivJH = wedge4 jVec hVec := by rfl
 /-- Identification of `bivKH` with `wedge4 kVec hVec`. -/
-theorem bivKH_eq_wedge4 : bivKH = wedge4 kVec hVec := rfl
+theorem bivKH_eq_wedge4 : bivKH = wedge4 kVec hVec := by rfl
 
 /-- The `Force` 3-vector extracted from the `(j∧k, k∧i, i∧j)` components of a 4D bivector. -/
 def forceVecOfBivector : Bivector4 →ₗ[ℝ] Space3 where
@@ -820,7 +820,7 @@ def legendreDualValue (f : Space3 → ℝ) (x : Space3) : ℝ :=
 
 /-- Definitional unfolding of `legendreDualValue`. -/
 theorem legendreDualValue_def (f : Space3 → ℝ) (x : Space3) :
-    legendreDualValue f x = ⟪gradient f x, x⟫_ℝ - f x := rfl
+    legendreDualValue f x = ⟪gradient f x, x⟫_ℝ - f x := by rfl
 
 /-- **Exact graph differential identity**: if `f` is differentiable at `x` and
 `gradient f` is differentiable at `x`, then the Fréchet derivative of `legendreDualValue f` at `x`
@@ -853,32 +853,18 @@ theorem hasFDerivAt_legendreDualValue {f : Space3 → ℝ} {x : Space3}
 
 /-- The vertical derivative of `x ↦ gradient f (projSpatial X)` in the `hVec` direction vanishes
 identically (`∂ξ/∂f = 0`). -/
-theorem fderiv_gradient_projSpatial_hVec (f : Space3 → ℝ) (X : Space4) :
+theorem fderiv_gradient_projSpatial_hVec {f : Space3 → ℝ} {X : Space4}
+    (hd : DifferentiableAt ℝ (gradient f) (projSpatial X)) :
     fderiv ℝ (fun Y : Space4 ↦ gradient f (projSpatial Y)) X hVec = 0 := by
   have hp : projSpatial hVec = 0 := by
     ext m; fin_cases m <;> simp [hVec]
-  by_cases hd : DifferentiableAt ℝ (gradient f) (projSpatial X)
-  · have hlin : HasFDerivAt (fun Y : Space4 ↦ projSpatial Y) projSpatial.toContinuousLinearMap X :=
-      projSpatial.toContinuousLinearMap.hasFDerivAt
-    have hcomp := hd.hasFDerivAt.comp X hlin
-    have hf : fderiv ℝ (fun Y : Space4 ↦ gradient f (projSpatial Y)) X =
-        (fderiv ℝ (gradient f) (projSpatial X)).comp projSpatial.toContinuousLinearMap :=
-      hcomp.fderiv
-    rw [hf, ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap', hp, map_zero]
-  · have hnot : ¬DifferentiableAt ℝ (fun Y : Space4 ↦ gradient f (projSpatial Y)) X := fun hc ↦ by
-      let shift : Space3 → Space4 := fun y ↦ liftSpatial y + (X - liftSpatial (projSpatial X))
-      have hshift : gradient f = (fun Y ↦ gradient f (projSpatial Y)) ∘ shift := by
-        ext y
-        simp only [Function.comp_apply, shift, map_add, map_sub, projSpatial_liftSpatial,
-          sub_self, add_zero]
-      apply hd
-      rw [hshift]
-      have hdiff_shift : DifferentiableAt ℝ shift (projSpatial X) :=
-        liftSpatial.toContinuousLinearMap.differentiableAt.add (differentiableAt_const _)
-      have hsx : shift (projSpatial X) = X := by
-        simp only [shift, add_sub_cancel]
-      exact (hsx.symm ▸ hc).comp (projSpatial X) hdiff_shift
-    simp [fderiv_zero_of_not_differentiableAt hnot]
+  have hlin : HasFDerivAt (fun Y : Space4 ↦ projSpatial Y) projSpatial.toContinuousLinearMap X :=
+    projSpatial.toContinuousLinearMap.hasFDerivAt
+  have hcomp := hd.hasFDerivAt.comp X hlin
+  have hf : fderiv ℝ (fun Y : Space4 ↦ gradient f (projSpatial Y)) X =
+      (fderiv ℝ (gradient f) (projSpatial X)).comp projSpatial.toContinuousLinearMap :=
+    hcomp.fderiv
+  rw [hf, ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap', hp, map_zero]
 
 /-- **4D Legendre pushforward** at `x : Space3`: sends `(df, dx) : Space4` to
 `(⟪x, D(∇f)(x)(dx)⟫_ℝ, D(∇f)(x)(dx)) : Space4`. -/

@@ -1,7 +1,9 @@
 # On the Time Complexity Analysis of Numerical Percolation Threshold Estimation
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Daniel García Solla, *"On the time complexity analysis of numerical
-percolation threshold estimation"* (`arXiv:2410.11874`), verified under standard Lean axioms and
+percolation threshold estimation"* (`arXiv:2410.11874v2`), verified under standard Lean axioms and
 exported from `Papers/arxiv_2410_11874.lean` under namespace `Papers.arxiv_2410_11874`.
 
 ## Source & Attribution

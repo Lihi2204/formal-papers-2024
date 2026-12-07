@@ -35,12 +35,12 @@ Unconditional formalization under standard Lean axioms of the polynomial-square 
 Section 4.2 of *PosSLP and Sum of Squares* (`arXiv:2403.00115`):
 
 - `sqPolyRanBound_counterexample_size_zero`: explicit counterexample showing that the literal
-  inequality of `cor:sqpolyranbound` (`S(f) < 2^800 * s^5 * 2^(183*s)`) fails at `s = 0` for
+  inequality of Corollary 4.1 (`S(f) < 2^800 * s^5 * 2^(183*s)`) fails at `s = 0` for
   `f(x) = x` (`S(f) = 1`, RHS `= 0`).
-- `sqPolyRanBound`: Corollary (`cor:sqpolyranbound`) for every `PolySLP` of size `s ≥ 1` computing
+- `sqPolyRanBound`: Corollary 4.1 for every `PolySLP` of size `s ≥ 1` computing
   a non-square polynomial `f ∈ ℤ[X]`, proved unconditionally via Stepanov's polynomial method over
   `𝔽_p`, Turán's second-moment sieve (`StepanovSieve`), and Cauchy/Hadamard resultant bounds.
-- `isSquare_poly_iff_forall_eval_isSquare`: Theorem (`thm:whenisfsqr`, Murty 2008 Theorem 4):
+- `isSquare_poly_iff_forall_eval_isSquare`: Theorem 4.3 (Murty 2008 Theorem 4):
   `f ∈ ℤ[X]` is the square of an integer polynomial iff `f(t)` is a perfect square for all `t ∈ ℤ`.
 -/
 
@@ -52,7 +52,7 @@ open Polynomial
 
 /-! ### Section 1: Boundary Counterexample at `s = 0` -/
 
-/-- Counterexample showing that `cor:sqpolyranbound` requires `P.size ≥ 1`: for the size-`0`
+/-- Counterexample showing that Corollary 4.1 requires `P.size ≥ 1`: for the size-`0`
 SLP `P = PolySLP.varX` (`P.eval = X`), `X` is not a square in `ℤ[X]`, yet
 `S(X) = |{1 ≤ t ≤ 1 | t is a square}| = 1` while `2^800 * 0^5 * 2^0 = 0`. -/
 theorem sqPolyRanBound_counterexample_size_zero :
@@ -603,11 +603,11 @@ private theorem one_lt_two_pow_of_pos {m : ℕ} (hm : 0 < m) : 1 < 2 ^ m := by
 
 end PolyAlgebra
 
-/-! ### Section 3: Main Results (`cor:sqpolyranbound` and `thm:whenisfsqr`) -/
+/-! ### Section 3: Main Results (Corollary 4.1 and Theorem 4.3) -/
 
 section MainResults
 
-/-- **Corollary (`cor:sqpolyranbound`)**: If a `PolySLP` `P` of size `s ≥ 1` computes a polynomial
+/-- **Corollary 4.1**: If a `PolySLP` `P` of size `s ≥ 1` computes a polynomial
 `f ∈ ℤ[X]` that is not the square of a polynomial in `ℤ[X]`, then the number of integers
 `t ∈ {1, ..., 2^(200 s)}` for which `f(t)` is a perfect square is strictly less than
 `2^800 * s^5 * 2^(183 s)`. -/
@@ -992,7 +992,7 @@ private theorem murty_final_arith {a b s q : ℕ} (hs : 1000 ≤ s)
   have h5 : 2 * b * s ^ 2 < 3 * a * s ^ 2 := Nat.mul_lt_mul_of_pos_right ha hs2
   omega
 
-/-- **Theorem (`thm:whenisfsqr`, Murty 2008 Theorem 4)**: An integer polynomial `f ∈ ℤ[X]` is the
+/-- **Theorem 4.3 (Murty 2008 Theorem 4)**: An integer polynomial `f ∈ ℤ[X]` is the
 square of a polynomial in `ℤ[X]` if and only if `f(t)` is a perfect square in `ℤ` for every
 integer `t ∈ ℤ`. -/
 theorem isSquare_poly_iff_forall_eval_isSquare (f : ℤ[X]) :

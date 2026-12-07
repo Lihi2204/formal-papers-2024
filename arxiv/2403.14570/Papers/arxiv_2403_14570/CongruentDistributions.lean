@@ -1,23 +1,13 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Li Tuobang, "Robust estimations from
-   distribution structures: II. Central Moments", arXiv:2403.14570,
-   https://arxiv.org/abs/2403.14570. Original paper copyright (c) 2024 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Li Tuobang, "Robust estimations from distribution
-structures: II. Central Moments", arXiv:2403.14570 (2024-03-20), https://arxiv.org/abs/2403.14570.
-Original paper copyright (c) 2024 Li Tuobang, licensed under CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
-https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
-proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
+structures: II. Central Moments", arXiv:2403.14570v4 (2024-09-11),
+https://arxiv.org/abs/2403.14570. Original paper copyright (c) 2024 Li Tuobang, licensed under
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5
+of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
+and proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
 See README.md.
 -/
 
@@ -40,13 +30,13 @@ import TauCeti.Probability.StochasticOrder
 
 This module formalizes the parametric distribution congruence criteria and concrete family analyses
 from the "Congruent Distribution" section of Li Tuobang, *Robust estimations from distribution
-structures: II. Central Moments* (`arXiv:2403.14570`), on canonical `TauCeti` and `PaperLib`
+structures: II. Central Moments* (`arXiv:2403.14570v4`), on canonical `TauCeti` and `PaperLib`
 probability-measure carriers:
 
 1. **Symmetry congruence, positive-definite location-scale congruence, and monotonicity**:
    paper-coordinate congruence and $U$-congruence of reflection-symmetric families
    (`symmetric_congruent_and_uCongruent_of_eventually`, `symmetric_congruent_and_uCongruent`),
-   paper-coordinate location-scale $\gamma$-congruence and $\gamma$-$U$-congruence for
+   paper-coordinate location-scale $\gamma$-congruence and $\gamma$-$U$-congruence (`0 ≤ γ`) for
    nonnegative-support base laws pushed forward along $x \mapsto \lambda x + \mu$
    (`posDef_locationScale_gammaCongruent`), and stochastic-antitonicity inheritance across
    $k$-tuple Hodges–Lehmann sample-mean laws (`quantile_symmKTupleMeanLaw_le`,
@@ -61,8 +51,8 @@ probability-measure carriers:
 3. **Pareto distribution**:
    exact negative interior shape derivative of `(paretoMeasure xm α).quantile p`
    (`hasDerivAt_quantile_paretoMeasure_shape`, `deriv_quantile_paretoMeasure_shape_neg`),
-   $\gamma$-congruence and $\gamma$-$U$-congruence in the shape parameter across all $k \ge 1$ and
-   $\varepsilon \in [0, 1 / (1 + \gamma)]$ (`isGammaCongruentAt_paretoMeasure_shape`,
+   $\gamma$-congruence and $\gamma$-$U$-congruence (`0 ≤ γ`) in the shape parameter across all
+   $k \ge 1$ and $\varepsilon \in [0, 1 / (1 + \gamma)]$ (`isGammaCongruentAt_paretoMeasure_shape`,
    `isGammaUCongruentAt_paretoMeasure_shape`), and heavy-tailed infinite-mean witnesses for
    $0 < \alpha_0 \le 1$ (`paretoMeasure_infinite_mean_and_gammaUCongruent`).
 4. **Generalized Gaussian distribution**:
@@ -104,7 +94,7 @@ probability-measure carriers:
 ## Source correspondence
 
 * `PNAS-template-main.tex`:
-  - `\label{cd}` (Section "Congruent Distribution", lines 240 and 248):
+  - Section "Congruent Distribution" (lines 240 and 248):
     `weibullMeasure_median`, `weibullMeasure_mean`, `weibullMeasure_one_median`,
     `weibullMeasure_one_mean`, `weibullMeasure_half_median`, `weibullMeasure_half_mean`,
     `weibullMeasure_median_lt_and_mean_gt`, `weibullMeasure_left_median_avg_density_lt`,
@@ -117,9 +107,9 @@ probability-measure carriers:
     `logNormalStdMeasure`, `hasDerivAt_quantileAverage_logNormalStdMeasure_scale`,
     `isCongruentAt_logNormalStdMeasure_scale`, `not_isGammaCongruentAt_logNormalStdMeasure_scale`,
     `isGammaCongruentAt_logNormalStdMeasure_scale_iff_of_Icc`.
-  - `\label{sscon}` (line 244):
+  - Theorem 0.4 (line 244):
     `symmetric_congruent_and_uCongruent_of_eventually`, `symmetric_congruent_and_uCongruent`.
-  - `\label{lcscon}` (line 246):
+  - Theorem 0.5 (line 246):
     `quantileAverage_map_mul_add_pos`, `quantileHLMean_map_mul_add_pos`,
     `isGammaCongruentAt_posDef_locationScale_loc`, `isGammaUCongruentAt_posDef_locationScale_loc`,
     `isGammaCongruentAt_posDef_locationScale_scale`,
@@ -127,9 +117,10 @@ probability-measure carriers:
 
 ## Formalization Notes
 
-* **Lognormal $\gamma$-congruence range in `\label{cd}` (line 248)**:
-  In the lognormal discussion of `\label{cd}`, the source text states that for $0 \le \gamma \le 1$
-  one has $\partial \mathrm{QA} / \partial \sigma > 0$ on $0 \le \varepsilon \le 1 / (1 + \gamma)$
+* **Lognormal $\gamma$-congruence range in Section "Congruent Distribution" (line 248)**:
+  In the lognormal discussion of Section "Congruent Distribution", the source text states that for
+  $0 \le \gamma \le 1$ one has $\partial \mathrm{QA} / \partial \sigma > 0$ on
+  $0 \le \varepsilon \le 1 / (1 + \gamma)$
   and concludes that the lognormal distribution is $\gamma$-congruent for $0 \le \gamma \le 1$. That
   argument implicitly assumes $2 (1 - \varepsilon) \le 1$ (i.e., $\varepsilon \le 1 / 2$) throughout
   $[0, 1 / (1 + \gamma)]$. At $\gamma = 1$, the breakdown interval is $[0, 1 / 2]$ and congruence in
@@ -143,7 +134,7 @@ probability-measure carriers:
   `isGammaCongruentAt_logNormalStdMeasure_scale_iff_of_Icc`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -231,57 +222,207 @@ theorem quantileHLMean_map_mul_add_pos {ν : Measure ℝ} [IsProbabilityMeasure 
       lam * quantileHLMean ν k ε γ + mu := by
   rw [map_mul_add_eq, quantileHLMean_map_affine_pos hk hlam hγ hε, add_comm]
 
+private lemma quantile_one_map_affine_pos_of_nonempty {μ : Measure ℝ} [IsProbabilityMeasure μ]
+    {a b : ℝ} (hb : 0 < b) (hne : {y : ℝ | 1 ≤ cdf μ y}.Nonempty) :
+    (μ.map fun x ↦ a + b * x).quantile 1 = a + b * μ.quantile 1 := by
+  rw [Measure.quantile_def, Measure.quantile_def]
+  have hset : {x : ℝ | 1 ≤ cdf (μ.map fun y ↦ a + b * y) x} =
+      (fun y ↦ a + b * y) '' {y : ℝ | 1 ≤ cdf μ y} := by
+    ext x
+    simp only [mem_ofPred_eq, TauCeti.Probability.cdf_map_affine_of_pos hb, mem_image]
+    refine ⟨fun hx ↦ ⟨(x - a) / b, hx, by field_simp; ring⟩, ?_⟩
+    rintro ⟨y, hy, rfl⟩
+    have : (a + b * y - a) / b = y := by field_simp; ring
+    rwa [this]
+  rw [hset]
+  obtain ⟨m₀, hm₀⟩ := Measure.bddBelow_setOf_le_cdf μ zero_lt_one
+  have hbdd : BddBelow ((fun y ↦ a + b * y) '' {y : ℝ | 1 ≤ cdf μ y}) := by
+    refine ⟨a + b * m₀, ?_⟩
+    rintro _ ⟨y, hy, rfl⟩
+    linarith [mul_le_mul_of_nonneg_left (hm₀ hy) hb.le]
+  refine le_antisymm ?_ ?_
+  · have hle : ∀ y ∈ {y : ℝ | 1 ≤ cdf μ y},
+        sInf ((fun z ↦ a + b * z) '' {z : ℝ | 1 ≤ cdf μ z}) ≤ a + b * y :=
+      fun y hy ↦ csInf_le hbdd ⟨y, hy, rfl⟩
+    have hle' : (sInf ((fun z ↦ a + b * z) '' {z : ℝ | 1 ≤ cdf μ z}) - a) / b ≤
+        sInf {y : ℝ | 1 ≤ cdf μ y} :=
+      le_csInf hne fun y hy ↦ (div_le_iff₀ hb).mpr (by linarith [hle y hy])
+    linarith [(div_le_iff₀ hb).mp hle', mul_comm b (sInf {y : ℝ | 1 ≤ cdf μ y})]
+  · refine le_csInf (hne.image _) ?_
+    rintro _ ⟨y, hy, rfl⟩
+    linarith [mul_le_mul_of_nonneg_left (csInf_le ⟨m₀, hm₀⟩ hy) hb.le]
+
+private lemma quantile_one_map_affine_pos_of_not_nonempty {μ : Measure ℝ} [IsProbabilityMeasure μ]
+    {a b : ℝ} (hb : 0 < b) (hne : ¬ {y : ℝ | 1 ≤ cdf μ y}.Nonempty) :
+    (μ.map fun x ↦ a + b * x).quantile 1 = 0 := by
+  apply quantile_one_of_cdf_lt_one
+  intro x
+  rw [TauCeti.Probability.cdf_map_affine_of_pos hb]
+  by_contra! hge
+  exact hne ⟨(x - a) / b, hge⟩
+
+private lemma quantileAverage_zero_gamma_map_affine_pos_of_mem_Ioo {μ : Measure ℝ}
+    [IsProbabilityMeasure μ] {a b ε : ℝ} (hb : 0 < b) (hε : ε ∈ Ioo 0 1) :
+    quantileAverage (μ.map fun x ↦ a + b * x) ε 0 = (a + b * μ.quantile (1 - ε)) / 2 := by
+  have h1ε : 1 - ε ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [hε.2], by linarith [hε.1]⟩
+  rw [quantileAverage_def, zero_mul, Measure.quantile_of_nonpos _ le_rfl, zero_add,
+    TauCeti.Probability.quantile_map_affine_pos hb h1ε.1 h1ε.2]
+
+private lemma deriv_nonneg_locationScale_shift_zero (ν : Measure ℝ) [IsProbabilityMeasure ν]
+    {s : ℝ} (hs : 0 < s) (m₀ : ℝ) :
+    ∀ ε ∈ Icc (0 : ℝ) (1 / (1 + 0)), ∀ d : ℝ,
+      HasDerivAt (fun m ↦ quantileAverage (ν.map (fun x ↦ m + s * x)) ε 0) d m₀ → 0 ≤ d := by
+  intro ε hε d hd
+  have hε_le1 : ε ≤ 1 := by simpa using hε.2
+  rcases eq_or_lt_of_le hε.1 with rfl | hε0
+  · by_cases hne : {y : ℝ | 1 ≤ cdf ν y}.Nonempty
+    · have hfun : (fun m ↦ quantileAverage (ν.map (fun x ↦ m + s * x)) 0 0) =
+          fun m ↦ (m + s * ν.quantile 1) / 2 := by
+        ext m
+        rw [quantileAverage_zero_left, quantile_one_map_affine_pos_of_nonempty hs hne]
+      rw [hfun] at hd
+      have hd₀ : HasDerivAt (fun m ↦ (m + s * ν.quantile 1) / 2) (1 / 2) m₀ :=
+        ((hasDerivAt_id m₀).add_const (s * ν.quantile 1)).div_const 2
+      have heq := hd.unique hd₀
+      linarith
+    · have hfun : (fun m ↦ quantileAverage (ν.map (fun x ↦ m + s * x)) 0 0) = fun _ ↦ 0 := by
+        ext m
+        rw [quantileAverage_zero_left, quantile_one_map_affine_pos_of_not_nonempty hs hne,
+          zero_div]
+      rw [hfun] at hd
+      exact hd.unique (hasDerivAt_const m₀ 0) ▸ le_rfl
+  · rcases eq_or_lt_of_le hε_le1 with rfl | hε1
+    · have hfun : (fun m ↦ quantileAverage (ν.map (fun x ↦ m + s * x)) 1 0) = fun _ ↦ 0 := by
+        ext m
+        simp [quantileAverage_def]
+      rw [hfun] at hd
+      exact hd.unique (hasDerivAt_const m₀ 0) ▸ le_rfl
+    · have hfun : (fun m ↦ quantileAverage (ν.map (fun x ↦ m + s * x)) ε 0) =
+          fun m ↦ (m + s * ν.quantile (1 - ε)) / 2 :=
+        funext fun m ↦ quantileAverage_zero_gamma_map_affine_pos_of_mem_Ioo hs ⟨hε0, hε1⟩
+      rw [hfun] at hd
+      have hd₀ : HasDerivAt (fun m ↦ (m + s * ν.quantile (1 - ε)) / 2) (1 / 2) m₀ :=
+        ((hasDerivAt_id m₀).add_const (s * ν.quantile (1 - ε))).div_const 2
+      have heq := hd.unique hd₀
+      linarith
+
+private lemma deriv_nonneg_locationScale_scale_zero {ν : Measure ℝ} [IsProbabilityMeasure ν]
+    (hν : ν (Iio 0) = 0) (m : ℝ) {s₀ : ℝ} (hs₀ : 0 < s₀) :
+    ∀ ε ∈ Icc (0 : ℝ) (1 / (1 + 0)), ∀ d : ℝ,
+      HasDerivAt (fun s ↦ quantileAverage (ν.map (fun x ↦ m + s * x)) ε 0) d s₀ → 0 ≤ d := by
+  intro ε hε d hd
+  have hnhds : Ioi (0 : ℝ) ∈ 𝓝 s₀ := Ioi_mem_nhds hs₀
+  have hε_le1 : ε ≤ 1 := by simpa using hε.2
+  rcases eq_or_lt_of_le hε.1 with rfl | hε0
+  · by_cases hne : {y : ℝ | 1 ≤ cdf ν y}.Nonempty
+    · have hev : (fun s ↦ quantileAverage (ν.map (fun x ↦ m + s * x)) 0 0) =ᶠ[𝓝 s₀]
+          fun s ↦ (m + ν.quantile 1 * s) / 2 := by
+        filter_upwards [hnhds] with s hs
+        rw [quantileAverage_zero_left, quantile_one_map_affine_pos_of_nonempty hs hne, mul_comm]
+      have hd₀ : HasDerivAt (fun s ↦ (m + ν.quantile 1 * s) / 2) (ν.quantile 1 / 2) s₀ := by
+        simpa [mul_one] using
+          (((hasDerivAt_id s₀).const_mul (ν.quantile 1)).const_add m).div_const 2
+      have heq := (hd.congr_of_eventuallyEq hev.symm).unique hd₀
+      have hq_nonneg := quantile_nonneg_of_measure_Iio_zero hν 1
+      linarith
+    · have hev : (fun s ↦ quantileAverage (ν.map (fun x ↦ m + s * x)) 0 0) =ᶠ[𝓝 s₀]
+          fun _ ↦ 0 := by
+        filter_upwards [hnhds] with s hs
+        rw [quantileAverage_zero_left, quantile_one_map_affine_pos_of_not_nonempty hs hne,
+          zero_div]
+      exact (hd.congr_of_eventuallyEq hev.symm).unique (hasDerivAt_const s₀ 0) ▸ le_rfl
+  · rcases eq_or_lt_of_le hε_le1 with rfl | hε1
+    · have hfun : (fun s ↦ quantileAverage (ν.map (fun x ↦ m + s * x)) 1 0) = fun _ ↦ 0 := by
+        ext s
+        simp [quantileAverage_def]
+      rw [hfun] at hd
+      exact hd.unique (hasDerivAt_const s₀ 0) ▸ le_rfl
+    · have hev : (fun s ↦ quantileAverage (ν.map (fun x ↦ m + s * x)) ε 0) =ᶠ[𝓝 s₀]
+          fun s ↦ (m + ν.quantile (1 - ε) * s) / 2 := by
+        filter_upwards [hnhds] with s hs
+        rw [quantileAverage_zero_gamma_map_affine_pos_of_mem_Ioo hs ⟨hε0, hε1⟩, mul_comm]
+      have hd₀ : HasDerivAt (fun s ↦ (m + ν.quantile (1 - ε) * s) / 2)
+          (ν.quantile (1 - ε) / 2) s₀ := by
+        simpa [mul_one] using
+          (((hasDerivAt_id s₀).const_mul (ν.quantile (1 - ε))).const_add m).div_const 2
+      have heq := (hd.congr_of_eventuallyEq hev.symm).unique hd₀
+      have hq_nonneg := quantile_nonneg_of_measure_Iio_zero hν (1 - ε)
+      linarith
+
 /-- **Location $\gamma$-congruence in `x ↦ lam₀ * x + mu` coordinates.** For any Borel probability
-measure `ν`, `0 < lam₀`, and `0 < γ`, the location family `mu ↦ ν.map (fun x ↦ lam₀ * x + mu)` is
+measure `ν`, `0 < lam₀`, and `0 ≤ γ`, the location family `mu ↦ ν.map (fun x ↦ lam₀ * x + mu)` is
 $\gamma$-congruent at every `mu₀ : ℝ`. -/
 theorem isGammaCongruentAt_posDef_locationScale_loc (ν : Measure ℝ) [IsProbabilityMeasure ν]
-    {lam₀ γ : ℝ} (hlam₀ : 0 < lam₀) (hγ : 0 < γ) (mu₀ : ℝ) :
+    {lam₀ γ : ℝ} (hlam₀ : 0 < lam₀) (hγ : 0 ≤ γ) (mu₀ : ℝ) :
     IsGammaCongruentAt (fun mu ↦ ν.map (fun x ↦ lam₀ * x + mu)) mu₀ γ := by
   simp_rw [map_mul_add_eq]
-  exact isGammaCongruentAt_locationScale_shift ν hlam₀ hγ mu₀
+  rcases eq_or_lt_of_le hγ with rfl | hγ0
+  · rw [isGammaCongruentAt_iff, hasConstantDerivSignOn_iff]
+    exact Or.inl (deriv_nonneg_locationScale_shift_zero ν hlam₀ mu₀)
+  · exact isGammaCongruentAt_locationScale_shift ν hlam₀ hγ0 mu₀
 
 /-- **Location $\gamma$-$U$-congruence in `x ↦ lam₀ * x + mu` coordinates.** For any Borel
-probability measure `ν`, `0 < lam₀`, and `0 < γ`, the location family
+probability measure `ν`, `0 < lam₀`, and `0 ≤ γ`, the location family
 `mu ↦ ν.map (fun x ↦ lam₀ * x + mu)` is $\gamma$-$U$-congruent at every `mu₀ : ℝ`. -/
 theorem isGammaUCongruentAt_posDef_locationScale_loc (ν : Measure ℝ) [IsProbabilityMeasure ν]
-    {lam₀ γ : ℝ} (hlam₀ : 0 < lam₀) (hγ : 0 < γ) (mu₀ : ℝ) :
+    {lam₀ γ : ℝ} (hlam₀ : 0 < lam₀) (hγ : 0 ≤ γ) (mu₀ : ℝ) :
     IsGammaUCongruentAt (fun mu ↦ ν.map (fun x ↦ lam₀ * x + mu)) mu₀ γ := by
   simp_rw [map_mul_add_eq]
-  exact isGammaUCongruentAt_locationScale_shift ν hlam₀ hγ mu₀
+  rcases eq_or_lt_of_le hγ with rfl | hγ0
+  · rw [isGammaUCongruentAt_iff]
+    refine Or.inl fun k hk ε hε d hd ↦ ?_
+    have hfun : (fun mu ↦ quantileHLMean (ν.map (fun x ↦ mu + lam₀ * x)) k ε 0) =
+        fun mu ↦ quantileAverage ((symmKTupleMeanLaw ν k).map (fun x ↦ mu + lam₀ * x)) ε 0 :=
+      funext fun mu ↦ by rw [quantileHLMean_def, symmKTupleMeanLaw_map_affine hk]
+    rw [hfun] at hd
+    exact deriv_nonneg_locationScale_shift_zero (symmKTupleMeanLaw ν k) hlam₀ mu₀ ε hε d hd
+  · exact isGammaUCongruentAt_locationScale_shift ν hlam₀ hγ0 mu₀
 
 /-- **Positive-definite scale $\gamma$-congruence in `x ↦ lam * x + mu₀` coordinates.** For any
-Borel probability measure `ν` with `ν (Iio 0) = 0`, `mu₀ : ℝ`, `0 < lam₀`, and `0 < γ`, the scale
+Borel probability measure `ν` with `ν (Iio 0) = 0`, `mu₀ : ℝ`, `0 < lam₀`, and `0 ≤ γ`, the scale
 family `lam ↦ ν.map (fun x ↦ lam * x + mu₀)` is $\gamma$-congruent at `lam₀`. -/
 theorem isGammaCongruentAt_posDef_locationScale_scale {ν : Measure ℝ} [IsProbabilityMeasure ν]
-    (hν : ν (Iio 0) = 0) (mu₀ : ℝ) {lam₀ γ : ℝ} (hlam₀ : 0 < lam₀) (hγ : 0 < γ) :
+    (hν : ν (Iio 0) = 0) (mu₀ : ℝ) {lam₀ γ : ℝ} (hlam₀ : 0 < lam₀) (hγ : 0 ≤ γ) :
     IsGammaCongruentAt (fun lam ↦ ν.map (fun x ↦ lam * x + mu₀)) lam₀ γ := by
   simp_rw [map_mul_add_eq]
-  exact isGammaCongruentAt_locationScale_scale hν mu₀ hlam₀ hγ
+  rcases eq_or_lt_of_le hγ with rfl | hγ0
+  · rw [isGammaCongruentAt_iff, hasConstantDerivSignOn_iff]
+    exact Or.inl (deriv_nonneg_locationScale_scale_zero hν mu₀ hlam₀)
+  · exact isGammaCongruentAt_locationScale_scale hν mu₀ hlam₀ hγ0
 
 /-- **Positive-definite scale $\gamma$-$U$-congruence in `x ↦ lam * x + mu₀` coordinates.** For any
-Borel probability measure `ν` with `ν (Iio 0) = 0`, `mu₀ : ℝ`, `0 < lam₀`, and `0 < γ`, the scale
+Borel probability measure `ν` with `ν (Iio 0) = 0`, `mu₀ : ℝ`, `0 < lam₀`, and `0 ≤ γ`, the scale
 family `lam ↦ ν.map (fun x ↦ lam * x + mu₀)` is $\gamma$-$U$-congruent at `lam₀`. -/
 theorem isGammaUCongruentAt_posDef_locationScale_scale {ν : Measure ℝ} [IsProbabilityMeasure ν]
-    (hν : ν (Iio 0) = 0) (mu₀ : ℝ) {lam₀ γ : ℝ} (hlam₀ : 0 < lam₀) (hγ : 0 < γ) :
+    (hν : ν (Iio 0) = 0) (mu₀ : ℝ) {lam₀ γ : ℝ} (hlam₀ : 0 < lam₀) (hγ : 0 ≤ γ) :
     IsGammaUCongruentAt (fun lam ↦ ν.map (fun x ↦ lam * x + mu₀)) lam₀ γ := by
   simp_rw [map_mul_add_eq]
-  exact isGammaUCongruentAt_locationScale_scale hν mu₀ hlam₀ hγ
+  rcases eq_or_lt_of_le hγ with rfl | hγ0
+  · rw [isGammaUCongruentAt_iff]
+    refine Or.inl fun k hk ε hε d hd ↦ ?_
+    have hfun : (fun lam ↦ quantileHLMean (ν.map (fun x ↦ mu₀ + lam * x)) k ε 0) =
+        fun lam ↦ quantileAverage ((symmKTupleMeanLaw ν k).map (fun x ↦ mu₀ + lam * x)) ε 0 :=
+      funext fun lam ↦ by rw [quantileHLMean_def, symmKTupleMeanLaw_map_affine hk]
+    rw [hfun] at hd
+    exact deriv_nonneg_locationScale_scale_zero (symmKTupleMeanLaw_measure_Iio_zero hν k) mu₀
+      hlam₀ ε hε d hd
+  · exact isGammaUCongruentAt_locationScale_scale hν mu₀ hlam₀ hγ0
 
 /-- **Positive-definite location-scale $\gamma$-congruence and $\gamma$-$U$-congruence.** For any
-Borel probability measure `ν` supported on `[0, ∞)` (`ν (Iio 0) = 0`), `0 < γ`, `0 < lam₀`, and
+Borel probability measure `ν` supported on `[0, ∞)` (`ν (Iio 0) = 0`), `0 ≤ γ`, `0 < lam₀`, and
 `mu₀ : ℝ`, the location-scale family `ν.map (fun x ↦ lam * x + mu)` satisfies affine quantile
-equivariance on `(0, 1 / (1 + γ)]` and is both $\gamma$-congruent and $\gamma$-$U$-congruent in
-location `mu` at `mu₀` and in scale `lam` at `lam₀`. -/
+equivariance on `(0, 1 / (1 + γ)]` (whenever `0 < γ`) and is both $\gamma$-congruent and
+$\gamma$-$U$-congruent in location `mu` at `mu₀` and in scale `lam` at `lam₀`. -/
 theorem posDef_locationScale_gammaCongruent {ν : Measure ℝ} [IsProbabilityMeasure ν]
-    (hν : ν (Iio 0) = 0) {γ lam₀ : ℝ} (hγ : 0 < γ) (hlam₀ : 0 < lam₀) (mu₀ : ℝ) :
-    (∀ ε ∈ Ioc 0 (1 / (1 + γ)),
+    (hν : ν (Iio 0) = 0) {γ lam₀ : ℝ} (hγ : 0 ≤ γ) (hlam₀ : 0 < lam₀) (mu₀ : ℝ) :
+    (0 < γ → ∀ ε ∈ Ioc 0 (1 / (1 + γ)),
         quantileAverage (ν.map fun x ↦ lam₀ * x + mu₀) ε γ =
           lam₀ * quantileAverage ν ε γ + mu₀) ∧
       IsGammaCongruentAt (fun mu ↦ ν.map (fun x ↦ lam₀ * x + mu)) mu₀ γ ∧
       IsGammaUCongruentAt (fun mu ↦ ν.map (fun x ↦ lam₀ * x + mu)) mu₀ γ ∧
       IsGammaCongruentAt (fun lam ↦ ν.map (fun x ↦ lam * x + mu₀)) lam₀ γ ∧
       IsGammaUCongruentAt (fun lam ↦ ν.map (fun x ↦ lam * x + mu₀)) lam₀ γ :=
-  ⟨fun _ hε ↦ quantileAverage_map_mul_add_pos hlam₀ hγ hε,
+  ⟨fun hγ0 _ hε ↦ quantileAverage_map_mul_add_pos hlam₀ hγ0 hε,
     isGammaCongruentAt_posDef_locationScale_loc ν hlam₀ hγ mu₀,
     isGammaUCongruentAt_posDef_locationScale_loc ν hlam₀ hγ mu₀,
     isGammaCongruentAt_posDef_locationScale_scale hν mu₀ hlam₀ hγ,
@@ -414,10 +555,10 @@ private lemma hasDerivAt_nonpos_of_antitoneOn {g : ℝ → ℝ} {s : Set ℝ} {�
 /-- **Stochastic-antitonicity criterion for $\gamma$-$U$-congruence.** If on a neighborhood
 `s ∈ 𝓝 α₀` each `fam α` is a Borel probability measure with `cdf (fam α) x < 1` everywhere and
 interior quantiles `(fam α).quantile u` (`u ∈ (0, 1)`) are antitone in `α ∈ s`, then `fam` is
-$\gamma$-$U$-congruent at `α₀` for every `0 < γ` (with nonpositive derivatives across all `k ≥ 1`
+$\gamma$-$U$-congruent at `α₀` for every `0 ≤ γ` (with nonpositive derivatives across all `k ≥ 1`
 and `ε ∈ [0, 1 / (1 + γ)]`). -/
 theorem isGammaUCongruentAt_of_quantile_antitoneOn {fam : ℝ → Measure ℝ} {s : Set ℝ}
-    {α₀ γ : ℝ} (hs : s ∈ 𝓝 α₀) (hγ : 0 < γ)
+    {α₀ γ : ℝ} (hs : s ∈ 𝓝 α₀) (hγ : 0 ≤ γ)
     (hprob : ∀ α ∈ s, IsProbabilityMeasure (fam α))
     (htop : ∀ α ∈ s, ∀ x, cdf (fam α) x < 1)
     (hanti : ∀ α₁ ∈ s, ∀ α₂ ∈ s, α₁ ≤ α₂ →
@@ -432,7 +573,17 @@ theorem isGammaUCongruentAt_of_quantile_antitoneOn {fam : ℝ → Measure ℝ} {
   · rw [quantileHLMean_def, quantileHLMean_def,
       quantileAverage_zero_left_of_cdf_lt_one (cdf_symmKTupleMeanLaw_lt_one hk (htop α₂ hα₂)),
       quantileAverage_zero_left_of_cdf_lt_one (cdf_symmKTupleMeanLaw_lt_one hk (htop α₁ hα₁))]
-  · exact quantileHLMean_le_of_quantile_le (hanti α₁ hα₁ α₂ hα₂ hle) k hγ ⟨hε0, hε.2⟩
+  · rcases eq_or_lt_of_le hγ with rfl | hγ0
+    · have hε_le1 : ε ≤ 1 := by simpa using hε.2
+      rcases eq_or_lt_of_le hε_le1 with rfl | hε1
+      · simp [quantileHLMean_def, quantileAverage_def]
+      · rw [quantileHLMean_def, quantileHLMean_def, quantileAverage_def, quantileAverage_def,
+          zero_mul, Measure.quantile_of_nonpos _ le_rfl, Measure.quantile_of_nonpos _ le_rfl,
+          zero_add, zero_add]
+        exact div_le_div_of_nonneg_right
+          (quantile_symmKTupleMeanLaw_le (hanti α₁ hα₁ α₂ hα₂ hle) k ⟨by linarith, by linarith⟩)
+          zero_le_two
+    · exact quantileHLMean_le_of_quantile_le (hanti α₁ hα₁ α₂ hα₂ hle) k hγ0 ⟨hε0, hε.2⟩
 
 end GeneralCriteria
 
@@ -763,10 +914,10 @@ theorem hasDerivAt_quantileAverage_paretoMeasure_shape {xm α₀ ε γ : ℝ} (h
   exact ⟨hd_qa, by linarith⟩
 
 /-- **Pareto $\gamma$-$U$-congruence in shape `α`.** For every threshold `0 < xm`, shape `0 < α₀`,
-and asymmetry weight `0 < γ`, the Pareto family `α ↦ paretoMeasure xm α` is $\gamma$-$U$-congruent
+and asymmetry weight `0 ≤ γ`, the Pareto family `α ↦ paretoMeasure xm α` is $\gamma$-$U$-congruent
 at `α₀`. -/
 theorem isGammaUCongruentAt_paretoMeasure_shape {xm α₀ γ : ℝ} (hxm : 0 < xm) (hα₀ : 0 < α₀)
-    (hγ : 0 < γ) :
+    (hγ : 0 ≤ γ) :
     IsGammaUCongruentAt (fun α ↦ paretoMeasure xm α) α₀ γ := by
   refine isGammaUCongruentAt_of_quantile_antitoneOn (Ioi_mem_nhds hα₀) hγ
     (fun α hα ↦ isProbabilityMeasure_paretoMeasure hxm hα)
@@ -782,10 +933,10 @@ theorem isGammaUCongruentAt_paretoMeasure_shape {xm α₀ γ : ℝ} (hxm : 0 < x
   exact mul_le_mul_of_nonneg_left
     (Real.rpow_le_rpow_of_exponent_ge (sub_pos.mpr hu.2) (by linarith [hu.1]) hexp_le) hxm.le
 
-/-- **Pareto $\gamma$-congruence in shape `α`.** For every `0 < xm`, `0 < α₀`, and `0 < γ`, the
+/-- **Pareto $\gamma$-congruence in shape `α`.** For every `0 < xm`, `0 < α₀`, and `0 ≤ γ`, the
 Pareto family `α ↦ paretoMeasure xm α` is $\gamma$-congruent at `α₀`. -/
 theorem isGammaCongruentAt_paretoMeasure_shape {xm α₀ γ : ℝ} (hxm : 0 < xm) (hα₀ : 0 < α₀)
-    (hγ : 0 < γ) :
+    (hγ : 0 ≤ γ) :
     IsGammaCongruentAt (fun α ↦ paretoMeasure xm α) α₀ γ := by
   let fam' : ℝ → Measure ℝ := fun α ↦ paretoMeasure xm (max α (α₀ / 2))
   have _ : ∀ α, IsProbabilityMeasure (fam' α) := fun α ↦
@@ -798,11 +949,11 @@ theorem isGammaCongruentAt_paretoMeasure_shape {xm α₀ γ : ℝ} (hxm : 0 < xm
     hev).isGammaCongruentAt).congr_nhds hev.symm
 
 /-- **Infinite-mean heavy-tailed Pareto laws remain $\gamma$-congruent and $\gamma$-$U$-congruent.**
-For `0 < xm`, `0 < α₀ ≤ 1`, and `0 < γ`, `paretoMeasure xm α₀` has no finite first moment while the
+For `0 < xm`, `0 < α₀ ≤ 1`, and `0 ≤ γ`, `paretoMeasure xm α₀` has no finite first moment while the
 shape family `α ↦ paretoMeasure xm α` is both $\gamma$-congruent and $\gamma$-$U$-congruent at
 `α₀`. -/
 theorem paretoMeasure_infinite_mean_and_gammaUCongruent {xm α₀ γ : ℝ} (hxm : 0 < xm)
-    (hα₀ : 0 < α₀) (hα₀_le : α₀ ≤ 1) (hγ : 0 < γ) :
+    (hα₀ : 0 < α₀) (hα₀_le : α₀ ≤ 1) (hγ : 0 ≤ γ) :
     ¬ Integrable id (paretoMeasure xm α₀) ∧
       IsGammaCongruentAt (fun α ↦ paretoMeasure xm α) α₀ γ ∧
       IsGammaUCongruentAt (fun α ↦ paretoMeasure xm α) α₀ γ :=
@@ -905,7 +1056,7 @@ def logNormalStdMeasure (μ σ : ℝ) : Measure ℝ :=
 
 /-- Definitional unfolding of `ProbabilityTheory.logNormalStdMeasure`. -/
 theorem logNormalStdMeasure_def (μ σ : ℝ) :
-    logNormalStdMeasure μ σ = TauCeti.Probability.logNormalMeasure μ (σ ^ 2).toNNReal := (rfl)
+    logNormalStdMeasure μ σ = TauCeti.Probability.logNormalMeasure μ (σ ^ 2).toNNReal := by rfl
 
 /-- Presentation of `ProbabilityTheory.logNormalStdMeasure` using `⟨σ ^ 2, sq_nonneg σ⟩`. -/
 theorem logNormalStdMeasure_eq_mk (μ σ : ℝ) :
@@ -915,7 +1066,7 @@ theorem logNormalStdMeasure_eq_mk (μ σ : ℝ) :
   rfl
 
 /-- Every `logNormalStdMeasure μ σ` is a Borel probability measure. -/
-instance isProbabilityMeasure_logNormalStdMeasure (μ σ : ℝ) :
+scoped instance isProbabilityMeasure_logNormalStdMeasure (μ σ : ℝ) :
     IsProbabilityMeasure (logNormalStdMeasure μ σ) :=
   TauCeti.Probability.isProbabilityMeasure_logNormalMeasure μ (σ ^ 2).toNNReal
 

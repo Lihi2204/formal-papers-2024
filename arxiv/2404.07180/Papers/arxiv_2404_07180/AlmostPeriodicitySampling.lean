@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luka Milićević, "Good bounds for sets
-   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v1. Original paper
+   lacking skew corners", arXiv:2404.07180, https://arxiv.org/abs/2404.07180v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.MeanInequalities
 # Croot–Sisask Moment Bounds and Smooth Almost-Periodicity Sampling on Bohr Sets
 
 This module develops the discrete Fourier preliminaries and Croot–Sisask sampling infrastructure
-for Luka Milićević's paper *Good bounds for sets lacking skew corners* (`arXiv:2404.07180v1`) in
+for Luka Milićević's paper *Good bounds for sets lacking skew corners* (`arXiv:2404.07180v2`) in
 Lean with standard axioms:
 
 1. **Character equivalence and elementary analytical bounds**: identification `freqCharEquiv`

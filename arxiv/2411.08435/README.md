@@ -1,5 +1,7 @@
 # Dynamic Programming–Compatible Uncertainty Sets in Robust Markov Decision Processes
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Julien Grand-Clément, Nian Si, and Shengbo Wang, *Dynamic Programming–Compatible Uncertainty Sets in Robust Markov Decision Processes* (`arXiv:2411.08435`, `moor_arxiv.tex`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` and zero external axiomatized theorems.
 
 ## Formalization Notes
@@ -43,7 +45,7 @@ All items below are verified in Lean 4 strictly under standard Lean axioms (`pro
 - **Title**: *Dynamic Programming–Compatible Uncertainty Sets in Robust Markov Decision Processes*
 - **Author(s)**: Julien Grand-Clément, Nian Si, Shengbo Wang
 - **Copyright**: Copyright © 2026 Julien Grand-Clément, Nian Si, Shengbo Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.08435 (`arXiv:2411.08435`); DOI: https://doi.org/10.1287/moor.2024.0760; Mathematics of Operations Research
+- **Source**: https://arxiv.org/abs/2411.08435 (`arXiv:2411.08435v2`); DOI: https://doi.org/10.1287/moor.2024.0760; Mathematics of Operations Research
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

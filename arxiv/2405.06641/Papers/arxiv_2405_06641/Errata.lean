@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Srivathsa Acharya, P. Vijay Kumar, and
 Viveck R. Cadambe, "On Existence of Latency Optimal Uncoded Storage Schemes in Geo-Distributed
-Data Storage Systems", arXiv:2405.06641 (v1), https://arxiv.org/abs/2405.06641v1. Original paper
+Data Storage Systems", arXiv:2405.06641 (v2), https://arxiv.org/abs/2405.06641v2. Original paper
 copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,7 +25,7 @@ import TauCeti.InformationTheory.Coding.GeneratorParityCheck
 Machine-checked witnesses (under standard Lean axioms on the canonical carriers of this
 formalization) for the four repairable typographical and algebraic discrepancies present in
 the compiled LaTeX source `LatencyOptimalUncodedStorageArXiv.tex`
-(`arXiv:2405.06641v1`). Each discrepancy is documented in `Papers/arxiv_2405_06641/README.md`
+(`arXiv:2405.06641v2`). Each discrepancy is documented in `Papers/arxiv_2405_06641/README.md`
 (`## Formalization Notes`) and repaired in the corresponding main modules.
 
 ## Main declarations

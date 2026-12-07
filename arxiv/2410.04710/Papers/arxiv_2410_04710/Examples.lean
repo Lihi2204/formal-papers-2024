@@ -1,8 +1,12 @@
+/-
+Copyright (c) 2026 The Formal Papers contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nguyen Van Tuyen, Liguo Jiao, Vu Hong Quan,
    Duong Thi Viet An, "Approximate optimality conditions and sensitivity analysis in nearly
-   convex optimization", arXiv:2410.04710, https://arxiv.org/abs/2410.04710. Original paper
+   convex optimization", arXiv:2410.04710v1, https://arxiv.org/abs/2410.04710. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,10 +19,10 @@ public import Papers.arxiv_2410_04710.Calculus
 import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 
 /-!
-# Worked Examples in Nearly Convex Optimization (`arXiv:2410.04710`)
+# Worked Examples in Nearly Convex Optimization (`arXiv:2410.04710v1`)
 
 This module formalizes the six illustrative examples from Tuyen, Jiao, Quan, and An
-(`arXiv:2410.04710`):
+(`arXiv:2410.04710v1`):
 
 * **Example 2.1** (`ex21Phi`, lines 150–172): near convexity of $\varphi(x) = -\sqrt{x}$ on
   $[0, 1)$ with $\varphi(1) = 1$, emptiness of $\partial \varphi(0)$, and the exact
@@ -42,9 +46,9 @@ This module formalizes the six illustrative examples from Tuyen, Jiao, Quan, and
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2410.04710`):
+Read against `main.tex` (`arXiv:2410.04710v1`):
 
-* Example 2.1 (`\label{ex1}`, lines 150–172): `ex21Phi`, `isNearlyConvexFn_ex21Phi`,
+* Example 2.1 (lines 150–172): `ex21Phi`, `isNearlyConvexFn_ex21Phi`,
   `subdifferential_ex21Phi_zero`, `epsSubdifferential_ex21Phi_zero_small`,
   `epsSubdifferential_ex21Phi_zero_large`.
 * Example 2.2 (lines 359–391): `ex22Phi₂`, `isNearlyConvexFn_ex22Phi₂`,
@@ -65,7 +69,7 @@ Read against `main.tex` (`arXiv:2410.04710`):
 
 ## Formalization notes
 
-Several example formulas in `arXiv:2410.04710` omit domain-boundary saturation or $\varepsilon$
+Several example formulas in `arXiv:2410.04710v1` omit domain-boundary saturation or $\varepsilon$
 shifts when $\varepsilon > 0$:
 1. In Example 2.1, $\partial_\varepsilon \varphi(0) = (-\infty, -1/(4\varepsilon)]$ holds for
    $0 < \varepsilon \le 1/2$, while for $\varepsilon > 1/2$ the boundary $x \to 1^-$ binds and

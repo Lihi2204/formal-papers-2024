@@ -1,5 +1,7 @@
 # Sound Conflict Analysis for Timed Contract Automata (`arXiv:2410.12585`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shaun Azzopardi and Gordon J. Pace, *Sound Conflict Analysis for Timed Contract Automata* (`arXiv:2410.12585v1`). All definitions, lemmas, theorems, corollaries, and the Section 6 case study are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with one clarified alphabet repair documented in `## Formalization Notes`.
 
 ## Source & Attribution

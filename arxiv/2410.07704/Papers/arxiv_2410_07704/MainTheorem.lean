@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Sucker, Peter Ochs, "A
-   Generalization Result for Convergence in Learning-to-Optimize", arXiv:2410.07704 (v1),
-   https://arxiv.org/abs/2410.07704v1. Original paper copyright (c) 2024 the author(s), licensed
+   Generalization Result for Convergence in Learning-to-Optimize", arXiv:2410.07704 (v2),
+   https://arxiv.org/abs/2410.07704v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.Topology.Instances.EReal.Lemmas
 # Main Generalization Theorem for Convergence in Learning-to-Optimize
 
 Completes the main theoretical pipeline of Section 7.2 of Michael Sucker and Peter Ochs,
-*"A Generalization Result for Convergence in Learning-to-Optimize"* (`arXiv:2410.07704v1`),
+*"A Generalization Result for Convergence in Learning-to-Optimize"* (`arXiv:2410.07704v2`),
 under standard Lean axioms:
 
 1. **Set inclusion (`Cor:inclusion_of_sets`, `theory.tex:66-80`)**:

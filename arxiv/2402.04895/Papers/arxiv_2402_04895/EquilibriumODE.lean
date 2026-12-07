@@ -20,18 +20,18 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Comp
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
 /-!
-# Equilibrium HJB Ordinary Differential Equation Well-Posedness (`Theorem 4.5`, `\label{M-HJB}`)
+# Equilibrium HJB Ordinary Differential Equation Well-Posedness (`Theorem 4.5`, eq. (4.11))
 
 This module formalizes the coupled nonlinear backward ordinary differential equation
-`\label{M-HJB}` and Appendix C of Hanxiao Wang and Chao Zhou, *Dynamic Coalition Portfolio
+eq. (4.11) and Appendix C of Hanxiao Wang and Chao Zhou, *Dynamic Coalition Portfolio
 Selection with Recursive Utility* (`arXiv:2402.04895v1`):
 
-1. **Equilibrium ODE and assumption `(A1)` (`\label{M-HJB}`, `\label{C}`, `\label{Assum-HJB}`,
-   `\label{Assum-HJB'}`)**:
+1. **Equilibrium ODE and assumption `(A1)` (eq. (4.11), eq. (4.10), eq. (4.12),
+   eq. (4.13))**:
    definitions of `equilibriumBaseRate`, `equilibriumConsPolicy`, `equilibriumOdeRhs`,
    `IsEquilibriumOdeSol`, `SatisfiesAssumptionA1`, and the sharp lower-bound threshold
    `SatisfiesSharpA1`.
-2. **Monotonicity in subjective discount rates (`Appendix C, Step 1`, `\label{Proof-WP1}`)**:
+2. **Monotonicity in subjective discount rates (Appendix C, Step 1, eq. (6.12))**:
    `equilibriumOde_antitone_rho` proves $\rho_i \le \rho_j \implies \theta_j(t) \le \theta_i(t)$
    on $[t_0, T]$, and `equilibriumOde_strict_antitone_rho` proves strict inequality
    $\theta_j(t) < \theta_i(t)$ for $t < T$ when $\rho_i < \rho_j$.
@@ -39,10 +39,10 @@ Selection with Recursive Utility* (`arXiv:2402.04895v1`):
    `equilibriumOde_apriori_bounds` establishes uniform constants $0 < \delta_0 \le \theta_i(t)
    \le \kappa_0$ independent of the initial time $t_0 \in [0, T]$ for all parameter regimes
    (`0 < N`), together with the sharp bound $\theta_i(t) \ge 1$ under `SatisfiesSharpA1`.
-4. **Global existence and uniqueness (`Theorem 4.5`, `\label{thm:well-posedness}`)**:
+4. **Global existence and uniqueness (`Theorem 4.5`)**:
    via Lipschitz box truncation (`clampBox`), `ODE.IsCaratheodoryLipschitzOn.backwardSol`, and an
    exit-time barrier argument, `equilibrium_ode_well_posedness_general` and
-   `equilibrium_ode_well_posedness` prove that `\label{M-HJB}` admits a unique positive solution
+   `equilibrium_ode_well_posedness` prove that eq. (4.11) admits a unique positive solution
    on $[0, T]$.
 
 ## Main declarations
@@ -64,16 +64,16 @@ Selection with Recursive Utility* (`arXiv:2402.04895v1`):
 
 * `ES-SP-arxiv.tex` (`arXiv:2402.04895v1`, Section 4.2 and
   Appendix C):
-  * `\label{C}`, `\label{M-HJB}`: `equilibriumConsPolicy`, `equilibriumOdeRhs`,
+  * eq. (4.10), eq. (4.11): `equilibriumConsPolicy`, `equilibriumOdeRhs`,
     `IsEquilibriumOdeSol`.
-  * `(A1)`, `\label{Assum-HJB}`, `\label{Assum-HJB'}`: `SatisfiesAssumptionA1`,
+  * `(A1)`, eq. (4.12), eq. (4.13): `SatisfiesAssumptionA1`,
     `SatisfiesSharpA1`.
-  * `Theorem 4.5` (`\label{thm:well-posedness}`), Appendix C:
+  * `Theorem 4.5`, Appendix C:
     `equilibriumOde_antitone_rho`, `equilibriumOde_apriori_bounds`,
     `equilibrium_ode_well_posedness_general`, `equilibrium_ode_well_posedness`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -82,16 +82,18 @@ open scoped NNReal ENNReal Topology
 
 namespace Papers.arxiv_2402_04895
 
-/-! ### 1. Equilibrium ODE (`\label{M-HJB}`) and Assumption `(A1)` -/
+/-! ### 1. Equilibrium ODE (eq. (4.11)) and Assumption `(A1)` -/
 
 /-- Agent `i`'s effective linear return rate
-`r_i = ν + (μ - ν)^2 / (2 γ σ^2) - ρ_i / α` appearing in the equilibrium ODE `\label{M-HJB}`. -/
-def equilibriumBaseRate {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N) (i : Fin N) : ℝ :=
+`r_i = ν + (μ - ν)^2 / (2 γ σ^2) - ρ_i / α` appearing in the equilibrium ODE eq. (4.11). -/
+@[expose, nolint defsWithUnderscore] def equilibriumBaseRate {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (i : Fin N) : ℝ :=
   mkt.nu + (mkt.mu - mkt.nu) ^ 2 / (2 * pref.gamma * mkt.sigma ^ 2) - pref.rho i / pref.alpha
 
-/-- Equilibrium consumption rate feedback `\label{C}` evaluated at value vector `y : Fin N → ℝ`:
+/-- Equilibrium consumption rate feedback eq. (4.10) evaluated at value vector `y : Fin N → ℝ`:
 `c̄_i(y) = (∑_j y_j)^{1 / (α - 1)} * y_i^{(1 - γ - α) / ((1 - α)(1 - γ))}`. -/
-def equilibriumConsPolicy {N : ℕ} (pref : CoalitionParams N) (y : Fin N → ℝ) (i : Fin N) : ℝ :=
+@[expose, nolint defsWithUnderscore] def equilibriumConsPolicy {N : ℕ} (pref : CoalitionParams N)
+    (y : Fin N → ℝ) (i : Fin N) : ℝ :=
   (∑ j : Fin N, y j) ^ (1 / (pref.alpha - 1)) * (y i) ^ pref.consumptionExp
 
 /-- Function-level unfolding of `equilibriumConsPolicy`. -/
@@ -99,10 +101,10 @@ theorem equilibriumConsPolicy_def {N : ℕ} (pref : CoalitionParams N) (y : Fin 
     equilibriumConsPolicy pref y i =
       (∑ j : Fin N, y j) ^ (1 / (pref.alpha - 1)) * (y i) ^ pref.consumptionExp := rfl
 
-/-- Right-hand side `F_i(y)` of `θ'_i(t) = F_i(θ(t))` in the equilibrium ODE `\label{M-HJB}`
+/-- Right-hand side `F_i(y)` of `θ'_i(t) = F_i(θ(t))` in the equilibrium ODE eq. (4.11)
 (lines 803–807). -/
-def equilibriumOdeRhs {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (y : Fin N → ℝ) (i : Fin N) : ℝ :=
+@[expose, nolint defsWithUnderscore] def equilibriumOdeRhs {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (y : Fin N → ℝ) (i : Fin N) : ℝ :=
   -((1 - pref.gamma) * y i *
       (mkt.nu + (mkt.mu - mkt.nu) ^ 2 / (2 * pref.gamma * mkt.sigma ^ 2) -
         (∑ j : Fin N, y j) ^ (1 / (pref.alpha - 1)) *
@@ -124,23 +126,25 @@ theorem equilibriumOdeRhs_def {N : ℕ} (mkt : MarketParams) (pref : CoalitionPa
           (∑ j : Fin N, y j) ^ (pref.alpha / (pref.alpha - 1))) := rfl
 
 /-- Predicate characterizing a positive differentiable solution `θ : ℝ → Fin N → ℝ` on `[t₀, T]`
-of the equilibrium ODE `\label{M-HJB}` with terminal condition `θ_i(T) = 1`. -/
-def IsEquilibriumOdeSol {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N)
-    (t₀ : ℝ≥0) (θ : ℝ → Fin N → ℝ) : Prop :=
+of the equilibrium ODE eq. (4.11) with terminal condition `θ_i(T) = 1`. -/
+@[expose, nolint defsWithUnderscore] def IsEquilibriumOdeSol {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) (t₀ : ℝ≥0) (θ : ℝ → Fin N → ℝ) : Prop :=
   ContinuousOn θ (Icc (t₀ : ℝ) (mkt.T : ℝ)) ∧
     θ (mkt.T : ℝ) = (fun _ ↦ 1) ∧
     (∀ s ∈ Icc (t₀ : ℝ) (mkt.T : ℝ), ∀ i : Fin N, 0 < θ s i) ∧
     ∀ s ∈ Icc (t₀ : ℝ) (mkt.T : ℝ), HasDerivAt θ (equilibriumOdeRhs mkt pref (θ s)) s
 
-/-- Assumption `(A1)` (`\label{Assum-HJB}` or `\label{Assum-HJB'}`, lines 832–838). -/
-def SatisfiesAssumptionA1 {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N) : Prop :=
+/-- Assumption `(A1)` (eq. (4.12) or eq. (4.13), lines 832–838). -/
+@[expose, nolint defsWithUnderscore] def SatisfiesAssumptionA1 {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) : Prop :=
   (∀ i : Fin N, pref.rho i ≤ pref.alpha * mkt.nu +
     (mkt.mu - mkt.nu) ^ 2 / (2 * pref.gamma * mkt.sigma)) ∨
   1 - pref.alpha ≤ pref.gamma
 
 /-- Sharp threshold condition ensuring `θ_i(t) ≥ 1` on `[0, T]` when `γ < 1 - α`:
 `max_i ρ_i ≤ α ν + α (μ - ν)^2 / (2 γ σ^2)` or `γ ∈ [1 - α, 1)`. -/
-def SatisfiesSharpA1 {N : ℕ} (mkt : MarketParams) (pref : CoalitionParams N) : Prop :=
+@[expose, nolint defsWithUnderscore] def SatisfiesSharpA1 {N : ℕ} (mkt : MarketParams)
+    (pref : CoalitionParams N) : Prop :=
   (∀ i : Fin N, pref.rho i ≤ pref.alpha * mkt.nu +
     pref.alpha * (mkt.mu - mkt.nu) ^ 2 / (2 * pref.gamma * mkt.sigma ^ 2)) ∨
   1 - pref.alpha ≤ pref.gamma
@@ -311,7 +315,7 @@ private lemma rpow_lipschitz_on_Ici {δ p : ℝ} (hδ : 0 < δ) (hp : p ≤ 1)
     hconv.norm_image_sub_le_of_norm_hasDerivWithin_le hderiv hbound hy hx
 
 /-- **Monotonicity of equilibrium value functions in discount rates (`Appendix C, Step 1`,
-`\label{Proof-WP1}`)**: if `θ` solves the equilibrium ODE `\label{M-HJB}` on `[t₀, T]` and
+eq. (6.12))**: if `θ` solves the equilibrium ODE eq. (4.11) on `[t₀, T]` and
 `ρ_i ≤ ρ_j`, then `θ_j(s) ≤ θ_i(s)` for all `s ∈ [t₀, T]`. -/
 theorem equilibriumOde_antitone_rho {N : ℕ} {mkt : MarketParams} {pref : CoalitionParams N}
     {t₀ : ℝ≥0} {θ : ℝ → Fin N → ℝ} (hθ : IsEquilibriumOdeSol mkt pref t₀ θ)
@@ -456,17 +460,17 @@ theorem equilibriumOde_strict_antitone_rho {N : ℕ} {mkt : MarketParams} {pref 
 /-! ### 3. Uniform Positive A Priori Bounds (`Appendix C, Step 2`) -/
 
 /-- Uniform positive lower and upper constants `0 < δ₀ ≤ 1 ≤ κ₀` (independent of `t₀ ∈ [0, T]`)
-bounding every positive solution of the equilibrium ODE `\label{M-HJB}` on `[t₀, T]`. -/
-def equilibriumOdeLowerBound {N : ℕ} (hN : 0 < N) (mkt : MarketParams)
-    (pref : CoalitionParams N) : ℝ :=
+bounding every positive solution of the equilibrium ODE eq. (4.11) on `[t₀, T]`. -/
+@[expose, nolint defsWithUnderscore] def equilibriumOdeLowerBound {N : ℕ} (hN : 0 < N)
+    (mkt : MarketParams) (pref : CoalitionParams N) : ℝ :=
   let r_max : ℝ := Finset.sup' Finset.univ ⟨⟨0, hN⟩, Finset.mem_univ _⟩
     fun i ↦ |equilibriumBaseRate mkt pref i|
   Real.exp (-((1 - pref.gamma) * r_max * (mkt.T : ℝ)))
 
 /-- Uniform positive upper constant `κ₀ ≥ 1` (independent of `t₀ ∈ [0, T]`) bounding every
-positive solution of `\label{M-HJB}` on `[t₀, T]`. -/
-def equilibriumOdeUpperBound {N : ℕ} (hN : 0 < N) (mkt : MarketParams)
-    (pref : CoalitionParams N) : ℝ :=
+positive solution of eq. (4.11) on `[t₀, T]`. -/
+@[expose, nolint defsWithUnderscore] def equilibriumOdeUpperBound {N : ℕ} (hN : 0 < N)
+    (mkt : MarketParams) (pref : CoalitionParams N) : ℝ :=
   let δ₀ : ℝ := equilibriumOdeLowerBound hN mkt pref
   let p : ℝ := pref.consumptionExp
   let q_sum : ℝ := pref.alpha / (pref.alpha - 1)
@@ -581,7 +585,7 @@ private lemma nonlinear_residual_nonneg_of_min {N : ℕ} (pref : CoalitionParams
   exact mul_nonneg (mul_nonneg pref.one_sub_gamma_pos.le (Real.rpow_nonneg hS_pos.le _)) hinner
 
 /-- **Uniform positive a priori bounds (`Appendix C, Step 2`)**: for every `t₀ ≤ T` and every
-positive solution `θ` of the equilibrium ODE `\label{M-HJB}` on `[t₀, T]`,
+positive solution `θ` of the equilibrium ODE eq. (4.11) on `[t₀, T]`,
 `equilibriumOdeLowerBound hN mkt pref ≤ θ s i ≤ equilibriumOdeUpperBound hN mkt pref`
 for all `s ∈ [t₀, T]` and `i : Fin N`. -/
 theorem equilibriumOde_apriori_bounds {N : ℕ} (hN : 0 < N) (mkt : MarketParams)
@@ -861,7 +865,7 @@ theorem equilibriumOde_apriori_bounds {N : ℕ} (hN : 0 < N) (mkt : MarketParams
             C_nl * Real.exp (K_rate * ((mkt.T : ℝ) - r)) := by gcongr
 
 /-- **Sharp lower bound `θ_i(s) ≥ 1` (`Appendix C, Step 2`)**: when
-`max_i ρ_i ≤ α ν + α (μ - ν)^2 / (2 γ σ^2)`, every positive solution of `\label{M-HJB}` on
+`max_i ρ_i ≤ α ν + α (μ - ν)^2 / (2 γ σ^2)`, every positive solution of eq. (4.11) on
 `[t₀, T]` satisfies `1 ≤ θ_i(s)` for all `s ∈ [t₀, T]` and `i : Fin N`. -/
 theorem equilibriumOde_ge_one_of_sharp_bound {N : ℕ} (hN : 0 < N) (mkt : MarketParams)
     (pref : CoalitionParams N)
@@ -929,7 +933,7 @@ theorem equilibriumOde_ge_one_of_sharp_bound {N : ℕ} (hN : 0 < N) (mkt : Marke
     have hθ_nonneg : 0 ≤ 1 - u r := by dsimp only [u]; linarith [(hθ.2.2.1 r hrI i₀).le]
     nlinarith
 
-/-! ### 4. Global Existence and Uniqueness (`Theorem 4.2`, `\label{thm:well-posedness}`) -/
+/-! ### 4. Global Existence and Uniqueness (`Theorem 4.5`) -/
 
 /-- Componentwise box clamp `y ↦ (min (max (y i) δ) κ)_i` onto `[δ, κ]^N`. -/
 private def clampBox {N : ℕ} (δ κ : ℝ) (y : Fin N → ℝ) (i : Fin N) : ℝ :=
@@ -1214,9 +1218,9 @@ private lemma exists_lipschitz_trunc_equilibriumOdeRhs {N : ℕ} (hN : 0 < N)
     exact (add_le_add (add_le_add hT1 hT2) hT3).trans_eq (by dsimp only [L]; ring)
   exact htri.trans hsum_terms
 
-/-- **Global well-posedness of the equilibrium ODE `\label{M-HJB}` (`Theorem 4.5`, general form)**:
+/-- **Global well-posedness of the equilibrium ODE eq. (4.11) (`Theorem 4.5`, general form)**:
 for any `0 < N`, any `MarketParams`, and any `CoalitionParams N` (for arbitrary discount rates
-`ρ : Fin N → ℝ`), the equilibrium ODE `\label{M-HJB}` admits a unique positive solution `θ` on
+`ρ : Fin N → ℝ`), the equilibrium ODE eq. (4.11) admits a unique positive solution `θ` on
 `[0, T]`. -/
 theorem equilibrium_ode_well_posedness_general {N : ℕ} (hN : 0 < N) (mkt : MarketParams)
     (pref : CoalitionParams N) :
@@ -1407,8 +1411,8 @@ theorem equilibrium_ode_well_posedness_general {N : ℕ} (hN : 0 < N) (mkt : Mar
   intro s hs
   exact (heq_θ hs).trans (hθ_ext_eq hs).symm
 
-/-- **Theorem 4.5 (`\label{thm:well-posedness}`)**: under assumption `(A1)`
-(`SatisfiesAssumptionA1`), the equilibrium ODE `\label{M-HJB}` admits a unique positive solution on
+/-- **Theorem 4.5 (Theorem 4.5)**: under assumption `(A1)`
+(`SatisfiesAssumptionA1`), the equilibrium ODE eq. (4.11) admits a unique positive solution on
 `[0, T]`. -/
 theorem equilibrium_ode_well_posedness {N : ℕ} (hN : 0 < N) (mkt : MarketParams)
     (pref : CoalitionParams N) (_ : SatisfiesAssumptionA1 mkt pref) :

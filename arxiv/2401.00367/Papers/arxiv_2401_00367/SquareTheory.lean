@@ -77,14 +77,14 @@ Formalization of the square-matrix stability results underlying Steven W. Su's p
 ## Source correspondence
 
 * `VO2.tex`:
-  - Lemma 1 (`\label{lemma2}`): `IsVolterraLyapunovStable.principalSubmatrix` through
+  - Lemma 1 (`VO2.tex:247–252`): `IsVolterraLyapunovStable.principalSubmatrix` through
     `IsVolterraLyapunovStable.submatrix_injective_isDStable`.
   - Definition 4 and Note 1:
     `posDef_of_isHermitian_of_isStrictlyColDiagDominant_of_diag_pos`,
     `isStrictlyColDiagDominant_add_transpose_of_absEntrywise`,
     `IsPosDiagBalancedDominant.isVolterraLyapunovStable`,
     `IsSimultaneousPosDiagBalancedDominant.isSimultaneousVolterraLyapunovStable`.
-  - Lemmas 4 and 5 (`\label{lem2}`, `\label{lem33}`): generalized (without off-diagonal sign
+  - Lemmas 4 and 5 (`VO2.tex:435–444`): generalized (without off-diagonal sign
     hypotheses) in `IsPosStable.posDef_add_transpose_of_isStarNormal` through `normal_family_tfae`.
 -/
 

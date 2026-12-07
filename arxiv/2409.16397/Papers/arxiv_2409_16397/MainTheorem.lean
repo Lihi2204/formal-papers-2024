@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Wright, "Carmichael numbers and
-   least common multiples of $p-1$", arXiv:2409.16397 (v1), https://arxiv.org/abs/2409.16397.
+   least common multiples of $p-1$", arXiv:2409.16397 (v2), https://arxiv.org/abs/2409.16397.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Papers.arxiv_2409_16397.SmoothConstruction
 # Construction of Carmichael Numbers with Fixed $\gcd(p - 1) = \nu$ and Main Theorem
 
 This module completes Section 7 and the Main Theorem of Thomas Wright, *Carmichael numbers and
-least common multiples of $p-1$* (`arXiv:2409.16397v1`, lines 383--415), together with the
+least common multiples of $p-1$* (`arXiv:2409.16397v2`, lines 383--415), together with the
 $\nu = 0$ boundary evaluation:
 
 - `disjoint_arithProgPrimeSet_one_two`: disjointness of $\mathcal{P}_{k_1}^{(1)}$ and
@@ -59,9 +59,9 @@ $\nu = 0$ boundary evaluation:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2409.16397v1`), Section 7 (lines 383--392):
+- `main.tex` (`arXiv:2409.16397v2`), Section 7 (lines 383--392):
   `iterated_log_targetBoundX`.
-- `main.tex` (`arXiv:2409.16397v1`), Abstract, Section 1
+- `main.tex` (`arXiv:2409.16397v2`), Abstract, Section 1
   (`Main Theorem`, lines 84--87), and Section 7 (lines 393--414):
   `disjoint_arithProgPrimeSet_one_two`, `carmichael_and_gcd_of_mem_carmichaelFactorSet`,
   `injOn_mul_carmichaelFactorSet`, `carmichaelCountWithGcd_lower_bound_along_scale`,

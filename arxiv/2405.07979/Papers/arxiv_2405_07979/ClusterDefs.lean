@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew Eichhorn, Samir Khan, Johan
    Ugander, Christina Lee Yu, "Low-order outcomes and clustered designs: combining design and
-   analysis for causal inference under network interference", arXiv:2405.07979 (v1),
+   analysis for causal inference under network interference", arXiv:2405.07979 (v5),
    https://arxiv.org/abs/2405.07979. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,10 +47,10 @@ Section 3.2, and Appendix A.2 (`2_model.tex`, `3_estimator.tex`, `a2_CRD.tex`):
 
 ## Source correspondence
 
-* `2_model.tex` (`arXiv:2405.07979v1`): `subsec:designs`.
-* `3_estimator.tex` (`arXiv:2405.07979v1`): `subsec:pi_gcr`,
+* `2_model.tex` (`arXiv:2405.07979v5`): `subsec:designs`.
+* `3_estimator.tex` (`arXiv:2405.07979v5`): `subsec:pi_gcr`,
   `eq:ztilde_to_wtilde`, `eq:gcr_bern_tte_hat`.
-* `a2_CRD.tex` (`arXiv:2405.07979v1`): `sec:crd`,
+* `a2_CRD.tex` (`arXiv:2405.07979v5`): `sec:crd`,
   `eq:gcrcomp_est`, `ass:strong_mono`.
 
 ## Formalization Notes

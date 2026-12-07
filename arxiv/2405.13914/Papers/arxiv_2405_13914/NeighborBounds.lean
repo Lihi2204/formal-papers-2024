@@ -15,7 +15,7 @@ public import Papers.arxiv_2405_13914.PseudorandomRegularity
 /-!
 # Bounding External Neighbors Inside the Largest Triangle-Matching
 
-This module formalizes Section 3 of `arXiv:2405.13914v1` under standard Lean axioms: throughout
+This module formalizes Section 3 of `arXiv:2405.13914v2` under standard Lean axioms: throughout
 `n⁻¹ log n ≪ q ≪ n^{-2/3}`, with superpolynomially small failure probability no `T ⊆ Fin n` with
 `2 * #T ≤ n` has more than a `δ`-fraction of `extNeighbors G T` inside `maxTriangleMatchingVerts G`.
 
@@ -39,7 +39,7 @@ This module formalizes Section 3 of `arXiv:2405.13914v1` under standard Lean axi
 
 ## Source correspondence
 
-Section 3 (`\label{section3}`, lines 466–800) of `arXiv:2405.13914v1`:
+Section 3 (`\label{section3}`, lines 466–800) of `arXiv:2405.13914v2`:
 - `\label{D(T)}`, `\label{lem:DT:unlikely}`: `IsBadNeighborSet`, `interTriangleNeighbors`,
   `disjointTriangleNeighbors`, `extNeighbors_inter_maxTriangleMatchingVerts_subset`,
   `isSuperpolyDecay_exists_isBadNeighborSet`, `whpBinomialRandom_forall_not_isBadNeighborSet`.

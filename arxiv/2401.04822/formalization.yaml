@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2401.04822"
-  description: "Lean 4 formalization of \"On minimizers in the liquid drop model\" (arXiv:2401.04822)."
+  description: "Lean 4 formalization of \"On minimizers in the liquid drop model\" (arXiv:2401.04822v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2401.04822"
     source_category: "arxiv"
     arxiv: "2401.04822"
+    arxiv_version: "v2"
     submitted_date: "2024-01-09"
     updated_date: "2024-09-05"
 

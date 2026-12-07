@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Uwe Naumann, "Differential Inversion of the
    Implicit Euler Method: Symbolic Analysis", arXiv:2409.05445,
-   https://arxiv.org/abs/2409.05445v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2409.05445v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -86,7 +86,7 @@ standard Lean axioms:
 - Witness: `exists_noncommuting_differentialInversion_witness`.
 
 ## Source correspondence
-Anchored to `paper.tex` (`arXiv:2409.05445v1`):
+Anchored to `paper.tex` (`arXiv:2409.05445v2`):
 - `\label{sec:3}`, `\label{alg3.1}` (lines 311–345): `blackBoxDiffInverse`,
   `blackBoxDiffInverse_eq_differentialInverse`, `jacobianMatrix_mulVec_blackBoxDiffInverse`,
   `eq_blackBoxDiffInverse_iff`.

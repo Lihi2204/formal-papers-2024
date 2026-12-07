@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felipe Taha Sant'Ana, Hui Liu, "Two-spinon
-   effects on the thermal Tonks-Girardeau gas", arXiv:2410.20929 (v1),
+   effects on the thermal Tonks-Girardeau gas", arXiv:2410.20929 (v4),
    https://arxiv.org/abs/2410.20929, DOI: https://doi.org/10.1088/1402-4896/ae24c1. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -35,8 +35,8 @@ import Mathlib.Algebra.Polynomial.Roots
 /-!
 # Numerical Quadrature, Counting-Node Interpolation, and Fredholm Determinants
 
-This module formalizes the numerical and quadrature appendix of Sant'Ana and Liu
-(`arXiv:2410.20929v1`):
+This module formalizes Appendix B (`main.tex:854–948`) of Sant'Ana and Liu
+(`arXiv:2410.20929v4`):
 
 - Repaired change of variables for the thermal Tonks–Girardeau counting integral into the
   incomplete Fermi–Dirac integral $\mathrm{F}_{-1/2}$ on $(0, \infty)$ (with $\lambda = 0$

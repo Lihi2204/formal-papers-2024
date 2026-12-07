@@ -1,10 +1,12 @@
 # A Positivity-Preserving Second-Order Scheme for Multi-Dimensional Systems of Non-Local Conservation Laws
 
-Lean 4 formalization of the finite-volume scheme, positivity-preserving property, $L^1$ mass conservation, mesh-uniform exponential $L^\infty$ stability, and analytical model examples from `arXiv:2412.18475v1` (`namespace Papers.arxiv_2412_18475`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the finite-volume scheme, positivity-preserving property, $L^1$ mass conservation, mesh-uniform exponential $L^\infty$ stability, and analytical model examples from `arXiv:2412.18475v2` (`namespace Papers.arxiv_2412_18475`).
 
 ## Formalization Notes
 
-Formalized source: Nikhil Manoj, G. D. Veerappa Gowda, and Sudarshan Kumar K., *"A positivity-preserving second-order scheme for multi-dimensional systems of non-local conservation laws"*, `arXiv:2412.18475v1` (`final.tex`, posted 2024-12-24).
+Formalized source: Nikhil Manoj, G. D. Veerappa Gowda, and Sudarshan Kumar K., *"A positivity-preserving second-order scheme for multi-dimensional systems of non-local conservation laws"*, `arXiv:2412.18475v2` (`final.tex`, posted 2024-12-24).
 
 None.
 
@@ -13,7 +15,7 @@ None.
 - **Title**: *A positivity-preserving second-order scheme for multi-dimensional systems of non-local conservation laws* (arXiv metadata title: *A positivity preserving second-order scheme for multi-dimensional system of non-local conservation laws*)
 - **Authors**: Nikhil Manoj, G. D. Veerappa Gowda, and Sudarshan Kumar K.
 - **Copyright**: Copyright © 2024 Nikhil Manoj, G. D. Veerappa Gowda, and Sudarshan Kumar K. (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2412.18475 (`arXiv:2412.18475v1`, posted 2024-12-24; arXiv math.NA (2024); formalized from the staged compiled source `final.tex`)
+- **Source**: https://arxiv.org/abs/2412.18475 (`arXiv:2412.18475v2`, posted 2024-12-24; arXiv math.NA (2024); formalized from the staged compiled source `final.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is licensed without warranties of any kind, as set forth in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2412_18475.lean` and `Papers/arxiv_2412_18475/*.lean`) and companion documentation (`README.md`) are an AI-generated formalization adapted from the source preprint by translating its mathematical definitions, remarks, theorems, corollaries, proofs, and analytical model examples into Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.

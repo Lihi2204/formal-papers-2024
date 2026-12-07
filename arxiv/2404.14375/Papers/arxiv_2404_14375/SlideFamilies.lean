@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dragomir Ž. Đoković, "Two classes of
    Hadamard matrices of Goethals-Seidel type", arXiv:2404.14375,
-   https://arxiv.org/abs/2404.14375v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2404.14375v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes Section 4 ("Hadamard matrices with slide structure", `main.tex`,
 lines 549–637) of Dragomir Ž. Đoković, *"Two classes of Hadamard matrices of Goethals-Seidel
-type"* (`arXiv:2404.14375v1`), together with the slide-structure classification of the two
+type"* (`arXiv:2404.14375v3`), together with the slide-structure classification of the two
 `v = 79` families (`main.tex`, lines 369–374) and the printed `μ = 12` family for
 `(91; 36, 45, 45, 45; 80)` (`main.tex`, lines 410–412):
 

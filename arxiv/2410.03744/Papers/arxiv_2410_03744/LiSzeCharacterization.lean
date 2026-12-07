@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petr Blaschke, "Coval description of the
-   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v1),
+   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v3),
    https://arxiv.org/abs/2410.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ Proves the full Li–Sze characterization (`mem_higherRankNumericalRange_iff_liS
 
 ## Source correspondence
 
-- `covalnumrange3rev.tex` §5 (`arXiv:2410.03744v1`, L2105–2108): Li–Sze equivalence for
+- `covalnumrange3rev.tex` §5 (`arXiv:2410.03744v3`, L2105–2108): Li–Sze equivalence for
   $\Lambda_k(A)$.
 -/
 

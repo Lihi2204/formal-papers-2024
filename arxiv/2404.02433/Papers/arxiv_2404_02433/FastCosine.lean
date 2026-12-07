@@ -38,11 +38,11 @@ preconditioner solver `solveRefPreconditionerFCT`.
   `fct2DSlices`, `iFct2DSlices`, `solveRefPreconditionerFCT`, `solveRefPreconditionerFCT_spec`:
   Hermitian conjugate symmetry and exactness of the FCT preconditioner solver.
 
-## Source correspondence & errata
-* `main-text.tex` (`arXiv:2404.02433`, Section 3.3, lines 585–654):
-  2D DFT/iDFT (lines 593–594), `\label{eq:FCT}` (lines 598–621), `\label{eq:iFCT}` (lines
-  623–649), `\label{eq:conjugate sym}` (lines 650–653, with periodic DFT modular reflection
-  `dftNegIndex` across all modes and literal `Nx - i'` for `i' ≠ 0`), and `\label{alg:solve ref}`
+## Source correspondence
+* `main-text.tex` (`arXiv:2404.02433v1`, Section 3.3, lines 585–654):
+  2D DFT/iDFT (lines 593–594), Eq. (16) `FCT` (lines 598–621), Eq. (17) `iFCT` (lines 623–649),
+  Eq. (18) conjugate symmetry (lines 650–653, with periodic DFT modular reflection
+  `dftNegIndex` across all modes and literal `Nx - i'` for `i' ≠ 0`), and Algorithm 3
   via FCTs.
 * Minor notation notes (see `README.md#formalization-notes`):
   (1) Line 594 writes summand `\hat{w}_{i,j}` inside `\sum_{i',j'}` instead of `\hat{w}_{i',j'}`;

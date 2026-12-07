@@ -37,10 +37,11 @@ SIMD block isometry from Sections 3 and 4 of Alex W. Neal Riasanovsky and Sarah 
 - `greedyResidual`, `greedyDecomp`: Algorithm 5 (Section 3.2), with `greedyStep_orthogonal`,
   `greedyStep_frobeniusNorm_sq`, `greedyDecomp_frobeniusNorm_sq`, `greedyDecomp_exp_decay`,
   `approxCut_greedyDecomp_exp_decay`, and `delayedFlush_residual_eq`.
-- `matrixDesignOp`, `matrixGram`, `matrixRhs`: Algorithm 6 (Section 3.3), with
-  `leastSquares_iff_orthogonal`, `leastSquares_iff_normal_eq`, `exists_leastSquares_minimizer`,
-  `leastSquares_residual_monotone`, `leastSquares_single_var_eq_greedy`,
-  `leastSquares_le_greedy`, and `leastSquares_eq_greedy_of_pairwise_orthogonal`.
+- `matrixDesignOp`, `matrixGram`, `matrixRhs`, `leastSquaresDecomp`, `leastSquaresResidual`:
+  Algorithm 6 (Section 3.3), with `leastSquares_iff_orthogonal`, `leastSquares_iff_normal_eq`,
+  `exists_leastSquares_minimizer`, `leastSquares_residual_monotone`, `leastSquaresDecomp_optimal`,
+  `leastSquaresDecomp_exp_decay`, `leastSquares_single_var_eq_greedy`, `leastSquares_le_greedy`,
+  and `leastSquaresDecomp_eq_greedyDecomp_of_pairwise_orthogonal`.
 - `simdBlockIsometry`, `simd8_dotProduct`, `compressionRate`, `mistral_two_fold_scalar_count`:
   Section 3.4 SIMD block isometry and Section 4/6.3 exact arithmetic identities.
 -/
@@ -581,6 +582,41 @@ theorem greedyDecomp_frobeniusNorm_sq {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     simp only [Fin.val_castSucc, Fin.val_last]
     ring
 
+/-- Elementary geometric decay bound for nonnegative residual sequences satisfying a per-step
+multiplicative contraction `f (k + 1) ≤ q * f k` and monotonicity `f (k + 1) ≤ f k`. -/
+theorem geometricDecay_of_step {f : ℕ → ℝ} {w : ℕ} {q : ℝ}
+    (hf_nonneg : ∀ k, 0 ≤ f k)
+    (hf_mono : ∀ k < w, f (k + 1) ≤ f k)
+    (hf_step : ∀ k < w, f (k + 1) ≤ q * f k) :
+    f w ≤ q ^ w * f 0 := by
+  by_cases h0 : f 0 = 0
+  · have hzero : ∀ k ≤ w, f k = 0 := by
+      intro k hk
+      induction k with
+      | zero => exact h0
+      | succ j ih =>
+        exact le_antisymm
+          (le_trans (hf_mono j (Nat.lt_of_succ_le hk)) (le_of_eq (ih (Nat.le_of_succ_le hk))))
+          (hf_nonneg _)
+    rw [hzero w le_rfl, h0, mul_zero]
+  · by_cases hw0 : w = 0
+    · subst hw0; simp
+    · have hf0_pos : 0 < f 0 := lt_of_le_of_ne (hf_nonneg 0) (Ne.symm h0)
+      have hq_nonneg : 0 ≤ q := by
+        have h1 : 0 ≤ q * f 0 := le_trans (hf_nonneg 1) (hf_step 0 (Nat.pos_of_ne_zero hw0))
+        exact nonneg_of_mul_nonneg_left h1 hf0_pos
+      have hind : ∀ k ≤ w, f k ≤ q ^ k * f 0 := by
+        intro k hk
+        induction k with
+        | zero => simp
+        | succ j ih =>
+          calc
+            f (j + 1) ≤ q * f j := hf_step j (Nat.lt_of_succ_le hk)
+            _ ≤ q * (q ^ j * f 0) :=
+              mul_le_mul_of_nonneg_left (ih (Nat.le_of_succ_le hk)) hq_nonneg
+            _ = q ^ (j + 1) * f 0 := by ring
+      exact hind w le_rfl
+
 /-- Section 3.2 exponential decay claim: if `|c_{k+1}| ≥ α ‖R_k‖_F` for all `k < w`, then
 `‖R_w‖_F² ≤ (1 - α² / (m n))^w ‖A‖_F²`. -/
 theorem greedyDecomp_exp_decay {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
@@ -598,11 +634,17 @@ theorem greedyDecomp_exp_decay {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     have hm' : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr hm
     have hn' : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
     positivity
-  have hstep_dec : ∀ k < w,
-      ‖greedyResidual A oracle (k + 1)‖ ^ 2 ≤
-        (1 - α ^ 2 / ((m : ℝ) * (n : ℝ))) * ‖greedyResidual A oracle k‖ ^ 2 := by
-    intro k hk
-    change ‖greedyResidualStep (greedyResidual A oracle k)
+  refine geometricDecay_of_step (f := fun k ↦ ‖greedyResidual A oracle k‖ ^ 2)
+    (fun k ↦ sq_nonneg _) (fun k _ ↦ ?_) (fun k hk ↦ ?_)
+  · change ‖greedyResidualStep (greedyResidual A oracle k)
+        (oracle (greedyResidual A oracle k)).1
+        (oracle (greedyResidual A oracle k)).2‖ ^ 2 ≤ _
+    rw [greedyStep_frobeniusNorm_sq hm hn]
+    have hnn : 0 ≤ (greedyCutVal (greedyResidual A oracle k)
+        (oracle (greedyResidual A oracle k)).1
+        (oracle (greedyResidual A oracle k)).2) ^ 2 / ((m : ℝ) * (n : ℝ)) := by positivity
+    linarith
+  · change ‖greedyResidualStep (greedyResidual A oracle k)
         (oracle (greedyResidual A oracle k)).1
         (oracle (greedyResidual A oracle k)).2‖ ^ 2 ≤ _
     rw [greedyStep_frobeniusNorm_sq hm hn]
@@ -610,8 +652,7 @@ theorem greedyDecomp_exp_decay {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
         (greedyCutVal (greedyResidual A oracle k)
           (oracle (greedyResidual A oracle k)).1
           (oracle (greedyResidual A oracle k)).2) ^ 2 := by
-      have h1 := mul_self_le_mul_self (mul_nonneg hα (norm_nonneg _)) (hprop k hk)
-      simpa [sq, sq_abs] using h1
+      simpa [sq, sq_abs] using mul_self_le_mul_self (mul_nonneg hα (norm_nonneg _)) (hprop k hk)
     have hdiv : (α * ‖greedyResidual A oracle k‖) ^ 2 / ((m : ℝ) * (n : ℝ)) ≤
         (greedyCutVal (greedyResidual A oracle k)
           (oracle (greedyResidual A oracle k)).1
@@ -619,63 +660,9 @@ theorem greedyDecomp_exp_decay {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
       div_le_div_of_nonneg_right hsq (le_of_lt hmn_pos)
     have hrhs : ‖greedyResidual A oracle k‖ ^ 2 -
         (α * ‖greedyResidual A oracle k‖) ^ 2 / ((m : ℝ) * (n : ℝ)) =
-        (1 - α ^ 2 / ((m : ℝ) * (n : ℝ))) * ‖greedyResidual A oracle k‖ ^ 2 := by
-      ring
+        (1 - α ^ 2 / ((m : ℝ) * (n : ℝ))) * ‖greedyResidual A oracle k‖ ^ 2 := by ring
     linarith
-  by_cases hA0 : ‖A‖ = 0
-  · have hzero : ∀ k ≤ w, ‖greedyResidual A oracle k‖ ^ 2 = 0 := by
-      intro k hk
-      induction k with
-      | zero => simp [greedyResidual, hA0]
-      | succ j ih =>
-        have hle : ‖greedyResidual A oracle (j + 1)‖ ^ 2 ≤
-            ‖greedyResidual A oracle j‖ ^ 2 := by
-          change ‖greedyResidualStep (greedyResidual A oracle j)
-              (oracle (greedyResidual A oracle j)).1
-              (oracle (greedyResidual A oracle j)).2‖ ^ 2 ≤ _
-          rw [greedyStep_frobeniusNorm_sq hm hn]
-          have hnn : 0 ≤ (greedyCutVal (greedyResidual A oracle j)
-              (oracle (greedyResidual A oracle j)).1
-              (oracle (greedyResidual A oracle j)).2) ^ 2 /
-              ((m : ℝ) * (n : ℝ)) := by positivity
-          linarith
-        have hprev := ih (Nat.le_of_succ_le hk)
-        nlinarith [sq_nonneg ‖greedyResidual A oracle (j + 1)‖]
-    rw [hzero w le_rfl, hA0]
-    simp
-  · by_cases hw0 : w = 0
-    · subst hw0; simp [greedyResidual]
-    · have hApos : 0 < ‖A‖ := lt_of_le_of_ne (norm_nonneg A) (Ne.symm hA0)
-      have hrate_nonneg : 0 ≤ 1 - α ^ 2 / ((m : ℝ) * (n : ℝ)) := by
-        have h0 := hprop 0 (Nat.pos_of_ne_zero hw0)
-        simp only [greedyResidual] at h0
-        have hcs : |greedyCutVal A (oracle A).1 (oracle A).2| ≤
-            Real.sqrt ((m : ℝ) * (n : ℝ)) * ‖A‖ :=
-          le_trans (abs_dotProduct_mulVec_le_signedCutNorm A _ _)
-            (signedCutNorm_le_sqrt_mul_frobeniusNorm A)
-        have hα_le : α ≤ Real.sqrt ((m : ℝ) * (n : ℝ)) := by nlinarith
-        have hα_sq : α ^ 2 ≤ (m : ℝ) * (n : ℝ) := by
-          have hmul := mul_self_le_mul_self hα hα_le
-          rw [Real.mul_self_sqrt (le_of_lt hmn_pos)] at hmul
-          simpa [sq] using hmul
-        have hdiv_le : α ^ 2 / ((m : ℝ) * (n : ℝ)) ≤ 1 :=
-          (div_le_one hmn_pos).mpr hα_sq
-        linarith
-      have hind : ∀ k ≤ w, ‖greedyResidual A oracle k‖ ^ 2 ≤
-          (1 - α ^ 2 / ((m : ℝ) * (n : ℝ))) ^ k * ‖A‖ ^ 2 := by
-        intro k hk
-        induction k with
-        | zero => simp [greedyResidual]
-        | succ j ih =>
-          calc
-            ‖greedyResidual A oracle (j + 1)‖ ^ 2
-              ≤ (1 - α ^ 2 / ((m : ℝ) * (n : ℝ))) * ‖greedyResidual A oracle j‖ ^ 2 :=
-                hstep_dec j (Nat.lt_of_succ_le hk)
-            _ ≤ (1 - α ^ 2 / ((m : ℝ) * (n : ℝ))) *
-                ((1 - α ^ 2 / ((m : ℝ) * (n : ℝ))) ^ j * ‖A‖ ^ 2) :=
-                mul_le_mul_of_nonneg_left (ih (Nat.le_of_succ_le hk)) hrate_nonneg
-            _ = (1 - α ^ 2 / ((m : ℝ) * (n : ℝ))) ^ (j + 1) * ‖A‖ ^ 2 := by ring
-      exact hind w le_rfl
+
 
 /-- Unconditional exponential decay when the oracle returns a `γ`-approximation to the
 signed cut norm `‖R_k‖_■` (using `‖R_k‖_F ≤ ‖R_k‖_■`). -/
@@ -1106,6 +1093,344 @@ theorem leastSquares_eq_greedy_of_pairwise_orthogonal {m n w : ℕ} (hm : 0 < m)
   simp_rw [hdiag]
   rw [Finset.sum_ite_eq' Finset.univ i]
   simp only [Finset.mem_univ, ↓reduceIte, greedyCutVal_eq]
+
+/-- Full iterative Algorithm 6 (`least_squares_decomposition`, Section 3.3): starting from empty
+factors at width `0`, repeatedly queries `oracle` on the current least-squares residual
+`R_k = A - S_k diag(c_k) T_kᵀ`, appends `(s_{k+1}, t_{k+1})`, and updates `c_{k+1}` to a
+global least-squares minimizer of `‖A - S_{k+1} diag(c) T_{k+1}ᵀ‖_F`. -/
+noncomputable def leastSquaresDecomp {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (oracle : Matrix (Fin m) (Fin n) ℝ → SignBitset m × SignBitset n) :
+    (w : ℕ) → SignedCutDecomp m n w
+  | 0 => ⟨Fin.elim0, Fin.elim0, Fin.elim0⟩
+  | k + 1 =>
+    let prev := leastSquaresDecomp A oracle k
+    let st := oracle (prev.residual A)
+    let leftNext := Fin.snoc prev.leftSigns st.1
+    let rightNext := Fin.snoc prev.rightSigns st.2
+    ⟨Classical.choose (exists_leastSquares_minimizer A leftNext rightNext), leftNext, rightNext⟩
+
+/-- The `w`-th residual matrix `R_w = A - S_w diag(c_w) T_wᵀ` produced by Algorithm 6. -/
+noncomputable def leastSquaresResidual {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (oracle : Matrix (Fin m) (Fin n) ℝ → SignBitset m × SignBitset n) (w : ℕ) :
+    Matrix (Fin m) (Fin n) ℝ :=
+  (leastSquaresDecomp A oracle w).residual A
+
+/-- At every width `w`, Algorithm 6 produces least-squares optimal coefficients `c_w` and its
+residual `R_w` is the orthogonal projection of `A` onto `range(X_w)ᗮ` (Section 3.3). -/
+theorem leastSquaresDecomp_optimal {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (oracle : Matrix (Fin m) (Fin n) ℝ → SignBitset m × SignBitset n) (w : ℕ) :
+    (∀ c : Fin w → ℝ,
+      ‖(leastSquaresDecomp A oracle w).residual A‖ ≤
+        ‖(SignedCutDecomp.mk c (leastSquaresDecomp A oracle w).leftSigns
+          (leastSquaresDecomp A oracle w).rightSigns).residual A‖) ∧
+    toMatrixEuclidean ((leastSquaresDecomp A oracle w).residual A) =
+      (LinearMap.range (matrixDesignOp (leastSquaresDecomp A oracle w).leftSigns
+        (leastSquaresDecomp A oracle w).rightSigns))ᗮ.starProjection
+        (toMatrixEuclidean A) := by
+  cases w with
+  | zero =>
+    constructor
+    · intro c
+      have hc : c = (leastSquaresDecomp A oracle 0).coeffs := Subsingleton.elim _ _
+      rw [hc]
+    · have hres0 : (leastSquaresDecomp A oracle 0).residual A = A := by
+        simp [leastSquaresDecomp, SignedCutDecomp.residual_eq_sub,
+          SignedCutDecomp.approxMatrix_eq_sum]
+      rw [hres0]
+      refine (Submodule.starProjection_eq_self_iff.mpr ?_).symm
+      rintro v ⟨c, rfl⟩
+      have hc : c = 0 := Subsingleton.elim _ _
+      simp [hc]
+  | succ k =>
+    exact Classical.choose_spec
+      (exists_leastSquares_minimizer A
+        (Fin.snoc (leastSquaresDecomp A oracle k).leftSigns
+          (oracle ((leastSquaresDecomp A oracle k).residual A)).1)
+        (Fin.snoc (leastSquaresDecomp A oracle k).rightSigns
+          (oracle ((leastSquaresDecomp A oracle k).residual A)).2))
+
+/-- At every width `w`, the coefficients and residual of Algorithm 6 satisfy the normal equations
+`(X_wᵀ X_w) c_w = X_wᵀ A` and orthogonality `⟨s_j t_jᵀ, R_w⟩_F = 0`. -/
+theorem leastSquaresDecomp_normal_eq {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (oracle : Matrix (Fin m) (Fin n) ℝ → SignBitset m × SignBitset n) (w : ℕ) :
+    let D := leastSquaresDecomp A oracle w
+    matrixGram D.leftSigns D.rightSigns *ᵥ D.coeffs = matrixRhs A D.leftSigns D.rightSigns ∧
+      ∀ j : Fin w,
+        frobeniusInner
+          (Matrix.vecMulVec (signVecToReal (D.leftSigns j)) (signVecToReal (D.rightSigns j)))
+          (D.residual A) = 0 := by
+  intro D
+  have hopt := (leastSquaresDecomp_optimal A oracle w).1
+  refine ⟨?_, ?_⟩
+  · exact (leastSquares_iff_normal_eq A D.leftSigns D.rightSigns D.coeffs).mp hopt
+  · exact (leastSquares_iff_orthogonal A D.leftSigns D.rightSigns D.coeffs).mp hopt
+
+/-- Monotonicity of Algorithm 6 across iterations: `‖R_{w+1}‖_F ≤ ‖R_w‖_F`. -/
+theorem leastSquaresDecomp_residual_monotone {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (oracle : Matrix (Fin m) (Fin n) ℝ → SignBitset m × SignBitset n) (w : ℕ) :
+    ‖leastSquaresResidual A oracle (w + 1)‖ ≤ ‖leastSquaresResidual A oracle w‖ := by
+  unfold leastSquaresResidual
+  have hmono := leastSquares_residual_monotone A
+    (leastSquaresDecomp A oracle (w + 1)).leftSigns
+    (leastSquaresDecomp A oracle (w + 1)).rightSigns
+    (leastSquaresDecomp A oracle w).coeffs
+    (leastSquaresDecomp A oracle (w + 1)).coeffs
+    (leastSquaresDecomp_optimal A oracle (w + 1)).1
+  have hl :
+      (fun j : Fin w ↦ (leastSquaresDecomp A oracle (w + 1)).leftSigns j.castSucc) =
+        (leastSquaresDecomp A oracle w).leftSigns := by
+    ext j i
+    simp only [leastSquaresDecomp, Fin.snoc_castSucc]
+  have hr :
+      (fun j : Fin w ↦ (leastSquaresDecomp A oracle (w + 1)).rightSigns j.castSucc) =
+        (leastSquaresDecomp A oracle w).rightSigns := by
+    ext j i
+    simp only [leastSquaresDecomp, Fin.snoc_castSucc]
+  rw [hl, hr] at hmono
+  exact hmono
+
+/-- At every step `k`, Algorithm 6 achieves residual norm at most one Algorithm 5 greedy step
+applied to `R_k`. -/
+theorem leastSquaresDecomp_step_le_greedyStep {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+    (oracle : Matrix (Fin m) (Fin n) ℝ → SignBitset m × SignBitset n) (k : ℕ) :
+    let R := leastSquaresResidual A oracle k
+    let st := oracle R
+    ‖leastSquaresResidual A oracle (k + 1)‖ ≤ ‖greedyResidualStep R st.1 st.2‖ := by
+  intro R st
+  let prev := leastSquaresDecomp A oracle k
+  let α := greedyCutVal R st.1 st.2 / ((m : ℝ) * (n : ℝ))
+  let cTry : Fin (k + 1) → ℝ := Fin.snoc prev.coeffs α
+  have hl : (leastSquaresDecomp A oracle (k + 1)).leftSigns =
+      Fin.snoc prev.leftSigns st.1 := by
+    simp only [leastSquaresDecomp, prev, st, R, leastSquaresResidual]
+  have hr : (leastSquaresDecomp A oracle (k + 1)).rightSigns =
+      Fin.snoc prev.rightSigns st.2 := by
+    simp only [leastSquaresDecomp, prev, st, R, leastSquaresResidual]
+  have htry :
+      (SignedCutDecomp.mk cTry
+          (leastSquaresDecomp A oracle (k + 1)).leftSigns
+          (leastSquaresDecomp A oracle (k + 1)).rightSigns).residual A =
+        greedyResidualStep R st.1 st.2 := by
+    rw [SignedCutDecomp.residual_eq_sub, SignedCutDecomp.approxMatrix_eq_sum,
+      Fin.sum_univ_castSucc]
+    have hpref :
+        (∑ j : Fin k,
+          cTry j.castSucc •
+            Matrix.vecMulVec
+              (signVecToReal ((leastSquaresDecomp A oracle (k + 1)).leftSigns j.castSucc))
+              (signVecToReal ((leastSquaresDecomp A oracle (k + 1)).rightSigns j.castSucc))) =
+          prev.approxMatrix := by
+      rw [SignedCutDecomp.approxMatrix_eq_sum]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      dsimp only [cTry]
+      rw [hl, hr, Fin.snoc_castSucc, Fin.snoc_castSucc, Fin.snoc_castSucc]
+    have hlast :
+        cTry (Fin.last k) •
+            Matrix.vecMulVec
+              (signVecToReal ((leastSquaresDecomp A oracle (k + 1)).leftSigns (Fin.last k)))
+              (signVecToReal ((leastSquaresDecomp A oracle (k + 1)).rightSigns (Fin.last k))) =
+          α • Matrix.vecMulVec (signVecToReal st.1) (signVecToReal st.2) := by
+      dsimp only [cTry]
+      rw [hl, hr, Fin.snoc_last, Fin.snoc_last, Fin.snoc_last]
+    rw [hpref, hlast, ← sub_sub, ← SignedCutDecomp.residual_eq_sub]
+    rfl
+  rw [← htry]
+  exact (leastSquaresDecomp_optimal A oracle (k + 1)).1 cTry
+
+/-- Per-step squared Frobenius error bound for Algorithm 6:
+`‖R_{k+1}‖_F² ≤ ‖R_k‖_F² - c_{k+1}² / (m n)`. -/
+theorem leastSquaresDecomp_step_frobeniusNorm_sq_le {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (A : Matrix (Fin m) (Fin n) ℝ)
+    (oracle : Matrix (Fin m) (Fin n) ℝ → SignBitset m × SignBitset n) (k : ℕ) :
+    let R := leastSquaresResidual A oracle k
+    let st := oracle R
+    ‖leastSquaresResidual A oracle (k + 1)‖ ^ 2 ≤
+      ‖R‖ ^ 2 - (greedyCutVal R st.1 st.2) ^ 2 / ((m : ℝ) * (n : ℝ)) := by
+  intro R st
+  have hle := leastSquaresDecomp_step_le_greedyStep A oracle k
+  have hsq : ‖leastSquaresResidual A oracle (k + 1)‖ ^ 2 ≤
+      ‖greedyResidualStep R st.1 st.2‖ ^ 2 := by
+    simpa only [sq] using mul_self_le_mul_self (norm_nonneg _) hle
+  rwa [greedyStep_frobeniusNorm_sq hm hn R st.1 st.2] at hsq
+
+/-- Exponential convergence of full iterative Algorithm 6: if `|c_{k+1}| ≥ α ‖R_k‖_F` for
+all `k < w`, then `‖R_w‖_F² ≤ (1 - α² / (m n))^w ‖A‖_F²`. -/
+theorem leastSquaresDecomp_exp_decay {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (A : Matrix (Fin m) (Fin n) ℝ)
+    (oracle : Matrix (Fin m) (Fin n) ℝ → SignBitset m × SignBitset n)
+    (w : ℕ) {α : ℝ} (hα : 0 ≤ α)
+    (hprop : ∀ k < w,
+      α * ‖leastSquaresResidual A oracle k‖ ≤
+        |greedyCutVal (leastSquaresResidual A oracle k)
+          (oracle (leastSquaresResidual A oracle k)).1
+          (oracle (leastSquaresResidual A oracle k)).2|) :
+    ‖leastSquaresResidual A oracle w‖ ^ 2 ≤
+      (1 - α ^ 2 / ((m : ℝ) * (n : ℝ))) ^ w * ‖A‖ ^ 2 := by
+  have hmn_pos : (0 : ℝ) < (m : ℝ) * (n : ℝ) :=
+    mul_pos (Nat.cast_pos.mpr hm) (Nat.cast_pos.mpr hn)
+  have h0 : leastSquaresResidual A oracle 0 = A := by
+    rw [leastSquaresResidual, leastSquaresDecomp, SignedCutDecomp.residual_eq_sub,
+      SignedCutDecomp.approxMatrix_eq_sum]
+    simp
+  have hdecay := geometricDecay_of_step (f := fun k ↦ ‖leastSquaresResidual A oracle k‖ ^ 2)
+    (w := w) (q := 1 - α ^ 2 / ((m : ℝ) * (n : ℝ)))
+    (fun k ↦ sq_nonneg _)
+    (fun k _ ↦ by
+      simpa only [sq] using
+        mul_self_le_mul_self (norm_nonneg _) (leastSquaresDecomp_residual_monotone A oracle k))
+    (fun k hk ↦ by
+      have hstep := leastSquaresDecomp_step_frobeniusNorm_sq_le hm hn A oracle k
+      have hsq : (α * ‖leastSquaresResidual A oracle k‖) ^ 2 ≤
+          (greedyCutVal (leastSquaresResidual A oracle k)
+            (oracle (leastSquaresResidual A oracle k)).1
+            (oracle (leastSquaresResidual A oracle k)).2) ^ 2 := by
+        simpa [sq, sq_abs] using
+          mul_self_le_mul_self (mul_nonneg hα (norm_nonneg _)) (hprop k hk)
+      have hdiv : (α * ‖leastSquaresResidual A oracle k‖) ^ 2 / ((m : ℝ) * (n : ℝ)) ≤
+          (greedyCutVal (leastSquaresResidual A oracle k)
+            (oracle (leastSquaresResidual A oracle k)).1
+            (oracle (leastSquaresResidual A oracle k)).2) ^ 2 / ((m : ℝ) * (n : ℝ)) :=
+        div_le_div_of_nonneg_right hsq (le_of_lt hmn_pos)
+      have hrhs : ‖leastSquaresResidual A oracle k‖ ^ 2 -
+          (α * ‖leastSquaresResidual A oracle k‖) ^ 2 / ((m : ℝ) * (n : ℝ)) =
+          (1 - α ^ 2 / ((m : ℝ) * (n : ℝ))) * ‖leastSquaresResidual A oracle k‖ ^ 2 := by ring
+      dsimp only at hstep
+      exact le_trans hstep (le_trans (sub_le_sub_left hdiv _) (le_of_eq hrhs)))
+  rwa [h0] at hdecay
+
+/-- Unconditional exponential convergence for full iterative Algorithm 6 under a
+`γ`-approximate signed cut norm oracle. -/
+theorem approxCut_leastSquaresDecomp_exp_decay {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+    (A : Matrix (Fin m) (Fin n) ℝ)
+    (oracle : Matrix (Fin m) (Fin n) ℝ → SignBitset m × SignBitset n)
+    (w : ℕ) {γ : ℝ} (hγ : 0 ≤ γ)
+    (happrox : ∀ k < w,
+      γ * signedCutNorm (leastSquaresResidual A oracle k) ≤
+        |greedyCutVal (leastSquaresResidual A oracle k)
+          (oracle (leastSquaresResidual A oracle k)).1
+          (oracle (leastSquaresResidual A oracle k)).2|) :
+    ‖leastSquaresResidual A oracle w‖ ^ 2 ≤
+      (1 - γ ^ 2 / ((m : ℝ) * (n : ℝ))) ^ w * ‖A‖ ^ 2 :=
+  leastSquaresDecomp_exp_decay hm hn A oracle w hγ fun k hk ↦
+    le_trans (mul_le_mul_of_nonneg_left (frobeniusNorm_le_signedCutNorm _) hγ) (happrox k hk)
+
+/-- When the rank-1 sign matrices produced by Algorithm 5 up to width `w` are pairwise
+Frobenius-orthogonal, the full iterative Algorithm 6 produces the exact same sign vectors,
+coefficients, and residual as Algorithm 5 at every width `k ≤ w`. -/
+theorem leastSquaresDecomp_eq_greedyDecomp_of_pairwise_orthogonal {m n w : ℕ}
+    (hm : 0 < m) (hn : 0 < n) (A : Matrix (Fin m) (Fin n) ℝ)
+    (oracle : Matrix (Fin m) (Fin n) ℝ → SignBitset m × SignBitset n)
+    (horth : ∀ i j : Fin w, i ≠ j →
+      frobeniusInner
+        (Matrix.vecMulVec (signVecToReal ((greedyDecomp A oracle w).leftSigns i))
+          (signVecToReal ((greedyDecomp A oracle w).rightSigns i)))
+        (Matrix.vecMulVec (signVecToReal ((greedyDecomp A oracle w).leftSigns j))
+          (signVecToReal ((greedyDecomp A oracle w).rightSigns j))) = 0) :
+    ∀ k ≤ w,
+      leastSquaresDecomp A oracle k = greedyDecomp A oracle k ∧
+        leastSquaresResidual A oracle k = greedyResidual A oracle k := by
+  have hmn : (m : ℝ) * (n : ℝ) ≠ 0 :=
+    mul_ne_zero (Nat.cast_ne_zero.mpr hm.ne') (Nat.cast_ne_zero.mpr hn.ne')
+  intro k hk
+  induction k with
+  | zero =>
+    constructor
+    · ext j <;> exact Fin.elim0 j
+    · rw [leastSquaresResidual, leastSquaresDecomp, SignedCutDecomp.residual_eq_sub,
+        SignedCutDecomp.approxMatrix_eq_sum]
+      simp [greedyResidual]
+  | succ k ih =>
+    obtain ⟨ihD, ihR⟩ := ih (Nat.le_of_succ_le hk)
+    have hleft :
+        (leastSquaresDecomp A oracle (k + 1)).leftSigns =
+          (greedyDecomp A oracle (k + 1)).leftSigns := by
+      ext j i
+      refine Fin.lastCases ?_ (fun j' ↦ ?_) j
+      · simp only [leastSquaresDecomp, Fin.snoc_last]
+        have hres :
+            (leastSquaresDecomp A oracle k).residual A = leastSquaresResidual A oracle k := rfl
+        rw [hres, ihR]
+        rfl
+      · simp only [leastSquaresDecomp, Fin.snoc_castSucc, ihD]; rfl
+    have hright :
+        (leastSquaresDecomp A oracle (k + 1)).rightSigns =
+          (greedyDecomp A oracle (k + 1)).rightSigns := by
+      ext j i
+      refine Fin.lastCases ?_ (fun j' ↦ ?_) j
+      · simp only [leastSquaresDecomp, Fin.snoc_last]
+        have hres :
+            (leastSquaresDecomp A oracle k).residual A = leastSquaresResidual A oracle k := rfl
+        rw [hres, ihR]
+        rfl
+      · simp only [leastSquaresDecomp, Fin.snoc_castSucc, ihD]; rfl
+    have horth_k1 : ∀ i j : Fin (k + 1), i ≠ j →
+        frobeniusInner
+          (Matrix.vecMulVec
+            (signVecToReal ((greedyDecomp A oracle (k + 1)).leftSigns i))
+            (signVecToReal ((greedyDecomp A oracle (k + 1)).rightSigns i)))
+          (Matrix.vecMulVec
+            (signVecToReal ((greedyDecomp A oracle (k + 1)).leftSigns j))
+            (signVecToReal ((greedyDecomp A oracle (k + 1)).rightSigns j))) = 0 := by
+      intro i j hij
+      let i' : Fin w := ⟨i.1, lt_of_lt_of_le i.2 hk⟩
+      let j' : Fin w := ⟨j.1, lt_of_lt_of_le j.2 hk⟩
+      have hij' : i' ≠ j' := fun h ↦ hij (Fin.ext (by simpa [i', j'] using congrArg Fin.val h))
+      exact horth i' j' hij'
+    have hnorm_ls := (leastSquaresDecomp_normal_eq A oracle (k + 1)).1
+    rw [hleft, hright] at hnorm_ls
+    have hnorm_gr :=
+      (leastSquares_iff_normal_eq A (greedyDecomp A oracle (k + 1)).leftSigns
+        (greedyDecomp A oracle (k + 1)).rightSigns
+        (greedyDecomp A oracle (k + 1)).coeffs).mp
+        (leastSquares_eq_greedy_of_pairwise_orthogonal hm hn A oracle horth_k1).2
+    have hcoeffs :
+        (leastSquaresDecomp A oracle (k + 1)).coeffs =
+          (greedyDecomp A oracle (k + 1)).coeffs := by
+      ext i
+      have hi :
+          (matrixGram (greedyDecomp A oracle (k + 1)).leftSigns
+              (greedyDecomp A oracle (k + 1)).rightSigns *ᵥ
+            (leastSquaresDecomp A oracle (k + 1)).coeffs) i =
+          (matrixGram (greedyDecomp A oracle (k + 1)).leftSigns
+              (greedyDecomp A oracle (k + 1)).rightSigns *ᵥ
+            (greedyDecomp A oracle (k + 1)).coeffs) i := by
+        rw [hnorm_ls, hnorm_gr]
+      have hmul : ∀ c : Fin (k + 1) → ℝ,
+          (matrixGram (greedyDecomp A oracle (k + 1)).leftSigns
+              (greedyDecomp A oracle (k + 1)).rightSigns *ᵥ c) i =
+            ((m : ℝ) * (n : ℝ)) * c i := by
+        intro c
+        change ∑ j : Fin (k + 1),
+            (signVecToReal ((greedyDecomp A oracle (k + 1)).leftSigns i) ⬝ᵥ
+                signVecToReal ((greedyDecomp A oracle (k + 1)).leftSigns j)) *
+              (signVecToReal ((greedyDecomp A oracle (k + 1)).rightSigns i) ⬝ᵥ
+                signVecToReal ((greedyDecomp A oracle (k + 1)).rightSigns j)) * c j = _
+        have hdiag : ∀ j : Fin (k + 1),
+            (signVecToReal ((greedyDecomp A oracle (k + 1)).leftSigns i) ⬝ᵥ
+                signVecToReal ((greedyDecomp A oracle (k + 1)).leftSigns j)) *
+              (signVecToReal ((greedyDecomp A oracle (k + 1)).rightSigns i) ⬝ᵥ
+                signVecToReal ((greedyDecomp A oracle (k + 1)).rightSigns j)) * c j =
+            if j = i then ((m : ℝ) * (n : ℝ)) * c i else 0 := by
+          intro j
+          by_cases hji : j = i
+          · subst hji
+            simp [dotProduct_signVecToReal_self]
+          · simp only [hji, ↓reduceIte]
+            have h0 := horth_k1 i j (Ne.symm hji)
+            rw [frobeniusInner_vecMulVec_vecMulVec] at h0
+            rw [h0, zero_mul]
+        simp_rw [hdiag]
+        rw [Finset.sum_ite_eq' Finset.univ i]
+        simp
+      rw [hmul, hmul] at hi
+      exact mul_left_cancel₀ hmn hi
+    have hD_eq : leastSquaresDecomp A oracle (k + 1) = greedyDecomp A oracle (k + 1) := by
+      ext j
+      · exact congrFun hcoeffs j
+      · exact congrFun (congrFun hleft j) _
+      · exact congrFun (congrFun hright j) _
+    refine ⟨hD_eq, ?_⟩
+    rw [leastSquaresResidual, hD_eq, greedyDecomp_residual_eq]
 
 /-! ### Section 3.4: SIMD Block Isometry and Bit-Flip Inner Products -/
 

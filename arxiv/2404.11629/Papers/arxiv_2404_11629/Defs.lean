@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lei Zhou, "Rules and Algorithms for
-   Objective Construction of Fuzzy Sets", arXiv:2404.11629 (v1),
+   Objective Construction of Fuzzy Sets", arXiv:2404.11629 (v2),
    https://arxiv.org/abs/2404.11629. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Definitions, Superstructure Rules, and Binary Sequences for Objective Fuzzy Set Construction
 
-Core definitions and structural identities for `arXiv:2404.11629v1` (*Rules and Algorithms for
+Core definitions and structural identities for `arXiv:2404.11629v2` (*Rules and Algorithms for
 Objective Construction of Fuzzy Sets* by Lei Zhou), built on canonical `unitInterval`-valued fuzzy
 sets `U → unitInterval` and `FuzzySet.LFuzzySet unitInterval U`:
 
@@ -46,14 +46,14 @@ sets `U → unitInterval` and `FuzzySet.LFuzzySet unitInterval U`:
 
 ## Source correspondence
 
-- Section 1 (`arXiv:2404.11629v1`, eqs. (2)–(3)): `scalarCard`, `Superstructure`,
+- Section 1 (`arXiv:2404.11629v2`, eqs. (2)–(3)): `scalarCard`, `Superstructure`,
   `superstructureRank`.
-- Section 2 (`arXiv:2404.11629v1`, eqs. (4)–(7), Rules 1–4): `superstructureMem`,
+- Section 2 (`arXiv:2404.11629v2`, eqs. (4)–(7), Rules 1–4): `superstructureMem`,
   `constructFuzzySet`, `powerSetFuzzySet`, `powerSetFuzzySet_eq_one_iff`,
   `superstructureMem_set_eq_one_iff`, `fuzzy_pairing_axiom`, `fuzzy_power_set_axiom`,
   `fuzzy_union_axiom`, `fuzzy_union_axiom_iff`, `superstructure_union_axiom`,
   `superstructureMem_eq_one_of_all_one`, `superstructureMem_set_eq_zero_of_mem_zero`.
-- Section 3 (`arXiv:2404.11629v1`, eqs. (18)–(23), Rules 5–6): `expTwoSubOne`, `logTwoAddOne`,
+- Section 3 (`arXiv:2404.11629v2`, eqs. (18)–(23), Rules 5–6): `expTwoSubOne`, `logTwoAddOne`,
   `nestedBraceMem`, `BinarySeq`, `cardSeries`.
 
 ## Formalization Notes
@@ -694,7 +694,7 @@ private lemma prod_expTwoSubOne_eq_one_iff {ι : Type*} (s : Finset ι) (f : ι 
     simp [hall y hy]
     norm_num
 
-/-- Product characterization for Rule 4 (`arXiv:2404.11629v1`, Section 2, line 217):
+/-- Product characterization for Rule 4 (`arXiv:2404.11629v2`, Section 2, line 217):
 $\mu_{\tilde{A}}(x) = \prod_{y \in x} (2^{\mu_{\tilde{B}}(y)} - 1) = 1$ if and only if
 $\mu_{\tilde{B}}(y) = 1$ for every $y \in x$. -/
 theorem powerSetFuzzySet_eq_one_iff {U : Type*} (B : U → I) (x : Finset U) :

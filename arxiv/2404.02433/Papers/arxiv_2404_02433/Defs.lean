@@ -47,16 +47,13 @@ preconditioner operators on structured three-dimensional meshes.
 
 ## Source correspondence
 
-* `main-text.tex` (`arXiv:2404.02433`):
-  * Section 2.2 (`\label{sec:preliminaries}`, lines 173–368): `GridIndex`, `meshStep`,
-    `scaledConductivity`, `harmonicFaceX`, `harmonicFaceY`, `harmonicFaceZ`,
-    `\label{eq:effective formula dis}` (`discreteEffectiveConductivityZ`),
-    `\label{eq:flux}` (`inletFaceFlux`, `outletFaceFlux`),
-    `\label{eq:scaled bilinear forms}` (`tpfaBilinearStar`, `tpfaBilinearIn`, `tpfaBilinearOut`,
-    `tpfaBilinear`, `tpfaMatrix`, `tpfaRhs`).
-  * Section 3.1 (`\label{sec:methods}`, lines 370–379): `\label{eq:refer bilinear forms}`
-    (`HomogeneousReference`, `unitReference`, `refBilinearStar`, `refBilinearIn`,
-    `refBilinearOut`, `refBilinear`, `refMatrix`).
+* `main-text.tex` (`arXiv:2404.02433v1`):
+  * Section 2.2 (lines 173–368): `GridIndex`, `meshStep`, `scaledConductivity`, `harmonicFaceX`,
+    `harmonicFaceY`, `harmonicFaceZ`, Eq. (6) (`discreteEffectiveConductivityZ`), Eq. (7)
+    (`inletFaceFlux`, `outletFaceFlux`), Eq. (8) (`tpfaBilinearStar`, `tpfaBilinearIn`,
+    `tpfaBilinearOut`, `tpfaBilinear`, `tpfaMatrix`, `tpfaRhs`).
+  * Section 3.1 (lines 370–379): Eq. (9) (`HomogeneousReference`, `unitReference`,
+    `refBilinearStar`, `refBilinearIn`, `refBilinearOut`, `refBilinear`, `refMatrix`).
 
 ## Formalization Notes
 

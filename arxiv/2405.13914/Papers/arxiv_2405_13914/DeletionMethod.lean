@@ -48,14 +48,14 @@ This module formalizes the Janson–Ruciński deletion method for `k`-edge subgr
 
 ## Source correspondence
 
-Corresponds to Section 3 of `arXiv:2405.13914v1`:
+Corresponds to Section 3 of `arXiv:2405.13914v2`:
 - Section 3 (`\label{def:X}`, `\label{def:Y}`, `\label{deletion}`, `\label{eq:Ert:deletion}`):
   `subgraphFamilyCount`, `subgraphFamilyMaxEdgeDeg`, `deletionRobustEvent`,
   `setOf_subgraphFamilyCount_ge_subset`, `measureReal_deletionRobustEvent_le_exp`.
 
 ## Formalization notes
 
-In `arXiv:2405.13914v1` (`\label{deletion}`), `\cE(r, t)` is stated for every graph `F` with
+In `arXiv:2405.13914v2` (`\label{deletion}`), `\cE(r, t)` is stated for every graph `F` with
 exactly `r` edges (`r > 0`), and subsequently instantiated at `r = 4 ω₀ |T| log n` (which need
 not be an integer). When `r` is not a natural number (or exceeds `n.choose 2`), no graph `F` has
 exactly `r` edges, making the literal event equal to `Set.univ` of probability `1`

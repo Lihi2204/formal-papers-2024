@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Chain Approximation, Erratum Counterexample, and Borel Integral
 
-Formalizes the chain (corolla) approximation of Section 3.1.2 of `arXiv:2408.15883v1` under
+Formalizes the chain (corolla) approximation of Section 3.1.2 of `arXiv:2408.15883v3` under
 standard Lean axioms: the $m$-parameter linear triangular differential system (`IsChainSolution`),
 recursive coefficients and unique zero-constant-term power series solution (`chainAnomalousDim`,
 `chainOuterSeries`, `existsUnique_chainSolution`), the factorized $m$-th order linear ODE
@@ -82,7 +82,7 @@ $x \to 0^-$, $x \to 0^+$, and $x \to 0$ along `𝓝[≠] 0`.
 
 ## Source correspondence
 
-- `resurgent_tubings.tex` (`arXiv:2408.15883v1`):
+- `resurgent_tubings.tex` (`arXiv:2408.15883v3`):
   - Section 3.1.2 (lines 588–615): `IsChainSolution`, `chainLinearODEChain_chainAnomalousDim`,
     `chainAnomalousDim_one_ode`, `coeff_chainAnomalousDim_one`,
     `chainAnomalousDim_one_eq_factorialSeries`, `isFactoriallyDivergent_chainAnomalousDim_one`,

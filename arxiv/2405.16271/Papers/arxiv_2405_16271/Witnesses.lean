@@ -321,27 +321,31 @@ theorem matrixTruncPoly2_witness :
     have h00 := congrArg (fun M : MatrixTruncPoly2 ↦ M 0 0) hEq
     exact h1ne0 (by simpa [Matrix.mul_apply, Matrix.single] using h00)
   · intro _
-    let ev1 : MvPolynomial (Fin 2) ℚ →ₐ[ℚ] MvPolynomial Unit ℚ :=
-      MvPolynomial.aeval ![0, MvPolynomial.X ()]
+    let ev1 : MvPolynomial (Fin 2) ℚ →ₐ[ℚ] MvPolynomial (Fin 1) ℚ :=
+      MvPolynomial.aeval ![0, MvPolynomial.X 0]
     have hev1I : ∀ p ∈ I, ev1 p = 0 := by
       intro p hp; rw [Ideal.mem_span_singleton] at hp; rcases hp with ⟨q, rfl⟩; simp [ev1]
-    let liftEv1 : TruncPoly2 →ₐ[ℚ] MvPolynomial Unit ℚ := Ideal.Quotient.liftₐ I ev1 hev1I
+    let liftEv1 : TruncPoly2 →ₐ[ℚ] MvPolynomial (Fin 1) ℚ := Ideal.Quotient.liftₐ I ev1 hev1I
     let proj00 : MatrixTruncPoly2 →ₗ[ℚ] TruncPoly2 :=
       { toFun := fun M ↦ M 0 0
         map_add' := fun _ _ ↦ rfl
         map_smul' := fun r M ↦ by simp [Matrix.smul_apply] }
-    let proj : MatrixTruncPoly2 →ₗ[ℚ] MvPolynomial Unit ℚ := liftEv1.toLinearMap.comp proj00
+    let proj : MatrixTruncPoly2 →ₗ[ℚ] MvPolynomial (Fin 1) ℚ := liftEv1.toLinearMap.comp proj00
     have hsurj : Function.Surjective proj := by
       intro p
-      let liftP : MvPolynomial (Fin 2) ℚ := MvPolynomial.rename (fun _ : Unit ↦ (1 : Fin 2)) p
+      let liftP : MvPolynomial (Fin 2) ℚ :=
+        MvPolynomial.rename (fun _ : Fin 1 ↦ (1 : Fin 2)) p
       refine ⟨Matrix.single 0 0 (Ideal.Quotient.mk I liftP), ?_⟩
       change liftEv1 (Matrix.single (0 : Fin 2) 0 (Ideal.Quotient.mk I liftP) 0 0) = p
       simp only [Matrix.single_apply]
       change ev1 liftP = p
-      have hcomp : ev1.comp (MvPolynomial.rename (R := ℚ) (fun _ : Unit ↦ (1 : Fin 2))) =
-          AlgHom.id ℚ (MvPolynomial Unit ℚ) := by ext; simp [ev1]
+      have hcomp :
+          ev1.comp (MvPolynomial.rename (R := ℚ) (fun _ : Fin 1 ↦ (1 : Fin 2))) =
+            AlgHom.id ℚ (MvPolynomial (Fin 1) ℚ) := by
+        ext i
+        simp [Fin.eq_zero i, ev1]
       exact AlgHom.congr_fun hcomp p
-    exact mvPolynomial_not_finite () (Module.Finite.of_surjective proj hsurj)
+    exact mvPolynomial_not_finite (0 : Fin 1) (Module.Finite.of_surjective proj hsurj)
   · rw [satisfiesCommRel_iff]
     intro a b M; ext i j
     cases a <;> cases b

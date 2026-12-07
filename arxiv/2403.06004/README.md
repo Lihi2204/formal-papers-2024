@@ -1,8 +1,10 @@
 # Formalization of *Determining the Locating Rainbow Connection Number of Vertex-Transitive Graphs*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2403.06004v1` (*Determining the Locating Rainbow Connection Number of Vertex-Transitive Graphs* by Ariestha Widyastuty Bustan, ANM Salman, and Pritta Etriana Putri), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-All sound results from Sections 1, 2.1, and 2.2.1 are formalized faithfully alongside the exact locating rainbow connection number of complement cycle graphs $R_{(n,3)} = \overline{C_n}$ for all $n \ge 5$, while Theorem 9 (`teo5`, `advance.tex:324-336`) in Section 2.2.2 and the cited `rvc(C_n)` formula in Theorem 5 (`cn1`, `advance.tex:90-105`) do not hold as stated and are formally disproved (with `cn1` repaired and Theorem 9 / `teo5` refuted on both $K_{3,3}$ and $R_{(14,3)}$; see `## Refuted Key Results` and `## Formalization Notes`).
+All sound results from Sections 1, 2.1, and 2.2.1 are formalized faithfully alongside the exact locating rainbow connection number of complement cycle graphs $R_{(n,3)} = \overline{C_n}$ for all $n \ge 5$, while Theorem 9 (`teo5`, `advance.tex:324-336`) in Section 2.2.2 and the cited `rvc(C_n)` formula in Theorem 5 (`cn1`, `advance.tex:90-105`) do not hold as stated and are formally disproved (with `cn1` repaired and Theorem 9 / `teo5` disproved on both $K_{3,3}$ and $R_{(14,3)}$; see `## Formalization Notes`).
 
 ## Formalization Notes
 
@@ -37,6 +39,7 @@ The notes below record mathematical discrepancies encountered when formalizing B
 - **Exact classification and proof discrepancies**: `Papers.arxiv_2403_06004.complCycleGraph_locatingRainbowConnectionNumber` proves that for all $n \ge 5$,
   $$\mathrm{rvcl}(\overline{C_n}) = \begin{cases} 3, & n = 6, \\ \lfloor n / 3 \rfloor + 2 = (n + 6) / 3, & n = 5 \text{ or } n \ge 7. \end{cases}$$
   This agrees with `teo5Formula n` for $5 \le n \le 13$ (`Papers.arxiv_2403_06004.teo5_agrees_le_thirteen`, including Figures `R56`, `R456`, and `R7-22`), and first diverges at $n = 14$ (coinciding again only at $n \in \{15, 16, 18, 21\}$, and strictly differing for all $n \ge 22$). In the proof (`advance.tex:354-365`), the counting argument omits singleton color classes that do not leave two adjacent vertices uncolored and leaves gaps of length $5$ instead of $3$ in the coloring rule (and Step (b) at line 361 prints "even $r$" in place of "odd $r$").
+- **Downstream results**: None — Theorem 9 (`teo5`) is the final theorem in Section 2.2.2; the independent small-order observations at lines 374–389 (Figures `R456` and `R7-22`) hold and are proved directly as `Papers.arxiv_2403_06004.figR456` and `Papers.arxiv_2403_06004.figR722`.
 
 ## Source & Attribution
 
@@ -47,10 +50,6 @@ The notes below record mathematical discrepancies encountered when formalizing B
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- Theorem 9 (advance.tex:324) (`teo5`, lines 324–336, `arXiv:2403.06004v1`) and the isomorphism remark at line 391 are refuted under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [`ComplCycleGraphs.lean`](Papers/arxiv_2403_06004/ComplCycleGraphs.lean) via `Papers.arxiv_2403_06004.teo5_disproof_general_regular` and `Papers.arxiv_2403_06004.teo5_not_forall_general` (on $K_{3,3}$ at $n = 6$, with `Papers.arxiv_2403_06004.k33_locatingRainbowConnectionNumber` proving `rvcl(K_{3,3}) = 4`) as well as `Papers.arxiv_2403_06004.teo5_disproof_complCycleGraph_14` and `Papers.arxiv_2403_06004.teo5_not_forall_complCycleGraph` (on `complCycleGraph 14`), paired with the standing-hypothesis non-vacuity witness `Papers.arxiv_2403_06004.teo5_standing_hypotheses_nonempty`, exact classification `Papers.arxiv_2403_06004.complCycleGraph_locatingRainbowConnectionNumber`, and `Papers.arxiv_2403_06004.teo5_agrees_le_thirteen` ($5 \le n \le 13$); see `## Formalization Notes`. Downstream results not formalized (depend on refuted Theorem 9 / teo5): None — Theorem 9 (`teo5`) is the final theorem in Section 2.2.2; the independent small-order observations at lines 374–389 (Figures `R456` and `R7-22`) hold and are proved directly as `Papers.arxiv_2403_06004.figR456` and `Papers.arxiv_2403_06004.figR722`.
 
 ## Module Inventory
 

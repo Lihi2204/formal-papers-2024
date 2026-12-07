@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rodrigo Santos Monteiro, "Algebraic
    Topology Without Open Sets: A Net Approach to Homotopy Theory in Limit Spaces",
-   arXiv:2412.11011 (v1), https://arxiv.org/abs/2412.11011v1. Original paper copyright (c) 2024
+   arXiv:2412.11011 (v2), https://arxiv.org/abs/2412.11011v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Real.Cardinality
 Inherence, `L`-open sets, the topological modification functor and adjunction
 `PrConvCat.toTopCat ⊣ PrConvCat.fromTopCat`, topological modification of `seqReal`, the limit
 modification functor and adjunction `KentConvCat.toConvCat ⊣ KentConvCat.fromConvCat`, and
-supremum vs. infimum characterization for Section 2.2 of `arXiv:2412.11011v1` (Rodrigo Santos
+supremum vs. infimum characterization for Section 2.2 of `arXiv:2412.11011v2` (Rodrigo Santos
 Monteiro).
 
 ## Main declarations
@@ -35,7 +35,7 @@ Monteiro).
 
 ## Source correspondence
 
-- Preprint: Rodrigo Santos Monteiro, `arXiv:2412.11011v1` (`TCC-Arxiv.tex`):
+- Preprint: Rodrigo Santos Monteiro, `arXiv:2412.11011v2` (`TCC-Arxiv.tex`):
   `\label{symbol:inherence}`,
   `\label{symbol:limitMod}` (noting that `TCC-Arxiv.tex:1268` cites `\ref{215}` where `\ref{seq}`
   is meant for sequential convergence on `ℝ`, formalized on `Preconvergence.seqReal` in

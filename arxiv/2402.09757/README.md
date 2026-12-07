@@ -1,27 +1,29 @@
 # Construction of CCC and ZCCS Through Additive Characters Over Galois Field
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gobinda Ghosh and Sachin Pathak, *Construction of CCC and ZCCS Through
-Additive Characters Over Galois Field* (`arXiv:2402.09757v1`).
+Additive Characters Over Galois Field* (`arXiv:2402.09757v3`).
 
 ## Formalization Notes
 
 The notes below record two statement discrepancies identified during the formalization of Gobinda Ghosh
 and Sachin Pathak, *Construction of CCC and ZCCS Through Additive Characters Over Galois Field*
-(`arXiv:2402.09757v1`), together with compiling Lean counterexamples and amended theorems.
+(`arXiv:2402.09757v3`), together with compiling Lean counterexamples and amended theorems.
 
 ---
 
 ### 1. Aperiodic ZCCS Set-Size Bound (Section 2, Lemma 1)
 
 #### Source Statement
-In Section 2 (Lemma 1) of `arXiv:2402.09757v1`, an aperiodic $(s, m, l, z)$-ZCCS is stated to
+In Section 2 (Lemma 1) of `arXiv:2402.09757v3`, an aperiodic $(s, m, l, z)$-ZCCS is stated to
 satisfy
 $$s \le m \left\lfloor \frac{l}{z} \right\rfloor,$$
 with optimality defined by $s = m \lfloor l / z \rfloor$.
 
 #### Discrepancy and Mathematical Resolution
 The inequality $s \le m \lfloor l / z \rfloor$ is the set-size upper bound for **periodic** ZCCS.
-For **aperiodic** ZCCS (Definition 3 of `arXiv:2402.09757v1`), the tight upper bound of Liu, Guan,
+For **aperiodic** ZCCS (Definition 3 of `arXiv:2402.09757v3`), the tight upper bound of Liu, Guan,
 Ng, and Chen (2011) is
 $$s \le m \left\lfloor \frac{l + z - 1}{z} \right\rfloor.$$
 When $z \mid l$ (which holds for the paper's main construction in Section 4, where $l = n q$ and
@@ -56,7 +58,7 @@ when $z \nmid l$, an aperiodic $(s, m, l, z)$-ZCCS can strictly exceed $m \lfloo
 ### 2. Parameter Order in Theorem 2 and Example 2 (Section 4)
 
 #### Source Statement
-In Definition 3 (Section 2) of `arXiv:2402.09757v1`, a ZCCS parameter 4-tuple $(s, m, l, z)$ denotes
+In Definition 3 (Section 2) of `arXiv:2402.09757v3`, a ZCCS parameter 4-tuple $(s, m, l, z)$ denotes
 $s$ code sets, $m$ sequences per set, sequence length $l$, and zero correlation zone (ZCZ) width
 $z$. In Section 4:
 - Theorem 2 defines $T = \{\psi(G^{\mathbf{c}}_k) : 0 \le k \le q - 1,\, 0 \le c_i \le p_i - 1\}$,
@@ -74,7 +76,7 @@ coordinate (ZCZ width $z = q$) are transposed in the printed 4-tuple $(s, m, l, 
    so no $(nq, q, q, nq)$-ZCCS (and in particular no $(18, 9, 9, 18)$-ZCCS) can exist.
 2. In the actual Section 4 construction, each sequence has length $l = nq$ ($l = 18$ in Example 2)
    and zero correlation zone width $z = q$ ($z = 9$ in Example 2), consistent with Table 1
-   (`Length: np^r`, `Users: np^r`, `ZCZ: p^r`) and with Figure 3 of `arXiv:2402.09757v1` (which
+   (`Length: np^r`, `Users: np^r`, `ZCZ: p^r`) and with Figure 3 of `arXiv:2402.09757v3` (which
    shows $\mathrm{AACF}(0) = 162 = 9 \times 18$, vanishing auto-correlation for $1 \le \lvert \tau
    \rvert \le 8$, and nonzero boundary peaks $\mathrm{AACF}(\pm 9) = 81$ at $\lvert \tau \rvert = 9$).
 
@@ -98,7 +100,7 @@ coordinate (ZCZ width $z = q$) are transposed in the printed 4-tuple $(s, m, l, 
 - **Title**: *Construction of CCC and ZCCS Through Additive Characters Over Galois Field*
 - **Author(s)**: Gobinda Ghosh, Sachin Pathak
 - **Copyright**: Copyright © 2024 Gobinda Ghosh, Sachin Pathak (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.09757 (`arXiv:2402.09757v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2402.09757 (`arXiv:2402.09757v3`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
   https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -112,7 +114,7 @@ coordinate (ZCZ width $z = q$) are transposed in the printed 4-tuple $(s, m, l, 
 ## Scope & Formalization Summary
 
 This development formalizes the definitions, constructions, main theorems, concrete finite-field
-examples, and parameter-family remarks of `arXiv:2402.09757v1` in Lean 4 using standard axioms
+examples, and parameter-family remarks of `arXiv:2402.09757v3` in Lean 4 using standard axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Aperiodic Correlations, ZCCS Set-Size Bounds, and Finite-Field Characters (Section 2)**:
@@ -150,7 +152,7 @@ examples, and parameter-family remarks of `arXiv:2402.09757v1` in Lean 4 using s
 
 ### Source Statement Discrepancies & Repairs
 
-Two statement discrepancies in `arXiv:2402.09757v1` are documented in detail in
+Two statement discrepancies in `arXiv:2402.09757v3` are documented in detail in
 `## Formalization Notes` together with compiling counterexamples and amended theorems:
 
 1. **Lemma 1 (Section 2)**: states the periodic ZCCS upper bound $s \le m \lfloor l / z \rfloor$
@@ -168,7 +170,7 @@ Two statement discrepancies in `arXiv:2402.09757v1` are documented in detail in
 
 ## Module Map
 
-| Source Section (`arXiv:2402.09757v1`) | Lean Module | Key Declarations |
+| Source Section (`arXiv:2402.09757v3`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Umbrella export | `Papers.arxiv_2402_09757` | Re-exports all paper modules |
 | Section 2, Definitions 1–3 | `Papers.arxiv_2402_09757.Preliminaries` | `accf`, `aacf`, `codeSetACCS`, `IsZCCS`, `IsCCC`, `IsOptimalZCCS` |

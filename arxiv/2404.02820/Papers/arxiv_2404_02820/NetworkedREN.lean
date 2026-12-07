@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted from: Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo Ferrari-Trecate,
    "Optimal distributed control with stability guarantees by training a network of neural
-   closed-loop maps", arXiv:2404.02820v1, https://arxiv.org/abs/2404.02820v1.
+   closed-loop maps", arXiv:2404.02820v2, https://arxiv.org/abs/2404.02820v2.
    Copyright (c) 2024 Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo
    Ferrari-Trecate, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5
@@ -24,7 +24,7 @@ $\mathcal{L}_2$-stable networked Recurrent Equilibrium Network (REN) operators
 $\mathcal{R}[\theta, \gamma_R]$ and their closed-loop Neural System Level Synthesis (Neur-SLS)
 stability guarantees from Danilo Saccani, Leonardo Massai, Luca Furieri, and Giancarlo
 Ferrari-Trecate, *Optimal distributed control with stability guarantees by training a network of
-neural closed-loop maps* (`arXiv:2404.02820v1`), proved under standard Lean axioms.
+neural closed-loop maps* (`arXiv:2404.02820v2`), proved under standard Lean axioms.
 
 Specifically, we establish three main components:
 
@@ -86,7 +86,7 @@ Specifically, we establish three main components:
 
 ## Source correspondence
 
-- `Main_v1.tex` (`arXiv:2404.02820v1`):
+- `Main_v1.tex` (`arXiv:2404.02820v2`):
   - Section III.A, interconnection `\eqref{eq:interconnUE}`, global storage dissipation
     `\eqref{eq:dissipativityInterconnection}`, and Proposition 1 (`\label{propstab}`,
     lines 355–465): `Papers.arxiv_2404_02820.networkedREN_interconnection_eq`,

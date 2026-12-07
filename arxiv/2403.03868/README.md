@@ -1,5 +1,7 @@
 # Confidence on the Focal: Conformal Prediction with Selection-Conditional Coverage
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ying Jin and Zhimei Ren, *Confidence on the Focal: Conformal Prediction
 with Selection-Conditional Coverage* (`arXiv:2403.03868v3`).
 
@@ -100,7 +102,6 @@ outside formal theorem scope.
 | App E.1 (`appendix.tex:2338-2466`), Lemma 1 | `Papers/arxiv_2403_03868/AsymptoticFCR.lean` | `IsTestPermEquivariant`, `thresholdSelectionSet`, `relSymmDiff`, `tendsto_fcr_and_condMiscoverage_eq_triangular`, `tendsto_fcr_and_condMiscoverage_eq` |
 | App E.4 (`appendix.tex:2668-2716`), Prop 8 | `Papers/arxiv_2403_03868/SampleSplitting.lean` | `splittingSelection`, `splittingRefSet`, `splittingPredictionSet`, `splitting_hasStrongSelectionCoverage`, `splitting_hasWeakSelectionCoverage_of_exchangeable` |
 | App E.5 (`appendix.tex:2718-2780`), Prop 9 | `Papers/arxiv_2403_03868/AsymptoticRefSetSize.lean` | `thresholdRefSet`, `tendsto_card_thresholdRefSet_div_ae`, `pvalTwoRegimeRefSet`, `tendsto_card_pvalTwoRegimeRefSet_div_ae` |
-| Umbrella export | `Papers/arxiv_2403_03868.lean` | Re-exports all paper modules under `Papers.arxiv_2403_03868` |
 
 ## Formalization Notes
 
@@ -167,3 +168,13 @@ with repaired Lean statements and compiling counterexamples to the literal print
    - *Counterexamples*: `exists_linear_penalty_conformalPValue_lt` shows `p_0 = 1 / 2 < 1 = p̄_0`
      for the linear penalty at `Y_0 = -1, c = 0`, and `exists_indicator_boundary_conformalPValue_lt`
      shows `p_0 = 1 / 2 < 1 = p̄_0` for the indicator penalty when `μ̂(x_0) - μ̂(x_1) = 2 = M`.
+
+6. **Explicit domain and totalization guards (`implementation.tex:610`, `appendix.tex:2348`)**:
+   - In `Papers/arxiv_2403_03868/PreliminarySetSelection.lean`, Proposition 5 (`implementation.tex:610`)
+     explicitly assumes `2 ≤ K` and `K + 1 ≤ n` so the `(K - 1)`-th and `(K + 1)`-th calibration
+     order statistics `η⁻` and `η⁺` exist.
+   - In `Papers/arxiv_2403_03868/AsymptoticFCR.lean`, Lemma 1 (`appendix.tex:2345-2361`) uses the
+     guarded relative symmetric difference `relSymmDiff A B = |A ∆ B| / (|A| ∨ 1)` (matching the
+     `1 ∨ |Ŝ|` denominator convention of `fcp` in `setup.tex:118` and `appendix.tex:2366`, avoiding
+     Lean's totalized `a / 0 = 0` when `Ŝ = ∅`) and indexes the conditional miscoverage limit by
+     `p.2 + 1` test units so test index `0` is non-vacuously present.

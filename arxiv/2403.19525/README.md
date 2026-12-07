@@ -1,20 +1,22 @@
-# Projectivity Meets Uniform Post-Interpolant: Classical and Intuitionistic Logic (`arXiv:2403.19525v1`)
+# Projectivity Meets Uniform Post-Interpolant: Classical and Intuitionistic Logic (`arXiv:2403.19525v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **Mojtaba Mojtahedi** and **Konstantinos Papafilippou**, *"Projectivity
-meets Uniform Post-Interpolant: Classical and Intuitionistic Logic"* (`arXiv:2403.19525v1`,
+meets Uniform Post-Interpolant: Classical and Intuitionistic Logic"* (`arXiv:2403.19525v2`,
 28 March 2024; `aiml.tex`).
 
 ## Formalization Notes
 
 Source: Mojtaba Mojtahedi and Konstantinos Papafilippou, *"Projectivity meets Uniform
-Post-Interpolant: Classical and Intuitionistic Logic"*, `arXiv:2403.19525v1` (28 March 2024;
+Post-Interpolant: Classical and Intuitionistic Logic"*, `arXiv:2403.19525v2` (28 March 2024;
 `aiml.tex`).
 
 ### Note
 
 #### 1. Boundary condition $1 \leq n$ (or $\mathscr{K} \neq \mathrm{AllModels}$ at $n = 0$) in Lemma 10 (Section 5, `aiml.tex:2318–2324`)
 
-- **Compiled statement (Lemma 10, `aiml.tex:2318–2321`, `arXiv:2403.19525v1`)**:
+- **Compiled statement (Lemma 10, `aiml.tex:2318–2321`, `arXiv:2403.19525v2`)**:
   *"A class $\mathscr{K}$ of Kripke models is equal to the class of all models of some $A$ with
   $c(A) \leq n$ iff $\mathscr{K}$ is $\leq_n$-downward closed."* (citing S. Ghilardi, *Unification
   in intuitionistic logic*, J. Symbolic Logic 64(2) (1999), 859–880).
@@ -47,7 +49,7 @@ Post-Interpolant: Classical and Intuitionistic Logic"*, `arXiv:2403.19525v1` (28
 ### Proof-Level Formalization Notes (Theorem Statements Unchanged)
 
 The following proof details were adjusted internally while proving the corresponding theorem
-statements in `arXiv:2403.19525v1` without adding hypotheses or altering conclusions:
+statements in `arXiv:2403.19525v2` without adding hypotheses or altering conclusions:
 
 1. **Pullback formulation in Theorem 4 and Lemma 7 (Section 4, `aiml.tex:2128–2188`)**:
    In the left-to-right induction on Kripke model size/height in Theorem 4 (`aiml.tex:2128–2136`),
@@ -87,13 +89,22 @@ statements in `arXiv:2403.19525v1` without adding hypotheses or altering conclus
    $\Sigma\,i,\,(M\,i).\mathrm{World}$, providing a finite family of $(n-1)$-bisimilar
    representatives directly inside $\mathscr{K}$
    (`isClassBExtendable_downwardClosure`, `isClassGammaExtendable_downwardClosure`).
+5. **Finite rooted Kripke posets (Section 2, `aiml.tex:1705–1718`)**:
+   Although Section 2 introduces frames $(W,\preceq)$ as reflexive and transitive, the paper's own
+   conventions—requiring *the* minimum element as root (`aiml.tex:1711`), defining variants by
+   changing only the root valuation while keeping all non-root worlds fixed (`aiml.tex:2053–2056`,
+   which preserves persistence only when the root forms a singleton cluster), and inducting on
+   Kripke-model height over proper generated submodels at non-root worlds (`aiml.tex:2126–2131`)—implicitly
+   enforce antisymmetry. Formalizing finite rooted Kripke models as partial orders
+   (`IntFormula.RootedKripkePoset`) matches these arguments while preserving exact syntactic
+   equivalence for `IntProvable`.
 
 ## Source & Attribution
 
 - **Title**: *Projectivity meets Uniform Post-Interpolant: Classical and Intuitionistic Logic*
 - **Author(s)**: Mojtaba Mojtahedi, Konstantinos Papafilippou
 - **Copyright**: Copyright © 2024 Mojtaba Mojtahedi, Konstantinos Papafilippou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.19525 (`arXiv:2403.19525`, formalized version `arXiv:2403.19525v1`); arXiv math.LO (2024)
+- **Source**: https://arxiv.org/abs/2403.19525 (`arXiv:2403.19525`, formalized version `arXiv:2403.19525v2`); arXiv math.LO (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -101,7 +112,7 @@ statements in `arXiv:2403.19525v1` without adding hypotheses or altering conclus
 ## Scope & Foundations
 
 Every compiled definition, lemma, theorem, corollary, remark, and counterexample in Sections 1–6 of
-`arXiv:2403.19525v1` is formalized and verified under **standard Lean axioms** (`propext`,
+`arXiv:2403.19525v2` is formalized and verified under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`), with zero custom axioms, zero megatheorem axioms, and zero
 assumed open conjectures.
 

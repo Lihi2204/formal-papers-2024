@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Qiang Li, Michal Yemini, Hoi-To Wai,
 "Clipped SGD Algorithms for Performative Prediction: Tight Bounds for Clipping Bias and Remedies",
-arXiv:2404.10995 (v1), https://arxiv.org/abs/2404.10995. Original paper copyright (c) 2024 the
+arXiv:2404.10995 (v2), https://arxiv.org/abs/2404.10995. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 Formalizes the non-convex stationarity analysis of `PCSGD` on `ℝ^d` (`X = Set.univ`) from Section
 3.1 (`\label{sec:anal}`, `main_arxiv.tex` lines 378–424) and Appendix D (`\label{app:noncvx}`,
 lines 1113–1215) of
-`arXiv:2404.10995v1`: `pcsgdNonConvexBiasDP`, `pcsgdNonConvexBias`, `pcsgd_nonConvex_dp_step_le`,
+`arXiv:2404.10995v2`: `pcsgdNonConvexBiasDP`, `pcsgdNonConvexBias`, `pcsgd_nonConvex_dp_step_le`,
 `pcsgd_nonConvex_dp_grad_sq_sum_le`, `pcsgd_nonConvex_grad_sq_sum_le` (`thm:nvcx`),
 `pcsgd_nonConvex_uniform_stopping_le`, and `exists_thm_nvcx_literal_stepsize_counterexample`.
 -/

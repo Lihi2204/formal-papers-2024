@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Tasbihi, Frank R. Kschischang, "On
-   Binary Shadow Codes", arXiv:2408.09287 (v1), https://arxiv.org/abs/2408.09287. Original paper
+   Binary Shadow Codes", arXiv:2408.09287 (v3), https://arxiv.org/abs/2408.09287. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.FieldTheory.FunctionField.Place.RatFunc.Order
 
 This module establishes the function-field place-extension fiber counts and Frobenius characteristic
 reductions used to prove Theorem 2 (`thm:number of zeros`, Schmidt's Kummer curve point-count bound)
-of Amir Tasbihi and Frank R. Kschischang, *"On Binary Shadow Codes"* (`arXiv:2408.09287v1`).
+of Amir Tasbihi and Frank R. Kschischang, *"On Binary Shadow Codes"* (`arXiv:2408.09287v3`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ of Amir Tasbihi and Frank R. Kschischang, *"On Binary Shadow Codes"* (`arXiv:240
 
 ## Source correspondence
 - Supporting function-field infrastructure for Theorem 2 (`main.tex` lines 178–193, citing
-  W. M. Schmidt, *Equations over Finite Fields*, Sec. 2.11), `arXiv:2408.09287v1`.
+  W. M. Schmidt, *Equations over Finite Fields*, Sec. 2.11), `arXiv:2408.09287v3`.
 
 ## Formalization Notes
 None.

@@ -67,7 +67,7 @@ In `arXiv:2404.13559`:
 * Both Proposition 2.1 and Proposition 2.3 require `n ≠ 1`; Proposition 2.3 additionally requires
   odd characteristic (`ringChar F ≠ 2`) and absolute value on the square-divisor alternating sum
   (counterexamples formalized in `Papers/arxiv_2404_13559/Errata.lean`).
-* In Section 3.3, `\label{eq:bd_S}` bounds `|𝔼_P(μ_Q · ∑_{R ⊆ P \ Q} η_R)|` by
+* In Section 3.3, Eq. (18) bounds `|𝔼_P(μ_Q · ∑_{R ⊆ P \ Q} η_R)|` by
   `2^{#P - #Q} |𝔼_P(μ_Q)|`; because `μ_Q` changes sign, a pointwise bound on `∑ η_R` does not
   pass outside the expectation in general (counterexample formalized in
   `Papers/arxiv_2404_13559/ErrataBdS.lean`). Here the same final bound
@@ -78,7 +78,7 @@ In `arXiv:2404.13559`:
 
 public section
 
-open MeasureTheory ProbabilityTheory Polynomial
+open MeasureTheory Polynomial
 open scoped Polynomial
 
 namespace Papers.arxiv_2404_13559

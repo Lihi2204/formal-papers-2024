@@ -34,7 +34,7 @@ matching index `s = i` (`A₁₁⁻¹ i i = 3 / (2(k+2))`), `eq.volinterpreitera
 still preserves `IsLocalMaxVolSubmatrix`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -44,6 +44,7 @@ namespace Papers.arxiv_2405_04330
 
 /-- Sharpness matrix `geSharpMat m n k` (`ex:sharpness`, §A): top-left `k × k` has diagonal
 `k + 1` and off-diagonal `-1`, off-diagonal blocks `-1`, and bottom-right has `k + 1`. -/
+@[expose]
 def geSharpMat (m n k : ℕ) : Matrix (Fin m) (Fin n) ℝ :=
   Matrix.of fun i j ↦
     if i.1 < k ∧ j.1 < k then (if i.1 = j.1 then (k : ℝ) + 1 else -1)

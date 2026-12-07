@@ -1,12 +1,14 @@
 # SWIFT: A Monotonic, Flux-Form Semi-Lagrangian Tracer Transport Scheme for Flow with Large Courant Numbers
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record four formula discrepancies observed in the compiled LaTeX source
 (`main.tex`) of Thomas M. Bendall and James Kent, *"SWIFT: A
 Monotonic, Flux-Form Semi-Lagrangian Tracer Transport Scheme for Flow with Large Courant Numbers"*
-(`arXiv:2405.20006v1`, 2024-05-30). Each entry cites the exact equation and line range in
-`arXiv:2405.20006v1`, states the amended formulation used in the formalization, and points to
+(`arXiv:2405.20006v3`, 2024-05-30). Each entry cites the exact equation and line range in
+`arXiv:2405.20006v3`, states the amended formulation used in the formalization, and points to
 compiling Lean 4 counterexamples constructed on strictly positive meshes, positive densities, and
 positive time steps.
 
@@ -14,7 +16,7 @@ positive time steps.
 
 ### 1. Negative-velocity integer and fractional flux formulas (Section 2.1.3)
 
-- **Source location (`arXiv:2405.20006v1`)**:
+- **Source location (`arXiv:2405.20006v3`)**:
   - `main.tex`, lines 293–299, Eq. (13) (and the constant-density specialization Eq. (16), lines
     321–327),
   - `main.tex`, lines 302–308, Eq. (14).
@@ -49,7 +51,7 @@ positive time steps.
 
 ### 2. Time-level superscripts in the 1D mixing-ratio update (Section 2.2)
 
-- **Source location (`arXiv:2405.20006v1`)**: `main.tex`, lines 413–415, Eq. (27).
+- **Source location (`arXiv:2405.20006v3`)**: `main.tex`, lines 413–415, Eq. (27).
 - **Note**: Eq. (27) prints $m^{n+1} = (\rho m)^n / \rho^n$, using time-level-$n$ quantities
   rather than the updated time-level-$(n+1)$ tracer mass and density
   $m^{n+1} = (\rho m)^{n+1} / \rho^{n+1}$.
@@ -64,7 +66,7 @@ positive time steps.
 
 ### 3. Omitted time step $\Delta t$ in 2D advective tracer SWIFT denominator (Section 3.3)
 
-- **Source location (`arXiv:2405.20006v1`)**: `main.tex`, lines 598–600, Eq. (50).
+- **Source location (`arXiv:2405.20006v3`)**: `main.tex`, lines 598–600, Eq. (50).
 - **Note**: Eq. (50) writes
   $\sigma^{n+1} = \sigma - \Delta t \nabla_x \cdot \mathcal{F}^x(\sigma, u^x, V) - \nabla_y \cdot \mathcal{F}^y(\sigma, u^y, V)$,
   omitting the factor $\Delta t$ before $\nabla_y \cdot \mathcal{F}^y(\sigma, u^y, V)$. When
@@ -85,7 +87,7 @@ positive time steps.
 
 ### 4. Three-dimensional SWIFT density flux-divergence summary and intermediate densities (Section 5.1.1)
 
-- **Source location (`arXiv:2405.20006v1`)**:
+- **Source location (`arXiv:2405.20006v3`)**:
   - `main.tex`, lines 956–958, Eq. (64),
   - `main.tex`, lines 960–967, Eqs. (65b)–(65d),
   - `main.tex`, lines 969–972, Eq. (66).
@@ -132,16 +134,16 @@ positive time steps.
 - **Title**: *SWIFT: A Monotonic, Flux-Form Semi-Lagrangian Tracer Transport Scheme for Flow with Large Courant Numbers*
 - **Authors**: Thomas M. Bendall, James Kent
 - **Copyright**: Copyright © 2024 Crown Copyright, Met Office, and the authors (retained under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/2405.20006](https://arxiv.org/abs/2405.20006) (`arXiv:2405.20006v1`, 2024-05-30, `arXiv math.NA`)
+- **Source**: [https://arxiv.org/abs/2405.20006](https://arxiv.org/abs/2405.20006) (`arXiv:2405.20006v3`, 2024-05-30, `arXiv math.NA`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original work is licensed without warranties; see Section 5 of the [CC BY 4.0 Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2405_20006.lean`, `Papers/arxiv_2405_20006/*.lean`, and `README.md`) is an AI-generated adaptation of `arXiv:2405.20006v1` in which the paper's mathematical definitions, analytical benchmark fields, and proofs are formalized in Lean 4, with four compiled-source equation discrepancies repaired and documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2405_20006.lean`, `Papers/arxiv_2405_20006/*.lean`, and `README.md`) is an AI-generated adaptation of `arXiv:2405.20006v3` in which the paper's mathematical definitions, analytical benchmark fields, and proofs are formalized in Lean 4, with four compiled-source equation discrepancies repaired and documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ---
 
 ## Overview & Scope
 
-This formalization verifies the mathematical theory of the SWIFT (Splitting With Improved FFSL for Tracers) flux-form semi-Lagrangian transport scheme from `arXiv:2405.20006v1` inside `namespace Papers.arxiv_2405_20006`.
+This formalization verifies the mathematical theory of the SWIFT (Splitting With Improved FFSL for Tracers) flux-form semi-Lagrangian transport scheme from `arXiv:2405.20006v3` inside `namespace Papers.arxiv_2405_20006`.
 
 - **Axioms**: Every theorem and counterexample is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and no additional axiomatized results.
 - **What is formalized**:
@@ -151,14 +153,14 @@ This formalization verifies the mathematical theory of the SWIFT (Splitting With
   - 3D mesh operators, 5-stage Strang-split 3D SWIFT density and consistent tracer schemes, conservative flux-divergence equivalence, conservation, 3D divergence-linearity, tracer consistency, arbitrary-Courant 3D monotonicity and positivity, and a Courant-number-2 3D non-vacuity witness (Section 5.1).
   - Vertically-shifted Charney–Phillips staggered mesh, volume/mass/density/vertical-flux remapping, identity tracer remapping, exact commutation of mass remapping with primary transport, and full 3D Charney–Phillips conservation, consistency, arbitrary-Courant monotonicity and positivity, together with a Courant-number-2 non-vacuity witness (Section 5.2).
   - All 2D and 3D analytical benchmark initial conditions (2D sinusoidal density, 2D sinusoidal tracer, Zalesak slotted cylinders, 3D linearly stratified density, and 3D step tracer) and velocity fields (2D constant background wind, Skamarock–Kent non-divergent deformational wind, 2D divergent deformational wind, and 3D Skamarock deformational wind) together with their periodicity, extrema, exact travelling-wave solutions, rigid-lid vertical boundary conditions, and analytical divergence identities (Sections 4, 5.3, Appendix B).
-  - Compiling Lean counterexamples and amended formulations for four formula discrepancies in `arXiv:2405.20006v1` (see `## Formalization Notes`).
+  - Compiling Lean counterexamples and amended formulations for four formula discrepancies in `arXiv:2405.20006v3` (see `## Formalization Notes`).
 - **Scope boundary**: Numerical simulation runs in LFRic, empirical error-norm tables, and plotted profiles (Sections 4.1–4.4 and 5.3) are empirical experiments and are not re-executed.
 
 ---
 
 ## Section-to-Module Map
 
-| Paper section (`arXiv:2405.20006v1`) | Lean module | Key declarations |
+| Paper section (`arXiv:2405.20006v3`) | Lean module | Key declarations |
 |:--- |:--- |:--- |
 | Sec. 1.1; Sec. 4; Sec. 5.3; App. B.1–B.2 | [`TransportTestCases.lean`](Papers/arxiv_2405_20006/TransportTestCases.lean) | `conservativeTransportOp`, `advectiveTransportOp`, `isConservativeTransportSol_mul`, `isAdvectiveTransportSol_of_conservative_mul`, `swiftTest2DDensity`, `swiftTest2DSineTracer`, `swiftTest2DSlottedCylinders`, `swiftTest2DConstWind`, `swiftTest2DNonDivDeformWind`, `swiftTest2DDivDeformWind`, `swiftTest3DDensity`, `swiftTest3DStepTracer`, `swiftTest3DSkamarockWind` |
 | Sec. 1.2, 2.1.1–2.1.3; App. A | [`OneDimFFSLCore.lean`](Papers/arxiv_2405_20006/OneDimFFSLCore.lean) | `div1D`, `QuadPoly`, `ppmUnlimitedSubgrid`, `ppmLimitedSubgrid`, `isRangeBoundedSubgrid_ppmLimited`, `ppmLimitedFacetRecon`, `intCourant`, `fracWind`, `fracCourant`, `ffslFlux1D`, `ffslFlux1D_const` |

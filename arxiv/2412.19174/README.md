@@ -1,5 +1,7 @@
 # Asymptotic Expansions for the Generalised Trigonometric Integral and Its Zeros (`arXiv:2412.19174`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Gergő Nemes, *Asymptotic expansions for the generalised trigonometric integral and its zeros* (`arXiv:2412.19174`, *Journal of Mathematical Analysis and Applications*, 2025, DOI `10.1016/j.jmaa.2025.129463`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 (`v4.36.0`) of Gergő Nemes, *Asymptotic expansions for 
 - **Title**: *Asymptotic expansions for the generalised trigonometric integral and its zeros*
 - **Author(s)**: Gergő Nemes
 - **Copyright**: Copyright © 2025 Gergő Nemes (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.19174 (`arXiv:2412.19174`); DOI: https://doi.org/10.1016/j.jmaa.2025.129463; Journal of Mathematical Analysis and Applications
+- **Source**: https://arxiv.org/abs/2412.19174 (`arXiv:2412.19174v2`); DOI: https://doi.org/10.1016/j.jmaa.2025.129463; Journal of Mathematical Analysis and Applications
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

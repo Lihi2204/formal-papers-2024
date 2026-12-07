@@ -24,8 +24,8 @@ import TauCeti.MeasureTheory.VectorMeasure.WithDensity
 # Extended Cauchy Fluxes and Global-to-Boundary Equivalence Theorem
 
 This module formalizes the second half of Section 10.2 — Equation (10.9), Definition 10.6, and
-Theorem 10.7 (`\label{eq:extended_globalrecovery}`, `\label{eq:extended_localrecovery}`,
-`main.tex` lines 4650–4728) — of Gui-Qiang G. Chen, Christopher Irving, and Monica Torres,
+Theorem 10.7 (`main.tex` lines 4650–4728) — of Gui-Qiang G. Chen, Christopher Irving, and Monica
+Torres,
 *Extended Divergence-Measure Fields, the Gauss-Green Formula and Cauchy Fluxes*
 (`arXiv:2410.09214v1`), under standard Lean axioms.
 
@@ -48,8 +48,7 @@ Theorem 10.7 (`\label{eq:extended_globalrecovery}`, `\label{eq:extended_localrec
   `variation_le_of_hasExtendedNormalTraceMeasure_of_isCollarWeakStarLimit`,
   `extendedNormalTraceCauchyFlux`, `isExtendedCauchyFlux_extendedNormalTraceCauchyFlux`,
   `extendedDomainCauchyFluxMeasure_extendedNormalTraceCauchyFlux`.
-- **Theorem 10.7 (`\label{eq:extended_globalrecovery}`, `\label{eq:extended_localrecovery}`,
-  `main.tex` lines 4664–4728)**: `exists_goodCubeUnion_exhaustion_of_subset`,
+- **Theorem 10.7 (`main.tex` lines 4664–4728)**: `exists_goodCubeUnion_exhaustion_of_subset`,
   `ae_parallelSet_extendedCauchyFlux_tendsto_exhaustion`,
   `extendedDomainCauchyFluxMeasure_eq_extendedNormalTraceMeasure`,
   `local_recovery_extendedCauchyFlux`,
@@ -1111,8 +1110,8 @@ theorem variation_le_of_hasExtendedNormalTraceMeasure_of_isCollarWeakStarLimit
   exact hint_norm.trans (integral_mono_measure hvar_le (ae_of_all _ fun _ ↦ abs_nonneg _)
     (hφ.continuous.abs.integrable_of_hasCompactSupport hcφ.abs))
 
-/-- **Extended normal-trace Cauchy flux** (Equations (10.10)–(10.11),
-`\label{eq:extended_globalrecovery}`, `\label{eq:extended_localrecovery}`): evaluates the extended
+/-- **Extended normal-trace Cauchy flux** (Equations (10.10)–(10.11)
+): evaluates the extended
 normal-trace measure `ν S` when `∃ ν, HasExtendedNormalTraceMeasure Ω F U ν`, else returns
 $\langle \mathbf{F} \cdot \nu, \mathbf{1}_\Omega \rangle_{\partial U}$ when `S = frontier U` and `0`
 otherwise. -/

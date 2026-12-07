@@ -12,7 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2403_19959.Defs
-public import Papers.arxiv_2403_19959.SpaceTimeIto
+public import Papers.arxiv_2403_19959.GaussianSDE
 public import Papers.arxiv_2403_19959.TravelingWaves
 
 import PaperLib.Probability.StochasticCalculus.ItoIntegral.Elementary
@@ -21,15 +21,17 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2403_19959.ItoChainRule
+import Papers.arxiv_2403_19959.SpaceTimeIto
 import TauCeti.MeasureTheory.Measure.NNReal
 
 /-!
 # Advection-Noise Stochastic KdV–Burgers Reduction
 
-Formalization of Section 3, Lemma 3 part (1) (`\label{thm1}`, lines 312–331; proof
-`\eqref{SDE21}`, lines 354–381) for the variable-coefficient advection-noise stochastic
-KdV–Burgers equation `\eqref{eq1}` (lines 125–129) of Adjibi et al., *Exact Solutions of
-Stochastic Burgers-KdV Equation with Variable Coefficients* (`arXiv:2403.19959v1`).
+Formalization of Section 3, Lemma 3 part (1) (lines 312–331; proof Eq. (3.5), lines 354–381) for
+the variable-coefficient advection-noise stochastic KdV–Burgers equation Eq. (1.1) (lines 125–129)
+of Adjibi et al., *Exact Solutions of Stochastic Burgers-KdV Equation with Variable Coefficients*
+(`arXiv:2403.19959v1`).
 
 ## Main declarations
 
@@ -43,13 +45,12 @@ Stochastic Burgers-KdV Equation with Variable Coefficients* (`arXiv:2403.19959v1
 ## Source correspondence
 
 * `main.tex` (`arXiv:2403.19959v1`, Section 1 & Section 3):
-  equation `\eqref{eq1}` (lines 125–129), Lemma 3 part (1) (`\label{thm1}`, lines 312–331),
-  deterministic counterpart `\eqref{eq01}`, characteristic SDE `\eqref{SDE2}`, and space-time
-  Itô expansion `\eqref{SDE21}` (lines 354–381).
+  Eq. (1.1) (lines 125–129), Lemma 3 part (1) (lines 312–331), deterministic counterpart
+  Eq. (3.1), characteristic SDE Eq. (3.2), and space-time Itô expansion Eq. (3.5) (lines 354–381).
 
 ## Formalization Notes
 
-* For `0 < t₀`, `\eqref{eq1}` and `\eqref{eq01}` write initial data at `t = 0` (`u(0, z) = φ(z)`
+* For `0 < t₀`, Eq. (1.1) and Eq. (3.1) write initial data at `t = 0` (`u(0, z) = φ(z)`
   and `U(0, x) = φ(x)`) while solving on `[t₀, T]` with `X_{t₀} = z`. At the left endpoint
   `t = t₀`, `u(t₀, z) = U(t₀, z)` generally differs from `U(0, z)` (certified by
   `advectionKdVBurgers_initial_time_shift_discrepancy`), so the initial condition on `[t₀, T]`
@@ -137,7 +138,8 @@ theorem advectionKdVBurgers_solution_zero (hW : IsFilteredPreBrownianReal ℱ W 
   let ξ : ℝ≥0 → Ω → ℝ :=
     linearAdditiveSDE hW (fun s ↦ α (s : ℝ)) (fun s ↦ σ (s : ℝ)) 0 0
   have hξ : IsItoProcess ℱ W P ξ (fun t _ ↦ α (t : ℝ)) (fun t _ ↦ σ (t : ℝ)) :=
-    isItoProcess_linearAdditiveSDE_zero hW hc hα hσ stronglyMeasurable_const
+    isItoProcess_linearAdditiveSDE_zero hW hc hα.measurable (locallyBounded_of_continuous hα)
+      hσ.measurable (locallyBounded_of_continuous hσ) stronglyMeasurable_const
   have hX : ∀ z t ω, linearAdditiveSDE hW (fun s ↦ α (s : ℝ)) (fun s ↦ σ (s : ℝ))
       (fun _ ↦ z) 0 t ω = z + ξ t ω := fun z t ω ↦ by
     simp only [ξ, linearAdditiveSDE_apply, Pi.zero_apply, zero_add]; ring
@@ -160,8 +162,9 @@ private lemma ae_continuous_linearAdditiveSDE (hW : IsFilteredPreBrownianReal �
   have hc_det : Continuous (fun t : ℝ≥0 ↦ z + ∫ s in (t₀ : ℝ)..(t : ℝ), α₁ (s.toNNReal : ℝ)) :=
     continuous_const.add ((intervalIntegral.continuous_primitive
       (fun a b ↦ hα_coe.intervalIntegrable a b) (t₀ : ℝ)).comp NNReal.continuous_coe)
-  filter_upwards [ae_continuous_deterministicItoIntegral hW hc
-    (hσ₁.comp NNReal.continuous_coe) t₀] with ω hI
+  have hσ_nn : Continuous (fun s : ℝ≥0 ↦ σ₁ (s : ℝ)) := hσ₁.comp NNReal.continuous_coe
+  filter_upwards [ae_continuous_deterministicItoIntegral hW hc hσ_nn.measurable
+    (locallyBounded_of_continuous hσ_nn) t₀] with ω hI
   have hfun : (fun t : ℝ≥0 ↦
       linearAdditiveSDE hW (fun s ↦ α₁ (s : ℝ)) (fun s ↦ σ₁ (s : ℝ)) (fun _ ↦ z) t₀ t ω) =
       fun t : ℝ≥0 ↦ (z + ∫ s in (t₀ : ℝ)..(t : ℝ), α₁ (s.toNNReal : ℝ)) +
@@ -221,7 +224,8 @@ private lemma linearAdditiveSDE_comp_regularity (hW : IsFilteredPreBrownianReal 
     (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) (t₀ T : ℝ≥0)
     {α₁ σ₁ σ : ℝ → ℝ} (hα₁ : Continuous α₁) (hσ₁ : Continuous σ₁)
     (hσ_eq : ∀ s ∈ Ioc t₀ T, σ (s : ℝ) = σ₁ (s : ℝ))
-    {U : ℝ → ℝ → ℝ} (hU : ContDiff ℝ 2 (Function.uncurry U)) (z : ℝ) :
+    {U U_ext : ℝ → ℝ → ℝ} (hU_ext : ContDiff ℝ 2 (Function.uncurry U_ext))
+    (hU_eq : ∀ t ∈ Icc (t₀ : ℝ) (T : ℝ), ∀ x : ℝ, U_ext t x = U t x) (z : ℝ) :
     let u : ℝ≥0 → ℝ → Ω → ℝ := fun t y ω ↦
       U (t : ℝ) (linearAdditiveSDE hW (fun r ↦ α₁ (r : ℝ)) (fun r ↦ σ₁ (r : ℝ))
         (fun _ ↦ y) t₀ t ω)
@@ -234,7 +238,13 @@ private lemma linearAdditiveSDE_comp_regularity (hW : IsFilteredPreBrownianReal 
   let X_sde (y : ℝ) (s : ℝ≥0) (ω : Ω) : ℝ :=
     linearAdditiveSDE hW (fun r ↦ α₁ (r : ℝ)) (fun r ↦ σ₁ (r : ℝ)) (fun _ ↦ y) t₀ s ω
   let u : ℝ≥0 → ℝ → Ω → ℝ := fun t y ω ↦ U (t : ℝ) (X_sde y t ω)
-  obtain ⟨_, hUx_cd, _⟩ := contDiff_partials_two hU
+  let u_ext : ℝ≥0 → ℝ → Ω → ℝ := fun t y ω ↦ U_ext (t : ℝ) (X_sde y t ω)
+  have hu_eq_on {s : ℝ≥0} (hs : s ∈ Icc t₀ T) (y : ℝ) (ω : Ω) : u_ext s y ω = u s y ω :=
+    hU_eq (s : ℝ) ⟨NNReal.coe_le_coe.mpr hs.1, NNReal.coe_le_coe.mpr hs.2⟩ (X_sde y s ω)
+  have hderiv_eq_on {s : ℝ≥0} (hs : s ∈ Icc t₀ T) (ω : Ω) :
+      deriv (fun y ↦ u s y ω) z = deriv (fun y ↦ u_ext s y ω) z := by
+    congr 1; ext y; exact (hu_eq_on hs y ω).symm
+  obtain ⟨_, hUx_cd, _⟩ := contDiff_partials_two hU_ext
   have hX_cont := ae_continuous_linearAdditiveSDE hW hc t₀ hα₁ hσ₁ z
   have hX_pred := isStronglyPredictable_linearAdditiveSDE_ite hW hc t₀ T hα₁ hσ₁ z
   have hpath_pred : IsStronglyPredictable ℱ (fun s ω ↦
@@ -243,23 +253,26 @@ private lemma linearAdditiveSDE_comp_regularity (hW : IsFilteredPreBrownianReal 
       hX_pred.measurable).stronglyMeasurable
   have hu_pred : IsStronglyPredictable ℱ (fun s ω ↦ if s ∈ Ioc t₀ T then u s z ω else 0) := by
     have heq : (fun s ω ↦ if s ∈ Ioc t₀ T then
-          U (s : ℝ) (if s ∈ Ioc t₀ T then X_sde z s ω else 0) else 0) =
+          U_ext (s : ℝ) (if s ∈ Ioc t₀ T then X_sde z s ω else 0) else 0) =
         fun s ω ↦ if s ∈ Ioc t₀ T then u s z ω else 0 := by
-      ext s ω; by_cases hs : s ∈ Ioc t₀ T <;> simp only [hs, ↓reduceIte, u]
+      ext s ω; by_cases hs : s ∈ Ioc t₀ T
+      · simp only [hs, ↓reduceIte]; exact hu_eq_on (Ioc_subset_Icc_self hs) z ω
+      · simp only [hs, ↓reduceIte]
     rw [← heq]; exact isStronglyPredictable_ite_mem_Ioc (t₀ := t₀) (T := T)
-      ((hU.continuous.measurable.comp hpath_pred.measurable).stronglyMeasurable)
+      ((hU_ext.continuous.measurable.comp hpath_pred.measurable).stronglyMeasurable)
   have hdiff_pred : IsStronglyPredictable ℱ
       (fun s ω ↦ if s ∈ Ioc t₀ T then σ (s : ℝ) * deriv (fun y ↦ u s y ω) z else 0) := by
     have hcomp : IsStronglyPredictable ℱ (fun s ω ↦
-        σ₁ (s : ℝ) * deriv (U (s : ℝ)) (if s ∈ Ioc t₀ T then X_sde z s ω else 0)) :=
+        σ₁ (s : ℝ) * deriv (U_ext (s : ℝ)) (if s ∈ Ioc t₀ T then X_sde z s ω else 0)) :=
       (((hσ₁.comp NNReal.continuous_coe).measurable.comp
         ℱ.measurable_fst_predictable).stronglyMeasurable).mul
         ((hUx_cd.continuous.measurable.comp hpath_pred.measurable).stronglyMeasurable)
     have heq : (fun s ω ↦ if s ∈ Ioc t₀ T then
-          σ₁ (s : ℝ) * deriv (U (s : ℝ)) (if s ∈ Ioc t₀ T then X_sde z s ω else 0) else 0) =
+          σ₁ (s : ℝ) * deriv (U_ext (s : ℝ)) (if s ∈ Ioc t₀ T then X_sde z s ω else 0) else 0) =
         fun s ω ↦ if s ∈ Ioc t₀ T then σ (s : ℝ) * deriv (fun y ↦ u s y ω) z else 0 := by
       ext s ω; by_cases hs : s ∈ Ioc t₀ T
-      · simp only [hs, ↓reduceIte]; rw [hσ_eq s hs, deriv_comp_linearAdditiveSDE]
+      · simp only [hs, ↓reduceIte]
+        rw [hσ_eq s hs, hderiv_eq_on (Ioc_subset_Icc_self hs) ω, deriv_comp_linearAdditiveSDE]
       · simp only [hs, ↓reduceIte]
     rw [← heq]; exact isStronglyPredictable_ite_mem_Ioc (t₀ := t₀) (T := T) hcomp
   have hdiff_loc : LocallyBrownianIntegrable ℱ P
@@ -268,7 +281,7 @@ private lemma linearAdditiveSDE_comp_regularity (hW : IsFilteredPreBrownianReal 
     filter_upwards [hX_cont] with ω hcX S
     rw [NNReal.comap_volume_restrict_Ioc, ← nnvolume_def]
     have : IsFiniteMeasure (nnvolume.restrict (Ioc 0 S)) := ⟨by simp [nnvolume_Ioc]⟩
-    let g (s : ℝ≥0) : ℝ := σ₁ (s : ℝ) * deriv (U (s : ℝ)) (X_sde z s ω)
+    let g (s : ℝ≥0) : ℝ := σ₁ (s : ℝ) * deriv (U_ext (s : ℝ)) (X_sde z s ω)
     have hg_c : Continuous g :=
       (hσ₁.comp NNReal.continuous_coe).mul
         (hUx_cd.continuous.comp (NNReal.continuous_coe.prodMk hcX))
@@ -279,7 +292,8 @@ private lemma linearAdditiveSDE_comp_regularity (hW : IsFilteredPreBrownianReal 
       ((ae_restrict_mem measurableSet_Ioc).mono fun s hs ↦ ?_)
     rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (le_max_right M 0)]
     by_cases hmem : s ∈ Ioc t₀ T
-    · simp only [hmem, ↓reduceIte]; rw [hσ_eq s hmem, deriv_comp_linearAdditiveSDE]
+    · simp only [hmem, ↓reduceIte]
+      rw [hσ_eq s hmem, hderiv_eq_on (Ioc_subset_Icc_self hmem) ω, deriv_comp_linearAdditiveSDE]
       exact (by simpa [Real.norm_eq_abs, g] using hM s ⟨zero_le, hs.2⟩ : |g s| ≤ M).trans
         (le_max_left M 0)
     · simp only [hmem, ↓reduceIte, abs_zero]; exact le_max_right M 0
@@ -287,8 +301,9 @@ private lemma linearAdditiveSDE_comp_regularity (hW : IsFilteredPreBrownianReal 
     rw [show (fun ω ↦ u t₀ z ω) = fun _ ↦ U (t₀ : ℝ) z from
       funext fun ω ↦ by simp [u, X_sde, linearAdditiveSDE_self]]
     exact stronglyMeasurable_const
-  exact ⟨hu_init, hu_pred, hX_cont.mono fun ω hcX ↦
-    (hU.continuous.comp (NNReal.continuous_coe.prodMk hcX)).continuousOn, hdiff_loc⟩
+  refine ⟨hu_init, hu_pred, hX_cont.mono fun ω hcX ↦ ?_, hdiff_loc⟩
+  exact ((hU_ext.continuous.comp (NNReal.continuous_coe.prodMk hcX)).continuousOn).congr
+    fun t ht' ↦ (hu_eq_on ht' z ω).symm
 
 private lemma advectionSPDEOn_coord_of_ref (hW : IsFilteredPreBrownianReal ℱ W P)
     (hc : ∀ᵐ ω ∂P, Continuous (fun t ↦ W t ω)) {t₀ T : ℝ≥0} (ht : t₀ ≤ T)
@@ -376,7 +391,8 @@ theorem advectionKdVBurgers_solution_on_Icc (hW : IsFilteredPreBrownianReal ℱ 
       (isItoProcess_itoIntegral_det hW hc (brownianIntegrable_ite_mem_Ioc ht hσ)))
       rfl (by ext t ω; simp only [Pi.add_apply, Pi.zero_apply, add_zero]; rfl)
       (by ext t ω; simp only [Pi.add_apply, Pi.zero_apply, zero_add]; rfl)
-  let u_fr : ℝ≥0 → ℝ → Ω → ℝ := fun t z ω ↦ U (t : ℝ) (z + ξ_fr t ω)
+  obtain ⟨U_ext, hU_ext_cd, hU_ext_eq, hU_ext_dt⟩ := hU.exists_contDiff_extension
+  let u_fr : ℝ≥0 → ℝ → Ω → ℝ := fun t z ω ↦ U_ext (t : ℝ) (z + ξ_fr t ω)
   have hξ_eq : ∀ᵐ ω ∂P, ∀ t ∈ Icc t₀ T, ∀ z : ℝ, z + ξ_fr t ω = X_sde z t ω := by
     have hσ_c_coe : Continuous (fun s : ℝ≥0 ↦ σ_ext (s : ℝ)) := hσ_c.comp NNReal.continuous_coe
     filter_upwards [itoIntegral_ite_mem_Ioc_indist hW hc ht hσ_c_coe] with ω hω t ht' z
@@ -395,42 +411,50 @@ theorem advectionKdVBurgers_solution_on_Icc (hW : IsFilteredPreBrownianReal ℱ 
         exact (restrictIcc_eq_self ⟨NNReal.coe_le_coe.mpr hs.1.le, NNReal.coe_le_coe.mpr hs.2⟩).symm
     rw [hσ_on_eq, hω t ht', integral_Ioc_ite_mem_Ioc_eq_real ht' α, hint_eq]; ring
   have hu_eq : ∀ᵐ ω ∂P, ∀ t ∈ Icc t₀ T, ∀ z : ℝ, u_fr t z ω = u t z ω :=
-    hξ_eq.mono fun ω hω t ht' z ↦ by dsimp only [u_fr, u]; rw [hω t ht' z]
+    hξ_eq.mono fun ω hω t ht' z ↦ by
+      dsimp only [u_fr, u]
+      rw [hω t ht' z, hU_ext_eq (t : ℝ) ⟨NNReal.coe_le_coe.mpr ht'.1, NNReal.coe_le_coe.mpr ht'.2⟩]
   have hsol : SolvesAdvectionKdVBurgersSPDEOn ℱ W P t₀ T δ μ β α γ σ u := by
     rw [solvesAdvectionKdVBurgersSPDEOn_iff]
-    refine ⟨hW, hc, .of_forall fun ω t _ ↦
-        contDiff_comp_linearAdditiveSDE hW α_ext σ_ext t₀ t (hU.contDiff_space (t : ℝ)) ω,
+    refine ⟨hW, hc, .of_forall fun ω t ht' ↦ contDiff_comp_linearAdditiveSDE hW α_ext σ_ext t₀ t
+        (hU.contDiff_space ⟨NNReal.coe_le_coe.mpr ht'.1, NNReal.coe_le_coe.mpr ht'.2⟩) ω,
       fun z ↦ ?_⟩
     have hXz : IsItoProcess ℱ W P (fun t ω ↦ z + ξ_fr t ω)
         (fun t _ ↦ α_on t) (fun t _ ↦ σ_on t) :=
       isItoProcess_congr ((IsItoProcess.const hW hc (stronglyMeasurable_const (b := z))).add hξ_fr)
         rfl (by ext t ω; simp) (by ext t ω; simp)
-    have hu_fr_ito := isItoProcess_comp_spaceTime hU.contDiff_uncurry hXz
+    have hu_fr_ito := isItoProcess_comp_spaceTime hU_ext_cd hXz
     obtain ⟨_, hloc_fr, heq_fr⟩ := isItoProcess_to_interval_eq hu_fr_ito ht
     dsimp only [Function.uncurry] at hloc_fr heq_fr
     refine advectionSPDEOn_coord_of_ref hW hc ht
       (linearAdditiveSDE_comp_regularity hW hc t₀ T hα_c hσ_c
         (fun s hs ↦ (restrictIcc_eq_self
           ⟨NNReal.coe_le_coe.mpr hs.1.le, NNReal.coe_le_coe.mpr hs.2⟩).symm)
-        hU.contDiff_uncurry z)
+        hU_ext_cd hU_ext_eq z)
       (hu_eq.mono fun ω hω t ht' ↦ hω t ht' z)
       (hu_fr_ito.ae_integrableOn_drift.mono fun _ hi ↦
         (hi T).mono_set (Ioc_subset_Ioc_left zero_le))
       hloc_fr heq_fr ?_ ?_
-    · filter_upwards [hu_eq] with ω hωu s hs
-      have hsp : (fun y ↦ u s y ω) = fun y ↦ U (s : ℝ) (y + ξ_fr s ω) :=
-        funext fun y ↦ by rw [← hωu s (Ioc_subset_Icc_self hs) y]
+    · filter_upwards [hu_eq, hξ_eq] with ω hωu hωξ s hs
       have hmem : (s : ℝ) ∈ Icc (t₀ : ℝ) (T : ℝ) :=
         ⟨NNReal.coe_le_coe.mpr hs.1.le, NNReal.coe_le_coe.mpr hs.2⟩
+      have hsp : (fun y ↦ u s y ω) = fun y ↦ U (s : ℝ) (y + ξ_fr s ω) :=
+        funext fun y ↦ by rw [← hωu s (Ioc_subset_Icc_self hs) y]; exact hU_ext_eq _ hmem _
+      have hU_slice : U_ext (s : ℝ) = U (s : ℝ) := funext fun y ↦ hU_ext_eq (s : ℝ) hmem y
       dsimp only [Function.uncurry]
-      rw [hsp, kdvBurgersSpatialOp_apply, deriv_shift_add (U (s : ℝ)) (ξ_fr s ω) z,
+      rw [hsp, hU_slice, hU_ext_dt (s : ℝ) hmem (z + ξ_fr s ω),
+        kdvBurgersSpatialOp_apply, deriv_shift_add (U (s : ℝ)) (ξ_fr s ω) z,
         deriv2_shift_add (U (s : ℝ)) (ξ_fr s ω) z,
         deriv3_shift_add (U (s : ℝ)) (ξ_fr s ω) z, hU.pde hmem (z + ξ_fr s ω)]
       dsimp only [α_on, σ_on]; simp only [hs, ↓reduceIte, Pi.zero_apply]; ring
     · filter_upwards [hu_eq] with ω hωu s hs
+      have hmem : (s : ℝ) ∈ Icc (t₀ : ℝ) (T : ℝ) :=
+        ⟨NNReal.coe_le_coe.mpr hs.1.le, NNReal.coe_le_coe.mpr hs.2⟩
       have hsp : (fun y ↦ u s y ω) = fun y ↦ U (s : ℝ) (y + ξ_fr s ω) :=
-        funext fun y ↦ by rw [← hωu s (Ioc_subset_Icc_self hs) y]
-      simp only [σ_on, hs, ↓reduceIte]; rw [hsp, deriv_shift_add (U (s : ℝ)) (ξ_fr s ω) z]
+        funext fun y ↦ by rw [← hωu s (Ioc_subset_Icc_self hs) y]; exact hU_ext_eq _ hmem _
+      have hU_slice : U_ext (s : ℝ) = U (s : ℝ) := funext fun y ↦ hU_ext_eq (s : ℝ) hmem y
+      simp only [σ_on, hs, ↓reduceIte]
+      rw [hsp, hU_slice, deriv_shift_add (U (s : ℝ)) (ξ_fr s ω) z]
   exact ⟨hsol, fun z ω ↦ by simp only [linearAdditiveSDE_self, hinit]⟩
 
 /-- Exact advection-noise KdV–Burgers integral SPDE solution on `[t₀, T]` (`t₀ ≤ T`) using
@@ -450,6 +474,7 @@ theorem advectionKdVBurgers_solution_on_Icc_continuous (hW : IsFilteredPreBrowni
   classical
   let α_ext := restrictIcc (t₀ : ℝ) (T : ℝ) α
   let σ_ext := restrictIcc (t₀ : ℝ) (T : ℝ) σ
+  obtain ⟨U_ext, hU_ext_cd, hU_ext_eq, _⟩ := hU.exists_contDiff_extension
   obtain ⟨hsol_ext, _⟩ := advectionKdVBurgers_solution_on_Icc hW hc ht
     hα.continuousOn hσ.continuousOn hU hinit
   let u_ext : ℝ≥0 → ℝ → Ω → ℝ := fun t z ω ↦
@@ -487,12 +512,13 @@ theorem advectionKdVBurgers_solution_on_Icc_continuous (hW : IsFilteredPreBrowni
   have hsol : SolvesAdvectionKdVBurgersSPDEOn ℱ W P t₀ T δ μ β α γ σ u := by
     rw [solvesAdvectionKdVBurgersSPDEOn_iff] at hsol_ext ⊢
     obtain ⟨hW', hc', _, hz_ext⟩ := hsol_ext
-    refine ⟨hW', hc', .of_forall fun ω t _ ↦
-        contDiff_comp_linearAdditiveSDE hW α σ t₀ t (hU.contDiff_space (t : ℝ)) ω,
+    refine ⟨hW', hc', .of_forall fun ω t ht' ↦ contDiff_comp_linearAdditiveSDE hW α σ t₀ t
+        (hU.contDiff_space ⟨NNReal.coe_le_coe.mpr ht'.1, NNReal.coe_le_coe.mpr ht'.2⟩) ω,
       fun z ↦ ?_⟩
     obtain ⟨_, _, _, hint_ext, hloc_ext, heq_ext⟩ := hz_ext z
     refine advectionSPDEOn_coord_of_ref hW' hc' ht
-      (linearAdditiveSDE_comp_regularity hW hc t₀ T hα hσ (fun _ _ ↦ rfl) hU.contDiff_uncurry z)
+      (linearAdditiveSDE_comp_regularity hW hc t₀ T hα hσ (fun _ _ ↦ rfl)
+        hU_ext_cd hU_ext_eq z)
       (hu_eq.mono fun ω hω t ht' ↦ hω t ht' z) hint_ext hloc_ext
       (heq_ext.mono fun ω hω t ht' ↦ by
         rw [hω t ht']; congr 1

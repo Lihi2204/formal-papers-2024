@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv-2406.09090"
-  description: "Lean 4 formalization of Petru Jebelean, *Potential systems with singular $\\phi$-Laplacian* (`arXiv:2406.09090v1`, `main.tex`). All definitions, intermediate propositions, main theorems, corollaries, remarks, and concrete examples are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)."
+  description: "Lean 4 formalization of Petru Jebelean, *Potential systems with singular $\\phi$-Laplacian* (`arXiv:2406.09090v2`, `main.tex`). All definitions, intermediate propositions, main theorems, corollaries, remarks, and concrete examples are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2406.09090"
     source_category: "arxiv"
     arxiv: "2406.09090"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     language: "en"
 
 automation:

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felipe Taha Sant'Ana, Hui Liu, "Two-spinon
-   effects on the thermal Tonks-Girardeau gas", arXiv:2410.20929 (v1),
+   effects on the thermal Tonks-Girardeau gas", arXiv:2410.20929 (v4),
    https://arxiv.org/abs/2410.20929, DOI: https://doi.org/10.1088/1402-4896/ae24c1. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -36,13 +36,14 @@ import Mathlib.Tactic.Ring
 /-!
 # Thermodynamic Limit, Discrete Correlator Sums, and Nyström Fredholm Convergence
 
-Formalization of Section 4 (Eqs. 411, 416, 420–428, and 432) of Sant'Ana and Liu
-(`arXiv:2410.20929v1`): finite-size discrete sums `tgDiscreteUpsilon` and `tgDiscreteXi` (Eq. 416)
-and odd-symmetry vanishing; literal Eq. (411) determinant correlator `tgCorrelatorMatrixPaper` and
-`tgCorrelatorSumPaper` with the $\det(M(0))$ prefactor; uniform midpoint Riemann sum limits to
-`tgUpsilon` and `tgXi` (Eq. 432); complex step-kernel Fredholm determinant evaluation and dominated
-convergence; and Nyström convergence of `det(1 + K_n)`, `det(1 + V_n(ξ))`, and
-`tgNystromCorrelator` to `tgFredholmCorrelatorV` (Eqs. 420–428). Standard Lean axioms only.
+Formalization of Appendix A (`main.tex:708–797`) of Sant'Ana and Liu (`arXiv:2410.20929v4`):
+finite-size discrete sums `tgDiscreteUpsilon` and `tgDiscreteXi` (`main.tex:716`) and
+odd-symmetry vanishing; literal `main.tex:710–713` determinant correlator
+`tgCorrelatorMatrixPaper` and `tgCorrelatorSumPaper` with the $\det(M(0))$ prefactor; uniform
+midpoint Riemann sum limits to `tgUpsilon` and `tgXi` (`main.tex:783`); complex step-kernel
+Fredholm determinant evaluation and dominated convergence; and Nyström convergence of
+`det(1 + K_n)`, `det(1 + V_n(ξ))`, and `tgNystromCorrelator` to `tgFredholmCorrelatorV`
+(`main.tex:771–794`). Standard Lean axioms only.
 -/
 
 public section
@@ -54,10 +55,10 @@ namespace Papers.arxiv_2410_20929
 open Filter MeasureTheory Set
 open scoped BigOperators Matrix Nat Topology
 
-/-! ### 1. Finite-Size Discrete Sums (Eq. 416) -/
+/-! ### 1. Finite-Size Discrete Sums (`main.tex:716`) -/
 
 /-- Finite-size discrete sum $\Upsilon_L(x, t) = \frac{2\pi}{L}\sum_{\mu \in M}
-e^{i(t\mu^2 - x\mu)}$ from Eq. (416). -/
+e^{i(t\mu^2 - x\mu)}$ from `main.tex:716`. -/
 def tgDiscreteUpsilon (L : ℝ) (M : Finset ℝ) (x t : ℝ) : ℂ :=
   ((2 * Real.pi : ℂ) / (L : ℂ)) *
     ∑ μ ∈ M, Complex.exp (Complex.I * ((t * μ ^ 2 - x * μ : ℝ) : ℂ))
@@ -75,7 +76,7 @@ theorem tgDiscreteUpsilon_def :
   simp [tgDiscreteUpsilon]
 
 /-- Finite-size discrete sum $\Xi_L(x, t, q) = \frac{2\pi}{L}\sum_{\mu \in M}
-\frac{e^{i(t\mu^2 - x\mu)}}{\mu - q}$ from Eq. (416). -/
+\frac{e^{i(t\mu^2 - x\mu)}}{\mu - q}$ from `main.tex:716`. -/
 def tgDiscreteXi (L : ℝ) (M : Finset ℝ) (x t q : ℝ) : ℂ :=
   ((2 * Real.pi : ℂ) / (L : ℂ)) *
     ∑ μ ∈ M, Complex.exp (Complex.I * ((t * μ ^ 2 - x * μ : ℝ) : ℂ)) / ((μ : ℂ) - (q : ℂ))
@@ -92,23 +93,28 @@ theorem tgDiscreteXi_def :
       ∑ μ ∈ M, Complex.exp (Complex.I * ((t * μ ^ 2 - x * μ : ℝ) : ℂ)) / ((μ : ℂ) - (q : ℂ)) := by
   simp [tgDiscreteXi]
 
-/-- Odd-symmetry vanishing $\Xi_L(0, t, 0) = 0$ for any reflection-symmetric set `M`. -/
-theorem tgDiscreteXi_zero_of_neg_mem {L : ℝ} {M : Finset ℝ} (hM : ∀ μ ∈ M, -μ ∈ M) (t : ℝ) :
-    tgDiscreteXi L M 0 t 0 = 0 := by
+/-- Odd-symmetry vanishing $\Xi_L(0, t, 0) = 0$ for any reflection-symmetric set `M` with
+`0 ∉ M` and nonzero `L`. -/
+theorem tgDiscreteXi_zero_of_neg_mem {L : ℝ} (hL : L ≠ 0) {M : Finset ℝ} (h0 : (0 : ℝ) ∉ M)
+    (hM : ∀ μ ∈ M, -μ ∈ M) (t : ℝ) : tgDiscreteXi L M 0 t 0 = 0 := by
+  have _ := hL
   rw [tgDiscreteXi_apply]
   suffices hsum : (∑ μ ∈ M, Complex.exp (Complex.I * ((t * μ ^ 2 - 0 * μ : ℝ) : ℂ)) /
       ((μ : ℂ) - ((0 : ℝ) : ℂ))) = 0 by rw [hsum, mul_zero]
   refine Finset.sum_involution (fun μ _ ↦ -μ) ?_ ?_ (fun μ hμ ↦ hM μ hμ) (fun μ _ ↦ neg_neg μ)
-  · intro μ _; by_cases hμ0 : μ = 0
-    · subst hμ0; simp
-    · simp only [zero_mul, sub_zero, Complex.ofReal_zero, Complex.ofReal_neg, Complex.ofReal_mul,
-        Complex.ofReal_pow, neg_sq]; rw [div_neg, add_neg_cancel]
-  · intro μ _ hne heq; exfalso; apply hne; have hμ0 : μ = 0 := by linarith
-    subst hμ0; simp
+  · intro μ hμ
+    have hμ0 : μ ≠ 0 := fun h ↦ h0 (h ▸ hμ)
+    simp only [zero_mul, sub_zero, Complex.ofReal_zero, Complex.ofReal_neg, Complex.ofReal_mul,
+      Complex.ofReal_pow, neg_sq]
+    rw [div_neg, add_neg_cancel]
+  · intro μ hμ _ heq
+    have hμ0 : μ = 0 := by linarith
+    exact (h0 (hμ0 ▸ hμ)).elim
 
-/-! ### 2. Literal Eq. (411) Finite-Size Correlator Matrix and Sum -/
+/-! ### 2. Literal `main.tex:710–713` Finite-Size Correlator Matrix and Sum -/
 
-/-- Literal finite-size matrix in Eq. (411) of `arXiv:2410.20929v1` with parameter `ξ`. -/
+/-- Literal finite-size matrix in `main.tex:710–713` of `arXiv:2410.20929v4` with parameter
+`ξ`. -/
 def tgCorrelatorMatrixPaper (L : ℝ) (M : Finset ℝ) (x t : ℝ) {N : ℕ} (lam : Fin N → ℝ)
     (ξ : ℂ) : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.of fun j l ↦
@@ -153,8 +159,8 @@ theorem tgCorrelatorMatrixPaper_def :
           tgDiscreteXi L M x t (lam j) * tgDiscreteXi L M x t (lam l) := by
   simp [tgCorrelatorMatrixPaper]
 
-/-- Literal finite-size correlator formula in Eq. (411) of `arXiv:2410.20929v1` including the
-$\det(M(0))$ factor multiplying $\frac{1}{2\pi}\Upsilon_L$. -/
+/-- Literal finite-size correlator formula in `main.tex:710–713` of `arXiv:2410.20929v4`
+including the $\det(M(0))$ factor multiplying $\frac{1}{2\pi}\Upsilon_L$. -/
 def tgCorrelatorSumPaper (L eta : ℝ) (M : Finset ℝ) (x t : ℝ) {N : ℕ} (lam : Fin N → ℝ) : ℂ :=
   Complex.exp (Complex.I * ((eta * t : ℝ) : ℂ)) *
     ((1 / (2 * (Real.pi : ℂ))) * tgDiscreteUpsilon L M x t *
@@ -181,20 +187,22 @@ theorem tgCorrelatorSumPaper_def :
           deriv (fun ξ : ℂ ↦ (tgCorrelatorMatrixPaper L M x t lam ξ).det) 0) := by
   simp [tgCorrelatorSumPaper]
 
-/-- Exact vanishing of the literal Eq. (411) sum (with the $\det(M(0))$ prefactor) for $N = 1$,
-$\lambda = ![0]$, $x = 0$, and any reflection-symmetric set `M`. -/
-theorem tgCorrelatorSumPaper_eq_zero_of_neg_mem (L eta : ℝ) {M : Finset ℝ}
-    (hM : ∀ μ ∈ M, -μ ∈ M) (t : ℝ) : tgCorrelatorSumPaper L eta M 0 t ![0] = 0 := by
+/-- Exact vanishing of the literal `main.tex:710–713` sum (with the $\det(M(0))$ prefactor) for
+$N = 1$, $\lambda = ![0]$, $x = 0$, nonzero `L`, and any reflection-symmetric set `M` with
+`0 ∉ M`. -/
+theorem tgCorrelatorSumPaper_eq_zero_of_neg_mem {L : ℝ} (hL : L ≠ 0) (eta : ℝ) {M : Finset ℝ}
+    (h0 : (0 : ℝ) ∉ M) (hM : ∀ μ ∈ M, -μ ∈ M) (t : ℝ) :
+    tgCorrelatorSumPaper L eta M 0 t ![0] = 0 := by
   have hdet0 : ∀ ξ : ℂ, (tgCorrelatorMatrixPaper L M 0 t ![0] ξ).det = 0 := fun ξ ↦ by
     rw [Matrix.det_unique, tgCorrelatorMatrixPaper_apply]
-    have hxi0 := tgDiscreteXi_zero_of_neg_mem (L := L) hM t
+    have hxi0 := tgDiscreteXi_zero_of_neg_mem hL h0 hM t
     simp only [↓reduceIte, Matrix.cons_val_fin_one, hxi0, mul_zero, zero_mul, zero_div, sub_zero]
   rw [tgCorrelatorSumPaper_apply, hdet0 0, mul_zero, zero_add,
     show (fun ξ : ℂ ↦ (tgCorrelatorMatrixPaper L M 0 t ![0] ξ).det) = fun _ ↦ 0 from
       funext hdet0,
     deriv_const', mul_zero]
 
-/-! ### 3. Uniform Midpoint Riemann Sums and Continuum Limits for `Υ` and `Ξ` (Eq. 432) -/
+/-! ### 3. Uniform Midpoint Riemann Sums and Continuum Limits for `Υ` and `Ξ` (`main.tex:783`) -/
 
 /-- Midpoint evaluation point on the `m`-th uniform subinterval of `[a, b]` with `K`
 subintervals. -/
@@ -333,8 +341,8 @@ theorem tendsto_midpointRiemannSum_intervalIntegral {f : ℝ → ℂ} {a b : ℝ
     _ = ε / 2 := by field_simp [hK_real_pos.ne', hba_pos.ne']
     _ < ε := half_lt_self hε
 
-/-- Midpoint Riemann-sum convergence of `tgDiscreteUpsilon` (Eq. 416) to the finite-cutoff
-Fresnel integral on `[-R, R]` for any `R > 0`. -/
+/-- Midpoint Riemann-sum convergence of `tgDiscreteUpsilon` (`main.tex:716`) to the
+finite-cutoff Fresnel integral on `[-R, R]` for any `R > 0`. -/
 theorem tendsto_tgDiscreteUpsilon_intervalIntegral {R : ℝ} (hR : 0 < R) (x t : ℝ) :
     Tendsto (fun K : ℕ ↦
         tgDiscreteUpsilon (2 * Real.pi * (K : ℝ) / (2 * R)) (midpointGrid (-R) R K) x t)
@@ -355,7 +363,7 @@ theorem tendsto_tgDiscreteUpsilon_intervalIntegral {R : ℝ} (hR : 0 < R) (x t :
   rw [nystromPoint_apply]; dsimp only [f]; congr 2; push_cast; ring
 
 /-- Iterated thermodynamic limit of `tgDiscreteUpsilon` to the regularized continuum `tgUpsilon x t`
-(Eqs. 416 → 432). -/
+(`main.tex:716 → 783`). -/
 theorem tendsto_tgDiscreteUpsilon_iterated {t : ℝ} (ht : t ≠ 0) (x : ℝ) :
     ∀ δ > 0, ∃ R₀ : ℝ, 0 < R₀ ∧ ∀ R ≥ R₀, ∃ K₀ : ℕ, ∀ K ≥ K₀,
       ‖tgDiscreteUpsilon (2 * Real.pi * (K : ℝ) / (2 * R)) (midpointGrid (-R) R K) x t -
@@ -373,8 +381,8 @@ theorem tendsto_tgDiscreteUpsilon_iterated {t : ℝ} (ht : t ≠ 0) (x : ℝ) :
   exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans_lt
     ((add_lt_add hK_dist hI_dist).trans_eq (add_halves δ))
 
-/-- Midpoint Riemann-sum convergence of `tgDiscreteXi` (Eq. 416) on the punctured symmetric grid
-`midpointGrid (q - R) (q - ε) K ∪ midpointGrid (q + ε) (q + R) K` to the punctured Cauchy PV
+/-- Midpoint Riemann-sum convergence of `tgDiscreteXi` (`main.tex:716`) on the punctured symmetric
+grid `midpointGrid (q - R) (q - ε) K ∪ midpointGrid (q + ε) (q + R) K` to the punctured Cauchy PV
 integrals on `(q - R, q - ε) ∪ (q + ε, q + R)`. -/
 theorem tendsto_tgDiscreteXi_cauchyPV_interval {ε R : ℝ} (hε : 0 < ε) (hεR : ε < R)
     (x t q : ℝ) :
@@ -419,8 +427,8 @@ theorem tendsto_tgDiscreteXi_cauchyPV_interval {ε R : ℝ} (hε : 0 < ε) (hεR
   congr 1 <;> [congr 1; congr 1] <;>
     exact Finset.sum_congr rfl fun m _ ↦ by rw [nystromPoint_apply]; exact (hpt _).symm
 
-/-- Iterated Cauchy principal value convergence of `tgDiscreteXi` (Eq. 416) to the regularized
-continuum `tgXi x t q` (Eq. 432). -/
+/-- Iterated Cauchy principal value convergence of `tgDiscreteXi` (`main.tex:716`) to the
+regularized continuum `tgXi x t q` (`main.tex:783`). -/
 theorem tendsto_tgDiscreteXi_iterated {t : ℝ} (ht : t ≠ 0) (x q : ℝ) :
     ∀ δ > 0, ∃ R₀ : ℝ, 0 < R₀ ∧ ∀ R ≥ R₀, ∃ ε₀ ∈ Set.Ioo 0 R, ∀ ε ∈ Set.Ioo 0 ε₀,
       ∃ K₀ : ℕ, ∀ K ≥ K₀,
@@ -708,7 +716,7 @@ theorem tendsto_measureFredholmDetC_of_dominated {α : Type*} [MeasurableSpace �
   have hle := ProbabilityTheory.norm_measureFredholmTermC_le (hKm n) hw₁ hw₂ (hK n) hint k
   exact (mul_le_mul_of_nonneg_left hle (by positivity)).trans_eq (by ring)
 
-/-! ### 5. Nyström Step-Kernel Discretization and Correlator Limit (Eqs. 420–428) -/
+/-! ### 5. Nyström Step-Kernel Discretization and Correlator Limit (`main.tex:771–797`) -/
 
 /-- Half-open `m`-th Nyström partition subinterval of `[a, b)` with `K` uniform bins. -/
 def nystromInterval (a b : ℝ) (K : ℕ) (m : Fin K) : Set ℝ :=
@@ -771,7 +779,7 @@ theorem tgNystromMatrixV_def :
   simp [tgNystromMatrixV]
 
 /-- Finite-matrix Nyström determinant correlator with weight matrix `2R / K * I` and
-approximation `upsilonVal` to $\Upsilon(x, t)$ (Eqs. 422 & 427). -/
+approximation `upsilonVal` to $\Upsilon(x, t)$ (`main.tex:772, 777–778`). -/
 def tgNystromCorrelator (beta eta x t R : ℝ) (K : ℕ) (upsilonVal : ℂ) : ℂ :=
   let D : Matrix (Fin K) (Fin K) ℂ := Matrix.diagonal fun _ ↦ ((2 * R / (K : ℝ) : ℝ) : ℂ)
   Complex.exp (Complex.I * (eta : ℂ) * (t : ℂ)) *
@@ -1131,7 +1139,8 @@ private lemma nystrom_sq_mesh : Tendsto (fun n : ℕ ↦ (n : ℝ) / ((n ^ 2 : �
   have hn_ne : (n : ℝ) ≠ 0 := (Nat.cast_pos.mpr hn).ne'; push_cast; field_simp [hn_ne]
 
 /-- Nyström step-kernel convergence of $\det(1 + K_n)$ on `[-n, n]` with `n ^ 2` midpoint bins
-(mesh `2 / n → 0`) to `measureFredholmDetC volume (-tgFredholmK beta eta x t)` (Eqs. 420–428). -/
+(mesh `2 / n → 0`) to `measureFredholmDetC volume (-tgFredholmK beta eta x t)` (`main.tex:771–797`).
+-/
 theorem tendsto_measureFredholmDetC_tgFredholmK_nystrom {beta : ℝ} (hbeta : 0 < beta)
     (eta x : ℝ) {t : ℝ} (ht : t ≠ 0) :
     Tendsto (fun n : ℕ ↦ (1 + tgNystromMatrixK beta eta x t (n : ℝ) (n ^ 2) *
@@ -1161,7 +1170,7 @@ theorem tendsto_measureFredholmDetC_tgFredholmV_nystrom {beta : ℝ} (hbeta : 0 
 
 /-- Nyström finite-matrix correlator convergence to `tgFredholmCorrelatorV beta eta x t` (and
 `tgFredholmCorrelatorKW beta eta x t`) for any sequence `upsilonSeq → tgUpsilon x t` via the
-algebraic rank-1 determinant reduction (Eqs. 422 and 436). -/
+algebraic rank-1 determinant reduction (`main.tex:772, 787`). -/
 theorem tendsto_tgFredholmCorrelator_nystrom_of_tendsto {beta : ℝ} (hbeta : 0 < beta)
     (eta x : ℝ) {t : ℝ} (ht : t ≠ 0) {upsilonSeq : ℕ → ℂ}
     (hups : Tendsto upsilonSeq atTop (𝓝 (tgUpsilon x t))) :

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saori Morimoto, Makoto Katori, Tomoyuki
    Shirai, "Generalized Eigenspaces and Pseudospectra of Nonnormal and Defective Matrix-Valued
-   Dynamical Systems", arXiv:2411.06472 (v1), https://arxiv.org/abs/2411.06472. Original paper
+   Dynamical Systems", arXiv:2411.06472 (v3), https://arxiv.org/abs/2411.06472. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ Jordan decomposition of the maximal generalized $0$-eigenspace, the explicit $n 
 biorthonormal generalized eigenbasis, and the exceptional-$b$ counterexample, under standard Lean
 axioms.
 
-## Source correspondence (`arXiv:2411.06472v1`, `MKS_KIAS_2024_e3a_submit.tex`)
+## Source correspondence (`arXiv:2411.06472v3`, `MKS_KIAS_2024_e3a_submit.tex`)
 
 - Proposition 3.1 (`thm:g0`, `eq:g02`): `mem_ker_dynMat_iff`, `rightEigVecBasis`,
   `geometric_multiplicity_zero`.

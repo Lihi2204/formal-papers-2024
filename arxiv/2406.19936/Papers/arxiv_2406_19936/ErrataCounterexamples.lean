@@ -31,7 +31,7 @@ import TauCeti.Probability.Distributions.Exponential.Basic
 # Counterexamples to Proposition 2.6 (`prop:wads_tawn_exp_laplace`)
 
 Formal disproofs of Proposition 2.6 (`prop:wads_tawn_exp_laplace` in `main_JASA.tex`, lines
-264–269 and Appendix B.5, lines 719–734 of `arXiv:2406.19936v1`) on genuine probability spaces
+264–269 and Appendix B.5, lines 719–734 of `arXiv:2406.19936v2`) on genuine probability spaces
 satisfying every standing assumption of the paper:
 
 1. **Counterexample 1 (`prop_2_6_counterexample_iid_exp`)**: Independent standard exponential
@@ -61,7 +61,7 @@ satisfying every standing assumption of the paper:
 
 ## Source correspondence
 
-`main_JASA.tex` (`arXiv:2406.19936v1`):
+`main_JASA.tex` (`arXiv:2406.19936v2`):
 - Proposition 2.1 (`\label{prop:gauge_exp_laplace}`) and Remark 1 (2D non-vacuity witness):
   `hasPosGaugeConvergence_f_E1`, `prop_2_1_and_remark_1_witness_iid_exp`.
 - Proposition 2.6 (`\label{prop:wads_tawn_exp_laplace}`, lines 264–269) and Appendix B.5

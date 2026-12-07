@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tvrtko Tadić, Cassiano Becker, Jennifer
    Neville, "Node Similarities under Random Projections: Limits and Pathological Cases",
-   arXiv:2404.10148 (v1), https://arxiv.org/abs/2404.10148. Original paper copyright (c) 2024
+   arXiv:2404.10148 (v2), https://arxiv.org/abs/2404.10148. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Gaussian.ChiSquared
 # Counterexample and Repair for the Stated Original Johnson–Lindenstrauss Lemma
 
 This module disproves the literal Johnson–Lindenstrauss lemma stated in Appendix A.4.5 of
-*Node Similarities under Random Projections: Limits and Pathological Cases* (`arXiv:2404.10148v1`),
+*Node Similarities under Random Projections: Limits and Pathological Cases* (`arXiv:2404.10148v2`),
 and proves the repaired version with Dasgupta–Gupta denominator `4 / (ε ^ 2 - 2 * ε ^ 3 / 3)`.
 
 ## Main declarations

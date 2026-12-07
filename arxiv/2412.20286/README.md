@@ -1,5 +1,7 @@
 # Formalization of *Revisiting Hugo Volger's paper "Über die Existenz der freien Algebren"* (`arXiv:2412.20286v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of the mathematical definitions, lemmas, propositions, theorems, corollaries, and computational remark in Matías Menni and Walter Tholen, *Revisiting Hugo Volger's paper "Über die Existenz der freien Algebren"* (`arXiv:2412.20286v2`), checked in Lean 4 (`v4.36.0`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms or conjectures.
 
 ## Source & Attribution

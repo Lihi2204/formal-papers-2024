@@ -1,5 +1,7 @@
 # Transcendence for Pisot Morphic Words over an Algebraic Base (`arXiv:2405.05279`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Transcendence for Pisot morphic words over an algebraic base* by Pavol
 Kebis, Florian Luca, Joel Ouaknine, Andrew Scoones, and James Worrell (`arXiv:2405.05279`), exported
 via [`Papers/arxiv_2405_05279.lean`](Papers/arxiv_2405_05279/) inside
@@ -156,7 +158,7 @@ formalized statement.
 - **Title**: *Transcendence for Pisot morphic words over an algebraic base*
 - **Author(s)**: PAVOL KEBIS, FLORIAN LUCA, JOEL OUAKNINE, ANDREW SCOONES, JAMES WORRELL
 - **Copyright**: Copyright © 2026 PAVOL KEBIS, FLORIAN LUCA, JOEL OUAKNINE, ANDREW SCOONES, JAMES WORRELL (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2405.05279 (`arXiv:2405.05279`); DOI: https://doi.org/10.1017/etds.2026.10324; Ergodic Theory and Dynamical Systems (Rank #71)
+- **Source**: https://arxiv.org/abs/2405.05279 (`arXiv:2405.05279v2`); DOI: https://doi.org/10.1017/etds.2026.10324; Ergodic Theory and Dynamical Systems (Rank #71)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

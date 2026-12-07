@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rémi Abgrall, Miaosen Jiao, Yongle Liu,
    Kailiang Wu, "Bound-preserving Point-Average-Moment PolynomiAl-interpreted (PAMPA) scheme:
-   One-dimensional case", arXiv:2410.14292 (v2), https://arxiv.org/abs/2410.14292. Original paper
+   One-dimensional case", arXiv:2410.14292 (v4), https://arxiv.org/abs/2410.14292. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ Formalization of the positivity-preserving blended PAMPA scheme for 1D ideal-gas
 Euler, optimal GQL internal-energy blending via Appendix A whitened spectral radius, safety-scaled
 boundary-CFL extensions, smooth-extrema-relaxed local density maximum principle, and concrete
 three-stage Shu–Osher SSP-RK3 invariant-domain preservation and periodic conservation from
-`arXiv:2410.14292v2` under standard Lean axioms:
+`arXiv:2410.14292v4` under standard Lean axioms:
 
 1. **Blended 1D Euler PAMPA scheme (`Section 3.4`)**: `eulerBlendedAvgStep`, `eulerBlendedPtStep`,
    discrete telescoping conservation (`sum_Icc_eulerBlendedAvgStep`), and convex-combination
@@ -77,24 +77,24 @@ three-stage Shu–Osher SSP-RK3 invariant-domain preservation and periodic conse
 ## Source correspondence
 
 - Subsection 3.4 (`\label{EulerGQL}`, Eq. `(3.19)` `\label{GQL_D}`, lines 532–596 of
-  `PAMPA_blending.tex`, `arXiv:2410.14292v2`): `eulerDensityBlend`, `eulerEnergyBlend`,
+  `PAMPA_blending.tex`, `arXiv:2410.14292v4`): `eulerDensityBlend`, `eulerEnergyBlend`,
   `eulerPosBlend`, `eulerAvgBlendSeq`, `eulerPtBlendLeftSeq`, `eulerPtBlendRightSeq`,
   `eulerBlendedAvgStep_mem_eulerInvariantDomain`, `eulerBlendedPtStep_mem_eulerInvariantDomain`,
   `eulerLocalDensityAvgBlend`, `IsSmoothDensityProfile`, `eulerRelaxedDensityAvgBlend`,
   `eulerRelaxedDensityLmpBlendSeq`, `eulerBlendedAvgStep_withRelaxedDensityLmp_guarantees`.
 - Sections 2 & 4 (`\label{sec2}`, lines 145, 599, 725 of `PAMPA_blending.tex`,
-  `arXiv:2410.14292v2`): `eulerPampaRhs`, `forwardEulerStep_eulerPampaRhs_eq`,
+  `arXiv:2410.14292v4`): `eulerPampaRhs`, `forwardEulerStep_eulerPampaRhs_eq`,
   `shuOsherRK3_eulerPampa_mem_eulerInvariantDomain`, `shuOsherRK3_eulerPampa_conserved`.
 
 ## Formalization Notes
 
-- **Right-arrow typo in `EulerGQL` (line 550 of `PAMPA_blending.tex`, `arXiv:2410.14292v2`)**:
+- **Right-arrow typo in `EulerGQL` (line 550 of `PAMPA_blending.tex`, `arXiv:2410.14292v4`)**:
   Line 550 writes `\Delta \overrightarrow{\Phi}_{j+1/2} \cdot \bm{\nu}` for the rightward-cell
   point constraint at node $x_j$, whereas lines 547, 565, 571, and Eqs. `(3.7)` and `(3.11)` show
   the residual on cell $I_{j+1/2}$ is the leftward residual `\Delta \overleftarrow{\Phi}_{j+1/2}`.
   Here `eulerResDiffLeft` and `eulerPtBlendRightSeq` use the consistent leftward residual.
 - **Strict vs. non-strict positivity at extremal blending and boundary CFL (lines 545–550,
-  555–571, 591 of `PAMPA_blending.tex`, `arXiv:2410.14292v2`)**:
+  555–571, 591 of `PAMPA_blending.tex`, `arXiv:2410.14292v4`)**:
   When an unclamped ratio in lines 555–571 is less than $1$, the perturbed intermediate states
   $\widetilde{\mathbf{u}}$ only satisfy $\rho \ge 0$ and $\mathbf{u} \cdot \bm{\nu} \ge 0$
   (touching $0$ at the extremal value), rather than strict $> 0$ as written in lines 545–550; at

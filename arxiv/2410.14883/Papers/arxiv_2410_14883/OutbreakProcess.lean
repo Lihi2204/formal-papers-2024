@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: María Jesús Lopez-Herrero, Diana Taipe,
-   "Disease Incidence in a Stochastic SVIRS Model with Waning Immunity", arXiv:2410.14883 (v1),
+   "Disease Incidence in a Stochastic SVIRS Model with Waning Immunity", arXiv:2410.14883 (v3),
    https://arxiv.org/abs/2410.14883. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ new-infection counting process `L_{(i,s,v)}`, probability mass function `y_{(i,s
 probabilities `x_{(i,s,v)}^k`, probability generating function `φ_{(i,s,v)}(z)`, factorial
 moments `m_{(i,s,v)}^k`, first-step linear systems, analyticity around `z = 1`, and `k`-th
 derivative identity at `z = 1`, following Section 3 of María Jesús Lopez-Herrero and Diana Taipe,
-*Disease Incidence in a Stochastic SVIRS Model with Waning Immunity* (`arXiv:2410.14883v1`).
+*Disease Incidence in a Stochastic SVIRS Model with Waning Immunity* (`arXiv:2410.14883v3`).
 
 ## Main declarations
 
@@ -80,7 +80,7 @@ derivative identity at `z = 1`, following Section 3 of María Jesús Lopez-Herre
 
 ## Source correspondence
 
-* `Eurocast24LH_DT.tex` (`arXiv:2410.14883v1`), Section 3:
+* `Eurocast24LH_DT.tex` (`arXiv:2410.14883v3`), Section 3:
   - Outbreak duration and disease-free level `S(0)`: `diseaseFreeSet`, `outbreakHittingTime`.
   - Auxiliary new-infection variables `L_{(i,s,v)}` and eq. `(\ref{L1})`:
     `outbreakNewInfections`, `outbreakTailProb_totalIncidence`.

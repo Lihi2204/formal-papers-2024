@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akinori Nishino, Naomichi Hatano, "Exact
    time-evolving scattering states in open quantum-dot systems with an interaction: Discovery of
-   time-evolving resonant states", arXiv:2403.10251 (v1), https://arxiv.org/abs/2403.10251, DOI:
+   time-evolving resonant states", arXiv:2403.10251 (v3), https://arxiv.org/abs/2403.10251, DOI:
    https://doi.org/10.1088/1751-8121/ad4d31. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 # Time-Evolving One-Electron Scattering States
 
 Exact stationary and time-evolving one-electron scattering states of the open double quantum-dot
-(DQD) system studied by Nishino and Hatano (`arXiv:2403.10251v1`), covering generic non-degenerate
+(DQD) system studied by Nishino and Hatano (`arXiv:2403.10251v3`), covering generic non-degenerate
 regimes ($\eta \neq 0$), exceptional-point regimes ($\eta = 0$), long-time asymptotics
 $t \to +\infty$, and resonance-pole residue extraction.
 
@@ -74,7 +74,7 @@ $t \to +\infty$, and resonance-pole residue extraction.
 
 ## Source correspondence
 
-In `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v1`):
+In `t-dep-DQD_20240223_arXiv.tex` (`arXiv:2403.10251v3`):
 - Section 3.1 (`\label{sec:1-time-evolving-scattering-states}`, lines 669–937): initial plane-wave
   scattering conditions, Proposition 3.1(i) ($\eta \neq 0$), Proposition 3.1(ii) ($\eta = 0$), and
   the long-time limit $t \to \infty$ converging to stationary scattering eigenstates.

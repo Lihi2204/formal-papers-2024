@@ -45,7 +45,7 @@ three distinct points of $\mathrm{Fin}\ n$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.01211v1`, Section 2, lines 164--221):
+- `main.tex` (`arXiv:2408.01211v2`, Section 2, lines 164--221):
   combinatorial orbit-counting building blocks for Lemmas `\label{itoi}`, `\label{itoj}`,
   `\label{ijfixed}`, and `\label{ijexchange}`.
 -/

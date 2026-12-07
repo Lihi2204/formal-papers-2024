@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Jones, Lucas Pesenti, "Fourier
-   Analysis of Iterative Algorithms", arXiv:2404.07881, https://arxiv.org/abs/2404.07881.
+   Analysis of Iterative Algorithms", arXiv:2404.07881v2, https://arxiv.org/abs/2404.07881.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,11 +23,11 @@ Formalizes the asymptotic Gaussian probability space $\Omega$, the orthogonal He
 $(Z^\infty_\tau)_{\tau \in \mathcal{T}}$, the root extension/contraction linear operators
 $+$ and $-$, their adjointness, and Gaussian Stein/Taylor contraction (`lem:taylor-expand`) from
 `asymptotic-operations-new.tex` and `results-statement.tex` of Jones and Pesenti, *"Fourier
-Analysis of Iterative Algorithms"* (`arXiv:2404.07881`).
+Analysis of Iterative Algorithms"* (`arXiv:2404.07881v2`).
 
 ## Main definitions
 
-- `OmegaSpace`, `E_Omega`, `ZInf`, `omegaCoeff`, `omegaExpand`
+- `OmegaSpace`, `eOmega`, `ZInf`, `omegaCoeff`, `omegaExpand`
 - `plusOp`, `minusOp` (Definition `def:plus-minus-operators` extended linearly to $\Omega$)
 - `IsGaussianState`
 
@@ -284,7 +284,7 @@ theorem ZInfVectorPoly_rootedTree {ι : Type*} (τ : RootedTree) (i : ι) :
   rw [hroot, ZInfUnlabeledForestPoly_eq, hfloat]
   simp
 
-/-! ### Section 1: The Asymptotic Gaussian Space $\Omega$ and Expectation `E_Omega` -/
+/-! ### Section 1: The Asymptotic Gaussian Space $\Omega$ and Expectation `eOmega` -/
 
 /-- The asymptotic Gaussian probability space $\Omega$, represented algebraically as polynomials
 in the independent centered Gaussian variables $(Z^\infty_\sigma)_{\sigma \in \mathcal{S}}$
@@ -302,66 +302,66 @@ theorem embedOmega_eq :
 
 /-- Expectation functional $\mathbb{E}_\Omega[\cdot]$ on `OmegaSpace`, sending each monomial to
 the product of independent centered Gaussian moments with variances $|\mathrm{Aut}(\sigma)|$. -/
-@[expose] noncomputable def E_Omega (X : OmegaSpace) : ℝ :=
+@[expose] noncomputable def eOmega (X : OmegaSpace) : ℝ :=
   gaussianExpect (embedOmega X)
 
-theorem E_Omega_eq (X : OmegaSpace) : E_Omega X = gaussianExpect (embedOmega X) := rfl
+theorem E_Omega_eq (X : OmegaSpace) : eOmega X = gaussianExpect (embedOmega X) := rfl
 
-@[simp] theorem E_Omega_zero : E_Omega 0 = 0 := by
-  simp [E_Omega, gaussianExpect_zero]
+@[simp] theorem E_Omega_zero : eOmega 0 = 0 := by
+  simp [eOmega, gaussianExpect_zero]
 
-@[simp] theorem E_Omega_C (c : ℝ) : E_Omega (MvPolynomial.C c) = c := by
-  simp [E_Omega, embedOmega, gaussianExpect_C]
+@[simp] theorem E_Omega_C (c : ℝ) : eOmega (MvPolynomial.C c) = c := by
+  simp [eOmega, embedOmega, gaussianExpect_C]
 
-@[simp] theorem E_Omega_one : E_Omega 1 = 1 := by
+@[simp] theorem E_Omega_one : eOmega 1 = 1 := by
   simpa using E_Omega_C 1
 
-theorem E_Omega_add (X Y : OmegaSpace) : E_Omega (X + Y) = E_Omega X + E_Omega Y := by
-  simp [E_Omega, gaussianExpect_add]
+theorem E_Omega_add (X Y : OmegaSpace) : eOmega (X + Y) = eOmega X + eOmega Y := by
+  simp [eOmega, gaussianExpect_add]
 
-theorem E_Omega_sub (X Y : OmegaSpace) : E_Omega (X - Y) = E_Omega X - E_Omega Y := by
+theorem E_Omega_sub (X Y : OmegaSpace) : eOmega (X - Y) = eOmega X - eOmega Y := by
   have h := E_Omega_add (X - Y) Y
   rw [sub_add_cancel] at h
   linarith
 
-theorem E_Omega_neg (X : OmegaSpace) : E_Omega (-X) = -E_Omega X := by
+theorem E_Omega_neg (X : OmegaSpace) : eOmega (-X) = -eOmega X := by
   have h := E_Omega_add X (-X)
   rw [add_neg_cancel, E_Omega_zero] at h
   linarith
 
-theorem E_Omega_smul (c : ℝ) (X : OmegaSpace) : E_Omega (c • X) = c * E_Omega X := by
-  simp [E_Omega, gaussianExpect_smul]
+theorem E_Omega_smul (c : ℝ) (X : OmegaSpace) : eOmega (c • X) = c * eOmega X := by
+  simp [eOmega, gaussianExpect_smul]
 
 theorem E_Omega_sum {α : Type*} (s : Finset α) (f : α → OmegaSpace) :
-    E_Omega (∑ a ∈ s, f a) = ∑ a ∈ s, E_Omega (f a) := by
-  simp [E_Omega, map_sum, gaussianExpect_sum]
+    eOmega (∑ a ∈ s, f a) = ∑ a ∈ s, eOmega (f a) := by
+  simp [eOmega, map_sum, gaussianExpect_sum]
 
-/-- `E_Omega` packaged as an `ℝ`-linear functional on `OmegaSpace`. -/
-@[expose] noncomputable def E_OmegaLin : OmegaSpace →ₗ[ℝ] ℝ where
-  toFun := E_Omega
+/-- `eOmega` packaged as an `ℝ`-linear functional on `OmegaSpace`. -/
+@[expose] noncomputable def eOmegaLin : OmegaSpace →ₗ[ℝ] ℝ where
+  toFun := eOmega
   map_add' := E_Omega_add
   map_smul' := E_Omega_smul
 
 theorem E_Omega_monomial (d : OneBranchTree →₀ ℕ) (c : ℝ) :
-    E_Omega (MvPolynomial.monomial d c) =
+    eOmega (MvPolynomial.monomial d c) =
       c * ∏ σ ∈ d.support,
         ∫ z : ℝ, z ^ (d σ) ∂gaussianReal 0 (σ.1.autCard : ℝ≥0) := by
   classical
   have hinj : Function.Injective (fun σ : OneBranchTree ↦
       (Sum.inl (σ, ()) : (OneBranchTree × Unit) ⊕ UnlabeledTree)) :=
     fun _ _ h ↦ (Prod.mk.inj (Sum.inl.inj h)).1
-  rw [E_Omega, embedOmega, MvPolynomial.rename_monomial, gaussianExpect_monomial]
+  rw [eOmega, embedOmega, MvPolynomial.rename_monomial, gaussianExpect_monomial]
   congr 1
   rw [support_mapDomain_inj hinj, Finset.prod_image (fun _ _ _ _ h ↦ hinj h)]
   refine Finset.prod_congr rfl fun σ _ ↦ ?_
   rw [mapDomain_apply_inj hinj]
   rfl
 
-/-- Genuine product-Gaussian integral realization of `E_Omega` on any finite set `S` of
+/-- Genuine product-Gaussian integral realization of `eOmega` on any finite set `S` of
 one-branch trees containing `X.vars`. -/
 theorem E_Omega_eq_integral_pi (X : OmegaSpace) (S : Finset OneBranchTree)
     (hS : X.vars ⊆ S) :
-    E_Omega X =
+    eOmega X =
       ∫ z : S → ℝ,
         MvPolynomial.aeval (fun σ ↦ if h : σ ∈ S then z ⟨σ, h⟩ else 0) X
         ∂(Measure.pi fun σ : S ↦ gaussianReal 0 (σ.1.1.autCard : ℝ≥0)) := by
@@ -373,7 +373,7 @@ theorem E_Omega_eq_integral_pi (X : OmegaSpace) (S : Finset OneBranchTree)
     have hv' := MvPolynomial.vars_rename emb X hv
     obtain ⟨σ, hσ, rfl⟩ := Finset.mem_image.mp hv'
     exact Finset.mem_image.mpr ⟨σ, hS hσ, rfl⟩
-  rw [E_Omega, gaussianExpect_eq_integral_pi (embedOmega X) S' hS']
+  rw [eOmega, gaussianExpect_eq_integral_pi (embedOmega X) S' hS']
   let e : S ≃ S' :=
     { toFun := fun σ ↦ ⟨emb σ.1, Finset.mem_image_of_mem emb σ.2⟩
       invFun := fun v ↦
@@ -406,7 +406,7 @@ theorem E_Omega_eq_integral_pi (X : OmegaSpace) (S : Finset OneBranchTree)
   change (MeasurableEquiv.piCongrLeft (fun _ : S' ↦ ℝ) e z) (e ⟨σ, hσS⟩) = z ⟨σ, hσS⟩
   simp [MeasurableEquiv.piCongrLeft]
 
-theorem E_Omega_sq_nonneg (X : OmegaSpace) : 0 ≤ E_Omega (X ^ 2) := by
+theorem E_Omega_sq_nonneg (X : OmegaSpace) : 0 ≤ eOmega (X ^ 2) := by
   classical
   rw [E_Omega_eq_integral_pi (X ^ 2) (X ^ 2).vars (Finset.Subset.refl _)]
   refine integral_nonneg fun z ↦ ?_
@@ -510,9 +510,9 @@ theorem RootedTree.branches_singleton : RootedTree.singleton.branches = 0 := by
   simp [ZInf, RootedTree.branches_singleton]
 
 /-- Raw product-Hermite orthogonality of `ZInf`:
-`E_Omega (ZInf τ₁ * ZInf τ₂) = if τ₁ = τ₂ then ∏ σ, d_σ! * |Aut(σ)|^{d_σ} else 0`. -/
+`eOmega (ZInf τ₁ * ZInf τ₂) = if τ₁ = τ₂ then ∏ σ, d_σ! * |Aut(σ)|^{d_σ} else 0`. -/
 theorem E_Omega_ZInf_mul_raw (τ₁ τ₂ : RootedTree) :
-    E_Omega (ZInf τ₁ * ZInf τ₂) =
+    eOmega (ZInf τ₁ * ZInf τ₂) =
       if τ₁ = τ₂ then
         ∏ σ ∈ τ₁.branches.toFinset,
           ((τ₁.branches.count σ).factorial : ℝ) * (σ.1.autCard : ℝ) ^ (τ₁.branches.count σ)
@@ -640,7 +640,7 @@ theorem rootedTree_autCard_eq_prod_branches (τ : RootedTree) :
       gaussianExpect
         ((∏ _j : Fin 2, ZInfVectorPoly τ.1 (⟨0, hn⟩ : Fin n)) *
           (∏ r : Fin 0, ZInfScalarPoly (Fin.elim0 r))) =
-        E_Omega (ZInf τ ^ 2) := by
+        eOmega (ZInf τ ^ 2) := by
     intro n hn
     simp only [Fin.prod_univ_zero, mul_one, Fin.prod_univ_two, ZInfVectorPoly_rootedTree, sq]
     let ψ : ((OneBranchTree × Unit) ⊕ UnlabeledTree) →
@@ -653,7 +653,7 @@ theorem rootedTree_autCard_eq_prod_branches (τ : RootedTree) :
       · simp only [ZInfRootedTreePoly_eq, map_prod]
         refine Finset.prod_congr rfl fun σ _ ↦ ?_
         rw [← Polynomial.aeval_algHom_apply, MvPolynomial.rename_X]; rfl
-    rw [← hren, E_Omega]
+    rw [← hren, eOmega]
     have hψ_inj : Function.Injective ψ := by
       intro x y hxy
       cases x with
@@ -683,7 +683,7 @@ theorem rootedTree_autCard_eq_prod_branches (τ : RootedTree) :
     exact hge_ren _
   have hlim2 : Tendsto (fun n : ℕ ↦
       if h : 0 < n then ∫ ω, τ.1.evalVector (A n ω) ⟨0, h⟩ ^ 2 ∂P else 0)
-      atTop (nhds (E_Omega (ZInf τ ^ 2))) := by
+      atTop (nhds (eOmega (ZInf τ ^ 2))) := by
     rw [Metric.tendsto_atTop]
     intro ε hε
     have hzero : Tendsto (fun n : ℕ ↦ C * (n : ℝ) ^ (-(1 / 2 : ℝ))) atTop (nhds 0) := by
@@ -712,12 +712,12 @@ Section `sec:asymptotic-space`):
 $$\mathbb{E}_\Omega[Z^\infty_{\tau_1} Z^\infty_{\tau_2}]
   = \mathbf{1}_{\tau_1 = \tau_2}\, |\mathrm{Aut}(\tau_1)|.$$ -/
 theorem E_Omega_ZInf_mul (τ₁ τ₂ : RootedTree) :
-    E_Omega (ZInf τ₁ * ZInf τ₂) = if τ₁ = τ₂ then (τ₁.1.autCard : ℝ) else 0 := by
+    eOmega (ZInf τ₁ * ZInf τ₂) = if τ₁ = τ₂ then (τ₁.1.autCard : ℝ) else 0 := by
   classical
   rw [E_Omega_ZInf_mul_raw, rootedTree_autCard_eq_prod_branches]
 
 theorem E_Omega_ZInf_eq_zero_of_ne_singleton (τ : RootedTree) (hτ : τ ≠ RootedTree.singleton) :
-    E_Omega (ZInf τ) = 0 := by
+    eOmega (ZInf τ) = 0 := by
   classical
   have h := E_Omega_ZInf_mul τ RootedTree.singleton
   simpa [ZInf_singleton, hτ] using h
@@ -727,10 +727,10 @@ theorem E_Omega_ZInf_eq_zero_of_ne_singleton (τ : RootedTree) (hτ : τ ≠ Roo
 /-- Exact Hermite coordinate of $X \in \Omega$ along $Z^\infty_\tau$:
 $c_\tau(X) = \mathbb{E}_\Omega[X Z^\infty_\tau] / |\mathrm{Aut}(\tau)|$. -/
 @[expose] noncomputable def omegaCoeff (X : OmegaSpace) (τ : RootedTree) : ℝ :=
-  E_Omega (X * ZInf τ) / (τ.1.autCard : ℝ)
+  eOmega (X * ZInf τ) / (τ.1.autCard : ℝ)
 
 theorem omegaCoeff_eq (X : OmegaSpace) (τ : RootedTree) :
-    omegaCoeff X τ = E_Omega (X * ZInf τ) / (τ.1.autCard : ℝ) := rfl
+    omegaCoeff X τ = eOmega (X * ZInf τ) / (τ.1.autCard : ℝ) := rfl
 
 theorem autCard_pos_real (τ : RootedTree) : (0 : ℝ) < (τ.1.autCard : ℝ) := by
   exact_mod_cast FourierDiagram.autCard_pos τ.1
@@ -972,7 +972,7 @@ theorem omegaExpand_ZInf (τ : RootedTree) :
 /-- Parseval identity on `OmegaSpace`:
 $\mathbb{E}_\Omega[X Y] = \sum_\tau c_\tau(X) c_\tau(Y) |\mathrm{Aut}(\tau)|$. -/
 theorem E_Omega_mul_eq_sum_omegaCoeff (X Y : OmegaSpace) :
-    E_Omega (X * Y) =
+    eOmega (X * Y) =
       (omegaExpand X).sum fun τ c ↦ c * omegaCoeff Y τ * (τ.1.autCard : ℝ) := by
   classical
   conv_lhs => rw [← sum_omegaExpand_smul_ZInf X, ← sum_omegaExpand_smul_ZInf Y]
@@ -997,7 +997,7 @@ theorem E_Omega_mul_eq_sum_omegaCoeff (X Y : OmegaSpace) :
       ite_eq_right hne]
     ring
 
-theorem E_Omega_sq_eq_zero_iff (X : OmegaSpace) : E_Omega (X ^ 2) = 0 ↔ X = 0 := by
+theorem E_Omega_sq_eq_zero_iff (X : OmegaSpace) : eOmega (X ^ 2) = 0 ↔ X = 0 := by
   constructor
   · intro h
     rw [sq, E_Omega_mul_eq_sum_omegaCoeff, Finsupp.sum] at h
@@ -1186,7 +1186,7 @@ private theorem omegaCoeff_X_oneBranch (σ₁ σ₂ : OneBranchTree) :
 /-- **Fact `cor:pm-cancel` (part 2)**: $(X^-)^+$ is the orthogonal projection of $X$ onto the
 subspace spanned by $\mathcal{S}$. -/
 theorem plusOp_minusOp_orthog (X : OmegaSpace) (σ : OneBranchTree) :
-    E_Omega ((X - plusOp (minusOp X)) * MvPolynomial.X σ) = 0 := by
+    eOmega ((X - plusOp (minusOp X)) * MvPolynomial.X σ) = 0 := by
   classical
   have h1 : omegaCoeff (plusOp (minusOp X)) σ.toRootedTree = omegaCoeff X σ.toRootedTree := by
     have hpm : plusOp (minusOp X) =
@@ -1234,10 +1234,10 @@ theorem plusOp_minusOp_orthog (X : OmegaSpace) (σ : OneBranchTree) :
 /-- **Lemma `lem:adjoint`**: $+$ and $-$ are adjoint operators on $\Omega$:
 $\mathbb{E}_\Omega[X^+ Y] = \mathbb{E}_\Omega[X Y^-]$ for all $X, Y \in \Omega$. -/
 theorem E_Omega_plusOp_mul (X Y : OmegaSpace) :
-    E_Omega (plusOp X * Y) = E_Omega (X * minusOp Y) := by
+    eOmega (plusOp X * Y) = eOmega (X * minusOp Y) := by
   classical
   have hbasis : ∀ τ ρ : RootedTree,
-      E_Omega (plusOp (ZInf τ) * ZInf ρ) = E_Omega (ZInf τ * minusOp (ZInf ρ)) := by
+      eOmega (plusOp (ZInf τ) * ZInf ρ) = eOmega (ZInf τ * minusOp (ZInf ρ)) := by
     intro τ ρ
     rw [plusOp_ZInf, ← ZInf_oneBranch (extendRootEquiv τ), E_Omega_ZInf_mul, minusOp_ZInf]
     by_cases hρ : ρ.1.IsOneBranchTree
@@ -1276,23 +1276,23 @@ theorem E_Omega_plusOp_mul (X Y : OmegaSpace) :
 /-- **Lemma `cor:adjoint` (part 1)**: $+$ is an isometry on $\Omega$:
 $\mathbb{E}_\Omega[X^+ Y^+] = \mathbb{E}_\Omega[X Y]$. -/
 theorem E_Omega_plusOp_mul_plusOp (X Y : OmegaSpace) :
-    E_Omega (plusOp X * plusOp Y) = E_Omega (X * Y) := by
+    eOmega (plusOp X * plusOp Y) = eOmega (X * Y) := by
   rw [E_Omega_plusOp_mul, minusOp_plusOp]
 
 /-- **Lemma `cor:adjoint` (part 2)**: $-$ is a contraction in $L^2(\Omega)$:
 $\mathbb{E}_\Omega[(X^-)^2] \le \mathbb{E}_\Omega[X^2]$. -/
 theorem E_Omega_minusOp_sq_le (X : OmegaSpace) :
-    E_Omega (minusOp X ^ 2) ≤ E_Omega (X ^ 2) := by
-  have h1 : E_Omega (minusOp X ^ 2) = E_Omega (plusOp (minusOp X) ^ 2) := by
+    eOmega (minusOp X ^ 2) ≤ eOmega (X ^ 2) := by
+  have h1 : eOmega (minusOp X ^ 2) = eOmega (plusOp (minusOp X) ^ 2) := by
     rw [sq, sq, E_Omega_plusOp_mul_plusOp]
-  have horth : E_Omega ((X - plusOp (minusOp X)) * plusOp (minusOp X)) = 0 := by
+  have horth : eOmega ((X - plusOp (minusOp X)) * plusOp (minusOp X)) = 0 := by
     obtain ⟨S, c, hW⟩ := isGaussianState_plusOp (minusOp X)
     conv_lhs => arg 1; arg 2; rw [hW]
     rw [Finset.mul_sum, E_Omega_sum]
     refine Finset.sum_eq_zero fun σ _ ↦ ?_
     rw [mul_smul_comm, E_Omega_smul, plusOp_minusOp_orthog, mul_zero]
-  have hpyth : E_Omega (X ^ 2) =
-      E_Omega ((X - plusOp (minusOp X)) ^ 2) + E_Omega (plusOp (minusOp X) ^ 2) := by
+  have hpyth : eOmega (X ^ 2) =
+      eOmega ((X - plusOp (minusOp X)) ^ 2) + eOmega (plusOp (minusOp X) ^ 2) := by
     have hid : X ^ 2 = (X - plusOp (minusOp X)) ^ 2 +
         (2 : ℝ) • ((X - plusOp (minusOp X)) * plusOp (minusOp X)) +
         plusOp (minusOp X) ^ 2 := by
@@ -1307,7 +1307,7 @@ theorem E_Omega_minusOp_sq_le (X : OmegaSpace) :
 $\mathbb{E}_\Omega[Z^\infty_\sigma \cdot g] = |\mathrm{Aut}(\sigma)| \cdot
 \mathbb{E}_\Omega[\partial_\sigma g]$. -/
 theorem E_Omega_X_mul_eq_autCard_mul_pderiv (σ : OneBranchTree) (g : OmegaSpace) :
-    E_Omega (MvPolynomial.X σ * g) = (σ.1.autCard : ℝ) * E_Omega (MvPolynomial.pderiv σ g) := by
+    eOmega (MvPolynomial.X σ * g) = (σ.1.autCard : ℝ) * eOmega (MvPolynomial.pderiv σ g) := by
   classical
   induction g using MvPolynomial.induction_on' with
   | add p q hp hq =>
@@ -1443,11 +1443,11 @@ $$f(W_1, \dots, W_t)^- = \sum_{s=1}^t \mathbb{E}_\Omega\!\left[\frac{\partial f}
 theorem minusOp_aeval_gaussian {t : ℕ} (W : Fin t → OmegaSpace)
     (hW : ∀ s : Fin t, IsGaussianState (W s)) (f : MvPolynomial (Fin t) ℝ) :
     minusOp (MvPolynomial.aeval W f) =
-      ∑ s : Fin t, E_Omega (MvPolynomial.aeval W (MvPolynomial.pderiv s f)) • minusOp (W s) := by
+      ∑ s : Fin t, eOmega (MvPolynomial.aeval W (MvPolynomial.pderiv s f)) • minusOp (W s) := by
   classical
   have hpderiv_gauss : ∀ (s : Fin t) (σ : OneBranchTree),
       MvPolynomial.pderiv σ (W s) =
-        MvPolynomial.C (E_Omega (MvPolynomial.X σ * W s) / (σ.1.autCard : ℝ)) := by
+        MvPolynomial.C (eOmega (MvPolynomial.X σ * W s) / (σ.1.autCard : ℝ)) := by
     intro s σ
     obtain ⟨S, c, hWs⟩ := hW s
     have hpd : MvPolynomial.pderiv σ (W s) =
@@ -1471,13 +1471,13 @@ theorem minusOp_aeval_gaussian {t : ℕ} (W : Fin t → OmegaSpace)
     exact (mul_div_cancel_left₀ _ hpos.ne').symm
   refine omegaExpand_ext fun τ ↦ ?_
   let σ : OneBranchTree := extendRootEquiv τ
-  have hL : E_Omega (minusOp (MvPolynomial.aeval W f) * ZInf τ) =
-      E_Omega (MvPolynomial.X σ * MvPolynomial.aeval W f) := by
+  have hL : eOmega (minusOp (MvPolynomial.aeval W f) * ZInf τ) =
+      eOmega (MvPolynomial.X σ * MvPolynomial.aeval W f) := by
     rw [mul_comm (minusOp _), ← E_Omega_plusOp_mul (ZInf τ), plusOp_ZInf]
-  have hR : E_Omega ((∑ s : Fin t,
-        E_Omega (MvPolynomial.aeval W (MvPolynomial.pderiv s f)) • minusOp (W s)) * ZInf τ) =
-      ∑ s : Fin t, E_Omega (MvPolynomial.aeval W (MvPolynomial.pderiv s f)) *
-        E_Omega (MvPolynomial.X σ * W s) := by
+  have hR : eOmega ((∑ s : Fin t,
+        eOmega (MvPolynomial.aeval W (MvPolynomial.pderiv s f)) • minusOp (W s)) * ZInf τ) =
+      ∑ s : Fin t, eOmega (MvPolynomial.aeval W (MvPolynomial.pderiv s f)) *
+        eOmega (MvPolynomial.X σ * W s) := by
     rw [Finset.sum_mul, E_Omega_sum]
     refine Finset.sum_congr rfl fun s _ ↦ ?_
     rw [smul_mul_assoc, E_Omega_smul, mul_comm (minusOp _), ← E_Omega_plusOp_mul (ZInf τ),

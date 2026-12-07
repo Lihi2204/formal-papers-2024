@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiaxing He, Bingzhe Hou, Tieru Wu, Yue Xin,
    "Mix-GENEO: A Flexible Filtration for Multiparameter Persistent Homology Detects Digital
-   Images", arXiv:2401.04332 (v1), https://arxiv.org/abs/2401.04332v1. Original paper copyright
+   Images", arXiv:2401.04332 (v3), https://arxiv.org/abs/2401.04332v3. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.AlgebraicTopology.SingularHomology.HomologyZero
 Stability bounds for multiparameter sublevel persistent homology modules and $\infty$-persistence
 landscapes of `MultiGENEO`, `MultiDGENEO`, and `MixGENEO` filtrations from Jiaxing He, Bingzhe
 Hou, Tieru Wu, and Yue Xin, *Mix-GENEO: A Flexible Filtration for Multiparameter Persistent
-Homology Detects Digital Images* (`arXiv:2401.04332v1`), proved under standard Lean axioms.
+Homology Detects Digital Images* (`arXiv:2401.04332v3`), proved under standard Lean axioms.
 
 ## Main declarations
 - `MultiGENEO.persistenceModule`, `MultiDGENEO.persistenceModule`, `MixGENEO.persistenceModule`.
@@ -30,7 +30,7 @@ Homology Detects Digital Images* (`arXiv:2401.04332v1`), proved under standard L
   `const_stability_tight`.
 
 ## Source correspondence
-- `sn-article_Mix.tex` (`arXiv:2401.04332v1`), Section 3.1
+- `sn-article_Mix.tex` (`arXiv:2401.04332v3`), Section 3.1
   ("Stability for Multi-GENEO", lines 392–470): Theorem 3 (, lines 395–434),
   Lemma 4 (, lines 436–457), and Corollary 5 (, lines 459–469).
 

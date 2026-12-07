@@ -156,20 +156,20 @@ private lemma integral_erratum1_lhs (γ : ℝ) :
     ∫ p : Unit × ((ℕ × Fin 1) → Bool),
       ‖finiteSumOp (fun (_ : Fin 1) (z : ℝ) ↦ z)
           (marinaEpoch (fun (_ : Fin 1) (z : ℝ) ↦ z)
-            (Optimization.rademacherCompressor (H := ℝ)) γ 1 (Function.curry p.2) 1).1 -
+            (Optimization.rademacherCompressor (H := ℝ)) γ 1 (Function.curry p.snd) 1).fst -
         (marinaEpoch (fun (_ : Fin 1) (z : ℝ) ↦ z)
-          (Optimization.rademacherCompressor (H := ℝ)) γ 1 (Function.curry p.2) 1).2‖ ^ 2
+          (Optimization.rademacherCompressor (H := ℝ)) γ 1 (Function.curry p.snd) 1).snd‖ ^ 2
       ∂((Measure.dirac ()).prod (marinaEpochMeasure Optimization.fairCoinMeasure 1)) = γ ^ 2 := by
   have hint : ∀ p : Unit × ((ℕ × Fin 1) → Bool),
       ‖finiteSumOp (fun (_ : Fin 1) (z : ℝ) ↦ z)
           (marinaEpoch (fun (_ : Fin 1) (z : ℝ) ↦ z)
-            (Optimization.rademacherCompressor (H := ℝ)) γ 1 (Function.curry p.2) 1).1 -
+            (Optimization.rademacherCompressor (H := ℝ)) γ 1 (Function.curry p.snd) 1).fst -
         (marinaEpoch (fun (_ : Fin 1) (z : ℝ) ↦ z)
-          (Optimization.rademacherCompressor (H := ℝ)) γ 1 (Function.curry p.2) 1).2‖ ^ 2 =
+          (Optimization.rademacherCompressor (H := ℝ)) γ 1 (Function.curry p.snd) 1).snd‖ ^ 2 =
         γ ^ 2 := by
     intro p
     rw [marinaEpoch_id_finOne_stepOne, finiteSumOp_id_finOne]
-    cases p.2 (0, 0)
+    cases p.snd (0, 0)
     · rw [Optimization.rademacherCompressor_false, add_zero, show (1 - γ) - 1 = -γ by ring,
         norm_neg, Real.norm_eq_abs, sq_abs]
     · rw [Optimization.rademacherCompressor_true, smul_eq_mul,
@@ -194,8 +194,8 @@ theorem erratum1_lemma2_counterexample :
         ∫ ω, ‖finiteSumOp F (z₀ ω)‖ ^ 2 ∂P₀
     let lhs : ℝ :=
       ∫ p : Unit × ((ℕ × Fin 1) → Bool),
-        ‖finiteSumOp F (marinaEpoch F C 1 (z₀ p.1) (Function.curry p.2) 1).1 -
-          (marinaEpoch F C 1 (z₀ p.1) (Function.curry p.2) 1).2‖ ^ 2
+        ‖finiteSumOp F (marinaEpoch F C 1 (z₀ p.fst) (Function.curry p.snd) 1).fst -
+          (marinaEpoch F C 1 (z₀ p.fst) (Function.curry p.snd) 1).snd‖ ^ 2
         ∂(P₀.prod (marinaEpochMeasure μC 1))
     0 < (1 : ℝ) ∧
       (∀ i : Fin 1, ∀ u v : ℝ, ‖F i u - F i v‖ ^ 2 ≤ (1 : ℝ) * ⟪F i u - F i v, u - v⟫_ℝ) ∧
@@ -216,9 +216,9 @@ theorem erratum1_lemma2_counterexample :
       ∫ p : Unit × ((ℕ × Fin 1) → Bool),
         ‖finiteSumOp (fun (_ : Fin 1) (z : ℝ) ↦ z)
             (marinaEpoch (fun (_ : Fin 1) (z : ℝ) ↦ z)
-              (Optimization.rademacherCompressor (H := ℝ)) 1 1 (Function.curry p.2) 1).1 -
+              (Optimization.rademacherCompressor (H := ℝ)) 1 1 (Function.curry p.snd) 1).fst -
           (marinaEpoch (fun (_ : Fin 1) (z : ℝ) ↦ z)
-            (Optimization.rademacherCompressor (H := ℝ)) 1 1 (Function.curry p.2) 1).2‖ ^ 2
+            (Optimization.rademacherCompressor (H := ℝ)) 1 1 (Function.curry p.snd) 1).snd‖ ^ 2
         ∂((Measure.dirac ()).prod (marinaEpochMeasure Optimization.fairCoinMeasure 1)) = 1 := by
     rw [integral_erratum1_lhs, one_pow]
   refine ⟨one_pos, erratum1_cocoercive_id, erratum1_stronglyMonotone_id,
@@ -239,8 +239,8 @@ theorem erratum1_lemma2_boundary_counterexample :
     let z₀ : Unit → ℝ := fun _ ↦ 1
     let lhs : ℝ :=
       ∫ p : Unit × ((ℕ × Fin 1) → Bool),
-        ‖finiteSumOp F (marinaEpoch F C (2⁻¹ : ℝ) (z₀ p.1) (Function.curry p.2) 1).1 -
-          (marinaEpoch F C (2⁻¹ : ℝ) (z₀ p.1) (Function.curry p.2) 1).2‖ ^ 2
+        ‖finiteSumOp F (marinaEpoch F C (2⁻¹ : ℝ) (z₀ p.fst) (Function.curry p.snd) 1).fst -
+          (marinaEpoch F C (2⁻¹ : ℝ) (z₀ p.fst) (Function.curry p.snd) 1).snd‖ ^ 2
         ∂(P₀.prod (marinaEpochMeasure μC 1))
     0 < (2⁻¹ : ℝ) ∧
       0 < (1 : ℝ) ∧
@@ -257,10 +257,10 @@ theorem erratum1_lemma2_boundary_counterexample :
         ‖finiteSumOp (fun (_ : Fin 1) (z : ℝ) ↦ z)
             (marinaEpoch (fun (_ : Fin 1) (z : ℝ) ↦ z)
               (Optimization.rademacherCompressor (H := ℝ)) (2⁻¹ : ℝ) 1
-              (Function.curry p.2) 1).1 -
+              (Function.curry p.snd) 1).fst -
           (marinaEpoch (fun (_ : Fin 1) (z : ℝ) ↦ z)
             (Optimization.rademacherCompressor (H := ℝ)) (2⁻¹ : ℝ) 1
-            (Function.curry p.2) 1).2‖ ^ 2
+            (Function.curry p.snd) 1).snd‖ ^ 2
         ∂((Measure.dirac ()).prod (marinaEpochMeasure Optimization.fairCoinMeasure 1)) = 4⁻¹ := by
     rw [integral_erratum1_lhs]
     norm_num
@@ -578,13 +578,13 @@ private lemma lp_sum_ofLp {ι : Type*} {d : ℕ} (s : Finset ι)
 private lemma lp_prod_sum_fst {E₁ E₂ ι : Type*} [AddCommGroup E₁] [AddCommGroup E₂]
     (s : Finset ι) (f : ι → WithLp 2 (E₁ × E₂)) :
     (∑ i ∈ s, f i).fst = ∑ i ∈ s, (f i).fst := by
-  change (∑ i ∈ s, f i).ofLp.1 = ∑ i ∈ s, (f i).ofLp.1
+  change (∑ i ∈ s, f i).ofLp.fst = ∑ i ∈ s, (f i).ofLp.fst
   rw [WithLp.ofLp_sum 2 (E₁ × E₂) s f, Prod.fst_sum]
 
 private lemma lp_prod_sum_snd {E₁ E₂ ι : Type*} [AddCommGroup E₁] [AddCommGroup E₂]
     (s : Finset ι) (f : ι → WithLp 2 (E₁ × E₂)) :
     (∑ i ∈ s, f i).snd = ∑ i ∈ s, (f i).snd := by
-  change (∑ i ∈ s, f i).ofLp.2 = ∑ i ∈ s, (f i).ofLp.2
+  change (∑ i ∈ s, f i).ofLp.snd = ∑ i ∈ s, (f i).ofLp.snd
   rw [WithLp.ofLp_sum 2 (E₁ × E₂) s f, Prod.snd_sum]
 
 private lemma avg_matrix_mulVec_lp {n d : ℕ} (M : Fin n → Matrix (Fin d) (Fin d) ℝ)
@@ -1180,7 +1180,7 @@ theorem section6_marina_bilinear_witness :
       pow_le_pow_left₀ (norm_nonneg _) hnorm_le 2
     linarith
   have hstrong : IsStronglyMonotoneOperator 1 (finiteSumOp F) :=
-    (isCocoercive_finiteSumOp_matrixBilinearSaddleOp (by decide : 0 < 10) A a b one_pos).1
+    (isCocoercive_finiteSumOp_matrixBilinearSaddleOp (by decide : 0 < 10) A a b one_pos).left
   have hC : Optimization.IsUnbiasedCompressor C μC 1 :=
     Optimization.isUnbiasedCompressor_rademacherCompressor
   have hC_meas : StronglyMeasurable (Function.uncurry C) :=
@@ -1207,7 +1207,7 @@ theorem section6_marina_bilinear_witness :
     theorem_1_iter one_pos hF_coc hstrong hC hC_meas rfl (le_innerStepsChoice 5 1 1 10) zInit S
   have hcor := corollary_1_isBigO one_pos hF_coc hstrong hC hC_meas
     (⟨one_pos, le_rfl⟩ : (1 : ℝ) ∈ Set.Ioc 0 1) hf0
-  exact ⟨hf0, hF_coc, hstrong, hC, hC_meas, hiter, hcor.1, hcor.2⟩
+  exact ⟨hf0, hF_coc, hstrong, hC, hC_meas, hiter, hcor.left, hcor.right⟩
 
 /-- **Concrete `Rand-K` + `remark_1` heterogeneous finite-sum minimization witness**:
 with $n = 10$ heterogeneous strongly convex quadratic objectives on $\mathbb{R}^{110}$,
@@ -1315,8 +1315,8 @@ theorem remark_1_randK_minimization_witness :
               (outerEpochsForAccuracy F zInit ε))‖ ^ 2
         ∂(marinaMeasure μC 10) ≤ ε ^ 2 := fun ε hε ↦
     corollary_1_accuracy (by norm_num) hF_coc hstrong hC hC_meas zInit hε
-  have hrem := remark_1 (by norm_num) hF_coc hstrong hC hC_meas hδ rfl hδ_le hf0
-  exact ⟨hgrad, hf0, hF_coc, hstrong, hC, hC_meas, hδ, hδ_le, hcor_acc, hrem.2.2⟩
+  obtain ⟨-, -, hrem_bigO⟩ := remark_1 (by norm_num) hF_coc hstrong hC hC_meas hδ rfl hδ_le hf0
+  exact ⟨hgrad, hf0, hF_coc, hstrong, hC, hC_meas, hδ, hδ_le, hcor_acc, hrem_bigO⟩
 
 end IntendedDomainWitnesses
 

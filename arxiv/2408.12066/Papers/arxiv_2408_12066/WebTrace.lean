@@ -21,7 +21,7 @@ import TauCeti.GroupTheory.Perm.Basic
 /-!
 # Abstract $N$-Regular Web Trace on `PiTensorProduct` (Eqs. (5)–(9))
 
-Formalizes Section II.A (`\label{sec:webs_and_traces}`, lines 211–267, Eqs. (5)–(9)) of
+Formalizes Section II.A (lines 211–267, Eqs. (5)–(9)) of
 Sri Tata, *Rank-$N$ Dimer Models on Surfaces* (`arXiv:2408.12066v1`):
 
 1. **Vertex and global tensors (`ketBlack`, `braWhite`, `globalKet`, `globalBra`)**: antisymmetric
@@ -138,7 +138,9 @@ theorem globalBra_def (hW : ∀ w : Γ.W, Γ.whiteDegree w = N) (cil : Ciliation
     globalBra (R := R) hW cil = PiTensorProduct.dualDistrib (globalBraTensor hW cil) := by rfl
 
 /-- Global edge connection operator `⨂_e ϕ_e` on `WebTensorSpace Γ N R` (Eq. (7)), using
-`(Φ e)ᵀ.mulVecLin` (`|i, e⟩ ↦ ∑_j (Φ e)_{i,j} |j, e⟩`) so that `⟨j, e| ϕ_e |i, e⟩ = (Φ e)_{i,j}`. -/
+`(Φ e)ᵀ.mulVecLin` (`|i, e⟩ ↦ ∑_j (Φ e)_{i,j} |j, e⟩`) so that `⟨j, e| ϕ_e |i, e⟩ = (Φ e)_{i,j}`
+(repairing the missing transpose in Eq. (6), `main.tex:222`; see `TransposeCounterexample.lean`).
+-/
 noncomputable def edgeTensorAction (Φ : GraphConnection Γ N R) :
     WebTensorSpace Γ N R →ₗ[R] WebTensorSpace Γ N R :=
   PiTensorProduct.map fun e : Γ.E ↦ (Φ e)ᵀ.mulVecLin
@@ -189,7 +191,7 @@ theorem webTrace_eq_sum (hB : ∀ b : Γ.B, Γ.blackDegree b = N)
           ∏ e : Γ.E, Φ e
             (σB (Γ.blackEnd e) ((cil.blackPos e).cast (hB (Γ.blackEnd e))))
             (σW (Γ.whiteEnd e) ((cil.whitePos e).cast (hW (Γ.whiteEnd e)))) := by
-  rw [webTrace, globalBra_eq_sum, globalKet_eq_sum, map_sum, LinearMap.sum_apply]
+  rw [webTrace, globalBra_eq_sum hW cil, globalKet_eq_sum hB cil, map_sum, LinearMap.sum_apply]
   simp_rw [map_sum]; rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun σB _ ↦ Finset.sum_congr rfl fun σW _ ↦ ?_
   simp only [edgeTensorAction, map_smul, PiTensorProduct.map_tprod, LinearMap.smul_apply,
@@ -314,14 +316,14 @@ theorem webTrace_clickBlack_odd (hodd : Odd N) (hB : ∀ b : Γ.B, Γ.blackDegre
     (hW : ∀ w : Γ.W, Γ.whiteDegree w = N) (cil : Ciliation Γ) (b₀ : Γ.B)
     (Φ : GraphConnection Γ N R) :
     webTrace hB hW (cil.clickBlack b₀) Φ = webTrace hB hW cil Φ := by
-  rw [webTrace_clickBlack, (hodd.add_odd odd_one).neg_one_pow, one_mul]
+  rw [webTrace_clickBlack hB hW cil b₀ Φ, (hodd.add_odd odd_one).neg_one_pow, one_mul]
 
 /-- For odd `N`, `webTrace` is invariant under white ciliation clicks (`main.tex:240`). -/
 theorem webTrace_clickWhite_odd (hodd : Odd N) (hB : ∀ b : Γ.B, Γ.blackDegree b = N)
     (hW : ∀ w : Γ.W, Γ.whiteDegree w = N) (cil : Ciliation Γ) (w₀ : Γ.W)
     (Φ : GraphConnection Γ N R) :
     webTrace hB hW (cil.clickWhite w₀) Φ = webTrace hB hW cil Φ := by
-  rw [webTrace_clickWhite, (hodd.add_odd odd_one).neg_one_pow, one_mul]
+  rw [webTrace_clickWhite hB hW cil w₀ Φ, (hodd.add_odd odd_one).neg_one_pow, one_mul]
 
 private lemma isCycleOn_of_semiconj_inj {α β : Type*} {σ : Equiv.Perm α} {τ : Equiv.Perm β}
     {s : Set α} {t : Set β} (g : α → β) (hg : ∀ x, g (σ x) = τ (g x))
@@ -657,16 +659,20 @@ theorem webTrace_gaugeBlack (hB : ∀ b : Γ.B, Γ.blackDegree b = N)
     (hW : ∀ w : Γ.W, Γ.whiteDegree w = N) (cil : Ciliation Γ)
     (g : Matrix (Fin N) (Fin N) R) (b₀ : Γ.B) (Φ : GraphConnection Γ N R) :
     webTrace hB hW cil (gaugeBlack g b₀ Φ) = g.det * webTrace hB hW cil Φ := by
-  rw [gaugeBlack, webTrace_gaugeConnection, Finset.prod_eq_single b₀ (fun _ _ hb ↦ by simp [hb])
-    (fun h ↦ absurd (Finset.mem_univ b₀) h)]; simp
+  rw [gaugeBlack, webTrace_gaugeConnection hB hW cil,
+    Finset.prod_eq_single b₀ (fun _ _ hb ↦ by simp [hb])
+      (fun h ↦ absurd (Finset.mem_univ b₀) h)]
+  simp
 
 /-- Single white vertex gauge scaling (`main.tex:264`). -/
 theorem webTrace_gaugeWhite (hB : ∀ b : Γ.B, Γ.blackDegree b = N)
     (hW : ∀ w : Γ.W, Γ.whiteDegree w = N) (cil : Ciliation Γ)
     (g : Matrix (Fin N) (Fin N) R) (w₀ : Γ.W) (Φ : GraphConnection Γ N R) :
     webTrace hB hW cil (gaugeWhite g w₀ Φ) = g.det * webTrace hB hW cil Φ := by
-  rw [gaugeWhite, webTrace_gaugeConnection, Finset.prod_eq_single w₀ (fun _ _ hw ↦ by simp [hw])
-    (fun h ↦ absurd (Finset.mem_univ w₀) h)]; simp
+  rw [gaugeWhite, webTrace_gaugeConnection hB hW cil,
+    Finset.prod_eq_single w₀ (fun _ _ hw ↦ by simp [hw])
+      (fun h ↦ absurd (Finset.mem_univ w₀) h)]
+  simp
 
 /-- **`SL_N` gauge invariance of `webTrace`** (`main.tex:266`). -/
 theorem webTrace_gaugeConnection_slN (hB : ∀ b : Γ.B, Γ.blackDegree b = N)
@@ -675,7 +681,7 @@ theorem webTrace_gaugeConnection_slN (hB : ∀ b : Γ.B, Γ.blackDegree b = N)
     (hgB : ∀ b : Γ.B, (gB b).det = 1) (hgW : ∀ w : Γ.W, (gW w).det = 1)
     (Φ : GraphConnection Γ N R) :
     webTrace hB hW cil (gaugeConnection gB gW Φ) = webTrace hB hW cil Φ := by
-  rw [webTrace_gaugeConnection, Finset.prod_eq_one fun b _ ↦ hgB b,
+  rw [webTrace_gaugeConnection hB hW cil, Finset.prod_eq_one fun b _ ↦ hgB b,
     Finset.prod_eq_one fun w _ ↦ hgW w, one_mul, one_mul]
 
 end RegularWebTrace

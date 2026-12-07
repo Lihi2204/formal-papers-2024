@@ -78,10 +78,19 @@ open scoped List
 /-- Default trailing window length `P3 = 50` (`main.tex:145`). -/
 @[expose] def paperP3 : ℕ := 50
 
+theorem paperP1_eq : paperP1 = 1 / 5 := rfl
+
+theorem paperP2_eq : paperP2 = 1 / 100 := rfl
+
+theorem paperP3_eq : paperP3 = 50 := rfl
+
 /-- Dynamic partitioning trigger (`main.tex:145`): partition when cumulative efficiency `e < P1`
 and recent average per-value efficiency `recentAvg < P2`. -/
 @[expose] def shouldPartition (e recentAvg P1 P2 : ℚ) : Bool :=
   decide (e < P1 ∧ recentAvg < P2)
+
+theorem shouldPartition_eq_decide (e recentAvg P1 P2 : ℚ) :
+    shouldPartition e recentAvg P1 P2 = decide (e < P1 ∧ recentAvg < P2) := rfl
 
 /-- Exact meet-in-the-middle characterization of `HasSubsetSum` on a partitioned multiset
 `vA ++ vB` (`main.tex:145`). -/
@@ -114,6 +123,13 @@ is achieved in `B`, or some `x ∈ 1 .. T - 1` has `sB x > 0` and `sA (T - x) > 
   decide (0 < sA T) || decide (0 < sB T) ||
     (List.range T).any (fun x => decide (1 ≤ x ∧ 0 < sB x ∧ 0 < sA (T - x)))
 
+theorem checkPartitionedMatch_eq_true_iff {T : ℕ} {sA sB : ℕ → ℕ} :
+    checkPartitionedMatch T sA sB = true ↔
+      0 < sA T ∨ 0 < sB T ∨ ∃ x < T, 1 ≤ x ∧ 0 < sB x ∧ 0 < sA (T - x) := by
+  unfold checkPartitionedMatch
+  simp only [Bool.or_eq_true, decide_eq_true_eq, List.any_eq_true, List.mem_range]
+  tauto
+
 /-- Run the selective algorithm independently on partition `A` (`vA`) and partition `B` (`vB`),
 checking the meet-in-the-middle join condition (`main.tex:145`). -/
 @[expose] def runPartitionedSelective (cfg : BinConfig) (vA vB : List ℕ) : Bool :=
@@ -124,8 +140,8 @@ checking the meet-in-the-middle join condition (`main.tex:145`). -/
 /-- Witness-recovering dynamic-partition solver (`main.tex:145`): returns a valid sub-multiset of
 `vA ++ vB` summing to `cfg.target` iff one exists. -/
 @[expose] def solvePartitionedSelective (cfg : BinConfig) (vA vB : List ℕ) : Option (List ℕ) :=
-  let vAS := vA.insertionSort (· ≤ ·)
-  let vBS := vB.insertionSort (· ≤ ·)
+  let vAS := vA.mergeSort (fun a b => decide (a ≤ b))
+  let vBS := vB.mergeSort (fun a b => decide (a ≤ b))
   let stA := runSelectiveSorted (cfg := cfg) vAS
   let stB := runSelectiveSorted (cfg := cfg) vBS
   if 0 < stA.firstIdx cfg.target then
@@ -180,10 +196,10 @@ theorem solvePartitionedSelective_sound_and_complete {cfg : BinConfig} {vA vB : 
       HasSubsetSum ((vA ++ vB : List ℕ) : Multiset ℕ) cfg.target) ∧
       ∀ sol, solvePartitionedSelective cfg vA vB = some sol →
         (sol : Multiset ℕ) ≤ ((vA ++ vB : List ℕ) : Multiset ℕ) ∧ sol.sum = cfg.target := by
-  let vAS := vA.insertionSort (· ≤ ·)
-  let vBS := vB.insertionSort (· ≤ ·)
-  have hpermA : vAS.Perm vA := List.perm_insertionSort (· ≤ ·) vA
-  have hpermB : vBS.Perm vB := List.perm_insertionSort (· ≤ ·) vB
+  let vAS := vA.mergeSort (fun a b => decide (a ≤ b))
+  let vBS := vB.mergeSort (fun a b => decide (a ≤ b))
+  have hpermA : vAS.Perm vA := List.mergeSort_perm vA _
+  have hpermB : vBS.Perm vB := List.mergeSort_perm vB _
   have hvAS : ∀ a ∈ vAS, 0 < a := fun a ha => hvA a (hpermA.subset ha)
   have hvBS : ∀ a ∈ vBS, 0 < a := fun a ha => hvB a (hpermB.subset ha)
   have hvalA := (runSelectiveSorted_valid (cfg := cfg) hvAS).1
@@ -378,7 +394,7 @@ private theorem foldl_remove_consistent {T : ℕ} (xs : List ℕ) :
       ext z; simp only [Finset.mem_sdiff, Finset.mem_erase, Finset.mem_insert]; tauto
     rwa [hset] at h2
 
-private theorem rebuildForDivisor_valid_general {cfg : BinConfig} {v : List ℕ} {k d : ℕ}
+theorem rebuildForDivisor_valid_general {cfg : BinConfig} {v : List ℕ} {k d : ℕ}
     {activeOld : Finset ℕ} {st : SelectiveState cfg}
     (hst : st.Valid v k activeOld) (hd : 0 < d) :
     (rebuildForDivisor cfg d st).stepsProcessed = k ∧
@@ -535,11 +551,65 @@ preceding phase's divisor (as enforced by `d ← gcd(d, x)`). -/
   (∀ i j (hi : i < phases.length) (hj : j < phases.length), i ≤ j →
     phases[j].divisor ∣ phases[i].divisor)
 
+@[simp] theorem phasesFlatten_nil : phasesFlatten [] = [] := rfl
+
+@[simp] theorem phasesFlatten_cons (p : IPSCDPhase) (rest : List IPSCDPhase) :
+    phasesFlatten (p :: rest) = p.batch ++ phasesFlatten rest := rfl
+
+theorem phasesFlatten_singleton (p : IPSCDPhase) :
+    phasesFlatten [p] = p.batch :=
+  List.append_nil p.batch
+
+@[simp] theorem phasesFlatten_append (ps₁ ps₂ : List IPSCDPhase) :
+    phasesFlatten (ps₁ ++ ps₂) = phasesFlatten ps₁ ++ phasesFlatten ps₂ := by
+  simp [phasesFlatten, List.flatMap_append]
+
+theorem mem_phasesFlatten_iff {phases : List IPSCDPhase} {a : ℕ} :
+    a ∈ phasesFlatten phases ↔ ∃ p ∈ phases, a ∈ p.batch := by
+  simp [phasesFlatten, List.mem_flatMap]
+
+theorem validIPSCDPlan_nil : ValidIPSCDPlan [] := by simp [ValidIPSCDPlan]
+
+theorem validIPSCDPlan_singleton_one {l : List ℕ} (hpos : ∀ a ∈ l, 0 < a) :
+    ValidIPSCDPlan [⟨1, l⟩] := by
+  refine ⟨?_, ?_⟩
+  · intro p hp; simp only [List.mem_singleton] at hp; subst hp
+    exact ⟨Nat.one_pos, fun a ha => ⟨hpos a ha, Nat.one_dvd a⟩⟩
+  · intro i j hi hj _; simp only [List.length_singleton] at hi hj
+    have hi0 : i = 0 := by omega
+    have hj0 : j = 0 := by omega
+    subst hi0 hj0; exact dvd_refl _
+
+theorem validIPSCDPlan_cons {p : IPSCDPhase} {rest : List IPSCDPhase}
+    (hp : 0 < p.divisor ∧ ∀ a ∈ p.batch, 0 < a ∧ p.divisor ∣ a)
+    (hdvd : ∀ q ∈ rest, q.divisor ∣ p.divisor)
+    (hrest : ValidIPSCDPlan rest) :
+    ValidIPSCDPlan (p :: rest) := by
+  refine ⟨?_, ?_⟩
+  · intro q hq
+    rcases List.mem_cons.1 hq with rfl | hqTail
+    · exact hp
+    · exact hrest.1 q hqTail
+  · intro i j hi hj hij
+    cases i with
+    | zero =>
+      cases j with
+      | zero => exact dvd_refl _
+      | succ j' =>
+        simp only [List.getElem_cons_zero, List.getElem_cons_succ]
+        exact hdvd _ (List.getElem_mem _)
+    | succ i' =>
+      cases j with
+      | zero => omega
+      | succ j' =>
+        simp only [List.getElem_cons_succ]
+        exact hrest.2 i' j' (by simpa using hi) (by simpa using hj) (by omega)
+
 /-- Note: running a batch with `prevVal = none` never reads `st.recent` on the first element, and
 repopulates `recent` accurately on every subsequent element! We capture this via a slight variant
 of `Valid` without requiring `recent` before step 1 of a new phase, then restore full `Valid`
 after step 1. -/
-private structure PhaseBoundaryValid {cfg : BinConfig} (v : List ℕ) (k : ℕ)
+structure PhaseBoundaryValid {cfg : BinConfig} (v : List ℕ) (k : ℕ)
     (activeUniv : Finset ℕ) (st : SelectiveState cfg) : Prop where
   univ_subset : activeUniv ⊆ Finset.Icc 1 cfg.target
   achieved_subset_univ : achievableSums (v.take k) cfg.target ⊆ activeUniv
@@ -552,7 +622,7 @@ private structure PhaseBoundaryValid {cfg : BinConfig} (v : List ℕ) (k : ℕ)
   uncomp_consistent :
     UncomputedList.Consistent (activeUniv \ achievableSums (v.take k) cfg.target) st.uncomp
 
-private theorem stepValue_none_of_phaseBoundary {cfg : BinConfig} {v : List ℕ} {k : ℕ}
+theorem stepValue_none_of_phaseBoundary {cfg : BinConfig} {v : List ℕ} {k : ℕ}
     {activeUniv : Finset ℕ} {st₀ : SelectiveState cfg}
     (hb : PhaseBoundaryValid v k activeUniv st₀)
     (hk : k < v.length) (hv_pos : 0 < v[k])
@@ -591,7 +661,7 @@ private theorem stepValue_none_of_phaseBoundary {cfg : BinConfig} {v : List ℕ}
   rw [hEq]
   exact hstepFake
 
-private theorem runSelectiveFrom_none_phaseBoundary {cfg : BinConfig} {v : List ℕ}
+theorem runSelectiveFrom_none_phaseBoundary {cfg : BinConfig} {v : List ℕ}
     {activeUniv : Finset ℕ} {k : ℕ} {st : SelectiveState cfg}
     (hv_pos : ∀ a ∈ v, 0 < a) (hk : k ≤ v.length)
     (hAll : achievableSums v cfg.target ⊆ activeUniv)
@@ -624,7 +694,7 @@ private theorem runSelectiveFrom_none_phaseBoundary {cfg : BinConfig} {v : List 
 
 /-- Helper: extending `BacktrackValid` to a longer list `v ++ w` preserves validity at horizon
 `k ≤ v.length`. -/
-private theorem backtrackValid_append_right {v w : List ℕ} {T k : ℕ} {firstIdx : ℕ → ℕ}
+theorem backtrackValid_append_right {v w : List ℕ} {T k : ℕ} {firstIdx : ℕ → ℕ}
     (hbt : SelectiveState.BacktrackValid v T k firstIdx) :
     SelectiveState.BacktrackValid (v ++ w) T k firstIdx := by
   intro x i hEq hpos
@@ -810,6 +880,26 @@ theorem ipscd_divisor_strict_descent {x_prev v d : ℕ} (hx : 0 < x_prev)
   (∀ d ∈ ds, 0 < d) ∧
     ∀ i (hi : i + 1 < ds.length), ds[i + 1] ∣ ds[i] ∧ ds[i + 1] < ds[i]
 
+theorem isStrictDivisorChain_nil : IsStrictDivisorChain [] := by simp [IsStrictDivisorChain]
+
+theorem isStrictDivisorChain_cons {d : ℕ} {ds : List ℕ} (hd : 0 < d)
+    (hhead : ∀ hi : 0 < ds.length, ds[0] ∣ d ∧ ds[0] < d)
+    (hds : IsStrictDivisorChain ds) :
+    IsStrictDivisorChain (d :: ds) := by
+  refine ⟨?_, ?_⟩
+  · intro y hy
+    rcases List.mem_cons.1 hy with rfl | hyTail
+    · exact hd
+    · exact hds.1 y hyTail
+  · intro i hi
+    cases i with
+    | zero =>
+      simp only [List.getElem_cons_zero, List.getElem_cons_succ]
+      exact hhead (by simp only [List.length_cons] at hi; omega)
+    | succ i' =>
+      simp only [List.getElem_cons_succ]
+      exact hds.2 i' (by simpa using hi)
+
 /-- Every element in a strict divisor chain satisfies the exponential lower bound
 `2 ^ (ds.length - 1 - i) * ds[ds.length - 1] ≤ ds[i]`. -/
 theorem strictDivisorChain_pow_le {ds : List ℕ} (hchain : IsStrictDivisorChain ds)
@@ -956,6 +1046,9 @@ other divisors (out of `40` chosen values). -/
 @[expose] def paperDivisorLimit (d : ℕ) : ℕ :=
   if d = 2 then 32 else 20
 
+theorem twenty_le_paperDivisorLimit (d : ℕ) : 20 ≤ paperDivisorLimit d := by
+  unfold paperDivisorLimit; split_ifs <;> omega
+
 /-- Literal Step 3 filter from `main.tex:165`: "reject all divisors with `c_d > limit`". -/
 @[expose] def literalFilterStep3 (chosen : List ℕ) (limit : ℕ → ℕ) (d : ℕ) : Bool :=
   decide (1 < d ∧ ¬ (divisibleCount chosen d > limit d))
@@ -976,6 +1069,147 @@ significant divisor `d > 1` maximizing the probabilistically adjusted count `d *
     | some b =>
       if b * divisibleCount chosen b < d * divisibleCount chosen d then some d else some b)
     none
+
+theorem pairwiseGcds_dvd_prev {chosen : List ℕ} {x d : ℕ}
+    (hd : d ∈ pairwiseGcds chosen (some x)) : d ∣ x := by
+  unfold pairwiseGcds at hd
+  rw [List.mem_eraseDups, List.mem_map] at hd
+  obtain ⟨_, _, rfl⟩ := hd
+  exact Nat.gcd_dvd_right _ x
+
+theorem selectSignificantGcd_spec {chosen : List ℕ} {prevDiv : Option ℕ}
+    {limit : ℕ → ℕ} {d : ℕ} (hsel : selectSignificantGcd chosen prevDiv limit = some d) :
+    d ∈ pairwiseGcds chosen prevDiv ∧ 1 < d ∧ limit d ≤ divisibleCount chosen d := by
+  set cands := (pairwiseGcds chosen prevDiv).filter (repairedFilterStep3 chosen limit)
+  have hfold : ∀ (l : List ℕ) (acc : Option ℕ),
+      (∀ b, acc = some b → b ∈ cands) →
+      (∀ x ∈ l, x ∈ cands) →
+      l.foldl (fun best d =>
+        match best with
+        | none => some d
+        | some b =>
+          if b * divisibleCount chosen b < d * divisibleCount chosen d then some d else some b)
+        acc = some d →
+      d ∈ cands := by
+    intro l
+    induction l with
+    | nil => intro acc hacc _ hres; exact hacc d hres
+    | cons a rest ih =>
+      intro acc hacc hl hres
+      apply ih _ _ (fun x hx => hl x (List.mem_cons_of_mem a hx)) hres
+      intro b hb
+      rcases acc with _ | c
+      · injection hb with hEq; subst hEq; exact hl a (List.mem_cons_self ..)
+      · dsimp only at hb
+        split_ifs at hb
+        · injection hb with hEq; subst hEq; exact hl a (List.mem_cons_self ..)
+        · exact hacc b hb
+  have hdMem : d ∈ cands :=
+    hfold cands none (fun _ h => nomatch h) (fun _ h => h) hsel
+  simp only [cands, List.mem_filter, repairedFilterStep3, decide_eq_true_eq] at hdMem
+  exact ⟨hdMem.1, hdMem.2.1, hdMem.2.2⟩
+
+theorem divisibleCount_eq_zero_of_forall_not_dvd {chosen : List ℕ} {x : ℕ}
+    (hndvd : ∀ a ∈ chosen, ¬ x ∣ a) : divisibleCount chosen x = 0 := by
+  unfold divisibleCount
+  rw [List.length_eq_zero_iff, List.filter_eq_nil_iff]
+  intro a ha
+  simp only [decide_eq_true_eq]
+  intro hmod
+  exact hndvd a ha (Nat.dvd_of_mod_eq_zero hmod)
+
+theorem divisibleCount_eq_zero_of_lt {chosen : List ℕ} {d : ℕ}
+    (hpos : ∀ a ∈ chosen, 0 < a) (hlt : ∀ a ∈ chosen, a < d) :
+    divisibleCount chosen d = 0 :=
+  divisibleCount_eq_zero_of_forall_not_dvd fun a ha hdvd => by
+    have := Nat.le_of_dvd (hpos a ha) hdvd
+    have := hlt a ha
+    omega
+
+theorem repairedFilterStep3_eq_decide (chosen : List ℕ) (limit : ℕ → ℕ) (d : ℕ) :
+    repairedFilterStep3 chosen limit d =
+      decide (1 < d ∧ limit d ≤ divisibleCount chosen d) := rfl
+
+theorem mem_pairwiseGcds_none {chosen : List ℕ} {a b : ℕ}
+    (ha : a ∈ chosen) (hb : b ∈ chosen) (hlt : a < b) :
+    Nat.gcd a b ∈ pairwiseGcds chosen none := by
+  unfold pairwiseGcds
+  rw [List.mem_eraseDups]
+  exact List.mem_flatMap.2 ⟨a, ha, List.mem_filterMap.2 ⟨b, hb, by simp [hlt]⟩⟩
+
+theorem mem_pairwiseGcds_some {chosen : List ℕ} {x a b : ℕ}
+    (ha : a ∈ chosen) (hb : b ∈ chosen) (hlt : a < b) :
+    Nat.gcd (Nat.gcd a b) x ∈ pairwiseGcds chosen (some x) := by
+  unfold pairwiseGcds
+  rw [List.mem_eraseDups, List.mem_map]
+  exact ⟨Nat.gcd a b, List.mem_flatMap.2 ⟨a, ha, List.mem_filterMap.2 ⟨b, hb, by simp [hlt]⟩⟩,
+    rfl⟩
+
+theorem selectSignificantGcd_eq_some_of_unique_max {chosen : List ℕ} {prevDiv : Option ℕ}
+    {limit : ℕ → ℕ} {d₀ : ℕ}
+    (hmem : d₀ ∈ pairwiseGcds chosen prevDiv)
+    (hfilt : repairedFilterStep3 chosen limit d₀ = true)
+    (hmax : ∀ d ∈ pairwiseGcds chosen prevDiv,
+      repairedFilterStep3 chosen limit d = true → d ≠ d₀ →
+      d * divisibleCount chosen d < d₀ * divisibleCount chosen d₀) :
+    selectSignificantGcd chosen prevDiv limit = some d₀ := by
+  set cands := (pairwiseGcds chosen prevDiv).filter (repairedFilterStep3 chosen limit)
+  have hd0Mem : d₀ ∈ cands := List.mem_filter.2 ⟨hmem, hfilt⟩
+  have hscore : ∀ d ∈ cands, d = d₀ ∨
+      d * divisibleCount chosen d < d₀ * divisibleCount chosen d₀ := by
+    intro d hd
+    rw [List.mem_filter] at hd
+    by_cases heq : d = d₀
+    · exact Or.inl heq
+    · exact Or.inr (hmax d hd.1 hd.2 heq)
+  have hfold : ∀ (l : List ℕ) (acc : Option ℕ),
+      (∀ b, acc = some b → b = d₀ ∨
+        b * divisibleCount chosen b < d₀ * divisibleCount chosen d₀) →
+      (acc = some d₀ ∨ d₀ ∈ l) →
+      (∀ d ∈ l, d = d₀ ∨ d * divisibleCount chosen d < d₀ * divisibleCount chosen d₀) →
+      l.foldl (fun best d =>
+        match best with
+        | none => some d
+        | some b =>
+          if b * divisibleCount chosen b < d * divisibleCount chosen d then some d else some b)
+        acc = some d₀ := by
+    intro l
+    induction l with
+    | nil =>
+      intro acc _ hseen _
+      rcases hseen with rfl | hmemNil
+      · rfl
+      · cases hmemNil
+    | cons a rest ih =>
+      intro acc hacc hseen hl
+      have haSpec := hl a (List.mem_cons_self ..)
+      have hrest : ∀ d ∈ rest, d = d₀ ∨
+          d * divisibleCount chosen d < d₀ * divisibleCount chosen d₀ :=
+        fun d hd => hl d (List.mem_cons_of_mem a hd)
+      apply ih _ _ _ hrest
+      · intro b hb
+        rcases acc with _ | c
+        · injection hb with hEq; subst hEq; exact haSpec
+        · dsimp only at hb
+          split_ifs at hb
+          · injection hb with hEq; subst hEq; exact haSpec
+          · exact hacc b hb
+      · rcases hseen with rfl | hmemCons
+        · left
+          dsimp only
+          rcases haSpec with rfl | hlt
+          · simp
+          · simp [Nat.not_lt.2 (le_of_lt hlt)]
+        · rcases List.mem_cons.1 hmemCons with rfl | hd0Rest
+          · left
+            rcases acc with _ | c
+            · rfl
+            · dsimp only
+              rcases hacc c rfl with rfl | hlt
+              · simp
+              · simp [hlt]
+          · exact Or.inr hd0Rest
+  exact hfold cands none (fun _ h => nomatch h) (Or.inr hd0Mem) hscore
 
 private theorem evens40_divisibleCount_lt_twenty {d : ℕ} (hd2 : 2 < d) :
     divisibleCount ((List.range 40).map (fun i => 4 * i + 2)) d < 20 := by

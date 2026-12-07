@@ -1,5 +1,7 @@
 # Band-Limited Wavelets Beyond Gevrey Regularity (`arXiv:2402.16426v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Nenad Teofanov, Filip Tomić, and Stefan Tutić**, *Band-limited wavelets beyond Gevrey regularity* (`arXiv:2402.16426v1`, `main.tex`, compiled body lines 1–1163).
 
 ## Formalization Notes

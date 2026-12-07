@@ -30,17 +30,20 @@ submanifolds of Riemannian manifolds with anti-torqued axis"* (`arXiv:2404.16788
   if $V$ is a unit anti-torqued vector field on $N$ and $V^\perp = 0$ identically on $M$, then
   $V^\top$ is unit anti-torqued on $M$, $h(X, V^\top) = 0$, $\det(A_\xi) = 0$ for every normal
   vector $\xi$, and $\widetilde{R}(d\varphi u, d\varphi w)\,d\varphi V^\top =
-  d\varphi(R(u, w) V^\top)$ (yielding `\eqref{anti-sec}`).
+  d\varphi(R(u, w) V^\top)$ (yielding Eq. (14)).
 - `Papers.arxiv_2404_16788.totallyUmbilical_of_codim_one_of_antiTorqued_tangential_eq_zero`
   (Corollary 4.2): every hypersurface in $N$ on which $V^\top = 0$ identically is totally
   umbilical.
 - `Papers.arxiv_2404_16788.shapeOperator_det_eq_zero_of_rectifying_hypersurface` (Corollary 4.4):
   for any rectifying hypersurface with axis $V$, every normal shape operator vanishes and has
   determinant zero.
-- `Papers.arxiv_2404_16788.torqued_normal_eq_zero_concircular_and_det_zero` (Proposition 4.7(1)):
-  if $V$ is torqued with $(f, \omega)$, $V^\perp = 0$ on $M$, and $\omega$ vanishes on $TM$
-  ($W^\top = 0$), then $V^\top$ is concircular on $M$ and $\det(A_\xi) = 0$ for every normal
-  vector $\xi$.
+- `Papers.arxiv_2404_16788.torqued_normal_eq_zero_torqued_and_det_zero` (Proposition 4.7(1),
+  unconditional part): if $V$ is torqued with $(f, \omega)$ and $V^\perp = 0$ on $M$, then
+  $V^\top$ is torqued on $M$ with generating 1-form $\omega \circ d\varphi$, $h(u, V^\top) = 0$,
+  and $\det(A_\xi) = 0$ for every normal vector $\xi$ whenever $\dim M \ge 1$.
+- `Papers.arxiv_2404_16788.torqued_normal_eq_zero_concircular_and_det_zero` (Proposition 4.7(1),
+  repaired concircular part): if in addition $\omega$ vanishes on $TM$ ($W^\top = 0$), then
+  $V^\top$ is concircular on $M$ and $\det(A_\xi) = 0$ for every normal vector $\xi$.
 - `Papers.arxiv_2404_16788.torqued_tangential_eq_zero_umbilic_and_normalCovDeriv`
   (Proposition 4.7(2)): if $V$ is torqued and $V^\top = 0$ on $M$, then $V^\perp$ is an umbilical
   direction and $D_X V^\perp = \langle W^\top, X \rangle V^\perp$, so $D_X V^\perp = 0$ for
@@ -55,17 +58,20 @@ submanifolds of Riemannian manifolds with anti-torqued axis"* (`arXiv:2404.16788
   `totallyUmbilical_of_codim_one_of_antiTorqued_tangential_eq_zero`.
 - Corollary 4.4:
   `shapeOperator_det_eq_zero_of_rectifying_hypersurface`.
-- Equation `\eqref{anti-sec}` (lines 412–419):
+- Eq. (14) (lines 412–419):
   `antiTorqued_normal_eq_zero_sectional_numerator`.
 - Proposition 4.7:
+  `torqued_normal_eq_zero_torqued_and_det_zero`,
   `torqued_normal_eq_zero_concircular_and_det_zero`,
   `torqued_tangential_eq_zero_umbilic_and_normalCovDeriv`.
 
 ## Formalization Notes
 
 Proposition 4.7(1) omits the condition that the tangential part
-$W^\top$ of the Riesz dual $W$ of $\omega$ vanishes on $M$ (i.e. $\omega$ vanishes on $TM$); see
-`README.md#formalization-notes` and `WarpedExamples.lean` (`counterexample_prop_4_7_item1`).
+$W^\top$ of the Riesz dual $W$ of $\omega$ vanishes on $M$ (i.e. $\omega$ vanishes on $TM$),
+which is required for $V^\top$ to be concircular (whereas $h(u, V^\top) = 0$ and $\det(A_\xi) = 0$
+hold unconditionally when $V^\perp = 0$); see `README.md#formalization-notes` and
+`ErrataCounterexamples.lean` (`counterexample_prop_4_7_item1`).
 -/
 
 public section
@@ -365,7 +371,7 @@ theorem antiTorqued_normal_eq_zero_det_shape_and_curvature
     rw [add_sub_assoc, hcov0, add_zero]
   exact ⟨hV_tan_unit, hAT_tan, hII_zero, hA_zero, hdet_zero, hcurv⟩
 
-/-- **Equation `\eqref{anti-sec}` (lines 412–419)**: Under the hypotheses of Theorem 4.1(2),
+/-- **Eq. (14) (lines 412–419)**: Under the hypotheses of Theorem 4.1(2),
 $\tilde{g}(\widetilde{R}(d\varphi X, d\varphi V^\top) d\varphi V^\top, d\varphi X) =
 g(R(X, V^\top) V^\top, X)$ for every $X \in T_x M$. -/
 theorem antiTorqued_normal_eq_zero_sectional_numerator
@@ -455,29 +461,30 @@ theorem shapeOperator_det_eq_zero_of_rectifying_hypersurface
 /-! ### 2. Characterizations via torqued vector fields (Proposition 4.7) -/
 
 omit [T2Space N] in
-/-- **Proposition 4.7(1) (`\label{torqued-normal0}`, repaired with `W^\top = 0`)**: Let $V$ be
-a smooth torqued vector field on $N$ with conformal scalar $f$ and generating 1-form $\omega$, and
-let $\varphi : M \to N$ be a smooth isometric immersion. If $V^\perp = 0$ identically on $M$ and
-$\omega$ vanishes along $d\varphi(TM)$ (i.e. $W^\top = 0$), then $V^\top$ is a concircular vector
-field on $M$ with conformal scalar $f \circ \varphi$, $h(u, V^\top(x)) = 0$ for all $u \in T_x M$,
-and $\det(A_\xi) = 0$ for every normal vector $\xi$ whenever $\dim M \ge 1$. -/
-theorem torqued_normal_eq_zero_concircular_and_det_zero
+/-- **Proposition 4.7(1) (unconditional part)**: Let $V$ be a smooth torqued vector field on $N$
+with conformal scalar $f$ and generating 1-form $\omega$, and let $\varphi : M \to N$ be a smooth
+isometric immersion. If $V^\perp = 0$ identically on $M$, then $V^\top$ is a torqued vector field
+on $M$ with conformal scalar $f \circ \varphi$ and generating 1-form $\omega \circ d\varphi$,
+$h(u, V^\top(x)) = 0$ for all $u \in T_x M$, and $\det(A_\xi) = 0$ for every normal vector $\xi$
+whenever $\dim M \ge 1$ (without requiring $\omega|_{TM} = 0$). -/
+theorem torqued_normal_eq_zero_torqued_and_det_zero
     {φ : C^∞⟮I, M; J, N⟯} (hφ : IsIsometricImmersion I J ∞ φ)
     {V : Π y : N, TangentSpace J y} (hV_sm : CMDiff ∞ (T% V))
     {f : N → ℝ} {«ω» : Π y : N, TangentSpace J y →L[ℝ] ℝ}
     (hV : IsTorquedField J V f «ω»)
-    (hnorm : ∀ x : M, immersionNormalPart I J φ x (V (φ x)) = 0)
-    (hω_tan : ∀ (x : M) (u : TangentSpace I x), «ω» (φ x) (mfderiv I J φ x u) = 0) :
+    (hnorm : ∀ x : M, immersionNormalPart I J φ x (V (φ x)) = 0) :
     let V_tan : Π x : M, TangentSpace I x :=
       fun x ↦ tangentialVector I J φ x (V (φ x))
-    IsConcircularField I V_tan (f ∘ φ) ∧
+    let ω_tan : Π x : M, TangentSpace I x →L[ℝ] ℝ :=
+      fun x ↦ («ω» (φ x)).comp (mfderiv I J φ x)
+    IsTorquedField I V_tan (f ∘ φ) ω_tan ∧
       (∀ (x : M) (u : TangentSpace I x),
         manifoldSecondFundamentalForm I J φ x u (V_tan x) = 0) ∧
       (1 ≤ Module.finrank ℝ E →
         ∀ (x : M) (ξ : TangentSpace J (φ x)),
           ξ ∈ (LinearMap.range (mfderiv I J φ x).toLinearMap)ᗮ →
           LinearMap.det (immersionShapeOperator I J φ x ξ) = 0) := by
-  intro V_tan
+  intro V_tan ω_tan
   have hM2 : IsManifold I 2 M := IsManifold.of_le (n := ∞) (by simp)
   have hN2 : IsManifold J 2 N := IsManifold.of_le (n := ∞) (by simp)
   have hR1 : IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x) :=
@@ -495,7 +502,8 @@ theorem torqued_normal_eq_zero_concircular_and_det_zero
       (contMDiff_pullback_section φ hV_sm).contMDiffOn x (mem_univ x)).contMDiffAt
       (isOpen_univ.mem_nhds (mem_univ x))
   have hgauss_split : ∀ (x : M) (u : TangentSpace I x),
-      leviCivitaConnection I M V_tan x u = f (φ x) • u ∧
+      leviCivitaConnection I M V_tan x u =
+        f (φ x) • u + ω_tan x u • V_tan x ∧
       manifoldSecondFundamentalForm I J φ x u (V_tan x) = 0 := by
     intro x u
     have hgauss := pullback_leviCivitaConnection_mfderiv_eq_add_manifoldSecondFundamentalForm
@@ -506,7 +514,7 @@ theorem torqued_normal_eq_zero_concircular_and_det_zero
       rw [heq, pullbackCovDeriv_def, pullback_comp_apply (leviCivitaConnection J N) φ
         (φ.contMDiff.mdifferentiable (by simp) x) ((hV_sm (φ x)).mdifferentiableAt (by simp)) u]
     rw [hpb, (isTorseFormingField_iff _ _ _ _).mp hV.isTorseFormingField (φ x) (mfderiv I J φ x u),
-      hω_tan x u, zero_smul, add_zero, ← map_smul] at hgauss
+      ← hmf_V x, ← map_smul, ← map_smul, ← map_add] at hgauss
     have htan_proj := congrArg (tangentialPart I J φ x) hgauss
     rw [tangentialPart_mfderiv, tangentialPart_add, tangentialPart_mfderiv,
       tangentialPart_of_mem_orthogonal (manifoldSecondFundamentalForm_mem_orthogonal φ x u _),
@@ -516,14 +524,52 @@ theorem torqued_normal_eq_zero_concircular_and_det_zero
       zero_add, immersionNormalPart_of_mem_orthogonal
         (manifoldSecondFundamentalForm_mem_orthogonal φ x u _)] at hnorm_proj
     exact ⟨hφ.mfderiv_injective x htan_proj.symm, hnorm_proj.symm⟩
-  refine ⟨(isConcircularField_iff _ _ _).mpr fun x u ↦ (hgauss_split x u).1,
-    fun x u ↦ (hgauss_split x u).2, fun _ x ξ _ ↦ ?_⟩
+  have hV_tan_torq : IsTorquedField I V_tan (f ∘ φ) ω_tan :=
+    (isTorquedField_iff _ _ _ _).mpr ⟨hV_tan_ne,
+      (isTorseFormingField_iff _ _ _ _).mpr fun x u ↦ (hgauss_split x u).1,
+      fun x ↦ by simp only [ω_tan, ContinuousLinearMap.coe_comp, Function.comp_apply,
+        hmf_V x]; exact hV.apply_self_eq_zero (φ x)⟩
+  refine ⟨hV_tan_torq, fun x u ↦ (hgauss_split x u).2, fun _ x ξ _ ↦ ?_⟩
   have hφ2 : ContMDiffAt I J 2 φ x := φ.contMDiff.contMDiffAt.of_le (by simp)
   refine linearMap_det_eq_zero_of_apply_eq_zero _ (hV_tan_ne x) ?_
   apply ext_inner_right ℝ; intro w
   rw [inner_immersionShapeOperator_apply hφ2,
     manifoldSecondFundamentalForm_symm hφ2 (V_tan x) w, (hgauss_split x w).2, inner_zero_left,
     inner_zero_left]
+
+omit [T2Space N] in
+/-- **Proposition 4.7(1) (repaired with `W^\top = 0`)**: Let $V$ be a smooth torqued vector field on
+$N$ with conformal scalar $f$ and generating 1-form $\omega$, and let $\varphi : M \to N$ be a
+smooth isometric immersion. If $V^\perp = 0$ identically on $M$ and $\omega$ vanishes along
+$d\varphi(TM)$ (i.e. $W^\top = 0$), then $V^\top$ is a concircular vector field on $M$ with
+conformal scalar $f \circ \varphi$, $h(u, V^\top(x)) = 0$ for all $u \in T_x M$, and
+$\det(A_\xi) = 0$ for every normal vector $\xi$ whenever $\dim M \ge 1$. -/
+theorem torqued_normal_eq_zero_concircular_and_det_zero
+    {φ : C^∞⟮I, M; J, N⟯} (hφ : IsIsometricImmersion I J ∞ φ)
+    {V : Π y : N, TangentSpace J y} (hV_sm : CMDiff ∞ (T% V))
+    {f : N → ℝ} {«ω» : Π y : N, TangentSpace J y →L[ℝ] ℝ}
+    (hV : IsTorquedField J V f «ω»)
+    (hnorm : ∀ x : M, immersionNormalPart I J φ x (V (φ x)) = 0)
+    (hω_tan : ∀ (x : M) (u : TangentSpace I x), «ω» (φ x) (mfderiv I J φ x u) = 0) :
+    let V_tan : Π x : M, TangentSpace I x :=
+      fun x ↦ tangentialVector I J φ x (V (φ x))
+    IsConcircularField I V_tan (f ∘ φ) ∧
+      (∀ (x : M) (u : TangentSpace I x),
+        manifoldSecondFundamentalForm I J φ x u (V_tan x) = 0) ∧
+      (1 ≤ Module.finrank ℝ E →
+        ∀ (x : M) (ξ : TangentSpace J (φ x)),
+          ξ ∈ (LinearMap.range (mfderiv I J φ x).toLinearMap)ᗮ →
+          LinearMap.det (immersionShapeOperator I J φ x ξ) = 0) := by
+  intro V_tan
+  obtain ⟨htorq, hII, hdet⟩ := torqued_normal_eq_zero_torqued_and_det_zero hφ hV_sm hV hnorm
+  have hM2 : IsManifold I 2 M := IsManifold.of_le (n := ∞) (by simp)
+  have hR1 : IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x) :=
+    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
+  refine ⟨(isConcircularField_iff _ _ _).mpr fun x u ↦ ?_, hII, hdet⟩
+  have htf := (isTorseFormingField_iff _ _ _ _).mp htorq.isTorseFormingField x u
+  change leviCivitaConnection I M V_tan x u =
+      (f ∘ φ) x • u + «ω» (φ x) (mfderiv I J φ x u) • V_tan x at htf
+  rw [htf, hω_tan x u, zero_smul, add_zero]
 
 omit [T2Space N] in
 /-- **Proposition 4.7(2)**: Let $V$ be a smooth torqued vector field

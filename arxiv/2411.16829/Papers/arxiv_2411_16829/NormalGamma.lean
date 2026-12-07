@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charita Dellaporta, Patrick O'Hara,
    Theodoros Damoulas, "Decision Making under the Exponential Family: Distributionally Robust
-   Optimisation with Bayesian Ambiguity Sets", arXiv:2411.16829 (v1),
+   Optimisation with Bayesian Ambiguity Sets", arXiv:2411.16829 (v2),
    https://arxiv.org/abs/2411.16829. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Probability.Distributions.StudentT.ChiSquared
 /-!
 # Univariate Gaussian Exponential Family with Normal-Gamma Prior and Posterior
 
-This module formalizes Appendix A.1 (Corollary A.2) of `arXiv:2411.16829v1` under standard Lean
+This module formalizes Appendix A.1 (Corollary A.2) of `arXiv:2411.16829v2` under standard Lean
 axioms, covering the univariate Gaussian natural exponential-family parameterization with unknown
 mean and variance, Normal-Gamma canonical parameters and log-normalizer derivatives, excess
 log-partition gap `gaussUnknownVarGap`, well-specified tolerance, Normal-Gamma joint measure

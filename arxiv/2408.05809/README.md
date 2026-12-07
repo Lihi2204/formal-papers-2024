@@ -1,5 +1,7 @@
 # Lappan's Five-Point Theorem for $\varphi$-Normal Harmonic Mappings (`arXiv:2408.05809`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Nisha Bohra, Gopal Datt, and Ritesh Pal,
 *Lappan's five-point theorem for $\varphi$-Normal Harmonic Mappings* (`arXiv:2408.05809`).
 
@@ -16,37 +18,10 @@ refuted results.
 - **Title**: *Lappan's five-point theorem for {\phi}-Normal Harmonic Mappings*
 - **Author(s)**: Nisha Bohra, Gopal Datt, Ritesh Pal
 - **Copyright**: Copyright © 2024 Nisha Bohra, Gopal Datt, Ritesh Pal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.05809 (`arXiv:2408.05809`); arXiv math.CV (2024)
+- **Source**: https://arxiv.org/abs/2408.05809 (`arXiv:2408.05809v1`); arXiv math.CV (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Three main theorems in `arXiv:2408.05809` are false as stated even under all standing and local
-hypotheses (including sense-preservingness and convexity of $1/\varphi$). Each is refuted directly
-under standard Lean axioms in [`Counterexamples.lean`](Papers/arxiv_2408_05809/Counterexamples.lean), and no conditional
-wrappers are emitted:
-
-- **Theorem 1.3** (`\label{T M: Zalcman}`, `main.tex:200-205`, `arXiv:2408.05809`): refuted by
-  `Papers.arxiv_2408_05809.not_theorem_1_3` (supported by
-  `Papers.arxiv_2408_05809.rescaled_limit_const_fCounterexample`,
-  `Papers.arxiv_2408_05809.isSmoothlyIncreasing_varphiCounterexample`,
-  `Papers.arxiv_2408_05809.harmonicOnNhd_fCounterexample`,
-  `Papers.arxiv_2408_05809.isSensePreservingOn_fCounterexample`, and
-  `Papers.arxiv_2408_05809.not_isPhiNormalHarmonicMapping_fCounterexample`). See [Formalization Notes](#formalization-notes).
-  Downstream results not formalized (depend on refuted Theorem 1.3): none beyond Theorems 1.5 and
-  1.6 below, which cite Theorem 1.3 in their proofs and are themselves directly refuted.
-- **Theorem 1.5** (`\label{T: five valued}`, `main.tex:227-234`, `arXiv:2408.05809`): refuted by
-  `Papers.arxiv_2408_05809.not_theorem_1_5` using the same counterexample pair and the five-point
-  omitted set `{0, -1, -2, -3, -4}`. See [Formalization Notes](#formalization-notes).
-  Downstream results not formalized (depend on refuted Theorem 1.5): none.
-- **Theorem 1.6** (`\label{T: four point}`, `main.tex:243-252`, `arXiv:2408.05809`): the literal
-  closed-interval `[0, 1]` hypothesis (`main.tex:244`) is unsatisfiable as proved by
-  `Papers.arxiv_2408_05809.not_exists_smoothlyIncreasingOnIcc`, and the intended `[0, 1)`
-  statement is refuted by `Papers.arxiv_2408_05809.not_theorem_1_6_on_Ico` using the four-point
-  omitted set `{0, -1, -2, -3}`. See [Formalization Notes](#formalization-notes).
-  Downstream results not formalized (depend on refuted Theorem 1.6): none.
 
 ## Module Inventory
 
@@ -105,14 +80,19 @@ $\varphi$-Normal Harmonic Mappings* (`arXiv:2408.05809`, `main.tex`).
 
 ### 1. Refuted Main Theorems (Formal Counterexamples Under Standard Lean Axioms)
 
+Three main theorems in `arXiv:2408.05809` are false as stated even under all standing and local
+hypotheses (including sense-preservingness and convexity of $1/\varphi$). Each is refuted directly
+under standard Lean axioms in [`Counterexamples.lean`](Papers/arxiv_2408_05809/Counterexamples.lean),
+and no conditional wrappers are emitted.
+
 Consider the smoothly increasing weight and sense-preserving harmonic mapping on $\mathbb{D}$:
 $$\varphi(r) = (1 - r)^{-3/2}, \qquad h(z) = 1 + \frac{1}{1 - z}, \qquad g(z) = 1 - \frac{1}{1 - z} - \log(1 - z), \qquad f(z) = h(z) + \overline{g(z)}.$$
 These satisfy:
 - `IsSmoothlyIncreasing varphiCounterexample` (`Papers.arxiv_2408_05809.isSmoothlyIncreasing_varphiCounterexample`; in fact $1/\varphi(r) = (1-r)^{3/2}$ is also convex on $[0, 1)$),
-- `HarmonicOnNhd fCounterexample unitDisc` (`harmonicOnNhd_fCounterexample`),
-- `Complex.IsSensePreservingOn fCounterexample unitDisc` with $|g'(z)|/|h'(z)| = |z| < 1$ (`isSensePreservingOn_fCounterexample`) and canonical normalization `gCounterexample 0 = 0` (`gCounterexample_zero`),
+- `HarmonicOnNhd fCounterexample unitDisc` (`Papers.arxiv_2408_05809.harmonicOnNhd_fCounterexample`),
+- `Complex.IsSensePreservingOn fCounterexample unitDisc` with $|g'(z)|/|h'(z)| = |z| < 1$ (`Papers.arxiv_2408_05809.isSensePreservingOn_fCounterexample`) and canonical normalization `gCounterexample 0 = 0` (`gCounterexample_zero`),
 - $\operatorname{Re} f(z) = 2 - \log|1 - z| > 2 - \log 2 > 1$ for all $z \in \mathbb{D}$ (`one_lt_re_fCounterexample`),
-- `¬ IsPhiNormalHarmonicMapping varphiCounterexample fCounterexample` (`not_isPhiNormalHarmonicMapping_fCounterexample`), since along $z_n = 1 - 1/(n+2)$, $f^{\#}(z_n)/\varphi(|z_n|) \gtrsim (n+2)^{1/2} / (1 + (2 + \log(n+2))^2) \to \infty$.
+- `¬ IsPhiNormalHarmonicMapping varphiCounterexample fCounterexample` (`Papers.arxiv_2408_05809.not_isPhiNormalHarmonicMapping_fCounterexample`), since along $z_n = 1 - 1/(n+2)$, $f^{\#}(z_n)/\varphi(|z_n|) \gtrsim (n+2)^{1/2} / (1 + (2 + \log(n+2))^2) \to \infty$.
 
 This pair refutes three main theorems of `arXiv:2408.05809` directly under standard Lean axioms:
 
@@ -120,16 +100,19 @@ This pair refutes three main theorems of `arXiv:2408.05809` directly under stand
    - **Formal refutation**: `Papers.arxiv_2408_05809.not_theorem_1_3` (via `Papers.arxiv_2408_05809.rescaled_limit_const_fCounterexample`).
    - **Mathematical note**: If $f(z_n + \rho_n \zeta / \varphi(|z_n|))$ converges pointwise (in particular locally uniformly) in $\mathbb{C}$ to a finite harmonic mapping $g(\zeta)$ with $\rho_n > 0$ and $\rho_n \to 0$, then convergence at $\zeta = 0$ bounds $|f(z_n)| \le M$. Since $\operatorname{Re} f(z) = 2 - \log|1 - z|$, this forces $|1 - z_n| \ge e^{2 - M} > 0$, uniformly bounding $|h'|$ and $|g'|$ near $z_n$ and forcing $f(z_n + \rho_n \zeta / \varphi(|z_n|)) - f(z_n) \to 0$, so every limit $g$ is constant. Unlike meromorphic mappings into $\mathbb{P}^1$, planar harmonic mappings take values only in $\mathbb{C}$, so along a blow-up sequence with $|f(z_n)| \to \infty$ (the regime arising in non-$\varphi$-normal harmonic mappings), the rescaled maps $g_n(\zeta) = f(z_n + \rho_n \zeta / \varphi(|z_n|))$ do not admit a subsequence converging locally uniformly in $\mathbb{C}$ to a finite harmonic mapping.
    - **Proof note (`main.tex:360-394`)**: In `main.tex:377-378`, the authors invoke normality via $g_n^{\#}(\zeta) \to 1$ to extract a subsequence converging locally uniformly to a harmonic map $g : \mathbb{C} \to \mathbb{C}$, without ruling out compact divergence to $\infty$ when $|f(z_n)| \to \infty$; conversely, `main.tex:384-394` deduces constant limits without accounting for non-normality under $|f(z_n)| \to \infty$.
+   - **Downstream results not formalized (depend on refuted Theorem 1.3)**: none beyond Theorems 1.5 and 1.6 below, which cite Theorem 1.3 in their proofs and are themselves directly refuted.
 
 2. **Theorem 1.5 (`\label{T: five valued}`, `main.tex:227-234`, `arXiv:2408.05809`)**:
-   - **Formal refutation**: `Papers.arxiv_2408_05809.not_theorem_1_5` with $E = \{0, -1, -2, -3, -4\}$.
+   - **Formal refutation**: `Papers.arxiv_2408_05809.not_theorem_1_5` with the five-point omitted set $E = \{0, -1, -2, -3, -4\}$.
    - **Mathematical note**: Because $\operatorname{Re} f(z) > 1$ on $\mathbb{D}$, $f(\mathbb{D})$ avoids the entire half-plane $\{\operatorname{Re} w \le 1\}$, so $f^{-1}(E) \cap \mathbb{D} = \emptyset$ and any supremum over $f^{-1}(E)$ is vacuously finite, while $f$ is not $\varphi$-normal. Unlike meromorphic functions (which by Picard's theorem can omit at most two values if non-normal), sense-preserving harmonic mappings on $\mathbb{D}$ can omit an open half-plane while exhibiting arbitrarily large spherical derivative relative to $\varphi$.
    - **Proof note (`main.tex:428-456`)**: The proof relies on Theorem 1.3; `main.tex:435` also writes $g_n(\zeta_n) - \alpha = 0$ where $g_n(\zeta_n) = 0$ was intended, and `main.tex:441` writes $g_n^{\#}(\zeta_n) \to g(\zeta_0)$ rather than $g^{\#}(\zeta_0)$.
+   - **Downstream results not formalized (depend on refuted Theorem 1.5)**: none.
 
 3. **Theorem 1.6 (`\label{T: four point}`, `main.tex:243-252`, `arXiv:2408.05809`)**:
    - **Literal `[0, 1]` domain discrepancy (`main.tex:244`)**: Theorem 1.6 states $\varphi : [0, 1] \to (0, \infty)$ is smoothly increasing. Monotonicity on the closed interval $[0, 1]$ forces $\varphi(r)(1 - r) \le \varphi(1)$ for all $r \in [0, 1)$, contradicting $\varphi(r)(1 - r) \to \infty$ as $r \to 1^-$. Formalized by `Papers.arxiv_2408_05809.not_exists_smoothlyIncreasingOnIcc`.
-   - **Intended `[0, 1)` domain refutation**: Even when the domain is corrected to $[0, 1)$, Theorem 1.6 fails for the same `(varphiCounterexample, fCounterexample)` with $E = \{0, -1, -2, -3\}$, since $f^{-1}(E) \cap \mathbb{D} = \emptyset$ makes both suprema vacuous. Formalized by `Papers.arxiv_2408_05809.not_theorem_1_6_on_Ico`.
+   - **Intended `[0, 1)` domain refutation**: Even when the domain is corrected to $[0, 1)$, Theorem 1.6 fails for the same `(varphiCounterexample, fCounterexample)` with the four-point omitted set $E = \{0, -1, -2, -3\}$, since $f^{-1}(E) \cap \mathbb{D} = \emptyset$ makes both suprema vacuous. Formalized by `Papers.arxiv_2408_05809.not_theorem_1_6_on_Ico`.
    - **Proof notes (`main.tex:463-566`)**: The proof relies on Theorem 1.3; `main.tex:465` writes $z_n \to 1^-$ instead of $|z_n| \to 1^-$; `main.tex:511` writes "at most 3" where "at least 3" was intended; `main.tex:517-519` writes $H', G', F$ instead of $h', g', f$; and `main.tex:559` drops the factor $1 / \varphi^2(|z_n|)$ on the additive term $1$ inside the parentheses.
+   - **Downstream results not formalized (depend on refuted Theorem 1.6)**: none.
 
 ### 2. Discrepancies in Sound Statements & Proofs (Repaired in Formalization)
 

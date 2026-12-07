@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu Zhang, Bing-Zhao Li, "The Graph
-   Fractional Fourier Transform in Hilbert Space", arXiv:2403.10527 (v1),
+   Fractional Fourier Transform in Hilbert Space", arXiv:2403.10527 (v4),
    https://arxiv.org/abs/2403.10527. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 Formalization of Section V (*Sampling*: Section V.1 *Graph Fractional Sampling in Hilbert Space*
 and Section V.2 *Optimal Sampling in the Hilbert Space*) of Yu Zhang and Bing-Zhao Li,
-*"The Graph Fractional Fourier Transform in Hilbert Space"* (`arXiv:2403.10527v1`).
+*"The Graph Fractional Fourier Transform in Hilbert Space"* (`arXiv:2403.10527v4`).
 
 ## Main declarations
 

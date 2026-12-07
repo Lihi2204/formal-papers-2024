@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 # Reference-to-Physical Triangle Mapping, Tempered Stiffness Matrix, and Advection/SUPG Scaling
 
 This module formalizes the element-level finite element reference mapping, Jacobian determinant
-tempering, and advection vs. SUPG stabilization scaling of `arXiv:2411.17564v1` under standard
+tempering, and advection vs. SUPG stabilization scaling of `arXiv:2411.17564v2` under standard
 Lean axioms:
 
 1. **Reference-to-physical mapping, Jacobian `J`, and local `P^1` Laplace stiffness**:
@@ -51,7 +51,7 @@ Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` and `mapping.tex` (`arXiv:2411.17564v1`):
+* `main.tex` and `mapping.tex` (`arXiv:2411.17564v2`):
   Section 2.1–2.2 (`\eqref{eq:quadf}`, `\eqref{eq:local_matrix}`, `\eqref{eq:quadf_bis}`,
   `\eqref{eq:local_matrix_mod}`, `\eqref{eq:Ktilde_K}`, `\eqref{eq:def_D}`) and Section 4.4
   (`\eqref{eq:sup}`).

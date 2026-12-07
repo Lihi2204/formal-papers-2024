@@ -1,19 +1,9 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, Lejla
-   Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535,
-   https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, and Lejla
-Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v1),
+Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v2),
 https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
@@ -55,15 +45,15 @@ inner products on countably infinite weighted graphs.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2404.11535v1`):
-- Section 2 (`\label{ref our setup}`): infinite weighted graph setup, `(G1)`
-  (`\label{eq:A_definition}`), `(G2)`, $L^p(\theta)$ spaces, and
+Corresponds to `main.tex` (`arXiv:2404.11535v2`):
+- Section 2 (`main.tex:333–424`): infinite weighted graph setup, `(G1)`
+  (Eq. (5), `main.tex:374`), `(G2)`, $L^p(\theta)$ spaces, and
   $\langle \cdot, \cdot \rangle_\theta$.
-- Section 5 (`\label{sec. Dirac delta param}`): `(G3)` (combinatorial local finiteness).
-- Section 6 (`\label{sec. further ex}`): `(G3')` (uniformly bounded combinatorial vertex degree).
+- Section 5 (`main.tex:742–961`): `(G3)` (combinatorial local finiteness).
+- Section 6 (`main.tex:963–1151`): `(G3')` (uniformly bounded combinatorial vertex degree).
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal
 
@@ -115,7 +105,7 @@ noncomputable def laplacianSupRatio {V : Type*} (w : V → V → ℝ) (θ : V �
   sSup (Set.range fun x : V ↦ weightedDegree w x / θ x)
 
 lemma laplacianSupRatio_def {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) :
-    laplacianSupRatio w θ = sSup (Set.range fun x : V ↦ weightedDegree w x / θ x) := rfl
+    laplacianSupRatio w θ = sSup (Set.range fun x : V ↦ weightedDegree w x / θ x) := by rfl
 
 /-- Condition `(G1)`: uniform upper bound $M > 0$ on $\mu(x) / \theta(x)$ across all vertices. -/
 class IsLaplacianBounded {V : Type*} (w : V → V → ℝ) (θ : V → ℝ) (M : ℝ) : Prop where
@@ -318,7 +308,7 @@ noncomputable def thetaMeasure {V : Type*} (θ : V → ℝ) : @MeasureTheory.Mea
 lemma thetaMeasure_def {V : Type*} (θ : V → ℝ) :
     thetaMeasure θ =
       @MeasureTheory.Measure.withDensity V ⊤ (@MeasureTheory.Measure.count V ⊤)
-        fun x ↦ ENNReal.ofReal (θ x) := rfl
+        fun x ↦ ENNReal.ofReal (θ x) := by rfl
 
 private lemma lintegral_thetaMeasure {V : Type*} (θ : V → ℝ) (g : V → ℝ≥0∞) :
     @MeasureTheory.lintegral V ⊤ (thetaMeasure θ) g = ∑' x : V, ENNReal.ofReal (θ x) * g x := by
@@ -354,7 +344,7 @@ def InLpTheta {V E : Type*} [NormedAddCommGroup E] (θ : V → ℝ) (p : ℝ≥0
 lemma inLpTheta_def {V E : Type*} [NormedAddCommGroup E] (θ : V → ℝ) (p : ℝ≥0∞) (f : V → E) :
     InLpTheta θ p f =
       let _ : MeasurableSpace V := ⊤
-      MeasureTheory.MemLp f p (thetaMeasure θ) := rfl
+      MeasureTheory.MemLp f p (thetaMeasure θ) := by rfl
 
 /-- The $L^p(\theta)$ norm $\|f\|_{p, \theta}$ of $f : V \to E$. -/
 noncomputable def lpThetaNorm {V E : Type*} [NormedAddCommGroup E]
@@ -366,7 +356,7 @@ noncomputable def lpThetaNorm {V E : Type*} [NormedAddCommGroup E]
 lemma lpThetaNorm_def {V E : Type*} [NormedAddCommGroup E] (θ : V → ℝ) (p : ℝ≥0∞) (f : V → E) :
     lpThetaNorm θ p f =
       let _ : MeasurableSpace V := ⊤
-      MeasureTheory.lpNorm f p (thetaMeasure θ) := rfl
+      MeasureTheory.lpNorm f p (thetaMeasure θ) := by rfl
 
 section BasicLp
 
@@ -570,42 +560,36 @@ theorem inLpTheta_top_iff {θ : V → ℝ} (hθ : ∀ x, 0 < θ x) (f : V → E)
   · rintro ⟨C, hC⟩
     exact (iSup_le fun x ↦ ENNReal.ofReal_le_ofReal (hC ⟨x, rfl⟩)).trans_lt ENNReal.ofReal_lt_top
 
-/-- The $L^\infty(\theta)$ norm equals $\sup_{x \in V} \|f(x)\|$ when $\theta > 0$. -/
-theorem lpThetaNorm_top_eq_sSup {θ : V → ℝ} (hθ : ∀ x, 0 < θ x) (f : V → E) :
+/-- The $L^\infty(\theta)$ norm equals $\sup_{x \in V} \|f(x)\|$ when $\theta > 0$ and
+$x \mapsto \|f(x)\|$ is bounded above. -/
+theorem lpThetaNorm_top_eq_sSup {θ : V → ℝ} (hθ : ∀ x, 0 < θ x) (f : V → E)
+    (hbdd : BddAbove (Set.range fun x : V ↦ ‖f x‖)) :
     lpThetaNorm θ ∞ f = sSup (Set.range fun x : V ↦ ‖f x‖) := by
   let _ : MeasurableSpace V := ⊤
   rw [lpThetaNorm_def]; dsimp only
   rw [MeasureTheory.lpNorm, eLpNorm_top_thetaMeasure_eq_iSup hθ]
-  by_cases hbdd : BddAbove (Set.range fun x : V ↦ ‖f x‖)
-  · rcases isEmpty_or_nonempty V with hV | hV
-    · rw [Set.range_eq_empty, Real.sSup_empty]; simp
-    · have hne : (Set.range fun x : V ↦ ‖f x‖).Nonempty := Set.range_nonempty _
-      have hs_nn : 0 ≤ sSup (Set.range fun x : V ↦ ‖f x‖) :=
-        (norm_nonneg (f hV.some)).trans (le_csSup hbdd ⟨hV.some, rfl⟩)
-      have h_eq : (⨆ x : V, ENNReal.ofReal ‖f x‖) =
-          ENNReal.ofReal (sSup (Set.range fun x : V ↦ ‖f x‖)) := by
-        refine le_antisymm (iSup_le fun x ↦ ENNReal.ofReal_le_ofReal (le_csSup hbdd ⟨x, rfl⟩)) ?_
-        obtain ⟨C, hC⟩ := hbdd
-        have hlt : (⨆ x : V, ENNReal.ofReal ‖f x‖) < ⊤ :=
-          (iSup_le fun x ↦ ENNReal.ofReal_le_ofReal (hC ⟨x, rfl⟩)).trans_lt ENNReal.ofReal_lt_top
-        rw [← ENNReal.ofReal_toReal hlt.ne]
-        refine ENNReal.ofReal_le_ofReal (csSup_le hne ?_)
-        rintro _ ⟨x, rfl⟩
-        exact (ENNReal.toReal_ofReal (norm_nonneg _)).symm.trans_le
-          (ENNReal.toReal_mono hlt.ne (le_iSup (fun y : V ↦ ENNReal.ofReal ‖f y‖) x))
-      rw [h_eq, ENNReal.toReal_ofReal hs_nn]
-  · have htop : (⨆ x : V, ENNReal.ofReal ‖f x‖) = ⊤ := by
-      by_contra hne
-      exact hbdd ⟨(⨆ x : V, ENNReal.ofReal ‖f x‖).toReal, by
-        rintro _ ⟨x, rfl⟩
-        exact (ENNReal.toReal_ofReal (norm_nonneg _)).symm.trans_le
-          (ENNReal.toReal_mono hne (le_iSup (fun y : V ↦ ENNReal.ofReal ‖f y‖) x))⟩
-    rw [htop, ENNReal.toReal_top, Real.sSup_of_not_bddAbove hbdd]
+  rcases isEmpty_or_nonempty V with hV | hV
+  · rw [Set.range_eq_empty, Real.sSup_empty]; simp
+  · have hne : (Set.range fun x : V ↦ ‖f x‖).Nonempty := Set.range_nonempty _
+    have hs_nn : 0 ≤ sSup (Set.range fun x : V ↦ ‖f x‖) :=
+      (norm_nonneg (f hV.some)).trans (le_csSup hbdd ⟨hV.some, rfl⟩)
+    have h_eq : (⨆ x : V, ENNReal.ofReal ‖f x‖) =
+        ENNReal.ofReal (sSup (Set.range fun x : V ↦ ‖f x‖)) := by
+      refine le_antisymm (iSup_le fun x ↦ ENNReal.ofReal_le_ofReal (le_csSup hbdd ⟨x, rfl⟩)) ?_
+      obtain ⟨C, hC⟩ := hbdd
+      have hlt : (⨆ x : V, ENNReal.ofReal ‖f x‖) < ⊤ :=
+        (iSup_le fun x ↦ ENNReal.ofReal_le_ofReal (hC ⟨x, rfl⟩)).trans_lt ENNReal.ofReal_lt_top
+      rw [← ENNReal.ofReal_toReal hlt.ne]
+      refine ENNReal.ofReal_le_ofReal (csSup_le hne ?_)
+      rintro _ ⟨x, rfl⟩
+      exact (ENNReal.toReal_ofReal (norm_nonneg _)).symm.trans_le
+        (ENNReal.toReal_mono hlt.ne (le_iSup (fun y : V ↦ ENNReal.ofReal ‖f y‖) x))
+    rw [h_eq, ENNReal.toReal_ofReal hs_nn]
 
 /-- If $\|f(x)\| \le C$ for all $x \in V$ with $0 \le C$, then $\|f\|_{\infty, \theta} \le C$. -/
 theorem lpThetaNorm_top_le {θ : V → ℝ} (hθ : ∀ x, 0 < θ x) {f : V → E} {C : ℝ} (hC : 0 ≤ C)
     (hf : ∀ x : V, ‖f x‖ ≤ C) : lpThetaNorm θ ∞ f ≤ C := by
-  rw [lpThetaNorm_top_eq_sSup hθ]
+  rw [lpThetaNorm_top_eq_sSup hθ f ⟨C, by rintro _ ⟨x, rfl⟩; exact hf x⟩]
   refine Real.sSup_le ?_ hC
   rintro _ ⟨x, rfl⟩
   exact hf x
@@ -613,8 +597,9 @@ theorem lpThetaNorm_top_le {θ : V → ℝ} (hθ : ∀ x, 0 < θ x) {f : V → E
 /-- Every $f \in L^\infty(\theta)$ satisfies $\|f(x)\| \le \|f\|_{\infty, \theta}$ pointwise. -/
 theorem norm_apply_le_lpThetaNorm_top {θ : V → ℝ} (hθ : ∀ x, 0 < θ x) {f : V → E}
     (hf : InLpTheta θ ∞ f) (x : V) : ‖f x‖ ≤ lpThetaNorm θ ∞ f := by
-  rw [lpThetaNorm_top_eq_sSup hθ]
-  exact le_csSup ((inLpTheta_top_iff hθ f).mp hf) ⟨x, rfl⟩
+  have hbdd := (inLpTheta_top_iff hθ f).mp hf
+  rw [lpThetaNorm_top_eq_sSup hθ f hbdd]
+  exact le_csSup hbdd ⟨x, rfl⟩
 
 /-- Any uniformly bounded function $f : V \to E$ belongs to $L^\infty(\theta)$ when
 $\theta > 0$. -/
@@ -717,7 +702,7 @@ variable {V : Type*} (θ : V → ℝ)
 \sum_{x \in V} f(x)\,g(x)\,\theta(x)$. -/
 noncomputable def thetaInner (f g : V → ℝ) : ℝ := ∑' x : V, f x * g x * θ x
 
-lemma thetaInner_def (f g : V → ℝ) : thetaInner θ f g = ∑' x : V, f x * g x * θ x := rfl
+lemma thetaInner_def (f g : V → ℝ) : thetaInner θ f g = ∑' x : V, f x * g x * θ x := by rfl
 
 @[simp, grind =]
 lemma thetaInner_zero_left (g : V → ℝ) : thetaInner θ 0 g = 0 := by simp [thetaInner_def]
@@ -797,7 +782,7 @@ noncomputable def thetaInnerC (f g : V → ℂ) : ℂ :=
   ∑' x : V, f x * starRingEnd ℂ (g x) * (θ x : ℂ)
 
 lemma thetaInnerC_def (f g : V → ℂ) :
-    thetaInnerC θ f g = ∑' x : V, f x * starRingEnd ℂ (g x) * (θ x : ℂ) := rfl
+    thetaInnerC θ f g = ∑' x : V, f x * starRingEnd ℂ (g x) * (θ x : ℂ) := by rfl
 
 @[simp, grind =]
 lemma thetaInnerC_zero_left (g : V → ℂ) : thetaInnerC θ 0 g = 0 := by simp [thetaInnerC_def]

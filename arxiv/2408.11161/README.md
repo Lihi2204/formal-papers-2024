@@ -1,5 +1,7 @@
 # On the Advice Complexity of Online Matching on the Line (`arXiv:2408.11161`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On the Advice Complexity of Online Matching on the Line* by Béla Csaba
 and Judit Nagy-György (`arXiv:2408.11161`, DMTCS vol. 26:3, 2024,
 DOI `10.46298/dmtcs.14125`). Every compiled result in the paper (Propositions 1–2, Theorems 3–5,
@@ -13,7 +15,7 @@ Section 3 boundary refinements.
 - **Title**: *On the Advice Complexity of Online Matching on the Line*
 - **Author(s)**: Béla Csaba, Judit Nagy-György
 - **Copyright**: Copyright © 2024 Béla Csaba, Judit Nagy-György (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.11161 (`arXiv:2408.11161`); DOI: https://doi.org/10.46298/dmtcs.14125
+- **Source**: https://arxiv.org/abs/2408.11161 (`arXiv:2408.11161v4`); DOI: https://doi.org/10.46298/dmtcs.14125
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

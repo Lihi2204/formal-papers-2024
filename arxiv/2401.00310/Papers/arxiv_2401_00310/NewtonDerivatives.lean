@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Peter Benner, "Iterative
    approximations of periodic trajectories for nonlinear systems with discontinuous inputs",
-   arXiv:2401.00310 (v1), https://arxiv.org/abs/2401.00310v1, DOI:
+   arXiv:2401.00310 (v4), https://arxiv.org/abs/2401.00310v4, DOI:
    https://doi.org/10.1109/LCSYS.2025.3579409. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 
 This module formalizes the second Fréchet derivative $P''(x)$ (equations (A.4)–(A.7)) and the
 Appendix operator-norm and Lipschitz bounds (equation (A.8)) for the periodic defect operator
-$P(x) = \mathcal{F}(x) - x$ of Zuyev and Benner (`arXiv:2401.00310v1`):
+$P(x) = \mathcal{F}(x) - x$ of Zuyev and Benner (`arXiv:2401.00310v4`):
 
 - Bilinear Volterra operator (`periodicVolterraSecondCLM`) and second Fréchet derivative $P''(x)$
   in (A.4)–(A.7) (`periodicDefectSecondDerivCLM`, `hasFDerivAt_periodicDefectDerivCLM`).

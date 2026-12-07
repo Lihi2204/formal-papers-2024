@@ -20,9 +20,9 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
-# Multi-Dimensional Hyperuniform Sample-Box Limit Theorem (`\label{thm:LTMAd}`)
+# Multi-Dimensional Hyperuniform Sample-Box Limit Theorem (Theorem 2)
 
-Formalization of the `d ≥ 1` sample-box limit theorem (`\label{thm:LTMAd}`, `main.tex` lines
+Formalization of the `d ≥ 1` sample-box limit theorem (Theorem 2, `main.tex` lines
 286–297; see `README.md#formalization-notes`) for infinitely divisible moving averages with
 product kernel `f(x) = ∏ j, f_j(x_j)` (`f_j =ᵐ g_j'`, `g_j ∈ W^{1,1}(ℝ)`).
 
@@ -452,7 +452,7 @@ theorem sampleBoxIntegral_idMovingAverageJoint_ae_eq {d : ℕ} (hd : 1 ≤ d) {�
   refine integral_congr_ae (ae_of_all _ fun p ↦ ?_); dsimp only [F]; simp_rw [PiLp.sub_apply]
   rw [integral_const_mul, integral_shiftedBox_prod_eq_sum_cornerProductKernel hT g hfg l₀ p.1]
 
-/-! ### Telescoping decoupling and Repaired Theorem 2 (`\label{thm:LTMAd}`) -/
+/-! ### Telescoping decoupling and Repaired Theorem 2 -/
 
 private lemma norm_prod_one_add_sub_one_le {α : Type*} (S : Finset α) {u : α → ℂ}
     (hu : ∀ a ∈ S, ‖1 + u a‖ = 1) : ‖∏ a ∈ S, (1 + u a) - 1‖ ≤ ∑ a ∈ S, ‖u a‖ := by
@@ -726,7 +726,7 @@ private lemma tendsto_integral_prod_cornerExpPerturb {d m : ℕ} {ν : Measure �
   exact Finset.sum_congr rfl fun I _ ↦ (integral_finsetSum _ fun J _ ↦ h_cross_int I J).trans
     (Finset.sum_congr rfl fun J _ ↦ by by_cases hIJ : I = J <;> simp [hIJ])
 
-/-- **Multi-dimensional hyperuniform sample-box limit theorem** (`\label{thm:LTMAd}`, repaired
+/-- **Multi-dimensional hyperuniform sample-box limit theorem** (Theorem 2, repaired
 multi-corner limit): for any jointly measurable field `X` whose FDDs match the `d`-dimensional
 infinitely divisible moving average with product kernel `∏ j, f j (x j)` (`f j =ᵐ g_j'`,
 `g_j ∈ W^{1,1}(ℝ)`, `d ≥ 1`, `∫ |y| ν(dy) < ∞`), the FDDs of `{sampleBoxIntegral X T l}`

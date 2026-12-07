@@ -1,21 +1,23 @@
-# The Sylvester Question in $\mathbb{R}^d$: Convex Sets with a Flat Floor (`arXiv:2411.08456v1`)
+# The Sylvester Question in $\mathbb{R}^d$: Convex Sets with a Flat Floor (`arXiv:2411.08456v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Jean-François Marckert and Ludovic Morin,
 *The Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor*,
-`arXiv:2411.08456v1` (2024).
+`arXiv:2411.08456v2` (2024).
 
 ## Formalization Notes
 
 This file records localized mathematical discrepancies identified in the compiled LaTeX source
 `arkiv_version.tex` of Jean-François Marckert and Ludovic Morin,
-*The Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor* (`arXiv:2411.08456v1`).
+*The Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor* (`arXiv:2411.08456v2`).
 All main theorems (`theo:Prism`, `theo:CCSF`, `theo:tri`, `pro:q`, `theo:para`, `theo:dfreghrtu`,
 `theo:upp`, `theo:dqgrh`, and `Y_n ≤ ℓ_n`) hold as stated and are proved under standard Lean
 axioms; each discrepancy below admits an adjusted formulation under which all downstream results follow.
 
 ---
 
-### 1. Non-Convex Remark after Theorem `theo:Prism` (`arkiv_version.tex:408-410`, `arXiv:2411.08456v1`)
+### 1. Non-Convex Remark after Theorem `theo:Prism` (`arkiv_version.tex:408-410`, `arXiv:2411.08456v2`)
 
 **Compiled claim**: The remark states that $Q_K(2) \le Q_{\mathrm{UnitPrism}}(2)$ remains valid
 even when $K$ is not convex, specifically for $K = \bigcup_{z \in F} \{z\} \times [0, G(z)]$
@@ -40,7 +42,7 @@ to exceed $Q_{\mathrm{UnitPrism}}(2) = 1 - 1/d$.
 
 ---
 
-### 2. Boundary Case $n = 0$ of Theorem `theo:peigne` (`arkiv_version.tex:682-686`, `arXiv:2411.08456v1`)
+### 2. Boundary Case $n = 0$ of Theorem `theo:peigne` (`arkiv_version.tex:682-686`, `arXiv:2411.08456v2`)
 
 **Compiled claim**: Theorem `theo:peigne` states that for any $G \in \mathcal{C}$ and any
 $n \ge 0$,
@@ -63,7 +65,7 @@ is stated separately and the recursion is applied for $n \ge 1$).
 
 ---
 
-### 3. Omitted Decreasing Concave-Chain Hypothesis in Lemmas `lem:boundsg` and `lem:relationqes` (`arkiv_version.tex:896-898, 914-922`, `arXiv:2411.08456v1`)
+### 3. Omitted Decreasing Concave-Chain Hypothesis in Lemmas `lem:boundsg` and `lem:relationqes` (`arkiv_version.tex:896-898, 914-922`, `arXiv:2411.08456v2`)
 
 **Compiled claim**: The statement of Lemma `lem:boundsg` (`arkiv_version.tex:896-898`) assumes
 only that $(1,0), (a(z_1), \pi_3(z_1)), \dots, (a(z_n), \pi_3(z_n))$ are in 2D convex position
@@ -102,17 +104,17 @@ and the unconstrained 2D convex-position probability under $g_2$ at $n = 2$ equa
 - **Title**: *The Sylvester question in $\mathbb{R}^d$: convex sets with a flat floor*
 - **Author(s)**: Jean-François Marckert, Ludovic Morin
 - **Copyright**: Copyright © 2024 Jean-François Marckert, Ludovic Morin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.08456 (`arXiv:2411.08456v1`, submitted 2024-11-13)
+- **Source**: https://arxiv.org/abs/2411.08456 (`arXiv:2411.08456v2`, submitted 2024-11-13)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every compiled definition, lemma, proposition, and theorem in `arkiv_version.tex` (`arXiv:2411.08456v1`) is formalized inside `namespace Papers.arxiv_2411_08456` on canonical `EuclideanSpace ℝ (Fin d)`, `convexHull ℝ`, and `MeasureTheory.volume` carriers, reusing Brunn–Minkowski from `TauCeti` (`TauCeti.MeasureTheory.Measure.Lebesgue.BrunnMinkowski.Basic`) and Raney's Cycle Lemma from `PaperLib` (`PaperLib.Combinatorics.LatticePath.CycleLemma`).
+Every compiled definition, lemma, proposition, and theorem in `arkiv_version.tex` (`arXiv:2411.08456v2`) is formalized inside `namespace Papers.arxiv_2411_08456` on canonical `EuclideanSpace ℝ (Fin d)`, `convexHull ℝ`, and `MeasureTheory.volume` carriers, reusing Brunn–Minkowski from `TauCeti` (`TauCeti.MeasureTheory.Measure.Lebesgue.BrunnMinkowski.Basic`) and Raney's Cycle Lemma from `PaperLib` (`PaperLib.Combinatorics.LatticePath.CycleLemma`).
 
 - **Open conjecture**: The paper's 2D conjecture for $n \ge 3$ (`arkiv_version.tex:454-457`) is formalized as a `Prop` definition `Papers.arxiv_2411_08456.TwoDFloorConjecture` (not assumed by any theorem).
-- **Repaired minor source discrepancies**: Three localized discrepancies in `arXiv:2411.08456v1` (the non-convex remark at `arkiv_version.tex:408-410`, the `n = 0` boundary case of Theorem `theo:peigne` at `arkiv_version.tex:682-686`, and the missing non-increasing concave-chain hypothesis in the literal statements of Lemmas `lem:boundsg` and `lem:relationqes` at `arkiv_version.tex:896-898, 914-922`) are documented in [Formalization Notes](#formalization-notes), with formal counterexamples to the literal claims and proofs of the sharp amended statements and all downstream theorems.
+- **Repaired minor source discrepancies**: Three localized discrepancies in `arXiv:2411.08456v2` (the non-convex remark at `arkiv_version.tex:408-410`, the `n = 0` boundary case of Theorem `theo:peigne` at `arkiv_version.tex:682-686`, and the missing non-increasing concave-chain hypothesis in the literal statements of Lemmas `lem:boundsg` and `lem:relationqes` at `arkiv_version.tex:896-898, 914-922`) are documented in [Formalization Notes](#formalization-notes), with formal counterexamples to the literal claims and proofs of the sharp amended statements and all downstream theorems.
 
 ## Module Map
 

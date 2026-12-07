@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Measure.Count
 # From Local to Global Optimality and Topological Irreducibility
 
 Formalization of Sections 3 and 4 of Stachurski, Yang, and
-Yang (`arXiv:2411.11062`):
+Yang (`arXiv:2411.11062v3`):
 - Pointwise local optimality `(E1)` and distributional local optimality `(E2)` of feasible
   policies, their equivalence, and almost-everywhere optimality from matching expected values.
 - Dual positive-cone characterization of Banach-lattice irreducibility on $b\mathsf{X}$ via
@@ -56,31 +56,36 @@ Yang (`arXiv:2411.11062`):
 
 ## Source correspondence
 
-Corresponds to `opt.tex` (`arXiv:2411.11062`), Sections 3 and 4:
-- Conditions `\label{itm:E1}`, `\label{itm:E3}`:
+Corresponds to `opt.tex` (`arXiv:2411.11062v3`), Sections 3 and 4:
+- Conditions `(E1)`, `(E2)`, `(E3)`:
   `StandardMDP.IsPointwiseLocallyOptimal`, `StandardMDP.IsDistLocallyOptimal`,
   `StandardMDP.IsOptimalPolicy`.
 - Lemma 3.1: `StandardMDP.isPointwiseLocallyOptimal_iff_isDistLocallyOptimal`.
 - Lemma 3.2: `StandardMDP.lifetimeValue_ae_eq_valueFunction_of_integral_eq`.
 - Proposition III.8.3(c) of Schaefer cited in Section 3.2:
   `isIrreducibleCLM_iff_dual_pos`, `isStronglyIrreducible_iff_dual_pos`.
-- Theorem 3.1:
+- Theorem 3.3:
   `StandardMDP.isOptimalPolicy_of_isPointwiseLocallyOptimal_of_isStronglyIrreducible`,
   `StandardMDP.strong_irreducible_local_global_equiv`.
 - Lemma 4.1: `StandardMDP.lifetimeValue_mem_range_ofContinuous`,
   `StandardMDP.lifetimeValue_eq_valueFunction_of_isReachable`.
-- Theorem 4.1:
+- Theorem 4.2:
   `StandardMDP.isOptimalPolicy_of_isPointwiseLocallyOptimal_of_isOpenSetIrreducible`,
   `StandardMDP.openSet_irreducible_local_global_equiv`.
-- Lemma 4.2: `isMeasureIrreducible_of_isStronglyIrreducible`,
+- Lemma 4.3: `isMeasureIrreducible_of_isStronglyIrreducible`,
   `isWeaklyIrreducible_of_isStronglyIrreducible`, `isOpenSetIrreducible_of_isWeaklyIrreducible`.
-- Theorem 4.2:
+- Theorem 4.4:
   `StandardMDP.isOptimalPolicy_of_isPointwiseLocallyOptimal_of_isWeaklyIrreducible`,
   `StandardMDP.weak_irreducible_local_global_equiv`.
 
 ## Formalization Notes
 
-None.
+Following Section 2.2 (see `MDP.lean`), the definitions and theorems on `StandardMDP` record the
+implicit second-countability hypothesis `[SecondCountableTopologyEither X A]` (requiring neither
+completeness/`PolishSpace A` nor separability of both spaces simultaneously). In addition, the
+global-to-local direction `(E3) → (E1)` in the full equivalences of Theorems 3.3, 4.2, and 4.4
+carries the explicit guard `[Nonempty X]`, since `(E3)` holds vacuously on an empty state space
+while `(E1)` and `(E2)` are false there.
 -/
 
 public section
@@ -102,18 +107,18 @@ variable {X A : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 
 /-- Pointwise local optimality of a feasible policy: there exists an initial state
 $x \in \mathsf{X}$ at which $\sigma$ maximizes lifetime value over all feasible policies. -/
-def IsPointwiseLocallyOptimal [SecondCountableTopology A] (M : StandardMDP X A)
+def IsPointwiseLocallyOptimal [SecondCountableTopologyEither X A] (M : StandardMDP X A)
     (σ : FeasiblePolicy M) : Prop :=
   ∃ x : X, ∀ s : FeasiblePolicy M, M.lifetimeValue s x ≤ M.lifetimeValue σ x
 
-lemma isPointwiseLocallyOptimal_def [SecondCountableTopology A] (M : StandardMDP X A)
+lemma isPointwiseLocallyOptimal_def [SecondCountableTopologyEither X A] (M : StandardMDP X A)
     (σ : FeasiblePolicy M) :
     M.IsPointwiseLocallyOptimal σ ↔
       ∃ x : X, ∀ s : FeasiblePolicy M, M.lifetimeValue s x ≤ M.lifetimeValue σ x :=
   Iff.rfl
 
-@[simp, grind =]
-lemma isPointwiseLocallyOptimal_iff [SecondCountableTopology A] {M : StandardMDP X A}
+@[grind =]
+lemma isPointwiseLocallyOptimal_iff [SecondCountableTopologyEither X A] {M : StandardMDP X A}
     {σ : FeasiblePolicy M} :
     M.IsPointwiseLocallyOptimal σ ↔
       ∃ x : X, ∀ s : FeasiblePolicy M, M.lifetimeValue s x ≤ M.lifetimeValue σ x :=
@@ -122,20 +127,20 @@ lemma isPointwiseLocallyOptimal_iff [SecondCountableTopology A] {M : StandardMDP
 /-- Distributional local optimality of a feasible policy: there exists a probability measure
 $\rho \in \mathcal{D}(\mathsf{X})$ maximizing $\int v_s\,\mathrm{d}\rho$ over all feasible
 policies at $\sigma$. -/
-def IsDistLocallyOptimal [SecondCountableTopology A] (M : StandardMDP X A)
+def IsDistLocallyOptimal [SecondCountableTopologyEither X A] (M : StandardMDP X A)
     (σ : FeasiblePolicy M) : Prop :=
   ∃ ρ : Measure X, IsProbabilityMeasure ρ ∧
     ∀ s : FeasiblePolicy M, ∫ x, M.lifetimeValue s x ∂ρ ≤ ∫ x, M.lifetimeValue σ x ∂ρ
 
-lemma isDistLocallyOptimal_def [SecondCountableTopology A] (M : StandardMDP X A)
+lemma isDistLocallyOptimal_def [SecondCountableTopologyEither X A] (M : StandardMDP X A)
     (σ : FeasiblePolicy M) :
     M.IsDistLocallyOptimal σ ↔
       ∃ ρ : Measure X, IsProbabilityMeasure ρ ∧
         ∀ s : FeasiblePolicy M, ∫ x, M.lifetimeValue s x ∂ρ ≤ ∫ x, M.lifetimeValue σ x ∂ρ :=
   Iff.rfl
 
-@[simp, grind =]
-lemma isDistLocallyOptimal_iff [SecondCountableTopology A] {M : StandardMDP X A}
+@[grind =]
+lemma isDistLocallyOptimal_iff [SecondCountableTopologyEither X A] {M : StandardMDP X A}
     {σ : FeasiblePolicy M} :
     M.IsDistLocallyOptimal σ ↔
       ∃ ρ : Measure X, IsProbabilityMeasure ρ ∧
@@ -143,39 +148,40 @@ lemma isDistLocallyOptimal_iff [SecondCountableTopology A] {M : StandardMDP X A}
   Iff.rfl
 
 /-- Every feasible policy is dominated pointwise by the optimal value function $v^*$. -/
-theorem lifetimeValue_le_valueFunction [PolishSpace A] (M : StandardMDP X A)
+theorem lifetimeValue_le_valueFunction [SecondCountableTopologyEither X A] (M : StandardMDP X A)
     (σ : FeasiblePolicy M) (x : X) :
     M.lifetimeValue σ x ≤ M.valueFunction x := by
-  rw [M.valueFunction_eq_bellmanFixedPointCB]
-  exact M.lifetimeValue_le_bellmanFixedPointCB σ x
+  have hbdd : BddAbove (Set.range fun s : FeasiblePolicy M ↦ M.lifetimeValue s x) :=
+    ⟨M.bellmanFixedPointCB x,
+      by rintro _ ⟨s, rfl⟩; exact M.lifetimeValue_le_bellmanFixedPointCB s x⟩
+  exact le_ciSup hbdd σ
 
 /-- Pointwise local optimality is equivalent to attaining the optimal value function $v^*(x)$ at
 some state $x \in \mathsf{X}$. -/
-theorem isPointwiseLocallyOptimal_iff_exists_eq_valueFunction [PolishSpace A]
+theorem isPointwiseLocallyOptimal_iff_exists_eq_valueFunction [SecondCountableTopologyEither X A]
     (M : StandardMDP X A) (σ : FeasiblePolicy M) :
     M.IsPointwiseLocallyOptimal σ ↔ ∃ x : X, M.lifetimeValue σ x = M.valueFunction x := by
   rw [isPointwiseLocallyOptimal_def]
   constructor
   · rintro ⟨x, hx⟩
-    obtain ⟨s_opt, hs_opt⟩ := M.exists_optimalPolicy
-    refine ⟨x, le_antisymm (M.lifetimeValue_le_valueFunction σ x) ?_⟩
-    rw [← (M.isOptimalPolicy_iff s_opt).mp hs_opt x]
-    exact hx s_opt
+    have : Nonempty (FeasiblePolicy M) := ⟨σ⟩
+    exact ⟨x, le_antisymm (M.lifetimeValue_le_valueFunction σ x) (ciSup_le hx)⟩
   · rintro ⟨x, hx⟩
     refine ⟨x, fun s ↦ ?_⟩
     rw [hx]
     exact M.lifetimeValue_le_valueFunction s x
 
 /-- On a nonempty state space, global optimality implies pointwise local optimality. -/
-theorem isPointwiseLocallyOptimal_of_isOptimalPolicy [PolishSpace A] [Nonempty X]
-    (M : StandardMDP X A) {σ : FeasiblePolicy M} (hσ : M.IsOptimalPolicy σ) :
+theorem isPointwiseLocallyOptimal_of_isOptimalPolicy [SecondCountableTopologyEither X A]
+    [Nonempty X] (M : StandardMDP X A) {σ : FeasiblePolicy M} (hσ : M.IsOptimalPolicy σ) :
     M.IsPointwiseLocallyOptimal σ := by
-  rw [M.isPointwiseLocallyOptimal_iff_exists_eq_valueFunction]
-  exact ⟨Classical.arbitrary X, (M.isOptimalPolicy_iff σ).mp hσ _⟩
+  refine ⟨Classical.arbitrary X, fun s ↦ ?_⟩
+  rw [(M.isOptimalPolicy_iff σ).mp hσ _]
+  exact M.lifetimeValue_le_valueFunction s _
 
 /-- Pointwise local optimality and distributional local optimality are equivalent for every
 feasible policy. -/
-theorem isPointwiseLocallyOptimal_iff_isDistLocallyOptimal [PolishSpace A]
+theorem isPointwiseLocallyOptimal_iff_isDistLocallyOptimal [SecondCountableTopologyEither X A]
     (M : StandardMDP X A) (σ : FeasiblePolicy M) :
     M.IsPointwiseLocallyOptimal σ ↔ M.IsDistLocallyOptimal σ := by
   constructor
@@ -218,7 +224,7 @@ theorem isPointwiseLocallyOptimal_iff_isDistLocallyOptimal [PolishSpace A]
 
 /-- If a feasible policy $\sigma$ matches the optimal value function in $\rho$-expectation for a
 finite measure $\rho$, then $v_\sigma = v^*$ holds $\rho$-almost everywhere. -/
-theorem lifetimeValue_ae_eq_valueFunction_of_integral_eq [PolishSpace A]
+theorem lifetimeValue_ae_eq_valueFunction_of_integral_eq [SecondCountableTopologyEither X A]
     (M : StandardMDP X A) (σ : FeasiblePolicy M) (ρ : Measure X) [IsFiniteMeasure ρ]
     (hint : ∫ x, M.lifetimeValue σ x ∂ρ = ∫ x, M.valueFunction x ∂ρ) :
     (M.lifetimeValue σ : X → ℝ) =ᵐ[ρ] M.valueFunction := by
@@ -532,7 +538,7 @@ theorem isIrreducibleCLM_iff_dual_pos {X : Type*} [MeasurableSpace X]
 theorem isPositiveCLM_markovOp {X : Type*} [MeasurableSpace X]
     (Q : Kernel X X) [IsMarkovKernel Q] :
     IsPositiveCLM (markovOp Q) :=
-  fun _ hf ↦ markovOp_nonneg Q hf
+  isPositiveCLM_iff.mpr fun _ hf ↦ markovOp_nonneg Q hf
 
 /-- Dual positive-cone characterization of strong irreducibility for a Markov transition kernel. -/
 theorem isStronglyIrreducible_iff_dual_pos {X : Type*} [MeasurableSpace X]
@@ -552,8 +558,8 @@ variable {X A : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 
 /-- If $P_\sigma$ is strongly irreducible, then pointwise local optimality of $\sigma$ implies
 global optimality of $\sigma$. -/
-theorem isOptimalPolicy_of_isPointwiseLocallyOptimal_of_isStronglyIrreducible [PolishSpace A]
-    (M : StandardMDP X A) {σ : FeasiblePolicy M}
+theorem isOptimalPolicy_of_isPointwiseLocallyOptimal_of_isStronglyIrreducible
+    [SecondCountableTopologyEither X A] (M : StandardMDP X A) {σ : FeasiblePolicy M}
     (hStrong : IsStronglyIrreducible (M.kernelPolicy σ))
     (hLoc : M.IsPointwiseLocallyOptimal σ) :
     M.IsOptimalPolicy σ := by
@@ -582,8 +588,8 @@ theorem isOptimalPolicy_of_isPointwiseLocallyOptimal_of_isStronglyIrreducible [P
 
 /-- If $P_\sigma$ is strongly irreducible, then distributional local optimality of $\sigma$
 implies global optimality of $\sigma$. -/
-theorem isOptimalPolicy_of_isDistLocallyOptimal_of_isStronglyIrreducible [PolishSpace A]
-    (M : StandardMDP X A) {σ : FeasiblePolicy M}
+theorem isOptimalPolicy_of_isDistLocallyOptimal_of_isStronglyIrreducible
+    [SecondCountableTopologyEither X A] (M : StandardMDP X A) {σ : FeasiblePolicy M}
     (hStrong : IsStronglyIrreducible (M.kernelPolicy σ))
     (hDist : M.IsDistLocallyOptimal σ) :
     M.IsOptimalPolicy σ :=
@@ -593,7 +599,7 @@ theorem isOptimalPolicy_of_isDistLocallyOptimal_of_isStronglyIrreducible [Polish
 /-- Under strong irreducibility of $P_\sigma$ on a nonempty state space, pointwise local
 optimality, distributional local optimality, and global optimality of $\sigma$ are pairwise
 equivalent. -/
-theorem strong_irreducible_local_global_equiv [PolishSpace A] [Nonempty X]
+theorem strong_irreducible_local_global_equiv [SecondCountableTopologyEither X A] [Nonempty X]
     (M : StandardMDP X A) {σ : FeasiblePolicy M}
     (hStrong : IsStronglyIrreducible (M.kernelPolicy σ)) :
     (M.IsPointwiseLocallyOptimal σ ↔ M.IsDistLocallyOptimal σ) ∧
@@ -620,8 +626,8 @@ variable {X A : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 
 /-- For a continuous feasible policy $\sigma$, the policy Bellman operator $T_\sigma$ maps
 $cb\mathsf{X}$ into $cb\mathsf{X}$. -/
-theorem policyOp_mapsTo_range_ofContinuous [SecondCountableTopology A] (M : StandardMDP X A)
-    {σ : FeasiblePolicy M} (hσ : Continuous (σ : X → A)) :
+theorem policyOp_mapsTo_range_ofContinuous [SecondCountableTopologyEither X A]
+    (M : StandardMDP X A) {σ : FeasiblePolicy M} (hσ : Continuous (σ : X → A)) :
     MapsTo (M.policyOp σ)
       (range (BoundedMeasurable.ofContinuous : (X →ᵇ ℝ) → BoundedMeasurable X))
       (range (BoundedMeasurable.ofContinuous : (X →ᵇ ℝ) → BoundedMeasurable X)) := by
@@ -651,8 +657,8 @@ theorem policyOp_mapsTo_range_ofContinuous [SecondCountableTopology A] (M : Stan
 
 /-- If $\sigma$ is a continuous feasible policy, then its lifetime value $v_\sigma$ lies in
 $cb\mathsf{X}$. -/
-theorem lifetimeValue_mem_range_ofContinuous [SecondCountableTopology A] (M : StandardMDP X A)
-    {σ : FeasiblePolicy M} (hσ : Continuous (σ : X → A)) :
+theorem lifetimeValue_mem_range_ofContinuous [SecondCountableTopologyEither X A]
+    (M : StandardMDP X A) {σ : FeasiblePolicy M} (hσ : Continuous (σ : X → A)) :
     M.lifetimeValue σ ∈
       range (BoundedMeasurable.ofContinuous : (X →ᵇ ℝ) → BoundedMeasurable X) := by
   have hiter_mem : ∀ n : ℕ, (M.policyOp σ)^[n] 0 ∈
@@ -671,7 +677,7 @@ theorem lifetimeValue_mem_range_ofContinuous [SecondCountableTopology A] (M : St
     (Filter.Eventually.of_forall hiter_mem)
 
 /-- If $\sigma$ is a continuous feasible policy, then $v_\sigma$ is continuous on $\mathsf{X}$. -/
-theorem continuous_lifetimeValue [SecondCountableTopology A] (M : StandardMDP X A)
+theorem continuous_lifetimeValue [SecondCountableTopologyEither X A] (M : StandardMDP X A)
     {σ : FeasiblePolicy M} (hσ : Continuous (σ : X → A)) :
     Continuous (M.lifetimeValue σ : X → ℝ) := by
   obtain ⟨v, hv⟩ := M.lifetimeValue_mem_range_ofContinuous hσ
@@ -682,7 +688,7 @@ theorem continuous_lifetimeValue [SecondCountableTopology A] (M : StandardMDP X 
   exact v.continuous
 
 /-- The optimal value function $v^*$ of a standard MDP is continuous on $\mathsf{X}$. -/
-theorem continuous_valueFunction [PolishSpace A] (M : StandardMDP X A) :
+theorem continuous_valueFunction [SecondCountableTopologyEither X A] (M : StandardMDP X A) :
     Continuous M.valueFunction := by
   have heq : M.valueFunction = M.bellmanFixedPointCB :=
     funext M.valueFunction_eq_bellmanFixedPointCB
@@ -691,8 +697,8 @@ theorem continuous_valueFunction [PolishSpace A] (M : StandardMDP X A) :
 
 /-- If $\sigma$ is a continuous feasible policy satisfying $v_\sigma(x) = v^*(x)$ and $y$ is
 $P_\sigma$-reachable from $x$, then $v_\sigma(y) = v^*(y)$. -/
-theorem lifetimeValue_eq_valueFunction_of_isReachable [PolishSpace A] (M : StandardMDP X A)
-    {σ : FeasiblePolicy M} (hσ : Continuous (σ : X → A)) {x y : X}
+theorem lifetimeValue_eq_valueFunction_of_isReachable [SecondCountableTopologyEither X A]
+    (M : StandardMDP X A) {σ : FeasiblePolicy M} (hσ : Continuous (σ : X → A)) {x y : X}
     (hx : M.lifetimeValue σ x = M.valueFunction x)
     (hreach : IsReachable (M.kernelPolicy σ) x y) :
     M.lifetimeValue σ y = M.valueFunction y := by
@@ -721,6 +727,7 @@ theorem lifetimeValue_eq_valueFunction_of_isReachable [PolishSpace A] (M : Stand
     Filter.Eventually.of_forall fun z ↦ by
       rw [hh_eq z]
       exact sub_nonneg.mpr (M.lifetimeValue_le_valueFunction σ z)
+  have : IsMarkovKernel (M.kernelPolicy σ ^ n) := isMarkovKernel_pow (M.kernelPolicy σ) n
   have hint_pos : 0 < ∫ x', h x' ∂((M.kernelPolicy σ ^ n) x) :=
     (MeasureTheory.integral_pos_iff_support_of_nonneg_ae hh_nonneg
       (h.integrable ((M.kernelPolicy σ ^ n) x))).mpr hsupp_pos
@@ -732,8 +739,8 @@ theorem lifetimeValue_eq_valueFunction_of_isReachable [PolishSpace A] (M : Stand
 
 /-- If $P_\sigma$ is open set irreducible and $\sigma$ is continuous, then pointwise local
 optimality implies global optimality of $\sigma$. -/
-theorem isOptimalPolicy_of_isPointwiseLocallyOptimal_of_isOpenSetIrreducible [PolishSpace A]
-    (M : StandardMDP X A) {σ : FeasiblePolicy M}
+theorem isOptimalPolicy_of_isPointwiseLocallyOptimal_of_isOpenSetIrreducible
+    [SecondCountableTopologyEither X A] (M : StandardMDP X A) {σ : FeasiblePolicy M}
     (hOpen : IsOpenSetIrreducible (M.kernelPolicy σ)) (hσ : Continuous (σ : X → A))
     (hLoc : M.IsPointwiseLocallyOptimal σ) :
     M.IsOptimalPolicy σ := by
@@ -745,8 +752,8 @@ theorem isOptimalPolicy_of_isPointwiseLocallyOptimal_of_isOpenSetIrreducible [Po
 
 /-- If $P_\sigma$ is open set irreducible and $\sigma$ is continuous, then distributional local
 optimality implies global optimality of $\sigma$. -/
-theorem isOptimalPolicy_of_isDistLocallyOptimal_of_isOpenSetIrreducible [PolishSpace A]
-    (M : StandardMDP X A) {σ : FeasiblePolicy M}
+theorem isOptimalPolicy_of_isDistLocallyOptimal_of_isOpenSetIrreducible
+    [SecondCountableTopologyEither X A] (M : StandardMDP X A) {σ : FeasiblePolicy M}
     (hOpen : IsOpenSetIrreducible (M.kernelPolicy σ)) (hσ : Continuous (σ : X → A))
     (hDist : M.IsDistLocallyOptimal σ) :
     M.IsOptimalPolicy σ :=
@@ -756,7 +763,7 @@ theorem isOptimalPolicy_of_isDistLocallyOptimal_of_isOpenSetIrreducible [PolishS
 /-- Under open set irreducibility of $P_\sigma$ and continuity of $\sigma$ on a nonempty state
 space, pointwise local optimality, distributional local optimality, and global optimality of
 $\sigma$ are pairwise equivalent. -/
-theorem openSet_irreducible_local_global_equiv [PolishSpace A] [Nonempty X]
+theorem openSet_irreducible_local_global_equiv [SecondCountableTopologyEither X A] [Nonempty X]
     (M : StandardMDP X A) {σ : FeasiblePolicy M}
     (hOpen : IsOpenSetIrreducible (M.kernelPolicy σ)) (hσ : Continuous (σ : X → A)) :
     (M.IsPointwiseLocallyOptimal σ ↔ M.IsDistLocallyOptimal σ) ∧
@@ -831,8 +838,8 @@ variable {X A : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 
 /-- If $P_\sigma$ is weakly irreducible and $\sigma$ is continuous, then pointwise local
 optimality implies global optimality of $\sigma$. -/
-theorem isOptimalPolicy_of_isPointwiseLocallyOptimal_of_isWeaklyIrreducible [PolishSpace A]
-    (M : StandardMDP X A) {σ : FeasiblePolicy M}
+theorem isOptimalPolicy_of_isPointwiseLocallyOptimal_of_isWeaklyIrreducible
+    [SecondCountableTopologyEither X A] (M : StandardMDP X A) {σ : FeasiblePolicy M}
     (hWeak : IsWeaklyIrreducible (M.kernelPolicy σ)) (hσ : Continuous (σ : X → A))
     (hLoc : M.IsPointwiseLocallyOptimal σ) :
     M.IsOptimalPolicy σ :=
@@ -841,8 +848,8 @@ theorem isOptimalPolicy_of_isPointwiseLocallyOptimal_of_isWeaklyIrreducible [Pol
 
 /-- If $P_\sigma$ is weakly irreducible and $\sigma$ is continuous, then distributional local
 optimality implies global optimality of $\sigma$. -/
-theorem isOptimalPolicy_of_isDistLocallyOptimal_of_isWeaklyIrreducible [PolishSpace A]
-    (M : StandardMDP X A) {σ : FeasiblePolicy M}
+theorem isOptimalPolicy_of_isDistLocallyOptimal_of_isWeaklyIrreducible
+    [SecondCountableTopologyEither X A] (M : StandardMDP X A) {σ : FeasiblePolicy M}
     (hWeak : IsWeaklyIrreducible (M.kernelPolicy σ)) (hσ : Continuous (σ : X → A))
     (hDist : M.IsDistLocallyOptimal σ) :
     M.IsOptimalPolicy σ :=
@@ -852,7 +859,7 @@ theorem isOptimalPolicy_of_isDistLocallyOptimal_of_isWeaklyIrreducible [PolishSp
 /-- Under weak irreducibility of $P_\sigma$ and continuity of $\sigma$ on a nonempty state space,
 pointwise local optimality, distributional local optimality, and global optimality of $\sigma$
 are pairwise equivalent. -/
-theorem weak_irreducible_local_global_equiv [PolishSpace A] [Nonempty X]
+theorem weak_irreducible_local_global_equiv [SecondCountableTopologyEither X A] [Nonempty X]
     (M : StandardMDP X A) {σ : FeasiblePolicy M}
     (hWeak : IsWeaklyIrreducible (M.kernelPolicy σ)) (hσ : Continuous (σ : X → A)) :
     (M.IsPointwiseLocallyOptimal σ ↔ M.IsDistLocallyOptimal σ) ∧

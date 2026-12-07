@@ -66,7 +66,7 @@ Section 4.1 of Noschese and Reichel, *Communication in Multiplex Transportation 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_05575
 
@@ -85,7 +85,7 @@ noncomputable def perronCond (A : Matrix ι ι ℝ) : ℝ :=
 
 /-- Definitional unfolding of `perronCond`. -/
 theorem perronCond_def (A : Matrix ι ι ℝ) :
-    perronCond A = 1 / (Matrix.perronVec Aᵀ ⬝ᵥ Matrix.perronVec A) := rfl
+    perronCond A = 1 / (Matrix.perronVec Aᵀ ⬝ᵥ Matrix.perronVec A) := by rfl
 
 /-- For an irreducible real matrix on a nonempty finite index type, `0 < perronCond A`. -/
 theorem perronCond_pos [Nonempty ι] {A : Matrix ι ι ℝ} (hA : A.IsIrreducible) :
@@ -160,7 +160,7 @@ theorem structPerronCond_def (A : Matrix ι ι ℝ) (S : Set (ι × ι)) [Decida
     structPerronCond A S =
       (open scoped Matrix.Norms.Frobenius in
         ‖Matrix.sparsityProj S (Matrix.wilkinsonMatrix A)‖) /
-        (Matrix.perronVec Aᵀ ⬝ᵥ Matrix.perronVec A) := rfl
+        (Matrix.perronVec Aᵀ ⬝ᵥ Matrix.perronVec A) := by rfl
 
 /-- Nonnegativity of the structured Perron-root condition number. -/
 theorem structPerronCond_nonneg (A : Matrix ι ι ℝ) (S : Set (ι × ι)) [DecidablePred (· ∈ S)] :

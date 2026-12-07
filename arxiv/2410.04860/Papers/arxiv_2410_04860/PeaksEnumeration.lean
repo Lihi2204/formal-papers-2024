@@ -22,7 +22,7 @@ import Mathlib.Data.Nat.Choose.Sum
 # Enumeration According to Peaks and Anderson–Chen–Tarasca Formula
 
 This module formalizes the Anderson–Chen–Tarasca formula and permutation-peak count from
-Section 3 of `arXiv:2410.04860v2` (with Bukata et al.'s generating function formalized in
+Section 3 of `arXiv:2410.04860v1` (with Bukata et al.'s generating function formalized in
 `PeaksGenFun.lean`):
 1. Two-row hook-length formula `standardCount_twoRow_mul` and `cast_standardCount_twoRow` for
    `twoRow r s hsr` via `TauCeti.standardCount_mul_prod_hookLength`.
@@ -33,18 +33,18 @@ Section 3 of `arXiv:2410.04860v2` (with Bukata et al.'s generating function form
 3. Elementary partial-fraction, symmetry, and differential-operator proof of the closed sum
    `actSum b k = svSYTCount b k`, Anderson–Chen–Tarasca formula `actFormula_eq` (eq. (320)),
    repaired permutation-peak enumeration `card_innerPeaks_321_eq_actSum`, and counterexamples to
-   the index slips in Corollary `\label{321PeaksCor}` (`arXiv:2410.04860v2`).
+   the index slips in Corollary `\label{321PeaksCor}` (`arXiv:2410.04860v1`).
 
 All declarations are proved under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v2`,
+Anchored to `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v1`,
 Section 3, lines 316–335).
 
 ## Formalization Notes
 
-In `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v2`), lines
+In `Paper__Clean_for_ArXiv_.tex` (`arXiv:2410.04860v1`), lines
 324–328 define $a_{n,k}^{\mathrm{pk}}(321)$ as the number of
 $321$-avoiding permutations of $[n]$ ($n = 2b + k$) with $k$ inner peaks and state that
 $a_{n,k}^{\mathrm{pk}}(321)$ equals the sum `actSum b k` counting $\mathrm{SYT}^{+k}(2 \times b)$.
@@ -602,7 +602,7 @@ end LagrangeCount
 section ACTFormula
 
 /-- The Anderson–Chen–Tarasca closed-form sum counting `#SYT^{+k}(2 × b)` (eqs. (320) and (327)
-of `arXiv:2410.04860v2`). -/
+of `arXiv:2410.04860v1`). -/
 noncomputable def actSum (b k : ℕ) : ℚ :=
   ∑ c ∈ Finset.range (k / 2 + 1),
     (((k - 2 * c + 1 : ℕ) : ℚ) ^ 2 /

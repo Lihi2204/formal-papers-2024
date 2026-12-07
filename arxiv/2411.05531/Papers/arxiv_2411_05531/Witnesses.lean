@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chenghong Bian, Kaitao Meng, Huihui Wu,
    Yumeng Zhang, Deniz Gunduz, "CRC-Assisted Channel Codes for Integrated Passive Sensing and
-   Communications", arXiv:2411.05531 (v1), https://arxiv.org/abs/2411.05531v1. Public domain
+   Communications", arXiv:2411.05531 (v2), https://arxiv.org/abs/2411.05531v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -40,7 +40,7 @@ Constructs concrete, non-degenerate finite product probability spaces establishi
 
 ## Source correspondence
 
-* Appendix A (`sec:APPA`, `main.tex:1094-1100`, `main.tex:1146-1147`), `arXiv:2411.05531v1`.
+* Appendix A (`sec:APPA`, `main.tex:1094-1100`, `main.tex:1146-1147`), `arXiv:2411.05531v2`.
 -/
 
 public section

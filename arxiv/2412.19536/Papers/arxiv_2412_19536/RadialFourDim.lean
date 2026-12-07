@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmitry Bryukhov, "Potential Vector Fields
    in $\mathbb R^3$ and $\alpha$-Meridional Mappings of the Second Kind $(\alpha \in \mathbb R)$",
-   arXiv:2412.19536, https://arxiv.org/abs/2412.19536. Original paper copyright (c) 2024 the
+   arXiv:2412.19536v2, https://arxiv.org/abs/2412.19536. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -69,7 +69,7 @@ axioms.
   $\{x \in \mathbb{R}^4 \mid x_1, x_2, x_3 > 0\}$.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Laplacian Matrix Set
@@ -118,23 +118,26 @@ theorem isGradient4PathlineOn_univ_iff_isIntegralCurve (h : Vec4 → ℝ) (γ : 
     IsGradient4PathlineOn h γ univ ↔ IsIntegralCurve γ (fun _ x ↦ gradient h x) :=
   ⟨fun hγ t ↦ hγ t (mem_univ t), fun hγ t _ ↦ hγ t⟩
 
-/-- On any domain $\Lambda \subset \mathbb{R}^4$ where $\vec{V} = \nabla h$, the set of zeros of
-$\vec{V}$ in $\Lambda$ coincides with the critical set $\{x \in \Lambda \mid Dh(x) = 0\}$. -/
+/-- On any domain $\Lambda \subset \mathbb{R}^4$ where $h$ is differentiable and
+$\vec{V} = \nabla h$, the set of zeros of $\vec{V}$ in $\Lambda$ coincides with the critical set
+$\{x \in \Lambda \mid \mathrm{DifferentiableAt}\,\mathbb{R}\,h\,x \land Dh(x) = 0\}$. -/
 theorem zeroSet_eq_criticalSet_of_eq_gradient {V : Vec4 → Vec4} {h : Vec4 → ℝ} {Λ : Set Vec4}
-    (hV : ∀ x ∈ Λ, V x = gradient h x) :
-    {x ∈ Λ | V x = 0} = {x ∈ Λ | fderiv ℝ h x = 0} := by
+    (hh : ∀ x ∈ Λ, DifferentiableAt ℝ h x) (hV : ∀ x ∈ Λ, V x = gradient h x) :
+    {x ∈ Λ | V x = 0} = {x ∈ Λ | DifferentiableAt ℝ h x ∧ fderiv ℝ h x = 0} := by
   ext x
   refine and_congr_right fun hx ↦ ?_
   rw [hV x hx, TauCeti.gradient_eq_zero_iff]
+  exact ⟨fun hf ↦ ⟨hh x hx, hf⟩, fun ⟨_, hf⟩ ↦ hf⟩
 
-/-- On any domain $\Lambda \subset \mathbb{R}^4$ where $\vec{V} = \nabla h$, the zeros of
-$\vec{V}$ in $\Lambda$ coincide with `criticalSetOn h Λ`. -/
+/-- On any domain $\Lambda \subset \mathbb{R}^4$ where $h$ is differentiable and
+$\vec{V} = \nabla h$, the zeros of $\vec{V}$ in $\Lambda$ coincide with `criticalSetOn h Λ`. -/
 theorem zeroSet_eq_criticalSetOn_of_eq_gradient {V : Vec4 → Vec4} {h : Vec4 → ℝ} {Λ : Set Vec4}
-    (hV : ∀ x ∈ Λ, V x = gradient h x) :
+    (hh : ∀ x ∈ Λ, DifferentiableAt ℝ h x) (hV : ∀ x ∈ Λ, V x = gradient h x) :
     {x ∈ Λ | V x = 0} = criticalSetOn h Λ := by
   ext x
   refine and_congr_right fun hx ↦ ?_
   rw [hV x hx]
+  exact ⟨fun hg ↦ ⟨hh x hx, hg⟩, fun ⟨_, hg⟩ ↦ hg⟩
 
 /-! ### 2. 4D Axial-Hyperbolic Systems, $(A_4^\alpha)$ System, and Poincaré Potential -/
 
@@ -185,6 +188,15 @@ def IsAxialHyperbolicPotential4On (α : ℝ) (h : Vec4 → ℝ) (Ω : Set Vec4) 
     (x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2) * (Δ h) x -
       α * (x 1 * partialDeriv 1 h x + x 2 * partialDeriv 2 h x + x 3 * partialDeriv 3 h x) = 0
 
+/-- Unfolding lemma for `IsAxialHyperbolicPotential4On`. -/
+theorem isAxialHyperbolicPotential4On_def (α : ℝ) (h : Vec4 → ℝ) (Ω : Set Vec4) :
+    IsAxialHyperbolicPotential4On α h Ω ↔
+      ∀ x ∈ Ω,
+        (x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2) * (Δ h) x -
+          α * (x 1 * partialDeriv 1 h x + x 2 * partialDeriv 2 h x +
+            x 3 * partialDeriv 3 h x) = 0 :=
+  by exact Iff.rfl
+
 /-- Four-dimensional axially symmetric generalized Cauchy–Riemann system (`eq:A_4^alpha-system`)
 for $u = (V_0, -V_1, -V_2, -V_3)$. -/
 def IsAxialCRQuadrupleOn (α : ℝ) (u : Vec4 → Vec4) (Ω : Set Vec4) : Prop :=
@@ -200,21 +212,37 @@ def IsAxialCRQuadrupleOn (α : ℝ) (u : Vec4 → Vec4) (Ω : Set Vec4) : Prop :
     partialDeriv 3 (fun y ↦ u y 1) x = partialDeriv 1 (fun y ↦ u y 3) x ∧
     partialDeriv 3 (fun y ↦ u y 2) x = partialDeriv 2 (fun y ↦ u y 3) x
 
+/-- Unfolding lemma for `IsAxialCRQuadrupleOn`. -/
+theorem isAxialCRQuadrupleOn_def (α : ℝ) (u : Vec4 → Vec4) (Ω : Set Vec4) :
+    IsAxialCRQuadrupleOn α u Ω ↔
+      ∀ x ∈ Ω,
+        (x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2) * (partialDeriv 0 (fun y ↦ u y 0) x -
+            partialDeriv 1 (fun y ↦ u y 1) x - partialDeriv 2 (fun y ↦ u y 2) x -
+            partialDeriv 3 (fun y ↦ u y 3) x) +
+          α * (x 1 * u x 1 + x 2 * u x 2 + x 3 * u x 3) = 0 ∧
+        partialDeriv 1 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 1) x ∧
+        partialDeriv 2 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 2) x ∧
+        partialDeriv 3 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 3) x ∧
+        partialDeriv 2 (fun y ↦ u y 1) x = partialDeriv 1 (fun y ↦ u y 2) x ∧
+        partialDeriv 3 (fun y ↦ u y 1) x = partialDeriv 1 (fun y ↦ u y 3) x ∧
+        partialDeriv 3 (fun y ↦ u y 2) x = partialDeriv 2 (fun y ↦ u y 3) x :=
+  by exact Iff.rfl
+
 /-- Conjugate 4D vector field $\overline{u} = (u_0, -u_1, -u_2, -u_3)$. -/
 def conjField4 (V : Vec4 → Vec4) (x : Vec4) : Vec4 := vec4 (V x 0) (-V x 1) (-V x 2) (-V x 3)
 
 /-- Zeroth component of `conjField4`. -/
 @[simp, grind =] theorem conjField4_apply_zero (V : Vec4 → Vec4) (x : Vec4) :
-    conjField4 V x 0 = V x 0 := rfl
+    conjField4 V x 0 = V x 0 := by rfl
 /-- First component of `conjField4`. -/
 @[simp, grind =] theorem conjField4_apply_one (V : Vec4 → Vec4) (x : Vec4) :
-    conjField4 V x 1 = -V x 1 := rfl
+    conjField4 V x 1 = -V x 1 := by rfl
 /-- Second component of `conjField4`. -/
 @[simp, grind =] theorem conjField4_apply_two (V : Vec4 → Vec4) (x : Vec4) :
-    conjField4 V x 2 = -V x 2 := rfl
+    conjField4 V x 2 = -V x 2 := by rfl
 /-- Third component of `conjField4`. -/
 @[simp, grind =] theorem conjField4_apply_three (V : Vec4 → Vec4) (x : Vec4) :
-    conjField4 V x 3 = -V x 3 := rfl
+    conjField4 V x 3 = -V x 3 := by rfl
 /-- Involution property `conjField4 (conjField4 V) = V`. -/
 @[simp, grind =] theorem conjField4_conjField4 (V : Vec4 → Vec4) :
     conjField4 (conjField4 V) = V := by funext x; ext <;> simp
@@ -343,9 +371,27 @@ def IsWeightedPotentialField4On (ϕ : Vec4 → ℝ) (V : Vec4 → Vec4) (Ω : Se
     partialDeriv 3 (fun y ↦ V y 1) x = partialDeriv 1 (fun y ↦ V y 3) x ∧
     partialDeriv 3 (fun y ↦ V y 2) x = partialDeriv 2 (fun y ↦ V y 3) x
 
+/-- Unfolding lemma for `IsWeightedPotentialField4On`. -/
+theorem isWeightedPotentialField4On_def (ϕ : Vec4 → ℝ) (V : Vec4 → Vec4) (Ω : Set Vec4) :
+    IsWeightedPotentialField4On ϕ V Ω ↔
+      ∀ x ∈ Ω,
+        div4 (fun y ↦ ϕ y • V y) x = 0 ∧
+        partialDeriv 1 (fun y ↦ V y 0) x = partialDeriv 0 (fun y ↦ V y 1) x ∧
+        partialDeriv 2 (fun y ↦ V y 0) x = partialDeriv 0 (fun y ↦ V y 2) x ∧
+        partialDeriv 3 (fun y ↦ V y 0) x = partialDeriv 0 (fun y ↦ V y 3) x ∧
+        partialDeriv 2 (fun y ↦ V y 1) x = partialDeriv 1 (fun y ↦ V y 2) x ∧
+        partialDeriv 3 (fun y ↦ V y 1) x = partialDeriv 1 (fun y ↦ V y 3) x ∧
+        partialDeriv 3 (fun y ↦ V y 2) x = partialDeriv 2 (fun y ↦ V y 3) x :=
+  by exact Iff.rfl
+
 /-- Four-dimensional continuity equation $\mathrm{div}(\phi \nabla h) = 0$ on $\Omega$. -/
 def IsContinuityPotential4On (ϕ h : Vec4 → ℝ) (Ω : Set Vec4) : Prop :=
   ∀ x ∈ Ω, div4 (fun y ↦ ϕ y • gradient h y) x = 0
+
+/-- Unfolding lemma for `IsContinuityPotential4On`. -/
+theorem isContinuityPotential4On_def (ϕ h : Vec4 → ℝ) (Ω : Set Vec4) :
+    IsContinuityPotential4On ϕ h Ω ↔ ∀ x ∈ Ω, div4 (fun y ↦ ϕ y • gradient h y) x = 0 :=
+  by exact Iff.rfl
 
 /-- Expanded 4D continuity equation $\phi \Delta h + \nabla \phi \cdot \nabla h = 0$ on $\Omega$.
 -/
@@ -354,11 +400,19 @@ def IsExpandedContinuityPotential4On (ϕ h : Vec4 → ℝ) (Ω : Set Vec4) : Pro
     partialDeriv 1 ϕ x * partialDeriv 1 h x + partialDeriv 2 ϕ x * partialDeriv 2 h x +
     partialDeriv 3 ϕ x * partialDeriv 3 h x = 0
 
+/-- Unfolding lemma for `IsExpandedContinuityPotential4On`. -/
+theorem isExpandedContinuityPotential4On_def (ϕ h : Vec4 → ℝ) (Ω : Set Vec4) :
+    IsExpandedContinuityPotential4On ϕ h Ω ↔
+      ∀ x ∈ Ω, ϕ x * (Δ h) x + partialDeriv 0 ϕ x * partialDeriv 0 h x +
+        partialDeriv 1 ϕ x * partialDeriv 1 h x + partialDeriv 2 ϕ x * partialDeriv 2 h x +
+        partialDeriv 3 ϕ x * partialDeriv 3 h x = 0 :=
+  by exact Iff.rfl
+
 /-- Four-dimensional specialization of `IsJacobiMultiplierOn` in terms of `div4`. -/
 theorem isJacobiMultiplierOn_vec4_iff (ϕ : Vec4 → ℝ) (V : Vec4 → Vec4) (Ω : Set Vec4) :
     IsJacobiMultiplierOn ϕ V Ω ↔
       ContDiffOn ℝ 1 ϕ Ω ∧ (∀ x ∈ Ω, 0 < ϕ x) ∧ ∀ x ∈ Ω, div4 (fun y ↦ ϕ y • V y) x = 0 :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Four-dimensional $\phi$-invariant density equivalence for negative-gradient systems
 $\vec V = -\nabla \hslash$ (`Bryukhov-arXiv-15Sep26-3D.tex` lines 2152–2157): for a positive $C^1$
@@ -406,6 +460,9 @@ theorem isJacobiMultiplierOn_neg_gradient4_iff {ϕ ℏ : Vec4 → ℝ} {Ω : Set
 /-- Four-dimensional cylindrical mass density $\phi(\rho) = \rho^{-\alpha}$ with
 $\rho = \sqrt{x_1^2 + x_2^2 + x_3^2}$. -/
 def cylDensity4 (α : ℝ) (x : Vec4) : ℝ := cylRho4 x ^ (-α)
+
+/-- Unfolding lemma for `cylDensity4`. -/
+theorem cylDensity4_def (α : ℝ) (x : Vec4) : cylDensity4 α x = cylRho4 x ^ (-α) := by rfl
 
 private lemma contDiffAt_cylRho4_of_pos {x : Vec4} (hx : 0 < cylRho4 x) :
     ContDiffAt ℝ 2 cylRho4 x := by
@@ -596,6 +653,20 @@ def IsMonogenicQuadrupleOn (u : Vec4 → Vec4) (Ω : Set Vec4) : Prop :=
     partialDeriv 2 (fun y ↦ u y 1) x = partialDeriv 1 (fun y ↦ u y 2) x ∧
     partialDeriv 3 (fun y ↦ u y 1) x = partialDeriv 1 (fun y ↦ u y 3) x ∧
     partialDeriv 3 (fun y ↦ u y 2) x = partialDeriv 2 (fun y ↦ u y 3) x
+
+/-- Unfolding lemma for `IsMonogenicQuadrupleOn`. -/
+theorem isMonogenicQuadrupleOn_def (u : Vec4 → Vec4) (Ω : Set Vec4) :
+    IsMonogenicQuadrupleOn u Ω ↔
+      ∀ x ∈ Ω,
+        partialDeriv 0 (fun y ↦ u y 0) x - partialDeriv 1 (fun y ↦ u y 1) x -
+            partialDeriv 2 (fun y ↦ u y 2) x - partialDeriv 3 (fun y ↦ u y 3) x = 0 ∧
+        partialDeriv 1 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 1) x ∧
+        partialDeriv 2 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 2) x ∧
+        partialDeriv 3 (fun y ↦ u y 0) x = -partialDeriv 0 (fun y ↦ u y 3) x ∧
+        partialDeriv 2 (fun y ↦ u y 1) x = partialDeriv 1 (fun y ↦ u y 2) x ∧
+        partialDeriv 3 (fun y ↦ u y 1) x = partialDeriv 1 (fun y ↦ u y 3) x ∧
+        partialDeriv 3 (fun y ↦ u y 2) x = partialDeriv 2 (fun y ↦ u y 3) x := by
+  exact Iff.rfl
 
 /-- Equivalence between the 4D Riesz system `IsRieszField4On V Ω` and the 4D monogenic system
 `(R)` `IsMonogenicQuadrupleOn (conjField4 V) Ω`. -/
@@ -856,7 +927,7 @@ def IsAxialHyperbolicHarmonicPotential4 (α : ℝ) (h : Vec4 → ℝ) (Λ : Set 
 theorem isAxialHyperbolicHarmonicPotential4_def (α : ℝ) (h : Vec4 → ℝ) (Λ : Set Vec4) :
     IsAxialHyperbolicHarmonicPotential4 α h Λ ↔
       0 < α ∧ IsOpen Λ ∧ IsSimplyConnected Λ ∧ (∀ x ∈ Λ, 0 < cylRho4 x) ∧
-        ContDiffOn ℝ 2 h Λ ∧ IsAxialHyperbolicPotential4On α h Λ := Iff.rfl
+        ContDiffOn ℝ 2 h Λ ∧ IsAxialHyperbolicPotential4On α h Λ := by exact Iff.rfl
 
 /-- On a simply connected open domain $\Lambda \subset \{\rho_4 > 0\}$ with $\alpha > 0$ and
 $h \in C^2(\Lambda)$, `IsAxialHyperbolicHarmonicPotential4 α h Λ` is equivalent to

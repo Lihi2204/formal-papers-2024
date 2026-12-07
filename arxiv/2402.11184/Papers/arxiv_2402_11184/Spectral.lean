@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Owe Axelsson, Dovod Khojasteh Slakuyeh, "A
    modified version of the PRESB preconditioner for a class of non-Hermitian complex systems of
-   linear equations", arXiv:2402.11184 (v1), https://arxiv.org/abs/2402.11184v1. Public domain
+   linear equations", arXiv:2402.11184 (v2), https://arxiv.org/abs/2402.11184v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -18,7 +18,7 @@ public import Papers.arxiv_2402_11184.Defs
 
 Formalization of the spectral characterization, Cartesian Hermitian/skew-Hermitian splitting,
 and Euclidean condition-number bound for the modified PRESB (MPRESB) preconditioner `R` from
-Section 2 of Axelsson and Salkuyeh (`arXiv:2402.11184v1`).
+Section 2 of Axelsson and Salkuyeh (`arXiv:2402.11184v2`).
 
 ## Main declarations
 

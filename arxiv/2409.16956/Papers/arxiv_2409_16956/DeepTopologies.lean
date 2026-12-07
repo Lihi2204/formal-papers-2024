@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Fiaschi, Marco Cococcioni,
    "Informed deep hierarchical classification: a non-standard analysis inspired approach",
-   arXiv:2409.16956 (v1), https://arxiv.org/abs/2409.16956v1. Original paper copyright (c) 2024
+   arXiv:2409.16956 (v2), https://arxiv.org/abs/2409.16956v2. Original paper copyright (c) 2024
    Lorenzo Fiaschi, Marco Cococcioni ("IEEE is credited as copyright holder of the present
    version of the manuscript"), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -32,7 +32,7 @@ advantage skip-connection architecture of Section 5.1 (`Fig. 11`), coordinatewis
 differentiability, and callback-free finite-step hierarchical descent for arbitrarily deep
 scaled-orthogonal active-ReLU LH-DNNs in Fiaschi and
 Cococcioni, *"Informed deep hierarchical classification: a non-standard analysis inspired
-approach"* (`arXiv:2409.16956v1`), under standard Lean axioms:
+approach"* (`arXiv:2409.16956v2`), under standard Lean axioms:
 
 1. **Detached forward-projection blocks (`Fig. 4-6`, `main.tex:709-720, 762-771, 797-802`) and
    advantage skip-connection logits (`Fig. 11`, `main.tex:882-891`)**: `detachedForwardProj`,
@@ -51,7 +51,7 @@ approach"* (`arXiv:2409.16956v1`), under standard Lean axioms:
 
 ## Source correspondence
 
-Anchored to `{main,supplementary}.tex` (`arXiv:2409.16956v1`):
+Anchored to `{main,supplementary}.tex` (`arXiv:2409.16956v2`):
 `\label{fig:2obj_1layer}`, `\label{fig:hdnn_advantage}` (`main.tex:882-891`), and
 `supplementary.tex:45-153`.
 -/

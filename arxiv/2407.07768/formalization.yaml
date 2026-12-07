@@ -26,6 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2407.07768"
     source_category: "arxiv"
     arxiv: "2407.07768"
+    arxiv_version: "v1"
     submitted_date: "2024-07-10"
     doi: "10.1016/bs.aams.2024.03.002"
     venue: "Advances in Applied Mechanics, volume 58, chapter 1, 2024"

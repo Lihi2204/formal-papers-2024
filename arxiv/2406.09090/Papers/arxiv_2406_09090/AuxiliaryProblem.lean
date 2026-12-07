@@ -24,7 +24,7 @@ representations, continuity of the Neumann endpoint trace (Proposition 2.5), max
 and set-coercivity of the Dirichlet-to-Neumann operator $\theta$ (Proposition 2.6, Remark 2.7),
 and existence and uniqueness for $[\mathcal{P}_\gamma(h)]$ (Theorem 2.8, Remark 2.9) from
 Section 2 of Petru Jebelean, *Potential systems with singular $\phi$-Laplacian*,
-`arXiv:2406.09090v1` (`main.tex`, lines 246–479). All declarations
+`arXiv:2406.09090v2` (`main.tex`, lines 246–479). All declarations
 are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

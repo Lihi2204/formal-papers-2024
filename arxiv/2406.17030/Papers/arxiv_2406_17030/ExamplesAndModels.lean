@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gary Shiu, Flavio Tonioni, Hung V. Tran,
-   "Analytic bounds on late-time axion-scalar cosmologies", arXiv:2406.17030 (v1),
+   "Analytic bounds on late-time axion-scalar cosmologies", arXiv:2406.17030 (v2),
    https://arxiv.org/abs/2406.17030. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,7 @@ import Mathlib.Tactic.FinCases
 
 Formalizes the geometric hyperplane-truncation invariance, TikZ parameter-space witnesses,
 axion-potential suppression bound, cosmological examples, and string-theoretic coupling
-derivations from Shiu–Tonioni–Tran (`arXiv:2406.17030v1`), all verified under standard Lean
+derivations from Shiu–Tonioni–Tran (`arXiv:2406.17030v2`), all verified under standard Lean
 axioms.
 
 ## Main declarations
@@ -75,7 +75,7 @@ axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2406.17030v1`):
+* `main.tex` (`arXiv:2406.17030v2`):
   Sections 2.1–2.2, 2.4, 3.1–3.3, Remark 3, and Appendices A–B.
 
 ## Formalization Notes

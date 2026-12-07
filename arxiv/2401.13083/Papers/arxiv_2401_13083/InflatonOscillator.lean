@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leia Barrowes, Fred C. Adams, Anthony M.
    Bloch, John T. Giblin,, Scott Watson, "Generalized Models for Inflationary Preheating:
-   Oscillations and Symmetries", arXiv:2401.13083 (v1), https://arxiv.org/abs/2401.13083, DOI:
+   Oscillations and Symmetries", arXiv:2401.13083 (v3), https://arxiv.org/abs/2401.13083, DOI:
    https://doi.org/10.1103/PhysRevD.110.123511. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -31,7 +31,7 @@ import TauCeti.Analysis.SpecialFunctions.EllipticIntegral.Gauss
 # Nonlinear Inflaton Oscillations in Quartic and Mixed Potentials
 
 Formalizes the background inflaton oscillator theory from Barrowes–Adams–Bloch–Giblin–Watson
-(`arXiv:2401.13083v1`): scaling reduction (`φ'' + m² φ + λ φ³ = 0` and `m = 0`), conserved
+(`arXiv:2401.13083v3`): scaling reduction (`φ'' + m² φ + λ φ³ = 0` and `m = 0`), conserved
 energy and invariant strip, exact Jacobi solution `cn(√(1 + μ²) t, k)` with
 `ODE_solution_unique_univ` uniqueness, period, midpoint symmetry, AGM enclosure
 `0.84720 < ω̃ < 0.84723`, quadrature substitution, leading-order Padé frequency, variational

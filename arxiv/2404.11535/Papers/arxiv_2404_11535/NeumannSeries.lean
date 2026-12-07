@@ -1,19 +1,9 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, Lejla
-   Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535,
-   https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jay Jorgenson, Anders Karlsson, and Lejla
-Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v1),
+Smajlović, "Constructing heat kernels on infinite graphs", arXiv:2404.11535 (v2),
 https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
@@ -31,7 +21,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.UniformOn
 /-!
 # Convergence and Convolution Interchange for the Alternating Neumann Series
 
-This module proves Lemma 3 (`\label{lem:convergence of the series}`) of `arXiv:2404.11535v1`:
+This module proves Lemma 5 (`main.tex:496–524`) of `arXiv:2404.11535v2`:
 absolute summability, uniform convergence on compact subsets of $V \times V \times \mathbb{R}_{>0}$,
 small-time $O(t^k)$ asymptotics, and convolution interchange for the alternating Neumann series
 $\sum_{\ell=1}^\infty (-1)^\ell (f)^{*\ell}(x, y; t)$.
@@ -51,12 +41,12 @@ $\sum_{\ell=1}^\infty (-1)^\ell (f)^{*\ell}(x, y; t)$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2404.11535v1`):
-- Section 3 (`\label{sec: conv on a graph}`): Lemma 3 (`\label{lem:convergence of the series}`,
-  `\eqref{eq: series over ell}`, `\eqref{eq: convolution with inf sum}`, `\eqref{eq:series_bound}`).
+Corresponds to `main.tex` (`arXiv:2404.11535v2`):
+- Section 3 (`main.tex:425–565`): Lemma 5 (`main.tex:496–524`), Eq. (7) (`main.tex:507`),
+  Eq. (8) (`main.tex:512`), and Eq. (9) (`main.tex:517`).
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal Topology Filter Interval
 
@@ -70,7 +60,7 @@ noncomputable def neumannConvSeries {V : Type*} (θ : V → ℝ) (f : V → V �
   ∑' n : ℕ, (-1 : ℝ) ^ (n + 1) * iterConv θ f n x y t
 
 lemma neumannConvSeries_def {V : Type*} (θ : V → ℝ) (f : V → V → ℝ → ℝ) (x y : V) (t : ℝ) :
-    neumannConvSeries θ f x y t = ∑' n : ℕ, (-1 : ℝ) ^ (n + 1) * iterConv θ f n x y t := rfl
+    neumannConvSeries θ f x y t = ∑' n : ℕ, (-1 : ℝ) ^ (n + 1) * iterConv θ f n x y t := by rfl
 
 private lemma factorial_div_add_factorial_le_inv_factorial (k n : ℕ) :
     (k.factorial : ℝ) / ((k + n).factorial : ℝ) ≤ 1 / (n.factorial : ℝ) := by
@@ -146,7 +136,7 @@ theorem tsum_abs_iterConv_le {V : Type*} [Countable V] {θ : V → ℝ} (hθ : �
     (∑' n : ℕ, |iterConv θ f n x y t|) ≤ C * t ^ k * Real.exp (M₁ * t) :=
   (summable_norm_iterConv_and_tsum_le hθ hf_l1 hf_l1_bd hf_pt_bd hf_cont x y ht).2
 
-/-- **Uniform convergence on compact subsets** (Lemma 3, part 1): the Neumann convolution series
+/-- **Uniform convergence on compact subsets** (Lemma 5, part 1): the Neumann convolution series
 $\sum_{\ell=1}^\infty (-1)^\ell (f)^{*\ell}(x, y; t)$ converges absolutely and uniformly on every
 compact subset $K \subseteq V \times V \times \mathbb{R}_{>0}$ (in particular for discrete $V$). -/
 theorem tendstoUniformlyOn_neumannConvSeries_of_isCompact {V : Type*} [Countable V]
@@ -341,7 +331,7 @@ private lemma swap_thetaInner_neumannConvSeries {V : Type*} [Countable V] {θ : 
           rw [thetaInner_def, ← tsum_mul_left]
           exact tsum_congr fun z ↦ by dsimp only [a]; ring
 
-/-- **Convolution interchange with the Neumann series** (Lemma 3, eq. 6):
+/-- **Convolution interchange with the Neumann series** (Lemma 5, eq. 6):
 $\left(f * \sum_{\ell=1}^\infty (-1)^\ell (f)^{*\ell}\right)(x, y; t) =
 \sum_{\ell=1}^\infty (-1)^\ell (f)^{*(\ell+1)}(x, y; t)$ for all $x, y \in V$ and $t > 0$. -/
 theorem graphConv_neumannConvSeries_eq {V : Type*} [Countable V] {θ : V → ℝ}
@@ -373,6 +363,8 @@ theorem graphConv_neumannConvSeries_eq {V : Type*} [Countable V] {θ : V → ℝ
     (-1 : ℝ) ^ (n + 1) * thetaInner θ (fun z ↦ f x z (t - r)) (fun z ↦ iterConv θ f n z y r)
   have hg_meas : ∀ n : ℕ, MeasureTheory.AEStronglyMeasurable (g n) μI := fun n ↦ by
     rw [← hae_ioo]
+    dsimp only [g]
+    simp_rw [thetaInner_def]
     refine MeasureTheory.AEStronglyMeasurable.const_mul
       (AEMeasurable.tsum fun z ↦ ?_).aestronglyMeasurable _
     have hcf : ContinuousOn (fun r : ℝ ↦ f x z (t - r)) (Set.Ioo 0 t) :=

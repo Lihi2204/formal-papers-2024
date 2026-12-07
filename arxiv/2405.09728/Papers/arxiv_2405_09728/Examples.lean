@@ -6,8 +6,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Monkman, J. Sirker, "Hidden zero modes
-   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v4),
-   https://arxiv.org/abs/2405.09728v4, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
+   and topology of multiband non-Hermitian systems", arXiv:2405.09728 (v3),
+   https://arxiv.org/abs/2405.09728v3, DOI: https://doi.org/10.1103/PhysRevLett.134.056601.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 /-!
 # Examples 1 and 2 and Perturbation Hiding of Zero Modes
 
-This module formalizes Examples 1 and 2 of Monkman and Sirker (`arXiv:2405.09728v4`),
+This module formalizes Examples 1 and 2 of Monkman and Sirker (`arXiv:2405.09728v3`),
 including the exact semi-infinite and finite-chain kernels, winding numbers, explicit
 zero-mode wavefunctions, hidden zero modes, and opposite-direction hopping perturbations.
 
@@ -45,7 +45,7 @@ zero-mode wavefunctions, hidden zero modes, and opposite-direction hopping pertu
 
 ## Source correspondence
 
-Monkman and Sirker (`arXiv:2405.09728v4`, `hidden_arxiv_v4.tex`):
+Monkman and Sirker (`arXiv:2405.09728v3`, `hidden_arxiv_v4.tex`):
 Example 1 (lines 85–96, Eq. (94)), Example 2 (Eqs. (104)–(119), line 120, Fig. 1, and line 127).
 -/
 

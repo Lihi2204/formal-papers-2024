@@ -1,13 +1,15 @@
-# A Vector Bernstein Inequality for Self-Normalized Martingales (`arXiv:2412.20949v1`)
+# A Vector Bernstein Inequality for Self-Normalized Martingales (`arXiv:2412.20949v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Ingvar Ziemann's paper *"A Vector Bernstein Inequality for Self-Normalized
-Martingales"* (`arXiv:2412.20949v1`, submitted 2024-12-30). Every definition, lemma, theorem,
+Martingales"* (`arXiv:2412.20949v2`, submitted 2024-12-30). Every definition, lemma, theorem,
 corollary, counterexample, and non-vacuity witness is formalized and verified in Lean with standard
 axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms.
 
 ## Formalization Notes
 
-The notes below record two statement discrepancies encountered while formalizing `arXiv:2412.20949v1`
+The notes below record two statement discrepancies encountered while formalizing `arXiv:2412.20949v2`
 (Ingvar Ziemann, *"A Vector Bernstein Inequality for Self-Normalized Martingales"*, submitted
 2024-12-30), together with formal counterexamples satisfying all standing assumptions of the paper
 and the corresponding amended theorems.
@@ -16,7 +18,7 @@ and the corresponding amended theorems.
 
 ### 1. Variance Rescaling and $\varepsilon^{-2}$ Prior-Ellipsoid Threshold in Theorem 1
 
-- **Compiled source location (`arXiv:2412.20949v1`)**:
+- **Compiled source location (`arXiv:2412.20949v2`)**:
   `sections/paper.tex`, Section 1.1, Theorem 1
   (`\label{thm:selfnormalizedbernstein}`, lines 33–40, eq. `\label{eq:selfnormbern}`), and
   Section 2.2 (`\label{proof:selfnormalizedbernstein}`, lines 166 and 186).
@@ -85,7 +87,7 @@ and the corresponding amended theorems.
 
 ### 2. Trace Term $+\,\mathrm{tr}(\Gamma V_T^{-1})$ in the Unregularized Sub-Gaussian Remark
 
-- **Compiled source location (`arXiv:2412.20949v1`)**:
+- **Compiled source location (`arXiv:2412.20949v2`)**:
   `sections/paper.tex`, Section 2.1, Remark (lines 156–161, eq. (2.9)).
 - **Note**:
   Applying the Gaussian PAC-Bayesian bound directly to the unregularized quadratic decomposition
@@ -114,14 +116,14 @@ and the corresponding amended theorems.
 - **Title**: *A Vector Bernstein Inequality for Self-Normalized Martingales*
 - **Author(s)**: Ingvar Ziemann
 - **Copyright**: Copyright © 2024 Ingvar Ziemann (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2412.20949 (`arXiv:2412.20949v1`, formalized version `arXiv:2412.20949v1`, 2024-12-30); arXiv math.PR (2024)
+- **Source**: https://arxiv.org/abs/2412.20949 (`arXiv:2412.20949v2`, formalized version `arXiv:2412.20949v2`, 2024-12-30); arXiv math.PR (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original author or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all definitions, lemmas, remarks, and main theorems of `arXiv:2412.20949v1`
+This formalization covers all definitions, lemmas, remarks, and main theorems of `arXiv:2412.20949v2`
 inside `namespace Papers.arxiv_2412_20949`:
 
 1. **Self-normalized martingale geometry and PAC-Bayesian deviation principle**:
@@ -164,7 +166,7 @@ inside `namespace Papers.arxiv_2412_20949`:
      ordinary-least-squares ($\Gamma = 0$) joint inhabitation witness
      (`exists_intended_domain_bernstein_witness`).
 
-Two normalization discrepancies in `arXiv:2412.20949v1` (rescaling from
+Two normalization discrepancies in `arXiv:2412.20949v2` (rescaling from
 $\sigma_{\mathrm{var},\varepsilon}^2 = 1$ together with the $\varepsilon^{-2}$ prior-ellipsoid
 threshold in Theorem 1, and the trace term $+\,\mathrm{tr}(\Gamma V_T^{-1})$ in the Section 2.1
 Remark) are documented with formal counterexamples and sharp amended theorems in
@@ -172,7 +174,7 @@ Remark) are documented with formal counterexamples and sharp amended theorems in
 
 ## Module Map
 
-| Paper section (`arXiv:2412.20949v1`) | Lean module | Key declarations |
+| Paper section (`arXiv:2412.20949v2`) | Lean module | Key declarations |
 |:--- |:--- |:--- |
 | Section 1 (setting, eq. (1.1)), Section 1.1 Remark item 4, Section 2 (`\label{lem:PACBAYES}`, eqs. (2.2)–(2.3)) | `Papers/arxiv_2412_20949/Defs.lean` | `vecOuter`, `mahalanobisSq`, `mahalanobisNorm`, `martingaleSum`, `designCov`, `condVarSup`, `tiltedCondVarSup`, `selfNormQuadForm_eq_reg`, `mahalanobisSq_inv_sub_eq_reg`, `div_one_add_two_mul_le_min`, `pacBayes_deviation_bound` |
 | Section 1, Section 2.1 (sub-Gaussian warm-up & Remark) | `Papers/arxiv_2412_20949/SubGaussian.lean` | `IsCondSubGaussian`, `integral_exp_stoppedValue_subGaussian_le_one_of_ae_ne_top`, `abbasi_yadkori_selfNormalized_bound_of_ae_ne_top`, `unregularized_subGaussian_selfNormalized_bound`, `exists_counterexample_unregularized_remark` |

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Feijie Wu, Xingchen Wang, Yaqing Wang,
    Tianci Liu, Lu Su, Jing Gao, "FIARSE: Model-Heterogeneous Federated Learning via
-   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v1),
+   Importance-Aware Submodel Extraction", arXiv:2407.19389 (v3),
    https://arxiv.org/abs/2407.19389. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -58,7 +58,7 @@ zero-masking (`δ_t = 0`, `θ_i = 0`) and full-participation (`A = N`) specializ
 
 Formalizes `main/convergence.tex` §5, Corollary 5.5 (`\label{theorem}`, Eq. (5)
 `\label{eq:corollary}`) and Remark 5.6 (`main/convergence.tex:57-65`) of
-`arXiv:2407.19389v1`. Under the repaired local stepsize constraints of Theorem 5.4
+`arXiv:2407.19389v3`. Under the repaired local stepsize constraints of Theorem 5.4
 (`ConvergenceTheorem.lean`), substituting `η_s = 1` and `η_l = 1 / (K √T)` cancels `K` from
 every constraint and yields the `K`-independent communication-horizon threshold
 `T ≥ max(8 L^2, 36 A L^2, 81 A^2 L^2, 144 N L^2, (32 N L / A)^2)` (which for `1 ≤ A` reduces to

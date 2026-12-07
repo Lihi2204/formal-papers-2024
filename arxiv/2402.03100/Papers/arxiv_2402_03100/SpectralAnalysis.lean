@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viktor Bezborodov, Tyll Krueger, Cornelia
    Pokalyuk, Piotr Szymański, Aurélien Velleret, "Inter-city infections and the role of size
-   heterogeneity in containment strategies", arXiv:2402.03100 (v1),
-   https://arxiv.org/abs/2402.03100v1. Original paper copyright (c) 2025 the author(s), licensed
+   heterogeneity in containment strategies", arXiv:2402.03100 (v4),
+   https://arxiv.org/abs/2402.03100v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ public import TauCeti.Probability.Distributions.Pareto.Basic
 
 This module formalizes the spectral theory of the rank-two inter-city epidemic transfer operator,
 its projection onto the `2 × 2` transmission matrix, the asymptotic basic reproduction number, and
-city-size eigenvector centrality for `arXiv:2402.03100v1`.
+city-size eigenvector centrality for `arXiv:2402.03100v4`.
 
 ## Main declarations
 
@@ -41,9 +41,9 @@ city-size eigenvector centrality for `arXiv:2402.03100v1`.
 
 ## Source correspondence
 
-* `arXiv:2402.03100v1`, `JTB_ELS_Main_content.tex`: `\label{Section Reproduction Number}`,
+* `arXiv:2402.03100v4`, `JTB_ELS_Main_content.tex`: `\label{Section Reproduction Number}`,
   `\label{Red_spec}`.
-* `arXiv:2402.03100v1`, `JTB_Supplementary_material.tex`: `\label{sec_r0_spec}`, `\label{SDT}`.
+* `arXiv:2402.03100v4`, `JTB_Supplementary_material.tex`: `\label{sec_r0_spec}`, `\label{SDT}`.
 
 ## Formalization Notes
 

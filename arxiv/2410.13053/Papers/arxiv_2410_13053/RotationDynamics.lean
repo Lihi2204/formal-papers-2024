@@ -27,7 +27,7 @@ This module formalizes the topological and dynamical results of Section 3.2 of K
 (`arXiv:2410.13053`), pairing with `EffectiveRotation.lean` for the computable `langOR`
 representation of `rotClosure D`:
 
-1. **Case-1 Disproof (`rotation_matrix_closure_det_eq_one_false`)**: Lemma 5(b) in the source
+1. **Counterexample (`rotation_matrix_closure_det_eq_one_false`)**: Lemma 5(b) in the source
    paper states `det A = 1` for every `A ∈ 𝒟 = Cl({D^n | n ∈ ℕ})`, which fails for rotation
    matrices with an odd number of `-1` eigenvalues (e.g. `D = !![-1]`, where `D ∈ 𝒟` has
    `det D = -1`). The repaired statement is `|det A| = 1`, `IsUnit A`, and uniform operator-norm
@@ -49,8 +49,8 @@ representation of `rotClosure D`:
 
 ## Main results
 
-* `Papers.arxiv_2410_13053.rotation_matrix_closure_det_eq_one_false`: Case-1 counterexample to
-  literal `det A = 1` in Lemma 5(b).
+* `Papers.arxiv_2410_13053.rotation_matrix_closure_det_eq_one_false`: counterexample to literal
+  `det A = 1` in Lemma 5(b).
 * `Papers.arxiv_2410_13053.exists_sorted_rotBlockDiag`, `sorted_rotBlockDiag_unique`,
   `rotClosure_eq_conj_image`: canonical real-Jordan rotation normal form and orbit closure.
 * `Papers.arxiv_2410_13053.rotClosure_isCompact`, `rotation_matrix_closure_det_norm`,
@@ -66,14 +66,14 @@ open scoped Matrix
 
 public section
 
-/-! ### Case-1 disproof of literal Lemma 5(b) (`det A = 1`) -/
+/-! ### Counterexample to literal Lemma 5(b) (`det A = 1`) -/
 
-/-- **Case-1 counterexample to Lemma 5(b) (literal `det A = 1`)**: For `d = 1` and `D = !![-1]`,
+/-- **Counterexample to Lemma 5(b) (literal `det A = 1`)**: For `d = 1` and `D = !![-1]`,
 `D` is a rotation matrix (`D` is diagonal with eigenvalue `-1` of modulus `1`), `D = D^1 ∈ 𝒟`,
 yet `det D = -1 ≠ 1`. -/
 theorem rotation_matrix_closure_det_eq_one_false :
     ∃ (d : ℕ) (D A : Matrix (Fin d) (Fin d) ℝ),
-      IsRotationMatrix D ∧ A ∈ rotClosure D ∧ A.det ≠ 1 := by
+      IsRotationMatrix D ∧ IsRealAlgMatrix D ∧ A ∈ rotClosure D ∧ A.det ≠ 1 := by
   let D : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of ![![(-1 : ℝ)] ]
   have hdiag : D.map Complex.ofReal = Matrix.diagonal (fun _ : Fin 1 ↦ (-1 : ℂ)) := by
     ext i j
@@ -92,7 +92,11 @@ theorem rotation_matrix_closure_det_eq_one_false :
       rw [hdet] at hμ
       have hμeq : μ = -1 := by linear_combination hμ
       rw [hμeq, norm_neg, norm_one]
-  refine ⟨1, D, D, hrot, ?_, ?_⟩
+  have halg : IsRealAlgMatrix D := fun i j ↦ by
+    fin_cases i; fin_cases j
+    change IsAlgebraic ℚ (-1 : ℝ)
+    exact isAlgebraic_one.neg
+  refine ⟨1, D, D, hrot, halg, ?_, ?_⟩
   · simpa using pow_mem_rotClosure D 1
   · simp [D]; norm_num
 
@@ -182,7 +186,7 @@ theorem continuous_rotBlockDiag {d : ℕ} (r l : ℕ) (h : r + 2 * l = d) :
         rw [h0]
         exact continuous_const
 
-private theorem rotBlockDiag_mul {d : ℕ} (r l : ℕ) (h : r + 2 * l = d)
+theorem rotBlockDiag_mul {d : ℕ} (r l : ℕ) (h : r + 2 * l = d)
     {z w : Fin (r + l) → ℂ}
     (hz : ∀ i : Fin r, (z (Fin.castAdd l i)).im = 0)
     (hw : ∀ i : Fin r, (w (Fin.castAdd l i)).im = 0) :
@@ -199,7 +203,7 @@ private theorem rotBlockDiag_mul {d : ℕ} (r l : ℕ) (h : r + 2 * l = d)
   · funext k
     simp [Complex.mul_im]
 
-private theorem rotBlockDiag_one {d : ℕ} (r l : ℕ) (h : r + 2 * l = d) :
+theorem rotBlockDiag_one {d : ℕ} (r l : ℕ) (h : r + 2 * l = d) :
     rotBlockDiag r l h (fun _ ↦ 1) = 1 := by
   ext p q
   unfold rotBlockDiag
@@ -324,7 +328,7 @@ private theorem rotBlockDiag_orthogonal_props {d : ℕ} (r l : ℕ) (h : r + 2 *
   rw [hinv_eq]
   exact hnorm_orth _ (by rw [Matrix.transpose_transpose]; exact hmulT)
 
-private theorem mem_kroneckerSet_real_sign {r l : ℕ} {β z : Fin (r + l) → ℂ}
+theorem mem_kroneckerSet_real_sign {r l : ℕ} {β z : Fin (r + l) → ℂ}
     (hβ : IsSortedRotTuple β) (hz : z ∈ kroneckerSet β) :
     ∀ i : Fin r, z (Fin.castAdd l i) = 1 ∨ z (Fin.castAdd l i) = -1 := by
   intro i
@@ -952,6 +956,114 @@ theorem rotation_with_open_sets_ball {d : ℕ} {D : Matrix (Fin d) (Fin d) ℝ}
       h1.trans (mul_le_mul_of_nonneg_left (h2.trans (add_le_add le_rfl h3)) (matOpNorm_nonneg _))
     linarith
   exact mem_matImage.mpr ⟨x, hxO, hDx⟩
+
+/-- For any `A₀ ∈ rotClosure D` and any open neighborhood `U` meeting `rotClosure D`, there exist
+`n : ℕ` and `B ∈ U ∩ rotClosure D` such that `D ^ n * B = A₀`. -/
+theorem exists_pow_mul_mem_rotClosure_of_open {d : ℕ} {D : Matrix (Fin d) (Fin d) ℝ}
+    (hD : IsRotationMatrix D) {A₀ : Matrix (Fin d) (Fin d) ℝ} (hA₀ : A₀ ∈ rotClosure D)
+    {U : Set (Matrix (Fin d) (Fin d) ℝ)} (hU : IsOpen U)
+    (hne : (U ∩ rotClosure D).Nonempty) :
+    ∃ n : ℕ, ∃ B ∈ rotClosure D, B ∈ U ∧ D ^ n * B = A₀ := by
+  obtain ⟨r, l, h, β, P, hβ, hP⟩ := exists_sorted_rotBlockDiag hD
+  have hrot := rotClosure_eq_conj_image hβ hP
+  rw [hrot] at hA₀ hne
+  obtain ⟨z₀, hz₀K, hA₀_eq⟩ := hA₀
+  obtain ⟨_, hBU, w, hwK, rfl⟩ := hne
+  have hunit_mul_star : ∀ c : ℂ, c ∈ unitCircle → c * star c = 1 := fun c hc ↦ by
+    rw [mem_unitCircle] at hc
+    change c * starRingEnd ℂ c = 1
+    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hc, one_pow, Complex.ofReal_one]
+  let q : Fin (r + l) → ℂ := fun i ↦ z₀ i * star (w i)
+  have hqK : q ∈ kroneckerSet β := by
+    refine ⟨fun i ↦ ?_, fun k hk ↦ ?_⟩
+    · rw [mem_unitCircle, norm_mul, norm_star, mem_unitCircle.mp (hz₀K.1 i),
+        mem_unitCircle.mp (hwK.1 i), mul_one]
+    · simp only [q, mem_multRelSet]
+      have hw_nz : ∀ i, w i ≠ 0 := fun i h0 ↦ by
+        have := mem_unitCircle.mp (hwK.1 i)
+        rw [h0, norm_zero] at this; norm_num at this
+      have hstar_inv : ∀ i, star (w i) = (w i)⁻¹ := fun i ↦ by
+        apply mul_left_cancel₀ (hw_nz i)
+        rw [hunit_mul_star _ (hwK.1 i), mul_inv_cancel₀ (hw_nz i)]
+      simp_rw [hstar_inv, mul_zpow, inv_zpow, Finset.prod_mul_distrib, Finset.prod_inv_distrib]
+      rw [hz₀K.2 hk, hwK.2 hk, inv_one, mul_one]
+  let h_conj : (Fin (r + l) → ℂ) → Matrix (Fin d) (Fin d) ℝ :=
+    fun z ↦ P.1 * rotBlockDiag r l h (fun i ↦ star (z i) * z₀ i) * P⁻¹.1
+  have hh_cont : Continuous h_conj :=
+    (continuous_const.mul ((continuous_rotBlockDiag r l h).comp
+      (continuous_pi fun i ↦
+        (Complex.continuous_conj.comp (continuous_apply i)).mul continuous_const))).mul
+      continuous_const
+  have hq_pre : h_conj q ∈ U := by
+    have hqw : (fun i ↦ star (q i) * z₀ i) = w := by
+      ext i
+      simp only [q, star_mul', star_star]
+      calc star (z₀ i) * w i * z₀ i
+          = w i * (z₀ i * star (z₀ i)) := by ring
+        _ = w i := by rw [hunit_mul_star _ (hz₀K.1 i), mul_one]
+    change (P.1 * rotBlockDiag r l h (fun i ↦ star (q i) * z₀ i) * P⁻¹.1) ∈ U
+    rw [hqw]
+    exact hBU
+  have hinf := kronecker_uniform_recurrence (isSortedRotTuple_unitCircle hβ)
+    (hU.preimage hh_cont) hqK hq_pre
+  obtain ⟨n, hn⟩ := hinf.nonempty
+  refine ⟨n, h_conj (fun i ↦ β i ^ n), ?_, hn, ?_⟩
+  · rw [hrot]
+    refine ⟨fun i ↦ star (β i ^ n) * z₀ i, ⟨fun i ↦ ?_, fun k hk ↦ ?_⟩, rfl⟩
+    · rw [mem_unitCircle, norm_mul, norm_star, norm_pow,
+        mem_unitCircle.mp (isSortedRotTuple_unitCircle hβ i), one_pow,
+        mem_unitCircle.mp (hz₀K.1 i), mul_one]
+    · simp only [mem_multRelSet]
+      have hβn_unit : ∀ i, β i ^ n ∈ unitCircle := fun i ↦ by
+        rw [mem_unitCircle, norm_pow, mem_unitCircle.mp (isSortedRotTuple_unitCircle hβ i), one_pow]
+      have hβn_nz : ∀ i, β i ^ n ≠ 0 := fun i h0 ↦ by
+        have := mem_unitCircle.mp (hβn_unit i)
+        rw [h0, norm_zero] at this; norm_num at this
+      have hstar_inv : ∀ i, star (β i ^ n) = (β i ^ n)⁻¹ := fun i ↦ by
+        apply mul_left_cancel₀ (hβn_nz i)
+        rw [hunit_mul_star _ (hβn_unit i), mul_inv_cancel₀ (hβn_nz i)]
+      simp_rw [hstar_inv, mul_zpow, inv_zpow, Finset.prod_mul_distrib, Finset.prod_inv_distrib]
+      have hprod_β : ∏ i : Fin (r + l), (β i ^ n) ^ k i = 1 := by
+        calc ∏ i : Fin (r + l), (β i ^ n) ^ k i
+            = ∏ i : Fin (r + l), (β i ^ k i) ^ n := by
+              refine Finset.prod_congr rfl fun i _ ↦ ?_
+              rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast]
+          _ = (∏ i : Fin (r + l), β i ^ k i) ^ n := Finset.prod_pow _ _ _
+          _ = 1 ^ n := by rw [hk]
+          _ = 1 := one_pow n
+      rw [hprod_β, hz₀K.2 hk, inv_one, mul_one]
+  · rw [conj_rotBlockDiag_pow hβ hP n]
+    have hβ_im : ∀ i : Fin r, ((β (Fin.castAdd l i)) ^ n).im = 0 := fun i ↦ by
+      rcases hβ.1 i with h1 | hm1
+      · simp [h1]
+      · rw [hm1, ← Complex.ofReal_one, ← Complex.ofReal_neg, ← Complex.ofReal_pow,
+          Complex.ofReal_im]
+    have hz₀_im : ∀ i : Fin r, (star (β (Fin.castAdd l i) ^ n) * z₀ (Fin.castAdd l i)).im = 0 :=
+      fun i ↦ by
+        have hstar : ((starRingEnd ℂ (β (Fin.castAdd l i))) ^ n).im = 0 := by
+          rw [← map_pow, Complex.conj_im, hβ_im i, neg_zero]
+        rcases mem_kroneckerSet_real_sign hβ hz₀K i with h1 | hm1
+        · simp [h1, hstar]
+        · simp [hm1, hstar]
+    calc (P.1 * rotBlockDiag r l h (fun i ↦ β i ^ n) * P⁻¹.1) *
+          (P.1 * rotBlockDiag r l h (fun i ↦ star (β i ^ n) * z₀ i) * P⁻¹.1)
+        = P.1 * (rotBlockDiag r l h (fun i ↦ β i ^ n) *
+            (P⁻¹.1 * P.1) * rotBlockDiag r l h (fun i ↦ star (β i ^ n) * z₀ i)) * P⁻¹.1 := by
+          simp only [Matrix.mul_assoc]
+      _ = P.1 * (rotBlockDiag r l h (fun i ↦ β i ^ n) *
+            rotBlockDiag r l h (fun i ↦ star (β i ^ n) * z₀ i)) * P⁻¹.1 := by
+          simp only [P.inv_mul, Matrix.mul_one]
+      _ = P.1 * rotBlockDiag r l h (fun i ↦ β i ^ n * (star (β i ^ n) * z₀ i)) * P⁻¹.1 := by
+          rw [rotBlockDiag_mul r l h hβ_im hz₀_im]
+      _ = A₀ := by
+          have heq : (fun i ↦ β i ^ n * (star (β i ^ n) * z₀ i)) = z₀ := by
+            ext i
+            have hβn_unit : β i ^ n ∈ unitCircle := by
+              rw [mem_unitCircle, norm_pow, mem_unitCircle.mp (isSortedRotTuple_unitCircle hβ i),
+                one_pow]
+            rw [← mul_assoc, hunit_mul_star _ hβn_unit, one_mul]
+          dsimp only at hA₀_eq
+          rw [heq, hA₀_eq]
 
 end
 

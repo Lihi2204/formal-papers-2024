@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Suruga, "Direct sum theorems beyond
-   query complexity", arXiv:2408.15570, https://arxiv.org/abs/2408.15570, DOI:
+   query complexity", arXiv:2408.15570v1, https://arxiv.org/abs/2408.15570, DOI:
    https://doi.org/10.1109/ISIT63088.2025.11195428. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ import Mathlib.Topology.Algebra.Module.Basic
 
 This module formalizes the classical distributional (`D`) and classical randomized (`R`) oracle
 complexity framework of Daiki Suruga, *Direct sum theorems beyond query complexity*
-(`arXiv:2408.15570`), covering Section 2.1 (`Preliminaries.tex`), Section 3 (`Technical.tex`,
+(`arXiv:2408.15570v1`), covering Section 2.1 (`Preliminaries.tex`), Section 3 (`Technical.tex`,
 Facts 1–3), and Appendix B (`Appendix.tex`, `Prop_minimax`, `Lem_finite_minimax`,
 `Lem_inf_minimax`).
 
@@ -644,7 +644,9 @@ theorem stepProb_map [TopologicalSpace Θ] [Fintype Y] (N : ClassicalOracle Θ X
   | query x next ih =>
     cases k with
     | zero => rfl
-    | succ k => simp [map, stepProb, ih _ k]
+    | succ k =>
+      simp only [map, stepProb]
+      exact sum_congr rfl fun y _ ↦ congrArg (N.prob θ x y * ·) (ih y k)
 
 theorem stepProb_skeleton [TopologicalSpace Θ] [Fintype Y] (N : ClassicalOracle Θ X Y) (θ : Θ)
     (t : OracleTree X Y Out) (k : ℕ) :
@@ -675,8 +677,8 @@ theorem stepProb_eq_zero_of_gt [TopologicalSpace Θ] [Fintype Y] (N : ClassicalO
     | succ k =>
       simp only [depth_query, Nat.add_lt_add_iff_right] at hk
       simp only [stepProb]
-      refine sum_eq_zero fun y _ ↦ ?_
-      rw [ih y ((Finset.le_sup (f := fun y ↦ (next y).depth) (mem_univ y)).trans_lt hk), mul_zero]
+      refine sum_eq_zero fun y _ ↦ mul_eq_zero_of_right (N.prob θ x y) ?_
+      exact ih y ((Finset.le_sup (f := fun y ↦ (next y).depth) (mem_univ y)).trans_lt hk)
 
 theorem sum_stepProb [TopologicalSpace Θ] [Fintype Y] (N : ClassicalOracle Θ X Y) (θ : Θ)
     (t : OracleTree X Y Out) {B : ℕ} (hB : t.depth ≤ B) :
@@ -802,7 +804,7 @@ theorem expectedCost_skeleton [TopologicalSpace Θ] [Fintype Y] (N : ClassicalOr
 theorem expectedSqCost_skeleton [TopologicalSpace Θ] [Fintype Y] (N : ClassicalOracle Θ X Y)
     (θ : Θ) (t : OracleTree X Y Out) :
     t.skeleton.expectedSqCost N θ = t.expectedSqCost N θ := by
-  simp only [expectedSqCost, depth_skeleton, stepProb_skeleton]
+  simp only [expectedSqCost, depth_skeleton, stepProb_skeleton N θ t]
 
 theorem expectedCost_nonneg [TopologicalSpace Θ] [Fintype Y] (N : ClassicalOracle Θ X Y)
     (θ : Θ) (t : OracleTree X Y Out) :
@@ -866,7 +868,7 @@ theorem errorProb_leaf [TopologicalSpace Θ] [Fintype Y] (N : ClassicalOracle Θ
     (F : Θ → Set Out) (θ : Θ) (o : Out) [Decidable (o ∈ F θ)] :
     (leaf o : OracleTree X Y Out).errorProb N F θ = if o ∈ F θ then 0 else 1 := by
   classical
-  simp only [errorProb]
+  simp only [errorProb.eq_1 N]
   split_ifs <;> rfl
 
 @[simp]
@@ -1401,12 +1403,13 @@ theorem tailProb_eq_sum [TopologicalSpace Θ] [Fintype Y] (N : ClassicalOracle �
 @[simp] theorem tailProb_skeleton [TopologicalSpace Θ] [Fintype Y] (N : ClassicalOracle Θ X Y)
     (θ : Θ) (t : OracleTree X Y Out) (B : ℕ) :
     t.skeleton.tailProb N θ B = t.tailProb N θ B := by
-  simp [tailProb, depth_skeleton, stepProb_skeleton]
+  simp [tailProb, depth_skeleton, stepProb_skeleton N θ t]
 
 @[simp] theorem tailProb_leaf [TopologicalSpace Θ] [Fintype Y] (N : ClassicalOracle Θ X Y)
     (θ : Θ) (o : Out) (B : ℕ) :
     (leaf o : OracleTree X Y Out).tailProb N θ B = 0 := by
-  simp [tailProb, sum_filter]
+  rw [tailProb_eq_sum N θ (leaf o) B]
+  simp [sum_filter]
 
 /-- Extending the summation horizon preserves `tailProb`. -/
 theorem tailProb_eq_sum_range [TopologicalSpace Θ] [Fintype Y] (N : ClassicalOracle Θ X Y)

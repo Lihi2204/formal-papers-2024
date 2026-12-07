@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hiroyuki Ochiai, "A D-module approach to
-   invariant distributions with finitely many orbits", arXiv:2402.17340 (v1),
+   invariant distributions with finitely many orbits", arXiv:2402.17340 (v2),
    https://arxiv.org/abs/2402.17340. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2402_17340.LieAlgebra
 # Real Forms $X_\mathbb{R}$, $\mathfrak{g}_\mathbb{R}$, and $\mathfrak{h}_{i\mathbb{R}}$ for $n = 2$
 
 Formalization of Section 2.2 of Hiroyuki Ochiai, *A D-module approach to invariant distributions
-with finitely many orbits* (`arXiv:2402.17340v1`), under standard Lean axioms:
+with finitely many orbits* (`arXiv:2402.17340v2`), under standard Lean axioms:
 
 - The conjugation involution $J$ on $X = \mathbb{C}^4$, its real form $X_\mathbb{R}$, and the real
   Lie algebra

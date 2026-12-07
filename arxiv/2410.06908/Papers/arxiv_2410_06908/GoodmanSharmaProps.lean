@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Gadjev, Parvan Parvanov, Rumen
    Uluchev, "Higher Order Approximation of Functions by Modified Goodman-Sharma Operators",
-   arXiv:2410.06908v1, https://arxiv.org/abs/2410.06908v1. Original paper copyright (c) 2024 the
+   arXiv:2410.06908v2, https://arxiv.org/abs/2410.06908v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -56,7 +56,7 @@ $\|U_n f - f\| \le \frac{1}{n} \|\widetilde{D} f\|_{L^\infty}$.
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2410.06908v1):
+- `main.tex` (arXiv:2410.06908v2):
   Proposition 2.2 (`(a)`--`(g)`), Eq. (2.6), and cited
   Parvanov--Popov (1994) Lemma 4.2.
 -/

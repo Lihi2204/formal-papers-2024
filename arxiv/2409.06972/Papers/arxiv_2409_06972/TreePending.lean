@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Havel, Zbyněk Křivka, Alexander
    Meduna, "How to Demonstrate Metalinearness and Regularity by Tree-Restricted General
-   Grammars", arXiv:2409.06972, https://arxiv.org/abs/2409.06972, DOI:
+   Grammars", arXiv:2409.06972v1, https://arxiv.org/abs/2409.06972, DOI:
    https://doi.org/10.4204/EPTCS.407.7. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -136,30 +136,37 @@ theorem ctxRulesOf_cons_eq {d : DerivationTree T N} {p : TreeAddr × TreeAddr}
   simp [ctxRulesOf, h]
 
 theorem rightPending_nil (d : DerivationTree T N) : rightPending d [] = [] := by
-  unfold rightPending
-  rw [List.filter_eq_nil_iff]
-  intro p _ h
-  simp only [decide_eq_true_eq] at h
-  exact h.2.2 (List.prefix_nil.mp h.2.1)
+  refine List.filter_eq_nil_iff.mpr ?_
+  have hnil : ∀ p ∈ d.ctxPairs,
+      ¬ decide ([] <+: p.1 ∧ addrLcp p.1 p.2 <+: [] ∧ addrLcp p.1 p.2 ≠ []) = true := by
+    intro p _ h
+    simp only [decide_eq_true_eq] at h
+    exact h.2.2 (List.prefix_nil.mp h.2.1)
+  exact hnil
 
 theorem leftPending_nil (d : DerivationTree T N) : leftPending d [] = [] := by
-  unfold leftPending
-  rw [List.filter_eq_nil_iff]
-  intro p _ h
-  simp only [decide_eq_true_eq] at h
-  exact h.2.2 (List.prefix_nil.mp h.2.1)
+  refine List.filter_eq_nil_iff.mpr ?_
+  have hnil : ∀ p ∈ d.ctxPairs,
+      ¬ decide ([] <+: p.2 ∧ addrLcp p.1 p.2 <+: [] ∧ addrLcp p.1 p.2 ≠ []) = true := by
+    intro p _ h
+    simp only [decide_eq_true_eq] at h
+    exact h.2.2 (List.prefix_nil.mp h.2.1)
+  exact hnil
 
 theorem mem_branchCtxPairs_mem (d : DerivationTree T N) (o : TreeAddr)
-    {p : TreeAddr × TreeAddr} (hp : p ∈ branchCtxPairs d o) : p ∈ d.ctxPairs :=
-  (List.mem_filter.mp hp).1
+    {p : TreeAddr × TreeAddr} (hp : p ∈ branchCtxPairs d o) : p ∈ d.ctxPairs := by
+  have hmem : p ∈ d.ctxPairs := (List.mem_filter.mp hp).1
+  exact hmem
 
 theorem mem_rightPending_mem (d : DerivationTree T N) (v : TreeAddr)
-    {p : TreeAddr × TreeAddr} (hp : p ∈ rightPending d v) : p ∈ d.ctxPairs :=
-  (List.mem_filter.mp hp).1
+    {p : TreeAddr × TreeAddr} (hp : p ∈ rightPending d v) : p ∈ d.ctxPairs := by
+  have hmem : p ∈ d.ctxPairs := (List.mem_filter.mp hp).1
+  exact hmem
 
 theorem mem_leftPending_mem (d : DerivationTree T N) (v : TreeAddr)
-    {p : TreeAddr × TreeAddr} (hp : p ∈ leftPending d v) : p ∈ d.ctxPairs :=
-  (List.mem_filter.mp hp).1
+    {p : TreeAddr × TreeAddr} (hp : p ∈ leftPending d v) : p ∈ d.ctxPairs := by
+  have hmem : p ∈ d.ctxPairs := (List.mem_filter.mp hp).1
+  exact hmem
 
 /-! ### Length bounds on pending context lists -/
 

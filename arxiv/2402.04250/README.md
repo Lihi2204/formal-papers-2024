@@ -1,5 +1,7 @@
 # Computing Approximate Nash Equilibria for Integer Programming Games
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Aloïs Duguet, Margarida Carvalho, Gabriele Dragotto, and Sandra Ulrich Ngueveu, *Computing Approximate Nash Equilibria for Integer Programming Games* (`arXiv:2402.04250v1`, DOI: `10.1007/s11590-025-02221-5`).
 
 ## Source & Attribution

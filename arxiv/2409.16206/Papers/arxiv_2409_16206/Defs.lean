@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lara Du, "$2$-superirreducibility of
-   univariate polynomials over $\mathbb{Q}$ and $\mathbb{Z}$", arXiv:2409.16206 (v7),
+   univariate polynomials over $\mathbb{Q}$ and $\mathbb{Z}$", arXiv:2409.16206 (v2),
    https://arxiv.org/abs/2409.16206. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ and low-degree non-existence results for $k$-superirreducible and weakly $k$-sup
 univariate polynomials over integral domains, $\mathbb{Z}$, and $\mathbb{Q}$, following
 Sections 1, 2, and Definition 6.1 of Lara Du's paper
 *$2$-superirreducibility of univariate polynomials over $\mathbb{Q}$ and $\mathbb{Z}$*
-(arXiv:2409.16206v7). All results in this file are proved under standard Lean axioms.
+(arXiv:2409.16206v2). All results in this file are proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -93,13 +93,13 @@ Sections 1, 2, and Definition 6.1 of Lara Du's paper
 
 ## Formalization notes
 
-* Section 1 (line 334 of arXiv:2409.16206v7) states that if $f$ is $2$-superirreducible over the
+* Section 1 (line 334 of arXiv:2409.16206v2) states that if $f$ is $2$-superirreducible over the
   fraction field $F$ of a domain $R$, then $f$ is also $2$-superirreducible over $R$. Over
   $\mathbb{Z}$, substituting a non-monic quadratic can introduce integer content: $(X^4 + 1) \circ
   (2X^2 + 1)$ is divisible by $2$ in $\mathbb{Z}[X]$
   (`not_isKSuperirreducible_two_X_pow_four_add_one_int`), whereas $X^4 + 1$ is
   $2$-superirreducible over $\mathbb{Q}$.
-* Proposition 2.1 of arXiv:2409.16206v7 states that for any integral domain $R$, any polynomial
+* Proposition 2.1 of arXiv:2409.16206v2 states that for any integral domain $R$, any polynomial
   $f \in R[X]$ of degree $n$, and any integer $k \ge 0$, $f$ is not $(n + k)$-superirreducible
   over $R$. Two boundary cases fail: when $n = 0$ (e.g., $f = 2 \in \mathbb{Z}[X]$), $f$ is
   irreducible and $f \circ g = 2$ remains irreducible for all $g$, so $f$ is

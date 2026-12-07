@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Tsuzuki, Kentaro Ohki, "Low-rank
    approximated Kalman filter using Oja's principal component flow for discrete-time linear
-   systems", arXiv:2407.05675, https://arxiv.org/abs/2407.05675v1. Original paper copyright (c)
+   systems", arXiv:2407.05675, https://arxiv.org/abs/2407.05675v2. Original paper copyright (c)
    2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ This module provides the spectral-gap block decomposition, Sylvester intertwiner
 perturbation/polar-factor bounds, and exponential quotient decay estimates on the Stiefel manifold
 used in Proposition 2 (Section 2.2) of Daiki Tsuzuki and Kentaro Ohki, *Low-rank approximated
 Kalman filter using Oja's principal component flow for discrete-time linear systems*
-(`arXiv:2407.05675v1`), proved under standard Lean axioms.
+(`arXiv:2407.05675v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

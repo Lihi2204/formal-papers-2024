@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Peter Benner, "Iterative
    approximations of periodic trajectories for nonlinear systems with discontinuous inputs",
-   arXiv:2401.00310 (v1), https://arxiv.org/abs/2401.00310v1, DOI:
+   arXiv:2401.00310 (v4), https://arxiv.org/abs/2401.00310v4, DOI:
    https://doi.org/10.1109/LCSYS.2025.3579409. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module formalizes the constants $\rho_0(x, u)$ and $\rho_2$ in equations (3.14)–(3.15),
 the Appendix norm estimate (A.3), and the first Fréchet derivative of the periodic defect
-operator $P(x) = \mathcal{F}(x) - x$ in Zuyev and Benner (`arXiv:2401.00310v1`):
+operator $P(x) = \mathcal{F}(x) - x$ in Zuyev and Benner (`arXiv:2401.00310v4`):
 
 - The defect norm bound $\rho_0(x, u)$ in (3.14) (`newtonBoundRho0`) and Appendix inequality
   (A.3) (`norm_periodicDefectOperator_le_newtonBoundRho0`), together with the second-derivative

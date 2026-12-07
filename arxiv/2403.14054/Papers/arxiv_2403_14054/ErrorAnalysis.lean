@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Santiago Badia, Wei Li, Alberto F. Martín,
-   "Adaptive Finite Element Interpolated Neural Networks", arXiv:2403.14054 (v1),
-   https://arxiv.org/abs/2403.14054v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Adaptive Finite Element Interpolated Neural Networks", arXiv:2403.14054 (v2),
+   https://arxiv.org/abs/2403.14054v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 # Discrete Minimal Residual Well-Posedness and FEINN A Priori Error Analysis
 
 This module formalizes Section 3.1 of Badia, Li, and Martín
-(`arXiv:2403.14054v1`), establishing the well-posedness and a priori error estimates of discrete
+(`arXiv:2403.14054v2`), establishing the well-posedness and a priori error estimates of discrete
 Riesz-projected residual minimisation on trial/test finite element pairs `W_h × V_h` under the
 discrete inf–sup condition, equivalence with Petrov–Galerkin discretisation when
 `finrank U_h = finrank V_h`, two-sided discrete residual difference bounds, subspace
@@ -61,7 +61,7 @@ bound for FEINN `ε`-quasiminimisers.
 ## Source correspondence
 
 - `method.tex` & `analysis.tex`
-  (`arXiv:2403.14054v1`):
+  (`arXiv:2403.14054v2`):
   - Remark 2.1 (`method.tex:82-84`): `exists_subseq_tendsto_closure_of_quasiminimiser_seq`.
   - `\label{sec:error_analysis}` (`analysis.tex:50`): `satisfiesInfSupWith_subspace`.
   - Theorem 3.1 (`\label{th:fe-well-posed}`, `analysis.tex:12-45`): `IsFEMinVariationalSol`,

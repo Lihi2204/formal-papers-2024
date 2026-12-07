@@ -82,9 +82,9 @@ private lemma isCompact_nodeLPSet_epsExampleMIP (nd : DeltaDBNode 2 (Fin 1)) :
             ((epsExampleMIP.A q).map (Int.cast : ℤ → ℝ) *ᵥ xy.1 q) i +
             ((epsExampleMIP.B q).map (Int.cast : ℤ → ℝ) *ᵥ xy.2 q) i}) ∩
         (⋂ j : Fin 1,
-          {xy : (∀ q, Fin 1 → ℝ) × (∀ q, Fin 1 → ℝ) | (epsExampleMIP.g_row j : ℝ) ≤
-            ∑ q : Fin 2, (((epsExampleMIP.A_row q).map (Int.cast : ℤ → ℝ) *ᵥ xy.1 q) j +
-              ((epsExampleMIP.B_row q).map (Int.cast : ℤ → ℝ) *ᵥ xy.2 q) j)}) ∩
+          {xy : (∀ q, Fin 1 → ℝ) × (∀ q, Fin 1 → ℝ) | (epsExampleMIP.gRow j : ℝ) ≤
+            ∑ q : Fin 2, (((epsExampleMIP.ARow q).map (Int.cast : ℤ → ℝ) *ᵥ xy.1 q) j +
+              ((epsExampleMIP.BRow q).map (Int.cast : ℤ → ℝ) *ᵥ xy.2 q) j)}) ∩
         (⋂ q : Fin 2, ⋂ j : Fin 1,
           {xy : (∀ q, Fin 1 → ℝ) × (∀ q, Fin 1 → ℝ) | 0 ≤ xy.1 q j}) ∩
         (⋂ q : Fin 2, ⋂ j : Fin 1,

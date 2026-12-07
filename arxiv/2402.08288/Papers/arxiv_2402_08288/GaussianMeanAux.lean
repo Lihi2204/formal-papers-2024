@@ -43,7 +43,7 @@ Supporting definitions and lemmas for Section 2.1 (`main.tex:450-486` and Append
   Gaussian Lipschitz norm concentration (`measureReal_multivariateGaussian_norm_gt_le`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Matrix Set
 open scoped RealInnerProductSpace BigOperators ENNReal NNReal Pointwise MatrixOrder
@@ -120,10 +120,12 @@ private lemma memLp_two_stdGaussian_of_lipschitzWith {d : ℕ} {K : ℝ≥0}
 
 /-- Absolute constant `κ₂ = 1 / (20 √2)` in Theorem
 `lemma:lower_bound_gaussianwidth_general_norm` (`main.tex:467`). -/
+@[expose]
 noncomputable def gaussianMeanLowerConst : ℝ := 1 / (20 * Real.sqrt 2)
 
 /-- Absolute constant `κ₂' = 1 / (480 √2)` in Corollary
 `cor:lower_bound_gaussianwidth_general_norm` (`main.tex:482`). -/
+@[expose]
 noncomputable def gaussianMeanBallConst : ℝ := 1 / (480 * Real.sqrt 2)
 
 lemma gaussianMeanLowerConst_def :

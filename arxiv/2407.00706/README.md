@@ -1,12 +1,14 @@
 # Sum-of-norms regularized Nonnegative Matrix Factorization
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, proximal-average operator formulas, block
 coordinate descent updates, and rank-one spectral properties from *Sum-of-norms regularized
-Nonnegative Matrix Factorization* (`arXiv:2407.00706v1`).
+Nonnegative Matrix Factorization* (`arXiv:2407.00706v2`).
 
 ## Formalization Notes
 
-1. **Cluster Upper Bound on $\mathrm{SON}_{2,1}(\mathbf{X})$ (`main.tex`, Section 2.1, lines 426–439, `arXiv:2407.00706v1`)**
+1. **Cluster Upper Bound on $\mathrm{SON}_{2,1}(\mathbf{X})$ (`main.tex`, Section 2.1, lines 426–439, `arXiv:2407.00706v2`)**
    - **Note**: In Section 2.1, the display bounding $\mathrm{SON}_{2,1}(\mathbf{X})$ for an
      $r$-column matrix partitioned into $r^*$ clusters $C_1, \dots, C_{r^*}$ with centroids
      $\mathbf{c}_1, \dots, \mathbf{c}_{r^*}$ writes
@@ -31,7 +33,7 @@ Nonnegative Matrix Factorization* (`arXiv:2407.00706v1`).
      and twice this bound for the ordered pairwise sum `son21`. Formalized in
      [`son21_le_max_card_mul_max_dist_mul`](Papers/arxiv_2407_00706/ClusterTheory.lean) and
      [`son21Graph_le_max_card_mul_max_dist_mul`](Papers/arxiv_2407_00706/ClusterTheory.lean).
-2. **Balanced-Cluster Recovery Predicate in Theorem 1 (`main.tex`, Section 2.2, lines 518–556, `arXiv:2407.00706v1`)**
+2. **Balanced-Cluster Recovery Predicate in Theorem 1 (`main.tex`, Section 2.2, lines 518–556, `arXiv:2407.00706v2`)**
    - **Note**: In the proof of Theorem 1, the paper states that every vertex $v$ has fewer than
      $r / r^*$ vertices disconnected from $v$ (so $|S(v)| \le \lceil r / r^* \rceil - 1$ when
      $r^* \mid r$), yielding minimum degree $r - \lceil r / r^* \rceil$ and edge count at least
@@ -53,7 +55,7 @@ Nonnegative Matrix Factorization* (`arXiv:2407.00706v1`).
 - **Title**: *Sum-of-norms regularized Nonnegative Matrix Factorization*
 - **Author(s)**: Andersen Ang, Waqas Bin Hamed, Hans De Sterck
 - **Copyright**: Copyright © 2025 Andersen Ang, Waqas Bin Hamed, Hans De Sterck (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.00706 (`arXiv:2407.00706v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2407.00706 (`arXiv:2407.00706v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

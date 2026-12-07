@@ -1,14 +1,5 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Carmine Delle Femine, "KKT-Informed Neural
-   Network", arXiv:2409.09087, https://arxiv.org/abs/2409.09087v1. Original paper copyright (c)
-   2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Carmine Delle Femine, "KKT-Informed Neural
@@ -43,7 +34,8 @@ Section 4):
 4. **Statement-discrepancy disproofs and residual floor (`Sections 4.1–4.2`)**: collapse to
    $x^* = a$, uniform $\ge 1/2$ literal loss floor, and flipped-gradient multiplier nonexistence.
 5. **Strong-convexity projection error bounds and validation metrics (`Section 4.2.2`)**: primal
-   error bounds from KKT residuals, batch `MAE` and $R^2$ metrics, and a two-generator witness.
+   error bounds from KKT residuals, batch `MAE`, coordinatewise `validationR2` and uniform-average
+   `scalarValidationR2`, and a two-generator witness.
 
 ## Main declarations
 
@@ -61,35 +53,37 @@ Section 4):
   `erratum2_flipped_stationarity_sign_fails_gen1`.
 - `Papers.arxiv_2409_09087.norm_sub_optimalSetpoint_sq_le`,
   `norm_sub_optimalSetpoint_le_of_caseCompLoss_eq_zero`, `coordValidationMAE`, `validationMAE`,
-  `validationR2`, `validationMAE_nonneg`, `validationMAE_eq_zero_iff`, `validationR2_le_one`,
-  `validationR2_eq_one_iff`, `coordValidationMAE_le_caseBatchLoss_zero`,
+  `validationR2`, `scalarValidationR2`, `validationMAE_nonneg`, `validationMAE_eq_zero_iff`,
+  `validationR2_le_one`, `validationR2_eq_one_iff`, `scalarValidationR2_le_one`,
+  `scalarValidationR2_eq_one_iff`, `coordValidationMAE_le_caseBatchLoss_zero`,
   `validationMAE_le_caseBatchLoss_zero`, `resKinnValidationMAE_le_caseBatchLoss_zero`,
-  `validationMetrics_gen1_gen2_witness`.
+  `validationMetrics_gen1_gen2_witness`, `scalarValidationR2_gen1_gen2_witness`.
 
 ## Source correspondence
 
 Anchored to `Preprint.tex` (`arXiv:2409.09087v1`):
-- `\label{problem-description}` (lines 415–420): `IsLiteralCaseStudyKKT`, `IsCaseStudyKKT`,
+- Section 4.1 (Problem description, lines 415–420): `IsLiteralCaseStudyKKT`, `IsCaseStudyKKT`,
   `isCaseStudyKKT_iff_isQPKKT`, `eq_optimalSetpoint_iff_exists_isCaseStudyKKT`,
   `erratum2_isLiteralCaseStudyKKT_eq_setpoint`, `erratum2_flipped_stationarity_sign_fails_gen1`.
-- `\label{experimental-results}` (lines 454–467): `literalCaseStationarityLoss`,
+- Section 4.2 (Experimental results, lines 454–467): `literalCaseStationarityLoss`,
   `literalCaseIneqLoss`, `literalCaseCompLoss`, `literalCaseBatchLoss`, `caseStationarityLoss`,
   `caseIneqLoss`, `caseCompLoss`, `caseBatchLoss`, `resKinnCaseBatchLoss`,
   `caseBatchLoss_eq_zero_iff`, `resKinnCaseBatchLoss_eq_zero_iff`,
   `batchPrimal_eq_optimalSetpoint_of_resKinnCaseBatchLoss_eq_zero`,
   `erratum2_not_exists_isLiteralCaseStudyKKT_gen1`, `erratum2_literalCaseBatchLoss_floor_gen1`.
-- `\label{training}` (lines 493–496): `norm_sub_optimalSetpoint_sq_le`,
+- Section 4.2.1 (Training, lines 493–496): `norm_sub_optimalSetpoint_sq_le`,
   `norm_sub_optimalSetpoint_le_of_caseCompLoss_eq_zero`.
-- `\label{evaluation}`, `\label{tbl-eval}` (lines 520–551): `gen1_interior_benchmark`,
+- Section 4.2.2 (Evaluation, Table 2, lines 520–551): `gen1_interior_benchmark`,
   `gen1_active_pMax_benchmark`, `gen2_active_sloped_face_benchmark`, `coordValidationMAE`,
-  `validationMAE`, `validationR2`, `coordValidationMAE_le_caseBatchLoss_zero`,
-  `validationMAE_le_caseBatchLoss_zero`, `resKinnValidationMAE_le_caseBatchLoss_zero`,
-  `validationMetrics_gen1_gen2_witness`.
+  `validationMAE`, `validationR2`, `scalarValidationR2`,
+  `coordValidationMAE_le_caseBatchLoss_zero`, `validationMAE_le_caseBatchLoss_zero`,
+  `resKinnValidationMAE_le_caseBatchLoss_zero`, `validationMetrics_gen1_gen2_witness`,
+  `scalarValidationR2_gen1_gen2_witness`.
 
 ## Formalization Notes
 
-- **Section 4.1 KKT system and Section 4.2 3-term loss (`\label{problem-description}`, lines
-  418–419; `\label{experimental-results}`, lines 464–466 of `arXiv:2409.09087v1`)**:
+- **Section 4.1 KKT system and Section 4.2 3-term loss (Problem description, lines 418–419;
+  Experimental results, lines 464–466 of `arXiv:2409.09087v1`)**:
   1. *Complementarity condition*: lines 418 and 466 write $G^T \lambda^* = 0$ and
      $\mathcal{L}_C^{(i)} = \|G^{(i)T} \hat{\lambda}^{(i)}\|_2$ instead of
      $\lambda_j^* (G x^* - h)_j = 0$, forcing $x^* = a$
@@ -98,9 +92,13 @@ Anchored to `Preprint.tex` (`arXiv:2409.09087v1`):
   2. *Stationarity gradient sign*: lines 419 and 464 write $(a - x^*) + G^T \lambda^* = 0$ instead
      of $(x^* - a) + G^T \lambda^* = 0$, admitting no $\lambda^* \ge 0$ at active boundary
      projections (`erratum2_flipped_stationarity_sign_fails_gen1`).
+- **Coordinatewise vs. scalar $R^2$ (Section 4.2.2, Table 2, line 550)**:
+  `validationR2 : Fin 2 → ℝ` gives per-coordinate $R^2$ (`Statistics.vecVAF`) for active and
+  reactive power, while `scalarValidationR2 : ℝ` takes their uniform average
+  `(validationR2 0 + validationR2 1) / 2` (matching `validationMAE`) for Table 2's scalar $R^2$.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped Topology BigOperators InnerProductSpace
@@ -137,7 +135,7 @@ variable (G : Matrix (Fin 7) (Fin 2) ℝ)
 
 /-- Literal KKT conditions printed in Section 4.1 of `arXiv:2409.09087v1`:
 $G x^* - h \le 0$, $\lambda^* \ge 0$, $G^T \lambda^* = 0$, and $(a - x^*) + G^T \lambda^* = 0$. -/
-def IsLiteralCaseStudyKKT (h : EuclideanSpace ℝ (Fin 7))
+@[expose] def IsLiteralCaseStudyKKT (h : EuclideanSpace ℝ (Fin 7))
     (a xStar : EuclideanSpace ℝ (Fin 2)) (lamStar : EuclideanSpace ℝ (Fin 7)) : Prop :=
   (∀ i : Fin 7, (G *ᵥ xStar.ofLp) i - h i ≤ 0) ∧ (∀ i : Fin 7, 0 ≤ lamStar i) ∧
     Gᵀ *ᵥ lamStar.ofLp = 0 ∧ (a - xStar) + Matrix.toEuclideanLin Gᵀ lamStar = 0
@@ -148,7 +146,7 @@ lemma isLiteralCaseStudyKKT_def (h : EuclideanSpace ℝ (Fin 7))
         Gᵀ *ᵥ lamStar.ofLp = 0 ∧ (a - xStar) + Matrix.toEuclideanLin Gᵀ lamStar = 0) := rfl
 
 /-- Literal stationarity residual norm $\|(a - \hat{x}) + G^T \hat{\lambda}\|_2$ (`Section 4.2`). -/
-noncomputable def literalCaseStationarityLoss (a xHat : EuclideanSpace ℝ (Fin 2))
+@[expose] noncomputable def literalCaseStationarityLoss (a xHat : EuclideanSpace ℝ (Fin 2))
     (lamHat : EuclideanSpace ℝ (Fin 7)) : ℝ := ‖(a - xHat) + Matrix.toEuclideanLin Gᵀ lamHat‖
 lemma literalCaseStationarityLoss_def (a xHat : EuclideanSpace ℝ (Fin 2))
     (lamHat : EuclideanSpace ℝ (Fin 7)) :
@@ -163,7 +161,7 @@ theorem literalCaseStationarityLoss_nonneg (a xHat : EuclideanSpace ℝ (Fin 2))
       (a - xHat) + Matrix.toEuclideanLin Gᵀ lamHat = 0 := norm_eq_zero
 
 /-- Literal inequality violation norm $\|\max(0, G \hat{x} - h)\|_2$ (`Section 4.2`). -/
-noncomputable def literalCaseIneqLoss (h : EuclideanSpace ℝ (Fin 7))
+@[expose] noncomputable def literalCaseIneqLoss (h : EuclideanSpace ℝ (Fin 7))
     (xHat : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ‖WithLp.toLp 2 fun j : Fin 7 ↦ max (0 : ℝ) ((G *ᵥ xHat.ofLp) j - h j)‖
 lemma literalCaseIneqLoss_def (h : EuclideanSpace ℝ (Fin 7)) (xHat : EuclideanSpace ℝ (Fin 2)) :
@@ -181,7 +179,7 @@ theorem literalCaseIneqLoss_nonneg (h : EuclideanSpace ℝ (Fin 7))
     fun hle ↦ by ext j; exact max_eq_left (hle j)⟩
 
 /-- Literal complementarity residual norm $\|G^T \hat{\lambda}\|_2$ (`Section 4.2`). -/
-noncomputable def literalCaseCompLoss (lamHat : EuclideanSpace ℝ (Fin 7)) : ℝ :=
+@[expose] noncomputable def literalCaseCompLoss (lamHat : EuclideanSpace ℝ (Fin 7)) : ℝ :=
   ‖Matrix.toEuclideanLin Gᵀ lamHat‖
 lemma literalCaseCompLoss_def (lamHat : EuclideanSpace ℝ (Fin 7)) :
     literalCaseCompLoss G lamHat = ‖Matrix.toEuclideanLin Gᵀ lamHat‖ := rfl
@@ -208,6 +206,7 @@ variable (gp : GeneratorParams)
 /-- Repaired KKT optimality conditions for projecting desired setpoint `a` onto the capability
 polyhedron of `gp`: $G x^* - h \le 0$ for `generatorG gp`, $\lambda^* \ge 0$,
 $\lambda_i^* (G x^* - h)_i = 0$, and $(x^* - a) + G^T \lambda^* = 0$. -/
+@[expose]
 def IsCaseStudyKKT (a xStar : EuclideanSpace ℝ (Fin 2)) (lamStar : EuclideanSpace ℝ (Fin 7)) :
     Prop :=
   (∀ i : Fin 7, (generatorG gp *ᵥ xStar.ofLp) i - (generatorH gp) i ≤ 0) ∧
@@ -222,7 +221,7 @@ lemma isCaseStudyKKT_def (a xStar : EuclideanSpace ℝ (Fin 2)) (lamStar : Eucli
         (xStar - a) + Matrix.toEuclideanLin (generatorG gp)ᵀ lamStar = 0) := rfl
 
 /-- Repaired stationarity residual norm $\|(\hat{x} - a) + G^T \hat{\lambda}\|_2$. -/
-noncomputable def caseStationarityLoss (a xHat : EuclideanSpace ℝ (Fin 2))
+@[expose] noncomputable def caseStationarityLoss (a xHat : EuclideanSpace ℝ (Fin 2))
     (lamHat : EuclideanSpace ℝ (Fin 7)) : ℝ :=
   ‖(xHat - a) + Matrix.toEuclideanLin (generatorG gp)ᵀ lamHat‖
 lemma caseStationarityLoss_def (a xHat : EuclideanSpace ℝ (Fin 2))
@@ -237,7 +236,7 @@ theorem caseStationarityLoss_nonneg (a xHat : EuclideanSpace ℝ (Fin 2))
       (xHat - a) + Matrix.toEuclideanLin (generatorG gp)ᵀ lamHat = 0 := norm_eq_zero
 
 /-- Repaired primal inequality residual norm $\|\max(0, G \hat{x} - h)\|_2$. -/
-noncomputable def caseIneqLoss (xHat : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def caseIneqLoss (xHat : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ‖WithLp.toLp 2 fun j : Fin 7 ↦ max (0 : ℝ) ((generatorG gp *ᵥ xHat.ofLp) j - (generatorH gp) j)‖
 lemma caseIneqLoss_def (xHat : EuclideanSpace ℝ (Fin 2)) : caseIneqLoss gp xHat =
     ‖WithLp.toLp 2 fun j : Fin 7 ↦
@@ -253,7 +252,7 @@ theorem caseIneqLoss_nonneg (xHat : EuclideanSpace ℝ (Fin 2)) : 0 ≤ caseIneq
 
 /-- Repaired complementary slackness residual norm
 $\|(\hat{\lambda}_1 (G \hat{x} - h)_1, \dots, \hat{\lambda}_7 (G \hat{x} - h)_7)\|_2$. -/
-noncomputable def caseCompLoss (xHat : EuclideanSpace ℝ (Fin 2))
+@[expose] noncomputable def caseCompLoss (xHat : EuclideanSpace ℝ (Fin 2))
     (lamHat : EuclideanSpace ℝ (Fin 7)) : ℝ :=
   ‖WithLp.toLp 2 fun j : Fin 7 ↦ lamHat j * ((generatorG gp *ᵥ xHat.ofLp) j - (generatorH gp) j)‖
 lemma caseCompLoss_def (xHat : EuclideanSpace ℝ (Fin 2)) (lamHat : EuclideanSpace ℝ (Fin 7)) :
@@ -300,7 +299,7 @@ variable {B : ℕ} (Θ : Fin B → EuclideanSpace ℝ (Fin 7))
 
 /-- Literal 3-component batch loss vector (`Section 4.2`) using `literalGeneratorG` (`0` when
 `B = 0` by totalized division; zero-loss characterizations require `[NeZero B]`). -/
-noncomputable def literalCaseBatchLoss : EuclideanSpace ℝ (Fin 3) :=
+@[expose] noncomputable def literalCaseBatchLoss : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![
     (∑ i : Fin B, literalCaseStationarityLoss (literalGeneratorG (generatorParamsOfTheta (Θ i)))
       (setpointOfTheta (Θ i)) (XHat i) (LamHat i)) / (B : ℝ),
@@ -333,7 +332,7 @@ theorem literalCaseBatchLoss_nonneg (c : Fin 3) : 0 ≤ literalCaseBatchLoss Θ 
 
 /-- Repaired 3-component batch KKT loss vector over `Θ : Fin B → EuclideanSpace ℝ (Fin 7)` (`0`
 when `B = 0` by totalized division; zero-loss equivalences require `[NeZero B]`). -/
-noncomputable def caseBatchLoss : EuclideanSpace ℝ (Fin 3) :=
+@[expose] noncomputable def caseBatchLoss : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![
     (∑ i : Fin B, caseStationarityLoss (generatorParamsOfTheta (Θ i))
       (setpointOfTheta (Θ i)) (XHat i) (LamHat i)) / (B : ℝ),
@@ -362,7 +361,7 @@ theorem caseBatchLoss_nonneg (c : Fin 3) : 0 ≤ caseBatchLoss Θ XHat LamHat c 
 end BatchLossDefs
 
 /-- End-to-end repaired 3-component batch KKT loss for a `CaseStudyResKINN` network `M`. -/
-noncomputable def resKinnCaseBatchLoss (M : CaseStudyResKINN) {B : ℕ}
+@[expose] noncomputable def resKinnCaseBatchLoss (M : CaseStudyResKINN) {B : ℕ}
     (Θ : Fin B → EuclideanSpace ℝ (Fin 7)) : EuclideanSpace ℝ (Fin 3) :=
   caseBatchLoss Θ (M.batchPrimal Θ) (M.batchLambda Θ)
 lemma resKinnCaseBatchLoss_def (M : CaseStudyResKINN) {B : ℕ}
@@ -818,27 +817,35 @@ variable {B : ℕ} (XHat XStar : Fin B → EuclideanSpace ℝ (Fin 2))
 
 /-- Per-coordinate validation Mean Absolute Error (`P` for `d = 0`, `Q` for `d = 1`) over `B`
 samples, defined via `NeuralNetwork.meanAbsError` (`0` when `B = 0` by totalized division). -/
-noncomputable def coordValidationMAE (d : Fin 2) : ℝ :=
+@[expose] noncomputable def coordValidationMAE (d : Fin 2) : ℝ :=
   NeuralNetwork.meanAbsError (fun i ↦ XHat i d) (fun i ↦ XStar i d)
 lemma coordValidationMAE_def (d : Fin 2) :
     coordValidationMAE XHat XStar d =
       NeuralNetwork.meanAbsError (fun i ↦ XHat i d) (fun i ↦ XStar i d) := rfl
 /-- Overall validation Mean Absolute Error averaging active (`d = 0`) and reactive (`d = 1`) MAEs.
 -/
-noncomputable def validationMAE : ℝ :=
+@[expose] noncomputable def validationMAE : ℝ :=
   (coordValidationMAE XHat XStar 0 + coordValidationMAE XHat XStar 1) / 2
 lemma validationMAE_def : validationMAE XHat XStar =
     (coordValidationMAE XHat XStar 0 + coordValidationMAE XHat XStar 1) / 2 := rfl
 /-- Componentwise validation coefficient of determination $R^2 \in \mathbb{R}^2$ comparing
 predicted setpoints `XHat` against ground-truth optimal setpoints `XStar` via `Statistics.vecVAF`
 (`1 - RSS(XHat_d, XStar_d) / TSS(XStar_d)`, totalized on constant targets `TSS = 0`). -/
-noncomputable def validationR2 : Fin 2 → ℝ :=
+@[expose] noncomputable def validationR2 : Fin 2 → ℝ :=
   Statistics.vecVAF (fun i ↦ (XHat i).ofLp) (fun i ↦ (XStar i).ofLp)
 lemma validationR2_def :
     validationR2 XHat XStar = Statistics.vecVAF (fun i ↦ (XHat i).ofLp) (fun i ↦ (XStar i).ofLp) :=
   rfl
 @[simp, grind =] lemma validationR2_apply (d : Fin 2) : validationR2 XHat XStar d =
     Statistics.varianceAccountedFor (fun i ↦ XHat i d) (fun i ↦ XStar i d) := rfl
+/-- Uniform-average scalar validation coefficient of determination
+$R^2 = \tfrac{1}{2}(R^2_P + R^2_Q) \in \mathbb{R}$ matching the multi-output uniform average of
+`validationMAE` (Table 2, line 550). -/
+@[expose] noncomputable def scalarValidationR2 : ℝ :=
+  (validationR2 XHat XStar 0 + validationR2 XHat XStar 1) / 2
+lemma scalarValidationR2_def :
+    scalarValidationR2 XHat XStar =
+      (validationR2 XHat XStar 0 + validationR2 XHat XStar 1) / 2 := rfl
 /-- Nonnegativity of `coordValidationMAE`. -/
 theorem coordValidationMAE_nonneg (d : Fin 2) : 0 ≤ coordValidationMAE XHat XStar d :=
   NeuralNetwork.meanAbsError_nonneg _ _
@@ -870,6 +877,31 @@ theorem validationR2_eq_one_iff {d : Fin 2}
     validationR2 XHat XStar d = 1 ↔ ∀ i : Fin B, XHat i d = XStar i d :=
   Statistics.vecVAF_eq_one_iff (fun i ↦ (XHat i).ofLp) (fun i ↦ (XStar i).ofLp)
     (lt_of_le_of_ne (Statistics.totalSumSquares_nonneg _) hTSS.symm)
+/-- Scalar uniform-average validation $R^2$ is bounded above by `1`. -/
+theorem scalarValidationR2_le_one : scalarValidationR2 XHat XStar ≤ 1 := by
+  rw [scalarValidationR2_def]
+  linarith [validationR2_le_one XHat XStar 0, validationR2_le_one XHat XStar 1]
+/-- When both coordinates of `XStar` are nonconstant (`totalSumSquares ≠ 0`),
+`scalarValidationR2 XHat XStar = 1` holds if and only if `XHat = XStar`. -/
+theorem scalarValidationR2_eq_one_iff
+    (hTSS : ∀ d : Fin 2, Statistics.totalSumSquares (fun i ↦ XStar i d) ≠ 0) :
+    scalarValidationR2 XHat XStar = 1 ↔ XHat = XStar := by
+  have h0 := validationR2_le_one XHat XStar 0
+  have h1 := validationR2_le_one XHat XStar 1
+  rw [scalarValidationR2_def]
+  constructor
+  · intro heq
+    have hv0 : validationR2 XHat XStar 0 = 1 := by linarith
+    have hv1 : validationR2 XHat XStar 1 = 1 := by linarith
+    have hx0 := (validationR2_eq_one_iff XHat XStar (hTSS 0)).mp hv0
+    have hx1 := (validationR2_eq_one_iff XHat XStar (hTSS 1)).mp hv1
+    ext i d; fin_cases d
+    · exact hx0 i
+    · exact hx1 i
+  · intro heq; subst heq
+    rw [(validationR2_eq_one_iff XHat XHat (hTSS 0)).mpr fun _ ↦ rfl,
+      (validationR2_eq_one_iff XHat XHat (hTSS 1)).mpr fun _ ↦ rfl]
+    norm_num
 end PairValidationMetrics
 
 section BatchValidationBounds
@@ -1005,5 +1037,22 @@ theorem validationMetrics_gen1_gen2_witness :
     fin_cases d <;> norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, XHat, XStar]
   exact ⟨hSupp, hOpt, hFeas, hTSS, validationMAE_self XStar, validationR2_self hTSS, hMAE,
     by linarith, hR2⟩
+
+/-- Scalar uniform-average $R^2$ corollary on the same two-generator witness:
+`scalarValidationR2 XStar XStar = 1` and `0 < scalarValidationR2 XHat XStar < 1`. -/
+theorem scalarValidationR2_gen1_gen2_witness :
+    let XStar : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
+      ![WithLp.toLp 2 ![3 / 10, 0], WithLp.toLp 2 ![2 / 5, 2 / 5]]
+    let XHat : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
+      ![WithLp.toLp 2 ![29 / 100, 1 / 100], WithLp.toLp 2 ![39 / 100, 39 / 100]]
+    scalarValidationR2 XStar XStar = 1 ∧
+      0 < scalarValidationR2 XHat XStar ∧ scalarValidationR2 XHat XStar < 1 := by
+  intro XStar XHat
+  have hw := validationMetrics_gen1_gen2_witness
+  have hTSS : ∀ d : Fin 2, Statistics.totalSumSquares (fun i ↦ XStar i d) ≠ 0 := hw.2.2.2.1
+  have h0 := hw.2.2.2.2.2.2.2.2 0
+  have h1 := hw.2.2.2.2.2.2.2.2 1
+  refine ⟨(scalarValidationR2_eq_one_iff XStar XStar hTSS).mpr rfl, ?_, ?_⟩ <;>
+    · rw [scalarValidationR2_def]; linarith [h0.1, h0.2, h1.1, h1.2]
 
 end Papers.arxiv_2409_09087

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuri Ashrafyan, Diogo Gomes, "A
-   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v1),
+   Fully-discrete Semi-Lagrangian scheme for a price formation MFG model", arXiv:2403.02785 (v2),
    https://arxiv.org/abs/2403.02785. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module formalizes the continuous optimal-control formulation, classical PDE-balance system,
 standing structural assumptions, Legendre-Fenchel convex duality, envelope calculus, and a joint
 non-degenerate witness for the deterministic price-formation mean-field game studied in
-`arXiv:2403.02785v1`, proved in Lean with standard axioms.
+`arXiv:2403.02785v2`, proved in Lean with standard axioms.
 
 ## Main declarations
 
@@ -85,16 +85,16 @@ non-degenerate witness for the deterministic price-formation mean-field game stu
 
 ## Formalization Notes
 
-* In `arXiv:2403.02785v1`, `\eqref{eq:dpp}` (line 230) writes the dynamic programming formula with
+* In `arXiv:2403.02785v2`, `\eqref{eq:dpp}` (line 230) writes the dynamic programming formula with
   infimum index $\alpha \in \mathcal{A}_t$ and frozen integrand $L(X(t - h), t - h, \alpha(s))$;
   the exact continuous identity optimizes over $\alpha \in \mathcal{A}_{t - h}$ with running
   integrand $L(X(s), s, \alpha(s))$ (`valueFunction_dpp`).
-* In `arXiv:2403.02785v1`, Section 3 (line 317) remarks that `\ref{hyp:H_bound}` implies
+* In `arXiv:2403.02785v2`, Section 3 (line 317) remarks that `\ref{hyp:H_bound}` implies
   $|D^2_{pp} H(x, p)| < C$; the upper bound actually follows from `\ref{hyp:H_l_0}` as
   $0 < D^2_{pp} H(x, p) \le \kappa^{-1}$ (`IsLegendreMFGHamiltonian.iteratedDeriv_two_pos`,
   `IsLegendreMFGHamiltonian.iteratedDeriv_two_le_inv`), whereas $C$ in `\ref{hyp:H_bound}` bounds
   $|D^3_{ppp} H|$ and can be smaller than $\kappa^{-1}$.
-* In `arXiv:2403.02785v1`, `\ref{hyp:V_uT_m0_2nd_derivative}` writes $\|V\|_{C^2} \le C$ and
+* In `arXiv:2403.02785v2`, `\ref{hyp:V_uT_m0_2nd_derivative}` writes $\|V\|_{C^2} \le C$ and
   $\|\bar{u}\|_{C^2} \le C$ alongside global convexity on $\mathbb{R}$ in
   `\ref{hyp:V_uT_Lipschitz_convex}`. Since any convex function on $\mathbb{R}$ bounded above is
   constant (`convexOn_univ_const_of_bddAbove`), `HasBoundedSecondDerivatives` bounds derivatives of

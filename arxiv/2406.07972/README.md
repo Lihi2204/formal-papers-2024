@@ -1,24 +1,26 @@
 # Expected Value and a Cayley–Menger Type Formula for the Generalized Earth Mover's Distance
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Author**: William Q. Erickson
 - **Title**: *Expected value and a Cayley–Menger type formula for the generalized earth mover's distance*
-- **Reference**: *Algebraic Statistics* **16** (2025), no. 1, 55–75, DOI `10.2140/astat.2025.16.55` (`arXiv:2406.07972v1`)
+- **Reference**: *Algebraic Statistics* **16** (2025), no. 1, 55–75, DOI `10.2140/astat.2025.16.55` (`arXiv:2406.07972v2`)
 
 ## Source & Attribution
 
 - **Title**: *Expected value and a Cayley-Menger type formula for the generalized earth mover's distance*
 - **Author(s)**: William Q. Erickson
 - **Copyright**: Copyright © 2024 William Q. Erickson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.07972 (`arXiv:2406.07972v1`); DOI: https://doi.org/10.2140/astat.2025.16.55; Alg. Stat. 16 (2025) 55-75
+- **Source**: https://arxiv.org/abs/2406.07972 (`arXiv:2406.07972v2`); DOI: https://doi.org/10.2140/astat.2025.16.55; Alg. Stat. 16 (2025) 55-75
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, lemmas, propositions, theorems, corollaries, and worked examples of `arXiv:2406.07972v1` are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or open-conjecture hypotheses.
+All definitions, lemmas, propositions, theorems, corollaries, and worked examples of `arXiv:2406.07972v2` are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or open-conjecture hypotheses.
 
 - The standard $n$-simplex $\mathcal{P}_n \subset \mathbb{R}^{n+1}$ is modeled directly on `EuclideanSpace ℝ (Fin (n + 1))` (`ProbabilityTheory.probSimplex`), bridged to `PMF (Fin (n + 1))` and `Convexity.StdSimplex ℝ (Fin (n + 1))`.
 - Multi-dimensional Monge (submodular) cost arrays and comonotonic multi-marginal couplings (`GREEDY_d`) are proved from first principles via `TauCeti.IsSubmodular` and `TauCeti.FiniteMultiCoupling.monotone` (`PaperLib.MeasureTheory.OptimalTransport.MongeCoupling`).

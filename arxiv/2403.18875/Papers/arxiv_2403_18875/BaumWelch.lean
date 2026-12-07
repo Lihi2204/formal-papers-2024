@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ibrahim Bouzalmat, Benoîte de Saporta,
 and Solym M. Manou-Abi, "Estimating parameters of continuous-time multi-chain hidden Markov
-models for infectious diseases", arXiv:2403.18875 (v1), https://arxiv.org/abs/2403.18875.
+models for infectious diseases", arXiv:2403.18875 (v2), https://arxiv.org/abs/2403.18875.
 Original paper copyright (c) 2024 the author(s), licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 Formalizes the posterior responsibilities and Baum-Welch expectation-maximization (EM) updates of
 Section 3.3 (Theorem 2 `\label{th4}`), the complete-data EM maximization proof of Appendix A.3
 (`\label{proof::th3.2}`), and the truncation operators of Sections 4.2–4.3 (`\label{sec:trunc}`,
-`\label{HMM}`) of Bouzalmat, de Saporta, and Manou-Abi (`arXiv:2403.18875v1`) using standard Lean
+`\label{HMM}`) of Bouzalmat, de Saporta, and Manou-Abi (`arXiv:2403.18875v2`) using standard Lean
 axioms.
 
 Because Lemma 2's 3D process $(X_n, Y_n)$ is refuted as an exact HMM of the true CTMC

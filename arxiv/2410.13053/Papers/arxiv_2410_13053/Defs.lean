@@ -383,7 +383,7 @@ inductive expFunc : ℕ → Type
   deriving DecidableEq
 
 /-- The language with a single unary function symbol `exp`. -/
-def langExpOnly : FirstOrder.Language :=
+@[expose] def langExpOnly : FirstOrder.Language :=
   { Functions := expFunc
     Relations := fun _ ↦ Empty }
 
@@ -426,6 +426,83 @@ theorem IsSemialgebraicZero.isExpDefinable {d : ℕ}
     { map_onFunction := fun _ _ ↦ rfl
       map_onRelation := fun _ _ ↦ rfl }
   exact huniv.map_expansion LHom.sumInl
+
+/-- `LHom.sumInl : langOR →ᴸ langExp` exhibits `realExpStructure` as an expansion of `ℝ_0`. -/
+theorem isExpansionOn_langExp_sumInl :
+    @FirstOrder.Language.LHom.IsExpansionOn langOR langExp LHom.sumInl ℝ
+      realORStructure realExpStructure := by
+  let _ : langOR.Structure ℝ := realORStructure
+  let _ : langExpOnly.Structure ℝ := realExpOnlyStructure
+  let _ : langExp.Structure ℝ := realExpStructure
+  exact
+    { map_onFunction := fun _ _ ↦ rfl
+      map_onRelation := fun _ _ ↦ rfl }
+
+/-- Evaluation of a variable term in `realExpStructure`. -/
+@[simp]
+theorem realizeTermExp_var {α : Type*} (a : α) (v : α → ℝ) :
+    @FirstOrder.Language.Term.realize langExp ℝ realExpStructure α v (Term.var a) = v a := by
+  rfl
+
+/-- Evaluation of `0` in `realExpStructure`. -/
+@[simp]
+theorem realizeTermExp_zero {α : Type*} (v : α → ℝ) (ts : Fin 0 → langExp.Term α) :
+    @FirstOrder.Language.Term.realize langExp ℝ realExpStructure α v
+      (Term.func (Sum.inl (Sum.inl FirstOrder.Ring.zeroFunc)) ts) = 0 := by
+  rfl
+
+/-- Evaluation of `1` in `realExpStructure`. -/
+@[simp]
+theorem realizeTermExp_one {α : Type*} (v : α → ℝ) (ts : Fin 0 → langExp.Term α) :
+    @FirstOrder.Language.Term.realize langExp ℝ realExpStructure α v
+      (Term.func (Sum.inl (Sum.inl FirstOrder.Ring.oneFunc)) ts) = 1 := by
+  rfl
+
+/-- Evaluation of unary `-` in `realExpStructure`. -/
+@[simp]
+theorem realizeTermExp_neg {α : Type*} (v : α → ℝ) (ts : Fin 1 → langExp.Term α) :
+    @FirstOrder.Language.Term.realize langExp ℝ realExpStructure α v
+        (Term.func (Sum.inl (Sum.inl FirstOrder.Ring.negFunc)) ts) =
+      -@FirstOrder.Language.Term.realize langExp ℝ realExpStructure α v (ts 0) := by
+  rfl
+
+/-- Evaluation of binary `+` in `realExpStructure`. -/
+@[simp]
+theorem realizeTermExp_add {α : Type*} (v : α → ℝ) (ts : Fin 2 → langExp.Term α) :
+    @FirstOrder.Language.Term.realize langExp ℝ realExpStructure α v
+        (Term.func (Sum.inl (Sum.inl FirstOrder.Ring.addFunc)) ts) =
+      @FirstOrder.Language.Term.realize langExp ℝ realExpStructure α v (ts 0) +
+        @FirstOrder.Language.Term.realize langExp ℝ realExpStructure α v (ts 1) := by
+  rfl
+
+/-- Evaluation of binary `*` in `realExpStructure`. -/
+@[simp]
+theorem realizeTermExp_mul {α : Type*} (v : α → ℝ) (ts : Fin 2 → langExp.Term α) :
+    @FirstOrder.Language.Term.realize langExp ℝ realExpStructure α v
+        (Term.func (Sum.inl (Sum.inl FirstOrder.Ring.mulFunc)) ts) =
+      @FirstOrder.Language.Term.realize langExp ℝ realExpStructure α v (ts 0) *
+        @FirstOrder.Language.Term.realize langExp ℝ realExpStructure α v (ts 1) := by
+  rfl
+
+/-- Evaluation of unary `exp` in `realExpStructure`. -/
+@[simp]
+theorem realizeTermExp_exp {α : Type*} (v : α → ℝ) (ts : Fin 1 → langExp.Term α) :
+    @FirstOrder.Language.Term.realize langExp ℝ realExpStructure α v
+        (Term.func (Sum.inr expFunc.exp) ts) =
+      Real.exp (@FirstOrder.Language.Term.realize langExp ℝ realExpStructure α v (ts 0)) := by
+  rfl
+
+/-- Evaluation of the atomic relation `≤` in `realExpStructure`. -/
+@[simp]
+theorem realizeBoundedExp_rel_le {α : Type*} {n : ℕ}
+    (ts : Fin 2 → langExp.Term (α ⊕ Fin n)) (v : α → ℝ) (xs : Fin n → ℝ) :
+    @FirstOrder.Language.BoundedFormula.Realize langExp ℝ realExpStructure α n
+        (BoundedFormula.rel (Sum.inl (Sum.inr FirstOrder.Language.orderRel.le)) ts) v xs ↔
+      @FirstOrder.Language.Term.realize langExp ℝ realExpStructure (α ⊕ Fin n)
+          (Sum.elim v xs) (ts 0) ≤
+        @FirstOrder.Language.Term.realize langExp ℝ realExpStructure (α ⊕ Fin n)
+          (Sum.elim v xs) (ts 1) := by
+  rfl
 
 /-- A structure `(ℝ, L)` expanding `ℝ_0` via `ι : langOR →ᴸ L` is o-minimal if every definable
 subset of `ℝ^d` (with real parameters) has finitely many connected components (Section 2.3). -/

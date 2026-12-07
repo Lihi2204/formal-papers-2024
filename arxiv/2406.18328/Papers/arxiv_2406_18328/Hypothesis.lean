@@ -78,9 +78,21 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 noncomputable def consistencyDist (P : List α → ℝ) (T : PrefixTree α) (xr xb : List α) : ℝ :=
   |(dfsStringProb P T xb / dfsStopEst P T xb) * dfsStopEst P T xr - P xb|
 
+theorem consistencyDist_eq (P : List α → ℝ) (T : PrefixTree α) (xr xb : List α) :
+    consistencyDist P T xr xb =
+      |(dfsStringProb P T xb / dfsStopEst P T xb) * dfsStopEst P T xr - P xb| := by rfl
+
 theorem consistencyDist_nonneg (P : List α → ℝ) (T : PrefixTree α) (xr xb : List α) :
     0 ≤ consistencyDist P T xr xb :=
-  abs_nonneg _
+  abs_nonneg ((dfsStringProb P T xb / dfsStopEst P T xb) * dfsStopEst P T xr - P xb)
+
+/-- Whenever `π(q_b) = 0`, Mathlib's `0 / 0 = 0` totalization collapses the ratio
+`π(x_{q_b}^A) / π(q_b)` to `0`, reducing `consistencyDist P T xr xb` to `|P xb|` (so `d = 0`
+whenever `P xb = 0`). -/
+theorem consistencyDist_of_stopEst_eq_zero (P : List α → ℝ) (T : PrefixTree α) (xr xb : List α)
+    (hstop : dfsStopEst P T xb = 0) :
+    consistencyDist P T xr xb = |P xb| := by
+  rw [consistencyDist_eq P T xr xb, hstop, div_zero, zero_mul, zero_sub, abs_neg]
 
 /-- Whenever `π(q_b) ≠ 0`, `π(x_{q_b}^A) / π(q_b)` simplifies to the prefix path probability
 `dfsPathProb P T xb`, so `d(q_r, q_b) = |p(q_b) * π(q_r) - P(x_{q_b}^A)|`. -/
@@ -88,7 +100,37 @@ theorem consistencyDist_eq_pathProb (P : List α → ℝ) (T : PrefixTree α) (x
     (hstop : dfsStopEst P T xb ≠ 0) :
     consistencyDist P T xr xb = |dfsPathProb P T xb * dfsStopEst P T xr - P xb| := by
   unfold consistencyDist
-  rw [dfsStringProb_eq_pathProb_mul_stopEst, mul_div_cancel_right₀ _ hstop]
+  rw [dfsStringProb_eq_pathProb_mul_stopEst P T xb, mul_div_cancel_right₀ _ hstop]
+
+/-- Singularity-free path-probability form of Equation (1):
+`|p(q_b) * π(q_r) - P(x_{q_b}^A)|`, avoiding the `0 / 0` singularity of `consistencyDist` when
+`P(x_{q_b}^A) = 0` and `p(q_b) > 0`. -/
+noncomputable def pathConsistencyDist (P : List α → ℝ) (T : PrefixTree α) (xr xb : List α) : ℝ :=
+  |dfsPathProb P T xb * dfsStopEst P T xr - P xb|
+
+theorem pathConsistencyDist_eq (P : List α → ℝ) (T : PrefixTree α) (xr xb : List α) :
+    pathConsistencyDist P T xr xb = |dfsPathProb P T xb * dfsStopEst P T xr - P xb| := by rfl
+
+theorem consistencyDist_eq_pathConsistencyDist (P : List α → ℝ) (T : PrefixTree α)
+    (xr xb : List α) (hstop : dfsStopEst P T xb ≠ 0) :
+    consistencyDist P T xr xb = pathConsistencyDist P T xr xb :=
+  consistencyDist_eq_pathProb P T xr xb hstop
+
+/-- Explicit comparison showing the `0 / 0` singularity of Equation (1): when `P xb = 0`,
+`0 < dfsPathProb P T xb`, and `0 < dfsStopEst P T xr`, `consistencyDist P T xr xb` vanishes
+(`= 0`) while `pathConsistencyDist P T xr xb = dfsPathProb P T xb * dfsStopEst P T xr > 0`. -/
+theorem consistencyDist_lt_pathConsistencyDist_of_zero_stopEst {P : List α → ℝ}
+    {T : PrefixTree α} {xr xb : List α} (hP0 : P xb = 0)
+    (hpath : 0 < dfsPathProb P T xb) (hstopr : 0 < dfsStopEst P T xr) :
+    consistencyDist P T xr xb = 0 ∧
+      consistencyDist P T xr xb < pathConsistencyDist P T xr xb := by
+  have hstopb : dfsStopEst P T xb = 0 := by rw [dfsStopEst_eq_div, hP0, zero_div]
+  have hcons : consistencyDist P T xr xb = 0 := by
+    rw [consistencyDist_of_stopEst_eq_zero P T xr xb hstopb, hP0, abs_zero]
+  have hpos : 0 < pathConsistencyDist P T xr xb := by
+    rw [pathConsistencyDist_eq, hP0, sub_zero, abs_of_pos (mul_pos hpath hstopr)]
+    exact mul_pos hpath hstopr
+  exact ⟨hcons, hcons ▸ hpos⟩
 
 /-- After DFS update under a sub-probability `P`, every node `x ∈ T.nodes` has zero self-merge
 distance `d(x, x) = 0`. -/
@@ -104,8 +146,7 @@ theorem consistencyDist_self_eq_zero {P : List α → ℝ} (hnonneg : ∀ y, 0 �
         have hsum_nn : 0 ≤ ∑ a : α, repairedWeight P T x a :=
           Finset.sum_nonneg fun a _ ↦ repairedWeight_nonneg hnonneg T x a
         linarith [hnonneg x]
-    unfold consistencyDist
-    rw [hstop, div_zero, zero_mul, hPx, sub_self, abs_zero]
+    simp [consistencyDist, hstop, hPx]
   · rw [consistencyDist_eq_pathProb P T x x hstop, ← dfsStringProb_eq_pathProb_mul_stopEst,
       lemma1_dfs_stringProb_eq hnonneg hsum hx, sub_self, abs_zero]
 
@@ -114,12 +155,22 @@ theorem consistencyDist_self_eq_zero {P : List α → ℝ} (hnonneg : ∀ y, 0 �
 def Consistent (P : List α → ℝ) (T : PrefixTree α) (μ : ℝ) (xr xb : List α) : Prop :=
   consistencyDist P T xr xb ≤ μ
 
+theorem consistent_iff (P : List α → ℝ) (T : PrefixTree α) (μ : ℝ) (xr xb : List α) :
+    Consistent P T μ xr xb ↔ consistencyDist P T xr xb ≤ μ := by rfl
+
 /-- Two nodes `xr` (red) and `xb` (blue) are mergeable under threshold `μ` iff for every suffix
 `w` such that both `xb ++ w` and `xr ++ w` belong to the observation tree, the pair
-`(xr ++ w, xb ++ w)` is consistent under `μ` (`main.tex:271`). -/
+`(xr ++ w, xb ++ w)` is consistent under `μ` (`main.tex:271`). Note: this evaluates `τ(q_r, w)` on
+the unmerged observation tree `T` (matching the initial merge layer before red-core cycles are
+introduced). -/
 def Mergeable (P : List α → ℝ) (T : PrefixTree α) (μ : ℝ) (xr xb : List α) : Prop :=
   ∀ w : List α, xb ++ w ∈ T.nodes → xr ++ w ∈ T.nodes →
     Consistent P T μ (xr ++ w) (xb ++ w)
+
+theorem mergeable_iff (P : List α → ℝ) (T : PrefixTree α) (μ : ℝ) (xr xb : List α) :
+    Mergeable P T μ xr xb ↔
+      ∀ w : List α, xb ++ w ∈ T.nodes → xr ++ w ∈ T.nodes →
+        Consistent P T μ (xr ++ w) (xb ++ w) := by rfl
 
 theorem Mergeable.refl {P : List α → ℝ} (hnonneg : ∀ y, 0 ≤ P y)
     {T : PrefixTree α} (hsum : ∑ y ∈ T.nodes, P y ≤ 1) {μ : ℝ} (hμ : 0 ≤ μ) (x : List α) :
@@ -146,14 +197,19 @@ def blueFringe (T : PrefixTree α) (R : Finset (List α)) : Finset (List α) :=
 
 theorem mem_blueFringe_iff (T : PrefixTree α) (R : Finset (List α)) (q : List α) :
     q ∈ blueFringe T R ↔ q ∈ T.nodes ∧ q ∉ R ∧ ∃ r ∈ R, ∃ a : α, r ++ [a] = q := by
-  simp only [blueFringe, Finset.mem_filter, Finset.mem_biUnion, Finset.mem_image, Finset.mem_univ,
-    true_and]
+  change q ∈ (R.biUnion fun r ↦ Finset.univ.image fun a : α ↦ r ++ [a]).filter
+    (fun q ↦ q ∈ T.nodes ∧ q ∉ R) ↔ _
+  simp only [Finset.mem_filter, Finset.mem_biUnion, Finset.mem_image, Finset.mem_univ, true_and]
   tauto
 
 /-- A subset `B ⊆ Q` of states of a `PartialDA` is a complete basis iff `start ∈ B` and every
 transition `τ(q, a)` from `q ∈ B` lands in `B` (`main.tex:273`). -/
 def IsCompleteBasis {Q : Type*} (M : PartialDA Q α) (B : Set Q) : Prop :=
   M.start ∈ B ∧ ∀ q ∈ B, ∀ a : α, ∃ q' ∈ B, M.tr q a = some q'
+
+omit [Fintype α] [DecidableEq α] in
+theorem isCompleteBasis_iff {Q : Type*} (M : PartialDA Q α) (B : Set Q) :
+    IsCompleteBasis M B ↔ M.start ∈ B ∧ ∀ q ∈ B, ∀ a : α, ∃ q' ∈ B, M.tr q a = some q' := by rfl
 
 /-- Any complete basis `B` equipped with valid transition and stopping probabilities on `B`
 defines a total `PDFA B α`. -/
@@ -168,6 +224,27 @@ noncomputable def IsCompleteBasis.toPDFA {Q : Type*} {M : PartialDA Q α} {B : S
   transProb_nonneg := htp
   stopProb_nonneg := hsp
   sum_prob := hsum
+
+omit [DecidableEq α] in
+theorem IsCompleteBasis.toPDFA_start {Q : Type*} {M : PartialDA Q α} {B : Set Q}
+    (hB : IsCompleteBasis M B) (tp : B → α → ℝ) (sp : B → ℝ)
+    (htp : ∀ q a, 0 ≤ tp q a) (hsp : ∀ q, 0 ≤ sp q)
+    (hsum : ∀ q, ∑ a : α, tp q a + sp q = 1) :
+    (hB.toPDFA tp sp htp hsp hsum).start.1 = M.start := by rfl
+
+omit [DecidableEq α] in
+theorem IsCompleteBasis.toPDFA_transProb {Q : Type*} {M : PartialDA Q α} {B : Set Q}
+    (hB : IsCompleteBasis M B) (tp : B → α → ℝ) (sp : B → ℝ)
+    (htp : ∀ q a, 0 ≤ tp q a) (hsp : ∀ q, 0 ≤ sp q)
+    (hsum : ∀ q, ∑ a : α, tp q a + sp q = 1) :
+    (hB.toPDFA tp sp htp hsp hsum).transProb = tp := by rfl
+
+omit [DecidableEq α] in
+theorem IsCompleteBasis.toPDFA_stopProb {Q : Type*} {M : PartialDA Q α} {B : Set Q}
+    (hB : IsCompleteBasis M B) (tp : B → α → ℝ) (sp : B → ℝ)
+    (htp : ∀ q a, 0 ≤ tp q a) (hsp : ∀ q, 0 ≤ sp q)
+    (hsum : ∀ q, ∑ a : α, tp q a + sp q = 1) :
+    (hB.toPDFA tp sp htp hsp hsum).stopProb = sp := by rfl
 
 /-! ### Algorithm 6: Merge Layer (`main.tex:275-307`) -/
 
@@ -219,6 +296,10 @@ guard `Mergeable P T μ qr qb ∧ consistencyDist P T qr qb < 0`. -/
 def literalAlg6Admits (P : List α → ℝ) (T : PrefixTree α) (μ : ℝ) (qr qb : List α) : Prop :=
   Mergeable P T μ qr qb ∧ consistencyDist P T qr qb < 0
 
+theorem literalAlg6Admits_iff (P : List α → ℝ) (T : PrefixTree α) (μ : ℝ) (qr qb : List α) :
+    literalAlg6Admits P T μ qr qb ↔
+      Mergeable P T μ qr qb ∧ consistencyDist P T qr qb < 0 := by rfl
+
 /-- Under the literal pseudocode `s_min ← 0` and `score < s_min` (`main.tex:284, 287`), no red
 node ever satisfies the merge guard because `consistencyDist ≥ 0`. -/
 theorem not_literalAlg6Admits (P : List α → ℝ) (T : PrefixTree α) (μ : ℝ) (qr qb : List α) :
@@ -266,14 +347,21 @@ variable {Q α : Type*} [Fintype α]
 def IsEquivalent (P : List α → ℝ) (H : PDFA Q α) (μ : ℝ) : Prop :=
   ∀ x : List α, |P x - H.stringProb x| ≤ μ
 
+theorem isEquivalent_iff (P : List α → ℝ) (H : PDFA Q α) (μ : ℝ) :
+    IsEquivalent P H μ ↔ ∀ x : List α, |P x - H.stringProb x| ≤ μ := by rfl
+
 /-- A counterexample `x_cex` returned by the equivalence teacher (`main.tex:313`):
 `|P(x_cex) - π_H(x_cex)| > μ`. -/
 def IsCounterexample (P : List α → ℝ) (H : PDFA Q α) (μ : ℝ) (x : List α) : Prop :=
   μ < |P x - H.stringProb x|
 
+theorem isCounterexample_iff (P : List α → ℝ) (H : PDFA Q α) (μ : ℝ) (x : List α) :
+    IsCounterexample P H μ x ↔ μ < |P x - H.stringProb x| := by rfl
+
 theorem not_isEquivalent_iff_exists_counterexample (P : List α → ℝ) (H : PDFA Q α) (μ : ℝ) :
     ¬ IsEquivalent P H μ ↔ ∃ x : List α, IsCounterexample P H μ x := by
-  simp only [IsEquivalent, IsCounterexample, not_forall, not_le]
+  change (¬ ∀ x : List α, |P x - H.stringProb x| ≤ μ) ↔ ∃ x : List α, μ < |P x - H.stringProb x|
+  simp only [not_forall, not_le]
 
 /-- **Section 3.3 Counterexample Parsing Theorem** (`main.tex:315`): if hypothesis `H` respects
 error bound `μ` on all strings currently in the observation tree `T`, then any counterexample
@@ -333,6 +421,10 @@ def processCounterexample [DecidableEq α] (T : PrefixTree α) (x : List α) : P
   T.addPath x
 
 omit [Fintype α] in
+theorem processCounterexample_eq [DecidableEq α] (T : PrefixTree α) (x : List α) :
+    processCounterexample T x = T.addPath x := by rfl
+
+omit [Fintype α] in
 theorem processCounterexample_strict_ssubset [DecidableEq α] {T : PrefixTree α} {x : List α}
     (hx : x ∉ T.nodes) :
     T.nodes ⊂ (processCounterexample T x).nodes ∧ x ∈ (processCounterexample T x).nodes := by
@@ -348,6 +440,63 @@ def mainLoopStep [DecidableEq α] (T : PrefixTree α) (cex : Option (List α)) :
   match cex with
   | none => T₁
   | some x => processCounterexample T₁ x
+
+theorem mainLoopStep_none [DecidableEq α] (T : PrefixTree α) :
+    mainLoopStep T none = T.extendFringe := by rfl
+
+theorem mainLoopStep_some [DecidableEq α] (T : PrefixTree α) (x : List α) :
+    mainLoopStep T (some x) = processCounterexample T.extendFringe x := by rfl
+
+/-- Full outer-iteration step of Algorithm 7 returning `MainOutcome Q α` (`main.tex:325-344`):
+given observation tree `T`, optional complete-basis hypothesis `H`, and equivalence-oracle
+response `eqResp` (`none` if `H` is equivalent, `some x_cex` if a counterexample is returned),
+either return `MainOutcome.terminated H'` or continue with `mainLoopStep T eqResp`. -/
+def mainLoopStepOutcome [DecidableEq α] (T : PrefixTree α) (H : Option (PDFA Q α))
+    (eqResp : Option (List α)) : MainOutcome Q α :=
+  match H, eqResp with
+  | some H', none => MainOutcome.terminated H'
+  | _, _ => MainOutcome.continueWith (mainLoopStep T eqResp)
+
+theorem mainLoopStepOutcome_terminated [DecidableEq α] (T : PrefixTree α) (H : PDFA Q α) :
+    mainLoopStepOutcome T (some H) none = MainOutcome.terminated H := by rfl
+
+theorem mainLoopStepOutcome_continueWith_none [DecidableEq α] (T : PrefixTree α)
+    (eqResp : Option (List α)) :
+    mainLoopStepOutcome T (none : Option (PDFA Q α)) eqResp =
+      MainOutcome.continueWith (mainLoopStep T eqResp) := by
+  cases eqResp with
+  | none => exact Eq.refl (MainOutcome.continueWith (mainLoopStep T none))
+  | some x => exact Eq.refl (MainOutcome.continueWith (mainLoopStep T (some x)))
+
+theorem mainLoopStepOutcome_continueWith_cex [DecidableEq α] (T : PrefixTree α)
+    (H : Option (PDFA Q α)) (x : List α) :
+    mainLoopStepOutcome T H (some x) = MainOutcome.continueWith (mainLoopStep T (some x)) := by
+  cases H with
+  | none => exact Eq.refl (MainOutcome.continueWith (mainLoopStep T (some x)))
+  | some H' => exact Eq.refl (MainOutcome.continueWith (mainLoopStep T (some x)))
+
+theorem mainLoopStepOutcome_sound [DecidableEq α] {P : List α → ℝ} {μ : ℝ}
+    (T : PrefixTree α) (H : Option (PDFA Q α)) (eqResp : Option (List α))
+    (horacle : ∀ H', H = some H' →
+      match eqResp with
+      | none => IsEquivalent P H' μ
+      | some x => IsCounterexample P H' μ x) :
+    match mainLoopStepOutcome T H eqResp with
+    | MainOutcome.terminated H' => IsEquivalent P H' μ
+    | MainOutcome.continueWith T' => T.extendFringe.nodes ⊆ T'.nodes := by
+  cases H with
+  | none =>
+    rw [mainLoopStepOutcome_continueWith_none]
+    cases eqResp with
+    | none => exact Subset.rfl
+    | some x => exact T.extendFringe.subset_addPath x
+  | some H' =>
+    have hspec := horacle H' rfl
+    cases eqResp with
+    | none => simpa [mainLoopStepOutcome] using hspec
+    | some x =>
+      rw [mainLoopStepOutcome_continueWith_cex, mainLoopStep_some, processCounterexample_eq]
+      exact T.extendFringe.subset_addPath x
 
 theorem fullTree_subset_mainLoop_iterate [DecidableEq α] (cexs : ℕ → Option (List α)) :
     let trees : ℕ → PrefixTree α := fun d ↦

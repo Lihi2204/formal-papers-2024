@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Vlad Modoranu, Mher Safaryan, Grigory
    Malinovsky, Eldar Kurtic, Thomas Robert, Peter Richtarik, Dan Alistarh, "MicroAdam: Accurate
    Adaptive Optimization with Low Space Overhead and Provable Convergence", arXiv:2405.15593
-   (v1), https://arxiv.org/abs/2405.15593v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.15593v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 # Coordinatewise Preconditioners, Assumptions, and Constants for MicroAdam
 
 Coordinatewise Euclidean operations, adaptive preconditioners, compression and smoothness
-assumptions, and convergence constants for MicroAdam (`arXiv:2405.15593v1`, Section 4 and
+assumptions, and convergence constants for MicroAdam (`arXiv:2405.15593v2`, Section 4 and
 Appendix E), formalized under standard Lean axioms on canonical `EuclideanSpace ℝ (Fin d)`.
 
 ## Main declarations
@@ -35,7 +35,7 @@ Appendix E), formalized under standard Lean axioms on canonical `EuclideanSpace 
 
 ## Source correspondence
 
-- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v1`):
+- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v2`):
   - `\label{ass:quant}` (Assumption 1, line 434): `IsContractiveGradCompressor`.
   - `\label{ass:quant-error}` (Assumption 2, line 445): `IsUnbiasedErrorCompressor`.
   - `\label{ass:smooth}` (Assumption 3, line 489): `IsSmoothLowerBounded`.

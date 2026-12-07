@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saber Jafarpour, Zishun Liu, Yongxin Chen,
-   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v1),
-   https://arxiv.org/abs/2407.12225v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Probabilistic Reachability Analysis of Stochastic Control Systems", arXiv:2407.12225 (v2),
+   https://arxiv.org/abs/2407.12225v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,7 +17,7 @@ import PaperLib.Probability.StochasticCalculus.MultidimItoFormula.MultiDriverIto
 import TauCeti.MeasureTheory.Integral.Prod
 
 /-!
-# Expectation Bound on Stochastic Deviation (`arXiv:2407.12225v1`, Section IV-A)
+# Expectation Bound on Stochastic Deviation (`arXiv:2407.12225v2`, Section IV-A)
 
 Section IV-A (`\eqref{eq: dV_t Ito}`–`\eqref{eq:HBP}`): local-martingale supermartingale
 expectation lemma, quadratic Itô formula for `‖X_t - x_t‖^2`, incremental expectation bound,
@@ -40,7 +40,7 @@ upper right Dini derivative bound `\eqref{eq: dE}`, squared deviation expectatio
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2407.12225v1`, Section IV-A):
+* `main.tex` (`arXiv:2407.12225v2`, Section IV-A):
   * `\eqref{eq: dV_t Ito}`: `norm_sq_sub_traj_ito_ae`.
   * `\eqref{eq: dE}`: `diniUpper_expectation_norm_sq_le`.
   * `\eqref{eq: E-bound}`: `expectation_norm_sq_sub_le`.
@@ -848,7 +848,7 @@ theorem diniUpper_expectation_norm_sq_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
   exact (Filter.limsup_le_limsup (hslope_le.mono fun _ h ↦ EReal.coe_le_coe_iff.mpr h)).trans_eq
     (EReal.tendsto_coe.mpr hslope_G).limsup_eq
 
-/-- Case-1 counterexample to `\eqref{eq: dE}` (`main.tex:326-328`, `arXiv:2407.12225v1`) when `c`
+/-- Case-1 counterexample to `\eqref{eq: dE}` (`main.tex:326-328`, `arXiv:2407.12225v2`) when `c`
 is integrable (`HasBoundedSystemRates`) without right-continuity at `t = 1`: on
 `MultiWienerSpace (Fin 1)` with `c t = if t = 1 then -1 else 0`, `σ ≡ 1`, `f(x, u, t) = c_t x`,
 `g ≡ 1`, `x ≡ 0`, and `X_t = W_t`, `E[‖X_t - x_t‖²] = t`, so the upper right Dini derivative at

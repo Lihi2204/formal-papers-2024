@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the data structures, one-step resource bounds, and $\sigma$-ary integer-encoding
 primitives from Section 2 of Shay Golan and Arseny M. Shur, *Expected
-Density of Random Minimizers* (`arXiv:2410.16968v1`, `CC BY 4.0`), under standard Lean axioms.
+Density of Random Minimizers* (`arXiv:2410.16968v2`, `CC BY 4.0`), under standard Lean axioms.
 (Global DFS correctness and $O(k \sigma^{w+k})$ time / $O(w+k)$ space bounds for
 `\label{t:compute_rand}` are completed in `Papers.arxiv_2410_16968.WeinerTraversal`.)
 
@@ -46,7 +46,7 @@ Density of Random Minimizers* (`arXiv:2410.16968v1`, `CC BY 4.0`), under standar
 ## Source correspondence
 
 Corresponds to Section 2 (`\label{s:general}`, lines 199–243) of
-`arxiv.tex` (`arXiv:2410.16968v1`):
+`arxiv.tex` (`arXiv:2410.16968v2`):
 - Truncated Weiner suffix-tree construction, $O(k)$ descent, and $O(1)$ rollback in the proof of
   `\label{t:compute_rand}`: `TruncSuffixState`, `descendWeiner`, `ascendWeiner`, `dfsPrefixTree`,
   `computeRandDensity`, `descend_ascend_resource_bounds`.

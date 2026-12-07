@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Umut Şimşekli, Mert Gürbüzbalaban, Sinan
    Yıldırım, Lingjiong Zhu, "Privacy of SGD under Gaussian or Heavy-Tailed Noise: Guarantees
-   without Gradient Clipping", arXiv:2403.02051 (v1), https://arxiv.org/abs/2403.02051. Original
+   without Gradient Clipping", arXiv:2403.02051 (v2), https://arxiv.org/abs/2403.02051. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Establishes the Foster–Lyapunov drift inequalities $(P V_p)(\theta) \le \beta_p V_p(\theta) + H_p$
 for $p \in [1, \alpha)$ and $\alpha \in (1, 2)$ on stationary minibatch kernels, full-batch noisy
 GD (Lemma 9, with and without `HasUniversalStablePoint`), and minibatch noisy SGD (Lemma 19),
-plus the $O(d^{(\alpha + 1) / 2})$ dimension-scaling bound on $H_{1 + p}$ (`arXiv:2403.02051v1`).
+plus the $O(d^{(\alpha + 1) / 2})$ dimension-scaling bound on $H_{1 + p}$ (`arXiv:2403.02051v2`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ plus the $O(d^{(\alpha + 1) / 2})$ dimension-scaling bound on $H_{1 + p}$ (`arXi
 
 ## Formalization notes
 
-* In `arXiv:2403.02051v1` (`main.tex` lines 1348–1350), $\mathsf{B}_1$ is written with exponent
+* In `arXiv:2403.02051v2` (`main.tex` lines 1348–1350), $\mathsf{B}_1$ is written with exponent
   $p - 1$ on $4 / (m p)$ and $\mathsf{B}_2 = \frac{m p}{4} \|\theta - \vartheta_\star\|$, while
   Young's inequality on $(\mathsf{B}_1, \mathsf{B}_2^{p - 1})$ with exponents $(p, p / (p - 1))$
   claims $(\mathsf{B}_2^{p - 1})^{p / (p - 1)} / (p / (p - 1)) = \frac{m (p - 1)}{4}
@@ -71,7 +71,7 @@ plus the $O(d^{(\alpha + 1) / 2})$ dimension-scaling bound on $H_{1 + p}$ (`arXi
   (In line 546, $\mathsf{B}_1^{1 + p}$ likewise scales as $(\Gamma((d + \alpha) / 2) /
   \Gamma(d / 2))^{1 + p} = O(d^{\alpha (1 + p) / 2})$, which still satisfies $\alpha (1 + p) / 2 <
   (\alpha + 1) / 2$ for $\alpha < 2$ and $p < 1 / 2$, preserving $H_{1 + p} = O(d^{(\alpha+1)/2})$.)
-* In Lemma 19 (`arXiv:2403.02051v1`, `main.tex` line 1578), the statement assumes
+* In Lemma 19 (`arXiv:2403.02051v2`, `main.tex` line 1578), the statement assumes
   $\eta < \min\{m / K_1^2, 1 / m\}$ and leaves $\alpha \in (1, 2)$ implicit via Lemma 9's
   constants $\beta_p, H_p$, while lines 1592–1594 invoke the proof of Lemma 9 (which used
   $\eta \le m / (2 K_1^2)$ and $\eta \le 1$ at lines 1258 and 1296). `lem_lyapunov_sgd` proves
@@ -522,7 +522,7 @@ theorem lem_erg_new_p2_stationary {X : Type*} [PseudoMetricSpace X] {n d : ℕ} 
   exact minibatch_stepKernel_lyapunovV_drift_large_p hd hα1 hα2 hp1 hpα hσ hf1 hf2
     hη0 hη_small huniv_ne hstat_univ θ
 
-/-- **Lemma 9** (`main.tex` lines 500–512 of `arXiv:2403.02051v1`): under
+/-- **Lemma 9** (`main.tex` lines 500–512 of `arXiv:2403.02051v2`): under
 `IsPseudoLipschitzGrad`, `IsDissipativeLoss`, and `HasUniversalStablePoint`, both noisy GD
 kernels $P$ (on $X_n$) and $\hat{P}$ (on $\hat{X}_n$) satisfy
 $(P V_p)(\theta) \le \beta_p V_p(\theta) + H_p$ for all $p \in [1, \alpha)$. -/
@@ -585,7 +585,7 @@ theorem sgdKernel_lyapunovV_drift_large_p {X : Type*} [PseudoMetricSpace X] {n d
     (inv_nonneg.mpr hcard.le)).trans_eq
     (by rw [Finset.sum_const, nsmul_eq_mul, inv_mul_cancel_left₀ hcard.ne'])
 
-/-- **Lemma 19** (`main.tex` lines 1576–1595 of `arXiv:2403.02051v1`): under
+/-- **Lemma 19** (`main.tex` lines 1576–1595 of `arXiv:2403.02051v2`): under
 `IsPseudoLipschitzGrad`, `IsDissipativeLoss`, `HasUniversalStablePoint`, $1 \le d$,
 $1 \le b \le n$, $\alpha \in (1, 2)$, $p \in [1, \alpha)$, $\sigma > 0$, and
 $0 < \eta < \min(m / K_1^2, 1 / m)$, both minibatch noisy SGD kernels $P$ (on $X_n$) and $\hat{P}$
@@ -655,7 +655,7 @@ private lemma gamma_dim_scale_le {d : ℕ} (hd : 1 ≤ d) {q : ℝ} (hq0 : 0 ≤
       (by positivity)).trans_eq (Real.mul_rpow (by positivity) (by positivity)))
 
 /-- Explicit $O(d^{(\alpha + 1) / 2})$ dimension-scaling bound on $H_{1 + p}$ (`main.tex`
-lines 544–556 of `arXiv:2403.02051v1`). -/
+lines 544–556 of `arXiv:2403.02051v2`). -/
 theorem gdLargePDriftConst_dimension_scaling {α σ η m K p : ℝ} (hα1 : 1 < α) (hα2 : α < 2)
     (hp0 : 0 < p) (hp : p < min (1 / 2) (α - 1)) (hm : 0 < m) (hK : 0 ≤ K) (hη : 0 < η)
     (hσ : 0 < σ) :

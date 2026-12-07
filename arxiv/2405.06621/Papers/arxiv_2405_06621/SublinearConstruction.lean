@@ -24,7 +24,7 @@ import TauCeti.InformationTheory.Coding.Elementary.MinimumDistance
 /-!
 # Sub-Linear Field-Size Two-Burst and Burst-Plus-Random Block Codes (`arXiv:2405.06621`)
 
-Formalization of Section IV Construction I, Theorem 3 (`\label{thm:sub-linear_field_size}` over
+Formalization of Section IV Construction I, Theorem 3 (over
 the smallest prime power $q' \ge l_{(n, b_1)}$), and Appendix A of Shobhit Bhatnagar, Biswadip
 Chakraborty, and P. Vijay Kumar, *On Streaming Codes for Simultaneously Correcting Burst and Random
 Erasures*, `extended_v1.tex` (`arXiv:2405.06621v1`, lines
@@ -60,9 +60,9 @@ Erasures*, `extended_v1.tex` (`arXiv:2405.06621v1`, lines
 * `extended_v1.tex` (`arXiv:2405.06621v1`):
   * Section IV, Construction I (lines 361–373): `constructionOneParityCheck`,
     `constructionOneCode`, `smallestPrimePowGe`, `exists_constructionOneCode_smallestPrimePow`.
-  * Equation `\label{eq:sublin_example}` (lines 375–384):
+  * Eq. (3) (lines 375–384):
     `constructionOneParityCheck_example`.
-  * Theorem `\label{thm:sub-linear_field_size}` and Appendix A (lines 388–406, 504–520):
+  * Theorem 3 and Appendix A (lines 388–406, 504–520):
     `linearIndepOn_col_constructionOneParityCheck_union`,
     `isTwoBurstRecoverable_constructionOneCode`, `rank_constructionOneParityCheck`,
     `finrank_constructionOneCode`, `isInformationSet_constructionOneCode`,
@@ -78,7 +78,7 @@ Erasures*, `extended_v1.tex` (`arXiv:2405.06621v1`, lines
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_06621
 
@@ -108,7 +108,7 @@ theorem constructionOneParityCheck_def {F : Type*} [Semiring F] (b₁ b₂ n : �
           if r.1 = c.1 % b₁ then 1 else 0
         else
           if c.1 < b₁ then 0
-          else if r.1 - b₁ = (c.1 % b₁) % b₂ then α ^ (c.1 / b₁ - 1) else 0 := rfl
+          else if r.1 - b₁ = (c.1 % b₁) % b₂ then α ^ (c.1 / b₁ - 1) else 0 := by rfl
 
 @[simp, grind =]
 theorem constructionOneParityCheck_apply_lt {F : Type*} [Semiring F] (b₁ b₂ n : ℕ) (α : F)
@@ -136,7 +136,7 @@ def constructionOneCode {F : Type*} [Field F] (b₁ b₂ n : ℕ) (α : F) :
 
 /-- Explicit unfolding equation for `constructionOneCode`. -/
 theorem constructionOneCode_def {F : Type*} [Field F] (b₁ b₂ n : ℕ) (α : F) :
-    constructionOneCode b₁ b₂ n α = (constructionOneParityCheck b₁ b₂ n α).checkedBy := rfl
+    constructionOneCode b₁ b₂ n α = (constructionOneParityCheck b₁ b₂ n α).checkedBy := by rfl
 
 /-- Verification of the concrete ternary `[8, 4]` example (`b₁ = 3, b₂ = 1, n = 8, α = 2` over
 `ZMod 3`). -/
@@ -516,7 +516,10 @@ theorem isTwoBurstRecoverable_constructionOneCode {F : Type*} [Field F] {b₁ b�
     {α : F} (hb₂ : 1 ≤ b₂) (hb₂₁ : b₂ ≤ b₁) (hdvd : b₂ ∣ b₁) (hα0 : α ≠ 0)
     (hαinj : Set.InjOn (fun j : ℕ ↦ α ^ j) (Set.Iio (ceilDiv n b₁ - 1))) :
     IsTwoBurstRecoverable b₁ b₂ (constructionOneCode b₁ b₂ n α) := by
-  rintro E ⟨i₁, i₂, hsub⟩
+  rw [isTwoBurstRecoverable_def]
+  rintro E hE
+  rw [isTwoBurstPattern_def] at hE
+  rcases hE with ⟨i₁, i₂, hsub⟩
   rw [constructionOneCode_def, isSubsetRecoverableFromCompl_checkedBy_iff_linearIndepOn_col]
   exact (linearIndepOn_col_constructionOneParityCheck_union hb₂ hb₂₁ hdvd hα0 hαinj
     (injOn_mod_burstSet (n := n) (i₀ := i₁) (b := b₁))
@@ -528,7 +531,10 @@ theorem isCyclicTwoBurstRecoverable_constructionOneCode {F : Type*} [Field F] {b
     {α : F} (hb₂ : 1 ≤ b₂) (hb₂₁ : b₂ ≤ b₁) (hdvd : b₂ ∣ b₁) (hb₁n : b₁ ∣ n)
     (hα0 : α ≠ 0) (hαinj : Set.InjOn (fun j : ℕ ↦ α ^ j) (Set.Iio (ceilDiv n b₁ - 1))) :
     IsCyclicTwoBurstRecoverable b₁ b₂ (constructionOneCode b₁ b₂ n α) := by
-  rintro E ⟨i₁, i₂, hsub⟩
+  rw [isCyclicTwoBurstRecoverable_def]
+  rintro E hE
+  rw [isCyclicTwoBurstPattern_def] at hE
+  rcases hE with ⟨i₁, i₂, hsub⟩
   rw [constructionOneCode_def, isSubsetRecoverableFromCompl_checkedBy_iff_linearIndepOn_col]
   exact (linearIndepOn_col_constructionOneParityCheck_union hb₂ hb₂₁ hdvd hα0 hαinj
     (injOn_mod_cyclicBurstSet hb₁n)
@@ -551,8 +557,11 @@ theorem linearIndepOn_col_constructionOneParityCheck_first {F : Type*} [Field F]
     (hαinj : Set.InjOn (fun j : ℕ ↦ α ^ j) (Set.Iio (ceilDiv n b₁ - 1))) :
     LinearIndepOn F (constructionOneParityCheck b₁ b₂ n α).col {i : Fin n | i.1 < b₁ + b₂} := by
   have hrec := isTwoBurstRecoverable_constructionOneCode hb₂ hb₂₁ hdvd hα0 hαinj
-  refine hrec.linearIndepOn_col ⟨0, b₁, fun i hi ↦ ?_⟩
+  refine hrec.linearIndepOn_col ?_
+  rw [isTwoBurstPattern_def]
+  refine ⟨0, b₁, fun i hi ↦ ?_⟩
   simp only [Set.mem_ofPred_eq] at hi
+  simp only [Set.mem_union, mem_burstSet_iff]
   by_cases hi1 : i.1 < b₁
   · exact Or.inl ⟨Nat.zero_le _, by simpa using hi1⟩
   · exact Or.inr ⟨by omega, hi⟩
@@ -565,8 +574,11 @@ theorem linearIndepOn_col_constructionOneParityCheck_last {F : Type*} [Field F] 
     LinearIndepOn F (constructionOneParityCheck b₁ b₂ n α).col
       {i : Fin n | n - (b₁ + b₂) ≤ i.1} := by
   have hrec := isTwoBurstRecoverable_constructionOneCode hb₂ hb₂₁ hdvd hα0 hαinj
-  refine hrec.linearIndepOn_col ⟨n - (b₁ + b₂), n - b₂, fun i hi ↦ ?_⟩
+  refine hrec.linearIndepOn_col ?_
+  rw [isTwoBurstPattern_def]
+  refine ⟨n - (b₁ + b₂), n - b₂, fun i hi ↦ ?_⟩
   simp only [Set.mem_ofPred_eq] at hi
+  simp only [Set.mem_union, mem_burstSet_iff]
   by_cases hi1 : i.1 < n - b₂
   · exact Or.inl ⟨hi, by omega⟩
   · exact Or.inr ⟨by omega, by have := i.2; omega⟩
@@ -995,7 +1007,7 @@ noncomputable def smallestPrimePowGe (m : ℕ) : ℕ :=
 theorem smallestPrimePowGe_def (m : ℕ) :
     smallestPrimePowGe m =
       @Nat.find (fun q : ℕ ↦ IsPrimePow q ∧ m ≤ q) (Classical.decPred _)
-        (exists_primePow_ge m) := rfl
+        (exists_primePow_ge m) := by rfl
 
 /-- `smallestPrimePowGe m` is a prime power. -/
 theorem isPrimePow_smallestPrimePowGe (m : ℕ) : IsPrimePow (smallestPrimePowGe m) :=
@@ -1019,13 +1031,12 @@ theorem smallestPrimePowGe_le_two_mul_sub_one {m : ℕ} (hm : 2 ≤ m) :
   obtain ⟨p, hp_prime, _, hle⟩ := Nat.exists_prime_lt_and_le_two_mul (m - 1) (by omega)
   exact (smallestPrimePowGe_le_of_isPrimePow hp_prime.isPrimePow (by omega)).trans hle
 
-/-- **Theorem 3 Smallest-Prime-Power Realization (`\label{thm:sub-linear_field_size}`,
-lines 362–391 & 407–410)**: for `1 ≤ b₂ ≤ b₁`, `b₂ ∣ b₁`, and `b₁ + b₂ < n`, letting
-`q' = smallestPrimePowGe (ceilDiv n b₁)` be the smallest prime power `≥ ceilDiv n b₁` (so
-`q' ≤ 2 * (ceilDiv n b₁ - 1)`), there exists a finite field `F` of cardinality `q'` and an element
-`α : F` of multiplicative order `> ceilDiv n b₁ - 2` such that `constructionOneCode b₁ b₂ n α` is
-an `[n, n - (b₁ + b₂)]` `(b₁, b₂)`-code satisfying cyclic recoverability when `b₁ ∣ n` and exact
-minimum distance `3` (`2 * b₁ < n`) or `4` (`n ≤ 2 * b₁`). -/
+/-- **Theorem 3 Smallest-Prime-Power Realization (lines 362–391 & 407–410)**: for `1 ≤ b₂ ≤ b₁`,
+`b₂ ∣ b₁`, and `b₁ + b₂ < n`, letting `q' = smallestPrimePowGe (ceilDiv n b₁)` be the smallest
+prime power `≥ ceilDiv n b₁` (so `q' ≤ 2 * (ceilDiv n b₁ - 1)`), there exists a finite field `F` of
+cardinality `q'` and an element `α : F` of multiplicative order `> ceilDiv n b₁ - 2` such that
+`constructionOneCode b₁ b₂ n α` is an `[n, n - (b₁ + b₂)]` `(b₁, b₂)`-code satisfying cyclic
+recoverability when `b₁ ∣ n` and exact minimum distance `3` (`2 * b₁ < n`) or `4` (`n ≤ 2 * b₁`). -/
 theorem exists_constructionOneCode_smallestPrimePow {b₁ b₂ n : ℕ}
     (hb₂ : 1 ≤ b₂) (hb₂₁ : b₂ ≤ b₁) (hdvd : b₂ ∣ b₁) (hn : b₁ + b₂ < n) :
     let q' := smallestPrimePowGe (ceilDiv n b₁)

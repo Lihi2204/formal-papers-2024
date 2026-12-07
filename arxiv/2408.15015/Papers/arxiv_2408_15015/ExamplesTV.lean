@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giuseppe Serra, Photios A. Stavrou, Marios
    Kountouris, "Alternating Minimization Schemes for Computing Rate-Distortion-Perception
-   Functions With f -Divergence Perception Constraints", arXiv:2408.15015v1,
+   Functions With f -Divergence Perception Constraints", arXiv:2408.15015v2,
    https://arxiv.org/abs/2408.15015v1, DOI: https://doi.org/10.1109/tit.2025.3604602. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see

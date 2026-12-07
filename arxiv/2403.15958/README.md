@@ -1,24 +1,26 @@
-# Convection-Enabled Boundary Control of a 2D Channel Flow (`arXiv:2403.15958v1`)
+# Convection-Enabled Boundary Control of a 2D Channel Flow (`arXiv:2403.15958v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of the mathematical definitions, lemmas, examples, remarks, energy estimates, and main global exponential stabilization theorem of:
 
 - **Authors**: Mohamed Camil Belhadjoudja, Miroslav Krstic, Emmanuel Witrant
 - **Title**: *Convection-Enabled Boundary Control of a 2D Channel Flow*
-- **Preprint Version**: `arXiv:2403.15958v1` (https://arxiv.org/abs/2403.15958)
+- **Preprint Version**: `arXiv:2403.15958v2` (https://arxiv.org/abs/2403.15958)
 
 ## Source & Attribution
 
 - **Title**: *Convection-Enabled Boundary Control of a 2D Channel Flow*
 - **Author(s)**: Mohamed Camil Belhadjoudja, Miroslav Krstic, Emmanuel Witrant
 - **Copyright**: Copyright © 2024 Mohamed Camil Belhadjoudja, Miroslav Krstic, Emmanuel Witrant (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.15958 (`arXiv:2403.15958v1`); arXiv eess.SY (2024)
+- **Source**: https://arxiv.org/abs/2403.15958 (`arXiv:2403.15958v2`); arXiv eess.SY (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and this companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-During formalization of `arXiv:2403.15958v1` (`Final.tex`), two printed statements were found to require sign or parameter-domain adjustments under the paper's standing hypotheses. Both discrepancies are documented below together with compiling zero-`sorry` counterexamples (proved under standard Lean axioms) and sharp repaired theorems:
+During formalization of `arXiv:2403.15958v2` (`Final.tex`), two printed statements were found to require sign or parameter-domain adjustments under the paper's standing hypotheses. Both discrepancies are documented below together with compiling zero-`sorry` counterexamples (proved under standard Lean axioms) and sharp repaired theorems:
 
 1. **Sign Convention in Eq. (16) (`Final.tex:230`), Combined Energy Inequality Eq. (58) (`Final.tex:425–427`), and Discriminant Expansion (`Final.tex:451`)**:
    - *Mathematical analysis*: In Eq. (31) (`Final.tex:291–294`), the pressure-gradient and wall-normal nonlinear convection terms enter $\dot{E}$ with minus signs ($-\int_0^{L_x}\int_0^{L_y}(u p_x + v p_y)\,dy\,dx - \int_0^{L_x}\int_0^{L_y} v(u v_x + v v_y)\,dy\,dx$). Substituting Eq. (39) (`Final.tex:335`, equal to $-\psi \int_0^{L_x} F(x)[p(x, L_y) + p(x, 0)]\,dx$) and Eq. (54) (`Final.tex:408`, equal to $-\psi^3 \int_0^{L_x} F(x)^3\,dx$) into Eq. (31) yields $+[\int_0^{L_x} F(x)(p(x,0)+p(x,L_y))\,dx]\psi + [\int_0^{L_x} F(x)^3\,dx]\psi^3$ rather than the printed minus signs in Eq. (58) (`Final.tex:425–427`). Consequently, reducing Eq. (58) to the depressed cubic form $\dot{E} \le -\int_0^{L_x}\int_0^{L_y} u\bar{U}'v\,dy\,dx + \beta(p)\Psi + \Psi^3$ (`Final.tex:436`) where $\Psi$ solves $\Psi^3 + \beta(p)\Psi + q(u,v,p) = 0$ (Eq. (61), `Final.tex:440`) requires the positive sign $\psi = +\Psi / \sqrt[3]{\int_0^{L_x} F(x)^3\,dx}$ rather than the printed minus sign in Eq. (16) (`Final.tex:230`). With the printed minus sign, the convective boundary term evaluates to $+q(u,v,p) > 0$ when $E > 0$, which overwhelms viscous dissipation at large Reynolds numbers (including Section IV's $R = 5 \times 10^4$) and produces $\dot{E} > 0$. In addition, expanding $q^2/4 + \beta^3/27$ on `Final.tex:451` with $q = \Gamma + \frac{2\sqrt{3}}{9}|\beta|^{3/2}$ yields $+\frac{1}{27}(|\beta|^3 + \beta^3) \ge 0$ rather than $+\frac{1}{27}(|\beta|^3 - \beta^3)$.

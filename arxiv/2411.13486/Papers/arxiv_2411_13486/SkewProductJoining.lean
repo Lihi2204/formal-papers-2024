@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Valery V. Ryzhikov,
 "Around Krygin-Atkinson, Shneiberg theorems, the recurrence with zero integrals",
-arXiv:2411.13486 (v1), https://arxiv.org/abs/2411.13486.
+arXiv:2411.13486 (v2), https://arxiv.org/abs/2411.13486.
 Original paper copyright (c) 2024 Valery V. Ryzhikov, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Papers.arxiv_2411_13486.InfiniteCascade
 # Integer-Cocycle Skew Products, Self-Joinings, and Lifting the del Junco–Rudolph Property
 
 This module formalizes Section 3 of Valery V. Ryzhikov, *Around Krygin-Atkinson, Shneiberg
-theorems, the recurrence with zero integrals* (`arXiv:2411.13486v1`), covering integer-cocycle skew
+theorems, the recurrence with zero integrals* (`arXiv:2411.13486v2`), covering integer-cocycle skew
 products $R(x, y) = (S(x), T^{n(x)}(y))$ over measure-preserving automorphisms, pairwise
 independent self-joinings and the del Junco–Rudolph (JR) joining-triviality property, the
 Krygin–Atkinson zero-cocycle-return joining triviality engine, lifting of the JR property to
@@ -61,7 +61,7 @@ does not satisfy the JR property.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2411.13486v1`), Section 3:
+Corresponds to `main.tex` (`arXiv:2411.13486v2`), Section 3:
 - Pairwise independent self-joinings on $X^{\times n}$ ($n > 2$) and definition of the
   del Junco–Rudolph (JR) property (`main.tex` lines 171–172; Russian lines 388–389):
   `IsPairwiseIndepSelfJoining`,

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julia Liebert, Federico Castillo,
    Jean-Philippe Labbé, Tomasz Maciazek, Christian Schilling, "Solving one-body ensemble
-   N-representability problems with spin", arXiv:2412.01805 (v1),
-   https://arxiv.org/abs/2412.01805v1, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
+   N-representability problems with spin", arXiv:2412.01805 (v2),
+   https://arxiv.org/abs/2412.01805v2, DOI: https://doi.org/10.22331/q-2025-12-02-1921. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,15 +26,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Spin-Adapted Pauli Constraints and Minkowski Sum (`r = 1`)
 
-Formalization of Section 4.1, Eqs. (24)–(27), and Figure 6 of
-Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v1`), under standard Lean axioms
+Formalization of Section 4.1, Eqs. (35)–(39), and Figure 6 of
+Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v2`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Reusable prefix-sum and configuration helpers**: cardinality bounds for `Fin` intervals
-   (`card_filter_Ico_eq`, `card_filter_lt_eq`, `card_filter_lt_le`),
+   (`card_filter_Ico_eq`, `card_filter_lt_eq`, `card_filter_lt_le`), `prefixSum_nat_cast`,
    prefix-sum splitting and upper bounds for spin-valid configurations, and
    `orbitalConfig_le_iff_forall_prefixSum_occ_ge`.
-2. **Spin-adapted Pauli polytope and Minkowski sum (`Sec. 4.1`, Eqs. (25)–(27))**:
+2. **Spin-adapted Pauli polytope and Minkowski sum (`Sec. 4.1`, Eqs. (36)–(39))**:
    `spinPauliVertex`, `pauliBetaVertex`, `pauliAlphaVertex`, `SatisfiesSpinPauliConstraints`,
    `generatingVertices_one`, `spectralPolytopeVRep_one_eq_permOrbitHull`,
    `permOrbitHull_spinPauliVertex_eq_minkowski`, `permOrbitHull_spinPauliVertex_eq_set_add`,
@@ -47,7 +47,7 @@ Liebert–Castillo–Labbé–Maciazek–Schilling (`arXiv:2412.01805v1`), under
 
 ## Source correspondence
 
-* `w-spin-v5quantum.tex` (`arXiv:2412.01805v1`), Section 4.1
+* `w-spin-v5quantum.tex` (`arXiv:2412.01805v2`), Section 4.1
   and Figure 6.
 
 ## Formalization Notes
@@ -82,7 +82,14 @@ theorem card_filter_Ico_eq {d a b : ℕ} (hab : a ≤ b) (hb : b ≤ d) :
 /-- Cardinality of `{i : Fin d | i.1 < m}` equals `m` when `m ≤ d`. -/
 theorem card_filter_lt_eq {d m : ℕ} (hm : m ≤ d) :
     (Finset.univ.filter fun i : Fin d ↦ i.1 < m).card = m := by
-  simpa using card_filter_Ico_eq (Nat.zero_le m) hm
+  have hset : (Finset.univ.filter fun i : Fin d ↦ i.1 < m) =
+      Finset.univ.filter fun i : Fin d ↦ 0 ≤ i.1 ∧ i.1 < m := by
+    ext i
+    simp
+  calc (Finset.univ.filter fun i : Fin d ↦ i.1 < m).card
+      = (Finset.univ.filter fun i : Fin d ↦ 0 ≤ i.1 ∧ i.1 < m).card := by rw [hset]
+    _ = m - 0 := card_filter_Ico_eq (Nat.zero_le m) hm
+    _ = m := Nat.sub_zero m
 
 /-- Cardinality of `{i : Fin d | i.1 < m}` is at most `m`. -/
 theorem card_filter_lt_le {d m : ℕ} :
@@ -120,15 +127,24 @@ theorem prefixSum_ite_lt_one {d m : ℕ} (k : ℕ) :
 /-- Natural-number prefix sums commute with casting to `ℝ`. -/
 theorem prefixSum_nat_cast {d : ℕ} (m : ℕ) (f : Fin d → ℕ) :
     TauCeti.prefixSum m (fun i ↦ (f i : ℝ)) = ((TauCeti.prefixSum m f : ℕ) : ℝ) := by
-  simp only [TauCeti.prefixSum_def, Nat.cast_sum]
+  have hl : TauCeti.prefixSum m (fun i ↦ (f i : ℝ)) =
+      ∑ i : Fin d with i.1 < m, (f i : ℝ) :=
+    TauCeti.prefixSum_def m (fun i ↦ (f i : ℝ))
+  have hr : ((TauCeti.prefixSum m f : ℕ) : ℝ) =
+      ((∑ i : Fin d with i.1 < m, f i : ℕ) : ℝ) := by
+    rw [TauCeti.prefixSum_def]
+  rw [hl, hr, Nat.cast_sum]
 
 /-- Prefix sum of length `k.1 + 1` expressed as a sum over `Finset.Iic k`. -/
 theorem prefixSum_eq_sum_Iic {d : ℕ} (k : Fin d) (f : Fin d → ℕ) :
     TauCeti.prefixSum (k.1 + 1) f = ∑ i ∈ Finset.Iic k, f i := by
-  rw [TauCeti.prefixSum_def]
-  refine Finset.sum_congr (by
-    ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Iic, Fin.le_def]
-    omega) fun _ _ ↦ rfl
+  have hset : (Finset.univ.filter fun i : Fin d ↦ i.1 < k.1 + 1) = Finset.Iic k := by
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Iic, Fin.le_def]
+    omega
+  calc TauCeti.prefixSum (k.1 + 1) f
+      = ∑ i : Fin d with i.1 < k.1 + 1, f i := TauCeti.prefixSum_def _ _
+    _ = ∑ i ∈ Finset.Iic k, f i := by rw [hset]
 
 /-- Poset order `c₁ ≤ c₂` in terms of all natural-number `TauCeti.prefixSum` bounds. -/
 theorem orbitalConfig_le_iff_forall_prefixSum_occ_ge {N d : ℕ} {c₁ c₂ : OrbitalConfig N d} :
@@ -148,11 +164,21 @@ theorem orbitalConfig_le_iff_forall_prefixSum_occ_ge {N d : ℕ} {c₁ c₂ : Or
 theorem prefixSum_split_Ico {d : ℕ} {a b : ℕ} (hab : a ≤ b) (f : Fin d → ℕ) :
     TauCeti.prefixSum b f =
       TauCeti.prefixSum a f + ∑ i : Fin d with a ≤ i.1 ∧ i.1 < b, f i := by
-  simp only [TauCeti.prefixSum_def]
-  rw [← Finset.sum_union (Finset.disjoint_filter.mpr fun _ _ h1 h2 ↦ by omega)]
-  refine Finset.sum_congr (by
-    ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]; omega)
-    fun _ _ ↦ rfl
+  have hdisj : Disjoint (Finset.univ.filter fun i : Fin d ↦ i.1 < a)
+      (Finset.univ.filter fun i : Fin d ↦ a ≤ i.1 ∧ i.1 < b) :=
+    Finset.disjoint_filter.mpr fun _ _ h1 h2 ↦ by omega
+  have hunion : (Finset.univ.filter fun i : Fin d ↦ i.1 < a) ∪
+      (Finset.univ.filter fun i : Fin d ↦ a ≤ i.1 ∧ i.1 < b) =
+      Finset.univ.filter fun i : Fin d ↦ i.1 < b := by
+    ext i
+    simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
+    omega
+  calc TauCeti.prefixSum b f
+      = ∑ i : Fin d with i.1 < b, f i := TauCeti.prefixSum_def _ _
+    _ = ∑ i ∈ (Finset.univ.filter fun i : Fin d ↦ i.1 < a) ∪
+          (Finset.univ.filter fun i : Fin d ↦ a ≤ i.1 ∧ i.1 < b), f i := by rw [hunion]
+    _ = TauCeti.prefixSum a f + ∑ i : Fin d with a ≤ i.1 ∧ i.1 < b, f i := by
+        rw [Finset.sum_union hdisj, TauCeti.prefixSum_def]
 
 /-- Prefix sum of a single-coordinate indicator vector. -/
 theorem prefixSum_single_indicator {d : ℕ} (m : ℕ) (a : Fin d) :
@@ -177,9 +203,15 @@ theorem spinValid_card_occ_two_le {N twoS d : ℕ} (hle : twoS ≤ N)
 /-- Every occupation prefix sum is bounded above by the particle number `N`. -/
 theorem prefixSum_occ_le_N {N d : ℕ} (c : OrbitalConfig N d) (m : ℕ) :
     TauCeti.prefixSum m c.occ ≤ N := by
-  calc TauCeti.prefixSum m c.occ = ∑ i : Fin d with i.1 < m, c.occ i := TauCeti.prefixSum_def _ _
-    _ ≤ ∑ i : Fin d, c.occ i := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
-    _ = N := c.sum_occ
+  have hdef : TauCeti.prefixSum m c.occ = ∑ i : Fin d with i.1 < m, c.occ i :=
+    TauCeti.prefixSum_def m c.occ
+  have hle : ∑ i : Fin d with i.1 < m, c.occ i ≤ ∑ i : Fin d, c.occ i :=
+    Finset.sum_le_sum_of_subset (Finset.subset_univ _)
+  have hsum : ∑ i : Fin d, c.occ i = N := c.sum_occ
+  calc TauCeti.prefixSum m c.occ
+      = ∑ i : Fin d with i.1 < m, c.occ i := hdef
+    _ ≤ ∑ i : Fin d, c.occ i := hle
+    _ = N := hsum
 
 /-- When the first `m` occupations already sum to `N`, all indices `i ≥ m` have `c.occ i = 0`. -/
 theorem occ_tail_zero_of_prefixSum_eq_N {N d : ℕ} (c : OrbitalConfig N d) {m : ℕ}
@@ -226,33 +258,53 @@ theorem prefixSum_le_two_mul_of_le_two {d : ℕ} {x : Fin d → ℝ}
 theorem prefixSum_le_sum_of_nonneg {d : ℕ} {x : Fin d → ℝ}
     (hx : ∀ i, 0 ≤ x i) (m : ℕ) :
     TauCeti.prefixSum m x ≤ ∑ i : Fin d, x i := by
-  rw [TauCeti.prefixSum_def]
-  exact Finset.sum_le_univ_sum_of_nonneg hx
+  have hdef : TauCeti.prefixSum m x = ∑ i : Fin d with i.1 < m, x i :=
+    TauCeti.prefixSum_def m x
+  have hle : ∑ i : Fin d with i.1 < m, x i ≤ ∑ i : Fin d, x i :=
+    Finset.sum_le_univ_sum_of_nonneg hx
+  calc TauCeti.prefixSum m x
+      = ∑ i : Fin d with i.1 < m, x i := hdef
+    _ ≤ ∑ i : Fin d, x i := hle
 
 /-- Exact prefix sum `2 * m` when `c.occ i = 2` for all `i < m ≤ d`. -/
 theorem prefixSum_eq_two_mul_of_forall {N d m : ℕ} (c : OrbitalConfig N d) (hm : m ≤ d)
     (h : ∀ i : Fin d, i.1 < m → c.occ i = 2) :
     TauCeti.prefixSum m c.occ = 2 * m := by
-  rw [TauCeti.prefixSum_def, Finset.sum_congr rfl fun i hi ↦
-    h i (Finset.mem_filter.mp hi).2, Finset.sum_const, smul_eq_mul, card_filter_lt_eq hm,
-    Nat.mul_comm]
+  have hsum : ∑ i : Fin d with i.1 < m, c.occ i = ∑ i : Fin d with i.1 < m, 2 :=
+    Finset.sum_congr rfl fun i hi ↦ h i (Finset.mem_filter.mp hi).2
+  have hcard : (Finset.univ.filter fun i : Fin d ↦ i.1 < m).card = m := card_filter_lt_eq hm
+  calc TauCeti.prefixSum m c.occ
+      = ∑ i : Fin d with i.1 < m, c.occ i := TauCeti.prefixSum_def m c.occ
+    _ = ∑ i : Fin d with i.1 < m, 2 := hsum
+    _ = (Finset.univ.filter fun i : Fin d ↦ i.1 < m).card * 2 := by
+        rw [Finset.sum_const, smul_eq_mul]
+    _ = 2 * m := by rw [hcard, Nat.mul_comm]
 
 /-- Sum of `c.occ` over `[a, b)` equals `b - a` when `c.occ i = 1` on `[a, b)`. -/
 theorem sum_Ico_eq_one_mul {N d a b : ℕ} (c : OrbitalConfig N d) (hab : a ≤ b) (hb : b ≤ d)
     (h : ∀ i : Fin d, a ≤ i.1 → i.1 < b → c.occ i = 1) :
     (∑ i : Fin d with a ≤ i.1 ∧ i.1 < b, c.occ i) = b - a := by
-  rw [Finset.sum_congr rfl fun i hi ↦
-    h i (Finset.mem_filter.mp hi).2.1 (Finset.mem_filter.mp hi).2.2,
-    Finset.sum_const, smul_eq_mul, mul_one, card_filter_Ico_eq hab hb]
+  have hsum : ∑ i : Fin d with a ≤ i.1 ∧ i.1 < b, c.occ i =
+      ∑ i : Fin d with a ≤ i.1 ∧ i.1 < b, 1 :=
+    Finset.sum_congr rfl fun i hi ↦
+      h i (Finset.mem_filter.mp hi).2.1 (Finset.mem_filter.mp hi).2.2
+  calc (∑ i : Fin d with a ≤ i.1 ∧ i.1 < b, c.occ i)
+      = ∑ i : Fin d with a ≤ i.1 ∧ i.1 < b, 1 := hsum
+    _ = (Finset.univ.filter fun i : Fin d ↦ a ≤ i.1 ∧ i.1 < b).card := by
+        rw [Finset.sum_const, smul_eq_mul, mul_one]
+    _ = b - a := card_filter_Ico_eq hab hb
 
 /-- Prefix sum bound `2 * m - 1` when some orbital `i₀ < m` has occupation at most `1`. -/
 theorem prefixSum_le_two_mul_sub_one_of_lt {N d m : ℕ} (c : OrbitalConfig N d) (hm : m ≤ d)
     {i₀ : Fin d} (hi₀m : i₀.1 < m) (hi₀1 : c.occ i₀ ≤ 1) :
     TauCeti.prefixSum m c.occ ≤ 2 * m - 1 := by
+  let F := Finset.univ.filter fun j : Fin d ↦ j.1 < m
+  have hi₀mem : i₀ ∈ F := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi₀m⟩
+  have hle := sum_le_mul_card_sub_add F c.occ 2 (fun j _ ↦ c.occ_le_two j) hi₀mem
+  have hcard : F.card = m := card_filter_lt_eq hm
   rw [TauCeti.prefixSum_def]
-  have hle := sum_le_mul_card_sub_add (Finset.univ.filter fun j : Fin d ↦ j.1 < m) c.occ 2
-    (fun j _ ↦ c.occ_le_two j) (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi₀m⟩)
-  rw [card_filter_lt_eq hm] at hle
+  change ∑ j ∈ F, c.occ j ≤ 2 * m - 1
+  rw [hcard] at hle
   omega
 
 /-- Interval sum bound `b - a - 1` when `c.occ ≤ 1` on `[a, b)` and vanishes at `i₀ ∈ [a, b)`. -/
@@ -273,7 +325,7 @@ end Helpers
 section SpinPauliSection
 
 /-- The unique spin-adapted highest-weight generating vertex `v = (2,...,2, 1,...,1, 0,...,0)`
-with `(N - twoS)/2` entries equal to `2` and `twoS` entries equal to `1` (`Eq. (24)`). -/
+with `(N - twoS)/2` entries equal to `2` and `twoS` entries equal to `1` (`Eq. (35)`). -/
 def spinPauliVertex (N twoS d : ℕ) : Fin d → ℝ :=
   fun i ↦ if i.1 < (N - twoS) / 2 then 2 else if i.1 < (N + twoS) / 2 then 1 else 0
 
@@ -291,7 +343,7 @@ theorem spinPauliVertex_apply (N twoS d : ℕ) (i : Fin d) :
   rw [spinPauliVertex_def]
 
 /-- The spin-`β` Pauli hypersimplex vertex `p⁽¹⁾ = (1,...,1, 0,...,0)` with `(N - twoS)/2` ones
-(`Eq. (26)`). -/
+(`Eq. (37)`). -/
 def pauliBetaVertex (N twoS d : ℕ) : Fin d → ℝ :=
   fun i ↦ if i.1 < (N - twoS) / 2 then 1 else 0
 
@@ -307,7 +359,7 @@ theorem pauliBetaVertex_apply (N twoS d : ℕ) (i : Fin d) :
   rw [pauliBetaVertex_def]
 
 /-- The spin-`α` Pauli hypersimplex vertex `p⁽²⁾ = (1,...,1, 0,...,0)` with `(N + twoS)/2` ones
-(`Eq. (26)`). -/
+(`Eq. (37)`). -/
 def pauliAlphaVertex (N twoS d : ℕ) : Fin d → ℝ :=
   fun i ↦ if i.1 < (N + twoS) / 2 then 1 else 0
 
@@ -387,7 +439,7 @@ theorem spinPauliVertex_sum {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even (N
   rw [← highestWeightConfig_occVec_eq N twoS d hle heven hd]
   exact OrbitalConfig.sum_occVec _
 
-/-- The spin-adapted Pauli constraints (`Eq. (25)`) for `(N, twoS, d)` on the decreasing
+/-- The spin-adapted Pauli constraints (`Eq. (36)`) for `(N, twoS, d)` on the decreasing
 rearrangement `λ↓ = TauCeti.decSort lam`. -/
 def SatisfiesSpinPauliConstraints (N twoS d : ℕ) (lam : Fin d → ℝ) : Prop :=
   let x := TauCeti.decSort lam
@@ -403,14 +455,27 @@ theorem satisfiesSpinPauliConstraints_def (N twoS d : ℕ) (lam : Fin d → ℝ)
         (∑ i : Fin d, TauCeti.decSort lam i = (N : ℝ)) ∧
         (∀ k : ℕ, (N - twoS) / 2 ≤ k → k ≤ (N + twoS) / 2 →
           TauCeti.prefixSum k (TauCeti.decSort lam) ≤ (((N - twoS) / 2 : ℕ) : ℝ) + (k : ℝ)) := by
-  simp only [SatisfiesSpinPauliConstraints, TauCeti.prefixSum_def]
+  constructor
+  · rintro ⟨hb, hs, hp⟩
+    refine ⟨hb, hs, fun k hkK hkJ ↦ ?_⟩
+    rw [TauCeti.prefixSum_def]
+    exact hp k hkK hkJ
+  · rintro ⟨hb, hs, hp⟩
+    refine ⟨hb, hs, fun k hkK hkJ ↦ ?_⟩
+    rw [← TauCeti.prefixSum_def]
+    exact hp k hkK hkJ
 
 /-- Total sum identity for vectors satisfying `SatisfiesSpinPauliConstraints`. -/
 theorem SatisfiesSpinPauliConstraints.sum_eq {N twoS d : ℕ} {lam : Fin d → ℝ}
     (h : SatisfiesSpinPauliConstraints N twoS d lam) :
     ∑ i : Fin d, lam i = (N : ℝ) := by
-  rw [← TauCeti.sum_decSort lam]
-  exact ((satisfiesSpinPauliConstraints_def N twoS d lam).mp h).2.1
+  have hdec : ∑ i : Fin d, lam i = ∑ i : Fin d, TauCeti.decSort lam i :=
+    (TauCeti.sum_decSort lam).symm
+  have hN : ∑ i : Fin d, TauCeti.decSort lam i = (N : ℝ) :=
+    ((satisfiesSpinPauliConstraints_def N twoS d lam).mp h).2.1
+  calc ∑ i : Fin d, lam i
+      = ∑ i : Fin d, TauCeti.decSort lam i := hdec
+    _ = (N : ℝ) := hN
 
 /-- For `r = 1`, `generatingVertices` is the singleton `{spinPauliVertex N twoS d}`. -/
 theorem generatingVertices_one {N twoS d : ℕ} (hle : twoS ≤ N) (heven : Even (N - twoS))
@@ -463,7 +528,7 @@ theorem spectralPolytopeVRep_one_eq_permOrbitHull {N twoS d : ℕ} (hle : twoS �
       Convex.permOrbitHull d {spinPauliVertex N twoS d} := by
   rw [spectralPolytopeVRep_def, generatingVertices_one hle heven hd]
 
-/-- **Minkowski sum characterization (`Eq. (27)`)**: the spin-adapted Pauli polytope equals the
+/-- **Minkowski sum characterization (`Eq. (39)`)**: the spin-adapted Pauli polytope equals the
 Minkowski sum of the `N_β = (N - 2S)/2` and `N_α = (N + 2S)/2` Pauli hypersimplices. -/
 theorem permOrbitHull_spinPauliVertex_eq_minkowski {N twoS d : ℕ} (hle : twoS ≤ N) :
     Convex.permOrbitHull d {spinPauliVertex N twoS d} =
@@ -485,7 +550,7 @@ theorem permOrbitHull_spinPauliVertex_eq_minkowski {N twoS d : ℕ} (hle : twoS 
     exact TauCeti.MajorizedBy.add_of_antitone (pauliBetaVertex_antitone N twoS d)
       (pauliAlphaVertex_antitone N twoS d) hx₁ hx₂
 
-/-- Explicit elementwise Minkowski sum form of `Eq. (27)`:
+/-- Explicit elementwise Minkowski sum form of `Eq. (39)`:
 `Σ_{N,S}(w₀) = { x₁ + x₂ | x₁ ∈ P^{(1)}_{N,S}, x₂ ∈ P^{(2)}_{N,S} }`. -/
 theorem permOrbitHull_spinPauliVertex_eq_set_add {N twoS d : ℕ} (hle : twoS ≤ N) :
     Convex.permOrbitHull d {spinPauliVertex N twoS d} =
@@ -555,7 +620,7 @@ theorem mem_permOrbitHull_spinPauliVertex_iff_satisfiesSpinPauli {N twoS d : ℕ
         exact prefixSum_le_sum_of_nonneg (fun i ↦ (hbounds i).1) m
 
 /-- **Exact `r = 1` V-rep = H-rep**: `lam ∈ spectralPolytopeVRep N twoS d 1 (![1])` if and only if
-`lam` satisfies the spin-adapted Pauli constraints (`Eq. (25)`). -/
+`lam` satisfies the spin-adapted Pauli constraints (`Eq. (36)`). -/
 theorem mem_spectralPolytopeVRep_one_iff_satisfiesSpinPauli {N twoS d : ℕ}
     (hle : twoS ≤ N) (heven : Even (N - twoS)) (hd : (N + twoS) / 2 ≤ d)
     {lam : Fin d → ℝ} :
@@ -569,8 +634,15 @@ theorem prefixSum_lineupVertex {N twoS d r : ℕ} (w : Fin r → ℝ)
     (l : Fin r → SpinConfigState N twoS d) (m : ℕ) :
     TauCeti.prefixSum m (lineupVertex w l) =
       ∑ J : Fin r, w J * TauCeti.prefixSum m (l J).1.1.occVec := by
-  simp only [TauCeti.prefixSum_def, lineupVertex_apply, Finset.mul_sum]
-  exact Finset.sum_comm
+  have hterm : ∀ i : Fin d, lineupVertex w l i = ∑ J : Fin r, w J * (l J).1.1.occVec i :=
+    fun i ↦ lineupVertex_apply w l i
+  calc TauCeti.prefixSum m (lineupVertex w l)
+      = ∑ i : Fin d with i.1 < m, lineupVertex w l i := TauCeti.prefixSum_def _ _
+    _ = ∑ i : Fin d with i.1 < m, ∑ J : Fin r, w J * (l J).1.1.occVec i :=
+        Finset.sum_congr rfl fun i _ ↦ hterm i
+    _ = ∑ J : Fin r, ∑ i : Fin d with i.1 < m, w J * (l J).1.1.occVec i := Finset.sum_comm
+    _ = ∑ J : Fin r, w J * TauCeti.prefixSum m (l J).1.1.occVec :=
+        Finset.sum_congr rfl fun J _ ↦ by rw [← Finset.mul_sum, TauCeti.prefixSum_def]
 
 /-- Every point in `spectralPolytopeVRep N twoS d r w` satisfies `SatisfiesSpinPauliConstraints`
 for nonnegative antitone normalized weights `w`. -/

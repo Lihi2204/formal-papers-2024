@@ -1442,7 +1442,7 @@ noncomputable def primeGapAP (q r x : ℕ) : ℕ :=
   sSup {d : ℕ | ∃ p₁ p₂ : ℕ, p₁.Prime ∧ p₂.Prime ∧ p₁ % q = r % q ∧ p₂ % q = r % q ∧
     p₁ < p₂ ∧ p₂ ≤ x ∧ (∀ p, p₁ < p → p < p₂ → p.Prime → p % q ≠ r % q) ∧ d = p₂ - p₁}
 
-/-- Generalized Cramér Conjecture A (Kourbatov–Wolf 2018, Conjecture `conj:gencramconj`):
+/-- Generalized Cramér Conjecture A (Kourbatov–Wolf 2018, Conjecture 3.1):
 for every `q > r ≥ 1` with `gcd(q, r) = 1`, `G_{q,r}(x) = O(φ(q) (log x)^2)` as `x → ∞`. -/
 @[expose]
 def GeneralizedCramerConjectureA : Prop :=

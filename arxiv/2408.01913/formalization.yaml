@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2408.01913"
     source_category: "arxiv"
     arxiv: "2408.01913"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1016/j.aim.2025.110661"
     venue: "Advances in Mathematics"
 

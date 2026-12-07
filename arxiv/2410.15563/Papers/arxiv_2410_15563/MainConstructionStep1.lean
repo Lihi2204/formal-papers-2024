@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Titov, "Variants of Solovay
-   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v1. Original paper copyright
+   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v3. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Computability.RE
 # Main Construction Step 1: Domain Enumeration, Threshold `b`, and Half-Monotone `g̃`
 
 This module formalizes the initial Section 3 setup and Claim 1 of Ivan Titov's preprint
-*Variants of Solovay reducibility* (`arXiv:2410.15563v1`) under standard Lean axioms:
+*Variants of Solovay reducibility* (`arXiv:2410.15563v3`) under standard Lean axioms:
 
 - **Computable injective enumeration of `dom(g)`**: `IsSolovayDomEnum`, `exists_isSolovayDomEnum`,
   `gAtIdx`, `gAtIdx_mem`, and `computable_gAtIdx`.
@@ -58,7 +58,7 @@ This module formalizes the initial Section 3 setup and Claim 1 of Ivan Titov's p
 
 ## Source correspondence
 
-- `Artikel.tex` (`arXiv:2410.15563v1`, Section 3):
+- `Artikel.tex` (`arXiv:2410.15563v3`, Section 3):
   - Maximal domain threshold (`(20)`, `\eqref{eq:define-b}`): `maxDomThreshold`,
     `le_maxDomThreshold_of_isQTranslationFun`, `maxDomThreshold_le_one`,
     `dom_of_lt_maxDomThreshold`, `maxDomThreshold_eq_one_of_total`.

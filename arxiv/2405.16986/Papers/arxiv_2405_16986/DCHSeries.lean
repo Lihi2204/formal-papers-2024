@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emir Baysazan, Tolga Birkandan, Ismail
-   Eyuphan Unver, "Analysis of scalar fields with series convolution", arXiv:2405.16986 (v1),
+   Eyuphan Unver, "Analysis of scalar fields with series convolution", arXiv:2405.16986 (v2),
    https://arxiv.org/abs/2405.16986, DOI: https://doi.org/10.1140/epjc/s10052-024-13312-5.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,7 +29,7 @@ import Mathlib.Tactic.FinCases
 # Double-Confluent Heun Equation: Formal Series, Recurrence, Matrix System, and Convergence
 
 Formalization of Section 3 ("General form of the double-confluent Heun equation") and the DCH
-part of Appendix A of Baysazan, Birkandan, and Ünver (`arXiv:2405.16986v1`) under standard Lean
+part of Appendix A of Baysazan, Birkandan, and Ünver (`arXiv:2405.16986v2`) under standard Lean
 axioms:
 
 1. **DCH ODE (`heund`)**: rational normal-form predicate `IsDCHODESolOn` and cleared-denominator

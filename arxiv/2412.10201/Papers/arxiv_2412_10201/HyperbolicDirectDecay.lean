@@ -17,9 +17,9 @@ public import Papers.arxiv_2412_10201.SelfSimilarMetric
 /-!
 # Direct Hyperbolic Decay of Nonstandard Expansivity Constants
 
-This module formalizes Theorem `\ref{Directo}` of Section 6 of Alfonso Artigue, Luis Ferrari,
+This module formalizes Theorem 6.3 of Section 6 of Alfonso Artigue, Luis Ferrari,
 and Jorge Groisman, *Nonstandard analysis of asymptotic points of expansive systems*
-(`arXiv:2412.10201`, CC0 1.0): if `dist` is an expansive hyperbolic metric with expanding factor
+(`arXiv:2412.10201v1`, CC0 1.0): if `dist` is an expansive hyperbolic metric with expanding factor
 `lam > 1` for a homeomorphism `f : X ≃ₜ X` and `f` admits doubly asymptotic points `x ≠ y`, then
 there exists a standard constant `C > 0` such that
 `starExpansivitySup f N < (C : ℝ*) / starRpow (lam : ℝ*) (starNatToReal N / 2)` for every infinite
@@ -27,21 +27,21 @@ nonstandard natural number `N : StarNat`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2412.10201».exists_const_forall_starExpansivitySup_lt_of_doublyAsymptotic`:
+- `Papers.arxiv_2412_10201.exists_const_forall_starExpansivitySup_lt_of_doublyAsymptotic`:
   exponential decay of `starExpansivitySup f N` for every infinite `N : StarNat` given a distinct
   doubly asymptotic pair `x ≠ y`.
-- `Papers.«arxiv-2412.10201».exists_const_forall_starExpansivitySup_lt`:
+- `Papers.arxiv_2412_10201.exists_const_forall_starExpansivitySup_lt`:
   the same exponential decay formulated directly from `HasDoublyAsymptoticPts f`.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2412.10201v1`):
-- §6 Theorem `\ref{Directo}` (lines 821–831):
+- §6 Theorem 6.3 (lines 821–831):
   `exists_const_forall_starExpansivitySup_lt_of_doublyAsymptotic`,
   `exists_const_forall_starExpansivitySup_lt`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_10201
 

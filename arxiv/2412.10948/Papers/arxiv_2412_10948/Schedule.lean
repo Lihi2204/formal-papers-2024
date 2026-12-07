@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Le,
-   "Generative Modeling with Diffusion", arXiv:2412.10948 (v1),
+   "Generative Modeling with Diffusion", arXiv:2412.10948 (v2),
    https://arxiv.org/abs/2412.10948. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 This module formalizes the continuous forward-process noise schedules $\gamma(t)$ and $\beta(t)$
 and discrete time grids $\{t_n\}_{n=0}^N$ from Justin Le, *"Generative Modeling with Diffusion"*,
-`arXiv:2412.10948v1`.
+`arXiv:2412.10948v2`.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ and discrete time grids $\{t_n\}_{n=0}^N$ from Justin Le, *"Generative Modeling 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2412.10948v1`):
+Corresponds to `main.tex` (`arXiv:2412.10948v2`):
 * Section 2.1 (`\label{sec:forward}`, `\eqref{eq:gamma_def}`, `\eqref{eq:beta_def}`):
   `gammaSchedule` and `betaSchedule` with their analytic and asymptotic properties.
 * Section 2.2 (`\label{sec:discretize}`, `\eqref{eq:Forward_Solution_Recursive}`):

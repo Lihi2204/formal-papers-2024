@@ -11,12 +11,14 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2401_16835.FiniteElementSpaces
-public import Papers.arxiv_2401_16835.ContinuousBalance
-public import Papers.arxiv_2401_16835.RelaxationScheme
-public import Papers.arxiv_2401_16835.DFPScheme
-public import Papers.arxiv_2401_16835.ManufacturedSolutions
-public import Papers.arxiv_2401_16835.ErrataCounterexamples
+import Papers.arxiv_2401_16835.ConformingCubeMesh
+import Papers.arxiv_2401_16835.ConformingPartition
+import Papers.arxiv_2401_16835.FiniteElementSpaces
+import Papers.arxiv_2401_16835.ContinuousBalance
+import Papers.arxiv_2401_16835.RelaxationScheme
+import Papers.arxiv_2401_16835.DFPScheme
+import Papers.arxiv_2401_16835.ManufacturedSolutions
+import Papers.arxiv_2401_16835.ErrataCounterexamples
 
 /-!
 # Formalization of `arXiv:2401.16835`
@@ -29,6 +31,12 @@ appearing in wind-forced ocean waves"* (`arXiv:2401.16835`,
 
 ## Module Map
 
+- `Papers.arxiv_2401_16835.ConformingCubeMesh`: conforming, quasi-uniform $d$-dimensional cube
+  meshes (`IsConformingCubeMesh`), coordinate-degree $\mathbb{Q}^\ell$ polynomial finite
+  element spaces (`ConformingCubeScalarFE`), and weak gradient / $W^{1,2}_0(\Omega)$ embeddings.
+- `Papers.arxiv_2401_16835.ConformingPartition`: unified conforming partition
+  `ConformingPartition Ω` covering both simplicial ($\mathbb{P}^\ell$) and $d$-dimensional cube
+  ($\mathbb{Q}^\ell$) meshes, `ConformingScalarSpace`, and 2D cube non-vacuity.
 - `Papers.arxiv_2401_16835.FiniteElementSpaces`: real and complex conforming Dirichlet finite
   element spaces $\mathcal{V}_h(\mathcal{T}_h; \mathbb{R})$ and
   $\mathcal{V}_h(\mathcal{T}_h; \mathbb{C})$, $L^2$-projection $\mathcal{P}_h$, and discrete

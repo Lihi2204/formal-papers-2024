@@ -1,5 +1,7 @@
 # On statistical independence and density independence
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following notes record statement discrepancies and endpoint normalization conditions in `main.tex` (`arXiv:2411.02357v1`) identified during formalization, together with their verified Lean 4 counterparts in `Papers/arxiv_2411_02357/`.

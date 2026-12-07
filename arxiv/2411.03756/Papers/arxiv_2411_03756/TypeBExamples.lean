@@ -23,7 +23,7 @@ import Mathlib.Tactic.Zify
 # Type $B_n$ Zaslavsky Consistency and Type $B_2$ Benchmark Example
 
 Formalization of Remark 1.5 (Zaslavsky consistency at $t = -1$ for the Type $B_n$ level expansion)
-and Example 1.6 (`\label{subfig:B}`, the four-line non-degenerate Type $B_2$ deformation in
+and Example 1.6 (Figure 1(b), the four-line non-degenerate Type $B_2$ deformation in
 $\mathbb{R}^2$ with characteristic polynomial $t^2 - 4t + 5$, region count $10$, region level
 counts $r_2 = 8$, $r_1 = 0$, $r_0 = 2$, and binomial expansion
 $8\binom{(t-1)/2}{2} + 2\binom{(t-1)/2}{0}$) from `arXiv:2411.03756` (Ningxin Zhang,

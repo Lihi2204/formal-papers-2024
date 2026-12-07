@@ -34,10 +34,10 @@ for ($P_2+P_3$, gem)-free graphs* (`arXiv:2405.17819v1`, Section 4.1, lines 451�
 
 ## Source correspondence
 
-- **Section 4.1, Lemma `\ref{lem:F11}` (lines 455–515)**:
+- **Section 4.1, Lemma 8 (lines 455–515)**:
   `inClassC_or_chromaticNumber_le_of_specialF1Prime_embedding`,
   `inClassC_or_chromaticNumber_le_of_specialF1Prime`.
-- **Section 4.1, Lemma `\ref{lem:F12}` (lines 519–573)**:
+- **Section 4.1, Lemma 9 (lines 519–573)**:
   `inClassC_or_chromaticNumber_le_of_specialF1DoublePrime_embedding`,
   `inClassC_or_chromaticNumber_le_of_specialF1DoublePrime`.
 
@@ -46,7 +46,7 @@ for ($P_2+P_3$, gem)-free graphs* (`arXiv:2405.17819v1`, Section 4.1, lines 451�
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_17819
 
@@ -317,7 +317,7 @@ theorem claim_F11_S_clique (hG : IsP2P3GemFree G) (c : cycleGraph 5 ↪g G)
   have hb'a' : G.Adj b' a' := hK'_clq hb'.1 ha' hb'.2
   have ha_ne_a' : a ≠ a' := fun h ↦
     Set.disjoint_left.mp
-      (pairwise_disjoint_cycleFivePartSet c (by decide : CycleFivePart.partX 0 ≠ .partX 1))
+      (pairwise_disjoint_cycleFivePartSet c (by simp : CycleFivePart.partX 0 ≠ .partX 1))
       ha0 (h ▸ ha'1)
   exact not_gem_f1 hG b' a b a' (c 2)
     ha_ne_a' (fun h ↦ ha0.1 ⟨2, h.symm⟩) (fun h ↦ hb0.1 ⟨2, h.symm⟩)

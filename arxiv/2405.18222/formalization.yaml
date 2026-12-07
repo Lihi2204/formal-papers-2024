@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2405.18222"
     source_category: "arxiv"
     arxiv: "2405.18222"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2025-09-18"
     updated_date: "2025-09-19"
     venue: "Proceedings of The 28th International Conference on Artificial Intelligence and Statistics, PMLR 258:1792-1800, 2025"

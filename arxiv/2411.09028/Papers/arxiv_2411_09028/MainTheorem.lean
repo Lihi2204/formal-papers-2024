@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jon Harrison, Clare Pruss, "Circulant
-   graphs as an example of discrete quantum unique ergodicity", arXiv:2411.09028 (v1),
+   graphs as an example of discrete quantum unique ergodicity", arXiv:2411.09028 (v2),
    https://arxiv.org/abs/2411.09028. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Data.Nat.Prime.Basic
 This module combines the cyclotomic multiplicity classification (`Spectra.lean`), the
 eigenbasis sector decomposition (`RealBasisAndBounds.lean`), the rotated Fourier
 non-equidistribution bounds (`RealBasisAndBounds.lean`), and the fourth-moment Parseval witness
-(`FourthMoment.lean`) to prove the main theorem of Harrison and Pruss (`arXiv:2411.09028v1`,
+(`FourthMoment.lean`) to prove the main theorem of Harrison and Pruss (`arXiv:2411.09028v2`,
 Theorem 2): for an infinite family of prime-order
 `4`-regular circulant graphs `{C_n(a₁, a₂)}_{n ∈ 𝒜}`, there does not exist any family of real
 orthonormal adjacency eigenbases exhibiting discrete quantum unique ergodicity (DQUE).
@@ -48,7 +48,7 @@ In addition to the fixed-generator theorem (`thm_circulant_graph_no_real_dque`),
 
 ## Source correspondence
 
-- `LMPdraft1.tex` (`arXiv:2411.09028v1`):
+- `LMPdraft1.tex` (`arXiv:2411.09028v2`):
   - Section 1 (`\label{thm: circulant graph no real DQUE}`, lines 185-191) and Section 4
     (line 510): `thm_circulant_graph_no_real_dque`,
     `thm_circulant_graph_no_real_dque_of_generators`, `thm_circulant_graph_no_real_dque_varying`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu Zhang, Bing-Zhao Li, "Discrete Linear
-   Canonical Transform on Graphs: Uncertainty Principle and Sampling", arXiv:2403.19660 (v1),
+   Canonical Transform on Graphs: Uncertainty Principle and Sampling", arXiv:2403.19660 (v3),
    https://arxiv.org/abs/2403.19660. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,17 +43,15 @@ Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `elsarticle-template.tex` (`arXiv:2403.19660v1`):
-- Section `\label{3}`, Subsection 3.1 (Eqs. (14)–(17), Lemma 1
-  `\label{lem1}`) and Appendix A.
-- Subsection 3.2 (Eqs. (18)–(22), Lemma 2 `\label{lem2}`, Theorem 1 `\label{thm1}`, Figure 2
-  `\label{fig2}`)
-  and Appendix B (`\label{AB}`, Eqs. (35)–(37)).
-- Subsection 3.3 (`elsarticle-template.tex:393–402`).
+Corresponds to `elsarticle-template.tex` (`arXiv:2403.19660v3`):
+- Section 3, Subsection 3.1 (Eqs. (10)–(15), Lemma 1) and Appendix A.
+- Subsection 3.2 (Eqs. (16)–(20), Lemma 2, Theorem 1, Figure 4)
+  and Appendix B (Eqs. (35)–(37)).
+- Subsection 3.3 (`elsarticle-template.tex:423–431`).
 
 ## Formalization Notes
 
-- Subsection 3.3 (`elsarticle-template.tex:396–399`, display `1 - λ_max(B^M D̄ B^M) > (η^M)²` for
+- Subsection 3.3 (`elsarticle-template.tex:426–429`, display `1 - λ_max(B^M D̄ B^M) > (η^M)²` for
   `ζ² ≠ 0`): omits `1 -` on the right-hand side; comparing `1 - localizationMaxEig O Sᶜ F` against
   `1 - (η^M)²` guarantees `0 < ζ²` (`vertexSpread_sq_pos_of_one_sub_localizationMaxEig_gt`); see
   `Counterexamples.lean` and `README.md#formalization-notes`.
@@ -136,7 +134,7 @@ theorem isPerfectlyLocalized_def (O : unitaryGroup ι ℂ) (S F : Finset ι)
     (x : EuclideanSpace ℂ ι) :
     IsPerfectlyLocalized O S F x = (IsVertexLocalized S x ∧ IsSpectrallyLocalized O F x) := by rfl
 
-@[simp] theorem isPerfectlyLocalized_iff (O : unitaryGroup ι ℂ) (S F : Finset ι)
+theorem isPerfectlyLocalized_iff (O : unitaryGroup ι ℂ) (S F : Finset ι)
     (x : EuclideanSpace ℂ ι) :
     IsPerfectlyLocalized O S F x ↔ IsVertexLocalized S x ∧ IsSpectrallyLocalized O F x := by rfl
 
@@ -549,7 +547,7 @@ def admissibleRegion (O : unitaryGroup ι ℂ) (S F : Finset ι) : Set (ℝ × �
     Real.arccos (Real.sqrt (1 - p.1 ^ 2)) + Real.arccos (Real.sqrt (1 - p.2 ^ 2)) ≥
       Real.arccos (Real.sqrt (localizationMaxEig O Sᶜ Fᶜ))}
 
-@[simp] theorem mem_admissibleRegion_iff (O : unitaryGroup ι ℂ) (S F : Finset ι) (p : ℝ × ℝ) :
+theorem mem_admissibleRegion_iff (O : unitaryGroup ι ℂ) (S F : Finset ι) (p : ℝ × ℝ) :
     p ∈ admissibleRegion O S F ↔ 0 ≤ p.1 ∧ p.1 ≤ 1 ∧ 0 ≤ p.2 ∧ p.2 ≤ 1 ∧
       Real.arccos p.1 + Real.arccos p.2 ≥ Real.arccos (Real.sqrt (localizationMaxEig O S F)) ∧
       Real.arccos (Real.sqrt (1 - p.1 ^ 2)) + Real.arccos p.2 ≥

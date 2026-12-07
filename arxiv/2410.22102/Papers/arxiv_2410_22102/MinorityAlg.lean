@@ -53,13 +53,19 @@ open scoped _root_.MonomialOrder
 /-- Example 3.4 (`main.tex:690–692`): `G₁ = {x₀ - x₁ - x₂ + 2 x₁ x₂, x₁² - x₁, x₂² - x₂}` is a
 `lex` Gröbner basis of `Ideal.span G₁` with all pairwise `S`-polynomials reducing to `0`. -/
 theorem example_groebner_lex_three_vars :
-    let R1' : MvPolynomial (Fin 3) ℚ := X 0 - X 1 - X 2 + 2 * X 1 * X 2
-    let G₁ : Set (MvPolynomial (Fin 3) ℚ) := {R1', X 1 ^ 2 - X 1, X 2 ^ 2 - X 2}
-    _root_.MonomialOrder.lex.IsGroebnerBasis G₁ (Ideal.span G₁) ∧
-      ∀ g₁ ∈ G₁, ∀ g₂ ∈ G₁,
-        _root_.MonomialOrder.lex.IsRemainder
-          (_root_.MonomialOrder.lex.sPolynomial g₁ g₂) G₁ 0 := by
-  intro R1' G₁
+    _root_.MonomialOrder.lex.IsGroebnerBasis
+        ({X 0 - X 1 - X 2 + 2 * X 1 * X 2, X 1 ^ 2 - X 1, X 2 ^ 2 - X 2} :
+          Set (MvPolynomial (Fin 3) ℚ))
+        (Ideal.span {X 0 - X 1 - X 2 + 2 * X 1 * X 2, X 1 ^ 2 - X 1, X 2 ^ 2 - X 2}) ∧
+      ∀ g₁ ∈ ({X 0 - X 1 - X 2 + 2 * X 1 * X 2, X 1 ^ 2 - X 1, X 2 ^ 2 - X 2} :
+          Set (MvPolynomial (Fin 3) ℚ)),
+        ∀ g₂ ∈ ({X 0 - X 1 - X 2 + 2 * X 1 * X 2, X 1 ^ 2 - X 1, X 2 ^ 2 - X 2} :
+            Set (MvPolynomial (Fin 3) ℚ)),
+          _root_.MonomialOrder.lex.IsRemainder
+            (_root_.MonomialOrder.lex.sPolynomial g₁ g₂)
+            {X 0 - X 1 - X 2 + 2 * X 1 * X 2, X 1 ^ 2 - X 1, X 2 ^ 2 - X 2} 0 := by
+  let R1' : MvPolynomial (Fin 3) ℚ := X 0 - X 1 - X 2 + 2 * X 1 * X 2
+  let G₁ : Set (MvPolynomial (Fin 3) ℚ) := {R1', X 1 ^ 2 - X 1, X 2 ^ 2 - X 2}
   have hGB : _root_.MonomialOrder.lex.IsGroebnerBasis G₁ (Ideal.span G₁) := by
     refine (buchberger_criterion _root_.MonomialOrder.lex rfl).2 fun g₁ hg₁ g₂ hg₂ hne ↦ ?_
     have hdeg1 : _root_.MonomialOrder.lex.degree R1' = Finsupp.single 0 1 := by
@@ -205,14 +211,15 @@ alternating linear combination of Boolean parity terms `polyParity T (fun t ↦ 
 theorem lem_q_in_boolean_terms {n : ℕ} (P : Finset (Fin n))
     (S : Fin n → Finset (Fin n)) (α : Fin n → Bool) {k : ℕ} (hk : 1 ≤ k)
     (idx : Fin k → Fin n) :
-    let f : Fin n → MvPolynomial (Fin n) ℚ := fun i ↦
-      if i ∈ P then regLift (S i) (α i) else X i
     (∏ t : Fin k, X (idx t)) -
       C ((1 / 2 : ℚ) ^ (k - 1)) *
         ∑ T ∈ (Finset.univ : Finset (Fin k)).powerset.filter Finset.Nonempty,
-          C ((-1 : ℚ) ^ (T.card - 1)) * polyParity T (fun t ↦ f (idx t)) ∈
+          C ((-1 : ℚ) ^ (T.card - 1)) *
+            polyParity T
+              (fun t ↦ if idx t ∈ P then regLift (S (idx t)) (α (idx t)) else X (idx t)) ∈
       Ideal.span (lexBasisOfRREF P S α) := by
-  intro f
+  let f : Fin n → MvPolynomial (Fin n) ℚ := fun i ↦
+    if i ∈ P then regLift (S i) (α i) else X i
   rw [← prod_eq_boolean_term_expansion hk (fun t ↦ f (idx t))]
   have hvar : ∀ i : Fin n, X i - f i ∈ Ideal.span (lexBasisOfRREF P S α) := by
     intro i
@@ -543,18 +550,20 @@ theorem puNumBound_mono : Monotone puNumBound :=
 /-- Walsh–Hadamard expansion and subsequence characterization of `subseqTerms`. -/
 theorem subseqTerms_spec {n : ℕ} {varExpr : List BVRow}
     (hve : varExpr.length = n ∧ ∀ e ∈ varExpr, e.1.length = n) (q : RawMonom) :
-    let ts := subseqTerms n varExpr q
-    ts.length = 2 ^ q.length ∧
-      ts.getLastD (false, zeroBits n) = (monomCharSign varExpr q, monomCharMask n varExpr q) ∧
-      (∀ pr ∈ ts.dropLast, ∃ sub : RawMonom, sub.Sublist q ∧ sub.length < q.length ∧
-        pr = (monomCharSign varExpr sub, monomCharMask n varExpr sub)) ∧
-      (∀ pr ∈ ts, pr.2.length = n) ∧
+    (subseqTerms n varExpr q).length = 2 ^ q.length ∧
+      (subseqTerms n varExpr q).getLastD (false, zeroBits n) =
+        (monomCharSign varExpr q, monomCharMask n varExpr q) ∧
+      (∀ pr ∈ (subseqTerms n varExpr q).dropLast,
+        ∃ sub : RawMonom, sub.Sublist q ∧ sub.length < q.length ∧
+          pr = (monomCharSign varExpr sub, monomCharMask n varExpr sub)) ∧
+      (∀ pr ∈ subseqTerms n varExpr q, pr.2.length = n) ∧
       ∀ b : Fin n → Bool,
         ((q.map fun i ↦
-          let e := varExpr.getD i (zeroBits n, false)
-          eval (fun k ↦ boolToRat (b k)) (regLift (maskSupport n e.1) e.2)).prod) =
+          eval (fun k ↦ boolToRat (b k))
+            (regLift (maskSupport n (varExpr.getD i (zeroBits n, false)).1)
+              (varExpr.getD i (zeroBits n, false)).2)).prod) =
         ((2 : ℚ) ^ q.length)⁻¹ *
-          (ts.map fun pr ↦
+          ((subseqTerms n varExpr q).map fun pr ↦
             boolSign pr.1 * eval (fun k ↦ boolToRat (b k)) (whChar (maskSupport n pr.2))).sum := by
   induction q using List.reverseRecOn with
   | nil =>
@@ -668,15 +677,17 @@ theorem subseqTerms_spec {n : ℕ} {varExpr : List BVRow}
 /-- Soundness and mask-length guarantees of `pivotsToVarExpr`. -/
 theorem pivotsToVarExpr_spec {n : ℕ} {pivots : List (ℕ × BVRow)}
     (hpiv : IsRREFPivotTable n pivots) :
-    let ve := pivotsToVarExpr n pivots
-    ve.length = n ∧
-      (∀ e ∈ ve, e.1.length = n ∧ ∀ q ∈ pivots, e.1.getD q.1 false = false) ∧
+    (pivotsToVarExpr n pivots).length = n ∧
+      (∀ e ∈ pivotsToVarExpr n pivots,
+        e.1.length = n ∧ ∀ q ∈ pivots, e.1.getD q.1 false = false) ∧
       ∀ b : Fin n → Bool,
         SatisfiesPivots pivots (fun i ↦ if h : i < n then b ⟨i, h⟩ else false) →
         ∀ i : Fin n,
-          let e := ve.getD i.val (zeroBits n, false)
-          boolToRat (b i) = eval (fun k ↦ boolToRat (b k)) (regLift (maskSupport n e.1) e.2) := by
-  intro ve
+          boolToRat (b i) =
+            eval (fun k ↦ boolToRat (b k))
+              (regLift (maskSupport n ((pivotsToVarExpr n pivots).getD i.val (zeroBits n, false)).1)
+                ((pivotsToVarExpr n pivots).getD i.val (zeroBits n, false)).2) := by
+  let ve := pivotsToVarExpr n pivots
   have hlen : ve.length = n := by simp [ve, pivotsToVarExpr_eq_map_range]
   have hget : ∀ i : Fin n, ve.getD i.val (zeroBits n, false) =
       match pivots.find? (fun pr ↦ decide (pr.1 = i.val)) with
@@ -687,7 +698,7 @@ theorem pivotsToVarExpr_spec {n : ℕ} {pivots : List (ℕ × BVRow)}
       List.getElem?_range i.2, Option.map_some, Option.getD_some]
     rfl
   refine ⟨hlen, fun e he ↦ ?_, fun b hsat i ↦ ?_⟩
-  · simp only [ve, pivotsToVarExpr_eq_map_range, List.mem_map, List.mem_range] at he
+  · simp only [pivotsToVarExpr_eq_map_range, List.mem_map, List.mem_range] at he
     obtain ⟨i, _, rfl⟩ := he
     cases hf : pivots.find? (fun pr ↦ decide (pr.1 = i)) with
     | some pr =>
@@ -700,8 +711,7 @@ theorem pivotsToVarExpr_spec {n : ℕ} {pivots : List (ℕ × BVRow)}
         simpa using this
       rw [getD_unitBits]
       simp [hne]
-  · dsimp only
-    rw [hget i]
+  · rw [show pivotsToVarExpr n pivots = ve from rfl, hget i]
     cases hf : pivots.find? (fun pr ↦ decide (pr.1 = i.val)) with
     | some pr =>
       dsimp only
@@ -725,10 +735,11 @@ theorem int_poly_add_sub_bounds {n d M₁ M₂ A₁ A₂ : ℕ} {p₁ p₂ : Raw
     (ht₁ : ∀ t ∈ p₁, t.1.length ≤ d ∧ t.2.den = 1 ∧ t.2.num.natAbs ≤ A₁)
     (ht₂ : ∀ t ∈ p₂, t.1.length ≤ d ∧ t.2.den = 1 ∧ t.2.num.natAbs ≤ A₂)
     (sgn : Bool) :
-    let r := if sgn then rawPolySub p₁ p₂ else rawPolyAdd p₁ p₂
-    RawPoly.WF n r ∧ r.length ≤ M₁ + M₂ ∧
-      ∀ t ∈ r, t.1.length ≤ d ∧ t.2.den = 1 ∧ t.2.num.natAbs ≤ A₁ + A₂ ∧
-        (t.1 ∈ p₁.map Prod.fst ∨ t.1 ∈ p₂.map Prod.fst) := by
+    RawPoly.WF n (if sgn then rawPolySub p₁ p₂ else rawPolyAdd p₁ p₂) ∧
+      (if sgn then rawPolySub p₁ p₂ else rawPolyAdd p₁ p₂).length ≤ M₁ + M₂ ∧
+      ∀ t ∈ (if sgn then rawPolySub p₁ p₂ else rawPolyAdd p₁ p₂),
+        t.1.length ≤ d ∧ t.2.den = 1 ∧ t.2.num.natAbs ≤ A₁ + A₂ ∧
+          (t.1 ∈ p₁.map Prod.fst ∨ t.1 ∈ p₂.map Prod.fst) := by
   have hadd : ∀ {q₂ : RawPoly}, RawPoly.WF n q₂ → q₂.length ≤ M₂ →
       (∀ t ∈ q₂, t.1.length ≤ d ∧ t.2.den = 1 ∧ t.2.num.natAbs ≤ A₂ ∧
         t.1 ∈ p₂.map Prod.fst) →

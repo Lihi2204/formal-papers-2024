@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ajeet Kumar, Subhamoy Maitra, Somjit Roy,
-   "Almost Perfect Mutually Unbiased Bases that are Sparse", arXiv:2402.03964 (v1),
-   https://arxiv.org/abs/2402.03964v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Almost Perfect Mutually Unbiased Bases that are Sparse", arXiv:2402.03964 (v2),
+   https://arxiv.org/abs/2402.03964v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2402_03964.TruncatedMOLS
 /-!
 # Reshaped Prime-Power Block Designs and APMUBs in Dimension $(q - e)(q + f)$
 
-Formalizes Section 5.2 of `arXiv:2402.03964v1` under standard Lean axioms: puncturing a prime-power
+Formalizes Section 5.2 of `arXiv:2402.03964v2` under standard Lean axioms: puncturing a prime-power
 $(q^2, q, 1)$-ARBIBD to $(q - e)(q + f)$ points (Construction 4, Lemma 8), iterative mark-balancing
 and parallel-class reshaping into $\lfloor (q - e) / f \rfloor + 1$ uniform classes of size $q + f$
 and block size $q - e$ with $\mu = 1$ (Construction 5, Lemma 9), the worked $6$-class $d = 32$
@@ -39,7 +39,7 @@ real APRMUB families, asymptotics, and Paley specializations (Theorem 3, Remark 
   `exists_aprmub_primePow_sq_sub_one_of_paley`, `exists_aprmub_sq_sub_one_paley_examples`.
 
 ## Source correspondence & errata
-- `main.tex` (`arXiv:2402.03964v1`), Section 5.2 (lines 776–1155)
+- `main.tex` (`arXiv:2402.03964v2`), Section 5.2 (lines 776–1155)
   and Section 5.3 (line 1158): Constructions 4–5, Lemmas 8–9, worked $d = 32$ example ($P_2..P_7$),
   Theorem 3, Remark 2, and Corollary 4 (including Sylvester and Paley specializations).
   Source discrepancies: None.

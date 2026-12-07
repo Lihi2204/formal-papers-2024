@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rémi Abgrall, Miaosen Jiao, Yongle Liu,
    Kailiang Wu, "Bound-preserving Point-Average-Moment PolynomiAl-interpreted (PAMPA) scheme:
-   One-dimensional case", arXiv:2410.14292 (v2), https://arxiv.org/abs/2410.14292. Original paper
+   One-dimensional case", arXiv:2410.14292 (v4), https://arxiv.org/abs/2410.14292. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 
 Foundational model of the 1D ideal-gas compressible Euler system, Geometric Quasilinearization
 (GQL), exact flux-Jacobian Fréchet differentiability and eigensystem splitting, and first-order
-local Lax–Friedrichs invariant-domain preservation from `arXiv:2410.14292v2` in Lean with standard
+local Lax–Friedrichs invariant-domain preservation from `arXiv:2410.14292v4` in Lean with standard
 axioms:
 
 1. **Physical state, GQL equivalence, and convexity (`Section 1`, `Subsection 3.4`)**:
@@ -74,18 +74,18 @@ axioms:
 ## Source correspondence
 
 - Section 1 (Eqs. `(1.2)`–`(1.3)` `\label{Euler_IDP}`, lines 87–103, 127–136 of
-  `PAMPA_blending.tex`, `arXiv:2410.14292v2`): `eulerFlux`, `eulerInvariantDomain`, `gqlNormal`,
+  `PAMPA_blending.tex`, `arXiv:2410.14292v4`): `eulerFlux`, `eulerInvariantDomain`, `gqlNormal`,
   `gqlNormalSet`, `eulerGqlDomain`.
-- Section 2 (`line 230` of `PAMPA_blending.tex`, `arXiv:2410.14292v2`): `eulerJacobian`,
+- Section 2 (`line 230` of `PAMPA_blending.tex`, `arXiv:2410.14292v4`): `eulerJacobian`,
   `eulerEigenvalues`, `eulerRightEigenvectors`, `eulerLeftEigenvectors`, `eulerJacobianPos`,
   `eulerJacobianNeg`, `eulerHoResRight`, `eulerHoResLeft`.
 - Subsection 3.4 (`\label{EulerGQL}`, Eq. `(3.19)` `\label{GQL_D}`, lines 532–544 of
-  `PAMPA_blending.tex`, `arXiv:2410.14292v2`): `eulerGqlDomainParam`,
+  `PAMPA_blending.tex`, `arXiv:2410.14292v4`): `eulerGqlDomainParam`,
   `eulerInvariantDomain_eq_eulerGqlDomainParam`.
 
 ## Formalization Notes
 
-- **Velocity symbol typo (line 539 of `PAMPA_blending.tex`, `arXiv:2410.14292v2`)**:
+- **Velocity symbol typo (line 539 of `PAMPA_blending.tex`, `arXiv:2410.14292v4`)**:
   Line 539 writes `(u - \nu)^2` instead of `(v - \nu)^2` where $m = \rho v$.
 -/
 

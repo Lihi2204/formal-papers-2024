@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongze Cai, Hansheng Jiang, Xiaocheng Li,
-   "Out-of-distribution Robust Optimization", arXiv:2410.14899v1,
+   "Out-of-distribution Robust Optimization", arXiv:2410.14899v3,
    https://arxiv.org/abs/2410.14899. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ distinct 4-dimensional continuous distributions.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2410.14899v1`):
+From `main.tex` (`arXiv:2410.14899v3`):
 - Theorem 1 (`main.tex:368-373`, restated `main.tex:994-999`, proof `main.tex:979-1061`):
   `thm_cvg_alpha`, `exists_thm_cvg_alpha_witness`.
 - Corollary 1 (`main.tex:389-396`, remarks `main.tex:398`, proof `main.tex:1063-1079`):

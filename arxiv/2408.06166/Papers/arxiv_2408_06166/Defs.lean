@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gleb Smirnov,
-   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v1),
+   "Detecting adversarial attacks on random samples", arXiv:2408.06166 (v2),
    https://arxiv.org/abs/2408.06166. Original paper copyright (c) 2024 Gleb Smirnov,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Mathlib.Probability.Kernel.Invariance
 This module formalizes the foundational definitions, kernel coupling machinery, Euclidean
 perturbation sets, and standard Gaussian coordinate bridges for adversarial hypothesis testing on
 random samples in Gleb Smirnov, *Detecting adversarial attacks on random samples*
-(`arXiv:2408.06166v1`).
+(`arXiv:2408.06166v2`).
 
 Given a null distribution `μ` on a measurable space `α` and a Borel acceptance region `Ω` for the
 null hypothesis `H₀`, an adaptive (white-box) adversary observing a sample `x` selects a perturbed
@@ -73,7 +73,7 @@ marginal and joint independence bridges for `stdGaussian (EuclideanSpace ℝ (Fi
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2408.06166v1`):
+Corresponds to `main.tex` (`arXiv:2408.06166v2`):
 
 * Section 1 (`\label{intro}`, lines 108–124): `Papers.«arxiv-2408.06166».falseAlarmRate` and
   `Papers.«arxiv-2408.06166».falseNegativeRate`.

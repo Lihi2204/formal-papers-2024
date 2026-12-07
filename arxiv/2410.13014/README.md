@@ -1,5 +1,7 @@
 # A note on rational surgeries on a Hopf link (`arXiv:2410.13014v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *A note on rational surgeries on a Hopf link* by Velibor Bojković,
 Jovana Nikolić, and Mladen Zekić (`arXiv:2410.13014v1`,
 DOI `10.21136/CMJ.2023.0144-22`, *Czechoslovak Mathematical Journal* 73.2 (2023): 603–611).

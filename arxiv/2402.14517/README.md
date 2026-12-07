@@ -1,12 +1,14 @@
 # Formalization of arXiv:2402.14517
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zaijiu Shang and Yang Xu,
 *The elliptical invariant tori of nearly integrable Hamiltonian system through symplectic
 algorithms* (`arXiv:2402.14517`, 2024-02-22), verified strictly under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`). All sound definitions and algebraic/analytic results
 from Sections 1, 2, 4, and 5 are formalized, while all ten numbered theorems, lemmas, and
 corollaries in the compiled preprint are formally refuted as stated under the paper's own standing
-and local hypotheses (see `## Refuted Key Results` below and [Formalization Notes](#formalization-notes)).
+and local hypotheses (see [Formalization Notes](#formalization-notes)).
 
 ## Scope & Summary
 
@@ -27,64 +29,6 @@ satisfying all standing and local hypotheses of the paper; sharp repaired versio
 ($m = 1, 2$) and the Remark 4.3 lower bound are also proved. Full mathematical explanations appear
 in [Formalization Notes](#formalization-notes).
 
-## Refuted Key Results
-
-Every disproof below is proved with zero `sorry` under standard Lean axioms inside
-`namespace Papers.arxiv_2402_14517`, with standing-hypothesis joint inhabitation verified by
-`Papers.arxiv_2402_14517.standing_hypotheses_nonvacuous` (see [Formalization Notes](#formalization-notes) for
-details):
-
-- **Theorem 3.1** (`\label{t01}`, `main.tex:365-367`, `arXiv:2402.14517`) — refuted by
-  `Papers.arxiv_2402_14517.refute_theorem_3_1` (see [Formalization Notes](#formalization-notes)).
-  Downstream results not formalized (depend on refuted Theorem 3.1): none beyond those individually
-  refuted below.
-- **Theorem 3.2** (`\label{t02}`, `main.tex:369-383`, `arXiv:2402.14517`) — refuted by
-  `Papers.arxiv_2402_14517.refute_theorem_3_2` (see [Formalization Notes](#formalization-notes)).
-  Downstream results not formalized (depend on refuted Theorem 3.2): Corollary 3.1 and Corollary 3.2
-  (also individually refuted below).
-- **Corollary 3.1** (`\label{co1}`, `main.tex:386-413`, `arXiv:2402.14517`) — refuted by
-  `Papers.arxiv_2402_14517.refute_corollary_3_1` using a single fixed ($t_0$- and
-  $\varepsilon$-independent) real-analytic periodic perturbation (see [Formalization Notes](#formalization-notes)).
-  Downstream results not formalized (depend on refuted Corollary 3.1): Corollary 3.2 (also
-  individually refuted below).
-- **Corollary 3.2** (`\label{co2}`, `main.tex:414-424`, `arXiv:2402.14517`) — refuted irreparably
-  on the paper's resonant system by `Papers.arxiv_2402_14517.refute_corollary_3_2` (with the
-  auxiliary missing-absolute-value remark recorded in
-  `Papers.arxiv_2402_14517.corollary_3_2_sign_error`; see [Formalization Notes](#formalization-notes)).
-  Downstream results not formalized (depend on refuted Corollary 3.2): none.
-- **Theorem 5.1** (`\label{t1}`, `main.tex:782-800`, `arXiv:2402.14517`) — refuted by
-  `Papers.arxiv_2402_14517.refute_theorem_5_1` (see [Formalization Notes](#formalization-notes)).
-  Downstream results not formalized (depend on refuted Theorem 5.1): Theorem 5.3, Theorem 3.1,
-  Theorem 3.2, Corollary 3.1, Corollary 3.2 (each also individually refuted).
-- **Lemma 5.1** (`\label{l1}`, `main.tex:805-818`, `arXiv:2402.14517`) — refuted as printed
-  (omitted $(u_0 + 1)$-st derivative in the upper bound) by
-  `Papers.arxiv_2402_14517.refute_lemma_5_1` (see [Formalization Notes](#formalization-notes)).
-  Downstream results not formalized (depend on refuted Lemma 5.1): Theorem 5.1 (also individually
-  refuted).
-- **Theorem 5.2** (`\label{t2}`, `main.tex:887-902`, `arXiv:2402.14517`) — refuted by
-  `Papers.arxiv_2402_14517.refute_theorem_5_2` (and its $0 < |k| \le K_0$ zero-measure sub-claim
-  at `main.tex:1018-1025` is refuted by
-  `Papers.arxiv_2402_14517.refute_theorem_5_2_small_k_claim`; see [Formalization Notes](#formalization-notes)).
-  Downstream results not formalized (depend on refuted Theorem 5.2): Theorem 5.3, Theorem 3.1,
-  Theorem 3.2, Corollary 3.1, Corollary 3.2 (each also individually refuted).
-- **Lemma 5.2** (`\label{le001}`, `main.tex:918-920`, `arXiv:2402.14517`) — refuted by
-  `Papers.arxiv_2402_14517.refute_lemma_5_2` and
-  `Papers.arxiv_2402_14517.refute_lemma_5_2_small_h` (with sharp repaired bounds proved in
-  `Papers.arxiv_2402_14517.lemma_5_2_case_m_eq_one`,
-  `Papers.arxiv_2402_14517.lemma_5_2_repaired_m_eq_two`, and
-  `Papers.arxiv_2402_14517.lemma_5_2_repaired_m_eq_two_sharp`; see [Formalization Notes](#formalization-notes)).
-  Downstream results not formalized (depend on refuted Lemma 5.2): Lemma 5.3 and Theorem 5.2
-  (each also individually refuted).
-- **Lemma 5.3** (`\label{l2}`, `main.tex:926-945`, `arXiv:2402.14517`) — refuted by
-  `Papers.arxiv_2402_14517.refute_lemma_5_3` and
-  `Papers.arxiv_2402_14517.refute_lemma_5_3_of_pos_bound` (see [Formalization Notes](#formalization-notes)).
-  Downstream results not formalized (depend on refuted Lemma 5.3): Theorem 5.2 (also individually
-  refuted).
-- **Theorem 5.3** (`\label{t5}`, `main.tex:1044-1051`, `arXiv:2402.14517`) — refuted by
-  `Papers.arxiv_2402_14517.refute_theorem_5_3` (see [Formalization Notes](#formalization-notes)).
-  Downstream results not formalized (depend on refuted Theorem 5.3): Theorem 3.1, Theorem 3.2,
-  Corollary 3.1, Corollary 3.2 (each also individually refuted).
-
 ## Module Map
 
 | File | Contents |
@@ -102,7 +46,7 @@ details):
 - **Title**: *The elliptical invariant tori of nearly integrable Hamiltonian system through symplectic algorithms*
 - **Author(s)**: Zaijiu Shang, Yang Xu
 - **Copyright**: Copyright © 2024 Zaijiu Shang, Yang Xu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.14517 (`arXiv:2402.14517`); arXiv math.DS (2024)
+- **Source**: https://arxiv.org/abs/2402.14517 (`arXiv:2402.14517v1`); arXiv math.DS (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -111,10 +55,14 @@ details):
 
 Mathematical discrepancies identified in the compiled LaTeX source of Zaijiu Shang and Yang Xu,
 *The elliptical invariant tori of nearly integrable Hamiltonian system through symplectic
-algorithms* (`arXiv:2402.14517`, `main.tex`). Every refutation
-and repair below is machine-verified under standard Lean axioms in `Papers/arxiv_2402_14517/`,
-and joint satisfiability of the standing hypotheses is verified by
-`Papers.arxiv_2402_14517.standing_hypotheses_nonvacuous`.
+algorithms* (`arXiv:2402.14517`, `main.tex`). Every refutation and repair below is machine-verified
+with zero `sorry` under standard Lean axioms inside `namespace Papers.arxiv_2402_14517`
+(`Papers/arxiv_2402_14517/`), and joint satisfiability of the standing hypotheses is verified by
+`Papers.arxiv_2402_14517.standing_hypotheses_nonvacuous`. Downstream results that depend on each
+item (e.g., Theorem 5.1 on Lemma 5.1; Lemma 5.3 and Theorem 5.2 on Lemma 5.2; Theorem 5.2 on
+Lemma 5.3; Theorem 5.3 on Theorems 5.1 and 5.2; Theorems 3.1–3.2 on Theorems 5.1–5.3; and
+Corollaries 3.1–3.2 on Theorem 3.2) are not formalized as positive statements and are instead
+individually refuted below.
 
 ### 1. Continuous-Time vs. Affine Rüssmann Non-Degeneracy (Theorems 3.1, 3.2, 5.1, 5.2, 5.3; Corollaries 3.1, 3.2)
 

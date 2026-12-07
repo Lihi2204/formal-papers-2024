@@ -382,14 +382,14 @@ private lemma eventually_dims3_pos {α₁ α₂ : ℝ} {m : ℕ → Fin 3 → �
   filter_upwards [Filter.eventually_ge_atTop 1, hm1_ev, hm2_ev] with n hn hm1 hm2
   exact ⟨by rw [hm0 n]; exact hn, hm1, hm2⟩
 
-/-- **Theorem 1, first implication** (`(eq:ta17)`): `phi0_2Ball > 0` implies
+/-- **Theorem 1, first implication** (`(eq:ta17)`): `phi0TwoBall > 0` implies
 `ℙ(fRd2Ball > 0) → 1` along `m`. -/
 theorem tendsto_measureReal_fRd2Ball_pos (mode : InjectivityMode) {α₁ α₂ R₁ R₂ : ℝ}
     (hR₁ : 0 ≤ R₁) (hR₂ : 0 ≤ R₂) {m : ℕ → Fin 3 → ℕ}
     (hprop : IsProportionalRegime m ![1, α₁, α₂]) (hα₁ : 0 < α₁) (hα₂ : 0 < α₂)
     (hconv : ∃ L : ℝ, Tendsto (fun n ↦ ∫ G, fRd2Ball mode R₁ R₂ G
       ∂gaussianDual2Measure (m n 0) (m n 1) (m n 2)) atTop (nhds L))
-    (hphi : 0 < phi0_2Ball mode R₁ R₂ m) :
+    (hphi : 0 < phi0TwoBall mode R₁ R₂ m) :
     Tendsto (fun n ↦ (gaussianDual2Measure (m n 0) (m n 1) (m n 2)).real
       {G | 0 < fRd2Ball mode R₁ R₂ G}) atTop (nhds 1) := by
   classical
@@ -413,19 +413,19 @@ theorem tendsto_measureReal_fRd2Ball_pos (mode : InjectivityMode) {α₁ α₂ R
     filter_upwards [hdims] with n hn
     have hfn : f n = fRd2Ball mode R₁ R₂ := funext fun G ↦ ite_eq_left hn
     rw [hfn]
-  have hphi_eq : phi0_2Ball mode R₁ R₂ m =
+  have hphi_eq : phi0TwoBall mode R₁ R₂ m =
       limUnder atTop fun n ↦ ∫ G, f n G ∂gaussianDual2Measure (m n 0) (m n 1) (m n 2) := by
     rw [phi0_2Ball_def, hL.limUnder_eq, hL_f.limUnder_eq]
   have hprob_f := tendsto_measureReal_pos_of_concentration
     (fun n ↦ gaussianDual2Measure (m n 0) (m n 1) (m n 2)) f hf_m (2 + 2 * R₁ ^ 2)
-    (phi0_2Ball mode R₁ R₂ m) (by positivity) hphi ⟨L, hL_f⟩ hphi_eq (by
+    (phi0TwoBall mode R₁ R₂ m) (by positivity) hphi ⟨L, hL_f⟩ hphi_eq (by
       filter_upwards [hdims] with n hn
       have : NeZero (m n 0) := ⟨hn.1.ne'⟩
       have : NeZero (m n 1) := ⟨hn.2.1.ne'⟩
       have : NeZero (m n 2) := ⟨hn.2.2.ne'⟩
       have hf_eq : f n = fRd2Ball mode R₁ R₂ := funext fun G ↦ ite_eq_left hn
       have h1 := measureReal_abs_fRd2Ball_sub_integral_ge_le mode hR₁ hR₂ (m n 0) (m n 1) (m n 2)
-        (ε := phi0_2Ball mode R₁ R₂ m / 2) (by positivity)
+        (ε := phi0TwoBall mode R₁ R₂ m / 2) (by positivity)
       have hcast : ((m n 0 : ℝ)) = (n : ℝ) := by rw [hm0 n]
       rw [← hf_eq] at h1
       rwa [hcast] at h1)
@@ -434,18 +434,18 @@ theorem tendsto_measureReal_fRd2Ball_pos (mode : InjectivityMode) {α₁ α₂ R
   have hfn : f n = fRd2Ball mode R₁ R₂ := funext fun G ↦ ite_eq_left hn
   rw [hfn]
 
-/-- **Theorem 1, second implication (ball-regularized)** (`(eq:ta17)`): `phi0_2Ball > 0` implies
-`ℙ(phi0_2Ball / 4 < fRp2Ball) → 1` along `m`. -/
+/-- **Theorem 1, second implication (ball-regularized)** (`(eq:ta17)`): `phi0TwoBall > 0` implies
+`ℙ(phi0TwoBall / 4 < fRp2Ball) → 1` along `m`. -/
 theorem tendsto_measureReal_fRp2Ball_gt_pos (mode : InjectivityMode) {α₁ α₂ R₁ R₂ : ℝ}
     (hR₁ : 0 ≤ R₁) (hR₂ : 0 ≤ R₂) {m : ℕ → Fin 3 → ℕ}
     (hprop : IsProportionalRegime m ![1, α₁, α₂]) (hα₁ : 0 < α₁) (hα₂ : 0 < α₂)
     (hconv : ∃ L : ℝ, Tendsto (fun n ↦ ∫ G, fRd2Ball mode R₁ R₂ G
       ∂gaussianDual2Measure (m n 0) (m n 1) (m n 2)) atTop (nhds L))
-    (hphi : 0 < phi0_2Ball mode R₁ R₂ m) :
+    (hphi : 0 < phi0TwoBall mode R₁ R₂ m) :
     Tendsto (fun n ↦ ((stdGaussianMatrix (m n 1) (m n 0)).prod
         (stdGaussianMatrix (m n 2) (m n 1))).real
-      {A | phi0_2Ball mode R₁ R₂ m / 4 < fRp2Ball mode R₁ R₂ A.1 A.2}) atTop (nhds 1) := by
-  let φ := phi0_2Ball mode R₁ R₂ m
+      {A | phi0TwoBall mode R₁ R₂ m / 4 < fRp2Ball mode R₁ R₂ A.1 A.2}) atTop (nhds 1) := by
+  let φ := phi0TwoBall mode R₁ R₂ m
   let V := 2 + 2 * R₁ ^ 2
   have hV : 0 < V := by positivity
   obtain ⟨hm0, _, _⟩ := (isProportionalRegime_iff m ![1, α₁, α₂]).mp hprop
@@ -735,7 +735,7 @@ theorem measurableSet_fRp2_pos (mode : InjectivityMode) (n m₁ m₂ : ℕ)
 
 /-- **Theorem 1 (`thm:thm1`, `(eq:ta17)`)**: Under a proportional regime `m` with positive
 expansion ratios `α₁, α₂ > 0`, typically injective first-layer subnetwork, convergent
-ball-regularized random dual expectation `𝔼[fRd2Ball]`, and positive limit `0 < phi0_2Ball`
+ball-regularized random dual expectation `𝔼[fRd2Ball]`, and positive limit `0 < phi0TwoBall`
 for radii `R₁ > 2(√α₁ + 1)` and `R₂ > 2 R₁ (√α₂ + √α₁)`, the 2-layer Gaussian ReLU network
 is typically injective in `mode`. -/
 theorem isTypicallyInjectiveByMode_two_of_phi0_2Ball_pos (mode : InjectivityMode)
@@ -745,14 +745,14 @@ theorem isTypicallyInjectiveByMode_two_of_phi0_2Ball_pos (mode : InjectivityMode
     (hPrev : IsTypicallyInjectiveByMode mode (fun n j ↦ m n j.castSucc))
     (hconv : ∃ L : ℝ, Tendsto (fun n ↦ ∫ G, fRd2Ball mode R₁ R₂ G
       ∂gaussianDual2Measure (m n 0) (m n 1) (m n 2)) atTop (nhds L))
-    (hphi : 0 < phi0_2Ball mode R₁ R₂ m) :
+    (hphi : 0 < phi0TwoBall mode R₁ R₂ m) :
     IsTypicallyInjectiveByMode mode m := by
   have hR₁_nn : 0 ≤ R₁ := by nlinarith [Real.sqrt_nonneg α₁]
   have hR₂_nn : 0 ≤ R₂ := by nlinarith [Real.sqrt_nonneg α₂, Real.sqrt_nonneg α₁]
   obtain ⟨hm0, _, _⟩ := (isProportionalRegime_iff m ![1, α₁, α₂]).mp hprop
   have hball := tendsto_measureReal_fRp2Ball_gt_pos mode hR₁_nn hR₂_nn hprop hα₁ hα₂ hconv hphi
   have hprod := tendsto_measureReal_fRp2_pos_of_ball mode
-    (by positivity : 0 < phi0_2Ball mode R₁ R₂ m / 4) hα₁ hα₂ hR₁ hR₂ hprop hball
+    (by positivity : 0 < phi0TwoBall mode R₁ R₂ m / 4) hα₁ hα₂ hR₁ hR₂ hprop hball
   refine isTypicallyInjectiveByMode_two_of_fRp2_pos mode hm0 hPrev (hprod.congr' ?_)
   filter_upwards [eventually_dims3_pos hprop hα₁ hα₂] with n hd
   have : NeZero (m n 0) := ⟨hd.1.ne'⟩

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Ao Chen, Chenghong Zhu, Keming He,
    Yingjian Liu, Xin Wang, "Hypothesis testing of symmetry in quantum dynamics",
-   arXiv:2411.14292 (v1), https://arxiv.org/abs/2411.14292. Original paper copyright (c) 2025
+   arXiv:2411.14292 (v2), https://arxiv.org/abs/2411.14292. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import TauCeti.Topology.Instances.Matrix
 /-!
 # Haar Moments, Unitary Symmetries, Quantum Comb Hierarchy, and the Performance Operator
 
-Foundational setup for `arXiv:2411.14292v1` (`PRA_v2.tex`):
+Foundational setup for `arXiv:2411.14292v2` (`PRA_v2.tex`):
 1. Tensor powers `unitaryTensorPow`, Haar measure `haarUnitaryMeasure`, `k`-moment twirling
    `momentTwirl`, and 1- and 2-moment Haar integrals (App. §I.B Eqs. (S8), (S10), (S11)).
 2. T-symmetry (`IsTSymmetric`, `orthogonalToUnitaryHom`, `haarOrthogonalMeasure`) and Z-symmetry

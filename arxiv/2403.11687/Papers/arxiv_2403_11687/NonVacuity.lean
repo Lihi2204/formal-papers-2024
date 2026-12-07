@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Riccardo Grazzi, Massimiliano Pontil, and Saverio Salzo, "Nonsmooth Implicit Differentiation:
-Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v1),
-https://arxiv.org/abs/2403.11687v1. Original paper copyright (c) 2024 the authors, licensed under
+Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v3),
+https://arxiv.org/abs/2403.11687v3. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -21,7 +21,7 @@ public import Papers.arxiv_2403_11687.StochasticAlgorithm
 Constructs concrete, non-degenerate semialgebraic and stochastic domain witnesses in dimension
 $d = 2$, $m = 2$ over `Real.semialgebraicOMinimalStructure` and an infinite fair-coin product
 probability space, jointly instantiating the deterministic and stochastic assumptions and main
-convergence theorems of `arXiv:2403.11687v1`.
+convergence theorems of `arXiv:2403.11687v3`.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ convergence theorems of `arXiv:2403.11687v1`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.11687v1`):
+- `main.tex` (`arXiv:2403.11687v3`):
   - Assumptions `ass:lipsel`, `ass:contlip`, `ass:variance`, and `ass:elipgradsel`:
     `sampleAssLipsel`, `sampleAssContlip`, `sampleAssVariance`, and `sampleAssElipGradsel`.
   - Theorems `th:itdaidrates`, `th:aiditdhgrates`, and `cor:nsidrate`:

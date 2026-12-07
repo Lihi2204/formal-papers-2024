@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Brakensiek, Venkatesan Guruswami,
-   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v1),
+   "Redundancy Is All You Need (for CSP Sparsification)", arXiv:2411.03451 (v2),
    https://arxiv.org/abs/2411.03451. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -28,7 +28,7 @@ import Papers.arxiv_2411_03451.SawinSubmod
 
 Formalization of §4.2 (`subsec:gilmer`: Gilmer's theorem, Sawin's two-sample OR entropy theorem, and
 its iterated power-of-two amplification) and §4.3 (`subsec:theta-sparse`: improved entropy bound for
-`θ`-sparse distributions over OR-closed and general codes) of `arXiv:2411.03451v1` (*Redundancy Is
+`θ`-sparse distributions over OR-closed and general codes) of `arXiv:2411.03451v2` (*Redundancy Is
 All You Need (for CSP Sparsification)* by Joshua Brakensiek and Venkatesan Guruswami), proved under
 standard Lean axioms.
 
@@ -37,20 +37,20 @@ standard Lean axioms.
 - `orConvPMF`, `orIterPMF`, `iidPMF`: independent bitwise-OR convolution and `2^k`-fold i.i.d. OR
   distributions on `{0, 1}^ι`.
 - `IsThetaSparse`: `θ`-sparsity predicate `∀ i, E[D]_i ≤ θ⁻¹`.
-- `sawin_orConvPMF_entropy_ge` (§4.2, Theorem 4.7 / `thm:sawin`): Sawin's binary-OR entropy
+- `sawin_orConvPMF_entropy_ge` (§4.2, Theorem 4.8 / `thm:sawin`): Sawin's binary-OR entropy
   inequality `H(A ∨ B) ≥ H(A) * h(1 - (1 - p)^2) / h(p)` when `max_i E[D]_i ≤ p ≤ (3 - √5) / 2`.
-- `exists_coordExpect_ge_one_div_hundred` (§4.2, Theorem 4.6 / `thm:gilmer`): Gilmer's `1/100`
+- `exists_coordExpect_ge_one_div_hundred` (§4.2, Theorem 4.7 / `thm:gilmer`): Gilmer's `1/100`
   coordinate-expectation lower bound for OR-closed codes with `2 ≤ #C`, alongside
   `exists_orClosed_card_one_coordExpect_zero` witnessing necessity of `2 ≤ #C`.
-- `entropy_orIterPMF_ge`, `entropy_bitwiseOrFin_iidPMF_ge` (§4.2, Corollary 4.8 /
+- `entropy_orIterPMF_ge`, `entropy_bitwiseOrFin_iidPMF_ge` (§4.2, Corollary 4.9 /
   `cor:entropy-power`): iterated power-of-two OR entropy amplification.
-- `entropy2PMF_le_of_isOrClosed_of_isThetaSparse` (§4.3, Lemma 4.9 / `lem:or-closed-sparse-bound`):
+- `entropy2PMF_le_of_isOrClosed_of_isThetaSparse` (§4.3, Lemma 4.12 / `lem:or-closed-sparse-bound`):
   `H(D) ≤ (3 log_2(3θ) / θ) log_2 |C|` for `θ`-sparse `D` over an OR-closed code `C`.
-- `thetaEntropyBound`, `entropy2PMF_le_thetaEntropyBound` (§4.3, Corollary 4.10 /
+- `thetaEntropyBound`, `entropy2PMF_le_thetaEntropyBound` (§4.3, Corollary 4.13 /
   `cor:entropy-Karger`): `H(D) ≤ (3 log_2(3θ) / θ) NRD(C) log_2(m + 1)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03451
 
@@ -64,7 +64,7 @@ section OrConvolutions
 variable {ι ι' : Type*}
 
 /-- Bitwise-OR convolution `A ∨ B` of two independent samples `A ~ D₁`, `B ~ D₂`. -/
-noncomputable def orConvPMF (D₁ D₂ : PMF (ι → Bool)) : PMF (ι → Bool) :=
+@[expose] noncomputable def orConvPMF (D₁ D₂ : PMF (ι → Bool)) : PMF (ι → Bool) :=
   D₁.bind fun a ↦ D₂.map fun b ↦ bitwiseOr a b
 
 theorem orConvPMF_def (D₁ D₂ : PMF (ι → Bool)) :
@@ -151,7 +151,7 @@ theorem coordExpect_orConvPMF [Fintype ι] [DecidableEq ι] (D₁ D₂ : PMF (ι
   linarith [one_sub_coordExpect_orConvPMF D₁ D₂ i]
 
 /-- Recursive `2^k`-fold i.i.d. bitwise-OR distribution `orIterPMF D k`. -/
-noncomputable def orIterPMF (D : PMF (ι → Bool)) : ℕ → PMF (ι → Bool)
+@[expose] noncomputable def orIterPMF (D : PMF (ι → Bool)) : ℕ → PMF (ι → Bool)
   | 0 => D
   | k + 1 => orConvPMF (orIterPMF D k) (orIterPMF D k)
 
@@ -176,7 +176,7 @@ theorem coordExpect_orIterPMF [Fintype ι] [DecidableEq ι] (D : PMF (ι → Boo
     ring
 
 /-- Joint `PMF` of `n` independent samples from `D : PMF α`. -/
-noncomputable def iidPMF {α : Type*} [Fintype α] (D : PMF α) (n : ℕ) : PMF (Fin n → α) :=
+@[expose] noncomputable def iidPMF {α : Type*} [Fintype α] (D : PMF α) (n : ℕ) : PMF (Fin n → α) :=
   PMF.ofFintype (fun f : Fin n → α ↦ ∏ j : Fin n, D (f j)) (by
     rw [← Fintype.prod_sum fun (_ : Fin n) (a : α) ↦ D a]
     refine Finset.prod_eq_one fun _ _ ↦ ?_
@@ -287,7 +287,7 @@ theorem orIterPMF_eq_map_bitwiseOrFin [Fintype ι] [DecidableEq ι] (D : PMF (ι
       · right; exact ⟨⟨j.1 - 2 ^ k, by omega⟩, by simpa [hlt] using hj⟩
 
 /-- A distribution `D` over `ι → Bool` is `θ`-sparse if `coordExpect D i ≤ θ⁻¹` for all `i`. -/
-def IsThetaSparse [Fintype ι] [DecidableEq ι] (θ : ℝ) (D : PMF (ι → Bool)) : Prop :=
+@[expose] def IsThetaSparse [Fintype ι] [DecidableEq ι] (θ : ℝ) (D : PMF (ι → Bool)) : Prop :=
   ∀ i : ι, coordExpect D i ≤ θ⁻¹
 
 theorem isThetaSparse_def [Fintype ι] [DecidableEq ι] (θ : ℝ) (D : PMF (ι → Bool)) :
@@ -820,7 +820,7 @@ private lemma sawin_orConvPMF_entropy_ge_fin : ∀ (m : ℕ) (D : PMF (Fin m →
       rw [entropy2PMF_def, entropy2PMF_def, div_mul_eq_mul_div]
       exact div_le_div_of_nonneg_right h_real (Real.log_nonneg (by norm_num))
 
-/-- Theorem 4.7 (`thm:sawin`, adapted from Sawin 2023): if `D` is a distribution on `ι → Bool`
+/-- Theorem 4.8 (`thm:sawin`, adapted from Sawin 2023): if `D` is a distribution on `ι → Bool`
 with `∀ i, E[D]_i ≤ p ≤ (3 - √5) / 2`, then for independent `A, B ~ D`,
 `H(A ∨ B) ≥ H(A) * h(1 - (1 - p)^2) / h(p)`. -/
 theorem sawin_orConvPMF_entropy_ge {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -841,7 +841,7 @@ theorem sawin_orConvPMF_entropy_ge {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [← hD', ← hor']
   exact sawin_orConvPMF_entropy_ge_fin (Fintype.card ι) D' hp0 hp_ub hcoord'
 
-/-- Theorem 4.6 (`thm:gilmer`, corrected with `2 ≤ #C`): for any OR-closed code `C` of size at
+/-- Theorem 4.7 (`thm:gilmer`, corrected with `2 ≤ #C`): for any OR-closed code `C` of size at
 least `2`, the uniform distribution over `C` has some coordinate with expectation at least
 `1/100`. -/
 theorem exists_coordExpect_ge_one_div_hundred {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -908,7 +908,7 @@ private lemma one_sub_mul_le_one_sub_pow {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 
       _ ≤ (1 - p) ^ n * (1 - p) := mul_le_mul_of_nonneg_right ih h1p
       _ = (1 - p) ^ (n + 1) := (pow_succ (1 - p) n).symm
 
-/-- Corollary 4.8 (`cor:entropy-power`, recursive OR-convolution form): if `max_i E[D]_i ≤ p ≤ 1`
+/-- Corollary 4.9 (`cor:entropy-power`, recursive OR-convolution form): if `max_i E[D]_i ≤ p ≤ 1`
 and `1 - (1 - p)^(2^(k - 1)) ≤ (3 - √5) / 2`, then
 `H(orIterPMF D k) ≥ H(D) * h(1 - (1 - p)^(2^k)) / h(p)`. -/
 theorem entropy_orIterPMF_ge {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -973,7 +973,7 @@ theorem entropy_orIterPMF_ge {ι : Type*} [Fintype ι] [DecidableEq ι]
                 (binEntropy2 (1 - (1 - p) ^ (2 ^ (k + 1))) / binEntropy2 q) := hmul
           _ ≤ entropy2PMF (orIterPMF D (k + 1)) := hsaw
 
-/-- Corollary 4.8 (`cor:entropy-power`, i.i.d. `2^k`-fold bitwise-OR form):
+/-- Corollary 4.9 (`cor:entropy-power`, i.i.d. `2^k`-fold bitwise-OR form):
 `H(⋁_{j=1}^{2^k} A_j) ≥ H(D) * h(1 - (1 - p)^(2^k)) / h(p)`. -/
 theorem entropy_bitwiseOrFin_iidPMF_ge {ι : Type*} [Fintype ι] [DecidableEq ι]
     (D : PMF (ι → Bool)) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
@@ -1056,7 +1056,7 @@ end SawinAndGilmer
 
 section ThetaSparse
 
-/-- Lemma 4.9 (`lem:or-closed-sparse-bound`): for an OR-closed code `C` and any `θ ≥ 1`, every
+/-- Lemma 4.12 (`lem:or-closed-sparse-bound`): for an OR-closed code `C` and any `θ ≥ 1`, every
 `θ`-sparse distribution `D` supported on `C` satisfies
 `H(D) ≤ (3 * log_2(3θ) / θ) * log_2 |C|`. -/
 theorem entropy2PMF_le_of_isOrClosed_of_isThetaSparse {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -1198,7 +1198,8 @@ theorem entropy2PMF_le_of_isOrClosed_of_isThetaSparse {ι : Type*} [Fintype ι] 
 
 /-- Upper bound `H(C, θ) = (3 log_2(3θ) / θ) * NRD(C) * log_2(m + 1)` on the entropy of any
 `θ`-sparse distribution over `C` (`cor:entropy-Karger`). -/
-noncomputable def thetaEntropyBound {ι : Type*} [Fintype ι] (C : Finset (ι → Bool)) (θ : ℝ) : ℝ :=
+@[expose] noncomputable def thetaEntropyBound {ι : Type*} [Fintype ι] (C : Finset (ι → Bool))
+    (θ : ℝ) : ℝ :=
   3 * Real.logb 2 (3 * θ) / θ * (nrdCode C : ℝ) * Real.logb 2 (Fintype.card ι + 1)
 
 theorem thetaEntropyBound_def {ι : Type*} [Fintype ι] (C : Finset (ι → Bool)) (θ : ℝ) :
@@ -1214,7 +1215,7 @@ theorem thetaEntropyBound_nonneg {ι : Type*} [Fintype ι] (C : Finset (ι → B
   have hθ0 : 0 ≤ θ := by linarith
   positivity
 
-/-- Corollary 4.10 (`cor:entropy-Karger`): for any code `C`, `θ ≥ 1`, and `θ`-sparse
+/-- Corollary 4.13 (`cor:entropy-Karger`): for any code `C`, `θ ≥ 1`, and `θ`-sparse
 distribution `D` supported on `C`, `H(D) ≤ H(C, θ) = (3 log_2(3θ) / θ) * NRD(C) * log_2(m + 1)`. -/
 theorem entropy2PMF_le_thetaEntropyBound {ι : Type*} [Fintype ι] [DecidableEq ι]
     {C : Finset (ι → Bool)} {θ : ℝ} (hθ : 1 ≤ θ) {D : PMF (ι → Bool)}

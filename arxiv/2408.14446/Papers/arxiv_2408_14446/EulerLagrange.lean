@@ -40,7 +40,7 @@ This module formalizes in Lean with standard axioms Section 3.3 (`Proposition_EL
 
 ## Source correspondence
 
-Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v1`):
+Corresponds to `6v_perm4.tex` (`arXiv:2408.14446v2`):
 * `\label{Proposition_EL}`, `\label{eq_rectangle_condition}`: `proposition_EL`.
 * `\label{Conjecture_positivity}`: `PositivityConjecture`.
 

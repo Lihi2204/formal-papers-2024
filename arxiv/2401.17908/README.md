@@ -1,12 +1,14 @@
-# Duality of quantum geometries (`arXiv:2401.17908v1`)
+# Duality of quantum geometries (`arXiv:2401.17908v3`)
 
-Lean 4 formalization of Jan Naudts, *Duality of quantum geometries* (`arXiv:2401.17908v1`,
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Jan Naudts, *Duality of quantum geometries* (`arXiv:2401.17908v3`,
 compiled source `alpha_arxiv_v3.tex`).
 
 ## Scope
 
 - **Scope**: Formalizes all definitions, propositions, constructions, and examples in
-  Sections 2–17 of `arXiv:2401.17908v1` (Definitions 3.1, 4.1, 13.1, 14.1; Propositions
+  Sections 2–17 of `arXiv:2401.17908v3` (Definitions 3.1, 4.1, 13.1, 14.1; Propositions
   3.2, 4.2, 4.3, 5.1, 5.2, 9.1, 9.2, 9.3, 10.1, 11.1, 12.1, 12.2, 13.2, 14.2, 14.3;
   Assumption A5, with Assumption A6 satisfied on all of $\mathscr{H}$ via bounded operators;
   the quantum exponential family, Kubo transform, explicit GNS representation on
@@ -36,7 +38,7 @@ compiled source `alpha_arxiv_v3.tex`).
 - **Title**: *Duality of quantum geometries*
 - **Author(s)**: Jan Naudts
 - **Copyright**: Copyright © 2024 Jan Naudts (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.17908 (`arXiv:2401.17908v1`); arXiv math-ph (2024)
+- **Source**: https://arxiv.org/abs/2401.17908 (`arXiv:2401.17908v3`); arXiv math-ph (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -44,7 +46,7 @@ compiled source `alpha_arxiv_v3.tex`).
 ## Formalization Notes
 
 This section records mathematical discrepancies found in the compiled LaTeX source
-(`alpha_arxiv_v3.tex`, `arXiv:2401.17908v1`) of
+(`alpha_arxiv_v3.tex`, `arXiv:2401.17908v3`) of
 Jan Naudts, *Duality of quantum geometries*, together with compiling counterexamples
 on genuine canonical carriers and the corresponding repaired results formalized in
 `Papers/arxiv_2401_17908/`.

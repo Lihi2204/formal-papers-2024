@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Bravetti, Miguel Ángel García
    Ariza, Pablo Padilla, "Asymmetric Relaxations Through the Lens of Information Geometry",
-   arXiv:2402.14267 (v1), https://arxiv.org/abs/2402.14267v1. Original paper copyright (c) 2024
+   arXiv:2402.14267 (v2), https://arxiv.org/abs/2402.14267v2. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Asymmetric Isobaric Relaxation of a Closed Ideal Gas
 
-Formalizes Section 4, Section 5, and Appendix A of `arXiv:2402.14267v1` (`drafta.tex`):
+Formalizes Section 4, Section 5, and Appendix A of `arXiv:2402.14267v2` (`drafta.tex`):
 
 - **Ideal gas thermodynamics** (Eqs. `(15)`–`(16)` & App. A): `idealGasU`, `idealGasV`,
   `idealGasS`, `idealGasS_eq_TV`, First Law checks (`idealGas_firstLaw_T`, `idealGas_firstLaw_P`),
@@ -57,20 +57,20 @@ open scoped Topology
 
 section IdealGasThermodynamics
 
-/-- Internal energy `U = c * N₀ * k_B * T` (`arXiv:2402.14267v1`, Eq. `(15a)`). -/
+/-- Internal energy `U = c * N₀ * k_B * T` (`arXiv:2402.14267v2`, Eq. `(15a)`). -/
 noncomputable def idealGasU (c N₀ kB T : ℝ) : ℝ := c * N₀ * kB * T
 
 /-- Definitional unfolding of `idealGasU`. -/
 theorem idealGasU_def (c N₀ kB T : ℝ) :
     idealGasU c N₀ kB T = c * N₀ * kB * T := by rw [idealGasU]
 
-/-- Volume `V = N₀ * k_B * T / P` (`arXiv:2402.14267v1`, Eq. `(15b)`). -/
+/-- Volume `V = N₀ * k_B * T / P` (`arXiv:2402.14267v2`, Eq. `(15b)`). -/
 noncomputable def idealGasV (N₀ kB T P : ℝ) : ℝ := N₀ * kB * T / P
 
 /-- Definitional unfolding of `idealGasV`. -/
 theorem idealGasV_def (N₀ kB T P : ℝ) : idealGasV N₀ kB T P = N₀ * kB * T / P := by rw [idealGasV]
 
-/-- Ideal gas entropy `S(T, P)` (`arXiv:2402.14267v1`, Eq. `(16)`). -/
+/-- Ideal gas entropy `S(T, P)` (`arXiv:2402.14267v2`, Eq. `(16)`). -/
 noncomputable def idealGasS (c N₀ kB Tq Pq T P : ℝ) : ℝ :=
   N₀ * kB * ((c + 1) * Real.log (T / Tq) - Real.log (P / Pq))
 
@@ -84,7 +84,7 @@ theorem idealGasS_def (c N₀ kB Tq Pq T P : ℝ) :
 theorem idealGasS_self (c N₀ kB Tq Pq : ℝ) : idealGasS c N₀ kB Tq Pq Tq Pq = 0 := by
   by_cases hTq : Tq = 0 <;> by_cases hPq : Pq = 0 <;> simp [idealGasS_def, hTq, hPq]
 
-/-- Entropy in `(T, V)` coordinates (`arXiv:2402.14267v1`, Appendix A). -/
+/-- Entropy in `(T, V)` coordinates (`arXiv:2402.14267v2`, Appendix A). -/
 theorem idealGasS_eq_TV {c N₀ kB Tq Pq T P : ℝ} (hN₀ : 0 < N₀) (hkB : 0 < kB)
     (hTq : 0 < Tq) (hPq : 0 < Pq) (hT : 0 < T) (hP : 0 < P) :
     idealGasS c N₀ kB Tq Pq T P =
@@ -121,7 +121,7 @@ private lemma hasDerivAt_idealGasS_P (c N₀ kB Tq Pq T : ℝ) {P : ℝ}
     (Eventually.of_forall fun π ↦ (idealGasS_def c N₀ kB Tq Pq T π).symm)
     |>.congr_deriv (by simp only [zero_sub]; ring)
 
-/-- **First Law of Thermodynamics** wrt `T` at constant `P` (`arXiv:2402.14267v1`, App. A). -/
+/-- **First Law of Thermodynamics** wrt `T` at constant `P` (`arXiv:2402.14267v2`, App. A). -/
 theorem idealGas_firstLaw_T (c N₀ kB Tq Pq : ℝ) {T P : ℝ}
     (hTq : 0 < Tq) (hT : 0 < T) (hP : 0 < P) :
     deriv (fun τ ↦ idealGasU c N₀ kB τ) T =
@@ -134,7 +134,7 @@ theorem idealGas_firstLaw_T (c N₀ kB Tq Pq : ℝ) {T P : ℝ}
   rw [hU.deriv, (hasDerivAt_idealGasS_T c N₀ kB Tq Pq P hTq hT).deriv, hV.deriv]
   field_simp [hT.ne', hP.ne']; ring
 
-/-- **First Law of Thermodynamics** wrt `P` at constant `T` (`arXiv:2402.14267v1`, App. A). -/
+/-- **First Law of Thermodynamics** wrt `P` at constant `T` (`arXiv:2402.14267v2`, App. A). -/
 theorem idealGas_firstLaw_P (c N₀ kB Tq Pq : ℝ) {T P : ℝ} (hPq : 0 < Pq) (hP : 0 < P) :
     deriv (fun _ ↦ idealGasU c N₀ kB T) P =
       T * deriv (fun π ↦ idealGasS c N₀ kB Tq Pq T π) P -
@@ -147,7 +147,7 @@ theorem idealGas_firstLaw_P (c N₀ kB Tq Pq : ℝ) {T P : ℝ} (hPq : 0 < Pq) (
   rw [deriv_const, (hasDerivAt_idealGasS_P c N₀ kB Tq Pq T hPq hP).deriv, hV.deriv]
   field_simp [hP.ne']; ring
 
-/-- Thermodynamic availability `D^*_q(T, P)` (`arXiv:2402.14267v1`, Eq. `(10)` & App. A). -/
+/-- Thermodynamic availability `D^*_q(T, P)` (`arXiv:2402.14267v2`, Eq. `(10)` & App. A). -/
 noncomputable def idealGasAvail (c N₀ kB Tq Pq T P : ℝ) : ℝ :=
   N₀ * kB * T * (c + Pq / P) - (c + 1) * N₀ * kB * Tq - Tq * idealGasS c N₀ kB Tq Pq T P
 
@@ -157,14 +157,14 @@ theorem idealGasAvail_def (c N₀ kB Tq Pq T P : ℝ) :
       N₀ * kB * T * (c + Pq / P) - (c + 1) * N₀ * kB * Tq -
         Tq * idealGasS c N₀ kB Tq Pq T P := by rw [idealGasAvail]
 
-/-- Energy representation `D^*_q = U + ψ_q - T_q S + P_q V` (`arXiv:2402.14267v1`, App. A). -/
+/-- Energy representation `D^*_q = U + ψ_q - T_q S + P_q V` (`arXiv:2402.14267v2`, App. A). -/
 theorem idealGasAvail_eq_energy_form (c N₀ kB Tq Pq T P : ℝ) :
     idealGasAvail c N₀ kB Tq Pq T P =
       idealGasU c N₀ kB T + (-(c + 1) * N₀ * kB * Tq) -
         Tq * idealGasS c N₀ kB Tq Pq T P + Pq * idealGasV N₀ kB T P := by
   rw [idealGasAvail_def, idealGasU_def, idealGasV_def]; ring
 
-/-- Isobaric availability formula `D^*_q(T, P_q)` (`arXiv:2402.14267v1`, Sec. 4 & App. A). -/
+/-- Isobaric availability formula `D^*_q(T, P_q)` (`arXiv:2402.14267v2`, Sec. 4 & App. A). -/
 theorem idealGasAvail_isobaric (c N₀ kB Tq : ℝ) {Pq : ℝ} (hPq : Pq ≠ 0) (T : ℝ) :
     idealGasAvail c N₀ kB Tq Pq T Pq =
       (c + 1) * N₀ * kB * (T - Tq - Tq * Real.log (T / Tq)) := by
@@ -295,7 +295,7 @@ theorem hasFDerivAt_idealGasEnergySV {c N₀ kB Tq Pq T P : ℝ} (hc : 0 < c) (h
   linear_combination u.1 * h1 + u.2 * h2
 
 /-- Legendre transform `legendrePot` of `idealGasEnergySV` at `(T_q, P_q)` equals
-`ψ_q = -(c + 1) N₀ k_B T_q` (`arXiv:2402.14267v1`, Appendix A). -/
+`ψ_q = -(c + 1) N₀ k_B T_q` (`arXiv:2402.14267v2`, Appendix A). -/
 theorem idealGas_legendrePot_eq {c N₀ kB Tq Pq : ℝ}
     (hc : 0 < c) (hN₀ : 0 < N₀) (hkB : 0 < kB) (hTq : 0 < Tq) (hPq : 0 < Pq) :
     legendrePot (idealGasEnergySV c N₀ kB Tq Pq)
@@ -308,7 +308,7 @@ theorem idealGas_legendrePot_eq {c N₀ kB Tq Pq : ℝ}
   field_simp [hPq.ne']; ring
 
 /-- **Bregman divergence of internal energy equals thermodynamic availability**
-(`arXiv:2402.14267v1`, Eq. `(10)` & Appendix A). -/
+(`arXiv:2402.14267v2`, Eq. `(10)` & Appendix A). -/
 theorem idealGas_bregman_eq_avail {c N₀ kB Tq Pq T P : ℝ} (hc : 0 < c) (hN₀ : 0 < N₀)
     (hkB : 0 < kB) (hTq : 0 < Tq) (hPq : 0 < Pq) (hT : 0 < T) (hP : 0 < P) :
     bregmanDivergence (idealGasEnergySV c N₀ kB Tq Pq)
@@ -384,7 +384,7 @@ theorem idealGasAvail_sub_eq_idealGasDeltaAvail (c N₀ kB Tq : ℝ) {Pq : ℝ} 
     idealGasAvail_isobaric c N₀ kB Tq hPq, idealGasAvail_isobaric c N₀ kB Tq one_ne_zero,
     idealGasAvail_isobaric c N₀ kB Tq one_ne_zero]
 
-/-- Explicit logarithmic formula for `ΔD^*` (`arXiv:2402.14267v1`, Eq. `(17)`). -/
+/-- Explicit logarithmic formula for `ΔD^*` (`arXiv:2402.14267v2`, Eq. `(17)`). -/
 theorem idealGasDeltaAvail_eq (c N₀ kB Tq : ℝ) {Tplus Tminus : ℝ}
     (hTq : 0 < Tq) (hTp : 0 < Tplus) (hTm : 0 < Tminus) :
     idealGasDeltaAvail c N₀ kB Tq Tplus Tminus =
@@ -400,7 +400,7 @@ private noncomputable def deltaAvailDeriv (c N₀ kB Tq lam T₀plus T₀minus t
   -lam * (c + 1) * N₀ * kB * (isobaricTemp Tq T₀plus lam t - isobaricTemp Tq T₀minus lam t) *
     (1 - Tq ^ 2 / (isobaricTemp Tq T₀plus lam t * isobaricTemp Tq T₀minus lam t))
 
-/-- First time derivative of `ΔD^*(t)` (`arXiv:2402.14267v1`, Appendix A). -/
+/-- First time derivative of `ΔD^*(t)` (`arXiv:2402.14267v2`, Appendix A). -/
 theorem hasDerivAt_idealGasDeltaAvail (c N₀ kB Tq lam T₀plus T₀minus t : ℝ) (hTq : 0 < Tq)
     (hTp : 0 < isobaricTemp Tq T₀plus lam t) (hTm : 0 < isobaricTemp Tq T₀minus lam t) :
     HasDerivAt
@@ -421,7 +421,7 @@ theorem hasDerivAt_idealGasDeltaAvail (c N₀ kB Tq lam T₀plus T₀minus t : �
   · field_simp [hTq.ne', hTp.ne', hTm.ne']; ring
 
 /-- Second time derivative of `ΔD^*(t)` at `t_*` where `T⁺(t_*) T⁻(t_*) = T_q²`
-(`arXiv:2402.14267v1`, Appendix A). -/
+(`arXiv:2402.14267v2`, Appendix A). -/
 theorem hasDerivAt_deriv_idealGasDeltaAvail (c N₀ kB Tq lam T₀plus T₀minus tstar : ℝ)
     (hTq : 0 < Tq) (hTp : 0 < isobaricTemp Tq T₀plus lam tstar)
     (hTm : 0 < isobaricTemp Tq T₀minus lam tstar)
@@ -481,7 +481,7 @@ theorem hasDerivAt_deriv_idealGasDeltaAvail (c N₀ kB Tq lam T₀plus T₀minus
     rw [hzero, mul_zero, zero_add, hid, hsum, hcrit]; field_simp [hTq.ne']; ring
   exact hg.congr_of_eventuallyEq hev_deriv
 
-/-- At a critical point `t_*`, `ΔD̈^*(t_*) < 0` (`arXiv:2402.14267v1`, Appendix A). -/
+/-- At a critical point `t_*`, `ΔD̈^*(t_*) < 0` (`arXiv:2402.14267v2`, Appendix A). -/
 theorem secondDeriv_idealGasDeltaAvail_neg {c N₀ kB Tq lam T₀plus T₀minus tstar : ℝ}
     (hc : 0 < c) (hN₀ : 0 < N₀) (hkB : 0 < kB) (hTq : 0 < Tq) (hlam : 0 < lam)
     (hT₀minus_lt : T₀minus < Tq) (hT₀plus_gt : Tq < T₀plus)
@@ -504,7 +504,7 @@ theorem secondDeriv_idealGasDeltaAvail_neg {c N₀ kB Tq lam T₀plus T₀minus 
         Real.sqrt (isobaricTemp Tq T₀minus lam tstar)) ^ 2 := by positivity
   linarith
 
-/-- Isobaric Massieu potential `ψ(T, -P) = T S - P V - U` (`arXiv:2402.14267v1`, Secs. 2 & 5). -/
+/-- Isobaric Massieu potential `ψ(T, -P) = T S - P V - U` (`arXiv:2402.14267v2`, Secs. 2 & 5). -/
 noncomputable def idealGasMassieuT (c N₀ kB Tq Pq P T : ℝ) : ℝ :=
   N₀ * kB * T * ((c + 1) * Real.log (T / Tq) - Real.log (P / Pq) - (c + 1))
 
@@ -514,7 +514,7 @@ theorem idealGasMassieuT_def (c N₀ kB Tq Pq P T : ℝ) :
       N₀ * kB * T * ((c + 1) * Real.log (T / Tq) - Real.log (P / Pq) - (c + 1)) := by
   rw [idealGasMassieuT]
 
-/-- **Amari–Chentsov tensor at constant pressure** (`arXiv:2402.14267v1`, Eq. `(19)`):
+/-- **Amari–Chentsov tensor at constant pressure** (`arXiv:2402.14267v2`, Eq. `(19)`):
 `C^{111} = -∂³ψ/∂T³ = (c + 1) N₀ k_B / T²`. -/
 theorem amariChentsovDual_idealGasMassieuT (c N₀ kB Tq Pq P : ℝ) {T : ℝ}
     (hTq : 0 < Tq) (hT : 0 < T) :
@@ -550,7 +550,7 @@ theorem amariChentsovDual_idealGasMassieuT (c N₀ kB Tq Pq P : ℝ) {T : ℝ}
     ((hd3.hasFDerivAt.smul_const L₂).congr_of_eventuallyEq hev2).fderiv]
   simp [L₁, L₂, smul_eq_mul]; ring
 
-/-- **Section 5 Amari–Chentsov confirmation** (`arXiv:2402.14267v1`, Section 5):
+/-- **Section 5 Amari–Chentsov confirmation** (`arXiv:2402.14267v2`, Section 5):
 at `t_*` where `T⁺(t_*) T⁻(t_*) = T_q²`,
 `(c + 1) N₀ k_B ((Ṫ⁺)³ / (T⁺)² - (Ṫ⁻)³ / (T⁻)²) = λ ΔD̈^*(t_*) < 0`. -/
 theorem idealGas_amariChentsov_critical_neg {c N₀ kB Tq lam T₀plus T₀minus tstar : ℝ}
@@ -667,7 +667,7 @@ private lemma etaDiv_one_add_lt_one_sub {b : ℝ} (hb0 : 0 < b) (hb1 : b < 1) :
   have hdiff : etaDiv (1 + b) - etaDiv (1 - b) = m b := by simp only [etaDiv, m]; ring
   linarith
 
-/-- **Proposition 1** (`arXiv:2402.14267v1`, Section 4 `\label{sec:IG}`):
+/-- **Proposition 1** (`arXiv:2402.14267v2`, Section 4 `\label{sec:IG}`):
 For an ideal gas relaxing isobarically according to Newton's Law of Cooling from equidistant
 initial temperatures `0 < T₀⁻ < T_q < T₀⁺`, warming up occurs strictly faster than cooling down. -/
 theorem idealGas_warming_faster_than_cooling {c N₀ kB Tq Pq lam T₀minus T₀plus : ℝ}

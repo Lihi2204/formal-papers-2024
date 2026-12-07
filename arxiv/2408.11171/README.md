@@ -1,29 +1,31 @@
-# Formalization of `arXiv:2408.11171v1`
+# Formalization of `arXiv:2408.11171v2`
 
-Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the domain-decomposition waveform relaxation results in Deeksha Tomer and Bankim Chandra Mandal, *Dirichlet-Neumann and Neumann-Neumann Waveform Relaxation Methods for PDEs with Time Delay* (`arXiv:2408.11171v1`, 2024).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the domain-decomposition waveform relaxation results in Deeksha Tomer and Bankim Chandra Mandal, *Dirichlet-Neumann and Neumann-Neumann Waveform Relaxation Methods for PDEs with Time Delay* (`arXiv:2408.11171v2`, 2024).
 
 ## Source & Attribution
 
 - **Title**: *Dirichlet-Neumann and Neumann-Neumann Waveform Relaxation Methods for PDEs with Time Delay*
 - **Author(s)**: Deeksha Tomer, Bankim Chandra Mandal
 - **Copyright**: Copyright © 2024 Deeksha Tomer, Bankim Chandra Mandal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.11171 (`arXiv:2408.11171v1`); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2408.11171 (`arXiv:2408.11171v2`); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Content
 
-- **Formalized scope**: All mathematical definitions, problem formulations, convergence theorems, and analytical arguments of `arXiv:2408.11171v1`—DNWR and NNWR linear convergence and two-iteration exact convergence for the parabolic reaction-diffusion delay PDE (Section 2, Theorems 1–2), the hyperbolic delay wave PDE (Section 3, Theorems 3–4), and the neutral delay PDE (Section 4, Theorems 5–6)—together with inhomogeneous model error-reduction corollaries, unequal- and equal-subdomain Laplace-domain amplification identities, time-domain classical uniqueness proofs (`τ > 0` step-by-step barrier maximum principles for parabolic and neutral PDEs; step-by-step energy conservation for the hyperbolic wave equation), explicit Bromwich Laplace-inversion existence proofs establishing joint non-vacuity for all parameters and full-domain inhomogeneous models, Section 5.1–5.3 equal-subdomain benchmark instantiations, and formal stationary counterexamples documenting the literal printed NNWR sign discrepancies (see `## Formalization Notes` below).
+- **Formalized scope**: All mathematical definitions, problem formulations, convergence theorems, and analytical arguments of `arXiv:2408.11171v2`—DNWR and NNWR linear convergence and two-iteration exact convergence for the parabolic reaction-diffusion delay PDE (Section 2, Theorems 1–2), the hyperbolic delay wave PDE (Section 3, Theorems 3–4), and the neutral delay PDE (Section 4, Theorems 5–6)—together with inhomogeneous model error-reduction corollaries, unequal- and equal-subdomain Laplace-domain amplification identities, time-domain classical uniqueness proofs (`τ > 0` step-by-step barrier maximum principles for parabolic and neutral PDEs; step-by-step energy conservation for the hyperbolic wave equation), explicit Bromwich Laplace-inversion existence proofs establishing joint non-vacuity for all parameters and full-domain inhomogeneous models, Section 5.1–5.3 equal-subdomain benchmark instantiations, and formal stationary counterexamples documenting the literal printed NNWR sign discrepancies (see `## Formalization Notes` below).
 - **Sections 5–6 (Numerical Illustrations & Conclusion)**: Section 5 presents finite-difference discretization plots (backward Euler and central finite-difference convergence graphs for symmetric, asymmetric, and multi-subdomain partitions, plus Classical/Optimized Schwarz comparisons) alongside the Section 5.1–5.3 benchmark parameter sets instantiated explicitly as Lean theorems (`parabolic_benchmark_case1_dnwr`, `parabolic_benchmark_case1_nnwr`, `parabolic_benchmark_case2_dnwr`, `parabolic_benchmark_case2_nnwr`, `hyperbolic_benchmark_dnwr`, `hyperbolic_benchmark_nnwr`, `neutral_benchmark_dnwr_exists`, `neutral_benchmark_nnwr_exists`), and Section 6 provides a concluding summary of Sections 2–5.
 
 ## Formalization Notes
 
-All items below refer to `templateArxiv.tex` (`arXiv:2408.11171v1`, strictly prior to `\end{document}`).
+All items below refer to `templateArxiv.tex` (`arXiv:2408.11171v2`, strictly prior to `\end{document}`).
 
 ### Outward-normal sign omission in the printed NNWR Neumann subproblems (Section 2.2)
 
-- **Source locations (`arXiv:2408.11171v1`)**:
+- **Source locations (`arXiv:2408.11171v2`)**:
   - Section 2.2 (parabolic NNWR, `templateArxiv.tex` line 250): displays `∂_x ϕ_i^k = ∂_x e_1^k - ∂_x e_2^k` on `Γ` for both `i = 1, 2`, whereas line 303 of the proof uses `-∂_x \hat{ϕ}_2^k(Γ) = ∂_x \hat{e}_1^k - ∂_x \hat{e}_2^k` on `Ω_2`.
   - Section 3.2 (hyperbolic NNWR, `templateArxiv.tex` line 446): displays `∂_x ϕ_i^k = ∂_x e_1^k - ∂_x e_2^k` on `Γ` for both `i = 1, 2`, whereas the solution formula for `\hat{ϕ}_2^k` (line 472) corresponds to the outward-normal condition `-∂_x ϕ_2^k = ∂_x e_1^k - ∂_x e_2^k` on `Ω_2`.
   - Section 4.2 (neutral NNWR, `templateArxiv.tex` line 600): prints `∂_x ϕ_i^k(Γ, t) = ∂_x e_1^k - ∂_x e_1^k` (a duplicate `e_1^k` typo in addition to the missing minus sign on `Ω_2`), whereas lines 635 and 643 of the proof use `∂_x \hat{ϕ}_1^k = ∂_x \hat{e}_1^k - ∂_x \hat{e}_2^k` on `Ω_1` and `-∂_x \hat{ϕ}_2^k = ∂_x \hat{e}_1^k - ∂_x \hat{e}_2^k` on `Ω_2`.

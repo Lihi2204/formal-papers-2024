@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tomasz Bochacik, Paweł Przybyłowicz,
    "Convergence and stability of randomized implicit two-stage Runge-Kutta schemes",
-   arXiv:2404.19059, https://arxiv.org/abs/2404.19059v1, DOI:
+   arXiv:2404.19059, https://arxiv.org/abs/2404.19059v3, DOI:
    https://doi.org/10.1007/s10543-024-01050-9. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -40,7 +40,7 @@ coordinate-wise Hoeffding `L^p` concentration under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2404.19059v1`), Section 2.3:
+- `main.tex` (`arXiv:2404.19059v3`), Section 2.3:
   equation `\eqref{eq:semi:bound_S1}` in the proofs of Theorem 1 and
   Theorem 2.
 

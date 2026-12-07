@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Stjepan Salatovic, Sebastian Krumscheid,
    Florian Wittemann, Luise Kärger, "Reliable Uncertainty Quantification for Fiber Orientation
    in Composite Molding Processes using Multilevel Polynomial Surrogates", arXiv:2412.08459
-   (v1), https://arxiv.org/abs/2412.08459. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2412.08459. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -31,7 +31,7 @@ Multivariate polynomial surrogate structures, continuous orthogonal projection o
 importance-weighted discrete least-squares unbiasedness, multilevel telescoping error
 decompositions, analytical orthonormal-expansion moments, and a-posteriori surrogate error
 bounds for expectations, standard deviations, cumulative distribution functions, interval
-probabilities, and quantiles formalized from `arXiv:2412.08459v1` under standard Lean axioms.
+probabilities, and quantiles formalized from `arXiv:2412.08459v3` under standard Lean axioms.
 
 ## Main declarations
 
@@ -69,13 +69,13 @@ probabilities, and quantiles formalized from `arXiv:2412.08459v1` under standard
 ## Source correspondence
 
 * `sec:ml_l2`, `eq:surrogate`, `eq:tensor_product`, `eq:l2_norm`, `eq:l2_best_approx`,
-  `eq:semi_norm`, `eq:telescoping_sum`, `eq:ml_lsq` (`arXiv:2412.08459v1` Sec. 3.1):
+  `eq:semi_norm`, `eq:telescoping_sum`, `eq:ml_lsq` (`arXiv:2412.08459v3` Sec. 3.1):
   `monomialEval_zero` through `l2Norm_sub_multilevelSurrogate_le`.
-* `sec:comp_stats` (`arXiv:2412.08459v1` Sec. 3.2): `memLp_orthoSurrogateEval` through
+* `sec:comp_stats` (`arXiv:2412.08459v3` Sec. 3.2): `memLp_orthoSurrogateEval` through
   `stdDev_orthoSurrogateEval`.
 * `sec:ml_l2_error`, `eq:jensen`, `eq:cdf_err`, `eq:quantile_bound`, `sec:experiments`,
   `apx:error_bounds`, `apx:std`, `eq:std_bound`, `apx:cdf`, `lemma:avikainen`, `eq:cdf_bound`,
-  `lemma:quantile`, `eq:aux_quantile_bound` (`arXiv:2412.08459v1` Sec. 3.3, 4.2, App. B):
+  `lemma:quantile`, `eq:aux_quantile_bound` (`arXiv:2412.08459v3` Sec. 3.3, 4.2, App. B):
   `sq_abs_integral_sub_le` through `abs_rvQuantile_sub_le_of_pdf_ge_of_l2Norm_le`.
 -/
 

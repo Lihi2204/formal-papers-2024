@@ -19,13 +19,15 @@ public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.RingTheory.MvPowerSeries.Basic
 public import Papers.arxiv_2405_10898.LimitFiltration
 
+import Mathlib.RingTheory.LocalRing.Length
+
 /-!
 # Multivariable Poincaré Series of Singularity Filtrations and Convergence
 
-This module formalizes Section 3 (`\label{cor}`) of Némethi and Veys on $\mathbb{Z}^{|I|}$-indexed
+This module formalizes Section 3 of Némethi and Veys on $\mathbb{Z}^{|I|}$-indexed
 extensions of multi-index filtrations, multivariable Poincaré series
 $P_{\mathcal{F}_{I, m}}(t)$ and $P_{\overline{\mathcal{G}_I}}(t)$, the coefficientwise limit
-theorem $\lim_m P_{\mathcal{F}_{I, m}}(t) = P_{\overline{\mathcal{G}_I}}(t)$ (Corollary 3.2),
+theorem $\lim_m P_{\mathcal{F}_{I, m}}(t) = P_{\overline{\mathcal{G}_I}}(t)$ (Corollary 1.2),
 specialization to reduced plane curve germs, and a concrete scheme-theoretic blowup tower witness on
 $\mathbb{A}^2_{\mathbb{Q}}$.
 
@@ -48,25 +50,25 @@ $\mathbb{A}^2_{\mathbb{Q}}$.
   `Papers.«arxiv-2405.10898».poincareSeries`,
   `Papers.«arxiv-2405.10898».prod_X_sub_one_mul_poincareSeries`,
   `Papers.«arxiv-2405.10898».poincareSeries_unit_coeff`: multivariable Poincaré series
-  (Definition 3.1) in `MvPowerSeries I ℤ` (restoring the omitted $t^\ell$ monomial factor inside the
+  (Definition 1.1) in `MvPowerSeries I ℤ` (restoring the omitted $t^\ell$ monomial factor inside the
   summand of the compiled preprint display formulas), its rational generating identity
   $(\prod_{i \in I} t_i - 1) P_{\mathcal{F}}(t) = - N_{\mathcal{F}}(t)$, and its $1$-variable
   specialization when $|I| = 1$.
 * `Papers.«arxiv-2405.10898».EmbeddedResolutionTower.poincareSeriesF_coeff_eventually_eq`,
   `Papers.«arxiv-2405.10898».EmbeddedResolutionTower.poincareSeriesF_eventually_eq_on`:
-  Corollary 3.2 (`\label{cor}`), proving coefficientwise convergence
+  Corollary 1.2, proving coefficientwise convergence
   $\lim_{m \to \infty} P_{\mathcal{F}_{I, m}}(t) = P_{\overline{\mathcal{G}_I}}(t)$.
 * `Papers.«arxiv-2405.10898».EmbeddedResolutionTower.curveVal_eq_centerVal`: specialization to
   reduced plane curve germs $(S, o) \subset (\mathbb{C}^2, o)$ (`arXiv:2405.10898`, Section 3).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2405.10898`, Section `\label{cor}`):
+* `main.tex` (`arXiv:2405.10898`, Section 3):
   * $\mathbb{Z}^I$-extension & quotient isomorphism: `posPart`, `filtrationGBarZ`, `filtrationGZ`,
     `filtrationFZ`, `quotientGEquivQuotientGBar`, `finrank_quotientGBar_eq_finrank_quotientG`.
-  * Definition 3.1: `poincareNumerator`, `poincareSeries`, `prod_X_sub_one_mul_poincareSeries`,
+  * Definition 1.1: `poincareNumerator`, `poincareSeries`, `prod_X_sub_one_mul_poincareSeries`,
     `poincareSeries_unit_coeff`.
-  * Corollary 3.2: `poincareSeriesF_coeff_eventually_eq`, `poincareSeriesF_eventually_eq_on`.
+  * Corollary 1.2: `poincareSeriesF_coeff_eventually_eq`, `poincareSeriesF_eventually_eq_on`.
   * Plane-curve specialization: `curveVal_eq_centerVal`.
 
 ## Formalization notes
@@ -78,7 +80,7 @@ $\mathbb{A}^2_{\mathbb{Q}}$.
   see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open AlgebraicGeometry CategoryTheory IsLocalRing Order TopologicalSpace
 open TauCeti TauCeti.AlgebraicGeometry
@@ -91,6 +93,7 @@ section ZIndexExtension
 
 /-- Componentwise positive part $\ell \mapsto (\max(0, \ell_i))_{i \in I}$ extending an
 $\mathbb{N}^I$-indexed filtration to $\mathbb{Z}^I$ (`arXiv:2405.10898`, Section 3). -/
+@[expose]
 def posPart {I : Type*} (ℓ : I → ℤ) : I → ℕ :=
   fun i ↦ (ℓ i).toNat
 
@@ -105,6 +108,10 @@ theorem posPart_le_of_le {I : Type*} {ℓ₁ ℓ₂ : I → ℤ} (h : ∀ i, ℓ
   dsimp [posPart]
   have := h i
   omega
+
+theorem posPart_apply {I : Type*} (ℓ : I → ℤ) (i : I) :
+    posPart ℓ i = (ℓ i).toNat := by
+  rfl
 
 namespace EmbeddedResolutionTower
 
@@ -141,7 +148,7 @@ abbrev QuotientG (ℓ : I → ℤ) : Type u :=
 /-- Canonical $K$-linear isomorphism
 $\mathcal{G}_I(\ell) / \mathcal{G}_I(\ell + \bar{1}) \simeq_K
 \overline{\mathcal{G}_I}(\ell) / \overline{\mathcal{G}_I}(\ell + \bar{1})$
-(`arXiv:2405.10898`, Definition 3.1). -/
+(`arXiv:2405.10898`, Definition 1.1). -/
 noncomputable def quotientGEquivQuotientGBar (K : Type*) [Field K]
     [Algebra K (X.presheaf.stalk o)] (ℓ : I → ℤ) :
     T.QuotientG ℓ ≃ₗ[K] T.QuotientGBar ℓ := by
@@ -198,7 +205,7 @@ end EmbeddedResolutionTower
 
 end ZIndexExtension
 
-/-! ### 3.1 Multivariable Poincaré Series (Definition 3.1) -/
+/-! ### 3.1 Multivariable Poincaré Series (Definition 1.1) -/
 
 section PoincareSeriesDef
 
@@ -207,6 +214,7 @@ variable {R : Type*} [CommRing R]
 /-- The $K$-vector space dimension $\dim_K(\mathcal{F}(\ell) / \mathcal{F}(\ell + \bar{1}))$
 at multi-index $\ell : I \to \mathbb{Z}$ for a filtration
 $\mathcal{F} : (I \to \mathbb{N}) \to \mathrm{Ideal}\,R$. -/
+@[expose]
 noncomputable def gradedPieceDim (K : Type*) [Field K] [Algebra K R] {I : Type*}
     (F : (I → ℕ) → Ideal R) (ℓ : I → ℤ) : ℕ :=
   Module.finrank K
@@ -253,13 +261,27 @@ private lemma gradedPieceDim_congr (K : Type*) [Field K] [Algebra K R] {I : Type
         induction q using Submodule.Quotient.induction_on with
         | H x => exact congrArg Submodule.Quotient.mk (Subtype.ext rfl) }
 
+theorem gradedPieceDim_eq_zero_of_posPart_eq (K : Type*) [Field K] [Algebra K R] {I : Type*}
+    (F : (I → ℕ) → Ideal R) {ℓ : I → ℤ}
+    (h0 : posPart ℓ = posPart (fun i ↦ ℓ i + 1)) :
+    gradedPieceDim K F ℓ = 0 := by
+  unfold gradedPieceDim
+  have htop : Submodule.comap (F (posPart ℓ)).subtype
+      (F (posPart (fun i ↦ ℓ i + 1))) = ⊤ := by
+    ext x
+    exact ⟨fun _ ↦ trivial, fun _ ↦ h0 ▸ x.2⟩
+  rw [htop]
+  have : Subsingleton ((F (posPart ℓ)) ⧸ (⊤ : Submodule R (F (posPart ℓ)))) :=
+    Submodule.Quotient.subsingleton_iff.mpr rfl
+  exact Module.finrank_zero_of_subsingleton
+
 /-- The numerator power series
 $$N_{\mathcal{F}}(t) := (-1)^{|I|-1} \sum_{\gamma \in \mathbb{N}^I}
   \left(\sum_{J \subseteq I} (-1)^{|J|} \dim_K
   \frac{\mathcal{F}(\gamma - e_J)}{\mathcal{F}(\gamma - e_J + \bar{1})}\right) t^\gamma
   \in \mathbb{Z}\llbracket t_i : i \in I \rrbracket,$$
 whose negative equals $(\prod_{i \in I} t_i - 1) P_{\mathcal{F}}(t)$ (`arXiv:2405.10898`,
-Definition 3.1). -/
+Definition 1.1). -/
 noncomputable def poincareNumerator (K : Type*) [Field K] [Algebra K R]
     {I : Type*} [Fintype I] [DecidableEq I] (F : (I → ℕ) → Ideal R) :
     MvPowerSeries I ℤ :=
@@ -271,7 +293,8 @@ noncomputable def poincareNumerator (K : Type*) [Field K] [Algebra K R]
 
 @[simp]
 theorem coeff_poincareNumerator (K : Type*) [Field K] [Algebra K R]
-    {I : Type*} [Fintype I] [DecidableEq I] (F : (I → ℕ) → Ideal R) (γ : I →₀ ℕ) :
+    {I : Type*} [Fintype I] [DecidableEq I] (F : (I → ℕ) → Ideal R)
+    (γ : I →₀ ℕ) :
     MvPowerSeries.coeff γ (poincareNumerator K F) =
       (-1 : ℤ) ^ (Fintype.card I - 1) *
         ∑ J ∈ Finset.univ.powerset,
@@ -279,7 +302,7 @@ theorem coeff_poincareNumerator (K : Type*) [Field K] [Algebra K R]
             (gradedPieceDim K F (fun i ↦ (γ i : ℤ) - if i ∈ J then 1 else 0) : ℤ) :=
   MvPowerSeries.coeff_apply _ _
 
-/-- The **multivariable Poincaré series** (`arXiv:2405.10898`, Definition 3.1)
+/-- The **multivariable Poincaré series** (`arXiv:2405.10898`, Definition 1.1)
 $$P_{\mathcal{F}}(t) = \frac{\prod_{i \in I}(t_i - 1)}{\prod_{i \in I} t_i - 1}
   \sum_{\ell \in \mathbb{Z}^I}
   \dim_K\left(\frac{\mathcal{F}(\ell)}{\mathcal{F}(\ell + \bar{1})}\right) t^\ell
@@ -418,7 +441,7 @@ private lemma coeff_prod_X_mul {I : Type*} [Fintype I]
     rw [ite_eq_right_iff.mpr fun h ↦ absurd h hle,
       ite_eq_right_iff.mpr fun h ↦ absurd h hnot]
 
-/-- **Rational generating identity for Definition 3.1**: for any nonempty finite index set $I$,
+/-- **Rational generating identity for Definition 1.1**: for any nonempty finite index set $I$,
 $$\left(\prod_{i \in I} t_i - 1\right) P_{\mathcal{F}}(t) = - N_{\mathcal{F}}(t)$$
 in $\mathbb{Z}\llbracket t_i : i \in I \rrbracket$. -/
 theorem prod_X_sub_one_mul_poincareSeries (K : Type*) [Field K] [Algebra K R]
@@ -588,7 +611,7 @@ theorem poincareSeries_unit_coeff (K : Type*) [Field K] [Algebra K R]
 
 end PoincareSeriesDef
 
-/-! ### 3.2 Coefficientwise Convergence of Poincaré Series (Corollary 3.2) -/
+/-! ### 3.2 Coefficientwise Convergence of Poincaré Series (Corollary 1.2) -/
 
 section Corollary32
 
@@ -600,14 +623,14 @@ variable {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
 
 /-- The multivariable Poincaré series $P_{\mathcal{F}_{I, m}}(t)$ associated with the $m$-th
 approximating filtration $\mathcal{F}_{I, m}$ on $\mathcal{O}_{X, o}$ (`arXiv:2405.10898`,
-Definition 3.1). -/
+Definition 1.1). -/
 noncomputable def poincareSeriesF [DecidableEq I] [Nonempty I] (K : Type*) [Field K]
     [Algebra K (X.presheaf.stalk o)] (m : ℕ) : MvPowerSeries I ℤ :=
   poincareSeries K (T.filtrationF m)
 
 /-- The multivariable Poincaré series $P_{\overline{\mathcal{G}_I}}(t)$ associated with the
 divisorial filtration $\overline{\mathcal{G}_I}$ on $\mathcal{O}_{S, o}$ (`arXiv:2405.10898`,
-Definition 3.1). -/
+Definition 1.1). -/
 noncomputable def poincareSeriesGBar [DecidableEq I] [Nonempty I] (K : Type*) [Field K]
     [Algebra K (X.presheaf.stalk o)] : MvPowerSeries I ℤ :=
   poincareSeries K T.filtrationGBar
@@ -635,7 +658,7 @@ theorem gradedPieceDim_filtrationF_eq_filtrationGBar (K : Type*) [Field K]
   dsimp only [gradedPieceDim]
   exact (EmbeddedResolutionTower.finrank_quotientGBar_eq_finrank_quotientG T K ℓ).symm
 
-/-- **Corollary 3.2 (coefficientwise stabilization)** (`\label{cor}` of `arXiv:2405.10898`):
+/-- **Corollary 1.2 (coefficientwise stabilization)** (`arXiv:2405.10898`):
 for every multi-exponent $\gamma : I \to_0 \mathbb{N}$ and every
 $m \ge (\max_{i \in I} \gamma_i) + 1$, the $\gamma$-coefficient of $P_{\mathcal{F}_{I, m}}(t)$
 equals the $\gamma$-coefficient of $P_{\overline{\mathcal{G}_I}}(t)$. -/
@@ -658,8 +681,8 @@ theorem poincareSeriesF_coeff_eventually_eq [DecidableEq I] [Nonempty I] (K : Ty
   have hle : γ i ≤ Finset.univ.sup γ := Finset.le_sup (Finset.mem_univ i)
   split_ifs <;> omega
 
-/-- **Corollary 3.2 (limit in the formal power series topology)** (`\label{cor}` of
-`arXiv:2405.10898`): for every finite set $S$ of multi-exponents in $\mathbb{N}^I$, there exists
+/-- **Corollary 1.2 (limit in the formal power series topology)** (`arXiv:2405.10898`):
+for every finite set $S$ of multi-exponents in $\mathbb{N}^I$, there exists
 $M_0 \in \mathbb{N}$ such that for all $m \ge M_0$ and all $\gamma \in S$, the $\gamma$-coefficients
 of $P_{\mathcal{F}_{I, m}}(t)$ and $P_{\overline{\mathcal{G}_I}}(t)$ coincide:
 $$\lim_m P_{\cF_{I,m}}(t) = P_{\overline{\cG_I}}(t).$$ -/
@@ -682,25 +705,443 @@ end Corollary32
 
 section PlaneCurveSpecialization
 
+private lemma length_quotient_span_pair_eq_quotient_span_singleton {R : Type*} [CommRing R]
+    (g f : R) :
+    let B := R ⧸ Ideal.span {g}
+    let q : R →+* B := Ideal.Quotient.mk (Ideal.span {g})
+    Module.length R (R ⧸ Ideal.span {g, f}) = Module.length B (B ⧸ Ideal.span {q f}) := by
+  intro B q
+  let ψ : R →ₗ[R] (B ⧸ Ideal.span {q f}) :=
+    { toFun := fun r ↦ Ideal.Quotient.mk (Ideal.span {q f}) (q r)
+      map_add' := fun r₁ r₂ ↦ by simp [map_add]
+      map_smul' := fun r₁ r₂ ↦ by
+        simp only [RingHom.id_apply, smul_eq_mul]
+        change Ideal.Quotient.mk (Ideal.span {q f}) (q (r₁ * r₂)) =
+          q r₁ • Ideal.Quotient.mk (Ideal.span {q f}) (q r₂)
+        rw [map_mul]
+        exact (Submodule.Quotient.mk_smul (Ideal.span {q f}) (q r₁) (q r₂)).symm }
+  have hsurj : Function.Surjective ψ := by
+    intro y
+    obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective y
+    obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective b
+    exact ⟨r, rfl⟩
+  have hker : LinearMap.ker ψ = Ideal.span {g, f} := by
+    ext r
+    simp only [LinearMap.mem_ker, ψ, LinearMap.coe_mk, AddHom.coe_mk,
+      Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton, Submodule.mem_span_pair]
+    constructor
+    · rintro ⟨c, hc⟩
+      obtain ⟨r', rfl⟩ := Ideal.Quotient.mk_surjective c
+      have hsub : r - r' * f ∈ Ideal.span {g} := by
+        rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_mul]
+        exact sub_eq_zero.mpr (hc.trans (mul_comm _ _))
+      obtain ⟨a, ha⟩ := Ideal.mem_span_singleton.mp hsub
+      refine ⟨a, r', ?_⟩
+      change r - r' * f = g * a at ha
+      simp only [smul_eq_mul]
+      linear_combination -ha
+    · rintro ⟨a, b, rfl⟩
+      refine ⟨q b, ?_⟩
+      simp only [smul_eq_mul, map_add, map_mul]
+      rw [Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self g),
+        mul_zero, zero_add, mul_comm]
+  have e : (R ⧸ Ideal.span {g, f}) ≃ₗ[R] (B ⧸ Ideal.span {q f}) :=
+    (Submodule.quotEquivOfEq (Ideal.span {g, f}) (LinearMap.ker ψ) hker.symm).trans
+      (LinearMap.quotKerEquivOfSurjective ψ hsurj)
+  have hq_surj : Function.Surjective (algebraMap R B) := Ideal.Quotient.mk_surjective
+  have : IsScalarTower R B (B ⧸ Ideal.span {q f}) :=
+    ⟨fun r b x ↦ by
+      obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective x
+      change Ideal.Quotient.mk (Ideal.span {q f}) ((q r * b) * y) =
+        Ideal.Quotient.mk (Ideal.span {q f}) (q r * (b * y))
+      rw [mul_assoc]⟩
+  rw [e.length_eq]
+  exact Module.length_eq_of_surjective hq_surj
+
+private lemma length_quotient_span_singleton_eq_of_birational
+    {B D : Type*} [CommRing B] [IsDomain B] [IsLocalRing B]
+    [CommRing D] [IsDomain D] [IsLocalRing D]
+    (φ : B →+* D) [IsLocalHom φ] (hinj : Function.Injective φ)
+    (hfin : let _ := φ.toAlgebra; Module.Finite B D)
+    (hbirat : ∀ d : D, ∃ b₁ b₂ : B, b₂ ≠ 0 ∧ φ b₂ * d = φ b₁)
+    (hres : ∀ d : D, ∃ b : B, d - φ b ∈ maximalIdeal D)
+    (hB_fl : ∀ r : B, r ≠ 0 → IsFiniteLength B (B ⧸ Ideal.span {r}))
+    {b : B} (hb0 : b ≠ 0) :
+    Module.length B (B ⧸ Ideal.span {b}) = Module.length D (D ⧸ Ideal.span {φ b}) := by
+  let _ : Algebra B D := φ.toAlgebra
+  classical
+  have hres_surj : Function.Surjective (IsLocalRing.ResidueField.map φ) := by
+    intro x
+    obtain ⟨d, rfl⟩ := IsLocalRing.residue_surjective x
+    obtain ⟨c, hc⟩ := hres d
+    refine ⟨IsLocalRing.residue B c, ?_⟩
+    rw [IsLocalRing.ResidueField.map_residue, ← sub_eq_zero, ← map_sub,
+      IsLocalRing.residue_eq_zero_iff]
+    simpa [neg_sub] using neg_mem hc
+  have hres_len : Module.length (ResidueField B) (ResidueField D) = 1 := by
+    have halg_surj : Function.Surjective (algebraMap (ResidueField B) (ResidueField D)) :=
+      hres_surj
+    rw [Module.length_eq_of_surjective halg_surj, Module.length_eq_finrank, Module.finrank_self,
+      Nat.cast_one]
+  have hBD_eq : Module.length B (D ⧸ Ideal.span {φ b}) =
+      Module.length D (D ⧸ Ideal.span {φ b}) := by
+    rw [IsLocalRing.length_restrictScalars B D (D ⧸ Ideal.span {φ b}), hres_len, mul_one]
+  let B' : Submodule B D := LinearMap.range (Algebra.linearMap B D)
+  have hfin_DB : Module.length B (D ⧸ B') ≠ ⊤ := by
+    obtain ⟨s, hs⟩ := hfin.fg_top
+    have hden : ∀ d : D, ∃ b₂ : B, b₂ ≠ 0 ∧ b₂ • d ∈ B' := by
+      intro d
+      obtain ⟨b₁, b₂, hb₂, hmul⟩ := hbirat d
+      refine ⟨b₂, hb₂, b₁, ?_⟩
+      change φ b₁ = b₂ • d
+      rw [Algebra.smul_def]
+      exact hmul.symm
+    choose den hden_ne hden_mem using hden
+    let r : B := ∏ d ∈ s, den d
+    have hr0 : r ≠ 0 := Finset.prod_ne_zero_iff.mpr fun d _ ↦ hden_ne d
+    have hr_ann : ∀ x : D, r • x ∈ B' := by
+      intro x
+      have hx : x ∈ Submodule.span B (s : Set D) := hs.symm ▸ Submodule.mem_top
+      induction hx using Submodule.span_induction with
+      | mem d hd =>
+        have hr_fac : ∃ q : B, r = q * den d := by
+          refine ⟨∏ d' ∈ s.erase d, den d', ?_⟩
+          rw [mul_comm]
+          exact (Finset.mul_prod_erase s den hd).symm
+        obtain ⟨q, hq⟩ := hr_fac
+        rw [hq, mul_smul]
+        exact B'.smul_mem q (hden_mem d)
+      | zero => simp
+      | add x y _ _ ihx ihy => rw [smul_add]; exact B'.add_mem ihx ihy
+      | smul c x _ ihx => rw [smul_comm]; exact B'.smul_mem c ihx
+    let _ : Fintype s := inferInstance
+    let ψ : (s → (B ⧸ Ideal.span {r})) →ₗ[B] (D ⧸ B') :=
+      ∑ d : s, ((Ideal.span {r}).liftQ
+        (B'.mkQ.comp (LinearMap.toSpanSingleton B D d.1))
+        (fun c hc ↦ by
+          obtain ⟨q, hq⟩ := Ideal.mem_span_singleton.mp hc
+          change B'.mkQ (c • d.1) = 0
+          rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, hq, mul_comm, mul_smul]
+          exact B'.smul_mem q (hr_ann d.1))).comp (LinearMap.proj d)
+    have hψ_surj : Function.Surjective ψ := by
+      intro y
+      induction y using Submodule.Quotient.induction_on with
+      | H x =>
+        have hx : x ∈ Submodule.span B (s : Set D) := hs.symm ▸ Submodule.mem_top
+        induction hx using Submodule.span_induction with
+        | mem d hd =>
+          refine ⟨fun d' ↦ if hd' : d'.1 = d then Ideal.Quotient.mk _ 1 else 0, ?_⟩
+          simp only [ψ, LinearMap.sum_apply, LinearMap.comp_apply, LinearMap.proj_apply]
+          rw [Finset.sum_eq_single ⟨d, hd⟩]
+          · simp only [↓reduceDIte]
+            change (Submodule.liftQ _ _ _) (Submodule.Quotient.mk 1) = _
+            rw [Submodule.liftQ_apply]
+            simp [one_smul]
+          · intro d' _ hne
+            have hne' : d'.1 ≠ d := fun h ↦ hne (Subtype.ext h)
+            simp [hne']
+          · intro hmem; exact absurd (Finset.mem_univ _) hmem
+        | zero => exact ⟨0, map_zero ψ⟩
+        | add x y _ _ ihx ihy =>
+          obtain ⟨fx, hfx⟩ := ihx
+          obtain ⟨fy, hfy⟩ := ihy
+          exact ⟨fx + fy, by rw [map_add, hfx, hfy]; rfl⟩
+        | smul c x _ ihx =>
+          obtain ⟨fx, hfx⟩ := ihx
+          exact ⟨c • fx, by rw [map_smul, hfx]; rfl⟩
+    have hfin_dom : Module.length B (s → (B ⧸ Ideal.span {r})) ≠ ⊤ := by
+      rw [Module.length_pi_of_fintype]
+      simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+      have hlen_r : Module.length B (B ⧸ Ideal.span {r}) ≠ ⊤ :=
+        Module.length_ne_top_iff.mpr (hB_fl r hr0)
+      exact WithTop.mul_ne_top (ENat.natCast_ne_top _) hlen_r
+    exact ne_top_of_le_ne_top hfin_dom (Module.length_le_of_surjective ψ hψ_surj)
+  let mulB : D →ₗ[B] D := LinearMap.lsmul B D b
+  let bD : Submodule B D := LinearMap.range mulB
+  let bB' : Submodule B D := B'.map mulB
+  have hbB'_le_B' : bB' ≤ B' := by
+    rintro _ ⟨x, ⟨c, rfl⟩, rfl⟩
+    refine ⟨b * c, ?_⟩
+    change φ (b * c) = b • φ c
+    rw [Algebra.smul_def, map_mul]
+    rfl
+  have hbB'_le_bD : bB' ≤ bD := LinearMap.map_le_range
+  have hlen1 : Module.length B (D ⧸ bB') =
+      Module.length B (B ⧸ Ideal.span {b}) + Module.length B (D ⧸ B') := by
+    let f₁ : (B' ⧸ bB'.comap B'.subtype) →ₗ[B] (D ⧸ bB') :=
+      Submodule.mapQ _ _ B'.subtype fun x hx ↦ hx
+    let f₂ : (D ⧸ bB') →ₗ[B] (D ⧸ B') :=
+      Submodule.mapQ _ _ LinearMap.id fun x hx ↦ hbB'_le_B' hx
+    have hf₁_inj : Function.Injective f₁ := by
+      rw [← LinearMap.ker_eq_bot, Submodule.ker_mapQ]
+      ext ⟨x, hx⟩
+      simp
+    have hf₂_surj : Function.Surjective f₂ := fun z ↦ by
+      induction z using Submodule.Quotient.induction_on with
+      | H x => exact ⟨Submodule.Quotient.mk x, rfl⟩
+    have hexact : Function.Exact f₁ f₂ := by
+      rw [LinearMap.exact_iff]
+      ext z
+      induction z using Submodule.Quotient.induction_on with
+      | H x =>
+        simp only [LinearMap.mem_ker, LinearMap.mem_range, f₁, f₂]
+        constructor
+        · intro hx
+          rw [Submodule.mapQ_apply, Submodule.Quotient.mk_eq_zero] at hx
+          refine ⟨Submodule.Quotient.mk ⟨x, hx⟩, ?_⟩
+          rfl
+        · rintro ⟨w, hw⟩
+          induction w using Submodule.Quotient.induction_on with
+          | H y =>
+            rw [← hw, Submodule.mapQ_apply, Submodule.mapQ_apply, Submodule.Quotient.mk_eq_zero]
+            exact y.2
+    have hadd := Module.length_eq_add_of_exact f₁ f₂ hf₁_inj hf₂_surj hexact
+    have eB : (B ⧸ Ideal.span {b}) ≃ₗ[B] (B' ⧸ bB'.comap B'.subtype) := by
+      let e0 : B ≃ₗ[B] B' :=
+        LinearEquiv.ofBijective
+          ({ toFun := fun c ↦ ⟨φ c, c, rfl⟩
+             map_add' := fun c₁ c₂ ↦ Subtype.ext (map_add φ c₁ c₂)
+             map_smul' := fun c₁ c₂ ↦ Subtype.ext (by
+               change φ (c₁ * c₂) = c₁ • φ c₂
+               rw [Algebra.smul_def, map_mul]
+               rfl) } : B →ₗ[B] B')
+          ⟨fun c₁ c₂ h ↦ hinj (congrArg Subtype.val h),
+           fun ⟨_, c, hc⟩ ↦ ⟨c, Subtype.ext hc⟩⟩
+      refine Submodule.Quotient.equiv _ _ e0 ?_
+      ext ⟨_, ⟨c, rfl⟩⟩
+      simp only [Submodule.mem_map, Submodule.mem_comap, Submodule.coe_subtype,
+        Ideal.mem_span_singleton, bB', LinearEquiv.coe_coe]
+      constructor
+      · rintro ⟨c', ⟨q, rfl⟩, hc'⟩
+        have hcc : b * q = c := hinj (congrArg Subtype.val hc')
+        refine ⟨φ q, ⟨q, rfl⟩, ?_⟩
+        change b • φ q = φ c
+        rw [← hcc, map_mul, Algebra.smul_def]
+        rfl
+      · rintro ⟨_, ⟨q, rfl⟩, hq⟩
+        refine ⟨b * q, ⟨q, rfl⟩, Subtype.ext ?_⟩
+        change φ (b * q) = φ c
+        rw [map_mul]
+        exact hq
+    rw [hadd, eB.length_eq]
+  have hlen2 : Module.length B (D ⧸ bB') =
+      Module.length B (D ⧸ B') + Module.length B (D ⧸ bD) := by
+    let g₁ : (bD ⧸ bB'.comap bD.subtype) →ₗ[B] (D ⧸ bB') :=
+      Submodule.mapQ _ _ bD.subtype fun x hx ↦ hx
+    let g₂ : (D ⧸ bB') →ₗ[B] (D ⧸ bD) :=
+      Submodule.mapQ _ _ LinearMap.id fun x hx ↦ hbB'_le_bD hx
+    have hg₁_inj : Function.Injective g₁ := by
+      rw [← LinearMap.ker_eq_bot, Submodule.ker_mapQ]
+      ext ⟨x, hx⟩
+      simp
+    have hg₂_surj : Function.Surjective g₂ := fun z ↦ by
+      induction z using Submodule.Quotient.induction_on with
+      | H x => exact ⟨Submodule.Quotient.mk x, rfl⟩
+    have hexact : Function.Exact g₁ g₂ := by
+      rw [LinearMap.exact_iff]
+      ext z
+      induction z using Submodule.Quotient.induction_on with
+      | H x =>
+        simp only [LinearMap.mem_ker, LinearMap.mem_range, g₁, g₂]
+        constructor
+        · intro hx
+          rw [Submodule.mapQ_apply, Submodule.Quotient.mk_eq_zero] at hx
+          exact ⟨Submodule.Quotient.mk ⟨x, hx⟩, rfl⟩
+        · rintro ⟨w, hw⟩
+          induction w using Submodule.Quotient.induction_on with
+          | H y =>
+            rw [← hw, Submodule.mapQ_apply, Submodule.mapQ_apply, Submodule.Quotient.mk_eq_zero]
+            exact y.2
+    have hadd := Module.length_eq_add_of_exact g₁ g₂ hg₁_inj hg₂_surj hexact
+    have hmulB_inj : Function.Injective mulB := by
+      intro x₁ x₂ h
+      have hφb : φ b ≠ 0 := (map_ne_zero_iff φ hinj).mpr hb0
+      have hmul : φ b * x₁ = φ b * x₂ := by
+        change b • x₁ = b • x₂ at h
+        rwa [Algebra.smul_def] at h
+      exact mul_left_cancel₀ hφb hmul
+    have eD : (D ⧸ B') ≃ₗ[B] (bD ⧸ bB'.comap bD.subtype) := by
+      let e0 : D ≃ₗ[B] bD := LinearEquiv.ofInjective mulB hmulB_inj
+      refine Submodule.Quotient.equiv _ _ e0 ?_
+      ext ⟨_, ⟨x, rfl⟩⟩
+      simp only [Submodule.mem_map, Submodule.mem_comap, Submodule.coe_subtype, bB',
+        LinearEquiv.coe_coe]
+      constructor
+      · rintro ⟨y, hy, hxy⟩
+        exact ⟨y, hy, congrArg Subtype.val hxy⟩
+      · rintro ⟨y, hy, hxy⟩
+        exact ⟨y, hy, Subtype.ext hxy⟩
+    rw [hadd, eD.length_eq]
+  have hbD_eq : bD = (Ideal.span {φ b}).restrictScalars B := by
+    ext d
+    simp only [bD, LinearMap.mem_range, mulB, LinearMap.lsmul_apply, Algebra.smul_def,
+      Submodule.restrictScalars_mem, Ideal.mem_span_singleton]
+    exact ⟨fun ⟨x, hx⟩ ↦ ⟨x, hx.symm⟩, fun ⟨x, hx⟩ ↦ ⟨x, hx.symm⟩⟩
+  have hlen_bD : Module.length B (D ⧸ bD) = Module.length B (D ⧸ Ideal.span {φ b}) := by
+    let eQ : (D ⧸ bD) ≃ₗ[B] (D ⧸ (Ideal.span {φ b}).restrictScalars B) :=
+      Submodule.quotEquivOfEq bD _ hbD_eq
+    exact eQ.length_eq
+  have hsum_eq : Module.length B (B ⧸ Ideal.span {b}) + Module.length B (D ⧸ B') =
+      Module.length B (D ⧸ B') + Module.length D (D ⧸ Ideal.span {φ b}) :=
+    hlen1.symm.trans (hlen2.trans (congrArg (Module.length B (D ⧸ B') + ·)
+      (hlen_bD.trans hBD_eq)))
+  rw [add_comm (Module.length B (D ⧸ B'))] at hsum_eq
+  exact WithTop.add_right_cancel hfin_DB hsum_eq
+
 namespace EmbeddedResolutionTower
 
 variable {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
   {o : X} {I_S : Ideal (X.presheaf.stalk o)} {I : Type*} [Fintype I]
   (T : EmbeddedResolutionTower o I_S I)
 
+/-- Induced local ring homomorphism
+$\mathcal{O}_{X, o} / (g_i) \to \mathcal{O}_{X_m, \eta_{C_i}(m)} / (y_{m, i})$ along the strict
+transform $\widetilde{S_i} \to S_i$. -/
+@[expose]
+noncomputable def quotientBranchHom (m : ℕ) (i : I) {g_i : X.presheaf.stalk o}
+    (hmap : T.pullbackHom m i g_i ∈ Ideal.span {T.strictParam m i}) :
+    (X.presheaf.stalk o ⧸ Ideal.span {g_i}) →+*
+      ((T.model m).presheaf.stalk (T.centerPoint m i) ⧸ Ideal.span {T.strictParam m i}) :=
+  Ideal.quotientMap (Ideal.span {T.strictParam m i}) (T.pullbackHom m i)
+    (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr hmap))
+
+/-- **Invariance of curve intersection multiplicities under embedded resolution**
+(`arXiv:2405.10898`, Section 3, lines 836–838): for a smooth surface $(X, o)$ (2-dimensional
+regular local ring $\mathcal{O}_{X, o}$), an irreducible curve branch $S_i = \{g_i = 0\}$ whose
+strict transform at $C_i$ is $\widetilde{S_i} = \{y_{m, i} = 0\}$, and where
+$\widetilde{S_i} \to S_i$ is a finite birational normalization map preserving the residue field at
+$C_i$, we have $\mathrm{mult}_o(\mathrm{div}(f), S_i) = \mathrm{mult}_{C_i}(\mathrm{div}(\pi_m^* f),
+\widetilde{S_i})$ for all $f \in \mathcal{O}_{X, o}$. -/
+theorem curveVal_eq_pullback_intersectionMult
+    (hd : ringKrullDim (X.presheaf.stalk o) = 2)
+    (m : ℕ) (i : I) (hproj : T.proj m (T.centerPoint m i) = o) {g_i : X.presheaf.stalk o}
+    (hg0 : g_i ≠ 0) (hgp : (Ideal.span {g_i}).IsPrime)
+    (hmap : T.pullbackHom m i g_i ∈ Ideal.span {T.strictParam m i})
+    (hinj : Function.Injective (T.quotientBranchHom m i hmap))
+    (hfin : let _ := (T.quotientBranchHom m i hmap).toAlgebra;
+      Module.Finite (X.presheaf.stalk o ⧸ Ideal.span {g_i})
+        ((T.model m).presheaf.stalk (T.centerPoint m i) ⧸ Ideal.span {T.strictParam m i}))
+    (hbirat : ∀ d, ∃ b₁ b₂, b₂ ≠ 0 ∧
+      T.quotientBranchHom m i hmap b₂ * d = T.quotientBranchHom m i hmap b₁)
+    (hres : ∀ d, ∃ b,
+      ∃ x ∈ maximalIdeal ((T.model m).presheaf.stalk (T.centerPoint m i)),
+      d - T.quotientBranchHom m i hmap b = Ideal.Quotient.mk _ x)
+    (f : X.presheaf.stalk o) :
+    intersectionMult g_i f = intersectionMult (T.strictParam m i) (T.pullbackHom m i f) := by
+  let R := X.presheaf.stalk o
+  let A := (T.model m).presheaf.stalk (T.centerPoint m i)
+  let y := T.strictParam m i
+  have hym : y ∈ maximalIdeal A := T.strictParam_mem_maximalIdeal m i
+  have hy2 : y ∉ maximalIdeal A ^ 2 := T.strictParam_notMem_sq m i
+  have hy0 : y ≠ 0 := T.strictParam_ne_zero m i
+  have hyp : (Ideal.span {y}).IsPrime :=
+    TauCeti.IsRegularLocalRing.span_singleton_isPrime_of_notMem_sq hym hy2
+  have hdA : ringKrullDim A = 2 := T.dim_centerStalk_eq_two m i
+  by_cases hdvd : g_i ∣ f
+  · have hlhs : intersectionMult g_i f = ⊤ :=
+      (intersectionMult_eq_top_iff_of_prime hd hg0 hgp f).mpr hdvd
+    obtain ⟨c, rfl⟩ := hdvd
+    have hydvd : y ∣ T.pullbackHom m i (g_i * c) := by
+      rw [map_mul]
+      exact dvd_mul_of_dvd_left (Ideal.mem_span_singleton.mp hmap) _
+    have hrhs : intersectionMult y (T.pullbackHom m i (g_i * c)) = ⊤ :=
+      (intersectionMult_eq_top_iff_of_prime hdA hy0 hyp _).mpr hydvd
+    exact hlhs.trans hrhs.symm
+  · let B := R ⧸ Ideal.span {g_i}
+    let D := A ⧸ Ideal.span {y}
+    have : (Ideal.span {g_i}).IsPrime := hgp
+    have : (Ideal.span {y}).IsPrime := hyp
+    let _ : IsDomain B := Ideal.Quotient.isDomain (Ideal.span {g_i})
+    let _ : IsDomain D := Ideal.Quotient.isDomain (Ideal.span {y})
+    let _ : IsLocalRing B :=
+      IsLocalRing.of_surjective' (Ideal.Quotient.mk (Ideal.span {g_i})) Ideal.Quotient.mk_surjective
+    let _ : IsLocalRing D :=
+      IsLocalRing.of_surjective' (Ideal.Quotient.mk (Ideal.span {y})) Ideal.Quotient.mk_surjective
+    let φ : B →+* D := T.quotientBranchHom m i hmap
+    have hlocal_pull : IsLocalHom (T.pullbackHom m i) := by
+      change IsLocalHom (X.presheaf.stalkSpecializes (T.proj_centerPoint m i) ≫
+        (T.proj m).stalkMap (T.centerPoint m i)).hom
+      have heq : X.presheaf.stalkSpecializes (T.proj_centerPoint m i) =
+          (X.presheaf.stalkCongr (Inseparable.of_eq hproj.symm)).hom := rfl
+      rw [heq]
+      infer_instance
+    have hmk_unit : ∀ r : A, IsUnit (Ideal.Quotient.mk (Ideal.span {y}) r) → IsUnit r := by
+      intro r hu
+      by_contra hnu
+      have hmemA : r ∈ maximalIdeal A :=
+        (IsLocalRing.mem_maximalIdeal r).mpr (mem_nonunits_iff.mpr hnu)
+      obtain ⟨u, hu_eq⟩ := hu
+      obtain ⟨u', hu'⟩ := Ideal.Quotient.mk_surjective ((u⁻¹ : Dˣ) : D)
+      have h1 : Ideal.Quotient.mk (Ideal.span {y}) (r * u') = 1 := by
+        rw [map_mul, ← hu_eq, hu', Units.mul_inv]
+      have hsub : 1 - r * u' ∈ Ideal.span {y} := by
+        rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_one, h1, sub_self]
+      have hle : Ideal.span {y} ≤ maximalIdeal A :=
+        (Ideal.span_singleton_le_iff_mem _).mpr hym
+      have h1m : (1 : A) ∈ maximalIdeal A := by
+        have hsum := add_mem (hle hsub) (Ideal.mul_mem_right u' _ hmemA)
+        rwa [sub_add_cancel] at hsum
+      exact Ideal.IsPrime.ne_top inferInstance (Ideal.eq_top_of_isUnit_mem _ h1m isUnit_one)
+    have hlocal_φ : IsLocalHom φ := by
+      refine ⟨fun b hb ↦ ?_⟩
+      obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective b
+      have hφr : φ (Ideal.Quotient.mk (Ideal.span {g_i}) r) =
+          Ideal.Quotient.mk (Ideal.span {y}) (T.pullbackHom m i r) := rfl
+      rw [hφr] at hb
+      have hu_pull : IsUnit (T.pullbackHom m i r) := hmk_unit _ hb
+      exact (IsLocalHom.map_nonunit r hu_pull).map (Ideal.Quotient.mk (Ideal.span {g_i}))
+    have hresD : ∀ d : D, ∃ b : B, d - φ b ∈ maximalIdeal D := by
+      intro d
+      obtain ⟨b, x, hx, hsub⟩ := hres d
+      refine ⟨b, ?_⟩
+      rw [hsub, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
+      intro hu
+      exact (IsLocalRing.mem_maximalIdeal x).mp hx (hmk_unit x hu)
+    have hB_fl : ∀ r : B, r ≠ 0 → IsFiniteLength B (B ⧸ Ideal.span {r}) := by
+      intro r hr0
+      obtain ⟨r', rfl⟩ := Ideal.Quotient.mk_surjective r
+      have hndvd : ¬ g_i ∣ r' := by
+        intro h
+        exact hr0 (Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton.mpr h))
+      have hne : intersectionMult g_i r' ≠ ⊤ :=
+        (intersectionMult_eq_top_iff_of_prime hd hg0 hgp r').not.mpr hndvd
+      rw [intersectionMult_def, length_quotient_span_pair_eq_quotient_span_singleton] at hne
+      exact Module.length_ne_top_iff.mp hne
+    let b : B := Ideal.Quotient.mk (Ideal.span {g_i}) f
+    have hb0 : b ≠ 0 := by
+      intro h
+      exact hdvd (Ideal.mem_span_singleton.mp (Ideal.Quotient.eq_zero_iff_mem.mp h))
+    rw [intersectionMult_def, intersectionMult_def,
+      length_quotient_span_pair_eq_quotient_span_singleton g_i f,
+      length_quotient_span_pair_eq_quotient_span_singleton y (T.pullbackHom m i f)]
+    exact length_quotient_span_singleton_eq_of_birational φ hinj hfin hbirat hresD hB_fl hb0
+
 /-- **Specialization to reduced plane curve germs** (`arXiv:2405.10898`, Section 3, recovering
 Delgado–Galindo–Núñez, Corollary 2): for a reduced curve germ $(S, o) \subset (X, o)$ on a
-smooth surface with branches $S_i$ cut out by $g_i \in \mathcal{O}_{X, o}$, invariance of
-intersection multiplicities under the embedded resolution $\pi_m : X_m \to X$
-($\mathrm{mult}_o(\mathrm{div}(f), S_i) =
-\mathrm{mult}_{C_i}(\mathrm{div}(\pi_m^* f), \widetilde{S_i})$)
-identifies the curve valuation $v_{S_i}(f) := \mathrm{mult}_o(\mathrm{div}(f), S_i)$ with
-$\mathrm{val}_{C_i}(\bar{f})$ via Lemma 2.4 (`T.centerVal_eq_intersectionMult`). -/
-theorem curveVal_eq_centerVal (m : ℕ) (i : I) (g_i f : X.presheaf.stalk o)
-    (hproj : intersectionMult g_i f =
-      intersectionMult (T.strictParam m i) (T.pullbackHom m i f)) :
+smooth surface with branches $S_i$ cut out by $g_i \in \mathcal{O}_{X, o}$ whose strict transform
+$\widetilde{S_i} \to S_i$ is a finite birational normalization preserving the residue field at
+$C_i$ (a closed point mapping to $o$), the curve valuation
+$v_{S_i}(f) := \mathrm{mult}_o(\mathrm{div}(f), S_i)$ coincides with
+$\mathrm{val}_{C_i}(\bar{f})$ via `curveVal_eq_pullback_intersectionMult` and Lemma 3.2
+(`T.centerVal_eq_intersectionMult`). -/
+theorem curveVal_eq_centerVal
+    (hd : ringKrullDim (X.presheaf.stalk o) = 2)
+    (m : ℕ) (i : I) (hproj : T.proj m (T.centerPoint m i) = o) {g_i : X.presheaf.stalk o}
+    (hg0 : g_i ≠ 0) (hgp : (Ideal.span {g_i}).IsPrime)
+    (hmap : T.pullbackHom m i g_i ∈ Ideal.span {T.strictParam m i})
+    (hinj : Function.Injective (T.quotientBranchHom m i hmap))
+    (hfin : let _ := (T.quotientBranchHom m i hmap).toAlgebra;
+      Module.Finite (X.presheaf.stalk o ⧸ Ideal.span {g_i})
+        ((T.model m).presheaf.stalk (T.centerPoint m i) ⧸ Ideal.span {T.strictParam m i}))
+    (hbirat : ∀ d, ∃ b₁ b₂, b₂ ≠ 0 ∧
+      T.quotientBranchHom m i hmap b₂ * d = T.quotientBranchHom m i hmap b₁)
+    (hres : ∀ d, ∃ b,
+      ∃ x ∈ maximalIdeal ((T.model m).presheaf.stalk (T.centerPoint m i)),
+      d - T.quotientBranchHom m i hmap b = Ideal.Quotient.mk _ x)
+    (f : X.presheaf.stalk o) :
     intersectionMult g_i f = T.centerVal i (Ideal.Quotient.mk I_S f) := by
-  rw [hproj, intersectionMult_comm]
+  rw [T.curveVal_eq_pullback_intersectionMult hd m i hproj hg0 hgp hmap hinj hfin hbirat hres f,
+    intersectionMult_comm]
   exact (T.centerVal_eq_intersectionMult m i f).symm
 
 end EmbeddedResolutionTower

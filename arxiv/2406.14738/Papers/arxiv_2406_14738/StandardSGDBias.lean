@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Albrecht, Sebastian Reich, "Parameter
-   estimation for partially observed second-order diffusion processes", arXiv:2406.14738 (v1),
+   estimation for partially observed second-order diffusion processes", arXiv:2406.14738 (v2),
    https://arxiv.org/abs/2406.14738. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Probability.Independence.Integration
 This module formalizes the integrated Brownian motion moment formulas, discrete position-only
 innovation convergence, and systematic bias analysis for standard discretized stochastic gradient
 descent (SGD) from Section 2 of Jan Albrecht and Sebastian Reich, *Parameter estimation for
-partially observed second-order diffusion processes* (`arXiv:2406.14738v1`), under standard Lean
+partially observed second-order diffusion processes* (`arXiv:2406.14738v2`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -50,13 +50,13 @@ axioms.
 ## Source correspondence
 
 * `draft_v1.tex`, Section 2:
-  * Eq. (18) (`\label{eq:SGD OU}`, lines 172–178): `IsLinearOU.integral_standardSGDStepOU_at_zero`.
+  * Eq. (18) (lines 172–178): `IsLinearOU.integral_standardSGDStepOU_at_zero`.
   * Eq. (19) (lines 180–184): `discreteInnovSum_eq_telescoping`,
     `IsLinearOU.discreteInnovSum_zero_integral`,
     `IsLinearOU.integral_sq_discreteInnovSum_zero_sub_brownian_le`,
     `IsLinearOU.tendsto_discreteInnovSum_L2`, `IsLinearOU.tendsto_discreteInnovSum_general_L2`,
     `IsLinearOU.tendsto_discreteInnovSum_continuousInnovation_L2`.
-  * Eq. (20) (`\label{eq:sum}`, lines 185–188) and Eqs. (21)–(22) (lines 190–202):
+  * Eq. (20) (lines 185–188) and Eqs. (21)–(22) (lines 190–202):
     `IsLinearOU.integral_velHalfApprox_sq`, `IsLinearOU.velHalfApprox_sq_sub_expectation`,
     `IsLinearOU.standardSGDSum_bias_eq`, `IsLinearOU.tendsto_standardSGDSum_bias`.
   * Eq. (26) (lines 231–233): `IsBrownianReal.integral_sq_intervalIntegral_sub`,

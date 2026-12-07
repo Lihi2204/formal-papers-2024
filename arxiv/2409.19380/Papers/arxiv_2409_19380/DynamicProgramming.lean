@@ -31,7 +31,8 @@ self-alignment under standard Lean axioms.
   `adjPathEnergy_dpBacktrackChain_le_of_max_le`
 * `optDiffeom`, `optDiffeom_eq_eval_dpBacktrackChain`, `optDiffeom_zero`, `optDiffeom_last`,
   `optDiffeom_strictMono`, `optDiffeom_mem_Icc`, `dpCost_diag_self_eq_zero`,
-  `adjPathEnergy_dpBacktrackChain_diag_self`, `optDiffeom_diag_self`
+  `adjPathEnergy_dpBacktrackChain_diag_self`, `optDiffeom_diag_self`,
+  `dpCost_diag_self_eq_zero_of_subgrid`, `dpBacktrackChain_diag_of_subgrid`
 
 ## Source correspondence
 
@@ -275,7 +276,7 @@ theorem isOmegaAdmissibleChain_def {N M : ℕ} {hN : 2 ≤ N} {hM : 2 ≤ M}
     {R : Finset (Fin N × Fin M)} (ω : ℕ) (c : GridChain hN hM R) :
     IsOmegaAdmissibleChain ω c ↔
       ∀ s : Fin (c.numInterior + 1),
-        c.verts s.castSucc ∈ trailingNeighborhood hN hM R ω (c.verts s.succ) := Iff.rfl
+        c.verts s.castSucc ∈ trailingNeighborhood hN hM R ω (c.verts s.succ) := by rfl
 
 /-- When `max N M ≤ ω`, every chain in `GridChain hN hM R` is `ω`-admissible. -/
 theorem isOmegaAdmissibleChain_of_max_le {N M : ℕ} {hN : 2 ≤ N} {hM : 2 ≤ M}
@@ -959,5 +960,151 @@ theorem optDiffeom_diag_self {d N : ℕ} (P : UnitPartition N)
       exact dpParent_diag_of_diag_minimizer P R ω q₁ q₂Interp hk_mem hk_min
   rw [optDiffeom_eq_eval_dpBacktrackChain P P R ω q₁ q₂Interp hR]
   exact GridChain.eval_eq_id_of_diag P c hdiag_verts (P.pts m)
+
+/-- Subgrid diagonal self-alignment optimality: if `S ⊆ Fin N` contains `0`, `(m, m) ∈ R` for all
+`m ∈ S`, and every vertex of `R` has both coordinates in `S`, then `dpCost` vanishes on `(m, m)`
+for all `m ∈ S` whenever `1 ≤ ω` and `q₁` matches `q₂Interp` at all nodes of `P`. -/
+theorem dpCost_diag_self_eq_zero_of_subgrid {d N : ℕ} (P : UnitPartition N)
+    (R : Finset (Fin N × Fin N)) (S : Finset (Fin N)) {ω : ℕ} (hω : 1 ≤ ω)
+    {q₁ : Fin N → EuclideanSpace ℝ (Fin d)} {q₂Interp : ℝ → EuclideanSpace ℝ (Fin d)}
+    (hS0 : ⟨0, by have := P.hN; omega⟩ ∈ S)
+    (hSdiag : ∀ m ∈ S, (m, m) ∈ R)
+    (hR1 : ∀ p ∈ R, p.1 ∈ S)
+    (hR2 : ∀ p ∈ R, p.2 ∈ S)
+    (hself : ∀ m : Fin N, q₁ m = q₂Interp (P.pts m))
+    {m : Fin N} (hmS : m ∈ S) :
+    dpCost P P R ω q₁ q₂Interp (m, m) = 0 := by
+  induction hk : m.1 using Nat.strong_induction_on generalizing m with
+  | _ k ih =>
+    by_cases hk0 : k = 0
+    · have hm0 : m = ⟨0, by have := P.hN; omega⟩ := Fin.ext (hk.trans hk0)
+      rw [hm0]
+      exact dpCost_origin P P R ω q₁ q₂Interp
+    · refine le_antisymm ?_ (dpCost_nonneg P P R ω q₁ q₂Interp (m, m))
+      let Slt := S.filter (· < m)
+      have hSlt : Slt.Nonempty := ⟨⟨0, by have := P.hN; omega⟩, Finset.mem_filter.mpr
+        ⟨hS0, Fin.lt_def.mpr (by dsimp; omega)⟩⟩
+      let p := Slt.max' hSlt
+      have hp_mem_Slt : p ∈ Slt := Finset.max'_mem Slt hSlt
+      have hp_S : p ∈ S := (Finset.mem_filter.mp hp_mem_Slt).1
+      have hp_lt : p < m := (Finset.mem_filter.mp hp_mem_Slt).2
+      have hp_max : ∀ y ∈ S, y < m → y ≤ p := fun y hyS hym ↦
+        Finset.le_max' Slt y (Finset.mem_filter.mpr ⟨hyS, hym⟩)
+      have hsub1 : (precedingFirstCoords R m).filter (fun y ↦ p < y) = ∅ := by
+        rw [Finset.eq_empty_iff_forall_notMem]
+        intro y hy
+        rw [Finset.mem_filter, precedingFirstCoords, Finset.mem_filter] at hy
+        rcases hy with ⟨⟨_, hy_lt, b, hR⟩, hpy⟩
+        exact absurd (hp_max y (hR1 (y, b) hR) hy_lt) (not_le.mpr hpy)
+      have hsub2 : (precedingSecondCoords R m).filter (fun y ↦ p < y) = ∅ := by
+        rw [Finset.eq_empty_iff_forall_notMem]
+        intro y hy
+        rw [Finset.mem_filter, precedingSecondCoords, Finset.mem_filter] at hy
+        rcases hy with ⟨⟨_, hy_lt, a, hR⟩, hpy⟩
+        exact absurd (hp_max y (hR2 (a, y) hR) hy_lt) (not_le.mpr hpy)
+      have hS1 : p ∈ topOmega (precedingFirstCoords R m) ω := by
+        refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
+          ⟨Finset.mem_univ _, hp_lt, p, hSdiag p hp_S⟩, ?_⟩
+        rw [hsub1, Finset.card_empty]
+        exact hω
+      have hS2 : p ∈ topOmega (precedingSecondCoords R m) ω := by
+        refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
+          ⟨Finset.mem_univ _, hp_lt, p, hSdiag p hp_S⟩, ?_⟩
+        rw [hsub2, Finset.card_empty]
+        exact hω
+      have hp_mem : (p, p) ∈ trailingNeighborhood P.hN P.hN R ω (m, m) := by
+        have hcand : (p, p) ∈ R.filter fun q ↦
+            q.1 ∈ topOmega (precedingFirstCoords R m) ω ∧
+            q.2 ∈ topOmega (precedingSecondCoords R m) ω :=
+          Finset.mem_filter.mpr ⟨hSdiag p hp_S, hS1, hS2⟩
+        rw [trailingNeighborhood_def]
+        dsimp only
+        rw [ite_eq_left ⟨(p, p), hcand⟩]
+        exact hcand
+      have hcost := dpCost_le_of_mem_trailingNeighborhood P P R ω q₁ q₂Interp hp_mem
+      have hplt : p.1 < k := by rw [← hk]; exact Fin.lt_def.mp hp_lt
+      rw [ih p.1 hplt hp_S rfl, adjSegmentEnergy_diag_self P R hp_lt hself, zero_add] at hcost
+      exact hcost
+
+/-- Subgrid diagonal backtracking invariance: under the hypotheses of
+`dpCost_diag_self_eq_zero_of_subgrid`, every vertex of `dpBacktrackChain P P R ω q₁ q₂Interp hR`
+lies on the grid diagonal. -/
+theorem dpBacktrackChain_diag_of_subgrid {d N : ℕ} (P : UnitPartition N)
+    (R : Finset (Fin N × Fin N)) (S : Finset (Fin N)) {ω : ℕ} (hω : 1 ≤ ω)
+    {q₁ : Fin N → EuclideanSpace ℝ (Fin d)} {q₂Interp : ℝ → EuclideanSpace ℝ (Fin d)}
+    (hR : IsValidGridSet P.hN P.hN R)
+    (hS0 : ⟨0, by have := P.hN; omega⟩ ∈ S)
+    (hSdiag : ∀ m ∈ S, (m, m) ∈ R)
+    (hR1 : ∀ p ∈ R, p.1 ∈ S)
+    (hR2 : ∀ p ∈ R, p.2 ∈ S)
+    (hself : ∀ m : Fin N, q₁ m = q₂Interp (P.pts m))
+    (s : Fin ((dpBacktrackChain P P R ω q₁ q₂Interp hR).numInterior + 2)) :
+    ((dpBacktrackChain P P R ω q₁ q₂Interp hR).verts s).1 =
+      ((dpBacktrackChain P P R ω q₁ q₂Interp hR).verts s).2 := by
+  let c := dpBacktrackChain P P R ω q₁ q₂Interp hR
+  change (c.verts s).1 = (c.verts s).2
+  refine Fin.reverseInduction (motive := fun s ↦ (c.verts s).1 = (c.verts s).2) ?_ ?_ s
+  · rw [c.verts_last]; rfl
+  · intro i hi
+    have hparent := dpBacktrackChain_step_eq_dpParent P P R ω q₁ q₂Interp hR i
+    have hsucc_pos : 0 < (c.verts i.succ).1.1 := by
+      have hs0 : (0 : Fin (c.numInterior + 2)) < i.succ := Fin.succ_pos i
+      have hlt : (c.verts 0).1 < (c.verts i.succ).1 := c.strictMono_fst hs0
+      rw [c.verts_zero] at hlt
+      exact hlt
+    have hsucc_S : (c.verts i.succ).1 ∈ S := hR1 _ (c.verts_mem i.succ)
+    let Slt := S.filter (· < (c.verts i.succ).1)
+    have hSlt : Slt.Nonempty := ⟨⟨0, by have := P.hN; omega⟩, Finset.mem_filter.mpr
+      ⟨hS0, Fin.lt_def.mpr hsucc_pos⟩⟩
+    let k := Slt.max' hSlt
+    have hk_mem_Slt : k ∈ Slt := Finset.max'_mem Slt hSlt
+    have hk_S : k ∈ S := (Finset.mem_filter.mp hk_mem_Slt).1
+    have hk_lt : k < (c.verts i.succ).1 := (Finset.mem_filter.mp hk_mem_Slt).2
+    have hk_max : ∀ y ∈ S, y < (c.verts i.succ).1 → y ≤ k := fun y hyS hym ↦
+      Finset.le_max' Slt y (Finset.mem_filter.mpr ⟨hyS, hym⟩)
+    have hsub : (precedingFirstCoords R (c.verts i.succ).1).filter (fun y ↦ k < y) = ∅ := by
+      rw [Finset.eq_empty_iff_forall_notMem]
+      intro y hy
+      rw [Finset.mem_filter, precedingFirstCoords, Finset.mem_filter] at hy
+      rcases hy with ⟨⟨_, hy_lt, b, hRb⟩, hky⟩
+      exact absurd (hk_max y (hR1 (y, b) hRb) hy_lt) (not_le.mpr hky)
+    have hk_top : k ∈ topOmega (precedingFirstCoords R (c.verts i.succ).1) ω := by
+      refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
+        ⟨Finset.mem_univ _, hk_lt, k, hSdiag k hk_S⟩, ?_⟩
+      rw [hsub, Finset.card_empty]
+      exact hω
+    have hk_mem : (k, k) ∈ trailingNeighborhood P.hN P.hN R ω (c.verts i.succ) := by
+      have htop2 : k ∈ topOmega (precedingSecondCoords R (c.verts i.succ).2) ω := by
+        rw [← hi]
+        refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
+          ⟨Finset.mem_univ _, hk_lt, k, hSdiag k hk_S⟩, ?_⟩
+        have hsub2 : (precedingSecondCoords R (c.verts i.succ).1).filter
+            (fun y ↦ k < y) = ∅ := by
+          rw [Finset.eq_empty_iff_forall_notMem]
+          intro y hy
+          rw [Finset.mem_filter, precedingSecondCoords, Finset.mem_filter] at hy
+          rcases hy with ⟨⟨_, hy_lt, a, hRa⟩, hky⟩
+          exact absurd (hk_max y (hR2 (a, y) hRa) hy_lt) (not_le.mpr hky)
+        rw [hsub2, Finset.card_empty]
+        exact hω
+      have hcand : (k, k) ∈ R.filter fun q ↦
+          q.1 ∈ topOmega (precedingFirstCoords R (c.verts i.succ).1) ω ∧
+          q.2 ∈ topOmega (precedingSecondCoords R (c.verts i.succ).2) ω :=
+        Finset.mem_filter.mpr ⟨hSdiag k hk_S, hk_top, htop2⟩
+      rw [trailingNeighborhood_def]
+      dsimp only
+      rw [ite_eq_left ⟨(k, k), hcand⟩]
+      exact hcand
+    have hdiag_vert : c.verts i.succ = ((c.verts i.succ).1, (c.verts i.succ).1) :=
+      Prod.ext rfl hi.symm
+    have hk_min : dpCost P P R ω q₁ q₂Interp (k, k) +
+        adjSegmentEnergy P P R q₁ q₂Interp (k, k) (c.verts i.succ) =
+        dpCost P P R ω q₁ q₂Interp (c.verts i.succ) := by
+      rw [hdiag_vert,
+        dpCost_diag_self_eq_zero_of_subgrid P R S hω hS0 hSdiag hR1 hR2 hself hk_S,
+        dpCost_diag_self_eq_zero_of_subgrid P R S hω hS0 hSdiag hR1 hR2 hself hsucc_S,
+        adjSegmentEnergy_diag_self P R (mem_trailingNeighborhood hk_mem).2.1 hself, zero_add]
+    rw [hparent]
+    exact dpParent_diag_of_diag_minimizer P R ω q₁ q₂Interp hk_mem hk_min
 
 end Papers.arxiv_2409_19380

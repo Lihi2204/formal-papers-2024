@@ -17,7 +17,7 @@ module
 
 public import Papers.lipics_itcs_2024_95.Defs
 public import CslibFrontier.Computability.Circuit.Boolean.Oracle
-public import CslibFrontier.Crypto.Computational.GGM.Circuit
+import CslibFrontier.Crypto.Computational.GGM.Circuit
 import CslibFrontier.Foundations.Data.BitString.Basic
 import CslibFrontier.Foundations.Data.Finset.Expect
 import CslibFrontier.Foundations.Data.Nat.PolynomialBound.Closure
@@ -79,15 +79,15 @@ def RandomizedCircuit.size {n : ℕ} (C : RandomizedCircuit n) : ℕ :=
   n + C.randomLen + C.circuit.size
 
 theorem RandomizedCircuit.le_size_input {n : ℕ} (C : RandomizedCircuit n) : n ≤ C.size := by
-  unfold RandomizedCircuit.size; omega
+  cases C; unfold RandomizedCircuit.size; omega
 
 theorem RandomizedCircuit.randomLen_le_size {n : ℕ} (C : RandomizedCircuit n) :
     C.randomLen ≤ C.size := by
-  unfold RandomizedCircuit.size; omega
+  cases C; unfold RandomizedCircuit.size; omega
 
 theorem RandomizedCircuit.circuit_size_le_size {n : ℕ} (C : RandomizedCircuit n) :
     C.circuit.size ≤ C.size := by
-  unfold RandomizedCircuit.size; omega
+  cases C; unfold RandomizedCircuit.size; omega
 
 /-- Acceptance probability of a randomized circuit `C` on input `x` over uniformly random bits
 `r ∈ {0, 1}^{C.randomLen}` (Definition 7). -/
@@ -98,11 +98,11 @@ noncomputable def RandomizedCircuit.acceptProb {n : ℕ} (C : RandomizedCircuit 
 
 theorem RandomizedCircuit.acceptProb_nonneg {n : ℕ} (C : RandomizedCircuit n)
     (x : BitString n) : 0 ≤ C.acceptProb x :=
-  uniformProb_nonneg _
+  uniformProb_nonneg (fun r => C.circuit.eval interpretation (Fin.append x r) 0)
 
 theorem RandomizedCircuit.acceptProb_le_one {n : ℕ} (C : RandomizedCircuit n)
     (x : BitString n) : C.acceptProb x ≤ 1 :=
-  uniformProb_le_one _
+  uniformProb_le_one (fun r => C.circuit.eval interpretation (Fin.append x r) 0)
 
 /-! ### Oracle circuits (Definition 9) -/
 

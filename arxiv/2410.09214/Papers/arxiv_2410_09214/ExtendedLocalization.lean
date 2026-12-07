@@ -18,16 +18,14 @@ import TauCeti.MeasureTheory.VectorMeasure.WithDensity
 /-!
 # Extended Localization, Extended Normal-Trace Measures, and Solution Characterization
 
-This module formalizes Theorem 10.5 (`\label{thm:localisation_extended}`,
-`\label{eq:localisation_meausres2}`, `main.tex` lines 4620–4645) and the Hahn–Banach solution
+This module formalizes Theorem 10.5 (`main.tex` lines 4620–4645) and the Hahn–Banach solution
 characterization from Section 11 (`main.tex` lines 4876–4884) of Gui-Qiang G. Chen, Christopher
 Irving, and Monica Torres, *Extended Divergence-Measure Fields, the Gauss-Green Formula and Cauchy
 Fluxes* (`arXiv:2410.09214v1`), under standard Lean axioms.
 
 ## Main declarations & source correspondence
 
-- **Theorem 10.5 & Extended Normal Trace Measures (`\label{thm:localisation_extended}`,
-  `\label{eq:localisation_meausres2}`, `main.tex` lines 4620–4645)**:
+- **Theorem 10.5 & Extended Normal Trace Measures (`main.tex` lines 4620–4645)**:
   `normalTraceW1Infty_eq_of_inter_eq_of_tsupport_subset`,
   `normalTraceW1Infty_w1pTopOfBoundedLipschitz_eq_of_inter_eq`,
   `HasExtendedNormalTraceMeasure`, `HasExtendedNormalTraceMeasure.unique`,
@@ -72,7 +70,7 @@ local notation "VecM" n => VectorMeasure (EuclideanSpace ℝ (Fin n)) (Euclidean
 local notation "SignM" n => SignedMeasure (EuclideanSpace ℝ (Fin n))
 local notation "mulRR" => ContinuousLinearMap.mul ℝ ℝ
 
-/-! ### 2. Theorem 10.5 (`\label{thm:localisation_extended}`): Extended Localization and
+/-! ### 2. Theorem 10.5: Extended Localization and
 Extended Normal-Trace Measures -/
 
 section ExtendedLocalization
@@ -82,7 +80,7 @@ private lemma signedMeasure_apply_eq_zero_of_variation_eq_zero_ext {σ : SignM n
     {E : Set (Euc (Fin n))} (h0 : σ.variation E = 0) : σ E = 0 :=
   eNorm_eq_zero.mp <| nonpos_iff_eq_zero.mp <| (σ.eNorm_measure_le_variation E).trans_eq h0
 
-/-- **Theorem 10.5 (`\label{thm:localisation_extended}`, `main.tex` lines 4620–4645)**:
+/-- **Theorem 10.5 (`main.tex` lines 4620–4645)**:
 for any $\mathbf{F} \in \mathcal{DM}^{\mathrm{ext}}(\Omega)$, Borel sets $U, V \subseteq
 \mathbb{R}^n$, open $A \subseteq \mathbb{R}^n$ with $U \cap A = V \cap A$, and $u \in
 W^{1,\infty}(\Omega)$ whose canonical representative has topological support inside $A$,
@@ -121,7 +119,7 @@ theorem normalTraceW1Infty_eq_of_inter_eq_of_tsupport_subset (Ω : Opens (Euc (F
     exact hu
   rw [normalTraceW1Infty_def, normalTraceW1Infty_def, hU_eq, hinter, ← hV_eq]
 
-/-- Specialization of Theorem 10.5 (`\label{thm:localisation_extended}`, `main.tex` line 4626) to
+/-- Specialization of Theorem 10.5 (`main.tex` line 4626) to
 $\phi \in \mathrm{Lip}_{\mathrm{c}}(A)$ (`tsupport φ ⊆ A`, without requiring `A ⊆ Ω`). -/
 theorem normalTraceW1Infty_w1pTopOfBoundedLipschitz_eq_of_inter_eq (Ω : Opens (Euc (Fin n)))
     {F : VecM n} (hF : IsExtendedDivMeasure (Ω : Set (Euc (Fin n))) F)
@@ -509,7 +507,7 @@ theorem hasExtendedNormalTraceMeasure_iff_hasNormalTraceMeasure (Ω : Opens (Euc
       Ω.isOpen isOpen_univ (subset_univ _) hFU_Ω hsupp_FU
     exact ⟨hFU_univ, hdiv_eq ▸ rfl⟩
 
-/-- **Equation (10.8) (`\label{eq:localisation_meausres2}`, `main.tex` line 4642)**:
+/-- **Equation (10.8) (`main.tex` line 4642)**:
 if $U, V \subseteq \Omega$ are Borel, $A \subseteq \mathbb{R}^n$ is open, $U \cap A = V \cap A$,
 and `νU`, `νV` are extended normal-trace measures on $\partial U$, $\partial V$, then
 $\nu_U \mathbin{\llcorner} A = \nu_V \mathbin{\llcorner} A$ and
@@ -562,7 +560,7 @@ theorem extendedNormalTraceMeasure_restrict_inter_frontier_eq (Ω : Opens (Euc (
   exact ⟨hresA, by rw [hfr_eq hνU.1, hfr_eq hνV.1, hresA]⟩
 
 /-- Two-dimensional specialization ($n = 2 \ge 2$) of the Eq. (10.2) sign-omission counterexample
-(`\label{eq:extended_balance_law}`, `main.tex` line 4468). -/
+(`main.tex` line 4468). -/
 theorem exists_extended_balance_law_missing_minus_counterexample_dim_two :
     let Ω : Opens (Euc (Fin 2)) := ⟨Metric.ball 0 1, Metric.isOpen_ball⟩
     ∃ F : VecM 2, IsExtendedDivMeasure (Ω : Set (Euc (Fin 2))) F ∧

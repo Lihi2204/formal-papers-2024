@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 # Decorated Trees: Path Determinants and Basic Identities
 
 This module develops basic identities for decorated trees under standard Lean axioms, building on
-`Papers.arxiv_2409_11559.Defs` and following Cassou-Noguès and Daigle (`arXiv:2409.11559v1`).
+`Papers.arxiv_2409_11559.Defs` and following Cassou-Noguès and Daigle (`arXiv:2409.11559v3`).
 
 ## Main declarations
 

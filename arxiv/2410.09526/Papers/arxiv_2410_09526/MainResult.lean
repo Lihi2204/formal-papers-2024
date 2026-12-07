@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hristina Topalova and Nadia Zlateva, "Generic continuity of the perturbed minima of certain
-parametric optimization problems", arXiv:2410.09526 (v1), https://arxiv.org/abs/2410.09526v1.
+parametric optimization problems", arXiv:2410.09526 (v2), https://arxiv.org/abs/2410.09526v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Generic attainment and parametric continuity of strong minima under Baire-catego
 countable and sequential parameter-space specializations, the parameter-independent `BUC(X)`
 perturbation space, and generic continuous selections of `ε`-argmin maps following Sections 1 and 4
 of Hristina Topalova and Nadia Zlateva, *Generic continuity of the perturbed minima of certain
-parametric optimization problems* (`arXiv:2410.09526v1`):
+parametric optimization problems* (`arXiv:2410.09526v2`):
 
 - **Main parametric generic continuity theorem**: for a uniformly epi-continuous family
   `f : P → X → EReal` of proper, bounded-below, lower semicontinuous objectives on a complete
@@ -100,17 +100,16 @@ parametric optimization problems* (`arXiv:2410.09526v1`):
 
 ## Source correspondence
 
-- `intro-a.tex`: Section 1, main generic
-  continuity theorem (`\label{thm:main}`, lines 82–104), continuous
-  `ε`-argmin selection corollary (`\label{cor:select}`, lines 113–129), and countable and
+- `intro-a.tex`: Section 1, main generic continuity theorem (Theorem 1.2, lines 82–104),
+  continuous `ε`-argmin selection corollary (Corollary 1.3, lines 113–129), and countable and
   one-point sequential parameter spaces (lines 135–136).
-- `mpr.tex`: Section 4 (`\label{sec:mpr}`, lines 68–125), proof of
-  the main theorem (lines 70–90) and radial-bump verification that `BUC(X)` is a perturbation space
-  yielding generic continuous `ε`-argmin selections (lines 92–123).
+- `mpr.tex`: Section 4 (lines 68–125), proof of the main theorem (lines 70–90) and radial-bump
+  verification that `BUC(X)` is a perturbation space yielding generic continuous `ε`-argmin
+  selections (lines 92–123).
 
 ## Formalization Notes
 
-- In `arXiv:2410.09526v1`, `intro-a.tex` states condition (iii) on a convex
+- In `arXiv:2410.09526v2`, `intro-a.tex` states condition (iii) on a convex
   cone `G` only at the origin (`‖g_p‖_∞ ≤ c(p) ρ(g, 0)`), whereas the openness step in `var.tex`
   (lines 64–70) applies this bound to differences `g'_p - g_p` for `g, g' ∈ G`. On additive groups
   the two conditions coincide (`exists_dense_isGδ_parametric_strongMin_of_weak` via

@@ -76,12 +76,12 @@ Euclidean spaces:
 
 `higherorderDC_0.tex` (`arXiv:2401.05063v1`, Section 2):
 
-- Eq. `\eqref{eq:TayAppG2}` (lines 170–178):
+- Eq. (6) (lines 170–178):
   `norm_fderiv_fderiv_sub_highOrderTaylorPoly_le`,
   `norm_fderiv_fderiv_sub_highOrderTaylorPoly_le_of_hasLipschitzIteratedDeriv`,
   `norm_hessianOp_sub_highOrderTaylorPoly_le`,
   `norm_hessianOp_sub_highOrderTaylorPoly_le_of_hasLipschitzIteratedDeriv`.
-- Example 1 `\label{expl:2}` (lines 157–162):
+- Example 1 (lines 157–162):
   `logSumExpLinear`, `contDiff_logSumExpLinear`, `convexOn_logSumExpLinear`,
   `iteratedDirectionalDeriv_logSumExpLinear_{one,two,three,four}`,
   `hasLipschitzIteratedFDeriv_logSumExpLinear_{one,two,three}`,
@@ -95,7 +95,7 @@ Euclidean spaces:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped RealInnerProductSpace
@@ -175,6 +175,7 @@ theorem norm_fderiv_fderiv_sub_highOrderTaylorPoly_le_of_hasLipschitzIteratedDer
 /-- The Hessian of `φ : E → ℝ` at `y : E` as a bounded linear endomorphism `E →L[ℝ] E` on a real
 Hilbert space, obtained via the Fréchet–Riesz representation `(InnerProductSpace.toDual ℝ E).symm`
 from `fderiv ℝ (fderiv ℝ φ) y`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hessianOp {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (φ : E → ℝ) (y : E) : E →L[ℝ] E :=
   (InnerProductSpace.toDual ℝ E).symm.toContinuousLinearEquiv.toContinuousLinearMap.comp
@@ -243,6 +244,7 @@ theorem norm_hessianOp_sub_highOrderTaylorPoly_le_of_hasLipschitzIteratedDeriv
 
 /-- The linear-exponential log-sum-exp functional
 `\phi(x) = \log (\sum_{i=1}^m \exp \langle a_i, x \rangle)` on `EuclideanSpace ℝ (Fin n)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def logSumExpLinear {n m : ℕ} (a : Fin m → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   Finset.univ.logSumExp (fun i : Fin m ↦ ⟪a i, x⟫)
@@ -470,6 +472,7 @@ theorem iteratedDirectionalDeriv_logSumExpLinear_four {n m : ℕ}
 
 /-- Sum of Euclidean norms of the feature vectors `a i`, serving as a uniform bound on individual
 feature norms even when `m = 0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def maxFeatureNorm {n m : ℕ} (a : Fin m → EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i : Fin m, ‖a i‖
 
@@ -713,6 +716,7 @@ theorem exists_hasLipschitzIteratedDeriv_logSumExpLinear {n m : ℕ}
     (hasLipschitzIteratedDeriv_logSumExpLinear_of_mem a hp).mono (by linarith)⟩
 
 /-- Binary logistic regression loss `x ↦ log (1 + exp ⟪w, x⟫)` on `EuclideanSpace ℝ (Fin n)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def logisticLoss {n : ℕ} (w x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   Real.log (1 + Real.exp ⟪w, x⟫)
 

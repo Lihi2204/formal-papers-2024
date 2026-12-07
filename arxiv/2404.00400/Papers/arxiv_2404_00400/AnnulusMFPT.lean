@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thomas Hillen, Maria R. D’Orsogna, Jacob C.
    Mantooth, Alan E. Lindsay, "Mean First Passage Times for Transport Equations",
-   arXiv:2404.00400v2, https://arxiv.org/abs/2404.00400v2, DOI: https://doi.org/10.1137/24m1647667.
+   arXiv:2404.00400v3, https://arxiv.org/abs/2404.00400v3, DOI: https://doi.org/10.1137/24m1647667.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,19 +42,17 @@ radial (`α → 1⁻`), isotropic (`α → 0`), and circular (`α → -1⁺`) li
 
 ## Source correspondence
 
-- `main.tex`: Section 6.1.2 (`\label{MFPTgeneral}`,
-  `\label{radinner}`, `\label{neuinner}`, `\label{circinner}`), Section 6.1.3 (`\label{radouter}`,
-  `\label{neuouter}`, `\label{circouter}`, `r_c = (ρ + R₀) / 2`), Section 6.1.4
-  (`\label{radboth}`, `\label{circboth}`, unlabelled `α = 0` formula at L1389), and Figure 2
-  (`\label{fig:MFPT_annulus}`).
+- `main.tex`: Section 6.1.2 (Eq. (71), Eqs. (72a)–(72c)), Section 6.1.3 (Eqs. (75a)–(75c),
+  `r_c = (ρ + R₀) / 2`), Section 6.1.4 (Eq. (77a), unlabelled `α = 0` formula at L1389,
+  Eq. (77c)), and Figure 2.
 
 ## Formalization notes
 
-- At `α = 0`, `\eqref{disk2}` (`-(r² / (4 D)) + H₁ + H₂ r^0`) cannot vanish at both `ρ` and `R₀`
+- At `α = 0`, Eq. (67) (`-(r² / (4 D)) + H₁ + H₂ r^0`) cannot vanish at both `ρ` and `R₀`
   (`0 ≤ ρ < R₀`, `D ≠ 0`), requiring the logarithmic mode `annulusBothExitIsotropic`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -65,7 +63,7 @@ open Filter InnerProductSpace Metric Set Topology
 /-! ### 0. Exponent `anisotropyBeta` and Planar Annulus Domain -/
 section ExponentAndAnnulus
 /-- Anisotropy power exponent `β(α) = 2 α / (1 + α)` appearing in uniform-`α` radial solutions. -/
-def anisotropyBeta (α : ℝ) : ℝ := 2 * α / (1 + α)
+@[expose] def anisotropyBeta (α : ℝ) : ℝ := 2 * α / (1 + α)
 theorem anisotropyBeta_def (α : ℝ) : anisotropyBeta α = 2 * α / (1 + α) := rfl
 /-- Evaluation `anisotropyBeta 0 = 0`. -/
 @[simp, grind =] theorem anisotropyBeta_zero : anisotropyBeta 0 = 0 := by simp [anisotropyBeta_def]
@@ -136,7 +134,7 @@ theorem tendsto_anisotropyBeta_nhdsGT_neg_one : Tendsto anisotropyBeta (𝓝[>] 
   have hα1 : 1 + α ≠ 0 := by linarith [mem_Ioi.mp hα]
   rw [anisotropyBeta_def]; field_simp [hα1]; ring
 /-- Open planar annulus `{x : EuclideanSpace ℝ (Fin 2) | ‖x‖ ∈ Ioo ρ R₀}`. -/
-def planarAnnulus (ρ R₀ : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def planarAnnulus (ρ R₀ : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x : EuclideanSpace ℝ (Fin 2) | ‖x‖ ∈ Ioo ρ R₀}
 theorem planarAnnulus_def (ρ R₀ : ℝ) :
     planarAnnulus ρ R₀ = {x : EuclideanSpace ℝ (Fin 2) | ‖x‖ ∈ Ioo ρ R₀} := rfl
@@ -405,7 +403,7 @@ end Helpers
 /-! ### 1. Section 6.1.2: Exit from the Inner Circle of an Annulus -/
 section InnerExit
 /-- General MFPT to exit an annulus through `r = ρ` with reflecting `T'_α(R₀) = 0`. -/
-def annulusInnerExitMFPT (D ρ R₀ α r : ℝ) : ℝ :=
+@[expose] def annulusInnerExitMFPT (D ρ R₀ α r : ℝ) : ℝ :=
   (ρ ^ 2 - r ^ 2) / (4 * D) + R₀ ^ (anisotropyBeta α / α) *
     (r ^ anisotropyBeta α - ρ ^ anisotropyBeta α) / (2 * anisotropyBeta α * D)
 theorem annulusInnerExitMFPT_def (D ρ R₀ α r : ℝ) :
@@ -418,7 +416,7 @@ theorem annulusInnerExitMFPT_def (D ρ R₀ α r : ℝ) :
 @[grind =] theorem annulusInnerExitMFPT_inner (D ρ R₀ α : ℝ) :
     annulusInnerExitMFPT D ρ R₀ α ρ = 0 := by simp
 /-- Purely radial limit (`α → 1⁻`) of the inner-circle exit MFPT. -/
-def annulusInnerExitRadial (D ρ R₀ r : ℝ) : ℝ :=
+@[expose] def annulusInnerExitRadial (D ρ R₀ r : ℝ) : ℝ :=
   (ρ ^ 2 - r ^ 2) / (4 * D) + R₀ * (r - ρ) / (2 * D)
 theorem annulusInnerExitRadial_def (D ρ R₀ r : ℝ) :
     annulusInnerExitRadial D ρ R₀ r = (ρ ^ 2 - r ^ 2) / (4 * D) + R₀ * (r - ρ) / (2 * D) := rfl
@@ -428,7 +426,7 @@ theorem annulusInnerExitRadial_def (D ρ R₀ r : ℝ) :
 @[grind =] theorem annulusInnerExitRadial_inner (D ρ R₀ : ℝ) :
     annulusInnerExitRadial D ρ R₀ ρ = 0 := by simp
 /-- Isotropic limit (`α → 0`) of the inner-circle exit MFPT. -/
-def annulusInnerExitIsotropic (D ρ R₀ r : ℝ) : ℝ :=
+@[expose] def annulusInnerExitIsotropic (D ρ R₀ r : ℝ) : ℝ :=
   (ρ ^ 2 - r ^ 2) / (4 * D) + R₀ ^ 2 * Real.log (r / ρ) / (2 * D)
 theorem annulusInnerExitIsotropic_def (D ρ R₀ r : ℝ) : annulusInnerExitIsotropic D ρ R₀ r =
     (ρ ^ 2 - r ^ 2) / (4 * D) + R₀ ^ 2 * Real.log (r / ρ) / (2 * D) := rfl
@@ -747,7 +745,7 @@ end InnerExit
 /-! ### 2. Section 6.1.3: Exit from the Outer Circle of an Annulus -/
 section OuterExit
 /-- General MFPT to exit through `r = R₀` with reflecting `T'_α(ρ) = 0`. -/
-def annulusOuterExitMFPT (D ρ R₀ α r : ℝ) : ℝ :=
+@[expose] def annulusOuterExitMFPT (D ρ R₀ α r : ℝ) : ℝ :=
   (R₀ ^ 2 - r ^ 2) / (4 * D) + ρ ^ (anisotropyBeta α / α) *
     (r ^ anisotropyBeta α - R₀ ^ anisotropyBeta α) / (2 * anisotropyBeta α * D)
 theorem annulusOuterExitMFPT_def (D ρ R₀ α r : ℝ) :
@@ -763,7 +761,7 @@ theorem annulusOuterExitMFPT_eq_inner_swap (D ρ R₀ α r : ℝ) :
 @[grind =] theorem annulusOuterExitMFPT_outer (D ρ R₀ α : ℝ) :
     annulusOuterExitMFPT D ρ R₀ α R₀ = 0 := annulusInnerExitMFPT_inner D R₀ ρ α
 /-- Purely radial limit (`α → 1⁻`) of the outer-circle exit MFPT. -/
-def annulusOuterExitRadial (D ρ R₀ r : ℝ) : ℝ :=
+@[expose] def annulusOuterExitRadial (D ρ R₀ r : ℝ) : ℝ :=
   (R₀ ^ 2 - r ^ 2) / (4 * D) + ρ * (r - R₀) / (2 * D)
 theorem annulusOuterExitRadial_def (D ρ R₀ r : ℝ) :
     annulusOuterExitRadial D ρ R₀ r = (R₀ ^ 2 - r ^ 2) / (4 * D) + ρ * (r - R₀) / (2 * D) := rfl
@@ -776,7 +774,7 @@ theorem annulusOuterExitRadial_eq_inner_swap (D ρ R₀ r : ℝ) :
 @[grind =] theorem annulusOuterExitRadial_outer (D ρ R₀ : ℝ) :
     annulusOuterExitRadial D ρ R₀ R₀ = 0 := by simp
 /-- Isotropic limit (`α → 0`) of the outer-circle exit MFPT. -/
-def annulusOuterExitIsotropic (D ρ R₀ r : ℝ) : ℝ :=
+@[expose] def annulusOuterExitIsotropic (D ρ R₀ r : ℝ) : ℝ :=
   (R₀ ^ 2 - r ^ 2) / (4 * D) + ρ ^ 2 * Real.log (r / R₀) / (2 * D)
 theorem annulusOuterExitIsotropic_def (D ρ R₀ r : ℝ) : annulusOuterExitIsotropic D ρ R₀ r =
     (R₀ ^ 2 - r ^ 2) / (4 * D) + ρ ^ 2 * Real.log (r / R₀) / (2 * D) := rfl
@@ -997,7 +995,7 @@ theorem annulusOuterExitRadial_lt_isotropic_lt_diskExit {D ρ R₀ r : ℝ} (hD 
     annulusOuterExitIsotropic_lt_diskExitMFPT hD hρ hρR hr⟩
 
 /-- Annular midpoint `r_c = (ρ + R₀) / 2` where radial inner and outer exit MFPTs coincide. -/
-def annulusMidpoint (ρ R₀ : ℝ) : ℝ := (ρ + R₀) / 2
+@[expose] def annulusMidpoint (ρ R₀ : ℝ) : ℝ := (ρ + R₀) / 2
 theorem annulusMidpoint_def (ρ R₀ : ℝ) : annulusMidpoint ρ R₀ = (ρ + R₀) / 2 := rfl
 @[simp, grind =] theorem annulusMidpoint_apply (ρ R₀ : ℝ) :
     annulusMidpoint ρ R₀ = (ρ + R₀) / 2 := rfl
@@ -1030,7 +1028,7 @@ end OuterExit
 /-! ### 3. Section 6.1.4: Exit from Both the Inner and Outer Circles of an Annulus -/
 section BothExit
 /-- General MFPT to exit an annulus through either `r = ρ` or `r = R₀`. -/
-def annulusBothExitMFPT (D ρ R₀ α r : ℝ) : ℝ :=
+@[expose] def annulusBothExitMFPT (D ρ R₀ α r : ℝ) : ℝ :=
   -(r ^ 2 / (4 * D)) + ((R₀ ^ anisotropyBeta α * ρ ^ 2 - R₀ ^ 2 * ρ ^ anisotropyBeta α) /
     (R₀ ^ anisotropyBeta α - ρ ^ anisotropyBeta α)) / (4 * D) +
     (r ^ anisotropyBeta α / (4 * D)) * ((R₀ ^ 2 - ρ ^ 2) /
@@ -1065,7 +1063,7 @@ theorem annulusBothExitMFPT_outer {D ρ R₀ α : ℝ} (hρ : 0 < ρ) (hρR : ρ
   (annulusBothExitMFPT_bdy_zero hρ hρR hα1 hα0).2
 
 /-- Purely radial limit (`α → 1⁻`) of the both-circle exit MFPT. -/
-def annulusBothExitRadial (D ρ R₀ r : ℝ) : ℝ := (ρ - r) * (r - R₀) / (4 * D)
+@[expose] def annulusBothExitRadial (D ρ R₀ r : ℝ) : ℝ := (ρ - r) * (r - R₀) / (4 * D)
 theorem annulusBothExitRadial_def (D ρ R₀ r : ℝ) :
     annulusBothExitRadial D ρ R₀ r = (ρ - r) * (r - R₀) / (4 * D) := rfl
 @[simp, grind =] theorem annulusBothExitRadial_apply (D ρ R₀ r : ℝ) :
@@ -1078,7 +1076,7 @@ theorem annulusBothExitRadial_def (D ρ R₀ r : ℝ) :
     annulusBothExitRadial D ρ R₀ R₀ = 0 := by simp
 
 /-- Isotropic (`α = 0`) both-circle exit MFPT. -/
-def annulusBothExitIsotropic (D ρ R₀ r : ℝ) : ℝ :=
+@[expose] def annulusBothExitIsotropic (D ρ R₀ r : ℝ) : ℝ :=
   ((R₀ ^ 2 - ρ ^ 2) * Real.log r - (r ^ 2 - ρ ^ 2) * Real.log R₀ +
     (r ^ 2 - R₀ ^ 2) * Real.log ρ) / (4 * D * (Real.log R₀ - Real.log ρ))
 theorem annulusBothExitIsotropic_def (D ρ R₀ r : ℝ) : annulusBothExitIsotropic D ρ R₀ r =
@@ -1098,7 +1096,7 @@ theorem annulusBothExitIsotropic_def (D ρ R₀ r : ℝ) : annulusBothExitIsotro
     annulusBothExitIsotropic D ρ R₀ R₀ = 0 := by rw [annulusBothExitIsotropic_def]; simp [sub_self]
 
 /-- Circular-limit profile for both-circle exit with jump discontinuity at `r = ρ`. -/
-def annulusBothExitCircLimit (D ρ R₀ r : ℝ) : ℝ :=
+@[expose] def annulusBothExitCircLimit (D ρ R₀ r : ℝ) : ℝ :=
   if r = ρ then 0 else diskExitMFPT D R₀ r
 theorem annulusBothExitCircLimit_def (D ρ R₀ r : ℝ) :
     annulusBothExitCircLimit D ρ R₀ r = if r = ρ then 0 else diskExitMFPT D R₀ r := rfl

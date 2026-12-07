@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ananth Balashankar, Ziteng Sun, Jonathan
    Berant, Jacob Eisenstein, Michael Collins, Adrian Hutter, Jong Lee, Chirag Nagpal, Flavien
    Prost, Aradhana Sinha, Ananda Theertha Suresh, Ahmad Beirami, "InfAlign: Inference-aware
-   language model alignment", arXiv:2412.19792 (v1), https://arxiv.org/abs/2412.19792. Original
+   language model alignment", arXiv:2412.19792 (v5), https://arxiv.org/abs/2412.19792. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 Formalizes the variational coupled fixed-point characterization for Best-of-N (`BoN-opt`) and
 Worst-of-N (`WoN-opt`) reward transformations (`cor:coupled_won`) together with properties of the
 exponential tilting reward transformation (`Φ_t(u) = sign(t) * exp(t * u)`) from Balashankar et
-al., *InfAlign: Inference-aware language model alignment* (`arXiv:2412.19792v1`), using only
+al., *InfAlign: Inference-aware language model alignment* (`arXiv:2412.19792v5`), using only
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

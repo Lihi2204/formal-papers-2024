@@ -1,5 +1,7 @@
 # Thompson Sampling for Infinite-Horizon Discounted Decision Processes
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Daniel Adelman, Cagla Keceli, and Alba V. Olivares-Nadal, *"Thompson Sampling for Infinite-Horizon Discounted Decision Processes"* (`arXiv:2405.08253v4`).
 
 All definitions, intermediate lemmas, propositions, theorems, corollaries, and examples in `TS_DIH_20260921_noformat.tex` (`arXiv:2405.08253v4`) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatizations. All public declarations live inside `namespace Papers.arxiv_2405_08253`.

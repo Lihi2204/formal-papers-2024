@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui Pan, Dylan Zhang, Hanning Zhang,
    Xingyuan Pan, Minrui Xu, Jipeng Zhang, Renjie Pi, Xiaoyu Wang, Tong Zhang, "ScaleBiO:
-   Scalable Bilevel Optimization for LLM Data Reweighting", arXiv:2406.19976 (v1),
+   Scalable Bilevel Optimization for LLM Data Reweighting", arXiv:2406.19976 (v2),
    https://arxiv.org/abs/2406.19976. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Analysis.InnerProductSpace.Coercive
 Envelope gradient formula for the reduced minimax penalty objective `Γ^α`, first-order
 hypergradient approximation error `‖∇ℒ(λ) - ∇Γ^α(λ)‖ ≤ O(1 / α)` without Hessian-Lipschitzness
 of `L₁`, `α`-independent Hessian operator bound `‖∇²Γ^α(λ)‖ ≤ O(κ³)`, and global `ℓ_Γ`-smoothness
-of `Γ^α` (Lemma 1 and Lemma 3 of Pan et al., `arXiv:2406.19976v1`).
+of `Γ^α` (Lemma 1 and Lemma 3 of Pan et al., `arXiv:2406.19976v2`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ of `Γ^α` (Lemma 1 and Lemma 3 of Pan et al., `arXiv:2406.19976v1`).
 
 ## Source correspondence
 
-From `acl_latex.tex` (`arXiv:2406.19976v1`):
+From `acl_latex.tex` (`arXiv:2406.19976v2`):
 
 * Lemma `\label{lem:equiv}`, inequalities `\eqref{inequ:zero:dif}`, `\eqref{inequ:one:dif}`,
   `\eqref{inequ:sec:dif}` (`acl_latex.tex:351-359`):

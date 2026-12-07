@@ -21,7 +21,7 @@ import PaperLib.Probability.StochasticCalculus.MultidimItoFormula.OneDimIto
 
 This module establishes the pathwise $\mathbf{P}$-almost-sure Itô integration-by-parts
 decomposition of the single-path generalized half-Einstein estimator from Proposition 2.6 in
-`arXiv:2410.00278v1` (*Neural network approaches for variance reduction in fluctuation formulas* by
+`arXiv:2410.00278v2` (*Neural network approaches for variance reduction in fluctuation formulas* by
 G. A. Pavliotis, R. Spacek, G. Stoltz, and U. Vaes):
 
 * `heSingle_ae_eq_decomp`: $\widehat{\rho}^{\mathrm{HE}}_{1, T} =_{\mathbf{P}\text{-a.s.}}
@@ -33,7 +33,7 @@ G. A. Pavliotis, R. Spacek, G. Stoltz, and U. Vaes):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.00278v1`), Section 2, proof of Proposition 2.6
+* `main.tex` (`arXiv:2410.00278v2`), Section 2, proof of Proposition 2.6
   (`\label{prop:var_standard_HE}`, lines 830–915 and 954–965).
 
 ## Formalization notes

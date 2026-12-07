@@ -1,5 +1,7 @@
 # `arxiv-2403.18368` — The Mercer–Young Theorem for Matrix-Valued Kernels on Separable Metric Spaces
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of:
 
 > Eyal Neuman and Sturmius Tuschmann, *The Mercer-Young Theorem for Matrix-Valued Kernels on Separable Metric Spaces*, *Positivity* **29**, 35 (2025), DOI `10.1007/s11117-025-01123-1` (`arXiv:2403.18368`, source in `mercer-young.tex`).
@@ -39,7 +41,7 @@ In `Papers/arxiv_2403_18368/MercerExpansionErratum.lean` and `Papers/arxiv_2403_
 - **Title**: *The Mercer-Young Theorem for Matrix-Valued Kernels on Separable Metric Spaces*
 - **Author(s)**: Eyal Neuman, Sturmius Tuschmann
 - **Copyright**: Copyright © 2025 Eyal Neuman, Sturmius Tuschmann (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2403.18368 (`arXiv:2403.18368`); DOI: https://doi.org/10.1007/s11117-025-01123-1; Positivity 29, 35 (2025)
+- **Source**: https://arxiv.org/abs/2403.18368 (`arXiv:2403.18368v2`); DOI: https://doi.org/10.1007/s11117-025-01123-1; Positivity 29, 35 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

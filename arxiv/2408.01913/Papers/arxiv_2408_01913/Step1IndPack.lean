@@ -8,7 +8,7 @@ public import Papers.arxiv_2408_01913.Step23Patch
 
 Defines the scale-independent Diophantine separation constants (`bC1Ind`, `bY2Ind`, `bFar`),
 Green's function prefactors (`cX0`, `cXα`, `cY1`, `cY2`, `cDecay`), and smallness bundle
-`IndEpsPack` used across inductive Step 1 (`s → s + 1`, `s ≥ 1`) in `arXiv:2408.01913v1`
+`IndEpsPack` used across inductive Step 1 (`s → s + 1`, `s ≥ 1`) in `arXiv:2408.01913v2`
 (`ShiWen-manuscript.tex`, Section 4.3 Step 1, lines 1621–2292).
 
 ## Main declarations

@@ -1,7 +1,9 @@
-# Formalization of *An isometric extensor of metrics* (`arXiv:2407.03030v2`)
+# Formalization of *An isometric extensor of metrics* (`arXiv:2407.03030v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of Yoshito Ishiki's preprint *An isometric extensor
-of metrics* (`arXiv:2407.03030v2`), constructing a simultaneous isometric extension operator
+of metrics* (`arXiv:2407.03030v4`), constructing a simultaneous isometric extension operator
 $E \colon \mathrm{Met}(A) \to \mathrm{Met}(X)$ for compatible metrics (both bounded and unbounded)
 from any closed subset $A$ of an arbitrary metrizable space $X$, together with its unique isometric
 extension $\widetilde{E} \colon \mathrm{CPM}(A) \to \mathrm{CPM}(X)$ to continuous pseudometrics.
@@ -10,7 +12,7 @@ extension $\widetilde{E} \colon \mathrm{CPM}(A) \to \mathrm{CPM}(X)$ to continuo
 
 The notes below record four statement discrepancies and two proof-level formalization notes
 encountered while formalizing Yoshito Ishiki, *An isometric extensor of metrics*,
-`arXiv:2407.03030v2` (`extmet.tex`), under standard Lean axioms. Each
+`arXiv:2407.03030v4` (`extmet.tex`), under standard Lean axioms. Each
 statement discrepancy is accompanied by a compiling Lean 4 counterexample satisfying the standing
 hypotheses of the source statement, together with the amended theorem proved in
 `Papers.arxiv_2407_03030`.
@@ -19,7 +21,7 @@ hypotheses of the source statement, together with the amended theorem proved in
 
 ### 1. Completeness Preservation in Theorem 1.1(4)
 
-- **Source location**: `arXiv:2407.03030v2`, `extmet.tex` lines 905–957 (Theorem 1.1(4),
+- **Source location**: `arXiv:2407.03030v4`, `extmet.tex` lines 905–957 (Theorem 1.1(4),
   lines 941–944) and lines 5662–5937, 5992–6051 (Proposition 4.9 and Proof of Theorem 1.1).
 - **Source statement**: For any metrizable space $X$ and closed subset $A \subseteq X$, Theorem 1.1
   asserts the existence of an extensor $E \colon \mathrm{Met}(A) \to \mathrm{Met}(X)$ satisfying,
@@ -51,7 +53,7 @@ hypotheses of the source statement, together with the amended theorem proved in
 
 ### 2. Class Domain in Proposition 2.12(1)
 
-- **Source location**: `arXiv:2407.03030v2`, `extmet.tex` lines 2851–2888 (Proposition 2.12(1)).
+- **Source location**: `arXiv:2407.03030v4`, `extmet.tex` lines 2851–2888 (Proposition 2.12(1)).
 - **Source statement**: After fixing a metrizable space $Z$ and a finite-distance class
   $\mathfrak{C} \in \mathbf{M}_{<\infty}(Z)$ (determining $\mathrm{W}_1(Z) = \mathrm{W}_1^{\mathfrak{C}}(Z)$),
   item (1) writes the domain of $d \mapsto \mathrm{W}_1[d]$ as $\mathrm{Met}(Z) \to \mathrm{Met}(\mathrm{W}_1(Z))$
@@ -59,7 +61,7 @@ hypotheses of the source statement, together with the amended theorem proved in
 - **Note**: Because membership $\mu \in \mathrm{W}_1^{\mathfrak{C}}(Z)$ only requires finite
   first moment with respect to metrics in $\mathfrak{C}$ (`extmet.tex` lines 1474–1509), for a
   compatible metric $e \in \mathrm{Met}(Z) \setminus \mathfrak{C}$ the integral defining
-  $\mathrm{W}_1[e](\mu, \delta_p)$ can equal $+\infty$, so $\mathrm{W}_1[e]$ need not define a
+  $\mathrm{W}_1[e] (\mu, \delta_p)$ can equal $+\infty$, so $\mathrm{W}_1[e]$ need not define a
   real-valued metric on $\mathrm{W}_1^{\mathfrak{C}}(Z)$. Consistently with Proposition 2.12(2)
   ($d \in \mathfrak{C}$) and Subsection 2.5 `(O2)`–`(O3)` (`extmet.tex` lines 3700–3736), the
   intended domain of $d \mapsto \mathrm{W}_1[d]$ is the fixed class $\mathfrak{C}$.
@@ -77,7 +79,7 @@ hypotheses of the source statement, together with the amended theorem proved in
 
 ### 3. Domain of Pointwise Attainment in Lemma 4.1(3)
 
-- **Source location**: `arXiv:2407.03030v2`, `extmet.tex` lines 4451–4499 (Lemma 4.1).
+- **Source location**: `arXiv:2407.03030v4`, `extmet.tex` lines 4451–4499 (Lemma 4.1).
 - **Source statement**: Given a Whitney–Dugundji collection $\mathcal{WD}_s$ for $(X, A, w)$, Lemma
   4.1 asserts the existence of continuous functions $\{\sigma_{O, s} \colon X \to [0, 1]\}_{O \in \mathcal{O}_s}$
   such that (1) $\sigma_{O, s}(X) \subseteq [0, 1]$, (2) $\mathrm{supp}(\sigma_{O, s}) = \mathrm{supp}(\varphi_{O, s})$
@@ -104,8 +106,8 @@ hypotheses of the source statement, together with the amended theorem proved in
 
 ### 4. Ambient vs. Image Boundedness in Lemma 4.4
 
-- **Source location**: `arXiv:2407.03030v2`, `extmet.tex` lines 4839–4895 (Lemma 4.4).
-- **Source statement**: After proving $\mathrm{L}\$\mathrm{W}_1[m](\mathbf{J}(x), \mathbf{J}(y)) \le 4 w(x, y) + 1$
+- **Source location**: `arXiv:2407.03030v4`, `extmet.tex` lines 4839–4895 (Lemma 4.4).
+- **Source statement**: After proving $\mathrm{L}\$\mathrm{W}_1[m] (\mathbf{J}(x), \mathbf{J}(y)) \le 4 w(x, y) + 1$
   for $x \in X$ and $y \in A$, the final sentence of Lemma 4.4 (`extmet.tex` lines 4853–4857) states
   that if $w$ is bounded, then $\mathrm{L}\$\mathrm{W}_1[m]$ is bounded.
 - **Note**: On the full ambient space $\mathrm{L}\$\mathrm{W}_1(A)$, each stage coordinate
@@ -133,7 +135,7 @@ hypotheses of the source statement, together with the amended theorem proved in
 ### Proof-Level Formalization Notes (Statements Unchanged)
 
 - **Lemma 4.2(3) (`extmet.tex` lines 4606–4628)**: Line 4612 of
-  `arXiv:2407.03030v2` has a duplicate typo $\xi_N(y) = \xi_N(y) = 1$. In `WhitneyDugundji.lean`,
+  `arXiv:2407.03030v4` has a duplicate typo $\xi_N(y) = \xi_N(y) = 1$. In `WhitneyDugundji.lean`,
   `exists_mem_cover_and_dist_le_of_dist_hrMap_lt_one` proves the conclusion from the single-point
   hypothesis `cutoffXi w A N y = 1` (with the two-point corollary
   `exists_mem_cover_and_dist_le_of_dist_hrMap_lt_one_of_eq_one` immediately following).
@@ -149,7 +151,7 @@ hypotheses of the source statement, together with the amended theorem proved in
 - **Title**: *An isometric extensor of metrics*
 - **Author(s)**: Yoshito Ishiki
 - **Copyright**: Copyright © 2024 Yoshito Ishiki (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.03030 (`arXiv:2407.03030v2`); arXiv math.MG (2024)
+- **Source**: https://arxiv.org/abs/2407.03030 (`arXiv:2407.03030v4`); arXiv math.MG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -160,13 +162,13 @@ hypotheses of the source statement, together with the amended theorem proved in
   that $\mathrm{Met}(D_{\aleph_1})$ is not completely metrizable for a discrete space $D_{\aleph_1}$
   of cardinality $\aleph_1$, is an open conjecture formalized as the `Prop` definition
   `TopologicalSpace.CompatibleMetric.UncountableDiscreteConjecture` in
-  `PaperLib/Topology/CompatibleMetric/HomeomorphInvariance.lean`. Its Section 5 consequence —
+  `PaperLib/Topology/MetricSpace/CompatibleMetric/HomeomorphInvariance.lean`. Its Section 5 consequence —
   that complete metrizability of $\mathrm{Met}(X)$ implies separability of $X$ for any metrizable
   space $X$ — is proved conditionally in
   `separableSpace_of_isCompletelyMetrizableSpace_compatibleMetric` with
   `(hconj : CompatibleMetric.UncountableDiscreteConjecture.{u})` as an explicit hypothesis.
   Questions 5.2–5.5 in Section 5 are open research questions without theorem claims.
-- **Statement discrepancies**: Four minor statement discrepancies in `arXiv:2407.03030v2` (that
+- **Statement discrepancies**: Four minor statement discrepancies in `arXiv:2407.03030v4` (that
   $E(\mathrm{Comp}(A)) \subseteq \mathrm{Comp}(X)$ in Theorem 1.1(4) requires $X$ to be completely
   metrizable when $\mathrm{Comp}(A) \neq \emptyset$, that the $1$-Wasserstein operator in
   Proposition 2.12(1) acts on the fixed finite-distance class $\mathfrak{C}$ rather than all of
@@ -175,16 +177,16 @@ hypotheses of the source statement, together with the amended theorem proved in
   $\mathrm{L}\$\mathrm{W}_1(A)$) are documented with compiling Lean counterexamples and sharp
   amended statements in `## Formalization Notes`.
 
-## Shared Upstream Foundations (`PaperLib/Topology/CompatibleMetric/`)
+## Shared Upstream Foundations (`PaperLib/Topology/MetricSpace/CompatibleMetric/`)
 
-- `PaperLib/Topology/CompatibleMetric/Defs.lean`: canonical `TopologicalSpace.CompatibleMetric X`
+- `PaperLib/Topology/MetricSpace/CompatibleMetric/Defs.lean`: canonical `TopologicalSpace.CompatibleMetric X`
   carrier, supremum extended metric `supEDist`, subspace restriction, boundedness, and completeness.
-- `PaperLib/Topology/CompatibleMetric/ContinuousPseudometric.lean`: `boundedSet`, `completeSet`,
+- `PaperLib/Topology/MetricSpace/CompatibleMetric/ContinuousPseudometric.lean`: `boundedSet`, `completeSet`,
   truncation `minConst`, finite-distance equivalence classes `CompatibleMetric.FiniteDistClass X`
   (clopenness, path-connectedness, existence of complete representatives), the complete space
   `TopologicalSpace.ContinuousPseudometric X`, dense isometric inclusion of `CompatibleMetric X`,
   and Hausdorff–Bing–Toruńczyk / Bacon metric extension from closed subsets.
-- `PaperLib/Topology/CompatibleMetric/HomeomorphInvariance.lean`: homeomorphism-induced
+- `PaperLib/Topology/MetricSpace/CompatibleMetric/HomeomorphInvariance.lean`: homeomorphism-induced
   isometries `Homeomorph.compatibleMetricIsometryEquiv`, finite/subsingleton boundary cases, and
   `TopologicalSpace.CompatibleMetric.UncountableDiscreteConjecture`.
 

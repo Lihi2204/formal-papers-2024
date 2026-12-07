@@ -189,12 +189,16 @@ noncomputable def runState (C : EuclideanCounter d Ω) (w : List (Fin d)) : PMF 
 /-- Processing the empty stream leaves the counter in its initial state distribution. -/
 @[simp]
 theorem runState_nil (C : EuclideanCounter d Ω) : C.runState [] = C.init := by
-  simp [runState]
+  rw [show C.runState [] = List.foldl (fun μ j ↦ μ.bind fun s ↦ C.step s j) C.init [] from rfl,
+    List.foldl_nil]
 
 /-- Appending a single coordinate `j` binds one transition step onto `runState w`. -/
 theorem runState_append_singleton (C : EuclideanCounter d Ω) (w : List (Fin d)) (j : Fin d) :
     C.runState (w ++ [j]) = (C.runState w).bind fun s ↦ C.step s j := by
-  simp [runState]
+  rw [show C.runState (w ++ [j]) =
+      (w ++ [j]).foldl (fun μ k ↦ μ.bind fun s ↦ C.step s k) C.init from rfl,
+    List.foldl_append]
+  rfl
 
 /-- The output estimate distribution on `ℝ^d` after processing stream `w`, for finite `Ω`. -/
 noncomputable def outputMeasure [Fintype Ω] (C : EuclideanCounter d Ω) (w : List (Fin d)) :
@@ -205,7 +209,9 @@ noncomputable def outputMeasure [Fintype Ω] (C : EuclideanCounter d Ω) (w : Li
 theorem lintegral_outputMeasure [Fintype Ω] (C : EuclideanCounter d Ω) (w : List (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → ℝ≥0∞) :
     ∫⁻ y, f y ∂(C.outputMeasure w) = ∑ s : Ω, C.runState w s * ∫⁻ y, f y ∂(C.query s) := by
-  simp [outputMeasure, lintegral_finsetSum_measure, lintegral_smul_measure]
+  rw [show C.outputMeasure w = ∑ s : Ω, (C.runState w s) • C.query s from rfl,
+    lintegral_finsetSum_measure]
+  simp [lintegral_smul_measure]
 
 /-- `outputMeasure w` is a probability measure on `ℝ^d`. -/
 theorem outputMeasure_isProbabilityMeasure [Fintype Ω] (C : EuclideanCounter d Ω)
@@ -237,7 +243,7 @@ theorem lintegral_outputMeasure_dirac [Fintype Ω] (C : EuclideanCounter d Ω)
     (est : Ω → EuclideanSpace ℝ (Fin d)) (hq : ∀ s, C.query s = Measure.dirac (est s))
     (w : List (Fin d)) {g : EuclideanSpace ℝ (Fin d) → ℝ≥0∞} (hg : Measurable g) :
     ∫⁻ y, g y ∂(C.outputMeasure w) = ∑ s : Ω, C.runState w s * g (est s) := by
-  rw [lintegral_outputMeasure]
+  rw [C.lintegral_outputMeasure]
   refine Finset.sum_congr rfl fun s _ ↦ ?_
   rw [hq s, lintegral_dirac' _ hg]
 

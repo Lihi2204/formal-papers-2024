@@ -13,8 +13,8 @@ module
 
 public import Papers.arxiv_2408_17196.EquilibriumLP
 public import Papers.arxiv_2408_17196.TimeExpandedNetwork
-public import Papers.arxiv_2408_17196.ToyExample
 
+import Papers.arxiv_2408_17196.ToyExample
 import PaperLib.Optimization.LinearProgramming.StrongDuality
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -40,7 +40,7 @@ link-LP, and Lagrangian dual formulations on `(TimeExpandedVertex, TimeExpandedH
    (`isFeasiblePathFlow_timeExpandedCap_iff_junctionCap`), cycle-free decomposition
    (`exists_feasiblePathFlow_eq_of_isFeasibleLinkFlow_timeExpanded`), integrated existence and
    duality (`timeExpanded_equilibrium_lp_duality`), and a multi-period witness on
-   `bottleneckSpatialNetwork` with `arrivalPenalty` (`bottleneck_timeExpanded_pipeline_witness`).
+   `multiODBottleneckNetwork` with `arrivalPenalty` (`bottleneck_timeExpanded_pipeline_witness`).
 
 ## Main declarations
 
@@ -67,21 +67,26 @@ link-LP, and Lagrangian dual formulations on `(TimeExpandedVertex, TimeExpandedH
   `Papers.arxiv_2408_17196.sSup_dualObjective_eq_sInf_totalTravelCost`.
 * `Papers.arxiv_2408_17196.origTE`, `Papers.arxiv_2408_17196.destTE`,
   `Papers.arxiv_2408_17196.isFeasiblePathFlow_timeExpandedCap_iff_junctionCap`,
+  `Papers.arxiv_2408_17196.isFeasiblePathFlow_timeExpandedCap_iff_withTop`,
+  `Papers.arxiv_2408_17196.isAvailablePath_timeExpandedCap_iff_junctionCap`,
+  `Papers.arxiv_2408_17196.isAvailablePath_timeExpandedCap_iff_withTop`,
+  `Papers.arxiv_2408_17196.isEquilibriumPathFlow_timeExpandedCap_iff_withTop`,
   `Papers.arxiv_2408_17196.exists_feasiblePathFlow_eq_of_isFeasibleLinkFlow_timeExpanded`,
   `Papers.arxiv_2408_17196.timeExpanded_equilibrium_lp_duality`,
   `Papers.arxiv_2408_17196.bottleneck_timeExpanded_pipeline_witness`.
 
 ## Source correspondence
 
-Formalizes Section 4 (`\label{sec:algo}`) of `main.tex`
-(`arXiv:2408.17196v1`, lines 491–561) and connects it with Section 3 (`\label{sec:discrete}`):
-* Section 4.1 (`\label{sec:link-based}`, `\label{eq:link_caps}`, `\label{eq:kirch}`):
+Formalizes Section 4 ("Algorithmic Approaches") of `main.tex`
+(`arXiv:2408.17196v1`, lines 491–561) and connects it with Section 3
+("Mathematical Formulation in Discrete Time"):
+* Section 4.1 ("Link-Based", capacity constraints and Kirchhoff flow conservation):
   `OriginLinkFlow`, `linkTravelCost`, `kirchhoffRhs`, `IsFeasibleLinkFlow`, `IsOptimalLinkFlow`,
   `pathToOriginLinkFlow`, `exists_feasiblePathFlow_le_of_isFeasibleLinkFlow`,
   `exists_isOptimalLinkFlow_iff_exists_isLPMinPathFlow`.
-* Section 4.2 (`\label{sec:column-generation}`): `isCapacitySaddlePoint_iff_kkt`,
+* Section 4.2 ("Column Generation"): `isCapacitySaddlePoint_iff_kkt`,
   `penalized_pathCost_eq_of_isCapacitySaddlePoint`, `isLPMinPathFlow_iff_exists_dual_kkt`.
-* Section 4.3 (`\label{sec:dual-subgd}`): `IsDemandSimplexFlow`, `capacityLagrangian`,
+* Section 4.3 ("Dual Subgradient Methods"): `IsDemandSimplexFlow`, `capacityLagrangian`,
   `allOrNothingPathFlow`, `dualObjective`, `isLeast_capacityLagrangian_demandSimplexFlows`,
   `dualObjective_supergradient_ineq`, `IsCapacitySaddlePoint`,
   `exists_isCapacitySaddlePoint_of_isLPMinPathFlow`, `sSup_dualObjective_eq_sInf_totalTravelCost`.
@@ -89,7 +94,7 @@ Formalizes Section 4 (`\label{sec:algo}`) of `main.tex`
   `bottleneck_timeExpanded_pipeline_witness`.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2408_17196
 open Finset
 open scoped Matrix
@@ -133,7 +138,7 @@ abbrev OriginLinkFlow (Q : V → V → Type*) (I : Type*) := I → TauCeti.Assig
 section LinkCost
 variable [Fintype V] [∀ u v, Fintype (Q u v)] [Fintype I]
 /-- Total travel cost of an origin-based link flow `f` under link travel costs `cost`. -/
-def linkTravelCost (cost : TauCeti.Assignment Q ℝ) (f : OriginLinkFlow Q I) : ℝ :=
+@[expose] def linkTravelCost (cost : TauCeti.Assignment Q ℝ) (f : OriginLinkFlow Q I) : ℝ :=
   TauCeti.assignmentCost cost (TauCeti.totalArcFlow f)
 theorem linkTravelCost_def (cost : TauCeti.Assignment Q ℝ) (f : OriginLinkFlow Q I) :
     linkTravelCost cost f = TauCeti.assignmentCost cost (TauCeti.totalArcFlow f) := rfl
@@ -159,7 +164,7 @@ end LinkCost
 section Kirchhoff
 variable [Fintype J]
 /-- Net-outflow right-hand side of Kirchhoff's current law for origin `i` at vertex `v`. -/
-noncomputable def kirchhoffRhs (orig : I → V) (dest : J → V) (demand : I → J → ℝ)
+@[expose] noncomputable def kirchhoffRhs (orig : I → V) (dest : J → V) (demand : I → J → ℝ)
     (i : I) (v : V) : ℝ := by
   classical exact (if v = orig i then ∑ j : J, demand i j else 0) -
     ∑ j ∈ univ.filter (fun j ↦ dest j = v), demand i j
@@ -208,7 +213,7 @@ section LinkFeasibility
 variable [Fintype V] [∀ u v, Fintype (Q u v)] [Fintype I] [Fintype J]
 /-- Feasibility of an origin-based link flow `f`: nonnegativity, aggregate arc loads bounded by
 `cap`, and Kirchhoff's current law (net outflow equals `kirchhoffRhs`) for every `i` and `v`. -/
-def IsFeasibleLinkFlow (orig : I → V) (dest : J → V) (cap : TauCeti.Assignment Q ℝ)
+@[expose] def IsFeasibleLinkFlow (orig : I → V) (dest : J → V) (cap : TauCeti.Assignment Q ℝ)
     (demand : I → J → ℝ) (f : OriginLinkFlow Q I) : Prop :=
   (∀ i, 0 ≤ f i) ∧ TauCeti.totalArcFlow f ≤ cap ∧
     ∀ i v, TauCeti.outflowAt (f i) v - TauCeti.inflowAt (f i) v = kirchhoffRhs orig dest demand i v
@@ -237,7 +242,7 @@ theorem IsFeasibleLinkFlow.excessAt_eq {orig : I → V} {dest : J → V} {cap : 
     TauCeti.excessAt (f i) v = -kirchhoffRhs orig dest demand i v :=
   (isFeasibleLinkFlow_iff_excessAt.mp hf).2.2 i v
 /-- The feasible set of origin-based link flows. -/
-def feasibleLinkFlows (orig : I → V) (dest : J → V) (cap : TauCeti.Assignment Q ℝ)
+@[expose] def feasibleLinkFlows (orig : I → V) (dest : J → V) (cap : TauCeti.Assignment Q ℝ)
     (demand : I → J → ℝ) : Set (OriginLinkFlow Q I) :=
   {f | IsFeasibleLinkFlow orig dest cap demand f}
 theorem feasibleLinkFlows_def (orig : I → V) (dest : J → V) (cap : TauCeti.Assignment Q ℝ)
@@ -248,7 +253,7 @@ theorem feasibleLinkFlows_def (orig : I → V) (dest : J → V) (cap : TauCeti.A
     f ∈ feasibleLinkFlows orig dest cap demand ↔
       IsFeasibleLinkFlow orig dest cap demand f := Iff.rfl
 /-- Optimality of an origin-based link flow `f` in the link-based MCMF linear program. -/
-def IsOptimalLinkFlow (orig : I → V) (dest : J → V) (cap cost : TauCeti.Assignment Q ℝ)
+@[expose] def IsOptimalLinkFlow (orig : I → V) (dest : J → V) (cap cost : TauCeti.Assignment Q ℝ)
     (demand : I → J → ℝ) (f : OriginLinkFlow Q I) : Prop :=
   IsFeasibleLinkFlow orig dest cap demand f ∧
     ∀ f' : OriginLinkFlow Q I, IsFeasibleLinkFlow orig dest cap demand f' →
@@ -268,7 +273,7 @@ end LinkFeasibility
 section PathProjectionBasic
 variable [Finite V] [∀ u v, Finite (Q u v)] [Fintype J] {orig : I → V} {dest : J → V}
 /-- Projection of a multi-commodity path flow `x` to an origin-based link flow `f`. -/
-noncomputable def pathToOriginLinkFlow (x : PathFlow Q orig dest) : OriginLinkFlow Q I :=
+@[expose] noncomputable def pathToOriginLinkFlow (x : PathFlow Q orig dest) : OriginLinkFlow Q I :=
   fun i ↦ TauCeti.totalArcFlow (TauCeti.pathFlowToArc (s := fun _ : J ↦ orig i) (t := dest) (x i))
 theorem pathToOriginLinkFlow_def (x : PathFlow Q orig dest) :
     pathToOriginLinkFlow x = fun i ↦ TauCeti.totalArcFlow
@@ -512,7 +517,7 @@ end LinkBased
 section DemandSimplexBasic
 variable {V : Type*} {Q : V → V → Type*} {I J : Type*} {orig : I → V} {dest : J → V}
 /-- All-or-nothing traffic assignment placing `demand i j` onto a single path `choice i j`. -/
-noncomputable def allOrNothingPathFlow (demand : I → J → ℝ)
+@[expose] noncomputable def allOrNothingPathFlow (demand : I → J → ℝ)
     (choice : ∀ i j, TauCeti.SimplePath Q (orig i) (dest j)) : PathFlow Q orig dest := by
   classical exact fun i j p ↦ if p = choice i j then demand i j else 0
 theorem allOrNothingPathFlow_def (demand : I → J → ℝ)
@@ -533,7 +538,7 @@ theorem allOrNothingPathFlow_of_ne (demand : I → J → ℝ)
 section FiniteGraphSimplex
 variable [Finite V] [∀ u v, Finite (Q u v)]
 /-- Demand-simplex constraint on path flows: nonnegativity and demand satisfaction. -/
-def IsDemandSimplexFlow (demand : I → J → ℝ) (x : PathFlow Q orig dest) : Prop :=
+@[expose] def IsDemandSimplexFlow (demand : I → J → ℝ) (x : PathFlow Q orig dest) : Prop :=
   (∀ i j p, 0 ≤ x i j p) ∧
     ∀ i j, ∑ p ∈ TauCeti.simplePathFinset Q (orig i) (dest j), x i j p = demand i j
 theorem isDemandSimplexFlow_def (demand : I → J → ℝ) (x : PathFlow Q orig dest) :
@@ -547,7 +552,7 @@ theorem IsDemandSimplexFlow.demand_nonneg {demand : I → J → ℝ} {x : PathFl
     (hx : IsDemandSimplexFlow demand x) (i : I) (j : J) : 0 ≤ demand i j :=
   (hx.2 i j).symm ▸ sum_nonneg fun p _ ↦ hx.1 i j p
 /-- The set of all path flows satisfying nonnegativity and demand equations. -/
-def demandSimplexFlows (demand : I → J → ℝ) : Set (PathFlow Q orig dest) :=
+@[expose] def demandSimplexFlows (demand : I → J → ℝ) : Set (PathFlow Q orig dest) :=
   {x | IsDemandSimplexFlow demand x}
 theorem demandSimplexFlows_def (demand : I → J → ℝ) :
     demandSimplexFlows (Q := Q) (orig := orig) (dest := dest) demand =
@@ -599,7 +604,7 @@ variable {V : Type*} {Q : V → V → Type*} {I J : Type*}
   [Fintype V] [∀ u v, Fintype (Q u v)] [Fintype I] [Fintype J]
   {orig : I → V} {dest : J → V}
 /-- Capacity-relaxed Lagrangian of the path-based MCMF linear program. -/
-noncomputable def capacityLagrangian (cap cost : TauCeti.Assignment Q ℝ)
+@[expose] noncomputable def capacityLagrangian (cap cost : TauCeti.Assignment Q ℝ)
     (x : PathFlow Q orig dest) (y : TauCeti.Assignment Q ℝ) : ℝ :=
   TauCeti.assignmentCost cost (edgeLoad x) + TauCeti.assignmentCost y (edgeLoad x - cap)
 theorem capacityLagrangian_def (cap cost : TauCeti.Assignment Q ℝ)
@@ -629,7 +634,7 @@ theorem capacityLagrangian_le_totalTravelCost {cap cost : TauCeti.Assignment Q �
     exact neg_nonpos.mpr (assignmentCost_nonneg hy fun u v e ↦ sub_nonneg.mpr (hcap u v e))
   linarith
 /-- Closed-form Lagrangian dual objective under penalized link travel costs `cost + y`. -/
-noncomputable def dualObjective (cap cost : TauCeti.Assignment Q ℝ) (demand : I → J → ℝ)
+@[expose] noncomputable def dualObjective (cap cost : TauCeti.Assignment Q ℝ) (demand : I → J → ℝ)
     (y : TauCeti.Assignment Q ℝ) : ℝ :=
   (∑ i : I, ∑ j : J, demand i j * TauCeti.shortestPathCost (cost + y) (orig i) (dest j)) -
     TauCeti.assignmentCost y cap
@@ -717,7 +722,7 @@ theorem dualObjective_supergradient_ineq {cap cost y y' : TauCeti.Assignment Q �
 
 /-- Saddle-point optimality for `capacityLagrangian` on `demandSimplexFlows demand × {y | 0 ≤ y}`.
 -/
-def IsCapacitySaddlePoint (cap cost : TauCeti.Assignment Q ℝ) (demand : I → J → ℝ)
+@[expose] def IsCapacitySaddlePoint (cap cost : TauCeti.Assignment Q ℝ) (demand : I → J → ℝ)
     (x : PathFlow Q orig dest) (y : TauCeti.Assignment Q ℝ) : Prop :=
   IsDemandSimplexFlow demand x ∧ 0 ≤ y ∧
     (∀ y' : TauCeti.Assignment Q ℝ, 0 ≤ y' →
@@ -1040,13 +1045,13 @@ end DualKktFinite
 section TimeExpandedIntegration
 variable {R I J : Type*} {T : ℕ}
 /-- Canonical embedding of origin centroids `I` into `TimeExpandedVertex R I J T`. -/
-def origTE : I → TimeExpandedVertex R I J T := TimeExpandedVertex.origin
+@[expose] def origTE : I → TimeExpandedVertex R I J T := TimeExpandedVertex.origin
 theorem origTE_def : (origTE : I → TimeExpandedVertex R I J T) = TimeExpandedVertex.origin := rfl
 @[simp, grind =] theorem origTE_apply (i : I) :
     (origTE i : TimeExpandedVertex R I J T) = .origin i := rfl
 /-- Canonical embedding of aimed-arrival destination pairs `J × Fin T` into
 `TimeExpandedVertex R I J T`. -/
-def destTE : J × Fin T → TimeExpandedVertex R I J T := fun jt ↦ .aimedDest jt.1 jt.2
+@[expose] def destTE : J × Fin T → TimeExpandedVertex R I J T := fun jt ↦ .aimedDest jt.1 jt.2
 theorem destTE_def :
     (destTE : J × Fin T → TimeExpandedVertex R I J T) = fun jt ↦ .aimedDest jt.1 jt.2 := rfl
 @[simp, grind =] theorem destTE_apply (jt : J × Fin T) :
@@ -1082,7 +1087,7 @@ theorem isFeasiblePathFlow_timeExpandedCap_iff_junctionCap
     {x : PathFlow (TimeExpandedHom N T) origTE destTE} :
     IsFeasiblePathFlow (timeExpandedCap N T M) demand x ↔
       (∀ i jt p, 0 ≤ x i jt p) ∧
-      (∀ ⦃u v : R⦄ ⦃t₁ t₂ : Fin T⦄ (h : N.junctionEdge u v)
+      (∀ ⦃u v : R⦄ ⦃t₁ t₂ : Fin T⦄ (h : (u, v) ∈ N.junctionEdge)
         (ht : t₂.val = t₁.val + N.junctionFreeTime u v h),
         edgeLoad x (TimeExpandedHom.junction h ht) ≤ N.junctionCap u v h) ∧
       (∀ i jt, ∑ p ∈ TauCeti.simplePathFinset (TimeExpandedHom N T) (origTE i) (destTE jt),
@@ -1100,6 +1105,110 @@ theorem isFeasiblePathFlow_timeExpandedCap_iff_junctionCap
     | originToReg _ | road _ _ | regToArrival _ | arrivalToAimed _ _ _ =>
       exact False.elim (he (by simp [U, isUncapacitatedTEHom]))
 
+/-- **Extended-capacity feasibility equivalence on the time-expanded network.** Whenever `M` is at
+least the total network demand, `IsFeasiblePathFlow (timeExpandedCap N T M) demand x` is
+equivalent to nonnegativity, demand satisfaction, and the `WithTop ℝ` capacity bounds
+`timeExpandedCapWithTop N T` (where non-junction links have infinite capacity `⊤`). -/
+theorem isFeasiblePathFlow_timeExpandedCap_iff_withTop
+    [Finite R] [Fintype I] [Fintype J] (N : SpatialNetwork R I J) (T : ℕ)
+    {M : ℝ} {demand : I → J × Fin T → ℝ} (hM : ∑ i : I, ∑ jt : J × Fin T, demand i jt ≤ M)
+    {x : PathFlow (TimeExpandedHom N T) origTE destTE} :
+    IsFeasiblePathFlow (timeExpandedCap N T M) demand x ↔
+      (∀ i jt p, 0 ≤ x i jt p) ∧
+      (∀ ⦃a b : TimeExpandedVertex R I J T⦄ (e : TimeExpandedHom N T a b),
+        (edgeLoad x e : WithTop ℝ) ≤ timeExpandedCapWithTop N T e) ∧
+      (∀ i jt, ∑ p ∈ TauCeti.simplePathFinset (TimeExpandedHom N T) (origTE i) (destTE jt),
+        x i jt p = demand i jt) := by
+  rw [isFeasiblePathFlow_timeExpandedCap_iff_junctionCap N T hM]
+  refine and_congr_right fun _ ↦ and_congr_left fun _ ↦
+    ⟨fun h a b e ↦ ?_, fun h u v t₁ t₂ hj ht ↦ ?_⟩
+  · cases e with
+    | junction hj ht => simpa [timeExpandedCapWithTop_junction] using h hj ht
+    | originToReg _ | road _ _ | regToArrival _ | arrivalToAimed _ _ _ => exact le_top
+  · simpa [timeExpandedCapWithTop_junction] using h (TimeExpandedHom.junction hj ht)
+
+/-- **Junction-only path availability on the time-expanded network.** Whenever `x` is nonnegative,
+meets `demand`, and `M` strictly exceeds the total network demand, a simple path `p` is available at
+`x` under `timeExpandedCap N T M` if and only if every junction link traversed by `p` has strictly
+positive residual capacity `edgeLoad x e < N.junctionCap u v h`. -/
+theorem isAvailablePath_timeExpandedCap_iff_junctionCap
+    [Finite R] [Fintype I] [Fintype J] (N : SpatialNetwork R I J) (T : ℕ)
+    {M : ℝ} {demand : I → J × Fin T → ℝ} (hM : ∑ i : I, ∑ jt : J × Fin T, demand i jt < M)
+    {x : PathFlow (TimeExpandedHom N T) origTE destTE}
+    (hnonneg : ∀ i jt p, 0 ≤ x i jt p)
+    (hdem : ∀ i jt, ∑ p ∈ TauCeti.simplePathFinset (TimeExpandedHom N T) (origTE i) (destTE jt),
+      x i jt p = demand i jt)
+    {i : I} {jt : J × Fin T}
+    (p : TauCeti.SimplePath (TimeExpandedHom N T) (origTE i) (destTE jt)) :
+    IsAvailablePath (timeExpandedCap N T M) x p ↔
+      ∀ ⦃u v : R⦄ ⦃t₁ t₂ : Fin T⦄ (h : (u, v) ∈ N.junctionEdge)
+        (ht : t₂.val = t₁.val + N.junctionFreeTime u v h),
+        (⟨TimeExpandedVertex.regular u t₁, TimeExpandedVertex.regular v t₂,
+            TimeExpandedHom.junction h ht⟩ :
+          Σ a b, TimeExpandedHom N T a b) ∈ p.1.arrows →
+          edgeLoad x (TimeExpandedHom.junction h ht) < N.junctionCap u v h := by
+  rw [isAvailablePath_iff_forall_lt]
+  refine ⟨fun h u v t₁ t₂ hj ht hmem ↦ ?_, fun h a b e hmem ↦ ?_⟩
+  · simpa [timeExpandedCap_junction] using h (TimeExpandedHom.junction hj ht) hmem
+  · cases e with
+    | junction hj ht => simpa [timeExpandedCap_junction] using h hj ht hmem
+    | originToReg _ | road _ _ | regToArrival _ | arrivalToAimed _ _ _ =>
+      exact (edgeLoad_le_totalDemand hnonneg hdem _).trans_lt (by simpa using hM)
+
+/-- **Extended-capacity path availability equivalence on the time-expanded network.** Whenever `x`
+is nonnegative, meets `demand`, and `M` strictly exceeds total demand, `IsAvailablePath` under
+`timeExpandedCap N T M` coincides with strict inequality under `timeExpandedCapWithTop N T`. -/
+theorem isAvailablePath_timeExpandedCap_iff_withTop
+    [Finite R] [Fintype I] [Fintype J] (N : SpatialNetwork R I J) (T : ℕ)
+    {M : ℝ} {demand : I → J × Fin T → ℝ} (hM : ∑ i : I, ∑ jt : J × Fin T, demand i jt < M)
+    {x : PathFlow (TimeExpandedHom N T) origTE destTE}
+    (hnonneg : ∀ i jt p, 0 ≤ x i jt p)
+    (hdem : ∀ i jt, ∑ p ∈ TauCeti.simplePathFinset (TimeExpandedHom N T) (origTE i) (destTE jt),
+      x i jt p = demand i jt)
+    {i : I} {jt : J × Fin T}
+    (p : TauCeti.SimplePath (TimeExpandedHom N T) (origTE i) (destTE jt)) :
+    IsAvailablePath (timeExpandedCap N T M) x p ↔
+      ∀ ⦃a b : TimeExpandedVertex R I J T⦄ (e : TimeExpandedHom N T a b),
+        (⟨a, b, e⟩ : Σ u v, TimeExpandedHom N T u v) ∈ p.1.arrows →
+          (edgeLoad x e : WithTop ℝ) < timeExpandedCapWithTop N T e := by
+  rw [isAvailablePath_timeExpandedCap_iff_junctionCap N T hM hnonneg hdem p]
+  refine ⟨fun h a b e hmem ↦ ?_, fun h u v t₁ t₂ hj ht hmem ↦ ?_⟩
+  · cases e with
+    | junction hj ht => simpa [timeExpandedCapWithTop_junction] using h hj ht hmem
+    | originToReg _ | road _ _ | regToArrival _ | arrivalToAimed _ _ _ =>
+      exact WithTop.coe_lt_top _
+  · simpa [timeExpandedCapWithTop_junction] using h (TimeExpandedHom.junction hj ht) hmem
+
+/-- **Extended-capacity user-equilibrium equivalence on the time-expanded network.** Whenever `M`
+strictly exceeds the total network demand, `IsEquilibriumPathFlow (timeExpandedCap N T M)` is
+equivalent to feasibility and complementarity with respect to the extended capacities
+`timeExpandedCapWithTop N T`. -/
+theorem isEquilibriumPathFlow_timeExpandedCap_iff_withTop
+    [Finite R] [Fintype I] [Fintype J] (N : SpatialNetwork R I J) (T : ℕ)
+    (arrivalCost : J → Fin T → Fin T → ℝ) {M : ℝ} {demand : I → J × Fin T → ℝ}
+    (hM : ∑ i : I, ∑ jt : J × Fin T, demand i jt < M)
+    {x : PathFlow (TimeExpandedHom N T) origTE destTE} :
+    IsEquilibriumPathFlow (timeExpandedCap N T M) (timeExpandedCost N T arrivalCost) demand x ↔
+      (∀ i jt p, 0 ≤ x i jt p) ∧
+      (∀ ⦃a b : TimeExpandedVertex R I J T⦄ (e : TimeExpandedHom N T a b),
+        (edgeLoad x e : WithTop ℝ) ≤ timeExpandedCapWithTop N T e) ∧
+      (∀ i jt, ∑ p ∈ TauCeti.simplePathFinset (TimeExpandedHom N T) (origTE i) (destTE jt),
+        x i jt p = demand i jt) ∧
+      ∀ (i : I) (jt : J × Fin T)
+        (p p' : TauCeti.SimplePath (TimeExpandedHom N T) (origTE i) (destTE jt)),
+        (∀ ⦃a b : TimeExpandedVertex R I J T⦄ (e : TimeExpandedHom N T a b),
+          (⟨a, b, e⟩ : Σ u v, TimeExpandedHom N T u v) ∈ p'.1.arrows →
+            (edgeLoad x e : WithTop ℝ) < timeExpandedCapWithTop N T e) →
+        0 ≤ (pathCost (timeExpandedCost N T arrivalCost) p' -
+          pathCost (timeExpandedCost N T arrivalCost) p) * x i jt p := by
+  rw [isEquilibriumPathFlow_iff, isFeasiblePathFlow_timeExpandedCap_iff_withTop N T hM.le]
+  refine ⟨fun ⟨⟨hnn, hcap, hdem⟩, hcomp⟩ ↦ ⟨hnn, hcap, hdem, fun i jt p p' hp' ↦ ?_⟩,
+    fun ⟨hnn, hcap, hdem, hcomp⟩ ↦ ⟨⟨hnn, hcap, hdem⟩, fun i jt p p' hp' ↦ ?_⟩⟩
+  · exact hcomp i jt p p'
+      ((isAvailablePath_timeExpandedCap_iff_withTop N T hM hnn hdem p').mpr hp')
+  · exact hcomp i jt p p'
+      ((isAvailablePath_timeExpandedCap_iff_withTop N T hM hnn hdem p').mp hp')
+
 section IntegrationTheorems
 variable [Fintype R] [Fintype I] [Fintype J]
 /-- **Cycle-free link-to-path decomposition on a strictly layered time-expanded network.** -/
@@ -1113,7 +1222,7 @@ theorem exists_feasiblePathFlow_eq_of_isFeasibleLinkFlow_timeExpanded (N : Spati
       totalTravelCost (timeExpandedCost N T arrivalCost) x =
         linkTravelCost (timeExpandedCost N T arrivalCost) f :=
   exists_feasiblePathFlow_eq_of_isFeasibleLinkFlow_of_isAcyclic injective_destTE origTE_ne_destTE
-    hdem (fun i ↦ isAcyclic_assignment_timeExpandedHom hroad hjunc (f i)) hf
+    hdem (fun i ↦ isAcyclic_assignment_timeExpandedHom (N := N) hroad hjunc (f i)) hf
 
 /-- **End-to-end dynamic traffic equilibrium, link-based MCMF, and strong Lagrangian duality on a
 time-expanded transportation network.** -/
@@ -1155,53 +1264,79 @@ theorem timeExpanded_equilibrium_lp_duality (N : SpatialNetwork R I J) (T : ℕ)
 end IntegrationTheorems
 
 section BottleneckWitness
-private abbrev bnNet : SpatialNetwork (Fin 3) Unit Unit :=
-  bottleneckSpatialNetwork (1 : ℝ) zero_le_one
+/-- Concrete multi-OD bottleneck spatial network on three regular nodes (`Fin 3`), two origin
+centroids (`Fin 2`), and two destination centroids (`Fin 2`), sharing a point-queue road `0 → 1`
+(free-flow time `1`) and capacitated bottleneck junction `1 → 2` (free-flow time `1`,
+capacity `1`). -/
+@[expose] def multiODBottleneckNetwork : SpatialNetwork (Fin 3) (Fin 2) (Fin 2) where
+  roadEdge := {p | p.1 = 0 ∧ p.2 = 1}
+  junctionEdge := {p | p.1 = 1 ∧ p.2 = 2}
+  disjoint_edges u v h := by rcases h with ⟨⟨rfl, _⟩, ⟨h1, _⟩⟩; cases h1
+  originConn := {p | p.2 = 0}
+  destConn := {p | p.1 = 2}
+  roadFreeTime _ _ _ := 1
+  junctionFreeTime _ _ _ := 1
+  originFreeTime _ _ _ := 0
+  destFreeTime _ _ _ := 0
+  junctionCap _ _ _ := 1
+  junctionCap_nonneg _ _ _ := zero_le_one
 
-private def bnAimedWalk (jt : Unit × Fin 5) :
-    TauCeti.ArrowWalk (TimeExpandedHom bnNet 5) (.origin ()) (.aimedDest jt.1 jt.2) :=
-  (((((TauCeti.ArrowWalk.nil (TimeExpandedVertex.origin ())).cons
-      (TimeExpandedHom.originToReg (N := bnNet) (T := 5) (t := ⟨1, by omega⟩)
-        (bottleneckSpatialNetwork_originConn (1 : ℝ) zero_le_one))).cons
-      (TimeExpandedHom.road (N := bnNet) (T := 5) (t₁ := ⟨1, by omega⟩) (t₂ := ⟨2, by omega⟩)
-        (bottleneckSpatialNetwork_roadEdge (1 : ℝ) zero_le_one) (Nat.le_refl 2))).cons
-      (TimeExpandedHom.junction (N := bnNet) (T := 5) (t₁ := ⟨2, by omega⟩) (t₂ := ⟨3, by omega⟩)
-        (bottleneckSpatialNetwork_junctionEdge (1 : ℝ) zero_le_one) rfl)).cons
-      (TimeExpandedHom.regToArrival (N := bnNet) (T := 5) (t₁ := ⟨3, by omega⟩)
-        (t₂ := ⟨3, by omega⟩) (bottleneckSpatialNetwork_destConn (1 : ℝ) zero_le_one) rfl)).cons
+private def bnAimedWalk (i : Fin 2) (jt : Fin 2 × Fin 5) :
+    TauCeti.ArrowWalk (TimeExpandedHom multiODBottleneckNetwork 5)
+      (.origin i) (.aimedDest jt.1 jt.2) :=
+  (((((TauCeti.ArrowWalk.nil (TimeExpandedVertex.origin i)).cons
+      (TimeExpandedHom.originToReg (N := multiODBottleneckNetwork) (T := 5)
+        (t := ⟨1, by omega⟩) (show (i, (0 : Fin 3)) ∈ multiODBottleneckNetwork.originConn
+          from rfl))).cons
+      (TimeExpandedHom.road (N := multiODBottleneckNetwork) (T := 5)
+        (t₁ := ⟨1, by omega⟩) (t₂ := ⟨2, by omega⟩) ⟨rfl, rfl⟩ (Nat.le_refl 2))).cons
+      (TimeExpandedHom.junction (N := multiODBottleneckNetwork) (T := 5)
+        (t₁ := ⟨2, by omega⟩) (t₂ := ⟨3, by omega⟩) ⟨rfl, rfl⟩ rfl)).cons
+      (TimeExpandedHom.regToArrival (N := multiODBottleneckNetwork) (T := 5)
+        (t₁ := ⟨3, by omega⟩) (t₂ := ⟨3, by omega⟩)
+        (show ((2 : Fin 3), jt.1) ∈ multiODBottleneckNetwork.destConn from rfl) rfl)).cons
       (TimeExpandedHom.arrivalToAimed jt.1 ⟨3, by omega⟩ jt.2)
 
-private def bnAimedPath (jt : Unit × Fin 5) :
-    TauCeti.SimplePath (TimeExpandedHom bnNet 5) (origTE ()) (destTE jt) :=
-  ⟨bnAimedWalk jt, isPath_of_arrowWalk_timeExpandedHom (fun _ _ _ ↦ le_rfl) (fun _ _ _ ↦ le_rfl) _⟩
+private def bnAimedPath (i : Fin 2) (jt : Fin 2 × Fin 5) :
+    TauCeti.SimplePath (TimeExpandedHom multiODBottleneckNetwork 5) (origTE i) (destTE jt) :=
+  ⟨bnAimedWalk i jt,
+    isPath_of_arrowWalk_timeExpandedHom (fun _ _ _ ↦ le_rfl) (fun _ _ _ ↦ le_rfl) _⟩
 
-private lemma walkCost_bnAimedWalk (arrivalCost : Unit → Fin 5 → Fin 5 → ℝ) (jt : Unit × Fin 5) :
-    TauCeti.walkCost (timeExpandedCost bnNet 5 arrivalCost) (bnAimedWalk jt) =
+private lemma walkCost_bnAimedWalk (arrivalCost : Fin 2 → Fin 5 → Fin 5 → ℝ)
+    (i : Fin 2) (jt : Fin 2 × Fin 5) :
+    TauCeti.walkCost (timeExpandedCost multiODBottleneckNetwork 5 arrivalCost)
+      (bnAimedWalk i jt) =
       2 + arrivalCost jt.1 ⟨3, by omega⟩ jt.2 := by
-  have h := walkCost_origin_to_aimedDest (N := bnNet) (T := 5) arrivalCost
-    (i := ()) (j := jt.1) (t_aim := jt.2)
-    (bottleneckSpatialNetwork_originConn (1 : ℝ) zero_le_one)
-    (bottleneckSpatialNetwork_destConn (1 : ℝ) zero_le_one)
-    (show (⟨3, by omega⟩ : Fin 5).val = (⟨3, by omega⟩ : Fin 5).val + bnNet.destFreeTime 2 jt.1 _
-      by rfl)
+  have h := walkCost_origin_to_aimedDest (N := multiODBottleneckNetwork) (T := 5) arrivalCost
+    (i := i) (j := jt.1) (t_aim := jt.2)
+    (show (i, (0 : Fin 3)) ∈ multiODBottleneckNetwork.originConn from rfl)
+    (show ((2 : Fin 3), jt.1) ∈ multiODBottleneckNetwork.destConn from rfl)
+    (show (⟨3, by omega⟩ : Fin 5).val = (⟨3, by omega⟩ : Fin 5).val +
+      multiODBottleneckNetwork.destFreeTime 2 jt.1 _ by rfl)
     (((TauCeti.ArrowWalk.nil (.regular 0 ⟨1, by omega⟩)).cons
-      (TimeExpandedHom.road (N := bnNet) (T := 5) (t₁ := ⟨1, by omega⟩) (t₂ := ⟨2, by omega⟩)
-        (bottleneckSpatialNetwork_roadEdge (1 : ℝ) zero_le_one) (Nat.le_refl 2))).cons
-      (TimeExpandedHom.junction (N := bnNet) (T := 5) (t₁ := ⟨2, by omega⟩) (t₂ := ⟨3, by omega⟩)
-        (bottleneckSpatialNetwork_junctionEdge (1 : ℝ) zero_le_one) rfl))
-  rw [bottleneckSpatialNetwork_originFreeTime, Nat.cast_zero, zero_add] at h
+      (TimeExpandedHom.road (N := multiODBottleneckNetwork) (T := 5)
+        (t₁ := ⟨1, by omega⟩) (t₂ := ⟨2, by omega⟩) ⟨rfl, rfl⟩ (Nat.le_refl 2))).cons
+      (TimeExpandedHom.junction (N := multiODBottleneckNetwork) (T := 5)
+        (t₁ := ⟨2, by omega⟩) (t₂ := ⟨3, by omega⟩) ⟨rfl, rfl⟩ rfl))
+  have h0 : multiODBottleneckNetwork.originFreeTime i 0
+      (show (i, (0 : Fin 3)) ∈ multiODBottleneckNetwork.originConn from rfl) = 0 := rfl
+  rw [h0, Nat.cast_zero, zero_add] at h
   exact h.trans (by norm_num)
 
-/-- **Concrete multi-period dynamic bottleneck witness.** On `bottleneckSpatialNetwork` with
-bottleneck capacity `1`, horizon `T = 5`, schedule-delay cost `arrivalPenalty 2 (1/2)`, and
-multi-aimed demands targeting `t = 3` and `t = 4`, the end-to-end pipeline is jointly inhabited
-with strictly positive optimal travel cost bounded above by `7 / 4`. -/
+/-- **Concrete multi-period, multi-OD dynamic bottleneck witness.** On `multiODBottleneckNetwork`
+with two origins, two destinations, bottleneck capacity `1`, horizon `T = 5`, schedule-delay cost
+`arrivalPenalty 2 (1/2)`, and multi-OD aimed demands `(0, 0, t = 3)` and `(1, 1, t = 4)`, the
+end-to-end pipeline is jointly inhabited with strictly positive optimal travel cost bounded above
+by `7 / 4`. -/
 theorem bottleneck_timeExpanded_pipeline_witness :
-    let N := bottleneckSpatialNetwork (1 : ℝ) zero_le_one
-    let arrivalCost : Unit → Fin 5 → Fin 5 → ℝ :=
-      fun _ t' t ↦ arrivalPenalty 2 (1 / 2) (t.val : ℝ) (t'.val : ℝ)
-    let demand : Unit → Unit × Fin 5 → ℝ := fun _ jt ↦
-      if jt.2 = ⟨3, by omega⟩ then 1 / 2 else if jt.2 = ⟨4, by omega⟩ then 1 / 4 else 0
+    let N := multiODBottleneckNetwork
+    let arrivalCost : Fin 2 → Fin 5 → Fin 5 → ℝ :=
+      fun _ t' t ↦ 2 * max 0 ((t'.val : ℝ) - (t.val : ℝ)) +
+        (1 / 2) * max 0 ((t.val : ℝ) - (t'.val : ℝ))
+    let demand : Fin 2 → Fin 2 × Fin 5 → ℝ := fun i jt ↦
+      if i = 0 ∧ jt.1 = 0 ∧ jt.2 = ⟨3, by omega⟩ then 1 / 2
+      else if i = 1 ∧ jt.1 = 1 ∧ jt.2 = ⟨4, by omega⟩ then 1 / 4
+      else 0
     ∃ (x : PathFlow (TimeExpandedHom N 5) origTE destTE)
       (y : TauCeti.Assignment (TimeExpandedHom N 5) ℝ),
       IsEquilibriumPathFlow (timeExpandedCap N 5 1)
@@ -1218,79 +1353,91 @@ theorem bottleneck_timeExpanded_pipeline_witness :
       0 < totalTravelCost (timeExpandedCost N 5 arrivalCost) x ∧
       totalTravelCost (timeExpandedCost N 5 arrivalCost) x ≤ 7 / 4 := by
   intro N arrivalCost demand
-  let x₀ : PathFlow (TimeExpandedHom bnNet 5) origTE destTE :=
-    allOrNothingPathFlow demand fun _ jt ↦ bnAimedPath jt
-  have hdem_nn : ∀ i jt, 0 ≤ demand i jt := fun _ jt ↦ by
+  let x₀ : PathFlow (TimeExpandedHom N 5) origTE destTE :=
+    allOrNothingPathFlow demand bnAimedPath
+  have hdem_nn : ∀ i jt, 0 ≤ demand i jt := fun _ _ ↦ by
     dsimp [demand]; split_ifs <;> norm_num
-  have htot_dem : ∑ i : Unit, ∑ jt : Unit × Fin 5, demand i jt = 3 / 4 := by
-    rw [Fintype.sum_unique, Fintype.sum_prod_type, Fintype.sum_unique]
-    simp [Fin.sum_univ_five, demand]; norm_num
-  have hsim₀ := isDemandSimplexFlow_allOrNothingPathFlow hdem_nn fun _ jt ↦ bnAimedPath jt
-  have hfeas₀ : IsFeasiblePathFlow (timeExpandedCap bnNet 5 1) demand x₀ :=
+  have htot_dem : ∑ i : Fin 2, ∑ jt : Fin 2 × Fin 5, demand i jt = 3 / 4 := by
+    simp only [Fin.sum_univ_two, Fintype.sum_prod_type, Fin.sum_univ_five, demand]
+    norm_num
+  have hsim₀ := isDemandSimplexFlow_allOrNothingPathFlow hdem_nn bnAimedPath
+  have hfeas₀ : IsFeasiblePathFlow (timeExpandedCap N 5 1) demand x₀ :=
     ⟨hsim₀.1, fun a b e ↦ (edgeLoad_le_totalDemand hsim₀.1 hsim₀.2 e).trans
-      (by rw [htot_dem]; cases e <;> simp <;> norm_num), hsim₀.2⟩
-  have harr : ∀ j t' t, 0 ≤ arrivalCost j t' t := fun _ _ _ ↦
-    arrivalPenalty_nonneg (by norm_num) (by norm_num)
+      (by
+        rw [htot_dem]
+        cases e with
+        | junction _ _ =>
+          rw [timeExpandedCap_junction]; dsimp [N, multiODBottleneckNetwork]; norm_num
+        | originToReg _ => rw [timeExpandedCap_originToReg]; norm_num
+        | road _ _ => rw [timeExpandedCap_road]; norm_num
+        | regToArrival _ _ => rw [timeExpandedCap_regToArrival]; norm_num
+        | arrivalToAimed _ _ _ => rw [timeExpandedCap_arrivalToAimed]; norm_num),
+      hsim₀.2⟩
+  have harr : ∀ j t' t, 0 ≤ arrivalCost j t' t := fun _ _ _ ↦ by
+    simpa only [arrivalPenalty_def] using
+      arrivalPenalty_nonneg (α := (2 : ℝ)) (β := (1 / 2 : ℝ)) (by norm_num) (by norm_num)
   obtain ⟨x, y, hx_eq, hx_vi, hx_lp, hx_link, hsad, -, hdual_eq, -, -, -⟩ :=
-    timeExpanded_equilibrium_lp_duality bnNet 5 harr 1 ⟨x₀, hfeas₀⟩
-  have hcost_path : ∀ jt : Unit × Fin 5,
-      pathCost (timeExpandedCost bnNet 5 arrivalCost) (bnAimedPath jt) =
-        2 + arrivalCost () ⟨3, by omega⟩ jt.2 := fun jt ↦ by
-    rw [pathCost_def]; exact walkCost_bnAimedWalk arrivalCost jt
-  have hcost_x₀ : totalTravelCost (timeExpandedCost bnNet 5 arrivalCost) x₀ = 13 / 8 := by
-    dsimp [x₀]; rw [totalTravelCost_allOrNothingPathFlow, Fintype.sum_unique,
-      Fintype.sum_prod_type, Fintype.sum_unique]
-    simp only [hcost_path, Fin.sum_univ_five, demand, arrivalCost]
-    norm_num [arrivalPenalty_def]
-  have hpath_ge : ∀ p : TauCeti.SimplePath (TimeExpandedHom bnNet 5)
-      (origTE ()) (destTE ((), ⟨3, by omega⟩)),
-      1 ≤ pathCost (timeExpandedCost bnNet 5 arrivalCost) p := fun p ↦ by
+    timeExpanded_equilibrium_lp_duality N 5 harr 1 ⟨x₀, hfeas₀⟩
+  have hcost_path : ∀ (i : Fin 2) (jt : Fin 2 × Fin 5),
+      pathCost (timeExpandedCost N 5 arrivalCost) (bnAimedPath i jt) =
+        2 + arrivalCost jt.1 ⟨3, by omega⟩ jt.2 := fun i jt ↦ by
+    rw [pathCost_def]; exact walkCost_bnAimedWalk arrivalCost i jt
+  have hcost_x₀ : totalTravelCost (timeExpandedCost N 5 arrivalCost) x₀ = 13 / 8 := by
+    dsimp [x₀]; rw [totalTravelCost_allOrNothingPathFlow, Fin.sum_univ_two]
+    simp only [Fintype.sum_prod_type, Fin.sum_univ_two, Fin.sum_univ_five, hcost_path,
+      demand, arrivalCost]
+    norm_num
+  have hpath_ge : ∀ p : TauCeti.SimplePath (TimeExpandedHom N 5)
+      (origTE (0 : Fin 2)) (destTE ((0 : Fin 2), ⟨3, by omega⟩)),
+      1 ≤ pathCost (timeExpandedCost N 5 arrivalCost) p := fun p ↦ by
     rw [pathCost_def]
     obtain ⟨v₀', v_end, t_dep', t_end, t_arr', h₀', h_dest, ht_dest, r, hp⟩ :=
-      exists_decomp_origin_to_aimedDest (N := bnNet) (T := 5)
-        (i := ()) (j := ()) (t_aim := ⟨3, by omega⟩) p.1
-    rw [(congrArg (TauCeti.walkCost (timeExpandedCost bnNet 5 arrivalCost)) hp).trans
+      exists_decomp_origin_to_aimedDest (N := N) (T := 5)
+        (i := (0 : Fin 2)) (j := (0 : Fin 2)) (t_aim := ⟨3, by omega⟩) p.1
+    rw [(congrArg (TauCeti.walkCost (timeExpandedCost N 5 arrivalCost)) hp).trans
       (walkCost_origin_to_aimedDest arrivalCost h₀' h_dest ht_dest r)]
     have hv0 : v₀' = 0 := h₀'; have hvend : v_end = 2 := h_dest; subst hv0; subst hvend
     have hr_ne : r.length ≠ 0 := fun h0 ↦ by
       have hveq : (TimeExpandedVertex.regular (0 : Fin 3) t_dep' :
-          TimeExpandedVertex (Fin 3) Unit Unit 5) = .regular 2 t_end :=
-        @Quiver.Path.eq_of_length_zero _ ⟨TimeExpandedHom bnNet 5⟩ _ _ r h0
+          TimeExpandedVertex (Fin 3) (Fin 2) (Fin 2) 5) = .regular 2 t_end :=
+        @Quiver.Path.eq_of_length_zero _ ⟨TimeExpandedHom N 5⟩ _ _ r h0
       injection hveq with h02; cases h02
     have hrank := vertexRank_lt_of_arrowWalk_of_length_pos (fun _ _ _ ↦ le_rfl)
       (fun _ _ _ ↦ le_rfl) r (Nat.pos_of_ne_zero hr_ne)
     simp only [vertexRank_regular] at hrank
     have hnat : t_dep'.val + 1 ≤ t_arr'.val := by
-      have : bnNet.destFreeTime 2 () h_dest = 0 := rfl; omega
+      have : N.destFreeTime 2 0 h_dest = 0 := rfl; omega
     have hcast : ((t_dep'.val + 1 : ℕ) : ℝ) ≤ (t_arr'.val : ℝ) := Nat.cast_le.mpr hnat
     push_cast at hcast
-    linarith [harr () t_arr' ⟨3, by omega⟩, (Nat.cast_nonneg (bnNet.originFreeTime () 0 h₀') :
-      (0 : ℝ) ≤ (bnNet.originFreeTime () 0 h₀' : ℝ))]
-  have hsum_ge : (1 / 2 : ℝ) ≤ ∑ p ∈ TauCeti.simplePathFinset (TimeExpandedHom bnNet 5)
-      (origTE ()) (destTE ((), ⟨3, by omega⟩)),
-      x () ((), ⟨3, by omega⟩) p * pathCost (timeExpandedCost bnNet 5 arrivalCost) p := by
-    calc (1 / 2 : ℝ) = ∑ p ∈ TauCeti.simplePathFinset (TimeExpandedHom bnNet 5)
-            (origTE ()) (destTE ((), ⟨3, by omega⟩)), x () ((), ⟨3, by omega⟩) p * 1 := by
+    linarith [harr 0 t_arr' ⟨3, by omega⟩, (Nat.cast_nonneg (N.originFreeTime 0 0 h₀') :
+      (0 : ℝ) ≤ (N.originFreeTime 0 0 h₀' : ℝ))]
+  have hdem0 : demand 0 ((0 : Fin 2), ⟨3, by omega⟩) = 1 / 2 := by simp [demand]
+  have hsum_ge : (1 / 2 : ℝ) ≤ ∑ p ∈ TauCeti.simplePathFinset (TimeExpandedHom N 5)
+      (origTE (0 : Fin 2)) (destTE ((0 : Fin 2), ⟨3, by omega⟩)),
+      x 0 ((0 : Fin 2), ⟨3, by omega⟩) p * pathCost (timeExpandedCost N 5 arrivalCost) p := by
+    calc (1 / 2 : ℝ) = ∑ p ∈ TauCeti.simplePathFinset (TimeExpandedHom N 5)
+            (origTE (0 : Fin 2)) (destTE ((0 : Fin 2), ⟨3, by omega⟩)),
+            x 0 ((0 : Fin 2), ⟨3, by omega⟩) p * 1 := by
           simp only [mul_one]
-          simpa [demand] using (hx_lp.1.sum_eq_demand () ((), ⟨3, by omega⟩)).symm
+          exact ((hx_lp.1.sum_eq_demand 0 ((0 : Fin 2), ⟨3, by omega⟩)).trans hdem0).symm
       _ ≤ _ := sum_le_sum fun p _ ↦
-          mul_le_mul_of_nonneg_left (hpath_ge p) (hx_lp.1.nonneg () _ p)
-  have htot_ge : (∑ p ∈ TauCeti.simplePathFinset (TimeExpandedHom bnNet 5)
-      (origTE ()) (destTE ((), ⟨3, by omega⟩)),
-      x () ((), ⟨3, by omega⟩) p * pathCost (timeExpandedCost bnNet 5 arrivalCost) p) ≤
-      totalTravelCost (timeExpandedCost bnNet 5 arrivalCost) x := by
+          mul_le_mul_of_nonneg_left (hpath_ge p) (hx_lp.1.nonneg 0 _ p)
+  have htot_ge : (∑ p ∈ TauCeti.simplePathFinset (TimeExpandedHom N 5)
+      (origTE (0 : Fin 2)) (destTE ((0 : Fin 2), ⟨3, by omega⟩)),
+      x 0 ((0 : Fin 2), ⟨3, by omega⟩) p * pathCost (timeExpandedCost N 5 arrivalCost) p) ≤
+      totalTravelCost (timeExpandedCost N 5 arrivalCost) x := by
     rw [totalTravelCost_def]
-    refine (single_le_sum (f := fun jt : Unit × Fin 5 ↦
-        ∑ p ∈ TauCeti.simplePathFinset (TimeExpandedHom bnNet 5) (origTE ()) (destTE jt),
-          x () jt p * pathCost (timeExpandedCost bnNet 5 arrivalCost) p)
-      (fun jt _ ↦ sum_nonneg fun p _ ↦ mul_nonneg (hx_lp.1.nonneg () jt p)
-        (pathCost_nonneg (timeExpandedCost_nonneg bnNet 5 harr) p))
-      (mem_univ ((), ⟨3, by omega⟩))).trans ?_
-    exact single_le_sum (f := fun i : Unit ↦ ∑ jt : Unit × Fin 5,
-        ∑ p ∈ TauCeti.simplePathFinset (TimeExpandedHom bnNet 5) (origTE i) (destTE jt),
-          x i jt p * pathCost (timeExpandedCost bnNet 5 arrivalCost) p)
+    refine (single_le_sum (f := fun jt : Fin 2 × Fin 5 ↦
+        ∑ p ∈ TauCeti.simplePathFinset (TimeExpandedHom N 5) (origTE (0 : Fin 2)) (destTE jt),
+          x 0 jt p * pathCost (timeExpandedCost N 5 arrivalCost) p)
+      (fun jt _ ↦ sum_nonneg fun p _ ↦ mul_nonneg (hx_lp.1.nonneg 0 jt p)
+        (pathCost_nonneg (timeExpandedCost_nonneg N 5 harr) p))
+      (mem_univ ((0 : Fin 2), ⟨3, by omega⟩))).trans ?_
+    exact single_le_sum (f := fun i : Fin 2 ↦ ∑ jt : Fin 2 × Fin 5,
+        ∑ p ∈ TauCeti.simplePathFinset (TimeExpandedHom N 5) (origTE i) (destTE jt),
+          x i jt p * pathCost (timeExpandedCost N 5 arrivalCost) p)
       (fun i _ ↦ sum_nonneg fun jt _ ↦ sum_nonneg fun p _ ↦ mul_nonneg (hx_lp.1.nonneg i jt p)
-        (pathCost_nonneg (timeExpandedCost_nonneg bnNet 5 harr) p)) (mem_univ ())
+        (pathCost_nonneg (timeExpandedCost_nonneg N 5 harr) p)) (mem_univ (0 : Fin 2))
   have hle_opt := (hx_lp.2 x₀ hfeas₀).trans_eq hcost_x₀
   exact ⟨x, y, hx_eq, hx_vi, hx_lp, hx_link, hsad, hdual_eq, by linarith, by linarith⟩
 end BottleneckWitness

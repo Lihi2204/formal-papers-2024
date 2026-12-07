@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yumeng Zhang, Xiaodan Shao, Hongyu Li,
    Bruno Clerckx, Rui Zhang, "Full-Space Wireless Sensing Enabled by Multi-Sector Intelligent
-   Surfaces", arXiv:2406.15945 (v1), https://arxiv.org/abs/2406.15945. Original paper copyright
+   Surfaces", arXiv:2406.15945 (v2), https://arxiv.org/abs/2406.15945. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -63,7 +63,7 @@ counterexamples (`rateSqL4DirEq39a_ne_paperEq39b_counterexample`,
 
 ## Formalization Notes
 
-* In Appendix A.5 `\label{eq_app_rate_L4N_scaling}` (arXiv:2406.15945v1, lines 815–822) and
+* In Appendix A.5 `\label{eq_app_rate_L4N_scaling}` (arXiv:2406.15945v2, lines 815–822) and
   Table I `\label{tab2}` (line 486), line 817 (`rateSqL4DirEq39a`) evaluates identically to
   $\frac{\cos^2(2\theta) + 1}{128} \pi^2 N^3 = \frac{3 + \cos(4\theta)}{256} \pi^2 N^3$
   (`rateSqL4DirRepaired`), whereas line 821 writes $\frac{3 - \cos(4\theta)}{128} \pi^2 N^3$

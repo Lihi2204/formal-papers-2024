@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Charlene Kalle, Fanni Sélley, Jörg
+   Adapted (AI-generated Lean 4 formalization) from: Charlene Kalle, Fanni M. Sélley, Jörg M.
    Thuswaldner, "A finiteness condition for complex continued fraction algorithms",
-   arXiv:2406.18689, https://arxiv.org/abs/2406.18689, DOI: https://doi.org/10.1090/proc/17380.
+   arXiv:2406.18689v2, https://arxiv.org/abs/2406.18689, DOI: https://doi.org/10.1090/proc/17380.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,25 +11,27 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2406_18689.RadiusBound
+public import Papers.arxiv_2406_18689.BoundaryRecurrence
+
+import Papers.arxiv_2406_18689.RadiusBound
 
 /-!
 # Uniform Coefficient Bounds and Main Finiteness Theorem
 
-Formalization of the proof of Theorem 1.1 of C. Kalle, F. M. Sélley, and
+Formalization of the proof of Theorem 3.1 of C. Kalle, F. M. Sélley, and
 J. M. Thuswaldner, *A finiteness condition for complex continued fraction algorithms*
-(`arXiv:2406.18689`):
+(`arXiv:2406.18689v2`):
 
 1. **Uniform coefficient bounds across $\mathcal{D} \cap \mathbb{Q}^2$**:
    `exists_orbitCoeff_bound_of_rat_mem_admissibleSet`, bounding $|A_{n-1}|$, $|A_n|$, and
    $\|B_n\|$ uniformly across every valid orbit chain $(G_0, \dots, G_N)$ for
    $\boldsymbol{\alpha} = (p/q, r/s) \in \mathcal{D} \cap \mathbb{Q}^2$, covering both the
-   strictly admissible interior $\mathcal{D}^\circ$ (via Lemma `\label{l:rho}`) and the
+   strictly admissible interior $\mathcal{D}^\circ$ (via Lemma 4.4) and the
    unit-circle tangency boundary $\mathcal{D} \setminus \mathcal{D}^\circ$ (via rational grid
    separation and Corner Exclusion).
 2. **Finiteness of the boundary generalized-circle cover**:
    `exists_finset_genCircle_cover_orbitFrontier`.
-3. **Theorem 1.1**:
+3. **Theorem 3.1**:
    `exists_isFinitePartition_of_rat_mem_admissibleSet` and
    `satisfiesFiniteRangeCondition_of_rat_mem_admissibleSet`.
 
@@ -42,16 +44,16 @@ J. M. Thuswaldner, *A finiteness condition for complex continued fraction algori
 
 ## Source correspondence
 
-- `alphahurwitz_markov.tex`, Section 1 & Section 5:
-  - Theorem `\label{t:mp}`: `exists_isFinitePartition_of_rat_mem_admissibleSet`,
+- `alphahurwitz_markov_arxiv_20241210.tex` (`arXiv:2406.18689v2`), Section 3 & Section 4:
+  - Theorem 3.1: `exists_isFinitePartition_of_rat_mem_admissibleSet`,
     `satisfiesFiniteRangeCondition_of_rat_mem_admissibleSet`.
 
 ## Formalization Notes
 
-None in this module (see `README.md#formalization-notes` for `\label{lem:D}`).
+None in this module (see `README.md#formalization-notes` for Lemma 3.1 and Section 4).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_18689
 
@@ -1213,7 +1215,7 @@ theorem exists_finset_genCircle_cover_orbitFrontier {p q r s : ℕ} (hq : q ≠ 
     rw [hBeq]
     exact orbitSetSeq_subset_genCircleM A₀ B₀ zs (N - 1) hwG
 
-/-- **Main Theorem (`\label{t:mp}`, part 1)**: for every $p, q, r, s \in \mathbb{N}$ ($q, s \neq 0$)
+/-- **Main Theorem (Theorem 3.1, part 1)**: for every $p, q, r, s \in \mathbb{N}$ ($q, s \neq 0$)
 with $\boldsymbol{\alpha} = (p/q, r/s) \in \mathcal{D}$, the map $T_{\boldsymbol{\alpha}}$ admits a
 finite partition. -/
 theorem exists_isFinitePartition_of_rat_mem_admissibleSet {p q r s : ℕ} (hq : q ≠ 0) (hs : s ≠ 0)
@@ -1223,7 +1225,7 @@ theorem exists_isFinitePartition_of_rat_mem_admissibleSet {p q r s : ℕ} (hq : 
   obtain ⟨ℱ, hℱ, hsub⟩ := exists_finset_genCircle_cover_orbitFrontier hq hs hα
   exact exists_isFinitePartition_of_orbit_subset hℱ hsub
 
-/-- **Main Theorem (`\label{t:mp}`, part 2)**: for every $p, q, r, s \in \mathbb{N}$ ($q, s \neq 0$)
+/-- **Main Theorem (Theorem 3.1, part 2)**: for every $p, q, r, s \in \mathbb{N}$ ($q, s \neq 0$)
 with $\boldsymbol{\alpha} = (p/q, r/s) \in \mathcal{D}$, the $(p/q, r/s)$-Hurwitz algorithm
 satisfies the finite range condition. -/
 theorem satisfiesFiniteRangeCondition_of_rat_mem_admissibleSet {p q r s : ℕ}

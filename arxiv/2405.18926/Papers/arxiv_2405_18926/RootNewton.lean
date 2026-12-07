@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Slavomír Hanzely, Farshed Abdukhakimov,
    Martin Takáč, "Newton Method Revisited: Global Convergence Rates up to $\mathcal
    {O}\left(k^{-3} \right)$ for Stepsize Schedules and Linesearch Procedures", arXiv:2405.18926
-   (v1), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.18926. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 Damped-Newton inner-product lower bounds under second- and third-order local-norm Hölder
 continuity, the unified one-step decrease theorem for `q = p + ν ∈ [2, 4]`, the Root Newton (`RN`)
 stepsize schedule, and local gradient decrease under Hessian Hölder continuity
-(`UN.tex`, `arXiv:2405.18926v1`).
+(`UN.tex`, `arXiv:2405.18926v2`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ stepsize schedule, and local gradient decrease under Hessian Hölder continuity
 
 ## Source correspondence
 
-- `UN.tex` (`arXiv:2405.18926v1`):
+- `UN.tex` (`arXiv:2405.18926v2`):
   - Section 3.2 (`\label{eq:preholder}`, lines 387–429, proofs lines 1543–1643):
     `HasPosDefHessian.dampedNewton_decrease_ge_div_two_theta`,
     `IsLocalHessianHolder.inner_newtonDir_ge`,
@@ -83,14 +83,14 @@ stepsize schedule, and local gradient decrease under Hessian Hölder continuity
 ## Formalization notes
 
 - **Omitted factor `1 / 2` in the first display of `\label{col:holder_three}` (`UN.tex`, line 1652,
-  `arXiv:2405.18926v1`)**: Substituting `c₁ = 1` from `\label{le:holder_bound_two}` into
+  `arXiv:2405.18926v2`)**: Substituting `c₁ = 1` from `\label{le:holder_bound_two}` into
   `\label{eq:preholder}` (`1 / (2 c₁ θ_k)`) yields `1 / (2 θ_k)` rather than `1 / θ_k` in line 1652
   (and likewise in lines 1681–1682). `exists_counterexample_corollary_three_missing_half` exhibits a
   smooth objective `f(t) = (3 / 4) t^2 + 6 π t - (1 / 2) cos t` on `EuclideanSpace ℝ (Fin 1)`
   satisfying `IsLocalHessianHolder f 0 1` on which the unhalved bound fails strictly at `x_k = 0`,
   while `IsLocalHessianHolder.dampedNewton_decrease_ge_doikov` proves the sharp `1 / (2 θ_k)` bound.
 - **Direction of the regularization bound in the concluding sentence of `\label{le:local_decrease}`
-  (`UN.tex`, line 1114, `arXiv:2405.18926v1`)**: Line 1114 states that `ν > 0` and a lower bound
+  (`UN.tex`, line 1114, `arXiv:2405.18926v2`)**: Line 1114 states that `ν > 0` and a lower bound
   `θ_k ≥ ‖∇f(x^k)‖_{x^k}^{*ε}` (`ε > 0`) together with bounded Hessian change imply superlinear
   local gradient convergence from line 1102. Because `(θ_k + C α_k^ν g_k^ν) α_k ≥ θ_k / (1 + θ_k)`,
   a constant choice such as `θ_k = 1` satisfies `θ_k ≥ g_k^ε` once `g_k ≤ 1` yet produces only
@@ -350,7 +350,7 @@ theorem IsLocalHessianHolder.dampedNewton_decrease_ge_doikov
   field_simp [(Real.rpow_pos_of_pos hA _).ne', (Real.rpow_pos_of_pos hg _).ne']
 
 /-- Genuine-carrier counterexample to the omitted factor `1 / 2` in the first display of
-`\label{col:holder_three}` (`UN.tex`, line 1652, `arXiv:2405.18926v1`): on
+`\label{col:holder_three}` (`UN.tex`, line 1652, `arXiv:2405.18926v2`): on
 `EuclideanSpace ℝ (Fin 1)`, `f(t) = (3 / 4) t^2 + 6 π t - (1 / 2) cos t` satisfies
 `IsLocalHessianHolder f 0 1`, and at `x = 0` (`θ = 1`, `α = 1 / 2`, `x_next = -(3 π / 2) e₀`),
 `f x - f x_next < (1 / θ) * ‖∇f(x_next)‖_x^{*2}`. -/
@@ -1184,7 +1184,7 @@ theorem IsLocalHessianHolder.localDualNorm_next_le_superlinear
     _ = (Real.sqrt γ)⁻¹ * (C * g ^ ε + (L / (1 + ν)) * g ^ ν) * g := by ring
 
 /-- Counterexample to the lower-bound direction `θ_k ≥ ‖∇f(x^k)‖_{x^k}^{*ε}` in line 1114 of
-`\label{le:local_decrease}` (`UN.tex`, `arXiv:2405.18926v1`): on `f(x) = (1 / 2) ‖x‖^2` on
+`\label{le:local_decrease}` (`UN.tex`, `arXiv:2405.18926v2`): on `f(x) = (1 / 2) ‖x‖^2` on
 `EuclideanSpace ℝ (Fin 1)` (`ν = 1`, `L = 1`, `γ = 1`), constant damping `θ_k = 1` satisfies
 `θ_k ≥ g_k ^ 1` for all `k` starting from `x₀ = e₀`, yet `g_{k + 1} / g_k = 1 / 2` for every `k`
 (strictly linear, not superlinear). -/

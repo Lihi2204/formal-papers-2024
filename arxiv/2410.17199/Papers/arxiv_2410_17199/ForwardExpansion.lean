@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Cyprien Tamekue, Ruiqi Chen, ShiNung Ching,
-   "On the control of recurrent neural networks using constant inputs", arXiv:2410.17199 (v1),
+   "On the control of recurrent neural networks using constant inputs", arXiv:2410.17199 (v2),
    https://arxiv.org/abs/2410.17199, DOI: https://doi.org/10.1109/TAC.2025.3615934. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -38,7 +38,7 @@ synthesis (`Section 3.3(ii)`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `tamekue2024control.tex` (`arXiv:2410.17199v1`):
+* `tamekue2024control.tex` (`arXiv:2410.17199v2`):
   * `\label{pro:smooth and Lipschitz activation function 1}` (L432–451): `forwardKappa`,
     `forwardEta`, `forwardVarphi`, `stateSol_forward_expansion`.
   * `\label{thm:Forward nominal-state synthesis}` (L455–497): `forwardSynthOp`,

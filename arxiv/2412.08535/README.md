@@ -1,8 +1,10 @@
 # Spatial Segregation Across Travelling Fronts in Heterogeneous Cell Populations
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Spatial segregation across travelling fronts in individual-based and
 continuum models for the growth of heterogeneous cell populations* by José A. Carrillo, Tommaso
-Lorenzi, and Fiona R. Macfarlane (`arXiv:2412.08535v2`, revised source dated `2025-04-03`).
+Lorenzi, and Fiona R. Macfarlane (`arXiv:2412.08535v3`, revised source dated `2025-04-03`).
 
 ## Formalization Notes
 
@@ -13,14 +15,14 @@ See `## Formalization Notes` (`None.`).
 - **Title**: *Spatial segregation across travelling fronts in individual-based and continuum models for the growth of heterogeneous cell populations*
 - **Authors**: José A. Carrillo, Tommaso Lorenzi, and Fiona R. Macfarlane
 - **Copyright**: Copyright © 2025 José A. Carrillo, Tommaso Lorenzi, and Fiona R. Macfarlane (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2412.08535 (`arXiv:2412.08535v2`, `2025-04-03`, `math.AP`)
+- **Source**: https://arxiv.org/abs/2412.08535 (`arXiv:2412.08535v3`, `2025-04-03`, `math.AP`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
-All analytical definitions, derivations, remarks, and theorems of `arXiv:2412.08535v2` are
+All analytical definitions, derivations, remarks, and theorems of `arXiv:2412.08535v3` are
 formalized inside `namespace Papers.arxiv_2412_08535` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with zero external megatheorems or conditional hypotheses:
 

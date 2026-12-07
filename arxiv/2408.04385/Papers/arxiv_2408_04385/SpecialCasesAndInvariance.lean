@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Dima, Simon Fischer, Jobst Heitzig,
    Joss Oliver, "Non-maximizing policies that fulfill multi-criterion aspirations in
-   expectation", arXiv:2408.04385 (v1), https://arxiv.org/abs/2408.04385, DOI:
+   expectation", arXiv:2408.04385 (v2), https://arxiv.org/abs/2408.04385, DOI:
    https://doi.org/10.1007/978-3-031-73903-3_8. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,10 +29,10 @@ Single-criterion ($d = 1$) interval feasibility, counteracting mixtures with sha
 counterexample to the same-side zero-mass claim (`MAIN.tex` line 908), satisficing and $d = 1$
 tracing-map quantilization, indicator box aspirations without independence or mutual exclusivity,
 and reparameterization equivariance/invariance (with $\mathrm{diag}(2, 1)$ counterexamples),
-formalizing Sections 7.1 and 7.3 of Dima, Fischer, Heitzig, and Oliver (`arXiv:2408.04385v1`)
+formalizing Sections 7.1 and 7.3 of Dima, Fischer, Heitzig, and Oliver (`arXiv:2408.04385v2`)
 under standard Lean axioms.
 
-## Source correspondence (`MAIN.tex`, `arXiv:2408.04385v1`, §§7.1, 7.3)
+## Source correspondence (`MAIN.tex`, `arXiv:2408.04385v2`, §§7.1, 7.3)
 
 - $d = 1$ (lines 904–908): `vec1`, `stateFeasibilitySet_fin1_eq_interval`,
   `actionFeasibilitySet_fin1_eq_interval`, `d1_mixture_subset_iff`,

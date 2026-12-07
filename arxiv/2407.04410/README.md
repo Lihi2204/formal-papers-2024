@@ -1,13 +1,15 @@
-# Formalization of `arXiv:2407.04410v1`
+# Formalization of `arXiv:2407.04410v5`
+
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 - **Title:** *On the Existence of an Extremal Function for the Delsarte Extremal Problem*
 - **Author:** Mita Dimpho Ramabulana
-- **Source:** `arXiv:2407.04410v1` (`https://arxiv.org/abs/2407.04410`)
+- **Source:** `arXiv:2407.04410v5` (`https://arxiv.org/abs/2407.04410`)
 - **Upstream Source License:** Creative Commons Attribution 4.0 International (`CC BY 4.0`)
 
 ## Overview and Scope
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of Mita Dimpho Ramabulana's paper *On the Existence of an Extremal Function for the Delsarte Extremal Problem* (`arXiv:2407.04410v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory contains a complete, `sorry`-free Lean 4 formalization of Mita Dimpho Ramabulana's paper *On the Existence of an Extremal Function for the Delsarte Extremal Problem* (`arXiv:2407.04410v5`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 For any Hausdorff locally compact abelian (LCA) group $G$ equipped with a regular Haar measure $\mu$ and any closed neighborhood $\Omega \subseteq G$ of $0$ with $\mu(\Omega) < \infty$, the formalization establishes:
 
@@ -40,7 +42,7 @@ Reusable LCA-group harmonic analysis prerequisites are formalized in `PaperLib/A
 - **Title**: *On the Existence of an Extremal Function for the Delsarte Extremal Problem*
 - **Author(s)**: Mita Dimpho Ramabulana
 - **Copyright**: Copyright © 2024 Mita Dimpho Ramabulana (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.04410 (`arXiv:2407.04410v1`); arXiv math.CA (2024)
+- **Source**: https://arxiv.org/abs/2407.04410 (`arXiv:2407.04410v5`); arXiv math.CA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -79,7 +79,7 @@ def edge (G : EGraph N C) (u : N) (c : C) : Prop :=
 
 theorem edge_iff (G : EGraph N C) {u : N} {c : C} :
     G.edge u c ↔ (u, c) ∈ G.edges :=
-  Iff.rfl
+  by rfl
 
 /-- The fiber of e-nodes belonging to e-class `c`. -/
 def classSet (G : EGraph N C) (c : C) : Set N :=
@@ -149,10 +149,21 @@ def IsExtraction (G : EGraph N C) (φ : C → Option N) : Prop :=
   (∀ c u, φ c = some u → G.eclass u = c) ∧
     ∀ c u c', φ c = some u → G.edge u c' → c' ∈ extractionDom φ
 
+theorem isExtraction_iff (G : EGraph N C) (φ : C → Option N) :
+    G.IsExtraction φ ↔
+      (∀ c u, φ c = some u → G.eclass u = c) ∧
+        ∀ c u c', φ c = some u → G.edge u c' → c' ∈ extractionDom φ :=
+  by rfl
+
 /-- An extraction `φ` is satisfying if every output class lies in `dom(φ)`
 (Definition 2.5, `main.tex:185`). -/
 def IsSatisfyingExtraction (G : EGraph N C) (φ : C → Option N) : Prop :=
   G.IsExtraction φ ∧ ∀ c ∈ G.outClasses, c ∈ extractionDom φ
+
+theorem isSatisfyingExtraction_iff (G : EGraph N C) (φ : C → Option N) :
+    G.IsSatisfyingExtraction φ ↔
+      G.IsExtraction φ ∧ ∀ c ∈ G.outClasses, c ∈ extractionDom φ :=
+  by rfl
 
 /-- `φ` is a minimal satisfying extraction if no proper subset `A ⊂ dom(φ)` gives a
 satisfying extraction `φ|_A` (Definition 2.5, `main.tex:185`). -/
@@ -160,9 +171,19 @@ def IsMinimalSatisfyingExtraction (G : EGraph N C) (φ : C → Option N) : Prop 
   G.IsSatisfyingExtraction φ ∧
     ∀ A : Set C, A ⊂ extractionDom φ → ¬ G.IsSatisfyingExtraction (extractionRestrict φ A)
 
+theorem isMinimalSatisfyingExtraction_iff (G : EGraph N C) (φ : C → Option N) :
+    G.IsMinimalSatisfyingExtraction φ ↔
+      G.IsSatisfyingExtraction φ ∧
+        ∀ A : Set C, A ⊂ extractionDom φ → ¬ G.IsSatisfyingExtraction (extractionRestrict φ A) :=
+  by rfl
+
 /-- One-step selected dependency relation `(φ(c₁), c₂) ∈ E` between e-classes. -/
 def selectedEdge (G : EGraph N C) (φ : C → Option N) (c₁ c₂ : C) : Prop :=
   ∃ u : N, φ c₁ = some u ∧ G.edge u c₂
+
+theorem selectedEdge_iff (G : EGraph N C) (φ : C → Option N) {c₁ c₂ : C} :
+    G.selectedEdge φ c₁ c₂ ↔ ∃ u : N, φ c₁ = some u ∧ G.edge u c₂ :=
+  by rfl
 
 /-- A finite list `C₁, …, C_k` of e-classes is a selected path in `φ` if `(φ(C_i), C_{i+1}) ∈ E`
 for all `1 ≤ i < k` (Definition 2.5, `main.tex:185-186`). -/
@@ -251,6 +272,14 @@ noncomputable def extractionCost [Fintype N] (G : EGraph N C) (φ : C → Option
   classical
   exact ∑ u : N, if φ (G.eclass u) = some u then G.cost u else 0
 
+theorem extractionCost_eq_sum [Fintype N] (G : EGraph N C) (φ : C → Option N)
+    [DecidablePred fun u : N ↦ φ (G.eclass u) = some u] :
+    G.extractionCost φ = ∑ u : N, if φ (G.eclass u) = some u then G.cost u else 0 := by
+  classical
+  unfold extractionCost
+  refine Finset.sum_congr rfl fun u _ ↦ ?_
+  by_cases h : φ (G.eclass u) = some u <;> simp [h]
+
 theorem extractionCost_eq_sum_dom [Fintype N] [Fintype C] (G : EGraph N C) {φ : C → Option N}
     (hφ : G.IsExtraction φ) :
     G.extractionCost φ =
@@ -297,6 +326,13 @@ def IsOptimalAcyclicExtraction [Fintype N] (G : EGraph N C) (φ : C → Option N
   G.IsSatisfyingExtraction φ ∧ G.IsAcyclicExtraction φ ∧
     ∀ ψ : C → Option N, G.IsSatisfyingExtraction ψ → G.IsAcyclicExtraction ψ →
       G.extractionCost φ ≤ G.extractionCost ψ
+
+theorem isOptimalAcyclicExtraction_iff [Fintype N] (G : EGraph N C) (φ : C → Option N) :
+    G.IsOptimalAcyclicExtraction φ ↔
+      G.IsSatisfyingExtraction φ ∧ G.IsAcyclicExtraction φ ∧
+        ∀ ψ : C → Option N, G.IsSatisfyingExtraction ψ → G.IsAcyclicExtraction ψ →
+          G.extractionCost φ ≤ G.extractionCost ψ :=
+  by rfl
 
 /-- Every satisfying extraction of a finite-class e-graph dominates a minimal satisfying
 extraction. -/
@@ -404,6 +440,39 @@ def toCircuit (G : EGraph N C) : WeightedCircuit (EGraphCircuitVertex N C) where
     | .andGate _ => 0
     | .orGate _ => 0
 
+theorem toCircuit_cost_input (G : EGraph N C) (u : N) :
+    G.toCircuit.cost (.input u) = G.cost u := by
+  cases G; rfl
+
+theorem toCircuit_gate_orGate (G : EGraph N C) (c : C) :
+    G.toCircuit.gate (.orGate c) = .or := by
+  cases G; rfl
+
+theorem toCircuit_gate_andGate (G : EGraph N C) (u : N) :
+    G.toCircuit.gate (.andGate u) = .and := by
+  cases G; rfl
+
+theorem toCircuit_adj_orGate_iff (G : EGraph N C) (w : EGraphCircuitVertex N C) (c : C) :
+    G.toCircuit.graph.Adj w (.orGate c) ↔ ∃ u : N, w = .andGate u ∧ G.eclass u = c := by
+  unfold toCircuit toCircuitAdj
+  cases w with
+  | input _ => exact ⟨False.elim, fun ⟨_, h, _⟩ ↦ nomatch h⟩
+  | orGate _ => exact ⟨False.elim, fun ⟨_, h, _⟩ ↦ nomatch h⟩
+  | andGate u => exact ⟨fun h ↦ ⟨u, rfl, h⟩, fun ⟨_, h, he⟩ ↦ by cases h; exact he⟩
+
+theorem toCircuit_adj_or_and_iff (G : EGraph N C) (c : C) (u : N) :
+    G.toCircuit.graph.Adj (.orGate c) (.andGate u) ↔ G.edge u c := by
+  cases G; rfl
+
+theorem toCircuit_adj_input_and (G : EGraph N C) (u : N) :
+    G.toCircuit.graph.Adj (.input u) (.andGate u) := by
+  cases G; rfl
+
+theorem toCircuit_mem_outputs_orGate (G : EGraph N C) {c : C} (hc : c ∈ G.outClasses) :
+    .orGate c ∈ G.toCircuit.outputs := by
+  unfold toCircuit
+  exact ⟨c, hc, rfl⟩
+
 theorem toCircuit_isInput_iff (G : EGraph N C) (v : EGraphCircuitVertex N C) :
     G.toCircuit.IsInput v ↔ ∃ u : N, v = .input u := by
   rw [WeightedCircuit.isInput_iff]
@@ -445,16 +514,19 @@ noncomputable def extractionToEval (G : EGraph N C) (φ : C → Option N) :
 theorem extractionToEval_input (G : EGraph N C) (φ : C → Option N) (u : N) :
     G.extractionToEval φ (.input u) = true ↔ φ (G.eclass u) = some u := by
   classical
+  cases G
   simp [extractionToEval]
 
 theorem extractionToEval_andGate (G : EGraph N C) (φ : C → Option N) (u : N) :
     G.extractionToEval φ (.andGate u) = true ↔ φ (G.eclass u) = some u := by
   classical
+  cases G
   simp [extractionToEval]
 
 theorem extractionToEval_orGate (G : EGraph N C) (φ : C → Option N) (c : C) :
     G.extractionToEval φ (.orGate c) = true ↔ c ∈ extractionDom φ := by
   classical
+  cases G
   simp [extractionToEval, extractionDom]
 
 /-- Inverse map from circuit evaluations of `G.toCircuit` to partial choice functions on `G`
@@ -464,6 +536,25 @@ noncomputable def evalToExtraction (G : EGraph N C) (α : EGraphCircuitVertex N 
   classical
   exact fun c ↦
     if h : ∃ u : N, G.eclass u = c ∧ α (.andGate u) = true then some h.choose else none
+
+theorem evalToExtraction_mem_of_eq_some (G : EGraph N C)
+    (α : EGraphCircuitVertex N C → Bool) {c : C} {u : N}
+    (hcu : G.evalToExtraction α c = some u) :
+    G.eclass u = c ∧ α (.andGate u) = true := by
+  classical
+  cases G
+  unfold evalToExtraction at hcu
+  split_ifs at hcu with h
+  cases hcu
+  exact h.choose_spec
+
+theorem evalToExtraction_isSome_iff (G : EGraph N C)
+    (α : EGraphCircuitVertex N C → Bool) (c : C) :
+    (G.evalToExtraction α c).isSome ↔ ∃ u : N, G.eclass u = c ∧ α (.andGate u) = true := by
+  classical
+  cases G
+  unfold evalToExtraction
+  split_ifs with h <;> simp [h]
 
 /-- For a valid extraction `φ`, `extractionToEval G φ` is a valid evaluation of `G.toCircuit`. -/
 theorem extractionToEval_valid {G : EGraph N C} {φ : C → Option N} (hφ : G.IsExtraction φ) :

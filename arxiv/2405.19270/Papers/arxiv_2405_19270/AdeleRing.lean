@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Salvatore Mercuri, "Formalising the local
-   compactness of the adele ring", arXiv:2405.19270 (v1), https://arxiv.org/abs/2405.19270, DOI:
+   compactness of the adele ring", arXiv:2405.19270 (v4), https://arxiv.org/abs/2405.19270, DOI:
    https://doi.org/10.46298/afm.14840. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 # The Adele Ring of a Number Field, Local Compactness, and Mixed-Space Isomorphisms
 
 This module formalizes Sections 4.1, 4.3, 5.3, and 6.3 of Salvatore Mercuri, *Formalising the local
-compactness of the adele ring* (`arXiv:2405.19270v1`), under standard Lean axioms.
+compactness of the adele ring* (`arXiv:2405.19270v4`), under standard Lean axioms.
 
 Combining `infiniteAdeleRing_locallyCompactSpace` with `finiteAdeleRing_locallyCompactSpace` and
 `numberFieldFiniteAdeleRing_locallyCompactSpace` across `AdeleRing R K = InfiniteAdeleRing K ×

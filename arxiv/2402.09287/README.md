@@ -1,8 +1,10 @@
-# Formalization of `arXiv:2402.09287v4`
+# Formalization of `arXiv:2402.09287v1`
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record two mathematical discrepancies found in the compiled source `paper_v4.tex` (`arXiv:2402.09287v4`, Thomas Ransford and Dashdondog Tsedenbayar, *"On the real and imaginary parts of powers of the Volterra operator"*), together with formal counterexamples and amended statements proved in `Papers.arxiv_2402_09287`.
+The notes below record two mathematical discrepancies found in the compiled source `paper_v4.tex` (`arXiv:2402.09287v1`, Thomas Ransford and Dashdondog Tsedenbayar, *"On the real and imaginary parts of powers of the Volterra operator"*), together with formal counterexamples and amended statements proved in `Papers.arxiv_2402_09287`.
 
 ### 1. Sign Exponent in the Integral Kernel of $\operatorname{Im} V^n$ (Equation (3))
 
@@ -36,14 +38,14 @@ The notes below record two mathematical discrepancies found in the compiled sour
 - **Title**: *On the real and imaginary parts of powers of the Volterra operator*
 - **Author(s)**: Thomas Ransford, Dashdondog Tsedenbayar
 - **Copyright**: Copyright © 2024 Thomas Ransford, Dashdondog Tsedenbayar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.09287 (`arXiv:2402.09287v4`); arXiv math.FA (2024)
+- **Source**: https://arxiv.org/abs/2402.09287 (`arXiv:2402.09287v1`); arXiv math.FA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory formalizes the mathematical results and proofs of Thomas Ransford and Dashdondog Tsedenbayar, *"On the real and imaginary parts of powers of the Volterra operator"* (`arXiv:2402.09287v4`), concerning the Volterra integration operator $V f(x) = \int_0^x f(t)\,dt$ on $L^2([0, 1]; \mathbb{C})$, its Cartesian decomposition $V^n = \mathrm{Re}(V^n) + i\,\mathrm{Im}(V^n)$, eigenvalues, Hilbert–Schmidt and operator norms, numerical ranges, and accretivity of quadratic polynomials $aV + bV^2$.
+This directory formalizes the mathematical results and proofs of Thomas Ransford and Dashdondog Tsedenbayar, *"On the real and imaginary parts of powers of the Volterra operator"* (`arXiv:2402.09287v1`), concerning the Volterra integration operator $V f(x) = \int_0^x f(t)\,dt$ on $L^2([0, 1]; \mathbb{C})$, its Cartesian decomposition $V^n = \mathrm{Re}(V^n) + i\,\mathrm{Im}(V^n)$, eigenvalues, Hilbert–Schmidt and operator norms, numerical ranges, and accretivity of quadratic polynomials $aV + bV^2$.
 
 All declarations live inside `namespace Papers.arxiv_2402_09287` and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s. Two minor algebraic/sign slips in the source preprint are amended in the main statements and documented with formalized counterexamples in `## Formalization Notes`.
 
@@ -62,7 +64,7 @@ All declarations live inside `namespace Papers.arxiv_2402_09287` and are proved 
 
 ## Paper-to-Lean Correspondence
 
-| Paper Reference (`arXiv:2402.09287v4`) | Lean Declaration (`Papers.arxiv_2402_09287`) | Module |
+| Paper Reference (`arXiv:2402.09287v1`) | Lean Declaration (`Papers.arxiv_2402_09287`) | Module |
 |:--- |:--- |:--- |
 | Section 1, Equation (1) | `coeFn_volterraL2CLM_pow` | [VolterraPowers.lean](Papers/arxiv_2402_09287/VolterraPowers.lean) |
 | Section 1, Equation (2) | `coeFn_realPart_volterraL2CLM_pow` | [VolterraPowers.lean](Papers/arxiv_2402_09287/VolterraPowers.lean) |

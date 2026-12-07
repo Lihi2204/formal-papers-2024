@@ -30,7 +30,7 @@ import TauCeti.Geometry.Manifold.Riemannian.WithMetric.Basic
 # Column-Truncation Monotonicity and Odd-$p$ Upper Bound on $m_\beta$
 
 Formalizes Section 5.2 of `Bounds on the geodesic distances on the Stiefel manifold for a family of
-Riemannian metrics` (`arXiv:2408.07072v3`), including:
+Riemannian metrics` (`arXiv:2408.07072v1`), including:
 
 * **Column truncation (`truncCols`, `toMatrix_truncCols`, `contMDiff_truncCols`)**: projection
   $\mathrm{St}(n, p + 1) \to \mathrm{St}(n, p)$ dropping the final orthonormal column via right
@@ -45,7 +45,7 @@ Riemannian metrics` (`arXiv:2408.07072v3`), including:
 
 ## Source correspondence
 
-* `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v3`):
+* `Bounds_on_Stiefel_SM_PA_NM_V3.tex` (`arXiv:2408.07072v1`):
   Section 5.2 (`\label{thm:increasingdist}`, `\label{thm:upperboundonthelowerbound}`).
 -/
 

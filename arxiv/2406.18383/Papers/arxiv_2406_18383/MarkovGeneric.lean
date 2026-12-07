@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Verónica Becher, Olivier Carton, and Santiago Figueira, "Rauzy complexity and block entropy",
-arXiv:2406.18383 (v1), https://arxiv.org/abs/2406.18383v1. Original paper copyright (c) 2025 the
+arXiv:2406.18383 (v2), https://arxiv.org/abs/2406.18383v2. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -32,7 +32,7 @@ constructive existence of generic and Borel normal binary sequences.
   Borel normal binary sequences.
 
 ## Source correspondence
-In `rauzydim_R2.tex` (`arXiv:2406.18383v1`), Sections 4 and 5:
+In `rauzydim_R2.tex` (`arXiv:2406.18383v2`), Sections 4 and 5:
 - Generic sequences for a Markov chain (Section 4, lines 1066–1070):
   `IsGenericFor`, `exists_generic_seq`.
 - Existence of Borel normal sequences (Section 4, line 1082): `exists_normal_seq`.

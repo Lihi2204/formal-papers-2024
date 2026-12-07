@@ -1,5 +1,7 @@
 # Inventory Problems and the Parametric Measure $m_\lambda$ (`arXiv:2408.02700`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Irina Georgescu's paper on multi-item
 risk-neutral fuzzy inventory optimization under the Yang–Iwamura parametric measure $m_\lambda$.
 
@@ -10,7 +12,7 @@ Lean 4 formalization of:
 
 - **Author**: Irina Georgescu
 - **Title**: *Inventory problems and the parametric measure $m_{\lambda}$*
-- **Source**: `arXiv:2408.02700` (`math.OC`, `2024-08-04`, https://arxiv.org/abs/2408.02700;
+- **Source**: `arXiv:2408.02700v1` (`math.OC`, `2024-08-04`, https://arxiv.org/abs/2408.02700;
   `manuscript.tex`)
 
 Routine domain and regularity conditions standard in possibility theory and real analysis (such as

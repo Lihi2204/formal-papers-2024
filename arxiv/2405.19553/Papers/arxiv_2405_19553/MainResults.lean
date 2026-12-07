@@ -20,7 +20,7 @@ public import Papers.arxiv_2405_19553.MixtureMixing
 /-!
 # Main Non-Asymptotic SMC Convergence Theorems (`Section 2` and `Section 9`)
 
-This module formalizes the main theorems of Lee & Santana-Gijzen (`arXiv:2405.19553v1`), building
+This module formalizes the main theorems of Lee & Santana-Gijzen (`arXiv:2405.19553v2`), building
 on `SoftMixtureSMCAssumptions` (`Defs.lean`), `poincare_of_generator_lsi` (`AbstractRothaus.lean`),
 `deltaRec` / `lpNorm_dyadic_qHatOp_le` (`DyadicPropagation.lean`), and
 `mixture_hypercontractivity_half_step` (`MixtureHypercontractivity.lean`):

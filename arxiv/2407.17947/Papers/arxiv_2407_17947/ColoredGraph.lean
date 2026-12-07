@@ -149,8 +149,7 @@ def Iso.refl (G : ColoredGraph V) : Iso G G where
 
 /-- Underlying equivalence of `Iso.refl`. -/
 @[simp] theorem Iso.refl_toEquiv (G : ColoredGraph V) :
-    (Iso.refl G).toEquiv = Equiv.refl V := by
-  rw [Iso.refl]
+    (Iso.refl G).toEquiv = Equiv.refl V := by rfl
 
 /-- Symmetry of colored graph isomorphism. -/
 def Iso.symm {G : ColoredGraph V} {H : ColoredGraph W} (e : Iso G H) : Iso H G where
@@ -193,7 +192,7 @@ def NoConnectedTwins (G : ColoredGraph V) : Prop :=
 theorem noConnectedTwins_iff (G : ColoredGraph V) :
     G.NoConnectedTwins ↔
       ∀ u v : V, ¬ ((u ≠ v ∧ ∀ w : V, w ≠ u → w ≠ v → (G.Adj u w ↔ G.Adj v w)) ∧ G.Adj u v) :=
-  Iff.rfl
+  by rfl
 
 /-! ### The twinned graph construction `X(G)` (Section 4) -/
 
@@ -214,13 +213,11 @@ def twinned (G : ColoredGraph V) : ColoredGraph (V × Bool) where
 
 /-- Adjacency characterization in the twinned graph `X(G)`. -/
 theorem twinned_adj_iff (G : ColoredGraph V) (x y : V × Bool) :
-    G.twinned.Adj x y ↔ G.Adj x.1 y.1 ∨ (x.1 = y.1 ∧ x.2 ≠ y.2) :=
-  Iff.rfl
+    G.twinned.Adj x y ↔ G.Adj x.1 y.1 ∨ (x.1 = y.1 ∧ x.2 ≠ y.2) := by rfl
 
 /-- Color of a vertex in the twinned graph `X(G)`. -/
 @[simp] theorem twinned_color (G : ColoredGraph V) (x : V × Bool) :
-    G.twinned.color x = G.color x.1 := by
-  rw [twinned]
+    G.twinned.color x = G.color x.1 := by rfl
 
 /-- Flip a vertex in `X(G)` to its twin partner (`û`). -/
 @[expose] def twinFlip {V : Type*} (x : V × Bool) : V × Bool :=

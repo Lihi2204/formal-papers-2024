@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Shuvojit Mondal and Nandadulal Bairagi,
 "On the stability of fractional order Leslie-Gower type model with non-monotone functional
-response of intermediate predator", arXiv:2401.06734 (v1), https://arxiv.org/abs/2401.06734.
+response of intermediate predator", arXiv:2401.06734 (v2), https://arxiv.org/abs/2401.06734.
 Original paper copyright (c) 2024 Shuvojit Mondal and Nandadulal Bairagi, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Equilibrium Classification, Coexistence Uniqueness, and Linearization Spectra
 
 Classifies all boundary and interior equilibria of the dimensionless fractional-order modified
-Leslie–Gower food chain system (`arXiv:2401.06734v1`, Section 3), establishes existence, uniqueness
+Leslie–Gower food chain system (`arXiv:2401.06734v2`, Section 3), establishes existence, uniqueness
 and multiplicity regimes for planar and interior coexistence equilibria, proves the sharp ecological
 upper bound $y^* < \beta / (4 b)$ excluding simultaneous coexistence and global simplex trapping,
 and evaluates the explicit $3 \times 3$ Jacobian matrices, characteristic polynomials, eigenvalues,
@@ -57,7 +57,7 @@ non-hyperbolicity properties, and $5 \times 5$ Sylvester cubic discriminant iden
 
 ## Source correspondence
 
-- Source file: `Paper_6_Arxiv_January_24.tex` (`arXiv:2401.06734v1`).
+- Source file: `Paper_6_Arxiv_January_24.tex` (`arXiv:2401.06734v2`).
 - Section 3 (`Existence and stability of equilibria`, pp. 6–8):
   - Boundary equilibria $E_0$, $E_1$, $yz$- and $xz$-planes, and `\label{cond}` ($E_2$):
     `isEquilibrium_E₀`, `isEquilibrium_E₁`, `not_isEquilibrium_of_x_eq_zero_y_pos`,
@@ -75,19 +75,19 @@ non-hyperbolicity properties, and $5 \times 5$ Sylvester cubic discriminant iden
 
 ## Formalization Notes
 
-- **Resonant equilibrium line on the $xz$-plane (`arXiv:2401.06734v1`, Section 3, p. 6)**:
+- **Resonant equilibrium line on the $xz$-plane (`arXiv:2401.06734v2`, Section 3, p. 6)**:
   Excluding positive top-predator equilibria on the $xz$-plane ($y = 0$, $z > 0$) requires the
   non-resonance condition $q \ne p r$ (which holds in particular whenever $y^* = q / p - r > 0$,
   `not_isEquilibrium_xz_pos_of_ne`). When $q = p r$, every state $(1, 0, z)$ satisfies
   $F_P(1, 0, z) = 0$ (`isEquilibrium_one_zero_z_of_eq`).
-- **Planar top-predator-free equilibria beyond tangency (`arXiv:2401.06734v1`, Section 3)**:
+- **Planar top-predator-free equilibria beyond tangency (`arXiv:2401.06734v2`, Section 3)**:
   Condition `\label{cond}` ($c / (2 b) < 1$ and $c^2 - 4 a b^2 = 0$) characterizes the tangency
   locus where $E_2 = (\bar{x}, \bar{y}, 0)$ is the unique equilibrium in the open $xy$-quadrant
   (`isEquilibrium_planar_iff_eq_E₂`). When $c^2 - 4 a b^2 > 0$ and
   $(c + \sqrt{c^2 - 4 a b^2}) / (2 b) < 1$, two distinct positive planar equilibria exist in the
   open $xy$-quadrant (`exists_two_planar_equilibria_of_disc_pos`,
   `exists_dimParams_two_planar_equilibria`).
-- **Uniqueness vs. multiplicity of the interior equilibrium $E^*$ (`arXiv:2401.06734v1`, Section 3,
+- **Uniqueness vs. multiplicity of the interior equilibrium $E^*$ (`arXiv:2401.06734v2`, Section 3,
   `\label{Equilibrium relation_1}`–`\label{Equilibrium relation_4}`)**:
   The prey cubic $f(x) = x^3 - x^2 + a x + (s y^* - a)$ is strictly increasing on $\mathbb{R}$ when
   $a \ge 1 / 3$ (`strictMono_interiorCubic_of_one_third_le`), ensuring uniqueness of $E^*$
@@ -95,7 +95,7 @@ non-hyperbolicity properties, and $5 \times 5$ Sylvester cubic discriminant iden
   sets with $d_0 = d_1$, $0 < y^* < a / s$, and $c_3 d_3 < v_3$ can admit three distinct positive
   interior equilibria (`exists_dimParams_three_interior_equilibria`, at $a = 29 / 100$ with roots
   $x^* = 1 / 10, 2 / 5, 1 / 2$).
-- **Incompatibility of interior coexistence with `\label{cond_1}` (`arXiv:2401.06734v1`, Sections 2
+- **Incompatibility of interior coexistence with `\label{cond_1}` (`arXiv:2401.06734v2`, Sections 2
   and 3)**:
   Every interior equilibrium satisfies $y^* < \beta / (4 b)$
   (`ystar_lt_β_div_four_b_of_isInteriorEq`) and hence $q / p = y^* + r < \beta + \beta / (4 b) + r$,

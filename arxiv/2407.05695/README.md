@@ -1,5 +1,7 @@
 # Constructions of Self-Orthogonal and LCD Subspace Codes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dean Crnković, Keita Ishizuka, Hadi Kharaghani, Sho Suda, and Andrea Švob,
 *Constructions of self-orthogonal and LCD subspace codes* (`arXiv:2407.05695`), verified under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.

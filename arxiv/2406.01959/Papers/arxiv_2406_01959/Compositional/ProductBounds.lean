@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Function.L2Space
 /-!
 # Compositional Ada-STORM: Inner Increment `u_{t+1} - u_t` and Product `hEst` Bounds
 
-Weighted and unweighted inner increment bounds (`arXiv:2406.01959v1`, Appendix C, `eq. 896-902`)
+Weighted and unweighted inner increment bounds (`arXiv:2406.01959v2`, Appendix C, `eq. 896-902`)
 and pure product-measure variance and smoothness bounds for the adjoint compositional oracle
 `(dgEst x ζ)† (gradfEst u ξ)`.
 

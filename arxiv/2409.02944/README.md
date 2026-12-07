@@ -1,5 +1,7 @@
 # Why and How the Definition of the Conformable Derivative in the Lower Terminal Should be Changed
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hristo Kiskinov, Milena Petkova, and Andrey Zahariev, *Why and How the Definition of the Conformable Derivative in the Lower Terminal Should be Changed* (`arXiv:2409.02944v1`), built on `Mathlib` and `PaperLib.Analysis.FractionalCalculus.Conformable`.
 
 All definitions, propositions, lemmas, theorems, corollaries, and counterexamples in the preprint are formalized and proved completely without `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Two numerator-sign discrepancies in the printed quotient rules (`Theorem 2.5(iii)` and `Theorem 5.2(iii)`) are repaired and accompanied by explicit counterexamples, and an explicit local `IntervalIntegrable` hypothesis added to the fundamental theorem of conformable calculus (`Proposition 2.10`, `Proposition 2.11`, and `Theorem 5.5`) is documented in `## Formalization Notes`.

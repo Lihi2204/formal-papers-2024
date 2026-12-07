@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yong-Min Shin, Siqing Li, Xin Cao, Won-Yong
    Shin, "Faithful and Accurate Self-Attention Attribution for Message Passing Neural Networks
-   via the Computation Tree Viewpoint", arXiv:2406.04612 (v1), https://arxiv.org/abs/2406.04612.
+   via the Computation Tree Viewpoint", arXiv:2406.04612 (v2), https://arxiv.org/abs/2406.04612.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2406_04612.ComputationTree
 This module formalizes Definition 3.2 and the flow--walk structural
 correspondence of Yong-Min Shin, Siqing Li, Xin Cao, and Won-Yong Shin, *"Faithful and Accurate
 Self-Attention Attribution for Message Passing Neural Networks via the Computation Tree Viewpoint"*
-(`arXiv:2406.04612v1`):
+(`arXiv:2406.04612v2`):
 
 1. **Computation-tree walks and edge projections (`treeWalkEdges`, `CompTreeNode.walkToRoot`)**:
    constructs the unique directed walk from each computation-tree node `x` to `compTreeRoot D L v`
@@ -48,7 +48,7 @@ Self-Attention Attribution for Message Passing Neural Networks via the Computati
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.04612v1`):
+- `main.tex` (`arXiv:2406.04612v2`):
   - Definition 3.2 (`\label{definition:flow}`, `main.tex:294-298`): `treeWalkEdges`,
     `CompTreeNode.walkToRoot`, `flowsOfLength`, `flows`, `mem_flowsOfLength_iff`,
     `first_edge_of_mem_flowsOfLength`, `last_edge_of_mem_flowsOfLength`,

@@ -1,10 +1,12 @@
-# Privacy-Utility Tradeoff Based on $\alpha$-lift (`arXiv:2406.06990v1`)
+# Privacy-Utility Tradeoff Based on $\alpha$-lift (`arXiv:2406.06990v2`)
 
-Lean 4 formalization of the discrete privacy-utility tradeoff framework for $\alpha$-lift and mutual information from Mohammad Amin Zarrabian and Parastoo Sadeghi, *Privacy-Utility Tradeoff Based on $\alpha$-lift* (`arXiv:2406.06990v1`, compiled source `V2.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the discrete privacy-utility tradeoff framework for $\alpha$-lift and mutual information from Mohammad Amin Zarrabian and Parastoo Sadeghi, *Privacy-Utility Tradeoff Based on $\alpha$-lift* (`arXiv:2406.06990v2`, compiled source `V2.tex`).
 
 ## Formalization Notes
 
-All line numbers refer to the compiled source `V2.tex` (`arXiv:2406.06990v1`).
+All line numbers refer to the compiled source `V2.tex` (`arXiv:2406.06990v2`).
 
 ### 1. Equality Claim for Optimal Posteriors (`V2.tex`, Section 3, line 318)
 
@@ -36,7 +38,7 @@ All line numbers refer to the compiled source `V2.tex` (`arXiv:2406.06990v1`).
 - **Title**: *Privacy-Utility Tradeoff Based on $\alpha$-lift*
 - **Author(s)**: Mohammad Amin Zarrabian, Parastoo Sadeghi
 - **Copyright**: Copyright © 2024 Mohammad Amin Zarrabian, Parastoo Sadeghi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.06990 (`arXiv:2406.06990v1`); arXiv cs.IT (2024)
+- **Source**: https://arxiv.org/abs/2406.06990 (`arXiv:2406.06990v2`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

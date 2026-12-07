@@ -1,5 +1,7 @@
 # Formalization of *Symmetries of linear and nonlinear partial differential equations* (`arXiv:2405.17973v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of the mathematical definitions, propositions, corollary, hodograph transformations, nonlinear symmetry actions, and solution-generation results in Oleg Kaptsov, *Symmetries of linear and nonlinear partial differential equations* (`arXiv:2405.17973v1`).
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Two minor statement discrepancies in the compiled preprint—the non-polynomial restriction in Definition 2 versus Proposition 3 and the Corollary, and a typographical `c_1`/`b_1` coefficient mismatch in the second-order hodograph display—are repaired in the main formalization with explicit counterexamples proved in [Formalization Notes](#formalization-notes) and [`ErrataExamples.lean`](Papers/arxiv_2405_17973/ErrataExamples.lean).

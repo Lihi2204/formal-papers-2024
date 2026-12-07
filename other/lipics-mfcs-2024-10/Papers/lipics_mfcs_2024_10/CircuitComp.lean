@@ -1355,19 +1355,19 @@ theorem compFam_isFOUniform {p q : ℕ} (F : LayeredCircuitFam q)
           refine ⟨hu, hw, ?_⟩
           rw [hφFe _ ⟨u, hu⟩ ⟨w, hw⟩]; exact h
 
-/-- Closure of `InFAC0` under composition. -/
-theorem inFAC0_comp {p q : ℕ} {f : (Fin q → ℕ) → ℕ} {gs : Fin q → (Fin p → ℕ) → ℕ}
-    (hf : InFAC0 f) (hgs : ∀ i, InFAC0 (gs i)) :
-    InFAC0 (fun v ↦ f (fun i ↦ gs i v)) := by
+/-- Closure of `InFOUniformFAC0` under composition. -/
+theorem inFOUniformFAC0_comp {p q : ℕ} {f : (Fin q → ℕ) → ℕ} {gs : Fin q → (Fin p → ℕ) → ℕ}
+    (hf : InFOUniformFAC0 f) (hgs : ∀ i, InFOUniformFAC0 (gs i)) :
+    InFOUniformFAC0 (fun v ↦ f (fun i ↦ gs i v)) := by
   obtain ⟨F, hFAC, hFU, hFC⟩ := hf
   choose Gs hGAC hGU hGC using hgs
   exact ⟨compFam F Gs, compFam_isPureAC F Gs hFAC hGAC,
     compFam_isFOUniform F Gs hFU hGU, compFam_computes F Gs hFC hGC⟩
 
-/-- Closure of `InFTC0` under composition. -/
-theorem inFTC0_comp {p q : ℕ} {f : (Fin q → ℕ) → ℕ} {gs : Fin q → (Fin p → ℕ) → ℕ}
-    (hf : InFTC0 f) (hgs : ∀ i, InFTC0 (gs i)) :
-    InFTC0 (fun v ↦ f (fun i ↦ gs i v)) := by
+/-- Closure of `InFOUniformFTC0` under composition. -/
+theorem inFOUniformFTC0_comp {p q : ℕ} {f : (Fin q → ℕ) → ℕ} {gs : Fin q → (Fin p → ℕ) → ℕ}
+    (hf : InFOUniformFTC0 f) (hgs : ∀ i, InFOUniformFTC0 (gs i)) :
+    InFOUniformFTC0 (fun v ↦ f (fun i ↦ gs i v)) := by
   obtain ⟨F, hFU, hFC⟩ := hf
   choose Gs hGU hGC using hgs
   exact ⟨compFam F Gs, compFam_isFOUniform F Gs hFU hGU, compFam_computes F Gs hFC hGC⟩

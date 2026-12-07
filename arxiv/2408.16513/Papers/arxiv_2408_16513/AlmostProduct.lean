@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blixt, Alejandro Jiménez Cano, Aneta
    Wojnar, "Foliation-generating observers under Lorentz transformations", arXiv:2408.16513
-   (v1), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
+   (v2), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Torsion
 # Pseudo-Riemannian Almost-Product Structures and Geometry of Distributions
 
 This module formalizes Appendix A (`\label{app:distrib}`) of Blixt, Jiménez Cano, and Wojnar,
-*Foliation-generating observers under Lorentz transformations* (`arXiv:2408.16513v1`), on any
+*Foliation-generating observers under Lorentz transformations* (`arXiv:2408.16513v2`), on any
 finite-dimensional smooth pseudo-Riemannian manifold `(M, g)` using the canonical
 `TauCeti.Manifold.ContMDiffNondegenerateMetric`, its Levi-Civita connection
 `g.leviCivitaConnection`, and `TauCeti.IsInvolutiveDistribution` / `TauCeti.Foliation`.
@@ -53,7 +53,7 @@ finite-dimensional smooth pseudo-Riemannian manifold `(M, g)` using the canonica
 
 ## Source correspondence
 
-* `mainv2.tex` (`arXiv:2408.16513v1`), Appendix A
+* `mainv2.tex` (`arXiv:2408.16513v2`), Appendix A
   (`\label{app:distrib}`):
   - Eq. `\eqref{comp}` & projectors: `AlmostProductStructure`, `proj`, `perpProj`.
   - Configuration tensor `Q` & splitting `Q = A + Ŝ + (1/k) h ⊗ T`: `configTensor`,

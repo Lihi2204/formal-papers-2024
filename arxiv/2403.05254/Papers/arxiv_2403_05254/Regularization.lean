@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saieed Akbari, Reza Hosseini Dolatabadi,
    Mohsen Jamaali, Sandi Klavžar, Nazanin Movarraei, "On the Δ-edge stability number of
-   graphs", arXiv:2403.05254 (v1), https://arxiv.org/abs/2403.05254, DOI:
+   graphs", arXiv:2403.05254 (v2), https://arxiv.org/abs/2403.05254, DOI:
    https://doi.org/10.1016/j.ejc.2025.104167. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 # Graph Regularization and Odd-Girth Bounds
 
 This module formalizes Section 3 (`\label{sec:regularization}`) of Akbari, Hosseini Dolatabadi,
-Jamaali, Klavžar, and Movarraei (`arXiv:2403.05254v1`) on canonical `SimpleGraph` carriers under
+Jamaali, Klavžar, and Movarraei (`arXiv:2403.05254v2`) on canonical `SimpleGraph` carriers under
 standard Lean axioms.
 
 ## Main declarations

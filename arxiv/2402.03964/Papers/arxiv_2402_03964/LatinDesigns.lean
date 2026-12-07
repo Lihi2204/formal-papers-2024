@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ajeet Kumar, Subhamoy Maitra, Somjit Roy,
-   "Almost Perfect Mutually Unbiased Bases that are Sparse", arXiv:2402.03964 (v1),
-   https://arxiv.org/abs/2402.03964v1. Original paper copyright (c) 2024 the author(s), licensed
+   "Almost Perfect Mutually Unbiased Bases that are Sparse", arXiv:2402.03964 (v2),
+   https://arxiv.org/abs/2402.03964v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ Formalizes the maximum number $N(s)$ of mutually orthogonal Latin squares (MOLS)
 (Section 2.2), the bidirectional equivalence between $w$-MOLS$(s)$ and exact-intersection resolvable
 block designs with $w + 2$ parallel classes on $s^2$ points with worked order-$5$ examples
 (Section 3.1, Constructions 1–2, Lemmas 3–4, Examples 1–2), and prime-power affine resolvable
-$(q^2, q, 1)$-BIBDs (Sections 2.1, 2.2, and 5.2) of `arXiv:2402.03964v1` under standard Lean axioms.
+$(q^2, q, 1)$-BIBDs (Sections 2.1, 2.2, and 5.2) of `arXiv:2402.03964v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ $(q^2, q, 1)$-BIBDs (Sections 2.1, 2.2, and 5.2) of `arXiv:2402.03964v1` under s
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2402.03964v1`):
+- `main.tex` (`arXiv:2402.03964v2`):
   - Section 2.2 (lines 174–179): `maxMOLS`, `maxMOLS_le_sub_one`,
     `exists_areMutuallyOrthogonal_maxMOLS`, `maxMOLS_eq_sub_one_of_isPrimePow`.
   - Section 3.1, Construction 1 (, lines 223–265), Lemma 3

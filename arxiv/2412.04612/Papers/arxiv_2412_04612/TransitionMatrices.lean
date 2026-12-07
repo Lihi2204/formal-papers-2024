@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dali Zangurashvili, "The criteria for the
    uniqueness of a weight homomorphism of a baric algebra", arXiv:2412.04612,
-   https://arxiv.org/abs/2412.04612v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2412.04612v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -13,7 +13,8 @@ module
 public import PaperLib.Algebra.NonAssociative.BaricAlgebra
 public import PaperLib.LinearAlgebra.Matrix.StochasticGroup
 public import Mathlib.LinearAlgebra.Matrix.Basis
-public import Papers.arxiv_2412_04612.EtheringtonCriteria
+
+import Papers.arxiv_2412_04612.EtheringtonCriteria
 
 /-!
 # Weight Homomorphisms, Semi-Natural Bases, and Transition Matrices

@@ -1,14 +1,16 @@
-# On Fibered Burnside Rings, Fiber Change Maps and Cyclic Fiber Groups (`arXiv:2406.14513v2`)
+# On Fibered Burnside Rings, Fiber Change Maps and Cyclic Fiber Groups (`arXiv:2406.14513v3`)
 
-Lean 4 formalization of **Benjamín García** and **Alberto G. Raggi-Cárdenas**, *On fibered Burnside rings, fiber change maps and cyclic fiber groups* (`arXiv:2406.14513v2`, `arXiv:2406.14513v2` [2025-03-04; `v1` 2025-03-01], `math.RT`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Benjamín García** and **Alberto G. Raggi-Cárdenas**, *On fibered Burnside rings, fiber change maps and cyclic fiber groups* (`arXiv:2406.14513v3`, `arXiv:2406.14513v3` [2025-03-04; `v1` 2025-03-01], `math.RT`).
 
 ## Formalization Notes
 
-This document records a minor typographical discrepancy noted while formalizing **Benjamín García** and **Alberto G. Raggi-Cárdenas**, *On fibered Burnside rings, fiber change maps and cyclic fiber groups* (`arXiv:2406.14513v2`, `arXiv:2406.14513v2` [2025-03-04; `v1` 2025-03-01], `main.tex`). All main theorems, propositions, lemmas, corollaries, examples, and remarks in the paper are unaffected.
+This document records a minor typographical discrepancy noted while formalizing **Benjamín García** and **Alberto G. Raggi-Cárdenas**, *On fibered Burnside rings, fiber change maps and cyclic fiber groups* (`arXiv:2406.14513v3`, `arXiv:2406.14513v3` [2025-03-04; `v1` 2025-03-01], `main.tex`). All main theorems, propositions, lemmas, corollaries, examples, and remarks in the paper are unaffected.
 
 ---
 
-### 1. Species Basis Evaluation Formula (`main.tex:246`, `arXiv:2406.14513v2`)
+### 1. Species Basis Evaluation Formula (`main.tex:246`, `arXiv:2406.14513v3`)
 
 ### Source statement
 
@@ -43,7 +45,7 @@ When $\mathrm{exp}(A_{\mathrm{exp}(G)}) > 2$ (for instance $G = C_3$, $A = C_3$,
 - **Title**: *On fibered Burnside rings, fiber change maps and cyclic fiber groups*
 - **Author(s)**: Benjamín García, Alberto G. Raggi-Cárdenas
 - **Copyright**: Copyright © 2025 Benjamín García, Alberto G. Raggi-Cárdenas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.14513 (`arXiv:2406.14513v2`, latest revision `arXiv:2406.14513v2` [2025-03-04; `v1` submitted 2025-03-01], `arXiv math.RT`)
+- **Source**: https://arxiv.org/abs/2406.14513 (`arXiv:2406.14513v3`, latest revision `arXiv:2406.14513v3` [2025-03-04; `v1` submitted 2025-03-01], `arXiv math.RT`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: As provided in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode), the original work is provided "as-is" without warranties or representations of any kind.
 - **Modifications / Adaptation Notice**: The Lean 4 source files (`Papers/arxiv_2406_14513.lean` and `Papers/arxiv_2406_14513/*.lean`) and accompanying documentation (`README.md`) are an AI-generated Lean 4 formalization adapted from the arXiv preprint above, translating its mathematical definitions, constructions, lemmas, propositions, theorems, corollaries, examples, and remarks into machine-checked Lean 4 code. No endorsement by or affiliation with the original authors or copyright holders is implied.

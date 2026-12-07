@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. Druskin, S. Moskow, M. Zaslavsky, "ROM
    inversion of monostatic data lifted to full MIMO", arXiv:2407.00822,
-   https://arxiv.org/abs/2407.00822v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2407.00822v3. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Matrix.FunctionalCalculus
 
 This module formalizes Step 2 (data completion, the lifted MIMO mass matrix, and spectral
 regularization) from Section 4 and the schematic `\eqref{SARlifted}` of V. Druskin, S. Moskow,
-and M. Zaslavsky, *ROM inversion of monostatic data lifted to full MIMO* (`arXiv:2407.00822v1`),
+and M. Zaslavsky, *ROM inversion of monostatic data lifted to full MIMO* (`arXiv:2407.00822v3`),
 under standard Lean axioms.
 
 ## Main declarations

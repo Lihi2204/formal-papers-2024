@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kananart Kuwaranancharoen, Lei Xin, Shreyas
    Sundaram, "Scalable Distributed Optimization of Multi-Dimensional Functions Despite Byzantine
-   Adversaries", arXiv:2403.06502 (v1), https://arxiv.org/abs/2403.06502v1, DOI:
+   Adversaries", arXiv:2403.06502 (v2), https://arxiv.org/abs/2403.06502v2, DOI:
    https://doi.org/10.1109/TSIPN.2024.3379844. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Calculus.FDeriv.Norm
 This module formalizes the convergence radius `s*(ξ, ε)`, the finite-sum Moreau–Rockafellar
 subdifferential optimality rule and true-solution containment theorem, and the Section 5.4
 quadratic condition-number angle bound (with shifted-center counterexample) and `d = 1` region
-identities for Kuwaranancharoen, Xin, and Sundaram (`arXiv:2403.06502v1`).
+identities for Kuwaranancharoen, Xin, and Sundaram (`arXiv:2403.06502v2`).
 
 ## Main declarations
 

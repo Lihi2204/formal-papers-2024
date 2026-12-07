@@ -1,5 +1,7 @@
 # Series Associated with a Forgotten Identity of Nörlund (`arXiv:2410.22343v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every compiled theorem, lemma, corollary, and remark from Kunle Adegoke and
 Robert Frontczak, *Series associated with a forgotten identity of Nörlund* (`arXiv:2410.22343v1`).
 

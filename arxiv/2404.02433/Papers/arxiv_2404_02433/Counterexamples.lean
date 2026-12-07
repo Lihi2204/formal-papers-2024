@@ -46,9 +46,9 @@ notation or hypothesis discrepancy documented in `README.md#formalization-notes`
   self-referential `iFCT-Pre` equations on `2 × 2` produces a complex `backwardDFT2D` output with
   nonzero imaginary part that fails to match `backwardDCT2D`.
 
-## Source correspondence & errata
+## Source correspondence
 
-* `main-text.tex` (`arXiv:2404.02433`): lines 409–411, 416–417,
+* `main-text.tex` (`arXiv:2404.02433v1`): lines 409–411, 416–417,
   463, 467, 594, and 630–634. See `README.md#formalization-notes`.
 -/
 

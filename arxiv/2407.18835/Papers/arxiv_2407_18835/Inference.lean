@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Welz, Patrick Mair, Andreas Alfons,
-   "Robust Estimation of Polychoric Correlation", arXiv:2407.18835 (v1),
+   "Robust Estimation of Polychoric Correlation", arXiv:2407.18835 (v5),
    https://arxiv.org/abs/2407.18835, DOI: https://doi.org/10.1017/psy.2025.10066. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,7 +19,7 @@ import TauCeti.MeasureTheory.Measure.ProbabilityMeasure.Cdf
 # Plug-in Sandwich Covariance Estimation, Standard Errors, and Wald Confidence Intervals
 
 Formalizes the statistical inference layer of the robust polychoric correlation estimator
-(`arXiv:2407.18835v1`):
+(`arXiv:2407.18835v5`):
 
 1. **Continuous mapping in probability and pointwise plug-in matrix consistency**: replacing the
    unknown population cell probabilities $f_\varepsilon$ by empirical relative frequencies
@@ -76,7 +76,7 @@ Formalizes the statistical inference layer of the robust polychoric correlation 
 
 ## Source correspondence
 
-Formalizes `robpolycor.tex` (`arXiv:2407.18835v1`) under standard
+Formalizes `robpolycor.tex` (`arXiv:2407.18835v5`) under standard
 Lean axioms: Section 5.2.2 (`\subsubsection{Asymptotic analysis}`, lines 585–589), Section 6.1
 (Wald confidence interval and interval length, lines 622–623), and Appendix A.1
 (`\label{sec:asymptotics}`, lines 1134–1144).

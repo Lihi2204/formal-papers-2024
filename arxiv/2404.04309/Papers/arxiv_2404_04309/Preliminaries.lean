@@ -66,17 +66,17 @@ Algorithm 1 in real Hilbert spaces:
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2404.04309v1`):
-- `\label{def1}`, `\label{lem5}`: `IsNonexpansiveMap.isQuasiNonexpansiveMap`,
+- Definition 1, Lemma 5: `IsNonexpansiveMap.isQuasiNonexpansiveMap`,
   `IsQuasiNonexpansiveMap.isDemicontractiveMap`,
   `IsStrictlyPseudocontractiveMap.isDemicontractiveMap`,
   `IsDemicontractiveMap.isQuasiNonexpansiveMap_krasnoselskiiAvg`
-- `\label{lem1}`: `norm_add_sq_le_add_two_inner`, `norm_combo_sq_mem_Icc`
-- `\label{lem2}`, `\label{rem1}`: `eq_hilbertProjection_iff_inner_le_zero`,
+- Lemma 1: `norm_add_sq_le_add_two_inner`, `norm_combo_sq_mem_Icc`
+- Lemma 2, Remark 2.1: `eq_hilbertProjection_iff_inner_le_zero`,
   `norm_sub_hilbertProjection_sq_le_sub_norm_sq`, `norm_hilbertProjection_sub_sq_le_inner_sub`,
   `norm_hilbertProjection_sub_sq_le_sub_sq`
-- `\label{lem3}`, `\eqref{3.4}`: `lipschitzWith_sfpGrad`, `norm_sfpGrad_sub_le`,
+- Lemma 3, Eq. (21): `lipschitzWith_sfpGrad`, `norm_sfpGrad_sub_le`,
   `hasFDerivAt_sfpObjective`, `inner_sfpGrad_sub_ge_two_mul_sfpObjective`
-- `\label{lem4}`: `tendsto_zero_of_two_ineq`
+- Lemma 4: `tendsto_zero_of_two_ineq`
 -/
 
 public section
@@ -396,13 +396,13 @@ theorem hasFDerivAt_sfpObjective (Q : Set H₂) (hneQ : Q.Nonempty) (hclQ : IsCl
             ‖w - GameTheory.hilbertProjection Q hneQ hclQ.isComplete hconvQ w‖ ^ 2) ∘ A =
         sfpObjective Q hneQ hclQ hconvQ A := by
     ext w
-    rfl
+    exact (sfpObjective_def Q hneQ hclQ hconvQ A w).symm
   rw [hfun] at hcomp
   convert hcomp using 1
   ext v
   simp [sfpGrad_def, innerSL_apply_apply, ContinuousLinearMap.adjoint_inner_left]
 
-/-- **Descent inequality \eqref{3.4}**: For any $x^* \in H_1$ with $A x^* \in Q$ and any
+/-- **Descent inequality (Eq. (21))**: For any $x^* \in H_1$ with $A x^* \in Q$ and any
 $u \in H_1$, $\langle \nabla f(u), u - x^*\rangle \ge 2 f(u)$. -/
 theorem inner_sfpGrad_sub_ge_two_mul_sfpObjective {Q : Set H₂} (hneQ : Q.Nonempty)
     (hclQ : IsClosed Q) (hconvQ : Convex ℝ Q) (A : H₁ →L[ℝ] H₂) {xStar : H₁}

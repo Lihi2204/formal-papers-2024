@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Riccardo Grazzi, Massimiliano Pontil, and Saverio Salzo, "Nonsmooth Implicit Differentiation:
-Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v1),
-https://arxiv.org/abs/2403.11687v1. Original paper copyright (c) 2024 the authors, licensed under
+Deterministic and Stochastic Convergence Rates", arXiv:2403.11687 (v3),
+https://arxiv.org/abs/2403.11687v3. Original paper copyright (c) 2024 the authors, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is
@@ -22,7 +22,7 @@ public import TauCeti.Probability.Moments.Variance
 
 Formalizes Assumption `ass:variance`, the decreasing-step stochastic fixed-point iteration
 convergence rate (`lm:20240310`), and the stochastic linear system solver (`alg:lssolver`,
-`lm:linsysrate`) for `arXiv:2403.11687v1` (Section 5 and Appendix D).
+`lm:linsysrate`) for `arXiv:2403.11687v3` (Section 5 and Appendix D).
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ convergence rate (`lm:20240310`), and the stochastic linear system solver (`alg:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.11687v1`):
+- `main.tex` (`arXiv:2403.11687v3`):
   - Assumption `ass:variance` (lines 496–510): `Papers.arxiv_2403_11687.AssVariance`.
   - Lemma `lm:20240310` (lines 1392–1410):
     `Papers.arxiv_2403_11687.stochFixedPointIterate` and

@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2405.13914"
-  description: "Lean 4 formalization of \"The chromatic number of very dense random graphs\" (arXiv:2405.13914v1)."
+  description: "Lean 4 formalization of \"The chromatic number of very dense random graphs\" (arXiv:2405.13914v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -13,16 +13,17 @@ sources:
   - title: "The chromatic number of very dense random graphs"
     authors:
       - "Zhifei Yan"
-    id: "https://arxiv.org/abs/2405.13914v1"
+    id: "https://arxiv.org/abs/2405.13914v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2024
-    url: "https://arxiv.org/abs/2405.13914v1"
+    url: "https://arxiv.org/abs/2405.13914v2"
     source_category: "arxiv"
-    arxiv: "2405.13914v1"
+    arxiv: "2405.13914"
+    arxiv_version: "v2"
     submitted_date: "2024-05-22"
     updated_date: "2024-05-24"
 

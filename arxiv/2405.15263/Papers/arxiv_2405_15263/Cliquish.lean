@@ -23,7 +23,7 @@ import Mathlib.Tactic.Positivity
 
 This module formalizes Section 5 ("Cliquish functions") of Marek Balcerzak, Tomasz Natkaniec, and
 Piotr Szuca, *Point-set games and functions with the hereditary small oscillation property*
-(`arXiv:2405.15263v1`), under standard Lean axioms.
+(`arXiv:2405.15263v2`), under standard Lean axioms.
 
 For a real-valued function `f : X → ℝ` on a topological space `X`, we define cliquishness
 (`IsCliquish`) and pointwise discontinuity (`IsPointwiseDiscontinuous`), prove their equivalence on

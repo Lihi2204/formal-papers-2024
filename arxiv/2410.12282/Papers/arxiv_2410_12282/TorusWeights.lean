@@ -32,19 +32,21 @@ across coordinate isomorphisms `e : T ≃ₜ* CompactTorus r`.
   multiplicity in `i : IrrepClass ℂ G`.
 * `Papers.«arxiv-2410.12282».character_eq_sum_torusWeights`: Fourier expansion of the torus
   character over `torusWeights e i`.
-* `Papers.«arxiv-2410.12282».hasBoundedTorusWeights`: predicate bounding all torus weight
-  coordinates of `i : IrrepClass ℂ G` by `n`.
-* `Papers.«arxiv-2410.12282».hasBoundedTorusWeights_transport`: linear-coordinate bound transport
+* `Papers.arxiv_2410_12282.hasBoundedTorusWeights`,
+  `Papers.arxiv_2410_12282.hasBoundedTorusWeightSum`: `ℓ^∞` and `ℓ¹` torus weight-bound
+  predicates on `IrrepClass ℂ G`.
+* `Papers.arxiv_2410_12282.hasBoundedTorusWeights_transport`: linear-coordinate bound transport
   between two torus parameterizations `e : T ≃ₜ* CompactTorus r` and
   `e₀ : T ≃ₜ* CompactTorus r₀`.
-* `Papers.«arxiv-2410.12282».eq_finrank_of_continuousMulEquiv_compactTorus`: equality of compact
+* `Papers.arxiv_2410_12282.eq_finrank_of_continuousMulEquiv_compactTorus`: equality of compact
   torus rank `r` and Lie-algebra dimension `dim Lie(T)`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.12282`):
+* `main.tex` (`arXiv:2410.12282v1`):
   * Section 3 (`lines 279–282`): `torusWeightMult`, `torusWeights`, `hasBoundedTorusWeights`,
-    `character_eq_sum_torusWeights`, `eq_finrank_of_continuousMulEquiv_compactTorus`.
+    `hasBoundedTorusWeightSum`, `character_eq_sum_torusWeights`,
+    `eq_finrank_of_continuousMulEquiv_compactTorus`.
 
 -/
 
@@ -317,6 +319,32 @@ def hasBoundedTorusWeights (e : T ≃ₜ* CompactTorus r) (n : ℕ) (i : IrrepCl
 theorem hasBoundedTorusWeights_def (e : T ≃ₜ* CompactTorus r) (n : ℕ) (i : IrrepClass ℂ G) :
     hasBoundedTorusWeights e n i =
       (∀ m ∈ torusWeights e i, ∀ j : Fin r, |m j| ≤ (n : ℤ)) := by rfl
+
+/-- Predicate stating that every torus weight `m ∈ torusWeights e i` has `ℓ¹` weight sum
+`∑ j, |m j| ≤ n`. -/
+def hasBoundedTorusWeightSum (e : T ≃ₜ* CompactTorus r) (n : ℕ) (i : IrrepClass ℂ G) : Prop :=
+  ∀ m ∈ torusWeights e i, (∑ j : Fin r, |m j|) ≤ (n : ℤ)
+
+/-- Definitional unfolding of `hasBoundedTorusWeightSum`. -/
+theorem hasBoundedTorusWeightSum_def (e : T ≃ₜ* CompactTorus r) (n : ℕ) (i : IrrepClass ℂ G) :
+    hasBoundedTorusWeightSum e n i =
+      (∀ m ∈ torusWeights e i, (∑ j : Fin r, |m j|) ≤ (n : ℤ)) := by rfl
+
+/-- Bounding the `ℓ¹` torus weight sum by `n` implies bounding every coordinate by `n`. -/
+theorem hasBoundedTorusWeightSum.hasBoundedTorusWeights {e : T ≃ₜ* CompactTorus r} {n : ℕ}
+    {i : IrrepClass ℂ G} (h : hasBoundedTorusWeightSum e n i) :
+    hasBoundedTorusWeights e n i := fun m hm j ↦
+  (Finset.single_le_sum (f := fun l ↦ |m l|) (fun _ _ ↦ abs_nonneg _)
+    (Finset.mem_univ j)).trans (h m hm)
+
+/-- Bounding every torus weight coordinate by `n` bounds the `ℓ¹` torus weight sum by `r * n`. -/
+theorem hasBoundedTorusWeights.hasBoundedTorusWeightSum_mul {e : T ≃ₜ* CompactTorus r} {n : ℕ}
+    {i : IrrepClass ℂ G} (h : hasBoundedTorusWeights e n i) :
+    hasBoundedTorusWeightSum e (r * n) i := fun m hm ↦ by
+  calc (∑ j : Fin r, |m j|)
+      ≤ ∑ _j : Fin r, (n : ℤ) := Finset.sum_le_sum fun j _ ↦ h m hm j
+    _ = ((r * n : ℕ) : ℤ) := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_mul]
 
 end TorusWeights
 

@@ -33,7 +33,7 @@ $m$ candidates (`Theis & Yosri 2022`, Theorem 3.2; `main.tex`, Section V Part ii
 * `main.tex`, Section V Part iii (line 328).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -237,7 +237,12 @@ private lemma measurable_sortedOrcEncoder (M : ℕ) [NeZero M] (P : Kernel W W) 
     exact MeasurableSet.iUnion fun σ ↦
       (MeasurableSet.univ.prod (measurableSet_sort_eq σ)).inter
         (((measurable_pi_apply (σ i)).comp measurable_fst) hs)
-  refine measurable_firstArgmax (measurableSet_orcScore_le P Q w
+  have hsorted_eq : sortedOrcEncoder M P Q w = fun p : (Fin M → W) × (Fin M → ℝ) ↦
+      firstArgmax (fun i ↦ orcScore P Q w (p.1 (Tuple.sort p.2 i))
+        (orderedGumbel (fun k ↦ -Real.log (p.2 (Tuple.sort p.2 k))) i)) := by
+    ext p; simp [sortedOrcEncoder, orcEncoder_def]
+  rw [hsorted_eq]
+  exact measurable_firstArgmax (measurableSet_orcScore_le P Q w
     (fun i ↦ (measurable_pi_apply i).comp hm_sort)
     (fun i ↦ (measurable_orderedGumbel_apply i).comp (measurable_pi_iff.mpr fun k ↦
       (Real.measurable_log.comp ((measurable_pi_apply k).comp
@@ -256,8 +261,9 @@ private lemma orcIndexLaw_eq_map_sortedOrcEncoder {M : ℕ} [NeZero M] (P : Kern
         orcEncoder P Q w p.1 (fun k ↦ -Real.log (p.2 (Tuple.sort p.2 k)))) := by
     rw [orcIndexLaw_eq_map_renyi]
     have hm1 : Measurable (fun p : (Fin M → W) × (Fin M → ℝ) ↦
-        orcEncoder P Q w p.1 (fun k ↦ -Real.log (p.2 k))) :=
-      measurable_firstArgmax (measurableSet_orcScore_le P Q w
+        orcEncoder P Q w p.1 (fun k ↦ -Real.log (p.2 k))) := by
+      simp_rw [orcEncoder_def]
+      exact measurable_firstArgmax (measurableSet_orcScore_le P Q w
         (fun i ↦ (measurable_pi_apply i).comp measurable_fst)
         (fun i ↦ (measurable_orderedGumbel_apply i).comp ((measurable_pi_iff.mpr fun k ↦
           (Real.measurable_log.comp ((measurable_pi_apply k).comp measurable_snd)).neg))))
@@ -281,8 +287,9 @@ private lemma orcIndexLaw_eq_map_sortedOrcEncoder {M : ℕ} [NeZero M] (P : Kern
       ← Measure.map_map hm1 (measurable_id.prodMap (measurable_comp_sort M)), hren_eq]
   rw [h1]
   have hm2 : Measurable (fun p : (Fin M → W) × (Fin M → ℝ) ↦
-      orcEncoder P Q w p.1 (fun k ↦ -Real.log (p.2 (Tuple.sort p.2 k)))) :=
-    measurable_firstArgmax (measurableSet_orcScore_le P Q w
+      orcEncoder P Q w p.1 (fun k ↦ -Real.log (p.2 (Tuple.sort p.2 k)))) := by
+    simp_rw [orcEncoder_def]
+    exact measurable_firstArgmax (measurableSet_orcScore_le P Q w
       (fun i ↦ (measurable_pi_apply i).comp measurable_fst)
       (fun i ↦ (measurable_orderedGumbel_apply i).comp (measurable_pi_iff.mpr fun k ↦
         (Real.measurable_log.comp ((measurable_pi_apply k).comp
@@ -375,10 +382,12 @@ private lemma integral_log_orcIndexLaw_le_raceRank {M : ℕ} [NeZero M] (P : Ker
               (fun i ↦ orcScore P Q w (c i) (-Real.log (e i))) (σ k)
             exact h
           refine lt_of_le_of_ne hle fun heq ↦ ?_
+          have heq' := heq
+          simp only [orcScore_def] at heq'
           have h1 := orcScore_neg_log_le_iff (rnDensity_nonneg P Q w (c (σ k)))
-            (rnDensity_nonneg P Q w (c i₀)) (he_pos (σ k)) (he_pos i₀) |>.mp heq.le
+            (rnDensity_nonneg P Q w (c i₀)) (he_pos (σ k)) (he_pos i₀) |>.mp heq'.le
           have h2 := orcScore_neg_log_le_iff (rnDensity_nonneg P Q w (c i₀))
-            (rnDensity_nonneg P Q w (c (σ k))) (he_pos i₀) (he_pos (σ k)) |>.mp heq.symm.le
+            (rnDensity_nonneg P Q w (c (σ k))) (he_pos i₀) (he_pos (σ k)) |>.mp heq'.symm.le
           simp only [expTimeScore_def, hk0, hi₀_nz, ↓reduceIte, WithTop.coe_le_coe] at h1 h2
           exact he_dist (σ k) i₀ hne hk0 hi₀_nz (le_antisymm h2 h1)
     have hcard : (σ.symm i₀ : ℕ) = raceRank M P Q w c e := by
@@ -491,7 +500,7 @@ def expSurvive (P : Kernel W W) (Q : Measure W) (w : W) (t : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `expSurvive`. -/
 theorem expSurvive_def (P : Kernel W W) (Q : Measure W) (w : W) (t : ℝ) :
-    expSurvive P Q w t = ∫ c : W, Real.exp (-(max t 0 * rnDensity P Q w c)) ∂Q := rfl
+    expSurvive P Q w t = ∫ c : W, Real.exp (-(max t 0 * rnDensity P Q w c)) ∂Q := by rfl
 
 theorem expSurvive_antitone (P : Kernel W W) (Q : Measure W) [IsProbabilityMeasure Q]
     (w : W) : Antitone (expSurvive P Q w) := fun t₁ t₂ hle ↦ by

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: P.K. Ratnakumar, Joachim Toft, Jasson
    Vindas, "Non-isometric translation and modulation invariant Hilbert spaces",
-   arXiv:2407.08435, https://arxiv.org/abs/2407.08435v1, DOI:
+   arXiv:2407.08435, https://arxiv.org/abs/2407.08435v3, DOI:
    https://doi.org/10.1016/j.jmaa.2025.129530. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.Analysis.Normed.Operator.Extend
 Formalization of the main classification theorems for translation and modulation invariant
 complex Hilbert spaces continuously embedded in $\mathcal{S}'(\mathbf{R}^d)$ from P. K.
 Ratnakumar, J. Toft, and J. Vindas, *Non-isometric translation and modulation invariant Hilbert
-spaces* (`arXiv:2407.08435v1`, Section 0 and Section 1), under standard Lean axioms (`propext`,
+spaces* (`arXiv:2407.08435v3`, Section 0 and Section 1), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
 * **Theorem 0.2** (`\label{Thm:InvHilbertSpaces1}`, `isometric_tfShift_hilbert_iso_lpTwo`):

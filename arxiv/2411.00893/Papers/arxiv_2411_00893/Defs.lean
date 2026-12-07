@@ -10,6 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.NumericalAnalysis.Interpolation.Prony.Basic
 public import PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.LinearAlgebra.Vandermonde
@@ -51,17 +52,13 @@ Kernels*).
 ## Source correspondence
 
 * Notation (`SBD.tex:193-214`): `xi`, `wMat`, `vMat`, `dftVec`, `gramMatrix`, `mse`.
-* Section 2 Image Formation (`SBD.tex:216-256`, `\eqref{eq:ToF measurements}`,
-  `\eqref{eq:filtered samples}`): `irfKernel`, `srfSignal`, `tofSamples`, `tofSampleVec`.
-* Section 3 Strang–Fix Properties (`SBD.tex:266-421`, `\eqref{eq:reproducing kernel}`,
-  `\eqref{eq:Strang-Fix conditions}`, `\eqref{eq:Fourier series}`, `\eqref{eq:C formula}`):
+* Section 2 Image Formation (`SBD.tex:216-256`, Eqs. (2.2)–(2.3)): `irfKernel`, `srfSignal`,
+  `tofSamples`, `tofSampleVec`.
+* Section 3 Strang–Fix Properties (`SBD.tex:266-421`, Eqs. (3.1)–(3.2), (3.6), (3.9)):
   `reflectKernel`, `laplaceTransform`, `fourierSeriesCoeff`, `HasExpPolyReprod`,
   `HasFiniteExpReprod`, `SatisfiesStrangFixLaplace`, `expMoments`.
-* Section 4 Blind Super-Resolved ToF Imaging (`SBD.tex:423-697`, `\eqref{eq:circ model}`,
-  `\eqref{eq:global problem}`, `\eqref{eq:linearization}`, `\eqref{eq:matrices}`,
-  `\eqref{eq:normalization}`, `\eqref{eq:optimal solution}`, `\eqref{eq:parameter estimates}`,
-  `\eqref{eq:opt phi}`, `\eqref{eq:ini}`, `\eqref{eq:stopping criterion}`):
-  `circConv`, `pronyNodes`, `pronyFilterEval`, `qPolyOfNodes`, `pPolyOfNodes`,
+* Section 4 Blind Super-Resolved ToF Imaging (`SBD.tex:423-697`, Eqs. (4.1), (4.8), (4.12)–(4.15),
+  (4.17)–(4.20)): `circConv`, `pronyNodes`, `pronyFilterEval`, `qPolyOfNodes`, `pPolyOfNodes`,
   `rationalSpikeModel`, `modulatedRationalSpikeModel`, `globalObjective`, `p1InitialEstimate`,
   `p1Residual`, `invDiagMat`, `p1MatA`, `p1MatB`, `p1MatC`, `kktMatrix`, `kktRhs`,
   `parsevalInner`, `residueAmplitude`, `p2LeastSquaresUpdate`, `initKernelEstimate`,
@@ -70,8 +67,8 @@ Kernels*).
 ## Formalization Notes
 
 See `README.md#formalization-notes` for formal disproofs and sharp repairs of discrepancies in
-`lemma:moment decomposition` (`SBD.tex:372-421`), `thm:signal model` (`SBD.tex:446-515`), and
-the principal-branch delay inversion in `\eqref{eq:parameter estimates}` (`SBD.tex:578`).
+Lemma 3.2 (`SBD.tex:372-421`), Proposition 4.1 (`SBD.tex:446-515`), and the principal-branch delay
+inversion in Eq. (4.12) (`SBD.tex:578`).
 -/
 
 public section
@@ -299,7 +296,7 @@ theorem hasExpPolyReprod_iff (φ : ℝ → ℂ) (T : ℝ) {M H : ℕ} (ν : Fin 
           ((t : ℂ) ^ h.val * Complex.exp (-ν m * (t : ℂ) / (T : ℂ))) := by
   unfold HasExpPolyReprod; rfl
 
-/-- Finite-sum exponential reproduction on $[0, \tau)$ (`lemma:moment decomposition`):
+/-- Finite-sum exponential reproduction on $[0, \tau)$ (Lemma 3.2):
 $e^{-\nu_m t / T} = \sum_{n=0}^{N-1} \mu_{m,n} \overline{\varphi}(t - nT)$ for $t \in [0, \tau)$.
 -/
 def HasFiniteExpReprod (φ : ℝ → ℂ) (T τ : ℝ) {M N : ℕ} (ν : Fin M → ℂ)
@@ -316,7 +313,7 @@ theorem hasFiniteExpReprod_iff (φ : ℝ → ℂ) (T τ : ℝ) {M N : ℕ} (ν :
           ∑ n : Fin N, μ m n * reflectKernel φ (t - (n.val : ℝ) * T) := by
   unfold HasFiniteExpReprod; rfl
 
-/-- Generalized Laplace Strang–Fix conditions `\eqref{eq:Strang-Fix conditions}`:
+/-- Generalized Laplace Strang–Fix conditions Eq. (3.2):
 $\partial_\nu^{(h)} \mathcal{L}_\varphi(\nu_m) \ne 0$ and
 $\partial_\nu^{(h)} \mathcal{L}_\varphi(\nu_m + 2\pi i l / T) = 0$ for $l \ne 0$. -/
 def SatisfiesStrangFixLaplace (φ : ℝ → ℂ) (T : ℝ) {M : ℕ} (H : ℕ) (ν : Fin M → ℂ) : Prop :=
@@ -395,7 +392,7 @@ theorem pPolyOfNodes_def {K : ℕ} (N : ℕ) (Γ u : Fin K → ℂ) :
 
 /-- Unmodulated rational spike signal $d_{\mathbf{r}}[n] =
 \frac{1}{N} \sum_{k=0}^{K-1} \frac{\Gamma[k](1 - u_k^N)}{1 - u_k \xi_N^n}$
-from `\eqref{eq:circ model}`. -/
+from Eq. (4.1). -/
 noncomputable def rationalSpikeModel {K : ℕ} (N : ℕ) (Γ u : Fin K → ℂ) (n : Fin N) : ℂ :=
   (N : ℂ)⁻¹ * ∑ k : Fin K, Γ k * (1 - u k ^ N) / (1 - u k * xi N n.val)
 
@@ -529,7 +526,7 @@ theorem p1MatC_inr {N K : ℕ} (φ d0 : Fin N → ℂ) (q : Fin (K + 1) → ℂ)
 
 /-- KKT saddle-point block matrix
 $\begin{bmatrix} \mathscr{G}(\mathbf{C}) & \mathbf{X}_0 \\ \mathbf{X}_0^{\mathsf{H}} & 0
-\end{bmatrix}$ from `\eqref{eq:optimal solution}`. -/
+\end{bmatrix}$ from Eq. (4.17). -/
 def kktMatrix {m n : Type*} [Fintype m]
     (C : Matrix m n ℂ) (x0 : n → ℂ) : Matrix (n ⊕ Unit) (n ⊕ Unit) ℂ :=
   Matrix.fromBlocks (gramMatrix C) (Matrix.of fun i (_ : Unit) ↦ x0 i)
@@ -543,7 +540,7 @@ theorem kktMatrix_def {m n : Type*} [Fintype m]
   unfold kktMatrix; rfl
 
 /-- Right-hand side vector $\begin{bmatrix} \mathbf{C}^{\mathsf{H}} \mathbf{u} \\ 1 \end{bmatrix}$
-of `\eqref{eq:optimal solution}`. -/
+of Eq. (4.17). -/
 def kktRhs {m n : Type*} [Fintype m] (C : Matrix m n ℂ) (u : m → ℂ) : n ⊕ Unit → ℂ :=
   Sum.elim (Cᴴ *ᵥ u) (fun _ ↦ 1)
 
@@ -563,7 +560,7 @@ theorem kktRhs_inr {m n : Type*} [Fintype m] (C : Matrix m n ℂ) (u : m → ℂ
 
 /-- Circle normalization integral $\frac{1}{2\pi} \int_0^{2\pi}
 (\mathsf{Q}_0(e^{-i\theta}))^* \mathsf{Q}_1(e^{-i\theta}) \, d\theta$ from
-`\eqref{eq:normalization}`. -/
+Eq. (4.15). -/
 noncomputable def parsevalInner {d : ℕ} (q0 q1 : Fin d → ℂ) : ℂ :=
   (2 * Real.pi : ℂ)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
     star (evalPolyVec q0 (Complex.exp (-Complex.I * (θ : ℂ)))) *
@@ -575,7 +572,7 @@ theorem parsevalInner_def {d : ℕ} (q0 q1 : Fin d → ℂ) :
         evalPolyVec q1 (Complex.exp (-Complex.I * (θ : ℂ))) := by
   unfold parsevalInner; rfl
 
-/-- Residue amplitude formula `\eqref{eq:parameter estimates}`:
+/-- Residue amplitude formula Eq. (4.12):
 $\Gamma_{\mathbf{r}}[k] = -\frac{N u_k \mathsf{P}_{\mathbf{r}}(u_k^{-1})}
 {(1 - u_k^N) \mathsf{Q}_{\mathbf{r}}'(u_k^{-1})}$. -/
 noncomputable def residueAmplitude (N : ℕ) (P Q : ℂ[X]) (u : ℂ) : ℂ :=
@@ -586,7 +583,7 @@ theorem residueAmplitude_def (N : ℕ) (P Q : ℂ[X]) (u : ℂ) :
       -(N : ℂ) * u * P.eval u⁻¹ / ((1 - u ^ N) * (Polynomial.derivative Q).eval u⁻¹) := by
   unfold residueAmplitude; rfl
 
-/-- P2 least-squares kernel update `\eqref{eq:opt phi}`:
+/-- P2 least-squares kernel update Eq. (4.18):
 $\boldsymbol{\varphi}_{\mathbf{r}} = \mathscr{G}(\mathbf{T}_{\mathbf{d}})^{-1}
 \mathbf{T}_{\mathbf{d}}^{\mathsf{H}} \mathbf{g}_{\mathbf{r}}$. -/
 noncomputable def p2LeastSquaresUpdate {N : ℕ} (d g : Fin N → ℂ) : Fin N → ℂ :=
@@ -597,7 +594,7 @@ theorem p2LeastSquaresUpdate_def {N : ℕ} (d g : Fin N → ℂ) :
       (gramMatrix (Matrix.circulant d))⁻¹ *ᵥ ((Matrix.circulant d)ᴴ *ᵥ g) := by
   unfold p2LeastSquaresUpdate; rfl
 
-/-- Random-phase kernel initialization `\eqref{eq:ini}`:
+/-- Random-phase kernel initialization Eq. (4.19):
 $\boldsymbol{\varphi}^{[0]} = \mathrm{Re}(\mathbf{V}_N^N
 \mathrm{diag}(e^{i\mathbf{w}}) \mathbf{W}_N^N \mathbf{g}_{\mathbf{r}})$. -/
 noncomputable def initKernelEstimate {N : ℕ} (w : Fin N → ℝ) (g : Fin N → ℂ) : Fin N → ℝ :=
@@ -610,7 +607,7 @@ theorem initKernelEstimate_def {N : ℕ} (w : Fin N → ℝ) (g : Fin N → ℂ)
         (wMat N N *ᵥ g))) n |>.re := by
   unfold initKernelEstimate; rfl
 
-/-- Algorithm 1 stopping criterion `\eqref{eq:stopping criterion}`:
+/-- Algorithm 1 stopping criterion Eq. (4.20):
 $\|\mathbf{g}_{\mathbf{r}} - \boldsymbol{\varphi} \circledast \mathbf{d}\|_2 \le \sigma$. -/
 def stoppingCriterion {N : ℕ} (g φ d : Fin N → ℂ) (σ : ℝ) : Prop :=
   Real.sqrt (globalObjective g φ d) ≤ σ
@@ -619,7 +616,20 @@ theorem stoppingCriterion_iff {N : ℕ} (g φ d : Fin N → ℂ) (σ : ℝ) :
     stoppingCriterion g φ d σ ↔ Real.sqrt (globalObjective g φ d) ≤ σ := by
   unfold stoppingCriterion; rfl
 
-end Papers.arxiv_2411_00893
+/-- State record for Algorithm 1 (`SBD.tex:653-675`). -/
+structure BlindToFState (N K : ℕ) where
+  /-- Current kernel estimate $\boldsymbol{\varphi}$. -/
+  phi : Fin N → ℂ
+  /-- Current rational spike-sequence estimate $\mathbf{d}$. -/
+  d : Fin N → ℂ
+  /-- Current denominator polynomial coefficients $\mathbf{q}$. -/
+  q : Fin (K + 1) → ℂ
+  /-- Current numerator polynomial coefficients $\mathbf{p}$. -/
+  p : Fin K → ℂ
+  /-- Whether Eq. (4.20) has triggered early termination. -/
+  terminated : Bool
+
+section NumericalAnalysisCompat
 
 namespace NumericalAnalysis
 
@@ -628,23 +638,25 @@ open scoped BigOperators Matrix Polynomial
 /-- Exponential moment sequence `y(m) = ∑ k, w k * (u k)^m` of Prony nodes `u` and weights `w`. -/
 @[expose] def pronyMoment {R : Type*} [CommSemiring R] {K : ℕ}
     (u w : Fin K → R) (m : ℕ) : R :=
-  ∑ k : Fin K, w k * u k ^ m
+  PaperLib.NumericalAnalysis.pronyMoment u w m
 
 theorem pronyMoment_def {R : Type*} [CommSemiring R] {K : ℕ}
     (u w : Fin K → R) (m : ℕ) :
-    pronyMoment u w m = ∑ k : Fin K, w k * u k ^ m := rfl
+    pronyMoment u w m = ∑ k : Fin K, w k * u k ^ m :=
+  PaperLib.NumericalAnalysis.pronyMoment_def u w m
 
 /-- Monic Prony annihilating polynomial `∏ k, (X - C (u k))`. -/
 @[expose] noncomputable def pronyPoly {R : Type*} [CommRing R] {K : ℕ}
     (u : Fin K → R) : Polynomial R :=
-  ∏ k : Fin K, (Polynomial.X - Polynomial.C (u k))
+  PaperLib.NumericalAnalysis.pronyPoly u
 
 theorem pronyPoly_def {R : Type*} [CommRing R] {K : ℕ} (u : Fin K → R) :
-    pronyPoly u = ∏ k : Fin K, (Polynomial.X - Polynomial.C (u k)) := rfl
+    pronyPoly u = ∏ k : Fin K, (Polynomial.X - Polynomial.C (u k)) :=
+  PaperLib.NumericalAnalysis.pronyPoly_def u
 
 theorem monic_pronyPoly {R : Type*} [CommRing R] {K : ℕ} (u : Fin K → R) :
     (pronyPoly u).Monic :=
-  Polynomial.monic_prod_of_monic _ _ fun k _ ↦ Polynomial.monic_X_sub_C (u k)
+  PaperLib.NumericalAnalysis.monic_pronyPoly u
 
 theorem natDegree_pronyPoly {R : Type*} [CommRing R] [Nontrivial R] {K : ℕ}
     (u : Fin K → R) : (pronyPoly u).natDegree = K := by
@@ -653,158 +665,96 @@ theorem natDegree_pronyPoly {R : Type*} [CommRing R] [Nontrivial R] {K : ℕ}
   simp
 
 theorem degree_pronyPoly {R : Type*} [CommRing R] [Nontrivial R] {K : ℕ}
-    (u : Fin K → R) : (pronyPoly u).degree = K := by
-  rw [Polynomial.degree_eq_natDegree (monic_pronyPoly u).ne_zero, natDegree_pronyPoly]
+    (u : Fin K → R) : (pronyPoly u).degree = K :=
+  PaperLib.NumericalAnalysis.degree_pronyPoly u
 
 @[simp]
 theorem coeff_pronyPoly_self {R : Type*} [CommRing R] {K : ℕ} (u : Fin K → R) :
-    (pronyPoly u).coeff K = 1 := by
-  rcases subsingleton_or_nontrivial R with _ | _
-  · exact Subsingleton.elim _ _
-  · simpa only [natDegree_pronyPoly u] using (monic_pronyPoly u).coeff_natDegree
+    (pronyPoly u).coeff K = 1 :=
+  PaperLib.NumericalAnalysis.coeff_pronyPoly_self u
 
 theorem eval_pronyPoly {R : Type*} [CommRing R] {K : ℕ} (u : Fin K → R) (z : R) :
-    (pronyPoly u).eval z = ∏ k : Fin K, (z - u k) := by
-  simp [pronyPoly_def, Polynomial.eval_prod]
+    (pronyPoly u).eval z = ∏ k : Fin K, (z - u k) :=
+  PaperLib.NumericalAnalysis.eval_pronyPoly u z
 
 theorem eval_pronyPoly_node {R : Type*} [CommRing R] {K : ℕ}
     (u : Fin K → R) (k : Fin K) :
-    (pronyPoly u).eval (u k) = 0 := by
-  rw [eval_pronyPoly]
-  exact Finset.prod_eq_zero (Finset.mem_univ k) (sub_self (u k))
+    (pronyPoly u).eval (u k) = 0 :=
+  PaperLib.NumericalAnalysis.eval_pronyPoly_node u k
 
 theorem isRoot_pronyPoly_iff {R : Type*} [CommRing R] [IsDomain R] {K : ℕ}
     (u : Fin K → R) (z : R) :
-    (pronyPoly u).IsRoot z ↔ ∃ k : Fin K, z = u k := by
-  simp [Polynomial.IsRoot, eval_pronyPoly, Finset.prod_eq_zero_iff, sub_eq_zero]
+    (pronyPoly u).IsRoot z ↔ ∃ k : Fin K, z = u k :=
+  PaperLib.NumericalAnalysis.isRoot_pronyPoly_iff u z
 
 /-- Lower `K` coefficients of `pronyPoly u`. -/
 @[expose] noncomputable def pronyCoeffVec {R : Type*} [CommRing R] {K : ℕ}
     (u : Fin K → R) : Fin K → R :=
-  fun j ↦ (pronyPoly u).coeff j.val
+  PaperLib.NumericalAnalysis.pronyCoeffVec u
 
 theorem pronyPoly_eq_X_pow_add_sum {R : Type*} [CommRing R] {K : ℕ} (u : Fin K → R) :
     pronyPoly u =
-      Polynomial.X ^ K + ∑ k : Fin K, Polynomial.C (pronyCoeffVec u k) * Polynomial.X ^ k.val := by
-  rcases subsingleton_or_nontrivial R with _ | _
-  · exact Subsingleton.elim _ _
-  · have hdeg : (pronyPoly u).natDegree < K + 1 := by rw [natDegree_pronyPoly]; omega
-    conv_lhs => rw [Polynomial.as_sum_range' (pronyPoly u) (K + 1) hdeg]
-    simp_rw [← Polynomial.C_mul_X_pow_eq_monomial]
-    rw [Finset.sum_range_succ, coeff_pronyPoly_self, map_one, one_mul, add_comm,
-      ← Fin.sum_univ_eq_sum_range]
-    rfl
+      Polynomial.X ^ K + ∑ k : Fin K, Polynomial.C (pronyCoeffVec u k) * Polynomial.X ^ k.val :=
+  PaperLib.NumericalAnalysis.pronyPoly_eq_X_pow_add_sum u
 
 /-- `K × K` Hankel matrix `H_{r, s} = y (r + s)`. -/
 @[expose] def hankelMatrix {R : Type*} (K : ℕ) (y : ℕ → R) : Matrix (Fin K) (Fin K) R :=
-  Matrix.of fun r s ↦ y (r.val + s.val)
+  PaperLib.NumericalAnalysis.hankelMatrix K y
 
 @[simp]
 theorem hankelMatrix_apply {R : Type*} (K : ℕ) (y : ℕ → R) (r s : Fin K) :
-    hankelMatrix K y r s = y (r.val + s.val) := rfl
+    hankelMatrix K y r s = y (r.val + s.val) :=
+  PaperLib.NumericalAnalysis.hankelMatrix_apply K y r s
 
 /-- Tail moment vector `r ↦ y (K + r)`. -/
 @[expose] def hankelTailVec {R : Type*} (K : ℕ) (y : ℕ → R) : Fin K → R :=
-  fun r ↦ y (K + r.val)
+  PaperLib.NumericalAnalysis.hankelTailVec K y
 
 @[simp]
 theorem hankelTailVec_apply {R : Type*} (K : ℕ) (y : ℕ → R) (r : Fin K) :
-    hankelTailVec K y r = y (K + r.val) := rfl
+    hankelTailVec K y r = y (K + r.val) :=
+  PaperLib.NumericalAnalysis.hankelTailVec_apply K y r
 
 /-- Initial moment vector `r ↦ y r`. -/
 @[expose] def hankelInitVec {R : Type*} (K : ℕ) (y : ℕ → R) : Fin K → R :=
-  fun r ↦ y r.val
+  PaperLib.NumericalAnalysis.hankelInitVec K y
 
 @[simp]
 theorem hankelInitVec_apply {R : Type*} (K : ℕ) (y : ℕ → R) (r : Fin K) :
-    hankelInitVec K y r = y r.val := rfl
+    hankelInitVec K y r = y r.val :=
+  PaperLib.NumericalAnalysis.hankelInitVec_apply K y r
 
 /-- Prony annihilation recurrence for exponential moments. -/
 theorem sum_pronyPoly_coeff_mul_pronyMoment {R : Type*} [CommRing R] {K : ℕ}
     (u w : Fin K → R) (s : ℕ) :
-    ∑ j ∈ Finset.range (K + 1), (pronyPoly u).coeff j * pronyMoment u w (j + s) = 0 := by
-  rcases subsingleton_or_nontrivial R with _ | _
-  · exact Subsingleton.elim _ _
-  · simp_rw [pronyMoment_def, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_eq_zero fun k _ ↦ ?_
-    have hfac :
-        ∑ j ∈ Finset.range (K + 1), (pronyPoly u).coeff j * (w k * u k ^ (j + s)) =
-          w k * u k ^ s * ∑ j ∈ Finset.range (K + 1), (pronyPoly u).coeff j * u k ^ j := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
-      rw [pow_add]
-      ring
-    rw [hfac, ← Polynomial.eval_eq_sum_range' (by rw [natDegree_pronyPoly]; omega),
-      eval_pronyPoly_node, mul_zero]
+    ∑ j ∈ Finset.range (K + 1), (pronyPoly u).coeff j * pronyMoment u w (j + s) = 0 :=
+  PaperLib.NumericalAnalysis.sum_pronyPoly_coeff_mul_pronyMoment u w s
 
 /-- Hankel linear system satisfied by `pronyCoeffVec u`. -/
 theorem hankelMatrix_mulVec_pronyCoeffVec {R : Type*} [CommRing R] {K : ℕ}
     (u w : Fin K → R) :
     hankelMatrix K (pronyMoment u w) *ᵥ pronyCoeffVec u =
-      -hankelTailVec K (pronyMoment u w) := by
-  ext r
-  have hsum := sum_pronyPoly_coeff_mul_pronyMoment u w r.val
-  rw [Finset.sum_range_succ, coeff_pronyPoly_self, one_mul, ← Fin.sum_univ_eq_sum_range] at hsum
-  have hmul :
-      (hankelMatrix K (pronyMoment u w) *ᵥ pronyCoeffVec u) r =
-        ∑ s : Fin K, (pronyPoly u).coeff s.val * pronyMoment u w (s.val + r.val) := by
-    simp only [Matrix.mulVec, dotProduct, hankelMatrix_apply, pronyCoeffVec]
-    refine Finset.sum_congr rfl fun s _ ↦ ?_
-    rw [Nat.add_comm r.val s.val, mul_comm]
-  rw [Pi.neg_apply, hankelTailVec_apply, hmul]
-  exact eq_neg_of_add_eq_zero_left hsum
+      -hankelTailVec K (pronyMoment u w) :=
+  PaperLib.NumericalAnalysis.hankelMatrix_mulVec_pronyCoeffVec u w
 
 /-- Transposed Vandermonde representation of the initial Prony moments. -/
 theorem vandermonde_transpose_mulVec_weights {R : Type*} [CommRing R] {K : ℕ}
     (u w : Fin K → R) :
-    (Matrix.vandermonde u)ᵀ *ᵥ w = hankelInitVec K (pronyMoment u w) := by
-  ext r
-  simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Matrix.vandermonde_apply,
-    hankelInitVec_apply, pronyMoment_def]
-  refine Finset.sum_congr rfl fun k _ ↦ mul_comm _ _
-
-/-- Symmetric Vandermonde–diagonal factorization of the Prony Hankel matrix. -/
-private theorem hankelMatrix_pronyMoment_eq {R : Type*} [CommRing R] {K : ℕ}
-    (u w : Fin K → R) :
-    hankelMatrix K (pronyMoment u w) =
-      (Matrix.vandermonde u)ᵀ * Matrix.diagonal w * Matrix.vandermonde u := by
-  ext r s
-  rw [hankelMatrix_apply, pronyMoment_def, Matrix.mul_apply]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  rw [Matrix.mul_diagonal, Matrix.transpose_apply, Matrix.vandermonde_apply,
-    Matrix.vandermonde_apply, pow_add]
-  ring
+    (Matrix.vandermonde u)ᵀ *ᵥ w = hankelInitVec K (pronyMoment u w) :=
+  PaperLib.NumericalAnalysis.vandermonde_transpose_mulVec_weights u w
 
 /-- Invertibility characterization of the Prony Hankel matrix over a field. -/
 theorem isUnit_hankelMatrix_pronyMoment_iff {F : Type*} [Field F] {K : ℕ}
     (u w : Fin K → F) :
-    IsUnit (hankelMatrix K (pronyMoment u w)) ↔ Function.Injective u ∧ ∀ k, w k ≠ 0 := by
-  rw [Matrix.isUnit_iff_isUnit_det, hankelMatrix_pronyMoment_eq, Matrix.det_mul, Matrix.det_mul,
-    Matrix.det_transpose, Matrix.det_diagonal, isUnit_iff_ne_zero]
-  simp only [mul_ne_zero_iff, Finset.prod_ne_zero_iff, Finset.mem_univ, forall_const,
-    Matrix.det_vandermonde_ne_zero_iff]
-  tauto
+    IsUnit (hankelMatrix K (pronyMoment u w)) ↔ Function.Injective u ∧ ∀ k, w k ≠ 0 :=
+  PaperLib.NumericalAnalysis.isUnit_hankelMatrix_pronyMoment_iff u w
 
 /-- Closed-form Hankel recovery of `pronyCoeffVec u`. -/
 theorem neg_inv_hankelMatrix_mulVec_pronyMoment {F : Type*} [Field F] {K : ℕ}
     {u w : Fin K → F} (hu : Function.Injective u) (hw : ∀ k, w k ≠ 0) :
     -(hankelMatrix K (pronyMoment u w))⁻¹ *ᵥ hankelTailVec K (pronyMoment u w) =
-      pronyCoeffVec u := by
-  have hdet : IsUnit (hankelMatrix K (pronyMoment u w)).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp ((isUnit_hankelMatrix_pronyMoment_iff u w).mpr ⟨hu, hw⟩)
-  calc
-    -(hankelMatrix K (pronyMoment u w))⁻¹ *ᵥ hankelTailVec K (pronyMoment u w)
-        = (hankelMatrix K (pronyMoment u w))⁻¹ *ᵥ -hankelTailVec K (pronyMoment u w) := by
-          rw [Matrix.neg_mulVec, Matrix.mulVec_neg]
-    _ = (hankelMatrix K (pronyMoment u w))⁻¹ *ᵥ
-          (hankelMatrix K (pronyMoment u w) *ᵥ pronyCoeffVec u) := by
-        rw [hankelMatrix_mulVec_pronyCoeffVec]
-    _ = ((hankelMatrix K (pronyMoment u w))⁻¹ * hankelMatrix K (pronyMoment u w)) *ᵥ
-          pronyCoeffVec u := by
-        rw [Matrix.mulVec_mulVec]
-    _ = pronyCoeffVec u := by
-        rw [Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec]
+      pronyCoeffVec u :=
+  PaperLib.NumericalAnalysis.neg_inv_hankelMatrix_mulVec_pronyMoment hu hw
 
 /-- Conversive `2 * K`-moment reconstruction from a Hankel solution `p'` and its roots `u'`. -/
 theorem pronyMoment_eq_of_hankel_mulVec {F : Type*} [Field F] {K : ℕ}
@@ -813,55 +763,12 @@ theorem pronyMoment_eq_of_hankel_mulVec {F : Type*} [Field F] {K : ℕ}
     (hpoly : Polynomial.X ^ K + ∑ k : Fin K, Polynomial.C (p' k) * Polynomial.X ^ k.val =
       pronyPoly u')
     (hu' : Function.Injective u') {m : ℕ} (hm : m < 2 * K) :
-    pronyMoment u' (((Matrix.vandermonde u')ᵀ)⁻¹ *ᵥ hankelInitVec K y) m = y m := by
-  let w' := ((Matrix.vandermonde u')ᵀ)⁻¹ *ᵥ hankelInitVec K y
-  have hcoeff : p' = pronyCoeffVec u' := by
-    ext j
-    have hcj := congrArg (fun P : Polynomial F ↦ P.coeff j.val) hpoly
-    have hlt : j.val ≠ K := Nat.ne_of_lt j.isLt
-    have hsum :
-        (∑ k : Fin K, Polynomial.C (p' k) * Polynomial.X ^ k.val).coeff j.val = p' j := by
-      have hmap :
-          (∑ k : Fin K, Polynomial.C (p' k) * Polynomial.X ^ k.val).coeff j.val =
-            ∑ k : Fin K, (Polynomial.C (p' k) * Polynomial.X ^ k.val).coeff j.val :=
-        map_sum (Polynomial.lcoeff F j.val)
-          (fun k : Fin K ↦ Polynomial.C (p' k) * Polynomial.X ^ k.val) Finset.univ
-      rw [hmap, Finset.sum_eq_single j]
-      · simp
-      · intro b _ hb
-        have : j.val ≠ b.val := fun h ↦ hb (Fin.ext h.symm)
-        simp [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, this]
-      · intro hj; exact False.elim (hj (Finset.mem_univ j))
-    simp only [Polynomial.coeff_add, Polynomial.coeff_X_pow, hlt, ↓reduceIte, zero_add, hsum] at hcj
-    exact hcj
-  have hV_det : IsUnit ((Matrix.vandermonde u')ᵀ).det := by
-    rw [Matrix.det_transpose, isUnit_iff_ne_zero]
-    exact Matrix.det_vandermonde_ne_zero_iff.mpr hu'
-  have hinit : ∀ r : Fin K, pronyMoment u' w' r.val = y r.val := fun r ↦ by
-    have hmul : (Matrix.vandermonde u')ᵀ *ᵥ w' = hankelInitVec K y := by
-      dsimp only [w']
-      rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hV_det, Matrix.one_mulVec]
-    have hreq := congrFun ((vandermonde_transpose_mulVec_weights u' w').symm.trans hmul) r
-    simpa only [hankelInitVec_apply] using hreq
-  induction m using Nat.strong_induction_on with
-  | ind m ih =>
-    by_cases hmK : m < K
-    · exact hinit ⟨m, hmK⟩
-    · have hrlt : m - K < K := by omega
-      let r : Fin K := ⟨m - K, hrlt⟩
-      have hm_eq : K + r.val = m := by dsimp only [r]; omega
-      have hrec_y := congrFun hh r
-      have hrec_w := congrFun (hankelMatrix_mulVec_pronyCoeffVec u' w') r
-      simp only [Matrix.mulVec, dotProduct, hankelMatrix_apply, Pi.neg_apply,
-        hankelTailVec_apply, hm_eq] at hrec_y hrec_w
-      have hsum_eq :
-          ∑ s : Fin K, pronyMoment u' w' (r.val + s.val) * pronyCoeffVec u' s =
-            ∑ s : Fin K, y (r.val + s.val) * p' s := by
-        refine Finset.sum_congr rfl fun s _ ↦ ?_
-        rw [hcoeff, ih (r.val + s.val) (by dsimp only [r]; omega) (by dsimp only [r]; omega)]
-      have hneg : -pronyMoment u' w' m = -y m := by
-        rw [← hrec_w, ← hrec_y, hsum_eq]
-      exact neg_inj.mp hneg
+    pronyMoment u' (((Matrix.vandermonde u')ᵀ)⁻¹ *ᵥ hankelInitVec K y) m = y m :=
+  PaperLib.NumericalAnalysis.pronyMoment_eq_of_hankel_mulVec hh hpoly hu' hm
 
 end NumericalAnalysis
+
+end NumericalAnalysisCompat
+
+end Papers.arxiv_2411_00893
 

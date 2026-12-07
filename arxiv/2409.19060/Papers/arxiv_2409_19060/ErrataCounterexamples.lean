@@ -38,8 +38,8 @@ counterexample for Equation `(3)`:
    For `0 < ε₀ < 1`, the schedule `ε_i = ε₀^(1 + i / I)` decreases with `i` rather than
    increasing, witnessed at `ε₀ = 1/2`, `I = 2`, `i = 0` vs `i = 1`.
 3. **Appendix B denominator and final `p`-value bound
-   (`\label{deltawi}`, `main.tex:529, 538–543`)**:
-   Replacing `∑_{j ≠ i} w_j + w_i'` by `∑_{j = 1}^k w_j + w_i'` in `\label{deltawi}`
+   (Equation `(15)`, `main.tex:529, 538–543`)**:
+   Replacing `∑_{j ≠ i} w_j + w_i'` by `∑_{j = 1}^k w_j + w_i'` in Equation `(15)`
    (`main.tex:529`) produces a smaller expression that fails to upper-bound the true weight
    variation, witnessed for `k = 1` and `m₀ = 2` (`w₀ = 1`, `w₀' = 27/11`), and the final bound
    in `main.tex:538–543` is violated for `k = 1`, `m₀ = 4` under single-observation insertion.
@@ -116,9 +116,9 @@ end Erratum2MultiplicativeSchedule
 
 section Erratum3AppendixBDenominator
 
-/-- **Erratum 3a Counterexample (`\label{deltawi}`, `main.tex:529`)**:
+/-- **Erratum 3a Counterexample (Equation `(15)`, `main.tex:529`)**:
 for `k = 1` bin of size `m₀ = 2` (`w₀ = kendallBinWeight 2 = 1`,
-`w₀' = kendallBinWeight 3 = 27 / 11`), the second line of `\label{deltawi}` underestimates the
+`w₀' = kendallBinWeight 3 = 27 / 11`), the second line of Equation `(15)` underestimates the
 true weight variation `|w₀' / √w₀' - w₀ / √w₀|`. -/
 theorem counterexample_appendixB_weight_denominator :
     let w₀ : ℝ := kendallBinWeight 2

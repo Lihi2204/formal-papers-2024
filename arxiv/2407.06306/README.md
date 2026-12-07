@@ -1,4 +1,6 @@
-# Formalization of `arXiv:2407.06306v1`
+# Formalization of `arXiv:2407.06306v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
@@ -12,7 +14,7 @@ None.
 - **Copyright**: Copyright © 2024 James Baglama, Jonathan A. Chávez-Casillas, and Vasilije Perović
   (retained under CC BY 4.0).
 - **Source**: [https://arxiv.org/abs/2407.06306](https://arxiv.org/abs/2407.06306)
-  (`arXiv:2407.06306v1`, `BagCP2024_ARXIV_Version_Submission.tex`)
+  (`arXiv:2407.06306v3`, `BagCP2024_ARXIV_Version_Submission.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
   (legal code:

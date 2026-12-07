@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Kalaj, "Minimization of Dirichlet
    energy of j−degree mappings between annuli", arXiv:2405.08902,
-   https://arxiv.org/abs/2405.08902v1, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
+   https://arxiv.org/abs/2405.08902v2, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.MetricSpace.Lipschitz
 This module completes the proof of the Jacobian pullback free-Lagrangian integral identity on
 $\mathcal{H}_j(\mathbb{A}(r_1, r_2), \mathbb{A}(R_1, R_2))$ from David Kalaj,
 *Minimization of Dirichlet energy of $j$-degree mappings between annuli*
-(`arXiv:2405.08902v1`, Section 3, Equation `\eqref{easi0}`), combining the radial Piola field
+(`arXiv:2405.08902v2`, Section 3, Equation `\eqref{easi0}`), combining the radial Piola field
 (`Papers.arxiv_2405_08902.RadialPiolaField`), the weak Piola divergence identity on logarithmic
 strip subrectangles (`Papers.arxiv_2405_08902.StripPiolaIdentity`), and $W^{1,2}_0$ boundary
 annular trace decay estimates (`Papers.arxiv_2405_08902.AnnularBoundaryDecay`).
@@ -39,7 +39,7 @@ annular trace decay estimates (`Papers.arxiv_2405_08902.AnnularBoundaryDecay`).
 
 ## Source correspondence
 
-Corresponds to `arXiv:2405.08902v1` (`DegreeJEnergy.tex`), Section 3:
+Corresponds to `arXiv:2405.08902v2` (`DegreeJEnergy.tex`), Section 3:
 
 * Section 3:
   `Papers.arxiv_2405_08902.integral_jacobian_pullback_openAnnulus`.

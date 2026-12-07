@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Philippe Malbos, Tanguy Massacrier, Georg
    Struth, "Single-set cubical categories and their formalisation with a proof assistant
-   (extended version)", arXiv:2401.10553 (v1), https://arxiv.org/abs/2401.10553. Original paper
+   (extended version)", arXiv:2401.10553 (v3), https://arxiv.org/abs/2401.10553. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2401_10553.SingleSetIteratedSym
 
 This module formalizes helper laws for `SingleSetCubNCat`, subtype restriction for single-set
 categories, and the truncation functors $U^n_m : \SinCat{n} \to \SinCat{m}$ and
-$U_m : \SinCat{\omega} \to \SinCat{m}$ from Malbos, Massacrier, and Struth (`arXiv:2401.10553v1`,
+$U_m : \SinCat{\omega} \to \SinCat{m}$ from Malbos, Massacrier, and Struth (`arXiv:2401.10553v3`,
 Section 2.2).
 
 ## Main declarations
@@ -32,7 +32,7 @@ Section 2.2).
 ## Source correspondence
 
 Compiled source `formal_arXiv_ExtendedVersion_V1.tex`
-(`arXiv:2401.10553v1`, Section 2.2 `\label{SS:SingleSetCubicalCategories}`, Truncations).
+(`arXiv:2401.10553v3`, Section 2.2 `\label{SS:SingleSetCubicalCategories}`, Truncations).
 
 ## Formalization Notes
 

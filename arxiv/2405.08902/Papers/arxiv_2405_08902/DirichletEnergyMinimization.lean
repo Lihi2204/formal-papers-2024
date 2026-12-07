@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Kalaj, "Minimization of Dirichlet
    energy of j−degree mappings between annuli", arXiv:2405.08902,
-   https://arxiv.org/abs/2405.08902v1, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
+   https://arxiv.org/abs/2405.08902v2, DOI: https://doi.org/10.1016/j.na.2024.113671. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 This module establishes the global Dirichlet energy lower bounds on
 $\mathcal{H}_j(\mathbb{A}(1, r), \mathbb{A}(1, R))$ from David Kalaj,
 *Minimization of Dirichlet energy of $j$-degree mappings between annuli*
-(`arXiv:2405.08902v1`, Sections 4.1 and 4.2):
+(`arXiv:2405.08902v2`, Sections 4.1 and 4.2):
 
 1. **Conformal regime** ($R = r^j$, $c_1 = 0$, Section 4.1(i)):
    $\mathcal{E}[h] \ge 2\pi j (R^2 - 1) = \mathcal{E}[g^\circ]$.
@@ -56,11 +56,11 @@ $\mathcal{H}_j(\mathbb{A}(1, r), \mathbb{A}(1, R))$ from David Kalaj,
   `planarDirichletEnergy_unitSqueezingHarmonicMap_le_of_not_generalNitscheBound`
   (minimization below `generalNitscheBound j r R`).
 * `Papers.arxiv_2405_08902.not_nonelasticBeta_eq_paper_beta1`: counterexample refuting the
-  missing $j^2$ factor in the second expression of `\label{beta1}` (`arXiv:2405.08902v1`, line 457).
+  missing $j^2$ factor in the second expression of `\label{beta1}` (`arXiv:2405.08902v2`, line 457).
 
 ## Source correspondence
 
-Corresponds to `arXiv:2405.08902v1` (`DegreeJEnergy.tex`), Sections 4.1–4.3:
+Corresponds to `arXiv:2405.08902v2` (`DegreeJEnergy.tex`), Sections 4.1–4.3:
 
 * Section 4.1(i) (`conformal case`):
   `Papers.arxiv_2405_08902.planarDirichletEnergy_stationaryHarmonicMap_le_conformal`.
@@ -75,7 +75,7 @@ Corresponds to `arXiv:2405.08902v1` (`DegreeJEnergy.tex`), Sections 4.1–4.3:
 
 ## Formalization Notes
 
-* Section 4.3, `\label{beta1}` (`arXiv:2405.08902v1`, line 457): writes
+* Section 4.3, `\label{beta1}` (`arXiv:2405.08902v2`, line 457): writes
   $\beta = \sqrt{j^2 s^2 + c_1}/(j s) = \sqrt{G(t)^2 + c_1}/(j G(t))$, omitting the factor $j^2$
   multiplying $G(t)^2$ in the second numerator. Disproved at $(j, r, R, t) = (2, 2, 17/8, 3/2)$ in
   `Papers.arxiv_2405_08902.not_nonelasticBeta_eq_paper_beta1`.
@@ -939,7 +939,7 @@ end BelowNitscheBound
 
 section Errata
 
-/-- Disproof of the literal second expression in `\label{beta1}` (`arXiv:2405.08902v1`, Section 4.3,
+/-- Disproof of the literal second expression in `\label{beta1}` (`arXiv:2405.08902v2`, Section 4.3,
 line 457), which writes $\sqrt{G(t)^2 + c_1} / (j G(t))$ instead of
 $\sqrt{j^2 G(t)^2 + c_1} / (j G(t))$: evaluated at $j = 2$, $r = 2$, $R = 17/8$, and
 $t = 3/2$. -/

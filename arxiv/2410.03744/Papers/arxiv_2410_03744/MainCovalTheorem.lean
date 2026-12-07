@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Petr Blaschke, "Coval description of the
-   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v1),
+   boundary of a numerical range and the secondary values of a matrix", arXiv:2410.03744 (v3),
    https://arxiv.org/abs/2410.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.FinCases
 
 Formalization of Theorem `maint` (L1352–1447), Remark L1448–1462, Example `numrangenormal`
 (L1463–1483), and Section 1 Theorem `maintint` (L256–261) of Petr Blaschke's *Coval description of
-the boundary of a numerical range and the secondary values of a matrix* (`arXiv:2410.03744v1`).
+the boundary of a numerical range and the secondary values of a matrix* (`arXiv:2410.03744v3`).
 
 ## Main declarations
 

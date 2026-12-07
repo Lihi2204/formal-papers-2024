@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Saad Kriouile, Mohamad Assaad, Amira
    Alloum, Touraj Soleymani, "Optimal Denial-of-Service Attacks Against Partially-Observable
-   Real-Time Monitoring Systems", arXiv:2409.16794 (v1), https://arxiv.org/abs/2409.16794.
+   Real-Time Monitoring Systems", arXiv:2409.16794 (v2), https://arxiv.org/abs/2409.16794.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,7 +48,7 @@ time (AAT).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2409.16794v1`), Section 2.4:
+* `main.tex` (`arXiv:2409.16794v2`), Section 2.4:
   * `\label{fig:dtmc}`: `thresholdKernel`, `activeResetProb`.
   * `\label{prop:stationary_distribution}`, `\label{stationarydistribution}`:
     `stationaryNormalizer`, `thresholdProb`, `hasSum_thresholdProb_one`,

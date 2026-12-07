@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2408_11211.Defs
-public import Papers.arxiv_2408_11211.PsiProperties
 
+import Papers.arxiv_2408_11211.PsiProperties
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.List.Sort
 
@@ -26,9 +26,9 @@ Formalizes Section 3 and Appendices B–C of `arXiv:2408.11211v1`:
    `thm_same_t`, `algBaseMinTau_eq_algSimplexTau`.
 3. Algorithm 2 and Moreau decompositions:
    `algSimplexProj_eq_simplexProj`, `proxLinfty_eq_moreau_simplex`,
-   `proxLinfty_eq_sub_l1BallProj`, `simplexProj_unit_sum_eq_one`,
+   `l1BallProj_eq_condat`, `proxLinfty_eq_sub_l1BallProj`, `simplexProj_unit_sum_eq_one`,
    `optTau_eq_mul_algSimplexTau_unit`, `proxLinfty_eq_moreau_l1Ball`.
-4. Exactness of Algorithm 5 (`\label{alg:eff_min}`, Appendix B): `algDivideConquerTau_eq_optTau`,
+4. Exactness of Algorithm 5 (`main.tex:652–690`, Appendix B): `algDivideConquerTau_eq_optTau`,
    `algDivideConquer_eq_proxLinfty`, `algDivideConquer_isProxLinfty`.
 -/
 
@@ -40,12 +40,9 @@ section SortedMagnitudeAndActiveSet
 
 variable {m : ℕ}
 
-private theorem sortedAbs_eq_def (x : EuclideanSpace ℝ (Fin m)) (i : Fin m) :
-    sortedAbs x i = (sortedAbsList x)[i.1]'(by rw [length_sortedAbsList]; exact i.2) := rfl
-
 private lemma list_ofFn_sortedAbs_eq (x : EuclideanSpace ℝ (Fin m)) :
     List.ofFn (fun i : Fin m ↦ sortedAbs x i) = sortedAbsList x := by
-  apply List.ext_getElem (by simp); intro n _ _; simp [sortedAbs_eq_def]
+  apply List.ext_getElem (by simp); intro n _ _; simp [sortedAbs_def]
 
 private lemma pos_dim_of_lt_l1Norm {α : ℝ} (hα : 0 ≤ α)
     {x : EuclideanSpace ℝ (Fin m)} (hx : α < l1Norm x) : 0 < m := by
@@ -108,12 +105,13 @@ private lemma sortedAbsExt_zero_eq_linftyNorm {x : EuclideanSpace ℝ (Fin m)} (
   apply le_antisymm
   · rw [sortedAbsExt_of_lt x hm]
     obtain ⟨k, hk⟩ := List.mem_ofFn.mp ((perm_sortedAbsList x).mem_iff.mp (List.getElem_mem _))
-    rw [show sortedAbs x ⟨0, hm⟩ = |x k| from hk.symm]; exact abs_apply_le_linftyNorm x k
+    rw [show sortedAbs x ⟨0, hm⟩ = |x k| by rw [sortedAbs_def, hk]]
+    exact abs_apply_le_linftyNorm x k
   · rw [linftyNorm_le_iff (sortedAbsExt_nonneg x 0)]; intro k
     obtain ⟨idx, hidx, hval⟩ := List.mem_iff_getElem.mp
       ((perm_sortedAbsList x).mem_iff.mpr (List.mem_ofFn.mpr ⟨k, rfl⟩))
     have hidxm : idx < m := by simpa using hidx
-    rw [sortedAbsExt_of_lt x hm]; simpa [sortedAbs_eq_def, hval] using
+    rw [sortedAbsExt_of_lt x hm]; simpa [sortedAbs_def, hval] using
       sortedAbs_antitone x (show (⟨0, hm⟩ : Fin m) ≤ ⟨idx, hidxm⟩ from Nat.zero_le idx)
 
 private lemma activeSet_card_and_sum (x : EuclideanSpace ℝ (Fin m)) {t : ℝ} (ht : 0 < t) :
@@ -247,26 +245,6 @@ section Algorithm1Exactness
 
 variable {m : ℕ}
 
-private theorem skipEqualSorted_zero (s : ℕ → ℝ) (m i : ℕ) : skipEqualSorted s m i 0 = i := rfl
-private theorem skipEqualSorted_succ (s : ℕ → ℝ) (m i fuel : ℕ) :
-    skipEqualSorted s m i (fuel + 1) =
-      if i + 1 ≤ m ∧ s i = s (i - 1) then skipEqualSorted s m (i + 1) fuel else i := rfl
-private theorem algBaseMinLoop_succ (α : ℝ) (s : ℕ → ℝ) (m fuel i : ℕ) (gamma : ℝ) :
-    algBaseMinLoop α s m (fuel + 1) i gamma =
-      if i ≤ m then
-        let i' := skipEqualSorted s m i (m - i)
-        let gamma' := gamma + ((i' - i + 1 : ℕ) : ℝ) * s (i - 1)
-        let t₀ := (gamma' - α) / (i' : ℝ)
-        if s i' < t₀ ∧ t₀ ≤ s (i' - 1) then t₀
-        else algBaseMinLoop α s m fuel (i' + 1) gamma'
-      else 0 := rfl
-private theorem algBaseMinTau_eq_def (α : ℝ) (x : EuclideanSpace ℝ (Fin m)) :
-    algBaseMinTau α x =
-      if l1Norm x ≤ α then 0 else algBaseMinLoop α (sortedAbsExt x) m m 1 0 := rfl
-private theorem algBaseMin_eq_def (α : ℝ) (x : EuclideanSpace ℝ (Fin m)) :
-    algBaseMin α x =
-      if l1Norm x ≤ α then 0 else vecSigmaClamp (algBaseMinTau α x) x := rfl
-
 private lemma skipEqualSorted_spec (s : ℕ → ℝ) (m : ℕ) :
     ∀ (fuel i : ℕ), 1 ≤ i → i ≤ m → m - i ≤ fuel →
       let i' := skipEqualSorted s m i fuel
@@ -345,7 +323,7 @@ private lemma algBaseMinLoop_eq_optTau {α : ℝ} (hα : 0 ≤ α) {x : Euclidea
 /-- Algorithm 1 computes the exact optimal threshold `optTau α x`. -/
 theorem algBaseMinTau_eq_optTau {α : ℝ} (hα : 0 ≤ α) (x : EuclideanSpace ℝ (Fin m)) :
     algBaseMinTau α x = optTau α x := by
-  rw [algBaseMinTau_eq_def]; split_ifs with hx
+  rw [algBaseMinTau_def]; split_ifs with hx
   · exact ((optTau_eq_zero_iff hα x).mpr hx).symm
   · have hx' : α < l1Norm x := not_le.mp hx
     have hm0 := pos_dim_of_lt_l1Norm hα hx'
@@ -357,7 +335,7 @@ theorem algBaseMinTau_eq_optTau {α : ℝ} (hα : 0 ≤ α) (x : EuclideanSpace 
 /-- Algorithm 1 computes the exact proximal operator `proxLinfty α x`. -/
 theorem algBaseMin_eq_proxLinfty {α : ℝ} (hα : 0 ≤ α) (x : EuclideanSpace ℝ (Fin m)) :
     algBaseMin α x = proxLinfty α x := by
-  rw [algBaseMin_eq_def, proxLinfty_def]; split_ifs with hx
+  rw [algBaseMin_def, proxLinfty_def]; split_ifs with hx
   · rw [(optTau_eq_zero_iff hα x).mpr hx, vecSigmaClamp_zero]
   · rw [algBaseMinTau_eq_optTau hα x]
 
@@ -372,26 +350,50 @@ section SameThresholdTheorem
 
 variable {m : ℕ}
 
-private theorem algSimplexTau_eq_def (α : ℝ) (v : EuclideanSpace ℝ (Fin m)) :
-    algSimplexTau α v =
-      let s := sortedCoordExt v
-      let valid := (Finset.Icc 1 m).filter fun i ↦
-        (∑ k ∈ Finset.range i, s k - α) / (i : ℝ) < s (i - 1)
-      let iStar := valid.sup id
-      (∑ k ∈ Finset.range iStar, s k - α) / (iStar : ℝ) := rfl
 private theorem sortedCoordExt_absVec (x : EuclideanSpace ℝ (Fin m)) :
-    sortedCoordExt (absVec x) = sortedAbsExt x := rfl
+    sortedCoordExt (absVec x) = sortedAbsExt x := by
+  ext i
+  simp [sortedCoordExt_def, sortedCoordList_def, sortedAbsExt_def, sortedAbsList_def]
 
 /-- Repeated sorted entries equal to `τ` can be peeled successively from the threshold average
-without changing `τ` (Lemma C.1). -/
+without changing `τ` (Lemma C.1, `main.tex:703–709`). -/
 theorem lem_repeat_t {α : ℝ} (hα : 0 < α) {x : EuclideanSpace ℝ (Fin m)} (hx : α < l1Norm x)
     {r j : ℕ} (hr1 : 1 ≤ r) (hrm : r ≤ m) (hj1 : 1 ≤ j) (hjr : j ≤ r)
     (hτs : optTau α x = sortedAbsExt x (r - 1))
-    (hτsum : optTau α x = (∑ k ∈ Finset.range r, sortedAbsExt x k - α) / (r : ℝ))
     (hrep : ∀ d < j, sortedAbsExt x (r - 1 - d) = sortedAbsExt x (r - 1)) :
     j < r ∧ ∀ d ≤ j,
       optTau α x = (∑ k ∈ Finset.range (r - d), sortedAbsExt x k - α) / ((r - d : ℕ) : ℝ) := by
-  have _ := (hasDerivAt_psi_optTau_eq_zero hα.le hx).1; have _ := hrm
+  obtain ⟨htau0, _, htau_deriv⟩ := hasDerivAt_psi_optTau_eq_zero hα.le hx
+  obtain ⟨him, hlt_star, hge_star, hsum_star⟩ := activeSet_card_and_sum x htau0
+  set rMax := (activeSet x (optTau α x)).card
+  have hrMax_le : r ≤ rMax := by
+    by_contra hlt
+    have hge : rMax ≤ r - 1 := by omega
+    linarith [sortedAbsExt_antitone x hge, hlt_star, hτs]
+  have hrm_lt : r - 1 < m := by omega
+  have hsorted_r : sortedAbsExt x (r - 1) = sortedAbs x ⟨r - 1, hrm_lt⟩ :=
+    sortedAbsExt_of_lt x hrm_lt
+  have hsum_tail : ∑ k ∈ Finset.Ico r rMax, sortedAbsExt x k =
+      ((rMax - r : ℕ) : ℝ) * optTau α x := by
+    rw [← show (Finset.Ico r rMax).card = rMax - r by rw [Nat.card_Ico],
+      ← nsmul_eq_mul, ← Finset.sum_const]
+    refine Finset.sum_congr rfl fun k hk ↦ ?_
+    obtain ⟨hkr, hkmax⟩ := Finset.mem_Ico.mp hk
+    have h1 : optTau α x ≤ sortedAbsExt x k := hge_star k hkmax
+    have h2 : sortedAbsExt x k ≤ sortedAbsExt x (r - 1) :=
+      sortedAbsExt_antitone x (by omega)
+    linarith [hτs]
+  have hτsum : optTau α x = (∑ k ∈ Finset.range r, sortedAbsExt x k - α) / (r : ℝ) := by
+    have hsplit_max : ∑ k ∈ Finset.range rMax, sortedAbsExt x k =
+        (∑ k ∈ Finset.range r, sortedAbsExt x k) + ∑ k ∈ Finset.Ico r rMax, sortedAbsExt x k :=
+      (Finset.sum_range_add_sum_Ico _ hrMax_le).symm
+    have hcast_max : (rMax : ℝ) - ((rMax - r : ℕ) : ℝ) = (r : ℝ) := by
+      rw [Nat.cast_sub hrMax_le]; ring
+    rw [eq_div_iff (Nat.cast_ne_zero.mpr (by omega))]
+    have hlin : (rMax : ℝ) * optTau α x - ∑ k ∈ Finset.range rMax, sortedAbsExt x k + α = 0 := by
+      linarith [htau_deriv, hsum_star]
+    rw [hsplit_max, hsum_tail] at hlin
+    linear_combination hlin - optTau α x * hcast_max
   have hjlt : j < r := by
     by_contra hge; have heq : j = r := le_antisymm hjr (not_lt.mp hge); subst heq
     have hsum_eq : ∑ k ∈ Finset.range j, sortedAbsExt x k = (j : ℝ) * optTau α x := by
@@ -442,7 +444,7 @@ private lemma simplex_valid_upper_bound {α : ℝ} (x : EuclideanSpace ℝ (Fin 
 `algSimplexTau α (absVec x)` for `0 < α` and `α < l1Norm x` (Theorem 3.2). -/
 theorem thm_same_t {α : ℝ} (hα : 0 < α) {x : EuclideanSpace ℝ (Fin m)} (hx : α < l1Norm x) :
     optTau α x = algSimplexTau α (absVec x) := by
-  rw [algSimplexTau_eq_def, sortedCoordExt_absVec]; dsimp only
+  rw [algSimplexTau_def, sortedCoordExt_absVec]; dsimp only
   obtain ⟨htau0, _, htau_deriv⟩ := hasDerivAt_psi_optTau_eq_zero hα.le hx
   obtain ⟨him, hlt_i, hge_i, hsum_i⟩ := activeSet_card_and_sum x htau0
   have hi1 : 1 ≤ (activeSet x (optTau α x)).card := pos_card_activeSet_optTau hα.le hx
@@ -474,7 +476,7 @@ theorem thm_same_t {α : ℝ} (hα : 0 < α) {x : EuclideanSpace ℝ (Fin m)} (h
       intro d hd; linarith [sortedAbsExt_antitone x (show i - 1 - dMax ≤ i - 1 - d by omega),
         sortedAbsExt_antitone x (show i - 1 - d ≤ i - 1 by omega), hdMax_mem.2]
     obtain ⟨hjlt, hrep_form⟩ :=
-      lem_repeat_t hα hx hi1 him (by omega) (by omega) heq htau_formula hrep
+      lem_repeat_t hα hx hi1 him (by omega) (by omega) heq hrep
     set iHat := i - j
     have hform_hat : (∑ r ∈ Finset.range iHat, s r - α) / (iHat : ℝ) = τ :=
       (hrep_form j le_rfl).symm
@@ -498,16 +500,6 @@ end SameThresholdTheorem
 section Algorithm2AndMoreau
 
 variable {m : ℕ}
-
-private theorem algSimplexProj_eq_def (α : ℝ) (v : EuclideanSpace ℝ (Fin m)) :
-    algSimplexProj α v = WithLp.toLp 2 fun k ↦ max (v k - algSimplexTau α v) 0 := rfl
-private theorem simplexProj_eq_def (r : ℝ) (v : EuclideanSpace ℝ (Fin m)) :
-    simplexProj r v =
-      BoxProjection.boxSimplexProj (fun _ ↦ (0 : ℝ)) (fun _ ↦ max r (l1Norm v)) r v := rfl
-private theorem l1BallProj_eq_def (r : ℝ) (v : EuclideanSpace ℝ (Fin m)) :
-    l1BallProj r v =
-      if l1Norm v ≤ r then v
-      else WithLp.toLp 2 fun k ↦ realSign (v k) * simplexProj r (absVec v) k := rfl
 
 private lemma sigmaClamp_eq_sub_realSign_mul_max {t : ℝ} (ht : 0 ≤ t) (u : ℝ) :
     sigmaClamp t u = u - realSign u * max (|u| - t) 0 := by
@@ -560,20 +552,125 @@ theorem algSimplexProj_eq_simplexProj {α : ℝ} (hα : 0 < α) {x : EuclideanSp
   obtain ⟨htau0, _, htau_deriv⟩ := hasDerivAt_psi_optTau_eq_zero hα.le hx
   have hlu : ∀ k : Fin m, l k ≤ u k := fun _ ↦ hα.le.trans (le_max_left _ _)
   have hwf : BoxProjection.waterFillVec l u (absVec x) lam = algSimplexProj α (absVec x) := by
-    ext k; rw [BoxProjection.waterFillVec_apply, algSimplexProj_eq_def]
+    ext k; rw [BoxProjection.waterFillVec_apply, algSimplexProj_def]
     have hle_u : absVec x k - lam ≤ u k := by
       have hk1 : |x k| ≤ l1Norm x := by
         rw [l1Norm_def]; exact Finset.single_le_sum (fun j _ ↦ abs_nonneg (x j)) (Finset.mem_univ k)
       have hk2 := (hk1.trans_eq (l1Norm_absVec x).symm).trans (le_max_right α (l1Norm (absVec x)))
       have hlam0 : 0 ≤ lam := htau ▸ htau0.le
-      dsimp only [u, absVec_apply]; linarith
+      dsimp only [u]; rw [absVec_apply]; linarith
     simp only [l, min_eq_right hle_u]; exact max_comm 0 (absVec x k - lam)
   have hsum : BoxProjection.waterFillSum l u (absVec x) lam = α := by
-    rw [BoxProjection.waterFillSum_def, hwf]; simp only [algSimplexProj_eq_def, absVec_apply]
+    rw [BoxProjection.waterFillSum_def, hwf]; simp only [algSimplexProj_def, absVec_apply]
     rw [sum_max_sub_eq_activeSet_sum]
     change ∑ k ∈ activeSet x lam, (|x k| - lam) = α
     rw [htau, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]; linarith
-  rw [← hwf, simplexProj_eq_def]; exact BoxProjection.waterFillVec_eq_boxSimplexProj hlu hsum
+  rw [← hwf, simplexProj_def]; exact BoxProjection.waterFillVec_eq_boxSimplexProj hlu hsum
+
+/-- Equivalence between the variational `ℓ₁`-ball projection `l1BallProj` and Condat's
+simplex-projection formula (`main.tex`, Section 3, lines 178–190). -/
+theorem l1BallProj_eq_condat {r : ℝ} (hr : 0 ≤ r) (v : EuclideanSpace ℝ (Fin m)) :
+    l1BallProj r v =
+      if l1Norm v ≤ r then v
+      else WithLp.toLp 2 fun k ↦ realSign (v k) * simplexProj r (absVec v) k := by
+  split_ifs with hv
+  · symm; rw [eq_l1BallProj_iff hr]
+    exact ⟨hv, fun y _ ↦ by simp⟩
+  · have hv' : r < l1Norm v := not_le.mp hv
+    rcases eq_or_lt_of_le hr with rfl | hrpos
+    · have hp0 : l1BallProj 0 v = 0 :=
+        (l1Norm_eq_zero_iff _).mp (le_antisymm (l1BallProj_mem le_rfl v) (l1Norm_nonneg _))
+      have hne0 : (BoxProjection.boxSimplexSet (fun _ : Fin m ↦ (0 : ℝ))
+          (fun _ ↦ max (0 : ℝ) (l1Norm (absVec v))) 0).Nonempty := by
+        rw [BoxProjection.boxSimplexSet_nonempty_iff]
+        refine ⟨fun _ ↦ le_max_left _ _, by simp, ?_⟩
+        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+        exact mul_nonneg (Nat.cast_nonneg _) (le_max_left _ _)
+      have hmem0 := BoxProjection.boxSimplexProj_mem hne0 (absVec v)
+      rw [← simplexProj_def, BoxProjection.mem_boxSimplexSet_iff,
+        BoxProjection.isBoxSimplexFeasible_iff] at hmem0
+      have hs0 : ∀ k : Fin m, simplexProj 0 (absVec v) k = 0 := fun k ↦
+        (Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ (hmem0.1 j).1).mp hmem0.2 k (Finset.mem_univ k)
+      rw [hp0]; ext k; simp [hs0 k]
+    · have hsimp := algSimplexProj_eq_simplexProj hrpos hv'
+      have htau_eq : algSimplexTau r (absVec v) = optTau r v := (thm_same_t hrpos hv').symm
+      obtain ⟨htau0, _, htau_deriv⟩ := hasDerivAt_psi_optTau_eq_zero hr hv'
+      set τ := optTau r v
+      let p : EuclideanSpace ℝ (Fin m) :=
+        WithLp.toLp 2 fun k ↦ realSign (v k) * max (|v k| - τ) 0
+      have hp_eq : (WithLp.toLp 2 fun k ↦ realSign (v k) * simplexProj r (absVec v) k) = p := by
+        ext k
+        change realSign (v k) * simplexProj r (absVec v) k = realSign (v k) * max (|v k| - τ) 0
+        rw [← hsimp, algSimplexProj_apply, absVec_apply, htau_eq]
+      rw [hp_eq]; symm; rw [eq_l1BallProj_iff hr]
+      have hsum_max : ∑ k : Fin m, max (|v k| - τ) 0 = r := by
+        rw [sum_max_sub_eq_activeSet_sum, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
+        linarith
+      have habs_sign : ∀ u : ℝ, |realSign u| ≤ 1 := fun u ↦ by
+        rw [realSign_def]; split_ifs <;> norm_num
+      refine ⟨?_, fun y hy ↦ ?_⟩
+      · rw [l1Norm_def]
+        calc ∑ k : Fin m, |p k| = ∑ k : Fin m, |realSign (v k) * max (|v k| - τ) 0| := rfl
+          _ = ∑ k : Fin m, |realSign (v k)| * max (|v k| - τ) 0 := by
+              refine Finset.sum_congr rfl fun k _ ↦ ?_
+              rw [abs_mul, abs_of_nonneg (le_max_right (|v k| - τ) 0)]
+          _ ≤ ∑ k : Fin m, max (|v k| - τ) 0 := Finset.sum_le_sum fun k _ ↦
+              mul_le_of_le_one_left (le_max_right _ _) (habs_sign (v k))
+          _ = r := hsum_max
+      · rw [PiLp.inner_apply]
+        simp only [PiLp.sub_apply]
+        have hterm1 : ∀ k : Fin m, inner ℝ (v k - p k) (y k - p k) =
+            (v k - p k) * y k - (v k - p k) * p k := fun k ↦ by
+          rw [← mul_one (v k - p k), ← smul_eq_mul (v k - p k) 1, real_inner_smul_left,
+            ← mul_one (y k - p k), ← smul_eq_mul (y k - p k) 1, real_inner_smul_right,
+            real_inner_self_eq_norm_sq]
+          norm_num; ring
+        have hle_y : ∀ k : Fin m, (v k - p k) * y k ≤ τ * |y k| := fun k ↦ by
+          have hvp : v k - p k = realSign (v k) * (|v k| - max (|v k| - τ) 0) := by
+            change v k - realSign (v k) * max (|v k| - τ) 0 = _
+            calc v k - realSign (v k) * max (|v k| - τ) 0
+                = realSign (v k) * |v k| - realSign (v k) * max (|v k| - τ) 0 := by
+                    rw [realSign_mul_abs]
+              _ = realSign (v k) * (|v k| - max (|v k| - τ) 0) := by ring
+          have hbound : |v k - p k| ≤ τ := by
+            rw [hvp, abs_mul]
+            refine (mul_le_of_le_one_left (abs_nonneg _) (habs_sign (v k))).trans ?_
+            rcases le_total |v k| τ with hle | hge
+            · rw [max_eq_right (sub_nonpos.mpr hle), sub_zero, abs_of_nonneg (abs_nonneg _)]
+              exact hle
+            · rw [max_eq_left (sub_nonneg.mpr hge)]
+              have hτeq : |v k| - (|v k| - τ) = τ := by ring
+              rw [hτeq, abs_of_nonneg htau0.le]
+          refine (le_abs_self _).trans ?_
+          rw [abs_mul]
+          exact mul_le_mul hbound le_rfl (abs_nonneg _) htau0.le
+        have heq_p : ∀ k : Fin m, (v k - p k) * p k = τ * max (|v k| - τ) 0 := fun k ↦ by
+          change (v k - realSign (v k) * max (|v k| - τ) 0) *
+              (realSign (v k) * max (|v k| - τ) 0) = _
+          rcases le_total |v k| τ with hle | hge
+          · simp [max_eq_right (sub_nonpos.mpr hle)]
+          · have hvk0 : v k ≠ 0 := fun h0 ↦ by rw [h0, abs_zero] at hge; linarith
+            have hsign_sq : realSign (v k) * realSign (v k) = 1 := by
+              rw [realSign_def]; rcases lt_or_gt_of_ne hvk0 with hn | hp
+              · simp [not_lt.mpr hn.le, hn]
+              · simp [hp]
+            rw [max_eq_left (sub_nonneg.mpr hge)]
+            calc (v k - realSign (v k) * (|v k| - τ)) * (realSign (v k) * (|v k| - τ))
+                = (realSign (v k) * |v k| - realSign (v k) * (|v k| - τ)) *
+                    (realSign (v k) * (|v k| - τ)) := by rw [realSign_mul_abs]
+              _ = (realSign (v k) * realSign (v k)) * (τ * (|v k| - τ)) := by ring
+              _ = τ * (|v k| - τ) := by rw [hsign_sq, one_mul]
+        calc ∑ k : Fin m, inner ℝ (v k - p k) (y k - p k)
+            = ∑ k : Fin m, ((v k - p k) * y k - (v k - p k) * p k) :=
+                Finset.sum_congr rfl fun k _ ↦ hterm1 k
+          _ = ∑ k : Fin m, (v k - p k) * y k - ∑ k : Fin m, (v k - p k) * p k :=
+              Finset.sum_sub_distrib _ _
+          _ ≤ ∑ k : Fin m, τ * |y k| - ∑ k : Fin m, τ * max (|v k| - τ) 0 :=
+              sub_le_sub (Finset.sum_le_sum fun k _ ↦ hle_y k)
+                (Finset.sum_congr rfl fun k _ ↦ (heq_p k).symm).le
+          _ = τ * l1Norm y - τ * r := by
+              rw [← Finset.mul_sum, ← Finset.mul_sum, l1Norm_def, hsum_max]
+          _ ≤ 0 := by nlinarith [htau0.le]
 
 /-- Moreau decomposition of `proxLinfty α x` via simplex projection `simplexProj α (absVec x)`. -/
 theorem proxLinfty_eq_moreau_simplex {α : ℝ} (hα : 0 < α) (x : EuclideanSpace ℝ (Fin m)) :
@@ -584,14 +681,16 @@ theorem proxLinfty_eq_moreau_simplex {α : ℝ} (hα : 0 < α) (x : EuclideanSpa
   · exact proxLinfty_eq_zero_of_l1Norm_le hα.le hx
   · have hx' : α < l1Norm x := not_le.mp hx
     rw [← algSimplexProj_eq_simplexProj hα hx']; ext k
-    simp only [proxLinfty_apply, PiLp.sub_apply, algSimplexProj_eq_def, absVec_apply,
+    simp only [proxLinfty_apply, PiLp.sub_apply, algSimplexProj_def, absVec_apply,
       ← thm_same_t hα hx']
     exact sigmaClamp_eq_sub_realSign_mul_max (optTau_nonneg hα.le x) (x k)
 
-/-- Moreau decomposition of `proxLinfty α x` via projection onto the radius-`α` $\ell_1$ ball. -/
+/-- Moreau decomposition of `proxLinfty α x` via the variational projection onto the
+radius-`α` `ℓ₁` ball (`main.tex`, Section 3, line 183). -/
 theorem proxLinfty_eq_sub_l1BallProj {α : ℝ} (hα : 0 < α) (x : EuclideanSpace ℝ (Fin m)) :
     proxLinfty α x = x - l1BallProj α x := by
-  rw [proxLinfty_eq_moreau_simplex hα x, l1BallProj_eq_def]; split_ifs with hx <;> simp
+  rw [proxLinfty_eq_moreau_simplex hα x, l1BallProj_eq_condat hα.le x]
+  split_ifs with hx <;> simp
 
 /-- Unit-simplex soft-thresholding sum `∑ k, max (|x k| / α - λ) 0 = 1` where
 `λ = algSimplexTau 1 (absVec ((1 / α) • x))` (Section 3). -/
@@ -609,9 +708,9 @@ theorem simplexProj_unit_sum_eq_one {α : ℝ} (hα : 0 < α)
       _ ≤ (m : ℝ) * max 1 (l1Norm (absVec ((1 / α) • x))) :=
         mul_le_mul hm1 (le_max_left _ _) zero_le_one (Nat.cast_nonneg m)
   have hmem := (BoxProjection.boxSimplexProj_mem hne (absVec ((1 / α) • x))).2
-  rw [← simplexProj_eq_def, ← algSimplexProj_eq_simplexProj zero_lt_one hx1] at hmem
+  rw [← simplexProj_def, ← algSimplexProj_eq_simplexProj zero_lt_one hx1] at hmem
   refine Eq.trans ?_ hmem; refine Finset.sum_congr rfl fun k _ ↦ ?_
-  simp only [algSimplexProj_eq_def, absVec_apply, PiLp.smul_apply, smul_eq_mul]
+  simp only [algSimplexProj_def, absVec_apply, PiLp.smul_apply, smul_eq_mul]
   rw [abs_mul, abs_of_pos (one_div_pos.mpr hα), one_div_mul_eq_div]
 
 /-- Threshold scaling relation `optTau α x = α * algSimplexTau 1 (absVec ((1 / α) • x))`
@@ -639,10 +738,11 @@ theorem optTau_eq_mul_algSimplexTau_unit {α : ℝ} (hα : 0 < α)
       Finset.sum_const, nsmul_eq_mul] at *; linarith
   exact ((deriv_psi_eq_zero_iff_of_le_linftyNorm hα.le hx hpos hle_inf).mp hd).symm
 
-/-- Moreau decomposition of `proxLinfty α x` via projection onto the unit $\ell_1$ ball. -/
+/-- Moreau decomposition of `proxLinfty α x` via the variational projection onto the
+unit `ℓ₁` ball (`main.tex`, Sections 2–3, lines 87 and 182). -/
 theorem proxLinfty_eq_moreau_l1Ball {α : ℝ} (hα : 0 < α) (x : EuclideanSpace ℝ (Fin m)) :
     proxLinfty α x = x - α • l1BallProj 1 ((1 / α) • x) := by
-  rw [proxLinfty_eq_moreau_simplex hα x, l1BallProj_eq_def]
+  rw [proxLinfty_eq_moreau_simplex hα x, l1BallProj_eq_condat zero_le_one]
   have hnorm_iff : l1Norm ((1 / α) • x) ≤ 1 ↔ l1Norm x ≤ α := by
     rw [l1Norm_smul_of_nonneg (one_div_nonneg.mpr hα.le), one_div_mul_eq_div, div_le_one hα]
   by_cases hx1 : l1Norm x ≤ α
@@ -654,7 +754,7 @@ theorem proxLinfty_eq_moreau_l1Ball {α : ℝ} (hα : 0 < α) (x : EuclideanSpac
     have hx' : α < l1Norm x := not_le.mp hx1
     have hx1' : 1 < l1Norm ((1 / α) • x) := not_le.mp hx2
     rw [← algSimplexProj_eq_simplexProj hα hx', ← algSimplexProj_eq_simplexProj zero_lt_one hx1']
-    ext k; simp only [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, algSimplexProj_eq_def,
+    ext k; simp only [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, algSimplexProj_def,
       absVec_apply, realSign_one_div_mul hα]
     rw [show |(1 / α) * x k| = (1 / α) * |x k| by
       rw [abs_mul, abs_of_pos (one_div_pos.mpr hα)], ← thm_same_t hα hx',
@@ -671,36 +771,6 @@ end Algorithm2AndMoreau
 section Algorithm5DivideConquer
 
 variable {m : ℕ}
-
-private theorem algDivideConquerLoop_succ (α : ℝ) (pivot : (xs : List ℝ) → xs ≠ [] → ℝ)
-    (fuel : ℕ) (xs : List ℝ) (lMax uMin nuTilde : ℝ) (nNuTilde : ℕ) :
-    algDivideConquerLoop α pivot (fuel + 1) xs lMax uMin nuTilde nNuTilde =
-      if hxs : xs = [] then
-        let t₀ := (nuTilde - α) / (nNuTilde : ℝ)
-        if lMax < t₀ ∧ t₀ ≤ uMin then t₀ else 0
-      else
-        let p := pivot xs hxs
-        let lower := xs.filter fun v ↦ decide (v < p)
-        let upper := xs.filter fun v ↦ decide (p < v)
-        let nP := xs.count p; let nu := upper.sum; let nNu := upper.length
-        let psiDerivP := -(nuTilde + nu) + ((nNuTilde + nNu : ℕ) : ℝ) * p + α
-        if psiDerivP < 0 then
-          algDivideConquerLoop α pivot fuel upper p uMin nuTilde nNuTilde
-        else
-          algDivideConquerLoop α pivot fuel lower lMax p
-            (nuTilde + nu + p * (nP : ℝ)) (nNuTilde + nNu + nP) := rfl
-private theorem algDivideConquerTau_eq_def (α : ℝ) (pivot : (xs : List ℝ) → xs ≠ [] → ℝ)
-    (x : EuclideanSpace ℝ (Fin m)) :
-    algDivideConquerTau α pivot x =
-      if l1Norm x ≤ α then 0
-      else
-        let xHat := (List.ofFn fun i : Fin m ↦ |x i|).filter fun v ↦ decide (v ≠ 0)
-        algDivideConquerLoop α pivot (xHat.length + 1) xHat 0 0 0 0 := rfl
-private theorem algDivideConquer_eq_def (α : ℝ) (pivot : (xs : List ℝ) → xs ≠ [] → ℝ)
-    (x : EuclideanSpace ℝ (Fin m)) :
-    algDivideConquer α pivot x =
-      if l1Norm x ≤ α then 0
-      else vecSigmaClamp (algDivideConquerTau α pivot x) x := rfl
 
 private lemma count_eq_length_filter_eq : ∀ (l : List ℝ) (p : ℝ),
     l.count p = (l.filter fun v ↦ decide (v = p)).length
@@ -932,13 +1002,13 @@ private lemma algDivideConquerLoop_eq_optTau {α : ℝ} (hα : 0 ≤ α)
           (by rw [hfilt_p, hgt_p_sum, hnP_eq, ← filter_eq_sum_eq_mul_length p allPos, hge_sum0])
           (by rw [hfilt_p, hgt_p_len, hnP_eq, hge_len0]) hl0 hlτ (Or.inr hτp)
 
-/-- The divide-and-conquer Algorithm 5 (`\label{alg:eff_min}`, Appendix B) computes the exact
+/-- The divide-and-conquer Algorithm 5 (`main.tex:652–690`, Appendix B) computes the exact
 optimal threshold `optTau α x` for `0 ≤ α` and any valid pivot selector `pivot`. -/
 theorem algDivideConquerTau_eq_optTau {α : ℝ} (hα : 0 ≤ α)
     (pivot : (xs : List ℝ) → xs ≠ [] → ℝ) (hpivot : ∀ xs (h : xs ≠ []), pivot xs h ∈ xs)
     (x : EuclideanSpace ℝ (Fin m)) :
     algDivideConquerTau α pivot x = optTau α x := by
-  rw [algDivideConquerTau_eq_def]; split_ifs with hx
+  rw [algDivideConquerTau_def]; split_ifs with hx
   · exact ((optTau_eq_zero_iff hα x).mpr hx).symm
   · have hx' : α < l1Norm x := not_le.mp hx
     obtain ⟨htau0, _, _⟩ := hasDerivAt_psi_optTau_eq_zero hα hx'
@@ -958,17 +1028,17 @@ theorem algDivideConquerTau_eq_optTau {α : ℝ} (hα : 0 ≤ α)
     exact algDivideConquerLoop_eq_optTau hα pivot hpivot hx' (allPos.length + 1) allPos 0 0 0 0
       (Nat.lt_succ_self _) hperm0 (by simp) (by simp) le_rfl htau0 (Or.inl rfl)
 
-/-- The divide-and-conquer Algorithm 5 (`\label{alg:eff_min}`, Appendix B) computes the exact
+/-- The divide-and-conquer Algorithm 5 (`main.tex:652–690`, Appendix B) computes the exact
 proximal operator `proxLinfty α x` for `0 ≤ α` and any valid pivot selector `pivot`. -/
 theorem algDivideConquer_eq_proxLinfty {α : ℝ} (hα : 0 ≤ α)
     (pivot : (xs : List ℝ) → xs ≠ [] → ℝ) (hpivot : ∀ xs (h : xs ≠ []), pivot xs h ∈ xs)
     (x : EuclideanSpace ℝ (Fin m)) :
     algDivideConquer α pivot x = proxLinfty α x := by
-  rw [algDivideConquer_eq_def, proxLinfty_def]; split_ifs with hx
+  rw [algDivideConquer_def, proxLinfty_def]; split_ifs with hx
   · rw [(optTau_eq_zero_iff hα x).mpr hx, vecSigmaClamp_zero]
   · rw [algDivideConquerTau_eq_optTau hα pivot hpivot x]
 
-/-- The output of Algorithm 5 (`\label{alg:eff_min}`, Appendix B) satisfies `IsProxLinfty α x`. -/
+/-- The output of Algorithm 5 (`main.tex:652–690`, Appendix B) satisfies `IsProxLinfty α x`. -/
 theorem algDivideConquer_isProxLinfty {α : ℝ} (hα : 0 ≤ α)
     (pivot : (xs : List ℝ) → xs ≠ [] → ℝ) (hpivot : ∀ xs (h : xs ≠ []), pivot xs h ∈ xs)
     (x : EuclideanSpace ℝ (Fin m)) :

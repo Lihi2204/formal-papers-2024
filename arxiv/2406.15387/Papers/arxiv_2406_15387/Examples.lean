@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander W. Byard, Brian Cai, Nathan P.
-   Jones, Lucy H. Vuong, David N. Yetter, "On Profinite Quandles", arXiv:2406.15387v1,
+   Jones, Lucy H. Vuong, David N. Yetter, "On Profinite Quandles", arXiv:2406.15387v2,
    https://arxiv.org/abs/2406.15387. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ public import TauCeti.Topology.Algebra.Group.Profinite.ZHat.Ring
 
 Formalization of the concrete profinite quandle, profinite group, and non-profinite Stone
 topological quandle examples from Sections 3.1 and 3.2 of Byard, Cai, Jones, Vuong, and Yetter,
-*On Profinite Quandles* (`arXiv:2406.15387v1`), proved under standard Lean axioms.
+*On Profinite Quandles* (`arXiv:2406.15387v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -70,13 +70,13 @@ topological quandle examples from Sections 3.1 and 3.2 of Byard, Cai, Jones, Vuo
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.15387v1`, Section 3.1, lines 801–827):
+- `main.tex` (`arXiv:2406.15387v2`, Section 3.1, lines 801–827):
   conjugation quandles of profinite groups (lines 801–803), Takasaki quandles of profinite abelian
   groups (lines 805–807), `p`-adic integers `ℤ_[p]` (lines 811–815, `\label{p-adics}`), profinite
   completion `ℤ̂` (lines 817–819), absolute Galois group `G_K = Gal(K_sep / K)` and perfect /
   imperfect field recall (lines 821–823), and automorphism group of a locally finite rooted tree
   (lines 825–827).
-- `main.tex` (`arXiv:2406.15387v1`, Section 3.2, lines 849–860):
+- `main.tex` (`arXiv:2406.15387v2`, Section 3.2, lines 849–860):
   Ariel Davis's non-profinite Stone topological quandle `ℤ_* ⊔ {s}` and its finite quotients.
 -/
 

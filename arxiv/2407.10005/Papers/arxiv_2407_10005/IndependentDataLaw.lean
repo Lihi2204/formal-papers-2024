@@ -19,7 +19,7 @@ public import TauCeti.Probability.Distributions.Gaussian.Affine
 /-!
 # Independent Gaussian Linear Data Model, Assumptions 1–2, Exchangeability, and Strong Convexity
 
-Defines the canonical joint distribution `indepDataLaw` (`\eqref{data ind}`) and predicate
+Defines the canonical joint distribution `indepDataLaw` (Eq. (7)) and predicate
 `IsIndependentLinearData`, establishes canonical coordinate projections and `HasLaw` projections,
 verifies Assumptions 1 and 2 (`HasZeroOddDataMoments` and `HasIndependentZeroOddNoise`) together
 with demonstration exchangeability (`HasExchangeableDemos`), and instantiates Lemma 2
@@ -41,15 +41,15 @@ with demonstration exchangeability (`HasExchangeableDemos`), and instantiates Le
 
 ## Source correspondence
 
-* `sec/main.tex`: `\eqref{data ind}`, lines 8–12.
-* `sec/setup.tex`: `\label{assum:odd x beta}`, `\label{lemma cvx 2}`.
+* `sec/main.tex`: Eq. (7), lines 8–12.
+* `sec/setup.tex`: Assumption 1, Lemma 2.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,7 +63,7 @@ namespace Papers.arxiv_2407_10005
 /-- Canonical joint distribution for independent Gaussian features
 `x_i, x ~ N(0, Sx)`, task vector `β ~ N(0, Sβ)`, and label noise `ξ_1, ..., ξ_{n+1} ~ N(0, σ²)`.
 -/
-def indepDataLaw (n d : ℕ) (Sx Sβ : Matrix (Fin d) (Fin d) ℝ) (σ : ℝ) :
+@[expose] def indepDataLaw (n d : ℕ) (Sx Sβ : Matrix (Fin d) (Fin d) ℝ) (σ : ℝ) :
     Measure ((Fin n → EuclideanSpace ℝ (Fin d)) × EuclideanSpace ℝ (Fin d) ×
       EuclideanSpace ℝ (Fin d) × (Fin (n + 1) → ℝ)) :=
   (Measure.pi fun _ : Fin n ↦ multivariateGaussian 0 Sx).prod
@@ -77,7 +77,7 @@ theorem indepDataLaw_def (n d : ℕ) (Sx Sβ : Matrix (Fin d) (Fin d) ℝ) (σ :
         ((multivariateGaussian 0 Sx).prod
           ((multivariateGaussian 0 Sβ).prod
             (Measure.pi fun _ : Fin (n + 1) ↦
-              gaussianReal 0 (NNReal.mk (σ ^ 2) (sq_nonneg σ))))) := rfl
+              gaussianReal 0 (NNReal.mk (σ ^ 2) (sq_nonneg σ))))) := by rfl
 
 /-- `indepDataLaw n d Sx Sβ σ` is a probability measure for all covariances and noise scales. -/
 instance isProbabilityMeasure_indepDataLaw (n d : ℕ) (Sx Sβ : Matrix (Fin d) (Fin d) ℝ)
@@ -87,7 +87,7 @@ instance isProbabilityMeasure_indepDataLaw (n d : ℕ) (Sx Sβ : Matrix (Fin d) 
 
 /-- Predicate stating that `(X, x, β, ξ, ξ_query)` under `P` follows the canonical independent
 Gaussian linear data law `indepDataLaw n d Sx Sβ σ`. -/
-def IsIndependentLinearData {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
+@[expose] def IsIndependentLinearData {Ω : Type*} [MeasurableSpace Ω] {n d : ℕ}
     (P : Measure Ω) (Sx Sβ : Matrix (Fin d) (Fin d) ℝ) (σ : ℝ)
     (X : Ω → Matrix (Fin n) (Fin d) ℝ) (x β : Ω → Fin d → ℝ)
     (ξ : Ω → Fin n → ℝ) (ξ_query : Ω → ℝ) : Prop :=
@@ -335,7 +335,7 @@ theorem hasZeroOddDataMoments_of_isIndependentLinearData
     let gβ : EuclideanSpace ℝ (Fin d) → ℝ := fun z ↦
       ∏ k : Fin d, (z k) ^ m (Sum.inr (Sum.inr k))
     have heq_mono : indepMonomial m =
-        fun q ↦ gX q.1 * (gx q.2.1 * (gβ q.2.2.1 * (1 : ℝ))) := rfl
+        fun q ↦ gX q.1 * (gx q.2.1 * (gβ q.2.2.1 * (1 : ℝ))) := by rfl
     rw [dataCoord_prod_eq_indepMonomial X x β ξ ξ_query m,
       hΦ.integral_comp (measurable_indepMonomial m).aestronglyMeasurable, heq_mono,
       indepDataLaw_def]
@@ -524,9 +524,9 @@ private lemma posDef_covMatrix_rows_of_isIndependentLinearData
             (by fun_prop : Measurable (fun z : EuclideanSpace ℝ (Fin d) ↦ z b)))
           (h.hasLaw_X_row i).aemeasurable).symm
       have hcomp_a : (fun z : EuclideanSpace ℝ (Fin n × Fin d) ↦ z (i, a)) ∘ Z =
-          fun ω ↦ X ω i a := rfl
+          fun ω ↦ X ω i a := by rfl
       have hcomp_b : (fun z : EuclideanSpace ℝ (Fin n × Fin d) ↦ z (i, b)) ∘ Z =
-          fun ω ↦ X ω i b := rfl
+          fun ω ↦ X ω i b := by rfl
       rw [hcomp_a, hcomp_b, h_eq, (h.hasLaw_X_row i).map_eq, h_row]
       simp
     · simp only [hij, ↓reduceIte]

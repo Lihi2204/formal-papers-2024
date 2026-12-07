@@ -18,7 +18,7 @@ import Papers.arxiv_2406_10793.LineSearch
 # Line Search Framework for SPEG+ and Planar Spiral Witness (`arxiv-2406.10793`)
 
 Formalizes `coro:linesearchspeg+` (`Manuscript.tex:1005-1020`) and the non-monotone cohypomonotone
-planar spiral witness (`\eqref{eq:seg+linesearchoriginal}`, `Manuscript.tex:809-832`) of
+planar spiral witness (Eq. (36) `eq:seg+linesearchoriginal`, `Manuscript.tex:809-832`) of
 Ya-xiang Yuan and Yi Zhang, *Symplectic Extra-gradient Type Method for Solving General
 Non-monotone Inclusion Problem* (`arXiv:2406.10793`), under standard Lean axioms.
 
@@ -28,7 +28,7 @@ Non-monotone Inclusion Problem* (`arXiv:2406.10793`), under standard Lean axioms
   `lineSearchSPEG_lyap_diff_le`, `lineSearchSPEG_rate`, plus counterexamples
   `lineSearchSPEG_alpha_denom_counterexample` (`L1014`) and
   `lineSearchSPEG_gap_extra_r_counterexample` (`L1016`).
-- `Manuscript.tex:809-832` (`\eqref{eq:seg+linesearchoriginal}`):
+- `Manuscript.tex:809-832` (Eq. (36) `eq:seg+linesearchoriginal`):
   `lineSearchSEG_planarSpiral_witness` (requires `LineSearchSEG` rates).
 -/
 

@@ -60,7 +60,7 @@ Simultaneously Correcting Burst and Random Erasures*,
   (`constructionOneRowOp`) produces the systematic matrix $H' \in \mathcal{H}(n, b)$ directly.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_06621
 
@@ -87,7 +87,7 @@ theorem inSystematicTwoBurstPCMFamily_def {F : Type*} [Field F] (b n : ℕ)
       (Module.finrank F H.checkedBy = n - (b + 1) ∧
         IsTwoBurstRecoverable b 1 H.checkedBy ∧
         ∀ (r : Fin (b + 1)) (c : Fin (b + 1)) {hc : n - (b + 1) + c.1 < n},
-          H r ⟨n - (b + 1) + c.1, hc⟩ = if r = c then 1 else 0) := rfl
+          H r ⟨n - (b + 1) + c.1, hc⟩ = if r = c then 1 else 0) := by rfl
 
 /-- Hamming weight (number of nonzero entries) of column `j` of a matrix `H`. -/
 def colWeight {m n : ℕ} {α : Type*} [Zero α] [DecidableEq α]
@@ -97,7 +97,7 @@ def colWeight {m n : ℕ} {α : Type*} [Zero α] [DecidableEq α]
 /-- Explicit unfolding equation for `colWeight`. -/
 theorem colWeight_def {m n : ℕ} {α : Type*} [Zero α] [DecidableEq α]
     (H : Matrix (Fin m) (Fin n) α) (j : Fin n) :
-    colWeight H j = (Finset.univ.filter fun r : Fin m ↦ H r j ≠ 0).card := rfl
+    colWeight H j = (Finset.univ.filter fun r : Fin m ↦ H r j ≠ 0).card := by rfl
 
 /-- Total number of nonzero entries of a matrix `H`. -/
 def matrixNnz {m n : ℕ} {α : Type*} [Zero α] [DecidableEq α]
@@ -107,7 +107,7 @@ def matrixNnz {m n : ℕ} {α : Type*} [Zero α] [DecidableEq α]
 /-- Explicit unfolding equation for `matrixNnz`. -/
 theorem matrixNnz_def {m n : ℕ} {α : Type*} [Zero α] [DecidableEq α]
     (H : Matrix (Fin m) (Fin n) α) :
-    matrixNnz H = ∑ j : Fin n, colWeight H j := rfl
+    matrixNnz H = ∑ j : Fin n, colWeight H j := by rfl
 
 /-- Row-and-column reversal `H''(i, j) = H(b - i, n - 1 - j)` (`extended_v1.tex`, line 448). -/
 def revMatrix {b n : ℕ} {α : Type*} (H : Matrix (Fin (b + 1)) (Fin n) α) :
@@ -116,12 +116,12 @@ def revMatrix {b n : ℕ} {α : Type*} (H : Matrix (Fin (b + 1)) (Fin n) α) :
 
 /-- Explicit unfolding equation for `revMatrix`. -/
 theorem revMatrix_def {b n : ℕ} {α : Type*} (H : Matrix (Fin (b + 1)) (Fin n) α) :
-    revMatrix H = Matrix.of fun r c ↦ H ⟨b - r.1, by omega⟩ ⟨n - 1 - c.1, by omega⟩ := rfl
+    revMatrix H = Matrix.of fun r c ↦ H ⟨b - r.1, by omega⟩ ⟨n - 1 - c.1, by omega⟩ := by rfl
 
 @[simp, grind =]
 theorem revMatrix_apply {b n : ℕ} {α : Type*} (H : Matrix (Fin (b + 1)) (Fin n) α)
     (r : Fin (b + 1)) (c : Fin n) :
-    revMatrix H r c = H ⟨b - r.1, by omega⟩ ⟨n - 1 - c.1, by omega⟩ := rfl
+    revMatrix H r c = H ⟨b - r.1, by omega⟩ ⟨n - 1 - c.1, by omega⟩ := by rfl
 
 /-- Row-and-column reversal is involutive. -/
 theorem revMatrix_revMatrix {b n : ℕ} {α : Type*}
@@ -198,7 +198,10 @@ theorem isTwoBurstRecoverable_revMatrix {F : Type*} [Field F] {b n : ℕ}
     {H : Matrix (Fin (b + 1)) (Fin n) F}
     (hrec : IsTwoBurstRecoverable b 1 H.checkedBy) :
     IsTwoBurstRecoverable b 1 (revMatrix H).checkedBy := by
-  rintro E ⟨i₁, i₂, hsub⟩
+  rw [isTwoBurstRecoverable_def]
+  rintro E hE
+  rw [isTwoBurstPattern_def] at hE
+  rcases hE with ⟨i₁, i₂, hsub⟩
   rw [isSubsetRecoverableFromCompl_checkedBy_iff_linearIndepOn_col]
   let revIdx : Fin n → Fin n := fun j ↦ ⟨n - 1 - j.1, by omega⟩
   have hrev_inj : Function.Injective revIdx := fun j₁ j₂ h ↦ by
@@ -221,8 +224,9 @@ theorem isTwoBurstRecoverable_revMatrix {F : Type*} [Field F] {b n : ℕ}
       exact ⟨0, Set.empty_subset _⟩
   obtain ⟨j₁, hj₁⟩ := hburst_rev i₁ b
   obtain ⟨j₂, hj₂⟩ := hburst_rev i₂ 1
-  have hpat' : IsTwoBurstPattern n b 1 E' :=
-    ⟨j₁, j₂, (Set.image_mono hsub).trans ((Set.image_union _ _ _).subset.trans
+  have hpat' : IsTwoBurstPattern n b 1 E' := by
+    rw [isTwoBurstPattern_def]
+    exact ⟨j₁, j₂, (Set.image_mono hsub).trans ((Set.image_union _ _ _).subset.trans
       (Set.union_subset_union hj₁ hj₂))⟩
   have hli' : LinearIndepOn F H.col E' := hrec.linearIndepOn_col hpat'
   rw [linearIndepOn_iff'] at hli' ⊢
@@ -309,7 +313,7 @@ theorem constructionOneRowOp_def {F : Type*} [Field F] (b n : ℕ) (α : F) :
           (if s = r₀ then -β₀ * dInv else 0) +
             (if s = rBot then dInv else 0) -
             ∑ k ∈ Finset.univ.filter (fun k : Fin b ↦ 0 < k.1),
-              if s = rMod k then dInv * γ k else 0 := rfl
+              if s = rMod k then dInv * γ k else 0 := by rfl
 
 /-- Systematic parity-check matrix
 `H' = constructionOneRowOp b n α * constructionOneParityCheck b 1 n α`
@@ -321,7 +325,7 @@ def constructionOneSystematicMatrix {F : Type*} [Field F] (b n : ℕ) (α : F) :
 /-- Explicit unfolding equation for `constructionOneSystematicMatrix`. -/
 theorem constructionOneSystematicMatrix_def {F : Type*} [Field F] (b n : ℕ) (α : F) :
     constructionOneSystematicMatrix b n α =
-      constructionOneRowOp b n α * constructionOneParityCheck b 1 n α := rfl
+      constructionOneRowOp b n α * constructionOneParityCheck b 1 n α := by rfl
 
 section ConstructionOneSystematicProps
 

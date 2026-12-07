@@ -34,7 +34,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 # Ricci-Flatness of Berwald $(1+3)$D $m$-Kropina Spaces
 
 This module formalizes Section 5 of Sjors Heefer, *Berwald $m$-Kropina spaces of arbitrary
-signature: Metrizability and Ricci-flatness* (`arXiv:2407.00094v3`), under standard Lean axioms.
+signature: Metrizability and Ricci-flatness* (`arXiv:2407.00094v2`), under standard Lean axioms.
 
 ## Formalized Results
 

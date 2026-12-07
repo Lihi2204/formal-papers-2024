@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vikrant Malik, Taylan Kargin, Victoria
    Kostina, Babak Hassibi, "A Distributionally Robust Approach to Shannon Limits using the
-   Wasserstein Distance", arXiv:2405.06528 (v1), https://arxiv.org/abs/2405.06528. Original
+   Wasserstein Distance", arXiv:2405.06528 (v2), https://arxiv.org/abs/2405.06528. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.InformationTheory.KullbackLeibler.Variational
 
 This module proves a formal refutation of Lemma II.2 (`\label{lem:rdfdual}`, `\eqref{eq:rdfdual}`,
 Eq. `(8)`) and Theorem II.1 (`\label{th:main}`, `\eqref{eq:main}`, Eq. `(7)`) in
-`arXiv:2405.06528v1` for the primal (Sakrison) compound rate-distortion function
+`arXiv:2405.06528v2` for the primal (Sakrison) compound rate-distortion function
 `primalCompoundRDF` (`\eqref{eq:wcrdf}`, Eq. `(2)`) in dimension $d = 2$ (`Fin 2`):
 
 - `lemma_II_2_primal_gt_dual_counterexample`: for $S_0 = \mathrm{diag}(4, 1)$,
@@ -173,7 +173,7 @@ private lemma primal_gap_contradiction_of_kernels
   linarith
 
 /-- **Formal refutation of Lemma II.2 (`\label{lem:rdfdual}`, `\eqref{eq:rdfduala}`, Eq. `(27)` vs.
-`\eqref{eq:wcrdf}`, Eq. `(2)`) in `arXiv:2405.06528v1`**: for $S_0 = \mathrm{diag}(4, 1)$,
+`\eqref{eq:wcrdf}`, Eq. `(2)`) in `arXiv:2405.06528v2`**: for $S_0 = \mathrm{diag}(4, 1)$,
 $P_0 = \mathcal{N}(0, S_0)$, $r = 1$, $D = 1$, and any $\varepsilon > 0$,
 `dualCompoundRDF P₀ ε 1 1 < primalCompoundRDF P₀ ε 1 1`. -/
 theorem lemma_II_2_primal_gt_dual_counterexample {ε : ℝ} (hε : 0 < ε) :
@@ -281,7 +281,7 @@ theorem lemma_II_2_primal_gt_dual_counterexample {ε : ℝ} (hε : 0 < ε) :
     hκ_mi
 
 /-- **Formal refutation of Lemma II.2 (`\label{lem:rdfdual}`, `\eqref{eq:rdfdual}`, Eq. `(8)` vs.
-`\eqref{eq:wcrdf}`, Eq. `(2)`) in `arXiv:2405.06528v1`**: for $S_0 = \mathrm{diag}(4, 1)$,
+`\eqref{eq:wcrdf}`, Eq. `(2)`) in `arXiv:2405.06528v2`**: for $S_0 = \mathrm{diag}(4, 1)$,
 $P_0 = \mathcal{N}(0, S_0)$, $r = 1$, $D = 1$, and any $\varepsilon > 0$,
 `markovDualCompoundRDF P₀ ε 1 1 < primalCompoundRDF P₀ ε 1 1`. -/
 theorem lemma_II_2_primal_gt_markovDual_counterexample {ε : ℝ} (hε : 0 < ε) :
@@ -293,7 +293,7 @@ theorem lemma_II_2_primal_gt_markovDual_counterexample {ε : ℝ} (hε : 0 < ε)
   exact lemma_II_2_primal_gt_dual_counterexample hε
 
 /-- **Formal refutation of Theorem II.1 (`\label{th:main}`, `\eqref{eq:main}`, Eq. `(7)` vs.
-`\eqref{eq:wcrdf}`, Eq. `(2)`) in `arXiv:2405.06528v1`**: for $S_0 = \mathrm{diag}(4, 1)$,
+`\eqref{eq:wcrdf}`, Eq. `(2)`) in `arXiv:2405.06528v2`**: for $S_0 = \mathrm{diag}(4, 1)$,
 $P_0 = \mathcal{N}(0, S_0)$, $r = 1$, $D = 1$, and any $\varepsilon > 0$, the Bures–Wasserstein
 Gaussian supremum characterizing `dualCompoundRDF` is strictly smaller than
 `primalCompoundRDF P₀ ε 1 1`. -/

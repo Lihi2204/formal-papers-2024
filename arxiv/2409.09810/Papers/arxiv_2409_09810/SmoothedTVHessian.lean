@@ -51,7 +51,7 @@ derivative estimates for single-block conditional potentials.
 
 ## Source correspondence
 
-* `arXiv:2409.09810v2` (`final.tex`), Appendix A.1.1 (`\label{eq:phi_Hess}`–
+* `arXiv:2409.09810v3` (`final.tex`), Appendix A.1.1 (`\label{eq:phi_Hess}`–
   `\label{eq:diag_dominant}`, lines 1054–1131): Hessian block formula, positive semidefiniteness,
   Moore sparsity, off-diagonal block bounds, and row-sum control.
 

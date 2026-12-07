@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingjie Shao, Wei-Kun Chen, Cheng-Yang Yu,
    Ya-Feng Liu, Wing-Kin Ma, "One-Bit MIMO Detection: From Global Maximum-Likelihood Detector to
-   Amplitude Retrieval Approach", arXiv:2407.11079 (v1), https://arxiv.org/abs/2407.11079.
+   Amplitude Retrieval Approach", arXiv:2407.11079 (v2), https://arxiv.org/abs/2407.11079.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -21,7 +21,7 @@ public import Papers.arxiv_2407_11079.SignalModel
 
 Section IV-B of Mingjie Shao, Wei-Kun Chen, Cheng-Yang Yu, Ya-Feng Liu, and Wing-Kin Ma,
 *"One-Bit MIMO Detection: From Global Maximum-Likelihood Detector to Amplitude Retrieval
-Approach"* (`arXiv:2407.11079v1`), formalized under standard Lean axioms:
+Approach"* (`arXiv:2407.11079v2`), formalized under standard Lean axioms:
 * Min-max reformulation on `Optimization.piStdSimplex (Fin 2)`, `Matrix.singularValue` bounds, and
   Nesterov smoothing $\varphi(\bm x)$ with closed-form unique maximizer and uniform bounds.
 * Fréchet gradient `HasGradientAt`, convexity `ConvexOn`, `LipschitzWith` gradient bound,
@@ -50,7 +50,7 @@ Approach"* (`arXiv:2407.11079v1`), formalized under standard Lean axioms:
   `Papers.arxiv_2407_11079.not_literal_gll_lambda_step_witness`.
 
 ## Source correspondence
-`arXiv:2407.11079v1` (`maindraftarxiv.tex`), Section IV-B,
+`arXiv:2407.11079v2` (`maindraftarxiv.tex`), Section IV-B,
 lines 1088–1290 (`\label{eq:opt}`–`\label{eq:GLL}`).
 
 ## Formalization Notes

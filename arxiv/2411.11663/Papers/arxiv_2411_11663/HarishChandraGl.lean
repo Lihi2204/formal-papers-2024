@@ -55,7 +55,7 @@ infinitesimal-character evaluation on highest-weight modules
 
 * Background Harish-Chandra identification $U(\mathfrak{k})^{\mathfrak{k}} \cong
   \mathbb{C}[\mathfrak{t}^*]^{W_{\mathfrak{k}}}$ and infinitesimal character evaluation in
-  Section 1 (Theorem 1.4) and Section 2 (`(2.1)` / `\eqref{evrho}`, lines
+  Section 1 (Theorem 1.4) and Section 2 (`(2.1)`, lines
   594–601 and 696–702 of `arXiv:2411.11663v1`).
 -/
 

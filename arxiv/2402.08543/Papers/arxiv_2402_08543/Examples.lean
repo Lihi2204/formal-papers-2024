@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Haolin Zou, Arnab Auddy, Kamiar Rahnama Rad, Arian Maleki, "Theoretical Analysis of Leave-one-out
 Cross Validation for Non-differentiable Penalties under High-dimensional Settings",
-arXiv:2402.08543 (v1), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
+arXiv:2402.08543 (v2), https://arxiv.org/abs/2402.08543. Original paper copyright (c) 2024 the
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -33,7 +33,7 @@ import TauCeti.Probability.Distributions.Poisson.Basic
 # Examples of Bounded SNR, Regularizers (Assumption A4), and Models (Assumption A5)
 
 This module formalizes Appendices B and C (plus the Appendix D.1 Generalized LASSO Lipschitz
-remark) of Zou, Auddy, Rahnama Rad, and Maleki (arXiv:2402.08543v1) for the leave-one-out
+remark) of Zou, Auddy, Rahnama Rad, and Maleki (arXiv:2402.08543v2) for the leave-one-out
 cross-validation consistency analysis:
 
 1. **Bounded Signal-to-Noise Ratio (`subsec:bd_snr`)**: upper and lower covariance bounds on linear
@@ -77,7 +77,7 @@ cross-validation consistency analysis:
 
 ## Source correspondence
 
-Corresponds to `Consistency_LO.tex` (`arXiv:2402.08543v1`):
+Corresponds to `Consistency_LO.tex` (`arXiv:2402.08543v2`):
 - Appendix B (`\label{subsec:bd_snr}`): `variance_inner_le_of_multivariateGaussian`,
   `le_variance_inner_of_multivariateGaussian`, `logistic_inv_var_bounds`,
   `poisson_inv_var_lower_bound`, `poisson_inv_var_upper_bound`.
@@ -88,18 +88,18 @@ Corresponds to `Consistency_LO.tex` (`arXiv:2402.08543v1`):
 
 ## Formalization notes
 
-- In Appendix C.1 (`Consistency_LO.tex:1038`, `arXiv:2402.08543v1`), the Generalized LASSO example
+- In Appendix C.1 (`Consistency_LO.tex:1038`, `arXiv:2402.08543v2`), the Generalized LASSO example
   states that `‖D β‖₁` is `σ_max(D)`-Lipschitz, whereas the Appendix D.1 example
   (`Consistency_LO.tex:1281`) writes `√m ‖x - y‖₂` without `σ_max(D)`. The sharp Euclidean-to-`ℓ₁`
   Lipschitz bound is `√m * ‖D‖` (`lipschitzWith_genLassoPenalty`), while
   `exists_counterexample_genLasso_opNorm_lipschitz` (`m = p = 4`, `D = 1`) and
   `exists_counterexample_genLasso_sqrt_m_lipschitz` (`m = p = 1`, `D = 2 • 1`) show that neither
   factor can be omitted.
-- In Appendix C.2 (`arXiv:2402.08543v1`), the logistic negative log-likelihood
+- In Appendix C.2 (`arXiv:2402.08543v2`), the logistic negative log-likelihood
   (`Consistency_LO.tex:1129`) prints `log(1 - e^{-z})` in the first term in place of
   `-log((1 + e^{-z})⁻¹) = log(1 + e^{-z})` (witnessed by
   `exists_counterexample_logistic_printed_sign`).
-- In the Appendix C.2 Poisson example (`arXiv:2402.08543v1`), the intermediate conditional moment
+- In the Appendix C.2 Poisson example (`arXiv:2402.08543v2`), the intermediate conditional moment
   step `E(|y|^m | x_i) ≤ (C_* μ)^m m^m` (`Consistency_LO.tex:1164`) fails as `μ → 0⁺` for `m = 2`
   since `E_{y ∼ Poisson(μ)}[y²] ≥ μ` (witnessed by
   `exists_counterexample_poisson_cond_moment_step`), while the target marginal bound

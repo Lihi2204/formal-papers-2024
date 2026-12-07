@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ivan Titov, "Variants of Solovay
-   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v1. Original paper copyright
+   reducibility", arXiv:2410.15563, https://arxiv.org/abs/2410.15563v3. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Computability.PartrecCode
 # Rational Translation Functions and Solovay Reducibility
 
 This module formalizes Section 1.1 and the rational reducibility definitions of Section 1.2 of
-Ivan Titov's preprint *Variants of Solovay reducibility* (`arXiv:2410.15563v1`)
+Ivan Titov's preprint *Variants of Solovay reducibility* (`arXiv:2410.15563v3`)
 under standard Lean axioms:
 
 - Left cuts `leftCut`, partial computable rational translation functions `IsQTranslationFun`,
@@ -62,12 +62,12 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- `Artikel.tex` (`arXiv:2410.15563v1`), Section 1.1 and Section 1.2 definitions
+- `Artikel.tex` (`arXiv:2410.15563v3`), Section 1.1 and Section 1.2 definitions
   (`TotalSolovayReducible`, `MonotoneSolovayReducible`).
 
 ## Formalization Notes
 
-- In Section 1.1 of `arXiv:2410.15563v1` (proof of `\label{rationals-Lipschitz}`, part (b), line
+- In Section 1.1 of `arXiv:2410.15563v3` (proof of `\label{rationals-Lipschitz}`, part (b), line
   204), the base piece of the piecewise-linear $\mathbb{Q}$-translation function is written as
   $g(q) = a_0$ for $q \in [0, a_0)$ instead of $q \in [0, b_0)$, and a constant assignment
   $g(q) = a_0$ on $[0, b_0)$ when $b_0 > 0$ fails `StrictMonoOnQ`

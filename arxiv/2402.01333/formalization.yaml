@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2402.01333"
     source_category: "arxiv"
     arxiv: "2402.01333"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1214/25-aap2159"
     venue: "The Annals of Applied Probability"
 

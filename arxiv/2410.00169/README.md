@@ -1,5 +1,7 @@
 # (Almost) Smooth Sailing: Towards Numerical Stability of Neural Networks Through Differentiable Regularization of the Condition Number
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This document records mathematical discrepancies identified during formalization of Rossen Nenov, Daniel Haider, and Peter Balazs, *"(Almost) Smooth Sailing: Towards Numerical Stability of Neural Networks Through Differentiable Regularization of the Condition Number"* (`arXiv:2410.00169v1`). Every discrepancy below is repairable, proved via an explicit counterexample and a sharp amended theorem under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and all downstream results remain valid and proved.
@@ -73,7 +75,6 @@ Five statements in `arXiv:2410.00169v1` require mild hypothesis or statement rep
 
 ### Paper Modules (`Papers/arxiv_2410_00169/`)
 
-- `Papers/arxiv_2410_00169.lean`: Top-level export module.
 - `Papers/arxiv_2410_00169/ConditionNumber.lean`: Generalized condition number `matCondNumber` (Equation (1.1)), regularizer `condRegularizer` (Equation (2.1)), pseudoinverse operator norm identity, Theorem 2.1, Theorem 2.2, and Appendix A discontinuity Example A.1.
 - `Papers/arxiv_2410_00169/SubdifferentialCalculus.lean`: Appendix B extended-real definitions (Definitions B.1, B.2, B.4, B.10; Remarks B.3, B.5), Theorems B.6, B.7, B.8, B.9, B.11, and Definition B.12, with counterexamples and repairs.
 - `Papers/arxiv_2410_00169/UnitarilyInvariantConvexity.lean`: Appendix B Theorem B.13 over `ℂ`, `[RCLike 𝕜]`, and `ℝ` (`singularValuesVecK`, `[RCLike 𝕜]` SVD and von Neumann / Fenchel-conjugate transfer), plus a concrete `2 × 2` complex unitary witness.

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiuyuan Cheng, Tingnan Gong, Yao Xie,
-   "Point processes with event time uncertainty", arXiv:2411.02694 (v1),
-   https://arxiv.org/abs/2411.02694v1. Original paper copyright (c) 2026 the author(s), licensed
+   "Point processes with event time uncertainty", arXiv:2411.02694 (v2),
+   https://arxiv.org/abs/2411.02694v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ Formalization of the finite-memory influence-kernel parametrization, physical in
 properties, feature covariance positivity, and expected negative log-likelihood strong convexity
 for discrete-time point processes under unit-time uncertainty (Sections 4.1–4.2, Section 4.3
 structural assumptions and covariance lemmas, and Appendices B.1–B.2 of Cheng, Gong, and Xie,
-`arXiv:2411.02694v1`):
+`arXiv:2411.02694v2`):
 
 1. **Kernel parameter vector and rearranged lag matrix**: embedding `psiMatrixOfParam` of the
    `N * N'` learnable causal kernel vector `z : EuclideanSpace ℝ (Fin N × Fin N')` into the

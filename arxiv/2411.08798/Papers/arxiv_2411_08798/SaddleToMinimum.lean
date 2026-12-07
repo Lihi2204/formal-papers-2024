@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Berfin Şimşek, Amire Bendjeddou, Daniel
    Hsu, "Learning Gaussian Multi-Index Models with Gradient Flow: Time Complexity and
-   Directional Convergence", arXiv:2411.08798 (v1), https://arxiv.org/abs/2411.08798v1. Original
+   Directional Convergence", arXiv:2411.08798 (v2), https://arxiv.org/abs/2411.08798v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Probability.Distributions.Gaussian.PolynomialMemLp
 
 Formalizes Section 3 and Appendix C
 (`\label{sec:app-saddle-to-min}`, and the $k = 3$ non-equiangular counterexample) of
-Şimşek–Bendjeddou–Hsu (`arXiv:2411.08798v1`).
+Şimşek–Bendjeddou–Hsu (`arXiv:2411.08798v2`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ Formalizes Section 3 and Appendix C
 
 ## Source correspondence
 
-`aistats.tex` (`arXiv:2411.08798v1`): Section 3 and Appendix C
+`aistats.tex` (`arXiv:2411.08798v2`): Section 3 and Appendix C
 (`\label{sec:app-saddle-to-min}`, and lines 1138–1147).
 
 ## Formalization Notes

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krzysztof Urbanowski, "On some states
-   minimizing uncertainty relations: A new look at these relations", arXiv:2411.08131 (v1),
-   https://arxiv.org/abs/2411.08131v1, DOI: https://doi.org/10.1142/S0217732326501063. Original
+   minimizing uncertainty relations: A new look at these relations", arXiv:2411.08131 (v6),
+   https://arxiv.org/abs/2411.08131v6, DOI: https://doi.org/10.1142/S0217732326501063. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 # Sections 1–2: Uncertainty Relations, Correlations, and Orthogonal Fluctuations
 
 This module formalizes Sections 1 and 2 of Krzysztof Urbanowski's *"On some states minimizing
-uncertainty relations: A new look at these relations"* (`arXiv:2411.08131v1`):
+uncertainty relations: A new look at these relations"* (`arXiv:2411.08131v6`):
 
 1. Section 1 derivation: square-root variance formula (\ref{dF}), Cauchy–Schwarz on shifted
    deviation vectors (\ref{S}, \ref{dAdB}), decomposition of $|\mathcal{C}_\phi(A, B)|^2$ into
@@ -63,7 +63,7 @@ uncertainty relations: A new look at these relations"* (`arXiv:2411.08131v1`):
 
 ## Source correspondence
 
-- `ku-09-2024-arx-6b-mpla-a-1a-rev1.tex` (`arXiv:2411.08131v1`,
+- `ku-09-2024-arx-6b-mpla-a-1a-rev1.tex` (`arXiv:2411.08131v6`,
   Sections 1 and 2):
   - `\label{dF}`, `\label{R1a}`–`\label{R1}`: Section 1 lemmas
   - Lines 128–135: `eigenstate_right_vanishing`, `eigenstate_left_vanishing`

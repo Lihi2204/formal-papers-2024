@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paula Belzig, Li Gao, Graeme Smith, Peixue
-   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890,
+   Wu, "Reverse-Type Data Processing Inequality", arXiv:2411.19890v3,
    https://arxiv.org/abs/2411.19890, DOI: https://doi.org/10.1007/s00220-025-05474-4. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,10 +19,10 @@ import TauCeti.Analysis.Matrix.Entropy
 import TauCeti.Analysis.Matrix.Spectrum
 
 /-!
-# BKM Metric and CP-Order Comparison Criteria (`arXiv:2411.19890`, Section 4.1–4.2)
+# BKM Metric and CP-Order Comparison Criteria (`arXiv:2411.19890v3`, Section 4.1–4.2)
 
 Formalization of the relative comparison criteria between quantum channels from Section 4.1–4.2
-of `arXiv:2411.19890`:
+of `arXiv:2411.19890v3`:
 - `relativeEntropy_comparison_iff_bkmMetric`, `relativeEntropy_twoSided_iff_bkmMetric`:
   equivalence between two-channel relative entropy comparison and BKM metric comparison on
   traceless Hermitian tangent directions (`Final.tex:479-510`, Lemma 4.1).
@@ -346,7 +346,7 @@ private lemma bkmMetric_le_of_relativeEntropy
     ← ENNReal.ofReal_mul hc]
   exact ENNReal.ofReal_le_ofReal htoReal_le
 
-/-- **One-sided relative entropy vs. BKM metric comparison** (`arXiv:2411.19890`, Lemma 4.1
+/-- **One-sided relative entropy vs. BKM metric comparison** (`arXiv:2411.19890v3`, Lemma 4.1
 component): for any two channels `N, M` and constant `c ≥ 0`, a uniform multiplicative relative
 entropy comparison holds on density matrices with `ker σ ⊆ ker ρ` if and only if the same
 comparison holds for the BKM metric on all density matrices `σ` and traceless Hermitian `X` with

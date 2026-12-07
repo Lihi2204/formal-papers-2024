@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fumio Hiroshima, Noriaki Teranishi,
-   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v1),
+   "Conjugate Operators of 1D-harmonic Oscillator", arXiv:2404.12286 (v3),
    https://arxiv.org/abs/2404.12286. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Algebra.Polynomial.AlgebraMap
 # Classification of Conjugate Operators `T_{ω, m}`: Regimes `ω = 0` and `0 < |ω| < 1`
 
 Formalization of Sections 6.1–6.2 of Fumio Hiroshima and Noriaki Teranishi,
-*Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v1`), covering the
+*Conjugate Operators of 1D-harmonic Oscillator* (`arXiv:2404.12286v3`), covering the
 regimes `𝒯_{{0}}` (`ω = 0`) and `𝒯_{𝔻 \ {0}}` (`0 < |ω| < 1`). The unit-circle regime
 `𝒯_{∂𝔻}` (**Theorem 6.4**) is formalized in `UnitCircleOperators.lean`.
 
@@ -33,7 +33,7 @@ regimes `𝒯_{{0}}` (`ω = 0`) and `𝒯_{𝔻 \ {0}}` (`0 < |ω| < 1`). The un
 
 ## Source correspondence
 
-Corresponds to `CAOT2.tex` (`arXiv:2404.12286v1`):
+Corresponds to `CAOT2.tex` (`arXiv:2404.12286v3`):
 Section 6 (lines 1966–2056).
 -/
 

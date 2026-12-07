@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ádám Sagmeister, "On the area of ordinary
-   hyperbolic reduced polygons", arXiv:2403.11360 (v1), https://arxiv.org/abs/2403.11360v1.
+   hyperbolic reduced polygons", arXiv:2403.11360 (v2), https://arxiv.org/abs/2403.11360v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Complex.UpperHalfPlane.Geodesic.Semicircle
 
 Formalizes the regular odd hyperbolic `n`-gons `\widetilde{R}` appearing in Section 4 (Theorem
 4.2, and Corollary 4.3) of Ádám Sagmeister, *On the area of ordinary hyperbolic
-reduced polygons* (`arXiv:2403.11360v1`):
+reduced polygons* (`arXiv:2403.11360v2`):
 1. Definition `IsRegularOddPolygon P w` of a regular odd hyperbolic `n`-gon of thickness `w`.
 2. Cyclic rotational symmetry (`IsRegularOddPolygon.exists_cyclicShift_psl`) and constancy of all
    butterfly angles `φ_i` (`IsRegularOddPolygon.butterflyAnglePhi_const`).

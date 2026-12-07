@@ -30,7 +30,7 @@ import TauCeti.Topology.Algebra.Module.LinearPMap.Resolvent.Basic
 
 Formalization of Remarks `\label{evolsyst2}` (`L1185--1204`, `\eqref{system_sch}`) and
 `\label{evolsyst2_bis}` (`L1207--1221`, `\eqref{system_heat}`) of Ammari--Bonnetier--Duca
-(`arXiv:2407.06661v1`) under standard Lean axioms for the non-self-adjoint operator `Ã`
+(`arXiv:2407.06661v2`) under standard Lean axioms for the non-self-adjoint operator `Ã`
 (`starAltOperator`) on equilateral star networks (`L j = 1`, `1 ≤ D < N`, `kMinus ≠ 0`,
 `D + kMinus * (N - D) ≠ 0`). Includes the L1197--1198 orthogonal-projection dual formula and
 the L1202 non-unitarity counterexample.

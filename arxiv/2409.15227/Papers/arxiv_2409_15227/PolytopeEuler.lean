@@ -27,7 +27,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 Local vertex-edge-facet structure and Euler's polyhedral relation $n - m + f = 2$ for
 origin-interior $3$-polytopes, supporting Section 3 (*Steinitz Graphs and Triple Duality*) of
 Eleon Bach, Matthias Beck, and Sophie Rehberg, *Acyclotopes and Tocyclotopes*
-(`arXiv:2409.15227v1`, lines 561–633) in Lean 4 with standard axioms.
+(`arXiv:2409.15227v2`, lines 561–633) in Lean 4 with standard axioms.
 
 ## Main declarations
 

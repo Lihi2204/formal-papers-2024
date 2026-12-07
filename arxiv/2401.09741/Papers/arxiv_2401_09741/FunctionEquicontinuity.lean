@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhongxuan Yang, Xiaojun Huang, "A note on
-   weak mean equicontinuity and strong mean sensitivity", arXiv:2401.09741v1,
+   weak mean equicontinuity and strong mean sensitivity", arXiv:2401.09741v2,
    https://arxiv.org/abs/2401.09741. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 
 Section 8 (Lemma 8.5 through Theorem 8.13, `main.tex:1482–1600`)
 of Zhongxuan Yang and Xiaojun Huang, *"A note on weak mean equicontinuity and strong mean
-sensitivity"*, `arXiv:2401.09741v1`.
+sensitivity"*, `arXiv:2401.09741v2`.
 
 * Def 8.7 (`1512`) and Thm 8.13 (`1593`) print $\inf_{\sigma \in S_n} \#\{\le \varepsilon\}$
   instead of $\sup_{\sigma \in S_n} \#\{\le \varepsilon\}$ (equals

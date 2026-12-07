@@ -40,7 +40,7 @@ under standard Lean axioms.
 ## Source correspondence
 
 - `paper.tex` (`arXiv:2405.15532v1`):
-  Section 5 (`\label{S5}`), Section 6 (`\label{S6}`, `\label{E6.1}`), Section 7.2.
+  Section 5, Section 6 (Eq. (12)), Section 7.2.
 
 ## Formalization notes
 

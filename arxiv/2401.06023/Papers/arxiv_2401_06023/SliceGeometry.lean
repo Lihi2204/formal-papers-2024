@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Hoon Hong and Ezra Nance, "Almost Bijective Parametrization of 3 x 3 Copositive Matrices",
-arXiv:2401.06023v1 (2024-01-11), https://arxiv.org/abs/2401.06023. Original paper copyright (c)
+arXiv:2401.06023v2 (2024-01-11), https://arxiv.org/abs/2401.06023. Original paper copyright (c)
 2024 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 Geometric structure of the $3$-dimensional slice $\widehat{\mathcal{CF}}_3$, positive-null-vector
 PSD equivalence (Lemma 4), $3 \times 3$ principal-minor and flat-face copositivity criteria, and
 benchmark witnesses from Hoon Hong and Ezra Nance,
-*Almost Bijective Parametrization of $3 \times 3$ Copositive Matrices* (`arXiv:2401.06023v1`,
+*Almost Bijective Parametrization of $3 \times 3$ Copositive Matrices* (`arXiv:2401.06023v2`,
 2024-01-11):
 
 * Affine span (`affineSpan_unitDiagCopositiveMatrices3`), nonempty intrinsic interior
@@ -63,7 +63,7 @@ benchmark witnesses from Hoon Hong and Ezra Nance,
 
 ## Source correspondence
 
-Read against `paper.tex` (`arXiv:2401.06023v1`, 2024-01-11):
+Read against `paper.tex` (`arXiv:2401.06023v2`, 2024-01-11):
 
 * Section 2–3, affine slice & relative boundary (`paper.tex:131`, `182`):
   `affineSpan_unitDiagCopositiveMatrices3`,
@@ -80,12 +80,12 @@ Read against `paper.tex` (`arXiv:2401.06023v1`, 2024-01-11):
 
 ## Formalization Notes
 
-* `paper.tex:131` (`arXiv:2401.06023v1`): $\widehat{\mathcal{CF}}_3$ is a $3$-dimensional closed
+* `paper.tex:131` (`arXiv:2401.06023v2`): $\widehat{\mathcal{CF}}_3$ is a $3$-dimensional closed
   convex affine slice of the cone $\mathcal{CF}_3$ (`affineSpan_unitDiagCopositiveMatrices3`,
   `one_mem_intrinsicInterior_unitDiagCopositiveMatrices3`, `isClosed_unitDiagCopositiveMatrices3`,
   `convex_unitDiagCopositiveMatrices3`), rather than a cone itself
   (`unitDiagCopositiveMatrices3_not_cone`). See `README.md#formalization-notes`.
-* `paper.tex:206-213` (`arXiv:2401.06023v1`): the displayed matrix `unitDiagSymm3 (1/2) (1/2) (1/2)`
+* `paper.tex:206-213` (`arXiv:2401.06023v2`): the displayed matrix `unitDiagSymm3 (1/2) (1/2) (1/2)`
   lies in `intrinsicInterior ℝ unitDiagCopositiveMatrices3`, but its determinant is `1 / 2 ≠ 0`
   rather than `0` (`example_half_det_ne_zero`). Flipping the sign of one off-diagonal entry to
   `unitDiagSymm3 (1/2) (1/2) (-1/2)` yields a genuinely singular (`det = 0`) copositive matrix in

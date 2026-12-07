@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ran Ben-Basat, Yaniv Ben-Itzhak, Michael
    Mitzenmacher, Shay Vargaftik, "Optimal and Near-Optimal Adaptive Vector Quantization",
-   arXiv:2402.03158 (v1), https://arxiv.org/abs/2402.03158v1. Original paper copyright (c) 2025
+   arXiv:2402.03158 (v2), https://arxiv.org/abs/2402.03158v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ quadrangle inequality for `C^2`, the Accelerated QUIVER dynamic program (`accQui
 `accQuiverK`, `accQuiverTrace`, `accQuiverQueries`) halving the number of SMAWK invocations,
 and the two-midpoint continuous relaxation `Q(b, u)` illustrating why placing two or more
 intermediate quantization values does not yield a unique sign-change minimizer, from
-`neurips_2024.tex` (`arXiv:2402.03158v1`), under standard Lean
+`neurips_2024.tex` (`arXiv:2402.03158v2`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -67,7 +67,7 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to `neurips_2024.tex` (`arXiv:2402.03158v1`),
+Corresponds to `neurips_2024.tex` (`arXiv:2402.03158v2`),
 Section 5 (`\label{sec:accquiver}`, Algorithm 2 `\label{alg:accconcdp}`, Lemma
 `\label{quadrangle}`), Appendix C, and Appendix D. Uncompiled `%iffalse` / `%-commented` draft
 blocks at lines
@@ -75,7 +75,7 @@ blocks at lines
 
 ## Formalization Notes
 
-In `neurips_2024.tex` line 886 (`arXiv:2402.03158v1`), the two-step DP recurrence writes
+In `neurips_2024.tex` line 886 (`arXiv:2402.03158v2`), the two-step DP recurrence writes
 `k ∈ {i, ..., j}` instead of `k ∈ {i - 2, ..., j}` (in 1-based indexing); here
 `dpMSE_add_two_eq_inf'` and `accQuiverDP` minimize over `k ∈ [0, j]` in 0-based indexing, and
 `dpMSE_add_two_eq_Icc_pred` proves equality with the sharp repaired range `k ∈ [i - 1, j]` for

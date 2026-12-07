@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonio Padilla, Robert G. C. Smith,
-   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v1),
+   "Smoothed asymptotics: from number theory to QFT", arXiv:2401.10981 (v2),
    https://arxiv.org/abs/2401.10981. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,22 +31,25 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 # Schwinger Proper-Time ILIs and Wu Consistency Relations (Section 3.2.1)
 
 This module formalizes Section 3.2.1 of Padilla and Smith
-(`arXiv:2401.10981v1`, lines 521–564): regularized Schwinger proper-time irreducible loop
-integrals `\eqref{ILIs1ST}`–`\eqref{ILIs3ST}`, generalized proper-time regulators
-`\eqref{176}`–`\eqref{178}`, the small-mass asymptotic limit `\eqref{182}`–`\eqref{183}` and
-`\eqref{SPTregs}`, order-1 enhancement at $\alpha = -1$, the digamma evaluation `\eqref{200}` of
-$\gamma[\lambda_n]$, the finite-part differences `\eqref{gammaST1}`–`\eqref{gammaST2}`, and the
+(`arXiv:2401.10981v2`, lines 521–564): regularized Schwinger proper-time irreducible loop
+integrals Eq. (77)–Eq. (79), generalized proper-time regulators
+line 531–line 533, the small-mass asymptotic limit line 537–line 538 and
+Eq. (85), order-1 enhancement at $\alpha = -1$, the digamma evaluation line 554 of
+$\gamma[\lambda_n]$, the finite-part differences Eq. (90)–Eq. (91), and the
 resulting agreement ($\alpha = 0$) and disagreement ($\alpha = -1$) with Wu's consistency
 conditions under standard Lean axioms.
 
 ## Source correspondence
 
-- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v1`):
-  Section 3.2.1 (`\label{sec:SPT}`, lines 521–564).
+- `QFT1PRDv1revised.tex` (`arXiv:2401.10981v2`):
+  Section 3.2.1 (lines 521–564).
 
 ## Formalization Notes
 
-None in Section 3.2.1.
+`HasSchwingerDeriv` makes explicit the differentiability on $(0, \infty)$ and integrability of
+$\rho'$ and $u \mapsto \rho'(u)\ln u$ on $(0, \infty)$ required for the digamma formula
+(`gammaFinitePart_lambdaRegulator`), witnessed non-vacuously by
+`hasSchwingerDeriv_smoothTransition`.
 -/
 
 public section
@@ -60,7 +63,7 @@ open scoped Topology ContDiff
 
 section ProperTimeILIs
 
-/-- Euclidean Schwinger proper-time scalar ILI `\eqref{ILIs1ST}` (up to the Wick factor $i$). -/
+/-- Euclidean Schwinger proper-time scalar ILI Eq. (77) (up to the Wick factor $i$). -/
 noncomputable def sptScalarILI (α : ℤ) (ρ : ℝ → ℝ) (Λ Msq : ℝ) : ℝ :=
   (((α + 1).toNat).factorial : ℝ)⁻¹ *
     ∫ τ in Ioi (0 : ℝ), τ⁻¹ * ρ (Λ ^ 2 * τ) * τ ^ (2 + α) * (2 * π) ^ (-4 : ℤ) *
@@ -76,7 +79,7 @@ theorem sptScalarILI_def : sptScalarILI = fun (α : ℤ) (ρ : ℝ → ℝ) (Λ 
       ∫ τ in Ioi (0 : ℝ), τ⁻¹ * ρ (Λ ^ 2 * τ) * τ ^ (2 + α) * (2 * π) ^ (-4 : ℤ) *
         ∫ k : EuclideanSpace ℝ (Fin 4), Real.exp (-(τ * (‖k‖ ^ 2 + Msq))) := by rfl
 
-/-- Complex Minkowski-prefactored Schwinger proper-time scalar ILI `\eqref{ILIs1ST}`. -/
+/-- Complex Minkowski-prefactored Schwinger proper-time scalar ILI Eq. (77). -/
 noncomputable def sptWickScalarILI (α : ℤ) (ρ : ℝ → ℝ) (Λ Msq : ℝ) : ℂ :=
   Complex.I * (sptScalarILI α ρ Λ Msq : ℂ)
 
@@ -86,7 +89,7 @@ theorem sptWickScalarILI_def : sptWickScalarILI = fun (α : ℤ) (ρ : ℝ → �
 @[simp] theorem sptWickScalarILI_apply (α : ℤ) (ρ : ℝ → ℝ) (Λ Msq : ℝ) :
     sptWickScalarILI α ρ Λ Msq = Complex.I * (sptScalarILI α ρ Λ Msq : ℂ) := by rfl
 
-/-- Complex Wick-rotated rank-2 Schwinger proper-time tensor ILI `\eqref{ILIs2ST}`. -/
+/-- Complex Wick-rotated rank-2 Schwinger proper-time tensor ILI Eq. (78). -/
 noncomputable def sptWickTensorILI2 (α : ℤ) (ρ : ℝ → ℝ) (Λ Msq : ℝ) (μ ν : Fin 4) : ℂ :=
   (((α + 2).toNat.factorial : ℝ)⁻¹ : ℂ) *
     ∫ τ in Ioi (0 : ℝ), ((τ⁻¹ * ρ (Λ ^ 2 * τ) * τ ^ (3 + α) * (2 * π) ^ (-4 : ℤ) : ℝ) : ℂ) *
@@ -100,7 +103,7 @@ theorem sptWickTensorILI2_def :
           ∫ k : EuclideanSpace ℝ (Fin 4), wickMomentum μ k * wickMomentum ν k *
             ((Real.exp (-(τ * (‖k‖ ^ 2 + Msq))) : ℝ) : ℂ) := by rfl
 
-/-- Rank-2 Schwinger proper-time tensor ILI `\eqref{ILIs2ST}`. -/
+/-- Rank-2 Schwinger proper-time tensor ILI Eq. (78). -/
 noncomputable def sptTensorILI2 (α : ℤ) (ρ : ℝ → ℝ) (Λ Msq : ℝ) (μ ν : Fin 4) : ℝ :=
   (sptWickTensorILI2 α ρ Λ Msq μ ν).re
 
@@ -110,7 +113,7 @@ theorem sptTensorILI2_def : sptTensorILI2 = fun (α : ℤ) (ρ : ℝ → ℝ) (�
 @[simp] theorem sptTensorILI2_apply (α : ℤ) (ρ : ℝ → ℝ) (Λ Msq : ℝ) (μ ν : Fin 4) :
     sptTensorILI2 α ρ Λ Msq μ ν = (sptWickTensorILI2 α ρ Λ Msq μ ν).re := by rfl
 
-/-- Complex Wick-rotated rank-4 Schwinger proper-time tensor ILI `\eqref{ILIs3ST}`. -/
+/-- Complex Wick-rotated rank-4 Schwinger proper-time tensor ILI Eq. (79). -/
 noncomputable def sptWickTensorILI4 (α : ℤ) (ρ : ℝ → ℝ) (Λ Msq : ℝ) (μ ν ρ' σ : Fin 4) : ℂ :=
   (((α + 3).toNat.factorial : ℝ)⁻¹ : ℂ) *
     ∫ τ in Ioi (0 : ℝ), ((τ⁻¹ * ρ (Λ ^ 2 * τ) * τ ^ (4 + α) * (2 * π) ^ (-4 : ℤ) : ℝ) : ℂ) *
@@ -127,7 +130,7 @@ theorem sptWickTensorILI4_def :
               wickMomentum μ k * wickMomentum ν k * wickMomentum ρ' k * wickMomentum σ k *
                 ((Real.exp (-(τ * (‖k‖ ^ 2 + Msq))) : ℝ) : ℂ) := by rfl
 
-/-- Rank-4 Schwinger proper-time tensor ILI `\eqref{ILIs3ST}`. -/
+/-- Rank-4 Schwinger proper-time tensor ILI Eq. (79). -/
 noncomputable def sptTensorILI4 (α : ℤ) (ρ : ℝ → ℝ) (Λ Msq : ℝ) (μ ν ρ' σ : Fin 4) : ℝ :=
   (sptWickTensorILI4 α ρ Λ Msq μ ν ρ' σ).re
 
@@ -140,7 +143,7 @@ theorem sptTensorILI4_def :
 
 /-- Normalization denominator
 $\int_0^\infty \frac{du}{u}\rho(u)(u M_\Lambda^2)^n e^{-u M_\Lambda^2}$ in
-`\eqref{176}`–`\eqref{178}`. -/
+line 531–line 533. -/
 noncomputable def sptDenom (n : ℕ) (ρ : ℝ → ℝ) (ML : ℝ) : ℝ :=
   ∫ u in Ioi (0 : ℝ), u⁻¹ * ρ u * (u * ML ^ 2) ^ n * Real.exp (-(u * ML ^ 2))
 
@@ -150,7 +153,7 @@ theorem sptDenom_def : sptDenom = fun (n : ℕ) (ρ : ℝ → ℝ) (ML : ℝ) �
 @[simp] theorem sptDenom_apply (n : ℕ) (ρ : ℝ → ℝ) (ML : ℝ) : sptDenom n ρ ML =
     ∫ u in Ioi (0 : ℝ), u⁻¹ * ρ u * (u * ML ^ 2) ^ n * Real.exp (-(u * ML ^ 2)) := by rfl
 
-/-- Generalized Schwinger proper-time regulator of order `n` (`\eqref{176}`–`\eqref{178}`). -/
+/-- Generalized Schwinger proper-time regulator of order `n` (line 531–line 533). -/
 noncomputable def sptGenRegulator (n : ℕ) (ρ : ℝ → ℝ) (ML x : ℝ) : ℝ :=
   (∫ u in Ioi (0 : ℝ),
       u⁻¹ * ρ u * (u * (x ^ 2 + ML ^ 2)) ^ n * Real.exp (-(u * (x ^ 2 + ML ^ 2)))) /
@@ -173,7 +176,7 @@ theorem sptGenRegulator_zero (n : ℕ) (ρ : ℝ → ℝ) {ML : ℝ} (hden : spt
   simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_add]
   rw [← sptDenom_apply, div_self hden]
 
-/-- Generalized proper-time scalar regulator $\eta_{-2\alpha}(x, M_\Lambda)$ `\eqref{176}`. -/
+/-- Generalized proper-time scalar regulator $\eta_{-2\alpha}(x, M_\Lambda)$ line 531. -/
 noncomputable def sptEta (α : ℤ) (ρ : ℝ → ℝ) (ML x : ℝ) : ℝ :=
   sptGenRegulator (α + 2).toNat ρ ML x
 
@@ -183,7 +186,7 @@ theorem sptEta_def : sptEta =
 @[simp] theorem sptEta_apply (α : ℤ) (ρ : ℝ → ℝ) (ML x : ℝ) :
     sptEta α ρ ML x = sptGenRegulator (α + 2).toNat ρ ML x := by rfl
 
-/-- Generalized proper-time rank-2 regulator $\theta_{-2\alpha}(x, M_\Lambda)$ `\eqref{177}`. -/
+/-- Generalized proper-time rank-2 regulator $\theta_{-2\alpha}(x, M_\Lambda)$ line 532. -/
 noncomputable def sptTheta (α : ℤ) (ρ : ℝ → ℝ) (ML x : ℝ) : ℝ :=
   sptGenRegulator (α + 3).toNat ρ ML x
 
@@ -193,7 +196,7 @@ theorem sptTheta_def : sptTheta =
 @[simp] theorem sptTheta_apply (α : ℤ) (ρ : ℝ → ℝ) (ML x : ℝ) :
     sptTheta α ρ ML x = sptGenRegulator (α + 3).toNat ρ ML x := by rfl
 
-/-- Generalized proper-time rank-4 regulator $\kappa_{-2\alpha}(x, M_\Lambda)$ `\eqref{178}`. -/
+/-- Generalized proper-time rank-4 regulator $\kappa_{-2\alpha}(x, M_\Lambda)$ line 533. -/
 noncomputable def sptKappa (α : ℤ) (ρ : ℝ → ℝ) (ML x : ℝ) : ℝ :=
   sptGenRegulator (α + 4).toNat ρ ML x
 
@@ -437,7 +440,7 @@ private lemma integral_spt_tau (n : ℕ) (ρ : ℝ → ℝ)
   dsimp only [g]
   rw [show (‖k‖ / Λ) ^ 2 + ML ^ 2 = (‖k‖ ^ 2 + Msq) / Λ ^ 2 by rw [hML, div_pow]; ring]
 
-/-- Equivalence between Schwinger proper-time scalar ILI `\eqref{ILIs1ST}` and the momentum-space
+/-- Equivalence between Schwinger proper-time scalar ILI Eq. (77) and the momentum-space
 scalar ILI with generalized regulator `sptEta`. -/
 theorem sptScalarILI_eq_scalarILI_sptEta {α : ℤ} (hα : -1 ≤ α) {ρ : ℝ → ℝ}
     (hρ : IsSchwingerCutoff ρ) {Λ Msq : ℝ} (hΛ : 0 < Λ) (hM : 0 < Msq)
@@ -573,7 +576,7 @@ private lemma sptWick_integral_eq {n j : ℕ} (hn1 : 1 ≤ n) {ρ : ℝ → ℝ}
     dsimp only; rw [hpull, hof, integral_spt_tau n ρ hΛ hM hML hden k]; push_cast; ring
   rw [hk_eq]; ring
 
-/-- Equivalence between Schwinger proper-time rank-2 tensor ILI `\eqref{ILIs2ST}` and the
+/-- Equivalence between Schwinger proper-time rank-2 tensor ILI Eq. (78) and the
 momentum-space rank-2 tensor ILI with generalized regulator `sptTheta`. -/
 theorem sptTensorILI2_eq_tensorILI2_sptTheta {α : ℤ} (hα : -2 ≤ α) {ρ : ℝ → ℝ}
     (hρ : IsSchwingerCutoff ρ) {Λ Msq : ℝ} (hΛ : 0 < Λ) (hM : 0 < Msq)
@@ -599,7 +602,7 @@ theorem sptTensorILI2_eq_tensorILI2_sptTheta {α : ℤ} (hα : -2 ≤ α) {ρ : 
     rw [hmain]; simp only [sptTheta_apply]; push_cast; ring
   rw [sptTensorILI2_apply, tensorILI2_apply, hwick, Complex.re_ofReal_mul]
 
-/-- Equivalence between Schwinger proper-time rank-4 tensor ILI `\eqref{ILIs3ST}` and the
+/-- Equivalence between Schwinger proper-time rank-4 tensor ILI Eq. (79) and the
 momentum-space rank-4 tensor ILI with generalized regulator `sptKappa`. -/
 theorem sptTensorILI4_eq_tensorILI4_sptKappa {α : ℤ} (hα : -3 ≤ α) {ρ : ℝ → ℝ}
     (hρ : IsSchwingerCutoff ρ) {Λ Msq : ℝ} (hΛ : 0 < Λ) (hM : 0 < Msq)
@@ -663,7 +666,7 @@ theorem IsSchwingerCutoff.tendsto_atTop {ρ : ℝ → ℝ} (hρ : IsSchwingerCut
   have hbd := hC u hu; rw [pow_one] at hbd
   exact hbd.trans (le_max_left C 0)
 
-/-- Substitution $y = u M_\Lambda^2$ `\eqref{182}` in `sptDenom`. -/
+/-- Substitution $y = u M_\Lambda^2$ line 537 in `sptDenom`. -/
 theorem sptDenom_eq_subst (n : ℕ) (ρ : ℝ → ℝ) {ML : ℝ} (hML : ML ≠ 0) :
     sptDenom n ρ ML =
       ∫ y in Ioi (0 : ℝ), y⁻¹ * ρ (y / ML ^ 2) * y ^ n * Real.exp (-y) := by
@@ -678,7 +681,7 @@ theorem sptDenom_eq_subst (n : ℕ) (ρ : ℝ → ℝ) {ML : ℝ} (hML : ML ≠ 
   rw [sptDenom_apply, h_eq, integral_const_mul, hcomp, ← mul_assoc, mul_inv_cancel₀ hc.ne',
     one_mul]
 
-/-- Small-mass denominator limit `\eqref{183}`:
+/-- Small-mass denominator limit line 538:
 $\lim_{M_\Lambda \to 0^+} \mathrm{sptDenom}\, n\, \rho\, M_\Lambda = (n - 1)!$. -/
 theorem tendsto_sptDenom_nhds_factorial {n : ℕ} (hn : 1 ≤ n) {ρ : ℝ → ℝ}
     (hρ : IsSchwingerCutoff ρ) :
@@ -727,7 +730,7 @@ theorem tendsto_sptDenom_nhds_factorial {n : ℕ} (hn : 1 ≤ n) {ρ : ℝ → �
     nth_rw 1 [← Nat.sub_add_cancel hn]; rw [pow_succ']; field_simp [hy.ne']
   dsimp only [F]; rw [← hy_pow]; ring
 
-/-- Small-mass limit `\eqref{SPTregs}` for any generalized proper-time regulator:
+/-- Small-mass limit Eq. (85) for any generalized proper-time regulator:
 $\lim_{M_\Lambda \to 0^+} \mathrm{sptGenRegulator}\, n\, \rho\, M_\Lambda\, x = \lambda_n(x)$. -/
 theorem tendsto_sptGenRegulator_nhds_lambdaRegulator {n : ℕ} (hn : 1 ≤ n) {ρ : ℝ → ℝ}
     (hρ : IsSchwingerCutoff ρ) (x : ℝ) :
@@ -789,7 +792,7 @@ theorem tendsto_sptGenRegulator_nhds_lambdaRegulator {n : ℕ} (hn : 1 ≤ n) {�
     · filter_upwards with ML; simp [sptGenRegulator_apply, F]
     · rw [lambdaRegulator_of_ne_zero n ρ hx, lambdaIntegral_apply, div_eq_inv_mul]
 
-/-- Small-mass limit `\eqref{SPTregs}` for `sptEta`:
+/-- Small-mass limit Eq. (85) for `sptEta`:
 $\lim_{M_\Lambda \to 0^+} \eta_{-2\alpha}(x, M_\Lambda) = \lambda_{2 + \alpha}(x)$. -/
 theorem tendsto_sptEta_nhds_lambdaRegulator {α : ℤ} (hα : -1 ≤ α) {ρ : ℝ → ℝ}
     (hρ : IsSchwingerCutoff ρ) (x : ℝ) :
@@ -797,7 +800,7 @@ theorem tendsto_sptEta_nhds_lambdaRegulator {α : ℤ} (hα : -1 ≤ α) {ρ : �
       (𝓝 (lambdaRegulator (α + 2).toNat ρ x)) :=
   tendsto_sptGenRegulator_nhds_lambdaRegulator (by omega) hρ x
 
-/-- Small-mass limit `\eqref{SPTregs}` for `sptTheta`:
+/-- Small-mass limit Eq. (85) for `sptTheta`:
 $\lim_{M_\Lambda \to 0^+} \theta_{-2\alpha}(x, M_\Lambda) = \lambda_{3 + \alpha}(x)$. -/
 theorem tendsto_sptTheta_nhds_lambdaRegulator {α : ℤ} (hα : -2 ≤ α) {ρ : ℝ → ℝ}
     (hρ : IsSchwingerCutoff ρ) (x : ℝ) :
@@ -805,7 +808,7 @@ theorem tendsto_sptTheta_nhds_lambdaRegulator {α : ℤ} (hα : -2 ≤ α) {ρ :
       (𝓝 (lambdaRegulator (α + 3).toNat ρ x)) :=
   tendsto_sptGenRegulator_nhds_lambdaRegulator (by omega) hρ x
 
-/-- Small-mass limit `\eqref{SPTregs}` for `sptKappa`:
+/-- Small-mass limit Eq. (85) for `sptKappa`:
 $\lim_{M_\Lambda \to 0^+} \kappa_{-2\alpha}(x, M_\Lambda) = \lambda_{4 + \alpha}(x)$. -/
 theorem tendsto_sptKappa_nhds_lambdaRegulator {α : ℤ} (hα : -3 ≤ α) {ρ : ℝ → ℝ}
     (hρ : IsSchwingerCutoff ρ) (x : ℝ) :
@@ -815,7 +818,7 @@ theorem tendsto_sptKappa_nhds_lambdaRegulator {α : ℤ} (hα : -3 ≤ α) {ρ :
 
 /-- At $\alpha = -1$, the auxiliary regulators $\tilde{\theta}_2 = 2\lambda_1 - \lambda_2$ and
 $\tilde{\kappa}_2 = \frac{3}{2}\lambda_1 - \frac{1}{2}\lambda_3$ are enhanced of order `1`
-`\eqref{C1eqn}`. -/
+Eq. (74). -/
 theorem spt_alpha_neg_one_enhanced_order_one {ρ : ℝ → ℝ} (hρ : IsSchwingerCutoff ρ) :
     IsEnhancedOrder 1 (tildeTheta (-1) (lambdaRegulator 1 ρ) (lambdaRegulator 2 ρ)) ∧
       IsEnhancedOrder 1 (tildeKappa (-1) (lambdaRegulator 1 ρ) (lambdaRegulator 3 ρ)) := by
@@ -848,7 +851,7 @@ end SmallMassLimit
 section DigammaFormula
 
 /-- Regularity hypotheses on a Schwinger cutoff $\rho$ justifying integration by parts and the
-digamma formula `\eqref{200}` for $\gamma[\lambda_n]$. -/
+digamma formula line 554 for $\gamma[\lambda_n]$. -/
 structure HasSchwingerDeriv (ρ : ℝ → ℝ) : Prop where
   cutoff : IsSchwingerCutoff ρ
   differentiableOn : DifferentiableOn ℝ ρ (Ioi 0)
@@ -920,7 +923,7 @@ theorem HasSchwingerDeriv.integral_deriv_eq_one {ρ : ℝ → ℝ} (hρ : HasSch
   simpa [g] using MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto hcont0 hderiv
     hρ.integrableOn_deriv htop
 
-/-- Substitution $y = u x^2$ `\eqref{193}` in `lambdaRegulator n ρ x` for `x > 0`. -/
+/-- Substitution $y = u x^2$ line 548 in `lambdaRegulator n ρ x` for `x > 0`. -/
 theorem lambdaRegulator_eq_subst_y {n : ℕ} (hn : 1 ≤ n) (ρ : ℝ → ℝ)
     {x : ℝ} (hx : 0 < x) :
     lambdaRegulator n ρ x =
@@ -1048,7 +1051,7 @@ private lemma hasDerivAt_lambdaIntegral_pos {n : ℕ} (hn : 1 ≤ n) {ρ : ℝ �
   dsimp only [F]; rw [mul_pow, ← pow_mul]
   nth_rw 1 [← Nat.sub_add_cancel hn]; rw [pow_succ']; field_simp [hu.ne']
 
-/-- Derivative identity `\eqref{197}` for `lambdaRegulator n ρ` on `(0, ∞)` via integration by
+/-- Derivative identity line 552 for `lambdaRegulator n ρ` on `(0, ∞)` via integration by
 parts in $u$. -/
 theorem deriv_lambdaRegulator_eq {n : ℕ} (hn : 1 ≤ n) {ρ : ℝ → ℝ} (hρ : HasSchwingerDeriv ρ)
     {x : ℝ} (hx : 0 < x) :
@@ -1347,7 +1350,7 @@ private lemma integral_u_x_log_eq {n : ℕ} (hn : 1 ≤ n) {u : ℝ} (hu : 0 < u
     rw [← hcongr, hsubst s, hss, integral_sub hi1 hi2, integral_const_mul, integral_const_mul,
       integral_pow_mul_exp_neg_mul_log_Ioi hn, hgam_n]; ring
 
-/-- Digamma evaluation `\eqref{200}` of the logarithmic finite-part functional:
+/-- Digamma evaluation line 554 of the logarithmic finite-part functional:
 $\gamma[\lambda_n] = \frac{1}{2}\left[\Psi(n) - \int_0^\infty \rho'(u)\ln u\,du\right]$. -/
 theorem gammaFinitePart_lambdaRegulator {n : ℕ} (hn : 1 ≤ n) {ρ : ℝ → ℝ}
     (hρ : HasSchwingerDeriv ρ) :
@@ -1407,7 +1410,7 @@ theorem gammaFinitePart_lambdaRegulator {n : ℕ} (hn : 1 ≤ n) {ρ : ℝ → �
   have hfac : ((n - 1).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
   rw [hu_eq]; field_simp [hfac]; ring
 
-/-- Finite-part difference `\eqref{gammaST1}`:
+/-- Finite-part difference Eq. (90):
 $\gamma[\theta_{-2\alpha}(\cdot, 0)] - \gamma[\eta_{-2\alpha}(\cdot, 0)] = \frac{1}{2\alpha + 4}$
 for `-1 ≤ α` and `HasSchwingerDeriv ρ`. -/
 theorem gammaFinitePart_lambdaRegulator_diff_theta {α : ℤ} (hα : -1 ≤ α) {ρ : ℝ → ℝ}
@@ -1428,7 +1431,7 @@ theorem gammaFinitePart_lambdaRegulator_diff_theta {α : ℤ} (hα : -1 ≤ α) 
   have h2a4 : 2 * (α : ℝ) + 4 ≠ 0 := by linarith
   field_simp; ring
 
-/-- Finite-part difference `\eqref{gammaST2}`:
+/-- Finite-part difference Eq. (91):
 $\gamma[\kappa_{-2\alpha}(\cdot, 0)] - \gamma[\eta_{-2\alpha}(\cdot, 0)] =
 \frac{2\alpha + 5}{2(2+\alpha)(\alpha+3)}$ for `-1 ≤ α` and `HasSchwingerDeriv ρ`. -/
 theorem gammaFinitePart_lambdaRegulator_diff_kappa {α : ℤ} (hα : -1 ≤ α) {ρ : ℝ → ℝ}
@@ -1455,7 +1458,7 @@ theorem gammaFinitePart_lambdaRegulator_diff_kappa {α : ℤ} (hα : -1 ≤ α) 
 
 /-- At $\alpha = 0$ (logarithmically divergent ILIs), the Schwinger proper-time limits
 $\eta_0(\cdot,0) = \lambda_2$, $\theta_0(\cdot,0) = \lambda_3$, $\kappa_0(\cdot,0) = \lambda_4$
-satisfy both of Wu's consistency conditions `\eqref{gamma0}`. -/
+satisfy both of Wu's consistency conditions Eq. (71). -/
 theorem spt_wuCond_zero_holds {ρ : ℝ → ℝ} (hρ : HasSchwingerDeriv ρ) :
     WuCond1 0 (lambdaRegulator 2 ρ) (lambdaRegulator 3 ρ) ∧
       WuCond2 0 (lambdaRegulator 2 ρ) (lambdaRegulator 4 ρ) := by
@@ -1467,7 +1470,7 @@ theorem spt_wuCond_zero_holds {ρ : ℝ → ℝ} (hρ : HasSchwingerDeriv ρ) :
     (wuCond2_zero_iff (isRegulator_lambdaRegulator (by decide : 1 ≤ 2) hρ.cutoff)
       (isRegulator_lambdaRegulator (by decide : 1 ≤ 4) hρ.cutoff)).mpr hd2⟩
 
-/-- At $\alpha = -1$ (quadratically divergent ILIs), the finite-part constraints `\eqref{gamma2}`
+/-- At $\alpha = -1$ (quadratically divergent ILIs), the finite-part constraints Eq. (75)
 fail ($1/2 \ne 1/4$ and $3/4 \ne 5/12$), so both `WuCond1 (-1)` and `WuCond2 (-1)` fail for
 $\lambda_1, \lambda_2, \lambda_3$. -/
 theorem not_spt_wuCond_neg_one {ρ : ℝ → ℝ} (hρ : HasSchwingerDeriv ρ) :

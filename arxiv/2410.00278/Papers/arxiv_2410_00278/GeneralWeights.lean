@@ -22,7 +22,7 @@ import Mathlib.Probability.Moments.Covariance
 # Unbounded-Variance Regime for General Lag Weights (Corollary A.4 and Remark C.1)
 
 Building on `GeneralWeightsApprox` (Corollary A.3), this module formalizes the infinite-variance
-regime for general measurable lag weights in `arXiv:2410.00278v1` (*Neural network approaches for
+regime for general measurable lag weights in `arXiv:2410.00278v2` (*Neural network approaches for
 variance reduction in fluctuation formulas* by G. A. Pavliotis, R. Spacek, G. Stoltz, and U. Vaes)
 under standard Lean axioms:
 
@@ -37,7 +37,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2410.00278v1`), Appendix A (`\label{corollary:unbounded_variance}`,
+* `main.tex` (`arXiv:2410.00278v2`), Appendix A (`\label{corollary:unbounded_variance}`,
   lines 2168–2290) and Appendix C (Remark C.1, line 2467).
 -/
 

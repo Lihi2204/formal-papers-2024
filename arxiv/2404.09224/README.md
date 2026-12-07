@@ -1,10 +1,12 @@
 # Quotient Modules of Finite Length and Their Relation to Fredholm Elements in Semiprime Rings
 
-Lean 4 formalization of Niklas Ludwig, *"Quotient Modules of Finite Length and Their Relation to Fredholm Elements in Semiprime Rings"*, `arXiv:2404.09224v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Niklas Ludwig, *"Quotient Modules of Finite Length and Their Relation to Fredholm Elements in Semiprime Rings"*, `arXiv:2404.09224v2`.
 
 ## Formalization Notes
 
-No statement discrepancies were found in `article.tex` (`arXiv:2404.09224v1`): every compiled definition, lemma, proposition, theorem, and corollary holds as stated under standard Lean axioms. Two minor proof-level formalization notes are recorded below:
+No statement discrepancies were found in `article.tex` (`arXiv:2404.09224v2`): every compiled definition, lemma, proposition, theorem, and corollary holds as stated under standard Lean axioms. Two minor proof-level formalization notes are recorded below:
 
 1. **Theorem at `article.tex` L293–L307 (`WeakFredholm.lean`, `varrho_lt_top_of_jacobson_eq_bot_of_isSemisimpleModule_quotient`)**:
    - In the base case $n = 1$ (`article.tex` L299), the proof uses $\mathrm{Rad}(\mathcal{A}) = \{0\}$ on $x \ne 0$ to pick $b \in \mathcal{A}$ with $1 - xb \notin \mathcal{A}^\times$ and concludes $\mathcal{A}(1 - xb) \subsetneq \mathcal{A}$. Since a non-unit in a general noncommutative ring could a priori still have a one-sided left inverse $u(1 - xb) = 1$, the Lean proof invokes Jacobson's left-invertibility characterization of $\mathrm{Rad}(\mathcal{A})$ (`TauCeti.Ring.mem_jacobson_iff_isUnit_one_add_mul_left`) to obtain $b \in \mathcal{A}$ such that $1 - xb$ has no left inverse, ensuring $1 \notin \mathcal{A}(1 - xb)$ and hence $\mathcal{A}(1 - xb) \subsetneq \mathcal{A}$.
@@ -17,14 +19,14 @@ No statement discrepancies were found in `article.tex` (`arXiv:2404.09224v1`): e
 - **Title**: *Quotient Modules of Finite Length and Their Relation to Fredholm Elements in Semiprime Rings*
 - **Author(s)**: Niklas Ludwig
 - **Copyright**: Copyright © 2024 Niklas Ludwig (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2404.09224 (`arXiv:2404.09224v1`, submitted 2024-04-14; latest non-withdrawn arXiv version `v1`); arXiv math.RA (2024)
+- **Source**: https://arxiv.org/abs/2404.09224 (`arXiv:2404.09224v2`, submitted 2024-04-14; latest non-withdrawn arXiv version `v1`); arXiv math.RA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint (`article.tex`). Mathematical definitions, propositions, lemmas, theorems, corollaries, and proofs were translated and formalized in Lean 4 under `namespace Papers.arxiv_2404_09224`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Module Structure
 
-| Module | Source Coverage (`article.tex`, `arXiv:2404.09224v1`) | Key Declarations |
+| Module | Source Coverage (`article.tex`, `arXiv:2404.09224v2`) | Key Declarations |
 |---|---|---|
 | `Papers.arxiv_2404_09224.Defs` | Section 2 (`L57–L104`) + Barnes (1968/1969) | `lan`, `ran`, `IsRightAnnihilatorRing`, `socleTwoSided`, `IsFiniteOrder`, `idealOrder`, `IsFredholmElem`, `IsSemiPlusFredholm`, `IsSemiMinusFredholm`, `IsSemiFredholm`, `IsFredholmLeftIdeal`, `exists_idempotent_span_eq_of_isFiniteOrder` (`soc_idmp`), `exists_idempotent_span_one_sub_of_isSemiPlusFredholm` |
 | `Papers.arxiv_2404_09224.IdealOrder` | Section 3 (`L106–L172`) | `varrho`, `xi`, `varrhoL`, `xiL`, `varrhoR`, `xiR`, `IsSemiMaximal`, `idealOrder_eq_length`, `rightIdealOrder_eq_length` (`order_len`), `length_rightSpan_eq_length_span_of_mem_socle` (`Lemma L152`) |

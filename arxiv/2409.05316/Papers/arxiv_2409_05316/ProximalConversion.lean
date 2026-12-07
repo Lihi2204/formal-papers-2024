@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masahiro Yukawa, "Continuous Relaxation of
-   Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion", arXiv:2409.05316 (v1),
+   Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion", arXiv:2409.05316 (v4),
    https://arxiv.org/abs/2409.05316, DOI: https://doi.org/10.1109/OJSP.2025.3579646. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,8 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 
 This module formalizes Sections III-C and III-D of Masahiro Yukawa,
 *"Continuous Relaxation of Discontinuous Shrinkage Operator: Proximal Inclusion and Conversion"*,
-arXiv:2409.05316v1, on general real Hilbert spaces under standard Lean axioms:
+`arXiv:2409.05316v4` (`paper_ojsp_accept.tex`, *IEEE Open Journal of Signal Processing*, 2025),
+on general real Hilbert spaces under standard Lean axioms:
 
 - **Subdifferential sum rule under quadratic perturbation**:
   $\partial(g + \frac{\delta}{2}\|\cdot\|^2) = \partial g + \delta\,\mathrm{Id}$ for
@@ -61,9 +62,8 @@ arXiv:2409.05316v1, on general real Hilbert spaces under standard Lean axioms:
 
 ## Source correspondence
 
-- `weaklyconvex.tex` (`arXiv:2409.05316v1`):
-  `\label{subsec:conversion}`,
-  `\label{proposition:surjectivity_and_continuityweakconvexity}`.
+Read against `paper_ojsp_accept.tex` (`arXiv:2409.05316v4`, Sections III-C and III-D, lines
+1114–1279): Theorem 2, Remark 3, Lemma 2, and Proposition 2.
 
 ## Formalization Notes
 

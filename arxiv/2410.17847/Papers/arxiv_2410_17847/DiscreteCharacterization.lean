@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dagur Asgeirsson, "A formal
-   characterization of discrete condensed objects", arXiv:2410.17847 (v1),
+   characterization of discrete condensed objects", arXiv:2410.17847 (v3),
    https://arxiv.org/abs/2410.17847. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2410_17847.ProfiniteColimit
 # Characterization of Discrete Condensed Sets and Condensed Modules
 
 This module completes the formalization of Dagur Asgeirsson, *"A formal characterization of
-discrete condensed objects"* (`arXiv:2410.17847v1`), covering Section 1 (`1-intro.tex:58-92`),
+discrete condensed objects"* (`arXiv:2410.17847v3`), covering Section 1 (`1-intro.tex:58-92`),
 the canonical-map form of Theorem B (`5-colimit.tex:66-74`), Section 6 (`6-modules.tex:1-64`),
 and Section 7 (`8-summary.tex:1-38`).
 

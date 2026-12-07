@@ -102,17 +102,17 @@ faithful and that monoidal string diagrams embed faithfully into functor string 
 
 ## Source correspondence
 
-* Section 4 (`\label{sec:products}`, Figure `\ref{fig:Product0}`): product categories `C × D`,
+* Section 4 (`sec:products`, `fig:Product0`): product categories `C × D`,
   vertical-section factorizations `prod_fac_left` and `prod_fac_right`, projection recovery
   `prod_fst_snd_hom`, and section-functor decompositions `prod_fac_sectR_sectL` and
   `prod_fac_sectL_sectR`.
-* Section 4 (`\label{sec:products}`, Figure `\ref{fig:produce-monoidalstring}`): representation of
+* Section 4 (`sec:products`, `fig:produce-monoidalstring`): representation of
   each object `x` as `MonoidalCategory.tensorLeft x` and each morphism `f : x ⟶ y` as
   `(MonoidalCategory.tensoringLeft C).map f`, naturality square `monoidalWire_naturality` and
   `monoidalNatTrans_naturality` equating `(f ▷ z) ≫ (y ◁ h)`, `(x ◁ h) ≫ (f ▷ w)`, and `f ⊗ₘ h`,
   and faithful embedding `hom_of_monoidalNatTrans` and `tensoringLeft_faithful` (with dual right
   embedding `tensoringRight_faithful`).
-* Appendix B (Figure `\ref{fig:Product-Options}`): equivalence `bifunctorCurrying` between bold
+* Appendix B (`fig:Product-Options`): equivalence `bifunctorCurrying` between bold
   bifunctor wires `C × D ⥤ E` and curried functor wires `C ⥤ (D ⥤ E)`, natural isomorphism
   `uncurryTensoringLeftIso` between `Functor.uncurry.obj (MonoidalCategory.tensoringLeft C)` and
   `MonoidalCategory.tensor C`, and functor-wire coherence isomorphisms `tensorLeftUnitIso`,
@@ -123,7 +123,7 @@ faithful and that monoidal string diagrams embed faithfully into functor string 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_00249
 
@@ -286,6 +286,7 @@ universe v u
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 
 /-- The left-tensoring endofunctor wire `x ⊗ _ : C ⥤ C` assigned to an object `x : C`. -/
+@[expose]
 def monoidalLeftWire (x : C) : C ⥤ C :=
   MonoidalCategory.tensorLeft x
 
@@ -414,7 +415,7 @@ theorem tensoringLeft_faithful :
 /-- Natural isomorphism identifying the uncurried left-tensoring functor-wire family
 `Functor.uncurry.obj (MonoidalCategory.tensoringLeft C)` with the monoidal product bifunctor
 `MonoidalCategory.tensor C : C × C ⥤ C`. -/
-@[simps!]
+@[expose, simps!]
 def uncurryTensoringLeftIso :
     Functor.uncurry.obj (MonoidalCategory.tensoringLeft C) ≅ MonoidalCategory.tensor C :=
   NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun {p q} f ↦ by
@@ -422,7 +423,7 @@ def uncurryTensoringLeftIso :
 
 /-- Natural isomorphism identifying the curried monoidal product bifunctor
 `Functor.curry.obj (MonoidalCategory.tensor C)` with `MonoidalCategory.tensoringLeft C`. -/
-@[simps!]
+@[expose, simps!]
 def curryTensorIso :
     Functor.curry.obj (MonoidalCategory.tensor C) ≅ MonoidalCategory.tensoringLeft C :=
   NatIso.ofComponents (fun _ ↦ NatIso.ofComponents (fun _ ↦ Iso.refl _) (by simp))
@@ -544,6 +545,7 @@ theorem tensorLeft_pentagon_iso (w x y : C) :
 /-! ### 5. Symmetric Right-Wire Embedding via `tensoringRight` -/
 
 /-- The right-tensoring endofunctor wire `_ ⊗ x : C ⥤ C` assigned to an object `x : C`. -/
+@[expose]
 def monoidalRightWire (x : C) : C ⥤ C :=
   MonoidalCategory.tensorRight x
 
@@ -606,7 +608,7 @@ theorem tensoringRight_faithful :
 /-- Natural isomorphism identifying the uncurried right-tensoring functor-wire family
 `Functor.uncurry.obj (MonoidalCategory.tensoringRight C)` with the swapped tensor bifunctor
 `CategoryTheory.Prod.swap C C ⋙ MonoidalCategory.tensor C`. -/
-@[simps!]
+@[expose, simps!]
 def uncurryTensoringRightIso :
     Functor.uncurry.obj (MonoidalCategory.tensoringRight C) ≅
       CategoryTheory.Prod.swap C C ⋙ MonoidalCategory.tensor C :=

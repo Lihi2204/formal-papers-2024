@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: C. L. Dinkova, R. P. Encheva, A. A. Ali,
-   "Focal Curves of Closed Toroidal Curves", arXiv:2410.13476 (v1),
+   "Focal Curves of Closed Toroidal Curves", arXiv:2410.13476 (v2),
    https://arxiv.org/abs/2410.13476. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module defines the Euclidean plane embedding into $\mathbb{E}^3$, right gen
 cylindrical curves $\gamma(t) = \alpha(t) + f(t)\vec{e}_3$ over a planar curve $\alpha$, focal
 curvatures $c_1(t), c_2(t)$, focal curves $C_\gamma(t)$, generalized focal curves $\beta(t)$,
 and establishes the derivative and cross-product calculus identities used throughout the
-formalization of Dinkova, Encheva, and Ali (`arXiv:2410.13476v1`).
+formalization of Dinkova, Encheva, and Ali (`arXiv:2410.13476v2`).
 
 ## Main declarations
 

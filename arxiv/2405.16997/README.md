@@ -1,5 +1,7 @@
 # Program Synthesis is $\Sigma_3^0$-Complete
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jinwoo Kim, *"Program Synthesis is $\Sigma_3^0$-Complete"* (`arXiv:2405.16997v1`).
 
 ## Source & Attribution

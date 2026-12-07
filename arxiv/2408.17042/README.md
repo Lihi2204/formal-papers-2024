@@ -1,5 +1,7 @@
 # E-Graphs as Circuits, and Optimal Extraction via Treewidth (`arXiv:2408.17042`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, equivalences, dynamic programming algorithm,
 and circuit simplification rules from Glenn Sun, Yihong Zhang, and Haobin Ni,
 *E-Graphs as Circuits, and Optimal Extraction via Treewidth* (`arXiv:2408.17042`),
@@ -10,7 +12,7 @@ proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`
 - **Title**: *E-Graphs as Circuits, and Optimal Extraction via Treewidth*
 - **Author(s)**: Glenn Sun, Yihong Zhang, Haobin Ni
 - **Copyright**: Copyright © 2024 Glenn Sun, Yihong Zhang, Haobin Ni (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.17042 (`arXiv:2408.17042`)
+- **Source**: https://arxiv.org/abs/2408.17042 (`arXiv:2408.17042v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -30,8 +32,10 @@ Appendix A of `arXiv:2408.17042`:
    treewidth, and nice tree decompositions from `CslibFrontier`, the single-output reduction
    (`addOutputGate`), locally valid partial evaluations (Definition 3.2), separator reachability
    decompositions, the $2^{(w+1)^2 + 2(w+1)}$ bag-summary bound, exact `introduce`/`forget`/`join`
-   dynamic programming tables (`dpTable`, `dpOptimalCost`), and end-to-end optimal e-graph
-   extraction via treewidth (`egraph_optimal_extraction_via_treewidth`).
+   dynamic programming tables (`dpTable`, `dpOptimalCost`), backpointer witness evaluation and
+   extraction recovery (`dpBackptr`, `recoverEval`, `dpOptimalEval`, `dpOptimalExtraction`), and
+   end-to-end optimal e-graph extraction via treewidth (`egraph_optimal_extraction_via_treewidth`,
+   `egraph_optimal_extraction_witness_via_treewidth`).
 3. **Circuit simplification rules (Section 4.1)**: all seven simplification rules in
    Proposition 4.1, with clarified side conditions and sharpness counterexamples where the brief
    informal statements omit necessary hypotheses (see [Formalization Notes](#formalization-notes)).
@@ -45,11 +49,11 @@ theorems.
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers.arxiv_2408_17042` | Top-level umbrella importing all submodules |
 | `Papers.arxiv_2408_17042.Circuit` | Weighted cyclic monotone circuits, evaluations, acyclicity, Proposition 2.3 |
 | `Papers.arxiv_2408_17042.EGraph` | E-graphs, extractions, circuit translation, Proposition 2.6 & Appendix A |
 | `Papers.arxiv_2408_17042.Treewidth` | Treewidth & nice tree decompositions, Step 1, Def. 3.2, separators, `BagSummary` |
-| `Papers.arxiv_2408_17042.TreewidthDP` | Dynamic programming transitions, correctness, end-to-end e-graph extraction |
+| `Papers.arxiv_2408_17042.TreewidthDP` | Dynamic programming transitions, correctness, end-to-end optimal cost |
+| `Papers.arxiv_2408_17042.TreewidthBackptr` | Backpointer storage, witness evaluation recovery, optimal e-graph extraction |
 | `Papers.arxiv_2408_17042.SimplificationExtraction` | Proposition 4.1 Rules 1, 6, and 7 (extraction-specific rules) |
 | `Papers.arxiv_2408_17042.SimplificationStructural` | Proposition 4.1 Rules 2, 3, and 4 (structural circuit rules) |
 | `Papers.arxiv_2408_17042.SimplificationFactor` | Proposition 4.1 Rule 5 (distributive factoring, dual and primary cases) |
@@ -64,14 +68,14 @@ All declarations live in `namespace Papers.arxiv_2408_17042`.
 | :--- | :--- | :--- |
 | Def. 2.1 (`main.tex:153-155`) | `GateType`, `WeightedCircuit`, `WeightedCircuit.IsInput`, `WeightedCircuit.inputs`, `WeightedCircuit.setCost`, `WeightedCircuit.evalCost` | Faithful |
 | Def. 2.2 (`main.tex:159-164`) | `WeightedCircuit.IsValidEval`, `WeightedCircuit.Satisfies`, `WeightedCircuit.IsSatisfyingEval`, `WeightedCircuit.IsMinimalSatisfyingEval`, `WeightedCircuit.inducedDigraph`, `WeightedCircuit.IsAcyclicEval`, `WeightedCircuit.IsOptimalAcyclicEval` | Faithful |
-| Prop. 2.3 (`main.tex:168-177`) | `WeightedCircuit.acyclic_eval_eq_of_eq_on_inputs`, `WeightedCircuit.acyclic_true_imp_of_inputs_imp`, `WeightedCircuit.exists_minimalSatisfyingEval_le`, `WeightedCircuit.exists_optimalAcyclicEval_iff_minimal`, `WeightedCircuit.nonvacuity_proposition_2_3` | Faithful; generalized with monotonicity and minimality corollaries |
+| Prop. 2.3 (`main.tex:168-177`) | `WeightedCircuit.acyclic_eval_eq_of_eq_on_inputs`, `WeightedCircuit.acyclic_true_imp_of_inputs_imp`, `WeightedCircuit.exists_minimalSatisfyingEval_le`, `WeightedCircuit.exists_optimalAcyclicEval_iff_minimal`, `WeightedCircuit.nonvacuity_proposition_2_3` | Faithful; `[Finite V]` explicit; generalized with monotonicity and minimality corollaries |
 | Def. 2.4 (`main.tex:181-183`) | `EGraph`, `EGraph.classSet`, `EGraph.isPartition_classSet`, `EGraph.nodeSetCost` | Faithful; `isPartition_classSet` bridges to `Setoid.IsPartition` |
 | Def. 2.5 (`main.tex:184-186`) | `EGraph.IsExtraction`, `EGraph.IsSatisfyingExtraction`, `EGraph.IsMinimalSatisfyingExtraction`, `EGraph.IsSelectedPath`, `EGraph.IsAcyclicExtraction`, `EGraph.isAcyclicExtraction_iff_no_selected_cycle`, `EGraph.extractionCost`, `EGraph.IsOptimalAcyclicExtraction` | Faithful |
-| Prop. 2.6 & Appendix A (`main.tex:199-203, 446-523`) | `EGraphCircuitVertex`, `EGraph.toCircuit`, `EGraph.extractionToEval`, `EGraph.evalToExtraction`, `EGraph.minSatisfyingEquiv`, `EGraph.extractionToEval_acyclic_iff`, `EGraph.extractionToEval_cost`, `EGraph.exists_optimalAcyclicExtraction_iff_circuit`, `EGraph.witness_figure_2_egraph` | Faithful |
+| Prop. 2.6 & Appendix A (`main.tex:199-203, 446-523`) | `EGraphCircuitVertex`, `EGraph.toCircuit`, `EGraph.extractionToEval`, `EGraph.evalToExtraction`, `EGraph.minSatisfyingEquiv`, `EGraph.extractionToEval_acyclic_iff`, `EGraph.extractionToEval_cost`, `EGraph.exists_optimalAcyclicExtraction_iff_circuit`, `EGraph.witness_figure_2_egraph` | Faithful (`0 ≤ G.cost` explicit for minimal-to-all optimal equivalence) |
 | Def. 3.1 (`main.tex:215-240, 250`) | `TreeDecomposition`, `treewidth`, `NiceTree`, `NiceTreeDecomposition`, `WeightedCircuit.underlyingGraph`, `WeightedCircuit.exists_niceTreeDecomposition_of_treewidth` | Direct reuse of `CslibFrontier` treewidth & nice tree decompositions |
 | Def. 3.2 (`main.tex:256-258`) | `WeightedCircuit.IsLocallyValidPartialEval`, `WeightedCircuit.isLocallyValidPartialEval_univ_iff` | Faithful |
-| Sec. 3.2 Step 1 (`main.tex:268`) | `WeightedCircuit.addOutputGate`, `WeightedCircuit.addOutputGate_equiv`, `WeightedCircuit.addOutputGate_acyclic_iff`, `WeightedCircuit.addOutputGate_cost` | Faithful |
-| Sec. 3.2 DP & state bound (`main.tex:274-303`) | `BagSummary`, `card_bagSummary_le`, `NeedsWitness`, `HasWitnessIn`, `SubtreeValid`, `dpTable`, `dpOptimalCost`, `dpTable_eq_some_iff`, `dpOptimalCost_eq_some_iff`, `egraph_optimal_extraction_via_treewidth` | Clarified witness tracking (see Note 1 below) |
+| Sec. 3.2 Step 1 (`main.tex:268`) | `WeightedCircuit.addOutputGate`, `WeightedCircuit.addOutputGateEquiv`, `WeightedCircuit.addOutputGate_acyclic_iff`, `WeightedCircuit.addOutputGate_cost` | Faithful |
+| Sec. 3.2 DP, backpointers & state bound (`main.tex:274-303`) | `BagSummary`, `card_bagSummary_le`, `NeedsWitness`, `HasWitnessIn`, `SubtreeValid`, `dpTable`, `dpOptimalCost`, `dpTable_eq_some_iff`, `dpOptimalCost_eq_some_iff`, `egraph_optimal_extraction_via_treewidth`, `BagBackptr`, `dpBackptr`, `recoverEval`, `recoverEval_spec`, `dpOptimalEval`, `dpOptimalEval_spec`, `dpOptimalExtraction`, `dpOptimalExtraction_spec`, `egraph_optimal_extraction_witness_via_treewidth` | Clarified witness tracking (see Note 1 below); full witness evaluation and extraction recovery via backpointers |
 | Prop. 4.1, Rule 1 (`main.tex:323`) | `WeightedCircuit.reachOutputs`, `WeightedCircuit.rule1_removeSink_sound`, `WeightedCircuit.rule1_removeUnreachable_sound` | Clarified side conditions (see Note 2 below) |
 | Prop. 4.1, Rule 2 (`main.tex:325`) | `WeightedCircuit.contractInDegreeOne`, `WeightedCircuit.liftContractInDegreeOne`, `WeightedCircuit.rule2_contractInDegreeOne_equiv` | Faithful |
 | Prop. 4.1, Rule 3 (`main.tex:327`) | `WeightedCircuit.contractSameGate`, `WeightedCircuit.liftContractSameGate`, `WeightedCircuit.rule3_contractSameGate_equiv` | Clarified `v ∉ G.outputs` (see Note 3 below) |
@@ -93,11 +97,15 @@ All declarations live in `namespace Papers.arxiv_2408_17042`.
 Several informal statements in Section 3.2 and Proposition 4.1 of `arXiv:2408.17042` are written
 concisely and omit edge-case side conditions that are needed for exact preservation of optimal
 acyclic evaluations (and, in the case of the DP summary, for exactness of the dynamic program).
-Below we document each clarified hypothesis, cite the corresponding source location in
-`arXiv:2408.17042`, and list both the compiling sharpness counterexample and the sharpened
-theorem.
+In addition, Proposition 2.3 explicitly carries `[Finite V]` (infinite cyclic-less `AND` chains can
+have distinct acyclic evaluations agreeing on the empty input set), and bridging minimal satisfying
+bijections (Proposition 2.6) to global optimality over all acyclic evaluations/extractions explicitly
+assumes nonnegative node costs (`0 ≤ G.cost u`, since a negative-cost free input `x_u` could
+otherwise lower circuit cost without selecting `u`). Below we document each clarified hypothesis,
+cite the corresponding source location in `arXiv:2408.17042`, and list both the compiling sharpness
+counterexample and the sharpened theorem.
 
-1. **Section 3.2 (`main.tex:277, 303`) — Two-sided witness tracking in `BagSummary`**:
+1. **Section 3.2 (`main.tex:277, 303`) — Two-sided witness tracking in `BagSummary` and backpointer recovery**:
    The informal DP summary defines `known_α(u) = 1` only when `α(u) = 1` and remarks that
    `known_α` is only recorded for true vertices (`main.tex:303`). On cyclic or multi-output
    circuits, an `AND` gate evaluated to `false` inside a bag `X` also requires a justifying
@@ -114,6 +122,10 @@ theorem.
      `Papers.arxiv_2408_17042.dpOptimalCost_eq_some_iff`, and
      `Papers.arxiv_2408_17042.egraph_optimal_extraction_via_treewidth`, while keeping the
      explicit summary-count bound `card_bagSummary_le`: `Fintype.card (BagSummary X) ≤ 2 ^ ((w + 1) ^ 2 + 2 * (w + 1))`.
+     Full witness evaluation and e-graph extraction recovery via stored DP backpointers (`main.tex:295, 303`)
+     are formalized in `BagBackptr`, `dpBackptr`, `recoverEval`, `recoverEval_spec`, `dpOptimalEval`,
+     `dpOptimalEval_spec`, `dpOptimalExtraction`, `dpOptimalExtraction_spec`, and
+     `egraph_optimal_extraction_witness_via_treewidth`.
 
 2. **Proposition 4.1, Rule 1 (`main.tex:323`) — Unreachable cycles and negative costs**:
    Deleting vertices that cannot reach `V_out` is unsafe without additional guards if (a) an

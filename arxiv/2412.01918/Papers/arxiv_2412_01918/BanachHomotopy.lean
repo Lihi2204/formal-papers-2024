@@ -30,15 +30,15 @@ predictor–approximate-Newton method under standard Lean axioms.
 
 ## Main Definitions and Results
 
-* `Papers.«arxiv-2412.01918».IsHomotopyAdmissible`: admissibility conditions (Definition 2.1) for a
+* `Papers.arxiv_2412_01918.IsHomotopyAdmissible`: admissibility conditions (Definition 2.1) for a
   parameter-dependent nonlinear operator `F : X → ℝ → Z` on `closure U ×ˢ Λ`, including partial
   Fréchet differentiability, global Lipschitz continuity of the partial derivatives `F_w` and
   `F_mu` in operator norm, and existence of an approximate right inverse `H` satisfying the
   residual and uniform bound conditions.
-* `Papers.«arxiv-2412.01918».quadratic_remainder_bound`: quadratic Taylor remainder bound
+* `Papers.arxiv_2412_01918.quadratic_remainder_bound`: quadratic Taylor remainder bound
   (Remark 2.1) derived via the one-dimensional Fundamental Theorem of Calculus along line segments.
-* `Papers.«arxiv-2412.01918».exists_homotopy_solution_curve_of_bound` and
-  `Papers.«arxiv-2412.01918».exists_homotopy_solution_curve`: existence of a solution curve
+* `Papers.arxiv_2412_01918.exists_homotopy_solution_curve_of_bound` and
+  `Papers.arxiv_2412_01918.exists_homotopy_solution_curve`: existence of a solution curve
   `u : ℝ → X` with `u λ ∈ Metric.ball u₀ r` and `F (u λ) λ = 0` for all `λ ∈ Set.Icc λ₀ λ₁`
   (Theorem 2.1).
 -/
@@ -52,7 +52,7 @@ section Admissibility
 variable {X Z : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
   [NormedAddCommGroup Z] [NormedSpace ℝ Z]
 
-/-- Definition 2.1 (`\label{hypotheses}`, `\label{Lip}`, `\label{Inv}`, `\label{BInv}`):
+/-- Definition 2.1 (eqs. (2)–(4)):
 Admissibility conditions for homotopy continuation of `F : X → ℝ → Z` on `closure U ×ˢ Λ`,
 requiring open connected `U ⊆ X`, bounded connected closed `Λ ⊆ ℝ`, partial Fréchet
 derivatives `F_w` and `F_mu` on `closure U ×ˢ Λ` with global Lipschitz constant `C ≥ 0`, and
@@ -95,7 +95,6 @@ theorem isHomotopyAdmissible_def :
   rfl
 
 /-- Characterization of `IsHomotopyAdmissible`. -/
-@[simp]
 theorem isHomotopyAdmissible_iff (U : Set X) (Λ : Set ℝ) (F : X → ℝ → Z)
     (F_w : X → ℝ → (X →L[ℝ] Z)) (F_mu : X → ℝ → (ℝ →L[ℝ] Z))
     (H : X → ℝ → Z → X) (C M : ℝ) :
@@ -313,7 +312,7 @@ private lemma intervalIntegral_param_segment {Λ : Set ℝ} {G : ℝ → Z} {G_m
     zero_lt_one hderiv_open hg_cont.intervalIntegrable htend0 htend1
   simpa [η] using hint
 
-/-- Remark 2.1 (`\label{QR}`): Quadratic remainder bound for `F` on convex subsets
+/-- Remark 2.1 (eq. (5)): Quadratic remainder bound for `F` on convex subsets
 `K ⊆ closure U` and `Λ ⊆ ℝ` under `IsHomotopyAdmissible`. -/
 theorem quadratic_remainder_bound {U : Set X} {Λ : Set ℝ} {F : X → ℝ → Z}
     {F_w : X → ℝ → (X →L[ℝ] Z)} {F_mu : X → ℝ → (ℝ →L[ℝ] Z)}
@@ -758,7 +757,7 @@ private lemma exists_next_grid_solution {lam₀ lam₁ : ℝ} {u₀ : X} {r : �
         have h1 := mul_le_mul_of_nonneg_left hF_w₀_norm (show 0 ≤ 2 * ρ by positivity)
         linarith
 
-/-- Theorem 2.1 (`\label{exisgen}`, `\label{bigr}`) with an explicit uniform bound `K_mu` on
+/-- Theorem 2.1 (eq. (7)) with an explicit uniform bound `K_mu` on
 `‖F_mu v lam‖` over `Metric.closedBall u₀ r ×ˢ Set.Icc lam₀ lam₁`. -/
 theorem exists_homotopy_solution_curve_of_bound {lam₀ lam₁ : ℝ} (hlam : lam₀ ≤ lam₁)
     {u₀ : X} {r : ℝ} (hr : 0 < r) {F : X → ℝ → Z} {F_w : X → ℝ → (X →L[ℝ] Z)}
@@ -915,7 +914,7 @@ theorem exists_homotopy_solution_curve_of_bound {lam₀ lam₁ : ℝ} (hlam : la
   split_ifs
   exact (hpointwise lam hmu_mem).choose_spec
 
-/-- Theorem 2.1 (`\label{exisgen}`, `\label{bigr}`): Existence of a homotopy solution curve
+/-- Theorem 2.1 (eq. (7)): Existence of a homotopy solution curve
 `u : ℝ → X` with `u λ ∈ Metric.ball u₀ r` and `F (u λ) λ = 0` for all `λ ∈ Set.Icc lam₀ lam₁`. -/
 theorem exists_homotopy_solution_curve {lam₀ lam₁ : ℝ} (hlam : lam₀ ≤ lam₁) {u₀ : X} {r : ℝ}
     (hr : 0 < r) {F : X → ℝ → Z} {F_w : X → ℝ → (X →L[ℝ] Z)}

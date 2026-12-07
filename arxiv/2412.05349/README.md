@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2412.05349`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`module` system) formalization of *Controllability and observability of tempered fractional differential systems* (`arXiv:2412.05349`).
 
 ## Source & Attribution

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Dell'Accio, Alvise Sommariva,
    Marco Vianello, "Unisolvence of random Kansa collocation by Thin-Plate Splines for the
-   Poisson equation", arXiv:2403.06646 (v1), https://arxiv.org/abs/2403.06646v1. Original paper
+   Poisson equation", arXiv:2403.06646 (v2), https://arxiv.org/abs/2403.06646v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ This module constructs concrete intended-domain instances, nonsingular Kansa col
 configurations, machine-checked counterexamples to proof-step claims, and non-constant $L^1_+$
 probability density witnesses in Francesco Dell'Accio, Alvise Sommariva, and Marco Vianello,
 *Unisolvence of random Kansa collocation by Thin-Plate Splines for the Poisson equation*
-(`arXiv:2403.06646v1`):
+(`arXiv:2403.06646v2`):
 
 1. **Concrete real-analytic planar domains**:
    - `unitDiskDomain`: the open unit disk $\Omega = B(0, 1) \subset \mathbb{R}^2$ parametrized by
@@ -84,7 +84,7 @@ probability density witnesses in Francesco Dell'Accio, Alvise Sommariva, and Mar
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2403.06646v1`, Section 2):
+`main.tex` (`arXiv:2403.06646v2`, Section 2):
 * Problem setup (`\eqref{poisson_eq}`): `unitDiskDomain`, `ellipseDomain`.
 * Kansa collocation matrix (`\eqref{Kansa-system}`): `unitDiskDomain_two_point_nonsingular`,
   `exists_unitDiskDomain_two_point_nonsingular`.

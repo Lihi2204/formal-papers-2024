@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lili Mu, Volkmar Welker, "Total positivity
-   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v1),
+   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v2),
    https://arxiv.org/abs/2404.03500. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ Formalization under standard Lean axioms of genuine geometric barycentric subdiv
 positivity of order `2`, column generating polynomials of its inverse matrix, and equivalence of
 total nonnegativity across all dimensions with `Nat.MuWelkerBarycentricTPConjecture`, from
 Sections 2 and 3 of Lili Mu and Volkmar Welker, *Total positivity and two inequalities by
-Athanasiadis and Tzanaki* (`arXiv:2404.03500v1`).
+Athanasiadis and Tzanaki* (`arXiv:2404.03500v2`).
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ Athanasiadis and Tzanaki* (`arXiv:2404.03500v1`).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2404.03500v1`):
+* `main.tex` (`arXiv:2404.03500v2`):
   - Barycentric subdivision as a face-uniform triangulation (lines 245–257 & 346–354) ->
     `barycentricFaceCount`, `barycentricFaceUniformTriangulation`,
     `isFaceUniformSubdivisionOf_barycentricSubdivision`

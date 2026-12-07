@@ -17,7 +17,7 @@ public import Papers.arxiv_2410_23358.ColumnFormulas
 # Untwisted Fission Trees with Arbitrary Leaf Multiplicities (§3)
 
 This module formalizes §3 (`\label{sn: arb mult}`, `lines 1021–1118`) of Philip Boalch,
-*Counting the fission trees and nonabelian Hodge graphs* (`arXiv:2410.23358v1`):
+*Counting the fission trees and nonabelian Hodge graphs* (`arXiv:2410.23358v3`):
 
 1. **`WeightedFissionTree` & `psi`**: equips an untwisted fission tree with positive integer leaf
    multiplicities $n : J_1 \to \mathbb{Z}_{\ge 1}$ of rank $\sum_{i \in J_1} n(i)$, and defines

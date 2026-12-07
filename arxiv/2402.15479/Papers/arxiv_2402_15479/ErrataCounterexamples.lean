@@ -17,6 +17,9 @@ public import Papers.arxiv_2402_15479.NullclinePartition
 public import Papers.arxiv_2402_15479.OffDiagDynamics
 
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Mul
 
 /-!
 # Genuine-Carrier Errata Counterexamples for `arXiv:2402.15479`
@@ -46,7 +49,7 @@ of an infinite-dimensional non-linear operator* (`arXiv:2402.15479`):
    Theorem 5(5) (lines 1518–1519) omits $p \in M_-$ (refuted by $p_1 \notin M_-$ at
    $(20, 136) \in A_{3,2}$) and the no-fixed-point-between hypothesis (refuted by $p_4 \in M_-$
    on all of $A_{2,4} \cup A_{3,4}$, with explicit witness $(25, 180) \in A_{3,4}$).
-7. `erratum_cardano_zero_div_zero`: the Cardano closed form `\eqref{umr}` (lines 296–299)
+7. `erratum_cardano_zero_div_zero`: the Cardano closed form Eq. (3.1) (lines 296–301)
    evaluates to $0/0$ at $(18, 114) \in A_{1,2}$ where $6 + 6\theta - L = 0$ and $N = 0$.
 8. `erratum_triple_point_omitted_from_regions`: the triple intersection point
    $(9 + 8\sqrt{2}, (9 + 8\sqrt{2} + 3)^2 / 4)$ is omitted from $A_{1,0} \cup \dots \cup A_{3,4}$.
@@ -579,7 +582,7 @@ private lemma exists_mNeg_tendsto_symFixedPt1_six_twenty :
   have hc := hcoord_le ((opWSym 6 20)^[n] v₀ - p)
   exact ⟨hc.1.trans (hiter n), hc.2.trans (hiter n)⟩
 
-/-- Counterexample to Theorem 5 (`\label{ta}`, line 1513) on the boundary line
+/-- Counterexample to Theorem 5 (line 1513) on the boundary line
 `L = 4 * (θ - 1)`, `θ > 5` inside `regionA12`: at `(θ, L) = (6, 20) ∈ regionA12`,
 `symFixedPt1 6 20 = (x₁, x₁)` has `0 < x₁ < 1` (`diagMapF 6 20 1 = 20 / 9 ^ 2 < 1`), is an
 attracting planar equilibrium (`Dynamics.IsPlanarAttractingFixedPt`), and attracts a point
@@ -606,7 +609,7 @@ end Theorem5A12Counterexample
 section Theorem5A14Counterexamples
 
 /-- For `0 < θ` and `0 < L`, the symmetric operator `opWSym θ L` is competitive (monotone with
-respect to `Dynamics.SouthEastLE`) on `R2Pos` (`main.tex`, Lemma `\ref{se}`). -/
+respect to `Dynamics.SouthEastLE`) on `R2Pos` (`main.tex`, Lemma 8). -/
 theorem isCompetitiveOn_opWSym {θ L : ℝ} (hθ : 0 < θ) (hL : 0 < L) :
     Dynamics.IsCompetitiveOn (opWSym θ L) R2Pos := by
   rw [Dynamics.isCompetitiveOn_iff]
@@ -716,7 +719,7 @@ theorem exists_asymFixedPts_regionA14 {θ L : ℝ} (hp : (θ, L) ∈ regionA14) 
   exact ⟨(v₁ ^ 2, u₁ ^ 2), (v₂ ^ 2, u₂ ^ 2), hp₂_mneg, hp₂_fix, hp₄_mneg, hp₄_fix,
     by nlinarith, by nlinarith⟩
 
-/-- Counterexamples to Theorem 5 (`\label{ta}`, lines 1515–1516) in `regionA14`:
+/-- Counterexamples to Theorem 5 (lines 1515–1516) in `regionA14`:
 for any `(θ, L) ∈ regionA14` and the two ordered asymmetric fixed points `p₂, p₄ ∈ MNeg`
 (`p₂.1 < p₄.1` and `p₄.2 < p₂.2`, so `p₂ ≺_{se} p₄`):
 1. Every `v₀ ∈ MNeg` with `Dynamics.SouthEastLE p₄ v₀` (including all `v₀ ∈ repelSEAbove ... p₄`
@@ -1356,11 +1359,11 @@ theorem erratum_theorem5_part5_missing_no_between :
 
 end Theorem5Part5Counterexamples
 
-/-! ### 7. Cardano $0/0$ Cancellation Counterexample (`\eqref{umr}`, Lines 296–299) -/
+/-! ### 7. Cardano $0/0$ Cancellation Counterexample (Eq. (3.1), Lines 296–299) -/
 
 section CardanoZeroDivZero
 
-/-- Counterexample to the literal Cardano formula `\eqref{umr}` (`main.tex`, lines 296–299) at
+/-- Counterexample to the literal Cardano formula Eq. (3.1) (`main.tex`, lines 296–299) at
 `(θ, L) = (18, 114) ∈ regionA12`: `cardanoDisc 18 114 = 1026 > 0`, `6 + 6 * 18 - 114 = 0`, and
 `(45 - 9 * 18 + 114) * √114 = -3√114 < 0` yields `cardanoN 18 114 = 0`, producing the spurious
 point `(19/6, 19/6)` rather than a fixed point of `opWSym 18 114`. -/

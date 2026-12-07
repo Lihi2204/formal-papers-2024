@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jannis Kurtz, "Bounding the Optimal Number
-   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v2.
+   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,9 +23,9 @@ import Mathlib.Topology.Order.Compact
 /-!
 # Objective Uncertainty for Robust $K$-Adaptability
 
-Formalization of Section 3 (`\label{sec:objective_uncertainty}`, `main.tex:165-303`) of
+Formalization of Section 3 (`main.tex:165-303`) of
 Jannis Kurtz, "Bounding the Optimal Number of Policies for Robust $K$-Adaptability",
-`arXiv:2409.12630v2`.
+`arXiv:2409.12630v3`.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Jannis Kurtz, "Bounding the Optimal Number of Policies for Robust $K$-Adaptabili
 
 ## Formalization Notes
 
-- **`\label{ex:bound_k_tight_objective}` (`main.tex:197`, Case 1)**: the literal set
+- **Example 4 (`main.tex:197`)**: the literal set
   $\mathcal{U} = \{\xi \in \mathbb{R}^{n_\xi} : \sum_i \xi_i = 1\}$ omits $\xi \ge 0$, making
   the inner worst-case value unbounded above for $1 \le k \le n_\xi - 1$
   (`ex_tight_unbounded_counterexample`); adding $\xi \ge 0$ (`stdSimplexU`) yields the repaired
@@ -465,7 +465,7 @@ theorem isTwoStageOptimal_iff_isKAdaptOptimal_of_matrix_rank
 
 end LinearTransform
 
-/-! ### 4. Tightness Example (`\label{ex:bound_k_tight_objective}`, Case 1 Erratum) -/
+/-! ### 4. Tightness Example (Example 4, `main.tex:192-206`) -/
 
 section TightnessExample
 
@@ -604,7 +604,7 @@ private lemma exists_le_one_div_of_sum_le_one {m : ℕ} (hm : 1 ≤ m) {v : Fin 
     _ < ∑ i : Fin m, v i := Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun i _ ↦ h i
   linarith
 
-/-- **Case 1 Erratum Disproof (`\label{ex:bound_k_tight_objective}`, `main.tex:197`)**:
+/-- **Unboundedness Counterexample (Example 4, `main.tex:197`)**:
 for `n_ξ ≥ 2`, `1 ≤ k ≤ n_ξ - 1`, and any `y` in `unitBasisInt n_ξ`, the inner worst-case
 over `unboundedHyperplaneU n_ξ` (without `ξ ≥ 0`) is unbounded above. -/
 theorem ex_tight_unbounded_counterexample {n_ξ k : ℕ} (hn : 2 ≤ n_ξ)
@@ -635,7 +635,7 @@ theorem ex_tight_unbounded_counterexample {n_ξ k : ℕ} (hn : 2 ≤ n_ξ)
   have hξt : ξ t = 1 - ((n_ξ - 1 : ℕ) : ℝ) * B := by simp [ξ]
   rw [hξt, hrest]; ring
 
-/-- **Repaired Tightness Example (`\label{ex:bound_k_tight_objective}`, part 1)**:
+/-- **Repaired Tightness Example (Example 4, part 1)**:
 on `stdSimplexU n_ξ` (`n_ξ ≥ 1`), `k = n_ξ` achieves `opt(n_ξ) = 1 / n_ξ`. -/
 theorem ex_tight_simplex_opt_eq {n_ξ : ℕ} (hn : 1 ≤ n_ξ) :
     kAdaptInnerVal (stdSimplexU n_ξ) (unitBasisInt n_ξ)
@@ -668,7 +668,7 @@ theorem ex_tight_simplex_opt_eq {n_ξ : ℕ} (hn : 1 ≤ n_ξ) :
         dsimp only; rw [ht, inner_intToEuclid_unitBasis])
     exact hinf_eq.trans (le_csSup (ex_tight_simplex_bddAbove y hy hn) ⟨ξ₀, hξ₀, rfl⟩)
 
-/-- **Repaired Tightness Example (`\label{ex:bound_k_tight_objective}`, part 2)**:
+/-- **Repaired Tightness Example (Example 4, part 2)**:
 on `stdSimplexU n_ξ` (`n_ξ ≥ 2`), `k = n_ξ - 1` achieves `opt(n_ξ - 1) = 1 / (n_ξ - 1)`. -/
 theorem ex_tight_simplex_opt_sub_one_eq {n_ξ : ℕ} (hn : 2 ≤ n_ξ) :
     kAdaptInnerVal (stdSimplexU n_ξ) (unitBasisInt n_ξ)
@@ -1073,7 +1073,7 @@ theorem cb_objective_kAdapt_exact {n ρ : ℕ} (cb : CapBudgetInstance n ρ)
     (fun x' _ y' _ ↦ cb_objective_continuousOn_neg cb x' y')
     (fun x' _ y' _ ↦ cb_objective_concaveOn_neg cb x' y') hk x
 
-/-- General concave-in-`ξ` variant of `\label{ex:cb_objective}` (`main.tex:228`). -/
+/-- General concave-in-`ξ` variant of Example 6 (`main.tex:226`). -/
 theorem cb_general_kAdapt_exact {n ρ : ℕ}
     (X : Set (Fin n → ℤ)) (Yset : (Fin n → ℤ) → Set (Fin n → ℤ))
     (hY_ne : ∀ x ∈ X, (Yset x).Nonempty)
@@ -1361,12 +1361,11 @@ theorem kAdaptOptVal_sub_le_log {X₀ : Type*} {n_y n_ξ : ℕ}
     {L : ℝ} (hL : 0 < L)
     (hLip : ∀ x ∈ X, ∀ y ∈ Yset x, ∀ y' ∈ Yset x, ∀ ξ ∈ U,
       |f x y ξ - f x y' ξ| ≤ L * ‖intToEuclid y - intToEuclid y'‖)
-    {s k : ℕ} (hs : 1 ≤ s) (hsk : s ≤ k) :
+    {s k : ℕ} (hs : 1 ≤ s) (hsk : s ≤ k)
+    (hbddOpt : BddBelow ((fun x ↦ kAdaptInnerVal U (Yset x) (f x) k) '' X)) :
     kAdaptOptVal X U Yset f s - kAdaptOptVal X U Yset f k ≤
       L * setDiam (intToEuclid '' Y₀) * Real.log ((k : ℝ) / (s : ℝ)) := by
   let C : ℝ := L * setDiam (intToEuclid '' Y₀) * Real.log ((k : ℝ) / (s : ℝ))
-  have hC_nonneg : 0 ≤ C := mul_nonneg (mul_nonneg hL.le (setDiam_nonneg _))
-    (Real.log_nonneg ((one_le_div (by positivity : (0 : ℝ) < (s : ℝ))).mpr (by exact_mod_cast hsk)))
   have hinner_diff : ∀ x ∈ X,
       kAdaptInnerVal U (Yset x) (f x) s ≤ kAdaptInnerVal U (Yset x) (f x) k + C := fun x hx ↦ by
     linarith [kAdaptInnerVal_sub_le_log hU_ne hU_comp hU_conv
@@ -1377,26 +1376,20 @@ theorem kAdaptOptVal_sub_le_log {X₀ : Type*} {n_y n_ξ : ℕ}
       (fun ξ _ ↦ (((finite_of_isBounded_intToEuclid hY₀_bdd).subset
         (hY_sub x hx)).image fun y ↦ f x y ξ).bddBelow)
       (fun y hy ↦ (hU_comp.image_of_continuousOn (hf_cont x hx y hy)).bddAbove) hs hsk
-  by_cases hbdd : BddBelow ((fun x ↦ kAdaptInnerVal U (Yset x) (f x) k) '' X)
-  · obtain ⟨M, hM⟩ := hbdd
-    have hbdd_s : BddBelow ((fun x ↦ kAdaptInnerVal U (Yset x) (f x) s) '' X) :=
-      ⟨M, by rintro _ ⟨x, hx, rfl⟩; exact (hM ⟨x, hx, rfl⟩).trans (hinner_mono x hx)⟩
-    have hle : kAdaptOptVal X U Yset f s ≤ kAdaptOptVal X U Yset f k + C := by
-      by_contra hlt; push Not at hlt
-      let ε : ℝ := kAdaptOptVal X U Yset f s - (kAdaptOptVal X U Yset f k + C)
-      have hlt_k : kAdaptOptVal X U Yset f k < kAdaptOptVal X U Yset f k + ε := by linarith
-      rw [kAdaptOptVal_def] at hlt_k
-      obtain ⟨_, ⟨x, hx, rfl⟩, hx_lt⟩ := exists_lt_of_csInf_lt (hX_ne.image _) hlt_k
-      dsimp only at hx_lt; rw [← kAdaptOptVal_def] at hx_lt
-      have hs_le : kAdaptOptVal X U Yset f s ≤ kAdaptInnerVal U (Yset x) (f x) s := by
-        rw [kAdaptOptVal_def]; exact csInf_le hbdd_s ⟨x, hx, rfl⟩
-      linarith [hinner_diff x hx]
-    linarith
-  · have hnot_s : ¬ BddBelow ((fun x ↦ kAdaptInnerVal U (Yset x) (f x) s) '' X) := fun ⟨M, hM⟩ ↦
-      hbdd ⟨M - C, by rintro _ ⟨x, hx, rfl⟩; linarith [hM ⟨x, hx, rfl⟩, hinner_diff x hx]⟩
-    rw [kAdaptOptVal_def, kAdaptOptVal_def, Real.sInf_of_not_bddBelow hnot_s,
-      Real.sInf_of_not_bddBelow hbdd, sub_zero]
-    exact hC_nonneg
+  obtain ⟨M, hM⟩ := hbddOpt
+  have hbdd_s : BddBelow ((fun x ↦ kAdaptInnerVal U (Yset x) (f x) s) '' X) :=
+    ⟨M, by rintro _ ⟨x, hx, rfl⟩; exact (hM ⟨x, hx, rfl⟩).trans (hinner_mono x hx)⟩
+  have hle : kAdaptOptVal X U Yset f s ≤ kAdaptOptVal X U Yset f k + C := by
+    by_contra hlt; push Not at hlt
+    let ε : ℝ := kAdaptOptVal X U Yset f s - (kAdaptOptVal X U Yset f k + C)
+    have hlt_k : kAdaptOptVal X U Yset f k < kAdaptOptVal X U Yset f k + ε := by linarith
+    rw [kAdaptOptVal_def] at hlt_k
+    obtain ⟨_, ⟨x, hx, rfl⟩, hx_lt⟩ := exists_lt_of_csInf_lt (hX_ne.image _) hlt_k
+    dsimp only at hx_lt; rw [← kAdaptOptVal_def] at hx_lt
+    have hs_le : kAdaptOptVal X U Yset f s ≤ kAdaptInnerVal U (Yset x) (f x) s := by
+      rw [kAdaptOptVal_def]; exact csInf_le hbdd_s ⟨x, hx, rfl⟩
+    linarith [hinner_diff x hx]
+  linarith
 
 /-- **Additive Approximation Corollary (`main.tex:287-303`)**: if `α ≥ 0`, `1 ≤ k`, and
 `k ≥ (n_ξ + 1) - (n_ξ + 1) * (exp(α / (L * diam)) - 1) / exp(α / (L * diam))`, then
@@ -1417,13 +1410,22 @@ theorem kAdaptOptVal_le_twoStageOptVal_add_of_ge {X₀ : Type*} {n_y n_ξ : ℕ}
     {k : ℕ} (hk1 : 1 ≤ k)
     (hk_ge : (n_ξ + 1 : ℝ) -
       ((n_ξ + 1 : ℝ) * (Real.exp (α / (L * setDiam (intToEuclid '' Y₀))) - 1)) /
-        Real.exp (α / (L * setDiam (intToEuclid '' Y₀))) ≤ (k : ℝ)) :
+        Real.exp (α / (L * setDiam (intToEuclid '' Y₀))) ≤ (k : ℝ))
+    (hbddOpt : BddBelow ((fun x ↦ twoStageInnerVal U (Yset x) (f x)) '' X)) :
     kAdaptOptVal X U Yset f k ≤ twoStageOptVal X U Yset f + α := by
   by_cases hbig : n_ξ + 1 ≤ k
   · rw [← twoStageOptVal_eq_kAdaptOptVal_of_ge_succ hU_ne hU_comp hU_conv
       hY_ne hY_sub hY₀_bdd hf_cont hf_conc hbig]; linarith
-  · have hlog := kAdaptOptVal_sub_le_log hX_ne hU_ne hU_comp hU_conv
-      hY_ne hY_sub hY₀_bdd hf_cont hf_conc hL hLip hk1 (Nat.le_of_not_le hbig)
+  · have hbdd_n : BddBelow ((fun x ↦ kAdaptInnerVal U (Yset x) (f x) (n_ξ + 1)) '' X) := by
+      have himg : ((fun x ↦ kAdaptInnerVal U (Yset x) (f x) (n_ξ + 1)) '' X) =
+          ((fun x ↦ twoStageInnerVal U (Yset x) (f x)) '' X) :=
+        Set.image_congr fun x hx ↦ (twoStageInnerVal_eq_kAdaptInnerVal_of_ge_succ hU_ne hU_comp
+          hU_conv (hY_ne x hx) (hY_sub x hx) hY₀_bdd (hf_cont x hx) (hf_conc x hx)
+          (le_refl (n_ξ + 1))).symm
+      rw [himg]
+      exact hbddOpt
+    have hlog := kAdaptOptVal_sub_le_log hX_ne hU_ne hU_comp hU_conv
+      hY_ne hY_sub hY₀_bdd hf_cont hf_conc hL hLip hk1 (Nat.le_of_not_le hbig) hbdd_n
     have htwo := twoStageOptVal_eq_kAdaptOptVal_of_ge_succ hU_ne hU_comp hU_conv
       hY_ne hY_sub hY₀_bdd hf_cont hf_conc (le_refl (n_ξ + 1))
     let diam : ℝ := setDiam (intToEuclid '' Y₀)

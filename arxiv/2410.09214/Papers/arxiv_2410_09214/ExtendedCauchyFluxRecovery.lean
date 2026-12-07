@@ -16,8 +16,8 @@ import TauCeti.MeasureTheory.VectorMeasure.Uniqueness
 /-!
 # Extended Local Recovery and Unique Extension of Cauchy Fluxes
 
-This module completes Section 10.2 by proving Theorem 10.7 (`\label{eq:extended_globalrecovery}`,
-`\label{eq:extended_localrecovery}`, `main.tex` lines 4664–4728) of Gui-Qiang G. Chen, Christopher
+This module completes Section 10.2 by proving Theorem 10.7 (`main.tex` lines 4664–4728) of Gui-Qiang
+G. Chen, Christopher
 Irving, and Monica Torres, *Extended Divergence-Measure Fields, the Gauss-Green Formula and Cauchy
 Fluxes* (`arXiv:2410.09214v1`), under standard Lean axioms.
 
@@ -27,15 +27,15 @@ Fluxes* (`arXiv:2410.09214v1`), under standard Lean axioms.
   lines 4694–4696)**: `exists_goodCubeUnion_exhaustion_of_subset`.
 - **Equation (10.13) (`main.tex` lines 4697–4713)**:
   `ae_parallelSet_extendedCauchyFlux_tendsto_exhaustion`.
-- **Theorem 10.7 (`\label{eq:extended_globalrecovery}`, `\label{eq:extended_localrecovery}`,
-  `main.tex` lines 4664–4728)**: `extendedDomainCauchyFluxMeasure_eq_extendedNormalTraceMeasure`,
+- **Theorem 10.7 (`main.tex` lines 4664–4728)**:
+`extendedDomainCauchyFluxMeasure_eq_extendedNormalTraceMeasure`,
   `local_recovery_extendedCauchyFlux`,
   `existsUnique_representing_divMeasureField_of_isExtendedCauchyFlux`,
   `existsUnique_extension_isCauchyFlux_to_isExtendedCauchyFlux`.
 
 ## Formalization notes
 
-See `Papers/arxiv-2410.09214/ExtendedCauchyFlux.lean` for the 2D counterexample on literal
+See `Papers/arxiv_2410_09214/ExtendedCauchyFlux.lean` for the 2D counterexample on literal
 $A \subseteq \Omega$ localization in Definition 10.6.
 -/
 
@@ -817,7 +817,7 @@ theorem ae_parallelSet_extendedCauchyFlux_tendsto_exhaustion {Ω U Q : Set (Euc 
   rw [heq_fn]
   simpa using (tendsto_const_nhds.add htend_I3).sub htend_σ
 
-/-- **Extended local recovery (measure form of Eq. 10.11, `\label{eq:extended_localrecovery}`)**:
+/-- **Extended local recovery (measure form of Eq. 10.11)**:
 for any extended Cauchy flux $\mathcal{F}$ and $U \in \overline{\mathcal{O}}_\mu$, the frontier
 measure $\mathcal{F}_U$ is the extended normal-trace measure $(\mathbf{F} \cdot \nu)_{\partial U}$
 of $\mathbf{F} = \mathrm{constructedFluxField}\,\Omega\,\sigma\,\mu\,\mathcal{F}$. -/
@@ -1063,8 +1063,8 @@ theorem extendedDomainCauchyFluxMeasure_eq_extendedNormalTraceMeasure {Ω U : Se
     exact signedMeasure_eq_of_eq_on_piSystem_exhausting hpi hgen hexh
       fun A hA ↦ by rcases hA with ⟨p, hp, rfl⟩; exact hε_all p hp
 
-/-- **Local recovery on $U \in \overline{\mathcal{O}}_\mu$ (`\label{eq:extended_localrecovery}`,
-Theorem 10.7, `main.tex` lines 4674–4677)**: $\mathcal{F}_U(S) = (\mathbf{F} \cdot
+/-- **Local recovery on $U \in \overline{\mathcal{O}}_\mu$ (Theorem 10.7, `main.tex` lines
+4674–4677)**: $\mathcal{F}_U(S) = (\mathbf{F} \cdot
 \nu)_{\partial U}(S)$ for every $U \in \overline{\mathcal{O}}_\mu$ and Borel $S \subseteq
 \partial U$. -/
 theorem local_recovery_extendedCauchyFlux {Ω U : Set (Euc (Fin n))} {σ : SignM n}
@@ -1087,8 +1087,8 @@ theorem local_recovery_extendedCauchyFlux {Ω U : Set (Euc (Fin n))} {σ : SignM
   · rw [← extendedDomainCauchyFluxMeasure_apply hℱ hU hS hSU,
       extendedNormalTraceCauchyFlux_eq_of_hasExtendedNormalTraceMeasure ⟨Ω, hℱ.isOpen_domain⟩ hτ]
 
-/-- **Theorem 10.7 (equivalence & global/local recovery, `\label{eq:extended_globalrecovery}`,
-`\label{eq:extended_localrecovery}`, `main.tex` lines 4664–4680)**: every extended Cauchy flux
+/-- **Theorem 10.7 (equivalence & global/local recovery
+, `main.tex` lines 4664–4680)**: every extended Cauchy flux
 $\mathcal{F}$ in $\Omega$ is represented by a unique $\mathbf{F} \in \mathcal{DM}^{\mathrm{ext}}
 (\Omega)$ satisfying both global recovery (10.10) on all open $U \subseteq \Omega$ and local
 recovery (10.11) on all $U \in \overline{\mathcal{O}}_\mu$; conversely, every $\mathbf{G} \in

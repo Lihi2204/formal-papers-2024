@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bojan Banjac, Branko Malesevic, Milos
    Micovic, Bojana Mihailovic, Milica Savatovic, "The best possible constants approach for
-   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v1),
-   https://arxiv.org/abs/2404.05733v1, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
+   Wilker-Cusa-Huygens inequalities via stratification", arXiv:2404.05733 (v2),
+   https://arxiv.org/abs/2404.05733v2, DOI: https://doi.org/10.2298/AADM240308012B. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Stratified Improvement of Mortici's First Wilker-Cube Inequality: Minimax Analysis
 
 This module completes the formalization of Part 1 (Theorem 1, Statement 1(iv)–(v), and
-Proposition 1) of Banjac, Malesevic, Micovic, Mihailovic, and Savatovic (`arXiv:2404.05733v1`),
+Proposition 1) of Banjac, Malesevic, Micovic, Mihailovic, and Savatovic (`arXiv:2404.05733v2`),
 entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Endpoint Taylor Expansions**: `phi1_iteratedDeriv_neg_nhdsGT` (`\label{Tejlor_11}`, `p < B₁`)

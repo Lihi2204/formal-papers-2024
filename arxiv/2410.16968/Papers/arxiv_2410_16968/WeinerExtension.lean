@@ -21,7 +21,7 @@ Formalizes hard-link cache maintenance and rollback (`cacheHardLink_spec`, `undo
 generic extension preservation of `WFTruncState` (`wfTruncState_of_extension`,
 `wfTruncState_cacheHardLink`), starting-ancestor selection (`startOpt_spec`), and the `hitLeaf` and
 `attach` branches of `descendWeiner` / `ascendWeiner` for Theorem `\label{t:compute_rand}` of Shay
-Golan and Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v1`,
+Golan and Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v2`,
 `CC BY 4.0`), under standard Lean axioms.
 
 ## Main declarations
@@ -36,7 +36,7 @@ Golan and Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.1
 
 Corresponds to the suffix-tree extension, hard-link caching, and constant-time undo steps in the
 proof of Theorem `\label{t:compute_rand}` (Section 2, lines 199–235) of
-`arxiv.tex` (`arXiv:2410.16968v1`).
+`arxiv.tex` (`arXiv:2410.16968v2`).
 
 ## Formalization Notes
 

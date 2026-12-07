@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Huang, Vishal Gupta,
-   "Decision-Focused Learning with Directional Gradients", arXiv:2402.03256 (v1),
+   "Decision-Focused Learning with Directional Gradients", arXiv:2402.03256 (v4),
    https://arxiv.org/abs/2402.03256. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Measure.WithDensity
 
 Compiling counterexamples on genuine canonical carriers satisfying every standing and local
 hypothesis of Michael Huang and Vishal Gupta, *Decision-Focused Learning with Directional Gradients*
-(`arXiv:2402.03256v1`), witnessing the two `B → 0+` scaling discrepancies and the non-unique
+(`arXiv:2402.03256v4`), witnessing the two `B → 0+` scaling discrepancies and the non-unique
 Clarke-subdifferential footnote claim (in addition to the Lipschitz and differentiability
 counterexamples in `Defs` and the fixed-bandwidth counterexample in `ErrataFixedBandwidth`):
 
@@ -43,7 +43,7 @@ counterexamples in `Defs` and the fixed-bandwidth counterexample in `ErrataFixed
 
 ## Source correspondence
 
-Read against `1_Main.tex` (`arXiv:2402.03256v1`):
+Read against `1_Main.tex` (`arXiv:2402.03256v4`):
 
 * `\label{thm:gen-bound-all}` (`1_Main.tex:571-589, 1349-1456`):
   `errata_generalization_B_sq_counterexample`.

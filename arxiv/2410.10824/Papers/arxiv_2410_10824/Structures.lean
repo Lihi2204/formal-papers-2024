@@ -23,15 +23,18 @@ README.md.
 -/
 
 public import PaperLib.NumberTheory.ArithmeticFunction.DirichletRing
-public import Papers.arxiv_2410_10824.ClassicalFunctions
+public import PaperLib.NumberTheory.DirichletCharacter.PrimitiveCount
+public import PaperLib.RingTheory.DedekindDomain.HalfFactorial
+
+import Papers.arxiv_2410_10824.ClassicalFunctions
 
 /-!
 # Algebraic, Norm, and Factorization Structures of the Ring of Arithmetical Functions
 
 This module formalizes the general ring-structure and factorization results of Section 2 (through
-Proposition 2.9, plus the composite-norm proposition on line 522) of Goswami, Kleyn, and Porrill,
-*"On structures of the ring of arithmetical functions: prime ideals and beyond"*
-(`arXiv:2410.10824`), modeled on `ArithmeticFunction ℂ`:
+Theorem 2.10 and Lemma 2.11), Proposition 3.1, and the commented-out composite-norm proposition on
+line 564 of Goswami, Kleyn, and Porrill, *"Some structural aspects of the ring of arithmetical
+functions: prime ideals and beyond"* (`arXiv:2410.10824v2`), modeled on `ArithmeticFunction ℂ`:
 
 * **Group of units, additive subgroups, local ring structure, and essential maximal ideal**:
   characterization of units by $f(1) \neq 0$, the submonoid and abelian group structure on
@@ -83,43 +86,42 @@ Proposition 2.9, plus the composite-norm proposition on line 522) of Goswami, Kl
 
 ## Source correspondence
 
-* Source file: `saar.tex` (`arXiv:2410.10824`, lines 131–258 and
-  522–528):
-  * Invertibility criterion and Lemma 2.1 (`\label{mg}`, lines 131–138): `isUnit_complex_iff`,
+* Source file: `saar.tex` (`arXiv:2410.10824v2`, lines 140–270 and commented lines 564–566):
+  * Invertibility criterion and Lemma 2.1 (lines 140–148): `isUnit_complex_iff`,
     `unitSubmonoidComplex`, `coe_unitSubmonoidComplex_eq`, `instCommGroupUnitSubmonoidComplex`,
     `unitsComplexMulEquiv`.
-  * Propositions and remark on additive functions (lines 146–154):
+  * Propositions 2.3–2.4 and prose remark (lines 154–164):
     `not_isUnit_of_isAdditive_complex`, `not_isUnit_of_isCompletelyAdditive_complex`,
     `exists_not_isUnit_and_not_isAdditive_complex`, `coe_additiveSubgroup_complex`.
-  * Local ring theorem and essentiality remark (lines 156–166): `isLocalRing_complex`,
+  * Theorem 2.5 and Remark 2.6 (lines 166–176): `isLocalRing_complex`,
     `mem_maximalIdeal_complex_iff`, `isEssential_maximalIdeal_complex`,
     `maximalIdeal_inf_ne_bot_complex`.
-  * Norm $\omega$, filtration $I_n$, non-Artinianity theorem, Multiplicativity Proposition, and
-    idempotent remark (lines 169–215): `dirichletNormZ`, `dirichletNormZ_zero`,
-    `isLeast_pos_apply_ne_zero_minSupport_complex`, `dirichletNormZ_one`, `dirichletNormZ_mul`,
-    `normFiltrationIdeal`, `coe_normFiltrationIdeal_eq`, `normFiltrationIdeal_antitone`,
-    `normFiltrationIdeal_succ_lt`, `not_isArtinianRing_complex`, `isIdempotentElem_complex_iff`.
-  * Atomicity theorem (`\label{atomic}`, lines 223–225): `isAtomicMonoid_complex`,
+  * Norm $\omega$, Proposition 2.7, Theorem 2.8, and Remark 2.9 (lines 179–224):
+    `dirichletNormZ`, `dirichletNormZ_zero`, `isLeast_pos_apply_ne_zero_minSupport_complex`,
+    `dirichletNormZ_one`, `dirichletNormZ_mul`, `normFiltrationIdeal`,
+    `coe_normFiltrationIdeal_eq`, `normFiltrationIdeal_antitone`, `normFiltrationIdeal_succ_lt`,
+    `not_isArtinianRing_complex`, `isIdempotentElem_complex_iff`.
+  * Theorem 2.10 (lines 232–234): `isAtomicMonoid_complex`,
     `exists_irreducible_prod_eq_complex`.
-  * Norms of irreducibles (`\label{irrp}`, lines 229–246):
+  * Lemma 2.11 (lines 238–256):
     `exists_irreducible_not_irreducible_dirichletNormZ`,
     `not_exists_irreducible_dirichletNormZ_eq_zero`,
     `not_exists_irreducible_dirichletNormZ_eq_one`,
     `not_forall_nat_exists_irreducible_dirichletNormZ_eq`,
     `not_forall_pos_exists_irreducible_dirichletNormZ_eq`,
     `exists_irreducible_dirichletNormZ_eq_iff`.
-  * Principal prime ideals at primes (`\label{prim}`, lines 250–257):
+  * Proposition 3.1 (lines 262–270):
     `totient_two_ne_zero_and_not_isPrime_span`,
     `not_forall_prime_apply_ne_zero_isPrime_span_singleton`,
     `isPrime_span_singleton_of_prime_apply_ne_zero_complex`,
     `isPrime_span_singleton_iff_apply_one_eq_zero_complex`.
-  * Non-prime norm of product of non-units (lines 522–528):
+  * Commented-out proposition on non-prime norm of product of non-units (lines 564–566):
     `not_prime_dirichletNormZ_mul_of_not_isUnit`,
     `not_natPrime_minSupport_mul_of_not_isUnit_complex`.
 
 ## Formalization Notes
 
-* Lemma 2.8 (`\label{irrp}`, `saar.tex`, lines 229–231): statement discrepancy in the quantifier
+* Lemma 2.11 (`saar.tex`, lines 238–240): statement discrepancy in the quantifier
   `"for all c ∈ ℕ, there exists an atom f ∈ A such that ω(f) = c"`. Neither $c = 0$ (which forces
   $f = 0$) nor $c = 1$ (which forces $f(1) \neq 0$, making $f$ a unit) is the norm of an
   irreducible element (`not_exists_irreducible_dirichletNormZ_eq_zero`,
@@ -128,7 +130,7 @@ Proposition 2.9, plus the composite-norm proposition on line 522) of Goswami, Kl
   `not_forall_pos_exists_irreducible_dirichletNormZ_eq`). The exact characterization holds for
   $c \ge 2$ (`exists_irreducible_dirichletNormZ_eq_iff`), matching the paper's proof cases where
   $c$ is prime or composite.
-* Proposition 2.9 (`\label{prim}`, `saar.tex`, lines 250–252): statement discrepancy omitting the
+* Proposition 3.1 (`saar.tex`, lines 262–263): statement discrepancy omitting the
   non-unit hypothesis $f(1) = 0$ in `"If p is a prime integer such that f(p) ≠ 0, then ⟨f⟩ is a
   prime ideal of A"`. Any invertible element $f \in \mathcal{A}^\times$ with $f(p) \neq 0$ — for
   example Euler's totient $\phi$ at $p = 2$, where $\phi(1) = 1$ and $\phi(2) = 1$ — generates the

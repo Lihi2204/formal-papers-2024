@@ -1,5 +1,7 @@
 # Formalization of *The analytic criterion of strict copositivity for a 4th-order 3-dimensional tensor*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mingjun Sheng and Yisheng Song, *The analytic criterion of strict copositivity for a 4th-order 3-dimensional tensor*, `arXiv:2411.07596` (`v1`, submitted 2024-11-12).
 
 ## Formalization Notes
@@ -66,7 +68,7 @@ and symmetrically for $(t_{1111}, t_{2222}) = (1, 0)$, while the $(0, 0)$ and $(
 - **Title**: *The analytic criterion of strict copositivity for a 4th-order 3-dimensional tensor*
 - **Author(s)**: Mingjun Sheng, Yisheng Song
 - **Copyright**: Copyright © 2024 Mingjun Sheng, Yisheng Song (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.07596 (`arXiv:2411.07596`, `v1`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2411.07596 (`arXiv:2411.07596v1`, `v1`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

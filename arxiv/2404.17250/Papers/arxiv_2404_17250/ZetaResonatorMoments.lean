@@ -37,22 +37,21 @@ and tail-truncation estimates unconditionally in Lean with standard axioms.
 - `zetaResonatorFullMoment2_ge_prime_sum_mul_fullMoment1`: prime-shift lower bound
   $I_2(R, T) \ge (\sum_{p \le X} (\log p / p^\sigma) r(p)) I_1(R, T)$.
 - `integral_Ioi_gaussianWindow_scaled_le`,
-  `abs_integral_even_mul_resonator_sub_two_mul_Icc_le`: truncation formulas `\eqref{M1I1}` and
-  `\eqref{M2I2}` relating $I_j(R, T)$ and $2 M_j(R, T)$.
+  `abs_integral_even_mul_resonator_sub_two_mul_Icc_le`: truncation formulas Eqs. (3.8) and
+  (3.7) relating $I_j(R, T)$ and $2 M_j(R, T)$.
 - `exists_mem_Icc_re_truncVonMangoldtSum_ge_div`: averaging lower bound on $[T^\beta, T]$.
 
 ## Source correspondence
 
 - `PNMLB.tex` (`arXiv:2404.17250v1`), Section 3
-  (`\label{proofthm1}`, equations `\eqref{final2}`, `\eqref{M2I2}`, `\eqref{M1I1}`,
-  `\eqref{final5}`, lines 332–431) and Section 4 (`\label{proofthm2}`, lines 507–517).
+  (Eqs. (3.5), (3.7), (3.8), and (3.12), lines 332–431) and Section 4 (lines 507–517).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Real Filter Set Finset MeasureTheory
 open scoped Topology ArithmeticFunction
@@ -62,7 +61,7 @@ namespace Papers.arxiv_2404_17250
 /-! ### 1. Gaussian Window and Fourier Transform -/
 
 /-- Gaussian resonator window $\Phi(t) := \exp(-t^2 / 2)$. -/
-noncomputable def gaussianWindow (t : ℝ) : ℝ :=
+@[expose] noncomputable def gaussianWindow (t : ℝ) : ℝ :=
   Real.exp (-t ^ 2 / 2)
 
 theorem gaussianWindow_def (t : ℝ) : gaussianWindow t = Real.exp (-t ^ 2 / 2) :=
@@ -183,7 +182,7 @@ theorem re_integral_gaussianWindow_rpow_ratio {T a b : ℝ} (hT : 1 < T) (ha : 0
 
 /-- Truncated first resonator moment
 `M_1(R, T) = ∫_{T^β}^T ‖R(t)‖^2 Φ(t log T / T) dt`. -/
-noncomputable def zetaResonatorMoment1 (X β T : ℝ) : ℝ :=
+@[expose] noncomputable def zetaResonatorMoment1 (X β T : ℝ) : ℝ :=
   ∫ t in T ^ β..T, ‖nearOneResonatorZeta X t‖ ^ 2 * gaussianWindow (t * Real.log T / T)
 
 theorem zetaResonatorMoment1_def (X β T : ℝ) :
@@ -193,7 +192,7 @@ theorem zetaResonatorMoment1_def (X β T : ℝ) :
 
 /-- Truncated second resonator moment
 `M_2(R, T) = ∫_{T^β}^T Re(∑_{n ≤ Y} Λ(n) n^{-σ - it}) ‖R(t)‖^2 Φ(t log T / T) dt`. -/
-noncomputable def zetaResonatorMoment2 (X Y σ β T : ℝ) : ℝ :=
+@[expose] noncomputable def zetaResonatorMoment2 (X Y σ β T : ℝ) : ℝ :=
   ∫ t in T ^ β..T, (truncVonMangoldtSum Y σ t).re *
     ‖nearOneResonatorZeta X t‖ ^ 2 * gaussianWindow (t * Real.log T / T)
 
@@ -205,7 +204,7 @@ theorem zetaResonatorMoment2_def (X Y σ β T : ℝ) :
 
 /-- Full-line first resonator moment
 `I_1(R, T) = ∫_{-∞}^∞ ‖R(t)‖^2 Φ(t log T / T) dt`. -/
-noncomputable def zetaResonatorFullMoment1 (X T : ℝ) : ℝ :=
+@[expose] noncomputable def zetaResonatorFullMoment1 (X T : ℝ) : ℝ :=
   ∫ t : ℝ, ‖nearOneResonatorZeta X t‖ ^ 2 * gaussianWindow (t * Real.log T / T)
 
 theorem zetaResonatorFullMoment1_def (X T : ℝ) :
@@ -215,7 +214,7 @@ theorem zetaResonatorFullMoment1_def (X T : ℝ) :
 
 /-- Full-line second resonator moment
 `I_2(R, T) = ∫_{-∞}^∞ Re(∑_{n ≤ Y} Λ(n) n^{-σ - it}) ‖R(t)‖^2 Φ(t log T / T) dt`. -/
-noncomputable def zetaResonatorFullMoment2 (X Y σ T : ℝ) : ℝ :=
+@[expose] noncomputable def zetaResonatorFullMoment2 (X Y σ T : ℝ) : ℝ :=
   ∫ t : ℝ, (truncVonMangoldtSum Y σ t).re *
     ‖nearOneResonatorZeta X t‖ ^ 2 * gaussianWindow (t * Real.log T / T)
 
@@ -970,7 +969,7 @@ theorem integral_Ioi_gaussianWindow_scaled_le {T : ℝ} (hT : Real.exp 1 ≤ T) 
         rw [mul_div_assoc', le_div_iff₀ (by positivity : (0 : ℝ) < 2 * T)]
         linarith [hexp_T]
 
-/-- **Truncation formula (`\label{M1I1}` and `\label{M2I2}`)**: for any even continuous
+/-- **Truncation formula (Eqs. (3.8) and (3.7))**: for any even continuous
 function `w : ℝ → ℝ` bounded in absolute value by `W_max ≥ 0`, `β < 1`, and `T ≥ exp 1`,
 `|∫_{-∞}^∞ w(t) ‖R(t)‖^2 Φ(t log T / T) dt - 2 ∫_{T^β}^T w(t) ‖R(t)‖^2 Φ(t log T / T) dt|
 ≤ 2 * W_max * R_max^2 * (T^β + 8)`. -/

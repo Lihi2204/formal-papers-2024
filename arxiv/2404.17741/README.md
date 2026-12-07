@@ -1,5 +1,7 @@
 # On some relationships between the center and the derived subalgebra in Poisson (2-3)-algebras
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2404.17741v1` by P. Ye. Minaiev, O. O. Pypka, and I. V. Shyshenko.
 
 ## Source & Attribution

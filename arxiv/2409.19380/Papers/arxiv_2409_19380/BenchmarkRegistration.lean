@@ -449,8 +449,9 @@ theorem unorientedProcedure2Energy_reverseCurve_left {d N : ℕ}
     (β₂ q₂ : Fin N → EuclideanSpace ℝ (Fin d)) :
     unorientedProcedure2Energy P K hK itop ω iten tol (reverseCurve β₁) β₂ q₂ =
       unorientedProcedure2Energy P K hK itop ω iten tol β₁ β₂ q₂ := by
-  rw [unorientedProcedure2Energy_def, unorientedProcedure2Energy_def, reverseCurve_reverseCurve,
-    min_comm]
+  rw [unorientedProcedure2Energy_def P K hK itop ω iten tol (reverseCurve β₁) β₂ q₂,
+    unorientedProcedure2Energy_def P K hK itop ω iten tol β₁ β₂ q₂,
+    reverseCurve_reverseCurve, min_comm]
 
 /-- Reversing the direction of the first spherical ellipsoid in the `46001`-node benchmark and
 running `procedure2` (`itop = 1`) in both directions recovers exact `0` elastic shape distance. -/

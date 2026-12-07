@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuta Takahashi, "Interpretation of
-   Inaccessible Sets in Martin-Löf Type Theory with One Mahlo Universe", arXiv:2402.15074 (v1),
-   https://arxiv.org/abs/2402.15074v1, DOI: https://doi.org/10.46298/lmcs-21(4:16)2025. Original
+   Inaccessible Sets in Martin-Löf Type Theory with One Mahlo Universe", arXiv:2402.15074 (v5),
+   https://arxiv.org/abs/2402.15074v5, DOI: https://doi.org/10.46298/lmcs-21(4:16)2025. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes Aczel's iterative sets, propositions-as-types formula int
 set-theoretic operations, transitive closure, and inductive accessibility from Section 3.2 and
 Appendix B of Yuta Takahashi,
 *Interpretation of Inaccessible Sets in Martin-Löf Type Theory with One Mahlo Universe*
-(`arXiv:2402.15074v1`), parameterized over any `TarskiUniverse.{u, v} U` so all results apply
+(`arXiv:2402.15074v5`), parameterized over any `TarskiUniverse.{u, v} U` so all results apply
 both to a Mahlo universe `M` and to every reflected subuniverse `MahloUniverse.SubU f`.
 
 ## Main declarations

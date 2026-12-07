@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Montserrat Casals‐Ruiz, Ilya Kazachkov,
    Mallika Roy, "Presentation of kernels of rational characters of right‐angled Artin groups",
-   arXiv:2409.06315, https://arxiv.org/abs/2409.06315, DOI: https://doi.org/10.1112/blms.70090.
+   arXiv:2409.06315v1, https://arxiv.org/abs/2409.06315, DOI: https://doi.org/10.1112/blms.70090.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,10 +48,10 @@ Anchors refer to `main.tex` (lines 585--644):
 
 * Notation (lines 585--601, 643): `lcmWeight`, `edgeLcm`, `walkLcm`, `rMax`, `weightedEdge`,
   `weightedWalk`, `weightedEdge_swap`, `weightedWalk_reverse`, `weightedEdge_zpow`.
-* `\label{lem:edges}`: `weightedEdge_edgeLcm_eq_prod`, `weightedEdge_edgeLcm_mem_closure`,
+* Lemma 3.8 (lines 604--614): `weightedEdge_edgeLcm_eq_prod`, `weightedEdge_edgeLcm_mem_closure`,
   `closure_weightedEdge_edgeLcm_le`.
-* `\label{obs-1}`: `weightedEdge_mem_closure`.
-* `\label{lem: better bound}`: `weightedWalk_mem_closure`.
+* Observation 3.9 (lines 627--631): `weightedEdge_mem_closure`.
+* Lemma 3.10 (lines 635--637): `weightedWalk_mem_closure`.
 
 ## Formalization Notes
 

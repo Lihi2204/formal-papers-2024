@@ -46,7 +46,7 @@ numbers of type $B$* (`arXiv:2401.08365`).
 
 ## Formalization Notes
 
-- `main.tex`, line 292 (`arXiv:2401.08365v2`): the prose asserts
+- `main.tex`, line 292 (`arXiv:2401.08365v1`): the prose asserts
   $s^B(n, n) = s^B(n, 0) = 1$ for each $n \ge 0$. While $s^B(n, n) = 1$ (`typeBStirlingFirst_self`)
   and $s^B(0, 0) = s^B(1, 0) = 1$, for $n \ge 2$ one has $s^B(n, 0) = (2n - 1)!!$; in particular
   $s^B(2, 0) = 3 \neq 1$ (`typeBStirlingFirst_two_zero`).

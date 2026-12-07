@@ -1,14 +1,16 @@
-# A Modified Version of the PRESB Preconditioner for a Class of Non-Hermitian Complex Systems of Linear Equations (`arXiv:2402.11184v1`)
+# A Modified Version of the PRESB Preconditioner for a Class of Non-Hermitian Complex Systems of Linear Equations (`arXiv:2402.11184v2`)
 
-Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Owe Axelsson and Davod Khojasteh Salkuyeh, *A modified version of the PRESB preconditioner for a class of non-Hermitian complex systems of linear equations* (`arXiv:2402.11184v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of Owe Axelsson and Davod Khojasteh Salkuyeh, *A modified version of the PRESB preconditioner for a class of non-Hermitian complex systems of linear equations* (`arXiv:2402.11184v2`).
 
 ## Formalization Notes
 
-Documented mathematical statement discrepancies in Owe Axelsson and Davod Khojasteh Salkuyeh, *A modified version of the PRESB preconditioner for a class of non-Hermitian complex systems of linear equations* (`DKS-OA-Mod.tex`, `arXiv:2402.11184v1`).
+Documented mathematical statement discrepancies in Owe Axelsson and Davod Khojasteh Salkuyeh, *A modified version of the PRESB preconditioner for a class of non-Hermitian complex systems of linear equations* (`DKS-OA-Mod.tex`, `arXiv:2402.11184v2`).
 
 ### 1. Unsigned Angular Frequency $\omega$ in Theorem 2
 
-- **Source location**: `DKS-OA-Mod.tex`, Section 3, Theorem 2 (`\label{Thm3}`, line 371 of `arXiv:2402.11184v1`).
+- **Source location**: `DKS-OA-Mod.tex`, Section 3, Theorem 2 (`\label{Thm3}`, line 371 of `arXiv:2402.11184v2`).
 - **Note**: In Equation `(12)` (`\label{RC1}`, lines 335–341) and Theorem 2 (`\label{Thm3}`, lines 368–374), the time-harmonic angular frequency $\omega \in \mathbb{R}$ is an arbitrary real parameter (representing modes $e^{\mathrm{i}\omega t}$) with no sign assumption $\omega \ge 0$. In the proof (line 385), the eigenvalues of $\mathbf{R}^{-1}\mathbf{Q}$ satisfy
   $$\Im(\lambda) = \pm \sqrt{\nu}\,\omega\,\frac{1}{1 + \sqrt{\nu}\,\frac{y^* S y}{y^* y}},$$
   where $S = M^{-1/2} K M^{-1/2}$ is symmetric positive semidefinite and $y = M^{1/2} x \ne 0$. Taking absolute values yields $|\Im(\lambda)| = \sqrt{\nu}\,|\omega|\,\frac{1}{1 + \sqrt{\nu}\,(y^* S y)/(y^* y)}$. Line 371 omits the absolute value around $\omega$ and states
@@ -25,14 +27,14 @@ Documented mathematical statement discrepancies in Owe Axelsson and Davod Khojas
 - **Title**: *A modified version of the PRESB preconditioner for a class of non-Hermitian complex systems of linear equations*
 - **Author(s)**: Owe Axelsson, Davod Khojasteh Salkuyeh (listed as Dovod Khojasteh Slakuyeh in arXiv metadata)
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2402.11184 (`arXiv:2402.11184v1`); arXiv math.NA (2024)
+- **Source**: https://arxiv.org/abs/2402.11184 (`arXiv:2402.11184v2`); arXiv math.NA (2024)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-- **Formalized mathematical content**: All definitions, matrix factorizations, invertibility proofs, spectral enclosures, the three-step preconditioner solver (`Algorithm 1`), the continuous and discrete time-harmonic PDE-constrained optimal control system, comparison preconditioners ($\mathbf{P}_{BD}$, $\mathbf{P}_{BAS}$), and 2D bilinear $Q_1$ finite-element non-vacuity instantiations across Sections 1–4 of `arXiv:2402.11184v1` are formalized.
+- **Formalized mathematical content**: All definitions, matrix factorizations, invertibility proofs, spectral enclosures, the three-step preconditioner solver (`Algorithm 1`), the continuous and discrete time-harmonic PDE-constrained optimal control system, comparison preconditioners ($\mathbf{P}_{BD}$, $\mathbf{P}_{BAS}$), and 2D bilinear $Q_1$ finite-element non-vacuity instantiations across Sections 1–4 of `arXiv:2402.11184v2` are formalized.
 - **Empirical benchmarks**: The CPU timing and GMRES(20) iteration-count tables in Section 4 (`Tables 1–5`, `Figures 1–4`) report numerical experiment measurements rather than mathematical theorems and are not formalized as theorem claims; instead, the underlying 2D/3D target functions, comparison preconditioners, and 2D $Q_1$ discrete systems (including the $h = 2^{-4}$ system of dimension $450$) are formalized and proven nonsingular.
 
 ## Module & Source Correspondence

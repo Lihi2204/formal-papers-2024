@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Welz, Patrick Mair, Andreas Alfons,
-   "Robust Estimation of Polychoric Correlation", arXiv:2407.18835 (v1),
+   "Robust Estimation of Polychoric Correlation", arXiv:2407.18835 (v5),
    https://arxiv.org/abs/2407.18835, DOI: https://doi.org/10.1017/psy.2025.10066. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -51,7 +51,7 @@ f = p$ for all $c \in [0, \infty]$, and two-cell opposite-sign disagreement).
 
 ## Source correspondence
 
-Formalizes `robpolycor.tex` (`arXiv:2407.18835v1`) under standard
+Formalizes `robpolycor.tex` (`arXiv:2407.18835v5`) under standard
 Lean axioms: Section 5.1 (`\label{sec:estimator}`, Footnote 4 on line 454, `(eq:loss)` on line 456,
 Pearson residual on line 467, `(eq:phifun)` on line 471, ML reduction on lines 463 and 488, and
 sign properties on line 479), Section 5.2.1 (piecewise loss and global zero-loss rigidity on lines

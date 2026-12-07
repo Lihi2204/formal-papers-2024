@@ -3,12 +3,12 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabia Asghar, Qiyao Peng, Etelvina
    Javierre, Fred J. Vermolen, "Convergence of the Immersed Interface Method in Linear
-   Elasticity", arXiv:2410.10436, https://arxiv.org/abs/2410.10436, DOI:
-   https://doi.org/10.1007/s44007-026-00211-2. Original paper copyright (c) 2026 the author(s),
-   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
-   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-   original authors is implied. See README.md.
+   Elasticity", arXiv:2410.10436v2, https://arxiv.org/abs/2410.10436, DOI:
+   https://doi.org/10.1007/s44007-026-00211-2. Original paper copyright (c) 2024-2026 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -58,24 +58,24 @@ linear elasticity boundary value problems in two and three spatial dimensions
 ## Source correspondence
 
 Cites `sn-article.tex`:
-* `\label{sec:2}` — Hooke's law, infinitesimal strain, Lamé moduli, and strong-form elasticity
+* Section 2 — Hooke's law, infinitesimal strain, Lamé moduli, and strong-form elasticity
   operator: `lameMu`, `lameLambda`, `pointwiseStrain`, `hookeStressENu`, `hookeStressLame`,
   `hookeStressENu_eq_hookeStressLame`, `navierLameOp`, `navierLameOp_apply_of_contDiffAt`.
-* `\label{10}` — Fundamental Green's tensors in $\mathbb{R}^2$ and $\mathbb{R}^3$, symmetry, and
-  Lamé prefactor identities: `outerSelfCLM`, `kelvinGreenTensor`, `paperGreenTensor`,
+* Section 2.2, Eq. (1) — Fundamental Green's tensors in $\mathbb{R}^2$ and $\mathbb{R}^3$,
+  symmetry, and Lamé prefactor identities: `outerSelfCLM`, `kelvinGreenTensor`, `paperGreenTensor`,
   `paperGreenTensor_two_eq_kelvin`, `paperGreenTensor_three_eq_half_kelvin`,
   `kelvinGreenTensor_two_eq_mu_nu`, `kelvinGreenTensor_two_eq_lame`,
   `kelvinGreenTensor_three_eq_lame`.
 
 ## Formalization notes
 
-* **3D Kelvin prefactor factor-of-2 discrepancy (`\label{10}`, `sn-article.tex` line 170)**: For a
-  unit point force in $\mathbb{R}^3$, the standard Kelvin fundamental tensor has prefactor
+* **3D Kelvin prefactor factor-of-2 discrepancy (Section 2.2, Eq. (1), `sn-article.tex` line 170)**:
+  For a unit point force in $\mathbb{R}^3$, the standard Kelvin fundamental tensor has prefactor
   $\frac{1}{16 \pi \mu (1 - \nu)} = \frac{1 + \nu}{8 \pi E (1 - \nu)}$ since
-  $\mu = \frac{E}{2 (1 + \nu)}$. In `\label{10}`, substituting $E$ for $\mu$ omitted the factor of
+  $\mu = \frac{E}{2 (1 + \nu)}$. In Eq. (1), substituting $E$ for $\mu$ omitted the factor of
   $2$, writing $\frac{1 + \nu}{16 \pi E (1 - \nu)}$ (one half of the true 3D fundamental solution).
   Both `kelvinGreenTensor` (exact 3D Kelvin normalization) and `paperGreenTensor` (literal
-  `\label{10}` formula) are formalized, related by `paperGreenTensor_three_eq_half_kelvin`.
+  Eq. (1) formula) are formalized, related by `paperGreenTensor_three_eq_half_kelvin`.
 -/
 
 public section

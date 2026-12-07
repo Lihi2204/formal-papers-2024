@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Sally Andria, Jacqueline Rojas, and
-Wállace Mangueira, "Maximal number of Skew lines on Fermat Surfaces", arXiv:2403.15666 (v1),
+Wállace Mangueira, "Maximal number of Skew lines on Fermat Surfaces", arXiv:2403.15666 (v2),
 https://arxiv.org/abs/2403.15666v1. Original paper copyright (c) 2024 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ Exact determination of the maximal number of pairwise disjoint (skew) projective
 `fermatMaxSkew d` on the complex projective cubic (`d = 3`) and quintic (`d = 5`) Fermat surfaces
 `F_3, F_5 ⊆ ℙ³(ℂ)`, establishing the two exceptional values `s(F_3) = 6` and `s(F_5) = 13` where
 `s(F_d) < 3d`, following Section 3 of Sally Andria, Jacqueline Rojas, and Wállace Mangueira,
-*Maximal number of Skew lines on Fermat Surfaces* (`arXiv:2403.15666v1`).
+*Maximal number of Skew lines on Fermat Surfaces* (`arXiv:2403.15666v2`).
 
 ## Main declarations
 

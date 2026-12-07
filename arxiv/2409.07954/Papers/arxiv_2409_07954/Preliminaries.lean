@@ -70,7 +70,7 @@ elastostatics on `ℝ × ℝ`.
 
 ## Source correspondence
 
-* Section 2 (`\label{not}`, lines 120–264 of `main.tex` in `arXiv:2409.07954v1`):
+* Section 2 (`\label{not}`, lines 120–264 of `main.tex` in `arXiv:2409.07954v2`):
   displacement `u(x) = y(x) - x`, linear strain `(2.1)`, dilatation `δV = e_{ii}`, Hooke's law
   `(2.2)`, Lamé–Poisson relations `(2.3)`–`(2.4)`, inverse Lamé identities `(2.5)`–`(2.8)`,
   `Λ`-invariance `(2.9)`, equilibrium `(2.10)`, Airy stress representation `(2.11)`, inhomogeneous

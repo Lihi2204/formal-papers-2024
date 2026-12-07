@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gang Li, Wendi Yu, Yao Yao, Wei Tong,
    Yingbin Liang, Qihang Lin, Tianbao Yang, "A Retention-Centric Framework for Continual
-   Learning with Guaranteed Model Developmental Safety", arXiv:2410.03955 (v1),
+   Learning with Guaranteed Model Developmental Safety", arXiv:2410.03955 (v4),
    https://arxiv.org/abs/2410.03955. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2410_03955.TaskHeads
 
 This module constructs concrete, non-degenerate strict-increase and exact-attainment witnesses at
 initialization $U_k = 0$ ($U_k V_k^\top = 0$) for Lemma 4 and the
-expanded quadratic penalty Polyak--Łojasiewicz inequality of `arXiv:2410.03955v1` under standard
+expanded quadratic penalty Polyak--Łojasiewicz inequality of `arXiv:2410.03955v4` under standard
 Lean axioms.
 
 ## Main declarations
@@ -32,7 +32,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `arxiv_version.tex` (`arXiv:2410.03955v1`):
+* `arxiv_version.tex` (`arXiv:2410.03955v4`):
   * `\label{thm:regularity}` and $U_k = 0$ Remark (lines 906--919, 1495--1559):
     `exists_strict_minGramEigenvalue_increase_at_zero_u`,
     `exists_strict_pl_constant_increase_at_zero_u`.

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nataliya A. Balabanova, Manh Hong Duong,
    "Adaptive dynamics for individual payoff game-theoretic models of vaccination",
-   arXiv:2411.09519 (v1), https://arxiv.org/abs/2411.09519. Original paper copyright (c) 2024 the
+   arXiv:2411.09519 (v3), https://arxiv.org/abs/2411.09519. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ import Mathlib.Topology.Order.IntermediateValue
 This module formalizes under standard Lean axioms a smooth convex infection-probability family
 witnessing joint hypothesis satisfiability of the convex vaccination regime, together with the
 smooth bump-and-transition gluing construction and the two concrete epidemiological examples
-analyzed by Balabanova and Duong (`arXiv:2411.09519v1`, Section 5).
+analyzed by Balabanova and Duong (`arXiv:2411.09519v3`, Section 5).
 
 ## Main declarations
 
@@ -85,20 +85,20 @@ analyzed by Balabanova and Duong (`arXiv:2411.09519v1`, Section 5).
 
 ## Formalization Notes
 
-* In `arXiv:2411.09519v1`, Section 5, Example 5.1 (line 639), the text writes
+* In `arXiv:2411.09519v3`, Section 5, Example 5.1 (line 639), the text writes
   `g̃(x) := 1 - g(10x - 5)` and immediately states that `g̃(x)` equals `1` for `x ≤ 7 / 10`,
   decreases on `[7 / 10, 4 / 5]`, and vanishes for `x > 4 / 5`; because `g` transitions on
   `[0, 1]`, the shift realizing `[7 / 10, 4 / 5]` is `1 - g(10x - 7)` (`example1Gluing`).
-* In `arXiv:2411.09519v1`, Section 5, Example 5.1, Eq. (5.5) (line 644) writes
+* In `arXiv:2411.09519v3`, Section 5, Example 5.1, Eq. (5.5) (line 644) writes
   `π(p) = (1 - 1 / (5(1 - p))) g̃(p)` while line 647 states `π(0) = 1`, whereas at `p = 0` the
   unnormalized product evaluates to `4 / 5`. Both `example1UnnormPayoff` and the normalized
   probability `example1Payoff = (5 / 4) * example1UnnormPayoff` are formalized, and uniqueness of
   the equilibrium at `r = 1 / 5` for all `ε ∈ [0, 1]` holds for both.
-* In `arXiv:2411.09519v1`, Section 5, Example 5.2 (line 659), the text writes `g̃(x) = 1 - g(8x)`
+* In `arXiv:2411.09519v3`, Section 5, Example 5.2 (line 659), the text writes `g̃(x) = 1 - g(8x)`
   while specifying the transition interval `[7 / 16, 9 / 16]` and differentiating with upper
   integral limit `8(2x - 1)` in Eq. (5.7) (line 668); since `H(8(2x - 1)) / H(1) = g(8x - 7 / 2)`,
   `example2Gluing` uses `1 - g(8x - 7 / 2)`.
-* In `arXiv:2411.09519v1`, Section 5, Example 5.2 (line 685), the three equilibria for
+* In `arXiv:2411.09519v3`, Section 5, Example 5.2 (line 685), the three equilibria for
   `ε = 0.188` and `r = 0.909` are listed in increasing order as `P_0 ≈ 0.7107347397`,
   `P_1 ≈ 0.4517078461`, and `P_2 ≈ 0.5068541630`; here `0.7107...` is a digit transposition of
   `0.1707...` (all equilibria lie below `pStar = 9 / 16 = 0.5625`, with `P_0 ∈ (0, 3 / 8)`,

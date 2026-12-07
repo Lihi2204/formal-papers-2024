@@ -1,9 +1,11 @@
-# Formalization of `arXiv:2408.10598v1`
+# Formalization of `arXiv:2408.10598v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source `main.tex`
-(`arXiv:2408.10598v1`, *Ann. Phys.* 478, 170033 (2025)). Each discrepancy is localized and
+(`arXiv:2408.10598v3`, *Ann. Phys.* 478, 170033 (2025)). Each discrepancy is localized and
 repaired in the main formalization, with compiling counterexamples and compatibility theorems
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 `Papers/arxiv_2408_10598/Errata.lean`.
@@ -89,7 +91,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 - **Title**: *Dirac Equation with Space Contributions Embedded in a Quantum-Corrected Gravitational Field*
 - **Author(s)**: M. Baradaran, L. M. Nieto, S. Zarrinkamar
 - **Copyright**: Copyright © 2025 M. Baradaran, L. M. Nieto, S. Zarrinkamar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.10598 (`arXiv:2408.10598v1`); DOI: https://doi.org/10.1016/j.aop.2025.170033; Ann. Phys. 478, 170033 (2025)
+- **Source**: https://arxiv.org/abs/2408.10598 (`arXiv:2408.10598v3`); DOI: https://doi.org/10.1016/j.aop.2025.170033; Ann. Phys. 478, 170033 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -98,7 +100,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in
 
 This Lean 4 formalization covers the mathematical definitions, algebraic and analytic reductions,
 Bethe-ansatz solvability characterizations, special-state specializations, normalizability proofs,
-and appendix obstruction arguments in `main.tex` (`arXiv:2408.10598v1`).
+and appendix obstruction arguments in `main.tex` (`arXiv:2408.10598v3`).
 All declarations live inside `namespace Papers.arxiv_2408_10598` and compile with zero `sorry`
 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero
 external axiomatized theorems.

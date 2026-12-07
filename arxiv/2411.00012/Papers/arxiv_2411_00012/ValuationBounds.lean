@@ -19,7 +19,7 @@ import Mathlib.Algebra.Order.Floor.Semifield
 
 Formalization in Lean 4 under standard Lean axioms of the second half of Section 2 (`lines 171–259`)
 and the crucial valuation estimates of Section 3 (`lines 289–349`) of Thang Pang Ern,
-*Finding Squares in a Product involving Squares*, `arXiv:2411.00012v1`
+*Finding Squares in a Product involving Squares*, `arXiv:2411.00012v2`
 (`main.tex`).
 
 This module develops:

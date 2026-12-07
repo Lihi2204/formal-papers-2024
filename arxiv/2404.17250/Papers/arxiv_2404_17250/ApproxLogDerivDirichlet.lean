@@ -12,6 +12,8 @@ module
 
 public import Papers.arxiv_2404_17250.ApproxLogDeriv
 
+import Papers.arxiv_2404_17250.ShiftedPerron
+import Papers.arxiv_2404_17250.ContourShiftBounds
 import PaperLib.NumberTheory.LFunctions.DirichletLogDeriv
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.NumberTheory.LSeries.Nonvanishing
@@ -36,7 +38,7 @@ axioms.
 
 ## Source correspondence
 
-- `PNMLB.tex` (`arXiv:2404.17250v1`), Section 2, Lemma 2.2 (`\label{approximateL}`, lines 294–309).
+- `PNMLB.tex` (`arXiv:2404.17250v1`), Section 2, Lemma 2.2 (lines 294–309).
 
 ## Formalization Notes
 

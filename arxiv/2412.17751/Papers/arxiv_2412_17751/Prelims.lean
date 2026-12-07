@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hesam Nikpey, Saswati Sarkar, Shirin Saeedi
-   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v1),
+   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v2),
    https://arxiv.org/abs/2412.17751. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2412_17751.Defs
 # Preliminaries and Section 2 Results for `arxiv-2412.17751`
 
 Formalizes Sections 2.1--2.3 of Hesam Nikpey, Saswati Sarkar, and Shirin Saeedi Bidokhti,
-*"Group Testing with General Correlation Using Hypergraphs"* (`arXiv:2412.17751v1`,
+*"Group Testing with General Correlation Using Hypergraphs"* (`arXiv:2412.17751v2`,
 `main.tex:137-272`):
 
 1. Basic hypergraph identities: Equation `\eqref{eq:mu}` (`eq_mu_double_counting`), vertex removal

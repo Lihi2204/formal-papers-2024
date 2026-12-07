@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hedy Attouch, Jalal Fadili, and Vyacheslav
    Kungurtsev, "The stochastic Ravine accelerated gradient method with general extrapolation
-   coefficients", arXiv:2403.04860 (v1), https://arxiv.org/abs/2403.04860. Original paper
+   coefficients", arXiv:2403.04860 (v2), https://arxiv.org/abs/2403.04860. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -28,7 +28,7 @@ engines for extrapolated Nesterov and Ravine trajectories, and almost-sure `∑_
 ‖∇f(y_k)‖^2 < ∞` summability and `o(1 / t_k)` gradient decay of `(SRAG)_{\alpha_{k+1}}` under
 standard Lean axioms from Section 4.2 of Hedy Attouch, Jalal Fadili, and Vyacheslav Kungurtsev,
 *"The stochastic Ravine accelerated gradient method with general extrapolation coefficients"*
-(`arXiv:2403.04860v1`).
+(`arXiv:2403.04860v2`).
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ standard Lean axioms from Section 4.2 of Hedy Attouch, Jalal Fadili, and Vyaches
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2403.04860v1`):
+From `main.tex` (`arXiv:2403.04860v2`):
 - Constitutive Ravine equations (Lemma 4.3, `\label{lem:ravseq}`, `\label{dyn-Rav-2-12-2021_p}`,
   `\label{dyn-Rav-1-12-2021_p}`, lines 1245–1295, and anchor `z_k`, line 1344):
   `Papers.«arxiv-2403.04860».srag_constitutive_alpha_eq`,
@@ -87,7 +87,7 @@ From `main.tex` (`arXiv:2403.04860v1`):
 
 ## Formalization notes
 
-In `main.tex` (`arXiv:2403.04860v1`), equation `(32)`
+In `main.tex` (`arXiv:2403.04860v2`), equation `(32)`
 (`\label{R_positive}`, line 1530) writes `(2 - h^2 L)` in place of the exact algebraic factor
 `(1 - h^2 L)` when simplifying `\min_X R(X, Y)` at `\bar{X} = (1 - h^2 L) Y`:
 `ravineGradQuadForm_min_apply` and `ravineGradQuadForm_ge` establish the exact lower bound

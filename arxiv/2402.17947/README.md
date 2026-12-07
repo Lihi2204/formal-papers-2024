@@ -1,14 +1,16 @@
 # Quantitative Asymptotic Regularity of the VAM Iteration with Error Terms for $m$-Accretive Operators in Banach Spaces
 
-Lean 4 formalization of **Paulo Firmino and Laurențiu Leuștean**, *"Quantitative asymptotic regularity of the VAM iteration with error terms for $m$-accretive operators in Banach spaces"*, `arXiv:2402.17947v1` (`arXiv:2402.17947`, submitted 2024-02-27).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Paulo Firmino and Laurențiu Leuștean**, *"Quantitative asymptotic regularity of the VAM iteration with error terms for $m$-accretive operators in Banach spaces"*, `arXiv:2402.17947v4` (`arXiv:2402.17947`, submitted 2024-02-27).
 
 ## Formalization Notes
 
-Source inspected: Paulo Firmino and Laurențiu Leuștean, *"Quantitative asymptotic regularity of the VAM iteration with error terms for $m$-accretive operators in Banach spaces"*, `arXiv:2402.17947v1` (`arXiv:2402.17947`, submitted 2024-02-27), `main.tex`.
+Source inspected: Paulo Firmino and Laurențiu Leuștean, *"Quantitative asymptotic regularity of the VAM iteration with error terms for $m$-accretive operators in Banach spaces"*, `arXiv:2402.17947v4` (`arXiv:2402.17947`, submitted 2024-02-27), `main.tex`.
 
 ### 1. Theorem 5.4 and Inexact HPPA Specialization — Error-Summability / Iterate-Boundedness Hypothesis
 
-- **Source location (`arXiv:2402.17947v1`)**: Section 5, Theorem 5.4 (`main.tex`, lines 562–629, specifically lines 563–564 and line 589), together with the corresponding specialization to the inexact HPPA iteration in Subsection 5.2 (`main.tex`, lines 735–738).
+- **Source location (`arXiv:2402.17947v4`)**: Section 5, Theorem 5.4 (`main.tex`, lines 562–629, specifically lines 563–564 and line 589), together with the corresponding specialization to the inexact HPPA iteration in Subsection 5.2 (`main.tex`, lines 735–738).
 - **Observation**:
   In Theorem 5.4, the explicit assumption on the error sequence $(e_n)$ is `(H2e_n)` ($\lim_{n \to \infty} \|e_n\| = 0$ with rate of convergence $\theta_2$). At the same time, line 564 asks for $K_z \in \mathbb{N}^*$ satisfying inequality Eq. (12) (`main.tex`, line 481),
   $$K_z \ge \max\left\{\|x - z\|, \frac{\|f(z) - z\|}{1 - \alpha}\right\} + \left\lceil \sum_{i=0}^{\theta_1(0)} \|e_i\| \right\rceil + 1,$$
@@ -32,14 +34,14 @@ Source inspected: Paulo Firmino and Laurențiu Leuștean, *"Quantitative asympto
 - **Title**: *Quantitative asymptotic regularity of the VAM iteration with error terms for m-accretive operators in Banach spaces*
 - **Author(s)**: Paulo Firmino, Laurentiu Leustean
 - **Copyright**: Copyright © 2024 Paulo Firmino, Laurentiu Leustean (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2402.17947 (`arXiv:2402.17947v1` / `arXiv:2402.17947`); arXiv math.OC (2024)
+- **Source**: https://arxiv.org/abs/2402.17947 (`arXiv:2402.17947v4` / `arXiv:2402.17947`); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every definition, lemma, proposition, theorem, remark, and corollary across Sections 1–5 of `arXiv:2402.17947v1` is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no imported megatheorems, no open-conjecture hypotheses, and no omitted sections.
+Every definition, lemma, proposition, theorem, remark, and corollary across Sections 1–5 of `arXiv:2402.17947v4` is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no imported megatheorems, no open-conjecture hypotheses, and no omitted sections.
 
 - **Carriers and generality**: Accretive and $m$-accretive set-valued operators $A : X \to \mathcal{P}(X)$ and their single-valued resolvents $J_\gamma^A = (\mathrm{Id} + \gamma A)^{-1}$ are formalized over real normed and Banach spaces in `PaperLib.Optimization.MonotoneOperator.Accretive`. All positive bounds and asymptotic-regularity theorems in Sections 4 and 5 hold over arbitrary real normed vector spaces without requiring completeness, and therefore apply immediately to every real Banach space.
 - **Intended-domain non-vacuity**: `lp_one_vame_joint_nonvacuity_witness` in `LinearRates.lean` instantiates the VAMe framework and parameter hypotheses simultaneously on the infinite-dimensional non-Hilbert Banach sequence space $\ell^1(\mathbb{N})$ (`lp (fun _ : ℕ ↦ ℝ) 1`) with a nonlinear $m$-accretive operator possessing multiple distinct zeros, a non-constant contraction, and nonzero error sequence; `vam_subset_nonMAccretive_witness` in `VAMIteration.lean` instantiates the subset-$C$ accretive VAM framework on an accretive operator that is not $m$-accretive.

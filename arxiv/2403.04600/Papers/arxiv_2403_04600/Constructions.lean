@@ -10,11 +10,12 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2403_04600.Defs
 public import TauCeti.InformationTheory.Coding.MinimumDistance.Operations
 public import TauCeti.InformationTheory.Coding.Puncture.Basic
+public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Quotient.Basic
 
+import Papers.arxiv_2403_04600.Defs
 import PaperLib.InformationTheory.Coding.PlotkinGriesmer
 import Mathlib.LinearAlgebra.Dimension.Free
 import Mathlib.LinearAlgebra.Dimension.RankNullity
@@ -190,7 +191,7 @@ theorem exists_constructionX_code [DecidableEq F] {n n₃ : ℕ}
 
 end ConstructionX
 
-/-! ### 2. Construction XX: Sharp Repaired Theorem and Case-1 Counterexamples -/
+/-! ### 2. Construction XX: Sharp Repaired Theorem and Counterexamples -/
 section ConstructionXX
 variable {F : Type*} [Field F]
 

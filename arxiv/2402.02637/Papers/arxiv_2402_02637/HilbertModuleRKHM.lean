@@ -11,232 +11,35 @@ module
 -/
 
 public import Papers.arxiv_2402_02637.CStarPrelims
-public import Mathlib.Analysis.CStarAlgebra.Module.Defs
+public import Papers.arxiv_2402_02637.HilbertCStarModule
 public import Mathlib.Analysis.Normed.Module.Completion
 public import Mathlib.LinearAlgebra.Finsupp.Defs
 public import Mathlib.LinearAlgebra.Quotient.Basic
 
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Data.Finsupp.Basic
+import TauCeti.Analysis.CStarAlgebra.CStarMatrix
 
 /-!
-# Hilbert $C^*$-Modules and Reproducing Kernel Hilbert $C^*$-Modules
+# Reproducing Kernel Hilbert $C^*$-Modules
 
-This module formalizes the Hilbert $C^*$-module framework and the construction of reproducing
-kernel Hilbert $C^*$-modules (RKHMs) of Hashimoto, Ikeda, and Kadri (`arXiv:2402.02637v2`) on
-canonical `Mathlib` carriers under standard Lean axioms:
+This module formalizes the reproducing kernel Hilbert $C^*$-module (RKHM) construction of
+Hashimoto, Ikeda, and Kadri (`arXiv:2402.02637v2`) on canonical `Mathlib` carriers under standard
+Lean axioms:
 
-- **Right Hilbert $C^*$-modules**: bridges Mathlib's `CStarModule Aᵐᵒᵖ M` with right
-  $\mathcal{A}$-multiplication `rightAct u c`, $\mathcal{A}$-valued inner product `rightInner u v`,
-  $\mathcal{A}$-valued absolute value `modAbs u`, the norm identity
-  $\|u\| = \|\,|u|_{\mathcal{M}}\,\|$, Cauchy–Schwarz, and completeness (`IsHilbertCStarModule`).
 - **$\mathcal{A}$-valued positive definite kernels and RKHMs**: formalizes `IsCStarPosDefKernel`,
+  pushforward along arbitrary unital $*$-homomorphisms (`IsCStarPosDefKernel.map_starAlgHom`),
   the feature map `featureMap`, the pre-RKHM `PreRKHM` as the quotient of finitely supported
   $\mathcal{A}$-valued combinations by kernel-evaluation nullity, its Hilbert $C^*$-module
   completion `RKHMModule`, the reproducing property $\langle \phi(x), v \rangle = v(x)$,
-  injectivity of point evaluation, and isometric inclusion of RKHMs under $C^*$-subalgebra
-  embeddings.
+  injectivity of point evaluation, and functorial / isometric inclusion of RKHMs under unital
+  $*$-homomorphisms and $C^*$-subalgebra embeddings (`rkhmMapStarAlgHom`, `rkhmMapSubalgebra`).
 -/
-@[expose] public section
+public section
 
 open scoped ComplexOrder
 
 namespace Papers.arxiv_2402_02637
-
-/-! ### Right Hilbert $C^*$-Modules -/
-
-section RightHilbertCStarModule
-
-/-- Right multiplication $u c$ of an element $u \in \mathcal{M}$ by $c \in \mathcal{A}$, realized
-via the left action of the opposite algebra $\mathcal{A}^{\mathrm{op}}$. -/
-def rightAct {A M : Type*} [SMul Aᵐᵒᵖ M] (u : M) (c : A) : M :=
-  MulOpposite.op c • u
-/-- Right-$\mathcal{A}$-linear $\mathcal{A}$-valued inner product
-$\langle u, v \rangle_{\mathcal{M}}$ unwrapped from `CStarModule Aᵐᵒᵖ M`. -/
-def rightInner {A M : Type*} [Inner Aᵐᵒᵖ M] (u v : M) : A :=
-  MulOpposite.unop (inner Aᵐᵒᵖ u v)
-/-- Definitional unfolding of `rightAct`. -/
-theorem rightAct_def {A M : Type*} [SMul Aᵐᵒᵖ M] (u : M) (c : A) :
-    rightAct u c = MulOpposite.op c • u := rfl
-/-- Definitional unfolding of `rightInner`. -/
-theorem rightInner_def {A M : Type*} [Inner Aᵐᵒᵖ M] (u v : M) :
-    rightInner (A := A) u v = MulOpposite.unop (inner Aᵐᵒᵖ u v) := rfl
-
-section RightModuleLaws
-
-variable {A M : Type*} [Ring A] [AddCommGroup M] [Module Aᵐᵒᵖ M]
-
-/-- Right $\mathcal{A}$-multiplication distributes over addition in the module:
-$(u + v) c = u c + v c$. -/
-@[simp]
-theorem rightAct_add_left (u v : M) (c : A) :
-    rightAct (u + v) c = rightAct u c + rightAct v c := smul_add (MulOpposite.op c) u v
-/-- Right $\mathcal{A}$-multiplication distributes over addition in the algebra:
-$u (c + d) = u c + u d$. -/
-@[simp]
-theorem rightAct_add_right (u : M) (c d : A) :
-    rightAct u (c + d) = rightAct u c + rightAct u d := by
-  simp only [rightAct_def, MulOpposite.op_add, add_smul]
-/-- Right $\mathcal{A}$-multiplication is associative: $u (c d) = (u c) d$. -/
-@[simp]
-theorem rightAct_mul (u : M) (c d : A) : rightAct u (c * d) = rightAct (rightAct u c) d := by
-  simp only [rightAct_def, MulOpposite.op_mul, mul_smul]
-/-- Right multiplication by $1 \in \mathcal{A}$ is the identity: $u \cdot 1 = u$. -/
-@[simp]
-theorem rightAct_one (u : M) : rightAct u (1 : A) = u := by
-  simp only [rightAct_def, MulOpposite.op_one, one_smul]
-/-- Right multiplication of $0 \in \mathcal{M}$ is $0$: $0 \cdot c = 0$. -/
-@[simp]
-theorem rightAct_zero_left (c : A) : rightAct (0 : M) c = 0 := smul_zero (MulOpposite.op c)
-
-/-- Right multiplication by $0 \in \mathcal{A}$ is $0$: $u \cdot 0 = 0$. -/
-@[simp]
-theorem rightAct_zero_right (u : M) : rightAct u (0 : A) = 0 := by
-  simp only [rightAct_def, MulOpposite.op_zero, zero_smul]
-
-end RightModuleLaws
-
-section RightInnerLaws
-
-variable {A M : Type*} [CStarAlgebra A] [PartialOrder Aᵐᵒᵖ]
-  [NormedAddCommGroup M] [NormedSpace ℂ M] [Module Aᵐᵒᵖ M] [CStarModule Aᵐᵒᵖ M]
-/-- Right additivity of the $\mathcal{A}$-valued inner product:
-$\langle u, v + w \rangle_{\mathcal{M}} = \langle u, v \rangle_{\mathcal{M}} +
-\langle u, w \rangle_{\mathcal{M}}$. -/
-theorem rightInner_add_right (u v w : M) :
-    rightInner (A := A) u (v + w) = rightInner (A := A) u v + rightInner (A := A) u w := by
-  simp only [rightInner_def, CStarModule.inner_add_right, MulOpposite.unop_add]
-/-- Right $\mathcal{A}$-linearity of the $\mathcal{A}$-valued inner product:
-$\langle u, v c \rangle_{\mathcal{M}} = \langle u, v \rangle_{\mathcal{M}} c$. -/
-theorem rightInner_rightAct_right (u v : M) (c : A) :
-    rightInner u (rightAct v c) = rightInner u v * c := by
-  simp only [rightInner_def, rightAct_def, CStarModule.inner_op_smul_right,
-    MulOpposite.unop_mul, MulOpposite.unop_op]
-/-- Combined right $\mathcal{A}$-linearity:
-$\langle u, v c + w d \rangle_{\mathcal{M}} = \langle u, v \rangle_{\mathcal{M}} c +
-\langle u, w \rangle_{\mathcal{M}} d$. -/
-theorem rightInner_rightAct_add_right (u v w : M) (c d : A) :
-    rightInner u (rightAct v c + rightAct w d) = rightInner u v * c + rightInner u w * d := by
-  rw [rightInner_add_right, rightInner_rightAct_right, rightInner_rightAct_right]
-/-- Right $\mathbb{C}$-linearity of the $\mathcal{A}$-valued inner product:
-$\langle u, z \cdot v \rangle_{\mathcal{M}} = z \cdot \langle u, v \rangle_{\mathcal{M}}$. -/
-theorem rightInner_smul_right_complex (z : ℂ) (u v : M) :
-    rightInner (A := A) u (z • v) = z • rightInner (A := A) u v := by
-  simp only [rightInner_def, CStarModule.inner_smul_right_complex, MulOpposite.unop_smul]
-/-- Conjugate symmetry of the $\mathcal{A}$-valued inner product:
-$\langle v, u \rangle_{\mathcal{M}} = \langle u, v \rangle_{\mathcal{M}}^*$. -/
-theorem rightInner_symm (v u : M) : rightInner (A := A) v u = star (rightInner (A := A) u v) := by
-  rw [rightInner_def, rightInner_def, ← CStarModule.star_inner (A := Aᵐᵒᵖ), MulOpposite.unop_star]
-/-- Left additivity of the $\mathcal{A}$-valued inner product:
-$\langle u + v, w \rangle_{\mathcal{M}} = \langle u, w \rangle_{\mathcal{M}} +
-\langle v, w \rangle_{\mathcal{M}}$. -/
-theorem rightInner_add_left (u v w : M) :
-    rightInner (A := A) (u + v) w = rightInner (A := A) u w + rightInner (A := A) v w := by
-  simp only [rightInner_def, CStarModule.inner_add_left, MulOpposite.unop_add]
-/-- Left conjugate-$\mathcal{A}$-linearity of the $\mathcal{A}$-valued inner product:
-$\langle u c, v \rangle_{\mathcal{M}} = c^* \langle u, v \rangle_{\mathcal{M}}$. -/
-theorem rightInner_rightAct_left (u v : M) (c : A) :
-    rightInner (rightAct u c) v = star c * rightInner u v := by
-  simp only [rightInner_def, rightAct_def, CStarModule.inner_op_smul_left,
-    MulOpposite.unop_mul, MulOpposite.unop_star, MulOpposite.unop_op]
-/-- Left conjugate-$\mathbb{C}$-linearity of the $\mathcal{A}$-valued inner product:
-$\langle z \cdot u, v \rangle_{\mathcal{M}} =
-\overline{z} \cdot \langle u, v \rangle_{\mathcal{M}}$. -/
-theorem rightInner_smul_left_complex (z : ℂ) (u v : M) :
-    rightInner (A := A) (z • u) v = star z • rightInner (A := A) u v := by
-  simp only [rightInner_def, CStarModule.inner_smul_left_complex, MulOpposite.unop_smul]
-/-- Definiteness of the $\mathcal{A}$-valued inner product:
-$\langle u, u \rangle_{\mathcal{M}} = 0 \iff u = 0$. -/
-theorem rightInner_self_eq_zero_iff (u : M) : rightInner (A := A) u u = 0 ↔ u = 0 := by
-  rw [rightInner_def (A := A), MulOpposite.unop_eq_zero_iff, CStarModule.inner_self]
-/-- The $\mathcal{A}$-valued absolute value
-$|u|_{\mathcal{M}} = \langle u, u \rangle_{\mathcal{M}}^{1/2}$ defined via the continuous
-functional calculus on $\langle u, u \rangle_{\mathcal{M}} \ge_{\mathcal{A}} 0$. -/
-noncomputable def modAbs (u : M) : A :=
-  let _ := CStarAlgebra.spectralOrder A
-  have _ := CStarAlgebra.spectralOrderedRing A
-  CFC.sqrt (rightInner (A := A) u u)
-/-- The $\mathcal{A}$-valued absolute value $|u|_{\mathcal{M}}$ is positive in $\mathcal{A}$. -/
-theorem modAbs_isPositiveElem (u : M) : IsPositiveElem (modAbs (A := A) u) := by
-  let _ := CStarAlgebra.spectralOrder A
-  have _ := CStarAlgebra.spectralOrderedRing A
-  exact (isPositiveElem_iff_spectralNonneg _).mpr (CFC.sqrt_nonneg (rightInner (A := A) u u))
-/-- Uniqueness of the $\mathcal{A}$-valued absolute value: $|u|_{\mathcal{M}}$ is the unique
-positive element $d \in \mathcal{A}_+$ satisfying $d^2 = \langle u, u \rangle_{\mathcal{M}}$. -/
-theorem modAbs_unique {u : M} {d : A} (hd : IsPositiveElem d)
-    (hsq : d * d = rightInner (A := A) u u) :
-    d = modAbs (A := A) u := by
-  let _ := CStarAlgebra.spectralOrder A
-  have _ := CStarAlgebra.spectralOrderedRing A
-  have hd0 : (0 : A) ≤ d := (isPositiveElem_iff_spectralNonneg d).mp hd
-  exact (CFC.sqrt_unique hsq hd0).symm
-
-variable [StarOrderedRing Aᵐᵒᵖ]
-
-/-- Positivity of the self-inner product: $\langle u, u \rangle_{\mathcal{M}} \in \mathcal{A}_+$. -/
-theorem isPositiveElem_rightInner_self (u : M) :
-    IsPositiveElem (rightInner (A := A) u u) := by
-  have hnonneg : (0 : Aᵐᵒᵖ) ≤ inner Aᵐᵒᵖ u u := CStarModule.inner_self_nonneg
-  obtain ⟨d, hd⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hnonneg
-  refine (isPositiveElem_iff).mpr ⟨star (MulOpposite.unop d), ?_⟩
-  have hunop : rightInner (A := A) u u = MulOpposite.unop (star d * d) :=
-    congrArg MulOpposite.unop hd
-  rw [hunop, MulOpposite.unop_mul, MulOpposite.unop_star, star_star]
-/-- The square of the $\mathcal{A}$-valued absolute value equals the self-inner product:
-$|u|_{\mathcal{M}}^2 = \langle u, u \rangle_{\mathcal{M}}$. -/
-theorem modAbs_sq (u : M) :
-    modAbs (A := A) u * modAbs (A := A) u = rightInner (A := A) u u := by
-  let _ := CStarAlgebra.spectralOrder A
-  have _ := CStarAlgebra.spectralOrderedRing A
-  have hnonneg : (0 : A) ≤ rightInner (A := A) u u :=
-    (isPositiveElem_iff_spectralNonneg _).mp (isPositiveElem_rightInner_self u)
-  exact CFC.sqrt_mul_sqrt_self (rightInner (A := A) u u) hnonneg
-/-- The norm on $\mathcal{M}$ agrees with the $C^*$-norm of the $\mathcal{A}$-valued absolute
-value: $\|u\|_{\mathcal{M}} = \|\,|u|_{\mathcal{M}}\,\|_{\mathcal{A}}$. -/
-theorem norm_eq_norm_modAbs (u : M) : ‖u‖ = ‖modAbs (A := A) u‖ := by
-  have hsa : IsSelfAdjoint (modAbs (A := A) u) := (modAbs_isPositiveElem u).isSelfAdjoint
-  have h1 : star (modAbs (A := A) u) * modAbs (A := A) u = rightInner (A := A) u u := by
-    rw [hsa.star_eq, modAbs_sq]
-  have hsq : ‖u‖ * ‖u‖ = ‖modAbs (A := A) u‖ * ‖modAbs (A := A) u‖ := by
-    rw [← sq, CStarModule.norm_sq_eq Aᵐᵒᵖ, ← MulOpposite.norm_unop (inner Aᵐᵒᵖ u u),
-      ← rightInner_def, ← h1, CStarRing.norm_star_mul_self]
-  nlinarith [norm_nonneg u, norm_nonneg (modAbs (A := A) u)]
-/-- Cauchy–Schwarz inequality for right Hilbert $C^*$-modules:
-$\|\langle u, v \rangle_{\mathcal{M}}\|_{\mathcal{A}} \le
-\|u\|_{\mathcal{M}} \|v\|_{\mathcal{M}}$. -/
-theorem norm_rightInner_le (u v : M) : ‖rightInner (A := A) u v‖ ≤ ‖u‖ * ‖v‖ :=
-  (MulOpposite.norm_unop _).trans_le (CStarModule.norm_inner_le M)
-
-omit [StarOrderedRing Aᵐᵒᵖ] in
-/-- Submultiplicativity of the right $\mathcal{A}$-action with respect to norms:
-$\|u c\|_{\mathcal{M}} \le \|u\|_{\mathcal{M}} \|c\|_{\mathcal{A}}$. -/
-theorem norm_rightAct_le (u : M) (c : A) : ‖rightAct u c‖ ≤ ‖u‖ * ‖c‖ := by
-  have hsq : ‖rightAct u c‖ ^ 2 ≤ (‖u‖ * ‖c‖) ^ 2 := by
-    calc ‖rightAct u c‖ ^ 2
-        = ‖rightInner (A := A) (rightAct u c) (rightAct u c)‖ := by
-          rw [CStarModule.norm_sq_eq (x := rightAct u c) Aᵐᵒᵖ, rightInner_def (A := A),
-            MulOpposite.norm_unop]
-      _ = ‖star c * (rightInner (A := A) u u * c)‖ := by
-          rw [rightInner_rightAct_left, rightInner_rightAct_right]
-      _ ≤ ‖star c‖ * (‖rightInner (A := A) u u‖ * ‖c‖) :=
-          (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left (norm_mul_le _ _) (norm_nonneg _))
-      _ = (‖u‖ * ‖c‖) ^ 2 := by
-          rw [norm_star, rightInner_def (A := A), MulOpposite.norm_unop,
-            ← CStarModule.norm_sq_eq (x := u) Aᵐᵒᵖ]; ring
-  nlinarith [norm_nonneg (rightAct u c), mul_nonneg (norm_nonneg u) (norm_nonneg c)]
-
-end RightInnerLaws
-
-/-- A right $C^*$-module equipped with an $\mathcal{A}$-valued inner product is a **Hilbert
-$C^*$-module** when it is complete with respect to its induced uniformity. -/
-def IsHilbertCStarModule (M : Type*) [UniformSpace M] : Prop :=
-  CompleteSpace M
-/-- Characterization of `IsHilbertCStarModule` as completeness. -/
-@[simp]
-theorem isHilbertCStarModule_iff (M : Type*) [UniformSpace M] :
-    IsHilbertCStarModule M ↔ CompleteSpace M := Iff.rfl
-
-end RightHilbertCStarModule
 
 /-! ### $\mathcal{A}$-Valued Positive Definite Kernels -/
 
@@ -258,7 +61,7 @@ theorem isPositiveElem_sum {A ι : Type*} [CStarAlgebra A] (s : Finset ι) {f : 
   induction s using Finset.induction_on with
   | empty =>
     rw [Finset.sum_empty]
-    exact ⟨0, by simp⟩
+    exact isPositiveElem_iff.mpr ⟨0, by simp⟩
   | @insert a s ha ih =>
     rw [Finset.sum_insert ha]
     exact isPositiveElem_add (hf a (Finset.mem_insert_self a s))
@@ -371,13 +174,14 @@ theorem IsCStarPosDefKernel.map_algebraMap_complex {X A : Type*} [CStarAlgebra A
         have hsymm : star (k (x j) (x i)) = k (x i) (x j) := (hk.symm (x i) (x j)).symm
         rw [hsymm]
         ring
-      obtain ⟨d, hd⟩ := hk.sum_pos Finset.univ (fun i ↦ v.ofLp i) x
+      obtain ⟨d, hd⟩ := isPositiveElem_iff.mp (hk.sum_pos Finset.univ (fun i ↦ v.ofLp i) x)
       have hreal : @inner ℂ (EuclideanSpace ℂ (Fin n)) _ (T v) v =
           ((Complex.normSq d : ℝ) : ℂ) := by
         rw [hquad, hd, RCLike.star_def, mul_comm, Complex.mul_conj]
       rw [hreal]
       exact ⟨by simp, by simp [Complex.normSq_nonneg d]⟩
-    obtain ⟨S, hS⟩ := (continuousLinearMap_isPositiveElem_iff T).mpr hTpos
+    obtain ⟨S, hS⟩ :=
+      isPositiveElem_iff.mp ((continuousLinearMap_isPositiveElem_iff T).mpr hTpos)
     obtain ⟨B, hM⟩ : ∃ B : Matrix (Fin n) (Fin n) ℂ, M = star B * B := by
       refine ⟨eCLM.symm S, ?_⟩
       have h1 : eCLM.symm T = eCLM.symm (star S * S) := congrArg eCLM.symm hS
@@ -432,13 +236,46 @@ theorem IsCStarPosDefKernel.map_starAlgHom_of_surjective {X A₁ A₂ : Type*}
     IsCStarPosDefKernel (fun x y ↦ φ (k x y)) := by
   refine ⟨fun x y ↦ by dsimp only; rw [hk.symm x y, map_star], fun s c x ↦ ?_⟩
   choose b hb using fun i ↦ hsurj (c i)
-  obtain ⟨d, hd⟩ := hk.sum_pos s b x
-  refine ⟨φ d, ?_⟩
+  obtain ⟨d, hd⟩ := isPositiveElem_iff.mp (hk.sum_pos s b x)
+  refine isPositiveElem_iff.mpr ⟨φ d, ?_⟩
   have hsum :
       (∑ i ∈ s, ∑ j ∈ s, star (c i) * φ (k (x i) (x j)) * c j) =
         φ (∑ i ∈ s, ∑ j ∈ s, star (b i) * k (x i) (x j) * b j) := by
     simp [← hb, map_sum, map_mul, map_star]
   rw [hsum, hd, map_mul, map_star]
+
+/-- Pushing forward an $\mathcal{A}_1$-valued positive definite kernel along an arbitrary unital
+$*$-homomorphism $\varphi : \mathcal{A}_1 \to^\star \mathcal{A}_2$ yields an $\mathcal{A}_2$-valued
+positive definite kernel. -/
+theorem IsCStarPosDefKernel.map_starAlgHom {X A₁ A₂ : Type*}
+    [CStarAlgebra A₁] [CStarAlgebra A₂] {k : X → X → A₁}
+    (hk : IsCStarPosDefKernel k) (φ : A₁ →⋆ₐ[ℂ] A₂) :
+    IsCStarPosDefKernel (fun x y ↦ φ (k x y)) := by
+  rw [isCStarPosDefKernel_iff_fin]
+  refine ⟨fun x y ↦ by rw [hk.symm x y, map_star], fun n c x ↦ ?_⟩
+  let _ := CStarAlgebra.spectralOrder A₁
+  have _ := CStarAlgebra.spectralOrderedRing A₁
+  let _ := CStarAlgebra.spectralOrder A₂
+  have _ := CStarAlgebra.spectralOrderedRing A₂
+  let M : CStarMatrix (Fin n) (Fin n) A₁ := CStarMatrix.ofMatrix (fun i j ↦ k (x i) (x j))
+  have hM : 0 ≤ M := by
+    rw [CStarMatrix.nonneg_iff_forall_sum_nonneg]
+    intro b
+    exact (isPositiveElem_iff_spectralNonneg _).mp (hk.sum_pos Finset.univ b x)
+  obtain ⟨R, hR⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hM
+  let R₂ : CStarMatrix (Fin n) (Fin n) A₂ := R.map φ
+  let M₂ : CStarMatrix (Fin n) (Fin n) A₂ := M.map φ
+  have hM₂_eq : M₂ = star R₂ * R₂ := by
+    ext i j
+    have hij := congrArg (fun Z : CStarMatrix (Fin n) (Fin n) A₁ ↦ φ (Z i j)) hR
+    simpa [M₂, R₂, CStarMatrix.mul_apply, CStarMatrix.star_apply, map_sum, map_mul, map_star]
+      using hij
+  have hM₂ : 0 ≤ M₂ := by
+    rw [hM₂_eq]
+    exact CStarAlgebra.nonneg_iff_eq_star_mul_self.mpr ⟨R₂, rfl⟩
+  have hsum : 0 ≤ ∑ i : Fin n, ∑ j : Fin n, star (c i) * M₂ i j * c j :=
+    CStarMatrix.nonneg_iff_forall_sum_nonneg.mp hM₂ c
+  exact (isPositiveElem_iff_spectralNonneg _).mpr hsum
 
 end PosDefKernels
 
@@ -452,7 +289,8 @@ def featureMap {X A : Type*} (k : X → X → A) (x : X) : X → A :=
   fun y ↦ k y x
 /-- Evaluation of the feature map $\phi(x)$ at $y$: $\phi(x)(y) = k(y, x)$. -/
 @[simp]
-theorem featureMap_apply {X A : Type*} (k : X → X → A) (x y : X) : featureMap k x y = k y x := rfl
+theorem featureMap_apply {X A : Type*} (k : X → X → A) (x y : X) : featureMap k x y = k y x := by
+  unfold featureMap; rfl
 /-- Evaluation of a finitely supported formal right-$\mathcal{A}$-linear combination
 $\sum_{x} \phi(x) f(x)$ at $y \in \mathcal{X}$. -/
 def evalFinsupp {X A : Type*} [NonUnitalNonAssocSemiring A] (k : X → X → A)
@@ -500,6 +338,7 @@ structure PreRKHM {X A : Type*} [CStarAlgebra A] {k : X → X → A}
   /-- Underlying quotient class modulo kernel-evaluation nullity. -/
   toQuotient : (X →₀ A) ⧸ rkhmNullSubmodule k
 /-- Ring homomorphism embedding $\mathbb{C}$ into the center of $\mathcal{A}^{\mathrm{op}}$. -/
+@[expose]
 def opAlgebraMap (A : Type*) [CStarAlgebra A] : ℂ →+* Aᵐᵒᵖ where
   toFun z := MulOpposite.op (algebraMap ℂ A z)
   map_one' := by simp
@@ -517,6 +356,7 @@ section Algebraic
 variable {X A : Type*} [CStarAlgebra A] {k : X → X → A} {hk : IsCStarPosDefKernel k}
 
 /-- Equivalence between `PreRKHM hk` and the quotient module `(X →₀ A) ⧸ rkhmNullSubmodule k`. -/
+@[expose]
 noncomputable def quotEquiv : PreRKHM hk ≃ ((X →₀ A) ⧸ rkhmNullSubmodule k) where
   toFun := PreRKHM.toQuotient
   invFun := PreRKHM.ofQuot
@@ -535,7 +375,9 @@ noncomputable abbrev quotModuleOpposite : Module Aᵐᵒᵖ (PreRKHM hk) where
   toSMul := instSMulOpposite
   one_smul u := by cases u; exact congrArg PreRKHM.ofQuot (one_smul _ _)
   mul_smul c d u := by cases u; exact congrArg PreRKHM.ofQuot (mul_smul _ _ _)
-  smul_zero _ := congrArg PreRKHM.ofQuot (smul_zero _)
+  smul_zero _ := by
+    unfold quotAddCommGroup quotEquiv
+    exact congrArg PreRKHM.ofQuot (smul_zero _)
   smul_add c u v := by cases u; cases v; exact congrArg PreRKHM.ofQuot (smul_add _ _ _)
   add_smul c d u := by cases u; exact congrArg PreRKHM.ofQuot (add_smul _ _ _)
   zero_smul u := by cases u; exact congrArg PreRKHM.ofQuot (zero_smul _ _)
@@ -557,7 +399,8 @@ theorem induction_on {motive : PreRKHM hk → Prop} (u : PreRKHM hk)
   exact Quotient.inductionOn' q h
 /-- Compatibility of `PreRKHM.mk` with scalar multiplication by $\mathcal{A}^{\mathrm{op}}$. -/
 @[simp]
-theorem mk_op_smul (c : Aᵐᵒᵖ) (f : X →₀ A) : (mk (c • f) : PreRKHM hk) = c • mk f := rfl
+theorem mk_op_smul (c : Aᵐᵒᵖ) (f : X →₀ A) : (mk (c • f) : PreRKHM hk) = c • mk f := by
+  unfold mk; rfl
 /-- Function realization $u : \mathcal{X} \to \mathcal{A}$ of $u \in \mathcal{M}_{k,0}$. -/
 noncomputable def toFun (u : PreRKHM hk) : X → A :=
   Quotient.liftOn' u.toQuotient (evalFinsupp k) fun f g hrel ↦ by
@@ -570,7 +413,8 @@ noncomputable def toFun (u : PreRKHM hk) : X → A :=
     rwa [h0, add_zero] at hsum
 /-- Evaluation of `PreRKHM.mk f` as a function $\mathcal{X} \to \mathcal{A}$. -/
 @[simp]
-theorem toFun_mk (f : X →₀ A) (y : X) : (mk f : PreRKHM hk).toFun y = evalFinsupp k f y := rfl
+theorem toFun_mk (f : X →₀ A) (y : X) : (mk f : PreRKHM hk).toFun y = evalFinsupp k f y := by
+  unfold toFun mk; rfl
 /-- Injectivity of `PreRKHM.toFun`. -/
 theorem toFun_injective : Function.Injective (toFun (hk := hk)) := by
   intro u v huv
@@ -670,7 +514,8 @@ noncomputable def preRKHMInner {hk : IsCStarPosDefKernel k} (u v : PreRKHM hk) :
 /-- Evaluation of `preRKHMInner` on quotient representatives. -/
 @[simp]
 theorem preRKHMInner_mk {hk : IsCStarPosDefKernel k} (f g : X →₀ A) :
-    preRKHMInner (PreRKHM.mk f : PreRKHM hk) (PreRKHM.mk g) = finsuppInner k f g := rfl
+    preRKHMInner (PreRKHM.mk f : PreRKHM hk) (PreRKHM.mk g) = finsuppInner k f g := by
+  unfold preRKHMInner PreRKHM.mk; rfl
 /-- Reproducing property on `PreRKHM hk`: $\langle \phi(x), v \rangle = v(x)$. -/
 theorem preRKHMInner_preFeature_left (hk : IsCStarPosDefKernel k) (x : X) (v : PreRKHM hk) :
     preRKHMInner (preFeature hk x) v = v.toFun x := by
@@ -688,7 +533,9 @@ theorem preRKHMInner_rightAct_right {hk : IsCStarPosDefKernel k} (u v : PreRKHM 
     preRKHMInner u (rightAct v c) = preRKHMInner u v * c := by
   induction u using PreRKHM.induction_on with
   | h f => induction v using PreRKHM.induction_on with
-    | h g => exact finsuppInner_op_smul_right f g (MulOpposite.op c)
+    | h g =>
+      rw [rightAct_def, ← PreRKHM.mk_op_smul, preRKHMInner_mk, preRKHMInner_mk,
+        finsuppInner_op_smul_right, MulOpposite.unop_op]
 /-- Conjugate symmetry of `preRKHMInner`. -/
 theorem preRKHMInner_symm {hk : IsCStarPosDefKernel k} (v u : PreRKHM hk) :
     preRKHMInner v u = star (preRKHMInner u v) := by
@@ -726,7 +573,8 @@ noncomputable instance PreRKHM.instInnerOpposite : Inner Aᵐᵒᵖ (PreRKHM hk)
 /-- Agreement of `rightInner` on `PreRKHM hk` with `preRKHMInner`. -/
 @[simp]
 theorem PreRKHM.rightInner_eq_preRKHMInner (u v : PreRKHM hk) :
-    rightInner (A := A) u v = preRKHMInner u v := rfl
+    rightInner (A := A) u v = preRKHMInner u v := by
+  rw [rightInner_def]; rfl
 /-- Norm structure on `PreRKHM hk` induced by `‖u‖ = √‖preRKHMInner u u‖`. -/
 noncomputable abbrev PreRKHM.quotNorm : Norm (PreRKHM hk) where
   norm u := √‖preRKHMInner u u‖
@@ -756,11 +604,12 @@ noncomputable abbrev PreRKHM.quotCStarModule [PartialOrder Aᵐᵒᵖ] [StarOrde
       | h g₁ =>
         induction w using PreRKHM.induction_on with
         | h g₂ =>
+          unfold PreRKHM.mk PreRKHM.quotAddCommGroup PreRKHM.quotEquiv
           change MulOpposite.op (finsuppInner k f (g₁ + g₂)) =
             MulOpposite.op (finsuppInner k f g₁) + MulOpposite.op (finsuppInner k f g₂)
           rw [finsuppInner_add_right, MulOpposite.op_add]
   inner_self_nonneg {u} := by
-    obtain ⟨d, hd⟩ := isPositiveElem_preRKHMInner_self u
+    obtain ⟨d, hd⟩ := isPositiveElem_iff.mp (isPositiveElem_preRKHMInner_self u)
     refine CStarAlgebra.nonneg_iff_eq_star_mul_self.mpr ⟨star (MulOpposite.op d), ?_⟩
     change MulOpposite.op (preRKHMInner u u) =
       star (star (MulOpposite.op d)) * star (MulOpposite.op d)
@@ -770,7 +619,9 @@ noncomputable abbrev PreRKHM.quotCStarModule [PartialOrder Aᵐᵒᵖ] [StarOrde
     rw [MulOpposite.op_eq_zero_iff]
     refine ⟨fun h0 ↦ ?_, fun h0 ↦ ?_⟩
     · apply PreRKHM.ext; intro x
-      have hzero_fun : (0 : PreRKHM hk).toFun x = 0 := evalFinsupp_zero k x
+      have hzero_fun : (0 : PreRKHM hk).toFun x = 0 := by
+        unfold PreRKHM.toFun PreRKHM.quotAddCommGroup PreRKHM.quotEquiv
+        exact evalFinsupp_zero k x
       rw [hzero_fun, ← preRKHMInner_preFeature_left hk x u]
       set a : A := preRKHMInner (preFeature hk x) u
       have hquad : ∀ c : A, IsPositiveElem (k x x - a * c - star c * star a) := fun c ↦ by
@@ -780,6 +631,7 @@ noncomputable abbrev PreRKHM.quotCStarModule [PartialOrder Aᵐᵒᵖ] [StarOrde
           have hexp : preRKHMInner (preFeature hk x - rightAct (PreRKHM.mk g) c)
               (preFeature hk x - rightAct (PreRKHM.mk g) c) =
                 k x x - a * c - star c * star a := by
+            unfold preFeature PreRKHM.mk PreRKHM.quotAddCommGroup PreRKHM.quotEquiv preRKHMInner
             change finsuppInner k (Finsupp.single x 1 - MulOpposite.op c • g)
               (Finsupp.single x 1 - MulOpposite.op c • g) = k x x - a * c - star c * star a
             simp only [sub_eq_add_neg, finsuppInner_add_left hk, finsuppInner_add_right,
@@ -787,7 +639,9 @@ noncomputable abbrev PreRKHM.quotCStarModule [PartialOrder Aᵐᵒᵖ] [StarOrde
             have h11 : finsuppInner k (Finsupp.single x 1) (Finsupp.single x 1) = k x x :=
               preRKHMInner_preFeature_preFeature hk x x
             have h12 : finsuppInner k (Finsupp.single x 1) (MulOpposite.op c • g) = a * c := by
-              rw [finsuppInner_op_smul_right, MulOpposite.unop_op]; rfl
+              rw [finsuppInner_op_smul_right, MulOpposite.unop_op]
+              change preRKHMInner (preFeature hk x) (PreRKHM.mk g) * c = a * c
+              rfl
             have h21 : finsuppInner k (MulOpposite.op c • g) (Finsupp.single x 1) =
                 star c * star a := by
               change preRKHMInner (rightAct (PreRKHM.mk g) c) (preFeature hk x) =
@@ -817,7 +671,8 @@ noncomputable abbrev PreRKHM.quotCStarModule [PartialOrder Aᵐᵒᵖ] [StarOrde
           rwa [heq] at hp
         have hle : (2 * t) • (a * star a) ≤ k x x := sub_nonneg.mp hspec
         have hnn : (0 : A) ≤ (2 * t) • (a * star a) :=
-          smul_nonneg (by linarith) ((isPositiveElem_iff_spectralNonneg _).mp ⟨star a, by simp⟩)
+          smul_nonneg (by linarith)
+            ((isPositiveElem_iff_spectralNonneg _).mp (isPositiveElem_iff.mpr ⟨star a, by simp⟩))
         have hnorm_le : ‖(2 * t) • (a * star a)‖ ≤ ‖k x x‖ :=
           CStarAlgebra.norm_le_norm_of_le_of_nonneg hle hnn
         rw [norm_smul, Real.norm_of_nonneg (by linarith)] at hnorm_le
@@ -827,6 +682,7 @@ noncomputable abbrev PreRKHM.quotCStarModule [PartialOrder Aᵐᵒᵖ] [StarOrde
       have ha_sq : ‖a‖ * ‖a‖ = 0 := by rw [← CStarRing.norm_self_mul_star, hnorm_zero]
       exact norm_eq_zero.mp (mul_self_eq_zero.mp ha_sq)
     · subst h0
+      unfold PreRKHM.quotAddCommGroup PreRKHM.quotEquiv preRKHMInner
       change finsuppInner k 0 0 = 0
       simp only [finsuppInner, Finsupp.sum_zero_index]
   inner_op_smul_right {c u v} := by
@@ -863,7 +719,7 @@ noncomputable instance PreRKHM.instCStarModule [PartialOrder Aᵐᵒᵖ] [StarOr
 end PreRKHMInstances
 
 /-- Definition of the Hilbert $C^*$-module norm on `PreRKHM hk`. -/
-theorem PreRKHM.norm_def (u : PreRKHM hk) : ‖u‖ = √‖preRKHMInner u u‖ := rfl
+theorem PreRKHM.norm_def (u : PreRKHM hk) : ‖u‖ = √‖preRKHMInner u u‖ := by rfl
 instance PreRKHM.instIsScalarTower : IsScalarTower ℂ Aᵐᵒᵖ (PreRKHM hk) where
   smul_assoc z c u := by
     have hz : z • c = MulOpposite.op (algebraMap ℂ A z) * c := by
@@ -886,13 +742,17 @@ theorem PreRKHM.complex_smul_eq_rightAct (z : ℂ) (u : PreRKHM hk) :
 /-- Additivity of `PreRKHM.mk`. -/
 @[simp]
 theorem PreRKHM.mk_add (f g : X →₀ A) :
-    (PreRKHM.mk (f + g) : PreRKHM hk) = PreRKHM.mk f + PreRKHM.mk g := rfl
+    (PreRKHM.mk (f + g) : PreRKHM hk) = PreRKHM.mk f + PreRKHM.mk g := by
+  unfold PreRKHM.mk; rfl
 /-- `PreRKHM.mk 0 = 0`. -/
 @[simp]
-theorem PreRKHM.mk_zero : (PreRKHM.mk 0 : PreRKHM hk) = 0 := rfl
+theorem PreRKHM.mk_zero : (PreRKHM.mk 0 : PreRKHM hk) = 0 := by
+  unfold PreRKHM.mk; rfl
 /-- Function realization of `0 : PreRKHM hk`. -/
 @[simp]
-theorem PreRKHM.toFun_zero (y : X) : (0 : PreRKHM hk).toFun y = 0 := evalFinsupp_zero k y
+theorem PreRKHM.toFun_zero (y : X) : (0 : PreRKHM hk).toFun y = 0 := by
+  rw [show (0 : PreRKHM hk) = PreRKHM.mk 0 from PreRKHM.mk_zero.symm, PreRKHM.toFun_mk,
+    evalFinsupp_zero]
 
 /-- Pointwise additivity of `PreRKHM.toFun`. -/
 @[simp]
@@ -900,7 +760,8 @@ theorem PreRKHM.toFun_add (u v : PreRKHM hk) (y : X) : (u + v).toFun y = u.toFun
   induction u using PreRKHM.induction_on with
   | h f =>
     induction v using PreRKHM.induction_on with
-    | h g => exact evalFinsupp_add k f g y
+    | h g => rw [← PreRKHM.mk_add, PreRKHM.toFun_mk, PreRKHM.toFun_mk, PreRKHM.toFun_mk,
+      evalFinsupp_add]
 /-- Pointwise $\mathbb{C}$-linearity of `PreRKHM.toFun`. -/
 @[simp]
 theorem PreRKHM.toFun_smul (z : ℂ) (u : PreRKHM hk) (y : X) : (z • u).toFun y = z • u.toFun y := by
@@ -974,7 +835,8 @@ noncomputable def preRKHMEvalCLM (hk : IsCStarPosDefKernel k) (x : X) : PreRKHM 
 /-- Evaluation of `preRKHMEvalCLM` on `u : PreRKHM hk`. -/
 @[simp]
 theorem preRKHMEvalCLM_apply (hk : IsCStarPosDefKernel k) (x : X) (u : PreRKHM hk) :
-    preRKHMEvalCLM hk x u = u.toFun x := rfl
+    preRKHMEvalCLM hk x u = u.toFun x := by
+  cases u; unfold preRKHMEvalCLM; rfl
 
 end PreRKHMNormed
 
@@ -998,7 +860,8 @@ noncomputable def ofPre : PreRKHM hk →ₗᵢ[ℂ] RKHMModule hk := UniformSpac
 
 /-- Coercion from `PreRKHM hk` to `RKHMModule hk` agrees with `RKHMModule.ofPre`. -/
 @[simp]
-theorem ofPre_eq_coe (u : PreRKHM hk) : ofPre u = (u : RKHMModule hk) := rfl
+theorem ofPre_eq_coe (u : PreRKHM hk) : ofPre u = (u : RKHMModule hk) := by
+  cases u; unfold ofPre; rfl
 /-- `RKHMModule.ofPre` preserves norms. -/
 theorem norm_ofPre (u : PreRKHM hk) : ‖ofPre u‖ = ‖u‖ := UniformSpace.Completion.norm_coe u
 
@@ -1043,7 +906,7 @@ theorem norm_innerLeftAux_le (u : PreRKHM hk) (v : RKHMModule hk) :
       (continuous_const.mul (continuous_norm : Continuous (fun z : RKHMModule hk ↦ ‖z‖)))
   | ih v =>
     rw [innerLeftAux_coe, UniformSpace.Completion.norm_coe]
-    exact CStarModule.norm_inner_le (PreRKHM hk)
+    exact CStarModule.norm_inner_le (PreRKHM hk) (x := u) (y := v)
 /-- Auxiliary continuous conjugate-linear map `PreRKHM hk →L⋆[ℂ] (RKHMModule hk →L[ℂ] Aᵐᵒᵖ)`. -/
 noncomputable def innerSLPre : PreRKHM hk →L⋆[ℂ] (RKHMModule hk →L[ℂ] Aᵐᵒᵖ) :=
   LinearMap.mkContinuous
@@ -1102,7 +965,8 @@ theorem norm_eq_sqrt_innerSL_self (z : RKHMModule hk) : ‖z‖ = √‖innerSL 
   | ih w =>
     change ‖(w : RKHMModule hk)‖ = √‖inner Aᵐᵒᵖ (w : RKHMModule hk) (w : RKHMModule hk)‖
     rw [UniformSpace.Completion.norm_coe, inner_coe]
-    rfl
+    rw [PreRKHM.norm_def, ← PreRKHM.rightInner_eq_preRKHMInner, rightInner_def,
+      MulOpposite.norm_unop]
 noncomputable instance instCStarModule [PartialOrder Aᵐᵒᵖ] [StarOrderedRing Aᵐᵒᵖ] :
     CStarModule Aᵐᵒᵖ (RKHMModule hk) where
   toInner := instInnerOpposite
@@ -1249,9 +1113,8 @@ variable {X A₁ A₂ : Type*} [CStarAlgebra A₁] [CStarAlgebra A₂]
 $\mathcal{M}_{k,0}(\mathcal{A}_1) \to \mathcal{M}_{\varphi \circ k, 0}(\mathcal{A}_2)$
 induced by a unital $*$-homomorphism $\varphi : \mathcal{A}_1 \to^\star \mathcal{A}_2$. -/
 noncomputable def preRKHMMapStarAlgHom (φ : A₁ →⋆ₐ[ℂ] A₂) {k : X → X → A₁}
-    (hk₁ : IsCStarPosDefKernel k)
-    (hk₂ : IsCStarPosDefKernel (fun x y ↦ φ (k x y))) :
-    PreRKHM hk₁ → PreRKHM hk₂ :=
+    (hk₁ : IsCStarPosDefKernel k) :
+    PreRKHM hk₁ → PreRKHM (hk₁.map_starAlgHom φ) :=
   fun u ↦ Quotient.liftOn' u.toQuotient
     (fun f : X →₀ A₁ ↦ PreRKHM.mk (f.mapRange φ (map_zero φ)))
     fun f g hrel ↦ by
@@ -1283,23 +1146,21 @@ noncomputable def preRKHMMapStarAlgHom (φ : A₁ →⋆ₐ[ℂ] A₂) {k : X �
 /-- Action of `preRKHMMapStarAlgHom` on quotient representatives. -/
 @[simp]
 theorem preRKHMMapStarAlgHom_mk (φ : A₁ →⋆ₐ[ℂ] A₂) {k : X → X → A₁}
-    (hk₁ : IsCStarPosDefKernel k) (hk₂ : IsCStarPosDefKernel (fun x y ↦ φ (k x y)))
-    (f : X →₀ A₁) :
-    preRKHMMapStarAlgHom φ hk₁ hk₂ (PreRKHM.mk f) = PreRKHM.mk (f.mapRange φ (map_zero φ)) := rfl
+    (hk₁ : IsCStarPosDefKernel k) (f : X →₀ A₁) :
+    preRKHMMapStarAlgHom φ hk₁ (PreRKHM.mk f) = PreRKHM.mk (f.mapRange φ (map_zero φ)) := by
+  unfold preRKHMMapStarAlgHom PreRKHM.mk; rfl
 /-- `preRKHMMapStarAlgHom` maps $\phi_1(x)$ to $\phi_2(x)$. -/
 @[simp]
 theorem preRKHMMapStarAlgHom_preFeature (φ : A₁ →⋆ₐ[ℂ] A₂) {k : X → X → A₁}
-    (hk₁ : IsCStarPosDefKernel k) (hk₂ : IsCStarPosDefKernel (fun x y ↦ φ (k x y)))
-    (x : X) :
-    preRKHMMapStarAlgHom φ hk₁ hk₂ (preFeature hk₁ x) = preFeature hk₂ x := by
+    (hk₁ : IsCStarPosDefKernel k) (x : X) :
+    preRKHMMapStarAlgHom φ hk₁ (preFeature hk₁ x) = preFeature (hk₁.map_starAlgHom φ) x := by
   simp [preFeature]
 /-- `preRKHMMapStarAlgHom` intertwines the right module actions via $\varphi$. -/
 @[simp]
 theorem preRKHMMapStarAlgHom_rightAct (φ : A₁ →⋆ₐ[ℂ] A₂) {k : X → X → A₁}
-    (hk₁ : IsCStarPosDefKernel k) (hk₂ : IsCStarPosDefKernel (fun x y ↦ φ (k x y)))
-    (u : PreRKHM hk₁) (c : A₁) :
-    preRKHMMapStarAlgHom φ hk₁ hk₂ (rightAct u c) =
-      rightAct (preRKHMMapStarAlgHom φ hk₁ hk₂ u) (φ c) := by
+    (hk₁ : IsCStarPosDefKernel k) (u : PreRKHM hk₁) (c : A₁) :
+    preRKHMMapStarAlgHom φ hk₁ (rightAct u c) =
+      rightAct (preRKHMMapStarAlgHom φ hk₁ u) (φ c) := by
   have hmap : ∀ (h : X →₀ A₁) (y : X),
       evalFinsupp (fun x z ↦ φ (k x z)) (h.mapRange φ (map_zero φ)) y =
         φ (evalFinsupp k h y) := fun h y ↦ by
@@ -1318,9 +1179,8 @@ products via $\varphi$:
 $\langle \Phi(u), \Phi(v) \rangle_{\mathcal{M}_{k,2}} =
 \varphi(\langle u, v \rangle_{\mathcal{M}_{k,1}})$. -/
 theorem preRKHMInner_map_starAlgHom (φ : A₁ →⋆ₐ[ℂ] A₂) {k : X → X → A₁}
-    (hk₁ : IsCStarPosDefKernel k) (hk₂ : IsCStarPosDefKernel (fun x y ↦ φ (k x y)))
-    (u v : PreRKHM hk₁) :
-    preRKHMInner (preRKHMMapStarAlgHom φ hk₁ hk₂ u) (preRKHMMapStarAlgHom φ hk₁ hk₂ v) =
+    (hk₁ : IsCStarPosDefKernel k) (u v : PreRKHM hk₁) :
+    preRKHMInner (preRKHMMapStarAlgHom φ hk₁ u) (preRKHMMapStarAlgHom φ hk₁ v) =
       φ (preRKHMInner u v) := by
   induction u using PreRKHM.induction_on with
   | h f =>
@@ -1340,108 +1200,165 @@ theorem preRKHMInner_map_starAlgHom (φ : A₁ →⋆ₐ[ℂ] A₂) {k : X → X
       simp only [Finsupp.sum]
       rw [map_sum]
       exact Finset.sum_congr rfl fun x _ ↦ hinner x
+/-- Contractive continuous $\mathbb{C}$-linear map from `PreRKHM hk₁` to
+`PreRKHM (hk₁.map_starAlgHom φ)` induced by an arbitrary unital $*$-homomorphism
+$\varphi : \mathcal{A}_1 \to^\star \mathcal{A}_2$. -/
+noncomputable def preRKHMMapStarAlgHomCLM (φ : A₁ →⋆ₐ[ℂ] A₂) {k : X → X → A₁}
+    (hk₁ : IsCStarPosDefKernel k) :
+    PreRKHM hk₁ →L[ℂ] PreRKHM (hk₁.map_starAlgHom φ) :=
+  LinearMap.mkContinuous
+    { toFun := preRKHMMapStarAlgHom φ hk₁
+      map_add' := fun u v ↦ by
+        induction u using PreRKHM.induction_on with
+        | h f =>
+          induction v using PreRKHM.induction_on with
+          | h g =>
+            have hfg : (f + g).mapRange φ (map_zero φ) =
+                f.mapRange φ (map_zero φ) + g.mapRange φ (map_zero φ) := by
+              ext x; simp
+            rw [← PreRKHM.mk_add, preRKHMMapStarAlgHom_mk, hfg, PreRKHM.mk_add,
+              preRKHMMapStarAlgHom_mk, preRKHMMapStarAlgHom_mk]
+      map_smul' := fun z u ↦ by
+        rw [PreRKHM.complex_smul_eq_rightAct, preRKHMMapStarAlgHom_rightAct,
+          AlgHomClass.commutes φ z, ← PreRKHM.complex_smul_eq_rightAct]
+        rfl }
+    1 fun u ↦ by
+      rw [one_mul]
+      change ‖preRKHMMapStarAlgHom φ hk₁ u‖ ≤ ‖u‖
+      rw [PreRKHM.norm_def, PreRKHM.norm_def, preRKHMInner_map_starAlgHom φ hk₁ u u]
+      exact Real.sqrt_le_sqrt (NonUnitalStarAlgHom.norm_apply_le φ (preRKHMInner u u))
+/-- Continuous contractive map between completed RKHMs induced by an arbitrary unital
+$*$-homomorphism $\varphi : \mathcal{A}_1 \to^\star \mathcal{A}_2$. -/
+noncomputable def rkhmMapStarAlgHom (φ : A₁ →⋆ₐ[ℂ] A₂) {k : X → X → A₁}
+    (hk₁ : IsCStarPosDefKernel k) :
+    RKHMModule hk₁ →L[ℂ] RKHMModule (hk₁.map_starAlgHom φ) :=
+  (preRKHMMapStarAlgHomCLM φ hk₁).completion
+/-- Compatibility of `rkhmMapStarAlgHom` with `RKHMModule.ofPre`. -/
+theorem rkhmMapStarAlgHom_ofPre (φ : A₁ →⋆ₐ[ℂ] A₂) {k : X → X → A₁}
+    (hk₁ : IsCStarPosDefKernel k) (u : PreRKHM hk₁) :
+    rkhmMapStarAlgHom φ hk₁ (RKHMModule.ofPre u) =
+      RKHMModule.ofPre (preRKHMMapStarAlgHom φ hk₁ u) :=
+  ContinuousLinearMap.completion_apply_coe _ u
+/-- `rkhmMapStarAlgHom` maps $\phi_1(x)$ to $\phi_2(x)$. -/
+@[simp]
+theorem rkhmMapStarAlgHom_rkhmFeature (φ : A₁ →⋆ₐ[ℂ] A₂) {k : X → X → A₁}
+    (hk₁ : IsCStarPosDefKernel k) (x : X) :
+    rkhmMapStarAlgHom φ hk₁ (rkhmFeature hk₁ x) =
+      rkhmFeature (hk₁.map_starAlgHom φ) x := by
+  change rkhmMapStarAlgHom φ hk₁ (RKHMModule.ofPre (preFeature hk₁ x)) =
+    RKHMModule.ofPre (preFeature (hk₁.map_starAlgHom φ) x)
+  rw [rkhmMapStarAlgHom_ofPre]
+  exact congrArg RKHMModule.ofPre (preRKHMMapStarAlgHom_preFeature φ hk₁ x)
+/-- `rkhmMapStarAlgHom` intertwines the right module actions via $\varphi$:
+$\Phi(v c) = \Phi(v) \varphi(c)$. -/
+@[simp]
+theorem rkhmMapStarAlgHom_rightAct (φ : A₁ →⋆ₐ[ℂ] A₂) {k : X → X → A₁}
+    (hk₁ : IsCStarPosDefKernel k) (v : RKHMModule hk₁) (c : A₁) :
+    rkhmMapStarAlgHom φ hk₁ (rightAct v c) =
+      rightAct (rkhmMapStarAlgHom φ hk₁ v) (φ c) := by
+  induction v using UniformSpace.Completion.induction_on with
+  | hp =>
+    exact isClosed_eq
+      ((rkhmMapStarAlgHom φ hk₁).continuous.comp (continuous_const_smul (MulOpposite.op c)))
+      ((continuous_const_smul (MulOpposite.op (φ c))).comp
+        (rkhmMapStarAlgHom φ hk₁).continuous)
+  | ih u =>
+    rw [← RKHMModule.ofPre_eq_coe, ← RKHMModule.ofPre_rightAct, rkhmMapStarAlgHom_ofPre,
+      rkhmMapStarAlgHom_ofPre, preRKHMMapStarAlgHom_rightAct]
+    exact RKHMModule.ofPre_rightAct _ _
+/-- `rkhmMapStarAlgHom` intertwines inner products via $\varphi$:
+$\langle \Phi(u), \Phi(v) \rangle_{\mathcal{M}_{k,2}} =
+\varphi(\langle u, v \rangle_{\mathcal{M}_{k,1}})$. -/
+@[simp]
+theorem rightInner_rkhmMapStarAlgHom (φ : A₁ →⋆ₐ[ℂ] A₂) {k : X → X → A₁}
+    (hk₁ : IsCStarPosDefKernel k) (u v : RKHMModule hk₁) :
+    rightInner (A := A₂) (rkhmMapStarAlgHom φ hk₁ u) (rkhmMapStarAlgHom φ hk₁ v) =
+      φ (rightInner (A := A₁) u v) := by
+  induction u, v using UniformSpace.Completion.induction_on₂ with
+  | hp =>
+    have hφ_cont : Continuous φ :=
+      (LinearMap.mkContinuous φ.toLinearMap 1 fun a ↦ by
+        simpa using NonUnitalStarAlgHom.norm_apply_le φ a).continuous
+    exact isClosed_eq
+      (MulOpposite.continuous_unop.comp (RKHMModule.continuous_inner.comp
+        (((rkhmMapStarAlgHom φ hk₁).continuous.comp continuous_fst).prodMk
+          ((rkhmMapStarAlgHom φ hk₁).continuous.comp continuous_snd))))
+      (hφ_cont.comp
+        (MulOpposite.continuous_unop.comp (RKHMModule.continuous_inner (A := A₁))))
+  | ih u v =>
+    rw [← RKHMModule.ofPre_eq_coe, ← RKHMModule.ofPre_eq_coe, rkhmMapStarAlgHom_ofPre,
+      rkhmMapStarAlgHom_ofPre, RKHMModule.rightInner_ofPre, RKHMModule.rightInner_ofPre]
+    exact preRKHMInner_map_starAlgHom φ hk₁ u v
 /-- When $\mathcal{S} \subseteq \mathcal{A}_2$ is a closed $*$-subalgebra and $k$ is an
-$\mathcal{S}$-valued positive definite kernel that remains positive definite over $\mathcal{A}_2$,
-the pre-RKHM over $\mathcal{S}$ embeds isometrically into the pre-RKHM over $\mathcal{A}_2$. -/
+$\mathcal{S}$-valued positive definite kernel, $k$ pushes forward automatically to an
+$\mathcal{A}_2$-valued positive definite kernel and the pre-RKHM over $\mathcal{S}$ embeds
+isometrically into the pre-RKHM over $\mathcal{A}_2$. -/
 noncomputable def preRKHMMapSubalgebra (S : StarSubalgebra ℂ A₂) [IsClosed (S : Set A₂)]
-    {k : X → X → S} (hk₁ : IsCStarPosDefKernel k)
-    (hk₂ : IsCStarPosDefKernel (fun x y ↦ (k x y : A₂))) :
-    PreRKHM hk₁ →ₗᵢ[ℂ] PreRKHM hk₂ where
-  toFun := preRKHMMapStarAlgHom S.subtype hk₁ hk₂
-  map_add' u v := by
-    induction u using PreRKHM.induction_on with
-    | h f =>
-      induction v using PreRKHM.induction_on with
-      | h g =>
-        have hfg : (f + g).mapRange S.subtype (map_zero S.subtype) =
-            f.mapRange S.subtype (map_zero S.subtype) +
-              g.mapRange S.subtype (map_zero S.subtype) := by
-          ext x; simp
-        change PreRKHM.mk ((f + g).mapRange S.subtype (map_zero S.subtype)) =
-          PreRKHM.mk (f.mapRange S.subtype (map_zero S.subtype)) +
-            PreRKHM.mk (g.mapRange S.subtype (map_zero S.subtype))
-        rw [hfg]
-        rfl
-  map_smul' z u := by
-    have hk₂' : IsCStarPosDefKernel (fun x y ↦ S.subtype (k x y)) := hk₂
-    have hact : preRKHMMapStarAlgHom S.subtype hk₁ hk₂' (rightAct u (algebraMap ℂ S z)) =
-        rightAct (preRKHMMapStarAlgHom S.subtype hk₁ hk₂' u) (S.subtype (algebraMap ℂ S z)) :=
-      preRKHMMapStarAlgHom_rightAct S.subtype hk₁ hk₂' u (algebraMap ℂ S z)
-    exact hact
+    {k : X → X → S} (hk₁ : IsCStarPosDefKernel k) :
+    PreRKHM hk₁ →ₗᵢ[ℂ] PreRKHM (hk₁.map_starAlgHom S.subtype) where
+  toFun := preRKHMMapStarAlgHom S.subtype hk₁
+  map_add' u v := (preRKHMMapStarAlgHomCLM S.subtype hk₁).map_add u v
+  map_smul' z u := (preRKHMMapStarAlgHomCLM S.subtype hk₁).map_smul z u
   norm_map' u := by
-    have hinner : preRKHMInner (preRKHMMapStarAlgHom S.subtype hk₁ hk₂ u)
-        (preRKHMMapStarAlgHom S.subtype hk₁ hk₂ u) =
-        S.subtype (preRKHMInner u u) :=
-      preRKHMInner_map_starAlgHom S.subtype hk₁ hk₂ u u
-    change √‖preRKHMInner (preRKHMMapStarAlgHom S.subtype hk₁ hk₂ u)
-      (preRKHMMapStarAlgHom S.subtype hk₁ hk₂ u)‖ = √‖preRKHMInner u u‖
-    rw [hinner]
+    change ‖preRKHMMapStarAlgHom S.subtype hk₁ u‖ = ‖u‖
+    rw [PreRKHM.norm_def, PreRKHM.norm_def, preRKHMInner_map_starAlgHom S.subtype hk₁ u u]
     rfl
 /-- Underlying map of `preRKHMMapSubalgebra`. -/
 @[simp]
 theorem preRKHMMapSubalgebra_apply (S : StarSubalgebra ℂ A₂) [IsClosed (S : Set A₂)]
-    {k : X → X → S} (hk₁ : IsCStarPosDefKernel k)
-    (hk₂ : IsCStarPosDefKernel (fun x y ↦ (k x y : A₂))) (u : PreRKHM hk₁) :
-    preRKHMMapSubalgebra S hk₁ hk₂ u = preRKHMMapStarAlgHom S.subtype hk₁ hk₂ u := rfl
+    {k : X → X → S} (hk₁ : IsCStarPosDefKernel k) (u : PreRKHM hk₁) :
+    preRKHMMapSubalgebra S hk₁ u = preRKHMMapStarAlgHom S.subtype hk₁ u := by
+  cases u; unfold preRKHMMapSubalgebra; rfl
 /-- Continuous isometric inclusion of the completed RKHM over a closed $*$-subalgebra
 $\mathcal{S} \subseteq \mathcal{A}_2$ into the completed RKHM over $\mathcal{A}_2$, mapping
 $\phi_1(x)$ to $\phi_2(x)$ and preserving norms. -/
 noncomputable def rkhmMapSubalgebra (S : StarSubalgebra ℂ A₂) [IsClosed (S : Set A₂)]
-    {k : X → X → S} (hk₁ : IsCStarPosDefKernel k)
-    (hk₂ : IsCStarPosDefKernel (fun x y ↦ (k x y : A₂))) :
-    RKHMModule hk₁ →ₗᵢ[ℂ] RKHMModule hk₂ where
-  toLinearMap := (preRKHMMapSubalgebra S hk₁ hk₂).toContinuousLinearMap.completion.toLinearMap
+    {k : X → X → S} (hk₁ : IsCStarPosDefKernel k) :
+    RKHMModule hk₁ →ₗᵢ[ℂ] RKHMModule (hk₁.map_starAlgHom S.subtype) where
+  toLinearMap := (preRKHMMapSubalgebra S hk₁).toContinuousLinearMap.completion.toLinearMap
   norm_map' v := by
     induction v using UniformSpace.Completion.induction_on with
     | hp =>
       refine isClosed_eq (continuous_norm.comp ?_) continuous_norm
-      exact (preRKHMMapSubalgebra S hk₁ hk₂).toContinuousLinearMap.completion.continuous
+      exact (preRKHMMapSubalgebra S hk₁).toContinuousLinearMap.completion.continuous
     | ih u =>
-      change ‖(preRKHMMapSubalgebra S hk₁ hk₂).toContinuousLinearMap.completion
+      change ‖(preRKHMMapSubalgebra S hk₁).toContinuousLinearMap.completion
         (u : RKHMModule hk₁)‖ = ‖(u : RKHMModule hk₁)‖
       rw [ContinuousLinearMap.completion_apply_coe, UniformSpace.Completion.norm_coe,
         UniformSpace.Completion.norm_coe, LinearIsometry.coe_toContinuousLinearMap]
-      exact (preRKHMMapSubalgebra S hk₁ hk₂).norm_map u
+      exact (preRKHMMapSubalgebra S hk₁).norm_map u
 /-- Compatibility of `rkhmMapSubalgebra` with `RKHMModule.ofPre`. -/
 theorem rkhmMapSubalgebra_ofPre (S : StarSubalgebra ℂ A₂) [IsClosed (S : Set A₂)]
-    {k : X → X → S} (hk₁ : IsCStarPosDefKernel k)
-    (hk₂ : IsCStarPosDefKernel (fun x y ↦ (k x y : A₂))) (u : PreRKHM hk₁) :
-    rkhmMapSubalgebra S hk₁ hk₂ (RKHMModule.ofPre u) =
-      RKHMModule.ofPre (preRKHMMapSubalgebra S hk₁ hk₂ u) :=
+    {k : X → X → S} (hk₁ : IsCStarPosDefKernel k) (u : PreRKHM hk₁) :
+    rkhmMapSubalgebra S hk₁ (RKHMModule.ofPre u) =
+      RKHMModule.ofPre (preRKHMMapSubalgebra S hk₁ u) :=
   ContinuousLinearMap.completion_apply_coe _ u
 /-- `rkhmMapSubalgebra` maps $\phi_1(x)$ to $\phi_2(x)$. -/
 @[simp]
 theorem rkhmMapSubalgebra_rkhmFeature (S : StarSubalgebra ℂ A₂) [IsClosed (S : Set A₂)]
-    {k : X → X → S} (hk₁ : IsCStarPosDefKernel k)
-    (hk₂ : IsCStarPosDefKernel (fun x y ↦ (k x y : A₂))) (x : X) :
-    rkhmMapSubalgebra S hk₁ hk₂ (rkhmFeature hk₁ x) = rkhmFeature hk₂ x := by
-  change rkhmMapSubalgebra S hk₁ hk₂ (RKHMModule.ofPre (preFeature hk₁ x)) =
-    RKHMModule.ofPre (preFeature hk₂ x)
+    {k : X → X → S} (hk₁ : IsCStarPosDefKernel k) (x : X) :
+    rkhmMapSubalgebra S hk₁ (rkhmFeature hk₁ x) =
+      rkhmFeature (hk₁.map_starAlgHom S.subtype) x := by
+  change rkhmMapSubalgebra S hk₁ (RKHMModule.ofPre (preFeature hk₁ x)) =
+    RKHMModule.ofPre (preFeature (hk₁.map_starAlgHom S.subtype) x)
   rw [rkhmMapSubalgebra_ofPre, preRKHMMapSubalgebra_apply]
-  exact congrArg RKHMModule.ofPre
-    (preRKHMMapStarAlgHom_preFeature S.subtype hk₁
-      (show IsCStarPosDefKernel (fun x y ↦ S.subtype (k x y)) from hk₂) x)
+  exact congrArg RKHMModule.ofPre (preRKHMMapStarAlgHom_preFeature S.subtype hk₁ x)
 /-- `rkhmMapSubalgebra` intertwines the right module actions:
 $\Phi(v c) = \Phi(v) c$ for all $v \in \mathcal{M}_{k,1}$ and $c \in \mathcal{S}$. -/
 @[simp]
 theorem rkhmMapSubalgebra_rightAct (S : StarSubalgebra ℂ A₂) [IsClosed (S : Set A₂)]
-    {k : X → X → S} (hk₁ : IsCStarPosDefKernel k)
-    (hk₂ : IsCStarPosDefKernel (fun x y ↦ (k x y : A₂)))
-    (v : RKHMModule hk₁) (c : S) :
-    rkhmMapSubalgebra S hk₁ hk₂ (rightAct v c) =
-      rightAct (rkhmMapSubalgebra S hk₁ hk₂ v) (c : A₂) := by
+    {k : X → X → S} (hk₁ : IsCStarPosDefKernel k) (v : RKHMModule hk₁) (c : S) :
+    rkhmMapSubalgebra S hk₁ (rightAct v c) =
+      rightAct (rkhmMapSubalgebra S hk₁ v) (c : A₂) := by
   induction v using UniformSpace.Completion.induction_on with
   | hp =>
     exact isClosed_eq
-      ((rkhmMapSubalgebra S hk₁ hk₂).continuous.comp
+      ((rkhmMapSubalgebra S hk₁).continuous.comp
         (continuous_const_smul (MulOpposite.op c)))
       ((continuous_const_smul (MulOpposite.op (c : A₂))).comp
-        (rkhmMapSubalgebra S hk₁ hk₂).continuous)
+        (rkhmMapSubalgebra S hk₁).continuous)
   | ih u =>
-    have hk₂' : IsCStarPosDefKernel (fun x y ↦ S.subtype (k x y)) := hk₂
-    have hact : preRKHMMapStarAlgHom S.subtype hk₁ hk₂' (rightAct u c) =
-        rightAct (preRKHMMapStarAlgHom S.subtype hk₁ hk₂' u) (S.subtype c) :=
-      preRKHMMapStarAlgHom_rightAct S.subtype hk₁ hk₂' u c
+    have hact := preRKHMMapStarAlgHom_rightAct S.subtype hk₁ u c
     rw [← RKHMModule.ofPre_eq_coe, ← RKHMModule.ofPre_rightAct, rkhmMapSubalgebra_ofPre,
       rkhmMapSubalgebra_ofPre, preRKHMMapSubalgebra_apply, preRKHMMapSubalgebra_apply]
     exact (congrArg RKHMModule.ofPre hact).trans (RKHMModule.ofPre_rightAct _ _)
@@ -1450,24 +1367,22 @@ $\langle \Phi(u), \Phi(v) \rangle_{\mathcal{M}_{k,2}} =
 \langle u, v \rangle_{\mathcal{M}_{k,1}}$. -/
 @[simp]
 theorem rightInner_rkhmMapSubalgebra (S : StarSubalgebra ℂ A₂) [IsClosed (S : Set A₂)]
-    {k : X → X → S} (hk₁ : IsCStarPosDefKernel k)
-    (hk₂ : IsCStarPosDefKernel (fun x y ↦ (k x y : A₂)))
-    (u v : RKHMModule hk₁) :
-    rightInner (A := A₂) (rkhmMapSubalgebra S hk₁ hk₂ u) (rkhmMapSubalgebra S hk₁ hk₂ v) =
+    {k : X → X → S} (hk₁ : IsCStarPosDefKernel k) (u v : RKHMModule hk₁) :
+    rightInner (A := A₂) (rkhmMapSubalgebra S hk₁ u) (rkhmMapSubalgebra S hk₁ v) =
       (rightInner (A := S) u v : A₂) := by
   induction u, v using UniformSpace.Completion.induction_on₂ with
   | hp =>
     exact isClosed_eq
       (MulOpposite.continuous_unop.comp (RKHMModule.continuous_inner.comp
-        (((rkhmMapSubalgebra S hk₁ hk₂).continuous.comp continuous_fst).prodMk
-          ((rkhmMapSubalgebra S hk₁ hk₂).continuous.comp continuous_snd))))
+        (((rkhmMapSubalgebra S hk₁).continuous.comp continuous_fst).prodMk
+          ((rkhmMapSubalgebra S hk₁).continuous.comp continuous_snd))))
       (continuous_subtype_val.comp
         (MulOpposite.continuous_unop.comp (RKHMModule.continuous_inner (A := S))))
   | ih u v =>
     rw [← RKHMModule.ofPre_eq_coe, ← RKHMModule.ofPre_eq_coe, rkhmMapSubalgebra_ofPre,
       rkhmMapSubalgebra_ofPre, RKHMModule.rightInner_ofPre, RKHMModule.rightInner_ofPre,
       preRKHMMapSubalgebra_apply, preRKHMMapSubalgebra_apply]
-    exact preRKHMInner_map_starAlgHom S.subtype hk₁ hk₂ u v
+    exact preRKHMInner_map_starAlgHom S.subtype hk₁ u v
 
 end SubalgebraInclusion
 

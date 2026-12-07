@@ -16,7 +16,7 @@ public import Papers.arxiv_2403_04236.ModelSelectionOracle
 # Critical-Radius Counterexamples for Squared-Norm and Projected Classes
 
 Standalone finite-model counterexamples documenting two critical-radius hypotheses in
-Li, Lan, Syrgkanis, Wang, and Uehara (`arXiv:2403.04236v1`, `icml_mleiv.tex`):
+Li, Lan, Syrgkanis, Wang, and Uehara (`arXiv:2403.04236v1`, `colt2024-sample.tex`):
 
 - `counterexample_chi2_critical_radius_sq_norm` (`Sections/appdx.tex:589-592`): shows
   `IsCriticalRadius` for `Function.uncurry '' 𝒢` under `jointXZMeasure μX PZ g₀` does not imply

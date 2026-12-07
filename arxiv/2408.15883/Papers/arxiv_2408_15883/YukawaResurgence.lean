@@ -43,7 +43,7 @@ witnesses at $(3, 0)$ and $(2, 3/2)$.
 
 ## Source correspondence
 
-- `resurgent_tubings.tex` (`arXiv:2408.15883v1`):
+- `resurgent_tubings.tex` (`arXiv:2408.15883v3`):
   - Example 3.9 (`\label{eg de}`, lines 431–469):
     `yukawaReal_subleading_asymptotics`, `yukawaReal_poincare_expansion`.
   - Section 4.1 (`\label{ring}`, lines 706, 810–820): `isFactoriallyDivergent_yukawaReal`,

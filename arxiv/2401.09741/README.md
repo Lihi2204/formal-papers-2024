@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2401.09741v1`
+# Formalization of `arXiv:2401.09741v2`
 
-Lean 4 formalization of Zhongxuan Yang and Xiaojun Huang, *"A note on weak mean equicontinuity and strong mean sensitivity"* (`arXiv:2401.09741v1`, 2024-01-18).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Zhongxuan Yang and Xiaojun Huang, *"A note on weak mean equicontinuity and strong mean sensitivity"* (`arXiv:2401.09741v2`, 2024-01-18).
 
 ## Formalization Notes
 
-Recorded discrepancies between compiled statements/steps in Zhongxuan Yang and Xiaojun Huang, *"A note on weak mean equicontinuity and strong mean sensitivity"* (`arXiv:2401.09741v1`, `main.tex`), and what holds under the paper's standing assumptions. Each entry references a compiling counterexample on genuine dynamical carriers in this formalization alongside the amended theorem.
+Recorded discrepancies between compiled statements/steps in Zhongxuan Yang and Xiaojun Huang, *"A note on weak mean equicontinuity and strong mean sensitivity"* (`arXiv:2401.09741v2`, `main.tex`), and what holds under the paper's standing assumptions. Each entry references a compiling counterexample on genuine dynamical carriers in this formalization alongside the amended theorem.
 
 ### 1. Lemma 2.1(2): Typographical Denominator $\frac{1}{n-m}$ (`main.tex:200`)
 
@@ -69,7 +71,7 @@ Recorded discrepancies between compiled statements/steps in Zhongxuan Yang and X
 - **Title**: *A note on weak mean equicontinuity and strong mean sensitivity*
 - **Author(s)**: Zhongxuan Yang, Xiaojun Huang
 - **Copyright**: Copyright © 2024 Zhongxuan Yang, Xiaojun Huang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2401.09741 (`arXiv:2401.09741v1`); arXiv math.DS
+- **Source**: https://arxiv.org/abs/2401.09741 (`arXiv:2401.09741v2`); arXiv math.DS
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -78,7 +80,7 @@ Recorded discrepancies between compiled statements/steps in Zhongxuan Yang and X
 
 All declarations in `Papers/arxiv_2401_09741/` live inside `namespace Papers.arxiv_2401_09741` and are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no extra axioms or conjecture hypotheses.
 
-Every formalizable compiled definition, remark, lemma, proposition, theorem, corollary, and appendix claim across Sections 1–9 of `main.tex` (`arXiv:2401.09741v1`) is formalized on canonical `Mathlib` and `PaperLib` carriers. Where a compiled claim or step in `arXiv:2401.09741v1` fails under the paper's standing assumptions, this formalization provides both a compiling counterexample on genuine dynamical systems and the sharp amended theorem (detailed in `## Formalization Notes`). In addition, true theorems whose informal arguments omit technical hypotheses or shift-error estimates—specifically Propositions 3.1–3.2 (Borel measurability of both `WMAsym`/`WMProx` and `SMProx`), Proposition 5.15 (proved under point-transitivity of `(Y, S)` alone), Theorems 4.5 and 8.11 (boundary shift error), Appendix Theorem 4 (`SM_F = MS_F` under point-transitivity via nested balls without invoking Theorems 6.3 or 6.5), and Appendix Theorem 6 (proved both unconditionally without transitivity and under point-transitivity)—are proved cleanly from standard topological-dynamics arguments.
+Every formalizable compiled definition, remark, lemma, proposition, theorem, corollary, and appendix claim across Sections 1–9 of `main.tex` (`arXiv:2401.09741v2`) is formalized on canonical `Mathlib` and `PaperLib` carriers. Where a compiled claim or step in `arXiv:2401.09741v2` fails under the paper's standing assumptions, this formalization provides both a compiling counterexample on genuine dynamical systems and the sharp amended theorem (detailed in `## Formalization Notes`). In addition, true theorems whose informal arguments omit technical hypotheses or shift-error estimates—specifically Propositions 3.1–3.2 (Borel measurability of both `WMAsym`/`WMProx` and `SMProx`), Proposition 5.15 (proved under point-transitivity of `(Y, S)` alone), Theorems 4.5 and 8.11 (boundary shift error), Appendix Theorem 4 (`SM_F = MS_F` under point-transitivity via nested balls without invoking Theorems 6.3 or 6.5), and Appendix Theorem 6 (proved both unconditionally without transitivity and under point-transitivity)—are proved cleanly from standard topological-dynamics arguments.
 
 ## Module Map
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Blixt, Alejandro Jiménez Cano, Aneta
    Wojnar, "Foliation-generating observers under Lorentz transformations", arXiv:2408.16513
-   (v1), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
+   (v2), https://arxiv.org/abs/2408.16513, DOI: https://doi.org/10.3390/sym16101384. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ This module develops coordinate-chart metric, vector-field, partial-derivative, 
 connection infrastructure on any open subset `U : TopologicalSpace.Opens (Fin n → ℝ)` modelled on
 `𝓘(ℝ, Fin n → ℝ)`. It supports the explicit Minkowski, Gödel, Schwarzschild, and modified-gravity
 spacetime examples in Blixt, Jiménez Cano, and Wojnar, *Foliation-generating observers under
-Lorentz transformations* (`arXiv:2408.16513v1`), using the canonical
+Lorentz transformations* (`arXiv:2408.16513v2`), using the canonical
 `TauCeti.Manifold.ContMDiffNondegenerateMetric`, `g.leviCivitaConnection`,
 `TauCeti.Manifold.divVec`, and `TauCeti.Manifold.IsLorentzianMetric` carriers under standard Lean
 axioms.
@@ -66,7 +66,7 @@ axioms.
 ## Source correspondence
 
 Infrastructure supporting the coordinate-chart examples in
-`mainv2.tex` (`arXiv:2408.16513v1`), Sections 2.2.1 and 4.1–4.4.
+`mainv2.tex` (`arXiv:2408.16513v2`), Sections 2.2.1 and 4.1–4.4.
 
 -/
 

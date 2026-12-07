@@ -1,5 +1,7 @@
 # Joint Order Selection, Allocation, Batching and Picking for Large Scale Warehouses
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The note below records the algorithmic repair applied while translating `arXiv:2401.04563` into
@@ -36,17 +38,16 @@ Lean 4.
   <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Disclaimer of Warranties**: The source material is provided "as-is" without warranties of any
   kind (see Section 5 of CC BY 4.0 at <https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications & Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2401.04563.lean` and
-  `Papers/arxiv-2401.04563/*.lean`, together with `README.md`, are an
-  AI-generated formalization adapted from the source preprint (translating and formalizing the
-  mathematical problem formulation, warehouse grid model, algorithms, optimality and complexity
-  proofs, and counterexample witnesses into Lean 4). No endorsement by or affiliation with the
-  original authors or copyright holders is implied.
+- **Modifications & Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2401_04563/*.lean`,
+  together with `README.md`, are an AI-generated formalization adapted from the source preprint
+  (translating and formalizing the mathematical problem formulation, warehouse grid model,
+  algorithms, optimality and complexity proofs, and counterexample witnesses into Lean 4). No
+  endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
 - **Formalized mathematical scope**: Covers all formal definitions, algorithms, and mathematical
-  claims in compiled the source archive (stopping before `\end{document}` and
+  claims in the compiled source archive (stopping before `\end{document}` and
   ignoring `%`-commented tables):
   - Problem formulation (`JOSABPP`, constraints (2)–(8), `totalCost`, `pcpi`).
   - Section 5 three-cross-aisle warehouse distance metric, metricity verification, round-trip tour
@@ -63,7 +64,7 @@ Lean 4.
     `gridCounterexample` confirming the paper's `O(n^4)` and `O(|I|^3)` bounds.
   - Counterexample witness and repaired `best_order` formulation for duplicate-article selection in
     Algorithm 1 (see `## Formalization Notes`).
-- **Computational experiments boundary**: The empirical Python benchmark tables (`Tables 2–6` in
+- **Computational experiments boundary**: The empirical Python benchmark tables (`Tables 2–5` in
   `sections/experiments.tex` over the 15 synthetic instances `small-0` through `large-4` and the
   external repository `zalandoresearch/batching-benchmarks`) are empirical runtime measurements not
   re-executed inside Lean; the structural optimization benefit of order selection demonstrated in
@@ -80,13 +81,12 @@ Lean 4.
 | `Papers.arxiv_2401_04563.DGA` | `sections/greedyalgorithm.tex` (Algorithm 1) | `aisleRackRel`, `computePicklists`, `bestOrder`, `bestOrderLiteral`, `dga`, `dgaDistEvals`, `dgaSteps`, `dga_feasible` |
 | `Papers.arxiv_2401_04563.RDGA` | `sections/greedyalgorithm.tex` (Section 4, RDGA) | `firstOrderSelector`, `fastItemForArticle`, `fastAllocOrderItems`, `selBatchRun`, `rdgaGreedy`, `rdgaGreedy_feasible`, `rdgaFast`, `rdgaFast_feasible` |
 | `Papers.arxiv_2401_04563.Complexity` | `sections/greedyalgorithm.tex` (Lemma 4.1, Section 4) | `dgaSteps_le`, `dgaSteps_isBigO`, `dgaSteps_isBigO_pow_four`, `rdgaGreedySteps_le`, `rdgaFastSteps_le`, `rdgaFastSteps_isBigO_pow_two`, `gridCounterexample`, `not_dgaDistEvals_cubic`, `not_rdgaGreedyDistEvals_quadratic` |
-| `Papers.arxiv_2401_04563.Errata` | `sections/problemdefinition.tex`, `sections/greedyalgorithm.tex` | Counterexample and repair for Algorithm 1 duplicate-article selection, plus tightness and comparison theorems |
-| `Papers.arxiv_2401_04563` | Umbrella module | Publicly re-exports all seven modules above |
+| `Papers.arxiv_2401_04563.Errata` | `sections/problemdefinition.tex`, `sections/greedyalgorithm.tex` | Counterexample and repair for Algorithm 1 duplicate-article selection, Table 1 `+∞` zone-equivalence (`bestItemForArticleLiteral_eq_bestItemForArticle`), and tightness theorems |
 
 ## Building & Checking
 
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module Papers.arxiv_2401_04563
+lake exe axioms --module Papers.arxiv_2401_04563.Errata
 ```

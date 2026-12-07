@@ -60,7 +60,7 @@ axioms.
 
 ## Source correspondence
 Section 3 of Lenka Ptáčková and Franco Vivaldi,
-*Bézier curves and the Takagi function* (`arXiv:2401.16178`):
+*Bézier curves and the Takagi function* (`arXiv:2401.16178v2`):
 * de Casteljau algorithm & subdivision matrices:
   `Papers.arxiv_2401_16178.deCasteljauPoint`, `Papers.arxiv_2401_16178.leftSubdivPoint`,
   `Papers.arxiv_2401_16178.rightSubdivPoint`, `Papers.arxiv_2401_16178.leftSubdivMat`,
@@ -79,15 +79,15 @@ Section 3 of Lenka Ptáčková and Franco Vivaldi,
   `Papers.arxiv_2401_16178.erratum_cor_identities_counterexample`.
 
 ## Formalization notes
-* Corollary (`\label{eq:Identities}`, `Takagi_bulsci_final.tex`, lines 860–872): the second
-  displayed identity writes $T^{(n+1)}_{j+1,j+1} = (1 - t)\,T^{(n)}_{i,j}$
+* Corollary (unnumbered, following Lemma 3.2, `Takagi_bulsci_final.tex`, lines 860–872):
+  the second displayed identity writes $T^{(n+1)}_{j+1,j+1} = (1 - t)\,T^{(n)}_{i,j}$
   ($i, j = 0, \dots, n$), whereas $T^{(n)}_{i,j}$ depends on $i$ (vanishing for $i > j$ and
   equaling $(1 - t)^j$ for $i = j$, so that $(1 - t)\,T^{(n)}_{j,j} = (1 - t)^{j+1}$). The
   counterexample at $n = 1, j = 1, i = 0, t = 0$ is `erratum_cor_identities_counterexample`,
   and the intended single-character LHS repair
   $T^{(n+1)}_{i+1,j+1} = (1 - t)\,T^{(n)}_{i,j}$ for all $0 \le i, j \le n$ is
   `bezierConjugateSum_succ_succ_succ` (with diagonal case $i = j$ in
-  `bezierConjugateSum_diag_succ`; see `Papers/arxiv_2401_16178/README.md`).
+  `bezierConjugateSum_diag_succ`; see `README.md`).
 -/
 
 public section
@@ -998,7 +998,7 @@ theorem bezierConjugateSum_def {R : Type*} [CommRing R] (n : ℕ) (t : R) (i j :
 
 /-- Closed-form upper-triangular entry
 $\hat T^{(n)}_{i,j} = \binom{n-i}{n-j} t^{j-i} (1-t)^i$ for $i \le j \le n$ (and $0$
-otherwise). Guarding $j \le n$ avoids `Nat.sub` truncation in `n - j`, matching `\label{eq:hatT}`
+otherwise). Guarding $j \le n$ avoids `Nat.sub` truncation in `n - j`, matching Eq. (13)
 and the $\mathbb{Z}$-binomial convention $\hat T^{(n)}_{i,j} = 0$ for $j > n$ (in particular
 $\hat T^{(n)}_{i,n+1} = 0$). -/
 def bezierUpperTriangEntry {R : Type*} [CommRing R] (n : ℕ) (t : R) (i j : ℕ) : R :=
@@ -1431,7 +1431,7 @@ theorem bezierConjugateSum_succ_succ_eq {R : Type*} [CommRing R] (n : ℕ) (t : 
       ring
 
 /-- Second double-sum identity (sharp two-index repair of the LHS typo
-$T^{(n+1)}_{j+1,j+1} \mapsto T^{(n+1)}_{i+1,j+1}$ in Corollary `\label{eq:Identities}`):
+$T^{(n+1)}_{j+1,j+1} \mapsto T^{(n+1)}_{i+1,j+1}$ in the unnumbered Corollary following Lemma 3.2):
 $T^{(n+1)}_{i+1,j+1} = (1 - t)\,T^{(n)}_{i,j}$ for all $0 \le i, j \le n$. -/
 theorem bezierConjugateSum_succ_succ_succ {R : Type*} [CommRing R] (n : ℕ) (t : R)
     {i j : ℕ} (hin : i ≤ n) (hjn : j ≤ n) :
@@ -1454,7 +1454,7 @@ theorem bezierConjugateSum_diag_succ {R : Type*} [CommRing R] (n : ℕ) (t : R)
   exact bezierConjugateSum_succ_succ_succ n t hjn hjn
 
 /-- Counterexample to the literal second identity $T^{(n+1)}_{j+1,j+1} = (1 - t)\,T^{(n)}_{i,j}$
-($i = 0, \dots, n$) in Corollary (`\label{eq:Identities}`, `Takagi_bulsci_final.tex`,
+($i = 0, \dots, n$) in the unnumbered Corollary following Lemma 3.2 (`Takagi_bulsci_final.tex`,
 lines 860–872): at $n = 1$, $j = 1$, $i = 0$, and $t = (0 : \mathbb{Q})$,
 $T^{(2)}_{2,2} = 1 \ne 0 = (1 - 0)\,T^{(1)}_{0,1}$. -/
 theorem erratum_cor_identities_counterexample :

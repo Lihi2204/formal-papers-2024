@@ -96,7 +96,7 @@ Dirac $\gamma^\mu$ matrices, `Papers.arxiv_2409_04595.paperGamma_mul_add_mul_swa
 
 * `manuscript.tex`:
   - Action, gauge field $A_\mu = (-x F, 0, 0, 0)$ ($q = -1$), covariant and Hamiltonian Dirac
-    equations (`\label{eq:action}`, lines 129–136): `Papers.arxiv_2409_04595.linearGaugeField`,
+    equations (Eq. (1), lines 129–136): `Papers.arxiv_2409_04595.linearGaugeField`,
     `Papers.arxiv_2409_04595.covariantDiracOp`, `Papers.arxiv_2409_04595.diracHamiltonianOp`,
     `Papers.arxiv_2409_04595.paperGamma_zero_mulVec_covariantDiracOp`,
     `Papers.arxiv_2409_04595.solvesCovariantDirac_iff_hamiltonian`.
@@ -129,7 +129,7 @@ Dirac $\gamma^\mu$ matrices, `Papers.arxiv_2409_04595.paperGamma_mul_add_mul_swa
    \delta_{ij} I_4$
    in `Papers.arxiv_2409_04595.paperAlpha_mul_add_mul_swap`.
 2. `manuscript.tex`, lines 153–158 define $\gamma^5 = -i \gamma^0
-   \gamma^1 \gamma^2 \gamma^3$ and display $\mathrm{diag}(-I, I)$. For `\label{eq:GammaMatrices}`,
+   \gamma^1 \gamma^2 \gamma^3$ and display $\mathrm{diag}(-I, I)$. For Eq. (2),
 $-i \gamma^0 \gamma^1 \gamma^2 \gamma^3 = \mathrm{diag}(I, -I)$
    (`Papers.arxiv_2409_04595.paperGamma5_eq`,
 consistent with `Papers.arxiv_2409_04595.valleyProj_K`), while $+i \gamma^0 \gamma^1 \gamma^2

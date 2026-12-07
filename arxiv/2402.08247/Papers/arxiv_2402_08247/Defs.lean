@@ -25,9 +25,8 @@ Foundational definitions for Ang Li, *Introenumerability, Autoreducibility, and 
 `Computability.hyperEnumOp`, `Computability.ceHyperEnumOp`,
 `Computability.HyperEnumerationReducible`, `Computability.HyperEnumerationEquiv`,
 `Computability.IsHyperCototal`, `Computability.HasHyperCototalEDegree`,
-`Computability.IntroenumerableToHyperCototalHypothesis`, `PiNat.wordCylinder`, `PiNat.flipAt`,
-`Computability.prefixWord`, `Computability.fairCoinMeasure`, and
-`Computability.IsMartinLofRandom`).
+`PiNat.wordCylinder`, `PiNat.flipAt`, `Computability.prefixWord`,
+`Computability.fairCoinMeasure`, and `Computability.IsMartinLofRandom`).
 
 ## Main declarations
 
@@ -48,13 +47,12 @@ Foundational definitions for Ang Li, *Introenumerability, Autoreducibility, and 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2402.08247v1`):
-- Section 1 (lines 116–153, including `\label{Def_hypc}`): `setToSeq`, `seqToSet`, `setMeasure`
+- Section 1 (lines 116–153, including Definition 1.4): `setToSeq`, `seqToSet`, `setMeasure`
   here, together with `Computability.{IsTotalSet, IsCototal, HasCototalEDegree,
   IsUniformlyIntroenumerable, HasUniformlyIntroenumerableEDegree, IsIntroenumerable,
   HasIntroenumerableEDegree, hyperEnumOp, ceHyperEnumOp, HyperEnumerationReducible,
-  HyperEnumerationEquiv, IsHyperCototal, HasHyperCototalEDegree,
-  IntroenumerableToHyperCototalHypothesis}` imported from
-  `PaperLib.Computability.Enumeration.HyperEnumeration`.
+  HyperEnumerationEquiv, IsHyperCototal, HasHyperCototalEDegree}` imported from
+  `PaperLib.Computability.TuringDegree.Enumeration.HyperEnumeration`.
 - Section 2 (lines 170–172): `IsPsiAutoreducible`, `IsPsiAutoreducibleSet`.
 - Section 1 & Section 3 (line 120, lines 222–260): `IsUniformLightfaceSigma0`,
   `IsUniformLightfacePi0`, `IsLightfaceSigma0`, `IsLightfacePi0`, `IsWeaklyNRandom`, `IsNRandom`.
@@ -64,7 +62,7 @@ Corresponds to `main.tex` (`arXiv:2402.08247v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_08247
 
@@ -74,7 +72,7 @@ open scoped ENNReal
 /-! ### Cantor space and subset identification -/
 
 /-- The characteristic sequence `ℕ → Bool` associated with a subset `A : Set ℕ`. -/
-noncomputable def setToSeq (A : Set ℕ) : ℕ → Bool := by
+@[expose] noncomputable def setToSeq (A : Set ℕ) : ℕ → Bool := by
   classical
   exact fun n ↦ decide (n ∈ A)
 
@@ -96,7 +94,7 @@ theorem setToSeq_apply_eq_false (A : Set ℕ) (n : ℕ) : setToSeq A n = false �
   simp [setToSeq]
 
 /-- The subset `{n : ℕ | X n = true}` associated with an infinite binary sequence `X : ℕ → Bool`. -/
-def seqToSet (X : ℕ → Bool) : Set ℕ := {n | X n = true}
+@[expose] def seqToSet (X : ℕ → Bool) : Set ℕ := {n | X n = true}
 
 /-- Definitional unfolding of `seqToSet`. -/
 theorem seqToSet_def (X : ℕ → Bool) : seqToSet X = {n | X n = true} := rfl
@@ -120,7 +118,7 @@ theorem setToSeq_seqToSet (X : ℕ → Bool) : setToSeq (seqToSet X) = X := by
   ext n; cases h : X n <;> simp [h]
 
 /-- Canonical equivalence `Set ℕ ≃ (ℕ → Bool)`. -/
-noncomputable def setToSeqEquiv : Set ℕ ≃ (ℕ → Bool) where
+@[expose] noncomputable def setToSeqEquiv : Set ℕ ≃ (ℕ → Bool) where
   toFun := setToSeq
   invFun := seqToSet
   left_inv := seqToSet_setToSeq
@@ -151,7 +149,7 @@ theorem seqToSet_not (X : ℕ → Bool) : seqToSet (fun n ↦ !X n) = (seqToSet 
   ext n; cases h : X n <;> simp [seqToSet, h]
 
 /-- Fair-coin Cantor measure pulled back to families of subsets `S : Set (Set ℕ)`. -/
-noncomputable def setMeasure (S : Set (Set ℕ)) : ℝ≥0∞ :=
+@[expose] noncomputable def setMeasure (S : Set (Set ℕ)) : ℝ≥0∞ :=
   fairCoinMeasure (setToSeq '' S)
 
 /-- Definitional unfolding of `setMeasure`. -/
@@ -167,7 +165,7 @@ theorem image_setToSeq_eq_preimage_seqToSet (S : Set (Set ℕ)) :
     fun hX ↦ ⟨seqToSet X, hX, setToSeq_seqToSet X⟩⟩
 
 /-- Setting coordinate `n` of `X : ℕ → Bool` to `false` (corresponding to `A \ {n}`). -/
-def clearBit (X : ℕ → Bool) (n : ℕ) : ℕ → Bool := Function.update X n false
+@[expose] def clearBit (X : ℕ → Bool) (n : ℕ) : ℕ → Bool := Function.update X n false
 
 /-- Definitional unfolding of `clearBit`. -/
 theorem clearBit_def (X : ℕ → Bool) (n : ℕ) : clearBit X n = Function.update X n false := rfl
@@ -207,7 +205,7 @@ theorem clearBit_flipAt (X : ℕ → Bool) (n : ℕ) :
 
 /-- Splicing a finite binary string `σ : List Bool` onto `A : Set ℕ` above `σ.length`,
 representing `σ A ↾ [|σ|, ∞)`. -/
-def wordSpliceSet (σ : List Bool) (A : Set ℕ) : Set ℕ :=
+@[expose] def wordSpliceSet (σ : List Bool) (A : Set ℕ) : Set ℕ :=
   {x | ∃ h : x < σ.length, σ[x] = true} ∪ {x | σ.length ≤ x ∧ x ∈ A}
 
 /-- Definitional unfolding of `wordSpliceSet`. -/
@@ -246,7 +244,7 @@ theorem wordSpliceSet_mono (σ : List Bool) {A B : Set ℕ} (hAB : A ⊆ B) :
 
 /-- For an autoreduction procedure `Ψ : ℕ → (ℕ → Bool) → Bool`, a binary sequence `X : ℕ → Bool`
 is *`Ψ`-autoreducible* if `X n = Ψ n (clearBit X n)` for every `n : ℕ`. -/
-def IsPsiAutoreducible (Ψ : ℕ → (ℕ → Bool) → Bool) (X : ℕ → Bool) : Prop :=
+@[expose] def IsPsiAutoreducible (Ψ : ℕ → (ℕ → Bool) → Bool) (X : ℕ → Bool) : Prop :=
   ∀ n : ℕ, X n = Ψ n (clearBit X n)
 
 /-- Definitional unfolding of `IsPsiAutoreducible`. -/
@@ -259,7 +257,7 @@ theorem isPsiAutoreducible_iff {Ψ : ℕ → (ℕ → Bool) → Bool} {X : ℕ �
     IsPsiAutoreducible Ψ X ↔ ∀ n : ℕ, X n = Ψ n (clearBit X n) := Iff.rfl
 
 /-- Set-theoretic form of `Ψ`-autoreducibility for `Ψ : ℕ → Set ℕ → Bool` and `A : Set ℕ`. -/
-noncomputable def IsPsiAutoreducibleSet (Ψ : ℕ → Set ℕ → Bool) (A : Set ℕ) : Prop := by
+@[expose] noncomputable def IsPsiAutoreducibleSet (Ψ : ℕ → Set ℕ → Bool) (A : Set ℕ) : Prop := by
   classical
   exact ∀ n : ℕ, decide (n ∈ A) = Ψ n (A \ {n})
 
@@ -279,7 +277,7 @@ theorem isPsiAutoreducibleSet_iff_isPsiAutoreducible {Ψ : ℕ → Set ℕ → B
 primitive-codable type `α`. At level `0`, each member is computably clopen at a computable prefix
 length; at level `1`, each member is a uniformly c.e. union of prefix cylinders; at level `n + 2`,
 each member is a countable union of a uniform lightface $\Pi^0_{n + 1}$ family. -/
-def IsUniformLightfaceSigma0 : (n : ℕ) → {α : Type*} → [Primcodable α] →
+@[expose] def IsUniformLightfaceSigma0 : (n : ℕ) → {α : Type*} → [Primcodable α] →
     (α → Set (ℕ → Bool)) → Prop
   | 0, α, _, F =>
     ∃ (len : α → ℕ) (R : α × List Bool → Bool),
@@ -320,15 +318,16 @@ theorem isUniformLightfaceSigma0_succ_succ_iff {n : ℕ} {α : Type*} [Primcodab
   Iff.rfl
 
 /-- Uniform lightface $\Pi^0_n$ families of subsets of Cantor space `ℕ → Bool`. -/
-def IsUniformLightfacePi0 (n : ℕ) {α : Type*} [Primcodable α] (F : α → Set (ℕ → Bool)) : Prop :=
+@[expose] def IsUniformLightfacePi0 (n : ℕ) {α : Type*} [Primcodable α]
+    (F : α → Set (ℕ → Bool)) : Prop :=
   IsUniformLightfaceSigma0 n (fun a ↦ (F a)ᶜ)
 
 /-- A subset `S : Set (ℕ → Bool)` is a *lightface $\Sigma^0_n$ class*. -/
-def IsLightfaceSigma0 (n : ℕ) (S : Set (ℕ → Bool)) : Prop :=
+@[expose] def IsLightfaceSigma0 (n : ℕ) (S : Set (ℕ → Bool)) : Prop :=
   IsUniformLightfaceSigma0 n (fun _ : Unit ↦ S)
 
 /-- A subset `S : Set (ℕ → Bool)` is a *lightface $\Pi^0_n$ class*. -/
-def IsLightfacePi0 (n : ℕ) (S : Set (ℕ → Bool)) : Prop :=
+@[expose] def IsLightfacePi0 (n : ℕ) (S : Set (ℕ → Bool)) : Prop :=
   IsLightfaceSigma0 n Sᶜ
 
 /-- Definitional unfolding of `IsUniformLightfacePi0`. -/
@@ -364,7 +363,7 @@ theorem isUniformLightfaceSigma0_one_nat_iff_isUniformCEOpenSeq {F : ℕ → Set
 
 /-- A sequence `X : ℕ → Bool` is *weakly `n`-random* if it avoids every null lightface $\Pi^0_n$
 class in Cantor space. -/
-def IsWeaklyNRandom (n : ℕ) (X : ℕ → Bool) : Prop :=
+@[expose] def IsWeaklyNRandom (n : ℕ) (X : ℕ → Bool) : Prop :=
   ∀ S : Set (ℕ → Bool), IsLightfacePi0 n S → fairCoinMeasure S = 0 → X ∉ S
 
 /-- Definitional unfolding of `IsWeaklyNRandom`. -/
@@ -381,7 +380,7 @@ theorem isWeaklyNRandom_iff {n : ℕ} {X : ℕ → Bool} :
 /-- A sequence `X : ℕ → Bool` is *`n`-random* (Martin-Löf random relative to $\emptyset^{(n-1)}$)
 if it avoids the intersection of every uniform lightface $\Sigma^0_n$ test `{G_m}_{m ∈ ℕ}` with
 `fairCoinMeasure (G m) ≤ 2⁻¹ ^ m`. -/
-def IsNRandom (n : ℕ) (X : ℕ → Bool) : Prop :=
+@[expose] def IsNRandom (n : ℕ) (X : ℕ → Bool) : Prop :=
   ∀ G : ℕ → Set (ℕ → Bool),
     IsUniformLightfaceSigma0 n G →
       (∀ m : ℕ, fairCoinMeasure (G m) ≤ (2 : ℝ≥0∞)⁻¹ ^ m) →
@@ -413,9 +412,9 @@ theorem isNRandom_one_iff_isMartinLofRandom {X : ℕ → Bool} :
   · intro hml G hG hmeas
     exact hml G ⟨isUniformLightfaceSigma0_one_nat_iff_isUniformCEOpenSeq.mp hG, hmeas⟩
 
-/-- Hypothesis that every introenumerable enumeration degree is hyper-cototal
-(Greenberg–Harrison-Trainor–Patey–Turetsky). -/
-def IntroenumerableToHyperCototalHypothesis : Prop :=
+/-- Predicate stating that every introenumerable enumeration degree is hyper-cototal
+(Goh–Jacobsen-Grocott–Miller–Soskova). -/
+@[expose] def IntroenumerableToHyperCototalHypothesis : Prop :=
   ∀ A : Set ℕ,
     PaperLib.Computability.HasIntroenumerableEDegree A →
       PaperLib.Computability.HasHyperCototalEDegree A

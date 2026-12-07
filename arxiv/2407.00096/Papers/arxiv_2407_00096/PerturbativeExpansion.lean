@@ -18,10 +18,12 @@ public import PaperLib.Analysis.SpecialFunctions.BesselSecondKind
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 
 import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.FourierCosine
+import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Analysis.Analytic.Order
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
@@ -34,10 +36,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Perturbative Cutoff Expansion, Exponential Integrals, and Polar Wick Form (`arXiv:2407.00096v1`)
 
-Formalizes Appendix~\ref{app:expansion} (`src/appx3_pertubative_expan.tex`) under standard Lean
+Formalizes Appendix C (`app:expansion`, `src/appx3_pertubative_expan.tex`) under standard Lean
 axioms: cutoff splitting, `perturbKernelG1` (`Eq:AB1`), `perturbFn` (`Eq:fnro`, `Eq:fHyper`,
 `Eq:smallf`, `Eq:largef`), `perturbKernelG2` (`Eq:g2Expansion`), `expIntegralN`, polar Wick form
-(`Eq:Main1`, `Eq:SP`), and source discrepancies (`appx3:7,13,29,58,215`).
+(`Eq:Main1`, `Eq:SP`), and source discrepancies (`appx3:7,13,29,58,108,162-165,184,215`).
 -/
 
 public section
@@ -463,7 +465,7 @@ theorem perturbKernelG1_iteratedDeriv_eight (y : ℂ) : iteratedDeriv 8 (perturb
     105 * y * (15 * I - 15 * y - 6 * I * y ^ 2 + y ^ 3) := by
   rw [g1_deriv_eq y (by omega)]; norm_num [g1Coeff, Nat.factorial]; ring
 
-/-- **Case-1 Erratum**: printed `g₁^{(8)}(y)` disagrees with `iteratedDeriv 8` at `0`. -/
+/-- **Refuted source claim**: printed `g₁^{(8)}(y)` disagrees with `iteratedDeriv 8` at `0`. -/
 theorem erratum_appx3_g1_deriv8_of_real {y : ℝ} (hy : y ≠ 0) :
     iteratedDeriv 8 (perturbKernelG1 (y : ℂ)) 0 ≠
       15 * (y : ℂ) * (15 * I + 15 * (y : ℂ) - 6 * I * (y : ℂ) ^ 2 + (y : ℂ) ^ 3) := by
@@ -502,35 +504,344 @@ theorem hasSum_perturbKernelG1 (y : ℂ) {ε : ℂ} (hε : ε ∈ Metric.ball (0
     HasSum (fun n : ℕ ↦ (iteratedDeriv n (perturbKernelG1 y) 0 / (n ! : ℂ)) * ε ^ n)
       (perturbKernelG1 y ε) := hasSum_of_analyticOnNhd_ball (analyticOnNhd_perturbKernelG1 y) hε
 
+/-! #### Closed-Disk `ℓ¹` Taylor Bounds for `(1 + ε²)^(1/2)` and `exp(w v(ε))` -/
+private noncomputable def binomHalf (k : ℕ) : ℝ := Ring.choose (1 / 2 : ℝ) k
+private lemma binomHalf_succ (k : ℕ) :
+    binomHalf (k + 1) = binomHalf k * ((1 / 2 - (k : ℝ)) / ((k : ℝ) + 1)) := by
+  have h := Ring.choose_smul_choose (1 / 2 : ℝ) (n := k + 1) (k := k) (Nat.le_succ k)
+  rw [Nat.choose_succ_self_right, Nat.add_sub_cancel_left, Ring.choose_one_right, nsmul_eq_mul] at h
+  have hnz : (k : ℝ) + 1 ≠ 0 := by positivity
+  push_cast at h; rw [binomHalf, binomHalf]; field_simp [hnz]; linarith
+private lemma neg_one_pow_mul_binomHalf_nonpos (k : ℕ) :
+    (-1 : ℝ) ^ (k + 1) * binomHalf (k + 1) ≤ 0 := by
+  induction k with
+  | zero => norm_num [binomHalf, Ring.choose_one_right]
+  | succ k ih =>
+    rw [binomHalf_succ (k + 1), pow_succ']
+    have hfac : (0 : ℝ) ≤ ((k + 1 : ℝ) - 1 / 2) / ((k + 1 : ℝ) + 1) :=
+      div_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) k]) (by positivity)
+    rw [show -1 * (-1 : ℝ) ^ (k + 1) * (binomHalf (k + 1) * ((1 / 2 - ((k + 1 : ℕ) : ℝ)) /
+      (((k + 1 : ℕ) : ℝ) + 1))) = ((-1 : ℝ) ^ (k + 1) * binomHalf (k + 1)) *
+      (((k + 1 : ℝ) - 1 / 2) / ((k + 1 : ℝ) + 1)) by push_cast; ring]
+    exact mul_nonpos_of_nonpos_of_nonneg ih hfac
+private lemma summable_abs_binomHalf_succ :
+    Summable (fun k : ℕ ↦ |binomHalf (k + 1)|) ∧ (∑' k : ℕ, |binomHalf (k + 1)|) ≤ 1 := by
+  have hpart (N : ℕ) : ∑ k ∈ Finset.range N, |binomHalf (k + 1)| ≤ 1 := by
+    have hle : ∀ t ∈ Set.Ioo (0 : ℝ) 1,
+        ∑ k ∈ Finset.range N, |binomHalf (k + 1)| * t ^ (k + 1) ≤ 1 := fun t ⟨ht0, ht1⟩ ↦ by
+      have hnt : (-t : ℝ) ∈ Metric.eball (0 : ℝ) 1 := by
+        rw [Metric.mem_eball, edist_zero_right, eNorm_neg, Real.eNorm_of_nonneg ht0.le]
+        exact ENNReal.ofReal_lt_one.mpr ht1
+      have hs := (Real.one_add_rpow_hasFPowerSeriesOnBall_zero (a := (1 / 2 : ℝ))).hasSum hnt
+      simp only [zero_add, binomialSeries_apply, smul_eq_mul, List.prod_ofFn, Finset.prod_const,
+        Finset.card_fin] at hs
+      have hs1 := (hasSum_nat_add_iff' 1 (f := fun n ↦ binomHalf n * (-t) ^ n)).mpr hs
+      simp only [Finset.sum_range_one, pow_zero, mul_one] at hs1
+      have hs' : HasSum (fun k : ℕ ↦ |binomHalf (k + 1)| * t ^ (k + 1))
+          (1 - (1 - t) ^ (1 / 2 : ℝ)) := by
+        rw [show (1 - (1 - t) ^ (1 / 2 : ℝ)) = -((1 + -t) ^ (1 / 2 : ℝ) - binomHalf 0) by
+          simp [binomHalf]; ring]
+        refine (hs1.neg).congr_fun fun k ↦ ?_
+        have hsign : (-1 : ℝ) ^ (k + 1) * binomHalf (k + 1) = -|binomHalf (k + 1)| := by
+          linarith [abs_of_nonpos (neg_one_pow_mul_binomHalf_nonpos k),
+            show |(-1 : ℝ) ^ (k + 1) * binomHalf (k + 1)| = |binomHalf (k + 1)| by simp [abs_mul]]
+        rw [show (-t : ℝ) = (-1 : ℝ) * t by ring, mul_pow]
+        linear_combination t ^ (k + 1) * hsign
+      have hsum_le := hs'.summable.sum_le_tsum (Finset.range N)
+        (fun k _ ↦ mul_nonneg (abs_nonneg _) (pow_nonneg ht0.le _))
+      rw [hs'.tsum_eq] at hsum_le; linarith [Real.rpow_nonneg (by linarith : 0 ≤ 1 - t) (1 / 2 : ℝ)]
+    exact le_of_tendsto (by simpa using ((by fun_prop : Continuous fun t : ℝ ↦ ∑ k ∈ Finset.range N,
+      |binomHalf (k + 1)| * t ^ (k + 1)).tendsto 1).mono_left nhdsWithin_le_nhds)
+      (eventually_of_mem (Ioo_mem_nhdsLT zero_lt_one) hle)
+  exact ⟨summable_of_sum_range_le (fun _ ↦ abs_nonneg _) hpart,
+    Real.tsum_le_of_sum_range_le (fun _ ↦ abs_nonneg _) hpart⟩
+private noncomputable def cPow (c : ℕ → ℂ) : ℕ → ℕ → ℂ
+  | 0, n => if n = 0 then 1 else 0
+  | m + 1, n => ∑ k ∈ Finset.range (n + 1), cPow c m k * c (n - k)
+private lemma cPow_eq_zero_of_lt {c : ℕ → ℂ} (hc0 : c 0 = 0) :
+    ∀ m n : ℕ, n < m → cPow c m n = 0
+  | 0, _, h => absurd h (Nat.not_lt_zero _)
+  | m + 1, n, h => Finset.sum_eq_zero fun k hk ↦ by
+    rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)) with hlt | rfl
+    · rw [cPow_eq_zero_of_lt hc0 m k (by omega), zero_mul]
+    · rw [Nat.sub_self, hc0, mul_zero]
+private lemma sum_norm_cPow_le (c : ℕ → ℂ) (m N : ℕ) :
+    ∑ n ∈ Finset.range N, ‖cPow c m n‖ ≤ (∑ n ∈ Finset.range N, ‖c n‖) ^ m := by
+  induction m with
+  | zero =>
+    rw [pow_zero]; rcases N with _ | N; · simp
+    · rw [Finset.sum_eq_single 0] <;> simp [cPow]
+  | succ m ih =>
+    calc ∑ n ∈ Finset.range N, ‖cPow c (m + 1) n‖
+        ≤ ∑ n ∈ Finset.range N, ∑ k ∈ Finset.range (n + 1), ‖cPow c m k‖ * ‖c (n - k)‖ :=
+          Finset.sum_le_sum fun n _ ↦ (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ ↦
+            (norm_mul _ _).le)
+      _ = ∑ k ∈ Finset.range N, ∑ l ∈ Finset.range (N - k), ‖cPow c m k‖ * ‖c l‖ := by
+          have h := sum_diag_eq_double_sum (fun k ↦ (‖cPow c m k‖ : ℂ)) (fun l ↦ (‖c l‖ : ℂ)) 1 N
+          simp only [one_pow, mul_one] at h; exact_mod_cast congrArg Complex.re h
+      _ ≤ ∑ k ∈ Finset.range N, ‖cPow c m k‖ * (∑ l ∈ Finset.range N, ‖c l‖) :=
+          Finset.sum_le_sum fun k _ ↦ (by
+            rw [← Finset.mul_sum]
+            exact mul_le_mul_of_nonneg_left
+              (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.sub_le N k))
+                fun _ _ _ ↦ norm_nonneg _) (norm_nonneg _))
+      _ ≤ (∑ n ∈ Finset.range N, ‖c n‖) ^ (m + 1) := by
+          rw [← Finset.sum_mul, pow_succ]
+          exact mul_le_mul_of_nonneg_right ih (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
+private lemma summable_norm_cPow {c : ℕ → ℂ} (hcsum : Summable (fun n ↦ ‖c n‖))
+    (hcle : (∑' n : ℕ, ‖c n‖) ≤ 1) (m : ℕ) :
+    Summable (fun n ↦ ‖cPow c m n‖) ∧ (∑' n : ℕ, ‖cPow c m n‖) ≤ 1 :=
+  have hpart (N : ℕ) : ∑ n ∈ Finset.range N, ‖cPow c m n‖ ≤ 1 :=
+    (sum_norm_cPow_le c m N).trans (pow_le_one₀ (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
+      ((hcsum.sum_le_tsum (Finset.range N) fun _ _ ↦ norm_nonneg _).trans hcle))
+  ⟨summable_of_sum_range_le (fun _ ↦ norm_nonneg _) hpart,
+    Real.tsum_le_of_sum_range_le (fun _ ↦ norm_nonneg _) hpart⟩
+private lemma hasSum_cPow_mul_pow {c : ℕ → ℂ} (hcsum : Summable (fun n ↦ ‖c n‖))
+    (hcle : (∑' n : ℕ, ‖c n‖) ≤ 1) {ε : ℂ} (hε : ‖ε‖ ≤ 1) (m : ℕ) :
+    HasSum (fun n : ℕ ↦ cPow c m n * ε ^ n) ((∑' n : ℕ, c n * ε ^ n) ^ m) := by
+  have hbd {a : ℕ → ℂ} (ha : Summable (fun n ↦ ‖a n‖)) : Summable (fun n ↦ ‖a n * ε ^ n‖) :=
+    ha.of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun n ↦ (by
+      rw [norm_mul, norm_pow]
+      exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hε))
+  induction m with
+  | zero =>
+    rw [pow_zero, show (fun n : ℕ ↦ cPow c 0 n * ε ^ n) = fun n ↦ if n = 0 then (1 : ℂ) else 0
+      from funext fun n ↦ by rcases n with _ | n <;> simp [cPow]]; exact hasSum_ite_eq 0 (1 : ℂ)
+  | succ m ih =>
+    have hm_eps := hbd (summable_norm_cPow hcsum hcle m).1
+    have hprod : Summable (fun p : ℕ × ℕ ↦ (cPow c m p.1 * ε ^ p.1) * (c p.2 * ε ^ p.2)) :=
+      (hm_eps.mul_of_nonneg (hbd hcsum) (fun _ ↦ norm_nonneg _)
+        (fun _ ↦ norm_nonneg _)).of_norm_bounded (fun p ↦ by rw [norm_mul])
+    have hcauchy := hm_eps.of_norm.tsum_mul_tsum_eq_tsum_sum_range (hbd hcsum).of_norm hprod
+    have hcongr (n : ℕ) : ∑ k ∈ Finset.range (n + 1), (cPow c m k * ε ^ k) *
+        (c (n - k) * ε ^ (n - k)) = cPow c (m + 1) n * ε ^ n := by
+      simp only [cPow, Finset.sum_mul]; refine Finset.sum_congr rfl fun k hk ↦ ?_
+      have hk' : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+      rw [show ε ^ n = ε ^ k * ε ^ (n - k) by rw [← pow_add, Nat.add_sub_cancel' hk']]; ring
+    rw [ih.tsum_eq, ← pow_succ] at hcauchy; rw [hcauchy, tsum_congr hcongr]
+    exact (hbd (summable_norm_cPow hcsum hcle (m + 1)).1).of_norm.hasSum
+private noncomputable def l1ExpCoeff (c : ℕ → ℂ) (w : ℂ) (n : ℕ) : ℂ :=
+  ∑ m ∈ Finset.range (n + 1), (w ^ m / (m ! : ℂ)) * cPow c m n
+private lemma sum_norm_l1ExpCoeff_le {c : ℕ → ℂ} (hcsum : Summable (fun n ↦ ‖c n‖))
+    (hcle : (∑' n : ℕ, ‖c n‖) ≤ 1) (w : ℂ) (N : ℕ) :
+    ∑ n ∈ Finset.range N, ‖l1ExpCoeff c w n‖ ≤ Real.exp ‖w‖ := by
+  calc ∑ n ∈ Finset.range N, ‖l1ExpCoeff c w n‖
+      ≤ ∑ n ∈ Finset.range N, ∑ m ∈ Finset.range (n + 1), (‖w‖ ^ m / (m ! : ℝ)) * ‖cPow c m n‖ :=
+        Finset.sum_le_sum fun n _ ↦ (norm_sum_le _ _).trans (Finset.sum_le_sum fun m _ ↦ by
+          rw [norm_mul, norm_div, norm_pow, Complex.norm_natCast])
+    _ ≤ ∑ n ∈ Finset.range N, ∑ m ∈ Finset.range N, (‖w‖ ^ m / (m ! : ℝ)) * ‖cPow c m n‖ :=
+        Finset.sum_le_sum fun n hn ↦ Finset.sum_le_sum_of_subset_of_nonneg
+          (Finset.range_mono (Nat.succ_le_of_lt (Finset.mem_range.mp hn)))
+          fun _ _ _ ↦ mul_nonneg (by positivity) (norm_nonneg _)
+    _ = ∑ m ∈ Finset.range N, (‖w‖ ^ m / (m ! : ℝ)) * ∑ n ∈ Finset.range N, ‖cPow c m n‖ := by
+        rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun m _ ↦ (Finset.mul_sum _ _ _).symm
+    _ ≤ ∑ m ∈ Finset.range N, ‖w‖ ^ m / (m ! : ℝ) := Finset.sum_le_sum fun m _ ↦ by
+        simpa using mul_le_mul_of_nonneg_left ((sum_norm_cPow_le c m N).trans (pow_le_one₀
+          (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _) ((hcsum.sum_le_tsum (Finset.range N)
+            fun _ _ ↦ norm_nonneg _).trans hcle))) (by positivity)
+    _ ≤ Real.exp ‖w‖ := Real.sum_le_exp_of_nonneg (norm_nonneg w) N
+private lemma hasSum_l1ExpCoeff {c : ℕ → ℂ} (hc0 : c 0 = 0)
+    (hcsum : Summable (fun n ↦ ‖c n‖)) (hcle : (∑' n : ℕ, ‖c n‖) ≤ 1) (w : ℂ)
+    (hasum : Summable (fun n ↦ ‖l1ExpCoeff c w n‖)) {ε : ℂ} (hε : ε ∈ Metric.closedBall (0 : ℂ) 1) :
+    HasSum (fun n : ℕ ↦ l1ExpCoeff c w n * ε ^ n) (exp (w * ∑' n : ℕ, c n * ε ^ n)) := by
+  rw [mem_closedBall_zero_iff] at hε
+  let F : ℕ → ℕ → ℂ := fun m n ↦ (w ^ m / (m ! : ℂ)) * cPow c m n * ε ^ n
+  have hF_bd (m n : ℕ) : ‖F m n‖ ≤ (‖w‖ ^ m / (m ! : ℝ)) * ‖cPow c m n‖ := by
+    dsimp only [F]; rw [norm_mul, norm_mul, norm_pow, norm_div, norm_pow, Complex.norm_natCast]
+    exact mul_le_of_le_one_right (by positivity) (pow_le_one₀ (norm_nonneg _) hε)
+  have hF_row (m : ℕ) : Summable (fun n ↦ ‖F m n‖) :=
+    ((summable_norm_cPow hcsum hcle m).1.mul_left _).of_nonneg_of_le (fun _ ↦ norm_nonneg _)
+      (hF_bd m)
+  have hF_col : Summable (fun m ↦ ∑' n : ℕ, ‖F m n‖) :=
+    (Real.summable_pow_div_factorial ‖w‖).of_nonneg_of_le
+      (fun _ ↦ tsum_nonneg fun _ ↦ norm_nonneg _) fun m ↦ by
+        have hm := summable_norm_cPow hcsum hcle m
+        have h1 := (hF_row m).tsum_le_tsum (hF_bd m) (hm.1.mul_left (‖w‖ ^ m / (m ! : ℝ)))
+        rw [tsum_mul_left] at h1; exact h1.trans (mul_le_of_le_one_right (by positivity) hm.2)
+  have hF_zero (n m : ℕ) (hm : m ∉ Finset.range (n + 1)) : F m n = 0 := by
+    simp [F, cPow_eq_zero_of_lt hc0 m n (by simpa [Finset.mem_range] using hm)]
+  have hcol (n : ℕ) : ∑' m : ℕ, F m n = l1ExpCoeff c w n * ε ^ n := by
+    rw [tsum_eq_sum (s := Finset.range (n + 1)) (fun m hm ↦ hF_zero n m hm)]
+    simp only [F, l1ExpCoeff, Finset.sum_mul]
+  have hrow (m : ℕ) : ∑' n : ℕ, F m n = (w ^ m / (m ! : ℂ)) * (∑' n : ℕ, c n * ε ^ n) ^ m := by
+    rw [show (fun n ↦ F m n) = fun n ↦ (w ^ m / (m ! : ℂ)) * (cPow c m n * ε ^ n) from
+      funext fun n ↦ by dsimp only [F]; ring, tsum_mul_left,
+      (hasSum_cPow_mul_pow hcsum hcle hε m).tsum_eq]
+  have ha_eps : Summable (fun n ↦ l1ExpCoeff c w n * ε ^ n) := hasum.of_norm_bounded fun n ↦ by
+    rw [norm_mul, norm_pow]
+    exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hε)
+  have hF_prod : Summable (Function.uncurry F) :=
+    ((summable_prod_of_nonneg (fun p : ℕ × ℕ ↦ norm_nonneg (F p.1 p.2))).mpr
+      ⟨hF_row, hF_col⟩).of_norm
+  rw [ha_eps.hasSum_iff, tsum_congr fun n ↦ (hcol n).symm, hF_prod.tsum_comm'
+    (fun m ↦ (hF_row m).of_norm) fun n ↦ summable_of_ne_finset_zero (hF_zero n),
+    tsum_congr hrow, Complex.exp_eq_exp_ℂ]
+  exact ((NormedSpace.expSeries_div_hasSum_exp (w * ∑' n : ℕ, c n * ε ^ n)).congr_fun
+    fun m ↦ by rw [mul_pow, mul_div_right_comm]).tsum_eq
+private lemma summable_norm_taylor_of_l1_exp {c : ℕ → ℂ} (hc0 : c 0 = 0)
+    (hcsum : Summable (fun n ↦ ‖c n‖)) (hcle : (∑' n : ℕ, ‖c n‖) ≤ 1) (w : ℂ) {v f : ℂ → ℂ}
+    (hv : ∀ ε ∈ Metric.ball (0 : ℂ) 1, HasSum (fun n : ℕ ↦ c n * ε ^ n) (v ε))
+    (hf : ∀ ε ∈ Metric.ball (0 : ℂ) 1, f ε = exp (w * v ε)) (hf_an : AnalyticAt ℂ f 0) :
+    Summable (fun n : ℕ ↦ ‖iteratedDeriv n f 0 / (n ! : ℂ)‖) ∧
+      ∀ ε ∈ Metric.closedBall (0 : ℂ) 1,
+        HasSum (fun n : ℕ ↦ (iteratedDeriv n f 0 / (n ! : ℂ)) * ε ^ n)
+          (exp (w * ∑' n : ℕ, c n * ε ^ n)) := by
+  have hasum_norm : Summable (fun n ↦ ‖l1ExpCoeff c w n‖) :=
+    summable_of_sum_range_le (fun _ ↦ norm_nonneg _) (sum_norm_l1ExpCoeff_le hcsum hcle w)
+  have ha_eq (n : ℕ) : iteratedDeriv n f 0 / (n ! : ℂ) = l1ExpCoeff c w n := by
+    let p := FormalMultilinearSeries.ofScalars ℂ (l1ExpCoeff c w)
+    have hps_ball : HasFPowerSeriesOnBall f p 0 1 :=
+      { r_le := p.le_radius_of_bound (Real.exp ‖w‖) (r := (1 : ℝ≥0)) fun m ↦ by
+          rw [NNReal.coe_one, one_pow, mul_one, FormalMultilinearSeries.ofScalars_norm]
+          exact (hasum_norm.le_tsum m fun _ _ ↦ norm_nonneg _).trans
+            (Real.tsum_le_of_sum_range_le (fun _ ↦ norm_nonneg _)
+              (sum_norm_l1ExpCoeff_le hcsum hcle w))
+        r_pos := zero_lt_one, hasSum := fun {ε} hε ↦ by
+          have hε' : ε ∈ Metric.ball (0 : ℂ) 1 := by
+            rw [Metric.mem_eball, edist_dist, ENNReal.ofReal_lt_one] at hε; exact hε
+          rw [zero_add, hf ε hε', ← (hv ε hε').tsum_eq]
+          exact (hasSum_l1ExpCoeff hc0 hcsum hcle w hasum_norm
+            (Metric.ball_subset_closedBall hε')).congr_fun fun m ↦ by
+              simp [p, FormalMultilinearSeries.apply_eq_prod_smul_coeff,
+                FormalMultilinearSeries.coeff_ofScalars, mul_comm (ε ^ m)] }
+    simpa [p, FormalMultilinearSeries.coeff_ofScalars] using (congrArg
+      (fun q : FormalMultilinearSeries ℂ ℂ ℂ ↦ q.coeff n)
+      (hps_ball.hasFPowerSeriesAt.eq_formalMultilinearSeries hf_an.hasFPowerSeriesAt)).symm
+  exact ⟨hasum_norm.congr fun n ↦ by rw [ha_eq n],
+    fun ε hε ↦ (hasSum_l1ExpCoeff hc0 hcsum hcle w hasum_norm hε).congr_fun (by simp [ha_eq])⟩
+private lemma hasSum_binomHalf_sq {ε : ℂ} (hε : ε ∈ Metric.ball (0 : ℂ) 1) :
+    HasSum (fun k : ℕ ↦ (binomHalf (k + 1) : ℂ) * (ε ^ 2) ^ (k + 1)) (sqrtOneAddSq ε - 1) := by
+  rw [mem_ball_zero_iff] at hε
+  have hε2 : ε ^ 2 ∈ Metric.eball (0 : ℂ) 1 := by
+    rw [Metric.mem_eball, edist_zero_right, ← eNorm_norm, Real.eNorm_of_nonneg (norm_nonneg _),
+      ENNReal.ofReal_lt_one, norm_pow]; nlinarith [norm_nonneg ε]
+  have hs := (Complex.one_add_cpow_hasFPowerSeriesOnBall_zero (a := (1 / 2 : ℂ))).hasSum hε2
+  simp only [zero_add, binomialSeries_apply, smul_eq_mul, List.prod_ofFn, Finset.prod_const,
+    Finset.card_fin] at hs
+  simp_rw [show ∀ k : ℕ, Ring.choose (1 / 2 : ℂ) k = (binomHalf k : ℂ) from fun k ↦ by
+    rw [binomHalf, Complex.ofReal_choose]; norm_num] at hs
+  have hs1 := (hasSum_nat_add_iff' 1 (f := fun k : ℕ ↦ (binomHalf k : ℂ) * (ε ^ 2) ^ k)).mpr hs
+  simp only [Finset.sum_range_one, pow_zero, mul_one] at hs1
+  convert hs1 using 1; rw [sqrtOneAddSq_apply]; simp [binomHalf]
+private lemma summable_g1_taylor_aux (y : ℂ) :
+    Summable (fun n : ℕ ↦ ‖iteratedDeriv n (perturbKernelG1 y) 0 / (n ! : ℂ)‖) ∧
+      ∀ ε ∈ Metric.closedBall (0 : ℂ) 1, 1 + ε ^ 2 ∈ Complex.slitPlane →
+        HasSum (fun n : ℕ ↦ (iteratedDeriv n (perturbKernelG1 y) 0 / (n ! : ℂ)) * ε ^ n)
+          (perturbKernelG1 y ε) := by
+  let c₁ : ℕ → ℂ := fun n ↦ if Even n ∧ n ≠ 0 then (binomHalf (n / 2) : ℂ) else 0
+  have hnorm_sum : HasSum (fun n ↦ ‖c₁ n‖) (∑' k : ℕ, |binomHalf (k + 1)|) := by
+    have he : HasSum (fun k : ℕ ↦ ‖c₁ (2 * k)‖) (∑' k : ℕ, |binomHalf (k + 1)|) := by
+      rw [show (fun k : ℕ ↦ ‖c₁ (2 * k)‖) = fun k ↦ if k = 0 then 0 else |binomHalf k| from
+        funext fun k ↦ by rcases k with _ | k <;> simp [c₁, Complex.norm_real]]
+      refine (hasSum_nat_add_iff' 1 (f := fun k ↦ if k = 0 then 0 else |binomHalf k|)).mp ?_
+      simp only [Finset.sum_range_one, ↓reduceIte, sub_zero]
+      exact summable_abs_binomHalf_succ.1.hasSum.congr_fun fun k ↦ by simp
+    have ho : HasSum (fun k : ℕ ↦ ‖c₁ (2 * k + 1)‖) 0 :=
+      (hasSum_zero).congr_fun fun k ↦ by simp [c₁]
+    have h := HasSum.even_add_odd (f := fun n ↦ ‖c₁ n‖) he ho; rwa [add_zero] at h
+  have hv_ball : ∀ ε ∈ Metric.ball (0 : ℂ) 1,
+      HasSum (fun n : ℕ ↦ c₁ n * ε ^ n) (sqrtOneAddSq ε - 1) := fun ε hε ↦ by
+    have he : HasSum (fun k : ℕ ↦ c₁ (2 * k) * ε ^ (2 * k)) (sqrtOneAddSq ε - 1) := by
+      refine (hasSum_nat_add_iff' 1 (f := fun k ↦ c₁ (2 * k) * ε ^ (2 * k))).mp ?_
+      simp only [Finset.sum_range_one, mul_zero, pow_zero, mul_one]
+      rw [show c₁ 0 = 0 by simp [c₁], sub_zero]
+      exact (hasSum_binomHalf_sq hε).congr_fun fun k ↦ by
+        rw [show c₁ (2 * (k + 1)) = (binomHalf (k + 1) : ℂ) from by
+          simp [c₁, show 2 * (k + 1) / 2 = k + 1 by omega], ← pow_mul, mul_add, mul_one]
+    have ho : HasSum (fun k : ℕ ↦ c₁ (2 * k + 1) * ε ^ (2 * k + 1)) 0 :=
+      (hasSum_zero).congr_fun fun k ↦ by simp [c₁]
+    have h := HasSum.even_add_odd (f := fun n ↦ c₁ n * ε ^ n) he ho; rwa [add_zero] at h
+  have hcomp := summable_norm_taylor_of_l1_exp (by simp [c₁]) hnorm_sum.summable
+    (hnorm_sum.tsum_eq ▸ summable_abs_binomHalf_succ.2) (-I * y) hv_ball
+    (fun ε _ ↦ perturbKernelG1_apply y ε)
+    (analyticOnNhd_perturbKernelG1 y 0 (mem_ball_self one_pos))
+  refine ⟨hcomp.1, fun ε hε hsp ↦ ?_⟩; have hcb := hcomp.2 ε hε
+  have hlim : Tendsto (fun t : ℝ ↦ (t : ℂ) * ε) (𝓝[<] 1) (𝓝 ε) := by
+    simpa using ((Complex.continuous_ofReal.mul_const ε).tendsto 1).mono_left nhdsWithin_le_nhds
+  have hbd_lt : ∀ t ∈ Set.Ioo (0 : ℝ) 1, ‖(t : ℂ) * ε‖ < 1 := fun t ⟨ht0, ht1⟩ ↦ by
+    rw [mem_closedBall_zero_iff] at hε; rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg ht0.le]
+    exact (mul_le_mul_of_nonneg_left hε ht0.le).trans_lt (by linarith)
+  have htend1 : Tendsto (fun t : ℝ ↦ ∑' n : ℕ, c₁ n * ((t : ℂ) * ε) ^ n) (𝓝[<] 1)
+      (𝓝 (∑' n : ℕ, c₁ n * ε ^ n)) :=
+    (continuousOn_tsum (fun n ↦ (by fun_prop : Continuous fun z : ℂ ↦ c₁ n * z ^ n).continuousOn)
+      hnorm_sum.summable (fun n z hz ↦ by
+        rw [mem_closedBall_zero_iff] at hz; rw [norm_mul, norm_pow]
+        exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hz))
+      ε hε).tendsto.comp (tendsto_nhdsWithin_iff.mpr ⟨hlim, eventually_of_mem
+        (Ioo_mem_nhdsLT zero_lt_one) fun t ht ↦ mem_closedBall_zero_iff.mpr (hbd_lt t ht).le⟩)
+  have hcont_sq : ContinuousAt (fun z : ℂ ↦ (1 + z ^ 2) ^ (1 / 2 : ℂ) - 1) ε :=
+    (((analyticAt_const.add (analyticAt_id.pow 2)).cpow analyticAt_const hsp).continuousAt).sub
+      continuousAt_const
+  have htend2 : Tendsto (fun t : ℝ ↦ ∑' n : ℕ, c₁ n * ((t : ℂ) * ε) ^ n) (𝓝[<] 1)
+      (𝓝 (sqrtOneAddSq ε - 1)) :=
+    Tendsto.congr' (eventually_of_mem (Ioo_mem_nhdsLT zero_lt_one) fun t ht ↦
+      (hv_ball ((t : ℂ) * ε) (mem_ball_zero_iff.mpr (hbd_lt t ht))).tsum_eq.symm)
+      (by simpa only [sqrtOneAddSq_def, Function.comp_def] using hcont_sq.tendsto.comp hlim)
+  rwa [tendsto_nhds_unique htend1 htend2, ← perturbKernelG1_apply y ε] at hcb
+/-- Absolute summability of the Maclaurin coefficients of `perturbKernelG1 y`. -/
+theorem summable_norm_taylorCoeff_perturbKernelG1 (y : ℂ) :
+    Summable (fun n : ℕ ↦ ‖iteratedDeriv n (perturbKernelG1 y) 0 / (n ! : ℂ)‖) :=
+  (summable_g1_taylor_aux y).1
+/-- Boundary Maclaurin expansion of `perturbKernelG1 y` on the closed unit disk off `±i`. -/
+theorem hasSum_perturbKernelG1_of_norm_le_one (y : ℂ) {ε : ℂ} (hε : ‖ε‖ ≤ 1)
+    (hsp : 1 + ε ^ 2 ∈ Complex.slitPlane) :
+    HasSum (fun n : ℕ ↦ (iteratedDeriv n (perturbKernelG1 y) 0 / (n ! : ℂ)) * ε ^ n)
+      (perturbKernelG1 y ε) := (summable_g1_taylor_aux y).2 ε (mem_closedBall_zero_iff.mpr hε) hsp
+/-- Termwise perturbative expansion of `∫ u in 0..r, g₁(y; u) cos(ρ u)` up to and including the
+radius-of-convergence boundary `r = 1` (`0 ≤ r ≤ 1`). -/
+theorem hasSum_integral_perturbKernelG1_mul_cos_of_le (y : ℂ) (rho : ℝ) {r : ℝ}
+    (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
+    HasSum (fun n : ℕ ↦ (iteratedDeriv n (perturbKernelG1 y) 0 / (n ! : ℂ)) *
+        ∫ u in (0 : ℝ)..r, (u : ℂ) ^ n * (Real.cos (rho * u) : ℂ))
+      (∫ u in (0 : ℝ)..r, perturbKernelG1 y (u : ℂ) * (Real.cos (rho * u) : ℂ)) := by
+  let a : ℕ → ℂ := fun n ↦ iteratedDeriv n (perturbKernelG1 y) 0 / (n ! : ℂ)
+  have hs := hasSum_intervalIntegral_of_le hr0 (fun n (u : ℝ) ↦ a n * ((u : ℂ) ^ n *
+    (Real.cos (rho * u) : ℂ))) (fun _ ↦ by fun_prop) (summable_norm_taylorCoeff_perturbKernelG1 y)
+    fun n u hu ↦ by
+      rw [norm_mul, norm_mul, norm_pow, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
+        Real.norm_eq_abs, abs_of_nonneg hu.1]
+      exact mul_le_of_le_one_right (norm_nonneg _) ((mul_le_mul (pow_le_one₀ hu.1 (hu.2.trans hr1))
+        (Real.abs_cos_le_one _) (abs_nonneg _) zero_le_one).trans_eq (one_mul 1))
+  rw [show (∫ u in (0 : ℝ)..r, ∑' n, a n * ((u : ℂ) ^ n * (Real.cos (rho * u) : ℂ))) =
+      ∫ u in (0 : ℝ)..r, perturbKernelG1 y (u : ℂ) * (Real.cos (rho * u) : ℂ) from
+    intervalIntegral.integral_congr fun u hu ↦ by
+      rw [Set.uIcc_of_le hr0] at hu
+      have hnorm : ‖(u : ℂ)‖ ≤ 1 := by
+        rw [Complex.norm_real, Real.norm_of_nonneg hu.1]; exact hu.2.trans hr1
+      have hsp : 1 + (u : ℂ) ^ 2 ∈ Complex.slitPlane := by
+        rw [← Complex.ofReal_pow, ← Complex.ofReal_one, ← Complex.ofReal_add]
+        exact Complex.ofReal_mem_slitPlane.mpr (by positivity)
+      rw [← ((hasSum_perturbKernelG1_of_norm_le_one y hnorm hsp).mul_right
+        (Real.cos (rho * u) : ℂ)).tsum_eq]
+      exact tsum_congr fun n ↦ by dsimp only [a]; ring] at hs
+  exact hs.congr_fun fun n ↦ (intervalIntegral.integral_const_mul _ _).symm
 /-- Termwise perturbative expansion of `∫ u in 0..r, g₁(y; u) cos(ρ u)` for `0 ≤ r < 1`. -/
 theorem hasSum_integral_perturbKernelG1_mul_cos (y : ℂ) (rho : ℝ) {r : ℝ}
     (hr0 : 0 ≤ r) (hr1 : r < 1) :
     HasSum (fun n : ℕ ↦ (iteratedDeriv n (perturbKernelG1 y) 0 / (n ! : ℂ)) *
         ∫ u in (0 : ℝ)..r, (u : ℂ) ^ n * (Real.cos (rho * u) : ℂ))
-      (∫ u in (0 : ℝ)..r, perturbKernelG1 y (u : ℂ) * (Real.cos (rho * u) : ℂ)) := by
-  let a : ℕ → ℂ := fun n ↦ iteratedDeriv n (perturbKernelG1 y) 0 / (n ! : ℂ)
-  let R : ℝ := (r + 1) / 2
-  have hR : (R : ℂ) ∈ Metric.ball (0 : ℂ) 1 := by
-    rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_of_nonneg (by dsimp [R]; linarith)]
-    dsimp [R]; linarith
-  have hs := hasSum_intervalIntegral_of_le hr0
-    (fun n (u : ℝ) ↦ a n * ((u : ℂ) ^ n * (Real.cos (rho * u) : ℂ))) (fun _ ↦ by fun_prop)
-    (hasSum_perturbKernelG1 y hR).summable.norm fun n u hu ↦ by
-      rw [norm_mul, norm_mul, norm_pow, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
-        Real.norm_eq_abs, abs_of_nonneg hu.1]
-      simpa [a, norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg (by dsimp [R]; linarith :
-        0 ≤ R)] using mul_le_mul_of_nonneg_left (mul_le_mul (pow_le_pow_left₀ hu.1
-        (hu.2.trans (by dsimp [R]; linarith : r ≤ R)) n) (Real.abs_cos_le_one _) (abs_nonneg _)
-        (pow_nonneg (by dsimp [R]; linarith : 0 ≤ R) n)) (norm_nonneg (a n))
-  rw [show (∫ u in (0 : ℝ)..r, ∑' n, a n * ((u : ℂ) ^ n * (Real.cos (rho * u) : ℂ))) =
-      ∫ u in (0 : ℝ)..r, perturbKernelG1 y (u : ℂ) * (Real.cos (rho * u) : ℂ) from
-    intervalIntegral.integral_congr fun u hu ↦ by
-      rw [Set.uIcc_of_le hr0] at hu
-      have hm : (u : ℂ) ∈ Metric.ball (0 : ℂ) 1 := by
-        rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_of_nonneg hu.1]; exact hu.2.trans_lt hr1
-      rw [← ((hasSum_perturbKernelG1 y hm).mul_right (Real.cos (rho * u) : ℂ)).tsum_eq]
-      exact tsum_congr fun n ↦ by dsimp only [a]; ring] at hs
-  exact hs.congr_fun fun n ↦ (intervalIntegral.integral_const_mul _ _).symm
+      (∫ u in (0 : ℝ)..r, perturbKernelG1 y (u : ℂ) * (Real.cos (rho * u) : ℂ)) :=
+  hasSum_integral_perturbKernelG1_mul_cos_of_le y rho hr0 hr1.le
+/-- Termwise expansion of `∫ u in 0..1, g₁(y; u) cos(ρ u)` in terms of `perturbFn n ρ`. -/
+theorem hasSum_perturbKernelG1_mul_perturbFn (y : ℂ) (rho : ℝ) :
+    HasSum (fun n : ℕ ↦ (iteratedDeriv n (perturbKernelG1 y) 0 / (n ! : ℂ)) * (perturbFn n rho : ℂ))
+      (∫ u in (0 : ℝ)..1, perturbKernelG1 y (u : ℂ) * (Real.cos (rho * u) : ℂ)) := by
+  refine (hasSum_integral_perturbKernelG1_mul_cos_of_le y rho zero_le_one le_rfl).congr_fun
+    fun n ↦ by
+      rw [perturbFn_apply]
+      have hcm := Complex.ofRealCLM.intervalIntegral_comp_comm ((by fun_prop :
+        Continuous fun u : ℝ ↦ u ^ n * Real.cos (rho * u)).intervalIntegrable (μ := volume) 0 1)
+      simp only [Complex.ofRealCLM_apply, Complex.ofReal_mul, Complex.ofReal_pow] at hcm; rw [← hcm]
+/-- Full `ε → 0⁺` perturbative series for `G₁` (`Eq:fnro` with repaired `m / π` prefactor). -/
+theorem hasSum_salpeterG1_limit (m x t : ℝ) :
+    HasSum (fun n : ℕ ↦ ((m : ℂ) / (Real.pi : ℂ)) *
+        ((iteratedDeriv n (perturbKernelG1 ((m * t : ℝ) : ℂ)) 0 / (n ! : ℂ)) *
+          (perturbFn n (m * x) : ℂ)))
+      (((m : ℂ) / (Real.pi : ℂ)) * ∫ u in (0 : ℝ)..1,
+        perturbKernelG1 ((m * t : ℝ) : ℂ) (u : ℂ) * (Real.cos (u * (m * x)) : ℂ)) := by
+  convert (hasSum_perturbKernelG1_mul_perturbFn ((m * t : ℝ) : ℂ) (m * x)).mul_left
+    ((m : ℂ) / (Real.pi : ℂ)) using 2
+  exact intervalIntegral.integral_congr fun u _ ↦ by rw [mul_comm (m * x) u]
 
 /-! ### Part 3: Auxiliary Cosine Moment Integrals `perturbFn` -/
 
@@ -881,17 +1192,15 @@ private lemma g2_deriv_eq (y : ℂ) {n : ℕ} (hn : n < 9) :
 /-- Exact Taylor coefficients `g₂^{(n)}(y)` for `n = 0..8` (`Eq:g2Expansion`). -/
 theorem perturbKernelG2_iteratedDeriv_zero (y : ℂ) :
     iteratedDeriv 0 (perturbKernelG2 y) 0 = (-I) ^ 0 := by simp
-theorem perturbKernelG2_iteratedDeriv_one (y : ℂ) :
-    iteratedDeriv 1 (perturbKernelG2 y) 0 = (-I) ^ 1 * y / 2 := by
-  rw [g2_deriv_eq y (by omega)]; norm_num [g2Coeff]
-theorem perturbKernelG2_iteratedDeriv_two (y : ℂ) :
-    iteratedDeriv 2 (perturbKernelG2 y) 0 = (-I) ^ 2 * y ^ 2 / 2 ^ 2 := by
-  rw [g2_deriv_eq y (by omega)]; norm_num [g2Coeff]; ring
+theorem perturbKernelG2_iteratedDeriv_one (y : ℂ) : iteratedDeriv 1 (perturbKernelG2 y) 0 =
+    (-I) ^ 1 * y / 2 := by rw [g2_deriv_eq y (by omega)]; norm_num [g2Coeff]
+theorem perturbKernelG2_iteratedDeriv_two (y : ℂ) : iteratedDeriv 2 (perturbKernelG2 y) 0 =
+    (-I) ^ 2 * y ^ 2 / 2 ^ 2 := by rw [g2_deriv_eq y (by omega)]; norm_num [g2Coeff]; ring
 theorem perturbKernelG2_iteratedDeriv_three (y : ℂ) :
     iteratedDeriv 3 (perturbKernelG2 y) 0 = (-I) ^ 3 * (y / 2 ^ 3 * (6 + y ^ 2)) := by
   rw [g2_deriv_eq y (by omega)]; norm_num [g2Coeff, Nat.factorial]; ring
-theorem perturbKernelG2_iteratedDeriv_four (y : ℂ) :
-    iteratedDeriv 4 (perturbKernelG2 y) 0 = (-I) ^ 4 * (y ^ 2 / 2 ^ 4 * (24 + y ^ 2)) := by
+theorem perturbKernelG2_iteratedDeriv_four (y : ℂ) : iteratedDeriv 4 (perturbKernelG2 y) 0 =
+    (-I) ^ 4 * (y ^ 2 / 2 ^ 4 * (24 + y ^ 2)) := by
   rw [g2_deriv_eq y (by omega)]; norm_num [g2Coeff, Nat.factorial]; ring
 theorem perturbKernelG2_iteratedDeriv_five (y : ℂ) : iteratedDeriv 5 (perturbKernelG2 y) 0 =
     (-I) ^ 5 * (y / 2 ^ 5 * (240 + 60 * y ^ 2 + y ^ 4)) := by
@@ -927,6 +1236,109 @@ theorem integral_zpow_mul_cexp_mul_cos (n : ℕ) {z : ℂ} (hz : 0 < z.re) (alph
     push_cast; ring, show -(z + I * (alpha : ℂ)) * (u : ℂ) = -z * (u : ℂ) +
     -(I * ((alpha * u : ℝ) : ℂ)) by push_cast; ring, exp_add, exp_add]
   linear_combination ((1 / 2 : ℂ) * (u : ℂ) ^ (-(n : ℤ)) * exp (-z * (u : ℂ))) * hc
+
+private lemma summable_g2_taylor_aux (y : ℂ) :
+    Summable (fun n : ℕ ↦ ‖iteratedDeriv n (perturbKernelG2 y) 0 / (n ! : ℂ)‖) := by
+  let c₂ : ℕ → ℂ := fun n ↦ if Odd n then (binomHalf ((n + 1) / 2) : ℂ) else 0
+  have hnorm_sum : HasSum (fun n : ℕ ↦ ‖c₂ n‖) (∑' k : ℕ, |binomHalf (k + 1)|) := by
+    have he : HasSum (fun k : ℕ ↦ ‖c₂ (2 * k)‖) 0 :=
+      (hasSum_zero).congr_fun fun k ↦ by simp [c₂, Nat.not_odd_iff_even]
+    have ho : HasSum (fun k : ℕ ↦ ‖c₂ (2 * k + 1)‖) (∑' k : ℕ, |binomHalf (k + 1)|) :=
+      summable_abs_binomHalf_succ.1.hasSum.congr_fun fun k ↦ by
+        simp [c₂, Complex.norm_real, show (2 * k + 1 + 1) / 2 = k + 1 by omega]
+    have h := HasSum.even_add_odd (f := fun n ↦ ‖c₂ n‖) he ho; rwa [zero_add] at h
+  have hv_ball : ∀ ε ∈ Metric.ball (0 : ℂ) 1,
+      HasSum (fun n : ℕ ↦ c₂ n * ε ^ n) (ε / (sqrtOneAddSq ε + 1)) := fun ε hε ↦ by
+    by_cases hε0 : ε = 0
+    · subst hε0; rw [zero_div]
+      exact (hasSum_zero).congr_fun fun n ↦ by rcases n with _ | n <;> simp [c₂]
+    · rw [div_sqrtOneAddSq_add_one_eq hε hε0]
+      have ho : HasSum (fun k : ℕ ↦ c₂ (2 * k + 1) * ε ^ (2 * k + 1))
+          ((sqrtOneAddSq ε - 1) / ε) := by
+        refine ((hasSum_binomHalf_sq hε).div_const ε).congr_fun fun k ↦ ?_
+        simp only [c₂, odd_two_mul_add_one, ite_true, show (2 * k + 1 + 1) / 2 = k + 1 by omega]
+        rw [← pow_mul, show 2 * (k + 1) = (2 * k + 1) + 1 by omega, pow_succ]
+        field_simp [hε0]; ring
+      have he : HasSum (fun k : ℕ ↦ c₂ (2 * k) * ε ^ (2 * k)) 0 :=
+        (hasSum_zero).congr_fun fun k ↦ by simp [c₂, Nat.not_odd_iff_even]
+      have h := HasSum.even_add_odd (f := fun n ↦ c₂ n * ε ^ n) he ho; rwa [zero_add] at h
+  exact (summable_norm_taylor_of_l1_exp (by simp [c₂]) hnorm_sum.summable
+    (hnorm_sum.tsum_eq ▸ summable_abs_binomHalf_succ.2) (-I * y) hv_ball
+    (fun ε _ ↦ by rw [perturbKernelG2_apply]; ring_nf)
+    (analyticOnNhd_perturbKernelG2 y 0 (mem_ball_self one_pos))).1
+/-- Absolute summability of the Maclaurin coefficients of `perturbKernelG2 y`. -/
+theorem summable_norm_taylorCoeff_perturbKernelG2 (y : ℂ) :
+    Summable (fun n : ℕ ↦ ‖iteratedDeriv n (perturbKernelG2 y) 0 / (n ! : ℂ)‖) :=
+  summable_g2_taylor_aux y
+/-- Combined termwise series-integral interchange for `perturbKernelG2` over `(1, ∞)`
+(`0 < z.re`), reducing to `expIntegralN`. -/
+theorem hasSum_integral_perturbKernelG2_mul_cexp_cos (y : ℂ) {z : ℂ} (hz : 0 < z.re)
+    (alpha : ℝ) :
+    HasSum (fun n : ℕ ↦ (iteratedDeriv n (perturbKernelG2 y) 0 / (n ! : ℂ)) *
+        ((1 / 2 : ℂ) * (expIntegralN n (z - I * (alpha : ℂ)) +
+          expIntegralN n (z + I * (alpha : ℂ)))))
+      (∫ u in Ioi (1 : ℝ), exp (-z * (u : ℂ)) * perturbKernelG2 y ((u : ℂ)⁻¹) *
+        (Real.cos (alpha * u) : ℂ)) := by
+  let a : ℕ → ℂ := fun n ↦ iteratedDeriv n (perturbKernelG2 y) 0 / (n ! : ℂ)
+  let F : ℕ → ℝ → ℂ := fun n u ↦
+    a n * ((u : ℂ) ^ (-(n : ℤ)) * exp (-z * (u : ℂ)) * (Real.cos (alpha * u) : ℂ))
+  have hF_int (n : ℕ) : Integrable (F n) (volume.restrict (Ioi 1)) :=
+    ((integrableOn_zpow_mul_cexp n hz).integrable.norm.mono' ((by fun_prop : Measurable fun u : ℝ ↦
+      (u : ℂ) ^ (-(n : ℤ)) * exp (-z * (u : ℂ)) * (Real.cos (alpha * u) : ℂ)).aestronglyMeasurable)
+      (Eventually.of_forall fun u ↦ (by
+        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+        exact mul_le_of_le_one_right (norm_nonneg _) (Real.abs_cos_le_one _)))).const_mul (a n)
+  have hF_norm_sum : Summable (fun n : ℕ ↦ ∫ u in Ioi (1 : ℝ), ‖F n u‖) :=
+    ((summable_norm_taylorCoeff_perturbKernelG2 y).mul_right (∫ u in Ioi (1 : ℝ),
+      Real.exp (-z.re * u))).of_nonneg_of_le (fun _ ↦ integral_nonneg fun _ ↦ norm_nonneg _)
+      fun n ↦ ((setIntegral_mono_on (hF_int n).norm
+        ((integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hz) 1).integrable.const_mul ‖a n‖)
+        measurableSet_Ioi fun u (hu : 1 < u) ↦ by
+          dsimp only [F]; rw [norm_mul, norm_mul, norm_mul, zpow_neg, zpow_natCast, norm_inv,
+            norm_pow, Complex.norm_real, Real.norm_of_nonneg (by linarith), Complex.norm_exp,
+            show (-z * (u : ℂ)).re = -z.re * u by simp, Complex.norm_real, Real.norm_eq_abs]
+          refine mul_le_mul_of_nonneg_left ((mul_le_of_le_one_right (mul_nonneg
+            (inv_nonneg.mpr (pow_nonneg (by linarith) _)) (Real.exp_pos _).le)
+            (Real.abs_cos_le_one _)).trans (mul_le_of_le_one_left (Real.exp_pos _).le
+            (inv_le_one_of_one_le₀ (one_le_pow₀ hu.le)))) (norm_nonneg _)).trans_eq
+        (integral_const_mul _ _))
+  have hs := MeasureTheory.hasSum_integral_of_summable_integral_norm hF_int hF_norm_sum
+  rw [show (∫ u in Ioi (1 : ℝ), ∑' n : ℕ, F n u) = ∫ u in Ioi (1 : ℝ), exp (-z * (u : ℂ)) *
+      perturbKernelG2 y ((u : ℂ)⁻¹) * (Real.cos (alpha * u) : ℂ) from
+    setIntegral_congr_fun measurableSet_Ioi fun u (hu : 1 < u) ↦ by
+      have hu_ball : (u : ℂ)⁻¹ ∈ Metric.ball (0 : ℂ) 1 := by
+        rw [mem_ball_zero_iff, norm_inv, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
+        exact inv_lt_one_of_one_lt₀ hu
+      rw [← (((hasSum_perturbKernelG2 y hu_ball).mul_left (exp (-z * (u : ℂ)))).mul_right
+        (Real.cos (alpha * u) : ℂ)).tsum_eq]
+      exact tsum_congr fun n ↦ by
+        dsimp only [F, a]; rw [zpow_neg, zpow_natCast, inv_pow]; ring] at hs
+  exact hs.congr_fun fun n ↦ by
+    dsimp only [F, a]; rw [integral_const_mul, integral_zpow_mul_cexp_mul_cos n hz alpha]
+/-- Full perturbative expansion of `salpeterG2Reg m eps x t` (`0 < m`, `0 < eps`) in terms of
+`expIntegralN` (`Eq:g2_final` with repaired `1 / (2π)` prefactor and `e^{i m t}` phase). -/
+theorem hasSum_salpeterG2Reg {m : ℝ} (hm : 0 < m) {eps : ℝ} (heps : 0 < eps) (x t : ℝ) :
+    HasSum (fun n : ℕ ↦ ((m : ℂ) / (2 * (Real.pi : ℂ))) *
+        exp (((eps : ℂ) + I * (t : ℂ)) * (m : ℂ)) *
+        (iteratedDeriv n (perturbKernelG2 ((m : ℂ) * ((t : ℂ) - I * (eps : ℂ)))) 0 / (n ! : ℂ)) *
+        (expIntegralN n ((m : ℂ) * ((eps : ℂ) + I * (t : ℂ) - I * (x : ℂ))) +
+          expIntegralN n ((m : ℂ) * ((eps : ℂ) + I * (t : ℂ) + I * (x : ℂ)))))
+      (salpeterG2Reg m eps x t) := by
+  let z : ℂ := ((eps : ℂ) + I * (t : ℂ)) * (m : ℂ)
+  have hz_re : 0 < z.re := by dsimp only [z]; simpa using mul_pos heps hm
+  have hs := (hasSum_integral_perturbKernelG2_mul_cexp_cos ((m : ℂ) * ((t : ℂ) - I * (eps : ℂ)))
+    (z := z) hz_re (m * x)).mul_left (((m : ℂ) / (Real.pi : ℂ)) * exp z)
+  rw [show ((m : ℂ) / (Real.pi : ℂ)) * exp z * ∫ u in Ioi (1 : ℝ), exp (-z * (u : ℂ)) *
+      perturbKernelG2 ((m : ℂ) * ((t : ℂ) - I * (eps : ℂ))) ((u : ℂ)⁻¹) *
+      (Real.cos (m * x * u) : ℂ) = salpeterG2Reg m eps x t from by
+    rw [salpeterG2Reg_eq_changeOfVar hm heps x t]; congr 1
+    exact setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ by rw [mul_comm (m * x) u,
+      show -z * (u : ℂ) = -((eps : ℂ) + I * (t : ℂ)) * (m : ℂ) * (u : ℂ) from by
+        dsimp [z]; ring]] at hs
+  exact hs.congr_fun fun n ↦ by
+    rw [show z - I * ((m * x : ℝ) : ℂ) = (m : ℂ) * ((eps : ℂ) + I * (t : ℂ) - I * (x : ℂ)) by
+        dsimp [z]; push_cast; ring, show z + I * ((m * x : ℝ) : ℂ) = (m : ℂ) * ((eps : ℂ) + I *
+        (t : ℂ) + I * (x : ℂ)) by dsimp [z]; push_cast; ring]; ring
 
 /-- Boundary values and `z → 0` limits for `expIntegralN`. -/
 theorem expIntegralN_zero {z : ℂ} (hz : 0 < z.re) : expIntegralN 0 z = exp (-z) / z := by
@@ -1016,7 +1428,7 @@ theorem baeumerPropagatorClosed_eq_polar {m x tau : ℝ} (hm : m ≠ 0) (htau : 
     (tau / Real.sqrt (x ^ 2 + tau ^ 2)) = m * tau from by
     field_simp [(Real.sqrt_pos.mpr (by positivity) : 0 < Real.sqrt (x ^ 2 + tau ^ 2)).ne']]; ring
 
-/-- **Case-1 Erratum** algebraic difference for the inner Wick formula (`0 < m`, `0 < t`,
+/-- **Refuted source claim**: algebraic difference for the inner Wick formula (`0 < m`, `0 < t`,
 `x^2 < t^2`). -/
 theorem erratum_appx3_wick_inner_diff {m x t : ℝ} (hm : 0 < m) (_ht : 0 < t)
     (hxt : x ^ 2 < t ^ 2) :
@@ -1041,8 +1453,8 @@ theorem erratum_appx3_wick_inner_diff {m x t : ℝ} (hm : 0 < m) (_ht : 0 < t)
   linear_combination ((m : ℂ) * (t : ℂ) * exp (I * (m : ℂ) * (t : ℂ)) /
     (2 * (Real.sqrt (t ^ 2 - x ^ 2) : ℂ))) * (Real.besselY 1 y : ℂ) * I_sq
 
-/-- **Case-1 Erratum**: for every `m > 0` and `x : ℝ`, there exists `t > |x|` where the printed
-inner Wick formula disagrees with `salpeterPropagator m x t`. -/
+/-- **Refuted source claim**: for every `m > 0` and `x : ℝ`, there exists `t > |x|` where the
+printed inner Wick formula disagrees with `salpeterPropagator m x t`. -/
 theorem erratum_appx3_wick_inner_ne {m : ℝ} (hm : 0 < m) (x : ℝ) :
     ∃ t : ℝ, x ^ 2 < t ^ 2 ∧ 0 < t ∧
       I * ((m : ℂ) / 2) * ((t : ℂ) / (Real.sqrt (t ^ 2 - x ^ 2) : ℂ)) *

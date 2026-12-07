@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Charita Dellaporta, Patrick O'Hara,
    Theodoros Damoulas, "Decision Making under the Exponential Family: Distributionally Robust
-   Optimisation with Bayesian Ambiguity Sets", arXiv:2411.16829 (v1),
+   Optimisation with Bayesian Ambiguity Sets", arXiv:2411.16829 (v2),
    https://arxiv.org/abs/2411.16829. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 # Gamma, Digamma, and Logarithmic Gamma Expectations
 
 This module formalizes the Gamma, digamma, and logarithmic Gamma-expectation lemmas used across the
-conjugate exponential-family special cases in Appendix A of `arXiv:2411.16829v1` under standard
+conjugate exponential-family special cases in Appendix A of `arXiv:2411.16829v2` under standard
 Lean axioms.
 
 ## Main declarations

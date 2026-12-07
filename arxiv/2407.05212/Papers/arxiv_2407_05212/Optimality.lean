@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Fritz Gesztesy, Michael M. H. Pang, and Jonathan Stanfill,
 "Logarithmic Refinements of a Power Weighted Hardy--Rellich-Type Inequality",
-arXiv:2407.05212 (v1, 2024-07-06 preprint), https://arxiv.org/abs/2407.05212v1.
+arXiv:2407.05212 (v1, 2024-07-06 preprint), https://arxiv.org/abs/2407.05212v2.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Papers.arxiv_2407_05212.SphericalModes
 /-!
 # Optimality of $A_{n,\gamma}$ in the Logarithmic Hardy--Rellich Inequality
 
-This module proves the optimality statement in Theorem 2.3 of `arXiv:2407.05212v1`: excluding the
+This module proves the optimality statement in Theorem 2.3 of `arXiv:2407.05212v2`: excluding the
 two cases $(\alpha)$ $n = 2, \gamma = 2$ and $(\beta)$ $n = 3, \gamma = 1$, the constant
 $A_{n,\gamma}$ on the right-hand side of the logarithmic power-weighted Hardy--Rellich inequality
 `(2.7a)` on $B_n(0; R)$ is sharp. Using the single-mode test functions
@@ -50,7 +50,7 @@ converge to $0$ as $m \to \infty$.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2407.05212v1`, Section 2, proof of
+* `main.tex` (`arXiv:2407.05212v2`, Section 2, proof of
   `\label{t2.3}` optimality):
   * `(2.14)`–`(2.18)`: `Papers.arxiv_2407_05212.tendsto_optTestFun_rayleighQuotient`,
     `Papers.arxiv_2407_05212.tendsto_optTestFun_logRemainder_quotients`.

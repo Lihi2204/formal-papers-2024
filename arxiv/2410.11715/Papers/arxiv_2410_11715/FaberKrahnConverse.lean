@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Rose, "Gaussian upper heat kernel
    bounds and Faber-Krahn inequalities on graphs", arXiv:2410.11715,
-   https://arxiv.org/abs/2410.11715v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2410.11715v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2410_11715.ReverseDoubling
 
 This module formalizes the core parameter-selection lemma and fixed-dimension converse
 Faber-Krahn theorems from Section 7 of Christian Rose's characterization of Gaussian upper heat
-kernel bounds and relative Faber-Krahn inequalities on weighted graphs (`arXiv:2410.11715v1`),
+kernel bounds and relative Faber-Krahn inequalities on weighted graphs (`arXiv:2410.11715v2`),
 under standard Lean axioms. Building on `ReverseDoubling`, we define the repaired scale multiplier
 `choiceScaleA` and normalizing parameter `normalizingGamma`, and establish the choice-scale,
 normalizing-measure, and fixed-dimension converse Faber-Krahn theorems.
@@ -37,7 +37,7 @@ normalizing-measure, and fixed-dimension converse Faber-Krahn theorems.
   `Papers.arxiv_2410_11715.dirichletEigenvalue_ge_of_onDiagonal_volumeDoubling_doubleBall`,
   `Papers.arxiv_2410_11715.faberKrahn_of_onDiagonal_volumeDoubling_growth`.
 
-## Source correspondence & errata (`arXiv:2410.11715v1`, `main.tex:2405–2650`)
+## Source correspondence & errata (`arXiv:2410.11715v2`, `main.tex:2405–2650`)
 
 - Lemma 7.4 and Theorems 7.5–7.6.
 - **Errata**: (1) `main.tex:2413, 2531, 2569` omit $\gamma, \alpha$ in $A$, repaired here by

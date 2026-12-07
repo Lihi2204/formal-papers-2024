@@ -20,7 +20,7 @@ public import PaperLib.Geometry.Convex.PseudoCone.SphericalMap
 
 This module defines internal and restricted $C$-pseudo-cones, the radial Gauss image
 $\boldsymbol{\alpha}_K$, the reverse radial Gauss map $\alpha_K^*$, admissible dual measures
-$\lambda$, and the Gauss image measure $\lambda(K, \cdot)$ for `arXiv:2412.06005v1`, together
+$\lambda$, and the Gauss image measure $\lambda(K, \cdot)$ for `arXiv:2412.06005v4`, together
 with equations `\eqref{2.3}` and `\eqref{2.4}` and Borel evaluation of $\lambda(K, \cdot)$.
 
 ## Main declarations
@@ -34,7 +34,7 @@ with equations `\eqref{2.3}` and `\eqref{2.4}` and Borel evaluation of $\lambda(
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2412.06005v1`):
+`main.tex` (`arXiv:2412.06005v4`):
 - Sections `\label{sec1}` and `\label{sec2}`: internal pseudo-cones $psi(C)$,
   $\boldsymbol{\alpha}_K(\eta)$, $\omega_K$, $\alpha_K^*$, `\eqref{2.3}`, and `\eqref{2.4}`.
 - Section `\label{sec3}`: $\lambda(K, \cdot)$, `\eqref{2.x}`, and Borel evaluation.

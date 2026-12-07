@@ -1,5 +1,7 @@
 # Strong Convergence of Path Sensitivities (`arXiv:2411.15930v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Michael B. Giles, *Strong convergence of path sensitivities* (`arXiv:2411.15930v1`), proving that the Euler–Maruyama discretization of pathwise parameter sensitivities (tangent and higher-order derivative processes) for autonomous parameter-dependent stochastic differential equations achieves $O(h^{1/2})$ strong convergence in $L^p$ running-supremum norm for every $p \ge 2$, covering scalar first-order sensitivities (Sections 1–3), vector-valued SDEs driven by multi-dimensional Brownian motion with vector parameters up to second-order Hessian sensitivities (Section 4.1), and general $k$-th order scalar parameter sensitivities with explicit unconditional $k = 2$ instantiation (Section 4.2).
 
 ## Formalization Notes

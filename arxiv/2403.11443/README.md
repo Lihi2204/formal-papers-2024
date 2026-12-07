@@ -1,6 +1,8 @@
-# On Linear Threshold Policies for Continuous-Time Dynamic Yield Management (`arXiv:2403.11443v1`)
+# On Linear Threshold Policies for Continuous-Time Dynamic Yield Management (`arXiv:2403.11443v2`)
 
-Lean 4 formalization of Dipayan Banerjee, Alan Erera, and Alejandro Toriello, *"On Linear Threshold Policies for Continuous-Time Dynamic Yield Management"* ([arXiv:2403.11443v1](https://arxiv.org/abs/2403.11443), `_main.tex`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Dipayan Banerjee, Alan Erera, and Alejandro Toriello, *"On Linear Threshold Policies for Continuous-Time Dynamic Yield Management"* ([arXiv:2403.11443v2](https://arxiv.org/abs/2403.11443), `_main.tex`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
 
 ## Source & Attribution
 
@@ -14,7 +16,7 @@ Lean 4 formalization of Dipayan Banerjee, Alan Erera, and Alejandro Toriello, *"
 
 ## Scope
 
-- **Version pinned**: `arXiv:2403.11443v1` (matching `_main.tex`).
+- **Version pinned**: `arXiv:2403.11443v2` (matching `_main.tex`).
 - **Formalized mathematical content**: All mathematical theorems, lemmas, propositions, corollaries, and unnumbered analytical claims in Sections 1–3 and Appendix A of `_main.tex` (including Hodge's excursion formulas in Section 2.5, unknown-rate robustness, and online acceptance proportions). Where six compiled-text statements contain mathematical errors under the paper's standing assumptions, the main results use the sharp repaired formulations and both counterexamples and sharp repairs are formalized in `Errata.lean` and `QueueErrata.lean` (see [Formalization Notes](#formalization-notes)).
 - **Explicit scope boundaries**:
   - **Section 4 ("Numerical Results", `_main.tex` lines 480–585)**: Simulation experiments, logarithmic regret plots (`fig:mid_regrets`, `fig:hilo_regrets`), and numerically computed DP threshold plots (`fig:ex1`, `fig:comp_thresholds`) are empirical numerical studies rather than mathematical theorems and are not formalized.
@@ -63,7 +65,7 @@ Root umbrella: [`Papers/arxiv-2403.11443.lean`](Papers/arxiv_2403_11443/) import
 
 ## Formalization Notes
 
-This document records six mathematical discrepancies identified in the compiled text of Dipayan Banerjee, Alan Erera, and Alejandro Toriello, *"On Linear Threshold Policies for Continuous-Time Dynamic Yield Management"*, [`arXiv:2403.11443v1`](https://arxiv.org/abs/2403.11443) (`_main.tex`), together with genuine-carrier counterexamples and sharp repairs formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [`Errata.lean`](Papers/arxiv_2403_11443/Errata.lean) and [`QueueErrata.lean`](Papers/arxiv_2403_11443/QueueErrata.lean).
+This document records six mathematical discrepancies identified in the compiled text of Dipayan Banerjee, Alan Erera, and Alejandro Toriello, *"On Linear Threshold Policies for Continuous-Time Dynamic Yield Management"*, [`arXiv:2403.11443v2`](https://arxiv.org/abs/2403.11443) (`_main.tex`), together with genuine-carrier counterexamples and sharp repairs formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [`Errata.lean`](Papers/arxiv_2403_11443/Errata.lean) and [`QueueErrata.lean`](Papers/arxiv_2403_11443/QueueErrata.lean).
 
 1. **Omitted `(0, 1)` transition in the DTMC transition probabilities (`_main.tex`, Section 2.2.1, line 272)**
    - **Printed statement**: The case split for $q_{i, j}$ specifies $i \ge 1, j \in \{1, \dots, i + 1\}$; $i \le -1, j \le i + 1$; and $i \ge 0, j \le 0$, declaring all other entries to be zero.

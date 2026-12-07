@@ -1,5 +1,7 @@
 # Noise Removal in One-Dimensional Signals using Iterative Shrinkage Total Variation Algorithm
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the variational formulation, Fenchel–Rockafellar duality, and Algorithm 1
 convergence theory from Joyce Oliveira dos Santos and Francisco Márcio Barboza, *"Noise Removal in
 One-Dimensional Signals using Iterative Shrinkage Total Variation Algorithm"* (`arXiv:2410.08404`).
@@ -9,7 +11,7 @@ One-Dimensional Signals using Iterative Shrinkage Total Variation Algorithm"* (`
 - **Title**: *Noise Removal in One-Dimensional Signals using Iterative Shrinkage Total Variation Algorithm*
 - **Author(s)**: Joyce Oliveira dos Santos, Francisco Márcio Barboza
 - **Copyright**: Copyright © 2024 Joyce Oliveira dos Santos, Francisco Márcio Barboza (retained under CC BY 4.0).
-- **Source**: <https://arxiv.org/abs/2410.08404> (`arXiv:2410.08404`, submitted 2024-10-10); arXiv math.OC (2024)
+- **Source**: <https://arxiv.org/abs/2410.08404> (`arXiv:2410.08404v1`, submitted 2024-10-10); arXiv math.OC (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (<https://creativecommons.org/licenses/by/4.0/>, legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

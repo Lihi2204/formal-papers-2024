@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alessandro Monteverdi, Elizabeth
    Winstanley, "Some addition theorems for spin-weighted spherical harmonics", arXiv:2410.23201
-   (v1), https://arxiv.org/abs/2410.23201v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2410.23201v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.Complex.Arg
 # Euler Angles, `SU(2)` Polynomial Representations, and the SWSH Addition Theorem
 
 Formalizes the Euler angle parametrisation of relative `SU(2)` rotations (`\label{def:euler}`,
-eqs. `(3.7a)`–`(3.7c)` of `arXiv:2410.23201v1`), the homogeneous polynomial representation
+eqs. `(3.7a)`–`(3.7c)` of `arXiv:2410.23201v2`), the homogeneous polynomial representation
 `repMatrix` of `SU(2)` on binary forms of degree `2ℓ`, the spin-weighted spherical harmonic
 addition theorem (`\label{thm:addition}`, eq. `(3.8)` with the repaired factor `(-1)^{s'}`),
 and its coincidence limit (`\label{thm:corollary}`, eq. `(3.11)`).
@@ -50,7 +50,7 @@ and its coincidence limit (`\label{thm:corollary}`, eq. `(3.11)`).
 
 ## Source correspondence
 
-* `swsh.tex` (`arXiv:2410.23201v1`, Section III):
+* `swsh.tex` (`arXiv:2410.23201v2`, Section III):
   - `\label{def:euler}` (Definition 5, eqs. `(3.7a)`–`(3.7c)`): `eulerAngles`,
     `cos_eulerAngles_beta`, `cot_eulerAngles_alpha`, `cot_eulerAngles_gamma`, `eulerAngles_self`.
   - `\label{thm:addition}` (Proposition 6, eq. `(3.8)`): `swsh_addition_theorem`,

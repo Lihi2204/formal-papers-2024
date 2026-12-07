@@ -1,5 +1,7 @@
 # Identities and Generating Functions of Products of Generalized Fibonacci numbers, Catalan and Harmonic Numbers (`arXiv:2406.02937v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vladimir V. Kruchinin and Maria Y. Perminova, *"Identities and Generating
 Functions of Products of Generalized Fibonacci numbers, Catalan and Harmonic Numbers"*
 (`arXiv:2406.02937v1`). All definitions, propositions, theorems, corollaries, analytic series

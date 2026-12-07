@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Evan Randles, "A note on the completeness
-   of Fourier-based metrics on measures", arXiv:2402.03983, https://arxiv.org/abs/2402.03983v1.
+   of Fourier-based metrics on measures", arXiv:2402.03983, https://arxiv.org/abs/2402.03983v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import TauCeti.MeasureTheory.VectorMeasure.WithDensity
 Foundational analytic and measure-theoretic machinery for complex finite Borel measures on
 $\mathbb{R}^d$ (`EuclideanSpace ℝ (Fin d)`), formalized under standard Lean axioms from Evan
 Randles, *A note on the completeness of Fourier-based metrics on measures*
-(`arXiv:2402.03983v1`):
+(`arXiv:2402.03983v2`):
 
 1. **Multi-indices and monomials**: order `multiIndexOrder`, multi-factorial
    `multiIndexFactorial`, coordinate monomials `coordMonomial`, and canonical coordinate word

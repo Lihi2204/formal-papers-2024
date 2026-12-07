@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2406.12343v1`: Iterated and Modified Collocation for Fredholm Equations with Green's Kernels
+# Formalization of `arXiv:2406.12343v2`: Iterated and Modified Collocation for Fredholm Equations with Green's Kernels
 
-Lean 4 formalization of Gobinda Rakshit, Shashank K. Shukla, and Akshay S. Rane, *A note on improvement by iteration for the approximate solutions of second kind Fredholm integral equations with Green's kernels* (`arXiv:2406.12343v1`; DOI `10.1007/s41478-025-00882-0`, *J Anal* 33, 1599–1621, 2025), compiled source `GR-AR-SS_F.tex`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Gobinda Rakshit, Shashank K. Shukla, and Akshay S. Rane, *A note on improvement by iteration for the approximate solutions of second kind Fredholm integral equations with Green's kernels* (`arXiv:2406.12343v2`; DOI `10.1007/s41478-025-00882-0`, *J Anal* 33, 1599–1621, 2025), compiled source `GR-AR-SS_F.tex`.
 
 **Scope & Axiom Status:** Every definition, construction, divided-difference lemma, intermediate proposition, main convergence theorem (Theorem 4 and Theorem 5), concrete non-$C^1$ Dirichlet Sturm–Liouville Green's kernel witness, Section 4 non-Gauss collocation example, and Case-1 formalization note repair/counterexample is proved with zero `sorry`s **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero conjectured hypotheses and zero external axioms. As detailed in [Formalization Notes](#formalization-notes), literal Proposition 3 (`GR-AR-SS_F.tex:696`) states $x \in C^{2r+1}([0,1])$ uniformly for $r \ge 0$, which reads $x \in C^1([0,1])$ when $r = 0$, whereas its proof (`GR-AR-SS_F.tex:753`) and downstream Theorem 5 (`GR-AR-SS_F.tex:788`) require $x \in C^2([0,1])$; both the $C^1([0,1])$ counterexample (`ZeroDegreeCounterexample`) and the full repaired $r = 0$ superconvergence theorem under $x \in C^2([0,1])$ (`ZeroDegreeSuperconvergence`, feeding into `ConvergenceTheorems`) are proved under standard Lean axioms. Theorem 5 and Proposition 3 (`r = 0`) use $C^\alpha$ kernel triangle regularity with $\alpha \ge 2$ and $\alpha \ge 3$ respectively (corresponding to the kernel regularity assumption at `GR-AR-SS_F.tex:179`).
 
 ## Formalization Notes
 
-This section records statement discrepancies observed when formalizing Gobinda Rakshit, Shashank K. Shukla, and Akshay S. Rane, *A note on improvement by iteration for the approximate solutions of second kind Fredholm integral equations with Green's kernels* (`arXiv:2406.12343v1`, source file `GR-AR-SS_F.tex`).
+This section records statement discrepancies observed when formalizing Gobinda Rakshit, Shashank K. Shukla, and Akshay S. Rane, *A note on improvement by iteration for the approximate solutions of second kind Fredholm integral equations with Green's kernels* (`arXiv:2406.12343v2`, source file `GR-AR-SS_F.tex`).
 
 ### 1. Proposition 3: Regularity Requirement at `r = 0` (`C^1([0, 1])` vs. `C^2([0, 1])`)
 
@@ -28,7 +30,7 @@ This section records statement discrepancies observed when formalizing Gobinda R
 - **Title**: *A note on improvement by iteration for the approximate solutions of second kind Fredholm integral equations with Green's kernels*
 - **Author(s)**: Gobinda Rakshit, Shashank K. Shukla, Akshay S. Rane
 - **Copyright**: Copyright © 2024 Gobinda Rakshit, Shashank K. Shukla, Akshay S. Rane (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.12343 (`arXiv:2406.12343`, formalized from `arXiv:2406.12343v1`); DOI: https://doi.org/10.1007/s41478-025-00882-0; J Anal 33, 1599-1621 (2025)
+- **Source**: https://arxiv.org/abs/2406.12343 (`arXiv:2406.12343`, formalized from `arXiv:2406.12343v2`); DOI: https://doi.org/10.1007/s41478-025-00882-0; J Anal 33, 1599-1621 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

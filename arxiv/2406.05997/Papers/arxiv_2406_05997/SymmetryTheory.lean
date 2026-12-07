@@ -12,8 +12,10 @@ module
 public import Mathlib.Analysis.Calculus.LineDeriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import PaperLib.Geometry.MinimalSurface.MinimalGraph
 
+import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
@@ -54,8 +56,7 @@ families on their canonical geometric base solutions.
 ## Source correspondence
 
 Corresponds to `arXiv:2406.05997v2` (`main_2nd.tex`):
-- Section 3 (`\label{sec:symmetries}`, lines 193–217, eqs. `\eqref{eq:non-linear}`,
-  `\eqref{eq:linearized}`, and eq. (11)): `frechetDirDeriv`, `SolvesEvolutionOn`,
+- Section 3 (lines 193–217, eqs. (12)–(14)): `frechetDirDeriv`, `SolvesEvolutionOn`,
   `SolvesLinearizedEvolutionOn`, `hasDerivAt_perturbedEvolutionResidual_zero_iff`,
   `IsExactlySolvableEvolutionOn`.
 - Section 7, Example 7.2 (lines 645–662, eqs. (57)–(58)): `liouvilleOp`, `liouvilleLinearizedOp`,
@@ -192,20 +193,21 @@ theorem hasDerivAt_perturbedEvolutionResidual_zero_iff {X : Type*} {K : (X → �
   have hres := hasDerivAt_perturbedEvolutionResidual hu hS hK
   exact ⟨fun h0 ↦ sub_eq_zero.mp (hres.unique h0), fun heq ↦ by simpa [heq] using hres⟩
 
-/-- Exact solvability of `u_t = K(u)` around a profile `u` on `I × U`: infinitely many distinct
-restrictions to `I × U` of symmetries solving `SolvesLinearizedEvolutionOn K u S_ext I U`. -/
+/-- Exact solvability of `u_t = K(u)` around a profile `u` on `I × U`: existence of a countably
+infinite `ℝ`-linearly independent family of symmetries (restricted to `I × U`) solving
+`SolvesLinearizedEvolutionOn K u (S n) I U`. -/
 def IsExactlySolvableEvolutionOn {X : Type*} (K : (X → ℝ) → (X → ℝ)) (u : ℝ → X → ℝ)
     (I : Set ℝ) (U : Set X) : Prop :=
-  Set.Infinite {S : I × U → ℝ |
-    ∃ S_ext : ℝ → X → ℝ, SolvesLinearizedEvolutionOn K u S_ext I U ∧
-      ∀ p : I × U, S p = S_ext p.1 p.2}
+  ∃ S : ℕ → ℝ → X → ℝ,
+    (∀ n, SolvesLinearizedEvolutionOn K u (S n) I U) ∧
+      LinearIndependent ℝ (fun n (p : I × U) ↦ S n p.1 p.2)
 /-- Unfolding identity for `IsExactlySolvableEvolutionOn`. -/
 theorem isExactlySolvableEvolutionOn_def {X : Type*} (K : (X → ℝ) → (X → ℝ)) (u : ℝ → X → ℝ)
     (I : Set ℝ) (U : Set X) :
     IsExactlySolvableEvolutionOn K u I U ↔
-      Set.Infinite {S : I × U → ℝ |
-        ∃ S_ext : ℝ → X → ℝ, SolvesLinearizedEvolutionOn K u S_ext I U ∧
-          ∀ p : I × U, S p = S_ext p.1 p.2} := by rfl
+      ∃ S : ℕ → ℝ → X → ℝ,
+        (∀ n, SolvesLinearizedEvolutionOn K u (S n) I U) ∧
+          LinearIndependent ℝ (fun n (p : I × U) ↦ S n p.1 p.2) := by rfl
 
 /-- One-dimensional linear transport spatial operator `K(v)(x) = v_x(x)`. -/
 noncomputable def linearTransportOp (v : ℝ → ℝ) (x : ℝ) : ℝ := deriv v x
@@ -268,13 +270,27 @@ theorem solvesLinearizedEvolutionOn_linearTransportWave {u : ℝ → ℝ → ℝ
 theorem isExactlySolvableEvolutionOn_linearTransportOp {u : ℝ → ℝ → ℝ}
     (hu : ∀ t x, DifferentiableAt ℝ (u t) x) :
     IsExactlySolvableEvolutionOn linearTransportOp u Set.univ Set.univ := by
-  let f : ℝ → (↥(Set.univ : Set ℝ) × ↥(Set.univ : Set ℝ)) → ℝ :=
-    fun k p ↦ linearTransportWave k p.1.1 p.2.1
-  have hinj : Function.Injective f := fun k₁ k₂ hk ↦ by
-    simpa [f, linearTransportWave] using congr_fun hk (⟨0, trivial⟩, ⟨1, trivial⟩)
-  refine (Set.infinite_range_of_injective hinj).mono ?_
-  rintro _ ⟨k, rfl⟩
-  exact ⟨linearTransportWave k, solvesLinearizedEvolutionOn_linearTransportWave hu k, fun _ ↦ rfl⟩
+  refine ⟨fun n : ℕ ↦ linearTransportWave (n : ℝ),
+    fun n ↦ solvesLinearizedEvolutionOn_linearTransportWave hu (n : ℝ), ?_⟩
+  rw [linearIndependent_iff']
+  intro s c hc
+  let P : Polynomial ℝ := ∑ n ∈ s, Polynomial.C (c n) * Polynomial.X ^ n
+  have hP_zero : P = 0 := by
+    refine Polynomial.eq_zero_of_infinite_isRoot P ?_
+    refine (Set.infinite_range_of_injective Real.exp_strictMono.injective).mono ?_
+    rintro _ ⟨y, rfl⟩
+    have heval := congr_fun hc (⟨0, trivial⟩, ⟨y, trivial⟩)
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply,
+      linearTransportWave_apply, add_zero] at heval
+    simpa [P, Polynomial.IsRoot.def, Polynomial.eval_finsetSum, Real.exp_nat_mul] using heval
+  intro n hn
+  have hcoeff := congrArg (fun q : Polynomial ℝ ↦ q.coeff n) hP_zero
+  simp only [P, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow,
+    Polynomial.coeff_zero] at hcoeff
+  rw [Finset.sum_eq_single n] at hcoeff
+  · simpa using hcoeff
+  · intro m _ hmn; simp [hmn.symm]
+  · intro h_not; exact absurd hn h_not
 
 /-- Concrete inhabitedness witness pairing `SolvesEvolutionOn` and `IsExactlySolvableEvolutionOn`
 for `linearTransportWave 1`. -/
@@ -345,32 +361,31 @@ theorem IsPDESymmetryOn.add_of_hasLineDerivAt {F : (ℝ² → ℝ) → (ℝ² �
     IsPDESymmetryOn F u (S₁ + S₂) U :=
   fun x hx ↦ by simpa [h₁.frechetDirDeriv_eq_zero hx, h₂.frechetDirDeriv_eq_zero hx] using hadd x hx
 
-/-- Existence of infinitely many distinct `C²` symmetries restricted to `U ⊆ ℝ²` for a stationary
-planar PDE operator `F` around `u`. -/
+/-- Existence of an infinite `ℝ`-linearly independent family of `C²` symmetries (restricted to
+`U ⊆ ℝ²`) for a stationary planar PDE operator `F` around `u`. -/
 def HasInfinitelyManyPDESymmetriesOn (F : (ℝ² → ℝ) → (ℝ² → ℝ)) (u : ℝ² → ℝ) (U : Set ℝ²) :
     Prop :=
-  Set.Infinite {f : U → ℝ |
-    ∃ S : ℝ² → ℝ, ContDiffOn ℝ 2 S U ∧ IsPDESymmetryOn F u S U ∧ ∀ x : U, f x = S x.1}
+  ∃ S : ℕ → ℝ² → ℝ,
+    (∀ n, ContDiffOn ℝ 2 (S n) U ∧ IsPDESymmetryOn F u (S n) U) ∧
+      LinearIndependent ℝ (fun n (x : U) ↦ S n x.1)
 /-- Unfolding identity for `HasInfinitelyManyPDESymmetriesOn`. -/
 theorem hasInfinitelyManyPDESymmetriesOn_def (F : (ℝ² → ℝ) → (ℝ² → ℝ)) (u : ℝ² → ℝ)
     (U : Set ℝ²) :
     HasInfinitelyManyPDESymmetriesOn F u U ↔
-      Set.Infinite {f : U → ℝ |
-        ∃ S : ℝ² → ℝ, ContDiffOn ℝ 2 S U ∧ IsPDESymmetryOn F u S U ∧ ∀ x : U, f x = S x.1} := by
+      ∃ S : ℕ → ℝ² → ℝ,
+        (∀ n, ContDiffOn ℝ 2 (S n) U ∧ IsPDESymmetryOn F u (S n) U) ∧
+          LinearIndependent ℝ (fun n (x : U) ↦ S n x.1) := by
   rfl
 
-/-- Criterion for `HasInfinitelyManyPDESymmetriesOn` from an infinite family of `C²` symmetries
-that takes distinct values at a point `x₀ ∈ U`. -/
+/-- Criterion for `HasInfinitelyManyPDESymmetriesOn` from an infinite `ℝ`-linearly independent
+family of `C²` symmetries on `U`. -/
 theorem hasInfinitelyManyPDESymmetriesOn_of_family {ι : Type*} [Infinite ι]
     {F : (ℝ² → ℝ) → (ℝ² → ℝ)} {u : ℝ² → ℝ} {U : Set ℝ²} (S : ι → ℝ² → ℝ)
-    (hC2 : ∀ i, ContDiffOn ℝ 2 (S i) U) (hsym : ∀ i, IsPDESymmetryOn F u (S i) U) {x₀ : ℝ²}
-    (hx₀ : x₀ ∈ U) (hinj : Function.Injective (fun i ↦ S i x₀)) :
+    (hC2 : ∀ i, ContDiffOn ℝ 2 (S i) U) (hsym : ∀ i, IsPDESymmetryOn F u (S i) U)
+    (hli : LinearIndependent ℝ (fun i (x : U) ↦ S i x.1)) :
     HasInfinitelyManyPDESymmetriesOn F u U := by
-  let restrict : ι → U → ℝ := fun i x ↦ S i x.1
-  have hrinj : Function.Injective restrict := fun i j hij ↦ hinj (congr_fun hij ⟨x₀, hx₀⟩)
-  refine (Set.infinite_range_of_injective hrinj).mono ?_
-  rintro _ ⟨i, rfl⟩
-  exact ⟨S i, hC2 i, hsym i, fun _ ↦ rfl⟩
+  let e : ℕ ↪ ι := Infinite.natEmbedding ι
+  exact ⟨fun n ↦ S (e n), fun n ↦ ⟨hC2 (e n), hsym (e n)⟩, hli.comp e e.injective⟩
 
 section PartialPerturbations
 
@@ -822,14 +837,80 @@ theorem isPDESymmetryOn_catenoidSymmetryMode (k : ℝ) :
   rw [partialXX_catenoidSymmetryMode, partialYY_catenoidSymmetryMode,
     exp_neg_two_mul_catenoidConformalFactor, ← one_sub_tanh_sq]; ring
 
+private lemma exists_min_ne_zero {s : Finset ℕ} {c : ℕ → ℝ} (h : ¬ ∀ n ∈ s, c n = 0) :
+    ∃ m ∈ s, c m ≠ 0 ∧ ∀ n ∈ s, c n ≠ 0 → m ≤ n := by
+  push Not at h
+  obtain ⟨n₀, hn₀, hcn₀⟩ := h
+  let s₀ := s.filter (fun n ↦ c n ≠ 0)
+  have hs₀ : s₀.Nonempty := ⟨n₀, Finset.mem_filter.mpr ⟨hn₀, hcn₀⟩⟩
+  have hm := Finset.mem_filter.mp (Finset.min'_mem s₀ hs₀)
+  exact ⟨_, hm.1, hm.2, fun n hn hcn ↦ Finset.min'_le s₀ n (Finset.mem_filter.mpr ⟨hn, hcn⟩)⟩
+
+private lemma exists_max_ne_zero {s : Finset ℕ} {c : ℕ → ℝ} (h : ¬ ∀ n ∈ s, c n = 0) :
+    ∃ N ∈ s, c N ≠ 0 ∧ ∀ n ∈ s, c n ≠ 0 → n ≤ N := by
+  push Not at h
+  obtain ⟨n₀, hn₀, hcn₀⟩ := h
+  let s₀ := s.filter (fun n ↦ c n ≠ 0)
+  have hs₀ : s₀.Nonempty := ⟨n₀, Finset.mem_filter.mpr ⟨hn₀, hcn₀⟩⟩
+  have hN := Finset.mem_filter.mp (Finset.max'_mem s₀ hs₀)
+  exact ⟨_, hN.1, hN.2, fun n hn hcn ↦ Finset.le_max' s₀ n (Finset.mem_filter.mpr ⟨hn, hcn⟩)⟩
+
+/-- The Darboux symmetry modes `catenoidSymmetryMode (n : ℝ)` (`n : ℕ`) are `ℝ`-linearly
+independent on `ℝ²`. -/
+theorem linearIndependent_catenoidSymmetryMode :
+    LinearIndependent ℝ (fun n : ℕ ↦ fun x : (Set.univ : Set ℝ²) ↦
+      catenoidSymmetryMode (n : ℝ) x.1) := by
+  rw [linearIndependent_iff']
+  intro s c hc
+  by_contra hne
+  obtain ⟨m, hm_s, hcm, hm_le⟩ := exists_min_ne_zero hne
+  let P : Polynomial ℝ :=
+    ∑ n ∈ s,
+      (Polynomial.C (c n * ((n : ℝ) - 1)) * Polynomial.X ^ (n + 2) +
+        Polynomial.C (c n * ((n : ℝ) + 1)) * Polynomial.X ^ n)
+  have hP_zero : P = 0 := by
+    refine Polynomial.eq_zero_of_infinite_isRoot P ?_
+    refine (Set.infinite_range_of_injective Real.exp_strictMono.injective).mono ?_
+    rintro _ ⟨t, rfl⟩
+    have heval := congr_fun hc ⟨WithLp.toLp 2 ![t, 0], trivial⟩
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply,
+      catenoidSymmetryMode_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, mul_zero, Real.cos_zero, mul_one] at heval
+    have hden : Real.exp t ^ 2 + 1 ≠ 0 := by positivity
+    have htanh : Real.tanh t = (Real.exp t ^ 2 - 1) / (Real.exp t ^ 2 + 1) := by
+      rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq, Real.exp_neg]
+      field_simp [(Real.exp_pos t).ne']
+    have hmul := congrArg (· * (Real.exp t ^ 2 + 1)) heval
+    rw [zero_mul, Finset.sum_mul] at hmul
+    simp only [Polynomial.IsRoot.def, P, Polynomial.eval_finsetSum, Polynomial.eval_add,
+      Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
+    refine Eq.trans ?_ hmul
+    refine Finset.sum_congr rfl fun n _ ↦ ?_
+    rw [htanh, Real.exp_nat_mul]; field_simp [hden]; ring
+  have hcoeff := congrArg (fun q : Polynomial ℝ ↦ q.coeff m) hP_zero
+  have hsum : P.coeff m = c m * ((m : ℝ) + 1) := by
+    simp only [P, Polynomial.finsetSum_coeff, Polynomial.coeff_add, Polynomial.coeff_C_mul_X_pow]
+    rw [Finset.sum_eq_single m]
+    · simp
+    · intro n hn hnm
+      by_cases hcn : c n = 0
+      · simp [hcn]
+      · have hlt : m < n := lt_of_le_of_ne (hm_le n hn hcn) hnm.symm
+        have hlt2 : m < n + 2 := by omega
+        simp [hlt.ne, hlt2.ne]
+    · intro hm_not; exact absurd hm_s hm_not
+  rw [hsum, Polynomial.coeff_zero] at hcoeff
+  exact hcm ((mul_eq_zero.mp hcoeff).resolve_right (by positivity))
+
 /-- **Infinite symmetry family for the Liouville equation on the catenoid**: `liouvilleOp`
-possesses infinitely many distinct `C²` symmetries around `catenoidConformalFactor` on `ℝ²`. -/
+possesses infinitely many `ℝ`-linearly independent `C²` symmetries around
+`catenoidConformalFactor` on `ℝ²`. -/
 theorem hasInfinitelyManyPDESymmetriesOn_catenoidConformalFactor :
-    HasInfinitelyManyPDESymmetriesOn liouvilleOp catenoidConformalFactor Set.univ := by
-  refine hasInfinitelyManyPDESymmetriesOn_of_family catenoidSymmetryMode
-    (fun k ↦ (contDiff_catenoidSymmetryMode k).contDiffOn.of_le le_top)
-    isPDESymmetryOn_catenoidSymmetryMode (Set.mem_univ (0 : ℝ²)) fun k₁ k₂ hk ↦ ?_
-  simpa [catenoidSymmetryMode] using hk
+    HasInfinitelyManyPDESymmetriesOn liouvilleOp catenoidConformalFactor Set.univ :=
+  hasInfinitelyManyPDESymmetriesOn_of_family (fun n : ℕ ↦ catenoidSymmetryMode (n : ℝ))
+    (fun n ↦ (contDiff_catenoidSymmetryMode (n : ℝ)).contDiffOn.of_le le_top)
+    (fun n ↦ isPDESymmetryOn_catenoidSymmetryMode (n : ℝ))
+    linearIndependent_catenoidSymmetryMode
 
 /-! ### Elliptic sinh-Gordon PDE, Fréchet linearization, and CMC cylinder symmetries -/
 
@@ -987,24 +1068,82 @@ theorem isPDESymmetryOn_cmcCylinderSymmetryMode (cH k : ℝ) :
   rw [partialXX_cmcCylinderSymmetryMode, partialYY_cmcCylinderSymmetryMode]
   simp only [mul_zero, Real.cosh_zero, mul_one]; ring
 
+/-- The dispersive Fourier–hyperbolic modes `cmcCylinderSymmetryMode cH (n : ℝ)` (`n : ℕ`)
+are `ℝ`-linearly independent on `ℝ²`. -/
+theorem linearIndependent_cmcCylinderSymmetryMode (cH : ℝ) :
+    LinearIndependent ℝ (fun n : ℕ ↦ fun x : (Set.univ : Set ℝ²) ↦
+      cmcCylinderSymmetryMode cH (n : ℝ) x.1) := by
+  rw [linearIndependent_iff']
+  intro s c hc
+  by_contra hne
+  obtain ⟨N, hN_s, hcN, hN_ge⟩ := exists_max_ne_zero hne
+  by_cases hN0 : N = 0
+  · have heval := congr_fun hc ⟨WithLp.toLp 2 ![0, 0], trivial⟩
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply,
+      cmcCylinderSymmetryMode_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, mul_zero, Real.cosh_zero, Real.cos_zero, mul_one] at heval
+    rw [Finset.sum_eq_single 0] at heval
+    · exact hcN (hN0 ▸ heval)
+    · intro n hn hn0
+      by_cases hcn : c n = 0
+      · exact hcn
+      · exfalso; have := hN_ge n hn hcn; omega
+    · intro h0; exact absurd (hN0 ▸ hN_s) h0
+  · let s₀ := s.filter (fun n ↦ c n ≠ 0)
+    let P : Polynomial ℝ :=
+      ∑ n ∈ s₀, (Polynomial.C (c n) * Polynomial.X ^ (N + n) +
+        Polynomial.C (c n) * Polynomial.X ^ (N - n))
+    have hP_zero : P = 0 := by
+      refine Polynomial.eq_zero_of_infinite_isRoot P ?_
+      refine (Set.infinite_range_of_injective Real.exp_strictMono.injective).mono ?_
+      rintro _ ⟨t, rfl⟩
+      have heval := congr_fun hc ⟨WithLp.toLp 2 ![0, t], trivial⟩
+      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply,
+        cmcCylinderSymmetryMode_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one, mul_zero, Real.cos_zero, mul_one] at heval
+      have hs_eq : ∑ n ∈ s, c n * Real.cosh ((n : ℝ) * t) =
+          ∑ n ∈ s₀, c n * Real.cosh ((n : ℝ) * t) := by
+        rw [Finset.sum_filter]
+        refine Finset.sum_congr rfl fun n _ ↦ ?_
+        by_cases hcn : c n = 0 <;> simp [hcn]
+      rw [hs_eq] at heval
+      have hmul := congrArg ((2 * Real.exp t ^ N) * ·) heval
+      rw [mul_zero, Finset.mul_sum] at hmul
+      simp only [Polynomial.IsRoot.def, P, Polynomial.eval_finsetSum, Polynomial.eval_add,
+        Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
+      refine Eq.trans ?_ hmul
+      refine Finset.sum_congr rfl fun n hn ↦ ?_
+      have hnN : n ≤ N := hN_ge n (Finset.mem_filter.mp hn).1 (Finset.mem_filter.mp hn).2
+      have hpow : Real.exp t ^ N = Real.exp t ^ (N - n) * Real.exp t ^ n := by
+        rw [← pow_add, Nat.sub_add_cancel hnN]
+      have hne_pow : Real.exp t ^ n ≠ 0 := pow_ne_zero n (Real.exp_pos t).ne'
+      rw [Real.cosh_eq, Real.exp_neg, Real.exp_nat_mul, pow_add]
+      field_simp [hne_pow]
+      rw [hpow]
+      ring
+    have hcoeff := congrArg (fun q : Polynomial ℝ ↦ q.coeff (2 * N)) hP_zero
+    have hsum : P.coeff (2 * N) = c N := by
+      simp only [P, Polynomial.finsetSum_coeff, Polynomial.coeff_add, Polynomial.coeff_C_mul_X_pow]
+      rw [Finset.sum_eq_single N]
+      · have h2N : 2 * N = N + N := by omega
+        simp [h2N, hN0]
+      · intro n hn _
+        have hn_le : n ≤ N := hN_ge n (Finset.mem_filter.mp hn).1 (Finset.mem_filter.mp hn).2
+        simp [show 2 * N ≠ N + n by omega, show 2 * N ≠ N - n by omega]
+      · intro hN_not; exact absurd (Finset.mem_filter.mpr ⟨hN_s, hcN⟩) hN_not
+    rw [hsum, Polynomial.coeff_zero] at hcoeff
+    exact hcN hcoeff
+
 /-- **Infinite symmetry family for the elliptic sinh-Gordon equation on the CMC cylinder**: for
-every `cH : ℝ`, `ellipticSinhGordonOp cH` possesses infinitely many distinct `C²` symmetries around
-`u = 0` on `ℝ²`. -/
+every `cH : ℝ`, `ellipticSinhGordonOp cH` possesses infinitely many `ℝ`-linearly independent `C²`
+symmetries around `u = 0` on `ℝ²`. -/
 theorem hasInfinitelyManyPDESymmetriesOn_ellipticSinhGordonOp_zero (cH : ℝ) :
-    HasInfinitelyManyPDESymmetriesOn (ellipticSinhGordonOp cH) (fun _ ↦ 0) Set.univ := by
-  refine hasInfinitelyManyPDESymmetriesOn_of_family
+    HasInfinitelyManyPDESymmetriesOn (ellipticSinhGordonOp cH) (fun _ ↦ 0) Set.univ :=
+  hasInfinitelyManyPDESymmetriesOn_of_family
     (fun n : ℕ ↦ cmcCylinderSymmetryMode cH (n : ℝ))
     (fun n ↦ (contDiff_cmcCylinderSymmetryMode cH (n : ℝ)).contDiffOn.of_le le_top)
     (fun n ↦ isPDESymmetryOn_cmcCylinderSymmetryMode cH (n : ℝ))
-    (Set.mem_univ (WithLp.toLp 2 ![0, 1])) ?_
-  have hmono : StrictMono (fun n : ℕ ↦ cmcCylinderSymmetryMode cH (n : ℝ)
-      (WithLp.toLp 2 ![0, 1])) := fun m n hmn ↦ by
-    dsimp only
-    simp only [cmcCylinderSymmetryMode, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one, mul_zero, mul_one, Real.cos_zero]
-    exact strictMonoOn_cosh_Ici_zero (Nat.cast_nonneg m) (Nat.cast_nonneg n)
-      (Nat.cast_lt.mpr hmn)
-  exact hmono.injective
+    (linearIndependent_cmcCylinderSymmetryMode cH)
 
 /-! ### Hyperbolic sine-Gordon PDE, Fréchet linearization, and pseudosphere symmetries -/
 
@@ -1269,34 +1408,72 @@ theorem isPDESymmetryOn_pseudosphereSymmetryMode {ρ : ℝ} (hρ : 0 < ρ) (θ :
     Real.cos_two_mul, cos_pseudosphereAngle, Real.cosh_sq θ]
   field_simp [hρ.ne']; ring
 
+/-- For `ρ > 0`, the Bäcklund-linearized symmetry modes `pseudosphereSymmetryMode ρ (n : ℝ)`
+(`n : ℕ`) are `ℝ`-linearly independent on `pseudosphereDomain`. -/
+theorem linearIndependent_pseudosphereSymmetryMode {ρ : ℝ} (hρ : 0 < ρ) :
+    LinearIndependent ℝ (fun n : ℕ ↦ fun x : pseudosphereDomain ↦
+      pseudosphereSymmetryMode ρ (n : ℝ) x.1) := by
+  rw [linearIndependent_iff']
+  intro s c hc
+  by_contra hne
+  obtain ⟨N, hN_s, hcN, hN_ge⟩ := exists_max_ne_zero hne
+  let A : ℕ → ℝ := fun n ↦ (Real.cosh (n : ℝ) - Real.tanh 1) * Real.exp (Real.cosh (n : ℝ))
+  have hA_ne : A N ≠ 0 := by
+    have h1_le : 1 ≤ Real.cosh (N : ℝ) := by
+      nlinarith [Real.cosh_sq (N : ℝ), sq_nonneg (Real.sinh (N : ℝ)), Real.cosh_pos (N : ℝ)]
+    exact mul_ne_zero (by linarith [tanh_lt_one 1]) (Real.exp_pos _).ne'
+  have heval : ∀ t : ℝ, ∑ n ∈ s,
+      c n * A n * Real.exp ((Real.sinh (n : ℝ) - Real.sinh (N : ℝ)) / ρ * t) = 0 := fun t ↦ by
+    have ht := congr_fun hc ⟨WithLp.toLp 2 ![ρ, t], by simpa [pseudosphereDomain] using hρ⟩
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply,
+      pseudosphereSymmetryMode_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, div_self hρ.ne'] at ht
+    have hmul := congrArg (· * Real.exp (-(Real.sinh (N : ℝ) / ρ * t))) ht
+    rw [zero_mul, Finset.sum_mul] at hmul
+    refine Eq.trans ?_ hmul
+    refine Finset.sum_congr rfl fun n _ ↦ ?_
+    have hexp1 : (ρ * Real.cosh (n : ℝ) + t * Real.sinh (n : ℝ)) / ρ =
+        Real.cosh (n : ℝ) + Real.sinh (n : ℝ) / ρ * t := by field_simp [hρ.ne']
+    have hexp2 : (Real.sinh (n : ℝ) - Real.sinh (N : ℝ)) / ρ * t =
+        Real.sinh (n : ℝ) / ρ * t + -(Real.sinh (N : ℝ) / ρ * t) := by ring
+    rw [hexp1, Real.exp_add, hexp2, Real.exp_add]; dsimp only [A]; ring
+  have htend : Filter.Tendsto
+      (fun t : ℝ ↦ ∑ n ∈ s,
+        c n * A n * Real.exp ((Real.sinh (n : ℝ) - Real.sinh (N : ℝ)) / ρ * t))
+      Filter.atTop (𝓝 (c N * A N)) := by
+    have hlim : ∀ n ∈ s, Filter.Tendsto
+        (fun t : ℝ ↦ c n * A n * Real.exp ((Real.sinh (n : ℝ) - Real.sinh (N : ℝ)) / ρ * t))
+        Filter.atTop (𝓝 (if n = N then c N * A N else 0)) := fun n hn ↦ by
+      by_cases hnN : n = N
+      · subst hnN; simp
+      · simp only [hnN, ↓reduceIte]
+        by_cases hcn : c n = 0
+        · simp [hcn]
+        · have hslope : (Real.sinh (n : ℝ) - Real.sinh (N : ℝ)) / ρ < 0 :=
+            div_neg_of_neg_of_pos (sub_neg.mpr (Real.sinh_strictMono
+              (Nat.cast_lt.mpr (lt_of_le_of_ne (hN_ge n hn hcn) hnN)))) hρ
+          have hexp : Filter.Tendsto
+              (fun t : ℝ ↦ Real.exp ((Real.sinh (n : ℝ) - Real.sinh (N : ℝ)) / ρ * t))
+              Filter.atTop (𝓝 0) :=
+            Real.tendsto_exp_atBot.comp
+              (Filter.Tendsto.const_mul_atTop_of_neg hslope Filter.tendsto_id)
+          simpa using hexp.const_mul (c n * A n)
+    simpa [Finset.sum_ite_eq', hN_s] using tendsto_finsetSum s hlim
+  have hzero : Filter.Tendsto
+      (fun t : ℝ ↦ ∑ n ∈ s,
+        c n * A n * Real.exp ((Real.sinh (n : ℝ) - Real.sinh (N : ℝ)) / ρ * t))
+      Filter.atTop (𝓝 0) := by simp only [heval]; exact tendsto_const_nhds
+  exact hcN ((mul_eq_zero.mp (tendsto_nhds_unique htend hzero)).resolve_right hA_ne)
+
 /-- **Infinite symmetry family for the hyperbolic sine-Gordon equation on the pseudosphere**: for
-every `ρ > 0`, `sineGordonOp ρ` possesses infinitely many distinct `C²` symmetries around
-`pseudosphereAngle ρ` on `pseudosphereDomain`. -/
+every `ρ > 0`, `sineGordonOp ρ` possesses infinitely many `ℝ`-linearly independent `C²` symmetries
+around `pseudosphereAngle ρ` on `pseudosphereDomain`. -/
 theorem hasInfinitelyManyPDESymmetriesOn_pseudosphereAngle {ρ : ℝ} (hρ : 0 < ρ) :
-    HasInfinitelyManyPDESymmetriesOn (sineGordonOp ρ) (pseudosphereAngle ρ) pseudosphereDomain := by
-  let x₀ : ℝ² := WithLp.toLp 2 ![ρ, 0]
-  have hx₀ : x₀ ∈ pseudosphereDomain := by simpa [pseudosphereDomain, x₀] using hρ
-  refine hasInfinitelyManyPDESymmetriesOn_of_family
+    HasInfinitelyManyPDESymmetriesOn (sineGordonOp ρ) (pseudosphereAngle ρ) pseudosphereDomain :=
+  hasInfinitelyManyPDESymmetriesOn_of_family
     (fun n : ℕ ↦ pseudosphereSymmetryMode ρ (n : ℝ))
     (fun n ↦ (contDiff_pseudosphereSymmetryMode ρ (n : ℝ)).contDiffOn.of_le le_top)
     (fun n ↦ isPDESymmetryOn_pseudosphereSymmetryMode hρ (n : ℝ))
-    hx₀ ?_
-  have heval : ∀ n : ℕ, pseudosphereSymmetryMode ρ (n : ℝ) x₀ =
-      (Real.cosh (n : ℝ) - Real.tanh 1) * Real.exp (Real.cosh (n : ℝ)) := fun n ↦ by
-    simp only [pseudosphereSymmetryMode, x₀, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one, div_self hρ.ne', zero_mul, add_zero,
-      mul_div_cancel_left₀ _ hρ.ne']
-  have hmono : StrictMono (fun n : ℕ ↦ pseudosphereSymmetryMode ρ (n : ℝ) x₀) := by
-    intro m n hmn
-    dsimp only
-    rw [heval m, heval n]
-    have hcm_lt : Real.cosh (m : ℝ) < Real.cosh (n : ℝ) :=
-      strictMonoOn_cosh_Ici_zero (Nat.cast_nonneg m) (Nat.cast_nonneg n) (Nat.cast_lt.mpr hmn)
-    have h1_le : 1 ≤ Real.cosh (m : ℝ) := by
-      nlinarith [Real.cosh_sq (m : ℝ), sq_nonneg (Real.sinh (m : ℝ)), Real.cosh_pos (m : ℝ)]
-    have ht1 : Real.tanh 1 < 1 := tanh_lt_one 1
-    exact mul_lt_mul'' (by linarith) (Real.exp_lt_exp.mpr hcm_lt)
-      (by linarith) (Real.exp_pos _).le
-  exact hmono.injective
+    (linearIndependent_pseudosphereSymmetryMode hρ)
 
 end Papers.arxiv_2406_05997

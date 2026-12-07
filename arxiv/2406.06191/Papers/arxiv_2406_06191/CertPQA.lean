@@ -20,7 +20,7 @@ that `pqaMinPellFour b s` computes the exact minimal positive Pell-four solution
 `(Pell.minPellFourM b, Pell.minPellFourN b)` for nonsquare `b ≥ 2`.
 -/
 
-@[expose] public section
+public section
 
 open Real
 

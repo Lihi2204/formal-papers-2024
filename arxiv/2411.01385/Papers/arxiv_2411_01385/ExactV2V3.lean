@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Sheng Tan, "Optimal Cosine Polynomials
-   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v1, https://arxiv.org/abs/2411.01385v1.
+   for Riemann Zeta Zero-Free Region", arXiv:2411.01385v2, https://arxiv.org/abs/2411.01385v2.
    Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,28 +52,28 @@ algebraic quartic lower-bound certificates paired with explicit primal witnesses
 
 ## Source correspondence
 
-* `arXiv:2411.01385v1`, Section 2.2 (`\label{th2.6}`, lines 384--417):
+* `arXiv:2411.01385v2`, Section 2.2 (`\label{th2.6}`, lines 384--417):
   `quadDoubleCosine`, `quadDoubleCosine_eq_trigCosinePoly`,
   `quadDoubleCosine_mem_cosinePolyZeroSet_iff`, `quadDoubleCosine_one_mem_cosinePolyZeroSet`,
   `exists_quadDoubleCosine_scale_of_mem_cosinePolyZeroSet`.
-* `arXiv:2411.01385v1`, Section 2.2 (`\label{th2.7}`, lines 419--454):
+* `arXiv:2411.01385v2`, Section 2.2 (`\label{th2.7}`, lines 419--454):
   `vFunctional_quadDoubleCosine`, `VConst_two_eq_sInf_quadDoubleCosine`,
   `vFunctional_quadDoubleCosine_ge`, `VConst_two_bounds`, `VConst_two_lt_paper`.
-* `arXiv:2411.01385v1`, Section 2.3 (`\label{2.8}`, lines 457--503):
+* `arXiv:2411.01385v2`, Section 2.3 (`\label{2.8}`, lines 457--503):
   `cubicDoubleCosine`, `cubicDoubleCosine_eq_trigCosinePoly`,
   `cubicDoubleCosine_mem_cosinePolyZeroSet_iff`,
   `mem_cosinePolyZeroSet_two_or_exists_cubicDoubleCosine_scale`.
-* `arXiv:2411.01385v1`, Section 2.3 (`\label{th2.12}`, lines 556--654):
+* `arXiv:2411.01385v2`, Section 2.3 (`\label{th2.12}`, lines 556--654):
   `vFunctional_cubicDoubleCosine_one_one`, `paper_cubic_max_lt_exact`,
   `vFunctional_cubicDoubleCosine_one_le_of_ge`,
   `vFunctional_cubicDoubleCosine_one_lt_of_gt_one`.
-* `arXiv:2411.01385v1`, Section 2.3 (lines 658--702):
+* `arXiv:2411.01385v2`, Section 2.3 (lines 658--702):
   `VConst_three_eq_sInf_cubicDoubleCosine`, `vFunctional_cubicDoubleCosine_one_ge`,
   `VConst_three_bounds`, `paper_V3_lt_VConst_three`.
 
 ## Formalization Notes
 
-* In `arXiv:2411.01385v1`, Theorem 2.6 (line 396) excludes the endpoint $\alpha = 1$ by writing
+* In `arXiv:2411.01385v2`, Theorem 2.6 (line 396) excludes the endpoint $\alpha = 1$ by writing
   $1 - 1/\sqrt{2} < \alpha < 1$, whereas $\alpha = 1$ gives $(\cos \phi + 1)^2 \in C_2^0$
   (`quadDoubleCosine_one_mem_cosinePolyZeroSet`), and line 402 omits the factor $1/2$ on
   $\cos 2\phi$ and the constant term.

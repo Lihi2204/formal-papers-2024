@@ -38,7 +38,7 @@ Formalization under standard Lean axioms of Section 4.2 of *PosSLP and Sum of Sq
   `SqSLP ∈ coRP`, decided by sampling a random odd modulus `b = 2 * r + 1` and computing the Jacobi
   symbol `(P.evalMod b / b)` in polynomial time via binary quadratic reciprocity.
 - `padPolySLP`: identity padding of a `PolySLP` by `k` multiplication-by-`1` gates.
-- `sqPolySLP_mem_coRP_of_grh`: Theorem (`thm:sqpolyslpincorp`), showing `SqPolySLP ∈ coRP` under
+- `sqPolySLP_mem_coRP_of_grh`: Theorem 4.5, showing `SqPolySLP ∈ coRP` under
   Dirichlet GRH by combining `sqPolyRanBound` (on `padPolySLP P 67`) with `sqSLP_mem_coRP_of_grh`.
 -/
 
@@ -656,7 +656,7 @@ theorem sqSLP_mem_coRP_of_grh (hGRH : DirichletGeneralizedRiemannHypothesis) :
 
 end SqSLPCoRP
 
-/-! ### Section 3: Identity Padding and `SqPolySLP ∈ coRP` under GRH (`thm:sqpolyslpincorp`) -/
+/-! ### Section 3: Identity Padding and `SqPolySLP ∈ coRP` under GRH (Theorem 4.5) -/
 
 section SqPolySLPCoRP
 
@@ -742,7 +742,7 @@ private theorem two_mul_sqPolyRanBound_le (s' : ℕ) (hs' : 67 ≤ s') :
         simp only [Nat.mul_assoc]
     _ ≤ 2 ^ (200 * s') := Nat.pow_le_pow_right (by norm_num) (by omega)
 
-/-- **Theorem (`thm:sqpolyslpincorp`)**: Under the Generalized Riemann Hypothesis for Dirichlet
+/-- **Theorem 4.5**: Under the Generalized Riemann Hypothesis for Dirichlet
 `L`-functions, `SqPolySLP` belongs to `coRP`. -/
 theorem sqPolySLP_mem_coRP_of_grh (hGRH : DirichletGeneralizedRiemannHypothesis) :
     SqPolySLP ∈ coRP encPolySLP := by

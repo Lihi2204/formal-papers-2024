@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Heyang Gong, "An Information Aggregation Operator", arXiv:2401.15867 (v1),
+Heyang Gong, "An Information Aggregation Operator", arXiv:2401.15867 (v2),
 https://arxiv.org/abs/2401.15867. Original paper copyright (c) 2024 the author(s), licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -30,34 +30,44 @@ full-support finite probability distributions `PosProbDist U` with a `CommGroup`
 * `Papers.arxiv_2401_15867.uniformProbDist`, `Papers.arxiv_2401_15867.uniformPosProbDist`:
   uniform distribution on a finite nonempty population `U`.
 * `Papers.arxiv_2401_15867.overlapMass`, `Papers.arxiv_2401_15867.infoAgg`,
-  `Papers.arxiv_2401_15867.infoAgg_proportional`: overlap normalization constant and
-  finite-population InfoAgg operator $\cupplus$.
+  `Papers.arxiv_2401_15867.infoAgg_proportional`,
+  `Papers.arxiv_2401_15867.not_exists_proportional_of_overlapMass_eq_zero`:
+  overlap normalization constant, finite-population InfoAgg operator $\cupplus$, and non-existence
+  of a normalized product distribution when supports are disjoint.
 * `Papers.arxiv_2401_15867.infoAgg_comm`,
   `Papers.arxiv_2401_15867.infoAgg_assoc_of_triple_overlap_pos`,
+  `Papers.arxiv_2401_15867.exists_fin_three_not_infoAgg_assoc`,
+  `Papers.arxiv_2401_15867.not_exists_comm_equivariant_assoc_totalization`,
+  `Papers.arxiv_2401_15867.infoAggOption`, `Papers.arxiv_2401_15867.infoAggOption_assoc`,
   `Papers.arxiv_2401_15867.infoAgg_uniform`, `Papers.arxiv_2401_15867.uniform_infoAgg`,
   `Papers.arxiv_2401_15867.invProbDist`, `Papers.arxiv_2401_15867.infoAgg_invProbDist`,
   `Papers.arxiv_2401_15867.eq_invProbDist_of_infoAgg_eq_uniform`,
   `Papers.arxiv_2401_15867.not_exists_inv_of_apply_eq_zero`:
-  group-theoretic properties of $\cupplus$ on `ProbDist U` and sharpness of the full-support
-  hypothesis for inverses.
+  group-theoretic properties of $\cupplus$ on `ProbDist U`, impossibility of an associative
+  commutative equivariant totalization on `ProbDist (Fin 3)`, unconditional associativity on
+  `Option (ProbDist U)` tracking undefined zero-overlap products, and sharpness of the
+  full-support hypothesis for inverses.
 * `Papers.arxiv_2401_15867.instCommGroupPosProbDist`: canonical `CommGroup (PosProbDist U)`
   structure (the InfoAgg Abelian Group) and concrete `Fin 3` witness
   `Papers.arxiv_2401_15867.finThree_infoAgg_group_witness`.
 
 ## Source correspondence
 
-* Section 2.3 (`arXiv:2401.15867v1`, `main.tex`, lines 289–348):
-  - Definition `\label{def:agg_rv_finite}` and Eq. `(11)`:
+* Section 2.3 (`arXiv:2401.15867v2`, `main.tex`, lines 289–348):
+  - Definition 2.5 and Eq. `(11)`:
     `Papers.arxiv_2401_15867.ProbDist`, `Papers.arxiv_2401_15867.PosProbDist`,
-    `Papers.arxiv_2401_15867.infoAgg`, `Papers.arxiv_2401_15867.infoAgg_proportional`.
+    `Papers.arxiv_2401_15867.infoAgg`, `Papers.arxiv_2401_15867.infoAgg_proportional`,
+    `Papers.arxiv_2401_15867.not_exists_proportional_of_overlapMass_eq_zero`.
   - Commutativity and Associativity properties:
     `Papers.arxiv_2401_15867.infoAgg_comm`,
     `Papers.arxiv_2401_15867.infoAgg_assoc_of_triple_overlap_pos`,
-    `Papers.arxiv_2401_15867.exists_fin_three_not_infoAgg_assoc`.
-  - Identity Element `\label{property:ident}`:
+    `Papers.arxiv_2401_15867.exists_fin_three_not_infoAgg_assoc`,
+    `Papers.arxiv_2401_15867.not_exists_comm_equivariant_assoc_totalization`,
+    `Papers.arxiv_2401_15867.infoAggOption`, `Papers.arxiv_2401_15867.infoAggOption_assoc`.
+  - Property 2.8 (Identity Element):
     `Papers.arxiv_2401_15867.uniformProbDist`, `Papers.arxiv_2401_15867.infoAgg_uniform`,
     `Papers.arxiv_2401_15867.uniform_infoAgg`.
-  - Inverse Element `\label{property:inverse}` and InfoAgg Abelian Group:
+  - Property 2.9 (Inverse Element) and InfoAgg Abelian Group:
     `Papers.arxiv_2401_15867.invProbDist`, `Papers.arxiv_2401_15867.infoAgg_invProbDist`,
     `Papers.arxiv_2401_15867.invProbDist_infoAgg`,
     `Papers.arxiv_2401_15867.eq_invProbDist_of_infoAgg_eq_uniform`,
@@ -66,10 +76,20 @@ full-support finite probability distributions `PosProbDist U` with a `CommGroup`
 
 ## Formalization Notes
 
-None.
+* Property 2.7 in the preprint states associativity unconditionally for all distributions without a
+  support-overlap condition. When `overlapMass p₁ p₂ = 0`, no probability distribution is
+  proportional to `p₁ * p₂` (`not_exists_proportional_of_overlapMass_eq_zero`); totalizing disjoint
+  products to `uniformProbDist` breaks associativity (`exists_fin_three_not_infoAgg_assoc`), and in
+  fact no commutative, permutation-equivariant totalization on `ProbDist (Fin 3)` can be
+  associative (`not_exists_comm_equivariant_assoc_totalization`).
+* Associativity holds whenever the triple overlap mass is positive
+  (`infoAgg_assoc_of_triple_overlap_pos`), holds unconditionally on `Option (ProbDist U)` when
+  zero-overlap products map to `none` (`infoAggOption_assoc`), and the full InfoAgg Abelian group
+  structure (including unique inverses, Property 2.9) holds unconditionally on strictly positive
+  distributions `PosProbDist U` (`instCommGroupPosProbDist`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -116,11 +136,12 @@ theorem ProbDist.exists_pos (p : ProbDist U) : ∃ u, 0 < p.1 u :=
   p.2.exists_pos
 
 /-- Canonical equivalence between `ProbDist U` and `PMF U`. -/
+@[expose]
 noncomputable def probDistEquivPMF : ProbDist U ≃ PMF U :=
   ProbabilityTheory.probDistEquivPMF U
 
 /-- Forget positivity to view `p : PosProbDist U` as an element of `ProbDist U`. -/
-@[coe]
+@[expose, coe]
 def PosProbDist.toProbDist (p : PosProbDist U) : ProbDist U :=
   ⟨p.1, ProbabilityTheory.isProbDist_iff.mpr ⟨fun u ↦ (p.2 u).le, p.3⟩⟩
 
@@ -130,12 +151,12 @@ scoped instance instCoePosProbDistProbDist : Coe (PosProbDist U) (ProbDist U) :=
 
 /-- Definitional unfolding of `PosProbDist.toProbDist`. -/
 theorem PosProbDist.toProbDist_def (p : PosProbDist U) :
-    (p : ProbDist U).1 = p.1 := (rfl)
+    (p : ProbDist U).1 = p.1 := rfl
 
 /-- Pointwise evaluation of `(p : ProbDist U)`. -/
 @[simp]
 theorem PosProbDist.toProbDist_apply (p : PosProbDist U) (u : U) :
-    (p : ProbDist U).1 u = p.1 u := (rfl)
+    (p : ProbDist U).1 u = p.1 u := rfl
 
 /-- Every coordinate of `p : PosProbDist U` is strictly positive. -/
 theorem PosProbDist.pos (p : PosProbDist U) (u : U) : 0 < p.1 u :=
@@ -160,6 +181,7 @@ private lemma card_pos_real (U : Type*) [Fintype U] [Nonempty U] :
   Nat.cast_pos.mpr Fintype.card_pos
 
 /-- The uniform probability distribution on a finite nonempty population `U`. -/
+@[expose]
 noncomputable def uniformProbDist (U : Type*) [Fintype U] [Nonempty U] : ProbDist U :=
   ⟨fun _ ↦ 1 / (Fintype.card U : ℝ), ProbabilityTheory.isProbDist_iff.mpr
     ⟨fun _ ↦ by have := card_pos_real U; positivity, by
@@ -171,6 +193,7 @@ theorem uniformProbDist_def (U : Type*) [Fintype U] [Nonempty U] :
     (uniformProbDist U).1 = fun _ ↦ 1 / (Fintype.card U : ℝ) := (rfl)
 
 /-- The uniform distribution on a finite nonempty population `U` as a `PosProbDist U`. -/
+@[expose]
 noncomputable def uniformPosProbDist (U : Type*) [Fintype U] [Nonempty U] : PosProbDist U :=
   ⟨(uniformProbDist U).1, fun u ↦ by
       rw [uniformProbDist_def]
@@ -202,6 +225,7 @@ theorem uniformPosProbDist_apply [Nonempty U] (u : U) :
     (uniformPosProbDist U).1 u = 1 / (Fintype.card U : ℝ) := (rfl)
 
 /-- Overlap normalization mass `∑ u, p₁ u * p₂ u` between two finite distributions on `U`. -/
+@[expose]
 def overlapMass (p₁ p₂ : ProbDist U) : ℝ := ∑ u, p₁.1 u * p₂.1 u
 
 /-- Definitional unfolding of `overlapMass`. -/
@@ -251,6 +275,7 @@ theorem isProbDist_mul_div_overlap {p₁ p₂ : ProbDist U} (hpos : 0 < overlapM
 /-- Finite-population **Information Aggregation (InfoAgg)** operator $p_1 \cupplus p_2$,
 normalizing the coordinatewise product $p_1(u) p_2(u)$ whenever `0 < overlapMass p₁ p₂` (and
 defaulting to the uniform distribution when supports are disjoint). -/
+@[expose]
 noncomputable def infoAgg [Nonempty U] (p₁ p₂ : ProbDist U) : ProbDist U := by
   classical
   exact if h : 0 < overlapMass p₁ p₂ then
@@ -302,6 +327,19 @@ theorem infoAgg_proportional [Nonempty U] {p₁ p₂ q : ProbDist U} {c : ℝ} (
     linarith
   ext u
   rw [infoAgg_apply_of_overlap_pos hov u, hq u, hc_eq, inv_mul_eq_div]
+
+/-- When `overlapMass p₁ p₂ = 0` (disjoint supports), no probability distribution `q` is
+proportional to `u ↦ p₁ u * p₂ u` with a positive normalization constant. -/
+theorem not_exists_proportional_of_overlapMass_eq_zero {p₁ p₂ : ProbDist U}
+    (h0 : overlapMass p₁ p₂ = 0) :
+    ¬ ∃ (q : ProbDist U) (c : ℝ), 0 < c ∧ ∀ u, q.1 u = c * (p₁.1 u * p₂.1 u) := by
+  rintro ⟨q, c, _, hq⟩
+  have h1 : (1 : ℝ) = ∑ u, q.1 u := q.sum_eq_one.symm
+  have h2 : ∑ u, q.1 u = c * overlapMass p₁ p₂ := by
+    calc ∑ u, q.1 u = ∑ u, c * (p₁.1 u * p₂.1 u) := Finset.sum_congr rfl fun u _ ↦ hq u
+      _ = c * overlapMass p₁ p₂ := by rw [← Finset.mul_sum, overlapMass_def]
+  rw [h0, mul_zero] at h2
+  linarith
 
 /-- **Commutativity** of InfoAgg: $p_1 \cupplus p_2 = p_2 \cupplus p_1$ for all distributions. -/
 theorem infoAgg_comm [Nonempty U] (p₁ p₂ : ProbDist U) :
@@ -390,6 +428,117 @@ theorem exists_fin_three_not_infoAgg_assoc :
   have h0 := congrArg (fun p : ProbDist (Fin 3) ↦ p.1 0) h
   norm_num [d0] at h0
 
+/-- Permute a finite probability distribution `p : ProbDist U` by `σ : Equiv.Perm U`. -/
+@[expose]
+def permProbDist (σ : Equiv.Perm U) (p : ProbDist U) : ProbDist U :=
+  ⟨fun u ↦ p.1 (σ u), ProbabilityTheory.isProbDist_iff.mpr
+    ⟨fun u ↦ p.nonneg (σ u), by
+      rw [Fintype.sum_equiv σ _ (fun u ↦ p.1 u) (fun _ ↦ rfl)]
+      exact p.sum_eq_one⟩⟩
+
+/-- Pointwise evaluation of `permProbDist`. -/
+@[simp]
+theorem permProbDist_apply (σ : Equiv.Perm U) (p : ProbDist U) (u : U) :
+    (permProbDist σ p).1 u = p.1 (σ u) :=
+  rfl
+
+/-- No commutative, permutation-equivariant totalization of `infoAgg` on `ProbDist (Fin 3)` can be
+associative. -/
+theorem not_exists_comm_equivariant_assoc_totalization :
+    ¬ ∃ op : ProbDist (Fin 3) → ProbDist (Fin 3) → ProbDist (Fin 3),
+      (∀ p₁ p₂, 0 < overlapMass p₁ p₂ → op p₁ p₂ = infoAgg p₁ p₂) ∧
+      (∀ p₁ p₂, op p₁ p₂ = op p₂ p₁) ∧
+      (∀ (σ : Equiv.Perm (Fin 3)) (p₁ p₂ : ProbDist (Fin 3)),
+        op (permProbDist σ p₁) (permProbDist σ p₂) = permProbDist σ (op p₁ p₂)) ∧
+      (∀ p₁ p₂ p₃, op (op p₁ p₂) p₃ = op p₁ (op p₂ p₃)) := by
+  rintro ⟨op, hagree, hcomm, heq, hassoc⟩
+  let d : Fin 3 → ProbDist (Fin 3) := fun i ↦
+    ⟨Pi.single i 1, ProbabilityTheory.isProbDist_pi_single i⟩
+  have hoverlap_d : ∀ (i : Fin 3) (p : ProbDist (Fin 3)), overlapMass (d i) p = p.1 i := by
+    intro i p
+    rw [overlapMass_def, Fin.sum_univ_three]
+    fin_cases i <;> simp [d]
+  have hinfo_d_left : ∀ (i : Fin 3) (p : ProbDist (Fin 3)), 0 < p.1 i →
+      op (d i) p = d i := by
+    intro i p hpi
+    have hov : 0 < overlapMass (d i) p := by rwa [hoverlap_d]
+    rw [hagree _ _ hov]
+    ext u
+    rw [infoAgg_apply_of_overlap_pos hov u, hoverlap_d]
+    by_cases hu : u = i
+    · subst hu
+      simp [d, div_self hpi.ne']
+    · simp [d, hu]
+  have hinfo_d_right : ∀ (i : Fin 3) (p : ProbDist (Fin 3)), 0 < p.1 i →
+      op p (d i) = d i := fun i p hpi ↦
+    (hcomm p (d i)).trans (hinfo_d_left i p hpi)
+  have hdd : ∀ i : Fin 3, op (d i) (d i) = d i := fun i ↦
+    hinfo_d_left i (d i) (by simp [d])
+  have hperm_d : ∀ (σ : Equiv.Perm (Fin 3)) (i : Fin 3),
+      permProbDist σ (d i) = d (σ.symm i) := by
+    intro σ i
+    ext u
+    simp only [permProbDist, d]
+    by_cases hu : u = σ.symm i
+    · subst hu
+      simp
+    · have hsu : σ u ≠ i := fun h ↦ hu (σ.eq_symm_apply.mpr h)
+      simp [hu, hsu]
+  let q : ProbDist (Fin 3) := op (d 0) (d 1)
+  have hq_not0 : ¬ 0 < q.1 0 := by
+    intro h0
+    have hq_eq : q = d 0 := by
+      calc q = op (op (d 0) (d 0)) (d 1) := by rw [hdd 0]
+        _ = op (d 0) (op (d 0) (d 1)) := hassoc (d 0) (d 0) (d 1)
+        _ = d 0 := hinfo_d_left 0 q h0
+    have hswap := heq (Equiv.swap 0 1) (d 0) (d 1)
+    rw [hperm_d, hperm_d, Equiv.symm_swap, Equiv.swap_apply_left, Equiv.swap_apply_right,
+      hcomm (d 1) (d 0)] at hswap
+    change q = permProbDist (Equiv.swap 0 1) q at hswap
+    rw [hq_eq, hperm_d, Equiv.symm_swap, Equiv.swap_apply_left] at hswap
+    have hc := congrArg (fun p : ProbDist (Fin 3) ↦ p.1 0) hswap
+    simp [d] at hc
+  have hq_not1 : ¬ 0 < q.1 1 := by
+    intro h1
+    have hq_eq : q = d 1 := by
+      calc q = op (d 0) (op (d 1) (d 1)) := by rw [hdd 1]
+        _ = op (op (d 0) (d 1)) (d 1) := (hassoc (d 0) (d 1) (d 1)).symm
+        _ = d 1 := hinfo_d_right 1 q h1
+    have hswap := heq (Equiv.swap 0 1) (d 0) (d 1)
+    rw [hperm_d, hperm_d, Equiv.symm_swap, Equiv.swap_apply_left, Equiv.swap_apply_right,
+      hcomm (d 1) (d 0)] at hswap
+    change q = permProbDist (Equiv.swap 0 1) q at hswap
+    rw [hq_eq, hperm_d, Equiv.symm_swap, Equiv.swap_apply_right] at hswap
+    have hc := congrArg (fun p : ProbDist (Fin 3) ↦ p.1 1) hswap
+    simp [d] at hc
+  have hq0 : q.1 0 = 0 := le_antisymm (not_lt.mp hq_not0) (q.nonneg 0)
+  have hq1 : q.1 1 = 0 := le_antisymm (not_lt.mp hq_not1) (q.nonneg 1)
+  have hq2 : q.1 2 = 1 := by
+    have hsum := q.sum_eq_one
+    rw [Fin.sum_univ_three, hq0, hq1] at hsum
+    linarith
+  have hq_eq2 : q = d 2 := by
+    ext i
+    fin_cases i
+    · simpa [d] using hq0
+    · simpa [d] using hq1
+    · simpa [d] using hq2
+  let σ : Equiv.Perm (Fin 3) := (Equiv.swap (0 : Fin 3) 2).trans (Equiv.swap (0 : Fin 3) 1)
+  have hσ_symm0 : σ.symm 0 = 1 := by decide
+  have hσ_symm1 : σ.symm 1 = 2 := by decide
+  have hσ_symm2 : σ.symm 2 = 0 := by decide
+  have hop12 : op (d 1) (d 2) = d 0 := by
+    have h := heq σ (d 0) (d 1)
+    rw [hperm_d, hperm_d, hσ_symm0, hσ_symm1] at h
+    change op (d 1) (d 2) = permProbDist σ q at h
+    rw [hq_eq2, hperm_d, hσ_symm2] at h
+    exact h
+  have h012 := hassoc (d 0) (d 1) (d 2)
+  change op q (d 2) = op (d 0) (op (d 1) (d 2)) at h012
+  rw [hq_eq2, hdd 2, hop12, hdd 0] at h012
+  have hc := congrArg (fun p : ProbDist (Fin 3) ↦ p.1 0) h012
+  simp [d] at hc
+
 /-- **Identity element** (right identity): $p \cupplus U = p$. -/
 @[simp]
 theorem infoAgg_uniform [Nonempty U] (p : ProbDist U) :
@@ -413,6 +562,7 @@ theorem uniform_infoAgg [Nonempty U] (p : ProbDist U) :
 
 /-- The inverse distribution $p^*(u) = p(u)^{-1} / \sum_{v \in U} p(v)^{-1}$ of a full-support
 distribution `p : ProbDist U` (`∀ u, 0 < p u`). -/
+@[expose]
 noncomputable def invProbDist [Nonempty U] (p : ProbDist U) (hpos : ∀ u, 0 < p.1 u) :
     ProbDist U :=
   ⟨fun u ↦ (p.1 u)⁻¹ / ∑ v, (p.1 v)⁻¹, by
@@ -520,6 +670,157 @@ theorem not_exists_inv_of_apply_eq_zero [Nonempty U] {p : ProbDist U} {u₀ : U}
   obtain ⟨hpos, _⟩ := eq_invProbDist_of_infoAgg_eq_uniform hov hq
   exact (hpos u₀).ne' hz
 
+/-- Partial Information Aggregation on `Option (ProbDist U)`, returning `none` when supports are
+disjoint (`overlapMass p₁ p₂ = 0`) or either operand is `none`. -/
+noncomputable def infoAggOption :
+    Option (ProbDist U) → Option (ProbDist U) → Option (ProbDist U)
+  | some p₁, some p₂ => by
+      classical
+      exact if h : 0 < overlapMass p₁ p₂ then
+        some ⟨fun u ↦ (p₁.1 u * p₂.1 u) / overlapMass p₁ p₂, isProbDist_mul_div_overlap h⟩
+      else none
+  | _, _ => none
+
+/-- When `0 < overlapMass p₁ p₂`, `infoAggOption (some p₁) (some p₂) = some (infoAgg p₁ p₂)`. -/
+theorem infoAggOption_eq_some_infoAgg [Nonempty U] {p₁ p₂ : ProbDist U}
+    (h : 0 < overlapMass p₁ p₂) :
+    infoAggOption (some p₁) (some p₂) = some (infoAgg p₁ p₂) := by
+  classical
+  simp [infoAggOption, infoAgg_def, h]
+
+/-- When `overlapMass p₁ p₂ = 0`, `infoAggOption (some p₁) (some p₂) = none`. -/
+theorem infoAggOption_eq_none_of_overlap_zero {p₁ p₂ : ProbDist U}
+    (h : overlapMass p₁ p₂ = 0) :
+    infoAggOption (some p₁) (some p₂) = none := by
+  classical
+  simp [infoAggOption, h]
+
+/-- `infoAggOption none y = none`. -/
+@[simp]
+theorem infoAggOption_none_left (y : Option (ProbDist U)) :
+    infoAggOption none y = none := by
+  simp [infoAggOption]
+
+/-- `infoAggOption x none = none`. -/
+@[simp]
+theorem infoAggOption_none_right (x : Option (ProbDist U)) :
+    infoAggOption x none = none := by
+  cases x <;> rfl
+
+/-- **Commutativity** of partial InfoAgg on `Option (ProbDist U)`. -/
+theorem infoAggOption_comm (x y : Option (ProbDist U)) :
+    infoAggOption x y = infoAggOption y x := by
+  cases x with
+  | none => cases y <;> rfl
+  | some p₁ =>
+    cases y with
+    | none => rfl
+    | some p₂ =>
+      have : Nonempty U := p₁.nonempty
+      by_cases h : 0 < overlapMass p₁ p₂
+      · have h' : 0 < overlapMass p₂ p₁ := (overlapMass_comm p₁ p₂) ▸ h
+        rw [infoAggOption_eq_some_infoAgg h, infoAggOption_eq_some_infoAgg h', infoAgg_comm]
+      · have h' : ¬ 0 < overlapMass p₂ p₁ := (overlapMass_comm p₁ p₂) ▸ h
+        classical
+        simp [infoAggOption, h, h']
+
+/-- **Unconditional Associativity** of partial InfoAgg on `Option (ProbDist U)` when
+disjoint-support products are tracked explicitly by `none`. -/
+theorem infoAggOption_assoc (x y z : Option (ProbDist U)) :
+    infoAggOption (infoAggOption x y) z = infoAggOption x (infoAggOption y z) := by
+  cases x with
+  | none => rfl
+  | some p₁ =>
+    have : Nonempty U := p₁.nonempty
+    cases y with
+    | none => rfl
+    | some p₂ =>
+      cases z with
+      | none =>
+        by_cases h12 : 0 < overlapMass p₁ p₂
+        · rw [infoAggOption_eq_some_infoAgg h12]; rfl
+        · classical
+          simp [infoAggOption, h12]
+      | some p₃ =>
+        by_cases h123 : 0 < ∑ u, p₁.1 u * p₂.1 u * p₃.1 u
+        · obtain ⟨u₀, _, hu⟩ := Finset.sum_pos_iff_of_nonneg (fun u _ ↦
+            mul_nonneg (mul_nonneg (p₁.nonneg u) (p₂.nonneg u)) (p₃.nonneg u)) |>.mp h123
+          have hu1 : 0 < p₁.1 u₀ := by
+            rcases eq_or_lt_of_le (p₁.nonneg u₀) with h | h
+            · simp [← h] at hu
+            · exact h
+          have hu2 : 0 < p₂.1 u₀ := by
+            rcases eq_or_lt_of_le (p₂.nonneg u₀) with h | h
+            · simp [← h] at hu
+            · exact h
+          have hu3 : 0 < p₃.1 u₀ := by
+            rcases eq_or_lt_of_le (p₃.nonneg u₀) with h | h
+            · simp [← h] at hu
+            · exact h
+          have h12 : 0 < overlapMass p₁ p₂ := (overlapMass_pos_iff p₁ p₂).mpr ⟨u₀, hu1, hu2⟩
+          have h23 : 0 < overlapMass p₂ p₃ := (overlapMass_pos_iff p₂ p₃).mpr ⟨u₀, hu2, hu3⟩
+          have h12_3 : 0 < overlapMass (infoAgg p₁ p₂) p₃ := by
+            refine (overlapMass_pos_iff (infoAgg p₁ p₂) p₃).mpr ⟨u₀, ?_, hu3⟩
+            rw [infoAgg_apply_of_overlap_pos h12 u₀]
+            exact div_pos (mul_pos hu1 hu2) h12
+          have h1_23 : 0 < overlapMass p₁ (infoAgg p₂ p₃) := by
+            refine (overlapMass_pos_iff p₁ (infoAgg p₂ p₃)).mpr ⟨u₀, hu1, ?_⟩
+            rw [infoAgg_apply_of_overlap_pos h23 u₀]
+            exact div_pos (mul_pos hu2 hu3) h23
+          rw [infoAggOption_eq_some_infoAgg h12, infoAggOption_eq_some_infoAgg h12_3,
+            infoAggOption_eq_some_infoAgg h23, infoAggOption_eq_some_infoAgg h1_23,
+            infoAgg_assoc_of_triple_overlap_pos h123]
+        · have hsum0 : ∑ u, p₁.1 u * p₂.1 u * p₃.1 u = 0 :=
+            le_antisymm (not_lt.mp h123) (Finset.sum_nonneg fun u _ ↦
+              mul_nonneg (mul_nonneg (p₁.nonneg u) (p₂.nonneg u)) (p₃.nonneg u))
+          have hterm0 : ∀ u, p₁.1 u * p₂.1 u * p₃.1 u = 0 := fun u ↦
+            (Finset.sum_eq_zero_iff_of_nonneg (fun v _ ↦
+              mul_nonneg (mul_nonneg (p₁.nonneg v) (p₂.nonneg v)) (p₃.nonneg v))).mp
+              hsum0 u (Finset.mem_univ u)
+          have hL : infoAggOption (infoAggOption (some p₁) (some p₂)) (some p₃) = none := by
+            by_cases h12 : 0 < overlapMass p₁ p₂
+            · rw [infoAggOption_eq_some_infoAgg h12]
+              have h0 : overlapMass (infoAgg p₁ p₂) p₃ = 0 := by
+                rw [overlapMass_def]
+                refine Finset.sum_eq_zero fun u _ ↦ ?_
+                rw [infoAgg_apply_of_overlap_pos h12 u, div_mul_eq_mul_div, hterm0 u, zero_div]
+              exact infoAggOption_eq_none_of_overlap_zero h0
+            · have h0 : overlapMass p₁ p₂ = 0 :=
+                le_antisymm (not_lt.mp h12) (overlapMass_nonneg p₁ p₂)
+              rw [infoAggOption_eq_none_of_overlap_zero h0]
+              rfl
+          have hR : infoAggOption (some p₁) (infoAggOption (some p₂) (some p₃)) = none := by
+            by_cases h23 : 0 < overlapMass p₂ p₃
+            · rw [infoAggOption_eq_some_infoAgg h23]
+              have h0 : overlapMass p₁ (infoAgg p₂ p₃) = 0 := by
+                rw [overlapMass_def]
+                refine Finset.sum_eq_zero fun u _ ↦ ?_
+                rw [infoAgg_apply_of_overlap_pos h23 u, mul_div_assoc', ← mul_assoc, hterm0 u,
+                  zero_div]
+              exact infoAggOption_eq_none_of_overlap_zero h0
+            · have h0 : overlapMass p₂ p₃ = 0 :=
+                le_antisymm (not_lt.mp h23) (overlapMass_nonneg p₂ p₃)
+              rw [infoAggOption_eq_none_of_overlap_zero h0]
+              rfl
+          rw [hL, hR]
+
+/-- **Identity element** for partial InfoAgg on `Option (ProbDist U)` (right identity). -/
+@[simp]
+theorem infoAggOption_uniform [Nonempty U] (x : Option (ProbDist U)) :
+    infoAggOption x (some (uniformProbDist U)) = x := by
+  cases x with
+  | none => rfl
+  | some p =>
+    have hov : 0 < overlapMass p (uniformProbDist U) :=
+      overlapMass_pos_of_pos_right p uniformProbDist_pos
+    rw [infoAggOption_eq_some_infoAgg hov, infoAgg_uniform]
+
+/-- **Identity element** for partial InfoAgg on `Option (ProbDist U)` (left identity). -/
+@[simp]
+theorem uniform_infoAggOption [Nonempty U] (x : Option (ProbDist U)) :
+    infoAggOption (some (uniformProbDist U)) x = x :=
+  (infoAggOption_comm (some (uniformProbDist U)) x).trans (infoAggOption_uniform x)
+
 end UniformAndInfoAgg
 
 section InfoAggAbelianGroup
@@ -527,6 +828,7 @@ section InfoAggAbelianGroup
 variable {U : Type*} [Fintype U]
 
 /-- InfoAgg binary operation on full-support distributions `PosProbDist U`. -/
+@[expose]
 noncomputable def posInfoAgg [Nonempty U] (p₁ p₂ : PosProbDist U) : PosProbDist U :=
   ⟨(infoAgg (p₁ : ProbDist U) (p₂ : ProbDist U)).1,
     fun u ↦ by
@@ -537,6 +839,7 @@ noncomputable def posInfoAgg [Nonempty U] (p₁ p₂ : PosProbDist U) : PosProbD
     (infoAgg (p₁ : ProbDist U) (p₂ : ProbDist U)).sum_eq_one⟩
 
 /-- Inverse operation on full-support distributions `PosProbDist U`. -/
+@[expose]
 noncomputable def invPosProbDist [Nonempty U] (p : PosProbDist U) : PosProbDist U :=
   ⟨(invProbDist (p : ProbDist U) p.pos).1,
     invProbDist_pos (p : ProbDist U) p.pos,

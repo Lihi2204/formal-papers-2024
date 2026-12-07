@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Minkai Xu, Jiaqi Han, Aaron Lou, Jean
    Kossaifi, Arvind Ramanathan, Kamyar Azizzadenesheli, Jure Leskovec, Stefano Ermon, Anima
    Anandkumar, "Equivariant Graph Neural Operator for Modeling 3D Dynamics", arXiv:2401.11037
-   (v1), https://arxiv.org/abs/2401.11037v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2401.11037v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -33,7 +33,7 @@ neural operators parameterized by neural lifting/projection maps and spectral ke
 layers on `AddCircle T`, universal approximation of the physical dynamics solution operator on
 compact sets of initial 3D geometric graph structures, continuous-time and discretized trajectory
 training loss corollaries, and a concrete multi-body 3D harmonic interaction instantiation from
-`arXiv:2401.11037v1` under standard Lean axioms.
+`arXiv:2401.11037v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -64,7 +64,7 @@ training loss corollaries, and a concrete multi-body 3D harmonic interaction ins
 
 ## Source correspondence
 
-From `icml2024.tex` (`arXiv:2401.11037v1`):
+From `icml2024.tex` (`arXiv:2401.11037v2`):
 
 - `\label{subsec:prelim-fno}`, `\label{eq:prelim-kernel}` (lines
   218--232): `FourierIntegralKernel`, `fourierKernelEval`, `FNOLayer`, `fnoLayerEval`,

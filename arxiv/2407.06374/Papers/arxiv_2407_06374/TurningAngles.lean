@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michał Balcerek, Adrian Pacheco-Pozo,
    Agnieszka Wyłomanska, Krzysztof Burnecki, Diego Krapf, "Two-dimensional Brownian motion with
-   dependent components: turning angle analysis", arXiv:2407.06374 (v1),
+   dependent components: turning angle analysis", arXiv:2407.06374 (v4),
    https://arxiv.org/abs/2407.06374, DOI: https://doi.org/10.1063/5.0227369. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Turning Angles and Analytic Convolution Densities for Correlated 2D Brownian Motion
 
 Formalizes Section 3.2 (`\label{ssec:turning_angles}`, equations (12)–(18)) of Balcerek,
-Pacheco-Pozo, Wyłomanska, Burnecki, and Krapf (`arXiv:2407.06374v1`) under standard Lean axioms:
+Pacheco-Pozo, Wyłomanska, Burnecki, and Krapf (`arXiv:2407.06374v4`) under standard Lean axioms:
 1. The unoriented turning angle `turningAngle u v = InnerProductGeometry.angle v u` in `[0, π]`
    between consecutive increments (eq. (12)), its process specializations `bmTurningAngle` and
    `unitTurningAngle`, exact invariance under planar frame rotations `EuclideanGeometry.planarRot`,

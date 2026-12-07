@@ -1,13 +1,15 @@
-# Dynamical Systems On Generalised Klein Bottles (`arXiv:2411.06215v1`)
+# Dynamical Systems On Generalised Klein Bottles (`arXiv:2411.06215v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, constructions, lemmas, remarks, and worked
-examples of `arXiv:2411.06215v1`.
+examples of `arXiv:2411.06215v2`.
 
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source `main.tex` of
 Peter Grindrod and Ka Man Yim, *Dynamical Systems On Generalised Klein Bottles*
-(`arXiv:2411.06215v1`).
+(`arXiv:2411.06215v2`).
 
 ### 1. Orbit Equivalence Display in Section 3 (Eq. (6), `main.tex` lines 221–223)
 
@@ -23,8 +25,8 @@ Peter Grindrod and Ka Man Yim, *Dynamical Systems On Generalised Klein Bottles*
 - **Counterexamples**: Formalizing the literal display as `GeneralizedKleinBottle.printedEquivRel`
   in `Manifold.lean`, neither implication holds on the standard Klein bottle $\mathbb{K}(1, 1, (1))$:
   `(0, 0)` and `(0, 1)` lie in the same deck orbit (`diagQuotientMk_standard_zero_eq_one_snd`) but
-  not in `printedEquivRel` (`not_printedEquivRel_standard_zero_one_snd`), while `(1/4, 0)` and
-  `(-1/4, 0)` satisfy `printedEquivRel` (`printedEquivRel_standard_quarter`) yet map to distinct
+  not in `printedEquivRel` (`not_printedEquivRel_standard_zero_one_snd`), while `(1/4, 1)` and
+  `(-1/4, 1)` satisfy `printedEquivRel` (`printedEquivRel_standard_quarter`) yet map to distinct
   points of $\mathbb{K}(1, 1, (1))$ (`diagQuotientMk_standard_quarter_ne`).
 
 ### 2. Inactive-Coordinate Invariance and Origin Normalization in Section 3.2 (`main.tex` lines 320–331)
@@ -139,16 +141,16 @@ Peter Grindrod and Ka Man Yim, *Dynamical Systems On Generalised Klein Bottles*
 - **Title**: *Dynamical Systems On Generalised Klein Bottles*
 - **Author(s)**: Peter Grindrod, Ka Man Yim
 - **Copyright**: Copyright © 2024 Peter Grindrod, Ka Man Yim (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2411.06215 (`arXiv:2411.06215v1`); arXiv math.DS (2024)
+- **Source**: https://arxiv.org/abs/2411.06215 (`arXiv:2411.06215v2`); arXiv math.DS (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
 All mathematical definitions, manifold constructions, symmetry reductions, smooth scalar and vector
 field ansatzes, covering-space factorizations, Fourier intertwining operators, and worked examples
-in Sections 2–3 and Appendices A–C of `arXiv:2411.06215v1` are formalized inside
+in Sections 2–3 and Appendices A–C of `arXiv:2411.06215v2` are formalized inside
 `namespace Papers.arxiv_2411_06215` and proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with no external axioms or unproven hypotheses.
 
@@ -158,7 +160,7 @@ in Sections 2–3 and Appendices A–C of `arXiv:2411.06215v1` are formalized in
   Vietoris–Rips persistence diagrams) without stating mathematical theorems, propositions, or
   lemmas, and is therefore not formalized.
 - **Statement discrepancies and formalization notes**: Several minor typographical and algebraic
-  discrepancies in displayed formulas of `arXiv:2411.06215v1` are documented with counterexamples
+  discrepancies in displayed formulas of `arXiv:2411.06215v2` are documented with counterexamples
   and amended statements in `## Formalization Notes`.
 
 ## Module Overview

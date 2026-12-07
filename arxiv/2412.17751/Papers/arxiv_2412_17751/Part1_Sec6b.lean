@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hesam Nikpey, Saswati Sarkar, Shirin Saeedi
-   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v1),
+   Bidokhti, "Group Testing with General Correlation Using Hypergraphs", arXiv:2412.17751 (v2),
    https://arxiv.org/abs/2412.17751. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Section 6 (Part B, §6.4): Random Hypergraphs, Regimes of Optimality, and Witness
 
 Formalizes Section 6.4 (`main.tex:906-1022`) of Hesam Nikpey, Saswati Sarkar, and Shirin Saeedi
-Bidokhti, *"Group Testing with General Correlation Using Hypergraphs"* (`arXiv:2412.17751v1`):
+Bidokhti, *"Group Testing with General Correlation Using Hypergraphs"* (`arXiv:2412.17751v2`):
 
 1. **Proposition 1 (`main.tex:910-934`, dense random hypergraphs $G_r(n, d)$)**:
    - Clique-existence probability bound (`prop1_dense_exists_clique_prob`),
@@ -56,11 +56,11 @@ Bidokhti, *"Group Testing with General Correlation Using Hypergraphs"* (`arXiv:2
 
 ## Minor Source Notes (`main.tex:920`, `main.tex:1010-1016`)
 
-1. In the proof of Proposition 1 (`main.tex:920`, `arXiv:2412.17751v1`), the displayed identity
+1. In the proof of Proposition 1 (`main.tex:920`, `arXiv:2412.17751v2`), the displayed identity
    $\frac{r}{((d+1)/n)^{1/(d+1)}} = r'$ is missing the exponent $d + 1$ on the left-hand side;
    with $r' = r^{d+1} \frac{n}{d+1} = (r / ((d+1)/n)^{1/(d+1)})^{d+1}$, the deduction
    $r \gg ((d+1)/n)^{1/(d+1)} \implies r' \gg 1$ holds verbatim.
-2. In the Remark at `main.tex:1010-1016` (`arXiv:2412.17751v1`), the literal assertion that
+2. In the Remark at `main.tex:1010-1016` (`arXiv:2412.17751v2`), the literal assertion that
    $d = \alpha n$ with $0 < \alpha \le 1$ forces $\mathbb{E}[|E_r|] \to 0$ "as long as $c_r \ge 0$"
    is false because $e/\alpha > 1$ allows $\alpha^{c_r \alpha} \cdot (e/\alpha) > 1$ for small
    $c_r \ge 0$ (e.g., $\alpha = 1/2$, $c_r = 1/2$ gives $\mathbb{E}[|E_r|] \ge 2^{m/2} \to \infty$,
@@ -656,7 +656,7 @@ theorem sec6_sparsity_regime_empty {ι : Type*} {l : Filter ι} {n d : ι → �
     pow_le_of_le_one hbase_nn hle1 (by omega)
   exact hle.trans (mul_le_mul_of_nonneg_left hpow_le hC)
 
-/-- **Case-1 disproof for the Remark at `main.tex:1010-1016`** (`arXiv:2412.17751v1`): at
+/-- **Case-1 disproof for the Remark at `main.tex:1010-1016`** (`arXiv:2412.17751v2`): at
 $n = 2m$, $d = m$ ($\alpha = 1/2$), and $c_r = 1/2 \ge 0$, the expected number of hyperedges
 satisfies $\mathbb{E}[|E_r|] \ge 2^{m/2}$, refuting the literal claim that $d = \alpha n$
 makes $\mathbb{E}[|E_r|] \to 0$ "as long as $c_r \ge 0$". -/

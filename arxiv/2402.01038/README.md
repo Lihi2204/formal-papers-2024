@@ -1,5 +1,7 @@
 # Improved Regularity and Analyticity of Cannone–Karch Solutions of the Three-Dimensional Navier–Stokes Equations on the Torus
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Authors:** David M. Ambrose, Milton C. Lopes Filho, and Helena J. Nussenzveig Lopes  
 **Source:** `arXiv:2402.01038v1` (`improved-regularity-ns-pm_-_Lopes2.tex`)  
 **Published Version:** *Monatshefte für Mathematik* (2024), DOI `10.1007/s00605-024-02012-7`

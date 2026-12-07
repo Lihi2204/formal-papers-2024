@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jannis Kurtz, "Bounding the Optimal Number
-   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v2.
+   of Policies for Robust K-Adaptability", arXiv:2409.12630, https://arxiv.org/abs/2409.12630v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Foundational definitions, canonical Euclidean/integer carriers, Calafiore--Campi
 theorems, two-stage robust optimization formulations `(2RO)`, `(k-ARO)`, `(2RO-C)`, and
 `(k-ARO-C)`, recourse-stability definitions, and application model carriers (DDID, Capital
 Budgeting, Capacitated Facility Location) from Section 2 and Section 4 of Kurtz (2025),
-`arXiv:2409.12630v2`.
+`arXiv:2409.12630v3`.
 
 ## Main declarations
 
@@ -46,12 +46,12 @@ Budgeting, Capacitated Facility Location) from Section 2 and Section 4 of Kurtz 
 
 ## Source correspondence
 
-- Section 2.1 (`\label{thm:califiore}`, `main.tex:97-115`): Euclidean/diameter/convexity
+- Section 2.1 (Theorem 1, `main.tex:97-115`): Euclidean/diameter/convexity
   preliminaries, `calafioreCampi_card_supportConstraints_le`,
   `exists_subset_isMinOn_concave_epigraph`.
-- Section 2.2 (`\label{sec:problem_definitions}`, `main.tex:117-163`): `(2RO)`, `(k-ARO)`,
+- Section 2.2 (`main.tex:117-163`): `(2RO)`, `(k-ARO)`,
   DDID, CB, CFL models.
-- Section 4 (`\label{eq:2StageRO_constr}`,
+- Section 4 (Eq. (2RO-C),
   `main.tex:306-348`): `(2RO-C)`, `(k-ARO-C)`, `IsRecourseStable`, `feasibleSecondStageOn`.
 
 ## Formalization Notes
@@ -406,6 +406,7 @@ def evalA (sys : AffineConstrSystem n_x n_y n_ξ m) (ξ : EuclidVec n_ξ) :
 
 lemma evalA_def (sys : AffineConstrSystem n_x n_y n_ξ m) (ξ : EuclidVec n_ξ) :
     sys.evalA ξ = sys.A0 + ∑ i : Fin n_ξ, ξ i • sys.Ai i := by
+  let _ := sys.A0
   simp only [evalA]
 
 /-- Evaluate `B(ξ) = B0 + ∑ i, ξ_i • Bi i`. -/
@@ -415,6 +416,7 @@ def evalB (sys : AffineConstrSystem n_x n_y n_ξ m) (ξ : EuclidVec n_ξ) :
 
 lemma evalB_def (sys : AffineConstrSystem n_x n_y n_ξ m) (ξ : EuclidVec n_ξ) :
     sys.evalB ξ = sys.B0 + ∑ i : Fin n_ξ, ξ i • sys.Bi i := by
+  let _ := sys.B0
   simp only [evalB]
 
 /-- Evaluate `h(ξ) = h0 + H *ᵥ ξ`. -/
@@ -423,6 +425,7 @@ def evalH (sys : AffineConstrSystem n_x n_y n_ξ m) (ξ : EuclidVec n_ξ) : Fin 
 
 lemma evalH_def (sys : AffineConstrSystem n_x n_y n_ξ m) (ξ : EuclidVec n_ξ) :
     sys.evalH ξ = sys.h0 + sys.Hi *ᵥ ξ.ofLp := by
+  let _ := sys.h0
   simp only [evalH]
 
 /-- Second-stage feasibility `A(ξ) x + B(ξ) y ≥ h(ξ)` coordinatewise in `Fin m`. -/
@@ -435,6 +438,7 @@ lemma isFeasible_def (sys : AffineConstrSystem n_x n_y n_ξ m)
     (x : EuclidVec n_x) (y : Fin n_y → ℤ) (ξ : EuclidVec n_ξ) :
     sys.IsFeasible x y ξ = (∀ l : Fin m, sys.evalH ξ l ≤
       (sys.evalA ξ *ᵥ x.ofLp) l + (sys.evalB ξ *ᵥ (intToEuclid y).ofLp) l) := by
+  let _ := sys.A0
   simp only [IsFeasible]
 
 @[simp]
@@ -450,6 +454,7 @@ def IsFixedRecourse (sys : AffineConstrSystem n_x n_y n_ξ m) : Prop :=
 
 lemma isFixedRecourse_def (sys : AffineConstrSystem n_x n_y n_ξ m) :
     sys.IsFixedRecourse = (∀ i : Fin n_ξ, sys.Bi i = 0) := by
+  let _ := sys.Bi
   simp only [IsFixedRecourse]
 
 @[simp]
@@ -474,6 +479,7 @@ lemma normalVec_def (sys : AffineConstrSystem n_x n_y n_ξ m)
     (x : EuclidVec n_x) (y : Fin n_y → ℤ) (l : Fin m) :
     sys.normalVec x y l = WithLp.toLp 2 fun i ↦
       (sys.Ai i *ᵥ x.ofLp) l + (sys.Bi i *ᵥ (intToEuclid y).ofLp) l - sys.Hi l i := by
+  let _ := sys.Ai
   simp only [normalVec]
 
 @[simp]
@@ -481,6 +487,7 @@ lemma normalVec_apply (sys : AffineConstrSystem n_x n_y n_ξ m)
     (x : EuclidVec n_x) (y : Fin n_y → ℤ) (l : Fin m) (i : Fin n_ξ) :
     sys.normalVec x y l i =
       (sys.Ai i *ᵥ x.ofLp) l + (sys.Bi i *ᵥ (intToEuclid y).ofLp) l - sys.Hi l i := by
+  let _ := sys.Ai
   simp only [normalVec]
 
 /-- Reformulated scalar right-hand side `h_l(x, y) = h0 l - (A0 *ᵥ x)_l - (B0 *ᵥ y)_l`. -/
@@ -492,10 +499,11 @@ lemma rhsScalar_def (sys : AffineConstrSystem n_x n_y n_ξ m)
     (x : EuclidVec n_x) (y : Fin n_y → ℤ) (l : Fin m) :
     sys.rhsScalar x y l =
       sys.h0 l - (sys.A0 *ᵥ x.ofLp) l - (sys.B0 *ᵥ (intToEuclid y).ofLp) l := by
+  let _ := sys.h0
   simp only [rhsScalar]
 
 /-- Exact equivalence between `sys.IsFeasible x y ξ` and the half-space inequalities
-`⟪normalVec x y l, ξ⟫ ≥ rhsScalar x y l` (`eq:polyhedral_description_feasible_constraints`). -/
+`⟪normalVec x y l, ξ⟫ ≥ rhsScalar x y l` (Eq. (6), `main.tex:502`). -/
 theorem isFeasible_iff_inner_ge (sys : AffineConstrSystem n_x n_y n_ξ m)
     (x : EuclidVec n_x) (y : Fin n_y → ℤ) (ξ : EuclidVec n_ξ) :
     sys.IsFeasible x y ξ ↔
@@ -562,6 +570,7 @@ lemma constrObj_def {n_x n_y n_ξ m : ℕ}
     (x : EuclidVec n_x) (y : Fin n_y → ℤ) (ξ : EuclidVec n_ξ) :
     constrObj g sys x y ξ =
       @ite EReal (sys.IsFeasible x y ξ) (Classical.propDecidable _) (g x y ξ : EReal) ⊤ := by
+  let _ := sys.A0
   simp only [constrObj]
 
 lemma constrObj_of_isFeasible {n_x n_y n_ξ m : ℕ}
@@ -640,6 +649,7 @@ lemma isConstrFeasible_def {n_x n_y n_ξ m : ℕ}
     (Yset : EuclidVec n_x → Set (Fin n_y → ℤ)) (x : EuclidVec n_x) :
     IsConstrFeasible sys U Yset x =
       (∀ ξ ∈ U, ∃ y ∈ Yset x, sys.IsFeasible x y ξ) := by
+  let _ := sys.A0
   simp only [IsConstrFeasible]
 
 @[simp]
@@ -662,6 +672,7 @@ lemma isKAdaptConstrFeasible_def {n_x n_y n_ξ m : ℕ}
     IsKAdaptConstrFeasible sys U Yset k x =
       (∃ y : Fin k → (Fin n_y → ℤ), (∀ i, y i ∈ Yset x) ∧
         ∀ ξ ∈ U, ∃ i, sys.IsFeasible x (y i) ξ) := by
+  let _ := sys.A0
   simp only [IsKAdaptConstrFeasible]
 
 @[simp]
@@ -734,6 +745,7 @@ lemma isRecourseStable_def {n_x n_y n_ξ m : ℕ}
       (D ⊆ U ∧ Convex ℝ D ∧
         {y ∈ Yset x | ∃ ξ ∈ D, sys.IsFeasible x y ξ} =
           {y ∈ Yset x | ∀ ξ ∈ D, sys.IsFeasible x y ξ}) := by
+  let _ := sys.A0
   simp only [IsRecourseStable]
 
 @[simp]
@@ -759,6 +771,7 @@ lemma feasibleSecondStageOn_def {n_x n_y n_ξ m : ℕ}
     (Yset : EuclidVec n_x → Set (Fin n_y → ℤ)) (x : EuclidVec n_x)
     (D : Set (EuclidVec n_ξ)) :
     feasibleSecondStageOn sys Yset x D = {y ∈ Yset x | ∀ ξ ∈ D, sys.IsFeasible x y ξ} := by
+  let _ := sys.A0
   simp only [feasibleSecondStageOn]
 
 @[simp]
@@ -802,6 +815,7 @@ lemma DDIDInstance.revealedSet_def {n_ξ n_y m_U : ℕ} (inst : DDIDInstance n_�
     (w : Fin n_ξ → ℤ) (ξBar : EuclidVec n_ξ) :
     inst.revealedSet w ξBar = {ξ : EuclidVec n_ξ | inst.polyMat *ᵥ ξ.ofLp ≤ inst.polyRhs ∧
       ∀ i : Fin n_ξ, (w i : ℝ) * ξ i = (w i : ℝ) * ξBar i} := by
+  let _ := inst.polyMat
   simp only [revealedSet]
 
 @[simp]
@@ -823,6 +837,7 @@ lemma DDIDInstance.obj_def {n_ξ n_y m_U : ℕ} (inst : DDIDInstance n_ξ n_y m_
     inst.obj w y ξBar = sSup ((fun ξ : EuclidVec n_ξ ↦
       ξ.ofLp ⬝ᵥ (inst.C *ᵥ fun i ↦ (w i : ℝ)) + ξ.ofLp ⬝ᵥ (inst.P *ᵥ fun j ↦ (y j : ℝ))) ''
       inst.revealedSet w ξBar) := by
+  let _ := inst.C
   simp only [obj]
 
 /-- Capital Budgeting (CB) instance (Section 2.2) with `n` projects and `ρ` risk factors. -/
@@ -849,6 +864,7 @@ noncomputable def CapBudgetInstance.cost {n ρ : ℕ} (cb : CapBudgetInstance n 
 lemma CapBudgetInstance.cost_def {n ρ : ℕ} (cb : CapBudgetInstance n ρ)
     (ξ : EuclidVec ρ) (i : Fin n) :
     cb.cost ξ i = (1 + (1 / 2 : ℝ) * ∑ j : Fin ρ, cb.Phi i j * ξ j) * cb.c0 i := by
+  let _ := cb.c0
   simp only [cost]
 
 /-- Uncertain reward `r_i(ξ) = (1 + (1/2) Ψ_iᵀ ξ) r_i^0` of project `i`. -/
@@ -859,6 +875,7 @@ noncomputable def CapBudgetInstance.reward {n ρ : ℕ} (cb : CapBudgetInstance 
 lemma CapBudgetInstance.reward_def {n ρ : ℕ} (cb : CapBudgetInstance n ρ)
     (ξ : EuclidVec ρ) (i : Fin n) :
     cb.reward ξ i = (1 + (1 / 2 : ℝ) * ∑ j : Fin ρ, cb.Psi i j * ξ j) * cb.r0 i := by
+  let _ := cb.r0
   simp only [reward]
 
 /-- Total CB reward `r(ξ)ᵀ (x + κ y)` under scenario `ξ`. -/
@@ -869,6 +886,7 @@ noncomputable def CapBudgetInstance.obj {n ρ : ℕ} (cb : CapBudgetInstance n �
 lemma CapBudgetInstance.obj_def {n ρ : ℕ} (cb : CapBudgetInstance n ρ)
     (x : Fin n → ℤ) (y : Fin n → ℤ) (ξ : EuclidVec ρ) :
     cb.obj x y ξ = ∑ i : Fin n, cb.reward ξ i * ((x i : ℝ) + cb.kappa * (y i : ℝ)) := by
+  let _ := cb.kappa
   simp only [obj]
 
 /-- Capacitated Facility Location (CFL) instance (Section 2.2) with `|I|` locations,

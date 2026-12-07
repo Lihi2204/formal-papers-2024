@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rom Pinchasi, "A Note on Lenses in
-   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270,
-   https://arxiv.org/abs/2403.05270, DOI: https://doi.org/10.37236/12054. Original paper
+   Arrangements of Pairwise Intersecting Circles in the Plane", arXiv:2403.05270v1,
+   https://arxiv.org/abs/2403.05270v1, DOI: https://doi.org/10.37236/12054. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,9 +21,9 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 /-!
 # Tight `2n - 2` Upper Bound on Lenses in Pairwise Intersecting Circle Arrangements
 
-Formalizes Theorem 1 (`\label{theorem:lenses}`, Section 1 lines 147–162 & Section 3 lines 410–483)
+Formalizes Theorem 1 (Section 1 lines 147–162 & Section 3 lines 410–483)
 of Rom Pinchasi, *"A note on lenses in arrangements of pairwise intersecting circles in the plane"*
-(`arXiv:2403.05270`):
+(`arXiv:2403.05270v1`):
 
 * **Clockwise lens uniqueness at a boundary point (`unique_clockwise_lens_at_point`)**:
   for a fixed circle `C₁ ∈ F` and point `M ∈ C₁`, at most one circle `C₂ ∈ F` supports a lens
@@ -55,9 +55,8 @@ of Rom Pinchasi, *"A note on lenses in arrangements of pairwise intersecting cir
 ## Source correspondence
 
 * `lenses_int_circles.tex`:
-  - Section 1, lines 147–162 (Theorem 1 `\label{theorem:lenses}` & Figure `\ref{fig:tight}`).
-  - Section 3, lines 410–483 (Proof of Theorem `\ref{theorem:lenses}`, Figure
-    `\ref{fig:special_charge}`).
+  - Section 1, lines 147–162 (Theorem 1 & Figure 1).
+  - Section 3, lines 410–483 (Proof of Theorem 1, Figure 10).
 
 ## Formalization notes
 
@@ -71,7 +70,7 @@ namespace Papers.arxiv_2403_05270
 open EuclideanGeometry Set
 open scoped EuclideanGeometry
 
-/-! ### 1. Clockwise Lens Uniqueness at a Vertex `M` (Figure `\ref{fig:special_charge}`) -/
+/-! ### 1. Clockwise Lens Uniqueness at a Vertex `M` (Figure 10) -/
 
 /-- For a fixed circle `C₁ ∈ F` and a point `M ∈ C₁`, at most one circle `C₂ ∈ F` supports a lens
 `(C₁, C₂)` in `F` with `M ∈ C₂` and clockwise triple `(C₁.center, C₂.center, M)` (i.e.,
@@ -405,7 +404,7 @@ private lemma clockwise_at_touchingPoint_of_quad {C₁ C₂ C₃ C₄ : Circle} 
   · rw [hv3, map_smul, smul_eq_mul]
     exact mul_neg_of_pos_of_neg (div_pos hr₃ hden) h20
 
-/-! ### 2. Proof of the `2n - 2` Upper Bound (Section 3, Theorem 1 `\label{theorem:lenses}`) -/
+/-! ### 2. Proof of the `2n - 2` Upper Bound (Section 3, Theorem 1) -/
 
 /-- For any finite pairwise intersecting family `F` with `NoNestedDiscs F` and interior-only
 collinear vertices on edges of `circleGraph F`, we have `lensCount F ≤ 2 * F.card - 2`. -/
@@ -587,7 +586,7 @@ theorem lenses_upper_bound_int (F : Finset Circle) (hF : IsPairwiseIntersecting 
   have hnat := lenses_upper_bound F hF
   omega
 
-/-! ### 3. Tightness for All `n ≥ 4` and Combined Theorem 1 (`\label{theorem:lenses}`) -/
+/-! ### 3. Tightness for All `n ≥ 4` and Combined Theorem 1 -/
 
 /-- For every `n ≥ 4`, `tightFamily n` is a family of `n` pairwise intersecting circles in the
 plane with exact lens count `2 * n - 2`. -/

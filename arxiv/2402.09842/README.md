@@ -1,5 +1,7 @@
 # Formalization of *Symbolic Solution of Systems of Polynomial Differential Equations Via The Cauchy-Riemann Equations. Applications to Kinetic Differential Equations* (`arXiv:2402.09842v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All entries below refer strictly to the compiled text and figures of `_main.tex` (`arXiv:2402.09842v1`, Kelvin Kiprono and János Tóth, 2024). Each entry is paired with a compiling Lean 4 counterexample on genuine carriers in `Papers/arxiv_2402_09842/Errata.lean` and an amended theorem in the corresponding thematic module.

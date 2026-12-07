@@ -55,11 +55,11 @@ Formalizes Section 2 (Theorem 2.1) of Palle E. T. Jorgensen and James Tian,
 ## Source correspondence
 
 - `cp.tex`:
-  - Eq. `\eqref{eq:A5}`: `IsOpPosDefKernel`, `isOpPosDefKernel_def`, `isOpPosDefKernel_iff`.
-  - Eq. `\eqref{eq:b4}`: `scalarKernel`, `scalarKernel_apply`,
+  - Eq. (1.6): `IsOpPosDefKernel`, `isOpPosDefKernel_def`, `isOpPosDefKernel_iff`.
+  - Eq. (2.4): `scalarKernel`, `scalarKernel_apply`,
     `IsOpPosDefKernel.posSemidef_scalarKernel`.
-  - Eq. `\eqref{eq:b5}`: `KernelFactorSpace`, `factorOp`, `factorOp_apply`.
-  - Theorem 2.1 (`\label{thm:b2}`, eqs. `\eqref{eq:b2}`–`\eqref{eq:b3}`):
+  - Eq. (2.5): `KernelFactorSpace`, `factorOp`, `factorOp_apply`.
+  - Theorem 2.1 (Eqs. (2.2)–(2.3)):
     `adjoint_factorOp_apply`, `adjoint_factorOp_comp_factorOp`, `dense_span_factorOp`,
     `universalFactorEquiv`, `universalFactorEquiv_apply_op`.
 
@@ -68,7 +68,7 @@ Formalizes Section 2 (Theorem 2.1) of Palle E. T. Jorgensen and James Tian,
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -87,6 +87,7 @@ variable {S : Type u} {H : Type v} [NormedAddCommGroup H] [InnerProductSpace ℂ
 *positive definite* if `K(s, t)* = K(t, s)` for all `s, t : S` and for every `n : ℕ`,
 `s : Fin n → S`, and `a : Fin n → H`, the quadratic form
 `∑ i, ∑ j, ⟪a i, K (s i) (s j) (a j)⟫_ℂ` has nonnegative real part. -/
+@[nolint defsWithUnderscore]
 def IsOpPosDefKernel (K : S → S → (H →L[ℂ] H)) : Prop :=
   (∀ s t : S, (K s t).adjoint = K t s) ∧
     ∀ (n : ℕ) (s : Fin n → S) (a : Fin n → H),
@@ -127,19 +128,20 @@ theorem IsOpPosDefKernel.conj_inner {K : S → S → (H →L[ℂ] H)}
   rw [← hK.adjoint_apply s t, ContinuousLinearMap.adjoint_inner_right, inner_conj_symm]
 
 /-- Associated scalar-valued kernel `K̃((s, a), (t, b)) := ⟪a, K(s, t) b⟫_ℂ` on `S × H`. -/
+@[nolint defsWithUnderscore]
 def scalarKernel (K : S → S → (H →L[ℂ] H)) : Matrix (S × H) (S × H) ℂ :=
   Matrix.of fun p q ↦ ⟪p.2, K p.1 q.1 q.2⟫_ℂ
 
 omit [CompleteSpace H] in
 /-- Definitional unfolding of `scalarKernel`. -/
 theorem scalarKernel_def (K : S → S → (H →L[ℂ] H)) (p q : S × H) :
-    scalarKernel K p q = ⟪p.2, K p.1 q.1 q.2⟫_ℂ :=
+    scalarKernel K p q = ⟪p.2, K p.1 q.1 q.2⟫_ℂ := by
   rfl
 
 omit [CompleteSpace H] in
 @[simp, grind =]
 theorem scalarKernel_apply (K : S → S → (H →L[ℂ] H)) (s t : S) (a b : H) :
-    scalarKernel K (s, a) (t, b) = ⟪a, K s t b⟫_ℂ :=
+    scalarKernel K (s, a) (t, b) = ⟪a, K s t b⟫_ℂ := by
   rfl
 
 /-- The scalar-valued kernel `scalarKernel K` induced by an operator-valued positive definite
@@ -198,14 +200,22 @@ variable {S : Type u} {H : Type v} [NormedAddCommGroup H] [InnerProductSpace ℂ
 
 /-- Canonical reproducing kernel Hilbert space `H_{K̃}` associated with an operator-valued
 positive definite kernel `K : S → S → (H →L[ℂ] H)`. -/
+@[nolint defsWithUnderscore]
 abbrev KernelFactorSpace (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefKernel K)] :
     Type (max u v) :=
   RKHS.OfKernel (TauCeti.positiveDefiniteKernelOperator (scalarKernel K))
 
 /-- Canonical feature vector `K̃_{(s, a)} = RKHS.kerFun (KernelFactorSpace K) (s, a) 1`. -/
+@[nolint defsWithUnderscore]
 def kernelFeature (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefKernel K)] (s : S) (a : H) :
     KernelFactorSpace K :=
   RKHS.kerFun (KernelFactorSpace K) (s, a) 1
+
+/-- Definitional unfolding of `kernelFeature`. -/
+theorem kernelFeature_def (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefKernel K)]
+    (s : S) (a : H) :
+    kernelFeature K s a = RKHS.kerFun (KernelFactorSpace K) (s, a) 1 := by
+  rfl
 
 /-- Inner product of two canonical feature vectors:
 `⟪kernelFeature K s a, kernelFeature K t b⟫_ℂ = ⟪a, K s t b⟫_ℂ`. -/
@@ -256,6 +266,7 @@ theorem eq_of_inner_kernelFeature_eq {K : S → S → (H →L[ℂ] H)}
 
 /-- Canonical bounded factorization operator `V(s) : H →L[ℂ] KernelFactorSpace K` mapping `a` to
 `K̃_{(s, a)}`. -/
+@[nolint defsWithUnderscore]
 def factorOp (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefKernel K)] (s : S) :
     H →L[ℂ] KernelFactorSpace K :=
   LinearMap.mkContinuous
@@ -278,7 +289,7 @@ def factorOp (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefKernel K)] (s : 
 @[simp, grind =]
 theorem factorOp_apply (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefKernel K)]
     (s : S) (a : H) :
-    factorOp K s a = kernelFeature K s a :=
+    factorOp K s a = kernelFeature K s a := by
   rfl
 
 /-- Inner product identity `⟪V(s) a, V(t) b⟫ = ⟪a, K(s, t) b⟫_H`. -/
@@ -296,7 +307,7 @@ theorem adjoint_factorOp_apply (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosD
   rw [ContinuousLinearMap.adjoint_inner_right, inner_factorOp]
 
 /-- **Universal Factorization Identity** `V(s)* V(t) = K(s, t)`
-(Theorem 2.1, eq. `\eqref{eq:b2}`). -/
+(Theorem 2.1, Eq. (2.2)). -/
 @[simp, grind =]
 theorem adjoint_factorOp_comp_factorOp (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefKernel K)]
     (s t : S) :
@@ -320,10 +331,11 @@ theorem dense_span_factorOp (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefK
 
 universe w
 
-/-- **Uniqueness of Minimal Factorizations** (Theorem 2.1, eq. `\eqref{eq:b3}`): if `L` is a
+/-- **Uniqueness of Minimal Factorizations** (Theorem 2.1, Eq. (2.3)): if `L` is a
 complex Hilbert space and `V' : S → (H →L[ℂ] L)` satisfies `L = \overline{\mathrm{span}}\{V'(s) a\}`
 and `V'(s)* V'(t) = K(s, t)`, then `L` is canonically linearly isometrically isomorphic to
 `KernelFactorSpace K`. -/
+@[nolint defsWithUnderscore]
 def universalFactorEquiv (K : S → S → (H →L[ℂ] H)) [Fact (IsOpPosDefKernel K)]
     {L : Type w} [NormedAddCommGroup L] [InnerProductSpace ℂ L] [CompleteSpace L]
     (V' : S → (H →L[ℂ] L))

@@ -40,19 +40,19 @@ knot shadows of `arXiv:2409.02932v1`:
 ## Source correspondence
 
 * `main.tex`:
-  * Figures `\label{threecross}`, and Lemma `\label{lemmafortrefoil}`:
-    `withTrefoilShadow`, `lemmafortrefoil_classification`, `a1e2_classification`.
-  * Figures `\label{eightfigure}`, and Lemma `\label{lemmaforeightfig}`:
-    `withFigureEightShadow`, `fig8Base`, `lemmaforeightfig_classification`, `d1d2_classification`.
+  * Figure 56 and Lemma 4: `withTrefoilShadow`, `lemmafortrefoil_classification`,
+    `a1e2_classification`.
+  * Figure 59 and Lemma 7: `withFigureEightShadow`, `fig8Base`,
+    `lemmaforeightfig_classification`, `d1d2_classification`.
 
 ## Formalization Notes
 
-* Lemma `\label{lemmaforeightfig}` states `16` crossing choices decompose as `2` knots matching
-  Figure `\label{trefoil}` and `"sixteen"` (meant `14`) trivial knots; in truth `2` are
-  figure-eight knots (`withFigureEightShadow_isFigureEight_alt`,
-  `withFigureEightShadow_isFigureEight_alt_mirror`), `2` are trefoil knots
-  (`withFigureEightShadow_isTrefoil_true`, `withFigureEightShadow_isTrefoil_false`), and `12` are
-  trivial knots (`lemmaforeightfig_classification`).
+* Lemma 7 states `16` crossing choices decompose as `2` knots matching Figure 58 and `"sixteen"`
+  (meant `14`) trivial knots; in truth `2` are figure-eight knots
+  (`withFigureEightShadow_isFigureEight_alt`, `withFigureEightShadow_isFigureEight_alt_mirror`),
+  `2` are trefoil knots (`withFigureEightShadow_isTrefoil_true`,
+  `withFigureEightShadow_isTrefoil_false`), and `12` are trivial knots
+  (`lemmaforeightfig_classification`).
 
 All declarations stay strictly inside `namespace Papers.arxiv_2409_02932`, under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).

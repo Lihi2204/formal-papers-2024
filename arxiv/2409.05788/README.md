@@ -1,5 +1,7 @@
 # A Refinement of the Multinomial Distribution with Application
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Andrew V. Sills, *A Refinement of the Multinomial Distribution with Application* (`arXiv:2409.05788`, `main.tex`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -27,7 +29,7 @@ Formalization in Lean 4 of Andrew V. Sills, *A Refinement of the Multinomial Dis
 - **Title**: *A refinement of the multinomial distribution with application*
 - **Author(s)**: Andrew V. Sills
 - **Copyright**: Copyright © 2024 Andrew V. Sills (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2409.05788 (`arXiv:2409.05788`); DOI: https://doi.org/10.1007/978-3-031-69706-7_9; In: Wanduku, D., Zheng, S., Zhou, H., Chen, Z., Sills, A., Agyingi, E. (eds) Applied Mathematical Analysis and Computations I. SGMC 2021. Springer Proceedings in Mathematics & Statistics, vol 471. Springer, Cham.
+- **Source**: https://arxiv.org/abs/2409.05788 (`arXiv:2409.05788v1`); DOI: https://doi.org/10.1007/978-3-031-69706-7_9; In: Wanduku, D., Zheng, S., Zhou, H., Chen, Z., Sills, A., Agyingi, E. (eds) Applied Mathematical Analysis and Computations I. SGMC 2021. Springer Proceedings in Mathematics & Statistics, vol 471. Springer, Cham.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

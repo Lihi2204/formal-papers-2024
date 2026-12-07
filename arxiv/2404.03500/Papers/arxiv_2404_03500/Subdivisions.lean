@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lili Mu, Volkmar Welker, "Total positivity
-   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v1),
+   and two inequalities by Athanasiadis and Tzanaki", arXiv:2404.03500 (arXiv:2404.03500v2),
    https://arxiv.org/abs/2404.03500. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ Formalization under standard Lean axioms of simplicial `f`- and `h`-vectors, the
 Athanasiadis–Tzanaki ratio inequalities, Dehn–Sommerville equality for Eulerian sphere complexes,
 genuine geometric face-uniform triangulations, and the `h`-vector transformation matrix `H_F`
 satisfying `h^{K'} = H_F h^K` from Section 1 and Section 2 of Lili Mu and Volkmar Welker, *Total
-positivity and two inequalities by Athanasiadis and Tzanaki* (`arXiv:2404.03500v1`).
+positivity and two inequalities by Athanasiadis and Tzanaki* (`arXiv:2404.03500v2`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ positivity and two inequalities by Athanasiadis and Tzanaki* (`arXiv:2404.03500v
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2404.03500v1`): lines 158–183
+* `main.tex` (`arXiv:2404.03500v2`): lines 158–183
   (`\eqref{eq:athtza}` and `\eqref{eq:athtza2}`) and lines 229–268 (face-uniform triangulations
   and first half of Proposition 2.1 `[Atha22]`).
 

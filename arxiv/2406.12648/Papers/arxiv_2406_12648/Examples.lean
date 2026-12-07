@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Munther A. Dahleh, Thibaut Horel, M. Umar
    B. Niazi, "Mitigating Information Asymmetry in Two-Stage Contracts with Non-Myopic Agents",
-   arXiv:2406.12648 (v1), https://arxiv.org/abs/2406.12648. Original paper copyright (c) 2024
+   arXiv:2406.12648 (v2), https://arxiv.org/abs/2406.12648. Original paper copyright (c) 2024
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # Non-Degenerate Intended-Domain Examples
 
 Concrete instantiations of all principal-agent contract structures and main theorems across
-Sections 2–4 of `arXiv:2406.12648v1` on non-degenerate quadratic and exponential cost models.
+Sections 2–4 of `arXiv:2406.12648v2` on non-degenerate quadratic and exponential cost models.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Sections 2–4 of `arXiv:2406.12648v1` on non-degenerate quadratic and exponenti
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.12648v1`, Sections 2–4): concrete
+- `main.tex` (`arXiv:2406.12648v2`, Sections 2–4): concrete
   instantiations of Lemma 2, Remark 1, Proposition 2,
   Proposition 3, Definition 2, and
   Proposition 4.

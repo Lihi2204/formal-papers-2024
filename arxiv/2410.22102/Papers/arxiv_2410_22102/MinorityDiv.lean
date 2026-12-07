@@ -1167,35 +1167,48 @@ theorem divLevel_spec {Γ : Language booleanDomain} {C : Instance Γ} {d : ℕ}
     {D₀ N₀ : ℕ} (hD₀ : 0 < D₀) (_hN₀ : 0 < N₀)
     {m : ℕ} (hmd : m ≤ d) {st : DivState}
     (hpre : PreLevelInv C d G f D₀ N₀ m st) :
-    let n := C.numVars
-    let Rden := levelDen d D₀ (d + 1)
-    let Rnum := (n + 1) ^ d * levelNum d n N₀ (d + 1)
-    let rev := (enumMonomsDeg n m).reverse
-    (∀ i ≤ rev.length,
-      let sti := (rev.take i).foldl (divMonomStep G) st
-      RawPoly.WF n sti.1 ∧ RawPoly.WF n sti.2.1 ∧
-      (∀ t ∈ sti.1, t.1.length ≤ d ∧ t.2.num.natAbs ≤ Rnum ∧ t.2.den ≤ Rden) ∧
-      (∀ t ∈ sti.2.1, t.1.length ≤ d ∧ t.2.num.natAbs ≤ Rnum ∧ t.2.den ≤ Rden) ∧
-      sti.2.2.length ≤ (d + 1) * (n + 1) ^ d ∧
-      (∀ pr ∈ sti.2.2, RawPoly.WF n pr.1 ∧ pr.1.length ≤ 1 ∧ pr.2 ∈ G ∧
-        ∀ t ∈ pr.1, t.1.length ≤ d ∧ t.2.num.natAbs ≤ Rnum ∧ t.2.den ≤ Rden)) ∧
-    ((∀ m', m = m' + 1 → PreLevelInv C d G f D₀ N₀ m' (divLevel G n m st)) ∧
+    (∀ i ≤ (enumMonomsDeg C.numVars m).reverse.length,
+      RawPoly.WF C.numVars
+          (((enumMonomsDeg C.numVars m).reverse.take i).foldl (divMonomStep G) st).1 ∧
+      RawPoly.WF C.numVars
+          (((enumMonomsDeg C.numVars m).reverse.take i).foldl (divMonomStep G) st).2.1 ∧
+      (∀ t ∈ (((enumMonomsDeg C.numVars m).reverse.take i).foldl (divMonomStep G) st).1,
+        t.1.length ≤ d ∧
+        t.2.num.natAbs ≤ (C.numVars + 1) ^ d * levelNum d C.numVars N₀ (d + 1) ∧
+        t.2.den ≤ levelDen d D₀ (d + 1)) ∧
+      (∀ t ∈ (((enumMonomsDeg C.numVars m).reverse.take i).foldl (divMonomStep G) st).2.1,
+        t.1.length ≤ d ∧
+        t.2.num.natAbs ≤ (C.numVars + 1) ^ d * levelNum d C.numVars N₀ (d + 1) ∧
+        t.2.den ≤ levelDen d D₀ (d + 1)) ∧
+      (((enumMonomsDeg C.numVars m).reverse.take i).foldl (divMonomStep G) st).2.2.length ≤
+        (d + 1) * (C.numVars + 1) ^ d ∧
+      (∀ pr ∈ (((enumMonomsDeg C.numVars m).reverse.take i).foldl (divMonomStep G) st).2.2,
+        RawPoly.WF C.numVars pr.1 ∧ pr.1.length ≤ 1 ∧ pr.2 ∈ G ∧
+        ∀ t ∈ pr.1, t.1.length ≤ d ∧
+          t.2.num.natAbs ≤ (C.numVars + 1) ^ d * levelNum d C.numVars N₀ (d + 1) ∧
+          t.2.den ≤ levelDen d D₀ (d + 1))) ∧
+    ((∀ m', m = m' + 1 → PreLevelInv C d G f D₀ N₀ m' (divLevel G C.numVars m st)) ∧
       (m = 0 →
-        let fin := divLevel G n 0 st
-        fin.1 = [] ∧ RawPoly.WF n fin.2.1 ∧
-        (∀ pr ∈ fin.2.2, RawPoly.WF n pr.1 ∧ RawPoly.WF n pr.2 ∧ pr.2 ∈ G) ∧
-        (f = rawToMvPoly n fin.2.1 +
-          (fin.2.2.map fun pr ↦ rawToMvPoly n pr.1 * rawToMvPoly n pr.2).sum) ∧
-        (∀ t ∈ fin.2.1, t.1.length ≤ d ∧
-          ∀ g ∈ G, ¬ rawToMonom n (g.headD ([], 0)).1 ≤ rawToMonom n t.1) ∧
-        (∀ pr ∈ fin.2.2,
-          let h := rawToMvPoly n pr.1
-          let g := rawToMvPoly n pr.2
-          g ∈ C.combinatorialIdeal ∧
-          (h * g).totalDegree ≤ f.totalDegree ∧
-          (h ≠ 0 → g ≠ 0 → h.totalDegree + g.totalDegree ≤ f.totalDegree ∧
-            _root_.MonomialOrder.degLex.toSyn (_root_.MonomialOrder.degLex.degree g) +
-              _root_.MonomialOrder.degLex.toSyn (_root_.MonomialOrder.degLex.degree h) ≤
+        (divLevel G C.numVars 0 st).1 = [] ∧
+        RawPoly.WF C.numVars (divLevel G C.numVars 0 st).2.1 ∧
+        (∀ pr ∈ (divLevel G C.numVars 0 st).2.2,
+          RawPoly.WF C.numVars pr.1 ∧ RawPoly.WF C.numVars pr.2 ∧ pr.2 ∈ G) ∧
+        (f = rawToMvPoly C.numVars (divLevel G C.numVars 0 st).2.1 +
+          ((divLevel G C.numVars 0 st).2.2.map
+            fun pr ↦ rawToMvPoly C.numVars pr.1 * rawToMvPoly C.numVars pr.2).sum) ∧
+        (∀ t ∈ (divLevel G C.numVars 0 st).2.1, t.1.length ≤ d ∧
+          ∀ g ∈ G, ¬ rawToMonom C.numVars (g.headD ([], 0)).1 ≤ rawToMonom C.numVars t.1) ∧
+        (∀ pr ∈ (divLevel G C.numVars 0 st).2.2,
+          rawToMvPoly C.numVars pr.2 ∈ C.combinatorialIdeal ∧
+          (rawToMvPoly C.numVars pr.1 * rawToMvPoly C.numVars pr.2).totalDegree ≤
+            f.totalDegree ∧
+          (rawToMvPoly C.numVars pr.1 ≠ 0 → rawToMvPoly C.numVars pr.2 ≠ 0 →
+            (rawToMvPoly C.numVars pr.1).totalDegree +
+              (rawToMvPoly C.numVars pr.2).totalDegree ≤ f.totalDegree ∧
+            _root_.MonomialOrder.degLex.toSyn
+                (_root_.MonomialOrder.degLex.degree (rawToMvPoly C.numVars pr.2)) +
+              _root_.MonomialOrder.degLex.toSyn
+                (_root_.MonomialOrder.degLex.degree (rawToMvPoly C.numVars pr.1)) ≤
               _root_.MonomialOrder.degLex.toSyn (_root_.MonomialOrder.degLex.degree f))))) := by
   let n := C.numVars
   set k := d - m

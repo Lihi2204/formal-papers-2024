@@ -28,10 +28,10 @@ $$\int_0^t \int_\Omega |u(\tau)|^{p-2} u(\tau) u_t(\tau)\,dx\,d\tau =
 
 ## Source correspondence
 
-* `main.tex`: Section 2, Lemma 2.1 (`\label{le1}`).
+* `main.tex`: Section 2, Lemma 2.1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

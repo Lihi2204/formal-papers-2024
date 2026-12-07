@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin Burlachenko, Peter Richtárik,
-   "Unlocking FedNL: Self-Contained Compute-Optimized Implementation", arXiv:2410.08760 (v1),
+   "Unlocking FedNL: Self-Contained Compute-Optimized Implementation", arXiv:2410.08760 (v2),
    https://arxiv.org/abs/2410.08760. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -58,7 +58,7 @@ joint-satisfiability witness under standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `fednl-in-practice.tex` (`arXiv:2410.08760v1`):
+Anchored to `fednl-in-practice.tex` (`arXiv:2410.08760v2`):
 Section 3 (Eqs. (2)–(5)), Section 5.7, Section 5.12, and Appendix B. See `README.md`
 (`Formalization Notes`) for the typographical/indexing repairs in Eqs. (3)–(5)
 (`logRegDesignMatrix`, `logRegHessWeights`, `logReg_col1_typo_discrepancy`).

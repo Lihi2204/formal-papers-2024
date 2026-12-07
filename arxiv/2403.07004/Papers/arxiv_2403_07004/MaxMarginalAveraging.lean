@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vaclav Voracek, Tomas Werner, "Convergence
-   of Some Convex Message Passing Algorithms to a Fixed Point", arXiv:2403.07004 (v1),
+   of Some Convex Message Passing Algorithms to a Fixed Point", arXiv:2403.07004 (v2),
    https://arxiv.org/abs/2403.07004. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Constructions
 # Max-Marginal Averaging via Reduction to Coordinate Descent
 
 Formalization of Section 3.2 ("Max-marginal Averaging") of Voracek and Werner
-(`arXiv:2403.07004v1`): Lagrangian decomposition bounds, max-marginals $F_i(\theta)$ and
+(`arXiv:2403.07004v2`): Lagrangian decomposition bounds, max-marginals $F_i(\theta)$ and
 their shift property, reparameterization of subproblem weights via pairwise messages
 $\delta_{st,i}$, pairwise max-marginal averaging (Algorithm 3), reduction to Algorithm 1 on a
 $\{-1, 0, 1\}$ matrix, lower boundedness of subproblem energies (Lemma `lem:mma_bound`), and
@@ -52,7 +52,7 @@ $\mathcal{O}(1/\varepsilon)$ termination and iterate convergence to a fixed poin
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2403.07004v1`, Section 3.2):
+- `main.tex` (`arXiv:2403.07004v2`, Section 3.2):
   Equations `\ref{eq:Fdecomp}`, `\ref{eq:theta-cons}`, `\ref{eq:UBdecomp}`, `\ref{eq:Fi}`,
   `\ref{eq:Fi+delta}`, `\ref{eq:maxmarg-ave}`, `\ref{eq:maxmarg-reparam}`,
   Algorithm `\ref{alg:maxmarg-ave}`, Lemma `\ref{lem:mma_bound}`, and the main convergence theorem

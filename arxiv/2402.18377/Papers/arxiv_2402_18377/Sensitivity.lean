@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Niclas Göring, Florian Hess, Manuel
    Brenner, Zahra Monfared, Daniel Durstewitz, "Out-of-Domain Generalization in Dynamical
-   Systems Reconstruction", arXiv:2402.18377 (v1), https://arxiv.org/abs/2402.18377v1. Original
+   Systems Reconstruction", arXiv:2402.18377 (v2), https://arxiv.org/abs/2402.18377v2. Original
    paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 Formalizes Theorem 3.3 (, Appendix ) of
 Göring, Hess, Brenner, Monfared, and Durstewitz (*Out-of-Domain Generalization in Dynamical
-Systems Reconstruction*, `arXiv:2402.18377v1`).
+Systems Reconstruction*, `arXiv:2402.18377v2`).
 
 ## Main declarations
 

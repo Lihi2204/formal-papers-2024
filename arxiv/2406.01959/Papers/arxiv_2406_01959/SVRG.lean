@@ -29,7 +29,7 @@ import TauCeti.Probability.Independence.InfinitePi
 
 This module completes the formalization of the SVRG-type adaptive STORM method (`Algorithm 4` /
 `alg:fs+`) from Appendix D.1 of Jiang, Yang, Wang, and Zhang, *Adaptive Variance Reduction for
-Stochastic Optimization under Weaker Assumptions* (`arXiv:2406.01959v1`), building on
+Stochastic Optimization under Weaker Assumptions* (`arXiv:2406.01959v2`), building on
 `Papers.arxiv_2406_01959.SVRG.Recursion`:
 
 1. **Self-bounding step-sum and `L^{1-α}` absorption (`svrgStorm_step_sum_le`,
@@ -60,7 +60,7 @@ Stochastic Optimization under Weaker Assumptions* (`arXiv:2406.01959v1`), buildi
 
 ## Source correspondence
 
-From `neurips_2024.tex` (`arXiv:2406.01959v1`, Section 5,
+From `neurips_2024.tex` (`arXiv:2406.01959v2`, Section 5,
 Appendix D, and Appendix D.1 `\label{SVRG}`):
 
 * Algorithm `\label{alg:fs+}`, error recursion, and `Lemma SVRG+++`:

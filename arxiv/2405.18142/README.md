@@ -1,5 +1,7 @@
 # Data-Driven Distributionally Robust System Level Synthesis (`arXiv:2405.18142v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, lemmas, remarks, theorems, and extensions in *Data-Driven Distributionally Robust System Level Synthesis* by Francesco Micheli, Anastasios Tsiamis, and John Lygeros (`arXiv:2405.18142v1`).
 
 ## Formalization Notes

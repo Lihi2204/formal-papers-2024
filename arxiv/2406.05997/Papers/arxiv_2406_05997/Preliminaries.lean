@@ -61,7 +61,7 @@ None. Notice that in eq. (5) of `arXiv:2406.05997v2` (`\bN_\alpha = -\kappa_1 \b
 surface immersion `\br` introduced in eqs. (1)–(2).
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set WithLp
 open scoped ContDiff EuclideanSpace Matrix Matrix.Norms.Operator RealInnerProductSpace Topology
@@ -78,83 +78,89 @@ local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 section IntrinsicGMC
 
 /-- Intrinsic connection coefficient $p = (A_1)_\beta / A_2$ from metric coefficients $A_1, A_2$. -/
+@[expose]
 def ffP (A₁ A₂ : ℝ² → ℝ) (x : ℝ²) : ℝ :=
   MinimalSurface.partialY A₁ x / A₂ x
 
 /-- Intrinsic connection coefficient $q = (A_2)_\alpha / A_1$ from metric coefficients $A_1, A_2$.
 -/
+@[expose]
 def ffQ (A₁ A₂ : ℝ² → ℝ) (x : ℝ²) : ℝ :=
   MinimalSurface.partialX A₂ x / A₁ x
 
 /-- Scaled Weingarten coefficient $H_\circ = -\kappa_1 A_1$ from metric $A_1$ and curvature
 $\kappa_1$. -/
+@[expose]
 def ffH0 (A₁ κ₁ : ℝ² → ℝ) (x : ℝ²) : ℝ :=
   -κ₁ x * A₁ x
 
 /-- Scaled Weingarten coefficient $K_\circ = -\kappa_2 A_2$ from metric $A_2$ and curvature
 $\kappa_2$. -/
+@[expose]
 def ffK0 (A₂ κ₂ : ℝ² → ℝ) (x : ℝ²) : ℝ :=
   -κ₂ x * A₂ x
 
 /-- Definitional unfolding of `ffP`. -/
 @[simp, grind =]
 theorem ffP_def (A₁ A₂ : ℝ² → ℝ) (x : ℝ²) :
-    ffP A₁ A₂ x = MinimalSurface.partialY A₁ x / A₂ x := rfl
+    ffP A₁ A₂ x = MinimalSurface.partialY A₁ x / A₂ x := by rfl
 
 /-- Definitional unfolding of `ffQ`. -/
 @[simp, grind =]
 theorem ffQ_def (A₁ A₂ : ℝ² → ℝ) (x : ℝ²) :
-    ffQ A₁ A₂ x = MinimalSurface.partialX A₂ x / A₁ x := rfl
+    ffQ A₁ A₂ x = MinimalSurface.partialX A₂ x / A₁ x := by rfl
 
 /-- Definitional unfolding of `ffH0`. -/
 @[simp, grind =]
 theorem ffH0_def (A₁ κ₁ : ℝ² → ℝ) (x : ℝ²) :
-    ffH0 A₁ κ₁ x = -κ₁ x * A₁ x := rfl
+    ffH0 A₁ κ₁ x = -κ₁ x * A₁ x := by rfl
 
 /-- Definitional unfolding of `ffK0`. -/
 @[simp, grind =]
 theorem ffK0_def (A₂ κ₂ : ℝ² → ℝ) (x : ℝ²) :
-    ffK0 A₂ κ₂ x = -κ₂ x * A₂ x := rfl
+    ffK0 A₂ κ₂ x = -κ₂ x * A₂ x := by rfl
 
 /-- First Gauss–Weingarten skew-symmetric connection matrix
 $L(p, H_\circ) = \begin{pmatrix} 0 & p & H_\circ \\ -p & 0 & 0 \\ -H_\circ & 0 & 0 \end{pmatrix}$.
 -/
+@[expose]
 def connMatL (p H0 : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![0, p, H0], ![-p, 0, 0], ![-H0, 0, 0]]
 
 /-- Second Gauss–Weingarten skew-symmetric connection matrix
 $M(q, K_\circ) = \begin{pmatrix} 0 & -q & 0 \\ q & 0 & K_\circ \\ 0 & -K_\circ & 0 \end{pmatrix}$.
 -/
+@[expose]
 def connMatM (q K0 : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![0, -q, 0], ![q, 0, K0], ![0, -K0, 0]]
 
 /-- Definitional unfolding of `connMatL`. -/
 theorem connMatL_def (p H0 : ℝ) :
-    connMatL p H0 = Matrix.of ![![0, p, H0], ![-p, 0, 0], ![-H0, 0, 0]] := rfl
+    connMatL p H0 = Matrix.of ![![0, p, H0], ![-p, 0, 0], ![-H0, 0, 0]] := by rfl
 
 /-- Definitional unfolding of `connMatM`. -/
 theorem connMatM_def (q K0 : ℝ) :
-    connMatM q K0 = Matrix.of ![![0, -q, 0], ![q, 0, K0], ![0, -K0, 0]] := rfl
+    connMatM q K0 = Matrix.of ![![0, -q, 0], ![q, 0, K0], ![0, -K0, 0]] := by rfl
 
-@[simp, grind =] theorem connMatL_zero_zero (p H0 : ℝ) : connMatL p H0 0 0 = 0 := rfl
-@[simp, grind =] theorem connMatL_zero_one (p H0 : ℝ) : connMatL p H0 0 1 = p := rfl
-@[simp, grind =] theorem connMatL_zero_two (p H0 : ℝ) : connMatL p H0 0 2 = H0 := rfl
-@[simp, grind =] theorem connMatL_one_zero (p H0 : ℝ) : connMatL p H0 1 0 = -p := rfl
-@[simp, grind =] theorem connMatL_one_one (p H0 : ℝ) : connMatL p H0 1 1 = 0 := rfl
-@[simp, grind =] theorem connMatL_one_two (p H0 : ℝ) : connMatL p H0 1 2 = 0 := rfl
-@[simp, grind =] theorem connMatL_two_zero (p H0 : ℝ) : connMatL p H0 2 0 = -H0 := rfl
-@[simp, grind =] theorem connMatL_two_one (p H0 : ℝ) : connMatL p H0 2 1 = 0 := rfl
-@[simp, grind =] theorem connMatL_two_two (p H0 : ℝ) : connMatL p H0 2 2 = 0 := rfl
+@[simp, grind =] theorem connMatL_zero_zero (p H0 : ℝ) : connMatL p H0 0 0 = 0 := by rfl
+@[simp, grind =] theorem connMatL_zero_one (p H0 : ℝ) : connMatL p H0 0 1 = p := by rfl
+@[simp, grind =] theorem connMatL_zero_two (p H0 : ℝ) : connMatL p H0 0 2 = H0 := by rfl
+@[simp, grind =] theorem connMatL_one_zero (p H0 : ℝ) : connMatL p H0 1 0 = -p := by rfl
+@[simp, grind =] theorem connMatL_one_one (p H0 : ℝ) : connMatL p H0 1 1 = 0 := by rfl
+@[simp, grind =] theorem connMatL_one_two (p H0 : ℝ) : connMatL p H0 1 2 = 0 := by rfl
+@[simp, grind =] theorem connMatL_two_zero (p H0 : ℝ) : connMatL p H0 2 0 = -H0 := by rfl
+@[simp, grind =] theorem connMatL_two_one (p H0 : ℝ) : connMatL p H0 2 1 = 0 := by rfl
+@[simp, grind =] theorem connMatL_two_two (p H0 : ℝ) : connMatL p H0 2 2 = 0 := by rfl
 
-@[simp, grind =] theorem connMatM_zero_zero (q K0 : ℝ) : connMatM q K0 0 0 = 0 := rfl
-@[simp, grind =] theorem connMatM_zero_one (q K0 : ℝ) : connMatM q K0 0 1 = -q := rfl
-@[simp, grind =] theorem connMatM_zero_two (q K0 : ℝ) : connMatM q K0 0 2 = 0 := rfl
-@[simp, grind =] theorem connMatM_one_zero (q K0 : ℝ) : connMatM q K0 1 0 = q := rfl
-@[simp, grind =] theorem connMatM_one_one (q K0 : ℝ) : connMatM q K0 1 1 = 0 := rfl
-@[simp, grind =] theorem connMatM_one_two (q K0 : ℝ) : connMatM q K0 1 2 = K0 := rfl
-@[simp, grind =] theorem connMatM_two_zero (q K0 : ℝ) : connMatM q K0 2 0 = 0 := rfl
-@[simp, grind =] theorem connMatM_two_one (q K0 : ℝ) : connMatM q K0 2 1 = -K0 := rfl
-@[simp, grind =] theorem connMatM_two_two (q K0 : ℝ) : connMatM q K0 2 2 = 0 := rfl
+@[simp, grind =] theorem connMatM_zero_zero (q K0 : ℝ) : connMatM q K0 0 0 = 0 := by rfl
+@[simp, grind =] theorem connMatM_zero_one (q K0 : ℝ) : connMatM q K0 0 1 = -q := by rfl
+@[simp, grind =] theorem connMatM_zero_two (q K0 : ℝ) : connMatM q K0 0 2 = 0 := by rfl
+@[simp, grind =] theorem connMatM_one_zero (q K0 : ℝ) : connMatM q K0 1 0 = q := by rfl
+@[simp, grind =] theorem connMatM_one_one (q K0 : ℝ) : connMatM q K0 1 1 = 0 := by rfl
+@[simp, grind =] theorem connMatM_one_two (q K0 : ℝ) : connMatM q K0 1 2 = K0 := by rfl
+@[simp, grind =] theorem connMatM_two_zero (q K0 : ℝ) : connMatM q K0 2 0 = 0 := by rfl
+@[simp, grind =] theorem connMatM_two_one (q K0 : ℝ) : connMatM q K0 2 1 = -K0 := by rfl
+@[simp, grind =] theorem connMatM_two_two (q K0 : ℝ) : connMatM q K0 2 2 = 0 := by rfl
 
 /-- Skew-symmetry of `connMatL`: $L(p, H_\circ)^\top = -L(p, H_\circ)$. -/
 @[simp]
@@ -206,6 +212,7 @@ theorem matComm_connMatL_connMatM (p H0 q K0 : ℝ) :
 /-- **Scalar Gauss–Mainardi–Codazzi (GMC) system** on a domain $U \subseteq \mathbb{R}^2$:
 $p_\beta + q_\alpha + H_\circ K_\circ = 0$, $(H_\circ)_\beta = p K_\circ$, and
 $(K_\circ)_\alpha = q H_\circ$. -/
+@[expose]
 def IsGMCSystemOn (p q H0 K0 : ℝ² → ℝ) (U : Set ℝ²) : Prop :=
   (∀ x ∈ U, MinimalSurface.partialY p x + MinimalSurface.partialX q x + H0 x * K0 x = 0) ∧
     (∀ x ∈ U, MinimalSurface.partialY H0 x = p x * K0 x) ∧
@@ -216,7 +223,7 @@ theorem isGMCSystemOn_def (p q H0 K0 : ℝ² → ℝ) (U : Set ℝ²) :
     IsGMCSystemOn p q H0 K0 U ↔
       (∀ x ∈ U, MinimalSurface.partialY p x + MinimalSurface.partialX q x + H0 x * K0 x = 0) ∧
         (∀ x ∈ U, MinimalSurface.partialY H0 x = p x * K0 x) ∧
-        (∀ x ∈ U, MinimalSurface.partialX K0 x = q x * H0 x) := Iff.rfl
+        (∀ x ∈ U, MinimalSurface.partialX K0 x = q x * H0 x) := by rfl
 
 /-- Equivalence characterizing `IsGMCSystemOn`. -/
 @[simp, grind =]
@@ -224,7 +231,7 @@ theorem isGMCSystemOn_iff (p q H0 K0 : ℝ² → ℝ) (U : Set ℝ²) :
     IsGMCSystemOn p q H0 K0 U ↔
       (∀ x ∈ U, MinimalSurface.partialY p x + MinimalSurface.partialX q x + H0 x * K0 x = 0) ∧
         (∀ x ∈ U, MinimalSurface.partialY H0 x = p x * K0 x) ∧
-        (∀ x ∈ U, MinimalSurface.partialX K0 x = q x * H0 x) := Iff.rfl
+        (∀ x ∈ U, MinimalSurface.partialX K0 x = q x * H0 x) := by rfl
 
 /-- Pointwise equivalence between the zero-curvature matrix equation $L_\beta - M_\alpha = [L, M]$
 and the scalar Gauss–Mainardi–Codazzi equations at a single point `x`. -/
@@ -266,6 +273,7 @@ theorem matGMC_iff_isGMCSystemOn (p q H0 K0 : ℝ² → ℝ) (U : Set ℝ²) :
 \mathbb{R}^2$: positive $C^2$ metric coefficients $A_1, A_2 > 0$ and $C^1$ principal curvatures
 $\kappa_1, \kappa_2$ whose induced coefficients $(p, q, H_\circ, K_\circ)$ satisfy the GMC system.
 -/
+@[expose]
 def IsGMCFundamentalFormOn (A₁ A₂ κ₁ κ₂ : ℝ² → ℝ) (U : Set ℝ²) : Prop :=
   IsOpen U ∧ ContDiffOn ℝ 2 A₁ U ∧ ContDiffOn ℝ 2 A₂ U ∧
     ContDiffOn ℝ 1 κ₁ U ∧ ContDiffOn ℝ 1 κ₂ U ∧
@@ -278,7 +286,7 @@ theorem isGMCFundamentalFormOn_def (A₁ A₂ κ₁ κ₂ : ℝ² → ℝ) (U : 
       IsOpen U ∧ ContDiffOn ℝ 2 A₁ U ∧ ContDiffOn ℝ 2 A₂ U ∧
         ContDiffOn ℝ 1 κ₁ U ∧ ContDiffOn ℝ 1 κ₂ U ∧
         (∀ x ∈ U, 0 < A₁ x) ∧ (∀ x ∈ U, 0 < A₂ x) ∧
-        IsGMCSystemOn (ffP A₁ A₂) (ffQ A₁ A₂) (ffH0 A₁ κ₁) (ffK0 A₂ κ₂) U := Iff.rfl
+        IsGMCSystemOn (ffP A₁ A₂) (ffQ A₁ A₂) (ffH0 A₁ κ₁) (ffK0 A₂ κ₂) U := by rfl
 
 /-- Equivalence characterizing `IsGMCFundamentalFormOn`. -/
 @[simp, grind =]
@@ -287,7 +295,7 @@ theorem isGMCFundamentalFormOn_iff (A₁ A₂ κ₁ κ₂ : ℝ² → ℝ) (U : 
       IsOpen U ∧ ContDiffOn ℝ 2 A₁ U ∧ ContDiffOn ℝ 2 A₂ U ∧
         ContDiffOn ℝ 1 κ₁ U ∧ ContDiffOn ℝ 1 κ₂ U ∧
         (∀ x ∈ U, 0 < A₁ x) ∧ (∀ x ∈ U, 0 < A₂ x) ∧
-        IsGMCSystemOn (ffP A₁ A₂) (ffQ A₁ A₂) (ffH0 A₁ κ₁) (ffK0 A₂ κ₂) U := Iff.rfl
+        IsGMCSystemOn (ffP A₁ A₂) (ffQ A₁ A₂) (ffH0 A₁ κ₁) (ffK0 A₂ κ₂) U := by rfl
 
 end IntrinsicGMC
 
@@ -299,6 +307,7 @@ section ExtrinsicCurvatureLine
 coordinates** on a domain $U \subseteq \mathbb{R}^2$ if $U$ is open, $r$ is $C^3$ on $U$,
 $r$ is regular everywhere on $U$ ($r_\alpha \times r_\beta \neq 0$), and both fundamental forms
 are diagonalized on $U$ ($I_{01} = 0$ and $II_{01} = 0$). -/
+@[expose]
 def IsCurvatureLineOn (r : ℝ² → ℝ³) (U : Set ℝ²) : Prop :=
   IsOpen U ∧ ContDiffOn ℝ 3 r U ∧
     (∀ x ∈ U, ParametricSurface.normalCross r x ≠ 0) ∧
@@ -311,7 +320,7 @@ theorem isCurvatureLineOn_def (r : ℝ² → ℝ³) (U : Set ℝ²) :
       IsOpen U ∧ ContDiffOn ℝ 3 r U ∧
         (∀ x ∈ U, ParametricSurface.normalCross r x ≠ 0) ∧
         (∀ x ∈ U, ParametricSurface.firstFundForm r x 0 1 = 0) ∧
-        (∀ x ∈ U, ParametricSurface.secondFundFormMat r x 0 1 = 0) := Iff.rfl
+        (∀ x ∈ U, ParametricSurface.secondFundFormMat r x 0 1 = 0) := by rfl
 
 /-- Equivalence characterizing `IsCurvatureLineOn`. -/
 @[simp, grind =]
@@ -320,57 +329,70 @@ theorem isCurvatureLineOn_iff (r : ℝ² → ℝ³) (U : Set ℝ²) :
       IsOpen U ∧ ContDiffOn ℝ 3 r U ∧
         (∀ x ∈ U, ParametricSurface.normalCross r x ≠ 0) ∧
         (∀ x ∈ U, ParametricSurface.firstFundForm r x 0 1 = 0) ∧
-        (∀ x ∈ U, ParametricSurface.secondFundFormMat r x 0 1 = 0) := Iff.rfl
+        (∀ x ∈ U, ParametricSurface.secondFundFormMat r x 0 1 = 0) := by rfl
 
 /-- First metric coefficient $A_1 = \|r_\alpha\|$. -/
+@[expose]
 def metricA1 (r : ℝ² → ℝ³) (x : ℝ²) : ℝ :=
   ‖ParametricSurface.paramTangent r x 0‖
 
 /-- Second metric coefficient $A_2 = \|r_\beta\|$. -/
+@[expose]
 def metricA2 (r : ℝ² → ℝ³) (x : ℝ²) : ℝ :=
   ‖ParametricSurface.paramTangent r x 1‖
 
 /-- First unit tangent vector $\mathbf{e}_1 = A_1^{-1} r_\alpha$. -/
+@[expose]
 def unitTan1 (r : ℝ² → ℝ³) (x : ℝ²) : ℝ³ :=
   (metricA1 r x)⁻¹ • ParametricSurface.paramTangent r x 0
 
 /-- Second unit tangent vector $\mathbf{e}_2 = A_2^{-1} r_\beta$. -/
+@[expose]
 def unitTan2 (r : ℝ² → ℝ³) (x : ℝ²) : ℝ³ :=
   (metricA2 r x)⁻¹ • ParametricSurface.paramTangent r x 1
 
 /-- Connection coefficient $p = (A_1)_\beta / A_2$ for a surface $r$. -/
+@[expose]
 def coeffP (r : ℝ² → ℝ³) (x : ℝ²) : ℝ :=
   ffP (metricA1 r) (metricA2 r) x
 
 /-- Connection coefficient $q = (A_2)_\alpha / A_1$ for a surface $r$. -/
+@[expose]
 def coeffQ (r : ℝ² → ℝ³) (x : ℝ²) : ℝ :=
   ffQ (metricA1 r) (metricA2 r) x
 
 /-- First Weingarten coefficient $H_\circ = \langle \mathbf{N}_\alpha, \mathbf{e}_1 \rangle$. -/
+@[expose]
 def coeffH0 (r : ℝ² → ℝ³) (x : ℝ²) : ℝ :=
   ⟪ParametricSurface.paramTangent (ParametricSurface.unitNormal r) x 0, unitTan1 r x⟫
 
 /-- Second Weingarten coefficient $K_\circ = \langle \mathbf{N}_\beta, \mathbf{e}_2 \rangle$. -/
+@[expose]
 def coeffK0 (r : ℝ² → ℝ³) (x : ℝ²) : ℝ :=
   ⟪ParametricSurface.paramTangent (ParametricSurface.unitNormal r) x 1, unitTan2 r x⟫
 
 /-- First principal curvature $\kappa_1 = -H_\circ / A_1$. -/
+@[expose]
 def principalCurv1 (r : ℝ² → ℝ³) (x : ℝ²) : ℝ :=
   -coeffH0 r x / metricA1 r x
 
 /-- Second principal curvature $\kappa_2 = -K_\circ / A_2$. -/
+@[expose]
 def principalCurv2 (r : ℝ² → ℝ³) (x : ℝ²) : ℝ :=
   -coeffK0 r x / metricA2 r x
 
 /-- First principal curvature radius $R_1 = A_1 / H_\circ$. -/
+@[expose]
 def curvRadius1 (r : ℝ² → ℝ³) (x : ℝ²) : ℝ :=
   metricA1 r x / coeffH0 r x
 
 /-- Second principal curvature radius $R_2 = A_2 / K_\circ$. -/
+@[expose]
 def curvRadius2 (r : ℝ² → ℝ³) (x : ℝ²) : ℝ :=
   metricA2 r x / coeffK0 r x
 
 /-- Orthogonal frame matrix $\Phi = (\mathbf{e}_1, \mathbf{e}_2, \mathbf{N})$ of $r$ at `x`. -/
+@[expose]
 def framePhi (r : ℝ² → ℝ³) (x : ℝ²) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ match j with
     | 0 => (unitTan1 r x).ofLp i
@@ -378,50 +400,54 @@ def framePhi (r : ℝ² → ℝ³) (x : ℝ²) : Matrix (Fin 3) (Fin 3) ℝ :=
     | 2 => (ParametricSurface.unitNormal r x).ofLp i
 
 /-- First Gauss–Weingarten matrix $L = L(p, H_\circ)$ of a surface $r$. -/
+@[expose]
 def surfaceL (r : ℝ² → ℝ³) (x : ℝ²) : Matrix (Fin 3) (Fin 3) ℝ :=
   connMatL (coeffP r x) (coeffH0 r x)
 
 /-- Second Gauss–Weingarten matrix $M = M(q, K_\circ)$ of a surface $r$. -/
+@[expose]
 def surfaceM (r : ℝ² → ℝ³) (x : ℝ²) : Matrix (Fin 3) (Fin 3) ℝ :=
   connMatM (coeffQ r x) (coeffK0 r x)
 
 @[simp, grind =] theorem metricA1_def (r : ℝ² → ℝ³) (x : ℝ²) :
-    metricA1 r x = ‖ParametricSurface.paramTangent r x 0‖ := rfl
+    metricA1 r x = ‖ParametricSurface.paramTangent r x 0‖ := by rfl
 @[simp, grind =] theorem metricA2_def (r : ℝ² → ℝ³) (x : ℝ²) :
-    metricA2 r x = ‖ParametricSurface.paramTangent r x 1‖ := rfl
+    metricA2 r x = ‖ParametricSurface.paramTangent r x 1‖ := by rfl
 theorem unitTan1_def (r : ℝ² → ℝ³) (x : ℝ²) :
-    unitTan1 r x = (metricA1 r x)⁻¹ • ParametricSurface.paramTangent r x 0 := rfl
+    unitTan1 r x = (metricA1 r x)⁻¹ • ParametricSurface.paramTangent r x 0 := by rfl
 theorem unitTan2_def (r : ℝ² → ℝ³) (x : ℝ²) :
-    unitTan2 r x = (metricA2 r x)⁻¹ • ParametricSurface.paramTangent r x 1 := rfl
+    unitTan2 r x = (metricA2 r x)⁻¹ • ParametricSurface.paramTangent r x 1 := by rfl
 @[simp, grind =] theorem coeffP_def (r : ℝ² → ℝ³) (x : ℝ²) :
-    coeffP r x = ffP (metricA1 r) (metricA2 r) x := rfl
+    coeffP r x = ffP (metricA1 r) (metricA2 r) x := by rfl
 @[simp, grind =] theorem coeffQ_def (r : ℝ² → ℝ³) (x : ℝ²) :
-    coeffQ r x = ffQ (metricA1 r) (metricA2 r) x := rfl
+    coeffQ r x = ffQ (metricA1 r) (metricA2 r) x := by rfl
 theorem coeffH0_def (r : ℝ² → ℝ³) (x : ℝ²) :
     coeffH0 r x =
-      ⟪ParametricSurface.paramTangent (ParametricSurface.unitNormal r) x 0, unitTan1 r x⟫ := rfl
+      ⟪ParametricSurface.paramTangent (ParametricSurface.unitNormal r) x 0, unitTan1 r x⟫ := by
+  rfl
 theorem coeffK0_def (r : ℝ² → ℝ³) (x : ℝ²) :
     coeffK0 r x =
-      ⟪ParametricSurface.paramTangent (ParametricSurface.unitNormal r) x 1, unitTan2 r x⟫ := rfl
+      ⟪ParametricSurface.paramTangent (ParametricSurface.unitNormal r) x 1, unitTan2 r x⟫ := by
+  rfl
 theorem principalCurv1_def (r : ℝ² → ℝ³) (x : ℝ²) :
-    principalCurv1 r x = -coeffH0 r x / metricA1 r x := rfl
+    principalCurv1 r x = -coeffH0 r x / metricA1 r x := by rfl
 theorem principalCurv2_def (r : ℝ² → ℝ³) (x : ℝ²) :
-    principalCurv2 r x = -coeffK0 r x / metricA2 r x := rfl
+    principalCurv2 r x = -coeffK0 r x / metricA2 r x := by rfl
 theorem curvRadius1_def (r : ℝ² → ℝ³) (x : ℝ²) :
-    curvRadius1 r x = metricA1 r x / coeffH0 r x := rfl
+    curvRadius1 r x = metricA1 r x / coeffH0 r x := by rfl
 theorem curvRadius2_def (r : ℝ² → ℝ³) (x : ℝ²) :
-    curvRadius2 r x = metricA2 r x / coeffK0 r x := rfl
+    curvRadius2 r x = metricA2 r x / coeffK0 r x := by rfl
 theorem surfaceL_def (r : ℝ² → ℝ³) (x : ℝ²) :
-    surfaceL r x = connMatL (coeffP r x) (coeffH0 r x) := rfl
+    surfaceL r x = connMatL (coeffP r x) (coeffH0 r x) := by rfl
 theorem surfaceM_def (r : ℝ² → ℝ³) (x : ℝ²) :
-    surfaceM r x = connMatM (coeffQ r x) (coeffK0 r x) := rfl
+    surfaceM r x = connMatM (coeffQ r x) (coeffK0 r x) := by rfl
 
 @[simp, grind =] theorem framePhi_col0 (r : ℝ² → ℝ³) (x : ℝ²) (i : Fin 3) :
-    framePhi r x i 0 = (unitTan1 r x).ofLp i := rfl
+    framePhi r x i 0 = (unitTan1 r x).ofLp i := by rfl
 @[simp, grind =] theorem framePhi_col1 (r : ℝ² → ℝ³) (x : ℝ²) (i : Fin 3) :
-    framePhi r x i 1 = (unitTan2 r x).ofLp i := rfl
+    framePhi r x i 1 = (unitTan2 r x).ofLp i := by rfl
 @[simp, grind =] theorem framePhi_col2 (r : ℝ² → ℝ³) (x : ℝ²) (i : Fin 3) :
-    framePhi r x i 2 = (ParametricSurface.unitNormal r x).ofLp i := rfl
+    framePhi r x i 2 = (ParametricSurface.unitNormal r x).ofLp i := by rfl
 
 /-- First fundamental form diagonal $(0, 0)$ entry $I_{00} = A_1^2$ (eq. (1)). -/
 theorem firstFundForm_zero_zero (r : ℝ² → ℝ³) (x : ℝ²) :
@@ -493,12 +519,12 @@ theorem firstFundForm_one_zero (hr : IsCurvatureLineOn r U) {x : ℝ²} (hx : x 
     ParametricSurface.firstFundForm r x 1 0 = 0 := by
   rw [(ParametricSurface.firstFundForm_isSymm r x).apply 0 1, hr.firstFundForm_zero_one hx]
 
-/-- Tangent relation $r_\alpha = A_1 \mathbf{e}_1$ (`\eqref{eq:tangent1}`). -/
+/-- Tangent relation $r_\alpha = A_1 \mathbf{e}_1$ (eq. (2)). -/
 theorem paramTangent_zero_eq (hr : IsCurvatureLineOn r U) {x : ℝ²} (hx : x ∈ U) :
     ParametricSurface.paramTangent r x 0 = metricA1 r x • unitTan1 r x := by
   rw [unitTan1_def, smul_smul, mul_inv_cancel₀ (hr.metricA1_pos hx).ne', one_smul]
 
-/-- Tangent relation $r_\beta = A_2 \mathbf{e}_2$ (`\eqref{eq:tangent1}`). -/
+/-- Tangent relation $r_\beta = A_2 \mathbf{e}_2$ (eq. (2)). -/
 theorem paramTangent_one_eq (hr : IsCurvatureLineOn r U) {x : ℝ²} (hx : x ∈ U) :
     ParametricSurface.paramTangent r x 1 = metricA2 r x • unitTan2 r x := by
   rw [unitTan2_def, smul_smul, mul_inv_cancel₀ (hr.metricA2_pos hx).ne', one_smul]
@@ -1343,7 +1369,7 @@ theorem matGMC (hr : IsCurvatureLineOn r U) {x : ℝ²} (hx : x ∈ U) :
     Matrix.one_mul] at hmul
   exact hmul
 
-/-- **Scalar Gauss–Mainardi–Codazzi system** holds on `U` (`\eqref{eq:GMC}`). -/
+/-- **Scalar Gauss–Mainardi–Codazzi system** holds on `U` (eq. (11)). -/
 theorem isGMCSystemOn (hr : IsCurvatureLineOn r U) :
     IsGMCSystemOn (coeffP r) (coeffQ r) (coeffH0 r) (coeffK0 r) U :=
   (matGMC_iff_isGMCSystemOn (coeffP r) (coeffQ r) (coeffH0 r) (coeffK0 r) U).mp

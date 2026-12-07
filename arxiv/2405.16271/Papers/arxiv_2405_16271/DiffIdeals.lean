@@ -21,8 +21,8 @@ import Mathlib.Data.Fintype.BigOperators
 /-!
 # Differential Conditions, Word Normalization, and Differential Ideals
 
-This module formalizes differential and orthogonality conditions (`\eqref{groby}`, `\eqref{mordo}`),
-commutation-relation normalization of iterated differential words (`\eqref{roda}`),
+This module formalizes differential and orthogonality conditions (Eqs. (6.1), (6.2)),
+commutation-relation normalization of iterated differential words (Eq. (2.5)),
 differential-closed homogeneous two-sided ideals, and descended derivations via
 `TauCeti.derivationQuotientHom` from Levin and Zuevsky, *The hierarchies of identities and closed
 products for multiple complexes* (`arXiv:2405.16271`, Section 6, lines 3497–3740).
@@ -55,7 +55,7 @@ open TauCeti (derivationLieAlgebra)
 
 section DiffCondition
 
-/-- A differential condition `\eqref{groby}` over an associative `R`-algebra `A`, representing
+/-- A differential condition (Eq. (6.1)) over an associative `R`-algebra `A`, representing
 `\mathcal{D}_{\bm{J}_s} \gamma_s = \cdot_l (\mathcal{D}_{\bm{J}_{s, 1}} \phi_{s, 1}, …,
 \mathcal{D}_{\bm{J}_{s, l}} \phi_{s, l})`. -/
 structure DiffCondition (R A : Type*) [CommRing R] [Ring A] [Algebra R A] where
@@ -76,7 +76,7 @@ def DiffCondition.lhs (c : DiffCondition R A) (d : DiffDir → derivationLieAlge
 
 /-- Defining equation of `DiffCondition.lhs`. -/
 theorem DiffCondition.lhs_def (c : DiffCondition R A) (d : DiffDir → derivationLieAlgebra R A) :
-    c.lhs d = evalDiffWord d c.lhsWord c.lhsElem := (rfl)
+    c.lhs d = evalDiffWord d c.lhsWord c.lhsElem := by rfl
 
 /-- Evaluation of the right-hand multiple product of a differential condition. -/
 noncomputable def DiffCondition.rhs (c : DiffCondition R A)
@@ -85,8 +85,9 @@ noncomputable def DiffCondition.rhs (c : DiffCondition R A)
 
 /-- Defining equation of `DiffCondition.rhs`. -/
 theorem DiffCondition.rhs_def (c : DiffCondition R A) (d : DiffDir → derivationLieAlgebra R A) :
-    c.rhs d = multiProd R c.arity fun i ↦ evalDiffWord d (c.rhsFactors i).1 (c.rhsFactors i).2 :=
-  (rfl)
+    c.rhs d =
+      multiProd R c.arity
+        (fun i ↦ evalDiffWord d (c.rhsFactors i).1 (c.rhsFactors i).2) := by rfl
 
 /-- The defining relation element `c.lhs d - c.rhs d` whose vanishing expresses `c.Holds d`. -/
 noncomputable def DiffCondition.rel (c : DiffCondition R A)
@@ -95,7 +96,7 @@ noncomputable def DiffCondition.rel (c : DiffCondition R A)
 
 /-- Defining equation of `DiffCondition.rel`. -/
 theorem DiffCondition.rel_def (c : DiffCondition R A) (d : DiffDir → derivationLieAlgebra R A) :
-    c.rel d = c.lhs d - c.rhs d := (rfl)
+    c.rel d = c.lhs d - c.rhs d := by rfl
 
 /-- Predicate stating that the differential condition `c` holds for `d`. -/
 def DiffCondition.Holds (c : DiffCondition R A) (d : DiffDir → derivationLieAlgebra R A) : Prop :=
@@ -103,10 +104,10 @@ def DiffCondition.Holds (c : DiffCondition R A) (d : DiffDir → derivationLieAl
 
 /-- Characterization of `DiffCondition.Holds`. -/
 theorem DiffCondition.holds_iff (c : DiffCondition R A) (d : DiffDir → derivationLieAlgebra R A) :
-    c.Holds d ↔ c.lhs d = c.rhs d := Iff.rfl
+    c.Holds d ↔ c.lhs d = c.rhs d := by rfl
 
 /-- Predicate stating that `c` satisfies the orthogonality condition obtained by setting
-`\mathcal{D}_{\bm{J}_s} \gamma_s = 0` in `\eqref{mordo}`: both sides vanish
+`\mathcal{D}_{\bm{J}_s} \gamma_s = 0` in Eq. (6.2): both sides vanish
 (`c.lhs d = 0 ∧ c.rhs d = 0`). -/
 def DiffCondition.IsOrthogonality (c : DiffCondition R A)
     (d : DiffDir → derivationLieAlgebra R A) : Prop :=
@@ -115,7 +116,7 @@ def DiffCondition.IsOrthogonality (c : DiffCondition R A)
 /-- Characterization of `DiffCondition.IsOrthogonality`. -/
 theorem DiffCondition.isOrthogonality_iff (c : DiffCondition R A)
     (d : DiffDir → derivationLieAlgebra R A) :
-    c.IsOrthogonality d ↔ c.lhs d = 0 ∧ c.rhs d = 0 := Iff.rfl
+    c.IsOrthogonality d ↔ c.lhs d = 0 ∧ c.rhs d = 0 := by rfl
 
 /-- An orthogonality condition implies the corresponding differential condition `c.Holds d`. -/
 theorem DiffCondition.IsOrthogonality.holds {c : DiffCondition R A}
@@ -140,7 +141,7 @@ theorem DiffCondition.isCoherent_iff {ι : Type*} [AddCommGroup ι] (c : DiffCon
       c.lhsElem ∈ 𝒜 degLhs ∧
         (∀ i, (c.rhsFactors i).2 ∈ 𝒜 (degRhs i)) ∧
         degLhs + (c.lhsWord.map fun ar ↦ ar.2 • shift ar.1).sum =
-          ∑ i, (degRhs i + ((c.rhsFactors i).1.map fun ar ↦ ar.2 • shift ar.1).sum) := Iff.rfl
+          ∑ i, (degRhs i + ((c.rhsFactors i).1.map fun ar ↦ ar.2 • shift ar.1).sum) := by rfl
 
 /-- Transport of a differential condition along an `R`-algebra homomorphism. -/
 @[expose]
@@ -151,20 +152,21 @@ def DiffCondition.map (f : A →ₐ[R] B) (c : DiffCondition R A) : DiffConditio
   rhsFactors i := ((c.rhsFactors i).1, f (c.rhsFactors i).2)
 
 @[simp] theorem DiffCondition.map_lhsWord (f : A →ₐ[R] B) (c : DiffCondition R A) :
-    (c.map f).lhsWord = c.lhsWord := (rfl)
+    (c.map f).lhsWord = c.lhsWord := by rfl
 
 @[simp] theorem DiffCondition.map_lhsElem (f : A →ₐ[R] B) (c : DiffCondition R A) :
-    (c.map f).lhsElem = f c.lhsElem := (rfl)
+    (c.map f).lhsElem = f c.lhsElem := by rfl
 
 @[simp] theorem DiffCondition.map_arity (f : A →ₐ[R] B) (c : DiffCondition R A) :
-    (c.map f).arity = c.arity := (rfl)
+    (c.map f).arity = c.arity := by rfl
 
 @[simp] theorem DiffCondition.map_rhsFactors (f : A →ₐ[R] B) (c : DiffCondition R A)
-    (i : Fin c.arity) : (c.map f).rhsFactors i = ((c.rhsFactors i).1, f (c.rhsFactors i).2) :=
-  (rfl)
+    (i : Fin c.arity) :
+    (c.map f).rhsFactors i = ((c.rhsFactors i).1, f (c.rhsFactors i).2) := by rfl
 
 @[simp] theorem DiffCondition.rel_eq_zero_iff (c : DiffCondition R A)
-    (d : DiffDir → derivationLieAlgebra R A) : c.rel d = 0 ↔ c.Holds d := sub_eq_zero
+    (d : DiffDir → derivationLieAlgebra R A) : c.rel d = 0 ↔ c.Holds d :=
+  sub_eq_zero (a := c.lhs d) (b := c.rhs d)
 
 /-- The relation element of a coherent differential condition is homogeneous of the common shifted
 degree. -/
@@ -301,7 +303,7 @@ private lemma comm_pow_pow {d : DiffDir → derivationLieAlgebra R A}
       ← pow_add, mul_apply_eq_comp]
     congr 2; rw [Nat.succ_mul, add_comm]
 
-/-- Normalization of iterated differential words under scalar commutation rules `\eqref{roda}`:
+/-- Normalization of iterated differential words under scalar commutation rules (Eq. (2.5)):
 every `evalDiffWord d J` equals a scalar power of `coeff a a.opp` times
 `d_{a.opp}^{J.orderIn a.opp} ∘ d_a^{J.orderIn a}`. -/
 theorem evalDiffWord_normalize_of_satisfiesCommRel {d : DiffDir → derivationLieAlgebra R A}

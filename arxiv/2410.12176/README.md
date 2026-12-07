@@ -1,14 +1,16 @@
-# Expected Sliced Transport Plans (`arXiv:2410.12176v1`)
+# Expected Sliced Transport Plans (`arXiv:2410.12176v2`)
 
-Lean 4 formalization of the mathematical theory from *Expected Sliced Transport Plans* by Xinran Liu, Rocío Díaz Martín, Yikun Bai, Ashkan Shahbazi, Matthew Thorpe, Akram Aldroubi, and Soheil Kolouri (`arXiv:2410.12176v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory from *Expected Sliced Transport Plans* by Xinran Liu, Rocío Díaz Martín, Yikun Bai, Ashkan Shahbazi, Matthew Thorpe, Akram Aldroubi, and Soheil Kolouri (`arXiv:2410.12176v2`).
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies and minor typographical adjustments encountered while formalizing `arXiv:2410.12176v1` (*Expected Sliced Transport Plans* by Xinran Liu, Rocío Díaz Martín, Yikun Bai, Ashkan Shahbazi, Matthew Thorpe, Akram Aldroubi, and Soheil Kolouri).
+The notes below record mathematical discrepancies and minor typographical adjustments encountered while formalizing `arXiv:2410.12176v2` (*Expected Sliced Transport Plans* by Xinran Liu, Rocío Díaz Martín, Yikun Bai, Ashkan Shahbazi, Matthew Thorpe, Akram Aldroubi, and Soheil Kolouri).
 
 ### 1. Slicing-Measure Hypothesis in Definition 2.6 and Theorem 2.10: $\sigma \ll \mathcal{U}(\mathbb{S}^{d-1})$ vs. $\mathrm{supp}(\sigma) = \mathbb{S}^{d-1}$
 
-- **Compiled source location (`arXiv:2410.12176v1`)**:
+- **Compiled source location (`arXiv:2410.12176v2`)**:
   - Section 2.3, Definition 2.6 and Eq. (11) (`ExpST.tex` lines 334–341): Definition 2.6 introduces the slicing distribution $\sigma \in \mathcal{P}(\mathbb{S}^{d-1})$ assuming only full topological support $\mathrm{supp}(\sigma) = \mathbb{S}^{d-1}$ (whereas the corresponding support clause in Definition 2.4 on line 309 is `%`-commented out), and Eq. (11) defines the Expected Sliced Transport discrepancy $\mathcal{D}_p(\mu^1, \mu^2)$.
   - Section 2.3, Theorem 2.10 (`ExpST.tex` lines 372–375) and Appendix A.4, Theorem A.12 (`ExpST.tex` lines 930–944): states that $\mathcal{D}_p(\cdot, \cdot)$ is a metric on finite discrete probability measures in $\mathbb{R}^d$, arguing on lines 942–943 that when $\mu^1 = \mu^2 =: \mu$, $\gamma_\theta^{\mu, \mu} = (\mathrm{id} \times \mathrm{id})_\# \mu$ holds for all $\theta \in \mathbb{S}^{d-1}$, whence $\bar\gamma^{\mu, \mu} = (\mathrm{id} \times \mathrm{id})_\# \mu$ and $\mathcal{D}_p(\mu, \mu) = 0$.
 - **Note**:
@@ -24,7 +26,7 @@ The notes below record mathematical discrepancies and minor typographical adjust
 
 ### 2. Exponent Hypothesis $1 \le p < \infty$ in Theorem 2.10 and Theorem A.12
 
-- **Compiled source location (`arXiv:2410.12176v1`)**:
+- **Compiled source location (`arXiv:2410.12176v2`)**:
   - Section 2.3, Theorem 2.10 (`ExpST.tex` lines 372–375) and Appendix A.4, Theorem A.12 (`ExpST.tex` lines 930–944).
 - **Note**:
   - In `ExpST.tex` line 373, the hypothesis `%Let $c(x,y)=\|x-y\|^p$, for $1\leq p<\infty$.` is commented out, leaving the compiled statements of Theorem 2.10 and Theorem A.12 without an explicit lower bound on $p$. The triangle inequality for $\mathcal{D}_p$ relies on the $L^p$ Minkowski inequality and fails for $0 < p < 1$ (e.g., at $p = 1/2$).
@@ -33,7 +35,7 @@ The notes below record mathematical discrepancies and minor typographical adjust
 
 ### 3. Ambient Space Typo ($\Omega \subset \mathbb{R}$ vs. $\Omega \subset \mathbb{R}^d$) in Lemmas B.1 and B.2
 
-- **Compiled source location (`arXiv:2410.12176v1`)**:
+- **Compiled source location (`arXiv:2410.12176v2`)**:
   - Appendix B, Lemmas B.1 and B.2.
 - **Note**:
   - The statements of Lemmas B.1 and B.2 write $\Omega \subset \mathbb{R}$, whereas the ambient space of the measures $\mu^1, \mu^2, \mu_n^1, \mu_n^2$ is $\mathbb{R}^d$ (as in Theorem B.4 and Corollary B.5, where $\Omega \subset \mathbb{R}^d$ is compact).
@@ -45,14 +47,14 @@ The notes below record mathematical discrepancies and minor typographical adjust
 - **Title**: *Expected Sliced Transport Plans*
 - **Author(s)**: Xinran Liu, Rocío Díaz Martín, Yikun Bai, Ashkan Shahbazi, Matthew Thorpe, Akram Aldroubi, Soheil Kolouri
 - **Copyright**: Copyright © 2024 Xinran Liu, Rocío Díaz Martín, Yikun Bai, Ashkan Shahbazi, Matthew Thorpe, Akram Aldroubi, Soheil Kolouri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2410.12176 (`arXiv:2410.12176v1`); arXiv cs.LG (2024)
+- **Source**: https://arxiv.org/abs/2410.12176 (`arXiv:2410.12176v2`); arXiv cs.LG (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-- **Formalized version**: `arXiv:2410.12176v1` (`ExpST.tex`).
+- **Formalized version**: `arXiv:2410.12176v2` (`ExpST.tex`).
 - **Scope**: Formalizes all mathematical definitions, remarks, lemmas, propositions, theorems, and corollaries across Section 2 (Sections 2.1–2.3), Section 3 (temperature slicing in Section 3.2, plan interpolation in Section 3.3, weak* equivalence in Section 3.4, and LOT barycentric projection/embedding in Section 3.5), Appendix A (Sections A.1–A.5), and Appendix B, including both panels of Figure 1 (`Lifting_Experiment.pdf` / Remark A.1). Empirical benchmark evaluations in Section 3 (visual comparisons, Point Cloud MNIST 2D interpolations, logistic regression accuracies, and t-SNE plots) are numerical experiments rather than formal theorems.
 - **Slicing-measure hypothesis in Definition 2.6 and Theorem 2.10**: As documented in `## Formalization Notes`, in dimension $d \ge 2$, self-indiscernibility $\mathcal{D}_p(\mu, \mu) = 0$ requires nullity of the finite atom-overlap locus $\sigma(S_\mu) = 0$, which holds for every probability measure $\sigma \ll \mathcal{U}(\mathbb{S}^{d-1})$ (including $\mathcal{U}(\mathbb{S}^{d-1})$ and the Gibbs temperature slicing measures $\sigma_\tau$ of Section 3.2), whereas topological full support $\mathrm{supp}(\sigma) = \mathbb{S}^{d-1}$ alone admits counterexamples (`exists_full_support_slicingMeasure_estDist_self_pos`).
 

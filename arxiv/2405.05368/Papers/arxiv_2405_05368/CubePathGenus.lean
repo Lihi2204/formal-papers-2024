@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marietta Galea, John Baptist Gauci, "The
    minimum orientable genus of the repeated Cartesian product of graphs", arXiv:2405.05368,
-   https://arxiv.org/abs/2405.05368v1. Original paper copyright (c) 2024 the author(s), licensed
+   https://arxiv.org/abs/2405.05368v2. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Genus of the Cartesian Product of the $2r$-Cube with Paths
 
 Formalizes Section 4 of Marietta Galea and John Baptist Gauci, *"The minimum orientable genus of
-the repeated Cartesian product of graphs"* (`arXiv:2405.05368v1`, `GaleaGauci-final-arxiv.tex`):
+the repeated Cartesian product of graphs"* (`arXiv:2405.05368v2`, `GaleaGauci-final-arxiv.tex`):
 
 1. **Even-path handle-link step** (`exists_quadRotation_boxProd_pathGraph`, corresponding to
    Figure `\ref{fig:thm2}` and L350–369): extends any quadrilateral embedding of a finite bipartite
@@ -53,7 +53,7 @@ the repeated Cartesian product of graphs"* (`arXiv:2405.05368v1`, `GaleaGauci-fi
   embedding, face count, vertex-exact covers, and genus of `repCube i (2 * r) □ repEvenPath j m`
   (`1 ≤ i`, `1 ≤ r`, `1 ≤ j`, `∀ α, 1 ≤ m α`).
 
-## Source correspondence (`arXiv:2405.05368v1`, `GaleaGauci-final-arxiv.tex`)
+## Source correspondence (`arXiv:2405.05368v2`, `GaleaGauci-final-arxiv.tex`)
 
 * Section 4 (L320–330), Lemma `\label{cor:genusRepK2r2rP2s}`:
   `exists_quadRotation_repCube_boxProd_pathGraph`, `hasQuadEmbedding_repCube_boxProd_pathGraph`,

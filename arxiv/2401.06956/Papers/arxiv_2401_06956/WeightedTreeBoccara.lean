@@ -35,7 +35,7 @@ bipartite trees, together with the trivial-orbifold-covering property
 ## Source correspondence
 
 Corresponds to the genus-0 case of Boccara's cycle-product theorem (Boccara 1982, cited in
-Section 3 of `arXiv:2401.06956v1`, `main.tex`), used to establish
+Section 3 of `arXiv:2401.06956v9`, `main.tex`), used to establish
 the sufficiency directions of Theorems 4–5 and Examples 1–2.
 -/
 

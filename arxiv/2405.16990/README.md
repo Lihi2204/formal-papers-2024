@@ -1,5 +1,7 @@
 # Biframes and Some of Their Properties (`arXiv:2405.16990v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical and computational discrepancies identified in `main.tex` (`arXiv:2405.16990v1`, M. Firouzi Parizi, A. Alijani, M. A. Dehghan, *Biframes and some of their properties*, including the appended Corrigendum), together with the formal counterexamples in `Papers/arxiv_2405_16990/Counterexamples.lean` and the amended results in `Papers/arxiv_2405_16990/Examples.lean` and `Papers/arxiv_2405_16990/BRieszBases.lean`.
@@ -15,9 +17,9 @@ The notes below record mathematical and computational discrepancies identified i
      whose sum over $m$ is the divergent harmonic series $\sum_{m=0}^\infty \frac{1}{m+1}$ (with the $(3m+2)$-indexed terms equal to $-\frac{1}{m+1}$), so the ungrouped series fails unconditional summability and diverges under general rearrangements.
   2. In Theorem 4.2(i), the proof bounds $|\langle S_i f, f \rangle - \langle S_j f, f \rangle|$ via $\sum_{k=j+1}^i |\langle f, f_k \rangle \langle g_k, f \rangle|$, which requires unconditional (absolute) convergence of the scalar series rather than merely conditional convergence of grouped partial sums; for the ordered sequences in Example 4.7(i), between index $3(m+1)$ and $3(m+1)+2$ the partial vector sum accumulates an uncancelled $\langle x, e_{m+1} \rangle e_0$ drift before the $-e_0$ term at index $3(m+1)+2$ cancels it.
 - **Formalization & Repair**:
-  - `Papers/arxiv_2405_16990/Counterexamples.lean`: `erratum1_not_summable_at_harmonic`, `erratum1_not_isBiframe`, `erratum1_grouped_block_sum`, and `erratum1_ordered_partial_sums_step` prove on any `HilbertBasis ℕ 𝕜 H` that the ungrouped pair fails unconditional summability (`IsBiframe`) at `erratum1_x` ($x = \sum_{m=0}^\infty (m+1)^{-1} e_m$), while each 3-term block sum telescopes to `((m + 2) / (m + 1)) * ‖⟪e m, x⟫_𝕜‖ ^ 2` and its ordered partial sums exhibit the `e 0` drift step.
-  - `Papers/arxiv_2405_16990/Defs.lean`: `IsBiframeWithBounds` requires unconditional summability (`Summable`) of `k ↦ ⟪f k, x⟫_𝕜 * ⟪x, g k⟫_𝕜`, under which `biframe_summable_vec` proves unconditional vector convergence `HasSum` of `S_{F,G}(x)` (Theorem 4.2(ii), `theorem_31_ii`).
-  - `Papers/arxiv_2405_16990/Examples.lean`: `example_41_i_f` ($=\{e_0, e_0, e_1, \frac{1}{2}e_1, e_2, \frac{1}{3}e_2, \dots\}$), `example_41_i_g` ($=\{e_0, 0, \frac{1}{2}e_1, \frac{3}{2}e_1, \dots\}$, forming a `(1, 2)`-biframe), and `example_41_i_g_parseval` ($=\{e_0, 0, \frac{1}{2}e_1, e_1, \frac{1}{3}e_2, 2e_2, \dots\}$, forming a Parseval biframe) formalize an unconditionally convergent frame/non-Bessel biframe pair.
+  - `Papers/arxiv_2405_16990/Counterexamples.lean`: `erratum1_not_summable_at_harmonic`, `erratum1_not_isBiframe`, `erratum1_grouped_block_sum`, and `erratum1_ordered_partial_sums_step` prove on any `HilbertBasis ℕ 𝕜 H` that the ungrouped pair fails unconditional summability (`IsBiframe`) at `erratum1X` ($x = \sum_{m=0}^\infty (m+1)^{-1} e_m$), while each 3-term block sum telescopes to `((m + 2) / (m + 1)) * ‖⟪e m, x⟫_𝕜‖ ^ 2` and its ordered partial sums exhibit the `e 0` drift step.
+  - `Papers/arxiv_2405_16990/Defs.lean` & `BiframeOperator.lean`: `IsBiframeWithBounds` requires unconditional summability (`Summable`) of `k ↦ ⟪f k, x⟫_𝕜 * ⟪x, g k⟫_𝕜`, under which `biframe_summable_vec` proves unconditional vector convergence `HasSum` of `S_{F,G}(x)` (`IsBiframe.hasSum_biframeOp`, `IsBiframe.biframeOp`, Theorem 4.2(i)).
+  - `Papers/arxiv_2405_16990/Examples.lean`: `example41IF` ($=\{e_0, e_0, e_1, \frac{1}{2}e_1, e_2, \frac{1}{3}e_2, \dots\}$), `example41IG` ($=\{e_0, 0, \frac{1}{2}e_1, \frac{3}{2}e_1, \dots\}$, forming a `(1, 2)`-biframe), and `example41IGParseval` ($=\{e_0, 0, \frac{1}{2}e_1, e_1, \frac{1}{3}e_2, 2e_2, \dots\}$, forming a Parseval biframe) formalize an unconditionally convergent frame/non-Bessel biframe pair.
 
 ### 2. Coefficient and Root Typos in Example 3.4
 
@@ -27,7 +29,7 @@ The notes below record mathematical and computational discrepancies identified i
   2. When testing the reverse pair $(G, F)$ (`main.tex:248-249`), the text writes the quadratic form as $x^2 - y^2 + 8xy$ instead of the true inner-product sum $x^2 - 2y^2 + 8xy$, and states that $x_0 = (-1 + \frac{\sqrt{6}}{2}, \frac{1}{\sqrt{2}})$ is a vanishing point (`main.tex:249`), whereas neither $x^2 - y^2 + 8xy$ nor $x^2 - 2y^2 + 8xy$ vanishes at $x_0$ (a true nonzero root of $x^2 - 2y^2 + 8xy = 0$ is $x_1 = (-4 + 3\sqrt{2}, 1)$).
 - **Formalization & Repair**:
   - `Papers/arxiv_2405_16990/Counterexamples.lean`: `erratum2_printed_g1_mismatch`, `erratum2_corrected_g1_formula`, and `erratum2_printed_root_nonzero`.
-  - `Papers/arxiv_2405_16990/Examples.lean`: `example_37_g_corrected`, `example_37_isPairFrame`, and `example_37_not_isBiframe` verify that $(F, G)$ with $g_1' = (-1, \frac{175}{21})$ is a pair frame while $(G, F)$ fails to be a biframe (vanishing at $(-4 + 3\sqrt{2}, 1)$).
+  - `Papers/arxiv_2405_16990/Examples.lean`: `example37GCorrected`, `example_37_isPairFrame`, and `example_37_not_isBiframe` verify that $(F, G)$ with $g_1' = (-1, \frac{175}{21})$ is a pair frame while $(G, F)$ fails to be a biframe (vanishing at $(-4 + 3\sqrt{2}, 1)$).
 
 ### 3. Sign Discrepancy in Example 6.6(i) and Corrigendum Item 1
 
@@ -36,7 +38,7 @@ The notes below record mathematical and computational discrepancies identified i
   1. In Example 6.6(i), the authors consider the Riesz basis $F = \{(-1, 2), (1, 0)\}$ of $\mathbb{R}^2$ and test only proper-rotation orthonormal bases $E^a = \{(a, \sqrt{1-a^2}), (-\sqrt{1-a^2}, a)\}$ for $a \in [0, 1]$, concluding inaccurately that $F \notin \mathcal{E}$ and $\mathcal{E} \neq \mathcal{R}$.
   2. In Corrigendum Item 1 (`main.tex:942-945`), the authors note that $a \in [0, 1]$ omits negative values, but assert that $a = -\sqrt{2/5}$ in the same rotation formula $E^a$ makes $F \in [E^a]$. In fact, for every $a \in [-1, 1]$, the biframe quadratic form for $(E^a, F)$ has discriminant $\Delta = 9 + 2a\sqrt{1-a^2} > 0$ (at $a = -\sqrt{2/5}$, the quadratic form evaluates to $\sqrt{2/5} - \sqrt{3/5} < 0$ at $v = (1, 0)$); the true orthonormal basis $\delta$ in $\mathbb{R}^2$ such that $F \in [\delta]$ is the reflection orthonormal basis $\delta = \{(\sqrt{2/5}, \sqrt{3/5}), (\sqrt{3/5}, -\sqrt{2/5})\}$ (where $\det[\delta_1, \delta_2] = -1$).
 - **Formalization & Repair**:
-  - `Papers/arxiv_2405_16990/Counterexamples.lean`: `erratum3_corrigendum_a_fails` proves `(erratum3_rotONB (-Real.sqrt (2 / 5)), erratum3_F)` is not a biframe in `EuclideanSpace ℝ (Fin 2)`, while `erratum3_reflection_onb_witness` proves `Orthonormal ℝ erratum3_reflONB ∧ IsBiframe ℝ erratum3_reflONB erratum3_F` (with bounds `1 / 10` and `5`).
+  - `Papers/arxiv_2405_16990/Counterexamples.lean`: `erratum3_corrigendum_a_fails` proves `(erratum3RotONB (-Real.sqrt (2 / 5)), erratum3F)` is not a biframe in `EuclideanSpace ℝ (Fin 2)`, while `erratum3_reflection_onb_witness` proves `Orthonormal ℝ erratum3ReflONB ∧ IsBiframe ℝ erratum3ReflONB erratum3F` (with bounds `1 / 10` and `5`).
   - `Papers/arxiv_2405_16990/BRieszBases.lean`: `proposition_6_8_corrigendum` proves the corrected general theorem $\mathcal{E} = \mathcal{R}$ on any complete complex Hilbert space via `exists_hilbertBasis_isStrictlyPositive_of_isRieszBasis`.
 
 ### 4. Pair-Frame Classes `[E]'` Over Complex Hilbert Spaces in Corrigendum Item 3
@@ -44,7 +46,7 @@ The notes below record mathematical and computational discrepancies identified i
 - **Location**: `main.tex:955-957` (Corrigendum Item 3).
 - **Note**: Corrigendum Item 3 states that because $\mathcal{E} = \mathcal{R} = \mathcal{E}'$, the pair-frame subsets $[E]' = \{F \mid (E, F) \text{ is a pair frame}\}$ are pairwise disjoint and form a partition of $\mathcal{R}$ in a complex Hilbert space (claiming that non-disjointness in Example 6.9 is specific to real Hilbert spaces). In fact, the exact same vectors $e = \{(1, 0), (0, 1)\}$, $\delta = \{(0, 1), (1, 0)\}$, and $f = \{(0, 1), (1, 1)\}$ in $\mathbb{C}^2$ (`EuclideanSpace ℂ (Fin 2)`) yield invertible pair-frame operators $\begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix}$ and $\begin{pmatrix} 1 & 0 \\ 1 & 1 \end{pmatrix}$ over $\mathbb{C}$, so $f \in [e]' \cap [\delta]'$ with $e \neq \delta$.
 - **Formalization**:
-  - `Papers/arxiv_2405_16990/Counterexamples.lean`: `erratum4_complex_pairframe_not_partition` proves `IsPairFrame ℂ erratum4_e erratum4_f`, `IsPairFrame ℂ erratum4_delta erratum4_f`, and `erratum4_e ≠ erratum4_delta` in `EuclideanSpace ℂ (Fin 2)`.
+  - `Papers/arxiv_2405_16990/Counterexamples.lean`: `erratum4_complex_pairframe_not_partition` proves `IsPairFrame ℂ erratum4E erratum4F`, `IsPairFrame ℂ erratum4Delta erratum4F`, and `erratum4E ≠ erratum4Delta` in `EuclideanSpace ℂ (Fin 2)`.
 
 ### 5. Coordinate-Order Typo in Example 6.13
 
@@ -52,7 +54,7 @@ The notes below record mathematical and computational discrepancies identified i
 - **Note**: For $E = \{(1, 0), (0, 1)\}$ and $G = \{(0, \frac{1}{5}), (-1, \frac{13}{5})\}$ in $\mathbb{R}^2$, the text evaluates the quadratic form as $-\frac{4}{5}xy + \frac{13}{5}y^2$ and writes $(x, y) = (1, \frac{13}{4})$ as a vanishing point (`main.tex:806`). At $(1, \frac{13}{4})$, $-\frac{4}{5}(1)(\frac{13}{4}) + \frac{13}{5}(\frac{13}{4})^2 = \frac{13}{5}(\frac{169}{16} - 1) = \frac{1989}{80} \neq 0$; the true nonzero vanishing point is $(x, y) = (\frac{13}{4}, 1)$ (or $(13, 4)$).
 - **Formalization & Repair**:
   - `Papers/arxiv_2405_16990/Counterexamples.lean`: `erratum5_printed_point_nonzero` proves the quadratic form at $(1, \frac{13}{4})$ equals $\frac{1989}{80} \neq 0$.
-  - `Papers/arxiv_2405_16990/Examples.lean`: `example_72_not_isBiframe_eg` proves `¬ IsBiframe ℝ example_72_e example_72_g` using the valid vanishing point $(13, 4)$, and `example_72_isBiframe_ef` verifies `IsBiframeWithBounds ℝ example_72_f example_72_g (1 / 6) 7`.
+  - `Papers/arxiv_2405_16990/Examples.lean`: `example_72_not_isBiframe_eg` proves `¬ IsBiframe ℝ example72E example72G` using the valid vanishing point $(13, 4)$, and `example_72_isBiframeWithBounds_fg` verifies `IsBiframeWithBounds ℝ example72F example72G (1 / 6) 7`.
 
 ## Source & Attribution
 
@@ -76,7 +78,6 @@ Unconditional convergence (`HasSum`) of the scalar series `k ↦ ⟪f k, x⟫_�
 
 | Module | Paper Coverage | Key Declarations (`Papers.arxiv_2405_16990`) |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2405_16990.lean` | Umbrella export | Re-exports all six modules below |
 | `Papers/arxiv_2405_16990/Defs.lean` | Sections 2–3 (`main.tex:82-229`) | `IsBiframeWithBounds`, `IsBiframe`, `IsParsevalBiframe`, `IsPairFrame`, `IsUControlledFrame`, `IsTUControlledFrame`, `IsBiorthogonal`, `IsGDualFrame`, `IsPosBoundedBelow`, `remark_3_1_i`, `remark_3_1_ii`, `remark_3_1_iii`, `prop_4_rpow_factorization`, `biframe_summable_vec`, `exists_hilbertBasis_isStrictlyPositive_of_isRieszBasis` |
 | `Papers/arxiv_2405_16990/BiframeOperator.lean` | Section 4 (`main.tex:255-354, 395-519`) | `IsBiframe.biframeOp`, `IsBiframeWithBounds.re_inner_biframeOp_bounds`, `IsBiframe.isPositive_biframeOp`, `IsBiframe.isUnit_biframeOp`, `IsBiframe.adjoint_biframeOp`, `theorem_31_ii`, `corollary_44`, `theorem_43_left`, `theorem_43_right`, `theorem_43_complex`, `theorem_32`, `theorem_39`, `theorem_29_i`, `theorem_29_ii`, `theorem_29_parseval`, `corollary_46_i`, `corollary_46_ii`, `corollary_46_hilbertBasis` |
 | `Papers/arxiv_2405_16990/Characterization.lean` | Section 5 (`main.tex:520-605`) | `exists_clm_eq_of_isBesselFamily`, `theorem_33`, `corollary_5_2_iff`, `corollary_5_2_isDualFramePair`, `theorem_69_tfae`, `theorem_69_i_iff_ii`, `theorem_69_ii_iff_iii`, `theorem_5_4_iff`, `theorem_5_4_isRieszBasis` |

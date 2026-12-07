@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Kon'kov, A. E. Shishkov, "On global
-   solutions of quasilinear second-order elliptic inequalities", arXiv:2401.07095 (v1),
+   solutions of quasilinear second-order elliptic inequalities", arXiv:2401.07095 (v4),
    https://arxiv.org/abs/2401.07095. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.Lebesgue.BiUnion
 
 Under standard Lean axioms, this module formalizes Theorem 2.1 (`\label{T2.1}`, `\eqref{T2.1.1}`)
 and its dyadic energy proof (`\eqref{PT2.1}`–`\eqref{PT2.6}`) from Section 2 and Section 3 of
-Kon'kov–Shishkov (`arXiv:2401.07095v1`):
+Kon'kov–Shishkov (`arXiv:2401.07095v4`):
 
 * For `1 < p < N`, `ε > 0`, a Carathéodory `p`-elliptic operator `A` on `ℝ^[N]`, and a
   nonlinearity `f : ℝ → ℝ` satisfying `∀ ζ ≥ 0, 0 ≤ f ζ` and `MonotoneOn f (Icc 0 ε)`, if the
@@ -47,7 +47,7 @@ Kon'kov–Shishkov (`arXiv:2401.07095v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2401.07095v1`) Section 2 (`\label{T2.1}`,
+* `main.tex` (`arXiv:2401.07095v4`) Section 2 (`\label{T2.1}`,
   `\eqref{T2.1.1}`) and Section 3 (Proof of Theorem 2.1, `\eqref{PT2.1}`–`\eqref{PT2.6}`).
 -/
 

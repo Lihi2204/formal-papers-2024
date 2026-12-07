@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Nithin Govindarajan, Shivkumar
    Chandrasekaran, Patrick Dewilde, "Tree Quasi-separable Matrices: A Simultaneous
    Generalization of Sequentially and Hierarchically Semiseparable Representations",
-   arXiv:2402.13381 (staged source: arXiv:2402.13381v1), https://arxiv.org/abs/2402.13381,
+   arXiv:2402.13381 (staged source: arXiv:2402.13381v2), https://arxiv.org/abs/2402.13381,
    DOI: https://doi.org/10.1137/24m1682348. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ graph-partitioned matrix over a finite tree into a minimal tree semi-separable (
 together with the universality and rank-profile minimality theorem, the converse equivalence
 between the graph-induced rank structure (GIRS) property and bounded TSS rank profiles, rooted
 spinner compression identities, and concrete non-degenerate rational witnesses on
-`SimpleGraph.pathGraph 3` (`arXiv:2402.13381v1`), under standard Lean axioms.
+`SimpleGraph.pathGraph 3` (`arXiv:2402.13381v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ spinner compression identities, and concrete non-degenerate rational witnesses o
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2402.13381v1`):
+Corresponds to `main.tex` (`arXiv:2402.13381v2`):
 `\label{sec:universality}`, the GIRS converse corollary (`main.tex`
 lines 585–587), and `\label{sec:proofuniversality}`.
 

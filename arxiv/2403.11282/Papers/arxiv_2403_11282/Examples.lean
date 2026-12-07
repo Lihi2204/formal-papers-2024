@@ -21,16 +21,15 @@ Formalizes the concrete examples from Sections 2, 3, and 4 of Has & Yılmaz, *On
 Helices in Multiplicative Euclidean Space*, `arXiv:2403.11282v1`, together with a repaired
 unit-speed multiplicative slant helix proving strictness of
 $\{\text{multiplicative general helices}\} \subsetneq \{\text{multiplicative slant helices}\}$
-(Conclusion 4.21).
+(Conclusion 1).
 
 ## Main declarations
 
 - `Papers.arxiv_2403_11282.mulExampleU`, `mulExampleV`: multiplicative orthogonal vectors and
   cross product from Section 2 (Figures 1–2).
 - `Papers.arxiv_2403_11282.mulGeneralHelixExample`: the repaired unit-speed multiplicative general
-  helix from Section 3 and Example 4.13 (`\label{fig2}`, with third coordinate $(e^4 /_* e^5)
-  \cdot_* s$ instead of the printed $(e^4 /_* e^5) \cdot_*
-  e^s$; see `README.md#formalization-notes`), with verified
+  helix from Section 3 and Example 4.12 (with third coordinate $(e^4 /_* e^5) \cdot_* s$ instead
+  of the printed $(e^4 /_* e^5) \cdot_* e^s$; see `README.md#formalization-notes`), with verified
   Frenet trihedron, curvature $\kappa = e^3 /_* e^5$, torsion $\tau = e^4 /_* e^5$, and
   `IsMulGeneralHelix`.
 - `Papers.arxiv_2403_11282.mulSlantHelixExample`: unit-speed multiplicative slant helix on
@@ -105,7 +104,7 @@ section GeneralHelixExample
 
 local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 
-/-- Section 3 & Example 4.13 repaired unit-speed multiplicative general helix:
+/-- Section 3 & Example 4.12 repaired unit-speed multiplicative general helix:
 $\mathbf{x}(s) = ((e^3 /_* e^5) \cdot_* \cos_* s,\ (e^3 /_* e^5) \cdot_* \sin_* s,\
 (e^4 /_* e^5) \cdot_* s)$ (repairing the literal $e^s$ typo in lines 282 and 507; see
 `erratum_example4_13_non_unit_speed`). -/
@@ -201,7 +200,7 @@ theorem mulGeneralHelixExample_unitSpeed (I : Set RStar) :
     linear_combination (9 / 25 : ℝ) * htrig
   exact (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp hsq
 
-/-- Section 3 & Example 4.13 explicit multiplicative Frenet frame, curvature
+/-- Section 3 & Example 4.12 explicit multiplicative Frenet frame, curvature
 $\kappa(s) = e^3 /_* e^5$, and torsion $\tau(s) = e^4 /_* e^5$ of `mulGeneralHelixExample`. -/
 theorem mulGeneralHelixExample_frenet_and_invariants (s : RStar) :
     mulTangent mulGeneralHelixExample s =
@@ -392,7 +391,7 @@ e^{-\frac{3}{4}\cos(\log s) - \frac{1}{12}\cos(3\log s)},\ e^{-\frac{\sqrt{3}}{2
 Its principal normal makes constant multiplicative angle $\arccos_*(e^{1/2})$ with
 $(0_*, 0_*, 1_*)$, while it is not a multiplicative general helix, proving strictness of
 $\{\text{multiplicative general helices}\} \subsetneq \{\text{multiplicative slant helices}\}$
-(Conclusion 4.21). -/
+(Conclusion 1). -/
 noncomputable def mulSlantHelixExample (s : RStar) : EStar3 :=
   ![ofReal ((3 / 4 : ℝ) * Real.sin (logStar s) + (1 / 12 : ℝ) * Real.sin (3 * logStar s)),
     ofReal (-(3 / 4 : ℝ) * Real.cos (logStar s) - (1 / 12 : ℝ) * Real.cos (3 * logStar s)),

@@ -1,5 +1,7 @@
 # Bohr-Type Inequalities for Integral Operators and Fourier Transform on Shifted Disks
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **arXiv:2411.01674v1**: *Bohr type inequality for certain integral operators and Fourier transform on shifted disks*, by Vasudevarao Allu, Raju Biswas, and Rajib Mandal.
 
 ## Formalization Notes

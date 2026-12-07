@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ha Pham, Florian Faucher, Damien Fournier,
    Hélène Barucq, Laurent Gizon, "Assembling algorithm for Green's tensors and absorbing
-   boundary conditions for Galbrun's equation in radial symmetry", arXiv:2401.17080 (v1),
+   boundary conditions for Galbrun's equation in radial symmetry", arXiv:2401.17080 (v2),
    https://arxiv.org/abs/2401.17080. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 Formalizes the helioseismic line-of-sight observable and stochastic modal power spectrum of Ha
 Pham, Florian Faucher, Damien Fournier, Hélène Barucq, and Laurent Gizon, *Assembling algorithm
 for Green's tensors and absorbing boundary conditions for Galbrun's equation in radial symmetry*
-(`arXiv:2401.17080v1`), under standard Lean axioms:
+(`arXiv:2401.17080v2`), under standard Lean axioms:
 
 1. Surface line-of-sight Doppler velocity $\psi(\hat{\mathbf{x}}, \omega)$, radial specialization
    $\hat{\mathbf{l}} = \mathbf{e}_r$, cancellation of poloidal/toroidal VSH modes, and

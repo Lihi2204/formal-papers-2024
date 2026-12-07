@@ -1,7 +1,9 @@
-# Conformal Bootstrap and Heterotic String Gepner Models (`arXiv:2406.15144v1`)
+# Conformal Bootstrap and Heterotic String Gepner Models (`arXiv:2406.15144v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Alexander Belavin and Sergej Parkhomenko, *"Conformal bootstrap and
-Heterotic string Gepner models"* (`arXiv:2406.15144v1`, compiled source
+Heterotic string Gepner models"* (`arXiv:2406.15144v2`, compiled source
 `version_14.tex`), **under standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms.
 
@@ -21,7 +23,7 @@ and `MutuallyLocalFull`); three mathematical discrepancies in `version_14.tex`
 - **Title**: *Conformal bootstrap and Heterotic string Gepner models*
 - **Author(s)**: Alexander Belavin, Sergej Parkhomenko
 - **Copyright**: Copyright © 2024 Alexander Belavin, Sergej Parkhomenko (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.15144 (`arXiv:2406.15144v1`); arXiv hep-th (2024)
+- **Source**: https://arxiv.org/abs/2406.15144 (`arXiv:2406.15144v2`); arXiv hep-th (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -132,7 +134,7 @@ and `MutuallyLocalFull`); three mathematical discrepancies in `version_14.tex`
 
 Below we record the three mathematical discrepancies encountered while formalizing Alexander
 Belavin and Sergej Parkhomenko, *"Conformal bootstrap and Heterotic string Gepner models"*
-(`arXiv:2406.15144v1`, compiled source `version_14.tex`). Every disproof is formally proved in
+(`arXiv:2406.15144v2`, compiled source `version_14.tex`). Every disproof is formally proved in
 Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using canonical
 carriers.
 
@@ -140,7 +142,7 @@ carriers.
 
 ### 1. Spinor ghost picture in eq. (6.5) (`version_14.tex:720`)
 
-* **Compiled source statement (`version_14.tex:720`, `arXiv:2406.15144v1`)**:
+* **Compiled source statement (`version_14.tex:720`, `arXiv:2406.15144v2`)**:
   For the `[S]/[S]` row of the quasi-diagonal classification eq. (6.5), the source states
   $\sum_i Q^i \in 2\mathbb{Z} - \frac{1}{2} \Rightarrow q = \frac{1}{2}, \lambda \in [S],
   \Lambda \in [S]$.
@@ -163,7 +165,7 @@ carriers.
 
 ### 2. Missing tilde on $\tilde{\vec{\mu}}_R$ in shift monodromy (`version_14.tex:741`)
 
-* **Compiled source statement (`version_14.tex:741`, `arXiv:2406.15144v1`)**:
+* **Compiled source statement (`version_14.tex:741`, `arXiv:2406.15144v2`)**:
   In eq. (6.6), the monodromy identity for shifted left vertices is written as
   $(\vec{\mu}_L - m^i\vec{\beta}_i) \cdot (\tilde{\vec{\mu}}_L - \tilde{m}^j\vec{\beta}_j) -
   \vec{\mu}_R \cdot \vec{\mu}_R = \tilde{m}^i m^j \vec{\beta}_i \cdot \vec{\beta}_j -
@@ -185,7 +187,7 @@ carriers.
 
 ### 3. Internal conformal weight of the $\bar{27}$ multiplet (`version_14.tex:863`)
 
-* **Compiled source statement (`version_14.tex:863`, `arXiv:2406.15144v1`)**:
+* **Compiled source statement (`version_14.tex:863`, `arXiv:2406.15144v2`)**:
   For the $\bar{27}$ weight $e_1 + \frac{1}{\sqrt{3}} e_6$ with $\Lambda \in [V]$, $\Lambda^2 / 2 =
   1/2$, and total right conformal weight $\Delta_R = 1$, the prose preceding eq. (8.9) writes
   $\Delta_{R,\mathrm{int}} = 1$ before concluding $\sum_i \frac{q_R^i}{k_i + 2} = 1$ in eq. (8.9).

@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the universal $\sigma^{-k}$ lower bound, the factor-avoidance upper bound,
 the large-$w$ exponential convergence rate, window monotonicity, and the third-range open conjecture
-from Shay Golan and Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v1`,
+from Shay Golan and Arseny M. Shur, *Expected Density of Random Minimizers* (`arXiv:2410.16968v2`,
 `CC BY 4.0`), under standard Lean axioms.
 
 ## Main declarations
@@ -53,7 +53,7 @@ from Shay Golan and Arseny M. Shur, *Expected Density of Random Minimizers* (`ar
 
 Corresponds to Sections 4 (`The Case w > k`) and 5 (`Discussion and Future Work`, including
 Figure `\label{fig:s}` / `plot.tex`) of
-`arxiv.tex` (`arXiv:2410.16968v1`):
+`arxiv.tex` (`arXiv:2410.16968v2`):
 - Universal $\sigma^{-k}$ lower bound: `inv_pow_le_gamechangerDensity`,
   `inv_pow_le_randDensity`.
 - Factor-avoidance upper bound $\mathcal{DR}_\sigma(k, w) \le \sigma^{-k} +

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Davide Legacci, Panayotis Mertikopoulos,
    Bary Pradelski, "A geometric decomposition of finite games: Convergence vs. recurrence under
-   exponential weights", arXiv:2405.07224, https://arxiv.org/abs/2405.07224v1. Original paper
+   exponential weights", arXiv:2405.07224, https://arxiv.org/abs/2405.07224v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 2 (strategic equivalence, potential games, harmonic games) and
 Appendix B (`App-Reduction.tex`: Lemma B.4, Proposition B.5, Proposition B.6) of
-`arXiv:2405.07224v1`.
+`arXiv:2405.07224v2`.
 
 ## Main declarations
 

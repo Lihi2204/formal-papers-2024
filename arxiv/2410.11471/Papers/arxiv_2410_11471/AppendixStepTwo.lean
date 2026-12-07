@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quentin Badolle, Ankit Gupta, Mustafa
    Khammash, "Unbiased Estimation of Second-Order Parameter Sensitivities for Stochastic
-   Reaction Networks", arXiv:2410.11471, https://arxiv.org/abs/2410.11471, DOI:
+   Reaction Networks", arXiv:2410.11471v1, https://arxiv.org/abs/2410.11471, DOI:
    https://doi.org/10.1137/24m1710097. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,12 +21,12 @@ import TauCeti.Probability.Process.PathLaw.Filtration
 /-!
 # Appendix Step 2: Jump-Time Sensitivity Equivalence and Non-Vacuity Witnesses
 
-Formalization of Step 2 (`\label{sensitivity_first_expression}`, `main.tex:1110-1115`,
+Formalization of Step 2 (Eq. (49), `main.tex:1110-1115`,
 `1276-1312`) of the proof of
-Theorem 2.1 from Badolle–Gupta–Khammash (`arXiv:2410.11471`,
+Theorem 2.1 from Badolle–Gupta–Khammash (`arXiv:2410.11471v1`,
 `main.tex`) under standard Lean axioms:
 
-1. **Appendix Step 2 (`\label{sensitivity_first_expression}`, `main.tex:1110-1115`, `1276-1312`)**:
+1. **Appendix Step 2 (Eq. (49), `main.tex:1110-1115`, `1276-1312`)**:
    `ReactionNetwork.appendixFirstExpression`,
    `ReactionNetwork.integrable_secondOrderPathFunctional_step2`,
    `ReactionNetwork.integrable_appendixFirstExpression`, and
@@ -47,7 +47,7 @@ namespace ReactionNetwork
 
 variable {N M d : ℕ}
 
-/-! ### 4. Appendix Step 2 (`sensitivity_first_expression` to `secondOrderPathFunctional`) -/
+/-! ### 4. Appendix Step 2 (Eq. (49) to `secondOrderPathFunctional`) -/
 
 /-- Helper holding-time integral for the jump-time sensitivity expression in Appendix Step 2. -/
 def appendixJumpIntegrand (net : ReactionNetwork N M d) (θ : Fin d → ℝ) (T : ℝ≥0)
@@ -57,7 +57,7 @@ def appendixJumpIntegrand (net : ReactionNetwork N M d) (θ : Fin d → ℝ) (T 
       (fun y ↦ Φ y (Real.toNNReal ((T : ℝ) - (jumpTime ω l).toReal - s))) (ω l).1 *
     Real.exp (-net.totalPropensity (ω l).1 θ * s)
 
-/-- Jump-time sensitivity expression (`\label{sensitivity_first_expression}`, `main.tex:1110-1115`)
+/-- Jump-time sensitivity expression (Eq. (49), `main.tex:1110-1115`)
 prior to conditioning on exponential jump holding times in Step 2 of the Appendix proof. -/
 def appendixFirstExpression (net : ReactionNetwork N M d) (i j : Fin d) (θ : Fin d → ℝ)
     (f : (Fin N → ℕ) → ℝ) (T : ℝ≥0) (ω : ℕ → (Fin N → ℕ) × ℝ≥0∞) : ℝ :=
@@ -1011,7 +1011,7 @@ theorem integrable_appendixFirstExpression (net : ReactionNetwork N M d)
   obtain ⟨h1, h2, h3⟩ := net.step2_all_terms hU hdyn hreg hf hθ x₀ T k
   exact (h1.2.1.add h2.2.1).add h3.2.1
 
-/-- Appendix Step 2 (`\label{sensitivity_first_expression}`, `main.tex:1276-1312`):
+/-- Appendix Step 2 (Eq. (49), `main.tex:1276-1312`):
 the jump-time expression `appendixFirstExpression` and the trajectory-integral functional
 `secondOrderPathFunctional` have identical expectation under `net.srnLaw θ x₀`. -/
 theorem integral_appendixFirstExpression_eq_integral_secondOrderPathFunctional

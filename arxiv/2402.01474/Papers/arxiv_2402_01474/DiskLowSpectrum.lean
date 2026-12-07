@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthias Baur, Timo Weidl, "Eigenvalues of
    the magnetic Dirichlet Laplacian with constant magnetic field on disks in the strong field
-   limit", arXiv:2402.01474, https://arxiv.org/abs/2402.01474v1, DOI:
+   limit", arXiv:2402.01474, https://arxiv.org/abs/2402.01474v3, DOI:
    https://doi.org/10.1007/s13324-024-01008-8. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -13,12 +13,12 @@ module
 public import Papers.arxiv_2402_01474.BranchAsymptotics
 
 /-!
-# Disk Line Intersections, Branch Ordering, and Kummer Estimates (`arXiv:2402.01474v1`)
+# Disk Line Intersections, Branch Ordering, and Kummer Estimates (`arXiv:2402.01474v3`)
 
 This module formalizes the explicit line intersections, lowest-branch ordering below `3 B`, and
 uniform negative Kummer estimates from Matthias Baur and Timo Weidl, *"Eigenvalues of the
 magnetic Dirichlet Laplacian with constant magnetic field on disks in the strong field limit"*,
-`arXiv:2402.01474v1` (`sn-article.tex`,
+`arXiv:2402.01474v3` (`sn-article.tex`,
 `NOTICE`), under standard Lean axioms:
 
 1. **Line intersections and lowest-branch ordering below `3 B`**:
@@ -32,7 +32,7 @@ magnetic Dirichlet Laplacian with constant magnetic field on disks in the strong
 
 ## Source correspondence
 
-Corresponds to `sn-article.tex` (`arXiv:2402.01474v1`):
+Corresponds to `sn-article.tex` (`arXiv:2402.01474v3`):
 * `\label{cor:magnetic_disk_lambda_explicit}`: `magnetic_disk_lambda_explicit`,
   `diskBranch_one_eq_three_mul_iff`, `diskBranch_three_mul_lt`,
   `diskBranch_one_strictAnti_nonpos`, `diskBranch_one_at_threshold`,

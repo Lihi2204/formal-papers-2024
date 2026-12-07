@@ -23,7 +23,7 @@ by powers of `quadFieldUnit b = Pell.quadraticFundamentalUnit b` over nonsquare 
 satisfying `minPellFourM b < 2 ^ 350` and `minPellFourN b < 2 ^ 350`.
 -/
 
-@[expose] public section
+public section
 
 open Real IntermediateField
 
@@ -83,7 +83,7 @@ private lemma log_le_mul_of_le_pow {Y w : ℝ} (k : ℕ) (hY : 0 < Y) (hw : 0 < 
 
 /-- Matveev's explicit lower bound constant `K_quad(b)` over `E = ℚ⟮pellOneUnit a, quadFieldUnit b⟯`
 (`D ≤ 4`). -/
-noncomputable def quadMatveevCoeffConst (b : ℕ) : ℝ :=
+@[expose] noncomputable def quadMatveevCoeffConst (b : ℕ) : ℝ :=
   1.4 * 30 ^ 6 * (3 : ℝ) ^ (4.5 : ℝ) * 16 * (1 + Real.log 4) *
     (2 * (2 * Real.log (quadFieldUnit b)) * (4 * Real.log (Real.sqrt b)))
 

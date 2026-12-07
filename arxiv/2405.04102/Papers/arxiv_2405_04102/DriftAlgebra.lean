@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Isaac Grosof, Yige Hong, Mor
    Harchol-Balter, "Analysis of Markovian Arrivals and Service with Applications to Intermittent
-   Overload", arXiv:2405.04102 (v1), https://arxiv.org/abs/2405.04102. Original paper copyright
+   Overload", arXiv:2405.04102 (v4), https://arxiv.org/abs/2405.04102. Original paper copyright
    (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2405_04102.Defs
 # MAMS Drift Simplification and Piecewise-Linear Lyapunov Bounds
 
 This module formalizes the algebraic drift identities for the general MAMS queue in
-`arXiv:2405.04102v1` together with the Foster–Lyapunov and Hajek Lyapunov conditions needed for
+`arXiv:2405.04102v4` together with the Foster–Lyapunov and Hajek Lyapunov conditions needed for
 steady-state existence and finiteness of polynomial moments:
 
 1. **Test-function generator expansion**: decomposition of $G \circ f_{\Delta_A, \Delta_C}$ into
@@ -51,12 +51,12 @@ All declarations in this module hold under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2405.04102v1`, Section 6.1:
+* `arXiv:2405.04102v4`, Section 6.1:
   - Lemma 6.1 (`main.tex:961-979`): `MamsQueue.gen_testFunc_eq_add`.
   - Lemma 6.2 (`main.tex:984-1034`): `MamsQueue.arrivalDriftTerm_eq`.
   - Lemma 6.4 (`main.tex:1095-1166`):
     `MamsQueue.completionDriftTerm_eq`, `MamsQueue.gen_testFunc_eq`.
-* `arXiv:2405.04102v1`, Appendix C:
+* `arXiv:2405.04102v4`, Appendix C:
   - Proof of Lemma C.2 (`appendix_lemmas.tex:291-306`):
     `MamsQueue.lyapunovFunc`, `MamsQueue.relMaxAbs`, `MamsQueue.gen_lyapunovFunc_le`,
     `MamsQueue.abs_lyapunovFunc_sub_le`, `MamsQueue.queue_le_lyapunovFunc_add`,

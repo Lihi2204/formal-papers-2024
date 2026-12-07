@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Suruga, "Direct sum theorems beyond
-   query complexity", arXiv:2408.15570, https://arxiv.org/abs/2408.15570, DOI:
+   query complexity", arXiv:2408.15570v1, https://arxiv.org/abs/2408.15570, DOI:
    https://doi.org/10.1109/ISIT63088.2025.11195428. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -129,7 +129,7 @@ theorem expJoint_eq_iInf (P : DistProblem Θ X Y d) (n : ℕ) (ε : ℝ) :
 
 theorem feasible_mono (P : DistProblem Θ X Y d) {ε₁ ε₂ : ℝ} (h : ε₁ ≤ ε₂) :
     P.feasible ε₁ ⊆ P.feasible ε₂ :=
-  fun _ hπ ↦ hπ.trans h
+  fun π (hπ : π.distErrorProb P.oracle P.target P.dist ≤ ε₁) ↦ hπ.trans h
 
 private theorem measurableSet_coord (P : DistProblem Θ X Y d) {n : ℕ} (i : Fin n) :
     MeasurableSet
@@ -301,7 +301,7 @@ problem `(F_Θ, N_Θ, μ)`. -/
 
 theorem mem_feasible_iff (P : RandProblem Θ X Y d) {ε : ℝ}
     {π : OracleAlg Θ X Y (EuclideanSpace ℝ (Fin d))} :
-    π ∈ P.feasible ε ↔ ∀ θ : Θ, π.errorProbAt P.oracle P.target θ ≤ ε := Iff.rfl
+    π ∈ P.feasible ε ↔ ∀ θ : Θ, π.errorProbAt P.oracle P.target θ ≤ ε := by rfl
 
 /-- `[P_R, ε]^n`: `n`-oracle algorithms computing `F_Θ^n` with coordinate-wise error `≤ ε` for
 every parameter tuple `θ ∈ Θ^n` (`Preliminaries.tex:39`). -/
@@ -358,7 +358,7 @@ theorem expJoint_eq_iInf (P : RandProblem Θ X Y d) (n : ℕ) (ε : ℝ) :
 
 theorem feasible_mono (P : RandProblem Θ X Y d) {ε₁ ε₂ : ℝ} (h : ε₁ ≤ ε₂) :
     P.feasible ε₁ ⊆ P.feasible ε₂ :=
-  fun _ hπ θ ↦ (hπ θ).trans h
+  fun π (hπ : ∀ θ, π.errorProbAt P.oracle P.target θ ≤ ε₁) θ ↦ (hπ θ).trans h
 
 theorem feasible_subset_dist (P : RandProblem Θ X Y d) (μ : ProbabilityMeasure Θ) (ε : ℝ) :
     P.feasible ε ⊆ (P.toDist μ).feasible ε :=

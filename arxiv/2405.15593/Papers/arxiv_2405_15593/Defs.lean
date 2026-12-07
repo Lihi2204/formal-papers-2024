@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Vlad Modoranu, Mher Safaryan, Grigory
    Malinovsky, Eldar Kurtic, Thomas Robert, Peter Richtarik, Dan Alistarh, "MicroAdam: Accurate
    Adaptive Optimization with Low Space Overhead and Provable Convergence", arXiv:2405.15593
-   (v1), https://arxiv.org/abs/2405.15593v1. Original paper copyright (c) 2024 the author(s),
+   (v2), https://arxiv.org/abs/2405.15593v2. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Stochastic Oracle Assumptions, Measurability, and Fubini Orthogonality
 
 Stochastic gradient assumptions (Assumptions 4 and 5), Borel measurability of the Analytical
-MicroAdam trajectory, and Fubini conditional expectation identities for `arXiv:2405.15593v1`,
+MicroAdam trajectory, and Fubini conditional expectation identities for `arXiv:2405.15593v2`,
 formalized under standard Lean axioms.
 
 ## Main declarations
@@ -34,7 +34,7 @@ formalized under standard Lean axioms.
 
 ## Source correspondence
 
-- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v1`):
+- `MicroAdam_CameraReady.tex` (`arXiv:2405.15593v2`):
   - `\label{ass:boundgrad}` (Assumption 4, line 494): `IsUnbiasedBoundedGrad`,
     `IsUnbiasedBoundedGradOn`.
   - `\label{ass:var}` (Assumption 5, line 499): `HasBoundedGradVariance`,

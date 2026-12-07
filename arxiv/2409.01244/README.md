@@ -1,5 +1,7 @@
 # Cycle-Star Motifs: Network Response to Link Modifications (`arXiv:2409.01244v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sajjad Bakrani, Narcicegi Kiran, Deniz Eroglu, and Tiago Pereira, *"Cycle-Star Motifs: Network Response to Link Modifications"*, `arXiv:2409.01244v1`, published in *Journal of Nonlinear Science* **34**, article number 60 (2024), DOI `10.1007/s00332-024-10034-6` (`main.tex`).
 
 ## Source & Attribution

@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2411.13788"
     source_category: "arxiv"
     arxiv: "2411.13788"
+    arxiv_version: "v1"
     submitted_date: "2024-11-20"
     doi: "10.1515/forum-2023-0413"
     venue: "De Gruyter Mathematics (Crelle / Forum Math. / Adv. Calc. Var.) (Rank #140)"

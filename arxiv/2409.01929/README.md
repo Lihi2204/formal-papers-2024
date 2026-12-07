@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2409.01929`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ján Mináč, Tung T. Nguyen, and Nguyễn Duy Tân, *"On the gcd-graphs over polynomial rings"* (`arXiv:2409.01929v2`, Canadian Journal of Mathematics, 2025, DOI `10.4153/s0008414x25101673`).
 
 ## Scope

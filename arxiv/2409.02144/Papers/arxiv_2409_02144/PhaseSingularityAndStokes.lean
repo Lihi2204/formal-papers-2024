@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Li-Chen Zhao, "Note on Dirac monopole
-   theory and Berry geometric phase", arXiv:2409.02144 (v1), https://arxiv.org/abs/2409.02144.
+   theory and Berry geometric phase", arXiv:2409.02144 (v2), https://arxiv.org/abs/2409.02144.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -80,7 +80,7 @@ Figs. 2 and 3), under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v1`):
+Corresponds to `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v2`):
 * Sec. 2, Eq. (3) (`\label{field}`), L65-70: phase vector potential, $+ n \pi$ branches, winding,
   $2m\pi$ quantization, and homotopy invariance away from nodal lines.
 * Sec. 2, Eq. (5) (`\label{eq15}`), Fig. 2 (`\label{Fig0}`), Fig. 3 (`\label{Fig2}`), L84-93:
@@ -89,7 +89,7 @@ Corresponds to `Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v1`):
 ## Formalization notes
 
 None in this module's scope; minor derivation and sign notes for other sections of
-`Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v1`) are documented in
+`Dirac_and_Berry_MS.tex` (`arXiv:2409.02144v2`) are documented in
 `Papers/arxiv-2409.02144/README.md` (`## Formalization Notes`).
 -/
 

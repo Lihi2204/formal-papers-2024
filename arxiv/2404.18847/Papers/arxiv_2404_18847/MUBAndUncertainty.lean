@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Victor Gonzalez Avella, Jakub Czartowski,
    Dardo Goyeneche, Karol Życzkowski, "Cyclic measurements and simplified quantum state
-   tomography", arXiv:2404.18847 (v1), https://arxiv.org/abs/2404.18847, DOI:
+   tomography", arXiv:2404.18847 (v4), https://arxiv.org/abs/2404.18847, DOI:
    https://doi.org/10.22331/q-2025-06-04-1763. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -28,7 +28,7 @@ import Mathlib.LinearAlgebra.Span.Basic
 This module formalizes the cardinality and basis-count lower bounds for $2$-designs, the
 Bloch-hypersphere equivalence between $d + 1$ mutually unbiased bases and projective $2$-designs,
 and the Sussman–Wootters average Rényi-$2$ entropic uncertainty relation for cyclic $2$-designs
-from `arXiv:2404.18847v1`:
+from `arXiv:2404.18847v4`:
 
 1. **Simplex $2$-design cardinality lower bound**: `simplexDesign_two_card_ge` proves $d \le |s|$
    for every simplex $2$-design $s$ in $\Delta_d$.
@@ -51,7 +51,7 @@ In `Papers.arxiv_2404_18847`:
 
 ## Source correspondence
 
-Corresponds to `Paper.tex` (`arXiv:2404.18847v1`), Section 2
+Corresponds to `Paper.tex` (`arXiv:2404.18847v4`), Section 2
 (`k \ge d` and cyclic MUB saturation), Section 3.1 (`simplex 2-design` $N \ge d$ bound,
 Proposition 22 `\label{prop2d_d+1}`, and Proposition 23 Eq. (19) `\label{ARE}`).
 
@@ -151,7 +151,7 @@ private lemma simplexMonomialExpectation_pair_off_diag {d : ℕ} (hd : 1 ≤ d)
     Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (d - 1))
   field_simp [hd_ne, hd1_ne, hfac_ne]
 
-/-- **Simplex $2$-design cardinality lower bound** (`Section 3.1` of `arXiv:2404.18847v1`):
+/-- **Simplex $2$-design cardinality lower bound** (`Section 3.1` of `arXiv:2404.18847v4`):
 every simplex $2$-design in $\Delta_d$ has at least $d$ points. -/
 theorem simplexDesign_two_card_ge {d : ℕ} {ι : Type*} {s : Finset ι} {p : ι → Fin d → ℝ}
     (hp : IsSimplexDesign d 2 s p) : d ≤ s.card := by
@@ -410,7 +410,7 @@ private lemma span_stateProj_eq_top_of_design_two {d : ℕ} {ι : Type*} {s : Fi
   exact Submodule.sum_mem _ fun i hi ↦ Submodule.smul_mem _ _
     (Submodule.subset_span (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hi)))
 
-/-- **Cyclic $2$-design basis count lower bound** (`Section 2` of `arXiv:2404.18847v1`):
+/-- **Cyclic $2$-design basis count lower bound** (`Section 2` of `arXiv:2404.18847v4`):
 any cyclic $2$-design of $k + 1$ bases in dimension $d \ge 2$ satisfies $d \le k$. -/
 theorem isCyclicDesign_two_dim_le {d k : ℕ} (hd : 2 ≤ d)
     {U : Matrix (Fin d) (Fin d) ℂ} (hU : IsCyclicDesign d k 2 U) : d ≤ k := by
@@ -493,7 +493,7 @@ private lemma sum_sq_sub_inv_dim {d : ℕ} (hd : 1 ≤ d) {x : Fin d → ℝ}
   field_simp
   ring
 
-/-- **Proposition 22** (`\label{prop2d_d+1}` of `arXiv:2404.18847v1`): for $d \ge 1$, a family of
+/-- **Proposition 22** (`\label{prop2d_d+1}` of `arXiv:2404.18847v4`): for $d \ge 1$, a family of
 $d + 1$ orthonormal bases in $\mathbb{C}^d$ forms a complex projective $2$-design if and only if
 the bases are mutually unbiased (`IsMUB`). -/
 theorem isComplexProjectiveDesign_two_bases_iff_isMUB {d : ℕ} (hd : 1 ≤ d)
@@ -656,7 +656,7 @@ theorem isComplexProjectiveDesign_two_bases_iff_isMUB {d : ℕ} (hd : 1 ≤ d)
     field_simp
     ring
 
-/-- **Cyclic $2$-design at $k = d$ iff cyclic MUB** (`Section 2` of `arXiv:2404.18847v1`):
+/-- **Cyclic $2$-design at $k = d$ iff cyclic MUB** (`Section 2` of `arXiv:2404.18847v4`):
 for $d \ge 1$, a matrix $U$ generates a cyclic $2$-design of $d + 1$ bases if and only if $U$
 generates a maximal set of cyclic MUB. -/
 theorem isCyclicDesign_two_eq_dim_iff_isCyclicMUB {d : ℕ} (hd : 1 ≤ d)
@@ -760,7 +760,7 @@ private lemma avg_purity_eq_of_isCyclicDesign_two {d k : ℕ} (hd : 1 ≤ d)
   linarith
 
 /-- **Proposition 23 (Sussman–Wootters average Rényi-$2$ entropic uncertainty bound)**
-(`Section 3.1`, Eq. (19) of `arXiv:2404.18847v1`): if $U$ generates a cyclic $2$-design in
+(`Section 3.1`, Eq. (19) of `arXiv:2404.18847v4`): if $U$ generates a cyclic $2$-design in
 dimension $d \ge 1$, then every pure state $\phi$ ($\|\phi\| = 1$) satisfies
 $\frac{1}{k+1} \sum_{j=0}^k H_j \ge \log_2(d + 1) - 1$. -/
 theorem sussman_wootters_avgRenyiTwoEntropy_ge {d k : ℕ} (hd : 1 ≤ d)
@@ -808,7 +808,7 @@ theorem sussman_wootters_avgRenyiTwoEntropy_ge {d k : ℕ} (hd : 1 ≤ d)
   linarith
 
 /-- **Proposition 23 (equality for eigenvectors)** (`Section 3.1`, Eq. (19) of
-`arXiv:2404.18847v1`): if $U$ generates a cyclic $2$-design and $\phi$ is a unit eigenvector of
+`arXiv:2404.18847v4`): if $U$ generates a cyclic $2$-design and $\phi$ is a unit eigenvector of
 $U$, then $\frac{1}{k+1} \sum_{j=0}^k H_j = \log_2(d + 1) - 1$ (which equals $\log_2(k + 1) - 1$
 when $k = d$). -/
 theorem avgRenyiTwoEntropy_eq_of_eigenvector {d k : ℕ}

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. R. Mane, "Solutions for $k$-generalized
-   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v1),
-   https://arxiv.org/abs/2410.07922v1. Original paper copyright (c) 2025 the author(s), licensed
+   Fibonacci numbers using Fuss-Catalan numbers", arXiv:2410.07922 (v4),
+   https://arxiv.org/abs/2410.07922v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 # Root Localization, Relative Magnitudes, and $k \to \infty$ Asymptotics
 
 This module formalizes Section 3 of S. R. Mane, *Solutions for
-$k$-generalized Fibonacci numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v1`):
+$k$-generalized Fibonacci numbers using Fuss-Catalan numbers* (`arXiv:2410.07922v4`):
 
 * Comparison of the Dilworth–Mane, Wolfram, and combined bounds for the
   principal root $\zeta_0$.
@@ -90,7 +90,7 @@ open scoped Topology
 section Bounds
 
 /-- Dilworth–Mane bounds $2 - \frac{2}{k+1} < \zeta_0 < 2 - \frac{1}{2^k}$ for $k \ge 2$
-(eq. (3.1) of `arXiv:2410.07922v1`). -/
+(eq. (3.1) of `arXiv:2410.07922v4`). -/
 theorem principalRoot_dm_bounds {k : ℕ} (hk : 2 ≤ k) :
     2 - 2 / ((k : ℝ) + 1) < principalRoot k ∧
       principalRoot k < 2 - 1 / (2 : ℝ) ^ k := by
@@ -110,7 +110,7 @@ theorem principalRoot_dm_bounds {k : ℕ} (hk : 2 ≤ k) :
   linarith
 
 /-- Wolfram bounds $2(1 - 2^{-k}) < \zeta_0 < 2$ for $k \ge 2$
-(eq. (3.2) of `arXiv:2410.07922v1`). -/
+(eq. (3.2) of `arXiv:2410.07922v4`). -/
 theorem principalRoot_wolfram_bounds {k : ℕ} (hk : 2 ≤ k) :
     2 * (1 - (2 : ℝ) ^ (-(k : ℤ))) < principalRoot k ∧ principalRoot k < 2 := by
   obtain ⟨hlo, hhi⟩ := principalRoot_bounds hk
@@ -126,7 +126,7 @@ theorem principalRoot_wolfram_bounds {k : ℕ} (hk : 2 ≤ k) :
     linarith
 
 /-- Wolfram's lower bound $3^{-1/k} < \|\zeta_j\|$ for every secondary root $1 \le j \le k - 1$
-and $k \ge 2$ (eq. (3.4) of `arXiv:2410.07922v1`). -/
+and $k \ge 2$ (eq. (3.4) of `arXiv:2410.07922v4`). -/
 theorem norm_secondaryRoot_gt_three_rpow {k j : ℕ} (hk : 2 ≤ k) (hj0 : 1 ≤ j) (hjk : j < k) :
     (3 : ℝ) ^ (-(1 / (k : ℝ))) < ‖secondaryRoot k j‖ := by
   let ζ := secondaryRoot k j
@@ -172,7 +172,7 @@ theorem norm_secondaryRoot_gt_three_rpow {k j : ℕ} (hk : 2 ≤ k) (hj0 : 1 ≤
   exact hrpow
 
 /-- Combined annulus bounds $3^{-1/k} < \|\zeta_j\| < 1$ for every secondary root
-$1 \le j \le k - 1$ and $k \ge 2$ (eq. (3.4) of `arXiv:2410.07922v1`). -/
+$1 \le j \le k - 1$ and $k \ge 2$ (eq. (3.4) of `arXiv:2410.07922v4`). -/
 theorem norm_secondaryRoot_bounds {k j : ℕ} (hk : 2 ≤ k) (hj0 : 1 ≤ j) (hjk : j < k) :
     (3 : ℝ) ^ (-(1 / (k : ℝ))) < ‖secondaryRoot k j‖ ∧ ‖secondaryRoot k j‖ < 1 :=
   ⟨norm_secondaryRoot_gt_three_rpow hk hj0 hjk, norm_secondaryRoot_lt_one hk hj0 hjk⟩
@@ -441,7 +441,7 @@ end RelativeMagnitudes
 section RootClassification
 
 /-- The principal root $\zeta_0$ strictly dominates every secondary root in modulus and exceeds $1$
-for all $k \ge 2$ (Section 2, item 1 of `arXiv:2410.07922v1`). -/
+for all $k \ge 2$ (Section 2, item 1 of `arXiv:2410.07922v4`). -/
 theorem principalRoot_dominates {k : ℕ} (hk : 2 ≤ k) (j : Fin k) (hj : (j : ℕ) ≠ 0) :
     ‖fibRoot k j‖ < 1 ∧ 1 < principalRoot k ∧ ‖fibRoot k j‖ < principalRoot k := by
   have hjpos : 0 < (j : ℕ) := Nat.pos_of_ne_zero hj
@@ -463,7 +463,7 @@ theorem fibRoot_re_lt_one {k : ℕ} (hk : 2 ≤ k) {j : Fin k} (hj : (j : ℕ) �
   exact (Complex.re_le_norm (fibRoot k j)).trans_lt hlt
 
 /-- For $k \ge 2$, `principalRoot k` is the unique positive real root of `auxPoly k ℝ`
-(Section 2, item 1 of `arXiv:2410.07922v1`). -/
+(Section 2, item 1 of `arXiv:2410.07922v4`). -/
 theorem isRoot_auxPoly_real_pos_iff {k : ℕ} (hk : 2 ≤ k) (x : ℝ) :
     (auxPoly k ℝ).IsRoot x ∧ 0 < x ↔ x = principalRoot k := by
   constructor
@@ -545,7 +545,7 @@ theorem conj_fibRoot {k : ℕ} (hk : 2 ≤ k) {j : Fin k} (hj : 0 < (j : ℕ)) :
   exact conj_secondaryRoot hk j.isLt.le
 
 /-- A root `fibRoot k j` is real if and only if $j = 0$, or $k$ is even and $j = k / 2$
-(Section 2, item 2 of `arXiv:2410.07922v1`). -/
+(Section 2, item 2 of `arXiv:2410.07922v4`). -/
 theorem fibRoot_im_eq_zero_iff {k : ℕ} (hk : 2 ≤ k) (j : Fin k) :
     (fibRoot k j).im = 0 ↔ (j : ℕ) = 0 ∨ (Even k ∧ (j : ℕ) = k / 2) := by
   constructor
@@ -569,7 +569,7 @@ theorem fibRoot_im_eq_zero_iff {k : ℕ} (hk : 2 ≤ k) (j : Fin k) :
       exact (even_k_neg_real_root_smallest hk heven).1
 
 /-- For $k \ge 2$, every non-real root `fibRoot k j` has a distinct complex conjugate partner
-`fibRoot k j'` among the $k$ roots (Section 2, item 3 of `arXiv:2410.07922v1`). -/
+`fibRoot k j'` among the $k$ roots (Section 2, item 3 of `arXiv:2410.07922v4`). -/
 theorem fibRoot_conj_pair {k : ℕ} (hk : 2 ≤ k) {j : Fin k} (hj : (fibRoot k j).im ≠ 0) :
     ∃ j' : Fin k, j' ≠ j ∧ fibRoot k j' = star (fibRoot k j) := by
   have hj_pos : 0 < (j : ℕ) := Nat.pos_of_ne_zero fun h0 ↦
@@ -580,7 +580,7 @@ theorem fibRoot_conj_pair {k : ℕ} (hk : 2 ≤ k) {j : Fin k} (hj : (fibRoot k 
   exact hj ((fibRoot_im_eq_zero_iff hk j).mpr (Or.inr ⟨⟨(j : ℕ), by omega⟩, by omega⟩))
 
 /-- For odd $k \ge 2$, the only real root of `auxPoly k ℝ` is `principalRoot k`
-(Section 2, item 2 of `arXiv:2410.07922v1`). -/
+(Section 2, item 2 of `arXiv:2410.07922v4`). -/
 theorem odd_k_real_root_iff {k : ℕ} (hk : 2 ≤ k) (hodd : Odd k) (x : ℝ) :
     (auxPoly k ℝ).IsRoot x ↔ x = principalRoot k := by
   constructor
@@ -603,7 +603,7 @@ theorem odd_k_real_root_iff {k : ℕ} (hk : 2 ≤ k) (hodd : Odd k) (x : ℝ) :
 
 /-- For even $k \ge 2$, the real roots of `auxPoly k ℝ` are precisely `principalRoot k` and the
 unique negative real root `(fibRoot k ⟨k / 2, _⟩).re` (Section 2, item 2 of
-`arXiv:2410.07922v1`). -/
+`arXiv:2410.07922v4`). -/
 theorem even_k_real_root_iff {k : ℕ} (hk : 2 ≤ k) (heven : Even k) (x : ℝ) :
     (auxPoly k ℝ).IsRoot x ↔
       x = principalRoot k ∨ x = (fibRoot k ⟨k / 2, by omega⟩).re := by
@@ -642,7 +642,7 @@ theorem even_k_real_root_iff {k : ℕ} (hk : 2 ≤ k) (heven : Even k) (x : ℝ)
       exact hc
 
 /-- No root of `auxPoly k ℂ` ($k \ge 2$) is pure imaginary: $\mathrm{Re}(z) \ne 0$
-(Section 2, item 4 of `arXiv:2410.07922v1`). -/
+(Section 2, item 4 of `arXiv:2410.07922v4`). -/
 theorem isRoot_auxPoly_re_ne_zero {k : ℕ} (hk : 2 ≤ k) {z : ℂ} (hz : (auxPoly k ℂ).IsRoot z) :
     z.re ≠ 0 := by
   intro hre
@@ -707,7 +707,7 @@ end RootClassification
 section Limits
 
 /-- As $k \to \infty$, the principal root $\zeta_0$ converges to $2$ from below
-(Section 3 of `arXiv:2410.07922v1`). -/
+(Section 3 of `arXiv:2410.07922v4`). -/
 theorem tendsto_principalRoot_two :
     Tendsto principalRoot atTop (nhds 2) := by
   have hpow : Tendsto (fun k : ℕ ↦ (2 : ℝ) ^ k) atTop atTop :=
@@ -780,7 +780,7 @@ theorem principalRoot_three_eq_tribonacciConstant :
     ← Real.tribonacciConstant_eq_inv_geomSumRoot_three]
 
 /-- For each fixed $j \ge 1$, the modulus of the $j$-th secondary root converges to $1$ as
-$k \to \infty$ (Section 3 of `arXiv:2410.07922v1`). -/
+$k \to \infty$ (Section 3 of `arXiv:2410.07922v4`). -/
 theorem tendsto_norm_secondaryRoot_atTop {j : ℕ} (hj : 1 ≤ j) :
     Tendsto (fun k : ℕ ↦ ‖secondaryRoot k j‖) atTop (nhds 1) := by
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le'
@@ -792,12 +792,12 @@ theorem tendsto_norm_secondaryRoot_atTop {j : ℕ} (hj : 1 ≤ j) :
     exact ⟨max 2 (j + 1), fun k hk ↦
       (norm_secondaryRoot_bounds (le_trans (le_max_left _ _) hk) hj (by omega)).2.le⟩
 
-/-- Limit superior $\limsup_{k \to \infty} \zeta_0(k) = 2$ (Section 3 of `arXiv:2410.07922v1`). -/
+/-- Limit superior $\limsup_{k \to \infty} \zeta_0(k) = 2$ (Section 3 of `arXiv:2410.07922v4`). -/
 theorem limsup_principalRoot_two : Filter.limsup principalRoot atTop = 2 :=
   tendsto_principalRoot_two.limsup_eq
 
 /-- Limit superior $\limsup_{k \to \infty} \|\zeta_j(k)\| = 1$ for every $j \ge 1$ (Section 3 of
-`arXiv:2410.07922v1`). -/
+`arXiv:2410.07922v4`). -/
 theorem limsup_norm_secondaryRoot {j : ℕ} (hj : 1 ≤ j) :
     Filter.limsup (fun k : ℕ ↦ ‖secondaryRoot k j‖) atTop = 1 :=
   (tendsto_norm_secondaryRoot_atTop hj).limsup_eq

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Nikhil Manoj, G. D. Veerappa Gowda, and Sudarshan Kumar K., "A positivity-preserving second-order
-scheme for multi-dimensional systems of non-local conservation laws", arXiv:2412.18475v1
-(2024-12-24), https://arxiv.org/abs/2412.18475v1. Original paper copyright (c) 2024 the authors,
+scheme for multi-dimensional systems of non-local conservation laws", arXiv:2412.18475v2
+(2024-12-24), https://arxiv.org/abs/2412.18475v2. Original paper copyright (c) 2024 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 Grid geometry, initial datum cell-average discretization, and piecewise-constant space-time
 approximations $\boldsymbol{\rho}_\Delta$ on $\mathbb{R}_+ \times \mathbb{R}^2$ for the
-second-order finite-volume scheme of `arXiv:2412.18475v1`.
+second-order finite-volume scheme of `arXiv:2412.18475v2`.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ second-order finite-volume scheme of `arXiv:2412.18475v1`.
 
 ## Source correspondence
 
-- `final.tex` (`arXiv:2412.18475v1`):
+- `final.tex` (`arXiv:2412.18475v2`):
   - Section 2.1 (Notations, line 342): `densityVecL1Norm`, `densityLInftyNorm`,
     `densityVecLInftyNorm`.
   - Section 3 (lines 370–378, 412–415) and Section 4 (lines 490–493): `xHalf`, `yHalf`,

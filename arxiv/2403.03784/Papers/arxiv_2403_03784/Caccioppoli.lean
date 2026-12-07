@@ -17,18 +17,18 @@ module
 
 public import PaperLib.Analysis.PDE.NormalizedPLaplace.Viscosity
 public import Papers.arxiv_2403_03784.CaccioppoliPointwise
-public import Papers.arxiv_2403_03784.Defs
 
 import PaperLib.Analysis.PDE.NormalizedPLaplace.Sigma2Continuity
+import Papers.arxiv_2403_03784.Defs
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # Section 3 (Part 2): Integral Caccioppoli $\sigma_2$-Estimate and Concentric-Ball Cutoff
 
-Establishes the integral Caccioppoli inequality (`\eqref{eq4.2}`), paper-level **Lemma 3.1**
+Establishes the integral Caccioppoli inequality (eq. (3.3)), paper-level **Lemma 3.1**
 (`lem3_1_sigma2_and_caccioppoli`), the smooth radial ball cutoff with $\|\nabla \varphi\| \le 8/R$
-(`exists_contDiff_ball_cutoff`), and the concentric-ball Caccioppoli estimate (`\eqref{vepsupper}`,
+(`exists_contDiff_ball_cutoff`), and the concentric-ball Caccioppoli estimate (eq. (4.6),
 `setIntegral_frobeniusNorm_sq_jacobianMatrix_powerGradient_halfBall_le`) of Wang–Zhou
 (`arXiv:2403.03784v1`).
 
@@ -41,9 +41,9 @@ Establishes the integral Caccioppoli inequality (`\eqref{eq4.2}`), paper-level *
 
 ## Source correspondence
 
-* Section 3, Lemma 3.1 (`\label{lem3-1}`, `\eqref{neq3.1}`, `\eqref{eq4.2}`, `main.tex` L1113–1180;
+* Section 3, Lemma 3.1 (eqs. (3.2)–(3.3), `main.tex` L1113–1180;
   `lem3_1_sigma2_and_caccioppoli` omits the unused smoothness hypothesis $p \in C^\infty(B)$ once
-  $v \in C^2(B)$ is a classical solution) and Section 4 concentric-ball cutoff (`\eqref{vepsupper}`,
+  $v \in C^2(B)$ is a classical solution) and Section 4 concentric-ball cutoff (eq. (4.6),
   `main.tex` L1617–1625) of `arXiv:2403.03784v1`.
 
 ## Formalization notes
